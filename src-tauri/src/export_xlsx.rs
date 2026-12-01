@@ -521,8 +521,8 @@ mod tests {
                 kind: "task".into(),
                 cells: vec![
                     "Task".into(),
-                    "01/01".into(),
-                    "01/02".into(),
+                    "2026-01-01".into(),
+                    "2026-01-02".into(),
                     "".into(),
                 ],
                 name_overdue: false,
@@ -571,6 +571,20 @@ mod tests {
         assert!(bytes.len() > 100);
         assert_eq!(bytes[0], 0x50);
         assert_eq!(bytes[1], 0x4b);
+    }
+
+    #[test]
+    fn start_end_columns_include_year_in_xlsx() {
+        let mut payload = minimal_payload();
+        payload.rows[0].cells = vec![
+            "Task".into(),
+            "2020-01-05".into(),
+            "2026-04-01".into(),
+            "".into(),
+        ];
+        let bytes = write_excel_bytes(&payload).expect("write");
+        assert!(workbook_contains_text(&bytes, "2020-01-05"));
+        assert!(workbook_contains_text(&bytes, "2026-04-01"));
     }
 
     #[test]
