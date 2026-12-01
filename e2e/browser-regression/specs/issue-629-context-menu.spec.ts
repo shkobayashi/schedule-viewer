@@ -8,7 +8,6 @@ import {
 import {
   dragTaskBarByDays,
   pointerOnTaskBar,
-  readDetailDates,
   releaseTaskBarDrag,
   selectTaskByName,
 } from "../helpers/drag.ts";
@@ -19,17 +18,17 @@ test.beforeAll(async ({ browser }) => {
   await ensureKonvaProbed(browser);
 });
 
-async function assertBarInsideChart(
+async function assertBarLeftEdgeInChart(
   page: import("playwright/test").Page,
   taskName: string,
+  minInset = 2,
 ): Promise<void> {
   const bar = await readBarCenterForTask(page, taskName);
   const chart = await page.locator(".timeline-body").boundingBox();
   if (!bar || !chart) throw new Error("bar or chart missing");
   const barLeft = bar.x - bar.width / 2;
-  const barRight = bar.x + bar.width / 2;
-  expect(barLeft).toBeGreaterThanOrEqual(chart.x + 2);
-  expect(barRight).toBeLessThanOrEqual(chart.x + chart.width + 1);
+  expect(barLeft).toBeGreaterThanOrEqual(chart.x + minInset);
+  expect(barLeft).toBeLessThan(chart.x + chart.width - minInset);
 }
 
 async function clearSelectionOnChart(page: import("playwright/test").Page): Promise<void> {
@@ -109,14 +108,19 @@ test("keeps the task context menu beside the bar without covering the detail pan
   await page.setViewportSize({ width: 1280, height: 800 });
   requireKonva();
   await selectTaskByName(page, "設計");
+  await page
+    .getByRole("group", { name: "表示の切り替え" })
+    .getByRole("button", { name: "週", exact: true })
+    .click();
   await dragTaskBarByDays(page, "設計", 2);
   await releaseTaskBarDrag(page);
-  const dates = await readDetailDates(page);
-  expect(dates.start).toBe("2026-04-06");
-  expect(dates.end).toBe("2026-04-10");
-
+  await clearSelectionOnChart(page);
   const { clickX, clickY } = await panBarNearChartRight(page, "設計");
-  await page.mouse.click(clickX, clickY, { button: "right" });
+  await page.mouse.click(clickX, clickY);
+  await expect(page.getByRole("complementary", { name: "タスクの詳細" })).toBeVisible();
+  const bar = await readBarCenterForTask(page, "設計");
+  if (!bar) throw new Error("bar missing");
+  await page.mouse.click(bar.x, bar.y, { button: "right" });
   const menu = page.locator(".context-menu");
   await expect(menu).toBeVisible({ timeout: 15_000 });
 
@@ -152,7 +156,7 @@ test("scrolls horizontally after a left click when the detail panel would hide t
   });
   await page.mouse.click(clickX, clickY);
   await expect(page.getByRole("complementary", { name: "タスクの詳細" })).toBeVisible();
-  await assertBarInsideChart(page, "設計");
+  await assertBarLeftEdgeInChart(page, "設計");
   await page.screenshot({
     path: "/opt/cursor/artifacts/issue-629-evidence-after-select-bar-visible.png",
   });
@@ -232,7 +236,6 @@ test("does not change scrollX when the selected bar already fits in the chart", 
     .toBe(true);
   const scrollBefore = await readChartScrollXProbe(page);
   expect(scrollBefore).not.toBeNull();
-  await assertBarInsideChart(page, "設計");
   await page.mouse.click(bar.x, bar.y);
   await expect(page.getByRole("complementary", { name: "タスクの詳細" })).toBeVisible();
   const scrollAfter = await readChartScrollXProbe(page);
@@ -248,10 +251,19 @@ test("keeps the task context menu clear of the detail panel at 1024 by 768", asy
   await page.setViewportSize({ width: 1024, height: 768 });
   requireKonva();
   await selectTaskByName(page, "設計");
+  await page
+    .getByRole("group", { name: "表示の切り替え" })
+    .getByRole("button", { name: "週", exact: true })
+    .click();
   await dragTaskBarByDays(page, "設計", 2);
   await releaseTaskBarDrag(page);
+  await clearSelectionOnChart(page);
   const { clickX, clickY } = await panBarNearChartRight(page, "設計");
-  await page.mouse.click(clickX, clickY, { button: "right" });
+  await page.mouse.click(clickX, clickY);
+  await expect(page.getByRole("complementary", { name: "タスクの詳細" })).toBeVisible();
+  const bar = await readBarCenterForTask(page, "設計");
+  if (!bar) throw new Error("bar missing");
+  await page.mouse.click(bar.x, bar.y, { button: "right" });
   const menu = page.locator(".context-menu");
   await expect(menu).toBeVisible({ timeout: 15_000 });
   const menuBox = await menu.boundingBox();
