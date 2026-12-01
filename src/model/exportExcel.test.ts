@@ -458,7 +458,12 @@ describe("exportExcel", () => {
     }
     const payload = buildExcelExportPayload(input);
     expect(payload.leftHeaders).toEqual(["名前", "開始", "終了", "ノート"]);
-    expect(payload.rows[0]?.cells).toEqual(["設計", "01/07", "01/08", ""]);
+    expect(payload.rows[0]?.cells).toEqual([
+      "設計",
+      "2026-01-07",
+      "2026-01-08",
+      "",
+    ]);
   });
 
   it("formats enabled field columns before note", () => {
@@ -501,8 +506,8 @@ describe("exportExcel", () => {
     ]);
     expect(payload.rows[0]?.cells).toEqual([
       "設計",
-      "01/07",
-      "01/08",
+      "2026-01-07",
+      "2026-01-08",
       "3",
       "30%",
       "2026-03-01",
@@ -758,6 +763,13 @@ describe("exportExcel", () => {
     );
   });
 
+  it("puts ISO start and end dates with year in the excel payload", () => {
+    const payload = buildExcelExportPayload(baseInput());
+    const taskRow = payload.rows.find((row) => row.cells[0] === "設計");
+    expect(taskRow?.cells).toContain("2026-01-07");
+    expect(taskRow?.cells).toContain("2026-01-08");
+  });
+
   it("puts the smoke task name, start date, and Japanese text in the excel payload", () => {
     const doc = loadRegressionSchedule("smoke.schedule.json");
     const survey = doc.categories[0]?.groups[0]?.tasks.find((item) => item.name === "調査");
@@ -788,7 +800,7 @@ describe("exportExcel", () => {
     });
     const surveyRow = payload.rows.find((row) => row.cells[0] === "調査");
     expect(surveyRow).toBeDefined();
-    expect(surveyRow?.cells).toContain("04/01");
+    expect(surveyRow?.cells).toContain("2026-04-01");
     expect(surveyRow?.cells.some((cell) => cell.includes("回帰確認用のノート"))).toBe(true);
   });
 
