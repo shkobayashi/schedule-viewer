@@ -7,15 +7,38 @@ import {
 } from "../helpers/session.ts";
 import {
   dragTaskBarByDays,
+  pointerOnTaskBar,
   readDetailDates,
   releaseTaskBarDrag,
   selectTaskByName,
 } from "../helpers/drag.ts";
 import { readBarCenterForTask, requireKonva } from "../helpers/konvaUi.ts";
+import { readChartScrollXProbe } from "../helpers/session.ts";
 
 test.beforeAll(async ({ browser }) => {
   await ensureKonvaProbed(browser);
 });
+
+async function assertBarInsideChart(
+  page: import("playwright/test").Page,
+  taskName: string,
+): Promise<void> {
+  const bar = await readBarCenterForTask(page, taskName);
+  const chart = await page.locator(".timeline-body").boundingBox();
+  if (!bar || !chart) throw new Error("bar or chart missing");
+  const barLeft = bar.x - bar.width / 2;
+  const barRight = bar.x + bar.width / 2;
+  expect(barLeft).toBeGreaterThanOrEqual(chart.x + 2);
+  expect(barRight).toBeLessThanOrEqual(chart.x + chart.width + 1);
+}
+
+async function clearSelectionOnChart(page: import("playwright/test").Page): Promise<void> {
+  const body = page.locator(".timeline-body");
+  const box = await body.boundingBox();
+  if (!box) throw new Error("chart body missing");
+  await page.mouse.click(box.x + 24, box.y + box.height - 48);
+  await expect(page.getByRole("complementary", { name: "タスクの詳細" })).toHaveCount(0);
+}
 
 async function panBarNearChartRight(
   page: import("playwright/test").Page,
@@ -84,6 +107,47 @@ test("keeps the task context menu beside the bar without covering the detail pan
     await page.screenshot({
       path: "/opt/cursor/artifacts/issue-629-after-menu-1280.png",
     });
+  }
+});
+
+test("scrolls horizontally after a left click when the detail panel would hide the bar at the chart edge", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  requireKonva();
+  await dragTaskBarByDays(page, "設計", 2);
+  await releaseTaskBarDrag(page);
+  const { clickX, clickY } = await panBarNearChartRight(page, "設計");
+  await clearSelectionOnChart(page);
+  await page.screenshot({
+    path: "/opt/cursor/artifacts/issue-629-before-left-click-1280.png",
+  });
+  await page.mouse.click(clickX, clickY);
+  await expect(page.getByRole("complementary", { name: "タスクの詳細" })).toBeVisible();
+  await assertBarInsideChart(page, "設計");
+  await page.screenshot({
+    path: "/opt/cursor/artifacts/issue-629-after-left-click-1280.png",
+  });
+});
+
+test("does not change scrollX when the selected bar already fits in the chart", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  requireKonva();
+  const bar = await pointerOnTaskBar(page, "設計");
+  await expect
+    .poll(async () => (await readChartScrollXProbe(page)) != null, { timeout: 3_000 })
+    .toBe(true);
+  const scrollBefore = await readChartScrollXProbe(page);
+  expect(scrollBefore).not.toBeNull();
+  await assertBarInsideChart(page, "設計");
+  await page.mouse.click(bar.x, bar.y);
+  await expect(page.getByRole("complementary", { name: "タスクの詳細" })).toBeVisible();
+  const scrollAfter = await readChartScrollXProbe(page);
+  expect(scrollAfter).not.toBeNull();
+  if (scrollBefore != null && scrollAfter != null) {
+    expect(Math.abs(scrollAfter - scrollBefore)).toBeLessThan(2);
   }
 });
 

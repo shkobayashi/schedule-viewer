@@ -17,6 +17,51 @@ export function scrollXForToday(
   return clamp(x - 40, 0, maxScrollX);
 }
 
+export const CHART_BAR_SCROLL_MARGIN = 40;
+
+/** バー全体が収まるときは内側に収め、収まらないときは開始を余白付きで見せる。すでに満たしていれば scrollX を変えない。 */
+export function scrollXToFitTaskBarInViewport(
+  taskStart: Date,
+  barWidthPx: number,
+  currentScrollX: number,
+  timelineStart: Date,
+  totalDays: number,
+  pxPerDay: number,
+  viewportWidth: number,
+  margin = CHART_BAR_SCROLL_MARGIN,
+): number {
+  const maxScrollX = Math.max(0, totalDays * pxPerDay - viewportWidth);
+  if (maxScrollX <= 0 || pxPerDay <= 0 || viewportWidth <= 0) {
+    return clamp(currentScrollX, 0, maxScrollX);
+  }
+
+  const barLeft = daysBetween(timelineStart, taskStart) * pxPerDay;
+  const barRight = barLeft + barWidthPx;
+  const viewLeft = currentScrollX;
+  const viewRight = currentScrollX + viewportWidth;
+  const innerLeft = viewLeft + margin;
+  const innerRight = viewRight - margin;
+  const maxInnerWidth = viewportWidth - 2 * margin;
+
+  if (barWidthPx <= maxInnerWidth) {
+    if (barLeft >= innerLeft && barRight <= innerRight) {
+      return currentScrollX;
+    }
+    if (barRight > innerRight) {
+      return clamp(barRight - (viewportWidth - margin), 0, maxScrollX);
+    }
+    if (barLeft < innerLeft) {
+      return clamp(barLeft - margin, 0, maxScrollX);
+    }
+    return currentScrollX;
+  }
+
+  if (barLeft >= innerLeft && barLeft <= innerRight) {
+    return currentScrollX;
+  }
+  return clamp(barLeft - margin, 0, maxScrollX);
+}
+
 /** タスクバーが横に見えているときは scrollX を変えない。見えないときは開始付近へ寄せる。 */
 export function scrollXToRevealTask(
   taskStart: Date,

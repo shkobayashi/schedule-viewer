@@ -229,7 +229,10 @@ import {
   collapsedSetFromIds,
 } from "./model/scheduleFilterPersistence";
 import type { TaskBarAnchor } from "./model/connections";
-import { scrollXToRevealTask } from "./model/chartScroll";
+import {
+  scrollXToFitTaskBarInViewport,
+  scrollXToRevealTask,
+} from "./model/chartScroll";
 import {
   type DiffStripContentKind,
   type DiffStripView,
@@ -528,6 +531,8 @@ function App() {
   const [exportError, setExportError] = useState<string | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
   const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
+  const pendingContextMenuRef = useRef<ContextMenuState | null>(null);
+  const [contextMenuLayoutNonce, setContextMenuLayoutNonce] = useState(0);
   const [linkSourceId, setLinkSourceId] = useState<ScheduleId | null>(null);
   const [milestoneGuideLineIds, setMilestoneGuideLineIds] = useState<
     ReadonlySet<ScheduleId>
@@ -2421,6 +2426,52 @@ function App() {
     ],
   );
 
+  const fitSelectedTaskBarHorizontally = useCallback(() => {
+    if (chartBarDragging) return;
+    if (schedule.selectedTaskIds.length !== 1) return;
+    const taskId = schedule.selectedTaskId;
+    if (taskId == null) return;
+    const row = chartVisibleRows.find(
+      (item) => item.type === "task" && item.task.id === taskId,
+    );
+    if (!row || row.type !== "task") return;
+    const chartWidth = Math.max(200, timelineWidth);
+    const nextX = scrollXToFitTaskBarInViewport(
+      parseDate(row.task.start),
+      taskBarWidthPx(row.task, dateToX, view.pxPerDay),
+      view.scrollX,
+      view.timelineStart,
+      view.totalDays,
+      view.pxPerDay,
+      chartWidth,
+    );
+    if (Math.abs(nextX - view.scrollX) > 0.5) {
+      view.scrollBy(nextX - view.scrollX, 0);
+    }
+  }, [
+    chartBarDragging,
+    chartVisibleRows,
+    dateToX,
+    schedule.selectedTaskId,
+    schedule.selectedTaskIds.length,
+    timelineWidth,
+    view,
+  ]);
+
+  useLayoutEffect(() => {
+    fitSelectedTaskBarHorizontally();
+    const pending = pendingContextMenuRef.current;
+    if (pending == null) return;
+    setContextMenu(pending);
+    pendingContextMenuRef.current = null;
+  }, [
+    contextMenuLayoutNonce,
+    fitSelectedTaskBarHorizontally,
+    schedule.selectedTaskId,
+    schedule.selectedTaskIds.length,
+    timelineWidth,
+  ]);
+
   const focusDetailName = useCallback(() => {
     detailPanelRef.current?.focusName();
   }, []);
@@ -4081,9 +4132,11 @@ function App() {
     (taskId: ScheduleId, x: number, y: number) => {
       if (linkSourceId != null) return;
       schedule.selectTaskFromContextMenu(taskId);
-      setContextMenu({ kind: "task", taskId, x, y });
+      revealTaskRow(taskId);
+      pendingContextMenuRef.current = { kind: "task", taskId, x, y };
+      setContextMenuLayoutNonce((nonce) => nonce + 1);
     },
-    [linkSourceId, schedule],
+    [linkSourceId, revealTaskRow, schedule],
   );
 
   const openMilestoneContextMenu = useCallback(
