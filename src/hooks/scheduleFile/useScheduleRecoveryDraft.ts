@@ -9,7 +9,6 @@ import {
 } from "../../model/scheduleFile";
 import { recoveryLiveActionViaTauri } from "../../model/windowSession";
 import { RECOVERY_DEBOUNCE_MS } from "./constants";
-import { traceCloseHarness } from "../../model/closeHarnessTrace";
 
 type UseScheduleRecoveryDraftOptions = {
   filePath: string | null;
@@ -20,7 +19,6 @@ type UseScheduleRecoveryDraftOptions = {
   isDirtyRef: { current: boolean };
   currentJsonRef: { current: string };
   baselineJsonRef: { current: string };
-  closeRecoveryFlushRef: { current: boolean };
 };
 
 export function useScheduleRecoveryDraft({
@@ -32,7 +30,6 @@ export function useScheduleRecoveryDraft({
   isDirtyRef,
   currentJsonRef,
   baselineJsonRef,
-  closeRecoveryFlushRef,
 }: UseScheduleRecoveryDraftOptions) {
   const recoveryQueueRef = useRef(Promise.resolve());
   const recoveryEpochRef = useRef(0);
@@ -48,17 +45,15 @@ export function useScheduleRecoveryDraft({
 
   const clearRecoveryDraft = useCallback(async () => {
     if (!isTauri()) return;
-    if (closeRecoveryFlushRef.current) return;
     const path = filePathRef.current;
     if (!path) return;
     recoveryEpochRef.current += 1;
     const epoch = recoveryEpochRef.current;
     await enqueueRecoveryIo(async () => {
       if (recoveryEpochRef.current !== epoch) return;
-      traceCloseHarness(`[mcp-harness] h627_clear_recovery_draft: path=${path}`);
       await deleteScheduleRecoveryViaTauri(path);
     });
-  }, [closeRecoveryFlushRef, enqueueRecoveryIo, filePathRef]);
+  }, [enqueueRecoveryIo, filePathRef]);
 
   const writeRecoveryDraftNow = useCallback(async () => {
     if (!isTauri()) return;
@@ -66,23 +61,9 @@ export function useScheduleRecoveryDraft({
     await enqueueRecoveryIo(async () => {
       if (recoveryEpochRef.current !== epoch) return;
       const path = filePathRef.current;
-      if (!path) {
-        traceCloseHarness(`[mcp-harness] h627_write_draft: skip=no-path`);
-        return;
-      }
-      if (!isDirtyRef.current) {
-        traceCloseHarness(
-          `[mcp-harness] h627_write_draft: skip=not-dirty path=${path}`,
-        );
-        return;
-      }
+      if (!path || !isDirtyRef.current) return;
       const parsed = parseScheduleText(currentJsonRef.current);
-      if (!parsed.ok) {
-        traceCloseHarness(
-          `[mcp-harness] h627_write_draft: skip=parse-failed path=${path}`,
-        );
-        return;
-      }
+      if (!parsed.ok) return;
       const baseline = baselineJsonRef.current;
       const documentJson = parsed.canonicalJson;
       if (
@@ -90,28 +71,14 @@ export function useScheduleRecoveryDraft({
         filePathRef.current !== path ||
         !isDirtyRef.current
       ) {
-        traceCloseHarness(
-          `[mcp-harness] h627_write_draft: skip=epoch path=${path}`,
-        );
         return;
       }
-      const payload = JSON.stringify({
-        path,
-        baselineJson: baseline,
-        documentJson,
-      });
       await writeScheduleRecoveryViaTauri({
         path,
         baselineJson: baseline,
         documentJson,
       });
-      traceCloseHarness(
-        `[mcp-harness] h627_write_draft: wrote path=${path} bytes=${payload.length}`,
-      );
       if (recoveryEpochRef.current !== epoch) {
-        traceCloseHarness(
-          `[mcp-harness] h627_write_draft: epoch_superseded_delete path=${path}`,
-        );
         await deleteScheduleRecoveryViaTauri(path);
       }
     });
@@ -119,17 +86,10 @@ export function useScheduleRecoveryDraft({
 
   const syncLiveRecovery = useCallback(async () => {
     if (!isTauri() || !filePathRef.current) return;
-    if (closeRecoveryFlushRef.current) return;
     const action = await recoveryLiveActionViaTauri(isDirtyRef.current);
     if (action === "write") await writeRecoveryDraftNow();
     else if (action === "delete") await clearRecoveryDraft();
-  }, [
-    clearRecoveryDraft,
-    closeRecoveryFlushRef,
-    filePathRef,
-    isDirtyRef,
-    writeRecoveryDraftNow,
-  ]);
+  }, [clearRecoveryDraft, filePathRef, isDirtyRef, writeRecoveryDraftNow]);
 
   useEffect(() => {
     if (!isTauri() || !filePath || !isDirty) return;

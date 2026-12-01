@@ -10,7 +10,6 @@ mod mcp_app_data;
 mod mcp_bridge;
 mod mcp_tool_names;
 mod open_new_window_diagnostic;
-mod close_trace;
 pub mod mcp_stdio;
 mod read_screen_skill;
 pub mod screen_cli;
@@ -1920,41 +1919,14 @@ fn write_schedule_recovery(
         .and_then(|value| value.as_str())
         .ok_or_else(|| "復旧用の控えの形式が正しくありません。".to_string())?;
     let label = window_label(&window);
-    let app_data = app_data_dir(&app)?;
-    let rust_path = {
-        let session_guard = session.lock().expect("window session");
-        let states_guard = states.lock().expect("schedule file states");
-        let rust_open = states_guard
-            .by_label
-            .get(&label)
-            .and_then(|state| state.path.as_ref())
-            .map(|open| schedule_path_text(open));
-        let owner = caller_is_recovery_owner(&session_guard, &states_guard, &label, path);
-        if !owner {
-            close_trace::emit_close_harness_trace(
-                Some(&app_data),
-                &format!(
-                    "[mcp-harness] h627_write_recovery: label={label} skipped_not_owner path={path} rust_path={rust_open:?}"
-                ),
-            );
-            drop(states_guard);
-            drop(session_guard);
-            return Ok(());
-        }
-        drop(states_guard);
-        drop(session_guard);
-        rust_open
-    };
-    let bytes = contents.len();
-    let result = write_recovery_for_path(&app_data, path, &contents);
-    close_trace::emit_close_harness_trace(
-        Some(&app_data),
-        &format!(
-            "[mcp-harness] h627_write_recovery: label={label} wrote={bytes} bytes ok={} path={path} rust_path={rust_path:?}",
-            result.is_ok()
-        ),
-    );
-    result
+    let session_guard = session.lock().expect("window session");
+    let states_guard = states.lock().expect("schedule file states");
+    if !caller_is_recovery_owner(&session_guard, &states_guard, &label, path) {
+        return Ok(());
+    }
+    drop(states_guard);
+    drop(session_guard);
+    write_recovery_for_path(&app_data_dir(&app)?, path, &contents)
 }
 
 #[tauri::command]
@@ -2124,7 +2096,6 @@ fn recovery_live_action(
 
 #[tauri::command]
 fn recovery_close_action(
-    app: tauri::AppHandle,
     window: tauri::Window,
     session: State<'_, Mutex<WindowSessionState>>,
     states: State<'_, Mutex<ScheduleFileStates>>,
@@ -2138,25 +2109,15 @@ fn recovery_close_action(
         .get(&label)
         .and_then(|state| state.path.as_ref())
         .map(|path| schedule_path_text(path));
-    let quitting = session_guard.quitting;
-    let updating = session_guard.updating;
     let Some(path) = path else {
-        if let Ok(app_data) = app_data_dir(&app) {
-            close_trace::emit_close_harness_trace(
-                Some(&app_data),
-                &format!(
-                    "[mcp-harness] h627_recovery_close: label={label} dirty={dirty} rust_path=none action=skip"
-                ),
-            );
-        }
         return Ok(window_session::RecoveryPersist::Skip.as_str().to_string());
     };
-    let owner = if quitting {
+    let owner = if session_guard.quitting {
         session_guard
             .quit_recovery_owners
             .get(&path)
             .is_some_and(|owner| owner == &label)
-    } else if updating {
+    } else if session_guard.updating {
         session_guard
             .update_recovery_owners
             .get(&path)
@@ -2165,17 +2126,11 @@ fn recovery_close_action(
         caller_is_recovery_owner(&session_guard, &states_guard, &label, &path)
     };
     let others = other_windows_with_path(&states_guard, &label, &path);
-    let action = recovery_close_persist(owner, others, dirty, quitting, updating);
-    if let Ok(app_data) = app_data_dir(&app) {
-        close_trace::emit_close_harness_trace(
-            Some(&app_data),
-            &format!(
-                "[mcp-harness] h627_recovery_close: label={label} dirty={dirty} rust_path={path} owner={owner} other_windows={others} quitting={quitting} updating={updating} action={}",
-                action.as_str()
-            ),
-        );
-    }
-    Ok(action.as_str().to_string())
+    Ok(
+        recovery_close_persist(owner, others, dirty, session_guard.quitting, session_guard.updating)
+            .as_str()
+            .to_string(),
+    )
 }
 
 #[tauri::command]
@@ -2427,15 +2382,6 @@ struct OpenNewWindowDiagnosticRecord {
     handler_label: Option<String>,
     #[serde(default)]
     sequence: Option<u8>,
-}
-
-#[tauri::command]
-fn mcp_harness_close_trace(app: tauri::AppHandle, line: String) {
-    if let Ok(app_data) = app_data_dir(&app) {
-        close_trace::emit_close_harness_trace(Some(&app_data), &line);
-    } else {
-        close_trace::emit_close_harness_trace(None, &line);
-    }
 }
 
 #[tauri::command]
@@ -3490,19 +3436,9 @@ pub fn run() {
                         .unwrap_or(false);
                     let remaining = app.webview_windows().len();
                     if let Ok(app_data) = app_data_dir(app) {
-                        let remove_label = should_remove_open_window_label_after_destroy(
-                            quitting,
-                            remaining,
-                        );
-                        if remove_label {
+                        if should_remove_open_window_label_after_destroy(quitting, remaining) {
                             let _ = remove_window_label(&app_data, &label);
                         }
-                        close_trace::emit_close_harness_trace(
-                            Some(&app_data),
-                            &format!(
-                                "[mcp-harness] h627_destroyed: label={label} quitting={quitting} remaining_webviews={remaining} removed_open_windows_label={remove_label}"
-                            ),
-                        );
                     }
                     if let Some(session) = app.try_state::<Mutex<WindowSessionState>>() {
                         let mut guard = session.lock().expect("window session");
@@ -3689,7 +3625,6 @@ pub fn run() {
             get_executable_path,
             is_store_distribution,
             mcp_harness_gui_trace,
-            mcp_harness_close_trace,
             mcp_reply,
             mcp_screen_listener_ready,
         ])
@@ -3702,19 +3637,6 @@ pub fn run() {
                     let paths = schedule_drop::paths_from_opened_urls(urls);
                     enqueue_external_schedule_paths(session.inner(), paths);
                     try_dispatch_external_schedule_drop(app, session.inner());
-                }
-            }
-            if let tauri::RunEvent::ExitRequested { .. } = &event {
-                if let Ok(app_data) = app_data_dir(app) {
-                    close_trace::emit_close_harness_trace(
-                        Some(&app_data),
-                        "[mcp-harness] h627_exit_requested: phase=run_event",
-                    );
-                } else {
-                    close_trace::emit_close_harness_trace(
-                        None,
-                        "[mcp-harness] h627_exit_requested: phase=run_event",
-                    );
                 }
             }
             if matches!(event, tauri::RunEvent::Exit) {

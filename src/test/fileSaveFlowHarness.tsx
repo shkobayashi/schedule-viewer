@@ -48,7 +48,6 @@ export type FileSaveFlowHandle = {
   setScroll: (x: number, y: number) => void;
   getScroll: () => { x: number; y: number };
   setTaskEnd: (taskId: ScheduleId, end: string) => void;
-  setTaskStart: (taskId: ScheduleId, start: string) => void;
   renameTask: (taskId: ScheduleId, name: string) => void;
   openJson: () => void;
   openHierarchy: () => void;
@@ -382,7 +381,6 @@ export const FileSaveFlowHarness = forwardRef<
       },
       getScroll: () => ({ x: view.scrollX, y: view.scrollY }),
       setTaskEnd: (taskId, end) => schedule.setTaskEnd(taskId, end),
-      setTaskStart: (taskId, start) => schedule.setTaskStart(taskId, start),
       renameTask: (taskId, name) => {
         const task = findTaskInDocument(
           schedule.categories,
@@ -438,7 +436,6 @@ export const FileSaveFlowHarness = forwardRef<
         {scheduleFile.startupSettled ? "yes" : "no"}
       </span>
       <span data-testid="file-path">{scheduleFile.filePath ?? ""}</span>
-      <span data-testid="design-start">{designTask?.start ?? ""}</span>
       <span data-testid="design-end">{designTask?.end ?? ""}</span>
       <span data-testid="design-name">{designTask?.name ?? ""}</span>
       <span data-testid="scroll">{`${view.scrollX},${view.scrollY}`}</span>

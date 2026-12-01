@@ -36,7 +36,6 @@ import type { ScheduleFilterViewState } from "../model/scheduleFilterPersistence
 import { releaseScheduleFilterViaTauri } from "../model/scheduleFilterFile";
 import { useSchedulePeerNotice } from "./useSchedulePeerNotice";
 import { finalizeWindowClose } from "./useWindowSession";
-import { traceCloseHarness } from "../model/closeHarnessTrace";
 import { listen } from "@tauri-apps/api/event";
 import {
   acceptApplicationQuitViaTauri,
@@ -48,7 +47,6 @@ import {
   recoveryCloseActionViaTauri,
   releaseScheduleRecoveryViaTauri,
   reportExternalScheduleDropReadyViaTauri,
-  unregisterWindowSessionViaTauri,
 } from "../model/windowSession";
 import { useScheduleDropOpen } from "./scheduleFile/useScheduleDropOpen";
 import {
@@ -153,8 +151,6 @@ export function useScheduleFile({
   const [startupContentReady, setStartupContentReady] = useState(!isTauri());
   const initialDirectoryRef = useRef<string | null>(null);
   const allowCloseRef = useRef(false);
-  /** 終了時の復旧書き込み中は、再入した CloseRequested で delete しない。 */
-  const closeRecoveryFlushRef = useRef(false);
   const requestMissingFileOpenRef = useRef<() => void>(() => {});
   const clearExternalReloadPromptRef = useRef<() => void>(() => {});
   const clearInvalidDiskHashRef = useRef<() => void>(() => {});
@@ -247,7 +243,6 @@ export function useScheduleFile({
     isDirtyRef,
     currentJsonRef,
     baselineJsonRef,
-    closeRecoveryFlushRef,
   });
 
   const {
@@ -929,12 +924,7 @@ export function useScheduleFile({
     let cancelled = false;
     void getCurrentWindow()
       .onCloseRequested(async (event) => {
-        const label = getCurrentWindow().label;
-        traceCloseHarness(
-          `[mcp-harness] h627_close_entry: label=${label} allowClose=${allowCloseRef.current} applicationUpdating=${applicationUpdatingRef.current} filePath=${filePathRef.current ? "set" : "empty"} isDirty=${isDirtyRef.current} startupSettled=${startup.startupSettledRef.current}`,
-        );
         if (allowCloseRef.current) return;
-        if (false) {}
         if (applicationUpdatingRef.current) return;
         if (!filePathRef.current) {
           if (isDirtyRef.current && quitDiscardedRef.current) {
@@ -980,18 +970,13 @@ export function useScheduleFile({
           return;
         }
         event.preventDefault();
-        closeRecoveryFlushRef.current = true;
         try {
           const action = await recoveryCloseActionViaTauri(isDirtyRef.current);
-          traceCloseHarness(
-            `[mcp-harness] h627_close_action: label=${label} action=${action}`,
-          );
           if (action === "write") await writeRecoveryDraftNowRef.current();
           else if (action === "delete") await clearRecoveryDraftRef.current();
           await flushFilterOnCloseRef.current();
           allowCloseRef.current = true;
-          await unregisterWindowSessionViaTauri();
-          await getCurrentWindow().close();
+          await finalizeWindowClose();
         } catch (error) {
           allowCloseRef.current = false;
           setErrorMessageText(
@@ -1001,8 +986,6 @@ export function useScheduleFile({
             applicationQuitRef.current = false;
             void cancelApplicationQuitViaTauri();
           }
-        } finally {
-          closeRecoveryFlushRef.current = false;
         }
       })
       .then((fn) => {
@@ -1025,9 +1008,6 @@ export function useScheduleFile({
     let cancelled = false;
     void listen("application-quit-requested", () => {
       applicationQuitRef.current = true;
-      traceCloseHarness(
-        `[mcp-harness] h627_quit_request: filePath=${filePathRef.current ? "set" : "empty"} isDirty=${isDirtyRef.current} dialog=${!filePathRef.current && isDirtyRef.current ? "show" : "accept"}`,
-      );
       if (!filePathRef.current && isDirtyRef.current) {
         closePromptForQuitRef.current = true;
         setClosePromptOpen(true);

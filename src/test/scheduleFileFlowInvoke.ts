@@ -235,8 +235,6 @@ export function createScheduleFileFlowInvoke(
         return undefined;
       case "focus_schedule_window":
         return;
-      case "mcp_harness_close_trace":
-        return;
       default:
         return null;
     }

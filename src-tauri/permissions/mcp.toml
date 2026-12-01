@@ -5,7 +5,6 @@ commands.allow = [
   "mcp_reply",
   "mcp_screen_listener_ready",
   "mcp_harness_gui_trace",
-  "mcp_harness_close_trace",
   "get_executable_path",
   "is_store_distribution",
 ]
