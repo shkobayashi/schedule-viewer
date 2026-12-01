@@ -1,6 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { menuShiftForRect } from "./anchoredMenu";
+import {
+  collectContextMenuObstacles,
+  menuShiftForRectWithObstacles,
+} from "./anchoredMenu";
 import { focusMenuEdge, moveMenuFocus } from "./menuFocus";
 import type { ContextMenuItem } from "../operations/contextMenuTypes";
 
@@ -21,7 +24,13 @@ export function ContextMenu({ x, y, items, onClose }: ContextMenuProps) {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const next = menuShiftForRect(x, y, el.offsetWidth, el.offsetHeight);
+    const next = menuShiftForRectWithObstacles(
+      x,
+      y,
+      el.offsetWidth,
+      el.offsetHeight,
+      collectContextMenuObstacles(),
+    );
     setShift((prev) =>
       prev.x === next.x && prev.y === next.y ? prev : next,
     );
