@@ -57,7 +57,7 @@
 | MX-H-56 | UI | 稼働日 | 自動済み | 自動:src/model/calendarAppData.test.ts#stores imported JSON and reads it back。自動:src/model/nonWorkingDay.test.ts#respects nonWorkingDays on weekdays。自動:src/model/nonWorkingDay.test.ts#respects workingDays override on weekends。自動:e2e/browser-regression/specs/settings-catalog.spec.ts#grays a non-working weekday and restores weekends after the calendar is removed |
 | MX-H-39 | UI | ほかのプログラムがファイルを書き換えたとき | 一部自動 | 自動:src/hooks/scheduleFile/externalReloadFlow.dom.test.tsx#TC-SYNC-01: applies a clean disk change after one poll interval。手動:RG-F7-1 |
 | MX-H-40 | OS | ほかのプログラムがファイルを書き換えたとき | 手動のまま | 手動のまま:他プログラムによるファイル書き換えの実機監視は mock だけでは足りない。 |
-| MX-H-41 | UI | 閉じたあとに、また開くとき | 一部自動 | 自動:src/hooks/scheduleFile/startupRecoveryFlow.dom.test.tsx#TC-SYNC-03: restores unsaved edits when the disk matches baseline。手動:RG-F8-2 |
+| MX-H-41 | UI | 閉じたあとに、また開くとき | 一部自動 | 自動:src/hooks/scheduleFile/startupRecoveryFlow.dom.test.tsx#TC-SYNC-03: restores unsaved edits when the disk matches baseline for RG-S4-5。手動:RG-F8-2 |
 | MX-H-42 | UI | 閉じたあとに、また開くとき | 一部自動 | 自動:src/hooks/scheduleFile/startupRecoveryFlow.dom.test.tsx#TC-SYNC-03f: blocks date moves until startup recovery settles |
 | MX-H-43 | UI | 操作早見表 | 一部自動 | 手動:RG-F2-2。自動:e2e/browser-regression/specs/layout-f2.spec.ts#folds the shortcut list into one column at 480 by 640 |
 | MX-H-44 | UI | 操作早見表 | 自動済み | 自動:src/components/searchErrorKeys.dom.test.tsx#opens the shortcut list from keys and the menu but not from search |

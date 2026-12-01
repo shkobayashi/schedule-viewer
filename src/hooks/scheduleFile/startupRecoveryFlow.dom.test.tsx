@@ -131,7 +131,7 @@ describe("startup recovery flow", () => {
     expect(screen.getByText("未保存")).toBeInTheDocument();
   });
 
-  it("TC-SYNC-03: restores unsaved edits when the disk matches baseline", async () => {
+  it("TC-SYNC-03: restores unsaved edits when the disk matches baseline for RG-S4-5", async () => {
     const doc = loadRegressionSchedule("smoke.schedule.json");
     const baseline = documentToJsonString(doc);
     const edited = cloneWithTaskName(doc, TASK_SURVEY, "調査rev");

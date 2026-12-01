@@ -1454,7 +1454,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `opening another file clears undo` | EDIT-10 |
 | 同上 | `workspace open and direct parse show the same level names from levels-3` | VIEW-03, FILE-01 |
 | 同上 | `a missing recent path keeps the screen and the history order` / `cancel during unsaved does not move the recent entry` / `clear history leaves the open schedule and the recovery file` / `a corrupt recent file yields an empty list and no notice` / `opening from history resets filters and fit` | FILE-09 |
-| `startupRecoveryFlow.dom.test.tsx` | `TC-SYNC-03d: opens the saved file when there is no draft` / `TC-SYNC-03: restores unsaved start date for RG-S4-6` / `TC-SYNC-03: restores unsaved edits when the disk matches baseline` | SYNC-03 |
+| `startupRecoveryFlow.dom.test.tsx` | `TC-SYNC-03d: opens the saved file when there is no draft` / `TC-SYNC-03: restores unsaved start date for RG-S4-6` / `TC-SYNC-03: restores unsaved edits when the disk matches baseline for RG-S4-5` | SYNC-03 |
 | 同上 | `TC-SYNC-03b: asks whether to open disk or restore when disk differs` / `TC-SYNC-03b: opens the latest file without a dialog when choosing disk` | SYNC-03 |
 | 同上 | `TC-SYNC-03e: shows a missing notice without a draft and keeps the sample` / `TC-SYNC-03c: restores edits when the file is missing` | SYNC-03 |
 | 同上 | `TC-SYNC-03f: blocks date moves until startup recovery settles` / `TC-SYNC-03g: applies an external update after startup and then allows moves` / `TC-SYNC-03h: restores saved filters on startup` | SYNC-03 |

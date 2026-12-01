@@ -380,7 +380,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 保存先は一度 `copy.schedule.json` になる。起動後もそのファイルが開き、タイトルは「別名の確認」の未保存が戻る。ディスク上の `copy.schedule.json` のタイトルは「回帰確認」のままである。
 
-扱い: 自動:src-tauri/src/window_session.rs#window_startup_read_serializes_draft_as_draft_text、自動:src/hooks/scheduleFile/startupRecoveryFlow.dom.test.tsx#TC-SYNC-03: restores unsaved start date for RG-S4-6。OS の別名保存ダイアログは手動のままである。
+扱い: 自動:src-tauri/src/window_session.rs#window_startup_read_serializes_draft_as_draft_text。自動:src/hooks/scheduleFile/startupRecoveryFlow.dom.test.tsx#TC-SYNC-03: restores unsaved edits when the disk matches baseline for RG-S4-5。OS の別名保存ダイアログは手動のままである。
 
 ### RG-S4-6
 
@@ -776,7 +776,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 開始 2026-04-05 の未保存が戻る。RG-S4-6 と同じ戻りである。
 
-扱い: 自動:src/hooks/scheduleFile/startupRecoveryFlow.dom.test.tsx#TC-SYNC-03: restores unsaved edits when the disk matches baseline。本番の起動タイミングは手動のままである。
+扱い: 自動:src/hooks/scheduleFile/startupRecoveryFlow.dom.test.tsx#TC-SYNC-03: restores unsaved edits when the disk matches baseline for RG-S4-5。本番の起動タイミングは手動のままである。
 
 ## RG-F9 複数のウィンドウ
 
