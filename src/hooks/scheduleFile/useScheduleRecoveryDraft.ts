@@ -108,15 +108,14 @@ export function useScheduleRecoveryDraft({
       traceCloseHarness(
         `[mcp-harness] h627_write_draft: wrote path=${path} bytes=${payload.length}`,
       );
+      if (recoveryEpochRef.current !== epoch) {
+        traceCloseHarness(
+          `[mcp-harness] h627_write_draft: epoch_superseded_delete path=${path}`,
+        );
+        await deleteScheduleRecoveryViaTauri(path);
+      }
     });
-  }, [
-    baselineJsonRef,
-    closeRecoveryFlushRef,
-    currentJsonRef,
-    enqueueRecoveryIo,
-    filePathRef,
-    isDirtyRef,
-  ]);
+  }, [baselineJsonRef, currentJsonRef, enqueueRecoveryIo, filePathRef, isDirtyRef]);
 
   const syncLiveRecovery = useCallback(async () => {
     if (!isTauri() || !filePathRef.current) return;

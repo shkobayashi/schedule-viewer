@@ -122,6 +122,36 @@ async function renameDesignTask(
   });
 }
 
+async function setDesignStart(
+  ref: React.RefObject<FileSaveFlowHandle | null>,
+  start: string,
+) {
+  await waitFor(() => {
+    act(() => {
+      ref.current?.setTaskStart(TASK_DESIGN, start);
+    });
+    expect(screen.getByTestId("design-start")).toHaveTextContent(start);
+  });
+}
+
+async function fireCloseRequested() {
+  const handler = closeHandlers[0];
+  expect(handler).toBeDefined();
+  await act(async () => {
+    await handler({ preventDefault: vi.fn() });
+  });
+}
+
+function recoveryDraftDocumentJson(
+  flow: FileSaveFlowInvoke,
+  path: string,
+): string | null {
+  const raw = flow.recoveryStore.get(path);
+  if (raw == null) return null;
+  const payload = JSON.parse(raw) as { documentJson?: string };
+  return payload.documentJson ?? null;
+}
+
 async function mountWithSavedPath(
   path: string,
   contents: string,
@@ -573,6 +603,42 @@ describe("recent files in useScheduleFile", () => {
       expect(screen.getByTestId("recent-schedules")).toHaveTextContent("");
     });
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("re-entrant close keeps recovery draft while recovery write is pending", async () => {
+    const { flow, ref } = await mountOpenSmoke();
+    await setDesignStart(ref, "2026-04-05");
+    let releasePendingWrite: (() => void) | undefined;
+    const flowInvoke = flow.invoke;
+    invoke.mockImplementation(async (command, args) => {
+      if (command === "write_schedule_recovery") {
+        await new Promise<void>((resolve) => {
+          releasePendingWrite = resolve;
+        });
+      }
+      return flowInvoke(command, args);
+    });
+    const firstClose = fireCloseRequested();
+    await waitFor(() => {
+      expect(releasePendingWrite).toBeDefined();
+    });
+    await act(async () => {
+      const path = ref.current!.scheduleFile.filePath!;
+      const json = ref.current!.scheduleFile.currentJson;
+      ref.current!.scheduleFile.markSavedAtPath(json, path);
+    });
+    await fireCloseRequested();
+    releasePendingWrite?.();
+    await firstClose;
+    await waitFor(() => {
+      expect(windowClose).toHaveBeenCalled();
+    });
+    const documentJson = recoveryDraftDocumentJson(flow, FLOW_SCHEDULE_PATH);
+    expect(documentJson).toContain('"start": "2026-04-05"');
+    const writeIdx = flow.commandLog.lastIndexOf("write_schedule_recovery");
+    const unregisterIdx = flow.commandLog.lastIndexOf("unregister_window_session");
+    expect(writeIdx).toBeGreaterThan(-1);
+    expect(unregisterIdx).toBeGreaterThan(writeIdx);
   });
 
   it("opening from history resets filters and fit (FILE-09)", async () => {

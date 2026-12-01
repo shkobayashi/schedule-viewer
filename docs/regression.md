@@ -380,7 +380,7 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 期待: 保存先は一度 `copy.schedule.json` になる。起動後もそのファイルが開き、タイトルは「別名の確認」の未保存が戻る。ディスク上の `copy.schedule.json` のタイトルは「回帰確認」のままである。
 
-扱い: 自動:src/hooks/scheduleFile/fileSaveFlow.dom.test.tsx#save as then save writes the second change to the new path。OS の別名保存ダイアログは手動のままである。
+扱い: 自動:src/hooks/scheduleFile/fileSaveFlow.dom.test.tsx#re-entrant close keeps recovery draft while recovery write is pending。OS の別名保存ダイアログは手動のままである。
 
 ### RG-S4-6
 

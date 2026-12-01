@@ -48,6 +48,7 @@ import {
   recoveryCloseActionViaTauri,
   releaseScheduleRecoveryViaTauri,
   reportExternalScheduleDropReadyViaTauri,
+  unregisterWindowSessionViaTauri,
 } from "../model/windowSession";
 import { useScheduleDropOpen } from "./scheduleFile/useScheduleDropOpen";
 import {
@@ -933,10 +934,7 @@ export function useScheduleFile({
           `[mcp-harness] h627_close_entry: label=${label} allowClose=${allowCloseRef.current} applicationUpdating=${applicationUpdatingRef.current} filePath=${filePathRef.current ? "set" : "empty"} isDirty=${isDirtyRef.current} startupSettled=${startup.startupSettledRef.current}`,
         );
         if (allowCloseRef.current) return;
-        if (closeRecoveryFlushRef.current) {
-          event.preventDefault();
-          return;
-        }
+        if (false) {}
         if (applicationUpdatingRef.current) return;
         if (!filePathRef.current) {
           if (isDirtyRef.current && quitDiscardedRef.current) {
@@ -992,6 +990,7 @@ export function useScheduleFile({
           else if (action === "delete") await clearRecoveryDraftRef.current();
           await flushFilterOnCloseRef.current();
           allowCloseRef.current = true;
+          await unregisterWindowSessionViaTauri();
           await getCurrentWindow().close();
         } catch (error) {
           allowCloseRef.current = false;

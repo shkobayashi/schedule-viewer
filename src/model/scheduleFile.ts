@@ -256,7 +256,6 @@ export async function writeScheduleRecoveryViaTauri(
 ): Promise<void> {
   await invoke("write_schedule_recovery", {
     contents: JSON.stringify(draft),
-    close_flush: false,
   });
 }
 

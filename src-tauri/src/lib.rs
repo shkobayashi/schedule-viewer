@@ -1912,9 +1912,7 @@ fn write_schedule_recovery(
     session: State<'_, Mutex<WindowSessionState>>,
     states: State<'_, Mutex<ScheduleFileStates>>,
     contents: String,
-    close_flush: Option<bool>,
 ) -> Result<(), String> {
-    let close_flush = close_flush.unwrap_or(false);
     let value: serde_json::Value = serde_json::from_str(&contents)
         .map_err(|_| "復旧用の控えの形式が正しくありません。".to_string())?;
     let path = value
@@ -1936,7 +1934,7 @@ fn write_schedule_recovery(
             close_trace::emit_close_harness_trace(
                 Some(&app_data),
                 &format!(
-                    "[mcp-harness] h627_write_recovery: label={label} skipped_not_owner close_flush={close_flush} path={path} rust_path={rust_open:?}"
+                    "[mcp-harness] h627_write_recovery: label={label} skipped_not_owner path={path} rust_path={rust_open:?}"
                 ),
             );
             drop(states_guard);
