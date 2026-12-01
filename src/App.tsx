@@ -2426,47 +2426,86 @@ function App() {
     ],
   );
 
-  const fitSelectedTaskBarHorizontally = useCallback(() => {
-    if (chartBarDragging) return;
-    if (schedule.selectedTaskIds.length !== 1) return;
-    const taskId = schedule.selectedTaskId;
-    if (taskId == null) return;
-    const row = chartVisibleRows.find(
-      (item) => item.type === "task" && item.task.id === taskId,
-    );
-    if (!row || row.type !== "task") return;
-    const chartWidth = Math.max(200, timelineWidth);
-    const nextX = scrollXToFitTaskBarInViewport(
-      parseDate(row.task.start),
-      taskBarWidthPx(row.task, dateToX, view.pxPerDay),
-      view.scrollX,
-      view.timelineStart,
-      view.totalDays,
-      view.pxPerDay,
-      chartWidth,
-    );
-    if (Math.abs(nextX - view.scrollX) > 0.5) {
-      view.scrollBy(nextX - view.scrollX, 0);
-    }
-  }, [
-    chartBarDragging,
-    chartVisibleRows,
-    dateToX,
-    schedule.selectedTaskId,
-    schedule.selectedTaskIds.length,
-    timelineWidth,
-    view,
-  ]);
+  const chartVisibleRowsRef = useRef(chartVisibleRows);
+  chartVisibleRowsRef.current = chartVisibleRows;
+  const dateToXRef = useRef(dateToX);
+  dateToXRef.current = dateToX;
+  const chartBarDraggingRef = useRef(chartBarDragging);
+  chartBarDraggingRef.current = chartBarDragging;
+  const timelineViewFitRef = useRef({
+    scrollX: view.scrollX,
+    pxPerDay: view.pxPerDay,
+    timelineStart: view.timelineStart,
+    totalDays: view.totalDays,
+    scrollBy: view.scrollBy,
+  });
+  timelineViewFitRef.current = {
+    scrollX: view.scrollX,
+    pxPerDay: view.pxPerDay,
+    timelineStart: view.timelineStart,
+    totalDays: view.totalDays,
+    scrollBy: view.scrollBy,
+  };
+  const lastHandledBarFitRef = useRef<{
+    taskId: ScheduleId | null;
+    timelineWidth: number;
+  }>({ taskId: null, timelineWidth: 0 });
+  const lastContextMenuFitNonceRef = useRef(-1);
 
   useLayoutEffect(() => {
-    fitSelectedTaskBarHorizontally();
     const pending = pendingContextMenuRef.current;
+    const selectionCount = schedule.selectedTaskIds.length;
+    const taskId = schedule.selectedTaskId;
+
+    if (selectionCount !== 1 || taskId == null) {
+      lastHandledBarFitRef.current = { taskId: null, timelineWidth };
+    } else {
+      const last = lastHandledBarFitRef.current;
+      const menuNonceArmed =
+        contextMenuLayoutNonce !== lastContextMenuFitNonceRef.current &&
+        pending != null;
+      const taskChanged = last.taskId !== taskId;
+      const chartWidthShrunk = timelineWidth < last.timelineWidth - 0.5;
+      const shouldFit =
+        menuNonceArmed || taskChanged || (last.taskId === taskId && chartWidthShrunk);
+
+      if (shouldFit && !chartBarDraggingRef.current) {
+        const row = chartVisibleRowsRef.current.find(
+          (item) => item.type === "task" && item.task.id === taskId,
+        );
+        if (row?.type === "task") {
+          const chartWidth = Math.max(200, timelineWidth);
+          const timeline = timelineViewFitRef.current;
+          const nextX = scrollXToFitTaskBarInViewport(
+            parseDate(row.task.start),
+            taskBarWidthPx(row.task, dateToXRef.current, timeline.pxPerDay),
+            timeline.scrollX,
+            timeline.timelineStart,
+            timeline.totalDays,
+            timeline.pxPerDay,
+            chartWidth,
+          );
+          if (Math.abs(nextX - timeline.scrollX) > 0.5) {
+            timeline.scrollBy(nextX - timeline.scrollX, 0);
+          }
+        }
+        lastHandledBarFitRef.current = { taskId, timelineWidth };
+      }
+    }
+
+    if (
+      contextMenuLayoutNonce !== lastContextMenuFitNonceRef.current &&
+      pending != null
+    ) {
+      lastContextMenuFitNonceRef.current = contextMenuLayoutNonce;
+    }
+
     if (pending == null) return;
     setContextMenu(pending);
     pendingContextMenuRef.current = null;
   }, [
+    chartBarDragging,
     contextMenuLayoutNonce,
-    fitSelectedTaskBarHorizontally,
     schedule.selectedTaskId,
     schedule.selectedTaskIds.length,
     timelineWidth,

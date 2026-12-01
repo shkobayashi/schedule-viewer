@@ -44,27 +44,55 @@ async function panBarNearChartRight(
   page: import("playwright/test").Page,
   taskName: string,
 ): Promise<{ clickX: number; clickY: number }> {
-  const bar = await readBarCenterForTask(page, taskName);
-  if (!bar) throw new Error("bar missing");
-  const chart = await page.locator(".timeline-body").boundingBox();
-  const barRight = bar.x + bar.width / 2;
-  if (chart && barRight < chart.x + chart.width - 40) {
-    const panDelta = Math.round(barRight - (chart.x + chart.width - 48));
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const bar = await readBarCenterForTask(page, taskName);
+    if (!bar) throw new Error("bar missing");
+    const chart = await page.locator(".timeline-body").boundingBox();
+    if (!chart) throw new Error("chart missing");
+    const barRight = bar.x + bar.width / 2;
+    const targetRight = chart.x + chart.width - 12;
+    if (barRight >= targetRight - 6) break;
+    const panDelta = Math.round(barRight - targetRight);
     const midY = chart.y + chart.height / 2;
-    await page.mouse.move(chart.x + chart.width * 0.5, midY);
+    await page.mouse.move(chart.x + chart.width * 0.45, midY);
     await page.mouse.down({ button: "middle" });
-    await page.mouse.move(chart.x + chart.width * 0.5 - panDelta, midY, {
-      steps: 8,
-    });
+    await page.mouse.move(chart.x + chart.width * 0.45 - panDelta, midY, { steps: 10 });
     await page.mouse.up({ button: "middle" });
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(250);
   }
   const barAfterPan = await readBarCenterForTask(page, taskName);
   if (!barAfterPan) throw new Error("bar missing after pan");
+  const chartAfter = await page.locator(".timeline-body").boundingBox();
+  if (!chartAfter) throw new Error("chart missing after pan");
+  const barRightAfter = barAfterPan.x + barAfterPan.width / 2;
+  expect(barRightAfter).toBeGreaterThan(chartAfter.x + chartAfter.width - 40);
   return {
-    clickX: barAfterPan.x + barAfterPan.width / 2 - 28,
+    clickX: barAfterPan.x + barAfterPan.width / 2 - 24,
     clickY: barAfterPan.y,
   };
+}
+
+async function prepareDesignBarAtChartRight(
+  page: import("playwright/test").Page,
+): Promise<{ clickX: number; clickY: number }> {
+  requireKonva();
+  await page.getByRole("group", { name: "表示の切り替え" }).getByRole("button", { name: "週", exact: true }).click();
+  await dragTaskBarByDays(page, "設計", 4);
+  await releaseTaskBarDrag(page);
+  const points = await panBarNearChartRight(page, "設計");
+  await clearSelectionOnChart(page);
+  return points;
+}
+
+async function nudgeChartPastWithKeyboard(
+  page: import("playwright/test").Page,
+  steps: number,
+): Promise<void> {
+  await page.locator(".timeline-slot").click();
+  const mod = process.platform === "darwin" ? "Meta" : "Control";
+  for (let i = 0; i < steps; i += 1) {
+    await page.keyboard.press(`${mod}+ArrowLeft`);
+  }
 }
 
 test.beforeEach(async ({ page }) => {
@@ -120,14 +148,77 @@ test("scrolls horizontally after a left click when the detail panel would hide t
   const { clickX, clickY } = await panBarNearChartRight(page, "設計");
   await clearSelectionOnChart(page);
   await page.screenshot({
-    path: "/opt/cursor/artifacts/issue-629-before-left-click-1280.png",
+    path: "/opt/cursor/artifacts/issue-629-evidence-before-select-wide-chart.png",
   });
   await page.mouse.click(clickX, clickY);
   await expect(page.getByRole("complementary", { name: "タスクの詳細" })).toBeVisible();
   await assertBarInsideChart(page, "設計");
   await page.screenshot({
-    path: "/opt/cursor/artifacts/issue-629-after-left-click-1280.png",
+    path: "/opt/cursor/artifacts/issue-629-evidence-after-select-bar-visible.png",
   });
+});
+
+test("keeps scrollX where the user scrolled after selecting a bar", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const { clickX, clickY } = await prepareDesignBarAtChartRight(page);
+  await page.mouse.click(clickX, clickY);
+  await expect(page.getByRole("complementary", { name: "タスクの詳細" })).toBeVisible();
+  await expect
+    .poll(async () => (await readChartScrollXProbe(page)) != null, { timeout: 3_000 })
+    .toBe(true);
+  const scrollAfterSelect = await readChartScrollXProbe(page);
+  expect(scrollAfterSelect).not.toBeNull();
+  await nudgeChartPastWithKeyboard(page, 12);
+  await expect
+    .poll(
+      async () => {
+        const x = await readChartScrollXProbe(page);
+        if (x == null || scrollAfterSelect == null) return false;
+        return Math.abs(x - scrollAfterSelect) > 30;
+      },
+      { timeout: 8_000 },
+    )
+    .toBe(true);
+  const scrollAfterUser = await readChartScrollXProbe(page);
+  expect(scrollAfterUser).not.toBeNull();
+  await page.waitForTimeout(800);
+  const scrollSettled = await readChartScrollXProbe(page);
+  expect(scrollSettled).toBe(scrollAfterUser);
+});
+
+test("does not snap scrollX back after zooming with the bar still selected", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const { clickX, clickY } = await prepareDesignBarAtChartRight(page);
+  await page.mouse.click(clickX, clickY);
+  await expect(page.getByRole("complementary", { name: "タスクの詳細" })).toBeVisible();
+  const scrollAfterSelectForZoom = await readChartScrollXProbe(page);
+  await nudgeChartPastWithKeyboard(page, 12);
+  await expect
+    .poll(
+      async () => {
+        const x = await readChartScrollXProbe(page);
+        if (x == null || scrollAfterSelectForZoom == null) return false;
+        return Math.abs(x - scrollAfterSelectForZoom) > 30;
+      },
+      { timeout: 8_000 },
+    )
+    .toBe(true);
+  const body = page.locator(".timeline-body");
+  const box = await body.boundingBox();
+  if (!box) throw new Error("chart body missing");
+  const mod = process.platform === "darwin" ? "Meta" : "Control";
+  await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.45);
+  await page.keyboard.down(mod);
+  await page.mouse.wheel(0, -320);
+  await page.keyboard.up(mod);
+  await page.waitForTimeout(500);
+  const scrollAfterZoom = await readChartScrollXProbe(page);
+  expect(scrollAfterZoom).not.toBeNull();
+  await page.waitForTimeout(800);
+  const scrollSettled = await readChartScrollXProbe(page);
+  expect(scrollSettled).toBe(scrollAfterZoom);
 });
 
 test("does not change scrollX when the selected bar already fits in the chart", async ({
