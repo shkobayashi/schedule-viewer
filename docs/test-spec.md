@@ -1658,6 +1658,14 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `sanitize_export_filename_removes_path_separators` | パス区切りを除く | EXPORT-04 |
 | `sanitize_export_filename_uses_default_for_empty` | 空なら `schedule.html` | EXPORT-04 |
 | `sanitize_export_filename_adds_extension` | 拡張子を足す | EXPORT-04, FILE-02 |
+| `schedule_open_filters_default_to_json_then_schedule_suffix` | 開くダイアログの種類が JSON 先 | FILE-03 |
+| `schedule_save_as_filters_default_to_schedule_suffix_then_json` | 別名保存の種類がスケジュール先 | FILE-03 |
+| `macos_schedule_open_keeps_a_single_json_filter` | macOS の開くは JSON のみ | FILE-03 |
+| `macos_schedule_save_as_keeps_a_single_json_filter` | macOS の別名保存も種類は JSON のみ | FILE-03 |
+| `sanitize_schedule_save_as_filename_appends_schedule_suffix` | 別名保存の提案名に `.schedule.json` | FILE-03 |
+| `sanitize_schedule_save_as_filename_replaces_plain_json_suffix` | `plan.json` → `plan.schedule.json` | FILE-03 |
+| `sanitize_schedule_save_as_filename_keeps_existing_schedule_suffix` | 二重の `.schedule.json` を付けない | FILE-03 |
+| `sanitize_schedule_save_as_filename_uses_default_for_empty` | 空の提案名は `schedule.schedule.json` | FILE-03 |
 | `sanitize_catalog_id_rejects_empty_without_period` | 空のカタログ名（句点なし） | SET-02, SET-08, SET-09 |
 | `sanitize_catalog_id_rejects_path_separators` | `/` `\` を含むカタログ名 | SET-02, SET-08, SET-09 |
 | `export_xlsx::write_excel_bytes_produces_xlsx` | xlsx の先頭が ZIP である | EXPORT-05 |

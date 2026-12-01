@@ -37,7 +37,8 @@ use tauri::{Emitter, EventTarget, Manager};
 use tauri::State;
 use tauri_plugin_dialog::DialogExt;
 use file_dialog_filters::{
-    calendar_import_filters, members_import_filters, schedule_open_save_filters,
+    calendar_import_filters, members_import_filters, schedule_open_filters,
+    schedule_save_as_filters,
 };
 use mcp_bridge::{
     cleanup_mcp_socket, mcp_harness_gui_trace, mcp_reply, mcp_screen_listener_ready,
@@ -333,6 +334,23 @@ pub(crate) fn sanitize_export_filename(name: &str, default_ext: &str) -> String 
     }
 }
 
+/// 別名保存ダイアログの提案名。末尾は `.schedule.json` にそろえる。
+pub(crate) fn sanitize_schedule_save_as_filename(name: &str) -> String {
+    const SUFFIX: &str = ".schedule.json";
+    let mut base = sanitize_export_filename(name, "json");
+    let lower = base.to_ascii_lowercase();
+    if lower.ends_with(SUFFIX) {
+        return base;
+    }
+    if lower.ends_with(".json") {
+        base = base[..base.len() - 5].to_string();
+        if base.is_empty() {
+            return format!("schedule{SUFFIX}");
+        }
+    }
+    format!("{base}{SUFFIX}")
+}
+
 fn is_json_path(path: &Path) -> bool {
     path.extension()
         .and_then(|ext| ext.to_str())
@@ -392,7 +410,7 @@ async fn open_schedule_file(
     initial_directory: Option<String>,
 ) -> Result<Option<OpenScheduleResult>, String> {
     let mut picker = app.dialog().file().set_parent(&window);
-    for filter in schedule_open_save_filters() {
+    for filter in schedule_open_filters() {
         picker = picker.add_filter(&filter.name, &[filter.extension.as_str()]);
     }
     if let Some(directory) = dialog_start_directory(&app, initial_directory.as_deref()) {
@@ -787,13 +805,13 @@ async fn save_schedule_file(
         return Err("保存する内容が大きすぎます（上限 10 MB）".to_string());
     }
     let target = if save_as {
-        let default_name = sanitize_export_filename(&suggested_name, "json");
+        let default_name = sanitize_schedule_save_as_filename(&suggested_name);
         let mut picker = window
             .dialog()
             .file()
             .set_parent(&window)
             .set_file_name(&default_name);
-        for filter in schedule_open_save_filters() {
+        for filter in schedule_save_as_filters() {
             picker = picker.add_filter(&filter.name, &[filter.extension.as_str()]);
         }
         let picked = picker.blocking_save_file();
@@ -3655,7 +3673,8 @@ mod tests {
     use super::{
         blank_schedule_path_error, choose_open_directory, hash_contents, prepare_excel_export_target,
         prepare_schedule_export_target, read_open_schedule, read_utf8, require_active_save_path,
-        sanitize_catalog_id, sanitize_export_filename, schedule_disk_hash_mismatch,
+        sanitize_catalog_id, sanitize_export_filename, sanitize_schedule_save_as_filename,
+        schedule_disk_hash_mismatch,
         write_schedule_export_at_path, write_utf8_atomic, write_workspace_bundle_to_folder,
         FieldExtensionExportInput, ScheduleFileState, ScheduleFileStates,
     };
@@ -3686,6 +3705,43 @@ mod tests {
     #[test]
     fn sanitize_export_filename_adds_extension() {
         assert_eq!(sanitize_export_filename("plan", "json"), "plan.json");
+    }
+
+    #[test]
+    fn sanitize_schedule_save_as_filename_appends_schedule_suffix() {
+        assert_eq!(
+            sanitize_schedule_save_as_filename("計画"),
+            "計画.schedule.json",
+        );
+        assert_eq!(
+            sanitize_schedule_save_as_filename("plan"),
+            "plan.schedule.json",
+        );
+    }
+
+    #[test]
+    fn sanitize_schedule_save_as_filename_replaces_plain_json_suffix() {
+        assert_eq!(
+            sanitize_schedule_save_as_filename("plan.json"),
+            "plan.schedule.json",
+        );
+    }
+
+    #[test]
+    fn sanitize_schedule_save_as_filename_keeps_existing_schedule_suffix() {
+        assert_eq!(
+            sanitize_schedule_save_as_filename("plan.schedule.json"),
+            "plan.schedule.json",
+        );
+        assert_eq!(
+            sanitize_schedule_save_as_filename("Plan.Schedule.JSON"),
+            "Plan.Schedule.JSON",
+        );
+    }
+
+    #[test]
+    fn sanitize_schedule_save_as_filename_uses_default_for_empty() {
+        assert_eq!(sanitize_schedule_save_as_filename("  "), "schedule.schedule.json");
     }
 
     #[test]
