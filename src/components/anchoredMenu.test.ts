@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { menuShiftForRect, menuViewportShift } from "./anchoredMenu";
+import {
+  menuShiftForRect,
+  menuShiftForRectWithObstacles,
+  menuViewportShift,
+} from "./anchoredMenu";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -43,5 +47,28 @@ describe("menuShiftForRect", () => {
   it("does not change when the box already fits", () => {
     vi.stubGlobal("window", { innerWidth: 1024, innerHeight: 768 });
     expect(menuShiftForRect(40, 40, 200, 160, 8)).toEqual({ x: 0, y: 0 });
+  });
+});
+
+describe("menuShiftForRectWithObstacles", () => {
+  it("shifts left when the menu would overlap a right-side panel inside the viewport", () => {
+    vi.stubGlobal("window", { innerWidth: 1280, innerHeight: 800 });
+    const shift = menuShiftForRectWithObstacles(
+      876,
+      272,
+      236,
+      249,
+      [{ left: 952, top: 94, right: 1272, bottom: 764 }],
+      8,
+    );
+    expect(876 + shift.x + 236).toBeLessThanOrEqual(952 - 8);
+    expect(shift.x).toBeLessThan(0);
+  });
+
+  it("matches menuShiftForRect when no obstacle blocks horizontal placement", () => {
+    vi.stubGlobal("window", { innerWidth: 1280, innerHeight: 800 });
+    expect(
+      menuShiftForRectWithObstacles(40, 40, 200, 160, [], 8),
+    ).toEqual(menuShiftForRect(40, 40, 200, 160, 8));
   });
 });
