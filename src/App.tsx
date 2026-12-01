@@ -534,8 +534,6 @@ function App() {
   const [exportError, setExportError] = useState<string | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
   const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
-  const pendingContextMenuRef = useRef<ContextMenuState | null>(null);
-  const [contextMenuLayoutNonce, setContextMenuLayoutNonce] = useState(0);
   const [linkSourceId, setLinkSourceId] = useState<ScheduleId | null>(null);
   const [milestoneGuideLineIds, setMilestoneGuideLineIds] = useState<
     ReadonlySet<ScheduleId>
@@ -2439,8 +2437,6 @@ function App() {
   chartVisibleRowsRef.current = chartVisibleRows;
   const dateToXRef = useRef(dateToX);
   dateToXRef.current = dateToX;
-  const chartBarDraggingRef = useRef(chartBarDragging);
-  chartBarDraggingRef.current = chartBarDragging;
   const timelineViewFitRef = useRef({
     scrollX: view.scrollX,
     pxPerDay: view.pxPerDay,
@@ -2455,17 +2451,14 @@ function App() {
     totalDays: view.totalDays,
     scrollBy: view.scrollBy,
   };
-  const barScrollPreserveRef = useRef<{
+  const pendingBarSpanRef = useRef<{
     taskId: ScheduleId;
     visLeft: number;
     visRight: number;
     chartWidthBefore: number;
+    pxPerDay: number;
+    scrollXAtCapture: number;
   } | null>(null);
-  const lastHandledBarFitRef = useRef<{
-    taskId: ScheduleId | null;
-    timelineWidth: number;
-  }>({ taskId: null, timelineWidth: 0 });
-  const lastContextMenuFitNonceRef = useRef(-1);
 
   const captureBarVisibleSpanForPreserve = useCallback(
     (taskId: ScheduleId): boolean => {
@@ -2473,7 +2466,7 @@ function App() {
         (item) => item.type === "task" && item.task.id === taskId,
       );
       if (row?.type !== "task") {
-        barScrollPreserveRef.current = null;
+        pendingBarSpanRef.current = null;
         return false;
       }
       const chartWidth = timelineWidthRef.current;
@@ -2491,13 +2484,15 @@ function App() {
         chartWidth,
       );
       if (span == null) {
-        barScrollPreserveRef.current = null;
+        pendingBarSpanRef.current = null;
         return false;
       }
-      barScrollPreserveRef.current = {
+      pendingBarSpanRef.current = {
         taskId,
         ...span,
         chartWidthBefore: chartWidth,
+        pxPerDay: timeline.pxPerDay,
+        scrollXAtCapture: timeline.scrollX,
       };
       return true;
     },
@@ -2505,73 +2500,69 @@ function App() {
   );
 
   useLayoutEffect(() => {
-    const pending = pendingContextMenuRef.current;
+    const pending = pendingBarSpanRef.current;
+    if (pending == null) return;
+
     const selectionCount = schedule.selectedTaskIds.length;
     const taskId = schedule.selectedTaskId;
 
-    if (selectionCount !== 1 || taskId == null) {
-      barScrollPreserveRef.current = null;
-      lastHandledBarFitRef.current = { taskId: null, timelineWidth };
-    } else {
-      const last = lastHandledBarFitRef.current;
-      const menuNonceArmed =
-        contextMenuLayoutNonce !== lastContextMenuFitNonceRef.current &&
-        pending != null;
-      const taskChanged = last.taskId !== taskId;
-      const chartWidthShrunk = timelineWidth < last.timelineWidth - 0.5;
-      const shouldFit =
-        menuNonceArmed || taskChanged || (last.taskId === taskId && chartWidthShrunk);
-      const preserve = barScrollPreserveRef.current;
-      const preserveMatches = preserve?.taskId === taskId;
-      const chartNarrowedForPreserve =
-        preserve != null && timelineWidth < preserve.chartWidthBefore - 0.5;
-
-      if (shouldFit && !chartBarDraggingRef.current) {
-        if (
-          preserveMatches &&
-          preserve != null &&
-          (chartNarrowedForPreserve || menuNonceArmed)
-        ) {
-          const chartWidth = Math.max(0, timelineWidth);
-          if (chartWidth > 0) {
-            const timeline = timelineViewFitRef.current;
-            const maxScrollX = Math.max(
-              0,
-              timeline.totalDays * timeline.pxPerDay - chartWidth,
-            );
-            const nextX = scrollXToPreserveVisibleBarSpan(
-              preserve.visLeft,
-              preserve.visRight,
-              timeline.scrollX,
-              chartWidth,
-              maxScrollX,
-            );
-            if (Math.abs(nextX - timeline.scrollX) > 0.5) {
-              timeline.scrollBy(nextX - timeline.scrollX, 0);
-            }
-          }
-          barScrollPreserveRef.current = null;
-        }
-        lastHandledBarFitRef.current = { taskId, timelineWidth };
-      }
+    if (chartBarDragging) {
+      pendingBarSpanRef.current = null;
+      return;
     }
 
-    if (
-      contextMenuLayoutNonce !== lastContextMenuFitNonceRef.current &&
-      pending != null
-    ) {
-      lastContextMenuFitNonceRef.current = contextMenuLayoutNonce;
+    if (selectionCount !== 1 || taskId !== pending.taskId) {
+      pendingBarSpanRef.current = null;
+      return;
     }
 
-    if (pending == null) return;
-    setContextMenu(pending);
-    pendingContextMenuRef.current = null;
+    const timeline = timelineViewFitRef.current;
+    if (Math.abs(timeline.pxPerDay - pending.pxPerDay) > 1e-6) {
+      pendingBarSpanRef.current = null;
+      return;
+    }
+
+    if (Math.abs(timeline.scrollX - pending.scrollXAtCapture) > 0.5) {
+      pendingBarSpanRef.current = null;
+      return;
+    }
+
+    const measured = timelineAreaRef.current?.clientWidth ?? 0;
+    if (measured <= 0 || timelineWidth <= 0) {
+      return;
+    }
+
+    if (measured >= pending.chartWidthBefore - 0.5) {
+      pendingBarSpanRef.current = null;
+      return;
+    }
+
+    if (Math.abs(timelineWidth - measured) > 0.5) {
+      return;
+    }
+
+    const chartWidth = Math.max(0, timelineWidth);
+    const maxScrollX = Math.max(
+      0,
+      timeline.totalDays * timeline.pxPerDay - chartWidth,
+    );
+    const nextX = scrollXToPreserveVisibleBarSpan(
+      pending.visLeft,
+      pending.visRight,
+      timeline.scrollX,
+      chartWidth,
+      maxScrollX,
+    );
+    if (Math.abs(nextX - timeline.scrollX) > 0.5) {
+      timeline.scrollBy(nextX - timeline.scrollX, 0);
+    }
+    pendingBarSpanRef.current = null;
   }, [
     chartBarDragging,
-    contextMenuLayoutNonce,
     schedule.selectedTaskId,
     schedule.selectedTaskIds.length,
     timelineWidth,
+    view.pxPerDay,
   ]);
 
   const focusDetailName = useCallback(() => {
@@ -4249,8 +4240,7 @@ function App() {
       const preserveVisibleSpan = captureBarVisibleSpanForPreserve(taskId);
       schedule.selectTaskFromContextMenu(taskId);
       revealTaskRow(taskId, { adjustScrollX: !preserveVisibleSpan });
-      pendingContextMenuRef.current = { kind: "task", taskId, x, y };
-      setContextMenuLayoutNonce((nonce) => nonce + 1);
+      setContextMenu({ kind: "task", taskId, x, y });
     },
     [captureBarVisibleSpanForPreserve, linkSourceId, revealTaskRow, schedule],
   );

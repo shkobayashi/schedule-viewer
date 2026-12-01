@@ -51,7 +51,7 @@ export function scrollXToPreserveVisibleBarSpan(
   const low =
     spanWidth <= narrowedChartWidth + 1e-6
       ? visRight - narrowedChartWidth
-      : visLeft - narrowedChartWidth;
+      : visLeft - narrowedChartWidth + 1;
   const high = visLeft;
   const targetLow = Math.min(low, high);
   const targetHigh = Math.max(low, high);

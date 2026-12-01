@@ -75,6 +75,7 @@ export function useTimelineDragDates({
 
   const onDragGeometry = useCallback(
     (geometry: DragBarGeometry | null) => {
+      onBarDragActiveChange?.(geometry != null);
       if (geometry == null) {
         setDragPreviews(null);
         return;
@@ -102,6 +103,7 @@ export function useTimelineDragDates({
       selectedTaskIds,
       timelineStart,
       visibleRows,
+      onBarDragActiveChange,
       xToDate,
     ],
   );

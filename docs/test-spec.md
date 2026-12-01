@@ -67,6 +67,14 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `hierarchy-reorder.spec.ts` | reorders a task, a category, and a group from the grip and undoes once | EDIT-13 |
 | `hierarchy-reorder.spec.ts` | shows one translucent row while a collapsed category or group grip is dragged | EDIT-13, TC-EDIT-16e, TC-EDIT-17e |
 | `hierarchy-reorder.spec.ts` | shows the full name on hover... | VIEW-13, TC-NAV-05, TC-EDIT-15b, TC-EDIT-16b, TC-EDIT-17b |
+| `issue-629-context-menu.spec.ts` | keeps the task context menu beside the bar without covering the detail panel at 1280 by 800 | EDIT-01, EDIT-11 |
+| `issue-629-context-menu.spec.ts` | scrolls horizontally after a left click when the detail panel would hide the bar at the chart edge | EDIT-01, EDIT-11 |
+| `issue-629-context-menu.spec.ts` | keeps scrollX where the user scrolled after selecting a bar | EDIT-01, EDIT-11 |
+| `issue-629-context-menu.spec.ts` | does not snap scrollX back after zooming with the bar still selected | EDIT-01, EDIT-11 |
+| `issue-629-context-menu.spec.ts` | does not change scrollX when the selected bar already fits in the chart | EDIT-01, EDIT-11 |
+| `issue-629-context-menu.spec.ts` | keeps the task context menu clear of the detail panel at 1024 by 768 | EDIT-01, EDIT-11 |
+| `issue-629-context-menu.spec.ts` | keeps the pre-click visible span inside the chart after a right click opens the detail panel | EDIT-01, EDIT-11 |
+| `issue-629-context-menu.spec.ts` | does not jump scrollX when the window narrows after the user panned away from a selected bar | EDIT-01, EDIT-11 |
 | `konva-probe.spec.ts` | probes Konva readability for regression helpers | — |
 | `layout-f2.spec.ts` | compares light and dark screenshots of the sample without judging readability | VIEW-16 (#536) |
 | `layout-f2.spec.ts` | folds the shortcut list into one column at 480 by 640 | VIEW-16 |
@@ -1544,7 +1552,27 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `zooms in from negative deltaY with ctrl` | NAV-01, NAV-02 |
 | 同上 | `zooms out from positive deltaY with meta` | NAV-01, NAV-02 |
 | 同上 | `ignores deltaX for zoom and scroll` | NAV-01, NAV-02 |
+| `chartScroll.test.ts` | `returns null when the chart has no width` | EDIT-01 |
+| `chartScroll.test.ts` | `returns null when the bar is entirely off screen` | EDIT-01 |
+| `chartScroll.test.ts` | `returns the intersection when the bar overlaps the viewport` | EDIT-01 |
+| `chartScroll.test.ts` | `uses the viewport left and bar right when the left end was off-screen` | EDIT-01 |
+| `chartScroll.test.ts` | `uses the bar left and viewport right when the right end was off-screen` | EDIT-01 |
+| `chartScroll.test.ts` | `does not scroll when the narrowed chart is wider than the visible span` | EDIT-01 |
+| `chartScroll.test.ts` | `scrolls the minimum amount when the span would be clipped on the right` | EDIT-01 |
+| `chartScroll.test.ts` | `keeps scroll when both ends were off-screen and the bar filled the chart` | EDIT-01 |
+| `chartScroll.test.ts` | `does not scroll when the left end was off and the span does not fit the narrowed chart` | EDIT-01 |
+| `chartScroll.test.ts` | `scrolls right when the left end was off and the span fits the narrowed chart` | EDIT-01 |
+| `chartScroll.test.ts` | `does not scroll when the right end was off and the span does not fit the narrowed chart` | EDIT-01 |
+| `chartScroll.test.ts` | `scrolls minimally when the right end was off and the span fits the narrowed chart` | EDIT-01 |
+| `chartScroll.test.ts` | `does not scroll when the bar was fully visible but wider than the narrowed chart` | EDIT-01 |
+| `chartScroll.test.ts` | `leaves scroll unchanged when the narrowed chart has no width` | EDIT-01 |
+| `chartScroll.test.ts` | `keeps the left end one pixel inside when the span does not fit and would otherwise leave the chart` | EDIT-01 |
 | `chartScroll.test.ts` | `keeps scrollX when the task bar is already visible` | NAV-01, EDIT-01 |
+| `anchoredMenu.test.ts` | `shifts left when the menu would extend past the right edge` | EDIT-11 |
+| `anchoredMenu.test.ts` | `matches menuViewportShift for the same box` | EDIT-11 |
+| `anchoredMenu.test.ts` | `does not change when the box already fits` | EDIT-11 |
+| `anchoredMenu.test.ts` | `shifts left when the menu would overlap a right-side panel inside the viewport` | EDIT-11 |
+| `anchoredMenu.test.ts` | `matches menuShiftForRect when no obstacle blocks horizontal placement` | EDIT-11 |
 | `timeline.test.ts` | `uses outline task dates when categories are empty` | VIEW-04 |
 | 同上 | `keeps the origin when a later start would scroll past the left edge` | EDIT-02, NAV-01 |
 | 同上 | `fitViewAfterOpen` の `returns null when viewport width is zero or negative` | FILE-01, NAV-03 |

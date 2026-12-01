@@ -245,6 +245,92 @@ test("does not change scrollX when the selected bar already fits in the chart", 
   }
 });
 
+test("keeps the pre-click visible span inside the chart after a right click opens the detail panel", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const { clickX, clickY } = await prepareDesignBarAtChartRight(page);
+  const barBefore = await readBarCenterForTask(page, "設計");
+  if (!barBefore) throw new Error("bar missing");
+  const chartBefore = await page.locator(".timeline-body").boundingBox();
+  if (!chartBefore) throw new Error("chart missing");
+  await page.mouse.click(clickX, clickY, { button: "right" });
+  await expect(page.getByRole("complementary", { name: "タスクの詳細" })).toBeVisible();
+  const menu = page.locator(".context-menu");
+  await expect(menu).toBeVisible({ timeout: 15_000 });
+  const menuBox = await menu.boundingBox();
+  const detailBox = await page.locator(".detail-panel").boundingBox();
+  const viewport = page.viewportSize();
+  expect(menuBox).not.toBeNull();
+  expect(detailBox).not.toBeNull();
+  expect(viewport).not.toBeNull();
+  if (menuBox && detailBox && viewport) {
+    expect(menuBox.x).toBeGreaterThanOrEqual(0);
+    expect(menuBox.y).toBeGreaterThanOrEqual(0);
+    expect(menuBox.x + menuBox.width).toBeLessThanOrEqual(viewport.width + 1);
+    expect(menuBox.y + menuBox.height).toBeLessThanOrEqual(viewport.height + 1);
+    expect(menuBox.x + menuBox.width).toBeLessThanOrEqual(detailBox.x + 1);
+    await page.screenshot({
+      path: "/opt/cursor/artifacts/issue-629-right-click-panel-closed-menu.png",
+    });
+  }
+  await assertBarLeftEdgeInChart(page, "設計");
+  const barAfter = await readBarCenterForTask(page, "設計");
+  const chartAfter = await page.locator(".timeline-body").boundingBox();
+  if (!barAfter || !chartAfter) throw new Error("bar or chart missing after open");
+  const barRightAfter = barAfter.x + barAfter.width / 2;
+  expect(barRightAfter).toBeGreaterThan(chartAfter.x + 2);
+});
+
+test("does not jump scrollX when the window narrows after the user panned away from a selected bar", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  requireKonva();
+  await selectTaskByName(page, "設計");
+  await expect(page.getByRole("complementary", { name: "タスクの詳細" })).toBeVisible();
+  await expect
+    .poll(async () => (await readChartScrollXProbe(page)) != null, { timeout: 3_000 })
+    .toBe(true);
+  await page.waitForTimeout(400);
+  const scrollAfterSelect = await readChartScrollXProbe(page);
+  expect(scrollAfterSelect).not.toBeNull();
+  const bar = await readBarCenterForTask(page, "設計");
+  if (!bar) throw new Error("bar missing");
+  await page.mouse.click(bar.x, bar.y);
+  await page.waitForTimeout(400);
+  let scrollAfterPan = scrollAfterSelect;
+  for (let step = 0; step < 8; step += 1) {
+    await nudgeChartPastWithKeyboard(page, 1);
+    const x = await readChartScrollXProbe(page);
+    if (x == null || scrollAfterSelect == null) continue;
+    scrollAfterPan = x;
+    if (x - scrollAfterSelect > 30) break;
+  }
+  await expect
+    .poll(
+      async () => {
+        const x = await readChartScrollXProbe(page);
+        if (x == null || scrollAfterSelect == null) return false;
+        return x - scrollAfterSelect > 30;
+      },
+      { timeout: 8_000 },
+    )
+    .toBe(true);
+  scrollAfterPan = (await readChartScrollXProbe(page)) ?? scrollAfterPan;
+  expect(scrollAfterPan).not.toBeNull();
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await expect
+    .poll(async () => (await readChartScrollXProbe(page)) != null, { timeout: 3_000 })
+    .toBe(true);
+  await page.waitForTimeout(500);
+  const scrollAfterResize = await readChartScrollXProbe(page);
+  expect(scrollAfterResize).not.toBeNull();
+  if (scrollAfterPan != null && scrollAfterResize != null) {
+    expect(Math.abs(scrollAfterResize - scrollAfterPan)).toBeLessThan(2);
+  }
+});
+
 test("keeps the task context menu clear of the detail panel at 1024 by 768", async ({
   page,
 }) => {

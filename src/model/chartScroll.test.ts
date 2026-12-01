@@ -180,6 +180,10 @@ describe("scrollXToPreserveVisibleBarSpan", () => {
   it("leaves scroll unchanged when the narrowed chart has no width", () => {
     expect(scrollXToPreserveVisibleBarSpan(10, 90, 140, 0, maxScrollX)).toBe(140);
   });
+
+  it("keeps the left end one pixel inside when the span does not fit and would otherwise leave the chart", () => {
+    expect(scrollXToPreserveVisibleBarSpan(400, 900, 0, 50, maxScrollX)).toBe(351);
+  });
 });
 
 describe("scrollXToRevealTask", () => {
