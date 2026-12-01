@@ -87,7 +87,7 @@
 | MX-O-8 | 計算 | 保存 | 自動済み | 自動:src/test/headlessScheduleSession.test.ts#stays the same after save, reload, and save again |
 | MX-O-9 | OS | 保存 | 一部手動 | 自動:src/hooks/scheduleFile/fileSaveFlow.dom.test.tsx#saves the open path without a dialog and the design end becomes 2026-04-10 (FILE-02)。手動のまま:OS の保存ダイアログは mock だけでは足りない。 |
 | MX-O-10 | OS | 別名保存 | 一部自動 | 自動:src/hooks/scheduleFile/fileSaveFlow.dom.test.tsx#save as then save writes the second change to the new path。手動:RG-S4-5 |
-| MX-O-11 | OS | 別名保存 | 手動のまま | 手動のまま:OS の別名保存ダイアログは mock だけでは足りない。 |
+| MX-O-11 | OS | 別名保存 | 一部自動 | 自動:src-tauri/src/file_dialog_filters.rs#schedule_save_as_filters_default_to_schedule_suffix_then_json。自動:src-tauri/src/lib.rs#sanitize_schedule_save_as_filename_appends_schedule_suffix。手動のまま:OS の別名保存ダイアログで種類と提案名を見る操作は mock だけでは足りない。 |
 | MX-O-12 | 見た目 | 書き出し（HTML / SVG / Excel） | 一部手動 | 手動:RG-F5-2。自動:e2e/browser-regression/specs/export-f5.spec.ts#downloads HTML and SVG of the smoke schedule and opens the HTML。自動:e2e/browser-regression/specs/export-f5.spec.ts#exports only the rows left by the name filter, including rows below the viewport |
 | MX-O-13 | 計算 | 書き出し（HTML / SVG / Excel） | 一部自動 | 自動:src/model/exportExcel.test.ts#puts the smoke task name, start date, and Japanese text in the excel payload。自動:src/model/exportHtml.test.ts#refuses export when visible rows exceed 10000。自動:src/model/exportExcel.test.ts#refuses export when visible rows exceed 10000 |
 | MX-O-14 | OS | 設定ファイルを新しいフォルダへ書き出す | 一部手動 | 自動:src-tauri/src/lib.rs#write_workspace_bundle_to_folder_omits_builtin_statuses_and_keeps_field_order。手動のまま:OS のフォルダ選択は mock だけでは足りない。 |

@@ -15,7 +15,21 @@ fn json_only_filter() -> Vec<DialogFilterSpec> {
 }
 
 #[cfg(not(target_os = "macos"))]
-pub fn schedule_open_save_filters() -> Vec<DialogFilterSpec> {
+fn schedule_then_json_filters() -> Vec<DialogFilterSpec> {
+    vec![
+        DialogFilterSpec {
+            name: "スケジュール".into(),
+            extension: "schedule.json".into(),
+        },
+        DialogFilterSpec {
+            name: "JSON".into(),
+            extension: "json".into(),
+        },
+    ]
+}
+
+#[cfg(not(target_os = "macos"))]
+fn json_then_schedule_filters() -> Vec<DialogFilterSpec> {
     vec![
         DialogFilterSpec {
             name: "JSON".into(),
@@ -28,8 +42,25 @@ pub fn schedule_open_save_filters() -> Vec<DialogFilterSpec> {
     ]
 }
 
+/// 「開く」用。`workspace.json` などを種類を切り替えずに開けるよう、JSON を先にする。
+#[cfg(not(target_os = "macos"))]
+pub fn schedule_open_filters() -> Vec<DialogFilterSpec> {
+    json_then_schedule_filters()
+}
+
 #[cfg(target_os = "macos")]
-pub fn schedule_open_save_filters() -> Vec<DialogFilterSpec> {
+pub fn schedule_open_filters() -> Vec<DialogFilterSpec> {
+    json_only_filter()
+}
+
+/// 「別名保存」用。既定の種類を `schedule.json` にする。
+#[cfg(not(target_os = "macos"))]
+pub fn schedule_save_as_filters() -> Vec<DialogFilterSpec> {
+    schedule_then_json_filters()
+}
+
+#[cfg(target_os = "macos")]
+pub fn schedule_save_as_filters() -> Vec<DialogFilterSpec> {
     json_only_filter()
 }
 
@@ -77,13 +108,24 @@ mod tests {
 
     #[cfg(not(target_os = "macos"))]
     #[test]
-    fn schedule_filters_default_to_json_then_schedule_suffix() {
-        let filters = schedule_open_save_filters();
+    fn schedule_open_filters_default_to_json_then_schedule_suffix() {
+        let filters = schedule_open_filters();
         assert_eq!(filters.len(), 2);
         assert_eq!(filters[0].name, "JSON");
         assert_eq!(filters[0].extension, "json");
         assert_eq!(filters[1].name, "スケジュール");
         assert_eq!(filters[1].extension, "schedule.json");
+    }
+
+    #[cfg(not(target_os = "macos"))]
+    #[test]
+    fn schedule_save_as_filters_default_to_schedule_suffix_then_json() {
+        let filters = schedule_save_as_filters();
+        assert_eq!(filters.len(), 2);
+        assert_eq!(filters[0].name, "スケジュール");
+        assert_eq!(filters[0].extension, "schedule.json");
+        assert_eq!(filters[1].name, "JSON");
+        assert_eq!(filters[1].extension, "json");
     }
 
     #[cfg(not(target_os = "macos"))]
@@ -110,12 +152,26 @@ mod tests {
 
     #[cfg(target_os = "macos")]
     #[test]
-    fn macos_json_dialogs_keep_a_single_json_filter() {
-        for filters in [
-            schedule_open_save_filters(),
-            members_import_filters(),
-            calendar_import_filters(),
-        ] {
+    fn macos_schedule_open_keeps_a_single_json_filter() {
+        let filters = schedule_open_filters();
+        assert_eq!(filters.len(), 1);
+        assert_eq!(filters[0].name, "JSON");
+        assert_eq!(filters[0].extension, "json");
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn macos_schedule_save_as_keeps_a_single_json_filter() {
+        let filters = schedule_save_as_filters();
+        assert_eq!(filters.len(), 1);
+        assert_eq!(filters[0].name, "JSON");
+        assert_eq!(filters[0].extension, "json");
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn macos_other_json_dialogs_keep_a_single_json_filter() {
+        for filters in [members_import_filters(), calendar_import_filters()] {
             assert_eq!(filters.len(), 1);
             assert_eq!(filters[0].name, "JSON");
             assert_eq!(filters[0].extension, "json");
