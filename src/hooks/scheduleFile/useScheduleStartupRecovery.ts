@@ -23,6 +23,7 @@ import {
   takePendingScheduleWindowOpenViaTauri,
 } from "../../model/windowSession";
 import { recordRecentWorkspaceViaTauri } from "../../model/recentFilesAppData";
+import { traceCloseHarness } from "../../model/closeHarnessTrace";
 import {
   acceptOpenedWorkspaceViaTauri,
   openWorkspaceFromFile,
@@ -330,6 +331,10 @@ export function useScheduleStartupRecovery({
         );
         if (cancelled || recoveryStartupRef.current !== startupId) return;
         const userMovedOn = filePathRef.current != null || isDirtyRef.current;
+        const ignoredDraft = actionIgnoresDraft(action);
+        traceCloseHarness(
+          `[mcp-harness] h627_startup_recovery: openPath=${last?.path ?? "none"} draftLen=${draftText?.length ?? 0} kind=${action.kind} userMovedOn=${userMovedOn} ignoredDraft=${ignoredDraft} filePathRef=${filePathRef.current ?? "none"}`,
+        );
         if (action.kind === "none" || userMovedOn) {
           if (action.kind === "none" && !userMovedOn) {
             setStartupContentReady(true);

@@ -44,7 +44,6 @@ import type { ReplaceScheduleDocumentResult } from "../model/replaceSchedule";
 import type { ExplanationOverlayState } from "../model/explainOverlay";
 import { loadScheduleDiffText } from "../model/scheduleDiffLoad";
 import { capReplaceScheduleDiffText } from "../model/replaceSchedule";
-import { finalizeWindowClose } from "./useWindowSession";
 import type { ScheduleDocument, ScheduleFieldDef, ScheduleId } from "../model/types";
 import type { ScheduleFilters } from "../model/types";
 
@@ -466,7 +465,7 @@ export function useMcpActionExecutor(
           };
         }
         try {
-          await finalizeWindowClose();
+          await getCurrentWindow().close();
           return { ok: true, text: "閉じました。" };
         } catch (error) {
           return {

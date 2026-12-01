@@ -9,6 +9,7 @@ import {
 } from "../../model/scheduleFile";
 import { recoveryLiveActionViaTauri } from "../../model/windowSession";
 import { RECOVERY_DEBOUNCE_MS } from "./constants";
+import { traceCloseHarness } from "../../model/closeHarnessTrace";
 
 type UseScheduleRecoveryDraftOptions = {
   filePath: string | null;
@@ -55,34 +56,75 @@ export function useScheduleRecoveryDraft({
     });
   }, [enqueueRecoveryIo, filePathRef]);
 
-  const writeRecoveryDraftNow = useCallback(async () => {
-    if (!isTauri()) return;
-    const epoch = recoveryEpochRef.current;
-    await enqueueRecoveryIo(async () => {
-      if (recoveryEpochRef.current !== epoch) return;
-      const path = filePathRef.current;
-      if (!path || !isDirtyRef.current) return;
-      const parsed = parseScheduleText(currentJsonRef.current);
-      if (!parsed.ok) return;
-      const baseline = baselineJsonRef.current;
-      const documentJson = parsed.canonicalJson;
-      if (
-        recoveryEpochRef.current !== epoch ||
-        filePathRef.current !== path ||
-        !isDirtyRef.current
-      ) {
+  const writeRecoveryDraftNow = useCallback(
+    async (options?: { closeFlush?: boolean }) => {
+      if (!isTauri()) return;
+      const closeFlush = options?.closeFlush ?? false;
+      const performWrite = async (epoch: number) => {
+        const path = filePathRef.current;
+        if (!path) {
+          traceCloseHarness(
+            `[mcp-harness] h627_write_draft: skip=no-path closeFlush=${closeFlush}`,
+          );
+          return;
+        }
+        if (!isDirtyRef.current) {
+          traceCloseHarness(
+            `[mcp-harness] h627_write_draft: skip=not-dirty closeFlush=${closeFlush} path=${path}`,
+          );
+          return;
+        }
+        const parsed = parseScheduleText(currentJsonRef.current);
+        if (!parsed.ok) {
+          traceCloseHarness(
+            `[mcp-harness] h627_write_draft: skip=parse-failed closeFlush=${closeFlush} path=${path}`,
+          );
+          return;
+        }
+        if (
+          recoveryEpochRef.current !== epoch ||
+          filePathRef.current !== path ||
+          !isDirtyRef.current
+        ) {
+          traceCloseHarness(
+            `[mcp-harness] h627_write_draft: skip=epoch closeFlush=${closeFlush} path=${path}`,
+          );
+          return;
+        }
+        const baseline = baselineJsonRef.current;
+        const documentJson = parsed.canonicalJson;
+        const payload = JSON.stringify({
+          path,
+          baselineJson: baseline,
+          documentJson,
+        });
+        await writeScheduleRecoveryViaTauri(
+          {
+            path,
+            baselineJson: baseline,
+            documentJson,
+          },
+          { closeFlush },
+        );
+        traceCloseHarness(
+          `[mcp-harness] h627_write_draft: wrote path=${path} bytes=${payload.length} closeFlush=${closeFlush}`,
+        );
+        if (recoveryEpochRef.current !== epoch) {
+          await deleteScheduleRecoveryViaTauri(path);
+        }
+      };
+      if (closeFlush) {
+        await performWrite(recoveryEpochRef.current);
         return;
       }
-      await writeScheduleRecoveryViaTauri({
-        path,
-        baselineJson: baseline,
-        documentJson,
+      const epoch = recoveryEpochRef.current;
+      await enqueueRecoveryIo(async () => {
+        if (recoveryEpochRef.current !== epoch) return;
+        await performWrite(epoch);
       });
-      if (recoveryEpochRef.current !== epoch) {
-        await deleteScheduleRecoveryViaTauri(path);
-      }
-    });
-  }, [baselineJsonRef, currentJsonRef, enqueueRecoveryIo, filePathRef, isDirtyRef]);
+    },
+    [baselineJsonRef, currentJsonRef, enqueueRecoveryIo, filePathRef, isDirtyRef],
+  );
 
   const syncLiveRecovery = useCallback(async () => {
     if (!isTauri() || !filePathRef.current) return;

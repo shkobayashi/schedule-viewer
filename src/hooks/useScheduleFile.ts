@@ -36,6 +36,7 @@ import type { ScheduleFilterViewState } from "../model/scheduleFilterPersistence
 import { releaseScheduleFilterViaTauri } from "../model/scheduleFilterFile";
 import { useSchedulePeerNotice } from "./useSchedulePeerNotice";
 import { finalizeWindowClose } from "./useWindowSession";
+import { traceCloseHarness } from "../model/closeHarnessTrace";
 import { listen } from "@tauri-apps/api/event";
 import {
   acceptApplicationQuitViaTauri,
@@ -924,6 +925,10 @@ export function useScheduleFile({
     let cancelled = false;
     void getCurrentWindow()
       .onCloseRequested(async (event) => {
+        const label = getCurrentWindow().label;
+        traceCloseHarness(
+          `[mcp-harness] h627_close_entry: label=${label} allowClose=${allowCloseRef.current} applicationUpdating=${applicationUpdatingRef.current} filePath=${filePathRef.current ? "set" : "empty"} isDirty=${isDirtyRef.current} startupSettled=${startup.startupSettledRef.current}`,
+        );
         if (allowCloseRef.current) return;
         if (applicationUpdatingRef.current) return;
         if (!filePathRef.current) {
@@ -972,7 +977,11 @@ export function useScheduleFile({
         event.preventDefault();
         try {
           const action = await recoveryCloseActionViaTauri(isDirtyRef.current);
-          if (action === "write") await writeRecoveryDraftNowRef.current();
+          traceCloseHarness(
+            `[mcp-harness] h627_close_action: label=${label} action=${action}`,
+          );
+          if (action === "write")
+            await writeRecoveryDraftNowRef.current({ closeFlush: true });
           else if (action === "delete") await clearRecoveryDraftRef.current();
           await flushFilterOnCloseRef.current();
           allowCloseRef.current = true;
@@ -1008,6 +1017,9 @@ export function useScheduleFile({
     let cancelled = false;
     void listen("application-quit-requested", () => {
       applicationQuitRef.current = true;
+      traceCloseHarness(
+        `[mcp-harness] h627_quit_request: filePath=${filePathRef.current ? "set" : "empty"} isDirty=${isDirtyRef.current} dialog=${!filePathRef.current && isDirtyRef.current ? "show" : "accept"}`,
+      );
       if (!filePathRef.current && isDirtyRef.current) {
         closePromptForQuitRef.current = true;
         setClosePromptOpen(true);
@@ -1050,7 +1062,8 @@ export function useScheduleFile({
         try {
           if (filePathRef.current) {
             const action = await recoveryCloseActionViaTauri(isDirtyRef.current);
-            if (action === "write") await writeRecoveryDraftNowRef.current();
+            if (action === "write")
+              await writeRecoveryDraftNowRef.current({ closeFlush: true });
             else if (action === "delete") await clearRecoveryDraftRef.current();
             await flushFilterOnCloseRef.current();
           }

@@ -1,6 +1,7 @@
 import { createRef } from "react";
 import {
   act,
+  cleanup,
   fireEvent,
   render,
   screen,
@@ -39,6 +40,15 @@ const eventHandlers = vi.hoisted(
   () => new Map<string, (payload?: unknown) => void>(),
 );
 
+const closeHandlers = vi.hoisted(
+  () =>
+    [] as Array<
+      (event: { preventDefault: () => void }) => void | Promise<void>
+    >,
+);
+
+const windowClose = vi.hoisted(() => vi.fn());
+
 vi.mock("@tauri-apps/api/core", () => ({
   isTauri: () => true,
   invoke,
@@ -48,9 +58,17 @@ vi.mock("@tauri-apps/api/window", () => ({
   getCurrentWindow: () => ({
     label: "main",
     setFocus: vi.fn(),
-    onCloseRequested: () => Promise.resolve(() => {}),
+    onCloseRequested: (
+      handler: (event: { preventDefault: () => void }) => void | Promise<void>,
+    ) => {
+      closeHandlers.push(handler);
+      return Promise.resolve(() => {
+        const index = closeHandlers.indexOf(handler);
+        if (index >= 0) closeHandlers.splice(index, 1);
+      });
+    },
+    close: windowClose,
     onDragDropEvent: () => Promise.resolve(() => {}),
-    close: vi.fn(),
     onFocusChanged: () => Promise.resolve(() => {}),
   }),
 }));
@@ -179,9 +197,12 @@ describe("file save flow", () => {
     seedRegressionCatalogs();
     invoke.mockReset();
     eventHandlers.clear();
+    closeHandlers.length = 0;
+    windowClose.mockReset();
   });
 
   afterEach(() => {
+    cleanup();
     localStorage.clear();
   });
 
