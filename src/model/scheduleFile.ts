@@ -253,11 +253,10 @@ export async function readScheduleRecoveryViaTauri(
 
 export async function writeScheduleRecoveryViaTauri(
   draft: ScheduleRecoveryDraft,
-  options?: { closeFlush?: boolean },
 ): Promise<void> {
   await invoke("write_schedule_recovery", {
     contents: JSON.stringify(draft),
-    close_flush: options?.closeFlush ?? false,
+    close_flush: false,
   });
 }
 

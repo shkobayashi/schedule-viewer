@@ -1941,12 +1941,6 @@ fn write_schedule_recovery(
             );
             drop(states_guard);
             drop(session_guard);
-            if close_flush {
-                return Err(
-                    "復旧用の控えを書き込めませんでした（このウィンドウは控えの持ち主ではありません）。"
-                        .to_string(),
-                );
-            }
             return Ok(());
         }
         drop(states_guard);

@@ -152,6 +152,8 @@ export function useScheduleFile({
   const [startupContentReady, setStartupContentReady] = useState(!isTauri());
   const initialDirectoryRef = useRef<string | null>(null);
   const allowCloseRef = useRef(false);
+  /** 終了時の復旧書き込み中は、再入した CloseRequested で delete しない。 */
+  const closeRecoveryFlushRef = useRef(false);
   const requestMissingFileOpenRef = useRef<() => void>(() => {});
   const clearExternalReloadPromptRef = useRef<() => void>(() => {});
   const clearInvalidDiskHashRef = useRef<() => void>(() => {});
@@ -244,6 +246,7 @@ export function useScheduleFile({
     isDirtyRef,
     currentJsonRef,
     baselineJsonRef,
+    closeRecoveryFlushRef,
   });
 
   const {
@@ -930,6 +933,10 @@ export function useScheduleFile({
           `[mcp-harness] h627_close_entry: label=${label} allowClose=${allowCloseRef.current} applicationUpdating=${applicationUpdatingRef.current} filePath=${filePathRef.current ? "set" : "empty"} isDirty=${isDirtyRef.current} startupSettled=${startup.startupSettledRef.current}`,
         );
         if (allowCloseRef.current) return;
+        if (closeRecoveryFlushRef.current) {
+          event.preventDefault();
+          return;
+        }
         if (applicationUpdatingRef.current) return;
         if (!filePathRef.current) {
           if (isDirtyRef.current && quitDiscardedRef.current) {
@@ -975,17 +982,17 @@ export function useScheduleFile({
           return;
         }
         event.preventDefault();
+        closeRecoveryFlushRef.current = true;
         try {
           const action = await recoveryCloseActionViaTauri(isDirtyRef.current);
           traceCloseHarness(
             `[mcp-harness] h627_close_action: label=${label} action=${action}`,
           );
-          if (action === "write")
-            await writeRecoveryDraftNowRef.current({ closeFlush: true });
+          if (action === "write") await writeRecoveryDraftNowRef.current();
           else if (action === "delete") await clearRecoveryDraftRef.current();
           await flushFilterOnCloseRef.current();
           allowCloseRef.current = true;
-          await finalizeWindowClose();
+          await getCurrentWindow().close();
         } catch (error) {
           allowCloseRef.current = false;
           setErrorMessageText(
@@ -995,6 +1002,8 @@ export function useScheduleFile({
             applicationQuitRef.current = false;
             void cancelApplicationQuitViaTauri();
           }
+        } finally {
+          closeRecoveryFlushRef.current = false;
         }
       })
       .then((fn) => {
@@ -1062,8 +1071,7 @@ export function useScheduleFile({
         try {
           if (filePathRef.current) {
             const action = await recoveryCloseActionViaTauri(isDirtyRef.current);
-            if (action === "write")
-              await writeRecoveryDraftNowRef.current({ closeFlush: true });
+            if (action === "write") await writeRecoveryDraftNowRef.current();
             else if (action === "delete") await clearRecoveryDraftRef.current();
             await flushFilterOnCloseRef.current();
           }
