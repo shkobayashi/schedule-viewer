@@ -2681,19 +2681,14 @@ function App() {
       mod: { shiftKey: boolean; metaKey: boolean; ctrlKey: boolean },
     ) => {
       clearDiffNavigationMark();
-      const wasOnlySelected =
-        schedule.selectedTaskIds.length === 1 &&
-        schedule.selectedTaskId === taskId;
-      const preserveVisibleSpan = captureBarVisibleSpanForPreserve(taskId);
+      captureBarVisibleSpanForPreserve(taskId);
       schedule.selectTaskWithClick(
         taskId,
         mod,
         visibleTaskIds(visibleRows),
         commandKey,
       );
-      const adjustScrollX =
-        !wasOnlySelected && !preserveVisibleSpan;
-      revealTaskRow(taskId, { adjustScrollX });
+      revealTaskRow(taskId);
     },
     [
       captureBarVisibleSpanForPreserve,
@@ -4237,9 +4232,9 @@ function App() {
   const openTaskContextMenu = useCallback(
     (taskId: ScheduleId, x: number, y: number) => {
       if (linkSourceId != null) return;
-      const preserveVisibleSpan = captureBarVisibleSpanForPreserve(taskId);
+      captureBarVisibleSpanForPreserve(taskId);
       schedule.selectTaskFromContextMenu(taskId);
-      revealTaskRow(taskId, { adjustScrollX: !preserveVisibleSpan });
+      revealTaskRow(taskId);
       setContextMenu({ kind: "task", taskId, x, y });
     },
     [captureBarVisibleSpanForPreserve, linkSourceId, revealTaskRow, schedule],

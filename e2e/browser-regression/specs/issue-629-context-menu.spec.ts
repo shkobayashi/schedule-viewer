@@ -11,7 +11,11 @@ import {
   releaseTaskBarDrag,
   selectTaskByName,
 } from "../helpers/drag.ts";
-import { readBarCenterForTask, requireKonva } from "../helpers/konvaUi.ts";
+import {
+  readBarCenterForTask,
+  readBarCenterForTaskWithoutSelect,
+  requireKonva,
+} from "../helpers/konvaUi.ts";
 import { readChartScrollXProbe } from "../helpers/session.ts";
 
 test.beforeAll(async ({ browser }) => {
@@ -42,9 +46,10 @@ async function clearSelectionOnChart(page: import("playwright/test").Page): Prom
 async function panBarNearChartRight(
   page: import("playwright/test").Page,
   taskName: string,
+  readBar: typeof readBarCenterForTask = readBarCenterForTask,
 ): Promise<{ clickX: number; clickY: number }> {
   for (let attempt = 0; attempt < 4; attempt += 1) {
-    const bar = await readBarCenterForTask(page, taskName);
+    const bar = await readBar(page, taskName);
     if (!bar) throw new Error("bar missing");
     const chart = await page.locator(".timeline-body").boundingBox();
     if (!chart) throw new Error("chart missing");
@@ -59,7 +64,7 @@ async function panBarNearChartRight(
     await page.mouse.up({ button: "middle" });
     await page.waitForTimeout(250);
   }
-  const barAfterPan = await readBarCenterForTask(page, taskName);
+  const barAfterPan = await readBar(page, taskName);
   if (!barAfterPan) throw new Error("bar missing after pan");
   const chartAfter = await page.locator(".timeline-body").boundingBox();
   if (!chartAfter) throw new Error("chart missing after pan");
@@ -73,14 +78,32 @@ async function panBarNearChartRight(
 
 async function prepareDesignBarAtChartRight(
   page: import("playwright/test").Page,
+  options?: { panWithoutSelect?: boolean },
 ): Promise<{ clickX: number; clickY: number }> {
   requireKonva();
   await page.getByRole("group", { name: "表示の切り替え" }).getByRole("button", { name: "週", exact: true }).click();
   await dragTaskBarByDays(page, "設計", 4);
   await releaseTaskBarDrag(page);
-  const points = await panBarNearChartRight(page, "設計");
+  await clearSelectionOnChart(page);
+  const readBar = options?.panWithoutSelect
+    ? readBarCenterForTaskWithoutSelect
+    : readBarCenterForTask;
+  const points = await panBarNearChartRight(page, "設計", readBar);
   await clearSelectionOnChart(page);
   return points;
+}
+
+async function assertBarLeftEdgeInChartWithoutSelect(
+  page: import("playwright/test").Page,
+  taskName: string,
+  minInset = 2,
+): Promise<void> {
+  const bar = await readBarCenterForTaskWithoutSelect(page, taskName);
+  const chart = await page.locator(".timeline-body").boundingBox();
+  if (!bar || !chart) throw new Error("bar or chart missing");
+  const barLeft = bar.x - bar.width / 2;
+  expect(barLeft).toBeGreaterThanOrEqual(chart.x + minInset);
+  expect(barLeft).toBeLessThan(chart.x + chart.width - minInset);
 }
 
 async function nudgeChartPastWithKeyboard(
@@ -249,15 +272,30 @@ test("keeps the pre-click visible span inside the chart after a right click open
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  const { clickX, clickY } = await prepareDesignBarAtChartRight(page);
-  const barBefore = await readBarCenterForTask(page, "設計");
+  await prepareDesignBarAtChartRight(page, { panWithoutSelect: true });
+  await expect(page.getByRole("complementary", { name: "タスクの詳細" })).toHaveCount(0);
+  await expect
+    .poll(async () => (await readChartScrollXProbe(page)) != null, { timeout: 3_000 })
+    .toBe(true);
+  const scrollBeforeRightClick = await readChartScrollXProbe(page);
+  expect(scrollBeforeRightClick).not.toBeNull();
+  const barBefore = await readBarCenterForTaskWithoutSelect(page, "設計");
   if (!barBefore) throw new Error("bar missing");
-  const chartBefore = await page.locator(".timeline-body").boundingBox();
-  if (!chartBefore) throw new Error("chart missing");
+  const clickX = barBefore.x + barBefore.width / 2 - 24;
+  const clickY = barBefore.y;
   await page.mouse.click(clickX, clickY, { button: "right" });
   await expect(page.getByRole("complementary", { name: "タスクの詳細" })).toBeVisible();
   const menu = page.locator(".context-menu");
   await expect(menu).toBeVisible({ timeout: 15_000 });
+  const scrollAfterOpen = await readChartScrollXProbe(page);
+  expect(scrollAfterOpen).not.toBeNull();
+  if (scrollBeforeRightClick != null && scrollAfterOpen != null) {
+    const scrollDelta = Math.abs(scrollAfterOpen - scrollBeforeRightClick);
+    expect(
+      scrollDelta,
+      `scrollBefore=${scrollBeforeRightClick} scrollAfter=${scrollAfterOpen}`,
+    ).toBeGreaterThan(2);
+  }
   const menuBox = await menu.boundingBox();
   const detailBox = await page.locator(".detail-panel").boundingBox();
   const viewport = page.viewportSize();
@@ -274,8 +312,8 @@ test("keeps the pre-click visible span inside the chart after a right click open
       path: "/opt/cursor/artifacts/issue-629-right-click-panel-closed-menu.png",
     });
   }
-  await assertBarLeftEdgeInChart(page, "設計");
-  const barAfter = await readBarCenterForTask(page, "設計");
+  await assertBarLeftEdgeInChartWithoutSelect(page, "設計");
+  const barAfter = await readBarCenterForTaskWithoutSelect(page, "設計");
   const chartAfter = await page.locator(".timeline-body").boundingBox();
   if (!barAfter || !chartAfter) throw new Error("bar or chart missing after open");
   const barRightAfter = barAfter.x + barAfter.width / 2;
