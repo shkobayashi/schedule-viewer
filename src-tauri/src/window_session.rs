@@ -923,6 +923,7 @@ pub struct WindowStartupRead {
     pub transient_main: bool,
     pub contents: Option<String>,
     pub error: Option<String>,
+    #[serde(rename = "draftText")]
     pub draft_text: Option<String>,
 }
 
@@ -1063,6 +1064,45 @@ mod tests {
             "schedule-2",
             std::time::Instant::now()
         ));
+    }
+
+    #[test]
+    fn window_startup_read_serializes_draft_as_draft_text() {
+        let value = WindowStartupRead {
+            path: Some("/tmp/plan.json".to_string()),
+            workspace_path: Some("/tmp/workspace.json".to_string()),
+            sample: false,
+            transient_main: false,
+            contents: Some(r#"{"schemaVersion":8}"#.to_string()),
+            error: None,
+            draft_text: Some(r#"{"path":"/tmp/plan.json"}"#.to_string()),
+        };
+        let json: serde_json::Value =
+            serde_json::to_value(&value).expect("serialize WindowStartupRead");
+        let object = json.as_object().expect("object");
+        assert_eq!(object.get("path").and_then(|v| v.as_str()), Some("/tmp/plan.json"));
+        assert_eq!(
+            object.get("workspacePath").and_then(|v| v.as_str()),
+            Some("/tmp/workspace.json"),
+        );
+        assert_eq!(object.get("sample").and_then(|v| v.as_bool()), Some(false));
+        assert_eq!(
+            object.get("transientMain").and_then(|v| v.as_bool()),
+            Some(false),
+        );
+        assert_eq!(
+            object.get("contents").and_then(|v| v.as_str()),
+            Some(r#"{"schemaVersion":8}"#),
+        );
+        assert!(object.get("error").is_none() || object.get("error") == Some(&serde_json::Value::Null));
+        assert_eq!(
+            object.get("draftText").and_then(|v| v.as_str()),
+            Some(r#"{"path":"/tmp/plan.json"}"#),
+        );
+        assert!(
+            object.get("draft_text").is_none(),
+            "draft_text must not appear; frontend reads draftText"
+        );
     }
 
     #[test]

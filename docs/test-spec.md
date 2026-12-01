@@ -17,7 +17,7 @@
 | node:test | `npm test` の中の `node --test scripts/*.test.mjs` | `scripts/*.test.mjs`。操作マニュアルサイトは、同じページ内の `#見出し` をその HTML の見出し id と照合する |
 | Vitest（Node） | `npm test` | `src/**/*.test.ts`。環境は Node。先に検証器を生成する |
 | Vitest（jsdom） | `npm test` | `src/**/*.test.tsx`。jsdom と Testing Library。React コンポーネントの DOM 特性（Issue #490、C3 のあと） |
-| Rust | Linux では `xvfb-run -a cargo test --locked`（`src-tauri`） | `lib.rs`、`json_skills.rs`、MCP 関連のパスとフレーム検査、`tests/mcp_stdio_client.rs` の標準入出力と `--screen` CLI（GUI 不要）、`tests/mcp_running_app.rs` の起動中 GUI 向け MCP 統合試験（Vite 1420・`DISPLAY` 必須。Linux CI は xvfb） |
+| Rust | Linux では `xvfb-run -a cargo test --locked`（`src-tauri`） | `lib.rs`、`json_skills.rs`、MCP 関連のパスとフレーム検査、`tests/mcp_stdio_client.rs` の標準入出力と `--screen` CLI（GUI 不要）、`tests/mcp_running_app.rs` の起動中 GUI 向け MCP 統合試験（Vite 1420・`DISPLAY` 必須。Linux CI は xvfb。起動待ちは、前面の `current_schedule` にシードタスクが載り、開いている全窓が起動復旧を終える（`startupSettled=true`）まで） |
 | ESLint | `npm run lint` | `src` と `scripts` の TypeScript。`dist`、`src-tauri`、`mockup`、`.cursor` は対象外。`src/model/**` と `src/hooks/**` には import 境界（Issue #490 PR 1）。警告の上限を超えると失敗する。上限は [package.json](../package.json) の `lint`（`--max-warnings`） |
 | MCP ツール名 | `npm run check:mcp-tool-names` | `mcpToolNames.ts` と `mcp_tool_names.rs` の集合が一致すること |
 | 操作の入口表（段階2） | `npm run check:operation-entries` | `operation-entries.md` 主表の各列とソースカタログ（`operationEntryCatalog.ts`）の機械照合。操作 ID のすべてに右クリック用ラベルがあること（P-CI-06） |
@@ -67,6 +67,14 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `hierarchy-reorder.spec.ts` | reorders a task, a category, and a group from the grip and undoes once | EDIT-13 |
 | `hierarchy-reorder.spec.ts` | shows one translucent row while a collapsed category or group grip is dragged | EDIT-13, TC-EDIT-16e, TC-EDIT-17e |
 | `hierarchy-reorder.spec.ts` | shows the full name on hover... | VIEW-13, TC-NAV-05, TC-EDIT-15b, TC-EDIT-16b, TC-EDIT-17b |
+| `issue-629-context-menu.spec.ts` | keeps the task context menu beside the bar without covering the detail panel at 1280 by 800 | EDIT-01, EDIT-11 |
+| `issue-629-context-menu.spec.ts` | scrolls horizontally after a left click when the detail panel would hide the bar at the chart edge | EDIT-01, EDIT-11 |
+| `issue-629-context-menu.spec.ts` | keeps scrollX where the user scrolled after selecting a bar | EDIT-01, EDIT-11 |
+| `issue-629-context-menu.spec.ts` | does not snap scrollX back after zooming with the bar still selected | EDIT-01, EDIT-11 |
+| `issue-629-context-menu.spec.ts` | does not change scrollX when the selected bar already fits in the chart | EDIT-01, EDIT-11 |
+| `issue-629-context-menu.spec.ts` | keeps the task context menu clear of the detail panel at 1024 by 768 | EDIT-01, EDIT-11 |
+| `issue-629-context-menu.spec.ts` | keeps the pre-click visible span inside the chart after a right click opens the detail panel | EDIT-01, EDIT-11 |
+| `issue-629-context-menu.spec.ts` | does not jump scrollX when the window narrows after the user panned away from a selected bar | EDIT-01, EDIT-11 |
 | `konva-probe.spec.ts` | probes Konva readability for regression helpers | — |
 | `layout-f2.spec.ts` | compares light and dark screenshots of the sample without judging readability | VIEW-16 (#536) |
 | `layout-f2.spec.ts` | folds the shortcut list into one column at 480 by 640 | VIEW-16 |
@@ -191,7 +199,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 
 | ワークフロー | きっかけ | 実行するもの |
 | --- | --- | --- |
-| `.github/workflows/ci.yml` | `develop`、`main`、`next` 向けの pull request | 変更パスがフロントなら `version:check`、`build`、`lint`、`check:mcp-tool-names`、`check:operation-entries`、`check:regression-coverage`、`check:madge-circular-baseline`（循環 import）、`test:ci`（閾値未満は失敗）、`check:architecture-warn`（jscpd。上限超過は警告）、`check:schedule`、`check:calendar`、`check:members`、`node --test scripts/how-to-citations.test.mjs`（生成前）、`build:validate-skill`、`git status --porcelain` で `how-to/manual/` が空であること、`npm audit --audit-level=high`、スキル同梱物と `how-to/manual/` の差分。Rust なら `npm ci` のあと `version:check`、Ubuntu と Windows で Clippy と `cargo test --locked`。操作マニュアルのサイト入力なら `npm ci` のあと `build:manual-site`、`node --test scripts/how-to-citations.test.mjs`（生成前）、`build:validate-skill`、`git status --porcelain` で `how-to/manual/` が空であること、マニュアル6ファイルと `how-to/manual/` の差分。エージェント向け文書だけ（フロント・Rust・`manual` と重ならないパス）なら `npm run check:agent-docs` と `node --test scripts/check-agent-docs.test.mjs`。最後に集約ジョブ `ci` が成功する |
+| `.github/workflows/ci.yml` | `develop`、`main` 向けの pull request | 変更パスがフロントなら `version:check`、`build`、`lint`、`check:mcp-tool-names`、`check:operation-entries`、`check:regression-coverage`、`check:madge-circular-baseline`（循環 import）、`test:ci`（閾値未満は失敗）、`check:architecture-warn`（jscpd。上限超過は警告）、`check:schedule`、`check:calendar`、`check:members`、`node --test scripts/how-to-citations.test.mjs`（生成前）、`build:validate-skill`、`git status --porcelain` で `how-to/manual/` が空であること、`npm audit --audit-level=high`、スキル同梱物と `how-to/manual/` の差分。Rust なら `npm ci` のあと `version:check`、Ubuntu と Windows で Clippy と `cargo test --locked`。操作マニュアルのサイト入力なら `npm ci` のあと `build:manual-site`、`node --test scripts/how-to-citations.test.mjs`（生成前）、`build:validate-skill`、`git status --porcelain` で `how-to/manual/` が空であること、マニュアル6ファイルと `how-to/manual/` の差分。エージェント向け文書だけ（フロント・Rust・`manual` と重ならないパス）なら `npm run check:agent-docs` と `node --test scripts/check-agent-docs.test.mjs`。最後に集約ジョブ `ci` が成功する |
 | `.github/workflows/pages.yml` | `main` への push（操作マニュアルとサイトビルドの入力）または `workflow_dispatch` | `npm ci` のあと `build:manual-site` を GitHub Pages へ公開する |
 | `.github/workflows/release.yml` | `main` または `release/**` への push | 版、ブランチ、タグの検査のあと、環境 `release` の承認のあと、更新用署名付きの Ubuntu deb と Apple Silicon の dmg を GitHub Release へ出す。安定版では Windows が署名しない MSIX を Microsoft Store（`9PP41TRJ8ZT8`）へ提出する。Pre-release では Windows NSIS と `schedule-viewer-codesign.cer` と `latest-windows-x86_64.json` を出す。`latest-linux-x86_64.json`、`latest-darwin-aarch64.json` と、安定版では `linux-x86_64` と `darwin-aarch64` の `latest.json`、Pre-release では `windows-x86_64` も含む `latest.json`、`SHA256SUMS` を載せる。Pre-release では Latest を付けず `updater-X` も更新しない。安定版の `checksums` は deb と dmg の成功を待ち、Store 提出の成否では止まらない。`main` は安定版で CHANGELOG から本文を組み立てる。安定版ではビルド前に GitHub Release を作り、`checksums` が `updater-X` を更新し、より大きいメジャーが無いときだけ Latest を付ける。`release/X.Y.Z` は Pre-release で、アルファまたはベータに応じた短い確認用の本文 |
 
@@ -586,6 +594,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `parses stored preferences` | EXPORT-01, EXPORT-05 |
 | 同上 | `defaults field columns to off`、`inserts enabled field columns before note`、`disambiguates duplicate names only among enabled field columns` | EXPORT-01, EXPORT-05 |
 | `exportExcel.test.ts` | `leaves field columns off by default`、`formats enabled field columns before note` | EXPORT-05 |
+| `exportExcel.test.ts` | `puts ISO start and end dates with year in the excel payload` | EXPORT-05 |
 | `exportExcel.test.ts` | `refuses export when visible rows exceed 10000` | TC-EXPORT-03 |
 | `exportExcel.test.ts` | `puts the smoke task name, start date, and Japanese text in the excel payload` | RG-F5-2 |
 | `exportHtml.test.ts` | `refuses export when visible rows exceed 10000` | TC-EXPORT-03 |
@@ -1454,7 +1463,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `opening another file clears undo` | EDIT-10 |
 | 同上 | `workspace open and direct parse show the same level names from levels-3` | VIEW-03, FILE-01 |
 | 同上 | `a missing recent path keeps the screen and the history order` / `cancel during unsaved does not move the recent entry` / `clear history leaves the open schedule and the recovery file` / `a corrupt recent file yields an empty list and no notice` / `opening from history resets filters and fit` | FILE-09 |
-| `startupRecoveryFlow.dom.test.tsx` | `TC-SYNC-03d: opens the saved file when there is no draft` / `TC-SYNC-03: restores unsaved start date for RG-S4-6` / `TC-SYNC-03: restores unsaved edits when the disk matches baseline` | SYNC-03 |
+| `startupRecoveryFlow.dom.test.tsx` | `TC-SYNC-03d: opens the saved file when there is no draft` / `TC-SYNC-03: restores unsaved start date for RG-S4-6` / `TC-SYNC-03: restores unsaved edits when the disk matches baseline for RG-S4-5` | SYNC-03 |
 | 同上 | `TC-SYNC-03b: asks whether to open disk or restore when disk differs` / `TC-SYNC-03b: opens the latest file without a dialog when choosing disk` | SYNC-03 |
 | 同上 | `TC-SYNC-03e: shows a missing notice without a draft and keeps the sample` / `TC-SYNC-03c: restores edits when the file is missing` | SYNC-03 |
 | 同上 | `TC-SYNC-03f: blocks date moves until startup recovery settles` / `TC-SYNC-03g: applies an external update after startup and then allows moves` / `TC-SYNC-03h: restores saved filters on startup` | SYNC-03 |
@@ -1543,7 +1552,27 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `zooms in from negative deltaY with ctrl` | NAV-01, NAV-02 |
 | 同上 | `zooms out from positive deltaY with meta` | NAV-01, NAV-02 |
 | 同上 | `ignores deltaX for zoom and scroll` | NAV-01, NAV-02 |
+| `chartScroll.test.ts` | `returns null when the chart has no width` | EDIT-01 |
+| `chartScroll.test.ts` | `returns null when the bar is entirely off screen` | EDIT-01 |
+| `chartScroll.test.ts` | `returns the intersection when the bar overlaps the viewport` | EDIT-01 |
+| `chartScroll.test.ts` | `uses the viewport left and bar right when the left end was off-screen` | EDIT-01 |
+| `chartScroll.test.ts` | `uses the bar left and viewport right when the right end was off-screen` | EDIT-01 |
+| `chartScroll.test.ts` | `does not scroll when the narrowed chart is wider than the visible span` | EDIT-01 |
+| `chartScroll.test.ts` | `scrolls the minimum amount when the span would be clipped on the right` | EDIT-01 |
+| `chartScroll.test.ts` | `keeps scroll when both ends were off-screen and the bar filled the chart` | EDIT-01 |
+| `chartScroll.test.ts` | `does not scroll when the left end was off and the span does not fit the narrowed chart` | EDIT-01 |
+| `chartScroll.test.ts` | `scrolls right when the left end was off and the span fits the narrowed chart` | EDIT-01 |
+| `chartScroll.test.ts` | `does not scroll when the right end was off and the span does not fit the narrowed chart` | EDIT-01 |
+| `chartScroll.test.ts` | `scrolls minimally when the right end was off and the span fits the narrowed chart` | EDIT-01 |
+| `chartScroll.test.ts` | `does not scroll when the bar was fully visible but wider than the narrowed chart` | EDIT-01 |
+| `chartScroll.test.ts` | `leaves scroll unchanged when the narrowed chart has no width` | EDIT-01 |
+| `chartScroll.test.ts` | `keeps the left end one pixel inside when the span does not fit and would otherwise leave the chart` | EDIT-01 |
 | `chartScroll.test.ts` | `keeps scrollX when the task bar is already visible` | NAV-01, EDIT-01 |
+| `anchoredMenu.test.ts` | `shifts left when the menu would extend past the right edge` | EDIT-11 |
+| `anchoredMenu.test.ts` | `matches menuViewportShift for the same box` | EDIT-11 |
+| `anchoredMenu.test.ts` | `does not change when the box already fits` | EDIT-11 |
+| `anchoredMenu.test.ts` | `shifts left when the menu would overlap a right-side panel inside the viewport` | EDIT-11 |
+| `anchoredMenu.test.ts` | `matches menuShiftForRect when no obstacle blocks horizontal placement` | EDIT-11 |
 | `timeline.test.ts` | `uses outline task dates when categories are empty` | VIEW-04 |
 | 同上 | `keeps the origin when a later start would scroll past the left edge` | EDIT-02, NAV-01 |
 | 同上 | `fitViewAfterOpen` の `returns null when viewport width is zero or negative` | FILE-01, NAV-03 |
@@ -1658,9 +1687,18 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `sanitize_export_filename_removes_path_separators` | パス区切りを除く | EXPORT-04 |
 | `sanitize_export_filename_uses_default_for_empty` | 空なら `schedule.html` | EXPORT-04 |
 | `sanitize_export_filename_adds_extension` | 拡張子を足す | EXPORT-04, FILE-02 |
+| `schedule_open_filters_default_to_json_then_schedule_suffix` | 開くダイアログの種類が JSON 先 | FILE-03 |
+| `schedule_save_as_filters_default_to_schedule_suffix_then_json` | 別名保存の種類がスケジュール先 | FILE-03 |
+| `macos_schedule_open_keeps_a_single_json_filter` | macOS の開くは JSON のみ | FILE-03 |
+| `macos_schedule_save_as_keeps_a_single_json_filter` | macOS の別名保存も種類は JSON のみ | FILE-03 |
+| `sanitize_schedule_save_as_filename_appends_schedule_suffix` | 別名保存の提案名に `.schedule.json` | FILE-03 |
+| `sanitize_schedule_save_as_filename_replaces_plain_json_suffix` | `plan.json` → `plan.schedule.json` | FILE-03 |
+| `sanitize_schedule_save_as_filename_keeps_existing_schedule_suffix` | 二重の `.schedule.json` を付けない | FILE-03 |
+| `sanitize_schedule_save_as_filename_uses_default_for_empty` | 空の提案名は `schedule.schedule.json` | FILE-03 |
 | `sanitize_catalog_id_rejects_empty_without_period` | 空のカタログ名（句点なし） | SET-02, SET-08, SET-09 |
 | `sanitize_catalog_id_rejects_path_separators` | `/` `\` を含むカタログ名 | SET-02, SET-08, SET-09 |
 | `export_xlsx::write_excel_bytes_produces_xlsx` | xlsx の先頭が ZIP である | EXPORT-05 |
+| 同上 | `start_end_columns_include_year_in_xlsx` | 左の開始・終了セルに年付きの日付文字列がある | EXPORT-05, RG-F5-2 |
 | 同上 | `screen_gridlines_are_off` | シートの `showGridLines` が 0 である | EXPORT-05 |
 | 同上 | `shape_pixel_dimensions_clamps_thin_lines` | EXPORT-05 |
 | 同上 | `thin_shape_in_xlsx_is_not_default_textbox_size` | 実ブックのバー図形が 5×40px の EMU で、192×120 既定にならない | EXPORT-05 |
@@ -1927,11 +1965,11 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 6. TC-SET-02 でメンバー名が出ることを見る。TC-SET-08 でステータス一覧が効くことを見る
 7. TC-SET-03 で非稼働日が塗られることを見る
 8. TC-SYNC-01 で、別のエディタで保存した内容が画面に反映されることを見る
-9. TC-SYNC-03 で未保存の復元を、TC-SYNC-03d で保存済みの開き直しを見る。TC-WIN-01 で別ウィンドウ、TC-WIN-02 で他ウィンドウの知らせ、TC-WIN-03 で設定の共有を見る。TC-FILE-08 と TC-WIN-04 は手元の OS で `npm run tauri dev` を使って見る
+9. TC-SYNC-03 で未保存の復元を、TC-SYNC-03d で保存済みの開き直しを見る。TC-WIN-01 で別ウィンドウ、TC-WIN-02 で他ウィンドウの知らせ（隅に「確認待ち」が短く出てすぐ消え、押しても確認を出したウィンドウは前面にならない）、TC-WIN-03 で設定の共有を見る。TC-FILE-08 と TC-WIN-04 は手元の OS で `npm run tauri dev` を使って見る
 10. TC-VIEW-05 と TC-VIEW-07 で赤とイナズマ線を見る
-11. Ubuntu では deb のインストールと起動を見る。Apple Silicon の Mac では dmg のインストールと起動を見る（TC-SET-06u）。安定版の Release 後、Windows では Store の更新、実行エイリアス、更新欄、MCP のエイリアスを見る。Pre-release では NSIS が署名されていること（ジョブログ）、`schedule-viewer-codesign.cer` があること、証明書を二つのストアへ入れた PC で発行元が `schedule-viewer` になること、入れていない PC で SmartScreen の確認が出ることを見る
-12. 安定版の `SHA256SUMS` に deb、dmg、`latest.json` など Release のファイルが含まれ、各ファイルのハッシュが一致することを見る。安定版の `latest.json` に `linux-x86_64` と `darwin-aarch64` があることを見る。Pre-release では `windows-x86_64` も含まれる
+11. Ubuntu では deb のインストールと起動を見る。Apple Silicon の Mac では dmg のインストールと起動を見る（TC-SET-06u）。`SHA256SUMS` と dmg の SHA-256 を照合するときは、ダウンロード先を `$TMPDIR` などターミナルが書き込めるフォルダへコピーしてから `shasum -a 256` する。`Downloads` だけで `Operation not permitted` が出たときは、macOS がターミナルへそのフォルダへのアクセスを拒否している可能性がある（**未確認**）。コピーして再試行し、その拒否だけを製品の否と記録しない。安定版の Release 後、Windows では Store の更新、実行エイリアス、更新欄、MCP のエイリアスを見る。Pre-release では NSIS が署名されていること（ジョブログ）、`schedule-viewer-codesign.cer` があること、証明書を二つのストアへ入れた PC で発行元が `schedule-viewer` になること、入れていない PC で SmartScreen の確認が出ることを見る。Pre-release では、項目 16 の `updater-X` / Latest の確認は対象外である
+12. その Release の `SHA256SUMS` を、Release ページのファイル一覧からダウンロードしてテキストとして開く。ブラウザでダウンロード URL を開いてもページは表示されず、添付として保存される。`curl -fsSL` で取るときは `$TMPDIR` など書き込める場所へ保存する。本文に deb、dmg、`latest.json`、Windows 向けの `latest-windows-x86_64.json`（または同等の名前）の行があること、および dmg などのハッシュが手元のコピーと一致することを見る。安定版では、その Release に添付した `latest.json` に `linux-x86_64` と `darwin-aarch64` があることも見る。Pre-release では `windows-x86_64` も `latest.json` に含まれる
 13. 安定版の Release 本文にダウンロード手順とその版の CHANGELOG 節の本体（版見出しは無い）があり、番号がある項目の `(#番号)` がリンクになっていることを見る。番号が無い項目は本文のまま載る。CHANGELOG にその版の節が無いときは本文ジョブが失敗し、本文はダウンロード手順のまま残る。`[Unreleased]` と前の版の節は載らない。Pre-release の本文は確認用の短い文だけで、CHANGELOG 節は無い
 14. TC-SET-06b から TC-SET-06q で自動更新、手動確認、Pre-release 保存、設定の変更履歴を見る（新しい Release が無いときは TC-SET-06e は Release 公開後に見る）
 15. この仕組みを初めて使う Pre-release では、Windows に Pre-release を入れたあと、安定版は Microsoft Store から入れ直すことを確認する
-16. 安定版の Release 後、`checksums` が `updater-X` の `latest.json` を更新していることを見る。Pre-release では `updater-X` は更新されない。より大きいメジャーの安定版が無いときだけ、その版が Latest になる
+16. **安定版のみ**。Release 後、`checksums` が、その版のメジャー用 `updater-1` または `updater-2` など（文書上の `updater-X` は `X` をメジャー番号に読み替える）の `latest.json` を更新していることを見る。URL に文字どおり `updater-X` を入れてはいけない。存在しないタグへの要求は 404 となり、非公開資産の拒否と同じ応答に見える。**Pre-release ではこの項目は対象外**である。`updater-1` が指す 1.x 安定版や、GitHub の Latest が 1.x のままであることは、2.0 Pre-release の失敗ではない。`updater-2` は 2.0 安定版を出したときに作られる。より大きいメジャーの安定版が無いときだけ、その版が Latest になる

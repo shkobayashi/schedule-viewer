@@ -21,13 +21,11 @@ const collectKonvaStagesSource = `(() => {
   return stages;
 })()`;
 
-export async function readBarCenterForTask(
+async function readBarCenterForTaskRow(
   page: Page,
   taskName: string,
+  taskId: string | null,
 ): Promise<{ x: number; y: number; width: number } | null> {
-  await selectTaskByName(page, taskName);
-  const row = page.locator(".sidebar-row.task", { hasText: taskName }).first();
-  const taskId = await row.getAttribute("data-task-id");
   return page.evaluate(
     ({ name, id, collector }) => {
       const rowEl = id
@@ -79,6 +77,25 @@ export async function readBarCenterForTask(
     },
     { name: taskName, id: taskId, collector: collectKonvaStagesSource },
   );
+}
+
+export async function readBarCenterForTaskWithoutSelect(
+  page: Page,
+  taskName: string,
+): Promise<{ x: number; y: number; width: number } | null> {
+  const row = page.locator(".sidebar-row.task", { hasText: taskName }).first();
+  const taskId = await row.getAttribute("data-task-id");
+  return readBarCenterForTaskRow(page, taskName, taskId);
+}
+
+export async function readBarCenterForTask(
+  page: Page,
+  taskName: string,
+): Promise<{ x: number; y: number; width: number } | null> {
+  await selectTaskByName(page, taskName);
+  const row = page.locator(".sidebar-row.task", { hasText: taskName }).first();
+  const taskId = await row.getAttribute("data-task-id");
+  return readBarCenterForTaskRow(page, taskName, taskId);
 }
 
 export async function readMidDragDateTexts(page: Page): Promise<string[]> {

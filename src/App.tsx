@@ -229,7 +229,11 @@ import {
   collapsedSetFromIds,
 } from "./model/scheduleFilterPersistence";
 import type { TaskBarAnchor } from "./model/connections";
-import { scrollXToRevealTask } from "./model/chartScroll";
+import {
+  scrollXToPreserveVisibleBarSpan,
+  scrollXToRevealTask,
+  visibleBarSpanInChart,
+} from "./model/chartScroll";
 import {
   type DiffStripContentKind,
   type DiffStripView,
@@ -268,7 +272,7 @@ import {
   exportTimelineRange,
   milestonesForExport,
 } from "./model/exportView";
-import { addDays, isoDateAtChartX, parseDate } from "./model/dates";
+import { addDays, daysBetween, isoDateAtChartX, parseDate } from "./model/dates";
 import { resizeEndIso, resizeStartIso } from "./model/dragDates";
 import {
   layoutMilestoneBand,
@@ -380,6 +384,8 @@ function App() {
   const timelineAreaRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLDivElement>(null);
   const [timelineWidth, setTimelineWidth] = useState(520);
+  const timelineWidthRef = useRef(timelineWidth);
+  timelineWidthRef.current = timelineWidth;
   const [timelineSlotHeight, setTimelineSlotHeight] = useState(440);
   const [mainWidth, setMainWidth] = useState(0);
   const [preferredSidebarWidth, setPreferredSidebarWidth] = useState(readSidebarWidth);
@@ -2393,20 +2399,25 @@ function App() {
   }, [schedule.selectedTaskIds.length]);
 
   const revealTaskRow = useCallback(
-    (taskId: ScheduleId) => {
+    (taskId: ScheduleId, options?: { adjustScrollX?: boolean }) => {
       const row = chartVisibleRows.find(
         (item) => item.type === "task" && item.task.id === taskId,
       );
       if (!row || row.type !== "task") return;
+      const nextY = scrollYToShowSelectedTask(
+        chartVisibleRows,
+        row.y,
+        rowHeight,
+        bodyHeight,
+        scrollY,
+      );
+      if (options?.adjustScrollX === false) {
+        view.scrollBy(0, nextY - scrollY);
+        return;
+      }
       reveal(
         parseDate(row.task.start),
-        scrollYToShowSelectedTask(
-          chartVisibleRows,
-          row.y,
-          rowHeight,
-          bodyHeight,
-          scrollY,
-        ),
+        nextY,
         taskBarWidthPx(row.task, dateToX, pxPerDay),
       );
     },
@@ -2418,8 +2429,141 @@ function App() {
       reveal,
       rowHeight,
       scrollY,
+      view,
     ],
   );
+
+  const chartVisibleRowsRef = useRef(chartVisibleRows);
+  chartVisibleRowsRef.current = chartVisibleRows;
+  const dateToXRef = useRef(dateToX);
+  dateToXRef.current = dateToX;
+  const timelineViewFitRef = useRef({
+    scrollX: view.scrollX,
+    pxPerDay: view.pxPerDay,
+    timelineStart: view.timelineStart,
+    totalDays: view.totalDays,
+    scrollBy: view.scrollBy,
+  });
+  timelineViewFitRef.current = {
+    scrollX: view.scrollX,
+    pxPerDay: view.pxPerDay,
+    timelineStart: view.timelineStart,
+    totalDays: view.totalDays,
+    scrollBy: view.scrollBy,
+  };
+  const pendingBarSpanRef = useRef<{
+    taskId: ScheduleId;
+    visLeft: number;
+    visRight: number;
+    chartWidthBefore: number;
+    pxPerDay: number;
+    scrollXAtCapture: number;
+  } | null>(null);
+
+  const captureBarVisibleSpanForPreserve = useCallback(
+    (taskId: ScheduleId): boolean => {
+      const row = chartVisibleRowsRef.current.find(
+        (item) => item.type === "task" && item.task.id === taskId,
+      );
+      if (row?.type !== "task") {
+        pendingBarSpanRef.current = null;
+        return false;
+      }
+      const chartWidth = timelineWidthRef.current;
+      const timeline = timelineViewFitRef.current;
+      const barLeft =
+        daysBetween(timeline.timelineStart, parseDate(row.task.start)) *
+        timeline.pxPerDay;
+      const barRight =
+        barLeft +
+        taskBarWidthPx(row.task, dateToXRef.current, timeline.pxPerDay);
+      const span = visibleBarSpanInChart(
+        barLeft,
+        barRight,
+        timeline.scrollX,
+        chartWidth,
+      );
+      if (span == null) {
+        pendingBarSpanRef.current = null;
+        return false;
+      }
+      pendingBarSpanRef.current = {
+        taskId,
+        ...span,
+        chartWidthBefore: chartWidth,
+        pxPerDay: timeline.pxPerDay,
+        scrollXAtCapture: timeline.scrollX,
+      };
+      return true;
+    },
+    [],
+  );
+
+  useLayoutEffect(() => {
+    const pending = pendingBarSpanRef.current;
+    if (pending == null) return;
+
+    const selectionCount = schedule.selectedTaskIds.length;
+    const taskId = schedule.selectedTaskId;
+
+    if (chartBarDragging) {
+      pendingBarSpanRef.current = null;
+      return;
+    }
+
+    if (selectionCount !== 1 || taskId !== pending.taskId) {
+      pendingBarSpanRef.current = null;
+      return;
+    }
+
+    const timeline = timelineViewFitRef.current;
+    if (Math.abs(timeline.pxPerDay - pending.pxPerDay) > 1e-6) {
+      pendingBarSpanRef.current = null;
+      return;
+    }
+
+    if (Math.abs(timeline.scrollX - pending.scrollXAtCapture) > 0.5) {
+      pendingBarSpanRef.current = null;
+      return;
+    }
+
+    const measured = timelineAreaRef.current?.clientWidth ?? 0;
+    if (measured <= 0 || timelineWidth <= 0) {
+      return;
+    }
+
+    if (measured >= pending.chartWidthBefore - 0.5) {
+      pendingBarSpanRef.current = null;
+      return;
+    }
+
+    if (Math.abs(timelineWidth - measured) > 0.5) {
+      return;
+    }
+
+    const chartWidth = Math.max(0, timelineWidth);
+    const maxScrollX = Math.max(
+      0,
+      timeline.totalDays * timeline.pxPerDay - chartWidth,
+    );
+    const nextX = scrollXToPreserveVisibleBarSpan(
+      pending.visLeft,
+      pending.visRight,
+      timeline.scrollX,
+      chartWidth,
+      maxScrollX,
+    );
+    if (Math.abs(nextX - timeline.scrollX) > 0.5) {
+      timeline.scrollBy(nextX - timeline.scrollX, 0);
+    }
+    pendingBarSpanRef.current = null;
+  }, [
+    chartBarDragging,
+    schedule.selectedTaskId,
+    schedule.selectedTaskIds.length,
+    timelineWidth,
+    view.pxPerDay,
+  ]);
 
   const focusDetailName = useCallback(() => {
     detailPanelRef.current?.focusName();
@@ -2537,6 +2681,7 @@ function App() {
       mod: { shiftKey: boolean; metaKey: boolean; ctrlKey: boolean },
     ) => {
       clearDiffNavigationMark();
+      captureBarVisibleSpanForPreserve(taskId);
       schedule.selectTaskWithClick(
         taskId,
         mod,
@@ -2545,7 +2690,14 @@ function App() {
       );
       revealTaskRow(taskId);
     },
-    [clearDiffNavigationMark, commandKey, revealTaskRow, schedule, visibleRows],
+    [
+      captureBarVisibleSpanForPreserve,
+      clearDiffNavigationMark,
+      commandKey,
+      revealTaskRow,
+      schedule,
+      visibleRows,
+    ],
   );
 
   const handleMoveTask = useCallback(
@@ -4080,10 +4232,12 @@ function App() {
   const openTaskContextMenu = useCallback(
     (taskId: ScheduleId, x: number, y: number) => {
       if (linkSourceId != null) return;
+      captureBarVisibleSpanForPreserve(taskId);
       schedule.selectTaskFromContextMenu(taskId);
+      revealTaskRow(taskId);
       setContextMenu({ kind: "task", taskId, x, y });
     },
-    [linkSourceId, schedule],
+    [captureBarVisibleSpanForPreserve, linkSourceId, revealTaskRow, schedule],
   );
 
   const openMilestoneContextMenu = useCallback(
