@@ -1,5 +1,5 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import { fmtMonthDay, isoDate } from "./dates";
+import { isoDate } from "./dates";
 import { assigneeExcelCellLabel } from "./assigneeDisplay";
 import {
   EXPORT_MAX_ROWS,
@@ -208,10 +208,10 @@ function taskCellsForColumns(
         cells.push(assignee);
         break;
       case "start":
-        cells.push(fmtMonthDay(task.start));
+        cells.push(task.start);
         break;
       case "end":
-        cells.push(fmtMonthDay(task.end));
+        cells.push(task.end);
         break;
       case "status":
         cells.push(statusLabel(statuses, task.status));

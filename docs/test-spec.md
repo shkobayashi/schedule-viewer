@@ -586,6 +586,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `parses stored preferences` | EXPORT-01, EXPORT-05 |
 | 同上 | `defaults field columns to off`、`inserts enabled field columns before note`、`disambiguates duplicate names only among enabled field columns` | EXPORT-01, EXPORT-05 |
 | `exportExcel.test.ts` | `leaves field columns off by default`、`formats enabled field columns before note` | EXPORT-05 |
+| `exportExcel.test.ts` | `puts ISO start and end dates with year in the excel payload` | EXPORT-05 |
 | `exportExcel.test.ts` | `refuses export when visible rows exceed 10000` | TC-EXPORT-03 |
 | `exportExcel.test.ts` | `puts the smoke task name, start date, and Japanese text in the excel payload` | RG-F5-2 |
 | `exportHtml.test.ts` | `refuses export when visible rows exceed 10000` | TC-EXPORT-03 |
@@ -1669,6 +1670,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `sanitize_catalog_id_rejects_empty_without_period` | 空のカタログ名（句点なし） | SET-02, SET-08, SET-09 |
 | `sanitize_catalog_id_rejects_path_separators` | `/` `\` を含むカタログ名 | SET-02, SET-08, SET-09 |
 | `export_xlsx::write_excel_bytes_produces_xlsx` | xlsx の先頭が ZIP である | EXPORT-05 |
+| 同上 | `start_end_columns_include_year_in_xlsx` | 左の開始・終了セルに年付きの日付文字列がある | EXPORT-05, RG-F5-2 |
 | 同上 | `screen_gridlines_are_off` | シートの `showGridLines` が 0 である | EXPORT-05 |
 | 同上 | `shape_pixel_dimensions_clamps_thin_lines` | EXPORT-05 |
 | 同上 | `thin_shape_in_xlsx_is_not_default_textbox_size` | 実ブックのバー図形が 5×40px の EMU で、192×120 既定にならない | EXPORT-05 |
