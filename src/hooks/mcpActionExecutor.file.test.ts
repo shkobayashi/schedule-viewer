@@ -115,6 +115,19 @@ function baseInput(
     statusCatalogSave: async () => ({ ok: true, text: "" }),
     fieldCatalogSave: async () => ({ ok: true, text: "" }),
     exportWorkspaceToFolder: async () => ({ ok: true, text: "" }),
+    saveWorkspaceAtPath: async () => {
+      const dirty =
+        overrides.getIsDirty?.() ??
+        (overrides.isDirty !== undefined ? overrides.isDirty : false);
+      if (dirty) {
+        return {
+          ok: false,
+          message:
+            "未保存の変更があります。先にスケジュールを保存してから、設定ファイルを保存してください。",
+        };
+      }
+      return { ok: true, text: "設定ファイルを保存しました。" };
+    },
     mcpUiBlocking: () => false,
     ...overrides,
   };
@@ -250,6 +263,63 @@ describe("useMcpActionExecutor file_action", () => {
     );
     expect(response).toEqual({ ok: false, message: DISK_HASH_MISMATCH });
     expect(saveScheduleAtPathViaTauri).not.toHaveBeenCalled();
+  });
+});
+
+describe("useMcpActionExecutor file_action saveWorkspace", () => {
+  beforeEach(() => {
+    memory.clear();
+    installLocalStorage();
+  });
+
+  afterEach(() => {
+    memory.clear();
+    vi.unstubAllGlobals();
+  });
+
+  it("TC-MCP-425j: file_action saveWorkspace without a path writes nothing", async () => {
+    const saveWorkspaceAtPath = vi.fn(
+      async (path: string): Promise<McpActionResult> => {
+        void path;
+        return { ok: true, text: "" };
+      },
+    );
+    const { result } = renderHook(() =>
+      useMcpActionExecutor(baseInput({ saveWorkspaceAtPath })),
+    );
+    const response = await executeMcpActionTool(
+      MCP_TOOL_FILE_ACTION,
+      { action: "saveWorkspace" },
+      result.current,
+    );
+    expect(response).toEqual({
+      ok: false,
+      message: "saveWorkspace の path が要ります。",
+    });
+    expect(saveWorkspaceAtPath).not.toHaveBeenCalled();
+  });
+
+  it("TC-MCP-425k: file_action saveWorkspace while the schedule is dirty writes nothing", async () => {
+    const { result } = renderHook(() =>
+      useMcpActionExecutor(
+        baseInput({
+          isDirty: true,
+          getIsDirty: () => true,
+          scheduleFilePath: "/tmp/plan.json",
+          getScheduleFilePath: () => "/tmp/plan.json",
+        }),
+      ),
+    );
+    const response = await executeMcpActionTool(
+      MCP_TOOL_FILE_ACTION,
+      { action: "saveWorkspace", path: "/tmp/workspace.json" },
+      result.current,
+    );
+    expect(response.ok).toBe(false);
+    if (response.ok) return;
+    expect(response.message).toBe(
+      "未保存の変更があります。先にスケジュールを保存してから、設定ファイルを保存してください。",
+    );
   });
 });
 

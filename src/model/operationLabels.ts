@@ -4,6 +4,7 @@ export const OPERATION_FORMAL = {
   openNewWindow: "新しいウィンドウで開く",
   save: "保存",
   saveAs: "別名保存",
+  saveWorkspace: "設定ファイルを保存",
   export: "書き出し",
   exportWorkspace: "設定ファイルを新しいフォルダへ書き出す",
   showJson: "JSON を表示",

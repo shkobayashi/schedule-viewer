@@ -37,6 +37,7 @@ type AppMenuProps = {
   onOpenInNewWindow?: () => void;
   onSave: () => void;
   onSaveAs: () => void;
+  onSaveWorkspace?: () => void;
   onExportHtml: () => void;
   onExportWorkspace?: () => void;
   onShowJson: () => void;
@@ -61,6 +62,7 @@ export function AppMenu({
   onOpenInNewWindow,
   onSave,
   onSaveAs,
+  onSaveWorkspace,
   onExportHtml,
   onExportWorkspace,
   onShowJson,
@@ -306,6 +308,7 @@ export function AppMenu({
     onOpenInNewWindow: onOpenInNewWindow ?? (() => {}),
     onSave,
     onSaveAs,
+    onSaveWorkspace,
     onExportHtml,
     onExportWorkspace,
     onShowJson,
@@ -326,6 +329,7 @@ export function AppMenu({
     diffCopyShortcut?: boolean;
   }) => {
     if (id === "openNewWindow" && !(isTauri() && onOpenInNewWindow)) return null;
+    if (id === "saveWorkspace" && !(isTauri() && onSaveWorkspace)) return null;
     if (id === "exportWorkspace" && !(isTauri() && onExportWorkspace)) return null;
     const disabled = opts.locksWithFileIdle && menuFileActionsLocked;
     return (

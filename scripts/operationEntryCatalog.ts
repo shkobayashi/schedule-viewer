@@ -49,6 +49,7 @@ const MCP_FILE_ACTIONS = [
   "saveAs",
   "export",
   "exportWorkspace",
+  "saveWorkspace",
 ] as const;
 
 const MCP_HISTORY_ACTIONS = ["undo", "redo"] as const;
@@ -70,6 +71,7 @@ const PALETTE_TEMPLATE_IDS = [
   "openNewWindow",
   "save",
   "saveAs",
+  "saveWorkspace",
   "find",
   "toggleFilterPanel",
   "editTitle",

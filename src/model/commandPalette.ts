@@ -13,6 +13,7 @@ export type CommandPaletteCommandId =
   | "openNewWindow"
   | "save"
   | "saveAs"
+  | "saveWorkspace"
   | "find"
   | "toggleFilterPanel"
   | "editTitle"
@@ -107,6 +108,12 @@ const BASE_ITEMS: CommandPaletteTemplate[] = [
     label: OPERATION_FORMAL.saveAs,
     keywords: "save as export",
     enabled: (ctx) => !ctx.fileBusy,
+  },
+  {
+    id: "saveWorkspace",
+    label: OPERATION_FORMAL.saveWorkspace,
+    keywords: "save 保存 設定ファイル workspace",
+    enabled: (ctx) => ctx.isTauriDesktop && !ctx.fileBusy,
   },
   {
     id: "find",
@@ -297,7 +304,7 @@ export function buildCommandPaletteItems(
   context: CommandPaletteContext,
 ): CommandPaletteItem[] {
   const filtered = BASE_ITEMS.filter((item) => {
-    if (item.id === "openNewWindow") {
+    if (item.id === "openNewWindow" || item.id === "saveWorkspace") {
       return context.isTauriDesktop;
     }
     if (item.id === "checkForUpdates") {
