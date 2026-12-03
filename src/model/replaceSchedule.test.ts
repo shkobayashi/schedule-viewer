@@ -4,6 +4,7 @@ import {
   REPLACE_SCHEDULE_DIFF_TOO_LARGE,
   REPLACE_SCHEDULE_INVALID_JSON,
   REPLACE_SCHEDULE_REJECT_REASON,
+  REPLACE_SCHEDULE_RECOVERY_DIALOG_OPEN,
   REPLACE_SCHEDULE_STARTUP_NOT_SETTLED,
   REPLACE_SCHEDULE_TOO_LARGE,
   REPLACE_SCHEDULE_UI_BUSY,
@@ -11,17 +12,13 @@ import {
   assessReplaceScheduleGate,
   capReplaceScheduleDiffText,
   canonicalJsonEqual,
-  editPlanReplaceRejectMessage,
+  editPlanDocumentRejectMessage,
   messageForReplaceScheduleDocumentReject,
   parseReplaceScheduleArguments,
   parseReplaceScheduleText,
   replaceScheduleByteLength,
-  replaceScheduleRejectMessage,
 } from "./replaceSchedule";
-import {
-  MCP_OPERATION_STARTUP_NOT_SETTLED,
-  MCP_OPERATION_UI_BUSY_EXECUTE,
-} from "./mcpOperationGate";
+import { MCP_OPERATION_STARTUP_NOT_SETTLED } from "./mcpOperationGate";
 import { mcpToolErrorBody } from "./screenContext";
 import { MAX_SCHEDULE_BYTES, serializeScheduleDocument } from "./scheduleFile";
 
@@ -110,9 +107,6 @@ describe("assessMcpReplaceUiBlocking", () => {
 describe("replaceScheduleDocument reject messages", () => {
   it("maps startup_recovery to the startup recovery message for replace_schedule", () => {
     expect(
-      replaceScheduleRejectMessage(REPLACE_SCHEDULE_REJECT_REASON.startupRecovery),
-    ).toBe(REPLACE_SCHEDULE_STARTUP_NOT_SETTLED);
-    expect(
       messageForReplaceScheduleDocumentReject({
         outcome: "rejected",
         reason: REPLACE_SCHEDULE_REJECT_REASON.startupRecovery,
@@ -124,33 +118,23 @@ describe("replaceScheduleDocument reject messages", () => {
         reason: REPLACE_SCHEDULE_REJECT_REASON.startupRecovery,
       }),
     ).not.toBe(REPLACE_SCHEDULE_UI_BUSY);
-  });
-
-  it("maps ui_busy to REPLACE_SCHEDULE_UI_BUSY for replace_schedule", () => {
-    expect(
-      replaceScheduleRejectMessage(REPLACE_SCHEDULE_REJECT_REASON.uiBusy),
-    ).toBe(REPLACE_SCHEDULE_UI_BUSY);
     const body = mcpToolErrorBody(
       messageForReplaceScheduleDocumentReject({
         outcome: "rejected",
-        reason: REPLACE_SCHEDULE_REJECT_REASON.uiBusy,
+        reason: REPLACE_SCHEDULE_REJECT_REASON.startupRecovery,
       }),
     );
     expect(body.isError).toBe(true);
     const block = body.content[0];
     expect(block?.type).toBe("text");
     if (block?.type === "text") {
-      expect(block.text).toBe(REPLACE_SCHEDULE_UI_BUSY);
+      expect(block.text).toBe(REPLACE_SCHEDULE_STARTUP_NOT_SETTLED);
     }
   });
 
-  it("maps edit_plan reject reasons to execute wording", () => {
-    expect(
-      editPlanReplaceRejectMessage(REPLACE_SCHEDULE_REJECT_REASON.startupRecovery),
-    ).toBe(MCP_OPERATION_STARTUP_NOT_SETTLED);
-    expect(
-      editPlanReplaceRejectMessage(REPLACE_SCHEDULE_REJECT_REASON.uiBusy),
-    ).toBe(MCP_OPERATION_UI_BUSY_EXECUTE);
+  it("maps edit_plan document reject to execute startup wording", () => {
+    expect(editPlanDocumentRejectMessage()).toBe(MCP_OPERATION_STARTUP_NOT_SETTLED);
+    expect(editPlanDocumentRejectMessage()).not.toBe(REPLACE_SCHEDULE_UI_BUSY);
   });
 });
 
@@ -172,7 +156,7 @@ describe("assessReplaceScheduleGate", () => {
         startupRecoveryDialogOpen: true,
         uiBlocking: false,
       }),
-    ).toEqual({ ok: false, message: REPLACE_SCHEDULE_STARTUP_NOT_SETTLED });
+    ).toEqual({ ok: false, message: REPLACE_SCHEDULE_RECOVERY_DIALOG_OPEN });
   });
 
   it("rejects when UI is blocking even if startup settled", () => {

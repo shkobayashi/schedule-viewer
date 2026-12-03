@@ -8,7 +8,7 @@
 
 ### 変更
 
-- MCP の `replace_schedule` と `edit_plan` で、起動復旧による文書ロックを「画面の操作が途中」と誤って伝えないよう、`replaceScheduleDocument` の却下理由（`startup_recovery` / `ui_busy`）から拒否文を選ぶ。起動待ちと UI 操作中の案内文に、待つ・操作を終えてから再試行する一文を足す (#491)
+- MCP の `replace_schedule` と前面向け操作で、起動復旧の未完了・確認ダイアログ・画面操作中を別の拒否文に分ける。`replace_schedule` は置き換え向け、`edit_plan` などの操作は実行向けの文言にする。起動復旧で `blockDocumentEditsRef` が文書更新を止めたときは起動未完了と同じ文を返す (#491)
 
 ## [2.0.1] - 2026-12-01
 

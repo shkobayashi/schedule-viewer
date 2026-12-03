@@ -1,7 +1,7 @@
 import type { DocumentSnapshot } from "./history";
 import {
   MCP_OPERATION_STARTUP_NOT_SETTLED,
-  MCP_OPERATION_UI_BUSY_EXECUTE,
+  REPLACE_SCHEDULE_RECOVERY_DIALOG_OPEN,
   REPLACE_SCHEDULE_STARTUP_NOT_SETTLED,
   REPLACE_SCHEDULE_UI_BUSY,
 } from "./mcpOperationGate";
@@ -22,6 +22,7 @@ export type McpReplaceUiBlockingInput = import("./mcpOperationGate").McpUiBlocki
 
 export {
   assessMcpReplaceUiBlocking,
+  REPLACE_SCHEDULE_RECOVERY_DIALOG_OPEN,
   REPLACE_SCHEDULE_STARTUP_NOT_SETTLED,
   REPLACE_SCHEDULE_UI_BUSY,
 } from "./mcpOperationGate";
@@ -49,8 +50,11 @@ export type ReplaceScheduleGateResult =
 export function assessReplaceScheduleGate(
   input: ReplaceScheduleGateInput,
 ): ReplaceScheduleGateResult {
-  if (!input.startupSettled || input.startupRecoveryDialogOpen) {
+  if (!input.startupSettled) {
     return { ok: false, message: REPLACE_SCHEDULE_STARTUP_NOT_SETTLED };
+  }
+  if (input.startupRecoveryDialogOpen) {
+    return { ok: false, message: REPLACE_SCHEDULE_RECOVERY_DIALOG_OPEN };
   }
   if (input.uiBlocking) {
     return { ok: false, message: REPLACE_SCHEDULE_UI_BUSY };
@@ -60,38 +64,22 @@ export function assessReplaceScheduleGate(
 
 export const REPLACE_SCHEDULE_REJECT_REASON = {
   startupRecovery: "startup_recovery",
-  uiBusy: "ui_busy",
 } as const;
 
 export type ReplaceScheduleRejectReason =
   (typeof REPLACE_SCHEDULE_REJECT_REASON)[keyof typeof REPLACE_SCHEDULE_REJECT_REASON];
 
-export function replaceScheduleRejectMessage(
-  reason: ReplaceScheduleRejectReason,
-): string {
-  switch (reason) {
-    case REPLACE_SCHEDULE_REJECT_REASON.startupRecovery:
-      return REPLACE_SCHEDULE_STARTUP_NOT_SETTLED;
-    case REPLACE_SCHEDULE_REJECT_REASON.uiBusy:
-      return REPLACE_SCHEDULE_UI_BUSY;
-  }
-}
-
-export function editPlanReplaceRejectMessage(
-  reason: ReplaceScheduleRejectReason,
-): string {
-  switch (reason) {
-    case REPLACE_SCHEDULE_REJECT_REASON.startupRecovery:
-      return MCP_OPERATION_STARTUP_NOT_SETTLED;
-    case REPLACE_SCHEDULE_REJECT_REASON.uiBusy:
-      return MCP_OPERATION_UI_BUSY_EXECUTE;
-  }
-}
-
 export function messageForReplaceScheduleDocumentReject(
   result: Extract<ReplaceScheduleDocumentResult, { outcome: "rejected" }>,
 ): string {
-  return replaceScheduleRejectMessage(result.reason);
+  switch (result.reason) {
+    case REPLACE_SCHEDULE_REJECT_REASON.startupRecovery:
+      return REPLACE_SCHEDULE_STARTUP_NOT_SETTLED;
+  }
+}
+
+export function editPlanDocumentRejectMessage(): string {
+  return MCP_OPERATION_STARTUP_NOT_SETTLED;
 }
 
 export type ReplaceScheduleDocumentResult =

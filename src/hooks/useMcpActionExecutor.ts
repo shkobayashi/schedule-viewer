@@ -41,7 +41,7 @@ import {
 import { installJsonSkills, uninstallJsonSkills } from "../model/jsonSkills";
 import { writeAutoUpdateEnabled } from "../model/autoUpdate";
 import {
-  editPlanReplaceRejectMessage,
+  editPlanDocumentRejectMessage,
   type ReplaceScheduleDocumentResult,
 } from "../model/replaceSchedule";
 import type { ExplanationOverlayState } from "../model/explainOverlay";
@@ -162,7 +162,7 @@ export function useMcpActionExecutor(
         if (replaceResult.outcome === "rejected") {
           return {
             ok: false,
-            message: editPlanReplaceRejectMessage(replaceResult.reason),
+            message: editPlanDocumentRejectMessage(),
           };
         }
         if (replaceResult.outcome === "unchanged") {
