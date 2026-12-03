@@ -57,10 +57,18 @@ describe("mcpScreenBridgeSnap", () => {
   });
 
   it("picks view fields required for read tools", () => {
-    const snap = baseViewSnap();
+    const guideIds = new Set(["11111111-1111-4111-8111-111111111111"]);
+    const centerY = new Map([["11111111-1111-4111-8111-111111111111", 12]]);
+    const snap = {
+      ...baseViewSnap(),
+      milestoneGuideLineIds: guideIds,
+      milestoneGuideCenterYById: centerY,
+    };
     const picked = mcpViewFieldsFromBridgeSnap(snap);
     expect(picked.collapsed).toBe(snap.collapsed);
     expect(picked.categories).toBe(snap.categories);
+    expect(picked.milestoneGuideLineIds).toBe(guideIds);
+    expect(picked.milestoneGuideCenterYById).toBe(centerY);
     expect(Object.keys(picked).sort()).toEqual(
       [
         "calendar",

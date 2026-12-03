@@ -1680,6 +1680,57 @@ describe("view in MCP read payloads", () => {
     expect(view.milestoneGuideLines).toEqual([]);
   });
 
+  it("orders on milestones in document order and omits stale ids and missing group names", () => {
+    const firstId = "11111111-1111-4111-8111-111111111111";
+    const secondId = "22222222-2222-4222-8222-222222222222";
+    const knownGroupId = "33333333-3333-4333-8333-333333333333";
+    const unknownGroupId = "44444444-4444-4444-8444-444444444444";
+    const staleId = "99999999-9999-4999-8999-999999999999";
+    const milestones = [
+      {
+        id: firstId,
+        name: "先",
+        date: "2026-04-01",
+        confidence: "committed" as const,
+        groupId: knownGroupId,
+      },
+      {
+        id: secondId,
+        name: "",
+        date: "2026-05-01",
+        confidence: "committed" as const,
+        groupId: unknownGroupId,
+      },
+    ];
+    const view = buildMcpViewForReadTools({
+      ...defaultMcpViewForReadToolsInput([]),
+      milestones,
+      milestoneGroups: [{ id: knownGroupId, name: "既知グループ" }],
+      milestoneGuideLineIds: new Set([secondId, staleId, firstId]),
+      milestoneGuideCenterYById: new Map([
+        [firstId, 10],
+        [secondId, 20],
+      ]),
+    });
+    expect(view.milestoneGuideLines).toEqual([
+      {
+        id: firstId,
+        name: "先",
+        date: "2026-04-01",
+        groupId: knownGroupId,
+        groupName: "既知グループ",
+        drawn: true,
+      },
+      {
+        id: secondId,
+        name: "",
+        date: "2026-05-01",
+        groupId: unknownGroupId,
+        drawn: true,
+      },
+    ]);
+  });
+
   it("sets drawn false when the milestone is on but not in the band", () => {
     const onId = "11111111-1111-4111-8111-111111111111";
     const groupId = "33333333-3333-4333-8333-333333333333";
@@ -1746,6 +1797,81 @@ describe("view in MCP read payloads", () => {
     expect(many.view.milestoneGuideLines).toEqual([]);
     expect(filtered.view.milestoneGuideLines).toEqual([]);
     expect(diff).not.toHaveProperty("view");
+
+    const onId = "11111111-1111-4111-8111-111111111111";
+    const groupId = "33333333-3333-4333-8333-333333333333";
+    const milestones = [
+      {
+        id: onId,
+        name: "要件確定",
+        date: "2026-04-01",
+        confidence: "committed" as const,
+        groupId,
+      },
+    ];
+    const milestoneGroups = [{ id: groupId, name: "マイルストン" }];
+    const guideLineIds = new Set([onId]);
+    const centerMap = new Map([[onId, 12]]);
+    const guideContext = {
+      milestones,
+      milestoneGroups,
+      milestoneGuideLineIds: guideLineIds,
+      milestoneGuideCenterYById: centerMap,
+    };
+    const readOn = buildSelectedTaskPayload({
+      categories: [],
+      filters,
+      today: "2026-01-01",
+      memberCatalog: null,
+      lineageIds: null,
+      selectedTaskId: null,
+      ...guideContext,
+    });
+    const manyOn = buildSelectedTasksPayload({
+      categories: [],
+      selectedTaskIds: [],
+      ...guideContext,
+    });
+    const filteredOn = buildFilteredTasksPayload({
+      categories: [],
+      filters,
+      lineageTaskId: null,
+      hiddenMilestoneGroupIds: [],
+      hiddenMilestoneIds: [],
+      today: "2026-01-01",
+      memberCatalog: null,
+      lineageIds: null,
+      ...guideContext,
+    });
+    const drawnGuideLine = [
+      {
+        id: onId,
+        name: "要件確定",
+        date: "2026-04-01",
+        groupId,
+        groupName: "マイルストン",
+        drawn: true,
+      },
+    ];
+    expect(readOn!.view.milestoneGuideLines).toEqual(drawnGuideLine);
+    expect(manyOn.view.milestoneGuideLines).toEqual(drawnGuideLine);
+    expect(filteredOn.view.milestoneGuideLines).toEqual(drawnGuideLine);
+
+    const undrawnGuideLine = [{ ...drawnGuideLine[0]!, drawn: false }];
+    const noCenterMap = new Map<string, number>();
+    const filteredUndrawn = buildFilteredTasksPayload({
+      categories: [],
+      filters,
+      lineageTaskId: null,
+      hiddenMilestoneGroupIds: [],
+      hiddenMilestoneIds: [],
+      today: "2026-01-01",
+      memberCatalog: null,
+      lineageIds: null,
+      ...guideContext,
+      milestoneGuideCenterYById: noCenterMap,
+    });
+    expect(filteredUndrawn.view.milestoneGuideLines).toEqual(undrawnGuideLine);
   });
 
   it("includes view.explanation when explanation view is active", () => {
