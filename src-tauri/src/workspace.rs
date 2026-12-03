@@ -384,6 +384,24 @@ fn opened_json_looks_like_schedule(value: &serde_json::Value) -> bool {
         .is_some_and(|version| version >= 3)
 }
 
+fn save_target_preflight_symlink(path: &Path) -> Result<(), String> {
+    if let Some(parent) = path.parent() {
+        if !parent.as_os_str().is_empty() {
+            let meta = std::fs::symlink_metadata(parent)
+                .map_err(|e| format!("フォルダを確認できません: {}", e))?;
+            if meta.file_type().is_symlink() {
+                return Err(SAVE_WORKSPACE_SYMLINK.to_string());
+            }
+        }
+    }
+    if let Ok(meta) = std::fs::symlink_metadata(path) {
+        if meta.file_type().is_symlink() {
+            return Err(SAVE_WORKSPACE_SYMLINK.to_string());
+        }
+    }
+    Ok(())
+}
+
 pub fn save_workspace_at_path(
     workspace_path: &Path,
     workspace_text: &str,
@@ -394,22 +412,19 @@ pub fn save_workspace_at_path(
     if workspace_text.len() as u64 > MAX_WORKSPACE_BYTES {
         return Err("設定ファイルが大きすぎます（上限 64 KB）".to_string());
     }
-    if workspace_path == schedule_path {
+    if paths_denote_same_file(workspace_path, schedule_path) {
         return Err(SAVE_WORKSPACE_SCHEDULE_TARGET.to_string());
     }
-    if let Some(parent) = workspace_path.parent() {
-        let meta = std::fs::symlink_metadata(parent)
-            .map_err(|e| format!("フォルダを確認できません: {}", e))?;
-        if meta.file_type().is_symlink() {
-            return Err(SAVE_WORKSPACE_SYMLINK.to_string());
+    for copy in copies {
+        if paths_denote_same_file(Path::new(&copy.path), schedule_path) {
+            return Err(SAVE_WORKSPACE_SCHEDULE_TARGET.to_string());
         }
     }
+    save_target_preflight_symlink(workspace_path)?;
+    for copy in copies {
+        save_target_preflight_symlink(Path::new(&copy.path))?;
+    }
     if workspace_path.exists() {
-        let meta = std::fs::symlink_metadata(workspace_path)
-            .map_err(|e| format!("ファイルを確認できません: {}", e))?;
-        if meta.file_type().is_symlink() {
-            return Err(SAVE_WORKSPACE_SYMLINK.to_string());
-        }
         if let Ok(text) = std::fs::read_to_string(workspace_path) {
             if let Ok(value) = serde_json::from_str::<serde_json::Value>(&text) {
                 if opened_json_looks_like_schedule(&value) {
@@ -426,20 +441,6 @@ pub fn save_workspace_at_path(
     let mut wrote_any = false;
     for copy in copies {
         let target = Path::new(&copy.path);
-        if let Some(parent) = target.parent() {
-            let meta = std::fs::symlink_metadata(parent)
-                .map_err(|e| format!("フォルダを確認できません: {}", e))?;
-            if meta.file_type().is_symlink() {
-                return Err(SAVE_WORKSPACE_SYMLINK.to_string());
-            }
-        }
-        if target.exists() {
-            let meta = std::fs::symlink_metadata(target)
-                .map_err(|e| format!("ファイルを確認できません: {}", e))?;
-            if meta.file_type().is_symlink() {
-                return Err(SAVE_WORKSPACE_SYMLINK.to_string());
-            }
-        }
         if let Err(error) = super::write_utf8_atomic(target, &copy.contents) {
             return Err(if wrote_any {
                 format!("{}\n{}", error, partial_note)
@@ -652,6 +653,84 @@ mod export_tests {
         )
         .expect_err("reject");
         assert_eq!(err, SAVE_WORKSPACE_SYMLINK);
+    }
+
+    #[test]
+    fn save_workspace_at_path_refuses_copy_on_schedule_path() {
+        let dir = tempdir().expect("tempdir");
+        let schedule = dir.path().join("members.json");
+        fs::write(&schedule, "{}").expect("schedule");
+        let workspace = dir.path().join("workspace.json");
+        let copies = vec![WorkspaceSaveCopyInput {
+            path: schedule.to_string_lossy().into_owned(),
+            contents: "{}\n".to_string(),
+        }];
+        let err = save_workspace_at_path(
+            &workspace,
+            r#"{"schemaVersion":1,"schedule":"members.json"}"#,
+            &schedule,
+            &copies,
+            false,
+        )
+        .expect_err("reject");
+        assert_eq!(err, SAVE_WORKSPACE_SCHEDULE_TARGET);
+        assert!(!workspace.exists());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn save_workspace_at_path_preflight_symlink_skips_all_writes() {
+        let dir = tempdir().expect("tempdir");
+        let schedule = dir.path().join("plan.json");
+        fs::write(&schedule, "{}").expect("schedule");
+        let real = dir.path().join("real");
+        fs::create_dir(&real).expect("mkdir");
+        let link = dir.path().join("link");
+        std::os::unix::fs::symlink(&real, &link).expect("symlink");
+        let members = dir.path().join("members.json");
+        let copies = vec![
+            WorkspaceSaveCopyInput {
+                path: members.to_string_lossy().into_owned(),
+                contents: "{}\n".to_string(),
+            },
+            WorkspaceSaveCopyInput {
+                path: link.join("colors.json").to_string_lossy().into_owned(),
+                contents: "{}\n".to_string(),
+            },
+        ];
+        let workspace = dir.path().join("workspace.json");
+        let err = save_workspace_at_path(
+            &workspace,
+            r#"{"schemaVersion":1,"schedule":"plan.json"}"#,
+            &schedule,
+            &copies,
+            false,
+        )
+        .expect_err("reject");
+        assert_eq!(err, SAVE_WORKSPACE_SYMLINK);
+        assert!(!fs::metadata(&members).is_ok());
+        assert!(!workspace.exists());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn save_workspace_at_path_leaves_a_broken_symlink_in_place() {
+        let dir = tempdir().expect("tempdir");
+        let schedule = dir.path().join("plan.json");
+        fs::write(&schedule, "{}").expect("schedule");
+        let missing = dir.path().join("missing.json");
+        let link = dir.path().join("workspace.json");
+        std::os::unix::fs::symlink(&missing, &link).expect("symlink");
+        let err = save_workspace_at_path(
+            &link,
+            r#"{"schemaVersion":1,"schedule":"plan.json"}"#,
+            &schedule,
+            &[],
+            false,
+        )
+        .expect_err("reject");
+        assert_eq!(err, SAVE_WORKSPACE_SYMLINK);
+        assert!(link.symlink_metadata().expect("symlink").file_type().is_symlink());
     }
 
     #[test]

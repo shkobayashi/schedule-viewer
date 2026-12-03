@@ -15,6 +15,14 @@ fn json_only_filter() -> Vec<DialogFilterSpec> {
 }
 
 #[cfg(not(target_os = "macos"))]
+fn json_only_filter() -> Vec<DialogFilterSpec> {
+    vec![DialogFilterSpec {
+        name: "JSON".into(),
+        extension: "json".into(),
+    }]
+}
+
+#[cfg(not(target_os = "macos"))]
 fn schedule_then_json_filters() -> Vec<DialogFilterSpec> {
     vec![
         DialogFilterSpec {
