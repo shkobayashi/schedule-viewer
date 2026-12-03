@@ -727,6 +727,7 @@ fn save_workspace_at_path(
     )
 }
 
+#[allow(clippy::too_many_arguments)]
 #[tauri::command]
 async fn export_workspace_bundle_at_folder(
     folder: String,

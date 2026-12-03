@@ -56,7 +56,7 @@ write-schedule スキルに従い、schedule-viewer 用のスケジュール JSO
 
 できたファイルを、アプリの ☰ の「開く」で読み込みます。開き方は [全機能](features.md#ファイルを開く保存する) にあります。
 
-スケジュール、メンバー、カレンダーを同じフォルダに置いてまとめて開くときは、`write-workspace` で `workspace.json` を作ります。任意で `statuses` にステータス一覧 JSON への相対パス、`colors` に色の一覧 JSON への相対パスを書けます。`write-schedule` にその設定ファイルのパスを渡せば、アプリを起動しなくても `schedule` の相対パス先へ書けます。`members` があるときは、そのファイルの id を担当の一覧に使います。`statuses` があるときは、そのファイルの項目の `id` をステータスに使います。`calendar` はスケジュール JSON の日付には使いません。アプリの ☰ の「設定ファイルを新しいフォルダへ書き出す」は、今の画面の写しを空のフォルダへ作る操作であり、開いている設定ファイルは更新しません。設定でチェックしている拡張項目も、同じフォルダに JSON として書き、`workspace.json` の `fieldExtensions` に並べます。`write-schedule` は、その設定ファイルの `fieldExtensions` と任意の `editableFieldExtension` を読み、定義どおりの合成キーで `fieldValues` を書けます。アプリを起動しなくても、スケジュールの追加項目の値を直せます。
+スケジュール、メンバー、カレンダーを同じフォルダに置いてまとめて開くときは、`write-workspace` で `workspace.json` を作ります。アプリを起動したまま、いまのウィンドウの組み合わせを保存するのは、☰ の「設定ファイルを保存」です（`write-workspace` はアプリを閉じたままファイルを書く用途のままです）。任意で `statuses` にステータス一覧 JSON への相対パス、`colors` に色の一覧 JSON への相対パスを書けます。`write-schedule` にその設定ファイルのパスを渡せば、アプリを起動しなくても `schedule` の相対パス先へ書けます。`members` があるときは、そのファイルの id を担当の一覧に使います。`statuses` があるときは、そのファイルの項目の `id` をステータスに使います。`calendar` はスケジュール JSON の日付には使いません。アプリの ☰ の「設定ファイルを新しいフォルダへ書き出す」は、今の画面の写しを空のフォルダへ作る操作であり、開いている設定ファイルは更新しません。設定でチェックしている拡張項目も、同じフォルダに JSON として書き、`workspace.json` の `fieldExtensions` に並べます。`write-schedule` は、その設定ファイルの `fieldExtensions` と任意の `editableFieldExtension` を読み、定義どおりの合成キーで `fieldValues` を書けます。アプリを起動しなくても、スケジュールの追加項目の値を直せます。
 
 
 
