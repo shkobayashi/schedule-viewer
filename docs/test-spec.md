@@ -1364,6 +1364,16 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `relativePathBetweenFiles ignores drive-letter case` | FILE-12 |
 | 同上 | `relativePathBetweenFiles keeps case on a case-sensitive path` | FILE-12 |
 | 同上 | `relativePathBetweenFiles round-trips through resolveWorkspaceRelativePath` | FILE-12 |
+| 同上 | `workspaceSaveDefaultSuggestedName falls back when not bound` | FILE-12 |
+| 同上 | `workspaceSaveDefaultSuggestedName reuses the bound workspace file name` | FILE-12 |
+| 同上 | `workspaceSaveDefaultDirectory prefers the bound workspace parent` | FILE-12 |
+| 同上 | `workspaceSaveDefaultDirectory uses the open schedule parent when unbound` | FILE-12 |
+| `collectWorkspaceSaveSlots.test.ts` | `returns omit slots in the browser without a workspace binding` | FILE-12 |
+| 同上 | `maps a bound window to on-disk catalog paths` | FILE-12 |
+| 同上 | `marks unreadable catalogs when the binding failed to load` | FILE-12 |
+| 同上 | `reads app-data catalogs in Tauri without a binding` | FILE-12 |
+| `workspaceSaveAppData.test.ts` | `forwards the save dialog arguments to Tauri` | FILE-12 |
+| 同上 | `writes the workspace document and catalog copies through Tauri` | FILE-12 |
 | `workspaceSave.test.ts` | `omits unset catalogs and keeps schema key order` | FILE-12 |
 | 同上 | `writes workspace JSON keys in schema order` | FILE-12 |
 | 同上 | `copies app-data catalogs to fixed sibling names` | FILE-12 |
@@ -1371,6 +1381,11 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `refuses a sample schedule before any file list is built` | FILE-12 |
 | 同上 | `refuses a dirty schedule before any file list is built` | FILE-12 |
 | 同上 | `refuses a catalog draft before any file list is built` | FILE-12 |
+| 同上 | `names catalog roles on drive mismatch` | FILE-12 |
+| 同上 | `lists fixed sibling catalog file names` | FILE-12 |
+| 同上 | `siblingAbsolutePathForWorkspace places copies beside the workspace file` | FILE-12 |
+| 同上 | `refuses an unreadable catalog before planning copies` | FILE-12 |
+| 同上 | `refuses a members file on another drive` | FILE-12 |
 | 同上 | `refuses a different drive and names the role` | FILE-12 |
 | 同上 | `refuses a schedule target` | FILE-12 |
 | 同上 | `refuses a sibling whose bytes differ and names the file` | FILE-12 |
