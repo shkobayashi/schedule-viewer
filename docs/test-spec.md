@@ -1362,8 +1362,10 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `relativePathBetweenFiles returns null across Windows drives` | FILE-12 |
 | 同上 | `relativePathBetweenFiles returns null across UNC shares` | FILE-12 |
 | 同上 | `relativePathBetweenFiles ignores drive-letter case` | FILE-12 |
+| 同上 | `relativePathBetweenFiles keeps case on a case-sensitive path` | FILE-12 |
 | 同上 | `relativePathBetweenFiles round-trips through resolveWorkspaceRelativePath` | FILE-12 |
 | `workspaceSave.test.ts` | `omits unset catalogs and keeps schema key order` | FILE-12 |
+| 同上 | `writes workspace JSON keys in schema order` | FILE-12 |
 | 同上 | `copies app-data catalogs to fixed sibling names` | FILE-12 |
 | 同上 | `points at files the bound window already uses and does not copy` | FILE-12 |
 | 同上 | `refuses a sample schedule before any file list is built` | FILE-12 |
@@ -1374,15 +1376,23 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `refuses a sibling whose bytes differ and names the file` | FILE-12 |
 | 同上 | `reuses a sibling whose bytes match` | FILE-12 |
 | 同上 | `refuses when the workspace name collides with a sibling copy` | FILE-12 |
+| 同上 | `refuses when a field-extension copy name matches the workspace file` | FILE-12 |
+| 同上 | `refuses when a catalog copy targets the open schedule path` | FILE-12 |
+| 同上 | `refuses when the workspace target cannot be read` | FILE-12 |
+| 同上 | `refuses when a sibling cannot be read` | FILE-12 |
 | `browserDesktopChrome.dom.test.tsx` | `omits 設定ファイルを保存 from the browser menu and palette` | FILE-12 |
 | 同上 | `shows 設定ファイルを保存 after 別名保存 on the desktop menu` | FILE-12 |
 | 同上 | `disables 設定ファイルを保存 while file actions are locked` | FILE-12 |
 | `mcpActionExecutor.file.test.ts` | `TC-MCP-425j: file_action saveWorkspace without a path writes nothing` | MCP-01, FILE-12 |
 | 同上 | `TC-MCP-425k: file_action saveWorkspace while the schedule is dirty writes nothing` | MCP-01, FILE-12 |
+| 同上 | `TC-MCP-425l: file_action saveWorkspace with a relative path writes nothing` | MCP-01, FILE-12 |
 | `file_dialog_filters.rs` | `workspace_save_filters_are_json_only` | FILE-12 |
 | `workspace.rs` | `save_workspace_at_path_refuses_the_open_schedule_path` | FILE-12 |
 | 同上 | `save_workspace_at_path_refuses_a_schedule_json_target` | FILE-12 |
 | 同上 | `save_workspace_at_path_refuses_a_symlink_parent` | FILE-12 |
+| 同上 | `save_workspace_at_path_refuses_copy_on_schedule_path` | FILE-12 |
+| 同上 | `save_workspace_at_path_preflight_symlink_skips_all_writes` | FILE-12 |
+| 同上 | `save_workspace_at_path_leaves_a_broken_symlink_in_place` | FILE-12 |
 | 同上 | `save_workspace_at_path_keeps_written_copies_when_a_later_write_fails` | FILE-12 |
 | `droppedScheduleOpenRoute.test.ts` | `routeExternalWorkspaceDrop` | FILE-10, WIN-04 |
 | `commandPalette.test.ts` | `inserts recent files after open on desktop` など | FILE-09, NAV-07 |
