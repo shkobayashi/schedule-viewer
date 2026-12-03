@@ -82,6 +82,8 @@ export type McpScreenBridgeViewSnap = {
   calendar: CalendarDocument | null;
   categories: Category[];
   outline?: OutlineRoot | undefined;
+  milestoneGuideLineIds: ReadonlySet<ScheduleId>;
+  milestoneGuideCenterYById: ReadonlyMap<ScheduleId, number>;
 };
 
 export function mcpViewFieldsFromBridgeSnap(
@@ -101,6 +103,8 @@ export function mcpViewFieldsFromBridgeSnap(
   | "calendar"
   | "categories"
   | "outline"
+  | "milestoneGuideLineIds"
+  | "milestoneGuideCenterYById"
 > {
   return {
     collapsed: snap.collapsed,
@@ -116,6 +120,8 @@ export function mcpViewFieldsFromBridgeSnap(
     calendar: snap.calendar,
     categories: snap.categories,
     outline: snap.outline,
+    milestoneGuideLineIds: snap.milestoneGuideLineIds,
+    milestoneGuideCenterYById: snap.milestoneGuideCenterYById,
   };
 }
 
