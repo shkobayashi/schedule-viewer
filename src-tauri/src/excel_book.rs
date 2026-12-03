@@ -362,6 +362,108 @@ pub fn styles_contains_num_format(bytes: &[u8], code: &str) -> bool {
         .unwrap_or(false)
 }
 
+fn parse_attr_in_block(block: &str, attr: &str) -> Option<String> {
+    let needle = format!(r#"{attr}=""#);
+    let start = block.find(&needle)? + needle.len();
+    let end = block[start..].find('"')? + start;
+    Some(block[start..end].to_string())
+}
+
+pub fn sheet_cell_block(sheet_xml: &str, row_0: u32, col_0: u32) -> Option<String> {
+    let cell_ref = sheet_cell_ref(row_0, col_0);
+    let needle = format!(r#"r="{cell_ref}""#);
+    let rel = sheet_xml.find(&needle)?;
+    let start = sheet_xml[..rel].rfind("<c ").unwrap_or(rel);
+    let end = sheet_xml[rel..]
+        .find("</c>")
+        .map(|i| rel + i + "</c>".len())?;
+    Some(sheet_xml[start..end].to_string())
+}
+
+pub fn cell_style_index(bytes: &[u8], row_0: u32, col_0: u32) -> Option<u32> {
+    let sheet = sheet_xml(bytes);
+    let block = sheet_cell_block(&sheet, row_0, col_0)?;
+    parse_attr_in_block(&block, "s")?.parse().ok()
+}
+
+pub fn num_format_code_for_style_index(bytes: &[u8], style_index: u32) -> Option<String> {
+    let styles = read_zip_entry(bytes, "xl/styles.xml")?;
+    let xf_open = "<cellXfs";
+    let xf_start = styles.find(xf_open)?;
+    let xf_body_start = styles[xf_start..]
+        .find('>')
+        .map(|i| xf_start + i + 1)?;
+    let xf_body_end = styles[xf_body_start..]
+        .find("</cellXfs>")
+        .map(|i| xf_body_start + i)?;
+    let xfs_body = &styles[xf_body_start..xf_body_end];
+    let mut xf_index = 0u32;
+    let mut pos = 0usize;
+    let mut target_xf: Option<&str> = None;
+    while let Some(rel) = xfs_body[pos..].find("<xf ") {
+        let abs = pos + rel;
+        let end = xfs_body[abs..]
+            .find("/>")
+            .or_else(|| xfs_body[abs..].find("</xf>"))
+            .map(|i| abs + i)
+            .unwrap_or(xfs_body.len());
+        if xf_index == style_index {
+            target_xf = Some(&xfs_body[abs..end]);
+            break;
+        }
+        xf_index += 1;
+        pos = end;
+    }
+    let xf = target_xf?;
+    let num_fmt_id: u32 = parse_attr_in_block(xf, "numFmtId")?.parse().ok()?;
+    if let Some(custom_start) = styles.find("<numFmts") {
+        let body_start = styles[custom_start..]
+            .find('>')
+            .map(|i| custom_start + i + 1)?;
+        let body_end = styles[body_start..]
+            .find("</numFmts>")
+            .map(|i| body_start + i)
+            .unwrap_or(styles.len());
+        let body = &styles[body_start..body_end];
+        let mut pos = 0usize;
+        while let Some(rel) = body[pos..].find("<numFmt ") {
+            let abs = pos + rel;
+            let end = body[abs..]
+                .find("/>")
+                .map(|i| abs + i)
+                .unwrap_or(body.len());
+            let chunk = &body[abs..end];
+            let id: u32 = parse_attr_in_block(chunk, "numFmtId")?.parse().ok()?;
+            if id == num_fmt_id {
+                return parse_attr_in_block(chunk, "formatCode");
+            }
+            pos = end;
+        }
+    }
+    None
+}
+
+pub fn sheet_column_width(sheet_xml: &str, col_0: u32) -> Option<f64> {
+    let col_num = col_0 + 1;
+    let mut pos = 0usize;
+    while let Some(rel) = sheet_xml[pos..].find("<col ") {
+        let abs = pos + rel;
+        let end = sheet_xml[abs..]
+            .find("/>")
+            .or_else(|| sheet_xml[abs..].find("</col>"))
+            .map(|i| abs + i)
+            .unwrap_or(sheet_xml.len());
+        let chunk = &sheet_xml[abs..end];
+        let min: u32 = parse_attr_in_block(chunk, "min")?.parse().ok()?;
+        let max: u32 = parse_attr_in_block(chunk, "max")?.parse().ok()?;
+        if col_num >= min && col_num <= max {
+            return parse_attr_in_block(chunk, "width")?.parse().ok();
+        }
+        pos = end;
+    }
+    None
+}
+
 pub fn anchor_block_xml(drawing_xml: &str, index: usize) -> Option<String> {
     let mut pos = 0usize;
     let mut count = 0usize;

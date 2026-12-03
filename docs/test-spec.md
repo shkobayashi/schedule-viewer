@@ -595,7 +595,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `defaults field columns to off`、`inserts enabled field columns before note`、`disambiguates duplicate names only among enabled field columns` | EXPORT-01, EXPORT-05 |
 | `exportExcel.test.ts` | `leaves field columns off by default`、`formats enabled field columns before note` | EXPORT-05 |
 | `exportExcel.test.ts` | `lists date column indices and keeps iso values for excel date cells` | EXPORT-05 |
-| `excelExportDate.test.ts` | `marks dates on or after 1900-03-01 as excel date cells` / `computes excel serial without timezone shift` | EXPORT-05 |
 | `exportExcel.test.ts` | `refuses export when visible rows exceed 10000` | TC-EXPORT-03 |
 | `exportExcel.test.ts` | `puts the smoke task name, start date, and Japanese text in the excel payload` | RG-F5-2 |
 | `exportHtml.test.ts` | `refuses export when visible rows exceed 10000` | TC-EXPORT-03 |
@@ -1699,7 +1698,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `sanitize_catalog_id_rejects_empty_without_period` | 空のカタログ名（句点なし） | SET-02, SET-08, SET-09 |
 | `sanitize_catalog_id_rejects_path_separators` | `/` `\` を含むカタログ名 | SET-02, SET-08, SET-09 |
 | `export_xlsx::write_excel_bytes_produces_xlsx` | xlsx の先頭が ZIP である | EXPORT-05 |
-| 同上 | `excel_start_end_and_field_dates_are_numeric_cells` / `excel_date_boundary_1900_03_01_is_numeric_0228_is_text` | 左の開始・終了・日付型追加項目が数値日付セル（`yyyy-mm-dd`）。境界と前 1900 は文字列 | EXPORT-05, RG-F5-2 |
+| 同上 | `excel_start_end_and_field_dates_are_numeric_cells` / `excel_date_boundary_1900_03_01_is_numeric_0228_is_text` / `excel_pre_1900_and_unparseable_dates_stay_as_text` / `excel_empty_date_cells_stay_empty` / `excel_trimmed_iso_date_becomes_numeric_cell` / `excel_non_date_field_columns_stay_string_next_to_date_cells` / `excel_date_column_indices_shift_when_assignee_column_hidden` | 左の開始・終了・日付型追加項目が Excel の日付セル（`yyyy-mm-dd`）。`1900-03-01` より前は文字列。読み取れない値は元の文字列 | EXPORT-05, RG-F5-2 |
 | 同上 | `screen_gridlines_are_off` | シートの `showGridLines` が 0 である | EXPORT-05 |
 | 同上 | `shape_pixel_dimensions_clamps_thin_lines` | EXPORT-05 |
 | 同上 | `thin_shape_in_xlsx_is_not_default_textbox_size` | 実ブックのバー図形が 5×40px の EMU で、192×120 既定にならない | EXPORT-05 |
