@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   assessWorkspaceSaveReady,
   planWorkspaceSave,
-  workspaceSaveDriveMismatchMessage,
+  workspaceSaveFieldSiblingName,
 } from "./workspaceSave";
 
 describe("workspaceSave", () => {
@@ -20,12 +20,66 @@ describe("workspaceSave", () => {
     });
     expect(planned.ok).toBe(true);
     if (!planned.ok) return;
-    expect(planned.workspaceText.indexOf('"schedule"')).toBeLessThan(
-      planned.workspaceText.indexOf('"members"') >= 0
-        ? planned.workspaceText.indexOf('"members"')
-        : Number.POSITIVE_INFINITY,
-    );
     expect(planned.workspaceText).not.toContain('"members"');
+  });
+
+  it("writes workspace JSON keys in schema order", async () => {
+    const fieldFile = workspaceSaveFieldSiblingName("demo");
+    const planned = await planWorkspaceSave({
+      workspaceAbsolutePath: "/proj/ws/workspace.json",
+      scheduleAbsolutePath: "/proj/plan.json",
+      members: {
+        kind: "appData",
+        contents: '{"schemaVersion":1}\n',
+        siblingFileName: "members.json",
+      },
+      statuses: {
+        kind: "appData",
+        contents: '{"schemaVersion":1}\n',
+        siblingFileName: "statuses.json",
+      },
+      calendar: {
+        kind: "appData",
+        contents: '{"schemaVersion":1}\n',
+        siblingFileName: "calendar.json",
+      },
+      colors: {
+        kind: "appData",
+        contents: '{"schemaVersion":1}\n',
+        siblingFileName: "colors.json",
+      },
+      fieldExtensions: [
+        {
+          kind: "appData",
+          contents: '{"schemaVersion":1}\n',
+          siblingFileName: fieldFile,
+        },
+      ],
+      editableFieldExtension: {
+        kind: "file",
+        absolutePath: `/proj/shared/${fieldFile}`,
+      },
+      readFileText: async () => null,
+    });
+    expect(planned.ok).toBe(true);
+    if (!planned.ok) return;
+    expect(planned.workspaceText).toBe(
+      [
+        "{",
+        '  "schemaVersion": 1,',
+        '  "schedule": "../plan.json",',
+        '  "members": "members.json",',
+        '  "statuses": "statuses.json",',
+        '  "calendar": "calendar.json",',
+        '  "colors": "colors.json",',
+        `  "fieldExtensions": [`,
+        `    "${fieldFile}"`,
+        "  ],",
+        `  "editableFieldExtension": "../shared/${fieldFile}"`,
+        "}",
+        "",
+      ].join("\n"),
+    );
   });
 
   it("copies app-data catalogs to fixed sibling names", async () => {
@@ -125,7 +179,9 @@ describe("workspaceSave", () => {
     });
     expect(planned.ok).toBe(false);
     if (planned.ok) return;
-    expect(planned.message).toBe(workspaceSaveDriveMismatchMessage("schedule"));
+    expect(planned.message).toBe(
+      "スケジュールと設定ファイルが別のドライブにあるため、相対パスで書けません。",
+    );
   });
 
   it("refuses a schedule target", async () => {
@@ -197,6 +253,107 @@ describe("workspaceSave", () => {
     expect(planned.ok).toBe(true);
     if (!planned.ok) return;
     expect(planned.copies).toHaveLength(0);
+  });
+
+  it("refuses when a field-extension copy name matches the workspace file", async () => {
+    const fieldFile = workspaceSaveFieldSiblingName("risk");
+    const planned = await planWorkspaceSave({
+      workspaceAbsolutePath: `/proj/ws/${fieldFile}`,
+      scheduleAbsolutePath: "/proj/plan.json",
+      members: { kind: "omit" },
+      statuses: { kind: "omit" },
+      calendar: { kind: "omit" },
+      colors: { kind: "omit" },
+      fieldExtensions: [
+        {
+          kind: "appData",
+          contents: "{}\n",
+          siblingFileName: fieldFile,
+        },
+      ],
+      editableFieldExtension: { kind: "omit" },
+      readFileText: async () => null,
+    });
+    expect(planned.ok).toBe(false);
+    if (planned.ok) return;
+    expect(planned.message).toBe(
+      "この名前は、隣に書き出す一覧のファイル名と同じです。別の名前にしてください。",
+    );
+  });
+
+  it("refuses when a catalog copy targets the open schedule path", async () => {
+    const planned = await planWorkspaceSave({
+      workspaceAbsolutePath: "/proj/ws/workspace.json",
+      scheduleAbsolutePath: "/proj/ws/members.json",
+      members: {
+        kind: "appData",
+        contents: "{}\n",
+        siblingFileName: "members.json",
+      },
+      statuses: { kind: "omit" },
+      calendar: { kind: "omit" },
+      colors: { kind: "omit" },
+      fieldExtensions: [],
+      editableFieldExtension: { kind: "omit" },
+      readFileText: async () => null,
+    });
+    expect(planned.ok).toBe(false);
+    if (planned.ok) return;
+    expect(planned.message).toBe(
+      "選んだファイルはスケジュールのファイルなので、上書きしません。",
+    );
+  });
+
+  it("refuses when the workspace target cannot be read", async () => {
+    const planned = await planWorkspaceSave({
+      workspaceAbsolutePath: "/proj/ws/workspace.json",
+      scheduleAbsolutePath: "/proj/plan.json",
+      members: { kind: "omit" },
+      statuses: { kind: "omit" },
+      calendar: { kind: "omit" },
+      colors: { kind: "omit" },
+      fieldExtensions: [],
+      editableFieldExtension: { kind: "omit" },
+      readFileText: async (path) => {
+        if (path.endsWith("workspace.json")) {
+          throw new Error("EIO");
+        }
+        return null;
+      },
+    });
+    expect(planned.ok).toBe(false);
+    if (planned.ok) return;
+    expect(planned.message).toBe(
+      "選んだファイルは設定ファイルではないので、上書きしません。",
+    );
+  });
+
+  it("refuses when a sibling cannot be read", async () => {
+    const planned = await planWorkspaceSave({
+      workspaceAbsolutePath: "/proj/ws/workspace.json",
+      scheduleAbsolutePath: "/proj/plan.json",
+      members: {
+        kind: "appData",
+        contents: "{}\n",
+        siblingFileName: "members.json",
+      },
+      statuses: { kind: "omit" },
+      calendar: { kind: "omit" },
+      colors: { kind: "omit" },
+      fieldExtensions: [],
+      editableFieldExtension: { kind: "omit" },
+      readFileText: async (path) => {
+        if (path.endsWith("members.json")) {
+          throw new Error("EIO");
+        }
+        return null;
+      },
+    });
+    expect(planned.ok).toBe(false);
+    if (planned.ok) return;
+    expect(planned.message).toBe(
+      "members.json が同じ場所に別の内容で既にあるため、何も保存していません。",
+    );
   });
 
   it("refuses when the workspace name collides with a sibling copy", async () => {

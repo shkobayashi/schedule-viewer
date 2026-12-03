@@ -138,7 +138,12 @@ export type PlanWorkspaceSaveResult =
   | PlanWorkspaceSaveFailure;
 
 function pathsEqual(a: string, b: string): boolean {
-  const norm = (p: string) => p.replace(/\\/g, "/").toLowerCase();
+  const norm = (p: string) => p.replace(/\\/g, "/");
+  const windowsStyle = (p: string) =>
+    /^[A-Za-z]:/.test(p) || p.includes("\\");
+  if (windowsStyle(a) || windowsStyle(b)) {
+    return norm(a).toLowerCase() === norm(b).toLowerCase();
+  }
   return norm(a) === norm(b);
 }
 
@@ -176,8 +181,13 @@ function workspaceTooLarge(text: string): string | null {
 async function classifyExistingTarget(
   path: string,
   readFileText: (absolutePath: string) => Promise<string | null>,
-): Promise<OpenedJsonKind | "missing"> {
-  const text = await readFileText(path);
+): Promise<OpenedJsonKind | "missing" | "read_error"> {
+  let text: string | null;
+  try {
+    text = await readFileText(path);
+  } catch {
+    return "read_error";
+  }
   if (text == null) return "missing";
   try {
     const data = JSON.parse(stripUtf8Bom(text));
@@ -244,6 +254,9 @@ export async function planWorkspaceSave(
     workspacePath,
     input.readFileText,
   );
+  if (existingKind === "read_error") {
+    return { ok: false, message: MSG_UNSUPPORTED_TARGET };
+  }
   if (existingKind === "schedule") {
     return { ok: false, message: MSG_SCHEDULE_TARGET };
   }
@@ -286,6 +299,7 @@ export async function planWorkspaceSave(
 
   const fieldRelPaths: string[] = [];
   const copies: WorkspaceSaveCopy[] = [];
+  const fieldCopies: WorkspaceSaveCopy[] = [];
   for (const slot of input.fieldExtensions) {
     if (slot.kind === "omit") continue;
     if (slot.kind === "unreadable") {
@@ -300,7 +314,7 @@ export async function planWorkspaceSave(
     if (resolved.resolved.kind === "relative") {
       fieldRelPaths.push(resolved.resolved.relativePath);
       if (resolved.resolved.copy) {
-        copies.push(resolved.resolved.copy);
+        fieldCopies.push(resolved.resolved.copy);
       }
     }
   }
@@ -326,14 +340,8 @@ export async function planWorkspaceSave(
     editableRel = relative;
   }
 
-  const workspaceBaseName =
-    scheduleJsonFilename(workspacePath)?.toLowerCase() ?? "";
-  const siblingNames = new Set<string>();
   const collectCopy = (resolved: ResolvedSlot) => {
     if (resolved.kind === "relative" && resolved.copy) {
-      const name =
-        scheduleJsonFilename(resolved.copy.absolutePath)?.toLowerCase() ?? "";
-      if (name) siblingNames.add(name);
       copies.push(resolved.copy);
     }
   };
@@ -341,16 +349,37 @@ export async function planWorkspaceSave(
   collectCopy(statuses.resolved);
   collectCopy(calendar.resolved);
   collectCopy(colors.resolved);
+  copies.push(...fieldCopies);
+
+  const workspaceBaseName =
+    scheduleJsonFilename(workspacePath)?.toLowerCase() ?? "";
+  const siblingNames = new Set<string>();
+  for (const copy of copies) {
+    const name =
+      scheduleJsonFilename(copy.absolutePath)?.toLowerCase() ?? "";
+    if (name) siblingNames.add(name);
+  }
 
   if (workspaceBaseName && siblingNames.has(workspaceBaseName)) {
     return { ok: false, message: MSG_NAME_COLLISION };
   }
 
+  for (const copy of copies) {
+    if (pathsEqual(copy.absolutePath, input.scheduleAbsolutePath)) {
+      return { ok: false, message: MSG_SCHEDULE_TARGET };
+    }
+  }
+
   const copiesToCheck = [...copies];
   for (const copy of copiesToCheck) {
-    const existing = await input.readFileText(copy.absolutePath);
     const fileName =
       scheduleJsonFilename(copy.absolutePath) ?? copy.absolutePath;
+    let existing: string | null;
+    try {
+      existing = await input.readFileText(copy.absolutePath);
+    } catch {
+      return { ok: false, message: MSG_SIBLING_DIFF(fileName) };
+    }
     if (existing != null && existing !== copy.contents) {
       return { ok: false, message: MSG_SIBLING_DIFF(fileName) };
     }

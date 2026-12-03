@@ -114,6 +114,15 @@ function parseAbsolutePath(path: string): ParsedAbsolutePath | null {
   return { rootKey, segments, sep };
 }
 
+function normalizePathForRoundTrip(path: string, sep: "/" | "\\"): string {
+  let normalized = normalizeSeparators(path, sep);
+  const drive = /^([A-Za-z]:)(.*)$/.exec(normalized);
+  if (drive) {
+    normalized = `${drive[1].toUpperCase()}${drive[2]}`;
+  }
+  return normalized;
+}
+
 /**
  * 設定ファイルの絶対パスから、別ファイルへの workspace 相対パス。
  * ドライブや UNC シェアが違うときは null。
@@ -131,10 +140,7 @@ export function relativePathBetweenFiles(
   const sep = pathSeparatorFor(workspaceFilePath);
   let index = 0;
   const max = Math.min(from.segments.length, to.segments.length);
-  while (
-    index < max &&
-    from.segments[index].toLowerCase() === to.segments[index].toLowerCase()
-  ) {
+  while (index < max && from.segments[index] === to.segments[index]) {
     index += 1;
   }
   const ups = from.segments.length - index;
@@ -149,8 +155,8 @@ export function relativePathBetweenFiles(
   const joined = relParts.join(sep);
   const resolved = resolveWorkspaceRelativePath(workspaceFilePath, joined);
   if (!resolved) return null;
-  const resolvedNorm = normalizeSeparators(resolved, sep).toLowerCase();
-  const targetNorm = normalizeSeparators(targetFilePath, sep).toLowerCase();
+  const resolvedNorm = normalizePathForRoundTrip(resolved, sep);
+  const targetNorm = normalizePathForRoundTrip(targetFilePath, sep);
   if (resolvedNorm !== targetNorm) return null;
   return joined;
 }

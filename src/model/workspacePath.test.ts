@@ -66,6 +66,17 @@ describe("workspacePath", () => {
     expect(rel).toBe("..\\plan.json");
   });
 
+  it("relativePathBetweenFiles keeps case on a case-sensitive path", () => {
+    const rel = relativePathBetweenFiles(
+      "/Data/ws/workspace.json",
+      "/data/plan.json",
+    );
+    expect(rel).toBe("../../data/plan.json");
+    expect(
+      resolveWorkspaceRelativePath("/Data/ws/workspace.json", rel ?? ""),
+    ).toBe("/data/plan.json");
+  });
+
   it("relativePathBetweenFiles round-trips through resolveWorkspaceRelativePath", () => {
     const workspace = "/proj/nested/ws/workspace.json";
     const target = "/proj/plan.json";
