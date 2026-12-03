@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   isWorkspaceRelativePath,
+  relativePathBetweenFiles,
   resolveWorkspaceRelativePath,
 } from "./workspacePath";
 
@@ -22,5 +23,55 @@ describe("workspacePath", () => {
     expect(
       resolveWorkspaceRelativePath("/proj/ws/workspace.json", "../shared/m.json"),
     ).toBe("/proj/shared/m.json");
+  });
+
+  it("relativePathBetweenFiles stays in the same folder", () => {
+    expect(
+      relativePathBetweenFiles(
+        "/proj/ws/workspace.json",
+        "/proj/ws/members.json",
+      ),
+    ).toBe("members.json");
+  });
+
+  it("relativePathBetweenFiles uses parent segments", () => {
+    expect(
+      relativePathBetweenFiles(
+        "/proj/ws/workspace.json",
+        "/proj/shared/plan.json",
+      ),
+    ).toBe("../shared/plan.json");
+  });
+
+  it("relativePathBetweenFiles returns null across Windows drives", () => {
+    expect(
+      relativePathBetweenFiles("C:\\ws\\workspace.json", "D:\\plan.json"),
+    ).toBeNull();
+  });
+
+  it("relativePathBetweenFiles returns null across UNC shares", () => {
+    expect(
+      relativePathBetweenFiles(
+        "\\\\server\\a\\ws\\workspace.json",
+        "\\\\server\\b\\plan.json",
+      ),
+    ).toBeNull();
+  });
+
+  it("relativePathBetweenFiles ignores drive-letter case", () => {
+    const rel = relativePathBetweenFiles(
+      "c:\\proj\\ws\\workspace.json",
+      "C:\\proj\\plan.json",
+    );
+    expect(rel).toBe("..\\plan.json");
+  });
+
+  it("relativePathBetweenFiles round-trips through resolveWorkspaceRelativePath", () => {
+    const workspace = "/proj/nested/ws/workspace.json";
+    const target = "/proj/plan.json";
+    const rel = relativePathBetweenFiles(workspace, target);
+    expect(rel).not.toBeNull();
+    if (!rel) return;
+    expect(resolveWorkspaceRelativePath(workspace, rel)).toBe(target);
   });
 });
