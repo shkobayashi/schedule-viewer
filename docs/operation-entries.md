@@ -42,7 +42,7 @@
 | 新しいウィンドウで開く | | | 新しいウィンドウで開く | ⌘⇧O / Ctrl+Shift+O | 新しいウィンドウで開く | 新しいウィンドウで開く | | `open_new_window` | `--screen open_new_window` | `WIN-04` |
 | 保存 | | | 保存 | ⌘S / Ctrl+S | 保存 | 保存 | | `file_action` (save) | `--screen file_action` | `FILE-02` |
 | 別名保存 | | | 別名保存 | ⌘⇧S / Ctrl+Shift+S | 別名保存 | 別名保存 | | `file_action` (saveAs) | `--screen file_action` | `FILE-03` |
-| 設定ファイルを保存 | | | | | 設定ファイルを保存 | 設定ファイルを保存 | | `file_action` (saveWorkspace) | `--screen file_action` | `FILE-12` |
+| 設定ファイルを保存 | | | 設定ファイルを保存 | | 設定ファイルを保存 | 設定ファイルを保存 | | `file_action` (saveWorkspace) | `--screen file_action` | `FILE-12` |
 | 書き出し（HTML / SVG / Excel） | | | 書き出し | | 書き出し | 書き出し | ☰ の「書き出し」で HTML、SVG、または Excel（デスクトップ版） | `file_action` (export) | `--screen file_action` | `EXPORT-01`〜`EXPORT-03` |
 | 設定ファイルを新しいフォルダへ書き出す | | | | | 設定ファイルを新しいフォルダへ書き出す | 設定ファイルを新しいフォルダへ書き出す | | `file_action` (exportWorkspace) | `--screen file_action` | `FILE-11` |
 | JSON を表示 | | | JSON を表示 | | JSON を表示 | JSON を表示 | | | | `FILE-06` |
