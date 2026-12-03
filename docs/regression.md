@@ -75,7 +75,7 @@ cp examples/jp-2026.calendar.json "$TMPDIR/schedule-viewer-regression/"
 
 TC-MCP-01、TC-MCP-01b、TC-MCP-01c は macOS、Ubuntu、Windows の配布物で同じ手順を見る。実機で登録した MCP から確認できたのは macOS だけである。Ubuntu と Windows は未確認であり、未確認を合格にしない。
 
-TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操作したあと、Cursor のチャットの答えで判定する。答えが画面と違う、渡していないズームや点線や確定前の入力を埋める、ステータスの色だけで id を選ぶ、のどれかなら失敗である。
+TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操作したあと、Cursor のチャットの答えで判定する。答えが画面と違う、`view.milestoneGuideLines` と食い違う点線のオンオフ、フィールドがあるのに点線が不明だと答える、渡していないズームや確定前の入力を埋める、ステータスの色だけで id を選ぶ、のどれかなら失敗である。
 
 各 OS の配布物を上から確認する範囲は、テスト仕様のリリース前確認に残してある。ブラウザ版では TC-SYNC-01c を加え、TC-SYNC-03 は対象外である。
 
