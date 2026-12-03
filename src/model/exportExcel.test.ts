@@ -12,6 +12,7 @@ import {
   excelDateColumnWidthPx,
   type ScheduleExcelInput,
 } from "./exportExcel";
+import { excelSerialFromIsoDate } from "./excelExportDate";
 import { DEFAULT_EXCEL_EXPORT_COLUMNS } from "./excelExportColumns";
 import {
   EXCEL_SHEET_BORDER_RGB,
@@ -504,6 +505,7 @@ describe("exportExcel", () => {
       "メモ",
       "ノート",
     ]);
+    expect(payload.dateColumnIndices).toEqual([1, 2, 5]);
     expect(payload.rows[0]?.cells).toEqual([
       "設計",
       "2026-01-07",
@@ -763,8 +765,10 @@ describe("exportExcel", () => {
     );
   });
 
-  it("puts ISO start and end dates with year in the excel payload", () => {
+  it("lists date column indices and keeps iso values for excel date cells", () => {
     const payload = buildExcelExportPayload(baseInput());
+    expect(payload.dateColumnIndices).toEqual([1, 2]);
+    expect(payload.dateLeftColumnWidth).toBeGreaterThanOrEqual(10);
     const taskRow = payload.rows.find((row) => row.cells[0] === "設計");
     expect(taskRow?.cells).toContain("2026-01-07");
     expect(taskRow?.cells).toContain("2026-01-08");
@@ -801,6 +805,8 @@ describe("exportExcel", () => {
     const surveyRow = payload.rows.find((row) => row.cells[0] === "調査");
     expect(surveyRow).toBeDefined();
     expect(surveyRow?.cells).toContain("2026-04-01");
+    expect(excelSerialFromIsoDate("2026-04-01")).toBe(46113);
+    expect(payload.dateColumnIndices).toEqual([1, 2]);
     expect(surveyRow?.cells.some((cell) => cell.includes("回帰確認用のノート"))).toBe(true);
   });
 
