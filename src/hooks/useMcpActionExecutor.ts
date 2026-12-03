@@ -26,7 +26,10 @@ import {
   resolveScheduleComparisonPath,
 } from "../model/scheduleFile";
 import { isAbsoluteFilesystemPath } from "../model/workspacePath";
-import { WORKSPACE_SAVE_MCP_PATH_ABSOLUTE } from "../model/workspaceSave";
+import {
+  assessWorkspaceSaveReady,
+  WORKSPACE_SAVE_MCP_PATH_ABSOLUTE,
+} from "../model/workspaceSave";
 import { assessHierarchySave } from "../model/hierarchyLevelEdit";
 import {
   assessFieldValuesConformanceSave,
@@ -309,6 +312,17 @@ export function useMcpActionExecutor(
           }
           if (!input.saveWorkspaceAtPath) {
             return { ok: false, message: "設定ファイルを保存できません。" };
+          }
+          const schedulePath = input.getScheduleFilePath();
+          const ready = assessWorkspaceSaveReady({
+            filePath: schedulePath,
+            isDirty: input.getIsDirty(),
+            statusTag:
+              schedulePath == null && !input.getIsDirty() ? "sample" : "saved",
+            catalogDraftOpen: false,
+          });
+          if (!ready.ok) {
+            return { ok: false, message: ready.message };
           }
           return input.saveWorkspaceAtPath(envelope.path);
         }

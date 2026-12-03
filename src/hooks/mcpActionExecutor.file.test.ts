@@ -300,6 +300,12 @@ describe("useMcpActionExecutor file_action saveWorkspace", () => {
   });
 
   it("TC-MCP-425k: file_action saveWorkspace while the schedule is dirty writes nothing", async () => {
+    const saveWorkspaceAtPath = vi.fn(
+      async (path: string): Promise<McpActionResult> => {
+        void path;
+        return { ok: true, text: "" };
+      },
+    );
     const { result } = renderHook(() =>
       useMcpActionExecutor(
         baseInput({
@@ -307,6 +313,7 @@ describe("useMcpActionExecutor file_action saveWorkspace", () => {
           getIsDirty: () => true,
           scheduleFilePath: "/tmp/plan.json",
           getScheduleFilePath: () => "/tmp/plan.json",
+          saveWorkspaceAtPath,
         }),
       ),
     );
@@ -320,6 +327,29 @@ describe("useMcpActionExecutor file_action saveWorkspace", () => {
     expect(response.message).toBe(
       "未保存の変更があります。先にスケジュールを保存してから、設定ファイルを保存してください。",
     );
+    expect(saveWorkspaceAtPath).not.toHaveBeenCalled();
+  });
+
+  it("TC-MCP-425l: file_action saveWorkspace with a relative path writes nothing", async () => {
+    const saveWorkspaceAtPath = vi.fn(
+      async (path: string): Promise<McpActionResult> => {
+        void path;
+        return { ok: true, text: "" };
+      },
+    );
+    const { result } = renderHook(() =>
+      useMcpActionExecutor(baseInput({ saveWorkspaceAtPath })),
+    );
+    const response = await executeMcpActionTool(
+      MCP_TOOL_FILE_ACTION,
+      { action: "saveWorkspace", path: "workspace.json" },
+      result.current,
+    );
+    expect(response).toEqual({
+      ok: false,
+      message: "saveWorkspace の path には絶対パスを指定してください。",
+    });
+    expect(saveWorkspaceAtPath).not.toHaveBeenCalled();
   });
 });
 
