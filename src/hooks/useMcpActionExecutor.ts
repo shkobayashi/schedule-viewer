@@ -25,6 +25,8 @@ import {
   DISK_HASH_MISMATCH,
   resolveScheduleComparisonPath,
 } from "../model/scheduleFile";
+import { isAbsoluteFilesystemPath } from "../model/workspacePath";
+import { WORKSPACE_SAVE_MCP_PATH_ABSOLUTE } from "../model/workspaceSave";
 import { assessHierarchySave } from "../model/hierarchyLevelEdit";
 import {
   assessFieldValuesConformanceSave,
@@ -302,10 +304,6 @@ export function useMcpActionExecutor(
               message: "saveWorkspace の path が要ります。",
             };
           }
-          const { isAbsoluteFilesystemPath } = await import("../model/workspacePath");
-          const {
-            WORKSPACE_SAVE_MCP_PATH_ABSOLUTE,
-          } = await import("../model/workspaceSave");
           if (!isAbsoluteFilesystemPath(envelope.path)) {
             return { ok: false, message: WORKSPACE_SAVE_MCP_PATH_ABSOLUTE };
           }
