@@ -118,7 +118,10 @@ import {
   workspaceSaveDefaultDirectory,
   workspaceSaveDefaultSuggestedName,
 } from "./model/workspacePath";
-import { acceptOpenedWorkspaceViaTauri } from "./model/workspaceLoad";
+import {
+  acceptOpenedWorkspaceViaTauri,
+  loadWorkspaceBinding,
+} from "./model/workspaceLoad";
 import { recordRecentWorkspaceViaTauri } from "./model/recentFilesAppData";
 import {
   buildFieldExtensionExportFiles,
@@ -127,6 +130,7 @@ import {
 } from "./model/workspaceFieldExtensionExport";
 import {
   MAX_SCHEDULE_BYTES,
+  SCHEDULE_FILE_NOT_FOUND,
   safeScheduleJsonFilename,
   scheduleJsonFilename,
 } from "./model/scheduleFile";
@@ -752,7 +756,6 @@ function App() {
     setWorkspaceBinding,
     clearWorkspaceBinding,
     reloadWorkspaceBinding,
-    applyWorkspaceFile,
   } = useWorkspaceBinding();
   const workspaceBindingRef = useRef(workspaceBinding);
   workspaceBindingRef.current = workspaceBinding;
@@ -1999,6 +2002,8 @@ function App() {
     }
   }, [collectWorkspaceExportBundle, scheduleFile.showError, showUpdateToast, workspaceBinding]);
 
+  const setScheduleFileBusy = scheduleFile.setFileBusy;
+
   const catalogDraftBlocksWorkspaceSave = useCallback(() => {
     return (
       (memberEditorOverlay.open && memberEditorOverlay.dirty) ||
@@ -2040,125 +2045,142 @@ function App() {
             "スケジュールがまだファイルに保存されていないため、設定ファイルを保存できません。先にスケジュールを保存してください。",
         };
       }
-      let workspacePath = absolutePath;
-      if (!workspacePath) {
-        const suggested = workspaceSaveDefaultSuggestedName(
-          workspaceBinding != null,
-          workspaceBinding?.workspacePath ?? null,
-        );
-        const directory = workspaceSaveDefaultDirectory(
-          workspaceBinding != null,
-          workspaceBinding?.workspacePath ?? null,
-          schedulePath,
-        );
-        workspacePath = await pickWorkspaceSavePathViaTauri({
-          suggestedName: suggested,
-          directory,
-        });
+      setScheduleFileBusy(true);
+      try {
+        let workspacePath = absolutePath;
         if (!workspacePath) {
-          return { ok: true, text: "" };
+          const suggested = workspaceSaveDefaultSuggestedName(
+            workspaceBinding != null,
+            workspaceBinding?.workspacePath ?? null,
+          );
+          const directory = workspaceSaveDefaultDirectory(
+            workspaceBinding != null,
+            workspaceBinding?.workspacePath ?? null,
+            schedulePath,
+          );
+          workspacePath = await pickWorkspaceSavePathViaTauri({
+            suggestedName: suggested,
+            directory,
+          });
+          if (!workspacePath) {
+            return { ok: true, text: "" };
+          }
         }
-      }
-      const slots = await collectWorkspaceSaveSlots({
-        workspaceBinding,
-        selectedMemberCatalogId:
-          memberCatalogState.settings.selectedCatalogId,
-        selectedStatusCatalogId:
-          statusCatalogState.settings.selectedCatalogId,
-        selectedColorCatalogId: colorCatalogState.settings.selectedCatalogId,
-        hasAppCalendar: appCalendarState.label != null,
-        selectedFieldExtensionIds:
-          fieldExtensionCatalogState.settings.selectedCatalogIds,
-      });
-      const readFileText = async (path: string) => {
-        try {
-          return await readJsonFileLimitedViaTauri(path, MAX_SCHEDULE_BYTES);
-        } catch {
-          return null;
-        }
-      };
-      const planned = await planWorkspaceSave({
-        workspaceAbsolutePath: workspacePath,
-        scheduleAbsolutePath: schedulePath,
-        ...slots,
-        readFileText,
-      });
-      if (!planned.ok) {
-        return { ok: false, message: planned.message };
-      }
-      const wasBound = workspaceBinding != null;
-      try {
-        await saveWorkspaceAtPathViaTauri({
-          workspacePath: planned.workspaceAbsolutePath,
-          workspaceText: planned.workspaceText,
-          schedulePath: planned.scheduleAbsolutePath,
-          copies: planned.copies.map((copy) => ({
-            path: copy.absolutePath,
-            contents: copy.contents,
-          })),
-          wasBound,
+        const slots = await collectWorkspaceSaveSlots({
+          workspaceBinding,
+          selectedMemberCatalogId:
+            memberCatalogState.settings.selectedCatalogId,
+          selectedStatusCatalogId:
+            statusCatalogState.settings.selectedCatalogId,
+          selectedColorCatalogId: colorCatalogState.settings.selectedCatalogId,
+          hasAppCalendar: appCalendarState.label != null,
+          selectedFieldExtensionIds:
+            fieldExtensionCatalogState.settings.selectedCatalogIds,
         });
-      } catch (error) {
-        return {
-          ok: false,
-          message: errorMessage(error, "設定ファイルを保存できませんでした。"),
+        const readFileText = async (path: string) => {
+          try {
+            return await readJsonFileLimitedViaTauri(path, MAX_SCHEDULE_BYTES);
+          } catch (error) {
+            if (errorMessage(error, "") === SCHEDULE_FILE_NOT_FOUND) {
+              return null;
+            }
+            throw error;
+          }
         };
-      }
-      const scheduleBytes = await readJsonFileLimitedViaTauri(
-        planned.scheduleAbsolutePath,
-        MAX_SCHEDULE_BYTES,
-      );
-      const loaded = await applyWorkspaceFile(
-        planned.workspaceAbsolutePath,
-        planned.workspaceText,
-      );
-      if (!loaded.ok) {
-        return {
-          ok: false,
-          message: `${WORKSPACE_SAVE_BIND_FAILED_PREFIX}${loaded.message}`,
-        };
-      }
-      try {
-        await acceptOpenedWorkspaceViaTauri(
+        const planned = await planWorkspaceSave({
+          workspaceAbsolutePath: workspacePath,
+          scheduleAbsolutePath: schedulePath,
+          ...slots,
+          readFileText,
+        });
+        if (!planned.ok) {
+          return { ok: false, message: planned.message };
+        }
+        const wasBound = workspaceBinding != null;
+        try {
+          await saveWorkspaceAtPathViaTauri({
+            workspacePath: planned.workspaceAbsolutePath,
+            workspaceText: planned.workspaceText,
+            schedulePath: planned.scheduleAbsolutePath,
+            copies: planned.copies.map((copy) => ({
+              path: copy.absolutePath,
+              contents: copy.contents,
+            })),
+            wasBound,
+          });
+        } catch (error) {
+          return {
+            ok: false,
+            message: errorMessage(error, "設定ファイルを保存できませんでした。"),
+          };
+        }
+        const loaded = await loadWorkspaceBinding(
           planned.workspaceAbsolutePath,
-          planned.scheduleAbsolutePath,
-          scheduleBytes,
+          planned.workspaceText,
         );
-      } catch (error) {
-        clearWorkspaceBinding();
-        return {
-          ok: false,
-          message: `${WORKSPACE_SAVE_BIND_FAILED_PREFIX}${errorMessage(error, "")}`,
-        };
+        if (!loaded.ok) {
+          return {
+            ok: false,
+            message: `${WORKSPACE_SAVE_BIND_FAILED_PREFIX}${loaded.message}`,
+          };
+        }
+        let scheduleBytes: string;
+        try {
+          scheduleBytes = await readJsonFileLimitedViaTauri(
+            planned.scheduleAbsolutePath,
+            MAX_SCHEDULE_BYTES,
+          );
+        } catch (error) {
+          return {
+            ok: false,
+            message: `${WORKSPACE_SAVE_BIND_FAILED_PREFIX}${errorMessage(error, "")}`,
+          };
+        }
+        try {
+          await acceptOpenedWorkspaceViaTauri(
+            planned.workspaceAbsolutePath,
+            planned.scheduleAbsolutePath,
+            scheduleBytes,
+          );
+        } catch (error) {
+          return {
+            ok: false,
+            message: `${WORKSPACE_SAVE_BIND_FAILED_PREFIX}${errorMessage(error, "")}`,
+          };
+        }
+        setWorkspaceBinding(loaded.binding);
+        void recordRecentWorkspaceViaTauri(planned.workspaceAbsolutePath).catch(
+          () => undefined,
+        );
+        showUpdateToast(WORKSPACE_SAVE_SUCCESS_TOAST);
+        return { ok: true, text: WORKSPACE_SAVE_MCP_SUCCESS };
+      } finally {
+        setScheduleFileBusy(false);
       }
-      void recordRecentWorkspaceViaTauri(planned.workspaceAbsolutePath).catch(
-        () => undefined,
-      );
-      showUpdateToast(WORKSPACE_SAVE_SUCCESS_TOAST);
-      return { ok: true, text: WORKSPACE_SAVE_MCP_SUCCESS };
     },
     [
       appCalendarState.label,
-      applyWorkspaceFile,
       catalogDraftBlocksWorkspaceSave,
-      clearWorkspaceBinding,
       colorCatalogState.settings.selectedCatalogId,
       fieldExtensionCatalogState.settings.selectedCatalogIds,
       memberCatalogState.settings.selectedCatalogId,
       scheduleFile.filePath,
       scheduleFile.isDirty,
+      setScheduleFileBusy,
+      setWorkspaceBinding,
       showUpdateToast,
       statusCatalogState.settings.selectedCatalogId,
       workspaceBinding,
     ],
   );
 
+  const showFileError = scheduleFile.showError;
   const handleSaveWorkspace = useCallback(async () => {
     const result = await saveCurrentWindowWorkspace(null);
     if (!result.ok && result.message) {
-      scheduleFile.showError(result.message, WORKSPACE_SAVE_ERROR_TITLE);
+      showFileError(result.message, WORKSPACE_SAVE_ERROR_TITLE);
     }
-  }, [saveCurrentWindowWorkspace, scheduleFile.showError]);
+  }, [saveCurrentWindowWorkspace, showFileError]);
 
   const showReplaceScreenToast = useCallback(() => {
     setToastMessage("画面を置き換えました");
@@ -4166,6 +4188,7 @@ function App() {
       handleClearRecentHistory,
       handleDisplayScaleChange,
       handleExportWorkspace,
+      handleSaveWorkspace,
       openDuplicateDialog,
       openGuide,
       openShortcuts,

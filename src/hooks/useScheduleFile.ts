@@ -1229,6 +1229,7 @@ export function useScheduleFile({
     showDeferredReload,
     isDirty,
     fileBusy,
+    setFileBusy,
     startupSettled,
     startupContentReady,
     errorMessage: errorMessageText,
