@@ -1620,9 +1620,132 @@ describe("view in MCP read payloads", () => {
         "columns",
         "displayScale",
         "lightning",
+        "milestoneGuideLines",
         "rowDensity",
       ].sort(),
     );
+  });
+
+  it("lists only milestones whose vertical guide line is on", () => {
+    const onId = "11111111-1111-4111-8111-111111111111";
+    const offId = "22222222-2222-4222-8222-222222222222";
+    const groupId = "33333333-3333-4333-8333-333333333333";
+    const milestones = [
+      {
+        id: onId,
+        name: "要件確定",
+        date: "2026-04-01",
+        confidence: "committed" as const,
+        groupId,
+      },
+      {
+        id: offId,
+        name: "別",
+        date: "2026-05-01",
+        confidence: "committed" as const,
+        groupId,
+      },
+    ];
+    const view = buildMcpViewForReadTools({
+      ...defaultMcpViewForReadToolsInput([]),
+      milestones,
+      milestoneGroups: [{ id: groupId, name: "マイルストン" }],
+      milestoneGuideLineIds: new Set([onId]),
+      milestoneGuideCenterYById: new Map([[onId, 12]]),
+    });
+    expect(view.milestoneGuideLines).toEqual([
+      {
+        id: onId,
+        name: "要件確定",
+        date: "2026-04-01",
+        groupId,
+        groupName: "マイルストン",
+        drawn: true,
+      },
+    ]);
+  });
+
+  it("uses an empty milestoneGuideLines array when every line is off", () => {
+    const view = buildMcpViewForReadTools(defaultMcpViewForReadToolsInput([]));
+    expect(view.milestoneGuideLines).toEqual([]);
+  });
+
+  it("omits guide line ids that are not in the document", () => {
+    const staleId = "99999999-9999-4999-8999-999999999999";
+    const view = buildMcpViewForReadTools({
+      ...defaultMcpViewForReadToolsInput([]),
+      milestones: [],
+      milestoneGuideLineIds: new Set([staleId]),
+    });
+    expect(view.milestoneGuideLines).toEqual([]);
+  });
+
+  it("sets drawn false when the milestone is on but not in the band", () => {
+    const onId = "11111111-1111-4111-8111-111111111111";
+    const groupId = "33333333-3333-4333-8333-333333333333";
+    const view = buildMcpViewForReadTools({
+      ...defaultMcpViewForReadToolsInput([]),
+      milestones: [
+        {
+          id: onId,
+          name: "要件確定",
+          date: "2026-04-01",
+          confidence: "committed" as const,
+          groupId,
+        },
+      ],
+      milestoneGroups: [{ id: groupId, name: "マイルストン" }],
+      milestoneGuideLineIds: new Set([onId]),
+      milestoneGuideCenterYById: new Map(),
+    });
+    expect(view.milestoneGuideLines).toEqual([
+      {
+        id: onId,
+        name: "要件確定",
+        date: "2026-04-01",
+        groupId,
+        groupName: "マイルストン",
+        drawn: false,
+      },
+    ]);
+  });
+
+  it("puts milestoneGuideLines on the three read payloads and not on schedule diff", () => {
+    const read = buildSelectedTaskPayload({
+      categories: [],
+      milestones: [],
+      milestoneGroups: [],
+      filters,
+      today: "2026-01-01",
+      memberCatalog: null,
+      lineageIds: null,
+      selectedTaskId: null,
+    });
+    const many = buildSelectedTasksPayload({
+      categories: [],
+      selectedTaskIds: [],
+    });
+    const filtered = buildFilteredTasksPayload({
+      categories: [],
+      filters,
+      lineageTaskId: null,
+      hiddenMilestoneGroupIds: [],
+      hiddenMilestoneIds: [],
+      milestoneGroups: [],
+      milestones: [],
+      today: "2026-01-01",
+      memberCatalog: null,
+      lineageIds: null,
+    });
+    const diff = buildScheduleDiffPayload({
+      scheduleDiffText: "差分",
+      scheduleDiffIsError: false,
+    });
+    expect(read).not.toBeNull();
+    expect(read!.view.milestoneGuideLines).toEqual([]);
+    expect(many.view.milestoneGuideLines).toEqual([]);
+    expect(filtered.view.milestoneGuideLines).toEqual([]);
+    expect(diff).not.toHaveProperty("view");
   });
 
   it("includes view.explanation when explanation view is active", () => {

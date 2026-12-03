@@ -25,6 +25,8 @@ const baseViewSnap = (): McpScreenBridgeViewSnap => ({
   calendar: null,
   categories: [],
   outline: undefined,
+  milestoneGuideLineIds: new Set(),
+  milestoneGuideCenterYById: new Map(),
 });
 
 const viewportFields = {
@@ -74,6 +76,8 @@ describe("mcpScreenBridgeSnap", () => {
         "showLightningLine",
         "sidebarColumns",
         "userCollapsed",
+        "milestoneGuideCenterYById",
+        "milestoneGuideLineIds",
       ].sort(),
     );
   });
