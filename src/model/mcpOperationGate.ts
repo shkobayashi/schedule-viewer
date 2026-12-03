@@ -1,10 +1,16 @@
 export const REPLACE_SCHEDULE_STARTUP_NOT_SETTLED =
-  "起動の復旧が終わっていないので、置き換えられません。";
+  "起動の復旧が終わっていないので、置き換えられません。復旧が終わるまで待ってから、もう一度お試しください。";
 
 export const REPLACE_SCHEDULE_UI_BUSY =
-  "画面の操作が途中なので、置き換えられません。";
+  "画面の操作が途中なので、置き換えられません。操作を終えるかキャンセルしてから、もう一度お試しください。";
 
 export const MCP_OPERATION_UI_BUSY = REPLACE_SCHEDULE_UI_BUSY;
+
+export const MCP_OPERATION_STARTUP_NOT_SETTLED =
+  "起動の復旧が終わっていないので、実行できません。復旧が終わるまで待ってから、もう一度お試しください。";
+
+export const MCP_OPERATION_UI_BUSY_EXECUTE =
+  "画面の操作が途中なので、実行できません。操作を終えるかキャンセルしてから、もう一度お試しください。";
 
 export const MCP_OPERATION_FILE_BUSY =
   "ファイルの操作が途中なので、実行できません。";
