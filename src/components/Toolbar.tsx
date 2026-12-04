@@ -88,6 +88,7 @@ type ToolbarProps = {
   onCopyDiff: () => void;
   onExportHtml: () => void;
   onExportWorkspace?: () => void;
+  onSaveWorkspace?: () => void;
   onOpen: () => void;
   recentFilesStore?: import("../model/recentFiles").RecentFilesStore;
   onRefreshRecentFiles?: () => void;
@@ -163,6 +164,7 @@ export function Toolbar({
   onCopyDiff,
   onExportHtml,
   onExportWorkspace,
+  onSaveWorkspace,
   onOpen,
   recentFilesStore,
   onRefreshRecentFiles,
@@ -341,6 +343,7 @@ export function Toolbar({
         onSaveAs={onSaveAs}
         onExportHtml={onExportHtml}
         onExportWorkspace={onExportWorkspace}
+        onSaveWorkspace={onSaveWorkspace}
         onShowJson={onShowJson}
         onShowDiff={onShowDiff}
         onCopyDiff={onCopyDiff}

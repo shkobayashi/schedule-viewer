@@ -294,6 +294,68 @@ describe("browser menu and settings", () => {
   });
 });
 
+describe("FILE-12 save workspace menu", () => {
+  beforeEach(() => {
+    Element.prototype.scrollIntoView = () => undefined;
+  });
+
+  it("omits 設定ファイルを保存 from the browser menu and palette", () => {
+    vi.mocked(isTauri).mockReturnValue(false);
+    render(<AppMenu {...menuHandlers} onSaveWorkspace={vi.fn()} />);
+    fireEvent.click(screen.getByTitle("メニュー"));
+    expect(
+      screen.queryByRole("menuitem", { name: "設定ファイルを保存" }),
+    ).not.toBeInTheDocument();
+    render(
+      <CommandPalette
+        open
+        onClose={vi.fn()}
+        onRun={vi.fn()}
+        context={{
+          fileBusy: false,
+          isTauriDesktop: false,
+          recentFilesStore: { schedules: [], workspaces: [] },
+          storeDistribution: false,
+          canUndo: false,
+          canRedo: false,
+          selectedTaskId: null,
+          selectedTaskCount: 0,
+          linkSourceId: null,
+          lineageActive: false,
+        }}
+      />,
+    );
+    expect(
+      screen.queryByRole("option", { name: "設定ファイルを保存" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows 設定ファイルを保存 after 別名保存 on the desktop menu", () => {
+    vi.mocked(isTauri).mockReturnValue(true);
+    render(<AppMenu {...menuHandlers} onSaveWorkspace={vi.fn()} />);
+    fireEvent.click(screen.getByTitle("メニュー"));
+    const items = screen.getAllByRole("menuitem").map((el) => el.textContent ?? "");
+    const saveAsIndex = items.findIndex((t) => t.includes("別名保存"));
+    const saveWsIndex = items.findIndex((t) => t.includes("設定ファイルを保存"));
+    expect(saveAsIndex).toBeGreaterThanOrEqual(0);
+    expect(saveWsIndex).toBeGreaterThan(saveAsIndex);
+  });
+
+  it("disables 設定ファイルを保存 while file actions are locked", () => {
+    vi.mocked(isTauri).mockReturnValue(true);
+    render(
+      <AppMenu
+        {...menuHandlers}
+        fileBusy
+        onSaveWorkspace={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByTitle("メニュー"));
+    const item = screen.getByRole("menuitem", { name: "設定ファイルを保存" });
+    expect(item).toBeDisabled();
+  });
+});
+
 function BrowserWatchProbe() {
   const [polls, setPolls] = useState(0);
   const [writes, setWrites] = useState(0);

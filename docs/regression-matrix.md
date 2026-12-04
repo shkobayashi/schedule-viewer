@@ -214,6 +214,8 @@
 | MX-O-135 | UI | すべて選択 | 自動済み | 自動:src/components/searchErrorKeys.dom.test.tsx#cuts copies pastes and selects all in the name field |
 | MX-O-136 | UI | すべて選択 | 自動済み | 自動:src/components/searchErrorKeys.dom.test.tsx#cuts copies pastes and selects all in the name field |
 | MX-O-137 | 計算 | マイルストンの縦の点線を読む | 自動済み | 自動:src/model/screenContext.test.ts#lists only milestones whose vertical guide line is on |
+| MX-O-138 | 計算 | 設定ファイルを保存 | 自動済み | 自動:src/model/workspaceSave.test.ts#refuses a sample schedule before any file list is built。自動:src/model/workspaceSave.test.ts#refuses a dirty schedule before any file list is built。自動:src/model/workspaceSave.test.ts#refuses a catalog draft before any file list is built。自動:src/model/workspaceSave.test.ts#refuses a different drive and names the role。自動:src/model/workspaceSave.test.ts#refuses a schedule target。自動:src/model/workspaceSave.test.ts#refuses a sibling whose bytes differ and names the file。自動:src/model/workspaceSave.test.ts#copies app-data catalogs to fixed sibling names。自動:src/model/workspaceSave.test.ts#points at files the bound window already uses and does not copy |
+| MX-O-139 | OS | 設定ファイルを保存 | 一部手動 | 自動:src-tauri/src/file_dialog_filters.rs#workspace_save_filters_are_json_only。手動のまま:OS の保存パネルで候補名と JSON だけの種類を見る操作は mock だけでは足りない。 |
 
 ## MCP
 
@@ -245,7 +247,7 @@
 | MX-T-25 | 計算 | apply_explanation_pattern | 自動済み | 自動:src/test/headlessScheduleSession.regression.test.ts#rejects apply_explanation_pattern without overlay or with unknown id。自動:src/test/headlessScheduleSession.regression.test.ts#adopts one explanation pattern through MCP dispatch |
 | MX-T-26 | 計算 | edit_plan | 自動済み | 自動:src/test/headlessScheduleSession.test.ts#shifts two tasks, keeps the file until save, then clears the diff |
 | MX-T-27 | 計算 | edit_plan | 自動済み | 自動:src-tauri/tests/mcp_running_app.rs#edit_plan_changes_one_date_keeps_mtime_undo_restores_and_save_writes_that_date |
-| MX-T-28 | 計算 | file_action | 自動済み | 自動:src/hooks/mcpActionExecutor.file.test.ts#TC-MCP-425h: file_action save without a path returns 保存先がありません。。自動:src/hooks/mcpActionExecutor.file.test.ts#TC-MCP-425i: file_action save without overwrite or saveAs returns DISK_HASH_MISMATCH |
+| MX-T-28 | 計算 | file_action | 自動済み | 自動:src/hooks/mcpActionExecutor.file.test.ts#TC-MCP-425h: file_action save without a path returns 保存先がありません。。自動:src/hooks/mcpActionExecutor.file.test.ts#TC-MCP-425i: file_action save without overwrite or saveAs returns DISK_HASH_MISMATCH。自動:src/hooks/mcpActionExecutor.file.test.ts#TC-MCP-425j: file_action saveWorkspace without a path writes nothing。自動:src/hooks/mcpActionExecutor.file.test.ts#TC-MCP-425k: file_action saveWorkspace while the schedule is dirty writes nothing |
 | MX-T-29 | 計算 | catalog_action | 自動済み | 自動:src/hooks/mcpActionExecutor.file.test.ts#TC-MCP-425e: catalog_action without save leaves the members file bytes |
 | MX-T-30 | 計算 | set_preferences | 自動済み | 自動:src/hooks/mcpActionExecutor.file.test.ts#set_preferences on writes the auto update key and does not call check |
 | MX-T-31 | 計算 | history | 自動済み | 自動:src/test/headlessScheduleSession.test.ts#undo and redo restore the exact saved schedule |

@@ -56,6 +56,7 @@ export type SharedFileMenuActionId =
   | "openNewWindow"
   | "save"
   | "saveAs"
+  | "saveWorkspace"
   | "exportHtml"
   | "exportWorkspace"
   | "showJson"
@@ -111,6 +112,12 @@ export const SHARED_FILE_MENU_ROWS: readonly SharedFileMenuRow[] = [
     label: OPERATION_FORMAL.saveAs,
     locksWithFileIdle: true,
     fileShortcut: "saveAs",
+  },
+  {
+    kind: "action",
+    id: "saveWorkspace",
+    label: OPERATION_FORMAL.saveWorkspace,
+    locksWithFileIdle: true,
   },
   {
     kind: "action",

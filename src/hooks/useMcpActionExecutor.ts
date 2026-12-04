@@ -25,6 +25,11 @@ import {
   DISK_HASH_MISMATCH,
   resolveScheduleComparisonPath,
 } from "../model/scheduleFile";
+import { isAbsoluteFilesystemPath } from "../model/workspacePath";
+import {
+  assessWorkspaceSaveReady,
+  WORKSPACE_SAVE_MCP_PATH_ABSOLUTE,
+} from "../model/workspaceSave";
 import { assessHierarchySave } from "../model/hierarchyLevelEdit";
 import {
   assessFieldValuesConformanceSave,
@@ -106,6 +111,7 @@ export type UseMcpActionExecutorInput = {
   statusCatalogSave: (envelope: McpActionEnvelope) => Promise<McpActionResult>;
   fieldCatalogSave: (envelope: McpActionEnvelope) => Promise<McpActionResult>;
   exportWorkspaceToFolder: (folder: string) => Promise<McpActionResult>;
+  saveWorkspaceAtPath?: (path: string) => Promise<McpActionResult>;
   mcpUiBlocking: () => boolean;
 };
 
@@ -299,6 +305,32 @@ export function useMcpActionExecutor(
             return { ok: false, message: "exportWorkspace の folder が要ります。" };
           }
           return input.exportWorkspaceToFolder(envelope.folder);
+        }
+        if (action === "saveWorkspace") {
+          if (typeof envelope.path !== "string" || envelope.path.length === 0) {
+            return {
+              ok: false,
+              message: "saveWorkspace の path が要ります。",
+            };
+          }
+          if (!isAbsoluteFilesystemPath(envelope.path)) {
+            return { ok: false, message: WORKSPACE_SAVE_MCP_PATH_ABSOLUTE };
+          }
+          if (!input.saveWorkspaceAtPath) {
+            return { ok: false, message: "設定ファイルを保存できません。" };
+          }
+          const schedulePath = input.getScheduleFilePath();
+          const ready = assessWorkspaceSaveReady({
+            filePath: schedulePath,
+            isDirty: input.getIsDirty(),
+            statusTag:
+              schedulePath == null && !input.getIsDirty() ? "sample" : "saved",
+            catalogDraftOpen: false,
+          });
+          if (!ready.ok) {
+            return { ok: false, message: ready.message };
+          }
+          return input.saveWorkspaceAtPath(envelope.path);
         }
         return { ok: false, message: "file_action の action が正しくありません。" };
       },

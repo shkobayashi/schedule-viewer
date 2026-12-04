@@ -265,7 +265,7 @@ fn tools_list_result() -> Value {
             },
             {
                 "name": "file_action",
-                "description": "保存、別名保存、書き出し、開く、設定ファイルの書き出しを、結果の JSON だけで行います。ダイアログは開きません。書き出しが Excel（`xlsx`）のとき、`excelColumns` と `excelFieldColumns` は書き出しダイアログと同じ形の真偽マップであり、省略時は保存済みの列設定を使い、渡した項目だけその 1 回の書き出しに効かせ、保存済み設定は変えない。`html` と `svg` では列指定を受け付けず、渡したときは書き出し前に拒む。",
+                "description": "保存、別名保存、書き出し、開く、設定ファイルの書き出し、設定ファイルの保存を、結果の JSON だけで行います。ダイアログは開きません。設定ファイルの保存は saveWorkspace と絶対パスの path です。ダイアログは開きません。書き出しが Excel（`xlsx`）のとき、`excelColumns` と `excelFieldColumns` は書き出しダイアログと同じ形の真偽マップであり、省略時は保存済みの列設定を使い、渡した項目だけその 1 回の書き出しに効かせ、保存済み設定は変えない。`html` と `svg` では列指定を受け付けず、渡したときは書き出し前に拒む。",
                 "inputSchema": { "type": "object" }
             },
             {
@@ -618,9 +618,10 @@ mod tests {
             "read-screen must not contain color selection rule"
         );
         let file_action = description("file_action");
-        const FILE_ACTION_EXPORT_PHRASES: [&str; 2] = [
+        const FILE_ACTION_EXPORT_PHRASES: [&str; 3] = [
             "渡した項目だけその 1 回の書き出しに効かせ、保存済み設定は変えない",
             "`html` と `svg` では列指定を受け付けず、渡したときは書き出し前に拒む",
+            "設定ファイルの保存は saveWorkspace と絶対パスの path です。ダイアログは開きません。",
         ];
         for phrase in FILE_ACTION_EXPORT_PHRASES {
             assert!(

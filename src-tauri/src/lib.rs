@@ -38,7 +38,7 @@ use tauri::State;
 use tauri_plugin_dialog::DialogExt;
 use file_dialog_filters::{
     calendar_import_filters, members_import_filters, schedule_open_filters,
-    schedule_save_as_filters,
+    schedule_save_as_filters, workspace_save_filters,
 };
 use mcp_bridge::{
     cleanup_mcp_socket, mcp_harness_gui_trace, mcp_reply, mcp_screen_listener_ready,
@@ -670,6 +670,60 @@ async fn export_workspace_bundle(
         colors_file_name.as_deref(),
         colors_contents.as_deref(),
         &field_extensions,
+    )
+}
+
+#[tauri::command]
+async fn pick_workspace_save_path(
+    window: tauri::Window,
+    app: tauri::AppHandle,
+    suggested_name: String,
+    directory: Option<String>,
+) -> Result<Option<String>, String> {
+    let mut picker = app
+        .dialog()
+        .file()
+        .set_parent(&window)
+        .set_title("設定ファイルを保存")
+        .set_file_name(&suggested_name);
+    if let Some(directory) = directory.as_deref() {
+        if let Some(dir) = dialog_start_directory(&app, Some(directory)) {
+            picker = picker.set_directory(dir);
+        }
+    }
+    for filter in workspace_save_filters() {
+        picker = picker.add_filter(&filter.name, &[filter.extension.as_str()]);
+    }
+    let picked = picker.blocking_save_file();
+    let target = match picked {
+        Some(file_path) => file_path.into_path().map_err(|e| e.to_string())?,
+        None => return Ok(None),
+    };
+    if !is_json_path(&target) {
+        return Err("JSON ファイル以外には保存できません".to_string());
+    }
+    Ok(Some(target.to_string_lossy().into_owned()))
+}
+
+#[tauri::command]
+fn save_workspace_at_path(
+    workspace_path: String,
+    workspace_text: String,
+    schedule_path: String,
+    copies: Vec<workspace::WorkspaceSaveCopyInput>,
+    was_bound: bool,
+) -> Result<(), String> {
+    let workspace = PathBuf::from(&workspace_path);
+    let schedule = PathBuf::from(&schedule_path);
+    if !is_json_path(&workspace) {
+        return Err("JSON ファイル以外には保存できません".to_string());
+    }
+    workspace::save_workspace_at_path(
+        &workspace,
+        &workspace_text,
+        &schedule,
+        &copies,
+        was_bound,
     )
 }
 
@@ -3527,6 +3581,8 @@ pub fn run() {
             read_json_file_limited,
             export_workspace_bundle,
             export_workspace_bundle_at_folder,
+            pick_workspace_save_path,
+            save_workspace_at_path,
             check_schedule_file_changed,
             poll_schedule_file_update,
             read_open_schedule_file,
