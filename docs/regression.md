@@ -662,9 +662,9 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 操作: 同じ見本を Excel で作業用の `out.xlsx` へ書き出す。表計算のアプリで開く。続けて作業用の `levels-3.schedule.json` を開き、HTML で書き出す。
 
-期待: Excel に「調査」、開始 2026-04-01、日本語の名前がある。3 段の HTML は、段の字下げと親バーが画面の行と対応する。
+期待: Excel に「調査」、開始は日付セルで 2026-04-01（`yyyy-mm-dd`）、日本語の名前がある。3 段の HTML は、段の字下げと親バーが画面の行と対応する。
 
-扱い: 自動:src/model/exportExcel.test.ts#puts the smoke task name, start date, and Japanese text in the excel payload。自動:e2e/browser-regression/specs/export-f5.spec.ts#matches exported summary bars, hollow milestones, and hatches to the screen。表計算アプリで開いた見た目は手動のままである。手動:RG-F5-2。
+扱い: 自動:src/model/exportExcel.test.ts#puts the smoke task name, start date, and Japanese text in the excel payload。自動:src-tauri/src/export_xlsx.rs#excel_start_end_and_field_dates_are_numeric_cells。自動:src-tauri/src/export_xlsx.rs#excel_pre_1900_and_unparseable_dates_stay_as_text。自動:src-tauri/src/export_xlsx.rs#excel_trimmed_iso_date_becomes_numeric_cell。自動:e2e/browser-regression/specs/export-f5.spec.ts#matches exported summary bars, hollow milestones, and hatches to the screen。表計算アプリで開いた見た目は手動のままである。手動:RG-F5-2。
 
 ### RG-F5-3
 
