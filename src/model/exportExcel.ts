@@ -25,6 +25,7 @@ import { paletteFor } from "./palette";
 import { normalizeTaskNote } from "./taskNote";
 import {
   EXCEL_EXPORT_COLUMN_ORDER,
+  excelDateColumnIndices,
   excelLeftHeaders,
   excelNoteColumnIndex,
   excelTodosColumnIndex,
@@ -32,6 +33,7 @@ import {
   type ExcelExportFieldColumnsPreference,
   type ExcelLeftColumnLayoutInput,
 } from "./excelExportColumns";
+import { EXCEL_LEFT_DATE_COLUMN_WIDTH } from "./excelExportDate";
 import { formatFieldValueForExcel } from "./taskFields";
 import type { ScheduleFieldDef } from "./types";
 import { formatTaskTodosForExcel } from "./taskTodos";
@@ -149,6 +151,8 @@ export type ExcelExportPayload = {
   dateColumnWidthPx: number;
   bodyRowHeightPx: number;
   headerRowHeightPx: number;
+  dateColumnIndices: number[];
+  dateLeftColumnWidth: number;
 };
 
 export type ScheduleExcelInput = ScheduleExportInput & {
@@ -582,6 +586,8 @@ export function buildExcelExportPayload(
     dateColumnWidthPx,
     bodyRowHeightPx,
     headerRowHeightPx,
+    dateColumnIndices: excelDateColumnIndices(leftLayout),
+    dateLeftColumnWidth: EXCEL_LEFT_DATE_COLUMN_WIDTH,
   };
   assertExcelLimits(payload);
   return payload;

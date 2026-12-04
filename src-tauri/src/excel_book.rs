@@ -247,6 +247,223 @@ pub fn milestone_merge_refs(sheet: &str) -> Vec<String> {
     refs
 }
 
+fn column_label(col_0: u32) -> String {
+    let mut n = col_0 + 1;
+    let mut label = String::new();
+    while n > 0 {
+        let rem = (n - 1) % 26;
+        label.insert(0, (b'A' + rem as u8) as char);
+        n = (n - 1) / 26;
+    }
+    label
+}
+
+pub fn sheet_cell_ref(row_0: u32, col_0: u32) -> String {
+    format!("{}{}", column_label(col_0), row_0 + 1)
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum SheetCellValue {
+    Empty,
+    Number(f64),
+    SharedStringIndex(usize),
+    InlineString(String),
+}
+
+pub fn sheet_cell_at(sheet_xml: &str, row_0: u32, col_0: u32) -> SheetCellValue {
+    let cell_ref = sheet_cell_ref(row_0, col_0);
+    let needle = format!(r#"r="{cell_ref}""#);
+    let Some(rel) = sheet_xml.find(&needle) else {
+        return SheetCellValue::Empty;
+    };
+    let start = sheet_xml[..rel].rfind("<c ").unwrap_or(rel);
+    let end = sheet_xml[rel..]
+        .find("</c>")
+        .map(|i| rel + i + "</c>".len())
+        .unwrap_or(rel);
+    let block = &sheet_xml[start..end];
+    let cell_type = if let Some(start) = block.find(" t=\"") {
+        let rest = &block[start + 4..];
+        rest.split('"').next().map(|s| s.to_string())
+    } else if let Some(start) = block.find("t=\"") {
+        let rest = &block[start + 3..];
+        rest.split('"').next().map(|s| s.to_string())
+    } else {
+        None
+    };
+    let value = parse_u32_tag(block, "v").map(f64::from);
+    match cell_type.as_deref() {
+        Some("s") => {
+            let index = value.map(|v| v as usize).unwrap_or(0);
+            SheetCellValue::SharedStringIndex(index)
+        }
+        Some("inlineStr") => SheetCellValue::InlineString(inline_string_in_block(block)),
+        Some("str") => SheetCellValue::InlineString(inline_string_in_block(block)),
+        _ => match value {
+            Some(number) => SheetCellValue::Number(number),
+            None => SheetCellValue::Empty,
+        },
+    }
+}
+
+fn inline_string_in_block(block: &str) -> String {
+    let open = "<t>";
+    let close = "</t>";
+    let start = block.find(open).map(|i| i + open.len());
+    let end = start.and_then(|s| block[s..].find(close).map(|e| s + e));
+    match (start, end) {
+        (Some(s), Some(e)) => block[s..e].to_string(),
+        _ => String::new(),
+    }
+}
+
+pub fn shared_string_at(bytes_or_shared: &str, index: usize) -> Option<String> {
+    let shared = if bytes_or_shared.contains("<sst") {
+        bytes_or_shared.to_string()
+    } else {
+        return None;
+    };
+    let mut pos = 0usize;
+    let mut current = 0usize;
+    while let Some(rel) = shared[pos..].find("<si>") {
+        let abs = pos + rel;
+        let end = shared[abs..]
+            .find("</si>")
+            .map(|i| abs + i + "</si>".len())
+            .unwrap_or(shared.len());
+        if current == index {
+            let chunk = &shared[abs..end];
+            return Some(inline_string_in_block(chunk));
+        }
+        current += 1;
+        pos = end;
+    }
+    None
+}
+
+pub fn shared_string_in_workbook(bytes: &[u8], index: usize) -> Option<String> {
+    let shared = shared_strings_xml(bytes)?;
+    shared_string_at(&shared, index)
+}
+
+pub fn resolved_sheet_cell(bytes: &[u8], row_0: u32, col_0: u32) -> SheetCellValue {
+    let sheet = sheet_xml(bytes);
+    match sheet_cell_at(&sheet, row_0, col_0) {
+        SheetCellValue::SharedStringIndex(index) => shared_string_in_workbook(bytes, index)
+            .map(SheetCellValue::InlineString)
+            .unwrap_or(SheetCellValue::Empty),
+        other => other,
+    }
+}
+
+pub fn styles_contains_num_format(bytes: &[u8], code: &str) -> bool {
+    read_zip_entry(bytes, "xl/styles.xml")
+        .map(|xml| xml.contains(code))
+        .unwrap_or(false)
+}
+
+fn parse_attr_in_block(block: &str, attr: &str) -> Option<String> {
+    let needle = format!(r#"{attr}=""#);
+    let start = block.find(&needle)? + needle.len();
+    let end = block[start..].find('"')? + start;
+    Some(block[start..end].to_string())
+}
+
+pub fn sheet_cell_block(sheet_xml: &str, row_0: u32, col_0: u32) -> Option<String> {
+    let cell_ref = sheet_cell_ref(row_0, col_0);
+    let needle = format!(r#"r="{cell_ref}""#);
+    let rel = sheet_xml.find(&needle)?;
+    let start = sheet_xml[..rel].rfind("<c ").unwrap_or(rel);
+    let end = sheet_xml[rel..]
+        .find("</c>")
+        .map(|i| rel + i + "</c>".len())?;
+    Some(sheet_xml[start..end].to_string())
+}
+
+pub fn cell_style_index(bytes: &[u8], row_0: u32, col_0: u32) -> Option<u32> {
+    let sheet = sheet_xml(bytes);
+    let block = sheet_cell_block(&sheet, row_0, col_0)?;
+    parse_attr_in_block(&block, "s")?.parse().ok()
+}
+
+pub fn num_format_code_for_style_index(bytes: &[u8], style_index: u32) -> Option<String> {
+    let styles = read_zip_entry(bytes, "xl/styles.xml")?;
+    let xf_open = "<cellXfs";
+    let xf_start = styles.find(xf_open)?;
+    let xf_body_start = styles[xf_start..]
+        .find('>')
+        .map(|i| xf_start + i + 1)?;
+    let xf_body_end = styles[xf_body_start..]
+        .find("</cellXfs>")
+        .map(|i| xf_body_start + i)?;
+    let xfs_body = &styles[xf_body_start..xf_body_end];
+    let mut xf_index = 0u32;
+    let mut pos = 0usize;
+    let mut target_xf: Option<&str> = None;
+    while let Some(rel) = xfs_body[pos..].find("<xf ") {
+        let abs = pos + rel;
+        let end = xfs_body[abs..]
+            .find("/>")
+            .or_else(|| xfs_body[abs..].find("</xf>"))
+            .map(|i| abs + i)
+            .unwrap_or(xfs_body.len());
+        if xf_index == style_index {
+            target_xf = Some(&xfs_body[abs..end]);
+            break;
+        }
+        xf_index += 1;
+        pos = end;
+    }
+    let xf = target_xf?;
+    let num_fmt_id: u32 = parse_attr_in_block(xf, "numFmtId")?.parse().ok()?;
+    if let Some(custom_start) = styles.find("<numFmts") {
+        let body_start = styles[custom_start..]
+            .find('>')
+            .map(|i| custom_start + i + 1)?;
+        let body_end = styles[body_start..]
+            .find("</numFmts>")
+            .map(|i| body_start + i)
+            .unwrap_or(styles.len());
+        let body = &styles[body_start..body_end];
+        let mut pos = 0usize;
+        while let Some(rel) = body[pos..].find("<numFmt ") {
+            let abs = pos + rel;
+            let end = body[abs..]
+                .find("/>")
+                .map(|i| abs + i)
+                .unwrap_or(body.len());
+            let chunk = &body[abs..end];
+            let id: u32 = parse_attr_in_block(chunk, "numFmtId")?.parse().ok()?;
+            if id == num_fmt_id {
+                return parse_attr_in_block(chunk, "formatCode");
+            }
+            pos = end;
+        }
+    }
+    None
+}
+
+pub fn sheet_column_width(sheet_xml: &str, col_0: u32) -> Option<f64> {
+    let col_num = col_0 + 1;
+    let mut pos = 0usize;
+    while let Some(rel) = sheet_xml[pos..].find("<col ") {
+        let abs = pos + rel;
+        let end = sheet_xml[abs..]
+            .find("/>")
+            .or_else(|| sheet_xml[abs..].find("</col>"))
+            .map(|i| abs + i)
+            .unwrap_or(sheet_xml.len());
+        let chunk = &sheet_xml[abs..end];
+        let min: u32 = parse_attr_in_block(chunk, "min")?.parse().ok()?;
+        let max: u32 = parse_attr_in_block(chunk, "max")?.parse().ok()?;
+        if col_num >= min && col_num <= max {
+            return parse_attr_in_block(chunk, "width")?.parse().ok();
+        }
+        pos = end;
+    }
+    None
+}
+
 pub fn anchor_block_xml(drawing_xml: &str, index: usize) -> Option<String> {
     let mut pos = 0usize;
     let mut count = 0usize;

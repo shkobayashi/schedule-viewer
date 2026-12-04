@@ -211,6 +211,30 @@ export function excelLeftColumnCount(input: ExcelLeftColumnLayoutInput): number 
   return excelLeftHeaders(input).length;
 }
 
+/** 左の列のうち、タスク行で Excel の日付セルにする列の 0 起点インデックス。 */
+export function excelDateColumnIndices(
+  input: ExcelLeftColumnLayoutInput,
+): number[] {
+  const indices: number[] = [];
+  let index = 0;
+  for (const id of EXCEL_EXPORT_COLUMN_ORDER) {
+    if (id === "note") continue;
+    if (!input.excelColumns[id]) continue;
+    index += 1;
+    if (id === "start" || id === "end") {
+      indices.push(index);
+    }
+  }
+  for (const field of input.fieldDefs) {
+    if (!input.excelFieldColumns[field.key]) continue;
+    index += 1;
+    if (field.type === "date") {
+      indices.push(index);
+    }
+  }
+  return indices;
+}
+
 export function excelNoteColumnIndex(
   input: ExcelLeftColumnLayoutInput,
 ): number | null {
