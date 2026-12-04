@@ -4,7 +4,7 @@
 
 許可する `自動化予定:#` の Issue 番号は #541 だけである。検査は `scripts/check-regression-coverage.ts` が付録・対応表・手順の「扱い」を見る。一覧を変えるときは同じ変更で [regression-tc.md](regression-tc.md) の冒頭と揃える。
 
-`#541` の Windows CI 待ち（切替候補 7 行）: `MX-O-26`、`MX-O-29`、`MX-T-16` と、付録側の対応行。`#[ignore]` 8 本と `TC-FILE-10` の残りは Windows が緑でも自動済みにしない。
+`#541` の Windows CI 待ち（切替候補 7 行）: `MX-O-26`、`MX-O-29`、`MX-T-16` と、付録側の対応行。`#[ignore]` 8 本（#570）と `TC-FILE-10` の残りは Windows の pull request CI が緑でも自動済みにしない。`mcp_running_app.rs` への `自動:` 参照は夜間・Release の試験向けであり、Issue #672 で pull request の Rust CI からは当該ファイルを外す。
 
 `#543`。**Windows CI 待ちは解消**: PR #599 の CI run 43991241509 で Windows の `cargo test --locked` が通り、待ちだった MCP 対応表 20 行は自動済みにした。**残り**: `mcp_running_app.rs` の `#[ignore]` 8 本（PR #570 別報告）と `TC-FILE-10` の前面化・再起動。付録の `TC-MCP-01`、`TC-MCP-01i`、`TC-MCP-02` は手動のままが残るため一部自動のままである。
 

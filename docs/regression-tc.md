@@ -4,7 +4,7 @@
 
 許可する `自動化予定:#` の Issue 番号は #541 だけである。検査は `scripts/check-regression-coverage.ts` が付録・対応表・手順の「扱い」を見る。一覧を変えるときは同じ変更でこの冒頭と検査を揃える。
 
-`#541` は次の三つを分ける。**Windows CI 待ち**（切替候補 7 行）: 付録 `TC-MCP-425c`、`TC-MCP-01c`、`TC-WIN-01e`、`TC-WIN-01f`、対応表 `MX-O-26`、`MX-O-29`、`MX-T-16`。試験本文でその行の期待を断言できたものだけである。`TC-FILE-10` は初回 workspace 読み取りだけを見ており、切替候補に含めない。**未解決の観測**: `mcp_running_app.rs` の `#[ignore]` 8 本（PR #570 別報告）。**`TC-FILE-10` の残り**: 前面化の読み直し・再起動後の拡張名。Windows が緑でも ignore と `TC-FILE-10` の残りは自動済みにしない。
+`#541` は次の三つを分ける。**Windows CI 待ち**（切替候補 7 行）: 付録 `TC-MCP-425c`、`TC-MCP-01c`、`TC-WIN-01e`、`TC-WIN-01f`、対応表 `MX-O-26`、`MX-O-29`、`MX-T-16`。試験本文でその行の期待を断言できたものだけである。`TC-FILE-10` は初回 workspace 読み取りだけを見ており、切替候補に含めない。**未解決の観測**: `mcp_running_app.rs` の `#[ignore]` 8 本（PR #570 別報告）。**`TC-FILE-10` の残り**: 前面化の読み直し・再起動後の拡張名。Windows の pull request CI が緑でも ignore と `TC-FILE-10` の残りは自動済みにしない。`mcp_running_app.rs` 全体は Issue #672 で pull request の Rust CI から外し、夜間と Release 前に回す（本表の `自動:src-tauri/tests/mcp_running_app.rs#…` は夜間・Release 向け）。
 
 `#543`。**Windows CI 待ちは解消**: PR #599 の CI run 43991241509 で Windows の `cargo test --locked`（`mcp_running_app` 42 passed、8 ignored）が通り、上記 `mcp_running_app.rs` 待ち 13 付録行と対応表 20 行から `自動化予定:#543` を外した。**残り**: 上記 ignore 8 本と `TC-FILE-10` の前面化・再起動（#541 の一覧にも入れない）。付録 `TC-MCP-01`、`TC-MCP-01i`、`TC-MCP-02` は手動のままが残るため一部自動のままである。
 
