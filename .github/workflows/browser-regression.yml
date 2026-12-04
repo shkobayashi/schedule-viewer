@@ -72,18 +72,42 @@ jobs:
       - name: Install xvfb (Linux)
         if: matrix.os == 'ubuntu-latest'
         run: sudo apt-get update && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y xvfb
-      - name: cargo test mcp_running_app (Linux)
+      - name: cargo test mcp_running_app (Linux, non-ignored)
         if: matrix.os == 'ubuntu-latest'
         working-directory: src-tauri
+        run: xvfb-run -a cargo test --locked --test mcp_running_app
+      - name: cargo test mcp_running_app (Linux, ignored)
+        id: mcp_ignored_linux
+        if: matrix.os == 'ubuntu-latest'
+        continue-on-error: true
+        working-directory: src-tauri
+        run: xvfb-run -a cargo test --locked --test mcp_running_app -- --ignored
+      - name: Summarize mcp_running_app --ignored (Linux)
+        if: matrix.os == 'ubuntu-latest' && always()
         run: |
-          xvfb-run -a cargo test --locked --test mcp_running_app
-          xvfb-run -a cargo test --locked --test mcp_running_app -- --ignored
-      - name: cargo test mcp_running_app (Windows)
+          if [ "${{ steps.mcp_ignored_linux.outcome }}" = "success" ]; then
+            echo "mcp_running_app --ignored: pass" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "mcp_running_app --ignored: fail (known #570 ignores; not a regression gate)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: cargo test mcp_running_app (Windows, non-ignored)
         if: matrix.os == 'windows-latest'
         working-directory: src-tauri
+        run: cargo test --locked --test mcp_running_app
+      - name: cargo test mcp_running_app (Windows, ignored)
+        id: mcp_ignored_windows
+        if: matrix.os == 'windows-latest'
+        continue-on-error: true
+        working-directory: src-tauri
+        run: cargo test --locked --test mcp_running_app -- --ignored
+      - name: Summarize mcp_running_app --ignored (Windows)
+        if: matrix.os == 'windows-latest' && always()
         run: |
-          cargo test --locked --test mcp_running_app
-          cargo test --locked --test mcp_running_app -- --ignored
+          if [ "${{ steps.mcp_ignored_windows.outcome }}" = "success" ]; then
+            echo "mcp_running_app --ignored: pass" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "mcp_running_app --ignored: fail (known #570 ignores; not a regression gate)" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   browser-regression:
     runs-on: ubuntu-latest

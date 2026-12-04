@@ -17,6 +17,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: sync-diag-mcp-running-app
+  cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-latest
@@ -59,7 +63,7 @@ jobs:
             exit 0
           fi
           echo "already_included=false" >> "$GITHUB_OUTPUT"
-          if git merge origin/develop --no-edit -m "Merge remote-tracking branch 'origin/develop' into diag/mcp-running-app"; then
+          if git merge --no-ff origin/develop --no-edit -m "Merge remote-tracking branch 'origin/develop' into diag/mcp-running-app"; then
             echo "merge_ok=true" >> "$GITHUB_OUTPUT"
           else
             echo "merge_ok=false" >> "$GITHUB_OUTPUT"
@@ -96,6 +100,7 @@ jobs:
             "https://api.github.com/repos/${{ github.repository }}/issues/672/comments" \
             -d "$payload")
           if [ "$http_code" -lt 200 ] || [ "$http_code" -ge 300 ]; then
-            echo "::warning::Failed to comment on #672 (HTTP $http_code). See /tmp/gh-comment.json"
+            echo "::error::Failed to comment on #672 (HTTP $http_code). See /tmp/gh-comment.json"
             cat /tmp/gh-comment.json
+            exit 1
           fi
