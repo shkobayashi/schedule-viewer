@@ -306,10 +306,6 @@ pub fn read_open_windows(app_data: &Path) -> Result<OpenWindowsFile, String> {
     serde_json::from_str(&text).map_err(|_| "ウィンドウ一覧の形式が正しくありません。".to_string())
 }
 
-pub fn write_open_windows(app_data: &Path, file: &OpenWindowsFile) -> Result<(), String> {
-    write_open_windows_traced(app_data, file, "write", "write_open_windows")
-}
-
 fn write_open_windows_traced(
     app_data: &Path,
     file: &OpenWindowsFile,
@@ -1269,7 +1265,8 @@ mod tests {
                 sample: false,
             }],
         };
-        write_open_windows(&app_data, &file).expect("write");
+        write_open_windows_traced(&app_data, &file, "write", "test")
+            .expect("write");
         let read = read_open_windows(&app_data).expect("read");
         let existing = entry_for_label(&read, "main");
         let workspace = workspace_path_for_schedule_record(existing, "/tmp/plan.json", true);

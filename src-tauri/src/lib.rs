@@ -319,7 +319,6 @@ pub(crate) fn write_utf8_atomic(path: &Path, contents: &str) -> Result<(), Strin
     }
     if let Err(e) = tmp.persist(path) {
         log_atomic_write_err(file_name, "persist_err", dest_existed, &e.error);
-        #[cfg(windows)]
         if e.error.raw_os_error() == Some(5) {
             atomic_write_lockers::log_path_lockers(path);
         }

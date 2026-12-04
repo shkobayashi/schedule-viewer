@@ -2462,7 +2462,7 @@ impl RunningHarness {
             );
             return Err(e);
         }
-        let mut last_probe;
+        let mut last_probe = String::new();
         loop {
             let out = self.run_screen(&["--screen", "current_schedule"], None, None);
             last_probe = summarize_current_schedule_probe(&out);
