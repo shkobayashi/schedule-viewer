@@ -16,6 +16,106 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  mcp-running-app:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    name: mcp-running-app (${{ matrix.ref }} / ${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: [develop, diag/mcp-running-app]
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+      - name: Setup Node.js (develop, npm cache)
+        if: matrix.ref == 'develop'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Setup Node.js (diag ref, no cache)
+        if: matrix.ref != 'develop'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+      - run: npm ci
+      - run: npm run version:check
+      - name: Install Linux packages for Tauri
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            build-essential \
+            curl \
+            wget \
+            file \
+            libxdo-dev \
+            libssl-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            xdg-utils
+      - id: rust-toolchain
+        name: Read rust-toolchain.toml
+        shell: bash
+        run: |
+          channel=$(sed -n 's/^channel = "\([^"]*\)"/\1/p' rust-toolchain.toml)
+          components=$(sed -n 's/^components = \[\(.*\)\]/\1/p' rust-toolchain.toml | tr -d ' "')
+          if [ -z "$channel" ] || [ -z "$components" ]; then
+            echo "rust-toolchain.toml must set channel and components" >&2
+            exit 1
+          fi
+          echo "channel=$channel" >> "$GITHUB_OUTPUT"
+          echo "components=$components" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master 2026-10-16
+        with:
+          toolchain: ${{ steps.rust-toolchain.outputs.channel }}
+          components: ${{ steps.rust-toolchain.outputs.components }}
+      - name: Install xvfb (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        run: sudo apt-get update && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y xvfb
+      - name: cargo test mcp_running_app (Linux, non-ignored)
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: src-tauri
+        run: xvfb-run -a cargo test --locked --test mcp_running_app
+      - name: cargo test mcp_running_app (Linux, ignored)
+        id: mcp_ignored_linux
+        if: matrix.os == 'ubuntu-latest'
+        continue-on-error: true
+        working-directory: src-tauri
+        run: xvfb-run -a cargo test --locked --test mcp_running_app -- --ignored
+      - name: Summarize mcp_running_app --ignored (Linux)
+        if: matrix.os == 'ubuntu-latest' && always()
+        run: |
+          if [ "${{ steps.mcp_ignored_linux.outcome }}" = "success" ]; then
+            echo "mcp_running_app --ignored: pass" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "mcp_running_app --ignored: fail (known #570 ignores; not a regression gate)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: cargo test mcp_running_app (Windows, non-ignored)
+        if: matrix.os == 'windows-latest'
+        working-directory: src-tauri
+        run: cargo test --locked --test mcp_running_app
+      - name: cargo test mcp_running_app (Windows, ignored)
+        id: mcp_ignored_windows
+        if: matrix.os == 'windows-latest'
+        continue-on-error: true
+        working-directory: src-tauri
+        run: cargo test --locked --test mcp_running_app -- --ignored
+      - name: Summarize mcp_running_app --ignored (Windows)
+        if: matrix.os == 'windows-latest' && always()
+        run: |
+          if [ "${{ steps.mcp_ignored_windows.outcome }}" = "success" ]; then
+            echo "mcp_running_app --ignored: pass" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "mcp_running_app --ignored: fail (known #570 ignores; not a regression gate)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   browser-regression:
     runs-on: ubuntu-latest
     timeout-minutes: 45

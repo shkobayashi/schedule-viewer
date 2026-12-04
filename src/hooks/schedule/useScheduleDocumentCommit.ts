@@ -16,7 +16,10 @@ import {
   type DocumentSnapshot,
 } from "../../model/history";
 import { coerceOutlineStorageDocument } from "../../model/mcpEditPlan";
-import type { ReplaceScheduleDocumentResult } from "../../model/replaceSchedule";
+import {
+  REPLACE_SCHEDULE_REJECT_REASON,
+  type ReplaceScheduleDocumentResult,
+} from "../../model/replaceSchedule";
 import { serializeScheduleDocument } from "../../model/scheduleFile";
 import { defaultScheduleFilterViewState } from "../../model/scheduleFilterPersistence";
 import {
@@ -210,7 +213,10 @@ export function useScheduleDocumentCommit({
       const current = documentRef.current;
       const currentJson = snapshotCanonicalJson(current);
       if (blockDocumentEditsRef?.current) {
-        return { outcome: "rejected" };
+        return {
+          outcome: "rejected",
+          reason: REPLACE_SCHEDULE_REJECT_REASON.startupRecovery,
+        };
       }
       const next = snapshotFromDocument(coerceOutlineStorageDocument(document));
       const pushed = pushDocumentHistory(historyRef.current, current, next);

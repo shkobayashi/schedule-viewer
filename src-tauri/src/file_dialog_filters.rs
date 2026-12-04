@@ -15,6 +15,14 @@ fn json_only_filter() -> Vec<DialogFilterSpec> {
 }
 
 #[cfg(not(target_os = "macos"))]
+fn json_only_filter() -> Vec<DialogFilterSpec> {
+    vec![DialogFilterSpec {
+        name: "JSON".into(),
+        extension: "json".into(),
+    }]
+}
+
+#[cfg(not(target_os = "macos"))]
 fn schedule_then_json_filters() -> Vec<DialogFilterSpec> {
     vec![
         DialogFilterSpec {
@@ -61,6 +69,11 @@ pub fn schedule_save_as_filters() -> Vec<DialogFilterSpec> {
 
 #[cfg(target_os = "macos")]
 pub fn schedule_save_as_filters() -> Vec<DialogFilterSpec> {
+    json_only_filter()
+}
+
+/// 「設定ファイルを保存」用。macOS / Windows / Linux とも JSON のみ。
+pub fn workspace_save_filters() -> Vec<DialogFilterSpec> {
     json_only_filter()
 }
 
@@ -176,5 +189,13 @@ mod tests {
             assert_eq!(filters[0].name, "JSON");
             assert_eq!(filters[0].extension, "json");
         }
+    }
+
+    #[test]
+    fn workspace_save_filters_are_json_only() {
+        let filters = workspace_save_filters();
+        assert_eq!(filters.len(), 1);
+        assert_eq!(filters[0].name, "JSON");
+        assert_eq!(filters[0].extension, "json");
     }
 }

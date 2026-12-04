@@ -1,6 +1,6 @@
 # 回帰確認の通し
 
-自動テストのあと、この文書の手順を行う。自動化予定、保留、未検証、対象外が残っているあいだは、この通しを終えても全機能を確認し終えたことにはしない。付録の 466 行は [regression-tc.md](regression-tc.md) に全文がある。追跡用であり、毎回の必須実施ではない。
+自動テストのあと、この文書の手順を行う。自動化予定、保留、未検証、対象外が残っているあいだは、この通しを終えても全機能を確認し終えたことにはしない。付録の 472 行は [regression-tc.md](regression-tc.md) に全文がある。追跡用であり、毎回の必須実施ではない。
 
 機能の対応は [regression-matrix.md](regression-matrix.md) である。
 
@@ -12,22 +12,22 @@
 
 Windows の CI で `cargo test --locked` が通っても、次は自動済みに移さない。
 
-- `src-tauri/tests/mcp_running_app.rs` の `#[ignore]` 8 本（PR #570 別報告）
+- `src-tauri/tests/mcp_running_app.rs` の `#[ignore]` 8 本（PR #570 別報告）。Issue #672 により当該ファイル全体は pull request の Rust CI では回さず、夜間と Release 前に回す（回帰表の `自動:` は夜間・Release 向けの参照のまま据え置く）
 - 付録 `TC-FILE-10` の前面化の読み直しと再起動後の拡張名（試験 `workspace_window_catalogs_differ_from_the_plain_window` は初回 workspace 読み取りだけを見る）
 
-Windows CI 後に区分だけ見直す切替候補は、試験本文でその行の期待を断言できた次の 7 行だけである。付録 `TC-MCP-425c`、`TC-MCP-01c`、`TC-WIN-01e`、`TC-WIN-01f`。対応表 `MX-O-26`、`MX-O-29`、`MX-T-16`。`TC-FILE-10` は切替候補に含めない。
+Windows CI 後に区分だけ見直す切替候補は、試験本文でその行の期待を断言できた次の 7 行だけである。付録 `TC-MCP-425c`、`TC-MCP-01c`、`TC-WIN-01e`、`TC-WIN-01f`。対応表 `MX-O-26`、`MX-O-29`、`MX-T-16`。`TC-FILE-10` は切替候補に含めない。`mcp_running_app.rs` 全体は Issue #672 で pull request CI 外のため、切替は夜間・Release で当該試験が通った根拠とする。
 
 ### #543
 
 - **Windows CI 待ちは解消**: PR #599 の CI run 43991241509 で Windows の `cargo test --locked`（`mcp_running_app` 42 passed、8 ignored）が通った
-- **残り**: 上記 `#[ignore]` 8 本と、`TC-FILE-10` の前面化・再起動（どちらも #541 の一覧にも入れない）
+- **残り**: 上記 `#[ignore]` 8 本と `TC-FILE-10` の前面化・再起動（どちらも #541 の一覧にも入れない）。`mcp_running_app.rs` 全体は Issue #672 で pull request の Rust CI から外し、夜間と Release 前に回す
 - 付録 `TC-MCP-01`、`TC-MCP-01i`、`TC-MCP-02` は手動のままが残るため一部自動のままである
 
 閉じた #535、#540、#547、#563 と、#536、#538 へは移さない。
 
 ## 実施範囲の索引
 
-人が必ず行う記録は、末尾の「結果の記録」テンプレートを範囲ごとに使う。付録 466 行は追跡用であり、毎回走らせない。欄が空の項目は未実施である。未実施は合格ではない。約 2 時間 10 分と手順 62 は見積であり、記録の実測ではない。Windows と macOS は未測定である。
+人が必ず行う記録は、末尾の「結果の記録」テンプレートを範囲ごとに使う。付録 472 行は追跡用であり、毎回走らせない。欄が空の項目は未実施である。未実施は合格ではない。約 2 時間 10 分と手順 62 は見積であり、記録の実測ではない。Windows と macOS は未測定である。
 
 **短い確認**（目標 10〜15 分。見積。実測は未実施）:
 
@@ -75,7 +75,7 @@ cp examples/jp-2026.calendar.json "$TMPDIR/schedule-viewer-regression/"
 
 TC-MCP-01、TC-MCP-01b、TC-MCP-01c は macOS、Ubuntu、Windows の配布物で同じ手順を見る。実機で登録した MCP から確認できたのは macOS だけである。Ubuntu と Windows は未確認であり、未確認を合格にしない。
 
-TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操作したあと、Cursor のチャットの答えで判定する。答えが画面と違う、渡していないズームや点線や確定前の入力を埋める、ステータスの色だけで id を選ぶ、のどれかなら失敗である。
+TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操作したあと、Cursor のチャットの答えで判定する。答えが画面と違う、`view.milestoneGuideLines` と食い違う点線のオンオフ、フィールドがあるのに点線が不明だと答える、渡していないズームや確定前の入力を埋める、ステータスの色だけで id を選ぶ、のどれかなら失敗である。
 
 各 OS の配布物を上から確認する範囲は、テスト仕様のリリース前確認に残してある。ブラウザ版では TC-SYNC-01c を加え、TC-SYNC-03 は対象外である。
 
@@ -394,11 +394,11 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 ### RG-S4-7
 
-操作: 作業用の `smoke.schedule.json` をウィンドウへ 1 つ落とす。続けて JSON を 2 つ同時に落とす。
+操作: 作業用の `smoke.schedule.json` をウィンドウへ 1 つドロップする。続けて JSON を 2 つ同時にドロップする。
 
-期待: 1 つのときは開く。2 つのときは開かず、「スケジュールの JSON を1つだけ落としてください。」が出る。
+期待: 1 つのときは開く。2 つのときは開かず、「スケジュールの JSON は、1つだけドロップしてください。」が出る。
 
-扱い: 手動のまま:ウィンドウへ JSON を落とす操作は DragDrop で、試験から送れない。
+扱い: 手動のまま:ウィンドウへ JSON をドロップする操作は DragDrop で、試験から送れない。
 
 ### RG-S4-8
 
@@ -662,9 +662,9 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 操作: 同じ見本を Excel で作業用の `out.xlsx` へ書き出す。表計算のアプリで開く。続けて作業用の `levels-3.schedule.json` を開き、HTML で書き出す。
 
-期待: Excel に「調査」、開始 2026-04-01、日本語の名前がある。3 段の HTML は、段の字下げと親バーが画面の行と対応する。
+期待: Excel に「調査」、開始は日付セルで 2026-04-01（`yyyy-mm-dd`）、日本語の名前がある。3 段の HTML は、段の字下げと親バーが画面の行と対応する。
 
-扱い: 自動:src/model/exportExcel.test.ts#puts the smoke task name, start date, and Japanese text in the excel payload。自動:e2e/browser-regression/specs/export-f5.spec.ts#matches exported summary bars, hollow milestones, and hatches to the screen。表計算アプリで開いた見た目は手動のままである。手動:RG-F5-2。
+扱い: 自動:src/model/exportExcel.test.ts#puts the smoke task name, start date, and Japanese text in the excel payload。自動:src-tauri/src/export_xlsx.rs#excel_start_end_and_field_dates_are_numeric_cells。自動:src-tauri/src/export_xlsx.rs#excel_pre_1900_and_unparseable_dates_stay_as_text。自動:src-tauri/src/export_xlsx.rs#excel_trimmed_iso_date_becomes_numeric_cell。自動:e2e/browser-regression/specs/export-f5.spec.ts#matches exported summary bars, hollow milestones, and hatches to the screen。表計算アプリで開いた見た目は手動のままである。手動:RG-F5-2。
 
 ### RG-F5-3
 
