@@ -294,8 +294,8 @@ Rust のカバレッジ閾値は置かない。Clippy と `cargo test --locked` 
 | --- | --- | --- |
 | `develop`、`main` 向けの pull request | CI（`.github/workflows/ci.yml`） | 変更パスに応じてフロント、Rust、操作マニュアルのサイトビルド、`agentdocs` を分け、集約ジョブ `ci` で結果をまとめる |
 | `main` への push（操作マニュアルとサイトビルドの入力） | Pages（`.github/workflows/pages.yml`） | `npm run build:manual-site` のあと GitHub Pages へ公開。URL は https://shkobayashi.github.io/schedule-viewer/ 。`workflow_dispatch` でも動く |
-| `main` または `release/**` への push | Release（`.github/workflows/release.yml`） | 版とブランチを検査したあと、環境 `release` の承認のあと、Ubuntu (deb) を GitHub Release へ公開する。`main` の安定版では Windows が署名しない MSIX を Microsoft Store へ提出する。`release/X.Y.Z` の Pre-release では Windows (NSIS) も出す |
-| `develop` 向け pull request の `opened` と `synchronize`。既定ブランチの `schedule`（`0 16 * * *`、UTC）。`workflow_dispatch` | Browser regression（`.github/workflows/browser-regression.yml`） | パスでは絞らない。`npm ci`、`npx playwright install --with-deps chromium`、`npm run test:browser-regression`。失敗したときは `test-results/` を成果物にする。`main` 向けの pull request では動かない |
+| `main` または `release/**` への push | Release（`.github/workflows/release.yml`） | 版とブランチを検査したあと、`mcp_running_app` の `#[ignore]` 試験（Issue #672）を Ubuntu と Windows で `cargo test --test mcp_running_app -- --ignored` で回す。続けて環境 `release` の承認のあと、Ubuntu (deb) を GitHub Release へ公開する。`main` の安定版では Windows が署名しない MSIX を Microsoft Store へ提出する。`release/X.Y.Z` の Pre-release では Windows (NSIS) も出す |
+| `develop` 向け pull request の `opened` と `synchronize`。既定ブランチの `schedule`（`0 16 * * *`、UTC）。`workflow_dispatch` | Browser regression（`.github/workflows/browser-regression.yml`） | pull request では `npm ci`、`npx playwright install --with-deps chromium`、`npm run test:browser-regression` のみ。夜間の `schedule` と `workflow_dispatch` では、同じワークフローに Ubuntu と Windows の `mcp_running_app --ignored` ジョブ（Issue #672）も回す。失敗したときは `test-results/` を成果物にする。`main` 向けの pull request では動かない |
 
 `develop` への push だけでは CI は動かない。CI が動くのは `develop` と `main` 向けの pull request のときである。
 
@@ -342,7 +342,7 @@ CI は変更されたパスでジョブを分ける。ビルドの入力を足�
 | 夜間 | 同じワークフローが、既定ブランチ `develop` の `schedule`（cron `0 16 * * *`、UTC、日本時間 1:00）で回す。このファイルが `develop` に入るまでは動かない |
 | リリース前 | 「リリース前に回す検査」の自動を全部回す。手動の回帰も行う。緊急のリリースは手動の回帰だけ飛ばしてよい |
 
-`src-tauri/` を変えた作業の途中は、手元の OS で `cd src-tauri && cargo clippy --lib -- -D warnings && cargo test --lib --locked` を足す。`tests/mcp_running_app.rs` を含む全体の `cargo test --locked` は、PR 前の一回、リリース前、CI で回す。
+`src-tauri/` を変えた作業の途中は、手元の OS で `cd src-tauri && cargo clippy --lib -- -D warnings && cargo test --lib --locked` を足す。`tests/mcp_running_app.rs` のうち `#[ignore]` でない試験を含む `cargo test --locked` は、PR 前の一回、リリース前、pull request の CI で回す。Issue #672 で隔離した `#[ignore]` 付き GUI 試験（PR #570 由来の ignore も含む）は、夜間の Browser regression ワークフローと Release ワークフローで `cargo test --test mcp_running_app -- --ignored` を回す。
 
 差分が文書だけのときは、作業中も「PR 前の一回」も、フロントエンド向けの検査を理由なく求めない。該当する文書用の checker とリンク検査は、差分に合わせて回す。PR 本文では省略した「PR 前の一回」の項目を not-run と書く。
 
@@ -382,7 +382,7 @@ CI は変更されたパスでジョブを分ける。ビルドの入力を足�
 16. `npm audit --audit-level=high`
 17. `.github/workflows/ci.yml` の frontend ジョブにある `git diff --exit-code` を、同じパスで実行する（`how-to/manual/` の6ファイルを含む）
 
-`src-tauri/` を変えたときは、手元の OS の Clippy と `cargo test --locked` をこの 1 回に足す。
+`src-tauri/` を変えたときは、手元の OS の Clippy と、非 ignore の `cargo test --locked` をこの 1 回に足す。
 
 **リリース前に回す検査**
 
@@ -395,7 +395,7 @@ CI は変更されたパスでジョブを分ける。ビルドの入力を足�
    - `npm run check:schedule -- examples/regression/long.schedule.json`
    - `npm run check:schedule -- examples/regression/full.schedule.json`
    - `npm run check:members -- examples/regression/members.json`
-4. 手元の OS で `cd src-tauri && cargo clippy -- -D warnings` と `cargo test --locked`
+4. 手元の OS で `cd src-tauri && cargo clippy -- -D warnings` と `#[ignore]` でない試験を含む `cargo test --locked`。`mcp_running_app` の `#[ignore]` 試験は Release ワークフローで回る。手元で追試するときは `cargo test --locked --test mcp_running_app -- --ignored`（Linux は `xvfb-run -a`）
 
 手動の回帰は、緊急のリリースでは飛ばしてよい。
 
