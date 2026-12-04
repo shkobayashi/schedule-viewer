@@ -284,7 +284,7 @@ Cloud Agent は書き込み可能な環境になってからプロジェクト�
 
 lint の警告上限の正本は [package.json](../package.json) の `lint`（`--max-warnings`）である。jscpd の重複率の上限の正本は [scripts/check-architecture-warn.mjs](../scripts/check-architecture-warn.mjs) の `--threshold` である。カバレッジの閾値を下げるとき、警告上限を上げるとき、重複率の上限を上げるときは、理由を pull request に書く。
 
-Rust のカバレッジ閾値は置かない。Clippy と pull request 向けの `cargo test --locked --lib --test mcp_stdio_client` は、これまでどおり失敗にする。`tests/mcp_running_app.rs` は Issue #672 により pull request の Rust CI から外し、夜間と Release 前のジョブで `cargo test --test mcp_running_app` と `--ignored` を回す。手元の Linux で `mcp_running_app` を回すときは `xvfb-run -a` を使う。起動中アプリの統合試験は、リポジトリ直下で `TAURI_ENV_PLATFORM` を付けた `npm run dev` がポート 1420 で応答していること、1420 が空いていることを要する。試験用の Vite は `mcp_running_app.rs` が共有で起動し、試験バイナリの終了時に子プロセスごと片付ける。Windows では、GUI を起動する前に `RunningHarness` が利用者向けの名前付きパイプ（`\\.\pipe\{APP_IDENTIFIER}-{SID}`）へ `CreateFileW` で接続できるかだけを見る。接続できたら `schedule_diff` などのツールは送らず、その場で失敗する。手元では schedule-viewer を閉じてから `cargo test --locked --test mcp_running_app` を回す。`mcp_running_app` の第 2 プロセス試験は、ほかに同一ユーザーの `schedule-viewer`（実行ファイル名が `schedule-viewer` または `schedule-viewer.exe`。インストール先のパスは問わない）が動いていると、シグナルやツールを送らずその場で失敗する。許可するのは試験が起動した GUI とその子孫だけ（`pgrep -P` で木ごと列挙）である。Linux は `/proc/<pid>/status` の UID で所有者を区別し、同一 UID のときだけ `/proc/<pid>/exe` を読む。macOS は `proc_pidpath` でパスの basename を見る。他ユーザーのプロセスは無視する。同一ユーザーのプロセスで exe の確認に失敗したときは「ほかにいない」と見なさない。Windows は `tasklist` でイメージ名を列挙する。列挙自体に失敗したときも同様である。他プロセス検出の単体試験は、本物の schedule-viewer ではなく `sleep`（Windows では `timeout`）を `schedule-viewer` の名前でコピーして起動する。`RunningHarness` の破棄では試験が起動した GUI だけを終了させる。`--test-threads=1` で回す。`.cursor/mcp-e2e-run.py` は `cargo test --locked --test mcp_running_app` だけを実行する。
+Rust のカバレッジ閾値は置かない。Clippy と pull request 向けの `cargo test --locked --lib --test mcp_stdio_client` は、これまでどおり失敗にする。`tests/mcp_running_app.rs` は Issue #672 により pull request の Rust CI から外し、Release 前のジョブでは通過が期待できる `cargo test --test mcp_running_app` だけを回す。`#[ignore]` 付き 8 本は夜間の Browser regression ワークフロー（`schedule` と `workflow_dispatch`）で `--ignored` を付けて回す。手元の Linux で `mcp_running_app` を回すときは `xvfb-run -a` を使う。起動中アプリの統合試験は、リポジトリ直下で `TAURI_ENV_PLATFORM` を付けた `npm run dev` がポート 1420 で応答していること、1420 が空いていることを要する。試験用の Vite は `mcp_running_app.rs` が共有で起動し、試験バイナリの終了時に子プロセスごと片付ける。Windows では、起動のあいだ 1420 を LISTENING しているプロセスだけを `netstat` で拾い、`taskkill /PID … /T /F` で木ごと止める。プロセス終了時も同じ片付けを `atexit` で行う。Windows では、GUI を起動する前に `RunningHarness` が利用者向けの名前付きパイプ（`\\.\pipe\{APP_IDENTIFIER}-{SID}`）へ `CreateFileW` で接続できるかだけを見る。接続できたら `schedule_diff` などのツールは送らず、その場で失敗する。手元では schedule-viewer を閉じてから `cargo test --locked --test mcp_running_app` を回す。`mcp_running_app` の第 2 プロセス試験は、ほかに同一ユーザーの `schedule-viewer`（実行ファイル名が `schedule-viewer` または `schedule-viewer.exe`。インストール先のパスは問わない）が動いていると、シグナルやツールを送らずその場で失敗する。許可するのは試験が起動した GUI とその子孫だけ（`pgrep -P` で木ごと列挙）である。Linux は `/proc/<pid>/status` の UID で所有者を区別し、同一 UID のときだけ `/proc/<pid>/exe` を読む。macOS は `proc_pidpath` でパスの basename を見る。他ユーザーのプロセスは無視する。同一ユーザーのプロセスで exe の確認に失敗したときは「ほかにいない」と見なさない。Windows は `tasklist` でイメージ名を列挙する。列挙自体に失敗したときも同様である。他プロセス検出の単体試験は、本物の schedule-viewer ではなく `sleep`（Windows では `timeout`）を `schedule-viewer` の名前でコピーして起動する。`RunningHarness` の破棄では試験が起動した GUI だけを終了させる。`--test-threads=1` で回す。`.cursor/mcp-e2e-run.py` は `cargo test --locked --test mcp_running_app` だけを実行する。
 
 ## ブランチと CI
 
@@ -294,7 +294,7 @@ Rust のカバレッジ閾値は置かない。Clippy と pull request 向けの
 | --- | --- | --- |
 | `develop`、`main` 向けの pull request | CI（`.github/workflows/ci.yml`） | 変更パスに応じてフロント、Rust、操作マニュアルのサイトビルド、`agentdocs` を分け、集約ジョブ `ci` で結果をまとめる。Rust は `cargo test --locked --lib --test mcp_stdio_client` のみ（`mcp_running_app` は夜間・Release。Issue #672） |
 | `main` への push（操作マニュアルとサイトビルドの入力） | Pages（`.github/workflows/pages.yml`） | `npm run build:manual-site` のあと GitHub Pages へ公開。URL は https://shkobayashi.github.io/schedule-viewer/ 。`workflow_dispatch` でも動く |
-| `main` または `release/**` への push | Release（`.github/workflows/release.yml`） | 版とブランチを検査したあと、Ubuntu と Windows で `tests/mcp_running_app.rs` 全体を回す（`cargo test --test mcp_running_app` と `--ignored`。Issue #672）。続けて環境 `release` の承認のあと、Ubuntu (deb) を GitHub Release へ公開する。`main` の安定版では Windows が署名しない MSIX を Microsoft Store へ提出する。`release/X.Y.Z` の Pre-release では Windows (NSIS) も出す |
+| `main` または `release/**` への push | Release（`.github/workflows/release.yml`） | 版とブランチを検査したあと、Ubuntu と Windows で `tests/mcp_running_app.rs` の通過が期待できる試験だけを回す（`cargo test --test mcp_running_app`。`#[ignore]` は夜間。Issue #672）。続けて環境 `release` の承認のあと、Ubuntu (deb) を GitHub Release へ公開する。`main` の安定版では Windows が署名しない MSIX を Microsoft Store へ提出する。`release/X.Y.Z` の Pre-release では Windows (NSIS) も出す |
 | `develop` 向け pull request の `opened` と `synchronize`。既定ブランチの `schedule`（`0 16 * * *`、UTC）。`workflow_dispatch` | Browser regression（`.github/workflows/browser-regression.yml`） | pull request では `npm ci`、`npx playwright install --with-deps chromium`、`npm run test:browser-regression` のみ。夜間の `schedule` と `workflow_dispatch` では、同じワークフローに Ubuntu と Windows の `mcp_running_app` ジョブ（Issue #672）も回す。失敗したときは `test-results/` を成果物にする。`main` 向けの pull request では動かない |
 
 `develop` への push だけでは CI は動かない。CI が動くのは `develop` と `main` 向けの pull request のときである。
@@ -339,10 +339,10 @@ CI は変更されたパスでジョブを分ける。ビルドの入力を足�
 | 子 Issue の PR（feature ブランチ向け） | 作業中は、触ったテストと `npm run check:regression-coverage`。PR を出す前に 1 回だけ「PR 前の一回」 |
 | `e2e/browser-regression/` を触る Issue の作業中 | 触った spec だけ `npx playwright test -c e2e/browser-regression/playwright.config.ts <spec>`。全 spec を繰り返し回さない |
 | develop へのマージ前 | `.github/workflows/browser-regression.yml` が、base が `develop` の pull request の `opened` と `synchronize` で `npm run test:browser-regression` を 1 回回す。手元では同じコミットで繰り返さない |
-| 夜間 | 同じワークフローが、既定ブランチ `develop` の `schedule`（cron `0 16 * * *`、UTC、日本時間 1:00）で回す。このファイルが `develop` に入るまでは動かない |
+| 夜間 | 同じワークフローが、既定ブランチ `develop` の `schedule`（cron `0 16 * * *`、UTC、日本時間 1:00）で回す。このとき `mcp_running_app` は通常のあと `--ignored` も回す。このファイルが `develop` に入るまでは動かない |
 | リリース前 | 「リリース前に回す検査」の自動を全部回す。手動の回帰も行う。緊急のリリースは手動の回帰だけ飛ばしてよい |
 
-`src-tauri/` を変えた作業の途中は、手元の OS で `cd src-tauri && cargo clippy --lib -- -D warnings && cargo test --lib --locked` を足す。pull request の CI では `cargo test --locked --lib --test mcp_stdio_client` のみ（`mcp_running_app` は含めない。Issue #672）。`tests/mcp_running_app.rs` 全体（続けて `--ignored`）は、夜間の Browser regression ワークフローと Release ワークフロー、およびリリース前の手順で回す。
+`src-tauri/` を変えた作業の途中は、手元の OS で `cd src-tauri && cargo clippy --lib -- -D warnings && cargo test --lib --locked` を足す。pull request の CI では `cargo test --locked --lib --test mcp_stdio_client` のみ（`mcp_running_app` は含めない。Issue #672）。`tests/mcp_running_app.rs` の通過が期待できる試験は Release ワークフローとリリース前の手順で回す。続けて `--ignored` する 8 本は夜間の Browser regression ワークフローだけで回す。
 
 差分が文書だけのときは、作業中も「PR 前の一回」も、フロントエンド向けの検査を理由なく求めない。該当する文書用の checker とリンク検査は、差分に合わせて回す。PR 本文では省略した「PR 前の一回」の項目を not-run と書く。
 
@@ -395,7 +395,7 @@ CI は変更されたパスでジョブを分ける。ビルドの入力を足�
    - `npm run check:schedule -- examples/regression/long.schedule.json`
    - `npm run check:schedule -- examples/regression/full.schedule.json`
    - `npm run check:members -- examples/regression/members.json`
-4. 手元の OS で `cd src-tauri && cargo clippy -- -D warnings` と `cargo test --locked --lib --test mcp_stdio_client`。`mcp_running_app` は Release ワークフローと夜間ジョブで回る（Issue #672）。手元で追試するときは `cargo test --locked --test mcp_running_app` のあと `--ignored`（Linux は `xvfb-run -a`）
+4. 手元の OS で `cd src-tauri && cargo clippy -- -D warnings` と `cargo test --locked --lib --test mcp_stdio_client`。`mcp_running_app` の通常試験は Release ワークフローで回る（Issue #672）。`#[ignore]` 8 本は夜間ジョブで `--ignored` として回る。手元で追試するときは `cargo test --locked --test mcp_running_app` のあと `--ignored`（Linux は `xvfb-run -a`）
 
 手動の回帰は、緊急のリリースでは飛ばしてよい。
 
