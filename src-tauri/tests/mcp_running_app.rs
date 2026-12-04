@@ -154,7 +154,7 @@ fn gui_stderr_line_matches_harness_trace(line: &str) -> bool {
         && (line.contains("h5_")
             || line.contains("h6_")
             || line.contains("h605_")
-            || line.contains("h4_startup"))
+            || line.contains("h4_"))
 }
 
 fn flush_gui_harness_stderr_to_test_output(
@@ -180,7 +180,7 @@ fn flush_gui_harness_stderr_to_test_output(
     if matched == 0 {
         mcp_harness_log(
             test_label,
-            &format!("gui_stderr_forward ({reason}): (no h5/h6/h605/h4_startup lines yet)"),
+            &format!("gui_stderr_forward ({reason}): (no h5/h6/h605/h4_ lines yet)"),
         );
     }
 }
@@ -737,9 +737,10 @@ enum ExeInspection {
 
 #[cfg(unix)]
 fn unix_pid_alive(pid: u32) -> bool {
-    unsafe {
-        libc::kill(pid as i32, 0) == 0 || *libc::__errno_location() == libc::EPERM
+    if unsafe { libc::kill(pid as i32, 0) } == 0 {
+        return true;
     }
+    std::io::Error::last_os_error().raw_os_error() == Some(libc::EPERM)
 }
 
 #[cfg(unix)]
@@ -824,7 +825,9 @@ fn inspect_schedule_viewer_image(pid: u32, me: u32) -> Result<ExeInspection, Str
             if !unix_pid_alive(pid) {
                 return Ok(ExeInspection::NoSuchProcess);
             }
-            let errno = unsafe { *libc::__errno_location() };
+            let errno = std::io::Error::last_os_error()
+                .raw_os_error()
+                .unwrap_or(-1);
             return Ok(ExeInspection::InspectFailed(format!(
                 "proc_pidpath({pid}) failed (errno {errno})"
             )));
@@ -1787,7 +1790,10 @@ fn format_decoy_pid_probe_row(pid: u32, marker: &str) -> String {
     {
         let me = current_euid();
         let owner = unix_proc_owner_uid(pid).ok().flatten();
+        #[cfg(target_os = "linux")]
         let ppid = linux_proc_ppid(pid);
+        #[cfg(not(target_os = "linux"))]
+        let ppid: Option<u32> = None;
         let alive = unix_pid_alive(pid);
         let listed = schedule_viewer_pids()
             .map(|pids| pids.contains(&pid))
@@ -2456,7 +2462,7 @@ impl RunningHarness {
             );
             return Err(e);
         }
-        let mut last_probe;
+        let mut last_probe = String::new();
         loop {
             let out = self.run_screen(&["--screen", "current_schedule"], None, None);
             last_probe = summarize_current_schedule_probe(&out);

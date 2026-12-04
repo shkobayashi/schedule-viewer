@@ -36,6 +36,7 @@ import type { ScheduleFilterViewState } from "../model/scheduleFilterPersistence
 import { releaseScheduleFilterViaTauri } from "../model/scheduleFilterFile";
 import { useSchedulePeerNotice } from "./useSchedulePeerNotice";
 import { finalizeWindowClose } from "./useWindowSession";
+import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import {
   acceptApplicationQuitViaTauri,
@@ -922,12 +923,22 @@ export function useScheduleFile({
     if (!isTauri()) return;
     let unlisten: (() => void) | undefined;
     let cancelled = false;
+    function traceCloseRequested(branch: string, preventDefault: boolean) {
+      const label = getCurrentWindow().label;
+      void invoke("mcp_harness_gui_trace", {
+        label,
+        phase: "close_requested",
+        detail: `window=${label} preventDefault=${preventDefault} branch=${branch}`,
+      }).catch(() => {});
+    }
+
     void getCurrentWindow()
       .onCloseRequested(async (event) => {
         if (allowCloseRef.current) return;
         if (applicationUpdatingRef.current) return;
         if (!filePathRef.current) {
           if (isDirtyRef.current && quitDiscardedRef.current) {
+            traceCloseRequested("no_path_quit_discard", true);
             event.preventDefault();
             try {
               await clearLastSchedulePathViaTauri();
@@ -947,11 +958,16 @@ export function useScheduleFile({
             return;
           }
           if (isDirtyRef.current) {
+            traceCloseRequested("no_path_dirty_prompt", true);
             event.preventDefault();
             setClosePromptOpen(true);
             return;
           }
-          if (!startup.startupSettledRef.current) return;
+          if (!startup.startupSettledRef.current) {
+            traceCloseRequested("no_path_startup_unsettled", false);
+            return;
+          }
+          traceCloseRequested("no_path", true);
           event.preventDefault();
           try {
             await clearLastSchedulePathViaTauri();
@@ -969,6 +985,7 @@ export function useScheduleFile({
           }
           return;
         }
+        traceCloseRequested("recovery", true);
         event.preventDefault();
         try {
           const action = await recoveryCloseActionViaTauri(isDirtyRef.current);
