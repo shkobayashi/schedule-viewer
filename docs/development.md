@@ -420,7 +420,7 @@ develop が進むたび、`.github/workflows/sync-diag-mcp-running-app.yml` が 
 
 同期の push と衝突時の Issue コメントには、リポジトリ secret `DIAG_BRANCH_TOKEN`（fine-grained PAT）を使う。権限は Contents の読み書き、Issues の読み書き、Workflows の読み書きである。develop 側のワークフロー変更をマージコミットに載せると push に Workflows 権限が要る。`GITHUB_TOKEN` は使わない（Actions 一般権限が読み取りのみのため書き込みや Issue コメントができない）。有効期間は 90 日とし、切れる前に Issue #672 に更新を書く。
 
-夜間の Browser regression（`schedule` と `workflow_dispatch`）では、`mcp-running-app` ジョブが ref 行列で `develop` と `diag/mcp-running-app`、OS 行列で Ubuntu と Windows の計 4 本を回す。手順の定義は develop 上のワークフローファイル、テストされるコードは行列の ref である。pull request では `mcp-running-app` は動かない。
+夜間の Browser regression（`schedule` と `workflow_dispatch`）では、`mcp-running-app` ジョブが ref 行列で `develop` と `diag/mcp-running-app`、OS 行列で Ubuntu と Windows の計 4 本を回す。手順の定義は develop 上のワークフローファイル、テストされるコードは行列の ref である。`diag/mcp-running-app` のセルでは Actions の npm キャッシュを使わない。調査ブランチ側の実行がキャッシュを書き換え、develop の行列が同じキャッシュを復元しないようにするためである。pull request では `mcp-running-app` は動かない。
 
 #672 が終わったら、このブランチ用 ruleset、同期ワークフロー、行列の片方、`DIAG_BRANCH_TOKEN` を外してからブランチを削除する。
 
