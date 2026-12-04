@@ -737,9 +737,10 @@ enum ExeInspection {
 
 #[cfg(unix)]
 fn unix_pid_alive(pid: u32) -> bool {
-    unsafe {
-        libc::kill(pid as i32, 0) == 0 || *libc::__errno_location() == libc::EPERM
+    if unsafe { libc::kill(pid as i32, 0) } == 0 {
+        return true;
     }
+    std::io::Error::last_os_error().raw_os_error() == Some(libc::EPERM)
 }
 
 #[cfg(unix)]
@@ -824,7 +825,9 @@ fn inspect_schedule_viewer_image(pid: u32, me: u32) -> Result<ExeInspection, Str
             if !unix_pid_alive(pid) {
                 return Ok(ExeInspection::NoSuchProcess);
             }
-            let errno = unsafe { *libc::__errno_location() };
+            let errno = std::io::Error::last_os_error()
+                .raw_os_error()
+                .unwrap_or(-1);
             return Ok(ExeInspection::InspectFailed(format!(
                 "proc_pidpath({pid}) failed (errno {errno})"
             )));
@@ -1787,7 +1790,10 @@ fn format_decoy_pid_probe_row(pid: u32, marker: &str) -> String {
     {
         let me = current_euid();
         let owner = unix_proc_owner_uid(pid).ok().flatten();
+        #[cfg(target_os = "linux")]
         let ppid = linux_proc_ppid(pid);
+        #[cfg(not(target_os = "linux"))]
+        let ppid: Option<u32> = None;
         let alive = unix_pid_alive(pid);
         let listed = schedule_viewer_pids()
             .map(|pids| pids.contains(&pid))
