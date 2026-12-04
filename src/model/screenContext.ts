@@ -59,6 +59,7 @@ import {
   type FilteredTaskRef,
 } from "./rows";
 import { hasTaskTodos } from "./taskTodos";
+import { filterTimelineBodyGuideLineMilestones } from "./timelineBodyGuideMilestones";
 import {
   NO_MILESTONE_FILTER,
   UNASSIGNED_FILTER,
@@ -185,10 +186,20 @@ export type McpViewExplanation = {
   baseCollapsed: McpCollapsedEntry[];
 };
 
+export type McpMilestoneGuideLine = {
+  id: ScheduleId;
+  name: string;
+  date: string;
+  groupId: ScheduleId;
+  groupName?: string;
+  drawn: boolean;
+};
+
 export type McpViewForReadTools = {
   collapsed: McpCollapsedEntry[];
   visible?: McpViewVisible;
   explanation?: McpViewExplanation;
+  milestoneGuideLines: McpMilestoneGuideLine[];
   displayScale: {
     preference: DisplayScalePreference;
     effective: number;
@@ -219,6 +230,8 @@ export type McpViewForReadToolsInput = {
   outline?: OutlineRoot | undefined;
   milestoneGroups?: readonly MilestoneGroup[];
   milestones?: readonly Milestone[];
+  milestoneGuideLineIds?: ReadonlySet<ScheduleId>;
+  milestoneGuideCenterYById?: ReadonlyMap<ScheduleId, number>;
   viewport?: McpViewportForReadTools;
 };
 
@@ -353,6 +366,48 @@ function collectCollapsedInDocumentOrder(
   return out;
 }
 
+function buildMilestoneGuideLinesForMcp(
+  input: Pick<
+    McpViewForReadToolsInput,
+    | "milestoneGuideLineIds"
+    | "milestoneGuideCenterYById"
+    | "milestones"
+    | "milestoneGroups"
+  >,
+): McpMilestoneGuideLine[] {
+  const milestones = input.milestones ?? [];
+  const guideLineIds = input.milestoneGuideLineIds ?? new Set<ScheduleId>();
+  const centerYById =
+    input.milestoneGuideCenterYById ?? new Map<ScheduleId, number>();
+  const groupsById = new Map(
+    (input.milestoneGroups ?? []).map((group) => [group.id, group.name]),
+  );
+  const drawnIds = new Set(
+    filterTimelineBodyGuideLineMilestones({
+      milestones,
+      milestoneGuideLineIds: guideLineIds,
+      milestoneCenterYById: centerYById,
+    }).map((milestone) => milestone.id),
+  );
+  const out: McpMilestoneGuideLine[] = [];
+  for (const milestone of milestones) {
+    if (!guideLineIds.has(milestone.id)) continue;
+    const entry: McpMilestoneGuideLine = {
+      id: milestone.id,
+      name: milestone.name ?? "",
+      date: milestone.date,
+      groupId: milestone.groupId,
+      drawn: drawnIds.has(milestone.id),
+    };
+    const groupName = groupsById.get(milestone.groupId);
+    if (groupName !== undefined) {
+      entry.groupName = groupName;
+    }
+    out.push(entry);
+  }
+  return out;
+}
+
 export function defaultMcpViewForReadToolsInput(
   categories: Category[],
   outline?: OutlineRoot | undefined,
@@ -369,6 +424,8 @@ export function defaultMcpViewForReadToolsInput(
     calendar: null,
     categories,
     outline,
+    milestoneGuideLineIds: new Set(),
+    milestoneGuideCenterYById: new Map(),
   };
 }
 
@@ -436,6 +493,7 @@ export function buildMcpViewForReadTools(
     ...(input.viewport != null
       ? { visible: buildMcpViewVisible(input.viewport) }
       : {}),
+    milestoneGuideLines: buildMilestoneGuideLinesForMcp(input),
     displayScale: {
       preference: input.displayScalePreference,
       effective: input.effectiveUiScale,

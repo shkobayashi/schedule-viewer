@@ -213,6 +213,7 @@
 | MX-O-134 | UI | 文字の貼り付け | 自動済み | 自動:src/components/searchErrorKeys.dom.test.tsx#cuts copies pastes and selects all in the name field |
 | MX-O-135 | UI | すべて選択 | 自動済み | 自動:src/components/searchErrorKeys.dom.test.tsx#cuts copies pastes and selects all in the name field |
 | MX-O-136 | UI | すべて選択 | 自動済み | 自動:src/components/searchErrorKeys.dom.test.tsx#cuts copies pastes and selects all in the name field |
+| MX-O-137 | 計算 | マイルストンの縦の点線を読む | 自動済み | 自動:src/model/screenContext.test.ts#lists only milestones whose vertical guide line is on |
 
 ## MCP
 
