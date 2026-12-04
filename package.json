@@ -43,20 +43,20 @@
     "postinstall": "node scripts/ensure-tauri-cli-native.mjs"
   },
   "optionalDependencies": {
-    "@tauri-apps/cli-darwin-arm64": "2.12.4",
-    "@tauri-apps/cli-darwin-x64": "2.12.4",
-    "@tauri-apps/cli-linux-arm-gnueabihf": "2.12.4",
-    "@tauri-apps/cli-linux-arm64-gnu": "2.12.4",
-    "@tauri-apps/cli-linux-arm64-musl": "2.12.4",
-    "@tauri-apps/cli-linux-riscv64-gnu": "2.12.4",
-    "@tauri-apps/cli-linux-x64-gnu": "2.12.4",
-    "@tauri-apps/cli-linux-x64-musl": "2.12.4",
-    "@tauri-apps/cli-win32-arm64-msvc": "2.12.4",
-    "@tauri-apps/cli-win32-ia32-msvc": "2.12.4",
-    "@tauri-apps/cli-win32-x64-msvc": "2.12.4"
+    "@tauri-apps/cli-darwin-arm64": "2.13.0",
+    "@tauri-apps/cli-darwin-x64": "2.13.0",
+    "@tauri-apps/cli-linux-arm-gnueabihf": "2.13.0",
+    "@tauri-apps/cli-linux-arm64-gnu": "2.13.0",
+    "@tauri-apps/cli-linux-arm64-musl": "2.13.0",
+    "@tauri-apps/cli-linux-riscv64-gnu": "2.13.0",
+    "@tauri-apps/cli-linux-x64-gnu": "2.13.0",
+    "@tauri-apps/cli-linux-x64-musl": "2.13.0",
+    "@tauri-apps/cli-win32-arm64-msvc": "2.13.0",
+    "@tauri-apps/cli-win32-ia32-msvc": "2.13.0",
+    "@tauri-apps/cli-win32-x64-msvc": "2.13.0"
   },
   "dependencies": {
-    "@tauri-apps/api": "2.12.4",
+    "@tauri-apps/api": "2.13.0",
     "@tauri-apps/plugin-opener": "^2.7.2",
     "@tauri-apps/plugin-process": "^2.4.0",
     "@tauri-apps/plugin-updater": "^2.14.1",
@@ -71,7 +71,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@tauri-apps/cli": "2.12.4",
+    "@tauri-apps/cli": "2.13.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
