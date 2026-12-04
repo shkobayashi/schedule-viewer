@@ -40,7 +40,10 @@ import {
 } from "../model/excelExportColumns";
 import { installJsonSkills, uninstallJsonSkills } from "../model/jsonSkills";
 import { writeAutoUpdateEnabled } from "../model/autoUpdate";
-import type { ReplaceScheduleDocumentResult } from "../model/replaceSchedule";
+import {
+  editPlanDocumentRejectMessage,
+  type ReplaceScheduleDocumentResult,
+} from "../model/replaceSchedule";
 import type { ExplanationOverlayState } from "../model/explainOverlay";
 import { loadScheduleDiffText } from "../model/scheduleDiffLoad";
 import { capReplaceScheduleDiffText } from "../model/replaceSchedule";
@@ -157,7 +160,10 @@ export function useMcpActionExecutor(
       applyEditPlan: async (document, movedTo) => {
         const replaceResult = input.replaceScheduleDocument(document);
         if (replaceResult.outcome === "rejected") {
-          return { ok: false, message: "画面の操作が途中なので、実行できません。" };
+          return {
+            ok: false,
+            message: editPlanDocumentRejectMessage(),
+          };
         }
         if (replaceResult.outcome === "unchanged") {
           return { ok: true, text: "計画は変わりませんでした。" };
