@@ -295,7 +295,7 @@ Rust のカバレッジ閾値は置かない。Clippy と pull request 向けの
 | `develop`、`main` 向けの pull request | CI（`.github/workflows/ci.yml`） | 変更パスに応じてフロント、Rust、操作マニュアルのサイトビルド、`agentdocs` を分け、集約ジョブ `ci` で結果をまとめる。Rust は `cargo test --locked --lib --test mcp_stdio_client` のみ（`mcp_running_app` は夜間・Release。Issue #672） |
 | `main` への push（操作マニュアルとサイトビルドの入力） | Pages（`.github/workflows/pages.yml`） | `npm run build:manual-site` のあと GitHub Pages へ公開。URL は https://shkobayashi.github.io/schedule-viewer/ 。`workflow_dispatch` でも動く |
 | `main` または `release/**` への push | Release（`.github/workflows/release.yml`） | 版とブランチを検査したあと、Ubuntu と Windows で `tests/mcp_running_app.rs` の通過が期待できる試験だけを回す（`cargo test --test mcp_running_app`。`#[ignore]` は夜間。Issue #672）。続けて環境 `release` の承認のあと、Ubuntu (deb) を GitHub Release へ公開する。`main` の安定版では Windows が署名しない MSIX を Microsoft Store へ提出する。`release/X.Y.Z` の Pre-release では Windows (NSIS) も出す |
-| `develop` 向け pull request の `opened` と `synchronize`。既定ブランチの `schedule`（`0 16 * * *`、UTC）。`workflow_dispatch` | Browser regression（`.github/workflows/browser-regression.yml`） | pull request では `npm ci`、`npx playwright install --with-deps chromium`、`npm run test:browser-regression` のみ。夜間の `schedule` と `workflow_dispatch` では、同じワークフローに Ubuntu と Windows の `mcp_running_app` ジョブ（Issue #672）も回す。失敗したときは `test-results/` を成果物にする。`main` 向けの pull request では動かない |
+| `develop` 向け pull request の `opened` と `synchronize`。既定ブランチの `schedule`（`0 16 * * *`、UTC）。`workflow_dispatch` | Browser regression（`.github/workflows/browser-regression.yml`） | pull request では `npm ci`、`npx playwright install --with-deps chromium`、`npm run test:browser-regression` のみ。夜間の `schedule` と `workflow_dispatch` では、同じワークフローに `develop` と調査ブランチ `diag/mcp-running-app`、それぞれ Ubuntu と Windows の `mcp_running_app` ジョブ（計 4 本。Issue #672）も回す。失敗したときは `test-results/` を成果物にする。`main` 向けの pull request では動かない |
 
 `develop` への push だけでは CI は動かない。CI が動くのは `develop` と `main` 向けの pull request のときである。
 
@@ -411,6 +411,18 @@ v2.0.0 安定版の出荷後（[PR #638](https://github.com/shkobayashi/schedule
 2.0 を 1.x と並行して進めるときに使った `next` ブランチは廃止する。当時の手順（`next` の切り方、`develop` との取り込み、2.0 の出荷）は git 履歴と [PLANNING.md](PLANNING.md) に残る。いまは [cut-release](../.cursor/skills/cut-release/SKILL.md) の通常手順どおり、`develop` から `release/X.Y.Z` を切って Pre-release と安定版を出す。
 
 将来、また 1.x の出荷と次メジャーの開発を分けるときは、廃止前の `development.md` と cut-release の「1.x と次のメジャー」節を履歴から参照し、統合ブランチを足して CI の対象ブランチを広げる。
+
+#### Issue #672 向けの調査ブランチ（一時的）
+
+`mcp_running_app` の不安定な失敗の原因調べは、製品の統合先ではなく長く使う調査用ブランチ `diag/mcp-running-app` で行う。develop の先頭から切り、診断ログや失敗時の採取はこのブランチにだけ入れる。原因がログで支持された直しだけを、いつもどおり `feature-<Issue番号>-<短い名>` から develop 向け pull request で戻す。調査ブランチを develop へマージしない。
+
+develop が進むたび、`.github/workflows/sync-diag-mcp-running-app.yml` が `diag/mcp-running-app` へ `origin/develop` をマージコミットで取り込む（rebase も force push もしない）。すでに含んでいれば何もしない。衝突したときは push せずジョブを失敗させ、Issue #672 に衝突したパスと develop の SHA をコメントする。人がローカルで merge して直し、調査ブランチへ直接 push する。
+
+同期の push と衝突時の Issue コメントには、リポジトリ secret `DIAG_BRANCH_TOKEN`（fine-grained PAT）を使う。権限は Contents の読み書き、Issues の読み書き、Workflows の読み書きである。develop 側のワークフロー変更をマージコミットに載せると push に Workflows 権限が要る。`GITHUB_TOKEN` は使わない（Actions 一般権限が読み取りのみのため書き込みや Issue コメントができない）。有効期間は 90 日とし、切れる前に Issue #672 に更新を書く。
+
+夜間の Browser regression（`schedule` と `workflow_dispatch`）では、`mcp-running-app` ジョブが ref 行列で `develop` と `diag/mcp-running-app`、OS 行列で Ubuntu と Windows の計 4 本を回す。手順の定義は develop 上のワークフローファイル、テストされるコードは行列の ref である。`diag/mcp-running-app` のセルでは Actions の npm キャッシュを使わない。調査ブランチ側の実行がキャッシュを書き換え、develop の行列が同じキャッシュを復元しないようにするためである。pull request では `mcp-running-app` は動かない。
+
+#672 が終わったら、このブランチ用 ruleset、同期ワークフロー、行列の片方、`DIAG_BRANCH_TOKEN` を外してからブランチを削除する。
 
 #### 2.0 を出したあとの 1.x
 
