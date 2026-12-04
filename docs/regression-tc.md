@@ -4,7 +4,7 @@
 
 許可する `自動化予定:#` の Issue 番号は #541 だけである。検査は `scripts/check-regression-coverage.ts` が付録・対応表・手順の「扱い」を見る。一覧を変えるときは同じ変更でこの冒頭と検査を揃える。
 
-`#541` は次の三つを分ける。**Windows CI 待ち**（切替候補 6 行）: 付録 `TC-MCP-425c`、`TC-MCP-01c`、`TC-WIN-01f`、対応表 `MX-O-26`、`MX-O-29`、`MX-T-16`。`TC-WIN-01e` は Issue #672 の `#[ignore]` のため切替候補から外す。試験本文でその行の期待を断言できたものだけである。`TC-FILE-10` は初回 workspace 読み取りだけを見ており、切替候補に含めない。**未解決の観測**: `mcp_running_app.rs` の `#[ignore]` 8 本（PR #570 別報告）。**`TC-FILE-10` の残り**: 前面化の読み直し・再起動後の拡張名。Windows が緑でも ignore と `TC-FILE-10` の残りは自動済みにしない。
+`#541` は次の三つを分ける。**Windows CI 待ち**（切替候補 7 行）: 付録 `TC-MCP-425c`、`TC-MCP-01c`、`TC-WIN-01e`、`TC-WIN-01f`、対応表 `MX-O-26`、`MX-O-29`、`MX-T-16`。試験本文でその行の期待を断言できたものだけである。`TC-FILE-10` は初回 workspace 読み取りだけを見ており、切替候補に含めない。**未解決の観測**: `mcp_running_app.rs` の `#[ignore]` 8 本（PR #570 別報告）。**`TC-FILE-10` の残り**: 前面化の読み直し・再起動後の拡張名。Windows の pull request CI が緑でも ignore と `TC-FILE-10` の残りは自動済みにしない。`mcp_running_app.rs` 全体は Issue #672 で pull request の Rust CI から外し、夜間と Release 前に回す（本表の `自動:src-tauri/tests/mcp_running_app.rs#…` は夜間・Release 向け）。
 
 `#543`。**Windows CI 待ちは解消**: PR #599 の CI run 43991241509 で Windows の `cargo test --locked`（`mcp_running_app` 42 passed、8 ignored）が通り、上記 `mcp_running_app.rs` 待ち 13 付録行と対応表 20 行から `自動化予定:#543` を外した。**残り**: 上記 ignore 8 本と `TC-FILE-10` の前面化・再起動（#541 の一覧にも入れない）。付録 `TC-MCP-01`、`TC-MCP-01i`、`TC-MCP-02` は手動のままが残るため一部自動のままである。
 
@@ -127,7 +127,7 @@
 | TC-WIN-01b | WIN-01 | 同上 | ⌘/Ctrl+Shift+O で選ぶ | 同上。ブラウザ版ではブラウザのショートカットになる | 手動のまま | 手動のまま:デスクトップ版の ⌘/Ctrl+Shift+O は、起動中の窓へ新しいウィンドウを開く操作として送らない。 |
 | TC-WIN-01c | WIN-01 | 未保存の編集がある | 「新しいウィンドウで開く」 | 破棄の確認は出ず、新しいウィンドウだけ開く | 一部自動 | 自動:src-tauri/tests/mcp_running_app.rs#open_new_window_while_main_is_dirty_keeps_the_edited_date_and_adds_a_window。手動のまま:☰ の「新しいウィンドウで開く」でファイルダイアログから選ぶ操作は試験が行わない。自動化予定:#541 |
 | TC-WIN-01d | WIN-01 | 起動済み。検証済みの JSON がある | 「新しいウィンドウで開く」で選ぶ | 元のウィンドウは残り、新しいウィンドウに開く。アプリは終了しない | 一部自動 | 自動:src-tauri/tests/mcp_running_app.rs#open_new_window_keeps_process_alive_and_both_windows_return_current_schedule。手動のまま:☰ の「新しいウィンドウで開く」でファイルダイアログから選ぶ操作は試験が行わない。自動化予定:#541 |
-| TC-WIN-01e | WIN-01, SYNC-03 | 2 ウィンドウ。追加した側だけ残して終了 | 起動する | 記録どおり 1 枚だけ開く | 手動のまま | 手動のまま:Issue #672 別報告（`mcp_running_app` の `close_window_on_main_then_restart_opens_only_schedule_2` は `#[ignore]`。夜間と Release 前の `--ignored`）。自動化予定:#541 |
+| TC-WIN-01e | WIN-01, SYNC-03 | 2 ウィンドウ。追加した側だけ残して終了 | 起動する | 記録どおり 1 枚だけ開く | 一部自動 | 自動:src-tauri/tests/mcp_running_app.rs#close_window_on_main_then_restart_opens_only_schedule_2。自動化予定:#541 |
 | TC-WIN-01f | WIN-01, SYNC-03 | 2 ウィンドウ。元の `main` を閉じ、追加側だけ残して終了 | 起動する | 空の `main` は一緒に開かず、残したウィンドウだけ開く | 一部自動 | 自動:src-tauri/tests/mcp_running_app.rs#startup_without_main_in_open_windows_opens_only_schedule_2。自動化予定:#541 |
 | TC-WIN-01g | WIN-01, MCP-01 | 別々のファイルを 2 ウィンドウで開き、それぞれ別のタスクを 1 件選んでから、返す側を前面にする | `selected_task` を呼ぶ | 前面の選択タスクが返る。背面の選択は返らない | 自動済み | 自動:src-tauri/src/window_session.rs#resolve_mcp_label_prefers_recorded_then_os_then_focus_order。自動:src-tauri/tests/mcp_running_app.rs#selected_task_with_no_selection_returns_null_and_unknown_window_is_specified_missing |
 | TC-WIN-01h | WIN-01, FILE-10 | デスクトップ版。設定ファイルと schemaVersion 6 のスケジュールを束ねた例がある | 「新しいウィンドウで開く」で設定ファイルを選ぶ。続けて schemaVersion 6 のスケジュール JSON を選ぶ | 元のウィンドウは残る。新しいウィンドウは設定ファイルの束縛で開き、メンバーとステータスとカレンダーと拡張がそのウィンドウだけに効く。履歴に設定ファイルだけが足り、スケジュールパスは足らない。もう一つの新しいウィンドウは schemaVersion 6 を移行して開き、未保存にならない | 手動のまま | 手動のまま:設定ファイルと schemaVersion 6 を「新しいウィンドウで開く」で選ぶ操作は、ファイルダイアログが要る。 |

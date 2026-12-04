@@ -13,7 +13,7 @@
    | 夜間 | 同じワークフローが、既定ブランチ `develop` の `schedule`（cron `0 16 * * *`、UTC、日本時間 1:00）で回す。このファイルが `develop` に入るまでは動かない |
    | リリース前 | 「リリース前に回す検査」の自動を全部回す。手動の回帰も行う。緊急のリリースは手動の回帰だけ飛ばしてよい |
 
-   `src-tauri/` を変えた作業の途中は、手元の OS で `cd src-tauri && cargo clippy --lib -- -D warnings && cargo test --lib --locked` を足す。`tests/mcp_running_app.rs` のうち `#[ignore]` でない試験を含む `cargo test --locked` は、PR 前の一回、リリース前、pull request の CI で回す。Issue #672 で隔離した `#[ignore]` 付き GUI 試験（PR #570 由来の ignore も含む）は、夜間の Browser regression ワークフローと Release ワークフローで `cargo test --test mcp_running_app -- --ignored` を回す。
+   `src-tauri/` を変えた作業の途中は、手元の OS で `cd src-tauri && cargo clippy --lib -- -D warnings && cargo test --lib --locked` を足す。pull request の CI では `cargo test --locked --lib --test mcp_stdio_client` のみ（`mcp_running_app` は含めない。Issue #672）。`tests/mcp_running_app.rs` 全体（続けて `--ignored`）は、夜間の Browser regression ワークフローと Release ワークフロー、およびリリース前の手順で回す。
 
    差分が文書だけのときは、作業中も「PR 前の一回」も、フロントエンド向けの検査を理由なく求めない。該当する文書用の checker とリンク検査は、差分に合わせて回す。PR 本文では省略した「PR 前の一回」の項目を not-run と書く。
 3a. 証拠としてスクリーンショットや撮影を使うときは、写っている範囲だけを主張する。比べる画像は同じ表示条件（日付範囲、スクロール、幅、開いているパネル）に揃える。UI で見えたことと MCP で届いたことは別の確かめ方にする。報告の head SHA は `git rev-parse` または GitHub で読み直してから書く。

@@ -4560,7 +4560,6 @@ fn current_schedule_object_without_probe(h: &RunningHarness, label: &str) -> Opt
 }
 
 #[test]
-#[ignore = "flaky on CI, see #672"]
 fn open_new_window_with_bad_workspace_keeps_sample_row_without_attached_file() {
     with_gui(|h| {
         let probe_schedule = h.work.join("bad-workspace-probe.schedule.json");
@@ -4633,7 +4632,6 @@ fn open_new_window_with_bad_workspace_keeps_sample_row_without_attached_file() {
 }
 
 #[test]
-#[ignore = "flaky on CI, see #672"]
 fn close_window_on_main_then_restart_opens_only_schedule_2() {
     with_gui(|h| {
         assert!(!h.mcp_call("close_window", json!({ "window": "main" })).is_error);

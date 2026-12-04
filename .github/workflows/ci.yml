@@ -134,14 +134,14 @@ jobs:
         run: sudo apt-get update && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y xvfb
       - run: cargo clippy -- -D warnings
         working-directory: src-tauri
-      - name: cargo test (Linux)
+      - name: cargo test (Linux, excluding mcp_running_app)
         if: matrix.os == 'ubuntu-latest'
         working-directory: src-tauri
-        run: xvfb-run -a cargo test --locked
-      - name: cargo test (Windows)
+        run: cargo test --locked --lib --test mcp_stdio_client
+      - name: cargo test (Windows, excluding mcp_running_app)
         if: matrix.os == 'windows-latest'
         working-directory: src-tauri
-        run: cargo test --locked
+        run: cargo test --locked --lib --test mcp_stdio_client
       - name: Install cargo-audit
         if: matrix.os == 'ubuntu-latest'
         uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2

@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  mcp-running-app-ignored:
+  mcp-running-app:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     strategy:
       fail-fast: false
@@ -69,14 +69,18 @@ jobs:
       - name: Install xvfb (Linux)
         if: matrix.os == 'ubuntu-latest'
         run: sudo apt-get update && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y xvfb
-      - name: cargo test mcp_running_app ignored (Linux)
+      - name: cargo test mcp_running_app (Linux)
         if: matrix.os == 'ubuntu-latest'
         working-directory: src-tauri
-        run: xvfb-run -a cargo test --locked --test mcp_running_app -- --ignored
-      - name: cargo test mcp_running_app ignored (Windows)
+        run: |
+          xvfb-run -a cargo test --locked --test mcp_running_app
+          xvfb-run -a cargo test --locked --test mcp_running_app -- --ignored
+      - name: cargo test mcp_running_app (Windows)
         if: matrix.os == 'windows-latest'
         working-directory: src-tauri
-        run: cargo test --locked --test mcp_running_app -- --ignored
+        run: |
+          cargo test --locked --test mcp_running_app
+          cargo test --locked --test mcp_running_app -- --ignored
 
   browser-regression:
     runs-on: ubuntu-latest
