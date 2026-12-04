@@ -213,8 +213,9 @@
 | MX-O-134 | UI | 文字の貼り付け | 自動済み | 自動:src/components/searchErrorKeys.dom.test.tsx#cuts copies pastes and selects all in the name field |
 | MX-O-135 | UI | すべて選択 | 自動済み | 自動:src/components/searchErrorKeys.dom.test.tsx#cuts copies pastes and selects all in the name field |
 | MX-O-136 | UI | すべて選択 | 自動済み | 自動:src/components/searchErrorKeys.dom.test.tsx#cuts copies pastes and selects all in the name field |
-| MX-O-137 | 計算 | 設定ファイルを保存 | 自動済み | 自動:src/model/workspaceSave.test.ts#refuses a sample schedule before any file list is built。自動:src/model/workspaceSave.test.ts#refuses a dirty schedule before any file list is built。自動:src/model/workspaceSave.test.ts#refuses a catalog draft before any file list is built。自動:src/model/workspaceSave.test.ts#refuses a different drive and names the role。自動:src/model/workspaceSave.test.ts#refuses a schedule target。自動:src/model/workspaceSave.test.ts#refuses a sibling whose bytes differ and names the file。自動:src/model/workspaceSave.test.ts#copies app-data catalogs to fixed sibling names。自動:src/model/workspaceSave.test.ts#points at files the bound window already uses and does not copy |
-| MX-O-138 | OS | 設定ファイルを保存 | 一部手動 | 自動:src-tauri/src/file_dialog_filters.rs#workspace_save_filters_are_json_only。手動のまま:OS の保存パネルで候補名と JSON だけの種類を見る操作は mock だけでは足りない。 |
+| MX-O-137 | 計算 | マイルストンの縦の点線を読む | 自動済み | 自動:src/model/screenContext.test.ts#lists only milestones whose vertical guide line is on |
+| MX-O-138 | 計算 | 設定ファイルを保存 | 自動済み | 自動:src/model/workspaceSave.test.ts#refuses a sample schedule before any file list is built。自動:src/model/workspaceSave.test.ts#refuses a dirty schedule before any file list is built。自動:src/model/workspaceSave.test.ts#refuses a catalog draft before any file list is built。自動:src/model/workspaceSave.test.ts#refuses a different drive and names the role。自動:src/model/workspaceSave.test.ts#refuses a schedule target。自動:src/model/workspaceSave.test.ts#refuses a sibling whose bytes differ and names the file。自動:src/model/workspaceSave.test.ts#copies app-data catalogs to fixed sibling names。自動:src/model/workspaceSave.test.ts#points at files the bound window already uses and does not copy |
+| MX-O-139 | OS | 設定ファイルを保存 | 一部手動 | 自動:src-tauri/src/file_dialog_filters.rs#workspace_save_filters_are_json_only。手動のまま:OS の保存パネルで候補名と JSON だけの種類を見る操作は mock だけでは足りない。 |
 
 ## MCP
 

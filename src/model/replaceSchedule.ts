@@ -1,5 +1,7 @@
 import type { DocumentSnapshot } from "./history";
 import {
+  MCP_OPERATION_STARTUP_NOT_SETTLED,
+  REPLACE_SCHEDULE_RECOVERY_DIALOG_OPEN,
   REPLACE_SCHEDULE_STARTUP_NOT_SETTLED,
   REPLACE_SCHEDULE_UI_BUSY,
 } from "./mcpOperationGate";
@@ -20,6 +22,7 @@ export type McpReplaceUiBlockingInput = import("./mcpOperationGate").McpUiBlocki
 
 export {
   assessMcpReplaceUiBlocking,
+  REPLACE_SCHEDULE_RECOVERY_DIALOG_OPEN,
   REPLACE_SCHEDULE_STARTUP_NOT_SETTLED,
   REPLACE_SCHEDULE_UI_BUSY,
 } from "./mcpOperationGate";
@@ -47,13 +50,36 @@ export type ReplaceScheduleGateResult =
 export function assessReplaceScheduleGate(
   input: ReplaceScheduleGateInput,
 ): ReplaceScheduleGateResult {
-  if (!input.startupSettled || input.startupRecoveryDialogOpen) {
+  if (!input.startupSettled) {
     return { ok: false, message: REPLACE_SCHEDULE_STARTUP_NOT_SETTLED };
+  }
+  if (input.startupRecoveryDialogOpen) {
+    return { ok: false, message: REPLACE_SCHEDULE_RECOVERY_DIALOG_OPEN };
   }
   if (input.uiBlocking) {
     return { ok: false, message: REPLACE_SCHEDULE_UI_BUSY };
   }
   return { ok: true };
+}
+
+export const REPLACE_SCHEDULE_REJECT_REASON = {
+  startupRecovery: "startup_recovery",
+} as const;
+
+export type ReplaceScheduleRejectReason =
+  (typeof REPLACE_SCHEDULE_REJECT_REASON)[keyof typeof REPLACE_SCHEDULE_REJECT_REASON];
+
+export function messageForReplaceScheduleDocumentReject(
+  result: Extract<ReplaceScheduleDocumentResult, { outcome: "rejected" }>,
+): string {
+  switch (result.reason) {
+    case REPLACE_SCHEDULE_REJECT_REASON.startupRecovery:
+      return REPLACE_SCHEDULE_STARTUP_NOT_SETTLED;
+  }
+}
+
+export function editPlanDocumentRejectMessage(): string {
+  return MCP_OPERATION_STARTUP_NOT_SETTLED;
 }
 
 export type ReplaceScheduleDocumentResult =
@@ -64,7 +90,7 @@ export type ReplaceScheduleDocumentResult =
       after: DocumentSnapshot;
     }
   | { outcome: "unchanged"; screenJson: string }
-  | { outcome: "rejected" };
+  | { outcome: "rejected"; reason: ReplaceScheduleRejectReason };
 
 export type ReplaceScheduleParseOk = {
   ok: true;

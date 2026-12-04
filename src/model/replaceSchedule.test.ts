@@ -3,6 +3,8 @@ import { MCP_SCREEN_CONTEXT_MAX_BYTES } from "./screenContext";
 import {
   REPLACE_SCHEDULE_DIFF_TOO_LARGE,
   REPLACE_SCHEDULE_INVALID_JSON,
+  REPLACE_SCHEDULE_REJECT_REASON,
+  REPLACE_SCHEDULE_RECOVERY_DIALOG_OPEN,
   REPLACE_SCHEDULE_STARTUP_NOT_SETTLED,
   REPLACE_SCHEDULE_TOO_LARGE,
   REPLACE_SCHEDULE_UI_BUSY,
@@ -10,10 +12,14 @@ import {
   assessReplaceScheduleGate,
   capReplaceScheduleDiffText,
   canonicalJsonEqual,
+  editPlanDocumentRejectMessage,
+  messageForReplaceScheduleDocumentReject,
   parseReplaceScheduleArguments,
   parseReplaceScheduleText,
   replaceScheduleByteLength,
 } from "./replaceSchedule";
+import { MCP_OPERATION_STARTUP_NOT_SETTLED } from "./mcpOperationGate";
+import { mcpToolErrorBody } from "./screenContext";
 import { MAX_SCHEDULE_BYTES, serializeScheduleDocument } from "./scheduleFile";
 
 const validScheduleJson = JSON.stringify({
@@ -98,6 +104,40 @@ describe("assessMcpReplaceUiBlocking", () => {
   });
 });
 
+describe("replaceScheduleDocument reject messages", () => {
+  it("maps startup_recovery to the startup recovery message for replace_schedule", () => {
+    expect(
+      messageForReplaceScheduleDocumentReject({
+        outcome: "rejected",
+        reason: REPLACE_SCHEDULE_REJECT_REASON.startupRecovery,
+      }),
+    ).toBe(REPLACE_SCHEDULE_STARTUP_NOT_SETTLED);
+    expect(
+      messageForReplaceScheduleDocumentReject({
+        outcome: "rejected",
+        reason: REPLACE_SCHEDULE_REJECT_REASON.startupRecovery,
+      }),
+    ).not.toBe(REPLACE_SCHEDULE_UI_BUSY);
+    const body = mcpToolErrorBody(
+      messageForReplaceScheduleDocumentReject({
+        outcome: "rejected",
+        reason: REPLACE_SCHEDULE_REJECT_REASON.startupRecovery,
+      }),
+    );
+    expect(body.isError).toBe(true);
+    const block = body.content[0];
+    expect(block?.type).toBe("text");
+    if (block?.type === "text") {
+      expect(block.text).toBe(REPLACE_SCHEDULE_STARTUP_NOT_SETTLED);
+    }
+  });
+
+  it("maps edit_plan document reject to execute startup wording", () => {
+    expect(editPlanDocumentRejectMessage()).toBe(MCP_OPERATION_STARTUP_NOT_SETTLED);
+    expect(editPlanDocumentRejectMessage()).not.toBe(REPLACE_SCHEDULE_UI_BUSY);
+  });
+});
+
 describe("assessReplaceScheduleGate", () => {
   it("rejects before startup recovery settles", () => {
     expect(
@@ -116,7 +156,7 @@ describe("assessReplaceScheduleGate", () => {
         startupRecoveryDialogOpen: true,
         uiBlocking: false,
       }),
-    ).toEqual({ ok: false, message: REPLACE_SCHEDULE_STARTUP_NOT_SETTLED });
+    ).toEqual({ ok: false, message: REPLACE_SCHEDULE_RECOVERY_DIALOG_OPEN });
   });
 
   it("rejects when UI is blocking even if startup settled", () => {

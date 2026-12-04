@@ -6,9 +6,9 @@ import { loadBaselineDiffsText } from "../model/baselineDiffsLoad";
 import { loadScheduleDiffText } from "../model/scheduleDiffLoad";
 import { assessReplaceScheduleLevelCount } from "../model/hierarchyLevelEdit";
 import {
-  REPLACE_SCHEDULE_UI_BUSY,
   assessReplaceScheduleGate,
   capReplaceScheduleDiffText,
+  messageForReplaceScheduleDocumentReject,
   parseReplaceScheduleArguments,
   type ReplaceScheduleDocumentResult,
 } from "../model/replaceSchedule";
@@ -310,7 +310,7 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
         await reply(
           payload.id,
           payload.generation,
-          mcpToolErrorBody(REPLACE_SCHEDULE_UI_BUSY),
+          mcpToolErrorBody(messageForReplaceScheduleDocumentReject(replaceResult)),
           true,
         );
         return;

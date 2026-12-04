@@ -3619,6 +3619,10 @@ function App() {
     colorSchemePreference,
     resolvedColorScheme,
     calendar: displayCalendar,
+    milestoneGuideLineIds,
+    milestoneGuideCenterYById: showScheduleBody
+      ? milestoneBandLayout.centerYById
+      : new Map(),
     getScheduleFilePath: scheduleFile.getFilePath,
     getCanonicalJson,
     scheduleCurrentJson: scheduleFile.currentJson,

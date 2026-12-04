@@ -206,7 +206,7 @@ npm run tauri:dev:fresh
 
 **テストと撮影** `applyFreshStartForRuntime`（Tauri では `dev_fresh_start_active`）が localStorage のリセット本体である。Vitest は `src/model/devFreshStart.test.ts`、Playwright 系は `clearScheduleViewerLocalStorageEvaluateSource` を `page.evaluate` から呼ぶ（例: `tsx scripts/capture-first-run-impl-screenshots.ts`）。
 
-FILE-08 のブラウザ版は、`npm run dev` で開き、Finder などから JSON をウィンドウへ落としても、ブラウザがそのファイルを開こうとしないことを見る。ウィンドウや Dock へのドロップは `npm run tauri dev` で手元の OS 上で見る。macOS と Linux の `fileAssociations` は `src-tauri/tauri.macos.conf.json` と `src-tauri/tauri.linux.conf.json` にあり、同じ OS で `npm run tauri build` すると Tauri がマージする。Windows は関連付けを登録しない。インストーラでの関連付けと、動いているあいだに OS がパスを渡さない件は、この Mac では見ない。
+FILE-08 のブラウザ版は、`npm run dev` で開き、Finder などから JSON をウィンドウへドロップしても、ブラウザがそのファイルを開こうとしないことを見る。ウィンドウや Dock へのドロップは `npm run tauri dev` で手元の OS 上で見る。macOS と Linux の `fileAssociations` は `src-tauri/tauri.macos.conf.json` と `src-tauri/tauri.linux.conf.json` にあり、同じ OS で `npm run tauri build` すると Tauri がマージする。Windows は関連付けを登録しない。インストーラでの関連付けと、動いているあいだに OS がパスを渡さない件は、この Mac では見ない。
 
 ## DevContainer
 
@@ -305,8 +305,8 @@ Rust のカバレッジ閾値は置かない。Clippy と `cargo test --locked` 
 
 CI は変更されたパスでジョブを分ける。ビルドの入力を足したら、ここと `.github/workflows/ci.yml` の対象パスにも足す。Rust の版の正本は `rust-toolchain.toml` で、ワークフローには版番号を書かない。`dtolnay/rust-toolchain` は `toolchain` の入力が必須で、このファイルを自分では読まない。CI と Release は `channel` と `components` を読んでその入力へ渡す。読み取りステップは `shell: bash` にする。Release の Windows ランナーの既定シェルは PowerShell で、bash のまま書くと構文エラーになる。Release は配布物のビルドと公開だけで、検査は繰り返さない。`main` へ載せる前の `version:check` は手元で行う。
 
-- `src-tauri/`、`rust-toolchain.toml`、`read-screen/*`、`.cursor/skills/schedule-talk/*` が変わると Rust ジョブ（`npm ci` のあと `version:check`、Ubuntu と Windows で Clippy と `cargo test --locked`。Ubuntu だけ `xvfb-run -a`）が動く
-- `index.html`、`src/`、`scripts/`、スキーマ、`examples/`、パッケージ定義、フロントの設定、`.cursor/skills/write-schedule/`、`.cursor/skills/write-calendar/`、`.cursor/skills/write-members/`、`.cursor/skills/write-workspace/`、`.cursor/skills/write-fields/`、`.cursor/skills/write-colors/`、`.cursor/skills/how-to/` が変わるとフロントジョブが動く。中身は `version:check`、`build`、`lint`、`check:mcp-tool-names`、`check:operation-entries`、`check:regression-coverage`、`check:madge-circular-baseline`、`test:ci`（カバレッジの閾値を下回ると失敗）、`check:architecture-warn`（jscpd。上限を超えても警告）、`check:schedule`、`check:calendar`、`check:members`、`node --test scripts/how-to-citations.test.mjs`（生成前。`how-to/manual/` の鮮度と引用検査）、`build:validate-skill`、`git status --porcelain` で `how-to/manual/` が空であること、`npm audit --audit-level=high`、スキル同梱物・`how-to` の `manual/` 6 ファイルと `src/model/generated/` の差分検査である
+- `src-tauri/`、`rust-toolchain.toml`、`read-screen/*`、`.cursor/skills/schedule-talk/*` が変わると Rust ジョブ（`npm ci` のあと `version:check`、Ubuntu と Windows で Clippy と `cargo test --locked`。Ubuntu だけ `xvfb-run -a` と `cargo audit` の報告（失敗にしない））が動く
+- `index.html`、`src/`、`scripts/`、スキーマ、`examples/`、パッケージ定義、フロントの設定、`.cursor/skills/write-schedule/`、`.cursor/skills/write-calendar/`、`.cursor/skills/write-members/`、`.cursor/skills/write-workspace/`、`.cursor/skills/write-fields/`、`.cursor/skills/write-colors/`、`.cursor/skills/how-to/` が変わるとフロントジョブが動く。中身は `version:check`、`build`、`lint`、`check:mcp-tool-names`、`check:operation-entries`、`check:regression-coverage`、`check:madge-circular-baseline`、`test:ci`（カバレッジの閾値を下回ると失敗）、`check:architecture-warn`（jscpd。上限を超えても警告）、`check:schedule`、`check:calendar`、`check:members`、`node --test scripts/how-to-citations.test.mjs`（生成前。`how-to/manual/` の鮮度と引用検査）、`build:validate-skill`、`git status --porcelain` で `how-to/manual/` が空であること、`npm audit --audit-level=moderate` の報告（失敗にしない）、`npm audit --audit-level=high`、スキル同梱物・`how-to` の `manual/` 6 ファイルと `src/model/generated/` の差分検査である
 - ワークフロー定義が変わると、両方のジョブが動く
 - `docs/user-manual/`、`docs/user-manual.md`、`scripts/build-user-manual-site.mjs`、`scripts/manual-site/`、`.github/workflows/pages.yml` が変わると `manual` ジョブ（`npm ci` のあと `build:manual-site`、`node --test scripts/how-to-citations.test.mjs`（生成前）、`build:validate-skill`、`git status --porcelain` で `how-to/manual/` が空であること、マニュアル6ファイルと `how-to/manual/` の差分検査）が動く。`package.json` と `package-lock.json` だけが変わったときはフロントジョブが動き、`manual` は動かない
 - `docs/*.md` や `README.md` だけの変更（操作マニュアル以外）では、フロントと Rust と `manual` はスキップする。集約ジョブ `ci` は成功する
@@ -318,6 +318,16 @@ CI は変更されたパスでジョブを分ける。ビルドの入力を足�
 **case の先頭一致:** Bash の `case` は先に当たった枝だけを実行する。広い `scripts/*` や `schedule-talk/*` を先に書くと、狭い `scripts/check-agent-docs.*` や `references/*.md` が同じ枝に入らず `agentdocs` が立たない。`agentdocs` は changed ファイルをもう一度回して先に判定する。
 
 ワークフロー全体の `permissions` は `contents: read` である。Release の `contents: write` は配布ジョブだけに付ける。Pages の `pages: write` と `id-token: write` は deploy ジョブだけに付ける。`actions/checkout` は `persist-credentials: false` である。
+
+### npm / cargo の脆弱性チェック
+
+**npm（フロントジョブ）** — `npm audit --audit-level=high` はこれまでどおり失敗の原因になる。直前の手順で `npm audit --audit-level=moderate` を流し、moderate 以上があればログとジョブ summary に出す。こちらは失敗にしない。high と critical だけがマージを止める方針である。Issue #491 の調整時点では、`npm ci` 直後の `npm audit --audit-level=moderate` は moderate 件数 0 だった。過去に eslint まわりの devDependencies で moderate が出ていたときは、メジャー上げが絡む更新は Dependabot と別 PR に分け、パッチやマイナーで直るものだけを lockfile と一緒に上げる。
+
+**cargo audit（Rust ジョブ）** — Ubuntu ランナーだけ、Clippy とテストのあとに `cargo-audit` 0.23.0（`taiki-e/install-action`）で `cargo audit` を実行する。Windows では回さない。結果はログとジョブ summary に出し、当面は失敗にしない（Issue #490 の維持系と同様、まず可視化する）。初回は advisory DB の取得とインストールでおおよそ 1〜2 分、キャッシュが効いたあとは数十秒程度の増えとみなす。手元では `cargo install cargo-audit --locked --version 0.23.0` のあと `cd src-tauri && cargo audit` で同じ出力を確認できる。0.21 系は advisory DB の CVSS 4.0 表記で落ちるため使わない。
+
+**cargo の現状（2026-12-03 時点）** — `cargo audit` は 5 件の vulnerability（cookie、rustls-webpki、url、webpki-root-certs、webpki-roots。いずれも推移的依存のパッチ更新候補）と、unmaintained・unsound・yanked などの warning を報告した。パッチで直せるものは Dependabot の cargo 更新を優先し、この PR では lockfile を広く書き換えない。glib 0.20 以上や chrono の代替など、メジャーや生成物に効く変更は別 Issue で扱う。
+
+**いつ失敗にするか** — npm の moderate を CI で失敗にするかは、moderate が再発したときに semver と eslint 系の更新可否を見て決める。cargo audit は、(1) 上記 5 vulnerability がパッチ更新だけで解消し、残りが許容した warning のみになったとき、または (2) Issue #491 の follow-up で明示的に決めたとき、Ubuntu の Rust ジョブで `cargo audit` を失敗扱いに切り替える。その変更は `ci.yml` とこの節を同じ PR で直す。
 
 ### 場面ごとに回す検査
 
