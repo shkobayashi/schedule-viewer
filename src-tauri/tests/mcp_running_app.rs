@@ -1609,6 +1609,35 @@ fn kill_listeners_on_vite_port() {
             .stderr(Stdio::null())
             .status();
     }
+    #[cfg(windows)]
+    {
+        let Ok(out) = Command::new("netstat").args(["-ano"]).output() else {
+            return;
+        };
+        let text = String::from_utf8_lossy(&out.stdout);
+        let mut pids = std::collections::BTreeSet::new();
+        for line in text.lines() {
+            let upper = line.to_ascii_uppercase();
+            if !upper.contains(":1420") || !upper.contains("LISTENING") {
+                continue;
+            }
+            let Some(pid_str) = line.split_whitespace().last() else {
+                continue;
+            };
+            if let Ok(pid) = pid_str.parse::<u32>() {
+                if pid != 0 {
+                    pids.insert(pid);
+                }
+            }
+        }
+        for pid in pids {
+            let _ = Command::new("taskkill")
+                .args(["/PID", &pid.to_string(), "/T", "/F"])
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .status();
+        }
+    }
 }
 
 fn kill_shared_vite_child() {
@@ -1637,16 +1666,24 @@ impl Drop for SharedViteProcess {
     }
 }
 
-#[cfg(unix)]
+#[cfg(windows)]
+unsafe extern "C" {
+    fn atexit(cb: extern "C" fn()) -> std::ffi::c_int;
+}
+
 fn register_vite_process_exit_cleanup() {
     use std::sync::Once;
     static ONCE: Once = Once::new();
     ONCE.call_once(|| unsafe {
+        #[cfg(unix)]
         libc::atexit(kill_shared_vite_child_on_exit);
+        #[cfg(windows)]
+        {
+            let _ = atexit(kill_shared_vite_child_on_exit);
+        }
     });
 }
 
-#[cfg(unix)]
 extern "C" fn kill_shared_vite_child_on_exit() {
     kill_shared_vite_child();
 }
@@ -2114,21 +2151,7 @@ fn ensure_vite() {
         if slot.is_some() {
             return;
         }
-        #[cfg(unix)]
-        {
-            let _ = Command::new("bash")
-                .args(["-c", "lsof -ti :1420 | xargs -r kill -9"])
-                .stdout(Stdio::null())
-                .stderr(Stdio::null())
-                .status();
-        }
-        #[cfg(windows)]
-        {
-            let _ = Command::new("cmd").args([
-                "/C",
-                "for /f \"tokens=5\" %a in ('netstat -ano ^| findstr :1420') do taskkill /F /PID %a 2>nul",
-            ]).stdout(Stdio::null()).stderr(Stdio::null()).status();
-        }
+        kill_listeners_on_vite_port();
         std::thread::sleep(Duration::from_millis(800));
         if client.get("http://localhost:1420/").send().is_ok() {
             panic!("port 1420 is already in use; stop other Vite or schedule-viewer dev servers");
@@ -2180,7 +2203,6 @@ fn ensure_vite() {
         std::thread::sleep(Duration::from_millis(200));
     }
     *slot = Some(child);
-    #[cfg(unix)]
     register_vite_process_exit_cleanup();
 }
 
