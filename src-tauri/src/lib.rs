@@ -1,4 +1,6 @@
+mod atomic_write_lockers;
 mod beta_installer;
+mod harness_diag_log;
 mod excel_drawing_patch;
 mod export_xlsx;
 #[cfg(test)]
@@ -279,23 +281,68 @@ fn read_utf8_limited(path: &Path, max_bytes: u64, too_large: &str) -> Result<Str
 }
 
 pub(crate) fn write_utf8_atomic(path: &Path, contents: &str) -> Result<(), String> {
+    let file_name = path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or("?");
+    let dest_existed = path.is_file();
+    let ts_begin = harness_diag_log::ts_ms();
+    eprintln!(
+        "[mcp-harness] h4_atomic_write: file={file_name} phase=begin dest_existed={dest_existed} ts_ms={ts_begin}"
+    );
     let parent = path
         .parent()
         .ok_or_else(|| "保存先のパスが不正です".to_string())?;
-    fs::create_dir_all(parent).map_err(|e| format!("ファイルに書き込めません: {}", e))?;
+    if let Err(e) = fs::create_dir_all(parent) {
+        log_atomic_write_err(file_name, "create_dir_err", dest_existed, &e);
+        return Err(format!("ファイルに書き込めません: {}", e));
+    }
 
-    let mut tmp = tempfile::NamedTempFile::new_in(parent)
-        .map_err(|e| format!("ファイルに書き込めません: {}", e))?;
-    tmp.write_all(contents.as_bytes())
-        .map_err(|e| format!("ファイルに書き込めません: {}", e))?;
-    tmp.flush()
-        .map_err(|e| format!("ファイルに書き込めません: {}", e))?;
-    tmp.as_file()
-        .sync_all()
-        .map_err(|e| format!("ファイルに書き込めません: {}", e))?;
-    tmp.persist(path)
-        .map_err(|e| format!("ファイルに書き込めません: {}", e.error))?;
+    let mut tmp = match tempfile::NamedTempFile::new_in(parent) {
+        Ok(file) => file,
+        Err(e) => {
+            log_atomic_write_err(file_name, "tempfile_err", dest_existed, &e);
+            return Err(format!("ファイルに書き込めません: {}", e));
+        }
+    };
+    if let Err(e) = tmp.write_all(contents.as_bytes()) {
+        log_atomic_write_err(file_name, "tempfile_err", dest_existed, &e);
+        return Err(format!("ファイルに書き込めません: {}", e));
+    }
+    if let Err(e) = tmp.flush() {
+        log_atomic_write_err(file_name, "tempfile_err", dest_existed, &e);
+        return Err(format!("ファイルに書き込めません: {}", e));
+    }
+    if let Err(e) = tmp.as_file().sync_all() {
+        log_atomic_write_err(file_name, "tempfile_err", dest_existed, &e);
+        return Err(format!("ファイルに書き込めません: {}", e));
+    }
+    if let Err(e) = tmp.persist(path) {
+        log_atomic_write_err(file_name, "persist_err", dest_existed, &e.error);
+        #[cfg(windows)]
+        if e.error.raw_os_error() == Some(5) {
+            atomic_write_lockers::log_path_lockers(path);
+        }
+        return Err(format!("ファイルに書き込めません: {}", e.error));
+    }
+    eprintln!(
+        "[mcp-harness] h4_atomic_write: file={file_name} phase=ok dest_existed={dest_existed} ts_ms={}",
+        harness_diag_log::ts_ms()
+    );
     Ok(())
+}
+
+fn log_atomic_write_err(
+    file_name: &str,
+    phase: &str,
+    dest_existed: bool,
+    e: &std::io::Error,
+) {
+    let os_error = e.raw_os_error().map(|n| n.to_string()).unwrap_or_else(|| "none".to_string());
+    eprintln!(
+        "[mcp-harness] h4_atomic_write: file={file_name} phase={phase} dest_existed={dest_existed} os_error={os_error} ts_ms={}",
+        harness_diag_log::ts_ms()
+    );
 }
 
 pub(crate) fn sanitize_export_filename(name: &str, default_ext: &str) -> String {

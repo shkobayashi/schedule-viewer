@@ -5,7 +5,10 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::{mpsc, OnceLock};
 use std::thread;
+use tauri::webview::PageLoadEvent;
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
+
+use crate::harness_diag_log;
 
 use crate::{
     read_utf8, read_utf8_limited, schedule_drop::ExternalDropQueue, write_utf8_atomic,
@@ -304,10 +307,25 @@ pub fn read_open_windows(app_data: &Path) -> Result<OpenWindowsFile, String> {
 }
 
 pub fn write_open_windows(app_data: &Path, file: &OpenWindowsFile) -> Result<(), String> {
+    write_open_windows_traced(app_data, file, "write", "write_open_windows")
+}
+
+fn write_open_windows_traced(
+    app_data: &Path,
+    file: &OpenWindowsFile,
+    op: &str,
+    trigger: &str,
+) -> Result<(), String> {
     fs::create_dir_all(app_data).map_err(|e| format!("アプリデータを準備できません: {}", e))?;
     let text = serde_json::to_string_pretty(file)
         .map_err(|e| format!("ウィンドウ一覧を保存できません: {}", e))?;
-    write_utf8_atomic(&open_windows_path(app_data), &text)
+    write_utf8_atomic(&open_windows_path(app_data), &text)?;
+    let window_labels: Vec<String> = file.windows.iter().map(|e| e.label.clone()).collect();
+    eprintln!(
+        "[mcp-harness] h4_open_windows_write: op={op} trigger={trigger} window_labels={window_labels:?} ts_ms={}",
+        harness_diag_log::ts_ms()
+    );
+    Ok(())
 }
 
 pub fn dedupe_open_windows(file: OpenWindowsFile) -> OpenWindowsFile {
@@ -422,7 +440,7 @@ pub fn migrate_legacy_session(app_data: &Path) -> Result<(), String> {
         focused_label: "main".to_string(),
         windows: vec![entry],
     };
-    write_open_windows(app_data, &file)?;
+    write_open_windows_traced(app_data, &file, "migrate", "migrate_legacy_session")?;
 
     if last_path.exists() {
         let _ = fs::remove_file(&last_path);
@@ -473,7 +491,7 @@ pub fn upsert_window_path(
             sample: sample && path.is_none(),
         });
     }
-    write_open_windows(app_data, &file)
+    write_open_windows_traced(app_data, &file, "upsert", "upsert_window_path")
 }
 
 pub fn remove_window_label(app_data: &Path, label: &str) -> Result<(), String> {
@@ -495,7 +513,7 @@ pub fn remove_window_label(app_data: &Path, label: &str) -> Result<(), String> {
         });
         file.focused_label = "main".to_string();
     }
-    write_open_windows(app_data, &file)
+    write_open_windows_traced(app_data, &file, "remove", "remove_window_label")
 }
 
 fn log_focused_label_write(label: &str, trigger: &str) {
@@ -513,7 +531,7 @@ pub fn set_focused_label(app_data: &Path, label: &str, trigger: &str) -> Result<
     if file.windows.iter().any(|entry| entry.label == label) {
         file.focused_label = label.to_string();
         log_focused_label_write(label, trigger);
-        write_open_windows(app_data, &file)
+        write_open_windows_traced(app_data, &file, "set_focus", trigger)
     } else {
         Ok(())
     }
@@ -853,18 +871,61 @@ pub fn create_schedule_webview(
     if app.get_webview_window(label).is_some() {
         return Err("同じウィンドウが既に開いています。".to_string());
     }
+    let label_log = label.to_string();
     WebviewWindowBuilder::new(app, label, WebviewUrl::App("index.html".into()))
         .title(title)
         .inner_size(1100.0, 780.0)
         .focused(focused)
+        .on_page_load({
+            let label_log = label_log.clone();
+            move |_window, payload| {
+                let phase = match payload.event() {
+                    PageLoadEvent::Started => "load_started",
+                    PageLoadEvent::Finished => "load_finished",
+                };
+                eprintln!(
+                    "[mcp-harness] h605_page: label={label_log} phase={phase} ts_ms={}",
+                    harness_diag_log::ts_ms()
+                );
+            }
+        })
         .build()
         .map_err(|e| format!("ウィンドウを開けません: {}", e))?;
+    eprintln!(
+        "[mcp-harness] h605_page: label={label_log} phase=created ts_ms={}",
+        harness_diag_log::ts_ms()
+    );
     Ok(())
 }
 
 pub fn spawn_startup_windows(app: &AppHandle, app_data: &Path) -> Result<(), String> {
-    let file = dedupe_open_windows(read_open_windows(app_data)?);
-    write_open_windows(app_data, &file)?;
+    let path_exists = open_windows_path(app_data).is_file();
+    eprintln!(
+        "[mcp-harness] h4_open_windows_read: path_exists={path_exists} ts_ms={}",
+        harness_diag_log::ts_ms()
+    );
+    let raw = match read_open_windows(app_data) {
+        Ok(file) => {
+            if path_exists {
+                eprintln!(
+                    "[mcp-harness] h4_open_windows_read: parsed_ok=true ts_ms={}",
+                    harness_diag_log::ts_ms()
+                );
+            }
+            file
+        }
+        Err(err) => {
+            if path_exists {
+                eprintln!(
+                    "[mcp-harness] h4_open_windows_read: parsed_ok=false ts_ms={}",
+                    harness_diag_log::ts_ms()
+                );
+            }
+            return Err(err);
+        }
+    };
+    let file = dedupe_open_windows(raw);
+    write_open_windows_traced(app_data, &file, "write", "spawn_startup_windows_dedupe")?;
     let close_default_main = should_close_default_main_window(&file);
     let window_labels: Vec<String> = file.windows.iter().map(|e| e.label.clone()).collect();
     let live_before: Vec<String> = app.webview_windows().keys().cloned().collect();

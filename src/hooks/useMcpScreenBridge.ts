@@ -117,6 +117,8 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
       );
     }
 
+    traceMcpHarnessGui("listen", "phase=effect_mount");
+
     async function reply(
       id: string,
       generation: number,
@@ -502,10 +504,18 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
         return;
       }
       unlisten = off;
+      traceMcpHarnessGui("listen", "phase=listen_resolved");
       // 受け口ができたことを待ち受けへ知らせる。待ち受けはこれを待ってから要求を送る。
-      void invoke("mcp_screen_listener_ready").catch(() => {});
+      void invoke("mcp_screen_listener_ready")
+        .then(() => {
+          traceMcpHarnessGui("listen", "phase=ready_invoke_ok");
+        })
+        .catch(() => {
+          traceMcpHarnessGui("listen", "phase=ready_invoke_err");
+        });
     });
     return () => {
+      traceMcpHarnessGui("listen", "phase=effect_dispose");
       disposed = true;
       unlisten?.();
       unlistenInvalidated?.();

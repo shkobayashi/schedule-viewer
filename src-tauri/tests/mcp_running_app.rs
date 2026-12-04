@@ -154,7 +154,7 @@ fn gui_stderr_line_matches_harness_trace(line: &str) -> bool {
         && (line.contains("h5_")
             || line.contains("h6_")
             || line.contains("h605_")
-            || line.contains("h4_startup"))
+            || line.contains("h4_"))
 }
 
 fn flush_gui_harness_stderr_to_test_output(
@@ -180,7 +180,7 @@ fn flush_gui_harness_stderr_to_test_output(
     if matched == 0 {
         mcp_harness_log(
             test_label,
-            &format!("gui_stderr_forward ({reason}): (no h5/h6/h605/h4_startup lines yet)"),
+            &format!("gui_stderr_forward ({reason}): (no h5/h6/h605/h4_ lines yet)"),
         );
     }
 }
