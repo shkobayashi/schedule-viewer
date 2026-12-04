@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   MCP_OPERATION_FILE_BUSY,
+  MCP_OPERATION_RECOVERY_DIALOG_OPEN,
+  MCP_OPERATION_STARTUP_NOT_SETTLED,
   MCP_OPERATION_UI_BUSY,
   assessMcpOperationGate,
   assessMcpReplaceUiBlocking,
@@ -8,7 +10,6 @@ import {
   parseMcpActionEnvelope,
   parseMcpActionStdinText,
 } from "./mcpOperationGate";
-import { REPLACE_SCHEDULE_STARTUP_NOT_SETTLED } from "./replaceSchedule";
 
 describe("assessMcpUiBlocking", () => {
   const idle = {
@@ -63,7 +64,16 @@ describe("assessMcpOperationGate", () => {
         ...settledIdle,
         startupSettled: false,
       }),
-    ).toEqual({ ok: false, message: REPLACE_SCHEDULE_STARTUP_NOT_SETTLED });
+    ).toEqual({ ok: false, message: MCP_OPERATION_STARTUP_NOT_SETTLED });
+  });
+
+  it("rejects when startup recovery dialog is open", () => {
+    expect(
+      assessMcpOperationGate({
+        ...settledIdle,
+        startupRecoveryDialogOpen: true,
+      }),
+    ).toEqual({ ok: false, message: MCP_OPERATION_RECOVERY_DIALOG_OPEN });
   });
 
   it("rejects file busy even with discardInProgress", () => {
