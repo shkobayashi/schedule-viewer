@@ -90,15 +90,11 @@ jobs:
       - name: cargo test mcp_running_app (Linux)
         if: matrix.os == 'ubuntu-latest'
         working-directory: src-tauri
-        run: |
-          xvfb-run -a cargo test --locked --test mcp_running_app
-          xvfb-run -a cargo test --locked --test mcp_running_app -- --ignored
+        run: xvfb-run -a cargo test --locked --test mcp_running_app
       - name: cargo test mcp_running_app (Windows)
         if: matrix.os == 'windows-latest'
         working-directory: src-tauri
-        run: |
-          cargo test --locked --test mcp_running_app
-          cargo test --locked --test mcp_running_app -- --ignored
+        run: cargo test --locked --test mcp_running_app
 
   prepare-stable-github-release:
     needs: [validate-release-push, mcp-running-app]

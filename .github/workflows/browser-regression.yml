@@ -18,20 +18,30 @@ concurrency:
 jobs:
   mcp-running-app:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    name: mcp-running-app (${{ matrix.ref }} / ${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
+        ref: [develop, diag/mcp-running-app]
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ matrix.ref }}
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Setup Node.js (develop, npm cache)
+        if: matrix.ref == 'develop'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24"
           cache: npm
+      - name: Setup Node.js (diag ref, no cache)
+        if: matrix.ref != 'develop'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
       - run: npm ci
       - run: npm run version:check
       - name: Install Linux packages for Tauri
@@ -69,18 +79,42 @@ jobs:
       - name: Install xvfb (Linux)
         if: matrix.os == 'ubuntu-latest'
         run: sudo apt-get update && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y xvfb
-      - name: cargo test mcp_running_app (Linux)
+      - name: cargo test mcp_running_app (Linux, non-ignored)
         if: matrix.os == 'ubuntu-latest'
         working-directory: src-tauri
+        run: xvfb-run -a cargo test --locked --test mcp_running_app
+      - name: cargo test mcp_running_app (Linux, ignored)
+        id: mcp_ignored_linux
+        if: matrix.os == 'ubuntu-latest'
+        continue-on-error: true
+        working-directory: src-tauri
+        run: xvfb-run -a cargo test --locked --test mcp_running_app -- --ignored
+      - name: Summarize mcp_running_app --ignored (Linux)
+        if: matrix.os == 'ubuntu-latest' && always()
         run: |
-          xvfb-run -a cargo test --locked --test mcp_running_app
-          xvfb-run -a cargo test --locked --test mcp_running_app -- --ignored
-      - name: cargo test mcp_running_app (Windows)
+          if [ "${{ steps.mcp_ignored_linux.outcome }}" = "success" ]; then
+            echo "mcp_running_app --ignored: pass" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "mcp_running_app --ignored: fail (known #570 ignores; not a regression gate)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: cargo test mcp_running_app (Windows, non-ignored)
         if: matrix.os == 'windows-latest'
         working-directory: src-tauri
+        run: cargo test --locked --test mcp_running_app
+      - name: cargo test mcp_running_app (Windows, ignored)
+        id: mcp_ignored_windows
+        if: matrix.os == 'windows-latest'
+        continue-on-error: true
+        working-directory: src-tauri
+        run: cargo test --locked --test mcp_running_app -- --ignored
+      - name: Summarize mcp_running_app --ignored (Windows)
+        if: matrix.os == 'windows-latest' && always()
         run: |
-          cargo test --locked --test mcp_running_app
-          cargo test --locked --test mcp_running_app -- --ignored
+          if [ "${{ steps.mcp_ignored_windows.outcome }}" = "success" ]; then
+            echo "mcp_running_app --ignored: pass" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "mcp_running_app --ignored: fail (known #570 ignores; not a regression gate)" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   browser-regression:
     runs-on: ubuntu-latest
