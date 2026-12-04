@@ -3,6 +3,8 @@ import {
   isWorkspaceRelativePath,
   relativePathBetweenFiles,
   resolveWorkspaceRelativePath,
+  workspaceSaveDefaultDirectory,
+  workspaceSaveDefaultSuggestedName,
 } from "./workspacePath";
 
 describe("workspacePath", () => {
@@ -84,5 +86,31 @@ describe("workspacePath", () => {
     expect(rel).not.toBeNull();
     if (!rel) return;
     expect(resolveWorkspaceRelativePath(workspace, rel)).toBe(target);
+  });
+
+  it("workspaceSaveDefaultSuggestedName falls back when not bound", () => {
+    expect(workspaceSaveDefaultSuggestedName(false, null)).toBe("workspace.json");
+  });
+
+  it("workspaceSaveDefaultSuggestedName reuses the bound workspace file name", () => {
+    expect(
+      workspaceSaveDefaultSuggestedName(true, "/proj/ws/my-workspace.json"),
+    ).toBe("my-workspace.json");
+  });
+
+  it("workspaceSaveDefaultDirectory prefers the bound workspace parent", () => {
+    expect(
+      workspaceSaveDefaultDirectory(
+        true,
+        "/proj/ws/workspace.json",
+        "/elsewhere/plan.json",
+      ),
+    ).toBe("/proj/ws");
+  });
+
+  it("workspaceSaveDefaultDirectory uses the open schedule parent when unbound", () => {
+    expect(
+      workspaceSaveDefaultDirectory(false, null, "/proj/plan.json"),
+    ).toBe("/proj");
   });
 });

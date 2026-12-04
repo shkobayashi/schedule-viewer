@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   assessWorkspaceSaveReady,
+  fixedSiblingCatalogNames,
   planWorkspaceSave,
+  siblingAbsolutePathForWorkspace,
+  workspaceSaveDriveMismatchMessage,
   workspaceSaveFieldSiblingName,
 } from "./workspaceSave";
 
@@ -162,6 +165,65 @@ describe("workspaceSave", () => {
     if (ready.ok) return;
     expect(ready.message).toBe(
       "一覧の編集を終えてから、設定ファイルを保存してください。",
+    );
+  });
+
+  it("names catalog roles on drive mismatch", () => {
+    expect(workspaceSaveDriveMismatchMessage("members")).toBe(
+      "メンバーのファイルと設定ファイルが別のドライブにあるため、相対パスで書けません。",
+    );
+  });
+
+  it("lists fixed sibling catalog file names", () => {
+    expect(fixedSiblingCatalogNames()).toEqual([
+      "members.json",
+      "statuses.json",
+      "calendar.json",
+      "colors.json",
+    ]);
+  });
+
+  it("siblingAbsolutePathForWorkspace places copies beside the workspace file", () => {
+    expect(
+      siblingAbsolutePathForWorkspace("/proj/ws/workspace.json", "members.json"),
+    ).toBe("/proj/ws/members.json");
+  });
+
+  it("refuses an unreadable catalog before planning copies", async () => {
+    const planned = await planWorkspaceSave({
+      workspaceAbsolutePath: "/proj/ws/workspace.json",
+      scheduleAbsolutePath: "/proj/plan.json",
+      members: { kind: "unreadable", role: "members" },
+      statuses: { kind: "omit" },
+      calendar: { kind: "omit" },
+      colors: { kind: "omit" },
+      fieldExtensions: [],
+      editableFieldExtension: { kind: "omit" },
+      readFileText: async () => null,
+    });
+    expect(planned.ok).toBe(false);
+    if (planned.ok) return;
+    expect(planned.message).toBe(
+      "メンバーのファイルを読めないため、設定ファイルは保存していません。",
+    );
+  });
+
+  it("refuses a members file on another drive", async () => {
+    const planned = await planWorkspaceSave({
+      workspaceAbsolutePath: "C:\\ws\\workspace.json",
+      scheduleAbsolutePath: "C:\\plan.json",
+      members: { kind: "file", absolutePath: "D:\\members.json" },
+      statuses: { kind: "omit" },
+      calendar: { kind: "omit" },
+      colors: { kind: "omit" },
+      fieldExtensions: [],
+      editableFieldExtension: { kind: "omit" },
+      readFileText: async () => null,
+    });
+    expect(planned.ok).toBe(false);
+    if (planned.ok) return;
+    expect(planned.message).toBe(
+      workspaceSaveDriveMismatchMessage("members"),
     );
   });
 
