@@ -12,15 +12,15 @@
 
 Windows の CI で `cargo test --locked` が通っても、次は自動済みに移さない。
 
-- `src-tauri/tests/mcp_running_app.rs` の `#[ignore]` 8 本（PR #570 別報告）
+- `src-tauri/tests/mcp_running_app.rs` の `#[ignore]` 8 本（PR #570 別報告）と Issue #672 で隔離した 2 本（夜間と Release 前の `--ignored` のみ。回帰表では `自動:` に載せない）
 - 付録 `TC-FILE-10` の前面化の読み直しと再起動後の拡張名（試験 `workspace_window_catalogs_differ_from_the_plain_window` は初回 workspace 読み取りだけを見る）
 
-Windows CI 後に区分だけ見直す切替候補は、試験本文でその行の期待を断言できた次の 7 行だけである。付録 `TC-MCP-425c`、`TC-MCP-01c`、`TC-WIN-01e`、`TC-WIN-01f`。対応表 `MX-O-26`、`MX-O-29`、`MX-T-16`。`TC-FILE-10` は切替候補に含めない。
+Windows CI 後に区分だけ見直す切替候補は、試験本文でその行の期待を断言できた次の 6 行だけである。付録 `TC-MCP-425c`、`TC-MCP-01c`、`TC-WIN-01f`。対応表 `MX-O-26`、`MX-O-29`、`MX-T-16`。`TC-WIN-01e` は Issue #672 で `#[ignore]` のため切替候補から外す。`TC-FILE-10` は切替候補に含めない。
 
 ### #543
 
 - **Windows CI 待ちは解消**: PR #599 の CI run 43991241509 で Windows の `cargo test --locked`（`mcp_running_app` 42 passed、8 ignored）が通った
-- **残り**: 上記 `#[ignore]` 8 本と、`TC-FILE-10` の前面化・再起動（どちらも #541 の一覧にも入れない）
+- **残り**: 上記 `#[ignore]` 8 本、Issue #672 の 2 本、と `TC-FILE-10` の前面化・再起動（いずれも #541 の一覧にも入れない）
 - 付録 `TC-MCP-01`、`TC-MCP-01i`、`TC-MCP-02` は手動のままが残るため一部自動のままである
 
 閉じた #535、#540、#547、#563 と、#536、#538 へは移さない。
