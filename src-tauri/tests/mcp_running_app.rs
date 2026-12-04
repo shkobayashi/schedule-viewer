@@ -1663,11 +1663,21 @@ impl Drop for SharedViteProcess {
     }
 }
 
+#[cfg(windows)]
+unsafe extern "C" {
+    fn atexit(cb: extern "C" fn()) -> std::ffi::c_int;
+}
+
 fn register_vite_process_exit_cleanup() {
     use std::sync::Once;
     static ONCE: Once = Once::new();
     ONCE.call_once(|| unsafe {
+        #[cfg(unix)]
         libc::atexit(kill_shared_vite_child_on_exit);
+        #[cfg(windows)]
+        {
+            let _ = atexit(kill_shared_vite_child_on_exit);
+        }
     });
 }
 
