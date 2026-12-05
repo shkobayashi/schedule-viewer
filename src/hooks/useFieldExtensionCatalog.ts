@@ -52,6 +52,7 @@ export function useFieldExtensionCatalog() {
         }
       }
       setDocuments(loaded);
+      setError(clearedNoticeRef.current);
     } catch (err) {
       clearedNoticeRef.current = null;
       setError(
@@ -62,9 +63,6 @@ export function useFieldExtensionCatalog() {
       setDocuments([]);
     } finally {
       setLoading(false);
-      if (clearedNoticeRef.current) {
-        setError(clearedNoticeRef.current);
-      }
     }
   }, []);
 
@@ -121,6 +119,7 @@ export function useFieldExtensionCatalog() {
 
   const setSelectedCatalogIds = useCallback(
     async (catalogIds: string[]) => {
+      clearedNoticeRef.current = null;
       await setSelectedFieldExtensionCatalogs(catalogIds);
       await refresh();
     },

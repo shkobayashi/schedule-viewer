@@ -197,13 +197,17 @@ import {
   parseFieldExtensionCatalogText,
   readFieldExtensionDocumentsForIds,
 } from "./model/fieldExtensionAppData";
+import { chartMembersForDisplay } from "./model/chartCatalogDisplay";
 import { BUILTIN_STATUS_ITEMS } from "./model/statusCatalog";
+import {
+  fileBoundWindowUiRestores,
+  scrollAfterWindowUiRestore,
+} from "./model/windowUiStateApply";
 import {
   workspaceCalendarError,
   workspaceCalendarForDisplay,
   workspaceMemberCatalogLabel,
   workspaceMemberError,
-  workspaceMembersForDisplay,
   workspaceStatusesForDisplay,
   workspaceColorsForDisplay,
   workspaceColorsError,
@@ -761,12 +765,10 @@ function App() {
   const workspaceBindingRef = useRef(workspaceBinding);
   workspaceBindingRef.current = workspaceBinding;
 
-  const displayMembers = useMemo(() => {
-    if (workspaceBinding) {
-      return workspaceMembersForDisplay(workspaceBinding.members);
-    }
-    return memberCatalogState.members;
-  }, [workspaceBinding, memberCatalogState.members]);
+  const displayMembers = useMemo(
+    () => chartMembersForDisplay(workspaceBinding, memberCatalogState.members),
+    [workspaceBinding, memberCatalogState.members],
+  );
 
   const displayMemberMap = useMemo(
     () => memberMapFromList(displayMembers),
@@ -1444,13 +1446,17 @@ function App() {
       state: import("./model/windowUiState").WindowUiStateRead,
       ctx: { previousPath: string | null; nextPath: string | null },
     ) => {
-      const samePath = ctx.previousPath === ctx.nextPath;
+      const restores = fileBoundWindowUiRestores(ctx);
+      const scroll = scrollAfterWindowUiRestore(
+        { scrollX: state.scrollX ?? 0, scrollY: state.scrollY ?? 0 },
+        ctx,
+      );
       view.applyPersistedTimeline({
         pxPerDay: state.pxPerDay,
-        scrollX: samePath ? state.scrollX : 0,
-        scrollY: samePath ? state.scrollY : 0,
+        scrollX: scroll.scrollX,
+        scrollY: scroll.scrollY,
       });
-      if (!samePath) return;
+      if (!restores) return;
       if (state.selectedTaskIds.length === 0) {
         schedule.clearSelection();
       } else {

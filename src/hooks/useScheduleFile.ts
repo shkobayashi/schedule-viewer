@@ -42,7 +42,6 @@ import {
   shouldResetFileBoundViewOnSavePathChange,
 } from "../model/fileBoundViewCarryOver";
 import type { ScheduleFilterViewState } from "../model/scheduleFilterPersistence";
-import { releaseScheduleFilterViaTauri } from "../model/scheduleFilterFile";
 import { useSchedulePeerNotice } from "./useSchedulePeerNotice";
 import { finalizeWindowClose } from "./useWindowSession";
 import { listen } from "@tauri-apps/api/event";
@@ -337,6 +336,7 @@ export function useScheduleFile({
     extraFieldDefs,
     onScheduleSavePathChanged: (previousPath, newPath) => {
       if (previousPath !== newPath) {
+        onSchedulePathOpened({ previousPath, nextPath: newPath });
         onWorkspaceBindingChange?.(null);
         if (shouldResetFileBoundViewOnSavePathChange(previousPath, newPath)) {
           resetFileBoundView?.();
@@ -357,13 +357,14 @@ export function useScheduleFile({
       clearInvalidDiskHashRef.current();
       void clearRecoveryDraft();
       if (previousPath !== path) {
+        onSchedulePathOpened({ previousPath, nextPath: path });
         onWorkspaceBindingChange?.(null);
         if (shouldResetFileBoundViewOnSavePathChange(previousPath, path)) {
           resetFileBoundView?.();
         }
       }
     },
-    [clearRecoveryDraft, onWorkspaceBindingChange, resetFileBoundView],
+    [clearRecoveryDraft, onSchedulePathOpened, onWorkspaceBindingChange, resetFileBoundView],
   );
 
   const externalChangeOpenRef = useRef(externalChangeOpen);
@@ -502,11 +503,6 @@ export function useScheduleFile({
         void releaseScheduleRecoveryViaTauri(previousPath).catch((error) => {
           setErrorMessageText(
             errorMessage(error, "復旧用の控えを削除できませんでした。"),
-          );
-        });
-        void releaseScheduleFilterViaTauri(previousPath).catch((error) => {
-          setErrorMessageText(
-            errorMessage(error, "絞り込みの記録を削除できませんでした。"),
           );
         });
       }

@@ -59,6 +59,7 @@ export function useStatusCatalog() {
       } else {
         setItems(null);
       }
+      setError(clearedNoticeRef.current);
     } catch (err) {
       clearedNoticeRef.current = null;
       setError(
@@ -67,9 +68,6 @@ export function useStatusCatalog() {
       setItems(null);
     } finally {
       setLoading(false);
-      if (clearedNoticeRef.current) {
-        setError(clearedNoticeRef.current);
-      }
     }
   }, []);
 

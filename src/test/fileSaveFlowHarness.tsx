@@ -47,6 +47,8 @@ export type FileSaveFlowHandle = {
   recentFiles: ReturnType<typeof useRecentFiles>;
   setScroll: (x: number, y: number) => void;
   getScroll: () => { x: number; y: number };
+  getPxPerDay: () => number;
+  setTierWeek: () => void;
   setTaskEnd: (taskId: ScheduleId, end: string) => void;
   renameTask: (taskId: ScheduleId, name: string) => void;
   openJson: () => void;
@@ -389,6 +391,10 @@ export const FileSaveFlowHarness = forwardRef<
         view.applyScrollPosition(x, y);
       },
       getScroll: () => ({ x: view.scrollX, y: view.scrollY }),
+      getPxPerDay: () => view.pxPerDay,
+      setTierWeek: () => {
+        view.setTierZoom("week");
+      },
       setTaskEnd: (taskId, end) => schedule.setTaskEnd(taskId, end),
       renameTask: (taskId, name) => {
         const task = findTaskInDocument(
@@ -448,6 +454,7 @@ export const FileSaveFlowHarness = forwardRef<
       <span data-testid="design-end">{designTask?.end ?? ""}</span>
       <span data-testid="design-name">{designTask?.name ?? ""}</span>
       <span data-testid="scroll">{`${view.scrollX},${view.scrollY}`}</span>
+      <span data-testid="px-per-day">{view.pxPerDay}</span>
       <span data-testid="timeline-epoch">{timelinePathEpoch}</span>
       <span data-testid="level-banner">{levelBannerText(schedule.levels ?? [])}</span>
       <span data-testid="startup-sample">{startupSample ? "yes" : "no"}</span>

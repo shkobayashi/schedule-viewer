@@ -2177,18 +2177,6 @@ fn delete_schedule_filter(
 }
 
 #[tauri::command]
-/// Path changes clear `view` on the window entry in `upsert_window_path`; this hook remains for callers on reopen.
-fn release_schedule_filter(
-    app: tauri::AppHandle,
-    window: tauri::Window,
-    _states: State<'_, Mutex<ScheduleFileStates>>,
-    path: String,
-) -> Result<(), String> {
-    let _ = (app, window, path);
-    Ok(())
-}
-
-#[tauri::command]
 fn read_window_ui_state(
     app: tauri::AppHandle,
     window: tauri::Window,
@@ -3717,7 +3705,6 @@ pub fn run() {
             read_schedule_filter,
             write_schedule_filter,
             delete_schedule_filter,
-            release_schedule_filter,
             read_window_ui_state,
             write_window_ui_state,
             recovery_live_action,

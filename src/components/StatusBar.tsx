@@ -1,6 +1,12 @@
 import {
+  COLOR_CATALOG_LOAD_FAILURE_STATUS_LABEL,
+  FIELD_EXTENSION_CATALOG_LOAD_FAILURE_STATUS_LABEL,
+  isColorsCatalogSelectionClearedNotice,
+  isFieldExtensionsCatalogSelectionClearedNotice,
   isMembersCatalogSelectionClearedNotice,
+  isStatusesCatalogSelectionClearedNotice,
   MEMBER_CATALOG_LOAD_FAILURE_STATUS_LABEL,
+  STATUS_CATALOG_LOAD_FAILURE_STATUS_LABEL,
 } from "../model/catalogSelectionCleared";
 import type { GridTier } from "../model/timeline";
 
@@ -104,13 +110,25 @@ export function StatusBar({
         </span>
       ) : null}
       {statusesCatalogError ? (
-        <span className="status-bar-warning" role="status">
-          {statusesCatalogError}
+        <span
+          className="status-bar-warning"
+          role="status"
+          title={statusesCatalogError}
+        >
+          {isStatusesCatalogSelectionClearedNotice(statusesCatalogError)
+            ? statusesCatalogError
+            : STATUS_CATALOG_LOAD_FAILURE_STATUS_LABEL}
         </span>
       ) : null}
       {fieldExtensionsCatalogError ? (
-        <span className="status-bar-warning" role="status">
-          {fieldExtensionsCatalogError}
+        <span
+          className="status-bar-warning"
+          role="status"
+          title={fieldExtensionsCatalogError}
+        >
+          {isFieldExtensionsCatalogSelectionClearedNotice(fieldExtensionsCatalogError)
+            ? fieldExtensionsCatalogError
+            : FIELD_EXTENSION_CATALOG_LOAD_FAILURE_STATUS_LABEL}
         </span>
       ) : null}
       {calendarError ? (
@@ -124,8 +142,14 @@ export function StatusBar({
         </button>
       ) : null}
       {colorsCatalogError ? (
-        <span className="status-bar-warning" role="status">
-          {colorsCatalogError}
+        <span
+          className="status-bar-warning"
+          role="status"
+          title={colorsCatalogError}
+        >
+          {isColorsCatalogSelectionClearedNotice(colorsCatalogError)
+            ? colorsCatalogError
+            : COLOR_CATALOG_LOAD_FAILURE_STATUS_LABEL}
         </span>
       ) : null}
       <span className="status-bar-item">{tierLabel(tier)}</span>

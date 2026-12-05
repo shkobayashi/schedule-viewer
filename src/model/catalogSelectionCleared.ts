@@ -7,6 +7,29 @@ export function isMembersCatalogSelectionClearedNotice(message: string): boolean
   return message === catalogSelectionClearedMessage("members");
 }
 
+export const COLOR_CATALOG_LOAD_FAILURE_STATUS_LABEL =
+  "色の一覧を読み込めませんでした。";
+
+export const STATUS_CATALOG_LOAD_FAILURE_STATUS_LABEL =
+  "ステータスの一覧を読み込めませんでした。";
+
+export const FIELD_EXTENSION_CATALOG_LOAD_FAILURE_STATUS_LABEL =
+  "拡張項目の設定を読み込めませんでした。";
+
+export function isStatusesCatalogSelectionClearedNotice(message: string): boolean {
+  return message === catalogSelectionClearedMessage("statuses");
+}
+
+export function isColorsCatalogSelectionClearedNotice(message: string): boolean {
+  return message === catalogSelectionClearedMessage("colors");
+}
+
+export function isFieldExtensionsCatalogSelectionClearedNotice(
+  message: string,
+): boolean {
+  return message === catalogSelectionClearedMessage("fieldExtensions");
+}
+
 export function catalogSelectionClearedMessage(
   kind: "members" | "statuses" | "colors" | "fieldExtensions",
 ): string {

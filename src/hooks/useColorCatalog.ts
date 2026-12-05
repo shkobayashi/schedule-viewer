@@ -48,6 +48,7 @@ export function useColorCatalog() {
       } else {
         setItems(null);
       }
+      setError(clearedNoticeRef.current);
     } catch (err) {
       clearedNoticeRef.current = null;
       setError(
@@ -56,9 +57,6 @@ export function useColorCatalog() {
       setItems(null);
     } finally {
       setLoading(false);
-      if (clearedNoticeRef.current) {
-        setError(clearedNoticeRef.current);
-      }
     }
   }, []);
 
@@ -68,6 +66,7 @@ export function useColorCatalog() {
 
   const selectCatalog = useCallback(
     async (catalogId: string | null) => {
+      clearedNoticeRef.current = null;
       await setSelectedColorCatalog(catalogId);
       await refresh();
     },

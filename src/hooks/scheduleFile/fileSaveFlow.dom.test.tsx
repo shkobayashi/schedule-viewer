@@ -358,6 +358,45 @@ describe("file save flow", () => {
     });
   });
 
+  it("save as zeros scroll and bumps the path epoch but keeps pxPerDay (FILE-03)", async () => {
+    const { flow, ref } = await mountOpenSmoke();
+    await act(async () => {
+      ref.current?.setTierWeek();
+      ref.current?.setScroll(50, 20);
+    });
+    const pxBefore = ref.current?.getPxPerDay();
+    const epochBefore = Number(screen.getByTestId("timeline-epoch").textContent);
+    flow.queueSaveAsPath(SAVE_AS_PATH);
+    fireEvent.click(screen.getByRole("button", { name: "別名保存" }));
+    await waitFor(() => {
+      expect(ref.current?.scheduleFile.filePath).toBe(SAVE_AS_PATH);
+    });
+    expect(Number(screen.getByTestId("timeline-epoch").textContent)).toBeGreaterThan(
+      epochBefore,
+    );
+    expect(ref.current?.getScroll()).toEqual({ x: 0, y: 0 });
+    expect(ref.current?.getPxPerDay()).toBe(pxBefore);
+  });
+
+  it("does not prompt to discard when only filters change before opening another file", async () => {
+    const other = LEVELS_3_PATH;
+    const { flow, ref } = await mountOpenSmoke([FLOW_SCHEDULE_PATH, other]);
+    flow.setDisk(other, levels3Text());
+    await act(async () => {
+      ref.current?.schedule.updateFilters({
+        ...ref.current!.schedule.filters,
+        search: "調査",
+      });
+    });
+    await act(async () => {
+      ref.current?.scheduleFile.requestOpenFromRecent(other);
+    });
+    await waitFor(() => {
+      expect(ref.current?.scheduleFile.filePath).toBe(other);
+    });
+    expect(screen.queryByRole("dialog", { name: /未保存/ })).toBeNull();
+  });
+
   it("reopening the same schedule path does not bump the timeline path epoch", async () => {
     const { flow, ref } = await mountOpenSmoke();
     const epochBefore = Number(screen.getByTestId("timeline-epoch").textContent);

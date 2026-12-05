@@ -296,7 +296,7 @@
 | `calendar.json` | 取り込んだカレンダー JSON の本文 | 2MB |
 | `schedule-recovery/<ハッシュ>.json` | 未保存の控え。パスごとに1ファイル。`path`、`baselineJson`、`documentJson` | 10MB |
 | `schedule-filters/<ハッシュ>.json` | 旧形式（移行元）。`version`、`path`、絞り込み、検索欄の対象、帯の線・印、折りたたみ。初回に `open-windows.json` 各ウィンドウの `view` へ写したあと削除する | 64KB |
-| `open-windows.json` | 開いていたウィンドウの順、`focusedLabel`、各ウィンドウの `label` と `path` またはサンプル、`memberCatalogId`、`statusCatalogId`、`colorCatalogId`、`fieldExtensionCatalogIds`、任意の `view`（ウィンドウごとの絞り込みと折りたたみ）。設定ファイルで開いたウィンドウは任意の `workspacePath` を含む | — |
+| `open-windows.json` | 開いていたウィンドウの順、`focusedLabel`、各ウィンドウの `label` と `path` またはサンプル、`memberCatalogId`、`statusCatalogId`、`colorCatalogId`、`fieldExtensionCatalogIds`、任意の `view`（絞り込みと折りたたみなど）、任意の `pxPerDay`（日・週・月）、任意の `scrollX` / `scrollY`、任意の `selectedTaskIds` / `lineageTaskId`。設定ファイルで開いたウィンドウは任意の `workspacePath` を含む。閉じるたびにそのウィンドウの行を外し、終了するときだけ残す | — |
 | `recent-files.json` | `schedules` と `workspaces` の二つの配列。それぞれ最近開いたスケジュールと設定ファイルの絶対パス。新しいものが先頭、各最大 5 件。旧形式の単一配列は `schedules` だけとして読む | 64KB |
 
 控えの `path` は開いているスケジュールの絶対パスである。`baselineJson` は最後に開いた・保存した・読み直したときの内容、`documentJson` は画面の内容で、この2つはどちらも上の保存形式の文字列である。絞り込みの `path` も同じ絶対パスである。ハッシュは控えと同じ。初期値のときは絞り込みのファイルを置かない。サンプル（パスが無い）では控えも絞り込みも作らない。同じパスを複数のウィンドウで開いているとき、未保存の控えを書くのはそのパスを開いているウィンドウのうち前面のものだけである。絞り込みはウィンドウごとの `view` に書く。`open-windows.json` は、閉じるたびにそのウィンドウの行を外す。終了するときだけ、開いていた記録を残す。古い `last-schedule.json` と `schedule-recovery.json` は、初回起動時に上の形へ移してから消す。読めなかった古い控えは消さず、次回の起動で移し直す。ブラウザ版は控えもウィンドウ一覧も作らない。
