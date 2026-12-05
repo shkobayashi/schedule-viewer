@@ -27,7 +27,7 @@ describe("useTimelineView path carry", () => {
     expect(result.current.scrollY).toBe(0);
   });
 
-  it("refits pxPerDay when the path epoch bumps and the schedule range changes", () => {
+  it("keeps pxPerDay when the path epoch bumps and the schedule range changes", () => {
     const rangeA = {
       timelineStart: new Date("2026-01-01T00:00:00Z"),
       baseTotalDays: 30,
@@ -44,11 +44,37 @@ describe("useTimelineView path carry", () => {
     act(() => {
       result.current.setTierZoom("week");
     });
-    const pxBefore = result.current.pxPerDay;
     rerender({ pathEpoch: 1, timelineRange: rangeB });
-    expect(result.current.pxPerDay).not.toBe(pxBefore);
+    expect(result.current.pxPerDay).toBe(22);
     expect(result.current.scrollX).toBe(0);
     expect(result.current.scrollY).toBe(0);
+  });
+
+  it("keeps px and scroll when only the disk epoch bumps", () => {
+    const rangeA = {
+      timelineStart: new Date("2026-01-01T00:00:00Z"),
+      baseTotalDays: 30,
+    };
+    const rangeB = {
+      timelineStart: new Date("2026-01-01T00:00:00Z"),
+      baseTotalDays: 120,
+    };
+    const { result, rerender } = renderHook(
+      ({ diskEpoch, timelineRange }) =>
+        useTimelineView(timelineRange, 800, () => 400, "2026-01-15", 0, diskEpoch),
+      { initialProps: { diskEpoch: 0, timelineRange: rangeA } },
+    );
+    act(() => {
+      result.current.setTierZoom("week");
+      result.current.scrollBy(80, 40);
+    });
+    const pxBefore = result.current.pxPerDay;
+    const scrollXBefore = result.current.scrollX;
+    const scrollYBefore = result.current.scrollY;
+    rerender({ diskEpoch: 1, timelineRange: rangeB });
+    expect(result.current.pxPerDay).toBe(pxBefore);
+    expect(result.current.scrollX).toBe(scrollXBefore);
+    expect(result.current.scrollY).toBe(scrollYBefore);
   });
 
   it("applyPersistedTimeline restores scroll when the path is unchanged", () => {

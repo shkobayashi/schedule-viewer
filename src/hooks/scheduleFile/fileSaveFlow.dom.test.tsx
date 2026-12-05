@@ -336,12 +336,14 @@ describe("file save flow", () => {
     expect(flow.commandLog).toContain("save_schedule_file");
   });
 
-  it("applyOpenedFile bumps the timeline path epoch and zeros scroll only when the path changes (FILE-01, NAV-03)", async () => {
+  it("applyOpenedFile bumps the timeline path epoch and zeros scroll only when the path changes (FILE-01)", async () => {
     const { flow, ref } = await mountOpenSmoke();
     const epochBefore = Number(screen.getByTestId("timeline-epoch").textContent);
     await act(async () => {
+      ref.current?.setTierWeek();
       ref.current?.setScroll(50, 20);
     });
+    const pxBefore = ref.current?.getPxPerDay();
     const otherPath = "/tmp/other-plan.json";
     flow.setDisk(otherPath, fullScheduleText());
     await act(async () => {
@@ -355,6 +357,7 @@ describe("file save flow", () => {
         epochBefore,
       );
       expect(ref.current?.getScroll()).toEqual({ x: 0, y: 0 });
+      expect(ref.current?.getPxPerDay()).toBe(pxBefore);
     });
   });
 

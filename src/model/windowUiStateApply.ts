@@ -12,7 +12,7 @@ export type SchedulePathOpenContext = WindowUiPathContext & {
   nextBrowserLabel?: string | null;
 };
 
-/** 別ファイルを開いたときだけタイムラインの open epoch を進める（NAV-03）。 */
+/** 別ファイルを開いたときだけタイムラインの open epoch を進める（FILE-01）。 */
 export function shouldBumpTimelinePathEpochOnOpen(
   ctx: SchedulePathOpenContext,
 ): boolean {

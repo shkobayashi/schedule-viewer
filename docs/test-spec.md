@@ -159,7 +159,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `smoke-edit-drag.spec.ts` | shows only delete after shift-clicking 調査 and 設計 | EDIT-10 |
 | `smoke-nav-scroll.spec.ts` | drags the sidebar boundary and keeps the row and bar on the same y | TC-NAV-06 |
 | `smoke-nav-scroll.spec.ts` | keeps sticky headings in sync... | TC-NAV-01f |
-| `smoke-nav-scroll.spec.ts` | scrolls the long list until row 40... | NAV-01 |
+| `smoke-nav-scroll.spec.ts` | scrolls the long list until row 40... | NAV-01, FILE-01 |
 | `smoke-nav-scroll.spec.ts` | scrolls the sidebar horizontally with the wheel and zooms there | NAV-01 |
 | `smoke-nav-scroll.spec.ts` | scrolls with ctrl or meta and the arrow keys... | NAV-01 |
 | `smoke-nav-scroll.spec.ts` | shifts the chart horizontally with shift and the wheel | NAV-01 |
@@ -1511,7 +1511,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `discard on close deletes the recovery file` / `quit cancel keeps the sample path and does not clear the other window hook` | FILE-05 |
 | 同上 | `a filter change leaves saveStatusLabel off 未保存` / `setTaskEnd makes saveStatusLabel 未保存` / `schemaVersion 6 opens clean and save writes schemaVersion 8 without tags` | FILE-01, FILE-04 |
 | 同上 | `JsonDialog shows the edited task name and save is not invoked` | FILE-06 |
-| 同上 | `applyOpenedFile bumps the timeline path epoch and zeros scroll only when the path changes` / `useTimelineView path carry` | FILE-01, NAV-03 |
+| 同上 | `applyOpenedFile bumps the timeline path epoch and zeros scroll only when the path changes` / `useTimelineView path carry` | FILE-01 |
 | 同上 | `a level count mismatch reports 保存できません through performSave` / `the saved file contains 回帰の指示 and the example file does not` / `an unapplied name 回帰の下書き is absent from the file` | EDIT-21, FILE-02 |
 | 同上 | `opening a file makes resolveStripAfterAutoLoad hide the empty strip` / `the status bar opens the diff from the real file bytes` / `a broken file on disk yields the read error and no diff rows` | FILE-07 |
 | 同上 | `opening another file clears undo` | EDIT-10 |
@@ -1629,9 +1629,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `anchoredMenu.test.ts` | `matches menuShiftForRect when no obstacle blocks horizontal placement` | EDIT-11 |
 | `timeline.test.ts` | `uses outline task dates when categories are empty` | VIEW-04 |
 | 同上 | `keeps the origin when a later start would scroll past the left edge` | EDIT-02, NAV-01 |
-| 同上 | `fitViewAfterOpen` の `returns null when viewport width is zero or negative` | FILE-01, NAV-03 |
-| 同上 | `fits with zero prefix days and resets scroll positions` | FILE-01, NAV-03 |
-| 同上 | `does not include prefix days unlike fit with a positive prefix` | FILE-01, NAV-03 |
+| 同上 | `fitViewAfterOpen` の `returns null when viewport width is zero or negative` | NAV-03 |
+| 同上 | `fits with zero prefix days and resets scroll positions` | NAV-03 |
+| 同上 | `does not include prefix days unlike fit with a positive prefix` | NAV-03 |
 | 同上 | `adopts a later start when the scroll can keep the same day in place` | EDIT-02, NAV-01 |
 | 同上 | `adopts an earlier start and increases scroll` | EDIT-02, NAV-01 |
 | 同上 | `includes extra days when fitting to the viewport width` | NAV-01, VIEW-04 |

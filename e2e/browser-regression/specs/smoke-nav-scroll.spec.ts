@@ -5,6 +5,7 @@ import {
   openLongSchedule,
   openSmokeSchedule,
   readChartScrollXProbe,
+  readHeaderGridSpacing,
   readMovableHeaderClientX,
   readSidebarScrollY,
   waitForFitToWidthSettled,
@@ -33,8 +34,33 @@ test.beforeEach(async ({ page }) => {
 test("scrolls the long list until row 40...", async ({
   page,
 }) => {
+  await expect
+    .poll(async () => readHeaderGridSpacing(page), { timeout: 8_000 })
+    .not.toBeNull();
+  const gridSpacingBefore = await readHeaderGridSpacing(page);
+  expect(gridSpacingBefore).not.toBeNull();
   await openLongSchedule(page);
   await page.locator(".timeline-body").waitFor({ state: "visible" });
+  await expect
+    .poll(async () => page.locator(".timeline-body canvas").count(), { timeout: 8_000 })
+    .toBeGreaterThan(0);
+  const tierGroup = page.getByRole("group", { name: "表示の切り替え" });
+  await expect(
+    tierGroup.getByRole("button", { name: "月", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    tierGroup.getByRole("button", { name: "日", exact: true }),
+  ).not.toHaveAttribute("aria-pressed", "true");
+  await expect(
+    tierGroup.getByRole("button", { name: "週", exact: true }),
+  ).not.toHaveAttribute("aria-pressed", "true");
+  const gridSpacingAfter = await readHeaderGridSpacing(page);
+  if (gridSpacingAfter != null) {
+    expect(gridSpacingAfter).toBe(gridSpacingBefore);
+  }
+  expect(await readSidebarScrollY(page)).toBe(0);
+  await expect(page.locator(".sidebar-row", { hasText: "行01" }).first()).toBeInViewport();
+  await tierGroup.getByRole("button", { name: "週", exact: true }).click();
   await scrollSidebarToBottom(page);
   await expect(page.locator(".sidebar-row", { hasText: "行40" }).first()).toBeVisible();
   const row01 = page.locator(".sidebar-row", { hasText: "行01" }).first();
