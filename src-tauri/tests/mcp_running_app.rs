@@ -48,6 +48,9 @@ thread_local! {
     static CHILD_WAIT_TEST_LABEL: RefCell<Option<String>> = const { RefCell::new(None) };
 }
 
+const MCP_RUNNING_APP_DIAG_ROOT: &str = "target/mcp-running-app-diag";
+const WAIT_UNTIL_MAX_PROBE_LOGS: u32 = 30;
+
 fn harness_caller_label(loc: &'static std::panic::Location<'_>) -> String {
     format!("{}:{}", loc.file(), loc.line())
 }
@@ -149,6 +152,11 @@ struct OpenWindowsSnapshot {
     folders: Vec<(String, String)>,
 }
 
+thread_local! {
+    static WAIT_UNTIL_HARNESS: Cell<*const RunningHarness> = const { Cell::new(std::ptr::null()) };
+    static WAIT_UNTIL_DIAG_CAPTURED: Cell<bool> = const { Cell::new(false) };
+}
+
 fn gui_stderr_line_matches_harness_trace(line: &str) -> bool {
     line.contains("[mcp-harness]")
         && (line.contains("h5_")
@@ -225,6 +233,7 @@ impl Drop for RunningHarness {
     fn drop(&mut self) {
         let test_label = self.diag_test_label.clone();
         if std::thread::panicking() {
+            capture_mcp_running_app_failure_diag(self, "drop_panic");
             flush_gui_harness_stderr_to_test_output(&self.stderr_log, &test_label, "drop_panic");
         }
         if let Ok(mut last) = LAST_DROP_TEST_NAME.lock() {
@@ -1444,13 +1453,267 @@ fn wait_for_foreign_schedule_viewer_pid(pid: u32, spawn_image: &Path) {
     );
 }
 
+fn integration_test_short_name() -> String {
+    let name = std::thread::current()
+        .name()
+        .filter(|n| !n.is_empty())
+        .unwrap_or("(unknown)")
+        .to_string();
+    name.strip_prefix("mcp_running_app::")
+        .unwrap_or(&name)
+        .to_string()
+}
+
+struct WaitUntilHarnessGuard<'a> {
+    _anchor: std::marker::PhantomData<&'a RunningHarness>,
+}
+
+fn wait_until_harness_guard<'a>(h: &'a RunningHarness) -> WaitUntilHarnessGuard<'a> {
+    WAIT_UNTIL_HARNESS.with(|cell| cell.set(h as *const RunningHarness));
+    WaitUntilHarnessGuard {
+        _anchor: std::marker::PhantomData,
+    }
+}
+
+impl Drop for WaitUntilHarnessGuard<'_> {
+    fn drop(&mut self) {
+        WAIT_UNTIL_HARNESS.with(|cell| cell.set(std::ptr::null()));
+    }
+}
+
+fn wait_until_active_harness() -> Option<&'static RunningHarness> {
+    WAIT_UNTIL_HARNESS.with(|cell| {
+        let ptr = cell.get();
+        if ptr.is_null() {
+            None
+        } else {
+            // 試験スレッドが RunningHarness を持つ間だけ有効。
+            Some(unsafe { &*ptr })
+        }
+    })
+}
+
+fn mcp_running_app_diag_dir_for_test(test_short_name: &str) -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join(MCP_RUNNING_APP_DIAG_ROOT).join(test_short_name)
+}
+
+fn copy_file_if_exists(from: &Path, dest_dir: &Path, dest_name: &str) {
+    if !from.is_file() {
+        return;
+    }
+    let _ = fs::create_dir_all(dest_dir);
+    let _ = fs::copy(from, dest_dir.join(dest_name));
+}
+
+fn write_text_diag_file(dest_dir: &Path, name: &str, body: &str) {
+    let _ = fs::create_dir_all(dest_dir);
+    let _ = fs::write(dest_dir.join(name), body);
+}
+
+fn write_schedule_filters_listing(app_data: &Path, dest_dir: &Path) {
+    let filters_dir = app_data.join("schedule-filters");
+    let mut lines = vec![format!("schedule-filters dir: {}", filters_dir.display())];
+    match fs::read_dir(&filters_dir) {
+        Ok(entries) => {
+            for entry in entries.flatten() {
+                let path = entry.path();
+                let meta = entry.metadata().ok();
+                let size = meta.map(|m| m.len()).unwrap_or(0);
+                lines.push(format!(
+                    "  {} ({size} bytes)",
+                    path.file_name()
+                        .and_then(|n| n.to_str())
+                        .unwrap_or("?")
+                ));
+            }
+        }
+        Err(err) => lines.push(format!("  (read_dir failed: {err})")),
+    }
+    write_text_diag_file(dest_dir, "schedule-filters-listing.txt", &lines.join("\n"));
+}
+
+#[cfg(unix)]
+fn capture_root_screenshot_png(dest: &Path) -> Result<(), String> {
+    let display = std::env::var("DISPLAY").map_err(|_| "DISPLAY unset".to_string())?;
+    let xwd_path = dest.with_extension("xwd");
+    let xwd_status = Command::new("xwd")
+        .args([
+            "-root",
+            "-display",
+            &display,
+            "-silent",
+            "-out",
+        ])
+        .arg(&xwd_path)
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped())
+        .status()
+        .map_err(|e| format!("xwd spawn: {e}"))?;
+    if !xwd_status.success() {
+        return Err(format!("xwd exit {xwd_status}"));
+    }
+    let convert_status = Command::new("convert")
+        .arg(&xwd_path)
+        .arg(dest)
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped())
+        .status()
+        .map_err(|e| format!("convert spawn: {e}"))?;
+    let _ = fs::remove_file(&xwd_path);
+    if !convert_status.success() {
+        return Err(format!("convert exit {convert_status}"));
+    }
+    Ok(())
+}
+
+#[cfg(windows)]
+fn capture_root_screenshot_png(dest: &Path) -> Result<(), String> {
+    let dest_str = dest.to_string_lossy().replace('\'', "''");
+    let script = format!(
+        "Add-Type -AssemblyName System.Windows.Forms,System.Drawing; \
+         $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; \
+         $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height; \
+         $g = [System.Drawing.Graphics]::FromImage($bmp); \
+         $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size); \
+         $bmp.Save('{dest_str}'); $g.Dispose(); $bmp.Dispose()"
+    );
+    let status = Command::new("powershell")
+        .args(["-NoProfile", "-NonInteractive", "-Command", &script])
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped())
+        .status()
+        .map_err(|e| format!("powershell: {e}"))?;
+    if !status.success() {
+        return Err(format!("powershell exit {status}"));
+    }
+    Ok(())
+}
+
+#[cfg(not(any(unix, windows)))]
+fn capture_root_screenshot_png(_dest: &Path) -> Result<(), String> {
+    Err("screenshot unsupported on this OS".to_string())
+}
+
+#[cfg(unix)]
+fn capture_process_list_text() -> String {
+    Command::new("ps")
+        .args(["-eo", "pid,ppid,stat,cmd"])
+        .output()
+        .map(|out| String::from_utf8_lossy(&out.stdout).to_string())
+        .unwrap_or_else(|e| format!("ps failed: {e}"))
+}
+
+#[cfg(windows)]
+fn capture_process_list_text() -> String {
+    let script = r#"Get-CimInstance Win32_Process | ForEach-Object {
+  "{0}`t{1}`t{2}`t{3}" -f $_.ProcessId,$_.ParentProcessId,$_.Name,($_.CommandLine -replace "`t"," ")
+}"#;
+    Command::new("powershell")
+        .args(["-NoProfile", "-NonInteractive", "-Command", script])
+        .output()
+        .map(|out| String::from_utf8_lossy(&out.stdout).to_string())
+        .unwrap_or_else(|e| format!("Get-CimInstance failed: {e}"))
+}
+
+#[cfg(not(any(unix, windows)))]
+fn capture_process_list_text() -> String {
+    "(process list unsupported)".to_string()
+}
+
+fn capture_mcp_running_app_failure_diag(h: &RunningHarness, reason: &str) {
+    if WAIT_UNTIL_DIAG_CAPTURED.with(|c| c.replace(true)) {
+        return;
+    }
+    let test_short = integration_test_short_name();
+    let dest_dir = mcp_running_app_diag_dir_for_test(&test_short);
+    mcp_harness_log(
+        &h.diag_test_label,
+        &format!("failure_diag: begin reason={reason} dir={}", dest_dir.display()),
+    );
+    flush_gui_harness_stderr_to_test_output(&h.stderr_log, &h.diag_test_label, "failure_diag");
+
+    let screenshot = dest_dir.join("screenshot.png");
+    match capture_root_screenshot_png(&screenshot) {
+        Ok(()) => mcp_harness_log(&h.diag_test_label, "failure_diag: screenshot ok"),
+        Err(err) => {
+            write_text_diag_file(&dest_dir, "screenshot-error.txt", &err);
+            mcp_harness_log(&h.diag_test_label, &format!("failure_diag: screenshot failed {err}"));
+        }
+    }
+
+    write_text_diag_file(
+        &dest_dir,
+        "process-list.txt",
+        &capture_process_list_text(),
+    );
+
+    let app_data = h.app_data_dir();
+    for name in [
+        "open-windows.json",
+        "recent-files.json",
+        "pending-startup-stages.jsonl",
+    ] {
+        copy_file_if_exists(&app_data.join(name), &dest_dir, name);
+    }
+    write_schedule_filters_listing(&app_data, &dest_dir);
+
+    copy_file_if_exists(&h.main_path, &dest_dir, "main.schedule.json");
+    copy_file_if_exists(&h.members_path, &dest_dir, "work-members.json");
+    let sample_team = app_data.join("members").join("sample-team.json");
+    copy_file_if_exists(&sample_team, &dest_dir, "sample-team.json");
+
+    if let Ok(mut listing) = fs::read_dir(&app_data) {
+        let mut names = Vec::new();
+        for entry in listing.flatten() {
+            names.push(entry.file_name().to_string_lossy().to_string());
+        }
+        names.sort();
+        write_text_diag_file(
+            &dest_dir,
+            "app-data-listing.txt",
+            &names.join("\n"),
+        );
+    }
+
+    mcp_harness_log(&h.diag_test_label, "failure_diag: end");
+}
+
 fn wait_until(timeout: Duration, mut probe: impl FnMut() -> bool) {
+    wait_until_observed(timeout, |_| {
+        let ok = probe();
+        (ok, None)
+    });
+}
+
+fn wait_until_observed(
+    timeout: Duration,
+    mut probe: impl FnMut(u32) -> (bool, Option<String>),
+) {
+    let test_short = integration_test_short_name();
+    let log_label = format!("wait_until:{test_short}");
     let deadline = Instant::now() + timeout;
+    let mut probe_index = 0u32;
     loop {
-        if probe() {
+        probe_index += 1;
+        let (ok, observe) = probe(probe_index);
+        if let Some(obs) = observe {
+            let should_log = probe_index <= WAIT_UNTIL_MAX_PROBE_LOGS
+                || probe_index % 10 == 0
+                || ok;
+            if should_log {
+                mcp_harness_log(
+                    &log_label,
+                    &format!("probe #{probe_index} observe={obs} ok={ok}"),
+                );
+            }
+        }
+        if ok {
             return;
         }
         if Instant::now() >= deadline {
+            if let Some(h) = wait_until_active_harness() {
+                capture_mcp_running_app_failure_diag(h, "wait_until_timeout");
+            }
             panic!("timed out after {timeout:?}");
         }
         std::thread::sleep(Duration::from_millis(200));
@@ -2245,8 +2508,10 @@ where
             *c.borrow_mut() = Some(harness_caller_label(std::panic::Location::caller()));
         }
     });
+    WAIT_UNTIL_DIAG_CAPTURED.with(|c| c.set(false));
     let mut harness = RunningHarness::start_seeded(seed).expect("start gui");
     HARNESS_TEST_LABEL_OVERRIDE.with(|c| *c.borrow_mut() = None);
+    let _wait_guard = wait_until_harness_guard(&harness);
     f(&mut harness)
 }
 
@@ -2812,28 +3077,36 @@ impl RunningHarness {
 const SAMPLE_MEMBERS_CATALOG_ID: &str = "sample-team";
 
 fn wait_workspace_members_on_main(h: &RunningHarness) {
-    wait_until(Duration::from_secs(30), || {
-        member_name_by_id(&h.filtered_tasks_json(Some("main")), "tanaka").is_some()
-            && h
-                .filtered_tasks_json(Some("main"))
-                .get("members")
-                .and_then(|v| v.as_array())
-                .and_then(|list| {
-                    list.iter()
-                        .find(|m| m.get("id").and_then(|v| v.as_str()) == Some("tanaka"))
-                })
-                .and_then(|m| m.get("description").and_then(|v| v.as_str()))
-                == Some("担当リーダー")
+    wait_until_observed(Duration::from_secs(30), |_| {
+        let payload = h.filtered_tasks_json(Some("main"));
+        let name = member_name_by_id(&payload, "tanaka");
+        let desc = payload
+            .get("members")
+            .and_then(|v| v.as_array())
+            .and_then(|list| {
+                list.iter()
+                    .find(|m| m.get("id").and_then(|v| v.as_str()) == Some("tanaka"))
+            })
+            .and_then(|m| m.get("description").and_then(|v| v.as_str()));
+        let ok = name.is_some() && desc == Some("担当リーダー");
+        (
+            ok,
+            Some(format!(
+                "member_tanaka_name={name:?} description={desc:?}"
+            )),
+        )
     });
 }
 
 fn wait_app_member_catalog_ready(h: &RunningHarness) {
-    wait_until(Duration::from_secs(30), || {
-        h.filtered_tasks_json(Some("main"))
+    wait_until_observed(Duration::from_secs(30), |_| {
+        let len = h
+            .filtered_tasks_json(Some("main"))
             .get("members")
             .and_then(|v| v.as_array())
-            .map(|list| !list.is_empty())
-            .unwrap_or(false)
+            .map(|list| list.len())
+            .unwrap_or(0);
+        (len > 0, Some(format!("members_len={len}")))
     });
 }
 
@@ -2902,6 +3175,8 @@ where
         .next_back()
         .and_then(|w| w.get("label").and_then(|v| v.as_str()))
         .expect("second window label for the same schedule file");
+    WAIT_UNTIL_DIAG_CAPTURED.with(|c| c.set(false));
+    let _wait_guard = wait_until_harness_guard(&h);
     f(&mut h, second)
 }
 
@@ -4037,8 +4312,10 @@ fn two_windows_external_date_appears_and_restart_restores_unsaved_date() {
             serde_json::to_vec_pretty(&on_disk).expect("pretty"),
         )
         .expect("write disk");
-        wait_until(Duration::from_secs(10), || {
-            task_start(&h.current_schedule_json(None), SEEDED_TASK_ID).as_deref() == Some("2026-04-10")
+        wait_until_observed(Duration::from_secs(10), |_| {
+            let start = task_start(&h.current_schedule_json(None), SEEDED_TASK_ID);
+            let ok = start.as_deref() == Some("2026-04-10");
+            (ok, Some(format!("task_start={start:?}")))
         });
         let unsaved_date = "2026-04-11";
         assert!(!h
@@ -4058,9 +4335,10 @@ fn two_windows_external_date_appears_and_restart_restores_unsaved_date() {
             task_start(&h.current_schedule_json(None), SEEDED_TASK_ID).expect("unsaved start");
         assert_eq!(unsaved_start, unsaved_date);
         h.stop_gui_and_respawn().expect("respawn");
-        wait_until(Duration::from_secs(10), || {
-            task_start(&h.current_schedule_json(None), SEEDED_TASK_ID).as_deref()
-                == Some(unsaved_date)
+        wait_until_observed(Duration::from_secs(10), |_| {
+            let start = task_start(&h.current_schedule_json(None), SEEDED_TASK_ID);
+            let ok = start.as_deref() == Some(unsaved_date);
+            (ok, Some(format!("task_start={start:?}")))
         });
         let after = h.current_schedule_json(None);
         assert_eq!(
@@ -4105,11 +4383,16 @@ fn focus_window_and_same_path_second_process_both_set_front_to_main() {
         assert_only_front_label(h, "main");
         let arg = h.main_path.to_string_lossy().to_string();
         h.spawn_second_instance(&[&arg]);
-        wait_until(Duration::from_secs(10), || {
-            h.open_windows_rows().iter().any(|w| {
+        wait_until_observed(Duration::from_secs(10), |_| {
+            let rows = h.open_windows_rows();
+            let front_main = rows.iter().any(|w| {
                 w.get("front").and_then(|v| v.as_bool()) == Some(true)
                     && w.get("label").and_then(|v| v.as_str()) == Some("main")
-            })
+            });
+            (
+                front_main,
+                Some(format!("window_count={} front_is_main={front_main}", rows.len())),
+            )
         });
         assert_only_front_label(h, "main");
     });
@@ -4725,7 +5008,11 @@ fn restart_restores_the_front_status_filter_for_the_shared_path() {
         let mut filters = default_filters();
         filters["status"] = json!("in-progress");
         assert!(!h.mcp_call("set_view", json!({ "filters": filters })).is_error);
-        wait_until(Duration::from_secs(60), || h.schedule_filter_dir_has_entries());
+        wait_until_observed(Duration::from_secs(60), |_| {
+            let dir = h.app_data_dir().join("schedule-filters");
+            let count = fs::read_dir(&dir).map(|mut rd| rd.count()).unwrap_or(0);
+            (count > 0, Some(format!("schedule_filters_entries={count}")))
+        });
         h.stop_gui_and_respawn().expect("respawn");
         let names = task_names(&h.filtered_tasks_json(None));
         assert_eq!(names, vec![TASK_B_NAME.to_string()]);
@@ -4785,7 +5072,10 @@ fn second_process_other_json_adds_a_window_and_keeps_main_edited_date() {
         let before = h.open_windows_rows().len();
         let arg = h.schedule3_path.to_string_lossy().to_string();
         h.spawn_second_instance(&[&arg]);
-        wait_until(Duration::from_secs(45), || h.open_windows_rows().len() > before);
+        wait_until_observed(Duration::from_secs(45), |_| {
+            let count = h.open_windows_rows().len();
+            (count > before, Some(format!("window_count={count} before={before}")))
+        });
         assert_eq!(h.open_windows_rows().len(), before + 1);
         assert_eq!(
             task_start(&h.current_schedule_json(Some("main")), SEEDED_TASK_ID).as_deref(),
@@ -4900,6 +5190,8 @@ fn focus_rereads_members_statuses_and_calendar_and_leaves_field_names() {
     let workspace = work.join("workspace.json");
     let body = open_windows_workspace_main_only_body(&main, &schedule2, &workspace);
     let h = RunningHarness::start_with(OpenWindowsSeed::Custom(body), &[]).expect("start");
+    WAIT_UNTIL_DIAG_CAPTURED.with(|c| c.set(false));
+    let _wait_guard = wait_until_harness_guard(&h);
     wait_workspace_members_on_main(&h);
     let before_fields = field_names_set(&h.filtered_tasks_json(Some("main")));
     let new_member = "再読込メンバー";
@@ -4935,8 +5227,10 @@ fn focus_rereads_members_statuses_and_calendar_and_leaves_field_names() {
         .is_error);
     let focus_main = h.mcp_call("focus_window", json!({ "window": "main" }));
     assert!(!focus_main.is_error, "{}", focus_main.text);
-    wait_until(Duration::from_secs(60), || {
-        member_name_by_id(&h.filtered_tasks_json(Some("main")), "tanaka").as_deref() == Some(new_member)
+    wait_until_observed(Duration::from_secs(60), |_| {
+        let name = member_name_by_id(&h.filtered_tasks_json(Some("main")), "tanaka");
+        let ok = name.as_deref() == Some(new_member);
+        (ok, Some(format!("member_tanaka_name={name:?}")))
     });
     let main_payload = h.filtered_tasks_json(Some("main"));
     assert_eq!(
@@ -4977,6 +5271,8 @@ fn save_then_restart_keeps_workspace_path_and_field_name() {
     let workspace = work.join("workspace.json");
     let body = open_windows_workspace_main_only_body(&main, &schedule2, &workspace);
     let mut h = RunningHarness::start_with(OpenWindowsSeed::Custom(body), &[]).expect("start");
+    WAIT_UNTIL_DIAG_CAPTURED.with(|c| c.set(false));
+    let _wait_guard = wait_until_harness_guard(&h);
     let before_fields = field_names_set(&h.filtered_tasks_json(Some("main")));
     assert!(!h
         .mcp_call(
@@ -4993,8 +5289,10 @@ fn save_then_restart_keeps_workspace_path_and_field_name() {
         .is_error);
     assert!(!h.mcp_call("file_action", json!({ "action": "save" })).is_error);
     h.stop_gui_and_respawn().expect("respawn");
-    wait_until(Duration::from_secs(60), || {
-        !field_names_set(&h.filtered_tasks_json(Some("main"))).is_empty()
+    wait_until_observed(Duration::from_secs(60), |_| {
+        let fields = field_names_set(&h.filtered_tasks_json(Some("main")));
+        let ok = !fields.is_empty();
+        (ok, Some(format!("field_names_count={}", fields.len())))
     });
     let row = h
         .open_windows_rows()
@@ -5026,6 +5324,8 @@ fn catalog_action_save_changes_workspace_member_name_and_leaves_app_members_dir(
     let workspace = work.join("workspace.json");
     let body = open_windows_workspace_main_only_body(&main, &schedule2, &workspace);
     let h = RunningHarness::start_with(OpenWindowsSeed::Custom(body), &[]).expect("start");
+    WAIT_UNTIL_DIAG_CAPTURED.with(|c| c.set(false));
+    let _wait_guard = wait_until_harness_guard(&h);
     wait_workspace_members_on_main(&h);
     let app_members_dir = h.app_data_dir().join("members");
     let app_members_before = fs::read_dir(&app_members_dir)
@@ -5082,6 +5382,8 @@ fn catalog_action_save_changes_workspace_status_color_and_leaves_app_statuses_di
     let workspace = work.join("workspace.json");
     let body = open_windows_workspace_main_only_body(&main, &schedule2, &workspace);
     let h = RunningHarness::start_with(OpenWindowsSeed::Custom(body), &[]).expect("start");
+    WAIT_UNTIL_DIAG_CAPTURED.with(|c| c.set(false));
+    let _wait_guard = wait_until_harness_guard(&h);
     wait_workspace_members_on_main(&h);
     let app_statuses = h.app_data_dir().join("statuses");
     let before = fs::read_dir(&app_statuses)
@@ -5135,6 +5437,8 @@ fn catalog_action_save_on_app_catalog_updates_member_name_on_both_plain_windows(
     let schedule2 = work.join("schedule-2.schedule.json");
     let body = open_windows_plain_two_body(&main, &schedule2);
     let h = RunningHarness::start_with(OpenWindowsSeed::Custom(body), &[]).expect("start");
+    WAIT_UNTIL_DIAG_CAPTURED.with(|c| c.set(false));
+    let _wait_guard = wait_until_harness_guard(&h);
     wait_app_member_catalog_ready(&h);
     let saved_name = "プレーン両窓";
     let mut catalog: Value =
@@ -5151,9 +5455,10 @@ fn catalog_action_save_on_app_catalog_updates_member_name_on_both_plain_windows(
         }),
     );
     assert!(!save_members.is_error, "{}", save_members.text);
-    wait_until(Duration::from_secs(5), || {
-        member_name_by_id(&h.filtered_tasks_json(Some("schedule-2")), "tanaka").as_deref()
-            == Some(saved_name)
+    wait_until_observed(Duration::from_secs(5), |_| {
+        let name = member_name_by_id(&h.filtered_tasks_json(Some("schedule-2")), "tanaka");
+        let ok = name.as_deref() == Some(saved_name);
+        (ok, Some(format!("member_tanaka_name={name:?}")))
     });
     assert_eq!(
         member_name_by_id(&h.filtered_tasks_json(Some("main")), "tanaka").as_deref(),
