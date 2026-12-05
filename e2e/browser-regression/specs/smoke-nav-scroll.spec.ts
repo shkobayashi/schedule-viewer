@@ -34,30 +34,28 @@ test.beforeEach(async ({ page }) => {
 test("scrolls the long list until row 40...", async ({
   page,
 }) => {
+  const tierGroup = page.getByRole("group", { name: "表示の切り替え" });
+  await tierGroup.getByRole("button", { name: "日", exact: true }).click();
   await expect
     .poll(async () => readHeaderGridSpacing(page), { timeout: 8_000 })
-    .not.toBeNull();
-  const gridSpacingBefore = await readHeaderGridSpacing(page);
-  expect(gridSpacingBefore).not.toBeNull();
+    .toBe(40);
   await openLongSchedule(page);
   await page.locator(".timeline-body").waitFor({ state: "visible" });
   await expect
     .poll(async () => page.locator(".timeline-body canvas").count(), { timeout: 8_000 })
     .toBeGreaterThan(0);
-  const tierGroup = page.getByRole("group", { name: "表示の切り替え" });
-  await expect(
-    tierGroup.getByRole("button", { name: "月", exact: true }),
-  ).toHaveAttribute("aria-pressed", "true");
+  await expect
+    .poll(async () => readHeaderGridSpacing(page), { timeout: 8_000 })
+    .toBe(40);
   await expect(
     tierGroup.getByRole("button", { name: "日", exact: true }),
-  ).not.toHaveAttribute("aria-pressed", "true");
+  ).toHaveAttribute("aria-pressed", "true");
   await expect(
     tierGroup.getByRole("button", { name: "週", exact: true }),
   ).not.toHaveAttribute("aria-pressed", "true");
-  const gridSpacingAfter = await readHeaderGridSpacing(page);
-  if (gridSpacingAfter != null) {
-    expect(gridSpacingAfter).toBe(gridSpacingBefore);
-  }
+  await expect(
+    tierGroup.getByRole("button", { name: "月", exact: true }),
+  ).not.toHaveAttribute("aria-pressed", "true");
   expect(await readSidebarScrollY(page)).toBe(0);
   await expect(page.locator(".sidebar-row", { hasText: "行01" }).first()).toBeInViewport();
   await tierGroup.getByRole("button", { name: "週", exact: true }).click();
@@ -92,20 +90,21 @@ test("shifts the chart horizontally with shift and the wheel", async ({
 test("scrolls with ctrl or meta and the arrow keys...", async ({
   page,
 }) => {
-  await openLongSchedule(page);
-  await page.locator(".timeline-body").waitFor({ state: "visible" });
   const mod = process.platform === "darwin" ? "Meta" : "Control";
   const sidebar = page.locator(".sidebar-viewport");
   await sidebar.click();
-  const y0 = await readSidebarScrollY(page);
-  await page.keyboard.press(`${mod}+ArrowDown`);
-  await expect.poll(async () => readSidebarScrollY(page), { timeout: 5_000 }).toBeGreaterThan(y0);
   const x0 = await readMovableHeaderClientX(page);
   expect(x0).not.toBeNull();
   await page.keyboard.press(`${mod}+ArrowRight`);
   await expect
     .poll(async () => readMovableHeaderClientX(page), { timeout: 5_000 })
     .not.toBe(x0);
+  await openLongSchedule(page);
+  await page.locator(".timeline-body").waitFor({ state: "visible" });
+  await sidebar.click();
+  const y0 = await readSidebarScrollY(page);
+  await page.keyboard.press(`${mod}+ArrowDown`);
+  await expect.poll(async () => readSidebarScrollY(page), { timeout: 5_000 }).toBeGreaterThan(y0);
 });
 
 test("keeps sticky headings in sync...", async ({ page }) => {

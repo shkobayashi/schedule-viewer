@@ -1629,9 +1629,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `anchoredMenu.test.ts` | `matches menuShiftForRect when no obstacle blocks horizontal placement` | EDIT-11 |
 | `timeline.test.ts` | `uses outline task dates when categories are empty` | VIEW-04 |
 | 同上 | `keeps the origin when a later start would scroll past the left edge` | EDIT-02, NAV-01 |
-| 同上 | `fitViewAfterOpen` の `returns null when viewport width is zero or negative` | NAV-03 |
-| 同上 | `fits with zero prefix days and resets scroll positions` | NAV-03 |
-| 同上 | `does not include prefix days unlike fit with a positive prefix` | NAV-03 |
+| 同上 | `fitViewAfterOpen` の `returns null when viewport width is zero or negative` | —（`fitViewAfterOpen` 純関数の算術のみ。開く／「全体」では未使用） |
+| 同上 | `fits with zero prefix days and resets scroll positions` | —（同上） |
+| 同上 | `does not include prefix days unlike fit with a positive prefix` | —（同上） |
 | 同上 | `adopts a later start when the scroll can keep the same day in place` | EDIT-02, NAV-01 |
 | 同上 | `adopts an earlier start and increases scroll` | EDIT-02, NAV-01 |
 | 同上 | `includes extra days when fitting to the viewport width` | NAV-01, VIEW-04 |
