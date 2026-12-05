@@ -30,6 +30,7 @@ function decide(
     menuOpen: false,
     target: null,
     linkSourceId: null,
+    linkKind: null,
     fileBusy: false,
     pointer,
     selectedTaskId: null,
@@ -46,8 +47,27 @@ function decide(
 }
 
 describe("decideAppKey", () => {
+  it("starts connection link mode from Ctrl+Alt+L", () => {
+    expect(
+      decide({
+        event: {
+          key: "l",
+          ctrlKey: true,
+          metaKey: false,
+          shiftKey: false,
+          altKey: true,
+          repeat: false,
+        },
+        selectedTaskId: "task-a",
+      }).action,
+    ).toEqual({ type: "toggleConnectionLink" });
+  });
+
   it("clears link mode on Escape and leaves a menu to close itself", () => {
     expect(decide({ linkSourceId: "task-a" }).action).toEqual({ type: "clearLink" });
+    expect(
+      decide({ linkSourceId: null, linkKind: "connection" }).action,
+    ).toEqual({ type: "clearLink" });
     expect(decide({ menuOpen: true, linkSourceId: "task-a" }).action).toEqual({
       type: "none",
     });

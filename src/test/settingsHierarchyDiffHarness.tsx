@@ -381,8 +381,10 @@ export function SettingsHierarchyDiffHarness({
         onToggleLineage={noop}
         onShowLineageWithConnections={noop}
         linkSourceName={null}
+        linkKind={null}
         canStartLink={false}
-        onToggleLink={noop}
+        onLinkMainButton={noop}
+        onRequestChartLink={noop}
         onFiltersChange={noop}
         onPatchFieldFilter={noop}
         onUpdateFieldFilters={noop}
@@ -1012,5 +1014,6 @@ function menuHandlers(
     openTaskNoteDialog: noop,
     clearLineage: noop,
     showLineage: noop,
+    startConnectionLink: noop,
   };
 }

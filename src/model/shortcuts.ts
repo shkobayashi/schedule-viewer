@@ -178,6 +178,23 @@ export function linkShortcutHint(commandKey: boolean): string {
   return commandKey ? "⌘L" : "Ctrl+L";
 }
 
+export function connectionLinkShortcutHint(commandKey: boolean): string {
+  return commandKey ? "⌘⌥L" : "Ctrl+Alt+L";
+}
+
+export function matchConnectionLinkShortcut(
+  event: ShortcutKeyEvent,
+  context: Pick<ShortcutContext, "dialogOpen" | "blocksLinkKeys">,
+): boolean {
+  if (context.dialogOpen) return false;
+  if (!(event.ctrlKey || event.metaKey) || !event.altKey || event.shiftKey) {
+    return false;
+  }
+  if (shortcutKey(event) !== "l") return false;
+  if (context.blocksLinkKeys) return false;
+  return true;
+}
+
 export function noteShortcutHint(commandKey: boolean): string {
   return commandKey ? "⌘N" : "Ctrl+N";
 }
@@ -548,6 +565,10 @@ export function shortcutReferenceColumnGroups(
           { action: "編集", keys: editShortcutHint() },
           { action: "削除", keys: deleteShortcutHint() },
           { action: "線を引く", keys: linkShortcutHint(commandKey) },
+          {
+            action: "繋がり",
+            keys: connectionLinkShortcutHint(commandKey),
+          },
           { action: "ノート", keys: noteShortcutHint(commandKey) },
           { action: "タスクを追加", keys: addTaskShortcutHint(commandKey) },
           {

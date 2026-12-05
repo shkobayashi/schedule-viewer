@@ -36,6 +36,7 @@ export type CommandPaletteCommandId =
   | "editTask"
   | "deleteTask"
   | "link"
+  | "addConnection"
   | "note"
   | "lineage"
   | "addTask"
@@ -74,6 +75,7 @@ export type CommandPaletteContext = {
   selectedTaskId: string | null;
   selectedTaskCount: number;
   linkSourceId: string | null;
+  linkKind: "predecessor" | "connection" | null;
   lineageActive: boolean;
 };
 
@@ -252,6 +254,14 @@ const BASE_ITEMS: CommandPaletteTemplate[] = [
     label: OPERATION_FORMAL.link,
     keywords: "link 線",
     enabled: (ctx) => ctx.selectedTaskId != null || ctx.linkSourceId != null,
+  },
+  {
+    id: "addConnection",
+    label: OPERATION_FORMAL.addConnection,
+    keywords: "connection 繋がり",
+    enabled: (ctx) =>
+      ctx.selectedTaskId != null ||
+      (ctx.linkSourceId != null && ctx.linkKind === "connection"),
   },
   {
     id: "note",

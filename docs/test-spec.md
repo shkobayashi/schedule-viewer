@@ -516,6 +516,14 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `dependencies.test.ts` | `includes connection partner reachable through dependencies` | FILTER-08 |
 | 同上 | `approaches from the left when the gap is shorter than the arrow` | VIEW-08 |
 | 同上 | `routes around a bar that starts before the predecessor ends` | VIEW-08 |
+| `chartLinkMode.test.ts` | `no-ops when idle without a selected task` | EDIT-12, EDIT-23 |
+| 同上 | `enters predecessor mode from idle` | EDIT-12 |
+| 同上 | `exits when the same kind is already active` | EDIT-12, EDIT-23 |
+| 同上 | `switches kind and keeps the source` | EDIT-12, EDIT-23 |
+| 同上 | `enters connection mode from idle` | EDIT-23 |
+| `chartConnectionFromChart.test.ts` | `rejects an existing pair before opening the dialog` | EDIT-23 |
+| 同上 | `adds one pair and exits connection mode after confirm` | EDIT-23 |
+| 同上 | `cancels without changing connections` | EDIT-23 |
 | `connections.test.ts` | `accepts sample schedule without connections` | VIEW-15 |
 | 同上 | `accepts connections example schedule` | VIEW-15 |
 | 同上 | `rejects duplicate pairs regardless of order` | VIEW-15 |
@@ -761,7 +769,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `shows the copilot read-screen path and the executable after placing` | MCP-02 |
 | 同上 | `shows only the removed read-screen path after confirming uninstall` | MCP-02 |
 | 同上 | `disables place and remove when every read-screen target is unchecked` | MCP-02 |
-| `contextMenuItems.test.ts` | `lists edit, duplicate, note shortcut, and delete for one task` | EDIT-11, EDIT-06, EDIT-14 |
+| `contextMenuItems.test.ts` | `lists edit, duplicate, note shortcut, and delete for one task` | EDIT-11, EDIT-06, EDIT-14, EDIT-23 |
 | 同上 | `switches confidence and lineage labels for a tentative task on mac` | EDIT-11, VIEW-12, FILTER-08 |
 | 同上 | `lists only delete when several tasks are selected` | EDIT-11, EDIT-09 |
 | 同上 | `lists only add-milestone on an empty chart` | EDIT-11, EDIT-07 |
@@ -862,6 +870,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `renders nothing while closed` | NAV-08 |
 | 同上 | `dismisses from the close button and Escape` | NAV-08 |
 | 同上 | `shows the llm example only when the desktop runtime is on` | NAV-08, NAV-09 |
+| `Toolbar.link.dom.test.tsx` | `requests predecessor from the main button and connection from the menu` | EDIT-12, EDIT-23 |
+| `AddConnectionDialog.test.tsx` | `focuses the label field and shows the prefilled other task` | EDIT-23 |
+| 同上 | `starts without a selected other task when initialOtherTaskId is omitted` | EDIT-23 |
 | `searchErrorKeys.dom.test.tsx` | `keeps only tasks whose name contains the query` | FILTER-01 |
 | 同上 | `keeps lineage when every filter chip is cleared` | FILTER-01, FILTER-08 |
 | 同上 | `focuses the search field and selects its text on ctrl+f` | FILTER-01 |
@@ -1468,11 +1479,14 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `writes confidence after progress` | FILE-02 |
 | 同上 | `writes milestone confidence after date` | FILE-02 |
 | 同上 | `includes trimmed note` | EDIT-06 |
-| `appKeyboard.test.ts` | `clears link mode on Escape and leaves a menu to close itself` | EDIT-12 |
+| `appKeyboard.test.ts` | `clears link mode on Escape and leaves a menu to close itself` | EDIT-12, EDIT-23 |
+| 同上 | `starts connection link mode from Ctrl+Alt+L` | EDIT-23 |
 | 同上 | `opens add, milestone, duplicate, and reorders within a group` | EDIT-07, EDIT-08, EDIT-14, EDIT-15 |
 | 同上 | `suppresses workflow shortcuts during a dialog or link mode outside fields` | EDIT-07, EDIT-08, EDIT-14, EDIT-15 |
 | `shortcuts.test.ts` | `matches add, milestone, duplicate, and reorder keys` | EDIT-07, EDIT-08, EDIT-14, EDIT-15 |
-| `commandPalette.test.ts` | `disables add and duplicate commands in link mode without selection` | NAV-07 |
+| 同上 | `maps Ctrl+Alt+L for chart connection link unless a field or dialog has focus` | EDIT-23 |
+| `commandPalette.test.ts` | `includes add connection command with shortcut hint via shortcuts module` | EDIT-23, NAV-07 |
+| 同上 | `disables add and duplicate commands in link mode without selection` | NAV-07 |
 | 同上 | `deletes the hovered link before the selected task` | EDIT-09, EDIT-12 |
 | 同上 | `drops file shortcuts while a file operation is busy and keeps find` | FILE-02, NAV-05 |
 | 同上 | `ignores undo and redo in a dialog or text field` | EDIT-10 |

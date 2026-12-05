@@ -72,6 +72,7 @@ function handlers(): ContextMenuItemHandlers {
     openTaskNoteDialog: vi.fn(),
     clearLineage: vi.fn(),
     showLineage: vi.fn(),
+    startConnectionLink: vi.fn(),
   };
 }
 
@@ -142,8 +143,13 @@ describe("buildContextMenuItems", () => {
       OPERATION_ID.toggleTaskConfidence,
       OPERATION_ID.note,
       OPERATION_ID.toggleLineage,
+      OPERATION_ID.addConnection,
       OPERATION_ID.deleteTask,
     ]);
+    expect(labelOf(items, OPERATION_ID.addConnection)).toBe("繋がり");
+    expect(shortcutOf(items, OPERATION_ID.addConnection)).toBe("Ctrl+Alt+L");
+    select(items, OPERATION_ID.addConnection);
+    expect(calls.startConnectionLink).toHaveBeenCalledWith("task-1");
     expect(labelOf(items, OPERATION_ID.note)).toBe("ノート");
     expect(shortcutOf(items, OPERATION_ID.note)).toBe("Ctrl+N");
     expect(labelOf(items, OPERATION_ID.duplicateTask)).toBe("複製");

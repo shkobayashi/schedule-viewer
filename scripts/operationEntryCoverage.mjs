@@ -727,10 +727,10 @@ function validateToolbarOperationSpec(row, cell, spec, catalog, errors, unverifi
         continue;
       }
       if (lit.includes("${linkSourceName}")) {
-        const expectedPrefix = catalog.toolbarUiSource.linkNamedTemplate.replace(
-          "${linkSourceName}",
-          "",
-        );
+        const namedTemplate = lit.includes("繋がり:")
+          ? catalog.toolbarUiSource.linkConnectionNamedTemplate
+          : catalog.toolbarUiSource.linkNamedTemplate;
+        const expectedPrefix = namedTemplate.replace("${linkSourceName}", "");
         const match = cell.match(/`([^`]*\$\{linkSourceName\}[^`]*)`/);
         if (!match) {
           report(
@@ -750,11 +750,15 @@ function validateToolbarOperationSpec(row, cell, spec, catalog, errors, unverifi
             );
           }
         }
-        if (!cell.includes("`" + catalog.operationFormal.link + "`")) {
+        const ownerFormal =
+          expectedPrefix === "繋がり: "
+            ? catalog.operationFormal.addConnection
+            : catalog.operationFormal.link;
+        if (!cell.includes("`" + ownerFormal + "`")) {
           report(
             row,
             "ツールバー",
-            `線を引くモード行に静的ラベル「${catalog.operationFormal.link}」の引用が無い`,
+            `線を引くモード行に静的ラベル「${ownerFormal}」の引用が無い`,
             errors,
           );
         }

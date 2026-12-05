@@ -27,6 +27,7 @@ export const CONTEXT_MENU_FIXED_LABEL: Partial<Record<OperationId, string>> = {
   [OPERATION_ID.addGroupBelow]: "下にグループを追加",
   [OPERATION_ID.unlinkPredecessor]: "線を外す",
   [OPERATION_ID.unlinkConnection]: "繋がりを外す",
+  [OPERATION_ID.addConnection]: "繋がり",
 };
 
 export type ContextMenuLabelContext = {

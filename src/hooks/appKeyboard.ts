@@ -21,12 +21,14 @@ import {
   matchToggleConfidence,
   matchToggleFilterPanel,
   matchToggleLineage,
+  matchConnectionLinkShortcut,
   matchViewTier,
   type DisplayScaleDirection,
   type ReorderTaskDirection,
   type ShortcutKeyEvent,
   type ViewTierShortcut,
 } from "../model/shortcuts";
+import type { ChartLinkKind } from "../model/chartLinkMode";
 import type { ScheduleId } from "../model/types";
 
 export type AppKeyTarget = {
@@ -38,6 +40,7 @@ export type AppKeyAction =
   | { type: "scroll"; x: number; y: number }
   | { type: "clearLink" }
   | { type: "toggleLink" }
+  | { type: "toggleConnectionLink" }
   | { type: "note" }
   | { type: "edit" }
   | { type: "focusDetailName" }
@@ -102,6 +105,7 @@ export function decideAppKey(input: {
   menuOpen: boolean;
   target: AppKeyTarget;
   linkSourceId: ScheduleId | null;
+  linkKind: ChartLinkKind | null;
   fileBusy: boolean;
   pointer: ChartPointer;
   selectedTaskId: ScheduleId | null;
@@ -443,7 +447,7 @@ export function decideAppKey(input: {
     if (input.menuOpen) {
       return { preventDefault, closeMenu: false, action: { type: "none" } };
     }
-    if (input.linkSourceId != null) {
+    if (input.linkSourceId != null || input.linkKind != null) {
       return {
         preventDefault: true,
         closeMenu: false,
@@ -451,6 +455,27 @@ export function decideAppKey(input: {
       };
     }
     return { preventDefault, closeMenu: false, action: { type: "none" } };
+  }
+
+  if (
+    matchConnectionLinkShortcut(event, {
+      dialogOpen: input.dialogOpen,
+      blocksLinkKeys,
+    })
+  ) {
+    const preventConnectionLink = true;
+    if (event.repeat) {
+      return {
+        preventDefault: preventConnectionLink,
+        closeMenu: true,
+        action: { type: "none" },
+      };
+    }
+    return {
+      preventDefault: preventConnectionLink,
+      closeMenu: true,
+      action: { type: "toggleConnectionLink" },
+    };
   }
 
   const shortcut = matchAppShortcut(event, {

@@ -201,6 +201,7 @@ describe("browser menu and settings", () => {
           selectedTaskId: null,
           selectedTaskCount: 0,
           linkSourceId: null,
+          linkKind: null,
           lineageActive: false,
         }}
       />,
@@ -321,6 +322,7 @@ describe("FILE-12 save workspace menu", () => {
           selectedTaskId: null,
           selectedTaskCount: 0,
           linkSourceId: null,
+          linkKind: null,
           lineageActive: false,
         }}
       />,
