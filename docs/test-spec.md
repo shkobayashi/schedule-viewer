@@ -1511,7 +1511,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `discard on close deletes the recovery file` / `quit cancel keeps the sample path and does not clear the other window hook` | FILE-05 |
 | 同上 | `a filter change leaves saveStatusLabel off 未保存` / `setTaskEnd makes saveStatusLabel 未保存` / `schemaVersion 6 opens clean and save writes schemaVersion 8 without tags` | FILE-01, FILE-04 |
 | 同上 | `JsonDialog shows the edited task name and save is not invoked` | FILE-06 |
-| 同上 | `applyOpenedFile bumps the timeline open epoch and useTimelineView resets scroll` | FILE-01, NAV-03 |
+| 同上 | `applyOpenedFile bumps the timeline path epoch and zeros scroll only when the path changes` / `useTimelineView path carry` | FILE-01, NAV-03 |
 | 同上 | `a level count mismatch reports 保存できません through performSave` / `the saved file contains 回帰の指示 and the example file does not` / `an unapplied name 回帰の下書き is absent from the file` | EDIT-21, FILE-02 |
 | 同上 | `opening a file makes resolveStripAfterAutoLoad hide the empty strip` / `the status bar opens the diff from the real file bytes` / `a broken file on disk yields the read error and no diff rows` | FILE-07 |
 | 同上 | `opening another file clears undo` | EDIT-10 |

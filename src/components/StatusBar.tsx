@@ -7,6 +7,8 @@ type StatusBarProps = {
   onSaveStatusClick: () => void;
   membersCatalogLabel: string | null;
   membersCatalogError: string | null;
+  statusesCatalogError?: string | null;
+  fieldExtensionsCatalogError?: string | null;
   calendarError: string | null;
   colorsCatalogError: string | null;
   tier: GridTier;
@@ -34,6 +36,8 @@ export function StatusBar({
   onSaveStatusClick,
   membersCatalogLabel,
   membersCatalogError,
+  statusesCatalogError = null,
+  fieldExtensionsCatalogError = null,
   calendarError,
   colorsCatalogError,
   tier,
@@ -93,6 +97,16 @@ export function StatusBar({
           {membersCatalogLabel}
         </span>
       ) : null}
+      {statusesCatalogError ? (
+        <span className="status-bar-warning" role="status">
+          {statusesCatalogError}
+        </span>
+      ) : null}
+      {fieldExtensionsCatalogError ? (
+        <span className="status-bar-warning" role="status">
+          {fieldExtensionsCatalogError}
+        </span>
+      ) : null}
       {calendarError ? (
         <button
           type="button"
@@ -104,12 +118,8 @@ export function StatusBar({
         </button>
       ) : null}
       {colorsCatalogError ? (
-        <span
-          className="status-bar-warning"
-          title={colorsCatalogError}
-          role="status"
-        >
-          色の一覧を読み込めませんでした。
+        <span className="status-bar-warning" role="status">
+          {colorsCatalogError}
         </span>
       ) : null}
       <span className="status-bar-item">{tierLabel(tier)}</span>

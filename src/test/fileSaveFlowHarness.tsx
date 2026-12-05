@@ -107,10 +107,7 @@ export const FileSaveFlowHarness = forwardRef<
     true,
   );
 
-  const [timelineEpoch, setTimelineEpoch] = useState(0);
-  const onAfterOpen = useCallback(() => {
-    setTimelineEpoch((value) => value + 1);
-  }, []);
+  const [timelinePathEpoch, setTimelinePathEpoch] = useState(0);
 
   const {
     recentFilesStore,
@@ -135,7 +132,19 @@ export const FileSaveFlowHarness = forwardRef<
     replaceDocument: schedule.replaceDocument,
     applyMergedDocument: (document) => applyMergedDocumentRef.current(document),
     reloadDocumentFromDisk: schedule.reloadDocumentFromDisk,
-    onAfterOpen,
+    onSchedulePathOpened: ({ previousPath, nextPath }) => {
+      if (previousPath !== nextPath) {
+        setTimelinePathEpoch((value) => value + 1);
+      }
+    },
+    getWindowUiSnapshot: () => ({
+      pxPerDay: 22,
+      scrollX: 0,
+      scrollY: 0,
+      selectedTaskIds: [],
+      lineageTaskId: null,
+    }),
+    applyWindowUiState: () => {},
     initialBaselineJson: baseline,
     hasOpenEditDialog: false,
     blockDocumentEditsRef,
@@ -184,7 +193,7 @@ export const FileSaveFlowHarness = forwardRef<
     VIEWPORT_WIDTH,
     () => 0,
     schedule.today,
-    timelineEpoch,
+    timelinePathEpoch,
     schedule.diskEpoch,
     (px) =>
       extraTimelineDaysForRightEdge({
@@ -439,7 +448,7 @@ export const FileSaveFlowHarness = forwardRef<
       <span data-testid="design-end">{designTask?.end ?? ""}</span>
       <span data-testid="design-name">{designTask?.name ?? ""}</span>
       <span data-testid="scroll">{`${view.scrollX},${view.scrollY}`}</span>
-      <span data-testid="timeline-epoch">{timelineEpoch}</span>
+      <span data-testid="timeline-epoch">{timelinePathEpoch}</span>
       <span data-testid="level-banner">{levelBannerText(schedule.levels ?? [])}</span>
       <span data-testid="startup-sample">{startupSample ? "yes" : "no"}</span>
       <span data-testid="recent-schedules">{recentFilesStore.schedules.join("|")}</span>

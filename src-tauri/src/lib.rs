@@ -2177,16 +2177,36 @@ fn delete_schedule_filter(
 }
 
 #[tauri::command]
+/// Path changes clear `view` on the window entry in `upsert_window_path`; this hook remains for callers on reopen.
 fn release_schedule_filter(
     app: tauri::AppHandle,
     window: tauri::Window,
     _states: State<'_, Mutex<ScheduleFileStates>>,
     path: String,
 ) -> Result<(), String> {
-    let label = window_label(&window);
-    let _ = (app, path);
-    let _ = label;
+    let _ = (app, window, path);
     Ok(())
+}
+
+#[tauri::command]
+fn read_window_ui_state(
+    app: tauri::AppHandle,
+    window: tauri::Window,
+) -> Result<window_session::WindowUiStateRead, String> {
+    window_session::read_window_ui_for_label(&app_data_dir(&app)?, &window_label(&window))
+}
+
+#[tauri::command]
+fn write_window_ui_state(
+    app: tauri::AppHandle,
+    window: tauri::Window,
+    state: window_session::WindowUiStateWrite,
+) -> Result<(), String> {
+    window_session::write_window_ui_for_label(
+        &app_data_dir(&app)?,
+        &window_label(&window),
+        &state,
+    )
 }
 
 #[tauri::command]
@@ -2553,7 +2573,13 @@ async fn create_schedule_window(
             "schedule-viewer",
         ) {
             Ok(()) => {
-                if let Err(error) = upsert_window_path(&app_data, &candidate, None, None, true) {
+                if let Err(error) = upsert_window_path(
+                    &app_data,
+                    &candidate,
+                    Some(path.as_str()),
+                    workspace_path.as_deref(),
+                    false,
+                ) {
                     let mut guard = session.lock().expect("window session");
                     let _ = take_pending_open(&mut guard, &candidate);
                     forget_window_focus(&mut guard, &candidate);
@@ -2684,7 +2710,7 @@ fn unregister_window_session(
         });
         (session_guard.quitting, path, was_owner)
     };
-    if !quitting && window_count > 1 {
+    if !quitting {
         remove_window_label(&app_data, &label)?;
     }
     {
@@ -3692,6 +3718,8 @@ pub fn run() {
             write_schedule_filter,
             delete_schedule_filter,
             release_schedule_filter,
+            read_window_ui_state,
+            write_window_ui_state,
             recovery_live_action,
             recovery_close_action,
             read_schedule_file_at_path,

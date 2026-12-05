@@ -102,6 +102,13 @@ export function createScheduleFileFlowInvoke(
     [];
   let pollQueue: Array<PollScheduleFileUpdateResult | null> = [];
   let pendingScheduleOpen: PendingScheduleWindowOpen | null = null;
+  let windowUiState = {
+    pxPerDay: 22,
+    scrollX: 0,
+    scrollY: 0,
+    selectedTaskIds: [] as string[],
+    lineageTaskId: null as string | null,
+  };
 
   const defaultStartupForOpen = (): WindowStartupRead => ({
     path: FLOW_SCHEDULE_PATH,
@@ -165,6 +172,13 @@ export function createScheduleFileFlowInvoke(
         return;
       case "delete_schedule_filter":
         filterStore.delete(String(args?.path ?? ""));
+        return;
+      case "read_window_ui_state":
+        return windowUiState;
+      case "write_window_ui_state":
+        if (args?.state && typeof args.state === "object") {
+          windowUiState = args.state as typeof windowUiState;
+        }
         return;
       case "read_recent_files":
         return { schedules: [], workspaces: [] };

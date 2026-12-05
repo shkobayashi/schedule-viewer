@@ -1,0 +1,45 @@
+/** @vitest-environment jsdom */
+import { renderHook, act } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { useTimelineView } from "./useTimelineView";
+
+const range = {
+  timelineStart: new Date("2026-01-01T00:00:00Z"),
+  baseTotalDays: 30,
+};
+
+describe("useTimelineView path carry", () => {
+  it("zeros scroll on path epoch bump without changing pxPerDay", () => {
+    const { result, rerender } = renderHook(
+      ({ pathEpoch }) =>
+        useTimelineView(range, 400, () => 200, "2026-01-15", pathEpoch, 0),
+      { initialProps: { pathEpoch: 0 } },
+    );
+    act(() => {
+      result.current.setTierZoom("week");
+      result.current.scrollBy(80, 40);
+    });
+    const pxBefore = result.current.pxPerDay;
+    expect(result.current.scrollX).toBeGreaterThan(0);
+    rerender({ pathEpoch: 1 });
+    expect(result.current.pxPerDay).toBe(pxBefore);
+    expect(result.current.scrollX).toBe(0);
+    expect(result.current.scrollY).toBe(0);
+  });
+
+  it("applyPersistedTimeline restores scroll when the path is unchanged", () => {
+    const { result } = renderHook(() =>
+      useTimelineView(range, 400, () => 200, "2026-01-15", 0, 0),
+    );
+    act(() => {
+      result.current.applyPersistedTimeline({
+        pxPerDay: 18,
+        scrollX: 55,
+        scrollY: 12,
+      });
+    });
+    expect(result.current.pxPerDay).toBe(18);
+    expect(result.current.scrollX).toBe(55);
+    expect(result.current.scrollY).toBe(12);
+  });
+});

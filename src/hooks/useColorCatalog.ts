@@ -24,10 +24,10 @@ export function useColorCatalog() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const priorSelectedRef = useRef<string | null>(null);
+  const clearedNoticeRef = useRef<string | null>(null);
 
   const refresh = useCallback(async () => {
     setLoading(true);
-    setError(null);
     try {
       const next = await loadAppColorsSettings();
       const catalogIds = next.catalogs.map((c) => c.id);
@@ -38,7 +38,7 @@ export function useColorCatalog() {
           catalogIds,
         )
       ) {
-        setError(catalogSelectionClearedMessage("colors"));
+        clearedNoticeRef.current = catalogSelectionClearedMessage("colors");
       }
       priorSelectedRef.current = next.selectedCatalogId;
       setSettings(next);
@@ -49,12 +49,16 @@ export function useColorCatalog() {
         setItems(null);
       }
     } catch (err) {
+      clearedNoticeRef.current = null;
       setError(
         err instanceof Error ? err.message : "色の一覧を読み込めませんでした。",
       );
       setItems(null);
     } finally {
       setLoading(false);
+      if (clearedNoticeRef.current) {
+        setError(clearedNoticeRef.current);
+      }
     }
   }, []);
 

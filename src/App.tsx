@@ -1258,7 +1258,7 @@ function App() {
     ],
   );
 
-  const [timelineEpoch, setTimelineEpoch] = useState(0);
+  const [timelinePathEpoch, setTimelinePathEpoch] = useState(0);
   const view = useTimelineView(
     {
       timelineStart: range.timelineStart,
@@ -1287,7 +1287,7 @@ function App() {
       return Math.max(0, contentHeight - body);
     },
     schedule.today,
-    timelineEpoch,
+    timelinePathEpoch,
     schedule.diskEpoch,
     extraDaysForPxPerDay,
   );
@@ -1407,9 +1407,64 @@ function App() {
     [schedule.assigneeFilterOptions, schedule.filters.assignee],
   );
 
-  const onAfterOpenFile = useCallback(() => {
-    setTimelineEpoch((epoch) => epoch + 1);
-  }, []);
+  const onSchedulePathOpened = useCallback(
+    ({
+      previousPath,
+      nextPath,
+    }: {
+      previousPath: string | null;
+      nextPath: string | null;
+    }) => {
+      if (previousPath !== nextPath) {
+        setTimelinePathEpoch((epoch) => epoch + 1);
+      }
+    },
+    [],
+  );
+
+  const getWindowUiSnapshot = useCallback(
+    () => ({
+      pxPerDay: view.pxPerDay,
+      scrollX: view.scrollX,
+      scrollY: view.scrollY,
+      selectedTaskIds: [...schedule.selectedTaskIds],
+      lineageTaskId: schedule.lineageTaskId,
+    }),
+    [
+      schedule.lineageTaskId,
+      schedule.selectedTaskIds,
+      view.pxPerDay,
+      view.scrollX,
+      view.scrollY,
+    ],
+  );
+
+  const applyWindowUiState = useCallback(
+    (
+      state: import("./model/windowUiState").WindowUiStateRead,
+      ctx: { previousPath: string | null; nextPath: string | null },
+    ) => {
+      const samePath = ctx.previousPath === ctx.nextPath;
+      view.applyPersistedTimeline({
+        pxPerDay: state.pxPerDay,
+        scrollX: samePath ? state.scrollX : 0,
+        scrollY: samePath ? state.scrollY : 0,
+      });
+      if (!samePath) return;
+      if (state.selectedTaskIds.length === 0) {
+        schedule.clearSelection();
+      } else {
+        const anchor = state.selectedTaskIds[0]!;
+        schedule.setTaskSelection({
+          ids: state.selectedTaskIds,
+          anchorId: anchor,
+          activeId: anchor,
+        });
+      }
+      schedule.setLineageTaskId(state.lineageTaskId);
+    },
+    [schedule, view],
+  );
 
   const resetFileBoundView = useCallback(() => {
     schedule.setFilterViewState(defaultScheduleFilterViewState());
@@ -1457,7 +1512,9 @@ function App() {
     replaceDocument: schedule.replaceDocument,
     applyMergedDocument: (document) => applyMergedDocumentRef.current(document),
     reloadDocumentFromDisk: schedule.reloadDocumentFromDisk,
-    onAfterOpen: onAfterOpenFile,
+    onSchedulePathOpened,
+    getWindowUiSnapshot,
+    applyWindowUiState,
     initialBaselineJson: INITIAL_BASELINE_JSON,
     hasOpenEditDialog:
       titleEditing ||
@@ -5294,6 +5351,12 @@ function App() {
         onSaveStatusClick={showScheduleDiff}
         membersCatalogLabel={membersCatalogLabel}
         membersCatalogError={membersCatalogError}
+        statusesCatalogError={
+          workspaceBinding ? null : statusCatalogState.error
+        }
+        fieldExtensionsCatalogError={
+          workspaceBinding ? null : fieldExtensionsCatalogError
+        }
         calendarError={calendarDisplayError}
         colorsCatalogError={colorsCatalogError}
         tier={tier}

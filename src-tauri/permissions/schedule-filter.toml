@@ -1,12 +1,12 @@
 [[permission]]
 identifier = "allow-read-schedule-filter"
 description = "Allows reading persisted schedule filter state."
-commands.allow = ["read_schedule_filter"]
+commands.allow = ["read_schedule_filter", "read_window_ui_state"]
 
 [[permission]]
 identifier = "allow-write-schedule-filter"
 description = "Allows writing persisted schedule filter state."
-commands.allow = ["write_schedule_filter"]
+commands.allow = ["write_schedule_filter", "write_window_ui_state"]
 
 [[permission]]
 identifier = "allow-delete-schedule-filter"

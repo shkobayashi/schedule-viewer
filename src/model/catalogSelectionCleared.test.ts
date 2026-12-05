@@ -8,9 +8,9 @@ import {
 describe("deleted catalog fallback notice", () => {
   it("detects when the chosen id disappeared from the library", () => {
     expect(wasCatalogSelectionCleared("team", null, ["other"])).toBe(true);
-    expect(
-      catalogSelectionClearedMessage("members"),
-    ).toBe("使用中のメンバー一覧は外されました。");
+    expect(catalogSelectionClearedMessage("members")).toBe(
+      "使っていたメンバー一覧が削除されたため、選択を外しました。",
+    );
   });
 
   it("ignores explicit clear to unselected while the catalog still exists", () => {

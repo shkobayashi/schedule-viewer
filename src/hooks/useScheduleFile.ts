@@ -30,6 +30,7 @@ import {
   useScheduleSave,
 } from "./scheduleFile/useScheduleSave";
 import { useScheduleFilterPersistence } from "./scheduleFile/useScheduleFilterPersistence";
+import { useWindowUiPersistence } from "./scheduleFile/useWindowUiPersistence";
 import type { ApplyOpenedFileOptions } from "./scheduleFile/applyOpenedFileOptions";
 import { useScheduleStartupRecovery } from "./scheduleFile/useScheduleStartupRecovery";
 import {
@@ -93,7 +94,15 @@ type UseScheduleFileOptions = {
     document: ScheduleDocument,
   ) => { before: DocumentSnapshot; after: DocumentSnapshot } | null;
   reloadDocumentFromDisk: (document: ScheduleDocument) => void;
-  onAfterOpen: () => void;
+  onSchedulePathOpened: (ctx: {
+    previousPath: string | null;
+    nextPath: string | null;
+  }) => void;
+  getWindowUiSnapshot: () => import("../model/windowUiState").WindowUiStateWrite;
+  applyWindowUiState: (
+    state: import("../model/windowUiState").WindowUiStateRead,
+    ctx: { previousPath: string | null; nextPath: string | null },
+  ) => void;
   initialBaselineJson: string;
   hasOpenEditDialog: boolean;
   blockDocumentEditsRef: { current: boolean };
@@ -124,7 +133,9 @@ export function useScheduleFile({
   replaceDocument,
   applyMergedDocument,
   reloadDocumentFromDisk,
-  onAfterOpen,
+  onSchedulePathOpened,
+  getWindowUiSnapshot,
+  applyWindowUiState,
   initialBaselineJson,
   hasOpenEditDialog,
   blockDocumentEditsRef,
@@ -235,10 +246,51 @@ export function useScheduleFile({
     filePathRef,
     persistSuppressedRef,
   });
+  const windowUiPersistence = useWindowUiPersistence({
+    filePath,
+    startupSettled,
+    getWindowUiSnapshot,
+    applyWindowUiState: (state) =>
+      applyWindowUiState(state, {
+        previousPath: filePathRef.current,
+        nextPath: filePathRef.current,
+      }),
+    setErrorMessageText,
+    filePathRef,
+  });
   const restoreFiltersForPathRef = useRef(filterPersistence.restoreFiltersForPath);
   restoreFiltersForPathRef.current = filterPersistence.restoreFiltersForPath;
+  const restoreWindowUiForOpenRef = useRef(
+    async (ctx: { previousPath: string | null; nextPath: string | null }) => {
+      if (!isTauri() || !ctx.nextPath) return;
+      try {
+        const state = await import("../model/windowUiState").then((m) =>
+          m.readWindowUiStateViaTauri(),
+        );
+        applyWindowUiState(state, ctx);
+      } catch (error) {
+        setErrorMessageText(
+          errorMessage(error, "ウィンドウの表示状態を読み込めませんでした。"),
+        );
+      }
+    },
+  );
+  restoreWindowUiForOpenRef.current = async (ctx) => {
+    if (!isTauri() || !ctx.nextPath) return;
+    try {
+      const { readWindowUiStateViaTauri } = await import("../model/windowUiState");
+      const state = await readWindowUiStateViaTauri();
+      applyWindowUiState(state, ctx);
+    } catch (error) {
+      setErrorMessageText(
+        errorMessage(error, "ウィンドウの表示状態を読み込めませんでした。"),
+      );
+    }
+  };
   const flushFilterOnCloseRef = useRef(filterPersistence.flushFilterOnClose);
   flushFilterOnCloseRef.current = filterPersistence.flushFilterOnClose;
+  const flushWindowUiOnCloseRef = useRef(windowUiPersistence.flushWindowUiOnClose);
+  flushWindowUiOnCloseRef.current = windowUiPersistence.flushWindowUiOnClose;
   const syncLiveFilterRef = useRef(filterPersistence.syncLiveFilter);
   syncLiveFilterRef.current = filterPersistence.syncLiveFilter;
 
@@ -439,7 +491,13 @@ export function useScheduleFile({
       clearExternalReloadPrompt();
       resetPollTracking();
       baselineJsonRef.current = parsed.canonicalJson;
-      onAfterOpen();
+      onSchedulePathOpened({ previousPath, nextPath: pick.path });
+      if (pick.path) {
+        await restoreWindowUiForOpenRef.current({
+          previousPath,
+          nextPath: pick.path,
+        });
+      }
       if (isTauri() && previousPath && previousPath !== pick.path) {
         void releaseScheduleRecoveryViaTauri(previousPath).catch((error) => {
           setErrorMessageText(
@@ -465,7 +523,7 @@ export function useScheduleFile({
     [
       baselineJsonRef,
       clearExternalReloadPrompt,
-      onAfterOpen,
+      onSchedulePathOpened,
       onRecentFilesStoreUpdated,
       replaceDocument,
       resetPollTracking,
@@ -871,7 +929,7 @@ export function useScheduleFile({
 
   const startup = useScheduleStartupRecovery({
     replaceDocument,
-    onAfterOpen,
+    onSchedulePathOpened,
     setFilePath,
     setBrowserFileLabel,
     setBaselineJson,
@@ -892,6 +950,7 @@ export function useScheduleFile({
     beginOpen,
     applyOpenedFile,
     restoreFiltersForPath: filterPersistence.restoreFiltersForPath,
+    restoreWindowUiForOpen: (ctx) => restoreWindowUiForOpenRef.current(ctx),
     onWorkspaceBindingChange,
   });
 
@@ -1002,6 +1061,7 @@ export function useScheduleFile({
           if (action === "write") await writeRecoveryDraftNowRef.current();
           else if (action === "delete") await clearRecoveryDraftRef.current();
           await flushFilterOnCloseRef.current();
+          await flushWindowUiOnCloseRef.current();
           allowCloseRef.current = true;
           await finalizeWindowClose();
         } catch (error) {

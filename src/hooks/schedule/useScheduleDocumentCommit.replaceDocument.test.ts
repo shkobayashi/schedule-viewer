@@ -82,6 +82,8 @@ describe("replaceDocument file-bound view reset", () => {
     expect(bridgeRef.current.setHiddenMilestoneIds).toHaveBeenCalledWith(
       defaults.hiddenMilestoneIds,
     );
+    expect(bridgeRef.current.setTaskSelection).toHaveBeenCalled();
+    expect(bridgeRef.current.setLineageTaskId).toHaveBeenCalledWith(null);
     expect(bridgeRef.current.setCollapsed).toHaveBeenCalledWith(new Set());
   });
 

@@ -25,10 +25,10 @@ export function useFieldExtensionCatalog() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const priorSelectedRef = useRef<string[]>([]);
+  const clearedNoticeRef = useRef<string | null>(null);
 
   const refresh = useCallback(async () => {
     setLoading(true);
-    setError(null);
     try {
       const nextSettings = await loadAppFieldExtensionsSettings();
       const catalogIds = nextSettings.catalogs.map((c) => c.id);
@@ -39,7 +39,8 @@ export function useFieldExtensionCatalog() {
           catalogIds,
         )
       ) {
-        setError(catalogSelectionClearedMessage("fieldExtensions"));
+        clearedNoticeRef.current =
+          catalogSelectionClearedMessage("fieldExtensions");
       }
       priorSelectedRef.current = [...nextSettings.selectedCatalogIds];
       setSettings(nextSettings);
@@ -52,6 +53,7 @@ export function useFieldExtensionCatalog() {
       }
       setDocuments(loaded);
     } catch (err) {
+      clearedNoticeRef.current = null;
       setError(
         err instanceof Error
           ? err.message
@@ -60,6 +62,9 @@ export function useFieldExtensionCatalog() {
       setDocuments([]);
     } finally {
       setLoading(false);
+      if (clearedNoticeRef.current) {
+        setError(clearedNoticeRef.current);
+      }
     }
   }, []);
 

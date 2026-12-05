@@ -5,7 +5,6 @@ import { resolveWheelScroll } from "../model/wheelScroll";
 import {
   DEFAULT_PX_PER_DAY,
   fitPxPerDayToViewport,
-  fitViewAfterOpen,
   gridTier,
   type GridTier,
   MAX_PX_PER_DAY,
@@ -68,17 +67,7 @@ export function useTimelineView(
       setPinnedStart(dataStart);
       setScrollX(0);
       setScrollY(0);
-      const fit = fitViewAfterOpen(
-        viewportWidth,
-        baseTotalDays,
-        extraDaysForPxPerDay,
-      );
-      if (fit) {
-        setPxPerDay(fit.pxPerDay);
-        pendingOpenFitRef.current = false;
-      } else {
-        pendingOpenFitRef.current = true;
-      }
+      pendingOpenFitRef.current = false;
       return;
     }
 
@@ -118,14 +107,6 @@ export function useTimelineView(
 
   useLayoutEffect(() => {
     if (!pendingOpenFitRef.current) return;
-    const fit = fitViewAfterOpen(
-      viewportWidth,
-      baseTotalDays,
-      extraDaysForPxPerDay,
-    );
-    if (!fit) return;
-    setPxPerDay(fit.pxPerDay);
-    setScrollX(0);
     pendingOpenFitRef.current = false;
   }, [baseTotalDays, extraDaysForPxPerDay, openEpoch, viewportWidth]);
 
@@ -281,6 +262,25 @@ export function useTimelineView(
     [maxScrollX, maxScrollY],
   );
 
+  const applyPersistedTimeline = useCallback(
+    (state: {
+      pxPerDay?: number | null;
+      scrollX?: number | null;
+      scrollY?: number | null;
+    }) => {
+      if (state.pxPerDay != null) {
+        setPxPerDay(clamp(state.pxPerDay, MIN_PX_PER_DAY, MAX_PX_PER_DAY));
+      }
+      if (state.scrollX != null) {
+        setScrollX(clamp(state.scrollX, 0, maxScrollX));
+      }
+      if (state.scrollY != null) {
+        setScrollY(clamp(state.scrollY, 0, maxScrollY));
+      }
+    },
+    [maxScrollX, maxScrollY],
+  );
+
   const tier = gridTier(pxPerDay);
 
   return {
@@ -300,6 +300,7 @@ export function useTimelineView(
     panBy,
     scrollBy,
     applyScrollPosition,
+    applyPersistedTimeline,
     reveal,
     handleWheel,
     timelineStart: drawStart,

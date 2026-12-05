@@ -35,10 +35,10 @@ export function useStatusCatalog() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const priorSelectedRef = useRef<string | null>(null);
+  const clearedNoticeRef = useRef<string | null>(null);
 
   const refresh = useCallback(async () => {
     setLoading(true);
-    setError(null);
     try {
       const next = await loadAppStatusesSettings();
       const catalogIds = next.catalogs.map((c) => c.id);
@@ -49,7 +49,7 @@ export function useStatusCatalog() {
           catalogIds,
         )
       ) {
-        setError(catalogSelectionClearedMessage("statuses"));
+        clearedNoticeRef.current = catalogSelectionClearedMessage("statuses");
       }
       priorSelectedRef.current = next.selectedCatalogId;
       setSettings(next);
@@ -60,12 +60,16 @@ export function useStatusCatalog() {
         setItems(null);
       }
     } catch (err) {
+      clearedNoticeRef.current = null;
       setError(
         err instanceof Error ? err.message : "ステータスの一覧を読み込めませんでした。",
       );
       setItems(null);
     } finally {
       setLoading(false);
+      if (clearedNoticeRef.current) {
+        setError(clearedNoticeRef.current);
+      }
     }
   }, []);
 
@@ -85,6 +89,7 @@ export function useStatusCatalog() {
 
   const selectCatalog = useCallback(
     async (catalogId: string | null) => {
+      clearedNoticeRef.current = null;
       await setSelectedStatusCatalog(catalogId);
       await refresh();
     },

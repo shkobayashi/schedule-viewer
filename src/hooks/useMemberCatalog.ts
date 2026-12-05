@@ -24,10 +24,10 @@ export function useMemberCatalog() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const priorSelectedRef = useRef<string | null>(null);
+  const clearedNoticeRef = useRef<string | null>(null);
 
   const refresh = useCallback(async () => {
     setLoading(true);
-    setError(null);
     try {
       const nextSettings = await loadAppMembersSettings();
       const catalogIds = nextSettings.catalogs.map((c) => c.id);
@@ -38,7 +38,7 @@ export function useMemberCatalog() {
           catalogIds,
         )
       ) {
-        setError(catalogSelectionClearedMessage("members"));
+        clearedNoticeRef.current = catalogSelectionClearedMessage("members");
       }
       priorSelectedRef.current = nextSettings.selectedCatalogId;
       setSettings(nextSettings);
@@ -48,11 +48,13 @@ export function useMemberCatalog() {
       } else {
         setMembers(null);
       }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "メンバー設定を読み込めませんでした。");
+    } catch {
+      clearedNoticeRef.current = null;
       setMembers(null);
+      setError("メンバー設定エラー");
     } finally {
       setLoading(false);
+      setError(clearedNoticeRef.current);
     }
   }, []);
 
@@ -62,6 +64,7 @@ export function useMemberCatalog() {
 
   const selectCatalog = useCallback(
     async (catalogId: string | null) => {
+      clearedNoticeRef.current = null;
       await setSelectedMemberCatalog(catalogId);
       await refresh();
     },

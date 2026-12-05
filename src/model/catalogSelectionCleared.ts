@@ -5,13 +5,13 @@ export function catalogSelectionClearedMessage(
 ): string {
   switch (kind) {
     case "members":
-      return "使用中のメンバー一覧は外されました。";
+      return "使っていたメンバー一覧が削除されたため、選択を外しました。";
     case "statuses":
-      return "使用中のステータス一覧は外されました。";
+      return "使っていたステータス一覧が削除されたため、標準のステータスに戻しました。";
     case "colors":
-      return "使用中の色の一覧は外されました。";
+      return "使っていた色の一覧が削除されたため、選択を外しました。";
     case "fieldExtensions":
-      return "使用中の拡張項目は外されました。";
+      return "使っていた拡張項目が削除されたため、選択を外しました。";
   }
 }
 
