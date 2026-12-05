@@ -221,6 +221,7 @@ export const FileSaveFlowHarness = forwardRef<
     selectedTaskId: selection.activeId,
     selectedTaskIds: selection.ids,
     linkSourceId: null,
+    linkKind: null,
     startupSettled: scheduleFile.startupSettled,
     toggleLinkMode: () => {},
     toggleConnectionLinkMode: () => {},

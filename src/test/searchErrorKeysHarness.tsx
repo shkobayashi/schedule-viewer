@@ -369,6 +369,7 @@ export const SearchErrorKeysChrome = forwardRef<
     selectedTaskId: selection.activeId,
     selectedTaskIds: selection.ids,
     linkSourceId,
+    linkKind: linkSourceId == null ? null : "predecessor",
     startupSettled: true,
     toggleLinkMode: () => {
       setLinkSourceId((current) => (current != null ? null : selection.activeId));

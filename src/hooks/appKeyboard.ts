@@ -28,6 +28,7 @@ import {
   type ShortcutKeyEvent,
   type ViewTierShortcut,
 } from "../model/shortcuts";
+import type { ChartLinkKind } from "../model/chartLinkMode";
 import type { ScheduleId } from "../model/types";
 
 export type AppKeyTarget = {
@@ -104,6 +105,7 @@ export function decideAppKey(input: {
   menuOpen: boolean;
   target: AppKeyTarget;
   linkSourceId: ScheduleId | null;
+  linkKind: ChartLinkKind | null;
   fileBusy: boolean;
   pointer: ChartPointer;
   selectedTaskId: ScheduleId | null;
@@ -445,7 +447,7 @@ export function decideAppKey(input: {
     if (input.menuOpen) {
       return { preventDefault, closeMenu: false, action: { type: "none" } };
     }
-    if (input.linkSourceId != null) {
+    if (input.linkSourceId != null || input.linkKind != null) {
       return {
         preventDefault: true,
         closeMenu: false,

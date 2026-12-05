@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { requestChartLink } from "./chartLinkMode";
+import {
+  chartLinkChartStateAfterSelectionChange,
+  EMPTY_CHART_LINK_CHART_STATE,
+  requestChartLink,
+  shouldSidebarMilestoneGroupToggle,
+  shouldSidebarTaskRowSelect,
+} from "./chartLinkMode";
 
 const TASK_A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const TASK_B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
@@ -65,5 +71,51 @@ describe("requestChartLink", () => {
       linkKind: "connection",
       linkError: null,
     });
+  });
+});
+
+describe("chartLinkChartStateAfterSelectionChange", () => {
+  it("clears all link UI fields when selection leaves the source", () => {
+    expect(
+      chartLinkChartStateAfterSelectionChange(
+        {
+          linkSourceId: TASK_A,
+          linkKind: "connection",
+          linkError: "err",
+          chartConnectionOtherId: TASK_B,
+        },
+        TASK_B,
+      ),
+    ).toEqual(EMPTY_CHART_LINK_CHART_STATE);
+  });
+
+  it("clears orphan link kind after the source was already cleared", () => {
+    expect(
+      chartLinkChartStateAfterSelectionChange(
+        {
+          linkSourceId: null,
+          linkKind: "connection",
+          linkError: null,
+          chartConnectionOtherId: null,
+        },
+        TASK_B,
+      ),
+    ).toEqual(EMPTY_CHART_LINK_CHART_STATE);
+  });
+});
+
+describe("sidebar link click guards", () => {
+  it("uses the row as a connection target only in connection mode", () => {
+    const target = () => {};
+    expect(shouldSidebarTaskRowSelect(null, target)).toBe(true);
+    expect(shouldSidebarTaskRowSelect("predecessor", target)).toBe(true);
+    expect(shouldSidebarTaskRowSelect("connection", target)).toBe(false);
+    expect(shouldSidebarTaskRowSelect("connection", undefined)).toBe(true);
+  });
+
+  it("blocks milestone group toggles while any link mode is active", () => {
+    expect(shouldSidebarMilestoneGroupToggle(null)).toBe(true);
+    expect(shouldSidebarMilestoneGroupToggle("predecessor")).toBe(false);
+    expect(shouldSidebarMilestoneGroupToggle("connection")).toBe(false);
   });
 });

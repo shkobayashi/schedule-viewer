@@ -6,6 +6,7 @@ import { decideAppKey, type AppKeyTarget } from "./appKeyboard";
 import type { ChartPointer } from "../model/chartHitTest";
 import { canReorderTaskInGroup, taskIndexInGroup } from "../model/taskOrder";
 import { findTaskOwner } from "../model/tasks";
+import type { ChartLinkKind } from "../model/chartLinkMode";
 import type { Category, ScheduleId, VisibleRow } from "../model/types";
 import {
   resolveUiScale,
@@ -25,6 +26,7 @@ type UseAppKeyboardOptions = {
   selectedTaskId: ScheduleId | null;
   selectedTaskIds: readonly ScheduleId[];
   linkSourceId: ScheduleId | null;
+  linkKind: ChartLinkKind | null;
   startupSettled: boolean;
   toggleLinkMode: () => void;
   toggleConnectionLinkMode: () => void;
@@ -96,6 +98,7 @@ export function useAppKeyboard({
   selectedTaskId,
   selectedTaskIds,
   linkSourceId,
+  linkKind,
   startupSettled,
   toggleLinkMode,
   toggleConnectionLinkMode,
@@ -181,6 +184,7 @@ export function useAppKeyboard({
         menuOpen: document.querySelector('[role="menu"]') != null,
         target,
         linkSourceId,
+        linkKind,
         fileBusy,
         pointer: chartPointerRef.current,
         selectedTaskId,
@@ -336,6 +340,7 @@ export function useAppKeyboard({
     closeFloatingMenus,
     commitTaskReorder,
     fileBusy,
+    linkKind,
     linkSourceId,
     onAddMilestone,
     onAddTask,

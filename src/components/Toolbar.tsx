@@ -360,6 +360,7 @@ export function Toolbar({
         return;
       }
       closeLinkMenu();
+      linkMenuToggleRef.current?.focus();
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {

@@ -1,6 +1,7 @@
 class ResizeObserverStub {
-  observe() {}
-  disconnect() {}
+  observe(): void {}
+  unobserve(): void {}
+  disconnect(): void {}
 }
 globalThis.ResizeObserver = ResizeObserverStub;
 
@@ -9,6 +10,20 @@ import type { ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { Toolbar } from "./Toolbar";
 import { sampleScheduleDocument } from "../sample/schedule";
+import type { ScheduleFilters } from "../model/types";
+
+const OPEN_FILTERS: ScheduleFilters = {
+  assignee: "all",
+  status: "all",
+  confidence: "all",
+  overdue: "all",
+  relation: "all",
+  milestone: "all",
+  tags: [],
+  search: "",
+  noteSearch: "",
+  fieldFilters: {},
+};
 
 function minimalToolbarProps(
   overrides: Partial<ComponentProps<typeof Toolbar>> = {},
@@ -16,18 +31,7 @@ function minimalToolbarProps(
   const doc = sampleScheduleDocument();
   return {
     title: doc.title,
-    filters: {
-      search: "",
-      noteSearch: "",
-      assigneeIds: [],
-      statuses: [],
-      confidences: [],
-      tags: [],
-      predecessors: null,
-      successors: null,
-      milestoneIds: [],
-      fieldFilters: {},
-    },
+    filters: OPEN_FILTERS,
     searchField: "name",
     onSearchFieldChange: vi.fn(),
     milestones: doc.milestones,
@@ -75,7 +79,7 @@ function minimalToolbarProps(
     onAdd: vi.fn(),
     onAddMilestone: vi.fn(),
     onDelete: vi.fn(),
-    onCommitTitle: () => ({ ok: true as const }),
+    onCommitTitle: () => ({ kind: "unchanged" as const }),
     onTitleEditingChange: vi.fn(),
     onTitleBlankCommit: vi.fn(),
     titleEditRequestToken: 0,
@@ -100,5 +104,15 @@ describe("Toolbar link split", () => {
     expect(menu).toBeInTheDocument();
     fireEvent.click(screen.getByRole("menuitem", { name: /繋がり/ }));
     expect(onRequestChartLink).toHaveBeenCalledWith("connection");
+  });
+
+  it("returns focus to the kind toggle when the menu closes on outside click", () => {
+    render(<Toolbar {...minimalToolbarProps()} />);
+    const toggle = screen.getByRole("button", { name: "線の種類" });
+    fireEvent.click(toggle);
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+    fireEvent.mouseDown(document.body);
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(toggle).toHaveFocus();
   });
 });

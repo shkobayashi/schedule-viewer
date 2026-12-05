@@ -286,6 +286,7 @@ import {
   connectionsForTask,
 } from "./model/connections";
 import {
+  chartLinkChartStateAfterSelectionChange,
   requestChartLink,
   type ChartLinkKind,
 } from "./model/chartLinkMode";
@@ -2591,12 +2592,28 @@ function App() {
   );
 
   useEffect(() => {
-    if (linkSourceId == null) return;
-    if (selectedTaskId !== linkSourceId) {
-      setLinkSourceId(null);
-      setLinkError(null);
+    const next = chartLinkChartStateAfterSelectionChange(
+      {
+        linkSourceId,
+        linkKind,
+        linkError,
+        chartConnectionOtherId,
+      },
+      selectedTaskId,
+    );
+    if (next.linkSourceId !== linkSourceId) setLinkSourceId(next.linkSourceId);
+    if (next.linkKind !== linkKind) setLinkKind(next.linkKind);
+    if (next.linkError !== linkError) setLinkError(next.linkError);
+    if (next.chartConnectionOtherId !== chartConnectionOtherId) {
+      setChartConnectionOtherId(next.chartConnectionOtherId);
     }
-  }, [linkSourceId, selectedTaskId]);
+  }, [
+    chartConnectionOtherId,
+    linkError,
+    linkKind,
+    linkSourceId,
+    selectedTaskId,
+  ]);
 
   const applyChartLinkRequest = useCallback(
     (requestedKind: ChartLinkKind, sourceTaskId?: ScheduleId | null) => {
@@ -4281,6 +4298,7 @@ function App() {
     categories,
     selectedTaskId,
     linkSourceId,
+    linkKind,
     startupSettled: scheduleFile.startupSettled,
     toggleLinkMode,
     toggleConnectionLinkMode,

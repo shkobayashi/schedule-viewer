@@ -30,6 +30,7 @@ function decide(
     menuOpen: false,
     target: null,
     linkSourceId: null,
+    linkKind: null,
     fileBusy: false,
     pointer,
     selectedTaskId: null,
@@ -64,6 +65,9 @@ describe("decideAppKey", () => {
 
   it("clears link mode on Escape and leaves a menu to close itself", () => {
     expect(decide({ linkSourceId: "task-a" }).action).toEqual({ type: "clearLink" });
+    expect(
+      decide({ linkSourceId: null, linkKind: "connection" }).action,
+    ).toEqual({ type: "clearLink" });
     expect(decide({ menuOpen: true, linkSourceId: "task-a" }).action).toEqual({
       type: "none",
     });

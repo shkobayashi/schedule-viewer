@@ -10,6 +10,10 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { AlertTriangle, GripVertical } from "lucide-react";
+import {
+  shouldSidebarMilestoneGroupToggle,
+  shouldSidebarTaskRowSelect,
+} from "../model/chartLinkMode";
 import { milestonesExceededBy } from "../model/milestones";
 import {
   assigneeColumnChars,
@@ -755,7 +759,7 @@ export function Sidebar({
               className={`sidebar-milestones${diffMarkedMilestoneGroupId === block.group.id ? " hovered" : ""}${milestoneMarkClass}`}
               style={milestoneRowStyle}
               onClick={(event) => {
-                if (chartLinkKind != null) return;
+                if (!shouldSidebarMilestoneGroupToggle(chartLinkKind)) return;
                 if (event.button !== 0) return;
                 if (event.detail === 2) return;
                 onToggleMilestoneGroupGuideLines(block.group.id);
@@ -921,8 +925,13 @@ export function Sidebar({
                   row.task.id === reorderingTaskId || isRowHiddenByDragGhost(row)
                 }
                 onSelect={(event) => {
-                  if (chartLinkKind === "connection" && onChartLinkTargetClick) {
-                    onChartLinkTargetClick(row.task.id);
+                  if (
+                    !shouldSidebarTaskRowSelect(
+                      chartLinkKind,
+                      onChartLinkTargetClick,
+                    )
+                  ) {
+                    onChartLinkTargetClick!(row.task.id);
                     return;
                   }
                   onSelectTask(row.task.id, {
