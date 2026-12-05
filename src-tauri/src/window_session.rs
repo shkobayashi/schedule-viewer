@@ -723,7 +723,7 @@ pub fn workspace_path_for_schedule_record(
     }
 }
 
-pub fn front_window_entry<'a>(file: &'a OpenWindowsFile) -> Option<&'a OpenWindowEntry> {
+pub fn front_window_entry(file: &OpenWindowsFile) -> Option<&OpenWindowEntry> {
     entry_for_label(file, &file.focused_label).or_else(|| file.windows.first())
 }
 
@@ -927,6 +927,7 @@ pub fn read_filter_for_path(
     )?))
 }
 
+#[cfg(test)]
 pub fn write_filter_for_path(
     app_data: &Path,
     schedule_path: &str,
@@ -938,14 +939,6 @@ pub fn write_filter_for_path(
     fs::create_dir_all(filter_dir(app_data))
         .map_err(|e| format!("アプリデータを準備できません: {}", e))?;
     write_utf8_atomic(&filter_path_for(app_data, schedule_path), contents)
-}
-
-pub fn delete_filter_for_path(app_data: &Path, schedule_path: &str) -> Result<(), String> {
-    let path = filter_path_for(app_data, schedule_path);
-    if path.exists() {
-        fs::remove_file(&path).map_err(|e| format!("絞り込みの記録を削除できません: {}", e))?;
-    }
-    Ok(())
 }
 
 pub fn view_state_to_filter_persistence_json(
