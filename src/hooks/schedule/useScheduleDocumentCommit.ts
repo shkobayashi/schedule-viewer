@@ -306,7 +306,11 @@ export function useScheduleDocumentCommit({
   );
 
   const replaceDocument = useCallback(
-    (document: ScheduleDocument) => {
+    (
+      document: ScheduleDocument,
+      options?: { resetFileBoundView?: boolean },
+    ) => {
+      const resetFileBoundView = options?.resetFileBoundView ?? true;
       const bridge = bridgeRef.current;
       historyRef.current = createDocumentHistory();
       const snapshot = snapshotFromDocument(document);
@@ -318,21 +322,23 @@ export function useScheduleDocumentCommit({
       bridge.setLevels(snapshot.levels);
       bridge.setOutline(snapshot.outline);
       bridge.setConnections(snapshot.connections);
-      bridge.setHiddenMilestoneGroupIds([]);
-      bridge.setHiddenMilestoneIds([]);
-      bridge.setTaskSelection(emptyTaskSelection());
-      bridge.setLineageTaskId(null);
-      bridge.setDuplicatingTaskId(null);
-      bridge.setEditingNoteTaskId(null);
-      bridge.setEditingMilestoneId(null);
-      bridge.setCollapsed(new Set());
-      const defaultView = defaultScheduleFilterViewState();
-      bridge.setFilters(defaultView.filters);
-      bridge.setSearchField(defaultView.searchField);
-      bridge.setHiddenMilestoneGroupIds(defaultView.hiddenMilestoneGroupIds);
-      bridge.setHiddenMilestoneIds(defaultView.hiddenMilestoneIds);
-      bridge.setExplanationView(null);
-      bridge.setExplanationOverlay(null);
+      if (resetFileBoundView) {
+        bridge.setHiddenMilestoneGroupIds([]);
+        bridge.setHiddenMilestoneIds([]);
+        bridge.setTaskSelection(emptyTaskSelection());
+        bridge.setLineageTaskId(null);
+        bridge.setDuplicatingTaskId(null);
+        bridge.setEditingNoteTaskId(null);
+        bridge.setEditingMilestoneId(null);
+        bridge.setCollapsed(new Set());
+        const defaultView = defaultScheduleFilterViewState();
+        bridge.setFilters(defaultView.filters);
+        bridge.setSearchField(defaultView.searchField);
+        bridge.setHiddenMilestoneGroupIds(defaultView.hiddenMilestoneGroupIds);
+        bridge.setHiddenMilestoneIds(defaultView.hiddenMilestoneIds);
+        bridge.setExplanationView(null);
+        bridge.setExplanationOverlay(null);
+      }
       bridge.setReorderPreview(null);
       syncHistoryUi();
     },

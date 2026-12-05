@@ -1,4 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  catalogSelectionClearedMessage,
+  wasCatalogSelectionCleared,
+} from "../model/catalogSelectionCleared";
 import type { Member } from "../model/memberTypes";
 import {
   deleteMemberCatalog,
@@ -19,12 +23,24 @@ export function useMemberCatalog() {
   const [members, setMembers] = useState<Member[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const priorSelectedRef = useRef<string | null>(null);
 
   const refresh = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
       const nextSettings = await loadAppMembersSettings();
+      const catalogIds = nextSettings.catalogs.map((c) => c.id);
+      if (
+        wasCatalogSelectionCleared(
+          priorSelectedRef.current,
+          nextSettings.selectedCatalogId,
+          catalogIds,
+        )
+      ) {
+        setError(catalogSelectionClearedMessage("members"));
+      }
+      priorSelectedRef.current = nextSettings.selectedCatalogId;
       setSettings(nextSettings);
       if (nextSettings.selectedCatalogId) {
         const doc = await readMemberCatalog(nextSettings.selectedCatalogId);

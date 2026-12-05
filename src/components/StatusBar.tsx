@@ -83,7 +83,7 @@ export function StatusBar({
           title={membersCatalogError}
           onClick={onOpenSettingsMembers}
         >
-          メンバー設定エラー
+          {membersCatalogError}
         </button>
       ) : membersCatalogLabel ? (
         <span

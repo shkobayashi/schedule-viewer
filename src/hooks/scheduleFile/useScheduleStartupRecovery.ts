@@ -270,7 +270,7 @@ export function useScheduleStartupRecovery({
                 path: pending.path,
                 contents: pending.contents,
               },
-              { recordRecent: false },
+              { recordRecent: false, restoreFilters: true },
             );
             void recordRecentWorkspaceViaTauri(pending.workspacePath).catch(
               () => {},
@@ -284,7 +284,7 @@ export function useScheduleStartupRecovery({
                 path: pending.path,
                 contents: pending.contents,
               },
-              { recordRecent: true },
+              { recordRecent: true, restoreFilters: true },
             );
           }
           await ackPendingScheduleWindowOpenViaTauri();

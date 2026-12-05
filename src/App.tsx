@@ -254,6 +254,7 @@ import {
 import type { ScheduleDiffEntry } from "./model/scheduleDiffEntry";
 import {
   collapsedSetFromIds,
+  defaultScheduleFilterViewState,
 } from "./model/scheduleFilterPersistence";
 import type { TaskBarAnchor } from "./model/connections";
 import {
@@ -1410,6 +1411,12 @@ function App() {
     setTimelineEpoch((epoch) => epoch + 1);
   }, []);
 
+  const resetFileBoundView = useCallback(() => {
+    schedule.setFilterViewState(defaultScheduleFilterViewState());
+    schedule.clearSelection();
+    schedule.clearLineage();
+  }, [schedule.clearLineage, schedule.clearSelection, schedule.setFilterViewState]);
+
   const flushTitleEdit = useCallback(() => {
     titleEditHandleRef.current?.commitIfEditing();
   }, []);
@@ -1483,6 +1490,7 @@ function App() {
       else clearWorkspaceBinding();
     },
     onScheduleSaved: handleScheduleSaved,
+    resetFileBoundView,
   });
   reportFileErrorRef.current = scheduleFile.showError;
   externalReloadHistoryUndoRef.current = scheduleFile.onHistoryUndoApplied;

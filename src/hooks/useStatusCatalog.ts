@@ -1,4 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  catalogSelectionClearedMessage,
+  wasCatalogSelectionCleared,
+} from "../model/catalogSelectionCleared";
 import {
   BUILTIN_STATUS_ITEMS,
   BUILTIN_STATUSES,
@@ -30,12 +34,24 @@ export function useStatusCatalog() {
   const [items, setItems] = useState<readonly StatusItem[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const priorSelectedRef = useRef<string | null>(null);
 
   const refresh = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
       const next = await loadAppStatusesSettings();
+      const catalogIds = next.catalogs.map((c) => c.id);
+      if (
+        wasCatalogSelectionCleared(
+          priorSelectedRef.current,
+          next.selectedCatalogId,
+          catalogIds,
+        )
+      ) {
+        setError(catalogSelectionClearedMessage("statuses"));
+      }
+      priorSelectedRef.current = next.selectedCatalogId;
       setSettings(next);
       if (next.selectedCatalogId) {
         const doc = await readStatusCatalog(next.selectedCatalogId);

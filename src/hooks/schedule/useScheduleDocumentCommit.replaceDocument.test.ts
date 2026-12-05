@@ -84,4 +84,29 @@ describe("replaceDocument file-bound view reset", () => {
     );
     expect(bridgeRef.current.setCollapsed).toHaveBeenCalledWith(new Set());
   });
+
+  it("keeps filters and collapse when resetFileBoundView is false (same file reopen)", () => {
+    const documentRef = { current: initialSnapshot() };
+    const bridgeRef = { current: makeBridge() };
+    const { result } = renderHook(() =>
+      useScheduleDocumentCommit({
+        initialTitle: documentRef.current.title,
+        initialCategories: documentRef.current.categories,
+        initialMilestoneGroups: documentRef.current.milestoneGroups,
+        initialMilestones: documentRef.current.milestones,
+        effectiveFieldDefs: [],
+        documentRef,
+        bridgeRef,
+      }),
+    );
+    vi.mocked(bridgeRef.current.setFilters).mockClear();
+    vi.mocked(bridgeRef.current.setCollapsed).mockClear();
+    vi.mocked(bridgeRef.current.setSearchField).mockClear();
+    result.current.replaceDocument(sampleScheduleDocument(), {
+      resetFileBoundView: false,
+    });
+    expect(bridgeRef.current.setFilters).not.toHaveBeenCalled();
+    expect(bridgeRef.current.setSearchField).not.toHaveBeenCalled();
+    expect(bridgeRef.current.setCollapsed).not.toHaveBeenCalled();
+  });
 });

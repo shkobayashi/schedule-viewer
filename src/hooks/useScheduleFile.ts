@@ -36,6 +36,10 @@ import {
   shouldPromptDiscardBeforeCloseSample,
   shouldPromptDiscardBeforeOpen,
 } from "./scheduleFile/scheduleOpenDiscardScope";
+import {
+  planFileBoundViewOnOpen,
+  shouldResetFileBoundViewOnSavePathChange,
+} from "../model/fileBoundViewCarryOver";
 import type { ScheduleFilterViewState } from "../model/scheduleFilterPersistence";
 import { releaseScheduleFilterViaTauri } from "../model/scheduleFilterFile";
 import { useSchedulePeerNotice } from "./useSchedulePeerNotice";
@@ -81,7 +85,10 @@ type UseScheduleFileOptions = {
   levels?: ScheduleLevelDef[];
   outline?: OutlineRoot;
   connections?: TaskConnection[] | null;
-  replaceDocument: (document: ScheduleDocument) => void;
+  replaceDocument: (
+    document: ScheduleDocument,
+    options?: { resetFileBoundView?: boolean },
+  ) => void;
   applyMergedDocument: (
     document: ScheduleDocument,
   ) => { before: DocumentSnapshot; after: DocumentSnapshot } | null;
@@ -102,6 +109,8 @@ type UseScheduleFileOptions = {
   onRecentFilesStoreUpdated?: (store: RecentFilesStore) => void;
   onWorkspaceBindingChange?: (binding: WorkspaceWindowBinding | null) => void;
   onScheduleSaved?: () => void;
+  /** 別名保存などでパスだけ変わったとき、ファイル結びつきの見方を捨てる */
+  resetFileBoundView?: () => void;
 };
 
 export function useScheduleFile({
@@ -131,6 +140,7 @@ export function useScheduleFile({
   onRecentFilesStoreUpdated,
   onWorkspaceBindingChange,
   onScheduleSaved,
+  resetFileBoundView,
 }: UseScheduleFileOptions) {
   const [filePath, setFilePath] = useState<string | null>(null);
   const [browserFileLabel, setBrowserFileLabel] = useState<string | null>(null);
@@ -276,6 +286,9 @@ export function useScheduleFile({
     onScheduleSavePathChanged: (previousPath, newPath) => {
       if (previousPath !== newPath) {
         onWorkspaceBindingChange?.(null);
+        if (shouldResetFileBoundViewOnSavePathChange(previousPath, newPath)) {
+          resetFileBoundView?.();
+        }
       }
     },
     onScheduleSaved,
@@ -293,9 +306,12 @@ export function useScheduleFile({
       void clearRecoveryDraft();
       if (previousPath !== path) {
         onWorkspaceBindingChange?.(null);
+        if (shouldResetFileBoundViewOnSavePathChange(previousPath, path)) {
+          resetFileBoundView?.();
+        }
       }
     },
-    [clearRecoveryDraft, onWorkspaceBindingChange],
+    [clearRecoveryDraft, onWorkspaceBindingChange, resetFileBoundView],
   );
 
   const externalChangeOpenRef = useRef(externalChangeOpen);
@@ -408,7 +424,14 @@ export function useScheduleFile({
         return false;
       }
       const previousPath = filePathRef.current;
-      replaceDocument(parsed.document);
+      const viewPlan = planFileBoundViewOnOpen(
+        previousPath,
+        pick.path,
+        options,
+      );
+      replaceDocument(parsed.document, {
+        resetFileBoundView: viewPlan.resetFileBoundView,
+      });
       filePathRef.current = pick.path;
       setFilePath(pick.path);
       setBrowserFileLabel(pick.path ? null : (pick.displayName ?? null));
@@ -429,7 +452,7 @@ export function useScheduleFile({
           );
         });
       }
-      if (options?.restoreFilters && pick.path) {
+      if (viewPlan.restoreFileBoundView && pick.path) {
         await restoreFiltersForPathRef.current(pick.path, parsed.document);
       }
       if (options?.recordRecent && pick.path && isTauri()) {
@@ -771,7 +794,7 @@ export function useScheduleFile({
     if (!pendingOpen) return;
     setPendingOpen(false);
     void runOpen();
-  }, [pendingOpen, runOpen, runOpenFromPath]);
+  }, [applyWorkspaceOpenResult, pendingOpen, runOpen, runOpenFromPath]);
 
   const cancelDiscard = useCallback(() => {
     initialDirectoryRef.current = null;

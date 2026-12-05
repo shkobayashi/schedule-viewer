@@ -2214,6 +2214,42 @@ mod tests {
     }
 
     #[test]
+    fn new_window_copy_includes_view_from_front_window() {
+        let schedule = "/tmp/plan.json";
+        let view = WindowViewState {
+            filters: serde_json::json!({"assignee": "alice"}),
+            search_field: "note".to_string(),
+            hidden_milestone_group_ids: vec!["g1".to_string()],
+            hidden_milestone_ids: vec![],
+            collapsed_category_ids: vec!["c1".to_string()],
+            collapsed_group_ids: vec![],
+        };
+        let front = OpenWindowEntry {
+            label: "main".to_string(),
+            path: Some(schedule.to_string()),
+            workspace_path: None,
+            sample: false,
+            member_catalog_id: Some(Some("team".to_string())),
+            status_catalog_id: None,
+            color_catalog_id: None,
+            field_extension_catalog_ids: None,
+            view: Some(Some(view.clone())),
+        };
+        let mut target = OpenWindowEntry::shell(
+            "schedule-2".to_string(),
+            Some(schedule.to_string()),
+            None,
+            false,
+        );
+        copy_catalog_and_view_for_new_window(&front, &mut target, false);
+        assert_eq!(target.view, Some(Some(view)));
+        assert_eq!(
+            effective_catalog_id(&target.member_catalog_id).as_deref(),
+            Some("team"),
+        );
+    }
+
+    #[test]
     fn same_window_open_other_schedule_clears_view_but_keeps_catalog() {
         let app_data = std::env::temp_dir().join(format!(
             "schedule-viewer-open-scope-{}",
@@ -2221,7 +2257,7 @@ mod tests {
         ));
         let _ = fs::remove_dir_all(&app_data);
         fs::create_dir_all(&app_data).unwrap();
-        let mut file = OpenWindowsFile {
+        let file = OpenWindowsFile {
             focused_label: "main".to_string(),
             windows: vec![OpenWindowEntry {
                 label: "main".to_string(),
