@@ -26,6 +26,7 @@ export const OPERATION_ID = {
   addOutlineSibling: "addOutlineSibling",
   addOutlineChild: "addOutlineChild",
   deleteHierarchy: "deleteHierarchy",
+  addConnection: "addConnection",
 } as const;
 
 export type OperationId = (typeof OPERATION_ID)[keyof typeof OPERATION_ID];

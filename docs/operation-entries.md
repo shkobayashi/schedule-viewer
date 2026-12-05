@@ -91,7 +91,7 @@
 | 絞り込みをすべて解除 | `すべて解除`（`ActiveFilterBar.tsx`） | | | | | | | `set_view` | `--screen set_view` | `FILTER-01` |
 | 系統を表示／解除 | `系統` または `系統: ${lineageName}`（title に ⌘⇧L / Ctrl+Shift+L） | | `系統を表示` / `系統を解除` | ⌘⇧L / Ctrl+Shift+L | | | タスクを選んで「系統」を押すと… | `set_view` | `--screen set_view` | `FILTER-08` |
 | 系統（繋がりも辿る） | `繋がりも辿る`（系統 split メニュー） | | | | | | | `set_view` | `--screen set_view` | `FILTER-08` |
-| 線を引くモード | `線を引く` または `線を引く: ${linkSourceName}` | | 線を引く | ⌘L / Ctrl+L | | | | | | `EDIT-05` |
+| 線を引くモード | `線を引く`（split 主ボタンで前後の線）または `線を引く: ${linkSourceName}`／split メニュー `前後の線` | | 線を引く | ⌘L / Ctrl+L | | | | | | `EDIT-05` |
 | マイルストン帯の印を非表示 | | 非表示 | | | | | | `set_view` | `--screen set_view` | `FILTER-13` |
 | このマイルストンだけ表示 | | このマイルストンだけ表示 | | | | | | `set_view` | `--screen set_view` | `FILTER-13` |
 | マイルストン帯の行を非表示 | | 非表示 | | | | | | `set_view` | `--screen set_view` | `FILTER-06` |
@@ -119,6 +119,7 @@
 | マイルストンを編集 | | 編集 | | | | | | `edit_plan` | `--screen edit_plan` | `EDIT-07` |
 | マイルストンを削除 | | 削除 | | | | | | `edit_plan` | `--screen edit_plan` | `EDIT-07` |
 | 前後の線を外す | | `線を外す` | | | | | | `edit_plan` | `--screen edit_plan` | `EDIT-12` |
+| 繋がりを足す | split メニュー `繋がり` または `繋がり: ${linkSourceName}` | 繋がり | 繋がり | ⌘⌥L / Ctrl+Alt+L | | | | | | `EDIT-23` |
 | 繋がりを外す | | 繋がりを外す | | | | | | `edit_plan` | `--screen edit_plan` | `EDIT-23` |
 | カテゴリ名を変更 | | 名前を変更 | | | | | | `edit_plan` | `--screen edit_plan` | `EDIT-13` |
 | 下にカテゴリを追加 | | 下にカテゴリを追加 | | | | | | `edit_plan` | `--screen edit_plan` | `EDIT-18` |

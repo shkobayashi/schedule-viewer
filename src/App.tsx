@@ -286,7 +286,18 @@ import {
   successorIdsFromTasks,
   visibleLinksFromTasks,
 } from "./model/dependencies";
-import { visibleConnectionsFromTasks, connectionsForTask } from "./model/connections";
+import {
+  connectionAddCandidatesForAnchor,
+  connectionPairRejection,
+  visibleConnectionsFromTasks,
+  connectionsForTask,
+} from "./model/connections";
+import {
+  chartLinkChartStateAfterSelectionChange,
+  requestChartLink,
+  type ChartLinkKind,
+} from "./model/chartLinkMode";
+import { AddConnectionDialog } from "./components/AddConnectionDialog";
 import { milestoneLinkedByAnyTask } from "./model/milestones";
 import {
   exportSchedule,
@@ -569,6 +580,9 @@ function App() {
   const [exportOpen, setExportOpen] = useState(false);
   const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
   const [linkSourceId, setLinkSourceId] = useState<ScheduleId | null>(null);
+  const [linkKind, setLinkKind] = useState<ChartLinkKind | null>(null);
+  const [chartConnectionOtherId, setChartConnectionOtherId] =
+    useState<ScheduleId | null>(null);
   const [milestoneGuideLineIds, setMilestoneGuideLineIds] = useState<
     ReadonlySet<ScheduleId>
   >(() => new Set());
@@ -1519,6 +1533,7 @@ function App() {
       titleEditing ||
       detailPanelEditing ||
       connectionAddDialogOpen ||
+      chartConnectionOtherId != null ||
       hierarchyLevelsOpen ||
       fieldExtensionEditorOverlay.open ||
       (statusEditorOverlayRef.current?.open ?? false) ||
@@ -2285,6 +2300,7 @@ function App() {
         guideOpen ||
         shortcutsOpen ||
         connectionAddDialogOpen ||
+        chartConnectionOtherId != null ||
         hierarchyLevelsOpen ||
         commandPaletteOpen ||
         fieldExtensionEditorOverlay.open ||
@@ -2337,6 +2353,7 @@ function App() {
         guideOpen ||
         shortcutsOpen ||
         connectionAddDialogOpen ||
+        chartConnectionOtherId != null ||
         hierarchyLevelsOpen ||
         commandPaletteOpen ||
         fieldExtensionEditorOverlay.open ||
@@ -2639,23 +2656,72 @@ function App() {
   );
 
   useEffect(() => {
-    if (linkSourceId == null) return;
-    if (selectedTaskId !== linkSourceId) {
-      setLinkSourceId(null);
-      setLinkError(null);
+    const next = chartLinkChartStateAfterSelectionChange(
+      {
+        linkSourceId,
+        linkKind,
+        linkError,
+        chartConnectionOtherId,
+      },
+      selectedTaskId,
+    );
+    if (next.linkSourceId !== linkSourceId) setLinkSourceId(next.linkSourceId);
+    if (next.linkKind !== linkKind) setLinkKind(next.linkKind);
+    if (next.linkError !== linkError) setLinkError(next.linkError);
+    if (next.chartConnectionOtherId !== chartConnectionOtherId) {
+      setChartConnectionOtherId(next.chartConnectionOtherId);
     }
-  }, [linkSourceId, selectedTaskId]);
+  }, [
+    chartConnectionOtherId,
+    linkError,
+    linkKind,
+    linkSourceId,
+    selectedTaskId,
+  ]);
 
+  const applyChartLinkRequest = useCallback(
+    (requestedKind: ChartLinkKind, sourceTaskId?: ScheduleId | null) => {
+      const next = requestChartLink(
+        { linkSourceId, linkKind },
+        requestedKind,
+        sourceTaskId ?? schedule.selectedTaskId,
+      );
+      setLinkSourceId(next.linkSourceId);
+      setLinkKind(next.linkKind);
+      setLinkError(next.linkError);
+      if (next.linkKind !== "connection") {
+        setChartConnectionOtherId(null);
+      }
+    },
+    [linkKind, linkSourceId, schedule.selectedTaskId],
+  );
   const toggleLinkMode = useCallback(() => {
-    setLinkError(null);
-    setLinkSourceId((current) => {
-      if (current != null) return null;
-      return selectedTaskId;
-    });
-  }, [selectedTaskId]);
+    applyChartLinkRequest("predecessor");
+  }, [applyChartLinkRequest]);
+  const toggleConnectionLinkMode = useCallback(() => {
+    applyChartLinkRequest("connection");
+  }, [applyChartLinkRequest]);
+  const onLinkMainButton = useCallback(() => {
+    if (linkKind === "connection" && linkSourceId != null) {
+      setLinkSourceId(null);
+      setLinkKind(null);
+      setLinkError(null);
+      setChartConnectionOtherId(null);
+      return;
+    }
+    applyChartLinkRequest("predecessor");
+  }, [applyChartLinkRequest, linkKind, linkSourceId]);
+  const startConnectionLink = useCallback(
+    (taskId: ScheduleId) => {
+      applyChartLinkRequest("connection", taskId);
+    },
+    [applyChartLinkRequest],
+  );
   const clearLinkMode = useCallback(() => {
     setLinkSourceId(null);
+    setLinkKind(null);
     setLinkError(null);
+    setChartConnectionOtherId(null);
   }, []);
   const closeContextMenu = useCallback(() => {
     setContextMenu(null);
@@ -4138,11 +4204,13 @@ function App() {
       selectedTaskId: schedule.selectedTaskId,
       selectedTaskCount: schedule.selectedTaskIds.length,
       linkSourceId,
+      linkKind,
       lineageActive:
         schedule.lineageTask?.id != null &&
         schedule.lineageTask.id === schedule.selectedTaskId,
     }),
     [
+      linkKind,
       linkSourceId,
       schedule.canRedo,
       schedule.canUndo,
@@ -4236,6 +4304,7 @@ function App() {
       onFocusEditTask: focusDetailName,
       onDeleteTask: requestDeleteTask,
       onToggleLinkMode: toggleLinkMode,
+      onToggleConnectionLinkMode: toggleConnectionLinkMode,
       onOpenTaskNote: (taskId) => schedule.openTaskNoteDialog(taskId),
       onToggleLineage: () => schedule.toggleLineage(),
       onAddTask: () => setAddOpen(true),
@@ -4269,6 +4338,7 @@ function App() {
       setTierZoom,
       showScheduleDiff,
       storeDistribution,
+      toggleConnectionLinkMode,
       toggleLinkMode,
       undo,
       workspaceBinding,
@@ -4292,8 +4362,10 @@ function App() {
     categories,
     selectedTaskId,
     linkSourceId,
+    linkKind,
     startupSettled: scheduleFile.startupSettled,
     toggleLinkMode,
+    toggleConnectionLinkMode,
     openTaskNote: schedule.openTaskNoteDialog,
     clearLinkMode,
     removePredecessorLink,
@@ -4620,15 +4692,34 @@ function App() {
 
   const onLinkTargetClick = useCallback(
     (taskId: ScheduleId) => {
-      if (linkSourceId == null) return;
+      if (linkSourceId == null || linkKind == null) return;
       if (taskId === linkSourceId) {
-        setLinkSourceId(null);
-        setLinkError(null);
+        clearLinkMode();
         return;
       }
-      setLinkError(addPredecessorLink(linkSourceId, taskId));
+      if (linkKind === "predecessor") {
+        setLinkError(addPredecessorLink(linkSourceId, taskId));
+        return;
+      }
+      const rejection = connectionPairRejection(
+        schedule.connections,
+        linkSourceId,
+        taskId,
+      );
+      if (rejection != null) {
+        setLinkError(rejection);
+        return;
+      }
+      setLinkError(null);
+      setChartConnectionOtherId(taskId);
     },
-    [addPredecessorLink, linkSourceId],
+    [
+      addPredecessorLink,
+      clearLinkMode,
+      linkKind,
+      linkSourceId,
+      schedule.connections,
+    ],
   );
 
   useEffect(() => {
@@ -4689,6 +4780,7 @@ function App() {
       openTaskNoteDialog,
       clearLineage,
       showLineage,
+      startConnectionLink,
     }),
     [
       setMilestoneMarkVisible,
@@ -4712,6 +4804,7 @@ function App() {
       openTaskNoteDialog,
       clearLineage,
       showLineage,
+      startConnectionLink,
     ],
   );
 
@@ -4807,8 +4900,10 @@ function App() {
                 linkSourceId,
               )?.name ?? null)
         }
-        canStartLink={schedule.selectedTaskId != null}
-        onToggleLink={toggleLinkMode}
+        linkKind={linkKind}
+        canStartLink={schedule.selectedTaskId != null || linkSourceId != null}
+        onLinkMainButton={onLinkMainButton}
+        onRequestChartLink={applyChartLinkRequest}
         onFiltersChange={schedule.updateFilters}
         onPatchFieldFilter={schedule.patchFieldFilter}
         onUpdateFieldFilters={schedule.updateFieldFilters}
@@ -4980,7 +5075,8 @@ function App() {
           onHierarchyContextMenu={openHierarchyContextMenu}
           onMilestoneGroupContextMenu={openMilestoneGroupContextMenu}
           onToggleMilestoneGroupGuideLines={toggleMilestoneGroupGuideLines}
-          linkMode={linkSourceId != null}
+          chartLinkKind={linkKind}
+          onChartLinkTargetClick={onLinkTargetClick}
           onHierarchyDoubleClick={openHierarchyEdit}
           today={schedule.today}
           memberCatalog={displayMemberMap}
@@ -5035,7 +5131,11 @@ function App() {
               ) : null}
               {linkSourceId != null ? (
                 <div className="link-banner" role="status">
-                  <div>次にクリックしたタスクを後続にします。Esc で中止</div>
+                  <div>
+                    {linkKind === "connection"
+                      ? "次にクリックしたタスクと繋がりを足します。Esc で中止"
+                      : "次にクリックしたタスクを後続にします。Esc で中止"}
+                  </div>
                   {linkError ? (
                     <div className="hint-error">{linkError}</div>
                   ) : null}
@@ -5118,6 +5218,7 @@ function App() {
             calendar={displayCalendar}
             colorScheme={resolvedColorScheme}
             linkSourceId={linkSourceId}
+            chartLinkKind={linkKind}
             onLinkTargetClick={onLinkTargetClick}
             onLinkContextMenu={openLinkContextMenu}
             onAddMilestoneContextMenu={openAddMilestoneContextMenu}
@@ -5615,6 +5716,39 @@ function App() {
           }}
         />
       ) : null}
+      {chartConnectionOtherId != null &&
+      linkSourceId != null &&
+      findTaskInDocument(
+        schedule.categories,
+        schedule.outline,
+        linkSourceId,
+      ) != null ? (
+        <AddConnectionDialog
+          key={`${linkSourceId}:${chartConnectionOtherId}`}
+          anchorTaskId={linkSourceId}
+          anchorTaskName={
+            findTaskInDocument(
+              schedule.categories,
+              schedule.outline,
+              linkSourceId,
+            )!.name
+          }
+          initialOtherTaskId={chartConnectionOtherId}
+          candidates={connectionAddCandidatesForAnchor(
+            taskRefs,
+            linkSourceId,
+            schedule.connections,
+          )}
+          tasks={taskRefs}
+          onConfirm={(otherTaskId, label) => {
+            const error = addTaskConnection(linkSourceId, otherTaskId, label);
+            if (error) return error;
+            clearLinkMode();
+            return null;
+          }}
+          onClose={clearLinkMode}
+        />
+      ) : null}
       {deleteOpen && schedule.selectedTaskIds.length > 0 ? (
         <DeleteTaskDialog
           taskName={
@@ -5928,6 +6062,7 @@ function App() {
             titleEditing ||
             detailPanelEditing ||
             connectionAddDialogOpen ||
+            chartConnectionOtherId != null ||
             hierarchyLevelsOpen ||
             fieldExtensionEditorOverlay.open ||
             statusEditorOverlay.open ||

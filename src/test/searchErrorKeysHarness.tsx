@@ -369,10 +369,12 @@ export const SearchErrorKeysChrome = forwardRef<
     selectedTaskId: selection.activeId,
     selectedTaskIds: selection.ids,
     linkSourceId,
+    linkKind: linkSourceId == null ? null : "predecessor",
     startupSettled: true,
     toggleLinkMode: () => {
       setLinkSourceId((current) => (current != null ? null : selection.activeId));
     },
+    toggleConnectionLinkMode: () => {},
     openTaskNote: setNoteTaskId,
     clearLinkMode: () => setLinkSourceId(null),
     removePredecessorLink: noop,
@@ -510,6 +512,7 @@ export const SearchErrorKeysChrome = forwardRef<
       setLineageTaskId(taskId);
       setLineageIncludesConnections(false);
     },
+    startConnectionLink: noop,
   };
   const menuItems =
     menu == null
@@ -595,10 +598,12 @@ export const SearchErrorKeysChrome = forwardRef<
           setLineageIncludesConnections(true);
         }}
         linkSourceName={linkSourceId == null ? null : "線"}
+        linkKind={linkSourceId == null ? null : "predecessor"}
         canStartLink={selection.activeId != null || linkSourceId != null}
-        onToggleLink={() =>
+        onLinkMainButton={() =>
           setLinkSourceId((current) => (current != null ? null : selection.activeId))
         }
+        onRequestChartLink={() => {}}
         onFiltersChange={updateFilters}
         onPatchFieldFilter={(def, patch) => {
           setFilters((prev) => {
@@ -883,6 +888,7 @@ export const SearchErrorKeysChrome = forwardRef<
           selectedTaskId: selection.activeId,
           selectedTaskCount: selection.ids.length,
           linkSourceId,
+          linkKind: linkSourceId == null ? null : "predecessor",
           lineageActive: lineageTaskId != null,
         }}
         onClose={() => setPaletteOpen(false)}

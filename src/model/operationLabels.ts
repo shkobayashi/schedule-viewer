@@ -33,6 +33,7 @@ export const OPERATION_FORMAL = {
   deleteTask: "削除",
   duplicateTask: "複製",
   link: "線を引く",
+  addConnection: "繋がり",
   note: "ノート",
   lineageShow: "系統を表示",
   lineageClear: "系統を解除",

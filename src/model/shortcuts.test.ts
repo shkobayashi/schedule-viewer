@@ -12,6 +12,7 @@ import {
   matchReorderTaskShortcut,
   noteShortcutHint,
   matchAppShortcut,
+  matchConnectionLinkShortcut,
   matchChartScroll,
   matchDisplayScale,
   matchGoToday,
@@ -106,6 +107,51 @@ describe("matchAppShortcut", () => {
     expect(matchAppShortcut(key("Enter"), typing)).toBeNull();
     expect(matchAppShortcut(key("Delete"), typing)).toBeNull();
     expect(matchAppShortcut(key("Backspace"), dialog)).toBeNull();
+  });
+
+  it("maps Ctrl+Alt+L for chart connection link unless a field or dialog has focus", () => {
+    expect(
+      matchConnectionLinkShortcut(key("l", { ctrlKey: true, altKey: true }), {
+        dialogOpen: false,
+        blocksLinkKeys: false,
+      }),
+    ).toBe(true);
+    expect(
+      matchConnectionLinkShortcut(key("l", { metaKey: true, altKey: true }), {
+        dialogOpen: false,
+        blocksLinkKeys: false,
+      }),
+    ).toBe(true);
+    expect(
+      matchConnectionLinkShortcut(key("l", { ctrlKey: true, altKey: true }), {
+        dialogOpen: true,
+        blocksLinkKeys: false,
+      }),
+    ).toBe(false);
+    expect(
+      matchConnectionLinkShortcut(key("l", { ctrlKey: true, altKey: true }), {
+        dialogOpen: false,
+        blocksLinkKeys: true,
+      }),
+    ).toBe(false);
+    expect(
+      matchConnectionLinkShortcut(key("l", { ctrlKey: true, shiftKey: true }), {
+        dialogOpen: false,
+        blocksLinkKeys: false,
+      }),
+    ).toBe(false);
+    expect(
+      matchConnectionLinkShortcut(key("l", { ctrlKey: true, altKey: true }), {
+        dialogOpen: false,
+        blocksLinkKeys: false,
+      }),
+    ).toBe(true);
+    expect(
+      matchConnectionLinkShortcut(key("l", { ctrlKey: true }), {
+        dialogOpen: false,
+        blocksLinkKeys: false,
+      }),
+    ).toBe(false);
   });
 
   it("maps command L for drawing a link unless a field or dialog has focus", () => {

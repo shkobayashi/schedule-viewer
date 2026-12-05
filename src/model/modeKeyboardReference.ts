@@ -62,7 +62,7 @@ export const MODE_KEYBOARD_REFERENCE_ROWS: readonly ModeKeyboardReferenceRow[] =
       enter: "—",
       tab: "—",
       arrows: "スクロール／選択",
-      note: "確定前の線は残しません。⌘/Ctrl+矢印はチャートのスクロール。",
+      note: "前後の線のときだけ、起点から追随する折れ線を出します。繋がりのときは出しません。前後の線と繋がりのどちらでも、確定前の線は残しません。⌘/Ctrl+矢印はチャートのスクロール。",
     },
     {
       featureId: "FILTER-01",

@@ -21,6 +21,7 @@ type AddConnectionDialogProps = {
   anchorTaskName: string;
   candidates: TaskRef[];
   tasks: TaskRef[];
+  initialOtherTaskId?: ScheduleId | null;
   onConfirm: (otherTaskId: ScheduleId, label: string) => string | null;
   onClose: () => void;
 };
@@ -30,10 +31,13 @@ export function AddConnectionDialog({
   anchorTaskName,
   candidates,
   tasks,
+  initialOtherTaskId = null,
   onConfirm,
   onClose,
 }: AddConnectionDialogProps) {
-  const [otherTaskId, setOtherTaskId] = useState<ScheduleId | null>(null);
+  const [otherTaskId, setOtherTaskId] = useState<ScheduleId | null>(
+    initialOtherTaskId,
+  );
   const [label, setLabel] = useState("");
   const [query, setQuery] = useState("");
   const [listOpen, setListOpen] = useState(false);

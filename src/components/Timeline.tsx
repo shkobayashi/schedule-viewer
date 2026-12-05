@@ -115,6 +115,7 @@ type TimelineProps = {
   colorScheme: ResolvedColorScheme;
   rowColors: readonly ColorItem[] | null;
   linkSourceId: ScheduleId | null;
+  chartLinkKind: import("../model/chartLinkMode").ChartLinkKind | null;
   onLinkTargetClick: (taskId: ScheduleId) => void;
   onLinkContextMenu: (
     fromId: ScheduleId,
@@ -192,6 +193,7 @@ export function Timeline({
   colorScheme,
   rowColors,
   linkSourceId,
+  chartLinkKind,
   onLinkTargetClick,
   onLinkContextMenu,
   onAddMilestoneContextMenu,
@@ -570,13 +572,15 @@ export function Timeline({
 
   const previewPoints = useMemo(
     () =>
-      buildTimelineLinkPreviewPoints({
-        linkSourceId,
-        previewEnd,
-        liveAnchors,
-        barHeight,
-      }),
-    [barHeight, linkSourceId, liveAnchors, previewEnd],
+      chartLinkKind === "predecessor"
+        ? buildTimelineLinkPreviewPoints({
+            linkSourceId,
+            previewEnd,
+            liveAnchors,
+            barHeight,
+          })
+        : null,
+    [barHeight, chartLinkKind, linkSourceId, liveAnchors, previewEnd],
   );
 
   const { linkBarPointerDown, onBodyMouseDown, linkPressRef } =

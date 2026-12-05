@@ -330,8 +330,12 @@ export function parseToolbarUiSourceFromText(
     "App.tsx explanation-banner-dismiss",
   );
   const linkNamedTemplate = requireExtracted(
-    toolbar.match(/linkSourceName \? `([^`]+)` : OPERATION_FORMAL\.link/)?.[1],
-    "Toolbar.tsx linkSourceName template",
+    toolbar.match(/: linkSourceName\s*\n\s*\? `([^`]+)`/)?.[1],
+    "Toolbar.tsx link predecessor named label",
+  );
+  const linkConnectionNamedTemplate = requireExtracted(
+    toolbar.match(/&& linkSourceName\s*\n\s*\? `([^`]+)`/)?.[1],
+    "Toolbar.tsx link connection named label",
   );
 
   return {
@@ -354,6 +358,7 @@ export function parseToolbarUiSourceFromText(
     externalReloadLabel,
     explanationDismissLabel,
     linkNamedTemplate,
+    linkConnectionNamedTemplate,
   };
 }
 
@@ -433,8 +438,15 @@ function buildToolbarByOperation(
       noteMetadata: ["系統 split メニュー"],
     },
     "線を引くモード": {
-      backtickStatic: [f.link, ui.linkNamedTemplate],
-      structuralText: ["または"],
+      backtickStatic: [f.link, ui.linkNamedTemplate, "前後の線"],
+      structuralText: ["または", "／"],
+      cellKeywords: ["split", "メニュー"],
+      dynamicUnverified: ["linkSourceName"],
+      noteMetadata: ["split 主ボタンで前後の線", "split メニュー"],
+    },
+    "繋がりを足す": {
+      backtickStatic: [f.addConnection, ui.linkConnectionNamedTemplate],
+      structuralText: ["または", "split メニュー"],
       dynamicUnverified: ["linkSourceName"],
     },
     "取り消し": { ownerFormal: "undo" },
