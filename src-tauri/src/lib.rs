@@ -2136,6 +2136,15 @@ fn write_schedule_filter(
     let session_guard = session.lock().expect("window session");
     let states_guard = states.lock().expect("schedule file states");
     if !caller_is_recovery_owner(&session_guard, &states_guard, &label, path) {
+        let owner = recovery_owner_label(
+            &session_guard.focus_order,
+            &windows_for_recovery(&states_guard),
+            path,
+        )
+        .unwrap_or_else(|| "(none)".to_string());
+        eprintln!(
+            "[mcp-harness] h4_filter_skip: label={label} owner={owner} reason=not_recovery_owner"
+        );
         return Ok(());
     }
     drop(states_guard);

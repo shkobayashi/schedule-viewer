@@ -2766,11 +2766,13 @@ impl RunningHarness {
         });
         let started = Instant::now();
         let deadline = started + Duration::from_secs(20);
+        let mut killed_after_timeout = false;
         let status = loop {
             if let Some(status) = child.try_wait().expect("try_wait") {
                 break status;
             }
             if Instant::now() >= deadline {
+                killed_after_timeout = true;
                 kill_child_fast(&mut child);
                 break child.wait().expect("wait after kill");
             }
@@ -2791,6 +2793,31 @@ impl RunningHarness {
             stdout: normalize_text(&String::from_utf8_lossy(&stdout_bytes)),
             stderr: normalize_text(&String::from_utf8_lossy(&stderr_bytes)),
         };
+        mcp_harness_log(
+            &self.diag_test_label,
+            &format!(
+                "spawn_second_instance: exit_code={} argc={} killed_after_20s={killed_after_timeout}",
+                output.code,
+                args.len(),
+            ),
+        );
+        for stream_name in ["stderr", "stdout"] {
+            let text = if stream_name == "stderr" {
+                &output.stderr
+            } else {
+                &output.stdout
+            };
+            for line in text.lines() {
+                if line.contains("[mcp-harness]")
+                    && (line.contains("h4_") || line.contains("h605_"))
+                {
+                    mcp_harness_log(
+                        &self.diag_test_label,
+                        &format!("spawn_second_{stream_name}: {line}"),
+                    );
+                }
+            }
+        }
         cleanup_owned_extra_schedule_viewer_instances(self.gui_pid, &self.diag_test_label);
         output
     }

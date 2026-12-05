@@ -68,6 +68,51 @@ import {
 } from "../model/mcpScreenBridgeSnap";
 import { recordMcpOpenNewWindowDiagnostic } from "../model/mcpOpenNewWindowDiagnostic";
 
+function mcpHarnessFilteredTasksMembersSummary(
+  payload: Record<string, unknown>,
+): string {
+  const members = payload.members;
+  const len = Array.isArray(members) ? members.length : 0;
+  let tanakaName = "(none)";
+  if (Array.isArray(members)) {
+    for (const row of members) {
+      if (
+        typeof row === "object" &&
+        row !== null &&
+        "id" in row &&
+        (row as { id?: unknown }).id === "tanaka" &&
+        "name" in row
+      ) {
+        tanakaName = String((row as { name?: unknown }).name ?? "");
+        break;
+      }
+    }
+  }
+  return `tool=filtered_tasks members_len=${len} tanaka_name=${tanakaName}`;
+}
+
+function firstTaskStartInScheduleDoc(doc: ScheduleDocument): string {
+  for (const category of doc.categories ?? []) {
+    for (const group of category.groups ?? []) {
+      for (const task of group.tasks ?? []) {
+        if (task.start) {
+          return task.start;
+        }
+      }
+    }
+  }
+  return "(none)";
+}
+
+function mcpHarnessCurrentScheduleStartSummary(jsonText: string): string {
+  try {
+    const doc = JSON.parse(jsonText) as ScheduleDocument;
+    return `tool=current_schedule first_task_start=${firstTaskStartInScheduleDoc(doc)}`;
+  } catch {
+    return "tool=current_schedule parse_error";
+  }
+}
+
 export type UseMcpScreenBridgeInput = McpScreenBridgeFilteredTasksSnap & {
     selectedTaskId: ScheduleId | null;
     selectedTaskIds: readonly ScheduleId[];
@@ -419,6 +464,10 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
         }
         case MCP_TOOL_CURRENT_SCHEDULE: {
           const json = snap.getCanonicalJson?.() ?? snap.scheduleCurrentJson;
+          traceMcpHarnessGui(
+            "reply_summary",
+            mcpHarnessCurrentScheduleStartSummary(json),
+          );
           const body = mcpPlainTextToolBody(json);
           if ("tooLarge" in body) {
             await reply(
@@ -442,6 +491,12 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
           }
           toolPayload = buildFilteredTasksPayload(
             mcpFilteredTasksPayloadInputFromSnap(snap, liveAnchors),
+          );
+          traceMcpHarnessGui(
+            "reply_summary",
+            mcpHarnessFilteredTasksMembersSummary(
+              toolPayload as Record<string, unknown>,
+            ),
           );
           break;
         }
