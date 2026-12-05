@@ -11,6 +11,15 @@ import {
   resizeSidebarWidth,
   writeSidebarWidth,
 } from "./sidebarWidth";
+import {
+  DEFAULT_WINDOW_DISPLAY_STATE,
+  resetDesktopWindowDisplayCacheForTests,
+  setDesktopWindowDisplayCache,
+} from "./windowDisplayState";
+
+vi.mock("./scheduleFile", () => ({
+  isTauri: () => true,
+}));
 
 const memory = new Map<string, string>();
 
@@ -28,6 +37,7 @@ function installLocalStorage() {
 
 afterEach(() => {
   memory.clear();
+  resetDesktopWindowDisplayCacheForTests();
   vi.unstubAllGlobals();
 });
 
@@ -134,5 +144,20 @@ describe("sidebar width persistence", () => {
     });
     expect(readSidebarWidth()).toBe(SIDEBAR_WIDTH_DEFAULT);
     expect(() => writeSidebarWidth(240)).not.toThrow();
+  });
+});
+
+describe("per-window sidebar width", () => {
+  it("reads 240 on one entry and 260 default on another without migration snapshot", () => {
+    setDesktopWindowDisplayCache({
+      ...DEFAULT_WINDOW_DISPLAY_STATE,
+      sidebarWidth: 240,
+    });
+    expect(readSidebarWidth()).toBe(240);
+    resetDesktopWindowDisplayCacheForTests();
+    setDesktopWindowDisplayCache({
+      ...DEFAULT_WINDOW_DISPLAY_STATE,
+    });
+    expect(readSidebarWidth()).toBe(260);
   });
 });

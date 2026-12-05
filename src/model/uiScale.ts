@@ -1,4 +1,10 @@
-import { bumpSharedSettingsRevision } from "./sharedSettingsRevision";
+import { isTauri } from "@tauri-apps/api/core";
+import {
+  getDesktopWindowDisplayCache,
+  isDesktopWindowDisplayHydrated,
+  patchDesktopWindowDisplay,
+} from "./windowDisplayDesktopBridge";
+import type { WindowDisplayScale } from "./windowDisplayTypes";
 
 /** 手動の表示サイズの下限。自動は 1 未満にならない。 */
 export const UI_SCALE_MIN = 0.5;
@@ -58,6 +64,10 @@ export function parseDisplayScalePreference(
 }
 
 export function readDisplayScalePreference(): DisplayScalePreference {
+  const cache = getDesktopWindowDisplayCache();
+  if (isDesktopWindowDisplayHydrated() && cache) {
+    return cache.displayScale;
+  }
   try {
     return parseDisplayScalePreference(
       localStorage.getItem(DISPLAY_SCALE_LS_KEY),
@@ -70,12 +80,17 @@ export function readDisplayScalePreference(): DisplayScalePreference {
 export function writeDisplayScalePreference(
   preference: DisplayScalePreference,
 ): void {
+  if (isTauri() && isDesktopWindowDisplayHydrated()) {
+    patchDesktopWindowDisplay({
+      displayScale: preference as WindowDisplayScale,
+    });
+    return;
+  }
   try {
     localStorage.setItem(
       DISPLAY_SCALE_LS_KEY,
       preference === "auto" ? "auto" : String(preference),
     );
-    bumpSharedSettingsRevision();
   } catch {
     // ignore quota / private mode
   }

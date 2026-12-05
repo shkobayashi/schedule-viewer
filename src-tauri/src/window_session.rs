@@ -48,6 +48,117 @@ const SETTINGS_FILE: &str = "settings.json";
 
 /// ウィンドウごとの絞り込み・折りたたみ・帯の表示。`open-windows.json` の `view` に載せる。
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq, Default)]
+pub struct SidebarColumnsState {
+    #[serde(default)]
+    pub start: bool,
+    #[serde(default)]
+    pub end: bool,
+    #[serde(default)]
+    pub duration: bool,
+    #[serde(default)]
+    pub progress: bool,
+    #[serde(default)]
+    pub status: bool,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq, Default)]
+pub struct ExcelColumnsState {
+    #[serde(default)]
+    pub assignee: bool,
+    #[serde(default)]
+    pub start: bool,
+    #[serde(default)]
+    pub end: bool,
+    #[serde(default)]
+    pub status: bool,
+    #[serde(default)]
+    pub predecessors: bool,
+    #[serde(default)]
+    pub progress: bool,
+    #[serde(default)]
+    pub todos: bool,
+    #[serde(default)]
+    pub note: bool,
+}
+
+fn default_show_lightning() -> bool {
+    true
+}
+
+fn default_sidebar_width() -> i64 {
+    260
+}
+
+fn default_display_scale() -> String {
+    "1".to_string()
+}
+
+fn default_row_density() -> String {
+    "comfortable".to_string()
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct WindowDisplayStateRead {
+    #[serde(rename = "displayScale")]
+    pub display_scale: String,
+    #[serde(rename = "rowDensity")]
+    pub row_density: String,
+    #[serde(rename = "showLightning")]
+    pub show_lightning: bool,
+    #[serde(rename = "sidebarColumns")]
+    pub sidebar_columns: SidebarColumnsState,
+    #[serde(rename = "sidebarWidth")]
+    pub sidebar_width: i64,
+    #[serde(rename = "excelColumns")]
+    pub excel_columns: ExcelColumnsState,
+    #[serde(rename = "excelFieldColumns", default)]
+    pub excel_field_columns: HashMap<String, bool>,
+}
+
+impl Default for WindowDisplayStateRead {
+    fn default() -> Self {
+        Self {
+            display_scale: default_display_scale(),
+            row_density: default_row_density(),
+            show_lightning: default_show_lightning(),
+            sidebar_columns: SidebarColumnsState::default(),
+            sidebar_width: default_sidebar_width(),
+            excel_columns: ExcelColumnsState {
+                assignee: false,
+                start: true,
+                end: true,
+                status: false,
+                predecessors: false,
+                progress: false,
+                todos: false,
+                note: true,
+            },
+            excel_field_columns: HashMap::new(),
+        }
+    }
+}
+
+pub type WindowDisplayStateWrite = WindowDisplayStateRead;
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct WindowDisplayMigrationSnapshot {
+    #[serde(rename = "displayScale")]
+    pub display_scale: String,
+    #[serde(rename = "rowDensity")]
+    pub row_density: String,
+    #[serde(rename = "showLightning")]
+    pub show_lightning: bool,
+    #[serde(rename = "sidebarColumns")]
+    pub sidebar_columns: SidebarColumnsState,
+    #[serde(rename = "sidebarWidth")]
+    pub sidebar_width: i64,
+    #[serde(rename = "excelColumns")]
+    pub excel_columns: ExcelColumnsState,
+    #[serde(rename = "excelFieldColumns", default)]
+    pub excel_field_columns: HashMap<String, bool>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq, Default)]
 pub struct WindowViewState {
     #[serde(default)]
     pub filters: serde_json::Value,
@@ -132,6 +243,48 @@ pub struct OpenWindowEntry {
         skip_serializing_if = "skip_double_option"
     )]
     pub lineage_task_id: Option<Option<String>>,
+    #[serde(
+        rename = "displayScale",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub display_scale: Option<String>,
+    #[serde(
+        rename = "rowDensity",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub row_density: Option<String>,
+    #[serde(
+        rename = "showLightning",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub show_lightning: Option<bool>,
+    #[serde(
+        rename = "sidebarColumns",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub sidebar_columns: Option<SidebarColumnsState>,
+    #[serde(
+        rename = "sidebarWidth",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub sidebar_width: Option<i64>,
+    #[serde(
+        rename = "excelColumns",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub excel_columns: Option<ExcelColumnsState>,
+    #[serde(
+        rename = "excelFieldColumns",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub excel_field_columns: Option<HashMap<String, bool>>,
 }
 
 fn skip_double_option(value: &Option<Option<String>>) -> bool {
@@ -168,6 +321,13 @@ impl OpenWindowEntry {
             scroll_y: None,
             selected_task_ids: None,
             lineage_task_id: None,
+            display_scale: None,
+            row_density: None,
+            show_lightning: None,
+            sidebar_columns: None,
+            sidebar_width: None,
+            excel_columns: None,
+            excel_field_columns: None,
         }
     }
 
@@ -195,6 +355,12 @@ fn is_false(value: &bool) -> bool {
 pub struct OpenWindowsFile {
     #[serde(rename = "focusedLabel")]
     pub focused_label: String,
+    #[serde(
+        rename = "displayMigrated",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub display_migrated: Option<bool>,
     pub windows: Vec<OpenWindowEntry>,
 }
 
@@ -538,6 +704,7 @@ pub fn read_open_windows(app_data: &Path) -> Result<OpenWindowsFile, String> {
     if !path.is_file() {
         return Ok(OpenWindowsFile {
             focused_label: "main".to_string(),
+            display_migrated: None,
             windows: vec![OpenWindowEntry::shell(
                 "main".to_string(),
                 None,
@@ -646,6 +813,7 @@ pub fn migrate_legacy_session(app_data: &Path) -> Result<(), String> {
 
     let file = OpenWindowsFile {
         focused_label: "main".to_string(),
+        display_migrated: None,
         windows: vec![entry],
     };
     write_open_windows(app_data, &file)?;
@@ -683,12 +851,123 @@ pub fn front_window_entry(file: &OpenWindowsFile) -> Option<&OpenWindowEntry> {
     entry_for_label(file, &file.focused_label).or_else(|| file.windows.first())
 }
 
+fn entry_lacks_display_keys(entry: &OpenWindowEntry) -> bool {
+    entry.display_scale.is_none()
+        || entry.row_density.is_none()
+        || entry.show_lightning.is_none()
+        || entry.sidebar_columns.is_none()
+        || entry.sidebar_width.is_none()
+        || entry.excel_columns.is_none()
+        || entry.excel_field_columns.is_none()
+}
+
+fn apply_display_snapshot(
+    entry: &mut OpenWindowEntry,
+    snapshot: &WindowDisplayMigrationSnapshot,
+) {
+    entry.display_scale = Some(snapshot.display_scale.clone());
+    entry.row_density = Some(snapshot.row_density.clone());
+    entry.show_lightning = Some(snapshot.show_lightning);
+    entry.sidebar_columns = Some(snapshot.sidebar_columns.clone());
+    entry.sidebar_width = Some(snapshot.sidebar_width);
+    entry.excel_columns = Some(snapshot.excel_columns.clone());
+    entry.excel_field_columns = Some(snapshot.excel_field_columns.clone());
+}
+
+fn copy_display_fields(source: &OpenWindowEntry, target: &mut OpenWindowEntry) {
+    target.display_scale = source.display_scale.clone();
+    target.row_density = source.row_density.clone();
+    target.show_lightning = source.show_lightning;
+    target.sidebar_columns = source.sidebar_columns.clone();
+    target.sidebar_width = source.sidebar_width;
+    target.excel_columns = source.excel_columns.clone();
+    target.excel_field_columns = source.excel_field_columns.clone();
+}
+
+pub fn resolved_display_for_entry(entry: &OpenWindowEntry) -> WindowDisplayStateRead {
+    let defaults = WindowDisplayStateRead::default();
+    WindowDisplayStateRead {
+        display_scale: entry
+            .display_scale
+            .clone()
+            .unwrap_or(defaults.display_scale),
+        row_density: entry
+            .row_density
+            .clone()
+            .unwrap_or(defaults.row_density),
+        show_lightning: entry.show_lightning.unwrap_or(defaults.show_lightning),
+        sidebar_columns: entry
+            .sidebar_columns
+            .clone()
+            .unwrap_or_default(),
+        sidebar_width: entry.sidebar_width.unwrap_or(defaults.sidebar_width),
+        excel_columns: entry
+            .excel_columns
+            .clone()
+            .unwrap_or(defaults.excel_columns),
+        excel_field_columns: entry
+            .excel_field_columns
+            .clone()
+            .unwrap_or_default(),
+    }
+}
+
+pub fn migrate_window_display(
+    app_data: &Path,
+    snapshot: &WindowDisplayMigrationSnapshot,
+) -> Result<(), String> {
+    let mut file = read_open_windows(app_data)?;
+    if file.display_migrated == Some(true) {
+        return Ok(());
+    }
+    for entry in &mut file.windows {
+        if entry_lacks_display_keys(entry) {
+            apply_display_snapshot(entry, snapshot);
+        }
+    }
+    file.display_migrated = Some(true);
+    write_open_windows(app_data, &file)
+}
+
+pub fn read_window_display_for_label(
+    app_data: &Path,
+    label: &str,
+) -> Result<WindowDisplayStateRead, String> {
+    let file = read_open_windows(app_data)?;
+    let Some(entry) = entry_for_label(&file, label) else {
+        return Ok(WindowDisplayStateRead::default());
+    };
+    Ok(resolved_display_for_entry(entry))
+}
+
+pub fn write_window_display_for_label(
+    app_data: &Path,
+    label: &str,
+    state: &WindowDisplayStateWrite,
+) -> Result<(), String> {
+    let mut file = read_open_windows(app_data)?;
+    let entry = file
+        .windows
+        .iter_mut()
+        .find(|entry| entry.label == label)
+        .ok_or_else(|| "ウィンドウ一覧にそのラベルがありません。".to_string())?;
+    entry.display_scale = Some(state.display_scale.clone());
+    entry.row_density = Some(state.row_density.clone());
+    entry.show_lightning = Some(state.show_lightning);
+    entry.sidebar_columns = Some(state.sidebar_columns.clone());
+    entry.sidebar_width = Some(state.sidebar_width);
+    entry.excel_columns = Some(state.excel_columns.clone());
+    entry.excel_field_columns = Some(state.excel_field_columns.clone());
+    write_open_windows(app_data, &file)
+}
+
 pub fn copy_catalog_and_view_for_new_window(
     source: &OpenWindowEntry,
     target: &mut OpenWindowEntry,
     opening_workspace: bool,
     same_schedule_path: bool,
 ) {
+    copy_display_fields(source, target);
     if opening_workspace {
         target.member_catalog_id = Some(None);
         target.status_catalog_id = Some(None);
@@ -1776,6 +2055,7 @@ mod tests {
         let _ = fs::remove_dir_all(&app_data);
         let file = OpenWindowsFile {
             focused_label: "main".to_string(),
+            display_migrated: None,
             windows: vec![OpenWindowEntry::shell(
                 "main".to_string(),
                 Some("/tmp/plan.json".to_string()),
@@ -1923,6 +2203,7 @@ mod tests {
         second.view = Some(Some(view_b));
         let file = OpenWindowsFile {
             focused_label: "main".to_string(),
+            display_migrated: None,
             windows: vec![main, second],
         };
         write_open_windows(&app_data, &file).expect("write");
@@ -1979,6 +2260,7 @@ mod tests {
     fn should_close_default_main_when_main_not_recorded() {
         let file = OpenWindowsFile {
             focused_label: "schedule-2".to_string(),
+            display_migrated: None,
             windows: vec![OpenWindowEntry::shell(
                 "schedule-2".to_string(),
                 Some("/tmp/plan.json".to_string()),
@@ -1989,6 +2271,7 @@ mod tests {
         assert!(should_close_default_main_window(&file));
         let with_main = OpenWindowsFile {
             focused_label: "main".to_string(),
+            display_migrated: None,
             windows: vec![
                 OpenWindowEntry::shell(
                     "main".to_string(),
@@ -2011,6 +2294,7 @@ mod tests {
     fn transient_main_hides_schedule_body() {
         let file = OpenWindowsFile {
             focused_label: "schedule-2".to_string(),
+            display_migrated: None,
             windows: vec![OpenWindowEntry::shell(
                 "schedule-2".to_string(),
                 Some("/tmp/plan.json".to_string()),
@@ -2026,6 +2310,7 @@ mod tests {
     fn first_launch_main_is_not_transient() {
         let file = OpenWindowsFile {
             focused_label: "main".to_string(),
+            display_migrated: None,
             windows: vec![OpenWindowEntry::shell(
                 "main".to_string(),
                 None,
@@ -2040,6 +2325,7 @@ mod tests {
     fn recorded_sample_main_is_not_transient() {
         let file = OpenWindowsFile {
             focused_label: "main".to_string(),
+            display_migrated: None,
             windows: vec![OpenWindowEntry::shell(
                 "main".to_string(),
                 None,
@@ -2062,6 +2348,7 @@ mod tests {
     fn build_mcp_open_windows_orders_live_and_sets_front() {
         let file = OpenWindowsFile {
             focused_label: "schedule-2".to_string(),
+            display_migrated: None,
             windows: vec![
                 OpenWindowEntry::shell(
                     "main".to_string(),
@@ -2109,6 +2396,7 @@ mod tests {
     fn build_mcp_open_windows_omits_home_path_segments() {
         let file = OpenWindowsFile {
             focused_label: "main".to_string(),
+            display_migrated: None,
             windows: vec![OpenWindowEntry::shell(
                 "main".to_string(),
                 Some("/Users/alice/docs/plan.json".to_string()),
@@ -2255,6 +2543,7 @@ mod tests {
         let _ = fs::remove_dir_all(&app_data);
         let mut file = OpenWindowsFile {
             focused_label: "main".to_string(),
+            display_migrated: None,
             windows: vec![
                 OpenWindowEntry::shell("main".to_string(), Some("/tmp/a.json".to_string()), None, false),
                 OpenWindowEntry::shell(
@@ -2291,6 +2580,7 @@ mod tests {
         let schedule = "/tmp/plan.json";
         let mut file = OpenWindowsFile {
             focused_label: "main".to_string(),
+            display_migrated: None,
             windows: vec![
                 OpenWindowEntry::shell("main".to_string(), Some(schedule.to_string()), None, false),
                 OpenWindowEntry::shell(
@@ -2349,6 +2639,13 @@ mod tests {
             scroll_y: None,
             selected_task_ids: None,
             lineage_task_id: None,
+            display_scale: None,
+            row_density: None,
+            show_lightning: None,
+            sidebar_columns: None,
+            sidebar_width: None,
+            excel_columns: None,
+            excel_field_columns: None,
         };
         let mut target = OpenWindowEntry::shell(
             "schedule-2".to_string(),
@@ -2374,6 +2671,7 @@ mod tests {
         fs::create_dir_all(&app_data).unwrap();
         let file = OpenWindowsFile {
             focused_label: "main".to_string(),
+            display_migrated: None,
             windows: vec![OpenWindowEntry {
                 label: "main".to_string(),
                 path: Some("/tmp/a.json".to_string()),
@@ -2396,6 +2694,13 @@ mod tests {
                 scroll_y: None,
                 selected_task_ids: None,
                 lineage_task_id: None,
+                display_scale: None,
+                row_density: None,
+                show_lightning: None,
+                sidebar_columns: None,
+                sidebar_width: None,
+                excel_columns: None,
+                excel_field_columns: None,
             }],
         };
         write_open_windows(&app_data, &file).expect("seed");
@@ -2449,6 +2754,7 @@ mod tests {
             &app_data,
             &OpenWindowsFile {
                 focused_label: "main".to_string(),
+                display_migrated: None,
                 windows: vec![main],
             },
         )
@@ -2498,6 +2804,7 @@ mod tests {
             &app_data,
             &OpenWindowsFile {
                 focused_label: "main".to_string(),
+                display_migrated: None,
                 windows: vec![main],
             },
         )
@@ -2553,6 +2860,7 @@ mod tests {
             &app_data,
             &OpenWindowsFile {
                 focused_label: "schedule-2".to_string(),
+                display_migrated: None,
                 windows: vec![main, second],
             },
         )
@@ -2572,6 +2880,7 @@ mod tests {
     fn delete_member_catalog_clears_only_matching_labels() {
         let mut file = OpenWindowsFile {
             focused_label: "main".to_string(),
+            display_migrated: None,
             windows: vec![
                 OpenWindowEntry::shell("main".to_string(), Some("/tmp/a.json".to_string()), None, false),
                 OpenWindowEntry::shell(
@@ -2607,6 +2916,7 @@ mod tests {
             &app_data,
             &OpenWindowsFile {
                 focused_label: "main".to_string(),
+                display_migrated: None,
                 windows: vec![OpenWindowEntry::shell(
                     "main".to_string(),
                     Some("/tmp/plan.json".to_string()),
@@ -2636,6 +2946,188 @@ mod tests {
         assert_eq!(read.lineage_task_id.as_deref(), Some("t1"));
         let other = read_window_ui_for_label(&app_data, "schedule-2").expect("other");
         assert!(other.selected_task_ids.is_empty());
+        let _ = fs::remove_dir_all(&app_data);
+    }
+
+    #[test]
+    fn display_scale_is_per_label() {
+        let app_data = std::env::temp_dir().join(format!(
+            "schedule-viewer-display-scale-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&app_data);
+        fs::create_dir_all(&app_data).unwrap();
+        write_open_windows(
+            &app_data,
+            &OpenWindowsFile {
+                focused_label: "main".to_string(),
+                display_migrated: Some(true),
+                windows: vec![
+                    OpenWindowEntry::shell(
+                        "main".to_string(),
+                        Some("/tmp/a.json".to_string()),
+                        None,
+                        false,
+                    ),
+                    OpenWindowEntry::shell(
+                        "schedule-2".to_string(),
+                        Some("/tmp/b.json".to_string()),
+                        None,
+                        false,
+                    ),
+                ],
+            },
+        )
+        .expect("seed");
+        let mut state_main = WindowDisplayStateRead::default();
+        state_main.display_scale = "2".to_string();
+        let mut state_second = WindowDisplayStateRead::default();
+        state_second.display_scale = "1".to_string();
+        write_window_display_for_label(&app_data, "main", &state_main).expect("write main");
+        write_window_display_for_label(&app_data, "schedule-2", &state_second)
+            .expect("write second");
+        let read_main = read_window_display_for_label(&app_data, "main").expect("read main");
+        let read_second =
+            read_window_display_for_label(&app_data, "schedule-2").expect("read second");
+        assert_eq!(read_main.display_scale, "2");
+        assert_eq!(read_second.display_scale, "1");
+        let _ = fs::remove_dir_all(&app_data);
+    }
+
+    #[test]
+    fn migrate_display_once() {
+        let app_data = std::env::temp_dir().join(format!(
+            "schedule-viewer-display-migrate-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&app_data);
+        fs::create_dir_all(&app_data).unwrap();
+        write_open_windows(
+            &app_data,
+            &OpenWindowsFile {
+                focused_label: "main".to_string(),
+                display_migrated: None,
+                windows: vec![OpenWindowEntry::shell(
+                    "main".to_string(),
+                    Some("/tmp/a.json".to_string()),
+                    None,
+                    false,
+                )],
+            },
+        )
+        .expect("seed");
+        let snapshot = WindowDisplayMigrationSnapshot {
+            display_scale: "2".to_string(),
+            row_density: "comfortable".to_string(),
+            show_lightning: true,
+            sidebar_columns: SidebarColumnsState::default(),
+            sidebar_width: 260,
+            excel_columns: ExcelColumnsState::default(),
+            excel_field_columns: HashMap::new(),
+        };
+        migrate_window_display(&app_data, &snapshot).expect("migrate");
+        let read = read_window_display_for_label(&app_data, "main").expect("read");
+        assert_eq!(read.display_scale, "2");
+        let mut edited = read.clone();
+        edited.display_scale = "1".to_string();
+        write_window_display_for_label(&app_data, "main", &edited).expect("edit");
+        migrate_window_display(&app_data, &snapshot).expect("second migrate");
+        let read_again = read_window_display_for_label(&app_data, "main").expect("read again");
+        assert_eq!(read_again.display_scale, "1");
+        let file = read_open_windows(&app_data).expect("file");
+        assert_eq!(file.display_migrated, Some(true));
+        let mut before_close = read_again.clone();
+        before_close.display_scale = "1.25".to_string();
+        write_window_display_for_label(&app_data, "main", &before_close).expect("before close");
+        remove_window_label(&app_data, "main").expect("close last");
+        let fresh = read_window_display_for_label(&app_data, "main").expect("fresh");
+        assert_eq!(fresh.display_scale, "1");
+        let _ = fs::remove_dir_all(&app_data);
+    }
+
+    #[test]
+    fn new_window_copies_display_onto_a_different_path() {
+        let app_data = std::env::temp_dir().join(format!(
+            "schedule-viewer-display-copy-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&app_data);
+        fs::create_dir_all(&app_data).unwrap();
+        let mut main = OpenWindowEntry::shell(
+            "main".to_string(),
+            Some("/tmp/a.json".to_string()),
+            None,
+            false,
+        );
+        main.display_scale = Some("2".to_string());
+        main.sidebar_width = Some(240);
+        main.excel_columns = Some(ExcelColumnsState {
+            note: false,
+            ..ExcelColumnsState::default()
+        });
+        main.view = Some(Some(WindowViewState {
+            filters: serde_json::json!({"assignee": "alice"}),
+            search_field: "name".to_string(),
+            hidden_milestone_group_ids: vec![],
+            hidden_milestone_ids: vec![],
+            collapsed_category_ids: vec![],
+            collapsed_group_ids: vec![],
+        }));
+        write_open_windows(
+            &app_data,
+            &OpenWindowsFile {
+                focused_label: "main".to_string(),
+                display_migrated: Some(true),
+                windows: vec![main],
+            },
+        )
+        .expect("seed");
+        upsert_window_path(&app_data, "schedule-2", Some("/tmp/b.json"), None, false)
+            .expect("new window");
+        let read =
+            read_window_display_for_label(&app_data, "schedule-2").expect("display");
+        assert_eq!(read.display_scale, "2");
+        assert_eq!(read.sidebar_width, 240);
+        assert!(!read.excel_columns.note);
+        let file = read_open_windows(&app_data).expect("file");
+        let entry = entry_for_label(&file, "schedule-2").expect("entry");
+        assert!(matches!(entry.view.as_ref(), None | Some(None)));
+        let _ = fs::remove_dir_all(&app_data);
+    }
+
+    #[test]
+    fn path_change_keeps_display_fields() {
+        let app_data = std::env::temp_dir().join(format!(
+            "schedule-viewer-display-path-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&app_data);
+        fs::create_dir_all(&app_data).unwrap();
+        let mut main = OpenWindowEntry::shell(
+            "main".to_string(),
+            Some("/tmp/a.json".to_string()),
+            None,
+            false,
+        );
+        main.display_scale = Some("1.5".to_string());
+        main.sidebar_width = Some(300);
+        main.scroll_x = Some(12.0);
+        write_open_windows(
+            &app_data,
+            &OpenWindowsFile {
+                focused_label: "main".to_string(),
+                display_migrated: Some(true),
+                windows: vec![main],
+            },
+        )
+        .expect("seed");
+        upsert_window_path(&app_data, "main", Some("/tmp/b.json"), None, false)
+            .expect("path change");
+        let read = read_window_display_for_label(&app_data, "main").expect("display");
+        assert_eq!(read.display_scale, "1.5");
+        assert_eq!(read.sidebar_width, 300);
+        let ui = read_window_ui_for_label(&app_data, "main").expect("ui");
+        assert_eq!(ui.scroll_x, None);
         let _ = fs::remove_dir_all(&app_data);
     }
 

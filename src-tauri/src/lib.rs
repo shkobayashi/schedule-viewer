@@ -2198,6 +2198,38 @@ fn write_window_ui_state(
 }
 
 #[tauri::command]
+fn migrate_window_display(
+    app: tauri::AppHandle,
+    snapshot: window_session::WindowDisplayMigrationSnapshot,
+) -> Result<(), String> {
+    window_session::migrate_window_display(&app_data_dir(&app)?, &snapshot)
+}
+
+#[tauri::command]
+fn read_window_display_state(
+    app: tauri::AppHandle,
+    window: tauri::Window,
+) -> Result<window_session::WindowDisplayStateRead, String> {
+    window_session::read_window_display_for_label(
+        &app_data_dir(&app)?,
+        &window_label(&window),
+    )
+}
+
+#[tauri::command]
+fn write_window_display_state(
+    app: tauri::AppHandle,
+    window: tauri::Window,
+    state: window_session::WindowDisplayStateWrite,
+) -> Result<(), String> {
+    window_session::write_window_display_for_label(
+        &app_data_dir(&app)?,
+        &window_label(&window),
+        &state,
+    )
+}
+
+#[tauri::command]
 fn recovery_live_action(
     window: tauri::Window,
     session: State<'_, Mutex<WindowSessionState>>,
@@ -3707,6 +3739,9 @@ pub fn run() {
             delete_schedule_filter,
             read_window_ui_state,
             write_window_ui_state,
+            migrate_window_display,
+            read_window_display_state,
+            write_window_display_state,
             recovery_live_action,
             recovery_close_action,
             read_schedule_file_at_path,

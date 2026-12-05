@@ -248,6 +248,12 @@ import {
   HIERARCHY_MISMATCH_MESSAGE,
 } from "./model/hierarchy";
 import { useSharedSettingsRevision } from "./hooks/useSharedSettingsRevision";
+import { useWindowDisplayPersistence } from "./hooks/useWindowDisplayPersistence";
+import {
+  getDesktopWindowDisplayCache,
+  registerWindowDisplayPersistListener,
+  type WindowDisplayState,
+} from "./model/windowDisplayState";
 import { useTimelineView } from "./hooks/useTimelineView";
 import { NO_OPEN_SCHEDULE_FILE_MESSAGE } from "./model/scheduleDiff";
 import { loadScheduleDiffText as loadScheduleDiffTextCore } from "./model/scheduleDiffLoad";
@@ -366,7 +372,6 @@ import {
 } from "./model/colorScheme";
 import type { ResolvedColorScheme } from "./model/palette";
 import {
-  DISPLAY_SCALE_LS_KEY,
   readDisplayScalePreference,
   readUiScale,
   resolveUiScale,
@@ -382,16 +387,12 @@ import {
   appliedSidebarWidth,
   nudgeSidebarWidth,
   readSidebarWidth,
-  SIDEBAR_WIDTH_LS_KEY,
   writeSidebarWidth,
 } from "./model/sidebarWidth";
 import {
   readRowDensity,
   readShowLightning,
   readSidebarColumns,
-  ROW_DENSITY_LS_KEY,
-  SHOW_LIGHTNING_LS_KEY,
-  SIDEBAR_COLUMNS_LS_KEY,
   type RowDensity,
   type SidebarColumnsPreference,
 } from "./model/viewPreferences";
@@ -488,10 +489,16 @@ function App() {
     readAutoUpdateEnabled,
   );
   const [rowDensity, setRowDensity] = useState<RowDensity>(readRowDensity);
+  const rowDensityRef = useRef(rowDensity);
+  rowDensityRef.current = rowDensity;
   const [showLightningLine, setShowLightningLine] = useState(readShowLightning);
+  const showLightningLineRef = useRef(showLightningLine);
+  showLightningLineRef.current = showLightningLine;
   const [sidebarColumns, setSidebarColumns] = useState<SidebarColumnsPreference>(
     readSidebarColumns,
   );
+  const sidebarColumnsRef = useRef(sidebarColumns);
+  sidebarColumnsRef.current = sidebarColumns;
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [updateOfferHeight, setUpdateOfferHeight] = useState(0);
   const [betaInstallerStatusLine, setBetaInstallerStatusLine] = useState<
@@ -965,27 +972,10 @@ function App() {
       void refreshAppCalendar();
       void fieldExtensionCatalogState.refresh();
     }
-    if (all || key === DISPLAY_SCALE_LS_KEY || key === SETTINGS_REVISION_KEY) {
-      setDisplayScalePreference(readDisplayScalePreference());
-    }
     if (all || key === COLOR_SCHEME_LS_KEY) {
       const preference = readColorSchemePreference();
       setColorSchemePreference(preference);
       setResolvedColorScheme(resolveColorScheme(preference));
-    }
-    if (all || key === SIDEBAR_WIDTH_LS_KEY) {
-      const next = readSidebarWidth();
-      preferredSidebarWidthRef.current = next;
-      setPreferredSidebarWidth(next);
-    }
-    if (all || key === ROW_DENSITY_LS_KEY) {
-      setRowDensity(readRowDensity());
-    }
-    if (all || key === SHOW_LIGHTNING_LS_KEY) {
-      setShowLightningLine(readShowLightning());
-    }
-    if (all || key === SIDEBAR_COLUMNS_LS_KEY) {
-      setSidebarColumns(readSidebarColumns());
     }
     if (all || key === AUTO_UPDATE_LS_KEY) {
       setAutoUpdateEnabled(readAutoUpdateEnabled());
@@ -1506,6 +1496,46 @@ function App() {
     markSaveHintCompleted();
   }, [markSaveHintCompleted, schedule.clearExplanationView]);
 
+  const windowAliveRef = useRef(true);
+  const flushWindowDisplayOnQuitRef = useRef(async () => {});
+  const cancelWindowDisplayPendingRef = useRef(() => {});
+
+  const getWindowDisplaySnapshot = useCallback((): WindowDisplayState => {
+    const cache = getDesktopWindowDisplayCache();
+    return {
+      displayScale: displayScalePreferenceRef.current,
+      rowDensity: rowDensityRef.current,
+      showLightning: showLightningLineRef.current,
+      sidebarColumns: sidebarColumnsRef.current,
+      sidebarWidth: preferredSidebarWidthRef.current,
+      excelColumns: cache?.excelColumns ?? readExcelExportColumns(),
+      excelFieldColumns: cache?.excelFieldColumns ?? {},
+    };
+  }, []);
+
+  const applyWindowDisplaySnapshot = useCallback(
+    (state: WindowDisplayState) => {
+      displayScalePreferenceRef.current = state.displayScale;
+      setDisplayScalePreference(state.displayScale);
+      setUiScale(
+        resolveUiScale(
+          window.innerWidth,
+          window.innerHeight,
+          state.displayScale,
+        ),
+      );
+      rowDensityRef.current = state.rowDensity;
+      setRowDensity(state.rowDensity);
+      showLightningLineRef.current = state.showLightning;
+      setShowLightningLine(state.showLightning);
+      sidebarColumnsRef.current = state.sidebarColumns;
+      setSidebarColumns(state.sidebarColumns);
+      preferredSidebarWidthRef.current = state.sidebarWidth;
+      setPreferredSidebarWidth(state.sidebarWidth);
+    },
+    [],
+  );
+
   const reportFileErrorRef = useRef<(message: string) => void>(() => {});
   const {
     recentFilesStore,
@@ -1562,7 +1592,39 @@ function App() {
     },
     onScheduleSaved: handleScheduleSaved,
     resetFileBoundView,
+    onWindowCloseDisplayPersist: async ({ quitting }) => {
+      if (quitting) {
+        windowAliveRef.current = true;
+        await flushWindowDisplayOnQuitRef.current();
+      } else {
+        cancelWindowDisplayPendingRef.current();
+        windowAliveRef.current = false;
+      }
+    },
   });
+
+  const windowDisplayPersistence = useWindowDisplayPersistence({
+    getSnapshot: getWindowDisplaySnapshot,
+    applySnapshot: applyWindowDisplaySnapshot,
+    setErrorMessageText: (message) => {
+      if (message) scheduleFile.showError(message);
+    },
+    windowAliveRef,
+  });
+  flushWindowDisplayOnQuitRef.current = windowDisplayPersistence.flushOnQuit;
+  cancelWindowDisplayPendingRef.current = windowDisplayPersistence.cancelPending;
+  const scheduleWindowDisplayPersistRef = useRef(
+    windowDisplayPersistence.schedulePersist,
+  );
+  scheduleWindowDisplayPersistRef.current =
+    windowDisplayPersistence.schedulePersist;
+
+  useEffect(() => {
+    registerWindowDisplayPersistListener(() => {
+      scheduleWindowDisplayPersistRef.current();
+    });
+    return () => registerWindowDisplayPersistListener(null);
+  }, []);
   reportFileErrorRef.current = scheduleFile.showError;
   externalReloadHistoryUndoRef.current = scheduleFile.onHistoryUndoApplied;
   externalReloadHistoryRedoRef.current = scheduleFile.onHistoryRedoApplied;

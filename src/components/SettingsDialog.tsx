@@ -804,6 +804,7 @@ export function SettingsDialog({
                 <p className="settings-note">
                   文字・行・ボタンの大きさと配色。期間のズーム（日表示・週表示・月表示）とは別です。
                   {displayScaleShortcut} で表示サイズを一段変えます。
+                  配色はすべてのウィンドウに効きます。表示サイズ、行の密度、イナズマ線、左一覧の列は、このウィンドウだけです。
                 </p>
                 <label className="settings-field">
                   <span>表示サイズ</span>

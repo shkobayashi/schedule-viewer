@@ -95,6 +95,9 @@ export function ExportFormatDialog({
       </fieldset>
       {desktop && format === "xlsx" ? (
         <>
+          <p className="settings-note">
+            選んだ列は、このウィンドウだけに残ります。
+          </p>
           <fieldset className="export-format">
             <legend>左の列（名前は常に含みます）</legend>
             {EXCEL_EXPORT_COLUMN_ORDER.map((id) => (
