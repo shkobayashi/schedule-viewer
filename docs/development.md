@@ -177,7 +177,7 @@ npm run tauri dev
 
 ### 組み込みサンプルに戻す（開発・手動確認）
 
-アプリに「サンプルへ戻る」操作は無い。別ファイルを開いたあと、次の起動から組み込みサンプルを出したいときは、**ウィンドウ一覧の記録**を消す。実データのウィンドウ一覧が捨てられ、未保存控えを消したときは復元もできなくなる。
+アプリに「サンプルへ戻る」操作は無い。別ファイルを開いたあと、次の起動から組み込みサンプルを出したいときは、アプリデータの `open-windows.json` を消す。実データで行うと、開いていたウィンドウの一覧は元に戻せない。`schedule-recovery/` を消したときは、未保存の控えも戻せない。
 
 **注意** 次の手順は、アプリデータだけを触る。プロジェクトフォルダやホームにあるスケジュール JSON 本体は削除しない。
 
@@ -193,7 +193,7 @@ npm run tauri dev
 2. 上のフォルダの `open-windows.json` を削除する。
 3. 次回起動する。
 
-起動時に `open-windows.json` が無いと、Rust はサンプル相当の一覧（`main`・パス無し）を組み立てる（`read_open_windows`）。そのあと古い形式の `last-schedule.json` と `schedule-recovery.json` が残っていれば、移行処理が一度だけ走り、そこに書かれたパスで `open-windows.json` を作り直す（`migrate_legacy_session`）。通常の利用ではすでに移行済みなので、手順 2 のあとは次の起動でサンプルになる。
+起動時に `open-windows.json` が無いと、サンプルを表示したウィンドウを 1 つ開く（`read_open_windows`）。そのあと、古い `last-schedule.json` や `schedule-recovery.json` が同じフォルダに残っていれば、一度だけ移行して `open-windows.json` を作り直す（`migrate_legacy_session`）。通常はすでに移行済みなので、手順 2 のあとは次の起動でサンプルになる。
 
 **ほかのファイルとの関係**
 

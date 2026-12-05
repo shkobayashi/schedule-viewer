@@ -2011,8 +2011,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 
 各 OS の配布物で、次を上から実行する。番号の手順と期待は [regression-tc.md](regression-tc.md) のその ID である。macOS（Apple Silicon）は GitHub Releases の dmg で同じ項目を見る。Intel Mac や開発中は、確認に使う Mac の上でビルドしたアプリでも同じ項目を見る。ブラウザ版では TC-SYNC-01c を加え、TC-SYNC-03 は対象外にする。
 
-1. TC-FILE-01 でサンプル以外を開く（前提: [development.md](development.md) の「組み込みサンプルに戻す」でサンプル起動にしてから行う）
-2. TC-EDIT-02 で移動し、TC-EDIT-10 で戻す（前提: 同上。項目 1 のあともサンプルでよい）
+1. TC-FILE-01 でサンプル以外を開く
+2. TC-EDIT-02 で移動し、TC-EDIT-10 で戻す
 3. TC-FILE-02 で保存する
 4. TC-FILTER-01 と TC-FILTER-08 で絞る
 5. TC-EXPORT-01 で SVG を保存し、そのファイルを開いて行が描かれていることを見る
