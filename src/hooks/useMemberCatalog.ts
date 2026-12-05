@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   catalogSelectionClearedMessage,
+  MEMBER_CATALOG_LOAD_FAILURE_STATUS_LABEL,
   wasCatalogSelectionCleared,
 } from "../model/catalogSelectionCleared";
 import type { Member } from "../model/memberTypes";
@@ -48,13 +49,17 @@ export function useMemberCatalog() {
       } else {
         setMembers(null);
       }
-    } catch {
+      setError(clearedNoticeRef.current);
+    } catch (err) {
       clearedNoticeRef.current = null;
       setMembers(null);
-      setError("メンバー設定エラー");
+      setError(
+        err instanceof Error
+          ? err.message
+          : MEMBER_CATALOG_LOAD_FAILURE_STATUS_LABEL,
+      );
     } finally {
       setLoading(false);
-      setError(clearedNoticeRef.current);
     }
   }, []);
 

@@ -1,5 +1,12 @@
 /** ライブラリから消された「使用中」一覧向けの状態バー文言（Issue #634 まとめ）。 */
 
+/** メンバー JSON の読み込み失敗時の状態バー（押下ラベル。詳細は title） */
+export const MEMBER_CATALOG_LOAD_FAILURE_STATUS_LABEL = "メンバー設定エラー";
+
+export function isMembersCatalogSelectionClearedNotice(message: string): boolean {
+  return message === catalogSelectionClearedMessage("members");
+}
+
 export function catalogSelectionClearedMessage(
   kind: "members" | "statuses" | "colors" | "fieldExtensions",
 ): string {

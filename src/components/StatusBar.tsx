@@ -1,3 +1,7 @@
+import {
+  isMembersCatalogSelectionClearedNotice,
+  MEMBER_CATALOG_LOAD_FAILURE_STATUS_LABEL,
+} from "../model/catalogSelectionCleared";
 import type { GridTier } from "../model/timeline";
 
 type StatusBarProps = {
@@ -87,7 +91,9 @@ export function StatusBar({
           title={membersCatalogError}
           onClick={onOpenSettingsMembers}
         >
-          {membersCatalogError}
+          {isMembersCatalogSelectionClearedNotice(membersCatalogError)
+            ? membersCatalogError
+            : MEMBER_CATALOG_LOAD_FAILURE_STATUS_LABEL}
         </button>
       ) : membersCatalogLabel ? (
         <span

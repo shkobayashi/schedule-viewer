@@ -784,7 +784,7 @@ describe("search and filter chrome", () => {
     fireEvent.click(screen.getByRole("button", { name: "? ショートカット" }));
     const shortcuts = screen.getByRole("dialog", { name: "ショートカット" });
     fireEvent.click(within(shortcuts).getByRole("button", { name: "閉じる" }));
-    fireEvent.click(screen.getByRole("button", { name: "メンバーの確認" }));
+    fireEvent.click(screen.getByRole("button", { name: "メンバー設定エラー" }));
     fireEvent.click(screen.getByRole("button", { name: "壊れたファイルを開く" }));
     const error = screen.getByRole("dialog", { name: "スケジュールを読み込めません" });
     fireEvent.click(within(error).getByRole("button", { name: "閉じる" }));

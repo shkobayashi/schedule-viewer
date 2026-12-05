@@ -856,7 +856,7 @@ export const SearchErrorKeysChrome = forwardRef<
         saveStatusClickable={false}
         onSaveStatusClick={noop}
         membersCatalogLabel={members == null ? null : "回帰メンバー"}
-        membersCatalogError="メンバーの確認"
+        membersCatalogError="スキーマバージョン: 1 である必要があります"
         calendarError={calendarError}
         colorsCatalogError={null}
         tier="day"
