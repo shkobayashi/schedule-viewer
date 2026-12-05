@@ -96,7 +96,7 @@ export function ExportFormatDialog({
       {desktop && format === "xlsx" ? (
         <>
           <p className="settings-note">
-            選んだ列は、このウィンドウだけに残ります。
+            選んだ列は、このウィンドウにだけ記憶されます。
           </p>
           <fieldset className="export-format">
             <legend>左の列（名前は常に含みます）</legend>

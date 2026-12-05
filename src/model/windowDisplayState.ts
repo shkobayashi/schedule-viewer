@@ -39,10 +39,9 @@ function displayScaleToWire(scale: WindowDisplayScale): string {
 export function wireToWindowDisplayState(
   wire: WindowDisplayStateWire,
 ): WindowDisplayState {
+  const scaleWire = parseSnapshotDisplayScale(wire.displayScale);
   const displayScale: WindowDisplayScale =
-    wire.displayScale === "auto"
-      ? "auto"
-      : (Number(wire.displayScale) as WindowDisplayScale);
+    scaleWire === "auto" ? "auto" : (Number(scaleWire) as WindowDisplayScale);
   const rowDensity: WindowRowDensity =
     wire.rowDensity === "compact" ? "compact" : "comfortable";
   return {

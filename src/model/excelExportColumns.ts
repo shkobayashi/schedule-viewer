@@ -167,7 +167,12 @@ export function writeExcelExportFieldColumns(
   value: ExcelExportFieldColumnsPreference,
 ): void {
   if (isTauri() && isDesktopWindowDisplayHydrated()) {
-    patchDesktopWindowDisplay({ excelFieldColumns: value });
+    const cache = getDesktopWindowDisplayCache();
+    const merged = mergeExcelExportFieldColumnsPreference(
+      cache?.excelFieldColumns ?? {},
+      value,
+    );
+    patchDesktopWindowDisplay({ excelFieldColumns: merged });
     return;
   }
   try {

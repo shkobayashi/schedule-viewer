@@ -3,7 +3,7 @@ use sha2::{Digest, Sha256};
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::{mpsc, OnceLock};
+use std::sync::{mpsc, Mutex, OnceLock};
 use std::thread;
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
 
@@ -13,6 +13,30 @@ use crate::{
 };
 
 const OPEN_WINDOWS_FILE: &str = "open-windows.json";
+
+static OPEN_WINDOWS_FILE_MUTEX: OnceLock<Mutex<()>> = OnceLock::new();
+
+fn open_windows_file_mutex() -> &'static Mutex<()> {
+    OPEN_WINDOWS_FILE_MUTEX.get_or_init(|| Mutex::new(()))
+}
+
+fn lock_open_windows_file() -> std::sync::MutexGuard<'static, ()> {
+    open_windows_file_mutex()
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+}
+
+/// Read-modify-write on `open-windows.json` under one lock (all writers must use this or the guarded read/write helpers).
+pub fn update_open_windows_file<F, T>(app_data: &Path, f: F) -> Result<T, String>
+where
+    F: FnOnce(&mut OpenWindowsFile) -> Result<T, String>,
+{
+    let _guard = lock_open_windows_file();
+    let mut file = read_open_windows_unlocked(app_data)?;
+    let out = f(&mut file)?;
+    write_open_windows_unlocked(app_data, &file)?;
+    Ok(out)
+}
 pub const PENDING_STARTUP_STAGES_FILE: &str = "pending-startup-stages.jsonl";
 /// 設定ファイルを読み込めませんでした。中のスケジュールは開いていません。
 pub const PENDING_STARTUP_STAGE_WORKSPACE_FAILED: &str = "pending-workspace-failed";
@@ -699,7 +723,7 @@ fn try_delete_legacy_path_filters(app_data: &Path, file: &OpenWindowsFile) -> Re
     Ok(())
 }
 
-pub fn read_open_windows(app_data: &Path) -> Result<OpenWindowsFile, String> {
+fn read_open_windows_unlocked(app_data: &Path) -> Result<OpenWindowsFile, String> {
     let path = open_windows_path(app_data);
     if !path.is_file() {
         return Ok(OpenWindowsFile {
@@ -733,13 +757,18 @@ pub fn read_open_windows(app_data: &Path) -> Result<OpenWindowsFile, String> {
                 entry.view = Some(None);
             }
         }
-        write_open_windows(app_data, &file)?;
+        write_open_windows_unlocked(app_data, &file)?;
         let _ = try_delete_legacy_path_filters(app_data, &file);
     }
     Ok(file)
 }
 
-pub fn write_open_windows(app_data: &Path, file: &OpenWindowsFile) -> Result<(), String> {
+pub fn read_open_windows(app_data: &Path) -> Result<OpenWindowsFile, String> {
+    let _guard = lock_open_windows_file();
+    read_open_windows_unlocked(app_data)
+}
+
+fn write_open_windows_unlocked(app_data: &Path, file: &OpenWindowsFile) -> Result<(), String> {
     fs::create_dir_all(app_data).map_err(|e| format!("アプリデータを準備できません: {}", e))?;
     let mut normalized = file.clone();
     for entry in &mut normalized.windows {
@@ -755,6 +784,11 @@ pub fn write_open_windows(app_data: &Path, file: &OpenWindowsFile) -> Result<(),
     write_utf8_atomic(&open_windows_path(app_data), &text)?;
     let _ = try_delete_legacy_path_filters(app_data, &normalized);
     Ok(())
+}
+
+pub fn write_open_windows(app_data: &Path, file: &OpenWindowsFile) -> Result<(), String> {
+    let _guard = lock_open_windows_file();
+    write_open_windows_unlocked(app_data, file)
 }
 
 fn legacy_path_field(text: &str) -> Option<String> {
@@ -916,17 +950,18 @@ pub fn migrate_window_display(
     app_data: &Path,
     snapshot: &WindowDisplayMigrationSnapshot,
 ) -> Result<(), String> {
-    let mut file = read_open_windows(app_data)?;
-    if file.display_migrated == Some(true) {
-        return Ok(());
-    }
-    for entry in &mut file.windows {
-        if entry_lacks_display_keys(entry) {
-            apply_display_snapshot(entry, snapshot);
+    update_open_windows_file(app_data, |file| {
+        if file.display_migrated == Some(true) {
+            return Ok(());
         }
-    }
-    file.display_migrated = Some(true);
-    write_open_windows(app_data, &file)
+        for entry in &mut file.windows {
+            if entry_lacks_display_keys(entry) {
+                apply_display_snapshot(entry, snapshot);
+            }
+        }
+        file.display_migrated = Some(true);
+        Ok(())
+    })
 }
 
 pub fn read_window_display_for_label(
@@ -945,20 +980,21 @@ pub fn write_window_display_for_label(
     label: &str,
     state: &WindowDisplayStateWrite,
 ) -> Result<(), String> {
-    let mut file = read_open_windows(app_data)?;
-    let entry = file
-        .windows
-        .iter_mut()
-        .find(|entry| entry.label == label)
-        .ok_or_else(|| "ウィンドウ一覧にそのラベルがありません。".to_string())?;
-    entry.display_scale = Some(state.display_scale.clone());
-    entry.row_density = Some(state.row_density.clone());
-    entry.show_lightning = Some(state.show_lightning);
-    entry.sidebar_columns = Some(state.sidebar_columns.clone());
-    entry.sidebar_width = Some(state.sidebar_width);
-    entry.excel_columns = Some(state.excel_columns.clone());
-    entry.excel_field_columns = Some(state.excel_field_columns.clone());
-    write_open_windows(app_data, &file)
+    update_open_windows_file(app_data, |file| {
+        let entry = file
+            .windows
+            .iter_mut()
+            .find(|entry| entry.label == label)
+            .ok_or_else(|| "ウィンドウ一覧にそのラベルがありません。".to_string())?;
+        entry.display_scale = Some(state.display_scale.clone());
+        entry.row_density = Some(state.row_density.clone());
+        entry.show_lightning = Some(state.show_lightning);
+        entry.sidebar_columns = Some(state.sidebar_columns.clone());
+        entry.sidebar_width = Some(state.sidebar_width);
+        entry.excel_columns = Some(state.excel_columns.clone());
+        entry.excel_field_columns = Some(state.excel_field_columns.clone());
+        Ok(())
+    })
 }
 
 pub fn copy_catalog_and_view_for_new_window(
@@ -1026,60 +1062,62 @@ pub fn upsert_window_path(
     workspace_path: Option<&str>,
     sample: bool,
 ) -> Result<(), String> {
-    let mut file = read_open_windows(app_data)?;
-    if let Some(entry) = file.windows.iter_mut().find(|e| e.label == label) {
-        let path_changed = entry.path.as_deref() != path;
-        entry.path = path.map(str::to_string);
-        entry.workspace_path = workspace_path.map(str::to_string);
-        entry.sample = sample && path.is_none();
-        if path_changed && !entry.sample {
-            entry.view = Some(None);
-            entry.scroll_x = None;
-            entry.scroll_y = None;
-            entry.selected_task_ids = Some(None);
-            entry.lineage_task_id = Some(None);
-        }
-    } else {
-        let mut entry = OpenWindowEntry::shell(
-            label.to_string(),
-            path.map(str::to_string),
-            workspace_path.map(str::to_string),
-            sample && path.is_none(),
-        );
-        if let Some(front) = front_window_entry(&file).cloned() {
-            let same_schedule_path = front.path.as_deref() == path && path.is_some();
-            copy_catalog_and_view_for_new_window(
-                &front,
-                &mut entry,
-                workspace_path.is_some(),
-                same_schedule_path,
+    update_open_windows_file(app_data, |file| {
+        if let Some(entry) = file.windows.iter_mut().find(|e| e.label == label) {
+            let path_changed = entry.path.as_deref() != path;
+            entry.path = path.map(str::to_string);
+            entry.workspace_path = workspace_path.map(str::to_string);
+            entry.sample = sample && path.is_none();
+            if path_changed && !entry.sample {
+                entry.view = Some(None);
+                entry.scroll_x = None;
+                entry.scroll_y = None;
+                entry.selected_task_ids = Some(None);
+                entry.lineage_task_id = Some(None);
+            }
+        } else {
+            let mut entry = OpenWindowEntry::shell(
+                label.to_string(),
+                path.map(str::to_string),
+                workspace_path.map(str::to_string),
+                sample && path.is_none(),
             );
+            if let Some(front) = front_window_entry(file).cloned() {
+                let same_schedule_path = front.path.as_deref() == path && path.is_some();
+                copy_catalog_and_view_for_new_window(
+                    &front,
+                    &mut entry,
+                    workspace_path.is_some(),
+                    same_schedule_path,
+                );
+            }
+            file.windows.push(entry);
         }
-        file.windows.push(entry);
-    }
-    write_open_windows(app_data, &file)
+        Ok(())
+    })
 }
 
 pub fn remove_window_label(app_data: &Path, label: &str) -> Result<(), String> {
-    let mut file = read_open_windows(app_data)?;
-    file.windows.retain(|entry| entry.label != label);
-    if file.focused_label == label {
-        file.focused_label = file
-            .windows
-            .first()
-            .map(|entry| entry.label.clone())
-            .unwrap_or_else(|| "main".to_string());
-    }
-    if file.windows.is_empty() {
-        file.windows.push(OpenWindowEntry::shell(
-            "main".to_string(),
-            None,
-            None,
-            true,
-        ));
-        file.focused_label = "main".to_string();
-    }
-    write_open_windows(app_data, &file)
+    update_open_windows_file(app_data, |file| {
+        file.windows.retain(|entry| entry.label != label);
+        if file.focused_label == label {
+            file.focused_label = file
+                .windows
+                .first()
+                .map(|entry| entry.label.clone())
+                .unwrap_or_else(|| "main".to_string());
+        }
+        if file.windows.is_empty() {
+            file.windows.push(OpenWindowEntry::shell(
+                "main".to_string(),
+                None,
+                None,
+                true,
+            ));
+            file.focused_label = "main".to_string();
+        }
+        Ok(())
+    })
 }
 
 fn log_focused_label_write(label: &str, trigger: &str) {
@@ -1093,14 +1131,13 @@ fn log_focused_label_write(label: &str, trigger: &str) {
 }
 
 pub fn set_focused_label(app_data: &Path, label: &str, trigger: &str) -> Result<(), String> {
-    let mut file = read_open_windows(app_data)?;
-    if file.windows.iter().any(|entry| entry.label == label) {
-        file.focused_label = label.to_string();
-        log_focused_label_write(label, trigger);
-        write_open_windows(app_data, &file)
-    } else {
+    update_open_windows_file(app_data, |file| {
+        if file.windows.iter().any(|entry| entry.label == label) {
+            file.focused_label = label.to_string();
+            log_focused_label_write(label, trigger);
+        }
         Ok(())
-    }
+    })
 }
 
 pub fn read_recovery_for_path(
@@ -1247,29 +1284,31 @@ pub fn write_filter_for_window_label(
         collapsed_category_ids: read_ids("collapsedCategoryIds"),
         collapsed_group_ids: read_ids("collapsedGroupIds"),
     };
-    let mut file = read_open_windows(app_data)?;
-    let entry = file
-        .windows
-        .iter_mut()
-        .find(|entry| entry.label == label)
-        .ok_or_else(|| "ウィンドウ一覧にそのラベルがありません。".to_string())?;
-    if entry.sample {
-        return Ok(());
-    }
-    entry.view = Some(Some(view));
-    write_open_windows(app_data, &file)
+    update_open_windows_file(app_data, |file| {
+        let entry = file
+            .windows
+            .iter_mut()
+            .find(|entry| entry.label == label)
+            .ok_or_else(|| "ウィンドウ一覧にそのラベルがありません。".to_string())?;
+        if entry.sample {
+            return Ok(());
+        }
+        entry.view = Some(Some(view));
+        Ok(())
+    })
 }
 
 pub fn clear_filter_for_window_label(app_data: &Path, label: &str) -> Result<(), String> {
-    let mut file = read_open_windows(app_data)?;
-    let Some(entry) = file.windows.iter_mut().find(|entry| entry.label == label) else {
-        return Ok(());
-    };
-    if entry.sample {
-        return Ok(());
-    }
-    entry.view = Some(None);
-    write_open_windows(app_data, &file)
+    update_open_windows_file(app_data, |file| {
+        let Some(entry) = file.windows.iter_mut().find(|entry| entry.label == label) else {
+            return Ok(());
+        };
+        if entry.sample {
+            return Ok(());
+        }
+        entry.view = Some(None);
+        Ok(())
+    })
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
@@ -1333,25 +1372,26 @@ pub fn write_window_ui_for_label(
     label: &str,
     state: &WindowUiStateWrite,
 ) -> Result<(), String> {
-    let mut file = read_open_windows(app_data)?;
-    let entry = file
-        .windows
-        .iter_mut()
-        .find(|entry| entry.label == label)
-        .ok_or_else(|| "ウィンドウ一覧にそのラベルがありません。".to_string())?;
-    if entry.sample {
-        return Ok(());
-    }
-    entry.px_per_day = state.px_per_day;
-    entry.scroll_x = state.scroll_x;
-    entry.scroll_y = state.scroll_y;
-    entry.selected_task_ids = Some(if state.selected_task_ids.is_empty() {
-        None
-    } else {
-        Some(state.selected_task_ids.clone())
-    });
-    entry.lineage_task_id = Some(state.lineage_task_id.clone());
-    write_open_windows(app_data, &file)
+    update_open_windows_file(app_data, |file| {
+        let entry = file
+            .windows
+            .iter_mut()
+            .find(|entry| entry.label == label)
+            .ok_or_else(|| "ウィンドウ一覧にそのラベルがありません。".to_string())?;
+        if entry.sample {
+            return Ok(());
+        }
+        entry.px_per_day = state.px_per_day;
+        entry.scroll_x = state.scroll_x;
+        entry.scroll_y = state.scroll_y;
+        entry.selected_task_ids = Some(if state.selected_task_ids.is_empty() {
+            None
+        } else {
+            Some(state.selected_task_ids.clone())
+        });
+        entry.lineage_task_id = Some(state.lineage_task_id.clone());
+        Ok(())
+    })
 }
 
 pub fn update_member_catalog_for_label(
@@ -1359,14 +1399,15 @@ pub fn update_member_catalog_for_label(
     label: &str,
     catalog_id: Option<String>,
 ) -> Result<(), String> {
-    let mut file = read_open_windows(app_data)?;
-    let entry = file
-        .windows
-        .iter_mut()
-        .find(|entry| entry.label == label)
-        .ok_or_else(|| "ウィンドウ一覧にそのラベルがありません。".to_string())?;
-    entry.member_catalog_id = Some(catalog_id);
-    write_open_windows(app_data, &file)
+    update_open_windows_file(app_data, |file| {
+        let entry = file
+            .windows
+            .iter_mut()
+            .find(|entry| entry.label == label)
+            .ok_or_else(|| "ウィンドウ一覧にそのラベルがありません。".to_string())?;
+        entry.member_catalog_id = Some(catalog_id);
+        Ok(())
+    })
 }
 
 pub fn update_status_catalog_for_label(
@@ -1374,14 +1415,15 @@ pub fn update_status_catalog_for_label(
     label: &str,
     catalog_id: Option<String>,
 ) -> Result<(), String> {
-    let mut file = read_open_windows(app_data)?;
-    let entry = file
-        .windows
-        .iter_mut()
-        .find(|entry| entry.label == label)
-        .ok_or_else(|| "ウィンドウ一覧にそのラベルがありません。".to_string())?;
-    entry.status_catalog_id = Some(catalog_id);
-    write_open_windows(app_data, &file)
+    update_open_windows_file(app_data, |file| {
+        let entry = file
+            .windows
+            .iter_mut()
+            .find(|entry| entry.label == label)
+            .ok_or_else(|| "ウィンドウ一覧にそのラベルがありません。".to_string())?;
+        entry.status_catalog_id = Some(catalog_id);
+        Ok(())
+    })
 }
 
 pub fn update_color_catalog_for_label(
@@ -1389,14 +1431,15 @@ pub fn update_color_catalog_for_label(
     label: &str,
     catalog_id: Option<String>,
 ) -> Result<(), String> {
-    let mut file = read_open_windows(app_data)?;
-    let entry = file
-        .windows
-        .iter_mut()
-        .find(|entry| entry.label == label)
-        .ok_or_else(|| "ウィンドウ一覧にそのラベルがありません。".to_string())?;
-    entry.color_catalog_id = Some(catalog_id);
-    write_open_windows(app_data, &file)
+    update_open_windows_file(app_data, |file| {
+        let entry = file
+            .windows
+            .iter_mut()
+            .find(|entry| entry.label == label)
+            .ok_or_else(|| "ウィンドウ一覧にそのラベルがありません。".to_string())?;
+        entry.color_catalog_id = Some(catalog_id);
+        Ok(())
+    })
 }
 
 pub fn update_field_extension_catalogs_for_label(
@@ -1404,18 +1447,19 @@ pub fn update_field_extension_catalogs_for_label(
     label: &str,
     catalog_ids: Vec<String>,
 ) -> Result<(), String> {
-    let mut file = read_open_windows(app_data)?;
-    let entry = file
-        .windows
-        .iter_mut()
-        .find(|entry| entry.label == label)
-        .ok_or_else(|| "ウィンドウ一覧にそのラベルがありません。".to_string())?;
-    entry.field_extension_catalog_ids = Some(if catalog_ids.is_empty() {
-        None
-    } else {
-        Some(catalog_ids)
-    });
-    write_open_windows(app_data, &file)
+    update_open_windows_file(app_data, |file| {
+        let entry = file
+            .windows
+            .iter_mut()
+            .find(|entry| entry.label == label)
+            .ok_or_else(|| "ウィンドウ一覧にそのラベルがありません。".to_string())?;
+        entry.field_extension_catalog_ids = Some(if catalog_ids.is_empty() {
+            None
+        } else {
+            Some(catalog_ids)
+        });
+        Ok(())
+    })
 }
 
 pub fn clear_deleted_member_catalog_from_entries(file: &mut OpenWindowsFile, catalog_id: &str) {
@@ -2995,6 +3039,51 @@ mod tests {
     }
 
     #[test]
+    fn excel_note_column_is_per_label() {
+        let app_data = std::env::temp_dir().join(format!(
+            "schedule-viewer-excel-note-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&app_data);
+        fs::create_dir_all(&app_data).unwrap();
+        write_open_windows(
+            &app_data,
+            &OpenWindowsFile {
+                focused_label: "main".to_string(),
+                display_migrated: Some(true),
+                windows: vec![
+                    OpenWindowEntry::shell(
+                        "main".to_string(),
+                        Some("/tmp/a.json".to_string()),
+                        None,
+                        false,
+                    ),
+                    OpenWindowEntry::shell(
+                        "schedule-2".to_string(),
+                        Some("/tmp/b.json".to_string()),
+                        None,
+                        false,
+                    ),
+                ],
+            },
+        )
+        .expect("seed");
+        let mut state_main = WindowDisplayStateWrite::default();
+        state_main.excel_columns.note = false;
+        let mut state_second = WindowDisplayStateWrite::default();
+        state_second.excel_columns.note = true;
+        write_window_display_for_label(&app_data, "main", &state_main).expect("write main");
+        write_window_display_for_label(&app_data, "schedule-2", &state_second)
+            .expect("write second");
+        let read_main = read_window_display_for_label(&app_data, "main").expect("read main");
+        let read_second =
+            read_window_display_for_label(&app_data, "schedule-2").expect("read second");
+        assert!(!read_main.excel_columns.note);
+        assert!(read_second.excel_columns.note);
+        let _ = fs::remove_dir_all(&app_data);
+    }
+
+    #[test]
     fn migrate_display_once() {
         let app_data = std::env::temp_dir().join(format!(
             "schedule-viewer-display-migrate-{}",
@@ -3042,6 +3131,10 @@ mod tests {
         remove_window_label(&app_data, "main").expect("close last");
         let fresh = read_window_display_for_label(&app_data, "main").expect("fresh");
         assert_eq!(fresh.display_scale, "1");
+        migrate_window_display(&app_data, &snapshot).expect("migrate after shell");
+        let after_shell_migrate =
+            read_window_display_for_label(&app_data, "main").expect("after shell migrate");
+        assert_eq!(after_shell_migrate.display_scale, "1");
         let _ = fs::remove_dir_all(&app_data);
     }
 
@@ -3112,6 +3205,9 @@ mod tests {
         main.display_scale = Some("1.5".to_string());
         main.sidebar_width = Some(300);
         main.scroll_x = Some(12.0);
+        let mut field_map = HashMap::new();
+        field_map.insert("plugin_a_field".to_string(), true);
+        main.excel_field_columns = Some(field_map);
         write_open_windows(
             &app_data,
             &OpenWindowsFile {
@@ -3126,6 +3222,10 @@ mod tests {
         let read = read_window_display_for_label(&app_data, "main").expect("display");
         assert_eq!(read.display_scale, "1.5");
         assert_eq!(read.sidebar_width, 300);
+        assert_eq!(
+            read.excel_field_columns.get("plugin_a_field"),
+            Some(&true)
+        );
         let ui = read_window_ui_for_label(&app_data, "main").expect("ui");
         assert_eq!(ui.scroll_x, None);
         let _ = fs::remove_dir_all(&app_data);

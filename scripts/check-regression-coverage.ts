@@ -23,7 +23,7 @@ const root = process.argv[2] ?? repoRoot;
 export const EXPECTED_CASE_ID_SHA256 = "9761e60a5f2755720b24eb4b80930183e61f39ad0e8e28cf9683fa78a0f97791";
 
 /** 付録・対応表・手順「扱い」で `自動化予定:#` に許可する Issue。一覧を変えるときは regression.md の冒頭と揃える。 */
-const REGRESSION_PLANNED_ISSUES = new Set(["541", "634"]);
+const REGRESSION_PLANNED_ISSUES = new Set(["541"]);
 const errors: string[] = [];
 const fileCache = new Map<string, string>();
 

@@ -31,6 +31,13 @@ export function useWindowDisplayPersistence({
   const hydratedRef = useRef(false);
   const lastWrittenRef = useRef("");
 
+  const getSnapshotRef = useRef(getSnapshot);
+  getSnapshotRef.current = getSnapshot;
+  const applySnapshotRef = useRef(applySnapshot);
+  applySnapshotRef.current = applySnapshot;
+  const setErrorMessageTextRef = useRef(setErrorMessageText);
+  setErrorMessageTextRef.current = setErrorMessageText;
+
   const enqueue = useCallback((task: () => Promise<void>) => {
     const run = queueRef.current.then(task, task);
     queueRef.current = run.then(
@@ -40,49 +47,65 @@ export function useWindowDisplayPersistence({
     return run;
   }, []);
 
-  const persistNow = useCallback(async () => {
-    if (!isTauri() || !windowAliveRef.current || !hydratedRef.current) return;
-    const epoch = epochRef.current;
-    const snapshot = getSnapshot();
-    const serialized = JSON.stringify(snapshot);
-    if (serialized === lastWrittenRef.current) return;
-    await enqueue(async () => {
-      if (!windowAliveRef.current || epochRef.current !== epoch) return;
-      await writeWindowDisplayStateViaTauri(snapshot);
-      setDesktopWindowDisplayCache(snapshot);
-      lastWrittenRef.current = serialized;
-    });
-  }, [enqueue, getSnapshot, windowAliveRef]);
-
-  const debounceTimerRef = useRef<number | null>(null);
-
-  const schedulePersist = useCallback(() => {
-    if (!isTauri() || !hydratedRef.current) return;
-    if (debounceTimerRef.current != null) {
-      window.clearTimeout(debounceTimerRef.current);
-    }
-    debounceTimerRef.current = window.setTimeout(() => {
-      debounceTimerRef.current = null;
-      void persistNow();
-    }, DISPLAY_DEBOUNCE_MS);
-  }, [persistNow]);
-
-  const flushOnQuit = useCallback(async () => {
-    if (!isTauri() || !hydratedRef.current) return;
-    epochRef.current += 1;
-    const snapshot = getSnapshot();
-    await writeWindowDisplayStateViaTauri(snapshot);
-    setDesktopWindowDisplayCache(snapshot);
-    lastWrittenRef.current = JSON.stringify(snapshot);
-  }, [getSnapshot]);
-
-  const cancelPending = useCallback(() => {
-    epochRef.current += 1;
+  const clearDebounceTimer = useCallback(() => {
     if (debounceTimerRef.current != null) {
       window.clearTimeout(debounceTimerRef.current);
       debounceTimerRef.current = null;
     }
   }, []);
+
+  const debounceTimerRef = useRef<number | null>(null);
+
+  const persistNow = useCallback(async () => {
+    if (!isTauri() || !windowAliveRef.current || !hydratedRef.current) return;
+    const epoch = epochRef.current;
+    const snapshot = getSnapshotRef.current();
+    const serialized = JSON.stringify(snapshot);
+    if (serialized === lastWrittenRef.current) return;
+    await enqueue(async () => {
+      if (!windowAliveRef.current || epochRef.current !== epoch) return;
+      await writeWindowDisplayStateViaTauri(snapshot);
+      if (!windowAliveRef.current || epochRef.current !== epoch) return;
+      setDesktopWindowDisplayCache(snapshot);
+      lastWrittenRef.current = serialized;
+    });
+  }, [enqueue, windowAliveRef]);
+
+  const schedulePersist = useCallback(() => {
+    if (!isTauri() || !hydratedRef.current) return;
+    clearDebounceTimer();
+    debounceTimerRef.current = window.setTimeout(() => {
+      debounceTimerRef.current = null;
+      void persistNow();
+    }, DISPLAY_DEBOUNCE_MS);
+  }, [clearDebounceTimer, persistNow]);
+
+  const flushOnQuit = useCallback(async () => {
+    if (!isTauri() || !hydratedRef.current) return;
+    clearDebounceTimer();
+    epochRef.current += 1;
+    const epoch = epochRef.current;
+    const snapshot = getSnapshotRef.current();
+    const serialized = JSON.stringify(snapshot);
+    await enqueue(async () => {
+      if (epochRef.current !== epoch) return;
+      await writeWindowDisplayStateViaTauri(snapshot);
+      if (epochRef.current !== epoch) return;
+      setDesktopWindowDisplayCache(snapshot);
+      lastWrittenRef.current = serialized;
+    });
+    await queueRef.current;
+  }, [clearDebounceTimer, enqueue]);
+
+  const invalidatePendingWrites = useCallback(async () => {
+    epochRef.current += 1;
+    clearDebounceTimer();
+    await queueRef.current;
+  }, [clearDebounceTimer]);
+
+  const cancelPending = useCallback(async () => {
+    await invalidatePendingWrites();
+  }, [invalidatePendingWrites]);
 
   useEffect(() => {
     if (!isTauri()) return;
@@ -95,26 +118,30 @@ export function useWindowDisplayPersistence({
         const state = await readWindowDisplayStateViaTauri();
         if (cancelled) return;
         setDesktopWindowDisplayCache(state);
-        applySnapshot(state);
+        applySnapshotRef.current(state);
         hydratedRef.current = true;
         lastWrittenRef.current = JSON.stringify(state);
       } catch (error) {
-        setErrorMessageText(
+        if (cancelled) return;
+        setErrorMessageTextRef.current(
           errorMessage(error, "表示設定を読み込めませんでした。"),
         );
-        setDesktopWindowDisplayCache(DEFAULT_WINDOW_DISPLAY_STATE);
+        const defaults = DEFAULT_WINDOW_DISPLAY_STATE;
+        setDesktopWindowDisplayCache(defaults);
+        applySnapshotRef.current(defaults);
         hydratedRef.current = true;
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [applySnapshot, setErrorMessageText]);
+  }, []);
 
   return {
     schedulePersist,
     flushOnQuit,
     cancelPending,
     persistNow,
+    invalidatePendingWrites,
   };
 }

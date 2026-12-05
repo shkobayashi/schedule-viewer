@@ -1415,10 +1415,12 @@ function App() {
     [schedule.assigneeFilterOptions, schedule.filters.assignee],
   );
 
+  const bumpWindowDisplayEpochRef = useRef(async () => {});
   const onSchedulePathOpened = useCallback((ctx: SchedulePathOpenContext) => {
     if (shouldBumpTimelinePathEpochOnOpen(ctx)) {
       setTimelinePathEpoch((epoch) => epoch + 1);
     }
+    void bumpWindowDisplayEpochRef.current();
   }, []);
 
   const getWindowUiSnapshot = useCallback(
@@ -1498,7 +1500,7 @@ function App() {
 
   const windowAliveRef = useRef(true);
   const flushWindowDisplayOnQuitRef = useRef(async () => {});
-  const cancelWindowDisplayPendingRef = useRef(() => {});
+  const cancelWindowDisplayPendingRef = useRef(async () => {});
 
   const getWindowDisplaySnapshot = useCallback((): WindowDisplayState => {
     const cache = getDesktopWindowDisplayCache();
@@ -1597,8 +1599,8 @@ function App() {
         windowAliveRef.current = true;
         await flushWindowDisplayOnQuitRef.current();
       } else {
-        cancelWindowDisplayPendingRef.current();
         windowAliveRef.current = false;
+        await cancelWindowDisplayPendingRef.current();
       }
     },
   });
@@ -1612,7 +1614,10 @@ function App() {
     windowAliveRef,
   });
   flushWindowDisplayOnQuitRef.current = windowDisplayPersistence.flushOnQuit;
-  cancelWindowDisplayPendingRef.current = windowDisplayPersistence.cancelPending;
+  cancelWindowDisplayPendingRef.current =
+    windowDisplayPersistence.cancelPending;
+  bumpWindowDisplayEpochRef.current =
+    windowDisplayPersistence.invalidatePendingWrites;
   const scheduleWindowDisplayPersistRef = useRef(
     windowDisplayPersistence.schedulePersist,
   );

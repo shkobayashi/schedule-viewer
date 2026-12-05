@@ -11,8 +11,9 @@ import {
   DEFAULT_EXCEL_EXPORT_COLUMNS,
 } from "./excelExportColumns";
 
-vi.mock("./scheduleFile", () => ({
+vi.mock("@tauri-apps/api/core", () => ({
   isTauri: () => true,
+  invoke: vi.fn(),
 }));
 
 describe("per-window excel export columns", () => {
