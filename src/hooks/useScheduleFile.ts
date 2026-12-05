@@ -32,6 +32,10 @@ import {
 import { useScheduleFilterPersistence } from "./scheduleFile/useScheduleFilterPersistence";
 import type { ApplyOpenedFileOptions } from "./scheduleFile/applyOpenedFileOptions";
 import { useScheduleStartupRecovery } from "./scheduleFile/useScheduleStartupRecovery";
+import {
+  shouldPromptDiscardBeforeCloseSample,
+  shouldPromptDiscardBeforeOpen,
+} from "./scheduleFile/scheduleOpenDiscardScope";
 import type { ScheduleFilterViewState } from "../model/scheduleFilterPersistence";
 import { releaseScheduleFilterViaTauri } from "../model/scheduleFilterFile";
 import { useSchedulePeerNotice } from "./useSchedulePeerNotice";
@@ -517,7 +521,7 @@ export function useScheduleFile({
   const beginOpenFromPath = useCallback(
     (path: string) => {
       if (fileBusyRef.current || !startupSettledRef.current) return;
-      if (isDirtyRef.current) {
+      if (shouldPromptDiscardBeforeOpen(isDirtyRef.current)) {
         pendingRecentPathRef.current = null;
         pendingDropPathRef.current = path;
         setPendingOpen(false);
@@ -534,7 +538,7 @@ export function useScheduleFile({
   const beginOpenFromRecentPath = useCallback(
     (path: string) => {
       if (fileBusyRef.current || !startupSettledRef.current) return;
-      if (isDirtyRef.current) {
+      if (shouldPromptDiscardBeforeOpen(isDirtyRef.current)) {
         pendingDropPathRef.current = null;
         pendingRecentPathRef.current = path;
         setPendingOpen(false);
@@ -622,7 +626,7 @@ export function useScheduleFile({
     (initialDirectory: string | null) => {
       if (fileBusyRef.current || !startupSettledRef.current) return;
       initialDirectoryRef.current = initialDirectory;
-      if (isDirtyRef.current) {
+      if (shouldPromptDiscardBeforeOpen(isDirtyRef.current)) {
         setPendingOpen(true);
         setDiscardPromptOpen(true);
         return;
@@ -734,7 +738,7 @@ export function useScheduleFile({
         onWorkspaceBindingChange?.(result.binding);
         return;
       }
-      if (isDirtyRef.current) {
+      if (shouldPromptDiscardBeforeOpen(isDirtyRef.current)) {
         pendingWorkspaceReloadRef.current = result.opened;
         setDiscardPromptOpen(true);
         return;
@@ -946,7 +950,7 @@ export function useScheduleFile({
             }
             return;
           }
-          if (isDirtyRef.current) {
+          if (shouldPromptDiscardBeforeCloseSample(isDirtyRef.current)) {
             event.preventDefault();
             setClosePromptOpen(true);
             return;
@@ -1008,7 +1012,10 @@ export function useScheduleFile({
     let cancelled = false;
     void listen("application-quit-requested", () => {
       applicationQuitRef.current = true;
-      if (!filePathRef.current && isDirtyRef.current) {
+      if (
+        !filePathRef.current &&
+        shouldPromptDiscardBeforeCloseSample(isDirtyRef.current)
+      ) {
         closePromptForQuitRef.current = true;
         setClosePromptOpen(true);
         return;
@@ -1095,7 +1102,10 @@ export function useScheduleFile({
   const prepareForApplicationUpdate = useCallback(async (): Promise<boolean> => {
     if (!isTauri()) return false;
     await waitForBlockingFileDialogs();
-    if (!filePathRef.current && isDirtyRef.current) {
+    if (
+      !filePathRef.current &&
+      shouldPromptDiscardBeforeCloseSample(isDirtyRef.current)
+    ) {
       return await new Promise<boolean>((resolve) => {
         updatePrepareResolverRef.current = resolve;
         closePromptForUpdateRef.current = true;

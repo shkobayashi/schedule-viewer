@@ -752,9 +752,13 @@ pub fn upsert_window_path(
 ) -> Result<(), String> {
     let mut file = read_open_windows(app_data)?;
     if let Some(entry) = file.windows.iter_mut().find(|e| e.label == label) {
+        let path_changed = entry.path.as_deref() != path;
         entry.path = path.map(str::to_string);
         entry.workspace_path = workspace_path.map(str::to_string);
         entry.sample = sample && path.is_none();
+        if path_changed && !entry.sample {
+            entry.view = Some(None);
+        }
     } else {
         let mut entry = OpenWindowEntry::shell(
             label.to_string(),
@@ -2206,6 +2210,53 @@ mod tests {
             .expect("read main")
             .expect("main filter");
         assert!(main_text.contains("bob"));
+        let _ = fs::remove_dir_all(&app_data);
+    }
+
+    #[test]
+    fn same_window_open_other_schedule_clears_view_but_keeps_catalog() {
+        let app_data = std::env::temp_dir().join(format!(
+            "schedule-viewer-open-scope-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&app_data);
+        fs::create_dir_all(&app_data).unwrap();
+        let mut file = OpenWindowsFile {
+            focused_label: "main".to_string(),
+            windows: vec![OpenWindowEntry {
+                label: "main".to_string(),
+                path: Some("/tmp/a.json".to_string()),
+                workspace_path: None,
+                sample: false,
+                member_catalog_id: Some(Some("team".to_string())),
+                status_catalog_id: None,
+                color_catalog_id: None,
+                field_extension_catalog_ids: None,
+                view: Some(Some(WindowViewState {
+                    filters: serde_json::json!({"assignee": "alice"}),
+                    search_field: "note".to_string(),
+                    hidden_milestone_group_ids: vec![],
+                    hidden_milestone_ids: vec![],
+                    collapsed_category_ids: vec!["c1".to_string()],
+                    collapsed_group_ids: vec![],
+                })),
+            }],
+        };
+        write_open_windows(&app_data, &file).expect("seed");
+        upsert_window_path(&app_data, "main", Some("/tmp/b.json"), None, false)
+            .expect("open other schedule");
+        let read = read_open_windows(&app_data).expect("read");
+        let entry = entry_for_label(&read, "main").expect("main");
+        assert_eq!(entry.path.as_deref(), Some("/tmp/b.json"));
+        assert_eq!(
+            effective_catalog_id(&entry.member_catalog_id).as_deref(),
+            Some("team")
+        );
+        let restored = read_filter_for_window_label(&app_data, "main", "/tmp/b.json")
+            .expect("read view")
+            .unwrap_or_default();
+        assert!(!restored.contains("alice"));
+        assert!(!restored.contains("note"));
         let _ = fs::remove_dir_all(&app_data);
     }
 
