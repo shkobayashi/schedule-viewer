@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { listen } from "@tauri-apps/api/event";
+import { listenHarnessDiag } from "../../model/mcpHarnessDiag";
 import { shouldAttachDesktopFileBridge } from "./browserFileBridge";
 import { isTauri } from "../../model/scheduleFile";
 import {
@@ -205,7 +205,7 @@ export function useScheduleDropOpen({
         if (cancelled) fn();
         else unlistenDrop = fn;
       });
-    void listen<string[]>("schedule-external-drop", (event) => {
+    void listenHarnessDiag<string[]>("schedule-external-drop", (event) => {
       void processExternalPaths(event.payload, {
         directOpenInThisWindow: false,
         shouldAck: true,
@@ -214,7 +214,7 @@ export function useScheduleDropOpen({
       if (cancelled) fn();
       else unlistenExternal = fn;
     });
-    void listen<string[]>("schedule-external-drop-target", (event) => {
+    void listenHarnessDiag<string[]>("schedule-external-drop-target", (event) => {
       void processExternalPaths(event.payload, {
         directOpenInThisWindow: true,
         shouldAck: false,

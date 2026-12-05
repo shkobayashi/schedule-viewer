@@ -1,6 +1,7 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { invokeHarnessDiag } from "../model/mcpHarnessDiag";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { loadBaselineDiffsText } from "../model/baselineDiffsLoad";
 import { loadScheduleDiffText } from "../model/scheduleDiffLoad";
@@ -206,7 +207,7 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
         "reply",
         `id=${id} generation=${generation} invalidate=${invalidateInProgress} isError=${isError}`,
       );
-      await invoke("mcp_reply", {
+      await invokeHarnessDiag("mcp_reply", {
         id,
         generation,
         body,
@@ -608,7 +609,7 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
       unlisten = off;
       traceMcpHarnessGui("listen", "phase=listen_resolved");
       // 受け口ができたことを待ち受けへ知らせる。待ち受けはこれを待ってから要求を送る。
-      void invoke("mcp_screen_listener_ready")
+      void invokeHarnessDiag("mcp_screen_listener_ready")
         .then(() => {
           traceMcpHarnessGui("listen", "phase=ready_invoke_ok");
         })

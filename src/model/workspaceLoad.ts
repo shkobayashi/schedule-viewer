@@ -1,4 +1,5 @@
-import { invoke, isTauri } from "@tauri-apps/api/core";
+import { isTauri } from "@tauri-apps/api/core";
+import { invokeHarnessDiag, traceMcpHarnessDiag } from "./mcpHarnessDiag";
 import { stripUtf8Bom } from "./memberAppData";
 import { validateMembers, formatMembersValidationErrors } from "./validateMembers";
 import { validateCalendar, formatCalendarValidationErrors } from "./validateCalendar";
@@ -41,7 +42,6 @@ import { schedulePathKey } from "./schedulePathKey";
 import { workspaceFileDisplayLabel } from "./workspaceDisplay";
 import { classifyOpenedJson } from "./workspaceJson";
 import { errorMessage } from "./errors";
-import { traceMcpHarnessDiag } from "./mcpHarnessDiag";
 
 export const WORKSPACE_MEMBERS_MAX_BYTES = 2 * 1024 * 1024;
 export const WORKSPACE_CALENDAR_MAX_BYTES = 2 * 1024 * 1024;
@@ -98,7 +98,7 @@ export async function readJsonFileLimitedViaTauri(
   path: string,
   maxBytes: number,
 ): Promise<string> {
-  return invoke<string>("read_json_file_limited", { path, maxBytes });
+  return invokeHarnessDiag<string>("read_json_file_limited", { path, maxBytes });
 }
 
 export async function acceptOpenedWorkspaceViaTauri(
@@ -106,7 +106,7 @@ export async function acceptOpenedWorkspaceViaTauri(
   schedulePath: string,
   scheduleContents: string,
 ): Promise<void> {
-  await invoke("accept_opened_workspace", {
+  await invokeHarnessDiag("accept_opened_workspace", {
     workspacePath,
     schedulePath,
     scheduleContents,

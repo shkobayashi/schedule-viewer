@@ -40,7 +40,10 @@ function parseScheduleErrorMessage(
 }
 import { scheduleFilePoll } from "./browserFileBridge";
 import { EXTERNAL_RELOAD_POLL_MS, RELOAD_NOTICE_MS } from "./constants";
-import { traceMcpHarnessDiag } from "../../model/mcpHarnessDiag";
+import {
+  traceMcpHarnessDiag,
+  traceMcpHarnessSwallowed,
+} from "../../model/mcpHarnessDiag";
 import {
   recordPollReadFailure,
   shouldDropExternalReload,
@@ -374,7 +377,8 @@ export function useScheduleExternalReload({
           `tick=changed disk_len=${update.contents.length} path=${filePath ?? "(none)"}`,
         );
         await processDiskContents(update.contents);
-      } catch {
+      } catch (error) {
+        traceMcpHarnessSwallowed("external_poll", "tick=read_failed", error);
         const next = recordPollReadFailure({
           failures: pollReadFailuresRef.current,
           missingPrompted: missingFilePromptedRef.current,

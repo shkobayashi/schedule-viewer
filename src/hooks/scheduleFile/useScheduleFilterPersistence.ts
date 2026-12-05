@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from "react";
-import { listen } from "@tauri-apps/api/event";
+import { listenHarnessDiag } from "../../model/mcpHarnessDiag";
 import { errorMessage } from "../../model/errors";
 import {
   deleteScheduleFilterViaTauri,
@@ -250,7 +250,7 @@ export function useScheduleFilterPersistence({
     if (!isTauri()) return;
     let unlisten: (() => void) | undefined;
     let cancelled = false;
-    void listen<{ path: string }>("schedule-filter-reconcile", (event) => {
+    void listenHarnessDiag<{ path: string }>("schedule-filter-reconcile", (event) => {
       if (event.payload.path !== filePathRef.current) return;
       void syncLiveFilterRef.current().catch((error) => {
         setErrorMessageText(

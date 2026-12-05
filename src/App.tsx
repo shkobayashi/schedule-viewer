@@ -98,7 +98,6 @@ import { createWorkspaceColorsCatalog } from "./model/colorAppData";
 import { colorsToJson } from "./model/colorEdit";
 import { useAppCalendar } from "./hooks/useAppCalendar";
 import { useWorkspaceBinding } from "./hooks/useWorkspaceBinding";
-import { listen } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
 import { exportWorkspaceBundleViaTauri } from "./model/workspaceExport";
 import { collectWorkspaceSaveSlots } from "./model/collectWorkspaceSaveSlots";
@@ -274,7 +273,10 @@ import {
   isTauri,
   serializeScheduleDocument,
 } from "./model/scheduleFile";
-import { traceMcpHarnessDiag } from "./model/mcpHarnessDiag";
+import {
+  listenHarnessDiag,
+  traceMcpHarnessDiag,
+} from "./model/mcpHarnessDiag";
 import {
   dependencyCountFromTasks,
   successorIdsFromTasks,
@@ -1513,7 +1515,7 @@ function App() {
   useEffect(() => {
     if (!isTauri()) return;
     let unlisten: (() => void) | undefined;
-    void listen<string>("workspace-reload", (event) => {
+    void listenHarnessDiag<string>("workspace-reload", (event) => {
       traceMcpHarnessDiag(
         "workspace_reload_event",
         `payload=${event.payload} bound=${workspaceBindingRef.current?.workspacePath ?? "(none)"}`,
