@@ -452,6 +452,10 @@ develop が進むたび、`.github/workflows/sync-diag-mcp-running-app.yml` が 
 
 夜間の Browser regression（`schedule` と `workflow_dispatch`）では、`mcp-running-app` ジョブが ref 行列で `develop` と `diag/mcp-running-app`、OS 行列で Ubuntu と Windows の計 4 本を回す。手順の定義は develop 上のワークフローファイル、テストされるコードは行列の ref である。`diag/mcp-running-app` のセルでは Actions の npm キャッシュを使わない。調査ブランチ側の実行がキャッシュを書き換え、develop の行列が同じキャッシュを復元しないようにするためである。pull request では `mcp-running-app` は動かない。
 
+同じワークフローに `mcp-running-app-repeat` ジョブがある。`diag/mcp-running-app` だけを checkout し、Issue #672 で切り分け中の `#[ignore]` 5 本（外部カタログの再読込、プレーン両窓の app カタログ、共有パスの前面絞り込みの再起動、2 度目のプロセスによる別 JSON、外部日付の二窓）を OS ごとに最大 3 回ずつ `--exact`・`--test-threads=1` で回す。コンパイル後の壁時計 70 分、1 回あたり 6 分で打ち切る。結果 TSV と `src-tauri/target/mcp-running-app-diag/` を成果物にする。ジョブ自体は成功のままにし、通常の `mcp-running-app` ジョブの成否だけが夜間の赤になる。
+
+`mcp-running-app` ジョブで `wait_until` が期限切れになったとき、ハーネスは GUI を止める前に `src-tauri/target/mcp-running-app-diag/<試験名>/` へ画面 PNG、プロセス一覧、アプリデータ（`open-windows.json`、カタログ、スケジュール、`schedule-filters/` の一覧など）を書く。Ubuntu では `x11-apps` と ImageMagick の `convert` を使う。失敗した行列セルではそのディレクトリを成果物に上げる（無ければ警告のみ）。Windows では失敗後に Application ログ（直近 30 分）とプロセス一覧も `_job` 配下へ足す。
+
 #672 が終わったら、このブランチ用 ruleset、同期ワークフロー、行列の片方、`DIAG_BRANCH_TOKEN` を外してからブランチを削除する。
 
 #### 2.0 を出したあとの 1.x
