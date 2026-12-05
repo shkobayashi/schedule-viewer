@@ -2391,6 +2391,10 @@ fn enqueue_external_schedule_paths(
     paths: Vec<String>,
 ) {
     if paths.is_empty() {
+        eprintln!(
+            "[mcp-harness] h4_second_instance_enqueue: paths=[] skipped=empty ts_ms={}",
+            harness_diag_log::ts_ms()
+        );
         return;
     }
     eprintln!(
@@ -2407,14 +2411,28 @@ fn try_dispatch_external_schedule_drop(
 ) {
     let app_data = match app_data_dir(app) {
         Ok(dir) => dir,
-        Err(_) => return,
+        Err(err) => {
+            eprintln!(
+                "[mcp-harness] h4_external_drop_dispatch: skipped=app_data_err err={err} ts_ms={}",
+                harness_diag_log::ts_ms()
+            );
+            return;
+        }
     };
     let (batch, focused_label) = {
         let guard = session.lock().expect("window session");
         if !all_windows_startup_settled(app, &guard.startup_settled_labels) {
+            eprintln!(
+                "[mcp-harness] h4_external_drop_dispatch: skipped=startup_not_settled ts_ms={}",
+                harness_diag_log::ts_ms()
+            );
             return;
         }
         if !all_windows_external_drop_ready(app, &guard.external_drop_ready_labels) {
+            eprintln!(
+                "[mcp-harness] h4_external_drop_dispatch: skipped=external_drop_not_ready ts_ms={}",
+                harness_diag_log::ts_ms()
+            );
             return;
         }
         let batch = guard.external_drop_queue.peek().map(|paths| paths.to_vec());
@@ -2443,6 +2461,11 @@ fn try_dispatch_external_schedule_drop(
                 harness_diag_log::ts_ms()
             );
         }
+    } else {
+        eprintln!(
+            "[mcp-harness] h4_external_drop_dispatch: skipped=empty_queue ts_ms={}",
+            harness_diag_log::ts_ms()
+        );
     }
 }
 
@@ -3479,7 +3502,7 @@ fn report_startup_settled(
         }
         guard
             .startup_auto_update_at_startup
-            .insert(label, auto_update_at_startup);
+            .insert(label.clone(), auto_update_at_startup);
         all_windows_startup_settled(&app, &guard.startup_settled_labels)
     };
     if all_settled {

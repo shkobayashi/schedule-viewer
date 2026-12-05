@@ -78,9 +78,15 @@ export function useScheduleFilterPersistence({
     if (!isTauri()) return;
     const epoch = filterEpochRef.current;
     await enqueueFilterIo(async () => {
-      if (filterEpochRef.current !== epoch) return;
+      if (filterEpochRef.current !== epoch) {
+        traceMcpHarnessDiag("filter_write", "action=skip reason=stale_epoch_run");
+        return;
+      }
       const path = filePathRef.current;
-      if (!path) return;
+      if (!path) {
+        traceMcpHarnessDiag("filter_write", "action=skip reason=no_path");
+        return;
+      }
       const view = viewOverride ?? getFilterViewState();
       if (isDefaultScheduleFilterViewState(view, pruneContext.fields)) {
         traceMcpHarnessDiag(
@@ -99,6 +105,10 @@ export function useScheduleFilterPersistence({
         filterEpochRef.current !== epoch ||
         filePathRef.current !== path
       ) {
+        traceMcpHarnessDiag(
+          "filter_write",
+          `action=skip reason=stale_epoch_or_path path=${path}`,
+        );
         return;
       }
       traceMcpHarnessDiag(

@@ -1461,18 +1461,14 @@ fn integration_test_short_name() -> String {
         .to_string()
 }
 
-struct WaitUntilHarnessGuard<'a> {
-    _anchor: std::marker::PhantomData<&'a RunningHarness>,
-}
+struct WaitUntilHarnessGuard;
 
-fn wait_until_harness_guard<'a>(h: &'a RunningHarness) -> WaitUntilHarnessGuard<'a> {
+fn wait_until_harness_guard(h: &RunningHarness) -> WaitUntilHarnessGuard {
     WAIT_UNTIL_HARNESS.with(|cell| cell.set(h as *const RunningHarness));
-    WaitUntilHarnessGuard {
-        _anchor: std::marker::PhantomData,
-    }
+    WaitUntilHarnessGuard
 }
 
-impl Drop for WaitUntilHarnessGuard<'_> {
+impl Drop for WaitUntilHarnessGuard {
     fn drop(&mut self) {
         WAIT_UNTIL_HARNESS.with(|cell| cell.set(std::ptr::null()));
     }
@@ -1543,7 +1539,7 @@ fn capture_root_screenshot_png(dest: &Path) -> Result<(), String> {
         ])
         .arg(&xwd_path)
         .stdout(Stdio::null())
-        .stderr(Stdio::piped())
+        .stderr(Stdio::null())
         .status()
         .map_err(|e| format!("xwd spawn: {e}"))?;
     if !xwd_status.success() {
@@ -1553,7 +1549,7 @@ fn capture_root_screenshot_png(dest: &Path) -> Result<(), String> {
         .arg(&xwd_path)
         .arg(dest)
         .stdout(Stdio::null())
-        .stderr(Stdio::piped())
+        .stderr(Stdio::null())
         .status()
         .map_err(|e| format!("convert spawn: {e}"))?;
     let _ = fs::remove_file(&xwd_path);
@@ -1577,7 +1573,7 @@ fn capture_root_screenshot_png(dest: &Path) -> Result<(), String> {
     let status = Command::new("powershell")
         .args(["-NoProfile", "-NonInteractive", "-Command", &script])
         .stdout(Stdio::null())
-        .stderr(Stdio::piped())
+        .stderr(Stdio::null())
         .status()
         .map_err(|e| format!("powershell: {e}"))?;
     if !status.success() {
@@ -1642,6 +1638,14 @@ fn vite_dev_server_liveness() -> String {
 
 fn format_diag_environment_text(h: &RunningHarness, phase: &str) -> String {
     let mut lines: Vec<String> = Vec::new();
+    #[cfg(windows)]
+    let uname = format!(
+        "os={} arch={} family={}",
+        std::env::consts::OS,
+        std::env::consts::ARCH,
+        std::env::consts::FAMILY
+    );
+    #[cfg(not(windows))]
     let uname = Command::new("uname")
         .arg("-a")
         .output()
@@ -1698,6 +1702,12 @@ fn log_diag_environment(h: &RunningHarness, phase: &str) {
     let text = format_diag_environment_text(h, phase);
     for line in text.lines().take(6) {
         mcp_harness_log(test_label, &format!("diag_env: {line}"));
+    }
+    for line in text.lines() {
+        let lower = line.to_ascii_lowercase();
+        if lower.contains("schedule-viewer") || lower.contains("schedule_viewer") {
+            mcp_harness_log(test_label, &format!("diag_env_proc: {line}"));
+        }
     }
     mcp_harness_log(
         test_label,
@@ -2175,7 +2185,10 @@ fn format_decoy_pid_probe_row(pid: u32, marker: &str) -> String {
     {
         let me = current_euid();
         let owner = unix_proc_owner_uid(pid).ok().flatten();
+        #[cfg(target_os = "linux")]
         let ppid = linux_proc_ppid(pid);
+        #[cfg(not(target_os = "linux"))]
+        let ppid: Option<u32> = None;
         let alive = unix_pid_alive(pid);
         let listed = schedule_viewer_pids()
             .map(|pids| pids.contains(&pid))
@@ -3144,7 +3157,9 @@ impl RunningHarness {
         mcp_harness_log(
             &self.diag_test_label,
             &format!(
-                "spawn_second_instance: exit_code={} argc={} killed_after_20s={killed_after_timeout} args={args:?}"
+                "spawn_second_instance: exit_code={} argc={} killed_after_20s={killed_after_timeout} args={args:?}",
+                output.code,
+                args.len(),
             ),
         );
         for stream_name in ["stderr", "stdout"] {
@@ -3154,9 +3169,11 @@ impl RunningHarness {
                 &output.stdout
             };
             for line in text.lines() {
-                if line.contains("[mcp-harness]")
-                    && (line.contains("h4_") || line.contains("h605_"))
-                {
+                let forward = line.contains("[mcp-harness]")
+                    || line.to_ascii_lowercase().contains("schedule-viewer")
+                    || line.contains("panicked")
+                    || line.contains("error:");
+                if forward {
                     mcp_harness_log(
                         &self.diag_test_label,
                         &format!("spawn_second_{stream_name}: {line}"),
