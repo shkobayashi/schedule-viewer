@@ -175,6 +175,36 @@ npm run dev
 npm run tauri dev
 ```
 
+### 組み込みサンプルに戻す（開発・手動確認）
+
+アプリに「サンプルへ戻る」操作は無い。別ファイルを開いたあと、次の起動から組み込みサンプルを出したいときは、**ウィンドウ一覧の記録**を消す。実データのウィンドウ一覧が捨てられ、未保存控えを消したときは復元もできなくなる。
+
+**注意** 次の手順は、アプリデータだけを触る。プロジェクトフォルダやホームにあるスケジュール JSON 本体は削除しない。
+
+**アプリデータの場所**（識別子は `src-tauri/tauri.conf.json` の `identifier` と同じ `io.github.shkobayashi.schedule-viewer`）
+
+- macOS: `~/Library/Application Support/io.github.shkobayashi.schedule-viewer/`
+- Windows: `%APPDATA%\io.github.shkobayashi.schedule-viewer\`
+- Ubuntu ほか Linux: `~/.local/share/io.github.shkobayashi.schedule-viewer/`
+
+**配布版・開発版で共通**
+
+1. アプリを終了する（ウィンドウを閉じるだけでは不十分なときがある。macOS ではメニューから終了する）。
+2. 上のフォルダの `open-windows.json` を削除する。
+3. 次回起動する。
+
+起動時に `open-windows.json` が無いと、Rust はサンプル相当の一覧（`main`・パス無し）を組み立てる（`read_open_windows`）。そのあと古い形式の `last-schedule.json` と `schedule-recovery.json` が残っていれば、移行処理が一度だけ走り、そこに書かれたパスで `open-windows.json` を作り直す（`migrate_legacy_session`）。通常の利用ではすでに移行済みなので、手順 2 のあとは次の起動でサンプルになる。
+
+**ほかのファイルとの関係**
+
+| ファイル・フォルダ | `open-windows.json` だけ消したとき |
+| --- | --- |
+| `schedule-recovery/`（未保存控え） | ディスクに残る。次回はサンプル起動なので読み込まれない。同じパスをあとから開くと控えが復元される。控えごと捨てるときはフォルダごと削除する（**消すと未保存の控えは戻せない**）。 |
+| `schedule-filters/`（絞り込み・折りたたみの記録） | 残る。サンプル起動では使わない。記録どおりのパスを起動復旧か「開く」で載せたときだけ戻す。 |
+| `recent-files.json`（最近開いたファイル） | 残る。☰ の履歴だけが古いまま。次回に何を開くかは `open-windows.json` だけが決める。 |
+
+**開発ビルドだけ** 初回起動に近い状態にまとめて戻すときは、次の「初回起動と同じ状態で Tauri を起動する」の `npm run tauri:dev:fresh` を使う。`open-windows.json` に加えて `recent-files.json`、控え、絞り込み、設定の取り込みコピーなども消える。
+
 ### 初回起動と同じ状態で Tauri を起動する（開発専用）
 
 繰り返し「初めて起動した直後」を確かめるときは、次を使う。
