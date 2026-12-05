@@ -202,6 +202,35 @@ export async function manualScreenshotInvoke(
       };
     case "write_window_ui_state":
       return null;
+    case "migrate_window_display":
+      return null;
+    case "read_window_display_state":
+      return {
+        displayScale: "1",
+        rowDensity: "comfortable",
+        showLightning: true,
+        sidebarColumns: {
+          start: false,
+          end: false,
+          duration: false,
+          progress: false,
+          status: false,
+        },
+        sidebarWidth: 260,
+        excelColumns: {
+          assignee: false,
+          start: true,
+          end: true,
+          status: false,
+          predecessors: false,
+          progress: false,
+          todos: false,
+          note: true,
+        },
+        excelFieldColumns: {},
+      };
+    case "write_window_display_state":
+      return null;
     case "read_schedule_filter":
       return null;
     case "write_schedule_filter":
