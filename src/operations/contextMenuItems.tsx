@@ -12,6 +12,7 @@ import {
   deleteShortcutHint,
   duplicateTaskShortcutHint,
   editShortcutHint,
+  connectionLinkShortcutHint,
   lineageToggleShortcutHint,
   noteShortcutHint,
 } from "../model/shortcuts";
@@ -71,6 +72,7 @@ export type ContextMenuItemHandlers = {
   openTaskNoteDialog: (taskId: ScheduleId) => void;
   clearLineage: () => void;
   showLineage: (taskId: ScheduleId) => void;
+  startConnectionLink: (taskId: ScheduleId) => void;
 };
 
 export type BuildContextMenuItemsParams = {
@@ -416,6 +418,13 @@ export function buildContextMenuItems(
         if (lineageActive) handlers.clearLineage();
         else handlers.showLineage(taskId);
       },
+    },
+    {
+      type: "item",
+      id: OPERATION_ID.addConnection,
+      label: contextMenuLabel(OPERATION_ID.addConnection),
+      shortcut: connectionLinkShortcutHint(commandKey),
+      onSelect: () => handlers.startConnectionLink(taskId),
     },
     { type: "separator", id: "task-sep-3" },
     {

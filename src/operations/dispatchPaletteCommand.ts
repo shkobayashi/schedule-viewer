@@ -44,6 +44,7 @@ export type PaletteCommandDispatchHandlers = FileMenuDispatchHandlers &
     onFocusEditTask: () => void;
     onDeleteTask: () => void;
     onToggleLinkMode: () => void;
+    onToggleConnectionLinkMode: () => void;
     onOpenTaskNote: (taskId: string) => void;
     onToggleLineage: () => void;
     onAddTask: () => void;
@@ -218,6 +219,9 @@ export function dispatchPaletteCommandId(
       break;
     case "link":
       handlers.onToggleLinkMode();
+      break;
+    case "addConnection":
+      handlers.onToggleConnectionLinkMode();
       break;
     case "note":
       if (handlers.selectedTaskId != null) {
