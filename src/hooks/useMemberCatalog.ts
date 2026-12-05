@@ -48,7 +48,6 @@ export function useMemberCatalog() {
     async (catalogId: string | null) => {
       await setSelectedMemberCatalog(catalogId);
       await refresh();
-      bumpSharedSettingsRevision();
     },
     [refresh],
   );

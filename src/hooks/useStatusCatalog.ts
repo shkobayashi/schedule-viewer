@@ -71,7 +71,6 @@ export function useStatusCatalog() {
     async (catalogId: string | null) => {
       await setSelectedStatusCatalog(catalogId);
       await refresh();
-      bumpSharedSettingsRevision();
     },
     [refresh],
   );

@@ -1897,7 +1897,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `close_window_on_main_then_restart_opens_only_schedule_2`（`mcp_running_app.rs`） | `main` を閉じて再起動すると `schedule-2` だけ | WIN-01, SYNC-03, MCP-01 |
 | `startup_without_main_in_open_windows_opens_only_schedule_2`（`mcp_running_app.rs`） | 記録に `main` が無いとき起動で `schedule-2` だけ | WIN-01, SYNC-03, MCP-01 |
 | `close_window_schedule_2_leaves_only_main_still_answering_current_schedule`（`mcp_running_app.rs`） | `schedule-2` を閉じたあと `main` だけが応答する | WIN-01, MCP-01 |
-| `restart_restores_the_front_status_filter_for_the_shared_path`（`mcp_running_app.rs`） | 同パス 2 窓で前面だけの絞り込みが再起動後に戻る。`#[ignore]`（xvfb で schedule-filters 永続化待ちが 60 秒以内に終わらない。別報告 PR #570） | SYNC-03, MCP-01 |
+| `restart_restores_the_front_status_filter_for_the_shared_path`（`mcp_running_app.rs`） | 同パス 2 窓で、各ウィンドウの絞り込みが再起動後にそれぞれの `open-windows.json` の `view` から戻る想定（旧実装は前面だけ）。`#[ignore]`（xvfb で永続化待ちが 60 秒以内に終わらない。別報告 PR #570） | SYNC-03, MCP-01 |
 | `second_process_same_path_focuses_newer_window_and_keeps_unsaved_date_and_file_bytes`（`mcp_running_app.rs`） | 同パス第 2 プロセスで新しい窓が前面になり未保存とファイルは不変 | WIN-04, MCP-01 |
 | `second_process_other_json_adds_a_window_and_keeps_main_edited_date`（`mcp_running_app.rs`） | 別 JSON の第 2 プロセスで窓が 1 枚増え、`main` の未保存は残る。`#[ignore]`（xvfb で 45 秒以内に窓が増えない。別報告 PR #570） | WIN-04, MCP-01 |
 | `second_process_folder_does_not_add_a_window_or_change_current_schedule`（`mcp_running_app.rs`） | フォルダ引数の第 2 プロセスで窓数とタイトルは不変 | WIN-04, MCP-01 |
@@ -2019,7 +2019,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 6. TC-SET-02 でメンバー名が出ることを見る。TC-SET-08 でステータス一覧が効くことを見る
 7. TC-SET-03 で非稼働日が塗られることを見る
 8. TC-SYNC-01 で、別のエディタで保存した内容が画面に反映されることを見る
-9. TC-SYNC-03 で未保存の復元を、TC-SYNC-03d で保存済みの開き直しを見る。TC-WIN-01 で別ウィンドウ、TC-WIN-02 で他ウィンドウの知らせ（隅に「確認待ち」が短く出てすぐ消え、押しても確認を出したウィンドウは前面にならない）、TC-WIN-03 で設定の共有を見る。TC-FILE-08 と TC-WIN-04 は手元の OS で `npm run tauri dev` を使って見る
+9. TC-SYNC-03 で未保存の復元を、TC-SYNC-03d で保存済みの開き直しを見る。TC-WIN-01 で別ウィンドウ、TC-WIN-02 で他ウィンドウの知らせ（隅に「確認待ち」が短く出てすぐ消え、押しても確認を出したウィンドウは前面にならない）、TC-WIN-03 で配色と更新確認だけが揃い使用中の一覧がウィンドウごとに残ることを見る。TC-WIN-03b で同じファイルの絞り込みが揃わないことを見る。TC-FILE-08 と TC-WIN-04 は手元の OS で `npm run tauri dev` を使って見る
 10. TC-VIEW-05 と TC-VIEW-07 で赤とイナズマ線を見る
 11. Ubuntu では deb のインストールと起動を見る。Apple Silicon の Mac では dmg のインストールと起動を見る（TC-SET-06u）。`SHA256SUMS` と dmg の SHA-256 を照合するときは、ダウンロード先を `$TMPDIR` などターミナルが書き込めるフォルダへコピーしてから `shasum -a 256` する。`Downloads` だけで `Operation not permitted` が出たときは、macOS がターミナルへそのフォルダへのアクセスを拒否している可能性がある（**未確認**）。コピーして再試行し、その拒否だけを製品の否と記録しない。安定版の Release 後、Windows では Store の更新、実行エイリアス、更新欄、MCP のエイリアスを見る。Pre-release では NSIS が署名されていること（ジョブログ）、`schedule-viewer-codesign.cer` があること、証明書を二つのストアへ入れた PC で発行元が `schedule-viewer` になること、入れていない PC で SmartScreen の確認が出ることを見る。Pre-release では、項目 16 の `updater-X` / Latest の確認は対象外である
 12. その Release の `SHA256SUMS` を、Release ページのファイル一覧からダウンロードしてテキストとして開く。ブラウザでダウンロード URL を開いてもページは表示されず、添付として保存される。`curl -fsSL` で取るときは `$TMPDIR` など書き込める場所へ保存する。本文に deb、dmg、`latest.json`、Windows 向けの `latest-windows-x86_64.json`（または同等の名前）の行があること、および dmg などのハッシュが手元のコピーと一致することを見る。安定版では、その Release に添付した `latest.json` に `linux-x86_64` と `darwin-aarch64` があることも見る。Pre-release では `windows-x86_64` も `latest.json` に含まれる

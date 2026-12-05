@@ -50,7 +50,6 @@ export function useColorCatalog() {
     async (catalogId: string | null) => {
       await setSelectedColorCatalog(catalogId);
       await refresh();
-      bumpSharedSettingsRevision();
     },
     [refresh],
   );

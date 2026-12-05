@@ -102,7 +102,6 @@ export function useFieldExtensionCatalog() {
     async (catalogIds: string[]) => {
       await setSelectedFieldExtensionCatalogs(catalogIds);
       await refresh();
-      bumpSharedSettingsRevision();
     },
     [refresh],
   );

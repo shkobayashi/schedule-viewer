@@ -44,6 +44,37 @@ const LEGACY_RECOVERY: &str = "schedule-recovery.json";
 
 pub const MAX_FILTER_BYTES: u64 = 64 * 1024;
 
+const SETTINGS_FILE: &str = "settings.json";
+
+/// ウィンドウごとの絞り込み・折りたたみ・帯の表示。`open-windows.json` の `view` に載せる。
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq, Default)]
+pub struct WindowViewState {
+    #[serde(default)]
+    pub filters: serde_json::Value,
+    #[serde(rename = "searchField", default)]
+    pub search_field: String,
+    #[serde(rename = "hiddenMilestoneGroupIds", default)]
+    pub hidden_milestone_group_ids: Vec<String>,
+    #[serde(rename = "hiddenMilestoneIds", default)]
+    pub hidden_milestone_ids: Vec<String>,
+    #[serde(rename = "collapsedCategoryIds", default)]
+    pub collapsed_category_ids: Vec<String>,
+    #[serde(rename = "collapsedGroupIds", default)]
+    pub collapsed_group_ids: Vec<String>,
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
+struct AppSettingsCatalogFallback {
+    #[serde(rename = "selectedMembersCatalogId", default)]
+    selected_members_catalog_id: Option<String>,
+    #[serde(rename = "selectedStatusesCatalogId", default)]
+    selected_statuses_catalog_id: Option<String>,
+    #[serde(rename = "selectedColorsCatalogId", default)]
+    selected_colors_catalog_id: Option<String>,
+    #[serde(rename = "selectedFieldExtensionCatalogIds", default)]
+    selected_field_extension_catalog_ids: Vec<String>,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct OpenWindowEntry {
     pub label: String,
@@ -57,6 +88,80 @@ pub struct OpenWindowEntry {
     pub workspace_path: Option<String>,
     #[serde(default, skip_serializing_if = "is_false")]
     pub sample: bool,
+    #[serde(
+        rename = "memberCatalogId",
+        default,
+        skip_serializing_if = "skip_double_option"
+    )]
+    pub member_catalog_id: Option<Option<String>>,
+    #[serde(
+        rename = "statusCatalogId",
+        default,
+        skip_serializing_if = "skip_double_option"
+    )]
+    pub status_catalog_id: Option<Option<String>>,
+    #[serde(
+        rename = "colorCatalogId",
+        default,
+        skip_serializing_if = "skip_double_option"
+    )]
+    pub color_catalog_id: Option<Option<String>>,
+    #[serde(
+        rename = "fieldExtensionCatalogIds",
+        default,
+        skip_serializing_if = "skip_double_option_vec"
+    )]
+    pub field_extension_catalog_ids: Option<Option<Vec<String>>>,
+    #[serde(default, skip_serializing_if = "skip_double_option_view")]
+    pub view: Option<Option<WindowViewState>>,
+}
+
+fn skip_double_option(value: &Option<Option<String>>) -> bool {
+    value.is_none()
+}
+
+fn skip_double_option_vec(value: &Option<Option<Vec<String>>>) -> bool {
+    value.is_none()
+}
+
+fn skip_double_option_view(value: &Option<Option<WindowViewState>>) -> bool {
+    value.is_none()
+}
+
+impl OpenWindowEntry {
+    pub fn shell(
+        label: String,
+        path: Option<String>,
+        workspace_path: Option<String>,
+        sample: bool,
+    ) -> Self {
+        Self {
+            label,
+            path,
+            workspace_path,
+            sample,
+            member_catalog_id: None,
+            status_catalog_id: None,
+            color_catalog_id: None,
+            field_extension_catalog_ids: None,
+            view: None,
+        }
+    }
+
+    pub fn ensure_catalog_keys_materialized(&mut self) {
+        if self.member_catalog_id.is_none() {
+            self.member_catalog_id = Some(None);
+        }
+        if self.status_catalog_id.is_none() {
+            self.status_catalog_id = Some(None);
+        }
+        if self.color_catalog_id.is_none() {
+            self.color_catalog_id = Some(None);
+        }
+        if self.field_extension_catalog_ids.is_none() {
+            self.field_extension_catalog_ids = Some(None);
+        }
+    }
 }
 
 fn is_false(value: &bool) -> bool {
@@ -286,28 +391,180 @@ pub fn recovery_path_for(app_data: &Path, schedule_path: &str) -> PathBuf {
     recovery_dir(app_data).join(format!("{}.json", path_recovery_key(schedule_path)))
 }
 
+fn read_settings_catalog_fallback(app_data: &Path) -> AppSettingsCatalogFallback {
+    let path = app_data.join(SETTINGS_FILE);
+    if !path.is_file() {
+        return AppSettingsCatalogFallback::default();
+    }
+    let Ok(text) = read_utf8(&path, MAX_SCHEDULE_BYTES) else {
+        return AppSettingsCatalogFallback::default();
+    };
+    serde_json::from_str(&text).unwrap_or_default()
+}
+
+fn raw_entry_has_key(raw: &serde_json::Value, key: &str) -> bool {
+    raw.get(key).is_some()
+}
+
+fn view_from_legacy_filter_file(schedule_path: &str, text: &str) -> Option<WindowViewState> {
+    let Ok(data) = serde_json::from_str::<serde_json::Value>(text) else {
+        return None;
+    };
+    let record_path = data.get("path").and_then(|v| v.as_str())?;
+    if record_path != schedule_path {
+        return None;
+    }
+    let read_ids = |key: &str| -> Vec<String> {
+        data.get(key)
+            .and_then(|v| v.as_array())
+            .map(|items| {
+                items
+                    .iter()
+                    .filter_map(|v| v.as_str().map(str::to_string))
+                    .collect()
+            })
+            .unwrap_or_default()
+    };
+    Some(WindowViewState {
+        filters: data.get("filters").cloned().unwrap_or(serde_json::json!({})),
+        search_field: data
+            .get("searchField")
+            .and_then(|v| v.as_str())
+            .unwrap_or("name")
+            .to_string(),
+        hidden_milestone_group_ids: read_ids("hiddenMilestoneGroupIds"),
+        hidden_milestone_ids: read_ids("hiddenMilestoneIds"),
+        collapsed_category_ids: read_ids("collapsedCategoryIds"),
+        collapsed_group_ids: read_ids("collapsedGroupIds"),
+    })
+}
+
+fn migrate_open_windows_file(
+    app_data: &Path,
+    file: &mut OpenWindowsFile,
+    raw_windows: &[serde_json::Value],
+) -> Result<bool, String> {
+    let fallback = read_settings_catalog_fallback(app_data);
+    let mut changed = false;
+    for (entry, raw_entry) in file.windows.iter_mut().zip(raw_windows.iter()) {
+        if !raw_entry_has_key(raw_entry, "memberCatalogId") {
+            entry.member_catalog_id = Some(fallback.selected_members_catalog_id.clone());
+            changed = true;
+        }
+        if !raw_entry_has_key(raw_entry, "statusCatalogId") {
+            entry.status_catalog_id = Some(fallback.selected_statuses_catalog_id.clone());
+            changed = true;
+        }
+        if !raw_entry_has_key(raw_entry, "colorCatalogId") {
+            entry.color_catalog_id = Some(fallback.selected_colors_catalog_id.clone());
+            changed = true;
+        }
+        if !raw_entry_has_key(raw_entry, "fieldExtensionCatalogIds") {
+            let ids = if fallback.selected_field_extension_catalog_ids.is_empty() {
+                None
+            } else {
+                Some(fallback.selected_field_extension_catalog_ids.clone())
+            };
+            entry.field_extension_catalog_ids = Some(ids);
+            changed = true;
+        }
+        if entry.sample || raw_entry_has_key(raw_entry, "view") {
+            continue;
+        }
+        let Some(schedule_path) = entry.path.as_deref() else {
+            continue;
+        };
+        let legacy = read_filter_for_path(app_data, schedule_path)?;
+        entry.view = Some(legacy.as_deref().and_then(|text| {
+            view_from_legacy_filter_file(schedule_path, text)
+        }));
+        changed = true;
+    }
+    Ok(changed)
+}
+
+fn all_non_sample_entries_have_view(file: &OpenWindowsFile) -> bool {
+    file.windows
+        .iter()
+        .filter(|entry| !entry.sample && entry.path.is_some())
+        .all(|entry| entry.view.is_some())
+}
+
+fn try_delete_legacy_path_filters(app_data: &Path, file: &OpenWindowsFile) -> Result<(), String> {
+    if !all_non_sample_entries_have_view(file) {
+        return Ok(());
+    }
+    for entry in &file.windows {
+        if entry.sample {
+            continue;
+        }
+        let Some(path) = entry.path.as_deref() else {
+            continue;
+        };
+        let filter_path = filter_path_for(app_data, path);
+        if filter_path.exists() {
+            fs::remove_file(&filter_path)
+                .map_err(|e| format!("絞り込みの記録を削除できません: {}", e))?;
+        }
+    }
+    Ok(())
+}
+
 pub fn read_open_windows(app_data: &Path) -> Result<OpenWindowsFile, String> {
     let path = open_windows_path(app_data);
     if !path.is_file() {
         return Ok(OpenWindowsFile {
             focused_label: "main".to_string(),
-            windows: vec![OpenWindowEntry {
-                label: "main".to_string(),
-                path: None,
-                workspace_path: None,
-                sample: true,
-            }],
+            windows: vec![OpenWindowEntry::shell(
+                "main".to_string(),
+                None,
+                None,
+                true,
+            )],
         });
     }
     let text = read_utf8(&path, MAX_SCHEDULE_BYTES)?;
-    serde_json::from_str(&text).map_err(|_| "ウィンドウ一覧の形式が正しくありません。".to_string())
+    let raw: serde_json::Value = serde_json::from_str(&text)
+        .map_err(|_| "ウィンドウ一覧の形式が正しくありません。".to_string())?;
+    let raw_windows = raw
+        .get("windows")
+        .and_then(|v| v.as_array())
+        .cloned()
+        .unwrap_or_default();
+    let mut file: OpenWindowsFile = serde_json::from_value(raw)
+        .map_err(|_| "ウィンドウ一覧の形式が正しくありません。".to_string())?;
+    let migrated = migrate_open_windows_file(app_data, &mut file, &raw_windows)?;
+    if migrated {
+        for entry in &mut file.windows {
+            entry.ensure_catalog_keys_materialized();
+            if entry.sample {
+                entry.view = None;
+            } else if entry.view.is_none() {
+                entry.view = Some(None);
+            }
+        }
+        write_open_windows(app_data, &file)?;
+        let _ = try_delete_legacy_path_filters(app_data, &file);
+    }
+    Ok(file)
 }
 
 pub fn write_open_windows(app_data: &Path, file: &OpenWindowsFile) -> Result<(), String> {
     fs::create_dir_all(app_data).map_err(|e| format!("アプリデータを準備できません: {}", e))?;
-    let text = serde_json::to_string_pretty(file)
+    let mut normalized = file.clone();
+    for entry in &mut normalized.windows {
+        entry.ensure_catalog_keys_materialized();
+        if entry.sample {
+            entry.view = None;
+        } else if entry.view.is_none() {
+            entry.view = Some(None);
+        }
+    }
+    let text = serde_json::to_string_pretty(&normalized)
         .map_err(|e| format!("ウィンドウ一覧を保存できません: {}", e))?;
-    write_utf8_atomic(&open_windows_path(app_data), &text)
+    write_utf8_atomic(&open_windows_path(app_data), &text)?;
+    let _ = try_delete_legacy_path_filters(app_data, &normalized);
+    Ok(())
 }
 
 pub fn dedupe_open_windows(file: OpenWindowsFile) -> OpenWindowsFile {
@@ -336,12 +593,12 @@ pub fn dedupe_open_windows(file: OpenWindowsFile) -> OpenWindowsFile {
     }
 
     if kept.is_empty() {
-        kept.push(OpenWindowEntry {
-            label: "main".to_string(),
-            path: None,
-            workspace_path: None,
-            sample: true,
-        });
+        kept.push(OpenWindowEntry::shell(
+            "main".to_string(),
+            None,
+            None,
+            true,
+        ));
     }
     let focused_label = if kept.iter().any(|w| w.label == focused) {
         focused
@@ -403,19 +660,9 @@ pub fn migrate_legacy_session(app_data: &Path) -> Result<(), String> {
     }
 
     let entry = if let Some(path) = remembered_path {
-        OpenWindowEntry {
-            label: "main".to_string(),
-            path: Some(path),
-            workspace_path: None,
-            sample: false,
-        }
+        OpenWindowEntry::shell("main".to_string(), Some(path), None, false)
     } else {
-        OpenWindowEntry {
-            label: "main".to_string(),
-            path: None,
-            workspace_path: None,
-            sample: true,
-        }
+        OpenWindowEntry::shell("main".to_string(), None, None, true)
     };
 
     let file = OpenWindowsFile {
@@ -453,6 +700,49 @@ pub fn workspace_path_for_schedule_record(
     }
 }
 
+pub fn front_window_entry<'a>(file: &'a OpenWindowsFile) -> Option<&'a OpenWindowEntry> {
+    entry_for_label(file, &file.focused_label).or_else(|| file.windows.first())
+}
+
+pub fn copy_catalog_and_view_for_new_window(
+    source: &OpenWindowEntry,
+    target: &mut OpenWindowEntry,
+    opening_workspace: bool,
+) {
+    if opening_workspace {
+        target.member_catalog_id = Some(None);
+        target.status_catalog_id = Some(None);
+        target.color_catalog_id = Some(None);
+        target.field_extension_catalog_ids = Some(None);
+    } else {
+        target.member_catalog_id = source.member_catalog_id.clone();
+        target.status_catalog_id = source.status_catalog_id.clone();
+        target.color_catalog_id = source.color_catalog_id.clone();
+        target.field_extension_catalog_ids = source.field_extension_catalog_ids.clone();
+    }
+    target.view = if target.sample {
+        None
+    } else {
+        source.view.clone()
+    };
+}
+
+pub fn effective_catalog_id(stored: &Option<Option<String>>) -> Option<String> {
+    match stored {
+        Some(Some(id)) => Some(id.clone()),
+        Some(None) | None => None,
+    }
+}
+
+pub fn effective_field_extension_catalog_ids(
+    stored: &Option<Option<Vec<String>>>,
+) -> Vec<String> {
+    match stored {
+        Some(Some(ids)) => ids.clone(),
+        _ => Vec::new(),
+    }
+}
+
 pub fn upsert_window_path(
     app_data: &Path,
     label: &str,
@@ -466,12 +756,16 @@ pub fn upsert_window_path(
         entry.workspace_path = workspace_path.map(str::to_string);
         entry.sample = sample && path.is_none();
     } else {
-        file.windows.push(OpenWindowEntry {
-            label: label.to_string(),
-            path: path.map(str::to_string),
-            workspace_path: workspace_path.map(str::to_string),
-            sample: sample && path.is_none(),
-        });
+        let mut entry = OpenWindowEntry::shell(
+            label.to_string(),
+            path.map(str::to_string),
+            workspace_path.map(str::to_string),
+            sample && path.is_none(),
+        );
+        if let Some(front) = front_window_entry(&file).cloned() {
+            copy_catalog_and_view_for_new_window(&front, &mut entry, workspace_path.is_some());
+        }
+        file.windows.push(entry);
     }
     write_open_windows(app_data, &file)
 }
@@ -487,12 +781,12 @@ pub fn remove_window_label(app_data: &Path, label: &str) -> Result<(), String> {
             .unwrap_or_else(|| "main".to_string());
     }
     if file.windows.is_empty() {
-        file.windows.push(OpenWindowEntry {
-            label: "main".to_string(),
-            path: None,
-            workspace_path: None,
-            sample: true,
-        });
+        file.windows.push(OpenWindowEntry::shell(
+            "main".to_string(),
+            None,
+            None,
+            true,
+        ));
         file.focused_label = "main".to_string();
     }
     write_open_windows(app_data, &file)
@@ -597,6 +891,202 @@ pub fn delete_filter_for_path(app_data: &Path, schedule_path: &str) -> Result<()
         fs::remove_file(&path).map_err(|e| format!("絞り込みの記録を削除できません: {}", e))?;
     }
     Ok(())
+}
+
+pub fn view_state_to_filter_persistence_json(
+    schedule_path: &str,
+    view: &WindowViewState,
+) -> String {
+    serde_json::to_string(&serde_json::json!({
+        "version": 2,
+        "path": schedule_path,
+        "filters": view.filters,
+        "searchField": view.search_field,
+        "hiddenMilestoneGroupIds": view.hidden_milestone_group_ids,
+        "hiddenMilestoneIds": view.hidden_milestone_ids,
+        "collapsedCategoryIds": view.collapsed_category_ids,
+        "collapsedGroupIds": view.collapsed_group_ids,
+    }))
+    .unwrap_or_else(|_| "{}".to_string())
+}
+
+pub fn read_filter_for_window_label(
+    app_data: &Path,
+    label: &str,
+    schedule_path: &str,
+) -> Result<Option<String>, String> {
+    let file = read_open_windows(app_data)?;
+    let Some(entry) = entry_for_label(&file, label) else {
+        return read_filter_for_path(app_data, schedule_path);
+    };
+    match &entry.view {
+        Some(Some(view)) => Ok(Some(view_state_to_filter_persistence_json(
+            schedule_path,
+            view,
+        ))),
+        Some(None) => Ok(None),
+        None => read_filter_for_path(app_data, schedule_path),
+    }
+}
+
+pub fn write_filter_for_window_label(
+    app_data: &Path,
+    label: &str,
+    _schedule_path: &str,
+    contents: &str,
+) -> Result<(), String> {
+    let value: serde_json::Value = serde_json::from_str(contents)
+        .map_err(|_| "絞り込みの記録の形式が正しくありません。".to_string())?;
+    let read_ids = |key: &str| -> Vec<String> {
+        value
+            .get(key)
+            .and_then(|v| v.as_array())
+            .map(|items| {
+                items
+                    .iter()
+                    .filter_map(|v| v.as_str().map(str::to_string))
+                    .collect()
+            })
+            .unwrap_or_default()
+    };
+    let view = WindowViewState {
+        filters: value
+            .get("filters")
+            .cloned()
+            .unwrap_or(serde_json::json!({})),
+        search_field: value
+            .get("searchField")
+            .and_then(|v| v.as_str())
+            .unwrap_or("name")
+            .to_string(),
+        hidden_milestone_group_ids: read_ids("hiddenMilestoneGroupIds"),
+        hidden_milestone_ids: read_ids("hiddenMilestoneIds"),
+        collapsed_category_ids: read_ids("collapsedCategoryIds"),
+        collapsed_group_ids: read_ids("collapsedGroupIds"),
+    };
+    let mut file = read_open_windows(app_data)?;
+    let entry = file
+        .windows
+        .iter_mut()
+        .find(|entry| entry.label == label)
+        .ok_or_else(|| "ウィンドウ一覧にそのラベルがありません。".to_string())?;
+    if entry.sample {
+        return Ok(());
+    }
+    entry.view = Some(Some(view));
+    write_open_windows(app_data, &file)
+}
+
+pub fn clear_filter_for_window_label(app_data: &Path, label: &str) -> Result<(), String> {
+    let mut file = read_open_windows(app_data)?;
+    let Some(entry) = file.windows.iter_mut().find(|entry| entry.label == label) else {
+        return Ok(());
+    };
+    if entry.sample {
+        return Ok(());
+    }
+    entry.view = Some(None);
+    write_open_windows(app_data, &file)
+}
+
+pub fn update_member_catalog_for_label(
+    app_data: &Path,
+    label: &str,
+    catalog_id: Option<String>,
+) -> Result<(), String> {
+    let mut file = read_open_windows(app_data)?;
+    let entry = file
+        .windows
+        .iter_mut()
+        .find(|entry| entry.label == label)
+        .ok_or_else(|| "ウィンドウ一覧にそのラベルがありません。".to_string())?;
+    entry.member_catalog_id = Some(catalog_id);
+    write_open_windows(app_data, &file)
+}
+
+pub fn update_status_catalog_for_label(
+    app_data: &Path,
+    label: &str,
+    catalog_id: Option<String>,
+) -> Result<(), String> {
+    let mut file = read_open_windows(app_data)?;
+    let entry = file
+        .windows
+        .iter_mut()
+        .find(|entry| entry.label == label)
+        .ok_or_else(|| "ウィンドウ一覧にそのラベルがありません。".to_string())?;
+    entry.status_catalog_id = Some(catalog_id);
+    write_open_windows(app_data, &file)
+}
+
+pub fn update_color_catalog_for_label(
+    app_data: &Path,
+    label: &str,
+    catalog_id: Option<String>,
+) -> Result<(), String> {
+    let mut file = read_open_windows(app_data)?;
+    let entry = file
+        .windows
+        .iter_mut()
+        .find(|entry| entry.label == label)
+        .ok_or_else(|| "ウィンドウ一覧にそのラベルがありません。".to_string())?;
+    entry.color_catalog_id = Some(catalog_id);
+    write_open_windows(app_data, &file)
+}
+
+pub fn update_field_extension_catalogs_for_label(
+    app_data: &Path,
+    label: &str,
+    catalog_ids: Vec<String>,
+) -> Result<(), String> {
+    let mut file = read_open_windows(app_data)?;
+    let entry = file
+        .windows
+        .iter_mut()
+        .find(|entry| entry.label == label)
+        .ok_or_else(|| "ウィンドウ一覧にそのラベルがありません。".to_string())?;
+    entry.field_extension_catalog_ids = Some(if catalog_ids.is_empty() {
+        None
+    } else {
+        Some(catalog_ids)
+    });
+    write_open_windows(app_data, &file)
+}
+
+pub fn clear_deleted_member_catalog_from_entries(file: &mut OpenWindowsFile, catalog_id: &str) {
+    for entry in &mut file.windows {
+        if entry.member_catalog_id == Some(Some(catalog_id.to_string())) {
+            entry.member_catalog_id = Some(None);
+        }
+    }
+}
+
+pub fn clear_deleted_status_catalog_from_entries(file: &mut OpenWindowsFile, catalog_id: &str) {
+    for entry in &mut file.windows {
+        if entry.status_catalog_id == Some(Some(catalog_id.to_string())) {
+            entry.status_catalog_id = Some(None);
+        }
+    }
+}
+
+pub fn clear_deleted_color_catalog_from_entries(file: &mut OpenWindowsFile, catalog_id: &str) {
+    for entry in &mut file.windows {
+        if entry.color_catalog_id == Some(Some(catalog_id.to_string())) {
+            entry.color_catalog_id = Some(None);
+        }
+    }
+}
+
+pub fn clear_deleted_field_extension_from_entries(file: &mut OpenWindowsFile, catalog_id: &str) {
+    for entry in &mut file.windows {
+        let Some(Some(ids)) = entry.field_extension_catalog_ids.as_mut() else {
+            continue;
+        };
+        ids.retain(|id| id != catalog_id);
+        if ids.is_empty() {
+            entry.field_extension_catalog_ids = Some(None);
+        }
+    }
 }
 
 fn next_schedule_window_label_with_live(
@@ -1161,12 +1651,12 @@ mod tests {
 
     #[test]
     fn workspace_path_for_schedule_record_preserves_on_same_path() {
-        let entry = OpenWindowEntry {
-            label: "main".to_string(),
-            path: Some("/tmp/plan.json".to_string()),
-            workspace_path: Some("/tmp/workspace.json".to_string()),
-            sample: false,
-        };
+        let entry = OpenWindowEntry::shell(
+            "main".to_string(),
+            Some("/tmp/plan.json".to_string()),
+            Some("/tmp/workspace.json".to_string()),
+            false,
+        );
         assert_eq!(
             workspace_path_for_schedule_record(Some(&entry), "/tmp/plan.json", true).as_deref(),
             Some("/tmp/workspace.json"),
@@ -1175,23 +1665,23 @@ mod tests {
 
     #[test]
     fn workspace_path_for_schedule_record_clears_on_direct_open() {
-        let entry = OpenWindowEntry {
-            label: "main".to_string(),
-            path: Some("/tmp/plan.json".to_string()),
-            workspace_path: Some("/tmp/workspace.json".to_string()),
-            sample: false,
-        };
+        let entry = OpenWindowEntry::shell(
+            "main".to_string(),
+            Some("/tmp/plan.json".to_string()),
+            Some("/tmp/workspace.json".to_string()),
+            false,
+        );
         assert!(workspace_path_for_schedule_record(Some(&entry), "/tmp/plan.json", false).is_none());
     }
 
     #[test]
     fn workspace_path_for_schedule_record_clears_on_different_path() {
-        let entry = OpenWindowEntry {
-            label: "main".to_string(),
-            path: Some("/tmp/plan.json".to_string()),
-            workspace_path: Some("/tmp/workspace.json".to_string()),
-            sample: false,
-        };
+        let entry = OpenWindowEntry::shell(
+            "main".to_string(),
+            Some("/tmp/plan.json".to_string()),
+            Some("/tmp/workspace.json".to_string()),
+            false,
+        );
         assert!(workspace_path_for_schedule_record(Some(&entry), "/tmp/other.json", true).is_none());
     }
 
@@ -1201,12 +1691,12 @@ mod tests {
         let _ = fs::remove_dir_all(&app_data);
         let file = OpenWindowsFile {
             focused_label: "main".to_string(),
-            windows: vec![OpenWindowEntry {
-                label: "main".to_string(),
-                path: Some("/tmp/plan.json".to_string()),
-                workspace_path: Some("/tmp/workspace.json".to_string()),
-                sample: false,
-            }],
+            windows: vec![OpenWindowEntry::shell(
+                "main".to_string(),
+                Some("/tmp/plan.json".to_string()),
+                Some("/tmp/workspace.json".to_string()),
+                false,
+            )],
         };
         write_open_windows(&app_data, &file).expect("write");
         let read = read_open_windows(&app_data).expect("read");
@@ -1312,18 +1802,18 @@ mod tests {
         let file = OpenWindowsFile {
             focused_label: "schedule-2".to_string(),
             windows: vec![
-                OpenWindowEntry {
-                    label: "main".to_string(),
-                    path: Some("/tmp/plan.json".to_string()),
-                    workspace_path: None,
-                    sample: false,
-                },
-                OpenWindowEntry {
-                    label: "schedule-2".to_string(),
-                    path: Some("/tmp/plan.json".to_string()),
-                    workspace_path: None,
-                    sample: false,
-                },
+                OpenWindowEntry::shell(
+                    "main".to_string(),
+                    Some("/tmp/plan.json".to_string()),
+                    None,
+                    false,
+                ),
+                OpenWindowEntry::shell(
+                    "schedule-2".to_string(),
+                    Some("/tmp/plan.json".to_string()),
+                    None,
+                    false,
+                ),
             ],
         };
         let deduped = dedupe_open_windows(file);
@@ -1376,29 +1866,29 @@ mod tests {
     fn should_close_default_main_when_main_not_recorded() {
         let file = OpenWindowsFile {
             focused_label: "schedule-2".to_string(),
-            windows: vec![OpenWindowEntry {
-                label: "schedule-2".to_string(),
-                path: Some("/tmp/plan.json".to_string()),
-                workspace_path: None,
-                sample: false,
-            }],
+            windows: vec![OpenWindowEntry::shell(
+                "schedule-2".to_string(),
+                Some("/tmp/plan.json".to_string()),
+                None,
+                false,
+            )],
         };
         assert!(should_close_default_main_window(&file));
         let with_main = OpenWindowsFile {
             focused_label: "main".to_string(),
             windows: vec![
-                OpenWindowEntry {
-                    label: "main".to_string(),
-                    path: Some("/tmp/plan.json".to_string()),
-                    workspace_path: None,
-                    sample: false,
-                },
-                OpenWindowEntry {
-                    label: "schedule-2".to_string(),
-                    path: Some("/tmp/other.json".to_string()),
-                    workspace_path: None,
-                    sample: false,
-                },
+                OpenWindowEntry::shell(
+                    "main".to_string(),
+                    Some("/tmp/plan.json".to_string()),
+                    None,
+                    false,
+                ),
+                OpenWindowEntry::shell(
+                    "schedule-2".to_string(),
+                    Some("/tmp/other.json".to_string()),
+                    None,
+                    false,
+                ),
             ],
         };
         assert!(!should_close_default_main_window(&with_main));
@@ -1408,12 +1898,12 @@ mod tests {
     fn transient_main_hides_schedule_body() {
         let file = OpenWindowsFile {
             focused_label: "schedule-2".to_string(),
-            windows: vec![OpenWindowEntry {
-                label: "schedule-2".to_string(),
-                path: Some("/tmp/plan.json".to_string()),
-                workspace_path: None,
-                sample: false,
-            }],
+            windows: vec![OpenWindowEntry::shell(
+                "schedule-2".to_string(),
+                Some("/tmp/plan.json".to_string()),
+                None,
+                false,
+            )],
         };
         assert!(is_transient_main_window(&file, "main"));
         assert!(!is_transient_main_window(&file, "schedule-2"));
@@ -1423,12 +1913,12 @@ mod tests {
     fn first_launch_main_is_not_transient() {
         let file = OpenWindowsFile {
             focused_label: "main".to_string(),
-            windows: vec![OpenWindowEntry {
-                label: "main".to_string(),
-                path: None,
-                workspace_path: None,
-                sample: true,
-            }],
+            windows: vec![OpenWindowEntry::shell(
+                "main".to_string(),
+                None,
+                None,
+                true,
+            )],
         };
         assert!(!is_transient_main_window(&file, "main"));
     }
@@ -1437,12 +1927,12 @@ mod tests {
     fn recorded_sample_main_is_not_transient() {
         let file = OpenWindowsFile {
             focused_label: "main".to_string(),
-            windows: vec![OpenWindowEntry {
-                label: "main".to_string(),
-                path: None,
-                workspace_path: None,
-                sample: true,
-            }],
+            windows: vec![OpenWindowEntry::shell(
+                "main".to_string(),
+                None,
+                None,
+                true,
+            )],
         };
         assert!(!is_transient_main_window(&file, "main"));
     }
@@ -1459,18 +1949,18 @@ mod tests {
         let file = OpenWindowsFile {
             focused_label: "schedule-2".to_string(),
             windows: vec![
-                OpenWindowEntry {
-                    label: "main".to_string(),
-                    path: Some("/tmp/projects/plan.json".to_string()),
-                    workspace_path: None,
-                    sample: false,
-                },
-                OpenWindowEntry {
-                    label: "schedule-2".to_string(),
-                    path: Some("/tmp/other/roadmap.json".to_string()),
-                    workspace_path: None,
-                    sample: false,
-                },
+                OpenWindowEntry::shell(
+                    "main".to_string(),
+                    Some("/tmp/projects/plan.json".to_string()),
+                    None,
+                    false,
+                ),
+                OpenWindowEntry::shell(
+                    "schedule-2".to_string(),
+                    Some("/tmp/other/roadmap.json".to_string()),
+                    None,
+                    false,
+                ),
             ],
         };
         let live = vec!["schedule-2".to_string(), "schedule-3".to_string()];
@@ -1505,12 +1995,12 @@ mod tests {
     fn build_mcp_open_windows_omits_home_path_segments() {
         let file = OpenWindowsFile {
             focused_label: "main".to_string(),
-            windows: vec![OpenWindowEntry {
-                label: "main".to_string(),
-                path: Some("/Users/alice/docs/plan.json".to_string()),
-                workspace_path: None,
-                sample: false,
-            }],
+            windows: vec![OpenWindowEntry::shell(
+                "main".to_string(),
+                Some("/Users/alice/docs/plan.json".to_string()),
+                None,
+                false,
+            )],
         };
         let live = vec!["main".to_string()];
         let list = build_mcp_open_windows_list(&file, &live, "main");
@@ -1642,5 +2132,104 @@ mod tests {
         assert!(dir.join(LEGACY_LAST).is_file());
         assert!(!open_windows_path(&dir).exists());
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn member_catalog_selection_is_per_window_label() {
+        let app_data =
+            std::env::temp_dir().join(format!("schedule-viewer-catalog-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&app_data);
+        let mut file = OpenWindowsFile {
+            focused_label: "main".to_string(),
+            windows: vec![
+                OpenWindowEntry::shell("main".to_string(), Some("/tmp/a.json".to_string()), None, false),
+                OpenWindowEntry::shell(
+                    "schedule-2".to_string(),
+                    Some("/tmp/b.json".to_string()),
+                    None,
+                    false,
+                ),
+            ],
+        };
+        file.windows[0].member_catalog_id = Some(Some("team".to_string()));
+        file.windows[1].member_catalog_id = Some(Some("other".to_string()));
+        write_open_windows(&app_data, &file).expect("write");
+        update_member_catalog_for_label(&app_data, "main", Some("solo".to_string())).expect("set");
+        let read = read_open_windows(&app_data).expect("read");
+        let main = entry_for_label(&read, "main").expect("main");
+        let second = entry_for_label(&read, "schedule-2").expect("schedule-2");
+        assert_eq!(
+            effective_catalog_id(&main.member_catalog_id).as_deref(),
+            Some("solo")
+        );
+        assert_eq!(
+            effective_catalog_id(&second.member_catalog_id).as_deref(),
+            Some("other")
+        );
+        let _ = fs::remove_dir_all(&app_data);
+    }
+
+    #[test]
+    fn filters_on_same_path_are_per_window_label() {
+        let app_data =
+            std::env::temp_dir().join(format!("schedule-viewer-filter-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&app_data);
+        let schedule = "/tmp/plan.json";
+        let mut file = OpenWindowsFile {
+            focused_label: "main".to_string(),
+            windows: vec![
+                OpenWindowEntry::shell("main".to_string(), Some(schedule.to_string()), None, false),
+                OpenWindowEntry::shell(
+                    "schedule-2".to_string(),
+                    Some(schedule.to_string()),
+                    None,
+                    false,
+                ),
+            ],
+        };
+        file.windows[0].view = Some(Some(WindowViewState {
+            filters: serde_json::json!({"assignee": "alice"}),
+            search_field: "name".to_string(),
+            hidden_milestone_group_ids: vec![],
+            hidden_milestone_ids: vec![],
+            collapsed_category_ids: vec![],
+            collapsed_group_ids: vec![],
+        }));
+        write_open_windows(&app_data, &file).expect("write initial");
+        let custom = r#"{"version":2,"path":"/tmp/plan.json","filters":{"assignee":"bob"},"searchField":"name","hiddenMilestoneGroupIds":[],"hiddenMilestoneIds":[],"collapsedCategoryIds":[],"collapsedGroupIds":[]}"#;
+        write_filter_for_window_label(&app_data, "main", schedule, custom).expect("write main");
+        let second = read_filter_for_window_label(&app_data, "schedule-2", schedule)
+            .expect("read schedule-2")
+            .unwrap_or_default();
+        assert!(!second.contains("bob"));
+        let main_text = read_filter_for_window_label(&app_data, "main", schedule)
+            .expect("read main")
+            .expect("main filter");
+        assert!(main_text.contains("bob"));
+        let _ = fs::remove_dir_all(&app_data);
+    }
+
+    #[test]
+    fn explicit_null_member_catalog_does_not_reload_from_settings_fallback() {
+        let app_data = std::env::temp_dir().join(format!(
+            "schedule-viewer-catalog-null-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&app_data);
+        fs::create_dir_all(&app_data).unwrap();
+        fs::write(
+            app_data.join(SETTINGS_FILE),
+            r#"{"selectedMembersCatalogId":"team"}"#,
+        )
+        .unwrap();
+        let raw = r#"{"focusedLabel":"main","windows":[{"label":"main","path":"/tmp/plan.json","memberCatalogId":null}]}"#;
+        fs::write(open_windows_path(&app_data), raw).unwrap();
+        let read = read_open_windows(&app_data).expect("read");
+        let entry = entry_for_label(&read, "main").expect("entry");
+        assert!(effective_catalog_id(&entry.member_catalog_id).is_none());
+        let read_again = read_open_windows(&app_data).expect("read again");
+        let entry = entry_for_label(&read_again, "main").expect("entry");
+        assert!(effective_catalog_id(&entry.member_catalog_id).is_none());
+        let _ = fs::remove_dir_all(&app_data);
     }
 }

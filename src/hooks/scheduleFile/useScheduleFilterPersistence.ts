@@ -19,7 +19,6 @@ import {
 } from "../../model/scheduleFilterPersistence";
 import type { ScheduleDocument } from "../../model/types";
 import { isTauri } from "../../model/scheduleFile";
-import { recoveryCloseActionViaTauri, recoveryLiveActionViaTauri } from "../../model/windowSession";
 import { scheduleFilterWrite } from "./browserFileBridge";
 import { RECOVERY_DEBOUNCE_MS } from "./constants";
 
@@ -104,9 +103,8 @@ export function useScheduleFilterPersistence({
     if (!isTauri() || !filePathRef.current) return;
     const view = viewOverride ?? getFilterViewState();
     const nonDefault = !isDefaultScheduleFilterViewState(view, pruneContext.fields);
-    const action = await recoveryLiveActionViaTauri(nonDefault);
-    if (action === "write") await writeFilterNow(view);
-    else if (action === "delete") await clearFilterFile();
+    if (nonDefault) await writeFilterNow(view);
+    else await clearFilterFile();
   }, [
     clearFilterFile,
     filePathRef,
@@ -257,9 +255,8 @@ export function useScheduleFilterPersistence({
     if (!isTauri() || !filePathRef.current) return;
     const view = getFilterViewState();
     const nonDefault = !isDefaultScheduleFilterViewState(view, pruneContext.fields);
-    const action = await recoveryCloseActionViaTauri(nonDefault);
-    if (action === "write") await writeFilterNow();
-    else if (action === "delete") await clearFilterFile();
+    if (nonDefault) await writeFilterNow();
+    else await clearFilterFile();
   }, [
     clearFilterFile,
     filePathRef,
