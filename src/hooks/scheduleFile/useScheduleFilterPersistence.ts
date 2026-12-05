@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from "react";
-import { listen } from "@tauri-apps/api/event";
+import { listenHarnessDiag } from "../../model/mcpHarnessDiag";
 import { errorMessage } from "../../model/errors";
 import {
   deleteScheduleFilterViaTauri,
@@ -22,6 +22,7 @@ import { isTauri } from "../../model/scheduleFile";
 import { recoveryCloseActionViaTauri, recoveryLiveActionViaTauri } from "../../model/windowSession";
 import { scheduleFilterWrite } from "./browserFileBridge";
 import { RECOVERY_DEBOUNCE_MS } from "./constants";
+import { traceMcpHarnessDiag } from "../../model/mcpHarnessDiag";
 
 type UseScheduleFilterPersistenceOptions = {
   filePath: string | null;
@@ -77,11 +78,21 @@ export function useScheduleFilterPersistence({
     if (!isTauri()) return;
     const epoch = filterEpochRef.current;
     await enqueueFilterIo(async () => {
-      if (filterEpochRef.current !== epoch) return;
+      if (filterEpochRef.current !== epoch) {
+        traceMcpHarnessDiag("filter_write", "action=skip reason=stale_epoch_run");
+        return;
+      }
       const path = filePathRef.current;
-      if (!path) return;
+      if (!path) {
+        traceMcpHarnessDiag("filter_write", "action=skip reason=no_path");
+        return;
+      }
       const view = viewOverride ?? getFilterViewState();
       if (isDefaultScheduleFilterViewState(view, pruneContext.fields)) {
+        traceMcpHarnessDiag(
+          "filter_write",
+          `action=delete_default path=${path}`,
+        );
         await deleteScheduleFilterViaTauri(path);
         return;
       }
@@ -94,8 +105,16 @@ export function useScheduleFilterPersistence({
         filterEpochRef.current !== epoch ||
         filePathRef.current !== path
       ) {
+        traceMcpHarnessDiag(
+          "filter_write",
+          `action=skip reason=stale_epoch_or_path path=${path}`,
+        );
         return;
       }
+      traceMcpHarnessDiag(
+        "filter_write",
+        `action=write path=${path} bytes=${contents.length}`,
+      );
       await writeScheduleFilterViaTauri(contents);
     });
   }, [enqueueFilterIo, filePathRef, getFilterViewState, pruneContext.fields]);
@@ -105,6 +124,10 @@ export function useScheduleFilterPersistence({
     const view = viewOverride ?? getFilterViewState();
     const nonDefault = !isDefaultScheduleFilterViewState(view, pruneContext.fields);
     const action = await recoveryLiveActionViaTauri(nonDefault);
+    traceMcpHarnessDiag(
+      "filter_sync",
+      `recovery_action=${action} nonDefault=${nonDefault} path=${filePathRef.current}`,
+    );
     if (action === "write") await writeFilterNow(view);
     else if (action === "delete") await clearFilterFile();
   }, [
@@ -142,6 +165,10 @@ export function useScheduleFilterPersistence({
       let restoredView: ScheduleFilterViewState | undefined;
       try {
         const text = await readScheduleFilterViaTauri(path);
+        traceMcpHarnessDiag(
+          "filter_restore",
+          `path=${path} read=${text == null ? "none" : `len=${text.length}`}`,
+        );
         if (filePathRef.current !== path) return;
         let view: ScheduleFilterViewState;
         if (text == null || text.length === 0) {
@@ -233,7 +260,7 @@ export function useScheduleFilterPersistence({
     if (!isTauri()) return;
     let unlisten: (() => void) | undefined;
     let cancelled = false;
-    void listen<{ path: string }>("schedule-filter-reconcile", (event) => {
+    void listenHarnessDiag<{ path: string }>("schedule-filter-reconcile", (event) => {
       if (event.payload.path !== filePathRef.current) return;
       void syncLiveFilterRef.current().catch((error) => {
         setErrorMessageText(
@@ -258,6 +285,10 @@ export function useScheduleFilterPersistence({
     const view = getFilterViewState();
     const nonDefault = !isDefaultScheduleFilterViewState(view, pruneContext.fields);
     const action = await recoveryCloseActionViaTauri(nonDefault);
+    traceMcpHarnessDiag(
+      "filter_flush",
+      `recovery_action=${action} nonDefault=${nonDefault} path=${filePathRef.current}`,
+    );
     if (action === "write") await writeFilterNow();
     else if (action === "delete") await clearFilterFile();
   }, [

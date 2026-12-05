@@ -1,4 +1,5 @@
-import { invoke, isTauri } from "@tauri-apps/api/core";
+import { isTauri } from "@tauri-apps/api/core";
+import { invokeHarnessDiag } from "./mcpHarnessDiag";
 
 export const BROWSER_STORAGE_ERROR = "ブラウザの保存領域に書けませんでした。";
 export const EMPTY_CATALOG_ID_ERROR = "カタログ名が空です。";
@@ -98,7 +99,7 @@ export function createCatalogAppDataAccess(config: CatalogAppDataAccessConfig) {
 
   async function loadAppSettings(): Promise<AppCatalogSettings> {
     if (isTauri()) {
-      return invoke<AppCatalogSettings>(tauri.getSettings);
+      return invokeHarnessDiag<AppCatalogSettings>(tauri.getSettings);
     }
     const stored = readBrowserCatalogs(browser.catalogs);
     const catalogs = Object.keys(stored)
@@ -112,7 +113,7 @@ export function createCatalogAppDataAccess(config: CatalogAppDataAccessConfig) {
 
   async function readCatalogText(catalogId: string): Promise<string | null> {
     if (isTauri()) {
-      return invoke<string | null>(tauri.readCatalog, { catalogId });
+      return invokeHarnessDiag<string | null>(tauri.readCatalog, { catalogId });
     }
     const stored = readBrowserCatalogs(browser.catalogs);
     const text = stored[catalogId];
@@ -131,7 +132,7 @@ export function createCatalogAppDataAccess(config: CatalogAppDataAccessConfig) {
     }
     const body = stripUtf8Bom(contents);
     if (isTauri()) {
-      await invoke(tauri.importCatalog, {
+      await invokeHarnessDiag(tauri.importCatalog, {
         catalogId: safeId,
         contents: body,
         overwrite,
@@ -148,7 +149,7 @@ export function createCatalogAppDataAccess(config: CatalogAppDataAccessConfig) {
 
   async function deleteCatalog(catalogId: string): Promise<void> {
     if (isTauri()) {
-      await invoke(tauri.deleteCatalog, { catalogId });
+      await invokeHarnessDiag(tauri.deleteCatalog, { catalogId });
       return;
     }
     const stored = readBrowserCatalogs(browser.catalogs);
@@ -161,7 +162,7 @@ export function createCatalogAppDataAccess(config: CatalogAppDataAccessConfig) {
 
   async function setSelectedCatalog(catalogId: string | null): Promise<void> {
     if (isTauri()) {
-      await invoke(tauri.setSelectedCatalog, { catalogId });
+      await invokeHarnessDiag(tauri.setSelectedCatalog, { catalogId });
       return;
     }
     writeBrowserSelected(browser.selected, catalogId);
@@ -176,7 +177,7 @@ export function createCatalogAppDataAccess(config: CatalogAppDataAccessConfig) {
       throw new Error(DESKTOP_ONLY_ERROR);
     }
     const body = stripUtf8Bom(contents);
-    await invoke(tauri.writeAtPath, {
+    await invokeHarnessDiag(tauri.writeAtPath, {
       path,
       contents: body,
       workspacePath,
@@ -188,7 +189,7 @@ export function createCatalogAppDataAccess(config: CatalogAppDataAccessConfig) {
     suggestedName: string,
   ): Promise<string | null> {
     if (isTauri()) {
-      return invoke<string | null>(tauri.saveJson, { contents, suggestedName });
+      return invokeHarnessDiag<string | null>(tauri.saveJson, { contents, suggestedName });
     }
     const blob = new Blob([contents], { type: "application/json;charset=utf-8" });
     const url = URL.createObjectURL(blob);

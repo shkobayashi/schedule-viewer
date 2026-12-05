@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { listen } from "@tauri-apps/api/event";
+import { listenHarnessDiag } from "../../model/mcpHarnessDiag";
 import { shouldAttachDesktopFileBridge } from "./browserFileBridge";
 import { isTauri } from "../../model/scheduleFile";
 import {
@@ -24,6 +24,7 @@ import {
   forwardScheduleExternalDropViaTauri,
   readOpenWindowsSnapshotViaTauri,
 } from "../../model/windowSession";
+import { traceMcpHarnessDiag } from "../../model/mcpHarnessDiag";
 
 export type ScheduleDropOpenHandlers = {
   beginOpenFromDroppedPath: (path: string) => void;
@@ -76,12 +77,17 @@ export function useScheduleDropOpen({
       if (processingExternalRef.current) return;
       processingExternalRef.current = true;
       try {
+        traceMcpHarnessDiag(
+          "external_drop",
+          `paths=${JSON.stringify(paths)} directOpen=${options.directOpenInThisWindow} shouldAck=${options.shouldAck}`,
+        );
         const resolution = resolveScheduleExternalDrop(
           dropGateRef.current,
           paths,
           domModalDialogOpen(),
         );
         if (resolution.action === "blocked") {
+          traceMcpHarnessDiag("external_drop", `resolution=blocked msg=${resolution.message}`);
           handlersRef.current.setDropErrorMessage(resolution.message);
           if (options.shouldAck) {
             await ackExternalScheduleDropViaTauri();
@@ -126,6 +132,10 @@ export function useScheduleDropOpen({
                 snapshot.windows,
                 snapshot.focusOrder,
               );
+        traceMcpHarnessDiag(
+          "external_drop",
+          `resolution=ok kind=${readResult.kind} path=${resolution.path} route=${route.action} route_label=${"label" in route ? route.label : "(n/a)"}`,
+        );
 
         if (route.action === "focusExisting") {
           await focusScheduleWindowViaTauri(route.label);
@@ -195,7 +205,7 @@ export function useScheduleDropOpen({
         if (cancelled) fn();
         else unlistenDrop = fn;
       });
-    void listen<string[]>("schedule-external-drop", (event) => {
+    void listenHarnessDiag<string[]>("schedule-external-drop", (event) => {
       void processExternalPaths(event.payload, {
         directOpenInThisWindow: false,
         shouldAck: true,
@@ -204,7 +214,7 @@ export function useScheduleDropOpen({
       if (cancelled) fn();
       else unlistenExternal = fn;
     });
-    void listen<string[]>("schedule-external-drop-target", (event) => {
+    void listenHarnessDiag<string[]>("schedule-external-drop-target", (event) => {
       void processExternalPaths(event.payload, {
         directOpenInThisWindow: true,
         shouldAck: false,

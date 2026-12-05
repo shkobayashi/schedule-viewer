@@ -558,13 +558,28 @@ pub fn write_recovery_for_path(
     }
     fs::create_dir_all(recovery_dir(app_data))
         .map_err(|e| format!("アプリデータを準備できません: {}", e))?;
-    write_utf8_atomic(&recovery_path_for(app_data, schedule_path), contents)
+    write_utf8_atomic(&recovery_path_for(app_data, schedule_path), contents)?;
+    eprintln!(
+        "[mcp-harness] h4_recovery_draft_write: schedule_path={schedule_path} bytes={} ts_ms={}",
+        contents.len(),
+        harness_diag_log::ts_ms()
+    );
+    Ok(())
 }
 
 pub fn delete_recovery_for_path(app_data: &Path, schedule_path: &str) -> Result<(), String> {
     let path = recovery_path_for(app_data, schedule_path);
     if path.exists() {
         fs::remove_file(&path).map_err(|e| format!("復旧用の控えを削除できません: {}", e))?;
+        eprintln!(
+            "[mcp-harness] h4_recovery_draft_delete: schedule_path={schedule_path} deleted=true ts_ms={}",
+            harness_diag_log::ts_ms()
+        );
+    } else {
+        eprintln!(
+            "[mcp-harness] h4_recovery_draft_delete: schedule_path={schedule_path} deleted=false ts_ms={}",
+            harness_diag_log::ts_ms()
+        );
     }
     Ok(())
 }

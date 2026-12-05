@@ -18,6 +18,7 @@ import {
   focusScheduleWindowViaTauri,
   readDroppedScheduleFileViaTauri,
 } from "../model/windowSession";
+import { traceMcpHarnessDiag } from "../model/mcpHarnessDiag";
 import {
   parseScheduleText,
   saveScheduleAtPathViaTauri,
@@ -451,6 +452,7 @@ export function useMcpActionExecutor(
           return { ok: false, message: MCP_OPERATION_UI_BUSY };
         }
         try {
+          traceMcpHarnessDiag("focus_window", `target=${label ?? "(current)"}`);
           if (label) {
             await focusScheduleWindowViaTauri(label);
           } else {

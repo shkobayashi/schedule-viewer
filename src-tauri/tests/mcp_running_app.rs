@@ -49,7 +49,7 @@ thread_local! {
 }
 
 const MCP_RUNNING_APP_DIAG_ROOT: &str = "target/mcp-running-app-diag";
-const WAIT_UNTIL_MAX_PROBE_LOGS: u32 = 30;
+const WAIT_UNTIL_MAX_PROBE_LOGS: u32 = 500;
 
 fn harness_caller_label(loc: &'static std::panic::Location<'_>) -> String {
     format!("{}:{}", loc.file(), loc.line())
@@ -746,10 +746,9 @@ enum ExeInspection {
 
 #[cfg(unix)]
 fn unix_pid_alive(pid: u32) -> bool {
-    if unsafe { libc::kill(pid as i32, 0) } == 0 {
-        return true;
+    unsafe {
+        libc::kill(pid as i32, 0) == 0 || *libc::__errno_location() == libc::EPERM
     }
-    std::io::Error::last_os_error().raw_os_error() == Some(libc::EPERM)
 }
 
 #[cfg(unix)]
@@ -834,9 +833,7 @@ fn inspect_schedule_viewer_image(pid: u32, me: u32) -> Result<ExeInspection, Str
             if !unix_pid_alive(pid) {
                 return Ok(ExeInspection::NoSuchProcess);
             }
-            let errno = std::io::Error::last_os_error()
-                .raw_os_error()
-                .unwrap_or(-1);
+            let errno = unsafe { *libc::__errno_location() };
             return Ok(ExeInspection::InspectFailed(format!(
                 "proc_pidpath({pid}) failed (errno {errno})"
             )));
@@ -1464,18 +1461,14 @@ fn integration_test_short_name() -> String {
         .to_string()
 }
 
-struct WaitUntilHarnessGuard<'a> {
-    _anchor: std::marker::PhantomData<&'a RunningHarness>,
-}
+struct WaitUntilHarnessGuard;
 
-fn wait_until_harness_guard<'a>(h: &'a RunningHarness) -> WaitUntilHarnessGuard<'a> {
+fn wait_until_harness_guard(h: &RunningHarness) -> WaitUntilHarnessGuard {
     WAIT_UNTIL_HARNESS.with(|cell| cell.set(h as *const RunningHarness));
-    WaitUntilHarnessGuard {
-        _anchor: std::marker::PhantomData,
-    }
+    WaitUntilHarnessGuard
 }
 
-impl Drop for WaitUntilHarnessGuard<'_> {
+impl Drop for WaitUntilHarnessGuard {
     fn drop(&mut self) {
         WAIT_UNTIL_HARNESS.with(|cell| cell.set(std::ptr::null()));
     }
@@ -1546,7 +1539,7 @@ fn capture_root_screenshot_png(dest: &Path) -> Result<(), String> {
         ])
         .arg(&xwd_path)
         .stdout(Stdio::null())
-        .stderr(Stdio::piped())
+        .stderr(Stdio::null())
         .status()
         .map_err(|e| format!("xwd spawn: {e}"))?;
     if !xwd_status.success() {
@@ -1556,7 +1549,7 @@ fn capture_root_screenshot_png(dest: &Path) -> Result<(), String> {
         .arg(&xwd_path)
         .arg(dest)
         .stdout(Stdio::null())
-        .stderr(Stdio::piped())
+        .stderr(Stdio::null())
         .status()
         .map_err(|e| format!("convert spawn: {e}"))?;
     let _ = fs::remove_file(&xwd_path);
@@ -1580,7 +1573,7 @@ fn capture_root_screenshot_png(dest: &Path) -> Result<(), String> {
     let status = Command::new("powershell")
         .args(["-NoProfile", "-NonInteractive", "-Command", &script])
         .stdout(Stdio::null())
-        .stderr(Stdio::piped())
+        .stderr(Stdio::null())
         .status()
         .map_err(|e| format!("powershell: {e}"))?;
     if !status.success() {
@@ -1620,12 +1613,117 @@ fn capture_process_list_text() -> String {
     "(process list unsupported)".to_string()
 }
 
+fn file_mtime_nanos_label(path: &Path) -> String {
+    fs::metadata(path)
+        .ok()
+        .and_then(|m| m.modified().ok())
+        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+        .map(|d| d.as_nanos().to_string())
+        .unwrap_or_else(|| "(missing)".to_string())
+}
+
+fn vite_dev_server_liveness() -> String {
+    let client = match reqwest::blocking::Client::builder()
+        .timeout(Duration::from_secs(2))
+        .build()
+    {
+        Ok(c) => c,
+        Err(e) => return format!("client_err={e}"),
+    };
+    match client.get("http://localhost:1420/").send() {
+        Ok(resp) => format!("http_ok status={}", resp.status()),
+        Err(e) => format!("http_err={e}"),
+    }
+}
+
+fn format_diag_environment_text(h: &RunningHarness, phase: &str) -> String {
+    let mut lines: Vec<String> = Vec::new();
+    #[cfg(windows)]
+    let uname = format!(
+        "os={} arch={} family={}",
+        std::env::consts::OS,
+        std::env::consts::ARCH,
+        std::env::consts::FAMILY
+    );
+    #[cfg(not(windows))]
+    let uname = Command::new("uname")
+        .arg("-a")
+        .output()
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+        .unwrap_or_else(|_| "(uname unavailable)".to_string());
+    #[cfg(unix)]
+    let session = format!(
+        "DISPLAY={}",
+        std::env::var("DISPLAY").unwrap_or_else(|_| "(unset)".to_string())
+    );
+    #[cfg(windows)]
+    let session = format!(
+        "SESSIONNAME={} USERNAME={}",
+        std::env::var("SESSIONNAME").unwrap_or_else(|_| "?".to_string()),
+        std::env::var("USERNAME").unwrap_or_else(|_| "?".to_string())
+    );
+    #[cfg(not(any(unix, windows)))]
+    let session = "(unknown os)".to_string();
+    let app_data = h.app_data_dir();
+    lines.push(format!(
+        "phase={phase} test={} uname={uname} {session} vite_1420={}",
+        integration_test_short_name(),
+        vite_dev_server_liveness()
+    ));
+    lines.push(format!(
+        "isolated_home={} app_data={} gui_pid={}",
+        h.home.display(),
+        app_data.display(),
+        h.gui_pid
+    ));
+    lines.push(format!(
+        "main_schedule={} mtime_ns={} work_members={} mtime_ns={}",
+        h.main_path.display(),
+        file_mtime_nanos_label(&h.main_path),
+        h.members_path.display(),
+        file_mtime_nanos_label(&h.members_path)
+    ));
+    let sample_team = app_data.join("members").join("sample-team.json");
+    lines.push(format!(
+        "sample_team={} mtime_ns={} open_windows_mtime_ns={}",
+        sample_team.display(),
+        file_mtime_nanos_label(&sample_team),
+        file_mtime_nanos_label(&app_data.join("open-windows.json"))
+    ));
+    let process_list = capture_process_list_text();
+    lines.push(format!("process_list_bytes={}", process_list.len()));
+    lines.push(String::from("--- process_list ---"));
+    lines.push(process_list);
+    lines.join("\n")
+}
+
+fn log_diag_environment(h: &RunningHarness, phase: &str) {
+    let test_label = &h.diag_test_label;
+    let text = format_diag_environment_text(h, phase);
+    for line in text.lines().take(6) {
+        mcp_harness_log(test_label, &format!("diag_env: {line}"));
+    }
+    for line in text.lines() {
+        let lower = line.to_ascii_lowercase();
+        if lower.contains("schedule-viewer") || lower.contains("schedule_viewer") {
+            mcp_harness_log(test_label, &format!("diag_env_proc: {line}"));
+        }
+    }
+    mcp_harness_log(
+        test_label,
+        &format!("diag_env: phase={phase} (full text {} bytes)", text.len()),
+    );
+    let dest_dir = mcp_running_app_diag_dir_for_test(&integration_test_short_name());
+    write_text_diag_file(&dest_dir, "environment.txt", &text);
+}
+
 fn capture_mcp_running_app_failure_diag(h: &RunningHarness, reason: &str) {
     if WAIT_UNTIL_DIAG_CAPTURED.with(|c| c.replace(true)) {
         return;
     }
     let test_short = integration_test_short_name();
     let dest_dir = mcp_running_app_diag_dir_for_test(&test_short);
+    log_diag_environment(h, &format!("timeout_{reason}"));
     mcp_harness_log(
         &h.diag_test_label,
         &format!("failure_diag: begin reason={reason} dir={}", dest_dir.display()),
@@ -1697,15 +1795,12 @@ fn wait_until_observed(
         probe_index += 1;
         let (ok, observe) = probe(probe_index);
         if let Some(obs) = observe {
-            let should_log = probe_index <= WAIT_UNTIL_MAX_PROBE_LOGS
-                || probe_index % 10 == 0
-                || ok;
-            if should_log {
-                mcp_harness_log(
-                    &log_label,
-                    &format!("probe #{probe_index} observe={obs} ok={ok}"),
-                );
-            }
+            mcp_harness_log(
+                &log_label,
+                &format!("probe #{probe_index} observe={obs} ok={ok}"),
+            );
+        } else if probe_index <= WAIT_UNTIL_MAX_PROBE_LOGS || probe_index % 25 == 0 || ok {
+            mcp_harness_log(&log_label, &format!("probe #{probe_index} ok={ok}"));
         }
         if ok {
             return;
@@ -2512,6 +2607,7 @@ where
     let mut harness = RunningHarness::start_seeded(seed).expect("start gui");
     HARNESS_TEST_LABEL_OVERRIDE.with(|c| *c.borrow_mut() = None);
     let _wait_guard = wait_until_harness_guard(&harness);
+    log_diag_environment(&harness, "test_start");
     f(&mut harness)
 }
 
@@ -2749,7 +2845,7 @@ impl RunningHarness {
             );
             return Err(e);
         }
-        let mut last_probe = String::new();
+        let mut last_probe;
         loop {
             let out = self.run_screen(&["--screen", "current_schedule"], None, None);
             last_probe = summarize_current_schedule_probe(&out);
@@ -3031,11 +3127,13 @@ impl RunningHarness {
         });
         let started = Instant::now();
         let deadline = started + Duration::from_secs(20);
+        let mut killed_after_timeout = false;
         let status = loop {
             if let Some(status) = child.try_wait().expect("try_wait") {
                 break status;
             }
             if Instant::now() >= deadline {
+                killed_after_timeout = true;
                 kill_child_fast(&mut child);
                 break child.wait().expect("wait after kill");
             }
@@ -3056,6 +3154,33 @@ impl RunningHarness {
             stdout: normalize_text(&String::from_utf8_lossy(&stdout_bytes)),
             stderr: normalize_text(&String::from_utf8_lossy(&stderr_bytes)),
         };
+        mcp_harness_log(
+            &self.diag_test_label,
+            &format!(
+                "spawn_second_instance: exit_code={} argc={} killed_after_20s={killed_after_timeout} args={args:?}",
+                output.code,
+                args.len(),
+            ),
+        );
+        for stream_name in ["stderr", "stdout"] {
+            let text = if stream_name == "stderr" {
+                &output.stderr
+            } else {
+                &output.stdout
+            };
+            for line in text.lines() {
+                let forward = line.contains("[mcp-harness]")
+                    || line.to_ascii_lowercase().contains("schedule-viewer")
+                    || line.contains("panicked")
+                    || line.contains("error:");
+                if forward {
+                    mcp_harness_log(
+                        &self.diag_test_label,
+                        &format!("spawn_second_{stream_name}: {line}"),
+                    );
+                }
+            }
+        }
         cleanup_owned_extra_schedule_viewer_instances(self.gui_pid, &self.diag_test_label);
         output
     }

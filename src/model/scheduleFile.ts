@@ -1,4 +1,5 @@
-import { invoke, isTauri } from "@tauri-apps/api/core";
+import { isTauri } from "@tauri-apps/api/core";
+import { invokeHarnessDiag } from "./mcpHarnessDiag";
 import type {
   Category,
   Milestone,
@@ -96,7 +97,7 @@ export function scheduleParentDirectory(path: string): string | null {
 export async function openScheduleViaTauri(
   initialDirectory?: string | null,
 ): Promise<ScheduleFilePick | null> {
-  const result = await invoke<{ path: string; contents: string } | null>(
+  const result = await invokeHarnessDiag<{ path: string; contents: string } | null>(
     "open_schedule_file",
     { initialDirectory: initialDirectory ?? null },
   );
@@ -109,7 +110,7 @@ export async function acceptOpenedScheduleViaTauri(
   contents: string,
   options?: { preserveWorkspaceBinding?: boolean },
 ): Promise<void> {
-  await invoke("accept_opened_schedule", {
+  await invokeHarnessDiag("accept_opened_schedule", {
     path,
     contents,
     preserveWorkspaceBinding: options?.preserveWorkspaceBinding ?? false,
@@ -129,7 +130,7 @@ export async function hashTextSha256(text: string): Promise<string> {
 }
 
 export async function checkScheduleFileChangedViaTauri(): Promise<boolean> {
-  return invoke<boolean>("check_schedule_file_changed");
+  return invokeHarnessDiag<boolean>("check_schedule_file_changed");
 }
 
 export type PollScheduleFileUpdateResult = {
@@ -137,7 +138,7 @@ export type PollScheduleFileUpdateResult = {
 };
 
 export async function pollScheduleFileUpdateViaTauri(): Promise<PollScheduleFileUpdateResult | null> {
-  return invoke<PollScheduleFileUpdateResult | null>(
+  return invokeHarnessDiag<PollScheduleFileUpdateResult | null>(
     "poll_schedule_file_update",
   );
 }
@@ -145,7 +146,7 @@ export async function pollScheduleFileUpdateViaTauri(): Promise<PollScheduleFile
 export async function acknowledgeScheduleFileContentsViaTauri(
   contents: string,
 ): Promise<void> {
-  await invoke("acknowledge_schedule_file_contents", { contents });
+  await invokeHarnessDiag("acknowledge_schedule_file_contents", { contents });
 }
 
 export async function saveScheduleAtPathViaTauri(
@@ -153,7 +154,7 @@ export async function saveScheduleAtPathViaTauri(
   contents: string,
   skipDiskHashCheck: boolean,
 ): Promise<string> {
-  return invoke<string>("save_schedule_at_path", {
+  return invokeHarnessDiag<string>("save_schedule_at_path", {
     path,
     contents,
     skipDiskHashCheck,
@@ -167,7 +168,7 @@ export async function saveScheduleViaTauri(
   expectedPath: string | null,
   skipDiskHashCheck: boolean,
 ): Promise<string | null> {
-  return invoke<string | null>("save_schedule_file", {
+  return invokeHarnessDiag<string | null>("save_schedule_file", {
     saveAs,
     contents,
     suggestedName,
@@ -246,7 +247,7 @@ export type ScheduleRecoveryDraft = {
 export async function readScheduleRecoveryViaTauri(
   path?: string | null,
 ): Promise<string | null> {
-  return invoke<string | null>("read_schedule_recovery", {
+  return invokeHarnessDiag<string | null>("read_schedule_recovery", {
     path: path ?? null,
   });
 }
@@ -254,19 +255,19 @@ export async function readScheduleRecoveryViaTauri(
 export async function writeScheduleRecoveryViaTauri(
   draft: ScheduleRecoveryDraft,
 ): Promise<void> {
-  await invoke("write_schedule_recovery", {
+  await invokeHarnessDiag("write_schedule_recovery", {
     contents: JSON.stringify(draft),
   });
 }
 
 export async function deleteScheduleRecoveryViaTauri(path: string): Promise<void> {
-  await invoke("delete_schedule_recovery", { path });
+  await invokeHarnessDiag("delete_schedule_recovery", { path });
 }
 
 export async function readScheduleFileAtPathViaTauri(
   path: string,
 ): Promise<string> {
-  return invoke<string>("read_schedule_file_at_path", { path });
+  return invokeHarnessDiag<string>("read_schedule_file_at_path", { path });
 }
 
 export type LastScheduleRead = {
@@ -276,7 +277,7 @@ export type LastScheduleRead = {
 };
 
 export async function readLastScheduleFileViaTauri(): Promise<LastScheduleRead | null> {
-  return invoke<LastScheduleRead | null>("read_last_schedule_file");
+  return invokeHarnessDiag<LastScheduleRead | null>("read_last_schedule_file");
 }
 
 /** MCP 用。React の path が未同期でも、Tauri 側の開いている path を返す。 */
@@ -294,11 +295,11 @@ export async function resolveScheduleComparisonPath(
 }
 
 export async function clearLastSchedulePathViaTauri(): Promise<void> {
-  await invoke("clear_last_schedule_path");
+  await invokeHarnessDiag("clear_last_schedule_path");
 }
 
 export async function readOpenScheduleFileViaTauri(): Promise<string> {
-  return invoke<string>("read_open_schedule_file");
+  return invokeHarnessDiag<string>("read_open_schedule_file");
 }
 
 export { isTauri };
