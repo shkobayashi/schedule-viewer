@@ -127,9 +127,13 @@ export function useWindowDisplayPersistence({
           errorMessage(error, "表示設定を読み込めませんでした。"),
         );
         const defaults = DEFAULT_WINDOW_DISPLAY_STATE;
+        // Show defaults in the UI only. Do not set hydrated: a failed read must not
+        // persist edits (they would overwrite a good on-disk entry). No automatic
+        // retry — only a new mount (e.g. reopening the window) runs this effect again.
         setDesktopWindowDisplayCache(defaults);
         applySnapshotRef.current(defaults);
-        hydratedRef.current = true;
+        hydratedRef.current = false;
+        lastWrittenRef.current = "";
       }
     })();
     return () => {

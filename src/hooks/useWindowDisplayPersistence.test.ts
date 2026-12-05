@@ -1,7 +1,10 @@
 /** @vitest-environment jsdom */
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { DEFAULT_WINDOW_DISPLAY_STATE } from "../model/windowDisplayState";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  DEFAULT_WINDOW_DISPLAY_STATE,
+  type WindowDisplayState,
+} from "../model/windowDisplayState";
 import { useWindowDisplayPersistence } from "./useWindowDisplayPersistence";
 
 const invokeMock = vi.fn();
@@ -183,5 +186,49 @@ describe("useWindowDisplayPersistence", () => {
       ).toBe(true),
     );
     expect(storedScale).toBe("2");
+  });
+
+  it("does not persist after a failed read leaves hydration incomplete", async () => {
+    invokeMock.mockImplementation(async (cmd: string) => {
+      if (cmd === "migrate_window_display") return;
+      if (cmd === "read_window_display_state") {
+        throw new Error("read failed");
+      }
+      if (cmd === "write_window_display_state") {
+        throw new Error("write should not run");
+      }
+      throw new Error(`unexpected invoke ${cmd}`);
+    });
+
+    const windowAliveRef = { current: true };
+    const applyCalls: WindowDisplayState[] = [];
+    const { result } = renderHook(() =>
+      useWindowDisplayPersistence({
+        getSnapshot: () => ({
+          ...DEFAULT_WINDOW_DISPLAY_STATE,
+          displayScale: 1.5,
+        }),
+        applySnapshot: (state) => {
+          applyCalls.push(state);
+        },
+        setErrorMessageText: () => {},
+        windowAliveRef,
+      }),
+    );
+
+    await waitFor(() => expect(applyCalls.length).toBe(1));
+    expect(applyCalls[0]?.displayScale).toBe(
+      DEFAULT_WINDOW_DISPLAY_STATE.displayScale,
+    );
+
+    await act(async () => {
+      result.current.schedulePersist();
+      await new Promise((resolve) => setTimeout(resolve, 450));
+    });
+
+    const writes = invokeMock.mock.calls.filter(
+      (call) => call[0] === "write_window_display_state",
+    );
+    expect(writes).toHaveLength(0);
   });
 });
