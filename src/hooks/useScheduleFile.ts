@@ -65,6 +65,7 @@ import {
 } from "../model/workspaceLoad";
 import type { WorkspaceWindowBinding } from "../model/workspaceTypes";
 import type { RecentFilesStore } from "../model/recentFiles";
+import { traceMcpHarnessDiag } from "../model/mcpHarnessDiag";
 
 export type { ApplyOpenedFileOptions } from "./scheduleFile/applyOpenedFileOptions";
 
@@ -725,6 +726,10 @@ export function useScheduleFile({
       const result = await reloadWorkspaceFromDisk(
         workspacePath,
         filePathRef.current,
+      );
+      traceMcpHarnessDiag(
+        "workspace_reload",
+        `workspacePath=${workspacePath} currentSchedule=${filePathRef.current ?? "(none)"} result=${result.kind}`,
       );
       if (result.kind === "error") {
         setErrorDialogTitle(undefined);

@@ -40,6 +40,7 @@ function parseScheduleErrorMessage(
 }
 import { scheduleFilePoll } from "./browserFileBridge";
 import { EXTERNAL_RELOAD_POLL_MS, RELOAD_NOTICE_MS } from "./constants";
+import { traceMcpHarnessDiag } from "../../model/mcpHarnessDiag";
 import {
   recordPollReadFailure,
   shouldDropExternalReload,
@@ -187,6 +188,10 @@ export function useScheduleExternalReload({
       canonicalJson: string,
       document: ScheduleDocument,
     ) => {
+      traceMcpHarnessDiag(
+        "external_apply",
+        `path=${filePath ?? "(none)"} baseline_len=${baselineJsonRef.current.length} disk_len=${diskContents.length} filePath_set=${filePath != null}`,
+      );
       mergeDeferredTrackingRef.current = null;
       changeSeenWhileEditingRef.current = false;
       externalReloadOpenRef.current = false;
@@ -213,12 +218,16 @@ export function useScheduleExternalReload({
       notifyPeersRef,
       reloadDocumentFromDisk,
       setBaselineJson,
+      filePath,
     ],
   );
 
   const processDiskContents = useCallback(
     async (diskContents: string) => {
-      if (diskContents === suppressedDiskRef.current) return;
+      if (diskContents === suppressedDiskRef.current) {
+        traceMcpHarnessDiag("external_reload", "decision=suppressed_duplicate");
+        return;
+      }
       const decision = decideExternalReload(
         diskContents,
         baselineJsonRef.current,
@@ -232,8 +241,14 @@ export function useScheduleExternalReload({
           pausePoll: pausePollRef.current,
         })
       ) {
+        traceMcpHarnessDiag("external_reload", "decision=dropped_busy_or_paused");
         return;
       }
+
+      traceMcpHarnessDiag(
+        "external_reload",
+        `decision=${decision.kind} dirty=${isDirtyRef.current} disk_len=${diskContents.length}`,
+      );
 
       if (decision.kind === "invalid") {
         setPendingExternalContents(null);
@@ -348,11 +363,16 @@ export function useScheduleExternalReload({
         pollReadFailuresRef.current = 0;
         missingFilePromptedRef.current = false;
         if (!update) {
+          traceMcpHarnessDiag("external_poll", "tick=no_change");
           if (!hasOpenEditDialogRef.current && !externalReloadOpenRef.current) {
             changeSeenWhileEditingRef.current = false;
           }
           return;
         }
+        traceMcpHarnessDiag(
+          "external_poll",
+          `tick=changed disk_len=${update.contents.length} path=${filePath ?? "(none)"}`,
+        );
         await processDiskContents(update.contents);
       } catch {
         const next = recordPollReadFailure({

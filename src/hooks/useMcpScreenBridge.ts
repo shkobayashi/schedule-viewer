@@ -113,6 +113,33 @@ function mcpHarnessCurrentScheduleStartSummary(jsonText: string): string {
   }
 }
 
+function mcpHarnessReadToolReplySummary(
+  tool: string,
+  toolPayload: unknown,
+): string {
+  switch (tool) {
+    case MCP_TOOL_SCHEDULE_DIFF:
+      return "tool=schedule_diff (text payload)";
+    case MCP_TOOL_BASELINE_DIFFS:
+      return "tool=baseline_diffs (text payload)";
+    case MCP_TOOL_SELECTED_TASK: {
+      const row = toolPayload as { id?: unknown; name?: unknown } | null;
+      return `tool=selected_task id=${row?.id ?? "(none)"} name=${row?.name ?? "(none)"}`;
+    }
+    case MCP_TOOL_SELECTED_TASKS: {
+      const tasks = (toolPayload as { tasks?: unknown })?.tasks;
+      const len = Array.isArray(tasks) ? tasks.length : 0;
+      return `tool=selected_tasks count=${len}`;
+    }
+    case MCP_TOOL_FILTERED_TASKS:
+      return mcpHarnessFilteredTasksMembersSummary(
+        toolPayload as Record<string, unknown>,
+      );
+    default:
+      return `tool=${tool}`;
+  }
+}
+
 export type UseMcpScreenBridgeInput = McpScreenBridgeFilteredTasksSnap & {
     selectedTaskId: ScheduleId | null;
     selectedTaskIds: readonly ScheduleId[];
@@ -308,6 +335,10 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
         );
         return;
       }
+      traceMcpHarnessGui(
+        "reply_summary",
+        `tool=${payload.tool} ok=true text_len=${result.text.length}`,
+      );
       await reply(payload.id, payload.generation, body);
     }
 
@@ -389,6 +420,10 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
         );
         return;
       }
+      traceMcpHarnessGui(
+        "reply_summary",
+        `tool=${payload.tool} outcome=${replaceResult.outcome} diff_len=${capped.text.length}`,
+      );
       await reply(payload.id, payload.generation, body);
     }
 
@@ -412,6 +447,10 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
         case MCP_TOOL_SCHEDULE_DIFF: {
           const screenJson =
             snap.getCanonicalJson?.() ?? snap.scheduleCurrentJson;
+          traceMcpHarnessGui(
+            "reply_summary",
+            `tool=schedule_diff path=${snap.getScheduleFilePath() ?? "(none)"} screen_len=${screenJson.length}`,
+          );
           const diff = await loadScheduleDiffText(
             snap.getScheduleFilePath(),
             screenJson,
@@ -429,6 +468,10 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
           const baselineJson = snap.scheduleBaselineJson;
           const screenJson =
             snap.getCanonicalJson?.() ?? snap.scheduleCurrentJson;
+          traceMcpHarnessGui(
+            "reply_summary",
+            `tool=baseline_diffs baseline_len=${baselineJson.length} screen_len=${screenJson.length}`,
+          );
           const result = await loadBaselineDiffsText(
             snap.getScheduleFilePath(),
             baselineJson,
@@ -532,6 +575,10 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
         );
         return;
       }
+      traceMcpHarnessGui(
+        "reply_summary",
+        mcpHarnessReadToolReplySummary(payload.tool, toolPayload),
+      );
       await reply(payload.id, payload.generation, body);
     }
 

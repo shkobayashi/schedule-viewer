@@ -41,6 +41,7 @@ import { schedulePathKey } from "./schedulePathKey";
 import { workspaceFileDisplayLabel } from "./workspaceDisplay";
 import { classifyOpenedJson } from "./workspaceJson";
 import { errorMessage } from "./errors";
+import { traceMcpHarnessDiag } from "./mcpHarnessDiag";
 
 export const WORKSPACE_MEMBERS_MAX_BYTES = 2 * 1024 * 1024;
 export const WORKSPACE_CALENDAR_MAX_BYTES = 2 * 1024 * 1024;
@@ -632,8 +633,13 @@ export async function reloadWorkspaceFromDisk(
 > {
   try {
     const text = await readJsonFileLimitedViaTauri(workspacePath, 64 * 1024);
+    traceMcpHarnessDiag(
+      "workspace_load",
+      `reload path=${workspacePath} workspace_bytes=${text.length}`,
+    );
     const opened = await openWorkspaceFromFile(workspacePath, text);
     if (!opened.ok) {
+      traceMcpHarnessDiag("workspace_load", `reload_error msg=${opened.message}`);
       return { kind: "error", message: opened.message };
     }
     const same =
@@ -682,6 +688,10 @@ export async function openWorkspaceFromFile(
     const scheduleContents = await readJsonFileLimitedViaTauri(
       schedulePath,
       MAX_SCHEDULE_BYTES,
+    );
+    traceMcpHarnessDiag(
+      "workspace_load",
+      `open schedule_path=${schedulePath} schedule_bytes=${scheduleContents.length}`,
     );
     const parsed = parseScheduleText(scheduleContents);
     if (!parsed.ok) {

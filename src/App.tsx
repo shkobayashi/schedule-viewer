@@ -274,6 +274,7 @@ import {
   isTauri,
   serializeScheduleDocument,
 } from "./model/scheduleFile";
+import { traceMcpHarnessDiag } from "./model/mcpHarnessDiag";
 import {
   dependencyCountFromTasks,
   successorIdsFromTasks,
@@ -1513,6 +1514,10 @@ function App() {
     if (!isTauri()) return;
     let unlisten: (() => void) | undefined;
     void listen<string>("workspace-reload", (event) => {
+      traceMcpHarnessDiag(
+        "workspace_reload_event",
+        `payload=${event.payload} bound=${workspaceBindingRef.current?.workspacePath ?? "(none)"}`,
+      );
       if (workspaceBindingRef.current?.workspacePath !== event.payload) return;
       void handleWorkspaceBindingReloadRef.current(event.payload);
     }).then((fn) => {
