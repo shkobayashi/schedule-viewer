@@ -17,8 +17,11 @@ import {
   setDesktopWindowDisplayCache,
 } from "./windowDisplayState";
 
-vi.mock("./scheduleFile", () => ({
-  isTauri: () => true,
+const tauriEnv = vi.hoisted(() => ({ desktop: false }));
+
+vi.mock("@tauri-apps/api/core", () => ({
+  isTauri: () => tauriEnv.desktop,
+  invoke: vi.fn(),
 }));
 
 const memory = new Map<string, string>();
@@ -36,6 +39,7 @@ function installLocalStorage() {
 }
 
 afterEach(() => {
+  tauriEnv.desktop = false;
   memory.clear();
   resetDesktopWindowDisplayCacheForTests();
   vi.unstubAllGlobals();
@@ -149,6 +153,9 @@ describe("sidebar width persistence", () => {
 
 describe("per-window sidebar width", () => {
   it("reads 240 on one entry and 260 default on another without migration snapshot", () => {
+    installLocalStorage();
+    memory.set(SIDEBAR_WIDTH_LS_KEY, "190");
+    tauriEnv.desktop = true;
     setDesktopWindowDisplayCache({
       ...DEFAULT_WINDOW_DISPLAY_STATE,
       sidebarWidth: 240,
@@ -158,6 +165,7 @@ describe("per-window sidebar width", () => {
     setDesktopWindowDisplayCache({
       ...DEFAULT_WINDOW_DISPLAY_STATE,
     });
+    memory.set(SIDEBAR_WIDTH_LS_KEY, "240");
     expect(readSidebarWidth()).toBe(260);
   });
 });
