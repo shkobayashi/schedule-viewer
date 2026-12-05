@@ -10,7 +10,7 @@
    | 子 Issue の PR（feature ブランチ向け） | 作業中は、触ったテストと `npm run check:regression-coverage`。PR を出す前に 1 回だけ「PR 前の一回」 |
    | `e2e/browser-regression/` を触る Issue の作業中 | 触った spec だけ `npx playwright test -c e2e/browser-regression/playwright.config.ts <spec>`。全 spec を繰り返し回さない |
    | develop へのマージ前 | `.github/workflows/browser-regression.yml` が、base が `develop` の pull request の `opened` と `synchronize` で `npm run test:browser-regression` を 1 回回す。手元では同じコミットで繰り返さない |
-   | 夜間 | 同じワークフローが、既定ブランチ `develop` の `schedule`（cron `0 16 * * *`、UTC、日本時間 1:00）で回す。`mcp-running-app` は `develop` と調査ブランチ `diag/mcp-running-app`、Ubuntu と Windows の 4 本。通常の `cargo test --test mcp_running_app` は失敗でジョブを止め、`--ignored` は別ステップで回すが失敗では止めない（#570 の既知 ignore。Issue #672）。このファイルが `develop` に入るまでは動かない |
+   | 夜間 | 同じワークフローが、既定ブランチ `develop` の `schedule`（cron `0 16 * * *`、UTC、日本時間 1:00）で回す。`mcp-running-app` は `develop` と調査ブランチ `diag/mcp-running-app`、Ubuntu と Windows の 4 本。通常の `cargo test --test mcp_running_app` は失敗でジョブを止め、`--ignored` は別ステップで回すが失敗では止めない（#570 の既知 ignore。Issue #672）。`mcp-running-app-repeat` は調査ブランチだけで切り分け中の ignore 5 本を OS ごと最大 3 回ずつ回す（ジョブは成功のまま）。`wait_until` 失敗時の採取は develop 上のハーネス |
    | リリース前 | 「リリース前に回す検査」の自動を全部回す。手動の回帰も行う。緊急のリリースは手動の回帰だけ飛ばしてよい |
 
    `src-tauri/` を変えた作業の途中は、手元の OS で `cd src-tauri && cargo clippy --lib -- -D warnings && cargo test --lib --locked` を足す。pull request の CI では `cargo test --locked --lib --test mcp_stdio_client` のみ（`mcp_running_app` は含めない。Issue #672）。夜間の Browser regression では `mcp_running_app` を通常分と `--ignored` の 2 ステップに分ける（通常だけがジョブの成否）。Release ワークフローとリリース前の手順でも `mcp_running_app` を回す。

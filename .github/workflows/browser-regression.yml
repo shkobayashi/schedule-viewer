@@ -59,7 +59,9 @@ jobs:
             libayatana-appindicator3-dev \
             librsvg2-dev \
             patchelf \
-            xdg-utils
+            xdg-utils \
+            x11-apps \
+            imagemagick
       - id: rust-toolchain
         name: Read rust-toolchain.toml
         shell: bash
@@ -81,40 +83,190 @@ jobs:
         run: sudo apt-get update && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y xvfb
       - name: cargo test mcp_running_app (Linux, non-ignored)
         if: matrix.os == 'ubuntu-latest'
+        timeout-minutes: 80
         working-directory: src-tauri
         run: xvfb-run -a cargo test --locked --test mcp_running_app
       - name: cargo test mcp_running_app (Linux, ignored)
         id: mcp_ignored_linux
         if: matrix.os == 'ubuntu-latest'
+        timeout-minutes: 80
         continue-on-error: true
         working-directory: src-tauri
         run: xvfb-run -a cargo test --locked --test mcp_running_app -- --ignored
       - name: Summarize mcp_running_app --ignored (Linux)
         if: matrix.os == 'ubuntu-latest' && always()
+        shell: bash
         run: |
           if [ "${{ steps.mcp_ignored_linux.outcome }}" = "success" ]; then
             echo "mcp_running_app --ignored: pass" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "mcp_running_app --ignored: fail (known #570 ignores; not a regression gate)" >> "$GITHUB_STEP_SUMMARY"
           fi
+      - name: Upload mcp_running_app failure diag (Linux)
+        if: matrix.os == 'ubuntu-latest' && failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mcp-running-app-diag-${{ matrix.ref }}-ubuntu-${{ github.run_id }}
+          path: src-tauri/target/mcp-running-app-diag/
+          retention-days: 14
+          if-no-files-found: warn
       - name: cargo test mcp_running_app (Windows, non-ignored)
         if: matrix.os == 'windows-latest'
+        timeout-minutes: 80
         working-directory: src-tauri
         run: cargo test --locked --test mcp_running_app
       - name: cargo test mcp_running_app (Windows, ignored)
         id: mcp_ignored_windows
         if: matrix.os == 'windows-latest'
+        timeout-minutes: 80
         continue-on-error: true
         working-directory: src-tauri
         run: cargo test --locked --test mcp_running_app -- --ignored
       - name: Summarize mcp_running_app --ignored (Windows)
         if: matrix.os == 'windows-latest' && always()
+        shell: bash
         run: |
           if [ "${{ steps.mcp_ignored_windows.outcome }}" = "success" ]; then
             echo "mcp_running_app --ignored: pass" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "mcp_running_app --ignored: fail (known #570 ignores; not a regression gate)" >> "$GITHUB_STEP_SUMMARY"
           fi
+      - name: Capture Windows post-failure logs
+        if: matrix.os == 'windows-latest' && failure()
+        shell: pwsh
+        run: |
+          $dest = "src-tauri/target/mcp-running-app-diag/_job"
+          New-Item -ItemType Directory -Force -Path $dest | Out-Null
+          Get-CimInstance Win32_Process | ForEach-Object {
+            "{0}`t{1}`t{2}`t{3}" -f $_.ProcessId,$_.ParentProcessId,$_.Name,($_.CommandLine -replace "`t"," ")
+          } | Set-Content -Encoding utf8 "$dest/process-list-after-job.txt"
+          try {
+            Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = (Get-Date).AddMinutes(-30) } -MaxEvents 200 -ErrorAction Stop |
+              ForEach-Object { $_.ToXml() } |
+              Set-Content -Encoding utf8 "$dest/application-events-last-30m.xml"
+          } catch {
+            "Get-WinEvent failed: $_" | Set-Content -Encoding utf8 "$dest/application-events-error.txt"
+          }
+      - name: Upload mcp_running_app failure diag (Windows)
+        if: matrix.os == 'windows-latest' && failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mcp-running-app-diag-${{ matrix.ref }}-windows-${{ github.run_id }}
+          path: src-tauri/target/mcp-running-app-diag/
+          retention-days: 14
+          if-no-files-found: warn
+
+  mcp-running-app-repeat:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    name: mcp-running-app repeat (diag / ${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: diag/mcp-running-app
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+      - run: npm ci
+      - run: npm run version:check
+      - name: Install Linux packages for Tauri
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            build-essential \
+            curl \
+            wget \
+            file \
+            libxdo-dev \
+            libssl-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            xdg-utils \
+            x11-apps \
+            imagemagick
+      - id: rust-toolchain-repeat
+        name: Read rust-toolchain.toml
+        shell: bash
+        run: |
+          channel=$(sed -n 's/^channel = "\([^"]*\)"/\1/p' rust-toolchain.toml)
+          components=$(sed -n 's/^components = \[\(.*\)\]/\1/p' rust-toolchain.toml | tr -d ' "')
+          if [ -z "$channel" ] || [ -z "$components" ]; then
+            echo "rust-toolchain.toml must set channel and components" >&2
+            exit 1
+          fi
+          echo "channel=$channel" >> "$GITHUB_OUTPUT"
+          echo "components=$components" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master 2026-10-16
+        with:
+          toolchain: ${{ steps.rust-toolchain-repeat.outputs.channel }}
+          components: ${{ steps.rust-toolchain-repeat.outputs.components }}
+      - name: Install xvfb (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        run: sudo apt-get update && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y xvfb
+      - name: Repeat ignored mcp_running_app probes (#672)
+        id: repeat_probes
+        shell: bash
+        working-directory: src-tauri
+        run: |
+          set -o pipefail
+          tests=(
+            focus_rereads_members_statuses_and_calendar_and_leaves_field_names
+            catalog_action_save_on_app_catalog_updates_member_name_on_both_plain_windows
+            restart_restores_the_front_status_filter_for_the_shared_path
+            second_process_other_json_adds_a_window_and_keeps_main_edited_date
+            two_windows_external_date_appears_and_restart_restores_unsaved_date
+          )
+          cargo test --locked --test mcp_running_app --no-run
+          results_file="$GITHUB_WORKSPACE/mcp-repeat-results-${{ matrix.os }}.tsv"
+          : > "$results_file"
+          deadline_epoch=$(( $(date +%s) + 70 * 60 ))
+          for test_name in "${tests[@]}"; do
+            for attempt in 1 2 3; do
+              if [ "$(date +%s)" -ge "$deadline_epoch" ]; then
+                echo "${test_name}	${attempt}	skipped_wall_clock" >> "$results_file"
+                echo "Wall clock budget reached; skipping remaining runs." >> "$GITHUB_STEP_SUMMARY"
+                break 2
+              fi
+              echo "## ${test_name} attempt ${attempt}" >> "$GITHUB_STEP_SUMMARY"
+              start_ts=$(date +%s)
+              set +e
+              if [ "${{ matrix.os }}" = "ubuntu-latest" ]; then
+                timeout 6m xvfb-run -a cargo test --locked --test mcp_running_app \
+                  --exact "${test_name}" -- --ignored --exact --test-threads=1
+              else
+                timeout 6m cargo test --locked --test mcp_running_app \
+                  --exact "${test_name}" -- --ignored --exact --test-threads=1
+              fi
+              code=$?
+              set -e
+              elapsed=$(( $(date +%s) - start_ts ))
+              case "$code" in
+                0) outcome=pass ;;
+                124) outcome=timeout ;;
+                *) outcome=fail ;;
+              esac
+              echo "${test_name}	${attempt}	${outcome}	${elapsed}s" >> "$results_file"
+              echo "${test_name} attempt ${attempt}: ${outcome} (${elapsed}s)" >> "$GITHUB_STEP_SUMMARY"
+            done
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: mcp-running-app-repeat-${{ matrix.os }}-${{ github.run_id }}
+          path: |
+            mcp-repeat-results-${{ matrix.os }}.tsv
+            src-tauri/target/mcp-running-app-diag/
+          retention-days: 14
+          if-no-files-found: warn
 
   browser-regression:
     runs-on: ubuntu-latest
