@@ -10,6 +10,7 @@ import {
   findShortcutHint,
   goTodayShortcutHint,
   lineageToggleShortcutHint,
+  connectionLinkShortcutHint,
   linkShortcutHint,
   noteShortcutHint,
   redoShortcutHint,
@@ -58,6 +59,8 @@ export function commandPaletteCommandShortcut(
       return redoShortcutHint(commandKey);
     case "link":
       return linkShortcutHint(commandKey);
+    case "addConnection":
+      return connectionLinkShortcutHint(commandKey);
     case "note":
       return noteShortcutHint(commandKey);
     case "editTask":

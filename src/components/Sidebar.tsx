@@ -166,7 +166,8 @@ type SidebarProps = {
     y: number,
   ) => void;
   onToggleMilestoneGroupGuideLines: (groupId: ScheduleId) => void;
-  linkMode: boolean;
+  chartLinkKind: import("../model/chartLinkMode").ChartLinkKind | null;
+  onChartLinkTargetClick?: (taskId: ScheduleId) => void;
   onHierarchyDoubleClick: (
     kind: "category" | "group" | "outline",
     id: ScheduleId,
@@ -229,7 +230,8 @@ export function Sidebar({
   onHierarchyContextMenu,
   onMilestoneGroupContextMenu,
   onToggleMilestoneGroupGuideLines,
-  linkMode,
+  chartLinkKind,
+  onChartLinkTargetClick,
   onHierarchyDoubleClick,
   today,
   uiScale,
@@ -753,7 +755,7 @@ export function Sidebar({
               className={`sidebar-milestones${diffMarkedMilestoneGroupId === block.group.id ? " hovered" : ""}${milestoneMarkClass}`}
               style={milestoneRowStyle}
               onClick={(event) => {
-                if (linkMode) return;
+                if (chartLinkKind != null) return;
                 if (event.button !== 0) return;
                 if (event.detail === 2) return;
                 onToggleMilestoneGroupGuideLines(block.group.id);
@@ -918,13 +920,17 @@ export function Sidebar({
                 reordering={
                   row.task.id === reorderingTaskId || isRowHiddenByDragGhost(row)
                 }
-                onSelect={(event) =>
+                onSelect={(event) => {
+                  if (chartLinkKind === "connection" && onChartLinkTargetClick) {
+                    onChartLinkTargetClick(row.task.id);
+                    return;
+                  }
                   onSelectTask(row.task.id, {
                     shiftKey: event.shiftKey,
                     metaKey: event.metaKey,
                     ctrlKey: event.ctrlKey,
-                  })
-                }
+                  });
+                }}
                 canReorder={reorderAllowed("task", row.task.id)}
                 today={today}
                 milestones={milestones}

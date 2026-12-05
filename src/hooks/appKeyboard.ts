@@ -21,6 +21,7 @@ import {
   matchToggleConfidence,
   matchToggleFilterPanel,
   matchToggleLineage,
+  matchConnectionLinkShortcut,
   matchViewTier,
   type DisplayScaleDirection,
   type ReorderTaskDirection,
@@ -38,6 +39,7 @@ export type AppKeyAction =
   | { type: "scroll"; x: number; y: number }
   | { type: "clearLink" }
   | { type: "toggleLink" }
+  | { type: "toggleConnectionLink" }
   | { type: "note" }
   | { type: "edit" }
   | { type: "focusDetailName" }
@@ -451,6 +453,27 @@ export function decideAppKey(input: {
       };
     }
     return { preventDefault, closeMenu: false, action: { type: "none" } };
+  }
+
+  if (
+    matchConnectionLinkShortcut(event, {
+      dialogOpen: input.dialogOpen,
+      blocksLinkKeys,
+    })
+  ) {
+    const preventConnectionLink = true;
+    if (event.repeat) {
+      return {
+        preventDefault: preventConnectionLink,
+        closeMenu: true,
+        action: { type: "none" },
+      };
+    }
+    return {
+      preventDefault: preventConnectionLink,
+      closeMenu: true,
+      action: { type: "toggleConnectionLink" },
+    };
   }
 
   const shortcut = matchAppShortcut(event, {

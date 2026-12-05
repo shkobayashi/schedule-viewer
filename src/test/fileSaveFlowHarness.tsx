@@ -223,6 +223,7 @@ export const FileSaveFlowHarness = forwardRef<
     linkSourceId: null,
     startupSettled: scheduleFile.startupSettled,
     toggleLinkMode: () => {},
+    toggleConnectionLinkMode: () => {},
     openTaskNote: () => {},
     clearLinkMode: () => {},
     removePredecessorLink: () => {},

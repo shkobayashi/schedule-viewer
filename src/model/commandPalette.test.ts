@@ -15,6 +15,7 @@ const idle = {
   selectedTaskId: "t1",
   selectedTaskCount: 1,
   linkSourceId: null,
+  linkKind: null,
   lineageActive: false,
 };
 
@@ -95,6 +96,37 @@ describe("buildCommandPaletteItems", () => {
         (item) => item.kind === "command" && item.id === "duplicateTask",
       )?.label,
     ).toBe("複製");
+  });
+
+  it("includes add connection command with shortcut hint via shortcuts module", () => {
+    const items = buildCommandPaletteItems(idle);
+    const addConnection = items.find(
+      (item) => item.kind === "command" && item.id === "addConnection",
+    );
+    expect(addConnection?.label).toBe("繋がり");
+    expect(addConnection?.enabled).toBe(true);
+    const connectionMode = buildCommandPaletteItems({
+      ...idle,
+      selectedTaskId: null,
+      selectedTaskCount: 0,
+      linkSourceId: "t1",
+      linkKind: "connection",
+    });
+    expect(
+      connectionMode.find(
+        (item) => item.kind === "command" && item.id === "addConnection",
+      )?.enabled,
+    ).toBe(true);
+    const idleNoSelection = buildCommandPaletteItems({
+      ...idle,
+      selectedTaskId: null,
+      selectedTaskCount: 0,
+    });
+    expect(
+      idleNoSelection.find(
+        (item) => item.kind === "command" && item.id === "addConnection",
+      )?.enabled,
+    ).toBe(false);
   });
 
   it("includes edit title command", () => {

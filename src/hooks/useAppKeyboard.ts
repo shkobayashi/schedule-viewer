@@ -27,6 +27,7 @@ type UseAppKeyboardOptions = {
   linkSourceId: ScheduleId | null;
   startupSettled: boolean;
   toggleLinkMode: () => void;
+  toggleConnectionLinkMode: () => void;
   openTaskNote: (taskId: ScheduleId) => void;
   clearLinkMode: () => void;
   removePredecessorLink: (fromId: ScheduleId, toId: ScheduleId) => void;
@@ -97,6 +98,7 @@ export function useAppKeyboard({
   linkSourceId,
   startupSettled,
   toggleLinkMode,
+  toggleConnectionLinkMode,
   openTaskNote,
   clearLinkMode,
   removePredecessorLink,
@@ -224,6 +226,10 @@ export function useAppKeyboard({
         toggleLinkMode();
         return;
       }
+      if (action.type === "toggleConnectionLink") {
+        toggleConnectionLinkMode();
+        return;
+      }
       if (action.type === "note") {
         if (selectedTaskId != null) openTaskNote(selectedTaskId);
         return;
@@ -349,6 +355,7 @@ export function useAppKeyboard({
     taskSearchRef,
     openTaskNote,
     toggleLinkMode,
+    toggleConnectionLinkMode,
     undo,
     displayScalePreferenceRef,
     uiScaleRef,

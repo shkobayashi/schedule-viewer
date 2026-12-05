@@ -15,6 +15,7 @@ import {
   deleteShortcutHint,
   filterPanelShortcutHint,
   goTodayShortcutHint,
+  connectionLinkShortcutHint,
   lineageToggleShortcutHint,
   linkShortcutHint,
   redoToolbarTitle,
@@ -34,6 +35,8 @@ import {
   type ScheduleToolbarTitleHandle,
 } from "./ScheduleToolbarTitle";
 import { anchorBelowRect, menuViewportShift } from "./anchoredMenu";
+import { focusMenuEdge } from "./menuFocus";
+import type { ChartLinkKind } from "../model/chartLinkMode";
 import type { AssigneeFilterOption } from "./assigneeFilterOption";
 
 export type { AssigneeFilterOption } from "./assigneeFilterOption";
@@ -64,8 +67,10 @@ type ToolbarProps = {
   onToggleLineage: () => void;
   onShowLineageWithConnections: () => void;
   linkSourceName: string | null;
+  linkKind: ChartLinkKind | null;
   canStartLink: boolean;
-  onToggleLink: () => void;
+  onLinkMainButton: () => void;
+  onRequestChartLink: (kind: ChartLinkKind) => void;
   onFiltersChange: (patch: Partial<ScheduleFilters>) => void;
   onPatchFieldFilter: (
     def: ScheduleFieldDef,
@@ -145,8 +150,10 @@ export function Toolbar({
   onToggleLineage,
   onShowLineageWithConnections,
   linkSourceName,
+  linkKind,
   canStartLink,
-  onToggleLink,
+  onLinkMainButton,
+  onRequestChartLink,
   onFiltersChange,
   onPatchFieldFilter,
   onUpdateFieldFilters,
@@ -227,6 +234,7 @@ export function Toolbar({
 
   const showSelectionActions =
     canDelete || Boolean(lineageName) || Boolean(linkSourceName);
+  const linkActive = linkSourceName != null;
 
   const openAddMenu = () => {
     const anchor = addButtonRef.current;
@@ -242,6 +250,14 @@ export function Toolbar({
     top: number;
   } | null>(null);
   const lineageMenuRef = useRef<HTMLDivElement>(null);
+  const linkButtonRef = useRef<HTMLDivElement>(null);
+  const [linkMenuOpen, setLinkMenuOpen] = useState(false);
+  const [linkMenuPos, setLinkMenuPos] = useState<{
+    left: number;
+    top: number;
+  } | null>(null);
+  const linkMenuRef = useRef<HTMLDivElement>(null);
+  const linkMenuToggleRef = useRef<HTMLButtonElement>(null);
 
   const closeAddMenu = () => {
     setAddOpen(false);
@@ -260,10 +276,23 @@ export function Toolbar({
     setLineageMenuPos(null);
   };
 
+  const closeLinkMenu = () => {
+    setLinkMenuOpen(false);
+    setLinkMenuPos(null);
+  };
+
+  const openLinkMenu = () => {
+    const anchor = linkButtonRef.current;
+    if (!anchor) return;
+    setLinkMenuPos(anchorBelowRect(anchor));
+    setLinkMenuOpen(true);
+  };
+
   useEffect(() => {
     const onCloseMenus = () => {
       closeAddMenu();
       closeLineageMenu();
+      closeLinkMenu();
     };
     document.addEventListener("schedule-viewer:close-menus", onCloseMenus);
     return () => {
@@ -319,6 +348,45 @@ export function Toolbar({
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [lineageMenuOpen]);
+
+  useEffect(() => {
+    if (!linkMenuOpen) return;
+    const onPointerDown = (event: MouseEvent) => {
+      const target = event.target as Node;
+      if (
+        linkButtonRef.current?.contains(target) ||
+        linkMenuRef.current?.contains(target)
+      ) {
+        return;
+      }
+      closeLinkMenu();
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeLinkMenu();
+        linkMenuToggleRef.current?.focus();
+      }
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [linkMenuOpen]);
+
+  useEffect(() => {
+    if (!linkMenuOpen || !linkMenuRef.current) return;
+    focusMenuEdge(linkMenuRef.current, "first");
+  }, [linkMenuOpen, linkMenuPos]);
+
+  const linkMainLabel =
+    linkKind === "connection" && linkSourceName
+      ? `繋がり: ${linkSourceName}`
+      : linkSourceName
+        ? `線を引く: ${linkSourceName}`
+        : OPERATION_FORMAL.link;
 
   const searchValue =
     searchField === "name" ? filters.search : filters.noteSearch;
@@ -533,19 +601,79 @@ export function Toolbar({
           </div>
         ) : null}
       </div>
-      <button
-        type="button"
-        className={`lineage-btn${linkSourceName ? " active" : ""}`}
-        disabled={!linkSourceName && !canStartLink}
-        title={
-          linkSourceName
-            ? `${linkSourceName} から後続へ線を引いています。もう一度押すか、${linkKey} で中止`
-            : `${OPERATION_FORMAL.link}（${linkKey}）`
-        }
-        onClick={onToggleLink}
-      >
-        {linkSourceName ? `線を引く: ${linkSourceName}` : OPERATION_FORMAL.link}
-      </button>
+      <div className="add-split link-split" ref={linkButtonRef}>
+        <button
+          type="button"
+          className={`lineage-btn${linkActive ? " active" : ""}`}
+          disabled={!linkActive && !canStartLink}
+          title={
+            linkKind === "connection" && linkSourceName
+              ? `${linkSourceName} から繋がりを足しています。もう一度押すか、Esc で中止`
+              : linkSourceName
+                ? `${linkSourceName} から後続へ線を引いています。もう一度押すか、${linkKey} で中止`
+                : `${OPERATION_FORMAL.link}（${linkKey}）`
+          }
+          onClick={onLinkMainButton}
+        >
+          {linkMainLabel}
+        </button>
+        <button
+          ref={linkMenuToggleRef}
+          type="button"
+          className={`lineage-btn add-split-toggle${linkActive ? " active" : ""}`}
+          aria-expanded={linkMenuOpen}
+          aria-haspopup="menu"
+          aria-controls={linkMenuOpen ? "link-kind-menu" : undefined}
+          aria-label="線の種類"
+          title="線の種類"
+          disabled={!linkActive && !canStartLink}
+          onClick={() => (linkMenuOpen ? closeLinkMenu() : openLinkMenu())}
+        >
+          <ChevronDown size={16} aria-hidden="true" />
+        </button>
+        {linkMenuOpen && linkMenuPos ? (
+          <div
+            ref={linkMenuRef}
+            id="link-kind-menu"
+            className="app-menu-panel app-menu-panel--fixed add-split-menu"
+            style={{
+              left: linkMenuPos.left,
+              top: linkMenuPos.top,
+              transform: `translate(${menuViewportShift(
+                linkButtonRef.current!.getBoundingClientRect(),
+              ).x}px, ${menuViewportShift(linkButtonRef.current!.getBoundingClientRect()).y}px)`,
+            }}
+            role="menu"
+          >
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                closeLinkMenu();
+                linkMenuToggleRef.current?.focus();
+                onRequestChartLink("predecessor");
+              }}
+            >
+              <span>前後の線</span>
+              <span className="menu-shortcut">{linkKey}</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                closeLinkMenu();
+                linkMenuToggleRef.current?.focus();
+                onRequestChartLink("connection");
+              }}
+            >
+              <span>繋がり</span>
+              <span className="menu-shortcut">
+                {connectionLinkShortcutHint(commandKey)}
+              </span>
+            </button>
+          </div>
+        ) : null}
+      </div>
       <button
         type="button"
         className="toolbar-btn toolbar-btn-danger"

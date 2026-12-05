@@ -181,6 +181,7 @@ export const ScheduleFileFlowHarness = forwardRef<
     linkSourceId: null,
     startupSettled: scheduleFile.startupSettled,
     toggleLinkMode: () => {},
+    toggleConnectionLinkMode: () => {},
     openTaskNote: () => {},
     clearLinkMode: () => {},
     removePredecessorLink: () => {},
