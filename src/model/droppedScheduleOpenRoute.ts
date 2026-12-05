@@ -13,7 +13,7 @@ export type ExternalScheduleDropRoute =
   | { action: "openNewWindow" };
 
 /**
- * アイコンやショートカットへ落とした1件のパスを、どのウィンドウで開くか決める。
+ * アイコンやショートカットへドロップした1件のパスを、どのウィンドウで開くか決める。
  * `focusOrder` は末尾が新しい。
  */
 export function routeExternalScheduleDrop(

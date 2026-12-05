@@ -17,7 +17,7 @@
 | node:test | `npm test` の中の `node --test scripts/*.test.mjs` | `scripts/*.test.mjs`。操作マニュアルサイトは、同じページ内の `#見出し` をその HTML の見出し id と照合する |
 | Vitest（Node） | `npm test` | `src/**/*.test.ts`。環境は Node。先に検証器を生成する |
 | Vitest（jsdom） | `npm test` | `src/**/*.test.tsx`。jsdom と Testing Library。React コンポーネントの DOM 特性（Issue #490、C3 のあと） |
-| Rust | Linux では `xvfb-run -a cargo test --locked`（`src-tauri`） | `lib.rs`、`json_skills.rs`、MCP 関連のパスとフレーム検査、`tests/mcp_stdio_client.rs` の標準入出力と `--screen` CLI（GUI 不要）、`tests/mcp_running_app.rs` の起動中 GUI 向け MCP 統合試験（Vite 1420・`DISPLAY` 必須。Linux CI は xvfb。起動待ちは、前面の `current_schedule` にシードタスクが載り、開いている全窓が起動復旧を終える（`startupSettled=true`）まで） |
+| Rust | pull request の CI では `cargo test --locked --lib --test mcp_stdio_client`（`src-tauri`。Linux は xvfb 不要）。`tests/mcp_running_app.rs` の通過が期待できる試験は Release ワークフローで `cargo test --test mcp_running_app`（Issue #672）。`#[ignore]` 8 本は夜間の Browser regression ワークフローで `--ignored` を付けて回す。手元の Linux で当該ファイルを回すときは `xvfb-run -a` | `lib.rs`、`json_skills.rs`、MCP 関連のパスとフレーム検査、`tests/mcp_stdio_client.rs` の標準入出力と `--screen` CLI（GUI 不要）、`tests/mcp_running_app.rs` の起動中 GUI 向け MCP 統合試験（Vite 1420・`DISPLAY` 必須。起動待ちは、前面の `current_schedule` にシードタスクが載り、開いている全窓が起動復旧を終える（`startupSettled=true`）まで） |
 | ESLint | `npm run lint` | `src` と `scripts` の TypeScript。`dist`、`src-tauri`、`mockup`、`.cursor` は対象外。`src/model/**` と `src/hooks/**` には import 境界（Issue #490 PR 1）。警告の上限を超えると失敗する。上限は [package.json](../package.json) の `lint`（`--max-warnings`） |
 | MCP ツール名 | `npm run check:mcp-tool-names` | `mcpToolNames.ts` と `mcp_tool_names.rs` の集合が一致すること |
 | 操作の入口表（段階2） | `npm run check:operation-entries` | `operation-entries.md` 主表の各列とソースカタログ（`operationEntryCatalog.ts`）の機械照合。操作 ID のすべてに右クリック用ラベルがあること（P-CI-06） |
@@ -199,7 +199,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 
 | ワークフロー | きっかけ | 実行するもの |
 | --- | --- | --- |
-| `.github/workflows/ci.yml` | `develop`、`main` 向けの pull request | 変更パスがフロントなら `version:check`、`build`、`lint`、`check:mcp-tool-names`、`check:operation-entries`、`check:regression-coverage`、`check:madge-circular-baseline`（循環 import）、`test:ci`（閾値未満は失敗）、`check:architecture-warn`（jscpd。上限超過は警告）、`check:schedule`、`check:calendar`、`check:members`、`node --test scripts/how-to-citations.test.mjs`（生成前）、`build:validate-skill`、`git status --porcelain` で `how-to/manual/` が空であること、`npm audit --audit-level=high`、スキル同梱物と `how-to/manual/` の差分。Rust なら `npm ci` のあと `version:check`、Ubuntu と Windows で Clippy と `cargo test --locked`。操作マニュアルのサイト入力なら `npm ci` のあと `build:manual-site`、`node --test scripts/how-to-citations.test.mjs`（生成前）、`build:validate-skill`、`git status --porcelain` で `how-to/manual/` が空であること、マニュアル6ファイルと `how-to/manual/` の差分。エージェント向け文書だけ（フロント・Rust・`manual` と重ならないパス）なら `npm run check:agent-docs` と `node --test scripts/check-agent-docs.test.mjs`。最後に集約ジョブ `ci` が成功する |
+| `.github/workflows/ci.yml` | `develop`、`main` 向けの pull request | 変更パスがフロントなら `version:check`、`build`、`lint`、`check:mcp-tool-names`、`check:operation-entries`、`check:regression-coverage`、`check:madge-circular-baseline`（循環 import）、`test:ci`（閾値未満は失敗）、`check:architecture-warn`（jscpd。上限超過は警告）、`check:schedule`、`check:calendar`、`check:members`、`node --test scripts/how-to-citations.test.mjs`（生成前）、`build:validate-skill`、`git status --porcelain` で `how-to/manual/` が空であること、`npm audit --audit-level=moderate` の報告（失敗にしない）、`npm audit --audit-level=high`、スキル同梱物と `how-to/manual/` の差分。Rust なら `npm ci` のあと `version:check`、Ubuntu と Windows で Clippy と `cargo test --locked`、Ubuntu だけ `cargo audit` の報告（失敗にしない）。操作マニュアルのサイト入力なら `npm ci` のあと `build:manual-site`、`node --test scripts/how-to-citations.test.mjs`（生成前）、`build:validate-skill`、`git status --porcelain` で `how-to/manual/` が空であること、マニュアル6ファイルと `how-to/manual/` の差分。エージェント向け文書だけ（フロント・Rust・`manual` と重ならないパス）なら `npm run check:agent-docs` と `node --test scripts/check-agent-docs.test.mjs`。最後に集約ジョブ `ci` が成功する |
 | `.github/workflows/pages.yml` | `main` への push（操作マニュアルとサイトビルドの入力）または `workflow_dispatch` | `npm ci` のあと `build:manual-site` を GitHub Pages へ公開する |
 | `.github/workflows/release.yml` | `main` または `release/**` への push | 版、ブランチ、タグの検査のあと、環境 `release` の承認のあと、更新用署名付きの Ubuntu deb と Apple Silicon の dmg を GitHub Release へ出す。安定版では Windows が署名しない MSIX を Microsoft Store（`9PP41TRJ8ZT8`）へ提出する。Pre-release では Windows NSIS と `schedule-viewer-codesign.cer` と `latest-windows-x86_64.json` を出す。`latest-linux-x86_64.json`、`latest-darwin-aarch64.json` と、安定版では `linux-x86_64` と `darwin-aarch64` の `latest.json`、Pre-release では `windows-x86_64` も含む `latest.json`、`SHA256SUMS` を載せる。Pre-release では Latest を付けず `updater-X` も更新しない。安定版の `checksums` は deb と dmg の成功を待ち、Store 提出の成否では止まらない。`main` は安定版で CHANGELOG から本文を組み立てる。安定版ではビルド前に GitHub Release を作り、`checksums` が `updater-X` を更新し、より大きいメジャーが無いときだけ Latest を付ける。`release/X.Y.Z` は Pre-release で、アルファまたはベータに応じた短い確認用の本文 |
 
@@ -594,7 +594,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `parses stored preferences` | EXPORT-01, EXPORT-05 |
 | 同上 | `defaults field columns to off`、`inserts enabled field columns before note`、`disambiguates duplicate names only among enabled field columns` | EXPORT-01, EXPORT-05 |
 | `exportExcel.test.ts` | `leaves field columns off by default`、`formats enabled field columns before note` | EXPORT-05 |
-| `exportExcel.test.ts` | `puts ISO start and end dates with year in the excel payload` | EXPORT-05 |
+| `exportExcel.test.ts` | `lists date column indices and keeps iso values for excel date cells` | EXPORT-05 |
 | `exportExcel.test.ts` | `refuses export when visible rows exceed 10000` | TC-EXPORT-03 |
 | `exportExcel.test.ts` | `puts the smoke task name, start date, and Japanese text in the excel payload` | RG-F5-2 |
 | `exportHtml.test.ts` | `refuses export when visible rows exceed 10000` | TC-EXPORT-03 |
@@ -1148,6 +1148,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `file_action html export rejects excelColumns without calling runExport` | MCP-01, EXPORT-05 |
 | `explainView.test.ts` | `parseExplainView_acceptsTaskIdsAndCollapse`、`parseExplainView_rejectsEmptyTaskIds`、`parseExplainView_rejectsUnknownTaskId`、`parseExplainView_rejectsUnknownCollapseId`、`parseExplainView_rejectsTagsAndColorId`、`parseExplainView_rejectsClearWithOtherFields`、`parseExplainView_rejectsEmptyRequest`、`parseExplainView_clearWhenInactive`、`applyExplainView_clearsSelectionWhenTaskIdsChange`、`applyExplainView_keepsSelectionForCollapseOnly`、`composeDisplayedCollapse_usesOverrideOrUserSet`、`composeDisplayedRows_replaceKeepsTaskOutsideUserFilter`、`explanationRead_includesTaskIdsAndBaseCollapsed` | VIEW-16, MCP-01 |
 | `screenContext.test.ts` | `includes view.explanation when explanation view is active`、`omits view.explanation when explanation is inactive`、`includes view.explanation milestoneGroupIds and milestoneIds` | VIEW-16, MCP-01 |
+| `screenContext.test.ts` | `lists only milestones whose vertical guide line is on`、`uses an empty milestoneGuideLines array when every line is off`、`omits guide line ids that are not in the document`、`sets drawn false when the milestone is on but not in the band`、`puts milestoneGuideLines on the three read payloads and not on schedule diff` | MCP-01 |
+| `mcpScreenBridgeSnap.test.ts` | `picks view fields required for read tools`（`milestoneGuideLineIds` と `milestoneGuideCenterYById`） | MCP-01 |
 | `explainView.test.ts` | `parseExplainView_acceptsMilestoneGroupIds`、`parseExplainView_rejectsHiddenMilestoneGroup`、`parseExplainView_rejectsMilestoneNotInGroupFilter`、`parseExplainView_rejectsMilestoneOutsideFilteredGroup`、`resolveExplanationMilestoneBand_hidesEmptyGroupsWhenStarOnly` | VIEW-16, MCP-01 |
 | `explainOverlayLayout.test.ts` | `buildExplanationOverlayGeometry_clipsTaskBarToDate`、`buildExplanationOverlayGeometry_keepsHoleRectWithCustomColor`、`buildExplanationOverlayGeometry_coloredHoleMatchesRenderer`（pxPerDay 8/40、rowHeight 26/32）、`layoutExplanationBalloon_headerStaysWithinHeaderTop`、`buildExplanationOverlayGeometry_placesMilestoneMarkBalloonInBand`、`milestoneMarkBalloon_staysInVisibleOverlayAndPointsFromBelow`、`milestoneMarkBalloon_visibleInMultiRowBand`、`layoutExplanationBalloon_prefersAboveWhenClear`、`layoutExplanationBalloon_avoidsUpperBarLabel`、`planExplanationOverlayScroll_dateOnlyAdjustsHorizontal`、`planExplanationOverlayScroll_firstMarkUsesTaskDate`、`explanationMarkVisibleInViewport_trueWhenScrolledIntoView` | VIEW-16, MCP-01 |
 | `explainOverlay.test.ts` | `parseExplainOverlay_acceptsMarkColorHex`、`parseExplainOverlay_rejectsInvalidMarkColor`、`parseExplainOverlay_omitsColorWhenNotSet`、`buildMcpExplanationOverlay_returnsColorWhenSet`、`buildMcpExplanationOverlay_omitsColorWhenNotSet`（ほか VIEW-16 関連） | VIEW-16, MCP-01 |
@@ -1357,6 +1359,58 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `workspacePath.test.ts` | 相対パスの受理と拒否 | FILE-10 |
 | `workspaceJson.test.ts` | 開き分けと検証、末尾区切りの拒否 | FILE-10 |
 | `workspace::export_tests`（Rust） | 空でないフォルダの拒否、シンボリックリンク、部分書き出し後の文言、拡張ファイル名の重複回避 | FILE-11 |
+| `workspacePath.test.ts` | `relativePathBetweenFiles stays in the same folder` | FILE-12 |
+| 同上 | `relativePathBetweenFiles uses parent segments` | FILE-12 |
+| 同上 | `relativePathBetweenFiles returns null across Windows drives` | FILE-12 |
+| 同上 | `relativePathBetweenFiles returns null across UNC shares` | FILE-12 |
+| 同上 | `relativePathBetweenFiles ignores drive-letter case` | FILE-12 |
+| 同上 | `relativePathBetweenFiles keeps case on a case-sensitive path` | FILE-12 |
+| 同上 | `relativePathBetweenFiles round-trips through resolveWorkspaceRelativePath` | FILE-12 |
+| 同上 | `workspaceSaveDefaultSuggestedName falls back when not bound` | FILE-12 |
+| 同上 | `workspaceSaveDefaultSuggestedName reuses the bound workspace file name` | FILE-12 |
+| 同上 | `workspaceSaveDefaultDirectory prefers the bound workspace parent` | FILE-12 |
+| 同上 | `workspaceSaveDefaultDirectory uses the open schedule parent when unbound` | FILE-12 |
+| `collectWorkspaceSaveSlots.test.ts` | `returns omit slots in the browser without a workspace binding` | FILE-12 |
+| 同上 | `maps a bound window to on-disk catalog paths` | FILE-12 |
+| 同上 | `marks unreadable catalogs when the binding failed to load` | FILE-12 |
+| 同上 | `reads app-data catalogs in Tauri without a binding` | FILE-12 |
+| `workspaceSaveAppData.test.ts` | `forwards the save dialog arguments to Tauri` | FILE-12 |
+| 同上 | `writes the workspace document and catalog copies through Tauri` | FILE-12 |
+| `workspaceSave.test.ts` | `omits unset catalogs and keeps schema key order` | FILE-12 |
+| 同上 | `writes workspace JSON keys in schema order` | FILE-12 |
+| 同上 | `copies app-data catalogs to fixed sibling names` | FILE-12 |
+| 同上 | `points at files the bound window already uses and does not copy` | FILE-12 |
+| 同上 | `refuses a sample schedule before any file list is built` | FILE-12 |
+| 同上 | `refuses a dirty schedule before any file list is built` | FILE-12 |
+| 同上 | `refuses a catalog draft before any file list is built` | FILE-12 |
+| 同上 | `names catalog roles on drive mismatch` | FILE-12 |
+| 同上 | `lists fixed sibling catalog file names` | FILE-12 |
+| 同上 | `siblingAbsolutePathForWorkspace places copies beside the workspace file` | FILE-12 |
+| 同上 | `refuses an unreadable catalog before planning copies` | FILE-12 |
+| 同上 | `refuses a members file on another drive` | FILE-12 |
+| 同上 | `refuses a different drive and names the role` | FILE-12 |
+| 同上 | `refuses a schedule target` | FILE-12 |
+| 同上 | `refuses a sibling whose bytes differ and names the file` | FILE-12 |
+| 同上 | `reuses a sibling whose bytes match` | FILE-12 |
+| 同上 | `refuses when the workspace name collides with a sibling copy` | FILE-12 |
+| 同上 | `refuses when a field-extension copy name matches the workspace file` | FILE-12 |
+| 同上 | `refuses when a catalog copy targets the open schedule path` | FILE-12 |
+| 同上 | `refuses when the workspace target cannot be read` | FILE-12 |
+| 同上 | `refuses when a sibling cannot be read` | FILE-12 |
+| `browserDesktopChrome.dom.test.tsx` | `omits 設定ファイルを保存 from the browser menu and palette` | FILE-12 |
+| 同上 | `shows 設定ファイルを保存 after 別名保存 on the desktop menu` | FILE-12 |
+| 同上 | `disables 設定ファイルを保存 while file actions are locked` | FILE-12 |
+| `mcpActionExecutor.file.test.ts` | `TC-MCP-425j: file_action saveWorkspace without a path writes nothing` | MCP-01, FILE-12 |
+| 同上 | `TC-MCP-425k: file_action saveWorkspace while the schedule is dirty writes nothing` | MCP-01, FILE-12 |
+| 同上 | `TC-MCP-425l: file_action saveWorkspace with a relative path writes nothing` | MCP-01, FILE-12 |
+| `file_dialog_filters.rs` | `workspace_save_filters_are_json_only` | FILE-12 |
+| `workspace.rs` | `save_workspace_at_path_refuses_the_open_schedule_path` | FILE-12 |
+| 同上 | `save_workspace_at_path_refuses_a_schedule_json_target` | FILE-12 |
+| 同上 | `save_workspace_at_path_refuses_a_symlink_parent` | FILE-12 |
+| 同上 | `save_workspace_at_path_refuses_copy_on_schedule_path` | FILE-12 |
+| 同上 | `save_workspace_at_path_preflight_symlink_skips_all_writes` | FILE-12 |
+| 同上 | `save_workspace_at_path_leaves_a_broken_symlink_in_place` | FILE-12 |
+| 同上 | `save_workspace_at_path_keeps_written_copies_when_a_later_write_fails` | FILE-12 |
 | `droppedScheduleOpenRoute.test.ts` | `routeExternalWorkspaceDrop` | FILE-10, WIN-04 |
 | `commandPalette.test.ts` | `inserts recent files after open on desktop` など | FILE-09, NAV-07 |
 | `recent_files.rs` | `writes_only_when_expected_matches` など | FILE-09 |
@@ -1698,7 +1752,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `sanitize_catalog_id_rejects_empty_without_period` | 空のカタログ名（句点なし） | SET-02, SET-08, SET-09 |
 | `sanitize_catalog_id_rejects_path_separators` | `/` `\` を含むカタログ名 | SET-02, SET-08, SET-09 |
 | `export_xlsx::write_excel_bytes_produces_xlsx` | xlsx の先頭が ZIP である | EXPORT-05 |
-| 同上 | `start_end_columns_include_year_in_xlsx` | 左の開始・終了セルに年付きの日付文字列がある | EXPORT-05, RG-F5-2 |
+| 同上 | `excel_start_end_and_field_dates_are_numeric_cells` / `excel_date_boundary_1900_03_01_is_numeric_0228_is_text` / `excel_pre_1900_and_unparseable_dates_stay_as_text` / `excel_empty_date_cells_stay_empty` / `excel_trimmed_iso_date_becomes_numeric_cell` / `excel_non_date_field_columns_stay_string_next_to_date_cells` / `excel_date_column_indices_shift_when_assignee_column_hidden` | 左の開始・終了・日付型追加項目が Excel の日付セル（`yyyy-mm-dd`）。`1900-03-01` より前は文字列。読み取れない値は元の文字列 | EXPORT-05, RG-F5-2 |
 | 同上 | `screen_gridlines_are_off` | シートの `showGridLines` が 0 である | EXPORT-05 |
 | 同上 | `shape_pixel_dimensions_clamps_thin_lines` | EXPORT-05 |
 | 同上 | `thin_shape_in_xlsx_is_not_default_textbox_size` | 実ブックのバー図形が 5×40px の EMU で、192×120 既定にならない | EXPORT-05 |
@@ -1856,7 +1910,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `jsonSkills.test.ts` | `defaultJsonSkillToolSelection` and `hasJsonSkillToolSelection` | SET-05, MCP-02 |
 | `install_does_not_write_through_tool_dir_symlink`（`read_screen_skill.rs`） | `.cursor` がシンボリックリンクなら置かない | MCP-02 |
 | `mcp_stdio_mode_requires_only_flag` | 引数が `--mcp` だけのとき MCP 起動になる | MCP-01 |
-| `tools_list_exposes_screen_tools` | `tools/list` が `open_windows`、読み取り 6 ツール（省略できる `window`）、`current_schedule`、`replace_schedule` を返し、`screen_context` が無い。`selected_tasks` は1件でも配列で、選択数が不明なときはこちらを使うと説明し、`selected_task` は不明なとき `selected_tasks` を使うと説明する。読み取り 7 ツールの説明末尾に「判断の手順は schedule-talk スキルにある。」がある。`replace_schedule` の説明にはその一文が無い。`edit_plan` と `replace_schedule` の説明に、タスクが2件以上変わった成功のあと LLM が `explain_view` と `explain_overlay` の両方で示しチャットでも説明する旨がある。`consultation-flow.md` に「計画を変えたあとの説明」があり、2件以上のとき `explain_overlay`（`summary` と `marks` の `kind: change` など）を必須とする旨、パス無しの差分と削除 id を `explain_view` に渡さない旨がある。`read-screen` スキルに手順の重複が無い。`point-by-appearance.md` に見た目で指す条件の連続した文があり、それらの文は MCP の説明と `read-screen` スキルに無い。「色を選ぶ材料は description」は `screen-judgment.md` にあり `read-screen` に無い（MCP の `selected_task` 等の説明には従来どおりある）。読み取り 3 ツールの説明に `view`、折りたたみでタスクを減らさない旨、自動表示サイズの effective、システム配色の effective、ステータス色を id の材料にしない旨がある。`replace_schedule` の説明に繋がりの規則（`predecessors とは別`、`繋がりの話でない更新では`、`残ったタスク同士はつなぎ直さない` など）がある。`current_schedule` の説明に `connections` と、タスク読み取りには載らない旨がある | MCP-01 |
+| `tools_list_exposes_screen_tools` | `tools/list` が `open_windows`、読み取り 6 ツール（省略できる `window`）、`current_schedule`、`replace_schedule` を返し、`screen_context` が無い。`selected_tasks` は1件でも配列で、選択数が不明なときはこちらを使うと説明し、`selected_task` は不明なとき `selected_tasks` を使うと説明する。読み取り 7 ツールの説明末尾に「判断の手順は schedule-talk スキルにある。」がある。`replace_schedule` の説明にはその一文が無い。`edit_plan` と `replace_schedule` の説明に、タスクが2件以上変わった成功のあと LLM が `explain_view` と `explain_overlay` の両方で示しチャットでも説明する旨がある。`consultation-flow.md` に「計画を変えたあとの説明」があり、2件以上のとき `explain_overlay`（`summary` と `marks` の `kind: change` など）を必須とする旨、パス無しの差分と削除 id を `explain_view` に渡さない旨がある。`read-screen` スキルに手順の重複が無い。`point-by-appearance.md` に見た目で指す条件の連続した文があり、それらの文は MCP の説明と `read-screen` スキルに無い。「色を選ぶ材料は description」は `screen-judgment.md` にあり `read-screen` に無い（MCP の `selected_task` 等の説明には従来どおりある）。読み取り 3 ツールの説明に `view`、`view.milestoneGuideLines`、折りたたみでタスクを減らさない旨、自動表示サイズの effective、システム配色の effective、ステータス色を id の材料にしない旨がある。`set_view` の説明に `milestoneGuideLines` が無い。`point-by-appearance.md` に縦点線の読み方がある。`replace_schedule` の説明に繋がりの規則（`predecessors とは別`、`繋がりの話でない更新では`、`残ったタスク同士はつなぎ直さない` など）がある。`current_schedule` の説明に `connections` と、タスク読み取りには載らない旨がある | MCP-01 |
 | `build_mcp_open_windows_orders_live_and_sets_front`（`window_session.rs`） | 生きているラベルだけを記録順に並べ、`file`・`folder`・`front` を付け、絶対パスを含めない | MCP-01 |
 | `build_mcp_open_windows_omits_home_path_segments`（`window_session.rs`） | ホーム配下のパスでも `file`・`folder` は末尾と親だけ。JSON に `/Users` などを含めない | MCP-01 |
 | `resolve_mcp_label_with_override_absent_matches_front_resolution`（`window_session.rs`） | `window` 省略時の送り先は `resolve_mcp_screen_window_label` と同じ | MCP-01 |

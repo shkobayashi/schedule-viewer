@@ -25,6 +25,11 @@ import {
   DISK_HASH_MISMATCH,
   resolveScheduleComparisonPath,
 } from "../model/scheduleFile";
+import { isAbsoluteFilesystemPath } from "../model/workspacePath";
+import {
+  assessWorkspaceSaveReady,
+  WORKSPACE_SAVE_MCP_PATH_ABSOLUTE,
+} from "../model/workspaceSave";
 import { assessHierarchySave } from "../model/hierarchyLevelEdit";
 import {
   assessFieldValuesConformanceSave,
@@ -40,7 +45,10 @@ import {
 } from "../model/excelExportColumns";
 import { installJsonSkills, uninstallJsonSkills } from "../model/jsonSkills";
 import { writeAutoUpdateEnabled } from "../model/autoUpdate";
-import type { ReplaceScheduleDocumentResult } from "../model/replaceSchedule";
+import {
+  editPlanDocumentRejectMessage,
+  type ReplaceScheduleDocumentResult,
+} from "../model/replaceSchedule";
 import type { ExplanationOverlayState } from "../model/explainOverlay";
 import { loadScheduleDiffText } from "../model/scheduleDiffLoad";
 import { capReplaceScheduleDiffText } from "../model/replaceSchedule";
@@ -103,6 +111,7 @@ export type UseMcpActionExecutorInput = {
   statusCatalogSave: (envelope: McpActionEnvelope) => Promise<McpActionResult>;
   fieldCatalogSave: (envelope: McpActionEnvelope) => Promise<McpActionResult>;
   exportWorkspaceToFolder: (folder: string) => Promise<McpActionResult>;
+  saveWorkspaceAtPath?: (path: string) => Promise<McpActionResult>;
   mcpUiBlocking: () => boolean;
 };
 
@@ -157,7 +166,10 @@ export function useMcpActionExecutor(
       applyEditPlan: async (document, movedTo) => {
         const replaceResult = input.replaceScheduleDocument(document);
         if (replaceResult.outcome === "rejected") {
-          return { ok: false, message: "画面の操作が途中なので、実行できません。" };
+          return {
+            ok: false,
+            message: editPlanDocumentRejectMessage(),
+          };
         }
         if (replaceResult.outcome === "unchanged") {
           return { ok: true, text: "計画は変わりませんでした。" };
@@ -293,6 +305,32 @@ export function useMcpActionExecutor(
             return { ok: false, message: "exportWorkspace の folder が要ります。" };
           }
           return input.exportWorkspaceToFolder(envelope.folder);
+        }
+        if (action === "saveWorkspace") {
+          if (typeof envelope.path !== "string" || envelope.path.length === 0) {
+            return {
+              ok: false,
+              message: "saveWorkspace の path が要ります。",
+            };
+          }
+          if (!isAbsoluteFilesystemPath(envelope.path)) {
+            return { ok: false, message: WORKSPACE_SAVE_MCP_PATH_ABSOLUTE };
+          }
+          if (!input.saveWorkspaceAtPath) {
+            return { ok: false, message: "設定ファイルを保存できません。" };
+          }
+          const schedulePath = input.getScheduleFilePath();
+          const ready = assessWorkspaceSaveReady({
+            filePath: schedulePath,
+            isDirty: input.getIsDirty(),
+            statusTag:
+              schedulePath == null && !input.getIsDirty() ? "sample" : "saved",
+            catalogDraftOpen: false,
+          });
+          if (!ready.ok) {
+            return { ok: false, message: ready.message };
+          }
+          return input.saveWorkspaceAtPath(envelope.path);
         }
         return { ok: false, message: "file_action の action が正しくありません。" };
       },

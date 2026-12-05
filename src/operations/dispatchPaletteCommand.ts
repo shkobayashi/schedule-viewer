@@ -13,6 +13,7 @@ export type FileMenuDispatchHandlers = {
   onSaveAs: () => void;
   onExportHtml: () => void;
   onExportWorkspace?: () => void;
+  onSaveWorkspace?: () => void;
   onShowJson: () => void;
   onShowDiff: () => void;
   onCopyDiff: () => void;
@@ -67,6 +68,9 @@ export function dispatchSharedFileMenuAction(
       break;
     case "saveAs":
       handlers.onSaveAs();
+      break;
+    case "saveWorkspace":
+      handlers.onSaveWorkspace?.();
       break;
     case "exportHtml":
       handlers.onExportHtml();
@@ -147,6 +151,9 @@ export function dispatchPaletteCommandId(
       break;
     case "saveAs":
       handlers.onSaveAs();
+      break;
+    case "saveWorkspace":
+      handlers.onSaveWorkspace?.();
       break;
     case "find":
       handlers.onFocusSearch();
@@ -249,6 +256,7 @@ export const PALETTE_TO_FILE_MENU: Partial<
   openNewWindow: "openNewWindow",
   save: "save",
   saveAs: "saveAs",
+  saveWorkspace: "saveWorkspace",
   export: "exportHtml",
   showJson: "showJson",
   showDiff: "showDiff",

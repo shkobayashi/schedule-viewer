@@ -8,4 +8,6 @@ commands.allow = [
   "read_json_file_limited",
   "export_workspace_bundle",
   "export_workspace_bundle_at_folder",
+  "pick_workspace_save_path",
+  "save_workspace_at_path",
 ]

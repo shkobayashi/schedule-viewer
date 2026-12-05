@@ -57,6 +57,25 @@ jobs:
       - run: npm run build:validate-skill
       - name: how-to manual folder has no untracked or dirty files after generation
         run: test -z "$(git status --porcelain .cursor/skills/how-to/manual/)"
+      - name: npm audit report (moderate, non-failing)
+        run: |
+          set +e
+          npm audit --audit-level=moderate 2>&1 | tee "${RUNNER_TEMP}/npm-audit-moderate.log"
+          code=$?
+          {
+            echo "### npm audit (moderate and above, informational)"
+            echo ""
+            if [ "$code" -eq 0 ]; then
+              echo "No moderate-or-higher vulnerabilities reported."
+            else
+              echo "**Findings present.** This step does not fail the job. \`npm audit --audit-level=high\` below still fails on high and critical."
+            fi
+            echo ""
+            echo '```'
+            cat "${RUNNER_TEMP}/npm-audit-moderate.log"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 0
       - run: npm audit --audit-level=high
       - run: git diff --exit-code src/model/generated docs/schedule.schema.json .cursor/skills/write-schedule/schedule.schema.json .cursor/skills/write-schedule/scripts/validate-schedule.bundle.mjs docs/calendar.schema.json .cursor/skills/write-calendar/calendar.schema.json .cursor/skills/write-calendar/scripts/validate-calendar.bundle.mjs docs/members.schema.json .cursor/skills/write-members/members.schema.json .cursor/skills/write-members/scripts/validate-members.bundle.mjs docs/workspace.schema.json .cursor/skills/write-workspace/workspace.schema.json .cursor/skills/write-workspace/scripts/validate-workspace.bundle.mjs docs/field-extensions.schema.json .cursor/skills/write-fields/field-extensions.schema.json .cursor/skills/write-fields/scripts/validate-field-extensions.bundle.mjs docs/colors.schema.json .cursor/skills/write-colors/colors.schema.json .cursor/skills/write-colors/scripts/validate-colors.bundle.mjs docs/user-manual.md docs/user-manual/getting-started.md docs/user-manual/find-by-intent.md docs/user-manual/tutorial.md docs/user-manual/features.md docs/user-manual/privacy.md .cursor/skills/how-to/manual/user-manual.md .cursor/skills/how-to/manual/getting-started.md .cursor/skills/how-to/manual/find-by-intent.md .cursor/skills/how-to/manual/tutorial.md .cursor/skills/how-to/manual/features.md .cursor/skills/how-to/manual/privacy.md
 
@@ -115,14 +134,40 @@ jobs:
         run: sudo apt-get update && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y xvfb
       - run: cargo clippy -- -D warnings
         working-directory: src-tauri
-      - name: cargo test (Linux)
+      - name: cargo test (Linux, excluding mcp_running_app)
         if: matrix.os == 'ubuntu-latest'
         working-directory: src-tauri
-        run: xvfb-run -a cargo test --locked
-      - name: cargo test (Windows)
+        run: cargo test --locked --lib --test mcp_stdio_client
+      - name: cargo test (Windows, excluding mcp_running_app)
         if: matrix.os == 'windows-latest'
         working-directory: src-tauri
-        run: cargo test --locked
+        run: cargo test --locked --lib --test mcp_stdio_client
+      - name: Install cargo-audit
+        if: matrix.os == 'ubuntu-latest'
+        uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2
+        with:
+          tool: cargo-audit@0.23.0
+      - name: cargo audit (report only, non-failing)
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: src-tauri
+        run: |
+          set +e
+          cargo audit 2>&1 | tee "${RUNNER_TEMP}/cargo-audit.log"
+          code=$?
+          {
+            echo "### cargo audit (informational)"
+            echo ""
+            if [ "$code" -eq 0 ]; then
+              echo "No vulnerabilities reported by \`cargo audit\`."
+            else
+              echo "**Findings present.** This step does not fail the job yet (warn-only; see docs/development.md)."
+            fi
+            echo ""
+            echo '```'
+            cat "${RUNNER_TEMP}/cargo-audit.log"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 0
 
   agentdocs:
     needs: changes

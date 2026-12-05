@@ -183,10 +183,12 @@ export async function openSettingsSection(section: string) {
   openMenu();
   const menus = await screen.findAllByRole("menu");
   const menu = menus[menus.length - 1]!;
-  const settingsItems = within(menu)
+  const settingsItem = within(menu)
     .getAllByRole("menuitem")
-    .filter((item) => item.textContent?.includes("設定"));
-  const settingsItem = settingsItems[0];
+    .find((item) => {
+      const text = item.textContent?.replace(/\s+/g, "") ?? "";
+      return text === "設定" || text.startsWith("設定⌘") || text.startsWith("設定Ctrl");
+    });
   if (!settingsItem) throw new Error("設定メニューが見つかりません");
   fireEvent.click(settingsItem);
   await flushMicrotasks(20);

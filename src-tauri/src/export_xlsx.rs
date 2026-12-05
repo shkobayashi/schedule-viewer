@@ -1,5 +1,5 @@
 use rust_xlsxwriter::{
-    Color, Format, FormatBorder, ObjectMovement, Shape, ShapeFont, ShapeFormat,
+    Color, ExcelDateTime, Format, FormatBorder, ObjectMovement, Shape, ShapeFont, ShapeFormat,
     ShapePatternFill, ShapePatternFillType, ShapeSolidFill, Workbook, Worksheet, XlsxError,
 };
 use serde::Deserialize;
@@ -155,6 +155,44 @@ pub struct ExcelExportPayload {
     pub date_column_width_px: u32,
     pub body_row_height_px: u32,
     pub header_row_height_px: u32,
+    #[serde(default)]
+    pub date_column_indices: Vec<u32>,
+    #[serde(default = "default_date_left_column_width")]
+    pub date_left_column_width: f64,
+}
+
+fn default_date_left_column_width() -> f64 {
+    13.0
+}
+
+const EXCEL_EXPORT_MIN_DATE: (u16, u8, u8) = (1900, 3, 1);
+const EXCEL_DATE_NUM_FORMAT: &str = "yyyy-mm-dd";
+
+fn is_strict_iso_date(value: &str) -> bool {
+    if value.len() != 10 || !value.is_ascii() {
+        return false;
+    }
+    let bytes = value.as_bytes();
+    if bytes[4] != b'-' || bytes[7] != b'-' {
+        return false;
+    }
+    bytes[..4].iter().all(|b| b.is_ascii_digit())
+        && bytes[5..7].iter().all(|b| b.is_ascii_digit())
+        && bytes[8..10].iter().all(|b| b.is_ascii_digit())
+}
+
+fn parse_excel_export_date(value: &str) -> Option<ExcelDateTime> {
+    let trimmed = value.trim();
+    if trimmed.is_empty() || !is_strict_iso_date(trimmed) {
+        return None;
+    }
+    let year: u16 = trimmed.get(..4)?.parse().ok()?;
+    let month: u8 = trimmed.get(5..7)?.parse().ok()?;
+    let day: u8 = trimmed.get(8..10)?.parse().ok()?;
+    if (year, month, day) < EXCEL_EXPORT_MIN_DATE {
+        return None;
+    }
+    ExcelDateTime::from_ymd(year, month, day).ok()
 }
 
 /// `rust_xlsxwriter` は 5px 未満の幅・高さを無視し、既定の 192×120 になる。
@@ -231,7 +269,7 @@ pub fn write_excel_bytes(payload: &ExcelExportPayload) -> Result<Vec<u8>, String
     let overdue = parse_color(&payload.overdue_name_rgb);
     let note_wrap = payload.note_wrap_column_index;
     let todos_wrap = payload.todos_wrap_column_index;
-    let date_col_width = payload.date_column_width_px.max(1);
+    let timeline_col_width_px = payload.date_column_width_px.max(1);
     let last_col = if left_count + date_count == 0 {
         0u16
     } else {
@@ -246,14 +284,22 @@ pub fn write_excel_bytes(payload: &ExcelExportPayload) -> Result<Vec<u8>, String
     worksheet
         .set_column_width(0, 28.0)
         .map_err(|e| e.to_string())?;
+    let left_date_col_width = payload.date_left_column_width.max(10.0);
+    let date_cols: std::collections::HashSet<u32> =
+        payload.date_column_indices.iter().copied().collect();
     for col in 1..left_count {
+        let width = if date_cols.contains(&(col as u32)) {
+            left_date_col_width
+        } else {
+            12.0
+        };
         worksheet
-            .set_column_width(col as u16, 12.0)
+            .set_column_width(col as u16, width)
             .map_err(|e| e.to_string())?;
     }
     for col in 0..date_count {
         worksheet
-            .set_column_width_pixels((left_count + col) as u16, date_col_width)
+            .set_column_width_pixels((left_count + col) as u16, timeline_col_width_px)
             .map_err(|e| e.to_string())?;
     }
 
@@ -353,9 +399,31 @@ pub fn write_excel_bytes(payload: &ExcelExportPayload) -> Result<Vec<u8>, String
             if note_wrap == Some(col as u32) || todos_wrap == Some(col as u32) {
                 format = format.set_text_wrap();
             }
-            worksheet
-                .write_string_with_format(row, col as u16, value, &format)
-                .map_err(|e| e.to_string())?;
+            let is_date_col = date_cols.contains(&(col as u32));
+            if value.is_empty() {
+                worksheet
+                    .write_string_with_format(row, col as u16, value, &format)
+                    .map_err(|e| e.to_string())?;
+            } else if is_date_col {
+                match parse_excel_export_date(value) {
+                    Some(datetime) => {
+                        let mut date_format = format;
+                        date_format = date_format.set_num_format(EXCEL_DATE_NUM_FORMAT);
+                        worksheet
+                            .write_datetime_with_format(row, col as u16, datetime, &date_format)
+                            .map_err(|e| e.to_string())?;
+                    }
+                    None => {
+                        worksheet
+                            .write_string_with_format(row, col as u16, value, &format)
+                            .map_err(|e| e.to_string())?;
+                    }
+                }
+            } else {
+                worksheet
+                    .write_string_with_format(row, col as u16, value, &format)
+                    .map_err(|e| e.to_string())?;
+            }
         }
         for (index, column) in payload.date_columns.iter().enumerate() {
             let col = left_count + index;
@@ -490,11 +558,13 @@ mod tests {
     use super::*;
     use crate::excel_book::{
         anchor_block_xml, anchor_from_inner, anchor_to_inner, bar_anchor_blocks,
-        connector_anchor_blocks, connector_end_cxn_idx, connector_flip_h_v,
+        cell_style_index, connector_anchor_blocks, connector_end_cxn_idx, connector_flip_h_v,
         connector_st_cxn_idx, drawing_xml, emu, line_anchor_blocks, milestone_merge_refs,
-        parse_ext_cx_cy, parse_two_cell_anchors, read_zip_entry, sheet_xml,
-        workbook_contains_text,
+        num_format_code_for_style_index, parse_ext_cx_cy, parse_two_cell_anchors, read_zip_entry,
+        resolved_sheet_cell, sheet_column_width, sheet_xml, styles_contains_num_format,
+        workbook_contains_text, SheetCellValue,
     };
+    use rust_xlsxwriter::ExcelDateTime;
     use crate::excel_drawing_patch::connector_snap_bounds_from_bar_blocks;
 
     fn minimal_payload() -> ExcelExportPayload {
@@ -562,6 +632,8 @@ mod tests {
             date_column_width_px: 48,
             body_row_height_px: 22,
             header_row_height_px: 22,
+            date_column_indices: vec![1, 2],
+            date_left_column_width: 13.0,
         }
     }
 
@@ -573,18 +645,232 @@ mod tests {
         assert_eq!(bytes[1], 0x4b);
     }
 
+    fn excel_serial(y: u16, m: u8, d: u8) -> f64 {
+        ExcelDateTime::from_ymd(y, m, d)
+            .expect("valid date")
+            .to_excel()
+    }
+
+    fn assert_date_cell_has_yyyy_mm_dd_format(bytes: &[u8], row: u32, col: u32) {
+        let style = cell_style_index(bytes, row, col).expect("date cell style index");
+        let format = num_format_code_for_style_index(bytes, style)
+            .unwrap_or_else(|| panic!("numFmt for style {style}"));
+        assert_eq!(format, "yyyy-mm-dd");
+    }
+
+    fn expected_left_date_column_width(bytes: &[u8]) -> f64 {
+        sheet_column_width(&sheet_xml(bytes), 1)
+            .expect("start date column width in sheet")
+    }
+
     #[test]
-    fn start_end_columns_include_year_in_xlsx() {
+    fn excel_start_end_and_field_dates_are_numeric_cells() {
+        let mut payload = minimal_payload();
+        payload.left_headers = vec![
+            "名前".into(),
+            "開始".into(),
+            "終了".into(),
+            "確認日".into(),
+            "ノート".into(),
+        ];
+        payload.rows[0].cells = vec![
+            "Task".into(),
+            "2026-01-01".into(),
+            "2026-04-01".into(),
+            "2026-03-01".into(),
+            "".into(),
+        ];
+        payload.date_column_indices = vec![1, 2, 3];
+        payload.note_wrap_column_index = Some(4);
+        assert_eq!(payload.date_left_column_width, 13.0);
+        let bytes = write_excel_bytes(&payload).expect("write");
+        assert!(styles_contains_num_format(&bytes, "yyyy-mm-dd"));
+        let row = 2u32;
+        match resolved_sheet_cell(&bytes, row, 1) {
+            SheetCellValue::Number(n) => assert!((n - excel_serial(2026, 1, 1)).abs() < 0.001),
+            other => panic!("start should be numeric: {other:?}"),
+        }
+        match resolved_sheet_cell(&bytes, row, 2) {
+            SheetCellValue::Number(n) => assert!((n - excel_serial(2026, 4, 1)).abs() < 0.001),
+            other => panic!("end should be numeric: {other:?}"),
+        }
+        match resolved_sheet_cell(&bytes, row, 3) {
+            SheetCellValue::Number(n) => assert!((n - excel_serial(2026, 3, 1)).abs() < 0.001),
+            other => panic!("field date should be numeric: {other:?}"),
+        }
+        let width_baseline = expected_left_date_column_width(
+            &write_excel_bytes(&minimal_payload()).expect("write"),
+        );
+        for col in [1, 2, 3] {
+            let width = sheet_column_width(&sheet_xml(&bytes), col)
+                .unwrap_or_else(|| panic!("missing column width for col {col}"));
+            assert!(
+                (width - width_baseline).abs() < 0.01,
+                "col {col} width {width} expected {width_baseline}"
+            );
+        }
+        for col in [1, 2, 3] {
+            assert_date_cell_has_yyyy_mm_dd_format(&bytes, row, col);
+        }
+    }
+
+    #[test]
+    fn excel_date_boundary_1900_03_01_is_numeric_0228_is_text() {
         let mut payload = minimal_payload();
         payload.rows[0].cells = vec![
             "Task".into(),
-            "2020-01-05".into(),
-            "2026-04-01".into(),
+            "1900-03-01".into(),
+            "1900-02-28".into(),
             "".into(),
         ];
         let bytes = write_excel_bytes(&payload).expect("write");
-        assert!(workbook_contains_text(&bytes, "2020-01-05"));
-        assert!(workbook_contains_text(&bytes, "2026-04-01"));
+        let row = 2u32;
+        match resolved_sheet_cell(&bytes, row, 1) {
+            SheetCellValue::Number(n) => assert!((n - excel_serial(1900, 3, 1)).abs() < 0.001),
+            other => panic!("1900-03-01 should be numeric: {other:?}"),
+        }
+        assert_date_cell_has_yyyy_mm_dd_format(&bytes, row, 1);
+        match resolved_sheet_cell(&bytes, row, 2) {
+            SheetCellValue::InlineString(s) => assert_eq!(s, "1900-02-28"),
+            other => panic!("1900-02-28 should stay text: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn excel_pre_1900_and_unparseable_dates_stay_as_text() {
+        let cases = [
+            "1899-12-31",
+            "2026-02-30",
+            "1900-02-29",
+            "2026-01-07T00:00:00",
+            "2026/01/07",
+            "1900-02-28x",
+            "1899-12-31x",
+        ];
+        for (index, start) in cases.iter().enumerate() {
+            let mut payload = minimal_payload();
+            payload.rows[0].cells = vec![
+                format!("Task{index}"),
+                (*start).into(),
+                "not-a-date".into(),
+                "".into(),
+            ];
+            let bytes = write_excel_bytes(&payload).expect("write");
+            let row = 2u32;
+            match resolved_sheet_cell(&bytes, row, 1) {
+                SheetCellValue::InlineString(s) => assert_eq!(s, *start),
+                other => panic!("{start} should stay text: {other:?}"),
+            }
+            match resolved_sheet_cell(&bytes, row, 2) {
+                SheetCellValue::InlineString(s) => assert_eq!(s, "not-a-date"),
+                other => panic!("unparseable should stay text: {other:?}"),
+            }
+        }
+    }
+
+    #[test]
+    fn excel_trimmed_iso_date_becomes_numeric_cell() {
+        let mut payload = minimal_payload();
+        payload.rows[0].cells = vec![
+            "Task".into(),
+            " 2026-01-07 ".into(),
+            "".into(),
+            "".into(),
+        ];
+        let bytes = write_excel_bytes(&payload).expect("write");
+        let row = 2u32;
+        match resolved_sheet_cell(&bytes, row, 1) {
+            SheetCellValue::Number(n) => assert!((n - excel_serial(2026, 1, 7)).abs() < 0.001),
+            other => panic!("trimmed ISO date should be numeric: {other:?}"),
+        }
+        assert_date_cell_has_yyyy_mm_dd_format(&bytes, row, 1);
+    }
+
+    #[test]
+    fn excel_non_date_field_columns_stay_string_next_to_date_cells() {
+        let mut payload = minimal_payload();
+        payload.left_headers = vec![
+            "名前".into(),
+            "開始".into(),
+            "終了".into(),
+            "消化率".into(),
+            "区分".into(),
+            "確認日".into(),
+            "ノート".into(),
+        ];
+        payload.rows[0].cells = vec![
+            "Task".into(),
+            "2026-01-01".into(),
+            "2026-04-01".into(),
+            "12.5%".into(),
+            "内製".into(),
+            "2026-03-15".into(),
+            "memo".into(),
+        ];
+        payload.date_column_indices = vec![1, 2, 5];
+        payload.note_wrap_column_index = Some(6);
+        let bytes = write_excel_bytes(&payload).expect("write");
+        let row = 2u32;
+        for col in [1, 2, 5] {
+            assert_date_cell_has_yyyy_mm_dd_format(&bytes, row, col);
+        }
+        match resolved_sheet_cell(&bytes, row, 3) {
+            SheetCellValue::InlineString(s) => assert_eq!(s, "12.5%"),
+            other => panic!("percent field should stay text: {other:?}"),
+        }
+        match resolved_sheet_cell(&bytes, row, 4) {
+            SheetCellValue::InlineString(s) => assert_eq!(s, "内製"),
+            other => panic!("choice field should stay text: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn excel_date_column_indices_shift_when_assignee_column_hidden() {
+        let mut payload = minimal_payload();
+        payload.left_headers = vec![
+            "名前".into(),
+            "担当".into(),
+            "開始".into(),
+            "終了".into(),
+            "ノート".into(),
+        ];
+        payload.rows[0].cells = vec![
+            "Task".into(),
+            "担当A".into(),
+            "2026-01-01".into(),
+            "2026-01-02".into(),
+            "".into(),
+        ];
+        payload.date_column_indices = vec![2, 3];
+        payload.note_wrap_column_index = Some(4);
+        let bytes = write_excel_bytes(&payload).expect("write");
+        let row = 2u32;
+        match resolved_sheet_cell(&bytes, row, 1) {
+            SheetCellValue::InlineString(s) => assert_eq!(s, "担当A"),
+            other => panic!("assignee should stay text: {other:?}"),
+        }
+        match resolved_sheet_cell(&bytes, row, 2) {
+            SheetCellValue::Number(n) => assert!((n - excel_serial(2026, 1, 1)).abs() < 0.001),
+            other => panic!("start should shift to col 2: {other:?}"),
+        }
+        assert_date_cell_has_yyyy_mm_dd_format(&bytes, row, 2);
+        assert_date_cell_has_yyyy_mm_dd_format(&bytes, row, 3);
+    }
+
+    #[test]
+    fn excel_empty_date_cells_stay_empty() {
+        let mut payload = minimal_payload();
+        payload.rows[0].cells = vec!["Task".into(), "".into(), "".into(), "".into()];
+        let bytes = write_excel_bytes(&payload).expect("write");
+        let row = 2u32;
+        assert_eq!(
+            resolved_sheet_cell(&bytes, row, 1),
+            SheetCellValue::Empty
+        );
+        assert_eq!(
+            resolved_sheet_cell(&bytes, row, 2),
+            SheetCellValue::Empty
+        );
     }
 
     #[test]

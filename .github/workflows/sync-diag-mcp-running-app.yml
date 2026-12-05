@@ -1,0 +1,106 @@
+# develop の更新を調査ブランチ diag/mcp-running-app へマージする。
+# 要 fine-grained PAT（リポジトリ secret DIAG_BRANCH_TOKEN）:
+#   Contents 読み書き、Issues 読み書き、Workflows 読み書き。
+# develop のマージで .github/workflows/ が変わると push に Workflows 権限が無いと GitHub が拒否する。
+# 有効期間は 90 日。更新時は Issue #672 に書く。
+# GITHUB_TOKEN では push も Issue コメントもできない（Actions 一般権限が読み取りのみのため）。
+
+name: Sync diag/mcp-running-app from develop
+
+on:
+  push:
+    branches: [develop]
+  schedule:
+    - cron: "30 15 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-diag-mcp-running-app
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Require DIAG_BRANCH_TOKEN
+        env:
+          DIAG_BRANCH_TOKEN: ${{ secrets.DIAG_BRANCH_TOKEN }}
+        run: |
+          if [ -z "$DIAG_BRANCH_TOKEN" ]; then
+            echo "::error::DIAG_BRANCH_TOKEN is not set. Add a fine-grained PAT with Contents, Issues, and Workflows (read/write) as repository secret DIAG_BRANCH_TOKEN. See docs/development.md (Issue #672)." >&2
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: diag/mcp-running-app
+          token: ${{ secrets.DIAG_BRANCH_TOKEN }}
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Configure committer identity
+        run: |
+          git config user.name 'shkobayashi'
+          git config user.email '49135353+shkobayashi@users.noreply.github.com'
+
+      - name: Fetch develop
+        run: git fetch origin develop
+
+      - name: Merge develop or skip
+        id: merge
+        run: |
+          set -euo pipefail
+          develop_sha="$(git rev-parse origin/develop)"
+          echo "develop_sha=$develop_sha" >> "$GITHUB_OUTPUT"
+          if git merge-base --is-ancestor "$develop_sha" HEAD; then
+            echo "already_included=true" >> "$GITHUB_OUTPUT"
+            echo "origin/develop ($develop_sha) is already an ancestor; nothing to do."
+            exit 0
+          fi
+          echo "already_included=false" >> "$GITHUB_OUTPUT"
+          if git merge --no-ff origin/develop --no-edit -m "Merge remote-tracking branch 'origin/develop' into diag/mcp-running-app"; then
+            echo "merge_ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "merge_ok=false" >> "$GITHUB_OUTPUT"
+            conflicted="$(git diff --name-only --diff-filter=U | paste -sd, - || true)"
+            echo "conflicted_paths=$conflicted" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+
+      - name: Push merged diag/mcp-running-app
+        if: steps.merge.outputs.already_included != 'true' && steps.merge.outputs.merge_ok == 'true'
+        run: git push origin HEAD:diag/mcp-running-app
+
+      - name: Comment on Issue #672 (merge conflict)
+        if: failure() && steps.merge.outputs.merge_ok == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.DIAG_BRANCH_TOKEN }}
+          CONFLICTED: ${{ steps.merge.outputs.conflicted_paths }}
+          DEVELOP_SHA: ${{ steps.merge.outputs.develop_sha }}
+        run: |
+          set -euo pipefail
+          body=$(printf '%s\n' \
+            '自動同期で \`origin/develop\` を \`diag/mcp-running-app\` へマージできませんでした（衝突）。' \
+            '' \
+            "- develop の SHA: \`${DEVELOP_SHA}\`" \
+            "- 衝突したパス: ${CONFLICTED:-（git が列挙できませんでした）}" \
+            '' \
+            'ローカルで \`diag/mcp-running-app\` を checkout し、\`git merge origin/develop\` で直してから push してください。')
+          payload=$(python3 -c 'import json,os,sys; print(json.dumps({"body": sys.stdin.read()}))' <<<"$body")
+          http_code=$(curl -sS -o /tmp/gh-comment.json -w '%{http_code}' \
+            -X POST \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            -H "Content-Type: application/json" \
+            "https://api.github.com/repos/${{ github.repository }}/issues/672/comments" \
+            -d "$payload")
+          if [ "$http_code" -lt 200 ] || [ "$http_code" -ge 300 ]; then
+            echo "::error::Failed to comment on #672 (HTTP $http_code). See /tmp/gh-comment.json"
+            cat /tmp/gh-comment.json
+            exit 1
+          fi

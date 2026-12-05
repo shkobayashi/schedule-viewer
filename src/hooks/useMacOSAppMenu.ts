@@ -24,6 +24,7 @@ export type MacOSAppMenuHandlers = {
   onOpenInNewWindow: () => void;
   onSave: () => void;
   onSaveAs: () => void;
+  onSaveWorkspace?: () => void;
   onExportHtml: () => void;
   onExportWorkspace?: () => void;
   onShowJson: () => void;
@@ -91,6 +92,7 @@ export function useMacOSAppMenu(
             onOpenInNewWindow: () => h().onOpenInNewWindow(),
             onSave: () => h().onSave(),
             onSaveAs: () => h().onSaveAs(),
+            onSaveWorkspace: () => h().onSaveWorkspace?.(),
             onExportHtml: () => h().onExportHtml(),
             onExportWorkspace: () => h().onExportWorkspace?.(),
             onShowJson: () => h().onShowJson(),
@@ -201,6 +203,7 @@ export function useMacOSAppMenu(
           fileSubmenuItems.push(recentMenuSlot);
           continue;
         }
+        if (row.id === "saveWorkspace" && !h().onSaveWorkspace) continue;
         if (row.id === "exportWorkspace" && !h().onExportWorkspace) continue;
         fileSubmenuItems.push(
           await fileItem(
