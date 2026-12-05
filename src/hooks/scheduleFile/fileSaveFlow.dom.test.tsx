@@ -336,18 +336,19 @@ describe("file save flow", () => {
     expect(flow.commandLog).toContain("save_schedule_file");
   });
 
-  it("applyOpenedFile bumps the timeline open epoch and useTimelineView resets scroll (FILE-01, NAV-03)", async () => {
+  it("applyOpenedFile bumps the timeline path epoch and zeros scroll only when the path changes (FILE-01)", async () => {
     const { flow, ref } = await mountOpenSmoke();
     const epochBefore = Number(screen.getByTestId("timeline-epoch").textContent);
     await act(async () => {
+      ref.current?.setTierWeek();
       ref.current?.setScroll(50, 20);
     });
-    const full = parseScheduleText(fullScheduleText());
-    if (!full.ok) throw new Error(full.message);
-    flow.setDisk(FLOW_SCHEDULE_PATH, fullScheduleText());
+    const pxBefore = ref.current?.getPxPerDay();
+    const otherPath = "/tmp/other-plan.json";
+    flow.setDisk(otherPath, fullScheduleText());
     await act(async () => {
       await ref.current?.scheduleFile.applyOpenedFile({
-        path: FLOW_SCHEDULE_PATH,
+        path: otherPath,
         contents: fullScheduleText(),
       });
     });
@@ -356,7 +357,60 @@ describe("file save flow", () => {
         epochBefore,
       );
       expect(ref.current?.getScroll()).toEqual({ x: 0, y: 0 });
+      expect(ref.current?.getPxPerDay()).toBe(pxBefore);
     });
+  });
+
+  it("save as zeros scroll and bumps the path epoch but keeps pxPerDay (FILE-03)", async () => {
+    const { flow, ref } = await mountOpenSmoke();
+    await act(async () => {
+      ref.current?.setTierWeek();
+      ref.current?.setScroll(50, 20);
+    });
+    const pxBefore = ref.current?.getPxPerDay();
+    const epochBefore = Number(screen.getByTestId("timeline-epoch").textContent);
+    flow.queueSaveAsPath(SAVE_AS_PATH);
+    fireEvent.click(screen.getByRole("button", { name: "別名保存" }));
+    await waitFor(() => {
+      expect(ref.current?.scheduleFile.filePath).toBe(SAVE_AS_PATH);
+    });
+    expect(Number(screen.getByTestId("timeline-epoch").textContent)).toBeGreaterThan(
+      epochBefore,
+    );
+    expect(ref.current?.getScroll()).toEqual({ x: 0, y: 0 });
+    expect(ref.current?.getPxPerDay()).toBe(pxBefore);
+  });
+
+  it("does not prompt to discard when only filters change before opening another file", async () => {
+    const other = LEVELS_3_PATH;
+    const { flow, ref } = await mountOpenSmoke([FLOW_SCHEDULE_PATH, other]);
+    flow.setDisk(other, levels3Text());
+    await act(async () => {
+      ref.current?.schedule.updateFilters({
+        ...ref.current!.schedule.filters,
+        search: "調査",
+      });
+    });
+    await act(async () => {
+      ref.current?.scheduleFile.requestOpenFromRecent(other);
+    });
+    await waitFor(() => {
+      expect(ref.current?.scheduleFile.filePath).toBe(other);
+    });
+    expect(screen.queryByRole("dialog", { name: /未保存/ })).toBeNull();
+  });
+
+  it("reopening the same schedule path does not bump the timeline path epoch", async () => {
+    const { flow, ref } = await mountOpenSmoke();
+    const epochBefore = Number(screen.getByTestId("timeline-epoch").textContent);
+    flow.setDisk(FLOW_SCHEDULE_PATH, fullScheduleText());
+    await act(async () => {
+      await ref.current?.scheduleFile.applyOpenedFile({
+        path: FLOW_SCHEDULE_PATH,
+        contents: fullScheduleText(),
+      });
+    });
+    expect(Number(screen.getByTestId("timeline-epoch").textContent)).toBe(epochBefore);
   });
 
   it("a level count mismatch reports 保存できません through performSave (EDIT-21, FILE-02)", async () => {

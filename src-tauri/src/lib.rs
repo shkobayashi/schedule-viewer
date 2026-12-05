@@ -65,17 +65,24 @@ use member_catalog_edit::{
 use window_session::{
     all_windows_external_drop_ready, all_windows_startup_settled,
     any_startup_auto_update_enabled,
-    delete_filter_for_path, delete_recovery_for_path,
-    forget_startup_settlement, forget_window_focus, migrate_legacy_session,
+    clear_deleted_color_catalog_from_entries, clear_deleted_field_extension_from_entries,
+    clear_deleted_member_catalog_from_entries, clear_deleted_status_catalog_from_entries,
+    clear_filter_for_window_label, delete_recovery_for_path,
+    effective_catalog_id, effective_field_extension_catalog_ids, forget_startup_settlement,
+    forget_window_focus, migrate_legacy_session,
     note_main_thread, note_window_focus, read_open_windows,
-    read_filter_for_path, read_recovery_for_path, recovery_close_persist, recovery_live_persist,
+    read_filter_for_window_label, read_recovery_for_path,
+    recovery_close_persist, recovery_live_persist,
     recovery_owner_label,
     recovery_owners_by_path, remove_window_label,
     should_remove_open_window_label_after_destroy, set_focused_label, sha256_hex,
     startup_focus_hold_blocks,
     reserve_next_schedule_window_open, spawn_startup_windows, take_pending_open,
     upsert_window_path,
-    workspace_path_for_schedule_record, write_filter_for_path, write_recovery_for_path,
+    update_color_catalog_for_label, update_field_extension_catalogs_for_label,
+    update_member_catalog_for_label, update_status_catalog_for_label,
+    workspace_path_for_schedule_record, write_filter_for_window_label,
+    write_open_windows, write_recovery_for_path,
     entry_for_label,
     WindowSessionState,
     OpenWindowEntry, WindowStartupRead,
@@ -1662,11 +1669,23 @@ fn list_catalog_entries_in(dir: &Path) -> Result<Vec<MemberCatalogEntry>, String
 }
 
 #[tauri::command]
-fn get_members_settings(app: tauri::AppHandle) -> Result<MembersSettingsResult, String> {
+fn get_members_settings(
+    app: tauri::AppHandle,
+    window: tauri::Window,
+) -> Result<MembersSettingsResult, String> {
     let settings = read_settings(&app)?;
+    let app_data = app_data_dir(&app)?;
+    let file = read_open_windows(&app_data)?;
+    let label = window_label(&window);
+    let selected_catalog_id = match file.windows.iter().find(|entry| entry.label == label) {
+        Some(entry) if entry.member_catalog_id.is_some() => {
+            effective_catalog_id(&entry.member_catalog_id)
+        }
+        _ => settings.selected_members_catalog_id,
+    };
     let catalogs = list_catalog_entries(&app)?;
     Ok(MembersSettingsResult {
-        selected_catalog_id: settings.selected_members_catalog_id,
+        selected_catalog_id,
         catalogs,
     })
 }
@@ -1714,20 +1733,25 @@ fn delete_member_catalog(app: tauri::AppHandle, catalog_id: String) -> Result<()
         settings.selected_members_catalog_id = None;
         write_settings(&app, &settings)?;
     }
+    let app_data = app_data_dir(&app)?;
+    let mut file = read_open_windows(&app_data)?;
+    clear_deleted_member_catalog_from_entries(&mut file, &id);
+    write_open_windows(&app_data, &file)?;
     Ok(())
 }
 
 #[tauri::command]
 fn set_selected_member_catalog(
     app: tauri::AppHandle,
+    window: tauri::Window,
     catalog_id: Option<String>,
 ) -> Result<(), String> {
-    let mut settings = read_settings(&app)?;
-    settings.selected_members_catalog_id = match catalog_id {
+    let sanitized = match catalog_id {
         None => None,
         Some(id) => Some(sanitize_catalog_id(&id)?),
     };
-    write_settings(&app, &settings)
+    let label = window_label(&window);
+    update_member_catalog_for_label(&app_data_dir(&app)?, &label, sanitized)
 }
 
 #[derive(Serialize)]
@@ -1740,11 +1764,21 @@ struct FieldExtensionsSettingsResult {
 #[tauri::command]
 fn get_field_extensions_settings(
     app: tauri::AppHandle,
+    window: tauri::Window,
 ) -> Result<FieldExtensionsSettingsResult, String> {
     let settings = read_settings(&app)?;
+    let app_data = app_data_dir(&app)?;
+    let file = read_open_windows(&app_data)?;
+    let label = window_label(&window);
+    let selected_catalog_ids = match file.windows.iter().find(|entry| entry.label == label) {
+        Some(entry) if entry.field_extension_catalog_ids.is_some() => {
+            effective_field_extension_catalog_ids(&entry.field_extension_catalog_ids)
+        }
+        _ => settings.selected_field_extension_catalog_ids,
+    };
     let catalogs = list_catalog_entries_in(&field_extensions_dir(&app)?)?;
     Ok(FieldExtensionsSettingsResult {
-        selected_catalog_ids: settings.selected_field_extension_catalog_ids,
+        selected_catalog_ids,
         catalogs,
     })
 }
@@ -1794,29 +1828,46 @@ fn delete_field_extension_catalog(
     settings
         .selected_field_extension_catalog_ids
         .retain(|entry| entry != &id);
-    write_settings(&app, &settings)
+    write_settings(&app, &settings)?;
+    let app_data = app_data_dir(&app)?;
+    let mut file = read_open_windows(&app_data)?;
+    clear_deleted_field_extension_from_entries(&mut file, &id);
+    write_open_windows(&app_data, &file)?;
+    Ok(())
 }
 
 #[tauri::command]
 fn set_selected_field_extension_catalogs(
     app: tauri::AppHandle,
+    window: tauri::Window,
     catalog_ids: Vec<String>,
 ) -> Result<(), String> {
-    let mut settings = read_settings(&app)?;
     let mut sanitized = Vec::new();
     for id in catalog_ids {
         sanitized.push(sanitize_catalog_id(&id)?);
     }
-    settings.selected_field_extension_catalog_ids = sanitized;
-    write_settings(&app, &settings)
+    let label = window_label(&window);
+    update_field_extension_catalogs_for_label(&app_data_dir(&app)?, &label, sanitized)
 }
 
 #[tauri::command]
-fn get_statuses_settings(app: tauri::AppHandle) -> Result<MembersSettingsResult, String> {
+fn get_statuses_settings(
+    app: tauri::AppHandle,
+    window: tauri::Window,
+) -> Result<MembersSettingsResult, String> {
     let settings = read_settings(&app)?;
+    let app_data = app_data_dir(&app)?;
+    let file = read_open_windows(&app_data)?;
+    let label = window_label(&window);
+    let selected_catalog_id = match file.windows.iter().find(|entry| entry.label == label) {
+        Some(entry) if entry.status_catalog_id.is_some() => {
+            effective_catalog_id(&entry.status_catalog_id)
+        }
+        _ => settings.selected_statuses_catalog_id,
+    };
     let catalogs = list_catalog_entries_in(&statuses_dir(&app)?)?;
     Ok(MembersSettingsResult {
-        selected_catalog_id: settings.selected_statuses_catalog_id,
+        selected_catalog_id,
         catalogs,
     })
 }
@@ -1864,28 +1915,45 @@ fn delete_status_catalog(app: tauri::AppHandle, catalog_id: String) -> Result<()
         settings.selected_statuses_catalog_id = None;
         write_settings(&app, &settings)?;
     }
+    let app_data = app_data_dir(&app)?;
+    let mut file = read_open_windows(&app_data)?;
+    clear_deleted_status_catalog_from_entries(&mut file, &id);
+    write_open_windows(&app_data, &file)?;
     Ok(())
 }
 
 #[tauri::command]
 fn set_selected_status_catalog(
     app: tauri::AppHandle,
+    window: tauri::Window,
     catalog_id: Option<String>,
 ) -> Result<(), String> {
-    let mut settings = read_settings(&app)?;
-    settings.selected_statuses_catalog_id = match catalog_id {
+    let sanitized = match catalog_id {
         None => None,
         Some(id) => Some(sanitize_catalog_id(&id)?),
     };
-    write_settings(&app, &settings)
+    let label = window_label(&window);
+    update_status_catalog_for_label(&app_data_dir(&app)?, &label, sanitized)
 }
 
 #[tauri::command]
-fn get_colors_settings(app: tauri::AppHandle) -> Result<MembersSettingsResult, String> {
+fn get_colors_settings(
+    app: tauri::AppHandle,
+    window: tauri::Window,
+) -> Result<MembersSettingsResult, String> {
     let settings = read_settings(&app)?;
+    let app_data = app_data_dir(&app)?;
+    let file = read_open_windows(&app_data)?;
+    let label = window_label(&window);
+    let selected_catalog_id = match file.windows.iter().find(|entry| entry.label == label) {
+        Some(entry) if entry.color_catalog_id.is_some() => {
+            effective_catalog_id(&entry.color_catalog_id)
+        }
+        _ => settings.selected_colors_catalog_id,
+    };
     let catalogs = list_catalog_entries_in(&colors_dir(&app)?)?;
     Ok(MembersSettingsResult {
-        selected_catalog_id: settings.selected_colors_catalog_id,
+        selected_catalog_id,
         catalogs,
     })
 }
@@ -1933,20 +2001,25 @@ fn delete_color_catalog(app: tauri::AppHandle, catalog_id: String) -> Result<(),
         settings.selected_colors_catalog_id = None;
         write_settings(&app, &settings)?;
     }
+    let app_data = app_data_dir(&app)?;
+    let mut file = read_open_windows(&app_data)?;
+    clear_deleted_color_catalog_from_entries(&mut file, &id);
+    write_open_windows(&app_data, &file)?;
     Ok(())
 }
 
 #[tauri::command]
 fn set_selected_color_catalog(
     app: tauri::AppHandle,
+    window: tauri::Window,
     catalog_id: Option<String>,
 ) -> Result<(), String> {
-    let mut settings = read_settings(&app)?;
-    settings.selected_colors_catalog_id = match catalog_id {
+    let sanitized = match catalog_id {
         None => None,
         Some(id) => Some(sanitize_catalog_id(&id)?),
     };
-    write_settings(&app, &settings)
+    let label = window_label(&window);
+    update_color_catalog_for_label(&app_data_dir(&app)?, &label, sanitized)
 }
 
 fn calendar_path(app: &tauri::AppHandle) -> Result<PathBuf, String> {
@@ -2069,15 +2142,15 @@ fn read_schedule_filter(
                 .ok_or_else(|| "開いているファイルがありません".to_string())?
         }
     };
-    read_filter_for_path(&app_data_dir(&app)?, &schedule_path)
+    read_filter_for_window_label(&app_data_dir(&app)?, &window_label(&window), &schedule_path)
 }
 
 #[tauri::command]
 fn write_schedule_filter(
     app: tauri::AppHandle,
     window: tauri::Window,
-    session: State<'_, Mutex<WindowSessionState>>,
-    states: State<'_, Mutex<ScheduleFileStates>>,
+    _session: State<'_, Mutex<WindowSessionState>>,
+    _states: State<'_, Mutex<ScheduleFileStates>>,
     contents: String,
 ) -> Result<(), String> {
     let value: serde_json::Value = serde_json::from_str(&contents)
@@ -2087,61 +2160,41 @@ fn write_schedule_filter(
         .and_then(|value| value.as_str())
         .ok_or_else(|| "絞り込みの記録の形式が正しくありません。".to_string())?;
     let label = window_label(&window);
-    let session_guard = session.lock().expect("window session");
-    let states_guard = states.lock().expect("schedule file states");
-    if !caller_is_recovery_owner(&session_guard, &states_guard, &label, path) {
-        return Ok(());
-    }
-    drop(states_guard);
-    drop(session_guard);
-    write_filter_for_path(&app_data_dir(&app)?, path, &contents)
+    write_filter_for_window_label(&app_data_dir(&app)?, &label, path, &contents)
 }
 
 #[tauri::command]
 fn delete_schedule_filter(
     app: tauri::AppHandle,
     window: tauri::Window,
-    session: State<'_, Mutex<WindowSessionState>>,
-    states: State<'_, Mutex<ScheduleFileStates>>,
+    _session: State<'_, Mutex<WindowSessionState>>,
+    _states: State<'_, Mutex<ScheduleFileStates>>,
     path: String,
 ) -> Result<(), String> {
     let label = window_label(&window);
-    let session_guard = session.lock().expect("window session");
-    let states_guard = states.lock().expect("schedule file states");
-    let may_delete = caller_is_recovery_owner(&session_guard, &states_guard, &label, &path)
-        || !windows_for_recovery(&states_guard)
-            .iter()
-            .any(|(_, open)| open == &path);
-    drop(states_guard);
-    drop(session_guard);
-    if !may_delete {
-        return Ok(());
-    }
-    delete_filter_for_path(&app_data_dir(&app)?, &path)
+    let _ = path;
+    clear_filter_for_window_label(&app_data_dir(&app)?, &label)
 }
 
 #[tauri::command]
-fn release_schedule_filter(
+fn read_window_ui_state(
     app: tauri::AppHandle,
     window: tauri::Window,
-    states: State<'_, Mutex<ScheduleFileStates>>,
-    path: String,
+) -> Result<window_session::WindowUiStateRead, String> {
+    window_session::read_window_ui_for_label(&app_data_dir(&app)?, &window_label(&window))
+}
+
+#[tauri::command]
+fn write_window_ui_state(
+    app: tauri::AppHandle,
+    window: tauri::Window,
+    state: window_session::WindowUiStateWrite,
 ) -> Result<(), String> {
-    let label = window_label(&window);
-    let others = {
-        let guard = states.lock().expect("schedule file states");
-        other_windows_with_path(&guard, &label, &path)
-    };
-    if others == 0 {
-        return delete_filter_for_path(&app_data_dir(&app)?, &path);
-    }
-    let payload = RecoveryReconcilePayload { path };
-    for (other, webview) in app.webview_windows() {
-        if other != label {
-            let _ = webview.emit("schedule-filter-reconcile", &payload);
-        }
-    }
-    Ok(())
+    window_session::write_window_ui_for_label(
+        &app_data_dir(&app)?,
+        &window_label(&window),
+        &state,
+    )
 }
 
 #[tauri::command]
@@ -2508,7 +2561,13 @@ async fn create_schedule_window(
             "schedule-viewer",
         ) {
             Ok(()) => {
-                if let Err(error) = upsert_window_path(&app_data, &candidate, None, None, true) {
+                if let Err(error) = upsert_window_path(
+                    &app_data,
+                    &candidate,
+                    Some(path.as_str()),
+                    workspace_path.as_deref(),
+                    false,
+                ) {
                     let mut guard = session.lock().expect("window session");
                     let _ = take_pending_open(&mut guard, &candidate);
                     forget_window_focus(&mut guard, &candidate);
@@ -2639,7 +2698,7 @@ fn unregister_window_session(
         });
         (session_guard.quitting, path, was_owner)
     };
-    if !quitting && window_count > 1 {
+    if !quitting {
         remove_window_label(&app_data, &label)?;
     }
     {
@@ -3646,7 +3705,8 @@ pub fn run() {
             read_schedule_filter,
             write_schedule_filter,
             delete_schedule_filter,
-            release_schedule_filter,
+            read_window_ui_state,
+            write_window_ui_state,
             recovery_live_action,
             recovery_close_action,
             read_schedule_file_at_path,

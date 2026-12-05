@@ -1062,7 +1062,7 @@ export function SettingsDialog({
                 <>
                   <p className="settings-note">
                     拡張項目 JSON を取り込み、使う定義を複数選べます。値のキーは
-                    プラグイン ID と項目 ID を _ でつなぎます。「項目を編集…」で定義を直せます。
+                    プラグイン ID と項目 ID を _ でつなぎます。「項目を編集…」で定義を直せます。取り込んだ定義はこのパソコンに残り、どれを使うかは、このウィンドウだけです。
                   </p>
                   {fieldExtensionSelectedLabels.length > 0 ? (
                     <p className="settings-current">
@@ -1465,7 +1465,7 @@ export function SettingsDialog({
               <>
                 <p className="settings-note">
                   オンにすると、次回の起動から GitHub Releases
-                  の新しい版を確認します。新しい版があれば、入れ直すかを聞きます。初回はオフです。オンにした直後は確認しません。
+                  の新しい版を確認します。新しい版があれば、入れ直すかを聞きます。初回はオフです。オンにした直後は確認しません。起動時の更新確認は、すべてのウィンドウで同じです。
                 </p>
                 <label className="settings-field settings-field-check">
                   <input

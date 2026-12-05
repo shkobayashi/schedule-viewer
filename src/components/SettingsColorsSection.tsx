@@ -28,7 +28,7 @@ export function SettingsColorsSection(props: SettingsColorsSectionProps) {
       note={
         <>
           色の一覧 JSON をアプリデータへ取り込み、行の地に使う色を一つ選びます。タスクが持つのは
-          <code>colorId</code> だけで、一覧はスケジュール JSON に含めません。選んでいないときは、行の地は塗りません。組み込みの色には戻りません。
+          <code>colorId</code> だけで、一覧はスケジュール JSON に含めません。選んでいないときは、行の地は塗りません。組み込みの色には戻りません。取り込んだ一覧はこのパソコンに残り、どの一覧を使うかは、このウィンドウだけです。
         </>
       }
       pickFile={pickColorsJsonFile}

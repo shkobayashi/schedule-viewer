@@ -145,7 +145,15 @@ export const ScheduleFileFlowHarness = forwardRef<
     replaceDocument: schedule.replaceDocument,
     applyMergedDocument: (document) => applyMergedDocumentRef.current(document),
     reloadDocumentFromDisk: schedule.reloadDocumentFromDisk,
-    onAfterOpen: () => {},
+    onSchedulePathOpened: () => {},
+    getWindowUiSnapshot: () => ({
+      pxPerDay: 22,
+      scrollX: 0,
+      scrollY: 0,
+      selectedTaskIds: [],
+      lineageTaskId: null,
+    }),
+    applyWindowUiState: () => {},
     initialBaselineJson: (() => {
       const parsed = parseScheduleText(documentToJsonString(initialDocument));
       return parsed.ok ? parsed.canonicalJson : documentToJsonString(initialDocument);

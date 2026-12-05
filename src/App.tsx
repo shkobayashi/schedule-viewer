@@ -197,13 +197,19 @@ import {
   parseFieldExtensionCatalogText,
   readFieldExtensionDocumentsForIds,
 } from "./model/fieldExtensionAppData";
+import { chartMembersForDisplay } from "./model/chartCatalogDisplay";
 import { BUILTIN_STATUS_ITEMS } from "./model/statusCatalog";
+import {
+  fileBoundWindowUiRestores,
+  scrollAfterWindowUiRestore,
+  shouldBumpTimelinePathEpochOnOpen,
+  type SchedulePathOpenContext,
+} from "./model/windowUiStateApply";
 import {
   workspaceCalendarError,
   workspaceCalendarForDisplay,
   workspaceMemberCatalogLabel,
   workspaceMemberError,
-  workspaceMembersForDisplay,
   workspaceStatusesForDisplay,
   workspaceColorsForDisplay,
   workspaceColorsError,
@@ -254,6 +260,7 @@ import {
 import type { ScheduleDiffEntry } from "./model/scheduleDiffEntry";
 import {
   collapsedSetFromIds,
+  defaultScheduleFilterViewState,
 } from "./model/scheduleFilterPersistence";
 import type { TaskBarAnchor } from "./model/connections";
 import {
@@ -774,12 +781,10 @@ function App() {
   const workspaceBindingRef = useRef(workspaceBinding);
   workspaceBindingRef.current = workspaceBinding;
 
-  const displayMembers = useMemo(() => {
-    if (workspaceBinding) {
-      return workspaceMembersForDisplay(workspaceBinding.members);
-    }
-    return memberCatalogState.members;
-  }, [workspaceBinding, memberCatalogState.members]);
+  const displayMembers = useMemo(
+    () => chartMembersForDisplay(workspaceBinding, memberCatalogState.members),
+    [workspaceBinding, memberCatalogState.members],
+  );
 
   const displayMemberMap = useMemo(
     () => memberMapFromList(displayMembers),
@@ -1271,7 +1276,7 @@ function App() {
     ],
   );
 
-  const [timelineEpoch, setTimelineEpoch] = useState(0);
+  const [timelinePathEpoch, setTimelinePathEpoch] = useState(0);
   const view = useTimelineView(
     {
       timelineStart: range.timelineStart,
@@ -1300,7 +1305,7 @@ function App() {
       return Math.max(0, contentHeight - body);
     },
     schedule.today,
-    timelineEpoch,
+    timelinePathEpoch,
     schedule.diskEpoch,
     extraDaysForPxPerDay,
   );
@@ -1420,9 +1425,65 @@ function App() {
     [schedule.assigneeFilterOptions, schedule.filters.assignee],
   );
 
-  const onAfterOpenFile = useCallback(() => {
-    setTimelineEpoch((epoch) => epoch + 1);
+  const onSchedulePathOpened = useCallback((ctx: SchedulePathOpenContext) => {
+    if (shouldBumpTimelinePathEpochOnOpen(ctx)) {
+      setTimelinePathEpoch((epoch) => epoch + 1);
+    }
   }, []);
+
+  const getWindowUiSnapshot = useCallback(
+    () => ({
+      pxPerDay: view.pxPerDay,
+      scrollX: view.scrollX,
+      scrollY: view.scrollY,
+      selectedTaskIds: [...schedule.selectedTaskIds],
+      lineageTaskId: schedule.lineageTaskId,
+    }),
+    [
+      schedule.lineageTaskId,
+      schedule.selectedTaskIds,
+      view.pxPerDay,
+      view.scrollX,
+      view.scrollY,
+    ],
+  );
+
+  const applyWindowUiState = useCallback(
+    (
+      state: import("./model/windowUiState").WindowUiStateRead,
+      ctx: { previousPath: string | null; nextPath: string | null },
+    ) => {
+      const restores = fileBoundWindowUiRestores(ctx);
+      const scroll = scrollAfterWindowUiRestore(
+        { scrollX: state.scrollX ?? 0, scrollY: state.scrollY ?? 0 },
+        ctx,
+      );
+      view.applyPersistedTimeline({
+        pxPerDay: state.pxPerDay,
+        scrollX: scroll.scrollX,
+        scrollY: scroll.scrollY,
+      });
+      if (!restores) return;
+      if (state.selectedTaskIds.length === 0) {
+        schedule.clearSelection();
+      } else {
+        const anchor = state.selectedTaskIds[0]!;
+        schedule.setTaskSelection({
+          ids: state.selectedTaskIds,
+          anchorId: anchor,
+          activeId: anchor,
+        });
+      }
+      schedule.setLineageTaskId(state.lineageTaskId);
+    },
+    [schedule, view],
+  );
+
+  const resetFileBoundView = useCallback(() => {
+    schedule.setFilterViewState(defaultScheduleFilterViewState());
+    schedule.clearSelection();
+    schedule.clearLineage();
+  }, [schedule.clearLineage, schedule.clearSelection, schedule.setFilterViewState]);
 
   const flushTitleEdit = useCallback(() => {
     titleEditHandleRef.current?.commitIfEditing();
@@ -1464,7 +1525,9 @@ function App() {
     replaceDocument: schedule.replaceDocument,
     applyMergedDocument: (document) => applyMergedDocumentRef.current(document),
     reloadDocumentFromDisk: schedule.reloadDocumentFromDisk,
-    onAfterOpen: onAfterOpenFile,
+    onSchedulePathOpened,
+    getWindowUiSnapshot,
+    applyWindowUiState,
     initialBaselineJson: INITIAL_BASELINE_JSON,
     hasOpenEditDialog:
       titleEditing ||
@@ -1498,6 +1561,7 @@ function App() {
       else clearWorkspaceBinding();
     },
     onScheduleSaved: handleScheduleSaved,
+    resetFileBoundView,
   });
   reportFileErrorRef.current = scheduleFile.showError;
   externalReloadHistoryUndoRef.current = scheduleFile.onHistoryUndoApplied;
@@ -5387,6 +5451,12 @@ function App() {
         onSaveStatusClick={showScheduleDiff}
         membersCatalogLabel={membersCatalogLabel}
         membersCatalogError={membersCatalogError}
+        statusesCatalogError={
+          workspaceBinding ? null : statusCatalogState.error
+        }
+        fieldExtensionsCatalogError={
+          workspaceBinding ? null : fieldExtensionsCatalogError
+        }
         calendarError={calendarDisplayError}
         colorsCatalogError={colorsCatalogError}
         tier={tier}

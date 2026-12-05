@@ -73,7 +73,6 @@
     "allow-read-schedule-filter",
     "allow-write-schedule-filter",
     "allow-delete-schedule-filter",
-    "allow-release-schedule-filter",
     "allow-read-schedule-file-at-path",
     "allow-read-recent-files",
     "allow-write-recent-files",

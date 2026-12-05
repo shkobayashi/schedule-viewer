@@ -1,4 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  catalogSelectionClearedMessage,
+  wereFieldExtensionSelectionsCleared,
+} from "../model/catalogSelectionCleared";
 import type { FieldExtensionDocument } from "../model/fieldExtensionTypes";
 import {
   deleteFieldExtensionCatalog,
@@ -20,12 +24,25 @@ export function useFieldExtensionCatalog() {
   const [documents, setDocuments] = useState<FieldExtensionDocument[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const priorSelectedRef = useRef<string[]>([]);
+  const clearedNoticeRef = useRef<string | null>(null);
 
   const refresh = useCallback(async () => {
     setLoading(true);
-    setError(null);
     try {
       const nextSettings = await loadAppFieldExtensionsSettings();
+      const catalogIds = nextSettings.catalogs.map((c) => c.id);
+      if (
+        wereFieldExtensionSelectionsCleared(
+          priorSelectedRef.current,
+          nextSettings.selectedCatalogIds,
+          catalogIds,
+        )
+      ) {
+        clearedNoticeRef.current =
+          catalogSelectionClearedMessage("fieldExtensions");
+      }
+      priorSelectedRef.current = [...nextSettings.selectedCatalogIds];
       setSettings(nextSettings);
       const loaded: FieldExtensionDocument[] = [];
       for (const id of nextSettings.selectedCatalogIds) {
@@ -35,7 +52,9 @@ export function useFieldExtensionCatalog() {
         }
       }
       setDocuments(loaded);
+      setError(clearedNoticeRef.current);
     } catch (err) {
+      clearedNoticeRef.current = null;
       setError(
         err instanceof Error
           ? err.message
@@ -100,9 +119,9 @@ export function useFieldExtensionCatalog() {
 
   const setSelectedCatalogIds = useCallback(
     async (catalogIds: string[]) => {
+      clearedNoticeRef.current = null;
       await setSelectedFieldExtensionCatalogs(catalogIds);
       await refresh();
-      bumpSharedSettingsRevision();
     },
     [refresh],
   );
