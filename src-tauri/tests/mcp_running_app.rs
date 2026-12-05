@@ -1461,18 +1461,14 @@ fn integration_test_short_name() -> String {
         .to_string()
 }
 
-struct WaitUntilHarnessGuard<'a> {
-    _anchor: std::marker::PhantomData<&'a RunningHarness>,
-}
+struct WaitUntilHarnessGuard;
 
-fn wait_until_harness_guard<'a>(h: &'a RunningHarness) -> WaitUntilHarnessGuard<'a> {
+fn wait_until_harness_guard(h: &RunningHarness) -> WaitUntilHarnessGuard {
     WAIT_UNTIL_HARNESS.with(|cell| cell.set(h as *const RunningHarness));
-    WaitUntilHarnessGuard {
-        _anchor: std::marker::PhantomData,
-    }
+    WaitUntilHarnessGuard
 }
 
-impl Drop for WaitUntilHarnessGuard<'_> {
+impl Drop for WaitUntilHarnessGuard {
     fn drop(&mut self) {
         WAIT_UNTIL_HARNESS.with(|cell| cell.set(std::ptr::null()));
     }
@@ -1543,7 +1539,7 @@ fn capture_root_screenshot_png(dest: &Path) -> Result<(), String> {
         ])
         .arg(&xwd_path)
         .stdout(Stdio::null())
-        .stderr(Stdio::piped())
+        .stderr(Stdio::null())
         .status()
         .map_err(|e| format!("xwd spawn: {e}"))?;
     if !xwd_status.success() {
@@ -1553,7 +1549,7 @@ fn capture_root_screenshot_png(dest: &Path) -> Result<(), String> {
         .arg(&xwd_path)
         .arg(dest)
         .stdout(Stdio::null())
-        .stderr(Stdio::piped())
+        .stderr(Stdio::null())
         .status()
         .map_err(|e| format!("convert spawn: {e}"))?;
     let _ = fs::remove_file(&xwd_path);
@@ -1577,7 +1573,7 @@ fn capture_root_screenshot_png(dest: &Path) -> Result<(), String> {
     let status = Command::new("powershell")
         .args(["-NoProfile", "-NonInteractive", "-Command", &script])
         .stdout(Stdio::null())
-        .stderr(Stdio::piped())
+        .stderr(Stdio::null())
         .status()
         .map_err(|e| format!("powershell: {e}"))?;
     if !status.success() {
@@ -2087,7 +2083,10 @@ fn format_decoy_pid_probe_row(pid: u32, marker: &str) -> String {
     {
         let me = current_euid();
         let owner = unix_proc_owner_uid(pid).ok().flatten();
+        #[cfg(target_os = "linux")]
         let ppid = linux_proc_ppid(pid);
+        #[cfg(not(target_os = "linux"))]
+        let ppid: Option<u32> = None;
         let alive = unix_pid_alive(pid);
         let listed = schedule_viewer_pids()
             .map(|pids| pids.contains(&pid))
