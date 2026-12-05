@@ -5,6 +5,22 @@ export type WindowUiPathContext = {
   nextPath: string | null;
 };
 
+export type SchedulePathOpenContext = WindowUiPathContext & {
+  /** ブラウザで path が null のときの表示名（開く前） */
+  previousBrowserLabel?: string | null;
+  /** ブラウザで path が null のときの表示名（開いたあと） */
+  nextBrowserLabel?: string | null;
+};
+
+/** 別ファイルを開いたときだけタイムラインの open epoch を進める（NAV-03）。 */
+export function shouldBumpTimelinePathEpochOnOpen(
+  ctx: SchedulePathOpenContext,
+): boolean {
+  if (ctx.previousPath !== ctx.nextPath) return true;
+  if (ctx.nextPath != null) return false;
+  return (ctx.previousBrowserLabel ?? null) !== (ctx.nextBrowserLabel ?? null);
+}
+
 /** True when file-bound UI from storage should apply (same path or first paint with null previous). */
 export function fileBoundWindowUiRestores(ctx: WindowUiPathContext): boolean {
   const pathChanged =

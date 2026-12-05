@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   fileBoundWindowUiRestores,
   scrollAfterWindowUiRestore,
+  shouldBumpTimelinePathEpochOnOpen,
 } from "./windowUiStateApply";
 
 describe("windowUiStateApply", () => {
@@ -30,6 +31,25 @@ describe("windowUiStateApply", () => {
         { previousPath: "/tmp/a.json", nextPath: "/tmp/b.json" },
       ),
     ).toEqual({ scrollX: 0, scrollY: 0 });
+  });
+
+  it("bumps the timeline epoch when browser labels change without paths", () => {
+    expect(
+      shouldBumpTimelinePathEpochOnOpen({
+        previousPath: null,
+        nextPath: null,
+        previousBrowserLabel: "smoke.schedule.json",
+        nextBrowserLabel: "long.schedule.json",
+      }),
+    ).toBe(true);
+    expect(
+      shouldBumpTimelinePathEpochOnOpen({
+        previousPath: null,
+        nextPath: null,
+        previousBrowserLabel: "smoke.schedule.json",
+        nextBrowserLabel: "smoke.schedule.json",
+      }),
+    ).toBe(false);
   });
 
   it("keeps scroll on same-path reopen", () => {

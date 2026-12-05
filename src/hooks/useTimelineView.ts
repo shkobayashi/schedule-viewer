@@ -5,6 +5,7 @@ import { resolveWheelScroll } from "../model/wheelScroll";
 import {
   DEFAULT_PX_PER_DAY,
   fitPxPerDayToViewport,
+  fitViewAfterOpen,
   gridTier,
   type GridTier,
   MAX_PX_PER_DAY,
@@ -40,6 +41,10 @@ export function useTimelineView(
   const openEpochRef = useRef(openEpoch);
   const diskEpochRef = useRef(diskEpoch);
   const pendingOpenFitRef = useRef(false);
+  const openRangeRef = useRef({
+    startMs: dataStart.getTime(),
+    baseTotalDays,
+  });
   const drawStart =
     dataStart.getTime() < pinnedStart.getTime() ? dataStart : pinnedStart;
   const dataEnd = addDays(dataStart, dataTotalDays);
@@ -61,13 +66,35 @@ export function useTimelineView(
     const diskChanged = diskEpochRef.current !== diskEpoch;
 
     if (openChanged) {
+      const prevRange = openRangeRef.current;
+      const rangeChanged =
+        prevRange.startMs !== dataStart.getTime() ||
+        prevRange.baseTotalDays !== baseTotalDays;
+      openRangeRef.current = {
+        startMs: dataStart.getTime(),
+        baseTotalDays,
+      };
       openEpochRef.current = openEpoch;
       diskEpochRef.current = diskEpoch;
       pinnedRef.current = dataStart;
       setPinnedStart(dataStart);
       setScrollX(0);
       setScrollY(0);
-      pendingOpenFitRef.current = false;
+      if (rangeChanged) {
+        const fit = fitViewAfterOpen(
+          viewportWidth,
+          baseTotalDays,
+          extraDaysForPxPerDay,
+        );
+        if (fit) {
+          setPxPerDay(fit.pxPerDay);
+          pendingOpenFitRef.current = false;
+        } else {
+          pendingOpenFitRef.current = true;
+        }
+      } else {
+        pendingOpenFitRef.current = false;
+      }
       return;
     }
 
@@ -107,6 +134,14 @@ export function useTimelineView(
 
   useLayoutEffect(() => {
     if (!pendingOpenFitRef.current) return;
+    const fit = fitViewAfterOpen(
+      viewportWidth,
+      baseTotalDays,
+      extraDaysForPxPerDay,
+    );
+    if (!fit) return;
+    setPxPerDay(fit.pxPerDay);
+    setScrollX(0);
     pendingOpenFitRef.current = false;
   }, [baseTotalDays, extraDaysForPxPerDay, openEpoch, viewportWidth]);
 

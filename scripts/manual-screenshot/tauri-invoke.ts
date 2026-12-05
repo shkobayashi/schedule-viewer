@@ -192,6 +192,16 @@ export async function manualScreenshotInvoke(
       return args.store ?? { schedules: [], workspaces: [] };
     case "read_app_calendar":
       return null;
+    case "read_window_ui_state":
+      return {
+        pxPerDay: null,
+        scrollX: null,
+        scrollY: null,
+        selectedTaskIds: [],
+        lineageTaskId: null,
+      };
+    case "write_window_ui_state":
+      return null;
     case "read_schedule_filter":
       return null;
     case "write_schedule_filter":

@@ -49,10 +49,9 @@ type RecoverySession = {
 
 type UseScheduleStartupRecoveryOptions = {
   replaceDocument: (document: ScheduleDocument) => void;
-  onSchedulePathOpened: (ctx: {
-    previousPath: string | null;
-    nextPath: string | null;
-  }) => void;
+  onSchedulePathOpened: (
+    ctx: import("../../model/windowUiStateApply").SchedulePathOpenContext,
+  ) => void;
   setFilePath: (path: string | null) => void;
   setBrowserFileLabel: (label: string | null) => void;
   setBaselineJson: (json: string) => void;

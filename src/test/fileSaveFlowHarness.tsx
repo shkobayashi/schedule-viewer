@@ -19,6 +19,7 @@ import { useRecentFiles } from "../hooks/useRecentFiles";
 import { useSchedule } from "../hooks/useSchedule";
 import { useScheduleFile } from "../hooks/useScheduleFile";
 import { useTimelineView } from "../hooks/useTimelineView";
+import { shouldBumpTimelinePathEpochOnOpen } from "../model/windowUiStateApply";
 import { computeTimelineRange, gridTier } from "../model/timeline";
 import { extraTimelineDaysForRightEdge } from "../model/timelineRightPadding";
 import { listTasks, successorIds } from "../model/dependencies";
@@ -134,8 +135,8 @@ export const FileSaveFlowHarness = forwardRef<
     replaceDocument: schedule.replaceDocument,
     applyMergedDocument: (document) => applyMergedDocumentRef.current(document),
     reloadDocumentFromDisk: schedule.reloadDocumentFromDisk,
-    onSchedulePathOpened: ({ previousPath, nextPath }) => {
-      if (previousPath !== nextPath) {
+    onSchedulePathOpened: (ctx) => {
+      if (shouldBumpTimelinePathEpochOnOpen(ctx)) {
         setTimelinePathEpoch((value) => value + 1);
       }
     },

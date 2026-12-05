@@ -202,6 +202,8 @@ import { BUILTIN_STATUS_ITEMS } from "./model/statusCatalog";
 import {
   fileBoundWindowUiRestores,
   scrollAfterWindowUiRestore,
+  shouldBumpTimelinePathEpochOnOpen,
+  type SchedulePathOpenContext,
 } from "./model/windowUiStateApply";
 import {
   workspaceCalendarError,
@@ -1409,20 +1411,11 @@ function App() {
     [schedule.assigneeFilterOptions, schedule.filters.assignee],
   );
 
-  const onSchedulePathOpened = useCallback(
-    ({
-      previousPath,
-      nextPath,
-    }: {
-      previousPath: string | null;
-      nextPath: string | null;
-    }) => {
-      if (previousPath !== nextPath) {
-        setTimelinePathEpoch((epoch) => epoch + 1);
-      }
-    },
-    [],
-  );
+  const onSchedulePathOpened = useCallback((ctx: SchedulePathOpenContext) => {
+    if (shouldBumpTimelinePathEpochOnOpen(ctx)) {
+      setTimelinePathEpoch((epoch) => epoch + 1);
+    }
+  }, []);
 
   const getWindowUiSnapshot = useCallback(
     () => ({

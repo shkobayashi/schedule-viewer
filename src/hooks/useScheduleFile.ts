@@ -93,10 +93,9 @@ type UseScheduleFileOptions = {
     document: ScheduleDocument,
   ) => { before: DocumentSnapshot; after: DocumentSnapshot } | null;
   reloadDocumentFromDisk: (document: ScheduleDocument) => void;
-  onSchedulePathOpened: (ctx: {
-    previousPath: string | null;
-    nextPath: string | null;
-  }) => void;
+  onSchedulePathOpened: (
+    ctx: import("../model/windowUiStateApply").SchedulePathOpenContext,
+  ) => void;
   getWindowUiSnapshot: () => import("../model/windowUiState").WindowUiStateWrite;
   applyWindowUiState: (
     state: import("../model/windowUiState").WindowUiStateRead,
@@ -154,6 +153,8 @@ export function useScheduleFile({
 }: UseScheduleFileOptions) {
   const [filePath, setFilePath] = useState<string | null>(null);
   const [browserFileLabel, setBrowserFileLabel] = useState<string | null>(null);
+  const browserFileLabelRef = useRef<string | null>(null);
+  browserFileLabelRef.current = browserFileLabel;
   const [baselineJson, setBaselineJson] = useState(initialBaselineJson);
   const [errorMessageText, setErrorMessageText] = useState<string | null>(null);
   const [errorDialogTitle, setErrorDialogTitle] = useState<string | undefined>(
@@ -279,6 +280,7 @@ export function useScheduleFile({
     try {
       const { readWindowUiStateViaTauri } = await import("../model/windowUiState");
       const state = await readWindowUiStateViaTauri();
+      if (state == null || typeof state !== "object") return;
       applyWindowUiState(state, ctx);
     } catch (error) {
       setErrorMessageText(
@@ -477,6 +479,8 @@ export function useScheduleFile({
         return false;
       }
       const previousPath = filePathRef.current;
+      const previousBrowserLabel =
+        previousPath == null ? browserFileLabelRef.current : null;
       const viewPlan = planFileBoundViewOnOpen(
         previousPath,
         pick.path,
@@ -492,7 +496,12 @@ export function useScheduleFile({
       clearExternalReloadPrompt();
       resetPollTracking();
       baselineJsonRef.current = parsed.canonicalJson;
-      onSchedulePathOpened({ previousPath, nextPath: pick.path });
+      onSchedulePathOpened({
+        previousPath,
+        nextPath: pick.path,
+        previousBrowserLabel,
+        nextBrowserLabel: pick.path == null ? (pick.displayName ?? null) : null,
+      });
       if (pick.path) {
         await restoreWindowUiForOpenRef.current({
           previousPath,
