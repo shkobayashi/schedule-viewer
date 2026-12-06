@@ -15,6 +15,7 @@ import {
   validateCalendar,
 } from "../model/validateCalendar";
 import {
+  CALENDAR_SETTINGS_CATALOG_UI,
   CALENDAR_SETTINGS_NOTE,
   calendarSettingsCatalogCopy,
   SETTINGS_CATALOG_SHARED_COPY,
@@ -32,7 +33,7 @@ export type SettingsCalendarSectionProps = {
   readSelectedBody: () => Promise<string | null>;
 };
 
-/** 設定の「稼働日」欄。一覧の取り込み・選択・外す・新規・コピー。 */
+/** 設定の「稼働日」欄。一覧の取り込み・選択・削除・新規・コピー。 */
 export function SettingsCalendarSection({
   settings,
   selectedCatalogLabel,
@@ -196,6 +197,9 @@ export function SettingsCalendarSection({
               type="button"
               className="toolbar-btn"
               disabled={busy}
+              aria-label={CALENDAR_SETTINGS_CATALOG_UI.removeButtonAriaLabel(
+                catalog.label,
+              )}
               onClick={() =>
                 void run(
                   () => onDeleteCatalog(catalog.id),
@@ -203,7 +207,7 @@ export function SettingsCalendarSection({
                 )
               }
             >
-              {SETTINGS_CATALOG_SHARED_COPY.removeButton}
+              {CALENDAR_SETTINGS_CATALOG_UI.removeButton}
             </button>
           </li>
         ))
