@@ -1592,6 +1592,7 @@ function App() {
       if (binding) setWorkspaceBinding(binding);
       else clearWorkspaceBinding();
     },
+    getWorkspacePath: () => workspaceBindingRef.current?.workspacePath ?? null,
     onScheduleSaved: handleScheduleSaved,
     resetFileBoundView,
     onWindowCloseDisplayPersist: async ({ quitting }) => {

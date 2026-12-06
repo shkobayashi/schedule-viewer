@@ -2923,6 +2923,13 @@ fn focus_schedule_window(
         guard.startup_focus_hold = None;
     }
     let _ = set_focused_label(&app_data_dir(&app)?, &label, "explicit_focus_schedule_window");
+    let app_data = app_data_dir(&app)?;
+    let file = read_open_windows(&app_data)?;
+    if let Some(entry) = entry_for_label(&file, &label) {
+        if let Some(workspace_path) = entry.workspace_path.as_deref() {
+            let _ = window.emit("workspace-reload", workspace_path);
+        }
+    }
     Ok(())
 }
 
