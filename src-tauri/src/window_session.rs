@@ -247,6 +247,12 @@ pub struct OpenWindowEntry {
         skip_serializing_if = "skip_double_option_vec"
     )]
     pub field_extension_catalog_ids: Option<Option<Vec<String>>>,
+    #[serde(
+        rename = "calendarCatalogId",
+        default,
+        skip_serializing_if = "skip_double_option"
+    )]
+    pub calendar_catalog_id: Option<Option<String>>,
     #[serde(default, skip_serializing_if = "skip_double_option_view")]
     pub view: Option<Option<WindowViewState>>,
     #[serde(rename = "pxPerDay", default, skip_serializing_if = "Option::is_none")]
@@ -339,6 +345,7 @@ impl OpenWindowEntry {
             status_catalog_id: None,
             color_catalog_id: None,
             field_extension_catalog_ids: None,
+            calendar_catalog_id: None,
             view: None,
             px_per_day: None,
             scroll_x: None,
@@ -367,6 +374,9 @@ impl OpenWindowEntry {
         }
         if self.field_extension_catalog_ids.is_none() {
             self.field_extension_catalog_ids = Some(None);
+        }
+        if self.calendar_catalog_id.is_none() {
+            self.calendar_catalog_id = Some(None);
         }
     }
 }
@@ -604,6 +614,122 @@ pub fn recovery_path_for(app_data: &Path, schedule_path: &str) -> PathBuf {
     recovery_dir(app_data).join(format!("{}.json", path_recovery_key(schedule_path)))
 }
 
+const LEGACY_CALENDAR_FILE: &str = "calendar.json";
+const CALENDARS_DIR: &str = "calendars";
+
+#[derive(Clone, Debug, Default, Deserialize)]
+struct AppSettingsCalendarLabel {
+    #[serde(rename = "calendarLabel", default)]
+    calendar_label: Option<String>,
+}
+
+fn sanitize_catalog_id(id: &str) -> Result<String, String> {
+    let trimmed = id.trim();
+    if trimmed.is_empty() {
+        return Err("カタログ名が空です".to_string());
+    }
+    if trimmed.contains('/') || trimmed.contains('\\') {
+        return Err("カタログ名に / や \\ は使えません".to_string());
+    }
+    Ok(trimmed.to_string())
+}
+
+fn calendar_catalog_id_from_label(label: Option<&str>) -> String {
+    let Some(raw) = label.map(str::trim).filter(|s| !s.is_empty()) else {
+        return "calendar".to_string();
+    };
+    let base = std::path::Path::new(raw)
+        .file_name()
+        .and_then(|name| name.to_str())
+        .unwrap_or(raw);
+    let stem = if let Some(without) = base.strip_suffix(".calendar.json") {
+        without
+    } else if let Some(without) = base.strip_suffix(".json") {
+        without
+    } else {
+        base
+    };
+    sanitize_catalog_id(stem).unwrap_or_else(|_| "calendar".to_string())
+}
+
+fn calendars_dir(app_data: &Path) -> PathBuf {
+    app_data.join(CALENDARS_DIR)
+}
+
+fn calendars_dir_has_entries(dir: &Path) -> bool {
+    let Ok(mut entries) = fs::read_dir(dir) else {
+        return false;
+    };
+    entries.any(|entry| {
+        entry
+            .ok()
+            .map(|e| e.path().is_file())
+            .unwrap_or(false)
+    })
+}
+
+pub fn write_calendar_catalog_file(
+    app_data: &Path,
+    catalog_id: &str,
+    contents: &str,
+    overwrite: bool,
+) -> Result<(), String> {
+    let id = sanitize_catalog_id(catalog_id)?;
+    let dir = calendars_dir(app_data);
+    fs::create_dir_all(&dir).map_err(|e| format!("カレンダー一覧を準備できません: {}", e))?;
+    let path = dir.join(format!("{id}.json"));
+    if path.exists() && !overwrite {
+        return Err("同じ名前のカレンダーが既にあります".to_string());
+    }
+    write_utf8_atomic(&path, contents)
+}
+
+/// 旧来の単一 `calendar.json` を `calendars/<id>.json` へ移す。移した id を返す。
+pub fn migrate_legacy_calendar_library(app_data: &Path) -> Result<Option<String>, String> {
+    let dir = calendars_dir(app_data);
+    if calendars_dir_has_entries(&dir) {
+        return Ok(None);
+    }
+    let legacy = app_data.join(LEGACY_CALENDAR_FILE);
+    if !legacy.is_file() {
+        return Ok(None);
+    }
+    let settings: AppSettingsCalendarLabel = {
+        let path = app_data.join(SETTINGS_FILE);
+        if !path.is_file() {
+            AppSettingsCalendarLabel::default()
+        } else {
+            match read_utf8(&path, MAX_SCHEDULE_BYTES) {
+                Ok(text) => serde_json::from_str(&text).unwrap_or_default(),
+                Err(_) => AppSettingsCalendarLabel::default(),
+            }
+        }
+    };
+    let id = calendar_catalog_id_from_label(settings.calendar_label.as_deref());
+    fs::create_dir_all(&dir).map_err(|e| format!("カレンダー一覧を準備できません: {}", e))?;
+    let dest = dir.join(format!("{id}.json"));
+    fs::rename(&legacy, &dest).map_err(|e| format!("カレンダーを移せません: {}", e))?;
+    Ok(Some(id))
+}
+
+fn calendar_id_from_settings_if_catalog_exists(app_data: &Path) -> Option<String> {
+    let path = app_data.join(SETTINGS_FILE);
+    if !path.is_file() {
+        return None;
+    }
+    let Ok(text) = read_utf8(&path, MAX_SCHEDULE_BYTES) else {
+        return None;
+    };
+    let settings: AppSettingsCalendarLabel = serde_json::from_str(&text).unwrap_or_default();
+    let id = calendar_catalog_id_from_label(settings.calendar_label.as_deref());
+    let catalog_path = calendars_dir(app_data).join(format!("{id}.json"));
+    if catalog_path.is_file() {
+        Some(id)
+    } else {
+        None
+    }
+}
+
 fn read_settings_catalog_fallback(app_data: &Path) -> AppSettingsCatalogFallback {
     let path = app_data.join(SETTINGS_FILE);
     if !path.is_file() {
@@ -656,6 +782,7 @@ fn migrate_open_windows_file(
     app_data: &Path,
     file: &mut OpenWindowsFile,
     raw_windows: &[serde_json::Value],
+    calendar_default_for_entries: Option<Option<String>>,
 ) -> Result<bool, String> {
     let fallback = read_settings_catalog_fallback(app_data);
     let mut changed = false;
@@ -679,6 +806,14 @@ fn migrate_open_windows_file(
                 Some(fallback.selected_field_extension_catalog_ids.clone())
             };
             entry.field_extension_catalog_ids = Some(ids);
+            changed = true;
+        }
+        if !raw_entry_has_key(raw_entry, "calendarCatalogId") {
+            let default_id = calendar_default_for_entries
+                .clone()
+                .flatten()
+                .or_else(|| calendar_id_from_settings_if_catalog_exists(app_data));
+            entry.calendar_catalog_id = Some(default_id);
             changed = true;
         }
         if entry.sample || raw_entry_has_key(raw_entry, "view") {
@@ -747,7 +882,14 @@ fn read_open_windows_unlocked(app_data: &Path) -> Result<OpenWindowsFile, String
         .unwrap_or_default();
     let mut file: OpenWindowsFile = serde_json::from_value(raw)
         .map_err(|_| "ウィンドウ一覧の形式が正しくありません。".to_string())?;
-    let migrated = migrate_open_windows_file(app_data, &mut file, &raw_windows)?;
+    let migrated_calendar_id = migrate_legacy_calendar_library(app_data)?;
+    let calendar_default_for_entries = migrated_calendar_id.map(Some);
+    let migrated = migrate_open_windows_file(
+        app_data,
+        &mut file,
+        &raw_windows,
+        calendar_default_for_entries,
+    )?;
     if migrated {
         for entry in &mut file.windows {
             entry.ensure_catalog_keys_materialized();
@@ -1009,11 +1151,13 @@ pub fn copy_catalog_and_view_for_new_window(
         target.status_catalog_id = Some(None);
         target.color_catalog_id = Some(None);
         target.field_extension_catalog_ids = Some(None);
+        target.calendar_catalog_id = Some(None);
     } else {
         target.member_catalog_id = source.member_catalog_id.clone();
         target.status_catalog_id = source.status_catalog_id.clone();
         target.color_catalog_id = source.color_catalog_id.clone();
         target.field_extension_catalog_ids = source.field_extension_catalog_ids.clone();
+        target.calendar_catalog_id = source.calendar_catalog_id.clone();
     }
     target.px_per_day = source.px_per_day;
     if target.sample {
@@ -1458,6 +1602,22 @@ pub fn update_color_catalog_for_label(
     })
 }
 
+pub fn update_calendar_catalog_for_label(
+    app_data: &Path,
+    label: &str,
+    catalog_id: Option<String>,
+) -> Result<(), String> {
+    update_open_windows_file(app_data, |file| {
+        let entry = file
+            .windows
+            .iter_mut()
+            .find(|entry| entry.label == label)
+            .ok_or_else(|| "ウィンドウ一覧にそのラベルがありません。".to_string())?;
+        entry.calendar_catalog_id = Some(catalog_id);
+        Ok(())
+    })
+}
+
 pub fn update_field_extension_catalogs_for_label(
     app_data: &Path,
     label: &str,
@@ -1498,6 +1658,17 @@ pub fn clear_deleted_color_catalog_from_entries(file: &mut OpenWindowsFile, cata
     for entry in &mut file.windows {
         if entry.color_catalog_id == Some(Some(catalog_id.to_string())) {
             entry.color_catalog_id = Some(None);
+        }
+    }
+}
+
+pub fn clear_deleted_calendar_catalog_from_entries(
+    file: &mut OpenWindowsFile,
+    catalog_id: &str,
+) {
+    for entry in &mut file.windows {
+        if entry.calendar_catalog_id == Some(Some(catalog_id.to_string())) {
+            entry.calendar_catalog_id = Some(None);
         }
     }
 }
@@ -2693,6 +2864,7 @@ mod tests {
             status_catalog_id: None,
             color_catalog_id: None,
             field_extension_catalog_ids: None,
+            calendar_catalog_id: None,
             view: Some(Some(view.clone())),
             px_per_day: None,
             scroll_x: None,
@@ -2741,6 +2913,7 @@ mod tests {
                 status_catalog_id: None,
                 color_catalog_id: None,
                 field_extension_catalog_ids: None,
+                calendar_catalog_id: None,
                 view: Some(Some(WindowViewState {
                     filters: serde_json::json!({"assignee": "alice"}),
                     search_field: "note".to_string(),
@@ -3320,5 +3493,143 @@ mod tests {
         let entry = entry_for_label(&read_again, "main").expect("entry");
         assert!(effective_catalog_id(&entry.member_catalog_id).is_none());
         let _ = fs::remove_dir_all(&app_data);
+    }
+
+    #[test]
+    fn import_two_calendars_keeps_both() {
+        let app_data =
+            std::env::temp_dir().join(format!("schedule-viewer-cal-lib-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&app_data);
+        fs::create_dir_all(&app_data).unwrap();
+        let first = r#"{"schemaVersion":1,"weekends":["sat","sun"],"nonWorkingDays":[],"workingDays":[]}"#;
+        let second = r#"{"schemaVersion":1,"weekends":["sat","sun"],"nonWorkingDays":[{"date":"2026-01-01","name":"元日"}],"workingDays":[]}"#;
+        write_calendar_catalog_file(&app_data, "jp-2026", first, false).expect("first");
+        write_calendar_catalog_file(&app_data, "jp-2027", second, false).expect("second");
+        let dir = calendars_dir(&app_data);
+        assert!(dir.join("jp-2026.json").is_file());
+        assert!(dir.join("jp-2027.json").is_file());
+        let kept = read_utf8(&dir.join("jp-2026.json"), MAX_SCHEDULE_BYTES).expect("read a");
+        assert!(kept.contains("\"nonWorkingDays\":[]"));
+        let added = read_utf8(&dir.join("jp-2027.json"), MAX_SCHEDULE_BYTES).expect("read b");
+        assert!(added.contains("元日"));
+        let _ = fs::remove_dir_all(&app_data);
+    }
+
+    #[test]
+    fn delete_clears_only_entries_that_selected_it() {
+        let app_data =
+            std::env::temp_dir().join(format!("schedule-viewer-cal-del-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&app_data);
+        fs::create_dir_all(&app_data).unwrap();
+        let mut file = OpenWindowsFile {
+            focused_label: "main".to_string(),
+            display_migrated: None,
+            windows: vec![
+                OpenWindowEntry::shell("main".to_string(), Some("/tmp/a.json".to_string()), None, false),
+                OpenWindowEntry::shell(
+                    "schedule-2".to_string(),
+                    Some("/tmp/b.json".to_string()),
+                    None,
+                    false,
+                ),
+            ],
+        };
+        file.windows[0].calendar_catalog_id = Some(Some("jp-2026".to_string()));
+        file.windows[1].calendar_catalog_id = Some(Some("other".to_string()));
+        clear_deleted_calendar_catalog_from_entries(&mut file, "jp-2026");
+        assert_eq!(
+            effective_catalog_id(&file.windows[0].calendar_catalog_id),
+            None
+        );
+        assert_eq!(
+            effective_catalog_id(&file.windows[1].calendar_catalog_id).as_deref(),
+            Some("other")
+        );
+        let _ = fs::remove_dir_all(&app_data);
+    }
+
+    #[test]
+    fn migrate_root_calendar_once() {
+        let app_data =
+            std::env::temp_dir().join(format!("schedule-viewer-cal-mig-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&app_data);
+        fs::create_dir_all(&app_data).unwrap();
+        fs::write(app_data.join(LEGACY_CALENDAR_FILE), r#"{"schemaVersion":1}"#).unwrap();
+        fs::write(
+            app_data.join(SETTINGS_FILE),
+            r#"{"calendarLabel":"jp-2026.calendar.json"}"#,
+        )
+        .unwrap();
+        let id = migrate_legacy_calendar_library(&app_data).expect("migrate");
+        assert_eq!(id.as_deref(), Some("jp-2026"));
+        assert!(!app_data.join(LEGACY_CALENDAR_FILE).exists());
+        assert!(calendars_dir(&app_data).join("jp-2026.json").is_file());
+        let id_again = migrate_legacy_calendar_library(&app_data).expect("again");
+        assert!(id_again.is_none());
+        let raw = r#"{"focusedLabel":"main","windows":[{"label":"main","path":"/tmp/plan.json"}]}"#;
+        fs::write(open_windows_path(&app_data), raw).unwrap();
+        let read = read_open_windows(&app_data).expect("read");
+        let entry = entry_for_label(&read, "main").expect("entry");
+        assert_eq!(
+            effective_catalog_id(&entry.calendar_catalog_id).as_deref(),
+            Some("jp-2026")
+        );
+        fs::write(
+            open_windows_path(&app_data),
+            r#"{"focusedLabel":"main","windows":[{"label":"main","path":"/tmp/plan.json","calendarCatalogId":null}]}"#,
+        )
+        .unwrap();
+        let read_null = read_open_windows(&app_data).expect("read null");
+        let entry = entry_for_label(&read_null, "main").expect("entry");
+        assert!(effective_catalog_id(&entry.calendar_catalog_id).is_none());
+        let _ = fs::remove_dir_all(&app_data);
+    }
+
+    #[test]
+    fn new_window_workspace_does_not_take_the_front_library_calendar() {
+        let front = OpenWindowEntry {
+            label: "main".to_string(),
+            path: Some("/tmp/other.json".to_string()),
+            workspace_path: None,
+            sample: false,
+            member_catalog_id: Some(Some("team".to_string())),
+            status_catalog_id: None,
+            color_catalog_id: None,
+            field_extension_catalog_ids: None,
+            calendar_catalog_id: Some(Some("jp-2026".to_string())),
+            view: None,
+            px_per_day: None,
+            scroll_x: None,
+            scroll_y: None,
+            selected_task_ids: None,
+            lineage_task_id: None,
+            display_scale: None,
+            row_density: None,
+            show_lightning: None,
+            sidebar_columns: None,
+            sidebar_width: None,
+            excel_columns: None,
+            excel_field_columns: None,
+        };
+        let mut workspace_target = OpenWindowEntry::shell(
+            "schedule-2".to_string(),
+            Some("/tmp/ws.json".to_string()),
+            Some("/tmp/proj.json".to_string()),
+            false,
+        );
+        copy_catalog_and_view_for_new_window(&front, &mut workspace_target, true, false);
+        assert_eq!(workspace_target.calendar_catalog_id, Some(None));
+        let mut unbound_target = OpenWindowEntry::shell(
+            "schedule-3".to_string(),
+            Some("/tmp/x.json".to_string()),
+            None,
+            false,
+        );
+        copy_catalog_and_view_for_new_window(&front, &mut unbound_target, false, false);
+        assert_eq!(
+            effective_catalog_id(&unbound_target.calendar_catalog_id).as_deref(),
+            Some("jp-2026")
+        );
+        assert_eq!(unbound_target.view, Some(None));
     }
 }

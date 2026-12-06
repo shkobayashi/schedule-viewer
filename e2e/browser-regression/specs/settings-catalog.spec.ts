@@ -292,7 +292,9 @@ test("grays a non-working weekday and restores weekends after the calendar is re
   await openSettingsSection(page, "稼働日");
   await page
     .getByRole("dialog", { name: "設定" })
-    .getByRole("button", { name: "外す" })
+    .locator(".settings-catalog-list li")
+    .filter({ hasText: "jp-2026" })
+    .getByRole("button", { name: "jp-2026 を削除" })
     .click();
   await page.keyboard.press("Escape");
   await expect

@@ -16,14 +16,8 @@ import { isTauri } from "@tauri-apps/api/core";
 import { isDesktopFirstRunRuntime } from "../model/firstRunGuidance";
 import { SettingsDesktopSectionButtons } from "./SettingsDesktopSectionButtons";
 import packageJson from "../../package.json";
-import {
-  calendarLabelFromFilename,
-  pickCalendarJsonFile,
-} from "../model/calendarAppData";
-import {
-  formatCalendarValidationErrors,
-  validateCalendar,
-} from "../model/validateCalendar";
+import { SettingsCalendarSection } from "./SettingsCalendarSection";
+import type { SettingsCalendarSectionProps } from "./SettingsCalendarSection";
 import { errorMessage } from "../model/errors";
 
 import { usesCommandKey } from "../model/shortcuts";
@@ -120,8 +114,7 @@ function fetchAppVersionLineIfNeeded(): Promise<void> {
 
 type SettingsDialogProps = {
   open: boolean;
-  calendarLabel: string | null;
-  calendarError?: string | null;
+  calendarCatalog: SettingsCalendarSectionProps;
   displayScalePreference: DisplayScalePreference;
   onDisplayScaleChange: (preference: DisplayScalePreference) => void;
   colorSchemePreference: ColorSchemePreference;
@@ -137,8 +130,6 @@ type SettingsDialogProps = {
   statusCatalog: SettingsStatusesSectionProps;
   colorCatalog: SettingsColorsSectionProps;
   onClose: () => void;
-  onImportCalendar: (label: string, contents: string) => Promise<void>;
-  onDeleteCalendar: () => Promise<void>;
   autoUpdateEnabled?: boolean;
   onAutoUpdateChange?: (enabled: boolean) => void;
   onCheckForUpdates?: () => void;
@@ -206,8 +197,7 @@ export function SettingsDialog({
   memberCatalog,
   statusCatalog,
   colorCatalog,
-  calendarLabel,
-  calendarError = null,
+  calendarCatalog,
   displayScalePreference,
   onDisplayScaleChange,
   colorSchemePreference,
@@ -220,8 +210,6 @@ export function SettingsDialog({
   onSidebarColumnsChange,
   initialSection = "display",
   onClose,
-  onImportCalendar,
-  onDeleteCalendar,
   autoUpdateEnabled = false,
   onAutoUpdateChange,
   onCheckForUpdates,
@@ -328,11 +316,6 @@ export function SettingsDialog({
     useState<string | null>(null);
   const [pendingFieldExtensionImport, setPendingFieldExtensionImport] =
     useState<string | null>(null);
-  const [confirmCalendarOverwrite, setConfirmCalendarOverwrite] = useState(false);
-  const [pendingCalendarImport, setPendingCalendarImport] = useState<{
-    label: string;
-    contents: string;
-  } | null>(null);
   const [jsonSkillTools, setJsonSkillTools] = useState<JsonSkillToolSelection>(
     () => ({ cursor: true, claude: true, copilot: true }),
   );
@@ -493,55 +476,6 @@ export function SettingsDialog({
       return;
     }
     await runFieldExtensionImport(pick.contents, false);
-  };
-
-  const runCalendarImport = async (label: string, contents: string) => {
-    setBusy(true);
-    setMessage(null);
-    try {
-      await onImportCalendar(label, contents);
-      setMessage(`「${label}」を取り込みました。`);
-      setConfirmCalendarOverwrite(false);
-      setPendingCalendarImport(null);
-    } catch (error) {
-      setMessage(
-        error instanceof Error ? error.message : "取り込みに失敗しました。",
-      );
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleCalendarImportClick = async () => {
-    let pick: Awaited<ReturnType<typeof pickCalendarJsonFile>>;
-    try {
-      pick = await pickCalendarJsonFile();
-    } catch (error) {
-      setMessage(
-        error instanceof Error ? error.message : "取り込みに失敗しました。",
-      );
-      return;
-    }
-    if (!pick) return;
-    let data: unknown;
-    try {
-      data = JSON.parse(pick.contents.replace(/^\uFEFF/, ""));
-    } catch {
-      setMessage("JSON の形式が正しくありません。");
-      return;
-    }
-    const parsed = validateCalendar(data);
-    if (!parsed.ok) {
-      setMessage(formatCalendarValidationErrors(parsed.errors));
-      return;
-    }
-    const label = calendarLabelFromFilename(pick.name);
-    if (calendarLabel != null) {
-      setPendingCalendarImport({ label, contents: pick.contents });
-      setConfirmCalendarOverwrite(true);
-      return;
-    }
-    await runCalendarImport(label, pick.contents);
   };
 
   const runJsonSkillInstall = async (replace: boolean) => {
@@ -1263,7 +1197,7 @@ export function SettingsDialog({
                     >
                       {workspaceCalendarError(workspaceBinding.calendar)
                         ? `このウィンドウは設定ファイル ${workspaceFileDisplayLabel(workspaceBinding.workspacePath)} で開いています。稼働日はここでは変更できません。`
-                        : `このウィンドウは設定ファイル ${workspaceFileDisplayLabel(workspaceBinding.workspacePath)} で開いています。稼働日は設定ファイルの指定どおり表示します。ここでは変更できません。`}
+                        : `このウィンドウは設定ファイル ${workspaceFileDisplayLabel(workspaceBinding.workspacePath)} で開いています。稼働日は設定ファイルの指定どおり表示します。ここでは変更できません。同じ設定ファイルを開いているウィンドウは、同じカレンダーを使います。`}
                     </p>
                     <p
                       className="settings-current"
@@ -1281,49 +1215,7 @@ export function SettingsDialog({
                     ) : null}
                   </>
                 ) : (
-                  <>
-                <p className="settings-note">
-                  稼働日カレンダー JSON を1件だけ取り込み、非稼働日をタイムラインに薄く表示します。タスクの移動・期間は暦日のままです。スケジュール
-                  JSON には含めません。
-                </p>
-                {calendarLabel ? (
-                  <p className="settings-current">使用中: {calendarLabel}</p>
-                ) : (
-                  <p className="settings-current">
-                    使用中: 未設定（土日を塗る）
-                  </p>
-                )}
-                {calendarError ? (
-                  <p className="settings-message">
-                    {calendarError} 表示は土日のみに戻しています。
-                  </p>
-                ) : null}
-                <div className="settings-actions">
-                  <button
-                    type="button"
-                    className="toolbar-btn"
-                    disabled={busy}
-                    onClick={() => void handleCalendarImportClick()}
-                  >
-                    取り込み…
-                  </button>
-                  {calendarLabel ? (
-                    <button
-                      type="button"
-                      className="toolbar-btn"
-                      disabled={busy}
-                      onClick={() =>
-                        void runAction(
-                          () => onDeleteCalendar(),
-                          "カレンダーを外せませんでした。",
-                        )
-                      }
-                    >
-                      外す
-                    </button>
-                  ) : null}
-                </div>
-                  </>
+                  <SettingsCalendarSection {...calendarCatalog} />
                 )}
               </>
             ) : null}
@@ -1722,37 +1614,6 @@ export function SettingsDialog({
                 onClick={() => {
                   setConfirmFieldExtensionOverwriteId(null);
                   setPendingFieldExtensionImport(null);
-                }}
-              >
-                キャンセル
-              </button>
-            </div>
-          </div>
-        ) : null}
-        {confirmCalendarOverwrite && pendingCalendarImport ? (
-          <div className="settings-confirm">
-            <p>既にカレンダーがあります。上書きしますか？</p>
-            <div className="modal-actions">
-              <button
-                type="button"
-                className="toolbar-btn"
-                disabled={busy}
-                onClick={() =>
-                  void runCalendarImport(
-                    pendingCalendarImport.label,
-                    pendingCalendarImport.contents,
-                  )
-                }
-              >
-                上書き
-              </button>
-              <button
-                type="button"
-                className="toolbar-btn"
-                disabled={busy}
-                onClick={() => {
-                  setConfirmCalendarOverwrite(false);
-                  setPendingCalendarImport(null);
                 }}
               >
                 キャンセル

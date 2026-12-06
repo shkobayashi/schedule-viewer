@@ -182,15 +182,19 @@ export async function manualScreenshotInvoke(
       return null;
     case "get_field_extensions_settings":
       return { selectedCatalogIds: [], catalogs: [] };
-    case "get_calendar_state":
-      return { label: null };
+    case "get_calendars_settings":
+      return { selectedCatalogId: null, catalogs: [] };
     case "read_recent_files":
       return { schedules: [], workspaces: [] };
     case "clear_recent_files":
       return { schedules: [], workspaces: [] };
     case "record_recent_files":
       return args.store ?? { schedules: [], workspaces: [] };
-    case "read_app_calendar":
+    case "read_calendar_catalog":
+      return null;
+    case "import_calendar_catalog":
+    case "delete_calendar_catalog":
+    case "set_selected_calendar_catalog":
       return null;
     case "read_window_ui_state":
       return {

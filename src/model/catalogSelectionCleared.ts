@@ -7,6 +7,9 @@ export function isMembersCatalogSelectionClearedNotice(message: string): boolean
   return message === catalogSelectionClearedMessage("members");
 }
 
+export const CALENDAR_CATALOG_LOAD_FAILURE_STATUS_LABEL =
+  "稼働日のカレンダーを読み込めませんでした。";
+
 export const COLOR_CATALOG_LOAD_FAILURE_STATUS_LABEL =
   "色の一覧を読み込めませんでした。";
 
@@ -24,6 +27,10 @@ export function isColorsCatalogSelectionClearedNotice(message: string): boolean 
   return message === catalogSelectionClearedMessage("colors");
 }
 
+export function isCalendarsCatalogSelectionClearedNotice(message: string): boolean {
+  return message === catalogSelectionClearedMessage("calendars");
+}
+
 export function isFieldExtensionsCatalogSelectionClearedNotice(
   message: string,
 ): boolean {
@@ -31,7 +38,7 @@ export function isFieldExtensionsCatalogSelectionClearedNotice(
 }
 
 export function catalogSelectionClearedMessage(
-  kind: "members" | "statuses" | "colors" | "fieldExtensions",
+  kind: "members" | "statuses" | "colors" | "fieldExtensions" | "calendars",
 ): string {
   switch (kind) {
     case "members":
@@ -42,6 +49,8 @@ export function catalogSelectionClearedMessage(
       return "使っていた色の一覧が削除されたため、選択を外しました。";
     case "fieldExtensions":
       return "使っていた拡張項目が削除されたため、選択を外しました。";
+    case "calendars":
+      return "使っていた稼働日のカレンダーが削除されたため、選択を外しました。";
   }
 }
 
