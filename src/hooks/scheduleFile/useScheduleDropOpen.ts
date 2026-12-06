@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef } from "react";
-import { getCurrentWindow } from "@tauri-apps/api/window";
 import { listen } from "@tauri-apps/api/event";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { shouldAttachDesktopFileBridge } from "./browserFileBridge";
 import { isTauri } from "../../model/scheduleFile";
 import {
   canAcceptScheduleDrop,
+  domModalDialogBlocksScheduleDrop,
   type ScheduleDropGateInput,
 } from "../../model/droppedScheduleOpenGate";
 import {
@@ -47,14 +48,21 @@ export type UseScheduleDropOpenOptions = {
   handlers: ScheduleDropOpenHandlers;
 };
 
-function domModalDialogOpen(): boolean {
-  return document.querySelector('[role="dialog"]') != null;
+function listenOnThisWindow<T>(
+  event: string,
+  handler: (event: { payload: T }) => void,
+): Promise<() => void> {
+  const currentWindow = getCurrentWindow();
+  if (typeof currentWindow.listen === "function") {
+    return currentWindow.listen<T>(event, handler);
+  }
+  return listen<T>(event, handler);
 }
 
 function effectiveDropGate(gate: ScheduleDropGateInput): ScheduleDropGateInput {
   return {
     ...gate,
-    dialogOpen: gate.dialogOpen || domModalDialogOpen(),
+    dialogOpen: gate.dialogOpen || domModalDialogBlocksScheduleDrop(),
   };
 }
 
@@ -79,7 +87,7 @@ export function useScheduleDropOpen({
         const resolution = resolveScheduleExternalDrop(
           dropGateRef.current,
           paths,
-          domModalDialogOpen(),
+          domModalDialogBlocksScheduleDrop(),
         );
         if (resolution.action === "blocked") {
           handlersRef.current.setDropErrorMessage(resolution.message);
@@ -195,7 +203,7 @@ export function useScheduleDropOpen({
         if (cancelled) fn();
         else unlistenDrop = fn;
       });
-    void listen<string[]>("schedule-external-drop", (event) => {
+    void listenOnThisWindow<string[]>("schedule-external-drop", (event) => {
       void processExternalPaths(event.payload, {
         directOpenInThisWindow: false,
         shouldAck: true,
@@ -204,7 +212,7 @@ export function useScheduleDropOpen({
       if (cancelled) fn();
       else unlistenExternal = fn;
     });
-    void listen<string[]>("schedule-external-drop-target", (event) => {
+    void listenOnThisWindow<string[]>("schedule-external-drop-target", (event) => {
       void processExternalPaths(event.payload, {
         directOpenInThisWindow: true,
         shouldAck: false,

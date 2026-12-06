@@ -24,6 +24,7 @@ import { RECOVERY_DEBOUNCE_MS } from "./constants";
 
 type UseScheduleFilterPersistenceOptions = {
   filePath: string | null;
+  filterViewSnapshot: string;
   startupSettled: boolean;
   memberCatalogSettled: boolean;
   fieldExtensionCatalogSettled: boolean;
@@ -37,6 +38,7 @@ type UseScheduleFilterPersistenceOptions = {
 
 export function useScheduleFilterPersistence({
   filePath,
+  filterViewSnapshot,
   startupSettled,
   memberCatalogSettled,
   fieldExtensionCatalogSettled,
@@ -181,12 +183,11 @@ export function useScheduleFilterPersistence({
 
   useEffect(() => {
     if (!startupSettled || !filePath) return;
-    const snapshot = JSON.stringify(getFilterViewState());
-    if (snapshot === filterViewSnapshotRef.current) return;
-    filterViewSnapshotRef.current = snapshot;
+    if (filterViewSnapshot === filterViewSnapshotRef.current) return;
+    filterViewSnapshotRef.current = filterViewSnapshot;
     if (persistSuppressedRef.current) return;
     return scheduleFilterWrite(isTauri(), filePath, () => {
-      void syncLiveFilter().catch((error) => {
+      void syncLiveFilterRef.current().catch((error) => {
         setErrorMessageText(
           errorMessage(error, "絞り込みの記録を保存できませんでした。"),
         );
@@ -194,11 +195,10 @@ export function useScheduleFilterPersistence({
     }, RECOVERY_DEBOUNCE_MS);
   }, [
     filePath,
-    getFilterViewState,
+    filterViewSnapshot,
     persistSuppressedRef,
     setErrorMessageText,
     startupSettled,
-    syncLiveFilter,
   ]);
 
   useEffect(() => {

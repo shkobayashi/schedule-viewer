@@ -115,6 +115,7 @@ type UseScheduleFileOptions = {
   getDocumentTitle?: () => string;
   onRecentFilesStoreUpdated?: (store: RecentFilesStore) => void;
   onWorkspaceBindingChange?: (binding: WorkspaceWindowBinding | null) => void;
+  getWorkspacePath?: () => string | null;
   onScheduleSaved?: () => void;
   /** 別名保存などでパスだけ変わったとき、ファイル結びつきの見方を捨てる */
   resetFileBoundView?: () => void;
@@ -149,6 +150,7 @@ export function useScheduleFile({
   getDocumentTitle,
   onRecentFilesStoreUpdated,
   onWorkspaceBindingChange,
+  getWorkspacePath,
   onScheduleSaved,
   resetFileBoundView,
   onWindowCloseDisplayPersist,
@@ -224,6 +226,12 @@ export function useScheduleFile({
   const persistSuppressedRef = useRef(false);
   const getFilterViewStateRef = useRef(getFilterViewState);
   getFilterViewStateRef.current = getFilterViewState;
+  const filterViewSnapshot = useMemo(
+    () => JSON.stringify(getFilterViewState()),
+    [getFilterViewState],
+  );
+  const getWorkspacePathRef = useRef(getWorkspacePath);
+  getWorkspacePathRef.current = getWorkspacePath;
 
   const pruneContext = useMemo(
     () => ({
@@ -238,6 +246,7 @@ export function useScheduleFile({
 
   const filterPersistence = useScheduleFilterPersistence({
     filePath,
+    filterViewSnapshot,
     startupSettled,
     memberCatalogSettled,
     fieldExtensionCatalogSettled,
@@ -980,6 +989,9 @@ export function useScheduleFile({
     };
   }, [applyOpenedFile]);
 
+  const handleWorkspaceBindingReloadRef = useRef(handleWorkspaceBindingReload);
+  handleWorkspaceBindingReloadRef.current = handleWorkspaceBindingReload;
+
   const peerNotice = useSchedulePeerNotice({
     filePath,
     displayFileName,
@@ -994,6 +1006,10 @@ export function useScheduleFile({
           errorMessage(error, "絞り込みの記録を保存できませんでした。"),
         );
       });
+      const workspacePath = getWorkspacePathRef.current?.() ?? null;
+      if (workspacePath) {
+        void handleWorkspaceBindingReloadRef.current(workspacePath);
+      }
     },
   });
   notifyPeersRef.current = peerNotice.notifyPeers;
