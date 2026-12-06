@@ -68,14 +68,13 @@ use window_session::{
     clear_deleted_calendar_catalog_from_entries, clear_deleted_color_catalog_from_entries,
     clear_deleted_field_extension_from_entries, clear_deleted_member_catalog_from_entries,
     clear_deleted_status_catalog_from_entries,
-    clear_filter_for_window_label, delete_recovery_for_path,
+    any_recovery_exists_for_path, clear_filter_for_window_label, delete_recovery_for_label,
     effective_catalog_id, effective_field_extension_catalog_ids, forget_startup_settlement,
     forget_window_focus, migrate_legacy_session,
     note_main_thread, note_window_focus, read_open_windows, update_open_windows_file,
-    read_filter_for_window_label, read_recovery_for_path,
-    recovery_close_persist, recovery_live_persist,
-    recovery_owner_label,
-    recovery_owners_by_path, remove_window_label,
+    migrate_recovery_to_per_label_layout, read_filter_for_window_label,
+    read_recovery_for_label, recovery_close_persist, recovery_live_persist,
+    recovery_owner_label, remove_window_label,
     should_remove_open_window_label_after_destroy, set_focused_label, sha256_hex,
     startup_focus_hold_blocks,
     reserve_next_schedule_window_open, spawn_startup_windows, take_pending_open,
@@ -85,7 +84,7 @@ use window_session::{
     update_field_extension_catalogs_for_label, update_member_catalog_for_label,
     update_status_catalog_for_label, migrate_legacy_calendar_library,
     workspace_path_for_schedule_record, write_filter_for_window_label,
-    write_recovery_for_path,
+    write_recovery_for_label,
     entry_for_label,
     WindowSessionState,
     OpenWindowEntry, WindowStartupRead,
@@ -2054,14 +2053,14 @@ fn read_schedule_recovery(
                 .ok_or_else(|| "開いているファイルがありません".to_string())?
         }
     };
-    read_recovery_for_path(&app_data_dir(&app)?, &schedule_path)
+    read_recovery_for_label(&app_data_dir(&app)?, &schedule_path, &window_label(&window))
 }
 
 #[tauri::command]
 fn write_schedule_recovery(
     app: tauri::AppHandle,
     window: tauri::Window,
-    session: State<'_, Mutex<WindowSessionState>>,
+    _session: State<'_, Mutex<WindowSessionState>>,
     states: State<'_, Mutex<ScheduleFileStates>>,
     contents: String,
 ) -> Result<(), String> {
@@ -2072,37 +2071,29 @@ fn write_schedule_recovery(
         .and_then(|value| value.as_str())
         .ok_or_else(|| "復旧用の控えの形式が正しくありません。".to_string())?;
     let label = window_label(&window);
-    let session_guard = session.lock().expect("window session");
     let states_guard = states.lock().expect("schedule file states");
-    if !caller_is_recovery_owner(&session_guard, &states_guard, &label, path) {
+    let open_path = states_guard
+        .by_label
+        .get(&label)
+        .and_then(|state| state.path.as_ref())
+        .map(|open| schedule_path_text(open));
+    drop(states_guard);
+    if open_path.as_deref() != Some(path) {
         return Ok(());
     }
-    drop(states_guard);
-    drop(session_guard);
-    write_recovery_for_path(&app_data_dir(&app)?, path, &contents)
+    write_recovery_for_label(&app_data_dir(&app)?, path, &label, &contents)
 }
 
 #[tauri::command]
 fn delete_schedule_recovery(
     app: tauri::AppHandle,
     window: tauri::Window,
-    session: State<'_, Mutex<WindowSessionState>>,
-    states: State<'_, Mutex<ScheduleFileStates>>,
+    _session: State<'_, Mutex<WindowSessionState>>,
+    _states: State<'_, Mutex<ScheduleFileStates>>,
     path: String,
 ) -> Result<(), String> {
     let label = window_label(&window);
-    let session_guard = session.lock().expect("window session");
-    let states_guard = states.lock().expect("schedule file states");
-    let may_delete = caller_is_recovery_owner(&session_guard, &states_guard, &label, &path)
-        || !windows_for_recovery(&states_guard)
-            .iter()
-            .any(|(_, open)| open == &path);
-    drop(states_guard);
-    drop(session_guard);
-    if !may_delete {
-        return Ok(());
-    }
-    delete_recovery_for_path(&app_data_dir(&app)?, &path)
+    delete_recovery_for_label(&app_data_dir(&app)?, &path, &label)
 }
 
 #[tauri::command]
@@ -2117,13 +2108,13 @@ fn release_schedule_recovery(
         let guard = states.lock().expect("schedule file states");
         other_windows_with_path(&guard, &label, &path)
     };
+    delete_recovery_for_label(&app_data_dir(&app)?, &path, &label)?;
     if others == 0 {
-        return delete_recovery_for_path(&app_data_dir(&app)?, &path);
+        return Ok(());
     }
     let payload = RecoveryReconcilePayload { path };
     for (other, webview) in app.webview_windows() {
         if other != label {
-            let _ = webview.emit("schedule-recovery-reconcile", &payload);
             let _ = webview.emit("schedule-filter-reconcile", &payload);
         }
     }
@@ -2240,23 +2231,21 @@ fn write_window_display_state(
 #[tauri::command]
 fn recovery_live_action(
     window: tauri::Window,
-    session: State<'_, Mutex<WindowSessionState>>,
+    _session: State<'_, Mutex<WindowSessionState>>,
     states: State<'_, Mutex<ScheduleFileStates>>,
     dirty: bool,
 ) -> Result<String, String> {
     let label = window_label(&window);
-    let session_guard = session.lock().expect("window session");
     let states_guard = states.lock().expect("schedule file states");
-    let path = states_guard
+    let has_path = states_guard
         .by_label
         .get(&label)
         .and_then(|state| state.path.as_ref())
-        .map(|path| schedule_path_text(path));
-    let Some(path) = path else {
+        .is_some();
+    if !has_path {
         return Ok(window_session::RecoveryPersist::Skip.as_str().to_string());
-    };
-    let owner = caller_is_recovery_owner(&session_guard, &states_guard, &label, &path);
-    Ok(recovery_live_persist(owner, dirty).as_str().to_string())
+    }
+    Ok(recovery_live_persist(dirty).as_str().to_string())
 }
 
 #[tauri::command]
@@ -2277,22 +2266,9 @@ fn recovery_close_action(
     let Some(path) = path else {
         return Ok(window_session::RecoveryPersist::Skip.as_str().to_string());
     };
-    let owner = if session_guard.quitting {
-        session_guard
-            .quit_recovery_owners
-            .get(&path)
-            .is_some_and(|owner| owner == &label)
-    } else if session_guard.updating {
-        session_guard
-            .update_recovery_owners
-            .get(&path)
-            .is_some_and(|owner| owner == &label)
-    } else {
-        caller_is_recovery_owner(&session_guard, &states_guard, &label, &path)
-    };
     let others = other_windows_with_path(&states_guard, &label, &path);
     Ok(
-        recovery_close_persist(owner, others, dirty, session_guard.quitting, session_guard.updating)
+        recovery_close_persist(others, dirty, session_guard.quitting, session_guard.updating)
             .as_str()
             .to_string(),
     )
@@ -2437,7 +2413,7 @@ fn read_dropped_schedule_file(path: String) -> Result<String, String> {
 #[tauri::command]
 fn read_schedule_file_at_path(app: tauri::AppHandle, path: String) -> Result<String, String> {
     let app_data = app_data_dir(&app)?;
-    if read_recovery_for_path(&app_data, &path)?.is_none() {
+    if !any_recovery_exists_for_path(&app_data, &path)? {
         return Err("復旧用の控えがありません。".to_string());
     }
     let path_buf = PathBuf::from(&path);
@@ -2780,7 +2756,6 @@ fn unregister_window_session(
     let payload = RecoveryReconcilePayload { path: path.clone() };
     for (other, webview) in app.webview_windows() {
         if other != label {
-            let _ = webview.emit("schedule-recovery-reconcile", &payload);
             let _ = webview.emit("schedule-filter-reconcile", &payload);
         }
     }
@@ -3152,7 +3127,7 @@ async fn pick_calendar_json_file(
 fn finish_application_quit(
     app: &tauri::AppHandle,
     session: &Mutex<WindowSessionState>,
-    states: &Mutex<ScheduleFileStates>,
+    _states: &Mutex<ScheduleFileStates>,
 ) -> bool {
     let labels: Vec<String> = {
         let mut guard = session.lock().expect("window session");
@@ -3167,10 +3142,6 @@ fn finish_application_quit(
         {
             return false;
         }
-        let states_guard = states.lock().expect("schedule file states");
-        guard.quit_recovery_owners =
-            recovery_owners_by_path(&guard.focus_order, &windows_for_recovery(&states_guard));
-        drop(states_guard);
         guard.quit_active = false;
         guard.quitting = true;
         guard.quit_labels.clone()
@@ -3234,7 +3205,6 @@ fn cancel_application_quit(
         guard.quitting = false;
         guard.quit_labels.clear();
         guard.quit_ready.clear();
-        guard.quit_recovery_owners.clear();
     }
     for (_, window) in app.webview_windows() {
         let _ = window.emit("application-quit-cancelled", ());
@@ -3275,7 +3245,7 @@ fn try_finalize_startup_update_check(
 fn finish_application_update_accept(
     app: &tauri::AppHandle,
     session: &Mutex<WindowSessionState>,
-    states: &Mutex<ScheduleFileStates>,
+    _states: &Mutex<ScheduleFileStates>,
 ) -> bool {
     let should_persist = {
         let mut guard = session.lock().expect("window session");
@@ -3290,9 +3260,6 @@ fn finish_application_update_accept(
         {
             return false;
         }
-        let states_guard = states.lock().expect("schedule file states");
-        guard.update_recovery_owners =
-            recovery_owners_by_path(&guard.focus_order, &windows_for_recovery(&states_guard));
         guard.updating = true;
         guard.update_recovery_persisted.clear();
         true
@@ -3485,7 +3452,6 @@ fn cancel_application_update(
         guard.update_ready.clear();
         guard.update_recovery_persisted.clear();
         guard.update_install_label = None;
-        guard.update_recovery_owners.clear();
     }
     for (_, window) in app.webview_windows() {
         let _ = window.emit("application-update-cancelled", ());
@@ -3635,6 +3601,7 @@ pub fn run() {
             let handle = app.handle().clone();
             if let Ok(dir) = app_data_dir(&handle) {
                 let _ = migrate_legacy_session(&dir);
+                let _ = migrate_recovery_to_per_label_layout(&dir);
                 if dev_fresh_start::fresh_start_requested() {
                     let _ = dev_fresh_start::reset_app_data_for_fresh_start(&dir);
                 }

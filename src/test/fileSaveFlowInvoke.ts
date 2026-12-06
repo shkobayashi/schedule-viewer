@@ -6,6 +6,8 @@ import type { ScheduleDocument } from "../model/types";
 import {
   createScheduleFileFlowInvoke,
   FLOW_SCHEDULE_PATH,
+  FLOW_WINDOW_LABEL,
+  recoveryDraftStoreKey,
   type ScheduleFileFlowInvoke,
   type ScheduleFileTauriInvoke,
 } from "./scheduleFileFlowInvoke";
@@ -145,20 +147,26 @@ export function createFileSaveFlowInvoke(
         return recoveryCloseAction;
       case "delete_schedule_recovery": {
         const path = String(args?.path ?? openPath ?? "");
-        base.recoveryStore.delete(path);
+        base.recoveryStore.delete(recoveryDraftStoreKey(FLOW_WINDOW_LABEL, path));
         return;
       }
       case "write_schedule_recovery": {
         if (typeof args?.contents === "string") {
           const payload = JSON.parse(args.contents) as { path?: string };
           const path = payload.path ?? openPath ?? FLOW_SCHEDULE_PATH;
-          base.recoveryStore.set(path, args.contents);
+          base.recoveryStore.set(
+            recoveryDraftStoreKey(FLOW_WINDOW_LABEL, path),
+            args.contents,
+          );
         }
         return;
       }
       case "read_schedule_recovery": {
         const path = String(args?.path ?? openPath ?? "");
-        return base.recoveryStore.get(path) ?? null;
+        return (
+          base.recoveryStore.get(recoveryDraftStoreKey(FLOW_WINDOW_LABEL, path)) ??
+          null
+        );
       }
       case "accept_application_quit":
       case "cancel_application_quit":

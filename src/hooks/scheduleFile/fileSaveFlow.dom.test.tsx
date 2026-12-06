@@ -22,6 +22,11 @@ import {
 } from "../../test/fileSaveFlowInvoke";
 import {
   FLOW_SCHEDULE_PATH,
+  FLOW_WINDOW_LABEL,
+  recoveryDraftStoreKey,
+  type ScheduleFileTauriInvoke,
+} from "../../test/scheduleFileFlowInvoke";
+import {
   TASK_DESIGN,
   createSaveFlowEnv,
   fullScheduleText,
@@ -31,7 +36,6 @@ import {
   seedRegressionCatalogs,
   smokeDocument,
 } from "../../test/fileSaveFlowTestEnv";
-import type { ScheduleFileTauriInvoke } from "../../test/scheduleFileFlowInvoke";
 
 const invoke = vi.hoisted(() => vi.fn<ScheduleFileTauriInvoke>());
 
@@ -235,12 +239,33 @@ describe("file save flow", () => {
     const { flow, ref } = await mountOpenSmoke();
     await setDesignEnd(ref, "2026-04-10");
     flow.setRecoveryCloseAction("delete");
-    flow.recoveryStore.set(FLOW_SCHEDULE_PATH, '{"path":"x"}');
+    flow.recoveryStore.set(
+      recoveryDraftStoreKey(FLOW_WINDOW_LABEL, FLOW_SCHEDULE_PATH),
+      '{"path":"x"}',
+    );
     await waitFor(() => {
       emitRecoveryOnClose();
       expect(flow.commandLog).toContain("delete_schedule_recovery");
     });
-    expect(flow.recoveryStore.has(FLOW_SCHEDULE_PATH)).toBe(false);
+    expect(
+      flow.recoveryStore.has(
+        recoveryDraftStoreKey(FLOW_WINDOW_LABEL, FLOW_SCHEDULE_PATH),
+      ),
+    ).toBe(false);
+  });
+
+  it("save deletes only this window recovery draft when a sibling label still has one", async () => {
+    const { flow, ref } = await mountOpenSmoke();
+    const ownKey = recoveryDraftStoreKey(FLOW_WINDOW_LABEL, FLOW_SCHEDULE_PATH);
+    const siblingKey = recoveryDraftStoreKey("schedule-2", FLOW_SCHEDULE_PATH);
+    flow.recoveryStore.set(siblingKey, '{"path":"sibling"}');
+    await setDesignEnd(ref, "2026-04-10");
+    fireEvent.click(screen.getByRole("button", { name: "保存" }));
+    await waitFor(() => {
+      expect(flow.commandLog).toContain("delete_schedule_recovery");
+    });
+    expect(flow.recoveryStore.has(ownKey)).toBe(false);
+    expect(flow.recoveryStore.get(siblingKey)).toBe('{"path":"sibling"}');
   });
 
   it("quit cancel keeps the sample path and does not clear the other window hook (FILE-05)", async () => {
@@ -580,13 +605,20 @@ describe("recent files in useScheduleFile", () => {
 
   it("clear history leaves the open schedule and the recovery file (FILE-09)", async () => {
     const { flow } = await mountOpenSmoke([FLOW_SCHEDULE_PATH]);
-    flow.recoveryStore.set(FLOW_SCHEDULE_PATH, '{"path":"recovery"}');
+    flow.recoveryStore.set(
+      recoveryDraftStoreKey(FLOW_WINDOW_LABEL, FLOW_SCHEDULE_PATH),
+      '{"path":"recovery"}',
+    );
     fireEvent.click(screen.getByRole("button", { name: "履歴を消す" }));
     await waitFor(() => {
       expect(screen.getByTestId("recent-schedules")).toHaveTextContent("");
     });
     expect(screen.getByTestId("file-path")).toHaveTextContent(FLOW_SCHEDULE_PATH);
-    expect(flow.recoveryStore.has(FLOW_SCHEDULE_PATH)).toBe(true);
+    expect(
+      flow.recoveryStore.has(
+        recoveryDraftStoreKey(FLOW_WINDOW_LABEL, FLOW_SCHEDULE_PATH),
+      ),
+    ).toBe(true);
   });
 
   it("a corrupt recent file yields an empty list and no notice (FILE-09)", async () => {

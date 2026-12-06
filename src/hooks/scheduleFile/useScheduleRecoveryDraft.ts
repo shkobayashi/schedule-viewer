@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef } from "react";
-import { listen } from "@tauri-apps/api/event";
 import { errorMessage } from "../../model/errors";
 import {
   deleteScheduleRecoveryViaTauri,
@@ -111,30 +110,6 @@ export function useScheduleRecoveryDraft({
       );
     });
   }, [filePath, isDirty, setErrorMessageText, syncLiveRecovery]);
-
-  useEffect(() => {
-    if (!isTauri()) return;
-    let unlisten: (() => void) | undefined;
-    let cancelled = false;
-    void listen<{ path: string }>("schedule-recovery-reconcile", (event) => {
-      if (event.payload.path !== filePathRef.current) return;
-      void syncLiveRecovery().catch((error) => {
-        setErrorMessageText(
-          errorMessage(error, "復旧用の控えを保存できませんでした。"),
-        );
-      });
-    }).then((fn) => {
-      if (cancelled) {
-        fn();
-        return;
-      }
-      unlisten = fn;
-    });
-    return () => {
-      cancelled = true;
-      unlisten?.();
-    };
-  }, [filePathRef, setErrorMessageText, syncLiveRecovery]);
 
   return { clearRecoveryDraft, writeRecoveryDraftNow, syncLiveRecovery };
 }

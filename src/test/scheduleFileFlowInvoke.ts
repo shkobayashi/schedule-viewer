@@ -8,6 +8,11 @@ import type { PollScheduleFileUpdateResult } from "../model/scheduleFile";
 import type { ScheduleDocument } from "../model/types";
 
 export const FLOW_SCHEDULE_PATH = "/tmp/regression/plan.json";
+export const FLOW_WINDOW_LABEL = "main";
+
+export function recoveryDraftStoreKey(label: string, path: string): string {
+  return `${label}\0${path}`;
+}
 
 function catalogInfos(storageKey: string): { id: string; label: string }[] {
   try {
@@ -176,8 +181,6 @@ export function createScheduleFileFlowInvoke(
       case "recovery_close_action":
       case "recovery_live_action":
       case "release_schedule_filter":
-      case "delete_schedule_recovery":
-      case "write_schedule_recovery":
       case "sync_application_update_ui":
       case "cancel_application_update":
       case "accept_application_update":
@@ -189,6 +192,26 @@ export function createScheduleFileFlowInvoke(
         return "main";
       case "is_any_schedule_window_focused":
         return true;
+      case "delete_schedule_recovery": {
+        const path = String(args?.path ?? "");
+        recoveryStore.delete(recoveryDraftStoreKey(FLOW_WINDOW_LABEL, path));
+        return;
+      }
+      case "write_schedule_recovery": {
+        if (typeof args?.contents === "string") {
+          const payload = JSON.parse(args.contents) as { path?: string };
+          const path = payload.path ?? FLOW_SCHEDULE_PATH;
+          recoveryStore.set(
+            recoveryDraftStoreKey(FLOW_WINDOW_LABEL, path),
+            args.contents,
+          );
+        }
+        return;
+      }
+      case "read_schedule_recovery": {
+        const path = String(args?.path ?? "");
+        return recoveryStore.get(recoveryDraftStoreKey(FLOW_WINDOW_LABEL, path)) ?? null;
+      }
       case "read_schedule_filter":
         return filterStore.get(String(args?.path ?? "")) ?? null;
       case "write_schedule_filter":
