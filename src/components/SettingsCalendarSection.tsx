@@ -9,6 +9,7 @@ import {
   defaultWeekendCalendarDocument,
   nextCalendarCatalogId,
 } from "../model/calendarEdit";
+import { isCalendarsCatalogSelectionClearedNotice } from "../model/catalogSelectionCleared";
 import {
   formatCalendarValidationErrors,
   validateCalendar,
@@ -236,7 +237,10 @@ export function SettingsCalendarSection({
       </p>
       {loadError ? (
         <p className="settings-message" role="alert">
-          {loadError} 表示は土日のみに戻しています。
+          {loadError}
+          {!isCalendarsCatalogSelectionClearedNotice(loadError)
+            ? " 表示は土日のみに戻しています。"
+            : null}
         </p>
       ) : null}
       <div className="settings-actions">

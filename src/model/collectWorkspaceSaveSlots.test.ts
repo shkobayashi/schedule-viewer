@@ -58,6 +58,39 @@ describe("collectWorkspaceSaveSlots", () => {
     expect(invoke).not.toHaveBeenCalled();
   });
 
+  it("omits the bound workspace calendar when explicitly unbinding", async () => {
+    const slots = await collectWorkspaceSaveSlots({
+      workspaceBinding: binding({
+        resolved: {
+          schedulePath: "/proj/client/plan.json",
+          membersPath: null,
+          statusesPath: null,
+          calendarPath: "/proj/client/calendar.json",
+          colorsPath: null,
+          fieldExtensionPaths: [],
+          editableFieldExtensionPath: null,
+        },
+        calendar: {
+          kind: "loaded",
+          label: "c",
+          document: {
+            schemaVersion: 1,
+            weekends: ["sat", "sun"],
+            nonWorkingDays: [],
+            workingDays: [],
+          },
+        },
+      }),
+      selectedMemberCatalogId: null,
+      selectedStatusCatalogId: null,
+      selectedColorCatalogId: null,
+      selectedCalendarCatalogId: null,
+      selectedFieldExtensionIds: [],
+      omitBoundWorkspaceCalendar: true,
+    });
+    expect(slots.calendar).toEqual({ kind: "omit" });
+  });
+
   it("maps a bound window to on-disk catalog paths", async () => {
     const slots = await collectWorkspaceSaveSlots({
       workspaceBinding: binding({

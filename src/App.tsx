@@ -97,12 +97,12 @@ import { starterColorCatalogDocument } from "./model/colorCatalog";
 import { createWorkspaceColorsCatalog } from "./model/colorAppData";
 import { colorsToJson } from "./model/colorEdit";
 import { useAppCalendar } from "./hooks/useAppCalendar";
-import { calendarCatalogIdFromFilename } from "./model/calendarAppData";
 import { useWorkspaceBinding } from "./hooks/useWorkspaceBinding";
 import { listen } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
 import { exportWorkspaceBundleViaTauri } from "./model/workspaceExport";
 import { collectWorkspaceSaveSlots } from "./model/collectWorkspaceSaveSlots";
+import { executeMcpCalendarAction } from "./model/mcpCalendarAction";
 import {
   assessWorkspaceSaveReady,
   planWorkspaceSave,
@@ -3722,109 +3722,54 @@ function App() {
         view.scrollBy(0, patch.scrollY - view.scrollY);
       }
     },
-    applyCalendarAction: async (action) => {
-      if (action.kind === "clear") {
-        if (workspaceBinding) {
-          return {
-            ok: false,
-            message:
-              "設定ファイルで開いているため、ライブラリの選択だけを外せません。",
-          };
-        }
-        await appCalendarState.selectCatalog(null);
-        return { ok: true, text: "稼働日の選択を解除しました。" };
-      }
-      if (action.kind === "removeBinding") {
-        if (!workspaceBinding) {
-          return {
-            ok: false,
-            message:
-              "設定ファイルで開いていないため、稼働日の指定を外せません。",
-          };
-        }
-        const schedulePath = scheduleFile.filePath;
-        if (!schedulePath) {
-          return { ok: false, message: "開いているファイルがありません。" };
-        }
-        const slots = await collectWorkspaceSaveSlots({
+    applyCalendarAction: async (action) =>
+      executeMcpCalendarAction(
+        {
           workspaceBinding,
-          selectedMemberCatalogId:
-            memberCatalogState.settings.selectedCatalogId,
-          selectedStatusCatalogId:
-            statusCatalogState.settings.selectedCatalogId,
-          selectedColorCatalogId: colorCatalogState.settings.selectedCatalogId,
-          selectedCalendarCatalogId: null,
-          selectedFieldExtensionIds:
-            fieldExtensionCatalogState.settings.selectedCatalogIds,
-        });
-        const readFileText = async (path: string) => {
-          try {
-            return await readJsonFileLimitedViaTauri(path, MAX_SCHEDULE_BYTES);
-          } catch (error) {
-            if (errorMessage(error, "") === SCHEDULE_FILE_NOT_FOUND) {
-              return null;
+          scheduleFilePath: scheduleFile.filePath,
+          catalogSelection: {
+            selectedMemberCatalogId:
+              memberCatalogState.settings.selectedCatalogId,
+            selectedStatusCatalogId:
+              statusCatalogState.settings.selectedCatalogId,
+            selectedColorCatalogId:
+              colorCatalogState.settings.selectedCatalogId,
+            selectedCalendarCatalogId:
+              appCalendarState.settings.selectedCatalogId,
+            selectedFieldExtensionIds:
+              fieldExtensionCatalogState.settings.selectedCatalogIds,
+          },
+          selectCatalog: appCalendarState.selectCatalog,
+          importCatalog: appCalendarState.importCatalog,
+          readDroppedCalendarFile: readDroppedScheduleFileViaTauri,
+          readFileText: async (path: string) => {
+            try {
+              return await readJsonFileLimitedViaTauri(path, MAX_SCHEDULE_BYTES);
+            } catch (error) {
+              if (errorMessage(error, "") === SCHEDULE_FILE_NOT_FOUND) {
+                return null;
+              }
+              throw error;
             }
-            throw error;
-          }
-        };
-        const planned = await planWorkspaceSave({
-          workspaceAbsolutePath: workspaceBinding.workspacePath,
-          scheduleAbsolutePath: schedulePath,
-          ...slots,
-          readFileText,
-        });
-        if (!planned.ok) {
-          return { ok: false, message: planned.message };
-        }
-        try {
-          await saveWorkspaceAtPathViaTauri({
-            workspacePath: planned.workspaceAbsolutePath,
-            workspaceText: planned.workspaceText,
-            schedulePath: planned.scheduleAbsolutePath,
-            copies: planned.copies.map((copy) => ({
-              path: copy.absolutePath,
-              contents: copy.contents,
-            })),
-            wasBound: true,
-          });
-        } catch (error) {
-          return {
-            ok: false,
-            message: errorMessage(error, "設定ファイルを保存できませんでした。"),
-          };
-        }
-        const applied = await applyWorkspaceFile(
-          planned.workspaceAbsolutePath,
-          planned.workspaceText,
-        );
-        if (!applied.ok) {
-          return { ok: false, message: applied.message };
-        }
-        return {
-          ok: true,
-          text: "設定ファイルから稼働日の指定を外しました。同じ設定ファイルのウィンドウは土日を塗ります。",
-        };
-      }
-      if (workspaceBinding) {
-        return {
-          ok: false,
-          message: "設定ファイルで開いているため、ライブラリへ取り込めません。",
-        };
-      }
-      try {
-        const contents = await readDroppedScheduleFileViaTauri(action.path);
-        const fileName = action.path.split(/[/\\]/).pop() ?? action.path;
-        const catalogId = calendarCatalogIdFromFilename(fileName);
-        await appCalendarState.importCatalog(catalogId, contents, true);
-        return { ok: true, text: action.path };
-      } catch (error) {
-        return {
-          ok: false,
-          message:
-            error instanceof Error ? error.message : "稼働日を取り込めませんでした。",
-        };
-      }
-    },
+          },
+          saveWorkspace: async (input) => {
+            await saveWorkspaceAtPathViaTauri({
+              workspacePath: input.workspacePath,
+              workspaceText: input.workspaceText,
+              schedulePath: input.schedulePath,
+              copies: input.copies,
+              wasBound: true,
+            });
+          },
+          applyWorkspaceFile: async (workspacePath, workspaceText) => {
+            const applied = await applyWorkspaceFile(workspacePath, workspaceText);
+            return applied.ok
+              ? { ok: true as const, text: "" }
+              : { ok: false as const, message: applied.message };
+          },
+        },
+        action,
+      ),
     runExport: async (format, path, excelColumns, excelFieldColumns) => {
       try {
         await runScheduleExport(

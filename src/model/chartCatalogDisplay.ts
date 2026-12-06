@@ -17,16 +17,13 @@ export function chartMembersForDisplay(
   return libraryMembers;
 }
 
-/** Calendar painted on the chart: workspace file wins over the window entry's library id. */
+/** Calendar painted on the chart: workspace file wins; never fall back to the library while bound. */
 export function chartCalendarForDisplay(
   workspaceBinding: WorkspaceWindowBinding | null,
   libraryCalendar: CalendarDocument | null,
 ): CalendarDocument | null {
   if (workspaceBinding) {
-    const fromWorkspace = workspaceCalendarForDisplay(workspaceBinding.calendar);
-    if (fromWorkspace != null) {
-      return fromWorkspace;
-    }
+    return workspaceCalendarForDisplay(workspaceBinding.calendar);
   }
   return libraryCalendar;
 }

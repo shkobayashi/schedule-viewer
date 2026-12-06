@@ -67,7 +67,7 @@
 | MX-H-48 | UI | ファイルが開けない | 自動済み | 自動:src/components/searchErrorKeys.dom.test.tsx#keeps the open schedule when a broken file is rejected |
 | MX-H-49 | UI | 担当が「メンバー不明」になる | 自動済み | 自動:src/components/searchErrorKeys.dom.test.tsx#shows unknown assignees and leaves unassigned tasks |
 | MX-H-50 | UI | 担当が「メンバー不明」になる | 自動済み | 自動:src/components/searchErrorKeys.dom.test.tsx#shows unknown assignees and leaves unassigned tasks |
-| MX-H-51 | UI | 「メンバー設定エラー」「カレンダー設定エラー」が出る | 自動済み | 自動:src/components/searchErrorKeys.dom.test.tsx#shows the calendar error and keeps the schedule |
+| MX-H-51 | UI | 「メンバー設定エラー」や「稼働日のカレンダーを読み込めませんでした。」が出る | 自動済み | 自動:src/components/searchErrorKeys.dom.test.tsx#shows the calendar error and keeps the schedule |
 | MX-H-52 | OS | WindowsでSmartScreenが出る | 手動のまま | 手動:RG-F14-4。手動のまま:SmartScreen は署名した Windows の初回起動でしか確認できない |
 | MX-H-53 | UI | 書き出せない | 一部自動 | 自動:src-tauri/src/lib.rs#write_schedule_export_at_path_rejects_an_empty_path。手動:RG-F5-3 |
 | MX-H-54 | UI | ブラウザ版とデスクトップ版の違い | 自動済み | 自動:src/components/browserDesktopChrome.dom.test.tsx#omits the first-run card and save hint in the browser runtime |

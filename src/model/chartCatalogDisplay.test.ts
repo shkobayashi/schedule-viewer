@@ -80,4 +80,54 @@ describe("chartCalendarForDisplay", () => {
     expect(painted?.nonWorkingDays[0]?.name).toBe("WS holiday");
     expect(painted).not.toBe(libraryCalendarDoc);
   });
+
+  it("paints weekends only when the workspace calendar is unset, not the library", () => {
+    const binding = {
+      workspacePath: "/proj/workspace.json",
+      document: { schemaVersion: 1, schedule: "plan.json" },
+      resolved: {
+        schedulePath: "/proj/plan.json",
+        membersPath: null,
+        statusesPath: null,
+        calendarPath: null,
+        colorsPath: null,
+        fieldExtensionPaths: [],
+        editableFieldExtensionPath: null,
+      },
+      members: { kind: "unset" as const },
+      statuses: { kind: "unset" as const },
+      calendar: { kind: "unset" as const },
+      colors: { kind: "unset" as const },
+      fieldExtensions: { kind: "unset" as const },
+      editableFieldExtension: { kind: "unset" as const },
+    } satisfies WorkspaceWindowBinding;
+    expect(chartCalendarForDisplay(binding, libraryCalendarDoc)).toBeNull();
+  });
+
+  it("paints weekends only when the workspace calendar failed to load", () => {
+    const binding = {
+      workspacePath: "/proj/workspace.json",
+      document: {
+        schemaVersion: 1,
+        schedule: "plan.json",
+        calendar: "missing.json",
+      },
+      resolved: {
+        schedulePath: "/proj/plan.json",
+        membersPath: null,
+        statusesPath: null,
+        calendarPath: "/proj/missing.json",
+        colorsPath: null,
+        fieldExtensionPaths: [],
+        editableFieldExtensionPath: null,
+      },
+      members: { kind: "unset" as const },
+      statuses: { kind: "unset" as const },
+      calendar: { kind: "error" as const, message: "missing" },
+      colors: { kind: "unset" as const },
+      fieldExtensions: { kind: "unset" as const },
+      editableFieldExtension: { kind: "unset" as const },
+    } satisfies WorkspaceWindowBinding;
+    expect(chartCalendarForDisplay(binding, libraryCalendarDoc)).toBeNull();
+  });
 });

@@ -474,7 +474,16 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `migrates legacy body and label keys once` | SET-03 |
 | `useAppCalendar.clearedNotice.test.ts` | `shows the cleared sentence when the selected catalog disappears` | SET-03c |
 | `chartCatalogDisplay.test.ts` | `uses workspace calendar when bound even if the entry still has a library selection` | SET-03, FILE-10 |
-| `useMcpActionExecutor.setView.test.ts` | `applySetView calendar clear only clears selection via applyCalendarAction` | MCP-01, SET-03 |
+| `mcpCalendarAction.test.ts` | `clear deselects without importing or saving workspace` | MCP-01, SET-03 |
+| 同上 | `refuses clear while bound to a workspace file` | MCP-01, SET-03 |
+| 同上 | `importPath imports into the library on an unbound front window only` | MCP-01, SET-03 |
+| 同上 | `refuses importPath while bound to a workspace file` | MCP-01, SET-03 |
+| 同上 | `removeBinding omits the calendar key from the workspace file` | MCP-01, FILE-12, SET-03 |
+| 同上 | `refuses removeBinding on an unbound window` | MCP-01, SET-03 |
+| `useMcpActionExecutor.setView.test.ts` | `applySetView calendar clear runs executeMcpCalendarAction and only deselects` | MCP-01, SET-03 |
+| `chartCatalogDisplay.test.ts` | `paints weekends only when the workspace calendar is unset, not the library` | SET-03, FILE-10 |
+| 同上 | `paints weekends only when the workspace calendar failed to load` | SET-03, FILE-10 |
+| `collectWorkspaceSaveSlots.test.ts` | `omits the bound workspace calendar when explicitly unbinding` | FILE-12, SET-03 |
 | `window_session.rs` | `delete_clears_only_entries_that_selected_it` | SET-03b, SET-03c, TC-WIN-03 |
 | 同上 | `migrate_root_calendar_once` | SET-03 |
 | 同上 | `import_two_calendars_keeps_both` | SET-03 |
