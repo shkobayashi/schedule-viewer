@@ -2329,11 +2329,17 @@ fn try_dispatch_external_schedule_drop(
         (batch, focused_label)
     };
     if let Some(paths) = batch {
-        let window = app
-            .get_webview_window(&focused_label)
-            .or_else(|| app.get_webview_window("main"));
-        if let Some(window) = window {
-            let _ = window.emit("schedule-external-drop", paths);
+        let target_label = if app.get_webview_window(&focused_label).is_some() {
+            focused_label
+        } else {
+            "main".to_string()
+        };
+        if app.get_webview_window(&target_label).is_some() {
+            let _ = app.emit_to(
+                EventTarget::window(&target_label),
+                "schedule-external-drop",
+                paths,
+            );
         }
     }
 }
@@ -2344,12 +2350,15 @@ fn forward_schedule_external_drop(
     target_label: String,
     paths: Vec<String>,
 ) -> Result<(), String> {
-    let window = app
-        .get_webview_window(&target_label)
-        .ok_or_else(|| "ウィンドウが見つかりません。".to_string())?;
-    window
-        .emit("schedule-external-drop-target", paths)
-        .map_err(|e| e.to_string())?;
+    if app.get_webview_window(&target_label).is_none() {
+        return Err("ウィンドウが見つかりません。".to_string());
+    }
+    app.emit_to(
+        EventTarget::window(&target_label),
+        "schedule-external-drop-target",
+        paths,
+    )
+    .map_err(|e| e.to_string())?;
     Ok(())
 }
 
@@ -4085,5 +4094,21 @@ mod tests {
         })
         .expect("second read");
         assert_eq!(second, "{\"b\":2}");
+    }
+
+    #[test]
+    fn external_schedule_drop_event_target_matches_window_listener_kind() {
+        use serde_json::json;
+        use tauri::EventTarget;
+
+        let target = EventTarget::window("main");
+        let value = serde_json::to_value(target).expect("serialize EventTarget");
+        assert_eq!(
+            value,
+            json!({
+                "kind": "Window",
+                "label": "main",
+            })
+        );
     }
 }
