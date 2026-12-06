@@ -1908,6 +1908,10 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `open_new_window_workspace_persists_workspace_path_and_restart`（`mcp_running_app.rs`） | MCP `open_new_window` で設定ファイル付きの窓を開いたあと、ディスクの `open-windows.json` に `workspacePath` が残り、再起動後も同じラベル行に残る。`recent-files.json` の `workspaces` にだけ設定ファイルが載り、開いたスケジュールパスは `schedules` に載らない | WIN-01, FILE-10, MCP-01 |
 | `open_new_window_with_bad_workspace_keeps_sample_row_without_attached_file`（`mcp_running_app.rs`） | 存在しない `workspacePath` で開いた窓は、アプリデータの `pending-startup-stages.jsonl` に `pending-workspace-failed` が記録されたあと、オブジェクト形式の `current_schedule`（プローブ行なし）になる。`open_windows` とディスク行はサンプルのまま、`workspacePath` も付かない | WIN-01, FILE-10, MCP-01 |
 | `concurrent_reserve_next_schedule_window_open_yields_distinct_labels`（`window_session.rs`） | 2 スレッドが同じ予約 helper を競合させてもラベルと pending が重ならない | WIN-01, SYNC-03 |
+| `display_scale_is_per_label`（`window_session.rs`） | `main` に `2`、`schedule-2` に `1` を書き、再読込しても各ラベルが自分の表示サイズのまま | SET-01, WIN-01 |
+| `migrate_display_once`（`window_session.rs`） | `displayMigrated` が無い間だけスナップショットを写す。二度目は後から書いた `1` を `2` で上書きしない。フラグ後の空シェルは既定のまま | SET-01, WIN-01 |
+| `new_window_copies_display_onto_a_different_path`（`window_session.rs`） | 別パスでも表示サイズ・幅・Excel 列を写し、パスが違うとき `view` は空のまま | SET-01, WIN-01 |
+| `path_change_keeps_display_fields`（`window_session.rs`） | `upsert_window_path` でパスを変えても表示設定は残し、スクロールだけ消す | SET-01, NAV-06, FILE-03 |
 | `close_window_on_main_then_restart_opens_only_schedule_2`（`mcp_running_app.rs`） | `main` を閉じて再起動すると `schedule-2` だけ | WIN-01, SYNC-03, MCP-01 |
 | `startup_without_main_in_open_windows_opens_only_schedule_2`（`mcp_running_app.rs`） | 記録に `main` が無いとき起動で `schedule-2` だけ | WIN-01, SYNC-03, MCP-01 |
 | `close_window_schedule_2_leaves_only_main_still_answering_current_schedule`（`mcp_running_app.rs`） | `schedule-2` を閉じたあと `main` だけが応答する | WIN-01, MCP-01 |
@@ -2033,7 +2037,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 6. TC-SET-02 でメンバー名が出ることを見る。TC-SET-08 でステータス一覧が効くことを見る
 7. TC-SET-03 で非稼働日が塗られることを見る
 8. TC-SYNC-01 で、別のエディタで保存した内容が画面に反映されることを見る
-9. TC-SYNC-03 で未保存の復元を、TC-SYNC-03d で保存済みの開き直しを見る。TC-WIN-01 で別ウィンドウ、TC-WIN-02 で他ウィンドウの知らせ（隅に「確認待ち」が短く出てすぐ消え、押しても確認を出したウィンドウは前面にならない）、TC-WIN-03 で配色と更新確認だけが揃い使用中の一覧がウィンドウごとに残ることを見る。TC-WIN-03b で同じファイルの絞り込みが揃わないことを見る。TC-FILE-08 と TC-WIN-04 は手元の OS で `npm run tauri dev` を使って見る
+9. TC-SYNC-03 で未保存の復元を、TC-SYNC-03d で保存済みの開き直しを見る。TC-WIN-01 で別ウィンドウ、TC-WIN-02 で他ウィンドウの知らせ（隅に「確認待ち」が短く出てすぐ消え、押しても確認を出したウィンドウは前面にならない）、TC-WIN-03 で配色と更新確認が揃い使用中の一覧と表示サイズ・密度・イナズマ線・左一覧の列と幅がウィンドウごとに残ることを見る（稼働日はまだ共有。TC-WIN-03c で閉じた窓の表示設定が捨てられること）。TC-WIN-03b で同じファイルの絞り込みが揃わないことを見る。TC-EXPORT-05c で Excel の列チェックが窓ごとに残ることを見る。TC-FILE-08 と TC-WIN-04 は手元の OS で `npm run tauri dev` を使って見る
 10. TC-VIEW-05 と TC-VIEW-07 で赤とイナズマ線を見る
 11. Ubuntu では deb のインストールと起動を見る。Apple Silicon の Mac では dmg のインストールと起動を見る（TC-SET-06u）。`SHA256SUMS` と dmg の SHA-256 を照合するときは、ダウンロード先を `$TMPDIR` などターミナルが書き込めるフォルダへコピーしてから `shasum -a 256` する。`Downloads` だけで `Operation not permitted` が出たときは、macOS がターミナルへそのフォルダへのアクセスを拒否している可能性がある（**未確認**）。コピーして再試行し、その拒否だけを製品の否と記録しない。安定版の Release 後、Windows では Store の更新、実行エイリアス、更新欄、MCP のエイリアスを見る。Pre-release では NSIS が署名されていること（ジョブログ）、`schedule-viewer-codesign.cer` があること、証明書を二つのストアへ入れた PC で発行元が `schedule-viewer` になること、入れていない PC で SmartScreen の確認が出ることを見る。Pre-release では、項目 16 の `updater-X` / Latest の確認は対象外である
 12. その Release の `SHA256SUMS` を、Release ページのファイル一覧からダウンロードしてテキストとして開く。ブラウザでダウンロード URL を開いてもページは表示されず、添付として保存される。`curl -fsSL` で取るときは `$TMPDIR` など書き込める場所へ保存する。本文に deb、dmg、`latest.json`、Windows 向けの `latest-windows-x86_64.json`（または同等の名前）の行があること、および dmg などのハッシュが手元のコピーと一致することを見る。安定版では、その Release に添付した `latest.json` に `linux-x86_64` と `darwin-aarch64` があることも見る。Pre-release では `windows-x86_64` も `latest.json` に含まれる

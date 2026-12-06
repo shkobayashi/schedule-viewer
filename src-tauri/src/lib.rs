@@ -70,7 +70,7 @@ use window_session::{
     clear_filter_for_window_label, delete_recovery_for_path,
     effective_catalog_id, effective_field_extension_catalog_ids, forget_startup_settlement,
     forget_window_focus, migrate_legacy_session,
-    note_main_thread, note_window_focus, read_open_windows,
+    note_main_thread, note_window_focus, read_open_windows, update_open_windows_file,
     read_filter_for_window_label, read_recovery_for_path,
     recovery_close_persist, recovery_live_persist,
     recovery_owner_label,
@@ -82,7 +82,7 @@ use window_session::{
     update_color_catalog_for_label, update_field_extension_catalogs_for_label,
     update_member_catalog_for_label, update_status_catalog_for_label,
     workspace_path_for_schedule_record, write_filter_for_window_label,
-    write_open_windows, write_recovery_for_path,
+    write_recovery_for_path,
     entry_for_label,
     WindowSessionState,
     OpenWindowEntry, WindowStartupRead,
@@ -1734,9 +1734,10 @@ fn delete_member_catalog(app: tauri::AppHandle, catalog_id: String) -> Result<()
         write_settings(&app, &settings)?;
     }
     let app_data = app_data_dir(&app)?;
-    let mut file = read_open_windows(&app_data)?;
-    clear_deleted_member_catalog_from_entries(&mut file, &id);
-    write_open_windows(&app_data, &file)?;
+    update_open_windows_file(&app_data, |file| {
+        clear_deleted_member_catalog_from_entries(file, &id);
+        Ok(())
+    })?;
     Ok(())
 }
 
@@ -1830,9 +1831,10 @@ fn delete_field_extension_catalog(
         .retain(|entry| entry != &id);
     write_settings(&app, &settings)?;
     let app_data = app_data_dir(&app)?;
-    let mut file = read_open_windows(&app_data)?;
-    clear_deleted_field_extension_from_entries(&mut file, &id);
-    write_open_windows(&app_data, &file)?;
+    update_open_windows_file(&app_data, |file| {
+        clear_deleted_field_extension_from_entries(file, &id);
+        Ok(())
+    })?;
     Ok(())
 }
 
@@ -1916,9 +1918,10 @@ fn delete_status_catalog(app: tauri::AppHandle, catalog_id: String) -> Result<()
         write_settings(&app, &settings)?;
     }
     let app_data = app_data_dir(&app)?;
-    let mut file = read_open_windows(&app_data)?;
-    clear_deleted_status_catalog_from_entries(&mut file, &id);
-    write_open_windows(&app_data, &file)?;
+    update_open_windows_file(&app_data, |file| {
+        clear_deleted_status_catalog_from_entries(file, &id);
+        Ok(())
+    })?;
     Ok(())
 }
 
@@ -2002,9 +2005,10 @@ fn delete_color_catalog(app: tauri::AppHandle, catalog_id: String) -> Result<(),
         write_settings(&app, &settings)?;
     }
     let app_data = app_data_dir(&app)?;
-    let mut file = read_open_windows(&app_data)?;
-    clear_deleted_color_catalog_from_entries(&mut file, &id);
-    write_open_windows(&app_data, &file)?;
+    update_open_windows_file(&app_data, |file| {
+        clear_deleted_color_catalog_from_entries(file, &id);
+        Ok(())
+    })?;
     Ok(())
 }
 
@@ -2191,6 +2195,38 @@ fn write_window_ui_state(
     state: window_session::WindowUiStateWrite,
 ) -> Result<(), String> {
     window_session::write_window_ui_for_label(
+        &app_data_dir(&app)?,
+        &window_label(&window),
+        &state,
+    )
+}
+
+#[tauri::command]
+fn migrate_window_display(
+    app: tauri::AppHandle,
+    snapshot: window_session::WindowDisplayMigrationSnapshot,
+) -> Result<(), String> {
+    window_session::migrate_window_display(&app_data_dir(&app)?, &snapshot)
+}
+
+#[tauri::command]
+fn read_window_display_state(
+    app: tauri::AppHandle,
+    window: tauri::Window,
+) -> Result<window_session::WindowDisplayStateRead, String> {
+    window_session::read_window_display_for_label(
+        &app_data_dir(&app)?,
+        &window_label(&window),
+    )
+}
+
+#[tauri::command]
+fn write_window_display_state(
+    app: tauri::AppHandle,
+    window: tauri::Window,
+    state: window_session::WindowDisplayStateWrite,
+) -> Result<(), String> {
+    window_session::write_window_display_for_label(
         &app_data_dir(&app)?,
         &window_label(&window),
         &state,
@@ -3707,6 +3743,9 @@ pub fn run() {
             delete_schedule_filter,
             read_window_ui_state,
             write_window_ui_state,
+            migrate_window_display,
+            read_window_display_state,
+            write_window_display_state,
             recovery_live_action,
             recovery_close_action,
             read_schedule_file_at_path,

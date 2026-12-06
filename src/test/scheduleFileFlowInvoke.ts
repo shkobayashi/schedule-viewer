@@ -102,6 +102,32 @@ export function createScheduleFileFlowInvoke(
     [];
   let pollQueue: Array<PollScheduleFileUpdateResult | null> = [];
   let pendingScheduleOpen: PendingScheduleWindowOpen | null = null;
+  let windowDisplayState = {
+    displayScale: "1",
+    rowDensity: "comfortable",
+    showLightning: true,
+    sidebarColumns: {
+      start: false,
+      end: false,
+      duration: false,
+      progress: false,
+      status: false,
+    },
+    sidebarWidth: 260,
+    excelColumns: {
+      assignee: false,
+      start: true,
+      end: true,
+      status: false,
+      predecessors: false,
+      progress: false,
+      todos: false,
+      note: true,
+    },
+    excelFieldColumns: {} as Record<string, boolean>,
+  };
+  let displayMigrated = false;
+
   let windowUiState = {
     pxPerDay: 22,
     scrollX: 0,
@@ -178,6 +204,21 @@ export function createScheduleFileFlowInvoke(
       case "write_window_ui_state":
         if (args?.state && typeof args.state === "object") {
           windowUiState = args.state as typeof windowUiState;
+        }
+        return;
+      case "migrate_window_display":
+        if (!displayMigrated && args?.snapshot && typeof args.snapshot === "object") {
+          const snap = args.snapshot as typeof windowDisplayState;
+          windowDisplayState = { ...snap };
+          displayMigrated = true;
+        }
+        return;
+      case "read_window_display_state":
+        return windowDisplayState;
+      case "write_window_display_state":
+        if (args?.state && typeof args.state === "object") {
+          const wire = args.state as typeof windowDisplayState;
+          windowDisplayState = { ...wire };
         }
         return;
       case "read_recent_files":

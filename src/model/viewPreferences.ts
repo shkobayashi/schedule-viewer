@@ -1,3 +1,10 @@
+import { isTauri } from "@tauri-apps/api/core";
+import {
+  getDesktopWindowDisplayCache,
+  isDesktopWindowDisplayHydrated,
+  patchDesktopWindowDisplay,
+} from "./windowDisplayDesktopBridge";
+
 export type RowDensity = "comfortable" | "compact";
 
 export type SidebarColumnId = "start" | "end" | "duration" | "progress" | "status";
@@ -30,6 +37,8 @@ export function parseRowDensity(raw: string | null): RowDensity {
 }
 
 export function readRowDensity(): RowDensity {
+  const cache = getDesktopWindowDisplayCache();
+  if (isDesktopWindowDisplayHydrated() && cache) return cache.rowDensity;
   try {
     return parseRowDensity(localStorage.getItem(ROW_DENSITY_LS_KEY));
   } catch {
@@ -38,6 +47,10 @@ export function readRowDensity(): RowDensity {
 }
 
 export function writeRowDensity(value: RowDensity): void {
+  if (isTauri() && isDesktopWindowDisplayHydrated()) {
+    patchDesktopWindowDisplay({ rowDensity: value });
+    return;
+  }
   try {
     localStorage.setItem(ROW_DENSITY_LS_KEY, value);
   } catch {
@@ -51,6 +64,8 @@ export function parseShowLightning(raw: string | null): boolean {
 }
 
 export function readShowLightning(): boolean {
+  const cache = getDesktopWindowDisplayCache();
+  if (isDesktopWindowDisplayHydrated() && cache) return cache.showLightning;
   try {
     return parseShowLightning(localStorage.getItem(SHOW_LIGHTNING_LS_KEY));
   } catch {
@@ -59,6 +74,10 @@ export function readShowLightning(): boolean {
 }
 
 export function writeShowLightning(value: boolean): void {
+  if (isTauri() && isDesktopWindowDisplayHydrated()) {
+    patchDesktopWindowDisplay({ showLightning: value });
+    return;
+  }
   try {
     localStorage.setItem(SHOW_LIGHTNING_LS_KEY, value ? "1" : "0");
   } catch {
@@ -83,6 +102,8 @@ export function parseSidebarColumns(raw: string | null): SidebarColumnsPreferenc
 }
 
 export function readSidebarColumns(): SidebarColumnsPreference {
+  const cache = getDesktopWindowDisplayCache();
+  if (isDesktopWindowDisplayHydrated() && cache) return cache.sidebarColumns;
   try {
     return parseSidebarColumns(localStorage.getItem(SIDEBAR_COLUMNS_LS_KEY));
   } catch {
@@ -91,6 +112,10 @@ export function readSidebarColumns(): SidebarColumnsPreference {
 }
 
 export function writeSidebarColumns(value: SidebarColumnsPreference): void {
+  if (isTauri() && isDesktopWindowDisplayHydrated()) {
+    patchDesktopWindowDisplay({ sidebarColumns: value });
+    return;
+  }
   try {
     localStorage.setItem(SIDEBAR_COLUMNS_LS_KEY, JSON.stringify(value));
   } catch {

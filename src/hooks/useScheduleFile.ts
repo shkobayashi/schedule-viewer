@@ -118,6 +118,7 @@ type UseScheduleFileOptions = {
   onScheduleSaved?: () => void;
   /** 別名保存などでパスだけ変わったとき、ファイル結びつきの見方を捨てる */
   resetFileBoundView?: () => void;
+  onWindowCloseDisplayPersist?: (options: { quitting: boolean }) => Promise<void>;
 };
 
 export function useScheduleFile({
@@ -150,6 +151,7 @@ export function useScheduleFile({
   onWorkspaceBindingChange,
   onScheduleSaved,
   resetFileBoundView,
+  onWindowCloseDisplayPersist,
 }: UseScheduleFileOptions) {
   const [filePath, setFilePath] = useState<string | null>(null);
   const [browserFileLabel, setBrowserFileLabel] = useState<string | null>(null);
@@ -292,6 +294,8 @@ export function useScheduleFile({
   flushFilterOnCloseRef.current = filterPersistence.flushFilterOnClose;
   const flushWindowUiOnCloseRef = useRef(windowUiPersistence.flushWindowUiOnClose);
   flushWindowUiOnCloseRef.current = windowUiPersistence.flushWindowUiOnClose;
+  const onWindowCloseDisplayPersistRef = useRef(onWindowCloseDisplayPersist);
+  onWindowCloseDisplayPersistRef.current = onWindowCloseDisplayPersist;
   const syncLiveFilterRef = useRef(filterPersistence.syncLiveFilter);
   syncLiveFilterRef.current = filterPersistence.syncLiveFilter;
 
@@ -1024,6 +1028,9 @@ export function useScheduleFile({
               await clearLastSchedulePathViaTauri();
               quitDiscardedRef.current = false;
               allowCloseRef.current = true;
+              await onWindowCloseDisplayPersistRef.current?.({
+                quitting: applicationQuitRef.current,
+              });
               await finalizeWindowClose();
             } catch (error) {
               allowCloseRef.current = false;
@@ -1047,6 +1054,9 @@ export function useScheduleFile({
           try {
             await clearLastSchedulePathViaTauri();
             allowCloseRef.current = true;
+            await onWindowCloseDisplayPersistRef.current?.({
+              quitting: applicationQuitRef.current,
+            });
             await finalizeWindowClose();
           } catch (error) {
             allowCloseRef.current = false;
@@ -1067,6 +1077,9 @@ export function useScheduleFile({
           else if (action === "delete") await clearRecoveryDraftRef.current();
           await flushFilterOnCloseRef.current();
           await flushWindowUiOnCloseRef.current();
+          await onWindowCloseDisplayPersistRef.current?.({
+            quitting: applicationQuitRef.current,
+          });
           allowCloseRef.current = true;
           await finalizeWindowClose();
         } catch (error) {
@@ -1251,6 +1264,9 @@ export function useScheduleFile({
         return;
       }
       allowCloseRef.current = true;
+      await onWindowCloseDisplayPersistRef.current?.({
+        quitting: applicationQuitRef.current,
+      });
       await finalizeWindowClose();
     })();
   }, []);

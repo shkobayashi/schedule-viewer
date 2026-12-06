@@ -9,7 +9,9 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { DISPLAY_SCALE_LS_KEY } from "./model/uiScale";
 import { ROW_DENSITY_LS_KEY } from "./model/viewPreferences";
+import { getDesktopWindowDisplayCache } from "./model/windowDisplayState";
 import { parseScheduleText } from "./model/scheduleFile";
 import {
   expandSidebarUntilTask,
@@ -93,6 +95,14 @@ function canonicalText(text: string): string {
   const parsed = parseScheduleText(text);
   if (!parsed.ok) throw new Error(parsed.message);
   return parsed.canonicalJson;
+}
+
+function appRootScale(): string {
+  const app = document.querySelector(".app");
+  if (!(app instanceof HTMLElement)) {
+    throw new Error("app root missing");
+  }
+  return app.style.getPropertyValue("--s");
 }
 
 describe("App flows (Issue 548 coverage)", () => {
@@ -218,7 +228,7 @@ describe("App flows (Issue 548 coverage)", () => {
     const densitySelect = within(settings).getByDisplayValue("標準");
     fireEvent.change(densitySelect, { target: { value: "compact" } });
     await waitFor(() =>
-      expect(localStorage.getItem(ROW_DENSITY_LS_KEY)).toBe("compact"),
+      expect(getDesktopWindowDisplayCache()?.rowDensity).toBe("compact"),
     );
     pressKey(screen.getByRole("dialog", { name: "設定" }), { key: "Escape" });
     await expandSidebarUntilTask("設計");
@@ -227,6 +237,17 @@ describe("App flows (Issue 548 coverage)", () => {
       throw new Error("設計 row missing");
     }
     expect(designRow.style.height).toBe("26px");
+    await waitFor(() =>
+      expect(
+        invoke.mock.calls.some(
+          ([cmd, args]) =>
+            cmd === "write_window_display_state" &&
+            (args as { state?: { rowDensity?: string } } | undefined)?.state
+              ?.rowDensity === "compact",
+        ),
+      ).toBe(true),
+    );
+    expect(localStorage.getItem(ROW_DENSITY_LS_KEY)).toBeNull();
   });
 
   it("opens the shortcuts dialog from the status bar", async () => {
@@ -421,7 +442,21 @@ describe("App flows (Issue 548 coverage)", () => {
     fireEvent.change(within(settings).getByLabelText("表示サイズ"), {
       target: { value: "1.25" },
     });
-    expect(localStorage.getItem("schedule-viewer/display-scale")).toBe("1.25");
+    await waitFor(() =>
+      expect(getDesktopWindowDisplayCache()?.displayScale).toBe(1.25),
+    );
+    expect(appRootScale()).toBe("1.25");
+    await waitFor(() =>
+      expect(
+        invoke.mock.calls.some(
+          ([cmd, args]) =>
+            cmd === "write_window_display_state" &&
+            (args as { state?: { displayScale?: string } } | undefined)?.state
+              ?.displayScale === "1.25",
+        ),
+      ).toBe(true),
+    );
+    expect(localStorage.getItem(DISPLAY_SCALE_LS_KEY)).toBeNull();
     pressKey(settings, { key: "Escape" });
   });
 
@@ -464,12 +499,27 @@ describe("App flows (Issue 548 coverage)", () => {
   it("steps display scale in from the keyboard shortcut", async () => {
     const path = "/tmp/flows/scale-keys/plan.json";
     const canonical = canonicalText(readRegressionText("smoke.schedule.json"));
-    localStorage.setItem("schedule-viewer/display-scale", "1");
+    localStorage.setItem(DISPLAY_SCALE_LS_KEY, "1");
     await mountApp({ path, contents: canonical }, invoke);
+    await waitFor(() =>
+      expect(getDesktopWindowDisplayCache()?.displayScale).toBe(1),
+    );
     pressKey(window, { key: "=", ctrlKey: true });
     await waitFor(() =>
-      expect(localStorage.getItem("schedule-viewer/display-scale")).toBe("1.25"),
+      expect(getDesktopWindowDisplayCache()?.displayScale).toBe(1.25),
     );
+    expect(appRootScale()).toBe("1.25");
+    await waitFor(() =>
+      expect(
+        invoke.mock.calls.some(
+          ([cmd, args]) =>
+            cmd === "write_window_display_state" &&
+            (args as { state?: { displayScale?: string } } | undefined)?.state
+              ?.displayScale === "1.25",
+        ),
+      ).toBe(true),
+    );
+    expect(localStorage.getItem(DISPLAY_SCALE_LS_KEY)).toBe("1");
   });
 
   it("adds a TODO line and persists it on save", async () => {
@@ -529,12 +579,27 @@ describe("App flows (Issue 548 coverage)", () => {
   it("steps display scale out from the keyboard shortcut", async () => {
     const path = "/tmp/flows/scale-out/plan.json";
     const canonical = canonicalText(readRegressionText("smoke.schedule.json"));
-    localStorage.setItem("schedule-viewer/display-scale", "1.25");
+    localStorage.setItem(DISPLAY_SCALE_LS_KEY, "1.25");
     await mountApp({ path, contents: canonical }, invoke);
+    await waitFor(() =>
+      expect(getDesktopWindowDisplayCache()?.displayScale).toBe(1.25),
+    );
     pressKey(window, { key: "-", ctrlKey: true });
     await waitFor(() =>
-      expect(localStorage.getItem("schedule-viewer/display-scale")).toBe("1"),
+      expect(getDesktopWindowDisplayCache()?.displayScale).toBe(1),
     );
+    expect(appRootScale()).toBe("1");
+    await waitFor(() =>
+      expect(
+        invoke.mock.calls.some(
+          ([cmd, args]) =>
+            cmd === "write_window_display_state" &&
+            (args as { state?: { displayScale?: string } } | undefined)?.state
+              ?.displayScale === "1",
+        ),
+      ).toBe(true),
+    );
+    expect(localStorage.getItem(DISPLAY_SCALE_LS_KEY)).toBe("1.25");
   });
 
   it("runs redo from the command palette after an edit", async () => {
