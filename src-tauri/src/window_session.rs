@@ -2823,6 +2823,12 @@ mod tests {
 
     #[test]
     fn quit_writes_each_dirty_window_on_the_same_path() {
+        let app_data = tempfile::tempdir().expect("temp dir");
+        let schedule = "/tmp/plan.json";
+        let main_draft = r#"{"path":"/tmp/plan.json","baselineJson":"b","documentJson":"main-edits"}"#;
+        let back_draft =
+            r#"{"path":"/tmp/plan.json","baselineJson":"b","documentJson":"back-edits"}"#;
+
         assert_eq!(
             recovery_close_persist(1, true, true, false),
             RecoveryPersist::Write,
@@ -2831,8 +2837,37 @@ mod tests {
             recovery_close_persist(1, true, false, true),
             RecoveryPersist::Write,
         );
-        assert_eq!(recovery_live_persist(true), RecoveryPersist::Write);
-        assert_eq!(recovery_live_persist(false), RecoveryPersist::Delete);
+        write_recovery_for_label(app_data.path(), schedule, "main", main_draft).expect("main");
+        write_recovery_for_label(app_data.path(), schedule, "schedule-2", back_draft).expect("back");
+        assert_eq!(
+            read_recovery_for_label(app_data.path(), schedule, "main")
+                .expect("read main")
+                .as_deref(),
+            Some(main_draft),
+        );
+        assert_eq!(
+            read_recovery_for_label(app_data.path(), schedule, "schedule-2")
+                .expect("read back")
+                .as_deref(),
+            Some(back_draft),
+        );
+
+        write_recovery_for_label(app_data.path(), schedule, "main", "stale-main").expect("main");
+        write_recovery_for_label(app_data.path(), schedule, "schedule-2", back_draft).expect("back");
+        assert_eq!(
+            recovery_close_persist(1, false, true, false),
+            RecoveryPersist::Delete,
+        );
+        delete_recovery_for_label(app_data.path(), schedule, "main").expect("clean main");
+        assert!(read_recovery_for_label(app_data.path(), schedule, "main")
+            .expect("read main")
+            .is_none());
+        assert_eq!(
+            read_recovery_for_label(app_data.path(), schedule, "schedule-2")
+                .expect("read back")
+                .as_deref(),
+            Some(back_draft),
+        );
     }
 
     #[test]
@@ -2848,6 +2883,27 @@ mod tests {
         assert_eq!(
             recovery_close_persist(0, false, false, false),
             RecoveryPersist::Delete,
+        );
+
+        let app_data = tempfile::tempdir().expect("temp dir");
+        let schedule = "/tmp/plan.json";
+        let main_draft = r#"{"path":"/tmp/plan.json","baselineJson":"b","documentJson":"main-close"}"#;
+        let sibling_draft =
+            r#"{"path":"/tmp/plan.json","baselineJson":"b","documentJson":"sibling-stays"}"#;
+        write_recovery_for_label(app_data.path(), schedule, "main", main_draft).expect("main");
+        write_recovery_for_label(app_data.path(), schedule, "schedule-2", sibling_draft)
+            .expect("schedule-2");
+
+        delete_recovery_for_label(app_data.path(), schedule, "main").expect("close main");
+
+        assert!(read_recovery_for_label(app_data.path(), schedule, "main")
+            .expect("read main")
+            .is_none());
+        assert_eq!(
+            read_recovery_for_label(app_data.path(), schedule, "schedule-2")
+                .expect("read sibling")
+                .as_deref(),
+            Some(sibling_draft),
         );
     }
 

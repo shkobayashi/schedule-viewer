@@ -1813,11 +1813,11 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `workspace_path_for_schedule_record_*` と `upsert_schedule_record_preserves_workspace_path_in_file`（`window_session.rs`） | 同じスケジュールパスの記録し直しで `workspacePath` を残し、直接開きと別パスでは外す | FILE-10, SYNC-03 |
 | `recovery_owner_is_latest_focused_window_for_path` | 同じパスでは、最後に前面だったウィンドウのラベルを、絞り込みの再調整などで使う | SYNC-03, WIN-01 |
 | `recovery_owner_falls_back_to_first_window` | 前面の記録が無いときは、一覧の最初のウィンドウのラベルを使う | SYNC-03 |
-| `quit_writes_each_dirty_window_on_the_same_path` | 同じパスが複数ある終了では、未保存のウィンドウはそれぞれ書く | FILE-05, SYNC-03 |
+| `quit_writes_each_dirty_window_on_the_same_path` | 同じパスが複数ある終了と更新の前では、未保存のウィンドウはそれぞれ自分のラベルのファイルへ書き、保存済みは自分のラベルだけ消す | FILE-05, SYNC-03 |
 | `clean_window_deletes_only_its_own_draft` | 1枚のラベルの控えを消しても、同じパスの別ラベルのファイルは残る | FILE-05, SYNC-03 |
 | `read_window_startup_returns_the_label_draft` | 起動読み取りはラベルごとに別の控えを返す | SYNC-03 |
 | `migrate_path_file_attaches_to_the_focused_label_only` | 旧1ファイルの控えは、複数窓では前面のラベルへ一度だけ移す | SYNC-03 |
-| `non_quit_close_drops_that_label_and_leaves_the_sibling` | 終了以外で1枚閉じるときはそのラベルの控えだけ消し、兄弟のファイルは残す | FILE-05, SYNC-03 |
+| `non_quit_close_drops_that_label_and_leaves_the_sibling` | 終了以外で1枚閉じるときはそのラベルの控えだけ消し、残ったウィンドウの控えは残る | FILE-05, SYNC-03 |
 | `migrate_moves_legacy_files_and_removes_them` | 古い記録を新しい控えとウィンドウ一覧へ移し、移し終えたら消す | SYNC-03 |
 | `migrate_keeps_unreadable_legacy_recovery` | 読めない古い控えは消さず、ウィンドウ一覧も作らない | SYNC-03 |
 | `path_recovery_key_is_stable` | パスから控えファイル名のハッシュが安定する | SYNC-03 |
