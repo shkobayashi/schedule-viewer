@@ -315,6 +315,12 @@ pub struct OpenWindowEntry {
         skip_serializing_if = "Option::is_none"
     )]
     pub excel_field_columns: Option<HashMap<String, bool>>,
+    #[serde(
+        rename = "openedFromLabel",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub opened_from_label: Option<String>,
 }
 
 fn skip_double_option(value: &Option<Option<String>>) -> bool {
@@ -359,6 +365,7 @@ impl OpenWindowEntry {
             sidebar_width: None,
             excel_columns: None,
             excel_field_columns: None,
+            opened_from_label: None,
         }
     }
 
@@ -1199,6 +1206,24 @@ pub fn effective_field_extension_catalog_ids(
     }
 }
 
+fn carry_copy_source_for_promotion(
+    file: &OpenWindowsFile,
+    target_label: &str,
+    opened_from_label: Option<&str>,
+) -> Option<OpenWindowEntry> {
+    if let Some(from_label) = opened_from_label {
+        if from_label != target_label {
+            return entry_for_label(file, from_label).cloned();
+        }
+    }
+    let front = front_window_entry(file)?;
+    if front.label == target_label {
+        None
+    } else {
+        Some(front.clone())
+    }
+}
+
 pub fn upsert_window_path(
     app_data: &Path,
     label: &str,
@@ -1208,21 +1233,31 @@ pub fn upsert_window_path(
 ) -> Result<(), String> {
     update_open_windows_file(app_data, |file| {
         let entry_index = file.windows.iter().position(|e| e.label == label);
-        let front_snapshot = front_window_entry(file).cloned();
+        let promotion_copy = entry_index.and_then(|index| {
+            let row = &file.windows[index];
+            if !(row.path.is_none() && path.is_some()) {
+                return None;
+            }
+            let target_label = row.label.clone();
+            let opened_from = row.opened_from_label.clone();
+            carry_copy_source_for_promotion(file, &target_label, opened_from.as_deref())
+                .map(|source| (index, source))
+        });
         if let Some(index) = entry_index {
             let entry = &mut file.windows[index];
             let promoting_sample_shell = entry.path.is_none() && path.is_some();
             let path_changed = entry.path.as_deref() != path;
             if promoting_sample_shell {
-                if let Some(front) = front_snapshot {
+                if let Some((_, source)) = promotion_copy {
                     entry.sample = false;
-                    let same_schedule_path = front.path.as_deref() == path;
+                    let same_schedule_path = source.path.as_deref() == path;
                     copy_catalog_and_view_for_new_window(
-                        &front,
+                        &source,
                         entry,
                         workspace_path.is_some(),
                         same_schedule_path,
                     );
+                    entry.opened_from_label = None;
                 }
             }
             entry.path = path.map(str::to_string);
@@ -1250,6 +1285,9 @@ pub fn upsert_window_path(
                     workspace_path.is_some(),
                     same_schedule_path,
                 );
+            }
+            if entry.sample && path.is_none() && file.focused_label != label {
+                entry.opened_from_label = Some(file.focused_label.clone());
             }
             file.windows.push(entry);
         }
@@ -2878,6 +2916,7 @@ mod tests {
             sidebar_width: None,
             excel_columns: None,
             excel_field_columns: None,
+            opened_from_label: None,
         };
         let mut target = OpenWindowEntry::shell(
             "schedule-2".to_string(),
@@ -2934,6 +2973,7 @@ mod tests {
                 sidebar_width: None,
                 excel_columns: None,
                 excel_field_columns: None,
+                opened_from_label: None,
             }],
         };
         write_open_windows(&app_data, &file).expect("seed");
@@ -2994,6 +3034,8 @@ mod tests {
         .expect("seed");
         upsert_window_path(&app_data, "schedule-2", None, None, true)
             .expect("create sample shell");
+        set_focused_label(&app_data, "schedule-2", "explicit_open_window")
+            .expect("focus new window before accept");
         upsert_window_path(&app_data, "schedule-2", Some(schedule), None, false)
             .expect("accept same path");
         let read = read_open_windows(&app_data).expect("read");
@@ -3610,6 +3652,7 @@ mod tests {
             sidebar_width: None,
             excel_columns: None,
             excel_field_columns: None,
+            opened_from_label: None,
         };
         let mut workspace_target = OpenWindowEntry::shell(
             "schedule-2".to_string(),
