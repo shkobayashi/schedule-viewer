@@ -9,6 +9,7 @@ import {
 } from "../../model/scheduleRecovery";
 import {
   acceptOpenedScheduleViaTauri,
+  clearLastSchedulePathViaTauri,
   deleteScheduleRecoveryViaTauri,
   isTauri,
   scheduleJsonFilename,
@@ -271,6 +272,11 @@ export function useScheduleStartupRecovery({
               } catch {
                 // 観測用。起動処理は続行する。
               }
+              try {
+                await clearLastSchedulePathViaTauri();
+              } catch {
+                // open_windows 行の観測を sample に戻す。失敗しても起動は続行する。
+              }
               setStartupContentReady(true);
               await ackPendingScheduleWindowOpenViaTauri();
               releaseStartupBusy();
@@ -319,6 +325,11 @@ export function useScheduleStartupRecovery({
         );
         if (startup.workspacePath && !workspaceStartupOk) {
           setErrorMessageText(WORKSPACE_STARTUP_FAILED_MESSAGE);
+          try {
+            await clearLastSchedulePathViaTauri();
+          } catch {
+            // open_windows 行の観測を sample に戻す。失敗しても起動は続行する。
+          }
           setStartupContentReady(true);
           releaseStartupBusy();
           return;

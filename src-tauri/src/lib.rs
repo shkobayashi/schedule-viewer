@@ -2597,13 +2597,7 @@ async fn create_schedule_window(
             "schedule-viewer",
         ) {
             Ok(()) => {
-                if let Err(error) = upsert_window_path(
-                    &app_data,
-                    &candidate,
-                    Some(path.as_str()),
-                    workspace_path.as_deref(),
-                    false,
-                ) {
+                if let Err(error) = upsert_window_path(&app_data, &candidate, None, None, true) {
                     let mut guard = session.lock().expect("window session");
                     let _ = take_pending_open(&mut guard, &candidate);
                     forget_window_focus(&mut guard, &candidate);
