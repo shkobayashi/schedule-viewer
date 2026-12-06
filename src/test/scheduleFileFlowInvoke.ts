@@ -79,6 +79,8 @@ export type ScheduleFileFlowInvoke = {
   recoveryStore: Map<string, string>;
   ackedDisk: string[];
   setPendingScheduleOpen: (pending: PendingScheduleWindowOpen | null) => void;
+  clearLastSchedulePathCalls: number;
+  setReadJsonFileMissing: (paths: Iterable<string>) => void;
 };
 
 export function createScheduleFileFlowInvoke(
@@ -102,6 +104,8 @@ export function createScheduleFileFlowInvoke(
     [];
   let pollQueue: Array<PollScheduleFileUpdateResult | null> = [];
   let pendingScheduleOpen: PendingScheduleWindowOpen | null = null;
+  let clearLastSchedulePathCalls = 0;
+  let readJsonFileMissing = new Set<string>();
   let windowDisplayState = {
     displayScale: "1",
     rowDensity: "comfortable",
@@ -155,6 +159,11 @@ export function createScheduleFileFlowInvoke(
         return pendingScheduleOpen;
       case "ack_pending_schedule_window_open":
         pendingScheduleOpen = null;
+        return;
+      case "clear_last_schedule_path":
+        clearLastSchedulePathCalls += 1;
+        return;
+      case "record_pending_workspace_startup_stage":
         return;
       case "poll_schedule_file_update": {
         if (pollQueue.length > 0) {
@@ -269,8 +278,13 @@ export function createScheduleFileFlowInvoke(
           "schedule-viewer/field-extensions/catalogs",
           String(args?.catalogId ?? ""),
         );
-      case "read_json_file_limited":
+      case "read_json_file_limited": {
+        const path = String(args?.path ?? "");
+        if (readJsonFileMissing.has(path)) {
+          throw new Error("SCHEDULE_FILE_NOT_FOUND");
+        }
         return "{}";
+      }
       case "import_member_catalog":
       case "import_status_catalog":
       case "import_color_catalog":
@@ -342,6 +356,12 @@ export function createScheduleFileFlowInvoke(
     },
     setPendingScheduleOpen(pending) {
       pendingScheduleOpen = pending;
+    },
+    get clearLastSchedulePathCalls() {
+      return clearLastSchedulePathCalls;
+    },
+    setReadJsonFileMissing(paths) {
+      readJsonFileMissing = new Set(paths);
     },
   };
 }

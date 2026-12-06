@@ -1063,12 +1063,28 @@ pub fn upsert_window_path(
     sample: bool,
 ) -> Result<(), String> {
     update_open_windows_file(app_data, |file| {
-        if let Some(entry) = file.windows.iter_mut().find(|e| e.label == label) {
+        let entry_index = file.windows.iter().position(|e| e.label == label);
+        let front_snapshot = front_window_entry(file).cloned();
+        if let Some(index) = entry_index {
+            let entry = &mut file.windows[index];
+            let promoting_sample_shell = entry.path.is_none() && path.is_some();
             let path_changed = entry.path.as_deref() != path;
+            if promoting_sample_shell {
+                if let Some(front) = front_snapshot {
+                    entry.sample = false;
+                    let same_schedule_path = front.path.as_deref() == path;
+                    copy_catalog_and_view_for_new_window(
+                        &front,
+                        entry,
+                        workspace_path.is_some(),
+                        same_schedule_path,
+                    );
+                }
+            }
             entry.path = path.map(str::to_string);
             entry.workspace_path = workspace_path.map(str::to_string);
             entry.sample = sample && path.is_none();
-            if path_changed && !entry.sample {
+            if path_changed && !entry.sample && !promoting_sample_shell {
                 entry.view = Some(None);
                 entry.scroll_x = None;
                 entry.scroll_y = None;
@@ -2803,8 +2819,8 @@ mod tests {
             },
         )
         .expect("seed");
-        upsert_window_path(&app_data, "schedule-2", Some(schedule), None, false)
-            .expect("create entry with path");
+        upsert_window_path(&app_data, "schedule-2", None, None, true)
+            .expect("create sample shell");
         upsert_window_path(&app_data, "schedule-2", Some(schedule), None, false)
             .expect("accept same path");
         let read = read_open_windows(&app_data).expect("read");
@@ -2818,6 +2834,57 @@ mod tests {
             Some(Some(vec!["t1".to_string()]))
         );
         assert_eq!(entry.lineage_task_id, Some(Some("t1".to_string())));
+        let _ = fs::remove_dir_all(&app_data);
+    }
+
+    #[test]
+    fn new_window_sample_shell_accept_workspace_clears_catalog_ids() {
+        let app_data = std::env::temp_dir().join(format!(
+            "schedule-viewer-new-win-ws-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&app_data);
+        fs::create_dir_all(&app_data).unwrap();
+        let schedule = "/tmp/plan.json";
+        let workspace = "/tmp/project.json";
+        let mut main = OpenWindowEntry::shell(
+            "main".to_string(),
+            Some(schedule.to_string()),
+            None,
+            false,
+        );
+        main.member_catalog_id = Some(Some("team".to_string()));
+        main.status_catalog_id = Some(Some("builtin".to_string()));
+        main.color_catalog_id = Some(Some("palette".to_string()));
+        main.field_extension_catalog_ids = Some(Some(vec!["fields".to_string()]));
+        write_open_windows(
+            &app_data,
+            &OpenWindowsFile {
+                focused_label: "main".to_string(),
+                display_migrated: None,
+                windows: vec![main],
+            },
+        )
+        .expect("seed");
+        upsert_window_path(&app_data, "schedule-2", None, None, true).expect("sample shell");
+        upsert_window_path(&app_data, "schedule-2", Some(schedule), Some(workspace), false)
+            .expect("accept workspace open");
+        let read = read_open_windows(&app_data).expect("read");
+        let entry = entry_for_label(&read, "schedule-2").expect("schedule-2");
+        assert_eq!(entry.workspace_path.as_deref(), Some(workspace));
+        assert!(effective_catalog_id(&entry.member_catalog_id).is_none());
+        assert!(effective_catalog_id(&entry.status_catalog_id).is_none());
+        assert!(effective_catalog_id(&entry.color_catalog_id).is_none());
+        assert!(effective_field_extension_catalog_ids(&entry.field_extension_catalog_ids).is_empty());
+        assert_ne!(
+            effective_catalog_id(
+                &entry_for_label(&read, "main")
+                    .expect("main")
+                    .member_catalog_id
+            ),
+            effective_catalog_id(&entry.member_catalog_id),
+            "workspace open must not inherit front member catalog"
+        );
         let _ = fs::remove_dir_all(&app_data);
     }
 

@@ -325,11 +325,6 @@ export function useScheduleStartupRecovery({
         );
         if (startup.workspacePath && !workspaceStartupOk) {
           setErrorMessageText(WORKSPACE_STARTUP_FAILED_MESSAGE);
-          try {
-            await clearLastSchedulePathViaTauri();
-          } catch {
-            // open_windows 行の観測を sample に戻す。失敗しても起動は続行する。
-          }
           setStartupContentReady(true);
           releaseStartupBusy();
           return;
