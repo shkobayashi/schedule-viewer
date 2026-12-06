@@ -4300,6 +4300,7 @@ fn two_windows_external_date_appears_and_restart_restores_unsaved_date() {
         let disk_before = h.file_bytes(&h.main_path);
         let mut on_disk: Value = serde_json::from_slice(&disk_before).expect("schedule");
         on_disk["categories"][0]["groups"][0]["tasks"][0]["start"] = json!("2026-04-10");
+        on_disk["categories"][0]["groups"][0]["tasks"][0]["end"] = json!("2026-04-10");
         fs::write(
             &h.main_path,
             serde_json::to_vec_pretty(&on_disk).expect("pretty"),
