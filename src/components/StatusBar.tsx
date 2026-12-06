@@ -1,5 +1,7 @@
 import {
+  CALENDAR_CATALOG_LOAD_FAILURE_STATUS_LABEL,
   COLOR_CATALOG_LOAD_FAILURE_STATUS_LABEL,
+  isCalendarsCatalogSelectionClearedNotice,
   FIELD_EXTENSION_CATALOG_LOAD_FAILURE_STATUS_LABEL,
   isColorsCatalogSelectionClearedNotice,
   isFieldExtensionsCatalogSelectionClearedNotice,
@@ -138,7 +140,9 @@ export function StatusBar({
           title={calendarError}
           onClick={onOpenSettingsCalendar}
         >
-          カレンダー設定エラー
+          {isCalendarsCatalogSelectionClearedNotice(calendarError)
+            ? calendarError
+            : CALENDAR_CATALOG_LOAD_FAILURE_STATUS_LABEL}
         </button>
       ) : null}
       {colorsCatalogError ? (

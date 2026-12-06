@@ -661,7 +661,17 @@ export function SettingsHierarchyDiffHarness({
               colorEditor.openEditor();
             },
           }}
-          calendarLabel={null}
+          calendarCatalog={{
+            settings: { selectedCatalogId: null, catalogs: [] },
+            selectedCatalogLabel: null,
+            loadError: null,
+            onImport: async () => {},
+            onSelectCatalog: async () => {},
+            onDeleteCatalog: async () => {},
+            onCreateBlank: async () => {},
+            onCopySelected: async () => {},
+            readSelectedBody: async () => null,
+          }}
           displayScalePreference={displayScale}
           onDisplayScaleChange={applyDisplayScale}
           colorSchemePreference={colorScheme}
@@ -673,8 +683,6 @@ export function SettingsHierarchyDiffHarness({
           sidebarColumns={DEFAULT_SIDEBAR_COLUMNS}
           onSidebarColumnsChange={noop}
           onClose={() => setSettingsOpen(false)}
-          onImportCalendar={async () => {}}
-          onDeleteCalendar={async () => {}}
           workspaceBinding={workspaceBinding}
           workspaceMemberEditor={
             workspaceMemberTarget
