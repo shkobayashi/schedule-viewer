@@ -12,7 +12,7 @@
 | メンバー JSON | 利用者が用意し、設定の「メンバー」から取り込む | 取り込み後はアプリデータ。スケジュール JSON には含めない |
 | ステータス一覧 JSON | 利用者が用意し、設定の「ステータス」から取り込む | 取り込み後はアプリデータ。スケジュール JSON には含めない |
 | 色の一覧 JSON | 利用者が用意し、設定の「色」から取り込む | 取り込み後はアプリデータ。スケジュール JSON には含めない |
-| 稼働日カレンダー JSON | 利用者が用意し、設定の「稼働日」から取り込む | 取り込み後はアプリデータに1件。スケジュール JSON には含めない |
+| 稼働日カレンダー JSON | 利用者が用意し、設定の「稼働日」から取り込む | 取り込み後はアプリデータの `calendars/`（ID ごとに1ファイル）。スケジュール JSON には含めない |
 | 拡張項目 JSON | 利用者が用意し、設定の「拡張項目」から取り込む | 取り込み後はアプリデータ。スケジュール JSON には定義を写さない。値は `fieldValues` に `プラグインID_項目ID` で書く |
 | HTML / SVG | アプリの「書き出し」 | 利用者が選んだパス、またはブラウザのダウンロード |
 | アプリデータ | アプリだけ | 下の「アプリデータ」 |
@@ -293,10 +293,10 @@
 | `field-extensions/<catalogId>.json` | 取り込んだ拡張項目 JSON の本文 | 2MB |
 | `statuses/<catalogId>.json` | 取り込んだステータス一覧 JSON の本文 | 2MB |
 | `colors/<catalogId>.json` | 取り込んだ色の一覧 JSON の本文 | 2MB |
-| `calendar.json` | 取り込んだカレンダー JSON の本文 | 2MB |
+| `calendars/<catalogId>.json` | 取り込んだカレンダー JSON の本文（旧 `calendar.json` は初回起動時にここへ移す） | 各2MB |
 | `schedule-recovery/<ハッシュ>.json` | 未保存の控え。パスごとに1ファイル。`path`、`baselineJson`、`documentJson` | 10MB |
 | `schedule-filters/<ハッシュ>.json` | 旧形式（移行元）。`version`、`path`、絞り込み、検索欄の対象、帯の線・印、折りたたみ。初回に `open-windows.json` 各ウィンドウの `view` へ写したあと削除する | 64KB |
-| `open-windows.json` | 開いていたウィンドウの順、`focusedLabel`、任意の `displayMigrated`（表示設定の初回移行が終わった印）、各ウィンドウの `label` と `path` またはサンプル、`memberCatalogId`、`statusCatalogId`、`colorCatalogId`、`fieldExtensionCatalogIds`、任意の `view`（絞り込みと折りたたみなど）、任意の `pxPerDay`（日・週・月）、任意の `scrollX` / `scrollY`、任意の `selectedTaskIds` / `lineageTaskId`、任意の `displayScale`（`auto` または固定倍率の文字列）、`rowDensity`（`comfortable` または `compact`）、`showLightning`（`true` または `false` のほか、移行前の localStorage 互換で `"1"` / `"0"`）、`sidebarColumns`（開始・終了・日数・進捗・ステータスのオンオフ）、`sidebarWidth`（表示倍率 1 のときの希望幅 px）、`excelColumns` と `excelFieldColumns`（書き出しの左の列の選び方）。設定ファイルで開いたウィンドウは任意の `workspacePath` を含む。閉じるたびにそのウィンドウの行を外し、終了するときだけ残す | — |
+| `open-windows.json` | 開いていたウィンドウの順、`focusedLabel`、任意の `displayMigrated`（表示設定の初回移行が終わった印）、各ウィンドウの `label` と `path` またはサンプル、`memberCatalogId`、`statusCatalogId`、`colorCatalogId`、`fieldExtensionCatalogIds`、`calendarCatalogId`、任意の `view`（絞り込みと折りたたみなど）、任意の `pxPerDay`（日・週・月）、任意の `scrollX` / `scrollY`、任意の `selectedTaskIds` / `lineageTaskId`、任意の `displayScale`（`auto` または固定倍率の文字列）、`rowDensity`（`comfortable` または `compact`）、`showLightning`（`true` または `false` のほか、移行前の localStorage 互換で `"1"` / `"0"`）、`sidebarColumns`（開始・終了・日数・進捗・ステータスのオンオフ）、`sidebarWidth`（表示倍率 1 のときの希望幅 px）、`excelColumns` と `excelFieldColumns`（書き出しの左の列の選び方）。設定ファイルで開いたウィンドウは任意の `workspacePath` を含む。閉じるたびにそのウィンドウの行を外し、終了するときだけ残す | — |
 | `recent-files.json` | `schedules` と `workspaces` の二つの配列。それぞれ最近開いたスケジュールと設定ファイルの絶対パス。新しいものが先頭、各最大 5 件。旧形式の単一配列は `schedules` だけとして読む | 64KB |
 
 控えの `path` は開いているスケジュールの絶対パスである。`baselineJson` は最後に開いた・保存した・読み直したときの内容、`documentJson` は画面の内容で、この2つはどちらも上の保存形式の文字列である。絞り込みの `path` も同じ絶対パスである。ハッシュは控えと同じ。初期値のときは絞り込みのファイルを置かない。サンプル（パスが無い）では控えも絞り込みも作らない。同じパスを複数のウィンドウで開いているとき、未保存の控えを書くのはそのパスを開いているウィンドウのうち前面のものだけである。絞り込みはウィンドウごとの `view` に書く。`open-windows.json` は、閉じるたびにそのウィンドウの行を外す。終了するときだけ、開いていた記録を残す。古い `last-schedule.json` と `schedule-recovery.json` は、初回起動時に上の形へ移してから消す。読めなかった古い控えは消さず、次回の起動で移し直す。ブラウザ版は控えもウィンドウ一覧も作らない。
@@ -313,8 +313,8 @@
 | `schedule-viewer/statuses/builtin-seeded` | 組み込みの三件を入れたかどうかの記録 |
 | `schedule-viewer/colors/catalogs` | 色の一覧のカタログ ID から本文への対応 |
 | `schedule-viewer/colors/selected` | 使用中の色の一覧のカタログ ID |
-| `schedule-viewer/calendar/body` | カレンダー JSON の本文 |
-| `schedule-viewer/calendar/label` | カレンダーの表示名 |
+| `schedule-viewer/calendars/catalogs` | カレンダー ID から本文への対応 |
+| `schedule-viewer/calendars/selected` | 使用中のカレンダー ID |
 | `schedule-viewer/display-scale` | 表示サイズ。`auto`、`0.5`、`0.75`、`1`、`1.25`、`1.5`、`2` のいずれか |
 | `schedule-viewer/row-density` | 行の密度。`comfortable`（画面では「標準」）または `compact` |
 | `schedule-viewer/show-lightning` | イナズマ線。`"1"` のとき表示、`"0"` のとき非表示（移行前の形式） |

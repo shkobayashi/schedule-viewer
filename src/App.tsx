@@ -97,6 +97,7 @@ import { starterColorCatalogDocument } from "./model/colorCatalog";
 import { createWorkspaceColorsCatalog } from "./model/colorAppData";
 import { colorsToJson } from "./model/colorEdit";
 import { useAppCalendar } from "./hooks/useAppCalendar";
+import { calendarCatalogIdFromFilename } from "./model/calendarAppData";
 import { useWorkspaceBinding } from "./hooks/useWorkspaceBinding";
 import { listen } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
@@ -197,7 +198,10 @@ import {
   parseFieldExtensionCatalogText,
   readFieldExtensionDocumentsForIds,
 } from "./model/fieldExtensionAppData";
-import { chartMembersForDisplay } from "./model/chartCatalogDisplay";
+import {
+  chartCalendarForDisplay,
+  chartMembersForDisplay,
+} from "./model/chartCatalogDisplay";
 import { BUILTIN_STATUS_ITEMS } from "./model/statusCatalog";
 import {
   fileBoundWindowUiRestores,
@@ -207,7 +211,6 @@ import {
 } from "./model/windowUiStateApply";
 import {
   workspaceCalendarError,
-  workspaceCalendarForDisplay,
   workspaceMemberCatalogLabel,
   workspaceMemberError,
   workspaceStatusesForDisplay,
@@ -782,6 +785,7 @@ function App() {
   const {
     workspaceBinding,
     setWorkspaceBinding,
+    applyWorkspaceFile,
     clearWorkspaceBinding,
     reloadWorkspaceBinding,
   } = useWorkspaceBinding();
@@ -798,13 +802,10 @@ function App() {
     [displayMembers],
   );
 
-  const displayCalendar = useMemo(() => {
-    if (workspaceBinding) {
-      const fromWorkspace = workspaceCalendarForDisplay(workspaceBinding.calendar);
-      if (fromWorkspace != null) return fromWorkspace;
-    }
-    return appCalendarState.calendar;
-  }, [workspaceBinding, appCalendarState.calendar]);
+  const displayCalendar = useMemo(
+    () => chartCalendarForDisplay(workspaceBinding, appCalendarState.calendar),
+    [workspaceBinding, appCalendarState.calendar],
+  );
 
   const membersCatalogLabel = workspaceBinding
     ? workspaceMemberCatalogLabel(workspaceBinding.members)
@@ -2028,13 +2029,18 @@ function App() {
     }
     let calendarContents: string | null = null;
     let calendarFileName: string | null = null;
-    if (appCalendarState.label) {
-      const text = await invoke<string | null>("read_app_calendar");
+    const selectedCalendarId = appCalendarState.settings.selectedCatalogId;
+    if (selectedCalendarId) {
+      const text = await invoke<string | null>("read_calendar_catalog", {
+        catalogId: selectedCalendarId,
+      });
       if (text) {
         calendarContents = text.endsWith("\n") ? text : `${text}\n`;
-        calendarFileName = appCalendarState.label.endsWith(".json")
-          ? appCalendarState.label
-          : `${appCalendarState.label}.calendar.json`;
+        const label =
+          appCalendarState.selectedCatalogLabel ?? selectedCalendarId;
+        calendarFileName = label.endsWith(".json")
+          ? label
+          : `${label}.calendar.json`;
       }
     }
     let statusesContents: string | null = null;
@@ -2100,7 +2106,8 @@ function App() {
       fieldExtensions,
     };
   }, [
-    appCalendarState.label,
+    appCalendarState.settings.selectedCatalogId,
+    appCalendarState.selectedCatalogLabel,
     colorCatalogState.selectedCatalogLabel,
     colorCatalogState.settings.selectedCatalogId,
     fieldExtensionCatalogState.settings.selectedCatalogIds,
@@ -2219,7 +2226,8 @@ function App() {
           selectedStatusCatalogId:
             statusCatalogState.settings.selectedCatalogId,
           selectedColorCatalogId: colorCatalogState.settings.selectedCatalogId,
-          hasAppCalendar: appCalendarState.label != null,
+          selectedCalendarCatalogId:
+            appCalendarState.settings.selectedCatalogId,
           selectedFieldExtensionIds:
             fieldExtensionCatalogState.settings.selectedCatalogIds,
         });
@@ -2305,7 +2313,8 @@ function App() {
       }
     },
     [
-      appCalendarState.label,
+      appCalendarState.settings.selectedCatalogId,
+    appCalendarState.selectedCatalogLabel,
       catalogDraftBlocksWorkspaceSave,
       colorCatalogState.settings.selectedCatalogId,
       fieldExtensionCatalogState.settings.selectedCatalogIds,
@@ -3715,17 +3724,98 @@ function App() {
     },
     applyCalendarAction: async (action) => {
       if (action.kind === "clear") {
-        await appCalendarState.removeCalendar();
-        return { ok: true, text: "稼働日を外しました。" };
+        if (workspaceBinding) {
+          return {
+            ok: false,
+            message:
+              "設定ファイルで開いているため、ライブラリの選択だけを外せません。",
+          };
+        }
+        await appCalendarState.selectCatalog(null);
+        return { ok: true, text: "稼働日の選択を解除しました。" };
       }
       if (action.kind === "removeBinding") {
-        await appCalendarState.removeCalendar();
-        return { ok: true, text: "稼働日を外しました。" };
+        if (!workspaceBinding) {
+          return {
+            ok: false,
+            message:
+              "設定ファイルで開いていないため、稼働日の指定を外せません。",
+          };
+        }
+        const schedulePath = scheduleFile.filePath;
+        if (!schedulePath) {
+          return { ok: false, message: "開いているファイルがありません。" };
+        }
+        const slots = await collectWorkspaceSaveSlots({
+          workspaceBinding,
+          selectedMemberCatalogId:
+            memberCatalogState.settings.selectedCatalogId,
+          selectedStatusCatalogId:
+            statusCatalogState.settings.selectedCatalogId,
+          selectedColorCatalogId: colorCatalogState.settings.selectedCatalogId,
+          selectedCalendarCatalogId: null,
+          selectedFieldExtensionIds:
+            fieldExtensionCatalogState.settings.selectedCatalogIds,
+        });
+        const readFileText = async (path: string) => {
+          try {
+            return await readJsonFileLimitedViaTauri(path, MAX_SCHEDULE_BYTES);
+          } catch (error) {
+            if (errorMessage(error, "") === SCHEDULE_FILE_NOT_FOUND) {
+              return null;
+            }
+            throw error;
+          }
+        };
+        const planned = await planWorkspaceSave({
+          workspaceAbsolutePath: workspaceBinding.workspacePath,
+          scheduleAbsolutePath: schedulePath,
+          ...slots,
+          readFileText,
+        });
+        if (!planned.ok) {
+          return { ok: false, message: planned.message };
+        }
+        try {
+          await saveWorkspaceAtPathViaTauri({
+            workspacePath: planned.workspaceAbsolutePath,
+            workspaceText: planned.workspaceText,
+            schedulePath: planned.scheduleAbsolutePath,
+            copies: planned.copies.map((copy) => ({
+              path: copy.absolutePath,
+              contents: copy.contents,
+            })),
+            wasBound: true,
+          });
+        } catch (error) {
+          return {
+            ok: false,
+            message: errorMessage(error, "設定ファイルを保存できませんでした。"),
+          };
+        }
+        const applied = await applyWorkspaceFile(
+          planned.workspaceAbsolutePath,
+          planned.workspaceText,
+        );
+        if (!applied.ok) {
+          return { ok: false, message: applied.message };
+        }
+        return {
+          ok: true,
+          text: "設定ファイルから稼働日の指定を外しました。同じ設定ファイルのウィンドウは土日を塗ります。",
+        };
+      }
+      if (workspaceBinding) {
+        return {
+          ok: false,
+          message: "設定ファイルで開いているため、ライブラリへ取り込めません。",
+        };
       }
       try {
         const contents = await readDroppedScheduleFileViaTauri(action.path);
-        const label = action.path.split(/[/\\]/).pop() ?? action.path;
-        await appCalendarState.importCalendar(label, contents);
+        const fileName = action.path.split(/[/\\]/).pop() ?? action.path;
+        const catalogId = calendarCatalogIdFromFilename(fileName);
+        await appCalendarState.importCatalog(catalogId, contents, true);
         return { ok: true, text: action.path };
       } catch (error) {
         return {
@@ -5894,10 +5984,25 @@ function App() {
           onSidebarColumnsChange={setSidebarColumns}
           initialSection={settingsSection}
           onClose={handleSettingsClose}
-          calendarLabel={appCalendarState.label}
-          calendarError={appCalendarState.error}
-          onImportCalendar={appCalendarState.importCalendar}
-          onDeleteCalendar={appCalendarState.removeCalendar}
+          calendarCatalog={{
+            settings: appCalendarState.settings,
+            selectedCatalogLabel: appCalendarState.selectedCatalogLabel,
+            loadError: appCalendarState.error,
+            onImport: appCalendarState.importCatalog,
+            onSelectCatalog: appCalendarState.selectCatalog,
+            onDeleteCatalog: appCalendarState.removeCatalog,
+            onCreateBlank: (catalogId, contents) =>
+              appCalendarState.saveCatalog(catalogId, contents, false),
+            onCopySelected: (catalogId, contents) =>
+              appCalendarState.saveCatalog(catalogId, contents, false),
+            readSelectedBody: async () => {
+              const id = appCalendarState.settings.selectedCatalogId;
+              if (!id) return null;
+              return invoke<string | null>("read_calendar_catalog", {
+                catalogId: id,
+              });
+            },
+          }}
           workspaceBinding={workspaceBinding}
           workspaceStatusEditor={
             workspaceStatusEditTarget

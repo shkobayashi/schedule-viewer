@@ -18,7 +18,7 @@ type SlotCollectorInput = {
   selectedMemberCatalogId: string | null;
   selectedStatusCatalogId: string | null;
   selectedColorCatalogId: string | null;
-  hasAppCalendar: boolean;
+  selectedCalendarCatalogId: string | null;
   selectedFieldExtensionIds: readonly string[];
 };
 
@@ -132,8 +132,10 @@ export async function collectWorkspaceSaveSlots(
   }
 
   let calendar: WorkspaceSaveCatalogSlot = { kind: "omit" };
-  if (input.hasAppCalendar) {
-    const text = await invoke<string | null>("read_app_calendar");
+  if (input.selectedCalendarCatalogId) {
+    const text = await invoke<string | null>("read_calendar_catalog", {
+      catalogId: input.selectedCalendarCatalogId,
+    });
     if (text) {
       calendar = {
         kind: "appData",

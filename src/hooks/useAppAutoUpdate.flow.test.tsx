@@ -301,7 +301,17 @@ describe("application update flow", () => {
         memberCatalog={catalog}
         statusCatalog={catalog}
         colorCatalog={catalog}
-        calendarLabel={null}
+        calendarCatalog={{
+          settings: { selectedCatalogId: null, catalogs: [] },
+          selectedCatalogLabel: null,
+          loadError: null,
+          onImport: async () => {},
+          onSelectCatalog: async () => {},
+          onDeleteCatalog: async () => {},
+          onCreateBlank: async () => {},
+          onCopySelected: async () => {},
+          readSelectedBody: async () => null,
+        }}
         displayScalePreference="auto"
         onDisplayScaleChange={vi.fn()}
         colorSchemePreference="system"
@@ -313,8 +323,6 @@ describe("application update flow", () => {
         sidebarColumns={DEFAULT_SIDEBAR_COLUMNS}
         onSidebarColumnsChange={vi.fn()}
         onClose={vi.fn()}
-        onImportCalendar={async () => {}}
-        onDeleteCalendar={async () => {}}
       />,
     );
     const dialog = screen.getByRole("dialog", { name: "設定" });

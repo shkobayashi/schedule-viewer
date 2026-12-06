@@ -353,10 +353,13 @@ MCP の `--mcp` プロセスは標準入出力だけを話し、`tools/call` を
 | `write_field_extension_at_path` | 絶対パス、本文、設定ファイルのパス。呼び出し元ウィンドウの設定ファイルと一致し、設定ファイルの `editableFieldExtension` の実パスだけを上書き。同じ設定ファイルの他ウィンドウへ `workspace-reload` | 2MB、JSON のみ、パス不一致、編集用が無い | `field-extensions-app-data.toml` | `fieldExtensionAppData.ts` の `writeFieldExtensionAtPath` |
 | `create_workspace_editable_field_extension` | 設定ファイルのパス、相対ファイル名、本文。既存ファイルは上書きしない。`editableFieldExtension` を書く。同じ設定ファイルの他ウィンドウへ `workspace-reload` | 2MB、既に編集用がある、ファイル名不正、重複 | `workspace-editable-field-extension.toml` | `fieldExtensionAppData.ts` の `createWorkspaceEditableFieldExtension` |
 | `delete_workspace_editable_field_extension` | 設定ファイルのパス。`editableFieldExtension` を外してからファイルを消す。同じ設定ファイルの他ウィンドウへ `workspace-reload` | 編集用が無い、設定ファイルの更新失敗時はファイルを残す | 同上 | `fieldExtensionAppData.ts` の `deleteWorkspaceEditableFieldExtension` |
-| `get_calendar_state` | 表示名 | — | `calendar-app-data.toml` | `calendarAppData.ts` |
-| `read_app_calendar` | 本文 | 2MB | 同上 | 同上 |
-| `import_app_calendar` | 表示名と本文 | 2MB | 同上 | 同上 |
-| `delete_app_calendar` | なし | — | 同上 | 同上 |
+| `get_calendars_settings` | 一覧の一覧と選択中 ID | — | `calendar-app-data.toml` | `calendarAppData.ts` |
+| `read_calendar_catalog` | 一覧 ID。本文 | 2MB | 同上 | 同上 |
+| `import_calendar_catalog` | ID、本文、上書きするか | 2MB、重複 | 同上 | 同上 |
+| `delete_calendar_catalog` | ID | — | 同上 | 同上 |
+| `set_selected_calendar_catalog` | ID または無し | — | 同上 | 同上 |
+| `save_calendar_json` | 本文、提案名。保存したパス | 2MB | 同上 | `calendarAppData.ts` の `exportCalendarJson` |
+| `write_calendar_at_path` | 絶対パス、本文 | 2MB | 同上 | `calendarAppData.ts` の `writeCalendarAtPath` |
 | `read_schedule_recovery` | 任意のパス。無ければ呼び出し元ウィンドウのパスの控え | 10MB | `schedule-recovery.toml` | `scheduleFile.ts` |
 | `write_schedule_recovery` | 本文（`path` を含む） | 10MB | 同上 | 同上 |
 | `delete_schedule_recovery` | パス | — | 同上 | 同上 |

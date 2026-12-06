@@ -46,7 +46,7 @@ describe("collectWorkspaceSaveSlots", () => {
       selectedMemberCatalogId: "m1",
       selectedStatusCatalogId: null,
       selectedColorCatalogId: null,
-      hasAppCalendar: true,
+      selectedCalendarCatalogId: "cal1",
       selectedFieldExtensionIds: ["ext1"],
     });
     expect(slots.members).toEqual({ kind: "omit" });
@@ -103,7 +103,7 @@ describe("collectWorkspaceSaveSlots", () => {
       selectedMemberCatalogId: null,
       selectedStatusCatalogId: null,
       selectedColorCatalogId: null,
-      hasAppCalendar: false,
+      selectedCalendarCatalogId: null,
       selectedFieldExtensionIds: [],
     });
     expect(slots.members).toEqual({
@@ -128,7 +128,7 @@ describe("collectWorkspaceSaveSlots", () => {
       selectedMemberCatalogId: null,
       selectedStatusCatalogId: null,
       selectedColorCatalogId: null,
-      hasAppCalendar: false,
+      selectedCalendarCatalogId: null,
       selectedFieldExtensionIds: [],
     });
     expect(slots.members).toEqual({ kind: "unreadable", role: "members" });
@@ -142,7 +142,14 @@ describe("collectWorkspaceSaveSlots", () => {
     vi.mocked(invoke).mockImplementation(async (cmd: string) => {
       if (cmd === "read_member_catalog") return '{"schemaVersion":1}\n';
       if (cmd === "read_status_catalog") return null;
-      if (cmd === "read_app_calendar") return '{"schemaVersion":1,"days":[]}\n';
+      if (cmd === "read_calendar_catalog") {
+        return JSON.stringify({
+          schemaVersion: 1,
+          weekends: ["sat", "sun"],
+          nonWorkingDays: [],
+          workingDays: [],
+        });
+      }
       if (cmd === "read_color_catalog") return '{"schemaVersion":1}\n';
       if (cmd === "read_field_extension_catalog") {
         return '{"schemaVersion":1,"id":"risk"}\n';
@@ -154,7 +161,7 @@ describe("collectWorkspaceSaveSlots", () => {
       selectedMemberCatalogId: "mem",
       selectedStatusCatalogId: "stat",
       selectedColorCatalogId: "col",
-      hasAppCalendar: true,
+      selectedCalendarCatalogId: "cal1",
       selectedFieldExtensionIds: ["risk"],
     });
     expect(slots.members).toMatchObject({

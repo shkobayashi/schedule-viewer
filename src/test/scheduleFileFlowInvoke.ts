@@ -259,6 +259,16 @@ export function createScheduleFileFlowInvoke(
           "schedule-viewer/colors/catalogs",
           String(args?.catalogId ?? ""),
         );
+      case "get_calendars_settings":
+        return {
+          selectedCatalogId: localStorage.getItem("schedule-viewer/calendars/selected"),
+          catalogs: catalogInfos("schedule-viewer/calendars/catalogs"),
+        };
+      case "read_calendar_catalog":
+        return catalogText(
+          "schedule-viewer/calendars/catalogs",
+          String(args?.catalogId ?? ""),
+        );
       case "get_field_extensions_settings":
         return {
           selectedCatalogIds: selectedFieldExtensionIds(),
@@ -274,10 +284,12 @@ export function createScheduleFileFlowInvoke(
       case "import_member_catalog":
       case "import_status_catalog":
       case "import_color_catalog":
+      case "import_calendar_catalog":
       case "import_field_extension_catalog":
       case "set_selected_member_catalog":
       case "set_selected_status_catalog":
       case "set_selected_color_catalog":
+      case "set_selected_calendar_catalog":
       case "set_selected_field_extension_catalogs":
       case "claim_member_catalog_edit":
       case "claim_color_catalog_edit":

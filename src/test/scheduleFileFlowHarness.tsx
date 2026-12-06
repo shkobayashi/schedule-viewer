@@ -316,7 +316,17 @@ export const ScheduleFileFlowHarness = forwardRef<
         schedule.redo();
       },
     }),
-    [colorEditor, fieldEditor, memberEditor, schedule, scheduleFile, selection.ids, taskEnd],
+    [
+      colorCatalog.settings.selectedCatalogId,
+      colorEditor,
+      fieldEditor,
+      memberCatalog.settings.selectedCatalogId,
+      memberEditor,
+      schedule,
+      scheduleFile,
+      selection.ids,
+      taskEnd,
+    ],
   );
 
   const surveyTask = findTaskInDocument(

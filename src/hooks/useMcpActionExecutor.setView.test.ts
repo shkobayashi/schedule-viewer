@@ -98,6 +98,20 @@ describe("useMcpActionExecutor set_view lineage and hidden marks", () => {
     });
   });
 
+  it("applySetView calendar clear only clears selection via applyCalendarAction", async () => {
+    const applyCalendarAction = vi.fn(
+      async (): Promise<{ ok: true; text: string }> => ({ ok: true, text: "" }),
+    );
+    const { result } = renderHook(() =>
+      useMcpActionExecutor(baseInput({ applyCalendarAction })),
+    );
+    const response = await result.current.applySetView({
+      calendar: { kind: "clear" },
+    });
+    expect(response).toEqual({ ok: true, text: "見方を変えました。" });
+    expect(applyCalendarAction).toHaveBeenCalledWith({ kind: "clear" });
+  });
+
   it("applySetView rejects unknown lineage task without touching filters", async () => {
     const applyPartialFilterViewState = vi.fn();
     const applyMcpSetViewLineage = vi.fn();
