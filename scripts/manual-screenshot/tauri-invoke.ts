@@ -182,15 +182,58 @@ export async function manualScreenshotInvoke(
       return null;
     case "get_field_extensions_settings":
       return { selectedCatalogIds: [], catalogs: [] };
-    case "get_calendar_state":
-      return { label: null };
+    case "get_calendars_settings":
+      return { selectedCatalogId: null, catalogs: [] };
     case "read_recent_files":
       return { schedules: [], workspaces: [] };
     case "clear_recent_files":
       return { schedules: [], workspaces: [] };
     case "record_recent_files":
       return args.store ?? { schedules: [], workspaces: [] };
-    case "read_app_calendar":
+    case "read_calendar_catalog":
+      return null;
+    case "import_calendar_catalog":
+    case "delete_calendar_catalog":
+    case "set_selected_calendar_catalog":
+      return null;
+    case "read_window_ui_state":
+      return {
+        pxPerDay: null,
+        scrollX: null,
+        scrollY: null,
+        selectedTaskIds: [],
+        lineageTaskId: null,
+      };
+    case "write_window_ui_state":
+      return null;
+    case "migrate_window_display":
+      return null;
+    case "read_window_display_state":
+      return {
+        displayScale: "1",
+        rowDensity: "comfortable",
+        showLightning: true,
+        sidebarColumns: {
+          start: false,
+          end: false,
+          duration: false,
+          progress: false,
+          status: false,
+        },
+        sidebarWidth: 260,
+        excelColumns: {
+          assignee: false,
+          start: true,
+          end: true,
+          status: false,
+          predecessors: false,
+          progress: false,
+          todos: false,
+          note: true,
+        },
+        excelFieldColumns: {},
+      };
+    case "write_window_display_state":
       return null;
     case "read_schedule_filter":
       return null;

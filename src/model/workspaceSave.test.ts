@@ -108,6 +108,32 @@ describe("workspaceSave", () => {
     expect(planned.copies[0]?.absolutePath).toMatch(/members\.json$/);
   });
 
+  it("copies only the selected calendar body from app data", async () => {
+    const selectedBody =
+      '{"schemaVersion":1,"weekends":["sat","sun"],"nonWorkingDays":[{"date":"2026-01-01","name":"元日"}],"workingDays":[]}\n';
+    const planned = await planWorkspaceSave({
+      workspaceAbsolutePath: "/proj/ws/workspace.json",
+      scheduleAbsolutePath: "/proj/plan.json",
+      members: { kind: "omit" },
+      statuses: { kind: "omit" },
+      calendar: {
+        kind: "appData",
+        contents: selectedBody,
+        siblingFileName: "calendar.json",
+      },
+      colors: { kind: "omit" },
+      fieldExtensions: [],
+      editableFieldExtension: { kind: "omit" },
+      readFileText: async () => null,
+    });
+    expect(planned.ok).toBe(true);
+    if (!planned.ok) return;
+    expect(planned.workspaceText).toContain('"calendar": "calendar.json"');
+    expect(planned.copies).toHaveLength(1);
+    expect(planned.copies[0]?.contents).toBe(selectedBody);
+    expect(planned.copies[0]?.absolutePath).toMatch(/calendar\.json$/);
+  });
+
   it("points at files the bound window already uses and does not copy", async () => {
     const planned = await planWorkspaceSave({
       workspaceAbsolutePath: "/proj/ws/workspace.json",

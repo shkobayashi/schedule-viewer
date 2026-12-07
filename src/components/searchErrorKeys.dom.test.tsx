@@ -1280,7 +1280,9 @@ describe("error display", () => {
       calendarText: readRegressionText("broken.calendar.json"),
     });
     fireEvent.click(screen.getByRole("button", { name: "カレンダーを読む" }));
-    const warning = screen.getByRole("button", { name: "カレンダー設定エラー" });
+    const warning = screen.getByRole("button", {
+      name: "稼働日のカレンダーを読み込めませんでした。",
+    });
     expect(warning).toHaveAttribute(
       "title",
       expect.stringContaining("スキーマバージョン: 1 である必要があります"),

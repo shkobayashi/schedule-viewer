@@ -234,7 +234,7 @@ fn tools_list_result() -> Value {
             },
             {
                 "name": "set_view",
-                "description": "前面ウィンドウの見方だけを変えます。計画のファイルは変えず、未保存にもしません。絞り込み、折りたたみ、表示サイズ、行の密度、追加列、配色、イナズマ線、稼働日、ズーム、スクロール、Fit、系統（lineage）、帯の印の非表示（hiddenMilestoneIds）を標準入力の JSON で渡します。",
+                "description": "前面ウィンドウの見方だけを変えます。計画のファイルは変えず、未保存にもしません。絞り込み、折りたたみ、表示サイズ、行の密度、追加列、配色、イナズマ線、稼働日、ズーム、スクロール、Fit、系統（lineage）、帯の印の非表示（hiddenMilestoneIds）を標準入力の JSON で渡します。稼働日の選択は前面ウィンドウだけを変え、一覧のファイルは calendar の clear では消しません。",
                 "inputSchema": { "type": "object" }
             },
             {
@@ -265,7 +265,7 @@ fn tools_list_result() -> Value {
             },
             {
                 "name": "file_action",
-                "description": "保存、別名保存、書き出し、開く、設定ファイルの書き出し、設定ファイルの保存を、結果の JSON だけで行います。ダイアログは開きません。設定ファイルの保存は saveWorkspace と絶対パスの path です。ダイアログは開きません。書き出しが Excel（`xlsx`）のとき、`excelColumns` と `excelFieldColumns` は書き出しダイアログと同じ形の真偽マップであり、省略時は保存済みの列設定を使い、渡した項目だけその 1 回の書き出しに効かせ、保存済み設定は変えない。`html` と `svg` では列指定を受け付けず、渡したときは書き出し前に拒む。",
+                "description": "保存、別名保存、書き出し、開く、設定ファイルの書き出し、設定ファイルの保存を、結果の JSON だけで行います。ダイアログは開きません。設定ファイルの保存は saveWorkspace と絶対パスの path です。ダイアログは開きません。書き出しが Excel（`xlsx`）のとき、`excelColumns` と `excelFieldColumns` は書き出しダイアログと同じ形の真偽マップであり、省略時は前面ウィンドウに保存した列設定を使い、渡した項目だけその 1 回の書き出しに効かせ、保存済み設定は変えない。`html` と `svg` では列指定を受け付けず、渡したときは書き出し前に拒む。",
                 "inputSchema": { "type": "object" }
             },
             {

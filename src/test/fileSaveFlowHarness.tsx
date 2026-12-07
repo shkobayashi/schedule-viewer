@@ -19,6 +19,7 @@ import { useRecentFiles } from "../hooks/useRecentFiles";
 import { useSchedule } from "../hooks/useSchedule";
 import { useScheduleFile } from "../hooks/useScheduleFile";
 import { useTimelineView } from "../hooks/useTimelineView";
+import { shouldBumpTimelinePathEpochOnOpen } from "../model/windowUiStateApply";
 import { computeTimelineRange, gridTier } from "../model/timeline";
 import { extraTimelineDaysForRightEdge } from "../model/timelineRightPadding";
 import { listTasks, successorIds } from "../model/dependencies";
@@ -47,6 +48,8 @@ export type FileSaveFlowHandle = {
   recentFiles: ReturnType<typeof useRecentFiles>;
   setScroll: (x: number, y: number) => void;
   getScroll: () => { x: number; y: number };
+  getPxPerDay: () => number;
+  setTierWeek: () => void;
   setTaskEnd: (taskId: ScheduleId, end: string) => void;
   renameTask: (taskId: ScheduleId, name: string) => void;
   openJson: () => void;
@@ -107,10 +110,7 @@ export const FileSaveFlowHarness = forwardRef<
     true,
   );
 
-  const [timelineEpoch, setTimelineEpoch] = useState(0);
-  const onAfterOpen = useCallback(() => {
-    setTimelineEpoch((value) => value + 1);
-  }, []);
+  const [timelinePathEpoch, setTimelinePathEpoch] = useState(0);
 
   const {
     recentFilesStore,
@@ -135,7 +135,19 @@ export const FileSaveFlowHarness = forwardRef<
     replaceDocument: schedule.replaceDocument,
     applyMergedDocument: (document) => applyMergedDocumentRef.current(document),
     reloadDocumentFromDisk: schedule.reloadDocumentFromDisk,
-    onAfterOpen,
+    onSchedulePathOpened: (ctx) => {
+      if (shouldBumpTimelinePathEpochOnOpen(ctx)) {
+        setTimelinePathEpoch((value) => value + 1);
+      }
+    },
+    getWindowUiSnapshot: () => ({
+      pxPerDay: 22,
+      scrollX: 0,
+      scrollY: 0,
+      selectedTaskIds: [],
+      lineageTaskId: null,
+    }),
+    applyWindowUiState: () => {},
     initialBaselineJson: baseline,
     hasOpenEditDialog: false,
     blockDocumentEditsRef,
@@ -184,7 +196,7 @@ export const FileSaveFlowHarness = forwardRef<
     VIEWPORT_WIDTH,
     () => 0,
     schedule.today,
-    timelineEpoch,
+    timelinePathEpoch,
     schedule.diskEpoch,
     (px) =>
       extraTimelineDaysForRightEdge({
@@ -382,6 +394,10 @@ export const FileSaveFlowHarness = forwardRef<
         view.applyScrollPosition(x, y);
       },
       getScroll: () => ({ x: view.scrollX, y: view.scrollY }),
+      getPxPerDay: () => view.pxPerDay,
+      setTierWeek: () => {
+        view.setTierZoom("week");
+      },
       setTaskEnd: (taskId, end) => schedule.setTaskEnd(taskId, end),
       renameTask: (taskId, name) => {
         const task = findTaskInDocument(
@@ -441,7 +457,8 @@ export const FileSaveFlowHarness = forwardRef<
       <span data-testid="design-end">{designTask?.end ?? ""}</span>
       <span data-testid="design-name">{designTask?.name ?? ""}</span>
       <span data-testid="scroll">{`${view.scrollX},${view.scrollY}`}</span>
-      <span data-testid="timeline-epoch">{timelineEpoch}</span>
+      <span data-testid="px-per-day">{view.pxPerDay}</span>
+      <span data-testid="timeline-epoch">{timelinePathEpoch}</span>
       <span data-testid="level-banner">{levelBannerText(schedule.levels ?? [])}</span>
       <span data-testid="startup-sample">{startupSample ? "yes" : "no"}</span>
       <span data-testid="recent-schedules">{recentFilesStore.schedules.join("|")}</span>

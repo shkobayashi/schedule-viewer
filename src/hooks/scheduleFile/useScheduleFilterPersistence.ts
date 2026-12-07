@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from "react";
-import { listenHarnessDiag } from "../../model/mcpHarnessDiag";
+import { listen } from "@tauri-apps/api/event";
 import { errorMessage } from "../../model/errors";
 import {
   deleteScheduleFilterViaTauri,
@@ -19,13 +19,13 @@ import {
 } from "../../model/scheduleFilterPersistence";
 import type { ScheduleDocument } from "../../model/types";
 import { isTauri } from "../../model/scheduleFile";
-import { recoveryCloseActionViaTauri, recoveryLiveActionViaTauri } from "../../model/windowSession";
+import { traceMcpHarnessDiag } from "../../model/mcpHarnessDiag";
 import { scheduleFilterWrite } from "./browserFileBridge";
 import { RECOVERY_DEBOUNCE_MS } from "./constants";
-import { traceMcpHarnessDiag } from "../../model/mcpHarnessDiag";
 
 type UseScheduleFilterPersistenceOptions = {
   filePath: string | null;
+  filterViewSnapshot: string;
   startupSettled: boolean;
   memberCatalogSettled: boolean;
   fieldExtensionCatalogSettled: boolean;
@@ -39,6 +39,7 @@ type UseScheduleFilterPersistenceOptions = {
 
 export function useScheduleFilterPersistence({
   filePath,
+  filterViewSnapshot,
   startupSettled,
   memberCatalogSettled,
   fieldExtensionCatalogSettled,
@@ -123,13 +124,12 @@ export function useScheduleFilterPersistence({
     if (!isTauri() || !filePathRef.current) return;
     const view = viewOverride ?? getFilterViewState();
     const nonDefault = !isDefaultScheduleFilterViewState(view, pruneContext.fields);
-    const action = await recoveryLiveActionViaTauri(nonDefault);
     traceMcpHarnessDiag(
       "filter_sync",
-      `recovery_action=${action} nonDefault=${nonDefault} path=${filePathRef.current}`,
+      `nonDefault=${nonDefault} path=${filePathRef.current}`,
     );
-    if (action === "write") await writeFilterNow(view);
-    else if (action === "delete") await clearFilterFile();
+    if (nonDefault) await writeFilterNow(view);
+    else await clearFilterFile();
   }, [
     clearFilterFile,
     filePathRef,
@@ -210,12 +210,11 @@ export function useScheduleFilterPersistence({
 
   useEffect(() => {
     if (!startupSettled || !filePath) return;
-    const snapshot = JSON.stringify(getFilterViewState());
-    if (snapshot === filterViewSnapshotRef.current) return;
-    filterViewSnapshotRef.current = snapshot;
+    if (filterViewSnapshot === filterViewSnapshotRef.current) return;
+    filterViewSnapshotRef.current = filterViewSnapshot;
     if (persistSuppressedRef.current) return;
     return scheduleFilterWrite(isTauri(), filePath, () => {
-      void syncLiveFilter().catch((error) => {
+      void syncLiveFilterRef.current().catch((error) => {
         setErrorMessageText(
           errorMessage(error, "絞り込みの記録を保存できませんでした。"),
         );
@@ -223,11 +222,10 @@ export function useScheduleFilterPersistence({
     }, RECOVERY_DEBOUNCE_MS);
   }, [
     filePath,
-    getFilterViewState,
+    filterViewSnapshot,
     persistSuppressedRef,
     setErrorMessageText,
     startupSettled,
-    syncLiveFilter,
   ]);
 
   useEffect(() => {
@@ -260,7 +258,7 @@ export function useScheduleFilterPersistence({
     if (!isTauri()) return;
     let unlisten: (() => void) | undefined;
     let cancelled = false;
-    void listenHarnessDiag<{ path: string }>("schedule-filter-reconcile", (event) => {
+    void listen<{ path: string }>("schedule-filter-reconcile", (event) => {
       if (event.payload.path !== filePathRef.current) return;
       void syncLiveFilterRef.current().catch((error) => {
         setErrorMessageText(
@@ -284,13 +282,12 @@ export function useScheduleFilterPersistence({
     if (!isTauri() || !filePathRef.current) return;
     const view = getFilterViewState();
     const nonDefault = !isDefaultScheduleFilterViewState(view, pruneContext.fields);
-    const action = await recoveryCloseActionViaTauri(nonDefault);
     traceMcpHarnessDiag(
       "filter_flush",
-      `recovery_action=${action} nonDefault=${nonDefault} path=${filePathRef.current}`,
+      `nonDefault=${nonDefault} path=${filePathRef.current}`,
     );
-    if (action === "write") await writeFilterNow();
-    else if (action === "delete") await clearFilterFile();
+    if (nonDefault) await writeFilterNow();
+    else await clearFilterFile();
   }, [
     clearFilterFile,
     filePathRef,

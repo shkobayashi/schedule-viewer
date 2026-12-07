@@ -214,13 +214,14 @@ mod tests {
         )
         .expect("write recent");
         let schedule = "/tmp/plan.json";
-        crate::window_session::write_recovery_for_path(app_data, schedule, "draft").expect("recovery");
+        crate::window_session::write_recovery_for_label(app_data, schedule, "main", "draft")
+            .expect("recovery");
         crate::window_session::write_filter_for_path(app_data, schedule, r#"{"q":""}"#)
             .expect("filter");
         clear_recent_files(app_data).expect("clear");
         assert!(read_recent_files(app_data).schedules.is_empty());
         assert_eq!(
-            crate::window_session::read_recovery_for_path(app_data, schedule)
+            crate::window_session::read_recovery_for_label(app_data, schedule, "main")
                 .expect("read recovery")
                 .as_deref(),
             Some("draft")

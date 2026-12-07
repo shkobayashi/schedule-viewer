@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef } from "react";
-import { listenHarnessDiag, traceMcpHarnessDiag } from "../../model/mcpHarnessDiag";
 import { errorMessage } from "../../model/errors";
 import {
   deleteScheduleRecoveryViaTauri,
@@ -7,6 +6,7 @@ import {
   parseScheduleText,
   writeScheduleRecoveryViaTauri,
 } from "../../model/scheduleFile";
+import { traceMcpHarnessDiag } from "../../model/mcpHarnessDiag";
 import { recoveryLiveActionViaTauri } from "../../model/windowSession";
 import { RECOVERY_DEBOUNCE_MS } from "./constants";
 
@@ -127,30 +127,6 @@ export function useScheduleRecoveryDraft({
       );
     });
   }, [filePath, isDirty, setErrorMessageText, syncLiveRecovery]);
-
-  useEffect(() => {
-    if (!isTauri()) return;
-    let unlisten: (() => void) | undefined;
-    let cancelled = false;
-    void listenHarnessDiag<{ path: string }>("schedule-recovery-reconcile", (event) => {
-      if (event.payload.path !== filePathRef.current) return;
-      void syncLiveRecovery().catch((error) => {
-        setErrorMessageText(
-          errorMessage(error, "復旧用の控えを保存できませんでした。"),
-        );
-      });
-    }).then((fn) => {
-      if (cancelled) {
-        fn();
-        return;
-      }
-      unlisten = fn;
-    });
-    return () => {
-      cancelled = true;
-      unlisten?.();
-    };
-  }, [filePathRef, setErrorMessageText, syncLiveRecovery]);
 
   return { clearRecoveryDraft, writeRecoveryDraftNow, syncLiveRecovery };
 }

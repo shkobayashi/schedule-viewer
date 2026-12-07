@@ -101,6 +101,7 @@ import { useWorkspaceBinding } from "./hooks/useWorkspaceBinding";
 import { invoke } from "@tauri-apps/api/core";
 import { exportWorkspaceBundleViaTauri } from "./model/workspaceExport";
 import { collectWorkspaceSaveSlots } from "./model/collectWorkspaceSaveSlots";
+import { executeMcpCalendarAction } from "./model/mcpCalendarAction";
 import {
   assessWorkspaceSaveReady,
   planWorkspaceSave,
@@ -196,13 +197,21 @@ import {
   parseFieldExtensionCatalogText,
   readFieldExtensionDocumentsForIds,
 } from "./model/fieldExtensionAppData";
+import {
+  chartCalendarForDisplay,
+  chartMembersForDisplay,
+} from "./model/chartCatalogDisplay";
 import { BUILTIN_STATUS_ITEMS } from "./model/statusCatalog";
 import {
+  fileBoundWindowUiRestores,
+  scrollAfterWindowUiRestore,
+  shouldBumpTimelinePathEpochOnOpen,
+  type SchedulePathOpenContext,
+} from "./model/windowUiStateApply";
+import {
   workspaceCalendarError,
-  workspaceCalendarForDisplay,
   workspaceMemberCatalogLabel,
   workspaceMemberError,
-  workspaceMembersForDisplay,
   workspaceStatusesForDisplay,
   workspaceColorsForDisplay,
   workspaceColorsError,
@@ -241,6 +250,12 @@ import {
   HIERARCHY_MISMATCH_MESSAGE,
 } from "./model/hierarchy";
 import { useSharedSettingsRevision } from "./hooks/useSharedSettingsRevision";
+import { useWindowDisplayPersistence } from "./hooks/useWindowDisplayPersistence";
+import {
+  getDesktopWindowDisplayCache,
+  registerWindowDisplayPersistListener,
+  type WindowDisplayState,
+} from "./model/windowDisplayState";
 import { useTimelineView } from "./hooks/useTimelineView";
 import { NO_OPEN_SCHEDULE_FILE_MESSAGE } from "./model/scheduleDiff";
 import { loadScheduleDiffText as loadScheduleDiffTextCore } from "./model/scheduleDiffLoad";
@@ -253,6 +268,7 @@ import {
 import type { ScheduleDiffEntry } from "./model/scheduleDiffEntry";
 import {
   collapsedSetFromIds,
+  defaultScheduleFilterViewState,
 } from "./model/scheduleFilterPersistence";
 import type { TaskBarAnchor } from "./model/connections";
 import {
@@ -362,7 +378,6 @@ import {
 } from "./model/colorScheme";
 import type { ResolvedColorScheme } from "./model/palette";
 import {
-  DISPLAY_SCALE_LS_KEY,
   readDisplayScalePreference,
   readUiScale,
   resolveUiScale,
@@ -378,16 +393,12 @@ import {
   appliedSidebarWidth,
   nudgeSidebarWidth,
   readSidebarWidth,
-  SIDEBAR_WIDTH_LS_KEY,
   writeSidebarWidth,
 } from "./model/sidebarWidth";
 import {
   readRowDensity,
   readShowLightning,
   readSidebarColumns,
-  ROW_DENSITY_LS_KEY,
-  SHOW_LIGHTNING_LS_KEY,
-  SIDEBAR_COLUMNS_LS_KEY,
   type RowDensity,
   type SidebarColumnsPreference,
 } from "./model/viewPreferences";
@@ -484,10 +495,16 @@ function App() {
     readAutoUpdateEnabled,
   );
   const [rowDensity, setRowDensity] = useState<RowDensity>(readRowDensity);
+  const rowDensityRef = useRef(rowDensity);
+  rowDensityRef.current = rowDensity;
   const [showLightningLine, setShowLightningLine] = useState(readShowLightning);
+  const showLightningLineRef = useRef(showLightningLine);
+  showLightningLineRef.current = showLightningLine;
   const [sidebarColumns, setSidebarColumns] = useState<SidebarColumnsPreference>(
     readSidebarColumns,
   );
+  const sidebarColumnsRef = useRef(sidebarColumns);
+  sidebarColumnsRef.current = sidebarColumns;
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [updateOfferHeight, setUpdateOfferHeight] = useState(0);
   const [betaInstallerStatusLine, setBetaInstallerStatusLine] = useState<
@@ -771,31 +788,27 @@ function App() {
   const {
     workspaceBinding,
     setWorkspaceBinding,
+    applyWorkspaceFile,
     clearWorkspaceBinding,
     reloadWorkspaceBinding,
   } = useWorkspaceBinding();
   const workspaceBindingRef = useRef(workspaceBinding);
   workspaceBindingRef.current = workspaceBinding;
 
-  const displayMembers = useMemo(() => {
-    if (workspaceBinding) {
-      return workspaceMembersForDisplay(workspaceBinding.members);
-    }
-    return memberCatalogState.members;
-  }, [workspaceBinding, memberCatalogState.members]);
+  const displayMembers = useMemo(
+    () => chartMembersForDisplay(workspaceBinding, memberCatalogState.members),
+    [workspaceBinding, memberCatalogState.members],
+  );
 
   const displayMemberMap = useMemo(
     () => memberMapFromList(displayMembers),
     [displayMembers],
   );
 
-  const displayCalendar = useMemo(() => {
-    if (workspaceBinding) {
-      const fromWorkspace = workspaceCalendarForDisplay(workspaceBinding.calendar);
-      if (fromWorkspace != null) return fromWorkspace;
-    }
-    return appCalendarState.calendar;
-  }, [workspaceBinding, appCalendarState.calendar]);
+  const displayCalendar = useMemo(
+    () => chartCalendarForDisplay(workspaceBinding, appCalendarState.calendar),
+    [workspaceBinding, appCalendarState.calendar],
+  );
 
   const membersCatalogLabel = workspaceBinding
     ? workspaceMemberCatalogLabel(workspaceBinding.members)
@@ -963,27 +976,10 @@ function App() {
       void refreshAppCalendar();
       void fieldExtensionCatalogState.refresh();
     }
-    if (all || key === DISPLAY_SCALE_LS_KEY || key === SETTINGS_REVISION_KEY) {
-      setDisplayScalePreference(readDisplayScalePreference());
-    }
     if (all || key === COLOR_SCHEME_LS_KEY) {
       const preference = readColorSchemePreference();
       setColorSchemePreference(preference);
       setResolvedColorScheme(resolveColorScheme(preference));
-    }
-    if (all || key === SIDEBAR_WIDTH_LS_KEY) {
-      const next = readSidebarWidth();
-      preferredSidebarWidthRef.current = next;
-      setPreferredSidebarWidth(next);
-    }
-    if (all || key === ROW_DENSITY_LS_KEY) {
-      setRowDensity(readRowDensity());
-    }
-    if (all || key === SHOW_LIGHTNING_LS_KEY) {
-      setShowLightningLine(readShowLightning());
-    }
-    if (all || key === SIDEBAR_COLUMNS_LS_KEY) {
-      setSidebarColumns(readSidebarColumns());
     }
     if (all || key === AUTO_UPDATE_LS_KEY) {
       setAutoUpdateEnabled(readAutoUpdateEnabled());
@@ -1274,7 +1270,7 @@ function App() {
     ],
   );
 
-  const [timelineEpoch, setTimelineEpoch] = useState(0);
+  const [timelinePathEpoch, setTimelinePathEpoch] = useState(0);
   const view = useTimelineView(
     {
       timelineStart: range.timelineStart,
@@ -1303,7 +1299,7 @@ function App() {
       return Math.max(0, contentHeight - body);
     },
     schedule.today,
-    timelineEpoch,
+    timelinePathEpoch,
     schedule.diskEpoch,
     extraDaysForPxPerDay,
   );
@@ -1423,9 +1419,67 @@ function App() {
     [schedule.assigneeFilterOptions, schedule.filters.assignee],
   );
 
-  const onAfterOpenFile = useCallback(() => {
-    setTimelineEpoch((epoch) => epoch + 1);
+  const bumpWindowDisplayEpochRef = useRef(async () => {});
+  const onSchedulePathOpened = useCallback((ctx: SchedulePathOpenContext) => {
+    if (shouldBumpTimelinePathEpochOnOpen(ctx)) {
+      setTimelinePathEpoch((epoch) => epoch + 1);
+    }
+    void bumpWindowDisplayEpochRef.current();
   }, []);
+
+  const getWindowUiSnapshot = useCallback(
+    () => ({
+      pxPerDay: view.pxPerDay,
+      scrollX: view.scrollX,
+      scrollY: view.scrollY,
+      selectedTaskIds: [...schedule.selectedTaskIds],
+      lineageTaskId: schedule.lineageTaskId,
+    }),
+    [
+      schedule.lineageTaskId,
+      schedule.selectedTaskIds,
+      view.pxPerDay,
+      view.scrollX,
+      view.scrollY,
+    ],
+  );
+
+  const applyWindowUiState = useCallback(
+    (
+      state: import("./model/windowUiState").WindowUiStateRead,
+      ctx: { previousPath: string | null; nextPath: string | null },
+    ) => {
+      const restores = fileBoundWindowUiRestores(ctx);
+      const scroll = scrollAfterWindowUiRestore(
+        { scrollX: state.scrollX ?? 0, scrollY: state.scrollY ?? 0 },
+        ctx,
+      );
+      view.applyPersistedTimeline({
+        pxPerDay: state.pxPerDay,
+        scrollX: scroll.scrollX,
+        scrollY: scroll.scrollY,
+      });
+      if (!restores) return;
+      if (state.selectedTaskIds.length === 0) {
+        schedule.clearSelection();
+      } else {
+        const anchor = state.selectedTaskIds[0]!;
+        schedule.setTaskSelection({
+          ids: state.selectedTaskIds,
+          anchorId: anchor,
+          activeId: anchor,
+        });
+      }
+      schedule.setLineageTaskId(state.lineageTaskId);
+    },
+    [schedule, view],
+  );
+
+  const resetFileBoundView = useCallback(() => {
+    schedule.setFilterViewState(defaultScheduleFilterViewState());
+    schedule.clearSelection();
+    schedule.clearLineage();
+  }, [schedule.clearLineage, schedule.clearSelection, schedule.setFilterViewState]);
 
   const flushTitleEdit = useCallback(() => {
     titleEditHandleRef.current?.commitIfEditing();
@@ -1448,6 +1502,46 @@ function App() {
     markSaveHintCompleted();
   }, [markSaveHintCompleted, schedule.clearExplanationView]);
 
+  const windowAliveRef = useRef(true);
+  const flushWindowDisplayOnQuitRef = useRef(async () => {});
+  const cancelWindowDisplayPendingRef = useRef(async () => {});
+
+  const getWindowDisplaySnapshot = useCallback((): WindowDisplayState => {
+    const cache = getDesktopWindowDisplayCache();
+    return {
+      displayScale: displayScalePreferenceRef.current,
+      rowDensity: rowDensityRef.current,
+      showLightning: showLightningLineRef.current,
+      sidebarColumns: sidebarColumnsRef.current,
+      sidebarWidth: preferredSidebarWidthRef.current,
+      excelColumns: cache?.excelColumns ?? readExcelExportColumns(),
+      excelFieldColumns: cache?.excelFieldColumns ?? {},
+    };
+  }, []);
+
+  const applyWindowDisplaySnapshot = useCallback(
+    (state: WindowDisplayState) => {
+      displayScalePreferenceRef.current = state.displayScale;
+      setDisplayScalePreference(state.displayScale);
+      setUiScale(
+        resolveUiScale(
+          window.innerWidth,
+          window.innerHeight,
+          state.displayScale,
+        ),
+      );
+      rowDensityRef.current = state.rowDensity;
+      setRowDensity(state.rowDensity);
+      showLightningLineRef.current = state.showLightning;
+      setShowLightningLine(state.showLightning);
+      sidebarColumnsRef.current = state.sidebarColumns;
+      setSidebarColumns(state.sidebarColumns);
+      preferredSidebarWidthRef.current = state.sidebarWidth;
+      setPreferredSidebarWidth(state.sidebarWidth);
+    },
+    [],
+  );
+
   const reportFileErrorRef = useRef<(message: string) => void>(() => {});
   const {
     recentFilesStore,
@@ -1467,7 +1561,9 @@ function App() {
     replaceDocument: schedule.replaceDocument,
     applyMergedDocument: (document) => applyMergedDocumentRef.current(document),
     reloadDocumentFromDisk: schedule.reloadDocumentFromDisk,
-    onAfterOpen: onAfterOpenFile,
+    onSchedulePathOpened,
+    getWindowUiSnapshot,
+    applyWindowUiState,
     initialBaselineJson: INITIAL_BASELINE_JSON,
     hasOpenEditDialog:
       titleEditing ||
@@ -1500,8 +1596,45 @@ function App() {
       if (binding) setWorkspaceBinding(binding);
       else clearWorkspaceBinding();
     },
+    getWorkspacePath: () => workspaceBindingRef.current?.workspacePath ?? null,
     onScheduleSaved: handleScheduleSaved,
+    resetFileBoundView,
+    onWindowCloseDisplayPersist: async ({ quitting }) => {
+      if (quitting) {
+        windowAliveRef.current = true;
+        await flushWindowDisplayOnQuitRef.current();
+      } else {
+        windowAliveRef.current = false;
+        await cancelWindowDisplayPendingRef.current();
+      }
+    },
   });
+
+  const windowDisplayPersistence = useWindowDisplayPersistence({
+    getSnapshot: getWindowDisplaySnapshot,
+    applySnapshot: applyWindowDisplaySnapshot,
+    setErrorMessageText: (message) => {
+      if (message) scheduleFile.showError(message);
+    },
+    windowAliveRef,
+  });
+  flushWindowDisplayOnQuitRef.current = windowDisplayPersistence.flushOnQuit;
+  cancelWindowDisplayPendingRef.current =
+    windowDisplayPersistence.cancelPending;
+  bumpWindowDisplayEpochRef.current =
+    windowDisplayPersistence.invalidatePendingWrites;
+  const scheduleWindowDisplayPersistRef = useRef(
+    windowDisplayPersistence.schedulePersist,
+  );
+  scheduleWindowDisplayPersistRef.current =
+    windowDisplayPersistence.schedulePersist;
+
+  useEffect(() => {
+    registerWindowDisplayPersistListener(() => {
+      scheduleWindowDisplayPersistRef.current();
+    });
+    return () => registerWindowDisplayPersistListener(null);
+  }, []);
   reportFileErrorRef.current = scheduleFile.showError;
   externalReloadHistoryUndoRef.current = scheduleFile.onHistoryUndoApplied;
   externalReloadHistoryRedoRef.current = scheduleFile.onHistoryRedoApplied;
@@ -1904,13 +2037,18 @@ function App() {
     }
     let calendarContents: string | null = null;
     let calendarFileName: string | null = null;
-    if (appCalendarState.label) {
-      const text = await invoke<string | null>("read_app_calendar");
+    const selectedCalendarId = appCalendarState.settings.selectedCatalogId;
+    if (selectedCalendarId) {
+      const text = await invoke<string | null>("read_calendar_catalog", {
+        catalogId: selectedCalendarId,
+      });
       if (text) {
         calendarContents = text.endsWith("\n") ? text : `${text}\n`;
-        calendarFileName = appCalendarState.label.endsWith(".json")
-          ? appCalendarState.label
-          : `${appCalendarState.label}.calendar.json`;
+        const label =
+          appCalendarState.selectedCatalogLabel ?? selectedCalendarId;
+        calendarFileName = label.endsWith(".json")
+          ? label
+          : `${label}.calendar.json`;
       }
     }
     let statusesContents: string | null = null;
@@ -1976,7 +2114,8 @@ function App() {
       fieldExtensions,
     };
   }, [
-    appCalendarState.label,
+    appCalendarState.settings.selectedCatalogId,
+    appCalendarState.selectedCatalogLabel,
     colorCatalogState.selectedCatalogLabel,
     colorCatalogState.settings.selectedCatalogId,
     fieldExtensionCatalogState.settings.selectedCatalogIds,
@@ -2095,7 +2234,8 @@ function App() {
           selectedStatusCatalogId:
             statusCatalogState.settings.selectedCatalogId,
           selectedColorCatalogId: colorCatalogState.settings.selectedCatalogId,
-          hasAppCalendar: appCalendarState.label != null,
+          selectedCalendarCatalogId:
+            appCalendarState.settings.selectedCatalogId,
           selectedFieldExtensionIds:
             fieldExtensionCatalogState.settings.selectedCatalogIds,
         });
@@ -2181,7 +2321,8 @@ function App() {
       }
     },
     [
-      appCalendarState.label,
+      appCalendarState.settings.selectedCatalogId,
+    appCalendarState.selectedCatalogLabel,
       catalogDraftBlocksWorkspaceSave,
       colorCatalogState.settings.selectedCatalogId,
       fieldExtensionCatalogState.settings.selectedCatalogIds,
@@ -3589,28 +3730,54 @@ function App() {
         view.scrollBy(0, patch.scrollY - view.scrollY);
       }
     },
-    applyCalendarAction: async (action) => {
-      if (action.kind === "clear") {
-        await appCalendarState.removeCalendar();
-        return { ok: true, text: "稼働日を外しました。" };
-      }
-      if (action.kind === "removeBinding") {
-        await appCalendarState.removeCalendar();
-        return { ok: true, text: "稼働日を外しました。" };
-      }
-      try {
-        const contents = await readDroppedScheduleFileViaTauri(action.path);
-        const label = action.path.split(/[/\\]/).pop() ?? action.path;
-        await appCalendarState.importCalendar(label, contents);
-        return { ok: true, text: action.path };
-      } catch (error) {
-        return {
-          ok: false,
-          message:
-            error instanceof Error ? error.message : "稼働日を取り込めませんでした。",
-        };
-      }
-    },
+    applyCalendarAction: async (action) =>
+      executeMcpCalendarAction(
+        {
+          workspaceBinding,
+          scheduleFilePath: scheduleFile.filePath,
+          catalogSelection: {
+            selectedMemberCatalogId:
+              memberCatalogState.settings.selectedCatalogId,
+            selectedStatusCatalogId:
+              statusCatalogState.settings.selectedCatalogId,
+            selectedColorCatalogId:
+              colorCatalogState.settings.selectedCatalogId,
+            selectedCalendarCatalogId:
+              appCalendarState.settings.selectedCatalogId,
+            selectedFieldExtensionIds:
+              fieldExtensionCatalogState.settings.selectedCatalogIds,
+          },
+          selectCatalog: appCalendarState.selectCatalog,
+          importCatalog: appCalendarState.importCatalog,
+          readDroppedCalendarFile: readDroppedScheduleFileViaTauri,
+          readFileText: async (path: string) => {
+            try {
+              return await readJsonFileLimitedViaTauri(path, MAX_SCHEDULE_BYTES);
+            } catch (error) {
+              if (errorMessage(error, "") === SCHEDULE_FILE_NOT_FOUND) {
+                return null;
+              }
+              throw error;
+            }
+          },
+          saveWorkspace: async (input) => {
+            await saveWorkspaceAtPathViaTauri({
+              workspacePath: input.workspacePath,
+              workspaceText: input.workspaceText,
+              schedulePath: input.schedulePath,
+              copies: input.copies,
+              wasBound: true,
+            });
+          },
+          applyWorkspaceFile: async (workspacePath, workspaceText) => {
+            const applied = await applyWorkspaceFile(workspacePath, workspaceText);
+            return applied.ok
+              ? { ok: true as const, text: "" }
+              : { ok: false as const, message: applied.message };
+          },
+        },
+        action,
+      ),
     runExport: async (format, path, excelColumns, excelFieldColumns) => {
       try {
         await runScheduleExport(
@@ -5394,6 +5561,12 @@ function App() {
         onSaveStatusClick={showScheduleDiff}
         membersCatalogLabel={membersCatalogLabel}
         membersCatalogError={membersCatalogError}
+        statusesCatalogError={
+          workspaceBinding ? null : statusCatalogState.error
+        }
+        fieldExtensionsCatalogError={
+          workspaceBinding ? null : fieldExtensionsCatalogError
+        }
         calendarError={calendarDisplayError}
         colorsCatalogError={colorsCatalogError}
         tier={tier}
@@ -5764,10 +5937,25 @@ function App() {
           onSidebarColumnsChange={setSidebarColumns}
           initialSection={settingsSection}
           onClose={handleSettingsClose}
-          calendarLabel={appCalendarState.label}
-          calendarError={appCalendarState.error}
-          onImportCalendar={appCalendarState.importCalendar}
-          onDeleteCalendar={appCalendarState.removeCalendar}
+          calendarCatalog={{
+            settings: appCalendarState.settings,
+            selectedCatalogLabel: appCalendarState.selectedCatalogLabel,
+            loadError: appCalendarState.error,
+            onImport: appCalendarState.importCatalog,
+            onSelectCatalog: appCalendarState.selectCatalog,
+            onDeleteCatalog: appCalendarState.removeCatalog,
+            onCreateBlank: (catalogId, contents) =>
+              appCalendarState.saveCatalog(catalogId, contents, false),
+            onCopySelected: (catalogId, contents) =>
+              appCalendarState.saveCatalog(catalogId, contents, false),
+            readSelectedBody: async () => {
+              const id = appCalendarState.settings.selectedCatalogId;
+              if (!id) return null;
+              return invoke<string | null>("read_calendar_catalog", {
+                catalogId: id,
+              });
+            },
+          }}
           workspaceBinding={workspaceBinding}
           workspaceStatusEditor={
             workspaceStatusEditTarget
