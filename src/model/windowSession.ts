@@ -239,6 +239,10 @@ export async function recoveryCloseActionViaTauri(
   return invoke<RecoveryPersistAction>("recovery_close_action", { dirty });
 }
 
+export async function windowCloseQuitEquivalentViaTauri(): Promise<boolean> {
+  return invoke<boolean>("window_close_quit_equivalent");
+}
+
 export async function releaseScheduleRecoveryViaTauri(path: string): Promise<void> {
   await invoke("release_schedule_recovery", { path });
 }

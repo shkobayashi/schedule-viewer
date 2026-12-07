@@ -422,8 +422,6 @@ pub struct WindowSessionState {
     pub quitting: bool,
     pub quit_labels: Vec<String>,
     pub quit_ready: Vec<String>,
-    /// 終了を確定した時点の、パスごとの控えの書き手。
-    pub quit_recovery_owners: HashMap<String, String>,
     pub startup_settled_labels: Vec<String>,
     pub startup_auto_update_at_startup: HashMap<String, bool>,
     pub update_check_claimed: bool,
@@ -433,7 +431,6 @@ pub struct WindowSessionState {
     pub update_recovery_persisted: Vec<String>,
     pub update_install_label: Option<String>,
     pub updating: bool,
-    pub update_recovery_owners: HashMap<String, String>,
     pub application_update_ui_json: Option<String>,
     pub external_drop_queue: ExternalDropQueue,
     /// 起動復旧の確認ダイアログを閉じ、外部ドロップを受け付けられるウィンドウ。
@@ -514,22 +511,6 @@ pub fn recovery_owner_label(
         .map(|(label, _)| label.clone())
 }
 
-pub fn recovery_owners_by_path(
-    focus_order_newest_last: &[String],
-    windows: &[(String, String)],
-) -> HashMap<String, String> {
-    let mut owners = HashMap::new();
-    for (_, path) in windows {
-        if owners.contains_key(path) {
-            continue;
-        }
-        if let Some(label) = recovery_owner_label(focus_order_newest_last, windows, path) {
-            owners.insert(path.clone(), label);
-        }
-    }
-    owners
-}
-
 pub fn all_webview_windows_listed(app: &AppHandle, labels: &[String]) -> bool {
     let open: Vec<String> = app.webview_windows().keys().cloned().collect();
     if open.is_empty() {
@@ -566,10 +547,7 @@ pub fn forget_startup_settlement(state: &mut WindowSessionState, label: &str) {
     state.startup_auto_update_at_startup.remove(label);
 }
 
-pub fn recovery_live_persist(owner: bool, dirty: bool) -> RecoveryPersist {
-    if !owner {
-        return RecoveryPersist::Skip;
-    }
+pub fn recovery_live_persist(dirty: bool) -> RecoveryPersist {
     if dirty {
         RecoveryPersist::Write
     } else {
@@ -577,24 +555,37 @@ pub fn recovery_live_persist(owner: bool, dirty: bool) -> RecoveryPersist {
     }
 }
 
+/// FILE-05: `window_close_quit_equivalent` と同じ。終了依頼中（`quit_active`）と更新依頼中（`update_active`）も含む。
+pub fn is_quit_equivalent_window_close(
+    application_quitting: bool,
+    application_updating: bool,
+    quit_active: bool,
+    update_active: bool,
+) -> bool {
+    application_quitting
+        || application_updating
+        || quit_active
+        || update_active
+}
+
+pub fn session_quit_equivalent_close(session: &WindowSessionState) -> bool {
+    is_quit_equivalent_window_close(
+        session.quitting,
+        session.updating,
+        session.quit_active,
+        session.update_active,
+    )
+}
+
 pub fn recovery_close_persist(
-    owner: bool,
-    other_windows: usize,
+    _other_windows: usize,
     dirty: bool,
-    quitting: bool,
-    updating: bool,
+    quit_equivalent: bool,
 ) -> RecoveryPersist {
-    if quitting || updating {
-        return recovery_live_persist(owner, dirty);
+    if quit_equivalent {
+        return recovery_live_persist(dirty);
     }
-    if other_windows == 0 {
-        return if dirty {
-            RecoveryPersist::Write
-        } else {
-            RecoveryPersist::Delete
-        };
-    }
-    RecoveryPersist::Skip
+    RecoveryPersist::Delete
 }
 
 pub(crate) fn sha256_hex(bytes: &[u8]) -> String {
@@ -617,8 +608,33 @@ pub fn recovery_dir(app_data: &Path) -> PathBuf {
     app_data.join(RECOVERY_DIR)
 }
 
-pub fn recovery_path_for(app_data: &Path, schedule_path: &str) -> PathBuf {
+pub fn legacy_flat_recovery_path_for(app_data: &Path, schedule_path: &str) -> PathBuf {
     recovery_dir(app_data).join(format!("{}.json", path_recovery_key(schedule_path)))
+}
+
+pub fn recovery_path_dir_for_schedule(app_data: &Path, schedule_path: &str) -> PathBuf {
+    recovery_dir(app_data).join(path_recovery_key(schedule_path))
+}
+
+pub fn validate_recovery_window_label(label: &str) -> Result<(), String> {
+    if label.is_empty()
+        || label == "."
+        || label == ".."
+        || label.contains('/')
+        || label.contains('\\')
+    {
+        return Err("復旧用の控えのウィンドウ名が正しくありません。".to_string());
+    }
+    Ok(())
+}
+
+pub fn recovery_path_for_label(
+    app_data: &Path,
+    schedule_path: &str,
+    label: &str,
+) -> Result<PathBuf, String> {
+    validate_recovery_window_label(label)?;
+    Ok(recovery_path_dir_for_schedule(app_data, schedule_path).join(format!("{label}.json")))
 }
 
 const LEGACY_CALENDAR_FILE: &str = "calendar.json";
@@ -979,7 +995,11 @@ pub fn migrate_legacy_session(app_data: &Path) -> Result<(), String> {
             if remembered_path.is_none() {
                 remembered_path = Some(path.clone());
             }
-            let target = recovery_path_for(app_data, &path);
+            let target = recovery_path_for_label(app_data, &path, "main")?;
+            if let Some(parent) = target.parent() {
+                fs::create_dir_all(parent)
+                    .map_err(|e| format!("アプリデータを準備できません: {}", e))?;
+            }
             if !target.exists() {
                 write_utf8_atomic(&target, &text)?;
             }
@@ -1338,11 +1358,12 @@ pub fn set_focused_label(app_data: &Path, label: &str, trigger: &str) -> Result<
     })
 }
 
-pub fn read_recovery_for_path(
+pub fn read_recovery_for_label(
     app_data: &Path,
     schedule_path: &str,
+    label: &str,
 ) -> Result<Option<String>, String> {
-    let path = recovery_path_for(app_data, schedule_path);
+    let path = recovery_path_for_label(app_data, schedule_path, label)?;
     if !path.is_file() {
         return Ok(None);
     }
@@ -1353,23 +1374,174 @@ pub fn read_recovery_for_path(
     )?))
 }
 
-pub fn write_recovery_for_path(
+pub fn write_recovery_for_label(
     app_data: &Path,
     schedule_path: &str,
+    label: &str,
     contents: &str,
 ) -> Result<(), String> {
     if contents.len() as u64 > MAX_SCHEDULE_BYTES {
         return Err("復旧用の控えが大きすぎます（上限 10 MB）".to_string());
     }
-    fs::create_dir_all(recovery_dir(app_data))
-        .map_err(|e| format!("アプリデータを準備できません: {}", e))?;
-    write_utf8_atomic(&recovery_path_for(app_data, schedule_path), contents)
+    let path = recovery_path_for_label(app_data, schedule_path, label)?;
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent)
+            .map_err(|e| format!("アプリデータを準備できません: {}", e))?;
+    }
+    write_utf8_atomic(&path, contents)
 }
 
-pub fn delete_recovery_for_path(app_data: &Path, schedule_path: &str) -> Result<(), String> {
-    let path = recovery_path_for(app_data, schedule_path);
-    if path.exists() {
+pub fn delete_recovery_for_label(
+    app_data: &Path,
+    schedule_path: &str,
+    label: &str,
+) -> Result<(), String> {
+    let path = recovery_path_for_label(app_data, schedule_path, label)?;
+    if path.is_file() {
         fs::remove_file(&path).map_err(|e| format!("復旧用の控えを削除できません: {}", e))?;
+        if let Some(parent) = path.parent() {
+            if parent != recovery_dir(app_data)
+                && parent
+                    .read_dir()
+                    .map(|mut items| items.next().is_none())
+                    .unwrap_or(false)
+            {
+                let _ = fs::remove_dir(parent);
+            }
+        }
+    }
+    Ok(())
+}
+
+pub fn any_recovery_exists_for_path(app_data: &Path, schedule_path: &str) -> Result<bool, String> {
+    let dir = recovery_path_dir_for_schedule(app_data, schedule_path);
+    if !dir.is_dir() {
+        let legacy = legacy_flat_recovery_path_for(app_data, schedule_path);
+        return Ok(legacy.is_file());
+    }
+    for entry in fs::read_dir(&dir).map_err(|e| format!("復旧用の控えを読めません: {}", e))? {
+        let entry = entry.map_err(|e| format!("復旧用の控えを読めません: {}", e))?;
+        if entry.path().extension().is_some_and(|ext| ext == "json") && entry.path().is_file() {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+fn migration_target_label_for_path(file: &OpenWindowsFile, schedule_path: &str) -> Option<String> {
+    let rows: Vec<&OpenWindowEntry> = file
+        .windows
+        .iter()
+        .filter(|entry| entry.path.as_deref() == Some(schedule_path))
+        .collect();
+    if rows.is_empty() {
+        return None;
+    }
+    if rows.len() == 1 {
+        return Some(rows[0].label.clone());
+    }
+    if let Some(focused) = entry_for_label(file, &file.focused_label) {
+        if focused.path.as_deref() == Some(schedule_path) {
+            return Some(file.focused_label.clone());
+        }
+    }
+    rows.first().map(|entry| entry.label.clone())
+}
+
+/// 旧い 1 パス 1 ファイルの控えをウィンドウラベルごとの配置へ移す。起動のたびに呼ぶ。
+pub fn migrate_recovery_to_per_label_layout(app_data: &Path) -> Result<(), String> {
+    fs::create_dir_all(recovery_dir(app_data))
+        .map_err(|e| format!("アプリデータを準備できません: {}", e))?;
+    let file = if open_windows_path(app_data).is_file() {
+        read_open_windows(app_data)?
+    } else {
+        OpenWindowsFile {
+            focused_label: String::new(),
+            display_migrated: None,
+            windows: vec![],
+        }
+    };
+    let open_labels: std::collections::HashSet<String> =
+        file.windows.iter().map(|entry| entry.label.clone()).collect();
+
+    let recovery_root = recovery_dir(app_data);
+    if recovery_root.is_dir() {
+        let flat_entries: Vec<PathBuf> = fs::read_dir(&recovery_root)
+            .map_err(|e| format!("復旧用の控えを読めません: {}", e))?
+            .filter_map(|entry| entry.ok().map(|item| item.path()))
+            .filter(|path| path.is_file() && path.extension().is_some_and(|ext| ext == "json"))
+            .collect();
+        for flat_path in flat_entries {
+            let Some(hash) = flat_path
+                .file_stem()
+                .and_then(|stem| stem.to_str())
+                .map(ToString::to_string)
+            else {
+                continue;
+            };
+            let text = match read_utf8_limited(
+                &flat_path,
+                MAX_SCHEDULE_BYTES,
+                "復旧用の控えが大きすぎます（上限 10 MB）",
+            ) {
+                Ok(value) => value,
+                Err(_) => continue,
+            };
+            let Some(schedule_path) = legacy_path_field(&text) else {
+                continue;
+            };
+            if path_recovery_key(&schedule_path) != hash {
+                continue;
+            }
+            let Some(label) = migration_target_label_for_path(&file, &schedule_path) else {
+                fs::remove_file(&flat_path)
+                    .map_err(|e| format!("復旧用の控えを削除できません: {}", e))?;
+                continue;
+            };
+            let target = recovery_path_for_label(app_data, &schedule_path, &label)?;
+            if let Some(parent) = target.parent() {
+                fs::create_dir_all(parent)
+                    .map_err(|e| format!("アプリデータを準備できません: {}", e))?;
+            }
+            if !target.exists() {
+                write_utf8_atomic(&target, &text)?;
+            }
+            fs::remove_file(&flat_path)
+                .map_err(|e| format!("復旧用の控えを削除できません: {}", e))?;
+        }
+
+        let subdirs: Vec<PathBuf> = fs::read_dir(&recovery_root)
+            .map_err(|e| format!("復旧用の控えを読めません: {}", e))?
+            .filter_map(|entry| entry.ok().map(|item| item.path()))
+            .filter(|path| path.is_dir())
+            .collect();
+        for subdir in subdirs {
+            let label_paths: Vec<PathBuf> = fs::read_dir(&subdir)
+                .map_err(|e| format!("復旧用の控えを読めません: {}", e))?
+                .filter_map(|entry| entry.ok().map(|item| item.path()))
+                .filter(|path| path.is_file() && path.extension().is_some_and(|ext| ext == "json"))
+                .collect();
+            for label_path in label_paths {
+                let Some(label) = label_path
+                    .file_stem()
+                    .and_then(|stem| stem.to_str())
+                    .map(ToString::to_string)
+                else {
+                    continue;
+                };
+                if !open_labels.contains(&label) {
+                    fs::remove_file(&label_path)
+                        .map_err(|e| format!("復旧用の控えを削除できません: {}", e))?;
+                }
+            }
+            if subdir
+                .read_dir()
+                .map(|mut items| items.next().is_none())
+                .unwrap_or(false)
+            {
+                let _ = fs::remove_dir(&subdir);
+            }
+        }
     }
     Ok(())
 }
@@ -2077,7 +2249,7 @@ pub fn read_window_startup(app_data: &Path, label: &str) -> Result<WindowStartup
     }
     let workspace_path = entry.workspace_path.clone();
     let path = entry.path.clone().unwrap_or_default();
-    let draft_text = read_recovery_for_path(app_data, &path)?;
+    let draft_text = read_recovery_for_label(app_data, &path, label)?;
     let path_buf = PathBuf::from(&path);
     if !path_buf.is_file() {
         return Ok(WindowStartupRead {
@@ -2233,29 +2405,30 @@ mod tests {
         let app_data = tempfile::tempdir().expect("temp dir");
         let schedule = "/tmp/plan.json";
         let draft = r#"{"schemaVersion":8,"tasks":[]}"#;
-        write_recovery_for_path(app_data.path(), schedule, draft).expect("write");
-        let read = read_recovery_for_path(app_data.path(), schedule)
+        write_recovery_for_label(app_data.path(), schedule, "main", draft).expect("write");
+        let read = read_recovery_for_label(app_data.path(), schedule, "main")
             .expect("read")
             .expect("some");
         assert_eq!(read, draft);
     }
 
     #[test]
-    fn delete_recovery_for_path_removes_only_that_draft() {
+    fn clean_window_deletes_only_its_own_draft() {
         let app_data = tempfile::tempdir().expect("temp dir");
-        let first = "/tmp/one.json";
-        let second = "/tmp/two.json";
-        write_recovery_for_path(app_data.path(), first, "one").expect("write one");
-        write_recovery_for_path(app_data.path(), second, "two").expect("write two");
-        delete_recovery_for_path(app_data.path(), first).expect("delete");
-        assert!(read_recovery_for_path(app_data.path(), first)
+        let schedule = "/tmp/plan.json";
+        write_recovery_for_label(app_data.path(), schedule, "main", "main-draft")
+            .expect("write main");
+        write_recovery_for_label(app_data.path(), schedule, "schedule-2", "back-draft")
+            .expect("write schedule-2");
+        delete_recovery_for_label(app_data.path(), schedule, "main").expect("delete main");
+        assert!(read_recovery_for_label(app_data.path(), schedule, "main")
             .expect("read")
             .is_none());
         assert_eq!(
-            read_recovery_for_path(app_data.path(), second)
+            read_recovery_for_label(app_data.path(), schedule, "schedule-2")
                 .expect("read")
                 .as_deref(),
-            Some("two")
+            Some("back-draft")
         );
     }
 
@@ -2277,8 +2450,10 @@ mod tests {
         let _ = fs::remove_dir_all(&app_data);
         let schedule = "/tmp/plan.json";
         assert_eq!(
-            filter_path_for(&app_data, schedule).file_name(),
-            recovery_path_for(&app_data, schedule).file_name(),
+            filter_path_for(&app_data, schedule)
+                .file_stem()
+                .and_then(|name| name.to_str()),
+            Some(path_recovery_key(schedule).as_str()),
         );
     }
 
@@ -2503,29 +2678,6 @@ mod tests {
     }
 
     #[test]
-    fn recovery_owners_are_fixed_per_path() {
-        let windows = vec![
-            ("main".to_string(), "/tmp/plan.json".to_string()),
-            ("schedule-2".to_string(), "/tmp/plan.json".to_string()),
-            ("schedule-3".to_string(), "/tmp/other.json".to_string()),
-        ];
-        let focus = vec![
-            "main".to_string(),
-            "schedule-2".to_string(),
-            "schedule-3".to_string(),
-        ];
-        let owners = recovery_owners_by_path(&focus, &windows);
-        assert_eq!(
-            owners.get("/tmp/plan.json").map(String::as_str),
-            Some("schedule-2")
-        );
-        assert_eq!(
-            owners.get("/tmp/other.json").map(String::as_str),
-            Some("schedule-3"),
-        );
-    }
-
-    #[test]
     fn should_close_default_main_when_main_not_recorded() {
         let file = OpenWindowsFile {
             focused_label: "schedule-2".to_string(),
@@ -2611,6 +2763,58 @@ mod tests {
         assert!(should_remove_open_window_label_after_destroy(false, 0));
         assert!(!should_remove_open_window_label_after_destroy(true, 1));
         assert!(!should_remove_open_window_label_after_destroy(true, 0));
+    }
+
+    #[test]
+    fn quit_equivalent_close_matches_quitting_and_update_paths() {
+        assert!(is_quit_equivalent_window_close(true, false, false, false));
+        assert!(is_quit_equivalent_window_close(false, true, false, false));
+        assert!(is_quit_equivalent_window_close(false, false, true, false));
+        assert!(is_quit_equivalent_window_close(false, false, false, true));
+        assert!(!is_quit_equivalent_window_close(false, false, false, false));
+    }
+
+    #[test]
+    fn sweep_keeps_draft_for_labels_still_in_open_windows() {
+        let app_data = tempfile::tempdir().expect("temp dir");
+        let schedule = "/tmp/plan.json";
+        let draft = r#"{"path":"/tmp/plan.json","baselineJson":"b","documentJson":"pending-quit"}"#;
+        write_open_windows(
+            app_data.path(),
+            &OpenWindowsFile {
+                focused_label: "main".to_string(),
+                display_migrated: None,
+                windows: vec![OpenWindowEntry::shell(
+                    "main".to_string(),
+                    Some(schedule.to_string()),
+                    None,
+                    false,
+                )],
+            },
+        )
+        .expect("open windows");
+        write_recovery_for_label(app_data.path(), schedule, "main", draft).expect("write");
+        migrate_recovery_to_per_label_layout(app_data.path()).expect("sweep");
+        assert_eq!(
+            read_recovery_for_label(app_data.path(), schedule, "main")
+                .expect("read")
+                .as_deref(),
+            Some(draft),
+        );
+        let orphan_draft =
+            r#"{"path":"/tmp/plan.json","baselineJson":"b","documentJson":"orphan"}"#;
+        write_recovery_for_label(app_data.path(), schedule, "schedule-2", orphan_draft)
+            .expect("orphan");
+        migrate_recovery_to_per_label_layout(app_data.path()).expect("sweep orphan");
+        assert_eq!(
+            read_recovery_for_label(app_data.path(), schedule, "main")
+                .expect("read main")
+                .as_deref(),
+            Some(draft),
+        );
+        assert!(read_recovery_for_label(app_data.path(), schedule, "schedule-2")
+            .expect("read orphan")
+            .is_none());
     }
 
     #[test]
@@ -2742,28 +2946,169 @@ mod tests {
     }
 
     #[test]
-    fn recovery_close_keeps_front_window_only() {
+    fn quit_writes_each_dirty_window_on_the_same_path() {
+        let app_data = tempfile::tempdir().expect("temp dir");
+        let schedule = "/tmp/plan.json";
+        let main_draft = r#"{"path":"/tmp/plan.json","baselineJson":"b","documentJson":"main-edits"}"#;
+        let back_draft =
+            r#"{"path":"/tmp/plan.json","baselineJson":"b","documentJson":"back-edits"}"#;
+
         assert_eq!(
-            recovery_close_persist(false, 1, true, false, false),
-            RecoveryPersist::Skip,
-        );
-        assert_eq!(
-            recovery_close_persist(true, 1, true, false, false),
-            RecoveryPersist::Skip,
-        );
-        assert_eq!(
-            recovery_close_persist(true, 0, true, false, false),
+            recovery_close_persist(1, true, true),
             RecoveryPersist::Write,
         );
+        write_recovery_for_label(app_data.path(), schedule, "main", main_draft).expect("main");
+        write_recovery_for_label(app_data.path(), schedule, "schedule-2", back_draft).expect("back");
         assert_eq!(
-            recovery_close_persist(true, 2, false, true, false),
+            read_recovery_for_label(app_data.path(), schedule, "main")
+                .expect("read main")
+                .as_deref(),
+            Some(main_draft),
+        );
+        assert_eq!(
+            read_recovery_for_label(app_data.path(), schedule, "schedule-2")
+                .expect("read back")
+                .as_deref(),
+            Some(back_draft),
+        );
+
+        write_recovery_for_label(app_data.path(), schedule, "main", "stale-main").expect("main");
+        write_recovery_for_label(app_data.path(), schedule, "schedule-2", back_draft).expect("back");
+        assert_eq!(
+            recovery_close_persist(1, false, true),
+            RecoveryPersist::Delete,
+        );
+        delete_recovery_for_label(app_data.path(), schedule, "main").expect("clean main");
+        assert!(read_recovery_for_label(app_data.path(), schedule, "main")
+            .expect("read main")
+            .is_none());
+        assert_eq!(
+            read_recovery_for_label(app_data.path(), schedule, "schedule-2")
+                .expect("read back")
+                .as_deref(),
+            Some(back_draft),
+        );
+    }
+
+    #[test]
+    fn non_quit_close_drops_that_label_and_leaves_the_sibling() {
+        assert_eq!(
+            recovery_close_persist(1, true, false),
             RecoveryPersist::Delete,
         );
         assert_eq!(
-            recovery_close_persist(true, 2, true, false, true),
-            RecoveryPersist::Write,
+            recovery_close_persist(0, true, false),
+            RecoveryPersist::Delete,
         );
-        assert_eq!(recovery_live_persist(false, true), RecoveryPersist::Skip,);
+        assert_eq!(
+            recovery_close_persist(0, false, false),
+            RecoveryPersist::Delete,
+        );
+
+        let app_data = tempfile::tempdir().expect("temp dir");
+        let schedule = "/tmp/plan.json";
+        let main_draft = r#"{"path":"/tmp/plan.json","baselineJson":"b","documentJson":"main-close"}"#;
+        let sibling_draft =
+            r#"{"path":"/tmp/plan.json","baselineJson":"b","documentJson":"sibling-stays"}"#;
+        write_recovery_for_label(app_data.path(), schedule, "main", main_draft).expect("main");
+        write_recovery_for_label(app_data.path(), schedule, "schedule-2", sibling_draft)
+            .expect("schedule-2");
+
+        delete_recovery_for_label(app_data.path(), schedule, "main").expect("close main");
+
+        assert!(read_recovery_for_label(app_data.path(), schedule, "main")
+            .expect("read main")
+            .is_none());
+        assert_eq!(
+            read_recovery_for_label(app_data.path(), schedule, "schedule-2")
+                .expect("read sibling")
+                .as_deref(),
+            Some(sibling_draft),
+        );
+    }
+
+    #[test]
+    fn read_window_startup_returns_the_label_draft() {
+        let app_data = tempfile::tempdir().expect("temp dir");
+        let schedule = "/tmp/plan.json";
+        let draft_main = r#"{"path":"/tmp/plan.json","baselineJson":"b1","documentJson":"d1"}"#;
+        let draft_back = r#"{"path":"/tmp/plan.json","baselineJson":"b2","documentJson":"d2"}"#;
+        write_open_windows(
+            app_data.path(),
+            &OpenWindowsFile {
+                focused_label: "schedule-2".to_string(),
+                display_migrated: None,
+                windows: vec![
+                    OpenWindowEntry::shell("main".to_string(), Some(schedule.to_string()), None, false),
+                    OpenWindowEntry::shell(
+                        "schedule-2".to_string(),
+                        Some(schedule.to_string()),
+                        None,
+                        false,
+                    ),
+                ],
+            },
+        )
+        .expect("open windows");
+        write_recovery_for_label(app_data.path(), schedule, "main", draft_main).expect("main");
+        write_recovery_for_label(app_data.path(), schedule, "schedule-2", draft_back)
+            .expect("schedule-2");
+
+        let main_read = read_window_startup(app_data.path(), "main").expect("main startup");
+        let back_read =
+            read_window_startup(app_data.path(), "schedule-2").expect("schedule-2 startup");
+        assert_eq!(main_read.draft_text.as_deref(), Some(draft_main));
+        assert_eq!(back_read.draft_text.as_deref(), Some(draft_back));
+    }
+
+    #[test]
+    fn migrate_path_file_attaches_to_the_focused_label_only() {
+        let app_data = tempfile::tempdir().expect("temp dir");
+        let schedule = "/tmp/plan.json";
+        let draft = r#"{"path":"/tmp/plan.json","baselineJson":"b","documentJson":"d"}"#;
+        write_open_windows(
+            app_data.path(),
+            &OpenWindowsFile {
+                focused_label: "schedule-2".to_string(),
+                display_migrated: None,
+                windows: vec![
+                    OpenWindowEntry::shell("main".to_string(), Some(schedule.to_string()), None, false),
+                    OpenWindowEntry::shell(
+                        "schedule-2".to_string(),
+                        Some(schedule.to_string()),
+                        None,
+                        false,
+                    ),
+                ],
+            },
+        )
+        .expect("open windows");
+        fs::create_dir_all(recovery_dir(app_data.path())).unwrap();
+        let flat = legacy_flat_recovery_path_for(app_data.path(), schedule);
+        fs::write(&flat, draft).unwrap();
+
+        migrate_recovery_to_per_label_layout(app_data.path()).expect("migrate");
+        assert!(!flat.exists());
+        assert_eq!(
+            read_recovery_for_label(app_data.path(), schedule, "schedule-2")
+                .expect("read back")
+                .as_deref(),
+            Some(draft)
+        );
+        assert!(read_recovery_for_label(app_data.path(), schedule, "main")
+            .expect("read main")
+            .is_none());
+
+        migrate_recovery_to_per_label_layout(app_data.path()).expect("migrate again");
+        assert_eq!(
+            read_recovery_for_label(app_data.path(), schedule, "schedule-2")
+                .expect("read back")
+                .as_deref(),
+            Some(draft)
+        );
+        assert!(read_recovery_for_label(app_data.path(), schedule, "main")
+            .expect("read main")
+            .is_none());
     }
 
     #[test]
@@ -2782,7 +3127,10 @@ mod tests {
         assert!(!dir.join(LEGACY_RECOVERY).exists());
         let open = fs::read_to_string(open_windows_path(&dir)).unwrap();
         assert!(open.contains("/tmp/plan.json"));
-        let copied = fs::read_to_string(recovery_path_for(&dir, "/tmp/plan.json")).unwrap();
+        let copied = fs::read_to_string(
+            recovery_path_for_label(&dir, "/tmp/plan.json", "main").expect("recovery path"),
+        )
+        .unwrap();
         assert_eq!(copied, recovery);
         let _ = fs::remove_dir_all(&dir);
     }

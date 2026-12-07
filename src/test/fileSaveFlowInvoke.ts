@@ -6,6 +6,8 @@ import type { ScheduleDocument } from "../model/types";
 import {
   createScheduleFileFlowInvoke,
   FLOW_SCHEDULE_PATH,
+  FLOW_WINDOW_LABEL,
+  recoveryDraftStoreKey,
   type ScheduleFileFlowInvoke,
   type ScheduleFileTauriInvoke,
 } from "./scheduleFileFlowInvoke";
@@ -22,7 +24,11 @@ export type FileSaveFlowInvoke = ScheduleFileFlowInvoke & {
   commandLog: string[];
   openPath: string | null;
   queueSaveAsPath: (path: string) => void;
-  setRecoveryCloseAction: (action: "write" | "delete") => void;
+  setRecoveryCloseAction: (action: "write" | "delete" | null) => void;
+  setQuittingSession: (value: boolean) => void;
+  setUpdatingSession: (value: boolean) => void;
+  setQuitActiveSession: (value: boolean) => void;
+  setUpdateActiveSession: (value: boolean) => void;
   setRecentStore: (store: RecentFilesStore) => void;
   setDisk: (path: string, contents: string) => void;
   getDisk: (path: string) => string | undefined;
@@ -31,6 +37,16 @@ export type FileSaveFlowInvoke = ScheduleFileFlowInvoke & {
   ) => void;
   clearLastSchedulePathCalls: number;
   setDiskOutOfSync: (value: boolean) => void;
+  setWindowCloseProbe: (
+    mode:
+      | { kind: "session" }
+      | { kind: "rejectThen"; rejectCount: number; result: boolean }
+      | { kind: "rejectForever" }
+      | { kind: "hang" }
+      | { kind: "hangUntilRelease" },
+  ) => void;
+  setHangCommand: (command: string | null) => void;
+  releaseWindowCloseProbe: (result: boolean) => void;
 };
 
 export function createFileSaveFlowInvoke(
@@ -42,12 +58,31 @@ export function createFileSaveFlowInvoke(
   let recentStore: RecentFilesStore = { schedules: [], workspaces: [] };
   let openPath: string | null = null;
   let lastSchedulePath: string | null = null;
-  let recoveryCloseAction: "write" | "delete" = "delete";
+  let recoveryCloseActionOverride: "write" | "delete" | null = null;
+  let quittingSession = false;
+  let updatingSession = false;
+  let quitActiveSession = false;
+  let updateActiveSession = false;
+
+  const sessionQuitEquivalent = () =>
+    quittingSession ||
+    updatingSession ||
+    quitActiveSession ||
+    updateActiveSession;
   const saveAsQueue: string[] = [];
   const commandLog: string[] = [];
   let openSchedulePick: { path: string; contents: string } | null = null;
   let clearLastPathCalls = 0;
   let diskOutOfSync = false;
+  let windowCloseProbeMode:
+    | { kind: "session" }
+    | { kind: "rejectThen"; rejectCount: number; result: boolean }
+    | { kind: "rejectForever" }
+    | { kind: "hang" }
+    | { kind: "hangUntilRelease" } = { kind: "session" };
+  let windowCloseProbeRejectRemaining = 0;
+  let hangCommand: string | null = null;
+  const probeHangWaiters: Array<(value: boolean) => void> = [];
 
   const seedCanonical = documentToJsonString(document);
   diskStore.set(FLOW_SCHEDULE_PATH, seedCanonical);
@@ -66,6 +101,9 @@ export function createFileSaveFlowInvoke(
 
   const invoke = vi.fn<ScheduleFileTauriInvoke>(async (command, args) => {
     commandLog.push(command);
+    if (hangCommand === command) {
+      return await new Promise(() => {});
+    }
     switch (command) {
       case "save_schedule_file": {
         const saveAs = Boolean(args?.saveAs);
@@ -141,24 +179,62 @@ export function createFileSaveFlowInvoke(
           contents: diskStore.get(lastSchedulePath) ?? null,
           error: null,
         };
-      case "recovery_close_action":
-        return recoveryCloseAction;
+      case "window_close_quit_equivalent":
+        switch (windowCloseProbeMode.kind) {
+          case "hang":
+            return await new Promise(() => {});
+          case "hangUntilRelease":
+            return await new Promise<boolean>((resolve) => {
+              probeHangWaiters.push(resolve);
+            });
+          case "rejectForever":
+            throw new Error("window_close_quit_equivalent rejected");
+          case "rejectThen": {
+            if (windowCloseProbeRejectRemaining > 0) {
+              windowCloseProbeRejectRemaining -= 1;
+              throw new Error("window_close_quit_equivalent rejected");
+            }
+            return windowCloseProbeMode.result;
+          }
+          default:
+            return sessionQuitEquivalent();
+        }
+      case "recovery_live_action": {
+        const dirty = Boolean(args?.dirty);
+        return dirty ? "write" : "delete";
+      }
+      case "recovery_close_action": {
+        if (recoveryCloseActionOverride != null) {
+          return recoveryCloseActionOverride;
+        }
+        const dirty = Boolean(args?.dirty);
+        if (sessionQuitEquivalent()) {
+          return dirty ? "write" : "delete";
+        }
+        return "delete";
+      }
       case "delete_schedule_recovery": {
         const path = String(args?.path ?? openPath ?? "");
-        base.recoveryStore.delete(path);
+        base.recoveryStore.delete(recoveryDraftStoreKey(FLOW_WINDOW_LABEL, path));
         return;
       }
       case "write_schedule_recovery": {
         if (typeof args?.contents === "string") {
           const payload = JSON.parse(args.contents) as { path?: string };
           const path = payload.path ?? openPath ?? FLOW_SCHEDULE_PATH;
-          base.recoveryStore.set(path, args.contents);
+          base.recoveryStore.set(
+            recoveryDraftStoreKey(FLOW_WINDOW_LABEL, path),
+            args.contents,
+          );
         }
         return;
       }
       case "read_schedule_recovery": {
         const path = String(args?.path ?? openPath ?? "");
-        return base.recoveryStore.get(path) ?? null;
+        return (
+          base.recoveryStore.get(recoveryDraftStoreKey(FLOW_WINDOW_LABEL, path)) ??
+          null
+        );
       }
       case "accept_application_quit":
       case "cancel_application_quit":
@@ -188,8 +264,20 @@ export function createFileSaveFlowInvoke(
     queueSaveAsPath(path: string) {
       saveAsQueue.push(path);
     },
-    setRecoveryCloseAction(action: "write" | "delete") {
-      recoveryCloseAction = action;
+    setRecoveryCloseAction(action: "write" | "delete" | null) {
+      recoveryCloseActionOverride = action;
+    },
+    setQuittingSession(value: boolean) {
+      quittingSession = value;
+    },
+    setUpdatingSession(value: boolean) {
+      updatingSession = value;
+    },
+    setQuitActiveSession(value: boolean) {
+      quitActiveSession = value;
+    },
+    setUpdateActiveSession(value: boolean) {
+      updateActiveSession = value;
     },
     setRecentStore(store: RecentFilesStore) {
       recentStore = {
@@ -204,6 +292,19 @@ export function createFileSaveFlowInvoke(
     },
     setDiskOutOfSync(value: boolean) {
       diskOutOfSync = value;
+    },
+    setWindowCloseProbe(mode) {
+      windowCloseProbeMode = mode;
+      if (mode.kind === "rejectThen") {
+        windowCloseProbeRejectRemaining = mode.rejectCount;
+      }
+    },
+    setHangCommand(command: string | null) {
+      hangCommand = command;
+    },
+    releaseWindowCloseProbe(result: boolean) {
+      const resolve = probeHangWaiters.shift();
+      resolve?.(result);
     },
   };
 }

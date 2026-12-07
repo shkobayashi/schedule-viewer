@@ -22,6 +22,11 @@ import {
 } from "../../test/fileSaveFlowInvoke";
 import {
   FLOW_SCHEDULE_PATH,
+  FLOW_WINDOW_LABEL,
+  recoveryDraftStoreKey,
+  type ScheduleFileTauriInvoke,
+} from "../../test/scheduleFileFlowInvoke";
+import {
   TASK_DESIGN,
   createSaveFlowEnv,
   fullScheduleText,
@@ -31,13 +36,23 @@ import {
   seedRegressionCatalogs,
   smokeDocument,
 } from "../../test/fileSaveFlowTestEnv";
-import type { ScheduleFileTauriInvoke } from "../../test/scheduleFileFlowInvoke";
 
 const invoke = vi.hoisted(() => vi.fn<ScheduleFileTauriInvoke>());
 
 const eventHandlers = vi.hoisted(
   () => new Map<string, (payload?: unknown) => void>(),
 );
+
+const closeRequestedHandler = vi.hoisted(() => ({
+  current:
+    null as
+      | ((event: { preventDefault: () => void }) => void | Promise<void>)
+      | null,
+}));
+
+const finalizeWindowCloseMock = vi.hoisted(() => vi.fn(async () => {}));
+
+const destroyWindowMock = vi.hoisted(() => vi.fn(async () => {}));
 
 vi.mock("@tauri-apps/api/core", () => ({
   isTauri: () => true,
@@ -48,11 +63,21 @@ vi.mock("@tauri-apps/api/window", () => ({
   getCurrentWindow: () => ({
     label: "main",
     setFocus: vi.fn(),
-    onCloseRequested: () => Promise.resolve(() => {}),
+    onCloseRequested: (handler: typeof closeRequestedHandler.current) => {
+      closeRequestedHandler.current = handler;
+      return Promise.resolve(() => {
+        closeRequestedHandler.current = null;
+      });
+    },
     onDragDropEvent: () => Promise.resolve(() => {}),
     close: vi.fn(),
+    destroy: destroyWindowMock,
     onFocusChanged: () => Promise.resolve(() => {}),
   }),
+}));
+
+vi.mock("../useWindowSession", () => ({
+  finalizeWindowClose: finalizeWindowCloseMock,
 }));
 
 vi.mock("@tauri-apps/api/app", () => ({
@@ -66,8 +91,23 @@ vi.mock("@tauri-apps/api/event", () => ({
   }),
 }));
 
-function emitRecoveryOnClose() {
+function emitRecoveryOnClose(flow: FileSaveFlowInvoke) {
+  flow.setUpdatingSession(true);
   eventHandlers.get("application-update-write-recovery")?.();
+}
+
+async function requestWindowClose() {
+  const event = { preventDefault: vi.fn() };
+  await closeRequestedHandler.current?.(event);
+  if (event.preventDefault.mock.calls.length === 0) {
+    await destroyWindowMock();
+  }
+  return event;
+}
+
+function windowCloseProbeCallCount(flow: FileSaveFlowInvoke): number {
+  return flow.commandLog.filter((c) => c === "window_close_quit_equivalent")
+    .length;
 }
 
 function emitAppEvent(event: string) {
@@ -179,6 +219,9 @@ describe("file save flow", () => {
     seedRegressionCatalogs();
     invoke.mockReset();
     eventHandlers.clear();
+    closeRequestedHandler.current = null;
+    finalizeWindowCloseMock.mockClear();
+    destroyWindowMock.mockClear();
   });
 
   afterEach(() => {
@@ -235,12 +278,265 @@ describe("file save flow", () => {
     const { flow, ref } = await mountOpenSmoke();
     await setDesignEnd(ref, "2026-04-10");
     flow.setRecoveryCloseAction("delete");
-    flow.recoveryStore.set(FLOW_SCHEDULE_PATH, '{"path":"x"}');
+    flow.recoveryStore.set(
+      recoveryDraftStoreKey(FLOW_WINDOW_LABEL, FLOW_SCHEDULE_PATH),
+      '{"path":"x"}',
+    );
     await waitFor(() => {
-      emitRecoveryOnClose();
+      emitRecoveryOnClose(flow);
       expect(flow.commandLog).toContain("delete_schedule_recovery");
     });
-    expect(flow.recoveryStore.has(FLOW_SCHEDULE_PATH)).toBe(false);
+    expect(
+      flow.recoveryStore.has(
+        recoveryDraftStoreKey(FLOW_WINDOW_LABEL, FLOW_SCHEDULE_PATH),
+      ),
+    ).toBe(false);
+  });
+
+  it("dirty path window close prompts; cancel keeps the window and its draft (FILE-05)", async () => {
+    const { flow, ref } = await mountOpenSmoke();
+    const ownKey = recoveryDraftStoreKey(FLOW_WINDOW_LABEL, FLOW_SCHEDULE_PATH);
+    flow.recoveryStore.set(ownKey, '{"path":"draft"}');
+    await setDesignEnd(ref, "2026-04-10");
+    await requestWindowClose();
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "キャンセル" }));
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+    expect(finalizeWindowCloseMock).not.toHaveBeenCalled();
+    expect(flow.recoveryStore.get(ownKey)).toBe('{"path":"draft"}');
+    expect(screen.getByText("未保存")).toBeInTheDocument();
+  });
+
+  it("dirty path discard on close deletes only this label draft (FILE-05)", async () => {
+    const { flow, ref } = await mountOpenSmoke();
+    const ownKey = recoveryDraftStoreKey(FLOW_WINDOW_LABEL, FLOW_SCHEDULE_PATH);
+    const siblingKey = recoveryDraftStoreKey("schedule-2", FLOW_SCHEDULE_PATH);
+    flow.recoveryStore.set(ownKey, '{"path":"own"}');
+    flow.recoveryStore.set(siblingKey, '{"path":"sibling"}');
+    await setDesignEnd(ref, "2026-04-10");
+    await requestWindowClose();
+    const dialog = await screen.findByRole("dialog");
+    const discardButtons = within(dialog).getAllByRole("button", {
+      name: "閉じる",
+    });
+    fireEvent.click(discardButtons[discardButtons.length - 1]!);
+    await waitFor(() => {
+      expect(finalizeWindowCloseMock).toHaveBeenCalled();
+    });
+    expect(flow.recoveryStore.has(ownKey)).toBe(false);
+    expect(flow.recoveryStore.get(siblingKey)).toBe('{"path":"sibling"}');
+    expect(flow.commandLog).toContain("delete_schedule_recovery");
+  });
+
+  it("pending quit close writes recovery without a discard prompt (FILE-05)", async () => {
+    const { flow, ref } = await mountOpenSmoke();
+    await setDesignEnd(ref, "2026-04-10");
+    flow.setRecoveryCloseAction(null);
+    flow.setQuitActiveSession(true);
+    emitAppEvent("application-quit-requested");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await requestWindowClose();
+    await waitFor(() => {
+      expect(flow.commandLog).toContain("write_schedule_recovery");
+    });
+    expect(flow.commandLog).toContain("window_close_quit_equivalent");
+  });
+
+  it("after quit is cancelled a dirty path close prompts again (FILE-05)", async () => {
+    const { flow, ref } = await mountOpenSmoke();
+    await setDesignEnd(ref, "2026-04-10");
+    flow.setQuitActiveSession(true);
+    emitAppEvent("application-quit-requested");
+    flow.setQuitActiveSession(false);
+    emitAppEvent("application-quit-cancelled");
+    await requestWindowClose();
+    await screen.findByRole("dialog");
+    expect(finalizeWindowCloseMock).not.toHaveBeenCalled();
+  });
+
+  it("update install with dirty path writes recovery without a discard prompt (FILE-05)", async () => {
+    const { flow, ref } = await mountOpenSmoke();
+    await setDesignEnd(ref, "2026-04-10");
+    flow.setRecoveryCloseAction(null);
+    await waitFor(() => {
+      emitRecoveryOnClose(flow);
+      expect(flow.commandLog).toContain("write_schedule_recovery");
+    });
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("dirty path close retries probe then opens discard when probe rejected once (FILE-05)", async () => {
+    const { flow, ref } = await mountOpenSmoke();
+    await setDesignEnd(ref, "2026-04-10");
+    flow.setWindowCloseProbe({ kind: "rejectThen", rejectCount: 1, result: false });
+    const event = await requestWindowClose();
+    await screen.findByRole("dialog");
+    expect(event.preventDefault).toHaveBeenCalled();
+    expect(destroyWindowMock).not.toHaveBeenCalled();
+  });
+
+  it("dirty path close destroys after probe rejects forever without timers (FILE-05)", async () => {
+    const { flow, ref } = await mountOpenSmoke();
+    await setDesignEnd(ref, "2026-04-10");
+    flow.setWindowCloseProbe({ kind: "rejectForever" });
+    await requestWindowClose();
+    expect(windowCloseProbeCallCount(flow)).toBe(3);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(destroyWindowMock).toHaveBeenCalled();
+  });
+
+  it(
+    "dirty path close destroys after probe hangs through three timeouts (FILE-05)",
+    async () => {
+    const { flow, ref } = await mountOpenSmoke();
+    await setDesignEnd(ref, "2026-04-10");
+    vi.useFakeTimers();
+    try {
+      vi.clearAllTimers();
+      flow.setWindowCloseProbe({ kind: "hang" });
+      const event = { preventDefault: vi.fn() };
+      const closePromise = closeRequestedHandler.current?.(event);
+      await vi.advanceTimersByTimeAsync(1199);
+      expect(screen.queryByRole("dialog")).toBeNull();
+      let settled = false;
+      void closePromise?.then(() => {
+        settled = true;
+      });
+      await Promise.resolve();
+      expect(settled).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      await closePromise;
+      expect(event.preventDefault).not.toHaveBeenCalled();
+      if (event.preventDefault.mock.calls.length === 0) {
+        await destroyWindowMock();
+      }
+      expect(destroyWindowMock).toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  },
+    10_000,
+  );
+
+  it("clean path close destroys after probe rejects forever without finalize (FILE-05)", async () => {
+    const { flow } = await mountOpenSmoke();
+    flow.setWindowCloseProbe({ kind: "rejectForever" });
+    await requestWindowClose();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(finalizeWindowCloseMock).not.toHaveBeenCalled();
+    expect(destroyWindowMock).toHaveBeenCalled();
+  });
+
+  it("second close while probe is pending prevents default once and probes once (FILE-05)", async () => {
+    const { flow, ref } = await mountOpenSmoke();
+    await setDesignEnd(ref, "2026-04-10");
+    flow.setWindowCloseProbe({ kind: "hangUntilRelease" });
+    const event1 = { preventDefault: vi.fn() };
+    const first = closeRequestedHandler.current?.(event1);
+    const event2 = { preventDefault: vi.fn() };
+    void closeRequestedHandler.current?.(event2);
+    expect(event2.preventDefault).toHaveBeenCalled();
+    expect(windowCloseProbeCallCount(flow)).toBe(1);
+    flow.releaseWindowCloseProbe(false);
+    await first;
+    await screen.findByRole("dialog");
+    expect(screen.getAllByRole("dialog").length).toBe(1);
+  });
+
+  it(
+    "clean path close destroys when recovery_close_action hangs (FILE-05)",
+    async () => {
+      const { flow } = await mountOpenSmoke();
+      vi.useFakeTimers();
+      try {
+        vi.clearAllTimers();
+        flow.setWindowCloseProbe({ kind: "rejectThen", rejectCount: 0, result: false });
+        flow.setHangCommand("recovery_close_action");
+        const event = { preventDefault: vi.fn() };
+        const closePromise = closeRequestedHandler.current?.(event);
+        await vi.advanceTimersByTimeAsync(0);
+        expect(event.preventDefault).toHaveBeenCalled();
+        await vi.advanceTimersByTimeAsync(999);
+        let settled = false;
+        void closePromise?.then(() => {
+          settled = true;
+        });
+        await Promise.resolve();
+        expect(settled).toBe(false);
+        await vi.advanceTimersByTimeAsync(1);
+        await closePromise;
+        expect(destroyWindowMock).toHaveBeenCalled();
+        expect(screen.queryByRole("dialog")).toBeNull();
+      } finally {
+        vi.useRealTimers();
+      }
+    },
+    10_000,
+  );
+
+  it("dirty path discard destroys when clear_last_schedule_path hangs (FILE-05)", async () => {
+    const { flow, ref } = await mountOpenSmoke();
+    await setDesignEnd(ref, "2026-04-10");
+    await requestWindowClose();
+    const dialog = await screen.findByRole("dialog");
+    const discardButtons = within(dialog).getAllByRole("button", {
+      name: "閉じる",
+    });
+    flow.setHangCommand("clear_last_schedule_path");
+    vi.useFakeTimers();
+    try {
+      vi.clearAllTimers();
+      fireEvent.click(discardButtons[discardButtons.length - 1]!);
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(destroyWindowMock).toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("dirty path discard destroys when delete_schedule_recovery hangs (FILE-05)", async () => {
+    const { flow, ref } = await mountOpenSmoke();
+    await setDesignEnd(ref, "2026-04-10");
+    flow.setHangCommand("delete_schedule_recovery");
+    await requestWindowClose();
+    const dialog = await screen.findByRole("dialog");
+    const discardButtons = within(dialog).getAllByRole("button", {
+      name: "閉じる",
+    });
+    vi.useFakeTimers();
+    try {
+      vi.clearAllTimers();
+      fireEvent.click(discardButtons[discardButtons.length - 1]!);
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(destroyWindowMock).toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("clean path window closes without a discard prompt (FILE-05)", async () => {
+    await mountOpenSmoke();
+    await requestWindowClose();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await waitFor(() => {
+      expect(finalizeWindowCloseMock).toHaveBeenCalled();
+    });
+  });
+
+  it("save deletes only this window recovery draft when a sibling label still has one", async () => {
+    const { flow, ref } = await mountOpenSmoke();
+    const ownKey = recoveryDraftStoreKey(FLOW_WINDOW_LABEL, FLOW_SCHEDULE_PATH);
+    const siblingKey = recoveryDraftStoreKey("schedule-2", FLOW_SCHEDULE_PATH);
+    flow.recoveryStore.set(siblingKey, '{"path":"sibling"}');
+    await setDesignEnd(ref, "2026-04-10");
+    fireEvent.click(screen.getByRole("button", { name: "保存" }));
+    await waitFor(() => {
+      expect(flow.commandLog).toContain("delete_schedule_recovery");
+    });
+    expect(flow.recoveryStore.has(ownKey)).toBe(false);
+    expect(flow.recoveryStore.get(siblingKey)).toBe('{"path":"sibling"}');
   });
 
   it("quit cancel keeps the sample path and does not clear the other window hook (FILE-05)", async () => {
@@ -580,13 +876,20 @@ describe("recent files in useScheduleFile", () => {
 
   it("clear history leaves the open schedule and the recovery file (FILE-09)", async () => {
     const { flow } = await mountOpenSmoke([FLOW_SCHEDULE_PATH]);
-    flow.recoveryStore.set(FLOW_SCHEDULE_PATH, '{"path":"recovery"}');
+    flow.recoveryStore.set(
+      recoveryDraftStoreKey(FLOW_WINDOW_LABEL, FLOW_SCHEDULE_PATH),
+      '{"path":"recovery"}',
+    );
     fireEvent.click(screen.getByRole("button", { name: "履歴を消す" }));
     await waitFor(() => {
       expect(screen.getByTestId("recent-schedules")).toHaveTextContent("");
     });
     expect(screen.getByTestId("file-path")).toHaveTextContent(FLOW_SCHEDULE_PATH);
-    expect(flow.recoveryStore.has(FLOW_SCHEDULE_PATH)).toBe(true);
+    expect(
+      flow.recoveryStore.has(
+        recoveryDraftStoreKey(FLOW_WINDOW_LABEL, FLOW_SCHEDULE_PATH),
+      ),
+    ).toBe(true);
   });
 
   it("a corrupt recent file yields an empty list and no notice (FILE-09)", async () => {
