@@ -2627,16 +2627,15 @@ fn vite_stdio_ring_text() -> String {
         .unwrap_or_default()
 }
 
-fn vite_stdio_ring_line_payload(line: &str) -> Option<&str> {
+fn vite_stdio_ring_line_payload(line: &str) -> &str {
     line.split_once("] stdout|")
         .map(|(_, payload)| payload)
         .or_else(|| line.split_once("] stderr|").map(|(_, payload)| payload))
+        .unwrap_or(line)
 }
 
 fn vite_stdio_line_matches_forward(line: &str) -> bool {
-    let Some(payload) = vite_stdio_ring_line_payload(line) else {
-        return false;
-    };
+    let payload = vite_stdio_ring_line_payload(line);
     payload.contains("optimiz")
         || payload.contains("reload")
         || payload.contains("error")
@@ -6022,4 +6021,8 @@ fn vite_stdio_line_forward_matches_payload_only() {
     assert!(vite_stdio_line_matches_forward(
         "[1] stdout|transform error in module graph"
     ));
+    assert!(vite_stdio_line_matches_forward(
+        "optimized dependencies changed. reloading"
+    ));
+    assert!(!vite_stdio_line_matches_forward("hello"));
 }
