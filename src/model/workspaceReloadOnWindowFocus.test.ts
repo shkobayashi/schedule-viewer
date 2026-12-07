@@ -41,6 +41,15 @@ describe("workspaceFocusReloadOnFocus", () => {
     ).toEqual({ pendingDeferred: true, reloadNow: false });
   });
 
+  it("defers reload when startup is unsettled even without a workspace path yet", () => {
+    expect(
+      workspaceFocusReloadOnFocus({
+        startupSettled: false,
+        workspacePath: null,
+      }),
+    ).toEqual({ pendingDeferred: true, reloadNow: false });
+  });
+
   it("reloads immediately when startup is settled", () => {
     expect(
       workspaceFocusReloadOnFocus({

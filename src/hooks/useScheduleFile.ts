@@ -175,6 +175,7 @@ export function useScheduleFile({
   const pendingDropPathRef = useRef<string | null>(null);
   const pendingRecentPathRef = useRef<string | null>(null);
   const pendingWorkspaceReloadRef = useRef<WorkspaceOpened | null>(null);
+  const pendingWorkspaceFocusReloadRef = useRef(false);
   const [closePromptOpen, setClosePromptOpen] = useState(false);
   const [closePromptForUpdate, setClosePromptForUpdate] = useState(false);
   const [fileBusy, setFileBusy] = useState(false);
@@ -828,6 +829,7 @@ export function useScheduleFile({
 
   const handleWorkspaceBindingReload = useCallback(
     async (workspacePath: string) => {
+      pendingWorkspaceFocusReloadRef.current = false;
       const result = await reloadWorkspaceFromDisk(
         workspacePath,
         filePathRef.current,
@@ -995,7 +997,6 @@ export function useScheduleFile({
 
   const handleWorkspaceBindingReloadRef = useRef(handleWorkspaceBindingReload);
   handleWorkspaceBindingReloadRef.current = handleWorkspaceBindingReload;
-  const pendingWorkspaceFocusReloadRef = useRef(false);
 
   const peerNotice = useSchedulePeerNotice({
     filePath,
@@ -1016,9 +1017,13 @@ export function useScheduleFile({
         startupSettled: startupSettledRef.current,
         workspacePath,
       });
-      pendingWorkspaceFocusReloadRef.current = outcome.pendingDeferred;
-      if (outcome.reloadNow && workspacePath) {
-        void handleWorkspaceBindingReloadRef.current(workspacePath);
+      if (outcome.pendingDeferred) {
+        pendingWorkspaceFocusReloadRef.current = true;
+      } else {
+        pendingWorkspaceFocusReloadRef.current = false;
+        if (outcome.reloadNow && workspacePath) {
+          void handleWorkspaceBindingReloadRef.current(workspacePath);
+        }
       }
     },
   });
@@ -1035,7 +1040,6 @@ export function useScheduleFile({
     ) {
       return;
     }
-    pendingWorkspaceFocusReloadRef.current = false;
     void handleWorkspaceBindingReloadRef.current(workspacePath);
   }, [startupSettled]);
 

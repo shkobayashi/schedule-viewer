@@ -16,11 +16,11 @@ export function workspaceFocusReloadOnFocus(input: {
   startupSettled: boolean;
   workspacePath: string | null;
 }): WorkspaceFocusReloadOnFocus {
-  if (input.workspacePath == null) {
-    return { pendingDeferred: false, reloadNow: false };
-  }
   if (input.startupSettled) {
-    return { pendingDeferred: false, reloadNow: true };
+    return {
+      pendingDeferred: false,
+      reloadNow: input.workspacePath != null,
+    };
   }
   return { pendingDeferred: true, reloadNow: false };
 }
