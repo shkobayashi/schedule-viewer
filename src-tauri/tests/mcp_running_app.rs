@@ -38,6 +38,10 @@ const NO_OVERLAY_PLAN: &str = "試しの計画がありません。";
 static VITE_MUTEX: LazyLock<Mutex<()>> = LazyLock::new(|| Mutex::new(()));
 static GUI_MUTEX: LazyLock<Mutex<()>> = LazyLock::new(|| Mutex::new(()));
 static VITE_CHILD: LazyLock<Mutex<Option<Child>>> = LazyLock::new(|| Mutex::new(None));
+static VITE_STDIO_CAPTURE: LazyLock<Mutex<Option<ViteStdioCapture>>> =
+    LazyLock::new(|| Mutex::new(None));
+
+const VITE_STDIO_RING_CAP: usize = 256 * 1024;
 
 static LAST_DROP_TEST_NAME: LazyLock<Mutex<String>> =
     LazyLock::new(|| Mutex::new("(none)".to_string()));
@@ -2089,6 +2093,7 @@ fn kill_listeners_on_vite_port() {
 }
 
 fn kill_shared_vite_child() {
+    let _ = VITE_STDIO_CAPTURE.lock().expect("vite stdio").take();
     let mut slot = VITE_CHILD.lock().expect("vite child");
     if let Some(mut child) = slot.take() {
         let pid = child.id();
@@ -2564,6 +2569,150 @@ fn json_body_matches(lhs: &str, rhs: &str) {
     assert_eq!(left, right);
 }
 
+struct ViteStdioRing {
+    bytes: Vec<u8>,
+    stdout_total: u64,
+    stderr_total: u64,
+}
+
+impl ViteStdioRing {
+    fn append_chunk(&mut self, stream: &'static str, data: &[u8]) {
+        match stream {
+            "stdout" => self.stdout_total += data.len() as u64,
+            "stderr" => self.stderr_total += data.len() as u64,
+            _ => {}
+        }
+        let ts_ms = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_millis())
+            .unwrap_or(0);
+        let header = format!("[{ts_ms}] {stream}|");
+        Self::push_cap(&mut self.bytes, header.as_bytes());
+        Self::push_cap(&mut self.bytes, data);
+    }
+
+    fn push_cap(ring: &mut Vec<u8>, data: &[u8]) {
+        ring.extend_from_slice(data);
+        if ring.len() > VITE_STDIO_RING_CAP {
+            let excess = ring.len() - VITE_STDIO_RING_CAP;
+            ring.drain(..excess);
+        }
+    }
+
+    fn text_lossy(&self) -> String {
+        String::from_utf8_lossy(&self.bytes).into_owned()
+    }
+}
+
+struct ViteStdioCapture {
+    ring: Arc<Mutex<ViteStdioRing>>,
+    _drains: Vec<std::thread::JoinHandle<()>>,
+}
+
+fn vite_stdio_byte_counts() -> (u64, u64) {
+    VITE_STDIO_CAPTURE
+        .lock()
+        .ok()
+        .and_then(|slot| slot.as_ref().map(|c| Arc::clone(&c.ring)))
+        .and_then(|ring| ring.lock().ok().map(|r| (r.stdout_total, r.stderr_total)))
+        .unwrap_or((0, 0))
+}
+
+fn vite_stdio_ring_text() -> String {
+    VITE_STDIO_CAPTURE
+        .lock()
+        .ok()
+        .and_then(|slot| slot.as_ref().map(|c| Arc::clone(&c.ring)))
+        .and_then(|ring| ring.lock().ok().map(|r| r.text_lossy()))
+        .unwrap_or_default()
+}
+
+fn vite_stdio_ring_line_payload(line: &str) -> &str {
+    line.split_once("] stdout|")
+        .map(|(_, payload)| payload)
+        .or_else(|| line.split_once("] stderr|").map(|(_, payload)| payload))
+        .unwrap_or(line)
+}
+
+fn vite_stdio_line_matches_forward(line: &str) -> bool {
+    let payload = vite_stdio_ring_line_payload(line);
+    payload.contains("optimiz")
+        || payload.contains("reload")
+        || payload.contains("error")
+        || payload.contains("Outdated")
+        || payload.contains("504")
+}
+
+fn flush_vite_stdio_to_test_output(test_label: &str, _reason: &str) {
+    let text = vite_stdio_ring_text();
+    let (stdout_bytes, stderr_bytes) = vite_stdio_byte_counts();
+    let mut matched = 0usize;
+    for line in text.lines() {
+        if vite_stdio_line_matches_forward(line) {
+            matched += 1;
+            mcp_harness_log(test_label, &format!("h605_vite: {line}"));
+        }
+    }
+    if matched == 0 {
+        mcp_harness_log(
+            test_label,
+            "h605_vite: (no matching optimiz/reload/error/Outdated/504 lines yet)",
+        );
+    }
+    mcp_harness_log(
+        test_label,
+        &format!("h605_vite_stdio: stdout_bytes={stdout_bytes} stderr_bytes={stderr_bytes}"),
+    );
+}
+
+fn drain_vite_child_stream(
+    mut reader: impl Read + Send + 'static,
+    stream: &'static str,
+    ring: Arc<Mutex<ViteStdioRing>>,
+) {
+    let mut chunk = [0u8; 4096];
+    loop {
+        match reader.read(&mut chunk) {
+            Ok(0) => break,
+            Ok(n) => {
+                if let Ok(mut slot) = ring.lock() {
+                    slot.append_chunk(stream, &chunk[..n]);
+                }
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+            Err(_) => break,
+        }
+    }
+}
+
+fn spawn_vite_child_stdio_drains(
+    stdout: impl Read + Send + 'static,
+    stderr: impl Read + Send + 'static,
+    ring: Arc<Mutex<ViteStdioRing>>,
+) -> Vec<std::thread::JoinHandle<()>> {
+    let ring_out = Arc::clone(&ring);
+    let ring_err = Arc::clone(&ring);
+    vec![
+        std::thread::spawn(move || drain_vite_child_stream(stdout, "stdout", ring_out)),
+        std::thread::spawn(move || drain_vite_child_stream(stderr, "stderr", ring_err)),
+    ]
+}
+
+fn attach_vite_stdio_drains(child: &mut Child) -> ViteStdioCapture {
+    let ring = Arc::new(Mutex::new(ViteStdioRing {
+        bytes: Vec::new(),
+        stdout_total: 0,
+        stderr_total: 0,
+    }));
+    let stdout = child.stdout.take().expect("vite stdout pipe");
+    let stderr = child.stderr.take().expect("vite stderr pipe");
+    let drains = spawn_vite_child_stdio_drains(stdout, stderr, Arc::clone(&ring));
+    ViteStdioCapture {
+        ring,
+        _drains: drains,
+    }
+}
+
 /// Rust の `Command::new("npm")` は Windows では PATH 解決されないことがある（CI で `program not found`）。
 fn command_npm<I, S>(args: I) -> Command
 where
@@ -2609,7 +2758,7 @@ fn ensure_vite() {
     let mut cmd = command_npm(["run", "dev"]);
     cmd.current_dir(REPO_ROOT);
     cmd.env("TAURI_ENV_PLATFORM", platform);
-    cmd.stdout(Stdio::null());
+    cmd.stdout(Stdio::piped());
     cmd.stderr(Stdio::piped());
     #[cfg(unix)]
     {
@@ -2622,6 +2771,10 @@ fn ensure_vite() {
         }
     }
     let mut child = cmd.spawn().expect("spawn vite");
+    let stdio_capture = attach_vite_stdio_drains(&mut child);
+    *VITE_STDIO_CAPTURE
+        .lock()
+        .expect("vite stdio") = Some(stdio_capture);
     let deadline = Instant::now() + VITE_READY_TIMEOUT;
     let client = reqwest::blocking::Client::builder()
         .timeout(Duration::from_secs(2))
@@ -2636,12 +2789,10 @@ fn ensure_vite() {
             break;
         }
         if Instant::now() >= deadline {
-            let mut err = String::new();
-            if let Some(mut pipe) = child.stderr.take() {
-                let _ = pipe.read_to_string(&mut err);
-            }
+            let err = vite_stdio_ring_text();
             kill_child_fast(&mut child);
             let _ = child.wait();
+            let _ = VITE_STDIO_CAPTURE.lock().expect("vite stdio").take();
             panic!("vite did not respond on 1420: {err}");
         }
         if child.try_wait().expect("vite wait").is_some() {
@@ -2881,6 +3032,7 @@ impl RunningHarness {
                 &harness.diag_test_label,
                 "wait_ready_failed",
             );
+            flush_vite_stdio_to_test_output(&harness.diag_test_label, "wait_ready_failed");
             kill_child_fast(&mut harness.gui);
             let _ = harness.gui.wait();
             return Err(err);
@@ -5800,4 +5952,77 @@ fn foreign_schedule_viewer_process_fails_without_sending_tools() {
     kill_child_fast(&mut guard.child);
     let _ = guard.child.wait().expect("wait decoy after kill");
     drop(guard);
+}
+
+#[test]
+fn vite_child_stdio_drain_unblocks_after_one_mib_stderr() {
+    use std::io::Read as _;
+    use std::net::TcpListener;
+
+    let listener = TcpListener::bind("127.0.0.1:0").expect("bind listener");
+    let port = listener.local_addr().expect("listener addr").port();
+    let script = format!(
+        "import sys, socket\n\
+         sys.stderr.write('x' * (1024 * 1024))\n\
+         sys.stderr.flush()\n\
+         s = socket.create_connection(('127.0.0.1', {port}))\n\
+         s.sendall(b'ok')\n\
+         s.close()\n"
+    );
+    #[cfg(windows)]
+    let python = "python";
+    #[cfg(not(windows))]
+    let python = "python3";
+    let mut child = Command::new(python)
+        .args(["-c", &script])
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("spawn python stderr flood child");
+    let _stdio_capture = attach_vite_stdio_drains(&mut child);
+    listener
+        .set_nonblocking(true)
+        .expect("nonblocking listener");
+    let accept_deadline = Instant::now() + Duration::from_secs(2);
+    let mut stream = None;
+    while Instant::now() < accept_deadline {
+        match listener.accept() {
+            Ok((s, _)) => {
+                stream = Some(s);
+                break;
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            Err(e) => panic!("accept failed: {e}"),
+        }
+    }
+    let mut stream = stream.expect("child should connect within 2s when stderr is drained");
+    let mut buf = [0u8; 2];
+    stream
+        .read_exact(&mut buf)
+        .expect("read handshake from child");
+    assert_eq!(&buf, b"ok");
+    let _ = child.wait();
+}
+
+#[test]
+fn vite_stdio_line_forward_matches_payload_only() {
+    assert!(!vite_stdio_line_matches_forward("[1] stderr|hello"));
+    assert!(vite_stdio_line_matches_forward(
+        "[1] stdout|optimized dependencies changed. reloading"
+    ));
+    assert!(vite_stdio_line_matches_forward(
+        "[1] stderr|Outdated Optimize Dep"
+    ));
+    assert!(vite_stdio_line_matches_forward(
+        "[1] stderr|http://localhost:1420/node_modules/.vite/deps/foo.js 504"
+    ));
+    assert!(vite_stdio_line_matches_forward(
+        "[1] stdout|transform error in module graph"
+    ));
+    assert!(vite_stdio_line_matches_forward(
+        "optimized dependencies changed. reloading"
+    ));
+    assert!(!vite_stdio_line_matches_forward("hello"));
 }

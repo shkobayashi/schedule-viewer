@@ -8,6 +8,28 @@ use tauri::{AppHandle, Manager, Runtime};
 
 const PROBE_JS: &str = r#"(function(){
   var root = document.querySelector('#root');
+  var cspMeta = document.querySelector('meta[http-equiv="Content-Security-Policy"]');
+  var badRes = [];
+  if (typeof performance !== 'undefined' && performance.getEntriesByType) {
+    var res = performance.getEntriesByType('resource');
+    for (var i = 0; i < res.length && badRes.length < 8; i++) {
+      var e = res[i];
+      var rs = e.responseStatus;
+      if (rs === 0 || rs >= 400) {
+        badRes.push({
+          name: e.name,
+          responseStatus: rs,
+          encodedBodySize: e.encodedBodySize
+        });
+      }
+    }
+  }
+  var loadErrors = window.__H605_LOAD_ERRORS__;
+  if (!Array.isArray(loadErrors)) {
+    loadErrors = [];
+  } else if (loadErrors.length > 8) {
+    loadErrors = loadErrors.slice(0, 8);
+  }
   var payload = {
     readyState: document.readyState,
     href: String(location.href),
@@ -15,6 +37,11 @@ const PROBE_JS: &str = r#"(function(){
     rootExists: !!root,
     rootChildCount: root ? root.childElementCount : -1,
     booted: !!window.__H605_BOOTED__,
+    htmlBooted: !!window.__H605_HTML__,
+    viteErrorOverlay: !!document.querySelector('vite-error-overlay'),
+    cspMetaContent: cspMeta ? String(cspMeta.getAttribute('content') || '') : '',
+    loadErrors: loadErrors,
+    badResources: badRes,
     perfNow: typeof performance !== 'undefined' ? performance.now() : -1
   };
   var s = 'h605probe:' + JSON.stringify(payload);
