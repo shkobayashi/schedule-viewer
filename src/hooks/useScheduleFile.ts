@@ -53,9 +53,14 @@ import {
   createScheduleWindowViaTauri,
   readDroppedScheduleFileViaTauri,
   recoveryCloseActionViaTauri,
+  recoveryLiveActionViaTauri,
   releaseScheduleRecoveryViaTauri,
   reportExternalScheduleDropReadyViaTauri,
 } from "../model/windowSession";
+import {
+  shouldPromptDiscardBeforeWindowClose,
+  type WindowCloseIntentInput,
+} from "./scheduleFile/scheduleWindowCloseIntent";
 import { useScheduleDropOpen } from "./scheduleFile/useScheduleDropOpen";
 import {
   recordRecentScheduleViaTauri,
@@ -74,6 +79,20 @@ import type { WorkspaceWindowBinding } from "../model/workspaceTypes";
 import type { RecentFilesStore } from "../model/recentFiles";
 
 export type { ApplyOpenedFileOptions } from "./scheduleFile/applyOpenedFileOptions";
+
+function readWindowCloseIntent(
+  applicationQuitting: boolean,
+  applicationUpdating: boolean,
+): { input: WindowCloseIntentInput; quitEquivalent: boolean } {
+  const input: WindowCloseIntentInput = {
+    applicationQuitting,
+    applicationUpdating,
+  };
+  return {
+    input,
+    quitEquivalent: input.applicationQuitting || input.applicationUpdating,
+  };
+}
 
 export type FileStatusTag = "sample" | "saved" | "unsaved";
 
@@ -1037,6 +1056,10 @@ export function useScheduleFile({
       .onCloseRequested(async (event) => {
         if (allowCloseRef.current) return;
         if (applicationUpdatingRef.current) return;
+        const { input: closeIntent, quitEquivalent } = readWindowCloseIntent(
+          applicationQuitRef.current,
+          applicationUpdatingRef.current,
+        );
         if (!filePathRef.current) {
           if (isDirtyRef.current && quitDiscardedRef.current) {
             event.preventDefault();
@@ -1045,7 +1068,7 @@ export function useScheduleFile({
               quitDiscardedRef.current = false;
               allowCloseRef.current = true;
               await onWindowCloseDisplayPersistRef.current?.({
-                quitting: applicationQuitRef.current,
+                quitting: applicationQuitRef.current || quitEquivalent,
               });
               await finalizeWindowClose();
             } catch (error) {
@@ -1060,7 +1083,7 @@ export function useScheduleFile({
             }
             return;
           }
-          if (shouldPromptDiscardBeforeCloseSample(isDirtyRef.current)) {
+          if (shouldPromptDiscardBeforeWindowClose(isDirtyRef.current, closeIntent)) {
             event.preventDefault();
             setClosePromptOpen(true);
             return;
@@ -1071,7 +1094,7 @@ export function useScheduleFile({
             await clearLastSchedulePathViaTauri();
             allowCloseRef.current = true;
             await onWindowCloseDisplayPersistRef.current?.({
-              quitting: applicationQuitRef.current,
+              quitting: applicationQuitRef.current || quitEquivalent,
             });
             await finalizeWindowClose();
           } catch (error) {
@@ -1087,14 +1110,20 @@ export function useScheduleFile({
           return;
         }
         event.preventDefault();
+        if (shouldPromptDiscardBeforeWindowClose(isDirtyRef.current, closeIntent)) {
+          setClosePromptOpen(true);
+          return;
+        }
         try {
-          const action = await recoveryCloseActionViaTauri(isDirtyRef.current);
+          const action = quitEquivalent
+            ? await recoveryLiveActionViaTauri(isDirtyRef.current)
+            : await recoveryCloseActionViaTauri(isDirtyRef.current);
           if (action === "write") await writeRecoveryDraftNowRef.current();
           else if (action === "delete") await clearRecoveryDraftRef.current();
           await flushFilterOnCloseRef.current();
           await flushWindowUiOnCloseRef.current();
           await onWindowCloseDisplayPersistRef.current?.({
-            quitting: applicationQuitRef.current,
+            quitting: applicationQuitRef.current || quitEquivalent,
           });
           allowCloseRef.current = true;
           await finalizeWindowClose();
@@ -1277,6 +1306,24 @@ export function useScheduleFile({
       if (forQuit) {
         quitDiscardedRef.current = true;
         await acceptApplicationQuitViaTauri();
+        return;
+      }
+      if (filePathRef.current) {
+        try {
+          await clearRecoveryDraftRef.current();
+          await flushFilterOnCloseRef.current();
+          await flushWindowUiOnCloseRef.current();
+          allowCloseRef.current = true;
+          await onWindowCloseDisplayPersistRef.current?.({
+            quitting: false,
+          });
+          await finalizeWindowClose();
+        } catch (error) {
+          allowCloseRef.current = false;
+          setErrorMessageText(
+            errorMessage(error, "復旧用の控えを保存できませんでした。"),
+          );
+        }
         return;
       }
       allowCloseRef.current = true;

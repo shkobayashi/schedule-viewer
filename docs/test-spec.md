@@ -1536,7 +1536,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `TC-SET-09d: closes the color catalog editor on reload without writing the draft` | SET-09, SYNC-01 |
 | 同上 | `TC-SET-10f: closes the field extension editor on reload without saving` | SET-10, SYNC-01 |
 | `fileSaveFlow.dom.test.tsx` | `saves the open path without a dialog and the design end becomes 2026-04-10` / `canceling save leaves the baseline and writes nothing` / `save as then save writes the second change to the new path` / `the save shortcut handler calls save(false) and a dialog blocks it` / `TC-FILE-02c: the save shortcut saves through useAppKeyboard when no dialog is open` | FILE-02, FILE-03 |
-| 同上 | `discard on close deletes the recovery file` / `quit cancel keeps the sample path and does not clear the other window hook` | FILE-05 |
+| 同上 | `discard on close deletes the recovery file` / `dirty path window close prompts; cancel keeps the window and its draft` / `dirty path discard on close deletes only this label draft` / `quit with dirty path writes recovery without a discard prompt` / `update install with dirty path writes recovery without a discard prompt` / `clean path window closes without a discard prompt` / `quit cancel keeps the sample path and does not clear the other window hook` | FILE-05 |
+| `scheduleWindowCloseIntent.test.ts` | `isQuitEquivalentWindowClose (FILE-05 option B)` / `shouldPromptDiscardBeforeWindowClose` | FILE-05 |
 | 同上 | `a filter change leaves saveStatusLabel off 未保存` / `setTaskEnd makes saveStatusLabel 未保存` / `schemaVersion 6 opens clean and save writes schemaVersion 8 without tags` | FILE-01, FILE-04 |
 | 同上 | `JsonDialog shows the edited task name and save is not invoked` | FILE-06 |
 | 同上 | `applyOpenedFile bumps the timeline path epoch and zeros scroll only when the path changes` / `useTimelineView path carry` | FILE-01 |
@@ -1817,7 +1818,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `clean_window_deletes_only_its_own_draft` | 1枚のラベルの控えを消しても、同じパスの別ラベルのファイルは残る | FILE-05, SYNC-03 |
 | `read_window_startup_returns_the_label_draft` | 起動読み取りはラベルごとに別の控えを返す | SYNC-03 |
 | `migrate_path_file_attaches_to_the_focused_label_only` | 旧1ファイルの控えは、複数窓では前面のラベルへ一度だけ移す | SYNC-03 |
-| `non_quit_close_drops_that_label_and_leaves_the_sibling` | 終了以外で1枚閉じるときはそのラベルの控えだけ消し、残ったウィンドウの控えは残る | FILE-05, SYNC-03 |
+| `non_quit_close_drops_that_label_and_leaves_the_sibling` | 終了以外で1枚閉じるとき（破棄確認のあと含む）はそのラベルの控えだけ消し、残ったウィンドウの控えは残る。最後の1枚でも未保存なら控えは書かない | FILE-05, SYNC-03 |
 | `migrate_moves_legacy_files_and_removes_them` | 古い記録を新しい控えとウィンドウ一覧へ移し、移し終えたら消す | SYNC-03 |
 | `migrate_keeps_unreadable_legacy_recovery` | 読めない古い控えは消さず、ウィンドウ一覧も作らない | SYNC-03 |
 | `path_recovery_key_is_stable` | パスから控えファイル名のハッシュが安定する | SYNC-03 |

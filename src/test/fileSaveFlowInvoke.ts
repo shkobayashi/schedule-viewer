@@ -24,7 +24,9 @@ export type FileSaveFlowInvoke = ScheduleFileFlowInvoke & {
   commandLog: string[];
   openPath: string | null;
   queueSaveAsPath: (path: string) => void;
-  setRecoveryCloseAction: (action: "write" | "delete") => void;
+  setRecoveryCloseAction: (action: "write" | "delete" | null) => void;
+  setQuittingSession: (value: boolean) => void;
+  setUpdatingSession: (value: boolean) => void;
   setRecentStore: (store: RecentFilesStore) => void;
   setDisk: (path: string, contents: string) => void;
   getDisk: (path: string) => string | undefined;
@@ -44,7 +46,9 @@ export function createFileSaveFlowInvoke(
   let recentStore: RecentFilesStore = { schedules: [], workspaces: [] };
   let openPath: string | null = null;
   let lastSchedulePath: string | null = null;
-  let recoveryCloseAction: "write" | "delete" = "delete";
+  let recoveryCloseActionOverride: "write" | "delete" | null = null;
+  let quittingSession = false;
+  let updatingSession = false;
   const saveAsQueue: string[] = [];
   const commandLog: string[] = [];
   let openSchedulePick: { path: string; contents: string } | null = null;
@@ -143,8 +147,20 @@ export function createFileSaveFlowInvoke(
           contents: diskStore.get(lastSchedulePath) ?? null,
           error: null,
         };
-      case "recovery_close_action":
-        return recoveryCloseAction;
+      case "recovery_live_action": {
+        const dirty = Boolean(args?.dirty);
+        return dirty ? "write" : "delete";
+      }
+      case "recovery_close_action": {
+        if (recoveryCloseActionOverride != null) {
+          return recoveryCloseActionOverride;
+        }
+        const dirty = Boolean(args?.dirty);
+        if (quittingSession || updatingSession) {
+          return dirty ? "write" : "delete";
+        }
+        return "delete";
+      }
       case "delete_schedule_recovery": {
         const path = String(args?.path ?? openPath ?? "");
         base.recoveryStore.delete(recoveryDraftStoreKey(FLOW_WINDOW_LABEL, path));
@@ -196,8 +212,14 @@ export function createFileSaveFlowInvoke(
     queueSaveAsPath(path: string) {
       saveAsQueue.push(path);
     },
-    setRecoveryCloseAction(action: "write" | "delete") {
-      recoveryCloseAction = action;
+    setRecoveryCloseAction(action: "write" | "delete" | null) {
+      recoveryCloseActionOverride = action;
+    },
+    setQuittingSession(value: boolean) {
+      quittingSession = value;
+    },
+    setUpdatingSession(value: boolean) {
+      updatingSession = value;
     },
     setRecentStore(store: RecentFilesStore) {
       recentStore = {

@@ -43,6 +43,15 @@ const eventHandlers = vi.hoisted(
   () => new Map<string, (payload?: unknown) => void>(),
 );
 
+const closeRequestedHandler = vi.hoisted(() => ({
+  current:
+    null as
+      | ((event: { preventDefault: () => void }) => void | Promise<void>)
+      | null,
+}));
+
+const finalizeWindowCloseMock = vi.hoisted(() => vi.fn(async () => {}));
+
 vi.mock("@tauri-apps/api/core", () => ({
   isTauri: () => true,
   invoke,
@@ -52,11 +61,20 @@ vi.mock("@tauri-apps/api/window", () => ({
   getCurrentWindow: () => ({
     label: "main",
     setFocus: vi.fn(),
-    onCloseRequested: () => Promise.resolve(() => {}),
+    onCloseRequested: (handler: typeof closeRequestedHandler.current) => {
+      closeRequestedHandler.current = handler;
+      return Promise.resolve(() => {
+        closeRequestedHandler.current = null;
+      });
+    },
     onDragDropEvent: () => Promise.resolve(() => {}),
     close: vi.fn(),
     onFocusChanged: () => Promise.resolve(() => {}),
   }),
+}));
+
+vi.mock("../useWindowSession", () => ({
+  finalizeWindowClose: finalizeWindowCloseMock,
 }));
 
 vi.mock("@tauri-apps/api/app", () => ({
@@ -70,8 +88,15 @@ vi.mock("@tauri-apps/api/event", () => ({
   }),
 }));
 
-function emitRecoveryOnClose() {
+function emitRecoveryOnClose(flow: FileSaveFlowInvoke) {
+  flow.setUpdatingSession(true);
   eventHandlers.get("application-update-write-recovery")?.();
+}
+
+async function requestWindowClose() {
+  const event = { preventDefault: vi.fn() };
+  await closeRequestedHandler.current?.(event);
+  return event;
 }
 
 function emitAppEvent(event: string) {
@@ -183,6 +208,8 @@ describe("file save flow", () => {
     seedRegressionCatalogs();
     invoke.mockReset();
     eventHandlers.clear();
+    closeRequestedHandler.current = null;
+    finalizeWindowCloseMock.mockClear();
   });
 
   afterEach(() => {
@@ -244,7 +271,7 @@ describe("file save flow", () => {
       '{"path":"x"}',
     );
     await waitFor(() => {
-      emitRecoveryOnClose();
+      emitRecoveryOnClose(flow);
       expect(flow.commandLog).toContain("delete_schedule_recovery");
     });
     expect(
@@ -252,6 +279,76 @@ describe("file save flow", () => {
         recoveryDraftStoreKey(FLOW_WINDOW_LABEL, FLOW_SCHEDULE_PATH),
       ),
     ).toBe(false);
+  });
+
+  it("dirty path window close prompts; cancel keeps the window and its draft (FILE-05)", async () => {
+    const { flow, ref } = await mountOpenSmoke();
+    const ownKey = recoveryDraftStoreKey(FLOW_WINDOW_LABEL, FLOW_SCHEDULE_PATH);
+    flow.recoveryStore.set(ownKey, '{"path":"draft"}');
+    await setDesignEnd(ref, "2026-04-10");
+    await requestWindowClose();
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "キャンセル" }));
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+    expect(finalizeWindowCloseMock).not.toHaveBeenCalled();
+    expect(flow.recoveryStore.get(ownKey)).toBe('{"path":"draft"}');
+    expect(screen.getByText("未保存")).toBeInTheDocument();
+  });
+
+  it("dirty path discard on close deletes only this label draft (FILE-05)", async () => {
+    const { flow, ref } = await mountOpenSmoke();
+    const ownKey = recoveryDraftStoreKey(FLOW_WINDOW_LABEL, FLOW_SCHEDULE_PATH);
+    const siblingKey = recoveryDraftStoreKey("schedule-2", FLOW_SCHEDULE_PATH);
+    flow.recoveryStore.set(ownKey, '{"path":"own"}');
+    flow.recoveryStore.set(siblingKey, '{"path":"sibling"}');
+    await setDesignEnd(ref, "2026-04-10");
+    await requestWindowClose();
+    const dialog = await screen.findByRole("dialog");
+    const discardButtons = within(dialog).getAllByRole("button", {
+      name: "閉じる",
+    });
+    fireEvent.click(discardButtons[discardButtons.length - 1]!);
+    await waitFor(() => {
+      expect(finalizeWindowCloseMock).toHaveBeenCalled();
+    });
+    expect(flow.recoveryStore.has(ownKey)).toBe(false);
+    expect(flow.recoveryStore.get(siblingKey)).toBe('{"path":"sibling"}');
+    expect(flow.commandLog).toContain("delete_schedule_recovery");
+  });
+
+  it("quit with dirty path writes recovery without a discard prompt (FILE-05)", async () => {
+    const { flow, ref } = await mountOpenSmoke();
+    await setDesignEnd(ref, "2026-04-10");
+    flow.setRecoveryCloseAction(null);
+    emitAppEvent("application-quit-requested");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    flow.setQuittingSession(true);
+    await requestWindowClose();
+    await waitFor(() => {
+      expect(flow.commandLog).toContain("write_schedule_recovery");
+    });
+  });
+
+  it("update install with dirty path writes recovery without a discard prompt (FILE-05)", async () => {
+    const { flow, ref } = await mountOpenSmoke();
+    await setDesignEnd(ref, "2026-04-10");
+    flow.setRecoveryCloseAction(null);
+    await waitFor(() => {
+      emitRecoveryOnClose(flow);
+      expect(flow.commandLog).toContain("write_schedule_recovery");
+    });
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("clean path window closes without a discard prompt (FILE-05)", async () => {
+    await mountOpenSmoke();
+    await requestWindowClose();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await waitFor(() => {
+      expect(finalizeWindowCloseMock).toHaveBeenCalled();
+    });
   });
 
   it("save deletes only this window recovery draft when a sibling label still has one", async () => {
