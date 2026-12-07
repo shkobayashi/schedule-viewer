@@ -42,6 +42,7 @@ import {
   shouldResetFileBoundViewOnSavePathChange,
 } from "../model/fileBoundViewCarryOver";
 import type { ScheduleFilterViewState } from "../model/scheduleFilterPersistence";
+import { shouldReloadWorkspaceBindingOnWindowFocus } from "../model/workspaceReloadOnWindowFocus";
 import { useSchedulePeerNotice } from "./useSchedulePeerNotice";
 import { finalizeWindowClose } from "./useWindowSession";
 import { listen } from "@tauri-apps/api/event";
@@ -1007,7 +1008,12 @@ export function useScheduleFile({
         );
       });
       const workspacePath = getWorkspacePathRef.current?.() ?? null;
-      if (workspacePath) {
+      if (
+        shouldReloadWorkspaceBindingOnWindowFocus(
+          startupSettledRef.current,
+          workspacePath,
+        )
+      ) {
         void handleWorkspaceBindingReloadRef.current(workspacePath);
       }
     },
