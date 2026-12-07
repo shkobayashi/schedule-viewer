@@ -2920,6 +2920,7 @@ impl RunningHarness {
                 None,
                 &[self.gui_pid],
             );
+            log_diag_environment(self, "wait_ready_with_pipe_failed");
             return Err(e);
         }
         let mut last_probe;
@@ -2954,6 +2955,7 @@ impl RunningHarness {
                     test_label,
                     "wait_ready_timeout",
                 );
+                log_diag_environment(self, "wait_ready_with_gui_not_ready");
                 return Err("gui not ready".to_string());
             }
             if self.gui.try_wait().map_err(|e| e.to_string())?.is_some() {
@@ -2963,6 +2965,7 @@ impl RunningHarness {
                         "wait_ready_with: gui exited during readiness last_probe={last_probe}"
                     ),
                 );
+                log_diag_environment(self, "wait_ready_with_gui_exited");
                 return Err("gui exited during readiness".to_string());
             }
             std::thread::sleep(Duration::from_millis(300));

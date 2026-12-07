@@ -35,6 +35,7 @@ use std::fs;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
+use tauri::webview::PageLoadEvent;
 use tauri::{Emitter, EventTarget, Manager};
 use tauri::State;
 use tauri_plugin_dialog::DialogExt;
@@ -3916,6 +3917,18 @@ pub fn run() {
                 try_dispatch_external_schedule_drop(app, session.inner());
             }
         }))
+        .on_page_load(|webview, payload| {
+            let label = webview.label();
+            let event = match payload.event() {
+                PageLoadEvent::Started => "Started",
+                PageLoadEvent::Finished => "Finished",
+            };
+            let url = payload.url().as_str();
+            eprintln!(
+                "[mcp-harness] h605_page_load: label={label} event={event} url={url} ts_ms={}",
+                harness_diag_log::ts_ms()
+            );
+        })
         .setup(|app| {
             note_main_thread();
             let _ = mcp_app_data::migrate_legacy_app_data_if_needed();

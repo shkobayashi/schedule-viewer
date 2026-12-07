@@ -604,6 +604,7 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
     ).then((off) => {
       if (disposed) {
         off();
+        traceMcpHarnessGui("listen", "phase=listen_resolved_after_dispose");
         return;
       }
       unlisten = off;
