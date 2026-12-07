@@ -72,7 +72,7 @@ use window_session::{
     effective_catalog_id, effective_field_extension_catalog_ids, forget_startup_settlement,
     forget_window_focus, migrate_legacy_session,
     note_main_thread, note_window_focus, read_open_windows, update_open_windows_file,
-    migrate_recovery_to_per_label_layout, read_filter_for_window_label,
+    label_has_recovery_file, migrate_recovery_to_per_label_layout, read_filter_for_window_label,
     read_recovery_for_label, recovery_close_persist, recovery_live_persist,
     session_quit_equivalent_close,
     recovery_owner_label, remove_window_label,
@@ -1574,7 +1574,7 @@ struct MembersSettingsResult {
     catalogs: Vec<MemberCatalogEntry>,
 }
 
-fn app_data_dir(app: &tauri::AppHandle) -> Result<PathBuf, String> {
+pub(crate) fn app_data_dir(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     app.path()
         .app_data_dir()
         .map_err(|e| format!("アプリデータ領域を開けません: {}", e))
@@ -2731,7 +2731,12 @@ fn unregister_window_session(
         let session_guard = session.lock().expect("window session");
         session_quit_equivalent_close(&session_guard)
     };
-    if !quit_equivalent {
+    let recovery_present = label_has_recovery_file(&app_data, &label)?;
+    if should_remove_open_window_label_after_destroy(
+        quit_equivalent,
+        window_count,
+        recovery_present,
+    ) {
         remove_window_label(&app_data, &label)?;
     }
     {
@@ -3652,9 +3657,12 @@ pub fn run() {
                         .unwrap_or(false);
                     let remaining = app.webview_windows().len();
                     if let Ok(app_data) = app_data_dir(app) {
+                        let recovery_present =
+                            label_has_recovery_file(&app_data, &label).unwrap_or(false);
                         if should_remove_open_window_label_after_destroy(
                             quit_equivalent,
                             remaining,
+                            recovery_present,
                         ) {
                             let _ = remove_window_label(&app_data, &label);
                         }
