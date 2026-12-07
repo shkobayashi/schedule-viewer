@@ -1,11 +1,14 @@
 import {
   forwardRef,
   useCallback,
+  useEffect,
   useImperativeHandle,
   useMemo,
   useRef,
   useState,
 } from "react";
+import { isTauri } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { ExternalReloadDialog } from "../components/ExternalReloadDialog";
 import { MemberCatalogEditorOverlay } from "../components/MemberCatalogEditorOverlay";
 import { ColorCatalogEditorOverlay } from "../components/ColorCatalogEditorOverlay";
@@ -60,12 +63,13 @@ export type ScheduleFileFlowHandle = {
 
 type ScheduleFileFlowHarnessProps = {
   initialDocument: ScheduleDocument;
+  getWorkspacePath?: () => string | null;
 };
 
 export const ScheduleFileFlowHarness = forwardRef<
   ScheduleFileFlowHandle,
   ScheduleFileFlowHarnessProps
->(function ScheduleFileFlowHarness({ initialDocument }, ref) {
+>(function ScheduleFileFlowHarness({ initialDocument, getWorkspacePath }, ref) {
   const members = useMemo(() => loadRegressionMembers(), []);
   const blockDocumentEditsRef = useRef(false);
   const applyMergedDocumentRef = useRef<
@@ -145,7 +149,15 @@ export const ScheduleFileFlowHarness = forwardRef<
     replaceDocument: schedule.replaceDocument,
     applyMergedDocument: (document) => applyMergedDocumentRef.current(document),
     reloadDocumentFromDisk: schedule.reloadDocumentFromDisk,
-    onAfterOpen: () => {},
+    onSchedulePathOpened: () => {},
+    getWindowUiSnapshot: () => ({
+      pxPerDay: 22,
+      scrollX: 0,
+      scrollY: 0,
+      selectedTaskIds: [],
+      lineageTaskId: null,
+    }),
+    applyWindowUiState: () => {},
     initialBaselineJson: (() => {
       const parsed = parseScheduleText(documentToJsonString(initialDocument));
       return parsed.ok ? parsed.canonicalJson : documentToJsonString(initialDocument);
@@ -162,11 +174,32 @@ export const ScheduleFileFlowHarness = forwardRef<
     sidebarReorderDragging: false,
     getCanonicalJson: schedule.getCanonicalJson,
     getDocumentTitle: schedule.getDocumentTitle,
+    getWorkspacePath,
   });
 
   applyMergedDocumentRef.current = schedule.applyMergedDocument;
   onHistoryUndoRef.current = scheduleFile.onHistoryUndoApplied;
   onHistoryRedoRef.current = scheduleFile.onHistoryRedoApplied;
+
+  const reloadWorkspaceBindingRef = useRef(
+    scheduleFile.handleWorkspaceBindingReload,
+  );
+  reloadWorkspaceBindingRef.current = scheduleFile.handleWorkspaceBindingReload;
+
+  useEffect(() => {
+    if (!isTauri()) return;
+    let unlisten: (() => void) | undefined;
+    void listen<string>("workspace-reload", (event) => {
+      const bound = getWorkspacePath?.() ?? null;
+      if (bound !== event.payload) return;
+      void reloadWorkspaceBindingRef.current(event.payload);
+    }).then((fn) => {
+      unlisten = fn;
+    });
+    return () => {
+      unlisten?.();
+    };
+  }, [getWorkspacePath]);
 
   useAppKeyboard({
     rowHeight: 32,
@@ -308,7 +341,17 @@ export const ScheduleFileFlowHarness = forwardRef<
         schedule.redo();
       },
     }),
-    [colorEditor, fieldEditor, memberEditor, schedule, scheduleFile, selection.ids, taskEnd],
+    [
+      colorCatalog.settings.selectedCatalogId,
+      colorEditor,
+      fieldEditor,
+      memberCatalog.settings.selectedCatalogId,
+      memberEditor,
+      schedule,
+      scheduleFile,
+      selection.ids,
+      taskEnd,
+    ],
   );
 
   const surveyTask = findTaskInDocument(

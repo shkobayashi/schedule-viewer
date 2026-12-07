@@ -132,6 +132,73 @@ struct McpCallResult {
     text: String,
 }
 
+struct HarnessHome {
+    _home: tempfile::TempDir,
+    home: PathBuf,
+    work: PathBuf,
+    main_path: PathBuf,
+    schedule2_path: PathBuf,
+    schedule3_path: PathBuf,
+    members_path: PathBuf,
+    workspace_path: PathBuf,
+}
+
+impl HarnessHome {
+    fn new() -> Result<Self, String> {
+        let home = tempfile::tempdir().map_err(|e| e.to_string())?;
+        let home_path = home.path().to_path_buf();
+        let work = home_path.join("work");
+        fs::create_dir_all(&work).map_err(|e| e.to_string())?;
+        let main_path = copy_regression_workspace(&work);
+        let schedule2_path = work.join("schedule-2.schedule.json");
+        let schedule3_path = work.join("schedule-3.schedule.json");
+        let members_path = work.join("members.json");
+        let workspace_path = work.join("workspace.json");
+        Ok(Self {
+            _home: home,
+            home: home_path,
+            work,
+            main_path,
+            schedule2_path,
+            schedule3_path,
+            members_path,
+            workspace_path,
+        })
+    }
+
+    fn app_data_dir(&self) -> PathBuf {
+        harness_app_data_dir(&self.home)
+    }
+}
+
+/// `schedulePathKey`（`src/model/schedulePathKey.ts`）と同じ突き合わせ。
+fn schedule_path_key(path: &str) -> String {
+    let normalized = path.replace('\\', "/");
+    let mut segments: Vec<String> = normalized.split('/').map(str::to_string).collect();
+    if let Some(last) = segments.last_mut() {
+        *last = last.to_lowercase();
+    }
+    segments.join("/")
+}
+
+fn assert_spawn_schedule_path_matches_disk_rows(h: &RunningHarness, second_label: &str) {
+    let spawn_key = schedule_path_key(&h.main_path.to_string_lossy());
+    for label in ["main", second_label] {
+        let row = open_windows_disk_row(h, label).unwrap_or_else(|| {
+            panic!("open-windows.json has no row for {label}");
+        });
+        let stored = row
+            .get("path")
+            .and_then(|v| v.as_str())
+            .unwrap_or_else(|| panic!("open-windows row {label} has no path"));
+        assert_eq!(
+            schedule_path_key(stored),
+            spawn_key,
+            "second-instance spawn path must match disk path for {label}"
+        );
+    }
+}
+
 struct RunningHarness {
     _home: tempfile::TempDir,
     home: PathBuf,
@@ -2707,24 +2774,34 @@ impl RunningHarness {
 
     #[track_caller]
     fn start_with(seed: OpenWindowsSeed, launch_args: &[&str]) -> Result<Self, String> {
+        Self::start_in_home(HarnessHome::new()?, seed, launch_args)
+    }
+
+    #[track_caller]
+    fn start_in_home(
+        layout: HarnessHome,
+        seed: OpenWindowsSeed,
+        launch_args: &[&str],
+    ) -> Result<Self, String> {
         let diag_test_label = HARNESS_TEST_LABEL_OVERRIDE
             .with(|c| c.borrow_mut().take())
             .unwrap_or_else(|| harness_caller_label(std::panic::Location::caller()));
         assert_linux_display();
         assert_no_foreign_schedule_viewer_processes(&[]);
 
-        let home = tempfile::tempdir().map_err(|e| e.to_string())?;
-        let home_path = home.path().to_path_buf();
-        let work = home_path.join("work");
-        fs::create_dir_all(&work).map_err(|e| e.to_string())?;
+        let HarnessHome {
+            _home: home,
+            home: home_path,
+            work,
+            main_path,
+            schedule2_path,
+            schedule3_path,
+            members_path,
+            workspace_path,
+        } = layout;
         let app_data = harness_app_data_dir(&home_path);
         fs::create_dir_all(&app_data).map_err(|e| e.to_string())?;
 
-        let main_path = copy_regression_workspace(&work);
-        let schedule2_path = work.join("schedule-2.schedule.json");
-        let schedule3_path = work.join("schedule-3.schedule.json");
-        let members_path = work.join("members.json");
-        let workspace_path = work.join("workspace.json");
         let seeded_open_windows = !matches!(seed, OpenWindowsSeed::Absent);
         match seed {
             OpenWindowsSeed::Default => {
@@ -2972,6 +3049,51 @@ impl RunningHarness {
             }
         }
         Ok(())
+    }
+
+    /// 1 枚のウィンドウが MCP 起動ゲートを通るまで待つ（`scan_from` より後の GUI トレース）。
+    fn wait_label_startup_settled(
+        &self,
+        label: &str,
+        scan_from: usize,
+        deadline: Instant,
+    ) -> Result<(), String> {
+        let test_label = &self.diag_test_label;
+        let receive_marker = format!("{GUI_TRACE_RECEIVE_PREFIX}{label} id=");
+        let started = Instant::now();
+        let mut probes = 0u32;
+        loop {
+            let (settled, first_seen_unsettled, last_receive) =
+                scan_startup_settled_trace(&self.stderr_log, scan_from, &receive_marker);
+            if settled {
+                mcp_harness_log(
+                    test_label,
+                    &format!(
+                        "startup_settled_wait: label={label} settled=true waited={:?} probes={probes} first_seen_unsettled={first_seen_unsettled}",
+                        started.elapsed()
+                    ),
+                );
+                return Ok(());
+            }
+            if Instant::now() >= deadline {
+                mcp_harness_log(
+                    test_label,
+                    &format!(
+                        "startup_settled_wait: label={label} settled=false waited={:?} probes={probes} first_seen_unsettled={first_seen_unsettled} last_receive={last_receive:?}",
+                        started.elapsed()
+                    ),
+                );
+                flush_gui_harness_stderr_to_test_output(
+                    &self.stderr_log,
+                    test_label,
+                    "startup_settled_timeout",
+                );
+                return Err(format!("window startup not settled: {label}"));
+            }
+            let _ = self.run_screen(&["--screen", "current_schedule"], Some(label), None);
+            probes += 1;
+            std::thread::sleep(Duration::from_millis(300));
+        }
     }
 
     fn run_screen(
@@ -3246,11 +3368,9 @@ where
     };
     let test_label = harness_caller_label(std::panic::Location::caller());
     HARNESS_TEST_LABEL_OVERRIDE.with(|c| *c.borrow_mut() = Some(test_label));
-    let home = tempfile::tempdir().expect("home");
-    let work = home.path().join("work");
-    fs::create_dir_all(&work).expect("work");
-    let main = copy_regression_workspace(&work);
-    let workspace = work.join("workspace.json");
+    let layout = HarnessHome::new().expect("harness home");
+    let main = layout.main_path.clone();
+    let workspace = layout.workspace_path.clone();
     let body = json!({
         "focusedLabel": "main",
         "windows": [{
@@ -3259,11 +3379,12 @@ where
             "workspacePath": workspace.to_string_lossy(),
         }],
     });
-    let mut h = RunningHarness::start_with(OpenWindowsSeed::Custom(body), &[])
+    let mut h = RunningHarness::start_in_home(layout, OpenWindowsSeed::Custom(body), &[])
         .expect("start two-window same-path harness");
     HARNESS_TEST_LABEL_OVERRIDE.with(|c| *c.borrow_mut() = None);
     let before_labels = window_labels(&h);
     let expected_len = before_labels.len() + 1;
+    let scan_from_before_second_window = h.stderr_log.lock().map(|buf| buf.len()).unwrap_or(0);
     let r = h.mcp_call(
         "open_new_window",
         json!({
@@ -3285,6 +3406,9 @@ where
         .and_then(|n| n.to_str())
         .expect("main file name");
     wait_open_windows_row_file(&h, &new_label, main_file);
+    let startup_deadline = Instant::now() + Duration::from_secs(90);
+    h.wait_label_startup_settled(&new_label, scan_from_before_second_window, startup_deadline)
+        .expect("second window startup settled before harness returns");
     log_front_setup_h4(&h, "after_schedule_2_opened");
     let rows = h.open_windows_rows();
     assert_eq!(
@@ -3300,6 +3424,7 @@ where
         .next_back()
         .and_then(|w| w.get("label").and_then(|v| v.as_str()))
         .expect("second window label for the same schedule file");
+    assert_spawn_schedule_path_matches_disk_rows(&h, second);
     WAIT_UNTIL_DIAG_CAPTURED.with(|c| c.set(false));
     let _wait_guard = wait_until_harness_guard(&h);
     f(&mut h, second)
@@ -4432,6 +4557,7 @@ fn two_windows_external_date_appears_and_restart_restores_unsaved_date() {
         let disk_before = h.file_bytes(&h.main_path);
         let mut on_disk: Value = serde_json::from_slice(&disk_before).expect("schedule");
         on_disk["categories"][0]["groups"][0]["tasks"][0]["start"] = json!("2026-04-10");
+        on_disk["categories"][0]["groups"][0]["tasks"][0]["end"] = json!("2026-04-10");
         fs::write(
             &h.main_path,
             serde_json::to_vec_pretty(&on_disk).expect("pretty"),

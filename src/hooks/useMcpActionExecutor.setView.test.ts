@@ -4,6 +4,10 @@ import { executeMcpActionTool } from "./mcpActionExecutor";
 import { useMcpActionExecutor, type UseMcpActionExecutorInput } from "./useMcpActionExecutor";
 import { MCP_TOOL_SET_VIEW } from "../model/mcpToolNames";
 import { DEFAULT_FILTERS } from "../model/filterChips";
+import {
+  executeMcpCalendarAction,
+  type McpCalendarActionDeps,
+} from "../model/mcpCalendarAction";
 import { loadRegressionSchedule } from "../test/searchErrorKeysFixtures";
 import type { ScheduleDocument } from "../model/types";
 
@@ -96,6 +100,44 @@ describe("useMcpActionExecutor set_view lineage and hidden marks", () => {
     expect(applyPartialFilterViewState).toHaveBeenCalledWith({
       hiddenMilestoneIds: [],
     });
+  });
+
+  it("applySetView calendar clear runs executeMcpCalendarAction and only deselects", async () => {
+    const selectCatalog = vi.fn(async () => {});
+    const calendarDeps: McpCalendarActionDeps = {
+      workspaceBinding: null,
+      scheduleFilePath: null,
+      catalogSelection: {
+        selectedMemberCatalogId: null,
+        selectedStatusCatalogId: null,
+        selectedColorCatalogId: null,
+        selectedCalendarCatalogId: "jp-2026",
+        selectedFieldExtensionIds: [],
+      },
+      selectCatalog,
+      importCatalog: vi.fn(async () => {}),
+      readDroppedCalendarFile: vi.fn(async () => ""),
+      readFileText: vi.fn(async () => null),
+      saveWorkspace: vi.fn(async () => {}),
+      applyWorkspaceFile: vi.fn(
+        async (): Promise<{ ok: true; text: string } | { ok: false; message: string }> => ({
+          ok: true,
+          text: "",
+        }),
+      ),
+    };
+    const { result } = renderHook(() =>
+      useMcpActionExecutor({
+        ...baseInput(),
+        applyCalendarAction: (action) =>
+          executeMcpCalendarAction(calendarDeps, action),
+      }),
+    );
+    const response = await result.current.applySetView({
+      calendar: { kind: "clear" },
+    });
+    expect(response).toEqual({ ok: true, text: "見方を変えました。" });
+    expect(selectCatalog).toHaveBeenCalledWith(null);
   });
 
   it("applySetView rejects unknown lineage task without touching filters", async () => {

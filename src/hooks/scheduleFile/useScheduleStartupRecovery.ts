@@ -9,6 +9,7 @@ import {
 } from "../../model/scheduleRecovery";
 import {
   acceptOpenedScheduleViaTauri,
+  clearLastSchedulePathViaTauri,
   deleteScheduleRecoveryViaTauri,
   isTauri,
   scheduleJsonFilename,
@@ -49,7 +50,9 @@ type RecoverySession = {
 
 type UseScheduleStartupRecoveryOptions = {
   replaceDocument: (document: ScheduleDocument) => void;
-  onAfterOpen: () => void;
+  onSchedulePathOpened: (
+    ctx: import("../../model/windowUiStateApply").SchedulePathOpenContext,
+  ) => void;
   setFilePath: (path: string | null) => void;
   setBrowserFileLabel: (label: string | null) => void;
   setBaselineJson: (json: string) => void;
@@ -80,12 +83,16 @@ type UseScheduleStartupRecoveryOptions = {
     path: string,
     document: ScheduleDocument,
   ) => Promise<void>;
+  restoreWindowUiForOpen?: (ctx: {
+    previousPath: string | null;
+    nextPath: string | null;
+  }) => Promise<void>;
   onWorkspaceBindingChange?: (binding: WorkspaceWindowBinding | null) => void;
 };
 
 export function useScheduleStartupRecovery({
   replaceDocument,
-  onAfterOpen,
+  onSchedulePathOpened,
   setFilePath,
   setBrowserFileLabel,
   setBaselineJson,
@@ -106,6 +113,7 @@ export function useScheduleStartupRecovery({
   beginOpen,
   applyOpenedFile,
   restoreFiltersForPath,
+  restoreWindowUiForOpen,
   onWorkspaceBindingChange,
 }: UseScheduleStartupRecoveryOptions) {
   const [recoveryConflictOpen, setRecoveryConflictOpen] = useState(false);
@@ -159,13 +167,21 @@ export function useScheduleStartupRecovery({
           );
           options?.onDocumentApplied?.();
           setStartupContentReady(true);
-          onAfterOpen();
+          onSchedulePathOpened({
+            previousPath: session.path,
+            nextPath: session.path,
+          });
           return true;
         },
       }).then(async (applied) => {
-        if (applied && options?.restoreFilters) {
+        if (!applied) return applied;
+        if (options?.restoreFilters) {
           await restoreFiltersForPath(session.path, session.document);
         }
+        await restoreWindowUiForOpen?.({
+          previousPath: session.path,
+          nextPath: session.path,
+        });
         return applied;
       });
     },
@@ -175,13 +191,14 @@ export function useScheduleStartupRecovery({
       clearInvalidDiskHash,
       filePathRef,
       isDirtyRef,
-      onAfterOpen,
+      onSchedulePathOpened,
       replaceDocument,
       setBaselineJson,
       setBrowserFileLabel,
       setDeferredExternalContents,
       setFilePath,
       restoreFiltersForPath,
+      restoreWindowUiForOpen,
       setStartupContentReady,
     ],
   );
@@ -255,6 +272,11 @@ export function useScheduleStartupRecovery({
               } catch {
                 // 観測用。起動処理は続行する。
               }
+              try {
+                await clearLastSchedulePathViaTauri();
+              } catch {
+                // open_windows 行の観測を sample に戻す。失敗しても起動は続行する。
+              }
               setStartupContentReady(true);
               await ackPendingScheduleWindowOpenViaTauri();
               releaseStartupBusy();
@@ -270,7 +292,7 @@ export function useScheduleStartupRecovery({
                 path: pending.path,
                 contents: pending.contents,
               },
-              { recordRecent: false },
+              { recordRecent: false, restoreFilters: true },
             );
             void recordRecentWorkspaceViaTauri(pending.workspacePath).catch(
               () => {},
@@ -284,7 +306,7 @@ export function useScheduleStartupRecovery({
                 path: pending.path,
                 contents: pending.contents,
               },
-              { recordRecent: true },
+              { recordRecent: true, restoreFilters: true },
             );
           }
           await ackPendingScheduleWindowOpenViaTauri();

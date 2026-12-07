@@ -1,22 +1,27 @@
 [[permission]]
-identifier = "allow-get-calendar-state"
-description = "Allows reading working-day calendar settings."
-commands.allow = ["get_calendar_state"]
+identifier = "allow-get-calendars-settings"
+description = "Allows reading calendar catalog settings."
+commands.allow = ["get_calendars_settings"]
 
 [[permission]]
-identifier = "allow-read-app-calendar"
-description = "Allows reading the imported working-day calendar."
-commands.allow = ["read_app_calendar"]
+identifier = "allow-read-calendar-catalog"
+description = "Allows reading a calendar from app data."
+commands.allow = ["read_calendar_catalog"]
 
 [[permission]]
-identifier = "allow-import-app-calendar"
-description = "Allows importing a working-day calendar into app data."
-commands.allow = ["import_app_calendar"]
+identifier = "allow-import-calendar-catalog"
+description = "Allows importing a calendar into app data."
+commands.allow = ["import_calendar_catalog"]
 
 [[permission]]
-identifier = "allow-delete-app-calendar"
-description = "Allows removing the working-day calendar from app data."
-commands.allow = ["delete_app_calendar"]
+identifier = "allow-delete-calendar-catalog"
+description = "Allows deleting a calendar from app data."
+commands.allow = ["delete_calendar_catalog"]
+
+[[permission]]
+identifier = "allow-set-selected-calendar-catalog"
+description = "Allows selecting the active calendar."
+commands.allow = ["set_selected_calendar_catalog"]
 
 [[permission]]
 identifier = "allow-pick-calendar-json-file"

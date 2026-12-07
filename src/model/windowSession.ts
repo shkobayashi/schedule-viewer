@@ -239,6 +239,10 @@ export async function recoveryCloseActionViaTauri(
   return invokeHarnessDiag<RecoveryPersistAction>("recovery_close_action", { dirty });
 }
 
+export async function windowCloseQuitEquivalentViaTauri(): Promise<boolean> {
+  return invokeHarnessDiag<boolean>("window_close_quit_equivalent");
+}
+
 export async function releaseScheduleRecoveryViaTauri(path: string): Promise<void> {
   await invokeHarnessDiag("release_schedule_recovery", { path });
 }

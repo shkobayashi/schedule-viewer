@@ -159,7 +159,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `smoke-edit-drag.spec.ts` | shows only delete after shift-clicking 調査 and 設計 | EDIT-10 |
 | `smoke-nav-scroll.spec.ts` | drags the sidebar boundary and keeps the row and bar on the same y | TC-NAV-06 |
 | `smoke-nav-scroll.spec.ts` | keeps sticky headings in sync... | TC-NAV-01f |
-| `smoke-nav-scroll.spec.ts` | scrolls the long list until row 40... | NAV-01 |
+| `smoke-nav-scroll.spec.ts` | scrolls the long list until row 40... | NAV-01, FILE-01 |
 | `smoke-nav-scroll.spec.ts` | scrolls the sidebar horizontally with the wheel and zooms there | NAV-01 |
 | `smoke-nav-scroll.spec.ts` | scrolls with ctrl or meta and the arrow keys... | NAV-01 |
 | `smoke-nav-scroll.spec.ts` | shifts the chart horizontally with shift and the wheel | NAV-01 |
@@ -469,12 +469,26 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `bulkTaskEdit.test.ts` | `replaces assigneeIds on all selected tasks including empty` / `applyBulkTaskEditOutline assigneeIds` / `sets and clears colorId on selected tasks only` | EDIT-04 |
 | `taskColorId.test.ts` | `applyTaskColorId` | EDIT-04, EDIT-14, VIEW-14 |
 | `tasks.test.ts` | `categoriesAfterTaskEdit colorId` / duplicate `uses patch colorId` / `clears colorId when patch sets null` | EDIT-04, EDIT-14 |
-| `calendarAppData.test.ts` | `stores imported JSON and reads it back` | SET-03 |
-| 同上 | `clears calendar on delete` | SET-03 |
-| 同上 | `drops a label when the body is missing` | SET-03 |
-| 同上 | `keeps a label and reports an error when the body is invalid` | SET-03 |
-| 同上 | `uses a fallback label when the body has no display name` | SET-03 |
-| 同上 | `rolls back both keys when the label cannot be stored` | SET-03 |
+| `calendarAppData.test.ts` | `stores imported JSON under calendars and reads it back` | SET-03 |
+| 同上 | `keeps two catalogs when deleting one selection only clears the selected id` | SET-03, SET-03b |
+| 同上 | `migrates legacy body and label keys once` | SET-03 |
+| `useAppCalendar.clearedNotice.test.ts` | `shows the cleared sentence when the selected catalog disappears` | SET-03c |
+| `chartCatalogDisplay.test.ts` | `uses workspace calendar when bound even if the entry still has a library selection` | SET-03, FILE-10 |
+| `mcpCalendarAction.test.ts` | `clear deselects without importing or saving workspace` | MCP-01, SET-03 |
+| 同上 | `refuses clear while bound to a workspace file` | MCP-01, SET-03 |
+| 同上 | `importPath imports into the library on an unbound front window only` | MCP-01, SET-03 |
+| 同上 | `refuses importPath while bound to a workspace file` | MCP-01, SET-03 |
+| 同上 | `removeBinding omits the calendar key from the workspace file` | MCP-01, FILE-12, SET-03 |
+| 同上 | `refuses removeBinding on an unbound window` | MCP-01, SET-03 |
+| `useMcpActionExecutor.setView.test.ts` | `applySetView calendar clear runs executeMcpCalendarAction and only deselects` | MCP-01, SET-03 |
+| `chartCatalogDisplay.test.ts` | `paints weekends only when the workspace calendar is unset, not the library` | SET-03, FILE-10 |
+| 同上 | `paints weekends only when the workspace calendar failed to load` | SET-03, FILE-10 |
+| `collectWorkspaceSaveSlots.test.ts` | `omits the bound workspace calendar when explicitly unbinding` | FILE-12, SET-03 |
+| `window_session.rs` | `delete_clears_only_entries_that_selected_it` | SET-03b, SET-03c, TC-WIN-03 |
+| 同上 | `migrate_root_calendar_once` | SET-03 |
+| 同上 | `import_two_calendars_keeps_both` | SET-03 |
+| 同上 | `new_window_workspace_does_not_take_the_front_library_calendar` | SET-03 |
+| `workspaceSave.test.ts` | `copies only the selected calendar body from app data` | FILE-12 |
 | `dates.test.ts` | `steps across US DST end without losing a calendar day` | — |
 | 同上 | `supports fractional days for timeline dragging` | EDIT-02 |
 | 同上 | `includes the left edge of a day and excludes the next left edge` | EDIT-07, EDIT-11 |
@@ -1522,10 +1536,13 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `TC-SET-09d: closes the color catalog editor on reload without writing the draft` | SET-09, SYNC-01 |
 | 同上 | `TC-SET-10f: closes the field extension editor on reload without saving` | SET-10, SYNC-01 |
 | `fileSaveFlow.dom.test.tsx` | `saves the open path without a dialog and the design end becomes 2026-04-10` / `canceling save leaves the baseline and writes nothing` / `save as then save writes the second change to the new path` / `the save shortcut handler calls save(false) and a dialog blocks it` / `TC-FILE-02c: the save shortcut saves through useAppKeyboard when no dialog is open` | FILE-02, FILE-03 |
-| 同上 | `discard on close deletes the recovery file` / `quit cancel keeps the sample path and does not clear the other window hook` | FILE-05 |
+| 同上 | `discard on close deletes the recovery file` / `dirty path window close prompts; cancel keeps the window and its draft` / `dirty path discard on close deletes only this label draft` / `quit with dirty path writes recovery without a discard prompt` / `update install with dirty path writes recovery without a discard prompt` / `clean path window closes without a discard prompt` / `quit cancel keeps the sample path and does not clear the other window hook` | FILE-05 |
+| `scheduleWindowCloseIntent.test.ts` | `isQuitEquivalentWindowClose` / `shouldPromptDiscardBeforeWindowClose` | FILE-05 |
+| `window_session.rs` | `sweep_keeps_draft_for_labels_still_in_open_windows` / `quit_equivalent_close_matches_quitting_and_update_paths` | FILE-05, SYNC-03 |
+| 同上 | `pending quit close writes recovery without a discard prompt` / `after quit is cancelled a dirty path close prompts again` | FILE-05 |
 | 同上 | `a filter change leaves saveStatusLabel off 未保存` / `setTaskEnd makes saveStatusLabel 未保存` / `schemaVersion 6 opens clean and save writes schemaVersion 8 without tags` | FILE-01, FILE-04 |
 | 同上 | `JsonDialog shows the edited task name and save is not invoked` | FILE-06 |
-| 同上 | `applyOpenedFile bumps the timeline open epoch and useTimelineView resets scroll` | FILE-01, NAV-03 |
+| 同上 | `applyOpenedFile bumps the timeline path epoch and zeros scroll only when the path changes` / `useTimelineView path carry` | FILE-01 |
 | 同上 | `a level count mismatch reports 保存できません through performSave` / `the saved file contains 回帰の指示 and the example file does not` / `an unapplied name 回帰の下書き is absent from the file` | EDIT-21, FILE-02 |
 | 同上 | `opening a file makes resolveStripAfterAutoLoad hide the empty strip` / `the status bar opens the diff from the real file bytes` / `a broken file on disk yields the read error and no diff rows` | FILE-07 |
 | 同上 | `opening another file clears undo` | EDIT-10 |
@@ -1643,9 +1660,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `anchoredMenu.test.ts` | `matches menuShiftForRect when no obstacle blocks horizontal placement` | EDIT-11 |
 | `timeline.test.ts` | `uses outline task dates when categories are empty` | VIEW-04 |
 | 同上 | `keeps the origin when a later start would scroll past the left edge` | EDIT-02, NAV-01 |
-| 同上 | `fitViewAfterOpen` の `returns null when viewport width is zero or negative` | FILE-01, NAV-03 |
-| 同上 | `fits with zero prefix days and resets scroll positions` | FILE-01, NAV-03 |
-| 同上 | `does not include prefix days unlike fit with a positive prefix` | FILE-01, NAV-03 |
+| 同上 | `fitViewAfterOpen` の `returns null when viewport width is zero or negative` | —（`fitViewAfterOpen` 純関数の算術のみ。開く／「全体」では未使用） |
+| 同上 | `fits with zero prefix days and resets scroll positions` | —（同上） |
+| 同上 | `does not include prefix days unlike fit with a positive prefix` | —（同上） |
 | 同上 | `adopts a later start when the scroll can keep the same day in place` | EDIT-02, NAV-01 |
 | 同上 | `adopts an earlier start and increases scroll` | EDIT-02, NAV-01 |
 | 同上 | `includes extra days when fitting to the viewport width` | NAV-01, VIEW-04 |
@@ -1797,10 +1814,13 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `dedupe_keeps_focused_path` | 同じパスが複数あるとき、前面のウィンドウの未保存を残す | SYNC-03, WIN-01 |
 | `pending_open_roundtrips_workspace_path`（`window_session.rs`） | 新しいウィンドウ用の pending が設定ファイルのパスを往復する | WIN-01, FILE-10 |
 | `workspace_path_for_schedule_record_*` と `upsert_schedule_record_preserves_workspace_path_in_file`（`window_session.rs`） | 同じスケジュールパスの記録し直しで `workspacePath` を残し、直接開きと別パスでは外す | FILE-10, SYNC-03 |
-| `recovery_owner_is_latest_focused_window_for_path` | 同じパスでは、最後に前面だったウィンドウが控えの書き手になる | SYNC-03, WIN-01 |
-| `recovery_owner_falls_back_to_first_window` | 前面の記録が無いときは、一覧の最初のウィンドウが書き手になる | SYNC-03 |
-| `recovery_owners_are_fixed_per_path` | 終了前の前面を、パスごとに控えの書き手として固定する | FILE-05, SYNC-03 |
-| `recovery_close_keeps_front_window_only` | 同じパスが残る閉じでは控えを書かず、終了時は前面だけが書く | FILE-05, SYNC-03 |
+| `recovery_owner_is_latest_focused_window_for_path` | 同じパスでは、最後に前面だったウィンドウのラベルを、絞り込みの再調整などで使う | SYNC-03, WIN-01 |
+| `recovery_owner_falls_back_to_first_window` | 前面の記録が無いときは、一覧の最初のウィンドウのラベルを使う | SYNC-03 |
+| `quit_writes_each_dirty_window_on_the_same_path` | 同じパスが複数ある終了と更新の前では、未保存のウィンドウはそれぞれ自分のラベルのファイルへ書き、保存済みは自分のラベルだけ消す | FILE-05, SYNC-03 |
+| `clean_window_deletes_only_its_own_draft` | 1枚のラベルの控えを消しても、同じパスの別ラベルのファイルは残る | FILE-05, SYNC-03 |
+| `read_window_startup_returns_the_label_draft` | 起動読み取りはラベルごとに別の控えを返す | SYNC-03 |
+| `migrate_path_file_attaches_to_the_focused_label_only` | 旧1ファイルの控えは、複数窓では前面のラベルへ一度だけ移す | SYNC-03 |
+| `non_quit_close_drops_that_label_and_leaves_the_sibling` | 終了以外で1枚閉じるとき（破棄確認のあと含む）はそのラベルの控えだけ消し、残ったウィンドウの控えは残る。最後の1枚でも未保存なら控えは書かない | FILE-05, SYNC-03 |
 | `migrate_moves_legacy_files_and_removes_them` | 古い記録を新しい控えとウィンドウ一覧へ移し、移し終えたら消す | SYNC-03 |
 | `migrate_keeps_unreadable_legacy_recovery` | 読めない古い控えは消さず、ウィンドウ一覧も作らない | SYNC-03 |
 | `path_recovery_key_is_stable` | パスから控えファイル名のハッシュが安定する | SYNC-03 |
@@ -1908,10 +1928,14 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `open_new_window_workspace_persists_workspace_path_and_restart`（`mcp_running_app.rs`） | MCP `open_new_window` で設定ファイル付きの窓を開いたあと、ディスクの `open-windows.json` に `workspacePath` が残り、再起動後も同じラベル行に残る。`recent-files.json` の `workspaces` にだけ設定ファイルが載り、開いたスケジュールパスは `schedules` に載らない | WIN-01, FILE-10, MCP-01 |
 | `open_new_window_with_bad_workspace_keeps_sample_row_without_attached_file`（`mcp_running_app.rs`） | 存在しない `workspacePath` で開いた窓は、アプリデータの `pending-startup-stages.jsonl` に `pending-workspace-failed` が記録されたあと、オブジェクト形式の `current_schedule`（プローブ行なし）になる。`open_windows` とディスク行はサンプルのまま、`workspacePath` も付かない | WIN-01, FILE-10, MCP-01 |
 | `concurrent_reserve_next_schedule_window_open_yields_distinct_labels`（`window_session.rs`） | 2 スレッドが同じ予約 helper を競合させてもラベルと pending が重ならない | WIN-01, SYNC-03 |
+| `display_scale_is_per_label`（`window_session.rs`） | `main` に `2`、`schedule-2` に `1` を書き、再読込しても各ラベルが自分の表示サイズのまま | SET-01, WIN-01 |
+| `migrate_display_once`（`window_session.rs`） | `displayMigrated` が無い間だけスナップショットを写す。二度目は後から書いた `1` を `2` で上書きしない。フラグ後の空シェルは既定のまま | SET-01, WIN-01 |
+| `new_window_copies_display_onto_a_different_path`（`window_session.rs`） | 別パスでも表示サイズ・幅・Excel 列を写し、パスが違うとき `view` は空のまま | SET-01, WIN-01 |
+| `path_change_keeps_display_fields`（`window_session.rs`） | `upsert_window_path` でパスを変えても表示設定は残し、スクロールだけ消す | SET-01, NAV-06, FILE-03 |
 | `close_window_on_main_then_restart_opens_only_schedule_2`（`mcp_running_app.rs`） | `main` を閉じて再起動すると `schedule-2` だけ | WIN-01, SYNC-03, MCP-01 |
 | `startup_without_main_in_open_windows_opens_only_schedule_2`（`mcp_running_app.rs`） | 記録に `main` が無いとき起動で `schedule-2` だけ | WIN-01, SYNC-03, MCP-01 |
 | `close_window_schedule_2_leaves_only_main_still_answering_current_schedule`（`mcp_running_app.rs`） | `schedule-2` を閉じたあと `main` だけが応答する | WIN-01, MCP-01 |
-| `restart_restores_the_front_status_filter_for_the_shared_path`（`mcp_running_app.rs`） | 同パス 2 窓で前面だけの絞り込みが再起動後に戻る。`#[ignore]`（xvfb で schedule-filters 永続化待ちが 60 秒以内に終わらない。別報告 PR #570） | SYNC-03, MCP-01 |
+| `restart_restores_the_front_status_filter_for_the_shared_path`（`mcp_running_app.rs`） | 同パス 2 窓で、各ウィンドウの絞り込みが再起動後にそれぞれの `open-windows.json` の `view` から戻る想定（旧実装は前面だけ）。`#[ignore]`（xvfb で永続化待ちが 60 秒以内に終わらない。別報告 PR #570） | SYNC-03, MCP-01 |
 | `second_process_same_path_focuses_newer_window_and_keeps_unsaved_date_and_file_bytes`（`mcp_running_app.rs`） | 同パス第 2 プロセスで新しい窓が前面になり未保存とファイルは不変 | WIN-04, MCP-01 |
 | `second_process_other_json_adds_a_window_and_keeps_main_edited_date`（`mcp_running_app.rs`） | 別 JSON の第 2 プロセスで窓が 1 枚増え、`main` の未保存は残る。`#[ignore]`（xvfb で 45 秒以内に窓が増えない。別報告 PR #570） | WIN-04, MCP-01 |
 | `second_process_folder_does_not_add_a_window_or_change_current_schedule`（`mcp_running_app.rs`） | フォルダ引数の第 2 プロセスで窓数とタイトルは不変 | WIN-04, MCP-01 |
@@ -2033,7 +2057,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 6. TC-SET-02 でメンバー名が出ることを見る。TC-SET-08 でステータス一覧が効くことを見る
 7. TC-SET-03 で非稼働日が塗られることを見る
 8. TC-SYNC-01 で、別のエディタで保存した内容が画面に反映されることを見る
-9. TC-SYNC-03 で未保存の復元を、TC-SYNC-03d で保存済みの開き直しを見る。TC-WIN-01 で別ウィンドウ、TC-WIN-02 で他ウィンドウの知らせ（隅に「確認待ち」が短く出てすぐ消え、押しても確認を出したウィンドウは前面にならない）、TC-WIN-03 で設定の共有を見る。TC-FILE-08 と TC-WIN-04 は手元の OS で `npm run tauri dev` を使って見る
+9. TC-SYNC-03 と TC-SYNC-03r で未保存の復元を、TC-SYNC-03d で保存済みの開き直しを見る。TC-WIN-01 で別ウィンドウ、TC-WIN-02 で他ウィンドウの知らせ（隅に「確認待ち」が短く出てすぐ消え、押しても確認を出したウィンドウは前面にならない）、TC-WIN-03 で配色と更新確認だけが揃い、使用中の一覧・稼働日と表示サイズ・密度・イナズマ線・左一覧の列と幅がウィンドウごとに残ることを見る（TC-WIN-03c で閉じた窓の表示設定が捨てられること）。TC-WIN-03b で同じファイルの絞り込みが揃わないことを見る。TC-EXPORT-05c で Excel の列チェックが窓ごとに残ることを見る。TC-FILE-08 と TC-WIN-04 は手元の OS で `npm run tauri dev` を使って見る
 10. TC-VIEW-05 と TC-VIEW-07 で赤とイナズマ線を見る
 11. Ubuntu では deb のインストールと起動を見る。Apple Silicon の Mac では dmg のインストールと起動を見る（TC-SET-06u）。`SHA256SUMS` と dmg の SHA-256 を照合するときは、ダウンロード先を `$TMPDIR` などターミナルが書き込めるフォルダへコピーしてから `shasum -a 256` する。`Downloads` だけで `Operation not permitted` が出たときは、macOS がターミナルへそのフォルダへのアクセスを拒否している可能性がある（**未確認**）。コピーして再試行し、その拒否だけを製品の否と記録しない。安定版の Release 後、Windows では Store の更新、実行エイリアス、更新欄、MCP のエイリアスを見る。Pre-release では NSIS が署名されていること（ジョブログ）、`schedule-viewer-codesign.cer` があること、証明書を二つのストアへ入れた PC で発行元が `schedule-viewer` になること、入れていない PC で SmartScreen の確認が出ることを見る。Pre-release では、項目 16 の `updater-X` / Latest の確認は対象外である
 12. その Release の `SHA256SUMS` を、Release ページのファイル一覧からダウンロードしてテキストとして開く。ブラウザでダウンロード URL を開いてもページは表示されず、添付として保存される。`curl -fsSL` で取るときは `$TMPDIR` など書き込める場所へ保存する。本文に deb、dmg、`latest.json`、Windows 向けの `latest-windows-x86_64.json`（または同等の名前）の行があること、および dmg などのハッシュが手元のコピーと一致することを見る。安定版では、その Release に添付した `latest.json` に `linux-x86_64` と `darwin-aarch64` があることも見る。Pre-release では `windows-x86_64` も `latest.json` に含まれる

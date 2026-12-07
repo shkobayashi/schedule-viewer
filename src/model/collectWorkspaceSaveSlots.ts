@@ -13,17 +13,19 @@ import {
 } from "./workspaceSave";
 import type { WorkspaceWindowBinding } from "./workspaceTypes";
 
-type SlotCollectorInput = {
+export type CollectWorkspaceSaveSlotsInput = {
   workspaceBinding: WorkspaceWindowBinding | null;
   selectedMemberCatalogId: string | null;
   selectedStatusCatalogId: string | null;
   selectedColorCatalogId: string | null;
-  hasAppCalendar: boolean;
+  selectedCalendarCatalogId: string | null;
   selectedFieldExtensionIds: readonly string[];
+  /** Bound workspace: omit the `calendar` key when removing the workspace calendar binding. */
+  omitBoundWorkspaceCalendar?: boolean;
 };
 
 export async function collectWorkspaceSaveSlots(
-  input: SlotCollectorInput,
+  input: CollectWorkspaceSaveSlotsInput,
 ): Promise<{
   members: WorkspaceSaveCatalogSlot;
   statuses: WorkspaceSaveCatalogSlot;
@@ -46,8 +48,9 @@ export async function collectWorkspaceSaveSlots(
         : binding.statuses.kind === "error"
           ? { kind: "unreadable", role: "statuses" }
           : { kind: "omit" };
-    const calendar: WorkspaceSaveCatalogSlot =
-      binding.calendar.kind === "loaded" && binding.resolved.calendarPath
+    const calendar: WorkspaceSaveCatalogSlot = input.omitBoundWorkspaceCalendar
+      ? { kind: "omit" }
+      : binding.calendar.kind === "loaded" && binding.resolved.calendarPath
         ? { kind: "file", absolutePath: binding.resolved.calendarPath }
         : binding.calendar.kind === "error"
           ? { kind: "unreadable", role: "calendar" }
@@ -132,8 +135,10 @@ export async function collectWorkspaceSaveSlots(
   }
 
   let calendar: WorkspaceSaveCatalogSlot = { kind: "omit" };
-  if (input.hasAppCalendar) {
-    const text = await invoke<string | null>("read_app_calendar");
+  if (input.selectedCalendarCatalogId) {
+    const text = await invoke<string | null>("read_calendar_catalog", {
+      catalogId: input.selectedCalendarCatalogId,
+    });
     if (text) {
       calendar = {
         kind: "appData",

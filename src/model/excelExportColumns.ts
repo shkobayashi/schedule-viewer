@@ -1,4 +1,10 @@
+import { isTauri } from "@tauri-apps/api/core";
 import type { ScheduleExportFormat } from "./exportHtml";
+import {
+  getDesktopWindowDisplayCache,
+  isDesktopWindowDisplayHydrated,
+  patchDesktopWindowDisplay,
+} from "./windowDisplayDesktopBridge";
 import type { ScheduleFieldDef } from "./types";
 
 export type ExcelExportColumnId =
@@ -77,6 +83,10 @@ function parseExcelExportColumns(
 }
 
 export function readExcelExportColumns(): ExcelExportColumnsPreference {
+  const cache = getDesktopWindowDisplayCache();
+  if (isDesktopWindowDisplayHydrated() && cache) {
+    return { ...cache.excelColumns };
+  }
   try {
     return parseExcelExportColumns(
       localStorage.getItem(EXCEL_EXPORT_COLUMNS_LS_KEY),
@@ -89,6 +99,10 @@ export function readExcelExportColumns(): ExcelExportColumnsPreference {
 export function writeExcelExportColumns(
   value: ExcelExportColumnsPreference,
 ): void {
+  if (isTauri() && isDesktopWindowDisplayHydrated()) {
+    patchDesktopWindowDisplay({ excelColumns: value });
+    return;
+  }
   try {
     localStorage.setItem(EXCEL_EXPORT_COLUMNS_LS_KEY, JSON.stringify(value));
   } catch {
@@ -129,6 +143,16 @@ export function readExcelExportFieldColumns(
   fieldDefs: readonly Pick<ScheduleFieldDef, "key">[],
 ): ExcelExportFieldColumnsPreference {
   const keys = fieldDefs.map((field) => field.key);
+  const cache = getDesktopWindowDisplayCache();
+  if (isDesktopWindowDisplayHydrated() && cache) {
+    const next = defaultExcelExportFieldColumns(keys);
+    for (const key of keys) {
+      if (typeof cache.excelFieldColumns[key] === "boolean") {
+        next[key] = cache.excelFieldColumns[key]!;
+      }
+    }
+    return next;
+  }
   try {
     return parseExcelExportFieldColumns(
       localStorage.getItem(EXCEL_EXPORT_FIELD_COLUMNS_LS_KEY),
@@ -142,6 +166,15 @@ export function readExcelExportFieldColumns(
 export function writeExcelExportFieldColumns(
   value: ExcelExportFieldColumnsPreference,
 ): void {
+  if (isTauri() && isDesktopWindowDisplayHydrated()) {
+    const cache = getDesktopWindowDisplayCache();
+    const merged = mergeExcelExportFieldColumnsPreference(
+      cache?.excelFieldColumns ?? {},
+      value,
+    );
+    patchDesktopWindowDisplay({ excelFieldColumns: merged });
+    return;
+  }
   try {
     localStorage.setItem(
       EXCEL_EXPORT_FIELD_COLUMNS_LS_KEY,

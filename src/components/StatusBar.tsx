@@ -1,3 +1,15 @@
+import {
+  CALENDAR_CATALOG_LOAD_FAILURE_STATUS_LABEL,
+  COLOR_CATALOG_LOAD_FAILURE_STATUS_LABEL,
+  isCalendarsCatalogSelectionClearedNotice,
+  FIELD_EXTENSION_CATALOG_LOAD_FAILURE_STATUS_LABEL,
+  isColorsCatalogSelectionClearedNotice,
+  isFieldExtensionsCatalogSelectionClearedNotice,
+  isMembersCatalogSelectionClearedNotice,
+  isStatusesCatalogSelectionClearedNotice,
+  MEMBER_CATALOG_LOAD_FAILURE_STATUS_LABEL,
+  STATUS_CATALOG_LOAD_FAILURE_STATUS_LABEL,
+} from "../model/catalogSelectionCleared";
 import type { GridTier } from "../model/timeline";
 
 type StatusBarProps = {
@@ -7,6 +19,8 @@ type StatusBarProps = {
   onSaveStatusClick: () => void;
   membersCatalogLabel: string | null;
   membersCatalogError: string | null;
+  statusesCatalogError?: string | null;
+  fieldExtensionsCatalogError?: string | null;
   calendarError: string | null;
   colorsCatalogError: string | null;
   tier: GridTier;
@@ -34,6 +48,8 @@ export function StatusBar({
   onSaveStatusClick,
   membersCatalogLabel,
   membersCatalogError,
+  statusesCatalogError = null,
+  fieldExtensionsCatalogError = null,
   calendarError,
   colorsCatalogError,
   tier,
@@ -83,7 +99,9 @@ export function StatusBar({
           title={membersCatalogError}
           onClick={onOpenSettingsMembers}
         >
-          メンバー設定エラー
+          {isMembersCatalogSelectionClearedNotice(membersCatalogError)
+            ? membersCatalogError
+            : MEMBER_CATALOG_LOAD_FAILURE_STATUS_LABEL}
         </button>
       ) : membersCatalogLabel ? (
         <span
@@ -93,6 +111,28 @@ export function StatusBar({
           {membersCatalogLabel}
         </span>
       ) : null}
+      {statusesCatalogError ? (
+        <span
+          className="status-bar-warning"
+          role="status"
+          title={statusesCatalogError}
+        >
+          {isStatusesCatalogSelectionClearedNotice(statusesCatalogError)
+            ? statusesCatalogError
+            : STATUS_CATALOG_LOAD_FAILURE_STATUS_LABEL}
+        </span>
+      ) : null}
+      {fieldExtensionsCatalogError ? (
+        <span
+          className="status-bar-warning"
+          role="status"
+          title={fieldExtensionsCatalogError}
+        >
+          {isFieldExtensionsCatalogSelectionClearedNotice(fieldExtensionsCatalogError)
+            ? fieldExtensionsCatalogError
+            : FIELD_EXTENSION_CATALOG_LOAD_FAILURE_STATUS_LABEL}
+        </span>
+      ) : null}
       {calendarError ? (
         <button
           type="button"
@@ -100,16 +140,20 @@ export function StatusBar({
           title={calendarError}
           onClick={onOpenSettingsCalendar}
         >
-          カレンダー設定エラー
+          {isCalendarsCatalogSelectionClearedNotice(calendarError)
+            ? calendarError
+            : CALENDAR_CATALOG_LOAD_FAILURE_STATUS_LABEL}
         </button>
       ) : null}
       {colorsCatalogError ? (
         <span
           className="status-bar-warning"
-          title={colorsCatalogError}
           role="status"
+          title={colorsCatalogError}
         >
-          色の一覧を読み込めませんでした。
+          {isColorsCatalogSelectionClearedNotice(colorsCatalogError)
+            ? colorsCatalogError
+            : COLOR_CATALOG_LOAD_FAILURE_STATUS_LABEL}
         </span>
       ) : null}
       <span className="status-bar-item">{tierLabel(tier)}</span>

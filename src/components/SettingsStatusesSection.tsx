@@ -28,7 +28,7 @@ export function SettingsStatusesSection(props: SettingsStatusesSectionProps) {
       note={
         <>
           ステータスの一覧 JSON をアプリデータへ取り込み、タスクに付けられるステータスを選びます。タスクが持つのは
-          <code>id</code> だけで、一覧はスケジュール JSON に含めません。選んでいないときは、未着手・進行中・完了の三件を使います。
+          <code>id</code> だけで、一覧はスケジュール JSON に含めません。選んでいないときは、未着手・進行中・完了の三件を使います。取り込んだ一覧はこのパソコンに残り、どの一覧を使うかは、このウィンドウだけです。
         </>
       }
       pickFile={pickStatusesJsonFile}
