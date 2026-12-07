@@ -187,7 +187,9 @@ export function createScheduleFileFlowInvoke(
       case "request_application_update":
       case "begin_application_update_install":
       case "list_open_window_labels":
-        return command === "list_open_window_labels" ? ["main"] : undefined;
+        return ["main"];
+      case "window_close_quit_equivalent":
+        return false;
       case "read_focused_window_label":
         return "main";
       case "is_any_schedule_window_focused":

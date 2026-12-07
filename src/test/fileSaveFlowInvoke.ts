@@ -27,6 +27,8 @@ export type FileSaveFlowInvoke = ScheduleFileFlowInvoke & {
   setRecoveryCloseAction: (action: "write" | "delete" | null) => void;
   setQuittingSession: (value: boolean) => void;
   setUpdatingSession: (value: boolean) => void;
+  setQuitActiveSession: (value: boolean) => void;
+  setUpdateActiveSession: (value: boolean) => void;
   setRecentStore: (store: RecentFilesStore) => void;
   setDisk: (path: string, contents: string) => void;
   getDisk: (path: string) => string | undefined;
@@ -49,6 +51,14 @@ export function createFileSaveFlowInvoke(
   let recoveryCloseActionOverride: "write" | "delete" | null = null;
   let quittingSession = false;
   let updatingSession = false;
+  let quitActiveSession = false;
+  let updateActiveSession = false;
+
+  const sessionQuitEquivalent = () =>
+    quittingSession ||
+    updatingSession ||
+    quitActiveSession ||
+    updateActiveSession;
   const saveAsQueue: string[] = [];
   const commandLog: string[] = [];
   let openSchedulePick: { path: string; contents: string } | null = null;
@@ -147,6 +157,8 @@ export function createFileSaveFlowInvoke(
           contents: diskStore.get(lastSchedulePath) ?? null,
           error: null,
         };
+      case "window_close_quit_equivalent":
+        return sessionQuitEquivalent();
       case "recovery_live_action": {
         const dirty = Boolean(args?.dirty);
         return dirty ? "write" : "delete";
@@ -156,7 +168,7 @@ export function createFileSaveFlowInvoke(
           return recoveryCloseActionOverride;
         }
         const dirty = Boolean(args?.dirty);
-        if (quittingSession || updatingSession) {
+        if (sessionQuitEquivalent()) {
           return dirty ? "write" : "delete";
         }
         return "delete";
@@ -220,6 +232,12 @@ export function createFileSaveFlowInvoke(
     },
     setUpdatingSession(value: boolean) {
       updatingSession = value;
+    },
+    setQuitActiveSession(value: boolean) {
+      quitActiveSession = value;
+    },
+    setUpdateActiveSession(value: boolean) {
+      updateActiveSession = value;
     },
     setRecentStore(store: RecentFilesStore) {
       recentStore = {

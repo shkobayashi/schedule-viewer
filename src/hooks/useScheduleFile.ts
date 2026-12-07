@@ -55,12 +55,10 @@ import {
   recoveryCloseActionViaTauri,
   recoveryLiveActionViaTauri,
   releaseScheduleRecoveryViaTauri,
+  windowCloseQuitEquivalentViaTauri,
   reportExternalScheduleDropReadyViaTauri,
 } from "../model/windowSession";
-import {
-  shouldPromptDiscardBeforeWindowClose,
-  type WindowCloseIntentInput,
-} from "./scheduleFile/scheduleWindowCloseIntent";
+import { shouldPromptDiscardBeforeWindowClose } from "./scheduleFile/scheduleWindowCloseIntent";
 import { useScheduleDropOpen } from "./scheduleFile/useScheduleDropOpen";
 import {
   recordRecentScheduleViaTauri,
@@ -80,18 +78,8 @@ import type { RecentFilesStore } from "../model/recentFiles";
 
 export type { ApplyOpenedFileOptions } from "./scheduleFile/applyOpenedFileOptions";
 
-function readWindowCloseIntent(
-  applicationQuitting: boolean,
-  applicationUpdating: boolean,
-): { input: WindowCloseIntentInput; quitEquivalent: boolean } {
-  const input: WindowCloseIntentInput = {
-    applicationQuitting,
-    applicationUpdating,
-  };
-  return {
-    input,
-    quitEquivalent: input.applicationQuitting || input.applicationUpdating,
-  };
+async function readWindowCloseQuitEquivalent(): Promise<boolean> {
+  return await windowCloseQuitEquivalentViaTauri();
 }
 
 export type FileStatusTag = "sample" | "saved" | "unsaved";
@@ -1056,10 +1044,7 @@ export function useScheduleFile({
       .onCloseRequested(async (event) => {
         if (allowCloseRef.current) return;
         if (applicationUpdatingRef.current) return;
-        const { input: closeIntent, quitEquivalent } = readWindowCloseIntent(
-          applicationQuitRef.current,
-          applicationUpdatingRef.current,
-        );
+        const quitEquivalent = await readWindowCloseQuitEquivalent();
         if (!filePathRef.current) {
           if (isDirtyRef.current && quitDiscardedRef.current) {
             event.preventDefault();
@@ -1083,7 +1068,12 @@ export function useScheduleFile({
             }
             return;
           }
-          if (shouldPromptDiscardBeforeWindowClose(isDirtyRef.current, closeIntent)) {
+          if (
+            shouldPromptDiscardBeforeWindowClose(
+              isDirtyRef.current,
+              quitEquivalent,
+            )
+          ) {
             event.preventDefault();
             setClosePromptOpen(true);
             return;
@@ -1110,7 +1100,9 @@ export function useScheduleFile({
           return;
         }
         event.preventDefault();
-        if (shouldPromptDiscardBeforeWindowClose(isDirtyRef.current, closeIntent)) {
+        if (
+          shouldPromptDiscardBeforeWindowClose(isDirtyRef.current, quitEquivalent)
+        ) {
           setClosePromptOpen(true);
           return;
         }

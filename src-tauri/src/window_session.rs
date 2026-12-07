@@ -548,12 +548,26 @@ pub fn recovery_live_persist(dirty: bool) -> RecoveryPersist {
     }
 }
 
-/// FILE-05（2026-12-07 方針 B）: `scheduleWindowCloseIntent.ts` の `isQuitEquivalentWindowClose` と同じ意味。
+/// FILE-05: `window_close_quit_equivalent` と同じ。終了依頼中（`quit_active`）と更新依頼中（`update_active`）も含む。
 pub fn is_quit_equivalent_window_close(
     application_quitting: bool,
     application_updating: bool,
+    quit_active: bool,
+    update_active: bool,
 ) -> bool {
-    application_quitting || application_updating
+    application_quitting
+        || application_updating
+        || quit_active
+        || update_active
+}
+
+pub fn session_quit_equivalent_close(session: &WindowSessionState) -> bool {
+    is_quit_equivalent_window_close(
+        session.quitting,
+        session.updating,
+        session.quit_active,
+        session.update_active,
+    )
 }
 
 pub fn recovery_close_persist(
@@ -2699,9 +2713,54 @@ mod tests {
 
     #[test]
     fn quit_equivalent_close_matches_quitting_and_update_paths() {
-        assert!(is_quit_equivalent_window_close(true, false));
-        assert!(is_quit_equivalent_window_close(false, true));
-        assert!(!is_quit_equivalent_window_close(false, false));
+        assert!(is_quit_equivalent_window_close(true, false, false, false));
+        assert!(is_quit_equivalent_window_close(false, true, false, false));
+        assert!(is_quit_equivalent_window_close(false, false, true, false));
+        assert!(is_quit_equivalent_window_close(false, false, false, true));
+        assert!(!is_quit_equivalent_window_close(false, false, false, false));
+    }
+
+    #[test]
+    fn sweep_keeps_draft_for_labels_still_in_open_windows() {
+        let app_data = tempfile::tempdir().expect("temp dir");
+        let schedule = "/tmp/plan.json";
+        let draft = r#"{"path":"/tmp/plan.json","baselineJson":"b","documentJson":"pending-quit"}"#;
+        write_open_windows(
+            app_data.path(),
+            &OpenWindowsFile {
+                focused_label: "main".to_string(),
+                display_migrated: None,
+                windows: vec![OpenWindowEntry::shell(
+                    "main".to_string(),
+                    Some(schedule.to_string()),
+                    None,
+                    false,
+                )],
+            },
+        )
+        .expect("open windows");
+        write_recovery_for_label(app_data.path(), schedule, "main", draft).expect("write");
+        migrate_recovery_to_per_label_layout(app_data.path()).expect("sweep");
+        assert_eq!(
+            read_recovery_for_label(app_data.path(), schedule, "main")
+                .expect("read")
+                .as_deref(),
+            Some(draft),
+        );
+        let orphan_draft =
+            r#"{"path":"/tmp/plan.json","baselineJson":"b","documentJson":"orphan"}"#;
+        write_recovery_for_label(app_data.path(), schedule, "schedule-2", orphan_draft)
+            .expect("orphan");
+        migrate_recovery_to_per_label_layout(app_data.path()).expect("sweep orphan");
+        assert_eq!(
+            read_recovery_for_label(app_data.path(), schedule, "main")
+                .expect("read main")
+                .as_deref(),
+            Some(draft),
+        );
+        assert!(read_recovery_for_label(app_data.path(), schedule, "schedule-2")
+            .expect("read orphan")
+            .is_none());
     }
 
     #[test]

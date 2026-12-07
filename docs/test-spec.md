@@ -1537,7 +1537,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `TC-SET-10f: closes the field extension editor on reload without saving` | SET-10, SYNC-01 |
 | `fileSaveFlow.dom.test.tsx` | `saves the open path without a dialog and the design end becomes 2026-04-10` / `canceling save leaves the baseline and writes nothing` / `save as then save writes the second change to the new path` / `the save shortcut handler calls save(false) and a dialog blocks it` / `TC-FILE-02c: the save shortcut saves through useAppKeyboard when no dialog is open` | FILE-02, FILE-03 |
 | 同上 | `discard on close deletes the recovery file` / `dirty path window close prompts; cancel keeps the window and its draft` / `dirty path discard on close deletes only this label draft` / `quit with dirty path writes recovery without a discard prompt` / `update install with dirty path writes recovery without a discard prompt` / `clean path window closes without a discard prompt` / `quit cancel keeps the sample path and does not clear the other window hook` | FILE-05 |
-| `scheduleWindowCloseIntent.test.ts` | `isQuitEquivalentWindowClose (FILE-05 option B)` / `shouldPromptDiscardBeforeWindowClose` | FILE-05 |
+| `scheduleWindowCloseIntent.test.ts` | `isQuitEquivalentWindowClose` / `shouldPromptDiscardBeforeWindowClose` | FILE-05 |
+| `window_session.rs` | `sweep_keeps_draft_for_labels_still_in_open_windows` / `quit_equivalent_close_matches_quitting_and_update_paths` | FILE-05, SYNC-03 |
+| 同上 | `pending quit close writes recovery without a discard prompt` / `after quit is cancelled a dirty path close prompts again` | FILE-05 |
 | 同上 | `a filter change leaves saveStatusLabel off 未保存` / `setTaskEnd makes saveStatusLabel 未保存` / `schemaVersion 6 opens clean and save writes schemaVersion 8 without tags` | FILE-01, FILE-04 |
 | 同上 | `JsonDialog shows the edited task name and save is not invoked` | FILE-06 |
 | 同上 | `applyOpenedFile bumps the timeline path epoch and zeros scroll only when the path changes` / `useTimelineView path carry` | FILE-01 |

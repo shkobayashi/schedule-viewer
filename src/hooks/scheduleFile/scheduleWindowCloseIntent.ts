@@ -1,26 +1,33 @@
 /**
- * FILE-05（2026-12-07 方針 B）: 未保存確認を出さず終了と同じ控えにするのは、
- * アプリ終了（macOS の ⌘Q・終了メニュー等）と更新の入れ直しだけである。
- * それ以外の閉じ方（最後の1枚を Win/Linux で × や Alt+F4 から閉じる含む）は
- * すべて意図的な1枚閉じで、未保存なら破棄確認を出す。
+ * FILE-05（2026-12-07 方針 B）: 意図的な1枚閉じで未保存なら破棄確認を出す。
+ * 終了相当（確認なし・控えを書く・行を残す）かどうかの正本は Rust の
+ * `window_close_quit_equivalent`（`quit_active` / `quitting` / `update_active` / `updating`）。
+ * このモジュールは同じ式の単体テスト用。
  */
 
 export type WindowCloseIntentInput = {
   applicationQuitting: boolean;
   applicationUpdating: boolean;
+  quitActive: boolean;
+  updateActive: boolean;
 };
 
-/** 終了・更新と同じ控えの扱いにする閉じ方か（未保存確認を出さない側）。 */
+/** Rust `session_quit_equivalent_close` と同じ論理。 */
 export function isQuitEquivalentWindowClose(
   input: WindowCloseIntentInput,
 ): boolean {
-  return input.applicationQuitting || input.applicationUpdating;
+  return (
+    input.applicationQuitting ||
+    input.applicationUpdating ||
+    input.quitActive ||
+    input.updateActive
+  );
 }
 
 export function shouldPromptDiscardBeforeWindowClose(
   isScheduleDirty: boolean,
-  input: WindowCloseIntentInput,
+  quitEquivalent: boolean,
 ): boolean {
   if (!isScheduleDirty) return false;
-  return !isQuitEquivalentWindowClose(input);
+  return !quitEquivalent;
 }

@@ -318,17 +318,30 @@ describe("file save flow", () => {
     expect(flow.commandLog).toContain("delete_schedule_recovery");
   });
 
-  it("quit with dirty path writes recovery without a discard prompt (FILE-05)", async () => {
+  it("pending quit close writes recovery without a discard prompt (FILE-05)", async () => {
     const { flow, ref } = await mountOpenSmoke();
     await setDesignEnd(ref, "2026-04-10");
     flow.setRecoveryCloseAction(null);
+    flow.setQuitActiveSession(true);
     emitAppEvent("application-quit-requested");
     expect(screen.queryByRole("dialog")).toBeNull();
-    flow.setQuittingSession(true);
     await requestWindowClose();
     await waitFor(() => {
       expect(flow.commandLog).toContain("write_schedule_recovery");
     });
+    expect(flow.commandLog).toContain("window_close_quit_equivalent");
+  });
+
+  it("after quit is cancelled a dirty path close prompts again (FILE-05)", async () => {
+    const { flow, ref } = await mountOpenSmoke();
+    await setDesignEnd(ref, "2026-04-10");
+    flow.setQuitActiveSession(true);
+    emitAppEvent("application-quit-requested");
+    flow.setQuitActiveSession(false);
+    emitAppEvent("application-quit-cancelled");
+    await requestWindowClose();
+    await screen.findByRole("dialog");
+    expect(finalizeWindowCloseMock).not.toHaveBeenCalled();
   });
 
   it("update install with dirty path writes recovery without a discard prompt (FILE-05)", async () => {
