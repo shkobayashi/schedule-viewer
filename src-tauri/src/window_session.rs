@@ -1455,7 +1455,7 @@ fn only_sample_main_row(file: &OpenWindowsFile) -> bool {
         && file.windows[0].path.is_none()
 }
 
-fn next_free_schedule_label(file: &OpenWindowsFile) -> Result<String, String> {
+fn next_free_schedule_label(file: &OpenWindowsFile, app_data: &Path) -> Result<String, String> {
     let open_labels: std::collections::HashSet<&str> = file
         .windows
         .iter()
@@ -1464,7 +1464,9 @@ fn next_free_schedule_label(file: &OpenWindowsFile) -> Result<String, String> {
     let mut index = 2;
     loop {
         let label = format!("schedule-{index}");
-        if !open_labels.contains(label.as_str()) {
+        if !open_labels.contains(label.as_str())
+            && !label_has_recovery_file(app_data, &label)?
+        {
             return Ok(label);
         }
         index += 1;
@@ -1510,9 +1512,10 @@ fn move_recovery_draft_to_label(
             .map_err(|e| format!("アプリデータを準備できません: {}", e))?;
     }
     if target != from_path {
-        if !target.exists() {
-            write_utf8_atomic(&target, text)?;
+        if target.exists() {
+            return Err("復旧用の控えの移動先が既にあります。".to_string());
         }
+        write_utf8_atomic(&target, text)?;
         if from_path.exists() {
             fs::remove_file(from_path)
                 .map_err(|e| format!("復旧用の控えを削除できません: {}", e))?;
@@ -1539,6 +1542,18 @@ pub fn label_has_recovery_file(app_data: &Path, label: &str) -> Result<bool, Str
         }
     }
     Ok(false)
+}
+
+/// 新しいスケジュールウィンドウに使えないラベルか（一覧の行または控えファイル）。
+pub fn schedule_window_label_blocked_for_new_open(
+    app_data: &Path,
+    file: &OpenWindowsFile,
+    label: &str,
+) -> Result<bool, String> {
+    Ok(
+        file.windows.iter().any(|entry| entry.label == label)
+            || label_has_recovery_file(app_data, label)?,
+    )
 }
 
 /// 旧い 1 パス 1 ファイルの控えをウィンドウラベルごとの配置へ移す。起動のたびに呼ぶ。
@@ -1589,7 +1604,7 @@ pub fn migrate_recovery_to_per_label_layout(app_data: &Path) -> Result<(), Strin
             {
                 label
             } else {
-                let label = next_free_schedule_label(&file)?;
+                let label = next_free_schedule_label(&file, app_data)?;
                 move_recovery_draft_to_label(app_data, &schedule_path, &label, &text, &flat_path)?;
                 if append_recovery_window_row(&mut file, &label, &schedule_path) {
                     file_dirty = true;
@@ -1614,11 +1629,12 @@ pub fn migrate_recovery_to_per_label_layout(app_data: &Path) -> Result<(), Strin
             .filter(|path| path.is_dir())
             .collect();
         for subdir in subdirs {
-            let label_paths: Vec<PathBuf> = fs::read_dir(&subdir)
+            let mut label_paths: Vec<PathBuf> = fs::read_dir(&subdir)
                 .map_err(|e| format!("復旧用の控えを読めません: {}", e))?
                 .filter_map(|entry| entry.ok().map(|item| item.path()))
                 .filter(|path| path.is_file() && path.extension().is_some_and(|ext| ext == "json"))
                 .collect();
+            label_paths.sort();
             for label_path in label_paths {
                 let Some(label) = label_path
                     .file_stem()
@@ -1646,13 +1662,20 @@ pub fn migrate_recovery_to_per_label_layout(app_data: &Path) -> Result<(), Strin
                     let Some(row) = entry_for_label(&file, &label) else {
                         continue;
                     };
-                    let Some(row_path) = row.path.as_deref() else {
-                        continue;
-                    };
-                    if row_path == draft_path {
-                        continue;
+                    match row.path.as_deref() {
+                        None => {
+                            if label == "main"
+                                && only_sample_main_row(&file)
+                                && append_recovery_window_row(&mut file, "main", &draft_path)
+                            {
+                                file_dirty = true;
+                            }
+                            continue;
+                        }
+                        Some(row_path) if row_path == draft_path => continue,
+                        Some(_) => {}
                     }
-                    let new_label = next_free_schedule_label(&file)?;
+                    let new_label = next_free_schedule_label(&file, app_data)?;
                     move_recovery_draft_to_label(
                         app_data,
                         &draft_path,
@@ -2081,17 +2104,12 @@ pub fn reserve_next_schedule_window_open(
 ) -> Result<String, String> {
     let app_data = crate::app_data_dir(app)?;
     let open_file = read_open_windows(&app_data)?;
-    let reserved_labels: std::collections::HashSet<String> = open_file
-        .windows
-        .iter()
-        .map(|entry| entry.label.clone())
-        .collect();
     reserve_next_schedule_window_open_with_live(
         session,
         |label| {
             app.get_webview_window(label).is_some()
-                || reserved_labels.contains(label)
-                || label_has_recovery_file(&app_data, label).unwrap_or(false)
+                || schedule_window_label_blocked_for_new_open(&app_data, &open_file, label)
+                    .unwrap_or(false)
         },
         path,
         contents,
@@ -3112,37 +3130,155 @@ mod tests {
     }
 
     #[test]
-    fn next_label_skips_a_label_that_still_has_a_draft_file() {
+    fn orphan_main_label_draft_reattaches_sample_main_row() {
         let app_data = tempfile::tempdir().expect("temp dir");
         let schedule = "/tmp/plan.json";
-        let draft = r#"{"path":"/tmp/plan.json","baselineJson":"b","documentJson":"blocked"}"#;
+        let draft =
+            r#"{"path":"/tmp/plan.json","baselineJson":"b","documentJson":"main-orphan"}"#;
         write_open_windows(
             app_data.path(),
             &OpenWindowsFile {
                 focused_label: "main".to_string(),
                 display_migrated: None,
-                windows: vec![
-                    OpenWindowEntry::shell("main".to_string(), None, None, true),
-                    OpenWindowEntry::shell(
-                        "schedule-2".to_string(),
-                        Some("/tmp/other.json".to_string()),
-                        None,
-                        false,
-                    ),
-                ],
+                windows: vec![OpenWindowEntry::shell(
+                    "main".to_string(),
+                    None,
+                    None,
+                    true,
+                )],
             },
         )
         .expect("open windows");
+        write_recovery_for_label(app_data.path(), schedule, "main", draft).expect("draft");
+
+        migrate_recovery_to_per_label_layout(app_data.path()).expect("migrate");
+        let open = read_open_windows(app_data.path()).expect("open windows");
+        assert_eq!(open.windows.len(), 1);
+        let main = entry_for_label(&open, "main").expect("main row");
+        assert_eq!(main.path.as_deref(), Some(schedule));
+        assert!(!main.sample);
+        assert_eq!(
+            read_recovery_for_label(app_data.path(), schedule, "main")
+                .expect("read main draft")
+                .as_deref(),
+            Some(draft),
+        );
+    }
+
+    #[test]
+    fn move_recovery_draft_to_label_does_not_remove_source_when_target_exists() {
+        let app_data = tempfile::tempdir().expect("temp dir");
+        let plan = "/tmp/plan.json";
+        let kept = r#"{"path":"/tmp/plan.json","baselineJson":"b","documentJson":"schedule-3-kept"}"#;
+        let incoming = r#"{"path":"/tmp/plan.json","baselineJson":"b","documentJson":"plan-edits"}"#;
+        write_recovery_for_label(app_data.path(), plan, "schedule-3", kept).expect("target draft");
+        let from = recovery_path_for_label(app_data.path(), plan, "schedule-2").expect("from path");
+        if let Some(parent) = from.parent() {
+            std::fs::create_dir_all(parent).expect("parent");
+        }
+        write_utf8_atomic(&from, incoming).expect("source draft");
+
+        let result = move_recovery_draft_to_label(
+            app_data.path(),
+            plan,
+            "schedule-3",
+            incoming,
+            &from,
+        );
+        assert!(result.is_err(), "occupied target must not accept overwrite");
+        assert!(from.is_file(), "source draft must remain when target is taken");
+        assert_eq!(
+            read_recovery_for_label(app_data.path(), plan, "schedule-3")
+                .expect("target unchanged")
+                .as_deref(),
+            Some(kept),
+        );
+    }
+
+    #[test]
+    fn collision_rename_keeps_existing_draft_when_target_label_occupied() {
+        let app_data = tempfile::tempdir().expect("temp dir");
+        let plan = "/tmp/plan.json";
+        let other = "/tmp/other.json";
+        let plan_draft =
+            r#"{"path":"/tmp/plan.json","baselineJson":"b","documentJson":"plan-edits"}"#;
+        let schedule_3_draft = r#"{"path":"/tmp/plan.json","baselineJson":"b","documentJson":"schedule-3-kept"}"#;
+        write_open_windows(
+            app_data.path(),
+            &OpenWindowsFile {
+                focused_label: "schedule-2".to_string(),
+                display_migrated: None,
+                windows: vec![OpenWindowEntry::shell(
+                    "schedule-2".to_string(),
+                    Some(other.to_string()),
+                    None,
+                    false,
+                )],
+            },
+        )
+        .expect("open windows");
+        write_recovery_for_label(app_data.path(), plan, "schedule-3", schedule_3_draft)
+            .expect("schedule-3 draft");
+        write_recovery_for_label(app_data.path(), plan, "schedule-2", plan_draft)
+            .expect("collision draft");
+
+        migrate_recovery_to_per_label_layout(app_data.path()).expect("migrate");
+        assert_eq!(
+            read_recovery_for_label(app_data.path(), plan, "schedule-3")
+                .expect("schedule-3 kept")
+                .as_deref(),
+            Some(schedule_3_draft),
+        );
+        assert!(
+            read_recovery_for_label(app_data.path(), plan, "schedule-2")
+                .expect("schedule-2 plan draft removed")
+                .is_none()
+        );
+        assert_eq!(
+            read_recovery_for_label(app_data.path(), plan, "schedule-4")
+                .expect("renamed plan draft")
+                .as_deref(),
+            Some(plan_draft),
+        );
+        let open = read_open_windows(app_data.path()).expect("open windows");
+        assert!(
+            open
+                .windows
+                .iter()
+                .any(|entry| entry.label == "schedule-3" && entry.path.as_deref() == Some(plan)),
+        );
+        assert!(
+            open
+                .windows
+                .iter()
+                .any(|entry| entry.label == "schedule-4" && entry.path.as_deref() == Some(plan)),
+        );
+    }
+
+    #[test]
+    fn next_label_skips_a_label_that_still_has_a_draft_file() {
+        let app_data = tempfile::tempdir().expect("temp dir");
+        let schedule = "/tmp/plan.json";
+        let draft = r#"{"path":"/tmp/plan.json","baselineJson":"b","documentJson":"blocked"}"#;
+        let open_file = OpenWindowsFile {
+            focused_label: "main".to_string(),
+            display_migrated: None,
+            windows: vec![OpenWindowEntry::shell(
+                "main".to_string(),
+                None,
+                None,
+                true,
+            )],
+        };
+        write_open_windows(app_data.path(), &open_file).expect("open windows");
         write_recovery_for_label(app_data.path(), schedule, "schedule-2", draft).expect("draft");
         let mut session = WindowSessionState::default();
         let app_data_path = app_data.path();
         let label = reserve_next_schedule_window_open_with_live(
             &mut session,
             |candidate| {
-                read_open_windows(app_data_path)
-                    .ok()
-                    .is_some_and(|file| file.windows.iter().any(|entry| entry.label == candidate))
-                    || label_has_recovery_file(app_data_path, candidate).unwrap_or(false)
+                schedule_window_label_blocked_for_new_open(app_data_path, &open_file, candidate)
+                    .expect("blocked")
             },
             schedule.to_string(),
             "{}".to_string(),
