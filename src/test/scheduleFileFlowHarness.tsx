@@ -60,12 +60,13 @@ export type ScheduleFileFlowHandle = {
 
 type ScheduleFileFlowHarnessProps = {
   initialDocument: ScheduleDocument;
+  getWorkspacePath?: () => string | null;
 };
 
 export const ScheduleFileFlowHarness = forwardRef<
   ScheduleFileFlowHandle,
   ScheduleFileFlowHarnessProps
->(function ScheduleFileFlowHarness({ initialDocument }, ref) {
+>(function ScheduleFileFlowHarness({ initialDocument, getWorkspacePath }, ref) {
   const members = useMemo(() => loadRegressionMembers(), []);
   const blockDocumentEditsRef = useRef(false);
   const applyMergedDocumentRef = useRef<
@@ -170,6 +171,7 @@ export const ScheduleFileFlowHarness = forwardRef<
     sidebarReorderDragging: false,
     getCanonicalJson: schedule.getCanonicalJson,
     getDocumentTitle: schedule.getDocumentTitle,
+    getWorkspacePath,
   });
 
   applyMergedDocumentRef.current = schedule.applyMergedDocument;

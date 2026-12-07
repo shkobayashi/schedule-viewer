@@ -42,7 +42,10 @@ import {
   shouldResetFileBoundViewOnSavePathChange,
 } from "../model/fileBoundViewCarryOver";
 import type { ScheduleFilterViewState } from "../model/scheduleFilterPersistence";
-import { shouldReloadWorkspaceBindingOnWindowFocus } from "../model/workspaceReloadOnWindowFocus";
+import {
+  shouldFlushDeferredWorkspaceFocusReload,
+  workspaceFocusReloadOnFocus,
+} from "../model/workspaceReloadOnWindowFocus";
 import { useSchedulePeerNotice } from "./useSchedulePeerNotice";
 import { finalizeWindowClose } from "./useWindowSession";
 import { listen } from "@tauri-apps/api/event";
@@ -992,6 +995,7 @@ export function useScheduleFile({
 
   const handleWorkspaceBindingReloadRef = useRef(handleWorkspaceBindingReload);
   handleWorkspaceBindingReloadRef.current = handleWorkspaceBindingReload;
+  const pendingWorkspaceFocusReloadRef = useRef(false);
 
   const peerNotice = useSchedulePeerNotice({
     filePath,
@@ -1008,17 +1012,32 @@ export function useScheduleFile({
         );
       });
       const workspacePath = getWorkspacePathRef.current?.() ?? null;
-      if (
-        shouldReloadWorkspaceBindingOnWindowFocus(
-          startupSettledRef.current,
-          workspacePath,
-        )
-      ) {
+      const outcome = workspaceFocusReloadOnFocus({
+        startupSettled: startupSettledRef.current,
+        workspacePath,
+      });
+      pendingWorkspaceFocusReloadRef.current = outcome.pendingDeferred;
+      if (outcome.reloadNow && workspacePath) {
         void handleWorkspaceBindingReloadRef.current(workspacePath);
       }
     },
   });
   notifyPeersRef.current = peerNotice.notifyPeers;
+
+  useEffect(() => {
+    if (!startupSettled) return;
+    const workspacePath = getWorkspacePathRef.current?.() ?? null;
+    if (
+      !shouldFlushDeferredWorkspaceFocusReload(
+        pendingWorkspaceFocusReloadRef.current,
+        workspacePath,
+      )
+    ) {
+      return;
+    }
+    pendingWorkspaceFocusReloadRef.current = false;
+    void handleWorkspaceBindingReloadRef.current(workspacePath);
+  }, [startupSettled]);
 
   const writeRecoveryDraftNowRef = useRef(writeRecoveryDraftNow);
   writeRecoveryDraftNowRef.current = writeRecoveryDraftNow;
