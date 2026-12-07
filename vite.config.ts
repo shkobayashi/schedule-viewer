@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
+import { devOptimizeDeps } from "./scripts/viteOptimizeDeps.mjs";
 // @ts-expect-error type error without @types/node package
 import process from "node:process";
 
@@ -25,6 +26,7 @@ export default defineConfig(({ mode }) => ({
     ),
   },
   plugins: [react()],
+  optimizeDeps: mode === "manual-screenshot" ? undefined : devOptimizeDeps,
   resolve:
     mode === "manual-screenshot"
       ? {
