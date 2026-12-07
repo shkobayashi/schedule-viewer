@@ -52,6 +52,8 @@ const closeRequestedHandler = vi.hoisted(() => ({
 
 const finalizeWindowCloseMock = vi.hoisted(() => vi.fn(async () => {}));
 
+const destroyWindowMock = vi.hoisted(() => vi.fn(async () => {}));
+
 vi.mock("@tauri-apps/api/core", () => ({
   isTauri: () => true,
   invoke,
@@ -69,6 +71,7 @@ vi.mock("@tauri-apps/api/window", () => ({
     },
     onDragDropEvent: () => Promise.resolve(() => {}),
     close: vi.fn(),
+    destroy: destroyWindowMock,
     onFocusChanged: () => Promise.resolve(() => {}),
   }),
 }));
@@ -96,7 +99,15 @@ function emitRecoveryOnClose(flow: FileSaveFlowInvoke) {
 async function requestWindowClose() {
   const event = { preventDefault: vi.fn() };
   await closeRequestedHandler.current?.(event);
+  if (event.preventDefault.mock.calls.length === 0) {
+    await destroyWindowMock();
+  }
   return event;
+}
+
+function windowCloseProbeCallCount(flow: FileSaveFlowInvoke): number {
+  return flow.commandLog.filter((c) => c === "window_close_quit_equivalent")
+    .length;
 }
 
 function emitAppEvent(event: string) {
@@ -210,6 +221,7 @@ describe("file save flow", () => {
     eventHandlers.clear();
     closeRequestedHandler.current = null;
     finalizeWindowCloseMock.mockClear();
+    destroyWindowMock.mockClear();
   });
 
   afterEach(() => {
@@ -353,6 +365,135 @@ describe("file save flow", () => {
       expect(flow.commandLog).toContain("write_schedule_recovery");
     });
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("dirty path close retries probe then opens discard when probe rejected once (FILE-05)", async () => {
+    const { flow, ref } = await mountOpenSmoke();
+    await setDesignEnd(ref, "2026-04-10");
+    flow.setWindowCloseProbe({ kind: "rejectThen", rejectCount: 1, result: false });
+    const event = await requestWindowClose();
+    await screen.findByRole("dialog");
+    expect(event.preventDefault).toHaveBeenCalled();
+    expect(destroyWindowMock).not.toHaveBeenCalled();
+  });
+
+  it("dirty path close destroys after probe rejects forever without timers (FILE-05)", async () => {
+    const { flow, ref } = await mountOpenSmoke();
+    await setDesignEnd(ref, "2026-04-10");
+    flow.setWindowCloseProbe({ kind: "rejectForever" });
+    await requestWindowClose();
+    expect(windowCloseProbeCallCount(flow)).toBe(3);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(destroyWindowMock).toHaveBeenCalled();
+  });
+
+  it(
+    "dirty path close destroys after probe hangs through three timeouts (FILE-05)",
+    async () => {
+    const { flow, ref } = await mountOpenSmoke();
+    await setDesignEnd(ref, "2026-04-10");
+    vi.useFakeTimers();
+    try {
+      vi.clearAllTimers();
+      flow.setWindowCloseProbe({ kind: "hang" });
+      const event = { preventDefault: vi.fn() };
+      const closePromise = closeRequestedHandler.current?.(event);
+      await vi.advanceTimersByTimeAsync(1199);
+      expect(screen.queryByRole("dialog")).toBeNull();
+      let settled = false;
+      void closePromise?.then(() => {
+        settled = true;
+      });
+      await Promise.resolve();
+      expect(settled).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      await closePromise;
+      expect(event.preventDefault).not.toHaveBeenCalled();
+      if (event.preventDefault.mock.calls.length === 0) {
+        await destroyWindowMock();
+      }
+      expect(destroyWindowMock).toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  },
+    10_000,
+  );
+
+  it("clean path close destroys after probe rejects forever without finalize (FILE-05)", async () => {
+    const { flow } = await mountOpenSmoke();
+    flow.setWindowCloseProbe({ kind: "rejectForever" });
+    await requestWindowClose();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(finalizeWindowCloseMock).not.toHaveBeenCalled();
+    expect(destroyWindowMock).toHaveBeenCalled();
+  });
+
+  it("second close while probe is pending prevents default once and probes once (FILE-05)", async () => {
+    const { flow, ref } = await mountOpenSmoke();
+    await setDesignEnd(ref, "2026-04-10");
+    flow.setWindowCloseProbe({ kind: "hangUntilRelease" });
+    const event1 = { preventDefault: vi.fn() };
+    const first = closeRequestedHandler.current?.(event1);
+    const event2 = { preventDefault: vi.fn() };
+    void closeRequestedHandler.current?.(event2);
+    expect(event2.preventDefault).toHaveBeenCalled();
+    expect(windowCloseProbeCallCount(flow)).toBe(1);
+    flow.releaseWindowCloseProbe(false);
+    await first;
+    await screen.findByRole("dialog");
+    expect(screen.getAllByRole("dialog").length).toBe(1);
+  });
+
+  it(
+    "clean path close destroys when recovery_close_action hangs (FILE-05)",
+    async () => {
+      const { flow } = await mountOpenSmoke();
+      vi.useFakeTimers();
+      try {
+        vi.clearAllTimers();
+        flow.setWindowCloseProbe({ kind: "rejectThen", rejectCount: 0, result: false });
+        flow.setHangCommand("recovery_close_action");
+        const event = { preventDefault: vi.fn() };
+        const closePromise = closeRequestedHandler.current?.(event);
+        await vi.advanceTimersByTimeAsync(0);
+        expect(event.preventDefault).toHaveBeenCalled();
+        await vi.advanceTimersByTimeAsync(999);
+        let settled = false;
+        void closePromise?.then(() => {
+          settled = true;
+        });
+        await Promise.resolve();
+        expect(settled).toBe(false);
+        await vi.advanceTimersByTimeAsync(1);
+        await closePromise;
+        expect(destroyWindowMock).toHaveBeenCalled();
+        expect(screen.queryByRole("dialog")).toBeNull();
+      } finally {
+        vi.useRealTimers();
+      }
+    },
+    10_000,
+  );
+
+  it("dirty path discard destroys when delete_schedule_recovery hangs (FILE-05)", async () => {
+    const { flow, ref } = await mountOpenSmoke();
+    await setDesignEnd(ref, "2026-04-10");
+    flow.setHangCommand("delete_schedule_recovery");
+    await requestWindowClose();
+    const dialog = await screen.findByRole("dialog");
+    const discardButtons = within(dialog).getAllByRole("button", {
+      name: "閉じる",
+    });
+    vi.useFakeTimers();
+    try {
+      vi.clearAllTimers();
+      fireEvent.click(discardButtons[discardButtons.length - 1]!);
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(destroyWindowMock).toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("clean path window closes without a discard prompt (FILE-05)", async () => {

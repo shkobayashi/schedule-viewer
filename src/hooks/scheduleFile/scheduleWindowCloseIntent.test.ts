@@ -1,7 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  CLOSE_PROBE_ATTEMPT_MS,
   isQuitEquivalentWindowClose,
+  readQuitEquivalentWithRetry,
   shouldPromptDiscardBeforeWindowClose,
+  withTimeout,
   type WindowCloseIntentInput,
 } from "./scheduleWindowCloseIntent";
 
@@ -47,5 +50,43 @@ describe("shouldPromptDiscardBeforeWindowClose", () => {
 
   it("does not prompt when quit-equivalent", () => {
     expect(shouldPromptDiscardBeforeWindowClose(true, true)).toBe(false);
+  });
+});
+
+describe("window close probe helpers", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("readQuitEquivalentWithRetry succeeds after one rejection", async () => {
+    let calls = 0;
+    const result = await readQuitEquivalentWithRetry(async () => {
+      calls += 1;
+      if (calls === 1) throw new Error("fail");
+      return false;
+    });
+    expect(result).toBe(false);
+    expect(calls).toBe(2);
+  });
+
+  it("readQuitEquivalentWithRetry throws after three fast rejections", async () => {
+    let calls = 0;
+    await expect(
+      readQuitEquivalentWithRetry(async () => {
+        calls += 1;
+        throw new Error("fail");
+      }),
+    ).rejects.toThrow();
+    expect(calls).toBe(3);
+  });
+
+  it("withTimeout rejects a hang at CLOSE_PROBE_ATTEMPT_MS", async () => {
+    vi.useFakeTimers();
+    const work = new Promise<boolean>(() => {});
+    const rejection = expect(
+      withTimeout(work, CLOSE_PROBE_ATTEMPT_MS),
+    ).rejects.toThrow();
+    await vi.advanceTimersByTimeAsync(CLOSE_PROBE_ATTEMPT_MS);
+    await rejection;
   });
 });

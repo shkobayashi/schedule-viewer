@@ -37,6 +37,16 @@ export type FileSaveFlowInvoke = ScheduleFileFlowInvoke & {
   ) => void;
   clearLastSchedulePathCalls: number;
   setDiskOutOfSync: (value: boolean) => void;
+  setWindowCloseProbe: (
+    mode:
+      | { kind: "session" }
+      | { kind: "rejectThen"; rejectCount: number; result: boolean }
+      | { kind: "rejectForever" }
+      | { kind: "hang" }
+      | { kind: "hangUntilRelease" },
+  ) => void;
+  setHangCommand: (command: string | null) => void;
+  releaseWindowCloseProbe: (result: boolean) => void;
 };
 
 export function createFileSaveFlowInvoke(
@@ -64,6 +74,15 @@ export function createFileSaveFlowInvoke(
   let openSchedulePick: { path: string; contents: string } | null = null;
   let clearLastPathCalls = 0;
   let diskOutOfSync = false;
+  let windowCloseProbeMode:
+    | { kind: "session" }
+    | { kind: "rejectThen"; rejectCount: number; result: boolean }
+    | { kind: "rejectForever" }
+    | { kind: "hang" }
+    | { kind: "hangUntilRelease" } = { kind: "session" };
+  let windowCloseProbeRejectRemaining = 0;
+  let hangCommand: string | null = null;
+  const probeHangWaiters: Array<(value: boolean) => void> = [];
 
   const seedCanonical = documentToJsonString(document);
   diskStore.set(FLOW_SCHEDULE_PATH, seedCanonical);
@@ -82,6 +101,9 @@ export function createFileSaveFlowInvoke(
 
   const invoke = vi.fn<ScheduleFileTauriInvoke>(async (command, args) => {
     commandLog.push(command);
+    if (hangCommand === command) {
+      return await new Promise(() => {});
+    }
     switch (command) {
       case "save_schedule_file": {
         const saveAs = Boolean(args?.saveAs);
@@ -158,7 +180,25 @@ export function createFileSaveFlowInvoke(
           error: null,
         };
       case "window_close_quit_equivalent":
-        return sessionQuitEquivalent();
+        switch (windowCloseProbeMode.kind) {
+          case "hang":
+            return await new Promise(() => {});
+          case "hangUntilRelease":
+            return await new Promise<boolean>((resolve) => {
+              probeHangWaiters.push(resolve);
+            });
+          case "rejectForever":
+            throw new Error("window_close_quit_equivalent rejected");
+          case "rejectThen": {
+            if (windowCloseProbeRejectRemaining > 0) {
+              windowCloseProbeRejectRemaining -= 1;
+              throw new Error("window_close_quit_equivalent rejected");
+            }
+            return windowCloseProbeMode.result;
+          }
+          default:
+            return sessionQuitEquivalent();
+        }
       case "recovery_live_action": {
         const dirty = Boolean(args?.dirty);
         return dirty ? "write" : "delete";
@@ -252,6 +292,19 @@ export function createFileSaveFlowInvoke(
     },
     setDiskOutOfSync(value: boolean) {
       diskOutOfSync = value;
+    },
+    setWindowCloseProbe(mode) {
+      windowCloseProbeMode = mode;
+      if (mode.kind === "rejectThen") {
+        windowCloseProbeRejectRemaining = mode.rejectCount;
+      }
+    },
+    setHangCommand(command: string | null) {
+      hangCommand = command;
+    },
+    releaseWindowCloseProbe(result: boolean) {
+      const resolve = probeHangWaiters.shift();
+      resolve?.(result);
     },
   };
 }

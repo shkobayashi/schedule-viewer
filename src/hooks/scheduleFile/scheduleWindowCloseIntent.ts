@@ -31,3 +31,61 @@ export function shouldPromptDiscardBeforeWindowClose(
   if (!isScheduleDirty) return false;
   return !quitEquivalent;
 }
+
+export const CLOSE_PROBE_ATTEMPTS = 3;
+export const CLOSE_PROBE_ATTEMPT_MS = 400;
+export const CLOSE_CHAIN_BUDGET_MS = 1000;
+
+export function withTimeout<T>(
+  work: Promise<T> | (() => Promise<T>),
+  ms: number,
+): Promise<T> {
+  const promise = typeof work === "function" ? work() : work;
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(new Error("timeout"));
+    }, ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error: unknown) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
+}
+
+export async function readQuitEquivalentWithRetry(
+  read: () => Promise<boolean>,
+): Promise<boolean> {
+  for (let attempt = 0; attempt < CLOSE_PROBE_ATTEMPTS; attempt++) {
+    try {
+      return await withTimeout(read(), CLOSE_PROBE_ATTEMPT_MS);
+    } catch {
+      // next attempt immediately
+    }
+  }
+  throw new Error("window_close_quit_equivalent failed");
+}
+
+export async function runWithinBudget(
+  steps: ReadonlyArray<() => Promise<void>>,
+  budgetMs: number,
+): Promise<boolean> {
+  const deadline = Date.now() + budgetMs;
+  for (const step of steps) {
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) {
+      return false;
+    }
+    try {
+      await withTimeout(step(), remaining);
+    } catch {
+      return false;
+    }
+  }
+  return true;
+}
