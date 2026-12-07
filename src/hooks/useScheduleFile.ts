@@ -1336,80 +1336,50 @@ export function useScheduleFile({
     setClosePromptForUpdate(false);
     closePromptForQuitRef.current = false;
     void (async () => {
-      try {
-        await clearLastSchedulePathViaTauri();
-      } catch (error) {
-        setErrorMessageText(
-          errorMessage(error, "前回のファイルの記録を削除できませんでした。"),
-        );
-        if (forQuit) {
-          applicationQuitRef.current = false;
-          void cancelApplicationQuitViaTauri();
-        }
-        if (forUpdate) {
-          updatePrepareResolverRef.current?.(false);
-          updatePrepareResolverRef.current = null;
-          void cancelApplicationUpdateViaTauri();
-        }
-        return;
-      }
+      const steps: Array<() => Promise<void>> = [
+        async () => {
+          await clearLastSchedulePathViaTauri();
+        },
+      ];
       if (forUpdate) {
-        updatePrepareResolverRef.current?.(true);
-        updatePrepareResolverRef.current = null;
-        return;
-      }
-      if (forQuit) {
-        quitDiscardedRef.current = true;
-        const ok = await runWithinBudget(
-          [async () => acceptApplicationQuitViaTauri()],
-          CLOSE_CHAIN_BUDGET_MS,
-        );
-        if (!ok) {
-          allowCloseRef.current = true;
-          await forceDestroyWindowCap();
-        }
-        return;
-      }
-      if (filePathRef.current) {
-        const ok = await runWithinBudget(
-          [
-            async () => {
-              await clearRecoveryDraftRef.current();
-            },
-            async () => {
-              await flushFilterOnCloseRef.current();
-            },
-            async () => {
-              await flushWindowUiOnCloseRef.current();
-            },
-            async () => {
-              allowCloseRef.current = true;
-              await onWindowCloseDisplayPersistRef.current?.({
-                quitting: false,
-              });
-              await finalizeWindowClose();
-            },
-          ],
-          CLOSE_CHAIN_BUDGET_MS,
-        );
-        if (!ok) {
-          allowCloseRef.current = true;
-          await forceDestroyWindowCap();
-        }
-        return;
-      }
-      const ok = await runWithinBudget(
-        [
+        steps.push(async () => {
+          updatePrepareResolverRef.current?.(true);
+          updatePrepareResolverRef.current = null;
+        });
+      } else if (forQuit) {
+        steps.push(async () => {
+          quitDiscardedRef.current = true;
+          await acceptApplicationQuitViaTauri();
+        });
+      } else if (filePathRef.current) {
+        steps.push(
+          async () => {
+            await clearRecoveryDraftRef.current();
+          },
+          async () => {
+            await flushFilterOnCloseRef.current();
+          },
+          async () => {
+            await flushWindowUiOnCloseRef.current();
+          },
           async () => {
             allowCloseRef.current = true;
             await onWindowCloseDisplayPersistRef.current?.({
-              quitting: applicationQuitRef.current,
+              quitting: false,
             });
             await finalizeWindowClose();
           },
-        ],
-        CLOSE_CHAIN_BUDGET_MS,
-      );
+        );
+      } else {
+        steps.push(async () => {
+          allowCloseRef.current = true;
+          await onWindowCloseDisplayPersistRef.current?.({
+            quitting: applicationQuitRef.current,
+          });
+          await finalizeWindowClose();
+        });
+      }
+      const ok = await runWithinBudget(steps, CLOSE_CHAIN_BUDGET_MS);
       if (!ok) {
         allowCloseRef.current = true;
         await forceDestroyWindowCap();

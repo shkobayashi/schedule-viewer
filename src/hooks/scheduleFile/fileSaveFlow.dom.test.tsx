@@ -476,6 +476,26 @@ describe("file save flow", () => {
     10_000,
   );
 
+  it("dirty path discard destroys when clear_last_schedule_path hangs (FILE-05)", async () => {
+    const { flow, ref } = await mountOpenSmoke();
+    await setDesignEnd(ref, "2026-04-10");
+    await requestWindowClose();
+    const dialog = await screen.findByRole("dialog");
+    const discardButtons = within(dialog).getAllByRole("button", {
+      name: "閉じる",
+    });
+    flow.setHangCommand("clear_last_schedule_path");
+    vi.useFakeTimers();
+    try {
+      vi.clearAllTimers();
+      fireEvent.click(discardButtons[discardButtons.length - 1]!);
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(destroyWindowMock).toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("dirty path discard destroys when delete_schedule_recovery hangs (FILE-05)", async () => {
     const { flow, ref } = await mountOpenSmoke();
     await setDesignEnd(ref, "2026-04-10");
