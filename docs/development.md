@@ -177,7 +177,7 @@ npm run tauri dev
 
 ### 組み込みサンプルに戻す（開発・手動確認）
 
-アプリに「サンプルへ戻る」操作は無い。別ファイルを開いたあと、次の起動から組み込みサンプルを出したいときは、アプリデータの `open-windows.json` を消す。実データで行うと、開いていたウィンドウの一覧は元に戻せない。`schedule-recovery/` を消したときは、未保存の控えも戻せない。
+アプリに「サンプルへ戻る」操作は無い。別ファイルを開いたあと、次の起動から組み込みサンプルだけを出したいときは、アプリデータの `open-windows.json` と `schedule-recovery/` の両方を消すか、開発ビルドでは `npm run tauri:dev:fresh` を使う。`open-windows.json` だけ消すと、読める未保存の控えごとにウィンドウが足される。実データで行うと、開いていたウィンドウの一覧は元に戻せない。`schedule-recovery/` を消したときは、未保存の控えも戻せない。
 
 **注意** 次の手順は、アプリデータだけを触る。プロジェクトフォルダやホームにあるスケジュール JSON 本体は削除しない。
 
@@ -190,10 +190,10 @@ npm run tauri dev
 **配布版・開発版で共通**
 
 1. アプリを終了する（ウィンドウを閉じるだけでは不十分なときがある。macOS ではメニューから終了する）。
-2. 上のフォルダの `open-windows.json` を削除する。
+2. 上のフォルダの `open-windows.json` を削除する。サンプルだけに戻すときは、同じフォルダの `schedule-recovery/` も削除する（または開発ビルドでは手順 3 の `npm run tauri:dev:fresh` でまとめて消す）。
 3. 次回起動する。
 
-起動時に `open-windows.json` が無いと、サンプルを表示したウィンドウを 1 つ開く（`read_open_windows`）。そのあと、古い `last-schedule.json` や `schedule-recovery.json` が同じフォルダに残っていれば、一度だけ移行して `open-windows.json` を作り直す（`migrate_legacy_session`）。通常はすでに移行済みなので、手順 2 のあとは次の起動でサンプルになる。
+起動時に `open-windows.json` が無いと、サンプルを表示したウィンドウを 1 つ開く（`read_open_windows`）。そのあと、古い `last-schedule.json` や `schedule-recovery.json` が同じフォルダに残っていれば、一度だけ移行して `open-windows.json` を作り直す（`migrate_legacy_session`）。`schedule-recovery/` に読める控えだけが残っているときは、移行で行を足してそのウィンドウも開くので、手順 2 だけではサンプルに戻らない。サンプル起動に戻すには控えも消す。
 
 **ほかのファイルとの関係**
 
@@ -201,7 +201,7 @@ npm run tauri dev
 | --- | --- |
 | `schedule-recovery/`（未保存控え） | `open-windows.json` だけ消したあとも残る。次回起動では読める控えごとにウィンドウを開き直す。控えごと捨てるときは `schedule-recovery/` も削除するか、`npm run tauri:dev:fresh` を使う（**消すと未保存の控えは戻せない**）。 |
 | `schedule-filters/`（絞り込み・折りたたみの記録） | 残る。サンプル起動では使わない。記録どおりのパスを起動復旧か「開く」で載せたときだけ戻す。 |
-| `recent-files.json`（最近開いたファイル） | 残る。☰ の履歴だけが古いまま。次回に何を開くかは `open-windows.json` だけが決める。 |
+| `recent-files.json`（最近開いたファイル） | 残る。☰ の履歴だけが古いまま。次回に開くウィンドウは `open-windows.json` と、読める `schedule-recovery/` の控えが足す行が決める。 |
 
 **開発ビルドだけ** 初回起動に近い状態にまとめて戻すときは、次の「初回起動と同じ状態で Tauri を起動する」の `npm run tauri:dev:fresh` を使う。`open-windows.json` に加えて `recent-files.json`、控え、絞り込み、設定の取り込みコピーなども消える。
 

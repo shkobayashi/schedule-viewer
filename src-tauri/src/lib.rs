@@ -3657,8 +3657,8 @@ pub fn run() {
                         .unwrap_or(false);
                     let remaining = app.webview_windows().len();
                     if let Ok(app_data) = app_data_dir(app) {
-                        let recovery_present =
-                            label_has_recovery_file(&app_data, &label).unwrap_or(false);
+                        let recovery_present = label_has_recovery_file(&app_data, &label)
+                            .unwrap_or(true);
                         if should_remove_open_window_label_after_destroy(
                             quit_equivalent,
                             remaining,
