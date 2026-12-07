@@ -74,6 +74,7 @@ use window_session::{
     note_main_thread, note_window_focus, read_open_windows, update_open_windows_file,
     migrate_recovery_to_per_label_layout, read_filter_for_window_label,
     read_recovery_for_label, recovery_close_persist, recovery_live_persist,
+    is_quit_equivalent_window_close,
     recovery_owner_label, remove_window_label,
     should_remove_open_window_label_after_destroy, set_focused_label, sha256_hex,
     startup_focus_hold_blocks,
@@ -2267,8 +2268,12 @@ fn recovery_close_action(
         return Ok(window_session::RecoveryPersist::Skip.as_str().to_string());
     };
     let others = other_windows_with_path(&states_guard, &label, &path);
+    let quit_equivalent = is_quit_equivalent_window_close(
+        session_guard.quitting,
+        session_guard.updating,
+    );
     Ok(
-        recovery_close_persist(others, dirty, session_guard.quitting, session_guard.updating)
+        recovery_close_persist(others, dirty, quit_equivalent)
             .as_str()
             .to_string(),
     )
@@ -2710,7 +2715,7 @@ fn unregister_window_session(
     let label = window_label(&window);
     let app_data = app_data_dir(&app)?;
     let window_count = app.webview_windows().len();
-    let (quitting, path, was_owner) = {
+    let (quitting, updating, path, was_owner) = {
         let session_guard = session.lock().expect("window session");
         let states_guard = states.lock().expect("schedule file states");
         let path = states_guard
@@ -2721,9 +2726,15 @@ fn unregister_window_session(
         let was_owner = path.as_ref().is_some_and(|open| {
             caller_is_recovery_owner(&session_guard, &states_guard, &label, open)
         });
-        (session_guard.quitting, path, was_owner)
+        (
+            session_guard.quitting,
+            session_guard.updating,
+            path,
+            was_owner,
+        )
     };
-    if !quitting {
+    let quit_equivalent = is_quit_equivalent_window_close(quitting, updating);
+    if !quit_equivalent {
         remove_window_label(&app_data, &label)?;
     }
     {
@@ -2735,7 +2746,7 @@ fn unregister_window_session(
         states_guard.by_label.remove(&label);
     }
     try_finalize_startup_update_check(&app, session.inner());
-    if quitting || window_count <= 1 || !was_owner {
+    if quit_equivalent || window_count <= 1 || !was_owner {
         return Ok(());
     }
     let Some(path) = path else {
@@ -3635,13 +3646,21 @@ pub fn run() {
                         state.forget_listener(&label);
                         state.bump_generation(&label);
                     }
-                    let quitting = app
+                    let (quitting, updating) = app
                         .try_state::<Mutex<WindowSessionState>>()
-                        .map(|session| session.lock().expect("window session").quitting)
-                        .unwrap_or(false);
+                        .map(|session| {
+                            let guard = session.lock().expect("window session");
+                            (guard.quitting, guard.updating)
+                        })
+                        .unwrap_or((false, false));
                     let remaining = app.webview_windows().len();
+                    let quit_equivalent =
+                        is_quit_equivalent_window_close(quitting, updating);
                     if let Ok(app_data) = app_data_dir(app) {
-                        if should_remove_open_window_label_after_destroy(quitting, remaining) {
+                        if should_remove_open_window_label_after_destroy(
+                            quit_equivalent,
+                            remaining,
+                        ) {
                             let _ = remove_window_label(&app_data, &label);
                         }
                     }

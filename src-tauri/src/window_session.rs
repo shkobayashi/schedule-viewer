@@ -548,19 +548,23 @@ pub fn recovery_live_persist(dirty: bool) -> RecoveryPersist {
     }
 }
 
+/// FILE-05（2026-12-07 方針 B）: `scheduleWindowCloseIntent.ts` の `isQuitEquivalentWindowClose` と同じ意味。
+pub fn is_quit_equivalent_window_close(
+    application_quitting: bool,
+    application_updating: bool,
+) -> bool {
+    application_quitting || application_updating
+}
+
 pub fn recovery_close_persist(
-    other_windows: usize,
+    _other_windows: usize,
     dirty: bool,
-    quitting: bool,
-    updating: bool,
+    quit_equivalent: bool,
 ) -> RecoveryPersist {
-    if quitting || updating {
+    if quit_equivalent {
         return recovery_live_persist(dirty);
     }
-    if other_windows > 0 {
-        return RecoveryPersist::Delete;
-    }
-    recovery_live_persist(dirty)
+    RecoveryPersist::Delete
 }
 
 pub(crate) fn sha256_hex(bytes: &[u8]) -> String {
@@ -2694,6 +2698,13 @@ mod tests {
     }
 
     #[test]
+    fn quit_equivalent_close_matches_quitting_and_update_paths() {
+        assert!(is_quit_equivalent_window_close(true, false));
+        assert!(is_quit_equivalent_window_close(false, true));
+        assert!(!is_quit_equivalent_window_close(false, false));
+    }
+
+    #[test]
     fn build_mcp_open_windows_orders_live_and_sets_front() {
         let file = OpenWindowsFile {
             focused_label: "schedule-2".to_string(),
@@ -2830,11 +2841,7 @@ mod tests {
             r#"{"path":"/tmp/plan.json","baselineJson":"b","documentJson":"back-edits"}"#;
 
         assert_eq!(
-            recovery_close_persist(1, true, true, false),
-            RecoveryPersist::Write,
-        );
-        assert_eq!(
-            recovery_close_persist(1, true, false, true),
+            recovery_close_persist(1, true, true),
             RecoveryPersist::Write,
         );
         write_recovery_for_label(app_data.path(), schedule, "main", main_draft).expect("main");
@@ -2855,7 +2862,7 @@ mod tests {
         write_recovery_for_label(app_data.path(), schedule, "main", "stale-main").expect("main");
         write_recovery_for_label(app_data.path(), schedule, "schedule-2", back_draft).expect("back");
         assert_eq!(
-            recovery_close_persist(1, false, true, false),
+            recovery_close_persist(1, false, true),
             RecoveryPersist::Delete,
         );
         delete_recovery_for_label(app_data.path(), schedule, "main").expect("clean main");
@@ -2873,15 +2880,15 @@ mod tests {
     #[test]
     fn non_quit_close_drops_that_label_and_leaves_the_sibling() {
         assert_eq!(
-            recovery_close_persist(1, true, false, false),
+            recovery_close_persist(1, true, false),
             RecoveryPersist::Delete,
         );
         assert_eq!(
-            recovery_close_persist(0, true, false, false),
-            RecoveryPersist::Write,
+            recovery_close_persist(0, true, false),
+            RecoveryPersist::Delete,
         );
         assert_eq!(
-            recovery_close_persist(0, false, false, false),
+            recovery_close_persist(0, false, false),
             RecoveryPersist::Delete,
         );
 
