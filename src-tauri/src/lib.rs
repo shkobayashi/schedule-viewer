@@ -1,6 +1,7 @@
 mod atomic_write_lockers;
 mod beta_installer;
 mod harness_diag_log;
+mod harness_webview_probe;
 mod excel_drawing_patch;
 mod export_xlsx;
 #[cfg(test)]
@@ -3933,6 +3934,13 @@ pub fn run() {
                 "[mcp-harness] h605_page_load: label={label} event={event} url={url} ts_ms={}",
                 harness_diag_log::ts_ms()
             );
+            if matches!(payload.event(), PageLoadEvent::Finished) {
+                let label = label.to_string();
+                harness_webview_probe::schedule_after_page_finished(
+                    webview.app_handle().clone(),
+                    label,
+                );
+            }
         })
         .setup(|app| {
             note_main_thread();
