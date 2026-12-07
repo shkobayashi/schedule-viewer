@@ -2627,12 +2627,21 @@ fn vite_stdio_ring_text() -> String {
         .unwrap_or_default()
 }
 
+fn vite_stdio_ring_line_payload(line: &str) -> Option<&str> {
+    line.split_once("] stdout|")
+        .map(|(_, payload)| payload)
+        .or_else(|| line.split_once("] stderr|").map(|(_, payload)| payload))
+}
+
 fn vite_stdio_line_matches_forward(line: &str) -> bool {
-    line.contains("optimiz")
-        || line.contains("reload")
-        || line.contains("error")
-        || line.contains("Outdated")
-        || line.contains("504")
+    let Some(payload) = vite_stdio_ring_line_payload(line) else {
+        return false;
+    };
+    payload.contains("optimiz")
+        || payload.contains("reload")
+        || payload.contains("error")
+        || payload.contains("Outdated")
+        || payload.contains("504")
 }
 
 fn flush_vite_stdio_to_test_output(test_label: &str, _reason: &str) {
@@ -5996,4 +6005,21 @@ fn vite_child_stdio_drain_unblocks_after_one_mib_stderr() {
         .expect("read handshake from child");
     assert_eq!(&buf, b"ok");
     let _ = child.wait();
+}
+
+#[test]
+fn vite_stdio_line_forward_matches_payload_only() {
+    assert!(!vite_stdio_line_matches_forward("[1] stderr|hello"));
+    assert!(vite_stdio_line_matches_forward(
+        "[1] stdout|optimized dependencies changed. reloading"
+    ));
+    assert!(vite_stdio_line_matches_forward(
+        "[1] stderr|Outdated Optimize Dep"
+    ));
+    assert!(vite_stdio_line_matches_forward(
+        "[1] stderr|http://localhost:1420/node_modules/.vite/deps/foo.js 504"
+    ));
+    assert!(vite_stdio_line_matches_forward(
+        "[1] stdout|transform error in module graph"
+    ));
 }
