@@ -8,6 +8,48 @@
 
   <body>
     <div id="root"></div>
+    <script>
+      window.__H605_HTML__ = true;
+      if (
+        typeof performance !== "undefined" &&
+        performance.setResourceTimingBufferSize
+      ) {
+        performance.setResourceTimingBufferSize(500);
+      }
+      window.__H605_LOAD_ERRORS__ = [];
+      function __h605_capLoadErr(entry) {
+        var list = window.__H605_LOAD_ERRORS__;
+        if (list.length < 8) {
+          list.push(entry);
+        }
+      }
+      window.addEventListener(
+        "error",
+        function (ev) {
+          var entry = { kind: "error" };
+          var target = ev.target;
+          if (target && target !== window && target.src) {
+            entry.src = String(target.src);
+          }
+          if (ev.message) {
+            entry.message = String(ev.message);
+          }
+          __h605_capLoadErr(entry);
+        },
+        true,
+      );
+      window.addEventListener(
+        "securitypolicyviolation",
+        function (ev) {
+          __h605_capLoadErr({
+            kind: "csp",
+            blockedURI: String(ev.blockedURI),
+            violatedDirective: String(ev.violatedDirective),
+          });
+        },
+        true,
+      );
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
