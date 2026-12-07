@@ -42,6 +42,10 @@ import {
   shouldResetFileBoundViewOnSavePathChange,
 } from "../model/fileBoundViewCarryOver";
 import type { ScheduleFilterViewState } from "../model/scheduleFilterPersistence";
+import {
+  shouldFlushDeferredWorkspaceFocusReload,
+  workspaceFocusReloadOnFocus,
+} from "../model/workspaceReloadOnWindowFocus";
 import { useSchedulePeerNotice } from "./useSchedulePeerNotice";
 import { finalizeWindowClose } from "./useWindowSession";
 import { listen } from "@tauri-apps/api/event";
@@ -192,6 +196,7 @@ export function useScheduleFile({
   const pendingDropPathRef = useRef<string | null>(null);
   const pendingRecentPathRef = useRef<string | null>(null);
   const pendingWorkspaceReloadRef = useRef<WorkspaceOpened | null>(null);
+  const pendingWorkspaceFocusReloadRef = useRef(false);
   const [closePromptOpen, setClosePromptOpen] = useState(false);
   const [closePromptForUpdate, setClosePromptForUpdate] = useState(false);
   const [fileBusy, setFileBusy] = useState(false);
@@ -847,6 +852,7 @@ export function useScheduleFile({
 
   const handleWorkspaceBindingReload = useCallback(
     async (workspacePath: string) => {
+      pendingWorkspaceFocusReloadRef.current = false;
       const result = await reloadWorkspaceFromDisk(
         workspacePath,
         filePathRef.current,
@@ -1030,12 +1036,35 @@ export function useScheduleFile({
         );
       });
       const workspacePath = getWorkspacePathRef.current?.() ?? null;
-      if (workspacePath) {
-        void handleWorkspaceBindingReloadRef.current(workspacePath);
+      const outcome = workspaceFocusReloadOnFocus({
+        startupSettled: startupSettledRef.current,
+        workspacePath,
+      });
+      if (outcome.pendingDeferred) {
+        pendingWorkspaceFocusReloadRef.current = true;
+      } else {
+        pendingWorkspaceFocusReloadRef.current = false;
+        if (outcome.reloadNow && workspacePath) {
+          void handleWorkspaceBindingReloadRef.current(workspacePath);
+        }
       }
     },
   });
   notifyPeersRef.current = peerNotice.notifyPeers;
+
+  useEffect(() => {
+    if (!startupSettled) return;
+    const workspacePath = getWorkspacePathRef.current?.() ?? null;
+    if (
+      !shouldFlushDeferredWorkspaceFocusReload(
+        pendingWorkspaceFocusReloadRef.current,
+        workspacePath,
+      )
+    ) {
+      return;
+    }
+    void handleWorkspaceBindingReloadRef.current(workspacePath);
+  }, [startupSettled]);
 
   const writeRecoveryDraftNowRef = useRef(writeRecoveryDraftNow);
   writeRecoveryDraftNowRef.current = writeRecoveryDraftNow;
