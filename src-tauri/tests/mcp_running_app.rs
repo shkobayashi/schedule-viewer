@@ -1764,6 +1764,29 @@ fn format_diag_environment_text(h: &RunningHarness, phase: &str) -> String {
     lines.join("\n")
 }
 
+fn log_h605_webview_probe_from_gui_stderr(h: &RunningHarness, phase: &str) {
+    let test_label = &h.diag_test_label;
+    let text = h
+        .stderr_log
+        .lock()
+        .ok()
+        .map(|buf| String::from_utf8_lossy(&buf).to_string())
+        .unwrap_or_default();
+    let mut matched = 0usize;
+    for line in text.lines() {
+        if line.contains("h605_webview_probe:") {
+            matched += 1;
+            mcp_harness_log(test_label, &format!("diag_probe ({phase}): {line}"));
+        }
+    }
+    if matched == 0 {
+        mcp_harness_log(
+            test_label,
+            &format!("diag_probe ({phase}): (no h605_webview_probe lines yet)"),
+        );
+    }
+}
+
 fn log_diag_environment(h: &RunningHarness, phase: &str) {
     let test_label = &h.diag_test_label;
     let text = format_diag_environment_text(h, phase);
@@ -2921,6 +2944,7 @@ impl RunningHarness {
                 &[self.gui_pid],
             );
             log_diag_environment(self, "wait_ready_with_pipe_failed");
+            log_h605_webview_probe_from_gui_stderr(self, "wait_ready_with_pipe_failed");
             return Err(e);
         }
         let mut last_probe;
@@ -2956,6 +2980,7 @@ impl RunningHarness {
                     "wait_ready_timeout",
                 );
                 log_diag_environment(self, "wait_ready_with_gui_not_ready");
+                log_h605_webview_probe_from_gui_stderr(self, "wait_ready_with_gui_not_ready");
                 return Err("gui not ready".to_string());
             }
             if self.gui.try_wait().map_err(|e| e.to_string())?.is_some() {
@@ -2966,6 +2991,7 @@ impl RunningHarness {
                     ),
                 );
                 log_diag_environment(self, "wait_ready_with_gui_exited");
+                log_h605_webview_probe_from_gui_stderr(self, "wait_ready_with_gui_exited");
                 return Err("gui exited during readiness".to_string());
             }
             std::thread::sleep(Duration::from_millis(300));

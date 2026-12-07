@@ -9,8 +9,16 @@ import "./design/appChrome.css";
 import "./components/ui/primitives.css";
 import { traceMcpHarnessDiag } from "./model/mcpHarnessDiag";
 
+declare global {
+  interface Window {
+    /** Issue #672 diag branch: set at module eval before other boot traces. */
+    __H605_BOOTED__?: boolean;
+  }
+}
+
 installBrowserFileDropGuard();
 
+window.__H605_BOOTED__ = true;
 traceMcpHarnessDiag("boot", "phase=module_eval");
 window.addEventListener("error", (event) => {
   try {
