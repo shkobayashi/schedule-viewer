@@ -1,6 +1,6 @@
 //! Issue #672 diag: Rust-side webview probe after `PageLoadEvent::Finished` (no Tauri invoke).
 
-use std::sync::mpsc;
+use std::sync::mpsc::{self, RecvTimeoutError};
 use std::thread;
 use std::time::Duration;
 
@@ -22,8 +22,12 @@ const PROBE_JS: &str = r#"(function(){
   return s;
 })()"#;
 
-const READ_DOCUMENT_TITLE_JS: &str =
-    r#"(function(){ try { return String(document.title); } catch (e) { return String(e); } })()"#;
+const CALLBACK_WAIT: Duration = Duration::from_secs(5);
+
+enum ProbeCallbackSignal {
+    Completed,
+    FailedOnMain,
+}
 
 pub(crate) fn schedule_after_page_finished<R: Runtime>(app: AppHandle<R>, label: String) {
     for (attempt, delay_s) in [(1u32, 3u64), (2, 8)] {
@@ -43,60 +47,62 @@ fn run_probe_attempt<R: Runtime>(app: &AppHandle<R>, label: &str, attempt: u32) 
     let (tx, rx) = mpsc::channel();
     if app
         .run_on_main_thread(move || {
-            let out = probe_on_main(&app_for_main, &label, attempt);
-            let _ = tx.send(out);
+            dispatch_probe_eval(&app_for_main, &label, attempt, tx);
         })
         .is_err()
     {
         eprintln!(
-            "[mcp-harness] h605_webview_probe: label={label_for_log} attempt={attempt} eval_ok=false title=(run_on_main_thread_failed) document_title="
+            "[mcp-harness] h605_webview_probe: label={label_for_log} attempt={attempt} eval_ok=false document_title=(run_on_main_thread_failed)"
         );
-    } else {
-        let _ = rx.recv();
+        return;
+    }
+
+    match rx.recv_timeout(CALLBACK_WAIT) {
+        Ok(ProbeCallbackSignal::Completed) | Ok(ProbeCallbackSignal::FailedOnMain) => {}
+        Err(RecvTimeoutError::Timeout) => {
+            eprintln!(
+                "[mcp-harness] h605_webview_probe: label={label_for_log} attempt={attempt} eval_ok=true document_title=(callback_timeout)"
+            );
+        }
+        Err(RecvTimeoutError::Disconnected) => {
+            eprintln!(
+                "[mcp-harness] h605_webview_probe: label={label_for_log} attempt={attempt} eval_ok=false document_title=(callback_channel_disconnected)"
+            );
+        }
     }
 }
 
-fn probe_on_main<R: Runtime>(
+fn dispatch_probe_eval<R: Runtime>(
     app: &AppHandle<R>,
     label: &str,
     attempt: u32,
-) -> Option<()> {
+    tx: mpsc::Sender<ProbeCallbackSignal>,
+) {
     let Some(webview) = app.get_webview_window(label) else {
         eprintln!(
-            "[mcp-harness] h605_webview_probe: label={label} attempt={attempt} eval_ok=false title=(webview_missing) document_title="
+            "[mcp-harness] h605_webview_probe: label={label} attempt={attempt} eval_ok=false document_title=(webview_missing)"
         );
-        return None;
+        let _ = tx.send(ProbeCallbackSignal::FailedOnMain);
+        return;
     };
 
-    let eval_ok = webview.eval(PROBE_JS).is_ok();
-    thread::sleep(Duration::from_millis(300));
-    let title = webview
-        .title()
-        .map(|t| collapse_log_field(&t))
-        .unwrap_or_else(|e| format!("(title_err:{e})"));
-
-    let document_title = if eval_ok {
-        let (cb_tx, cb_rx) = mpsc::channel();
-        let cb_ok = webview
-            .eval_with_callback(READ_DOCUMENT_TITLE_JS, move |value| {
-                let _ = cb_tx.send(collapse_log_field(&value));
-            })
-            .is_ok();
-        if cb_ok {
-            cb_rx
-                .recv_timeout(Duration::from_secs(2))
-                .unwrap_or_else(|_| "(document_title_timeout)".to_string())
-        } else {
-            "(document_title_read_err)".to_string()
+    let label_for_callback = label.to_string();
+    let tx_callback = tx.clone();
+    match webview.eval_with_callback(PROBE_JS, move |value| {
+        let document_title = collapse_log_field(&value);
+        eprintln!(
+            "[mcp-harness] h605_webview_probe: label={label_for_callback} attempt={attempt} eval_ok=true document_title={document_title}"
+        );
+        let _ = tx_callback.send(ProbeCallbackSignal::Completed);
+    }) {
+        Ok(()) => {}
+        Err(err) => {
+            eprintln!(
+                "[mcp-harness] h605_webview_probe: label={label} attempt={attempt} eval_ok=false document_title=(eval_dispatch_err:{err})"
+            );
+            let _ = tx.send(ProbeCallbackSignal::FailedOnMain);
         }
-    } else {
-        String::new()
-    };
-
-    eprintln!(
-        "[mcp-harness] h605_webview_probe: label={label} attempt={attempt} eval_ok={eval_ok} title={title} document_title={document_title}"
-    );
-    Some(())
+    }
 }
 
 fn collapse_log_field(s: &str) -> String {
