@@ -22,6 +22,7 @@ mod status_catalog_edit;
 mod color_catalog_edit;
 mod member_catalog_edit;
 mod window_session;
+mod exit_recovery_flush;
 
 use json_skills::{
     install_json_skills, json_skill_home_dirs, pick_json_skill_folder, uninstall_json_skills,
@@ -3149,6 +3150,15 @@ async fn pick_calendar_json_file(
     }
 }
 
+#[tauri::command]
+fn complete_application_exit_recovery_flush(
+    app: tauri::AppHandle,
+    window: tauri::Window,
+) -> Result<(), String> {
+    exit_recovery_flush::complete_exit_recovery_flush_for_window(&app, &window);
+    Ok(())
+}
+
 fn finish_application_quit(
     app: &tauri::AppHandle,
     session: &Mutex<WindowSessionState>,
@@ -3587,6 +3597,7 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(Mutex::new(ScheduleFileStates::default()))
         .manage(Mutex::new(WindowSessionState::default()))
+        .manage(Mutex::new(exit_recovery_flush::ExitRecoveryFlushState::default()))
         .manage(Mutex::new(StatusCatalogEditState::default()))
         .manage(Mutex::new(ColorCatalogEditState::default()))
         .manage(Mutex::new(MemberCatalogEditState::default()))
@@ -3649,10 +3660,18 @@ pub fn run() {
                     }
                 }
             }
+            #[cfg(unix)]
+            exit_recovery_flush::install_sigterm_pipe_exit_flush(app.handle().clone());
             Ok(())
         })
         .on_window_event(|window, event| {
             match event {
+                tauri::WindowEvent::CloseRequested { .. } => {
+                    exit_recovery_flush::note_window_close_requested_for_exit_flush(
+                        window.app_handle(),
+                        window.label(),
+                    );
+                }
                 tauri::WindowEvent::Destroyed => {
                     let app = window.app_handle();
                     let label = window.label().to_string();
@@ -3858,6 +3877,7 @@ pub fn run() {
             begin_application_update_install,
             accept_application_update,
             complete_application_update_recovery,
+            complete_application_exit_recovery_flush,
             cancel_application_update,
             sync_application_update_ui,
             read_focused_window_label,
@@ -3889,10 +3909,16 @@ pub fn run() {
                     try_dispatch_external_schedule_drop(app, session.inner());
                 }
             }
-            if matches!(event, tauri::RunEvent::Exit) {
-                if let Ok(dir) = app_data_dir(app) {
-                    cleanup_mcp_socket(&dir);
+            match event {
+                tauri::RunEvent::ExitRequested { code, api, .. } => {
+                    exit_recovery_flush::handle_run_exit_requested(app, code, &api);
                 }
+                tauri::RunEvent::Exit => {
+                    if let Ok(dir) = app_data_dir(app) {
+                        cleanup_mcp_socket(&dir);
+                    }
+                }
+                _ => {}
             }
         });
 }

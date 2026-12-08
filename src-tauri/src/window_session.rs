@@ -444,6 +444,8 @@ pub struct WindowSessionState {
     pub external_drop_ready_labels: Vec<String>,
     /// 起動復旧で窓を作ったあと、全窓の起動が落ち着くまで記録の前面を守る。
     pub startup_focus_hold: Option<StartupFocusHold>,
+    /// OS 終了前の recovery live flush 中。閉じる経路が Delete しないようにする。
+    pub exit_recovery_flush_active: bool,
 }
 
 /// 起動復旧で作った窓が、表示や WebView の初期化のときに OS のフォーカスを取っても、
@@ -581,7 +583,7 @@ pub fn session_quit_equivalent_close(session: &WindowSessionState) -> bool {
         session.updating,
         session.quit_active,
         session.update_active,
-    )
+    ) || session.exit_recovery_flush_active
 }
 
 pub fn recovery_close_persist(
@@ -2984,6 +2986,14 @@ mod tests {
         assert!(is_quit_equivalent_window_close(false, false, true, false));
         assert!(is_quit_equivalent_window_close(false, false, false, true));
         assert!(!is_quit_equivalent_window_close(false, false, false, false));
+    }
+
+    #[test]
+    fn exit_recovery_flush_active_is_quit_equivalent_for_close_chain() {
+        let mut session = WindowSessionState::default();
+        assert!(!session_quit_equivalent_close(&session));
+        session.exit_recovery_flush_active = true;
+        assert!(session_quit_equivalent_close(&session));
     }
 
     #[test]
