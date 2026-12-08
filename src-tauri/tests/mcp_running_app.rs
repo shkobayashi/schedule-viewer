@@ -3200,6 +3200,17 @@ impl RunningHarness {
         self.respawn_gui()
     }
 
+    /// Stops the GUI, runs `inspect` on the harness home while the process is down, then respawns.
+    fn stop_gui_inspect_home_then_respawn<F>(&mut self, inspect: F) -> Result<(), String>
+    where
+        F: FnOnce(&Self),
+    {
+        graceful_stop_gui(&mut self.gui);
+        let _ = self.gui.wait();
+        inspect(self);
+        self.respawn_gui()
+    }
+
     fn schedule_filter_dir_has_entries(&self) -> bool {
         let dir = self.app_data_dir().join("schedule-filters");
         fs::read_dir(dir)
@@ -4435,6 +4446,23 @@ fn open_windows_only_schedule_2_body(schedule2: &Path, workspace: &Path) -> Valu
     })
 }
 
+fn main_recovery_draft_task_start(h: &RunningHarness) -> Option<String> {
+    let recovery_dir = h.app_data_dir().join("schedule-recovery");
+    let entries = fs::read_dir(&recovery_dir).ok()?;
+    for hash_dir in entries.flatten() {
+        let path = hash_dir.path().join("main.json");
+        if !path.is_file() {
+            continue;
+        }
+        let bytes = fs::read(&path).ok()?;
+        let envelope: Value = serde_json::from_slice(&bytes).ok()?;
+        let document = envelope.get("documentJson")?.as_str()?;
+        let doc: Value = serde_json::from_str(document).ok()?;
+        return task_start(&doc, SEEDED_TASK_ID);
+    }
+    None
+}
+
 #[test]
 #[ignore = "ディスクの開始日変更が 10 秒以内に前面窓の current_schedule に載らない。別報告（PR #570）。"]
 fn two_windows_external_date_appears_and_restart_restores_unsaved_date() {
@@ -4472,7 +4500,14 @@ fn two_windows_external_date_appears_and_restart_restores_unsaved_date() {
         let unsaved_start =
             task_start(&h.current_schedule_json(None), SEEDED_TASK_ID).expect("unsaved start");
         assert_eq!(unsaved_start, unsaved_date);
-        h.stop_gui_and_respawn().expect("respawn");
+        h.stop_gui_inspect_home_then_respawn(|h| {
+            assert_eq!(
+                main_recovery_draft_task_start(h).as_deref(),
+                Some(unsaved_date),
+                "main recovery draft before respawn",
+            );
+        })
+        .expect("respawn");
         wait_until_observed(Duration::from_secs(10), |_| {
             let start = task_start(&h.current_schedule_json(None), SEEDED_TASK_ID);
             let ok = start.as_deref() == Some(unsaved_date);

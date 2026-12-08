@@ -185,6 +185,10 @@ export async function completeApplicationUpdateRecoveryViaTauri(): Promise<void>
   await invoke("complete_application_update_recovery");
 }
 
+export async function completeApplicationExitRecoveryFlushViaTauri(): Promise<void> {
+  await invoke("complete_application_exit_recovery_flush");
+}
+
 export async function cancelApplicationUpdateViaTauri(): Promise<void> {
   await invoke("cancel_application_update");
 }

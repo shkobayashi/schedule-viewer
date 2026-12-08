@@ -3137,6 +3137,100 @@ async fn pick_calendar_json_file(
     }
 }
 
+#[derive(Default)]
+struct ExitRecoveryFlushState {
+    active: bool,
+    labels: Vec<String>,
+    ready: Vec<String>,
+    exit_code: i32,
+}
+
+fn start_exit_recovery_flush(app: &tauri::AppHandle, exit_code: i32) -> bool {
+    let labels: Vec<String> = app.webview_windows().keys().cloned().collect();
+    if labels.is_empty() {
+        return false;
+    }
+    let Some(state) = app.try_state::<Mutex<ExitRecoveryFlushState>>() else {
+        return false;
+    };
+    {
+        let mut guard = state.lock().expect("exit recovery flush");
+        if guard.active {
+            return true;
+        }
+        guard.active = true;
+        guard.labels = labels;
+        guard.ready.clear();
+        guard.exit_code = exit_code;
+    }
+    for (_, window) in app.webview_windows() {
+        let _ = window.emit("application-exit-flush-recovery", ());
+    }
+    true
+}
+
+fn mark_exit_recovery_flush_done(app: &tauri::AppHandle, label: &str) {
+    let exit_code = {
+        let Some(state) = app.try_state::<Mutex<ExitRecoveryFlushState>>() else {
+            return;
+        };
+        let mut guard = state.lock().expect("exit recovery flush");
+        if !guard.active || !guard.labels.iter().any(|item| item == label) {
+            return;
+        }
+        if !guard.ready.iter().any(|item| item == label) {
+            guard.ready.push(label.to_string());
+        }
+        if !guard
+            .labels
+            .iter()
+            .all(|item| guard.ready.iter().any(|ready| ready == item))
+        {
+            return;
+        }
+        let code = guard.exit_code;
+        guard.active = false;
+        guard.labels.clear();
+        guard.ready.clear();
+        code
+    };
+    app.exit(exit_code);
+}
+
+#[tauri::command]
+fn complete_application_exit_recovery_flush(
+    app: tauri::AppHandle,
+    window: tauri::Window,
+) -> Result<(), String> {
+    let label = window_label(&window);
+    mark_exit_recovery_flush_done(&app, &label);
+    Ok(())
+}
+
+#[cfg(unix)]
+fn install_sigterm_exit_recovery_flush(handle: tauri::AppHandle) {
+    use std::sync::OnceLock;
+    static APP: OnceLock<tauri::AppHandle> = OnceLock::new();
+    let _ = APP.set(handle);
+    unsafe extern "C" fn on_sigterm(_: libc::c_int) {
+        if let Some(app) = APP.get() {
+            let app = app.clone();
+            let _ = app.run_on_main_thread({
+                let app = app.clone();
+                move || {
+                    if !start_exit_recovery_flush(&app, 0) {
+                        app.exit(0);
+                    }
+                }
+            });
+        }
+    }
+    unsafe {
+        #[allow(function_casts_as_integer)]
+        libc::signal(libc::SIGTERM, on_sigterm as libc::sighandler_t);
+    }
+}
+
 fn finish_application_quit(
     app: &tauri::AppHandle,
     session: &Mutex<WindowSessionState>,
@@ -3575,6 +3669,7 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(Mutex::new(ScheduleFileStates::default()))
         .manage(Mutex::new(WindowSessionState::default()))
+        .manage(Mutex::new(ExitRecoveryFlushState::default()))
         .manage(Mutex::new(StatusCatalogEditState::default()))
         .manage(Mutex::new(ColorCatalogEditState::default()))
         .manage(Mutex::new(MemberCatalogEditState::default()))
@@ -3637,6 +3732,8 @@ pub fn run() {
                     }
                 }
             }
+            #[cfg(unix)]
+            install_sigterm_exit_recovery_flush(app.handle().clone());
             Ok(())
         })
         .on_window_event(|window, event| {
@@ -3845,6 +3942,7 @@ pub fn run() {
             begin_application_update_install,
             accept_application_update,
             complete_application_update_recovery,
+            complete_application_exit_recovery_flush,
             cancel_application_update,
             sync_application_update_ui,
             read_focused_window_label,
@@ -3876,10 +3974,22 @@ pub fn run() {
                     try_dispatch_external_schedule_drop(app, session.inner());
                 }
             }
-            if matches!(event, tauri::RunEvent::Exit) {
-                if let Ok(dir) = app_data_dir(app) {
-                    cleanup_mcp_socket(&dir);
+            match event {
+                tauri::RunEvent::ExitRequested { code, api, .. } => {
+                    if code == Some(tauri::RESTART_EXIT_CODE) {
+                        return;
+                    }
+                    let exit_code = code.unwrap_or(0);
+                    if start_exit_recovery_flush(app, exit_code) {
+                        api.prevent_exit();
+                    }
                 }
+                tauri::RunEvent::Exit => {
+                    if let Ok(dir) = app_data_dir(app) {
+                        cleanup_mcp_socket(&dir);
+                    }
+                }
+                _ => {}
             }
         });
 }

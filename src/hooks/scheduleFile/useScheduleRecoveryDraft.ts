@@ -1,3 +1,4 @@
+import { listen } from "@tauri-apps/api/event";
 import { useCallback, useEffect, useRef } from "react";
 import { errorMessage } from "../../model/errors";
 import {
@@ -6,7 +7,10 @@ import {
   parseScheduleText,
   writeScheduleRecoveryViaTauri,
 } from "../../model/scheduleFile";
-import { recoveryLiveActionViaTauri } from "../../model/windowSession";
+import {
+  completeApplicationExitRecoveryFlushViaTauri,
+  recoveryLiveActionViaTauri,
+} from "../../model/windowSession";
 import { RECOVERY_DEBOUNCE_MS } from "./constants";
 
 type UseScheduleRecoveryDraftOptions = {
@@ -110,6 +114,37 @@ export function useScheduleRecoveryDraft({
       );
     });
   }, [filePath, isDirty, setErrorMessageText, syncLiveRecovery]);
+
+  useEffect(() => {
+    if (!isTauri()) return;
+    let unlisten: (() => void) | undefined;
+    let cancelled = false;
+    void listen("application-exit-flush-recovery", () => {
+      void (async () => {
+        try {
+          await syncLiveRecovery();
+        } finally {
+          try {
+            await completeApplicationExitRecoveryFlushViaTauri();
+          } catch (error) {
+            setErrorMessageText(
+              errorMessage(error, "復旧用の控えを保存できませんでした。"),
+            );
+          }
+        }
+      })();
+    }).then((fn) => {
+      if (cancelled) {
+        fn();
+        return;
+      }
+      unlisten = fn;
+    });
+    return () => {
+      cancelled = true;
+      unlisten?.();
+    };
+  }, [setErrorMessageText, syncLiveRecovery]);
 
   return { clearRecoveryDraft, writeRecoveryDraftNow, syncLiveRecovery };
 }
