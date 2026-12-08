@@ -50,6 +50,7 @@ import { useSchedulePeerNotice } from "./useSchedulePeerNotice";
 import {
   destroyWindowAfterUnregister,
   isMcpWindowCloseUnregisterWaitActive,
+  rejectActiveMcpWindowCloseUnregisterWait,
   rejectMcpWindowCloseUnregisterWait,
   resolveMcpWindowCloseUnregisterWait,
   setMcpWindowCloseFinishDestroy,
@@ -1130,10 +1131,17 @@ export function useScheduleFile({
           event.preventDefault();
         };
         try {
-          if (allowCloseRef.current) return;
-          if (applicationUpdatingRef.current) return;
+          if (allowCloseRef.current) {
+            rejectActiveMcpWindowCloseUnregisterWait();
+            return;
+          }
+          if (applicationUpdatingRef.current) {
+            rejectActiveMcpWindowCloseUnregisterWait();
+            return;
+          }
           if (closeDecisionPendingRef.current) {
             prevent();
+            rejectActiveMcpWindowCloseUnregisterWait();
             return;
           }
           closeDecisionPendingRef.current = true;
@@ -1144,6 +1152,7 @@ export function useScheduleFile({
                 windowCloseQuitEquivalentViaTauri(),
               );
             } catch {
+              rejectActiveMcpWindowCloseUnregisterWait();
               allowCloseRef.current = true;
               return;
             }
@@ -1178,9 +1187,13 @@ export function useScheduleFile({
               ) {
                 prevent();
                 setClosePromptOpen(true);
+                rejectActiveMcpWindowCloseUnregisterWait();
                 return;
               }
-              if (!startup.startupSettledRef.current) return;
+              if (!startup.startupSettledRef.current) {
+                rejectActiveMcpWindowCloseUnregisterWait();
+                return;
+              }
               prevent();
               const ok = await runWithinBudget(
                 [
@@ -1210,6 +1223,7 @@ export function useScheduleFile({
             ) {
               closePromptOpenRef.current = true;
               setClosePromptOpen(true);
+              rejectActiveMcpWindowCloseUnregisterWait();
               return;
             }
             const ok = await runWithinBudget(
@@ -1247,6 +1261,7 @@ export function useScheduleFile({
             closePromptOpenRef.current = false;
           }
         } catch {
+          rejectActiveMcpWindowCloseUnregisterWait();
           if (prevented) {
             await abortWindowCloseChainOnBudgetExceeded();
           }

@@ -42,6 +42,17 @@ export function rejectMcpWindowCloseUnregisterWait(error: Error): void {
   mcpCloseUnregisterWait = null;
 }
 
+export const MCP_CLOSE_ABORTED_BEFORE_UNREGISTER =
+  "ウィンドウを閉じる処理が登録解除に進む前に中断されました。";
+
+/** Settles an MCP `close_window` wait when `onCloseRequested` returns before unregister. */
+export function rejectActiveMcpWindowCloseUnregisterWait(
+  message: string = MCP_CLOSE_ABORTED_BEFORE_UNREGISTER,
+): void {
+  if (!isMcpWindowCloseUnregisterWaitActive()) return;
+  rejectMcpWindowCloseUnregisterWait(new Error(message));
+}
+
 /** Test-only reset so MCP close coordination does not leak across cases. */
 export function resetMcpWindowCloseCoordinationForTest(): void {
   mcpCloseUnregisterWait = null;
