@@ -400,7 +400,10 @@ import {
   type SidebarColumnsPreference,
 } from "./model/viewPreferences";
 import { SETTINGS_REVISION_KEY } from "./model/sharedSettingsRevision";
-import { seedSampleMemberCatalogOnce } from "./model/memberAppData";
+import {
+  adoptMemberCatalogIfPlainUnset,
+  seedSampleMemberCatalogOnce,
+} from "./model/memberAppData";
 import {
   SAMPLE_MEMBERS_CATALOG_ID,
 } from "./sample/ids";
@@ -997,6 +1000,7 @@ function App() {
         SAMPLE_MEMBERS_CATALOG_ID,
         sampleMembersJson(),
       );
+      await adoptMemberCatalogIfPlainUnset(SAMPLE_MEMBERS_CATALOG_ID);
       await memberCatalogState.refresh();
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 初回のみサンプルカタログを用意

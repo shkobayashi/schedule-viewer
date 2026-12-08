@@ -84,6 +84,14 @@ export async function setSelectedMemberCatalog(
   return memberCatalogAccess.setSelectedCatalog(catalogId);
 }
 
+/** 設定ファイルなしで未選択の窓だけ、起動時にサンプル一覧 ID を open-windows に書く。 */
+export async function adoptMemberCatalogIfPlainUnset(
+  catalogId: string,
+): Promise<void> {
+  if (!isTauri()) return;
+  await invoke("adopt_member_catalog_if_plain_unset", { catalogId });
+}
+
 export type ClaimMemberCatalogEditResult = {
   claimed: boolean;
   holderLabel?: string;

@@ -1941,6 +1941,29 @@ pub fn update_member_catalog_for_label(
     })
 }
 
+/// 設定ファイルなしの窓でメンバー一覧が未選択のときだけ、渡したカタログ ID を書き込む。
+pub fn adopt_member_catalog_if_plain_unset(
+    app_data: &Path,
+    label: &str,
+    catalog_id: &str,
+) -> Result<(), String> {
+    update_open_windows_file(app_data, |file| {
+        let entry = file
+            .windows
+            .iter_mut()
+            .find(|entry| entry.label == label)
+            .ok_or_else(|| "ウィンドウ一覧にそのラベルがありません。".to_string())?;
+        if entry.workspace_path.is_some() {
+            return Ok(());
+        }
+        if effective_catalog_id(&entry.member_catalog_id).is_some() {
+            return Ok(());
+        }
+        entry.member_catalog_id = Some(Some(catalog_id.to_string()));
+        Ok(())
+    })
+}
+
 pub fn update_status_catalog_for_label(
     app_data: &Path,
     label: &str,
@@ -3622,6 +3645,76 @@ mod tests {
         assert!(dir.join(LEGACY_LAST).is_file());
         assert!(!open_windows_path(&dir).exists());
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn adopt_member_catalog_if_plain_unset_only_plain_unselected_window() {
+        let app_data = std::env::temp_dir().join(format!(
+            "schedule-viewer-adopt-member-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&app_data);
+        let mut file = OpenWindowsFile {
+            focused_label: "main".to_string(),
+            display_migrated: None,
+            windows: vec![
+                OpenWindowEntry::shell(
+                    "main".to_string(),
+                    Some("/tmp/a.json".to_string()),
+                    None,
+                    false,
+                ),
+                OpenWindowEntry::shell(
+                    "schedule-2".to_string(),
+                    Some("/tmp/b.json".to_string()),
+                    None,
+                    false,
+                ),
+                OpenWindowEntry::shell(
+                    "workspace".to_string(),
+                    Some("/tmp/c.json".to_string()),
+                    Some("/tmp/workspace.json".to_string()),
+                    false,
+                ),
+                OpenWindowEntry::shell(
+                    "other".to_string(),
+                    Some("/tmp/d.json".to_string()),
+                    None,
+                    false,
+                ),
+            ],
+        };
+        file.windows[0].member_catalog_id = Some(Some("sample-team".to_string()));
+        file.windows[3].member_catalog_id = Some(Some("other-team".to_string()));
+        write_open_windows(&app_data, &file).expect("write");
+
+        adopt_member_catalog_if_plain_unset(&app_data, "schedule-2", "sample-team").expect("adopt");
+        adopt_member_catalog_if_plain_unset(&app_data, "main", "sample-team").expect("main noop");
+        adopt_member_catalog_if_plain_unset(&app_data, "workspace", "sample-team")
+            .expect("workspace noop");
+        adopt_member_catalog_if_plain_unset(&app_data, "other", "sample-team").expect("other noop");
+
+        let read = read_open_windows(&app_data).expect("read");
+        assert_eq!(
+            effective_catalog_id(&entry_for_label(&read, "schedule-2").unwrap().member_catalog_id)
+                .as_deref(),
+            Some("sample-team")
+        );
+        assert_eq!(
+            effective_catalog_id(&entry_for_label(&read, "main").unwrap().member_catalog_id)
+                .as_deref(),
+            Some("sample-team")
+        );
+        assert!(effective_catalog_id(
+            &entry_for_label(&read, "workspace").unwrap().member_catalog_id
+        )
+        .is_none());
+        assert_eq!(
+            effective_catalog_id(&entry_for_label(&read, "other").unwrap().member_catalog_id)
+                .as_deref(),
+            Some("other-team")
+        );
+        let _ = fs::remove_dir_all(&app_data);
     }
 
     #[test]

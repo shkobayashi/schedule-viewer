@@ -82,7 +82,8 @@ use window_session::{
     upsert_window_path,
     update_calendar_catalog_for_label, update_color_catalog_for_label,
     write_calendar_catalog_file,
-    update_field_extension_catalogs_for_label, update_member_catalog_for_label,
+    adopt_member_catalog_if_plain_unset, update_field_extension_catalogs_for_label,
+    update_member_catalog_for_label,
     update_status_catalog_for_label, migrate_legacy_calendar_library,
     workspace_path_for_schedule_record, write_filter_for_window_label,
     write_recovery_for_label,
@@ -1756,6 +1757,17 @@ fn set_selected_member_catalog(
     };
     let label = window_label(&window);
     update_member_catalog_for_label(&app_data_dir(&app)?, &label, sanitized)
+}
+
+#[tauri::command(rename = "adopt_member_catalog_if_plain_unset")]
+fn adopt_member_catalog_if_plain_unset_cmd(
+    app: tauri::AppHandle,
+    window: tauri::Window,
+    catalog_id: String,
+) -> Result<(), String> {
+    let id = sanitize_catalog_id(&catalog_id)?;
+    let label = window_label(&window);
+    adopt_member_catalog_if_plain_unset(&app_data_dir(&app)?, &label, &id)
 }
 
 #[derive(Serialize)]
@@ -3760,6 +3772,7 @@ pub fn run() {
             import_member_catalog,
             delete_member_catalog,
             set_selected_member_catalog,
+            adopt_member_catalog_if_plain_unset_cmd,
             claim_member_catalog_edit,
             release_member_catalog_edit,
             get_field_extensions_settings,
