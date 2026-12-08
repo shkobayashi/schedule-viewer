@@ -7,40 +7,128 @@ use std::time::Duration;
 use tauri::{AppHandle, Manager, Runtime};
 
 const PROBE_JS: &str = r#"(function(){
+  function trunc(v, n) {
+    if (v === null || v === undefined) return v;
+    var s = String(v);
+    return s.length <= n ? s : s.slice(0, n);
+  }
+  function capArr(a, n) {
+    if (!Array.isArray(a)) return [];
+    return a.length > n ? a.slice(0, n) : a;
+  }
+  function mapLoadErrors(list) {
+    var out = [];
+    for (var i = 0; i < list.length && out.length < 8; i++) {
+      var e = list[i];
+      if (!e || typeof e !== 'object') continue;
+      out.push({
+        kind: trunc(e.kind, 40),
+        tagName: trunc(e.tagName, 16),
+        type: trunc(e.type, 24),
+        src: trunc(e.src, 240),
+        timeStamp: e.timeStamp,
+        message: trunc(e.message, 200),
+        filename: trunc(e.filename, 200),
+        lineno: e.lineno,
+        colno: e.colno,
+        errorName: trunc(e.errorName, 80),
+        errorMessage: trunc(e.errorMessage, 200),
+        errorStack: trunc(e.errorStack, 400),
+        blockedURI: trunc(e.blockedURI, 200),
+        violatedDirective: trunc(e.violatedDirective, 120)
+      });
+    }
+    return out;
+  }
+  function mapRefetch(list) {
+    var out = [];
+    for (var i = 0; i < list.length && out.length < 24; i++) {
+      var e = list[i];
+      if (!e || typeof e !== 'object') continue;
+      out.push({
+        url: trunc(e.url, 240),
+        status: e.status,
+        contentType: trunc(e.contentType, 80),
+        byteLength: e.byteLength,
+        preview: trunc(e.preview, 80),
+        errorName: trunc(e.errorName, 80),
+        errorMessage: trunc(e.errorMessage, 120)
+      });
+    }
+    return out;
+  }
+  function mapSrcResources(list) {
+    var out = [];
+    for (var i = 0; i < list.length && out.length < 20; i++) {
+      var e = list[i];
+      if (!e || typeof e !== 'object') continue;
+      out.push({
+        name: trunc(e.name, 240),
+        responseStatus: e.responseStatus,
+        transferSize: e.transferSize,
+        encodedBodySize: e.encodedBodySize,
+        decodedBodySize: e.decodedBodySize,
+        nextHopProtocol: trunc(e.nextHopProtocol, 24),
+        duration: e.duration
+      });
+    }
+    if (out.length < 20 && typeof performance !== 'undefined' && performance.getEntriesByType) {
+      var res = performance.getEntriesByType('resource');
+      for (var j = 0; j < res.length && out.length < 20; j++) {
+        var r = res[j];
+        var name = r.name || '';
+        if (name.indexOf('main.tsx') < 0 && name.indexOf('@vite/client') < 0 && name.indexOf('/src/') < 0 && name.indexOf('.vite/deps') < 0) {
+          continue;
+        }
+        out.push({
+          name: trunc(name, 240),
+          responseStatus: r.responseStatus,
+          transferSize: r.transferSize,
+          encodedBodySize: r.encodedBodySize,
+          decodedBodySize: r.decodedBodySize,
+          nextHopProtocol: trunc(r.nextHopProtocol || '', 24),
+          duration: r.duration
+        });
+      }
+    }
+    return out;
+  }
   var root = document.querySelector('#root');
   var cspMeta = document.querySelector('meta[http-equiv="Content-Security-Policy"]');
   var badRes = [];
   if (typeof performance !== 'undefined' && performance.getEntriesByType) {
     var res = performance.getEntriesByType('resource');
-    for (var i = 0; i < res.length && badRes.length < 8; i++) {
+    for (var i = 0; i < res.length && badRes.length < 12; i++) {
       var e = res[i];
       var rs = e.responseStatus;
-      if (rs === 0 || rs >= 400) {
-        badRes.push({
-          name: e.name,
-          responseStatus: rs,
-          encodedBodySize: e.encodedBodySize
-        });
-      }
+      var name = e.name || '';
+      var scriptish = /\.(js|tsx?|mjs|cjs)(\?|$)/.test(name) || name.indexOf('.vite/deps') >= 0;
+      var keep = rs === 0 || rs >= 400 || rs === 304 || (e.transferSize === 0 && scriptish);
+      if (!keep) continue;
+      badRes.push({
+        name: trunc(name, 240),
+        responseStatus: rs,
+        encodedBodySize: e.encodedBodySize,
+        transferSize: e.transferSize
+      });
     }
   }
-  var loadErrors = window.__H605_LOAD_ERRORS__;
-  if (!Array.isArray(loadErrors)) {
-    loadErrors = [];
-  } else if (loadErrors.length > 8) {
-    loadErrors = loadErrors.slice(0, 8);
-  }
+  var loadErrors = mapLoadErrors(capArr(window.__H605_LOAD_ERRORS__, 8));
+  var refetch = mapRefetch(capArr(window.__H605_REFETCH__, 24));
+  var srcResources = mapSrcResources(capArr(window.__H605_SRC_RESOURCES__, 20));
   var payload = {
     readyState: document.readyState,
-    href: String(location.href),
+    href: trunc(String(location.href), 240),
     tauriInternals: typeof window.__TAURI_INTERNALS__,
     rootExists: !!root,
     rootChildCount: root ? root.childElementCount : -1,
     booted: !!window.__H605_BOOTED__,
     htmlBooted: !!window.__H605_HTML__,
     viteErrorOverlay: !!document.querySelector('vite-error-overlay'),
-    cspMetaContent: cspMeta ? String(cspMeta.getAttribute('content') || '') : '',
+    cspMetaContent: trunc(cspMeta ? String(cspMeta.getAttribute('content') || '') : '', 200),
     loadErrors: loadErrors,
+    refetch: refetch,
+    srcResources: srcResources,
     badResources: badRes,
     perfNow: typeof performance !== 'undefined' ? performance.now() : -1
   };

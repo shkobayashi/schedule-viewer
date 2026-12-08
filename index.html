@@ -17,27 +17,248 @@
         performance.setResourceTimingBufferSize(500);
       }
       window.__H605_LOAD_ERRORS__ = [];
+      window.__H605_REFETCH__ = [];
+      window.__H605_SRC_RESOURCES__ = [];
+
+      function __h605_trunc(str, maxLen) {
+        var s = String(str);
+        return s.length <= maxLen ? s : s.slice(0, maxLen);
+      }
+
       function __h605_capLoadErr(entry) {
         var list = window.__H605_LOAD_ERRORS__;
         if (list.length < 8) {
           list.push(entry);
         }
       }
+
+      function __h605_capRefetch(entry) {
+        var list = window.__H605_REFETCH__;
+        if (list.length < 24) {
+          list.push(entry);
+        }
+      }
+
+      function __h605_resourceMatches(name) {
+        return (
+          name.indexOf("main.tsx") >= 0 ||
+          name.indexOf("@vite/client") >= 0 ||
+          name.indexOf("/src/") >= 0 ||
+          name.indexOf(".vite/deps") >= 0
+        );
+      }
+
+      function __h605_resourceEntry(e) {
+        return {
+          name: e.name,
+          responseStatus: e.responseStatus,
+          transferSize: e.transferSize,
+          encodedBodySize: e.encodedBodySize,
+          decodedBodySize: e.decodedBodySize,
+          nextHopProtocol: e.nextHopProtocol || "",
+          duration: e.duration,
+        };
+      }
+
+      function __h605_mergeSrcResource(entry) {
+        var list = window.__H605_SRC_RESOURCES__;
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].name === entry.name) {
+            list[i] = entry;
+            return;
+          }
+        }
+        if (list.length < 20) {
+          list.push(entry);
+        }
+      }
+
+      function __h605_snapshotSrcResources() {
+        if (typeof performance === "undefined" || !performance.getEntriesByType) {
+          return;
+        }
+        var res = performance.getEntriesByType("resource");
+        for (var i = 0; i < res.length; i++) {
+          var e = res[i];
+          if (__h605_resourceMatches(e.name || "")) {
+            __h605_mergeSrcResource(__h605_resourceEntry(e));
+          }
+        }
+      }
+
+      if (typeof PerformanceObserver !== "undefined") {
+        try {
+          var __h605_po = new PerformanceObserver(function (list) {
+            var entries = list.getEntries();
+            for (var j = 0; j < entries.length; j++) {
+              var ent = entries[j];
+              if (__h605_resourceMatches(ent.name || "")) {
+                __h605_mergeSrcResource(__h605_resourceEntry(ent));
+              }
+            }
+          });
+          __h605_po.observe({ type: "resource", buffered: true });
+        } catch (_poErr) {}
+      }
+
+      function __h605_staticImportUrls(text, maxCount) {
+        var urls = [];
+        var reFrom =
+          /import\s+(?:type\s+)?[\s\S]*?\sfrom\s+['"]([^'"]+)['"]/g;
+        var reBare = /import\s+['"]([^'"]+)['"]/g;
+        var seen = Object.create(null);
+        function push(spec) {
+          if (urls.length >= maxCount || seen[spec]) {
+            return;
+          }
+          seen[spec] = true;
+          urls.push(spec);
+        }
+        var m;
+        reFrom.lastIndex = 0;
+        while ((m = reFrom.exec(text)) !== null) {
+          push(m[1]);
+        }
+        reBare.lastIndex = 0;
+        while ((m = reBare.exec(text)) !== null) {
+          push(m[1]);
+        }
+        return urls;
+      }
+
+      function __h605_resolveModuleUrl(spec, baseUrl) {
+        try {
+          return new URL(spec, baseUrl).href;
+        } catch (_e) {
+          return spec;
+        }
+      }
+
+      function __h605_refetchOne(url) {
+        return fetch(url, { cache: "no-store" })
+          .then(function (resp) {
+            return resp.text().then(function (body) {
+              __h605_capRefetch({
+                url: url,
+                status: resp.status,
+                contentType: resp.headers.get("content-type") || "",
+                byteLength: body.length,
+                preview: __h605_trunc(body, 80),
+              });
+              return body;
+            });
+          })
+          .catch(function (err) {
+            __h605_capRefetch({
+              url: url,
+              errorName: err && err.name ? String(err.name) : "Error",
+              errorMessage: err && err.message ? __h605_trunc(err.message, 120) : "",
+            });
+            return "";
+          });
+      }
+
+      var __h605_refetchStarted = false;
+      function __h605_runModuleRefetch(moduleSrc) {
+        if (__h605_refetchStarted) {
+          return;
+        }
+        __h605_refetchStarted = true;
+        __h605_snapshotSrcResources();
+        __h605_refetchOne(moduleSrc).then(function (body) {
+          if (!body) {
+            return;
+          }
+          var base = moduleSrc;
+          var imports = __h605_staticImportUrls(body, 15);
+          var chain = Promise.resolve();
+          for (var k = 0; k < imports.length; k++) {
+            (function (spec) {
+              chain = chain.then(function () {
+                return __h605_refetchOne(__h605_resolveModuleUrl(spec, base));
+              });
+            })(imports[k]);
+          }
+          return chain;
+        });
+      }
+
       window.addEventListener(
         "error",
         function (ev) {
-          var entry = { kind: "error" };
+          var entry = { kind: "error", timeStamp: ev.timeStamp };
           var target = ev.target;
-          if (target && target !== window && target.src) {
-            entry.src = String(target.src);
+          if (target && target !== window) {
+            if (target.tagName) {
+              entry.tagName = String(target.tagName);
+            }
+            if (target.type) {
+              entry.type = String(target.type);
+            }
+            if (target.src) {
+              entry.src = String(target.src);
+            }
           }
           if (ev.message) {
-            entry.message = String(ev.message);
+            entry.message = __h605_trunc(ev.message, 200);
+          }
+          if (ev.filename) {
+            entry.filename = __h605_trunc(ev.filename, 200);
+          }
+          if (typeof ev.lineno === "number") {
+            entry.lineno = ev.lineno;
+          }
+          if (typeof ev.colno === "number") {
+            entry.colno = ev.colno;
+          }
+          if (ev.error) {
+            if (ev.error.name) {
+              entry.errorName = __h605_trunc(ev.error.name, 80);
+            }
+            if (ev.error.message) {
+              entry.errorMessage = __h605_trunc(ev.error.message, 200);
+            }
+            if (ev.error.stack) {
+              entry.errorStack = __h605_trunc(ev.error.stack, 400);
+            }
           }
           __h605_capLoadErr(entry);
+          if (
+            target &&
+            target !== window &&
+            target.tagName === "SCRIPT" &&
+            target.type === "module" &&
+            target.src
+          ) {
+            __h605_runModuleRefetch(String(target.src));
+          }
         },
         true,
       );
+
+      window.addEventListener(
+        "unhandledrejection",
+        function (ev) {
+          var reason = ev.reason;
+          var detail = { kind: "unhandledrejection" };
+          if (reason && typeof reason === "object") {
+            if (reason.name) {
+              detail.errorName = __h605_trunc(reason.name, 80);
+            }
+            if (reason.message) {
+              detail.errorMessage = __h605_trunc(reason.message, 200);
+            }
+            if (reason.stack) {
+              detail.errorStack = __h605_trunc(reason.stack, 400);
+            }
+          } else if (reason !== undefined) {
+            detail.message = __h605_trunc(reason, 200);
+          }
+          __h605_capLoadErr(detail);
+        },
+        true,
+      );
+
       window.addEventListener(
         "securitypolicyviolation",
         function (ev) {

@@ -40,6 +40,8 @@ static GUI_MUTEX: LazyLock<Mutex<()>> = LazyLock::new(|| Mutex::new(()));
 static VITE_CHILD: LazyLock<Mutex<Option<Child>>> = LazyLock::new(|| Mutex::new(None));
 static VITE_STDIO_CAPTURE: LazyLock<Mutex<Option<ViteStdioCapture>>> =
     LazyLock::new(|| Mutex::new(None));
+static VITE_REQUEST_LOG_PATH: LazyLock<Mutex<Option<PathBuf>>> =
+    LazyLock::new(|| Mutex::new(None));
 
 const VITE_STDIO_RING_CAP: usize = 256 * 1024;
 
@@ -1693,6 +1695,88 @@ fn file_mtime_nanos_label(path: &Path) -> String {
         .unwrap_or_else(|| "(missing)".to_string())
 }
 
+fn vite_request_log_path_for_harness() -> PathBuf {
+    let mut slot = VITE_REQUEST_LOG_PATH
+        .lock()
+        .expect("vite request log path");
+    if let Some(path) = slot.as_ref() {
+        return path.clone();
+    }
+    let path = std::env::temp_dir().join(format!("h605-vite-req-{}.log", std::process::id()));
+    *slot = Some(path.clone());
+    path
+}
+
+fn h605_vite_request_log_line_is_priority(line: &str) -> bool {
+    if line.contains("\tLISTEN\t") {
+        return true;
+    }
+    let url = line.split('\t').nth(2).unwrap_or("");
+    url == "/"
+        || url.starts_with("/src/main.tsx")
+        || url.starts_with("/@vite/client")
+        || url.starts_with("/@react-refresh")
+        || url.contains("/node_modules/.vite/deps/")
+}
+
+fn flush_vite_request_log_to_test_output(test_label: &str, _reason: &str) {
+    let path = VITE_REQUEST_LOG_PATH
+        .lock()
+        .expect("vite request log path")
+        .clone();
+    let Some(path) = path else {
+        mcp_harness_log(test_label, "h605_vite_req: (log path not set)");
+        return;
+    };
+    let content = fs::read_to_string(&path).unwrap_or_default();
+    if content.trim().is_empty() {
+        mcp_harness_log(test_label, "h605_vite_req: (empty log file)");
+        return;
+    }
+    let mut priority = 0usize;
+    let mut other = 0usize;
+    for line in content.lines() {
+        if h605_vite_request_log_line_is_priority(line) {
+            priority += 1;
+            mcp_harness_log(test_label, &format!("h605_vite_req: {line}"));
+        } else {
+            other += 1;
+        }
+    }
+    mcp_harness_log(
+        test_label,
+        &format!("h605_vite_req: priority_lines={priority} other_lines={other}"),
+    );
+}
+
+#[cfg(windows)]
+fn windows_webview2_runtime_version() -> Option<String> {
+    let out = Command::new("reg")
+        .args([
+            "query",
+            r"HKLM\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}",
+            "/v",
+            "pv",
+        ])
+        .output()
+        .ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    let text = String::from_utf8_lossy(&out.stdout);
+    for line in text.lines() {
+        let trimmed = line.trim();
+        if trimmed.starts_with("pv") {
+            return trimmed
+                .split_whitespace()
+                .last()
+                .filter(|s| !s.is_empty())
+                .map(String::from);
+        }
+    }
+    None
+}
+
 fn vite_dev_server_liveness() -> String {
     let client = match reqwest::blocking::Client::builder()
         .timeout(Duration::from_secs(2))
@@ -1741,6 +1825,19 @@ fn format_diag_environment_text(h: &RunningHarness, phase: &str) -> String {
         integration_test_short_name(),
         vite_dev_server_liveness()
     ));
+    #[cfg(windows)]
+    if let Some(version) = windows_webview2_runtime_version() {
+        lines.push(format!("webview2_runtime_version={version}"));
+    }
+    #[cfg(unix)]
+    if let Ok(out) = Command::new("id").arg("-u").output() {
+        if out.status.success() {
+            let uid = String::from_utf8_lossy(&out.stdout).trim().to_string();
+            if !uid.is_empty() {
+                lines.push(format!("process_uid={uid}"));
+            }
+        }
+    }
     lines.push(format!(
         "isolated_home={} app_data={} gui_pid={}",
         h.home.display(),
@@ -2755,9 +2852,11 @@ fn ensure_vite() {
         }
     }
     let platform = tauri_platform_env();
+    let vite_req_log = vite_request_log_path_for_harness();
     let mut cmd = command_npm(["run", "dev"]);
     cmd.current_dir(REPO_ROOT);
     cmd.env("TAURI_ENV_PLATFORM", platform);
+    cmd.env("H605_VITE_REQUEST_LOG", &vite_req_log);
     cmd.stdout(Stdio::piped());
     cmd.stderr(Stdio::piped());
     #[cfg(unix)]
@@ -3033,6 +3132,7 @@ impl RunningHarness {
                 "wait_ready_failed",
             );
             flush_vite_stdio_to_test_output(&harness.diag_test_label, "wait_ready_failed");
+            flush_vite_request_log_to_test_output(&harness.diag_test_label, "wait_ready_failed");
             kill_child_fast(&mut harness.gui);
             let _ = harness.gui.wait();
             return Err(err);
@@ -3097,6 +3197,8 @@ impl RunningHarness {
             );
             log_diag_environment(self, "wait_ready_with_pipe_failed");
             log_h605_webview_probe_from_gui_stderr(self, "wait_ready_with_pipe_failed");
+            flush_vite_stdio_to_test_output(test_label, "wait_ready_with_pipe_failed");
+            flush_vite_request_log_to_test_output(test_label, "wait_ready_with_pipe_failed");
             return Err(e);
         }
         let mut last_probe;
@@ -3133,6 +3235,8 @@ impl RunningHarness {
                 );
                 log_diag_environment(self, "wait_ready_with_gui_not_ready");
                 log_h605_webview_probe_from_gui_stderr(self, "wait_ready_with_gui_not_ready");
+                flush_vite_stdio_to_test_output(test_label, "wait_ready_with_gui_not_ready");
+                flush_vite_request_log_to_test_output(test_label, "wait_ready_with_gui_not_ready");
                 return Err("gui not ready".to_string());
             }
             if self.gui.try_wait().map_err(|e| e.to_string())?.is_some() {
@@ -5958,6 +6062,7 @@ fn foreign_schedule_viewer_process_fails_without_sending_tools() {
 fn vite_child_stdio_drain_unblocks_after_one_mib_stderr() {
     use std::io::Read as _;
     use std::net::TcpListener;
+    use std::sync::mpsc::{self, RecvTimeoutError};
 
     let listener = TcpListener::bind("127.0.0.1:0").expect("bind listener");
     let port = listener.local_addr().expect("listener addr").port();
@@ -5979,25 +6084,38 @@ fn vite_child_stdio_drain_unblocks_after_one_mib_stderr() {
         .stderr(Stdio::piped())
         .spawn()
         .expect("spawn python stderr flood child");
-    let _stdio_capture = attach_vite_stdio_drains(&mut child);
-    listener
-        .set_nonblocking(true)
-        .expect("nonblocking listener");
-    let accept_deadline = Instant::now() + Duration::from_secs(2);
-    let mut stream = None;
-    while Instant::now() < accept_deadline {
-        match listener.accept() {
-            Ok((s, _)) => {
-                stream = Some(s);
-                break;
-            }
-            Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
-                std::thread::sleep(Duration::from_millis(10));
-            }
-            Err(e) => panic!("accept failed: {e}"),
+    let stdio_capture = attach_vite_stdio_drains(&mut child);
+    let (accept_tx, accept_rx) = mpsc::channel();
+    std::thread::spawn(move || {
+        if let Ok((stream, _addr)) = listener.accept() {
+            let _ = accept_tx.send(stream);
         }
-    }
-    let mut stream = stream.expect("child should connect within 2s when stderr is drained");
+    });
+    let mut stream = match accept_rx.recv_timeout(Duration::from_secs(2)) {
+        Ok(stream) => stream,
+        Err(RecvTimeoutError::Timeout) => {
+            let (stdout_bytes, stderr_bytes) = stdio_capture
+                .ring
+                .lock()
+                .map(|r| (r.stdout_total, r.stderr_total))
+                .unwrap_or((0, 0));
+            let child_status = child.try_wait().expect("try_wait");
+            panic!(
+                "child should connect within 2s when stderr is drained: try_wait={child_status:?} \
+                 stdout_bytes={stdout_bytes} stderr_bytes={stderr_bytes}"
+            );
+        }
+        Err(RecvTimeoutError::Disconnected) => {
+            panic!("accept thread exited before delivering a stream");
+        }
+    };
+    stream
+        .set_read_timeout(Some(Duration::from_secs(2)))
+        .expect("read timeout");
+    #[cfg(windows)]
+    stream
+        .set_nonblocking(false)
+        .expect("blocking accepted stream");
     let mut buf = [0u8; 2];
     stream
         .read_exact(&mut buf)
