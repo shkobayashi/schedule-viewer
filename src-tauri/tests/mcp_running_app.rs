@@ -2854,13 +2854,15 @@ impl ViteStdioCapture {
     }
 
     /// Block until the child's stdout drain shows `READY` after the 1 MiB stderr write.
-    /// Fails if stderr stops growing below 1 MiB while `READY` is still absent (undrained pipe).
+    /// Fails if stderr stops growing below 1 MiB while `READY` is still absent (undrained pipe),
+    /// or if 1 MiB is drained but `READY` does not appear within 40 polls (50 ms each).
     fn wait_stderr_flood_ready(&self, child: &mut Child) {
         use std::io::ErrorKind;
         const POLL: Duration = Duration::from_millis(50);
         const FLAT_POLLS_BEFORE_STALL: u32 = 40;
         let mut last_stderr = 0u64;
         let mut flat_stderr_polls = 0u32;
+        let mut missing_ready_after_flood_polls = 0u32;
         loop {
             if self.saw_ready_signal() {
                 let (_stdout_bytes, stderr_bytes) = self.byte_totals();
@@ -2872,6 +2874,7 @@ impl ViteStdioCapture {
             }
             let (_stdout_bytes, stderr_bytes) = self.byte_totals();
             if stderr_bytes < VITE_CHILD_STDERR_FLOOD_TARGET_BYTES {
+                missing_ready_after_flood_polls = 0;
                 if stderr_bytes == last_stderr {
                     flat_stderr_polls += 1;
                     if flat_stderr_polls >= FLAT_POLLS_BEFORE_STALL {
@@ -2885,6 +2888,17 @@ impl ViteStdioCapture {
                 } else {
                     flat_stderr_polls = 0;
                     last_stderr = stderr_bytes;
+                }
+            } else {
+                flat_stderr_polls = 0;
+                missing_ready_after_flood_polls += 1;
+                if missing_ready_after_flood_polls >= FLAT_POLLS_BEFORE_STALL {
+                    let (stdout_bytes, stderr_bytes) = self.byte_totals();
+                    let child_status = child.try_wait().expect("try_wait");
+                    panic!(
+                        "READY not seen within 40 polls (50 ms) after stderr reached 1 MiB: \
+                         try_wait={child_status:?} stdout_bytes={stdout_bytes} stderr_bytes={stderr_bytes}"
+                    );
                 }
             }
             match child.try_wait() {
