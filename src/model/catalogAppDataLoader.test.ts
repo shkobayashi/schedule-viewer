@@ -44,6 +44,38 @@ function memberLikeBrowserAccess() {
   });
 }
 
+/** 両方が空一覧を読み終わるまで import を止め、本番の同時 seed 競合を再現する。 */
+function memberLikeBrowserAccessWithImportRaceGate() {
+  const base = memberLikeBrowserAccess();
+  let emptyCatalogListReads = 0;
+  let releaseImports: (() => void) | undefined;
+  const importsUnblocked = new Promise<void>((resolve) => {
+    releaseImports = resolve;
+  });
+
+  return {
+    ...base,
+    async loadAppSettings() {
+      const settings = await base.loadAppSettings();
+      if (settings.catalogs.length === 0) {
+        emptyCatalogListReads += 1;
+        if (emptyCatalogListReads >= 2) {
+          releaseImports?.();
+        }
+      }
+      return settings;
+    },
+    async importCatalog(
+      catalogId: string,
+      contents: string,
+      overwrite: boolean,
+    ) {
+      await importsUnblocked;
+      return base.importCatalog(catalogId, contents, overwrite);
+    },
+  };
+}
+
 afterEach(() => {
   memory.clear();
   vi.unstubAllGlobals();
@@ -118,7 +150,8 @@ describe("catalogAppDataLoader", () => {
 
   it("lets two concurrent seeds finish when the second import hits duplicate", async () => {
     installMemberLikeLocalStorage();
-    const access = memberLikeBrowserAccess();
+    const access = memberLikeBrowserAccessWithImportRaceGate();
+    const setSelectedSpy = vi.spyOn(access, "setSelectedCatalog");
     const inFlightA = { current: null as Promise<boolean> | null };
     const inFlightB = { current: null as Promise<boolean> | null };
     const seedA = createCatalogSeedOnce(access, inFlightA);
@@ -133,12 +166,13 @@ describe("catalogAppDataLoader", () => {
 
     expect(first).toBe(true);
     expect(second).toBe(true);
+    expect(setSelectedSpy).toHaveBeenCalledTimes(1);
     expect((await access.loadAppSettings()).catalogs).toHaveLength(1);
   });
 
   it("runs adopt for both windows after a duplicate seed race", async () => {
     installMemberLikeLocalStorage();
-    const access = memberLikeBrowserAccess();
+    const access = memberLikeBrowserAccessWithImportRaceGate();
     const inFlightA = { current: null as Promise<boolean> | null };
     const inFlightB = { current: null as Promise<boolean> | null };
     const seedA = createCatalogSeedOnce(access, inFlightA);
@@ -152,11 +186,7 @@ describe("catalogAppDataLoader", () => {
     const startup = async (
       seed: (catalogId: string, contents: string) => Promise<boolean>,
     ) => {
-      try {
-        await seed("sample-team", sample);
-      } catch (error) {
-        console.warn(error);
-      }
+      await seed("sample-team", sample);
       await memberAppData.adoptMemberCatalogIfPlainUnset("sample-team");
     };
 

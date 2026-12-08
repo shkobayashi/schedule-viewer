@@ -1005,11 +1005,17 @@ function App() {
       } catch (error) {
         console.warn("サンプルメンバー一覧の初期投入に失敗しました。", error);
         if (isTauri()) {
-          void invoke("mcp_harness_gui_trace", {
-            label: getCurrentWindow().label,
-            phase: "member_seed",
-            detail: `err=${error instanceof Error ? error.message : String(error)}`,
-          }).catch(() => {});
+          void (async () => {
+            try {
+              await invoke("mcp_harness_gui_trace", {
+                label: getCurrentWindow().label,
+                phase: "member_seed",
+                detail: `err=${error instanceof Error ? error.message : String(error)}`,
+              });
+            } catch {
+              // 診断行の失敗は起動処理に影響させない
+            }
+          })();
         }
       }
       await adoptMemberCatalogIfPlainUnset(SAMPLE_MEMBERS_CATALOG_ID);
