@@ -52,6 +52,7 @@ const PROBE_JS: &str = r#"(function(){
         contentType: trunc(e.contentType, 80),
         byteLength: e.byteLength,
         preview: trunc(e.preview, 80),
+        looksLikeHtml: !!e.looksLikeHtml,
         errorName: trunc(e.errorName, 80),
         errorMessage: trunc(e.errorMessage, 120)
       });
