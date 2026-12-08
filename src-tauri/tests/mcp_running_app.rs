@@ -5143,7 +5143,7 @@ fn close_window_schedule_2_leaves_only_main_still_answering_current_schedule() {
 }
 
 #[test]
-#[ignore = "schedule-filters ディレクトリへの書き込み完了を xvfb 上で 60 秒待っても観測できない。別に報告（PR #570）。"]
+#[ignore = "open-windows.json の view への絞り込み永続化完了を xvfb 上で 60 秒待っても観測できない。別に報告（PR #570）。"]
 fn restart_restores_the_front_status_filter_for_the_shared_path() {
     with_two_windows_same_path(|h, second| {
         let focus = h.mcp_call("focus_window", json!({ "window": second }));
@@ -5152,9 +5152,22 @@ fn restart_restores_the_front_status_filter_for_the_shared_path() {
         filters["status"] = json!("in-progress");
         assert!(!h.mcp_call("set_view", json!({ "filters": filters })).is_error);
         wait_until_observed(Duration::from_secs(60), |_| {
+            let row = open_windows_disk_row(h, second);
+            let status = row
+                .as_ref()
+                .and_then(|w| w.get("view"))
+                .and_then(|v| v.get("filters"))
+                .and_then(|f| f.get("status"))
+                .and_then(|v| v.as_str());
             let dir = h.app_data_dir().join("schedule-filters");
             let count = fs::read_dir(&dir).map(|mut rd| rd.count()).unwrap_or(0);
-            (count > 0, Some(format!("schedule_filters_entries={count}")))
+            let ok = status == Some("in-progress");
+            (
+                ok,
+                Some(format!(
+                    "view_status={status:?} schedule_filters_entries={count}"
+                )),
+            )
         });
         h.stop_gui_and_respawn().expect("respawn");
         let names = task_names(&h.filtered_tasks_json(None));
