@@ -92,11 +92,7 @@ fn log_schedule_viewer_process_snapshot(
         }
     }
     let gui_alive = gui_pid
-        .map(|pid| {
-            schedule_viewer_pids()
-                .map(|p| p.contains(&pid))
-                .unwrap_or(false)
-        })
+        .map(|pid| schedule_viewer_pids().map(|p| p.contains(&pid)).unwrap_or(false))
         .unwrap_or(false);
     mcp_harness_log(
         test_label,
@@ -339,7 +335,8 @@ impl Drop for RunningHarness {
 }
 
 fn normalize_text(text: &str) -> String {
-    text.trim_end_matches(['\n', '\r']).replace("\r\n", "\n")
+    text.trim_end_matches(['\n', '\r'])
+        .replace("\r\n", "\n")
 }
 
 fn finish_child_with_timeout(mut child: Child, timeout: Duration) -> ProcessOutput {
@@ -483,12 +480,12 @@ fn assert_linux_display() {
 fn mcp_named_pipe_is_open() -> bool {
     use std::ffi::c_void;
     use std::ptr;
-    use windows_sys::Win32::Foundation::{CloseHandle, HANDLE, INVALID_HANDLE_VALUE};
+    use windows_sys::Win32::Foundation::{
+        CloseHandle, HANDLE, INVALID_HANDLE_VALUE,
+    };
     use windows_sys::Win32::Security::Authorization::ConvertSidToStringSidW;
     use windows_sys::Win32::Security::{GetTokenInformation, TokenUser, TOKEN_QUERY, TOKEN_USER};
-    use windows_sys::Win32::Storage::FileSystem::{
-        CreateFileW, FILE_ATTRIBUTE_NORMAL, OPEN_EXISTING,
-    };
+    use windows_sys::Win32::Storage::FileSystem::{CreateFileW, FILE_ATTRIBUTE_NORMAL, OPEN_EXISTING};
     use windows_sys::Win32::System::Pipes::{SetNamedPipeHandleState, PIPE_READMODE_BYTE};
     use windows_sys::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken};
 
@@ -554,7 +551,10 @@ fn mcp_named_pipe_is_open() -> bool {
         return false;
     }
     let mode = PIPE_READMODE_BYTE;
-    if unsafe { SetNamedPipeHandleState(handle, &mode, ptr::null_mut(), ptr::null_mut()) } == 0 {
+    if unsafe {
+        SetNamedPipeHandleState(handle, &mode, ptr::null_mut(), ptr::null_mut())
+    } == 0
+    {
         let _ = unsafe { CloseHandle(handle) };
         return false;
     }
@@ -813,7 +813,9 @@ enum ExeInspection {
 
 #[cfg(unix)]
 fn unix_pid_alive(pid: u32) -> bool {
-    unsafe { libc::kill(pid as i32, 0) == 0 || *libc::__errno_location() == libc::EPERM }
+    unsafe {
+        libc::kill(pid as i32, 0) == 0 || *libc::__errno_location() == libc::EPERM
+    }
 }
 
 #[cfg(unix)]
@@ -870,9 +872,7 @@ fn inspect_schedule_viewer_image(pid: u32, me: u32) -> Result<ExeInspection, Str
         let link = format!("/proc/{pid}/exe");
         match fs::read_link(&link) {
             Ok(path) => Ok(ExeInspection::Resolved(path)),
-            Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
-                Ok(ExeInspection::NoSuchProcess)
-            }
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(ExeInspection::NoSuchProcess),
             Err(err) if err.kind() == std::io::ErrorKind::PermissionDenied => {
                 match linux_image_hint_from_proc(pid) {
                     Ok(Some(path)) => Ok(ExeInspection::Resolved(path)),
@@ -882,9 +882,7 @@ fn inspect_schedule_viewer_image(pid: u32, me: u32) -> Result<ExeInspection, Str
                     ))),
                 }
             }
-            Err(err) => Ok(ExeInspection::InspectFailed(format!(
-                "read_link {link}: {err}"
-            ))),
+            Err(err) => Ok(ExeInspection::InspectFailed(format!("read_link {link}: {err}"))),
         }
     }
     #[cfg(target_os = "macos")]
@@ -970,9 +968,7 @@ fn schedule_viewer_pids() -> Result<Vec<u32>, String> {
     let mut inspect_failures = Vec::new();
     for pid in all_pids()? {
         match inspect_schedule_viewer_image(pid, me)? {
-            ExeInspection::Resolved(path) if is_schedule_viewer_image_path(&path) => {
-                found.push(pid)
-            }
+            ExeInspection::Resolved(path) if is_schedule_viewer_image_path(&path) => found.push(pid),
             ExeInspection::InspectFailed(msg) => {
                 #[cfg(target_os = "linux")]
                 {
@@ -1107,7 +1103,9 @@ fn windows_process_exe_path(pid: u32) -> Option<String> {
         .args([
             "-NoProfile",
             "-Command",
-            &format!("(Get-CimInstance Win32_Process -Filter 'ProcessId = {pid}').ExecutablePath"),
+            &format!(
+                "(Get-CimInstance Win32_Process -Filter 'ProcessId = {pid}').ExecutablePath"
+            ),
         ])
         .output()
         .ok()?;
@@ -1124,7 +1122,8 @@ fn windows_process_exe_path(pid: u32) -> Option<String> {
 
 #[cfg(windows)]
 fn windows_pid_is_schedule_viewer(pid: u32) -> bool {
-    windows_process_exe_path(pid).is_some_and(|path| is_schedule_viewer_windows_exe_path(&path))
+    windows_process_exe_path(pid)
+        .is_some_and(|path| is_schedule_viewer_windows_exe_path(&path))
 }
 
 #[cfg(windows)]
@@ -1240,7 +1239,9 @@ fn assert_no_foreign_schedule_viewer_processes(exclude: &[u32]) {
         .filter(|pid| !allowed.contains(pid))
         .collect();
     if !foreign.is_empty() {
-        panic!("schedule-viewer が他に動いています {foreign:?}。ツールを送る前に止めてください");
+        panic!(
+            "schedule-viewer が他に動いています {foreign:?}。ツールを送る前に止めてください"
+        );
     }
 }
 
@@ -1259,7 +1260,9 @@ fn assert_no_foreign_schedule_viewer_processes(exclude: &[u32]) {
         .filter(|pid| !allowed.contains(pid))
         .collect();
     if !foreign.is_empty() {
-        panic!("schedule-viewer が他に動いています {foreign:?}。ツールを送る前に止めてください");
+        panic!(
+            "schedule-viewer が他に動いています {foreign:?}。ツールを送る前に止めてください"
+        );
     }
 }
 
@@ -1347,7 +1350,9 @@ fn wait_open_windows_disk_workspace_path(h: &RunningHarness, label: &str, worksp
             return;
         }
         if Instant::now() >= deadline {
-            panic!("workspacePath on disk for {label}: expected {expected:?}, row={row:?}");
+            panic!(
+                "workspacePath on disk for {label}: expected {expected:?}, row={row:?}"
+            );
         }
         std::thread::sleep(Duration::from_millis(200));
     }
@@ -1392,7 +1397,9 @@ fn wait_open_windows_row_file(h: &RunningHarness, label: &str, file: &str) {
             return;
         }
         if Instant::now() >= deadline {
-            panic!("open_windows file for {label} did not become {file:?}: row={row:?}");
+            panic!(
+                "open_windows file for {label} did not become {file:?}: row={row:?}"
+            );
         }
         std::thread::sleep(Duration::from_millis(200));
     }
@@ -1547,9 +1554,7 @@ fn wait_until_active_harness() -> Option<&'static RunningHarness> {
 }
 
 fn mcp_running_app_diag_dir_for_test(test_short_name: &str) -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join(MCP_RUNNING_APP_DIAG_ROOT)
-        .join(test_short_name)
+    Path::new(env!("CARGO_MANIFEST_DIR")).join(MCP_RUNNING_APP_DIAG_ROOT).join(test_short_name)
 }
 
 fn copy_file_if_exists(from: &Path, dest_dir: &Path, dest_name: &str) {
@@ -1576,7 +1581,9 @@ fn write_schedule_filters_listing(app_data: &Path, dest_dir: &Path) {
                 let size = meta.map(|m| m.len()).unwrap_or(0);
                 lines.push(format!(
                     "  {} ({size} bytes)",
-                    path.file_name().and_then(|n| n.to_str()).unwrap_or("?")
+                    path.file_name()
+                        .and_then(|n| n.to_str())
+                        .unwrap_or("?")
                 ));
             }
         }
@@ -1590,7 +1597,13 @@ fn capture_root_screenshot_png(dest: &Path) -> Result<(), String> {
     let display = std::env::var("DISPLAY").map_err(|_| "DISPLAY unset".to_string())?;
     let xwd_path = dest.with_extension("xwd");
     let xwd_status = Command::new("xwd")
-        .args(["-root", "-display", &display, "-silent", "-out"])
+        .args([
+            "-root",
+            "-display",
+            &display,
+            "-silent",
+            "-out",
+        ])
         .arg(&xwd_path)
         .stdout(Stdio::null())
         .stderr(Stdio::null())
@@ -1675,10 +1688,7 @@ fn capture_mcp_running_app_failure_diag(h: &RunningHarness, reason: &str) {
     let dest_dir = mcp_running_app_diag_dir_for_test(&test_short);
     mcp_harness_log(
         &h.diag_test_label,
-        &format!(
-            "failure_diag: begin reason={reason} dir={}",
-            dest_dir.display()
-        ),
+        &format!("failure_diag: begin reason={reason} dir={}", dest_dir.display()),
     );
     flush_gui_harness_stderr_to_test_output(&h.stderr_log, &h.diag_test_label, "failure_diag");
 
@@ -1687,14 +1697,15 @@ fn capture_mcp_running_app_failure_diag(h: &RunningHarness, reason: &str) {
         Ok(()) => mcp_harness_log(&h.diag_test_label, "failure_diag: screenshot ok"),
         Err(err) => {
             write_text_diag_file(&dest_dir, "screenshot-error.txt", &err);
-            mcp_harness_log(
-                &h.diag_test_label,
-                &format!("failure_diag: screenshot failed {err}"),
-            );
+            mcp_harness_log(&h.diag_test_label, &format!("failure_diag: screenshot failed {err}"));
         }
     }
 
-    write_text_diag_file(&dest_dir, "process-list.txt", &capture_process_list_text());
+    write_text_diag_file(
+        &dest_dir,
+        "process-list.txt",
+        &capture_process_list_text(),
+    );
 
     let app_data = h.app_data_dir();
     for name in [
@@ -1717,7 +1728,11 @@ fn capture_mcp_running_app_failure_diag(h: &RunningHarness, reason: &str) {
             names.push(entry.file_name().to_string_lossy().to_string());
         }
         names.sort();
-        write_text_diag_file(&dest_dir, "app-data-listing.txt", &names.join("\n"));
+        write_text_diag_file(
+            &dest_dir,
+            "app-data-listing.txt",
+            &names.join("\n"),
+        );
     }
 
     mcp_harness_log(&h.diag_test_label, "failure_diag: end");
@@ -1730,7 +1745,10 @@ fn wait_until(timeout: Duration, mut probe: impl FnMut() -> bool) {
     });
 }
 
-fn wait_until_observed(timeout: Duration, mut probe: impl FnMut(u32) -> (bool, Option<String>)) {
+fn wait_until_observed(
+    timeout: Duration,
+    mut probe: impl FnMut(u32) -> (bool, Option<String>),
+) {
     let test_short = integration_test_short_name();
     let log_label = format!("wait_until:{test_short}");
     let deadline = Instant::now() + timeout;
@@ -1739,8 +1757,9 @@ fn wait_until_observed(timeout: Duration, mut probe: impl FnMut(u32) -> (bool, O
         probe_index += 1;
         let (ok, observe) = probe(probe_index);
         if let Some(obs) = observe {
-            let should_log =
-                probe_index <= WAIT_UNTIL_MAX_PROBE_LOGS || probe_index % 10 == 0 || ok;
+            let should_log = probe_index <= WAIT_UNTIL_MAX_PROBE_LOGS
+                || probe_index % 10 == 0
+                || ok;
             if should_log {
                 mcp_harness_log(
                     &log_label,
@@ -1778,8 +1797,7 @@ fn member_name_by_id(payload: &Value, id: &str) -> Option<String> {
         .get("members")
         .and_then(|v| v.as_array())
         .and_then(|list| {
-            list.iter()
-                .find(|m| m.get("id").and_then(|v| v.as_str()) == Some(id))
+            list.iter().find(|m| m.get("id").and_then(|v| v.as_str()) == Some(id))
         })
         .and_then(|m| m.get("name").and_then(|v| v.as_str()))
         .map(|s| s.to_string())
@@ -1803,8 +1821,7 @@ fn status_color_by_id(payload: &Value, id: &str) -> Option<String> {
         .get("statuses")
         .and_then(|v| v.as_array())
         .and_then(|list| {
-            list.iter()
-                .find(|s| s.get("id").and_then(|v| v.as_str()) == Some(id))
+            list.iter().find(|s| s.get("id").and_then(|v| v.as_str()) == Some(id))
         })
         .and_then(|s| s.get("color"))
         .and_then(|c| c.get("light"))
@@ -1816,13 +1833,11 @@ fn status_color_by_id(payload: &Value, id: &str) -> Option<String> {
 fn enrich_workspace_catalogs(work: &Path) {
     let regression = Path::new(REPO_ROOT).join("examples/regression");
     let calendar_src = Path::new(REPO_ROOT).join("examples/jp-2026.calendar.json");
-    let mut calendar: Value =
-        serde_json::from_str(&fs::read_to_string(&calendar_src).expect("calendar"))
-            .expect("calendar json");
-    if let Some(days) = calendar
-        .get_mut("nonWorkingDays")
-        .and_then(|v| v.as_array_mut())
-    {
+    let mut calendar: Value = serde_json::from_str(
+        &fs::read_to_string(&calendar_src).expect("calendar"),
+    )
+    .expect("calendar json");
+    if let Some(days) = calendar.get_mut("nonWorkingDays").and_then(|v| v.as_array_mut()) {
         days.push(json!({ "date": "2026-04-08", "name": "回帰用休日" }));
     }
     fs::write(
@@ -1851,13 +1866,14 @@ fn enrich_workspace_catalogs(work: &Path) {
         serde_json::to_string_pretty(&statuses).expect("statuses") + "\n",
     )
     .expect("write statuses");
-    let mut workspace: Value =
-        serde_json::from_str(&fs::read_to_string(work.join("workspace.json")).expect("workspace"))
-            .expect("workspace json");
-    workspace.as_object_mut().expect("workspace").insert(
-        "calendar".to_string(),
-        Value::String("calendar.json".to_string()),
-    );
+    let mut workspace: Value = serde_json::from_str(
+        &fs::read_to_string(work.join("workspace.json")).expect("workspace"),
+    )
+    .expect("workspace json");
+    workspace
+        .as_object_mut()
+        .expect("workspace")
+        .insert("calendar".to_string(), Value::String("calendar.json".to_string()));
     fs::write(
         work.join("workspace.json"),
         serde_json::to_string_pretty(&workspace).expect("workspace") + "\n",
@@ -2035,10 +2051,7 @@ fn assert_child_exited(pid: u32) {
 
 fn assert_relative_path_segment(value: &str, field: &str) {
     assert!(!value.is_empty(), "{field} must be non-empty");
-    assert!(
-        !value.contains('/'),
-        "{field} must not be an absolute path: {value}"
-    );
+    assert!(!value.contains('/'), "{field} must not be an absolute path: {value}");
     #[cfg(windows)]
     {
         assert!(
@@ -2211,11 +2224,7 @@ fn log_foreign_decoy_enumeration(
             spawn_image.display()
         ),
     );
-    let marker = if cfg!(unix) {
-        "decoy_row:"
-    } else {
-        "decoy_row:"
-    };
+    let marker = if cfg!(unix) { "decoy_row:" } else { "decoy_row:" };
     mcp_harness_log(
         test_label,
         &format!(
@@ -2361,10 +2370,7 @@ fn open_windows_snapshot(h: &RunningHarness) -> OpenWindowsSnapshot {
                         .and_then(|v| v.as_str())
                         .unwrap_or("")
                         .to_string(),
-                    w.get("file")
-                        .and_then(|v| v.as_str())
-                        .unwrap_or("")
-                        .to_string(),
+                    w.get("file").and_then(|v| v.as_str()).unwrap_or("").to_string(),
                 )
             })
             .collect(),
@@ -2405,10 +2411,7 @@ fn screen_tool_text(stdout: &str, tool: &str) -> String {
 
 fn png_path_from_screen(stdout: &str) -> String {
     let tail = stdout.trim().lines().last().unwrap_or("").trim();
-    assert!(
-        tail.ends_with(".png"),
-        "expected png path line, got: {tail}"
-    );
+    assert!(tail.ends_with(".png"), "expected png path line, got: {tail}");
     tail.to_string()
 }
 
@@ -2500,7 +2503,11 @@ fn ensure_vite() {
         .build()
         .expect("http client");
     loop {
-        if client.get("http://localhost:1420/").send().is_ok() {
+        if client
+            .get("http://localhost:1420/")
+            .send()
+            .is_ok()
+        {
             break;
         }
         if Instant::now() >= deadline {
@@ -2604,10 +2611,9 @@ fn copy_regression_workspace(work: &Path) -> PathBuf {
     fs::copy(regression.join("smoke.schedule.json"), &schedule2).expect("schedule-2");
     fs::copy(regression.join("smoke.schedule.json"), &schedule3).expect("schedule-3");
 
-    let members_src: Value = serde_json::from_str(
-        &fs::read_to_string(regression.join("members.json")).expect("members"),
-    )
-    .expect("members json");
+    let members_src: Value =
+        serde_json::from_str(&fs::read_to_string(regression.join("members.json")).expect("members"))
+            .expect("members json");
     let mut members = members_src;
     if let Some(list) = members.get_mut("members").and_then(|v| v.as_array_mut()) {
         if let Some(first) = list.first_mut() {
@@ -2618,10 +2624,7 @@ fn copy_regression_workspace(work: &Path) -> PathBuf {
         }
         if list.len() > 1 {
             if let Some(second) = list.get_mut(1) {
-                second
-                    .as_object_mut()
-                    .expect("member2")
-                    .remove("description");
+                second.as_object_mut().expect("member2").remove("description");
             }
         }
     }
@@ -2888,24 +2891,19 @@ impl RunningHarness {
             "{\"jsonrpc\":\"2.0\",\"method\":\"tools/call\",\"params\":{\"name\":\"open_windows\",\"arguments\":{}},\"id\":1}\n",
         );
         if out.code != 0 {
-            return Err(format!(
-                "open_windows exit code {} stderr={:?}",
-                out.code, out.stderr
-            ));
+            return Err(format!("open_windows exit code {} stderr={:?}", out.code, out.stderr));
         }
         let line = out
             .stdout
             .lines()
             .find(|l| !l.trim().is_empty())
             .ok_or_else(|| "open_windows: empty stdout".to_string())?;
-        let raw: Value =
-            serde_json::from_str(line).map_err(|e| format!("open_windows json: {e}"))?;
+        let raw: Value = serde_json::from_str(line).map_err(|e| format!("open_windows json: {e}"))?;
         let text = raw
             .pointer("/result/content/0/text")
             .and_then(|t| t.as_str())
             .ok_or_else(|| format!("open_windows: no text in {line}"))?;
-        let rows: Value =
-            serde_json::from_str(text).map_err(|e| format!("open_windows rows: {e}"))?;
+        let rows: Value = serde_json::from_str(text).map_err(|e| format!("open_windows rows: {e}"))?;
         let labels: Vec<String> = rows
             .as_array()
             .ok_or_else(|| format!("open_windows: not an array {text}"))?
@@ -3066,10 +3064,7 @@ impl RunningHarness {
             };
         }
         let result = raw.get("result").expect("result");
-        let is_error = result
-            .get("isError")
-            .and_then(|v| v.as_bool())
-            .unwrap_or(false);
+        let is_error = result.get("isError").and_then(|v| v.as_bool()).unwrap_or(false);
         let text = result
             .get("content")
             .and_then(|c| c.as_array())
@@ -3125,9 +3120,7 @@ impl RunningHarness {
     }
 
     fn filtered_tasks_json(&self, window: Option<&str>) -> Value {
-        let args = window
-            .map(|w| json!({ "window": w }))
-            .unwrap_or_else(|| json!({}));
+        let args = window.map(|w| json!({ "window": w })).unwrap_or_else(|| json!({}));
         parse_mcp_json_text(&self.mcp_call("filtered_tasks", args).text)
     }
 
@@ -3232,7 +3225,9 @@ fn wait_workspace_members_on_main(h: &RunningHarness) {
         let ok = name.is_some() && desc == Some("担当リーダー");
         (
             ok,
-            Some(format!("member_tanaka_name={name:?} description={desc:?}")),
+            Some(format!(
+                "member_tanaka_name={name:?} description={desc:?}"
+            )),
         )
     });
 }
@@ -3379,7 +3374,8 @@ fn summarize_current_schedule_probe(out: &ProcessOutput) -> String {
 }
 
 fn diag_open_windows_front_snapshot(h: &RunningHarness) -> String {
-    let body = r#"{"jsonrpc":"2.0","method":"tools/call","params":{"name":"open_windows","arguments":{}},"id":1}"#;
+    let body =
+        r#"{"jsonrpc":"2.0","method":"tools/call","params":{"name":"open_windows","arguments":{}},"id":1}"#;
     let out = h.run_mcp_stdio(&format!("{body}\n"));
     let detail = format!(
         "open_windows_stdio code={} stdout_len={} stderr={:?}",
@@ -3556,9 +3552,7 @@ fn assert_catalog_key_order_in_text(text: &str) {
 }
 
 fn lock_ignore_poison(mutex: &Mutex<()>) -> std::sync::MutexGuard<'_, ()> {
-    mutex
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner())
+    mutex.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
 fn task_names(payload: &Value) -> Vec<String> {
@@ -3631,11 +3625,7 @@ fn open_windows_lists_main_and_schedule_2_with_file_and_folder_and_only_main_fro
         assert!(!r.is_error, "{}", r.text);
         let wins = parse_mcp_json_text(&r.text);
         let rows = wins.as_array().expect("windows");
-        assert_eq!(
-            rows.len(),
-            2,
-            "open_windows should list exactly two windows"
-        );
+        assert_eq!(rows.len(), 2, "open_windows should list exactly two windows");
         let labels: Vec<_> = rows
             .iter()
             .map(|w| w.get("label").and_then(|v| v.as_str()).unwrap_or(""))
@@ -3686,38 +3676,28 @@ fn baseline_diffs_after_screen_edit_and_file_edit_has_screen_file_and_class_line
         );
         assert!(!r1.is_error, "{}", r1.text);
 
-        let mut on_disk: Value = serde_json::from_slice(&before_main).expect("schedule json");
+        let mut on_disk: Value =
+            serde_json::from_slice(&before_main).expect("schedule json");
         if let Some(cat) = on_disk
             .get_mut("categories")
             .and_then(|v| v.as_array_mut())
             .and_then(|cats| cats.first_mut())
         {
-            if let Some(group) = cat
-                .get_mut("groups")
-                .and_then(|v| v.as_array_mut())
-                .and_then(|g| g.first_mut())
-            {
+            if let Some(group) = cat.get_mut("groups").and_then(|v| v.as_array_mut()).and_then(|g| g.first_mut()) {
                 if let Some(task) = group
                     .get_mut("tasks")
                     .and_then(|v| v.as_array_mut())
-                    .and_then(|tasks| {
-                        tasks
-                            .iter_mut()
-                            .find(|t| t.get("id").and_then(|id| id.as_str()) == Some(TASK_B_ID))
-                    })
+                    .and_then(|tasks| tasks.iter_mut().find(|t| t.get("id").and_then(|id| id.as_str()) == Some(TASK_B_ID)))
                 {
-                    task.as_object_mut()
-                        .expect("task")
-                        .insert("end".to_string(), Value::String("2026-04-09".to_string()));
+                    task.as_object_mut().expect("task").insert(
+                        "end".to_string(),
+                        Value::String("2026-04-09".to_string()),
+                    );
                 }
             }
         }
         let file_write_started = Instant::now();
-        fs::write(
-            &h.main_path,
-            serde_json::to_vec_pretty(&on_disk).expect("pretty"),
-        )
-        .expect("write file");
+        fs::write(&h.main_path, serde_json::to_vec_pretty(&on_disk).expect("pretty")).expect("write file");
         mcp_harness_log(
             &h.diag_test_label,
             &format!(
@@ -3793,7 +3773,10 @@ fn selected_tasks_with_no_selection_returns_empty_array_and_catalog_keys() {
 #[test]
 fn filtered_tasks_after_set_view_status_lists_only_the_matching_task_names() {
     with_gui(|h| {
-        let collapse = h.mcp_call("set_view", json!({ "collapsedCategoryIds": [CAT_ID] }));
+        let collapse = h.mcp_call(
+            "set_view",
+            json!({ "collapsedCategoryIds": [CAT_ID] }),
+        );
         assert!(!collapse.is_error, "{}", collapse.text);
         let folded = parse_mcp_json_text(&h.mcp_call("filtered_tasks", json!({})).text);
         let chosa = folded
@@ -3834,9 +3817,7 @@ fn filtered_tasks_after_set_view_status_lists_only_the_matching_task_names() {
         filters["status"] = Value::String("in-progress".to_string());
         let set = h.mcp_call("set_view", json!({ "filters": filters }));
         assert!(!set.is_error, "{}", set.text);
-        let names = task_names(&parse_mcp_json_text(
-            &h.mcp_call("filtered_tasks", json!({})).text,
-        ));
+        let names = task_names(&parse_mcp_json_text(&h.mcp_call("filtered_tasks", json!({})).text));
         assert_eq!(names, vec![TASK_B_NAME.to_string()]);
     });
 }
@@ -3872,26 +3853,18 @@ fn replace_schedule_changes_screen_keeps_file_bytes_and_identical_second_call_re
             .expect("categories");
         let task = categories
             .iter_mut()
-            .flat_map(|c| {
-                c.get_mut("groups")
-                    .and_then(|g| g.as_array_mut())
-                    .into_iter()
-                    .flatten()
-            })
-            .flat_map(|g| {
-                g.get_mut("tasks")
-                    .and_then(|t| t.as_array_mut())
-                    .into_iter()
-                    .flatten()
-            })
+            .flat_map(|c| c.get_mut("groups").and_then(|g| g.as_array_mut()).into_iter().flatten())
+            .flat_map(|g| g.get_mut("tasks").and_then(|t| t.as_array_mut()).into_iter().flatten())
             .find(|t| t.get("id").and_then(|id| id.as_str()) == Some(SEEDED_TASK_ID))
             .expect("seed task");
-        task.as_object_mut()
-            .expect("task")
-            .insert("start".to_string(), Value::String("2026-04-02".to_string()));
-        task.as_object_mut()
-            .expect("task")
-            .insert("end".to_string(), Value::String("2026-04-04".to_string()));
+        task.as_object_mut().expect("task").insert(
+            "start".to_string(),
+            Value::String("2026-04-02".to_string()),
+        );
+        task.as_object_mut().expect("task").insert(
+            "end".to_string(),
+            Value::String("2026-04-04".to_string()),
+        );
         let first = h.mcp_call("replace_schedule", doc.clone());
         assert!(!first.is_error, "{}", first.text);
         assert_eq!(h.file_bytes(&h.main_path), before);
@@ -3926,10 +3899,7 @@ fn focus_window_sets_schedule_2_front_and_leaves_both_file_bytes() {
         let wins = parse_mcp_json_text(&h.mcp_call("open_windows", json!({})).text);
         let front = wins
             .as_array()
-            .and_then(|rows| {
-                rows.iter()
-                    .find(|w| w.get("front").and_then(|v| v.as_bool()) == Some(true))
-            })
+            .and_then(|rows| rows.iter().find(|w| w.get("front").and_then(|v| v.as_bool()) == Some(true)))
             .and_then(|w| w.get("label").and_then(|v| v.as_str()));
         assert_eq!(front, Some("schedule-2"));
         assert_eq!(h.file_bytes(&h.main_path), main_before);
@@ -3983,10 +3953,7 @@ fn open_new_window_adds_the_third_file_and_keeps_the_first_two_file_and_folder()
                 .iter()
                 .find(|w| w.get("label").and_then(|v| v.as_str()) == Some(label.as_str()))
                 .unwrap_or_else(|| panic!("missing window {label}"));
-            assert_eq!(
-                row.get("file").and_then(|v| v.as_str()),
-                Some(file.as_str())
-            );
+            assert_eq!(row.get("file").and_then(|v| v.as_str()), Some(file.as_str()));
         }
         for (label, folder) in &before.folders {
             let row = wins
@@ -4009,7 +3976,10 @@ fn set_view_filter_leaves_schedule_diff_no_difference_and_file_mtime() {
         let before_mtime = h.mtime_nanos(&h.main_path);
         let diff0 = h.mcp_call("schedule_diff", json!({}));
         assert!(diff0.text.contains(NO_DIFF));
-        let collapse = h.mcp_call("set_view", json!({ "collapsedCategoryIds": [CAT_ID] }));
+        let collapse = h.mcp_call(
+            "set_view",
+            json!({ "collapsedCategoryIds": [CAT_ID] }),
+        );
         assert!(!collapse.is_error, "{}", collapse.text);
         let mut filters = default_filters();
         filters["search"] = Value::String(SEEDED_TASK_NAME.to_string());
@@ -4131,7 +4101,8 @@ fn edit_plan_changes_one_date_keeps_mtime_undo_restores_and_save_writes_that_dat
 fn edit_plan_with_end_before_start_returns_the_date_sentence_and_leaves_file_bytes() {
     with_gui(|h| {
         let before = h.file_bytes(&h.main_path);
-        let seed_doc: Value = serde_json::from_slice(&before).expect("seed");
+        let seed_doc: Value =
+            serde_json::from_slice(&before).expect("seed");
         let bad = h.mcp_call(
             "edit_plan",
             json!({
@@ -4158,7 +4129,10 @@ fn edit_plan_with_end_before_start_returns_the_date_sentence_and_leaves_file_byt
 fn explain_view_limits_filtered_tasks_and_clear_removes_view_explanation() {
     with_gui(|h| {
         let before_mtime = h.mtime_nanos(&h.main_path);
-        let show = h.mcp_call("explain_view", json!({ "taskIds": [SEEDED_TASK_ID] }));
+        let show = h.mcp_call(
+            "explain_view",
+            json!({ "taskIds": [SEEDED_TASK_ID] }),
+        );
         assert!(!show.is_error, "{}", show.text);
         let filtered = parse_mcp_json_text(&h.mcp_call("filtered_tasks", json!({})).text);
         let explanation = filtered
@@ -4176,10 +4150,7 @@ fn explain_view_limits_filtered_tasks_and_clear_removes_view_explanation() {
         let cleared = h.mcp_call("explain_view", json!({ "clear": true }));
         assert!(!cleared.is_error);
         let payload = parse_mcp_json_text(&h.mcp_call("filtered_tasks", json!({})).text);
-        assert!(payload
-            .get("view")
-            .and_then(|v| v.get("explanation"))
-            .is_none());
+        assert!(payload.get("view").and_then(|v| v.get("explanation")).is_none());
         assert_eq!(h.mtime_nanos(&h.main_path), before_mtime);
     });
 }
@@ -4211,7 +4182,10 @@ fn explain_overlay_summary_is_on_filtered_tasks_and_hide_removes_it() {
 fn apply_explanation_pattern_without_overlay_returns_the_missing_plan_sentence() {
     with_gui(|h| {
         let seed = h.seed_schedule_bytes();
-        let r = h.mcp_call("apply_explanation_pattern", json!({ "patternId": "any" }));
+        let r = h.mcp_call(
+            "apply_explanation_pattern",
+            json!({ "patternId": "any" }),
+        );
         assert!(r.is_error);
         assert_eq!(r.text, NO_OVERLAY_PLAN);
         assert_eq!(h.file_bytes(&h.main_path), seed);
@@ -4229,13 +4203,12 @@ fn file_action_export_after_filter_writes_only_the_visible_task_names() {
     with_gui(|h| {
         let mut filters = default_filters();
         filters["search"] = Value::String(SEEDED_TASK_NAME.to_string());
-        assert!(
-            !h.mcp_call(
+        assert!(!h
+            .mcp_call(
                 "set_view",
                 json!({ "filters": filters, "searchField": "name" }),
             )
-            .is_error
-        );
+            .is_error);
         let export_path = h.work.join("export.html");
         let _ = fs::remove_file(&export_path);
         let export = h.mcp_call(
@@ -4258,16 +4231,17 @@ fn file_action_export_after_filter_writes_only_the_visible_task_names() {
 fn catalog_action_members_without_save_leaves_the_members_file_bytes() {
     with_gui(|h| {
         let before = h.file_bytes(&h.members_path);
-        let mut contents: Value = serde_json::from_slice(&before).expect("members json");
+        let mut contents: Value =
+            serde_json::from_slice(&before).expect("members json");
         if let Some(member) = contents
             .get_mut("members")
             .and_then(|v| v.as_array_mut())
             .and_then(|list| list.first_mut())
         {
-            member
-                .as_object_mut()
-                .expect("member")
-                .insert("name".to_string(), Value::String("変更だけ".to_string()));
+            member.as_object_mut().expect("member").insert(
+                "name".to_string(),
+                Value::String("変更だけ".to_string()),
+            );
         }
         let r = h.mcp_call(
             "catalog_action",
@@ -4302,8 +4276,8 @@ fn set_preferences_auto_update_false_is_read_back_and_true_restores_it() {
 #[test]
 fn history_undo_then_redo_restores_the_edited_date_and_not_the_filter() {
     with_gui(|h| {
-        assert!(
-            !h.mcp_call(
+        assert!(!h
+            .mcp_call(
                 "edit_plan",
                 json!({
                     "ops": [{
@@ -4314,14 +4288,10 @@ fn history_undo_then_redo_restores_the_edited_date_and_not_the_filter() {
                     }]
                 }),
             )
-            .is_error
-        );
+            .is_error);
         let mut filters = default_filters();
         filters["status"] = Value::String("in-progress".to_string());
-        assert!(
-            !h.mcp_call("set_view", json!({ "filters": filters }))
-                .is_error
-        );
+        assert!(!h.mcp_call("set_view", json!({ "filters": filters })).is_error);
         assert!(!h.mcp_call("history", json!({ "action": "undo" })).is_error);
         let current = parse_mcp_json_text(&h.mcp_call("current_schedule", json!({})).text);
         assert_eq!(
@@ -4334,9 +4304,7 @@ fn history_undo_then_redo_restores_the_edited_date_and_not_the_filter() {
             task_start(&redone, SEEDED_TASK_ID).as_deref(),
             Some("2026-04-02")
         );
-        let names = task_names(&parse_mcp_json_text(
-            &h.mcp_call("filtered_tasks", json!({})).text,
-        ));
+        let names = task_names(&parse_mcp_json_text(&h.mcp_call("filtered_tasks", json!({})).text));
         assert_eq!(names, vec![TASK_B_NAME.to_string()]);
     });
 }
@@ -4488,8 +4456,8 @@ fn two_windows_external_date_appears_and_restart_restores_unsaved_date() {
             (ok, Some(format!("task_start={start:?}")))
         });
         let unsaved_date = "2026-04-11";
-        assert!(
-            !h.mcp_call(
+        assert!(!h
+            .mcp_call(
                 "edit_plan",
                 json!({
                     "ops": [{
@@ -4500,8 +4468,7 @@ fn two_windows_external_date_appears_and_restart_restores_unsaved_date() {
                     }]
                 }),
             )
-            .is_error
-        );
+            .is_error);
         let unsaved_start =
             task_start(&h.current_schedule_json(None), SEEDED_TASK_ID).expect("unsaved start");
         assert_eq!(unsaved_start, unsaved_date);
@@ -4562,10 +4529,7 @@ fn focus_window_and_same_path_second_process_both_set_front_to_main() {
             });
             (
                 front_main,
-                Some(format!(
-                    "window_count={} front_is_main={front_main}",
-                    rows.len()
-                )),
+                Some(format!("window_count={} front_is_main={front_main}", rows.len())),
             )
         });
         assert_only_front_label(h, "main");
@@ -4579,22 +4543,17 @@ fn filtered_tasks_follows_the_front_window_status_filter() {
         assert!(!focus.is_error, "{}", focus.text);
         let mut filters = default_filters();
         filters["status"] = json!("in-progress");
-        assert!(
-            !h.mcp_call("set_view", json!({ "filters": filters }))
-                .is_error
-        );
+        assert!(!h.mcp_call("set_view", json!({ "filters": filters })).is_error);
         let s2_names = task_names(&h.filtered_tasks_json(Some(second)));
         assert_eq!(s2_names, vec![TASK_B_NAME.to_string()]);
-        assert!(
-            !h.mcp_call("focus_window", json!({ "window": "main" }))
-                .is_error
-        );
+        assert!(!h
+            .mcp_call("focus_window", json!({ "window": "main" }))
+            .is_error);
         let main_names = task_names(&h.filtered_tasks_json(None));
         assert!(main_names.contains(&SEEDED_TASK_NAME.to_string()));
-        assert!(
-            !h.mcp_call("focus_window", json!({ "window": second }))
-                .is_error
-        );
+        assert!(!h
+            .mcp_call("focus_window", json!({ "window": second }))
+            .is_error);
         let s2_again = task_names(&h.filtered_tasks_json(None));
         assert_eq!(s2_again, vec![TASK_B_NAME.to_string()]);
     });
@@ -4683,8 +4642,8 @@ fn open_new_window_while_main_is_dirty_keeps_the_edited_date_and_adds_a_window()
         let edited = "2026-04-07";
         let focus = h.mcp_call("focus_window", json!({ "window": "main" }));
         assert!(!focus.is_error, "{}", focus.text);
-        assert!(
-            !h.mcp_call(
+        assert!(!h
+            .mcp_call(
                 "edit_plan",
                 json!({
                     "ops": [{
@@ -4695,8 +4654,7 @@ fn open_new_window_while_main_is_dirty_keeps_the_edited_date_and_adds_a_window()
                     }]
                 }),
             )
-            .is_error
-        );
+            .is_error);
         let before_labels = window_labels(h);
         let r = h.mcp_call(
             "open_new_window",
@@ -4817,7 +4775,9 @@ fn schedule_has_probe_task(doc: &Value) -> bool {
     }
     walk_nodes(doc.get("categories"), OPEN_NEW_WINDOW_PROBE_TASK_ID)
         || walk_nodes(
-            doc.get("outline").and_then(|o| o.get("children")),
+            doc
+                .get("outline")
+                .and_then(|o| o.get("children")),
             OPEN_NEW_WINDOW_PROBE_TASK_ID,
         )
 }
@@ -4854,12 +4814,20 @@ fn open_new_window_workspace_persists_workspace_path_and_restart() {
         let workspaces: Vec<&str> = recent
             .get("workspaces")
             .and_then(|v| v.as_array())
-            .map(|rows| rows.iter().filter_map(|p| p.as_str()).collect::<Vec<_>>())
+            .map(|rows| {
+                rows.iter()
+                    .filter_map(|p| p.as_str())
+                    .collect::<Vec<_>>()
+            })
             .unwrap_or_default();
         let schedules: Vec<&str> = recent
             .get("schedules")
             .and_then(|v| v.as_array())
-            .map(|rows| rows.iter().filter_map(|p| p.as_str()).collect::<Vec<_>>())
+            .map(|rows| {
+                rows.iter()
+                    .filter_map(|p| p.as_str())
+                    .collect::<Vec<_>>()
+            })
             .unwrap_or_default();
         assert!(
             workspaces
@@ -4934,16 +4902,16 @@ fn wait_open_new_window_diagnostic_correlation(h: &RunningHarness, mcp_tool_labe
                 .get("requestId")
                 .and_then(|v| v.as_str())
                 .expect("requestId on bridge-receive");
-            let same_id =
-                |row: &Value| row.get("requestId").and_then(|v| v.as_str()) == Some(request_id);
+            let same_id = |row: &Value| {
+                row.get("requestId").and_then(|v| v.as_str()) == Some(request_id)
+            };
             let complete = rows.iter().find(|row| {
                 same_id(row) && row.get("phase").and_then(|v| v.as_str()) == Some("bridge-complete")
             });
             let created: Vec<&Value> = rows
                 .iter()
                 .filter(|row| {
-                    same_id(row)
-                        && row.get("phase").and_then(|v| v.as_str()) == Some("frontend-created")
+                    same_id(row) && row.get("phase").and_then(|v| v.as_str()) == Some("frontend-created")
                 })
                 .collect();
             if complete.is_some() && created.len() == 1 {
@@ -4967,8 +4935,11 @@ fn wait_open_new_window_diagnostic_correlation(h: &RunningHarness, mcp_tool_labe
                         .all(|row| row.get("path").is_none() && row.get("arguments").is_none()),
                     "diagnostic rows must not carry paths or bodies"
                 );
-                let correlated: Vec<Value> =
-                    rows.iter().filter(|row| same_id(row)).cloned().collect();
+                let correlated: Vec<Value> = rows
+                    .iter()
+                    .filter(|row| same_id(row))
+                    .cloned()
+                    .collect();
                 let sanitized = sanitized_open_new_window_trace(&correlated);
                 let summary = json!({
                     "requestId": request_id,
@@ -4991,7 +4962,9 @@ fn wait_open_new_window_diagnostic_correlation(h: &RunningHarness, mcp_tool_labe
             }
         }
         if Instant::now() >= deadline {
-            panic!("expected correlated open_new_window diagnostic trace, rows={rows:?}");
+            panic!(
+                "expected correlated open_new_window diagnostic trace, rows={rows:?}"
+            );
         }
         std::thread::sleep(Duration::from_millis(200));
     }
@@ -5019,7 +4992,8 @@ fn wait_pending_startup_stage(h: &RunningHarness, label: &str, stage: &str) {
 
 fn current_schedule_object_without_probe(h: &RunningHarness, label: &str) -> Option<Value> {
     let doc = parse_mcp_json_text(
-        &h.mcp_call("current_schedule", json!({ "window": label }))
+        &h
+            .mcp_call("current_schedule", json!({ "window": label }))
             .text,
     );
     if !doc.is_object() {
@@ -5109,16 +5083,10 @@ fn open_new_window_with_bad_workspace_keeps_sample_row_without_attached_file() {
 #[test]
 fn close_window_on_main_then_restart_opens_only_schedule_2() {
     with_gui(|h| {
-        assert!(
-            !h.mcp_call("close_window", json!({ "window": "main" }))
-                .is_error
-        );
+        assert!(!h.mcp_call("close_window", json!({ "window": "main" })).is_error);
         let wins = h.open_windows_rows();
         assert_eq!(wins.len(), 1);
-        assert_eq!(
-            wins[0].get("label").and_then(|v| v.as_str()),
-            Some("schedule-2")
-        );
+        assert_eq!(wins[0].get("label").and_then(|v| v.as_str()), Some("schedule-2"));
         let stored: Value = serde_json::from_str(
             &fs::read_to_string(h.app_data_dir().join("open-windows.json")).expect("open-windows"),
         )
@@ -5127,10 +5095,7 @@ fn close_window_on_main_then_restart_opens_only_schedule_2() {
         h.stop_gui_and_respawn().expect("respawn");
         let after = h.open_windows_rows();
         assert_eq!(after.len(), 1);
-        assert_eq!(
-            after[0].get("label").and_then(|v| v.as_str()),
-            Some("schedule-2")
-        );
+        assert_eq!(after[0].get("label").and_then(|v| v.as_str()), Some("schedule-2"));
     });
 }
 
@@ -5150,33 +5115,24 @@ fn startup_without_main_in_open_windows_opens_only_schedule_2() {
     let mut h = RunningHarness::start_with(OpenWindowsSeed::Custom(body), &[]).expect("start");
     let wins = h.open_windows_rows();
     assert_eq!(wins.len(), 1);
-    assert_eq!(
-        wins[0].get("label").and_then(|v| v.as_str()),
-        Some("schedule-2")
+    assert_eq!(wins[0].get("label").and_then(|v| v.as_str()), Some("schedule-2"));
+    assert!(schedule_contains_task(&h.current_schedule_json(None), SEEDED_TASK_ID));
+    assert!(
+        wins.iter()
+            .all(|w| w.get("label").and_then(|v| v.as_str()) != Some("main"))
     );
-    assert!(schedule_contains_task(
-        &h.current_schedule_json(None),
-        SEEDED_TASK_ID
-    ));
-    assert!(wins
-        .iter()
-        .all(|w| w.get("label").and_then(|v| v.as_str()) != Some("main")));
 }
 
 #[test]
 fn close_window_schedule_2_leaves_only_main_still_answering_current_schedule() {
     with_gui(|h| {
-        assert!(
-            !h.mcp_call("close_window", json!({ "window": "schedule-2" }))
-                .is_error
-        );
+        assert!(!h
+            .mcp_call("close_window", json!({ "window": "schedule-2" }))
+            .is_error);
         let wins = h.open_windows_rows();
         assert_eq!(wins.len(), 1);
         assert_eq!(wins[0].get("label").and_then(|v| v.as_str()), Some("main"));
-        assert!(schedule_contains_task(
-            &h.current_schedule_json(None),
-            SEEDED_TASK_ID
-        ));
+        assert!(schedule_contains_task(&h.current_schedule_json(None), SEEDED_TASK_ID));
         assert!(h.gui.try_wait().expect("try_wait").is_none());
     });
 }
@@ -5189,10 +5145,7 @@ fn restart_restores_the_front_status_filter_for_the_shared_path() {
         assert!(!focus.is_error, "{}", focus.text);
         let mut filters = default_filters();
         filters["status"] = json!("in-progress");
-        assert!(
-            !h.mcp_call("set_view", json!({ "filters": filters }))
-                .is_error
-        );
+        assert!(!h.mcp_call("set_view", json!({ "filters": filters })).is_error);
         wait_until_observed(Duration::from_secs(60), |_| {
             let row = open_windows_disk_row(h, second);
             let status = row
@@ -5220,13 +5173,12 @@ fn restart_restores_the_front_status_filter_for_the_shared_path() {
 #[test]
 fn second_process_same_path_focuses_newer_window_and_keeps_unsaved_date_and_file_bytes() {
     with_two_windows_same_path(|h, second| {
-        assert!(
-            !h.mcp_call("focus_window", json!({ "window": second }))
-                .is_error
-        );
+        assert!(!h
+            .mcp_call("focus_window", json!({ "window": second }))
+            .is_error);
         let unsaved = "2026-04-06";
-        assert!(
-            !h.mcp_call(
+        assert!(!h
+            .mcp_call(
                 "edit_plan",
                 json!({
                     "ops": [{
@@ -5237,8 +5189,7 @@ fn second_process_same_path_focuses_newer_window_and_keeps_unsaved_date_and_file
                     }]
                 }),
             )
-            .is_error
-        );
+            .is_error);
         let before_bytes = h.file_bytes(&h.main_path);
         let arg = h.main_path.to_string_lossy().to_string();
         h.spawn_second_instance(&[&arg]);
@@ -5256,8 +5207,8 @@ fn second_process_same_path_focuses_newer_window_and_keeps_unsaved_date_and_file
 fn second_process_other_json_adds_a_window_and_keeps_main_edited_date() {
     with_gui(|h| {
         let unsaved = "2026-04-05";
-        assert!(
-            !h.mcp_call(
+        assert!(!h
+            .mcp_call(
                 "edit_plan",
                 json!({
                     "ops": [{
@@ -5268,17 +5219,13 @@ fn second_process_other_json_adds_a_window_and_keeps_main_edited_date() {
                     }]
                 }),
             )
-            .is_error
-        );
+            .is_error);
         let before = h.open_windows_rows().len();
         let arg = h.schedule3_path.to_string_lossy().to_string();
         h.spawn_second_instance(&[&arg]);
         wait_until_observed(Duration::from_secs(45), |_| {
             let count = h.open_windows_rows().len();
-            (
-                count > before,
-                Some(format!("window_count={count} before={before}")),
-            )
+            (count > before, Some(format!("window_count={count} before={before}")))
         });
         assert_eq!(h.open_windows_rows().len(), before + 1);
         assert_eq!(
@@ -5333,18 +5280,13 @@ fn workspace_window_catalogs_differ_from_the_plain_window() {
     let tanaka_desc = main_payload
         .get("members")
         .and_then(|v| v.as_array())
-        .and_then(|list| {
-            list.iter()
-                .find(|m| m.get("id").and_then(|v| v.as_str()) == Some("tanaka"))
-        })
+        .and_then(|list| list.iter().find(|m| m.get("id").and_then(|v| v.as_str()) == Some("tanaka")))
         .and_then(|m| m.get("description").and_then(|v| v.as_str()));
     assert_eq!(tanaka_desc, Some("担当リーダー"));
     assert!(main_payload
         .get("statuses")
         .and_then(|v| v.as_array())
-        .and_then(|list| list
-            .iter()
-            .find(|s| s.get("id").and_then(|v| v.as_str()) == Some("ws-only")))
+        .and_then(|list| list.iter().find(|s| s.get("id").and_then(|v| v.as_str()) == Some("ws-only")))
         .is_some());
     let fields = field_names_set(&main_payload);
     assert!(fields.contains("メモ"));
@@ -5355,9 +5297,7 @@ fn workspace_window_catalogs_differ_from_the_plain_window() {
         .and_then(|v| v.as_array());
     assert!(
         non_working
-            .map(|days| days
-                .iter()
-                .any(|d| d.get("date").and_then(|v| v.as_str()) == Some("2026-04-08")))
+            .map(|days| days.iter().any(|d| d.get("date").and_then(|v| v.as_str()) == Some("2026-04-08")))
             .unwrap_or(false),
         "calendar nonWorkingDays"
     );
@@ -5371,22 +5311,15 @@ fn workspace_window_catalogs_differ_from_the_plain_window() {
     );
     let plain = h.filtered_tasks_json(Some("schedule-2"));
     assert!(
-        plain
-            .get("members")
-            .and_then(|v| v.as_array())
-            .and_then(|list| {
-                list.iter()
-                    .find(|m| m.get("id").and_then(|v| v.as_str()) == Some("tanaka"))
-            })
-            .and_then(|m| m.get("description").and_then(|v| v.as_str()))
+        plain.get("members").and_then(|v| v.as_array()).and_then(|list| {
+            list.iter().find(|m| m.get("id").and_then(|v| v.as_str()) == Some("tanaka"))
+        }).and_then(|m| m.get("description").and_then(|v| v.as_str()))
             != Some("担当リーダー")
     );
     assert!(plain
         .get("statuses")
         .and_then(|v| v.as_array())
-        .and_then(|list| list
-            .iter()
-            .find(|s| s.get("id").and_then(|v| v.as_str()) == Some("ws-only")))
+        .and_then(|list| list.iter().find(|s| s.get("id").and_then(|v| v.as_str()) == Some("ws-only")))
         .is_none());
     let plain_fields = field_names_set(&plain);
     assert!(!plain_fields.contains("メモ"));
@@ -5414,8 +5347,7 @@ fn focus_rereads_members_statuses_and_calendar_and_leaves_field_names() {
     let before_fields = field_names_set(&h.filtered_tasks_json(Some("main")));
     let new_member = "再読込メンバー";
     let mut members: Value =
-        serde_json::from_slice(&fs::read(work.join("members.json")).expect("members"))
-            .expect("json");
+        serde_json::from_slice(&fs::read(work.join("members.json")).expect("members")).expect("json");
     members["members"][0]["name"] = json!(new_member);
     fs::write(
         work.join("members.json"),
@@ -5423,8 +5355,7 @@ fn focus_rereads_members_statuses_and_calendar_and_leaves_field_names() {
     )
     .expect("write members");
     let mut statuses: Value =
-        serde_json::from_slice(&fs::read(work.join("statuses.json")).expect("statuses"))
-            .expect("json");
+        serde_json::from_slice(&fs::read(work.join("statuses.json")).expect("statuses")).expect("json");
     statuses["statuses"][1]["color"]["light"]["bg"] = json!("#AABBCC");
     fs::write(
         work.join("statuses.json"),
@@ -5432,8 +5363,7 @@ fn focus_rereads_members_statuses_and_calendar_and_leaves_field_names() {
     )
     .expect("write statuses");
     let mut calendar: Value =
-        serde_json::from_slice(&fs::read(work.join("calendar.json")).expect("calendar"))
-            .expect("json");
+        serde_json::from_slice(&fs::read(work.join("calendar.json")).expect("calendar")).expect("json");
     calendar["nonWorkingDays"]
         .as_array_mut()
         .expect("days")
@@ -5443,10 +5373,9 @@ fn focus_rereads_members_statuses_and_calendar_and_leaves_field_names() {
         serde_json::to_string_pretty(&calendar).expect("calendar") + "\n",
     )
     .expect("write calendar");
-    assert!(
-        !h.mcp_call("focus_window", json!({ "window": "schedule-2" }))
-            .is_error
-    );
+    assert!(!h
+        .mcp_call("focus_window", json!({ "window": "schedule-2" }))
+        .is_error);
     let focus_main = h.mcp_call("focus_window", json!({ "window": "main" }));
     assert!(!focus_main.is_error, "{}", focus_main.text);
     wait_until_observed(Duration::from_secs(60), |_| {
@@ -5496,8 +5425,8 @@ fn save_then_restart_keeps_workspace_path_and_field_name() {
     WAIT_UNTIL_DIAG_CAPTURED.with(|c| c.set(false));
     let _wait_guard = wait_until_harness_guard(&h);
     let before_fields = field_names_set(&h.filtered_tasks_json(Some("main")));
-    assert!(
-        !h.mcp_call(
+    assert!(!h
+        .mcp_call(
             "edit_plan",
             json!({
                 "ops": [{
@@ -5508,12 +5437,8 @@ fn save_then_restart_keeps_workspace_path_and_field_name() {
                 }]
             }),
         )
-        .is_error
-    );
-    assert!(
-        !h.mcp_call("file_action", json!({ "action": "save" }))
-            .is_error
-    );
+        .is_error);
+    assert!(!h.mcp_call("file_action", json!({ "action": "save" })).is_error);
     h.stop_gui_and_respawn().expect("respawn");
     wait_until_observed(Duration::from_secs(60), |_| {
         let fields = field_names_set(&h.filtered_tasks_json(Some("main")));
@@ -5564,8 +5489,7 @@ fn catalog_action_save_changes_workspace_member_name_and_leaves_app_members_dir(
         .unwrap_or_default();
     let saved_name = "作業用保存メンバー";
     let mut catalog: Value =
-        serde_json::from_slice(&fs::read(work.join("members.json")).expect("members"))
-            .expect("json");
+        serde_json::from_slice(&fs::read(work.join("members.json")).expect("members")).expect("json");
     catalog["members"][0]["name"] = json!(saved_name);
     let save_members = h.mcp_call(
         "catalog_action",
@@ -5623,8 +5547,7 @@ fn catalog_action_save_changes_workspace_status_color_and_leaves_app_statuses_di
         .unwrap_or_default();
     let color = "#112233";
     let mut catalog: Value =
-        serde_json::from_slice(&fs::read(work.join("statuses.json")).expect("statuses"))
-            .expect("json");
+        serde_json::from_slice(&fs::read(work.join("statuses.json")).expect("statuses")).expect("json");
     catalog["statuses"][1]["color"]["light"]["bg"] = json!(color);
     let save_statuses = h.mcp_call(
         "catalog_action",
