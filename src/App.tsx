@@ -100,6 +100,7 @@ import { useAppCalendar } from "./hooks/useAppCalendar";
 import { useWorkspaceBinding } from "./hooks/useWorkspaceBinding";
 import { listen } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { exportWorkspaceBundleViaTauri } from "./model/workspaceExport";
 import { collectWorkspaceSaveSlots } from "./model/collectWorkspaceSaveSlots";
 import { executeMcpCalendarAction } from "./model/mcpCalendarAction";
@@ -996,10 +997,21 @@ function App() {
 
   useEffect(() => {
     void (async () => {
-      await seedSampleMemberCatalogOnce(
-        SAMPLE_MEMBERS_CATALOG_ID,
-        sampleMembersJson(),
-      );
+      try {
+        await seedSampleMemberCatalogOnce(
+          SAMPLE_MEMBERS_CATALOG_ID,
+          sampleMembersJson(),
+        );
+      } catch (error) {
+        console.warn("サンプルメンバー一覧の初期投入に失敗しました。", error);
+        if (isTauri()) {
+          void invoke("mcp_harness_gui_trace", {
+            label: getCurrentWindow().label,
+            phase: "member_seed",
+            detail: `err=${error instanceof Error ? error.message : String(error)}`,
+          }).catch(() => {});
+        }
+      }
       await adoptMemberCatalogIfPlainUnset(SAMPLE_MEMBERS_CATALOG_ID);
       await memberCatalogState.refresh();
     })();

@@ -3,6 +3,15 @@ import { invoke, isTauri } from "@tauri-apps/api/core";
 export const BROWSER_STORAGE_ERROR = "ブラウザの保存領域に書けませんでした。";
 export const EMPTY_CATALOG_ID_ERROR = "カタログ名が空です。";
 export const DUPLICATE_CATALOG_ERROR = "同じ名前のカタログが既にあります。";
+
+/** Rust `import_*_catalog` とブラウザ側 import が返す同名カタログ文言の本体。 */
+const DUPLICATE_CATALOG_IMPORT_CORE = "同じ名前のカタログが既にあります";
+
+export function isDuplicateCatalogImportError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  const trimmed = message.trim().replace(/。+$/u, "");
+  return trimmed === DUPLICATE_CATALOG_IMPORT_CORE;
+}
 export const DESKTOP_ONLY_ERROR = "この操作はデスクトップ版だけ使えます。";
 
 export function stripUtf8Bom(text: string): string {
@@ -298,8 +307,22 @@ export function createCatalogSeedOnce(
       if (access.seedFlagIsSet()) return false;
       const settings = await access.loadAppSettings();
       if (settings.catalogs.length === 0) {
-        await access.importCatalog(catalogId, contents, false);
-        await access.setSelectedCatalog(catalogId);
+        try {
+          await access.importCatalog(catalogId, contents, false);
+          await access.setSelectedCatalog(catalogId);
+        } catch (error) {
+          if (isDuplicateCatalogImportError(error)) {
+            const afterImport = await access.loadAppSettings();
+            const catalogExists = afterImport.catalogs.some(
+              (entry) => entry.id === catalogId,
+            );
+            if (catalogExists) {
+              access.markSeedFlag();
+              return true;
+            }
+          }
+          throw error;
+        }
       }
       access.markSeedFlag();
       return true;
