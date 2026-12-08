@@ -123,6 +123,10 @@ export function useScheduleRecoveryDraft({
       void (async () => {
         try {
           await syncLiveRecovery();
+        } catch (error) {
+          setErrorMessageText(
+            errorMessage(error, "復旧用の控えを保存できませんでした。"),
+          );
         } finally {
           try {
             await completeApplicationExitRecoveryFlushViaTauri();
@@ -130,6 +134,11 @@ export function useScheduleRecoveryDraft({
             setErrorMessageText(
               errorMessage(error, "復旧用の控えを保存できませんでした。"),
             );
+            try {
+              await completeApplicationExitRecoveryFlushViaTauri();
+            } catch {
+              // Backend flush timeout still exits the process.
+            }
           }
         }
       })();

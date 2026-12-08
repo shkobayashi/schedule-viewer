@@ -4464,7 +4464,7 @@ fn main_recovery_draft_task_start(h: &RunningHarness) -> Option<String> {
 }
 
 #[test]
-#[ignore = "ディスクの開始日変更が 10 秒以内に前面窓の current_schedule に載らない。別報告（PR #570）。"]
+#[ignore = "graceful_stop 後・再起動前に main の recovery 控えと再起動後の 10 秒 wait_until が xvfb で安定しないことがある。別報告（PR #570）。"]
 fn two_windows_external_date_appears_and_restart_restores_unsaved_date() {
     with_gui(|h| {
         assert_eq!(h.open_windows_rows().len(), 2);
