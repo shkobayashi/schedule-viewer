@@ -76,9 +76,17 @@ vi.mock("@tauri-apps/api/window", () => ({
   }),
 }));
 
-vi.mock("../useWindowSession", () => ({
-  finalizeWindowClose: finalizeWindowCloseMock,
-}));
+vi.mock("../useWindowSession", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../useWindowSession")>();
+  return {
+    ...actual,
+    finalizeWindowClose: finalizeWindowCloseMock,
+    unregisterWindowSessionForClose: vi.fn(async () => {}),
+    destroyWindowAfterUnregister: vi.fn(async () => {
+      await finalizeWindowCloseMock();
+    }),
+  };
+});
 
 vi.mock("@tauri-apps/api/app", () => ({
   getVersion: async () => "1.4.1",
