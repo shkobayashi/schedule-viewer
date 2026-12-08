@@ -230,6 +230,12 @@ pub struct OpenWindowEntry {
     )]
     pub member_catalog_id: Option<Option<String>>,
     #[serde(
+        rename = "memberCatalogUserSet",
+        default,
+        skip_serializing_if = "is_false"
+    )]
+    pub member_catalog_user_set: bool,
+    #[serde(
         rename = "statusCatalogId",
         default,
         skip_serializing_if = "skip_double_option"
@@ -348,6 +354,7 @@ impl OpenWindowEntry {
             workspace_path,
             sample,
             member_catalog_id: None,
+            member_catalog_user_set: false,
             status_catalog_id: None,
             color_catalog_id: None,
             field_extension_catalog_ids: None,
@@ -1181,6 +1188,7 @@ pub fn copy_catalog_and_view_for_new_window(
         target.calendar_catalog_id = Some(None);
     } else {
         target.member_catalog_id = source.member_catalog_id.clone();
+        target.member_catalog_user_set = source.member_catalog_user_set;
         target.status_catalog_id = source.status_catalog_id.clone();
         target.color_catalog_id = source.color_catalog_id.clone();
         target.field_extension_catalog_ids = source.field_extension_catalog_ids.clone();
@@ -1936,6 +1944,7 @@ pub fn update_member_catalog_for_label(
             .iter_mut()
             .find(|entry| entry.label == label)
             .ok_or_else(|| "ウィンドウ一覧にそのラベルがありません。".to_string())?;
+        entry.member_catalog_user_set = true;
         entry.member_catalog_id = Some(catalog_id);
         Ok(())
     })
@@ -1956,9 +1965,13 @@ pub fn adopt_member_catalog_if_plain_unset(
         if entry.workspace_path.is_some() {
             return Ok(());
         }
+        if entry.member_catalog_user_set {
+            return Ok(());
+        }
         if effective_catalog_id(&entry.member_catalog_id).is_some() {
             return Ok(());
         }
+        entry.member_catalog_user_set = true;
         entry.member_catalog_id = Some(Some(catalog_id.to_string()));
         Ok(())
     })
@@ -3718,6 +3731,124 @@ mod tests {
     }
 
     #[test]
+    fn adopt_member_catalog_skips_when_user_cleared_selection() {
+        let app_data = std::env::temp_dir().join(format!(
+            "schedule-viewer-adopt-user-cleared-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&app_data);
+        let mut file = OpenWindowsFile {
+            focused_label: "main".to_string(),
+            display_migrated: None,
+            windows: vec![OpenWindowEntry::shell(
+                "main".to_string(),
+                Some("/tmp/a.json".to_string()),
+                None,
+                false,
+            )],
+        };
+        file.windows[0].member_catalog_user_set = true;
+        file.windows[0].member_catalog_id = Some(None);
+        write_open_windows(&app_data, &file).expect("write");
+
+        adopt_member_catalog_if_plain_unset(&app_data, "main", "sample-team").expect("adopt");
+
+        let read = read_open_windows(&app_data).expect("read");
+        let entry = entry_for_label(&read, "main").expect("main");
+        assert!(effective_catalog_id(&entry.member_catalog_id).is_none());
+        assert!(entry.member_catalog_user_set);
+        let _ = fs::remove_dir_all(&app_data);
+    }
+
+    #[test]
+    fn adopt_member_catalog_sets_both_plain_windows_when_unset() {
+        let app_data = std::env::temp_dir().join(format!(
+            "schedule-viewer-adopt-both-plain-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&app_data);
+        let file = OpenWindowsFile {
+            focused_label: "main".to_string(),
+            display_migrated: None,
+            windows: vec![
+                OpenWindowEntry::shell(
+                    "main".to_string(),
+                    Some("/tmp/a.json".to_string()),
+                    None,
+                    false,
+                ),
+                OpenWindowEntry::shell(
+                    "schedule-2".to_string(),
+                    Some("/tmp/b.json".to_string()),
+                    None,
+                    false,
+                ),
+            ],
+        };
+        write_open_windows(&app_data, &file).expect("write");
+
+        adopt_member_catalog_if_plain_unset(&app_data, "main", "sample-team").expect("main");
+        adopt_member_catalog_if_plain_unset(&app_data, "schedule-2", "sample-team")
+            .expect("schedule-2");
+
+        let read = read_open_windows(&app_data).expect("read");
+        for label in ["main", "schedule-2"] {
+            let entry = entry_for_label(&read, label).expect(label);
+            assert_eq!(
+                effective_catalog_id(&entry.member_catalog_id).as_deref(),
+                Some("sample-team")
+            );
+            assert!(entry.member_catalog_user_set);
+        }
+        let _ = fs::remove_dir_all(&app_data);
+    }
+
+    #[test]
+    fn open_window_entry_deserializes_without_member_catalog_user_set() {
+        let entry: OpenWindowEntry = serde_json::from_str(
+            r#"{"label":"main","path":"/tmp/a.json","memberCatalogId":null}"#,
+        )
+        .expect("deserialize");
+        assert!(!entry.member_catalog_user_set);
+    }
+
+    #[test]
+    fn update_member_catalog_for_label_sets_user_set_flag() {
+        let app_data = std::env::temp_dir().join(format!(
+            "schedule-viewer-member-user-set-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&app_data);
+        let file = OpenWindowsFile {
+            focused_label: "main".to_string(),
+            display_migrated: None,
+            windows: vec![OpenWindowEntry::shell(
+                "main".to_string(),
+                Some("/tmp/a.json".to_string()),
+                None,
+                false,
+            )],
+        };
+        write_open_windows(&app_data, &file).expect("write");
+
+        update_member_catalog_for_label(&app_data, "main", None).expect("clear");
+        let cleared = read_open_windows(&app_data).expect("read");
+        let entry = entry_for_label(&cleared, "main").expect("main");
+        assert!(entry.member_catalog_user_set);
+        assert!(effective_catalog_id(&entry.member_catalog_id).is_none());
+
+        update_member_catalog_for_label(&app_data, "main", Some("team".to_string())).expect("set");
+        let set = read_open_windows(&app_data).expect("read");
+        let entry = entry_for_label(&set, "main").expect("main");
+        assert!(entry.member_catalog_user_set);
+        assert_eq!(
+            effective_catalog_id(&entry.member_catalog_id).as_deref(),
+            Some("team")
+        );
+        let _ = fs::remove_dir_all(&app_data);
+    }
+
+    #[test]
     fn member_catalog_selection_is_per_window_label() {
         let app_data =
             std::env::temp_dir().join(format!("schedule-viewer-catalog-{}", std::process::id()));
@@ -3742,6 +3873,7 @@ mod tests {
         let read = read_open_windows(&app_data).expect("read");
         let main = entry_for_label(&read, "main").expect("main");
         let second = entry_for_label(&read, "schedule-2").expect("schedule-2");
+        assert!(main.member_catalog_user_set);
         assert_eq!(
             effective_catalog_id(&main.member_catalog_id).as_deref(),
             Some("solo")
@@ -3811,6 +3943,7 @@ mod tests {
             workspace_path: None,
             sample: false,
             member_catalog_id: Some(Some("team".to_string())),
+            member_catalog_user_set: false,
             status_catalog_id: None,
             color_catalog_id: None,
             field_extension_catalog_ids: None,
@@ -3836,12 +3969,14 @@ mod tests {
             None,
             false,
         );
+        front.member_catalog_user_set = true;
         copy_catalog_and_view_for_new_window(&front, &mut target, false, true);
         assert_eq!(target.view, Some(Some(view)));
         assert_eq!(
             effective_catalog_id(&target.member_catalog_id).as_deref(),
             Some("team"),
         );
+        assert!(target.member_catalog_user_set);
     }
 
     #[test]
@@ -3861,6 +3996,7 @@ mod tests {
                 workspace_path: None,
                 sample: false,
                 member_catalog_id: Some(Some("team".to_string())),
+                member_catalog_user_set: false,
                 status_catalog_id: None,
                 color_catalog_id: None,
                 field_extension_catalog_ids: None,
@@ -4547,6 +4683,7 @@ mod tests {
             workspace_path: None,
             sample: false,
             member_catalog_id: Some(Some("team".to_string())),
+            member_catalog_user_set: false,
             status_catalog_id: None,
             color_catalog_id: None,
             field_extension_catalog_ids: None,

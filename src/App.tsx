@@ -996,13 +996,11 @@ function App() {
 
   useEffect(() => {
     void (async () => {
-      const memberSampleSeeded = await seedSampleMemberCatalogOnce(
+      await seedSampleMemberCatalogOnce(
         SAMPLE_MEMBERS_CATALOG_ID,
         sampleMembersJson(),
       );
-      if (memberSampleSeeded) {
-        await adoptMemberCatalogIfPlainUnset(SAMPLE_MEMBERS_CATALOG_ID);
-      }
+      await adoptMemberCatalogIfPlainUnset(SAMPLE_MEMBERS_CATALOG_ID);
       await memberCatalogState.refresh();
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 初回のみサンプルカタログを用意

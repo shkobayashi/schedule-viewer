@@ -29,15 +29,13 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-/** App.tsx と同じ: 今回 seed したときだけ adopt する。 */
+/** App.tsx と同じ: seed のあと常に adopt する。 */
 async function memberCatalogStartupLikeApp(
   catalogId: string,
   sample: string,
 ): Promise<void> {
-  const seeded = await seedSampleMemberCatalogOnce(catalogId, sample);
-  if (seeded) {
-    await adoptMemberCatalogIfPlainUnset(catalogId);
-  }
+  await seedSampleMemberCatalogOnce(catalogId, sample);
+  await adoptMemberCatalogIfPlainUnset(catalogId);
 }
 
 describe("stripUtf8Bom", () => {
@@ -116,7 +114,7 @@ describe("member catalog storage", () => {
     expect(await readMemberCatalog("empty")).toBeNull();
   });
 
-  it("calls adopt when seed runs on this launch", async () => {
+  it("calls adopt after seed on every launch", async () => {
     installLocalStorage();
     const adoptSpy = vi
       .spyOn(memberAppData, "adoptMemberCatalogIfPlainUnset")
@@ -126,7 +124,7 @@ describe("member catalog storage", () => {
     expect(adoptSpy).toHaveBeenCalledWith("sample-team");
   });
 
-  it("lets both plain windows adopt on the first-run session", async () => {
+  it("lets both plain windows call adopt even when seed flag is shared", async () => {
     installLocalStorage();
     const sample = '{"schemaVersion":1,"members":[{"id":"a","name":"田中"}]}';
     const adoptSpy = vi
@@ -140,7 +138,7 @@ describe("member catalog storage", () => {
     expect(adoptSpy).toHaveBeenCalledWith("sample-team");
   });
 
-  it("does not call adopt when seed already ran on a prior launch", async () => {
+  it("still calls adopt when seed already ran on a prior launch", async () => {
     installLocalStorage();
     const sample = '{"schemaVersion":1,"members":[{"id":"a","name":"田中"}]}';
     expect(await seedSampleMemberCatalogOnce("sample-team", sample)).toBe(true);
@@ -148,18 +146,6 @@ describe("member catalog storage", () => {
       .spyOn(memberAppData, "adoptMemberCatalogIfPlainUnset")
       .mockResolvedValue(undefined);
     await memberCatalogStartupLikeApp("sample-team", sample);
-    expect(adoptSpy).not.toHaveBeenCalled();
-  });
-
-  it("does not adopt on a later launch after the user cleared catalog selection", async () => {
-    installLocalStorage();
-    const sample = '{"schemaVersion":1,"members":[{"id":"a","name":"田中"}]}';
-    await memberCatalogStartupLikeApp("sample-team", sample);
-    memory.delete("schedule-viewer/members/selected");
-    const adoptSpy = vi
-      .spyOn(memberAppData, "adoptMemberCatalogIfPlainUnset")
-      .mockResolvedValue(undefined);
-    await memberCatalogStartupLikeApp("sample-team", sample);
-    expect(adoptSpy).not.toHaveBeenCalled();
+    expect(adoptSpy).toHaveBeenCalledWith("sample-team");
   });
 });
