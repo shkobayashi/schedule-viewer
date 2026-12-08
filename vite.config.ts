@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
+import { createH605ViteRequestLogPlugin } from "./scripts/viteH605RequestLog.mjs";
 import { devOptimizeDeps } from "./scripts/viteOptimizeDeps.mjs";
 // @ts-expect-error type error without @types/node package
 import process from "node:process";
@@ -25,7 +26,12 @@ export default defineConfig(({ mode }) => ({
       process.env.SCHEDULE_VIEWER_FRESH_START ?? "",
     ),
   },
-  plugins: [react()],
+  plugins: [
+    react(),
+    ...(process.env.H605_VITE_REQUEST_LOG
+      ? [createH605ViteRequestLogPlugin(process.env.H605_VITE_REQUEST_LOG)]
+      : []),
+  ],
   optimizeDeps: mode === "manual-screenshot" ? undefined : devOptimizeDeps,
   resolve:
     mode === "manual-screenshot"
