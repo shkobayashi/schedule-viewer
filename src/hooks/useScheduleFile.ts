@@ -47,7 +47,15 @@ import {
   workspaceFocusReloadOnFocus,
 } from "../model/workspaceReloadOnWindowFocus";
 import { useSchedulePeerNotice } from "./useSchedulePeerNotice";
-import { finalizeWindowClose } from "./useWindowSession";
+import {
+  destroyWindowAfterUnregister,
+  isMcpWindowCloseUnregisterWaitActive,
+  rejectActiveMcpWindowCloseUnregisterWait,
+  rejectMcpWindowCloseUnregisterWait,
+  resolveMcpWindowCloseUnregisterWait,
+  setMcpWindowCloseFinishDestroy,
+  unregisterWindowSessionForClose,
+} from "./useWindowSession";
 import { listen } from "@tauri-apps/api/event";
 import {
   acceptApplicationQuitViaTauri,
@@ -206,6 +214,27 @@ export function useScheduleFile({
   const [startupContentReady, setStartupContentReady] = useState(!isTauri());
   const initialDirectoryRef = useRef<string | null>(null);
   const allowCloseRef = useRef(false);
+
+  const completeWindowSessionUnregisterThenDestroy = useCallback(async () => {
+    await unregisterWindowSessionForClose();
+    if (isMcpWindowCloseUnregisterWaitActive()) {
+      resolveMcpWindowCloseUnregisterWait();
+      return;
+    }
+    allowCloseRef.current = true;
+    await destroyWindowAfterUnregister();
+  }, []);
+
+  const abortWindowCloseChainOnBudgetExceeded = useCallback(async () => {
+    if (isMcpWindowCloseUnregisterWaitActive()) {
+      rejectMcpWindowCloseUnregisterWait(
+        new Error("ウィンドウを閉じる処理が時間内に終わりませんでした。"),
+      );
+    }
+    allowCloseRef.current = true;
+    await forceDestroyWindowCap();
+  }, []);
+
   const closeDecisionPendingRef = useRef(false);
   const closePromptOpenRef = useRef(false);
   const requestMissingFileOpenRef = useRef<() => void>(() => {});
@@ -1072,6 +1101,15 @@ export function useScheduleFile({
   clearRecoveryDraftRef.current = clearRecoveryDraft;
 
   useEffect(() => {
+    if (!isTauri()) return;
+    setMcpWindowCloseFinishDestroy(async () => {
+      allowCloseRef.current = true;
+      await destroyWindowAfterUnregister();
+    });
+    return () => setMcpWindowCloseFinishDestroy(null);
+  }, []);
+
+  useEffect(() => {
     if (isTauri()) return;
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
       if (!isDirty) return;
@@ -1093,10 +1131,17 @@ export function useScheduleFile({
           event.preventDefault();
         };
         try {
-          if (allowCloseRef.current) return;
-          if (applicationUpdatingRef.current) return;
+          if (allowCloseRef.current) {
+            rejectActiveMcpWindowCloseUnregisterWait();
+            return;
+          }
+          if (applicationUpdatingRef.current) {
+            rejectActiveMcpWindowCloseUnregisterWait();
+            return;
+          }
           if (closeDecisionPendingRef.current) {
             prevent();
+            rejectActiveMcpWindowCloseUnregisterWait();
             return;
           }
           closeDecisionPendingRef.current = true;
@@ -1107,6 +1152,7 @@ export function useScheduleFile({
                 windowCloseQuitEquivalentViaTauri(),
               );
             } catch {
+              rejectActiveMcpWindowCloseUnregisterWait();
               allowCloseRef.current = true;
               return;
             }
@@ -1120,18 +1166,16 @@ export function useScheduleFile({
                       quitDiscardedRef.current = false;
                     },
                     async () => {
-                      allowCloseRef.current = true;
                       await onWindowCloseDisplayPersistRef.current?.({
                         quitting: applicationQuitRef.current || quitEquivalent,
                       });
-                      await finalizeWindowClose();
+                      await completeWindowSessionUnregisterThenDestroy();
                     },
                   ],
                   CLOSE_CHAIN_BUDGET_MS,
                 );
                 if (!ok) {
-                  allowCloseRef.current = true;
-                  await forceDestroyWindowCap();
+                  await abortWindowCloseChainOnBudgetExceeded();
                 }
                 return;
               }
@@ -1143,9 +1187,13 @@ export function useScheduleFile({
               ) {
                 prevent();
                 setClosePromptOpen(true);
+                rejectActiveMcpWindowCloseUnregisterWait();
                 return;
               }
-              if (!startup.startupSettledRef.current) return;
+              if (!startup.startupSettledRef.current) {
+                rejectActiveMcpWindowCloseUnregisterWait();
+                return;
+              }
               prevent();
               const ok = await runWithinBudget(
                 [
@@ -1153,18 +1201,16 @@ export function useScheduleFile({
                     await clearLastSchedulePathViaTauri();
                   },
                   async () => {
-                    allowCloseRef.current = true;
                     await onWindowCloseDisplayPersistRef.current?.({
                       quitting: applicationQuitRef.current || quitEquivalent,
                     });
-                    await finalizeWindowClose();
+                    await completeWindowSessionUnregisterThenDestroy();
                   },
                 ],
                 CLOSE_CHAIN_BUDGET_MS,
               );
               if (!ok) {
-                allowCloseRef.current = true;
-                await forceDestroyWindowCap();
+                await abortWindowCloseChainOnBudgetExceeded();
               }
               return;
             }
@@ -1177,6 +1223,7 @@ export function useScheduleFile({
             ) {
               closePromptOpenRef.current = true;
               setClosePromptOpen(true);
+              rejectActiveMcpWindowCloseUnregisterWait();
               return;
             }
             const ok = await runWithinBudget(
@@ -1201,24 +1248,22 @@ export function useScheduleFile({
                   });
                 },
                 async () => {
-                  allowCloseRef.current = true;
-                  await finalizeWindowClose();
+                  await completeWindowSessionUnregisterThenDestroy();
                 },
               ],
               CLOSE_CHAIN_BUDGET_MS,
             );
             if (!ok) {
-              allowCloseRef.current = true;
-              await forceDestroyWindowCap();
+              await abortWindowCloseChainOnBudgetExceeded();
             }
           } finally {
             closeDecisionPendingRef.current = false;
             closePromptOpenRef.current = false;
           }
         } catch {
+          rejectActiveMcpWindowCloseUnregisterWait();
           if (prevented) {
-            allowCloseRef.current = true;
-            await forceDestroyWindowCap();
+            await abortWindowCloseChainOnBudgetExceeded();
           }
         }
       })
@@ -1233,7 +1278,11 @@ export function useScheduleFile({
       cancelled = true;
       unlisten?.();
     };
-  }, [startup.startupSettledRef]);
+  }, [
+    abortWindowCloseChainOnBudgetExceeded,
+    completeWindowSessionUnregisterThenDestroy,
+    startup.startupSettledRef,
+  ]);
 
   useEffect(() => {
     if (!isTauri()) return;
@@ -1392,29 +1441,26 @@ export function useScheduleFile({
             await flushWindowUiOnCloseRef.current();
           },
           async () => {
-            allowCloseRef.current = true;
             await onWindowCloseDisplayPersistRef.current?.({
               quitting: false,
             });
-            await finalizeWindowClose();
+            await completeWindowSessionUnregisterThenDestroy();
           },
         );
       } else {
         steps.push(async () => {
-          allowCloseRef.current = true;
           await onWindowCloseDisplayPersistRef.current?.({
             quitting: applicationQuitRef.current,
           });
-          await finalizeWindowClose();
+          await completeWindowSessionUnregisterThenDestroy();
         });
       }
       const ok = await runWithinBudget(steps, CLOSE_CHAIN_BUDGET_MS);
       if (!ok) {
-        allowCloseRef.current = true;
-        await forceDestroyWindowCap();
+        await abortWindowCloseChainOnBudgetExceeded();
       }
     })();
-  }, []);
+  }, [abortWindowCloseChainOnBudgetExceeded, completeWindowSessionUnregisterThenDestroy]);
 
   const cancelClose = useCallback(() => {
     setClosePromptOpen(false);
