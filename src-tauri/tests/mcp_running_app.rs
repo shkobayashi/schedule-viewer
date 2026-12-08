@@ -4810,37 +4810,42 @@ fn open_new_window_workspace_persists_workspace_path_and_restart() {
             row.get("sample").and_then(|v| v.as_bool()) != Some(true),
             "opened row should not stay sample"
         );
-        let recent = read_recent_files_store(h);
-        let workspaces: Vec<&str> = recent
-            .get("workspaces")
-            .and_then(|v| v.as_array())
-            .map(|rows| {
-                rows.iter()
-                    .filter_map(|p| p.as_str())
-                    .collect::<Vec<_>>()
-            })
-            .unwrap_or_default();
-        let schedules: Vec<&str> = recent
-            .get("schedules")
-            .and_then(|v| v.as_array())
-            .map(|rows| {
-                rows.iter()
-                    .filter_map(|p| p.as_str())
-                    .collect::<Vec<_>>()
-            })
-            .unwrap_or_default();
-        assert!(
-            workspaces
+        let workspace_path = workspace.to_string_lossy();
+        let schedule3_path = schedule3.to_string_lossy();
+        wait_until_observed(Duration::from_secs(30), |_| {
+            let recent = read_recent_files_store(h);
+            let workspaces: Vec<&str> = recent
+                .get("workspaces")
+                .and_then(|v| v.as_array())
+                .map(|rows| {
+                    rows.iter()
+                        .filter_map(|p| p.as_str())
+                        .collect::<Vec<_>>()
+                })
+                .unwrap_or_default();
+            let schedules: Vec<&str> = recent
+                .get("schedules")
+                .and_then(|v| v.as_array())
+                .map(|rows| {
+                    rows.iter()
+                        .filter_map(|p| p.as_str())
+                        .collect::<Vec<_>>()
+                })
+                .unwrap_or_default();
+            let workspace_ok = workspaces
                 .iter()
-                .any(|p| p == &workspace.to_string_lossy().as_ref()),
-            "recent workspaces should list workspace, got {workspaces:?}"
-        );
-        assert!(
-            !schedules
+                .any(|p| *p == workspace_path.as_ref());
+            let schedule_absent = !schedules
                 .iter()
-                .any(|p| p == &schedule3.to_string_lossy().as_ref()),
-            "recent schedules should not list the opened schedule path, got {schedules:?}"
-        );
+                .any(|p| *p == schedule3_path.as_ref());
+            let ok = workspace_ok && schedule_absent;
+            (
+                ok,
+                Some(format!(
+                    "workspaces={workspaces:?} schedules={schedules:?}"
+                )),
+            )
+        });
         h.stop_gui_and_respawn().expect("respawn");
         wait_open_windows_disk_workspace_path(h, &new_label, &workspace);
     });
