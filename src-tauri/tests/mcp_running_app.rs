@@ -210,6 +210,9 @@ struct RunningHarness {
     gui: Child,
     gui_pid: u32,
     diag_test_label: String,
+    dbus_session_bus_address: Option<String>,
+    #[cfg(target_os = "linux")]
+    _session_dbus: Option<TestSessionDbus>,
     _gui_output_drains: Vec<std::thread::JoinHandle<Vec<u8>>>,
     stderr_log: Arc<Mutex<Vec<u8>>>,
 }
@@ -229,7 +232,10 @@ fn gui_stderr_line_matches_harness_trace(line: &str) -> bool {
         && (line.contains("h5_")
             || line.contains("h6_")
             || line.contains("h605_")
-            || line.contains("h4_startup"))
+            || line.contains("h4_startup")
+            || line.contains("h4_single_instance")
+            || line.contains("h4_second_instance_enqueue")
+            || line.contains("h4_external_drop_dispatch"))
 }
 
 fn flush_gui_harness_stderr_to_test_output(
@@ -452,6 +458,59 @@ fn apply_isolated_home(cmd: &mut Command, home: &Path) {
         cmd.env("APPDATA", roaming.as_os_str());
         cmd.env("LOCALAPPDATA", local.as_os_str());
     }
+}
+
+#[cfg(target_os = "linux")]
+struct TestSessionDbus {
+    address: String,
+    daemon: Child,
+}
+
+#[cfg(target_os = "linux")]
+impl Drop for TestSessionDbus {
+    fn drop(&mut self) {
+        kill_child_fast(&mut self.daemon);
+        let _ = self.daemon.wait();
+    }
+}
+
+/// xvfb などで ``DBUS_SESSION_BUS_ADDRESS`` が無いとき、テストごとに専用セッションバスを立てる。
+#[cfg(target_os = "linux")]
+fn start_private_session_dbus_if_needed(home: &Path) -> Result<Option<TestSessionDbus>, String> {
+    if !std::env::var("DBUS_SESSION_BUS_ADDRESS")
+        .unwrap_or_default()
+        .is_empty()
+    {
+        return Ok(None);
+    }
+    let socket = home.join("dbus-session");
+    let _ = fs::remove_file(&socket);
+    let address = format!("unix:path={}", socket.display());
+    let mut daemon = Command::new("dbus-daemon")
+        .arg("--session")
+        .arg("--nofork")
+        .arg(format!("--address={address}"))
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|e| format!("spawn dbus-daemon: {e}"))?;
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while Instant::now() < deadline {
+        if socket.exists() {
+            return Ok(Some(TestSessionDbus { address, daemon }));
+        }
+        if let Some(status) = daemon.try_wait().map_err(|e| e.to_string())? {
+            let mut err = String::new();
+            if let Some(mut stderr) = daemon.stderr.take() {
+                let _ = stderr.read_to_string(&mut err);
+            }
+            return Err(format!("dbus-daemon exited early: {status:?} {err}"));
+        }
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    kill_child_fast(&mut daemon);
+    let _ = daemon.wait();
+    Err("dbus-daemon socket did not appear within 5s".to_string())
 }
 
 #[cfg(windows)]
@@ -2741,6 +2800,13 @@ fn write_open_windows(app_data: &Path, main_path: &Path, schedule2_path: &Path, 
 }
 
 impl RunningHarness {
+    fn apply_process_env(&self, cmd: &mut Command) {
+        apply_isolated_home(cmd, &self.home);
+        if let Some(addr) = &self.dbus_session_bus_address {
+            cmd.env("DBUS_SESSION_BUS_ADDRESS", addr);
+        }
+    }
+
     fn start() -> Result<Self, String> {
         Self::start_seeded(OpenWindowsSeed::Default)
     }
@@ -2791,8 +2857,24 @@ impl RunningHarness {
             log_h4_setup_after_seed(&diag_test_label, &app_data, "after_files_passed");
         }
 
+        #[cfg(target_os = "linux")]
+        let session_dbus = start_private_session_dbus_if_needed(&home_path)?;
+        let dbus_session_bus_address = {
+            #[cfg(target_os = "linux")]
+            {
+                session_dbus.as_ref().map(|bus| bus.address.clone())
+            }
+            #[cfg(not(target_os = "linux"))]
+            {
+                None
+            }
+        };
+
         let mut cmd = Command::new(EXECUTABLE);
         apply_isolated_home(&mut cmd, &home_path);
+        if let Some(addr) = &dbus_session_bus_address {
+            cmd.env("DBUS_SESSION_BUS_ADDRESS", addr);
+        }
         cmd.args(launch_args);
         cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
         let mut gui = cmd.spawn().map_err(|e| e.to_string())?;
@@ -2822,6 +2904,9 @@ impl RunningHarness {
             gui,
             gui_pid,
             diag_test_label,
+            dbus_session_bus_address,
+            #[cfg(target_os = "linux")]
+            _session_dbus: session_dbus,
             _gui_output_drains: drains,
             stderr_log,
         };
@@ -2857,7 +2942,7 @@ impl RunningHarness {
 
     fn respawn_gui(&mut self) -> Result<(), String> {
         let mut cmd = Command::new(EXECUTABLE);
-        apply_isolated_home(&mut cmd, &self.home);
+        self.apply_process_env(&mut cmd);
         cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
         let mut gui = cmd.spawn().map_err(|e| e.to_string())?;
         self.gui_pid = gui.id();
@@ -3205,7 +3290,7 @@ impl RunningHarness {
     fn spawn_second_instance(&self, args: &[&str]) -> ProcessOutput {
         assert_no_foreign_schedule_viewer_processes(&[self.gui_pid]);
         let mut cmd = Command::new(EXECUTABLE);
-        apply_isolated_home(&mut cmd, &self.home);
+        self.apply_process_env(&mut cmd);
         cmd.args(args);
         cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
         let mut child = cmd.spawn().expect("spawn second instance");
@@ -3265,7 +3350,7 @@ impl RunningHarness {
     ) -> ProcessOutput {
         assert_no_foreign_schedule_viewer_processes(&[self.gui_pid]);
         let mut cmd = Command::new(EXECUTABLE);
-        apply_isolated_home(&mut cmd, &self.home);
+        self.apply_process_env(&mut cmd);
         cmd.args(args);
         cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
         let mut child = cmd.spawn().expect("spawn second instance");
