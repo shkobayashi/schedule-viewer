@@ -297,14 +297,12 @@ export function createCatalogSeedOnce(
     const run = (async (): Promise<boolean> => {
       if (access.seedFlagIsSet()) return false;
       const settings = await access.loadAppSettings();
-      let seeded = false;
       if (settings.catalogs.length === 0) {
         await access.importCatalog(catalogId, contents, false);
         await access.setSelectedCatalog(catalogId);
-        seeded = true;
       }
       access.markSeedFlag();
-      return seeded;
+      return true;
     })();
     inFlight.current = run;
     try {

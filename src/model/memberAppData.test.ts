@@ -76,6 +76,14 @@ describe("member catalog storage", () => {
     expect(await seedSampleMemberCatalogOnce("sample", sample)).toBe(false);
   });
 
+  it("returns true when catalog already exists but this webview seed flag is unset", async () => {
+    installLocalStorage();
+    const sample = '{"schemaVersion":1,"members":[{"id":"a","name":"田中"}]}';
+    await importMemberCatalog("sample-team", sample, false);
+    expect(memory.has("schedule-viewer/members/sample-seeded")).toBe(false);
+    expect(await seedSampleMemberCatalogOnce("sample-team", sample)).toBe(true);
+  });
+
   it("turns a storage failure into a user-facing error", async () => {
     vi.stubGlobal("localStorage", {
       getItem: () => null,
@@ -118,10 +126,36 @@ describe("member catalog storage", () => {
     expect(adoptSpy).toHaveBeenCalledWith("sample-team");
   });
 
+  it("lets both plain windows adopt on the first-run session", async () => {
+    installLocalStorage();
+    const sample = '{"schemaVersion":1,"members":[{"id":"a","name":"田中"}]}';
+    const adoptSpy = vi
+      .spyOn(memberAppData, "adoptMemberCatalogIfPlainUnset")
+      .mockResolvedValue(undefined);
+    await memberCatalogStartupLikeApp("sample-team", sample);
+    expect(adoptSpy).toHaveBeenCalledTimes(1);
+    memory.delete("schedule-viewer/members/sample-seeded");
+    adoptSpy.mockClear();
+    await memberCatalogStartupLikeApp("sample-team", sample);
+    expect(adoptSpy).toHaveBeenCalledWith("sample-team");
+  });
+
   it("does not call adopt when seed already ran on a prior launch", async () => {
     installLocalStorage();
     const sample = '{"schemaVersion":1,"members":[{"id":"a","name":"田中"}]}';
     expect(await seedSampleMemberCatalogOnce("sample-team", sample)).toBe(true);
+    const adoptSpy = vi
+      .spyOn(memberAppData, "adoptMemberCatalogIfPlainUnset")
+      .mockResolvedValue(undefined);
+    await memberCatalogStartupLikeApp("sample-team", sample);
+    expect(adoptSpy).not.toHaveBeenCalled();
+  });
+
+  it("does not adopt on a later launch after the user cleared catalog selection", async () => {
+    installLocalStorage();
+    const sample = '{"schemaVersion":1,"members":[{"id":"a","name":"田中"}]}';
+    await memberCatalogStartupLikeApp("sample-team", sample);
+    memory.delete("schedule-viewer/members/selected");
     const adoptSpy = vi
       .spyOn(memberAppData, "adoptMemberCatalogIfPlainUnset")
       .mockResolvedValue(undefined);
