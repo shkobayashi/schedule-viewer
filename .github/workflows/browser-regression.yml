@@ -67,7 +67,7 @@ jobs:
         shell: pwsh
         run: |
           $html = Get-Content -Path dist/index.html -Raw
-          $html = $html -replace '(<script type="module" src=")[^"]+(">)', '${1}/assets/h605-missing.js${2}'
+          $html = $html -replace '(<script type="module"[^>]*\ssrc=")[^"]+(")', '${1}/assets/h605-missing.js${2}'
           Set-Content -Path dist/index.html -Value $html -NoNewline
       - name: Install Linux packages for Tauri
         if: matrix.os == 'ubuntu-latest'
