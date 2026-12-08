@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import * as memberAppData from "./memberAppData";
 import {
+  adoptMemberCatalogIfPlainUnset,
   deleteMemberCatalog,
   importMemberCatalog,
   readMemberCatalog,
@@ -24,7 +26,19 @@ function installLocalStorage() {
 afterEach(() => {
   memory.clear();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
+
+/** App.tsx と同じ: 今回 seed したときだけ adopt する。 */
+async function memberCatalogStartupLikeApp(
+  catalogId: string,
+  sample: string,
+): Promise<void> {
+  const seeded = await seedSampleMemberCatalogOnce(catalogId, sample);
+  if (seeded) {
+    await adoptMemberCatalogIfPlainUnset(catalogId);
+  }
+}
 
 describe("stripUtf8Bom", () => {
   it("drops a leading BOM and leaves other text unchanged", () => {
@@ -46,11 +60,20 @@ describe("member catalog storage", () => {
   it("imports the sample only once when two seeds overlap", async () => {
     installLocalStorage();
     const sample = '{"schemaVersion":1,"members":[{"id":"a","name":"田中"}]}';
-    await Promise.all([
+    const [first, second] = await Promise.all([
       seedSampleMemberCatalogOnce("sample", sample),
       seedSampleMemberCatalogOnce("sample", sample),
     ]);
     expect((await readMemberCatalog("sample"))?.members).toHaveLength(1);
+    expect(first || second).toBe(true);
+    expect(first && second).toBe(false);
+  });
+
+  it("returns true on the first seed and false on later launches", async () => {
+    installLocalStorage();
+    const sample = '{"schemaVersion":1,"members":[{"id":"a","name":"田中"}]}';
+    expect(await seedSampleMemberCatalogOnce("sample", sample)).toBe(true);
+    expect(await seedSampleMemberCatalogOnce("sample", sample)).toBe(false);
   });
 
   it("turns a storage failure into a user-facing error", async () => {
@@ -73,9 +96,9 @@ describe("member catalog storage", () => {
   it("does not restore a sample catalog after it was removed", async () => {
     installLocalStorage();
     const sample = '{"schemaVersion":1,"members":[]}';
-    await seedSampleMemberCatalogOnce("sample", sample);
+    expect(await seedSampleMemberCatalogOnce("sample", sample)).toBe(true);
     await deleteMemberCatalog("sample");
-    await seedSampleMemberCatalogOnce("sample", sample);
+    expect(await seedSampleMemberCatalogOnce("sample", sample)).toBe(false);
     expect(await readMemberCatalog("sample")).toBeNull();
   });
 
@@ -83,5 +106,26 @@ describe("member catalog storage", () => {
     installLocalStorage();
     await importMemberCatalog("empty", "", false);
     expect(await readMemberCatalog("empty")).toBeNull();
+  });
+
+  it("calls adopt when seed runs on this launch", async () => {
+    installLocalStorage();
+    const adoptSpy = vi
+      .spyOn(memberAppData, "adoptMemberCatalogIfPlainUnset")
+      .mockResolvedValue(undefined);
+    const sample = '{"schemaVersion":1,"members":[{"id":"a","name":"田中"}]}';
+    await memberCatalogStartupLikeApp("sample-team", sample);
+    expect(adoptSpy).toHaveBeenCalledWith("sample-team");
+  });
+
+  it("does not call adopt when seed already ran on a prior launch", async () => {
+    installLocalStorage();
+    const sample = '{"schemaVersion":1,"members":[{"id":"a","name":"田中"}]}';
+    expect(await seedSampleMemberCatalogOnce("sample-team", sample)).toBe(true);
+    const adoptSpy = vi
+      .spyOn(memberAppData, "adoptMemberCatalogIfPlainUnset")
+      .mockResolvedValue(undefined);
+    await memberCatalogStartupLikeApp("sample-team", sample);
+    expect(adoptSpy).not.toHaveBeenCalled();
   });
 });

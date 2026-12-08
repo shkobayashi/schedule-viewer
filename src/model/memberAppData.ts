@@ -38,7 +38,7 @@ const memberCatalogAccess = createCatalogAppDataAccess({
   defaultIdFromFilename: "members",
 });
 
-const sampleSeedInFlight: { current: Promise<void> | null } = { current: null };
+const sampleSeedInFlight: { current: Promise<boolean> | null } = { current: null };
 
 export async function loadAppMembersSettings(): Promise<AppMembersSettings> {
   return memberCatalogAccess.loadAppSettings() as Promise<AppMembersSettings>;

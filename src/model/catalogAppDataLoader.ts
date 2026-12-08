@@ -286,25 +286,29 @@ export function createCatalogSeedOnce(
     CatalogAppDataAccess,
     "loadAppSettings" | "importCatalog" | "setSelectedCatalog" | "seedFlagIsSet" | "markSeedFlag"
   >,
-  inFlight: { current: Promise<void> | null },
-): (catalogId: string, contents: string) => Promise<void> {
-  return async (catalogId: string, contents: string) => {
-    if (access.seedFlagIsSet()) return;
+  inFlight: { current: Promise<boolean> | null },
+): (catalogId: string, contents: string) => Promise<boolean> {
+  return async (catalogId: string, contents: string): Promise<boolean> => {
+    if (access.seedFlagIsSet()) return false;
     if (inFlight.current) {
       await inFlight.current;
-      return;
+      return false;
     }
-    inFlight.current = (async () => {
-      if (access.seedFlagIsSet()) return;
+    const run = (async (): Promise<boolean> => {
+      if (access.seedFlagIsSet()) return false;
       const settings = await access.loadAppSettings();
+      let seeded = false;
       if (settings.catalogs.length === 0) {
         await access.importCatalog(catalogId, contents, false);
         await access.setSelectedCatalog(catalogId);
+        seeded = true;
       }
       access.markSeedFlag();
+      return seeded;
     })();
+    inFlight.current = run;
     try {
-      await inFlight.current;
+      return await run;
     } finally {
       inFlight.current = null;
     }
