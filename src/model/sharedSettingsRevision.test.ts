@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const emitMock = vi.fn((_event: string, _payload?: unknown) => Promise.resolve());
+const emitMock = vi.fn(() => Promise.resolve());
 
 vi.mock("@tauri-apps/api/event", () => ({
   emit: emitMock,
@@ -9,6 +9,10 @@ vi.mock("@tauri-apps/api/event", () => ({
 
 vi.mock("@tauri-apps/api/core", () => ({
   isTauri: () => true,
+}));
+
+vi.mock("@tauri-apps/api/window", () => ({
+  getCurrentWindow: () => ({ label: "main" }),
 }));
 
 describe("bumpSharedSettingsRevision", () => {
@@ -23,9 +27,12 @@ describe("bumpSharedSettingsRevision", () => {
 
     bumpSharedSettingsRevision();
 
-    expect(localStorage.getItem(SETTINGS_REVISION_KEY)).not.toBeNull();
+    const revision = localStorage.getItem(SETTINGS_REVISION_KEY);
+    expect(revision).not.toBeNull();
     expect(emitMock).toHaveBeenCalledWith(SHARED_SETTINGS_REVISION_EVENT, {
       key: SETTINGS_REVISION_KEY,
+      sourceLabel: "main",
+      revision,
     });
   });
 });

@@ -6,6 +6,7 @@ import { COLOR_SCHEME_LS_KEY } from "../model/colorScheme";
 import {
   SETTINGS_REVISION_KEY,
   SHARED_SETTINGS_REVISION_EVENT,
+  type SharedSettingsRevisionPayload,
 } from "../model/sharedSettingsRevision";
 import { DISPLAY_SCALE_LS_KEY } from "../model/uiScale";
 import {
@@ -20,40 +21,100 @@ import {
 } from "../model/excelExportColumns";
 import { SHARED_STORAGE_KEYS, useSharedSettingsRevision } from "./useSharedSettingsRevision";
 
-type RevisionHandler = (key: string | null) => void;
-let revisionEventHandler: RevisionHandler | undefined;
+const { emitMock, setSharedSettingsListenHandler, getSharedSettingsListenHandler } = vi.hoisted(
+  () => {
+    const emitMock = vi.fn(() => Promise.resolve());
+    let sharedSettingsListenHandler:
+      | ((event: { payload: SharedSettingsRevisionPayload }) => void)
+      | undefined;
+    return {
+      emitMock,
+      setSharedSettingsListenHandler: (
+        handler: ((event: { payload: SharedSettingsRevisionPayload }) => void) | undefined,
+      ) => {
+        sharedSettingsListenHandler = handler;
+      },
+      getSharedSettingsListenHandler: () => sharedSettingsListenHandler,
+    };
+  },
+);
 
 vi.mock("@tauri-apps/api/core", () => ({
   isTauri: () => true,
 }));
 
+vi.mock("@tauri-apps/api/window", () => ({
+  getCurrentWindow: () => ({ label: "main" }),
+}));
+
 vi.mock("@tauri-apps/api/event", () => ({
+  emit: emitMock,
   listen: vi.fn(
-    (_event: string, handler: (event: { payload: { key: string } }) => void) => {
-      revisionEventHandler = (key) => handler({ payload: { key: key ?? SETTINGS_REVISION_KEY } });
+    (
+      _event: string,
+      handler: (event: { payload: SharedSettingsRevisionPayload }) => void,
+    ) => {
+      setSharedSettingsListenHandler(handler);
       return Promise.resolve(() => {
-        revisionEventHandler = undefined;
+        setSharedSettingsListenHandler(undefined);
       });
     },
   ),
 }));
 
+const peerRevisionPayload = (revision: string): SharedSettingsRevisionPayload => ({
+  key: SETTINGS_REVISION_KEY,
+  sourceLabel: "schedule-2",
+  revision,
+});
+
 describe("useSharedSettingsRevision", () => {
   beforeEach(() => {
-    revisionEventHandler = undefined;
+    setSharedSettingsListenHandler(undefined);
+    emitMock.mockClear();
     localStorage.clear();
+    vi.resetModules();
   });
 
-  it("refreshes on Tauri shared-settings-revision events, not same-window storage writes", () => {
+  it("refreshes on peer Tauri shared-settings-revision events, not same-window storage writes", () => {
     const onRevision = vi.fn();
     renderHook(() => useSharedSettingsRevision(onRevision));
 
     localStorage.setItem(SETTINGS_REVISION_KEY, "1");
     expect(onRevision).not.toHaveBeenCalled();
 
-    expect(revisionEventHandler).toBeDefined();
-    revisionEventHandler?.(SETTINGS_REVISION_KEY);
+    expect(getSharedSettingsListenHandler()).toBeDefined();
+    getSharedSettingsListenHandler()?.({ payload: peerRevisionPayload("1") });
     expect(onRevision).toHaveBeenCalledWith(SETTINGS_REVISION_KEY);
+  });
+
+  it("ignores shared-settings-revision events from the same window label", () => {
+    const onRevision = vi.fn();
+    renderHook(() => useSharedSettingsRevision(onRevision));
+
+    getSharedSettingsListenHandler()?.({
+      payload: {
+        key: SETTINGS_REVISION_KEY,
+        sourceLabel: "main",
+        revision: "1",
+      },
+    });
+    expect(onRevision).not.toHaveBeenCalled();
+  });
+
+  it("does not re-emit when handling a peer shared-settings-revision event", async () => {
+    const { bumpSharedSettingsRevision } = await import("../model/sharedSettingsRevision");
+    const onRevision = vi.fn();
+    renderHook(() => useSharedSettingsRevision(onRevision));
+
+    bumpSharedSettingsRevision();
+    expect(emitMock).toHaveBeenCalledTimes(1);
+    emitMock.mockClear();
+
+    getSharedSettingsListenHandler()?.({ payload: peerRevisionPayload("2") });
+
+    expect(onRevision).toHaveBeenCalledWith(SETTINGS_REVISION_KEY);
+    expect(emitMock).not.toHaveBeenCalled();
   });
 
   it("listens for the shared-settings-revision event name", async () => {
