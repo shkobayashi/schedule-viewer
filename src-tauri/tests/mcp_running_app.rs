@@ -5562,7 +5562,6 @@ fn catalog_action_save_changes_workspace_status_color_and_leaves_app_statuses_di
 }
 
 #[test]
-#[ignore = "catalog_action save:true は xvfb 上で MCP が「一覧を保存できませんでした。」を返す。別に報告（PR #570）。"]
 fn catalog_action_save_on_app_catalog_updates_member_name_on_both_plain_windows() {
     let _frontend = frontend_guard();
     let _gui = GuiGuard {
