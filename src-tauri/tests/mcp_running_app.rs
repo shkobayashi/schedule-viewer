@@ -2829,6 +2829,81 @@ fn attach_vite_stdio_drains(child: &mut Child) -> ViteStdioCapture {
     }
 }
 
+const VITE_CHILD_STDERR_FLOOD_TARGET_BYTES: u64 = 1024 * 1024;
+
+impl ViteStdioCapture {
+    fn stdout_payload_from_ring(ring: &ViteStdioRing) -> String {
+        ring.text_lossy()
+            .lines()
+            .filter_map(|line| line.split_once("] stdout|").map(|(_, payload)| payload))
+            .collect::<String>()
+    }
+
+    fn saw_ready_signal(&self) -> bool {
+        self.ring
+            .lock()
+            .map(|r| Self::stdout_payload_from_ring(&r).contains("READY"))
+            .unwrap_or(false)
+    }
+
+    fn byte_totals(&self) -> (u64, u64) {
+        self.ring
+            .lock()
+            .map(|r| (r.stdout_total, r.stderr_total))
+            .unwrap_or((0, 0))
+    }
+
+    /// Block until the child's stdout drain shows `READY` after the 1 MiB stderr write.
+    /// Fails if stderr stops growing below 1 MiB while `READY` is still absent (undrained pipe).
+    fn wait_stderr_flood_ready(&self, child: &mut Child) {
+        use std::io::ErrorKind;
+        const POLL: Duration = Duration::from_millis(50);
+        const FLAT_POLLS_BEFORE_STALL: u32 = 40;
+        let mut last_stderr = 0u64;
+        let mut flat_stderr_polls = 0u32;
+        loop {
+            if self.saw_ready_signal() {
+                let (_stdout_bytes, stderr_bytes) = self.byte_totals();
+                assert_eq!(
+                    stderr_bytes, VITE_CHILD_STDERR_FLOOD_TARGET_BYTES,
+                    "READY must follow a complete 1 MiB stderr write: stderr_bytes={stderr_bytes}"
+                );
+                return;
+            }
+            let (_stdout_bytes, stderr_bytes) = self.byte_totals();
+            if stderr_bytes < VITE_CHILD_STDERR_FLOOD_TARGET_BYTES {
+                if stderr_bytes == last_stderr {
+                    flat_stderr_polls += 1;
+                    if flat_stderr_polls >= FLAT_POLLS_BEFORE_STALL {
+                        let (stdout_bytes, stderr_bytes) = self.byte_totals();
+                        let child_status = child.try_wait().expect("try_wait");
+                        panic!(
+                            "stderr drain stalled before 1 MiB and READY: try_wait={child_status:?} \
+                             stdout_bytes={stdout_bytes} stderr_bytes={stderr_bytes}"
+                        );
+                    }
+                } else {
+                    flat_stderr_polls = 0;
+                    last_stderr = stderr_bytes;
+                }
+            }
+            match child.try_wait() {
+                Ok(Some(status)) => {
+                    let (stdout_bytes, stderr_bytes) = self.byte_totals();
+                    panic!(
+                        "child exited before READY: status={status:?} stdout_bytes={stdout_bytes} \
+                         stderr_bytes={stderr_bytes}"
+                    );
+                }
+                Ok(None) => {}
+                Err(e) if e.kind() == ErrorKind::Interrupted => {}
+                Err(e) => panic!("try_wait: {e}"),
+            }
+            std::thread::sleep(POLL);
+        }
+    }
+}
+
 /// Rust の `Command::new("npm")` は Windows では PATH 解決されないことがある（CI で `program not found`）。
 fn command_npm<I, S>(args: I) -> Command
 where
@@ -6108,6 +6183,8 @@ fn vite_child_stdio_drain_unblocks_after_one_mib_stderr() {
         "import sys, socket\n\
          sys.stderr.write('x' * (1024 * 1024))\n\
          sys.stderr.flush()\n\
+         sys.stdout.write('READY\\n')\n\
+         sys.stdout.flush()\n\
          s = socket.create_connection(('127.0.0.1', {port}))\n\
          s.sendall(b'ok')\n\
          s.close()\n"
@@ -6123,6 +6200,7 @@ fn vite_child_stdio_drain_unblocks_after_one_mib_stderr() {
         .spawn()
         .expect("spawn python stderr flood child");
     let stdio_capture = attach_vite_stdio_drains(&mut child);
+    stdio_capture.wait_stderr_flood_ready(&mut child);
     let (accept_tx, accept_rx) = mpsc::channel();
     std::thread::spawn(move || {
         if let Ok((stream, _addr)) = listener.accept() {
@@ -6132,15 +6210,11 @@ fn vite_child_stdio_drain_unblocks_after_one_mib_stderr() {
     let mut stream = match accept_rx.recv_timeout(Duration::from_secs(2)) {
         Ok(stream) => stream,
         Err(RecvTimeoutError::Timeout) => {
-            let (stdout_bytes, stderr_bytes) = stdio_capture
-                .ring
-                .lock()
-                .map(|r| (r.stdout_total, r.stderr_total))
-                .unwrap_or((0, 0));
+            let (stdout_bytes, stderr_bytes) = stdio_capture.byte_totals();
             let child_status = child.try_wait().expect("try_wait");
             panic!(
-                "child should connect within 2s when stderr is drained: try_wait={child_status:?} \
-                 stdout_bytes={stdout_bytes} stderr_bytes={stderr_bytes}"
+                "child should connect within 2s after READY when stderr is drained: \
+                 try_wait={child_status:?} stdout_bytes={stdout_bytes} stderr_bytes={stderr_bytes}"
             );
         }
         Err(RecvTimeoutError::Disconnected) => {
@@ -6152,12 +6226,30 @@ fn vite_child_stdio_drain_unblocks_after_one_mib_stderr() {
         .expect("read timeout");
     #[cfg(windows)]
     stream
-        .set_nonblocking(false)
-        .expect("blocking accepted stream");
+        .set_nonblocking(true)
+        .expect("nonblocking accepted stream for handshake retries");
+    let handshake_deadline = Instant::now() + Duration::from_secs(2);
     let mut buf = [0u8; 2];
-    stream
-        .read_exact(&mut buf)
-        .expect("read handshake from child");
+    let mut filled = 0usize;
+    while filled < buf.len() {
+        match stream.read(&mut buf[filled..]) {
+            Ok(0) => panic!("child closed socket before sending ok"),
+            Ok(n) => filled += n,
+            Err(e)
+                if e.kind() == std::io::ErrorKind::WouldBlock
+                    || e.kind() == std::io::ErrorKind::TimedOut =>
+            {
+                if Instant::now() >= handshake_deadline {
+                    panic!(
+                        "read handshake from child: timed out after READY with {} byte(s) of 2",
+                        filled
+                    );
+                }
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            Err(e) => panic!("read handshake from child: {e}"),
+        }
+    }
     assert_eq!(&buf, b"ok");
     let _ = child.wait();
 }
