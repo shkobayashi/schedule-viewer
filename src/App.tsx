@@ -3673,7 +3673,7 @@ function App() {
     clearExplanationOnSetView: schedule.clearExplanationView,
     runExplainViewAction: schedule.runExplainViewAction,
     runExplainOverlayAction: schedule.runExplainOverlayAction,
-    getExplanationOverlay: () => schedule.explanationOverlay,
+    getExplanationOverlay: () => schedule.explanationOverlayRef.current,
     applyPartialFilterViewState: schedule.applyPartialFilterViewState,
     applyMcpSetViewLineage: (lineage) => {
       if (lineage.taskId === null) {
