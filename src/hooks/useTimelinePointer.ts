@@ -201,6 +201,17 @@ export function useTimelinePointer({
       link: hover.link,
       hoverTaskId: hover.hoverTaskId,
     });
+    const body = bodyRef.current;
+    if (body) {
+      if (hover.link) {
+        body.setAttribute(
+          "data-hover-link",
+          `${hover.link.fromId}:${hover.link.toId}:${hover.link.kind}`,
+        );
+      } else {
+        body.removeAttribute("data-hover-link");
+      }
+    }
   }, [hover.hoverTaskId, hover.link, hover.overMilestone, hover.overTask]);
 
   return { bodyRef, bandRef, hover, previewEnd };

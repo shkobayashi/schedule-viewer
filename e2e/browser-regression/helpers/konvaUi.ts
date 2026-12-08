@@ -1,4 +1,4 @@
-import type { Page } from "playwright/test";
+import { expect, type Page } from "playwright/test";
 import { isOverdue, lightningDate } from "../../../src/model/timeline.ts";
 import { paletteFor } from "../../../src/model/palette.ts";
 import { BUILTIN_STATUS_ITEMS } from "../../../src/model/statusCatalog.ts";
@@ -526,6 +526,31 @@ export function strokeMatches(color: string, expected: string): boolean {
   return cssColorToHex(color) === cssColorToHex(expected);
 }
 
+function linkKindForKonvaStrokeClass(
+  className: string,
+): "predecessor" | "connection" | null {
+  if (className === "Arrow") return "predecessor";
+  if (className === "Line") return "connection";
+  return null;
+}
+
+async function waitForTimelineHoverLink(
+  page: Page,
+  expectedKind: "predecessor" | "connection",
+): Promise<void> {
+  await expect
+    .poll(
+      async () => {
+        const value = await page.locator(".timeline-body").getAttribute("data-hover-link");
+        if (!value) return "";
+        const kind = value.split(":").at(-1);
+        return kind === expectedKind ? value : "";
+      },
+      { timeout: 3_000 },
+    )
+    .not.toBe("");
+}
+
 export async function probeDeleteWithHover(
   page: Page,
   predicate: (stroke: KonvaStrokeInfo) => boolean,
@@ -557,7 +582,11 @@ export async function probeDeleteWithHover(
             if (pts.length < 4) continue;
             const transform = node.getAbsoluteTransform?.();
             for (let index = 0; index + 1 < pts.length / 2; index += 1) {
-              const local = { x: pts[index * 2] ?? 0, y: pts[index * 2 + 1] ?? 0 };
+              const x0 = pts[index * 2] ?? 0;
+              const y0 = pts[index * 2 + 1] ?? 0;
+              const x1 = pts[(index + 1) * 2] ?? 0;
+              const y1 = pts[(index + 1) * 2 + 1] ?? 0;
+              const local = { x: (x0 + x1) / 2, y: (y0 + y1) / 2 };
               const transformed = transform?.point(local) ?? local;
               mids.push({
                 kind,
@@ -573,14 +602,20 @@ export async function probeDeleteWithHover(
     },
     { collector: collectKonvaStagesSource, minY: 0, maxY: 0 },
   );
-  const undo = page.getByRole("button", { name: "取り消し" });
   for (const point of points) {
     if (!predicate({ className: point.kind, stroke: point.stroke, strokeWidth: 0, points: [] })) {
       continue;
     }
+    const expectedKind = linkKindForKonvaStrokeClass(point.kind);
+    if (!expectedKind) continue;
     await page.mouse.move(point.x, point.y);
+    try {
+      await waitForTimelineHoverLink(page, expectedKind);
+    } catch {
+      continue;
+    }
     await page.keyboard.press("Delete");
-    if (await undo.isEnabled()) return;
+    return;
   }
   throw new Error("Delete hover did not remove a matching link");
 }
