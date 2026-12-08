@@ -3937,7 +3937,7 @@ mod tests {
             collapsed_category_ids: vec!["c1".to_string()],
             collapsed_group_ids: vec![],
         };
-        let front = OpenWindowEntry {
+        let mut front = OpenWindowEntry {
             label: "main".to_string(),
             path: Some(schedule.to_string()),
             workspace_path: None,
