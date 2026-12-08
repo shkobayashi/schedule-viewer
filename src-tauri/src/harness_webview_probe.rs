@@ -35,7 +35,8 @@ const PROBE_JS: &str = r#"(function(){
         errorMessage: trunc(e.errorMessage, 200),
         errorStack: trunc(e.errorStack, 400),
         blockedURI: trunc(e.blockedURI, 200),
-        violatedDirective: trunc(e.violatedDirective, 120)
+        violatedDirective: trunc(e.violatedDirective, 120),
+        scriptSrcs: capArr(e.scriptSrcs, 12)
       });
     }
     return out;
@@ -72,12 +73,29 @@ const PROBE_JS: &str = r#"(function(){
         duration: e.duration
       });
     }
+    function resourceTracked(name) {
+      if (name.indexOf('main.tsx') >= 0 || name.indexOf('@vite/client') >= 0 || name.indexOf('/src/') >= 0 || name.indexOf('.vite/deps') >= 0) {
+        return true;
+      }
+      if (name.indexOf('/assets/') >= 0) {
+        return true;
+      }
+      try {
+        var u = new URL(name, location.href);
+        if (u.origin !== location.origin) {
+          return false;
+        }
+        return /\.(js|mjs|cjs|css)(\?|$)/.test(u.pathname);
+      } catch (_e) {
+        return false;
+      }
+    }
     if (out.length < 20 && typeof performance !== 'undefined' && performance.getEntriesByType) {
       var res = performance.getEntriesByType('resource');
       for (var j = 0; j < res.length && out.length < 20; j++) {
         var r = res[j];
         var name = r.name || '';
-        if (name.indexOf('main.tsx') < 0 && name.indexOf('@vite/client') < 0 && name.indexOf('/src/') < 0 && name.indexOf('.vite/deps') < 0) {
+        if (!resourceTracked(name)) {
           continue;
         }
         out.push({
@@ -92,6 +110,14 @@ const PROBE_JS: &str = r#"(function(){
       }
     }
     return out;
+  }
+  function scriptSrcUrls(maxCount) {
+    var urls = [];
+    var nodes = document.querySelectorAll('script[src]');
+    for (var i = 0; i < nodes.length && urls.length < maxCount; i++) {
+      urls.push(trunc(String(nodes[i].src), 240));
+    }
+    return urls;
   }
   var root = document.querySelector('#root');
   var cspMeta = document.querySelector('meta[http-equiv="Content-Security-Policy"]');
@@ -130,6 +156,7 @@ const PROBE_JS: &str = r#"(function(){
     refetch: refetch,
     srcResources: srcResources,
     badResources: badRes,
+    scriptSrcs: scriptSrcUrls(12),
     perfNow: typeof performance !== 'undefined' ? performance.now() : -1
   };
   var s = 'h605probe:' + JSON.stringify(payload);

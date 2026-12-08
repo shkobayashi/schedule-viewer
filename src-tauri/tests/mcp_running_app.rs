@@ -1720,33 +1720,41 @@ fn h605_vite_request_log_line_is_priority(line: &str) -> bool {
 }
 
 fn flush_vite_request_log_to_test_output(test_label: &str, _reason: &str) {
-    let path = VITE_REQUEST_LOG_PATH
-        .lock()
-        .expect("vite request log path")
-        .clone();
-    let Some(path) = path else {
-        mcp_harness_log(test_label, "h605_vite_req: (log path not set)");
-        return;
-    };
-    let content = fs::read_to_string(&path).unwrap_or_default();
-    if content.trim().is_empty() {
-        mcp_harness_log(test_label, "h605_vite_req: (empty log file)");
+    #[cfg(not(dev))]
+    {
+        mcp_harness_log(test_label, "h605_vite_req: skipped reason=built-frontend");
         return;
     }
-    let mut priority = 0usize;
-    let mut other = 0usize;
-    for line in content.lines() {
-        if h605_vite_request_log_line_is_priority(line) {
-            priority += 1;
-            mcp_harness_log(test_label, &format!("h605_vite_req: {line}"));
-        } else {
-            other += 1;
+    #[cfg(dev)]
+    {
+        let path = VITE_REQUEST_LOG_PATH
+            .lock()
+            .expect("vite request log path")
+            .clone();
+        let Some(path) = path else {
+            mcp_harness_log(test_label, "h605_vite_req: (log path not set)");
+            return;
+        };
+        let content = fs::read_to_string(&path).unwrap_or_default();
+        if content.trim().is_empty() {
+            mcp_harness_log(test_label, "h605_vite_req: (empty log file)");
+            return;
         }
+        let mut priority = 0usize;
+        let mut other = 0usize;
+        for line in content.lines() {
+            if h605_vite_request_log_line_is_priority(line) {
+                priority += 1;
+                mcp_harness_log(test_label, &format!("h605_vite_req: {line}"));
+            } else {
+                other += 1;
+            }
+        }
+        mcp_harness_log(
+            test_label,
+            &format!("h605_vite_req: priority_lines={priority} other_lines={other}"),
+        );
     }
-    mcp_harness_log(
-        test_label,
-        &format!("h605_vite_req: priority_lines={priority} other_lines={other}"),
-    );
 }
 
 #[cfg(windows)]
@@ -1820,10 +1828,13 @@ fn format_diag_environment_text(h: &RunningHarness, phase: &str) -> String {
     #[cfg(not(any(unix, windows)))]
     let session = "(unknown os)".to_string();
     let app_data = h.app_data_dir();
+    #[cfg(dev)]
+    let vite_1420 = vite_dev_server_liveness();
+    #[cfg(not(dev))]
+    let vite_1420 = "skipped";
     lines.push(format!(
-        "phase={phase} test={} uname={uname} {session} vite_1420={}",
+        "phase={phase} test={} uname={uname} {session} vite_1420={vite_1420}",
         integration_test_short_name(),
-        vite_dev_server_liveness()
     ));
     #[cfg(windows)]
     if let Some(version) = windows_webview2_runtime_version() {
@@ -2741,25 +2752,33 @@ fn vite_stdio_line_matches_forward(line: &str) -> bool {
 }
 
 fn flush_vite_stdio_to_test_output(test_label: &str, _reason: &str) {
-    let text = vite_stdio_ring_text();
-    let (stdout_bytes, stderr_bytes) = vite_stdio_byte_counts();
-    let mut matched = 0usize;
-    for line in text.lines() {
-        if vite_stdio_line_matches_forward(line) {
-            matched += 1;
-            mcp_harness_log(test_label, &format!("h605_vite: {line}"));
-        }
+    #[cfg(not(dev))]
+    {
+        mcp_harness_log(test_label, "h605_vite: skipped reason=built-frontend");
+        return;
     }
-    if matched == 0 {
+    #[cfg(dev)]
+    {
+        let text = vite_stdio_ring_text();
+        let (stdout_bytes, stderr_bytes) = vite_stdio_byte_counts();
+        let mut matched = 0usize;
+        for line in text.lines() {
+            if vite_stdio_line_matches_forward(line) {
+                matched += 1;
+                mcp_harness_log(test_label, &format!("h605_vite: {line}"));
+            }
+        }
+        if matched == 0 {
+            mcp_harness_log(
+                test_label,
+                "h605_vite: (no matching optimiz/reload/error/Outdated/504 lines yet)",
+            );
+        }
         mcp_harness_log(
             test_label,
-            "h605_vite: (no matching optimiz/reload/error/Outdated/504 lines yet)",
+            &format!("h605_vite_stdio: stdout_bytes={stdout_bytes} stderr_bytes={stderr_bytes}"),
         );
     }
-    mcp_harness_log(
-        test_label,
-        &format!("h605_vite_stdio: stdout_bytes={stdout_bytes} stderr_bytes={stderr_bytes}"),
-    );
 }
 
 fn drain_vite_child_stream(
@@ -2915,6 +2934,25 @@ fn vite_guard() -> ViteGuard {
     }
 }
 
+struct BuiltFrontendGuard;
+
+#[cfg(dev)]
+fn frontend_guard() -> ViteGuard {
+    vite_guard()
+}
+
+#[cfg(not(dev))]
+fn frontend_guard() -> BuiltFrontendGuard {
+    let dist_index = Path::new(REPO_ROOT).join("dist/index.html");
+    if !dist_index.is_file() {
+        panic!(
+            "built frontend mode requires dist/index.html at {}",
+            dist_index.display()
+        );
+    }
+    BuiltFrontendGuard
+}
+
 struct GuiGuard {
     _lock: std::sync::MutexGuard<'static, ()>,
 }
@@ -2934,7 +2972,7 @@ fn with_gui_seeded<F, R>(seed: OpenWindowsSeed, f: F) -> R
 where
     F: FnOnce(&mut RunningHarness) -> R,
 {
-    let _vite = vite_guard();
+    let _frontend = frontend_guard();
     let _gui = GuiGuard {
         _lock: lock_ignore_poison(&GUI_MUTEX),
     };
@@ -3647,7 +3685,7 @@ fn with_two_windows_same_path<F, R>(f: F) -> R
 where
     F: FnOnce(&mut RunningHarness, &str) -> R,
 {
-    let _vite = vite_guard();
+    let _frontend = frontend_guard();
     let _gui = GuiGuard {
         _lock: lock_ignore_poison(&GUI_MUTEX),
     };
@@ -5499,7 +5537,7 @@ fn close_window_on_main_then_restart_opens_only_schedule_2() {
 
 #[test]
 fn startup_without_main_in_open_windows_opens_only_schedule_2() {
-    let _vite = vite_guard();
+    let _frontend = frontend_guard();
     let _gui = GuiGuard {
         _lock: lock_ignore_poison(&GUI_MUTEX),
     };
@@ -5648,7 +5686,7 @@ fn second_process_folder_does_not_add_a_window_or_change_current_schedule() {
 
 #[test]
 fn workspace_window_catalogs_differ_from_the_plain_window() {
-    let _vite = vite_guard();
+    let _frontend = frontend_guard();
     let _gui = GuiGuard {
         _lock: lock_ignore_poison(&GUI_MUTEX),
     };
@@ -5713,7 +5751,7 @@ fn workspace_window_catalogs_differ_from_the_plain_window() {
 #[test]
 #[ignore = "設定ファイル由来カタログのディスク差分が xvfb 上で focus だけでは 60 秒以内に反映されない。別に報告（PR #570）。"]
 fn focus_rereads_members_statuses_and_calendar_and_leaves_field_names() {
-    let _vite = vite_guard();
+    let _frontend = frontend_guard();
     let _gui = GuiGuard {
         _lock: lock_ignore_poison(&GUI_MUTEX),
     };
@@ -5794,7 +5832,7 @@ fn focus_rereads_members_statuses_and_calendar_and_leaves_field_names() {
 #[test]
 #[ignore = "再起動後の fieldExtensions が xvfb 上で 60 秒以内に filtered_tasks へ載らない。別に報告（PR #570）。"]
 fn save_then_restart_keeps_workspace_path_and_field_name() {
-    let _vite = vite_guard();
+    let _frontend = frontend_guard();
     let _gui = GuiGuard {
         _lock: lock_ignore_poison(&GUI_MUTEX),
     };
@@ -5848,7 +5886,7 @@ fn save_then_restart_keeps_workspace_path_and_field_name() {
 #[test]
 #[ignore = "catalog_action save:true は xvfb 上で MCP が「一覧を保存できませんでした。」を返す。別に報告（PR #570）。"]
 fn catalog_action_save_changes_workspace_member_name_and_leaves_app_members_dir() {
-    let _vite = vite_guard();
+    let _frontend = frontend_guard();
     let _gui = GuiGuard {
         _lock: lock_ignore_poison(&GUI_MUTEX),
     };
@@ -5906,7 +5944,7 @@ fn catalog_action_save_changes_workspace_member_name_and_leaves_app_members_dir(
 #[test]
 #[ignore = "catalog_action save:true は xvfb 上で MCP が「一覧を保存できませんでした。」を返す。別に報告（PR #570）。"]
 fn catalog_action_save_changes_workspace_status_color_and_leaves_app_statuses_dir() {
-    let _vite = vite_guard();
+    let _frontend = frontend_guard();
     let _gui = GuiGuard {
         _lock: lock_ignore_poison(&GUI_MUTEX),
     };
@@ -5962,7 +6000,7 @@ fn catalog_action_save_changes_workspace_status_color_and_leaves_app_statuses_di
 #[test]
 #[ignore = "catalog_action save:true は xvfb 上で MCP が「一覧を保存できませんでした。」を返す。別に報告（PR #570）。"]
 fn catalog_action_save_on_app_catalog_updates_member_name_on_both_plain_windows() {
-    let _vite = vite_guard();
+    let _frontend = frontend_guard();
     let _gui = GuiGuard {
         _lock: lock_ignore_poison(&GUI_MUTEX),
     };

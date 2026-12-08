@@ -40,12 +40,35 @@
       }
 
       function __h605_resourceMatches(name) {
-        return (
+        if (
           name.indexOf("main.tsx") >= 0 ||
           name.indexOf("@vite/client") >= 0 ||
           name.indexOf("/src/") >= 0 ||
           name.indexOf(".vite/deps") >= 0
-        );
+        ) {
+          return true;
+        }
+        if (name.indexOf("/assets/") >= 0) {
+          return true;
+        }
+        try {
+          var u = new URL(name, location.href);
+          if (u.origin !== location.origin) {
+            return false;
+          }
+          return /\.(js|mjs|cjs|css)(\?|$)/.test(u.pathname);
+        } catch (_originErr) {
+          return false;
+        }
+      }
+
+      function __h605_scriptSrcUrls(maxCount) {
+        var urls = [];
+        var nodes = document.querySelectorAll("script[src]");
+        for (var i = 0; i < nodes.length && urls.length < maxCount; i++) {
+          urls.push(String(nodes[i].src));
+        }
+        return urls;
       }
 
       function __h605_resourceEntry(e) {
@@ -221,6 +244,18 @@
             if (ev.error.stack) {
               entry.errorStack = __h605_trunc(ev.error.stack, 400);
             }
+          }
+          if (
+            target &&
+            target !== window &&
+            String(target.tagName) === "SCRIPT" &&
+            !entry.message
+          ) {
+            entry.message = "script-resource-error";
+            if (target.src && !entry.src) {
+              entry.src = String(target.src);
+            }
+            entry.scriptSrcs = __h605_scriptSrcUrls(12);
           }
           __h605_capLoadErr(entry);
           if (

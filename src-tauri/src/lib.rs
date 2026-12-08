@@ -3943,6 +3943,10 @@ pub fn run() {
             }
         })
         .setup(|app| {
+            eprintln!(
+                "[mcp-harness] h605_frontend: dev={}",
+                cfg!(dev)
+            );
             note_main_thread();
             let _ = mcp_app_data::migrate_legacy_app_data_if_needed();
             let handle = app.handle().clone();

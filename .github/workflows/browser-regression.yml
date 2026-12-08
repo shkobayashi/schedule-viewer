@@ -7,6 +7,16 @@ on:
   schedule:
     - cron: "0 16 * * *"
   workflow_dispatch:
+    inputs:
+      gui_ref:
+        description: Git ref to checkout for GUI jobs (workflow_dispatch; defaults to dispatch branch)
+        required: false
+        type: string
+      force_missing_module:
+        description: Windows only — break built module src and run one startup probe (#672 acceptance)
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -26,11 +36,16 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
+    env:
+      MCP_GUI_FEATURE: tauri/custom-protocol
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ matrix.ref }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && (inputs.gui_ref != '' && inputs.gui_ref || github.ref_name) || matrix.ref }}
           persist-credentials: false
+      - name: Log checkout commit
+        shell: bash
+        run: git rev-parse HEAD
       - name: Setup Node.js (develop, npm cache)
         if: matrix.ref == 'develop'
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -44,6 +59,16 @@ jobs:
           node-version: "24"
       - run: npm ci
       - run: npm run version:check
+      - name: npm run build (Windows GUI)
+        if: matrix.os == 'windows-latest'
+        run: npm run build
+      - name: Force missing module probe (#672 acceptance 6.1)
+        if: matrix.os == 'windows-latest' && github.event_name == 'workflow_dispatch' && inputs.force_missing_module
+        shell: pwsh
+        run: |
+          $html = Get-Content -Path dist/index.html -Raw
+          $html = $html -replace '(<script type="module" src=")[^"]+(">)', '${1}/assets/h605-missing.js${2}'
+          Set-Content -Path dist/index.html -Value $html -NoNewline
       - name: Install Linux packages for Tauri
         if: matrix.os == 'ubuntu-latest'
         run: |
@@ -110,18 +135,28 @@ jobs:
           path: src-tauri/target/mcp-running-app-diag/
           retention-days: 14
           if-no-files-found: warn
+      - name: cargo test mcp_running_app (Windows, forced missing-module probe)
+        id: mcp_forced_probe_windows
+        if: matrix.os == 'windows-latest' && github.event_name == 'workflow_dispatch' && inputs.force_missing_module
+        timeout-minutes: 20
+        continue-on-error: true
+        working-directory: src-tauri
+        run: >-
+          cargo test --locked --test mcp_running_app --features ${{ env.MCP_GUI_FEATURE }}
+          running_app_current_schedule_returns_the_seeded_task_id_and_the_process_is_killed_on_drop
+          -- --exact --test-threads=1
       - name: cargo test mcp_running_app (Windows, non-ignored)
-        if: matrix.os == 'windows-latest'
+        if: matrix.os == 'windows-latest' && !(github.event_name == 'workflow_dispatch' && inputs.force_missing_module)
         timeout-minutes: 80
         working-directory: src-tauri
-        run: cargo test --locked --test mcp_running_app
+        run: cargo test --locked --test mcp_running_app --features ${{ env.MCP_GUI_FEATURE }}
       - name: cargo test mcp_running_app (Windows, ignored)
         id: mcp_ignored_windows
-        if: matrix.os == 'windows-latest'
+        if: matrix.os == 'windows-latest' && !(github.event_name == 'workflow_dispatch' && inputs.force_missing_module)
         timeout-minutes: 80
         continue-on-error: true
         working-directory: src-tauri
-        run: cargo test --locked --test mcp_running_app -- --ignored
+        run: cargo test --locked --test mcp_running_app --features ${{ env.MCP_GUI_FEATURE }} -- --ignored
       - name: Summarize mcp_running_app --ignored (Windows)
         if: matrix.os == 'windows-latest' && always()
         shell: bash
@@ -132,7 +167,7 @@ jobs:
             echo "mcp_running_app --ignored: fail (known #570 ignores; not a regression gate)" >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Capture Windows post-failure logs
-        if: matrix.os == 'windows-latest' && (failure() || steps.mcp_ignored_windows.outcome == 'failure')
+        if: matrix.os == 'windows-latest' && (failure() || steps.mcp_ignored_windows.outcome == 'failure' || steps.mcp_forced_probe_windows.outcome == 'failure')
         shell: pwsh
         run: |
           $dest = "src-tauri/target/mcp-running-app-diag/_job"
@@ -148,7 +183,7 @@ jobs:
             "Get-WinEvent failed: $_" | Set-Content -Encoding utf8 "$dest/application-events-error.txt"
           }
       - name: Upload mcp_running_app failure diag (Windows)
-        if: matrix.os == 'windows-latest' && (failure() || steps.mcp_ignored_windows.outcome == 'failure')
+        if: matrix.os == 'windows-latest' && (failure() || steps.mcp_ignored_windows.outcome == 'failure' || steps.mcp_forced_probe_windows.outcome == 'failure')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mcp-running-app-diag-${{ matrix.ref == 'diag/mcp-running-app' && 'diag-mcp-running-app' || matrix.ref }}-windows-${{ github.run_id }}
@@ -157,7 +192,7 @@ jobs:
           if-no-files-found: warn
 
   mcp-running-app-repeat:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !(github.event_name == 'workflow_dispatch' && inputs.force_missing_module)
     name: mcp-running-app repeat (diag / ${{ matrix.os }})
     strategy:
       fail-fast: false
@@ -165,16 +200,24 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
+    env:
+      MCP_GUI_FEATURE: tauri/custom-protocol
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: diag/mcp-running-app
+          ref: ${{ github.event_name == 'workflow_dispatch' && (inputs.gui_ref != '' && inputs.gui_ref || github.ref_name) || 'diag/mcp-running-app' }}
           persist-credentials: false
+      - name: Log checkout commit
+        shell: bash
+        run: git rev-parse HEAD
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24"
       - run: npm ci
       - run: npm run version:check
+      - name: npm run build (Windows GUI)
+        if: matrix.os == 'windows-latest'
+        run: npm run build
       - name: Install Linux packages for Tauri
         if: matrix.os == 'ubuntu-latest'
         run: |
@@ -225,7 +268,11 @@ jobs:
             second_process_other_json_adds_a_window_and_keeps_main_edited_date
             two_windows_external_date_appears_and_restart_restores_unsaved_date
           )
-          cargo test --locked --test mcp_running_app --no-run
+          if [ "${{ matrix.os }}" = "windows-latest" ]; then
+            cargo test --locked --test mcp_running_app --features "${MCP_GUI_FEATURE}" --no-run
+          else
+            cargo test --locked --test mcp_running_app --no-run
+          fi
           results_file="$GITHUB_WORKSPACE/mcp-repeat-results-${{ matrix.os }}.tsv"
           : > "$results_file"
           deadline_epoch=$(( $(date +%s) + 70 * 60 ))
@@ -243,7 +290,7 @@ jobs:
                 /usr/bin/timeout 6m xvfb-run -a cargo test --locked --test mcp_running_app \
                   "${test_name}" -- --ignored --exact --test-threads=1
               else
-                cargo test --locked --test mcp_running_app \
+                cargo test --locked --test mcp_running_app --features "${MCP_GUI_FEATURE}" \
                   "${test_name}" -- --ignored --exact --test-threads=1
               fi
               code=$?
