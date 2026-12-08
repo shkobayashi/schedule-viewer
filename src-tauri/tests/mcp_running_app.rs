@@ -2540,6 +2540,25 @@ fn vite_guard() -> ViteGuard {
     }
 }
 
+struct BuiltFrontendGuard;
+
+#[cfg(dev)]
+fn frontend_guard() -> ViteGuard {
+    vite_guard()
+}
+
+#[cfg(not(dev))]
+fn frontend_guard() -> BuiltFrontendGuard {
+    let dist_index = Path::new(REPO_ROOT).join("dist/index.html");
+    if !dist_index.is_file() {
+        panic!(
+            "built frontend mode requires dist/index.html at {}",
+            dist_index.display()
+        );
+    }
+    BuiltFrontendGuard
+}
+
 struct GuiGuard {
     _lock: std::sync::MutexGuard<'static, ()>,
 }
@@ -2559,7 +2578,7 @@ fn with_gui_seeded<F, R>(seed: OpenWindowsSeed, f: F) -> R
 where
     F: FnOnce(&mut RunningHarness) -> R,
 {
-    let _vite = vite_guard();
+    let _frontend = frontend_guard();
     let _gui = GuiGuard {
         _lock: lock_ignore_poison(&GUI_MUTEX),
     };
@@ -3230,7 +3249,7 @@ fn with_two_windows_same_path<F, R>(f: F) -> R
 where
     F: FnOnce(&mut RunningHarness, &str) -> R,
 {
-    let _vite = vite_guard();
+    let _frontend = frontend_guard();
     let _gui = GuiGuard {
         _lock: lock_ignore_poison(&GUI_MUTEX),
     };
@@ -5082,7 +5101,7 @@ fn close_window_on_main_then_restart_opens_only_schedule_2() {
 
 #[test]
 fn startup_without_main_in_open_windows_opens_only_schedule_2() {
-    let _vite = vite_guard();
+    let _frontend = frontend_guard();
     let _gui = GuiGuard {
         _lock: lock_ignore_poison(&GUI_MUTEX),
     };
@@ -5231,7 +5250,7 @@ fn second_process_folder_does_not_add_a_window_or_change_current_schedule() {
 
 #[test]
 fn workspace_window_catalogs_differ_from_the_plain_window() {
-    let _vite = vite_guard();
+    let _frontend = frontend_guard();
     let _gui = GuiGuard {
         _lock: lock_ignore_poison(&GUI_MUTEX),
     };
@@ -5296,7 +5315,7 @@ fn workspace_window_catalogs_differ_from_the_plain_window() {
 #[test]
 #[ignore = "設定ファイル由来カタログのディスク差分が xvfb 上で focus だけでは 60 秒以内に反映されない。別に報告（PR #570）。"]
 fn focus_rereads_members_statuses_and_calendar_and_leaves_field_names() {
-    let _vite = vite_guard();
+    let _frontend = frontend_guard();
     let _gui = GuiGuard {
         _lock: lock_ignore_poison(&GUI_MUTEX),
     };
@@ -5377,7 +5396,7 @@ fn focus_rereads_members_statuses_and_calendar_and_leaves_field_names() {
 #[test]
 #[ignore = "再起動後の fieldExtensions が xvfb 上で 60 秒以内に filtered_tasks へ載らない。別に報告（PR #570）。"]
 fn save_then_restart_keeps_workspace_path_and_field_name() {
-    let _vite = vite_guard();
+    let _frontend = frontend_guard();
     let _gui = GuiGuard {
         _lock: lock_ignore_poison(&GUI_MUTEX),
     };
@@ -5431,7 +5450,7 @@ fn save_then_restart_keeps_workspace_path_and_field_name() {
 #[test]
 #[ignore = "catalog_action save:true は xvfb 上で MCP が「一覧を保存できませんでした。」を返す。別に報告（PR #570）。"]
 fn catalog_action_save_changes_workspace_member_name_and_leaves_app_members_dir() {
-    let _vite = vite_guard();
+    let _frontend = frontend_guard();
     let _gui = GuiGuard {
         _lock: lock_ignore_poison(&GUI_MUTEX),
     };
@@ -5489,7 +5508,7 @@ fn catalog_action_save_changes_workspace_member_name_and_leaves_app_members_dir(
 #[test]
 #[ignore = "catalog_action save:true は xvfb 上で MCP が「一覧を保存できませんでした。」を返す。別に報告（PR #570）。"]
 fn catalog_action_save_changes_workspace_status_color_and_leaves_app_statuses_dir() {
-    let _vite = vite_guard();
+    let _frontend = frontend_guard();
     let _gui = GuiGuard {
         _lock: lock_ignore_poison(&GUI_MUTEX),
     };
@@ -5545,7 +5564,7 @@ fn catalog_action_save_changes_workspace_status_color_and_leaves_app_statuses_di
 #[test]
 #[ignore = "catalog_action save:true は xvfb 上で MCP が「一覧を保存できませんでした。」を返す。別に報告（PR #570）。"]
 fn catalog_action_save_on_app_catalog_updates_member_name_on_both_plain_windows() {
-    let _vite = vite_guard();
+    let _frontend = frontend_guard();
     let _gui = GuiGuard {
         _lock: lock_ignore_poison(&GUI_MUTEX),
     };
