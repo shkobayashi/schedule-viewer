@@ -100,6 +100,7 @@ import { useAppCalendar } from "./hooks/useAppCalendar";
 import { useWorkspaceBinding } from "./hooks/useWorkspaceBinding";
 import { listen } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { exportWorkspaceBundleViaTauri } from "./model/workspaceExport";
 import { collectWorkspaceSaveSlots } from "./model/collectWorkspaceSaveSlots";
 import { executeMcpCalendarAction } from "./model/mcpCalendarAction";
@@ -400,7 +401,10 @@ import {
   type SidebarColumnsPreference,
 } from "./model/viewPreferences";
 import { SETTINGS_REVISION_KEY } from "./model/sharedSettingsRevision";
-import { seedSampleMemberCatalogOnce } from "./model/memberAppData";
+import {
+  adoptMemberCatalogIfPlainUnset,
+  seedSampleMemberCatalogOnce,
+} from "./model/memberAppData";
 import {
   SAMPLE_MEMBERS_CATALOG_ID,
 } from "./sample/ids";
@@ -993,10 +997,28 @@ function App() {
 
   useEffect(() => {
     void (async () => {
-      await seedSampleMemberCatalogOnce(
-        SAMPLE_MEMBERS_CATALOG_ID,
-        sampleMembersJson(),
-      );
+      try {
+        await seedSampleMemberCatalogOnce(
+          SAMPLE_MEMBERS_CATALOG_ID,
+          sampleMembersJson(),
+        );
+      } catch (error) {
+        console.warn("サンプルメンバー一覧の初期投入に失敗しました。", error);
+        if (isTauri()) {
+          void (async () => {
+            try {
+              await invoke("mcp_harness_gui_trace", {
+                label: getCurrentWindow().label,
+                phase: "member_seed",
+                detail: `err=${error instanceof Error ? error.message : String(error)}`,
+              });
+            } catch {
+              // 診断行の失敗は起動処理に影響させない
+            }
+          })();
+        }
+      }
+      await adoptMemberCatalogIfPlainUnset(SAMPLE_MEMBERS_CATALOG_ID);
       await memberCatalogState.refresh();
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 初回のみサンプルカタログを用意
