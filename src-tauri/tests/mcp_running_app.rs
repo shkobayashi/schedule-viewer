@@ -1780,6 +1780,67 @@ fn wait_until_observed(
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum OpenWindowsRowGrowthStep {
+    Continue,
+    RowAppeared,
+    ChildExitedBeforeRow,
+    DeadlineExceeded,
+}
+
+fn open_windows_row_growth_step(
+    before_count: usize,
+    window_count: usize,
+    child_exited: bool,
+    deadline_passed: bool,
+) -> OpenWindowsRowGrowthStep {
+    if window_count > before_count {
+        OpenWindowsRowGrowthStep::RowAppeared
+    } else if child_exited {
+        OpenWindowsRowGrowthStep::ChildExitedBeforeRow
+    } else if deadline_passed {
+        OpenWindowsRowGrowthStep::DeadlineExceeded
+    } else {
+        OpenWindowsRowGrowthStep::Continue
+    }
+}
+
+#[test]
+fn open_windows_row_growth_step_accepts_a_row_that_appears_while_child_still_runs() {
+    let before = 2;
+    assert_eq!(
+        open_windows_row_growth_step(before, 2, false, false),
+        OpenWindowsRowGrowthStep::Continue
+    );
+    assert_eq!(
+        open_windows_row_growth_step(before, 3, false, false),
+        OpenWindowsRowGrowthStep::RowAppeared
+    );
+}
+
+#[test]
+fn open_windows_row_growth_step_fails_when_child_exits_before_the_row() {
+    let before = 2;
+    assert_eq!(
+        open_windows_row_growth_step(before, 2, true, false),
+        OpenWindowsRowGrowthStep::ChildExitedBeforeRow
+    );
+}
+
+#[test]
+fn spawn_second_instance_kill_at_twenty_seconds_misses_late_row() {
+    let before = 2;
+    let child_killed_at_20s = true;
+    assert_eq!(
+        open_windows_row_growth_step(before, 2, child_killed_at_20s, false),
+        OpenWindowsRowGrowthStep::ChildExitedBeforeRow
+    );
+    assert_eq!(
+        open_windows_row_growth_step(before, 3, false, false),
+        OpenWindowsRowGrowthStep::RowAppeared
+    );
+}
+
 fn assert_only_front_label(h: &RunningHarness, label: &str) {
     let wins = parse_mcp_json_text(&h.mcp_call("open_windows", json!({})).text);
     let rows = wins.as_array().expect("open_windows array");
@@ -3172,6 +3233,117 @@ impl RunningHarness {
             if Instant::now() >= deadline {
                 kill_child_fast(&mut child);
                 break child.wait().expect("wait after kill");
+            }
+            if started.elapsed() < Duration::from_secs(5) {
+                std::thread::sleep(Duration::from_millis(100));
+            } else {
+                std::thread::sleep(Duration::from_millis(200));
+            }
+        };
+        let stdout_bytes = stdout_reader
+            .map(|handle| handle.join().unwrap_or_default())
+            .unwrap_or_default();
+        let stderr_bytes = stderr_reader
+            .map(|handle| handle.join().unwrap_or_default())
+            .unwrap_or_default();
+        let output = ProcessOutput {
+            code: status.code().unwrap_or(-1),
+            stdout: normalize_text(&String::from_utf8_lossy(&stdout_bytes)),
+            stderr: normalize_text(&String::from_utf8_lossy(&stderr_bytes)),
+        };
+        cleanup_owned_extra_schedule_viewer_instances(self.gui_pid, &self.diag_test_label);
+        output
+    }
+
+    /// Spawns a second instance and polls ``open_windows`` on the main GUI until the row count
+    /// exceeds ``before_count``. Unlike ``spawn_second_instance``, does not kill the child at 20s
+    /// while the single-instance drop is still being dispatched.
+    fn spawn_second_instance_until_open_windows_grow(
+        &self,
+        args: &[&str],
+        before_count: usize,
+    ) -> ProcessOutput {
+        assert_no_foreign_schedule_viewer_processes(&[self.gui_pid]);
+        let mut cmd = Command::new(EXECUTABLE);
+        apply_isolated_home(&mut cmd, &self.home);
+        cmd.args(args);
+        cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
+        let mut child = cmd.spawn().expect("spawn second instance");
+        assert_no_foreign_schedule_viewer_processes(&[self.gui_pid, child.id()]);
+        let stdout_reader = child.stdout.take().map(|mut out| {
+            std::thread::spawn(move || {
+                let mut buf = Vec::new();
+                let _ = out.read_to_end(&mut buf);
+                buf
+            })
+        });
+        let stderr_reader = child.stderr.take().map(|mut err| {
+            std::thread::spawn(move || {
+                let mut buf = Vec::new();
+                let _ = err.read_to_end(&mut buf);
+                buf
+            })
+        });
+        let started = Instant::now();
+        let timeout = Duration::from_secs(65);
+        let deadline = started + timeout;
+        let log_label = format!(
+            "spawn_second_until_window_grow:{}",
+            integration_test_short_name()
+        );
+        let mut probe_index = 0u32;
+        let mut last_observe = String::new();
+        let status = loop {
+            probe_index += 1;
+            let count = self.open_windows_rows().len();
+            last_observe = format!("window_count={count} before={before_count}");
+            let child_exited = child.try_wait().expect("try_wait").is_some();
+            let deadline_passed = Instant::now() >= deadline;
+            let grew = matches!(
+                open_windows_row_growth_step(before_count, count, child_exited, deadline_passed),
+                OpenWindowsRowGrowthStep::RowAppeared
+            );
+            if probe_index <= WAIT_UNTIL_MAX_PROBE_LOGS || probe_index % 10 == 0 || grew {
+                mcp_harness_log(
+                    &log_label,
+                    &format!("probe #{probe_index} observe={last_observe} ok={grew}"),
+                );
+            }
+            match open_windows_row_growth_step(
+                before_count,
+                count,
+                child_exited,
+                deadline_passed,
+            ) {
+                OpenWindowsRowGrowthStep::RowAppeared => {
+                    if child.try_wait().expect("try_wait").is_none() {
+                        kill_child_fast(&mut child);
+                    }
+                    break child.wait().expect("wait after window grew");
+                }
+                OpenWindowsRowGrowthStep::ChildExitedBeforeRow => {
+                    let count = self.open_windows_rows().len();
+                    last_observe = format!("window_count={count} before={before_count}");
+                    if count > before_count {
+                        break child.wait().expect("wait after window grew at child exit");
+                    }
+                    mcp_harness_log(
+                        &log_label,
+                        &format!("child exited without window growth observe={last_observe}"),
+                    );
+                    capture_mcp_running_app_failure_diag(self, "second_instance_no_window_growth");
+                    panic!("second instance exited before open_windows grew: {last_observe}");
+                }
+                OpenWindowsRowGrowthStep::DeadlineExceeded => {
+                    kill_child_fast(&mut child);
+                    let _ = child.wait();
+                    capture_mcp_running_app_failure_diag(
+                        self,
+                        "spawn_second_until_window_grow_timeout",
+                    );
+                    panic!("timed out after {timeout:?} waiting for open_windows to grow: {last_observe}");
+                }
+                OpenWindowsRowGrowthStep::Continue => {}
             }
             if started.elapsed() < Duration::from_secs(5) {
                 std::thread::sleep(Duration::from_millis(100));
@@ -5209,11 +5381,7 @@ fn second_process_other_json_adds_a_window_and_keeps_main_edited_date() {
             .is_error);
         let before = h.open_windows_rows().len();
         let arg = h.schedule3_path.to_string_lossy().to_string();
-        h.spawn_second_instance(&[&arg]);
-        wait_until_observed(Duration::from_secs(45), |_| {
-            let count = h.open_windows_rows().len();
-            (count > before, Some(format!("window_count={count} before={before}")))
-        });
+        h.spawn_second_instance_until_open_windows_grow(&[&arg], before);
         assert_eq!(h.open_windows_rows().len(), before + 1);
         assert_eq!(
             task_start(&h.current_schedule_json(Some("main")), SEEDED_TASK_ID).as_deref(),
