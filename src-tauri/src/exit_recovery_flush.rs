@@ -44,11 +44,15 @@ struct CloseBurstState {
 }
 
 #[cfg_attr(not(windows), allow(dead_code))]
+/// True when every **currently open** window has reported `CloseRequested` in the same burst.
+/// Requires at least two open windows (ordinary last-window × on Win/Linux stays one-window close).
 pub(crate) fn all_windows_closed_close_burst(
     pending_labels: usize,
     open_window_labels: usize,
 ) -> bool {
-    pending_labels > 0 && pending_labels == open_window_labels
+    open_window_labels >= 2
+        && pending_labels > 0
+        && pending_labels == open_window_labels
 }
 
 pub(crate) fn exit_requested_action(
@@ -208,6 +212,9 @@ pub fn note_window_close_requested_for_exit_flush<R: Runtime>(
         if all_windows_closed_close_burst(pending, open_len) {
             guard.close_burst.labels.clear();
             (true, false)
+        } else if open_len < 2 {
+            guard.close_burst.labels.clear();
+            (false, false)
         } else {
             (false, pending == 1 && open_len > 1)
         }
@@ -324,6 +331,13 @@ mod tests {
         assert!(!all_windows_closed_close_burst(1, 2));
         assert!(all_windows_closed_close_burst(2, 2));
         assert!(!all_windows_closed_close_burst(2, 3));
+    }
+
+    #[test]
+    fn single_window_close_burst_does_not_arm_exit_recovery_flush() {
+        // Would set exit_recovery_flush_active via burst on f5e96fcd when pending == open == 1.
+        assert!(!all_windows_closed_close_burst(1, 1));
+        assert!(!all_windows_closed_close_burst(0, 1));
     }
 
     #[test]
