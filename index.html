@@ -40,12 +40,35 @@
       }
 
       function __h605_resourceMatches(name) {
-        return (
+        if (
           name.indexOf("main.tsx") >= 0 ||
           name.indexOf("@vite/client") >= 0 ||
           name.indexOf("/src/") >= 0 ||
           name.indexOf(".vite/deps") >= 0
-        );
+        ) {
+          return true;
+        }
+        if (name.indexOf("/assets/") >= 0) {
+          return true;
+        }
+        try {
+          var u = new URL(name, location.href);
+          if (u.origin !== location.origin) {
+            return false;
+          }
+          return /\.(js|mjs|cjs|css)(\?|$)/.test(u.pathname);
+        } catch (_originErr) {
+          return false;
+        }
+      }
+
+      function __h605_scriptSrcUrls(maxCount) {
+        var urls = [];
+        var nodes = document.querySelectorAll("script[src]");
+        for (var i = 0; i < nodes.length && urls.length < maxCount; i++) {
+          urls.push(String(nodes[i].src));
+        }
+        return urls;
       }
 
       function __h605_resourceEntry(e) {
@@ -134,17 +157,53 @@
         }
       }
 
+      function __h605_bodyLooksLikeHtml(contentType, body) {
+        var ct = String(contentType || "").toLowerCase();
+        if (ct.indexOf("text/html") >= 0) {
+          return true;
+        }
+        var trimmed = String(body || "").replace(/^\s+/, "");
+        return trimmed.charAt(0) === "<";
+      }
+
+      function __h605_moduleSrcForErrorFilename(filename) {
+        var errHref;
+        try {
+          errHref = new URL(filename, location.href).href;
+        } catch (_urlErr) {
+          return "";
+        }
+        var nodes = document.querySelectorAll("script[src]");
+        for (var i = 0; i < nodes.length; i++) {
+          var node = nodes[i];
+          if (node.type !== "module" || !node.src) {
+            continue;
+          }
+          try {
+            if (new URL(node.src, location.href).href === errHref) {
+              return String(node.src);
+            }
+          } catch (_srcErr) {}
+        }
+        return "";
+      }
+
       function __h605_refetchOne(url) {
         return fetch(url, { cache: "no-store" })
           .then(function (resp) {
             return resp.text().then(function (body) {
-              __h605_capRefetch({
+              var contentType = resp.headers.get("content-type") || "";
+              var entry = {
                 url: url,
                 status: resp.status,
-                contentType: resp.headers.get("content-type") || "",
+                contentType: contentType,
                 byteLength: body.length,
                 preview: __h605_trunc(body, 80),
-              });
+              };
+              if (__h605_bodyLooksLikeHtml(contentType, body)) {
+                entry.looksLikeHtml = true;
+              }
+              __h605_capRefetch(entry);
               return body;
             });
           })
@@ -222,6 +281,18 @@
               entry.errorStack = __h605_trunc(ev.error.stack, 400);
             }
           }
+          if (
+            target &&
+            target !== window &&
+            String(target.tagName) === "SCRIPT" &&
+            !entry.message
+          ) {
+            entry.message = "script-resource-error";
+            if (target.src && !entry.src) {
+              entry.src = String(target.src);
+            }
+            entry.scriptSrcs = __h605_scriptSrcUrls(12);
+          }
           __h605_capLoadErr(entry);
           if (
             target &&
@@ -231,6 +302,11 @@
             target.src
           ) {
             __h605_runModuleRefetch(String(target.src));
+          } else if (ev.filename && (!target || target === window)) {
+            var __h605_modSrc = __h605_moduleSrcForErrorFilename(ev.filename);
+            if (__h605_modSrc) {
+              __h605_runModuleRefetch(__h605_modSrc);
+            }
           }
         },
         true,
