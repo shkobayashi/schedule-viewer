@@ -1,6 +1,7 @@
 //! Flush dirty `schedule-recovery` drafts on OS-driven exit (SIGTERM / WM_CLOSE burst)
 //! using `recovery_live_action`, without `recovery_close_persist`'s non-quit Delete path.
 
+#[cfg(unix)]
 use std::sync::atomic::{AtomicI32, Ordering};
 #[cfg(windows)]
 use std::collections::HashSet;
