@@ -22,6 +22,11 @@ export function emitManualScreenshotEvent<T>(event: string, payload: T): void {
   }
 }
 
+/** Parity with `@tauri-apps/api/event` `emit` for code paths that bump shared settings. */
+export async function emit<T>(event: string, payload?: T): Promise<void> {
+  emitManualScreenshotEvent(event, payload);
+}
+
 declare global {
   interface Window {
     __emitManualScreenshotEvent?: typeof emitManualScreenshotEvent;
