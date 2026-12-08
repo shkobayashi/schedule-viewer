@@ -35,6 +35,7 @@ import {
   executeMcpActionTool,
   type McpActionExecutorContext,
 } from "./mcpActionExecutor";
+import { finishWindowDestroyAfterMcpReply } from "./useWindowSession";
 import {
   buildFilteredTasksPayload,
   buildScheduleDiffPayload,
@@ -262,6 +263,9 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
         return;
       }
       await reply(payload.id, payload.generation, body);
+      if (payload.tool === MCP_TOOL_CLOSE_WINDOW) {
+        await finishWindowDestroyAfterMcpReply();
+      }
     }
 
     async function handleReplaceSchedule(

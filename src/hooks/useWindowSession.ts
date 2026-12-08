@@ -2,8 +2,68 @@ import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { unregisterWindowSessionViaTauri } from "../model/windowSession";
 
-export async function finalizeWindowClose(): Promise<void> {
+type McpCloseUnregisterWait = {
+  resolve: () => void;
+  reject: (error: Error) => void;
+};
+
+let mcpCloseUnregisterWait: McpCloseUnregisterWait | null = null;
+let mcpFinishDestroy: (() => Promise<void>) | null = null;
+
+export function setMcpWindowCloseFinishDestroy(
+  fn: (() => Promise<void>) | null,
+): void {
+  mcpFinishDestroy = fn;
+}
+
+/** Begins waiting for `onCloseRequested` to finish unregister after an MCP `close_window`. */
+export function beginMcpWindowCloseUnregisterWait(): Promise<void> {
+  if (mcpCloseUnregisterWait) {
+    return Promise.reject(
+      new Error("MCP window close unregister wait already active."),
+    );
+  }
+  return new Promise<void>((resolve, reject) => {
+    mcpCloseUnregisterWait = { resolve, reject };
+  });
+}
+
+export function isMcpWindowCloseUnregisterWaitActive(): boolean {
+  return mcpCloseUnregisterWait !== null;
+}
+
+export function resolveMcpWindowCloseUnregisterWait(): void {
+  mcpCloseUnregisterWait?.resolve();
+  mcpCloseUnregisterWait = null;
+}
+
+export function rejectMcpWindowCloseUnregisterWait(error: Error): void {
+  mcpCloseUnregisterWait?.reject(error);
+  mcpCloseUnregisterWait = null;
+}
+
+/** Test-only reset so MCP close coordination does not leak across cases. */
+export function resetMcpWindowCloseCoordinationForTest(): void {
+  mcpCloseUnregisterWait = null;
+  mcpFinishDestroy = null;
+}
+
+export async function finishWindowDestroyAfterMcpReply(): Promise<void> {
+  if (!mcpFinishDestroy) return;
+  await mcpFinishDestroy();
+}
+
+export async function unregisterWindowSessionForClose(): Promise<void> {
   if (!isTauri()) return;
   await unregisterWindowSessionViaTauri();
+}
+
+export async function destroyWindowAfterUnregister(): Promise<void> {
+  if (!isTauri()) return;
   await getCurrentWindow().close();
+}
+
+export async function finalizeWindowClose(): Promise<void> {
+  await unregisterWindowSessionForClose();
+  await destroyWindowAfterUnregister();
 }
