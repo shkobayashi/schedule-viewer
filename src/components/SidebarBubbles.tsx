@@ -17,6 +17,7 @@ import type { ScheduleId, SpeechBubble, VisibleRow } from "../model/types";
 
 const BUBBLE_MIN_WIDTH = 72;
 const BUBBLE_MOVE_THRESHOLD_PX = 3;
+const EMPTY_BUBBLES: readonly SpeechBubble[] = [];
 
 type SidebarBubblesProps = {
   bubbles: readonly SpeechBubble[] | undefined;
@@ -100,7 +101,10 @@ export function SidebarBubbles({
   const heightByIdRef = useRef<Map<ScheduleId, number>>(new Map());
   const [, bumpMeasure] = useState(0);
 
-  const list = bubbles ?? [];
+  const list = useMemo(
+    () => bubbles ?? EMPTY_BUBBLES,
+    [bubbles],
+  );
 
   const paintLayouts = useMemo(() => {
     return list
@@ -267,12 +271,24 @@ export function SidebarBubbles({
       }
       if (document.querySelector('[role="dialog"]') != null) return;
       event.preventDefault();
+      event.stopImmediatePropagation();
       onDeleteBubble(selectedBubbleId);
       setSelectedBubbleId(null);
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
   }, [editingBubbleId, onDeleteBubble, selectedBubbleId]);
+
+  useEffect(() => {
+    if (selectedBubbleId == null) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (target instanceof Element && target.closest(".sidebar-bubble")) return;
+      setSelectedBubbleId(null);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [selectedBubbleId]);
 
   useEffect(() => {
     if (selectedBubbleId == null) return;
@@ -405,11 +421,7 @@ export function SidebarBubbles({
   if (list.length === 0) return null;
 
   return (
-    <div
-      className="sidebar-bubbles-overlay"
-      aria-hidden
-      onPointerDown={() => setSelectedBubbleId(null)}
-    >
+    <div className="sidebar-bubbles-overlay" aria-hidden>
       <svg className="sidebar-bubbles-tails" aria-hidden>
         {paintLayouts.map((layout) => (
           <line

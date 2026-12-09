@@ -2633,11 +2633,11 @@ button:focus-visible,
   right: 0;
   bottom: 0;
   pointer-events: none;
-  z-index: 5;
+  z-index: 1;
 }
 
 .sidebar-row--explanation-mark {
-  z-index: 6;
+  z-index: 2;
 }
 
 .sidebar-bubbles-overlay {
@@ -2645,7 +2645,7 @@ button:focus-visible,
   inset: 0;
   pointer-events: none;
   overflow: visible;
-  z-index: 4;
+  z-index: 0;
 }
 
 .sidebar-bubbles-tails {

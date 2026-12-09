@@ -1,4 +1,11 @@
-import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parseScheduleText } from "../model/scheduleFile";
 import {
@@ -159,6 +166,72 @@ describe("Sidebar speech bubbles", () => {
     await waitFor(() =>
       expect(document.querySelector(".sidebar-bubble")).not.toBeNull(),
     );
+  });
 
+  it("deletes only the selected bubble with Delete and restores task delete after deselect", async () => {
+    const path = "/tmp/sidebar-bubbles/delete-only.json";
+    const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
+    if (!parsed.ok) throw new Error(parsed.message);
+    await mountApp({ path, contents: parsed.canonicalJson }, invoke);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    const designRow = screen.getByText("設計").closest(".sidebar-row.task");
+    if (!(designRow instanceof HTMLElement)) throw new Error("task row missing");
+    fireEvent.click(designRow);
+    await openTaskRowMenu("設計");
+    fireEvent.click(screen.getByRole("menuitem", { name: "吹き出しを追加" }));
+
+    const bubble = await waitFor(() => {
+      const el = document.querySelector(".sidebar-bubble");
+      if (!el) throw new Error("bubble missing");
+      return el as HTMLElement;
+    });
+    fireEvent.click(bubble);
+    pressKey(document.body, { key: "Delete" });
+    await waitFor(() =>
+      expect(document.querySelector(".sidebar-bubble")).toBeNull(),
+    );
+    expect(
+      screen.queryByRole("dialog", { name: "タスク削除" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("clears bubble selection when clicking a row outside the bubble", async () => {
+    const path = "/tmp/sidebar-bubbles/deselect-row.json";
+    const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
+    if (!parsed.ok) throw new Error(parsed.message);
+    await mountApp({ path, contents: parsed.canonicalJson }, invoke);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await expandSidebarUntilTask("調査");
+    const designRow = screen.getByText("設計").closest(".sidebar-row.task");
+    if (!(designRow instanceof HTMLElement)) throw new Error("design row missing");
+    const surveyRow = screen.getByText("調査").closest(".sidebar-row.task");
+    if (!(surveyRow instanceof HTMLElement)) throw new Error("survey row missing");
+    fireEvent.click(designRow);
+    await openTaskRowMenu("設計");
+    fireEvent.click(screen.getByRole("menuitem", { name: "吹き出しを追加" }));
+    const bubble = await waitFor(() => {
+      const el = document.querySelector(".sidebar-bubble");
+      if (!el) throw new Error("bubble missing");
+      return el as HTMLElement;
+    });
+    expect(bubble.classList.contains("selected")).toBe(false);
+    fireEvent.click(bubble);
+    await waitFor(() => expect(bubble.classList.contains("selected")).toBe(true));
+
+    const user = userEvent.setup();
+    await user.click(surveyRow);
+    await waitFor(() =>
+      expect(bubble.classList.contains("selected")).toBe(false),
+    );
+    expect(surveyRow.classList.contains("selected")).toBe(true);
+
+    pressKey(document.body, { key: "Delete" });
+    await waitFor(() =>
+      expect(screen.getByText("「調査」を削除しますか？")).toBeInTheDocument(),
+    );
+    expect(document.querySelector(".sidebar-bubble")).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "キャンセル" }));
   });
 });
