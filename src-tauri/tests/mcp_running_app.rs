@@ -1852,20 +1852,17 @@ fn wait_until_observed(
 enum OpenWindowsRowGrowthStep {
     Continue,
     RowAppeared,
-    ChildExitedBeforeRow,
     DeadlineExceeded,
 }
 
 fn open_windows_row_growth_step(
     before_count: usize,
     window_count: usize,
-    child_exited: bool,
+    _child_exited: bool,
     deadline_passed: bool,
 ) -> OpenWindowsRowGrowthStep {
     if window_count > before_count {
         OpenWindowsRowGrowthStep::RowAppeared
-    } else if child_exited {
-        OpenWindowsRowGrowthStep::ChildExitedBeforeRow
     } else if deadline_passed {
         OpenWindowsRowGrowthStep::DeadlineExceeded
     } else {
@@ -1887,11 +1884,19 @@ fn open_windows_row_growth_step_accepts_a_row_that_appears_while_child_still_run
 }
 
 #[test]
-fn open_windows_row_growth_step_fails_when_child_exits_before_the_row() {
+fn open_windows_row_growth_step_keeps_polling_after_child_exit_until_deadline() {
     let before = 2;
     assert_eq!(
         open_windows_row_growth_step(before, 2, true, false),
-        OpenWindowsRowGrowthStep::ChildExitedBeforeRow
+        OpenWindowsRowGrowthStep::Continue
+    );
+    assert_eq!(
+        open_windows_row_growth_step(before, 2, true, true),
+        OpenWindowsRowGrowthStep::DeadlineExceeded
+    );
+    assert_eq!(
+        open_windows_row_growth_step(before, 3, true, false),
+        OpenWindowsRowGrowthStep::RowAppeared
     );
 }
 
@@ -1901,7 +1906,7 @@ fn spawn_second_instance_kill_at_twenty_seconds_misses_late_row() {
     let child_killed_at_20s = true;
     assert_eq!(
         open_windows_row_growth_step(before, 2, child_killed_at_20s, false),
-        OpenWindowsRowGrowthStep::ChildExitedBeforeRow
+        OpenWindowsRowGrowthStep::Continue
     );
     assert_eq!(
         open_windows_row_growth_step(before, 3, false, false),
@@ -3387,11 +3392,19 @@ impl RunningHarness {
         );
         let mut probe_index = 0u32;
         let mut last_observe = String::new();
+        let mut child_exit_logged = false;
         let status = loop {
             probe_index += 1;
             let count = self.open_windows_rows().len();
             last_observe = format!("window_count={count} before={before_count}");
             let child_exited = child.try_wait().expect("try_wait").is_some();
+            if child_exited && !child_exit_logged {
+                child_exit_logged = true;
+                mcp_harness_log(
+                    &log_label,
+                    &format!("child_exited observe={last_observe} continuing_until_deadline"),
+                );
+            }
             let deadline_passed = Instant::now() >= deadline;
             let grew = matches!(
                 open_windows_row_growth_step(before_count, count, child_exited, deadline_passed),
@@ -3414,19 +3427,6 @@ impl RunningHarness {
                         kill_child_fast(&mut child);
                     }
                     break child.wait().expect("wait after window grew");
-                }
-                OpenWindowsRowGrowthStep::ChildExitedBeforeRow => {
-                    let count = self.open_windows_rows().len();
-                    last_observe = format!("window_count={count} before={before_count}");
-                    if count > before_count {
-                        break child.wait().expect("wait after window grew at child exit");
-                    }
-                    mcp_harness_log(
-                        &log_label,
-                        &format!("child exited without window growth observe={last_observe}"),
-                    );
-                    capture_mcp_running_app_failure_diag(self, "second_instance_no_window_growth");
-                    panic!("second instance exited before open_windows grew: {last_observe}");
                 }
                 OpenWindowsRowGrowthStep::DeadlineExceeded => {
                     kill_child_fast(&mut child);
