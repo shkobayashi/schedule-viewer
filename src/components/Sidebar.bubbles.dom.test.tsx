@@ -1,20 +1,26 @@
 import {
   cleanup,
   fireEvent,
+  render,
   screen,
   waitFor,
   within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { speechBubbleDefaultDxForEastAnchorInsideSidebar } from "../model/bubbles";
 import { parseScheduleText } from "../model/scheduleFile";
+import type { ScheduleDocument } from "../model/types";
+import App from "../App";
 import {
   dismissFirstRunIfPresent,
   expandSidebarUntilTask,
   installMatchMedia,
   mountApp,
   pressKey,
+  waitForAppReady,
 } from "../test/appDomMount";
+import { createAppDomInvoke } from "../test/appDomInvoke";
 import {
   installDomFlowPrereqs,
   seedRegressionCatalogs,
@@ -73,11 +79,56 @@ vi.mock("@tauri-apps/plugin-process", () => ({
   relaunch: vi.fn(),
 }));
 
+function sidebarTaskRow(taskName: string): HTMLElement {
+  for (const row of document.querySelectorAll(".sidebar-row.task")) {
+    if (!(row instanceof HTMLElement)) continue;
+    const label = row.querySelector(".row-label-text");
+    if (label?.textContent === taskName) return row;
+  }
+  throw new Error(`sidebar task row missing: ${taskName}`);
+}
+
+async function expandSidebarUntilSidebarTask(taskName: string) {
+  for (let attempt = 0; attempt < 12; attempt += 1) {
+    try {
+      sidebarTaskRow(taskName);
+      return;
+    } catch {
+      /* row not visible yet */
+    }
+    const expanders = screen
+      .queryAllByRole("button")
+      .filter((btn) => btn.getAttribute("aria-label")?.endsWith("を展開"));
+    if (expanders.length === 0) break;
+    fireEvent.click(expanders[0]!);
+  }
+  await waitFor(() => {
+    sidebarTaskRow(taskName);
+  });
+}
+
 async function openTaskRowMenu(taskName: string) {
-  const row = screen.getByText(taskName).closest(".sidebar-row.task");
-  if (!(row instanceof HTMLElement)) throw new Error("task row missing");
+  const row = sidebarTaskRow(taskName);
   fireEvent.contextMenu(row, { clientX: 180, clientY: 120 });
   await screen.findByRole("menu");
+}
+
+function smokeScheduleJsonWithExistingBubble(): string {
+  const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
+  if (!parsed.ok) throw new Error(parsed.message);
+  const doc = JSON.parse(parsed.canonicalJson) as ScheduleDocument;
+  doc.bubbles = [
+    {
+      id: "f1000001-0000-4000-8000-000000000099",
+      target: { kind: "row", id: "e1000001-0000-4000-8000-000000000002" },
+      anchor: "e",
+      dx: speechBubbleDefaultDxForEastAnchorInsideSidebar(),
+      dy: -40,
+      width: 160,
+      text: "既存の吹き出し",
+    },
+  ];
+  return JSON.stringify(doc);
 }
 
 describe("Sidebar speech bubbles", () => {
@@ -110,6 +161,26 @@ describe("Sidebar speech bubbles", () => {
       if (!el) throw new Error("bubble missing");
       return el as HTMLElement;
     });
+    expect(bubble.classList.contains("selected")).toBe(true);
+    const viewport = document.querySelector(".sidebar-viewport");
+    if (!(viewport instanceof HTMLElement)) throw new Error("viewport missing");
+    const br = bubble.getBoundingClientRect();
+    const vr = viewport.getBoundingClientRect();
+    expect(br.left).toBeGreaterThanOrEqual(vr.left);
+    expect(br.right).toBeLessThanOrEqual(vr.right);
+    expect(br.top).toBeGreaterThanOrEqual(vr.top);
+    expect(br.bottom).toBeLessThanOrEqual(vr.bottom);
+    const cx = br.left + br.width / 2;
+    const cy = br.top + br.height / 2;
+    expect(cx).toBeGreaterThanOrEqual(vr.left);
+    expect(cx).toBeLessThanOrEqual(vr.right);
+    expect(cy).toBeGreaterThanOrEqual(vr.top);
+    expect(cy).toBeLessThanOrEqual(vr.bottom);
+    const handle = bubble.querySelector(".sidebar-bubble-resize-handle");
+    if (!(handle instanceof HTMLElement)) throw new Error("resize handle missing");
+    const hr = handle.getBoundingClientRect();
+    expect(hr.left).toBeGreaterThanOrEqual(vr.left);
+    expect(hr.right).toBeLessThanOrEqual(vr.right);
     expect(within(bubble).getByText("吹き出し")).toBeInTheDocument();
 
     fireEvent.doubleClick(bubble);
@@ -143,10 +214,12 @@ describe("Sidebar speech bubbles", () => {
     });
     await waitFor(() => expect(bubble.style.top).not.toBe(beforeDragTop));
 
-    const handle = bubble.querySelector(".sidebar-bubble-resize-handle");
-    if (!(handle instanceof HTMLElement)) throw new Error("resize handle missing");
+    const resizeHandle = bubble.querySelector(".sidebar-bubble-resize-handle");
+    if (!(resizeHandle instanceof HTMLElement)) {
+      throw new Error("resize handle missing");
+    }
     const beforeResizeWidth = bubble.style.width;
-    fireEvent.mouseDown(handle, { clientX: 200, clientY: 120, button: 0 });
+    fireEvent.mouseDown(resizeHandle, { clientX: 200, clientY: 120, button: 0 });
     fireEvent.mouseMove(window, { clientX: 240, clientY: 120, buttons: 1 });
     fireEvent.mouseUp(window);
     await waitFor(() => expect(bubble.style.width).not.toBe(beforeResizeWidth));
@@ -196,6 +269,46 @@ describe("Sidebar speech bubbles", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("reselects restored middle bubble after undo so Delete removes it only", async () => {
+    const path = "/tmp/sidebar-bubbles/undo-middle-delete.json";
+    const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
+    if (!parsed.ok) throw new Error(parsed.message);
+    await mountApp({ path, contents: parsed.canonicalJson }, invoke);
+    await dismissFirstRunIfPresent();
+    const taskNames = ["設計", "調査", "期限超過の作業"];
+    for (const name of taskNames) {
+      await expandSidebarUntilSidebarTask(name);
+      fireEvent.click(document.querySelector(".timeline-body") ?? document.body);
+      await openTaskRowMenu(name);
+      fireEvent.click(screen.getByRole("menuitem", { name: "吹き出しを追加" }));
+    }
+    await waitFor(() =>
+      expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(3),
+    );
+    const middle = document.querySelectorAll(".sidebar-bubble")[1];
+    if (!(middle instanceof HTMLElement)) throw new Error("middle bubble missing");
+    fireEvent.click(middle);
+    pressKey(document.body, { key: "Delete" });
+    await waitFor(() =>
+      expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(2),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "取り消し" }));
+    await waitFor(() =>
+      expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(3),
+    );
+    const restoredMiddle = document.querySelectorAll(".sidebar-bubble")[1];
+    if (!(restoredMiddle instanceof HTMLElement)) {
+      throw new Error("restored middle bubble missing");
+    }
+    await waitFor(() =>
+      expect(restoredMiddle.classList.contains("selected")).toBe(true),
+    );
+    pressKey(document.body, { key: "Delete" });
+    await waitFor(() =>
+      expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(2),
+    );
+  });
+
   it("clears bubble selection when clicking a row outside the bubble", async () => {
     const path = "/tmp/sidebar-bubbles/deselect-row.json";
     const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
@@ -216,8 +329,6 @@ describe("Sidebar speech bubbles", () => {
       if (!el) throw new Error("bubble missing");
       return el as HTMLElement;
     });
-    expect(bubble.classList.contains("selected")).toBe(false);
-    fireEvent.click(bubble);
     await waitFor(() => expect(bubble.classList.contains("selected")).toBe(true));
 
     const user = userEvent.setup();
@@ -233,5 +344,54 @@ describe("Sidebar speech bubbles", () => {
     );
     expect(document.querySelector(".sidebar-bubble")).not.toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "キャンセル" }));
+  });
+
+  it("does not auto-select bubbles on load and Delete removes nothing", async () => {
+    const path = "/tmp/sidebar-bubbles/preloaded.json";
+    const contents = smokeScheduleJsonWithExistingBubble();
+    await mountApp({ path, contents }, invoke);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    const bubble = await waitFor(() => {
+      const el = document.querySelector(".sidebar-bubble");
+      if (!el) throw new Error("bubble missing");
+      return el as HTMLElement;
+    });
+    expect(bubble.classList.contains("selected")).toBe(false);
+    expect(within(bubble).getByText("既存の吹き出し")).toBeInTheDocument();
+    pressKey(document.body, { key: "Delete" });
+    await waitFor(() =>
+      expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(1),
+    );
+  });
+
+  it("does not auto-select a preloaded bubble after pending window startup when rows appear", async () => {
+    const path = "/tmp/sidebar-bubbles/pending-startup.json";
+    const contents = smokeScheduleJsonWithExistingBubble();
+    const parsed = parseScheduleText(contents);
+    if (!parsed.ok) throw new Error(parsed.message);
+    const flow = createAppDomInvoke(parsed.document);
+    flow.setDisk(path, contents);
+    flow.setPendingScheduleOpen({
+      label: "main",
+      path,
+      contents,
+      workspacePath: null,
+    });
+    invoke.mockImplementation((command, args) => flow.invoke(command, args));
+    render(<App />);
+    await waitForAppReady();
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    const bubble = await waitFor(() => {
+      const el = document.querySelector(".sidebar-bubble");
+      if (!el) throw new Error("bubble missing");
+      return el as HTMLElement;
+    });
+    expect(bubble.classList.contains("selected")).toBe(false);
+    pressKey(document.body, { key: "Delete" });
+    await waitFor(() =>
+      expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(1),
+    );
   });
 });
