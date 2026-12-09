@@ -210,6 +210,9 @@ struct RunningHarness {
     gui: Child,
     gui_pid: u32,
     diag_test_label: String,
+    dbus_session_bus_address: Option<String>,
+    #[cfg(target_os = "linux")]
+    _session_dbus: Option<TestSessionDbus>,
     _gui_output_drains: Vec<std::thread::JoinHandle<Vec<u8>>>,
     stderr_log: Arc<Mutex<Vec<u8>>>,
 }
@@ -229,7 +232,10 @@ fn gui_stderr_line_matches_harness_trace(line: &str) -> bool {
         && (line.contains("h5_")
             || line.contains("h6_")
             || line.contains("h605_")
-            || line.contains("h4_startup"))
+            || line.contains("h4_startup")
+            || line.contains("h4_single_instance")
+            || line.contains("h4_second_instance_enqueue")
+            || line.contains("h4_external_drop_dispatch"))
 }
 
 fn flush_gui_harness_stderr_to_test_output(
@@ -452,6 +458,59 @@ fn apply_isolated_home(cmd: &mut Command, home: &Path) {
         cmd.env("APPDATA", roaming.as_os_str());
         cmd.env("LOCALAPPDATA", local.as_os_str());
     }
+}
+
+#[cfg(target_os = "linux")]
+struct TestSessionDbus {
+    address: String,
+    daemon: Child,
+}
+
+#[cfg(target_os = "linux")]
+impl Drop for TestSessionDbus {
+    fn drop(&mut self) {
+        kill_child_fast(&mut self.daemon);
+        let _ = self.daemon.wait();
+    }
+}
+
+/// xvfb などで ``DBUS_SESSION_BUS_ADDRESS`` が無いとき、テストごとに専用セッションバスを立てる。
+#[cfg(target_os = "linux")]
+fn start_private_session_dbus_if_needed(home: &Path) -> Result<Option<TestSessionDbus>, String> {
+    if !std::env::var("DBUS_SESSION_BUS_ADDRESS")
+        .unwrap_or_default()
+        .is_empty()
+    {
+        return Ok(None);
+    }
+    let socket = home.join("dbus-session");
+    let _ = fs::remove_file(&socket);
+    let address = format!("unix:path={}", socket.display());
+    let mut daemon = Command::new("dbus-daemon")
+        .arg("--session")
+        .arg("--nofork")
+        .arg(format!("--address={address}"))
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|e| format!("spawn dbus-daemon: {e}"))?;
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while Instant::now() < deadline {
+        if socket.exists() {
+            return Ok(Some(TestSessionDbus { address, daemon }));
+        }
+        if let Some(status) = daemon.try_wait().map_err(|e| e.to_string())? {
+            let mut err = String::new();
+            if let Some(mut stderr) = daemon.stderr.take() {
+                let _ = stderr.read_to_string(&mut err);
+            }
+            return Err(format!("dbus-daemon exited early: {status:?} {err}"));
+        }
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    kill_child_fast(&mut daemon);
+    let _ = daemon.wait();
+    Err("dbus-daemon socket did not appear within 5s".to_string())
 }
 
 #[cfg(windows)]
@@ -739,11 +798,16 @@ fn unix_proc_owner_uid(pid: u32) -> Result<Option<u32>, String> {
 }
 
 #[cfg(target_os = "linux")]
+fn linux_proc_entry_gone(err: &std::io::Error) -> bool {
+    err.kind() == std::io::ErrorKind::NotFound || err.raw_os_error() == Some(libc::ESRCH)
+}
+
+#[cfg(target_os = "linux")]
 fn linux_proc_status_uid(pid: u32) -> Result<Option<u32>, String> {
     let path = format!("/proc/{pid}/status");
     let status = match fs::read_to_string(&path) {
         Ok(s) => s,
-        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(err) if linux_proc_entry_gone(&err) => return Ok(None),
         Err(err) => return Err(format!("read {path}: {err}")),
     };
     for line in status.lines() {
@@ -780,16 +844,20 @@ fn is_schedule_viewer_comm(comm: &str) -> bool {
 #[cfg(target_os = "linux")]
 fn linux_image_hint_from_proc(pid: u32) -> Result<Option<PathBuf>, String> {
     let comm_path = format!("/proc/{pid}/comm");
-    if let Ok(comm) = fs::read_to_string(&comm_path) {
-        let comm = comm.trim();
-        if is_schedule_viewer_comm(comm) {
-            return Ok(Some(PathBuf::from(SCHEDULE_VIEWER_IMAGE_NAME_UNIX)));
+    match fs::read_to_string(&comm_path) {
+        Ok(comm) => {
+            let comm = comm.trim();
+            if is_schedule_viewer_comm(comm) {
+                return Ok(Some(PathBuf::from(SCHEDULE_VIEWER_IMAGE_NAME_UNIX)));
+            }
         }
+        Err(err) if linux_proc_entry_gone(&err) => return Ok(None),
+        Err(err) => return Err(format!("read {comm_path}: {err}")),
     }
     let cmdline_path = format!("/proc/{pid}/cmdline");
     let bytes = match fs::read(&cmdline_path) {
         Ok(b) => b,
-        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(err) if linux_proc_entry_gone(&err) => return Ok(None),
         Err(err) => return Err(format!("read {cmdline_path}: {err}")),
     };
     let end = bytes.iter().position(|&b| b == 0).unwrap_or(bytes.len());
@@ -1780,6 +1848,72 @@ fn wait_until_observed(
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum OpenWindowsRowGrowthStep {
+    Continue,
+    RowAppeared,
+    DeadlineExceeded,
+}
+
+fn open_windows_row_growth_step(
+    before_count: usize,
+    window_count: usize,
+    _child_exited: bool,
+    deadline_passed: bool,
+) -> OpenWindowsRowGrowthStep {
+    if window_count > before_count {
+        OpenWindowsRowGrowthStep::RowAppeared
+    } else if deadline_passed {
+        OpenWindowsRowGrowthStep::DeadlineExceeded
+    } else {
+        OpenWindowsRowGrowthStep::Continue
+    }
+}
+
+#[test]
+fn open_windows_row_growth_step_accepts_a_row_that_appears_while_child_still_runs() {
+    let before = 2;
+    assert_eq!(
+        open_windows_row_growth_step(before, 2, false, false),
+        OpenWindowsRowGrowthStep::Continue
+    );
+    assert_eq!(
+        open_windows_row_growth_step(before, 3, false, false),
+        OpenWindowsRowGrowthStep::RowAppeared
+    );
+}
+
+#[test]
+fn open_windows_row_growth_step_keeps_polling_after_child_exit_until_deadline() {
+    let before = 2;
+    assert_eq!(
+        open_windows_row_growth_step(before, 2, true, false),
+        OpenWindowsRowGrowthStep::Continue
+    );
+    assert_eq!(
+        open_windows_row_growth_step(before, 2, true, true),
+        OpenWindowsRowGrowthStep::DeadlineExceeded
+    );
+    assert_eq!(
+        open_windows_row_growth_step(before, 3, true, false),
+        OpenWindowsRowGrowthStep::RowAppeared
+    );
+}
+
+#[test]
+fn spawn_second_instance_kill_at_twenty_seconds_misses_late_row() {
+    let before = 2;
+    let child_killed_at_20s = true;
+    assert_eq!(
+        open_windows_row_growth_step(before, 2, child_killed_at_20s, false),
+        OpenWindowsRowGrowthStep::Continue
+    );
+    assert_eq!(
+        open_windows_row_growth_step(before, 3, false, false),
+        OpenWindowsRowGrowthStep::RowAppeared
+    );
+}
+
 fn assert_only_front_label(h: &RunningHarness, label: &str) {
     let wins = parse_mcp_json_text(&h.mcp_call("open_windows", json!({})).text);
     let rows = wins.as_array().expect("open_windows array");
@@ -2680,6 +2814,13 @@ fn write_open_windows(app_data: &Path, main_path: &Path, schedule2_path: &Path, 
 }
 
 impl RunningHarness {
+    fn apply_process_env(&self, cmd: &mut Command) {
+        apply_isolated_home(cmd, &self.home);
+        if let Some(addr) = &self.dbus_session_bus_address {
+            cmd.env("DBUS_SESSION_BUS_ADDRESS", addr);
+        }
+    }
+
     fn start() -> Result<Self, String> {
         Self::start_seeded(OpenWindowsSeed::Default)
     }
@@ -2730,8 +2871,24 @@ impl RunningHarness {
             log_h4_setup_after_seed(&diag_test_label, &app_data, "after_files_passed");
         }
 
+        #[cfg(target_os = "linux")]
+        let session_dbus = start_private_session_dbus_if_needed(&home_path)?;
+        let dbus_session_bus_address = {
+            #[cfg(target_os = "linux")]
+            {
+                session_dbus.as_ref().map(|bus| bus.address.clone())
+            }
+            #[cfg(not(target_os = "linux"))]
+            {
+                None
+            }
+        };
+
         let mut cmd = Command::new(EXECUTABLE);
         apply_isolated_home(&mut cmd, &home_path);
+        if let Some(addr) = &dbus_session_bus_address {
+            cmd.env("DBUS_SESSION_BUS_ADDRESS", addr);
+        }
         cmd.args(launch_args);
         cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
         let mut gui = cmd.spawn().map_err(|e| e.to_string())?;
@@ -2761,6 +2918,9 @@ impl RunningHarness {
             gui,
             gui_pid,
             diag_test_label,
+            dbus_session_bus_address,
+            #[cfg(target_os = "linux")]
+            _session_dbus: session_dbus,
             _gui_output_drains: drains,
             stderr_log,
         };
@@ -2796,7 +2956,7 @@ impl RunningHarness {
 
     fn respawn_gui(&mut self) -> Result<(), String> {
         let mut cmd = Command::new(EXECUTABLE);
-        apply_isolated_home(&mut cmd, &self.home);
+        self.apply_process_env(&mut cmd);
         cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
         let mut gui = cmd.spawn().map_err(|e| e.to_string())?;
         self.gui_pid = gui.id();
@@ -3144,7 +3304,7 @@ impl RunningHarness {
     fn spawn_second_instance(&self, args: &[&str]) -> ProcessOutput {
         assert_no_foreign_schedule_viewer_processes(&[self.gui_pid]);
         let mut cmd = Command::new(EXECUTABLE);
-        apply_isolated_home(&mut cmd, &self.home);
+        self.apply_process_env(&mut cmd);
         cmd.args(args);
         cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
         let mut child = cmd.spawn().expect("spawn second instance");
@@ -3172,6 +3332,112 @@ impl RunningHarness {
             if Instant::now() >= deadline {
                 kill_child_fast(&mut child);
                 break child.wait().expect("wait after kill");
+            }
+            if started.elapsed() < Duration::from_secs(5) {
+                std::thread::sleep(Duration::from_millis(100));
+            } else {
+                std::thread::sleep(Duration::from_millis(200));
+            }
+        };
+        let stdout_bytes = stdout_reader
+            .map(|handle| handle.join().unwrap_or_default())
+            .unwrap_or_default();
+        let stderr_bytes = stderr_reader
+            .map(|handle| handle.join().unwrap_or_default())
+            .unwrap_or_default();
+        let output = ProcessOutput {
+            code: status.code().unwrap_or(-1),
+            stdout: normalize_text(&String::from_utf8_lossy(&stdout_bytes)),
+            stderr: normalize_text(&String::from_utf8_lossy(&stderr_bytes)),
+        };
+        cleanup_owned_extra_schedule_viewer_instances(self.gui_pid, &self.diag_test_label);
+        output
+    }
+
+    /// Spawns a second instance and polls ``open_windows`` on the main GUI until the row count
+    /// exceeds ``before_count``. Unlike ``spawn_second_instance``, does not kill the child at 20s
+    /// while the single-instance drop is still being dispatched.
+    fn spawn_second_instance_until_open_windows_grow(
+        &self,
+        args: &[&str],
+        before_count: usize,
+    ) -> ProcessOutput {
+        assert_no_foreign_schedule_viewer_processes(&[self.gui_pid]);
+        let mut cmd = Command::new(EXECUTABLE);
+        self.apply_process_env(&mut cmd);
+        cmd.args(args);
+        cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
+        let mut child = cmd.spawn().expect("spawn second instance");
+        assert_no_foreign_schedule_viewer_processes(&[self.gui_pid, child.id()]);
+        let stdout_reader = child.stdout.take().map(|mut out| {
+            std::thread::spawn(move || {
+                let mut buf = Vec::new();
+                let _ = out.read_to_end(&mut buf);
+                buf
+            })
+        });
+        let stderr_reader = child.stderr.take().map(|mut err| {
+            std::thread::spawn(move || {
+                let mut buf = Vec::new();
+                let _ = err.read_to_end(&mut buf);
+                buf
+            })
+        });
+        let started = Instant::now();
+        let timeout = Duration::from_secs(65);
+        let deadline = started + timeout;
+        let log_label = format!(
+            "spawn_second_until_window_grow:{}",
+            integration_test_short_name()
+        );
+        let mut probe_index = 0u32;
+        let mut last_observe = String::new();
+        let mut child_exit_logged = false;
+        let status = loop {
+            probe_index += 1;
+            let count = self.open_windows_rows().len();
+            last_observe = format!("window_count={count} before={before_count}");
+            let child_exited = child.try_wait().expect("try_wait").is_some();
+            if child_exited && !child_exit_logged {
+                child_exit_logged = true;
+                mcp_harness_log(
+                    &log_label,
+                    &format!("child_exited observe={last_observe} continuing_until_deadline"),
+                );
+            }
+            let deadline_passed = Instant::now() >= deadline;
+            let grew = matches!(
+                open_windows_row_growth_step(before_count, count, child_exited, deadline_passed),
+                OpenWindowsRowGrowthStep::RowAppeared
+            );
+            if probe_index <= WAIT_UNTIL_MAX_PROBE_LOGS || probe_index % 10 == 0 || grew {
+                mcp_harness_log(
+                    &log_label,
+                    &format!("probe #{probe_index} observe={last_observe} ok={grew}"),
+                );
+            }
+            match open_windows_row_growth_step(
+                before_count,
+                count,
+                child_exited,
+                deadline_passed,
+            ) {
+                OpenWindowsRowGrowthStep::RowAppeared => {
+                    if child.try_wait().expect("try_wait").is_none() {
+                        kill_child_fast(&mut child);
+                    }
+                    break child.wait().expect("wait after window grew");
+                }
+                OpenWindowsRowGrowthStep::DeadlineExceeded => {
+                    kill_child_fast(&mut child);
+                    let _ = child.wait();
+                    capture_mcp_running_app_failure_diag(
+                        self,
+                        "spawn_second_until_window_grow_timeout",
+                    );
+                    panic!("timed out after {timeout:?} waiting for open_windows to grow: {last_observe}");
+                }
+                OpenWindowsRowGrowthStep::Continue => {}
             }
             if started.elapsed() < Duration::from_secs(5) {
                 std::thread::sleep(Duration::from_millis(100));
@@ -5262,11 +5528,7 @@ fn second_process_other_json_adds_a_window_and_keeps_main_edited_date() {
             .is_error);
         let before = h.open_windows_rows().len();
         let arg = h.schedule3_path.to_string_lossy().to_string();
-        h.spawn_second_instance(&[&arg]);
-        wait_until_observed(Duration::from_secs(45), |_| {
-            let count = h.open_windows_rows().len();
-            (count > before, Some(format!("window_count={count} before={before}")))
-        });
+        h.spawn_second_instance_until_open_windows_grow(&[&arg], before);
         assert_eq!(h.open_windows_rows().len(), before + 1);
         assert_eq!(
             task_start(&h.current_schedule_json(Some("main")), SEEDED_TASK_ID).as_deref(),

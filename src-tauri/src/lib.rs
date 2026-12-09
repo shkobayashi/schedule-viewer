@@ -23,6 +23,7 @@ mod color_catalog_edit;
 mod member_catalog_edit;
 mod window_session;
 mod exit_recovery_flush;
+mod harness_diag_log;
 
 use json_skills::{
     install_json_skills, json_skill_home_dirs, pick_json_skill_folder, uninstall_json_skills,
@@ -2303,8 +2304,16 @@ fn enqueue_external_schedule_paths(
     paths: Vec<String>,
 ) {
     if paths.is_empty() {
+        eprintln!(
+            "[mcp-harness] h4_second_instance_enqueue: paths=[] skipped=empty ts_ms={}",
+            harness_diag_log::ts_ms()
+        );
         return;
     }
+    eprintln!(
+        "[mcp-harness] h4_second_instance_enqueue: paths={paths:?} ts_ms={}",
+        harness_diag_log::ts_ms()
+    );
     let mut guard = session.lock().expect("window session");
     guard.external_drop_queue.enqueue(paths);
 }
@@ -2315,14 +2324,28 @@ fn try_dispatch_external_schedule_drop(
 ) {
     let app_data = match app_data_dir(app) {
         Ok(dir) => dir,
-        Err(_) => return,
+        Err(err) => {
+            eprintln!(
+                "[mcp-harness] h4_external_drop_dispatch: skipped=app_data_err err={err} ts_ms={}",
+                harness_diag_log::ts_ms()
+            );
+            return;
+        }
     };
     let (batch, focused_label) = {
         let guard = session.lock().expect("window session");
         if !all_windows_startup_settled(app, &guard.startup_settled_labels) {
+            eprintln!(
+                "[mcp-harness] h4_external_drop_dispatch: skipped=startup_not_settled ts_ms={}",
+                harness_diag_log::ts_ms()
+            );
             return;
         }
         if !all_windows_external_drop_ready(app, &guard.external_drop_ready_labels) {
+            eprintln!(
+                "[mcp-harness] h4_external_drop_dispatch: skipped=external_drop_not_ready ts_ms={}",
+                harness_diag_log::ts_ms()
+            );
             return;
         }
         let batch = guard.external_drop_queue.peek().map(|paths| paths.to_vec());
@@ -2333,17 +2356,36 @@ fn try_dispatch_external_schedule_drop(
     };
     if let Some(paths) = batch {
         let target_label = if app.get_webview_window(&focused_label).is_some() {
-            focused_label
+            focused_label.clone()
         } else {
             "main".to_string()
         };
+        let paths_log = paths.clone();
         if app.get_webview_window(&target_label).is_some() {
-            let _ = app.emit_to(
-                EventTarget::window(&target_label),
-                "schedule-external-drop",
-                paths,
+            let emit_ok = app
+                .emit_to(
+                    EventTarget::window(&target_label),
+                    "schedule-external-drop",
+                    paths,
+                )
+                .is_ok();
+            eprintln!(
+                "[mcp-harness] h4_external_drop_dispatch: focused_label={focused_label} paths={paths_log:?} \
+                 target={target_label} emit_ok={emit_ok} ts_ms={}",
+                harness_diag_log::ts_ms()
+            );
+        } else {
+            eprintln!(
+                "[mcp-harness] h4_external_drop_dispatch: focused_label={focused_label} paths={paths_log:?} \
+                 target=(none) emit_ok=false ts_ms={}",
+                harness_diag_log::ts_ms()
             );
         }
+    } else {
+        eprintln!(
+            "[mcp-harness] h4_external_drop_dispatch: skipped=empty_queue ts_ms={}",
+            harness_diag_log::ts_ms()
+        );
     }
 }
 
@@ -3592,21 +3634,17 @@ fn is_store_distribution() -> bool {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
-        .plugin(tauri_plugin_opener::init())
-        .plugin(tauri_plugin_process::init())
-        .plugin(tauri_plugin_updater::Builder::new().build())
-        .manage(Mutex::new(ScheduleFileStates::default()))
-        .manage(Mutex::new(WindowSessionState::default()))
-        .manage(Mutex::new(exit_recovery_flush::ExitRecoveryFlushState::default()))
-        .manage(Mutex::new(StatusCatalogEditState::default()))
-        .manage(Mutex::new(ColorCatalogEditState::default()))
-        .manage(Mutex::new(MemberCatalogEditState::default()))
-        .manage(Mutex::new(FieldExtensionEditState::default()))
-        .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
+            eprintln!(
+                "[mcp-harness] h4_single_instance: args={args:?} ts_ms={}",
+                harness_diag_log::ts_ms()
+            );
             if let Some(session) = app.try_state::<Mutex<WindowSessionState>>() {
                 let paths = schedule_drop::paths_from_single_instance_args(&args);
+                eprintln!(
+                    "[mcp-harness] h4_single_instance_paths: paths={paths:?} ts_ms={}",
+                    harness_diag_log::ts_ms()
+                );
                 enqueue_external_schedule_paths(session.inner(), paths);
             }
             let file = app
@@ -3631,6 +3669,18 @@ pub fn run() {
                 try_dispatch_external_schedule_drop(app, session.inner());
             }
         }))
+        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(Mutex::new(ScheduleFileStates::default()))
+        .manage(Mutex::new(WindowSessionState::default()))
+        .manage(Mutex::new(exit_recovery_flush::ExitRecoveryFlushState::default()))
+        .manage(Mutex::new(StatusCatalogEditState::default()))
+        .manage(Mutex::new(ColorCatalogEditState::default()))
+        .manage(Mutex::new(MemberCatalogEditState::default()))
+        .manage(Mutex::new(FieldExtensionEditState::default()))
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_notification::init())
         .setup(|app| {
             note_main_thread();
             let _ = mcp_app_data::migrate_legacy_app_data_if_needed();
