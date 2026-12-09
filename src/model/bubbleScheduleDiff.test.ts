@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { appendBubbleScheduleDiff } from "./bubbleScheduleDiff";
+import type { DiffNavTarget } from "./scheduleDiffEntry";
 import { SCHEDULE_SCHEMA_VERSION, type ScheduleDocument, type SpeechBubble } from "./types";
 
 const TASK = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
@@ -42,7 +43,7 @@ function doc(bubbles?: SpeechBubble[]): ScheduleDocument {
 }
 
 describe("appendBubbleScheduleDiff", () => {
-  it("reports add, change, and delete with row name and text", () => {
+  it("reports add, change, and delete with row name, text, and row nav", () => {
     const file = doc([
       {
         id: BUBBLE,
@@ -75,14 +76,78 @@ describe("appendBubbleScheduleDiff", () => {
       },
     ]);
     const lines: string[] = [];
-    appendBubbleScheduleDiff((text) => lines.push(text), screen, file, new Set());
+    const navs: DiffNavTarget[] = [];
+    appendBubbleScheduleDiff(
+      (text, nav) => {
+        lines.push(text);
+        navs.push(nav);
+      },
+      screen,
+      file,
+      new Set(),
+    );
     expect(lines.some((line) => line.startsWith("変更 吹き出し"))).toBe(true);
     expect(lines.some((line) => line.startsWith("追加 吹き出し"))).toBe(true);
     expect(lines.some((line) => line.includes("Alpha"))).toBe(true);
     expect(lines.some((line) => line.includes("text: 新"))).toBe(true);
+    expect(navs).toContainEqual({ kind: "task", taskId: TASK });
 
     const removed: string[] = [];
-    appendBubbleScheduleDiff((text) => removed.push(text), doc(), file, new Set());
+    const removedNavs: DiffNavTarget[] = [];
+    appendBubbleScheduleDiff(
+      (text, nav) => {
+        removed.push(text);
+        removedNavs.push(nav);
+      },
+      doc(),
+      file,
+      new Set(),
+    );
     expect(removed.some((line) => line.startsWith("削除 吹き出し"))).toBe(true);
+    expect(removedNavs).toContainEqual({ kind: "task", taskId: TASK });
+  });
+
+  it("uses category, group, and none nav for non-task bubble targets", () => {
+    const groupBubble: SpeechBubble = {
+      id: BUBBLE,
+      target: { kind: "row", id: "g" },
+      anchor: "n",
+      dx: 0,
+      dy: 0,
+      width: 80,
+      text: "g",
+    };
+    const categoryBubble: SpeechBubble = {
+      id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+      target: { kind: "row", id: "c" },
+      anchor: "n",
+      dx: 0,
+      dy: 0,
+      width: 80,
+      text: "c",
+    };
+    const headingBubble: SpeechBubble = {
+      id: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      target: { kind: "row", id: "h1" },
+      anchor: "n",
+      dx: 0,
+      dy: 0,
+      width: 80,
+      text: "h",
+    };
+    const screen: ScheduleDocument = {
+      ...doc([groupBubble, categoryBubble, headingBubble]),
+      levels: [{ name: "段", meaning: "意味" }],
+      outline: [
+        { id: "h1", name: "見出し", children: [] },
+        { id: "h2", name: "残す", children: [] },
+      ],
+    };
+    const file = doc();
+    const navs: DiffNavTarget[] = [];
+    appendBubbleScheduleDiff((_text, nav) => navs.push(nav), screen, file, new Set());
+    expect(navs).toContainEqual({ kind: "group", groupId: "g" });
+    expect(navs).toContainEqual({ kind: "category", categoryId: "c" });
+    expect(navs).toContainEqual({ kind: "none" });
   });
 });

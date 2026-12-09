@@ -18,7 +18,11 @@ import {
   tryAddConnection,
   tryUpdateConnectionLabel,
 } from "../model/connections";
-import { removeBubblesForDeletedRows } from "../model/bubbles";
+import {
+  collectDisappearingRowIdsForCategory,
+  collectDisappearingRowIdsForOutlineBranch,
+  removeBubblesForDeletedRows,
+} from "../model/bubbles";
 import { type DocumentSnapshot } from "../model/history";
 import {
   collectTasksFromDocument,
@@ -1512,26 +1516,32 @@ export function useSchedule(
     if (deletingHierarchy == null) return;
     const { kind, id } = deletingHierarchy;
     setDeletingHierarchy(null);
-    const deleted = new Set<ScheduleId>([id]);
     if (kind === "outline") {
-      commitDocument((doc) => {
-        if (doc.outline == null) return doc;
+      commitDocument((current) => {
+        if (current.outline == null) return current;
+        const deleted = collectDisappearingRowIdsForOutlineBranch(current.outline, id);
         return {
-          ...doc,
-          outline: removeOutlineBranch(doc.outline, id),
-          bubbles: removeBubblesForDeletedRows(doc.bubbles, deleted),
+          ...current,
+          outline: removeOutlineBranch(current.outline, id),
+          bubbles: removeBubblesForDeletedRows(current.bubbles, deleted),
         };
       });
       return;
     }
-    commitDocument((doc) => ({
-      ...doc,
-      categories:
+    commitDocument((current) => {
+      const deleted =
         kind === "category"
-          ? removeCategory(doc.categories, id)
-          : removeGroup(doc.categories, id),
-      bubbles: removeBubblesForDeletedRows(doc.bubbles, deleted),
-    }));
+          ? collectDisappearingRowIdsForCategory(current.categories, id)
+          : new Set<ScheduleId>([id]);
+      return {
+        ...current,
+        categories:
+          kind === "category"
+            ? removeCategory(current.categories, id)
+            : removeGroup(current.categories, id),
+        bubbles: removeBubblesForDeletedRows(current.bubbles, deleted),
+      };
+    });
   }, [commitDocument, deletingHierarchy]);
 
   const editingHierarchyTarget = useMemo(

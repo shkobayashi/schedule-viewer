@@ -1,9 +1,55 @@
 import { bubblesEqual, rowNameMap } from "./bubbles";
+import { isOutlineBranch } from "./hierarchy";
 import type { DiffNavTarget } from "./scheduleDiffEntry";
-import type { ScheduleDocument, ScheduleId, SpeechBubble } from "./types";
+import type {
+  OutlineChild,
+  ScheduleDocument,
+  ScheduleId,
+  SpeechBubble,
+} from "./types";
 
-function bubbleNav(bubbleId: ScheduleId): DiffNavTarget {
-  return { kind: "bubble", bubbleId };
+function outlineRowNavKind(
+  nodes: OutlineChild[],
+  rowId: ScheduleId,
+): "branch" | "task" | null {
+  for (const node of nodes) {
+    if (isOutlineBranch(node)) {
+      if (node.id === rowId) return "branch";
+      const nested = outlineRowNavKind(node.children, rowId);
+      if (nested != null) return nested;
+    } else if (node.id === rowId) {
+      return "task";
+    }
+  }
+  return null;
+}
+
+function rowNavForBubbleTarget(
+  doc: ScheduleDocument,
+  rowId: ScheduleId,
+): DiffNavTarget {
+  for (const category of doc.categories) {
+    if (category.id === rowId) {
+      return { kind: "category", categoryId: rowId };
+    }
+    for (const group of category.groups) {
+      if (group.id === rowId) {
+        return { kind: "group", groupId: rowId };
+      }
+      for (const task of group.tasks) {
+        if (task.id === rowId) {
+          return { kind: "task", taskId: rowId };
+        }
+      }
+    }
+  }
+  const outline = doc.outline;
+  if (outline != null) {
+    const kind = outlineRowNavKind(outline, rowId);
+    if (kind === "branch") return { kind: "none" };
+    if (kind === "task") return { kind: "task", taskId: rowId };
+  }
+  return { kind: "none" };
 }
 
 function indexBubbles(
@@ -42,14 +88,14 @@ export function appendBubbleScheduleDiff(
       if (deletedRowIds.has(bubble.target.id)) continue;
       push(
         `追加 吹き出し\n${bubbleLine(bubble, screenNames)}`,
-        bubbleNav(bubble.id),
+        rowNavForBubbleTarget(screen, bubble.target.id),
       );
       continue;
     }
     if (!bubblesEqual(bubble, fileBubble)) {
       push(
         `変更 吹き出し\n${bubbleLine(bubble, screenNames)}`,
-        bubbleNav(bubble.id),
+        rowNavForBubbleTarget(screen, bubble.target.id),
       );
     }
   }
@@ -58,7 +104,7 @@ export function appendBubbleScheduleDiff(
     if (screenMap.has(bubble.id)) continue;
     push(
       `削除 吹き出し\n${bubbleLine(bubble, fileNames)}`,
-      bubbleNav(bubble.id),
+      rowNavForBubbleTarget(file, bubble.target.id),
     );
   }
 }

@@ -138,6 +138,7 @@ function snapshotOf(document: ScheduleDocument): DocumentSnapshot {
     milestoneGroups: document.milestoneGroups,
     milestones: document.milestones,
     connections: document.connections,
+    bubbles: document.bubbles,
     levels: document.levels,
     outline: document.outline,
   };
@@ -154,6 +155,7 @@ function documentFromSnapshot(
     milestoneGroups: snapshot.milestoneGroups,
     milestones: snapshot.milestones,
     connections: snapshot.connections,
+    bubbles: snapshot.bubbles,
     levels: snapshot.levels,
     outline: snapshot.outline,
   };

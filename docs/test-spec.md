@@ -1545,7 +1545,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scheduleWindowCloseIntent.test.ts` | `isQuitEquivalentWindowClose` / `shouldPromptDiscardBeforeWindowClose` | FILE-05 |
 | `window_session.rs` | `sweep_keeps_draft_for_labels_still_in_open_windows`（孤児控えは行を足して残す） / `legacy_flat_draft_without_a_row_is_reattached` / `unreadable_label_draft_without_a_row_is_left_on_disk` / `orphan_draft_whose_label_is_another_paths_row_is_renamed` / `deliberate_destroy_keeps_the_row_when_a_draft_exists` / `next_label_skips_a_label_that_still_has_a_draft_file` / `quit_equivalent_close_matches_quitting_and_update_paths` | FILE-05, SYNC-03 |
 | 同上 | `pending quit close writes recovery without a discard prompt` / `after quit is cancelled a dirty path close prompts again` | FILE-05 |
-| 同上 | `a filter change leaves saveStatusLabel off 未保存` / `setTaskEnd makes saveStatusLabel 未保存` / `schemaVersion 6 opens clean and save writes schemaVersion 8 without tags` | FILE-01, FILE-04 |
+| 同上 | `a filter change leaves saveStatusLabel off 未保存` / `setTaskEnd makes saveStatusLabel 未保存` / `schemaVersion 6 opens clean and save writes schemaVersion 9 without tags` | FILE-01, FILE-04 |
 | 同上 | `JsonDialog shows the edited task name and save is not invoked` | FILE-06 |
 | 同上 | `applyOpenedFile bumps the timeline path epoch and zeros scroll only when the path changes` / `useTimelineView path carry` | FILE-01 |
 | 同上 | `a level count mismatch reports 保存できません through performSave` / `the saved file contains 回帰の指示 and the example file does not` / `an unapplied name 回帰の下書き is absent from the file` | EDIT-21, FILE-02 |

@@ -1,11 +1,65 @@
 import { isOutlineBranch } from "./hierarchy";
 import type { ValidationIssue } from "./scheduleSemantics";
 import type {
+  OutlineBranch,
+  OutlineChild,
   OutlineRoot,
   ScheduleDocument,
   ScheduleId,
   SpeechBubble,
 } from "./types";
+
+function findOutlineBranchSubtree(
+  nodes: OutlineChild[],
+  branchId: ScheduleId,
+): OutlineBranch | null {
+  for (const node of nodes) {
+    if (!isOutlineBranch(node)) continue;
+    if (node.id === branchId) return node;
+    const nested = findOutlineBranchSubtree(node.children, branchId);
+    if (nested != null) return nested;
+  }
+  return null;
+}
+
+function collectOutlineBranchSubtreeRowIds(branch: OutlineBranch): ScheduleId[] {
+  const ids: ScheduleId[] = [branch.id];
+  for (const child of branch.children) {
+    if (isOutlineBranch(child)) {
+      ids.push(...collectOutlineBranchSubtreeRowIds(child));
+    } else {
+      ids.push(child.id);
+    }
+  }
+  return ids;
+}
+
+/** カテゴリ削除で一緒に消える行 id（カテゴリ本体と配下のグループ・タスク）。 */
+export function collectDisappearingRowIdsForCategory(
+  categories: ScheduleDocument["categories"],
+  categoryId: ScheduleId,
+): Set<ScheduleId> {
+  const ids = new Set<ScheduleId>([categoryId]);
+  const category = categories.find((item) => item.id === categoryId);
+  if (category == null) return ids;
+  for (const group of category.groups) {
+    ids.add(group.id);
+    for (const task of group.tasks) {
+      ids.add(task.id);
+    }
+  }
+  return ids;
+}
+
+/** 見出し枝削除で一緒に消える行 id（枝と配下の見出し・タスク）。 */
+export function collectDisappearingRowIdsForOutlineBranch(
+  outline: OutlineRoot,
+  branchId: ScheduleId,
+): Set<ScheduleId> {
+  const branch = findOutlineBranchSubtree(outline, branchId);
+  if (branch == null) return new Set([branchId]);
+  return new Set(collectOutlineBranchSubtreeRowIds(branch));
+}
 
 export function collectRowTargetIds(doc: ScheduleDocument): Set<ScheduleId> {
   const ids = new Set<ScheduleId>();
@@ -96,7 +150,7 @@ export function validateBubbles(doc: ScheduleDocument): ValidationIssue[] {
     } else if (!rowIds.has(bubble.target.id)) {
       issues.push({
         path: `${base}/target/id`,
-        message: "存在しないタスク ID です",
+        message: "存在しない行 ID です",
       });
     }
 

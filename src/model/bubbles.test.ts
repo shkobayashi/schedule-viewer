@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { validateSchedule } from "./validateSchedule";
 import {
+  collectDisappearingRowIdsForCategory,
+  collectDisappearingRowIdsForOutlineBranch,
   removeBubblesForDeletedRows,
   validateBubbles,
 } from "./bubbles";
+import { removeCategory } from "./tasks";
+import { removeOutlineBranch } from "./outlineCrud";
 import { migrateScheduleV8ToV9 } from "./scheduleMigrate";
 import { parseScheduleText } from "./scheduleFile";
 import { SCHEDULE_SCHEMA_VERSION, type ScheduleDocument, type SpeechBubble } from "./types";
@@ -102,7 +106,7 @@ describe("validateBubbles", () => {
         bubbles: [bubble({ target: { kind: "row", id: "00000000-0000-4000-8000-000000009999" } })],
       }),
     );
-    expect(issues.some((i) => i.message === "存在しないタスク ID です")).toBe(true);
+    expect(issues.some((i) => i.message === "存在しない行 ID です")).toBe(true);
   });
 
   it("rejects duplicate bubble ids", () => {
@@ -142,6 +146,81 @@ describe("validateBubbles", () => {
     expect(validateBubbles(doc).some((i) => i.path.includes("/target/kind"))).toBe(
       true,
     );
+  });
+});
+
+describe("hierarchy delete removes bubbles on removed child rows", () => {
+  const EMPTY_CAT = "c1000001-0000-4000-8000-000000000099";
+  const EMPTY_GROUP = "d1000001-0000-4000-8000-000000000099";
+
+  it("removes a bubble on an empty group when the parent category is deleted (useSchedule shape)", () => {
+    const doc = taskDoc({
+      categories: [
+        ...taskDoc().categories,
+        {
+          id: EMPTY_CAT,
+          name: "空",
+          groups: [{ id: EMPTY_GROUP, name: "G空", tasks: [] }],
+        },
+      ],
+      bubbles: [
+        bubble({
+          id: "ffffffff-ffff-4fff-8fff-ffffffffffff",
+          target: { kind: "row", id: EMPTY_GROUP },
+        }),
+      ],
+    });
+    const deleted = collectDisappearingRowIdsForCategory(doc.categories, EMPTY_CAT);
+    const next = {
+      ...doc,
+      categories: removeCategory(doc.categories, EMPTY_CAT),
+      bubbles: removeBubblesForDeletedRows(doc.bubbles, deleted),
+    };
+    expect(next.bubbles).toBeUndefined();
+    expect(validateSchedule(next).ok).toBe(true);
+  });
+
+  it("removes a bubble on a child heading when the parent heading branch is deleted", () => {
+    const parent = "b1000001-0000-4000-8000-000000000001";
+    const child = "b1000001-0000-4000-8000-000000000002";
+    const sibling = "b1000001-0000-4000-8000-000000000003";
+    const siblingChild = "b1000001-0000-4000-8000-000000000004";
+    const outline = [
+      {
+        id: parent,
+        name: "親",
+        children: [{ id: child, name: "子", children: [] }],
+      },
+      {
+        id: sibling,
+        name: "兄弟",
+        children: [{ id: siblingChild, name: "下", children: [] }],
+      },
+    ];
+    const doc = {
+      ...taskDoc(),
+      categories: [],
+      levels: [
+        { name: "事業", meaning: "a" },
+        { name: "工程", meaning: "b" },
+        { name: "タスク", meaning: "c" },
+      ],
+      outline,
+      bubbles: [
+        bubble({
+          id: "ffffffff-ffff-4fff-8fff-ffffffffffff",
+          target: { kind: "row", id: child },
+        }),
+      ],
+    };
+    const deleted = collectDisappearingRowIdsForOutlineBranch(doc.outline!, parent);
+    const next = {
+      ...doc,
+      outline: removeOutlineBranch(doc.outline!, parent),
+      bubbles: removeBubblesForDeletedRows(doc.bubbles, deleted),
+    };
+    expect(next.bubbles).toBeUndefined();
+    expect(validateSchedule(next).ok).toBe(true);
   });
 });
 

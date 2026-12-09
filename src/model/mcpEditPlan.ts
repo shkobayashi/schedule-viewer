@@ -37,7 +37,12 @@ import {
 } from "./outlineCrud";
 import { removeTaskFromOutline } from "./outlineTasks";
 import { cloneCategories } from "./tasks";
-import { cloneBubbles, removeBubblesForDeletedRows } from "./bubbles";
+import {
+  cloneBubbles,
+  collectDisappearingRowIdsForCategory,
+  collectDisappearingRowIdsForOutlineBranch,
+  removeBubblesForDeletedRows,
+} from "./bubbles";
 import { cloneConnections } from "./connections";
 import type {
   Category,
@@ -436,7 +441,10 @@ export function tryMcpDeleteInDocument(
     if (!canDeleteCategory(document.categories, op.categoryId)) {
       return { ok: false, message: "空でないカテゴリは削除できません。" };
     }
-    const deleted = new Set<ScheduleId>([op.categoryId]);
+    const deleted = collectDisappearingRowIdsForCategory(
+      document.categories,
+      op.categoryId,
+    );
     return {
       ok: true,
       document: withoutBubblesForDeletedRows(
@@ -471,7 +479,7 @@ export function tryMcpDeleteInDocument(
   if (!canDeleteOutlineBranch(outline, op.branchId)) {
     return { ok: false, message: "空でない見出しは削除できません。" };
   }
-  const deleted = new Set<ScheduleId>([op.branchId]);
+  const deleted = collectDisappearingRowIdsForOutlineBranch(outline, op.branchId);
   return {
     ok: true,
     document: withoutBubblesForDeletedRows(
