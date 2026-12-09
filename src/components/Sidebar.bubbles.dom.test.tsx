@@ -110,6 +110,17 @@ describe("Sidebar speech bubbles", () => {
       if (!el) throw new Error("bubble missing");
       return el as HTMLElement;
     });
+    expect(bubble.classList.contains("selected")).toBe(true);
+    const viewport = document.querySelector(".sidebar-viewport");
+    if (!(viewport instanceof HTMLElement)) throw new Error("viewport missing");
+    const br = bubble.getBoundingClientRect();
+    const vr = viewport.getBoundingClientRect();
+    const cx = br.left + br.width / 2;
+    const cy = br.top + br.height / 2;
+    expect(cx).toBeGreaterThanOrEqual(vr.left);
+    expect(cx).toBeLessThanOrEqual(vr.right);
+    expect(cy).toBeGreaterThanOrEqual(vr.top);
+    expect(cy).toBeLessThanOrEqual(vr.bottom);
     expect(within(bubble).getByText("吹き出し")).toBeInTheDocument();
 
     fireEvent.doubleClick(bubble);
@@ -216,8 +227,6 @@ describe("Sidebar speech bubbles", () => {
       if (!el) throw new Error("bubble missing");
       return el as HTMLElement;
     });
-    expect(bubble.classList.contains("selected")).toBe(false);
-    fireEvent.click(bubble);
     await waitFor(() => expect(bubble.classList.contains("selected")).toBe(true));
 
     const user = userEvent.setup();

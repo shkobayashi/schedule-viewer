@@ -153,5 +153,7 @@
   "view-appearance.spec.ts|leaves unknown color ids and catalog-only risk unpainted, and hides the color field on the startup sample": "TC-VIEW-14",
   "view-appearance.spec.ts|restores the survey note and the design link after delete and undo, and leaves the selection empty": "RG-S3-10",
   "view-appearance.spec.ts|removes the survey on redo and restores it again on undo, with the selection still empty": "RG-S3-11",
-  "sidebar-bubbles.spec.ts|adds, edits, drags, widens, deletes, and undoes a sidebar bubble": "EDIT-24"
+  "sidebar-bubbles.spec.ts|adds, edits, drags, widens, deletes, and undoes a sidebar bubble": "EDIT-24",
+  "sidebar-bubble-visible-after-add.spec.ts|long schedule bubble is visible and hit-testable after context-menu add": "EDIT-24",
+  "sidebar-bubble-visible-after-add.spec.ts|smoke schedule bubble is visible and hit-testable after context-menu add": "EDIT-24"
 }

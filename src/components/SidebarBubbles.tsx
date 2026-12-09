@@ -304,6 +304,15 @@ export function SidebarBubbles({
     }
   }, [editingBubbleId, list]);
 
+  const prevBubbleCountRef = useRef(list.length);
+  useEffect(() => {
+    if (list.length > prevBubbleCountRef.current) {
+      const added = list[list.length - 1];
+      if (added != null) setSelectedBubbleId(added.id);
+    }
+    prevBubbleCountRef.current = list.length;
+  }, [list]);
+
   const beginMove = (
     bubble: SpeechBubble,
     event: ReactPointerEvent<HTMLElement>,

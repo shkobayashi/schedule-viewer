@@ -213,6 +213,21 @@ export function bubblesEqual(a: SpeechBubble, b: SpeechBubble): boolean {
   );
 }
 
+export const SPEECH_BUBBLE_DEFAULT_WIDTH = 160;
+/** 行の右中央（東辺）から吹き出し矩形の右端までの、表示倍率を掛けない余白。 */
+export const SPEECH_BUBBLE_DEFAULT_EXTEND_RIGHT_PX = 48;
+export const SPEECH_BUBBLE_DEFAULT_DY = -40;
+export const SPEECH_BUBBLE_DEFAULT_ANCHOR = "e" as const;
+export const SPEECH_BUBBLE_DEFAULT_TEXT = "吹き出し";
+
+/** 東辺アンカーで、矩形の右端が基準点から `extendRight` だけ右にはみ出すときの dx。 */
+export function speechBubbleDxForExtendRight(
+  width: number,
+  extendRight = SPEECH_BUBBLE_DEFAULT_EXTEND_RIGHT_PX,
+): number {
+  return extendRight - width;
+}
+
 export function speechBubblesOrEmpty(
   bubbles: readonly SpeechBubble[] | undefined,
 ): SpeechBubble[] {

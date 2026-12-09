@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
+  speechBubbleDxForExtendRight,
+  SPEECH_BUBBLE_DEFAULT_EXTEND_RIGHT_PX,
+  SPEECH_BUBBLE_DEFAULT_WIDTH,
+} from "./bubbles";
+import {
   bubbleAnchorFraction,
   bubbleAnchorPointInViewport,
   bubbleRowViewportPlacement,
+  layoutSidebarBubblePaint,
   pointerDeltaToUnscaled,
 } from "./bubbleLayout";
 import type { VisibleRow } from "./types";
@@ -52,6 +58,41 @@ describe("bubbleLayout", () => {
       stickyDraws: [],
     });
     expect(placement).toBeNull();
+  });
+
+  it("layoutSidebarBubblePaint_defaultDxKeepsBubbleCenterInsideSidebar", () => {
+    const rows = [taskRow("a", 40)];
+    const sidebarWidth = 280;
+    const dx = speechBubbleDxForExtendRight(SPEECH_BUBBLE_DEFAULT_WIDTH);
+    const layout = layoutSidebarBubblePaint({
+      bubble: {
+        id: "b1",
+        target: { kind: "row", id: "a" },
+        anchor: "e",
+        dx,
+        dy: -40,
+        width: SPEECH_BUBBLE_DEFAULT_WIDTH,
+        text: "吹き出し",
+      },
+      rows,
+      scrollY: 0,
+      viewportHeight: 400,
+      rowHeight: 26,
+      hiddenIndexes: [],
+      stickyDraws: [],
+      sidebarWidth,
+      scale: 1,
+      measuredHeight: 32,
+    });
+    expect(layout).not.toBeNull();
+    const box = layout!.box;
+    expect(box.left + box.width).toBe(
+      sidebarWidth + SPEECH_BUBBLE_DEFAULT_EXTEND_RIGHT_PX,
+    );
+    expect(box.left).toBeGreaterThanOrEqual(0);
+    const centerX = box.left + box.width / 2;
+    expect(centerX).toBeLessThanOrEqual(sidebarWidth);
+    expect(centerX).toBeGreaterThan(0);
   });
 
   it("bubbleRowViewportPlacement_usesStickyTopInsteadOfScrollOffset", () => {
