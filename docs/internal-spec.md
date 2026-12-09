@@ -99,7 +99,7 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | `GuideDialog.tsx` | 操作の案内（`guideContent.ts` の文） |
 | `ShortcutsDialog.tsx` | ショートカット一覧 |
 | `CommandPalette.tsx` | ⌘/Ctrl+K のコマンドパレット |
-| `Sidebar.tsx` | 左の行、階層の細い縦線（`hierarchyGuide.ts` が見えている行から本数を決める）、マイルストングループ名の行の右クリック、折りたたみ、切れた名前の全文、タスク行のクリック選択とホバー帯、左端の握りによる並べ替えと別グループへの移動、グループ行の握りによる並べ替えと別カテゴリへの移動、カテゴリ行の握りによる並べ替え、並べ替え中にポインタへ付く半透明の行または塊。説明用半透明は `.explanation-sidebar-veil`（DOM）。示すタスク行は `sidebar-row--explanation-mark` で枠線と `z-index` のみ（y は計算しない）。印に `color` があるときは inline の outline と下敷き、無いときは `kind` 用 CSS |
+| `Sidebar.tsx` | 左の行、階層の細い縦線（`hierarchyGuide.ts` が見えている行から本数を決める）、マイルストングループ名の行の右クリック、折りたたみ、切れた名前の全文、タスク行のクリック選択とホバー帯、左端の握りによる並べ替えと別グループへの移動、グループ行の握りによる並べ替えと別カテゴリへの移動、カテゴリ行の握りによる並べ替え、並べ替え中にポインタへ付く半透明の行または塊。保存した吹き出しは `SidebarBubbles.tsx` が `.sidebar-viewport` 末子で描く（配置は `bubbleLayout.ts`）。説明用半透明は `.explanation-sidebar-veil`（DOM）。示すタスク行は `sidebar-row--explanation-mark` で枠線と `z-index` のみ（y は計算しない）。印に `color` があるときは inline の outline と下敷き、無いときは `kind` 用 CSS |
 | `Timeline.tsx` | チャート全体の配線（T5 後おおよそ 738 行）。日付ヘッダー Stage は `TimelineHeaderPanel`、本体 Konva Stage は `TimelineChartBodyStage`。ポインターの当たりは `useTimelinePointer`。親バー・タスクバー・選択時リサイズは T2。ドラッグ日付チップ・前後の線・接続アーク・系統プレビューと pan／系統ジェスチャは T3。説明は T4（各 Stage 最上段の `ExplanationKonvaVeilLayer.tsx`、吹き出しは `TimelineExplanationBalloons.tsx`）。背景・固定親行・イナズマ・本体ガイド・スペース pan・マイルストンホバーは T5 |
 | `TimelineChartBodyStage.tsx` | チャート本体の Konva `Stage` と Layer 束（T5） |
 | `TimelineBodyBackground.tsx` | `buildTimelineBodyBackgroundContent` — 行の色塗り・グリッド・横罫（T5） |

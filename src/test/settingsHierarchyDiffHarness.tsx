@@ -1023,5 +1023,7 @@ function menuHandlers(
     clearLineage: noop,
     showLineage: noop,
     startConnectionLink: noop,
+    createSpeechBubbleForRow: noop,
+    deleteSpeechBubble: noop,
   };
 }

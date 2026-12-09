@@ -1,0 +1,72 @@
+import { describe, expect, it } from "vitest";
+import {
+  bubbleAnchorFraction,
+  bubbleAnchorPointInViewport,
+  bubbleRowViewportPlacement,
+  pointerDeltaToUnscaled,
+} from "./bubbleLayout";
+import type { VisibleRow } from "./types";
+
+const taskRow = (id: string, y: number): VisibleRow => ({
+  type: "task",
+  task: {
+    id,
+    name: id,
+    start: "2026-01-01",
+    end: "2026-01-02",
+    assigneeIds: [],
+    status: "notStarted",
+    progress: 0,
+    confidence: "committed",
+    predecessors: [],
+    milestoneId: null,
+  },
+  y,
+});
+
+describe("bubbleLayout", () => {
+  it("bubbleAnchorFraction_e_isRightEdgeCenter", () => {
+    expect(bubbleAnchorFraction("e")).toEqual([1, 0.5]);
+    const point = bubbleAnchorPointInViewport({
+      rowViewportTop: 100,
+      rowHeight: 26,
+      sidebarWidth: 240,
+      anchor: "e",
+    });
+    expect(point).toEqual({ x: 240, y: 113 });
+  });
+
+  it("pointerDeltaToUnscaled_dividesByScale", () => {
+    expect(pointerDeltaToUnscaled(20, 2)).toBe(10);
+  });
+
+  it("bubbleRowViewportPlacement_returnsNullWhenRowIsOutsideCullWindow", () => {
+    const rows = [taskRow("a", 500)];
+    const placement = bubbleRowViewportPlacement({
+      rows,
+      rowIndex: 0,
+      scrollY: 0,
+      viewportHeight: 200,
+      rowHeight: 26,
+      hiddenIndexes: [],
+      stickyDraws: [],
+    });
+    expect(placement).toBeNull();
+  });
+
+  it("bubbleRowViewportPlacement_usesStickyTopInsteadOfScrollOffset", () => {
+    const rows = [taskRow("a", 500)];
+    const placement = bubbleRowViewportPlacement({
+      rows,
+      rowIndex: 0,
+      scrollY: 480,
+      viewportHeight: 200,
+      rowHeight: 26,
+      hiddenIndexes: [0],
+      stickyDraws: [
+        { index: 0, top: 12, clipTop: 0, clipBottom: 26 },
+      ],
+    });
+    expect(placement).toEqual({ rowViewportTop: 12 });
+  });
+});

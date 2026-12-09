@@ -106,7 +106,7 @@ export type SpeechBubbleTarget = {
   id: ScheduleId;
 };
 
-/** 行に付く吹き出し（表示は別 PR）。 */
+/** 行に付く吹き出し。 */
 export type SpeechBubble = {
   id: ScheduleId;
   target: SpeechBubbleTarget;

@@ -18,6 +18,7 @@ function makeBridge(): ScheduleDocumentCommitBridge {
     setLevels: vi.fn(),
     setOutline: vi.fn(),
     setConnections: vi.fn(),
+    setBubbles: vi.fn(),
     setHiddenMilestoneGroupIds: vi.fn(),
     setHiddenMilestoneIds: vi.fn(),
     setTaskSelection: vi.fn(),

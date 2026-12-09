@@ -55,6 +55,7 @@ export type ScheduleDocumentCommitBridge = {
   setLevels: (levels: DocumentSnapshot["levels"]) => void;
   setOutline: (outline: DocumentSnapshot["outline"]) => void;
   setConnections: (connections: DocumentSnapshot["connections"]) => void;
+  setBubbles: (bubbles: DocumentSnapshot["bubbles"]) => void;
   setHiddenMilestoneGroupIds: Dispatch<SetStateAction<ScheduleId[]>>;
   setHiddenMilestoneIds: Dispatch<SetStateAction<ScheduleId[]>>;
   setTaskSelection: Dispatch<SetStateAction<TaskSelectionState>>;
@@ -102,6 +103,7 @@ function applySnapshotFields(
   bridge.setLevels(snapshot.levels);
   bridge.setOutline(snapshot.outline);
   bridge.setConnections(snapshot.connections);
+  bridge.setBubbles(snapshot.bubbles);
   bridge.setReorderPreview(null);
   bridge.pruneUiForDocument(snapshot);
   if (
@@ -170,6 +172,7 @@ export function useScheduleDocumentCommit({
       bridge.setLevels(pushed.applied.levels);
       bridge.setOutline(pushed.applied.outline);
       bridge.setConnections(pushed.applied.connections);
+      bridge.setBubbles(pushed.applied.bubbles);
     },
     [blockDocumentEditsRef, bridgeRef, syncHistoryUi],
   );
@@ -237,6 +240,7 @@ export function useScheduleDocumentCommit({
       bridge.setLevels(pushed.applied.levels);
       bridge.setOutline(pushed.applied.outline);
       bridge.setConnections(pushed.applied.connections);
+      bridge.setBubbles(pushed.applied.bubbles);
       bridge.pruneUiForDocument(pushed.applied);
       if (
         bridge.explanationViewRef.current != null ||
@@ -280,6 +284,7 @@ export function useScheduleDocumentCommit({
       bridge.setLevels(pushed.applied.levels);
       bridge.setOutline(pushed.applied.outline);
       bridge.setConnections(pushed.applied.connections);
+      bridge.setBubbles(pushed.applied.bubbles);
       bridge.setTaskSelection((current) =>
         pruneTaskSelection(
           pushed.applied!.categories,
@@ -323,6 +328,7 @@ export function useScheduleDocumentCommit({
       bridge.setLevels(snapshot.levels);
       bridge.setOutline(snapshot.outline);
       bridge.setConnections(snapshot.connections);
+      bridge.setBubbles(snapshot.bubbles);
       if (resetFileBoundView) {
         bridge.setHiddenMilestoneGroupIds([]);
         bridge.setHiddenMilestoneIds([]);
@@ -359,6 +365,7 @@ export function useScheduleDocumentCommit({
       bridge.setLevels(snapshot.levels);
       bridge.setOutline(snapshot.outline);
       bridge.setConnections(snapshot.connections);
+      bridge.setBubbles(snapshot.bubbles);
       bridge.setHiddenMilestoneGroupIds((hidden) =>
         pruneHiddenMilestoneGroupIds(hidden, snapshot.milestoneGroups),
       );
