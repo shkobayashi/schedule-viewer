@@ -141,6 +141,7 @@ export function useScheduleDocumentCommit({
         snap.outline,
         effectiveFieldDefs.length > 0 ? [...effectiveFieldDefs] : undefined,
         snap.connections,
+        snap.bubbles,
       ),
     [effectiveFieldDefs],
   );

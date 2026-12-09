@@ -239,6 +239,12 @@ export function migrateScheduleV7ToV8(data: unknown): unknown {
   return { ...data, schemaVersion: 8 };
 }
 
+/** schemaVersion 8 を 9 にする。中身は変えない。 */
+export function migrateScheduleV8ToV9(data: unknown): unknown {
+  if (!isRecord(data) || data.schemaVersion !== 8) return data;
+  return { ...data, schemaVersion: 9 };
+}
+
 export function migrateScheduleV5ToV6(data: unknown): unknown {
   if (!isRecord(data) || data.schemaVersion !== 5) return data;
   const milestones = data.milestones;

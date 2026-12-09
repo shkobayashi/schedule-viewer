@@ -10,6 +10,7 @@ import {
   type StatusRole,
 } from "./statusCatalog";
 import type { Category, Milestone, OutlineRoot } from "./types";
+import { SCHEDULE_SCHEMA_VERSION } from "./types";
 
 export {
   LAYOUT_BAR_HEIGHT,
@@ -76,7 +77,7 @@ export function computeTimelineRange(
     if (!maxDate || date > maxDate) maxDate = date;
   };
   for (const task of collectTasksFromDocument({
-    schemaVersion: 8,
+    schemaVersion: SCHEDULE_SCHEMA_VERSION,
     title: "",
     milestoneGroups: [],
     milestones: [],

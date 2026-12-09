@@ -155,5 +155,11 @@ export function normalizeScheduleDocument(
     doc.outline != null
       ? doc.outline.map((node) => normalizeOutlineNode(node))
       : doc.outline;
-  return { ...doc, categories, outline, connections: doc.connections };
+  return {
+    ...doc,
+    categories,
+    outline,
+    connections: doc.connections,
+    bubbles: doc.bubbles,
+  };
 }

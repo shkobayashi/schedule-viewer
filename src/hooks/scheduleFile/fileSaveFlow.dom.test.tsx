@@ -620,7 +620,7 @@ describe("file save flow", () => {
     expect(saves).toBe(0);
   });
 
-  it("schemaVersion 6 opens clean and save writes schemaVersion 8 without tags (FILE-01, FILE-04)", async () => {
+  it("schemaVersion 6 opens clean and save writes schemaVersion 9 without tags (FILE-01, FILE-04)", async () => {
     const v6 = smokeV6Text();
     const parsed = parseScheduleText(v6);
     if (!parsed.ok) throw new Error(parsed.message);
@@ -634,7 +634,7 @@ describe("file save flow", () => {
     fireEvent.click(screen.getByRole("button", { name: "保存" }));
     await waitFor(() => {
       const saveCall = invoke.mock.calls.find(([cmd]) => cmd === "save_schedule_file");
-      expect(saveCall?.[1]?.contents).toContain('"schemaVersion": 8');
+      expect(saveCall?.[1]?.contents).toContain('"schemaVersion": 9');
       expect(saveCall?.[1]?.contents).not.toMatch(/"tags":/);
     });
     expect(flow.commandLog).toContain("save_schedule_file");

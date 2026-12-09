@@ -5,6 +5,7 @@ import type {
   MilestoneGroup,
   ScheduleDocument,
   ScheduleFieldDef,
+  SpeechBubble,
   TaskConnection,
 } from "./types";
 import {
@@ -49,6 +50,7 @@ export function serializeScheduleDocument(
   outline?: OutlineRoot | null,
   fields?: ScheduleFieldDef[] | null,
   connections?: TaskConnection[] | null,
+  bubbles?: SpeechBubble[] | null,
 ): string {
   return documentToJsonString(
     scheduleToJson(
@@ -60,6 +62,7 @@ export function serializeScheduleDocument(
       outline,
       fields,
       connections,
+      bubbles,
     ),
   );
 }

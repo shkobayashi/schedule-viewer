@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseScheduleText } from "./scheduleFile";
 import { scheduleToJson } from "./serialize";
 import type { Category, ScheduleDocument, Task } from "./types";
+import { SCHEDULE_SCHEMA_VERSION } from "./types";
 import {
   applyTaskTodosToTask,
   progressFromTodoItems,
@@ -106,7 +107,7 @@ describe("normalizeScheduleDocument todos", () => {
   it("canonicalizes progress from todo count for outline-only tasks", () => {
     const taskId = "00000000-0000-4000-8000-000000000002";
     const doc: ScheduleDocument = {
-      schemaVersion: 8,
+      schemaVersion: SCHEDULE_SCHEMA_VERSION,
       title: "outline",
       categories: [],
       milestoneGroups: [],
