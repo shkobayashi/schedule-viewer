@@ -119,10 +119,6 @@ impl McpBridgeState {
     }
 
     pub fn forget_listener(&self, label: &str) {
-        eprintln!(
-            "[mcp-harness] h605_listener_forget: label={label} reason=destroyed ts_ms={}",
-            crate::harness_diag_log::ts_ms()
-        );
         let mut ready = self.listener_ready.lock().expect("mcp listener ready");
         ready.remove(label);
     }
@@ -526,16 +522,8 @@ fn emit_and_wait_for_screen_tool(
     );
     if !listener_ready {
         state.pending.lock().expect("mcp pending").remove(&request.id);
-        let listener_ready_labels: Vec<String> = state
-            .listener_ready
-            .lock()
-            .expect("mcp listener ready")
-            .iter()
-            .cloned()
-            .collect();
-        let webview_present = window.app_handle().get_webview_window(label).is_some();
         eprintln!(
-            "[mcp-harness] h605_bridge_wait_timeout: id={request_id} tool={request_tool} label={label} generation={generation} sequence={sequence} reason=listener_not_ready webview_present={webview_present} listener_ready_labels={listener_ready_labels:?}"
+            "[mcp-harness] h605_bridge_wait_timeout: id={request_id} tool={request_tool} label={label} generation={generation} sequence={sequence} reason=listener_not_ready"
         );
         return EmitWaitOutcome::TimedOut;
     }
@@ -869,10 +857,7 @@ pub fn mcp_screen_listener_ready(
     state: tauri::State<'_, Arc<McpBridgeState>>,
 ) {
     let label = window.label().to_string();
-    eprintln!(
-        "[mcp-harness] h605_listener_ready: label={label} ts_ms={}",
-        crate::harness_diag_log::ts_ms()
-    );
+    eprintln!("[mcp-harness] h605_listener_ready: label={label}");
     state.mark_listener_ready(&label);
 }
 

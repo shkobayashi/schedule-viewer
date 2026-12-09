@@ -19,7 +19,6 @@ import {
 } from "../../model/scheduleFilterPersistence";
 import type { ScheduleDocument } from "../../model/types";
 import { isTauri } from "../../model/scheduleFile";
-import { traceMcpHarnessDiag } from "../../model/mcpHarnessDiag";
 import { scheduleFilterWrite } from "./browserFileBridge";
 import { RECOVERY_DEBOUNCE_MS } from "./constants";
 
@@ -80,21 +79,11 @@ export function useScheduleFilterPersistence({
     if (!isTauri()) return;
     const epoch = filterEpochRef.current;
     await enqueueFilterIo(async () => {
-      if (filterEpochRef.current !== epoch) {
-        traceMcpHarnessDiag("filter_write", "action=skip reason=stale_epoch_run");
-        return;
-      }
+      if (filterEpochRef.current !== epoch) return;
       const path = filePathRef.current;
-      if (!path) {
-        traceMcpHarnessDiag("filter_write", "action=skip reason=no_path");
-        return;
-      }
+      if (!path) return;
       const view = viewOverride ?? getFilterViewState();
       if (isDefaultScheduleFilterViewState(view, pruneContext.fields)) {
-        traceMcpHarnessDiag(
-          "filter_write",
-          `action=delete_default path=${path}`,
-        );
         await deleteScheduleFilterViaTauri(path);
         return;
       }
@@ -107,16 +96,8 @@ export function useScheduleFilterPersistence({
         filterEpochRef.current !== epoch ||
         filePathRef.current !== path
       ) {
-        traceMcpHarnessDiag(
-          "filter_write",
-          `action=skip reason=stale_epoch_or_path path=${path}`,
-        );
         return;
       }
-      traceMcpHarnessDiag(
-        "filter_write",
-        `action=write path=${path} bytes=${contents.length}`,
-      );
       await writeScheduleFilterViaTauri(contents);
     });
   }, [enqueueFilterIo, filePathRef, getFilterViewState, pruneContext.fields]);
@@ -125,10 +106,6 @@ export function useScheduleFilterPersistence({
     if (!isTauri() || !filePathRef.current) return;
     const view = viewOverride ?? getFilterViewState();
     const nonDefault = !isDefaultScheduleFilterViewState(view, pruneContext.fields);
-    traceMcpHarnessDiag(
-      "filter_sync",
-      `nonDefault=${nonDefault} path=${filePathRef.current}`,
-    );
     if (nonDefault) await writeFilterNow(view);
     else await clearFilterFile();
   }, [
@@ -172,10 +149,6 @@ export function useScheduleFilterPersistence({
       let restoredView: ScheduleFilterViewState | undefined;
       try {
         const text = await readScheduleFilterViaTauri(path);
-        traceMcpHarnessDiag(
-          "filter_restore",
-          `path=${path} read=${text == null ? "none" : `len=${text.length}`}`,
-        );
         if (filePathRef.current !== path) return;
         let view: ScheduleFilterViewState;
         if (text == null || text.length === 0) {
@@ -289,10 +262,6 @@ export function useScheduleFilterPersistence({
     if (!isTauri() || !filePathRef.current) return;
     const view = getFilterViewState();
     const nonDefault = !isDefaultScheduleFilterViewState(view, pruneContext.fields);
-    traceMcpHarnessDiag(
-      "filter_flush",
-      `nonDefault=${nonDefault} path=${filePathRef.current}`,
-    );
     if (nonDefault) await writeFilterNow();
     else await clearFilterFile();
   }, [

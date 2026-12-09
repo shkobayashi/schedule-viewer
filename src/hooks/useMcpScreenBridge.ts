@@ -1,7 +1,6 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { invokeHarnessDiag } from "../model/mcpHarnessDiag";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { loadBaselineDiffsText } from "../model/baselineDiffsLoad";
 import { loadScheduleDiffText } from "../model/scheduleDiffLoad";
@@ -70,78 +69,6 @@ import {
 } from "../model/mcpScreenBridgeSnap";
 import { recordMcpOpenNewWindowDiagnostic } from "../model/mcpOpenNewWindowDiagnostic";
 
-function mcpHarnessFilteredTasksMembersSummary(
-  payload: Record<string, unknown>,
-): string {
-  const members = payload.members;
-  const len = Array.isArray(members) ? members.length : 0;
-  let tanakaName = "(none)";
-  if (Array.isArray(members)) {
-    for (const row of members) {
-      if (
-        typeof row === "object" &&
-        row !== null &&
-        "id" in row &&
-        (row as { id?: unknown }).id === "tanaka" &&
-        "name" in row
-      ) {
-        tanakaName = String((row as { name?: unknown }).name ?? "");
-        break;
-      }
-    }
-  }
-  return `tool=filtered_tasks members_len=${len} tanaka_name=${tanakaName}`;
-}
-
-function firstTaskStartInScheduleDoc(doc: ScheduleDocument): string {
-  for (const category of doc.categories ?? []) {
-    for (const group of category.groups ?? []) {
-      for (const task of group.tasks ?? []) {
-        if (task.start) {
-          return task.start;
-        }
-      }
-    }
-  }
-  return "(none)";
-}
-
-function mcpHarnessCurrentScheduleStartSummary(jsonText: string): string {
-  try {
-    const doc = JSON.parse(jsonText) as ScheduleDocument;
-    return `tool=current_schedule first_task_start=${firstTaskStartInScheduleDoc(doc)}`;
-  } catch {
-    return "tool=current_schedule parse_error";
-  }
-}
-
-function mcpHarnessReadToolReplySummary(
-  tool: string,
-  toolPayload: unknown,
-): string {
-  switch (tool) {
-    case MCP_TOOL_SCHEDULE_DIFF:
-      return "tool=schedule_diff (text payload)";
-    case MCP_TOOL_BASELINE_DIFFS:
-      return "tool=baseline_diffs (text payload)";
-    case MCP_TOOL_SELECTED_TASK: {
-      const row = toolPayload as { id?: unknown; name?: unknown } | null;
-      return `tool=selected_task id=${row?.id ?? "(none)"} name=${row?.name ?? "(none)"}`;
-    }
-    case MCP_TOOL_SELECTED_TASKS: {
-      const tasks = (toolPayload as { tasks?: unknown })?.tasks;
-      const len = Array.isArray(tasks) ? tasks.length : 0;
-      return `tool=selected_tasks count=${len}`;
-    }
-    case MCP_TOOL_FILTERED_TASKS:
-      return mcpHarnessFilteredTasksMembersSummary(
-        toolPayload as Record<string, unknown>,
-      );
-    default:
-      return `tool=${tool}`;
-  }
-}
-
 export type UseMcpScreenBridgeInput = McpScreenBridgeFilteredTasksSnap & {
     selectedTaskId: ScheduleId | null;
     selectedTaskIds: readonly ScheduleId[];
@@ -191,8 +118,6 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
       );
     }
 
-    traceMcpHarnessGui("listen", "phase=effect_mount");
-
     async function reply(
       id: string,
       generation: number,
@@ -208,7 +133,7 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
         "reply",
         `id=${id} generation=${generation} invalidate=${invalidateInProgress} isError=${isError}`,
       );
-      await invokeHarnessDiag("mcp_reply", {
+      await invoke("mcp_reply", {
         id,
         generation,
         body,
@@ -337,10 +262,6 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
         );
         return;
       }
-      traceMcpHarnessGui(
-        "reply_summary",
-        `tool=${payload.tool} ok=true text_len=${result.text.length}`,
-      );
       await reply(payload.id, payload.generation, body);
       if (payload.tool === MCP_TOOL_CLOSE_WINDOW) {
         await finishWindowDestroyAfterMcpReply();
@@ -425,10 +346,6 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
         );
         return;
       }
-      traceMcpHarnessGui(
-        "reply_summary",
-        `tool=${payload.tool} outcome=${replaceResult.outcome} diff_len=${capped.text.length}`,
-      );
       await reply(payload.id, payload.generation, body);
     }
 
@@ -461,10 +378,6 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
         case MCP_TOOL_SCHEDULE_DIFF: {
           const screenJson =
             snap.getCanonicalJson?.() ?? snap.scheduleCurrentJson;
-          traceMcpHarnessGui(
-            "reply_summary",
-            `tool=schedule_diff path=${snap.getScheduleFilePath() ?? "(none)"} screen_len=${screenJson.length}`,
-          );
           const diff = await loadScheduleDiffText(
             snap.getScheduleFilePath(),
             screenJson,
@@ -482,10 +395,6 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
           const baselineJson = snap.scheduleBaselineJson;
           const screenJson =
             snap.getCanonicalJson?.() ?? snap.scheduleCurrentJson;
-          traceMcpHarnessGui(
-            "reply_summary",
-            `tool=baseline_diffs baseline_len=${baselineJson.length} screen_len=${screenJson.length}`,
-          );
           const result = await loadBaselineDiffsText(
             snap.getScheduleFilePath(),
             baselineJson,
@@ -527,10 +436,6 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
         }
         case MCP_TOOL_CURRENT_SCHEDULE: {
           const json = snap.getCanonicalJson?.() ?? snap.scheduleCurrentJson;
-          traceMcpHarnessGui(
-            "reply_summary",
-            mcpHarnessCurrentScheduleStartSummary(json),
-          );
           const body = mcpPlainTextToolBody(json);
           if ("tooLarge" in body) {
             await reply(
@@ -556,12 +461,6 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
             mcpFilteredTasksPayloadInputFromSnap(
               snapWithLiveExplanationOverlay(snap),
               liveAnchors,
-            ),
-          );
-          traceMcpHarnessGui(
-            "reply_summary",
-            mcpHarnessFilteredTasksMembersSummary(
-              toolPayload as Record<string, unknown>,
             ),
           );
           break;
@@ -598,10 +497,6 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
         );
         return;
       }
-      traceMcpHarnessGui(
-        "reply_summary",
-        mcpHarnessReadToolReplySummary(payload.tool, toolPayload),
-      );
       await reply(payload.id, payload.generation, body);
     }
 
@@ -626,22 +521,13 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
     ).then((off) => {
       if (disposed) {
         off();
-        traceMcpHarnessGui("listen", "phase=listen_resolved_after_dispose");
         return;
       }
       unlisten = off;
-      traceMcpHarnessGui("listen", "phase=listen_resolved");
       // 受け口ができたことを待ち受けへ知らせる。待ち受けはこれを待ってから要求を送る。
-      void invokeHarnessDiag("mcp_screen_listener_ready")
-        .then(() => {
-          traceMcpHarnessGui("listen", "phase=ready_invoke_ok");
-        })
-        .catch(() => {
-          traceMcpHarnessGui("listen", "phase=ready_invoke_err");
-        });
+      void invoke("mcp_screen_listener_ready").catch(() => {});
     });
     return () => {
-      traceMcpHarnessGui("listen", "phase=effect_dispose");
       disposed = true;
       unlisten?.();
       unlistenInvalidated?.();

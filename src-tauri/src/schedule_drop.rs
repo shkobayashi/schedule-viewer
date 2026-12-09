@@ -85,10 +85,6 @@ impl ExternalDropQueue {
     pub fn pop_front(&mut self) -> Option<Vec<String>> {
         self.batches.pop_front()
     }
-
-    pub fn batch_count(&self) -> usize {
-        self.batches.len()
-    }
 }
 
 #[cfg(test)]

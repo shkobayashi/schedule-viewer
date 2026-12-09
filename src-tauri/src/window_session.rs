@@ -7,11 +7,9 @@ use std::sync::{mpsc, Mutex, OnceLock};
 use std::thread;
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
 
-use crate::harness_diag_log;
-
 use crate::{
-    read_utf8, read_utf8_limited, schedule_drop::ExternalDropQueue, write_utf8_atomic,
-    MAX_SCHEDULE_BYTES, SCHEDULE_FILE_NOT_FOUND,
+    harness_diag_log, read_utf8, read_utf8_limited, schedule_drop::ExternalDropQueue,
+    write_utf8_atomic, MAX_SCHEDULE_BYTES, SCHEDULE_FILE_NOT_FOUND,
 };
 
 const OPEN_WINDOWS_FILE: &str = "open-windows.json";
@@ -2397,31 +2395,7 @@ pub fn create_schedule_webview(
 }
 
 pub fn spawn_startup_windows(app: &AppHandle, app_data: &Path) -> Result<(), String> {
-    let path_exists = open_windows_path(app_data).is_file();
-    eprintln!(
-        "[mcp-harness] h4_open_windows_read: path_exists={path_exists} ts_ms={}",
-        harness_diag_log::ts_ms()
-    );
-    let file = match read_open_windows(app_data) {
-        Ok(file) => {
-            if path_exists {
-                eprintln!(
-                    "[mcp-harness] h4_open_windows_read: parsed_ok=true ts_ms={}",
-                    harness_diag_log::ts_ms()
-                );
-            }
-            file
-        }
-        Err(err) => {
-            if path_exists {
-                eprintln!(
-                    "[mcp-harness] h4_open_windows_read: parsed_ok=false ts_ms={}",
-                    harness_diag_log::ts_ms()
-                );
-            }
-            return Err(err);
-        }
-    };
+    let file = read_open_windows(app_data)?;
     let close_default_main = should_close_default_main_window(&file);
     let window_labels: Vec<String> = file.windows.iter().map(|e| e.label.clone()).collect();
     let live_before: Vec<String> = app.webview_windows().keys().cloned().collect();

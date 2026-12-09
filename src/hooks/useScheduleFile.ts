@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { DocumentSnapshot } from "../model/history";
 import type {
@@ -1124,14 +1123,6 @@ export function useScheduleFile({
     if (!isTauri()) return;
     let unlisten: (() => void) | undefined;
     let cancelled = false;
-    function traceCloseRequested(branch: string, preventDefault: boolean) {
-      const label = getCurrentWindow().label;
-      void invoke("mcp_harness_gui_trace", {
-        label,
-        phase: "close_requested",
-        detail: `window=${label} preventDefault=${preventDefault} branch=${branch}`,
-      }).catch(() => {});
-    }
     void getCurrentWindow()
       .onCloseRequested(async (event) => {
         let prevented = false;
@@ -1167,7 +1158,6 @@ export function useScheduleFile({
             }
             if (!filePathRef.current) {
               if (isDirtyRef.current && quitDiscardedRef.current) {
-                traceCloseRequested("no_path_quit_discard", true);
                 prevent();
                 const ok = await runWithinBudget(
                   [
@@ -1195,7 +1185,6 @@ export function useScheduleFile({
                   quitEquivalent,
                 )
               ) {
-                traceCloseRequested("no_path_dirty_prompt", true);
                 prevent();
                 setClosePromptOpen(true);
                 rejectActiveMcpWindowCloseUnregisterWait();
@@ -1225,7 +1214,6 @@ export function useScheduleFile({
               }
               return;
             }
-            traceCloseRequested("recovery", true);
             prevent();
             if (
               shouldPromptDiscardBeforeWindowClose(

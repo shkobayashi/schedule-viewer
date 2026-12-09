@@ -15,7 +15,6 @@ import {
 } from "../model/memberAppData";
 import { bumpSharedSettingsRevision } from "../model/sharedSettingsRevision";
 import { memberMapFromList } from "../model/assigneeDisplay";
-import { traceMcpHarnessDiag } from "../model/mcpHarnessDiag";
 
 export function useMemberCatalog() {
   const [settings, setSettings] = useState<AppMembersSettings>({
@@ -46,17 +45,8 @@ export function useMemberCatalog() {
       setSettings(nextSettings);
       if (nextSettings.selectedCatalogId) {
         const doc = await readMemberCatalog(nextSettings.selectedCatalogId);
-        const count = doc?.members?.length ?? 0;
-        traceMcpHarnessDiag(
-          "member_catalog",
-          `refresh catalog=${nextSettings.selectedCatalogId} members_count=${count} catalogs=${nextSettings.catalogs.length}`,
-        );
         setMembers(doc?.members ?? null);
       } else {
-        traceMcpHarnessDiag(
-          "member_catalog",
-          `refresh catalog=(none) catalogs=${nextSettings.catalogs.length}`,
-        );
         setMembers(null);
       }
       setError(clearedNoticeRef.current);

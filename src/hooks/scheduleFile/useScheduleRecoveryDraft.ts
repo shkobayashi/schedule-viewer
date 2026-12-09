@@ -62,23 +62,11 @@ export function useScheduleRecoveryDraft({
     if (!isTauri()) return;
     const epoch = recoveryEpochRef.current;
     await enqueueRecoveryIo(async () => {
-      if (recoveryEpochRef.current !== epoch) {
-        traceMcpHarnessDiag("recovery_draft", "write_skip stale_epoch");
-        return;
-      }
+      if (recoveryEpochRef.current !== epoch) return;
       const path = filePathRef.current;
-      if (!path || !isDirtyRef.current) {
-        traceMcpHarnessDiag(
-          "recovery_draft",
-          `write_skip path=${path ?? "(none)"} dirty=${isDirtyRef.current}`,
-        );
-        return;
-      }
+      if (!path || !isDirtyRef.current) return;
       const parsed = parseScheduleText(currentJsonRef.current);
-      if (!parsed.ok) {
-        traceMcpHarnessDiag("recovery_draft", `write_skip parse_err=${parsed.message}`);
-        return;
-      }
+      if (!parsed.ok) return;
       const baseline = baselineJsonRef.current;
       const documentJson = parsed.canonicalJson;
       if (
@@ -102,10 +90,6 @@ export function useScheduleRecoveryDraft({
   const syncLiveRecovery = useCallback(async () => {
     if (!isTauri() || !filePathRef.current) return;
     const action = await recoveryLiveActionViaTauri(isDirtyRef.current);
-    traceMcpHarnessDiag(
-      "recovery_sync",
-      `action=${action} dirty=${isDirtyRef.current} path=${filePathRef.current}`,
-    );
     if (action === "write") await writeRecoveryDraftNow();
     else if (action === "delete") await clearRecoveryDraft();
   }, [clearRecoveryDraft, filePathRef, isDirtyRef, writeRecoveryDraftNow]);
