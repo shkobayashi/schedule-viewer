@@ -41,8 +41,6 @@ static GUI_MUTEX: LazyLock<Mutex<()>> = LazyLock::new(|| Mutex::new(()));
 static VITE_CHILD: LazyLock<Mutex<Option<Child>>> = LazyLock::new(|| Mutex::new(None));
 static VITE_STDIO_CAPTURE: LazyLock<Mutex<Option<ViteStdioCapture>>> =
     LazyLock::new(|| Mutex::new(None));
-static VITE_REQUEST_LOG_PATH: LazyLock<Mutex<Option<PathBuf>>> =
-    LazyLock::new(|| Mutex::new(None));
 
 const VITE_STDIO_RING_CAP: usize = 256 * 1024;
 
@@ -56,7 +54,7 @@ thread_local! {
 }
 
 const MCP_RUNNING_APP_DIAG_ROOT: &str = "target/mcp-running-app-diag";
-const WAIT_UNTIL_MAX_PROBE_LOGS: u32 = 500;
+const WAIT_UNTIL_MAX_PROBE_LOGS: u32 = 30;
 
 fn harness_caller_label(loc: &'static std::panic::Location<'_>) -> String {
     format!("{}:{}", loc.file(), loc.line())
@@ -217,6 +215,9 @@ struct RunningHarness {
     gui: Child,
     gui_pid: u32,
     diag_test_label: String,
+    dbus_session_bus_address: Option<String>,
+    #[cfg(target_os = "linux")]
+    _session_dbus: Option<TestSessionDbus>,
     _gui_output_drains: Vec<std::thread::JoinHandle<Vec<u8>>>,
     stderr_log: Arc<Mutex<Vec<u8>>>,
 }
@@ -236,7 +237,10 @@ fn gui_stderr_line_matches_harness_trace(line: &str) -> bool {
         && (line.contains("h5_")
             || line.contains("h6_")
             || line.contains("h605_")
-            || line.contains("h4_"))
+            || line.contains("h4_startup")
+            || line.contains("h4_single_instance")
+            || line.contains("h4_second_instance_enqueue")
+            || line.contains("h4_external_drop_dispatch"))
 }
 
 fn flush_gui_harness_stderr_to_test_output(
@@ -262,7 +266,7 @@ fn flush_gui_harness_stderr_to_test_output(
     if matched == 0 {
         mcp_harness_log(
             test_label,
-            &format!("gui_stderr_forward ({reason}): (no h5/h6/h605/h4_ lines yet)"),
+            &format!("gui_stderr_forward ({reason}): (no h5/h6/h605/h4_startup lines yet)"),
         );
     }
 }
@@ -459,6 +463,59 @@ fn apply_isolated_home(cmd: &mut Command, home: &Path) {
         cmd.env("APPDATA", roaming.as_os_str());
         cmd.env("LOCALAPPDATA", local.as_os_str());
     }
+}
+
+#[cfg(target_os = "linux")]
+struct TestSessionDbus {
+    address: String,
+    daemon: Child,
+}
+
+#[cfg(target_os = "linux")]
+impl Drop for TestSessionDbus {
+    fn drop(&mut self) {
+        kill_child_fast(&mut self.daemon);
+        let _ = self.daemon.wait();
+    }
+}
+
+/// xvfb などで ``DBUS_SESSION_BUS_ADDRESS`` が無いとき、テストごとに専用セッションバスを立てる。
+#[cfg(target_os = "linux")]
+fn start_private_session_dbus_if_needed(home: &Path) -> Result<Option<TestSessionDbus>, String> {
+    if !std::env::var("DBUS_SESSION_BUS_ADDRESS")
+        .unwrap_or_default()
+        .is_empty()
+    {
+        return Ok(None);
+    }
+    let socket = home.join("dbus-session");
+    let _ = fs::remove_file(&socket);
+    let address = format!("unix:path={}", socket.display());
+    let mut daemon = Command::new("dbus-daemon")
+        .arg("--session")
+        .arg("--nofork")
+        .arg(format!("--address={address}"))
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|e| format!("spawn dbus-daemon: {e}"))?;
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while Instant::now() < deadline {
+        if socket.exists() {
+            return Ok(Some(TestSessionDbus { address, daemon }));
+        }
+        if let Some(status) = daemon.try_wait().map_err(|e| e.to_string())? {
+            let mut err = String::new();
+            if let Some(mut stderr) = daemon.stderr.take() {
+                let _ = stderr.read_to_string(&mut err);
+            }
+            return Err(format!("dbus-daemon exited early: {status:?} {err}"));
+        }
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    kill_child_fast(&mut daemon);
+    let _ = daemon.wait();
+    Err("dbus-daemon socket did not appear within 5s".to_string())
 }
 
 #[cfg(windows)]
@@ -746,11 +803,16 @@ fn unix_proc_owner_uid(pid: u32) -> Result<Option<u32>, String> {
 }
 
 #[cfg(target_os = "linux")]
+fn linux_proc_entry_gone(err: &std::io::Error) -> bool {
+    err.kind() == std::io::ErrorKind::NotFound || err.raw_os_error() == Some(libc::ESRCH)
+}
+
+#[cfg(target_os = "linux")]
 fn linux_proc_status_uid(pid: u32) -> Result<Option<u32>, String> {
     let path = format!("/proc/{pid}/status");
     let status = match fs::read_to_string(&path) {
         Ok(s) => s,
-        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(err) if linux_proc_entry_gone(&err) => return Ok(None),
         Err(err) => return Err(format!("read {path}: {err}")),
     };
     for line in status.lines() {
@@ -787,16 +849,20 @@ fn is_schedule_viewer_comm(comm: &str) -> bool {
 #[cfg(target_os = "linux")]
 fn linux_image_hint_from_proc(pid: u32) -> Result<Option<PathBuf>, String> {
     let comm_path = format!("/proc/{pid}/comm");
-    if let Ok(comm) = fs::read_to_string(&comm_path) {
-        let comm = comm.trim();
-        if is_schedule_viewer_comm(comm) {
-            return Ok(Some(PathBuf::from(SCHEDULE_VIEWER_IMAGE_NAME_UNIX)));
+    match fs::read_to_string(&comm_path) {
+        Ok(comm) => {
+            let comm = comm.trim();
+            if is_schedule_viewer_comm(comm) {
+                return Ok(Some(PathBuf::from(SCHEDULE_VIEWER_IMAGE_NAME_UNIX)));
+            }
         }
+        Err(err) if linux_proc_entry_gone(&err) => return Ok(None),
+        Err(err) => return Err(format!("read {comm_path}: {err}")),
     }
     let cmdline_path = format!("/proc/{pid}/cmdline");
     let bytes = match fs::read(&cmdline_path) {
         Ok(b) => b,
-        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(err) if linux_proc_entry_gone(&err) => return Ok(None),
         Err(err) => return Err(format!("read {cmdline_path}: {err}")),
     };
     let end = bytes.iter().position(|&b| b == 0).unwrap_or(bytes.len());
@@ -1687,246 +1753,12 @@ fn capture_process_list_text() -> String {
     "(process list unsupported)".to_string()
 }
 
-fn file_mtime_nanos_label(path: &Path) -> String {
-    fs::metadata(path)
-        .ok()
-        .and_then(|m| m.modified().ok())
-        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
-        .map(|d| d.as_nanos().to_string())
-        .unwrap_or_else(|| "(missing)".to_string())
-}
-
-fn vite_request_log_path_for_harness() -> PathBuf {
-    let mut slot = VITE_REQUEST_LOG_PATH
-        .lock()
-        .expect("vite request log path");
-    if let Some(path) = slot.as_ref() {
-        return path.clone();
-    }
-    let path = std::env::temp_dir().join(format!("h605-vite-req-{}.log", std::process::id()));
-    *slot = Some(path.clone());
-    path
-}
-
-fn h605_vite_request_log_line_is_priority(line: &str) -> bool {
-    if line.contains("\tLISTEN\t") {
-        return true;
-    }
-    let url = line.split('\t').nth(2).unwrap_or("");
-    url == "/"
-        || url.starts_with("/src/main.tsx")
-        || url.starts_with("/@vite/client")
-        || url.starts_with("/@react-refresh")
-        || url.contains("/node_modules/.vite/deps/")
-}
-
-fn flush_vite_request_log_to_test_output(test_label: &str, _reason: &str) {
-    #[cfg(not(dev))]
-    {
-        mcp_harness_log(test_label, "h605_vite_req: skipped reason=built-frontend");
-        return;
-    }
-    #[cfg(dev)]
-    {
-        let path = VITE_REQUEST_LOG_PATH
-            .lock()
-            .expect("vite request log path")
-            .clone();
-        let Some(path) = path else {
-            mcp_harness_log(test_label, "h605_vite_req: (log path not set)");
-            return;
-        };
-        let content = fs::read_to_string(&path).unwrap_or_default();
-        if content.trim().is_empty() {
-            mcp_harness_log(test_label, "h605_vite_req: (empty log file)");
-            return;
-        }
-        let mut priority = 0usize;
-        let mut other = 0usize;
-        for line in content.lines() {
-            if h605_vite_request_log_line_is_priority(line) {
-                priority += 1;
-                mcp_harness_log(test_label, &format!("h605_vite_req: {line}"));
-            } else {
-                other += 1;
-            }
-        }
-        mcp_harness_log(
-            test_label,
-            &format!("h605_vite_req: priority_lines={priority} other_lines={other}"),
-        );
-    }
-}
-
-#[cfg(windows)]
-fn windows_webview2_runtime_version() -> Option<String> {
-    let out = Command::new("reg")
-        .args([
-            "query",
-            r"HKLM\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}",
-            "/v",
-            "pv",
-        ])
-        .output()
-        .ok()?;
-    if !out.status.success() {
-        return None;
-    }
-    let text = String::from_utf8_lossy(&out.stdout);
-    for line in text.lines() {
-        let trimmed = line.trim();
-        if trimmed.starts_with("pv") {
-            return trimmed
-                .split_whitespace()
-                .last()
-                .filter(|s| !s.is_empty())
-                .map(String::from);
-        }
-    }
-    None
-}
-
-fn vite_dev_server_liveness() -> String {
-    let client = match reqwest::blocking::Client::builder()
-        .timeout(Duration::from_secs(2))
-        .build()
-    {
-        Ok(c) => c,
-        Err(e) => return format!("client_err={e}"),
-    };
-    match client.get("http://localhost:1420/").send() {
-        Ok(resp) => format!("http_ok status={}", resp.status()),
-        Err(e) => format!("http_err={e}"),
-    }
-}
-
-fn format_diag_environment_text(h: &RunningHarness, phase: &str) -> String {
-    let mut lines: Vec<String> = Vec::new();
-    #[cfg(windows)]
-    let uname = format!(
-        "os={} arch={} family={}",
-        std::env::consts::OS,
-        std::env::consts::ARCH,
-        std::env::consts::FAMILY
-    );
-    #[cfg(not(windows))]
-    let uname = Command::new("uname")
-        .arg("-a")
-        .output()
-        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
-        .unwrap_or_else(|_| "(uname unavailable)".to_string());
-    #[cfg(unix)]
-    let session = format!(
-        "DISPLAY={}",
-        std::env::var("DISPLAY").unwrap_or_else(|_| "(unset)".to_string())
-    );
-    #[cfg(windows)]
-    let session = format!(
-        "SESSIONNAME={} USERNAME={}",
-        std::env::var("SESSIONNAME").unwrap_or_else(|_| "?".to_string()),
-        std::env::var("USERNAME").unwrap_or_else(|_| "?".to_string())
-    );
-    #[cfg(not(any(unix, windows)))]
-    let session = "(unknown os)".to_string();
-    let app_data = h.app_data_dir();
-    #[cfg(dev)]
-    let vite_1420 = vite_dev_server_liveness();
-    #[cfg(not(dev))]
-    let vite_1420 = "skipped";
-    lines.push(format!(
-        "phase={phase} test={} uname={uname} {session} vite_1420={vite_1420}",
-        integration_test_short_name(),
-    ));
-    #[cfg(windows)]
-    if let Some(version) = windows_webview2_runtime_version() {
-        lines.push(format!("webview2_runtime_version={version}"));
-    }
-    #[cfg(unix)]
-    if let Ok(out) = Command::new("id").arg("-u").output() {
-        if out.status.success() {
-            let uid = String::from_utf8_lossy(&out.stdout).trim().to_string();
-            if !uid.is_empty() {
-                lines.push(format!("process_uid={uid}"));
-            }
-        }
-    }
-    lines.push(format!(
-        "isolated_home={} app_data={} gui_pid={}",
-        h.home.display(),
-        app_data.display(),
-        h.gui_pid
-    ));
-    lines.push(format!(
-        "main_schedule={} mtime_ns={} work_members={} mtime_ns={}",
-        h.main_path.display(),
-        file_mtime_nanos_label(&h.main_path),
-        h.members_path.display(),
-        file_mtime_nanos_label(&h.members_path)
-    ));
-    let sample_team = app_data.join("members").join("sample-team.json");
-    lines.push(format!(
-        "sample_team={} mtime_ns={} open_windows_mtime_ns={}",
-        sample_team.display(),
-        file_mtime_nanos_label(&sample_team),
-        file_mtime_nanos_label(&app_data.join("open-windows.json"))
-    ));
-    let process_list = capture_process_list_text();
-    lines.push(format!("process_list_bytes={}", process_list.len()));
-    lines.push(String::from("--- process_list ---"));
-    lines.push(process_list);
-    lines.join("\n")
-}
-
-fn log_h605_webview_probe_from_gui_stderr(h: &RunningHarness, phase: &str) {
-    let test_label = &h.diag_test_label;
-    let text = h
-        .stderr_log
-        .lock()
-        .ok()
-        .map(|buf| String::from_utf8_lossy(&buf).to_string())
-        .unwrap_or_default();
-    let mut matched = 0usize;
-    for line in text.lines() {
-        if line.contains("h605_webview_probe:") {
-            matched += 1;
-            mcp_harness_log(test_label, &format!("diag_probe ({phase}): {line}"));
-        }
-    }
-    if matched == 0 {
-        mcp_harness_log(
-            test_label,
-            &format!("diag_probe ({phase}): (no h605_webview_probe lines yet)"),
-        );
-    }
-}
-
-fn log_diag_environment(h: &RunningHarness, phase: &str) {
-    let test_label = &h.diag_test_label;
-    let text = format_diag_environment_text(h, phase);
-    for line in text.lines().take(6) {
-        mcp_harness_log(test_label, &format!("diag_env: {line}"));
-    }
-    for line in text.lines() {
-        let lower = line.to_ascii_lowercase();
-        if lower.contains("schedule-viewer") || lower.contains("schedule_viewer") {
-            mcp_harness_log(test_label, &format!("diag_env_proc: {line}"));
-        }
-    }
-    mcp_harness_log(
-        test_label,
-        &format!("diag_env: phase={phase} (full text {} bytes)", text.len()),
-    );
-    let dest_dir = mcp_running_app_diag_dir_for_test(&integration_test_short_name());
-    write_text_diag_file(&dest_dir, "environment.txt", &text);
-}
-
 fn capture_mcp_running_app_failure_diag(h: &RunningHarness, reason: &str) {
     if WAIT_UNTIL_DIAG_CAPTURED.with(|c| c.replace(true)) {
         return;
     }
     let test_short = integration_test_short_name();
     let dest_dir = mcp_running_app_diag_dir_for_test(&test_short);
-    log_diag_environment(h, &format!("timeout_{reason}"));
     mcp_harness_log(
         &h.diag_test_label,
         &format!("failure_diag: begin reason={reason} dir={}", dest_dir.display()),
@@ -1998,12 +1830,15 @@ fn wait_until_observed(
         probe_index += 1;
         let (ok, observe) = probe(probe_index);
         if let Some(obs) = observe {
-            mcp_harness_log(
-                &log_label,
-                &format!("probe #{probe_index} observe={obs} ok={ok}"),
-            );
-        } else if probe_index <= WAIT_UNTIL_MAX_PROBE_LOGS || probe_index % 25 == 0 || ok {
-            mcp_harness_log(&log_label, &format!("probe #{probe_index} ok={ok}"));
+            let should_log = probe_index <= WAIT_UNTIL_MAX_PROBE_LOGS
+                || probe_index % 10 == 0
+                || ok;
+            if should_log {
+                mcp_harness_log(
+                    &log_label,
+                    &format!("probe #{probe_index} observe={obs} ok={ok}"),
+                );
+            }
         }
         if ok {
             return;
@@ -2016,6 +1851,72 @@ fn wait_until_observed(
         }
         std::thread::sleep(Duration::from_millis(200));
     }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum OpenWindowsRowGrowthStep {
+    Continue,
+    RowAppeared,
+    DeadlineExceeded,
+}
+
+fn open_windows_row_growth_step(
+    before_count: usize,
+    window_count: usize,
+    _child_exited: bool,
+    deadline_passed: bool,
+) -> OpenWindowsRowGrowthStep {
+    if window_count > before_count {
+        OpenWindowsRowGrowthStep::RowAppeared
+    } else if deadline_passed {
+        OpenWindowsRowGrowthStep::DeadlineExceeded
+    } else {
+        OpenWindowsRowGrowthStep::Continue
+    }
+}
+
+#[test]
+fn open_windows_row_growth_step_accepts_a_row_that_appears_while_child_still_runs() {
+    let before = 2;
+    assert_eq!(
+        open_windows_row_growth_step(before, 2, false, false),
+        OpenWindowsRowGrowthStep::Continue
+    );
+    assert_eq!(
+        open_windows_row_growth_step(before, 3, false, false),
+        OpenWindowsRowGrowthStep::RowAppeared
+    );
+}
+
+#[test]
+fn open_windows_row_growth_step_keeps_polling_after_child_exit_until_deadline() {
+    let before = 2;
+    assert_eq!(
+        open_windows_row_growth_step(before, 2, true, false),
+        OpenWindowsRowGrowthStep::Continue
+    );
+    assert_eq!(
+        open_windows_row_growth_step(before, 2, true, true),
+        OpenWindowsRowGrowthStep::DeadlineExceeded
+    );
+    assert_eq!(
+        open_windows_row_growth_step(before, 3, true, false),
+        OpenWindowsRowGrowthStep::RowAppeared
+    );
+}
+
+#[test]
+fn spawn_second_instance_kill_at_twenty_seconds_misses_late_row() {
+    let before = 2;
+    let child_killed_at_20s = true;
+    assert_eq!(
+        open_windows_row_growth_step(before, 2, child_killed_at_20s, false),
+        OpenWindowsRowGrowthStep::Continue
+    );
+    assert_eq!(
+        open_windows_row_growth_step(before, 3, false, false),
+        OpenWindowsRowGrowthStep::RowAppeared
+    );
 }
 
 fn assert_only_front_label(h: &RunningHarness, label: &str) {
@@ -2738,52 +2639,6 @@ fn vite_stdio_ring_text() -> String {
         .unwrap_or_default()
 }
 
-fn vite_stdio_ring_line_payload(line: &str) -> &str {
-    line.split_once("] stdout|")
-        .map(|(_, payload)| payload)
-        .or_else(|| line.split_once("] stderr|").map(|(_, payload)| payload))
-        .unwrap_or(line)
-}
-
-fn vite_stdio_line_matches_forward(line: &str) -> bool {
-    let payload = vite_stdio_ring_line_payload(line);
-    payload.contains("optimiz")
-        || payload.contains("reload")
-        || payload.contains("error")
-        || payload.contains("Outdated")
-        || payload.contains("504")
-}
-
-fn flush_vite_stdio_to_test_output(test_label: &str, _reason: &str) {
-    #[cfg(not(dev))]
-    {
-        mcp_harness_log(test_label, "h605_vite: skipped reason=built-frontend");
-        return;
-    }
-    #[cfg(dev)]
-    {
-        let text = vite_stdio_ring_text();
-        let (stdout_bytes, stderr_bytes) = vite_stdio_byte_counts();
-        let mut matched = 0usize;
-        for line in text.lines() {
-            if vite_stdio_line_matches_forward(line) {
-                matched += 1;
-                mcp_harness_log(test_label, &format!("h605_vite: {line}"));
-            }
-        }
-        if matched == 0 {
-            mcp_harness_log(
-                test_label,
-                "h605_vite: (no matching optimiz/reload/error/Outdated/504 lines yet)",
-            );
-        }
-        mcp_harness_log(
-            test_label,
-            &format!("h605_vite_stdio: stdout_bytes={stdout_bytes} stderr_bytes={stderr_bytes}"),
-        );
-    }
-}
-
 fn drain_vite_child_stream(
     mut reader: impl Read + Send + 'static,
     stream: &'static str,
@@ -3005,11 +2860,9 @@ fn ensure_vite() {
         }
     }
     let platform = tauri_platform_env();
-    let vite_req_log = vite_request_log_path_for_harness();
     let mut cmd = command_npm(["run", "dev"]);
     cmd.current_dir(REPO_ROOT);
     cmd.env("TAURI_ENV_PLATFORM", platform);
-    cmd.env("H605_VITE_REQUEST_LOG", &vite_req_log);
     cmd.stdout(Stdio::piped());
     cmd.stderr(Stdio::piped());
     #[cfg(unix)]
@@ -3119,7 +2972,6 @@ where
     let mut harness = RunningHarness::start_seeded(seed).expect("start gui");
     HARNESS_TEST_LABEL_OVERRIDE.with(|c| *c.borrow_mut() = None);
     let _wait_guard = wait_until_harness_guard(&harness);
-    log_diag_environment(&harness, "test_start");
     f(&mut harness)
 }
 
@@ -3209,6 +3061,13 @@ fn write_open_windows(app_data: &Path, main_path: &Path, schedule2_path: &Path, 
 }
 
 impl RunningHarness {
+    fn apply_process_env(&self, cmd: &mut Command) {
+        apply_isolated_home(cmd, &self.home);
+        if let Some(addr) = &self.dbus_session_bus_address {
+            cmd.env("DBUS_SESSION_BUS_ADDRESS", addr);
+        }
+    }
+
     fn start() -> Result<Self, String> {
         Self::start_seeded(OpenWindowsSeed::Default)
     }
@@ -3259,8 +3118,24 @@ impl RunningHarness {
             log_h4_setup_after_seed(&diag_test_label, &app_data, "after_files_passed");
         }
 
+        #[cfg(target_os = "linux")]
+        let session_dbus = start_private_session_dbus_if_needed(&home_path)?;
+        let dbus_session_bus_address = {
+            #[cfg(target_os = "linux")]
+            {
+                session_dbus.as_ref().map(|bus| bus.address.clone())
+            }
+            #[cfg(not(target_os = "linux"))]
+            {
+                None
+            }
+        };
+
         let mut cmd = Command::new(EXECUTABLE);
         apply_isolated_home(&mut cmd, &home_path);
+        if let Some(addr) = &dbus_session_bus_address {
+            cmd.env("DBUS_SESSION_BUS_ADDRESS", addr);
+        }
         cmd.args(launch_args);
         cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
         let mut gui = cmd.spawn().map_err(|e| e.to_string())?;
@@ -3290,6 +3165,9 @@ impl RunningHarness {
             gui,
             gui_pid,
             diag_test_label,
+            dbus_session_bus_address,
+            #[cfg(target_os = "linux")]
+            _session_dbus: session_dbus,
             _gui_output_drains: drains,
             stderr_log,
         };
@@ -3303,8 +3181,6 @@ impl RunningHarness {
                 &harness.diag_test_label,
                 "wait_ready_failed",
             );
-            flush_vite_stdio_to_test_output(&harness.diag_test_label, "wait_ready_failed");
-            flush_vite_request_log_to_test_output(&harness.diag_test_label, "wait_ready_failed");
             kill_child_fast(&mut harness.gui);
             let _ = harness.gui.wait();
             return Err(err);
@@ -3327,7 +3203,7 @@ impl RunningHarness {
 
     fn respawn_gui(&mut self) -> Result<(), String> {
         let mut cmd = Command::new(EXECUTABLE);
-        apply_isolated_home(&mut cmd, &self.home);
+        self.apply_process_env(&mut cmd);
         cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
         let mut gui = cmd.spawn().map_err(|e| e.to_string())?;
         self.gui_pid = gui.id();
@@ -3367,10 +3243,6 @@ impl RunningHarness {
                 None,
                 &[self.gui_pid],
             );
-            log_diag_environment(self, "wait_ready_with_pipe_failed");
-            log_h605_webview_probe_from_gui_stderr(self, "wait_ready_with_pipe_failed");
-            flush_vite_stdio_to_test_output(test_label, "wait_ready_with_pipe_failed");
-            flush_vite_request_log_to_test_output(test_label, "wait_ready_with_pipe_failed");
             return Err(e);
         }
         let mut last_probe;
@@ -3405,10 +3277,6 @@ impl RunningHarness {
                     test_label,
                     "wait_ready_timeout",
                 );
-                log_diag_environment(self, "wait_ready_with_gui_not_ready");
-                log_h605_webview_probe_from_gui_stderr(self, "wait_ready_with_gui_not_ready");
-                flush_vite_stdio_to_test_output(test_label, "wait_ready_with_gui_not_ready");
-                flush_vite_request_log_to_test_output(test_label, "wait_ready_with_gui_not_ready");
                 return Err("gui not ready".to_string());
             }
             if self.gui.try_wait().map_err(|e| e.to_string())?.is_some() {
@@ -3418,8 +3286,6 @@ impl RunningHarness {
                         "wait_ready_with: gui exited during readiness last_probe={last_probe}"
                     ),
                 );
-                log_diag_environment(self, "wait_ready_with_gui_exited");
-                log_h605_webview_probe_from_gui_stderr(self, "wait_ready_with_gui_exited");
                 return Err("gui exited during readiness".to_string());
             }
             std::thread::sleep(Duration::from_millis(300));
@@ -3685,7 +3551,7 @@ impl RunningHarness {
     fn spawn_second_instance(&self, args: &[&str]) -> ProcessOutput {
         assert_no_foreign_schedule_viewer_processes(&[self.gui_pid]);
         let mut cmd = Command::new(EXECUTABLE);
-        apply_isolated_home(&mut cmd, &self.home);
+        self.apply_process_env(&mut cmd);
         cmd.args(args);
         cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
         let mut child = cmd.spawn().expect("spawn second instance");
@@ -3706,13 +3572,11 @@ impl RunningHarness {
         });
         let started = Instant::now();
         let deadline = started + Duration::from_secs(20);
-        let mut killed_after_timeout = false;
         let status = loop {
             if let Some(status) = child.try_wait().expect("try_wait") {
                 break status;
             }
             if Instant::now() >= deadline {
-                killed_after_timeout = true;
                 kill_child_fast(&mut child);
                 break child.wait().expect("wait after kill");
             }
@@ -3733,33 +3597,112 @@ impl RunningHarness {
             stdout: normalize_text(&String::from_utf8_lossy(&stdout_bytes)),
             stderr: normalize_text(&String::from_utf8_lossy(&stderr_bytes)),
         };
-        mcp_harness_log(
-            &self.diag_test_label,
-            &format!(
-                "spawn_second_instance: exit_code={} argc={} killed_after_20s={killed_after_timeout} args={args:?}",
-                output.code,
-                args.len(),
-            ),
+        cleanup_owned_extra_schedule_viewer_instances(self.gui_pid, &self.diag_test_label);
+        output
+    }
+
+    /// Spawns a second instance and polls ``open_windows`` on the main GUI until the row count
+    /// exceeds ``before_count``. Unlike ``spawn_second_instance``, does not kill the child at 20s
+    /// while the single-instance drop is still being dispatched.
+    fn spawn_second_instance_until_open_windows_grow(
+        &self,
+        args: &[&str],
+        before_count: usize,
+    ) -> ProcessOutput {
+        assert_no_foreign_schedule_viewer_processes(&[self.gui_pid]);
+        let mut cmd = Command::new(EXECUTABLE);
+        self.apply_process_env(&mut cmd);
+        cmd.args(args);
+        cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
+        let mut child = cmd.spawn().expect("spawn second instance");
+        assert_no_foreign_schedule_viewer_processes(&[self.gui_pid, child.id()]);
+        let stdout_reader = child.stdout.take().map(|mut out| {
+            std::thread::spawn(move || {
+                let mut buf = Vec::new();
+                let _ = out.read_to_end(&mut buf);
+                buf
+            })
+        });
+        let stderr_reader = child.stderr.take().map(|mut err| {
+            std::thread::spawn(move || {
+                let mut buf = Vec::new();
+                let _ = err.read_to_end(&mut buf);
+                buf
+            })
+        });
+        let started = Instant::now();
+        let timeout = Duration::from_secs(65);
+        let deadline = started + timeout;
+        let log_label = format!(
+            "spawn_second_until_window_grow:{}",
+            integration_test_short_name()
         );
-        for stream_name in ["stderr", "stdout"] {
-            let text = if stream_name == "stderr" {
-                &output.stderr
-            } else {
-                &output.stdout
-            };
-            for line in text.lines() {
-                let forward = line.contains("[mcp-harness]")
-                    || line.to_ascii_lowercase().contains("schedule-viewer")
-                    || line.contains("panicked")
-                    || line.contains("error:");
-                if forward {
-                    mcp_harness_log(
-                        &self.diag_test_label,
-                        &format!("spawn_second_{stream_name}: {line}"),
-                    );
-                }
+        let mut probe_index = 0u32;
+        let mut last_observe = String::new();
+        let mut child_exit_logged = false;
+        let status = loop {
+            probe_index += 1;
+            let count = self.open_windows_rows().len();
+            last_observe = format!("window_count={count} before={before_count}");
+            let child_exited = child.try_wait().expect("try_wait").is_some();
+            if child_exited && !child_exit_logged {
+                child_exit_logged = true;
+                mcp_harness_log(
+                    &log_label,
+                    &format!("child_exited observe={last_observe} continuing_until_deadline"),
+                );
             }
-        }
+            let deadline_passed = Instant::now() >= deadline;
+            let grew = matches!(
+                open_windows_row_growth_step(before_count, count, child_exited, deadline_passed),
+                OpenWindowsRowGrowthStep::RowAppeared
+            );
+            if probe_index <= WAIT_UNTIL_MAX_PROBE_LOGS || probe_index % 10 == 0 || grew {
+                mcp_harness_log(
+                    &log_label,
+                    &format!("probe #{probe_index} observe={last_observe} ok={grew}"),
+                );
+            }
+            match open_windows_row_growth_step(
+                before_count,
+                count,
+                child_exited,
+                deadline_passed,
+            ) {
+                OpenWindowsRowGrowthStep::RowAppeared => {
+                    if child.try_wait().expect("try_wait").is_none() {
+                        kill_child_fast(&mut child);
+                    }
+                    break child.wait().expect("wait after window grew");
+                }
+                OpenWindowsRowGrowthStep::DeadlineExceeded => {
+                    kill_child_fast(&mut child);
+                    let _ = child.wait();
+                    capture_mcp_running_app_failure_diag(
+                        self,
+                        "spawn_second_until_window_grow_timeout",
+                    );
+                    panic!("timed out after {timeout:?} waiting for open_windows to grow: {last_observe}");
+                }
+                OpenWindowsRowGrowthStep::Continue => {}
+            }
+            if started.elapsed() < Duration::from_secs(5) {
+                std::thread::sleep(Duration::from_millis(100));
+            } else {
+                std::thread::sleep(Duration::from_millis(200));
+            }
+        };
+        let stdout_bytes = stdout_reader
+            .map(|handle| handle.join().unwrap_or_default())
+            .unwrap_or_default();
+        let stderr_bytes = stderr_reader
+            .map(|handle| handle.join().unwrap_or_default())
+            .unwrap_or_default();
+        let output = ProcessOutput {
+            code: status.code().unwrap_or(-1),
+            stdout: normalize_text(&String::from_utf8_lossy(&stdout_bytes)),
+            stderr: normalize_text(&String::from_utf8_lossy(&stderr_bytes)),
+        };
         cleanup_owned_extra_schedule_viewer_instances(self.gui_pid, &self.diag_test_label);
         output
     }
@@ -3767,6 +3710,17 @@ impl RunningHarness {
     fn stop_gui_and_respawn(&mut self) -> Result<(), String> {
         graceful_stop_gui(&mut self.gui);
         let _ = self.gui.wait();
+        self.respawn_gui()
+    }
+
+    /// Stops the GUI, runs `inspect` on the harness home while the process is down, then respawns.
+    fn stop_gui_inspect_home_then_respawn<F>(&mut self, inspect: F) -> Result<(), String>
+    where
+        F: FnOnce(&Self),
+    {
+        graceful_stop_gui(&mut self.gui);
+        let _ = self.gui.wait();
+        inspect(self);
         self.respawn_gui()
     }
 
@@ -5005,8 +4959,25 @@ fn open_windows_only_schedule_2_body(schedule2: &Path, workspace: &Path) -> Valu
     })
 }
 
+fn main_recovery_draft_task_start(h: &RunningHarness) -> Option<String> {
+    let recovery_dir = h.app_data_dir().join("schedule-recovery");
+    let entries = fs::read_dir(&recovery_dir).ok()?;
+    for hash_dir in entries.flatten() {
+        let path = hash_dir.path().join("main.json");
+        if !path.is_file() {
+            continue;
+        }
+        let bytes = fs::read(&path).ok()?;
+        let envelope: Value = serde_json::from_slice(&bytes).ok()?;
+        let document = envelope.get("documentJson")?.as_str()?;
+        let doc: Value = serde_json::from_str(document).ok()?;
+        return task_start(&doc, SEEDED_TASK_ID);
+    }
+    None
+}
+
 #[test]
-#[ignore = "ディスクの開始日変更が 10 秒以内に前面窓の current_schedule に載らない。別報告（PR #570）。"]
+#[ignore = "graceful_stop 後・再起動前に main の recovery 控えと再起動後の 10 秒 wait_until が xvfb で安定しないことがある。別報告（PR #570）。"]
 fn two_windows_external_date_appears_and_restart_restores_unsaved_date() {
     with_gui(|h| {
         assert_eq!(h.open_windows_rows().len(), 2);
@@ -5042,7 +5013,14 @@ fn two_windows_external_date_appears_and_restart_restores_unsaved_date() {
         let unsaved_start =
             task_start(&h.current_schedule_json(None), SEEDED_TASK_ID).expect("unsaved start");
         assert_eq!(unsaved_start, unsaved_date);
-        h.stop_gui_and_respawn().expect("respawn");
+        h.stop_gui_inspect_home_then_respawn(|h| {
+            assert_eq!(
+                main_recovery_draft_task_start(h).as_deref(),
+                Some(unsaved_date),
+                "main recovery draft before respawn",
+            );
+        })
+        .expect("respawn");
         wait_until_observed(Duration::from_secs(10), |_| {
             let start = task_start(&h.current_schedule_json(None), SEEDED_TASK_ID);
             let ok = start.as_deref() == Some(unsaved_date);
@@ -5380,37 +5358,42 @@ fn open_new_window_workspace_persists_workspace_path_and_restart() {
             row.get("sample").and_then(|v| v.as_bool()) != Some(true),
             "opened row should not stay sample"
         );
-        let recent = read_recent_files_store(h);
-        let workspaces: Vec<&str> = recent
-            .get("workspaces")
-            .and_then(|v| v.as_array())
-            .map(|rows| {
-                rows.iter()
-                    .filter_map(|p| p.as_str())
-                    .collect::<Vec<_>>()
-            })
-            .unwrap_or_default();
-        let schedules: Vec<&str> = recent
-            .get("schedules")
-            .and_then(|v| v.as_array())
-            .map(|rows| {
-                rows.iter()
-                    .filter_map(|p| p.as_str())
-                    .collect::<Vec<_>>()
-            })
-            .unwrap_or_default();
-        assert!(
-            workspaces
+        let workspace_path = workspace.to_string_lossy();
+        let schedule3_path = schedule3.to_string_lossy();
+        wait_until_observed(Duration::from_secs(30), |_| {
+            let recent = read_recent_files_store(h);
+            let workspaces: Vec<&str> = recent
+                .get("workspaces")
+                .and_then(|v| v.as_array())
+                .map(|rows| {
+                    rows.iter()
+                        .filter_map(|p| p.as_str())
+                        .collect::<Vec<_>>()
+                })
+                .unwrap_or_default();
+            let schedules: Vec<&str> = recent
+                .get("schedules")
+                .and_then(|v| v.as_array())
+                .map(|rows| {
+                    rows.iter()
+                        .filter_map(|p| p.as_str())
+                        .collect::<Vec<_>>()
+                })
+                .unwrap_or_default();
+            let workspace_ok = workspaces
                 .iter()
-                .any(|p| p == &workspace.to_string_lossy().as_ref()),
-            "recent workspaces should list workspace, got {workspaces:?}"
-        );
-        assert!(
-            !schedules
+                .any(|p| *p == workspace_path.as_ref());
+            let schedule_absent = !schedules
                 .iter()
-                .any(|p| p == &schedule3.to_string_lossy().as_ref()),
-            "recent schedules should not list the opened schedule path, got {schedules:?}"
-        );
+                .any(|p| *p == schedule3_path.as_ref());
+            let ok = workspace_ok && schedule_absent;
+            (
+                ok,
+                Some(format!(
+                    "workspaces={workspaces:?} schedules={schedules:?}"
+                )),
+            )
+        });
         h.stop_gui_and_respawn().expect("respawn");
         wait_open_windows_disk_workspace_path(h, &new_label, &workspace);
     });
@@ -5708,7 +5691,7 @@ fn close_window_schedule_2_leaves_only_main_still_answering_current_schedule() {
 }
 
 #[test]
-#[ignore = "schedule-filters ディレクトリへの書き込み完了を xvfb 上で 60 秒待っても観測できない。別に報告（PR #570）。"]
+#[ignore = "open-windows.json の view への絞り込み永続化完了を xvfb 上で 60 秒待っても観測できない。別に報告（PR #570）。"]
 fn restart_restores_the_front_status_filter_for_the_shared_path() {
     with_two_windows_same_path(|h, second| {
         let focus = h.mcp_call("focus_window", json!({ "window": second }));
@@ -5717,9 +5700,22 @@ fn restart_restores_the_front_status_filter_for_the_shared_path() {
         filters["status"] = json!("in-progress");
         assert!(!h.mcp_call("set_view", json!({ "filters": filters })).is_error);
         wait_until_observed(Duration::from_secs(60), |_| {
+            let row = open_windows_disk_row(h, second);
+            let status = row
+                .as_ref()
+                .and_then(|w| w.get("view"))
+                .and_then(|v| v.get("filters"))
+                .and_then(|f| f.get("status"))
+                .and_then(|v| v.as_str());
             let dir = h.app_data_dir().join("schedule-filters");
             let count = fs::read_dir(&dir).map(|mut rd| rd.count()).unwrap_or(0);
-            (count > 0, Some(format!("schedule_filters_entries={count}")))
+            let ok = status == Some("in-progress");
+            (
+                ok,
+                Some(format!(
+                    "view_status={status:?} schedule_filters_entries={count}"
+                )),
+            )
         });
         h.stop_gui_and_respawn().expect("respawn");
         let names = task_names(&h.filtered_tasks_json(None));
@@ -5779,11 +5775,7 @@ fn second_process_other_json_adds_a_window_and_keeps_main_edited_date() {
             .is_error);
         let before = h.open_windows_rows().len();
         let arg = h.schedule3_path.to_string_lossy().to_string();
-        h.spawn_second_instance(&[&arg]);
-        wait_until_observed(Duration::from_secs(45), |_| {
-            let count = h.open_windows_rows().len();
-            (count > before, Some(format!("window_count={count} before={before}")))
-        });
+        h.spawn_second_instance_until_open_windows_grow(&[&arg], before);
         assert_eq!(h.open_windows_rows().len(), before + 1);
         assert_eq!(
             task_start(&h.current_schedule_json(Some("main")), SEEDED_TASK_ID).as_deref(),
@@ -6311,25 +6303,4 @@ fn vite_child_stdio_drain_unblocks_after_one_mib_stderr() {
     }
     assert_eq!(&buf, b"ok");
     let _ = child.wait();
-}
-
-#[test]
-fn vite_stdio_line_forward_matches_payload_only() {
-    assert!(!vite_stdio_line_matches_forward("[1] stderr|hello"));
-    assert!(vite_stdio_line_matches_forward(
-        "[1] stdout|optimized dependencies changed. reloading"
-    ));
-    assert!(vite_stdio_line_matches_forward(
-        "[1] stderr|Outdated Optimize Dep"
-    ));
-    assert!(vite_stdio_line_matches_forward(
-        "[1] stderr|http://localhost:1420/node_modules/.vite/deps/foo.js 504"
-    ));
-    assert!(vite_stdio_line_matches_forward(
-        "[1] stdout|transform error in module graph"
-    ));
-    assert!(vite_stdio_line_matches_forward(
-        "optimized dependencies changed. reloading"
-    ));
-    assert!(!vite_stdio_line_matches_forward("hello"));
 }

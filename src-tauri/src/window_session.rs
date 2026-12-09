@@ -7,11 +7,9 @@ use std::sync::{mpsc, Mutex, OnceLock};
 use std::thread;
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
 
-use crate::harness_diag_log;
-
 use crate::{
-    read_utf8, read_utf8_limited, schedule_drop::ExternalDropQueue, write_utf8_atomic,
-    MAX_SCHEDULE_BYTES, SCHEDULE_FILE_NOT_FOUND,
+    harness_diag_log, read_utf8, read_utf8_limited, schedule_drop::ExternalDropQueue,
+    write_utf8_atomic, MAX_SCHEDULE_BYTES, SCHEDULE_FILE_NOT_FOUND,
 };
 
 const OPEN_WINDOWS_FILE: &str = "open-windows.json";
@@ -232,6 +230,12 @@ pub struct OpenWindowEntry {
     )]
     pub member_catalog_id: Option<Option<String>>,
     #[serde(
+        rename = "memberCatalogUserSet",
+        default,
+        skip_serializing_if = "is_false"
+    )]
+    pub member_catalog_user_set: bool,
+    #[serde(
         rename = "statusCatalogId",
         default,
         skip_serializing_if = "skip_double_option"
@@ -350,6 +354,7 @@ impl OpenWindowEntry {
             workspace_path,
             sample,
             member_catalog_id: None,
+            member_catalog_user_set: false,
             status_catalog_id: None,
             color_catalog_id: None,
             field_extension_catalog_ids: None,
@@ -439,6 +444,8 @@ pub struct WindowSessionState {
     pub external_drop_ready_labels: Vec<String>,
     /// 起動復旧で窓を作ったあと、全窓の起動が落ち着くまで記録の前面を守る。
     pub startup_focus_hold: Option<StartupFocusHold>,
+    /// OS 終了前の recovery live flush 中。閉じる経路が Delete しないようにする。
+    pub exit_recovery_flush_active: bool,
 }
 
 /// 起動復旧で作った窓が、表示や WebView の初期化のときに OS のフォーカスを取っても、
@@ -576,7 +583,7 @@ pub fn session_quit_equivalent_close(session: &WindowSessionState) -> bool {
         session.updating,
         session.quit_active,
         session.update_active,
-    )
+    ) || session.exit_recovery_flush_active
 }
 
 pub fn recovery_close_persist(
@@ -1198,6 +1205,7 @@ pub fn copy_catalog_and_view_for_new_window(
         target.calendar_catalog_id = Some(None);
     } else {
         target.member_catalog_id = source.member_catalog_id.clone();
+        target.member_catalog_user_set = source.member_catalog_user_set;
         target.status_catalog_id = source.status_catalog_id.clone();
         target.color_catalog_id = source.color_catalog_id.clone();
         target.field_extension_catalog_ids = source.field_extension_catalog_ids.clone();
@@ -1968,7 +1976,35 @@ pub fn update_member_catalog_for_label(
             .iter_mut()
             .find(|entry| entry.label == label)
             .ok_or_else(|| "ウィンドウ一覧にそのラベルがありません。".to_string())?;
+        entry.member_catalog_user_set = true;
         entry.member_catalog_id = Some(catalog_id);
+        Ok(())
+    })
+}
+
+/// 設定ファイルなしの窓でメンバー一覧が未選択のときだけ、渡したカタログ ID を書き込む。
+pub fn adopt_member_catalog_if_plain_unset(
+    app_data: &Path,
+    label: &str,
+    catalog_id: &str,
+) -> Result<(), String> {
+    update_open_windows_file(app_data, |file| {
+        let entry = file
+            .windows
+            .iter_mut()
+            .find(|entry| entry.label == label)
+            .ok_or_else(|| "ウィンドウ一覧にそのラベルがありません。".to_string())?;
+        if entry.workspace_path.is_some() {
+            return Ok(());
+        }
+        if entry.member_catalog_user_set {
+            return Ok(());
+        }
+        if effective_catalog_id(&entry.member_catalog_id).is_some() {
+            return Ok(());
+        }
+        entry.member_catalog_user_set = true;
+        entry.member_catalog_id = Some(Some(catalog_id.to_string()));
         Ok(())
     })
 }
@@ -2359,31 +2395,7 @@ pub fn create_schedule_webview(
 }
 
 pub fn spawn_startup_windows(app: &AppHandle, app_data: &Path) -> Result<(), String> {
-    let path_exists = open_windows_path(app_data).is_file();
-    eprintln!(
-        "[mcp-harness] h4_open_windows_read: path_exists={path_exists} ts_ms={}",
-        harness_diag_log::ts_ms()
-    );
-    let file = match read_open_windows(app_data) {
-        Ok(file) => {
-            if path_exists {
-                eprintln!(
-                    "[mcp-harness] h4_open_windows_read: parsed_ok=true ts_ms={}",
-                    harness_diag_log::ts_ms()
-                );
-            }
-            file
-        }
-        Err(err) => {
-            if path_exists {
-                eprintln!(
-                    "[mcp-harness] h4_open_windows_read: parsed_ok=false ts_ms={}",
-                    harness_diag_log::ts_ms()
-                );
-            }
-            return Err(err);
-        }
-    };
+    let file = read_open_windows(app_data)?;
     let close_default_main = should_close_default_main_window(&file);
     let window_labels: Vec<String> = file.windows.iter().map(|e| e.label.clone()).collect();
     let live_before: Vec<String> = app.webview_windows().keys().cloned().collect();
@@ -3004,6 +3016,14 @@ mod tests {
         assert!(is_quit_equivalent_window_close(false, false, true, false));
         assert!(is_quit_equivalent_window_close(false, false, false, true));
         assert!(!is_quit_equivalent_window_close(false, false, false, false));
+    }
+
+    #[test]
+    fn exit_recovery_flush_active_is_quit_equivalent_for_close_chain() {
+        let mut session = WindowSessionState::default();
+        assert!(!session_quit_equivalent_close(&session));
+        session.exit_recovery_flush_active = true;
+        assert!(session_quit_equivalent_close(&session));
     }
 
     #[test]
@@ -3681,6 +3701,194 @@ mod tests {
     }
 
     #[test]
+    fn adopt_member_catalog_if_plain_unset_only_plain_unselected_window() {
+        let app_data = std::env::temp_dir().join(format!(
+            "schedule-viewer-adopt-member-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&app_data);
+        let mut file = OpenWindowsFile {
+            focused_label: "main".to_string(),
+            display_migrated: None,
+            windows: vec![
+                OpenWindowEntry::shell(
+                    "main".to_string(),
+                    Some("/tmp/a.json".to_string()),
+                    None,
+                    false,
+                ),
+                OpenWindowEntry::shell(
+                    "schedule-2".to_string(),
+                    Some("/tmp/b.json".to_string()),
+                    None,
+                    false,
+                ),
+                OpenWindowEntry::shell(
+                    "workspace".to_string(),
+                    Some("/tmp/c.json".to_string()),
+                    Some("/tmp/workspace.json".to_string()),
+                    false,
+                ),
+                OpenWindowEntry::shell(
+                    "other".to_string(),
+                    Some("/tmp/d.json".to_string()),
+                    None,
+                    false,
+                ),
+            ],
+        };
+        file.windows[0].member_catalog_id = Some(Some("sample-team".to_string()));
+        file.windows[3].member_catalog_id = Some(Some("other-team".to_string()));
+        write_open_windows(&app_data, &file).expect("write");
+
+        adopt_member_catalog_if_plain_unset(&app_data, "schedule-2", "sample-team").expect("adopt");
+        adopt_member_catalog_if_plain_unset(&app_data, "main", "sample-team").expect("main noop");
+        adopt_member_catalog_if_plain_unset(&app_data, "workspace", "sample-team")
+            .expect("workspace noop");
+        adopt_member_catalog_if_plain_unset(&app_data, "other", "sample-team").expect("other noop");
+
+        let read = read_open_windows(&app_data).expect("read");
+        assert_eq!(
+            effective_catalog_id(&entry_for_label(&read, "schedule-2").unwrap().member_catalog_id)
+                .as_deref(),
+            Some("sample-team")
+        );
+        assert_eq!(
+            effective_catalog_id(&entry_for_label(&read, "main").unwrap().member_catalog_id)
+                .as_deref(),
+            Some("sample-team")
+        );
+        assert!(effective_catalog_id(
+            &entry_for_label(&read, "workspace").unwrap().member_catalog_id
+        )
+        .is_none());
+        assert_eq!(
+            effective_catalog_id(&entry_for_label(&read, "other").unwrap().member_catalog_id)
+                .as_deref(),
+            Some("other-team")
+        );
+        let _ = fs::remove_dir_all(&app_data);
+    }
+
+    #[test]
+    fn adopt_member_catalog_skips_when_user_cleared_selection() {
+        let app_data = std::env::temp_dir().join(format!(
+            "schedule-viewer-adopt-user-cleared-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&app_data);
+        let mut file = OpenWindowsFile {
+            focused_label: "main".to_string(),
+            display_migrated: None,
+            windows: vec![OpenWindowEntry::shell(
+                "main".to_string(),
+                Some("/tmp/a.json".to_string()),
+                None,
+                false,
+            )],
+        };
+        file.windows[0].member_catalog_user_set = true;
+        file.windows[0].member_catalog_id = Some(None);
+        write_open_windows(&app_data, &file).expect("write");
+
+        adopt_member_catalog_if_plain_unset(&app_data, "main", "sample-team").expect("adopt");
+
+        let read = read_open_windows(&app_data).expect("read");
+        let entry = entry_for_label(&read, "main").expect("main");
+        assert!(effective_catalog_id(&entry.member_catalog_id).is_none());
+        assert!(entry.member_catalog_user_set);
+        let _ = fs::remove_dir_all(&app_data);
+    }
+
+    #[test]
+    fn adopt_member_catalog_sets_both_plain_windows_when_unset() {
+        let app_data = std::env::temp_dir().join(format!(
+            "schedule-viewer-adopt-both-plain-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&app_data);
+        let file = OpenWindowsFile {
+            focused_label: "main".to_string(),
+            display_migrated: None,
+            windows: vec![
+                OpenWindowEntry::shell(
+                    "main".to_string(),
+                    Some("/tmp/a.json".to_string()),
+                    None,
+                    false,
+                ),
+                OpenWindowEntry::shell(
+                    "schedule-2".to_string(),
+                    Some("/tmp/b.json".to_string()),
+                    None,
+                    false,
+                ),
+            ],
+        };
+        write_open_windows(&app_data, &file).expect("write");
+
+        adopt_member_catalog_if_plain_unset(&app_data, "main", "sample-team").expect("main");
+        adopt_member_catalog_if_plain_unset(&app_data, "schedule-2", "sample-team")
+            .expect("schedule-2");
+
+        let read = read_open_windows(&app_data).expect("read");
+        for label in ["main", "schedule-2"] {
+            let entry = entry_for_label(&read, label).expect(label);
+            assert_eq!(
+                effective_catalog_id(&entry.member_catalog_id).as_deref(),
+                Some("sample-team")
+            );
+            assert!(entry.member_catalog_user_set);
+        }
+        let _ = fs::remove_dir_all(&app_data);
+    }
+
+    #[test]
+    fn open_window_entry_deserializes_without_member_catalog_user_set() {
+        let entry: OpenWindowEntry = serde_json::from_str(
+            r#"{"label":"main","path":"/tmp/a.json","memberCatalogId":null}"#,
+        )
+        .expect("deserialize");
+        assert!(!entry.member_catalog_user_set);
+    }
+
+    #[test]
+    fn update_member_catalog_for_label_sets_user_set_flag() {
+        let app_data = std::env::temp_dir().join(format!(
+            "schedule-viewer-member-user-set-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&app_data);
+        let file = OpenWindowsFile {
+            focused_label: "main".to_string(),
+            display_migrated: None,
+            windows: vec![OpenWindowEntry::shell(
+                "main".to_string(),
+                Some("/tmp/a.json".to_string()),
+                None,
+                false,
+            )],
+        };
+        write_open_windows(&app_data, &file).expect("write");
+
+        update_member_catalog_for_label(&app_data, "main", None).expect("clear");
+        let cleared = read_open_windows(&app_data).expect("read");
+        let entry = entry_for_label(&cleared, "main").expect("main");
+        assert!(entry.member_catalog_user_set);
+        assert!(effective_catalog_id(&entry.member_catalog_id).is_none());
+
+        update_member_catalog_for_label(&app_data, "main", Some("team".to_string())).expect("set");
+        let set = read_open_windows(&app_data).expect("read");
+        let entry = entry_for_label(&set, "main").expect("main");
+        assert!(entry.member_catalog_user_set);
+        assert_eq!(
+            effective_catalog_id(&entry.member_catalog_id).as_deref(),
+            Some("team")
+        );
+        let _ = fs::remove_dir_all(&app_data);
+    }
+
+    #[test]
     fn member_catalog_selection_is_per_window_label() {
         let app_data =
             std::env::temp_dir().join(format!("schedule-viewer-catalog-{}", std::process::id()));
@@ -3705,6 +3913,7 @@ mod tests {
         let read = read_open_windows(&app_data).expect("read");
         let main = entry_for_label(&read, "main").expect("main");
         let second = entry_for_label(&read, "schedule-2").expect("schedule-2");
+        assert!(main.member_catalog_user_set);
         assert_eq!(
             effective_catalog_id(&main.member_catalog_id).as_deref(),
             Some("solo")
@@ -3768,12 +3977,13 @@ mod tests {
             collapsed_category_ids: vec!["c1".to_string()],
             collapsed_group_ids: vec![],
         };
-        let front = OpenWindowEntry {
+        let mut front = OpenWindowEntry {
             label: "main".to_string(),
             path: Some(schedule.to_string()),
             workspace_path: None,
             sample: false,
             member_catalog_id: Some(Some("team".to_string())),
+            member_catalog_user_set: false,
             status_catalog_id: None,
             color_catalog_id: None,
             field_extension_catalog_ids: None,
@@ -3799,12 +4009,14 @@ mod tests {
             None,
             false,
         );
+        front.member_catalog_user_set = true;
         copy_catalog_and_view_for_new_window(&front, &mut target, false, true);
         assert_eq!(target.view, Some(Some(view)));
         assert_eq!(
             effective_catalog_id(&target.member_catalog_id).as_deref(),
             Some("team"),
         );
+        assert!(target.member_catalog_user_set);
     }
 
     #[test]
@@ -3824,6 +4036,7 @@ mod tests {
                 workspace_path: None,
                 sample: false,
                 member_catalog_id: Some(Some("team".to_string())),
+                member_catalog_user_set: false,
                 status_catalog_id: None,
                 color_catalog_id: None,
                 field_extension_catalog_ids: None,
@@ -4510,6 +4723,7 @@ mod tests {
             workspace_path: None,
             sample: false,
             member_catalog_id: Some(Some("team".to_string())),
+            member_catalog_user_set: false,
             status_catalog_id: None,
             color_catalog_id: None,
             field_extension_catalog_ids: None,

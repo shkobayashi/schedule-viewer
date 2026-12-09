@@ -18,7 +18,7 @@ import {
   focusScheduleWindowViaTauri,
   readDroppedScheduleFileViaTauri,
 } from "../model/windowSession";
-import { traceMcpHarnessDiag } from "../model/mcpHarnessDiag";
+import { beginMcpWindowCloseUnregisterWait } from "./useWindowSession";
 import {
   parseScheduleText,
   saveScheduleAtPathViaTauri,
@@ -452,7 +452,6 @@ export function useMcpActionExecutor(
           return { ok: false, message: MCP_OPERATION_UI_BUSY };
         }
         try {
-          traceMcpHarnessDiag("focus_window", `target=${label ?? "(current)"}`);
           if (label) {
             await focusScheduleWindowViaTauri(label);
           } else {
@@ -504,8 +503,10 @@ export function useMcpActionExecutor(
             message: "未保存の変更があります。discardUnsaved を true にしてください。",
           };
         }
+        const waitUnregister = beginMcpWindowCloseUnregisterWait();
         try {
           await getCurrentWindow().close();
+          await waitUnregister;
           return { ok: true, text: "閉じました。" };
         } catch (error) {
           return {

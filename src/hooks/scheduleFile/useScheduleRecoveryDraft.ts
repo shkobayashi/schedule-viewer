@@ -1,3 +1,4 @@
+import { listen } from "@tauri-apps/api/event";
 import { useCallback, useEffect, useRef } from "react";
 import { errorMessage } from "../../model/errors";
 import {
@@ -6,8 +7,10 @@ import {
   parseScheduleText,
   writeScheduleRecoveryViaTauri,
 } from "../../model/scheduleFile";
-import { traceMcpHarnessDiag } from "../../model/mcpHarnessDiag";
-import { recoveryLiveActionViaTauri } from "../../model/windowSession";
+import {
+  completeApplicationExitRecoveryFlushViaTauri,
+  recoveryLiveActionViaTauri,
+} from "../../model/windowSession";
 import { RECOVERY_DEBOUNCE_MS } from "./constants";
 
 type UseScheduleRecoveryDraftOptions = {
@@ -59,23 +62,11 @@ export function useScheduleRecoveryDraft({
     if (!isTauri()) return;
     const epoch = recoveryEpochRef.current;
     await enqueueRecoveryIo(async () => {
-      if (recoveryEpochRef.current !== epoch) {
-        traceMcpHarnessDiag("recovery_draft", "write_skip stale_epoch");
-        return;
-      }
+      if (recoveryEpochRef.current !== epoch) return;
       const path = filePathRef.current;
-      if (!path || !isDirtyRef.current) {
-        traceMcpHarnessDiag(
-          "recovery_draft",
-          `write_skip path=${path ?? "(none)"} dirty=${isDirtyRef.current}`,
-        );
-        return;
-      }
+      if (!path || !isDirtyRef.current) return;
       const parsed = parseScheduleText(currentJsonRef.current);
-      if (!parsed.ok) {
-        traceMcpHarnessDiag("recovery_draft", `write_skip parse_err=${parsed.message}`);
-        return;
-      }
+      if (!parsed.ok) return;
       const baseline = baselineJsonRef.current;
       const documentJson = parsed.canonicalJson;
       if (
@@ -99,10 +90,6 @@ export function useScheduleRecoveryDraft({
   const syncLiveRecovery = useCallback(async () => {
     if (!isTauri() || !filePathRef.current) return;
     const action = await recoveryLiveActionViaTauri(isDirtyRef.current);
-    traceMcpHarnessDiag(
-      "recovery_sync",
-      `action=${action} dirty=${isDirtyRef.current} path=${filePathRef.current}`,
-    );
     if (action === "write") await writeRecoveryDraftNow();
     else if (action === "delete") await clearRecoveryDraft();
   }, [clearRecoveryDraft, filePathRef, isDirtyRef, writeRecoveryDraftNow]);
@@ -127,6 +114,46 @@ export function useScheduleRecoveryDraft({
       );
     });
   }, [filePath, isDirty, setErrorMessageText, syncLiveRecovery]);
+
+  useEffect(() => {
+    if (!isTauri()) return;
+    let unlisten: (() => void) | undefined;
+    let cancelled = false;
+    void listen("application-exit-flush-recovery", () => {
+      void (async () => {
+        try {
+          await syncLiveRecovery();
+        } catch (error) {
+          setErrorMessageText(
+            errorMessage(error, "復旧用の控えを保存できませんでした。"),
+          );
+        } finally {
+          try {
+            await completeApplicationExitRecoveryFlushViaTauri();
+          } catch (error) {
+            setErrorMessageText(
+              errorMessage(error, "復旧用の控えを保存できませんでした。"),
+            );
+            try {
+              await completeApplicationExitRecoveryFlushViaTauri();
+            } catch {
+              // Backend flush timeout still exits the process.
+            }
+          }
+        }
+      })();
+    }).then((fn) => {
+      if (cancelled) {
+        fn();
+        return;
+      }
+      unlisten = fn;
+    });
+    return () => {
+      cancelled = true;
+      unlisten?.();
+    };
+  }, [setErrorMessageText, syncLiveRecovery]);
 
   return { clearRecoveryDraft, writeRecoveryDraftNow, syncLiveRecovery };
 }

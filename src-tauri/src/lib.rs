@@ -1,7 +1,4 @@
-mod atomic_write_lockers;
 mod beta_installer;
-mod harness_diag_log;
-mod harness_webview_probe;
 mod excel_drawing_patch;
 mod export_xlsx;
 #[cfg(test)]
@@ -25,6 +22,8 @@ mod status_catalog_edit;
 mod color_catalog_edit;
 mod member_catalog_edit;
 mod window_session;
+mod exit_recovery_flush;
+mod harness_diag_log;
 
 use json_skills::{
     install_json_skills, json_skill_home_dirs, pick_json_skill_folder, uninstall_json_skills,
@@ -36,7 +35,6 @@ use std::fs;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
-use tauri::webview::PageLoadEvent;
 use tauri::{Emitter, EventTarget, Manager};
 use tauri::State;
 use tauri_plugin_dialog::DialogExt;
@@ -86,7 +84,8 @@ use window_session::{
     upsert_window_path,
     update_calendar_catalog_for_label, update_color_catalog_for_label,
     write_calendar_catalog_file,
-    update_field_extension_catalogs_for_label, update_member_catalog_for_label,
+    adopt_member_catalog_if_plain_unset, update_field_extension_catalogs_for_label,
+    update_member_catalog_for_label,
     update_status_catalog_for_label, migrate_legacy_calendar_library,
     workspace_path_for_schedule_record, write_filter_for_window_label,
     write_recovery_for_label,
@@ -280,120 +279,36 @@ fn read_utf8(path: &Path, max_bytes: u64) -> Result<String, String> {
 }
 
 fn read_utf8_limited(path: &Path, max_bytes: u64, too_large: &str) -> Result<String, String> {
-    eprintln!(
-        "[mcp-harness] h4_file_read: path={} max_bytes={max_bytes} mtime_ns={} phase=begin ts_ms={}",
-        path.display(),
-        harness_diag_log::file_mtime_ns(path),
-        harness_diag_log::ts_ms()
-    );
-    let file = fs::File::open(path).map_err(|e| {
-        eprintln!(
-            "[mcp-harness] h4_file_read: path={} phase=open_err err={e} ts_ms={}",
-            path.display(),
-            harness_diag_log::ts_ms()
-        );
-        format!("ファイルを読めません: {}", e)
-    })?;
+    let file = fs::File::open(path).map_err(|e| format!("ファイルを読めません: {}", e))?;
     let mut limited = file.take(max_bytes.saturating_add(1));
     let mut bytes = Vec::new();
     limited
         .read_to_end(&mut bytes)
         .map_err(|e| format!("ファイルを読めません: {}", e))?;
     if bytes.len() as u64 > max_bytes {
-        eprintln!(
-            "[mcp-harness] h4_file_read: path={} phase=too_large bytes={} ts_ms={}",
-            path.display(),
-            bytes.len(),
-            harness_diag_log::ts_ms()
-        );
         return Err(too_large.to_string());
     }
-    let text = String::from_utf8(bytes).map_err(|_| {
-        eprintln!(
-            "[mcp-harness] h4_file_read: path={} phase=utf8_err ts_ms={}",
-            path.display(),
-            harness_diag_log::ts_ms()
-        );
-        "UTF-8 以外の文字コードのファイルです".to_string()
-    })?;
-    eprintln!(
-        "[mcp-harness] h4_file_read: path={} phase=ok bytes={} mtime_ns={} ts_ms={}",
-        path.display(),
-        text.len(),
-        harness_diag_log::file_mtime_ns(path),
-        harness_diag_log::ts_ms()
-    );
-    Ok(text)
+    String::from_utf8(bytes).map_err(|_| "UTF-8 以外の文字コードのファイルです".to_string())
 }
 
 pub(crate) fn write_utf8_atomic(path: &Path, contents: &str) -> Result<(), String> {
-    let file_name = path
-        .file_name()
-        .and_then(|n| n.to_str())
-        .unwrap_or("?");
-    let dest_existed = path.is_file();
-    let ts_begin = harness_diag_log::ts_ms();
-    eprintln!(
-        "[mcp-harness] h4_atomic_write: path={} bytes={} file={file_name} phase=begin dest_existed={dest_existed} mtime_ns={} ts_ms={ts_begin}",
-        path.display(),
-        contents.len(),
-        harness_diag_log::file_mtime_ns(path),
-    );
     let parent = path
         .parent()
         .ok_or_else(|| "保存先のパスが不正です".to_string())?;
-    if let Err(e) = fs::create_dir_all(parent) {
-        log_atomic_write_err(file_name, "create_dir_err", dest_existed, &e);
-        return Err(format!("ファイルに書き込めません: {}", e));
-    }
+    fs::create_dir_all(parent).map_err(|e| format!("ファイルに書き込めません: {}", e))?;
 
-    let mut tmp = match tempfile::NamedTempFile::new_in(parent) {
-        Ok(file) => file,
-        Err(e) => {
-            log_atomic_write_err(file_name, "tempfile_err", dest_existed, &e);
-            return Err(format!("ファイルに書き込めません: {}", e));
-        }
-    };
-    if let Err(e) = tmp.write_all(contents.as_bytes()) {
-        log_atomic_write_err(file_name, "tempfile_err", dest_existed, &e);
-        return Err(format!("ファイルに書き込めません: {}", e));
-    }
-    if let Err(e) = tmp.flush() {
-        log_atomic_write_err(file_name, "tempfile_err", dest_existed, &e);
-        return Err(format!("ファイルに書き込めません: {}", e));
-    }
-    if let Err(e) = tmp.as_file().sync_all() {
-        log_atomic_write_err(file_name, "tempfile_err", dest_existed, &e);
-        return Err(format!("ファイルに書き込めません: {}", e));
-    }
-    if let Err(e) = tmp.persist(path) {
-        log_atomic_write_err(file_name, "persist_err", dest_existed, &e.error);
-        if e.error.raw_os_error() == Some(5) {
-            atomic_write_lockers::log_path_lockers(path);
-        }
-        return Err(format!("ファイルに書き込めません: {}", e.error));
-    }
-    eprintln!(
-        "[mcp-harness] h4_atomic_write: path={} bytes={} file={file_name} phase=ok dest_existed={dest_existed} mtime_ns={} ts_ms={}",
-        path.display(),
-        contents.len(),
-        harness_diag_log::file_mtime_ns(path),
-        harness_diag_log::ts_ms()
-    );
+    let mut tmp = tempfile::NamedTempFile::new_in(parent)
+        .map_err(|e| format!("ファイルに書き込めません: {}", e))?;
+    tmp.write_all(contents.as_bytes())
+        .map_err(|e| format!("ファイルに書き込めません: {}", e))?;
+    tmp.flush()
+        .map_err(|e| format!("ファイルに書き込めません: {}", e))?;
+    tmp.as_file()
+        .sync_all()
+        .map_err(|e| format!("ファイルに書き込めません: {}", e))?;
+    tmp.persist(path)
+        .map_err(|e| format!("ファイルに書き込めません: {}", e.error))?;
     Ok(())
-}
-
-fn log_atomic_write_err(
-    file_name: &str,
-    phase: &str,
-    dest_existed: bool,
-    e: &std::io::Error,
-) {
-    let os_error = e.raw_os_error().map(|n| n.to_string()).unwrap_or_else(|| "none".to_string());
-    eprintln!(
-        "[mcp-harness] h4_atomic_write: file={file_name} phase={phase} dest_existed={dest_existed} os_error={os_error} ts_ms={}",
-        harness_diag_log::ts_ms()
-    );
 }
 
 pub(crate) fn sanitize_export_filename(name: &str, default_ext: &str) -> String {
@@ -581,29 +496,11 @@ fn accept_opened_workspace(
 
 #[tauri::command]
 fn read_json_file_limited(path: String, max_bytes: u64) -> Result<String, String> {
-    harness_diag_log::trace_cmd_begin(
-        "read_json_file_limited",
-        &format!("path={path} max_bytes={max_bytes}"),
-    );
     let path_buf = PathBuf::from(&path);
     if !path_buf.is_file() {
-        harness_diag_log::trace_cmd_end("read_json_file_limited", false, "not_found");
         return Err(SCHEDULE_FILE_NOT_FOUND.to_string());
     }
-    match read_utf8(&path_buf, max_bytes) {
-        Ok(text) => {
-            harness_diag_log::trace_cmd_end(
-                "read_json_file_limited",
-                true,
-                &format!("bytes={}", text.len()),
-            );
-            Ok(text)
-        }
-        Err(err) => {
-            harness_diag_log::trace_cmd_end("read_json_file_limited", false, &err);
-            Err(err)
-        }
-    }
+    read_utf8(&path_buf, max_bytes)
 }
 
 #[derive(Deserialize)]
@@ -909,27 +806,13 @@ fn poll_schedule_file_update(
     window: tauri::Window,
     state: State<'_, Mutex<ScheduleFileStates>>,
 ) -> Result<Option<PollScheduleFileUpdateResult>, String> {
-    let label = window_label(&window);
     read_open_schedule(
         state.inner(),
-        &label,
+        &window_label(&window),
         |guard, contents, hash| {
             if guard.content_hash.as_deref() == Some(hash) {
-                eprintln!(
-                    "[mcp-harness] h4_poll_schedule_change: label={label} changed=false \
-                     stored_hash={:?} disk_hash={hash} ts_ms={}",
-                    guard.content_hash,
-                    harness_diag_log::ts_ms()
-                );
                 Ok(None)
             } else {
-                eprintln!(
-                    "[mcp-harness] h4_poll_schedule_change: label={label} changed=true content_len={} \
-                     stored_hash={:?} disk_hash={hash} ts_ms={}",
-                    contents.len(),
-                    guard.content_hash,
-                    harness_diag_log::ts_ms()
-                );
                 Ok(Some(PollScheduleFileUpdateResult {
                     contents: contents.to_string(),
                 }))
@@ -963,30 +846,15 @@ fn acknowledge_schedule_file_contents(
     contents: String,
 ) -> Result<(), String> {
     let label = window_label(&window);
-    harness_diag_log::trace_cmd_begin(
-        "acknowledge_schedule_file_contents",
-        &format!("label={label} content_len={}", contents.len()),
-    );
     let mut guard = state.lock().expect("schedule file states");
     let file_state = guard
         .by_label
         .get_mut(&label)
         .ok_or_else(|| "開いているファイルがありません".to_string())?;
     if file_state.path.is_none() {
-        harness_diag_log::trace_cmd_end(
-            "acknowledge_schedule_file_contents",
-            false,
-            "no_open_path",
-        );
         return Err("開いているファイルがありません".to_string());
     }
-    let hash = hash_contents(&contents);
-    file_state.content_hash = Some(hash.clone());
-    harness_diag_log::trace_cmd_end(
-        "acknowledge_schedule_file_contents",
-        true,
-        &format!("hash={hash}"),
-    );
+    file_state.content_hash = Some(hash_contents(&contents));
     Ok(())
 }
 
@@ -1260,12 +1128,7 @@ fn broadcast_workspace_reload(app: &tauri::AppHandle, workspace_path: &str) -> R
     for entry in &file.windows {
         if entry.workspace_path.as_deref() == Some(workspace_path) {
             if let Some(window) = app.get_webview_window(&entry.label) {
-                let ok = window.emit("workspace-reload", workspace_path).is_ok();
-                eprintln!(
-                    "[mcp-harness] h4_workspace_reload_emit: target_label={} workspace_path={workspace_path} emit_ok={ok} ts_ms={}",
-                    entry.label,
-                    harness_diag_log::ts_ms()
-                );
+                let _ = window.emit("workspace-reload", workspace_path);
             }
         }
     }
@@ -1896,6 +1759,17 @@ fn set_selected_member_catalog(
     };
     let label = window_label(&window);
     update_member_catalog_for_label(&app_data_dir(&app)?, &label, sanitized)
+}
+
+#[tauri::command(rename = "adopt_member_catalog_if_plain_unset")]
+fn adopt_member_catalog_if_plain_unset_cmd(
+    app: tauri::AppHandle,
+    window: tauri::Window,
+    catalog_id: String,
+) -> Result<(), String> {
+    let id = sanitize_catalog_id(&catalog_id)?;
+    let label = window_label(&window);
+    adopt_member_catalog_if_plain_unset(&app_data_dir(&app)?, &label, &id)
 }
 
 #[derive(Serialize)]
@@ -2650,29 +2524,7 @@ fn read_window_startup(
     app: tauri::AppHandle,
     window: tauri::Window,
 ) -> Result<WindowStartupRead, String> {
-    let label = window_label(&window);
-    harness_diag_log::trace_cmd_begin("read_window_startup", &format!("label={label}"));
-    match window_session::read_window_startup(&app_data_dir(&app)?, &label) {
-        Ok(read) => {
-            harness_diag_log::trace_cmd_end(
-                "read_window_startup",
-                true,
-                &format!(
-                    "path={:?} workspace={:?} sample={} error={:?} draft_len={}",
-                    read.path,
-                    read.workspace_path,
-                    read.sample,
-                    read.error,
-                    read.draft_text.as_ref().map(|t| t.len()).unwrap_or(0)
-                ),
-            );
-            Ok(read)
-        }
-        Err(err) => {
-            harness_diag_log::trace_cmd_end("read_window_startup", false, &err);
-            Err(err)
-        }
-    }
+    window_session::read_window_startup(&app_data_dir(&app)?, &window_label(&window))
 }
 
 #[tauri::command]
@@ -2802,11 +2654,6 @@ async fn create_schedule_window(
     contents: String,
     workspace_path: Option<String>,
 ) -> Result<String, String> {
-    eprintln!(
-        "[mcp-harness] h4_create_schedule_window: path={path} contents_len={} workspace_path={workspace_path:?} ts_ms={}",
-        contents.len(),
-        harness_diag_log::ts_ms()
-    );
     if contents.len() as u64 > MAX_SCHEDULE_BYTES {
         return Err("ファイルが大きすぎます（上限 10 MB）".to_string());
     }
@@ -2867,10 +2714,6 @@ async fn create_schedule_window(
                 continue;
             }
             Err(error) => {
-                eprintln!(
-                    "[mcp-harness] h4_create_schedule_window: failed label={candidate} err={error} ts_ms={}",
-                    harness_diag_log::ts_ms()
-                );
                 let mut guard = session.lock().expect("window session");
                 let _ = take_pending_open(&mut guard, &candidate);
                 forget_window_focus(&mut guard, &candidate);
@@ -2884,10 +2727,6 @@ async fn create_schedule_window(
         let _ = window.set_focus();
     }
     let _ = set_focused_label(&app_data, &label, "explicit_open_window");
-    eprintln!(
-        "[mcp-harness] h4_create_schedule_window: ok label={label} ts_ms={}",
-        harness_diag_log::ts_ms()
-    );
     Ok(label)
 }
 
@@ -2898,7 +2737,6 @@ fn register_window_focus(
     session: State<'_, Mutex<WindowSessionState>>,
 ) -> Result<(), String> {
     let label = window_label(&window);
-    harness_diag_log::trace_cmd_begin("register_window_focus", &format!("label={label}"));
     let held = {
         let mut guard = session.lock().expect("window session");
         note_window_focus(&mut guard, &label);
@@ -2910,24 +2748,10 @@ fn register_window_focus(
     };
     if held {
         log_startup_focus_hold_skip(&label, "register_window_focus");
-        harness_diag_log::trace_cmd_end(
-            "register_window_focus",
-            true,
-            "skipped_startup_focus_hold",
-        );
         return Ok(());
     }
     let app_data = app_data_dir(&app)?;
-    match set_focused_label(&app_data, &label, "register_window_focus") {
-        Ok(()) => {
-            harness_diag_log::trace_cmd_end("register_window_focus", true, &format!("label={label}"));
-            Ok(())
-        }
-        Err(err) => {
-            harness_diag_log::trace_cmd_end("register_window_focus", false, &err);
-            Err(err)
-        }
-    }
+    set_focused_label(&app_data, &label, "register_window_focus")
 }
 
 fn log_startup_focus_hold_skip(label: &str, trigger: &str) {
@@ -2967,10 +2791,6 @@ fn unregister_window_session(
     states: State<'_, Mutex<ScheduleFileStates>>,
 ) -> Result<(), String> {
     let label = window_label(&window);
-    harness_diag_log::trace_cmd_begin(
-        "unregister_window_session",
-        &format!("label={label} live_windows={}", app.webview_windows().len()),
-    );
     let app_data = app_data_dir(&app)?;
     let window_count = app.webview_windows().len();
     let (path, was_owner) = {
@@ -3008,21 +2828,9 @@ fn unregister_window_session(
     }
     try_finalize_startup_update_check(&app, session.inner());
     if quit_equivalent || window_count <= 1 || !was_owner {
-        harness_diag_log::trace_cmd_end(
-            "unregister_window_session",
-            true,
-            &format!(
-                "label={label} early_no_reconcile quit_equivalent={quit_equivalent} window_count={window_count} was_owner={was_owner}",
-            ),
-        );
         return Ok(());
     }
     let Some(path) = path else {
-        harness_diag_log::trace_cmd_end(
-            "unregister_window_session",
-            true,
-            &format!("label={label} early_no_path"),
-        );
         return Ok(());
     };
     let still_open = {
@@ -3035,11 +2843,6 @@ fn unregister_window_session(
         })
     };
     if !still_open {
-        harness_diag_log::trace_cmd_end(
-            "unregister_window_session",
-            true,
-            &format!("label={label} path={path} still_open=false"),
-        );
         return Ok(());
     }
     let payload = RecoveryReconcilePayload { path: path.clone() };
@@ -3048,11 +2851,6 @@ fn unregister_window_session(
             let _ = webview.emit("schedule-filter-reconcile", &payload);
         }
     }
-    harness_diag_log::trace_cmd_end(
-        "unregister_window_session",
-        true,
-        &format!("label={label} path={path} reconciled_peers=true"),
-    );
     Ok(())
 }
 
@@ -3181,12 +2979,8 @@ fn emit_workspace_reload(
         .get_webview_window(&target_label)
         .ok_or_else(|| "ウィンドウが見つかりません。".to_string())?;
     window
-        .emit("workspace-reload", workspace_path.clone())
+        .emit("workspace-reload", workspace_path)
         .map_err(|e| format!("設定ファイルの再読み込みを送れません: {}", e))?;
-    eprintln!(
-        "[mcp-harness] h4_workspace_reload_emit: target_label={target_label} workspace_path={workspace_path} emit_ok=true ts_ms={}",
-        harness_diag_log::ts_ms()
-    );
     Ok(())
 }
 
@@ -3208,16 +3002,14 @@ fn focus_schedule_window(
         // 明示の前面変更は、起動時の前面の保留より優先する。
         guard.startup_focus_hold = None;
     }
+    let _ = set_focused_label(&app_data_dir(&app)?, &label, "explicit_focus_schedule_window");
     let app_data = app_data_dir(&app)?;
     let file = read_open_windows(&app_data)?;
-    let workspace_path = entry_for_label(&file, &label).and_then(|entry| entry.workspace_path.clone());
-    if let Some(workspace_path) = workspace_path.as_deref() {
-        let _ = window.emit("workspace-reload", workspace_path);
+    if let Some(entry) = entry_for_label(&file, &label) {
+        if let Some(workspace_path) = entry.workspace_path.as_deref() {
+            let _ = window.emit("workspace-reload", workspace_path);
+        }
     }
-    eprintln!(
-        "[mcp-harness] h4_focus_schedule_window: label={label} workspace_path={workspace_path:?} ts_ms={}",
-        harness_diag_log::ts_ms()
-    );
     Ok(())
 }
 
@@ -3424,6 +3216,15 @@ async fn pick_calendar_json_file(
     }
 }
 
+#[tauri::command]
+fn complete_application_exit_recovery_flush(
+    app: tauri::AppHandle,
+    window: tauri::Window,
+) -> Result<(), String> {
+    exit_recovery_flush::complete_exit_recovery_flush_for_window(&app, &window);
+    Ok(())
+}
+
 fn finish_application_quit(
     app: &tauri::AppHandle,
     session: &Mutex<WindowSessionState>,
@@ -3614,10 +3415,6 @@ fn report_startup_settled(
     auto_update_at_startup: bool,
 ) -> Result<StartupSettledResult, String> {
     let label = window_label(&window);
-    harness_diag_log::trace_cmd_begin(
-        "report_startup_settled",
-        &format!("label={label} auto_update_at_startup={auto_update_at_startup}"),
-    );
     let all_settled = {
         let mut guard = session.lock().expect("window session");
         if !guard.startup_settled_labels.iter().any(|item| item == &label) {
@@ -3625,18 +3422,13 @@ fn report_startup_settled(
         }
         guard
             .startup_auto_update_at_startup
-            .insert(label.clone(), auto_update_at_startup);
+            .insert(label, auto_update_at_startup);
         all_windows_startup_settled(&app, &guard.startup_settled_labels)
     };
     if all_settled {
         release_startup_focus_hold_after_settled(&app, session.inner());
     }
     try_finalize_startup_update_check(&app, session.inner());
-    harness_diag_log::trace_cmd_end(
-        "report_startup_settled",
-        true,
-        &format!("label={label} all_settled={all_settled}"),
-    );
     Ok(StartupSettledResult { all_settled })
 }
 
@@ -3647,10 +3439,6 @@ fn report_external_schedule_drop_ready(
     session: State<'_, Mutex<WindowSessionState>>,
 ) -> Result<(), String> {
     let label = window_label(&window);
-    harness_diag_log::trace_cmd_begin(
-        "report_external_schedule_drop_ready",
-        &format!("label={label}"),
-    );
     {
         let mut guard = session.lock().expect("window session");
         if !guard
@@ -3658,17 +3446,10 @@ fn report_external_schedule_drop_ready(
             .iter()
             .any(|item| item == &label)
         {
-            guard.external_drop_ready_labels.push(label.clone());
+            guard.external_drop_ready_labels.push(label);
         }
-        eprintln!(
-            "[mcp-harness] h4_external_drop_ready: label={label} ready_count={} queue_len={} ts_ms={}",
-            guard.external_drop_ready_labels.len(),
-            guard.external_drop_queue.batch_count(),
-            harness_diag_log::ts_ms()
-        );
     }
     try_dispatch_external_schedule_drop(&app, session.inner());
-    harness_diag_log::trace_cmd_end("report_external_schedule_drop_ready", true, &format!("label={label}"));
     Ok(())
 }
 
@@ -3877,17 +3658,6 @@ fn is_store_distribution() -> bool {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
-        .plugin(tauri_plugin_opener::init())
-        .plugin(tauri_plugin_process::init())
-        .plugin(tauri_plugin_updater::Builder::new().build())
-        .manage(Mutex::new(ScheduleFileStates::default()))
-        .manage(Mutex::new(WindowSessionState::default()))
-        .manage(Mutex::new(StatusCatalogEditState::default()))
-        .manage(Mutex::new(ColorCatalogEditState::default()))
-        .manage(Mutex::new(MemberCatalogEditState::default()))
-        .manage(Mutex::new(FieldExtensionEditState::default()))
-        .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
             eprintln!(
                 "[mcp-harness] h4_single_instance: args={args:?} ts_ms={}",
@@ -3923,30 +3693,19 @@ pub fn run() {
                 try_dispatch_external_schedule_drop(app, session.inner());
             }
         }))
-        .on_page_load(|webview, payload| {
-            let label = webview.label();
-            let event = match payload.event() {
-                PageLoadEvent::Started => "Started",
-                PageLoadEvent::Finished => "Finished",
-            };
-            let url = payload.url().as_str();
-            eprintln!(
-                "[mcp-harness] h605_page_load: label={label} event={event} url={url} ts_ms={}",
-                harness_diag_log::ts_ms()
-            );
-            if matches!(payload.event(), PageLoadEvent::Finished) {
-                let label = label.to_string();
-                harness_webview_probe::schedule_after_page_finished(
-                    webview.app_handle().clone(),
-                    label,
-                );
-            }
-        })
+        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(Mutex::new(ScheduleFileStates::default()))
+        .manage(Mutex::new(WindowSessionState::default()))
+        .manage(Mutex::new(exit_recovery_flush::ExitRecoveryFlushState::default()))
+        .manage(Mutex::new(StatusCatalogEditState::default()))
+        .manage(Mutex::new(ColorCatalogEditState::default()))
+        .manage(Mutex::new(MemberCatalogEditState::default()))
+        .manage(Mutex::new(FieldExtensionEditState::default()))
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_notification::init())
         .setup(|app| {
-            eprintln!(
-                "[mcp-harness] h605_frontend: dev={}",
-                cfg!(dev)
-            );
             note_main_thread();
             let _ = mcp_app_data::migrate_legacy_app_data_if_needed();
             let handle = app.handle().clone();
@@ -3975,10 +3734,18 @@ pub fn run() {
                     }
                 }
             }
+            #[cfg(unix)]
+            exit_recovery_flush::install_sigterm_pipe_exit_flush(app.handle().clone());
             Ok(())
         })
         .on_window_event(|window, event| {
             match event {
+                tauri::WindowEvent::CloseRequested { .. } => {
+                    exit_recovery_flush::note_window_close_requested_for_exit_flush(
+                        window.app_handle(),
+                        window.label(),
+                    );
+                }
                 tauri::WindowEvent::Destroyed => {
                     let app = window.app_handle();
                     let label = window.label().to_string();
@@ -4098,6 +3865,7 @@ pub fn run() {
             import_member_catalog,
             delete_member_catalog,
             set_selected_member_catalog,
+            adopt_member_catalog_if_plain_unset_cmd,
             claim_member_catalog_edit,
             release_member_catalog_edit,
             get_field_extensions_settings,
@@ -4183,6 +3951,7 @@ pub fn run() {
             begin_application_update_install,
             accept_application_update,
             complete_application_update_recovery,
+            complete_application_exit_recovery_flush,
             cancel_application_update,
             sync_application_update_ui,
             read_focused_window_label,
@@ -4214,10 +3983,16 @@ pub fn run() {
                     try_dispatch_external_schedule_drop(app, session.inner());
                 }
             }
-            if matches!(event, tauri::RunEvent::Exit) {
-                if let Ok(dir) = app_data_dir(app) {
-                    cleanup_mcp_socket(&dir);
+            match event {
+                tauri::RunEvent::ExitRequested { code, api, .. } => {
+                    exit_recovery_flush::handle_run_exit_requested(app, code, &api);
                 }
+                tauri::RunEvent::Exit => {
+                    if let Ok(dir) = app_data_dir(app) {
+                        cleanup_mcp_socket(&dir);
+                    }
+                }
+                _ => {}
             }
         });
 }

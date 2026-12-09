@@ -31,6 +31,7 @@ commands.allow = [
   "begin_application_update_install",
   "accept_application_update",
   "complete_application_update_recovery",
+  "complete_application_exit_recovery_flush",
   "cancel_application_update",
   "sync_application_update_ui",
   "read_focused_window_label",

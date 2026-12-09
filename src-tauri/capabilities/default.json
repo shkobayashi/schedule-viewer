@@ -28,6 +28,7 @@
     "allow-import-member-catalog",
     "allow-delete-member-catalog",
     "allow-set-selected-member-catalog",
+    "allow-adopt-member-catalog-if-plain-unset",
     "allow-save-members-json",
     "allow-claim-member-catalog-edit",
     "allow-release-member-catalog-edit",

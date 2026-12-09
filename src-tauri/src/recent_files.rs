@@ -146,20 +146,9 @@ pub fn record_recent_files(
         .map_err(|_| "最近開いたファイルを更新できません。".to_string())?;
     let current = read_recent_files(app_data);
     if current != expected {
-        eprintln!(
-            "[mcp-harness] h4_recent_write: op=record wrote=false reason=mismatch expected_workspaces={} disk_workspaces={} ts_ms={}",
-            expected.workspaces.len(),
-            current.workspaces.len(),
-            crate::harness_diag_log::ts_ms()
-        );
         return Ok(current);
     }
     write_recent_files(app_data, &next)?;
-    eprintln!(
-        "[mcp-harness] h4_recent_write: op=record wrote=true workspaces={} ts_ms={}",
-        next.workspaces.len(),
-        crate::harness_diag_log::ts_ms()
-    );
     Ok(next)
 }
 

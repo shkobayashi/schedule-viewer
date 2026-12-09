@@ -58,12 +58,36 @@ export function useScheduleExplain({
   const [explanationOverlay, setExplanationOverlay] =
     useState<ExplanationOverlayState | null>(null);
   const explanationOverlayRef = useRef(explanationOverlay);
-  explanationOverlayRef.current = explanationOverlay;
+  const explanationOverlayRefSyncEpoch = useRef(0);
+  const explanationOverlayRenderEpoch = useRef(0);
+
+  const publishExplanationOverlayRef = useCallback(
+    (next: ExplanationOverlayState | null) => {
+      explanationOverlayRefSyncEpoch.current += 1;
+      explanationOverlayRef.current = next;
+    },
+    [],
+  );
+
+  if (explanationOverlayRefSyncEpoch.current === explanationOverlayRenderEpoch.current) {
+    explanationOverlayRef.current = explanationOverlay;
+  } else if (explanationOverlay === explanationOverlayRef.current) {
+    explanationOverlayRenderEpoch.current = explanationOverlayRefSyncEpoch.current;
+    explanationOverlayRef.current = explanationOverlay;
+  }
+
+  const setExplanationOverlaySynced = useCallback(
+    (next: ExplanationOverlayState | null) => {
+      publishExplanationOverlayRef(next);
+      setExplanationOverlay(next);
+    },
+    [publishExplanationOverlayRef],
+  );
 
   useEffect(() => {
     if (import.meta.env.MODE !== "manual-screenshot") return;
     window.__manualScreenshotShowExplainOverlay = () => {
-      setExplanationOverlay({
+      setExplanationOverlaySynced({
         translucent: true,
         summary: "並行案の説明（見本）",
         marks: [
@@ -103,12 +127,12 @@ export function useScheduleExplain({
     return () => {
       delete window.__manualScreenshotShowExplainOverlay;
     };
-  }, []);
+  }, [setExplanationOverlaySynced]);
 
   const clearExplanationSession = useCallback(() => {
     setExplanationView(null);
-    setExplanationOverlay(null);
-  }, []);
+    setExplanationOverlaySynced(null);
+  }, [setExplanationOverlaySynced]);
 
   const clearExplanationView = clearExplanationSession;
 
@@ -175,10 +199,10 @@ export function useScheduleExplain({
       if (!parsed.ok) return parsed;
       if (parsed.kind === "hide") {
         const wasActive = explanationOverlayRef.current?.translucent === true;
-        setExplanationOverlay(null);
+        setExplanationOverlaySynced(null);
         return { ok: true, text: explainOverlayHideSuccessText(wasActive) };
       }
-      setExplanationOverlay(parsed.state);
+      setExplanationOverlaySynced(parsed.state);
       if (explainOverlayRuntime != null) {
         const planInput = explainOverlayRuntime.current?.getPlanInput();
         if (planInput != null && parsed.state.marks.length > 0) {
@@ -196,6 +220,7 @@ export function useScheduleExplain({
       displayedCollapsedRef,
       explainOverlayRuntime,
       prunedHiddenMilestoneGroupIdsRef,
+      setExplanationOverlaySynced,
       visibleRowsRef,
     ],
   );
@@ -205,7 +230,7 @@ export function useScheduleExplain({
     setExplanationView,
     explanationViewRef,
     explanationOverlay,
-    setExplanationOverlay,
+    setExplanationOverlay: setExplanationOverlaySynced,
     explanationOverlayRef,
     clearExplanationSession,
     clearExplanationView,

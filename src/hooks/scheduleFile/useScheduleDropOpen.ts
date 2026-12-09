@@ -25,7 +25,6 @@ import {
   forwardScheduleExternalDropViaTauri,
   readOpenWindowsSnapshotViaTauri,
 } from "../../model/windowSession";
-import { traceMcpHarnessDiag } from "../../model/mcpHarnessDiag";
 
 export type ScheduleDropOpenHandlers = {
   beginOpenFromDroppedPath: (path: string) => void;
@@ -85,17 +84,12 @@ export function useScheduleDropOpen({
       if (processingExternalRef.current) return;
       processingExternalRef.current = true;
       try {
-        traceMcpHarnessDiag(
-          "external_drop",
-          `paths=${JSON.stringify(paths)} directOpen=${options.directOpenInThisWindow} shouldAck=${options.shouldAck}`,
-        );
         const resolution = resolveScheduleExternalDrop(
           dropGateRef.current,
           paths,
           domModalDialogBlocksScheduleDrop(),
         );
         if (resolution.action === "blocked") {
-          traceMcpHarnessDiag("external_drop", `resolution=blocked msg=${resolution.message}`);
           handlersRef.current.setDropErrorMessage(resolution.message);
           if (options.shouldAck) {
             await ackExternalScheduleDropViaTauri();
@@ -140,10 +134,6 @@ export function useScheduleDropOpen({
                 snapshot.windows,
                 snapshot.focusOrder,
               );
-        traceMcpHarnessDiag(
-          "external_drop",
-          `resolution=ok kind=${readResult.kind} path=${resolution.path} route=${route.action} route_label=${"label" in route ? route.label : "(n/a)"}`,
-        );
 
         if (route.action === "focusExisting") {
           await focusScheduleWindowViaTauri(route.label);

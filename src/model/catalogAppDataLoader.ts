@@ -1,9 +1,17 @@
-import { isTauri } from "@tauri-apps/api/core";
-import { invokeHarnessDiag } from "./mcpHarnessDiag";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 
 export const BROWSER_STORAGE_ERROR = "ブラウザの保存領域に書けませんでした。";
 export const EMPTY_CATALOG_ID_ERROR = "カタログ名が空です。";
 export const DUPLICATE_CATALOG_ERROR = "同じ名前のカタログが既にあります。";
+
+/** Rust `import_*_catalog` とブラウザ側 import が返す同名カタログ文言の本体。 */
+const DUPLICATE_CATALOG_IMPORT_CORE = "同じ名前のカタログが既にあります";
+
+export function isDuplicateCatalogImportError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  const trimmed = message.trim().replace(/。+$/u, "");
+  return trimmed === DUPLICATE_CATALOG_IMPORT_CORE;
+}
 export const DESKTOP_ONLY_ERROR = "この操作はデスクトップ版だけ使えます。";
 
 export function stripUtf8Bom(text: string): string {
@@ -99,7 +107,7 @@ export function createCatalogAppDataAccess(config: CatalogAppDataAccessConfig) {
 
   async function loadAppSettings(): Promise<AppCatalogSettings> {
     if (isTauri()) {
-      return invokeHarnessDiag<AppCatalogSettings>(tauri.getSettings);
+      return invoke<AppCatalogSettings>(tauri.getSettings);
     }
     const stored = readBrowserCatalogs(browser.catalogs);
     const catalogs = Object.keys(stored)
@@ -113,7 +121,7 @@ export function createCatalogAppDataAccess(config: CatalogAppDataAccessConfig) {
 
   async function readCatalogText(catalogId: string): Promise<string | null> {
     if (isTauri()) {
-      return invokeHarnessDiag<string | null>(tauri.readCatalog, { catalogId });
+      return invoke<string | null>(tauri.readCatalog, { catalogId });
     }
     const stored = readBrowserCatalogs(browser.catalogs);
     const text = stored[catalogId];
@@ -132,7 +140,7 @@ export function createCatalogAppDataAccess(config: CatalogAppDataAccessConfig) {
     }
     const body = stripUtf8Bom(contents);
     if (isTauri()) {
-      await invokeHarnessDiag(tauri.importCatalog, {
+      await invoke(tauri.importCatalog, {
         catalogId: safeId,
         contents: body,
         overwrite,
@@ -149,7 +157,7 @@ export function createCatalogAppDataAccess(config: CatalogAppDataAccessConfig) {
 
   async function deleteCatalog(catalogId: string): Promise<void> {
     if (isTauri()) {
-      await invokeHarnessDiag(tauri.deleteCatalog, { catalogId });
+      await invoke(tauri.deleteCatalog, { catalogId });
       return;
     }
     const stored = readBrowserCatalogs(browser.catalogs);
@@ -162,7 +170,7 @@ export function createCatalogAppDataAccess(config: CatalogAppDataAccessConfig) {
 
   async function setSelectedCatalog(catalogId: string | null): Promise<void> {
     if (isTauri()) {
-      await invokeHarnessDiag(tauri.setSelectedCatalog, { catalogId });
+      await invoke(tauri.setSelectedCatalog, { catalogId });
       return;
     }
     writeBrowserSelected(browser.selected, catalogId);
@@ -177,7 +185,7 @@ export function createCatalogAppDataAccess(config: CatalogAppDataAccessConfig) {
       throw new Error(DESKTOP_ONLY_ERROR);
     }
     const body = stripUtf8Bom(contents);
-    await invokeHarnessDiag(tauri.writeAtPath, {
+    await invoke(tauri.writeAtPath, {
       path,
       contents: body,
       workspacePath,
@@ -189,7 +197,7 @@ export function createCatalogAppDataAccess(config: CatalogAppDataAccessConfig) {
     suggestedName: string,
   ): Promise<string | null> {
     if (isTauri()) {
-      return invokeHarnessDiag<string | null>(tauri.saveJson, { contents, suggestedName });
+      return invoke<string | null>(tauri.saveJson, { contents, suggestedName });
     }
     const blob = new Blob([contents], { type: "application/json;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -287,25 +295,41 @@ export function createCatalogSeedOnce(
     CatalogAppDataAccess,
     "loadAppSettings" | "importCatalog" | "setSelectedCatalog" | "seedFlagIsSet" | "markSeedFlag"
   >,
-  inFlight: { current: Promise<void> | null },
-): (catalogId: string, contents: string) => Promise<void> {
-  return async (catalogId: string, contents: string) => {
-    if (access.seedFlagIsSet()) return;
+  inFlight: { current: Promise<boolean> | null },
+): (catalogId: string, contents: string) => Promise<boolean> {
+  return async (catalogId: string, contents: string): Promise<boolean> => {
+    if (access.seedFlagIsSet()) return false;
     if (inFlight.current) {
       await inFlight.current;
-      return;
+      return false;
     }
-    inFlight.current = (async () => {
-      if (access.seedFlagIsSet()) return;
+    const run = (async (): Promise<boolean> => {
+      if (access.seedFlagIsSet()) return false;
       const settings = await access.loadAppSettings();
       if (settings.catalogs.length === 0) {
-        await access.importCatalog(catalogId, contents, false);
-        await access.setSelectedCatalog(catalogId);
+        try {
+          await access.importCatalog(catalogId, contents, false);
+          await access.setSelectedCatalog(catalogId);
+        } catch (error) {
+          if (isDuplicateCatalogImportError(error)) {
+            const afterImport = await access.loadAppSettings();
+            const catalogExists = afterImport.catalogs.some(
+              (entry) => entry.id === catalogId,
+            );
+            if (catalogExists) {
+              access.markSeedFlag();
+              return true;
+            }
+          }
+          throw error;
+        }
       }
       access.markSeedFlag();
+      return true;
     })();
+    inFlight.current = run;
     try {
-      await inFlight.current;
+      return await run;
     } finally {
       inFlight.current = null;
     }

@@ -326,6 +326,7 @@ export function createScheduleFileFlowInvoke(
       case "import_calendar_catalog":
       case "import_field_extension_catalog":
       case "set_selected_member_catalog":
+      case "adopt_member_catalog_if_plain_unset":
       case "set_selected_status_catalog":
       case "set_selected_color_catalog":
       case "set_selected_calendar_catalog":
