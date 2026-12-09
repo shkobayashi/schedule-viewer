@@ -7,6 +7,7 @@ use std::fs;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, LazyLock, Mutex};
 use std::time::{Duration, Instant};
 
@@ -38,6 +39,10 @@ const NO_OVERLAY_PLAN: &str = "試しの計画がありません。";
 static VITE_MUTEX: LazyLock<Mutex<()>> = LazyLock::new(|| Mutex::new(()));
 static GUI_MUTEX: LazyLock<Mutex<()>> = LazyLock::new(|| Mutex::new(()));
 static VITE_CHILD: LazyLock<Mutex<Option<Child>>> = LazyLock::new(|| Mutex::new(None));
+static VITE_STDIO_CAPTURE: LazyLock<Mutex<Option<ViteStdioCapture>>> =
+    LazyLock::new(|| Mutex::new(None));
+
+const VITE_STDIO_RING_CAP: usize = 256 * 1024;
 
 static LAST_DROP_TEST_NAME: LazyLock<Mutex<String>> =
     LazyLock::new(|| Mutex::new("(none)".to_string()));
@@ -2098,6 +2103,7 @@ fn kill_listeners_on_vite_port() {
 }
 
 fn kill_shared_vite_child() {
+    let _ = VITE_STDIO_CAPTURE.lock().expect("vite stdio").take();
     let mut slot = VITE_CHILD.lock().expect("vite child");
     if let Some(mut child) = slot.take() {
         let pid = child.id();
@@ -2573,6 +2579,245 @@ fn json_body_matches(lhs: &str, rhs: &str) {
     assert_eq!(left, right);
 }
 
+struct ViteStdioRing {
+    bytes: Vec<u8>,
+    stdout_total: u64,
+    stderr_total: u64,
+}
+
+impl ViteStdioRing {
+    fn append_chunk(&mut self, stream: &'static str, data: &[u8]) {
+        match stream {
+            "stdout" => self.stdout_total += data.len() as u64,
+            "stderr" => self.stderr_total += data.len() as u64,
+            _ => {}
+        }
+        let ts_ms = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_millis())
+            .unwrap_or(0);
+        let header = format!("[{ts_ms}] {stream}|");
+        Self::push_cap(&mut self.bytes, header.as_bytes());
+        Self::push_cap(&mut self.bytes, data);
+    }
+
+    fn push_cap(ring: &mut Vec<u8>, data: &[u8]) {
+        ring.extend_from_slice(data);
+        if ring.len() > VITE_STDIO_RING_CAP {
+            let excess = ring.len() - VITE_STDIO_RING_CAP;
+            ring.drain(..excess);
+        }
+    }
+
+    fn text_lossy(&self) -> String {
+        String::from_utf8_lossy(&self.bytes).into_owned()
+    }
+}
+
+struct ViteStdioCapture {
+    ring: Arc<Mutex<ViteStdioRing>>,
+    /// Set by the stdout drain when `READY` is read; not cleared when the ring evicts old bytes.
+    ready_seen: Arc<AtomicBool>,
+    _drains: Vec<std::thread::JoinHandle<()>>,
+}
+
+fn vite_stdio_byte_counts() -> (u64, u64) {
+    VITE_STDIO_CAPTURE
+        .lock()
+        .ok()
+        .and_then(|slot| slot.as_ref().map(|c| Arc::clone(&c.ring)))
+        .and_then(|ring| ring.lock().ok().map(|r| (r.stdout_total, r.stderr_total)))
+        .unwrap_or((0, 0))
+}
+
+fn vite_stdio_ring_text() -> String {
+    VITE_STDIO_CAPTURE
+        .lock()
+        .ok()
+        .and_then(|slot| slot.as_ref().map(|c| Arc::clone(&c.ring)))
+        .and_then(|ring| ring.lock().ok().map(|r| r.text_lossy()))
+        .unwrap_or_default()
+}
+
+fn drain_vite_child_stream(
+    mut reader: impl Read + Send + 'static,
+    stream: &'static str,
+    ring: Arc<Mutex<ViteStdioRing>>,
+    ready_seen: Option<Arc<AtomicBool>>,
+) {
+    const READY_MARKER: &[u8] = b"READY";
+    let mut chunk = [0u8; 4096];
+    let mut stdout_scan_tail: Vec<u8> = Vec::new();
+    loop {
+        match reader.read(&mut chunk) {
+            Ok(0) => break,
+            Ok(n) => {
+                if stream == "stdout" {
+                    if let Some(flag) = ready_seen.as_ref() {
+                        let mut scan = stdout_scan_tail.clone();
+                        scan.extend_from_slice(&chunk[..n]);
+                        if scan
+                            .windows(READY_MARKER.len())
+                            .any(|window| window == READY_MARKER)
+                        {
+                            flag.store(true, Ordering::Relaxed);
+                        }
+                        let keep = READY_MARKER.len().saturating_sub(1);
+                        if scan.len() > keep {
+                            stdout_scan_tail = scan[scan.len() - keep..].to_vec();
+                        } else {
+                            stdout_scan_tail = scan;
+                        }
+                    }
+                }
+                if let Ok(mut slot) = ring.lock() {
+                    slot.append_chunk(stream, &chunk[..n]);
+                }
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+            Err(_) => break,
+        }
+    }
+}
+
+fn spawn_vite_child_stdio_drains(
+    stdout: impl Read + Send + 'static,
+    stderr: impl Read + Send + 'static,
+    ring: Arc<Mutex<ViteStdioRing>>,
+    ready_seen: Arc<AtomicBool>,
+) -> Vec<std::thread::JoinHandle<()>> {
+    let ring_out = Arc::clone(&ring);
+    let ring_err = Arc::clone(&ring);
+    vec![
+        std::thread::spawn(move || {
+            drain_vite_child_stream(stdout, "stdout", ring_out, Some(ready_seen))
+        }),
+        std::thread::spawn(move || {
+            drain_vite_child_stream(stderr, "stderr", ring_err, None)
+        }),
+    ]
+}
+
+fn attach_vite_stdio_drains(child: &mut Child) -> ViteStdioCapture {
+    let ring = Arc::new(Mutex::new(ViteStdioRing {
+        bytes: Vec::new(),
+        stdout_total: 0,
+        stderr_total: 0,
+    }));
+    let ready_seen = Arc::new(AtomicBool::new(false));
+    let stdout = child.stdout.take().expect("vite stdout pipe");
+    let stderr = child.stderr.take().expect("vite stderr pipe");
+    let drains = spawn_vite_child_stdio_drains(
+        stdout,
+        stderr,
+        Arc::clone(&ring),
+        Arc::clone(&ready_seen),
+    );
+    ViteStdioCapture {
+        ring,
+        ready_seen,
+        _drains: drains,
+    }
+}
+
+const VITE_CHILD_STDERR_FLOOD_TARGET_BYTES: u64 = 1024 * 1024;
+
+impl ViteStdioCapture {
+    fn byte_totals(&self) -> (u64, u64) {
+        self.ring
+            .lock()
+            .map(|r| (r.stdout_total, r.stderr_total))
+            .unwrap_or((0, 0))
+    }
+
+    /// Block until the child's stdout drain shows `READY` after the 1 MiB stderr write.
+    /// `READY` is recorded in `ready_seen` when the stdout drain reads it (not from the ring).
+    /// Fails if stderr stops growing below 1 MiB while `READY` is still absent (undrained pipe),
+    /// if 1 MiB is drained but `READY` does not appear within 40 polls (50 ms each), or if
+    /// `READY` appears before 1 MiB stderr is drained but the byte count does not catch up within
+    /// the same 40×50 ms budget.
+    fn wait_stderr_flood_ready(&self, child: &mut Child) {
+        use std::io::ErrorKind;
+        const POLL: Duration = Duration::from_millis(50);
+        const FLAT_POLLS_BEFORE_STALL: u32 = 40;
+        let mut last_stderr = 0u64;
+        let mut flat_stderr_polls = 0u32;
+        let mut missing_ready_after_flood_polls = 0u32;
+        let mut ready_catch_up_polls = 0u32;
+        loop {
+            let ready = self.ready_seen.load(Ordering::Relaxed);
+            let (stdout_bytes, stderr_bytes) = self.byte_totals();
+            if ready && stderr_bytes >= VITE_CHILD_STDERR_FLOOD_TARGET_BYTES {
+                assert_eq!(
+                    stderr_bytes, VITE_CHILD_STDERR_FLOOD_TARGET_BYTES,
+                    "stderr flood byte count must be exactly 1 MiB: stderr_bytes={stderr_bytes}"
+                );
+                return;
+            }
+            if ready && stderr_bytes < VITE_CHILD_STDERR_FLOOD_TARGET_BYTES {
+                missing_ready_after_flood_polls = 0;
+                flat_stderr_polls = 0;
+                if stderr_bytes == last_stderr {
+                    ready_catch_up_polls += 1;
+                    if ready_catch_up_polls >= FLAT_POLLS_BEFORE_STALL {
+                        let child_status = child.try_wait().expect("try_wait");
+                        panic!(
+                            "READY seen but stderr did not reach 1 MiB within 40 polls (50 ms): \
+                             try_wait={child_status:?} stdout_bytes={stdout_bytes} \
+                             stderr_bytes={stderr_bytes}"
+                        );
+                    }
+                } else {
+                    ready_catch_up_polls = 0;
+                    last_stderr = stderr_bytes;
+                }
+            } else if !ready {
+                ready_catch_up_polls = 0;
+                if stderr_bytes < VITE_CHILD_STDERR_FLOOD_TARGET_BYTES {
+                    missing_ready_after_flood_polls = 0;
+                    if stderr_bytes == last_stderr {
+                        flat_stderr_polls += 1;
+                        if flat_stderr_polls >= FLAT_POLLS_BEFORE_STALL {
+                            let child_status = child.try_wait().expect("try_wait");
+                            panic!(
+                                "stderr drain stalled before 1 MiB and READY: try_wait={child_status:?} \
+                                 stdout_bytes={stdout_bytes} stderr_bytes={stderr_bytes}"
+                            );
+                        }
+                    } else {
+                        flat_stderr_polls = 0;
+                        last_stderr = stderr_bytes;
+                    }
+                } else {
+                    flat_stderr_polls = 0;
+                    missing_ready_after_flood_polls += 1;
+                    if missing_ready_after_flood_polls >= FLAT_POLLS_BEFORE_STALL {
+                        let child_status = child.try_wait().expect("try_wait");
+                        panic!(
+                            "READY not seen within 40 polls (50 ms) after stderr reached 1 MiB: \
+                             try_wait={child_status:?} stdout_bytes={stdout_bytes} \
+                             stderr_bytes={stderr_bytes}"
+                        );
+                    }
+                }
+            }
+            match child.try_wait() {
+                Ok(Some(status)) => {
+                    let (stdout_bytes, stderr_bytes) = self.byte_totals();
+                    panic!(
+                        "child exited before READY: status={status:?} stdout_bytes={stdout_bytes} \
+                         stderr_bytes={stderr_bytes}"
+                    );
+                }
+                Ok(None) => {}
+                Err(e) if e.kind() == ErrorKind::Interrupted => {}
+                Err(e) => panic!("try_wait: {e}"),
+            }
+            std::thread::sleep(POLL);
+        }
+    }
+}
+
 /// Rust の `Command::new("npm")` は Windows では PATH 解決されないことがある（CI で `program not found`）。
 fn command_npm<I, S>(args: I) -> Command
 where
@@ -2618,7 +2863,7 @@ fn ensure_vite() {
     let mut cmd = command_npm(["run", "dev"]);
     cmd.current_dir(REPO_ROOT);
     cmd.env("TAURI_ENV_PLATFORM", platform);
-    cmd.stdout(Stdio::null());
+    cmd.stdout(Stdio::piped());
     cmd.stderr(Stdio::piped());
     #[cfg(unix)]
     {
@@ -2631,6 +2876,10 @@ fn ensure_vite() {
         }
     }
     let mut child = cmd.spawn().expect("spawn vite");
+    let stdio_capture = attach_vite_stdio_drains(&mut child);
+    *VITE_STDIO_CAPTURE
+        .lock()
+        .expect("vite stdio") = Some(stdio_capture);
     let deadline = Instant::now() + VITE_READY_TIMEOUT;
     let client = reqwest::blocking::Client::builder()
         .timeout(Duration::from_secs(2))
@@ -2645,12 +2894,10 @@ fn ensure_vite() {
             break;
         }
         if Instant::now() >= deadline {
-            let mut err = String::new();
-            if let Some(mut pipe) = child.stderr.take() {
-                let _ = pipe.read_to_string(&mut err);
-            }
+            let err = vite_stdio_ring_text();
             kill_child_fast(&mut child);
             let _ = child.wait();
+            let _ = VITE_STDIO_CAPTURE.lock().expect("vite stdio").take();
             panic!("vite did not respond on 1420: {err}");
         }
         if child.try_wait().expect("vite wait").is_some() {
@@ -5973,4 +6220,87 @@ fn foreign_schedule_viewer_process_fails_without_sending_tools() {
     kill_child_fast(&mut guard.child);
     let _ = guard.child.wait().expect("wait decoy after kill");
     drop(guard);
+}
+
+#[test]
+fn vite_child_stdio_drain_unblocks_after_one_mib_stderr() {
+    use std::io::Read as _;
+    use std::net::TcpListener;
+    use std::sync::mpsc::{self, RecvTimeoutError};
+
+    let listener = TcpListener::bind("127.0.0.1:0").expect("bind listener");
+    let port = listener.local_addr().expect("listener addr").port();
+    let script = format!(
+        "import sys, socket\n\
+         sys.stderr.write('x' * (1024 * 1024))\n\
+         sys.stderr.flush()\n\
+         sys.stdout.write('READY\\n')\n\
+         sys.stdout.flush()\n\
+         s = socket.create_connection(('127.0.0.1', {port}))\n\
+         s.sendall(b'ok')\n\
+         s.close()\n"
+    );
+    #[cfg(windows)]
+    let python = "python";
+    #[cfg(not(windows))]
+    let python = "python3";
+    let mut child = Command::new(python)
+        .args(["-c", &script])
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("spawn python stderr flood child");
+    let stdio_capture = attach_vite_stdio_drains(&mut child);
+    stdio_capture.wait_stderr_flood_ready(&mut child);
+    let (accept_tx, accept_rx) = mpsc::channel();
+    std::thread::spawn(move || {
+        if let Ok((stream, _addr)) = listener.accept() {
+            let _ = accept_tx.send(stream);
+        }
+    });
+    let mut stream = match accept_rx.recv_timeout(Duration::from_secs(2)) {
+        Ok(stream) => stream,
+        Err(RecvTimeoutError::Timeout) => {
+            let (stdout_bytes, stderr_bytes) = stdio_capture.byte_totals();
+            let child_status = child.try_wait().expect("try_wait");
+            panic!(
+                "child should connect within 2s after READY when stderr is drained: \
+                 try_wait={child_status:?} stdout_bytes={stdout_bytes} stderr_bytes={stderr_bytes}"
+            );
+        }
+        Err(RecvTimeoutError::Disconnected) => {
+            panic!("accept thread exited before delivering a stream");
+        }
+    };
+    stream
+        .set_read_timeout(Some(Duration::from_secs(2)))
+        .expect("read timeout");
+    #[cfg(windows)]
+    stream
+        .set_nonblocking(true)
+        .expect("nonblocking accepted stream for handshake retries");
+    let handshake_deadline = Instant::now() + Duration::from_secs(2);
+    let mut buf = [0u8; 2];
+    let mut filled = 0usize;
+    while filled < buf.len() {
+        match stream.read(&mut buf[filled..]) {
+            Ok(0) => panic!("child closed socket before sending ok"),
+            Ok(n) => filled += n,
+            Err(e)
+                if e.kind() == std::io::ErrorKind::WouldBlock
+                    || e.kind() == std::io::ErrorKind::TimedOut =>
+            {
+                if Instant::now() >= handshake_deadline {
+                    panic!(
+                        "read handshake from child: timed out after READY with {} byte(s) of 2",
+                        filled
+                    );
+                }
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            Err(e) => panic!("read handshake from child: {e}"),
+        }
+    }
+    assert_eq!(&buf, b"ok");
+    let _ = child.wait();
 }

@@ -12,6 +12,7 @@ on:
         description: Git ref to checkout for GUI jobs (workflow_dispatch; defaults to dispatch branch)
         required: false
         type: string
+        default: ""
 
 permissions:
   contents: read
@@ -23,11 +24,10 @@ concurrency:
 jobs:
   mcp-running-app:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-    name: mcp-running-app (${{ matrix.ref }} / ${{ matrix.os }})
+    name: mcp-running-app (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
-        ref: [develop, diag/mcp-running-app]
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
@@ -36,19 +36,12 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && (inputs.gui_ref != '' && inputs.gui_ref || github.ref_name) || matrix.ref }}
+          ref: ${{ github.event_name == 'schedule' && 'diag/mcp-running-app' || (inputs.gui_ref != '' && inputs.gui_ref || github.ref_name) }}
           persist-credentials: false
-      - name: Setup Node.js (develop, npm cache)
-        if: matrix.ref == 'develop'
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24"
           cache: npm
-      - name: Setup Node.js (diag ref, no cache)
-        if: matrix.ref != 'develop'
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: "24"
       - run: npm ci
       - run: npm run version:check
       - name: npm run build (Windows GUI)
@@ -116,7 +109,7 @@ jobs:
         if: matrix.os == 'ubuntu-latest' && (failure() || steps.mcp_ignored_linux.outcome == 'failure')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: mcp-running-app-diag-${{ matrix.ref == 'diag/mcp-running-app' && 'diag-mcp-running-app' || matrix.ref }}-ubuntu-${{ github.run_id }}
+          name: mcp-running-app-diag-diag-mcp-running-app-ubuntu-${{ github.run_id }}
           path: src-tauri/target/mcp-running-app-diag/
           retention-days: 14
           if-no-files-found: warn
@@ -161,13 +154,16 @@ jobs:
         if: matrix.os == 'windows-latest' && (failure() || steps.mcp_ignored_windows.outcome == 'failure')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: mcp-running-app-diag-${{ matrix.ref == 'diag/mcp-running-app' && 'diag-mcp-running-app' || matrix.ref }}-windows-${{ github.run_id }}
+          name: mcp-running-app-diag-diag-mcp-running-app-windows-${{ github.run_id }}
           path: src-tauri/target/mcp-running-app-diag/
           retention-days: 14
           if-no-files-found: warn
 
   mcp-running-app-repeat:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: >-
+      github.event_name == 'schedule' ||
+      (github.event_name == 'workflow_dispatch' &&
+      (inputs.gui_ref != '' && inputs.gui_ref || github.ref_name) == 'diag/mcp-running-app')
     name: mcp-running-app repeat (diag / ${{ matrix.os }})
     strategy:
       fail-fast: false
@@ -180,11 +176,12 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && (inputs.gui_ref != '' && inputs.gui_ref || github.ref_name) || 'diag/mcp-running-app' }}
+          ref: diag/mcp-running-app
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24"
+          cache: npm
       - run: npm ci
       - run: npm run version:check
       - name: npm run build (Windows GUI)
