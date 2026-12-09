@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>吹き出し（コールアウト）UXモック — Issue #644</title>
+<style>
+  :root{
+    --bg:#ffffff; --panel:#F8F9FB; --border:#E3E6EB;
+    --text:#1F2937; --text-secondary:#697586; --accent:#4C5FD5;
+    --today:#E2542A;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;padding:16px;background:#EEF0F3;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN",sans-serif;color:var(--text);}
+  .page{max-width:1280px;margin:0 auto;display:flex;gap:14px;align-items:flex-start;}
+  .app{flex:1;min-width:0;border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(16,24,40,0.08);background:var(--bg);}
+  .toolbar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border);flex-wrap:wrap;}
+  .toolbar h1{font-size:14px;font-weight:600;margin:0;color:var(--text);white-space:nowrap;}
+  .tag{font-size:10px;color:var(--text-secondary);background:var(--panel);padding:2px 8px;border-radius:12px;margin-left:6px;}
+  .btn{padding:5px 10px;font-size:11px;border-radius:6px;border:1px solid var(--border);background:#fff;cursor:pointer;color:var(--text);}
+  .btn:hover{background:var(--panel);}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .btn.primary:hover{filter:brightness(1.05);}
+  .btn.active{outline:2px solid var(--accent);outline-offset:1px;}
+  .btn:disabled{opacity:0.45;cursor:not-allowed;}
+  label.chk{font-size:11px;display:inline-flex;align-items:center;gap:4px;color:var(--text-secondary);cursor:pointer;white-space:nowrap;}
+  .hint{font-size:11px;color:var(--text-secondary);padding:5px 14px;border-bottom:1px solid var(--border);background:var(--panel);}
+  .main{display:flex;position:relative;flex:1;min-width:0;}
+  .sidebar{width:190px;flex-shrink:0;border-right:1px solid var(--border);background:#fff;position:relative;}
+  .sidebar-header{height:40px;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 12px;font-size:11px;color:var(--text-secondary);font-weight:600;background:var(--panel);}
+  #sidebarViewport{height:320px;overflow:hidden;position:relative;}
+  #sidebarRows{position:absolute;left:0;right:0;top:0;}
+  .sidebar-row{height:32px;display:flex;align-items:center;padding:0 12px;font-size:12px;border-bottom:1px solid #F0F1F4;white-space:nowrap;overflow:hidden;cursor:default;}
+  .sidebar-row.category{background:var(--panel);font-weight:600;}
+  .sidebar-row.group{font-weight:600;padding-left:20px;color:#374151;}
+  .sidebar-row.task{padding-left:20px;}
+  .sidebar-row .assignee{margin-left:auto;font-size:10px;color:var(--text-secondary);}
+  .sidebar-row.target-hover{outline:2px dashed var(--accent);outline-offset:-2px;}
+  .sidebar-row.selected-task{background:#EEF0FE;}
+  .timeline{flex:1;display:flex;flex-direction:column;min-width:0;position:relative;}
+  #headerCanvas{height:40px;border-bottom:1px solid var(--border);display:block;width:100%;}
+  .chart-wrap{height:320px;position:relative;overflow:hidden;}
+  #chartSvg{display:block;width:100%;height:100%;}
+  .chart-wrap .target-hover [data-target]{filter:brightness(0.95);}
+  #bubbleLayer{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;overflow:visible;}
+  #bubbleLayer .bubble-wrap{pointer-events:auto;}
+  .side{width:300px;flex-shrink:0;display:flex;flex-direction:column;gap:10px;}
+  .panel{border:1px solid var(--border);border-radius:10px;background:var(--bg);padding:12px;box-shadow:0 1px 2px rgba(16,24,40,0.06);}
+  .panel h2{font-size:12px;margin:0 0 8px;font-weight:600;}
+  #jsonPanel{font-family:ui-monospace,Consolas,monospace;font-size:10px;line-height:1.45;white-space:pre-wrap;word-break:break-all;max-height:340px;overflow:auto;background:var(--panel);padding:8px;border-radius:6px;border:1px solid var(--border);}
+  .style-grid{display:grid;grid-template-columns:auto 1fr;gap:6px 8px;font-size:11px;align-items:center;}
+  .style-grid input[type=color]{width:36px;height:24px;padding:0;border:1px solid var(--border);border-radius:4px;cursor:pointer;}
+  .size-btns{display:flex;gap:4px;}
+  .size-btns button{padding:3px 8px;font-size:10px;}
+  .size-btns button.on{background:var(--accent);color:#fff;border-color:var(--accent);}
+  .muted{font-size:10px;color:var(--text-secondary);margin-top:6px;}
+  .hidden{display:none!important;}
+  .bubble-wrap{position:absolute;z-index:10;}
+  .bubble-wrap.selected{z-index:100;}
+  .bubble-body{position:relative;border:1px solid #9AA5B4;border-radius:8px;box-shadow:0 2px 8px rgba(16,24,40,0.12);min-height:28px;cursor:move;}
+  .bubble-body.size-L{font-size:14px;padding:10px 28px 10px 10px;}
+  .bubble-body.size-M{font-size:12px;padding:8px 26px 8px 8px;}
+  .bubble-body.size-S{font-size:11px;padding:6px 24px 6px 6px;}
+  .bubble-text{outline:none;min-height:1.2em;word-break:break-word;}
+  .bubble-toggle{position:absolute;top:4px;right:4px;width:18px;height:18px;border:1px solid var(--border);background:#fff;border-radius:4px;font-size:12px;line-height:14px;text-align:center;cursor:pointer;padding:0;color:var(--text);}
+  .bubble-collapsed{min-width:48px;max-width:72px;padding:4px 6px!important;font-size:10px!important;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .bubble-resize{position:absolute;top:50%;right:-5px;width:8px;height:20px;margin-top:-10px;background:var(--accent);border-radius:2px;cursor:ew-resize;opacity:0.85;}
+  .bubble-tail{position:absolute;pointer-events:none;overflow:visible;}
+  .bubble-tail line{stroke:#6B7280;stroke-width:1.5;}
+  .hidden-bubbles #bubbleLayer{visibility:hidden;}
+  .add-mode .chart-wrap,.add-mode #sidebarViewport{cursor:crosshair;}
+  [data-hit].pred-line{stroke-width:6;stroke:transparent;fill:none;cursor:crosshair;}
+  [data-hit].conn-arc{fill:none;stroke:transparent;stroke-width:12;cursor:crosshair;}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="app" id="app">
+    <div class="toolbar">
+      <h1>吹き出しデモ<span class="tag">Issue #644 モック</span></h1>
+      <button type="button" class="btn primary" id="addCalloutBtn">吹き出しを追加</button>
+      <label class="chk"><input type="checkbox" id="hideCalloutsChk">吹き出しを表示しない</label>
+      <label class="chk"><input type="checkbox" id="hideCatChk">「要件定義」を一覧から隠す</label>
+      <span style="flex:1"></span>
+      <button type="button" class="btn" id="shiftBarBtn" title="選択中のバーを5日右へ">バーを5日移動</button>
+      <button type="button" class="btn" id="reorderBtn">行を入れ替え</button>
+      <button type="button" class="btn" id="deleteTaskBtn">タスク削除</button>
+      <button type="button" class="btn" id="undoBtn" disabled>元に戻す</button>
+    </div>
+    <div class="hint" id="hintBar">吹き出しを追加 → 左の行・バー・依存線・接続弧・既存の吹き出しをクリック。吹き出し本体をドラッグで位置、右端のつまみで幅。ダブルクリックで文言編集。</div>
+    <div class="main" id="mainArea">
+      <div class="sidebar">
+        <div class="sidebar-header">WBS / タスク</div>
+        <div id="sidebarViewport"><div id="sidebarRows"></div></div>
+      </div>
+      <div class="timeline">
+        <canvas id="headerCanvas" height="40"></canvas>
+        <div class="chart-wrap" id="chartWrap">
+          <svg id="chartSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+      </div>
+      <div id="bubbleLayer"></div>
+    </div>
+  </div>
+  <aside class="side">
+    <div class="panel">
+      <h2>吹き出しデータ（JSON）</h2>
+      <div id="jsonPanel"></div>
+      <p class="muted">表示のオンオフやカテゴリのフィルタは JSON を変えません。</p>
+    </div>
+    <div class="panel" id="stylePanel">
+      <h2>選択中の吹き出し</h2>
+      <p class="muted" id="noSelection">吹き出しをクリックしてスタイルを変更</p>
+      <div class="style-grid hidden" id="styleControls">
+        <span>サイズ</span>
+        <div class="size-btns">
+          <button type="button" data-size="L">大</button>
+          <button type="button" data-size="M">中</button>
+          <button type="button" data-size="S">小</button>
+        </div>
+        <span>太字</span>
+        <label class="chk"><input type="checkbox" id="boldChk">太字</label>
+        <span>文字色</span>
+        <input type="color" id="textColorInp">
+        <span>背景色</span>
+        <input type="color" id="bgColorInp">
+      </div>
+    </div>
+  </aside>
+</div>
+<script>
+(function(){
+  const DAY_MS = 86400000;
+  const ROW_H = 32, BAR_H = 20, HEADER_H = 40;
+  const PX_PER_DAY = 20;
+  const timelineStart = new Date('2026-09-08T00:00:00');
+  const timelineEnd = new Date('2026-11-15T00:00:00');
+  const todayDate = new Date('2026-09-24T00:00:00');
+  const totalDays = Math.round((timelineEnd - timelineStart) / DAY_MS);
+
+  function parseDate(s){ return new Date(s + 'T00:00:00'); }
+  function isoDate(d){
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
+  function daysBetween(a,b){ return Math.round((b - a) / DAY_MS); }
+  function addDays(d,n){ return new Date(d.getTime() + n * DAY_MS); }
+  function fmt(d){ return (d.getMonth()+1) + '/' + d.getDate(); }
+
+  /** @type {{id:string,kind:'category'|'group'|'task',label?:string,task?:object,categoryId?:string}[]} */
+  let rows = [
+    { id:'cat-req', kind:'category', label:'要件定義' },
+    { id:'grp-hear', kind:'group', label:'ヒアリング', categoryId:'cat-req' },
+    { id:'t1', kind:'task', task:{ id:'t1', name:'現状業務ヒアリング', start:'2026-09-14', end:'2026-09-20', assignee:'田中', status:'done' } },
+    { id:'t2', kind:'task', task:{ id:'t2', name:'要件整理', start:'2026-09-18', end:'2026-09-27', assignee:'佐藤', status:'in-progress' } },
+    { id:'t3', kind:'task', task:{ id:'t3', name:'要件レビュー', start:'2026-09-28', end:'2026-10-02', assignee:'田中', status:'not-started' } },
+    { id:'cat-poc', kind:'category', label:'PoC設計' },
+    { id:'grp-impl', kind:'group', label:'実装フェーズ', categoryId:'cat-poc' },
+    { id:'t4', kind:'task', task:{ id:'t4', name:'アーキテクチャ設計', start:'2026-09-25', end:'2026-10-09', assignee:'鈴木', status:'in-progress' } },
+    { id:'t5', kind:'task', task:{ id:'t5', name:'PoC環境構築', start:'2026-10-05', end:'2026-10-16', assignee:'高橋', status:'not-started' } },
+  ];
+
+  const dependency = { id:'dep-t2-t3', from:'t2', to:'t3' };
+  const connection = { id:'conn-t1-t4', from:'t1', to:'t4' };
+
+  /** @type {object[]} */
+  let callouts = [
+    { id:'c1', target:{ kind:'sidebar', id:'t1' }, anchor:'e', dx:72, dy:-18, width:160, text:'一覧セルへの吹き出し', collapsed:false, style:{ size:'M', bold:false, color:'#1F2937', background:'#FFF9E6' } },
+    { id:'c2', target:{ kind:'bar', id:'t2' }, anchor:'n', dx:40, dy:-56, width:140, text:'バー上のメモ', collapsed:false, style:{ size:'M', bold:true, color:'#1F2937', background:'#E8F4FF' } },
+    { id:'c3', target:{ kind:'dependency', pair:['t2','t3'] }, anchor:'se', dx:30, dy:24, width:150, text:'依存関係線の説明', collapsed:false, style:{ size:'S', bold:false, color:'#374151', background:'#F3F4F6' } },
+    { id:'c4', target:{ kind:'connection', id:'conn-t1-t4' }, anchor:'nw', dx:-20, dy:-48, width:130, text:'接続弧への注釈', collapsed:false, style:{ size:'S', bold:false, color:'#1F2937', background:'#FFE8F0' } },
+    { id:'c5', target:{ kind:'bubble', id:'c2' }, anchor:'ne', dx:24, dy:-12, width:120, text:'吹き出しへの返信', collapsed:false, style:{ size:'S', bold:false, color:'#1F2937', background:'#FFFFFF' } },
+  ];
+
+  let selectedCalloutId = 'c2';
+  let selectedTaskId = 't2';
+  let addMode = false;
+  let hideCalloutsView = false;
+  let hideCategoryReq = false;
+  /** @type {null|{rows:typeof rows,callouts:typeof callouts,selectedTaskId:string}} */
+  let undoSnapshot = null;
+  let touchOrder = 0;
+
+  const ANCHORS = ['n','ne','e','se','s','sw','w','nw'];
+  const anchorFrac = {
+    n:[0.5,0], ne:[1,0], e:[1,0.5], se:[1,1], s:[0.5,1], sw:[0,1], w:[0,0.5], nw:[0,0]
+  };
+
+  function rowY(index){ return index * ROW_H; }
+  function findRowIndex(id){ return rows.findIndex(r => r.id === id); }
+  function taskRowIndex(taskId){ return rows.findIndex(r => r.kind === 'task' && r.task.id === taskId); }
+  function isRowVisible(row){
+    if(!hideCategoryReq) return true;
+    if(row.kind === 'category' && row.id === 'cat-req') return false;
+    if(row.categoryId === 'cat-req') return false;
+    if(row.kind === 'task'){
+      const gi = rows.findIndex(r => r.id === row.id);
+      for(let i = gi - 1; i >= 0; i--){
+        if(rows[i].kind === 'category') return rows[i].id !== 'cat-req';
+        if(rows[i].kind === 'group' && rows[i].categoryId === 'cat-req') return false;
+      }
+    }
+  return true;
+  }
+  function visibleRowList(){
+    const list = [];
+    rows.forEach((row, i) => { if(isRowVisible(row)) list.push({ row, index:i, y: list.length * ROW_H }); });
+    return list;
+  }
+  function yForTaskId(taskId){
+    const vis = visibleRowList();
+    const hit = vis.find(v => v.row.kind === 'task' && v.row.task.id === taskId);
+    return hit ? hit.y : -9999;
+  }
+  function dateToX(d){ return daysBetween(timelineStart, d) * PX_PER_DAY; }
+  function barGeom(taskId){
+    const row = rows.find(r => r.kind === 'task' && r.task.id === taskId);
+    if(!row || !isRowVisible(row)) return null;
+    const y = yForTaskId(taskId);
+    if(y < 0) return null;
+    const t = row.task;
+    const x = dateToX(parseDate(t.start));
+    const w = Math.max(8, dateToX(parseDate(t.end)) - x);
+    const barY = y + (ROW_H - BAR_H) / 2;
+    return { x, y: barY, w, h: BAR_H, cx: x + w/2, cy: barY + BAR_H/2 };
+  }
+
+  function depPolyline(){
+    const a = barGeom(dependency.from), b = barGeom(dependency.to);
+    if(!a || !b) return null;
+    const x1 = a.x + a.w, y1 = a.cy;
+    const x2 = b.x, y2 = b.cy;
+    const mid = (x1 + x2) / 2;
+    return { points:[[x1,y1],[mid,y1],[mid,y2],[x2,y2]], x1,y1,x2,y2,mid };
+  }
+
+  function connArcPoints(){
+    const a = barGeom(connection.from), b = barGeom(connection.to);
+    if(!a || !b) return null;
+    const x1 = a.x + a.w * 0.7, y1 = a.y;
+    const x2 = b.x + b.w * 0.3, y2 = b.y + b.h;
+    const cx = (x1 + x2) / 2, cy = Math.min(y1, y2) - 36;
+    return { d: `M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`, x1,y1,x2,y2,cx,cy, id: connection.id };
+  }
+
+  function mainOffset(){
+    return document.getElementById('mainArea').getBoundingClientRect();
+  }
+
+  function targetBounds(target){
+    if(target.kind === 'sidebar'){
+      const vis = visibleRowList();
+      const hit = vis.find(v => v.row.id === target.id);
+      if(!hit) return null;
+      const el = document.querySelector(`[data-sidebar-id="${hit.row.id}"]`);
+      const base = mainOffset();
+      if(!el) return { x:8, y:40+hit.y, w:174, h:ROW_H };
+      const r1 = el.getBoundingClientRect();
+      return { x: r1.left - base.left, y: r1.top - base.top, w: r1.width, h: r1.height };
+    }
+    if(target.kind === 'category' || target.kind === 'group'){
+      const el = document.querySelector(`[data-sidebar-id="${target.id}"]`);
+      if(!el) return null;
+      const base = mainOffset();
+      const r1 = el.getBoundingClientRect();
+      return { x: r1.left - base.left, y: r1.top - base.top, w: r1.width, h: r1.height };
+    }
+    if(target.kind === 'bar'){
+      const g = barGeom(target.id);
+      if(!g) return null;
+      const timelineLeft = document.querySelector('.timeline').getBoundingClientRect().left - mainOffset().left;
+      return { x: timelineLeft + g.x, y: 40 + g.y, w: g.w, h: g.h };
+    }
+    if(target.kind === 'dependency'){
+      const pl = depPolyline();
+      if(!pl) return null;
+      const tl = document.querySelector('.timeline').getBoundingClientRect().left - mainOffset().left;
+      const pts = pl.points.map(p => [tl + p[0], 40 + p[1]]);
+      const xs = pts.map(p=>p[0]), ys = pts.map(p=>p[1]);
+      const minX = Math.min(...xs), maxX = Math.max(...xs);
+      const minY = Math.min(...ys), maxY = Math.max(...ys);
+      return { x:minX, y:minY - 4, w: maxX-minX, h: maxY-minY+8, poly: pts };
+    }
+    if(target.kind === 'connection'){
+      const arc = connArcPoints();
+      if(!arc) return null;
+      const tl = document.querySelector('.timeline').getBoundingClientRect().left - mainOffset().left;
+      const x1 = tl + arc.x1, y1 = 40 + arc.y1, x2 = tl + arc.x2, y2 = 40 + arc.y2, cx = tl + arc.cx, cy = 40 + arc.cy;
+      return { x: Math.min(x1, x2, cx) - 8, y: cy - 8, w: Math.abs(x2-x1)+40, h: Math.abs(y2-cy)+48 };
+    }
+    if(target.kind === 'bubble'){
+      const c = callouts.find(x => x.id === target.id);
+      if(!c) return null;
+      const inner = bubbleInnerRect(c);
+      return inner;
+    }
+    return null;
+  }
+
+  function nearestAnchor(bounds, clickX, clickY){
+    let best = 'n', bestD = Infinity;
+    ANCHORS.forEach(a => {
+      const f = anchorFrac[a];
+      const ax = bounds.x + bounds.w * f[0];
+      const ay = bounds.y + bounds.h * f[1];
+      const d = (ax-clickX)**2 + (ay-clickY)**2;
+      if(d < bestD){ bestD = d; best = a; }
+    });
+    return best;
+  }
+
+  function anchorPoint(bounds, anchor){
+    const f = anchorFrac[anchor];
+    return { x: bounds.x + bounds.w * f[0], y: bounds.y + bounds.h * f[1] };
+  }
+
+  function bubbleInnerRect(c){
+    const b = targetBounds(normalizeTarget(c.target));
+    if(!b) return null;
+    const ap = anchorPoint(b, c.anchor);
+    return { x: ap.x + c.dx, y: ap.y + c.dy, w: c.width, h: estimatedHeight(c) };
+  }
+
+  function estimatedHeight(c){
+    if(c.collapsed) return 22;
+    const sizes = { L: 40, M: 34, S: 28 };
+    const lines = Math.ceil((c.text || '').length / Math.max(8, c.width / 8));
+    return sizes[c.style.size] + (lines - 1) * 14;
+  }
+
+  function normalizeTarget(t){
+    if(t.kind === 'sidebar') return t;
+    return t;
+  }
+
+  function exportCallouts(){
+    return callouts.map(c => ({
+      id: c.id,
+      target: c.target.kind === 'dependency'
+        ? { kind:'dependency', pair: c.target.pair.slice() }
+        : c.target.kind === 'bar'
+        ? { kind:'bar', id: c.target.id }
+        : c.target.kind === 'connection'
+        ? { kind:'connection', id: c.target.id }
+        : c.target.kind === 'bubble'
+        ? { kind:'bubble', id: c.target.id }
+        : { kind:'sidebar', id: c.target.id },
+      anchor: c.anchor,
+      dx: c.dx, dy: c.dy, width: c.width,
+      text: c.text,
+      collapsed: c.collapsed,
+      style: { ...c.style }
+    }));
+  }
+
+  function refreshJson(){
+    document.getElementById('jsonPanel').textContent = JSON.stringify(exportCallouts(), null, 2);
+  }
+
+  function statusColors(status){
+    if(status==='done') return { bg:'#2E9E6C', fill:'#2E9E6C', border:'#278A5E' };
+    if(status==='in-progress') return { bg:'#DEE3FB', fill:'#4C5FD5', border:'#4C5FD5' };
+    return { bg:'#EDEFF3', fill:null, border:'#C4CAD4' };
+  }
+
+  function renderSidebar(){
+    const vis = visibleRowList();
+    const container = document.getElementById('sidebarRows');
+    container.innerHTML = '';
+    vis.forEach(({ row }) => {
+      const div = document.createElement('div');
+      div.className = 'sidebar-row ' + row.kind;
+      div.dataset.sidebarId = row.id;
+      div.dataset.targetKind = 'sidebar';
+      div.dataset.targetId = row.id;
+      if(row.kind === 'category') div.textContent = row.label;
+      else if(row.kind === 'group') div.textContent = row.label;
+      else {
+        if(row.task.id === selectedTaskId) div.classList.add('selected-task');
+        const n = document.createElement('span'); n.textContent = row.task.name;
+        const a = document.createElement('span'); a.className = 'assignee'; a.textContent = row.task.assignee;
+        div.appendChild(n); div.appendChild(a);
+      }
+      container.appendChild(div);
+    });
+  }
+
+  function drawHeader(w){
+    const canvas = document.getElementById('headerCanvas');
+    canvas.width = w;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0,0,w,HEADER_H);
+    ctx.strokeStyle = '#E3E6EB';
+    ctx.beginPath(); ctx.moveTo(0, HEADER_H-0.5); ctx.lineTo(w, HEADER_H-0.5); ctx.stroke();
+    for(let i=0;i<=totalDays;i++){
+      const d = addDays(timelineStart, i);
+      const x = dateToX(d);
+      if(x<-40||x>w+40) continue;
+      const mon = d.getDay()===1;
+      ctx.strokeStyle = mon ? '#9AA5B4' : '#E3E6EB';
+      ctx.beginPath(); ctx.moveTo(x, 20); ctx.lineTo(x, HEADER_H); ctx.stroke();
+      ctx.fillStyle = mon ? '#1F2937' : '#8A94A6';
+      ctx.font = (mon?'bold ':'') + '10px sans-serif';
+      ctx.fillText(fmt(d), x+2, 34);
+      if(d.getDate()===1){
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillStyle = '#1F2937';
+        ctx.fillText((d.getMonth()+1)+'月', x+2, 14);
+      }
+    }
+  }
+
+  function renderChart(){
+    const wrap = document.getElementById('chartWrap');
+    const w = wrap.clientWidth;
+    const h = wrap.clientHeight;
+    const svg = document.getElementById('chartSvg');
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    svg.innerHTML = '';
+
+    const vis = visibleRowList();
+    vis.forEach(({ row, y }) => {
+      if(row.kind === 'category'){
+        const r = el('rect', { x:0, y, width:w, height:ROW_H, fill:'#F8F9FB' });
+        svg.appendChild(r);
+      }
+      const line = el('line', { x1:0, y1:y+ROW_H, x2:w, y2:y+ROW_H, stroke:'#F0F1F4' });
+      svg.appendChild(line);
+    });
+
+    for(let i=0;i<=totalDays;i++){
+      const d = addDays(timelineStart,i);
+      const x = dateToX(d);
+      if(d.getDay()===6) svg.appendChild(el('rect', { x, y:0, width:PX_PER_DAY*2, height:h, fill:'#F4F5F8' }));
+    }
+    for(let i=0;i<=totalDays;i++){
+      const d = addDays(timelineStart,i);
+      const x = dateToX(d);
+      if(d.getDay()===1) svg.appendChild(el('line', { x1:x, y1:0, x2:x, y2:h, stroke:'#D8DCE3' }));
+    }
+    const tx = dateToX(todayDate);
+    svg.appendChild(el('line', { x1:tx, y1:0, x2:tx, y2:h, stroke:'#E2542A', 'stroke-width':1.5, 'stroke-dasharray':'4 3' }));
+
+    vis.forEach(({ row, y }) => {
+      if(row.kind !== 'task') return;
+      const t = row.task;
+      const geom = barGeom(t.id);
+      if(!geom) return;
+      const col = statusColors(t.status);
+      const g = el('g', { 'data-target':'bar', 'data-target-kind':'bar', 'data-target-id': t.id, class: t.id===selectedTaskId?'bar selected':'bar' });
+      const rect = el('rect', {
+        x: geom.x, y: geom.y, width: geom.w, height: geom.h,
+        fill: col.bg, stroke: col.border, 'stroke-width': t.id===selectedTaskId?2:1, rx:4
+      });
+      g.appendChild(rect);
+      if(t.status==='in-progress'){
+        g.appendChild(el('rect', { x: geom.x, y: geom.y, width: geom.w*0.45, height: geom.h, fill: col.fill, rx:4 }));
+      }
+      svg.appendChild(g);
+    });
+
+    const pl = depPolyline();
+    if(pl && barGeom(dependency.from) && barGeom(dependency.to)){
+      const visDep = isRowVisible(rows.find(r=>r.kind==='task'&&r.task.id===dependency.from))
+        && isRowVisible(rows.find(r=>r.kind==='task'&&r.task.id===dependency.to));
+      if(visDep){
+        const pts = pl.points.map(p=>p.join(',')).join(' ');
+        svg.appendChild(el('polyline', { points: pts, fill:'none', stroke:'#6B7280', 'stroke-width':1.5 }));
+        svg.appendChild(el('polyline', {
+          points: pts, class:'pred-line', 'data-hit':'1', 'data-target-kind':'dependency',
+          'data-from': dependency.from, 'data-to': dependency.to
+        }));
+      }
+    }
+
+    const arc = connArcPoints();
+    if(arc && barGeom(connection.from) && barGeom(connection.to)){
+      const pathVis = el('path', { d: arc.d, fill:'none', stroke:'#9B6BFF', 'stroke-width':1.5, 'stroke-dasharray':'5 3' });
+      svg.appendChild(pathVis);
+      svg.appendChild(el('path', {
+        d: arc.d, class:'conn-arc', 'data-hit':'1', 'data-target-kind':'connection', 'data-target-id': connection.id
+      }));
+    }
+
+    drawHeader(w);
+    renderBubbles();
+  }
+
+  function el(name, attrs){
+    const n = document.createElementNS('http://www.w3.org/2000/svg', name);
+    Object.entries(attrs).forEach(([k,v]) => n.setAttribute(k, String(v)));
+    return n;
+  }
+
+  function calloutVisible(c){
+    if(hideCalloutsView) return false;
+    const t = c.target;
+    if(t.kind === 'bar' || t.kind === 'sidebar'){
+      const row = rows.find(r => r.id === t.id || (r.kind==='task'&&r.task.id===t.id));
+      if(row && !isRowVisible(row)) return false;
+      if(t.kind === 'bar'){
+        const ri = rows.find(r => r.kind==='task' && r.task.id === t.id);
+        if(ri && !isRowVisible(ri)) return false;
+      }
+    }
+    if(t.kind === 'dependency'){
+      const ra = rows.find(r=>r.kind==='task'&&r.task.id===t.pair[0]);
+      const rb = rows.find(r=>r.kind==='task'&&r.task.id===t.pair[1]);
+      if(!ra || !rb || !isRowVisible(ra) || !isRowVisible(rb)) return false;
+    }
+    if(t.kind === 'connection'){
+      const ra = rows.find(r=>r.kind==='task'&&r.task.id===connection.from);
+      const rb = rows.find(r=>r.kind==='task'&&r.task.id===connection.to);
+      if(!ra || !rb || !isRowVisible(ra) || !isRowVisible(rb)) return false;
+    }
+    return true;
+  }
+
+  function bringToFront(id){
+    const i = callouts.findIndex(c => c.id === id);
+    if(i < 0) return;
+    const [c] = callouts.splice(i, 1);
+    callouts.push(c);
+    refreshJson();
+  }
+
+  function renderBubbles(){
+    const layer = document.getElementById('bubbleLayer');
+    layer.innerHTML = '';
+    const order = callouts.filter(calloutVisible);
+    order.forEach((c, z) => {
+      const bounds = targetBounds(c.target.kind === 'sidebar' ? { kind:'sidebar', id: c.target.id } : c.target);
+      if(!bounds) return;
+      const ap = anchorPoint(bounds, c.anchor);
+      const left = ap.x + c.dx;
+      const top = ap.y + c.dy;
+      const wrap = document.createElement('div');
+      wrap.className = 'bubble-wrap' + (c.id === selectedCalloutId ? ' selected' : '');
+      wrap.style.left = left + 'px';
+      wrap.style.top = top + 'px';
+      wrap.style.zIndex = String(20 + z);
+      wrap.dataset.calloutId = c.id;
+
+      const tailSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      tailSvg.classList.add('bubble-tail');
+      tailSvg.style.left = (-Math.abs(c.dx) - 40) + 'px';
+      tailSvg.style.top = (-Math.abs(c.dy) - 40) + 'px';
+      tailSvg.style.width = (Math.abs(c.dx) + c.width + 80) + 'px';
+      tailSvg.style.height = (Math.abs(c.dy) + estimatedHeight(c) + 80) + 'px';
+      const ox = Math.abs(c.dx) + 40 + (c.dx < 0 ? c.width : 0);
+      const oy = Math.abs(c.dy) + 40 + (c.dy < 0 ? estimatedHeight(c) : 0);
+      const lx = ox - c.dx;
+      const ly = oy - c.dy;
+      const bx = c.dx < 0 ? ox - c.width : ox;
+      const by = c.dy < 0 ? oy - estimatedHeight(c)/2 : oy + estimatedHeight(c)/2;
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', lx); line.setAttribute('y1', ly);
+      line.setAttribute('x2', bx); line.setAttribute('y2', by);
+      tailSvg.appendChild(line);
+      wrap.appendChild(tailSvg);
+
+      const body = document.createElement('div');
+      body.className = 'bubble-body size-' + c.style.size + (c.collapsed ? ' bubble-collapsed' : '');
+      body.style.width = c.collapsed ? 'auto' : (c.width + 'px');
+      body.style.background = c.style.background;
+      body.style.color = c.style.color;
+      body.style.fontWeight = c.style.bold ? '700' : '400';
+      body.dataset.targetKind = 'bubble';
+      body.dataset.targetId = c.id;
+
+      const textEl = document.createElement('div');
+      textEl.className = 'bubble-text';
+      textEl.contentEditable = 'false';
+      textEl.textContent = c.collapsed ? (c.text.slice(0, 4) + (c.text.length>4?'…':'')) : c.text;
+      body.appendChild(textEl);
+
+      const tog = document.createElement('button');
+      tog.type = 'button';
+      tog.className = 'bubble-toggle';
+      tog.textContent = c.collapsed ? '+' : '−';
+      tog.addEventListener('click', (e) => {
+        e.stopPropagation();
+        c.collapsed = !c.collapsed;
+        touchCallout(c.id);
+        renderAll();
+      });
+      body.appendChild(tog);
+
+      let resizeEl = null;
+      if(!c.collapsed){
+        resizeEl = document.createElement('div');
+        resizeEl.className = 'bubble-resize';
+        resizeEl.addEventListener('mousedown', startResize);
+        body.appendChild(resizeEl);
+      }
+
+      body.addEventListener('mousedown', (e) => {
+        if(e.target === tog || e.target.classList.contains('bubble-resize')) return;
+        e.stopPropagation();
+        selectCallout(c.id);
+        startDrag(e, c);
+      });
+      body.addEventListener('dblclick', (e) => {
+        if(c.collapsed) return;
+        e.stopPropagation();
+        textEl.contentEditable = 'true';
+        textEl.focus();
+      });
+      textEl.addEventListener('blur', () => {
+        textEl.contentEditable = 'false';
+        c.text = textEl.textContent || '';
+        refreshJson();
+        renderBubbles();
+      });
+      textEl.addEventListener('keydown', (e) => {
+        if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); textEl.blur(); }
+      });
+
+      wrap.appendChild(body);
+      layer.appendChild(wrap);
+    });
+  }
+
+  function touchCallout(id){
+    bringToFront(id);
+    selectedCalloutId = id;
+    syncStylePanel();
+  }
+
+  let dragState = null;
+  function startDrag(e, c){
+    dragState = { type:'move', id: c.id, startX: e.clientX, startY: e.clientY, origDx: c.dx, origDy: c.dy };
+    window.addEventListener('mousemove', onDragMove);
+    window.addEventListener('mouseup', onDragEnd);
+  }
+  function startResize(e){
+    e.stopPropagation();
+    const wrap = e.target.closest('.bubble-wrap');
+    const c = callouts.find(x => x.id === wrap.dataset.calloutId);
+    dragState = { type:'resize', id: c.id, startX: e.clientX, origW: c.width };
+    window.addEventListener('mousemove', onDragMove);
+    window.addEventListener('mouseup', onDragEnd);
+  }
+  function onDragMove(e){
+    if(!dragState) return;
+    const c = callouts.find(x => x.id === dragState.id);
+    if(!c) return;
+    if(dragState.type === 'move'){
+      c.dx = dragState.origDx + (e.clientX - dragState.startX);
+      c.dy = dragState.origDy + (e.clientY - dragState.startY);
+    } else {
+      c.width = Math.max(72, dragState.origW + (e.clientX - dragState.startX));
+    }
+    refreshJson();
+    renderBubbles();
+  }
+  function onDragEnd(){
+    dragState = null;
+    window.removeEventListener('mousemove', onDragMove);
+    window.removeEventListener('mouseup', onDragEnd);
+  }
+
+  function selectCallout(id){
+    selectedCalloutId = id;
+    bringToFront(id);
+    syncStylePanel();
+    renderBubbles();
+  }
+
+  function syncStylePanel(){
+    const c = callouts.find(x => x.id === selectedCalloutId);
+    const none = document.getElementById('noSelection');
+    const ctrl = document.getElementById('styleControls');
+    if(!c){
+      none.classList.remove('hidden');
+      ctrl.classList.add('hidden');
+      return;
+    }
+    none.classList.add('hidden');
+    ctrl.classList.remove('hidden');
+    document.querySelectorAll('.size-btns button').forEach(b => {
+      b.classList.toggle('on', b.dataset.size === c.style.size);
+    });
+    document.getElementById('boldChk').checked = c.style.bold;
+    document.getElementById('textColorInp').value = c.style.color;
+    document.getElementById('bgColorInp').value = c.style.background;
+  }
+
+  function renderAll(){
+    renderSidebar();
+    renderChart();
+    refreshJson();
+    document.getElementById('app').classList.toggle('hidden-bubbles', hideCalloutsView);
+    document.getElementById('undoBtn').disabled = !undoSnapshot;
+  }
+
+  function pickTargetFromEvent(e){
+    const kind = e.target.closest('[data-target-kind]')?.dataset?.targetKind
+      || e.target.dataset?.targetKind;
+    if(!kind) return null;
+    if(kind === 'sidebar'){
+      const id = e.target.closest('[data-sidebar-id]')?.dataset?.sidebarId;
+      return id ? { kind:'sidebar', id, el: e.target.closest('[data-sidebar-id]') } : null;
+    }
+    if(kind === 'bar'){
+      const id = e.target.closest('[data-target-id]')?.dataset?.targetId;
+      return id ? { kind:'bar', id } : null;
+    }
+    if(kind === 'dependency'){
+      return { kind:'dependency', pair:[dependency.from, dependency.to] };
+    }
+    if(kind === 'connection'){
+      return { kind:'connection', id: connection.id };
+    }
+    if(kind === 'bubble'){
+      const id = e.target.closest('[data-target-id]')?.dataset?.targetId;
+      return id ? { kind:'bubble', id } : null;
+    }
+    return null;
+  }
+
+  function clientToMain(x, y){
+    const r = mainOffset();
+    return { x: x - r.left, y: y - r.top };
+  }
+
+  function createCalloutAt(target, clickX, clickY){
+    const bounds = targetBounds(target.kind === 'sidebar' ? { kind:'sidebar', id: target.id } : target);
+    if(!bounds){
+      if(target.kind === 'sidebar'){
+        const vis = visibleRowList().find(v => v.row.id === target.id);
+        if(vis) bounds = { x:0, y:vis.y, w:190, h:ROW_H };
+      }
+    }
+    if(!bounds) return;
+    const pt = clientToMain(clickX, clickY);
+    const anchor = nearestAnchor(bounds, pt.x, pt.y);
+    const id = 'c' + (++touchOrder) + Date.now().toString(36).slice(-4);
+    const storedTarget = target.kind === 'dependency'
+      ? { kind:'dependency', pair: target.pair.slice() }
+      : target.kind === 'connection'
+      ? { kind:'connection', id: target.id }
+      : target.kind === 'bubble'
+      ? { kind:'bubble', id: target.id }
+      : target.kind === 'bar'
+      ? { kind:'bar', id: target.id }
+      : { kind:'sidebar', id: target.id };
+    callouts.push({
+      id,
+      target: storedTarget,
+      anchor,
+      dx: 48, dy: -40,
+      width: 150,
+      text: '新しい吹き出し',
+      collapsed: false,
+      style: { size:'M', bold:false, color:'#1F2937', background:'#FFFFFF' }
+    });
+    selectedCalloutId = id;
+    refreshJson();
+    renderAll();
+  }
+
+  function deleteSelectedTask(){
+    if(!selectedTaskId) { alert('削除するタスクをバーで選択してください'); return; }
+    undoSnapshot = {
+      rows: JSON.parse(JSON.stringify(rows)),
+      callouts: JSON.parse(JSON.stringify(callouts)),
+      selectedTaskId
+    };
+    const tid = selectedTaskId;
+    rows = rows.filter(r => !(r.kind==='task' && r.task.id===tid));
+    callouts = callouts.filter(c => {
+      if(c.target.kind==='bar' && c.target.id===tid) return false;
+      if(c.target.kind==='sidebar' && c.target.id===tid) return false;
+      if(c.target.kind==='dependency' && (c.target.pair[0]===tid || c.target.pair[1]===tid)) return false;
+      if(c.target.kind==='connection' && (connection.from===tid || connection.to===tid)) return false;
+      return true;
+    });
+    const removedIds = new Set();
+    let changed = true;
+    while(changed){
+      changed = false;
+      callouts = callouts.filter(c => {
+        if(c.target.kind==='bubble'){
+          const parent = undoSnapshot.callouts.find(p => p.id === c.target.id);
+          const parentGone = !callouts.some(x => x.id === c.target.id);
+          if(parentGone){ changed = true; removedIds.add(c.id); return false; }
+        }
+        return true;
+      });
+    }
+  if(dependency.from===tid || dependency.to===tid){
+      /* dependency stays in model; lines hidden when endpoint missing */
+    }
+    selectedTaskId = rows.find(r=>r.kind==='task')?.task?.id || null;
+    selectedCalloutId = callouts.length ? callouts[callouts.length-1].id : null;
+    renderAll();
+  }
+
+  function undoDelete(){
+    if(!undoSnapshot) return;
+    rows = undoSnapshot.rows;
+    callouts = undoSnapshot.callouts;
+    selectedTaskId = undoSnapshot.selectedTaskId;
+    undoSnapshot = null;
+    renderAll();
+  }
+
+  function shiftSelectedBar(){
+    const row = rows.find(r => r.kind==='task' && r.task.id === selectedTaskId);
+    if(!row) { alert('バーをクリックしてタスクを選択してください'); return; }
+    row.task.start = isoDate(addDays(parseDate(row.task.start), 5));
+    row.task.end = isoDate(addDays(parseDate(row.task.end), 5));
+    renderAll();
+  }
+
+  function reorderRows(){
+    const tasks = rows.map((r,i)=>({r,i})).filter(x=>x.r.kind==='task');
+    if(tasks.length < 2) return;
+    const idx = tasks.findIndex(x => x.r.task.id === selectedTaskId);
+    const a = idx >= 0 ? idx : 0;
+    const b = (a + 1) % tasks.length;
+    const i1 = tasks[a].i, i2 = tasks[b].i;
+    const tmp = rows[i1];
+    rows[i1] = rows[i2];
+    rows[i2] = tmp;
+    renderAll();
+  }
+
+  document.getElementById('addCalloutBtn').addEventListener('click', () => {
+    addMode = !addMode;
+    document.getElementById('addCalloutBtn').classList.toggle('active', addMode);
+    document.getElementById('app').classList.toggle('add-mode', addMode);
+    document.getElementById('hintBar').textContent = addMode
+      ? '追加モード：付け先をクリックしてください（Escでキャンセル）'
+      : '吹き出しを追加 → 左の行・バー・依存線・接続弧・既存の吹き出しをクリック。';
+  });
+
+  document.getElementById('hideCalloutsChk').addEventListener('change', (e) => {
+    hideCalloutsView = e.target.checked;
+    document.getElementById('app').classList.toggle('hidden-bubbles', hideCalloutsView);
+    renderBubbles();
+  });
+
+  document.getElementById('hideCatChk').addEventListener('change', (e) => {
+    hideCategoryReq = e.target.checked;
+    renderAll();
+  });
+
+  document.getElementById('shiftBarBtn').addEventListener('click', shiftSelectedBar);
+  document.getElementById('reorderBtn').addEventListener('click', reorderRows);
+  document.getElementById('deleteTaskBtn').addEventListener('click', deleteSelectedTask);
+  document.getElementById('undoBtn').addEventListener('click', undoDelete);
+
+  function handleTargetClick(e){
+    const barG = e.target.closest('[data-target-kind="bar"]');
+    if(barG && !addMode){
+      selectedTaskId = barG.dataset.targetId;
+      renderAll();
+      return;
+    }
+    if(!addMode) return;
+    const t = pickTargetFromEvent(e);
+    if(!t) return;
+    e.preventDefault();
+    e.stopPropagation();
+    createCalloutAt(t, e.clientX, e.clientY);
+    addMode = false;
+    document.getElementById('addCalloutBtn').classList.remove('active');
+    document.getElementById('app').classList.remove('add-mode');
+  }
+
+  document.getElementById('chartWrap').addEventListener('click', handleTargetClick);
+  document.getElementById('sidebarViewport').addEventListener('click', (e) => {
+    const row = e.target.closest('[data-sidebar-id]');
+    if(!row) return;
+    if(addMode){
+      const t = { kind:'sidebar', id: row.dataset.sidebarId, el: row };
+      createCalloutAt(t, e.clientX, e.clientY);
+      addMode = false;
+      document.getElementById('addCalloutBtn').classList.remove('active');
+      document.getElementById('app').classList.remove('add-mode');
+    }
+  });
+
+  document.getElementById('bubbleLayer').addEventListener('click', (e) => {
+    if(addMode){
+      const body = e.target.closest('.bubble-body');
+      if(body){
+        createCalloutAt({ kind:'bubble', id: body.dataset.targetId }, e.clientX, e.clientY);
+        addMode = false;
+        document.getElementById('addCalloutBtn').classList.remove('active');
+        document.getElementById('app').classList.remove('add-mode');
+      }
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if(e.key === 'Escape' && addMode){
+      addMode = false;
+      document.getElementById('addCalloutBtn').classList.remove('active');
+      document.getElementById('app').classList.remove('add-mode');
+    }
+  });
+
+  document.querySelectorAll('.size-btns button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const c = callouts.find(x => x.id === selectedCalloutId);
+      if(!c) return;
+      c.style.size = btn.dataset.size;
+      syncStylePanel();
+      refreshJson();
+      renderBubbles();
+    });
+  });
+  document.getElementById('boldChk').addEventListener('change', (e) => {
+    const c = callouts.find(x => x.id === selectedCalloutId);
+    if(!c) return;
+    c.style.bold = e.target.checked;
+    refreshJson();
+    renderBubbles();
+  });
+  document.getElementById('textColorInp').addEventListener('input', (e) => {
+    const c = callouts.find(x => x.id === selectedCalloutId);
+    if(!c) return;
+    c.style.color = e.target.value;
+    refreshJson();
+    renderBubbles();
+  });
+  document.getElementById('bgColorInp').addEventListener('input', (e) => {
+    const c = callouts.find(x => x.id === selectedCalloutId);
+    if(!c) return;
+    c.style.background = e.target.value;
+    refreshJson();
+    renderBubbles();
+  });
+
+  window.renderAll = renderAll;
+  window.mockState = {
+    get callouts(){ return callouts; },
+    selectCallout,
+    setCollapsed(id, v){
+      const c = callouts.find(x=>x.id===id);
+      if(c){ c.collapsed = v; renderAll(); }
+    },
+    setHideAll(v){
+      hideCalloutsView = v;
+      document.getElementById('hideCalloutsChk').checked = v;
+      renderAll();
+    },
+    shiftBar: shiftSelectedBar,
+    deleteTask: deleteSelectedTask,
+    undo: undoDelete,
+  };
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
