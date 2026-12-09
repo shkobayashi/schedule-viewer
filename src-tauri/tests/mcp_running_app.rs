@@ -798,11 +798,16 @@ fn unix_proc_owner_uid(pid: u32) -> Result<Option<u32>, String> {
 }
 
 #[cfg(target_os = "linux")]
+fn linux_proc_entry_gone(err: &std::io::Error) -> bool {
+    err.kind() == std::io::ErrorKind::NotFound || err.raw_os_error() == Some(libc::ESRCH)
+}
+
+#[cfg(target_os = "linux")]
 fn linux_proc_status_uid(pid: u32) -> Result<Option<u32>, String> {
     let path = format!("/proc/{pid}/status");
     let status = match fs::read_to_string(&path) {
         Ok(s) => s,
-        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(err) if linux_proc_entry_gone(&err) => return Ok(None),
         Err(err) => return Err(format!("read {path}: {err}")),
     };
     for line in status.lines() {
@@ -839,16 +844,20 @@ fn is_schedule_viewer_comm(comm: &str) -> bool {
 #[cfg(target_os = "linux")]
 fn linux_image_hint_from_proc(pid: u32) -> Result<Option<PathBuf>, String> {
     let comm_path = format!("/proc/{pid}/comm");
-    if let Ok(comm) = fs::read_to_string(&comm_path) {
-        let comm = comm.trim();
-        if is_schedule_viewer_comm(comm) {
-            return Ok(Some(PathBuf::from(SCHEDULE_VIEWER_IMAGE_NAME_UNIX)));
+    match fs::read_to_string(&comm_path) {
+        Ok(comm) => {
+            let comm = comm.trim();
+            if is_schedule_viewer_comm(comm) {
+                return Ok(Some(PathBuf::from(SCHEDULE_VIEWER_IMAGE_NAME_UNIX)));
+            }
         }
+        Err(err) if linux_proc_entry_gone(&err) => return Ok(None),
+        Err(err) => return Err(format!("read {comm_path}: {err}")),
     }
     let cmdline_path = format!("/proc/{pid}/cmdline");
     let bytes = match fs::read(&cmdline_path) {
         Ok(b) => b,
-        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(err) if linux_proc_entry_gone(&err) => return Ok(None),
         Err(err) => return Err(format!("read {cmdline_path}: {err}")),
     };
     let end = bytes.iter().position(|&b| b == 0).unwrap_or(bytes.len());
