@@ -2427,6 +2427,7 @@ export function useSchedule(
       displayedCollapsedSet(collapsedRef.current, explanationViewRef.current),
     explanationView,
     explanationOverlay,
+    explanationOverlayRef,
     explanationActive: explanationViewActive(explanationView),
     explanationOverlayActive: explanationOverlayActive(explanationOverlay),
     explanationSessionActive: explanationSessionActive(

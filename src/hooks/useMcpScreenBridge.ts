@@ -36,6 +36,7 @@ import {
   executeMcpActionTool,
   type McpActionExecutorContext,
 } from "./mcpActionExecutor";
+import { finishWindowDestroyAfterMcpReply } from "./useWindowSession";
 import {
   buildFilteredTasksPayload,
   buildScheduleDiffPayload,
@@ -341,6 +342,9 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
         `tool=${payload.tool} ok=true text_len=${result.text.length}`,
       );
       await reply(payload.id, payload.generation, body);
+      if (payload.tool === MCP_TOOL_CLOSE_WINDOW) {
+        await finishWindowDestroyAfterMcpReply();
+      }
     }
 
     async function handleReplaceSchedule(
@@ -428,6 +432,15 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
       await reply(payload.id, payload.generation, body);
     }
 
+    function snapWithLiveExplanationOverlay(
+      snap: UseMcpScreenBridgeInput,
+    ): UseMcpScreenBridgeInput {
+      return {
+        ...snap,
+        explanationOverlay: snap.mcpActionExecutor.getExplanationOverlay(),
+      };
+    }
+
     async function handleRequest(payload: McpScreenRequest) {
       const snap = inputRef.current;
       traceMcpHarnessGui(
@@ -496,13 +509,19 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
         }
         case MCP_TOOL_SELECTED_TASK: {
           toolPayload = buildSelectedTaskPayload(
-            mcpSelectedTaskPayloadInputFromSnap(snap, liveAnchors),
+            mcpSelectedTaskPayloadInputFromSnap(
+              snapWithLiveExplanationOverlay(snap),
+              liveAnchors,
+            ),
           );
           break;
         }
         case MCP_TOOL_SELECTED_TASKS: {
           toolPayload = buildSelectedTasksPayload(
-            mcpSelectedTasksPayloadInputFromSnap(snap, liveAnchors),
+            mcpSelectedTasksPayloadInputFromSnap(
+              snapWithLiveExplanationOverlay(snap),
+              liveAnchors,
+            ),
           );
           break;
         }
@@ -534,7 +553,10 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
             return;
           }
           toolPayload = buildFilteredTasksPayload(
-            mcpFilteredTasksPayloadInputFromSnap(snap, liveAnchors),
+            mcpFilteredTasksPayloadInputFromSnap(
+              snapWithLiveExplanationOverlay(snap),
+              liveAnchors,
+            ),
           );
           traceMcpHarnessGui(
             "reply_summary",

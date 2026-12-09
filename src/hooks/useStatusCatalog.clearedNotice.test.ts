@@ -10,7 +10,7 @@ describe("useStatusCatalog cleared notice", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     vi.spyOn(statusAppData, "seedBuiltinStatusCatalogOnce").mockResolvedValue(
-      undefined,
+      false,
     );
     vi.spyOn(statusAppData, "readStatusCatalog").mockResolvedValue({
       schemaVersion: 2,

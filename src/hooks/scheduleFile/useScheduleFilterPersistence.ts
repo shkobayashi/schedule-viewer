@@ -53,6 +53,7 @@ export function useScheduleFilterPersistence({
   const filterQueueRef = useRef(Promise.resolve());
   const filterEpochRef = useRef(0);
   const filterViewSnapshotRef = useRef("");
+  const suppressBaselineSnapshotRef = useRef("");
 
   const enqueueFilterIo = useCallback((task: () => Promise<void>) => {
     const run = filterQueueRef.current.then(task, task);
@@ -143,13 +144,19 @@ export function useScheduleFilterPersistence({
 
   const beginPersistSuppress = useCallback(() => {
     persistSuppressedRef.current = true;
+    suppressBaselineSnapshotRef.current = filterViewSnapshotRef.current;
     filterEpochRef.current += 1;
   }, [persistSuppressedRef]);
 
   const endPersistSuppress = useCallback(
     (restoredView?: ScheduleFilterViewState) => {
       persistSuppressedRef.current = false;
-      void syncLiveFilterRef.current(restoredView).catch((error) => {
+      const snapshotMovedDuringSuppress =
+        filterViewSnapshotRef.current !== suppressBaselineSnapshotRef.current;
+      const viewForSync = snapshotMovedDuringSuppress
+        ? undefined
+        : restoredView;
+      void syncLiveFilterRef.current(viewForSync).catch((error) => {
         setErrorMessageText(
           errorMessage(error, "絞り込みの記録を保存できませんでした。"),
         );

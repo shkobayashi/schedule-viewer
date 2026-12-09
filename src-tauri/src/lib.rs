@@ -25,6 +25,8 @@ mod status_catalog_edit;
 mod color_catalog_edit;
 mod member_catalog_edit;
 mod window_session;
+mod exit_recovery_flush;
+mod harness_diag_log;
 
 use json_skills::{
     install_json_skills, json_skill_home_dirs, pick_json_skill_folder, uninstall_json_skills,
@@ -86,7 +88,8 @@ use window_session::{
     upsert_window_path,
     update_calendar_catalog_for_label, update_color_catalog_for_label,
     write_calendar_catalog_file,
-    update_field_extension_catalogs_for_label, update_member_catalog_for_label,
+    adopt_member_catalog_if_plain_unset, update_field_extension_catalogs_for_label,
+    update_member_catalog_for_label,
     update_status_catalog_for_label, migrate_legacy_calendar_library,
     workspace_path_for_schedule_record, write_filter_for_window_label,
     write_recovery_for_label,
@@ -1898,6 +1901,17 @@ fn set_selected_member_catalog(
     update_member_catalog_for_label(&app_data_dir(&app)?, &label, sanitized)
 }
 
+#[tauri::command(rename = "adopt_member_catalog_if_plain_unset")]
+fn adopt_member_catalog_if_plain_unset_cmd(
+    app: tauri::AppHandle,
+    window: tauri::Window,
+    catalog_id: String,
+) -> Result<(), String> {
+    let id = sanitize_catalog_id(&catalog_id)?;
+    let label = window_label(&window);
+    adopt_member_catalog_if_plain_unset(&app_data_dir(&app)?, &label, &id)
+}
+
 #[derive(Serialize)]
 struct FieldExtensionsSettingsResult {
     #[serde(rename = "selectedCatalogIds")]
@@ -3424,6 +3438,15 @@ async fn pick_calendar_json_file(
     }
 }
 
+#[tauri::command]
+fn complete_application_exit_recovery_flush(
+    app: tauri::AppHandle,
+    window: tauri::Window,
+) -> Result<(), String> {
+    exit_recovery_flush::complete_exit_recovery_flush_for_window(&app, &window);
+    Ok(())
+}
+
 fn finish_application_quit(
     app: &tauri::AppHandle,
     session: &Mutex<WindowSessionState>,
@@ -3877,17 +3900,6 @@ fn is_store_distribution() -> bool {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
-        .plugin(tauri_plugin_opener::init())
-        .plugin(tauri_plugin_process::init())
-        .plugin(tauri_plugin_updater::Builder::new().build())
-        .manage(Mutex::new(ScheduleFileStates::default()))
-        .manage(Mutex::new(WindowSessionState::default()))
-        .manage(Mutex::new(StatusCatalogEditState::default()))
-        .manage(Mutex::new(ColorCatalogEditState::default()))
-        .manage(Mutex::new(MemberCatalogEditState::default()))
-        .manage(Mutex::new(FieldExtensionEditState::default()))
-        .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
             eprintln!(
                 "[mcp-harness] h4_single_instance: args={args:?} ts_ms={}",
@@ -3923,30 +3935,19 @@ pub fn run() {
                 try_dispatch_external_schedule_drop(app, session.inner());
             }
         }))
-        .on_page_load(|webview, payload| {
-            let label = webview.label();
-            let event = match payload.event() {
-                PageLoadEvent::Started => "Started",
-                PageLoadEvent::Finished => "Finished",
-            };
-            let url = payload.url().as_str();
-            eprintln!(
-                "[mcp-harness] h605_page_load: label={label} event={event} url={url} ts_ms={}",
-                harness_diag_log::ts_ms()
-            );
-            if matches!(payload.event(), PageLoadEvent::Finished) {
-                let label = label.to_string();
-                harness_webview_probe::schedule_after_page_finished(
-                    webview.app_handle().clone(),
-                    label,
-                );
-            }
-        })
+        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(Mutex::new(ScheduleFileStates::default()))
+        .manage(Mutex::new(WindowSessionState::default()))
+        .manage(Mutex::new(exit_recovery_flush::ExitRecoveryFlushState::default()))
+        .manage(Mutex::new(StatusCatalogEditState::default()))
+        .manage(Mutex::new(ColorCatalogEditState::default()))
+        .manage(Mutex::new(MemberCatalogEditState::default()))
+        .manage(Mutex::new(FieldExtensionEditState::default()))
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_notification::init())
         .setup(|app| {
-            eprintln!(
-                "[mcp-harness] h605_frontend: dev={}",
-                cfg!(dev)
-            );
             note_main_thread();
             let _ = mcp_app_data::migrate_legacy_app_data_if_needed();
             let handle = app.handle().clone();
@@ -3975,10 +3976,18 @@ pub fn run() {
                     }
                 }
             }
+            #[cfg(unix)]
+            exit_recovery_flush::install_sigterm_pipe_exit_flush(app.handle().clone());
             Ok(())
         })
         .on_window_event(|window, event| {
             match event {
+                tauri::WindowEvent::CloseRequested { .. } => {
+                    exit_recovery_flush::note_window_close_requested_for_exit_flush(
+                        window.app_handle(),
+                        window.label(),
+                    );
+                }
                 tauri::WindowEvent::Destroyed => {
                     let app = window.app_handle();
                     let label = window.label().to_string();
@@ -4098,6 +4107,7 @@ pub fn run() {
             import_member_catalog,
             delete_member_catalog,
             set_selected_member_catalog,
+            adopt_member_catalog_if_plain_unset_cmd,
             claim_member_catalog_edit,
             release_member_catalog_edit,
             get_field_extensions_settings,
@@ -4183,6 +4193,7 @@ pub fn run() {
             begin_application_update_install,
             accept_application_update,
             complete_application_update_recovery,
+            complete_application_exit_recovery_flush,
             cancel_application_update,
             sync_application_update_ui,
             read_focused_window_label,
@@ -4214,10 +4225,16 @@ pub fn run() {
                     try_dispatch_external_schedule_drop(app, session.inner());
                 }
             }
-            if matches!(event, tauri::RunEvent::Exit) {
-                if let Ok(dir) = app_data_dir(app) {
-                    cleanup_mcp_socket(&dir);
+            match event {
+                tauri::RunEvent::ExitRequested { code, api, .. } => {
+                    exit_recovery_flush::handle_run_exit_requested(app, code, &api);
                 }
+                tauri::RunEvent::Exit => {
+                    if let Ok(dir) = app_data_dir(app) {
+                        cleanup_mcp_socket(&dir);
+                    }
+                }
+                _ => {}
             }
         });
 }
