@@ -56,13 +56,14 @@
   .hidden{display:none!important;}
   .bubble-wrap{position:absolute;z-index:10;}
   .bubble-wrap.selected{z-index:100;}
-  .bubble-body{position:relative;border:1px solid #9AA5B4;border-radius:8px;box-shadow:0 2px 8px rgba(16,24,40,0.12);min-height:28px;cursor:move;}
+  .bubble-body{position:relative;border:1px solid #9AA5B4;border-radius:8px;box-shadow:0 2px 8px rgba(16,24,40,0.12);min-height:28px;cursor:move;box-sizing:border-box;overflow:hidden;}
   .bubble-body.size-L{font-size:14px;padding:10px 28px 10px 10px;}
   .bubble-body.size-M{font-size:12px;padding:8px 26px 8px 8px;}
   .bubble-body.size-S{font-size:11px;padding:6px 24px 6px 6px;}
-  .bubble-text{outline:none;min-height:1.2em;word-break:break-word;}
+  .bubble-text{outline:none;min-height:1.2em;word-break:break-word;white-space:pre-wrap;overflow:hidden;}
   .bubble-toggle{position:absolute;top:4px;right:4px;width:18px;height:18px;border:1px solid var(--border);background:#fff;border-radius:4px;font-size:12px;line-height:14px;text-align:center;cursor:pointer;padding:0;color:var(--text);}
-  .bubble-collapsed{min-width:48px;max-width:72px;padding:4px 6px!important;font-size:10px!important;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .bubble-collapsed{min-width:48px;max-width:220px;padding:4px 22px 4px 6px!important;font-size:11px!important;cursor:pointer;}
+  .bubble-collapsed .bubble-text{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;}
   .bubble-resize{position:absolute;top:50%;right:-5px;width:8px;height:20px;margin-top:-10px;background:var(--accent);border-radius:2px;cursor:ew-resize;opacity:0.85;}
   .bubble-tail{position:absolute;pointer-events:none;overflow:visible;}
   .bubble-tail line{stroke:#6B7280;stroke-width:1.5;}
@@ -163,8 +164,9 @@
 
   /** @type {object[]} */
   let callouts = [
-    { id:'c1', target:{ kind:'sidebar', id:'t1' }, anchor:'e', dx:72, dy:-18, width:160, text:'一覧セルへの吹き出し', collapsed:false, style:{ size:'M', bold:false, color:'#1F2937', background:'#FFF9E6' } },
-    { id:'c2', target:{ kind:'bar', id:'t2' }, anchor:'n', dx:40, dy:-56, width:140, text:'バー上のメモ', collapsed:false, style:{ size:'M', bold:true, color:'#1F2937', background:'#E8F4FF' } },
+    { id:'c1', target:{ kind:'sidebar', id:'t3' }, anchor:'e', dx:56, dy:-52, width:172, text:'レビュー待ちで遅延中\n担当：田中さん\n先方回答：12/15までに予定\nブロッカー：観点Bの合意', collapsed:false, style:{ size:'M', bold:false, color:'#1F2937', background:'#FFF9E6' } },
+    { id:'c2', target:{ kind:'bar', id:'t2' }, anchor:'n', dx:28, dy:-96, width:156, text:'要件整理の進捗メモ\n・ヒアリング結果を反映済み\n・未決：スコープ境界\n担当：佐藤さん', collapsed:false, style:{ size:'M', bold:true, color:'#1F2937', background:'#E8F4FF' } },
+    { id:'c6', target:{ kind:'bar', id:'t4' }, anchor:'s', dx:12, dy:28, width:148, text:'週次定例の合意どおり、外部APIのレート制限と夜間バッチの実行窓を設計書に明記するまで、下流の環境構築タスクには着手しないでください。', collapsed:false, style:{ size:'S', bold:false, color:'#374151', background:'#F9FAFB' } },
     { id:'c3', target:{ kind:'dependency', pair:['t2','t3'] }, anchor:'se', dx:30, dy:24, width:150, text:'依存関係線の説明', collapsed:false, style:{ size:'S', bold:false, color:'#374151', background:'#F3F4F6' } },
     { id:'c4', target:{ kind:'connection', id:'conn-t1-t4' }, anchor:'nw', dx:-20, dy:-48, width:130, text:'接続弧への注釈', collapsed:false, style:{ size:'S', bold:false, color:'#1F2937', background:'#FFE8F0' } },
     { id:'c5', target:{ kind:'bubble', id:'c2' }, anchor:'ne', dx:24, dy:-12, width:120, text:'吹き出しへの返信', collapsed:false, style:{ size:'S', bold:false, color:'#1F2937', background:'#FFFFFF' } },
@@ -178,6 +180,8 @@
   /** @type {null|{rows:typeof rows,callouts:typeof callouts,selectedTaskId:string}} */
   let undoSnapshot = null;
   let touchOrder = 0;
+  /** @type {Map<string, number>} measured bubble body heights (px) */
+  const bubbleHeights = new Map();
 
   const ANCHORS = ['n','ne','e','se','s','sw','w','nw'];
   const anchorFrac = {
@@ -312,18 +316,67 @@
     return { x: bounds.x + bounds.w * f[0], y: bounds.y + bounds.h * f[1] };
   }
 
+  function firstLine(text){
+    const s = text || '';
+    const i = s.indexOf('\n');
+    return i >= 0 ? s.slice(0, i) : s;
+  }
+
+  function bubbleBodyHeight(c){
+    return bubbleHeights.get(c.id) || 28;
+  }
+
   function bubbleInnerRect(c){
     const b = targetBounds(normalizeTarget(c.target));
     if(!b) return null;
     const ap = anchorPoint(b, c.anchor);
-    return { x: ap.x + c.dx, y: ap.y + c.dy, w: c.width, h: estimatedHeight(c) };
+    const w = c.collapsed ? Math.min(c.width, 220) : c.width;
+    return { x: ap.x + c.dx, y: ap.y + c.dy, w, h: bubbleBodyHeight(c) };
   }
 
-  function estimatedHeight(c){
-    if(c.collapsed) return 22;
-    const sizes = { L: 40, M: 34, S: 28 };
-    const lines = Math.ceil((c.text || '').length / Math.max(8, c.width / 8));
-    return sizes[c.style.size] + (lines - 1) * 14;
+  function updateBubbleTail(wrap, c){
+    const body = wrap.querySelector('.bubble-body');
+    if(!body) return;
+    const bodyH = body.offsetHeight;
+    const bodyW = body.offsetWidth;
+    bubbleHeights.set(c.id, bodyH);
+    const tailSvg = wrap.querySelector('.bubble-tail');
+    const line = tailSvg.querySelector('line');
+    const pad = 40;
+    tailSvg.style.width = (Math.abs(c.dx) + bodyW + pad * 2) + 'px';
+    tailSvg.style.height = (Math.abs(c.dy) + bodyH + pad * 2) + 'px';
+    tailSvg.style.left = (-Math.abs(c.dx) - pad) + 'px';
+    tailSvg.style.top = (-Math.abs(c.dy) - pad) + 'px';
+    const ox = Math.abs(c.dx) + pad + (c.dx < 0 ? bodyW : 0);
+    const oy = Math.abs(c.dy) + pad + (c.dy < 0 ? bodyH : 0);
+    const lx = ox - c.dx;
+    const ly = oy - c.dy;
+    const bx = c.dx < 0 ? ox - bodyW : ox;
+    const by = c.dy < 0 ? oy - bodyH / 2 : oy + bodyH / 2;
+    line.setAttribute('x1', lx);
+    line.setAttribute('y1', ly);
+    line.setAttribute('x2', bx);
+    line.setAttribute('y2', by);
+  }
+
+  function measureBubbleWrap(wrap, c){
+    const body = wrap.querySelector('.bubble-body');
+    const textEl = wrap.querySelector('.bubble-text');
+    body.style.height = 'auto';
+    if(c.collapsed){
+      textEl.style.whiteSpace = 'nowrap';
+    } else {
+      textEl.style.whiteSpace = 'pre-wrap';
+    }
+    updateBubbleTail(wrap, c);
+  }
+
+  function layoutAllBubbles(){
+    const layer = document.getElementById('bubbleLayer');
+    layer.querySelectorAll('.bubble-wrap').forEach(wrap => {
+      const c = callouts.find(x => x.id === wrap.dataset.calloutId);
+      if(c) measureBubbleWrap(wrap, c);
+    });
   }
 
   function normalizeTarget(t){
@@ -542,19 +595,7 @@
 
       const tailSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       tailSvg.classList.add('bubble-tail');
-      tailSvg.style.left = (-Math.abs(c.dx) - 40) + 'px';
-      tailSvg.style.top = (-Math.abs(c.dy) - 40) + 'px';
-      tailSvg.style.width = (Math.abs(c.dx) + c.width + 80) + 'px';
-      tailSvg.style.height = (Math.abs(c.dy) + estimatedHeight(c) + 80) + 'px';
-      const ox = Math.abs(c.dx) + 40 + (c.dx < 0 ? c.width : 0);
-      const oy = Math.abs(c.dy) + 40 + (c.dy < 0 ? estimatedHeight(c) : 0);
-      const lx = ox - c.dx;
-      const ly = oy - c.dy;
-      const bx = c.dx < 0 ? ox - c.width : ox;
-      const by = c.dy < 0 ? oy - estimatedHeight(c)/2 : oy + estimatedHeight(c)/2;
       const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      line.setAttribute('x1', lx); line.setAttribute('y1', ly);
-      line.setAttribute('x2', bx); line.setAttribute('y2', by);
       tailSvg.appendChild(line);
       wrap.appendChild(tailSvg);
 
@@ -570,7 +611,7 @@
       const textEl = document.createElement('div');
       textEl.className = 'bubble-text';
       textEl.contentEditable = 'false';
-      textEl.textContent = c.collapsed ? (c.text.slice(0, 4) + (c.text.length>4?'…':'')) : c.text;
+      textEl.textContent = c.collapsed ? firstLine(c.text) : c.text;
       body.appendChild(textEl);
 
       const tog = document.createElement('button');
@@ -605,9 +646,13 @@
         textEl.contentEditable = 'true';
         textEl.focus();
       });
+      textEl.addEventListener('input', () => {
+        if(textEl.contentEditable !== 'true') return;
+        measureBubbleWrap(wrap, c);
+      });
       textEl.addEventListener('blur', () => {
         textEl.contentEditable = 'false';
-        c.text = textEl.textContent || '';
+        c.text = (textEl.innerText || '').replace(/\r\n/g, '\n');
         refreshJson();
         renderBubbles();
       });
@@ -618,6 +663,7 @@
       wrap.appendChild(body);
       layer.appendChild(wrap);
     });
+    requestAnimationFrame(() => layoutAllBubbles());
   }
 
   function touchCallout(id){
@@ -935,6 +981,7 @@
   });
 
   window.renderAll = renderAll;
+  window.layoutAllBubbles = layoutAllBubbles;
   window.mockState = {
     get callouts(){ return callouts; },
     selectCallout,
