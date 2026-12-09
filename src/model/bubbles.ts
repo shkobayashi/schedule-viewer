@@ -1,6 +1,5 @@
 import { isOutlineBranch } from "./hierarchy";
 import type { ValidationIssue } from "./scheduleSemantics";
-import { UI_SCALE_MIN } from "./uiScale";
 import type {
   OutlineBranch,
   OutlineChild,
@@ -225,6 +224,9 @@ export const SPEECH_BUBBLE_DEFAULT_DY = -40;
 export const SPEECH_BUBBLE_DEFAULT_ANCHOR = "e" as const;
 export const SPEECH_BUBBLE_DEFAULT_TEXT = "吹き出し";
 
+/** 表示倍率の下限。`uiScale.ts` の `UI_SCALE_MIN` と同値（Tauri 依存を skill バンドルに入れない）。 */
+const SPEECH_BUBBLE_LAYOUT_UI_SCALE_MIN = 0.5;
+
 /** 東辺アンカーで、矩形全体（幅の握り含む）が列リサイズ帯の左に収まる初期 dx。 */
 export function speechBubbleDefaultDxForEastAnchorInsideSidebar(
   width: number = SPEECH_BUBBLE_DEFAULT_WIDTH,
@@ -232,7 +234,7 @@ export function speechBubbleDefaultDxForEastAnchorInsideSidebar(
   margin: number = SPEECH_BUBBLE_DEFAULT_INSIDE_SIDEBAR_MARGIN_PX,
 ): number {
   // 列リサイズ帯は表示倍率を掛けない固定幅のため、下限の表示倍率でも右端が収まる dx にする。
-  return -(width + columnResizerWidth / UI_SCALE_MIN + margin);
+  return -(width + columnResizerWidth / SPEECH_BUBBLE_LAYOUT_UI_SCALE_MIN + margin);
 }
 
 export function speechBubblesOrEmpty(

@@ -155,5 +155,6 @@
   "view-appearance.spec.ts|removes the survey on redo and restores it again on undo, with the selection still empty": "RG-S3-11",
   "sidebar-bubbles.spec.ts|adds, edits, drags, widens, deletes, and undoes a sidebar bubble": "EDIT-24",
   "sidebar-bubble-visible-after-add.spec.ts|long schedule bubble is visible and hit-testable after context-menu add": "EDIT-24",
-  "sidebar-bubble-visible-after-add.spec.ts|smoke schedule bubble is visible and hit-testable after context-menu add": "EDIT-24"
+  "sidebar-bubble-visible-after-add.spec.ts|smoke schedule bubble is visible and hit-testable after context-menu add": "EDIT-24",
+  "sidebar-bubble-visible-after-add.spec.ts|smoke schedule bubble stays hit-testable at display scale 2": "EDIT-24"
 }

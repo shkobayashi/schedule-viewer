@@ -1,6 +1,7 @@
 import {
   cleanup,
   fireEvent,
+  render,
   screen,
   waitFor,
   within,
@@ -10,13 +11,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { speechBubbleDefaultDxForEastAnchorInsideSidebar } from "../model/bubbles";
 import { parseScheduleText } from "../model/scheduleFile";
 import type { ScheduleDocument } from "../model/types";
+import App from "../App";
 import {
   dismissFirstRunIfPresent,
   expandSidebarUntilTask,
   installMatchMedia,
   mountApp,
   pressKey,
+  waitForAppReady,
 } from "../test/appDomMount";
+import { createAppDomInvoke } from "../test/appDomInvoke";
 import {
   installDomFlowPrereqs,
   seedRegressionCatalogs,
@@ -355,6 +359,36 @@ describe("Sidebar speech bubbles", () => {
     });
     expect(bubble.classList.contains("selected")).toBe(false);
     expect(within(bubble).getByText("既存の吹き出し")).toBeInTheDocument();
+    pressKey(document.body, { key: "Delete" });
+    await waitFor(() =>
+      expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(1),
+    );
+  });
+
+  it("does not auto-select a preloaded bubble after pending window startup when rows appear", async () => {
+    const path = "/tmp/sidebar-bubbles/pending-startup.json";
+    const contents = smokeScheduleJsonWithExistingBubble();
+    const parsed = parseScheduleText(contents);
+    if (!parsed.ok) throw new Error(parsed.message);
+    const flow = createAppDomInvoke(parsed.document);
+    flow.setDisk(path, contents);
+    flow.setPendingScheduleOpen({
+      label: "main",
+      path,
+      contents,
+      workspacePath: null,
+    });
+    invoke.mockImplementation((command, args) => flow.invoke(command, args));
+    render(<App />);
+    await waitForAppReady();
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    const bubble = await waitFor(() => {
+      const el = document.querySelector(".sidebar-bubble");
+      if (!el) throw new Error("bubble missing");
+      return el as HTMLElement;
+    });
+    expect(bubble.classList.contains("selected")).toBe(false);
     pressKey(document.body, { key: "Delete" });
     await waitFor(() =>
       expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(1),

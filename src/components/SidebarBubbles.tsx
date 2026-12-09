@@ -313,6 +313,10 @@ export function SidebarBubbles({
   const prevBubbleIdsRef = useRef<ReadonlySet<ScheduleId>>(new Set());
   useEffect(() => {
     const currentIds = new Set(list.map((bubble) => bubble.id));
+    if (rows.length === 0) {
+      prevBubbleIdsRef.current = currentIds;
+      return;
+    }
     if (prevRowIdsKeyRef.current !== rowIdsKey) {
       prevRowIdsKeyRef.current = rowIdsKey;
       prevBubbleIdsRef.current = currentIds;
@@ -327,7 +331,7 @@ export function SidebarBubbles({
       setSelectedBubbleId(added[0]!);
     }
     prevBubbleIdsRef.current = currentIds;
-  }, [list, rowIdsKey]);
+  }, [list, rowIdsKey, rows.length]);
 
   const beginMove = (
     bubble: SpeechBubble,
