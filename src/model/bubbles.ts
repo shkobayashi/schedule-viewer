@@ -1,5 +1,6 @@
 import { isOutlineBranch } from "./hierarchy";
 import type { ValidationIssue } from "./scheduleSemantics";
+import { UI_SCALE_MIN } from "./uiScale";
 import type {
   OutlineBranch,
   OutlineChild,
@@ -230,7 +231,8 @@ export function speechBubbleDefaultDxForEastAnchorInsideSidebar(
   columnResizerWidth: number = SIDEBAR_COLUMN_RESIZER_WIDTH_PX,
   margin: number = SPEECH_BUBBLE_DEFAULT_INSIDE_SIDEBAR_MARGIN_PX,
 ): number {
-  return -(width + columnResizerWidth + margin);
+  // 列リサイズ帯は表示倍率を掛けない固定幅のため、下限の表示倍率でも右端が収まる dx にする。
+  return -(width + columnResizerWidth / UI_SCALE_MIN + margin);
 }
 
 export function speechBubblesOrEmpty(

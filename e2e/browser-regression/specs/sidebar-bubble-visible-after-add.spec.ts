@@ -2,9 +2,16 @@ import { expect, test } from "playwright/test";
 import { ensureKonvaProbed } from "../helpers/probeSetup.ts";
 import { openContextMenuAt } from "../helpers/contextMenu.ts";
 import {
+  readDisplayScaleFactor,
+  setDisplayScale,
+} from "../helpers/settings.ts";
+import {
   bootNormalPage,
+  dismissBlockingUi,
   openLongSchedule,
+  openSmokeSchedule,
   smokeSchedulePath,
+  waitForFitToWidthSettled,
 } from "../helpers/session.ts";
 
 test.beforeAll(async ({ browser }) => {
@@ -66,6 +73,7 @@ async function addBubbleOnTask(
   taskLabel: string,
 ) {
   const row = page.locator(".sidebar-row.task", { hasText: taskLabel }).first();
+  await row.scrollIntoViewIfNeeded();
   await row.waitFor({ state: "visible" });
   const box = await row.boundingBox();
   if (!box) throw new Error("task row missing");
@@ -97,6 +105,23 @@ test("smoke schedule bubble is visible and hit-testable after context-menu add",
     `http://127.0.0.1:5173/?path=${encodeURIComponent(smokeSchedulePath)}`,
   );
   await page.locator(".timeline-body").waitFor({ state: "visible" });
+  await addBubbleOnTask(page, "設計");
+  await assertBubbleHitTestable(page);
+  await expect(page.locator(".sidebar-bubble.selected")).toHaveCount(1);
+});
+
+test("smoke schedule bubble stays hit-testable at display scale 2", async ({
+  page,
+}) => {
+  await bootNormalPage(page, 5173, { clearLocalStorage: true });
+  await openSmokeSchedule(page);
+  await waitForFitToWidthSettled(page);
+  await setDisplayScale(page, "2");
+  await expect.poll(() => readDisplayScaleFactor(page)).toBe("2");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "設定" })).toHaveCount(0);
+  await dismissBlockingUi(page);
+  await waitForFitToWidthSettled(page);
   await addBubbleOnTask(page, "設計");
   await assertBubbleHitTestable(page);
   await expect(page.locator(".sidebar-bubble.selected")).toHaveCount(1);

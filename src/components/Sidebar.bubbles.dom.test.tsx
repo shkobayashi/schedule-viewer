@@ -7,7 +7,9 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { speechBubbleDefaultDxForEastAnchorInsideSidebar } from "../model/bubbles";
 import { parseScheduleText } from "../model/scheduleFile";
+import type { ScheduleDocument } from "../model/types";
 import {
   dismissFirstRunIfPresent,
   expandSidebarUntilTask,
@@ -105,6 +107,24 @@ async function openTaskRowMenu(taskName: string) {
   const row = sidebarTaskRow(taskName);
   fireEvent.contextMenu(row, { clientX: 180, clientY: 120 });
   await screen.findByRole("menu");
+}
+
+function smokeScheduleJsonWithExistingBubble(): string {
+  const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
+  if (!parsed.ok) throw new Error(parsed.message);
+  const doc = JSON.parse(parsed.canonicalJson) as ScheduleDocument;
+  doc.bubbles = [
+    {
+      id: "f1000001-0000-4000-8000-000000000099",
+      target: { kind: "row", id: "e1000001-0000-4000-8000-000000000002" },
+      anchor: "e",
+      dx: speechBubbleDefaultDxForEastAnchorInsideSidebar(),
+      dy: -40,
+      width: 160,
+      text: "既存の吹き出し",
+    },
+  ];
+  return JSON.stringify(doc);
 }
 
 describe("Sidebar speech bubbles", () => {
@@ -320,5 +340,24 @@ describe("Sidebar speech bubbles", () => {
     );
     expect(document.querySelector(".sidebar-bubble")).not.toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "キャンセル" }));
+  });
+
+  it("does not auto-select bubbles on load and Delete removes nothing", async () => {
+    const path = "/tmp/sidebar-bubbles/preloaded.json";
+    const contents = smokeScheduleJsonWithExistingBubble();
+    await mountApp({ path, contents }, invoke);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    const bubble = await waitFor(() => {
+      const el = document.querySelector(".sidebar-bubble");
+      if (!el) throw new Error("bubble missing");
+      return el as HTMLElement;
+    });
+    expect(bubble.classList.contains("selected")).toBe(false);
+    expect(within(bubble).getByText("既存の吹き出し")).toBeInTheDocument();
+    pressKey(document.body, { key: "Delete" });
+    await waitFor(() =>
+      expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(1),
+    );
   });
 });

@@ -11,6 +11,7 @@ import {
 import {
   layoutSidebarBubblePaint,
   pointerDeltaToUnscaled,
+  visibleRowId,
 } from "../model/bubbleLayout";
 import type { StickyLayout } from "../model/stickyRows";
 import type { ScheduleId, SpeechBubble, VisibleRow } from "../model/types";
@@ -304,19 +305,29 @@ export function SidebarBubbles({
     }
   }, [editingBubbleId, list]);
 
+  const rowIdsKey = useMemo(
+    () => rows.map((row) => visibleRowId(row)).join("\0"),
+    [rows],
+  );
+  const prevRowIdsKeyRef = useRef<string | null>(null);
   const prevBubbleIdsRef = useRef<ReadonlySet<ScheduleId>>(new Set());
   useEffect(() => {
     const currentIds = new Set(list.map((bubble) => bubble.id));
-    if (currentIds.size > prevBubbleIdsRef.current.size) {
-      for (const bubble of list) {
-        if (!prevBubbleIdsRef.current.has(bubble.id)) {
-          setSelectedBubbleId(bubble.id);
-          break;
-        }
-      }
+    if (prevRowIdsKeyRef.current !== rowIdsKey) {
+      prevRowIdsKeyRef.current = rowIdsKey;
+      prevBubbleIdsRef.current = currentIds;
+      return;
+    }
+    const prevIds = prevBubbleIdsRef.current;
+    const added = list
+      .map((bubble) => bubble.id)
+      .filter((id) => !prevIds.has(id));
+    const removed = [...prevIds].filter((id) => !currentIds.has(id));
+    if (added.length === 1 && removed.length === 0) {
+      setSelectedBubbleId(added[0]!);
     }
     prevBubbleIdsRef.current = currentIds;
-  }, [list]);
+  }, [list, rowIdsKey]);
 
   const beginMove = (
     bubble: SpeechBubble,
