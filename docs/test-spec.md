@@ -526,6 +526,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `appKeyboard.test.ts` | `shifts dates when multiple tasks are selected without a primary id` | EDIT-03, EDIT-04 |
 | 同上 | `deletes when multiple tasks are selected` | EDIT-01, EDIT-09 |
 | `baselineDiffsConnections.test.ts` | `classifies screen-only removal as 画面のみ` / `mergeBaselineConnections` の片側削除と両側追加 | SYNC-01, FILE-07 |
+| `baselineDiffsBubbles.test.ts` | `mergeBaselineBubbles` の両側削除・画面のみ追加・衝突 | SYNC-01, FILE-07 |
+| `bubbles.test.ts` | `migrateScheduleV8ToV9` / `validateBubbles`（参照切れ・重複 id・幅） | FILE-01, FILE-04 |
+| `bubbleScheduleDiff.test.ts` | `appendBubbleScheduleDiff` の追加・変更・削除 | FILE-07 |
 | `diffNavigation.test.ts` | `reveals the earlier task for connection diff rows` | FILE-07 |
 | `dependencies.test.ts` | `includes connection partner reachable through dependencies` | FILTER-08 |
 | 同上 | `approaches from the left when the gap is shorter than the arrow` | VIEW-08 |
@@ -638,6 +641,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `returns empty text when every filter is the default` | EXPORT-02 |
 | 同上 | `lists only the filters that are on` | EXPORT-02 |
 | `history.test.ts` | `does not push identical content` | EDIT-10 |
+| 同上 | `undo and redo include bubbles on the snapshot` | EDIT-10 |
 | 同上 | `treats a whitespace-only note as the same content` | EDIT-10 |
 | 同上 | `drops the oldest entry after 100 steps` | EDIT-10 |
 | 同上 | `undo and redo restore the document` | EDIT-10 |
@@ -1132,6 +1136,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `setTaskDates updates outline task when levels argument is undefined` | MCP-01 |
 | 同上 | `leaves document unchanged when insert index is invalid` | MCP-01 |
 | 同上 | `stops on first failure` | MCP-01 |
+| 同上 | `deleteTask strips bubbles on the deleted row` | MCP-01 |
 | 同上 | `deleteTask removes playground outline task when categories are empty` | MCP-01 |
 | 同上 | `scheduleDocumentForMcpEditPlan clears categories on outline playground` | MCP-01 |
 | 同上 | `deleteTask on playground review task after e2e-like preamble uses normalized document` | MCP-01 |
@@ -1354,7 +1359,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scheduleMigrate.test.ts` | `rejects v1 after date migration because v2 is no longer supported` | FILE-01 |
 | 同上 | `rejects v2 documents` | FILE-01 |
 | 同上 | `accepts assigneeId and confidence` | FILE-01 |
-| 同上 | `reads a v3 task without confidence as committed and canonicalizes to v5` | FILE-01, FILE-04 |
+| 同上 | `reads a v3 task without confidence as committed and canonicalizes to v9` | FILE-01, FILE-04 |
 | 同上 | `reads a milestone without confidence as committed and keeps one already set` | FILE-01, FILE-04 |
 | 同上 | `rejects a milestone confidence that is not tentative or committed` | FILE-01 |
 | 同上 | `keeps confidence already present on a v3 task` | FILE-01 |

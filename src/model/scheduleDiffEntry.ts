@@ -10,6 +10,7 @@ export type DiffNavTarget =
       taskIdA: ScheduleId;
       taskIdB: ScheduleId;
     }
+  | { kind: "bubble"; bubbleId: ScheduleId }
   | { kind: "category"; categoryId: ScheduleId }
   | { kind: "group"; groupId: ScheduleId }
   | { kind: "milestone"; milestoneId: ScheduleId }

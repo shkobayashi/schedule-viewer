@@ -119,7 +119,7 @@ function baseCategories(): Category[] {
 
 function documentFromCategories(categories: Category[]): ScheduleDocument {
   return {
-    schemaVersion: 8,
+    schemaVersion: SCHEDULE_SCHEMA_VERSION,
     title: "計画",
     milestones: [],
     milestoneGroups: [],
@@ -328,7 +328,7 @@ describe("applyMcpEditPlanOps", () => {
     const tanaka = "b1000001-0000-4000-8000-000000000001";
     const heading = "c2000001-0000-4000-8000-000000000001";
     const doc: ScheduleDocument = {
-      schemaVersion: 8,
+      schemaVersion: SCHEDULE_SCHEMA_VERSION,
       title: "outline",
       milestones: [],
       milestoneGroups: [],
@@ -423,7 +423,7 @@ describe("applyMcpEditPlanOps", () => {
     const tanaka = "b1000001-0000-4000-8000-000000000001";
     const heading = "c2000001-0000-4000-8000-000000000001";
     const doc: ScheduleDocument = {
-      schemaVersion: 8,
+      schemaVersion: SCHEDULE_SCHEMA_VERSION,
       title: "outline",
       milestones: [],
       milestoneGroups: [],
@@ -496,7 +496,7 @@ describe("applyMcpEditPlanOps", () => {
   it("setTaskDates updates outline task when levels argument is undefined", () => {
     const taskId = "b1000001-0000-4000-8000-000000000002";
     const doc: ScheduleDocument = {
-      schemaVersion: 8,
+      schemaVersion: SCHEDULE_SCHEMA_VERSION,
       title: "playground",
       milestones: [],
       milestoneGroups: [],
@@ -652,6 +652,32 @@ describe("applyMcpEditPlanOps", () => {
       visibleRows,
     );
     expect(result.ok).toBe(true);
+  });
+
+  it("deleteTask strips bubbles on the deleted row", () => {
+    const bubbleId = "e1000001-0000-4000-8000-000000000001";
+    const doc = {
+      ...documentFromCategories(baseCategories()),
+      bubbles: [
+        {
+          id: bubbleId,
+          target: { kind: "row" as const, id: TASK_A },
+          anchor: "n" as const,
+          dx: 0,
+          dy: 0,
+          width: 80,
+          text: "メモ",
+        },
+      ],
+    };
+    const result = applyMcpEditPlanOps(
+      doc,
+      [{ type: "deleteTask", taskId: TASK_A }],
+      visibleRows,
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.document.bubbles).toBeUndefined();
   });
 
   it("deleteTask removes playground outline task when categories are empty", () => {

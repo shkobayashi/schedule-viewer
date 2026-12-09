@@ -14,6 +14,7 @@ import type {
   ScheduleDocument,
   ScheduleFieldDef,
   ScheduleLevelDef,
+  SpeechBubble,
   Task,
   TaskConnection,
 } from "./types";
@@ -74,6 +75,7 @@ export function scheduleToJson(
   outline?: OutlineRoot | null,
   fieldDefsForValues?: ScheduleFieldDef[] | null,
   connections?: TaskConnection[] | null,
+  bubbles?: SpeechBubble[] | null,
 ): ScheduleDocument {
   const valueFieldDefs =
     fieldDefsForValues != null && fieldDefsForValues.length > 0
@@ -89,8 +91,28 @@ export function scheduleToJson(
           label: connection.label,
         }))
       : undefined;
-  const withConnections = <T extends ScheduleDocument>(doc: T): T =>
-    connectionJson != null ? { ...doc, connections: connectionJson } : doc;
+  const bubbleJson =
+    bubbles != null && bubbles.length > 0
+      ? bubbles.map((bubble) => ({
+          id: bubble.id,
+          target: { kind: bubble.target.kind, id: bubble.target.id },
+          anchor: bubble.anchor,
+          dx: bubble.dx,
+          dy: bubble.dy,
+          width: bubble.width,
+          text: bubble.text,
+        }))
+      : undefined;
+  const withRootArrays = <T extends ScheduleDocument>(doc: T): T => {
+    let next = doc;
+    if (connectionJson != null) {
+      next = { ...next, connections: connectionJson };
+    }
+    if (bubbleJson != null) {
+      next = { ...next, bubbles: bubbleJson };
+    }
+    return next;
+  };
   const base: ScheduleDocument = {
     schemaVersion: SCHEDULE_SCHEMA_VERSION,
     title,
@@ -114,7 +136,7 @@ export function scheduleToJson(
     const levelDefs = hasLevels
       ? levels.map((level) => normalizeLevelDefinition(level))
       : undefined;
-    return withConnections({
+    return withRootArrays({
       ...base,
       ...(levelDefs != null ? { levels: levelDefs } : {}),
       outline: outlineToJson(outline, valueFieldDefs),
@@ -122,7 +144,7 @@ export function scheduleToJson(
   }
 
   if (!hasLevels) {
-    return withConnections({
+    return withRootArrays({
       ...base,
       categories: categories.map((category) => ({
         id: category.id,
@@ -138,7 +160,7 @@ export function scheduleToJson(
 
   const levelDefs = levels.map((level) => normalizeLevelDefinition(level));
 
-  return withConnections({
+  return withRootArrays({
     ...base,
     levels: levelDefs,
   });
@@ -156,6 +178,7 @@ export function documentToJson(
     doc.outline,
     undefined,
     doc.connections,
+    doc.bubbles,
   );
 }
 
@@ -255,6 +278,17 @@ function orderScheduleKeys(
     result.connections = doc.connections.map((connection) => ({
       taskIds: [...connection.taskIds],
       label: connection.label,
+    }));
+  }
+  if (doc.bubbles != null && doc.bubbles.length > 0) {
+    result.bubbles = doc.bubbles.map((bubble) => ({
+      id: bubble.id,
+      target: { kind: bubble.target.kind, id: bubble.target.id },
+      anchor: bubble.anchor,
+      dx: bubble.dx,
+      dy: bubble.dy,
+      width: bubble.width,
+      text: bubble.text,
     }));
   }
   if (documentHasLevels(doc)) {

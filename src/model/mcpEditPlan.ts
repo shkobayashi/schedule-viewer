@@ -37,6 +37,7 @@ import {
 } from "./outlineCrud";
 import { removeTaskFromOutline } from "./outlineTasks";
 import { cloneCategories } from "./tasks";
+import { cloneBubbles, removeBubblesForDeletedRows } from "./bubbles";
 import { cloneConnections } from "./connections";
 import type {
   Category,
@@ -75,6 +76,7 @@ export function cloneDocumentForMcpEditPlan(
     milestoneGroups: document.milestoneGroups.map((group) => ({ ...group })),
     milestones: document.milestones.map((milestone) => ({ ...milestone })),
     connections: cloneConnections(document.connections),
+    bubbles: cloneBubbles(document.bubbles),
     levels: document.levels?.map((level) => ({ ...level })),
     outline:
       document.outline != null ? cloneOutlineRoot(document.outline) : undefined,
@@ -389,6 +391,16 @@ export type McpEditPlanApplyResult =
   | { ok: true; document: ScheduleDocument; movedTo?: string }
   | { ok: false; message: string };
 
+function withoutBubblesForDeletedRows(
+  document: ScheduleDocument,
+  deletedIds: ReadonlySet<ScheduleId>,
+): ScheduleDocument {
+  return {
+    ...document,
+    bubbles: removeBubblesForDeletedRows(document.bubbles, deletedIds),
+  };
+}
+
 export function tryMcpDeleteInDocument(
   document: ScheduleDocument,
   op: McpEditPlanDeleteOp,
@@ -398,40 +410,58 @@ export function tryMcpDeleteInDocument(
     if (task == null) {
       return { ok: false, message: "タスクが見つかりません。" };
     }
+    const deleted = new Set<ScheduleId>([op.taskId]);
     if (usesOutlineDocument(document)) {
       return {
         ok: true,
-        document: {
-          ...document,
-          categories: [],
-          outline: removeTaskFromOutline(document.outline ?? [], op.taskId),
-        },
+        document: withoutBubblesForDeletedRows(
+          {
+            ...document,
+            categories: [],
+            outline: removeTaskFromOutline(document.outline ?? [], op.taskId),
+          },
+          deleted,
+        ),
       };
     }
     return {
       ok: true,
-      document: { ...document, categories: removeTask(document.categories, op.taskId) },
+      document: withoutBubblesForDeletedRows(
+        { ...document, categories: removeTask(document.categories, op.taskId) },
+        deleted,
+      ),
     };
   }
   if (op.type === "deleteCategory") {
     if (!canDeleteCategory(document.categories, op.categoryId)) {
       return { ok: false, message: "空でないカテゴリは削除できません。" };
     }
+    const deleted = new Set<ScheduleId>([op.categoryId]);
     return {
       ok: true,
-      document: {
-        ...document,
-        categories: removeCategory(document.categories, op.categoryId),
-      },
+      document: withoutBubblesForDeletedRows(
+        {
+          ...document,
+          categories: removeCategory(document.categories, op.categoryId),
+        },
+        deleted,
+      ),
     };
   }
   if (op.type === "deleteGroup") {
     if (!canDeleteGroup(document.categories, op.groupId)) {
       return { ok: false, message: "空でないグループは削除できません。" };
     }
+    const deleted = new Set<ScheduleId>([op.groupId]);
     return {
       ok: true,
-      document: { ...document, categories: removeGroup(document.categories, op.groupId) },
+      document: withoutBubblesForDeletedRows(
+        {
+          ...document,
+          categories: removeGroup(document.categories, op.groupId),
+        },
+        deleted,
+      ),
     };
   }
   const outline = document.outline;
@@ -441,9 +471,16 @@ export function tryMcpDeleteInDocument(
   if (!canDeleteOutlineBranch(outline, op.branchId)) {
     return { ok: false, message: "空でない見出しは削除できません。" };
   }
+  const deleted = new Set<ScheduleId>([op.branchId]);
   return {
     ok: true,
-    document: { ...document, outline: removeOutlineBranch(outline, op.branchId) },
+    document: withoutBubblesForDeletedRows(
+      {
+        ...document,
+        outline: removeOutlineBranch(outline, op.branchId),
+      },
+      deleted,
+    ),
   };
 }
 

@@ -16,6 +16,7 @@ import type {
   ScheduleDocument,
   ScheduleId,
 } from "./types";
+import { SCHEDULE_SCHEMA_VERSION } from "./types";
 
 export type ExplanationViewState = {
   taskIds: ReadonlySet<ScheduleId> | null;
@@ -152,7 +153,7 @@ function taskIdsInDocumentOrder(
   ids: ReadonlySet<ScheduleId>,
 ): ScheduleId[] {
   const tasks = collectTasksFromDocument({
-    schemaVersion: 8,
+    schemaVersion: SCHEDULE_SCHEMA_VERSION,
     title: " ",
     milestoneGroups: [],
     milestones: [],

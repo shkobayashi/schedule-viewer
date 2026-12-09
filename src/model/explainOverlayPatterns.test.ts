@@ -1068,7 +1068,7 @@ describe("applyExplanationPatternToDocument", () => {
       tags: [],
     });
     const doc: ScheduleDocument = {
-      schemaVersion: 8,
+      schemaVersion: SCHEDULE_SCHEMA_VERSION,
       title: "outline",
       categories: [],
       milestoneGroups: [],

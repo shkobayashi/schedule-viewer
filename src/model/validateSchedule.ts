@@ -7,7 +7,9 @@ import {
   migrateScheduleV5ToV6,
   migrateScheduleV6ToV7,
   migrateScheduleV7ToV8,
+  migrateScheduleV8ToV9,
 } from "./scheduleMigrate";
+import { validateBubbles } from "./bubbles";
 import {
   validateDependencyCycles,
   validatePredecessorRefs,
@@ -63,17 +65,19 @@ export function validateSchedule(data: unknown): ValidateScheduleResult {
         {
           path: "/schemaVersion",
           message:
-            "schemaVersion 2（担当者名 assignee）は読み込めません。assigneeId と confidence を使う schemaVersion 8 に更新してください。",
+            "schemaVersion 2（担当者名 assignee）は読み込めません。assigneeId と confidence を使う schemaVersion 9 に更新してください。",
         },
       ],
     };
   }
 
-  const migrated = migrateScheduleV7ToV8(
-    migrateScheduleV6ToV7(
-      migrateScheduleV5ToV6(
-        fillMissingMilestoneConfidence(
-          migrateScheduleV4ToV5(migrateScheduleV3ToV4(afterV1)),
+  const migrated = migrateScheduleV8ToV9(
+    migrateScheduleV7ToV8(
+      migrateScheduleV6ToV7(
+        migrateScheduleV5ToV6(
+          fillMissingMilestoneConfidence(
+            migrateScheduleV4ToV5(migrateScheduleV3ToV4(afterV1)),
+          ),
         ),
       ),
     ),
@@ -114,6 +118,7 @@ export function validateSchedule(data: unknown): ValidateScheduleResult {
     ...validatePredecessorRefs(document),
     ...validateDependencyCycles(document),
     ...validateConnections(document),
+    ...validateBubbles(document),
   ];
   if (errors.length > 0) {
     return {

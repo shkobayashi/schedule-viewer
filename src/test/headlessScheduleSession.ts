@@ -36,6 +36,7 @@ import {
   MCP_TOOL_EXPLAIN_VIEW,
   MCP_TOOL_HISTORY,
 } from "../model/mcpToolNames";
+import { removeBubblesForDeletedRows } from "../model/bubbles";
 import { removeConnectionsForDeletedTasks } from "../model/connections";
 import { computeVisibleRows } from "../model/rows";
 import { parseScheduleText } from "../model/scheduleFile";
@@ -524,6 +525,7 @@ export class HeadlessSchedule {
         this.document.connections ?? [],
         deleted,
       ),
+      bubbles: removeBubblesForDeletedRows(this.document.bubbles, deleted),
     });
   }
 
