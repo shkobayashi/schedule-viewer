@@ -86,11 +86,12 @@ export function bubbleAnchorPointInViewport(params: {
   rowViewportTop: number;
   rowHeight: number;
   sidebarWidth: number;
+  scale: number;
   anchor: BubbleAnchor;
 }): { x: number; y: number } {
   const [fracX, fracY] = bubbleAnchorFraction(params.anchor);
   return {
-    x: fracX * params.sidebarWidth,
+    x: fracX * params.sidebarWidth * params.scale,
     y: params.rowViewportTop + fracY * params.rowHeight,
   };
 }
@@ -171,6 +172,7 @@ export function layoutSidebarBubblePaint(params: {
     rowViewportTop: placement.rowViewportTop,
     rowHeight: params.rowHeight,
     sidebarWidth: params.sidebarWidth,
+    scale: params.scale,
     anchor: params.bubble.anchor,
   });
 

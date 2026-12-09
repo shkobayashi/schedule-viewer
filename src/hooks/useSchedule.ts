@@ -25,6 +25,11 @@ import {
   removeBubblesForDeletedRows,
   removeSpeechBubble,
   replaceSpeechBubble,
+  SPEECH_BUBBLE_DEFAULT_ANCHOR,
+  SPEECH_BUBBLE_DEFAULT_DY,
+  SPEECH_BUBBLE_DEFAULT_TEXT,
+  SPEECH_BUBBLE_DEFAULT_WIDTH,
+  speechBubbleDefaultDxForEastAnchorInsideSidebar,
   speechBubblesOrEmpty,
 } from "../model/bubbles";
 import { type DocumentSnapshot } from "../model/history";
@@ -2239,11 +2244,11 @@ export function useSchedule(
         const bubble: SpeechBubble = {
           id: uniqueScheduleId(taken),
           target: { kind: "row", id: rowId },
-          anchor: "e",
-          dx: 48,
-          dy: -40,
-          width: 160,
-          text: "吹き出し",
+          anchor: SPEECH_BUBBLE_DEFAULT_ANCHOR,
+          dx: speechBubbleDefaultDxForEastAnchorInsideSidebar(),
+          dy: SPEECH_BUBBLE_DEFAULT_DY,
+          width: SPEECH_BUBBLE_DEFAULT_WIDTH,
+          text: SPEECH_BUBBLE_DEFAULT_TEXT,
         };
         const list = speechBubblesOrEmpty(doc.bubbles);
         return { ...doc, bubbles: [...list, bubble] };

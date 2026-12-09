@@ -792,8 +792,12 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `bubbleLayout.test.ts` | `pointerDeltaToUnscaled_dividesByScale` | EDIT-24 |
 | `bubbleLayout.test.ts` | `bubbleRowViewportPlacement_usesStickyTopInsteadOfScrollOffset` | EDIT-24 |
 | `bubbleLayout.test.ts` | `bubbleRowViewportPlacement_returnsNullWhenRowIsOutsideCullWindow` | EDIT-24 |
+| 同上 | `layoutSidebarBubblePaint_defaultDxKeepsBubbleCenterInsideSidebar` | EDIT-24 |
 | `Sidebar.bubbles.dom.test.tsx` | `creates, edits, drags, undoes, deletes, and hides culled bubbles` | EDIT-24 |
 | `sidebar-bubbles.spec.ts` | `adds, edits, drags, widens, deletes, and undoes a sidebar bubble` | EDIT-24 |
+| `sidebar-bubble-visible-after-add.spec.ts` | `long schedule bubble is visible and hit-testable after context-menu add` | EDIT-24 |
+| 同上 | `smoke schedule bubble is visible and hit-testable after context-menu add` | EDIT-24 |
+| 同上 | `smoke schedule bubble stays hit-testable at display scale 2` | EDIT-24 |
 | 同上 | `switches confidence and lineage labels for a tentative task on mac` | EDIT-11, VIEW-12, FILTER-08 |
 | 同上 | `lists only delete when several tasks are selected` | EDIT-11, EDIT-09 |
 | 同上 | `lists only add-milestone on an empty chart` | EDIT-11, EDIT-07 |
