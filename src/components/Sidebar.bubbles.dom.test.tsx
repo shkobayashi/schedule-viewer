@@ -1,0 +1,237 @@
+import {
+  cleanup,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { parseScheduleText } from "../model/scheduleFile";
+import {
+  dismissFirstRunIfPresent,
+  expandSidebarUntilTask,
+  installMatchMedia,
+  mountApp,
+  pressKey,
+} from "../test/appDomMount";
+import {
+  installDomFlowPrereqs,
+  seedRegressionCatalogs,
+} from "../test/scheduleFileFlowTestEnv";
+import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
+import { readRegressionText } from "../test/searchErrorKeysFixtures";
+
+vi.mock("react-konva", () => {
+  const Pass = ({ children }: { children?: React.ReactNode }) => <>{children}</>;
+  const Empty = () => null;
+  return {
+    Stage: Pass,
+    Layer: Pass,
+    Group: Pass,
+    Rect: Empty,
+    Line: Empty,
+    Text: Empty,
+    Arrow: Empty,
+    RegularPolygon: Empty,
+    Shape: Empty,
+  };
+});
+
+const invoke = vi.hoisted(() => vi.fn<ScheduleFileTauriInvoke>());
+
+vi.mock("@tauri-apps/api/core", () => ({
+  isTauri: () => true,
+  invoke,
+}));
+
+vi.mock("@tauri-apps/api/window", () => ({
+  getCurrentWindow: () => ({
+    label: "main",
+    setFocus: vi.fn(),
+    close: vi.fn(),
+    onCloseRequested: () => Promise.resolve(() => undefined),
+    onFocusChanged: () => Promise.resolve(() => undefined),
+    onDragDropEvent: () => Promise.resolve(() => undefined),
+    setTitle: vi.fn().mockResolvedValue(undefined),
+  }),
+}));
+
+vi.mock("@tauri-apps/api/app", () => ({
+  getVersion: async () => "1.12.1",
+}));
+
+vi.mock("@tauri-apps/api/event", () => ({
+  listen: vi.fn(async () => () => undefined),
+}));
+
+vi.mock("@tauri-apps/plugin-updater", () => ({
+  check: vi.fn(async () => null),
+}));
+
+vi.mock("@tauri-apps/plugin-process", () => ({
+  relaunch: vi.fn(),
+}));
+
+async function openTaskRowMenu(taskName: string) {
+  const row = screen.getByText(taskName).closest(".sidebar-row.task");
+  if (!(row instanceof HTMLElement)) throw new Error("task row missing");
+  fireEvent.contextMenu(row, { clientX: 180, clientY: 120 });
+  await screen.findByRole("menu");
+}
+
+describe("Sidebar speech bubbles", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    installDomFlowPrereqs();
+    seedRegressionCatalogs(readRegressionText);
+    installMatchMedia();
+    invoke.mockReset();
+    Element.prototype.scrollIntoView = () => undefined;
+  });
+
+  afterEach(() => {
+    cleanup();
+    localStorage.clear();
+  });
+
+  it("creates, edits, drags, undoes, deletes, and hides culled bubbles", async () => {
+    const path = "/tmp/sidebar-bubbles/plan.json";
+    const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
+    if (!parsed.ok) throw new Error(parsed.message);
+    await mountApp({ path, contents: parsed.canonicalJson }, invoke);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await openTaskRowMenu("設計");
+    fireEvent.click(screen.getByRole("menuitem", { name: "吹き出しを追加" }));
+
+    const bubble = await waitFor(() => {
+      const el = document.querySelector(".sidebar-bubble");
+      if (!el) throw new Error("bubble missing");
+      return el as HTMLElement;
+    });
+    expect(within(bubble).getByText("吹き出し")).toBeInTheDocument();
+
+    fireEvent.doubleClick(bubble);
+    const textarea = within(bubble).getByRole("textbox", { hidden: true });
+    fireEvent.change(textarea, { target: { value: "1行目\n2行目" } });
+    fireEvent.blur(textarea);
+    await waitFor(() =>
+      expect(within(bubble).getByText(/1行目/)).toBeInTheDocument(),
+    );
+    expect(within(bubble).getByText(/2行目/)).toBeInTheDocument();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("bubble body missing");
+    const beforeDragTop = bubble.style.top;
+    fireEvent.pointerDown(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+    });
+    fireEvent.pointerMove(body, {
+      clientX: 120,
+      clientY: 120,
+      button: 0,
+      pointerId: 1,
+    });
+    fireEvent.pointerUp(body, {
+      clientX: 120,
+      clientY: 120,
+      button: 0,
+      pointerId: 1,
+    });
+    await waitFor(() => expect(bubble.style.top).not.toBe(beforeDragTop));
+
+    const handle = bubble.querySelector(".sidebar-bubble-resize-handle");
+    if (!(handle instanceof HTMLElement)) throw new Error("resize handle missing");
+    const beforeResizeWidth = bubble.style.width;
+    fireEvent.mouseDown(handle, { clientX: 200, clientY: 120, button: 0 });
+    fireEvent.mouseMove(window, { clientX: 240, clientY: 120, buttons: 1 });
+    fireEvent.mouseUp(window);
+    await waitFor(() => expect(bubble.style.width).not.toBe(beforeResizeWidth));
+
+    fireEvent.click(screen.getByRole("button", { name: "取り消し" }));
+    await waitFor(() => expect(bubble.style.width).toBe(beforeResizeWidth));
+
+    fireEvent.click(screen.getByRole("button", { name: "取り消し" }));
+    await waitFor(() => expect(bubble.style.top).toBe(beforeDragTop));
+
+    fireEvent.click(bubble);
+    pressKey(document.body, { key: "Delete" });
+    await waitFor(() =>
+      expect(document.querySelector(".sidebar-bubble")).toBeNull(),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "取り消し" }));
+    await waitFor(() =>
+      expect(document.querySelector(".sidebar-bubble")).not.toBeNull(),
+    );
+  });
+
+  it("deletes only the selected bubble with Delete and restores task delete after deselect", async () => {
+    const path = "/tmp/sidebar-bubbles/delete-only.json";
+    const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
+    if (!parsed.ok) throw new Error(parsed.message);
+    await mountApp({ path, contents: parsed.canonicalJson }, invoke);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    const designRow = screen.getByText("設計").closest(".sidebar-row.task");
+    if (!(designRow instanceof HTMLElement)) throw new Error("task row missing");
+    fireEvent.click(designRow);
+    await openTaskRowMenu("設計");
+    fireEvent.click(screen.getByRole("menuitem", { name: "吹き出しを追加" }));
+
+    const bubble = await waitFor(() => {
+      const el = document.querySelector(".sidebar-bubble");
+      if (!el) throw new Error("bubble missing");
+      return el as HTMLElement;
+    });
+    fireEvent.click(bubble);
+    pressKey(document.body, { key: "Delete" });
+    await waitFor(() =>
+      expect(document.querySelector(".sidebar-bubble")).toBeNull(),
+    );
+    expect(
+      screen.queryByRole("dialog", { name: "タスク削除" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("clears bubble selection when clicking a row outside the bubble", async () => {
+    const path = "/tmp/sidebar-bubbles/deselect-row.json";
+    const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
+    if (!parsed.ok) throw new Error(parsed.message);
+    await mountApp({ path, contents: parsed.canonicalJson }, invoke);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await expandSidebarUntilTask("調査");
+    const designRow = screen.getByText("設計").closest(".sidebar-row.task");
+    if (!(designRow instanceof HTMLElement)) throw new Error("design row missing");
+    const surveyRow = screen.getByText("調査").closest(".sidebar-row.task");
+    if (!(surveyRow instanceof HTMLElement)) throw new Error("survey row missing");
+    fireEvent.click(designRow);
+    await openTaskRowMenu("設計");
+    fireEvent.click(screen.getByRole("menuitem", { name: "吹き出しを追加" }));
+    const bubble = await waitFor(() => {
+      const el = document.querySelector(".sidebar-bubble");
+      if (!el) throw new Error("bubble missing");
+      return el as HTMLElement;
+    });
+    expect(bubble.classList.contains("selected")).toBe(false);
+    fireEvent.click(bubble);
+    await waitFor(() => expect(bubble.classList.contains("selected")).toBe(true));
+
+    const user = userEvent.setup();
+    await user.click(surveyRow);
+    await waitFor(() =>
+      expect(bubble.classList.contains("selected")).toBe(false),
+    );
+    expect(surveyRow.classList.contains("selected")).toBe(true);
+
+    pressKey(document.body, { key: "Delete" });
+    await waitFor(() =>
+      expect(screen.getByText("「調査」を削除しますか？")).toBeInTheDocument(),
+    );
+    expect(document.querySelector(".sidebar-bubble")).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "キャンセル" }));
+  });
+});

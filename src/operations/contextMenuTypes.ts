@@ -30,7 +30,8 @@ export type ContextMenuTarget =
       date: string;
       groupId: ScheduleId | null;
     }
-  | { kind: "milestoneGroup"; groupId: ScheduleId };
+  | { kind: "milestoneGroup"; groupId: ScheduleId }
+  | { kind: "speechBubble"; bubbleId: ScheduleId };
 
 export type ContextMenuState = ContextMenuTarget & { x: number; y: number };
 
@@ -61,5 +62,7 @@ export function contextMenuTarget(state: ContextMenuState): ContextMenuTarget {
       };
     case "milestoneGroup":
       return { kind: "milestoneGroup", groupId: state.groupId };
+    case "speechBubble":
+      return { kind: "speechBubble", bubbleId: state.bubbleId };
   }
 }

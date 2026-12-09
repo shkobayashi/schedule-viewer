@@ -4744,6 +4744,14 @@ function App() {
     [linkSourceId],
   );
 
+  const openSpeechBubbleContextMenu = useCallback(
+    (bubbleId: ScheduleId, x: number, y: number) => {
+      if (linkSourceId != null) return;
+      setContextMenu({ kind: "speechBubble", bubbleId, x, y });
+    },
+    [linkSourceId],
+  );
+
   const openHierarchyContextMenu = useCallback(
     (
       kind: "category" | "group" | "outline",
@@ -4906,6 +4914,8 @@ function App() {
       clearLineage,
       showLineage,
       startConnectionLink,
+      createSpeechBubbleForRow: schedule.createSpeechBubbleForRow,
+      deleteSpeechBubble: schedule.deleteSpeechBubble,
     }),
     [
       setMilestoneMarkVisible,
@@ -4930,6 +4940,8 @@ function App() {
       clearLineage,
       showLineage,
       startConnectionLink,
+      schedule.createSpeechBubbleForRow,
+      schedule.deleteSpeechBubble,
     ],
   );
 
@@ -5218,6 +5230,12 @@ function App() {
           sidebarColumns={sidebarColumns}
           chartTopBannerHeight={chartTopBannerHeight}
           explanationOverlay={schedule.explanationOverlay}
+          bubbles={schedule.bubbles}
+          onCommitSpeechBubbleText={schedule.commitSpeechBubbleText}
+          onCommitSpeechBubbleMove={schedule.commitSpeechBubbleMove}
+          onCommitSpeechBubbleWidth={schedule.commitSpeechBubbleWidth}
+          onDeleteSpeechBubble={schedule.deleteSpeechBubble}
+          onSpeechBubbleContextMenu={openSpeechBubbleContextMenu}
         />
         <div className="chart-detail">
         {bulkDiscardNotice ? (

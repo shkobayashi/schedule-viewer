@@ -1,0 +1,131 @@
+import { expect, test } from "playwright/test";
+import { ensureKonvaProbed } from "../helpers/probeSetup.ts";
+import { clickUndoOnce } from "../helpers/drag.ts";
+import {
+  openContextMenuAt,
+  readContextMenuLabels,
+} from "../helpers/contextMenu.ts";
+import {
+  bootNormalPage,
+  openLongSchedule,
+  readSidebarScrollY,
+} from "../helpers/session.ts";
+
+test.beforeAll(async ({ browser }) => {
+  await ensureKonvaProbed(browser);
+});
+
+test.beforeEach(async ({ page }) => {
+  await bootNormalPage(page, 5173, { clearLocalStorage: true });
+  await openLongSchedule(page);
+  await page.locator(".timeline-body").waitFor({ state: "visible" });
+});
+
+test("adds, edits, drags, widens, deletes, and undoes a sidebar bubble", async ({
+  page,
+}) => {
+  const row = page.locator(".sidebar-row.task", { hasText: "行01" }).first();
+  await row.waitFor({ state: "visible" });
+  const box = await row.boundingBox();
+  if (!box) throw new Error("task row missing");
+  await openContextMenuAt(page, box.x + box.width * 0.55, box.y + box.height / 2);
+  const labels = await readContextMenuLabels(page);
+  expect(labels).toContain("吹き出しを追加");
+  await page
+    .locator(".context-menu [role='menuitem']", {
+      has: page.locator(".context-menu-label", { hasText: "吹き出しを追加" }),
+    })
+    .click();
+
+  const bubble = page.locator(".sidebar-bubble").first();
+  await expect(bubble).toBeVisible();
+  await expect(bubble.locator(".sidebar-bubble-body")).toHaveText("吹き出し");
+
+  await bubble.dblclick();
+  const textarea = bubble.locator(".sidebar-bubble-textarea");
+  await expect(textarea).toBeVisible();
+  await textarea.fill("1行目\n2行目");
+  await textarea.blur();
+  await expect(bubble.locator(".sidebar-bubble-body")).toHaveText("1行目\n2行目");
+
+  const beforeDrag = await bubble.boundingBox();
+  if (!beforeDrag) throw new Error("bubble missing");
+  await page.mouse.move(beforeDrag.x + 20, beforeDrag.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(beforeDrag.x + 60, beforeDrag.y + 40);
+  await page.mouse.up();
+  const afterDrag = await bubble.boundingBox();
+  if (!afterDrag) throw new Error("bubble missing after drag");
+  expect(afterDrag.x).not.toBe(beforeDrag.x);
+
+  const beforeWidth = afterDrag.width;
+  const handle = bubble.locator(".sidebar-bubble-resize-handle");
+  const handleBox = await handle.boundingBox();
+  if (!handleBox) throw new Error("resize handle missing");
+  expect(handleBox.width).toBeGreaterThan(0);
+  const resizeX = handleBox.x + handleBox.width / 2;
+  const resizeY = handleBox.y + handleBox.height / 2;
+  await handle.dispatchEvent("mousedown", {
+    clientX: resizeX,
+    clientY: resizeY,
+    button: 0,
+  });
+  await page.evaluate(
+    ({ x, y }) => {
+      window.dispatchEvent(
+        new MouseEvent("mousemove", {
+          clientX: x,
+          clientY: y,
+          buttons: 1,
+          bubbles: true,
+        }),
+      );
+      window.dispatchEvent(
+        new MouseEvent("mouseup", {
+          clientX: x,
+          clientY: y,
+          button: 0,
+          bubbles: true,
+        }),
+      );
+    },
+    { x: resizeX + 40, y: resizeY },
+  );
+  const afterResize = await bubble.boundingBox();
+  if (!afterResize) throw new Error("bubble missing after resize");
+  expect(afterResize.width).toBeGreaterThan(beforeWidth);
+
+  await bubble.click();
+  await page.keyboard.press("Delete");
+  await expect(page.locator(".sidebar-bubble")).toHaveCount(0);
+  await clickUndoOnce(page);
+  await expect(page.locator(".sidebar-bubble")).toHaveCount(1);
+
+  const sidebar = page.locator(".sidebar").first();
+  const sidebarBox = await sidebar.boundingBox();
+  if (!sidebarBox) throw new Error("sidebar missing");
+  await page.mouse.move(
+    sidebarBox.x + sidebarBox.width / 2,
+    sidebarBox.y + sidebarBox.height / 2,
+  );
+  const scrollBefore = await readSidebarScrollY(page);
+  for (let attempt = 0; attempt < 40; attempt += 1) {
+    await page.mouse.wheel(0, 1200);
+    if ((await page.locator(".sidebar-bubble").count()) === 0) break;
+  }
+  await expect(page.locator(".sidebar-bubble")).toHaveCount(0);
+
+  for (let attempt = 0; attempt < 40; attempt += 1) {
+    await page.mouse.wheel(0, -1200);
+    if ((await page.locator(".sidebar-bubble").count()) > 0) break;
+  }
+  await expect
+    .poll(async () => readSidebarScrollY(page), { timeout: 10_000 })
+    .toBeLessThanOrEqual(scrollBefore + 4);
+  await expect(row).toBeVisible();
+  await expect(page.locator(".sidebar-bubble")).toHaveCount(1);
+  const anchorBox = await row.boundingBox();
+  const backOnRow = await bubble.boundingBox();
+  if (!anchorBox || !backOnRow) throw new Error("bubble geometry missing after scroll back");
+  expect(Math.abs(backOnRow.y - anchorBox.y)).toBeLessThan(120);
+});

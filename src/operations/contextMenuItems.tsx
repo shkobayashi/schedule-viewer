@@ -73,6 +73,8 @@ export type ContextMenuItemHandlers = {
   clearLineage: () => void;
   showLineage: (taskId: ScheduleId) => void;
   startConnectionLink: (taskId: ScheduleId) => void;
+  createSpeechBubbleForRow: (rowId: ScheduleId) => void;
+  deleteSpeechBubble: (bubbleId: ScheduleId) => void;
 };
 
 export type BuildContextMenuItemsParams = {
@@ -110,6 +112,18 @@ export function buildContextMenuItems(
     handlers,
   } = params;
 
+  if (target.kind === "speechBubble") {
+    return [
+      {
+        type: "item",
+        id: OPERATION_ID.deleteSpeechBubble,
+        label: contextMenuLabel(OPERATION_ID.deleteSpeechBubble),
+        danger: true,
+        icon: <Trash2 size={14} strokeWidth={2} />,
+        onSelect: () => handlers.deleteSpeechBubble(target.bubbleId),
+      },
+    ];
+  }
   if (target.kind === "milestone") {
     const milestoneId = target.milestoneId;
     const milestone = milestones.find((item) => item.id === milestoneId);
@@ -248,6 +262,12 @@ export function buildContextMenuItems(
         label: contextMenuLabel(OPERATION_ID.addGroupToCategory),
         onSelect: () => handlers.openAddGroupToCategory(id),
       },
+      {
+        type: "item",
+        id: OPERATION_ID.addSpeechBubble,
+        label: contextMenuLabel(OPERATION_ID.addSpeechBubble),
+        onSelect: () => handlers.createSpeechBubbleForRow(id),
+      },
     ];
     if (canDeleteCategory([...categories], id)) {
       items.push(
@@ -278,6 +298,12 @@ export function buildContextMenuItems(
         id: OPERATION_ID.addGroupBelow,
         label: contextMenuLabel(OPERATION_ID.addGroupBelow),
         onSelect: () => handlers.openAddGroupAfter(id),
+      },
+      {
+        type: "item",
+        id: OPERATION_ID.addSpeechBubble,
+        label: contextMenuLabel(OPERATION_ID.addSpeechBubble),
+        onSelect: () => handlers.createSpeechBubbleForRow(id),
       },
     ];
     if (canDeleteGroup([...categories], id)) {
@@ -326,6 +352,12 @@ export function buildContextMenuItems(
         onSelect: () => handlers.openAddOutlineChild(id),
       });
     }
+    items.push({
+      type: "item",
+      id: OPERATION_ID.addSpeechBubble,
+      label: contextMenuLabel(OPERATION_ID.addSpeechBubble),
+      onSelect: () => handlers.createSpeechBubbleForRow(id),
+    });
     if (canDeleteOutlineBranch(id)) {
       items.push(
         { type: "separator", id: "hierarchy-sep" },
@@ -406,6 +438,12 @@ export function buildContextMenuItems(
       icon: <StickyNote size={14} strokeWidth={2} />,
       shortcut: noteShortcutHint(commandKey),
       onSelect: () => handlers.openTaskNoteDialog(taskId),
+    },
+    {
+      type: "item",
+      id: OPERATION_ID.addSpeechBubble,
+      label: contextMenuLabel(OPERATION_ID.addSpeechBubble),
+      onSelect: () => handlers.createSpeechBubbleForRow(taskId),
     },
     { type: "separator", id: "task-sep-2" },
     {

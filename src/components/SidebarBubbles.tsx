@@ -1,0 +1,533 @@
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
+import {
+  layoutSidebarBubblePaint,
+  pointerDeltaToUnscaled,
+} from "../model/bubbleLayout";
+import type { StickyLayout } from "../model/stickyRows";
+import type { ScheduleId, SpeechBubble, VisibleRow } from "../model/types";
+
+const BUBBLE_MIN_WIDTH = 72;
+const BUBBLE_MOVE_THRESHOLD_PX = 3;
+const EMPTY_BUBBLES: readonly SpeechBubble[] = [];
+
+type SidebarBubblesProps = {
+  bubbles: readonly SpeechBubble[] | undefined;
+  rows: readonly VisibleRow[];
+  scrollY: number;
+  viewportHeight: number;
+  rowHeight: number;
+  sticky: StickyLayout;
+  sidebarWidth: number;
+  uiScale: number;
+  canEditDocument: boolean;
+  onCommitBubbleText: (bubbleId: ScheduleId, text: string) => void;
+  onCommitBubbleMove: (
+    bubbleId: ScheduleId,
+    dx: number,
+    dy: number,
+    touchOrder: boolean,
+  ) => void;
+  onCommitBubbleWidth: (bubbleId: ScheduleId, width: number) => void;
+  onDeleteBubble: (bubbleId: ScheduleId) => void;
+  onBubbleContextMenu: (bubbleId: ScheduleId, x: number, y: number) => void;
+};
+
+type DragMode =
+  | {
+      kind: "move";
+      bubbleId: ScheduleId;
+      pointerId: number;
+      startX: number;
+      startY: number;
+      startDx: number;
+      startDy: number;
+      nextDx: number;
+      nextDy: number;
+      moved: boolean;
+    }
+  | {
+      kind: "resize";
+      bubbleId: ScheduleId;
+      pointerId: number;
+      startX: number;
+      startWidth: number;
+      nextWidth: number;
+      moved: boolean;
+    };
+
+export function SidebarBubbles({
+  bubbles,
+  rows,
+  scrollY,
+  viewportHeight,
+  rowHeight,
+  sticky,
+  sidebarWidth,
+  uiScale,
+  canEditDocument,
+  onCommitBubbleText,
+  onCommitBubbleMove,
+  onCommitBubbleWidth,
+  onDeleteBubble,
+  onBubbleContextMenu,
+}: SidebarBubblesProps) {
+  const [selectedBubbleId, setSelectedBubbleId] = useState<ScheduleId | null>(
+    null,
+  );
+  const [editingBubbleId, setEditingBubbleId] = useState<ScheduleId | null>(
+    null,
+  );
+  const [draftText, setDraftText] = useState("");
+  const escapeRestoreTextRef = useRef<string | null>(null);
+  const dragRef = useRef<DragMode | null>(null);
+  const [liveDxDy, setLiveDxDy] = useState<{
+    id: ScheduleId;
+    dx: number;
+    dy: number;
+  } | null>(null);
+  const [liveWidth, setLiveWidth] = useState<{
+    id: ScheduleId;
+    width: number;
+  } | null>(null);
+  const heightByIdRef = useRef<Map<ScheduleId, number>>(new Map());
+  const [, bumpMeasure] = useState(0);
+
+  const list = useMemo(
+    () => bubbles ?? EMPTY_BUBBLES,
+    [bubbles],
+  );
+
+  const paintLayouts = useMemo(() => {
+    return list
+      .map((bubble) => {
+        const dx =
+          liveDxDy?.id === bubble.id ? liveDxDy.dx : bubble.dx;
+        const dy =
+          liveDxDy?.id === bubble.id ? liveDxDy.dy : bubble.dy;
+        const width =
+          liveWidth?.id === bubble.id ? liveWidth.width : bubble.width;
+        const measuredHeight =
+          heightByIdRef.current.get(bubble.id) ??
+          Math.max(24 * uiScale, 20 * uiScale);
+        return layoutSidebarBubblePaint({
+          bubble: { ...bubble, dx, dy, width },
+          rows,
+          scrollY,
+          viewportHeight,
+          rowHeight,
+          hiddenIndexes: sticky.hiddenIndexes,
+          stickyDraws: sticky.draws,
+          sidebarWidth,
+          scale: uiScale,
+          measuredHeight,
+        });
+      })
+      .filter((item): item is NonNullable<typeof item> => item != null);
+  }, [
+    list,
+    liveDxDy,
+    liveWidth,
+    rowHeight,
+    rows,
+    scrollY,
+    sidebarWidth,
+    sticky.draws,
+    sticky.hiddenIndexes,
+    uiScale,
+    viewportHeight,
+  ]);
+
+  const remeasureBubble = useCallback((id: ScheduleId, height: number) => {
+    const prev = heightByIdRef.current.get(id);
+    if (prev === height) return;
+    heightByIdRef.current.set(id, height);
+    bumpMeasure((value) => value + 1);
+  }, []);
+
+  const applyDragPointerMove = useCallback(
+    (clientX: number, clientY: number, pointerId: number) => {
+      const drag = dragRef.current;
+      if (drag == null || drag.pointerId !== pointerId) return;
+      if (drag.kind === "move") {
+        const deltaX = clientX - drag.startX;
+        const deltaY = clientY - drag.startY;
+        if (
+          !drag.moved &&
+          Math.hypot(deltaX, deltaY) >= BUBBLE_MOVE_THRESHOLD_PX
+        ) {
+          drag.moved = true;
+        }
+        const nextDx =
+          drag.startDx + pointerDeltaToUnscaled(deltaX, uiScale);
+        const nextDy =
+          drag.startDy + pointerDeltaToUnscaled(deltaY, uiScale);
+        drag.nextDx = nextDx;
+        drag.nextDy = nextDy;
+        if (drag.moved) {
+          setLiveDxDy({ id: drag.bubbleId, dx: nextDx, dy: nextDy });
+        }
+        return;
+      }
+      const delta = pointerDeltaToUnscaled(clientX - drag.startX, uiScale);
+      if (Math.abs(delta) >= 1 / uiScale) drag.moved = true;
+      const nextWidth = Math.max(BUBBLE_MIN_WIDTH, drag.startWidth + delta);
+      drag.nextWidth = nextWidth;
+      setLiveWidth({ id: drag.bubbleId, width: nextWidth });
+    },
+    [uiScale],
+  );
+
+  const finishDrag = useCallback((pointerId?: number) => {
+      const drag = dragRef.current;
+      if (drag == null) return;
+      if (pointerId != null && drag.pointerId !== pointerId) return;
+      dragRef.current = null;
+      if (drag.kind === "move") {
+        const bubble = list.find((item) => item.id === drag.bubbleId);
+        if (bubble == null) {
+          setLiveDxDy(null);
+          return;
+        }
+        const touchOrder =
+          drag.moved || list[list.length - 1]?.id !== bubble.id;
+        if (drag.moved) {
+          onCommitBubbleMove(
+            bubble.id,
+            drag.nextDx,
+            drag.nextDy,
+            touchOrder,
+          );
+        } else if (touchOrder) {
+          onCommitBubbleMove(bubble.id, bubble.dx, bubble.dy, true);
+        }
+        setLiveDxDy(null);
+        return;
+      }
+      const bubble = list.find((item) => item.id === drag.bubbleId);
+      if (bubble != null && drag.moved) {
+        onCommitBubbleWidth(
+          bubble.id,
+          Math.max(BUBBLE_MIN_WIDTH, drag.nextWidth),
+        );
+      }
+      setLiveWidth(null);
+    },
+    [list, onCommitBubbleMove, onCommitBubbleWidth],
+  );
+
+  useEffect(() => {
+    const onPointerMove = (event: PointerEvent) => {
+      applyDragPointerMove(event.clientX, event.clientY, event.pointerId);
+    };
+    const onMouseMove = (event: MouseEvent) => {
+      const drag = dragRef.current;
+      if (drag == null || event.buttons === 0) return;
+      applyDragPointerMove(event.clientX, event.clientY, drag.pointerId);
+    };
+    const onPointerUp = (event: PointerEvent) => {
+      finishDrag(event.pointerId);
+    };
+    const onMouseUp = () => {
+      finishDrag();
+    };
+    const onPointerCancel = (event: PointerEvent) => {
+      finishDrag(event.pointerId);
+    };
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("mousemove", onMouseMove);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("mouseup", onMouseUp);
+    window.addEventListener("pointercancel", onPointerCancel);
+    return () => {
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("mouseup", onMouseUp);
+      window.removeEventListener("pointercancel", onPointerCancel);
+    };
+  }, [applyDragPointerMove, finishDrag]);
+
+  useEffect(() => {
+    if (selectedBubbleId == null || editingBubbleId != null) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Delete" && event.key !== "Backspace") return;
+      const target = event.target;
+      if (
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement ||
+        (target instanceof HTMLElement && target.isContentEditable)
+      ) {
+        return;
+      }
+      if (document.querySelector('[role="dialog"]') != null) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      onDeleteBubble(selectedBubbleId);
+      setSelectedBubbleId(null);
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [editingBubbleId, onDeleteBubble, selectedBubbleId]);
+
+  useEffect(() => {
+    if (selectedBubbleId == null) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (target instanceof Element && target.closest(".sidebar-bubble")) return;
+      setSelectedBubbleId(null);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [selectedBubbleId]);
+
+  useEffect(() => {
+    if (selectedBubbleId == null) return;
+    if (!list.some((bubble) => bubble.id === selectedBubbleId)) {
+      setSelectedBubbleId(null);
+    }
+  }, [list, selectedBubbleId]);
+
+  useEffect(() => {
+    if (editingBubbleId == null) return;
+    if (!list.some((bubble) => bubble.id === editingBubbleId)) {
+      setEditingBubbleId(null);
+    }
+  }, [editingBubbleId, list]);
+
+  const beginMove = (
+    bubble: SpeechBubble,
+    event: ReactPointerEvent<HTMLElement>,
+  ) => {
+    if (!canEditDocument || editingBubbleId != null) return;
+    if (event.button !== 0) return;
+    event.stopPropagation();
+    setSelectedBubbleId(bubble.id);
+    const startDx =
+      liveDxDy?.id === bubble.id ? liveDxDy.dx : bubble.dx;
+    const startDy =
+      liveDxDy?.id === bubble.id ? liveDxDy.dy : bubble.dy;
+    dragRef.current = {
+      kind: "move",
+      bubbleId: bubble.id,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      startDx,
+      startDy,
+      nextDx: startDx,
+      nextDy: startDy,
+      moved: false,
+    };
+    if ("setPointerCapture" in event.currentTarget) {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+  };
+
+  const beginResizeFromMouse = (
+    bubble: SpeechBubble,
+    event: React.MouseEvent<HTMLElement>,
+  ) => {
+    if (!canEditDocument || editingBubbleId != null) return;
+    if (event.button !== 0) return;
+    event.stopPropagation();
+    setSelectedBubbleId(bubble.id);
+    const startWidth =
+      liveWidth?.id === bubble.id ? liveWidth.width : bubble.width;
+    dragRef.current = {
+      kind: "resize",
+      bubbleId: bubble.id,
+      pointerId: 1,
+      startX: event.clientX,
+      startWidth,
+      nextWidth: startWidth,
+      moved: false,
+    };
+  };
+
+  const beginResize = (
+    bubble: SpeechBubble,
+    event: ReactPointerEvent<HTMLElement>,
+  ) => {
+    if (!canEditDocument || editingBubbleId != null) return;
+    if (event.button !== 0) return;
+    event.stopPropagation();
+    setSelectedBubbleId(bubble.id);
+    const startWidth =
+      liveWidth?.id === bubble.id ? liveWidth.width : bubble.width;
+    dragRef.current = {
+      kind: "resize",
+      bubbleId: bubble.id,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startWidth,
+      nextWidth: startWidth,
+      moved: false,
+    };
+    if ("setPointerCapture" in event.currentTarget) {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+  };
+
+  const startEdit = (bubble: SpeechBubble) => {
+    if (!canEditDocument) return;
+    setSelectedBubbleId(bubble.id);
+    setEditingBubbleId(bubble.id);
+    setDraftText(bubble.text);
+    escapeRestoreTextRef.current = bubble.text;
+  };
+
+  const commitEdit = (bubbleId: ScheduleId) => {
+    const trimmed = draftText;
+    if (trimmed.trim().length === 0) {
+      const original = list.find((item) => item.id === bubbleId)?.text ?? "";
+      setDraftText(original);
+      setEditingBubbleId(null);
+      return;
+    }
+    const bubble = list.find((item) => item.id === bubbleId);
+    if (bubble != null && bubble.text !== trimmed) {
+      onCommitBubbleText(bubbleId, trimmed);
+    }
+    setEditingBubbleId(null);
+  };
+
+  const onEditKeyDown = (
+    bubbleId: ScheduleId,
+    event: ReactKeyboardEvent<HTMLTextAreaElement>,
+  ) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      const restore = escapeRestoreTextRef.current ?? "";
+      setDraftText(restore);
+      setEditingBubbleId(null);
+      return;
+    }
+    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      commitEdit(bubbleId);
+    }
+  };
+
+  if (list.length === 0) return null;
+
+  return (
+    <div className="sidebar-bubbles-overlay" aria-hidden>
+      <svg className="sidebar-bubbles-tails" aria-hidden>
+        {paintLayouts.map((layout) => (
+          <line
+            key={`tail-${layout.bubble.id}`}
+            x1={layout.anchorPoint.x}
+            y1={layout.anchorPoint.y}
+            x2={layout.tailEnd.x}
+            y2={layout.tailEnd.y}
+            className="sidebar-bubble-tail"
+          />
+        ))}
+      </svg>
+      {paintLayouts.map((layout) => {
+        const bubble = layout.bubble;
+        const editing = editingBubbleId === bubble.id;
+        const selected = selectedBubbleId === bubble.id;
+        return (
+          <div
+            key={bubble.id}
+            className={`sidebar-bubble${selected ? " selected" : ""}`}
+            style={{
+              left: layout.box.left,
+              top: layout.box.top,
+              width: layout.box.width,
+            }}
+            onPointerDown={(event) => event.stopPropagation()}
+            onClick={(event) => {
+              event.stopPropagation();
+              setSelectedBubbleId(bubble.id);
+            }}
+            onDoubleClick={(event) => {
+              event.stopPropagation();
+              startEdit(bubble);
+            }}
+            onContextMenu={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              setSelectedBubbleId(bubble.id);
+              onBubbleContextMenu(bubble.id, event.clientX, event.clientY);
+            }}
+          >
+            {editing ? (
+              <textarea
+                className="sidebar-bubble-textarea"
+                value={draftText}
+                autoFocus
+                rows={1}
+                onChange={(event) => setDraftText(event.target.value)}
+                onBlur={() => commitEdit(bubble.id)}
+                onKeyDown={(event) => onEditKeyDown(bubble.id, event)}
+                onPointerDown={(event) => {
+                  escapeRestoreTextRef.current = draftText;
+                  event.stopPropagation();
+                }}
+              />
+            ) : (
+              <BubbleBody
+                text={bubble.text}
+                uiScale={uiScale}
+                width={layout.box.width}
+                onMeasure={(height) => remeasureBubble(bubble.id, height)}
+                onPointerDown={(event) => beginMove(bubble, event)}
+              />
+            )}
+            {canEditDocument ? (
+              <div
+                className="sidebar-bubble-resize-handle"
+                aria-hidden
+                onPointerDown={(event) => beginResize(bubble, event)}
+                onMouseDown={(event) => beginResizeFromMouse(bubble, event)}
+              />
+            ) : null}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function BubbleBody({
+  text,
+  uiScale,
+  width,
+  onMeasure,
+  onPointerDown,
+}: {
+  text: string;
+  uiScale: number;
+  width: number;
+  onMeasure: (height: number) => void;
+  onPointerDown: (event: ReactPointerEvent<HTMLDivElement>) => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (el == null) return;
+    onMeasure(el.offsetHeight);
+  }, [onMeasure, text, uiScale, width]);
+
+  return (
+    <div
+      ref={ref}
+      className="sidebar-bubble-body"
+      onPointerDown={onPointerDown}
+    >
+      {text}
+    </div>
+  );
+}
