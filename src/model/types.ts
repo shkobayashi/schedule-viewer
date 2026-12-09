@@ -22,7 +22,7 @@ export type HierarchyRowKind = "top" | "middle" | "taskParent";
 
 export type ScheduleId = string;
 
-export const SCHEDULE_SCHEMA_VERSION = 8;
+export const SCHEDULE_SCHEMA_VERSION = 9;
 
 /** マイルストン帯の行。タスクのカテゴリ・グループとは別。 */
 export type MilestoneGroup = {
@@ -99,6 +99,24 @@ export type TaskConnection = {
   label: string;
 };
 
+export type BubbleAnchor = "n" | "ne" | "e" | "se" | "s" | "sw" | "w" | "nw";
+
+export type SpeechBubbleTarget = {
+  kind: "row";
+  id: ScheduleId;
+};
+
+/** 行に付く吹き出し（表示は別 PR）。 */
+export type SpeechBubble = {
+  id: ScheduleId;
+  target: SpeechBubbleTarget;
+  anchor: BubbleAnchor;
+  dx: number;
+  dy: number;
+  width: number;
+  text: string;
+};
+
 export type ScheduleDocument = {
   schemaVersion: typeof SCHEDULE_SCHEMA_VERSION;
   title: string;
@@ -106,6 +124,8 @@ export type ScheduleDocument = {
   milestones: Milestone[];
   /** 1件以上あるときだけ JSON に含める。 */
   connections?: TaskConnection[];
+  /** 1件以上あるときだけ JSON に含める。 */
+  bubbles?: SpeechBubble[];
   categories: Category[];
   levels?: ScheduleLevelDef[];
   outline?: OutlineRoot;

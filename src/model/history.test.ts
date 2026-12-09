@@ -132,6 +132,26 @@ describe("document history", () => {
     expect(unchanged).toBeNull();
   });
 
+  it("undo and redo include bubbles on the snapshot", () => {
+    const bubble = {
+      id: "e1000001-0000-4000-8000-000000000001",
+      target: { kind: "row" as const, id: "00000000-0000-4000-8000-000000000001" },
+      anchor: "n" as const,
+      dx: 0,
+      dy: 0,
+      width: 80,
+      text: "メモ",
+    };
+    const current = { ...snapshot("Alpha"), bubbles: undefined };
+    const next = { ...snapshot("Alpha"), bubbles: [bubble] };
+    const pushed = pushDocumentHistory(createDocumentHistory(), current, next);
+    expect(pushed?.applied?.bubbles).toEqual([bubble]);
+    const undone = undoDocumentHistory(pushed!.history, pushed!.applied!);
+    expect(undone?.snapshot.bubbles).toBeUndefined();
+    const redone = redoDocumentHistory(undone!.history, undone!.snapshot);
+    expect(redone?.snapshot.bubbles).toEqual([bubble]);
+  });
+
   it("clears the redo stack after a new edit", () => {
     const pushed = pushDocumentHistory(
       createDocumentHistory(),

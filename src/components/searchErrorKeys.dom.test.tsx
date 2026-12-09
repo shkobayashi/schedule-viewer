@@ -1208,7 +1208,7 @@ describe("error display", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "壊れたファイルを開く" }));
     expect(screen.getByRole("dialog", { name: "スケジュールを読み込めません" })).toHaveTextContent(
-      "schemaVersion 2（担当者名 assignee）は読み込めません。assigneeId と confidence を使う schemaVersion 8 に更新してください。",
+      "schemaVersion 2（担当者名 assignee）は読み込めません。assigneeId と confidence を使う schemaVersion 9 に更新してください。",
     );
     expect(screen.getAllByRole("heading", { name: "回帰確認" }).length).toBeGreaterThan(0);
     expect(rowLabels()).toContain("設計");

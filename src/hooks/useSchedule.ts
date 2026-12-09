@@ -18,6 +18,11 @@ import {
   tryAddConnection,
   tryUpdateConnectionLabel,
 } from "../model/connections";
+import {
+  collectDisappearingRowIdsForCategory,
+  collectDisappearingRowIdsForOutlineBranch,
+  removeBubblesForDeletedRows,
+} from "../model/bubbles";
 import { type DocumentSnapshot } from "../model/history";
 import {
   collectTasksFromDocument,
@@ -1512,16 +1517,32 @@ export function useSchedule(
     const { kind, id } = deletingHierarchy;
     setDeletingHierarchy(null);
     if (kind === "outline") {
-      commitDocument((doc) => {
-        if (doc.outline == null) return doc;
-        return { ...doc, outline: removeOutlineBranch(doc.outline, id) };
+      commitDocument((current) => {
+        if (current.outline == null) return current;
+        const deleted = collectDisappearingRowIdsForOutlineBranch(current.outline, id);
+        return {
+          ...current,
+          outline: removeOutlineBranch(current.outline, id),
+          bubbles: removeBubblesForDeletedRows(current.bubbles, deleted),
+        };
       });
       return;
     }
-    commitCategories((prev) =>
-      kind === "category" ? removeCategory(prev, id) : removeGroup(prev, id),
-    );
-  }, [commitCategories, commitDocument, deletingHierarchy]);
+    commitDocument((current) => {
+      const deleted =
+        kind === "category"
+          ? collectDisappearingRowIdsForCategory(current.categories, id)
+          : new Set<ScheduleId>([id]);
+      return {
+        ...current,
+        categories:
+          kind === "category"
+            ? removeCategory(current.categories, id)
+            : removeGroup(current.categories, id),
+        bubbles: removeBubblesForDeletedRows(current.bubbles, deleted),
+      };
+    });
+  }, [commitDocument, deletingHierarchy]);
 
   const editingHierarchyTarget = useMemo(
     () => findHierarchyTarget(categories, outline, levels, editingHierarchy),
@@ -2208,6 +2229,7 @@ export function useSchedule(
             current.connections,
             deleted,
           ),
+          bubbles: removeBubblesForDeletedRows(current.bubbles, deleted),
         }));
       } else {
         commitDocument((current) => ({
@@ -2217,6 +2239,7 @@ export function useSchedule(
             current.connections,
             deleted,
           ),
+          bubbles: removeBubblesForDeletedRows(current.bubbles, deleted),
         }));
       }
       setTaskSelection((current) =>
@@ -2246,6 +2269,7 @@ export function useSchedule(
               current.connections,
               deleted,
             ),
+            bubbles: removeBubblesForDeletedRows(current.bubbles, deleted),
           };
         });
       } else {
@@ -2261,6 +2285,7 @@ export function useSchedule(
               current.connections,
               deleted,
             ),
+            bubbles: removeBubblesForDeletedRows(current.bubbles, deleted),
           };
         });
       }

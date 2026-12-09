@@ -1,4 +1,5 @@
 import { cloneOutlineRoot } from "./hierarchy";
+import { cloneBubbles } from "./bubbles";
 import { cloneConnections } from "./connections";
 import { cloneCategories } from "./tasks";
 import type {
@@ -7,6 +8,7 @@ import type {
   MilestoneGroup,
   OutlineRoot,
   ScheduleLevelDef,
+  SpeechBubble,
   TaskConnection,
 } from "./types";
 
@@ -16,6 +18,7 @@ export type DocumentSnapshot = {
   milestoneGroups: MilestoneGroup[];
   milestones: Milestone[];
   connections?: TaskConnection[];
+  bubbles?: SpeechBubble[];
   levels?: ScheduleLevelDef[];
   outline?: OutlineRoot;
 };
@@ -27,6 +30,7 @@ export function cloneSnapshot(snapshot: DocumentSnapshot): DocumentSnapshot {
     milestoneGroups: snapshot.milestoneGroups.map((group) => ({ ...group })),
     milestones: snapshot.milestones.map((milestone) => ({ ...milestone })),
     connections: cloneConnections(snapshot.connections),
+    bubbles: cloneBubbles(snapshot.bubbles),
     levels: snapshot.levels?.map((level) => ({ ...level })),
     outline:
       snapshot.outline != null ? cloneOutlineRoot(snapshot.outline) : undefined,

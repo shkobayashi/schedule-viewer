@@ -1,5 +1,9 @@
 import { assigneeIdsEqual, taskAssigneeIds } from "./assigneeIds";
 import {
+  appendBubbleBaselineClassification,
+  mergeBaselineBubbles,
+} from "./baselineDiffsBubbles";
+import {
   appendConnectionBaselineClassification,
   mergeBaselineConnections,
 } from "./baselineDiffsConnections";
@@ -375,6 +379,7 @@ function buildClassificationLines(
   }
 
   appendConnectionBaselineClassification(lines, baseline, screen, file);
+  appendBubbleBaselineClassification(lines, baseline, screen, file);
 
   return lines;
 }
@@ -1213,5 +1218,6 @@ export function buildNonConflictingMergedDocument(
     milestones,
     categories,
     connections: mergeBaselineConnections(baseline, screen, file),
+    bubbles: mergeBaselineBubbles(baseline, screen, file),
   };
 }

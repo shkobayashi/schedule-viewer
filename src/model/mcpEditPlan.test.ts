@@ -119,7 +119,7 @@ function baseCategories(): Category[] {
 
 function documentFromCategories(categories: Category[]): ScheduleDocument {
   return {
-    schemaVersion: 8,
+    schemaVersion: SCHEDULE_SCHEMA_VERSION,
     title: "計画",
     milestones: [],
     milestoneGroups: [],
@@ -328,7 +328,7 @@ describe("applyMcpEditPlanOps", () => {
     const tanaka = "b1000001-0000-4000-8000-000000000001";
     const heading = "c2000001-0000-4000-8000-000000000001";
     const doc: ScheduleDocument = {
-      schemaVersion: 8,
+      schemaVersion: SCHEDULE_SCHEMA_VERSION,
       title: "outline",
       milestones: [],
       milestoneGroups: [],
@@ -423,7 +423,7 @@ describe("applyMcpEditPlanOps", () => {
     const tanaka = "b1000001-0000-4000-8000-000000000001";
     const heading = "c2000001-0000-4000-8000-000000000001";
     const doc: ScheduleDocument = {
-      schemaVersion: 8,
+      schemaVersion: SCHEDULE_SCHEMA_VERSION,
       title: "outline",
       milestones: [],
       milestoneGroups: [],
@@ -496,7 +496,7 @@ describe("applyMcpEditPlanOps", () => {
   it("setTaskDates updates outline task when levels argument is undefined", () => {
     const taskId = "b1000001-0000-4000-8000-000000000002";
     const doc: ScheduleDocument = {
-      schemaVersion: 8,
+      schemaVersion: SCHEDULE_SCHEMA_VERSION,
       title: "playground",
       milestones: [],
       milestoneGroups: [],
@@ -652,6 +652,120 @@ describe("applyMcpEditPlanOps", () => {
       visibleRows,
     );
     expect(result.ok).toBe(true);
+  });
+
+  it("deleteCategory removes bubbles on empty groups inside the category", () => {
+    const emptyCat = "c1000001-0000-4000-8000-000000000099";
+    const emptyGroup = "d1000001-0000-4000-8000-000000000099";
+    const bubbleId = "e1000001-0000-4000-8000-000000000099";
+    const doc: ScheduleDocument = {
+      ...documentFromCategories([
+        ...baseCategories(),
+        {
+          id: emptyCat,
+          name: "空",
+          groups: [{ id: emptyGroup, name: "空G", tasks: [] }],
+        },
+      ]),
+      bubbles: [
+        {
+          id: bubbleId,
+          target: { kind: "row" as const, id: emptyGroup },
+          anchor: "n" as const,
+          dx: 0,
+          dy: 0,
+          width: 80,
+          text: "メモ",
+        },
+      ],
+    };
+    const result = applyMcpEditPlanOps(
+      doc,
+      [{ type: "deleteCategory", categoryId: emptyCat }],
+      visibleRows,
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.document.bubbles).toBeUndefined();
+    expect(result.document.categories.some((c) => c.id === emptyCat)).toBe(false);
+  });
+
+  it("deleteOutlineHeading removes bubbles on nested child headings", () => {
+    const parent = "b1000001-0000-4000-8000-000000000001";
+    const child = "b1000001-0000-4000-8000-000000000002";
+    const sibling = "b1000001-0000-4000-8000-000000000003";
+    const siblingChild = "b1000001-0000-4000-8000-000000000004";
+    const bubbleId = "e1000001-0000-4000-8000-000000000098";
+    const doc: ScheduleDocument = {
+      schemaVersion: SCHEDULE_SCHEMA_VERSION,
+      title: "t",
+      milestoneGroups: [],
+      milestones: [],
+      categories: [],
+      levels: [
+        { name: "事業", meaning: "a" },
+        { name: "工程", meaning: "b" },
+        { name: "タスク", meaning: "c" },
+      ],
+      outline: [
+        {
+          id: parent,
+          name: "親",
+          children: [{ id: child, name: "子", children: [] }],
+        },
+        {
+          id: sibling,
+          name: "兄弟",
+          children: [{ id: siblingChild, name: "下", children: [] }],
+        },
+      ],
+      bubbles: [
+        {
+          id: bubbleId,
+          target: { kind: "row" as const, id: child },
+          anchor: "n" as const,
+          dx: 0,
+          dy: 0,
+          width: 80,
+          text: "メモ",
+        },
+      ],
+    };
+    const result = applyMcpEditPlanOps(
+      doc,
+      [{ type: "deleteOutlineHeading", branchId: parent }],
+      [],
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.document.bubbles).toBeUndefined();
+    expect(result.document.outline?.some((node) => node.id === parent)).toBe(false);
+  });
+
+  it("deleteTask strips bubbles on the deleted row", () => {
+    const bubbleId = "e1000001-0000-4000-8000-000000000001";
+    const doc = {
+      ...documentFromCategories(baseCategories()),
+      bubbles: [
+        {
+          id: bubbleId,
+          target: { kind: "row" as const, id: TASK_A },
+          anchor: "n" as const,
+          dx: 0,
+          dy: 0,
+          width: 80,
+          text: "メモ",
+        },
+      ],
+    };
+    const result = applyMcpEditPlanOps(
+      doc,
+      [{ type: "deleteTask", taskId: TASK_A }],
+      visibleRows,
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.document.bubbles).toBeUndefined();
   });
 
   it("deleteTask removes playground outline task when categories are empty", () => {

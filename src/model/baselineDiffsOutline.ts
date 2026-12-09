@@ -1,4 +1,5 @@
 import { assigneeIdsEqual, normalizeTaskAssignees, taskAssigneeIds } from "./assigneeIds";
+import { mergeBaselineBubbles } from "./baselineDiffsBubbles";
 import { mergeBaselineConnections } from "./baselineDiffsConnections";
 import {
   documentHasLevels,
@@ -216,6 +217,7 @@ export function buildOutlineNonConflictingMergedDocument(
     milestoneGroups,
     milestones,
     connections: mergeBaselineConnections(baseline, screen, file),
+    bubbles: mergeBaselineBubbles(baseline, screen, file),
   };
 }
 

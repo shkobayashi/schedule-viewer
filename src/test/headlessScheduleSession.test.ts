@@ -9,6 +9,7 @@ import {
   type HeadlessStep,
   type HeadlessStepResult,
 } from "./headlessScheduleSession";
+import { documentToJsonString } from "../model/serialize";
 import type { ScheduleDocument, Task } from "../model/types";
 
 const TASK_A = "e1000001-0000-4000-8000-000000000001";
@@ -190,6 +191,32 @@ describe("headlessScheduleSession", () => {
       expect.objectContaining({ id: MILESTONE }),
     ]);
     expect(restored.dirty).toBe(false);
+  });
+
+  it("deletes an empty category and drops a bubble on its empty group", async () => {
+    const bubbleId = "f1000001-0000-4000-8000-000000000099";
+    const emptyGroup = "d1000001-0000-4000-8000-000000000003";
+    const base = JSON.parse(fixtureScheduleJson()) as ScheduleDocument;
+    const withBubble: ScheduleDocument = {
+      ...base,
+      bubbles: [
+        {
+          id: bubbleId,
+          target: { kind: "row", id: emptyGroup },
+          anchor: "n",
+          dx: 0,
+          dy: 0,
+          width: 80,
+          text: "メモ",
+        },
+      ],
+    };
+    const session = openHeadlessSchedule(documentToJsonString(withBubble));
+    const deletedCategory = await run(session, [
+      { tool: "edit_plan", ops: [{ type: "deleteCategory", categoryId: CAT_EMPTY }] },
+    ]);
+    const afterCategory = JSON.parse(deletedCategory.screenJson) as ScheduleDocument;
+    expect(afterCategory.bubbles).toBeUndefined();
   });
 
   it("deletes an empty category and an empty group, then undo restores both", async () => {
