@@ -73,6 +73,8 @@ function handlers(): ContextMenuItemHandlers {
     clearLineage: vi.fn(),
     showLineage: vi.fn(),
     startConnectionLink: vi.fn(),
+    createSpeechBubbleForRow: vi.fn(),
+    deleteSpeechBubble: vi.fn(),
   };
 }
 
@@ -142,6 +144,7 @@ describe("buildContextMenuItems", () => {
       OPERATION_ID.duplicateTask,
       OPERATION_ID.toggleTaskConfidence,
       OPERATION_ID.note,
+      OPERATION_ID.addSpeechBubble,
       OPERATION_ID.toggleLineage,
       OPERATION_ID.addConnection,
       OPERATION_ID.deleteTask,
@@ -288,6 +291,7 @@ describe("buildContextMenuItems", () => {
       OPERATION_ID.renameHierarchy,
       OPERATION_ID.addCategoryBelow,
       OPERATION_ID.addGroupToCategory,
+      OPERATION_ID.addSpeechBubble,
     ]);
     expect(labelOf(items, OPERATION_ID.addCategoryBelow)).toBe(
       "下にカテゴリを追加",
@@ -348,6 +352,7 @@ describe("buildContextMenuItems", () => {
     expect(itemIds(items)).toEqual([
       OPERATION_ID.renameHierarchy,
       OPERATION_ID.addGroupBelow,
+      OPERATION_ID.addSpeechBubble,
     ]);
     expect(labelOf(items, OPERATION_ID.renameHierarchy)).toBe("名前を変更");
     expect(labelOf(items, OPERATION_ID.addGroupBelow)).toBe("下にグループを追加");
@@ -414,6 +419,7 @@ describe("buildContextMenuItems", () => {
       OPERATION_ID.renameHierarchy,
       OPERATION_ID.addOutlineSibling,
       OPERATION_ID.addOutlineChild,
+      OPERATION_ID.addSpeechBubble,
     ]);
     expect(labelOf(items, OPERATION_ID.addOutlineSibling)).toBe("下に事業を追加");
     expect(labelOf(items, OPERATION_ID.addOutlineChild)).toBe("工程を追加");

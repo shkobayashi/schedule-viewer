@@ -1,0 +1,194 @@
+import type { StickyDraw } from "./stickyRows";
+import type { BubbleAnchor, ScheduleId, SpeechBubble, VisibleRow } from "./types";
+
+const ANCHOR_FRACTION: Record<BubbleAnchor, readonly [number, number]> = {
+  n: [0.5, 0],
+  ne: [1, 0],
+  e: [1, 0.5],
+  se: [1, 1],
+  s: [0.5, 1],
+  sw: [0, 1],
+  w: [0, 0.5],
+  nw: [0, 0],
+};
+
+export function bubbleAnchorFraction(anchor: BubbleAnchor): readonly [number, number] {
+  return ANCHOR_FRACTION[anchor];
+}
+
+export function visibleRowId(row: VisibleRow): ScheduleId {
+  if (row.type === "task") return row.task.id;
+  return row.id;
+}
+
+export function rowIndexForBubbleTarget(
+  rows: readonly VisibleRow[],
+  rowId: ScheduleId,
+): number | null {
+  for (let index = 0; index < rows.length; index += 1) {
+    if (visibleRowId(rows[index]!) === rowId) return index;
+  }
+  return null;
+}
+
+export function stickyDrawForRowIndex(
+  draws: readonly StickyDraw[],
+  rowIndex: number,
+): StickyDraw | null {
+  for (const draw of draws) {
+    if (draw.index === rowIndex) return draw;
+  }
+  return null;
+}
+
+export type BubbleRowViewportPlacement = {
+  rowViewportTop: number;
+};
+
+/** 行が吹き出し対象として見えるか。見えないときは null。 */
+export function bubbleRowViewportPlacement(params: {
+  rows: readonly VisibleRow[];
+  rowIndex: number;
+  scrollY: number;
+  viewportHeight: number;
+  rowHeight: number;
+  hiddenIndexes: readonly number[];
+  stickyDraws: readonly StickyDraw[];
+}): BubbleRowViewportPlacement | null {
+  const {
+    rows,
+    rowIndex,
+    scrollY,
+    viewportHeight,
+    rowHeight,
+    hiddenIndexes,
+    stickyDraws,
+  } = params;
+  const row = rows[rowIndex];
+  if (row == null) return null;
+
+  const sticky = stickyDrawForRowIndex(stickyDraws, rowIndex);
+  if (sticky != null) {
+    return { rowViewportTop: sticky.top };
+  }
+
+  if (hiddenIndexes.includes(rowIndex)) return null;
+
+  const margin = rowHeight;
+  const minY = scrollY - margin;
+  const maxY = scrollY + viewportHeight + margin;
+  if (row.y + rowHeight < minY || row.y > maxY) return null;
+
+  return { rowViewportTop: row.y - scrollY };
+}
+
+export function bubbleAnchorPointInViewport(params: {
+  rowViewportTop: number;
+  rowHeight: number;
+  sidebarWidth: number;
+  anchor: BubbleAnchor;
+}): { x: number; y: number } {
+  const [fracX, fracY] = bubbleAnchorFraction(params.anchor);
+  return {
+    x: fracX * params.sidebarWidth,
+    y: params.rowViewportTop + fracY * params.rowHeight,
+  };
+}
+
+export function pointerDeltaToUnscaled(delta: number, scale: number): number {
+  return delta / scale;
+}
+
+export type BubbleBoxRect = {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+};
+
+export function bubbleBoxInViewport(params: {
+  anchorPoint: { x: number; y: number };
+  dx: number;
+  dy: number;
+  width: number;
+  scale: number;
+  height: number;
+}): BubbleBoxRect {
+  const width = params.width * params.scale;
+  return {
+    left: params.anchorPoint.x + params.dx * params.scale,
+    top: params.anchorPoint.y + params.dy * params.scale,
+    width,
+    height: params.height,
+  };
+}
+
+export function nearestPointOnRectToPoint(
+  rect: BubbleBoxRect,
+  point: { x: number; y: number },
+): { x: number; y: number } {
+  const right = rect.left + rect.width;
+  const bottom = rect.top + rect.height;
+  const x = Math.min(Math.max(point.x, rect.left), right);
+  const y = Math.min(Math.max(point.y, rect.top), bottom);
+  return { x, y };
+}
+
+export type SidebarBubblePaintLayout = {
+  bubble: SpeechBubble;
+  box: BubbleBoxRect;
+  anchorPoint: { x: number; y: number };
+  tailEnd: { x: number; y: number };
+};
+
+export function layoutSidebarBubblePaint(params: {
+  bubble: SpeechBubble;
+  rows: readonly VisibleRow[];
+  scrollY: number;
+  viewportHeight: number;
+  rowHeight: number;
+  hiddenIndexes: readonly number[];
+  stickyDraws: readonly StickyDraw[];
+  sidebarWidth: number;
+  scale: number;
+  measuredHeight: number;
+}): SidebarBubblePaintLayout | null {
+  const rowIndex = rowIndexForBubbleTarget(params.rows, params.bubble.target.id);
+  if (rowIndex == null) return null;
+
+  const placement = bubbleRowViewportPlacement({
+    rows: params.rows,
+    rowIndex,
+    scrollY: params.scrollY,
+    viewportHeight: params.viewportHeight,
+    rowHeight: params.rowHeight,
+    hiddenIndexes: params.hiddenIndexes,
+    stickyDraws: params.stickyDraws,
+  });
+  if (placement == null) return null;
+
+  const anchorPoint = bubbleAnchorPointInViewport({
+    rowViewportTop: placement.rowViewportTop,
+    rowHeight: params.rowHeight,
+    sidebarWidth: params.sidebarWidth,
+    anchor: params.bubble.anchor,
+  });
+
+  const box = bubbleBoxInViewport({
+    anchorPoint,
+    dx: params.bubble.dx,
+    dy: params.bubble.dy,
+    width: params.bubble.width,
+    scale: params.scale,
+    height: params.measuredHeight,
+  });
+
+  const tailEnd = nearestPointOnRectToPoint(box, anchorPoint);
+
+  return {
+    bubble: params.bubble,
+    box,
+    anchorPoint,
+    tailEnd,
+  };
+}

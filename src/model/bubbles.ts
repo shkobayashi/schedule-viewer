@@ -213,6 +213,49 @@ export function bubblesEqual(a: SpeechBubble, b: SpeechBubble): boolean {
   );
 }
 
+export function speechBubblesOrEmpty(
+  bubbles: readonly SpeechBubble[] | undefined,
+): SpeechBubble[] {
+  return bubbles != null ? [...bubbles] : [];
+}
+
+export function moveSpeechBubbleToEnd(
+  bubbles: readonly SpeechBubble[],
+  bubbleId: ScheduleId,
+): SpeechBubble[] {
+  const index = bubbles.findIndex((bubble) => bubble.id === bubbleId);
+  if (index < 0 || index === bubbles.length - 1) return [...bubbles];
+  const item = bubbles[index]!;
+  return [...bubbles.slice(0, index), ...bubbles.slice(index + 1), item];
+}
+
+export function replaceSpeechBubble(
+  bubbles: readonly SpeechBubble[],
+  bubbleId: ScheduleId,
+  patch: Partial<Pick<SpeechBubble, "dx" | "dy" | "width" | "text">>,
+): SpeechBubble[] | undefined {
+  let changed = false;
+  const next = bubbles.map((bubble) => {
+    if (bubble.id !== bubbleId) return bubble;
+    const updated = {
+      ...bubble,
+      ...patch,
+    };
+    if (!bubblesEqual(bubble, updated)) changed = true;
+    return updated;
+  });
+  return changed ? next : undefined;
+}
+
+export function removeSpeechBubble(
+  bubbles: readonly SpeechBubble[] | undefined,
+  bubbleId: ScheduleId,
+): SpeechBubble[] | undefined {
+  if (bubbles == null || bubbles.length === 0) return undefined;
+  const next = bubbles.filter((bubble) => bubble.id !== bubbleId);
+  return next.length > 0 ? next : undefined;
+}
+
 export function rowNameMap(doc: ScheduleDocument): Map<ScheduleId, string> {
   const map = new Map<ScheduleId, string>();
   if (doc.outline != null && doc.outline.length > 0) {

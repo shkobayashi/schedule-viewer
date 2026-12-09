@@ -13,6 +13,7 @@ export const OPERATION_FORMAL_LINK: Partial<Record<OperationId, FormalKey>> = {
   [OPERATION_ID.editMilestone]: "editTask",
   [OPERATION_ID.deleteMilestone]: "deleteTask",
   [OPERATION_ID.deleteHierarchy]: "deleteTask",
+  [OPERATION_ID.deleteSpeechBubble]: "deleteTask",
 };
 
 /** 右クリック専用の固定ラベル（`docs/operation-entries.md` の「右クリック」列）。 */
@@ -28,6 +29,8 @@ export const CONTEXT_MENU_FIXED_LABEL: Partial<Record<OperationId, string>> = {
   [OPERATION_ID.unlinkPredecessor]: "線を外す",
   [OPERATION_ID.unlinkConnection]: "繋がりを外す",
   [OPERATION_ID.addConnection]: "繋がり",
+  [OPERATION_ID.addSpeechBubble]: "吹き出しを追加",
+  [OPERATION_ID.deleteSpeechBubble]: "削除",
 };
 
 export type ContextMenuLabelContext = {

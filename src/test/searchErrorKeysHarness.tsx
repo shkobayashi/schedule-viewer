@@ -513,6 +513,8 @@ export const SearchErrorKeysChrome = forwardRef<
       setLineageIncludesConnections(false);
     },
     startConnectionLink: noop,
+    createSpeechBubbleForRow: noop,
+    deleteSpeechBubble: noop,
   };
   const menuItems =
     menu == null

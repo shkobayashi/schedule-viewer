@@ -21,7 +21,11 @@ import {
 import {
   collectDisappearingRowIdsForCategory,
   collectDisappearingRowIdsForOutlineBranch,
+  moveSpeechBubbleToEnd,
   removeBubblesForDeletedRows,
+  removeSpeechBubble,
+  replaceSpeechBubble,
+  speechBubblesOrEmpty,
 } from "../model/bubbles";
 import { type DocumentSnapshot } from "../model/history";
 import {
@@ -173,6 +177,7 @@ import {
   type OutlineRoot,
   type ScheduleId,
   type ScheduleLevelDef,
+  type SpeechBubble,
   type Task,
   type TaskConnection,
   type TaskTodoItem,
@@ -329,6 +334,9 @@ export function useSchedule(
   const [connections, setConnections] = useState<
     TaskConnection[] | undefined
   >(() => documentRef.current.connections);
+  const [bubbles, setBubbles] = useState<SpeechBubble[] | undefined>(
+    () => documentRef.current.bubbles,
+  );
   const [editingMilestoneId, setEditingMilestoneId] = useState<ScheduleId | null>(
     null,
   );
@@ -545,6 +553,7 @@ export function useSchedule(
     setLevels,
     setOutline,
     setConnections,
+    setBubbles,
     setHiddenMilestoneGroupIds,
     setHiddenMilestoneIds,
     setTaskSelection,
@@ -2218,6 +2227,90 @@ export function useSchedule(
     [commitDocument],
   );
 
+  const createSpeechBubbleForRow = useCallback(
+    (rowId: ScheduleId) => {
+      commitDocument((doc) => {
+        const taken = collectScheduleIds(
+          doc.categories,
+          doc.milestoneGroups,
+          doc.milestones,
+        );
+        for (const existing of doc.bubbles ?? []) taken.add(existing.id);
+        const bubble: SpeechBubble = {
+          id: uniqueScheduleId(taken),
+          target: { kind: "row", id: rowId },
+          anchor: "e",
+          dx: 48,
+          dy: -40,
+          width: 160,
+          text: "吹き出し",
+        };
+        const list = speechBubblesOrEmpty(doc.bubbles);
+        return { ...doc, bubbles: [...list, bubble] };
+      });
+    },
+    [commitDocument],
+  );
+
+  const commitSpeechBubbleText = useCallback(
+    (bubbleId: ScheduleId, text: string) => {
+      commitDocument((doc) => {
+        const list = speechBubblesOrEmpty(doc.bubbles);
+        const next = replaceSpeechBubble(list, bubbleId, { text });
+        if (next == null) return doc;
+        return { ...doc, bubbles: next };
+      });
+    },
+    [commitDocument],
+  );
+
+  const commitSpeechBubbleMove = useCallback(
+    (
+      bubbleId: ScheduleId,
+      dx: number,
+      dy: number,
+      touchOrder: boolean,
+    ) => {
+      commitDocument((doc) => {
+        const list = speechBubblesOrEmpty(doc.bubbles);
+        const bubble = list.find((item) => item.id === bubbleId);
+        if (bubble == null) return doc;
+        const alreadyLast = list[list.length - 1]?.id === bubbleId;
+        const sameGeometry = bubble.dx === dx && bubble.dy === dy;
+        if (sameGeometry && (!touchOrder || alreadyLast)) return doc;
+        let next =
+          replaceSpeechBubble(list, bubbleId, { dx, dy }) ?? [...list];
+        if (touchOrder && !alreadyLast) {
+          next = moveSpeechBubbleToEnd(next, bubbleId);
+        }
+        return { ...doc, bubbles: next };
+      });
+    },
+    [commitDocument],
+  );
+
+  const commitSpeechBubbleWidth = useCallback(
+    (bubbleId: ScheduleId, width: number) => {
+      commitDocument((doc) => {
+        const list = speechBubblesOrEmpty(doc.bubbles);
+        let next = replaceSpeechBubble(list, bubbleId, { width }) ?? list;
+        next = moveSpeechBubbleToEnd(next, bubbleId);
+        return { ...doc, bubbles: next };
+      });
+    },
+    [commitDocument],
+  );
+
+  const deleteSpeechBubble = useCallback(
+    (bubbleId: ScheduleId) => {
+      commitDocument((doc) => ({
+        ...doc,
+        bubbles: removeSpeechBubble(doc.bubbles, bubbleId),
+      }));
+    },
+    [commitDocument],
+  );
+
   const deleteTask = useCallback(
     (taskId: ScheduleId) => {
       const deleted = new Set<ScheduleId>([taskId]);
@@ -2468,6 +2561,12 @@ export function useSchedule(
     levels,
     outline,
     connections,
+    bubbles,
+    createSpeechBubbleForRow,
+    commitSpeechBubbleText,
+    commitSpeechBubbleMove,
+    commitSpeechBubbleWidth,
+    deleteSpeechBubble,
     hierarchyLayout,
     hierarchyLayoutForMenus,
     hierarchyLevelBanner,
