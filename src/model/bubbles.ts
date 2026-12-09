@@ -213,6 +213,30 @@ export function bubblesEqual(a: SpeechBubble, b: SpeechBubble): boolean {
   );
 }
 
+export const SPEECH_BUBBLE_DEFAULT_WIDTH = 160;
+/** `.sidebar-bubble-resize-handle` の幅（表示倍率を掛けない）。 */
+export const SPEECH_BUBBLE_RESIZE_HANDLE_WIDTH_PX = 8;
+/** `.sidebar-resizer` の幅。吹き出しの右端はこの帯より左に置く。 */
+export const SIDEBAR_COLUMN_RESIZER_WIDTH_PX = 6;
+/** 東辺基準で箱をサイドバー内に収めるとき、列リサイズ帯との余白（表示倍率を掛けない）。 */
+export const SPEECH_BUBBLE_DEFAULT_INSIDE_SIDEBAR_MARGIN_PX = 0;
+export const SPEECH_BUBBLE_DEFAULT_DY = -40;
+export const SPEECH_BUBBLE_DEFAULT_ANCHOR = "e" as const;
+export const SPEECH_BUBBLE_DEFAULT_TEXT = "吹き出し";
+
+/** 表示倍率の下限。`uiScale.ts` の `UI_SCALE_MIN` と同値（Tauri 依存を skill バンドルに入れない）。 */
+const SPEECH_BUBBLE_LAYOUT_UI_SCALE_MIN = 0.5;
+
+/** 東辺アンカーで、矩形全体（幅の握り含む）が列リサイズ帯の左に収まる初期 dx。 */
+export function speechBubbleDefaultDxForEastAnchorInsideSidebar(
+  width: number = SPEECH_BUBBLE_DEFAULT_WIDTH,
+  columnResizerWidth: number = SIDEBAR_COLUMN_RESIZER_WIDTH_PX,
+  margin: number = SPEECH_BUBBLE_DEFAULT_INSIDE_SIDEBAR_MARGIN_PX,
+): number {
+  // 列リサイズ帯は表示倍率を掛けない固定幅のため、下限の表示倍率でも右端が収まる dx にする。
+  return -(width + columnResizerWidth / SPEECH_BUBBLE_LAYOUT_UI_SCALE_MIN + margin);
+}
+
 export function speechBubblesOrEmpty(
   bubbles: readonly SpeechBubble[] | undefined,
 ): SpeechBubble[] {
