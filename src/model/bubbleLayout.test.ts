@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  speechBubbleDxForExtendRight,
-  SPEECH_BUBBLE_DEFAULT_EXTEND_RIGHT_PX,
+  SIDEBAR_COLUMN_RESIZER_WIDTH_PX,
+  speechBubbleDefaultDxForEastAnchorInsideSidebar,
   SPEECH_BUBBLE_DEFAULT_WIDTH,
 } from "./bubbles";
 import {
@@ -63,7 +63,7 @@ describe("bubbleLayout", () => {
   it("layoutSidebarBubblePaint_defaultDxKeepsBubbleCenterInsideSidebar", () => {
     const rows = [taskRow("a", 40)];
     const sidebarWidth = 280;
-    const dx = speechBubbleDxForExtendRight(SPEECH_BUBBLE_DEFAULT_WIDTH);
+    const dx = speechBubbleDefaultDxForEastAnchorInsideSidebar();
     const layout = layoutSidebarBubblePaint({
       bubble: {
         id: "b1",
@@ -86,8 +86,9 @@ describe("bubbleLayout", () => {
     });
     expect(layout).not.toBeNull();
     const box = layout!.box;
-    expect(box.left + box.width).toBe(
-      sidebarWidth + SPEECH_BUBBLE_DEFAULT_EXTEND_RIGHT_PX,
+    const boxRight = box.left + box.width;
+    expect(boxRight).toBeLessThanOrEqual(
+      sidebarWidth - SIDEBAR_COLUMN_RESIZER_WIDTH_PX,
     );
     expect(box.left).toBeGreaterThanOrEqual(0);
     const centerX = box.left + box.width / 2;

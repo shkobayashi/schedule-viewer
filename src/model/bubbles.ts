@@ -214,18 +214,23 @@ export function bubblesEqual(a: SpeechBubble, b: SpeechBubble): boolean {
 }
 
 export const SPEECH_BUBBLE_DEFAULT_WIDTH = 160;
-/** 行の右中央（東辺）から吹き出し矩形の右端までの、表示倍率を掛けない余白。 */
-export const SPEECH_BUBBLE_DEFAULT_EXTEND_RIGHT_PX = 48;
+/** `.sidebar-bubble-resize-handle` の幅（表示倍率を掛けない）。 */
+export const SPEECH_BUBBLE_RESIZE_HANDLE_WIDTH_PX = 8;
+/** `.sidebar-resizer` の幅。吹き出しの右端はこの帯より左に置く。 */
+export const SIDEBAR_COLUMN_RESIZER_WIDTH_PX = 6;
+/** 東辺基準で箱をサイドバー内に収めるとき、列リサイズ帯との余白（表示倍率を掛けない）。 */
+export const SPEECH_BUBBLE_DEFAULT_INSIDE_SIDEBAR_MARGIN_PX = 0;
 export const SPEECH_BUBBLE_DEFAULT_DY = -40;
 export const SPEECH_BUBBLE_DEFAULT_ANCHOR = "e" as const;
 export const SPEECH_BUBBLE_DEFAULT_TEXT = "吹き出し";
 
-/** 東辺アンカーで、矩形の右端が基準点から `extendRight` だけ右にはみ出すときの dx。 */
-export function speechBubbleDxForExtendRight(
-  width: number,
-  extendRight = SPEECH_BUBBLE_DEFAULT_EXTEND_RIGHT_PX,
+/** 東辺アンカーで、矩形全体（幅の握り含む）が列リサイズ帯の左に収まる初期 dx。 */
+export function speechBubbleDefaultDxForEastAnchorInsideSidebar(
+  width: number = SPEECH_BUBBLE_DEFAULT_WIDTH,
+  columnResizerWidth: number = SIDEBAR_COLUMN_RESIZER_WIDTH_PX,
+  margin: number = SPEECH_BUBBLE_DEFAULT_INSIDE_SIDEBAR_MARGIN_PX,
 ): number {
-  return extendRight - width;
+  return -(width + columnResizerWidth + margin);
 }
 
 export function speechBubblesOrEmpty(

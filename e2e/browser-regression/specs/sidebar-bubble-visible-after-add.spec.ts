@@ -22,22 +22,40 @@ async function assertBubbleHitTestable(page: import("playwright/test").Page) {
     if (vr == null || br.width <= 0 || br.height <= 0) {
       return { ok: false, reason: "zero-box" };
     }
+    const fullyInside =
+      br.left >= vr.left &&
+      br.right <= vr.right &&
+      br.top >= vr.top &&
+      br.bottom <= vr.bottom;
+    if (!fullyInside) {
+      return { ok: false, reason: "box-outside-viewport" };
+    }
     const cx = br.left + br.width / 2;
     const cy = br.top + br.height / 2;
-    const inside =
-      cx >= vr.left &&
-      cx <= vr.right &&
-      cy >= vr.top &&
-      cy <= vr.bottom;
-    if (!inside) return { ok: false, reason: "center-outside-viewport" };
     const top = document.elementFromPoint(cx, cy);
     const topIsBubble =
       top === bubbleEl || (top != null && bubbleEl.contains(top));
+    if (!topIsBubble) {
+      return {
+        ok: false,
+        reason: `center-covered-by-${top?.className ?? top?.tagName}`,
+      };
+    }
+    const handle = bubbleEl.querySelector(".sidebar-bubble-resize-handle");
+    if (!(handle instanceof HTMLElement)) {
+      return { ok: false, reason: "resize-handle-missing" };
+    }
+    const hr = handle.getBoundingClientRect();
+    const hx = hr.left + hr.width / 2;
+    const hy = hr.top + hr.height / 2;
+    const gripTop = document.elementFromPoint(hx, hy);
+    const gripIsHandle =
+      gripTop === handle || (gripTop != null && handle.contains(gripTop));
     return {
-      ok: topIsBubble,
-      reason: topIsBubble
+      ok: gripIsHandle,
+      reason: gripIsHandle
         ? "hit"
-        : `covered-by-${top?.className ?? top?.tagName}`,
+        : `grip-covered-by-${gripTop?.className ?? gripTop?.tagName}`,
     };
   });
   expect(hit.ok, JSON.stringify(hit)).toBe(true);

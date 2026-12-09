@@ -304,13 +304,18 @@ export function SidebarBubbles({
     }
   }, [editingBubbleId, list]);
 
-  const prevBubbleCountRef = useRef(list.length);
+  const prevBubbleIdsRef = useRef<ReadonlySet<ScheduleId>>(new Set());
   useEffect(() => {
-    if (list.length > prevBubbleCountRef.current) {
-      const added = list[list.length - 1];
-      if (added != null) setSelectedBubbleId(added.id);
+    const currentIds = new Set(list.map((bubble) => bubble.id));
+    if (currentIds.size > prevBubbleIdsRef.current.size) {
+      for (const bubble of list) {
+        if (!prevBubbleIdsRef.current.has(bubble.id)) {
+          setSelectedBubbleId(bubble.id);
+          break;
+        }
+      }
     }
-    prevBubbleCountRef.current = list.length;
+    prevBubbleIdsRef.current = currentIds;
   }, [list]);
 
   const beginMove = (

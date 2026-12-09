@@ -29,7 +29,7 @@ import {
   SPEECH_BUBBLE_DEFAULT_DY,
   SPEECH_BUBBLE_DEFAULT_TEXT,
   SPEECH_BUBBLE_DEFAULT_WIDTH,
-  speechBubbleDxForExtendRight,
+  speechBubbleDefaultDxForEastAnchorInsideSidebar,
   speechBubblesOrEmpty,
 } from "../model/bubbles";
 import { type DocumentSnapshot } from "../model/history";
@@ -2245,7 +2245,7 @@ export function useSchedule(
           id: uniqueScheduleId(taken),
           target: { kind: "row", id: rowId },
           anchor: SPEECH_BUBBLE_DEFAULT_ANCHOR,
-          dx: speechBubbleDxForExtendRight(SPEECH_BUBBLE_DEFAULT_WIDTH),
+          dx: speechBubbleDefaultDxForEastAnchorInsideSidebar(),
           dy: SPEECH_BUBBLE_DEFAULT_DY,
           width: SPEECH_BUBBLE_DEFAULT_WIDTH,
           text: SPEECH_BUBBLE_DEFAULT_TEXT,
