@@ -3278,7 +3278,7 @@ function validateBubbles(doc) {
     } else if (!rowIds.has(bubble.target.id)) {
       issues.push({
         path: `${base}/target/id`,
-        message: "\u5B58\u5728\u3057\u306A\u3044\u30BF\u30B9\u30AF ID \u3067\u3059"
+        message: "\u5B58\u5728\u3057\u306A\u3044\u884C ID \u3067\u3059"
       });
     }
     if (!Number.isFinite(bubble.dx)) {
