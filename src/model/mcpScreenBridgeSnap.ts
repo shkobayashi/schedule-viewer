@@ -12,6 +12,7 @@ import type {
 } from "./explainOverlay";
 import type { ExplanationViewState } from "./explainView";
 import { buildTaskBarAnchorsForOverlay } from "./explainOverlayLayout";
+import type { StickyDraw } from "./stickyRows";
 import type { McpViewportForReadTools } from "./mcpVisible";
 import type { McpViewForReadToolsInput } from "./screenContext";
 import {
@@ -130,6 +131,12 @@ export function mcpViewFieldsFromBridgeSnap(
 export type McpScreenBridgeOverlayGeometrySnap = McpScreenBridgeViewportSnap & {
   barHeight: number;
   dateToX: (d: Date) => number;
+  bubbles?: readonly SpeechBubble[];
+  sidebarWidth?: number;
+  stickyHiddenIndexes?: readonly number[];
+  stickyDraws?: readonly StickyDraw[];
+  effectiveUiScale?: number;
+  bubbleMeasuredHeights?: ReadonlyMap<ScheduleId, number>;
 };
 
 export function mcpExplanationOverlayBuildFromSnap(
@@ -145,16 +152,22 @@ export function mcpExplanationOverlayBuildFromSnap(
     bodyHeight: snap.bodyHeight,
     chartWidth: snap.chartWidth,
     timelineStart: snap.viewStart,
-    liveAnchors:
-      liveAnchorsFromChart ??
-      buildTaskBarAnchorsForOverlay({
-        visibleRows: snap.visibleRows,
-        scrollY: snap.scrollY,
-        rowHeight: snap.rowHeight,
-        barHeight: snap.barHeight,
-        dateToX: snap.dateToX,
-        pxPerDay: snap.pxPerDay,
-      }),
+      liveAnchors:
+        liveAnchorsFromChart ??
+        buildTaskBarAnchorsForOverlay({
+          visibleRows: snap.visibleRows,
+          scrollY: snap.scrollY,
+          rowHeight: snap.rowHeight,
+          barHeight: snap.barHeight,
+          dateToX: snap.dateToX,
+          pxPerDay: snap.pxPerDay,
+        }),
+    bubbles: snap.bubbles,
+    sidebarWidth: snap.sidebarWidth,
+    stickyHiddenIndexes: snap.stickyHiddenIndexes,
+    stickyDraws: snap.stickyDraws,
+    displayScale: snap.effectiveUiScale,
+    bubbleMeasuredHeights: snap.bubbleMeasuredHeights,
   };
 }
 

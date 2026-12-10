@@ -1291,6 +1291,55 @@ describe("view in MCP read payloads", () => {
     "InCat",
   );
 
+  it("filtered_tasks_keepsTasksWhenExplanationViewActive", () => {
+    const categories = categoryWithTasks([taskInCat]);
+    const payload = buildFilteredTasksPayload({
+      categories,
+      filters,
+      lineageTaskId: null,
+      hiddenMilestoneGroupIds: [],
+      hiddenMilestoneIds: [],
+      milestoneGroups: [],
+      milestones: [],
+      today: "2026-01-15",
+      memberCatalog: null,
+      lineageIds: null,
+      explanationView: {
+        taskIds: new Set([taskInCat.id]),
+        collapseOverride: null,
+        milestoneGroupIds: null,
+        milestoneIds: null,
+      },
+    });
+    expect(payload.view.explanation?.taskIds).toEqual([taskInCat.id]);
+    expect(payload.tasks.map((t) => t.id)).toEqual([taskInCat.id]);
+  });
+
+  it("activeConditions_unchangedWhenEffectiveUiScaleDiffers", () => {
+    const categories = categoryWithTasks([taskInCat]);
+    const baseInput = {
+      categories,
+      filters,
+      lineageTaskId: null,
+      hiddenMilestoneGroupIds: [],
+      hiddenMilestoneIds: [],
+      milestoneGroups: [],
+      milestones: [],
+      today: "2026-01-15",
+      memberCatalog: null,
+      lineageIds: null,
+    };
+    const atScale1 = buildFilteredTasksPayload({
+      ...baseInput,
+      effectiveUiScale: 1,
+    });
+    const atScale2 = buildFilteredTasksPayload({
+      ...baseInput,
+      effectiveUiScale: 2,
+    });
+    expect(atScale2.activeConditions).toEqual(atScale1.activeConditions);
+  });
+
   it("lists collapsed category id and name while filtered_tasks keeps its tasks", () => {
     const categories = categoryWithTasks([taskInCat]);
     const payload = buildFilteredTasksPayload({

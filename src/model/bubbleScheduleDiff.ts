@@ -67,7 +67,7 @@ function bubbleLine(
   names: Map<ScheduleId, string>,
 ): string {
   const rowName = names.get(bubble.target.id) ?? bubble.target.id;
-  return `${rowName} (${bubble.target.id})\ntext: ${bubble.text}`;
+  return `id: ${bubble.id}\n${rowName} (${bubble.target.id})\ntext: ${bubble.text}`;
 }
 
 /** 画面とファイルの bubbles 差分行。行削除による吹き出しの削除は別途。 */

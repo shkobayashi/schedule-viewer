@@ -254,7 +254,7 @@ fn tools_list_result() -> Value {
             },
             {
                 "name": "explain_overlay",
-                "description": "前面ウィンドウの左の一覧とチャート（日付ヘッダー、マイルストン帯、本体）に、説明の半透明と印を重ねます。translucent が true のとき summary、marks、任意の patterns で置き換え、false で消します。patterns は試しの計画の比較用で、文書には残しません。各印の color は任意で、`#rgb` または `#rrggbb` だけです。省略した印は kind の既定の枠のままです。計画のファイル、差分、次回起動の記録には残しません。読み取り 3 ツールの explanationOverlay を見てください。判断の手順は schedule-talk スキルにある。",
+                "description": "前面ウィンドウの左の一覧とチャート（日付ヘッダー、マイルストン帯、本体）に、説明の半透明と印を重ねます。translucent が true のとき summary、marks、任意の patterns で置き換え、false で消します。marks の対象は taskId、date、milestoneId、milestoneGroupId、bubbleId のいずれか一つです。patterns は試しの計画の比較用で、文書には残しません。各印の color は任意で、`#rgb` または `#rrggbb` だけです。省略した印は kind の既定の枠のままです。計画のファイル、差分、次回起動の記録には残しません。読み取り 3 ツールの explanationOverlay を見てください。判断の手順は schedule-talk スキルにある。",
                 "inputSchema": { "type": "object" }
             },
             {

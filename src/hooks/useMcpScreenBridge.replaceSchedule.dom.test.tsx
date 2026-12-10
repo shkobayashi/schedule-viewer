@@ -103,6 +103,7 @@ function baseInput(
       }),
     ),
     explainOverlayLiveAnchorsRef: { current: new Map() },
+    bubbleMeasuredHeightsRef: { current: new Map() },
     mainElement: null,
     ...overrides,
   } as UseMcpScreenBridgeInput;

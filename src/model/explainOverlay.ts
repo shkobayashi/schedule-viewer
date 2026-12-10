@@ -1,5 +1,6 @@
 import { daysBetween, parseDate } from "./dates";
 import { findTaskInDocument } from "./hierarchy";
+import { rowIndexForBubbleTarget } from "./bubbleLayout";
 import {
   findTaskRowInVisible,
   taskHiddenByCollapsedAncestors,
@@ -21,9 +22,11 @@ import {
 import {
   resolveExplanationMilestoneBand,
 } from "./explainView";
+import type { StickyDraw } from "./stickyRows";
 import type {
   Milestone,
   ScheduleId,
+  SpeechBubble,
   VisibleRow,
 } from "./types";
 
@@ -58,6 +61,7 @@ const ALLOWED_MARK_KEYS = new Set([
   "date",
   "milestoneId",
   "milestoneGroupId",
+  "bubbleId",
   "kind",
   "label",
   "number",
@@ -156,6 +160,10 @@ export function parseExplainOverlayRequest(
       const hasDate = item.date !== undefined;
       const hasMilestoneId = item.milestoneId !== undefined;
       const hasMilestoneGroupId = item.milestoneGroupId !== undefined;
+      const hasBubbleId = item.bubbleId !== undefined;
+      if (hasBubbleId && (hasTaskId || hasDate || hasMilestoneId || hasMilestoneGroupId)) {
+        return { ok: false, message: "説明の印に使えない項目があります。" };
+      }
       if (hasMilestoneId && hasMilestoneGroupId) {
         return { ok: false, message: "説明の印に使えない項目があります。" };
       }
@@ -165,7 +173,13 @@ export function parseExplainOverlayRequest(
       if (hasDate && (hasMilestoneId || hasMilestoneGroupId)) {
         return { ok: false, message: "説明の印に使えない項目があります。" };
       }
-      if (!hasTaskId && !hasDate && !hasMilestoneId && !hasMilestoneGroupId) {
+      if (
+        !hasBubbleId &&
+        !hasTaskId &&
+        !hasDate &&
+        !hasMilestoneId &&
+        !hasMilestoneGroupId
+      ) {
         return { ok: false, message: "説明の印に使えない項目があります。" };
       }
       if (hasTaskId && typeof item.taskId !== "string") {
@@ -178,6 +192,9 @@ export function parseExplainOverlayRequest(
         return { ok: false, message: "説明の印に使えない項目があります。" };
       }
       if (hasMilestoneGroupId && typeof item.milestoneGroupId !== "string") {
+        return { ok: false, message: "説明の印に使えない項目があります。" };
+      }
+      if (hasBubbleId && typeof item.bubbleId !== "string") {
         return { ok: false, message: "説明の印に使えない項目があります。" };
       }
       if (item.kind !== "change" && item.kind !== "ask") {
@@ -205,6 +222,7 @@ export function parseExplainOverlayRequest(
       if (hasMilestoneGroupId) {
         mark.milestoneGroupId = item.milestoneGroupId as string;
       }
+      if (hasBubbleId) mark.bubbleId = item.bubbleId as string;
       if (item.number !== undefined) mark.number = item.number;
       if (item.color !== undefined) {
         mark.color = parseExplanationMarkColor(item.color)!;
@@ -385,6 +403,33 @@ export function parseExplainOverlayRequest(
       if (dayIdx < 0 || dayIdx >= range.totalDays) {
         return { ok: false, message: "説明で示す日付が、計画の期間の外です。" };
       }
+    } else if (mark.bubbleId != null) {
+      const bubble = (context.bubbles ?? []).find(
+        (item) => item.id === mark.bubbleId,
+      );
+      if (bubble == null) {
+        return { ok: false, message: "吹き出しが見つかりません。" };
+      }
+      const rowId = bubble.target.id;
+      if (
+        taskHiddenByCollapsedAncestors(
+          rowId,
+          context.categories,
+          context.outline,
+          context.collapsed,
+        )
+      ) {
+        return {
+          ok: false,
+          message: "説明で示す吹き出しが、絞り込みか折りたたみで隠れています。",
+        };
+      }
+      if (rowIndexForBubbleTarget(context.visibleRows, rowId) == null) {
+        return {
+          ok: false,
+          message: "説明で示す吹き出しが、絞り込みか折りたたみで隠れています。",
+        };
+      }
     } else if (mark.milestoneGroupId != null) {
       if (!milestoneGroupIds.has(mark.milestoneGroupId)) {
         return {
@@ -431,6 +476,7 @@ export type McpExplanationMarkPayload = {
   date?: string;
   milestoneId?: ScheduleId;
   milestoneGroupId?: ScheduleId;
+  bubbleId?: ScheduleId;
   kind: ExplanationMarkKind;
   label: string;
   number?: number;
@@ -460,6 +506,12 @@ export type BuildMcpExplanationOverlayInput = {
     ScheduleId,
     { x: number; right: number; y: number }
   >;
+  bubbles?: readonly SpeechBubble[];
+  sidebarWidth?: number;
+  stickyHiddenIndexes?: readonly number[];
+  stickyDraws?: readonly StickyDraw[];
+  displayScale?: number;
+  bubbleMeasuredHeights?: ReadonlyMap<ScheduleId, number>;
 };
 
 export function buildMcpExplanationOverlay(
@@ -483,6 +535,12 @@ export function buildMcpExplanationOverlay(
         chartWidth: input.chartWidth,
         timelineStart: input.timelineStart,
         liveAnchors: input.liveAnchors,
+        bubbles: input.bubbles,
+        sidebarWidth: input.sidebarWidth,
+        stickyHiddenIndexes: input.stickyHiddenIndexes,
+        stickyDraws: input.stickyDraws,
+        displayScale: input.displayScale,
+        bubbleMeasuredHeights: input.bubbleMeasuredHeights,
       }),
     };
     if (mark.taskId != null) payload.taskId = mark.taskId;
@@ -491,6 +549,7 @@ export function buildMcpExplanationOverlay(
     if (mark.milestoneGroupId != null) {
       payload.milestoneGroupId = mark.milestoneGroupId;
     }
+    if (mark.bubbleId != null) payload.bubbleId = mark.bubbleId;
     if (mark.number !== undefined) payload.number = mark.number;
     if (mark.color != null) payload.color = mark.color;
     return payload;
