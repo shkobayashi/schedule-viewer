@@ -185,14 +185,11 @@ describe("Sidebar speech bubbles", () => {
       return el as HTMLElement;
     });
     expect(bubble.classList.contains("selected")).toBe(true);
-    const timelineBody = document.querySelector(".timeline-body");
     const sidebar = document.querySelector(".sidebar");
-    if (!(timelineBody instanceof HTMLElement)) throw new Error("timeline-body missing");
     if (!(sidebar instanceof HTMLElement)) throw new Error("sidebar missing");
+    expect(bubble.style.left).toBe("12px");
     const br = bubble.getBoundingClientRect();
-    const chartLeft = timelineBody.getBoundingClientRect().left;
     const sidebarRight = sidebar.getBoundingClientRect().right;
-    expect(br.left).toBe(chartLeft + SPEECH_BUBBLE_DEFAULT_DX);
     expect(br.left).toBeGreaterThanOrEqual(sidebarRight);
     const cx = br.left + br.width / 2;
     const cy = br.top + br.height / 2;
