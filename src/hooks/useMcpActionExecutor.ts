@@ -10,6 +10,7 @@ import {
   mcpSetViewTouchesFilterState,
   mcpSetViewTouchesHiddenMilestoneMarks,
   mcpSetViewTouchesLineage,
+  validateMcpSetViewCollapsedBubblesForApply,
   validateMcpSetViewLineageForApply,
   type McpSetViewLineagePatch,
 } from "../model/mcpSetView";
@@ -84,6 +85,7 @@ export type UseMcpActionExecutorInput = {
     hiddenMilestoneGroupIds?: ScheduleId[];
     hiddenMilestoneIds?: ScheduleId[];
     collapsed?: ReadonlySet<string>;
+    collapsedBubbleIds?: ScheduleId[];
   }) => void;
   applyMcpSetViewLineage: (lineage: McpSetViewLineagePatch) => void;
   clearExplanationOnSetView: () => void;
@@ -131,6 +133,12 @@ export function useMcpActionExecutor(
         );
         if (!lineageGate.ok) return lineageGate;
 
+        const bubbleGate = validateMcpSetViewCollapsedBubblesForApply(
+          patch,
+          input.getDocument(),
+        );
+        if (!bubbleGate.ok) return bubbleGate;
+
         if (mcpSetViewTouchesLineage(patch)) {
           input.clearExplanationOnSetView();
           input.applyMcpSetViewLineage(patch.lineage!);
@@ -150,6 +158,11 @@ export function useMcpActionExecutor(
         if (mcpSetViewTouchesHiddenMilestoneMarks(patch)) {
           input.applyPartialFilterViewState({
             hiddenMilestoneIds: patch.hiddenMilestoneIds,
+          });
+        }
+        if (patch.collapsedBubbleIds !== undefined) {
+          input.applyPartialFilterViewState({
+            collapsedBubbleIds: patch.collapsedBubbleIds,
           });
         }
         input.applySetViewPreferences(patch);

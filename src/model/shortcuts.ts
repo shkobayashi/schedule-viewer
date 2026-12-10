@@ -228,6 +228,11 @@ export function speechBubbleStepShortcutHint(commandKey: boolean): string {
   return `${mod}↑ / ${mod}↓`;
 }
 
+export function speechBubbleCollapseShortcutHint(commandKey: boolean): string {
+  const mod = commandKey ? "⌘⌥" : "Ctrl+Alt";
+  return `${mod}←`;
+}
+
 export function deleteShortcutHint(): string {
   return "Delete";
 }
@@ -451,6 +456,28 @@ export function matchSpeechBubbleStepShortcut(
   return null;
 }
 
+export type SpeechBubbleCollapseShortcutContext = SpeechBubbleNavShortcutContext;
+
+export function matchSpeechBubbleCollapseShortcut(
+  event: ShortcutKeyEvent,
+  context: SpeechBubbleCollapseShortcutContext,
+): boolean {
+  if (
+    context.dialogOpen ||
+    context.blocksEditKeys ||
+    context.filterPanelOpen ||
+    context.linkSourceId != null ||
+    context.speechBubbleTextEditing ||
+    context.visibleSpeechBubbleCount <= 0
+  ) {
+    return false;
+  }
+  if (!(event.ctrlKey || event.metaKey) || !event.altKey || event.shiftKey) {
+    return false;
+  }
+  return event.key === "ArrowLeft";
+}
+
 export type TaskWorkflowShortcutContext = Pick<
   ShortcutContext,
   "dialogOpen" | "blocksLinkKeys"
@@ -617,6 +644,10 @@ export function shortcutReferenceColumnGroups(
           {
             action: "前の吹き出し / 次の吹き出し",
             keys: speechBubbleStepShortcutHint(commandKey),
+          },
+          {
+            action: "吹き出しを畳む / 展開",
+            keys: speechBubbleCollapseShortcutHint(commandKey),
           },
           { action: "線を引く", keys: linkShortcutHint(commandKey) },
           {

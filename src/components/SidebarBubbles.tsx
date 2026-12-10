@@ -12,6 +12,7 @@ import {
 import {
   layoutSidebarBubblePaint,
   pointerDeltaToUnscaled,
+  sidebarBubbleDisplayBox,
   visibleRowId,
 } from "../model/bubbleLayout";
 import type { StickyLayout } from "../model/stickyRows";
@@ -55,6 +56,8 @@ type SidebarBubblesProps = {
   discardInProgressRef?: MutableRefObject<(() => void) | null>;
   skipBubbleAutoSelectIdsRef?: MutableRefObject<ReadonlySet<ScheduleId>>;
   onBubbleHeightMeasured?: (bubbleId: ScheduleId, height: number) => void;
+  collapsedBubbleIds?: ReadonlySet<ScheduleId>;
+  onExpandCollapsedBubble?: (bubbleId: ScheduleId) => void;
 };
 
 type DragMode =
@@ -109,6 +112,8 @@ export function SidebarBubbles({
   discardInProgressRef,
   skipBubbleAutoSelectIdsRef,
   onBubbleHeightMeasured,
+  collapsedBubbleIds = new Set(),
+  onExpandCollapsedBubble,
 }: SidebarBubblesProps) {
   const [editingBubbleId, setEditingBubbleId] = useState<ScheduleId | null>(
     null,
@@ -425,6 +430,7 @@ export function SidebarBubbles({
     bubble: SpeechBubble,
     event: ReactPointerEvent<HTMLElement>,
   ) => {
+    if (collapsedBubbleIds.has(bubble.id)) return;
     if (!canEditDocument || editingBubbleId != null) return;
     if (event.button !== 0) return;
     event.stopPropagation();
@@ -455,6 +461,7 @@ export function SidebarBubbles({
     bubble: SpeechBubble,
     event: React.MouseEvent<HTMLElement>,
   ) => {
+    if (collapsedBubbleIds.has(bubble.id)) return;
     if (!canEditDocument || editingBubbleId != null) return;
     if (event.button !== 0) return;
     event.stopPropagation();
@@ -477,6 +484,7 @@ export function SidebarBubbles({
     bubble: SpeechBubble,
     event: ReactPointerEvent<HTMLElement>,
   ) => {
+    if (collapsedBubbleIds.has(bubble.id)) return;
     if (!canEditDocument || editingBubbleId != null) return;
     if (event.button !== 0) return;
     event.stopPropagation();
@@ -641,30 +649,75 @@ export function SidebarBubbles({
       onWheel={(event) => onWheel(event.nativeEvent)}
     >
       <svg className="sidebar-bubbles-tails" aria-hidden>
-        {paintLayouts.map((layout) => (
-          <line
-            key={`tail-${layout.bubble.id}`}
-            x1={layout.anchorPoint.x}
-            y1={layout.anchorPoint.y}
-            x2={layout.tailEnd.x}
-            y2={layout.tailEnd.y}
-            className="sidebar-bubble-tail"
-          />
-        ))}
+        {paintLayouts.map((layout) => {
+          if (collapsedBubbleIds.has(layout.bubble.id)) return null;
+          return (
+            <line
+              key={`tail-${layout.bubble.id}`}
+              x1={layout.anchorPoint.x}
+              y1={layout.anchorPoint.y}
+              x2={layout.tailEnd.x}
+              y2={layout.tailEnd.y}
+              className="sidebar-bubble-tail"
+            />
+          );
+        })}
       </svg>
       {paintLayouts.map((layout) => {
         const bubble = layout.bubble;
+        const collapsed = collapsedBubbleIds.has(bubble.id);
+        const displayBox = sidebarBubbleDisplayBox(layout, collapsed, uiScale);
         const editing = editingBubbleId === bubble.id;
         const selected = selectedBubbleId === bubble.id;
+        if (collapsed) {
+          return (
+            <div
+              key={bubble.id}
+              data-bubble-id={bubble.id}
+              title={bubble.text}
+              className={`sidebar-bubble-collapsed-marker${
+                selected ? " selected" : ""
+              }`}
+              style={{
+                left: displayBox.left,
+                top: displayBox.top,
+                width: displayBox.width,
+                height: displayBox.height,
+              }}
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={(event) => {
+                event.stopPropagation();
+                selectBubble(bubble.id);
+              }}
+              onDoubleClick={(event) => {
+                event.stopPropagation();
+                onExpandCollapsedBubble?.(bubble.id);
+                startEdit(bubble);
+              }}
+              onPointerEnter={() => setHoveredBubbleId(bubble.id)}
+              onPointerLeave={() => {
+                setHoveredBubbleId((current) =>
+                  current === bubble.id ? null : current,
+                );
+              }}
+              onContextMenu={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                selectBubble(bubble.id);
+                onBubbleContextMenu(bubble.id, event.clientX, event.clientY);
+              }}
+            />
+          );
+        }
         return (
           <div
             key={bubble.id}
             data-bubble-id={bubble.id}
             className={`sidebar-bubble${selected ? " selected" : ""}`}
             style={{
-              left: layout.box.left,
-              top: layout.box.top,
-              width: layout.box.width,
+              left: displayBox.left,
+              top: displayBox.top,
+              width: displayBox.width,
             }}
             onPointerDown={(event) => event.stopPropagation()}
             onClick={(event) => {

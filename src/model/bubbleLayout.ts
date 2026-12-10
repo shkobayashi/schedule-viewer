@@ -143,6 +143,31 @@ export type SidebarBubblePaintLayout = {
   tailEnd: { x: number; y: number };
 };
 
+export const SIDEBAR_BUBBLE_COLLAPSED_MARKER_SIZE = 8;
+
+export function sidebarBubbleCollapsedMarkerBox(
+  anchorPoint: { x: number; y: number },
+  scale: number,
+): BubbleBoxRect {
+  const size = SIDEBAR_BUBBLE_COLLAPSED_MARKER_SIZE * scale;
+  return {
+    left: anchorPoint.x - size / 2,
+    top: anchorPoint.y - size / 2,
+    width: size,
+    height: size,
+  };
+}
+
+export function sidebarBubbleDisplayBox(
+  layout: SidebarBubblePaintLayout,
+  collapsed: boolean,
+  scale: number,
+): BubbleBoxRect {
+  return collapsed
+    ? sidebarBubbleCollapsedMarkerBox(layout.anchorPoint, scale)
+    : layout.box;
+}
+
 /** DOM 未計測時の吹き出し箱の高さ（保存吹き出しの描画と同じ前提）。 */
 export function estimateSidebarBubbleMeasuredHeight(
   text: string,

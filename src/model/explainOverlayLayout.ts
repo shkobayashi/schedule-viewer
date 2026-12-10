@@ -14,6 +14,7 @@ import {
 } from "./taskBarLayout";
 import {
   layoutSidebarBubblePaint,
+  sidebarBubbleDisplayBox,
   resolveSidebarBubbleMeasuredHeight,
   rowIndexForBubbleTarget,
 } from "./bubbleLayout";
@@ -546,6 +547,7 @@ export type BuildExplanationOverlayGeometryInput = {
   stickyHiddenIndexes?: readonly number[];
   stickyDraws?: readonly StickyDraw[];
   bubbleMeasuredHeights?: ReadonlyMap<ScheduleId, number>;
+  collapsedBubbleIds?: ReadonlySet<ScheduleId>;
 };
 
 function explanationBalloonMaxWidth(displayScale: number): number {
@@ -743,7 +745,13 @@ export function buildExplanationOverlayGeometry(
             })
           : null;
       if (paint == null) continue;
-      const box = paint.box;
+      const collapsed =
+        input.collapsedBubbleIds?.has(bubble.id) ?? false;
+      const box = sidebarBubbleDisplayBox(
+        paint,
+        collapsed,
+        displayScale,
+      );
       bodyBubbleFrames.push({
         markIndex,
         left: box.left,
@@ -1331,6 +1339,7 @@ export function explanationMarkVisibleInViewport(input: {
   stickyDraws?: readonly StickyDraw[];
   displayScale?: number;
   bubbleMeasuredHeights?: ReadonlyMap<ScheduleId, number>;
+  collapsedBubbleIds?: ReadonlySet<ScheduleId>;
 }): boolean {
   const { mark } = input;
   if (mark.bubbleId != null) {
@@ -1356,7 +1365,14 @@ export function explanationMarkVisibleInViewport(input: {
       measuredHeight,
     });
     if (paint == null) return false;
-    return bubbleExplanationMarkVisible(paint.box, {
+    const collapsed =
+      input.collapsedBubbleIds?.has(bubble.id) ?? false;
+    const box = sidebarBubbleDisplayBox(
+      paint,
+      collapsed,
+      input.displayScale ?? 1,
+    );
+    return bubbleExplanationMarkVisible(box, {
       marks: [],
       visibleRows: input.visibleRows,
       dateToX: () => 0,

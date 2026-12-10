@@ -812,6 +812,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `layoutSidebarBubblePaint_scrollYMovesTopWithRow_notScrollX` | EDIT-24 |
 | 同上 | `layoutSidebarBubblePaint_returnsNullWhenRowCulled` | EDIT-24 |
 | `Sidebar.bubbles.dom.test.tsx` | `creates, edits, drags, undoes, deletes, and hides culled bubbles` | EDIT-24 |
+| 同上 | `collapseMarker_replacesBubbleBodyUntilKeyboardExpands` | EDIT-24, NAV-08 |
 | 同上 | `deletes only the selected bubble with Delete and restores task delete after deselect` | EDIT-24 |
 | 同上 | `reselects restored middle bubble after undo so Delete removes it only` | EDIT-24 |
 | 同上 | `clears bubble selection when clicking a row outside the bubble` | EDIT-24 |
@@ -1199,6 +1200,11 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `does not apply twice on the same window` | WIN-01 |
 | `pendingScheduleStartupFlow.dom.test.tsx` | `marks startup content ready after a successful pending open (WIN-01)` | WIN-01 |
 | `mcpSetView.test.ts` | `leaves collapse unchanged when patch has no collapsed fields` | MCP-01 |
+| 同上 | `parseMcpSetViewPatch_acceptsCollapsedBubbleIds` | MCP-01, EDIT-24 |
+| `scheduleFilterPersistence.test.ts` | `collapsedBubbleIds persistence` ブロック | SYNC-03, EDIT-24 |
+| `screenContext.test.ts` | `view_collapsedBubbles_listsCollapsedSpeechBubblesInDocumentOrder` | MCP-01, EDIT-24 |
+| `hooks/appKeyboard.test.ts` | `toggleSpeechBubbleCollapse_usesCtrlAltLeft` | NAV-08, EDIT-24 |
+| `explainOverlayLayout.test.ts` | `buildExplanationOverlayGeometry_bubbleMarkUsesCollapsedMarkerBox` | VIEW-16, EDIT-24 |
 | 同上 | `keeps vertical scroll unchanged` | MCP-01 |
 | 同上 | `accepts lineage with taskId and default includesConnections false` | MCP-01, FILTER-08 |
 | 同上 | `omits includesConnections false when lineage has only taskId` | MCP-01, FILTER-08 |

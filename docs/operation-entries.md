@@ -126,6 +126,7 @@
 | 吹き出しを削除 | | 削除 | 吹き出しを削除 | Delete（吹き出し選択時は Backspace も可） | | | | | | `EDIT-24` |
 | 前の吹き出し | | | 前の吹き出し | ⌘⌥↑ / Ctrl+Alt+↑ | | | | | | `EDIT-24` |
 | 次の吹き出し | | | 次の吹き出し | ⌘⌥↓ / Ctrl+Alt+↓ | | | | | | `EDIT-24` |
+| 吹き出しを畳む／展開 | | | | ⌘⌥← / Ctrl+Alt+← | | | | `set_view`（collapsedBubbleIds） | `--screen set_view` | `EDIT-24` |
 | カテゴリ名を変更 | | 名前を変更 | | | | | | `edit_plan` | `--screen edit_plan` | `EDIT-13` |
 | 下にカテゴリを追加 | | 下にカテゴリを追加 | | | | | | `edit_plan` | `--screen edit_plan` | `EDIT-18` |
 | グループを追加（カテゴリ下） | | グループを追加 | | | | | | `edit_plan` | `--screen edit_plan` | `EDIT-18` |
@@ -170,6 +171,7 @@
 | --- | --- |
 | 系統・繋がりも辿る（`FILTER-08`） | `lineage`: `{ "taskId", "includesConnections" }`。解除は `{ "taskId": null }`（`lineage: null` は不可） |
 | 帯の印の非表示（`FILTER-13` の印） | `hiddenMilestoneIds`: 非表示にする印 id の配列（丸ごと置き換え） |
+| 吹き出しの畳み（`EDIT-24`） | `collapsedBubbleIds`: 畳んでいる吹き出し id の配列（丸ごと置き換え。空配列はすべて展開） |
 
 ### `file_action` 書き出し（Excel）の列（#475）
 
