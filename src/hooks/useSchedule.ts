@@ -2232,8 +2232,15 @@ export function useSchedule(
     [commitDocument],
   );
 
+  const [speechBubbleAutoEditId, setSpeechBubbleAutoEditId] =
+    useState<ScheduleId | null>(null);
+  const clearSpeechBubbleAutoEdit = useCallback(() => {
+    setSpeechBubbleAutoEditId(null);
+  }, []);
+
   const createSpeechBubbleForRow = useCallback(
     (rowId: ScheduleId) => {
+      let createdId: ScheduleId | null = null;
       commitDocument((doc) => {
         const taken = collectScheduleIds(
           doc.categories,
@@ -2250,9 +2257,11 @@ export function useSchedule(
           width: SPEECH_BUBBLE_DEFAULT_WIDTH,
           text: SPEECH_BUBBLE_DEFAULT_TEXT,
         };
+        createdId = bubble.id;
         const list = speechBubblesOrEmpty(doc.bubbles);
         return { ...doc, bubbles: [...list, bubble] };
       });
+      if (createdId != null) setSpeechBubbleAutoEditId(createdId);
     },
     [commitDocument],
   );
@@ -2568,6 +2577,8 @@ export function useSchedule(
     connections,
     bubbles,
     createSpeechBubbleForRow,
+    speechBubbleAutoEditId,
+    clearSpeechBubbleAutoEdit,
     commitSpeechBubbleText,
     commitSpeechBubbleMove,
     commitSpeechBubbleWidth,

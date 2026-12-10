@@ -39,13 +39,12 @@ test("adds, edits, drags, widens, deletes, and undoes a sidebar bubble", async (
 
   const bubble = page.locator(".sidebar-bubble").first();
   await expect(bubble).toBeVisible();
-  await expect(bubble.locator(".sidebar-bubble-body")).toHaveText("吹き出し");
-
-  await bubble.dblclick();
   const textarea = bubble.locator(".sidebar-bubble-textarea");
-  await expect(textarea).toBeVisible();
-  await textarea.fill("1行目\n2行目");
-  await textarea.blur();
+  await expect(textarea).toBeFocused();
+  await page.keyboard.type("1行目");
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.type("2行目");
+  await page.keyboard.press("Enter");
   await expect(bubble.locator(".sidebar-bubble-body")).toHaveText("1行目\n2行目");
 
   const beforeDrag = await bubble.boundingBox();
