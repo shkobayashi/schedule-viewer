@@ -1,4 +1,5 @@
 import { expect, test } from "playwright/test";
+import { SPEECH_BUBBLE_DEFAULT_DX } from "../../../src/model/bubbles.ts";
 import { ensureKonvaProbed } from "../helpers/probeSetup.ts";
 import { openContextMenuAt } from "../helpers/contextMenu.ts";
 import {
@@ -23,26 +24,36 @@ test.beforeAll(async ({ browser }) => {
   await ensureKonvaProbed(browser);
 });
 
-async function assertBubbleHitTestable(page: import("playwright/test").Page) {
+async function assertBubbleHitTestable(
+  page: import("playwright/test").Page,
+  scale: number,
+) {
   const bubble = page.locator(".sidebar-bubble").first();
   await expect(bubble).toBeVisible();
-  const hit = await bubble.evaluate((el) => {
+  const defaultDx = SPEECH_BUBBLE_DEFAULT_DX;
+  const hit = await bubble.evaluate(
+    (el, { defaultDx, scale }) => {
     const timelineBody = document.querySelector(".timeline-body");
     const sidebar = document.querySelector(".sidebar");
     const bubbleEl = el as HTMLElement;
     const br = bubbleEl.getBoundingClientRect();
     const chartLeft = timelineBody?.getBoundingClientRect().left;
     const sidebarRight = sidebar?.getBoundingClientRect().right;
+    const expectedLeft = chartLeft != null ? chartLeft + defaultDx * scale : null;
     if (
       chartLeft == null ||
       sidebarRight == null ||
+      expectedLeft == null ||
       br.width <= 0 ||
       br.height <= 0
     ) {
       return { ok: false, reason: "zero-box" };
     }
-    if (br.left !== chartLeft) {
-      return { ok: false, reason: `left-not-chart-edge-${br.left}-vs-${chartLeft}` };
+    if (br.left !== expectedLeft) {
+      return {
+        ok: false,
+        reason: `left-not-chart-gap-${br.left}-vs-${expectedLeft}`,
+      };
     }
     if (br.left < sidebarRight) {
       return { ok: false, reason: "left-of-sidebar-right" };
@@ -74,7 +85,9 @@ async function assertBubbleHitTestable(page: import("playwright/test").Page) {
         ? "hit"
         : `grip-covered-by-${gripTop?.className ?? gripTop?.tagName}`,
     };
-  });
+  },
+    { defaultDx, scale },
+  );
   expect(hit.ok, JSON.stringify(hit)).toBe(true);
 }
 
@@ -128,7 +141,7 @@ test("long schedule bubble is visible and hit-testable after context-menu add", 
   await openLongSchedule(page);
   await page.locator(".timeline-body").waitFor({ state: "visible" });
   await addBubbleOnTask(page, "行01");
-  await assertBubbleHitTestable(page);
+  await assertBubbleHitTestable(page, 1);
   await expect(page.locator(".sidebar-bubble.selected")).toHaveCount(1);
 });
 
@@ -141,7 +154,7 @@ test("smoke schedule bubble is visible and hit-testable after context-menu add",
   );
   await page.locator(".timeline-body").waitFor({ state: "visible" });
   await addBubbleOnTask(page, "設計");
-  await assertBubbleHitTestable(page);
+  await assertBubbleHitTestable(page, 1);
   await assertBubbleLeftFixedWhileChartScrollsH(page);
   await expect(page.locator(".sidebar-bubble.selected")).toHaveCount(1);
 });
@@ -160,7 +173,7 @@ test("smoke schedule bubble stays hit-testable at display scale 2", async ({
   await dismissBlockingUi(page);
   await waitForFitToWidthSettled(page);
   await addBubbleOnTask(page, "設計");
-  await assertBubbleHitTestable(page);
+  await assertBubbleHitTestable(page, 2);
   await assertBubbleLeftFixedWhileChartScrollsH(page);
   await expect(page.locator(".sidebar-bubble.selected")).toHaveCount(1);
 });
