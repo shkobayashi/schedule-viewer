@@ -146,6 +146,7 @@ export const ScheduleFileFlowHarness = forwardRef<
     levels: schedule.levels,
     outline: schedule.outline,
     connections: schedule.connections,
+    bubbles: schedule.bubbles,
     replaceDocument: schedule.replaceDocument,
     applyMergedDocument: (document) => applyMergedDocumentRef.current(document),
     reloadDocumentFromDisk: schedule.reloadDocumentFromDisk,
