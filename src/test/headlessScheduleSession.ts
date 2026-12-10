@@ -413,6 +413,7 @@ export class HeadlessSchedule {
       explanationView: this.explainView,
       collapsed: new Set(),
       visibleRows: this.visibleRows(),
+      bubbles: this.document.bubbles,
     });
     if (!parsed.ok) return parsed;
     if (parsed.kind === "hide") {

@@ -1,3 +1,4 @@
+import { estimateChartTextWidth } from "./connections";
 import type { StickyDraw } from "./stickyRows";
 import type { BubbleAnchor, ScheduleId, SpeechBubble, VisibleRow } from "./types";
 
@@ -141,6 +142,25 @@ export type SidebarBubblePaintLayout = {
   anchorPoint: { x: number; y: number };
   tailEnd: { x: number; y: number };
 };
+
+/** DOM 未計測時の吹き出し箱の高さ（保存吹き出しの描画と同じ前提）。 */
+export function estimateSidebarBubbleMeasuredHeight(
+  text: string,
+  width: number,
+  scale: number,
+): number {
+  const fontPx = 12 * scale;
+  const padY = 4 * scale * 2;
+  const horizontalPad = 8 * scale;
+  const contentWidth = Math.max(1, width * scale - horizontalPad);
+  const textWidth = estimateChartTextWidth(text, fontPx);
+  const lines = Math.max(1, Math.ceil(textWidth / contentWidth));
+  const minHeight = Math.max(24 * scale, 20 * scale);
+  return Math.max(
+    minHeight,
+    padY + lines * fontPx * 1.35,
+  );
+}
 
 export function layoutSidebarBubblePaint(params: {
   bubble: SpeechBubble;

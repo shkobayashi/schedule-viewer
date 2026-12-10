@@ -128,3 +128,43 @@ test("adds, edits, drags, widens, deletes, and undoes a sidebar bubble", async (
   if (!anchorBox || !backOnRow) throw new Error("bubble geometry missing after scroll back");
   expect(Math.abs(backOnRow.y - anchorBox.y)).toBeLessThan(120);
 });
+
+test("explain overlay bubble mark highlights bubble not task bar", async ({
+  page,
+}) => {
+  const row = page.locator(".sidebar-row.task", { hasText: "行01" }).first();
+  await row.waitFor({ state: "visible" });
+  const box = await row.boundingBox();
+  if (!box) throw new Error("task row missing");
+  await openContextMenuAt(page, box.x + box.width / 2, box.y + box.height / 2);
+  const labels = await readContextMenuLabels(page);
+  const addBubbleLabel = labels.find((label) => label.includes("吹き出しを追加"));
+  if (!addBubbleLabel) throw new Error("add bubble menu missing");
+  await page.getByRole("menuitem", { name: addBubbleLabel }).click();
+  const bubble = page.locator(".sidebar-bubble").first();
+  await bubble.waitFor({ state: "visible" });
+  await bubble.locator(".sidebar-bubble-body").dblclick();
+  await bubble.locator("textarea").fill("説明用");
+  await bubble.locator("textarea").press("Enter");
+  const bubbleId = await bubble.getAttribute("data-bubble-id");
+  if (!bubbleId) throw new Error("bubble id missing");
+  await page.waitForFunction(
+    () => typeof window.__browserRegressionRunExplainOverlay === "function",
+    null,
+    { timeout: 30_000 },
+  );
+  const overlayResult = await page.evaluate(
+    ({ id }) => {
+      const run = window.__browserRegressionRunExplainOverlay;
+      if (!run) throw new Error("explain overlay bridge missing");
+      return run({
+        translucent: true,
+        marks: [{ bubbleId: id, kind: "change", label: "注" }],
+      });
+    },
+    { id: bubbleId },
+  );
+  expect(overlayResult).toEqual({ ok: true, text: "半透明を重ねました。" });
+  await expect(page.locator("[data-explanation-bubble-mark]")).toHaveCount(1);
+  await expect(row).not.toHaveClass(/sidebar-row--explanation-mark/);
+});

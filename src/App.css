@@ -2751,6 +2751,14 @@ button:focus-visible,
   z-index: 6;
 }
 
+.explanation-bubble-mark-frame {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+  outline-width: 2px;
+  outline-offset: -2px;
+}
+
 .chart-top-banners {
   flex-shrink: 0;
   display: flex;

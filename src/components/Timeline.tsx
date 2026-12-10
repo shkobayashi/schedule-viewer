@@ -538,6 +538,9 @@ export function Timeline({
     tier,
     memberCatalog,
     uiScale,
+    bubbles,
+    sidebarWidth,
+    sticky,
   });
 
 

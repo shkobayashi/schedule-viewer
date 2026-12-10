@@ -656,6 +656,7 @@ export function SidebarBubbles({
         return (
           <div
             key={bubble.id}
+            data-bubble-id={bubble.id}
             className={`sidebar-bubble${selected ? " selected" : ""}`}
             style={{
               left: layout.box.left,

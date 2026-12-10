@@ -272,6 +272,114 @@ describe("parseExplainOverlayRequest", () => {
     }
   });
 
+  it("parseExplainOverlay_acceptsBubbleIdMark", () => {
+    const bubbleId = "bubble-1";
+    expect(
+      parseExplainOverlayRequest(
+        {
+          translucent: true,
+          marks: [{ bubbleId, kind: "change", label: "注" }],
+        },
+        {
+          ...baseContext,
+          bubbles: [
+            {
+              id: bubbleId,
+              target: { kind: "row", id: "t1" },
+              text: "メモ",
+              anchor: "e",
+              dx: 12,
+              dy: -40,
+              width: 160,
+            },
+          ],
+        },
+      ),
+    ).toEqual({
+      ok: true,
+      kind: "show",
+      state: {
+        translucent: true,
+        marks: [{ bubbleId, kind: "change", label: "注" }],
+        patterns: [],
+      },
+    });
+  });
+
+  it("parseExplainOverlay_rejectsBubbleIdWithTaskId", () => {
+    expect(
+      parseExplainOverlayRequest(
+        {
+          translucent: true,
+          marks: [
+            {
+              bubbleId: "b1",
+              taskId: "t1",
+              kind: "change",
+              label: "x",
+            },
+          ],
+        },
+        baseContext,
+      ),
+    ).toEqual({
+      ok: false,
+      message: "説明の印に使えない項目があります。",
+    });
+  });
+
+  it("parseExplainOverlay_rejectsUnknownBubbleId", () => {
+    const before = parseExplainOverlayRequest(
+      {
+        translucent: true,
+        marks: [{ taskId: "t1", kind: "change", label: "a" }],
+      },
+      baseContext,
+    );
+    expect(before.ok).toBe(true);
+    expect(
+      parseExplainOverlayRequest(
+        {
+          translucent: true,
+          marks: [{ bubbleId: "missing", kind: "change", label: "x" }],
+        },
+        { ...baseContext, bubbles: [] },
+      ),
+    ).toEqual({
+      ok: false,
+      message: "吹き出しが見つかりません。",
+    });
+  });
+
+  it("parseExplainOverlay_rejectsHiddenBubbleRow", () => {
+    expect(
+      parseExplainOverlayRequest(
+        {
+          translucent: true,
+          marks: [{ bubbleId: "b1", kind: "change", label: "x" }],
+        },
+        {
+          ...baseContext,
+          visibleRows: [],
+          bubbles: [
+            {
+              id: "b1",
+              target: { kind: "row", id: "t1" },
+              text: "メモ",
+              anchor: "e",
+              dx: 12,
+              dy: -40,
+              width: 160,
+            },
+          ],
+        },
+      ),
+    ).toEqual({
+      ok: false,
+      message: "説明で示す吹き出しが、絞り込みか折りたたみで隠れています。",
+    });
+  });
+
   it("parseExplainOverlay_omitsColorWhenNotSet", () => {
     const result = parseExplainOverlayRequest(
       {

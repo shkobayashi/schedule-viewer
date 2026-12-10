@@ -195,6 +195,7 @@ export function useScheduleExplain({
         explanationView: explanationViewRef.current,
         collapsed: displayedCollapsedRef.current,
         visibleRows: visibleRowsRef.current,
+        bubbles: doc.bubbles,
       });
       if (!parsed.ok) return parsed;
       if (parsed.kind === "hide") {
