@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -27,6 +28,16 @@ import {
 } from "../test/scheduleFileFlowTestEnv";
 import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
 import { readRegressionText } from "../test/searchErrorKeysFixtures";
+import { MCP_TOOL_EDIT_PLAN, MCP_TOOL_REPLACE_SCHEDULE } from "../model/mcpToolNames";
+import type { McpScreenRequest } from "../model/mcpScreenBridgeSnap";
+
+const mcpScreenRequestHandler = vi.hoisted(() => ({
+  current: null as null | ((event: { payload: McpScreenRequest }) => void),
+}));
+const mcpListenDeferred = vi.hoisted(
+  () => [] as Array<{ event: string; resolve: (off: () => void) => void }>,
+);
+let mcpRequestSerial = 0;
 
 vi.mock("react-konva", () => {
   const Pass = ({ children }: { children?: React.ReactNode }) => <>{children}</>;
@@ -68,7 +79,18 @@ vi.mock("@tauri-apps/api/app", () => ({
 }));
 
 vi.mock("@tauri-apps/api/event", () => ({
-  listen: vi.fn(async () => () => undefined),
+  listen: vi.fn(
+    (
+      event: string,
+      handler: (payload: { payload: McpScreenRequest }) => void,
+    ) =>
+      new Promise<() => void>((resolve) => {
+        if (event === "mcp-screen-request") {
+          mcpScreenRequestHandler.current = handler;
+        }
+        mcpListenDeferred.push({ event, resolve });
+      }),
+  ),
 }));
 
 vi.mock("@tauri-apps/plugin-updater", () => ({
@@ -135,14 +157,84 @@ async function openTaskRowMenu(taskName: string) {
   await screen.findByRole("menu");
 }
 
+const TASK_SURVEY = "e1000001-0000-4000-8000-000000000001";
+const TASK_DESIGN = "e1000001-0000-4000-8000-000000000002";
+const PRELOADED_BUBBLE_ID = "f1000001-0000-4000-8000-000000000099";
+
+async function flushMcpHandler() {
+  await act(async () => {
+    for (let i = 0; i < 80; i += 1) {
+      await Promise.resolve();
+    }
+  });
+}
+
+async function waitForMcpScreenBridgeReady() {
+  await waitFor(
+    () => {
+      expect(mcpScreenRequestHandler.current).not.toBeNull();
+    },
+    { timeout: 8000 },
+  );
+  while (mcpListenDeferred.length > 0) {
+    const item = mcpListenDeferred.shift()!;
+    item.resolve(() => undefined);
+  }
+  await waitFor(
+    () => {
+      expect(
+        invoke.mock.calls.some(
+          (call) => (call as unknown[])[0] === "mcp_screen_listener_ready",
+        ),
+      ).toBe(true);
+    },
+    { timeout: 8000 },
+  );
+}
+
+async function runMcpTool(tool: string, args: unknown) {
+  mcpRequestSerial += 1;
+  const handler = mcpScreenRequestHandler.current;
+  if (handler == null) throw new Error("mcp screen bridge is not ready");
+  await act(async () => {
+    handler({
+      payload: {
+        id: `sidebar-bubbles-test-${mcpRequestSerial}`,
+        generation: 1,
+        tool,
+        arguments: args,
+      },
+    });
+    await flushMcpHandler();
+  });
+}
+
+function bubbleByText(text: string): HTMLElement {
+  for (const node of document.querySelectorAll(".sidebar-bubble")) {
+    if (!(node instanceof HTMLElement)) continue;
+    if (within(node).queryByText(text)) return node;
+  }
+  throw new Error(`bubble not found: ${text}`);
+}
+
+async function deleteSelectedBubbleAndUndo(bubble: HTMLElement) {
+  fireEvent.click(bubble);
+  await waitFor(() => expect(bubble.classList.contains("selected")).toBe(true));
+  pressKey(document.body, { key: "Delete" });
+  await waitFor(() =>
+    expect(document.querySelectorAll(".sidebar-bubble")).not.toContain(bubble),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "取り消し" }));
+}
+
 function smokeScheduleJsonWithExistingBubble(): string {
   const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
   if (!parsed.ok) throw new Error(parsed.message);
   const doc = JSON.parse(parsed.canonicalJson) as ScheduleDocument;
   doc.bubbles = [
     {
-      id: "f1000001-0000-4000-8000-000000000099",
-      target: { kind: "row", id: "e1000001-0000-4000-8000-000000000002" },
+      id: PRELOADED_BUBBLE_ID,
+      target: { kind: "row", id: TASK_DESIGN },
       anchor: "e",
       dx: SPEECH_BUBBLE_DEFAULT_DX,
       dy: -40,
@@ -167,6 +259,8 @@ describe("Sidebar speech bubbles", () => {
   afterEach(() => {
     cleanup();
     localStorage.clear();
+    mcpScreenRequestHandler.current = null;
+    mcpListenDeferred.length = 0;
   });
 
   it("creates, edits, drags, undoes, deletes, and hides culled bubbles", async () => {
@@ -555,5 +649,181 @@ describe("Sidebar speech bubbles", () => {
     );
     pressKey(textarea, { key: "Delete" });
     expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(1);
+  });
+
+  it("does not auto-select or open text editor after MCP addBubble", async () => {
+    const path = "/tmp/sidebar-bubbles/mcp-add-single.json";
+    const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
+    if (!parsed.ok) throw new Error(parsed.message);
+    await mountApp({ path, contents: parsed.canonicalJson }, invoke);
+    await waitForMcpScreenBridgeReady();
+    await expandSidebarUntilTask("設計");
+    await runMcpTool(MCP_TOOL_EDIT_PLAN, {
+      ops: [
+        {
+          type: "addBubble",
+          target: { kind: "row", id: TASK_DESIGN },
+          text: "MCP 単体追加",
+        },
+      ],
+    });
+    const bubble = await waitFor(() => bubbleByText("MCP 単体追加"));
+    expect(bubble.classList.contains("selected")).toBe(false);
+    expect(
+      within(bubble).queryByRole("textbox", { hidden: true }),
+    ).toBeNull();
+  });
+
+  it("reselects bubble after undo when replace_schedule added it with row order change", async () => {
+    const path = "/tmp/sidebar-bubbles/mcp-replace-row-change.json";
+    const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
+    if (!parsed.ok) throw new Error(parsed.message);
+    await mountApp({ path, contents: parsed.canonicalJson }, invoke);
+    await waitForMcpScreenBridgeReady();
+    await expandSidebarUntilTask("設計");
+    const doc = structuredClone(parsed.document) as ScheduleDocument;
+    const tasks = doc.categories[0]!.groups[0]!.tasks;
+    [tasks[0], tasks[1]] = [tasks[1]!, tasks[0]!];
+    doc.bubbles = [
+      {
+        id: "f1000001-0000-4000-8000-0000000000a1",
+        target: { kind: "row", id: TASK_DESIGN },
+        anchor: "e",
+        dx: SPEECH_BUBBLE_DEFAULT_DX,
+        dy: -40,
+        width: 160,
+        text: "MCP replace 行並び",
+      },
+    ];
+    await runMcpTool(MCP_TOOL_REPLACE_SCHEDULE, doc);
+    const bubble = await waitFor(() => bubbleByText("MCP replace 行並び"));
+    expect(bubble.classList.contains("selected")).toBe(false);
+    await deleteSelectedBubbleAndUndo(bubble);
+    const restored = await waitFor(() => bubbleByText("MCP replace 行並び"));
+    await waitFor(() =>
+      expect(restored.classList.contains("selected")).toBe(true),
+    );
+    pressKey(document.body, { key: "Delete" });
+    await waitFor(() =>
+      expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(0),
+    );
+    expect(
+      screen.queryByRole("dialog", { name: "タスク削除" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("reselects bubble after undo when two MCP addBubble ops ran at once", async () => {
+    const path = "/tmp/sidebar-bubbles/mcp-add-two.json";
+    const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
+    if (!parsed.ok) throw new Error(parsed.message);
+    await mountApp({ path, contents: parsed.canonicalJson }, invoke);
+    await waitForMcpScreenBridgeReady();
+    await expandSidebarUntilTask("設計");
+    await runMcpTool(MCP_TOOL_EDIT_PLAN, {
+      ops: [
+        {
+          type: "addBubble",
+          target: { kind: "row", id: TASK_DESIGN },
+          text: "MCP 二件目",
+        },
+        {
+          type: "addBubble",
+          target: { kind: "row", id: TASK_SURVEY },
+          text: "MCP 一件目",
+        },
+      ],
+    });
+    await waitFor(() =>
+      expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(2),
+    );
+    const target = bubbleByText("MCP 二件目");
+    expect(target.classList.contains("selected")).toBe(false);
+    await deleteSelectedBubbleAndUndo(target);
+    const restored = await waitFor(() => bubbleByText("MCP 二件目"));
+    await waitFor(() =>
+      expect(restored.classList.contains("selected")).toBe(true),
+    );
+    pressKey(document.body, { key: "Delete" });
+    await waitFor(() =>
+      expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(1),
+    );
+    expect(
+      screen.queryByRole("dialog", { name: "タスク削除" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("reselects bubble after undo when MCP addBubble and deleteBubble run together", async () => {
+    const path = "/tmp/sidebar-bubbles/mcp-add-delete-same.json";
+    const contents = smokeScheduleJsonWithExistingBubble();
+    const parsed = parseScheduleText(contents);
+    if (!parsed.ok) throw new Error(parsed.message);
+    await mountApp({ path, contents }, invoke);
+    await waitForMcpScreenBridgeReady();
+    await expandSidebarUntilTask("設計");
+    await expandSidebarUntilSidebarTask("調査");
+    const doc = structuredClone(parsed.document) as ScheduleDocument;
+    doc.bubbles = [
+      {
+        id: "f1000001-0000-4000-8000-0000000000c3",
+        target: { kind: "row", id: TASK_SURVEY },
+        anchor: "e",
+        dx: SPEECH_BUBBLE_DEFAULT_DX,
+        dy: -40,
+        width: 160,
+        text: "MCP 入替追加",
+      },
+    ];
+    await runMcpTool(MCP_TOOL_REPLACE_SCHEDULE, doc);
+    const bubble = await waitFor(() => bubbleByText("MCP 入替追加"));
+    expect(within(bubble).queryByText("既存の吹き出し")).toBeNull();
+    expect(bubble.classList.contains("selected")).toBe(false);
+    await deleteSelectedBubbleAndUndo(bubble);
+    const restored = await waitFor(() => bubbleByText("MCP 入替追加"));
+    await waitFor(() =>
+      expect(restored.classList.contains("selected")).toBe(true),
+    );
+    pressKey(document.body, { key: "Delete" });
+    await waitFor(() =>
+      expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(0),
+    );
+    expect(
+      screen.queryByRole("dialog", { name: "タスク削除" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("reselects bubble after undo when replace_schedule document adds a new bubble", async () => {
+    const path = "/tmp/sidebar-bubbles/mcp-replace-new-bubble.json";
+    const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
+    if (!parsed.ok) throw new Error(parsed.message);
+    await mountApp({ path, contents: parsed.canonicalJson }, invoke);
+    await waitForMcpScreenBridgeReady();
+    await expandSidebarUntilTask("設計");
+    const doc = structuredClone(parsed.document) as ScheduleDocument;
+    doc.bubbles = [
+      {
+        id: "f1000001-0000-4000-8000-0000000000b2",
+        target: { kind: "row", id: TASK_DESIGN },
+        anchor: "e",
+        dx: SPEECH_BUBBLE_DEFAULT_DX,
+        dy: -40,
+        width: 160,
+        text: "MCP replace 新規",
+      },
+    ];
+    await runMcpTool(MCP_TOOL_REPLACE_SCHEDULE, doc);
+    const bubble = await waitFor(() => bubbleByText("MCP replace 新規"));
+    expect(bubble.classList.contains("selected")).toBe(false);
+    await deleteSelectedBubbleAndUndo(bubble);
+    const restored = await waitFor(() => bubbleByText("MCP replace 新規"));
+    await waitFor(() =>
+      expect(restored.classList.contains("selected")).toBe(true),
+    );
+    pressKey(document.body, { key: "Delete" });
+    await waitFor(() =>
+      expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(0),
+    );
+    expect(
+      screen.queryByRole("dialog", { name: "タスク削除" }),
+    ).not.toBeInTheDocument();
   });
 });

@@ -803,6 +803,12 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `layoutSidebarBubblePaint_scrollYMovesTopWithRow_notScrollX` | EDIT-24 |
 | 同上 | `layoutSidebarBubblePaint_returnsNullWhenRowCulled` | EDIT-24 |
 | `Sidebar.bubbles.dom.test.tsx` | `creates, edits, drags, undoes, deletes, and hides culled bubbles` | EDIT-24 |
+| 同上 | `does not auto-select or open text editor after MCP addBubble` | MCP-01 |
+| 同上 | `reselects bubble after undo when replace_schedule added it with row order change` | MCP-01 |
+| 同上 | `reselects bubble after undo when two MCP addBubble ops ran at once` | MCP-01 |
+| 同上 | `reselects bubble after undo when MCP addBubble and deleteBubble run together` | MCP-01 |
+| 同上 | `reselects bubble after undo when replace_schedule document adds a new bubble` | MCP-01 |
+| 同上 | `reselects restored middle bubble after undo so Delete removes it only` | MCP-01 |
 | `sidebar-bubbles.spec.ts` | `adds, edits, drags, widens, deletes, and undoes a sidebar bubble` | EDIT-24 |
 | `sidebar-bubble-visible-after-add.spec.ts` | `long schedule bubble is visible and hit-testable after context-menu add` | EDIT-24 |
 | 同上 | `smoke schedule bubble is visible and hit-testable after context-menu add` | EDIT-24 |

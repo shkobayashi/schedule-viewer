@@ -365,32 +365,41 @@ export function SidebarBubbles({
   const prevBubbleIdsRef = useRef<ReadonlySet<ScheduleId>>(new Set());
   useEffect(() => {
     const currentIds = new Set(list.map((bubble) => bubble.id));
-    if (rows.length === 0) {
-      prevBubbleIdsRef.current = currentIds;
-      return;
-    }
-    if (prevRowIdsKeyRef.current !== rowIdsKey) {
-      prevRowIdsKeyRef.current = rowIdsKey;
-      prevBubbleIdsRef.current = currentIds;
-      return;
-    }
     const prevIds = prevBubbleIdsRef.current;
     const added = list
       .map((bubble) => bubble.id)
       .filter((id) => !prevIds.has(id));
     const removed = [...prevIds].filter((id) => !currentIds.has(id));
-    if (added.length === 1 && removed.length === 0) {
-      const bubbleId = added[0]!;
-      const skip = skipBubbleAutoSelectIdsRef?.current;
-      if (skip?.has(bubbleId)) {
-        const next = new Set(skip);
-        next.delete(bubbleId);
-        skipBubbleAutoSelectIdsRef!.current = next;
-      } else {
-        selectBubble(bubbleId);
+
+    const skipBefore = skipBubbleAutoSelectIdsRef?.current;
+    const rowKeysUnchanged =
+      rows.length > 0 && prevRowIdsKeyRef.current === rowIdsKey;
+    const shouldAutoSelect =
+      rowKeysUnchanged &&
+      added.length === 1 &&
+      removed.length === 0 &&
+      !skipBefore?.has(added[0]!);
+
+    if (skipBubbleAutoSelectIdsRef) {
+      const next = new Set(skipBefore ?? []);
+      let changed = false;
+      for (const id of added) {
+        if (next.delete(id)) changed = true;
       }
+      for (const id of skipBefore ?? []) {
+        if (!currentIds.has(id) && next.delete(id)) changed = true;
+      }
+      if (changed) skipBubbleAutoSelectIdsRef.current = next;
+    }
+
+    if (prevRowIdsKeyRef.current !== rowIdsKey) {
+      prevRowIdsKeyRef.current = rowIdsKey;
     }
     prevBubbleIdsRef.current = currentIds;
+
+    if (shouldAutoSelect) {
+      selectBubble(added[0]!);
+    }
   }, [list, rowIdsKey, rows.length, selectBubble, skipBubbleAutoSelectIdsRef]);
 
   const beginMove = (
