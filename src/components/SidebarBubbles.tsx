@@ -40,6 +40,8 @@ type SidebarBubblesProps = {
   onCommitBubbleWidth: (bubbleId: ScheduleId, width: number) => void;
   onDeleteBubble: (bubbleId: ScheduleId) => void;
   onBubbleContextMenu: (bubbleId: ScheduleId, x: number, y: number) => void;
+  autoEditBubbleId?: ScheduleId | null;
+  onAutoEditBubbleConsumed?: () => void;
   onWheel: (event: WheelEvent) => void;
 };
 
@@ -81,6 +83,8 @@ export function SidebarBubbles({
   onCommitBubbleWidth,
   onDeleteBubble,
   onBubbleContextMenu,
+  autoEditBubbleId = null,
+  onAutoEditBubbleConsumed,
   onWheel,
 }: SidebarBubblesProps) {
   const [selectedBubbleId, setSelectedBubbleId] = useState<ScheduleId | null>(
@@ -91,6 +95,10 @@ export function SidebarBubbles({
   );
   const [draftText, setDraftText] = useState("");
   const escapeRestoreTextRef = useRef<string | null>(null);
+  const editTextareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const [hoveredBubbleId, setHoveredBubbleId] = useState<ScheduleId | null>(
+    null,
+  );
   const dragRef = useRef<DragMode | null>(null);
   const [liveDxDy, setLiveDxDy] = useState<{
     id: ScheduleId;
@@ -409,13 +417,75 @@ export function SidebarBubbles({
     }
   };
 
-  const startEdit = (bubble: SpeechBubble) => {
-    if (!canEditDocument) return;
-    setSelectedBubbleId(bubble.id);
-    setEditingBubbleId(bubble.id);
-    setDraftText(bubble.text);
-    escapeRestoreTextRef.current = bubble.text;
-  };
+  const startEdit = useCallback(
+    (bubble: SpeechBubble) => {
+      if (!canEditDocument) return;
+      setSelectedBubbleId(bubble.id);
+      setEditingBubbleId(bubble.id);
+      setDraftText(bubble.text);
+      escapeRestoreTextRef.current = bubble.text;
+    },
+    [canEditDocument],
+  );
+
+  useEffect(() => {
+    if (editingBubbleId != null || !canEditDocument) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Enter") return;
+      if (event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+      }
+      if (event.isComposing) return;
+      const target = event.target;
+      if (
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement ||
+        (target instanceof HTMLElement && target.isContentEditable)
+      ) {
+        return;
+      }
+      if (document.querySelector('[role="dialog"]') != null) return;
+      const bubbleId = hoveredBubbleId ?? selectedBubbleId;
+      if (bubbleId == null) return;
+      const bubble = list.find((item) => item.id === bubbleId);
+      if (bubble == null) return;
+      event.preventDefault();
+      event.stopPropagation();
+      startEdit(bubble);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [
+    canEditDocument,
+    editingBubbleId,
+    hoveredBubbleId,
+    list,
+    selectedBubbleId,
+    startEdit,
+  ]);
+
+  useEffect(() => {
+    if (autoEditBubbleId == null || !canEditDocument) return;
+    const bubble = list.find((item) => item.id === autoEditBubbleId);
+    if (bubble == null) return;
+    startEdit(bubble);
+    onAutoEditBubbleConsumed?.();
+  }, [
+    autoEditBubbleId,
+    canEditDocument,
+    list,
+    onAutoEditBubbleConsumed,
+    startEdit,
+  ]);
+
+  useLayoutEffect(() => {
+    if (editingBubbleId == null) return;
+    const el = editTextareaRef.current;
+    if (el == null) return;
+    el.focus();
+    el.select();
+  }, [editingBubbleId]);
 
   const commitEdit = (bubbleId: ScheduleId) => {
     const trimmed = draftText;
@@ -436,6 +506,7 @@ export function SidebarBubbles({
     bubbleId: ScheduleId,
     event: ReactKeyboardEvent<HTMLTextAreaElement>,
   ) => {
+    event.stopPropagation();
     if (event.key === "Escape") {
       event.preventDefault();
       const restore = escapeRestoreTextRef.current ?? "";
@@ -443,10 +514,22 @@ export function SidebarBubbles({
       setEditingBubbleId(null);
       return;
     }
-    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+    if (event.key !== "Enter") return;
+    const native = event.nativeEvent;
+    if (
+      native.isComposing ||
+      native.keyCode === 229
+    ) {
+      return;
+    }
+    if (event.ctrlKey || event.metaKey) {
       event.preventDefault();
       commitEdit(bubbleId);
+      return;
     }
+    if (event.shiftKey) return;
+    event.preventDefault();
+    commitEdit(bubbleId);
   };
 
   if (list.length === 0) return null;
@@ -491,6 +574,12 @@ export function SidebarBubbles({
               event.stopPropagation();
               startEdit(bubble);
             }}
+            onPointerEnter={() => setHoveredBubbleId(bubble.id)}
+            onPointerLeave={() => {
+              setHoveredBubbleId((current) =>
+                current === bubble.id ? null : current,
+              );
+            }}
             onContextMenu={(event) => {
               event.preventDefault();
               event.stopPropagation();
@@ -500,6 +589,7 @@ export function SidebarBubbles({
           >
             {editing ? (
               <textarea
+                ref={editTextareaRef}
                 className="sidebar-bubble-textarea"
                 value={draftText}
                 autoFocus
@@ -507,6 +597,7 @@ export function SidebarBubbles({
                 onChange={(event) => setDraftText(event.target.value)}
                 onBlur={() => commitEdit(bubble.id)}
                 onKeyDown={(event) => onEditKeyDown(bubble.id, event)}
+                onKeyUp={(event) => event.stopPropagation()}
                 onPointerDown={(event) => {
                   escapeRestoreTextRef.current = draftText;
                   event.stopPropagation();

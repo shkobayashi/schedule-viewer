@@ -5386,6 +5386,8 @@ function App() {
             onCommitSpeechBubbleWidth={schedule.commitSpeechBubbleWidth}
             onDeleteSpeechBubble={schedule.deleteSpeechBubble}
             onSpeechBubbleContextMenu={openSpeechBubbleContextMenu}
+            speechBubbleAutoEditId={schedule.speechBubbleAutoEditId}
+            onSpeechBubbleAutoEditConsumed={schedule.clearSpeechBubbleAutoEdit}
             onWheelBodyDom={onWheelBodyDom}
           />
         </div>

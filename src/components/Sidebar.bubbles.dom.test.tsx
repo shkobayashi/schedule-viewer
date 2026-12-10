@@ -206,10 +206,11 @@ describe("Sidebar speech bubbles", () => {
     expect(
       gripTop === handle || (gripTop != null && handle.contains(gripTop)),
     ).toBe(true);
-    expect(within(bubble).getByText("吹き出し")).toBeInTheDocument();
-
-    fireEvent.doubleClick(bubble);
     const textarea = within(bubble).getByRole("textbox", { hidden: true });
+    expect(textarea).toHaveFocus();
+    expect((textarea as HTMLTextAreaElement).selectionStart).toBe(0);
+    expect((textarea as HTMLTextAreaElement).selectionEnd).toBe(4);
+
     fireEvent.change(textarea, { target: { value: "1行目\n2行目" } });
     fireEvent.blur(textarea);
     await waitFor(() =>
@@ -284,6 +285,12 @@ describe("Sidebar speech bubbles", () => {
       if (!el) throw new Error("bubble missing");
       return el as HTMLElement;
     });
+    pressKey(within(bubble).getByRole("textbox", { hidden: true }), {
+      key: "Enter",
+    });
+    await waitFor(() =>
+      expect(within(bubble).queryByRole("textbox", { hidden: true })).toBeNull(),
+    );
     fireEvent.click(bubble);
     pressKey(document.body, { key: "Delete" });
     await waitFor(() =>
@@ -306,6 +313,19 @@ describe("Sidebar speech bubbles", () => {
       fireEvent.click(document.querySelector(".timeline-body") ?? document.body);
       await openTaskRowMenu(name);
       fireEvent.click(screen.getByRole("menuitem", { name: "吹き出しを追加" }));
+      const addedBubble = await waitFor(() => {
+        const nodes = document.querySelectorAll(".sidebar-bubble");
+        if (nodes.length === 0) throw new Error("bubble missing");
+        return nodes[nodes.length - 1] as HTMLElement;
+      });
+      pressKey(within(addedBubble).getByRole("textbox", { hidden: true }), {
+        key: "Enter",
+      });
+      await waitFor(() =>
+        expect(
+          within(addedBubble).queryByRole("textbox", { hidden: true }),
+        ).toBeNull(),
+      );
     }
     await waitFor(() =>
       expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(3),
@@ -384,6 +404,9 @@ describe("Sidebar speech bubbles", () => {
     });
     expect(bubble.classList.contains("selected")).toBe(false);
     expect(within(bubble).getByText("既存の吹き出し")).toBeInTheDocument();
+    expect(
+      within(bubble).queryByRole("textbox", { hidden: true }),
+    ).toBeNull();
     pressKey(document.body, { key: "Delete" });
     await waitFor(() =>
       expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(1),
@@ -418,5 +441,119 @@ describe("Sidebar speech bubbles", () => {
     await waitFor(() =>
       expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(1),
     );
+  });
+
+  it("add then type and Enter commits; Shift+Enter keeps edit mode with newline", async () => {
+    const path = "/tmp/sidebar-bubbles/enter-commit.json";
+    const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
+    if (!parsed.ok) throw new Error(parsed.message);
+    await mountApp({ path, contents: parsed.canonicalJson }, invoke);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await openTaskRowMenu("設計");
+    fireEvent.click(screen.getByRole("menuitem", { name: "吹き出しを追加" }));
+
+    const bubble = await waitFor(() => {
+      const el = document.querySelector(".sidebar-bubble");
+      if (!el) throw new Error("bubble missing");
+      return el as HTMLElement;
+    });
+    const textarea = within(bubble).getByRole("textbox", { hidden: true });
+    fireEvent.change(textarea, { target: { value: "確定テキスト" } });
+    pressKey(textarea, { key: "Enter" });
+    await waitFor(() =>
+      expect(within(bubble).getByText("確定テキスト")).toBeInTheDocument(),
+    );
+    expect(bubble.classList.contains("selected")).toBe(true);
+    fireEvent.click(bubble);
+    pressKey(document.body, { key: "Enter" });
+    const textarea2 = await waitFor(() =>
+      within(bubble).getByRole("textbox", { hidden: true }),
+    );
+    fireEvent.change(textarea2, { target: { value: "A" } });
+    pressKey(textarea2, { key: "Enter", shiftKey: true });
+    expect(within(bubble).getByRole("textbox", { hidden: true })).toBe(
+      textarea2,
+    );
+    expect((textarea2 as HTMLTextAreaElement).value).toBe("A");
+  });
+
+  it("Escape restores edit text; composing Enter does not commit", async () => {
+    const path = "/tmp/sidebar-bubbles/escape-compose.json";
+    const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
+    if (!parsed.ok) throw new Error(parsed.message);
+    await mountApp({ path, contents: parsed.canonicalJson }, invoke);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await openTaskRowMenu("設計");
+    fireEvent.click(screen.getByRole("menuitem", { name: "吹き出しを追加" }));
+
+    const bubble = await waitFor(() => {
+      const el = document.querySelector(".sidebar-bubble");
+      if (!el) throw new Error("bubble missing");
+      return el as HTMLElement;
+    });
+    const textarea = within(bubble).getByRole("textbox", { hidden: true });
+    fireEvent.change(textarea, { target: { value: "捨てる" } });
+    pressKey(textarea, { key: "Escape" });
+    await waitFor(() =>
+      expect(within(bubble).getByText("吹き出し")).toBeInTheDocument(),
+    );
+
+    fireEvent.click(bubble);
+    pressKey(document.body, { key: "Enter" });
+    const textarea2 = within(bubble).getByRole("textbox", { hidden: true });
+    fireEvent.change(textarea2, { target: { value: "変換中" } });
+    const composingEnter = new KeyboardEvent("keydown", {
+      key: "Enter",
+      bubbles: true,
+      cancelable: true,
+    });
+    Object.defineProperty(composingEnter, "isComposing", {
+      configurable: true,
+      get: () => true,
+    });
+    Object.defineProperty(composingEnter, "keyCode", {
+      configurable: true,
+      get: () => 229,
+    });
+    textarea2.dispatchEvent(composingEnter);
+    expect(within(bubble).getByRole("textbox", { hidden: true })).toBe(
+      textarea2,
+    );
+    expect((textarea2 as HTMLTextAreaElement).value).toBe("変換中");
+  });
+
+  it("hover alone does not edit; Delete while editing does not delete bubble", async () => {
+    const path = "/tmp/sidebar-bubbles/hover-delete-edit.json";
+    const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
+    if (!parsed.ok) throw new Error(parsed.message);
+    await mountApp({ path, contents: parsed.canonicalJson }, invoke);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await openTaskRowMenu("設計");
+    fireEvent.click(screen.getByRole("menuitem", { name: "吹き出しを追加" }));
+
+    const bubble = await waitFor(() => {
+      const el = document.querySelector(".sidebar-bubble");
+      if (!el) throw new Error("bubble missing");
+      return el as HTMLElement;
+    });
+    const textareaCommit = within(bubble).getByRole("textbox", { hidden: true });
+    fireEvent.change(textareaCommit, { target: { value: "残す" } });
+    pressKey(textareaCommit, { key: "Enter" });
+    await waitFor(() =>
+      expect(within(bubble).queryByRole("textbox", { hidden: true })).toBeNull(),
+    );
+
+    fireEvent.pointerEnter(bubble);
+    expect(within(bubble).queryByRole("textbox", { hidden: true })).toBeNull();
+
+    pressKey(document.body, { key: "Enter" });
+    const textarea = await waitFor(() =>
+      within(bubble).getByRole("textbox", { hidden: true }),
+    );
+    pressKey(textarea, { key: "Delete" });
+    expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(1);
   });
 });

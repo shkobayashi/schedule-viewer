@@ -94,7 +94,7 @@ async function assertBubbleHitTestable(
 async function addBubbleOnTask(
   page: import("playwright/test").Page,
   taskLabel: string,
-) {
+): Promise<void> {
   const row = page.locator(".sidebar-row.task", { hasText: taskLabel }).first();
   await row.scrollIntoViewIfNeeded();
   await row.waitFor({ state: "visible" });
@@ -108,6 +108,33 @@ async function addBubbleOnTask(
     .click();
   await expect(page.locator(".sidebar-bubble")).toHaveCount(1);
 }
+
+test("smoke schedule add then keyboard edit commits multiline text", async ({
+  page,
+}) => {
+  await bootNormalPage(page, 5173, { clearLocalStorage: true });
+  await page.goto(
+    `http://127.0.0.1:5173/?path=${encodeURIComponent(smokeSchedulePath)}`,
+  );
+  await page.locator(".timeline-body").waitFor({ state: "visible" });
+  await addBubbleOnTask(page, "設計");
+  const bubble = page.locator(".sidebar-bubble").first();
+  const textarea = bubble.locator(".sidebar-bubble-textarea");
+  await expect(textarea).toBeFocused();
+  await page.keyboard.type("表示テスト");
+  await page.keyboard.press("Enter");
+  await expect(bubble.locator(".sidebar-bubble-body")).toHaveText("表示テスト");
+  await bubble.click();
+  await page.keyboard.press("Enter");
+  await expect(textarea).toBeFocused();
+  await page.keyboard.press("End");
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.type("二行目");
+  await page.keyboard.press("Enter");
+  await expect(bubble.locator(".sidebar-bubble-body")).toHaveText(
+    "表示テスト\n二行目",
+  );
+});
 
 async function assertBubbleLeftFixedWhileChartScrollsH(
   page: import("playwright/test").Page,
