@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
@@ -11,6 +11,7 @@ import {
   tryMcpSetAssigneeIds,
   tryMcpSetPredecessors,
   tryMcpSetTaskDates,
+  type McpEditPlanOp,
 } from "./mcpEditPlan";
 import { computeVisibleRows } from "./rows";
 import type { Category, ScheduleDocument, ScheduleFilters, Task, VisibleRow } from "./types";
@@ -21,11 +22,14 @@ import {
   createDocumentHistory,
   pushDocumentHistory,
   redoDocumentHistory,
+  snapshotsEqual,
   undoDocumentHistory,
   type DocumentSnapshot,
 } from "./history";
+import * as tasksModule from "./tasks";
 import { cloneCategories } from "./tasks";
 import { cloneConnections } from "./connections";
+import { cloneBubbles } from "./bubbles";
 import { SCHEDULE_SCHEMA_VERSION } from "./types";
 
 const CAT_A = "c1000001-0000-4000-8000-000000000001";
@@ -1129,5 +1133,399 @@ describe("applyMcpEditPlanOps", () => {
       [],
     );
     expect(deleted.ok).toBe(true);
+  });
+});
+
+describe("edit_plan bubble ops", () => {
+  function docWithTaskBubble(
+    text: string,
+    extra?: Partial<{ dx: number; dy: number; width: number; anchor: string }>,
+  ): ScheduleDocument {
+    const bubbleId = "a1000001-0000-4000-8000-000000000001";
+    return {
+      ...documentFromCategories(baseCategories()),
+      bubbles: [
+        {
+          id: bubbleId,
+          target: { kind: "row", id: TASK_A },
+          anchor: (extra?.anchor ?? "e") as "e",
+          dx: extra?.dx ?? 12,
+          dy: extra?.dy ?? -40,
+          width: extra?.width ?? 160,
+          text,
+        },
+      ],
+    };
+  }
+
+  it("addBubble uses defaults and appends", () => {
+    const doc = documentFromCategories(baseCategories());
+    const result = applyMcpEditPlanOps(
+      doc,
+      [
+        {
+          type: "addBubble",
+          target: { kind: "row", id: TASK_A },
+          text: "メモ",
+          anchor: "e",
+          dx: 12,
+          dy: -40,
+          width: 160,
+        },
+      ],
+      visibleRows,
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const bubble = result.document.bubbles?.[0];
+    expect(bubble?.text).toBe("メモ");
+    expect(bubble?.anchor).toBe("e");
+    expect(bubble?.dx).toBe(12);
+    expect(bubble?.dy).toBe(-40);
+    expect(bubble?.width).toBe(160);
+    expect(bubble?.target).toEqual({ kind: "row", id: TASK_A });
+  });
+
+  it("parse addBubble applies omitted geometry defaults", () => {
+    const parsed = parseMcpEditPlanOps({
+      ops: [
+        {
+          type: "addBubble",
+          target: { kind: "row", id: TASK_A },
+          text: "hi",
+        },
+      ],
+    });
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.ops[0]).toMatchObject({
+      type: "addBubble",
+      anchor: "e",
+      dx: 12,
+      dy: -40,
+      width: 160,
+    });
+  });
+
+  it("rejects addBubble errors", () => {
+    const cases: Array<{ op: Record<string, unknown>; message: string }> = [
+      {
+        op: { type: "addBubble", text: "x" },
+        message: "addBubble には target と text が要ります。",
+      },
+      {
+        op: {
+          type: "addBubble",
+          target: { kind: "task", id: TASK_A },
+          text: "x",
+        },
+        message: "target.kind は row だけです。",
+      },
+      {
+        op: {
+          type: "addBubble",
+          target: { kind: "row", id: "missing" },
+          text: "x",
+        },
+        message: "行が見つかりません。",
+      },
+      {
+        op: {
+          type: "addBubble",
+          target: { kind: "row", id: TASK_A },
+          text: "   ",
+        },
+        message: "文が空です。",
+      },
+      {
+        op: {
+          type: "addBubble",
+          target: { kind: "row", id: TASK_A },
+          text: "x",
+          anchor: "east",
+        },
+        message: "anchor は n, ne, e, se, s, sw, w, nw のいずれかです。",
+      },
+      {
+        op: {
+          type: "addBubble",
+          target: { kind: "row", id: TASK_A },
+          text: "x",
+          dx: Number.NaN,
+        },
+        message: "dx は有限の数にしてください。",
+      },
+      {
+        op: {
+          type: "addBubble",
+          target: { kind: "row", id: TASK_A },
+          text: "x",
+          dy: Number.POSITIVE_INFINITY,
+        },
+        message: "dy は有限の数にしてください。",
+      },
+      {
+        op: {
+          type: "addBubble",
+          target: { kind: "row", id: TASK_A },
+          text: "x",
+          width: 71,
+        },
+        message: "幅は 72 以上にしてください。",
+      },
+      {
+        op: { type: "updateBubble", bubbleId: "x" },
+        message: "変える項目がありません。",
+      },
+      {
+        op: { type: "updateBubble", bubbleId: "x", text: "   " },
+        message: "文が空です。",
+      },
+      {
+        op: {
+          type: "updateBubble",
+          bubbleId: "a1000001-0000-4000-8000-000000000099",
+          text: "y",
+        },
+        message: "吹き出しが見つかりません。",
+      },
+      {
+        op: {
+          type: "deleteBubble",
+          bubbleId: "a1000001-0000-4000-8000-000000000099",
+        },
+        message: "吹き出しが見つかりません。",
+      },
+    ];
+    for (const { op, message } of cases) {
+      const parsed = parseMcpEditPlanOps({ ops: [op] });
+      if (parsed.ok) {
+        const applied = applyMcpEditPlanOps(
+          documentFromCategories(baseCategories()),
+          parsed.ops,
+          visibleRows,
+        );
+        expect(applied.ok, JSON.stringify(op)).toBe(false);
+        if (!applied.ok) expect(applied.message).toBe(message);
+      } else {
+        expect(parsed.message).toBe(message);
+      }
+    }
+  });
+
+  it("updateBubble text-only keeps array order", () => {
+    const doc = docWithTaskBubble("old");
+    const bubbleId = doc.bubbles![0]!.id;
+    const result = applyMcpEditPlanOps(
+      doc,
+      [{ type: "updateBubble", bubbleId, text: "new" }],
+      visibleRows,
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.document.bubbles?.[0]?.id).toBe(bubbleId);
+    expect(result.document.bubbles?.[0]?.text).toBe("new");
+  });
+
+  it("updateBubble geometry moves bubble to end", () => {
+    const doc: ScheduleDocument = {
+      ...documentFromCategories(baseCategories()),
+      bubbles: [
+        {
+          id: "a1000001-0000-4000-8000-000000000002",
+          target: { kind: "row", id: TASK_B },
+          anchor: "e",
+          dx: 0,
+          dy: 0,
+          width: 160,
+          text: "b",
+        },
+        {
+          id: "a1000001-0000-4000-8000-000000000001",
+          target: { kind: "row", id: TASK_A },
+          anchor: "e",
+          dx: 12,
+          dy: -40,
+          width: 160,
+          text: "a",
+        },
+      ],
+    };
+    const result = applyMcpEditPlanOps(
+      doc,
+      [
+        {
+          type: "updateBubble",
+          bubbleId: "a1000001-0000-4000-8000-000000000001",
+          dx: 20,
+        },
+      ],
+      visibleRows,
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const ids = result.document.bubbles?.map((b) => b.id);
+    expect(ids).toEqual([
+      "a1000001-0000-4000-8000-000000000002",
+      "a1000001-0000-4000-8000-000000000001",
+    ]);
+  });
+
+  it("add then update in one call is one undo step", () => {
+    const fixedBubbleId = "b2000001-0000-4000-8000-000000000001";
+    const idSpy = vi
+      .spyOn(tasksModule, "uniqueScheduleId")
+      .mockReturnValue(fixedBubbleId);
+
+    function snapshotFrom(doc: ScheduleDocument) {
+      return {
+        title: doc.title,
+        categories: cloneCategories(doc.categories),
+        milestoneGroups: doc.milestoneGroups.map((g) => ({ ...g })),
+        milestones: doc.milestones.map((m) => ({ ...m })),
+        connections: cloneConnections(doc.connections),
+        bubbles: cloneBubbles(doc.bubbles),
+      };
+    }
+    let history = createDocumentHistory();
+    let current: DocumentSnapshot = snapshotFrom(
+      documentFromCategories(baseCategories()),
+    );
+    const baseDoc = (): ScheduleDocument => ({
+      schemaVersion: SCHEDULE_SCHEMA_VERSION,
+      title: current.title,
+      categories: current.categories,
+      milestoneGroups: current.milestoneGroups,
+      milestones: current.milestones,
+      connections: current.connections,
+      bubbles: current.bubbles,
+      levels: current.levels,
+      outline: current.outline,
+    });
+    const applyOps = (ops: readonly McpEditPlanOp[]) => {
+      const applied = applyMcpEditPlanOps(baseDoc(), ops, visibleRows);
+      expect(applied.ok).toBe(true);
+      if (!applied.ok) throw new Error(applied.message);
+      const next = snapshotFrom(applied.document);
+      const pushed = pushDocumentHistory(history, current, next);
+      expect(pushed?.applied).toBeTruthy();
+      if (!pushed?.applied) throw new Error("history not pushed");
+      history = pushed.history;
+      current = pushed.applied;
+    };
+
+    applyOps([
+      {
+        type: "addBubble",
+        target: { kind: "row", id: TASK_A },
+        text: "first",
+        anchor: "e",
+        dx: 12,
+        dy: -40,
+        width: 160,
+      },
+      {
+        type: "updateBubble",
+        bubbleId: fixedBubbleId,
+        text: "second",
+      },
+    ]);
+    expect(current.bubbles?.[0]?.text).toBe("second");
+    expect(history.past.length).toBe(1);
+    const undone = undoDocumentHistory(history, current);
+    expect(undone).not.toBeNull();
+    expect(
+      snapshotsEqual(
+        undone!.snapshot,
+        snapshotFrom(documentFromCategories(baseCategories())),
+      ),
+    ).toBe(true);
+
+    const docBeforeFail = documentFromCategories(baseCategories());
+    const failed = applyMcpEditPlanOps(
+      docBeforeFail,
+      [
+        {
+          type: "addBubble",
+          target: { kind: "row", id: TASK_A },
+          text: "ok",
+          anchor: "e",
+          dx: 12,
+          dy: -40,
+          width: 160,
+        },
+        {
+          type: "addBubble",
+          target: { kind: "row", id: TASK_B },
+          text: "   ",
+          anchor: "e",
+          dx: 12,
+          dy: -40,
+          width: 160,
+        },
+      ],
+      visibleRows,
+    );
+    expect(failed.ok).toBe(false);
+    expect(docBeforeFail.bubbles).toBeUndefined();
+    idSpy.mockRestore();
+  });
+
+  it("no-op update does not push history", () => {
+    const doc = docWithTaskBubble("same");
+    const bubbleId = doc.bubbles![0]!.id;
+    const current = {
+      title: doc.title,
+      categories: cloneCategories(doc.categories),
+      milestoneGroups: doc.milestoneGroups.map((g) => ({ ...g })),
+      milestones: doc.milestones.map((m) => ({ ...m })),
+      connections: cloneConnections(doc.connections),
+      bubbles: cloneBubbles(doc.bubbles),
+    };
+    const history = createDocumentHistory();
+    const applied = applyMcpEditPlanOps(
+      doc,
+      [{ type: "updateBubble", bubbleId, text: "same" }],
+      visibleRows,
+    );
+    expect(applied.ok).toBe(true);
+    if (!applied.ok) return;
+    const pushed = pushDocumentHistory(
+      history,
+      current,
+      {
+        ...current,
+        bubbles: cloneBubbles(applied.document.bubbles),
+      },
+    );
+    expect(pushed?.applied).toBeNull();
+  });
+
+  it("mixes setTaskDates with bubble ops atomically", () => {
+    const doc = documentFromCategories(baseCategories());
+    const failed = applyMcpEditPlanOps(
+      doc,
+      [
+        {
+          type: "setTaskDates",
+          taskId: TASK_A,
+          start: "2026-06-02",
+          end: "2026-06-01",
+        },
+        {
+          type: "addBubble",
+          target: { kind: "row", id: TASK_A },
+          text: "x",
+          anchor: "e",
+          dx: 12,
+          dy: -40,
+          width: 160,
+        },
+      ],
+      visibleRows,
+    );
+    expect(failed.ok).toBe(false);
+    expect(doc.bubbles).toBeUndefined();
+    expect(doc.categories[0].groups[0].tasks[0].start).toBe("2026-04-01");
   });
 });

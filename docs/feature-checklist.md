@@ -110,7 +110,7 @@ MCP と read-screen は、同じものを渡す。機能 ID は、上の表の�
 | 前面の文書の置き換え | 置き換える | `replace_schedule` は前面ウィンドウの文書だけを置き、ファイルには書かない。絞り込み、折りたたみ、ズーム、スクロール、系統は残す。選択は、新しい文書に同じタスクの id があれば残す。操作の途中と、衝突以外のダイアログが開いているあいだは拒む。衝突の確認だけが開いているときは置き換えられる。成功してタスクが2件以上変わったとき、LLM は `schedule-talk` の手順に従い `explain_view` と `explain_overlay` の両方で示し、チャットでも説明する |
 | 見方の変更 | 操作する | `set_view` は前面の見方だけを変え、文書は未保存にしない。`lineage`、絞り込み、折りたたみに触れるときは説明（VIEW-16）を消す。`hiddenMilestoneIds` だけのときは説明を消さない |
 | 説明のための見え方 | 操作する | `explain_view` は前面に説明用のタスク id、マイルストン帯の行 id、星 id と折りたたみを掛け、`explain_overlay` は半透明と印（タスク、日付、星、帯の行）と試しの計画（タスク変更と `milestoneChanges`）を重ねる。`apply_explanation_pattern` は選んだパターンを未保存の計画へ一度に入れ、内容が変わった成功では説明と試しの計画を消す。次回起動には残さない。読み取りでは `view.explanation` と `explanationOverlay` を見る |
-| 計画の部分更新 | 操作する | `edit_plan` は前面の文書を未保存のまま変え、日付、担当、先行、タスク・グループ・カテゴリ・見出しの並べ替えと追加・削除を受け付ける。成功時は差分テキストを返す。成功してタスクが2件以上変わったとき、LLM は `schedule-talk` の手順に従い `explain_view` と `explain_overlay` の両方で示し、チャットでも説明する |
+| 計画の部分更新 | 操作する | `edit_plan` は前面の文書を未保存のまま変え、日付、担当、先行、並べ替え、タスク・グループ・カテゴリ・見出しの追加・削除、吹き出し（addBubble、updateBubble、deleteBubble）を受け付ける。成功時は差分テキストを返す。成功してタスクが2件以上変わったとき、LLM は `schedule-talk` の手順に従い `explain_view` と `explain_overlay` の両方で示し、チャットでも説明する |
 | ファイルと設定の書き込み | 操作する | `file_action`、`catalog_action`、`set_preferences` は結果の JSON だけでダイアログを開かない |
 | 取り消し | 操作する | `history` は前面で 1 段だけ戻すか進める。見方と選択は戻らない |
 | ウィンドウ | 操作する | `focus_window`、`open_new_window`、`close_window`、`minimize_window`。読み取りは前面を変えない |

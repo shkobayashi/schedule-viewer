@@ -15,6 +15,7 @@ import {
   type DocumentHistory,
   type DocumentSnapshot,
 } from "../../model/history";
+import { speechBubblesOrEmpty } from "../../model/bubbles";
 import { coerceOutlineStorageDocument } from "../../model/mcpEditPlan";
 import {
   REPLACE_SCHEDULE_REJECT_REASON,
@@ -74,6 +75,7 @@ export type ScheduleDocumentCommitBridge = {
   setDiskEpoch: Dispatch<SetStateAction<number>>;
   setReorderPreview: (value: unknown) => void;
   pruneUiForDocument: (snapshot: DocumentSnapshot) => void;
+  skipBubbleAutoSelectIdsRef: MutableRefObject<ReadonlySet<ScheduleId>>;
   clearExplanationSession: () => void;
   explanationViewRef: MutableRefObject<ExplanationViewState | null>;
   explanationOverlayRef: MutableRefObject<ExplanationOverlayState | null>;
@@ -222,6 +224,9 @@ export function useScheduleDocumentCommit({
           reason: REPLACE_SCHEDULE_REJECT_REASON.startupRecovery,
         };
       }
+      const beforeBubbleIds = new Set(
+        speechBubblesOrEmpty(current.bubbles).map((bubble) => bubble.id),
+      );
       const next = snapshotFromDocument(coerceOutlineStorageDocument(document));
       const pushed = pushDocumentHistory(historyRef.current, current, next);
       if (!pushed) {
@@ -231,6 +236,14 @@ export function useScheduleDocumentCommit({
       syncHistoryUi();
       if (!pushed.applied) {
         return { outcome: "unchanged", screenJson: currentJson };
+      }
+      const addedBubbleIds = speechBubblesOrEmpty(pushed.applied.bubbles)
+        .map((bubble) => bubble.id)
+        .filter((id) => !beforeBubbleIds.has(id));
+      if (addedBubbleIds.length > 0) {
+        const skip = new Set(bridge.skipBubbleAutoSelectIdsRef.current);
+        for (const id of addedBubbleIds) skip.add(id);
+        bridge.skipBubbleAutoSelectIdsRef.current = skip;
       }
       documentRef.current = pushed.applied;
       bridge.setTitle(pushed.applied.title);

@@ -1094,7 +1094,7 @@ Tauri で作ったデスクトップアプリをデスクトップ版、`npm run
 
 **操作** デスクトップ版の設定の「画面の状態を渡す」で、mcp.json に貼る JSON をコピーし、Cursor または Claude の mcp.json へ貼る。同じバイナリを `--mcp` で起動するのは、登録したクライアントである。設定からプロセスは起動しない。
 
-**挙動** 開いているアプリ向けに、読み取り 8 ツールと前面ウィンドウ向けの操作 14 ツールを返す。合計 22 個である。まとめて呼ぶ必要はない。読み取り 8 ツール（`open_windows`、`schedule_diff`、`baseline_diffs`、`selected_task`、`selected_tasks`、`selected_bubbles`、`filtered_tasks`、`current_schedule`）の説明の末尾には、判断の手順は `schedule-talk` スキルにある、と一行だけ載せる。見た目で指す手順そのものは書かない。前面向けの操作は、起動復旧が終わる前、ファイルの書き込みが進行中、または画面の操作が途中のときは拒む。標準入力の JSON に `discardInProgress: true` があれば、詳細パネルや一括パネルの未確定、並べ替えのプレビュー、日付バーのドラッグ、開いているダイアログを確定せず閉じてから実行する。起動復旧が終わっていないときと、ファイルの書き込みが進行中のときは、この印があっても拒む。印が無い拒否のあとは、ウィンドウごとの世代番号を進め、進行中の確定があとから文書へ載らないようにする。`replace_schedule` の引数はスケジュール JSON 全体である。
+**挙動** 開いているアプリ向けに、読み取り 8 ツールと前面ウィンドウ向けの操作 14 ツールを返す。合計 22 個である。まとめて呼ぶ必要はない。読み取り 8 ツール（`open_windows`、`schedule_diff`、`baseline_diffs`、`selected_task`、`selected_tasks`、`selected_bubbles`、`filtered_tasks`、`current_schedule`）の説明の末尾には、判断の手順は `schedule-talk` スキルにある、と一行だけ載せる。見た目で指す手順そのものは書かない。前面向けの操作は、起動復旧が終わる前、ファイルの書き込みが進行中、または画面の操作が途中のときは拒む。標準入力の JSON に `discardInProgress: true` があれば、詳細パネルや一括パネルの未確定、並べ替えのプレビュー、日付バーのドラッグ、左一覧の吹き出しの本文入力の途中、吹き出しの移動・幅変更のドラッグ、開いているダイアログを確定せず閉じてから実行する。吹き出しの入力下書きは Escape と同じく確定せず捨て、ドラッグは確定せずやめる。起動復旧が終わっていないときと、ファイルの書き込みが進行中のときは、この印があっても拒む。印が無い拒否のあとは、ウィンドウごとの世代番号を進め、進行中の確定があとから文書へ載らないようにする。`replace_schedule` の引数はスケジュール JSON 全体である。
 
 読み取り 7 つ（`schedule_diff`、`baseline_diffs`、`selected_task`、`selected_tasks`、`selected_bubbles`、`filtered_tasks`、`current_schedule`）は、省略できる文字列 `window` を受け付ける。省略時は、記録の前面、OS の前面、直近の前面順の順で決まる 1 ウィンドウを読む。`window` には生きている webview の内部ラベル（`open_windows` の `label`）だけを渡す。ファイル名やフォルダ名は渡さない。読んでもそのウィンドウは前面にしない。
 
@@ -1132,6 +1132,8 @@ Tauri で作ったデスクトップアプリをデスクトップ版、`npm run
 `set_view`、`explain_view`、`explain_overlay`、`apply_explanation_pattern`、`edit_plan`、`file_action`、`catalog_action`、`set_preferences`、`history`、`open_new_window` は前面だけを対象にし、`window` は受け付けない。CLI で `--window` を付けたときは、待ち受けへ送らずツールごとの拒否文を返す。
 
 `edit_plan` と `file_action` の保存は、ディスク上の内容が開いたときと同じならそのパスへ書く。違うときは、上書きか別名かの結果が無いと拒む。保存先が無い保存も拒む。書き出しは、そのときの絞り込みと折りたたみで残っている行だけを含む。`catalog_action` で `save` が無い一覧操作は、保存の結果が無いときファイルの内容を変えない。
+
+`edit_plan` の `ops` は次の `type` を受け付ける。`setTaskDates`、`setAssigneeIds`、`setPredecessors`、`moveTask`、`moveCategory`、`moveGroup`、`deleteTask`、`deleteCategory`、`deleteGroup`、`deleteOutlineHeading`、`addBubble`、`updateBubble`、`deleteBubble` である。1 回の呼び出しで配列順に適用し、1 回の成功は取り消しの 1 段である。途中の要素で失敗したときは文書は変えない。適用後が呼び出し前と同じときは履歴に積まない。`addBubble` は `target`（`{ "kind": "row", "id" }`）と `text`（空白以外）を要り、`anchor`（省略時 `"e"`）、`dx`（省略時 `12`）、`dy`（省略時 `-40`）、`width`（省略時 `160`）は省略できる。吹き出し id はサーバが UUID で作り、吹き出しの選択や本文入力は開かない。`updateBubble` は `bubbleId` と、`text`、`dx`、`dy`、`width` のうち 1 つ以上を渡す。本文だけの変更は配列順を変えない。`dx`、`dy`、`width` の変更は画面と同じく末尾へ移す。`deleteBubble` は `bubbleId` で 1 件削除し、選ばれていた id は選択から外す。行ターゲットは `row` だけである。吹き出しをファイルの `explain_overlay` や説明用の半透明へは書かない。
 
 `focus_window` と `minimize_window` は、対象ウィンドウの操作が途中のときは実行しない（MCP の拒否と同じ判定）。
 

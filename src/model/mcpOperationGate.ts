@@ -27,6 +27,8 @@ export type McpUiBlockingInput = {
   reorderDragging: boolean;
   sidebarReorderDragging: boolean;
   chartBarDragging: boolean;
+  speechBubbleTextEditing: boolean;
+  speechBubbleDragging: boolean;
   modalDialogOpen: boolean;
   externalReloadConflictDialogOpen: boolean;
 };
@@ -43,6 +45,8 @@ export function assessMcpUiBlocking(
   if (input.reorderDragging) return true;
   if (input.sidebarReorderDragging) return true;
   if (input.chartBarDragging) return true;
+  if (input.speechBubbleTextEditing) return true;
+  if (input.speechBubbleDragging) return true;
   if (input.modalDialogOpen) {
     if (
       options?.allowExternalReloadConflictDialog &&
