@@ -140,12 +140,17 @@ test("explain overlay bubble mark highlights bubble not task bar", async ({
   const labels = await readContextMenuLabels(page);
   const addBubbleLabel = labels.find((label) => label.includes("吹き出しを追加"));
   if (!addBubbleLabel) throw new Error("add bubble menu missing");
-  await page.getByRole("menuitem", { name: addBubbleLabel }).click();
+  await page
+    .locator(".context-menu [role='menuitem']", {
+      has: page.locator(".context-menu-label", { hasText: addBubbleLabel }),
+    })
+    .click();
   const bubble = page.locator(".sidebar-bubble").first();
-  await bubble.waitFor({ state: "visible" });
-  await bubble.locator(".sidebar-bubble-body").dblclick();
-  await bubble.locator("textarea").fill("説明用");
-  await bubble.locator("textarea").press("Enter");
+  await expect(bubble).toBeVisible();
+  const textarea = bubble.locator(".sidebar-bubble-textarea");
+  await expect(textarea).toBeFocused();
+  await page.keyboard.type("説明用");
+  await page.keyboard.press("Enter");
   const bubbleId = await bubble.getAttribute("data-bubble-id");
   if (!bubbleId) throw new Error("bubble id missing");
   await page.waitForFunction(
