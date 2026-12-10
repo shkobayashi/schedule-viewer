@@ -434,6 +434,11 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scripts/ci-changed-path-flags.test.mjs` | `ci workflow script: src App is frontend only` | — |
 | `scripts/ci-changed-path-flags.test.mjs` | `ci workflow script: src-tauri lib is rust only` | — |
 | `scripts/ci-changed-path-flags.test.mjs` | `ci workflow script: consult rule and session are agentdocs only` | — |
+| `scripts/write-schedule-bubbles.test.mjs` | `write-schedule validate-schedule accepts a valid bubble fixture` | FILE-01 |
+| `scripts/write-schedule-bubbles.test.mjs` | `write-schedule validate-schedule rejects dangling bubble row id` | FILE-01 |
+| `scripts/write-schedule-bubbles.test.mjs` | `write-schedule validate-schedule rejects whitespace-only bubble text` | FILE-01 |
+| `scripts/write-schedule-bubbles.test.mjs` | `write-schedule validate-schedule rejects bubble width 71` | FILE-01 |
+| `scripts/write-schedule-bubbles.test.mjs` | `write-schedule validate-schedule rejects duplicate bubble id` | FILE-01 |
 
 ### Vitest
 
