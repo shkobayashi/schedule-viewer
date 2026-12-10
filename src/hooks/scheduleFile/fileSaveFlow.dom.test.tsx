@@ -803,6 +803,29 @@ describe("file save flow", () => {
     expect(screen.queryByRole("dialog", { name: "差分" })).toBeNull();
   });
 
+  it("adding a bubble marks dirty and shows the collapsed diff handle (FILE-07, EDIT-24)", async () => {
+    const { ref } = await mountOpenSmoke();
+    await waitFor(() => {
+      act(() => {
+        ref.current!.schedule.createSpeechBubbleForRow(TASK_DESIGN);
+      });
+      expect(ref.current!.schedule.bubbles?.length).toBe(1);
+    });
+    await waitFor(() => {
+      expect(ref.current!.scheduleFile.isDirty).toBe(true);
+      expect(ref.current!.scheduleFile.currentJson).toContain('"bubbles"');
+    });
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "未保存" })).toBeInTheDocument();
+    });
+    await waitFor(
+      () => {
+        expect(screen.getByRole("button", { name: /^差分$/ })).toBeInTheDocument();
+      },
+      { timeout: 15_000 },
+    );
+  });
+
   it("a broken file on disk yields the read error and no diff rows (FILE-07)", async () => {
     const { flow, ref } = await mountOpenSmoke();
     flow.setDisk(FLOW_SCHEDULE_PATH, "{ broken");
