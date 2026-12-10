@@ -12,7 +12,13 @@ import {
   taskBarAnchorInBody,
   taskBarRectInBody,
 } from "./taskBarLayout";
+import {
+  layoutSidebarBubblePaint,
+  resolveSidebarBubbleMeasuredHeight,
+  rowIndexForBubbleTarget,
+} from "./bubbleLayout";
 import type { MilestoneBandLayout } from "./milestones";
+import type { StickyDraw } from "./stickyRows";
 import {
   collectTaskBarLabelObstacles,
   estimateChartTextWidth,
@@ -23,7 +29,14 @@ import type { ExplanationMark, ExplanationMarkKind } from "./explainOverlayTypes
 import type { ExplanationPattern } from "./explainOverlayPatterns";
 import { trialMarkBarRect } from "./explainOverlayPatterns";
 import type { Member, MemberId } from "./memberTypes";
-import type { Milestone, ScheduleId, VisibleRow, Category, OutlineRoot } from "./types";
+import type {
+  Milestone,
+  ScheduleId,
+  SpeechBubble,
+  VisibleRow,
+  Category,
+  OutlineRoot,
+} from "./types";
 
 export function buildTaskBarAnchorsForOverlay(input: {
   visibleRows: readonly VisibleRow[];
@@ -75,6 +88,17 @@ export type ExplanationBalloonLayout = {
   number?: number;
   visible: boolean;
   placement: ExplanationBalloonPlacement;
+  color?: string;
+};
+
+export type ExplanationBubbleFrameLayout = {
+  markIndex: number;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  kind: ExplanationMarkKind;
+  visible: boolean;
   color?: string;
 };
 
@@ -517,6 +541,11 @@ export type BuildExplanationOverlayGeometryInput = {
   memberCatalog?: Map<MemberId, Member> | null;
   assigneeDuplicateNames?: ReadonlySet<string>;
   displayScale?: number;
+  bubbles?: readonly SpeechBubble[];
+  sidebarWidth?: number;
+  stickyHiddenIndexes?: readonly number[];
+  stickyDraws?: readonly StickyDraw[];
+  bubbleMeasuredHeights?: ReadonlyMap<ScheduleId, number>;
 };
 
 function explanationBalloonMaxWidth(displayScale: number): number {
@@ -562,6 +591,7 @@ export type ExplanationOverlayGeometry = {
   headerBalloons: ExplanationBalloonLayout[];
   milestoneBalloons: ExplanationBalloonLayout[];
   bodyBalloons: ExplanationBalloonLayout[];
+  bodyBubbleFrames: ExplanationBubbleFrameLayout[];
   sidebarMarkKinds: Map<ScheduleId, ExplanationMarkKind>;
 };
 
@@ -677,12 +707,73 @@ export function buildExplanationOverlayGeometry(
   const bodyBalloons: ExplanationBalloonLayout[] = [];
   const headerBalloonDrafts: BalloonDraft[] = [];
   const bodyBalloonDrafts: BalloonDraft[] = [];
+  const bodyBubbleFrames: ExplanationBubbleFrameLayout[] = [];
+  const savedBubbleBoxObstacles: TextObstacleRect[] = [];
   const balloonMaxWidth = explanationBalloonMaxWidth(input.displayScale ?? 1);
+  const displayScale = input.displayScale ?? 1;
 
   for (let markIndex = 0; markIndex < input.marks.length; markIndex += 1) {
     const mark = input.marks[markIndex]!;
     const kind = mark.kind;
     const color = mark.color;
+
+    if (mark.bubbleId != null) {
+      const bubble = (input.bubbles ?? []).find(
+        (item) => item.id === mark.bubbleId,
+      );
+      if (bubble == null) continue;
+      const measuredHeight = resolveSidebarBubbleMeasuredHeight(
+        bubble,
+        displayScale,
+        input.bubbleMeasuredHeights,
+      );
+      const paint =
+        input.sidebarWidth != null
+          ? layoutSidebarBubblePaint({
+              bubble,
+              rows: input.visibleRows,
+              scrollY: input.scrollY,
+              viewportHeight: input.bodyHeight,
+              rowHeight: input.rowHeight,
+              hiddenIndexes: input.stickyHiddenIndexes ?? [],
+              stickyDraws: input.stickyDraws ?? [],
+              sidebarWidth: input.sidebarWidth,
+              scale: displayScale,
+              measuredHeight,
+            })
+          : null;
+      if (paint == null) continue;
+      const box = paint.box;
+      bodyBubbleFrames.push({
+        markIndex,
+        left: box.left,
+        top: box.top,
+        width: box.width,
+        height: box.height,
+        kind,
+        visible: bubbleExplanationMarkVisible(box, input),
+        ...(color != null ? { color } : {}),
+      });
+      savedBubbleBoxObstacles.push({
+        left: box.left,
+        top: box.top,
+        right: box.left + box.width,
+        bottom: box.top + box.height,
+      });
+      const anchorX = box.left + box.width / 2;
+      const anchorY = box.top;
+      bodyBalloonDrafts.push({
+        markIndex,
+        left: anchorX,
+        top: anchorY,
+        maxWidth: balloonMaxWidth,
+        label: mark.label,
+        number: mark.number,
+        visible: bubbleExplanationMarkVisible(box, input),
+        ...(color != null ? { color } : {}),
+      });
+      continue;
+    }
 
     if (mark.taskId != null) {
       let bar: OverlayRect | null = null;
@@ -887,6 +978,7 @@ export function buildExplanationOverlayGeometry(
   }
 
   const { obstacles, labelObstacles } = buildBodyBalloonObstacles(input);
+  const bodyObstacles = [...obstacles, ...savedBubbleBoxObstacles];
 
   headerBalloons.push(
     ...layoutExplanationBalloons(headerBalloonDrafts, {
@@ -901,7 +993,6 @@ export function buildExplanationOverlayGeometry(
 
   const milestoneBandHeight =
     input.milestoneBandLayout?.totalHeight ?? 0;
-  const displayScale = input.displayScale ?? 1;
   const milestoneBalloonLayoutHeight =
     milestoneExplanationBalloonOverlayHeight(milestoneBandHeight, displayScale);
   const milestoneBalloons =
@@ -921,8 +1012,8 @@ export function buildExplanationOverlayGeometry(
     ...layoutExplanationBalloons(bodyBalloonDrafts, {
       bodyHeight: input.bodyHeight,
       timelineWidth: input.timelineWidth,
-      displayScale: input.displayScale ?? 1,
-      obstacles,
+      displayScale,
+      obstacles: bodyObstacles,
       labelObstacles,
     }),
   );
@@ -934,8 +1025,20 @@ export function buildExplanationOverlayGeometry(
     headerBalloons,
     milestoneBalloons,
     bodyBalloons,
+    bodyBubbleFrames,
     sidebarMarkKinds: explanationSidebarMarkKinds(input.marks),
   };
+}
+
+function bubbleExplanationMarkVisible(
+  box: { left: number; top: number; width: number; height: number },
+  input: BuildExplanationOverlayGeometryInput,
+): boolean {
+  const right = box.left + box.width;
+  const bottom = box.top + box.height;
+  if (right < 0 || box.left > input.timelineWidth) return false;
+  if (bottom < 0 || box.top > input.bodyHeight) return false;
+  return true;
 }
 
 function headerBalloonVisible(
@@ -990,6 +1093,7 @@ export type PlanExplanationScrollInput = {
   timelineStart: Date;
   totalDays: number;
   liveAnchors: ReadonlyMap<ScheduleId, TaskBarAnchor>;
+  bubbles?: readonly SpeechBubble[];
 };
 
 export function planExplanationOverlayScroll(
@@ -1003,6 +1107,21 @@ export function planExplanationOverlayScroll(
   let maxY = -Infinity;
 
   for (const mark of input.marks) {
+    if (mark.bubbleId != null) {
+      const bubble = (input.bubbles ?? []).find(
+        (item) => item.id === mark.bubbleId,
+      );
+      if (bubble == null) continue;
+      const rowIndex = rowIndexForBubbleTarget(
+        input.visibleRows,
+        bubble.target.id,
+      );
+      if (rowIndex == null) continue;
+      const row = input.visibleRows[rowIndex]!;
+      minY = Math.min(minY, row.y - input.scrollY);
+      maxY = Math.max(maxY, row.y - input.scrollY + input.rowHeight);
+      continue;
+    }
     if (mark.taskId != null) {
       const row = findTaskRow(input.visibleRows, mark.taskId);
       if (row == null) continue;
@@ -1106,6 +1225,27 @@ export function planExplanationOverlayScroll(
   }
 
   const first = input.marks[0]!;
+  if (first.bubbleId != null) {
+    const bubble = (input.bubbles ?? []).find(
+      (item) => item.id === first.bubbleId,
+    );
+    if (bubble != null) {
+      const rowIndex = rowIndexForBubbleTarget(
+        input.visibleRows,
+        bubble.target.id,
+      );
+      const row = rowIndex != null ? input.visibleRows[rowIndex] : null;
+      if (row != null) {
+        targetScrollY = scrollYToRevealTask(
+          input.visibleRows,
+          row.y,
+          input.rowHeight,
+          input.bodyHeight,
+        );
+      }
+    }
+    return { scrollX: input.scrollX, scrollY: targetScrollY };
+  }
   if (first.taskId != null) {
     const row = findTaskRow(input.visibleRows, first.taskId);
     if (row != null) {
@@ -1185,8 +1325,54 @@ export function explanationMarkVisibleInViewport(input: {
   chartWidth: number;
   timelineStart: Date;
   liveAnchors: ReadonlyMap<ScheduleId, TaskBarAnchor>;
+  bubbles?: readonly SpeechBubble[];
+  sidebarWidth?: number;
+  stickyHiddenIndexes?: readonly number[];
+  stickyDraws?: readonly StickyDraw[];
+  displayScale?: number;
+  bubbleMeasuredHeights?: ReadonlyMap<ScheduleId, number>;
 }): boolean {
   const { mark } = input;
+  if (mark.bubbleId != null) {
+    const bubble = (input.bubbles ?? []).find(
+      (item) => item.id === mark.bubbleId,
+    );
+    if (bubble == null || input.sidebarWidth == null) return false;
+    const measuredHeight = resolveSidebarBubbleMeasuredHeight(
+      bubble,
+      input.displayScale ?? 1,
+      input.bubbleMeasuredHeights,
+    );
+    const paint = layoutSidebarBubblePaint({
+      bubble,
+      rows: input.visibleRows,
+      scrollY: input.scrollY,
+      viewportHeight: input.bodyHeight,
+      rowHeight: input.rowHeight,
+      hiddenIndexes: input.stickyHiddenIndexes ?? [],
+      stickyDraws: input.stickyDraws ?? [],
+      sidebarWidth: input.sidebarWidth,
+      scale: input.displayScale ?? 1,
+      measuredHeight,
+    });
+    if (paint == null) return false;
+    return bubbleExplanationMarkVisible(paint.box, {
+      marks: [],
+      visibleRows: input.visibleRows,
+      dateToX: () => 0,
+      pxPerDay: input.pxPerDay,
+      scrollY: input.scrollY,
+      rowHeight: input.rowHeight,
+      barHeight: 0,
+      bodyHeight: input.bodyHeight,
+      headerHeight: 0,
+      timelineWidth: input.chartWidth,
+      liveAnchors: input.liveAnchors,
+      milestones: [],
+      milestoneCenterYById: new Map(),
+      milestoneDiamondSize: 0,
+    });
+  }
   if (mark.taskId != null) {
     const row = findTaskRow(input.visibleRows, mark.taskId);
     if (row == null) return false;

@@ -77,6 +77,9 @@ export type UseMcpScreenBridgeInput = McpScreenBridgeFilteredTasksSnap & {
     selectedTaskIds: readonly ScheduleId[];
     selectedBubbleIds: readonly ScheduleId[];
     bubbles: readonly SpeechBubble[] | undefined;
+    sidebarWidth?: number;
+    stickyHiddenIndexes?: readonly number[];
+    stickyDraws?: readonly import("../model/stickyRows").StickyDraw[];
     getScheduleFilePath: () => string | null;
     getCanonicalJson?: () => string;
     scheduleCurrentJson: string;
@@ -99,6 +102,7 @@ export type UseMcpScreenBridgeInput = McpScreenBridgeFilteredTasksSnap & {
     explainOverlayLiveAnchorsRef: RefObject<
       ReadonlyMap<ScheduleId, TaskBarAnchor>
     >;
+    bubbleMeasuredHeightsRef: RefObject<ReadonlyMap<ScheduleId, number>>;
     /** App から渡されるが bridge 本体では未参照（型互換のため残す）。 */
     headerHeight?: number;
     milestoneBandHeight?: number;
@@ -360,6 +364,7 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
       return {
         ...snap,
         explanationOverlay: snap.mcpActionExecutor.getExplanationOverlay(),
+        bubbleMeasuredHeights: snap.bubbleMeasuredHeightsRef.current,
       };
     }
 

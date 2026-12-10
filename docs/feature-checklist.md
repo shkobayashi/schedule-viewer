@@ -10,7 +10,7 @@
 
 触れる行は、右の機能 ID を外部仕様で開く。そこで、新しい仕様を書く。触れない行の条件は繰り返さない。
 
-触れる行が複数あるときは、そのうち一つだけを変えたときに、ほかの行が今までどおり動くかを書く。迷った行は、触れる側にする。
+触れる行が複数あるときは、そのうち一つだけを変えたときに、ほかの行が今までどおり動くかを書く。迷った行は、触れる側にする。「表示モードとの交点」で触れた行については、計画がその行が関わる列との交差マスをすべて埋める（意図した「対象外」「未記載」以外を空にしない）。
 
 機能 ID を増やすとき、行の境を変えるとき、利用者の操作の入口を増やすとき、画面の外へ渡す範囲を変えるときは、この一覧を同じ変更で直す。外部仕様の文面だけを直すときは、直さない。
 
@@ -96,7 +96,7 @@ MCP と read-screen は、同じものを渡す。機能 ID は、上の表の�
 | 見るところ | 今 | 触れるときに見ること |
 | --- | --- | --- |
 | 開いているウィンドウ | 渡す | `open_windows` が、内部ラベル、ファイル名、親フォルダ名、前面かどうかを返す。絶対パスは返さない |
-| 文書の差分 | 渡す | `schedule_diff` が画面とファイルの差、`baseline_diffs` が起点・画面・ファイルの分類を返す。絞り込み、折りたたみ、ズーム、スクロール、系統、選択は差分に入らない |
+| 文書の差分 | 渡す | `schedule_diff` が画面とファイルの差、`baseline_diffs` が起点・画面・ファイルの分類を返す。吹き出しの追加・変更・削除行には `id:` を載せる。絞り込み、折りたたみ、ズーム、スクロール、系統、選択は差分に入らない |
 | 選択したタスク | 渡す | `selected_task` は選択が1件のときだけ返す。`selected_tasks` は件数を問わない。マイルストンは含めない。絞り込みの外でも、選択が残っていれば含める |
 | 選択した吹き出し | 渡す | `selected_bubbles` は左一覧で選ばれている吹き出しだけを返す。0件または1件。説明モードの半透明の印は含めない。行が見えなくても選択は返す |
 | 絞り込みと系統で残るタスク | 渡す | `filtered_tasks` が、オンの条件と残るタスクを返す。系統はタスクを減らす。折りたたみではタスクを減らさない。帯の線のオフは条件に書くが、タスクは減らさない。系統で「繋がりも辿る」がオンのときだけ、条件に `includesConnections: true` を載せる |
@@ -109,12 +109,24 @@ MCP と read-screen は、同じものを渡す。機能 ID は、上の表の�
 | 確定前の入力と取り消しの履歴 | 渡さない | ダイアログや詳細パネルで確定する前の入力は返さない。取り消しの履歴の中身も返さない |
 | 前面の文書の置き換え | 置き換える | `replace_schedule` は前面ウィンドウの文書だけを置き、ファイルには書かない。絞り込み、折りたたみ、ズーム、スクロール、系統は残す。選択は、新しい文書に同じタスクの id があれば残す。操作の途中と、衝突以外のダイアログが開いているあいだは拒む。衝突の確認だけが開いているときは置き換えられる。成功してタスクが2件以上変わったとき、LLM は `schedule-talk` の手順に従い `explain_view` と `explain_overlay` の両方で示し、チャットでも説明する |
 | 見方の変更 | 操作する | `set_view` は前面の見方だけを変え、文書は未保存にしない。`lineage`、絞り込み、折りたたみに触れるときは説明（VIEW-16）を消す。`hiddenMilestoneIds` だけのときは説明を消さない |
-| 説明のための見え方 | 操作する | `explain_view` は前面に説明用のタスク id、マイルストン帯の行 id、星 id と折りたたみを掛け、`explain_overlay` は半透明と印（タスク、日付、星、帯の行）と試しの計画（タスク変更と `milestoneChanges`）を重ねる。`apply_explanation_pattern` は選んだパターンを未保存の計画へ一度に入れ、内容が変わった成功では説明と試しの計画を消す。次回起動には残さない。読み取りでは `view.explanation` と `explanationOverlay` を見る |
+| 説明のための見え方 | 操作する | `explain_view` は前面に説明用のタスク id、マイルストン帯の行 id、星 id と折りたたみを掛け、`explain_overlay` は半透明と印（タスク、日付、星、帯の行、保存した吹き出しの `bubbleId`）と試しの計画（タスク変更と `milestoneChanges`）を重ねる。`apply_explanation_pattern` は選んだパターンを未保存の計画へ一度に入れ、内容が変わった成功では説明と試しの計画を消す。次回起動には残さない。読み取りでは `view.explanation` と `explanationOverlay` を見る |
 | 計画の部分更新 | 操作する | `edit_plan` は前面の文書を未保存のまま変え、日付、担当、先行、並べ替え、タスク・グループ・カテゴリ・見出しの追加・削除、吹き出し（addBubble、updateBubble、deleteBubble）を受け付ける。成功時は差分テキストを返す。成功してタスクが2件以上変わったとき、LLM は `schedule-talk` の手順に従い `explain_view` と `explain_overlay` の両方で示し、チャットでも説明する |
 | ファイルと設定の書き込み | 操作する | `file_action`、`catalog_action`、`set_preferences` は結果の JSON だけでダイアログを開かない |
 | 取り消し | 操作する | `history` は前面で 1 段だけ戻すか進める。見方と選択は戻らない |
 | ウィンドウ | 操作する | `focus_window`、`open_new_window`、`close_window`、`minimize_window`。読み取りは前面を変えない |
 | 操作の途中 | 拒否する | 新しい操作ツールは、衝突確認以外のダイアログも含め拒む。`discardInProgress: true` のときだけ途中を捨てて進む |
+
+## 表示モードとの交点
+
+EDIT-24 の保存した吹き出し、VIEW-16 の説明の印・半透明・試し、FILTER の絞り込み、NAV-04 の折りたたみ、EXPORT-01 の書き出しが、互いとどう交わるかの観点表である。列は「その見方・操作が掛かっている／人が変えた」ときに、行の対象がどうなるかを書く。マスは外部仕様の節を正とする。
+
+| 行 \\ 列 | 説明モード（VIEW-16） | 絞り込み（FILTER） | 折りたたみ（NAV-04） | 吹き出し畳み | 書き出し（EXPORT-01） | ズーム2（表示サイズ・SET-01） | 読み取り PNG（MCP-01） | 取り消し（EDIT-10） | 別ウィンドウ（WIN-01） |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 保存した吹き出し（EDIT-24） | 未記載 | 対象行が `visibleRows` に無ければ描かない（ファイルは残る）（EDIT-24）。`layoutSidebarBubblePaint_returnsNullWhenTargetRowAbsentFromVisibleRows` | 畳んで `visibleRows` に無い行へは描かない（ファイルは残る）（EDIT-24）。`layoutSidebarBubblePaint_returnsNullWhenTargetRowAbsentFromVisibleRows` | 未記載（#644 畳み PR で埋める） | 対象外（HTML/SVG/Excel は吹き出し図形をまだ書かない。#644 段階3） | 表示サイズ 2 でも行に追従（dx/dy は非スケール）（EDIT-24）。`buildExplanationOverlayGeometry_bubbleMarkMatchesLayoutSidebarBubblePaint_atScale2` | 説明用 DOM 以外は MCP PNG の filter で除外しない（MCP-01）。`captureMainForMcp.test.ts#shouldCaptureNodeForMcp_keepsNonExplanationNodesForPng` | 未記載 | 未記載（固定するテストが無い） |
+| 説明の印（VIEW-16 の `marks`） | `explain_view` が on、または半透明 `explain_overlay` が on のときだけ説明セッションが active（VIEW-16）。`explanationSessionActive_isTrueForExplainViewOrOverlay` | 未記載 | 未記載 | 未記載（#644 畳み PR で埋める） | 対象外（試し・説明・半透明は書き出さない） | `bubbleId` の枠は保存吹き出しの描画矩形と `--s` に合わせる（VIEW-16）。`buildExplanationOverlayGeometry_bubbleMarkMatchesLayoutSidebarBubblePaint_atScale2` | 説明用 DOM は MCP PNG から外す（MCP-01）。`captureMainForMcp.test.ts#omitExplanationOverlayFromCapture skips overlay nodes` | 対象外（説明は履歴に載らない） | 未記載（固定するテストが無い） |
+| 絞り込み（FILTER） | 未記載 | 未記載 | 系統・絞り込みと独立。折りたたみはタスク件数を減らさない（NAV-04）。`screenContext.test.ts#lists collapsed category id and name while filtered_tasks keeps its tasks` | 未記載（#644 畳み PR で埋める） | 対象外（絞り込み条件は差分に載らず、見えている行だけ書き出す） | 表示サイズを変えても `activeConditions` は変わらない（SET-01）。`screenContext.test.ts#activeConditions_unchangedWhenEffectiveUiScaleDiffers` | `activeConditions` は JSON に載る（MCP-01）。`screenContext.test.ts#includes hidden milestone marks in activeConditions` | 対象外（絞り込みは履歴に載らない） | 未記載（固定するテストが無い） |
+| 折りたたみ（NAV-04） | `view.explanation.baseCollapsed` と人の `view.collapsed` を分けて読み取る（VIEW-16）。`screenContext.test.ts#includes view.explanation when explanation view is active` | 折りたたみはタスク件数を減らさない（読み取り）。`screenContext.test.ts#lists collapsed category id and name while filtered_tasks keeps its tasks` | `view.collapsed` に畳んだ行を載せ、タスク件数は減らさない（NAV-04）。`screenContext.test.ts#lists collapsed category id and name while filtered_tasks keeps its tasks` | 未記載（#644 畳み PR で埋める） | 対象外（折りたたみ状態は差分に載らず、見えている行だけ書き出す） | 対象外（ズームは折りたたみ状態を変えない） | 対象外（PNG は見えている行だけ。隠れた行は `view.visible` の `collapsed` で分ける） | 対象外（折りたたみは履歴に載らない） | 未記載（固定するテストが無い） |
+| 書き出し（EXPORT-01） | 対象外（説明は書き出さない） | 未記載 | 未記載 | 未記載（#644 畳み PR で埋める） | 未記載（固定するテストが無い） | `labelScale` を変えると HTML の組み立てが変わる（SET-01）。`exportHtml.test.ts#buildScheduleHtml_reflectsLabelScale` | 対象外（PNG とは別経路） | 対象外（書き出し操作は undo 対象外。文書の変更は EDIT-10 で別） | 未記載（固定するテストが無い） |
 
 ## 機能 ID が付いていないもの
 

@@ -374,7 +374,7 @@ CI は変更されたパスでジョブを分ける。ビルドの入力を足�
 
 `src-tauri/` を変えた作業の途中は、手元の OS で `cd src-tauri && cargo clippy --lib -- -D warnings && cargo test --lib --locked` を足す。pull request の CI では `cargo test --locked --lib --test mcp_stdio_client` のみ（`mcp_running_app` は含めない。Issue #672）。`tests/mcp_running_app.rs` の通過が期待できる試験は Release ワークフローとリリース前の手順で回す。続けて `--ignored` する 8 本は夜間の Browser regression ワークフローだけで回す。
 
-差分が文書だけのときは、作業中も「PR 前の一回」も、フロントエンド向けの検査を理由なく求めない。該当する文書用の checker とリンク検査は、差分に合わせて回す。PR 本文では省略した「PR 前の一回」の項目を not-run と書く。
+差分が文書だけのときは、作業中も「PR 前の一回」も、フロントエンド向けの検査を理由なく求めない。該当する文書用の checker とリンク検査は、差分に合わせて回す。PR 本文では省略した「PR 前の一回」の項目を not-run と書く。「表示モードとの交点」を触れた pull request では、横断表: 更新した行、または対象外、も書く。
 
 ブラウザ回帰は、子 Issue の作業中と「PR 前の一回」には含めない。`develop` 向けの pull request では、上のワークフローが回す。リリース前の自動にも含める。同じコミットでは繰り返さない。夜間は、ワークフローファイルが `develop` に入ってから動く。
 

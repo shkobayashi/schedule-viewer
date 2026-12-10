@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { layoutSidebarBubblePaint } from "./bubbleLayout";
 import { parseDate } from "./dates";
 import type { VisibleRow } from "./types";
 import {
@@ -745,5 +746,106 @@ describe("explanationMarkVisibleInViewport", () => {
         liveAnchors,
       }),
     ).toBe(true);
+  });
+});
+
+describe("buildExplanationOverlayGeometry bubble marks", () => {
+  const bubbleId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+
+  it("buildExplanationOverlayGeometry_bubbleMarkUsesDomFrameNotBodyHole", () => {
+    const rows = [taskRow("t1", 40)];
+    const bubble = {
+      id: bubbleId,
+      target: { kind: "row" as const, id: "t1" },
+      text: "メモ",
+      anchor: "e" as const,
+      dx: 12,
+      dy: -40,
+      width: 160,
+    };
+    const geo = buildExplanationOverlayGeometry({
+      marks: [{ bubbleId, kind: "ask", label: "吹き出し" }],
+      visibleRows: rows,
+      dateToX,
+      pxPerDay,
+      scrollY: 0,
+      rowHeight: 24,
+      barHeight: 14,
+      bodyHeight: 200,
+      headerHeight: 30,
+      timelineWidth: 400,
+      liveAnchors: new Map(),
+      milestones: [],
+      milestoneCenterYById: new Map(),
+      milestoneDiamondSize: 11,
+      bubbles: [bubble],
+      sidebarWidth: 220,
+      stickyHiddenIndexes: [],
+      stickyDraws: [],
+      displayScale: 1,
+    });
+    expect(geo.bodyHoles).toHaveLength(0);
+    expect(geo.bodyBubbleFrames).toHaveLength(1);
+    expect(geo.bodyBubbleFrames[0]?.kind).toBe("ask");
+    expect(geo.sidebarMarkKinds.has("t1")).toBe(false);
+    expect(geo.bodyBalloons).toHaveLength(1);
+  });
+
+  it("buildExplanationOverlayGeometry_bubbleMarkMatchesLayoutSidebarBubblePaint_atScale2", () => {
+    const rows = [taskRow("t1", 0)];
+    const bubble = {
+      id: bubbleId,
+      target: { kind: "row" as const, id: "t1" },
+      text: "短い",
+      anchor: "e" as const,
+      dx: 12,
+      dy: -40,
+      width: 160,
+    };
+    const scale = 2;
+    const measuredHeight = 56;
+    const bubbleMeasuredHeights = new Map([[bubbleId, measuredHeight]]);
+    const layoutInput = {
+      bubble,
+      rows,
+      scrollY: 0,
+      viewportHeight: 400,
+      rowHeight: 48,
+      hiddenIndexes: [] as readonly number[],
+      stickyDraws: [] as readonly [],
+      sidebarWidth: 220,
+      scale,
+      measuredHeight,
+    };
+    const paint = layoutSidebarBubblePaint(layoutInput);
+    expect(paint).not.toBeNull();
+    const geo = buildExplanationOverlayGeometry({
+      marks: [{ bubbleId, kind: "change", label: "x" }],
+      visibleRows: rows,
+      dateToX,
+      pxPerDay,
+      scrollY: 0,
+      rowHeight: 48,
+      barHeight: 28,
+      bodyHeight: 400,
+      headerHeight: 60,
+      timelineWidth: 800,
+      liveAnchors: new Map(),
+      milestones: [],
+      milestoneCenterYById: new Map(),
+      milestoneDiamondSize: 11,
+      bubbles: [bubble],
+      sidebarWidth: 220,
+      stickyHiddenIndexes: [],
+      stickyDraws: [],
+      displayScale: scale,
+      bubbleMeasuredHeights,
+    });
+    const frame = geo.bodyBubbleFrames[0]!;
+    const box = paint!.box;
+    expect(frame.left).toBe(box.left);
+    expect(frame.top).toBe(box.top);
+    expect(frame.width).toBe(box.width);
+    expect(frame.height).toBe(box.height);
   });
 });

@@ -1050,6 +1050,7 @@ function App() {
   const explainOverlayLiveAnchorsRef = useRef<
     Map<ScheduleId, TaskBarAnchor>
   >(new Map());
+  const bubbleMeasuredHeightsRef = useRef<Map<ScheduleId, number>>(new Map());
   const schedule = useSchedule(
     SAMPLE_PROJECT_TITLE,
     initialSample.categories,
@@ -1415,6 +1416,28 @@ function App() {
     };
   }, [scrollToToday]);
 
+  const runExplainOverlayActionRef = useRef(schedule.runExplainOverlayAction);
+  runExplainOverlayActionRef.current = schedule.runExplainOverlayAction;
+
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    (
+      window as Window & {
+        __browserRegressionRunExplainOverlay?: (
+          envelope: Record<string, unknown>,
+        ) => { ok: true; text: string } | { ok: false; message: string };
+      }
+    ).__browserRegressionRunExplainOverlay = (envelope) =>
+      runExplainOverlayActionRef.current(envelope);
+    return () => {
+      delete (
+        window as Window & {
+          __browserRegressionRunExplainOverlay?: unknown;
+        }
+      ).__browserRegressionRunExplainOverlay;
+    };
+  }, []);
+
   explainOverlayRuntimeRef.current = {
     getPlanInput: () => ({
       marks: [],
@@ -1430,6 +1453,7 @@ function App() {
       timelineStart: viewStart,
       totalDays: viewTotalDays,
       liveAnchors: explainOverlayLiveAnchorsRef.current,
+      bubbles: schedule.bubbles,
     }),
     applyScroll: (plan) =>
       applyScrollPosition(plan.scrollX, plan.scrollY),
@@ -3937,8 +3961,12 @@ function App() {
     headerHeight: headerHeight,
     milestoneBandHeight,
     barHeight,
+    sidebarWidth,
+    stickyHiddenIndexes: stickyLayout.hiddenIndexes,
+    stickyDraws: stickyLayout.draws,
     mainElement: mainRef.current,
     explainOverlayLiveAnchorsRef,
+    bubbleMeasuredHeightsRef,
   });
 
   const announceDiffStrip = useCallback((kind: DiffStripContentKind, text: string) => {
@@ -5478,6 +5506,7 @@ function App() {
             onSpeechBubbleDraggingChange={setSpeechBubbleDragging}
             speechBubbleDiscardInProgressRef={speechBubbleDiscardInProgressRef}
             skipBubbleAutoSelectIdsRef={schedule.skipBubbleAutoSelectIdsRef}
+            bubbleMeasuredHeightsRef={bubbleMeasuredHeightsRef}
           />
         </div>
         {selectedDetailTask ? (

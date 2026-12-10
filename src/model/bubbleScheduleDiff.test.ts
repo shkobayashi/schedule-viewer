@@ -90,6 +90,7 @@ describe("appendBubbleScheduleDiff", () => {
     expect(lines.some((line) => line.startsWith("追加 吹き出し"))).toBe(true);
     expect(lines.some((line) => line.includes("Alpha"))).toBe(true);
     expect(lines.some((line) => line.includes("text: 新"))).toBe(true);
+    expect(lines.some((line) => line.includes(`id: ${BUBBLE}`))).toBe(true);
     expect(navs).toContainEqual({ kind: "task", taskId: TASK });
 
     const removed: string[] = [];
