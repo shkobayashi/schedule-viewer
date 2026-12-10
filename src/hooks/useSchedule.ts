@@ -342,6 +342,12 @@ export function useSchedule(
   const [bubbles, setBubbles] = useState<SpeechBubble[] | undefined>(
     () => documentRef.current.bubbles,
   );
+  const [selectedBubbleIds, setSelectedBubbleIds] = useState<ScheduleId[]>(
+    () => [],
+  );
+  const setSelectedBubbleId = useCallback((bubbleId: ScheduleId | null) => {
+    setSelectedBubbleIds(bubbleId == null ? [] : [bubbleId]);
+  }, []);
   const [editingMilestoneId, setEditingMilestoneId] = useState<ScheduleId | null>(
     null,
   );
@@ -2317,6 +2323,7 @@ export function useSchedule(
 
   const deleteSpeechBubble = useCallback(
     (bubbleId: ScheduleId) => {
+      setSelectedBubbleIds((prev) => prev.filter((id) => id !== bubbleId));
       commitDocument((doc) => ({
         ...doc,
         bubbles: removeSpeechBubble(doc.bubbles, bubbleId),
@@ -2576,6 +2583,8 @@ export function useSchedule(
     outline,
     connections,
     bubbles,
+    selectedBubbleIds,
+    setSelectedBubbleId,
     createSpeechBubbleForRow,
     speechBubbleAutoEditId,
     clearSpeechBubbleAutoEdit,

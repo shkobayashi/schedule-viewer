@@ -4866,6 +4866,7 @@ fn screen_seven_reads_and_replace_schedule_exit_0_and_write_the_tool_text_to_std
             "baseline_diffs",
             "selected_task",
             "selected_tasks",
+            "selected_bubbles",
             "filtered_tasks",
             "current_schedule",
         ];
@@ -5047,6 +5048,7 @@ fn six_reads_leave_open_windows_front_on_main() {
             "baseline_diffs",
             "selected_task",
             "selected_tasks",
+            "selected_bubbles",
             "filtered_tasks",
             "current_schedule",
         ] {

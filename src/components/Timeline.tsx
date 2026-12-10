@@ -162,6 +162,8 @@ type TimelineProps = {
   ) => void;
   speechBubbleAutoEditId?: ScheduleId | null;
   onSpeechBubbleAutoEditConsumed?: () => void;
+  selectedBubbleId: ScheduleId | null;
+  onSelectedBubbleIdChange: (bubbleId: ScheduleId | null) => void;
   onWheelBodyDom: (evt: WheelEvent) => void;
 };
 
@@ -238,6 +240,8 @@ export function Timeline({
   onSpeechBubbleContextMenu,
   speechBubbleAutoEditId = null,
   onSpeechBubbleAutoEditConsumed,
+  selectedBubbleId,
+  onSelectedBubbleIdChange,
   onWheelBodyDom,
 }: TimelineProps) {
   const linkMode = linkSourceId != null;
@@ -782,6 +786,8 @@ export function Timeline({
           onBubbleContextMenu={onSpeechBubbleContextMenu}
           autoEditBubbleId={speechBubbleAutoEditId}
           onAutoEditBubbleConsumed={onSpeechBubbleAutoEditConsumed}
+          selectedBubbleId={selectedBubbleId}
+          onSelectedBubbleIdChange={onSelectedBubbleIdChange}
           onWheel={onWheelBodyDom}
         />
         <TimelineBodyExplanationBalloons

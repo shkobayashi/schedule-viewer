@@ -59,6 +59,12 @@ import {
   type FilteredTaskRef,
 } from "./rows";
 import { hasTaskTodos } from "./taskTodos";
+import { visibleRowId } from "./bubbleLayout";
+import {
+  resolveSpeechBubbleRowKind,
+  rowNameMap,
+  type SpeechBubbleRowKindMcp,
+} from "./bubbles";
 import { filterTimelineBodyGuideLineMilestones } from "./timelineBodyGuideMilestones";
 import {
   NO_MILESTONE_FILTER,
@@ -75,12 +81,15 @@ import {
   type ScheduleDocument,
   type ScheduleFieldDef,
   type ScheduleFilters,
+  type BubbleAnchor,
   type ScheduleId,
   type ScheduleLevelDef,
+  type SpeechBubble,
   type StatusFilter,
   type Task,
   type TaskFieldValues,
   type TaskTodoItem,
+  type VisibleRow,
 } from "./types";
 
 export const MCP_SCREEN_CONTEXT_MAX_BYTES = 10 * 1024 * 1024;
@@ -102,6 +111,7 @@ export {
   MCP_TOOL_SCHEDULE_DIFF,
   MCP_TOOL_SELECTED_TASK,
   MCP_TOOL_SELECTED_TASKS,
+  MCP_TOOL_SELECTED_BUBBLES,
   MCP_TOOL_SET_PREFERENCES,
   MCP_TOOL_SET_VIEW,
   MCP_TOOL_EXPLAIN_VIEW,
@@ -1121,6 +1131,77 @@ export function buildSelectedTasksPayload(
     input.explanationOverlay,
     input.explanationOverlayBuild,
   );
+}
+
+export type SelectedBubbleMcpEntry = {
+  id: ScheduleId;
+  text: string;
+  anchor: BubbleAnchor;
+  dx: number;
+  dy: number;
+  width: number;
+  visible: boolean;
+  target: {
+    kind: SpeechBubbleRowKindMcp;
+    id: ScheduleId;
+    name: string;
+  };
+};
+
+export type SelectedBubblesMcpPayload = {
+  bubbles: SelectedBubbleMcpEntry[];
+};
+
+function bubbleTargetRowVisible(
+  visibleRows: readonly VisibleRow[],
+  rowId: ScheduleId,
+): boolean {
+  for (const row of visibleRows) {
+    if (visibleRowId(row) === rowId) return true;
+  }
+  return false;
+}
+
+export function buildSelectedBubblesPayload(input: {
+  categories: Category[];
+  outline?: OutlineRoot | undefined;
+  bubbles: readonly SpeechBubble[] | undefined;
+  selectedBubbleIds: readonly ScheduleId[];
+  visibleRows: readonly VisibleRow[];
+}): SelectedBubblesMcpPayload {
+  const doc: ScheduleDocument = {
+    schemaVersion: SCHEDULE_SCHEMA_VERSION,
+    title: "",
+    milestoneGroups: [],
+    milestones: [],
+    categories: input.categories,
+    outline: input.outline,
+    bubbles: input.bubbles?.length ? [...input.bubbles] : undefined,
+  };
+  const byId = new Map(
+    (input.bubbles ?? []).map((bubble) => [bubble.id, bubble] as const),
+  );
+  const names = rowNameMap(doc);
+  const out: SelectedBubbleMcpEntry[] = [];
+  for (const bubbleId of input.selectedBubbleIds) {
+    const bubble = byId.get(bubbleId);
+    if (bubble == null) continue;
+    const rowId = bubble.target.id;
+    const kind = resolveSpeechBubbleRowKind(doc, rowId);
+    const name = names.get(rowId);
+    if (kind == null || name == null) continue;
+    out.push({
+      id: bubble.id,
+      text: bubble.text,
+      anchor: bubble.anchor,
+      dx: bubble.dx,
+      dy: bubble.dy,
+      width: bubble.width,
+      visible: bubbleTargetRowVisible(input.visibleRows, rowId),
+      target: { kind, id: rowId, name },
+    });
+  }
+  return { bubbles: out };
 }
 
 export function buildScheduleDiffPayload(input: {
