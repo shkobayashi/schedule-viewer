@@ -2378,6 +2378,9 @@ function App() {
     scheduleFile.completeReplaceDuringConflictReload;
 
   const [chartBarDragging, setChartBarDragging] = useState(false);
+  const [speechBubbleTextEditing, setSpeechBubbleTextEditing] = useState(false);
+  const [speechBubbleDragging, setSpeechBubbleDragging] = useState(false);
+  const speechBubbleDiscardInProgressRef = useRef<(() => void) | null>(null);
 
   const mcpUiBlocking = useCallback(() => {
     const assessment = scheduleFile.externalReloadAssessment;
@@ -2399,6 +2402,8 @@ function App() {
       reorderDragging: schedule.reorderPreview != null,
       sidebarReorderDragging,
       chartBarDragging,
+      speechBubbleTextEditing,
+      speechBubbleDragging,
       modalDialogOpen:
         settingsOpen ||
         exportOpen ||
@@ -2430,6 +2435,8 @@ function App() {
     scheduleFile.fileBusy,
     sidebarReorderDragging,
     chartBarDragging,
+    speechBubbleDragging,
+    speechBubbleTextEditing,
   ]);
 
   const mcpReplaceUiBlocking = useCallback(() => {
@@ -2452,6 +2459,8 @@ function App() {
       reorderDragging: schedule.reorderPreview != null,
       sidebarReorderDragging,
       chartBarDragging,
+      speechBubbleTextEditing,
+      speechBubbleDragging,
       modalDialogOpen:
         settingsOpen ||
         exportOpen ||
@@ -2483,6 +2492,8 @@ function App() {
     scheduleFile.fileBusy,
     sidebarReorderDragging,
     chartBarDragging,
+    speechBubbleDragging,
+    speechBubbleTextEditing,
   ]);
 
   const onReplaceScheduleApplied = useCallback(
@@ -3504,6 +3515,7 @@ function App() {
     schedule.closeHierarchyEdit();
     schedule.closeAddingHierarchy();
     schedule.closeDeleteHierarchy();
+    speechBubbleDiscardInProgressRef.current?.();
   }, [
     colorEditorOverlay,
     fieldExtensionEditorOverlay,
@@ -5462,6 +5474,10 @@ function App() {
             onSpeechBubbleEditingIdChange={schedule.setSpeechBubbleEditingId}
             hoveredBubbleIdRef={hoveredBubbleIdRef}
             onWheelBodyDom={onWheelBodyDom}
+            onSpeechBubbleTextEditingChange={setSpeechBubbleTextEditing}
+            onSpeechBubbleDraggingChange={setSpeechBubbleDragging}
+            speechBubbleDiscardInProgressRef={speechBubbleDiscardInProgressRef}
+            skipBubbleAutoSelectIdsRef={schedule.skipBubbleAutoSelectIdsRef}
           />
         </div>
         {selectedDetailTask ? (

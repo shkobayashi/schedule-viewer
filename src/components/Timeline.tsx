@@ -1,6 +1,7 @@
 import {
   useCallback,
   useMemo,
+  type MutableRefObject,
 } from "react";
 import type Konva from "konva";
 import { parseDate } from "../model/dates";
@@ -169,6 +170,10 @@ type TimelineProps = {
   onSpeechBubbleEditingIdChange?: (bubbleId: ScheduleId | null) => void;
   hoveredBubbleIdRef?: React.MutableRefObject<ScheduleId | null>;
   onWheelBodyDom: (evt: WheelEvent) => void;
+  onSpeechBubbleTextEditingChange?: (editing: boolean) => void;
+  onSpeechBubbleDraggingChange?: (dragging: boolean) => void;
+  speechBubbleDiscardInProgressRef?: MutableRefObject<(() => void) | null>;
+  skipBubbleAutoSelectIdsRef?: MutableRefObject<ReadonlySet<ScheduleId>>;
 };
 
 export function Timeline({
@@ -251,6 +256,10 @@ export function Timeline({
   onSpeechBubbleEditingIdChange,
   hoveredBubbleIdRef,
   onWheelBodyDom,
+  onSpeechBubbleTextEditingChange,
+  onSpeechBubbleDraggingChange,
+  speechBubbleDiscardInProgressRef,
+  skipBubbleAutoSelectIdsRef,
 }: TimelineProps) {
   const linkMode = linkSourceId != null;
   const chart = useMemo(
@@ -801,6 +810,10 @@ export function Timeline({
           onEditingBubbleIdChange={onSpeechBubbleEditingIdChange}
           hoveredBubbleIdRef={hoveredBubbleIdRef}
           onWheel={onWheelBodyDom}
+          onTextEditingChange={onSpeechBubbleTextEditingChange}
+          onDraggingChange={onSpeechBubbleDraggingChange}
+          discardInProgressRef={speechBubbleDiscardInProgressRef}
+          skipBubbleAutoSelectIdsRef={skipBubbleAutoSelectIdsRef}
         />
         <TimelineBodyExplanationBalloons
           active={explanationActive}

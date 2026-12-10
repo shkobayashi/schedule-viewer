@@ -50,6 +50,10 @@ type SidebarBubblesProps = {
   onEditingBubbleIdChange?: (bubbleId: ScheduleId | null) => void;
   hoveredBubbleIdRef?: MutableRefObject<ScheduleId | null>;
   onWheel: (event: WheelEvent) => void;
+  onTextEditingChange?: (editing: boolean) => void;
+  onDraggingChange?: (dragging: boolean) => void;
+  discardInProgressRef?: MutableRefObject<(() => void) | null>;
+  skipBubbleAutoSelectIdsRef?: MutableRefObject<ReadonlySet<ScheduleId>>;
 };
 
 type DragMode =
@@ -99,6 +103,10 @@ export function SidebarBubbles({
   onEditingBubbleIdChange,
   hoveredBubbleIdRef,
   onWheel,
+  onTextEditingChange,
+  onDraggingChange,
+  discardInProgressRef,
+  skipBubbleAutoSelectIdsRef,
 }: SidebarBubblesProps) {
   const [editingBubbleId, setEditingBubbleId] = useState<ScheduleId | null>(
     null,
@@ -134,6 +142,32 @@ export function SidebarBubbles({
   const selectBubble = useCallback((bubbleId: ScheduleId | null) => {
     onSelectedBubbleIdChangeRef.current(bubbleId);
   }, []);
+
+  const cancelInProgress = useCallback(() => {
+    if (editingBubbleId != null) {
+      const restore = escapeRestoreTextRef.current ?? "";
+      setDraftText(restore);
+      setEditingBubbleId(null);
+    }
+    if (dragRef.current != null) {
+      dragRef.current = null;
+      setLiveDxDy(null);
+      setLiveWidth(null);
+      onDraggingChange?.(false);
+    }
+  }, [editingBubbleId, onDraggingChange]);
+
+  useEffect(() => {
+    if (discardInProgressRef == null) return;
+    discardInProgressRef.current = cancelInProgress;
+    return () => {
+      discardInProgressRef.current = null;
+    };
+  }, [cancelInProgress, discardInProgressRef]);
+
+  useEffect(() => {
+    onTextEditingChange?.(editingBubbleId != null);
+  }, [editingBubbleId, onTextEditingChange]);
 
   const list = useMemo(
     () => bubbles ?? EMPTY_BUBBLES,
@@ -225,6 +259,7 @@ export function SidebarBubbles({
       if (drag == null) return;
       if (pointerId != null && drag.pointerId !== pointerId) return;
       dragRef.current = null;
+      onDraggingChange?.(false);
       if (drag.kind === "move") {
         const bubble = list.find((item) => item.id === drag.bubbleId);
         if (bubble == null) {
@@ -255,7 +290,7 @@ export function SidebarBubbles({
       }
       setLiveWidth(null);
     },
-    [list, onCommitBubbleMove, onCommitBubbleWidth],
+    [list, onCommitBubbleMove, onCommitBubbleWidth, onDraggingChange],
   );
 
   useEffect(() => {
@@ -346,25 +381,42 @@ export function SidebarBubbles({
   const prevBubbleIdsRef = useRef<ReadonlySet<ScheduleId>>(new Set());
   useEffect(() => {
     const currentIds = new Set(list.map((bubble) => bubble.id));
-    if (rows.length === 0) {
-      prevBubbleIdsRef.current = currentIds;
-      return;
-    }
-    if (prevRowIdsKeyRef.current !== rowIdsKey) {
-      prevRowIdsKeyRef.current = rowIdsKey;
-      prevBubbleIdsRef.current = currentIds;
-      return;
-    }
     const prevIds = prevBubbleIdsRef.current;
     const added = list
       .map((bubble) => bubble.id)
       .filter((id) => !prevIds.has(id));
     const removed = [...prevIds].filter((id) => !currentIds.has(id));
-    if (added.length === 1 && removed.length === 0) {
-      selectBubble(added[0]!);
+
+    const skipBefore = skipBubbleAutoSelectIdsRef?.current;
+    const rowKeysUnchanged =
+      rows.length > 0 && prevRowIdsKeyRef.current === rowIdsKey;
+    const shouldAutoSelect =
+      rowKeysUnchanged &&
+      added.length === 1 &&
+      removed.length === 0 &&
+      !skipBefore?.has(added[0]!);
+
+    if (skipBubbleAutoSelectIdsRef) {
+      const next = new Set(skipBefore ?? []);
+      let changed = false;
+      for (const id of added) {
+        if (next.delete(id)) changed = true;
+      }
+      for (const id of skipBefore ?? []) {
+        if (!currentIds.has(id) && next.delete(id)) changed = true;
+      }
+      if (changed) skipBubbleAutoSelectIdsRef.current = next;
+    }
+
+    if (prevRowIdsKeyRef.current !== rowIdsKey) {
+      prevRowIdsKeyRef.current = rowIdsKey;
     }
     prevBubbleIdsRef.current = currentIds;
-  }, [list, rowIdsKey, rows.length, selectBubble]);
+
+    if (shouldAutoSelect) {
+      selectBubble(added[0]!);
+    }
+  }, [list, rowIdsKey, rows.length, selectBubble, skipBubbleAutoSelectIdsRef]);
 
   const beginMove = (
     bubble: SpeechBubble,
@@ -390,6 +442,7 @@ export function SidebarBubbles({
       nextDy: startDy,
       moved: false,
     };
+    onDraggingChange?.(true);
     if ("setPointerCapture" in event.currentTarget) {
       event.currentTarget.setPointerCapture(event.pointerId);
     }
@@ -414,6 +467,7 @@ export function SidebarBubbles({
       nextWidth: startWidth,
       moved: false,
     };
+    onDraggingChange?.(true);
   };
 
   const beginResize = (
@@ -435,6 +489,7 @@ export function SidebarBubbles({
       nextWidth: startWidth,
       moved: false,
     };
+    onDraggingChange?.(true);
     if ("setPointerCapture" in event.currentTarget) {
       event.currentTarget.setPointerCapture(event.pointerId);
     }

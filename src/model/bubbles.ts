@@ -94,7 +94,7 @@ function walkOutlineRowTargets(nodes: OutlineRoot, ids: Set<ScheduleId>): void {
   }
 }
 
-function collectScheduleEntityIds(doc: ScheduleDocument): Set<ScheduleId> {
+export function collectScheduleEntityIds(doc: ScheduleDocument): Set<ScheduleId> {
   const ids = new Set<ScheduleId>();
   for (const group of doc.milestoneGroups) ids.add(group.id);
   for (const milestone of doc.milestones) ids.add(milestone.id);
