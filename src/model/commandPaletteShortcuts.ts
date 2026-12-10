@@ -6,7 +6,6 @@ import {
   diffCopyShortcutHint,
   editShortcutHint,
   speechBubbleEditShortcutHint,
-  speechBubbleStepShortcutHint,
   fileShortcutHint,
   filterPanelShortcutHint,
   findShortcutHint,
