@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 9,
+  "title": "bubble fixture",
+  "milestoneGroups": [],
+  "milestones": [],
+  "bubbles": [
+    {
+      "id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      "target": { "kind": "row", "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+      "anchor": "e",
+      "dx": 12,
+      "dy": -40,
+      "width": 160,
+      "text": "   "
+    }
+  ],
+  "categories": [
+    {
+      "id": "c1000001-0000-4000-8000-000000000001",
+      "name": "C",
+      "groups": [
+        {
+          "id": "d1000001-0000-4000-8000-000000000001",
+          "name": "G",
+          "tasks": [
+            {
+              "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+              "name": "Alpha",
+              "start": "2026-01-01",
+              "end": "2026-01-02",
+              "assigneeId": null,
+              "status": "not-started",
+              "progress": 0,
+              "confidence": "committed",
+              "predecessors": [],
+              "milestoneId": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
