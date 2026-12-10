@@ -792,8 +792,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `bubbleLayout.test.ts` | `pointerDeltaToUnscaled_dividesByScale` | EDIT-24 |
 | `bubbleLayout.test.ts` | `bubbleRowViewportPlacement_usesStickyTopInsteadOfScrollOffset` | EDIT-24 |
 | `bubbleLayout.test.ts` | `bubbleRowViewportPlacement_returnsNullWhenRowIsOutsideCullWindow` | EDIT-24 |
-| 同上 | `layoutSidebarBubblePaint_defaultBubbleLeftAtChartEdge_atScale1` | EDIT-24 |
-| 同上 | `layoutSidebarBubblePaint_defaultBubbleLeftAtChartEdge_atScale2` | EDIT-24 |
+| 同上 | `layoutSidebarBubblePaint_defaultBubbleLeftGapFromChart_atScale1` | EDIT-24 |
+| 同上 | `layoutSidebarBubblePaint_defaultBubbleLeftGapFromChart_atScale2` | EDIT-24 |
 | 同上 | `layoutSidebarBubblePaint_scrollYMovesTopWithRow_notScrollX` | EDIT-24 |
 | 同上 | `layoutSidebarBubblePaint_returnsNullWhenRowCulled` | EDIT-24 |
 | `Sidebar.bubbles.dom.test.tsx` | `creates, edits, drags, undoes, deletes, and hides culled bubbles` | EDIT-24 |

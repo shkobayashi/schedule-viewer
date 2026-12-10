@@ -192,7 +192,7 @@ describe("Sidebar speech bubbles", () => {
     const br = bubble.getBoundingClientRect();
     const chartLeft = timelineBody.getBoundingClientRect().left;
     const sidebarRight = sidebar.getBoundingClientRect().right;
-    expect(br.left).toBe(chartLeft);
+    expect(br.left).toBe(chartLeft + SPEECH_BUBBLE_DEFAULT_DX);
     expect(br.left).toBeGreaterThanOrEqual(sidebarRight);
     const cx = br.left + br.width / 2;
     const cy = br.top + br.height / 2;

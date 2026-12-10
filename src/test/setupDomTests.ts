@@ -18,6 +18,23 @@ Object.defineProperty(HTMLElement.prototype, "offsetParent", {
   },
 });
 
+const nativeGetBoundingClientRect = HTMLElement.prototype.getBoundingClientRect;
+HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
+  const native = nativeGetBoundingClientRect.call(this);
+  if (!this.classList.contains("sidebar-bubble")) return native;
+  const timelineBody = this.closest(".timeline-body");
+  const chartLeft =
+    timelineBody instanceof HTMLElement
+      ? nativeGetBoundingClientRect.call(timelineBody).left
+      : 0;
+  const offsetLeft = Number.parseFloat(this.style.left);
+  const width = Number.parseFloat(this.style.width);
+  if (Number.isNaN(offsetLeft)) return native;
+  const left = chartLeft + offsetLeft;
+  const w = Number.isNaN(width) ? native.width : width;
+  return new DOMRect(left, native.top, w, native.height);
+};
+
 afterEach(() => {
   cleanup();
 });

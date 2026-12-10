@@ -214,7 +214,7 @@ export function bubblesEqual(a: SpeechBubble, b: SpeechBubble): boolean {
 }
 
 export const SPEECH_BUBBLE_DEFAULT_WIDTH = 160;
-export const SPEECH_BUBBLE_DEFAULT_DX = 0;
+export const SPEECH_BUBBLE_DEFAULT_DX = 12;
 export const SPEECH_BUBBLE_DEFAULT_DY = -40;
 export const SPEECH_BUBBLE_DEFAULT_ANCHOR = "e" as const;
 export const SPEECH_BUBBLE_DEFAULT_TEXT = "吹き出し";

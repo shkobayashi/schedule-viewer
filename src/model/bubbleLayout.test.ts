@@ -60,7 +60,7 @@ describe("bubbleLayout", () => {
     expect(placement).toBeNull();
   });
 
-  function expectDefaultBubbleAtChartLeft(scale: number): void {
+  function expectDefaultBubbleLeftGapFromChart(scale: number): void {
     const rows = [taskRow("a", 40)];
     const sidebarWidth = 280;
     const layout = layoutSidebarBubblePaint({
@@ -84,16 +84,16 @@ describe("bubbleLayout", () => {
       measuredHeight: 32 * scale,
     });
     expect(layout).not.toBeNull();
-    expect(layout!.box.left).toBe(0);
+    expect(layout!.box.left).toBe(SPEECH_BUBBLE_DEFAULT_DX * scale);
     expect(layout!.box.width).toBe(SPEECH_BUBBLE_DEFAULT_WIDTH * scale);
   }
 
-  it("layoutSidebarBubblePaint_defaultBubbleLeftAtChartEdge_atScale1", () => {
-    expectDefaultBubbleAtChartLeft(1);
+  it("layoutSidebarBubblePaint_defaultBubbleLeftGapFromChart_atScale1", () => {
+    expectDefaultBubbleLeftGapFromChart(1);
   });
 
-  it("layoutSidebarBubblePaint_defaultBubbleLeftAtChartEdge_atScale2", () => {
-    expectDefaultBubbleAtChartLeft(2);
+  it("layoutSidebarBubblePaint_defaultBubbleLeftGapFromChart_atScale2", () => {
+    expectDefaultBubbleLeftGapFromChart(2);
   });
 
   it("layoutSidebarBubblePaint_scrollYMovesTopWithRow_notScrollX", () => {
