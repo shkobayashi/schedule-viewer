@@ -613,16 +613,17 @@ function attachExplanationOverlay<T extends { view: McpViewForReadTools }>(
 ): T & { explanationOverlay?: McpExplanationOverlayPayload } {
   if (!explanationOverlayActive(overlay ?? null)) return payload;
   const explanationOverlay = buildMcpExplanationOverlay({
+    visibleRows: [],
+    pxPerDay: 1,
+    scrollX: 0,
+    scrollY: 0,
+    rowHeight: 0,
+    bodyHeight: 0,
+    chartWidth: 0,
+    timelineStart: new Date(0),
+    liveAnchors: new Map(),
+    ...build,
     overlay: overlay ?? null,
-    visibleRows: build?.visibleRows ?? [],
-    pxPerDay: build?.pxPerDay ?? 1,
-    scrollX: build?.scrollX ?? 0,
-    scrollY: build?.scrollY ?? 0,
-    rowHeight: build?.rowHeight ?? 0,
-    bodyHeight: build?.bodyHeight ?? 0,
-    chartWidth: build?.chartWidth ?? 0,
-    timelineStart: build?.timelineStart ?? new Date(0),
-    liveAnchors: build?.liveAnchors ?? new Map(),
   });
   if (explanationOverlay == null) return payload;
   return { ...payload, explanationOverlay };

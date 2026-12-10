@@ -93,6 +93,23 @@ function widestLabelRect(svg: string): number {
 }
 
 describe("schedule export documents", () => {
+  it("buildScheduleHtml_omitsRowsNotInVisibleRows", () => {
+    const hidden: Task = {
+      ...task,
+      id: "00000000-0000-4000-8000-000000000099",
+      name: "一覧に無いタスク",
+    };
+    const html = buildScheduleHtml(input());
+    expect(html).toContain("見えるタスク");
+    expect(html).not.toContain(hidden.name);
+  });
+
+  it("buildScheduleHtml_reflectsLabelScale", () => {
+    const at1 = buildScheduleHtml({ ...input(), labelScale: 1 });
+    const at2 = buildScheduleHtml({ ...input(), labelScale: 2 });
+    expect(at1).not.toEqual(at2);
+  });
+
   it("puts the active filter into HTML and SVG", () => {
     const html = buildScheduleHtml(input());
     const svg = buildScheduleSvg(input());

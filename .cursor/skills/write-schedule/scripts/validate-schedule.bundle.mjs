@@ -3195,6 +3195,154 @@ function walkOutlineTasks(nodes, out) {
   }
 }
 
+// src/design/uiTokens.ts
+var LIGHT_CHROME = {
+  radiusSm: "8px",
+  radiusMd: "12px",
+  radiusLg: "16px",
+  radiusPill: "999px",
+  radiusCard: "calc(14px * var(--s))",
+  radiusDialog: "calc(18px * var(--s))",
+  spaceXs: "calc(4px * var(--s))",
+  spaceSm: "calc(8px * var(--s))",
+  spaceMd: "calc(10px * var(--s))",
+  spaceLg: "calc(14px * var(--s))",
+  spaceMainGap: "calc(10px * var(--s))",
+  fontFamilyUi: 'ui-rounded, "SF Pro Display", system-ui, -apple-system, "Segoe UI", sans-serif',
+  fontSizeCaption: "calc(10px * var(--s))",
+  fontSizeBody: "calc(12px * var(--s))",
+  fontSizeTitle: "calc(13px * var(--s))",
+  fontWeightNormal: "400",
+  fontWeightSemibold: "600",
+  fontWeightBold: "700",
+  lineHeightTight: "1.25",
+  lineHeightBody: "1.45",
+  motionDurationFast: "120ms",
+  motionDurationNormal: "200ms",
+  motionEaseStandard: "cubic-bezier(0.4, 0, 0.2, 1)",
+  borderWidthHairline: "1px",
+  borderWidthFocus: "2px",
+  elevationToolbar: "0 8px 32px rgba(0, 0, 0, 0.25)",
+  elevationCard: "0 4px 24px rgba(0, 0, 0, 0.12)",
+  elevationModal: "0 24px 64px rgba(0, 0, 0, 0.2)",
+  elevationMenu: "",
+  toolbarBg: "#1a1a1a",
+  toolbarFg: "#f5f5f5",
+  toolbarBtnBg: "#333333",
+  toolbarBtnFg: "#f0f0f0",
+  toolbarBtnHoverBg: "#444444",
+  timelineSurfaceBg: "#ffffff",
+  timelineHeaderBorder: "#e5e7eb",
+  settingsNavBg: "#f5f5f7",
+  rowStripe: "rgba(0, 0, 0, 0.025)"
+};
+var DARK_CHROME = {
+  ...LIGHT_CHROME,
+  elevationToolbar: "0 8px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.04)",
+  elevationCard: "0 8px 28px rgba(0, 0, 0, 0.45)",
+  elevationModal: "0 24px 64px rgba(0, 0, 0, 0.55)",
+  toolbarBg: "#2a2b33",
+  toolbarBtnBg: "#3a3b44",
+  toolbarBtnHoverBg: "#454652",
+  timelineSurfaceBg: "var(--surface)",
+  timelineHeaderBorder: "var(--border)",
+  settingsNavBg: "var(--panel)",
+  rowStripe: "rgba(255, 255, 255, 0.03)"
+};
+
+// src/model/statusCatalog.ts
+var STATUSES_SCHEMA_VERSION = 2;
+var BUILTIN_STATUS_ITEMS = [
+  {
+    id: "not-started",
+    name: "\u672A\u7740\u624B",
+    color: {
+      light: { bg: "#E2E6ED", border: "#7d8799" },
+      dark: { bg: "#454b5c", border: "#8a94a6" }
+    },
+    role: "not-started",
+    description: "\u958B\u59CB\u65E5\u304C\u6765\u3066\u3044\u3066\u3082\u3001\u624B\u3092\u4ED8\u3051\u3066\u3044\u306A\u3051\u308C\u3070\u3053\u308C\u306B\u3059\u308B\u3002"
+  },
+  {
+    id: "in-progress",
+    name: "\u9032\u884C\u4E2D",
+    color: {
+      light: { bg: "#DEE3FB", border: "#4C5FD5" },
+      dark: { bg: "#2e3344", border: "#7b8cff" }
+    },
+    role: "started",
+    description: "\u624B\u3092\u4ED8\u3051\u3066\u3044\u3066\u3001\u4F5C\u696D\u304C\u6B8B\u3063\u3066\u3044\u308B\u3002"
+  },
+  {
+    id: "done",
+    name: "\u5B8C\u4E86",
+    color: {
+      light: { bg: "#247A55", border: "#1F6B4A" },
+      dark: { bg: "#3d9a72", border: "#4cb088" }
+    },
+    role: "done",
+    description: "\u4F5C\u696D\u306F\u7D42\u308F\u308A\u3001\u518D\u958B\u3082\u78BA\u8A8D\u3082\u6B8B\u3063\u3066\u3044\u306A\u3044\u3002"
+  }
+];
+var BUILTIN_STATUSES = {
+  schemaVersion: STATUSES_SCHEMA_VERSION,
+  statuses: [...BUILTIN_STATUS_ITEMS]
+};
+
+// src/model/connections.ts
+function connectionPairKey(a, b) {
+  return a < b ? `${a}\0${b}` : `${b}\0${a}`;
+}
+function validateConnections(doc) {
+  const connections = doc.connections;
+  if (connections == null || connections.length === 0) return [];
+  const taskIds = new Set(
+    collectTasksFromDocument(doc).map((task) => task.id)
+  );
+  const issues = [];
+  const seenPairs = /* @__PURE__ */ new Set();
+  for (let i = 0; i < connections.length; i += 1) {
+    const connection = connections[i];
+    const base = `/connections/${i}`;
+    const [a, b] = connection.taskIds;
+    if (a === b) {
+      issues.push({
+        path: `${base}/taskIds`,
+        message: "\u540C\u3058\u30BF\u30B9\u30AF\u540C\u58EB\u306F\u6307\u5B9A\u3067\u304D\u307E\u305B\u3093"
+      });
+      continue;
+    }
+    if (!taskIds.has(a)) {
+      issues.push({
+        path: `${base}/taskIds/0`,
+        message: "\u5B58\u5728\u3057\u306A\u3044\u30BF\u30B9\u30AF ID \u3067\u3059"
+      });
+    }
+    if (!taskIds.has(b)) {
+      issues.push({
+        path: `${base}/taskIds/1`,
+        message: "\u5B58\u5728\u3057\u306A\u3044\u30BF\u30B9\u30AF ID \u3067\u3059"
+      });
+    }
+    const pair = connectionPairKey(a, b);
+    if (seenPairs.has(pair)) {
+      issues.push({
+        path: base,
+        message: "\u540C\u30582\u3064\u306E\u30BF\u30B9\u30AF\u306E\u7E4B\u304C\u308A\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059"
+      });
+    } else {
+      seenPairs.add(pair);
+    }
+    if (connection.label.trim().length === 0) {
+      issues.push({
+        path: `${base}/label`,
+        message: "label \u306F\u7A7A\u767D\u306B\u3067\u304D\u307E\u305B\u3093"
+      });
+    }
+  }
+  return issues;
+}
+
 // src/model/bubbles.ts
 function collectRowTargetIds(doc) {
   const ids = /* @__PURE__ */ new Set();
@@ -4189,154 +4337,6 @@ function validatePredecessorRefs(doc) {
           }
         }
       }
-    }
-  }
-  return issues;
-}
-
-// src/design/uiTokens.ts
-var LIGHT_CHROME = {
-  radiusSm: "8px",
-  radiusMd: "12px",
-  radiusLg: "16px",
-  radiusPill: "999px",
-  radiusCard: "calc(14px * var(--s))",
-  radiusDialog: "calc(18px * var(--s))",
-  spaceXs: "calc(4px * var(--s))",
-  spaceSm: "calc(8px * var(--s))",
-  spaceMd: "calc(10px * var(--s))",
-  spaceLg: "calc(14px * var(--s))",
-  spaceMainGap: "calc(10px * var(--s))",
-  fontFamilyUi: 'ui-rounded, "SF Pro Display", system-ui, -apple-system, "Segoe UI", sans-serif',
-  fontSizeCaption: "calc(10px * var(--s))",
-  fontSizeBody: "calc(12px * var(--s))",
-  fontSizeTitle: "calc(13px * var(--s))",
-  fontWeightNormal: "400",
-  fontWeightSemibold: "600",
-  fontWeightBold: "700",
-  lineHeightTight: "1.25",
-  lineHeightBody: "1.45",
-  motionDurationFast: "120ms",
-  motionDurationNormal: "200ms",
-  motionEaseStandard: "cubic-bezier(0.4, 0, 0.2, 1)",
-  borderWidthHairline: "1px",
-  borderWidthFocus: "2px",
-  elevationToolbar: "0 8px 32px rgba(0, 0, 0, 0.25)",
-  elevationCard: "0 4px 24px rgba(0, 0, 0, 0.12)",
-  elevationModal: "0 24px 64px rgba(0, 0, 0, 0.2)",
-  elevationMenu: "",
-  toolbarBg: "#1a1a1a",
-  toolbarFg: "#f5f5f5",
-  toolbarBtnBg: "#333333",
-  toolbarBtnFg: "#f0f0f0",
-  toolbarBtnHoverBg: "#444444",
-  timelineSurfaceBg: "#ffffff",
-  timelineHeaderBorder: "#e5e7eb",
-  settingsNavBg: "#f5f5f7",
-  rowStripe: "rgba(0, 0, 0, 0.025)"
-};
-var DARK_CHROME = {
-  ...LIGHT_CHROME,
-  elevationToolbar: "0 8px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.04)",
-  elevationCard: "0 8px 28px rgba(0, 0, 0, 0.45)",
-  elevationModal: "0 24px 64px rgba(0, 0, 0, 0.55)",
-  toolbarBg: "#2a2b33",
-  toolbarBtnBg: "#3a3b44",
-  toolbarBtnHoverBg: "#454652",
-  timelineSurfaceBg: "var(--surface)",
-  timelineHeaderBorder: "var(--border)",
-  settingsNavBg: "var(--panel)",
-  rowStripe: "rgba(255, 255, 255, 0.03)"
-};
-
-// src/model/statusCatalog.ts
-var STATUSES_SCHEMA_VERSION = 2;
-var BUILTIN_STATUS_ITEMS = [
-  {
-    id: "not-started",
-    name: "\u672A\u7740\u624B",
-    color: {
-      light: { bg: "#E2E6ED", border: "#7d8799" },
-      dark: { bg: "#454b5c", border: "#8a94a6" }
-    },
-    role: "not-started",
-    description: "\u958B\u59CB\u65E5\u304C\u6765\u3066\u3044\u3066\u3082\u3001\u624B\u3092\u4ED8\u3051\u3066\u3044\u306A\u3051\u308C\u3070\u3053\u308C\u306B\u3059\u308B\u3002"
-  },
-  {
-    id: "in-progress",
-    name: "\u9032\u884C\u4E2D",
-    color: {
-      light: { bg: "#DEE3FB", border: "#4C5FD5" },
-      dark: { bg: "#2e3344", border: "#7b8cff" }
-    },
-    role: "started",
-    description: "\u624B\u3092\u4ED8\u3051\u3066\u3044\u3066\u3001\u4F5C\u696D\u304C\u6B8B\u3063\u3066\u3044\u308B\u3002"
-  },
-  {
-    id: "done",
-    name: "\u5B8C\u4E86",
-    color: {
-      light: { bg: "#247A55", border: "#1F6B4A" },
-      dark: { bg: "#3d9a72", border: "#4cb088" }
-    },
-    role: "done",
-    description: "\u4F5C\u696D\u306F\u7D42\u308F\u308A\u3001\u518D\u958B\u3082\u78BA\u8A8D\u3082\u6B8B\u3063\u3066\u3044\u306A\u3044\u3002"
-  }
-];
-var BUILTIN_STATUSES = {
-  schemaVersion: STATUSES_SCHEMA_VERSION,
-  statuses: [...BUILTIN_STATUS_ITEMS]
-};
-
-// src/model/connections.ts
-function connectionPairKey(a, b) {
-  return a < b ? `${a}\0${b}` : `${b}\0${a}`;
-}
-function validateConnections(doc) {
-  const connections = doc.connections;
-  if (connections == null || connections.length === 0) return [];
-  const taskIds = new Set(
-    collectTasksFromDocument(doc).map((task) => task.id)
-  );
-  const issues = [];
-  const seenPairs = /* @__PURE__ */ new Set();
-  for (let i = 0; i < connections.length; i += 1) {
-    const connection = connections[i];
-    const base = `/connections/${i}`;
-    const [a, b] = connection.taskIds;
-    if (a === b) {
-      issues.push({
-        path: `${base}/taskIds`,
-        message: "\u540C\u3058\u30BF\u30B9\u30AF\u540C\u58EB\u306F\u6307\u5B9A\u3067\u304D\u307E\u305B\u3093"
-      });
-      continue;
-    }
-    if (!taskIds.has(a)) {
-      issues.push({
-        path: `${base}/taskIds/0`,
-        message: "\u5B58\u5728\u3057\u306A\u3044\u30BF\u30B9\u30AF ID \u3067\u3059"
-      });
-    }
-    if (!taskIds.has(b)) {
-      issues.push({
-        path: `${base}/taskIds/1`,
-        message: "\u5B58\u5728\u3057\u306A\u3044\u30BF\u30B9\u30AF ID \u3067\u3059"
-      });
-    }
-    const pair = connectionPairKey(a, b);
-    if (seenPairs.has(pair)) {
-      issues.push({
-        path: base,
-        message: "\u540C\u30582\u3064\u306E\u30BF\u30B9\u30AF\u306E\u7E4B\u304C\u308A\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059"
-      });
-    } else {
-      seenPairs.add(pair);
-    }
-    if (connection.label.trim().length === 0) {
-      issues.push({
-        path: `${base}/label`,
-        message: "label \u306F\u7A7A\u767D\u306B\u3067\u304D\u307E\u305B\u3093"
-      });
     }
   }
   return issues;

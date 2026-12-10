@@ -144,6 +144,31 @@ describe("bubbleLayout", () => {
     expect(scrolledY!.box.left).toBe(base!.box.left);
   });
 
+  it("layoutSidebarBubblePaint_returnsNullWhenTargetRowAbsentFromVisibleRows", () => {
+    const rows = [taskRow("visible", 0)];
+    const layout = layoutSidebarBubblePaint({
+      bubble: {
+        id: "b1",
+        target: { kind: "row", id: "hidden" },
+        anchor: "e",
+        dx: 0,
+        dy: -40,
+        width: SPEECH_BUBBLE_DEFAULT_WIDTH,
+        text: "吹き出し",
+      },
+      rows,
+      scrollY: 0,
+      viewportHeight: 400,
+      rowHeight: 26,
+      hiddenIndexes: [],
+      stickyDraws: [],
+      sidebarWidth: 200,
+      scale: 1,
+      measuredHeight: 32,
+    });
+    expect(layout).toBeNull();
+  });
+
   it("layoutSidebarBubblePaint_returnsNullWhenRowCulled", () => {
     const rows = [taskRow("a", 500)];
     const layout = layoutSidebarBubblePaint({

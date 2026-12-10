@@ -175,6 +175,9 @@ type TimelineProps = {
   onSpeechBubbleDraggingChange?: (dragging: boolean) => void;
   speechBubbleDiscardInProgressRef?: MutableRefObject<(() => void) | null>;
   skipBubbleAutoSelectIdsRef?: MutableRefObject<ReadonlySet<ScheduleId>>;
+  bubbleMeasuredHeightsRef?: MutableRefObject<
+    ReadonlyMap<ScheduleId, number>
+  >;
 };
 
 export function Timeline({
@@ -261,6 +264,7 @@ export function Timeline({
   onSpeechBubbleDraggingChange,
   speechBubbleDiscardInProgressRef,
   skipBubbleAutoSelectIdsRef,
+  bubbleMeasuredHeightsRef,
 }: TimelineProps) {
   const linkMode = linkSourceId != null;
   const chart = useMemo(
@@ -515,14 +519,20 @@ export function Timeline({
     ReadonlyMap<ScheduleId, number>
   >(() => new Map());
 
-  const onBubbleHeightMeasured = useCallback((id: ScheduleId, height: number) => {
-    setBubbleMeasuredHeights((prev) => {
-      if (prev.get(id) === height) return prev;
-      const next = new Map(prev);
-      next.set(id, height);
-      return next;
-    });
-  }, []);
+  const onBubbleHeightMeasured = useCallback(
+    (id: ScheduleId, height: number) => {
+      setBubbleMeasuredHeights((prev) => {
+        if (prev.get(id) === height) return prev;
+        const next = new Map(prev);
+        next.set(id, height);
+        if (bubbleMeasuredHeightsRef) {
+          bubbleMeasuredHeightsRef.current = next;
+        }
+        return next;
+      });
+    },
+    [bubbleMeasuredHeightsRef],
+  );
 
   const {
     explanationActive,

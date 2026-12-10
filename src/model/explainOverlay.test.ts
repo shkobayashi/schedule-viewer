@@ -7,6 +7,8 @@ import {
   explanationSessionActive,
   parseExplainOverlayRequest,
 } from "./explainOverlay";
+import { layoutSidebarBubblePaint } from "./bubbleLayout";
+import { explanationMarkVisibleInViewport } from "./explainOverlayLayout";
 import { parseDate } from "./dates";
 import type { Category, Milestone, VisibleRow } from "./types";
 
@@ -411,6 +413,18 @@ describe("explanationOverlayActive", () => {
     ).toBe(true);
     expect(explanationSessionActive(false, null)).toBe(false);
   });
+
+  it("explanationSessionActive_isTrueForExplainViewOrOverlay", () => {
+    expect(explanationSessionActive(true, null)).toBe(true);
+    expect(
+      explanationSessionActive(false, {
+        translucent: true,
+        marks: [],
+        patterns: [],
+      }),
+    ).toBe(true);
+    expect(explanationSessionActive(false, null)).toBe(false);
+  });
 });
 
 describe("buildMcpExplanationOverlay", () => {
@@ -526,6 +540,69 @@ describe("buildMcpExplanationOverlay", () => {
       liveAnchors: new Map(),
     });
     expect(payload?.marks[0]).not.toHaveProperty("color");
+  });
+
+  it("buildMcpExplanationOverlay_bubbleMarkVisible_usesMeasuredHeight", () => {
+    const bubbleId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+    const scale = 2;
+    const measuredHeight = 56;
+    const bubble = {
+      id: bubbleId,
+      target: { kind: "row" as const, id: "t1" },
+      text: "短い",
+      anchor: "e" as const,
+      dx: 12,
+      dy: -40,
+      width: 160,
+    };
+    const rows = [taskRow("t1", 0)];
+    const bubbleMeasuredHeights = new Map([[bubbleId, measuredHeight]]);
+    const mark = { bubbleId, kind: "change" as const, label: "x" };
+    const visibilityInput = {
+      mark,
+      visibleRows: rows,
+      pxPerDay: 20,
+      scrollX: 0,
+      scrollY: 0,
+      rowHeight: 48,
+      bodyHeight: 400,
+      chartWidth: 800,
+      timelineStart: parseDate("2026-01-01"),
+      liveAnchors: new Map(),
+      bubbles: [bubble],
+      sidebarWidth: 220,
+      stickyHiddenIndexes: [] as readonly number[],
+      stickyDraws: [] as readonly [],
+      displayScale: scale,
+    };
+    const measuredPaint = layoutSidebarBubblePaint({
+      bubble,
+      rows,
+      scrollY: 0,
+      viewportHeight: 400,
+      rowHeight: 48,
+      hiddenIndexes: [],
+      stickyDraws: [],
+      sidebarWidth: 220,
+      scale,
+      measuredHeight,
+    });
+    expect(measuredPaint).not.toBeNull();
+    const expectedVisible = explanationMarkVisibleInViewport({
+      ...visibilityInput,
+      bubbleMeasuredHeights,
+    });
+    const payload = buildMcpExplanationOverlay({
+      overlay: {
+        translucent: true,
+        marks: [mark],
+        patterns: [],
+      },
+      ...visibilityInput,
+      bubbleMeasuredHeights,
+    });
+    expect(payload?.marks[0]?.visible).toBe(expectedVisible);
+    expect(measuredPaint!.box.height).toBe(measuredHeight);
   });
 });
 

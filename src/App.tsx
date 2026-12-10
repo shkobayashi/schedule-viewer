@@ -1050,6 +1050,7 @@ function App() {
   const explainOverlayLiveAnchorsRef = useRef<
     Map<ScheduleId, TaskBarAnchor>
   >(new Map());
+  const bubbleMeasuredHeightsRef = useRef<Map<ScheduleId, number>>(new Map());
   const schedule = useSchedule(
     SAMPLE_PROJECT_TITLE,
     initialSample.categories,
@@ -3965,6 +3966,7 @@ function App() {
     stickyDraws: stickyLayout.draws,
     mainElement: mainRef.current,
     explainOverlayLiveAnchorsRef,
+    bubbleMeasuredHeightsRef,
   });
 
   const announceDiffStrip = useCallback((kind: DiffStripContentKind, text: string) => {
@@ -5504,6 +5506,7 @@ function App() {
             onSpeechBubbleDraggingChange={setSpeechBubbleDragging}
             speechBubbleDiscardInProgressRef={speechBubbleDiscardInProgressRef}
             skipBubbleAutoSelectIdsRef={schedule.skipBubbleAutoSelectIdsRef}
+            bubbleMeasuredHeightsRef={bubbleMeasuredHeightsRef}
           />
         </div>
         {selectedDetailTask ? (

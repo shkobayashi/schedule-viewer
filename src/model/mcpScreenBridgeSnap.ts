@@ -136,6 +136,7 @@ export type McpScreenBridgeOverlayGeometrySnap = McpScreenBridgeViewportSnap & {
   stickyHiddenIndexes?: readonly number[];
   stickyDraws?: readonly StickyDraw[];
   effectiveUiScale?: number;
+  bubbleMeasuredHeights?: ReadonlyMap<ScheduleId, number>;
 };
 
 export function mcpExplanationOverlayBuildFromSnap(
@@ -166,6 +167,7 @@ export function mcpExplanationOverlayBuildFromSnap(
     stickyHiddenIndexes: snap.stickyHiddenIndexes,
     stickyDraws: snap.stickyDraws,
     displayScale: snap.effectiveUiScale,
+    bubbleMeasuredHeights: snap.bubbleMeasuredHeights,
   };
 }
 
