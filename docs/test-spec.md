@@ -144,6 +144,12 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `settings-diff.spec.ts` | scrolls only the list under the diff heading | TC-FILE-07q |
 | `settings-diff.spec.ts` | scrolls to the parent row and marks it when a deleted task row is pressed | TC-FILE-07w |
 | `settings-diff.spec.ts` | shows no difference after save and turns the empty column into a body when edited | TC-FILE-07c, TC-FILE-07m |
+| `sidebar-bubble-diff-strip.spec.ts` | shows the diff strip handle after adding a bubble to a saved file | FILE-07, EDIT-24 |
+| `sidebar-bubble-visible-after-add.spec.ts` | long schedule bubble is visible and hit-testable after context-menu add | EDIT-24 |
+| 同上 | smoke schedule add then keyboard edit commits multiline text | EDIT-24 |
+| 同上 | smoke schedule bubble is visible and hit-testable after context-menu add | EDIT-24 |
+| 同上 | smoke schedule bubble stays hit-testable at display scale 2 | EDIT-24 |
+| `sidebar-bubbles.spec.ts` | adds, edits, drags, widens, deletes, and undoes a sidebar bubble | EDIT-24 |
 | `smoke-edit-drag.spec.ts` | clears the selection when the filter changes | TC-EDIT-01b |
 | `smoke-edit-drag.spec.ts` | commits a drag that starts as a right click and undoes it once | EDIT-02, EDIT-11 |
 | `smoke-edit-drag.spec.ts` | does not change horizontal scroll when a visible bar is clicked | NAV-01 |
@@ -805,18 +811,20 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `layoutSidebarBubblePaint_scrollYMovesTopWithRow_notScrollX` | EDIT-24 |
 | 同上 | `layoutSidebarBubblePaint_returnsNullWhenRowCulled` | EDIT-24 |
 | `Sidebar.bubbles.dom.test.tsx` | `creates, edits, drags, undoes, deletes, and hides culled bubbles` | EDIT-24 |
+| 同上 | `deletes only the selected bubble with Delete and restores task delete after deselect` | EDIT-24 |
+| 同上 | `reselects restored middle bubble after undo so Delete removes it only` | EDIT-24 |
+| 同上 | `clears bubble selection when clicking a row outside the bubble` | EDIT-24 |
+| 同上 | `does not auto-select bubbles on load and Delete removes nothing` | EDIT-24 |
+| 同上 | `does not auto-select a preloaded bubble after pending window startup when rows appear` | EDIT-24 |
+| 同上 | `add then Enter commits; Shift+Enter keeps edit mode open` | EDIT-24 |
+| 同上 | `Escape restores edit text; composing Enter does not commit` | EDIT-24 |
 | 同上 | `hover alone does not edit; Delete while editing does not delete bubble` | EDIT-24 |
 | 同上 | `does not auto-select or open text editor after MCP addBubble` | MCP-01 |
 | 同上 | `reselects bubble after undo when replace_schedule added it with row order change` | MCP-01 |
 | 同上 | `reselects bubble after undo when two MCP addBubble ops ran at once` | MCP-01 |
 | 同上 | `reselects bubble after undo when MCP addBubble and deleteBubble run together` | MCP-01 |
 | 同上 | `reselects bubble after undo when replace_schedule document adds a new bubble` | MCP-01 |
-| 同上 | `reselects restored middle bubble after undo so Delete removes it only` | MCP-01 |
-| `sidebar-bubbles.spec.ts` | `adds, edits, drags, widens, deletes, and undoes a sidebar bubble` | EDIT-24 |
-| `sidebar-bubble-visible-after-add.spec.ts` | `long schedule bubble is visible and hit-testable after context-menu add` | EDIT-24 |
-| 同上 | `smoke schedule bubble is visible and hit-testable after context-menu add` | EDIT-24 |
-| 同上 | `smoke schedule bubble stays hit-testable at display scale 2` | EDIT-24 |
-| 同上 | `switches confidence and lineage labels for a tentative task on mac` | EDIT-11, VIEW-12, FILTER-08 |
+| `contextMenuItems.test.ts` | `switches confidence and lineage labels for a tentative task on mac` | EDIT-11, VIEW-12, FILTER-08 |
 | 同上 | `lists only delete when several tasks are selected` | EDIT-11, EDIT-09 |
 | 同上 | `lists only add-milestone on an empty chart` | EDIT-11, EDIT-07 |
 | 同上 | `offers show-only when another milestone mark is visible` | EDIT-11, FILTER-13 |
