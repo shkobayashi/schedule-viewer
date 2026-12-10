@@ -158,5 +158,6 @@
   "sidebar-bubble-visible-after-add.spec.ts|smoke schedule bubble is visible and hit-testable after context-menu add": "EDIT-24",
   "sidebar-bubble-visible-after-add.spec.ts|smoke schedule bubble stays hit-testable at display scale 2": "EDIT-24",
   "sidebar-bubble-visible-after-add.spec.ts|smoke schedule add then keyboard edit commits multiline text": "EDIT-24",
-  "sidebar-bubble-diff-strip.spec.ts|shows the diff strip handle after adding a bubble to a saved file": "FILE-07, EDIT-24"
+  "sidebar-bubble-diff-strip.spec.ts|shows the diff strip handle after adding a bubble to a saved file": "FILE-07, EDIT-24",
+  "sidebar-bubbles.spec.ts|explain overlay bubble mark highlights bubble not task bar": "VIEW-16, EDIT-24, TC-VIEW-16j"
 }
