@@ -6319,6 +6319,7 @@ fn vite_child_stdio_drain_blocks_when_stderr_not_fully_drained() {
     use std::io::ErrorKind;
     use std::io::Read as _;
     use std::net::TcpListener;
+    use std::sync::mpsc;
 
     let _listener = TcpListener::bind("127.0.0.1:0").expect("bind listener");
     let port = _listener.local_addr().expect("listener addr").port();
@@ -6335,30 +6336,104 @@ fn vite_child_stdio_drain_blocks_when_stderr_not_fully_drained() {
     }));
     let ready_seen = Arc::new(AtomicBool::new(false));
     let stdout = child.stdout.take().expect("stdout pipe");
-    let mut stderr = child.stderr.take().expect("stderr pipe");
+    let stderr = child.stderr.take().expect("stderr pipe");
     let ring_out = Arc::clone(&ring);
     let ready_flag = Arc::clone(&ready_seen);
     let _stdout_drain = std::thread::spawn(move || {
         drain_vite_child_stream(stdout, "stdout", ring_out, Some(ready_flag))
     });
 
-    let mut chunk = [0u8; 4096];
-    loop {
-        let total = ring.lock().map(|r| r.stderr_total).unwrap_or(0);
-        if total >= PARTIAL_STDERR_DRAIN_BYTES {
-            break;
-        }
-        match stderr.read(&mut chunk) {
-            Ok(0) => panic!("stderr closed before partial drain target"),
-            Ok(n) => {
-                if let Ok(mut slot) = ring.lock() {
-                    slot.append_chunk("stderr", &chunk[..n]);
-                }
+    const POLL: Duration = Duration::from_millis(50);
+    const FLAT_POLLS_BEFORE_STALL: u32 = 40;
+    let (stderr_tx, stderr_rx) = mpsc::channel();
+    let ring_partial = Arc::clone(&ring);
+    std::thread::spawn(move || {
+        let mut stderr = stderr;
+        let mut chunk = [0u8; 4096];
+        loop {
+            let total = ring_partial.lock().map(|r| r.stderr_total).unwrap_or(0);
+            if total >= PARTIAL_STDERR_DRAIN_BYTES {
+                break;
             }
-            Err(e) if e.kind() == ErrorKind::Interrupted => continue,
-            Err(e) => panic!("read stderr during partial drain: {e}"),
+            match stderr.read(&mut chunk) {
+                Ok(0) => panic!("stderr closed before partial drain target"),
+                Ok(n) => {
+                    if let Ok(mut slot) = ring_partial.lock() {
+                        slot.append_chunk("stderr", &chunk[..n]);
+                    }
+                }
+                Err(e) if e.kind() == ErrorKind::Interrupted => continue,
+                Err(e) => panic!("read stderr during partial drain: {e}"),
+            }
         }
-    }
+        let _ = stderr_tx.send(stderr);
+    });
+
+    let mut last_stderr = 0u64;
+    let mut flat_stderr_polls = 0u32;
+    let mut zero_stderr_polls = 0u32;
+    let mut thread_return_polls = 0u32;
+    let stderr = loop {
+        match stderr_rx.try_recv() {
+            Ok(stderr_pipe) => break stderr_pipe,
+            Err(mpsc::TryRecvError::Empty) => {}
+            Err(mpsc::TryRecvError::Disconnected) => {
+                panic!("partial stderr drain thread exited without returning stderr pipe");
+            }
+        }
+        let (stdout_bytes, drained_stderr) = ring
+            .lock()
+            .map(|r| (r.stdout_total, r.stderr_total))
+            .unwrap_or((0, 0));
+        match child.try_wait() {
+            Ok(Some(status)) => panic!(
+                "child exited during partial stderr drain: status={status:?} \
+                 stdout_bytes={stdout_bytes} stderr_bytes={drained_stderr}"
+            ),
+            Ok(None) => {}
+            Err(e) if e.kind() == ErrorKind::Interrupted => {}
+            Err(e) => panic!("try_wait during partial stderr drain: {e}"),
+        }
+        if drained_stderr >= PARTIAL_STDERR_DRAIN_BYTES {
+            thread_return_polls += 1;
+            if thread_return_polls >= FLAT_POLLS_BEFORE_STALL {
+                let child_status = child.try_wait().expect("try_wait");
+                panic!(
+                    "partial stderr drain thread did not return stderr within 40 polls (50 ms): \
+                     try_wait={child_status:?} stdout_bytes={stdout_bytes} \
+                     stderr_bytes={drained_stderr}"
+                );
+            }
+            zero_stderr_polls = 0;
+            flat_stderr_polls = 0;
+        } else if drained_stderr == 0 {
+            flat_stderr_polls = 0;
+            zero_stderr_polls += 1;
+            if zero_stderr_polls >= FLAT_POLLS_BEFORE_STALL {
+                let child_status = child.try_wait().expect("try_wait");
+                panic!(
+                    "child wrote no stderr bytes within 40 polls (50 ms): \
+                     try_wait={child_status:?} stdout_bytes={stdout_bytes} \
+                     stderr_bytes={drained_stderr}"
+                );
+            }
+        } else if drained_stderr == last_stderr {
+            zero_stderr_polls = 0;
+            flat_stderr_polls += 1;
+            if flat_stderr_polls >= FLAT_POLLS_BEFORE_STALL {
+                let child_status = child.try_wait().expect("try_wait");
+                panic!(
+                    "stderr partial drain stalled before 64 KiB: try_wait={child_status:?} \
+                     stdout_bytes={stdout_bytes} stderr_bytes={drained_stderr}"
+                );
+            }
+        } else {
+            zero_stderr_polls = 0;
+            flat_stderr_polls = 0;
+            last_stderr = drained_stderr;
+        }
+        std::thread::sleep(POLL);
+    };
     let (_, drained_stderr) = ring
         .lock()
         .map(|r| (r.stdout_total, r.stderr_total))
@@ -6372,8 +6447,6 @@ fn vite_child_stdio_drain_blocks_when_stderr_not_fully_drained() {
         "partial drain must stop below 1 MiB: stderr_bytes={drained_stderr}"
     );
 
-    const POLL: Duration = Duration::from_millis(50);
-    const FLAT_POLLS_BEFORE_STALL: u32 = 40;
     let mut last_stderr = drained_stderr;
     let mut flat_stderr_polls = 0u32;
     loop {
