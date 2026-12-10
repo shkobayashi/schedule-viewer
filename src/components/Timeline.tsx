@@ -178,6 +178,8 @@ type TimelineProps = {
   bubbleMeasuredHeightsRef?: MutableRefObject<
     ReadonlyMap<ScheduleId, number>
   >;
+  collapsedBubbleIds?: ReadonlySet<ScheduleId>;
+  onExpandCollapsedSpeechBubble?: (bubbleId: ScheduleId) => void;
 };
 
 export function Timeline({
@@ -265,6 +267,8 @@ export function Timeline({
   speechBubbleDiscardInProgressRef,
   skipBubbleAutoSelectIdsRef,
   bubbleMeasuredHeightsRef,
+  collapsedBubbleIds = new Set(),
+  onExpandCollapsedSpeechBubble,
 }: TimelineProps) {
   const linkMode = linkSourceId != null;
   const chart = useMemo(
@@ -566,6 +570,7 @@ export function Timeline({
     sidebarWidth,
     sticky,
     bubbleMeasuredHeights,
+    collapsedBubbleIds,
   });
 
 
@@ -843,6 +848,8 @@ export function Timeline({
           discardInProgressRef={speechBubbleDiscardInProgressRef}
           skipBubbleAutoSelectIdsRef={skipBubbleAutoSelectIdsRef}
           onBubbleHeightMeasured={onBubbleHeightMeasured}
+          collapsedBubbleIds={collapsedBubbleIds}
+          onExpandCollapsedBubble={onExpandCollapsedSpeechBubble}
         />
         <TimelineBodyExplanationBalloons
           active={explanationActive}

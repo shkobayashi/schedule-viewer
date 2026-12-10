@@ -71,9 +71,11 @@ describe("mcpScreenBridgeSnap", () => {
     expect(picked.milestoneGuideCenterYById).toBe(centerY);
     expect(Object.keys(picked).sort()).toEqual(
       [
+        "bubbles",
         "calendar",
         "categories",
         "collapsed",
+        "collapsedBubbleIds",
         "colorSchemePreference",
         "displayScalePreference",
         "effectiveUiScale",

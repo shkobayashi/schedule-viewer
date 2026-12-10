@@ -432,6 +432,51 @@ describe("pruneScheduleFilterViewState", () => {
   });
 });
 
+describe("collapsedBubbleIds persistence", () => {
+  it("serializeScheduleFilterPersistence_keepsCollapsedBubbleIds", () => {
+    const state = defaultScheduleFilterViewState();
+    state.collapsedBubbleIds = ["b2", "b1"];
+    const text = serializeScheduleFilterPersistence(PATH, state);
+    const parsed = parseScheduleFilterPersistence(text, PATH);
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      expect(parsed.data.collapsedBubbleIds).toEqual(["b1", "b2"]);
+    }
+    expect(isDefaultScheduleFilterViewState(state)).toBe(false);
+  });
+
+  it("parseScheduleFilterPersistence_treatsMissingCollapsedBubbleIdsAsEmpty", () => {
+    const file = {
+      version: 2 as const,
+      path: PATH,
+      filters: defaultScheduleFilterViewState().filters,
+      searchField: "name" as const,
+      hiddenMilestoneGroupIds: [],
+      hiddenMilestoneIds: [],
+      collapsedCategoryIds: [],
+      collapsedGroupIds: [],
+    };
+    const parsed = parseScheduleFilterPersistence(JSON.stringify(file), PATH);
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      expect(parsed.data.collapsedBubbleIds).toEqual([]);
+    }
+  });
+
+  it("pruneScheduleFilterViewState_removesUnknownBubbleIds", () => {
+    const state = defaultScheduleFilterViewState();
+    state.collapsedBubbleIds = ["b1", "ghost"];
+    const pruned = pruneScheduleFilterViewState(state, {
+      categories: [],
+      milestones: [],
+      milestoneGroups: [],
+      knownMemberIds: new Set(),
+      bubbleIds: new Set(["b1"]),
+    });
+    expect(pruned.collapsedBubbleIds).toEqual(["b1"]);
+  });
+});
+
 describe("viewStateFromPersistence", () => {
   it("copies arrays", () => {
     const data = {
@@ -443,6 +488,7 @@ describe("viewStateFromPersistence", () => {
       hiddenMilestoneIds: ["m1"],
       collapsedCategoryIds: ["c1"],
       collapsedGroupIds: ["g1"],
+      collapsedBubbleIds: [],
     };
     const view = viewStateFromPersistence(data);
     expect(view.searchField).toBe("note");

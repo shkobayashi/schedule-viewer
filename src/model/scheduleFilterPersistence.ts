@@ -43,6 +43,7 @@ export type ScheduleFilterViewState = {
   hiddenMilestoneIds: ScheduleId[];
   collapsedCategoryIds: ScheduleId[];
   collapsedGroupIds: ScheduleId[];
+  collapsedBubbleIds: ScheduleId[];
 };
 
 export type ScheduleFilterPersistenceFile = {
@@ -54,6 +55,7 @@ export type ScheduleFilterPersistenceFile = {
   hiddenMilestoneIds: ScheduleId[];
   collapsedCategoryIds: ScheduleId[];
   collapsedGroupIds: ScheduleId[];
+  collapsedBubbleIds: ScheduleId[];
 };
 
 export type ParsedScheduleFilterPersistence =
@@ -184,6 +186,10 @@ export function parseScheduleFilterPersistence(
   if (collapsedGroupIds == null) {
     return { ok: false };
   }
+  const collapsedBubbleIds = parseIdArrayField(record.collapsedBubbleIds);
+  if (collapsedBubbleIds == null) {
+    return { ok: false };
+  }
   const filtersWithFields =
     version === 1
       ? { ...filters, fieldFilters: emptyFieldFiltersState() }
@@ -200,6 +206,7 @@ export function parseScheduleFilterPersistence(
       hiddenMilestoneIds,
       collapsedCategoryIds,
       collapsedGroupIds,
+      collapsedBubbleIds,
     },
   };
 }
@@ -213,6 +220,7 @@ export function isDefaultScheduleFilterViewState(
   if (state.hiddenMilestoneIds.length > 0) return false;
   if (state.collapsedCategoryIds.length > 0) return false;
   if (state.collapsedGroupIds.length > 0) return false;
+  if (state.collapsedBubbleIds.length > 0) return false;
   return true;
 }
 
@@ -245,6 +253,7 @@ export function serializeScheduleFilterPersistence(
     hiddenMilestoneIds: state.hiddenMilestoneIds,
     collapsedCategoryIds: sortedIds(state.collapsedCategoryIds),
     collapsedGroupIds: sortedIds(state.collapsedGroupIds),
+    collapsedBubbleIds: sortedIds(state.collapsedBubbleIds),
   };
   return JSON.stringify(file);
 }
@@ -257,6 +266,7 @@ export function defaultScheduleFilterViewState(): ScheduleFilterViewState {
     hiddenMilestoneIds: [],
     collapsedCategoryIds: [],
     collapsedGroupIds: [],
+    collapsedBubbleIds: [],
   };
 }
 
@@ -266,6 +276,7 @@ export type PruneFiltersContext = {
   milestoneGroups: MilestoneGroup[];
   knownMemberIds: ReadonlySet<string>;
   fields?: readonly ScheduleFieldDef[];
+  bubbleIds?: ReadonlySet<ScheduleId>;
 };
 
 export type PruneScheduleFilterOptions = {
@@ -345,6 +356,7 @@ export function pruneScheduleFilterViewState(
   const pruneCollapse = options?.pruneCollapse ?? true;
   let collapsedCategoryIds = state.collapsedCategoryIds;
   let collapsedGroupIds = state.collapsedGroupIds;
+  let collapsedBubbleIds = state.collapsedBubbleIds;
   if (pruneCollapse) {
     const categoryIds = new Set(context.categories.map((category) => category.id));
     collapsedCategoryIds = state.collapsedCategoryIds.filter((id) =>
@@ -356,6 +368,11 @@ export function pruneScheduleFilterViewState(
       ),
     );
     collapsedGroupIds = state.collapsedGroupIds.filter((id) => groupIds.has(id));
+    if (context.bubbleIds != null) {
+      collapsedBubbleIds = state.collapsedBubbleIds.filter((id) =>
+        context.bubbleIds!.has(id),
+      );
+    }
   }
   return {
     filters,
@@ -364,6 +381,7 @@ export function pruneScheduleFilterViewState(
     hiddenMilestoneIds,
     collapsedCategoryIds,
     collapsedGroupIds,
+    collapsedBubbleIds,
   };
 }
 
@@ -433,5 +451,6 @@ export function viewStateFromPersistence(
     hiddenMilestoneIds: [...data.hiddenMilestoneIds],
     collapsedCategoryIds: [...data.collapsedCategoryIds],
     collapsedGroupIds: [...data.collapsedGroupIds],
+    collapsedBubbleIds: [...(data.collapsedBubbleIds ?? [])],
   };
 }

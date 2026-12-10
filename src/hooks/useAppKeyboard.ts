@@ -83,6 +83,9 @@ type UseAppKeyboardOptions = {
   onEditSpeechBubble?: (bubbleId?: ScheduleId) => void;
   onSelectSpeechBubblePrev?: () => void;
   onSelectSpeechBubbleNext?: () => void;
+  isSpeechBubbleCollapsed?: (bubbleId: ScheduleId) => boolean;
+  onToggleSpeechBubbleCollapse?: () => void;
+  onExpandSpeechBubble?: (bubbleId: ScheduleId) => void;
 };
 
 function groupTaskCount(categories: Category[], groupId: ScheduleId): number {
@@ -153,6 +156,9 @@ export function useAppKeyboard({
   onEditSpeechBubble = () => {},
   onSelectSpeechBubblePrev = () => {},
   onSelectSpeechBubbleNext = () => {},
+  isSpeechBubbleCollapsed = () => false,
+  onToggleSpeechBubbleCollapse = () => {},
+  onExpandSpeechBubble = () => {},
 }: UseAppKeyboardOptions) {
   useEffect(() => {
     const macAppQuit =
@@ -214,6 +220,7 @@ export function useAppKeyboard({
         hoveredBubbleId: hoveredBubbleIdRef?.current ?? null,
         speechBubbleTextEditing,
         visibleSpeechBubbleCount,
+        isSpeechBubbleCollapsed,
       });
       if (decision.preventDefault) event.preventDefault();
       if (decision.closeMenu) closeFloatingMenus();
@@ -273,6 +280,14 @@ export function useAppKeyboard({
       }
       if (action.type === "selectSpeechBubbleNext") {
         onSelectSpeechBubbleNext();
+        return;
+      }
+      if (action.type === "toggleSpeechBubbleCollapse") {
+        onToggleSpeechBubbleCollapse();
+        return;
+      }
+      if (action.type === "expandSpeechBubble") {
+        onExpandSpeechBubble(action.bubbleId);
         return;
       }
       if (action.type === "selectTaskPrev" || action.type === "selectTaskNext") {
@@ -424,5 +439,8 @@ export function useAppKeyboard({
     onEditSpeechBubble,
     onSelectSpeechBubblePrev,
     onSelectSpeechBubbleNext,
+    isSpeechBubbleCollapsed,
+    onToggleSpeechBubbleCollapse,
+    onExpandSpeechBubble,
   ]);
 }

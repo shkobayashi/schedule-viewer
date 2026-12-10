@@ -90,7 +90,10 @@ export type McpScreenBridgeViewSnap = {
 };
 
 export function mcpViewFieldsFromBridgeSnap(
-  snap: McpScreenBridgeViewSnap,
+  snap: McpScreenBridgeViewSnap & {
+    bubbles?: readonly SpeechBubble[];
+    collapsedBubbleIds?: ReadonlySet<ScheduleId>;
+  },
 ): Pick<
   McpViewForReadToolsInput,
   | "collapsed"
@@ -108,6 +111,8 @@ export function mcpViewFieldsFromBridgeSnap(
   | "outline"
   | "milestoneGuideLineIds"
   | "milestoneGuideCenterYById"
+  | "bubbles"
+  | "collapsedBubbleIds"
 > {
   return {
     collapsed: snap.collapsed,
@@ -125,6 +130,8 @@ export function mcpViewFieldsFromBridgeSnap(
     outline: snap.outline,
     milestoneGuideLineIds: snap.milestoneGuideLineIds,
     milestoneGuideCenterYById: snap.milestoneGuideCenterYById,
+    bubbles: snap.bubbles,
+    collapsedBubbleIds: snap.collapsedBubbleIds ?? new Set(),
   };
 }
 
@@ -137,6 +144,7 @@ export type McpScreenBridgeOverlayGeometrySnap = McpScreenBridgeViewportSnap & {
   stickyDraws?: readonly StickyDraw[];
   effectiveUiScale?: number;
   bubbleMeasuredHeights?: ReadonlyMap<ScheduleId, number>;
+  collapsedBubbleIds?: ReadonlySet<ScheduleId>;
 };
 
 export function mcpExplanationOverlayBuildFromSnap(
@@ -168,6 +176,7 @@ export function mcpExplanationOverlayBuildFromSnap(
     stickyDraws: snap.stickyDraws,
     displayScale: snap.effectiveUiScale,
     bubbleMeasuredHeights: snap.bubbleMeasuredHeights,
+    collapsedBubbleIds: snap.collapsedBubbleIds,
   };
 }
 
@@ -293,6 +302,7 @@ export type McpScreenBridgeSelectedBubblesSnap = {
   bubbles: readonly SpeechBubble[] | undefined;
   selectedBubbleIds: readonly ScheduleId[];
   visibleRows: VisibleRow[];
+  collapsedBubbleIds?: ReadonlySet<ScheduleId>;
 };
 
 export function mcpSelectedBubblesPayloadInputFromSnap(
@@ -304,6 +314,7 @@ export function mcpSelectedBubblesPayloadInputFromSnap(
     bubbles: snap.bubbles,
     selectedBubbleIds: snap.selectedBubbleIds,
     visibleRows: snap.visibleRows,
+    collapsedBubbleIds: snap.collapsedBubbleIds,
   };
 }
 

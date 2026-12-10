@@ -3,6 +3,7 @@ import {
   mergeMcpSetViewCollapsed,
   parseMcpSetViewPatch,
   scrollYAfterFitToWidth,
+  validateMcpSetViewCollapsedBubblesForApply,
   validateMcpSetViewLineageForApply,
 } from "./mcpSetView";
 import { categoryCollapseKey, groupCollapseKey, hierarchyCollapseKey } from "./rows";
@@ -101,6 +102,43 @@ describe("parseMcpSetViewPatch", () => {
   it("accepts hiddenMilestoneIds as an empty array", () => {
     const parsed = parseMcpSetViewPatch({ hiddenMilestoneIds: [] });
     expect(parsed).toEqual({ ok: true, patch: { hiddenMilestoneIds: [] } });
+  });
+
+  it("parseMcpSetViewPatch_acceptsCollapsedBubbleIds", () => {
+    const parsed = parseMcpSetViewPatch({ collapsedBubbleIds: ["b1"] });
+    expect(parsed).toEqual({
+      ok: true,
+      patch: { collapsedBubbleIds: ["b1"] },
+    });
+  });
+});
+
+describe("validateMcpSetViewCollapsedBubblesForApply", () => {
+  const doc: ScheduleDocument = {
+    schemaVersion: SCHEDULE_SCHEMA_VERSION,
+    title: "T",
+    categories: [],
+    milestoneGroups: [],
+    milestones: [],
+    bubbles: [
+      {
+        id: "b1",
+        target: { kind: "row", id: "t1" },
+        anchor: "e",
+        dx: 8,
+        dy: -40,
+        width: 120,
+        text: "note",
+      },
+    ],
+  };
+
+  it("validateMcpSetViewCollapsedBubblesForApply_rejectsUnknownBubbleId", () => {
+    const result = validateMcpSetViewCollapsedBubblesForApply(
+      { collapsedBubbleIds: ["missing"] },
+      doc,
+    );
+    expect(result).toEqual({ ok: false, message: "吹き出しが見つかりません。" });
   });
 });
 

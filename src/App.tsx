@@ -3967,6 +3967,7 @@ function App() {
     mainElement: mainRef.current,
     explainOverlayLiveAnchorsRef,
     bubbleMeasuredHeightsRef,
+    collapsedBubbleIds: schedule.collapsedBubbleIdSet,
   });
 
   const announceDiffStrip = useCallback((kind: DiffStripContentKind, text: string) => {
@@ -4671,6 +4672,15 @@ function App() {
       schedule.stepSpeechBubbleSelection(chartVisibleRows, "prev"),
     onSelectSpeechBubbleNext: () =>
       schedule.stepSpeechBubbleSelection(chartVisibleRows, "next"),
+    isSpeechBubbleCollapsed: (bubbleId) =>
+      schedule.collapsedBubbleIdSet.has(bubbleId),
+    onToggleSpeechBubbleCollapse: () => {
+      const bubbleId =
+        speechBubblePaletteFields.selectedBubbleId ??
+        hoveredBubbleIdRef.current;
+      if (bubbleId != null) schedule.toggleSpeechBubbleCollapsed(bubbleId);
+    },
+    onExpandSpeechBubble: (bubbleId) => schedule.expandSpeechBubble(bubbleId),
   });
 
   useMacOSAppMenu(
@@ -5507,6 +5517,8 @@ function App() {
             speechBubbleDiscardInProgressRef={speechBubbleDiscardInProgressRef}
             skipBubbleAutoSelectIdsRef={schedule.skipBubbleAutoSelectIdsRef}
             bubbleMeasuredHeightsRef={bubbleMeasuredHeightsRef}
+            collapsedBubbleIds={schedule.collapsedBubbleIdSet}
+            onExpandCollapsedSpeechBubble={schedule.expandSpeechBubble}
           />
         </div>
         {selectedDetailTask ? (
