@@ -1,6 +1,7 @@
 import {
   useCallback,
   useMemo,
+  type MutableRefObject,
 } from "react";
 import type Konva from "konva";
 import { parseDate } from "../model/dates";
@@ -165,6 +166,9 @@ type TimelineProps = {
   selectedBubbleId: ScheduleId | null;
   onSelectedBubbleIdChange: (bubbleId: ScheduleId | null) => void;
   onWheelBodyDom: (evt: WheelEvent) => void;
+  onSpeechBubbleTextEditingChange?: (editing: boolean) => void;
+  onSpeechBubbleDraggingChange?: (dragging: boolean) => void;
+  speechBubbleDiscardInProgressRef?: MutableRefObject<(() => void) | null>;
 };
 
 export function Timeline({
@@ -243,6 +247,9 @@ export function Timeline({
   selectedBubbleId,
   onSelectedBubbleIdChange,
   onWheelBodyDom,
+  onSpeechBubbleTextEditingChange,
+  onSpeechBubbleDraggingChange,
+  speechBubbleDiscardInProgressRef,
 }: TimelineProps) {
   const linkMode = linkSourceId != null;
   const chart = useMemo(
@@ -789,6 +796,9 @@ export function Timeline({
           selectedBubbleId={selectedBubbleId}
           onSelectedBubbleIdChange={onSelectedBubbleIdChange}
           onWheel={onWheelBodyDom}
+          onTextEditingChange={onSpeechBubbleTextEditingChange}
+          onDraggingChange={onSpeechBubbleDraggingChange}
+          discardInProgressRef={speechBubbleDiscardInProgressRef}
         />
         <TimelineBodyExplanationBalloons
           active={explanationActive}

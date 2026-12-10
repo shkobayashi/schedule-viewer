@@ -553,6 +553,12 @@ export function useSchedule(
       );
       return exists ? current : null;
     });
+    setSelectedBubbleIds((current) => {
+      const liveIds = new Set(
+        snapshot.bubbles?.map((bubble) => bubble.id) ?? [],
+      );
+      return current.filter((id) => liveIds.has(id));
+    });
   }, [setLineageIncludesConnections]);
 
   const documentCommitBridgeRef = useRef<ScheduleDocumentCommitBridge>(null!);
