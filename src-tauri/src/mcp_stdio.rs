@@ -142,10 +142,11 @@ fn tools_list_result() -> Value {
         read_tools_shared_suffix.as_str(),
     ]
     .concat();
-    let selected_bubbles_description = concat!(
+    let selected_bubbles_description = [
         "左の一覧で選ばれている吹き出しを JSON の bubbles 配列で返します。選択が無いときは空の配列です。1件のときも配列です。対象の行が折りたたみや絞り込みで見えなくても、選ばれていれば返します。visible は、その行が今の一覧に出ているかです。説明モードの吹き出し（explanationOverlay）は含めません。id が文書に無い選択は黙って省きます。window を省略すると前面ウィンドウです。必要なツールだけ呼びます。",
         MCP_SCHEDULE_TALK_HINT,
-    );
+    ]
+    .concat();
     let edit_plan_description = [
         "前面の計画を未保存のまま変えます。ops に日付、担当、並べ替え、先行を順に渡します。成功時は差分テキストを返します。",
         MCP_AFTER_MULTI_TASK_CHANGE_EXPLAIN,

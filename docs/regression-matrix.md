@@ -193,7 +193,7 @@
 | MX-O-111 | 計算 | 選択中タスクを1件読む | 自動済み | 自動:src/model/screenContext.test.ts#matches single-task payload for one selection。自動:src/model/screenContext.test.ts#returns selected task outside filter |
 | MX-O-112 | 計算 | 選択中タスクを読む（複数） | 自動済み | 自動:src/model/screenContext.test.ts#orders by document order not selection order |
 | MX-O-113 | 計算 | 選択中タスクを読む（複数） | 自動済み | 自動:src/model/screenContext.test.ts#orders by document order not selection order。自動:src/model/screenContext.test.ts#includes tasks outside any filter because it does not use filters |
-| MX-O-114 | 計算 | 選択中の吹き出しを読む | 自動済み | 自動:src/model/screenContext.test.ts#returns an empty array when nothing is selected。自動:src/model/screenContext.test.ts#returns one bubble with task target name and visible true。自動:src/model/screenContext.test.ts#keeps a hidden target row with visible false |
+| MX-O-143 | 計算 | 選択中の吹き出しを読む | 自動済み | 自動:src/model/screenContext.test.ts#returns an empty array when nothing is selected。自動:src/model/screenContext.test.ts#returns one bubble with task target name and visible true。自動:src/model/screenContext.test.ts#keeps a hidden target row with visible false |
 | MX-O-114 | 計算 | 画面のスケジュール JSON を読む | 自動済み | 自動:src/model/screenContext.test.ts#has no top-level fields property |
 | MX-O-115 | 計算 | 画面のスケジュール JSON を読む | 自動済み | 自動:src-tauri/tests/mcp_running_app.rs#current_schedule_returns_the_seeded_document_without_a_members_key |
 | MX-O-116 | 計算 | 差分テキストを読む | 自動済み | 自動:src/model/scheduleDiff.test.ts#says there is no difference when the documents match |
