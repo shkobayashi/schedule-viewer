@@ -13,6 +13,7 @@ use std::time::{Duration, Instant};
 
 const EXECUTABLE: &str = env!("CARGO_BIN_EXE_schedule-viewer");
 const LONG_SLEEP_HELPER: &str = env!("CARGO_BIN_EXE_mcp_test_long_sleep");
+const STDIO_FLOOD_HELPER: &str = env!("CARGO_BIN_EXE_mcp_test_stdio_flood");
 const REPO_ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/..");
 const SCHEDULE_VIEWER_IMAGE_NAME_UNIX: &str = "schedule-viewer";
 const SCHEDULE_VIEWER_IMAGE_NAME_WINDOWS: &str = "schedule-viewer.exe";
@@ -2732,7 +2733,8 @@ impl ViteStdioCapture {
 
     /// Block until the child's stdout drain shows `READY` after the 1 MiB stderr write.
     /// `READY` is recorded in `ready_seen` when the stdout drain reads it (not from the ring).
-    /// Fails if stderr stops growing below 1 MiB while `READY` is still absent (undrained pipe),
+    /// Fails if no stderr byte is observed within 40 polls (50 ms each), if stderr stops growing
+    /// below 1 MiB while `READY` is still absent (undrained pipe),
     /// if 1 MiB is drained but `READY` does not appear within 40 polls (50 ms each), or if
     /// `READY` appears before 1 MiB stderr is drained but the byte count does not catch up within
     /// the same 40×50 ms budget.
@@ -2742,6 +2744,7 @@ impl ViteStdioCapture {
         const FLAT_POLLS_BEFORE_STALL: u32 = 40;
         let mut last_stderr = 0u64;
         let mut flat_stderr_polls = 0u32;
+        let mut zero_stderr_polls = 0u32;
         let mut missing_ready_after_flood_polls = 0u32;
         let mut ready_catch_up_polls = 0u32;
         loop {
@@ -2757,6 +2760,7 @@ impl ViteStdioCapture {
             if ready && stderr_bytes < VITE_CHILD_STDERR_FLOOD_TARGET_BYTES {
                 missing_ready_after_flood_polls = 0;
                 flat_stderr_polls = 0;
+                zero_stderr_polls = 0;
                 if stderr_bytes == last_stderr {
                     ready_catch_up_polls += 1;
                     if ready_catch_up_polls >= FLAT_POLLS_BEFORE_STALL {
@@ -2775,7 +2779,19 @@ impl ViteStdioCapture {
                 ready_catch_up_polls = 0;
                 if stderr_bytes < VITE_CHILD_STDERR_FLOOD_TARGET_BYTES {
                     missing_ready_after_flood_polls = 0;
-                    if stderr_bytes == last_stderr {
+                    if stderr_bytes == 0 {
+                        flat_stderr_polls = 0;
+                        zero_stderr_polls += 1;
+                        if zero_stderr_polls >= FLAT_POLLS_BEFORE_STALL {
+                            let child_status = child.try_wait().expect("try_wait");
+                            panic!(
+                                "child wrote no stderr bytes within 40 polls (50 ms): \
+                                 try_wait={child_status:?} stdout_bytes={stdout_bytes} \
+                                 stderr_bytes={stderr_bytes}"
+                            );
+                        }
+                    } else if stderr_bytes == last_stderr {
+                        zero_stderr_polls = 0;
                         flat_stderr_polls += 1;
                         if flat_stderr_polls >= FLAT_POLLS_BEFORE_STALL {
                             let child_status = child.try_wait().expect("try_wait");
@@ -2785,11 +2801,13 @@ impl ViteStdioCapture {
                             );
                         }
                     } else {
+                        zero_stderr_polls = 0;
                         flat_stderr_polls = 0;
                         last_stderr = stderr_bytes;
                     }
                 } else {
                     flat_stderr_polls = 0;
+                    zero_stderr_polls = 0;
                     missing_ready_after_flood_polls += 1;
                     if missing_ready_after_flood_polls >= FLAT_POLLS_BEFORE_STALL {
                         let child_status = child.try_wait().expect("try_wait");
@@ -6232,26 +6250,12 @@ fn vite_child_stdio_drain_unblocks_after_one_mib_stderr() {
 
     let listener = TcpListener::bind("127.0.0.1:0").expect("bind listener");
     let port = listener.local_addr().expect("listener addr").port();
-    let script = format!(
-        "import sys, socket\n\
-         sys.stderr.write('x' * (1024 * 1024))\n\
-         sys.stderr.flush()\n\
-         sys.stdout.write('READY\\n')\n\
-         sys.stdout.flush()\n\
-         s = socket.create_connection(('127.0.0.1', {port}))\n\
-         s.sendall(b'ok')\n\
-         s.close()\n"
-    );
-    #[cfg(windows)]
-    let python = "python";
-    #[cfg(not(windows))]
-    let python = "python3";
-    let mut child = Command::new(python)
-        .args(["-c", &script])
+    let mut child = Command::new(STDIO_FLOOD_HELPER)
+        .arg(port.to_string())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .expect("spawn python stderr flood child");
+        .expect("spawn stdio flood helper");
     let stdio_capture = attach_vite_stdio_drains(&mut child);
     stdio_capture.wait_stderr_flood_ready(&mut child);
     let (accept_tx, accept_rx) = mpsc::channel();
@@ -6305,4 +6309,109 @@ fn vite_child_stdio_drain_unblocks_after_one_mib_stderr() {
     }
     assert_eq!(&buf, b"ok");
     let _ = child.wait();
+}
+
+const PARTIAL_STDERR_DRAIN_BYTES: u64 = 64 * 1024;
+
+/// Without draining stderr to 1 MiB, the child must stay blocked and must not emit `READY`.
+#[test]
+fn vite_child_stdio_drain_blocks_when_stderr_not_fully_drained() {
+    use std::io::ErrorKind;
+    use std::io::Read as _;
+    use std::net::TcpListener;
+
+    let _listener = TcpListener::bind("127.0.0.1:0").expect("bind listener");
+    let port = _listener.local_addr().expect("listener addr").port();
+    let mut child = Command::new(STDIO_FLOOD_HELPER)
+        .arg(port.to_string())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("spawn stdio flood helper");
+    let ring = Arc::new(Mutex::new(ViteStdioRing {
+        bytes: Vec::new(),
+        stdout_total: 0,
+        stderr_total: 0,
+    }));
+    let ready_seen = Arc::new(AtomicBool::new(false));
+    let stdout = child.stdout.take().expect("stdout pipe");
+    let mut stderr = child.stderr.take().expect("stderr pipe");
+    let ring_out = Arc::clone(&ring);
+    let ready_flag = Arc::clone(&ready_seen);
+    let _stdout_drain = std::thread::spawn(move || {
+        drain_vite_child_stream(stdout, "stdout", ring_out, Some(ready_flag))
+    });
+
+    let mut chunk = [0u8; 4096];
+    loop {
+        let total = ring
+            .lock()
+            .map(|r| r.stderr_total)
+            .unwrap_or(0);
+        if total >= PARTIAL_STDERR_DRAIN_BYTES {
+            break;
+        }
+        match stderr.read(&mut chunk) {
+            Ok(0) => panic!("stderr closed before partial drain target"),
+            Ok(n) => {
+                if let Ok(mut slot) = ring.lock() {
+                    slot.append_chunk("stderr", &chunk[..n]);
+                }
+            }
+            Err(e) if e.kind() == ErrorKind::Interrupted => continue,
+            Err(e) => panic!("read stderr during partial drain: {e}"),
+        }
+    }
+    let (_, drained_stderr) = ring
+        .lock()
+        .map(|r| (r.stdout_total, r.stderr_total))
+        .unwrap_or((0, 0));
+    assert!(
+        drained_stderr > 0,
+        "must observe stderr bytes before stopping drain"
+    );
+    assert!(
+        drained_stderr < VITE_CHILD_STDERR_FLOOD_TARGET_BYTES,
+        "partial drain must stop below 1 MiB: stderr_bytes={drained_stderr}"
+    );
+
+    const POLL: Duration = Duration::from_millis(50);
+    const FLAT_POLLS_BEFORE_STALL: u32 = 40;
+    let mut last_stderr = drained_stderr;
+    let mut flat_stderr_polls = 0u32;
+    loop {
+        let ready = ready_seen.load(Ordering::Relaxed);
+        assert!(
+            !ready,
+            "READY must not appear when stderr pipe is not fully drained"
+        );
+        let (_, stderr_bytes) = ring
+            .lock()
+            .map(|r| (r.stdout_total, r.stderr_total))
+            .unwrap_or((0, 0));
+        assert!(
+            stderr_bytes < VITE_CHILD_STDERR_FLOOD_TARGET_BYTES,
+            "stderr must remain below 1 MiB: stderr_bytes={stderr_bytes}"
+        );
+        match child.try_wait() {
+            Ok(Some(status)) => panic!("child exited while stderr blocked: status={status:?}"),
+            Ok(None) => {}
+            Err(e) if e.kind() == ErrorKind::Interrupted => {}
+            Err(e) => panic!("try_wait: {e}"),
+        }
+        if stderr_bytes == last_stderr {
+            flat_stderr_polls += 1;
+            if flat_stderr_polls >= FLAT_POLLS_BEFORE_STALL {
+                break;
+            }
+        } else {
+            flat_stderr_polls = 0;
+            last_stderr = stderr_bytes;
+        }
+        std::thread::sleep(POLL);
+    }
+
+    let _stderr_keepalive = stderr;
+    kill_child_fast(&mut child);
+    let _ = child.wait().expect("wait child after kill");
 }
