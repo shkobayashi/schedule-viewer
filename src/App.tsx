@@ -3022,6 +3022,13 @@ function App() {
     [handleWheel, timelineWidth],
   );
 
+  const onWheelBodyDom = useCallback(
+    (evt: WheelEvent) => {
+      handleWheel(evt, timelineWidth / 2, "body");
+    },
+    [handleWheel, timelineWidth],
+  );
+
   const onWheelHeader = useCallback(
     (e: Konva.KonvaEventObject<WheelEvent>) => {
       const pointerX =
@@ -5230,12 +5237,6 @@ function App() {
           sidebarColumns={sidebarColumns}
           chartTopBannerHeight={chartTopBannerHeight}
           explanationOverlay={schedule.explanationOverlay}
-          bubbles={schedule.bubbles}
-          onCommitSpeechBubbleText={schedule.commitSpeechBubbleText}
-          onCommitSpeechBubbleMove={schedule.commitSpeechBubbleMove}
-          onCommitSpeechBubbleWidth={schedule.commitSpeechBubbleWidth}
-          onDeleteSpeechBubble={schedule.deleteSpeechBubble}
-          onSpeechBubbleContextMenu={openSpeechBubbleContextMenu}
         />
         <div className="chart-detail">
         {bulkDiscardNotice ? (
@@ -5377,6 +5378,15 @@ function App() {
             explainOverlayOutline={schedule.outline}
             explainOverlayLiveAnchorsRef={explainOverlayLiveAnchorsRef}
             uiScale={uiScale}
+            sidebarWidth={sidebarWidth}
+            canEditDocument={scheduleFile.startupSettled}
+            bubbles={schedule.bubbles}
+            onCommitSpeechBubbleText={schedule.commitSpeechBubbleText}
+            onCommitSpeechBubbleMove={schedule.commitSpeechBubbleMove}
+            onCommitSpeechBubbleWidth={schedule.commitSpeechBubbleWidth}
+            onDeleteSpeechBubble={schedule.deleteSpeechBubble}
+            onSpeechBubbleContextMenu={openSpeechBubbleContextMenu}
+            onWheelBodyDom={onWheelBodyDom}
           />
         </div>
         {selectedDetailTask ? (

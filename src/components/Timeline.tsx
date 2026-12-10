@@ -57,6 +57,8 @@ import { prepareTimelineConnectionArcs } from "../model/timelinePreparedConnecti
 import {
   MilestoneHoverOverlay,
 } from "./MilestoneHoverOverlay";
+import { SidebarBubbles } from "./SidebarBubbles";
+import type { SpeechBubble } from "../model/types";
 
 type TimelineProps = {
   visibleRows: VisibleRow[];
@@ -141,6 +143,24 @@ type TimelineProps = {
     Map<ScheduleId, import("../model/connections").TaskBarAnchor>
   >;
   uiScale?: number;
+  sidebarWidth: number;
+  canEditDocument: boolean;
+  bubbles?: readonly SpeechBubble[];
+  onCommitSpeechBubbleText: (bubbleId: ScheduleId, text: string) => void;
+  onCommitSpeechBubbleMove: (
+    bubbleId: ScheduleId,
+    dx: number,
+    dy: number,
+    touchOrder: boolean,
+  ) => void;
+  onCommitSpeechBubbleWidth: (bubbleId: ScheduleId, width: number) => void;
+  onDeleteSpeechBubble: (bubbleId: ScheduleId) => void;
+  onSpeechBubbleContextMenu: (
+    bubbleId: ScheduleId,
+    x: number,
+    y: number,
+  ) => void;
+  onWheelBodyDom: (evt: WheelEvent) => void;
 };
 
 export function Timeline({
@@ -206,6 +226,15 @@ export function Timeline({
   explainOverlayOutline,
   explainOverlayLiveAnchorsRef,
   uiScale = 1,
+  sidebarWidth,
+  canEditDocument,
+  bubbles,
+  onCommitSpeechBubbleText,
+  onCommitSpeechBubbleMove,
+  onCommitSpeechBubbleWidth,
+  onDeleteSpeechBubble,
+  onSpeechBubbleContextMenu,
+  onWheelBodyDom,
 }: TimelineProps) {
   const linkMode = linkSourceId != null;
   const chart = useMemo(
@@ -731,6 +760,23 @@ export function Timeline({
           explanationOverlayGeometry={explanationOverlayGeometry}
           explanationTrialBars={explanationTrialBars}
           explanationTrialPredecessorArcs={explanationTrialPredecessorArcs}
+        />
+        <SidebarBubbles
+          bubbles={bubbles}
+          rows={visibleRows}
+          scrollY={scrollY}
+          viewportHeight={bodyHeight}
+          rowHeight={rowHeight}
+          sticky={sticky}
+          sidebarWidth={sidebarWidth}
+          uiScale={uiScale}
+          canEditDocument={canEditDocument}
+          onCommitBubbleText={onCommitSpeechBubbleText}
+          onCommitBubbleMove={onCommitSpeechBubbleMove}
+          onCommitBubbleWidth={onCommitSpeechBubbleWidth}
+          onDeleteBubble={onDeleteSpeechBubble}
+          onBubbleContextMenu={onSpeechBubbleContextMenu}
+          onWheel={onWheelBodyDom}
         />
         <TimelineBodyExplanationBalloons
           active={explanationActive}

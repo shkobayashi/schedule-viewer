@@ -40,6 +40,7 @@ type SidebarBubblesProps = {
   onCommitBubbleWidth: (bubbleId: ScheduleId, width: number) => void;
   onDeleteBubble: (bubbleId: ScheduleId) => void;
   onBubbleContextMenu: (bubbleId: ScheduleId, x: number, y: number) => void;
+  onWheel: (event: WheelEvent) => void;
 };
 
 type DragMode =
@@ -80,6 +81,7 @@ export function SidebarBubbles({
   onCommitBubbleWidth,
   onDeleteBubble,
   onBubbleContextMenu,
+  onWheel,
 }: SidebarBubblesProps) {
   const [selectedBubbleId, setSelectedBubbleId] = useState<ScheduleId | null>(
     null,
@@ -450,7 +452,11 @@ export function SidebarBubbles({
   if (list.length === 0) return null;
 
   return (
-    <div className="sidebar-bubbles-overlay" aria-hidden>
+    <div
+      className="sidebar-bubbles-overlay"
+      aria-hidden
+      onWheel={(event) => onWheel(event.nativeEvent)}
+    >
       <svg className="sidebar-bubbles-tails" aria-hidden>
         {paintLayouts.map((layout) => (
           <line
