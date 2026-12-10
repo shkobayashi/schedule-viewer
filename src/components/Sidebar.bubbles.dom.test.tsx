@@ -101,28 +101,6 @@ vi.mock("@tauri-apps/plugin-process", () => ({
   relaunch: vi.fn(),
 }));
 
-function installElementFromPointForLayout(): void {
-  document.elementFromPoint = (x: number, y: number) => {
-    const candidates = [
-      ...document.querySelectorAll(".sidebar-bubble-resize-handle"),
-      ...document.querySelectorAll(".sidebar-bubble"),
-    ];
-    for (const node of candidates) {
-      if (!(node instanceof HTMLElement)) continue;
-      const rect = node.getBoundingClientRect();
-      if (
-        x >= rect.left &&
-        x <= rect.right &&
-        y >= rect.top &&
-        y <= rect.bottom
-      ) {
-        return node;
-      }
-    }
-    return null;
-  };
-}
-
 function sidebarTaskRow(taskName: string): HTMLElement {
   for (const row of document.querySelectorAll(".sidebar-row.task")) {
     if (!(row instanceof HTMLElement)) continue;
@@ -248,7 +226,6 @@ function smokeScheduleJsonWithExistingBubble(): string {
 describe("Sidebar speech bubbles", () => {
   beforeEach(() => {
     localStorage.clear();
-    installElementFromPointForLayout();
     installDomFlowPrereqs();
     seedRegressionCatalogs(readRegressionText);
     installMatchMedia();
@@ -279,27 +256,8 @@ describe("Sidebar speech bubbles", () => {
       return el as HTMLElement;
     });
     expect(bubble.classList.contains("selected")).toBe(true);
-    const sidebar = document.querySelector(".sidebar");
-    if (!(sidebar instanceof HTMLElement)) throw new Error("sidebar missing");
+    // Chart-left placement and hit-test at scale 1/2: e2e sidebar-bubble-visible-after-add.spec.ts
     expect(bubble.style.left).toBe("12px");
-    const br = bubble.getBoundingClientRect();
-    const sidebarRight = sidebar.getBoundingClientRect().right;
-    expect(br.left).toBeGreaterThanOrEqual(sidebarRight);
-    const cx = br.left + br.width / 2;
-    const cy = br.top + br.height / 2;
-    const topAtCenter = document.elementFromPoint(cx, cy);
-    expect(
-      topAtCenter === bubble || (topAtCenter != null && bubble.contains(topAtCenter)),
-    ).toBe(true);
-    const handle = bubble.querySelector(".sidebar-bubble-resize-handle");
-    if (!(handle instanceof HTMLElement)) throw new Error("resize handle missing");
-    const hr = handle.getBoundingClientRect();
-    const hx = hr.left + hr.width / 2;
-    const hy = hr.top + hr.height / 2;
-    const gripTop = document.elementFromPoint(hx, hy);
-    expect(
-      gripTop === handle || (gripTop != null && handle.contains(gripTop)),
-    ).toBe(true);
     const textarea = within(bubble).getByRole("textbox", { hidden: true });
     expect(textarea).toHaveFocus();
     expect((textarea as HTMLTextAreaElement).selectionStart).toBe(0);
@@ -537,7 +495,7 @@ describe("Sidebar speech bubbles", () => {
     );
   });
 
-  it("add then type and Enter commits; Shift+Enter keeps edit mode with newline", async () => {
+  it("add then Enter commits; Shift+Enter keeps edit mode open", async () => {
     const path = "/tmp/sidebar-bubbles/enter-commit.json";
     const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
     if (!parsed.ok) throw new Error(parsed.message);
