@@ -8,6 +8,7 @@ import type {
   OutlineRoot,
   ScheduleDocument,
   ScheduleLevelDef,
+  SpeechBubble,
   TaskConnection,
 } from "../model/types";
 import { errorMessage } from "../model/errors";
@@ -118,6 +119,7 @@ type UseScheduleFileOptions = {
   levels?: ScheduleLevelDef[];
   outline?: OutlineRoot;
   connections?: TaskConnection[] | null;
+  bubbles?: SpeechBubble[] | undefined;
   replaceDocument: (
     document: ScheduleDocument,
     options?: { resetFileBoundView?: boolean },
@@ -163,6 +165,7 @@ export function useScheduleFile({
   levels,
   outline,
   connections,
+  bubbles,
   replaceDocument,
   applyMergedDocument,
   reloadDocumentFromDisk,
@@ -254,8 +257,10 @@ export function useScheduleFile({
       outline,
       extraFieldDefs.length > 0 ? [...extraFieldDefs] : undefined,
       connections,
+      bubbles,
     );
   }, [
+    bubbles,
     categories,
     connections,
     extraFieldDefs,
