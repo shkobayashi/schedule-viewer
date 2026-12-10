@@ -54,6 +54,7 @@ type SidebarBubblesProps = {
   onDraggingChange?: (dragging: boolean) => void;
   discardInProgressRef?: MutableRefObject<(() => void) | null>;
   skipBubbleAutoSelectIdsRef?: MutableRefObject<ReadonlySet<ScheduleId>>;
+  onBubbleHeightMeasured?: (bubbleId: ScheduleId, height: number) => void;
 };
 
 type DragMode =
@@ -107,6 +108,7 @@ export function SidebarBubbles({
   onDraggingChange,
   discardInProgressRef,
   skipBubbleAutoSelectIdsRef,
+  onBubbleHeightMeasured,
 }: SidebarBubblesProps) {
   const [editingBubbleId, setEditingBubbleId] = useState<ScheduleId | null>(
     null,
@@ -218,8 +220,9 @@ export function SidebarBubbles({
     const prev = heightByIdRef.current.get(id);
     if (prev === height) return;
     heightByIdRef.current.set(id, height);
+    onBubbleHeightMeasured?.(id, height);
     bumpMeasure((value) => value + 1);
-  }, []);
+  }, [onBubbleHeightMeasured]);
 
   const applyDragPointerMove = useCallback(
     (clientX: number, clientY: number, pointerId: number) => {

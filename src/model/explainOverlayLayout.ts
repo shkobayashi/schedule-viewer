@@ -13,8 +13,8 @@ import {
   taskBarRectInBody,
 } from "./taskBarLayout";
 import {
-  estimateSidebarBubbleMeasuredHeight,
   layoutSidebarBubblePaint,
+  resolveSidebarBubbleMeasuredHeight,
   rowIndexForBubbleTarget,
 } from "./bubbleLayout";
 import type { MilestoneBandLayout } from "./milestones";
@@ -545,6 +545,7 @@ export type BuildExplanationOverlayGeometryInput = {
   sidebarWidth?: number;
   stickyHiddenIndexes?: readonly number[];
   stickyDraws?: readonly StickyDraw[];
+  bubbleMeasuredHeights?: ReadonlyMap<ScheduleId, number>;
 };
 
 function explanationBalloonMaxWidth(displayScale: number): number {
@@ -721,10 +722,10 @@ export function buildExplanationOverlayGeometry(
         (item) => item.id === mark.bubbleId,
       );
       if (bubble == null) continue;
-      const measuredHeight = estimateSidebarBubbleMeasuredHeight(
-        bubble.text,
-        bubble.width,
+      const measuredHeight = resolveSidebarBubbleMeasuredHeight(
+        bubble,
         displayScale,
+        input.bubbleMeasuredHeights,
       );
       const paint =
         input.sidebarWidth != null
@@ -1329,6 +1330,7 @@ export function explanationMarkVisibleInViewport(input: {
   stickyHiddenIndexes?: readonly number[];
   stickyDraws?: readonly StickyDraw[];
   displayScale?: number;
+  bubbleMeasuredHeights?: ReadonlyMap<ScheduleId, number>;
 }): boolean {
   const { mark } = input;
   if (mark.bubbleId != null) {
@@ -1336,10 +1338,10 @@ export function explanationMarkVisibleInViewport(input: {
       (item) => item.id === mark.bubbleId,
     );
     if (bubble == null || input.sidebarWidth == null) return false;
-    const measuredHeight = estimateSidebarBubbleMeasuredHeight(
-      bubble.text,
-      bubble.width,
+    const measuredHeight = resolveSidebarBubbleMeasuredHeight(
+      bubble,
       input.displayScale ?? 1,
+      input.bubbleMeasuredHeights,
     );
     const paint = layoutSidebarBubblePaint({
       bubble,

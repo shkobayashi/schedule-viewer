@@ -1,6 +1,7 @@
 import {
   useCallback,
   useMemo,
+  useState,
   type MutableRefObject,
 } from "react";
 import type Konva from "konva";
@@ -510,6 +511,19 @@ export function Timeline({
     ],
   );
 
+  const [bubbleMeasuredHeights, setBubbleMeasuredHeights] = useState<
+    ReadonlyMap<ScheduleId, number>
+  >(() => new Map());
+
+  const onBubbleHeightMeasured = useCallback((id: ScheduleId, height: number) => {
+    setBubbleMeasuredHeights((prev) => {
+      if (prev.get(id) === height) return prev;
+      const next = new Map(prev);
+      next.set(id, height);
+      return next;
+    });
+  }, []);
+
   const {
     explanationActive,
     explanationOverlayGeometry,
@@ -541,6 +555,7 @@ export function Timeline({
     bubbles,
     sidebarWidth,
     sticky,
+    bubbleMeasuredHeights,
   });
 
 
@@ -817,6 +832,7 @@ export function Timeline({
           onDraggingChange={onSpeechBubbleDraggingChange}
           discardInProgressRef={speechBubbleDiscardInProgressRef}
           skipBubbleAutoSelectIdsRef={skipBubbleAutoSelectIdsRef}
+          onBubbleHeightMeasured={onBubbleHeightMeasured}
         />
         <TimelineBodyExplanationBalloons
           active={explanationActive}

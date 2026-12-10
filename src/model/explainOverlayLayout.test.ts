@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { layoutSidebarBubblePaint } from "./bubbleLayout";
 import { parseDate } from "./dates";
 import type { VisibleRow } from "./types";
 import {
@@ -802,6 +803,22 @@ describe("buildExplanationOverlayGeometry bubble marks", () => {
       width: 160,
     };
     const scale = 2;
+    const measuredHeight = 56;
+    const bubbleMeasuredHeights = new Map([[bubbleId, measuredHeight]]);
+    const layoutInput = {
+      bubble,
+      rows,
+      scrollY: 0,
+      viewportHeight: 400,
+      rowHeight: 48,
+      hiddenIndexes: [] as readonly number[],
+      stickyDraws: [] as readonly [],
+      sidebarWidth: 220,
+      scale,
+      measuredHeight,
+    };
+    const paint = layoutSidebarBubblePaint(layoutInput);
+    expect(paint).not.toBeNull();
     const geo = buildExplanationOverlayGeometry({
       marks: [{ bubbleId, kind: "change", label: "x" }],
       visibleRows: rows,
@@ -822,8 +839,13 @@ describe("buildExplanationOverlayGeometry bubble marks", () => {
       stickyHiddenIndexes: [],
       stickyDraws: [],
       displayScale: scale,
+      bubbleMeasuredHeights,
     });
     const frame = geo.bodyBubbleFrames[0]!;
-    expect(frame.width).toBe(bubble.width * scale);
+    const box = paint!.box;
+    expect(frame.left).toBe(box.left);
+    expect(frame.top).toBe(box.top);
+    expect(frame.width).toBe(box.width);
+    expect(frame.height).toBe(box.height);
   });
 });

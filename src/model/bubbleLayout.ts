@@ -162,6 +162,17 @@ export function estimateSidebarBubbleMeasuredHeight(
   );
 }
 
+/** 保存吹き出しの描画と同じ measuredHeight（DOM 計測があれば優先）。 */
+export function resolveSidebarBubbleMeasuredHeight(
+  bubble: SpeechBubble,
+  scale: number,
+  measuredById?: ReadonlyMap<ScheduleId, number>,
+): number {
+  const measured = measuredById?.get(bubble.id);
+  if (measured != null) return measured;
+  return estimateSidebarBubbleMeasuredHeight(bubble.text, bubble.width, scale);
+}
+
 export function layoutSidebarBubblePaint(params: {
   bubble: SpeechBubble;
   rows: readonly VisibleRow[];
