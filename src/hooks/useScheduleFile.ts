@@ -302,8 +302,16 @@ export function useScheduleFile({
       milestoneGroups,
       knownMemberIds,
       fields: extraFieldDefs,
+      bubbleIds: new Set((bubbles ?? []).map((bubble) => bubble.id)),
     }),
-    [categories, extraFieldDefs, knownMemberIds, milestoneGroups, milestones],
+    [
+      bubbles,
+      categories,
+      extraFieldDefs,
+      knownMemberIds,
+      milestoneGroups,
+      milestones,
+    ],
   );
 
   const filterPersistence = useScheduleFilterPersistence({

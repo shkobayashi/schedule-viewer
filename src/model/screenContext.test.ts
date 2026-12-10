@@ -1591,6 +1591,34 @@ describe("view in MCP read payloads", () => {
     expect(view.calendar).not.toHaveProperty("path");
   });
 
+  it("view_collapsedBubbles_listsCollapsedSpeechBubblesInDocumentOrder", () => {
+    const view = buildMcpViewForReadTools({
+      ...defaultMcpViewForReadToolsInput([]),
+      bubbles: [
+        {
+          id: "b1",
+          target: { kind: "row", id: "t1" },
+          anchor: "e",
+          dx: 0,
+          dy: 0,
+          width: 80,
+          text: "first",
+        },
+        {
+          id: "b2",
+          target: { kind: "row", id: "t2" },
+          anchor: "e",
+          dx: 0,
+          dy: 0,
+          width: 80,
+          text: "second",
+        },
+      ],
+      collapsedBubbleIds: new Set(["b2"]),
+    });
+    expect(view.collapsedBubbles).toEqual([{ id: "b2", text: "second" }]);
+  });
+
   it("loads calendar weekends and named non-working days without path or schemaVersion", () => {
     const calendar: CalendarDocument = {
       schemaVersion: CALENDAR_SCHEMA_VERSION,
@@ -2284,10 +2312,22 @@ describe("buildSelectedBubblesPayload", () => {
         dx: 12,
         dy: -40,
         width: 160,
+        collapsed: false,
         visible: true,
         target: { kind: "task", id: TASK, name: "設計" },
       },
     ]);
+  });
+
+  it("selected_bubbles_includesCollapsedFlag", () => {
+    const payload = buildSelectedBubblesPayload({
+      categories,
+      bubbles,
+      selectedBubbleIds: [BUBBLE_TASK],
+      visibleRows: [taskVisibleRow],
+      collapsedBubbleIds: new Set([BUBBLE_TASK]),
+    });
+    expect(payload.bubbles[0]?.collapsed).toBe(true);
   });
 
   it("resolves category and group names", () => {

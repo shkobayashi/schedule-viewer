@@ -19,6 +19,7 @@ import {
   matchOpenSettings,
   matchOpenShortcutsHelp,
   matchRenameF2,
+  matchSpeechBubbleCollapseShortcut,
   matchSpeechBubbleStepShortcut,
   matchToggleConfidence,
   matchToggleFilterPanel,
@@ -453,6 +454,29 @@ describe("frequent operation shortcuts", () => {
         { ...ctx, filterPanelOpen: true },
       ),
     ).toBeNull();
+  });
+
+  it("matchSpeechBubbleCollapseShortcut_matchesCtrlAltLeft", () => {
+    const ctx = {
+      dialogOpen: false,
+      blocksEditKeys: false,
+      filterPanelOpen: false,
+      linkSourceId: null,
+      speechBubbleTextEditing: false,
+      visibleSpeechBubbleCount: 1,
+    };
+    expect(
+      matchSpeechBubbleCollapseShortcut(
+        key("ArrowLeft", { ctrlKey: true, altKey: true }),
+        ctx,
+      ),
+    ).toBe(true);
+    expect(
+      matchSpeechBubbleCollapseShortcut(
+        key("ArrowRight", { ctrlKey: true, altKey: true }),
+        ctx,
+      ),
+    ).toBe(false);
   });
 });
 

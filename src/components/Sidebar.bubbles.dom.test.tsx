@@ -612,6 +612,51 @@ describe("Sidebar speech bubbles", () => {
     expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(1);
   });
 
+  it("collapseMarker_replacesBubbleBodyUntilKeyboardExpands", async () => {
+    const path = "/tmp/sidebar-bubbles/collapse-toggle.json";
+    const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
+    if (!parsed.ok) throw new Error(parsed.message);
+    await mountApp({ path, contents: parsed.canonicalJson }, invoke);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await openTaskRowMenu("設計");
+    fireEvent.click(screen.getByRole("menuitem", { name: "吹き出しを追加" }));
+
+    const bubble = await waitFor(() => {
+      const el = document.querySelector(".sidebar-bubble");
+      if (!el) throw new Error("bubble missing");
+      return el as HTMLElement;
+    });
+    const textarea = within(bubble).getByRole("textbox", { hidden: true });
+    fireEvent.change(textarea, { target: { value: "畳む" } });
+    pressKey(textarea, { key: "Enter" });
+    await waitFor(() =>
+      expect(document.querySelector(".sidebar-bubble-body")).not.toBeNull(),
+    );
+
+    fireEvent.click(bubble);
+    pressKey(document.body, {
+      key: "ArrowLeft",
+      ctrlKey: true,
+      altKey: true,
+    });
+    await waitFor(() =>
+      expect(document.querySelector(".sidebar-bubble-body")).toBeNull(),
+    );
+    expect(
+      document.querySelector(".sidebar-bubble-collapsed-marker"),
+    ).not.toBeNull();
+
+    const marker = document.querySelector(
+      ".sidebar-bubble-collapsed-marker",
+    ) as HTMLElement;
+    fireEvent.click(marker);
+    pressKey(document.body, { key: "F2" });
+    await waitFor(() =>
+      expect(document.querySelector(".sidebar-bubble-body")).not.toBeNull(),
+    );
+  });
+
   it("does not auto-select or open text editor after MCP addBubble", async () => {
     const path = "/tmp/sidebar-bubbles/mcp-add-single.json";
     const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));

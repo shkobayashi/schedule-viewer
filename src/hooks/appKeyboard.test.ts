@@ -641,6 +641,59 @@ describe("decideAppKey", () => {
     expect(decision.action).not.toEqual({ type: "focusDetailName" });
   });
 
+  it("toggleSpeechBubbleCollapse_usesCtrlAltLeft", () => {
+    expect(
+      decide({
+        selectedBubbleId: "bubble-1",
+        visibleSpeechBubbleCount: 1,
+        event: {
+          key: "ArrowLeft",
+          ctrlKey: true,
+          metaKey: false,
+          shiftKey: false,
+          altKey: true,
+          repeat: false,
+        },
+      }).action,
+    ).toEqual({ type: "toggleSpeechBubbleCollapse" });
+  });
+
+  it("expandSpeechBubble_onF2WhenCollapsed", () => {
+    expect(
+      decide({
+        selectedBubbleId: "bubble-1",
+        visibleSpeechBubbleCount: 1,
+        isSpeechBubbleCollapsed: () => true,
+        event: {
+          key: "F2",
+          ctrlKey: false,
+          metaKey: false,
+          shiftKey: false,
+          altKey: false,
+          repeat: false,
+        },
+      }).action,
+    ).toEqual({ type: "expandSpeechBubble", bubbleId: "bubble-1" });
+  });
+
+  it("expandSpeechBubble_onEnterWhenCollapsed", () => {
+    expect(
+      decide({
+        selectedBubbleId: "bubble-1",
+        visibleSpeechBubbleCount: 1,
+        isSpeechBubbleCollapsed: () => true,
+        event: {
+          key: "Enter",
+          ctrlKey: false,
+          metaKey: false,
+          shiftKey: false,
+          altKey: false,
+          repeat: false,
+        },
+      }).action,
+    ).toEqual({ type: "expandSpeechBubble", bubbleId: "bubble-1" });
+  });
+
   it("steps speech bubbles with Ctrl+Alt+arrow keys", () => {
     expect(
       decide({

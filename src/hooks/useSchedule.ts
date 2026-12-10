@@ -428,6 +428,11 @@ export function useSchedule(
     setFilterViewState,
     getFilterViewState,
     applyPartialFilterViewState,
+    collapsedBubbleIds,
+    collapsedBubbleIdSet,
+    toggleSpeechBubbleCollapsed,
+    expandSpeechBubble,
+    replaceCollapsedBubbleIds,
     setMilestoneGroupVisible,
     showAllMilestoneGroups,
     showOnlyMilestoneGroup,
@@ -2263,9 +2268,13 @@ export function useSchedule(
   const requestSpeechBubbleEdit = useCallback(
     (bubbleId?: ScheduleId) => {
       const id = bubbleId ?? selectedBubbleIds[0];
-      if (id != null) setSpeechBubbleRequestEditId(id);
+      if (id == null) return;
+      if (collapsedBubbleIdSet.has(id)) {
+        expandSpeechBubble(id);
+      }
+      setSpeechBubbleRequestEditId(id);
     },
-    [selectedBubbleIds],
+    [collapsedBubbleIdSet, expandSpeechBubble, selectedBubbleIds],
   );
   const stepSpeechBubbleSelection = useCallback(
     (visibleRows: readonly VisibleRow[], direction: "prev" | "next") => {
@@ -2529,6 +2538,11 @@ export function useSchedule(
     setFilterViewState,
     getFilterViewState,
     applyPartialFilterViewState,
+    collapsedBubbleIds,
+    collapsedBubbleIdSet,
+    toggleSpeechBubbleCollapsed,
+    expandSpeechBubble,
+    replaceCollapsedBubbleIds,
     knownMemberIds,
     updateFilters,
     patchFieldFilter,

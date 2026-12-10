@@ -10,6 +10,7 @@ import {
   hierarchyCollapseKey,
 } from "./rows";
 import { findTaskInDocument } from "./hierarchy";
+import { speechBubblesOrEmpty } from "./bubbles";
 import type { ScheduleDocument, ScheduleFilters, ScheduleId } from "./types";
 import type { GridTier } from "./timeline";
 
@@ -88,6 +89,7 @@ export type McpSetViewPatch = {
   collapsedCategoryIds?: ScheduleId[];
   collapsedGroupIds?: ScheduleId[];
   collapsedOutlineHeadingIds?: ScheduleId[];
+  collapsedBubbleIds?: ScheduleId[];
   displayScale?: DisplayScalePreference;
   rowDensity?: RowDensity;
   showLightningLine?: boolean;
@@ -265,6 +267,20 @@ export function validateMcpSetViewLineageForApply(
   return { ok: true };
 }
 
+export function validateMcpSetViewCollapsedBubblesForApply(
+  patch: McpSetViewPatch,
+  document: ScheduleDocument,
+): { ok: true } | { ok: false; message: string } {
+  if (patch.collapsedBubbleIds === undefined) return { ok: true };
+  const known = new Set(speechBubblesOrEmpty(document.bubbles).map((b) => b.id));
+  for (const id of patch.collapsedBubbleIds) {
+    if (!known.has(id)) {
+      return { ok: false, message: "吹き出しが見つかりません。" };
+    }
+  }
+  return { ok: true };
+}
+
 function parseCalendar(value: unknown): McpSetViewCalendarAction | null {
   if (value == null || typeof value !== "object" || Array.isArray(value)) {
     return null;
@@ -351,6 +367,26 @@ export function parseMcpSetViewPatch(
       };
     }
     patch.collapsedOutlineHeadingIds = envelope.collapsedOutlineHeadingIds;
+    hasField = true;
+  }
+  if (envelope.collapsedBubbleIds !== undefined) {
+    if (!Array.isArray(envelope.collapsedBubbleIds)) {
+      return {
+        ok: false,
+        message: "collapsedBubbleIds は文字列の配列にしてください。",
+      };
+    }
+    if (
+      !envelope.collapsedBubbleIds.every(
+        (id) => typeof id === "string" && id.length > 0,
+      )
+    ) {
+      return {
+        ok: false,
+        message: "collapsedBubbleIds は文字列の配列にしてください。",
+      };
+    }
+    patch.collapsedBubbleIds = envelope.collapsedBubbleIds;
     hasField = true;
   }
   if (envelope.displayScale !== undefined) {

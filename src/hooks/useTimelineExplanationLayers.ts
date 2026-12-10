@@ -58,6 +58,7 @@ type UseTimelineExplanationLayersOptions = {
   sidebarWidth?: number;
   sticky?: StickyLayout;
   bubbleMeasuredHeights?: ReadonlyMap<ScheduleId, number>;
+  collapsedBubbleIds?: ReadonlySet<ScheduleId>;
 };
 
 export function useTimelineExplanationLayers({
@@ -85,6 +86,7 @@ export function useTimelineExplanationLayers({
   sidebarWidth = 0,
   sticky,
   bubbleMeasuredHeights,
+  collapsedBubbleIds = new Set(),
 }: UseTimelineExplanationLayersOptions): {
   explanationActive: boolean;
   explanationOverlayGeometry: ExplanationOverlayGeometry | null;
@@ -130,6 +132,7 @@ export function useTimelineExplanationLayers({
       stickyHiddenIndexes: sticky?.hiddenIndexes ?? [],
       stickyDraws: sticky?.draws ?? [],
       bubbleMeasuredHeights,
+      collapsedBubbleIds,
     });
   }, [
     barHeight,
@@ -151,6 +154,7 @@ export function useTimelineExplanationLayers({
     uiScale,
     bubbles,
     bubbleMeasuredHeights,
+    collapsedBubbleIds,
     sidebarWidth,
     sticky?.draws,
     sticky?.hiddenIndexes,

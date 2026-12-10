@@ -205,8 +205,14 @@ export type McpMilestoneGuideLine = {
   drawn: boolean;
 };
 
+export type McpCollapsedBubbleEntry = {
+  id: ScheduleId;
+  text: string;
+};
+
 export type McpViewForReadTools = {
   collapsed: McpCollapsedEntry[];
+  collapsedBubbles?: McpCollapsedBubbleEntry[];
   visible?: McpViewVisible;
   explanation?: McpViewExplanation;
   milestoneGuideLines: McpMilestoneGuideLine[];
@@ -243,6 +249,8 @@ export type McpViewForReadToolsInput = {
   milestoneGuideLineIds?: ReadonlySet<ScheduleId>;
   milestoneGuideCenterYById?: ReadonlyMap<ScheduleId, number>;
   viewport?: McpViewportForReadTools;
+  bubbles?: readonly SpeechBubble[];
+  collapsedBubbleIds?: ReadonlySet<ScheduleId>;
 };
 
 /** タスクの `colorId` が指す色。LLM が id を選ぶ手がかり。 */
@@ -332,6 +340,20 @@ function calendarDatedEntriesForMcp(
     if (name) return { date: entry.date, name };
     return { date: entry.date };
   });
+}
+
+function collectCollapsedBubblesInDocumentOrder(
+  collapsedIds: ReadonlySet<ScheduleId>,
+  bubbles: readonly SpeechBubble[] | undefined,
+): McpCollapsedBubbleEntry[] {
+  if (bubbles == null || collapsedIds.size === 0) return [];
+  const out: McpCollapsedBubbleEntry[] = [];
+  for (const bubble of bubbles) {
+    if (collapsedIds.has(bubble.id)) {
+      out.push({ id: bubble.id, text: bubble.text });
+    }
+  }
+  return out;
 }
 
 function collectCollapsedInDocumentOrder(
@@ -493,12 +515,17 @@ export function buildMcpViewForReadTools(
     }
     return payload;
   })();
+  const collapsedBubbles = collectCollapsedBubblesInDocumentOrder(
+    input.collapsedBubbleIds ?? new Set(),
+    input.bubbles,
+  );
   return {
     collapsed: collectCollapsedInDocumentOrder(
       displayCollapsed,
       input.categories,
       input.outline,
     ),
+    ...(collapsedBubbles.length > 0 ? { collapsedBubbles } : {}),
     ...(explanationPayload ? { explanation: explanationPayload } : {}),
     ...(input.viewport != null
       ? { visible: buildMcpViewVisible(input.viewport) }
@@ -1141,6 +1168,7 @@ export type SelectedBubbleMcpEntry = {
   dx: number;
   dy: number;
   width: number;
+  collapsed: boolean;
   visible: boolean;
   target: {
     kind: SpeechBubbleRowKindMcp;
@@ -1169,6 +1197,7 @@ export function buildSelectedBubblesPayload(input: {
   bubbles: readonly SpeechBubble[] | undefined;
   selectedBubbleIds: readonly ScheduleId[];
   visibleRows: readonly VisibleRow[];
+  collapsedBubbleIds?: ReadonlySet<ScheduleId>;
 }): SelectedBubblesMcpPayload {
   const doc: ScheduleDocument = {
     schemaVersion: SCHEDULE_SCHEMA_VERSION,
@@ -1198,6 +1227,7 @@ export function buildSelectedBubblesPayload(input: {
       dx: bubble.dx,
       dy: bubble.dy,
       width: bubble.width,
+      collapsed: input.collapsedBubbleIds?.has(bubble.id) ?? false,
       visible: bubbleTargetRowVisible(input.visibleRows, rowId),
       target: { kind, id: rowId, name },
     });

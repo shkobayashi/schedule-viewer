@@ -196,6 +196,8 @@ pub struct WindowViewState {
     pub collapsed_category_ids: Vec<String>,
     #[serde(rename = "collapsedGroupIds", default)]
     pub collapsed_group_ids: Vec<String>,
+    #[serde(rename = "collapsedBubbleIds", default)]
+    pub collapsed_bubble_ids: Vec<String>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
@@ -807,6 +809,7 @@ fn view_from_legacy_filter_file(schedule_path: &str, text: &str) -> Option<Windo
         hidden_milestone_ids: read_ids("hiddenMilestoneIds"),
         collapsed_category_ids: read_ids("collapsedCategoryIds"),
         collapsed_group_ids: read_ids("collapsedGroupIds"),
+        collapsed_bubble_ids: read_ids("collapsedBubbleIds"),
     })
 }
 
@@ -1797,6 +1800,7 @@ pub fn view_state_to_filter_persistence_json(
         "hiddenMilestoneIds": view.hidden_milestone_ids,
         "collapsedCategoryIds": view.collapsed_category_ids,
         "collapsedGroupIds": view.collapsed_group_ids,
+        "collapsedBubbleIds": view.collapsed_bubble_ids,
     }))
     .unwrap_or_else(|_| "{}".to_string())
 }
@@ -1854,6 +1858,7 @@ pub fn write_filter_for_window_label(
         hidden_milestone_ids: read_ids("hiddenMilestoneIds"),
         collapsed_category_ids: read_ids("collapsedCategoryIds"),
         collapsed_group_ids: read_ids("collapsedGroupIds"),
+        collapsed_bubble_ids: read_ids("collapsedBubbleIds"),
     };
     update_open_windows_file(app_data, |file| {
         let entry = file
@@ -2852,6 +2857,7 @@ mod tests {
             hidden_milestone_ids: vec![],
             collapsed_category_ids: vec![],
             collapsed_group_ids: vec![],
+            collapsed_bubble_ids: vec![],
         };
         let view_b = WindowViewState {
             filters: serde_json::json!({"assignee": "bob"}),
@@ -2860,6 +2866,7 @@ mod tests {
             hidden_milestone_ids: vec![],
             collapsed_category_ids: vec![],
             collapsed_group_ids: vec![],
+            collapsed_bubble_ids: vec![],
         };
         let app_data = std::env::temp_dir().join(format!(
             "schedule-viewer-startup-dup-{}",
@@ -3951,6 +3958,7 @@ mod tests {
             hidden_milestone_ids: vec![],
             collapsed_category_ids: vec![],
             collapsed_group_ids: vec![],
+            collapsed_bubble_ids: vec![],
         }));
         write_open_windows(&app_data, &file).expect("write initial");
         let custom = r#"{"version":2,"path":"/tmp/plan.json","filters":{"assignee":"bob"},"searchField":"name","hiddenMilestoneGroupIds":[],"hiddenMilestoneIds":[],"collapsedCategoryIds":[],"collapsedGroupIds":[]}"#;
@@ -3976,6 +3984,7 @@ mod tests {
             hidden_milestone_ids: vec![],
             collapsed_category_ids: vec!["c1".to_string()],
             collapsed_group_ids: vec![],
+            collapsed_bubble_ids: vec![],
         };
         let mut front = OpenWindowEntry {
             label: "main".to_string(),
@@ -4048,6 +4057,7 @@ mod tests {
                     hidden_milestone_ids: vec![],
                     collapsed_category_ids: vec!["c1".to_string()],
                     collapsed_group_ids: vec![],
+                    collapsed_bubble_ids: vec![],
                 })),
                 px_per_day: None,
                 scroll_x: None,
@@ -4098,6 +4108,7 @@ mod tests {
             hidden_milestone_ids: vec![],
             collapsed_category_ids: vec!["c1".to_string()],
             collapsed_group_ids: vec![],
+            collapsed_bubble_ids: vec![],
         };
         let mut main = OpenWindowEntry::shell(
             "main".to_string(),
@@ -4212,6 +4223,7 @@ mod tests {
             hidden_milestone_ids: vec![],
             collapsed_category_ids: vec![],
             collapsed_group_ids: vec![],
+            collapsed_bubble_ids: vec![],
         }));
         main.px_per_day = Some(30.0);
         write_open_windows(
@@ -4255,6 +4267,7 @@ mod tests {
             hidden_milestone_ids: vec![],
             collapsed_category_ids: vec![],
             collapsed_group_ids: vec![],
+            collapsed_bubble_ids: vec![],
         }));
         let mut second = OpenWindowEntry::shell(
             "schedule-2".to_string(),
@@ -4269,6 +4282,7 @@ mod tests {
             hidden_milestone_ids: vec![],
             collapsed_category_ids: vec![],
             collapsed_group_ids: vec![],
+            collapsed_bubble_ids: vec![],
         }));
         write_open_windows(
             &app_data,
@@ -4535,6 +4549,7 @@ mod tests {
             hidden_milestone_ids: vec![],
             collapsed_category_ids: vec![],
             collapsed_group_ids: vec![],
+            collapsed_bubble_ids: vec![],
         }));
         write_open_windows(
             &app_data,

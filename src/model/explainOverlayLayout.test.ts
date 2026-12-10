@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { layoutSidebarBubblePaint } from "./bubbleLayout";
+import {
+  layoutSidebarBubblePaint,
+  sidebarBubbleDisplayBox,
+} from "./bubbleLayout";
 import { parseDate } from "./dates";
 import type { VisibleRow } from "./types";
 import {
@@ -847,5 +850,60 @@ describe("buildExplanationOverlayGeometry bubble marks", () => {
     expect(frame.top).toBe(box.top);
     expect(frame.width).toBe(box.width);
     expect(frame.height).toBe(box.height);
+  });
+
+  it("buildExplanationOverlayGeometry_bubbleMarkUsesCollapsedMarkerBox", () => {
+    const rows = [taskRow("t1", 0)];
+    const bubble = {
+      id: bubbleId,
+      target: { kind: "row" as const, id: "t1" },
+      text: "短い",
+      anchor: "e" as const,
+      dx: 12,
+      dy: -40,
+      width: 160,
+    };
+    const scale = 2;
+    const paint = layoutSidebarBubblePaint({
+      bubble,
+      rows,
+      scrollY: 0,
+      viewportHeight: 400,
+      rowHeight: 48,
+      hiddenIndexes: [],
+      stickyDraws: [],
+      sidebarWidth: 220,
+      scale,
+      measuredHeight: 56,
+    });
+    expect(paint).not.toBeNull();
+    const marker = sidebarBubbleDisplayBox(paint!, true, scale);
+    const geo = buildExplanationOverlayGeometry({
+      marks: [{ bubbleId, kind: "change", label: "x" }],
+      visibleRows: rows,
+      dateToX,
+      pxPerDay,
+      scrollY: 0,
+      rowHeight: 48,
+      barHeight: 28,
+      bodyHeight: 400,
+      headerHeight: 60,
+      timelineWidth: 800,
+      liveAnchors: new Map(),
+      milestones: [],
+      milestoneCenterYById: new Map(),
+      milestoneDiamondSize: 11,
+      bubbles: [bubble],
+      sidebarWidth: 220,
+      stickyHiddenIndexes: [],
+      stickyDraws: [],
+      displayScale: scale,
+      collapsedBubbleIds: new Set([bubbleId]),
+    });
+    const frame = geo.bodyBubbleFrames[0]!;
+    expect(frame.left).toBe(marker.left);
+    expect(frame.top).toBe(marker.top);
+    expect(frame.width).toBe(marker.width);
+    expect(frame.height).toBe(marker.height);
   });
 });

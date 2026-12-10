@@ -2681,6 +2681,21 @@ button:focus-visible,
   outline-offset: 1px;
 }
 
+.sidebar-bubble-collapsed-marker {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: auto;
+  border: 1px solid var(--border);
+  border-radius: calc(2px * var(--s, 1));
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.sidebar-bubble-collapsed-marker.selected {
+  outline: 1px solid var(--accent);
+  outline-offset: 1px;
+}
+
 .sidebar-bubble-body {
   box-sizing: border-box;
   width: calc(100% - 8px * var(--s, 1));

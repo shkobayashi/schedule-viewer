@@ -18,6 +18,7 @@ import {
   matchGoToday,
   matchOpenSettings,
   matchRenameF2,
+  matchSpeechBubbleCollapseShortcut,
   matchSpeechBubbleStepShortcut,
   matchToggleConfidence,
   matchToggleFilterPanel,
@@ -80,6 +81,8 @@ export type AppKeyAction =
   | { type: "editSpeechBubble" }
   | { type: "selectSpeechBubblePrev" }
   | { type: "selectSpeechBubbleNext" }
+  | { type: "toggleSpeechBubbleCollapse" }
+  | { type: "expandSpeechBubble"; bubbleId: ScheduleId }
   | { type: "none" };
 
 export type AppKeyDecision = {
@@ -134,6 +137,7 @@ export function decideAppKey(input: {
   hoveredBubbleId?: ScheduleId | null;
   speechBubbleTextEditing: boolean;
   visibleSpeechBubbleCount: number;
+  isSpeechBubbleCollapsed?: (bubbleId: ScheduleId) => boolean;
 }): AppKeyDecision {
   const hoveredBubbleId = input.hoveredBubbleId ?? null;
   const { event } = input;
@@ -352,6 +356,16 @@ export function decideAppKey(input: {
       },
     };
   }
+  if (
+    matchSpeechBubbleCollapseShortcut(event, speechBubbleNavCtx) &&
+    (input.selectedBubbleId != null || hoveredBubbleId != null)
+  ) {
+    return {
+      preventDefault: true,
+      closeMenu: true,
+      action: { type: "toggleSpeechBubbleCollapse" },
+    };
+  }
   if (matchGoToday(event, navEditCtx)) {
     return {
       preventDefault: true,
@@ -366,10 +380,14 @@ export function decideAppKey(input: {
     input.selectedBubbleId != null &&
     !input.speechBubbleTextEditing
   ) {
+    const bubbleId = input.selectedBubbleId;
+  const collapsed = input.isSpeechBubbleCollapsed?.(bubbleId) ?? false;
     return {
       preventDefault: true,
       closeMenu: true,
-      action: { type: "editSpeechBubble" },
+      action: collapsed
+        ? { type: "expandSpeechBubble", bubbleId }
+        : { type: "editSpeechBubble" },
     };
   }
   if (matchRenameF2(event, navEditCtx)) {
@@ -557,17 +575,20 @@ export function decideAppKey(input: {
       if (input.linkSourceId != null) {
         return { preventDefault, closeMenu: true, action: { type: "none" } };
       }
-      if (
-        speechBubbleEditTarget({
-          selectedBubbleId: input.selectedBubbleId,
-          hoveredBubbleId,
-          speechBubbleTextEditing: input.speechBubbleTextEditing,
-        }) != null
-      ) {
+      const bubbleEditId = speechBubbleEditTarget({
+        selectedBubbleId: input.selectedBubbleId,
+        hoveredBubbleId,
+        speechBubbleTextEditing: input.speechBubbleTextEditing,
+      });
+      if (bubbleEditId != null) {
+        const collapsed =
+          input.isSpeechBubbleCollapsed?.(bubbleEditId) ?? false;
         return {
           preventDefault,
           closeMenu: true,
-          action: { type: "editSpeechBubble" },
+          action: collapsed
+            ? { type: "expandSpeechBubble", bubbleId: bubbleEditId }
+            : { type: "editSpeechBubble" },
         };
       }
       return {
