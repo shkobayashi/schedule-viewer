@@ -44,6 +44,9 @@ type SidebarBubblesProps = {
   onAutoEditBubbleConsumed?: () => void;
   selectedBubbleId: ScheduleId | null;
   onSelectedBubbleIdChange: (bubbleId: ScheduleId | null) => void;
+  requestEditBubbleId?: ScheduleId | null;
+  onRequestEditBubbleConsumed?: () => void;
+  onEditingBubbleIdChange?: (bubbleId: ScheduleId | null) => void;
   onWheel: (event: WheelEvent) => void;
 };
 
@@ -89,11 +92,17 @@ export function SidebarBubbles({
   onAutoEditBubbleConsumed,
   selectedBubbleId,
   onSelectedBubbleIdChange,
+  requestEditBubbleId = null,
+  onRequestEditBubbleConsumed,
+  onEditingBubbleIdChange,
   onWheel,
 }: SidebarBubblesProps) {
   const [editingBubbleId, setEditingBubbleId] = useState<ScheduleId | null>(
     null,
   );
+  useEffect(() => {
+    onEditingBubbleIdChange?.(editingBubbleId);
+  }, [editingBubbleId, onEditingBubbleIdChange]);
   const [draftText, setDraftText] = useState("");
   const escapeRestoreTextRef = useRef<string | null>(null);
   const editTextareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -457,7 +466,7 @@ export function SidebarBubbles({
       const bubble = list.find((item) => item.id === bubbleId);
       if (bubble == null) return;
       event.preventDefault();
-      event.stopPropagation();
+      event.stopImmediatePropagation();
       startEdit(bubble);
     };
     window.addEventListener("keydown", onKeyDown);
@@ -482,6 +491,25 @@ export function SidebarBubbles({
     canEditDocument,
     list,
     onAutoEditBubbleConsumed,
+    startEdit,
+  ]);
+
+  useEffect(() => {
+    if (requestEditBubbleId == null || !canEditDocument) return;
+    if (editingBubbleId != null) return;
+    const bubble = list.find((item) => item.id === requestEditBubbleId);
+    if (bubble == null) {
+      onRequestEditBubbleConsumed?.();
+      return;
+    }
+    startEdit(bubble);
+    onRequestEditBubbleConsumed?.();
+  }, [
+    canEditDocument,
+    editingBubbleId,
+    list,
+    onRequestEditBubbleConsumed,
+    requestEditBubbleId,
     startEdit,
   ]);
 

@@ -1360,6 +1360,38 @@ function validateShortcut(row, catalog, errors, unverified, shortcutActionsMatch
     return;
   }
 
+  if (commandId === "editSpeechBubble") {
+    const hint = expected.mac ?? expected.win ?? "";
+    if (
+      hint &&
+      !shortcutHintMatchesCell(cell.replace(/（[^）]*）/g, ""), hint)
+    ) {
+      report(
+        row,
+        "ショートカット",
+        `「${cell}」が commandPaletteCommandShortcut(editSpeechBubble) の「${hint}」と一致しない`,
+        errors,
+      );
+    }
+    return;
+  }
+
+  if (commandId === "deleteSpeechBubble") {
+    const cleaned = cell.replace(/（[^）]*）/g, "");
+    if (
+      expected.win &&
+      !shortcutHintMatchesCell(cleaned, expected.win)
+    ) {
+      report(
+        row,
+        "ショートカット",
+        `「${cell}」が commandPaletteCommandShortcut(deleteSpeechBubble) の「${expected.win}」と一致しない`,
+        errors,
+      );
+    }
+    return;
+  }
+
   const { macPart, winPart } = splitShortcutCell(cell);
   if (macPart && expected.mac && !shortcutHintMatchesCell(macPart, expected.mac)) {
     report(

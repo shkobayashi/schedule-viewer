@@ -1,3 +1,7 @@
+import {
+  isSpeechBubblePaletteRowKind,
+  type SpeechBubbleRowKindMcp,
+} from "./bubbles";
 import { lineagePaletteLabel, OPERATION_FORMAL } from "./operationLabels";
 import { recentFileCommandPaletteLabel } from "./recentFiles";
 import {
@@ -42,6 +46,11 @@ export type CommandPaletteCommandId =
   | "addTask"
   | "addMilestone"
   | "duplicateTask"
+  | "addSpeechBubble"
+  | "editSpeechBubble"
+  | "deleteSpeechBubble"
+  | "selectNextSpeechBubble"
+  | "selectPreviousSpeechBubble"
   | "checkForUpdates";
 
 export type CommandPaletteItem =
@@ -77,6 +86,12 @@ export type CommandPaletteContext = {
   linkSourceId: string | null;
   linkKind: "predecessor" | "connection" | null;
   lineageActive: boolean;
+  selectedBubbleId: string | null;
+  speechBubbleTextEditing: boolean;
+  speechBubbleTargetRowId: string | null;
+  speechBubbleTargetRowKind: SpeechBubbleRowKindMcp | null;
+  visibleSpeechBubbleCount: number;
+  filterPanelOpen: boolean;
 };
 
 type CommandPaletteTemplate = {
@@ -294,6 +309,48 @@ const BASE_ITEMS: CommandPaletteTemplate[] = [
     keywords: "duplicate 複製 copy タスクを複製",
     enabled: (ctx) =>
       ctx.selectedTaskId != null && ctx.linkSourceId == null,
+  },
+  {
+    id: "addSpeechBubble",
+    label: OPERATION_FORMAL.addSpeechBubble,
+    keywords: "bubble 吹き出し 追加 speech",
+    enabled: (ctx) =>
+      ctx.linkSourceId == null &&
+      isSpeechBubblePaletteRowKind(ctx.speechBubbleTargetRowKind),
+  },
+  {
+    id: "editSpeechBubble",
+    label: OPERATION_FORMAL.editSpeechBubble,
+    keywords: "bubble 吹き出し 編集 edit",
+    enabled: (ctx) =>
+      ctx.selectedBubbleId != null && !ctx.speechBubbleTextEditing,
+  },
+  {
+    id: "deleteSpeechBubble",
+    label: OPERATION_FORMAL.deleteSpeechBubbleCommand,
+    keywords: "bubble 吹き出し 削除 delete",
+    enabled: (ctx) =>
+      ctx.selectedBubbleId != null && !ctx.speechBubbleTextEditing,
+  },
+  {
+    id: "selectPreviousSpeechBubble",
+    label: OPERATION_FORMAL.selectPreviousSpeechBubble,
+    keywords: "bubble 吹き出し 前 previous",
+    enabled: (ctx) =>
+      ctx.linkSourceId == null &&
+      !ctx.filterPanelOpen &&
+      !ctx.speechBubbleTextEditing &&
+      ctx.visibleSpeechBubbleCount > 0,
+  },
+  {
+    id: "selectNextSpeechBubble",
+    label: OPERATION_FORMAL.selectNextSpeechBubble,
+    keywords: "bubble 吹き出し 次 next",
+    enabled: (ctx) =>
+      ctx.linkSourceId == null &&
+      !ctx.filterPanelOpen &&
+      !ctx.speechBubbleTextEditing &&
+      ctx.visibleSpeechBubbleCount > 0,
   },
 ];
 

@@ -42,6 +42,9 @@ function decide(
     groupTaskCount: 0,
     diffStripListFocused: false,
     filterPanelOpen: false,
+    selectedBubbleId: null,
+    speechBubbleTextEditing: false,
+    visibleSpeechBubbleCount: 0,
     ...overrides,
   });
 }
@@ -565,6 +568,85 @@ describe("decideAppKey", () => {
       decide({
         event: t,
         target: { tagName: "DIV", isContentEditable: true },
+      }).action,
+    ).toEqual({ type: "none" });
+  });
+
+  it("edits a selected bubble with F2 and Enter instead of the task", () => {
+    const bubble = {
+      selectedBubbleId: "bubble-1",
+      selectedTaskCount: 1,
+      selectedTaskId: "task-a",
+      visibleSpeechBubbleCount: 1,
+    };
+    expect(
+      decide({
+        ...bubble,
+        event: {
+          key: "F2",
+          ctrlKey: false,
+          metaKey: false,
+          shiftKey: false,
+          altKey: false,
+          repeat: false,
+        },
+      }).action,
+    ).toEqual({ type: "editSpeechBubble" });
+    expect(
+      decide({
+        ...bubble,
+        event: {
+          key: "Enter",
+          ctrlKey: false,
+          metaKey: false,
+          shiftKey: false,
+          altKey: false,
+          repeat: false,
+        },
+      }).action,
+    ).toEqual({ type: "editSpeechBubble" });
+    expect(
+      decide({
+        selectedTaskCount: 1,
+        selectedTaskId: "task-a",
+        event: {
+          key: "F2",
+          ctrlKey: false,
+          metaKey: false,
+          shiftKey: false,
+          altKey: false,
+          repeat: false,
+        },
+      }).action,
+    ).toEqual({ type: "focusDetailName" });
+  });
+
+  it("steps speech bubbles with Ctrl+Alt+arrow keys", () => {
+    expect(
+      decide({
+        visibleSpeechBubbleCount: 2,
+        event: {
+          key: "ArrowDown",
+          ctrlKey: true,
+          metaKey: false,
+          shiftKey: false,
+          altKey: true,
+          repeat: false,
+        },
+      }).action,
+    ).toEqual({ type: "selectSpeechBubbleNext" });
+    expect(
+      decide({
+        visibleSpeechBubbleCount: 2,
+        filterPanelOpen: true,
+        event: {
+          key: "ArrowUp",
+          ctrlKey: true,
+          metaKey: false,
+          shiftKey: false,
+          altKey: true,
+          repeat: false,
+        },
       }).action,
     ).toEqual({ type: "none" });
   });

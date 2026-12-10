@@ -76,6 +76,12 @@ type UseAppKeyboardOptions = {
   onToggleLineage: () => void;
   onToggleFilterPanel: () => void;
   onToggleTaskConfidence: () => void;
+  selectedBubbleId?: ScheduleId | null;
+  speechBubbleTextEditing?: boolean;
+  visibleSpeechBubbleCount?: number;
+  onEditSpeechBubble?: () => void;
+  onSelectSpeechBubblePrev?: () => void;
+  onSelectSpeechBubbleNext?: () => void;
 };
 
 function groupTaskCount(categories: Category[], groupId: ScheduleId): number {
@@ -139,6 +145,12 @@ export function useAppKeyboard({
   onToggleLineage,
   onToggleFilterPanel,
   onToggleTaskConfidence,
+  selectedBubbleId = null,
+  speechBubbleTextEditing = false,
+  visibleSpeechBubbleCount = 0,
+  onEditSpeechBubble = () => {},
+  onSelectSpeechBubblePrev = () => {},
+  onSelectSpeechBubbleNext = () => {},
 }: UseAppKeyboardOptions) {
   useEffect(() => {
     const macAppQuit =
@@ -196,6 +208,9 @@ export function useAppKeyboard({
         groupTaskCount: groupCount,
         diffStripListFocused,
         filterPanelOpen,
+        selectedBubbleId,
+        speechBubbleTextEditing,
+        visibleSpeechBubbleCount,
       });
       if (decision.preventDefault) event.preventDefault();
       if (decision.closeMenu) closeFloatingMenus();
@@ -241,6 +256,18 @@ export function useAppKeyboard({
       if (action.type === "focusDetailName") {
         if (selectedTaskId == null) return;
         focusDetailName();
+        return;
+      }
+      if (action.type === "editSpeechBubble") {
+        onEditSpeechBubble();
+        return;
+      }
+      if (action.type === "selectSpeechBubblePrev") {
+        onSelectSpeechBubblePrev();
+        return;
+      }
+      if (action.type === "selectSpeechBubbleNext") {
+        onSelectSpeechBubbleNext();
         return;
       }
       if (action.type === "selectTaskPrev" || action.type === "selectTaskNext") {
@@ -385,5 +412,11 @@ export function useAppKeyboard({
     onToggleLineage,
     onToggleFilterPanel,
     onToggleTaskConfidence,
+    selectedBubbleId,
+    speechBubbleTextEditing,
+    visibleSpeechBubbleCount,
+    onEditSpeechBubble,
+    onSelectSpeechBubblePrev,
+    onSelectSpeechBubbleNext,
   ]);
 }

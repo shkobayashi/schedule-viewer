@@ -31,6 +31,10 @@ import {
   TaskDetailPanel,
   type TaskDetailPanelHandle,
 } from "./components/TaskDetailPanel";
+import {
+  speechBubblePaletteTargetRow,
+  visibleSpeechBubbleOrder,
+} from "./model/bubbles";
 import { visibleTaskIds } from "./model/taskSelection";
 import { TaskEditDialog } from "./components/TaskEditDialog";
 import { TaskNoteDialog } from "./components/TaskNoteDialog";
@@ -4327,6 +4331,32 @@ function App() {
     });
   }, []);
 
+  const speechBubblePaletteFields = useMemo(() => {
+    const snapshot = schedule.getDocumentSnapshot();
+    const doc: ScheduleDocument = {
+      schemaVersion: SCHEDULE_SCHEMA_VERSION,
+      ...snapshot,
+    };
+    const selectedBubbleId = schedule.selectedBubbleIds[0] ?? null;
+    const target = speechBubblePaletteTargetRow({
+      doc,
+      selectedTaskId: schedule.selectedTaskId,
+      selectedTaskCount: schedule.selectedTaskIds.length,
+      selectedBubbleId,
+      bubbles: schedule.bubbles,
+    });
+    return {
+      selectedBubbleId,
+      speechBubbleTextEditing: schedule.speechBubbleEditingId != null,
+      speechBubbleTargetRowId: target?.rowId ?? null,
+      speechBubbleTargetRowKind: target?.kind ?? null,
+      visibleSpeechBubbleCount: visibleSpeechBubbleOrder(
+        schedule.bubbles,
+        chartVisibleRows,
+      ).length,
+    };
+  }, [chartVisibleRows, schedule]);
+
   const commandPaletteContext = useMemo(
     () => ({
       fileBusy: scheduleFile.fileBusy || !scheduleFile.startupSettled,
@@ -4343,8 +4373,11 @@ function App() {
       lineageActive:
         schedule.lineageTask?.id != null &&
         schedule.lineageTask.id === schedule.selectedTaskId,
+      ...speechBubblePaletteFields,
+      filterPanelOpen,
     }),
     [
+      filterPanelOpen,
       linkKind,
       linkSourceId,
       schedule.canRedo,
@@ -4356,6 +4389,7 @@ function App() {
       scheduleFile.startupSettled,
       recentFilesStore,
       refreshRecentFiles,
+      speechBubblePaletteFields,
       storeDistribution,
     ],
   );
@@ -4450,8 +4484,22 @@ function App() {
       },
       onDuplicateTask: (taskId) => openDuplicateDialog(taskId),
       selectedTaskId: schedule.selectedTaskId,
+      onCreateSpeechBubbleForRow: (rowId) =>
+        schedule.createSpeechBubbleForRow(rowId),
+      onEditSpeechBubble: () => schedule.requestSpeechBubbleEdit(),
+      onDeleteSpeechBubble: () => {
+        const bubbleId = schedule.selectedBubbleIds[0];
+        if (bubbleId != null) schedule.deleteSpeechBubble(bubbleId);
+      },
+      onSelectPreviousSpeechBubble: () =>
+        schedule.stepSpeechBubbleSelection(chartVisibleRows, "prev"),
+      onSelectNextSpeechBubble: () =>
+        schedule.stepSpeechBubbleSelection(chartVisibleRows, "next"),
+      speechBubbleAddRowId: speechBubblePaletteFields.speechBubbleTargetRowId,
+      selectedBubbleId: speechBubblePaletteFields.selectedBubbleId,
     }),
     [
+      chartVisibleRows,
       copyScheduleDiff,
       fitToWidth,
       flushTitleEdit,
@@ -4472,6 +4520,8 @@ function App() {
       scrollToToday,
       setTierZoom,
       showScheduleDiff,
+      speechBubblePaletteFields.selectedBubbleId,
+      speechBubblePaletteFields.speechBubbleTargetRowId,
       storeDistribution,
       toggleConnectionLinkMode,
       toggleLinkMode,
@@ -4569,6 +4619,15 @@ function App() {
         );
       }
     },
+    selectedBubbleId: speechBubblePaletteFields.selectedBubbleId,
+    speechBubbleTextEditing: speechBubblePaletteFields.speechBubbleTextEditing,
+    visibleSpeechBubbleCount:
+      speechBubblePaletteFields.visibleSpeechBubbleCount,
+    onEditSpeechBubble: () => schedule.requestSpeechBubbleEdit(),
+    onSelectSpeechBubblePrev: () =>
+      schedule.stepSpeechBubbleSelection(chartVisibleRows, "prev"),
+    onSelectSpeechBubbleNext: () =>
+      schedule.stepSpeechBubbleSelection(chartVisibleRows, "next"),
   });
 
   useMacOSAppMenu(
@@ -5393,6 +5452,11 @@ function App() {
             onSpeechBubbleAutoEditConsumed={schedule.clearSpeechBubbleAutoEdit}
             selectedBubbleId={schedule.selectedBubbleIds[0] ?? null}
             onSelectedBubbleIdChange={schedule.setSelectedBubbleId}
+            speechBubbleRequestEditId={schedule.speechBubbleRequestEditId}
+            onSpeechBubbleRequestEditConsumed={
+              schedule.clearSpeechBubbleRequestEdit
+            }
+            onSpeechBubbleEditingIdChange={schedule.setSpeechBubbleEditingId}
             onWheelBodyDom={onWheelBodyDom}
           />
         </div>
