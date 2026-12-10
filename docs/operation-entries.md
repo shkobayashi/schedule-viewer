@@ -140,6 +140,7 @@
 | 前面スケジュールを置き換え | | | | | | | | `replace_schedule` | `--screen replace_schedule` | `MCP-01` |
 | 選択中タスクを1件読む | | | | | | | | `selected_task` | `--screen selected_task --window <label>` | `MCP-01` |
 | 選択中タスクを読む（複数） | | | | | | | | `selected_tasks` | `--screen selected_tasks --window <label>` | `MCP-01` |
+| 選択中の吹き出しを読む | | | | | | | | `selected_bubbles` | `--screen selected_bubbles --window <label>` | `MCP-01` |
 | 画面のスケジュール JSON を読む | | | | | | | | `current_schedule` | `--screen current_schedule --window <label>` | `MCP-01` |
 | 差分テキストを読む | | | | | | | | `schedule_diff` | `--screen schedule_diff --window <label>` | `MCP-01` |
 | 起点・画面・ファイルの分類を読む | | | | | | | | `baseline_diffs` | `--screen baseline_diffs --window <label>` | `MCP-01` |

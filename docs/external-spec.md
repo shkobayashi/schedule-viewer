@@ -1094,9 +1094,9 @@ Tauri で作ったデスクトップアプリをデスクトップ版、`npm run
 
 **操作** デスクトップ版の設定の「画面の状態を渡す」で、mcp.json に貼る JSON をコピーし、Cursor または Claude の mcp.json へ貼る。同じバイナリを `--mcp` で起動するのは、登録したクライアントである。設定からプロセスは起動しない。
 
-**挙動** 開いているアプリ向けに、読み取り 7 ツールと前面ウィンドウ向けの操作 14 ツールを返す。合計 21 個である。まとめて呼ぶ必要はない。読み取り 7 ツール（`open_windows`、`schedule_diff`、`baseline_diffs`、`selected_task`、`selected_tasks`、`filtered_tasks`、`current_schedule`）の説明の末尾には、判断の手順は `schedule-talk` スキルにある、と一行だけ載せる。見た目で指す手順そのものは書かない。前面向けの操作は、起動復旧が終わる前、ファイルの書き込みが進行中、または画面の操作が途中のときは拒む。標準入力の JSON に `discardInProgress: true` があるときだけ、詳細パネルや一括パネルの未確定、並べ替えのプレビュー、日付バーのドラッグ、開いているダイアログを確定せず閉じてから実行する。起動復旧が終わっていないときと、ファイルの書き込みが進行中のときは、この印があっても拒む。印が無い拒否のあとは、ウィンドウごとの世代番号を進め、進行中の確定があとから文書へ載らないようにする。`replace_schedule` の引数はスケジュール JSON 全体である。
+**挙動** 開いているアプリ向けに、読み取り 8 ツールと前面ウィンドウ向けの操作 14 ツールを返す。合計 22 個である。まとめて呼ぶ必要はない。読み取り 8 ツール（`open_windows`、`schedule_diff`、`baseline_diffs`、`selected_task`、`selected_tasks`、`selected_bubbles`、`filtered_tasks`、`current_schedule`）の説明の末尾には、判断の手順は `schedule-talk` スキルにある、と一行だけ載せる。見た目で指す手順そのものは書かない。前面向けの操作は、起動復旧が終わる前、ファイルの書き込みが進行中、または画面の操作が途中のときは拒む。標準入力の JSON に `discardInProgress: true` があれば、詳細パネルや一括パネルの未確定、並べ替えのプレビュー、日付バーのドラッグ、開いているダイアログを確定せず閉じてから実行する。起動復旧が終わっていないときと、ファイルの書き込みが進行中のときは、この印があっても拒む。印が無い拒否のあとは、ウィンドウごとの世代番号を進め、進行中の確定があとから文書へ載らないようにする。`replace_schedule` の引数はスケジュール JSON 全体である。
 
-読み取り 6 つ（`schedule_diff`、`baseline_diffs`、`selected_task`、`selected_tasks`、`filtered_tasks`、`current_schedule`）は、省略できる文字列 `window` を受け付ける。省略時は、記録の前面、OS の前面、直近の前面順の順で決まる 1 ウィンドウを読む。`window` には生きている webview の内部ラベル（`open_windows` の `label`）だけを渡す。ファイル名やフォルダ名は渡さない。読んでもそのウィンドウは前面にしない。
+読み取り 7 つ（`schedule_diff`、`baseline_diffs`、`selected_task`、`selected_tasks`、`selected_bubbles`、`filtered_tasks`、`current_schedule`）は、省略できる文字列 `window` を受け付ける。省略時は、記録の前面、OS の前面、直近の前面順の順で決まる 1 ウィンドウを読む。`window` には生きている webview の内部ラベル（`open_windows` の `label`）だけを渡す。ファイル名やフォルダ名は渡さない。読んでもそのウィンドウは前面にしない。
 
 `open_windows` の引数は空である。生きている webview だけを、`open-windows.json` の並びで JSON 配列として返す。記録に無い生きているラベルは末尾に足す。各要素は `label`、`file`（パス末尾。パスが無いときは窓のタイトルと同じ「サンプルデータ」）、`folder`（親フォルダ名。無いとき `null`）、`front`（`window` を省略した読み取りが向くウィンドウだけ `true`）である。絶対パスとホームディレクトリは含めない。webview へ回さず、アプリ側だけで返す。
 
@@ -1109,6 +1109,7 @@ Tauri で作ったデスクトップアプリをデスクトップ版、`npm run
 | `baseline_diffs` | 起点（FILE-04 の比較元と同じ保存形式）、画面（確定したスケジュール）、開いているファイルの三者から作るテキスト。`画面:`、`ファイル:`、`分類:` の順。差分の対応づけと項目の並びは FILE-07 と同じ。左辺は起点、右辺は画面またはファイル。分類は変わった id ごとに一行。パスが無いときは「比べるファイルがありません」（`isError` にはしない）。分類は出さない。読み取りや検証の失敗は `isError` |
 | `selected_task` | 選択がちょうど1件のときだけ、そのタスク（絞り込みの外でも文書にあれば返す）。0件と2件以上は `null`。複数のうちの1件を代表にはしない。選択数が不明なときは `selected_tasks` を使う |
 | `selected_tasks` | 編集の選択をタスクの配列で返す。選択が1件のときも要素が1つの配列である。選択数が不明なときはこのツールを使う。各要素の形は `selected_task` の1件と同じ。並びはカテゴリ、グループ、タスクの文書順。選択が無いときは空の配列。`null` にもエラーにもしない。マイルストンは含めない。絞り込みの外でも、選択として画面に残っていれば含める |
+| `selected_bubbles` | 左の一覧で選ばれている吹き出しを `bubbles` 配列で返す。0件または1件（複数選択 UI は後続）。選択が無いときは空の配列。文書に無い id は省く。`target.kind` は行の解決後の種別（`task`、`category`、`group`、`heading`）。`name` は行名。`visible` は対象行が今の一覧に出ているとき true（折りたたみや絞り込みで隠れていても選択は返す）。説明モードの半透明の印は含めない。`levels`・`statuses`・PNG は付けない |
 | `filtered_tasks` | オンになっている絞り込み条件と、それで残るタスク（折りたたみで行が隠れていてもタスクは減らさない）。帯の線はタスクを減らさない |
 | `current_schedule` | 画面の確定したスケジュール JSON 全体。保存するときと同じ形。繋がりがあるときはルートの `connections` を、吹き出しがあるときは `bubbles` を含む。ディスク上のファイルは読まない。未保存の画面を返す |
 | `replace_schedule` | 引数のスケジュール JSON 全体で、前面ウィンドウの確定した文書を置き換える（下記）。成功時は FILE-07 と同じ差分テキストだけ。確認ダイアログは出さない。成功してタスクが2件以上変わったとき、LLM は `schedule-talk` の「計画を変えたあとの説明」に従い、`explain_view` で絞り込み、`explain_overlay`（`summary` と `marks` の `kind: change` など）で変えた場所を指し、チャットでも説明する。1件だけのときは説明するか LLM の判断 |
@@ -1126,7 +1127,7 @@ Tauri で作ったデスクトップアプリをデスクトップ版、`npm run
 | `close_window` | 前面または指定ラベルのウィンドウを閉じる。未保存のときは `discardUnsaved` が true のときだけ |
 | `minimize_window` | 前面または指定ラベルのウィンドウを最小化する。文書は変えない |
 
-`focus_window`、`close_window`、`minimize_window` だけ、読み取り 6 つと同様に省略できる文字列 `window` を受け付ける。省略時は前面のウィンドウを対象にする。
+`focus_window`、`close_window`、`minimize_window` だけ、読み取り 7 つと同様に省略できる文字列 `window` を受け付ける。省略時は前面のウィンドウを対象にする。
 
 `set_view`、`explain_view`、`explain_overlay`、`apply_explanation_pattern`、`edit_plan`、`file_action`、`catalog_action`、`set_preferences`、`history`、`open_new_window` は前面だけを対象にし、`window` は受け付けない。CLI で `--window` を付けたときは、待ち受けへ送らずツールごとの拒否文を返す。
 
@@ -1148,7 +1149,7 @@ Tauri で作ったデスクトップアプリをデスクトップ版、`npm run
 - `window` を指定し、生きている webview が無い、または空文字・文字列以外: 「指定したウィンドウが開いていないので、渡せません。」
 - `window` を指定し、応答が無い、またはウィンドウの世代が合わない: 「指定したウィンドウが応答しなかったので、渡せません。」
 
-**制約** ブラウザ版には欄を出さない。別の MCP サーバーは立てない。待ち受け TCP ポートは持たない。ローカル連携は、macOS と Linux ではアプリデータの Unix ドメインソケット `mcp.sock`（所有者のみ）、Windows では現在のユーザーの SID を含む名前付きパイプである。リモートからの接続は拒否する。読み取り 7 ツールは画面とファイルを変えない。`replace_schedule` は前面ウィンドウのメモリ上の文書だけを変え、ファイルには書かない。ツール結果に、開いているファイルの絶対パスとホームディレクトリは足さない。`window` を省略した読み取りは、記録の前面、OS の前面、直近の前面順の順で 1 ウィンドウだけ。`--mcp` の起動は 2 つ目のプロセスを既存ウィンドウへ戻す処理に含めない。コピーする JSON は、`mcpServers` の `schedule-viewer` に、実行ファイルのパスを `command`、`--mcp` を `args` として出す。GitHub Releases 版では絶対パスを書く。Microsoft Store 版では `schedule-viewer.exe` の実行エイリアスを書く。パスは JSON の文字列として書き、シェルの引用は付けない。
+**制約** ブラウザ版には欄を出さない。別の MCP サーバーは立てない。待ち受け TCP ポートは持たない。ローカル連携は、macOS と Linux ではアプリデータの Unix ドメインソケット `mcp.sock`（所有者のみ）、Windows では現在のユーザーの SID を含む名前付きパイプである。リモートからの接続は拒否する。読み取り 8 ツールは画面とファイルを変えない。`replace_schedule` は前面ウィンドウのメモリ上の文書だけを変え、ファイルには書かない。ツール結果に、開いているファイルの絶対パスとホームディレクトリは足さない。`window` を省略した読み取りは、記録の前面、OS の前面、直近の前面順の順で 1 ウィンドウだけ。`--mcp` の起動は 2 つ目のプロセスを既存ウィンドウへ戻す処理に含めない。コピーする JSON は、`mcpServers` の `schedule-viewer` に、実行ファイルのパスを `command`、`--mcp` を `args` として出す。GitHub Releases 版では絶対パスを書く。Microsoft Store 版では `schedule-viewer.exe` の実行エイリアスを書く。パスは JSON の文字列として書き、シェルの引用は付けない。
 
 ### MCP-02 MCP を使えないとき、スキルとコマンドで画面の状態を渡す
 
@@ -1156,7 +1157,7 @@ Tauri で作ったデスクトップアプリをデスクトップ版、`npm run
 
 **挙動** 同梱の `read-screen` スキルを、ユーザー全体の `~/.cursor/skills/read-screen/`、`~/.claude/skills/read-screen/`、または `~/.copilot/skills/read-screen/` に置く。指定したプロジェクトフォルダへは置かない。スキル本文には、MCP と同じ `--screen` コマンドの呼び方と、読み取り応答の形だけを書く。ウィンドウの当て方、未保存の置き換え、見た目で指す手順は SET-05 の `schedule-talk` スキルに書く。選んだツールすべてへ同じ内容を置く。置くときに、このパソコンの実行ファイルの呼び方をスキル本文へ書き込む。Windows でそのパスが Local AppData 配下のときは、本文に絶対パスを書かない。コマンド例は `"$LOCALAPPDATA/"` に続く相対パスと、`--screen` とツール名を、同じ1行に書く。それ以外のパスは絶対パスのまま書き、実行ファイルの行と `--screen` とツール名の行に分ける。このときはシェル引用で包まず、パスと引数を同じ行に書かない。プレースホルダが残るときは置かない。先に同名フォルダがあれば、置き換えるか設定の中で確認する。中身はマージしない。終わったら置いたパスと、検出した実行ファイルのパスを示す。Windows で Local AppData 配下のとき、スキル本文に書くのは `$LOCALAPPDATA` から続くコマンドであり、検出した絶対パスそのものではない。「外す」は、置くのと同じツール選びで、存在する `read-screen` だけを消す。消す前に確認する。skills フォルダや別名のスキルは残す。`.cursor` と `.claude` と `.copilot` と、それぞれの中の `skills` がシンボリックリンクのときは置かず、外さない。
 
-コマンドは、次の形を受け付ける。`--screen` とツール名、読み取り 6 つまたは `focus_window`・`close_window`・`minimize_window` に `--window` と内部ラベル、前面向けの操作に `--screen <ツール名>` と標準入力の JSON である。使えるツール名は MCP-01 と同じ 21 個である。`open_windows`、`replace_schedule`、前面向けの操作（`set_view`、`explain_view`、`explain_overlay`、`apply_explanation_pattern`、`edit_plan`、`file_action`、`catalog_action`、`set_preferences`、`history`、`open_new_window`）に `--window` を付けたときは待ち受けへ送らず、ツールごとの拒否文を標準エラーへ出し、終了コードは 1 である。`replace_schedule` は引数に `--screen replace_schedule` だけを渡し、スケジュール JSON 全体は標準入力から読む。`set_view` 以降の前面向け操作も標準入力に JSON を読む。操作 JSON に `discardInProgress: true` があるときだけ、途中の入力やダイアログを確定せず閉じてから実行する。背面を読むときは `--screen <読み取り6つ> --window <label>` とする。Windows で実行ファイルが Local AppData 配下のときは、1 行のコマンド例のうしろに `--window` とラベルを足す。それ以外は、実行ファイルの行、`--screen` とツール名の行に続け、`--window` とラベルを別の行に書く。中身は MCP-01 と同じ待ち受けへ送り、成功時はツール結果のテキストを標準出力へ出す。`selected_task`、`selected_tasks`、`filtered_tasks` で PNG が付くときは、JSON の次の行に一時 PNG のパスを出す。`isError` のときはその文を標準エラーへ出し、終了コードは 1 である。形が合わないとき、またはツール名が上のどれでもないときは待ち受けへ繋がない。標準入力が 10MB を超えるときは、待ち受けへ送る前に拒否する。
+コマンドは、次の形を受け付ける。`--screen` とツール名、読み取り 7 つまたは `focus_window`・`close_window`・`minimize_window` に `--window` と内部ラベル、前面向けの操作に `--screen <ツール名>` と標準入力の JSON である。使えるツール名は MCP-01 と同じ 22 個である。`open_windows`、`replace_schedule`、前面向けの操作（`set_view`、`explain_view`、`explain_overlay`、`apply_explanation_pattern`、`edit_plan`、`file_action`、`catalog_action`、`set_preferences`、`history`、`open_new_window`）に `--window` を付けたときは待ち受けへ送らず、ツールごとの拒否文を標準エラーへ出し、終了コードは 1 である。`replace_schedule` は引数に `--screen replace_schedule` だけを渡し、スケジュール JSON 全体は標準入力から読む。`set_view` 以降の前面向け操作も標準入力に JSON を読む。操作 JSON に `discardInProgress: true` があるときだけ、途中の入力やダイアログを確定せず閉じてから実行する。背面を読むときは `--screen <読み取り7つ> --window <label>` とする。Windows で実行ファイルが Local AppData 配下のときは、1 行のコマンド例のうしろに `--window` とラベルを足す。それ以外は、実行ファイルの行、`--screen` とツール名の行に続け、`--window` とラベルを別の行に書く。中身は MCP-01 と同じ待ち受けへ送り、成功時はツール結果のテキストを標準出力へ出す。`selected_task`、`selected_tasks`、`filtered_tasks` で PNG が付くときは、JSON の次の行に一時 PNG のパスを出す。`isError` のときはその文を標準エラーへ出し、終了コードは 1 である。形が合わないとき、またはツール名が上のどれでもないときは待ち受けへ繋がない。標準入力が 10MB を超えるときは、待ち受けへ送る前に拒否する。
 
 **制約** ブラウザ版には「画面の状態を渡す」欄が無い。指定したプロジェクトフォルダへは置かない。MCP-01 の登録を終えても、このスキル置きは終わらない。逆も同じである。スケジュール JSON を作る SET-05 の8スキルとは別である。絞り込みの別実装はスキルに書かない。
 

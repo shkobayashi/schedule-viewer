@@ -2,11 +2,12 @@ pub const OPEN_WINDOWS_TOOL_NAME: &str = "open_windows";
 pub const OPEN_NEW_WINDOW_TOOL_NAME: &str = "open_new_window";
 pub const SCREEN_REPLACE_TOOL_NAME: &str = "replace_schedule";
 
-pub const SCREEN_READ_TOOLS_WITH_WINDOW: [&str; 6] = [
+pub const SCREEN_READ_TOOLS_WITH_WINDOW: [&str; 7] = [
     "schedule_diff",
     "baseline_diffs",
     "selected_task",
     "selected_tasks",
+    "selected_bubbles",
     "filtered_tasks",
     "current_schedule",
 ];
@@ -45,11 +46,12 @@ pub const MCP_STDIN_ACTION_TOOL_NAMES: [&str; 10] = [
     "open_new_window",
 ];
 
-pub const SCREEN_TOOL_NAMES: [&str; 21] = [
+pub const SCREEN_TOOL_NAMES: [&str; 22] = [
     "schedule_diff",
     "baseline_diffs",
     "selected_task",
     "selected_tasks",
+    "selected_bubbles",
     "filtered_tasks",
     "current_schedule",
     OPEN_WINDOWS_TOOL_NAME,

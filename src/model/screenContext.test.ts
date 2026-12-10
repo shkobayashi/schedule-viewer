@@ -20,6 +20,7 @@ import {
   buildScreenContextPayload,
   buildSelectedTaskPayload,
   buildSelectedTasksPayload,
+  buildSelectedBubblesPayload,
   mcpMembersForReadTools,
   mcpPayloadToToolBody,
   mcpReadToolsPayloadToToolBody,
@@ -46,7 +47,9 @@ import {
   type ScheduleDocument,
   type ScheduleFieldDef,
   type ScheduleFilters,
+  type SpeechBubble,
   type Task,
+  type VisibleRow,
 } from "./types";
 import { DEFAULT_FILTERS } from "./filterChips";
 import {
@@ -2135,5 +2138,167 @@ describe("mcpMembersForReadTools", () => {
         appMembers: null,
       }),
     ).toEqual([]);
+  });
+});
+
+describe("buildSelectedBubblesPayload", () => {
+  const TASK = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  const BUBBLE_TASK = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+  const BUBBLE_CAT = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbc";
+  const BUBBLE_GROUP = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbd";
+  const BUBBLE_HEAD = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbe";
+  const CATEGORY = "c1000001-0000-4000-8000-000000000001";
+  const GROUP = "d1000001-0000-4000-8000-000000000001";
+  const HEADING = "h1000001-0000-4000-8000-000000000001";
+
+  const baseTask = {
+    id: TASK,
+    name: "設計",
+    start: "2026-01-01",
+    end: "2026-01-02",
+    assigneeIds: [] as string[],
+    status: "not-started" as const,
+    progress: 0,
+    confidence: "committed" as const,
+    predecessors: [] as string[],
+    milestoneId: null,
+  };
+
+  const categories = [
+    {
+      id: CATEGORY,
+      name: "要件",
+      groups: [
+        {
+          id: GROUP,
+          name: "詳細",
+          tasks: [baseTask],
+        },
+      ],
+    },
+  ];
+
+  const outline = [{ id: HEADING, name: "見出しA", children: [] }];
+
+  function bubble(
+    id: string,
+    rowId: string,
+    text: string,
+  ): SpeechBubble {
+    return {
+      id,
+      target: { kind: "row", id: rowId },
+      anchor: "e",
+      dx: 12,
+      dy: -40,
+      width: 160,
+      text,
+    };
+  }
+
+  const bubbles = [
+    bubble(BUBBLE_TASK, TASK, "タスクメモ"),
+    bubble(BUBBLE_CAT, CATEGORY, "カテゴリ"),
+    bubble(BUBBLE_GROUP, GROUP, "グループ"),
+    bubble(BUBBLE_HEAD, HEADING, "見出し"),
+  ];
+
+  const taskVisibleRow: VisibleRow = {
+    type: "task",
+    y: 32,
+    task: baseTask,
+  };
+
+  it("returns an empty array when nothing is selected", () => {
+    expect(
+      buildSelectedBubblesPayload({
+        categories,
+        bubbles,
+        selectedBubbleIds: [],
+        visibleRows: [taskVisibleRow],
+      }).bubbles,
+    ).toEqual([]);
+  });
+
+  it("returns one bubble with task target name and visible true", () => {
+    const payload = buildSelectedBubblesPayload({
+      categories,
+      bubbles,
+      selectedBubbleIds: [BUBBLE_TASK],
+      visibleRows: [taskVisibleRow],
+    });
+    expect(payload.bubbles).toEqual([
+      {
+        id: BUBBLE_TASK,
+        text: "タスクメモ",
+        anchor: "e",
+        dx: 12,
+        dy: -40,
+        width: 160,
+        visible: true,
+        target: { kind: "task", id: TASK, name: "設計" },
+      },
+    ]);
+  });
+
+  it("resolves category and group names", () => {
+    const payload = buildSelectedBubblesPayload({
+      categories,
+      bubbles,
+      selectedBubbleIds: [BUBBLE_CAT, BUBBLE_GROUP],
+      visibleRows: [],
+    });
+    expect(payload.bubbles.map((b) => b.target)).toEqual([
+      { kind: "category", id: CATEGORY, name: "要件" },
+      { kind: "group", id: GROUP, name: "詳細" },
+    ]);
+  });
+
+  it("resolves heading name in outline storage", () => {
+    const payload = buildSelectedBubblesPayload({
+      categories: [],
+      outline,
+      bubbles: [bubble(BUBBLE_HEAD, HEADING, "見出し")],
+      selectedBubbleIds: [BUBBLE_HEAD],
+      visibleRows: [],
+    });
+    expect(payload.bubbles[0]?.target).toEqual({
+      kind: "heading",
+      id: HEADING,
+      name: "見出しA",
+    });
+  });
+
+  it("keeps a hidden target row with visible false", () => {
+    const payload = buildSelectedBubblesPayload({
+      categories,
+      bubbles,
+      selectedBubbleIds: [BUBBLE_TASK],
+      visibleRows: [],
+    });
+    expect(payload.bubbles).toHaveLength(1);
+    expect(payload.bubbles[0]?.visible).toBe(false);
+  });
+
+  it("omits deleted bubble ids and rows without omitting as error", () => {
+    const payload = buildSelectedBubblesPayload({
+      categories,
+      bubbles,
+      selectedBubbleIds: [
+        BUBBLE_TASK,
+        "ffffffff-ffff-4fff-8fff-ffffffffffff",
+      ],
+      visibleRows: [taskVisibleRow],
+    });
+    expect(payload.bubbles).toHaveLength(1);
+    expect(payload.bubbles[0]?.id).toBe(BUBBLE_TASK);
+
+    const goneRow = buildSelectedBubblesPayload({
+      categories,
+      bubbles: [bubble(BUBBLE_TASK, "gone-row-id", "x")],
+      selectedBubbleIds: [BUBBLE_TASK],
+      visibleRows: [],
+    });
+    expect(goneRow.bubbles).toEqual([]);
   });
 });

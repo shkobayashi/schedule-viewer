@@ -193,6 +193,7 @@
 | MX-O-111 | 計算 | 選択中タスクを1件読む | 自動済み | 自動:src/model/screenContext.test.ts#matches single-task payload for one selection。自動:src/model/screenContext.test.ts#returns selected task outside filter |
 | MX-O-112 | 計算 | 選択中タスクを読む（複数） | 自動済み | 自動:src/model/screenContext.test.ts#orders by document order not selection order |
 | MX-O-113 | 計算 | 選択中タスクを読む（複数） | 自動済み | 自動:src/model/screenContext.test.ts#orders by document order not selection order。自動:src/model/screenContext.test.ts#includes tasks outside any filter because it does not use filters |
+| MX-O-114 | 計算 | 選択中の吹き出しを読む | 自動済み | 自動:src/model/screenContext.test.ts#returns an empty array when nothing is selected。自動:src/model/screenContext.test.ts#returns one bubble with task target name and visible true。自動:src/model/screenContext.test.ts#keeps a hidden target row with visible false |
 | MX-O-114 | 計算 | 画面のスケジュール JSON を読む | 自動済み | 自動:src/model/screenContext.test.ts#has no top-level fields property |
 | MX-O-115 | 計算 | 画面のスケジュール JSON を読む | 自動済み | 自動:src-tauri/tests/mcp_running_app.rs#current_schedule_returns_the_seeded_document_without_a_members_key |
 | MX-O-116 | 計算 | 差分テキストを読む | 自動済み | 自動:src/model/scheduleDiff.test.ts#says there is no difference when the documents match |
@@ -233,6 +234,7 @@
 | MX-T-7 | 計算 | selected_task | 自動済み | 自動:src/model/screenContext.test.ts#matches single-task payload for one selection。自動:src/model/screenContext.test.ts#returns null when selection is not exactly one task。自動:src/model/bulkTaskEdit.test.ts#returns null when two tasks are selected。自動:src-tauri/tests/mcp_running_app.rs#selected_task_with_no_selection_returns_null_and_unknown_window_is_specified_missing |
 | MX-T-8 | 計算 | selected_tasks | 自動済み | 自動:src/model/screenContext.test.ts#orders by document order not selection order |
 | MX-T-9 | 計算 | selected_tasks | 自動済み | 自動:src/model/screenContext.test.ts#orders by document order not selection order。自動:src/model/screenContext.test.ts#includes tasks outside any filter because it does not use filters。自動:src-tauri/tests/mcp_running_app.rs#selected_tasks_with_no_selection_returns_empty_array_and_catalog_keys |
+| MX-T-12 | 計算 | selected_bubbles | 自動済み | 自動:src/model/screenContext.test.ts#returns an empty array when nothing is selected。自動:src/model/screenContext.test.ts#omits deleted bubble ids and rows without omitting as error |
 | MX-T-10 | 計算 | filtered_tasks | 自動済み | 自動:src/model/mcpVisible.test.ts#lists rows that intersect the vertical viewport |
 | MX-T-11 | 計算 | filtered_tasks | 自動済み | 自動:src-tauri/tests/mcp_running_app.rs#filtered_tasks_after_set_view_status_lists_only_the_matching_task_names |
 | MX-T-13 | 計算 | current_schedule | 自動済み | 自動:src-tauri/tests/mcp_running_app.rs#current_schedule_returns_the_seeded_document_without_a_members_key |

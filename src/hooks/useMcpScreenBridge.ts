@@ -48,6 +48,8 @@ import {
   MCP_TOOL_SCHEDULE_DIFF,
   MCP_TOOL_SELECTED_TASK,
   MCP_TOOL_SELECTED_TASKS,
+  MCP_TOOL_SELECTED_BUBBLES,
+  buildSelectedBubblesPayload,
   mcpPayloadToToolBody,
   mcpPlainTextToolBody,
   mcpReadToolsPayloadToToolBody,
@@ -58,12 +60,13 @@ import {
 import { captureMainElementForMcp } from "../model/captureMainForMcp";
 import { isTauri } from "../model/scheduleFile";
 import { setMcpInProgressGeneration } from "../model/mcpInProgressInvalidation";
-import type { ScheduleDocument, ScheduleId } from "../model/types";
+import type { ScheduleDocument, ScheduleId, SpeechBubble } from "../model/types";
 import type { TaskBarAnchor } from "../model/connections";
 import {
   mcpFilteredTasksPayloadInputFromSnap,
   mcpSelectedTaskPayloadInputFromSnap,
   mcpSelectedTasksPayloadInputFromSnap,
+  mcpSelectedBubblesPayloadInputFromSnap,
   type McpScreenBridgeFilteredTasksSnap,
   type McpScreenRequest,
 } from "../model/mcpScreenBridgeSnap";
@@ -72,6 +75,8 @@ import { recordMcpOpenNewWindowDiagnostic } from "../model/mcpOpenNewWindowDiagn
 export type UseMcpScreenBridgeInput = McpScreenBridgeFilteredTasksSnap & {
     selectedTaskId: ScheduleId | null;
     selectedTaskIds: readonly ScheduleId[];
+    selectedBubbleIds: readonly ScheduleId[];
+    bubbles: readonly SpeechBubble[] | undefined;
     getScheduleFilePath: () => string | null;
     getCanonicalJson?: () => string;
     scheduleCurrentJson: string;
@@ -431,6 +436,18 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
               snapWithLiveExplanationOverlay(snap),
               liveAnchors,
             ),
+          );
+          break;
+        }
+        case MCP_TOOL_SELECTED_BUBBLES: {
+          toolPayload = buildSelectedBubblesPayload(
+            mcpSelectedBubblesPayloadInputFromSnap({
+              categories: snap.categories,
+              outline: snap.outline,
+              bubbles: snap.bubbles,
+              selectedBubbleIds: snap.selectedBubbleIds,
+              visibleRows: snap.visibleRows,
+            }),
           );
           break;
         }

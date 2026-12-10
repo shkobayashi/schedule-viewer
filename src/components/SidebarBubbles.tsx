@@ -42,6 +42,8 @@ type SidebarBubblesProps = {
   onBubbleContextMenu: (bubbleId: ScheduleId, x: number, y: number) => void;
   autoEditBubbleId?: ScheduleId | null;
   onAutoEditBubbleConsumed?: () => void;
+  selectedBubbleId: ScheduleId | null;
+  onSelectedBubbleIdChange: (bubbleId: ScheduleId | null) => void;
   onWheel: (event: WheelEvent) => void;
 };
 
@@ -85,11 +87,10 @@ export function SidebarBubbles({
   onBubbleContextMenu,
   autoEditBubbleId = null,
   onAutoEditBubbleConsumed,
+  selectedBubbleId,
+  onSelectedBubbleIdChange,
   onWheel,
 }: SidebarBubblesProps) {
-  const [selectedBubbleId, setSelectedBubbleId] = useState<ScheduleId | null>(
-    null,
-  );
   const [editingBubbleId, setEditingBubbleId] = useState<ScheduleId | null>(
     null,
   );
@@ -111,6 +112,11 @@ export function SidebarBubbles({
   } | null>(null);
   const heightByIdRef = useRef<Map<ScheduleId, number>>(new Map());
   const [, bumpMeasure] = useState(0);
+  const onSelectedBubbleIdChangeRef = useRef(onSelectedBubbleIdChange);
+  onSelectedBubbleIdChangeRef.current = onSelectedBubbleIdChange;
+  const selectBubble = useCallback((bubbleId: ScheduleId | null) => {
+    onSelectedBubbleIdChangeRef.current(bubbleId);
+  }, []);
 
   const list = useMemo(
     () => bubbles ?? EMPTY_BUBBLES,
@@ -284,29 +290,29 @@ export function SidebarBubbles({
       event.preventDefault();
       event.stopImmediatePropagation();
       onDeleteBubble(selectedBubbleId);
-      setSelectedBubbleId(null);
+      selectBubble(null);
     };
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [editingBubbleId, onDeleteBubble, selectedBubbleId]);
+  }, [editingBubbleId, onDeleteBubble, selectBubble, selectedBubbleId]);
 
   useEffect(() => {
     if (selectedBubbleId == null) return;
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target;
       if (target instanceof Element && target.closest(".sidebar-bubble")) return;
-      setSelectedBubbleId(null);
+      selectBubble(null);
     };
     document.addEventListener("pointerdown", onPointerDown);
     return () => document.removeEventListener("pointerdown", onPointerDown);
-  }, [selectedBubbleId]);
+  }, [selectBubble, selectedBubbleId]);
 
   useEffect(() => {
     if (selectedBubbleId == null) return;
     if (!list.some((bubble) => bubble.id === selectedBubbleId)) {
-      setSelectedBubbleId(null);
+      selectBubble(null);
     }
-  }, [list, selectedBubbleId]);
+  }, [list, selectBubble, selectedBubbleId]);
 
   useEffect(() => {
     if (editingBubbleId == null) return;
@@ -338,10 +344,10 @@ export function SidebarBubbles({
       .filter((id) => !prevIds.has(id));
     const removed = [...prevIds].filter((id) => !currentIds.has(id));
     if (added.length === 1 && removed.length === 0) {
-      setSelectedBubbleId(added[0]!);
+      selectBubble(added[0]!);
     }
     prevBubbleIdsRef.current = currentIds;
-  }, [list, rowIdsKey, rows.length]);
+  }, [list, rowIdsKey, rows.length, selectBubble]);
 
   const beginMove = (
     bubble: SpeechBubble,
@@ -350,7 +356,7 @@ export function SidebarBubbles({
     if (!canEditDocument || editingBubbleId != null) return;
     if (event.button !== 0) return;
     event.stopPropagation();
-    setSelectedBubbleId(bubble.id);
+    selectBubble(bubble.id);
     const startDx =
       liveDxDy?.id === bubble.id ? liveDxDy.dx : bubble.dx;
     const startDy =
@@ -379,7 +385,7 @@ export function SidebarBubbles({
     if (!canEditDocument || editingBubbleId != null) return;
     if (event.button !== 0) return;
     event.stopPropagation();
-    setSelectedBubbleId(bubble.id);
+    selectBubble(bubble.id);
     const startWidth =
       liveWidth?.id === bubble.id ? liveWidth.width : bubble.width;
     dragRef.current = {
@@ -400,7 +406,7 @@ export function SidebarBubbles({
     if (!canEditDocument || editingBubbleId != null) return;
     if (event.button !== 0) return;
     event.stopPropagation();
-    setSelectedBubbleId(bubble.id);
+    selectBubble(bubble.id);
     const startWidth =
       liveWidth?.id === bubble.id ? liveWidth.width : bubble.width;
     dragRef.current = {
@@ -420,12 +426,12 @@ export function SidebarBubbles({
   const startEdit = useCallback(
     (bubble: SpeechBubble) => {
       if (!canEditDocument) return;
-      setSelectedBubbleId(bubble.id);
+      selectBubble(bubble.id);
       setEditingBubbleId(bubble.id);
       setDraftText(bubble.text);
       escapeRestoreTextRef.current = bubble.text;
     },
-    [canEditDocument],
+    [canEditDocument, selectBubble],
   );
 
   useEffect(() => {
@@ -568,7 +574,7 @@ export function SidebarBubbles({
             onPointerDown={(event) => event.stopPropagation()}
             onClick={(event) => {
               event.stopPropagation();
-              setSelectedBubbleId(bubble.id);
+              selectBubble(bubble.id);
             }}
             onDoubleClick={(event) => {
               event.stopPropagation();
@@ -583,7 +589,7 @@ export function SidebarBubbles({
             onContextMenu={(event) => {
               event.preventDefault();
               event.stopPropagation();
-              setSelectedBubbleId(bubble.id);
+              selectBubble(bubble.id);
               onBubbleContextMenu(bubble.id, event.clientX, event.clientY);
             }}
           >

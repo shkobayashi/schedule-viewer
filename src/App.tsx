@@ -3865,6 +3865,8 @@ function App() {
     hiddenMilestoneIds: schedule.hiddenMilestoneIds,
     selectedTaskId: schedule.selectedTaskId,
     selectedTaskIds: schedule.selectedTaskIds,
+    selectedBubbleIds: schedule.selectedBubbleIds,
+    bubbles: schedule.bubbles,
     today: schedule.today,
     memberMap: displayMemberMap,
     mcpMembers,
@@ -5389,6 +5391,8 @@ function App() {
             onSpeechBubbleContextMenu={openSpeechBubbleContextMenu}
             speechBubbleAutoEditId={schedule.speechBubbleAutoEditId}
             onSpeechBubbleAutoEditConsumed={schedule.clearSpeechBubbleAutoEdit}
+            selectedBubbleId={schedule.selectedBubbleIds[0] ?? null}
+            onSelectedBubbleIdChange={schedule.setSelectedBubbleId}
             onWheelBodyDom={onWheelBodyDom}
           />
         </div>

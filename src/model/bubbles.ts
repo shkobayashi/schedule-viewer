@@ -9,6 +9,9 @@ import type {
   SpeechBubble,
 } from "./types";
 
+/** MCP `selected_bubbles` の `target.kind`（ファイルは `row` のまま）。 */
+export type SpeechBubbleRowKindMcp = "task" | "category" | "group" | "heading";
+
 function findOutlineBranchSubtree(
   nodes: OutlineChild[],
   branchId: ScheduleId,
@@ -260,6 +263,42 @@ export function removeSpeechBubble(
   if (bubbles == null || bubbles.length === 0) return undefined;
   const next = bubbles.filter((bubble) => bubble.id !== bubbleId);
   return next.length > 0 ? next : undefined;
+}
+
+function outlineSpeechBubbleRowKind(
+  nodes: OutlineChild[],
+  rowId: ScheduleId,
+): SpeechBubbleRowKindMcp | null {
+  for (const node of nodes) {
+    if (isOutlineBranch(node)) {
+      if (node.id === rowId) return "heading";
+      const nested = outlineSpeechBubbleRowKind(node.children, rowId);
+      if (nested != null) return nested;
+    } else if (node.id === rowId) {
+      return "task";
+    }
+  }
+  return null;
+}
+
+/** 吹き出しの行ターゲット id から MCP 用の行種別を返す。無い id は null。 */
+export function resolveSpeechBubbleRowKind(
+  doc: ScheduleDocument,
+  rowId: ScheduleId,
+): SpeechBubbleRowKindMcp | null {
+  for (const category of doc.categories) {
+    if (category.id === rowId) return "category";
+    for (const group of category.groups) {
+      if (group.id === rowId) return "group";
+      for (const task of group.tasks) {
+        if (task.id === rowId) return "task";
+      }
+    }
+  }
+  if (doc.outline != null) {
+    return outlineSpeechBubbleRowKind(doc.outline, rowId);
+  }
+  return null;
 }
 
 export function rowNameMap(doc: ScheduleDocument): Map<ScheduleId, string> {
