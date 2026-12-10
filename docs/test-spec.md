@@ -1110,6 +1110,12 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `orders by document order not selection order` | MCP-01, EDIT-01 |
 | 同上 | `includes tasks outside any filter because it does not use filters` | MCP-01, EDIT-01 |
 | 同上 | `omits ids that are not tasks in the document` | MCP-01, EDIT-01 |
+| `screenContext.test.ts` | `returns an empty array when nothing is selected` | MCP-01 |
+| 同上 | `returns one bubble with task target name and visible true` | MCP-01 |
+| 同上 | `resolves category and group names` | MCP-01 |
+| 同上 | `resolves heading name in outline storage` | MCP-01 |
+| 同上 | `keeps a hidden target row with visible false` | MCP-01 |
+| 同上 | `omits deleted bubble ids and rows without omitting as error` | MCP-01 |
 | 同上 | `lists collapsed category id and name while filtered_tasks keeps its tasks` | MCP-01 |
 | 同上 | `lists collapsed group id and name` | MCP-01 |
 | 同上 | `lists collapsed outline heading as heading kind` | MCP-01 |
@@ -1967,7 +1973,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `jsonSkills.test.ts` | `defaultJsonSkillToolSelection` and `hasJsonSkillToolSelection` | SET-05, MCP-02 |
 | `install_does_not_write_through_tool_dir_symlink`（`read_screen_skill.rs`） | `.cursor` がシンボリックリンクなら置かない | MCP-02 |
 | `mcp_stdio_mode_requires_only_flag` | 引数が `--mcp` だけのとき MCP 起動になる | MCP-01 |
-| `tools_list_exposes_screen_tools` | `tools/list` が `open_windows`、読み取り 7 ツール（省略できる `window`）、`selected_bubbles`、`current_schedule`、`replace_schedule` を返し、`screen_context` が無い。`selected_tasks` は1件でも配列で、選択数が不明なときはこちらを使うと説明し、`selected_task` は不明なとき `selected_tasks` を使うと説明する。読み取り 8 ツールの説明末尾に「判断の手順は schedule-talk スキルにある。」がある。`read-screen` スキルに `selected_bubbles` があり、選択されていない吹き出しは `current_schedule` の `bubbles` を読む旨がある。`replace_schedule` の説明にはその一文が無い。`edit_plan` と `replace_schedule` の説明に、タスクが2件以上変わった成功のあと LLM が `explain_view` と `explain_overlay` の両方で示しチャットでも説明する旨がある。`consultation-flow.md` に「計画を変えたあとの説明」があり、2件以上のとき `explain_overlay`（`summary` と `marks` の `kind: change` など）を必須とする旨、パス無しの差分と削除 id を `explain_view` に渡さない旨がある。`read-screen` スキルに手順の重複が無い。`point-by-appearance.md` に見た目で指す条件の連続した文があり、それらの文は MCP の説明と `read-screen` スキルに無い。「色を選ぶ材料は description」は `screen-judgment.md` にあり `read-screen` に無い（MCP の `selected_task` 等の説明には従来どおりある）。読み取り 3 ツールの説明に `view`、`view.milestoneGuideLines`、折りたたみでタスクを減らさない旨、自動表示サイズの effective、システム配色の effective、ステータス色を id の材料にしない旨がある。`set_view` の説明に `milestoneGuideLines` が無い。`point-by-appearance.md` に縦点線の読み方がある。`replace_schedule` の説明に繋がりの規則（`predecessors とは別`、`繋がりの話でない更新では`、`残ったタスク同士はつなぎ直さない` など）がある。`current_schedule` の説明に `connections` と、タスク読み取りには載らない旨がある | MCP-01 |
+| `tools_list_exposes_screen_tools` | `tools/list` が `open_windows`、読み取り 7 ツール（省略できる `window`）、`selected_bubbles`、`current_schedule`、`replace_schedule` を返し、`screen_context` が無い。`selected_tasks` は1件でも配列で、選択数が不明なときはこちらを使うと説明し、`selected_task` は不明なとき `selected_tasks` を使うと説明する。読み取り 8 ツール（`open_windows` を含む）の説明末尾に「判断の手順は schedule-talk スキルにある。」がある。`replace_schedule` の説明にはその一文が無い。`edit_plan` と `replace_schedule` の説明に、タスクが2件以上変わった成功のあと LLM が `explain_view` と `explain_overlay` の両方で示しチャットでも説明する旨がある。`consultation-flow.md` に「計画を変えたあとの説明」があり、2件以上のとき `explain_overlay`（`summary` と `marks` の `kind: change` など）を必須とする旨、パス無しの差分と削除 id を `explain_view` に渡さない旨がある。`read-screen` スキルに手順の重複が無い。`point-by-appearance.md` に見た目で指す条件の連続した文があり、それらの文は MCP の説明と `read-screen` スキルに無い。「色を選ぶ材料は description」は `screen-judgment.md` にあり `read-screen` に無い（MCP の `selected_task` 等の説明には従来どおりある）。読み取り 3 ツールの説明に `view`、`view.milestoneGuideLines`、折りたたみでタスクを減らさない旨、自動表示サイズの effective、システム配色の effective、ステータス色を id の材料にしない旨がある。`set_view` の説明に `milestoneGuideLines` が無い。`point-by-appearance.md` に縦点線の読み方がある。`replace_schedule` の説明に繋がりの規則（`predecessors とは別`、`繋がりの話でない更新では`、`残ったタスク同士はつなぎ直さない` など）がある。`current_schedule` の説明に `connections` と、タスク読み取りには載らない旨がある | MCP-01 |
 | `build_mcp_open_windows_orders_live_and_sets_front`（`window_session.rs`） | 生きているラベルだけを記録順に並べ、`file`・`folder`・`front` を付け、絶対パスを含めない | MCP-01 |
 | `build_mcp_open_windows_omits_home_path_segments`（`window_session.rs`） | ホーム配下のパスでも `file`・`folder` は末尾と親だけ。JSON に `/Users` などを含めない | MCP-01 |
 | `resolve_mcp_label_with_override_absent_matches_front_resolution`（`window_session.rs`） | `window` 省略時の送り先は `resolve_mcp_screen_window_label` と同じ | MCP-01 |
