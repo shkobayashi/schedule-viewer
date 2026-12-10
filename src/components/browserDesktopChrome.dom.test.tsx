@@ -203,6 +203,12 @@ describe("browser menu and settings", () => {
           linkSourceId: null,
           linkKind: null,
           lineageActive: false,
+          selectedBubbleId: null,
+          speechBubbleTextEditing: false,
+          speechBubbleTargetRowId: null,
+          speechBubbleTargetRowKind: null,
+          visibleSpeechBubbleCount: 0,
+          filterPanelOpen: false,
         }}
       />,
     );
@@ -340,6 +346,12 @@ describe("FILE-12 save workspace menu", () => {
           linkSourceId: null,
           linkKind: null,
           lineageActive: false,
+          selectedBubbleId: null,
+          speechBubbleTextEditing: false,
+          speechBubbleTargetRowId: null,
+          speechBubbleTargetRowKind: null,
+          visibleSpeechBubbleCount: 0,
+          filterPanelOpen: false,
         }}
       />,
     );

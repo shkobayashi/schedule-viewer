@@ -121,8 +121,11 @@
 | 前後の線を外す | | `線を外す` | | | | | | `edit_plan` | `--screen edit_plan` | `EDIT-12` |
 | 繋がりを足す | split メニュー `繋がり` または `繋がり: ${linkSourceName}` | 繋がり | 繋がり | ⌘⌥L / Ctrl+Alt+L | | | | | | `EDIT-23` |
 | 繋がりを外す | | 繋がりを外す | | | | | | `edit_plan` | `--screen edit_plan` | `EDIT-23` |
-| 吹き出しを追加 | | 吹き出しを追加 | | | | | | | | `EDIT-24` |
-| 吹き出しを削除 | | 削除 | | Delete / Backspace（吹き出し選択時） | | | | | | `EDIT-24` |
+| 吹き出しを追加 | | 吹き出しを追加 | 吹き出しを追加 | | | | | | | `EDIT-24` |
+| 吹き出しを編集 | | | 吹き出しを編集 | F2 / Enter | | | | | | `EDIT-24` |
+| 吹き出しを削除 | | 削除 | 吹き出しを削除 | Delete（吹き出し選択時は Backspace も可） | | | | | | `EDIT-24` |
+| 前の吹き出し | | | 前の吹き出し | ⌘⌥↑ / Ctrl+Alt+↑ | | | | | | `EDIT-24` |
+| 次の吹き出し | | | 次の吹き出し | ⌘⌥↓ / Ctrl+Alt+↓ | | | | | | `EDIT-24` |
 | カテゴリ名を変更 | | 名前を変更 | | | | | | `edit_plan` | `--screen edit_plan` | `EDIT-13` |
 | 下にカテゴリを追加 | | 下にカテゴリを追加 | | | | | | `edit_plan` | `--screen edit_plan` | `EDIT-18` |
 | グループを追加（カテゴリ下） | | グループを追加 | | | | | | `edit_plan` | `--screen edit_plan` | `EDIT-18` |

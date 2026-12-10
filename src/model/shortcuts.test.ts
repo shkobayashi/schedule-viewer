@@ -19,6 +19,7 @@ import {
   matchOpenSettings,
   matchOpenShortcutsHelp,
   matchRenameF2,
+  matchSpeechBubbleStepShortcut,
   matchToggleConfidence,
   matchToggleFilterPanel,
   matchToggleLineage,
@@ -420,13 +421,52 @@ describe("frequent operation shortcuts", () => {
     );
   });
 
-  it("renames with F2 for a single selection", () => {
+  it("renames with F2 for a single selection without a bubble selected", () => {
     expect(matchRenameF2(key("F2"), editNav)).toBe(true);
     expect(matchRenameF2(key("F2"), { ...editNav, selectedTaskCount: 2 })).toBe(false);
+    expect(
+      matchRenameF2(key("F2"), { ...editNav, selectedBubbleCount: 1 }),
+    ).toBe(false);
+  });
+
+  it("steps speech bubbles with Ctrl+Alt+Up and Down", () => {
+    const ctx = {
+      dialogOpen: false,
+      blocksEditKeys: false,
+      filterPanelOpen: false,
+      linkSourceId: null,
+      speechBubbleTextEditing: false,
+      visibleSpeechBubbleCount: 2,
+    };
+    expect(
+      matchSpeechBubbleStepShortcut(key("ArrowUp", { ctrlKey: true, altKey: true }), ctx),
+    ).toBe("prev");
+    expect(
+      matchSpeechBubbleStepShortcut(
+        key("ArrowDown", { ctrlKey: true, altKey: true }),
+        ctx,
+      ),
+    ).toBe("next");
+    expect(
+      matchSpeechBubbleStepShortcut(
+        key("ArrowDown", { ctrlKey: true, altKey: true }),
+        { ...ctx, filterPanelOpen: true },
+      ),
+    ).toBeNull();
   });
 });
 
 describe("shortcutReferenceColumnGroups", () => {
+  it("lists speech bubble edit and step shortcuts under 編集", () => {
+    const edit = shortcutReferenceColumnGroups(false).end.find(
+      (g) => g.title === "編集",
+    );
+    expect(edit?.rows.some((row) => row.action === "吹き出しを編集")).toBe(true);
+    expect(edit?.rows.some((row) => row.action.includes("前の吹き出し"))).toBe(
+      true,
+    );
+  });
+
   it("keeps zoom keys short and moves the sidebar note under the action", () => {
     const nav = shortcutReferenceColumnGroups(false).start.find(
       (g) => g.title === "表示とナビゲーション",

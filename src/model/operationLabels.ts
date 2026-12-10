@@ -40,6 +40,11 @@ export const OPERATION_FORMAL = {
   editTitle: "タイトルを変更",
   hierarchyEdit: "階層編集",
   lineageFollowConnections: "繋がりも辿る",
+  addSpeechBubble: "吹き出しを追加",
+  editSpeechBubble: "吹き出しを編集",
+  deleteSpeechBubbleCommand: "吹き出しを削除",
+  selectPreviousSpeechBubble: "前の吹き出し",
+  selectNextSpeechBubble: "次の吹き出し",
 } as const;
 
 /** ツールバーだけで使う略称（#473 案 C）。 */

@@ -1,3 +1,4 @@
+import { visibleRowId } from "./bubbleLayout";
 import { isOutlineBranch } from "./hierarchy";
 import type { ValidationIssue } from "./scheduleSemantics";
 import type {
@@ -7,6 +8,7 @@ import type {
   ScheduleDocument,
   ScheduleId,
   SpeechBubble,
+  VisibleRow,
 } from "./types";
 
 /** MCP `selected_bubbles` の `target.kind`（ファイルは `row` のまま）。 */
@@ -327,4 +329,86 @@ export function rowNameMap(doc: ScheduleDocument): Map<ScheduleId, string> {
     }
   }
   return map;
+}
+
+const SPEECH_BUBBLE_ROW_KINDS: readonly SpeechBubbleRowKindMcp[] = [
+  "task",
+  "category",
+  "group",
+  "heading",
+];
+
+export function isSpeechBubblePaletteRowKind(
+  kind: SpeechBubbleRowKindMcp | null,
+): kind is SpeechBubbleRowKindMcp {
+  return kind != null && SPEECH_BUBBLE_ROW_KINDS.includes(kind);
+}
+
+/** パレットの「吹き出しを追加」先。単一タスク選択、または吹き出し1件選択時の行。 */
+export function speechBubblePaletteTargetRow(input: {
+  doc: ScheduleDocument;
+  selectedTaskId: ScheduleId | null;
+  selectedTaskCount: number;
+  selectedBubbleId: ScheduleId | null;
+  bubbles: readonly SpeechBubble[] | undefined;
+}): { rowId: ScheduleId; kind: SpeechBubbleRowKindMcp } | null {
+  if (input.selectedBubbleId != null) {
+    const bubble = (input.bubbles ?? []).find(
+      (item) => item.id === input.selectedBubbleId,
+    );
+    if (bubble != null) {
+      const kind = resolveSpeechBubbleRowKind(input.doc, bubble.target.id);
+      if (isSpeechBubblePaletteRowKind(kind)) {
+        return { rowId: bubble.target.id, kind };
+      }
+    }
+  }
+  if (input.selectedTaskCount === 1 && input.selectedTaskId != null) {
+    const kind = resolveSpeechBubbleRowKind(input.doc, input.selectedTaskId);
+    if (isSpeechBubblePaletteRowKind(kind)) {
+      return { rowId: input.selectedTaskId, kind };
+    }
+  }
+  return null;
+}
+
+/** 見えている行の上から、同行内は配列順の吹き出し id。 */
+export function visibleSpeechBubbleOrder(
+  bubbles: readonly SpeechBubble[] | undefined,
+  visibleRows: readonly VisibleRow[],
+): ScheduleId[] {
+  if (bubbles == null || bubbles.length === 0) return [];
+  const byRow = new Map<ScheduleId, SpeechBubble[]>();
+  for (const bubble of bubbles) {
+    const rowId = bubble.target.id;
+    const list = byRow.get(rowId) ?? [];
+    list.push(bubble);
+    byRow.set(rowId, list);
+  }
+  const order: ScheduleId[] = [];
+  for (const row of visibleRows) {
+    const rowId = visibleRowId(row);
+    const rowBubbles = byRow.get(rowId);
+    if (rowBubbles == null) continue;
+    for (const bubble of rowBubbles) order.push(bubble.id);
+  }
+  return order;
+}
+
+export function stepVisibleSpeechBubbleSelection(
+  order: readonly ScheduleId[],
+  currentId: ScheduleId | null,
+  direction: "prev" | "next",
+): ScheduleId | null {
+  if (order.length === 0) return null;
+  if (currentId == null) {
+    return direction === "next" ? order[0]! : order[order.length - 1]!;
+  }
+  const index = order.indexOf(currentId);
+  if (index < 0) {
+    return direction === "next" ? order[0]! : order[order.length - 1]!;
+  }
+  const nextIndex = direction === "next" ? index + 1 : index - 1;
+  if (nextIndex < 0 || nextIndex >= order.length) return currentId;
+  return order[nextIndex]!;
 }
