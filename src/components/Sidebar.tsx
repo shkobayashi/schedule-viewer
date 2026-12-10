@@ -97,11 +97,9 @@ import type {
   Milestone,
   OutlineRoot,
   ScheduleId,
-  SpeechBubble,
   Task,
   VisibleRow,
 } from "../model/types";
-import { SidebarBubbles } from "./SidebarBubbles";
 type SidebarProps = {
   categories: Category[];
   outline?: OutlineRoot;
@@ -192,21 +190,6 @@ type SidebarProps = {
   sidebarColumns: SidebarColumnsPreference;
   chartTopBannerHeight: number;
   explanationOverlay?: ExplanationOverlayState | null;
-  bubbles?: readonly SpeechBubble[];
-  onCommitSpeechBubbleText: (bubbleId: ScheduleId, text: string) => void;
-  onCommitSpeechBubbleMove: (
-    bubbleId: ScheduleId,
-    dx: number,
-    dy: number,
-    touchOrder: boolean,
-  ) => void;
-  onCommitSpeechBubbleWidth: (bubbleId: ScheduleId, width: number) => void;
-  onDeleteSpeechBubble: (bubbleId: ScheduleId) => void;
-  onSpeechBubbleContextMenu: (
-    bubbleId: ScheduleId,
-    x: number,
-    y: number,
-  ) => void;
 };
 
 export function Sidebar({
@@ -268,12 +251,6 @@ export function Sidebar({
   sidebarColumns,
   chartTopBannerHeight,
   explanationOverlay = null,
-  bubbles,
-  onCommitSpeechBubbleText,
-  onCommitSpeechBubbleMove,
-  onCommitSpeechBubbleWidth,
-  onDeleteSpeechBubble,
-  onSpeechBubbleContextMenu,
 }: SidebarProps) {
   const sidebarRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -1058,22 +1035,6 @@ export function Sidebar({
             );
           })}
         </div>
-        <SidebarBubbles
-          bubbles={bubbles}
-          rows={rows}
-          scrollY={scrollY}
-          viewportHeight={viewportHeight}
-          rowHeight={rowHeight}
-          sticky={sticky}
-          sidebarWidth={sidebarWidth}
-          uiScale={uiScale}
-          canEditDocument={canEditDocument}
-          onCommitBubbleText={onCommitSpeechBubbleText}
-          onCommitBubbleMove={onCommitSpeechBubbleMove}
-          onCommitBubbleWidth={onCommitSpeechBubbleWidth}
-          onDeleteBubble={onDeleteSpeechBubble}
-          onBubbleContextMenu={onSpeechBubbleContextMenu}
-        />
         {dragGhost != null ? (
           <SidebarDragGhost
             ghost={dragGhost}

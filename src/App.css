@@ -2645,7 +2645,7 @@ button:focus-visible,
   inset: 0;
   pointer-events: none;
   overflow: visible;
-  z-index: 0;
+  z-index: 5;
 }
 
 .sidebar-bubbles-tails {

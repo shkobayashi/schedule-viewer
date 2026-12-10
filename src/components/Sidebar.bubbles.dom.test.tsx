@@ -8,7 +8,7 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { speechBubbleDefaultDxForEastAnchorInsideSidebar } from "../model/bubbles";
+import { SPEECH_BUBBLE_DEFAULT_DX } from "../model/bubbles";
 import { parseScheduleText } from "../model/scheduleFile";
 import type { ScheduleDocument } from "../model/types";
 import App from "../App";
@@ -79,6 +79,28 @@ vi.mock("@tauri-apps/plugin-process", () => ({
   relaunch: vi.fn(),
 }));
 
+function installElementFromPointForLayout(): void {
+  document.elementFromPoint = (x: number, y: number) => {
+    const candidates = [
+      ...document.querySelectorAll(".sidebar-bubble-resize-handle"),
+      ...document.querySelectorAll(".sidebar-bubble"),
+    ];
+    for (const node of candidates) {
+      if (!(node instanceof HTMLElement)) continue;
+      const rect = node.getBoundingClientRect();
+      if (
+        x >= rect.left &&
+        x <= rect.right &&
+        y >= rect.top &&
+        y <= rect.bottom
+      ) {
+        return node;
+      }
+    }
+    return null;
+  };
+}
+
 function sidebarTaskRow(taskName: string): HTMLElement {
   for (const row of document.querySelectorAll(".sidebar-row.task")) {
     if (!(row instanceof HTMLElement)) continue;
@@ -122,7 +144,7 @@ function smokeScheduleJsonWithExistingBubble(): string {
       id: "f1000001-0000-4000-8000-000000000099",
       target: { kind: "row", id: "e1000001-0000-4000-8000-000000000002" },
       anchor: "e",
-      dx: speechBubbleDefaultDxForEastAnchorInsideSidebar(),
+      dx: SPEECH_BUBBLE_DEFAULT_DX,
       dy: -40,
       width: 160,
       text: "既存の吹き出し",
@@ -134,6 +156,7 @@ function smokeScheduleJsonWithExistingBubble(): string {
 describe("Sidebar speech bubbles", () => {
   beforeEach(() => {
     localStorage.clear();
+    installElementFromPointForLayout();
     installDomFlowPrereqs();
     seedRegressionCatalogs(readRegressionText);
     installMatchMedia();
@@ -162,25 +185,31 @@ describe("Sidebar speech bubbles", () => {
       return el as HTMLElement;
     });
     expect(bubble.classList.contains("selected")).toBe(true);
-    const viewport = document.querySelector(".sidebar-viewport");
-    if (!(viewport instanceof HTMLElement)) throw new Error("viewport missing");
+    const timelineBody = document.querySelector(".timeline-body");
+    const sidebar = document.querySelector(".sidebar");
+    if (!(timelineBody instanceof HTMLElement)) throw new Error("timeline-body missing");
+    if (!(sidebar instanceof HTMLElement)) throw new Error("sidebar missing");
     const br = bubble.getBoundingClientRect();
-    const vr = viewport.getBoundingClientRect();
-    expect(br.left).toBeGreaterThanOrEqual(vr.left);
-    expect(br.right).toBeLessThanOrEqual(vr.right);
-    expect(br.top).toBeGreaterThanOrEqual(vr.top);
-    expect(br.bottom).toBeLessThanOrEqual(vr.bottom);
+    const chartLeft = timelineBody.getBoundingClientRect().left;
+    const sidebarRight = sidebar.getBoundingClientRect().right;
+    expect(br.left).toBeGreaterThanOrEqual(chartLeft - 1);
+    expect(br.left).toBeLessThanOrEqual(chartLeft + 2);
+    expect(br.left).toBeGreaterThanOrEqual(sidebarRight - 2);
     const cx = br.left + br.width / 2;
     const cy = br.top + br.height / 2;
-    expect(cx).toBeGreaterThanOrEqual(vr.left);
-    expect(cx).toBeLessThanOrEqual(vr.right);
-    expect(cy).toBeGreaterThanOrEqual(vr.top);
-    expect(cy).toBeLessThanOrEqual(vr.bottom);
+    const topAtCenter = document.elementFromPoint(cx, cy);
+    expect(
+      topAtCenter === bubble || (topAtCenter != null && bubble.contains(topAtCenter)),
+    ).toBe(true);
     const handle = bubble.querySelector(".sidebar-bubble-resize-handle");
     if (!(handle instanceof HTMLElement)) throw new Error("resize handle missing");
     const hr = handle.getBoundingClientRect();
-    expect(hr.left).toBeGreaterThanOrEqual(vr.left);
-    expect(hr.right).toBeLessThanOrEqual(vr.right);
+    const hx = hr.left + hr.width / 2;
+    const hy = hr.top + hr.height / 2;
+    const gripTop = document.elementFromPoint(hx, hy);
+    expect(
+      gripTop === handle || (gripTop != null && handle.contains(gripTop)),
+    ).toBe(true);
     expect(within(bubble).getByText("吹き出し")).toBeInTheDocument();
 
     fireEvent.doubleClick(bubble);

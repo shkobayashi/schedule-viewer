@@ -91,7 +91,7 @@ export function bubbleAnchorPointInViewport(params: {
 }): { x: number; y: number } {
   const [fracX, fracY] = bubbleAnchorFraction(params.anchor);
   return {
-    x: fracX * params.sidebarWidth * params.scale,
+    x: (fracX - 1) * params.sidebarWidth * params.scale,
     y: params.rowViewportTop + fracY * params.rowHeight,
   };
 }
