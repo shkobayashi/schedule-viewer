@@ -79,7 +79,8 @@ type UseAppKeyboardOptions = {
   selectedBubbleId?: ScheduleId | null;
   speechBubbleTextEditing?: boolean;
   visibleSpeechBubbleCount?: number;
-  onEditSpeechBubble?: () => void;
+  hoveredBubbleIdRef?: { current: ScheduleId | null };
+  onEditSpeechBubble?: (bubbleId?: ScheduleId) => void;
   onSelectSpeechBubblePrev?: () => void;
   onSelectSpeechBubbleNext?: () => void;
 };
@@ -146,6 +147,7 @@ export function useAppKeyboard({
   onToggleFilterPanel,
   onToggleTaskConfidence,
   selectedBubbleId = null,
+  hoveredBubbleIdRef,
   speechBubbleTextEditing = false,
   visibleSpeechBubbleCount = 0,
   onEditSpeechBubble = () => {},
@@ -209,6 +211,7 @@ export function useAppKeyboard({
         diffStripListFocused,
         filterPanelOpen,
         selectedBubbleId,
+        hoveredBubbleId: hoveredBubbleIdRef?.current ?? null,
         speechBubbleTextEditing,
         visibleSpeechBubbleCount,
       });
@@ -259,7 +262,9 @@ export function useAppKeyboard({
         return;
       }
       if (action.type === "editSpeechBubble") {
-        onEditSpeechBubble();
+        const bubbleId =
+          selectedBubbleId ?? hoveredBubbleIdRef?.current ?? undefined;
+        onEditSpeechBubble?.(bubbleId);
         return;
       }
       if (action.type === "selectSpeechBubblePrev") {
@@ -413,6 +418,7 @@ export function useAppKeyboard({
     onToggleFilterPanel,
     onToggleTaskConfidence,
     selectedBubbleId,
+    hoveredBubbleIdRef,
     speechBubbleTextEditing,
     visibleSpeechBubbleCount,
     onEditSpeechBubble,

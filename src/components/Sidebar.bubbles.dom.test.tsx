@@ -549,10 +549,13 @@ describe("Sidebar speech bubbles", () => {
     fireEvent.pointerEnter(bubble);
     expect(within(bubble).queryByRole("textbox", { hidden: true })).toBeNull();
 
+    const taskName = screen.getByLabelText("タスク名");
     pressKey(document.body, { key: "Enter" });
     const textarea = await waitFor(() =>
       within(bubble).getByRole("textbox", { hidden: true }),
     );
+    expect(taskName).not.toHaveFocus();
+    expect(textarea).toHaveFocus();
     pressKey(textarea, { key: "Delete" });
     expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(1);
   });

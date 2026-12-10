@@ -88,6 +88,15 @@ export type AppKeyDecision = {
   action: AppKeyAction;
 };
 
+function speechBubbleEditTarget(input: {
+  selectedBubbleId: ScheduleId | null;
+  hoveredBubbleId: ScheduleId | null;
+  speechBubbleTextEditing: boolean;
+}): ScheduleId | null {
+  if (input.speechBubbleTextEditing) return null;
+  return input.selectedBubbleId ?? input.hoveredBubbleId;
+}
+
 export function allowsDocumentUndo(input: {
   dialogOpen: boolean;
   target: AppKeyTarget;
@@ -122,9 +131,11 @@ export function decideAppKey(input: {
   diffStripListFocused: boolean;
   filterPanelOpen: boolean;
   selectedBubbleId: ScheduleId | null;
+  hoveredBubbleId?: ScheduleId | null;
   speechBubbleTextEditing: boolean;
   visibleSpeechBubbleCount: number;
 }): AppKeyDecision {
+  const hoveredBubbleId = input.hoveredBubbleId ?? null;
   const { event } = input;
   const targetFields = input.target ?? {
     tagName: "",
@@ -547,8 +558,11 @@ export function decideAppKey(input: {
         return { preventDefault, closeMenu: true, action: { type: "none" } };
       }
       if (
-        input.selectedBubbleId != null &&
-        !input.speechBubbleTextEditing
+        speechBubbleEditTarget({
+          selectedBubbleId: input.selectedBubbleId,
+          hoveredBubbleId,
+          speechBubbleTextEditing: input.speechBubbleTextEditing,
+        }) != null
       ) {
         return {
           preventDefault,

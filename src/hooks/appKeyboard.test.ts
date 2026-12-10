@@ -621,6 +621,26 @@ describe("decideAppKey", () => {
     ).toEqual({ type: "focusDetailName" });
   });
 
+  it("edits a hovered-only bubble with Enter instead of focusing the task name", () => {
+    const enter = {
+      key: "Enter",
+      ctrlKey: false,
+      metaKey: false,
+      shiftKey: false,
+      altKey: false,
+      repeat: false,
+    };
+    const decision = decide({
+      hoveredBubbleId: "bubble-1",
+      selectedBubbleId: null,
+      selectedTaskCount: 1,
+      selectedTaskId: "task-a",
+      event: enter,
+    });
+    expect(decision.action).toEqual({ type: "editSpeechBubble" });
+    expect(decision.action).not.toEqual({ type: "focusDetailName" });
+  });
+
   it("steps speech bubbles with Ctrl+Alt+arrow keys", () => {
     expect(
       decide({

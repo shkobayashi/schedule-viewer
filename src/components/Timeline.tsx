@@ -167,6 +167,7 @@ type TimelineProps = {
   speechBubbleRequestEditId?: ScheduleId | null;
   onSpeechBubbleRequestEditConsumed?: () => void;
   onSpeechBubbleEditingIdChange?: (bubbleId: ScheduleId | null) => void;
+  hoveredBubbleIdRef?: React.MutableRefObject<ScheduleId | null>;
   onWheelBodyDom: (evt: WheelEvent) => void;
 };
 
@@ -248,6 +249,7 @@ export function Timeline({
   speechBubbleRequestEditId = null,
   onSpeechBubbleRequestEditConsumed,
   onSpeechBubbleEditingIdChange,
+  hoveredBubbleIdRef,
   onWheelBodyDom,
 }: TimelineProps) {
   const linkMode = linkSourceId != null;
@@ -797,6 +799,7 @@ export function Timeline({
           requestEditBubbleId={speechBubbleRequestEditId}
           onRequestEditBubbleConsumed={onSpeechBubbleRequestEditConsumed}
           onEditingBubbleIdChange={onSpeechBubbleEditingIdChange}
+          hoveredBubbleIdRef={hoveredBubbleIdRef}
           onWheel={onWheelBodyDom}
         />
         <TimelineBodyExplanationBalloons

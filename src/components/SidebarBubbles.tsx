@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
+  type MutableRefObject,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import {
@@ -47,6 +48,7 @@ type SidebarBubblesProps = {
   requestEditBubbleId?: ScheduleId | null;
   onRequestEditBubbleConsumed?: () => void;
   onEditingBubbleIdChange?: (bubbleId: ScheduleId | null) => void;
+  hoveredBubbleIdRef?: MutableRefObject<ScheduleId | null>;
   onWheel: (event: WheelEvent) => void;
 };
 
@@ -95,6 +97,7 @@ export function SidebarBubbles({
   requestEditBubbleId = null,
   onRequestEditBubbleConsumed,
   onEditingBubbleIdChange,
+  hoveredBubbleIdRef,
   onWheel,
 }: SidebarBubblesProps) {
   const [editingBubbleId, setEditingBubbleId] = useState<ScheduleId | null>(
@@ -109,6 +112,11 @@ export function SidebarBubbles({
   const [hoveredBubbleId, setHoveredBubbleId] = useState<ScheduleId | null>(
     null,
   );
+  useEffect(() => {
+    if (hoveredBubbleIdRef != null) {
+      hoveredBubbleIdRef.current = hoveredBubbleId;
+    }
+  }, [hoveredBubbleId, hoveredBubbleIdRef]);
   const dragRef = useRef<DragMode | null>(null);
   const [liveDxDy, setLiveDxDy] = useState<{
     id: ScheduleId;
@@ -469,8 +477,8 @@ export function SidebarBubbles({
       event.stopImmediatePropagation();
       startEdit(bubble);
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
   }, [
     canEditDocument,
     editingBubbleId,

@@ -615,6 +615,7 @@ function App() {
   const [linkError, setLinkError] = useState<string | null>(null);
   const chartTopBannersRef = useRef<HTMLDivElement>(null);
   const [chartTopBannerHeight, setChartTopBannerHeight] = useState(0);
+  const hoveredBubbleIdRef = useRef<ScheduleId | null>(null);
   const chartPointerRef = useRef<ChartPointer>({
     overTask: false,
     overMilestone: false,
@@ -4620,10 +4621,12 @@ function App() {
       }
     },
     selectedBubbleId: speechBubblePaletteFields.selectedBubbleId,
+    hoveredBubbleIdRef,
     speechBubbleTextEditing: speechBubblePaletteFields.speechBubbleTextEditing,
     visibleSpeechBubbleCount:
       speechBubblePaletteFields.visibleSpeechBubbleCount,
-    onEditSpeechBubble: () => schedule.requestSpeechBubbleEdit(),
+    onEditSpeechBubble: (bubbleId) =>
+      schedule.requestSpeechBubbleEdit(bubbleId),
     onSelectSpeechBubblePrev: () =>
       schedule.stepSpeechBubbleSelection(chartVisibleRows, "prev"),
     onSelectSpeechBubbleNext: () =>
@@ -5457,6 +5460,7 @@ function App() {
               schedule.clearSpeechBubbleRequestEdit
             }
             onSpeechBubbleEditingIdChange={schedule.setSpeechBubbleEditingId}
+            hoveredBubbleIdRef={hoveredBubbleIdRef}
             onWheelBodyDom={onWheelBodyDom}
           />
         </div>
