@@ -6344,10 +6344,7 @@ fn vite_child_stdio_drain_blocks_when_stderr_not_fully_drained() {
 
     let mut chunk = [0u8; 4096];
     loop {
-        let total = ring
-            .lock()
-            .map(|r| r.stderr_total)
-            .unwrap_or(0);
+        let total = ring.lock().map(|r| r.stderr_total).unwrap_or(0);
         if total >= PARTIAL_STDERR_DRAIN_BYTES {
             break;
         }
