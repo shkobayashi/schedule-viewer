@@ -3,6 +3,7 @@ import {
   defaultScheduleFilterViewState,
   isDefaultScheduleFilterViewState,
   parseScheduleFilterPersistence,
+  pruneContextFromScheduleDocument,
   pruneScheduleFilterViewState,
   serializeScheduleFilterPersistence,
   SCHEDULE_FILTER_PERSISTENCE_VERSION,
@@ -473,6 +474,32 @@ describe("collapsedBubbleIds persistence", () => {
       knownMemberIds: new Set(),
       bubbleIds: new Set(["b1"]),
     });
+    expect(pruned.collapsedBubbleIds).toEqual(["b1"]);
+  });
+
+  it("pruneContextFromScheduleDocument_includesBubbleIdsFromDocument", () => {
+    const ctx = pruneContextFromScheduleDocument(
+      {
+        categories: [],
+        milestones: [],
+        milestoneGroups: [],
+        bubbles: [
+          {
+            id: "b1",
+            target: { kind: "row", id: "t1" },
+            anchor: "e",
+            dx: 0,
+            dy: 0,
+            width: 160,
+            text: "x",
+          },
+        ],
+      },
+      new Set(),
+    );
+    const state = defaultScheduleFilterViewState();
+    state.collapsedBubbleIds = ["b1", "ghost"];
+    const pruned = pruneScheduleFilterViewState(state, ctx);
     expect(pruned.collapsedBubbleIds).toEqual(["b1"]);
   });
 });

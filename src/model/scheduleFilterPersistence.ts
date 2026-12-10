@@ -288,7 +288,7 @@ export type PruneScheduleFilterOptions = {
 export function pruneContextFromScheduleDocument(
   document: Pick<
     ScheduleDocument,
-    "categories" | "milestones" | "milestoneGroups"
+    "categories" | "milestones" | "milestoneGroups" | "bubbles"
   >,
   knownMemberIds: ReadonlySet<string>,
   fieldDefs?: readonly ScheduleFieldDef[],
@@ -299,6 +299,7 @@ export function pruneContextFromScheduleDocument(
     milestoneGroups: document.milestoneGroups,
     knownMemberIds,
     fields: fieldDefs,
+    bubbleIds: new Set((document.bubbles ?? []).map((bubble) => bubble.id)),
   };
 }
 
