@@ -49,6 +49,7 @@ type SidebarBubblesProps = {
   onTextEditingChange?: (editing: boolean) => void;
   onDraggingChange?: (dragging: boolean) => void;
   discardInProgressRef?: MutableRefObject<(() => void) | null>;
+  skipBubbleAutoSelectIdsRef?: MutableRefObject<ReadonlySet<ScheduleId>>;
 };
 
 type DragMode =
@@ -97,6 +98,7 @@ export function SidebarBubbles({
   onTextEditingChange,
   onDraggingChange,
   discardInProgressRef,
+  skipBubbleAutoSelectIdsRef,
 }: SidebarBubblesProps) {
   const [editingBubbleId, setEditingBubbleId] = useState<ScheduleId | null>(
     null,
@@ -372,8 +374,24 @@ export function SidebarBubbles({
       prevBubbleIdsRef.current = currentIds;
       return;
     }
+    const prevIds = prevBubbleIdsRef.current;
+    const added = list
+      .map((bubble) => bubble.id)
+      .filter((id) => !prevIds.has(id));
+    const removed = [...prevIds].filter((id) => !currentIds.has(id));
+    if (added.length === 1 && removed.length === 0) {
+      const bubbleId = added[0]!;
+      const skip = skipBubbleAutoSelectIdsRef?.current;
+      if (skip?.has(bubbleId)) {
+        const next = new Set(skip);
+        next.delete(bubbleId);
+        skipBubbleAutoSelectIdsRef!.current = next;
+      } else {
+        selectBubble(bubbleId);
+      }
+    }
     prevBubbleIdsRef.current = currentIds;
-  }, [list, rowIdsKey, rows.length]);
+  }, [list, rowIdsKey, rows.length, selectBubble, skipBubbleAutoSelectIdsRef]);
 
   const beginMove = (
     bubble: SpeechBubble,

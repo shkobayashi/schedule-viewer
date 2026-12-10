@@ -5409,6 +5409,7 @@ function App() {
             onSpeechBubbleTextEditingChange={setSpeechBubbleTextEditing}
             onSpeechBubbleDraggingChange={setSpeechBubbleDragging}
             speechBubbleDiscardInProgressRef={speechBubbleDiscardInProgressRef}
+            skipBubbleAutoSelectIdsRef={schedule.skipBubbleAutoSelectIdsRef}
           />
         </div>
         {selectedDetailTask ? (

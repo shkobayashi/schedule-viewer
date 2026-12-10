@@ -1166,6 +1166,17 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `scheduleDocumentForMcpEditPlan clears categories on outline playground` | MCP-01 |
 | 同上 | `deleteTask on playground review task after e2e-like preamble uses normalized document` | MCP-01 |
 | 同上 | `moveTask on playground review task after e2e-like preamble uses normalized document` | MCP-01 |
+| 同上 | `addBubble uses defaults and appends` | MCP-01 |
+| 同上 | `parse addBubble applies omitted geometry defaults` | MCP-01 |
+| 同上 | `rejects addBubble errors` | MCP-01 |
+| 同上 | `updateBubble text-only keeps array order` | MCP-01 |
+| 同上 | `updateBubble geometry moves bubble to end` | MCP-01 |
+| 同上 | `add then update in one call is one undo step` | MCP-01 |
+| 同上 | `no-op update does not push history` | MCP-01 |
+| 同上 | `mixes setTaskDates with bubble ops atomically` | MCP-01 |
+| `mcpOperationGate.test.ts` | `blocks when speech bubble text is editing` | MCP-01 |
+| 同上 | `blocks when speech bubble is dragging` | MCP-01 |
+| `SidebarBubbles.discard.test.tsx` | `drops a text draft like Escape` | MCP-01 |
 | `pendingScheduleOpen.test.ts` | `applies only on the window that matches payload label` | WIN-01 |
 | 同上 | `does not apply twice on the same window` | WIN-01 |
 | `pendingScheduleStartupFlow.dom.test.tsx` | `marks startup content ready after a successful pending open (WIN-01)` | WIN-01 |
