@@ -7,7 +7,10 @@ import {
   explanationSessionActive,
   parseExplainOverlayRequest,
 } from "./explainOverlay";
-import { layoutSidebarBubblePaint } from "./bubbleLayout";
+import {
+  estimateSidebarBubbleMeasuredHeight,
+  layoutSidebarBubblePaint,
+} from "./bubbleLayout";
 import { explanationMarkVisibleInViewport } from "./explainOverlayLayout";
 import { parseDate } from "./dates";
 import type { Category, Milestone, VisibleRow } from "./types";
@@ -575,6 +578,21 @@ describe("buildMcpExplanationOverlay", () => {
       stickyDraws: [] as readonly [],
       displayScale: scale,
     };
+    const estimatedHeight = estimateSidebarBubbleMeasuredHeight(
+      bubble.text,
+      bubble.width,
+      scale,
+    );
+    expect(estimatedHeight).not.toBe(measuredHeight);
+    const visibleWithMeasuredHeight = explanationMarkVisibleInViewport({
+      ...visibilityInput,
+      bubbleMeasuredHeights,
+    });
+    const visibleWithEstimatedHeight = explanationMarkVisibleInViewport(
+      visibilityInput,
+    );
+    expect(visibleWithMeasuredHeight).not.toBe(visibleWithEstimatedHeight);
+    expect(visibleWithMeasuredHeight).toBe(true);
     const measuredPaint = layoutSidebarBubblePaint({
       bubble,
       rows,
@@ -588,10 +606,6 @@ describe("buildMcpExplanationOverlay", () => {
       measuredHeight,
     });
     expect(measuredPaint).not.toBeNull();
-    const expectedVisible = explanationMarkVisibleInViewport({
-      ...visibilityInput,
-      bubbleMeasuredHeights,
-    });
     const payload = buildMcpExplanationOverlay({
       overlay: {
         translucent: true,
@@ -601,7 +615,7 @@ describe("buildMcpExplanationOverlay", () => {
       ...visibilityInput,
       bubbleMeasuredHeights,
     });
-    expect(payload?.marks[0]?.visible).toBe(expectedVisible);
+    expect(payload?.marks[0]?.visible).toBe(true);
     expect(measuredPaint!.box.height).toBe(measuredHeight);
   });
 });
