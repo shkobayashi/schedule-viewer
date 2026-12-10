@@ -3,6 +3,7 @@ export const MCP_TOOL_SCHEDULE_DIFF = "schedule_diff";
 export const MCP_TOOL_BASELINE_DIFFS = "baseline_diffs";
 export const MCP_TOOL_SELECTED_TASK = "selected_task";
 export const MCP_TOOL_SELECTED_TASKS = "selected_tasks";
+export const MCP_TOOL_SELECTED_BUBBLES = "selected_bubbles";
 export const MCP_TOOL_FILTERED_TASKS = "filtered_tasks";
 export const MCP_TOOL_CURRENT_SCHEDULE = "current_schedule";
 export const MCP_TOOL_REPLACE_SCHEDULE = "replace_schedule";
@@ -26,6 +27,7 @@ export const MCP_READ_TOOL_NAMES = [
   MCP_TOOL_BASELINE_DIFFS,
   MCP_TOOL_SELECTED_TASK,
   MCP_TOOL_SELECTED_TASKS,
+  MCP_TOOL_SELECTED_BUBBLES,
   MCP_TOOL_FILTERED_TASKS,
   MCP_TOOL_CURRENT_SCHEDULE,
 ] as const;

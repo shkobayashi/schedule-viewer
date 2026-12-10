@@ -18,6 +18,7 @@ import {
   buildFilteredTasksPayload,
   buildSelectedTaskPayload,
   buildSelectedTasksPayload,
+  buildSelectedBubblesPayload,
 } from "./screenContext";
 import type { Member, MemberId } from "./memberTypes";
 import type {
@@ -29,6 +30,7 @@ import type {
   ScheduleFilters,
   ScheduleId,
   ScheduleLevelDef,
+  SpeechBubble,
   VisibleRow,
 } from "./types";
 
@@ -265,6 +267,30 @@ export function mcpSelectedTasksPayloadInputFromSnap(
     mcpMembers: snap.mcpMembers,
     levels: snap.levels,
     fields: snap.fields,
+  };
+}
+
+export type McpSelectedBubblesPayloadInput = Parameters<
+  typeof buildSelectedBubblesPayload
+>[0];
+
+export type McpScreenBridgeSelectedBubblesSnap = {
+  categories: Category[];
+  outline?: OutlineRoot | undefined;
+  bubbles: readonly SpeechBubble[] | undefined;
+  selectedBubbleIds: readonly ScheduleId[];
+  visibleRows: VisibleRow[];
+};
+
+export function mcpSelectedBubblesPayloadInputFromSnap(
+  snap: McpScreenBridgeSelectedBubblesSnap,
+): McpSelectedBubblesPayloadInput {
+  return {
+    categories: snap.categories,
+    outline: snap.outline,
+    bubbles: snap.bubbles,
+    selectedBubbleIds: snap.selectedBubbleIds,
+    visibleRows: snap.visibleRows,
   };
 }
 

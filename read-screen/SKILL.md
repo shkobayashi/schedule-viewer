@@ -4,8 +4,8 @@ description: >-
   Replaces the open schedule as unsaved while the schedule-viewer desktop app is
   running, when MCP cannot be called. JSON shape follows write-schedule output;
   does not write files. Use schedule_diff / baseline_diffs / selected_task /
-  selected_tasks / filtered_tasks / current_schedule / open_windows /
-  replace_schedule via MCP when
+  selected_tasks / selected_bubbles / filtered_tasks / current_schedule /
+  open_windows / replace_schedule via MCP when
   available, else bundled --screen commands. Judgment (window choice, screen
   updates, pointing by appearance) lives in the schedule-talk skill. Not for new
   schedule files or when the app is not running (use write-schedule). Distinct
@@ -29,6 +29,7 @@ schedule-viewer のデスクトップ版ウィンドウと連携するスキル�
 | 起点・画面・ファイルの差分と分類 | `baseline_diffs` | `--screen baseline_diffs` |
 | 選択が1件のときのタスク（「このタスク」） | `selected_task` | `--screen selected_task` |
 | 編集の選択（「これらのタスク」） | `selected_tasks` | `--screen selected_tasks` |
+| 左の一覧で選ばれている吹き出し | `selected_bubbles` | `--screen selected_bubbles` |
 | オンな絞り込みと残るタスク | `filtered_tasks` | `--screen filtered_tasks` |
 | 画面のスケジュール JSON 全体 | `current_schedule` | `--screen current_schedule` |
 
@@ -54,7 +55,9 @@ schedule-viewer のデスクトップ版ウィンドウと連携するスキル�
 
 `focus_window`、`close_window`、`minimize_window` だけ `--window` を付けられます。`open_windows`、`replace_schedule`、上表の前面向け操作に `--window` を付けたときは、CLI は拒否文を標準エラーへ出して終了コード 1 にします。
 
-背面のウィンドウを読むときは、MCP では読み取り 6 つに `window` 引数（`open_windows` の `label`）を付けます。MCP が使えないときは `--screen <読み取り> --window <label>` です。`open_windows` と `replace_schedule` に `--window` は付けません。
+背面のウィンドウを読むときは、MCP では読み取り 7 つに `window` 引数（`open_windows` の `label`）を付けます。MCP が使えないときは `--screen <読み取り> --window <label>` です。`open_windows` と `replace_schedule` に `--window` は付けません。
+
+`selected_bubbles` は JSON の `bubbles` 配列だけを返します。選択が無いときは空の配列です。いまは 0 件または 1 件です。各要素は吹き出し id と、対象行の `target.kind`（`task`、`category`、`group`、`heading`）、`target.name`（行名）、`visible`（その行が今の左一覧に出ているか。折りたたみや絞り込みで隠れていても選択は返す）を含みます。説明モードの半透明の印は含めません。`levels`・`statuses`・PNG は付けません。左の一覧で選ばれていない吹き出しの本文は、`current_schedule` のルート `bubbles` を読みます。
 
 `selected_tasks` は、選択が1件でも配列で返します。選択が無いときは空の配列です。選択数が不明なときは `selected_tasks` を使います。`selected_task` は、選択がちょうど1件のときだけそのタスクを返し、0件と2件以上は null です。
 
@@ -64,11 +67,11 @@ schedule-viewer のデスクトップ版ウィンドウと連携するスキル�
 
 ## MCP が使えるとき
 
-クライアントが MCP を使えるときは、読み取り 7 ツール（`open_windows` を含む）と `replace_schedule` を呼びます。`baseline_diffs` も省きません。このスキルのコマンドは使いません。
+クライアントが MCP を使えるときは、読み取り 8 ツール（`open_windows` を含む）と `replace_schedule` を呼びます。`baseline_diffs` も省きません。このスキルのコマンドは使いません。
 
 ## MCP が使えないとき
 
-読み取りは、次の実行ファイルを引数 `--screen` とツール名だけで起動します（背面を読むときは `--window` と `label` を足します）。標準出力は、`schedule_diff` と `baseline_diffs` ではプレーンテキスト、`current_schedule` はスケジュール JSON 全体、`open_windows`・`selected_task`・`selected_tasks`・`filtered_tasks` では JSON です。`selected_task`、`selected_tasks`、`filtered_tasks` で PNG が付くときは、JSON の次の行に一時 PNG のパスが出ます。そのファイルを読んで絵を見ます。`replace_schedule` は引数に `--screen replace_schedule` だけを渡し、スケジュール JSON 全体を標準入力から読みます。成功時は差分テキストを標準出力へ出します。終了コードが 0 以外のときは標準エラーに理由が出ます。
+読み取りは、次の実行ファイルを引数 `--screen` とツール名だけで起動します（背面を読むときは `--window` と `label` を足します）。標準出力は、`schedule_diff` と `baseline_diffs` ではプレーンテキスト、`current_schedule` はスケジュール JSON 全体、`open_windows`・`selected_task`・`selected_tasks`・`selected_bubbles`・`filtered_tasks` では JSON です。`selected_task`、`selected_tasks`、`filtered_tasks` で PNG が付くときは、JSON の次の行に一時 PNG のパスが出ます。そのファイルを読んで絵を見ます。`replace_schedule` は引数に `--screen replace_schedule` だけを渡し、スケジュール JSON 全体を標準入力から読みます。成功時は差分テキストを標準出力へ出します。終了コードが 0 以外のときは標準エラーに理由が出ます。
 
 {{SCHEDULE_VIEWER_INVOCATION}}
 
