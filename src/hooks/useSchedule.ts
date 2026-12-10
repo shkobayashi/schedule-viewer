@@ -345,6 +345,7 @@ export function useSchedule(
   const [selectedBubbleIds, setSelectedBubbleIds] = useState<ScheduleId[]>(
     () => [],
   );
+  const skipBubbleAutoSelectIdsRef = useRef<ReadonlySet<ScheduleId>>(new Set());
   const setSelectedBubbleId = useCallback((bubbleId: ScheduleId | null) => {
     setSelectedBubbleIds(bubbleId == null ? [] : [bubbleId]);
   }, []);
@@ -553,6 +554,12 @@ export function useSchedule(
       );
       return exists ? current : null;
     });
+    setSelectedBubbleIds((current) => {
+      const liveIds = new Set(
+        snapshot.bubbles?.map((bubble) => bubble.id) ?? [],
+      );
+      return current.filter((id) => liveIds.has(id));
+    });
   }, [setLineageIncludesConnections]);
 
   const documentCommitBridgeRef = useRef<ScheduleDocumentCommitBridge>(null!);
@@ -583,6 +590,7 @@ export function useSchedule(
     setDiskEpoch,
     setReorderPreview,
     pruneUiForDocument,
+    skipBubbleAutoSelectIdsRef,
     clearExplanationSession,
     explanationViewRef,
     explanationOverlayRef,
@@ -2585,6 +2593,7 @@ export function useSchedule(
     bubbles,
     selectedBubbleIds,
     setSelectedBubbleId,
+    skipBubbleAutoSelectIdsRef,
     createSpeechBubbleForRow,
     speechBubbleAutoEditId,
     clearSpeechBubbleAutoEdit,

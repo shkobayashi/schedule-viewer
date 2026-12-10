@@ -1,0 +1,88 @@
+// @vitest-environment jsdom
+import { render, fireEvent, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { SidebarBubbles } from "./SidebarBubbles";
+import type { SpeechBubble, VisibleRow } from "../model/types";
+
+const TASK_A = "e1000001-0000-4000-8000-000000000001";
+const BUBBLE_A = "a1000001-0000-4000-8000-000000000001";
+
+const rows: VisibleRow[] = [
+  {
+    type: "task",
+    y: 0,
+    task: {
+      id: TASK_A,
+      name: "作業",
+      start: "2026-04-01",
+      end: "2026-04-02",
+      assigneeIds: [],
+      status: "not-started",
+      progress: 0,
+      confidence: "committed",
+      predecessors: [],
+      milestoneId: null,
+    },
+  },
+];
+
+const bubbles: SpeechBubble[] = [
+  {
+    id: BUBBLE_A,
+    target: { kind: "row", id: TASK_A },
+    anchor: "e",
+    dx: 12,
+    dy: -40,
+    width: 160,
+    text: "元の文",
+  },
+];
+
+describe("SidebarBubbles discardInProgress", () => {
+  it("drops a text draft like Escape", async () => {
+    const onCommitBubbleText = vi.fn();
+    const discardRef = { current: null as (() => void) | null };
+    render(
+      <SidebarBubbles
+        bubbles={bubbles}
+        rows={rows}
+        scrollY={0}
+        viewportHeight={200}
+        rowHeight={24}
+        sticky={{ hiddenIndexes: [], draws: [], clipTop: 0 }}
+        sidebarWidth={200}
+        uiScale={1}
+        canEditDocument
+        onCommitBubbleText={onCommitBubbleText}
+        onCommitBubbleMove={() => undefined}
+        onCommitBubbleWidth={() => undefined}
+        onDeleteBubble={() => undefined}
+        onBubbleContextMenu={() => undefined}
+        selectedBubbleId={BUBBLE_A}
+        onSelectedBubbleIdChange={() => undefined}
+        onWheel={vi.fn()}
+        discardInProgressRef={discardRef}
+      />,
+    );
+    const bubble = screen.getByText("元の文");
+    fireEvent.doubleClick(bubble);
+    await waitFor(() => {
+      expect(
+        document.querySelector(".sidebar-bubble textarea"),
+      ).toBeTruthy();
+    });
+    const textarea = document.querySelector(
+      ".sidebar-bubble textarea",
+    ) as HTMLTextAreaElement;
+    fireEvent.change(textarea, { target: { value: "下書き" } });
+    await waitFor(() => {
+      expect(discardRef.current).toBeTypeOf("function");
+    });
+    discardRef.current?.();
+    expect(onCommitBubbleText).not.toHaveBeenCalled();
+    await waitFor(() => {
+      expect(document.querySelector(".sidebar-bubble textarea")).toBeNull();
+    });
+    expect(screen.getByText("元の文")).toBeTruthy();
+  });
+});
