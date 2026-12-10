@@ -33,6 +33,13 @@ export const CONTEXT_MENU_FIXED_LABEL: Partial<Record<OperationId, string>> = {
   [OPERATION_ID.deleteSpeechBubble]: "削除",
 };
 
+/** パレット専用（右クリック列・主表の固定ラベル検査の対象外）。 */
+const PALETTE_ONLY_CONTEXT_LABEL: Partial<Record<OperationId, string>> = {
+  [OPERATION_ID.editSpeechBubble]: OPERATION_FORMAL.editSpeechBubble,
+  [OPERATION_ID.selectNextSpeechBubble]: OPERATION_FORMAL.selectNextSpeechBubble,
+  [OPERATION_ID.selectPreviousSpeechBubble]: OPERATION_FORMAL.selectPreviousSpeechBubble,
+};
+
 export type ContextMenuLabelContext = {
   tentative?: boolean;
   lineageActive?: boolean;
@@ -67,6 +74,8 @@ export function contextMenuLabel(
   }
   const fixed = CONTEXT_MENU_FIXED_LABEL[operationId];
   if (fixed != null) return fixed;
+  const paletteOnly = PALETTE_ONLY_CONTEXT_LABEL[operationId];
+  if (paletteOnly != null) return paletteOnly;
   const formalKey = OPERATION_FORMAL_LINK[operationId];
   if (formalKey != null) return OPERATION_FORMAL[formalKey];
   throw new Error(`contextMenuLabel: unmapped operationId ${operationId}`);

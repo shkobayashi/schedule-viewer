@@ -5,6 +5,7 @@ import {
   deleteShortcutHint,
   diffCopyShortcutHint,
   editShortcutHint,
+  speechBubbleEditShortcutHint,
   fileShortcutHint,
   filterPanelShortcutHint,
   findShortcutHint,
@@ -71,6 +72,14 @@ export function commandPaletteCommandShortcut(
       return addTaskShortcutHint(commandKey);
     case "addMilestone":
       return addMilestoneShortcutHint(commandKey);
+    case "editSpeechBubble":
+      return speechBubbleEditShortcutHint();
+    case "deleteSpeechBubble":
+      return deleteShortcutHint();
+    case "selectPreviousSpeechBubble":
+      return commandKey ? "⌘⌥↑" : "Ctrl+Alt+↑";
+    case "selectNextSpeechBubble":
+      return commandKey ? "⌘⌥↓" : "Ctrl+Alt+↓";
     default:
       return null;
   }

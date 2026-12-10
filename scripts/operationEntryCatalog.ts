@@ -100,6 +100,11 @@ const PALETTE_TEMPLATE_IDS = [
   "addTask",
   "addMilestone",
   "duplicateTask",
+  "addSpeechBubble",
+  "editSpeechBubble",
+  "deleteSpeechBubble",
+  "selectNextSpeechBubble",
+  "selectPreviousSpeechBubble",
 ] as const satisfies readonly CommandPaletteCommandId[];
 
 function defaultPaletteContext(
@@ -118,7 +123,14 @@ function defaultPaletteContext(
     selectedTaskId: "t1",
     selectedTaskCount: 1,
     linkSourceId: null,
+    linkKind: null,
     lineageActive: false,
+    selectedBubbleId: null,
+    speechBubbleTextEditing: false,
+    speechBubbleTargetRowId: null,
+    speechBubbleTargetRowKind: null,
+    visibleSpeechBubbleCount: 0,
+    filterPanelOpen: false,
     ...overrides,
   };
 }

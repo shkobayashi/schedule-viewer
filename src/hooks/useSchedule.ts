@@ -31,6 +31,8 @@ import {
   SPEECH_BUBBLE_DEFAULT_TEXT,
   SPEECH_BUBBLE_DEFAULT_WIDTH,
   speechBubblesOrEmpty,
+  stepVisibleSpeechBubbleSelection,
+  visibleSpeechBubbleOrder,
 } from "../model/bubbles";
 import { type DocumentSnapshot } from "../model/history";
 import {
@@ -2251,6 +2253,29 @@ export function useSchedule(
   const clearSpeechBubbleAutoEdit = useCallback(() => {
     setSpeechBubbleAutoEditId(null);
   }, []);
+  const [speechBubbleRequestEditId, setSpeechBubbleRequestEditId] =
+    useState<ScheduleId | null>(null);
+  const clearSpeechBubbleRequestEdit = useCallback(() => {
+    setSpeechBubbleRequestEditId(null);
+  }, []);
+  const [speechBubbleEditingId, setSpeechBubbleEditingId] =
+    useState<ScheduleId | null>(null);
+  const requestSpeechBubbleEdit = useCallback(
+    (bubbleId?: ScheduleId) => {
+      const id = bubbleId ?? selectedBubbleIds[0];
+      if (id != null) setSpeechBubbleRequestEditId(id);
+    },
+    [selectedBubbleIds],
+  );
+  const stepSpeechBubbleSelection = useCallback(
+    (visibleRows: readonly VisibleRow[], direction: "prev" | "next") => {
+      const order = visibleSpeechBubbleOrder(bubbles, visibleRows);
+      const current = selectedBubbleIds[0] ?? null;
+      const next = stepVisibleSpeechBubbleSelection(order, current, direction);
+      if (next != null) setSelectedBubbleId(next);
+    },
+    [bubbles, selectedBubbleIds, setSelectedBubbleId],
+  );
 
   const createSpeechBubbleForRow = useCallback(
     (rowId: ScheduleId) => {
@@ -2597,6 +2622,12 @@ export function useSchedule(
     createSpeechBubbleForRow,
     speechBubbleAutoEditId,
     clearSpeechBubbleAutoEdit,
+    speechBubbleRequestEditId,
+    clearSpeechBubbleRequestEdit,
+    speechBubbleEditingId,
+    setSpeechBubbleEditingId,
+    requestSpeechBubbleEdit,
+    stepSpeechBubbleSelection,
     commitSpeechBubbleText,
     commitSpeechBubbleMove,
     commitSpeechBubbleWidth,

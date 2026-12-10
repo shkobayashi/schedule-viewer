@@ -18,6 +18,7 @@ import {
   matchGoToday,
   matchOpenSettings,
   matchRenameF2,
+  matchSpeechBubbleStepShortcut,
   matchToggleConfidence,
   matchToggleFilterPanel,
   matchToggleLineage,
@@ -76,6 +77,9 @@ export type AppKeyAction =
   | { type: "toggleLineage" }
   | { type: "toggleFilterPanel" }
   | { type: "toggleTaskConfidence" }
+  | { type: "editSpeechBubble" }
+  | { type: "selectSpeechBubblePrev" }
+  | { type: "selectSpeechBubbleNext" }
   | { type: "none" };
 
 export type AppKeyDecision = {
@@ -83,6 +87,15 @@ export type AppKeyDecision = {
   closeMenu: boolean;
   action: AppKeyAction;
 };
+
+function speechBubbleEditTarget(input: {
+  selectedBubbleId: ScheduleId | null;
+  hoveredBubbleId: ScheduleId | null;
+  speechBubbleTextEditing: boolean;
+}): ScheduleId | null {
+  if (input.speechBubbleTextEditing) return null;
+  return input.selectedBubbleId ?? input.hoveredBubbleId;
+}
 
 export function allowsDocumentUndo(input: {
   dialogOpen: boolean;
@@ -117,7 +130,12 @@ export function decideAppKey(input: {
   groupTaskCount: number;
   diffStripListFocused: boolean;
   filterPanelOpen: boolean;
+  selectedBubbleId: ScheduleId | null;
+  hoveredBubbleId?: ScheduleId | null;
+  speechBubbleTextEditing: boolean;
+  visibleSpeechBubbleCount: number;
 }): AppKeyDecision {
+  const hoveredBubbleId = input.hoveredBubbleId ?? null;
   const { event } = input;
   const targetFields = input.target ?? {
     tagName: "",
@@ -307,13 +325,51 @@ export function decideAppKey(input: {
     dialogOpen: input.dialogOpen,
     blocksEditKeys,
     selectedTaskCount: input.selectedTaskCount,
+    selectedBubbleCount: input.selectedBubbleId != null ? 1 : 0,
     commandPaletteOpen: input.commandPaletteOpen,
   };
+  const speechBubbleNavCtx = {
+    dialogOpen: input.dialogOpen,
+    blocksEditKeys,
+    filterPanelOpen: input.filterPanelOpen,
+    linkSourceId: input.linkSourceId,
+    speechBubbleTextEditing: input.speechBubbleTextEditing,
+    visibleSpeechBubbleCount: input.visibleSpeechBubbleCount,
+  };
+  const speechBubbleStep = matchSpeechBubbleStepShortcut(
+    event,
+    speechBubbleNavCtx,
+  );
+  if (speechBubbleStep != null) {
+    return {
+      preventDefault: true,
+      closeMenu: true,
+      action: {
+        type:
+          speechBubbleStep === "prev"
+            ? "selectSpeechBubblePrev"
+            : "selectSpeechBubbleNext",
+      },
+    };
+  }
   if (matchGoToday(event, navEditCtx)) {
     return {
       preventDefault: true,
       closeMenu: true,
       action: { type: "goToday" },
+    };
+  }
+  if (
+    event.key === "F2" &&
+    !input.dialogOpen &&
+    !blocksEditKeys &&
+    input.selectedBubbleId != null &&
+    !input.speechBubbleTextEditing
+  ) {
+    return {
+      preventDefault: true,
+      closeMenu: true,
+      action: { type: "editSpeechBubble" },
     };
   }
   if (matchRenameF2(event, navEditCtx)) {
@@ -501,6 +557,19 @@ export function decideAppKey(input: {
       if (input.linkSourceId != null) {
         return { preventDefault, closeMenu: true, action: { type: "none" } };
       }
+      if (
+        speechBubbleEditTarget({
+          selectedBubbleId: input.selectedBubbleId,
+          hoveredBubbleId,
+          speechBubbleTextEditing: input.speechBubbleTextEditing,
+        }) != null
+      ) {
+        return {
+          preventDefault,
+          closeMenu: true,
+          action: { type: "editSpeechBubble" },
+        };
+      }
       return {
         preventDefault,
         closeMenu: true,
@@ -520,6 +589,12 @@ export function decideAppKey(input: {
             kind: hovered.kind,
           },
         };
+      }
+      if (
+        input.selectedBubbleId != null &&
+        !input.speechBubbleTextEditing
+      ) {
+        return { preventDefault, closeMenu: true, action: { type: "none" } };
       }
       if (input.selectedTaskCount > 0) {
         return { preventDefault, closeMenu: true, action: { type: "deleteTask" } };

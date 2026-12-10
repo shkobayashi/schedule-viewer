@@ -45,6 +45,10 @@ type SidebarBubblesProps = {
   onAutoEditBubbleConsumed?: () => void;
   selectedBubbleId: ScheduleId | null;
   onSelectedBubbleIdChange: (bubbleId: ScheduleId | null) => void;
+  requestEditBubbleId?: ScheduleId | null;
+  onRequestEditBubbleConsumed?: () => void;
+  onEditingBubbleIdChange?: (bubbleId: ScheduleId | null) => void;
+  hoveredBubbleIdRef?: MutableRefObject<ScheduleId | null>;
   onWheel: (event: WheelEvent) => void;
   onTextEditingChange?: (editing: boolean) => void;
   onDraggingChange?: (dragging: boolean) => void;
@@ -94,6 +98,10 @@ export function SidebarBubbles({
   onAutoEditBubbleConsumed,
   selectedBubbleId,
   onSelectedBubbleIdChange,
+  requestEditBubbleId = null,
+  onRequestEditBubbleConsumed,
+  onEditingBubbleIdChange,
+  hoveredBubbleIdRef,
   onWheel,
   onTextEditingChange,
   onDraggingChange,
@@ -103,12 +111,20 @@ export function SidebarBubbles({
   const [editingBubbleId, setEditingBubbleId] = useState<ScheduleId | null>(
     null,
   );
+  useEffect(() => {
+    onEditingBubbleIdChange?.(editingBubbleId);
+  }, [editingBubbleId, onEditingBubbleIdChange]);
   const [draftText, setDraftText] = useState("");
   const escapeRestoreTextRef = useRef<string | null>(null);
   const editTextareaRef = useRef<HTMLTextAreaElement | null>(null);
   const [hoveredBubbleId, setHoveredBubbleId] = useState<ScheduleId | null>(
     null,
   );
+  useEffect(() => {
+    if (hoveredBubbleIdRef != null) {
+      hoveredBubbleIdRef.current = hoveredBubbleId;
+    }
+  }, [hoveredBubbleId, hoveredBubbleIdRef]);
   const dragRef = useRef<DragMode | null>(null);
   const [liveDxDy, setLiveDxDy] = useState<{
     id: ScheduleId;
@@ -513,11 +529,11 @@ export function SidebarBubbles({
       const bubble = list.find((item) => item.id === bubbleId);
       if (bubble == null) return;
       event.preventDefault();
-      event.stopPropagation();
+      event.stopImmediatePropagation();
       startEdit(bubble);
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
   }, [
     canEditDocument,
     editingBubbleId,
@@ -538,6 +554,25 @@ export function SidebarBubbles({
     canEditDocument,
     list,
     onAutoEditBubbleConsumed,
+    startEdit,
+  ]);
+
+  useEffect(() => {
+    if (requestEditBubbleId == null || !canEditDocument) return;
+    if (editingBubbleId != null) return;
+    const bubble = list.find((item) => item.id === requestEditBubbleId);
+    if (bubble == null) {
+      onRequestEditBubbleConsumed?.();
+      return;
+    }
+    startEdit(bubble);
+    onRequestEditBubbleConsumed?.();
+  }, [
+    canEditDocument,
+    editingBubbleId,
+    list,
+    onRequestEditBubbleConsumed,
+    requestEditBubbleId,
     startEdit,
   ]);
 

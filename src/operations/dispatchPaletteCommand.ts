@@ -51,6 +51,13 @@ export type PaletteCommandDispatchHandlers = FileMenuDispatchHandlers &
     onAddMilestone: () => void;
     onDuplicateTask: (taskId: string) => void;
     selectedTaskId: string | null;
+    onCreateSpeechBubbleForRow: (rowId: string) => void;
+    onEditSpeechBubble: () => void;
+    onDeleteSpeechBubble: () => void;
+    onSelectPreviousSpeechBubble: () => void;
+    onSelectNextSpeechBubble: () => void;
+    speechBubbleAddRowId: string | null;
+    selectedBubbleId: string | null;
   };
 
 export function dispatchSharedFileMenuAction(
@@ -241,6 +248,23 @@ export function dispatchPaletteCommandId(
       if (handlers.selectedTaskId != null) {
         handlers.onDuplicateTask(handlers.selectedTaskId);
       }
+      break;
+    case "addSpeechBubble":
+      if (handlers.speechBubbleAddRowId != null) {
+        handlers.onCreateSpeechBubbleForRow(handlers.speechBubbleAddRowId);
+      }
+      break;
+    case "editSpeechBubble":
+      handlers.onEditSpeechBubble();
+      break;
+    case "deleteSpeechBubble":
+      handlers.onDeleteSpeechBubble();
+      break;
+    case "selectPreviousSpeechBubble":
+      handlers.onSelectPreviousSpeechBubble();
+      break;
+    case "selectNextSpeechBubble":
+      handlers.onSelectNextSpeechBubble();
       break;
     case "checkForUpdates":
       handlers.onCheckForUpdates?.();

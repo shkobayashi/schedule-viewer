@@ -533,6 +533,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `baselineDiffsConnections.test.ts` | `classifies screen-only removal as 画面のみ` / `mergeBaselineConnections` の片側削除と両側追加 | SYNC-01, FILE-07 |
 | `baselineDiffsBubbles.test.ts` | `mergeBaselineBubbles` の両側削除・画面のみ追加・衝突 | SYNC-01, FILE-07 |
 | `bubbles.test.ts` | `migrateScheduleV8ToV9` / `validateBubbles`（参照切れ・重複 id・幅） | FILE-01, FILE-04 |
+| 同上 | `orders bubbles by visible rows then array order` | EDIT-24 |
+| 同上 | `stops at the ends when stepping selection` | EDIT-24 |
 | `bubbleScheduleDiff.test.ts` | `appendBubbleScheduleDiff` の追加・変更・削除 | FILE-07 |
 | `fileSaveFlow.dom.test.tsx` | `adding a bubble marks dirty and shows the collapsed diff handle` | FILE-07, EDIT-24 |
 | `diffNavigation.test.ts` | `reveals the earlier task for connection diff rows` | FILE-07 |
@@ -803,6 +805,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `layoutSidebarBubblePaint_scrollYMovesTopWithRow_notScrollX` | EDIT-24 |
 | 同上 | `layoutSidebarBubblePaint_returnsNullWhenRowCulled` | EDIT-24 |
 | `Sidebar.bubbles.dom.test.tsx` | `creates, edits, drags, undoes, deletes, and hides culled bubbles` | EDIT-24 |
+| 同上 | `hover alone does not edit; Delete while editing does not delete bubble` | EDIT-24 |
 | 同上 | `does not auto-select or open text editor after MCP addBubble` | MCP-01 |
 | 同上 | `reselects bubble after undo when replace_schedule added it with row order change` | MCP-01 |
 | 同上 | `reselects bubble after undo when two MCP addBubble ops ran at once` | MCP-01 |
@@ -1544,8 +1547,14 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `starts connection link mode from Ctrl+Alt+L` | EDIT-23 |
 | 同上 | `opens add, milestone, duplicate, and reorders within a group` | EDIT-07, EDIT-08, EDIT-14, EDIT-15 |
 | 同上 | `suppresses workflow shortcuts during a dialog or link mode outside fields` | EDIT-07, EDIT-08, EDIT-14, EDIT-15 |
+| 同上 | `edits a selected bubble with F2 and Enter instead of the task` | EDIT-24 |
+| 同上 | `edits a hovered-only bubble with Enter instead of focusing the task name` | EDIT-24 |
+| 同上 | `steps speech bubbles with Ctrl+Alt+arrow keys` | EDIT-24 |
 | `shortcuts.test.ts` | `matches add, milestone, duplicate, and reorder keys` | EDIT-07, EDIT-08, EDIT-14, EDIT-15 |
 | 同上 | `maps Ctrl+Alt+L for chart connection link unless a field or dialog has focus` | EDIT-23 |
+| 同上 | `renames with F2 for a single selection without a bubble selected` | EDIT-24 |
+| 同上 | `steps speech bubbles with Ctrl+Alt+Up and Down` | EDIT-24 |
+| 同上 | `lists speech bubble edit and step shortcuts under 編集` | EDIT-24 |
 | `commandPalette.test.ts` | `includes add connection command with shortcut hint via shortcuts module` | EDIT-23, NAV-07 |
 | 同上 | `disables add and duplicate commands in link mode without selection` | NAV-07 |
 | 同上 | `deletes the hovered link before the selected task` | EDIT-09, EDIT-12 |
@@ -1553,6 +1562,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `ignores undo and redo in a dialog or text field` | EDIT-10 |
 | 同上 | `opens the note for the selected task and swallows a no-op` | EDIT-06 |
 | 同上 | `steps display scale from a dialog, a field, or a repeat` | SET-01 |
+| 同上 | `enables speech bubble commands from task row and bubble selection` | EDIT-24 |
+| 同上 | `disables speech bubble add in link mode and enables edit when a bubble is selected` | EDIT-24 |
 | `saveFlight.test.ts` | `rejects a second save until the first releases the flight` | FILE-02, SYNC-02 |
 | 同上 | `does not start a save while the file operation is busy` | FILE-02 |
 | `recoveryApply.test.ts` | `accepts before checking the generation again and skips the screen update` | SYNC-03 |

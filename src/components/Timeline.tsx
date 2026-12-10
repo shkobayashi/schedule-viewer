@@ -165,6 +165,10 @@ type TimelineProps = {
   onSpeechBubbleAutoEditConsumed?: () => void;
   selectedBubbleId: ScheduleId | null;
   onSelectedBubbleIdChange: (bubbleId: ScheduleId | null) => void;
+  speechBubbleRequestEditId?: ScheduleId | null;
+  onSpeechBubbleRequestEditConsumed?: () => void;
+  onSpeechBubbleEditingIdChange?: (bubbleId: ScheduleId | null) => void;
+  hoveredBubbleIdRef?: React.MutableRefObject<ScheduleId | null>;
   onWheelBodyDom: (evt: WheelEvent) => void;
   onSpeechBubbleTextEditingChange?: (editing: boolean) => void;
   onSpeechBubbleDraggingChange?: (dragging: boolean) => void;
@@ -247,6 +251,10 @@ export function Timeline({
   onSpeechBubbleAutoEditConsumed,
   selectedBubbleId,
   onSelectedBubbleIdChange,
+  speechBubbleRequestEditId = null,
+  onSpeechBubbleRequestEditConsumed,
+  onSpeechBubbleEditingIdChange,
+  hoveredBubbleIdRef,
   onWheelBodyDom,
   onSpeechBubbleTextEditingChange,
   onSpeechBubbleDraggingChange,
@@ -797,6 +805,10 @@ export function Timeline({
           onAutoEditBubbleConsumed={onSpeechBubbleAutoEditConsumed}
           selectedBubbleId={selectedBubbleId}
           onSelectedBubbleIdChange={onSelectedBubbleIdChange}
+          requestEditBubbleId={speechBubbleRequestEditId}
+          onRequestEditBubbleConsumed={onSpeechBubbleRequestEditConsumed}
+          onEditingBubbleIdChange={onSpeechBubbleEditingIdChange}
+          hoveredBubbleIdRef={hoveredBubbleIdRef}
           onWheel={onWheelBodyDom}
           onTextEditingChange={onSpeechBubbleTextEditingChange}
           onDraggingChange={onSpeechBubbleDraggingChange}

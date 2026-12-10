@@ -4,7 +4,9 @@ import {
   collectDisappearingRowIdsForCategory,
   collectDisappearingRowIdsForOutlineBranch,
   removeBubblesForDeletedRows,
+  stepVisibleSpeechBubbleSelection,
   validateBubbles,
+  visibleSpeechBubbleOrder,
 } from "./bubbles";
 import { removeCategory } from "./tasks";
 import { removeOutlineBranch } from "./outlineCrud";
@@ -232,5 +234,43 @@ describe("removeBubblesForDeletedRows", () => {
     );
     expect(next).toHaveLength(1);
     expect(next?.[0]?.target.id).toBe(GROUP);
+  });
+});
+
+describe("visibleSpeechBubbleOrder", () => {
+  const B2 = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbc";
+  const rows = [
+    {
+      type: "task" as const,
+      task: taskDoc().categories[0]!.groups[0]!.tasks[0]!,
+      y: 0,
+    },
+    {
+      type: "task" as const,
+      task: {
+        ...taskDoc().categories[0]!.groups[0]!.tasks[0]!,
+        id: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+        name: "Beta",
+      },
+      y: 32,
+    },
+  ];
+
+  it("orders bubbles by visible rows then array order", () => {
+    const bubbles = [
+      bubble({ id: B2, target: { kind: "row", id: rows[1]!.task.id } }),
+      bubble(),
+    ];
+    expect(visibleSpeechBubbleOrder(bubbles, rows)).toEqual([BUBBLE, B2]);
+  });
+
+  it("stops at the ends when stepping selection", () => {
+    const order = visibleSpeechBubbleOrder(
+      [bubble(), bubble({ id: B2, target: { kind: "row", id: TASK } })],
+      rows.slice(0, 1),
+    );
+    expect(stepVisibleSpeechBubbleSelection(order, BUBBLE, "prev")).toBe(BUBBLE);
+    expect(stepVisibleSpeechBubbleSelection(order, B2, "next")).toBe(B2);
+    expect(stepVisibleSpeechBubbleSelection(order, BUBBLE, "next")).toBe(B2);
   });
 });

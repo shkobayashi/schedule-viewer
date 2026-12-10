@@ -892,6 +892,12 @@ export const SearchErrorKeysChrome = forwardRef<
           linkSourceId,
           linkKind: linkSourceId == null ? null : "predecessor",
           lineageActive: lineageTaskId != null,
+          selectedBubbleId: null,
+          speechBubbleTextEditing: false,
+          speechBubbleTargetRowId: null,
+          speechBubbleTargetRowKind: null,
+          visibleSpeechBubbleCount: 0,
+          filterPanelOpen: false,
         }}
         onClose={() => setPaletteOpen(false)}
         onRun={(target) => {
