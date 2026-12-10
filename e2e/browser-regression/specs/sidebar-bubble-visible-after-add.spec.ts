@@ -41,14 +41,14 @@ async function assertBubbleHitTestable(page: import("playwright/test").Page) {
     ) {
       return { ok: false, reason: "zero-box" };
     }
-    if (br.left < chartLeft - 2 || br.left > chartLeft + 2) {
+    if (br.left !== chartLeft) {
       return { ok: false, reason: `left-not-chart-edge-${br.left}-vs-${chartLeft}` };
     }
-    if (br.left < sidebarRight - 2) {
+    if (br.left < sidebarRight) {
       return { ok: false, reason: "left-of-sidebar-right" };
     }
-    const cx = br.left + Math.min(16, Math.max(8, br.width * 0.12));
-    const cy = br.top + br.height * 0.35;
+    const cx = br.left + br.width / 2;
+    const cy = br.top + br.height / 2;
     const top = document.elementFromPoint(cx, cy);
     const topIsBubble =
       top === bubbleEl || (top != null && bubbleEl.contains(top));
@@ -63,7 +63,7 @@ async function assertBubbleHitTestable(page: import("playwright/test").Page) {
       return { ok: false, reason: "resize-handle-missing" };
     }
     const hr = handle.getBoundingClientRect();
-    const hx = hr.left + Math.min(4, hr.width * 0.25);
+    const hx = hr.left + hr.width / 2;
     const hy = hr.top + hr.height / 2;
     const gripTop = document.elementFromPoint(hx, hy);
     const gripIsHandle =
