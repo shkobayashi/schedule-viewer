@@ -2,7 +2,11 @@ import {
   isSpeechBubblePaletteRowKind,
   type SpeechBubbleRowKindMcp,
 } from "./bubbles";
-import { lineagePaletteLabel, OPERATION_FORMAL } from "./operationLabels";
+import {
+  lineagePaletteLabel,
+  OPERATION_FORMAL,
+  toggleBubblesHiddenPaletteLabel,
+} from "./operationLabels";
 import { recentFileCommandPaletteLabel } from "./recentFiles";
 import {
   recentMenuCommandPalettePrefix,
@@ -55,6 +59,7 @@ export type CommandPaletteCommandId =
   | "setSpeechBubbleFontSizeLg"
   | "selectNextSpeechBubble"
   | "selectPreviousSpeechBubble"
+  | "toggleBubblesHidden"
   | "checkForUpdates";
 
 export type CommandPaletteItem =
@@ -95,6 +100,7 @@ export type CommandPaletteContext = {
   speechBubbleTargetRowId: string | null;
   speechBubbleTargetRowKind: SpeechBubbleRowKindMcp | null;
   visibleSpeechBubbleCount: number;
+  bubblesHidden: boolean;
   filterPanelOpen: boolean;
 };
 
@@ -383,6 +389,12 @@ const BASE_ITEMS: CommandPaletteTemplate[] = [
       !ctx.filterPanelOpen &&
       !ctx.speechBubbleTextEditing &&
       ctx.visibleSpeechBubbleCount > 0,
+  },
+  {
+    id: "toggleBubblesHidden",
+    label: (ctx) => toggleBubblesHiddenPaletteLabel(ctx.bubblesHidden),
+    keywords: "bubble 吹き出し 表示 隠す hidden",
+    enabled: (ctx) => ctx.linkSourceId == null,
   },
 ];
 

@@ -80,6 +80,7 @@ function renderBubbles(
   collapsedBubbleIds?: ReadonlySet<string>,
   extra?: ReactNode,
   uiScale = 1,
+  bubblesHidden = false,
 ) {
   return render(
     <>
@@ -103,6 +104,7 @@ function renderBubbles(
         onWheel={vi.fn()}
         collapsedBubbleIds={collapsedBubbleIds}
         onToggleSpeechBubbleCollapsed={() => undefined}
+        bubblesHidden={bubblesHidden}
       />
       {extra}
     </>,
@@ -146,6 +148,52 @@ describe("SidebarBubbles chrome", () => {
     ) as HTMLTextAreaElement;
     expect(textarea.style.backgroundColor).toBe("rgb(170, 187, 204)");
     expect(textarea.style.color).toBe("rgb(17, 34, 51)");
+  });
+
+  it("speechBubbleChrome_drawsNothingWhenBubblesHidden", () => {
+    renderBubbles([styledBubble], undefined, undefined, 1, true);
+    expect(document.querySelector(".sidebar-bubble")).toBeNull();
+    expect(document.querySelector(".sidebar-bubbles-tails")).toBeNull();
+  });
+
+  it("speechBubbleChrome_showsSavedCollapseAfterBubblesShownAgain", () => {
+    const { rerender } = renderBubbles(
+      [styledBubble],
+      new Set([BUBBLE_A]),
+      undefined,
+      1,
+      true,
+    );
+    expect(document.querySelector(".sidebar-bubble-collapsed-marker")).toBeNull();
+    rerender(
+      <>
+        <SidebarBubbles
+          bubbles={[styledBubble]}
+          rows={rows}
+          scrollY={0}
+          viewportHeight={200}
+          rowHeight={24}
+          sticky={{ hiddenIndexes: [], draws: [], clipTop: 0 }}
+          sidebarWidth={200}
+          uiScale={1}
+          canEditDocument
+          onCommitBubbleText={() => undefined}
+          onCommitBubbleMove={() => undefined}
+          onCommitBubbleWidth={() => undefined}
+          onDeleteBubble={() => undefined}
+          onBubbleContextMenu={() => undefined}
+          selectedBubbleId={BUBBLE_A}
+          onSelectedBubbleIdChange={() => undefined}
+          onWheel={vi.fn()}
+          collapsedBubbleIds={new Set([BUBBLE_A])}
+          onToggleSpeechBubbleCollapsed={() => undefined}
+          bubblesHidden={false}
+        />
+      </>,
+    );
+    expect(
+      document.querySelector(".sidebar-bubble-collapsed-marker"),
+    ).not.toBeNull();
   });
 
   it("speechBubbleChrome_collapsedMarkerUsesFillAndTextColor", () => {
@@ -203,7 +251,7 @@ describe("SidebarBubbles chrome", () => {
       fontSize: "lg",
       text: "拡大",
     };
-    renderBubbles([large], undefined, undefined, 2);
+    renderBubbles([large], undefined, undefined, 2, false);
     const body = document.querySelector(".sidebar-bubble-body") as HTMLElement;
     expect(body.style.fontSize).toBe("calc(32px)");
   });

@@ -86,7 +86,9 @@ export type UseMcpActionExecutorInput = {
     hiddenMilestoneIds?: ScheduleId[];
     collapsed?: ReadonlySet<string>;
     collapsedBubbleIds?: ScheduleId[];
+    bubblesHidden?: boolean;
   }) => void;
+  clearSpeechBubbleSelection?: () => void;
   applyMcpSetViewLineage: (lineage: McpSetViewLineagePatch) => void;
   clearExplanationOnSetView: () => void;
   runExplainViewAction: (
@@ -165,6 +167,15 @@ export function useMcpActionExecutor(
           input.applyPartialFilterViewState({
             collapsedBubbleIds: patch.collapsedBubbleIds,
           });
+        }
+        if (patch.bubblesHidden !== undefined) {
+          input.clearExplanationOnSetView();
+          input.applyPartialFilterViewState({
+            bubblesHidden: patch.bubblesHidden,
+          });
+          if (patch.bubblesHidden) {
+            input.clearSpeechBubbleSelection?.();
+          }
         }
         input.applySetViewPreferences(patch);
         input.applySetViewTimeline(patch);

@@ -198,6 +198,8 @@ pub struct WindowViewState {
     pub collapsed_group_ids: Vec<String>,
     #[serde(rename = "collapsedBubbleIds", default)]
     pub collapsed_bubble_ids: Vec<String>,
+    #[serde(rename = "bubblesHidden", default)]
+    pub bubbles_hidden: bool,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
@@ -810,6 +812,10 @@ fn view_from_legacy_filter_file(schedule_path: &str, text: &str) -> Option<Windo
         collapsed_category_ids: read_ids("collapsedCategoryIds"),
         collapsed_group_ids: read_ids("collapsedGroupIds"),
         collapsed_bubble_ids: read_ids("collapsedBubbleIds"),
+        bubbles_hidden: data
+            .get("bubblesHidden")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false),
     })
 }
 
@@ -1801,6 +1807,7 @@ pub fn view_state_to_filter_persistence_json(
         "collapsedCategoryIds": view.collapsed_category_ids,
         "collapsedGroupIds": view.collapsed_group_ids,
         "collapsedBubbleIds": view.collapsed_bubble_ids,
+        "bubblesHidden": view.bubbles_hidden,
     }))
     .unwrap_or_else(|_| "{}".to_string())
 }
@@ -1859,6 +1866,10 @@ pub fn write_filter_for_window_label(
         collapsed_category_ids: read_ids("collapsedCategoryIds"),
         collapsed_group_ids: read_ids("collapsedGroupIds"),
         collapsed_bubble_ids: read_ids("collapsedBubbleIds"),
+        bubbles_hidden: value
+            .get("bubblesHidden")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false),
     };
     update_open_windows_file(app_data, |file| {
         let entry = file
@@ -2858,6 +2869,7 @@ mod tests {
             collapsed_category_ids: vec![],
             collapsed_group_ids: vec![],
             collapsed_bubble_ids: vec![],
+            bubbles_hidden: false,
         };
         let view_b = WindowViewState {
             filters: serde_json::json!({"assignee": "bob"}),
@@ -2867,6 +2879,7 @@ mod tests {
             collapsed_category_ids: vec![],
             collapsed_group_ids: vec![],
             collapsed_bubble_ids: vec![],
+            bubbles_hidden: false,
         };
         let app_data = std::env::temp_dir().join(format!(
             "schedule-viewer-startup-dup-{}",
@@ -3959,6 +3972,7 @@ mod tests {
             collapsed_category_ids: vec![],
             collapsed_group_ids: vec![],
             collapsed_bubble_ids: vec![],
+            bubbles_hidden: false,
         }));
         write_open_windows(&app_data, &file).expect("write initial");
         let custom = r#"{"version":2,"path":"/tmp/plan.json","filters":{"assignee":"bob"},"searchField":"name","hiddenMilestoneGroupIds":[],"hiddenMilestoneIds":[],"collapsedCategoryIds":[],"collapsedGroupIds":[]}"#;
@@ -3985,6 +3999,7 @@ mod tests {
             collapsed_category_ids: vec!["c1".to_string()],
             collapsed_group_ids: vec![],
             collapsed_bubble_ids: vec![],
+            bubbles_hidden: false,
         };
         let mut front = OpenWindowEntry {
             label: "main".to_string(),
@@ -4058,6 +4073,7 @@ mod tests {
                     collapsed_category_ids: vec!["c1".to_string()],
                     collapsed_group_ids: vec![],
                     collapsed_bubble_ids: vec![],
+            bubbles_hidden: false,
                 })),
                 px_per_day: None,
                 scroll_x: None,
@@ -4109,6 +4125,7 @@ mod tests {
             collapsed_category_ids: vec!["c1".to_string()],
             collapsed_group_ids: vec![],
             collapsed_bubble_ids: vec![],
+            bubbles_hidden: false,
         };
         let mut main = OpenWindowEntry::shell(
             "main".to_string(),
@@ -4224,6 +4241,7 @@ mod tests {
             collapsed_category_ids: vec![],
             collapsed_group_ids: vec![],
             collapsed_bubble_ids: vec![],
+            bubbles_hidden: false,
         }));
         main.px_per_day = Some(30.0);
         write_open_windows(
@@ -4268,6 +4286,7 @@ mod tests {
             collapsed_category_ids: vec![],
             collapsed_group_ids: vec![],
             collapsed_bubble_ids: vec![],
+            bubbles_hidden: false,
         }));
         let mut second = OpenWindowEntry::shell(
             "schedule-2".to_string(),
@@ -4283,6 +4302,7 @@ mod tests {
             collapsed_category_ids: vec![],
             collapsed_group_ids: vec![],
             collapsed_bubble_ids: vec![],
+            bubbles_hidden: false,
         }));
         write_open_windows(
             &app_data,
@@ -4550,6 +4570,7 @@ mod tests {
             collapsed_category_ids: vec![],
             collapsed_group_ids: vec![],
             collapsed_bubble_ids: vec![],
+            bubbles_hidden: false,
         }));
         write_open_windows(
             &app_data,

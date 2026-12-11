@@ -548,6 +548,7 @@ export type BuildExplanationOverlayGeometryInput = {
   stickyDraws?: readonly StickyDraw[];
   bubbleMeasuredHeights?: ReadonlyMap<ScheduleId, number>;
   collapsedBubbleIds?: ReadonlySet<ScheduleId>;
+  bubblesHidden?: boolean;
 };
 
 function explanationBalloonMaxWidth(displayScale: number): number {
@@ -720,6 +721,7 @@ export function buildExplanationOverlayGeometry(
     const color = mark.color;
 
     if (mark.bubbleId != null) {
+      if (input.bubblesHidden) continue;
       const bubble = (input.bubbles ?? []).find(
         (item) => item.id === mark.bubbleId,
       );
@@ -1340,9 +1342,11 @@ export function explanationMarkVisibleInViewport(input: {
   displayScale?: number;
   bubbleMeasuredHeights?: ReadonlyMap<ScheduleId, number>;
   collapsedBubbleIds?: ReadonlySet<ScheduleId>;
+  bubblesHidden?: boolean;
 }): boolean {
   const { mark } = input;
   if (mark.bubbleId != null) {
+    if (input.bubblesHidden) return false;
     const bubble = (input.bubbles ?? []).find(
       (item) => item.id === mark.bubbleId,
     );

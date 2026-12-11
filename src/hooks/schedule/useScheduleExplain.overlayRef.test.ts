@@ -91,6 +91,7 @@ describe("useScheduleExplain overlay ref for MCP read tools", () => {
       effectiveUiScale: 1,
       rowDensity: "comfortable" as const,
       showLightningLine: true,
+      bubblesHidden: false,
       sidebarColumns: DEFAULT_SIDEBAR_COLUMNS,
       colorSchemePreference: "system" as const,
       resolvedColorScheme: "light" as const,

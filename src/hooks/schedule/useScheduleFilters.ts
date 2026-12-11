@@ -73,6 +73,7 @@ export type UseScheduleFiltersParams = {
   setTaskSelection: Dispatch<
     SetStateAction<import("../../model/taskSelection").TaskSelectionState>
   >;
+  clearSpeechBubbleSelection: () => void;
 };
 
 export function useScheduleFilters({
@@ -91,6 +92,7 @@ export function useScheduleFilters({
   explanationView,
   clearExplanationOnHumanViewChange,
   setTaskSelection,
+  clearSpeechBubbleSelection,
 }: UseScheduleFiltersParams) {
   const [filters, setFilters] = useState<ScheduleFilters>(
     () => defaultScheduleFilterViewState().filters,
@@ -108,6 +110,7 @@ export function useScheduleFilters({
   const [collapsedBubbleIds, setCollapsedBubbleIds] = useState<ScheduleId[]>(
     [],
   );
+  const [bubblesHidden, setBubblesHidden] = useState(false);
   const collapsedBubbleIdSet = useMemo(
     () => new Set(collapsedBubbleIds),
     [collapsedBubbleIds],
@@ -332,6 +335,7 @@ export function useScheduleFilters({
       return next;
     });
     setCollapsedBubbleIds([...state.collapsedBubbleIds]);
+    setBubblesHidden(state.bubblesHidden);
   }, []);
 
   const applyPartialFilterViewState = useCallback(
@@ -342,6 +346,7 @@ export function useScheduleFilters({
       hiddenMilestoneIds?: ScheduleId[];
       collapsed?: ReadonlySet<string>;
       collapsedBubbleIds?: ScheduleId[];
+      bubblesHidden?: boolean;
     }) => {
       if (update.filters !== undefined) {
         setFilters({
@@ -366,6 +371,9 @@ export function useScheduleFilters({
       if (update.collapsedBubbleIds !== undefined) {
         setCollapsedBubbleIds([...update.collapsedBubbleIds]);
       }
+      if (update.bubblesHidden !== undefined) {
+        setBubblesHidden(update.bubblesHidden);
+      }
     },
     [],
   );
@@ -381,8 +389,10 @@ export function useScheduleFilters({
       collapsedCategoryIds,
       collapsedGroupIds,
       collapsedBubbleIds: [...collapsedBubbleIds].sort(),
+      bubblesHidden,
     };
   }, [
+    bubblesHidden,
     collapsed,
     collapsedBubbleIds,
     filters,
@@ -496,6 +506,25 @@ export function useScheduleFilters({
     [clearExplanationOnHumanViewChange],
   );
 
+  const hideSpeechBubbles = useCallback(() => {
+    clearExplanationOnHumanViewChange();
+    setBubblesHidden(true);
+    clearSpeechBubbleSelection();
+  }, [clearExplanationOnHumanViewChange, clearSpeechBubbleSelection]);
+
+  const showSpeechBubbles = useCallback(() => {
+    clearExplanationOnHumanViewChange();
+    setBubblesHidden(false);
+  }, [clearExplanationOnHumanViewChange]);
+
+  const toggleSpeechBubblesHidden = useCallback(() => {
+    if (bubblesHidden) {
+      showSpeechBubbles();
+      return;
+    }
+    hideSpeechBubbles();
+  }, [bubblesHidden, hideSpeechBubbles, showSpeechBubbles]);
+
   return {
     filters,
     setFilters,
@@ -539,5 +568,9 @@ export function useScheduleFilters({
     showAllMilestoneMarks,
     showOnlyMilestoneMark,
     setSearchFieldFromUi,
+    bubblesHidden,
+    hideSpeechBubbles,
+    showSpeechBubbles,
+    toggleSpeechBubblesHidden,
   };
 }

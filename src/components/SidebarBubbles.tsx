@@ -63,6 +63,7 @@ type SidebarBubblesProps = {
   onBubbleHeightMeasured?: (bubbleId: ScheduleId, height: number) => void;
   collapsedBubbleIds?: ReadonlySet<ScheduleId>;
   onToggleSpeechBubbleCollapsed?: (bubbleId: ScheduleId) => void;
+  bubblesHidden?: boolean;
 };
 
 type DragMode =
@@ -119,6 +120,7 @@ export function SidebarBubbles({
   onBubbleHeightMeasured,
   collapsedBubbleIds = new Set(),
   onToggleSpeechBubbleCollapsed,
+  bubblesHidden = false,
 }: SidebarBubblesProps) {
   const [editingBubbleId, setEditingBubbleId] = useState<ScheduleId | null>(
     null,
@@ -653,7 +655,7 @@ export function SidebarBubbles({
     onToggleSpeechBubbleCollapsed?.(bubbleId);
   };
 
-  if (list.length === 0) return null;
+  if (bubblesHidden || list.length === 0) return null;
 
   return (
     <div

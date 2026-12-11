@@ -1261,6 +1261,30 @@ describe("current_schedule JSON shape", () => {
     );
     expect(json).not.toHaveProperty("fields");
   });
+
+  it("current_schedule_rootOmitsBubblesHidden", () => {
+    const json = JSON.parse(
+      documentToJsonString({
+        schemaVersion: SCHEDULE_SCHEMA_VERSION,
+        title: "t",
+        milestoneGroups: [],
+        milestones: [],
+        categories: [],
+        bubbles: [
+          {
+            id: "b1000001-0000-4000-8000-000000000001",
+            target: { kind: "row", id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+            anchor: "e",
+            dx: 0,
+            dy: 0,
+            width: 80,
+            text: "memo",
+          },
+        ],
+      }),
+    );
+    expect(json).not.toHaveProperty("bubblesHidden");
+  });
 });
 
 describe("buildScreenContextPayload", () => {
@@ -1525,6 +1549,19 @@ describe("view in MCP read payloads", () => {
     expect(view.rowDensity).toBe("compact");
   });
 
+  it("view_reportsBubblesHidden", () => {
+    const hidden = buildMcpViewForReadTools({
+      ...defaultMcpViewForReadToolsInput([]),
+      bubblesHidden: true,
+    });
+    expect(hidden.bubblesHidden).toBe(true);
+    const shown = buildMcpViewForReadTools({
+      ...defaultMcpViewForReadToolsInput([]),
+      bubblesHidden: false,
+    });
+    expect(shown.bubblesHidden).toBe(false);
+  });
+
   it("sets lightning to false when the line is off", () => {
     const view = buildMcpViewForReadTools({
       ...defaultMcpViewForReadToolsInput([]),
@@ -1695,6 +1732,7 @@ describe("view in MCP read payloads", () => {
     });
     expect(Object.keys(payload.view).sort()).toEqual(
       [
+        "bubblesHidden",
         "calendar",
         "collapsed",
         "colorScheme",

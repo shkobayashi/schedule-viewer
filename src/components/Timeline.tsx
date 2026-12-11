@@ -180,6 +180,7 @@ type TimelineProps = {
   >;
   collapsedBubbleIds?: ReadonlySet<ScheduleId>;
   onToggleSpeechBubbleCollapsed?: (bubbleId: ScheduleId) => void;
+  bubblesHidden?: boolean;
 };
 
 export function Timeline({
@@ -269,6 +270,7 @@ export function Timeline({
   bubbleMeasuredHeightsRef,
   collapsedBubbleIds = new Set(),
   onToggleSpeechBubbleCollapsed,
+  bubblesHidden = false,
 }: TimelineProps) {
   const linkMode = linkSourceId != null;
   const chart = useMemo(
@@ -571,6 +573,7 @@ export function Timeline({
     sticky,
     bubbleMeasuredHeights,
     collapsedBubbleIds,
+    bubblesHidden,
   });
 
 
@@ -850,6 +853,7 @@ export function Timeline({
           onBubbleHeightMeasured={onBubbleHeightMeasured}
           collapsedBubbleIds={collapsedBubbleIds}
           onToggleSpeechBubbleCollapsed={onToggleSpeechBubbleCollapsed}
+          bubblesHidden={bubblesHidden}
         />
         <TimelineBodyExplanationBalloons
           active={explanationActive}

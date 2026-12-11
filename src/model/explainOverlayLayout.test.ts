@@ -909,4 +909,40 @@ describe("buildExplanationOverlayGeometry bubble marks", () => {
     expect(frame.height).toBe(18 * scale);
     expect(frame.left).toBe(paint!.anchorPoint.x);
   });
+
+  it("buildExplanationOverlayGeometry_omitsBubbleMarkWhenBubblesHidden", () => {
+    const rows = [taskRow("t1", 0)];
+    const bubble = {
+      id: bubbleId,
+      target: { kind: "row" as const, id: "t1" },
+      text: "短い",
+      anchor: "e" as const,
+      dx: 12,
+      dy: -40,
+      width: 160,
+    };
+    const geo = buildExplanationOverlayGeometry({
+      marks: [{ bubbleId, kind: "change", label: "x" }],
+      visibleRows: rows,
+      dateToX,
+      pxPerDay,
+      scrollY: 0,
+      rowHeight: 48,
+      barHeight: 28,
+      bodyHeight: 400,
+      headerHeight: 60,
+      timelineWidth: 800,
+      liveAnchors: new Map(),
+      milestones: [],
+      milestoneCenterYById: new Map(),
+      milestoneDiamondSize: 11,
+      bubbles: [bubble],
+      sidebarWidth: 220,
+      stickyHiddenIndexes: [],
+      stickyDraws: [],
+      displayScale: 1,
+      bubblesHidden: true,
+    });
+    expect(geo.bodyBubbleFrames).toHaveLength(0);
+  });
 });

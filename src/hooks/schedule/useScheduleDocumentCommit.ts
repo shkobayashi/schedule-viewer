@@ -76,6 +76,7 @@ export type ScheduleDocumentCommitBridge = {
   setReorderPreview: (value: unknown) => void;
   pruneUiForDocument: (snapshot: DocumentSnapshot) => void;
   skipBubbleAutoSelectIdsRef: MutableRefObject<ReadonlySet<ScheduleId>>;
+  applyPartialFilterViewState: (update: { bubblesHidden?: boolean }) => void;
   clearExplanationSession: () => void;
   explanationViewRef: MutableRefObject<ExplanationViewState | null>;
   explanationOverlayRef: MutableRefObject<ExplanationOverlayState | null>;
@@ -244,6 +245,7 @@ export function useScheduleDocumentCommit({
         const skip = new Set(bridge.skipBubbleAutoSelectIdsRef.current);
         for (const id of addedBubbleIds) skip.add(id);
         bridge.skipBubbleAutoSelectIdsRef.current = skip;
+        bridge.applyPartialFilterViewState({ bubblesHidden: false });
       }
       documentRef.current = pushed.applied;
       bridge.setTitle(pushed.applied.title);

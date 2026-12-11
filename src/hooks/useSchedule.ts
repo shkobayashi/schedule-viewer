@@ -444,6 +444,10 @@ export function useSchedule(
     showAllMilestoneMarks,
     showOnlyMilestoneMark,
     setSearchFieldFromUi,
+    bubblesHidden,
+    hideSpeechBubbles,
+    showSpeechBubbles,
+    toggleSpeechBubblesHidden,
   } = useScheduleFilters({
     title,
     categories,
@@ -460,6 +464,7 @@ export function useSchedule(
     explanationView,
     clearExplanationOnHumanViewChange,
     setTaskSelection,
+    clearSpeechBubbleSelection: () => setSelectedBubbleId(null),
   });
 
   displayedCollapsedRef.current = displayedCollapsed;
@@ -602,6 +607,7 @@ export function useSchedule(
     setReorderPreview,
     pruneUiForDocument,
     skipBubbleAutoSelectIdsRef,
+    applyPartialFilterViewState,
     clearExplanationSession,
     explanationViewRef,
     explanationOverlayRef,
@@ -2313,9 +2319,12 @@ export function useSchedule(
         const list = speechBubblesOrEmpty(doc.bubbles);
         return { ...doc, bubbles: [...list, bubble] };
       });
-      if (createdId != null) setSpeechBubbleAutoEditId(createdId);
+      if (createdId != null) {
+        applyPartialFilterViewState({ bubblesHidden: false });
+        setSpeechBubbleAutoEditId(createdId);
+      }
     },
-    [commitDocument],
+    [applyPartialFilterViewState, commitDocument],
   );
 
   const commitSpeechBubbleText = useCallback(
@@ -2590,6 +2599,10 @@ export function useSchedule(
     toggleSpeechBubbleCollapsed,
     expandSpeechBubble,
     replaceCollapsedBubbleIds,
+    bubblesHidden,
+    hideSpeechBubbles,
+    showSpeechBubbles,
+    toggleSpeechBubblesHidden,
     knownMemberIds,
     updateFilters,
     patchFieldFilter,

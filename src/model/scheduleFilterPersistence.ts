@@ -44,6 +44,7 @@ export type ScheduleFilterViewState = {
   collapsedCategoryIds: ScheduleId[];
   collapsedGroupIds: ScheduleId[];
   collapsedBubbleIds: ScheduleId[];
+  bubblesHidden: boolean;
 };
 
 export type ScheduleFilterPersistenceFile = {
@@ -56,6 +57,7 @@ export type ScheduleFilterPersistenceFile = {
   collapsedCategoryIds: ScheduleId[];
   collapsedGroupIds: ScheduleId[];
   collapsedBubbleIds: ScheduleId[];
+  bubblesHidden: boolean;
 };
 
 export type ParsedScheduleFilterPersistence =
@@ -190,6 +192,13 @@ export function parseScheduleFilterPersistence(
   if (collapsedBubbleIds == null) {
     return { ok: false };
   }
+  let bubblesHidden = false;
+  if (record.bubblesHidden !== undefined) {
+    if (record.bubblesHidden !== true && record.bubblesHidden !== false) {
+      return { ok: false };
+    }
+    bubblesHidden = record.bubblesHidden;
+  }
   const filtersWithFields =
     version === 1
       ? { ...filters, fieldFilters: emptyFieldFiltersState() }
@@ -207,6 +216,7 @@ export function parseScheduleFilterPersistence(
       collapsedCategoryIds,
       collapsedGroupIds,
       collapsedBubbleIds,
+      bubblesHidden,
     },
   };
 }
@@ -221,6 +231,7 @@ export function isDefaultScheduleFilterViewState(
   if (state.collapsedCategoryIds.length > 0) return false;
   if (state.collapsedGroupIds.length > 0) return false;
   if (state.collapsedBubbleIds.length > 0) return false;
+  if (state.bubblesHidden) return false;
   return true;
 }
 
@@ -254,6 +265,7 @@ export function serializeScheduleFilterPersistence(
     collapsedCategoryIds: sortedIds(state.collapsedCategoryIds),
     collapsedGroupIds: sortedIds(state.collapsedGroupIds),
     collapsedBubbleIds: sortedIds(state.collapsedBubbleIds),
+    bubblesHidden: state.bubblesHidden,
   };
   return JSON.stringify(file);
 }
@@ -267,6 +279,7 @@ export function defaultScheduleFilterViewState(): ScheduleFilterViewState {
     collapsedCategoryIds: [],
     collapsedGroupIds: [],
     collapsedBubbleIds: [],
+    bubblesHidden: false,
   };
 }
 
@@ -383,6 +396,7 @@ export function pruneScheduleFilterViewState(
     collapsedCategoryIds,
     collapsedGroupIds,
     collapsedBubbleIds,
+    bubblesHidden: state.bubblesHidden,
   };
 }
 
@@ -453,5 +467,6 @@ export function viewStateFromPersistence(
     collapsedCategoryIds: [...data.collapsedCategoryIds],
     collapsedGroupIds: [...data.collapsedGroupIds],
     collapsedBubbleIds: [...(data.collapsedBubbleIds ?? [])],
+    bubblesHidden: data.bubblesHidden ?? false,
   };
 }
