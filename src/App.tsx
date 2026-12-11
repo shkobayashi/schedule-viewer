@@ -5039,6 +5039,7 @@ function App() {
       startConnectionLink,
       createSpeechBubbleForRow: schedule.createSpeechBubbleForRow,
       deleteSpeechBubble: schedule.deleteSpeechBubble,
+      commitSpeechBubbleStyle: schedule.commitSpeechBubbleStyle,
     }),
     [
       setMilestoneMarkVisible,
@@ -5065,6 +5066,7 @@ function App() {
       startConnectionLink,
       schedule.createSpeechBubbleForRow,
       schedule.deleteSpeechBubble,
+      schedule.commitSpeechBubbleStyle,
     ],
   );
 
@@ -5083,6 +5085,9 @@ function App() {
       lineageTaskId: lineageTask?.id,
       commandKey: usesCommandKey(navigator.platform || navigator.userAgent),
       canDeleteOutlineBranch,
+      bubbles: schedule.bubbles,
+      speechBubbleTextEditing: schedule.speechBubbleEditingId != null,
+      colorScheme: resolvedColorScheme,
       handlers: contextMenuItemHandlers,
     });
   }, [
@@ -5092,6 +5097,9 @@ function App() {
     hierarchyLayout.aligned,
     hiddenMilestoneIdSet,
     levels,
+    resolvedColorScheme,
+    schedule.bubbles,
+    schedule.speechBubbleEditingId,
     lineageTask?.id,
     milestones,
     outline,

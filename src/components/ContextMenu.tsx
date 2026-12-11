@@ -91,6 +91,22 @@ export function ContextMenu({ x, y, items, onClose }: ContextMenuProps) {
       {items.map((item) =>
         item.type === "separator" ? (
           <div key={item.id} className="context-menu-sep" role="separator" />
+        ) : item.type === "color" ? (
+          <label
+            key={item.id}
+            className="context-menu-color"
+            data-menu-item-host="true"
+          >
+            <span className="context-menu-color-label">{item.label}</span>
+            <input
+              type="color"
+              value={item.value}
+              aria-label={item.label}
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={(event) => event.stopPropagation()}
+              onChange={(event) => item.onChange(event.target.value)}
+            />
+          </label>
         ) : (
           <button
             key={item.id}
