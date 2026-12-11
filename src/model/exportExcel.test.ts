@@ -831,20 +831,88 @@ describe("exportExcel", () => {
   });
 
   it("buildExcelExportPayload_bubbleIsRoundedRectAtSavedOffset", () => {
-    const bubble = excelBubble();
+    const base = baseInput();
+    const fontBubble = (
+      fontSize: SpeechBubble["fontSize"],
+      bold?: true,
+    ): SpeechBubble => ({
+      ...excelBubble(),
+      id: `bubble-font-${fontSize ?? "md"}-${bold === true ? "b" : "n"}`,
+      fontSize,
+      bold,
+    });
+
+    const bubbles = [
+      fontBubble("sm"),
+      fontBubble(undefined),
+      fontBubble("lg"),
+      fontBubble("lg", true),
+    ];
+    const payload = buildExcelExportPayload({
+      ...base,
+      bubbles,
+    });
+    expect(payload.speechBubbleShapes).toHaveLength(4);
+    expect(
+      payload.speechBubbleShapes.filter((shape) => shape.fontSizePt === 9),
+    ).toHaveLength(1);
+    expect(
+      payload.speechBubbleShapes.filter(
+        (shape) => shape.fontSizePt === 11 && !shape.bold,
+      ),
+    ).toHaveLength(1);
+    expect(
+      payload.speechBubbleShapes.filter(
+        (shape) => shape.fontSizePt === 14 && !shape.bold,
+      ),
+    ).toHaveLength(1);
+    expect(
+      payload.speechBubbleShapes.filter(
+        (shape) => shape.fontSizePt === 14 && shape.bold,
+      ),
+    ).toHaveLength(1);
+    const sample = payload.speechBubbleShapes[0]!;
+    expect(sample.text).toBe("Excel メモ");
+    expect(sample.xOffsetPx).toBe(20);
+    expect(sample.widthPx).toBe(100);
+    expect(sample.fillRgb).toBe("ddeeff");
+
+    const collapsedPayload = buildExcelExportPayload({
+      ...base,
+      bubbles: [excelBubble()],
+      collapsedBubbleIds: new Set([excelBubble().id]),
+    });
+    const collapsed = collapsedPayload.speechBubbleShapes[0]!;
+    expect(collapsed.text).toBe("+");
+    expect(collapsed.fontSizePt).toBe(11);
+    expect(collapsed.bold).toBe(false);
+    expect(collapsed.collapsedMarker).toBe(true);
+    expect(collapsedPayload.speechBubbleLeaders).toHaveLength(0);
+
+    const expanded = buildExcelExportPayload({
+      ...base,
+      bubbles: [excelBubble()],
+    });
+    expect(expanded.speechBubbleLeaders).toHaveLength(1);
+    expect(expanded.speechBubbleLeaders[0]?.fromXOffsetPx).toBe(0);
+  });
+
+  it("buildExcelExportPayload_exportsBubbleWithNegativeDy", () => {
+    const bubble: SpeechBubble = {
+      ...excelBubble(),
+      dy: -40,
+      dx: 12,
+      width: 160,
+      bold: undefined,
+      fontSize: undefined,
+    };
     const payload = buildExcelExportPayload({
       ...baseInput(),
       bubbles: [bubble],
     });
     expect(payload.speechBubbleShapes).toHaveLength(1);
-    const shape = payload.speechBubbleShapes[0]!;
-    expect(shape.text).toBe("Excel メモ");
-    expect(shape.xOffsetPx).toBe(20);
-    expect(shape.yOffsetPx).toBeGreaterThanOrEqual(0);
-    expect(shape.widthPx).toBe(100);
-    expect(shape.fillRgb).toBe("ddeeff");
+    expect(payload.speechBubbleShapes[0]!.yOffsetPx).toBeLessThan(0);
     expect(payload.speechBubbleLeaders).toHaveLength(1);
-    expect(payload.speechBubbleLeaders[0]?.fromXOffsetPx).toBe(0);
   });
 
   it("counts connection labels toward the drawing limit", () => {

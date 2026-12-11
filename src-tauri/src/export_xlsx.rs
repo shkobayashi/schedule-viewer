@@ -71,13 +71,13 @@ pub struct ExcelExportTodayLine {
     pub stroke_rgb: String,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ExcelExportSpeechBubbleShape {
     pub row: u32,
     pub anchor_col: u32,
     pub x_offset_px: u32,
-    pub y_offset_px: u32,
+    pub y_offset_px: i32,
     pub width_px: u32,
     pub height_px: u32,
     pub fill_rgb: String,
@@ -95,11 +95,11 @@ pub struct ExcelExportSpeechBubbleLeader {
     pub from_row: u32,
     pub from_anchor_col: u32,
     pub from_x_offset_px: u32,
-    pub from_y_offset_px: u32,
+    pub from_y_offset_px: i32,
     pub to_row: u32,
     pub to_anchor_col: u32,
     pub to_x_offset_px: u32,
-    pub to_y_offset_px: u32,
+    pub to_y_offset_px: i32,
     pub stroke_rgb: String,
 }
 

@@ -101,6 +101,11 @@ export function collectExportSpeechBubbleLayouts(
   return paints;
 }
 
+/** 一覧列の右端（チャート左端）を原点にした書き出し用の横座標。 */
+function exportBubbleSheetX(x: number, labelWidth: number): number {
+  return labelWidth + x;
+}
+
 function bubbleColors(
   bubble: SpeechBubble,
   colorScheme: ResolvedColorScheme,
@@ -155,16 +160,17 @@ export function renderExportSpeechBubblesHtml(
     const { anchorPoint, tailEnd } = paint;
     const border = bubbleColors(paint.bubble, input.colorScheme).border;
     parts.push(
-      `<line x1="${anchorPoint.x}" y1="${anchorPoint.y}" x2="${tailEnd.x}" y2="${tailEnd.y}" stroke="${border}" stroke-width="1.5"/>`,
+      `<line x1="${exportBubbleSheetX(anchorPoint.x, labelWidth)}" y1="${anchorPoint.y}" x2="${exportBubbleSheetX(tailEnd.x, labelWidth)}" y2="${tailEnd.y}" stroke="${border}" stroke-width="1.5"/>`,
     );
   }
   parts.push("</svg>");
   for (const paint of layouts) {
     const { bubble, displayBox, collapsed } = paint;
     const colors = bubbleColors(bubble, input.colorScheme);
+    const sheetLeft = exportBubbleSheetX(displayBox.left, labelWidth);
     if (collapsed) {
       parts.push(
-        `<div class="export-bubble export-bubble-collapsed" style="position:absolute;left:${displayBox.left}px;top:${displayBox.top}px;width:${displayBox.width}px;height:${displayBox.height}px;box-sizing:border-box;background:${colors.fill};color:${colors.text};border:1px solid ${colors.border};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600">+</div>`,
+        `<div class="export-bubble export-bubble-collapsed" style="position:absolute;left:${sheetLeft}px;top:${displayBox.top}px;width:${displayBox.width}px;height:${displayBox.height}px;box-sizing:border-box;background:${colors.fill};color:${colors.text};border:1px solid ${colors.border};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:400">+</div>`,
       );
       continue;
     }
@@ -172,7 +178,7 @@ export function renderExportSpeechBubblesHtml(
     const fontWeight = bubble.bold === true ? 700 : 400;
     const textHtml = escapeHtmlText(bubble.text).replace(/\n/g, "<br/>");
     parts.push(
-      `<div class="export-bubble" style="position:absolute;left:${displayBox.left}px;top:${displayBox.top}px;width:${displayBox.width}px;height:${displayBox.height}px;box-sizing:border-box;padding:4px;background:${colors.fill};color:${colors.text};border:1px solid ${colors.border};border-radius:4px;font-size:${fontPx}px;font-weight:${fontWeight};line-height:1.35;white-space:pre-wrap;overflow:hidden">${textHtml}</div>`,
+      `<div class="export-bubble" style="position:absolute;left:${sheetLeft}px;top:${displayBox.top}px;width:${displayBox.width}px;height:${displayBox.height}px;box-sizing:border-box;padding:4px;background:${colors.fill};color:${colors.text};border:1px solid ${colors.border};border-radius:4px;font-size:${fontPx}px;font-weight:${fontWeight};line-height:1.35;white-space:pre-wrap;overflow:hidden">${textHtml}</div>`,
     );
   }
   parts.push("</div>");
@@ -204,22 +210,23 @@ export function renderExportSpeechBubblesSvg(
     if (!paint.collapsed) {
       const border = bubbleColors(paint.bubble, input.colorScheme).border;
       marks.push(
-        `<line x1="${n(paint.anchorPoint.x)}" y1="${n(paint.anchorPoint.y)}" x2="${n(paint.tailEnd.x)}" y2="${n(paint.tailEnd.y)}" stroke="${border}" stroke-width="1.5"/>`,
+        `<line x1="${n(exportBubbleSheetX(paint.anchorPoint.x, labelWidth))}" y1="${n(paint.anchorPoint.y)}" x2="${n(exportBubbleSheetX(paint.tailEnd.x, labelWidth))}" y2="${n(paint.tailEnd.y)}" stroke="${border}" stroke-width="1.5"/>`,
       );
     }
     const { bubble, displayBox, collapsed } = paint;
     const colors = bubbleColors(bubble, input.colorScheme);
+    const sheetLeft = exportBubbleSheetX(displayBox.left, labelWidth);
     if (collapsed) {
       marks.push(
-        `<rect x="${n(displayBox.left)}" y="${n(displayBox.top)}" width="${n(displayBox.width)}" height="${n(displayBox.height)}" fill="${colors.fill}" stroke="${colors.border}" stroke-width="1"/>`,
-        `<text x="${n(displayBox.left + displayBox.width / 2)}" y="${n(displayBox.top + displayBox.height / 2)}" fill="${colors.text}" font-size="12" font-weight="600" text-anchor="middle" dominant-baseline="central">+</text>`,
+        `<rect x="${n(sheetLeft)}" y="${n(displayBox.top)}" width="${n(displayBox.width)}" height="${n(displayBox.height)}" fill="${colors.fill}" stroke="${colors.border}" stroke-width="1"/>`,
+        `<text x="${n(sheetLeft + displayBox.width / 2)}" y="${n(displayBox.top + displayBox.height / 2)}" fill="${colors.text}" font-size="12" font-weight="400" text-anchor="middle" dominant-baseline="central">+</text>`,
       );
       continue;
     }
     const fontPx = speechBubbleFontSizePx(bubble);
     const fontWeight = bubble.bold === true ? 700 : 400;
     marks.push(
-      `<rect x="${n(displayBox.left)}" y="${n(displayBox.top)}" width="${n(displayBox.width)}" height="${n(displayBox.height)}" rx="4" fill="${colors.fill}" stroke="${colors.border}" stroke-width="1"/>`,
+      `<rect x="${n(sheetLeft)}" y="${n(displayBox.top)}" width="${n(displayBox.width)}" height="${n(displayBox.height)}" rx="4" fill="${colors.fill}" stroke="${colors.border}" stroke-width="1"/>`,
     );
     const pad = 4;
     const innerWidth = Math.max(1, displayBox.width - 8);
@@ -227,7 +234,7 @@ export function renderExportSpeechBubblesSvg(
     let y = displayBox.top + pad + fontPx;
     for (const line of textLines) {
       marks.push(
-        `<text x="${n(displayBox.left + pad)}" y="${n(y)}" fill="${colors.text}" font-size="${fontPx}" font-weight="${fontWeight}">${escapeXmlText(line)}</text>`,
+        `<text x="${n(sheetLeft + pad)}" y="${n(y)}" fill="${colors.text}" font-size="${fontPx}" font-weight="${fontWeight}">${escapeXmlText(line)}</text>`,
       );
       y += fontPx * 1.35;
     }
@@ -282,8 +289,8 @@ export function buildExcelSpeechBubbleExportParts(
       textRgb: colors.text.replace("#", ""),
       borderRgb: colors.border.replace("#", ""),
       text: paint.collapsed ? "+" : paint.bubble.text,
-      fontSizePt: exportSpeechBubbleFontSizePt(paint.bubble),
-      bold: paint.bubble.bold === true,
+      fontSizePt: paint.collapsed ? 11 : exportSpeechBubbleFontSizePt(paint.bubble),
+      bold: paint.collapsed ? false : paint.bubble.bold === true,
       collapsedMarker: paint.collapsed,
     });
     if (paint.collapsed) continue;

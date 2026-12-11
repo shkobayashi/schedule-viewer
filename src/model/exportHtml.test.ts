@@ -3,6 +3,7 @@ import {
   buildScheduleHtml,
   buildScheduleSvg,
   exportChartRowFill,
+  exportLabelWidthForBubbles,
   type ScheduleExportInput,
 } from "./exportHtml";
 import { paletteFor } from "./palette";
@@ -525,26 +526,41 @@ describe("schedule export documents", () => {
   });
 
   it("buildScheduleHtml_drawsBubbleTextFillAndLeader", () => {
+    const exp = input();
+    const bubble = exportBubble();
     const html = buildScheduleHtml({
-      ...input(),
-      bubbles: [exportBubble()],
+      ...exp,
+      bubbles: [bubble],
     });
+    const labelWidth = exportLabelWidthForBubbles(exp);
+    const border = paletteFor("light").css.border;
     expect(html).toContain("書き出しメモ");
     expect(html).toContain("#ffe0e0");
     expect(html).toContain("#112233");
-    expect(html).toContain("<line");
+    expect(html).toContain(`x1="${labelWidth}"`);
+    expect(html).toContain(`stroke="${border}"`);
     expect(html).toContain('stroke-width="1.5"');
+    expect(html).toContain("font-size:16px");
+    expect(html).toContain("font-weight:700");
   });
 
   it("buildScheduleSvg_drawsTheSameBubble", () => {
+    const exp = input();
+    const bubble = exportBubble();
     const svg = buildScheduleSvg({
-      ...input(),
-      bubbles: [exportBubble()],
+      ...exp,
+      bubbles: [bubble],
     });
+    const labelWidth = exportLabelWidthForBubbles(exp);
+    const border = paletteFor("light").css.border;
     expect(svg).toContain("書き出しメモ");
     expect(svg).toContain('fill="#ffe0e0"');
     expect(svg).toContain('fill="#112233"');
-    expect(svg).toContain("<line");
+    expect(svg).toContain(`x1="${labelWidth}"`);
+    expect(svg).toContain(`stroke="${border}"`);
+    expect(svg).toContain('stroke-width="1.5"');
+    expect(svg).toContain('font-size="16"');
+    expect(svg).toContain('font-weight="700"');
     expect(svg).toContain('class="export-speech-bubbles"');
   });
 
@@ -596,6 +612,12 @@ describe("schedule export documents", () => {
     });
     expect(html).toContain("export-bubble-collapsed");
     expect(html).toContain(">+</div>");
+    expect(html).toContain("width:18px");
+    expect(html).toContain("height:18px");
+    expect(html).not.toContain("書き出しメモ");
+    expect(html).not.toContain(">−<");
+    expect(html).not.toContain("sidebar-bubble-resize");
+    expect(html).not.toContain(" selected");
     const tailSection =
       html.match(/export-bubbles-tails[\s\S]*?<\/svg>/)?.[0] ?? "";
     expect(tailSection).not.toContain("<line");
