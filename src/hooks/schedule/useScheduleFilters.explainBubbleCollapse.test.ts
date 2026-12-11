@@ -80,9 +80,11 @@ describe("useScheduleFilters explain bubble collapse", () => {
     const { hook, clearExplanationOnHumanViewChange, rerenderWithClearedExplanation } =
       mountFiltersHarness({
         explanationView: activeExplanationWithBubbleOverride([]),
-        collapsedBubbleIds: [BUBBLE_ID],
       });
 
+    act(() => {
+      hook.result.current.replaceCollapsedBubbleIds([BUBBLE_ID]);
+    });
     act(() => {
       hook.result.current.toggleSpeechBubbleCollapsed(BUBBLE_ID);
     });
