@@ -263,8 +263,10 @@ export function buildScheduleHtml(input: ScheduleExportInput): string {
   .page { padding: 16px 20px 32px; }
   h1 { font-size: 16px; font-weight: 600; margin: 0 0 4px; }
   .meta { color: ${c.textSecondary}; font-size: 12px; margin: 0 0 12px; }
-  .sheet { display: flex; align-items: flex-start; border: 1px solid ${c.border}; width: max-content; }
-  .labels { position: relative; flex: 0 0 auto; background: ${c.bg}; }
+  .sheet { position: relative; display: flex; align-items: flex-start; border: 1px solid ${c.border}; width: max-content; }
+  .labels { flex: 0 0 auto; background: ${c.bg}; }
+  .chart { position: relative; z-index: 0; flex: 0 0 auto; }
+  .export-bubbles-overlay { z-index: 1; }
   .label { box-sizing: border-box; display: flex; align-items: center; white-space: nowrap; }
   .label.header { color: ${c.textSecondary}; font-weight: 600; background: ${c.panel}; border-bottom: 1px solid ${c.border}; padding: 0 ${px(12, input.labelScale)}; font-size: ${px(11, input.labelScale)}; }
   .label.milestones { background: ${c.milestoneSidebar}; color: ${c.milestoneSidebarText}; font-weight: 700; border-bottom: 1px solid ${c.border}; padding: 0 ${px(12, input.labelScale)}; font-size: ${px(11, input.labelScale)}; }
@@ -294,9 +296,9 @@ export function buildScheduleHtml(input: ScheduleExportInput): string {
     <div class="sheet">
       <div class="labels">
         ${renderLabels(input)}
-        ${renderExportSpeechBubblesHtml(input, labelWidth, chart.svgHeight)}
       </div>
-      ${svg}
+      <div class="chart">${svg}</div>
+      ${renderExportSpeechBubblesHtml(input, labelWidth, chart.svgHeight)}
     </div>
   </div>
 </body>
@@ -331,10 +333,10 @@ export function buildScheduleSvg(input: ScheduleExportInput): string {
   ${metaTexts}
   <g transform="translate(${pad},${n(sheetY)})">
     ${renderSvgLabels(input, labelWidth, chartGraphic.svgHeight)}
-    ${renderExportSpeechBubblesSvg(input, labelWidth, chartGraphic.svgHeight)}
     <g transform="translate(${n(labelWidth)},0)">
       ${chartGraphic.inner}
     </g>
+    ${renderExportSpeechBubblesSvg(input, labelWidth, chartGraphic.svgHeight)}
   </g>
 </svg>
 `;

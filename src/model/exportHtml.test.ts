@@ -542,6 +542,16 @@ describe("schedule export documents", () => {
     expect(html).toContain('stroke-width="1.5"');
     expect(html).toContain("font-size:16px");
     expect(html).toContain("font-weight:700");
+    const labelsInner = html.match(
+      /<div class="labels">([\s\S]*?)<\/div>\s*<div class="chart">/,
+    )?.[1];
+    expect(labelsInner).toBeDefined();
+    expect(labelsInner).not.toContain('class="export-bubbles-overlay"');
+    expect(html.indexOf('class="export-bubbles-overlay"')).toBeGreaterThan(
+      html.indexOf('<div class="chart">'),
+    );
+    expect(html).toContain(".export-bubbles-overlay { z-index: 1; }");
+    expect(html).toContain(".chart { position: relative; z-index: 0; flex: 0 0 auto; }");
   });
 
   it("buildScheduleSvg_drawsTheSameBubble", () => {
@@ -562,6 +572,17 @@ describe("schedule export documents", () => {
     expect(svg).toContain('font-size="16"');
     expect(svg).toContain('font-weight="700"');
     expect(svg).toContain('class="export-speech-bubbles"');
+    const chartWidth = Math.max(exp.pxPerDay, exp.totalDays * exp.pxPerDay);
+    const contentHeight = exp.visibleRows.reduce(
+      (max, row) => Math.max(max, row.y + exp.rowHeight),
+      0,
+    );
+    const svgHeight = exp.headerHeight + exp.milestoneBandHeight + contentHeight;
+    const chartBg = `<rect width="${chartWidth}" height="${svgHeight}" fill="${paletteFor("light").chart.exportBg}"/>`;
+    const chartBgIndex = svg.indexOf(chartBg);
+    const bubbleIndex = svg.indexOf('class="export-speech-bubbles"');
+    expect(chartBgIndex).toBeGreaterThanOrEqual(0);
+    expect(bubbleIndex).toBeGreaterThan(chartBgIndex);
   });
 
   it("buildScheduleHtml_omitsBubbleWhenRowIsNotVisible", () => {
@@ -580,7 +601,7 @@ describe("schedule export documents", () => {
       bubbles: [bubble],
     });
     expect(html).not.toContain("書き出しメモ");
-    expect(html).not.toContain("export-bubbles-overlay");
+    expect(html).not.toContain('class="export-bubbles-overlay"');
   });
 
   it("buildScheduleHtml_omitsSpeechBubblesWhenHidden", () => {
@@ -590,7 +611,7 @@ describe("schedule export documents", () => {
       bubblesHidden: true,
     });
     expect(html).not.toContain("書き出しメモ");
-    expect(html).not.toContain("export-bubbles-overlay");
+    expect(html).not.toContain('class="export-bubbles-overlay"');
   });
 
   it("buildScheduleSvg_omitsSpeechBubblesWhenHidden", () => {
