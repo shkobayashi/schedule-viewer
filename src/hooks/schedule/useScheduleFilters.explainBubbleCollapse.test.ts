@@ -60,7 +60,7 @@ function mountFiltersHarness(initial: {
 }
 
 describe("useScheduleFilters explain bubble collapse", () => {
-  it("plusMinusToggleDuringExplanation_clearsExplanationAndTogglesPersonSet", () => {
+  it("plusMinusDuringExplanation_clearsExplanationAndSetsOppositeOfDisplayedCollapse", () => {
     const { hook, clearExplanationOnHumanViewChange, rerenderWithClearedExplanation } =
       mountFiltersHarness({
         explanationView: activeExplanationWithBubbleOverride([BUBBLE_ID]),
@@ -73,10 +73,10 @@ describe("useScheduleFilters explain bubble collapse", () => {
 
     expect(clearExplanationOnHumanViewChange).toHaveBeenCalledOnce();
     rerenderWithClearedExplanation();
-    expect(hook.result.current.collapsedBubbleIds).toEqual([BUBBLE_ID]);
+    expect(hook.result.current.collapsedBubbleIds).toEqual([]);
   });
 
-  it("keyboardShortcutPathDuringExplanation_clearsExplanationAndTogglesPersonSet", () => {
+  it("keyboardShortcutDuringExplanation_clearsExplanationAndSetsOppositeOfDisplayedCollapse", () => {
     const { hook, clearExplanationOnHumanViewChange, rerenderWithClearedExplanation } =
       mountFiltersHarness({
         explanationView: activeExplanationWithBubbleOverride([]),
@@ -91,7 +91,7 @@ describe("useScheduleFilters explain bubble collapse", () => {
 
     expect(clearExplanationOnHumanViewChange).toHaveBeenCalledOnce();
     rerenderWithClearedExplanation();
-    expect(hook.result.current.collapsedBubbleIds).toEqual([]);
+    expect(hook.result.current.collapsedBubbleIds).toEqual([BUBBLE_ID]);
   });
 
   it("toggleWithoutActiveExplanation_unchanged", () => {

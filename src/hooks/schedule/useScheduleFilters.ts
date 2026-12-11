@@ -393,15 +393,26 @@ export function useScheduleFilters({
 
   const toggleSpeechBubbleCollapsed = useCallback(
     (bubbleId: ScheduleId) => {
+      const wasDisplayedCollapsed = displayedCollapsedBubbleSet(
+        collapsedBubbleIdSet,
+        explanationView,
+      ).has(bubbleId);
       clearExplanationOnHumanViewChange();
       setCollapsedBubbleIds((prev) => {
-        if (prev.includes(bubbleId)) {
+        if (wasDisplayedCollapsed) {
           return prev.filter((id) => id !== bubbleId);
+        }
+        if (prev.includes(bubbleId)) {
+          return prev;
         }
         return [...prev, bubbleId].sort();
       });
     },
-    [clearExplanationOnHumanViewChange],
+    [
+      clearExplanationOnHumanViewChange,
+      collapsedBubbleIdSet,
+      explanationView,
+    ],
   );
 
   const expandSpeechBubble = useCallback((bubbleId: ScheduleId) => {

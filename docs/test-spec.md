@@ -1224,8 +1224,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `accepts hiddenMilestoneIds as an empty array` | MCP-01, FILTER-13 |
 | 同上 | `rejects unknown lineage task without mutating apply path` | MCP-01, FILTER-08 |
 | 同上 | `accepts lineage clear without a document task` | MCP-01, FILTER-08 |
-| `useScheduleFilters.explainBubbleCollapse.test.ts` | `plusMinusToggleDuringExplanation_clearsExplanationAndTogglesPersonSet` | VIEW-16, EDIT-24 |
-| 同上 | `keyboardShortcutPathDuringExplanation_clearsExplanationAndTogglesPersonSet` | VIEW-16, EDIT-24, NAV-08 |
+| `useScheduleFilters.explainBubbleCollapse.test.ts` | `plusMinusDuringExplanation_clearsExplanationAndSetsOppositeOfDisplayedCollapse` | VIEW-16, EDIT-24 |
+| 同上 | `keyboardShortcutDuringExplanation_clearsExplanationAndSetsOppositeOfDisplayedCollapse` | VIEW-16, EDIT-24, NAV-08 |
 | 同上 | `toggleWithoutActiveExplanation_unchanged` | EDIT-24 |
 | `useMcpActionExecutor.setView.test.ts` | `applySetView clears explanation for lineage but not for hiddenMilestoneIds` | MCP-01, VIEW-16, FILTER-08 |
 | 同上 | `applySetView collapsedBubbleIds clears explanation then replaces person set` | MCP-01, VIEW-16, EDIT-24 |
