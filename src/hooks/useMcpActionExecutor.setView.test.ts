@@ -43,6 +43,7 @@ function baseInput(
       collapsedCategoryIds: [],
       collapsedGroupIds: [],
       collapsedBubbleIds: [],
+      bubblesHidden: false,
     }),
     applyPartialFilterViewState: vi.fn(),
     applyMcpSetViewLineage: vi.fn(),
@@ -142,6 +143,28 @@ describe("useMcpActionExecutor set_view lineage and hidden marks", () => {
     expect(applyPartialFilterViewState).toHaveBeenCalledWith({
       collapsedBubbleIds: [bubbleId],
     });
+  });
+
+  it("applySetView bubblesHidden clears explanation then sets flag", async () => {
+    const clearExplanationOnSetView = vi.fn();
+    const applyPartialFilterViewState = vi.fn();
+    const clearSpeechBubbleSelection = vi.fn();
+    const { result } = renderHook(() =>
+      useMcpActionExecutor(
+        baseInput({
+          clearExplanationOnSetView,
+          applyPartialFilterViewState,
+          clearSpeechBubbleSelection,
+        }),
+      ),
+    );
+    const response = await result.current.applySetView({ bubblesHidden: true });
+    expect(response).toEqual({ ok: true, text: "見方を変えました。" });
+    expect(clearExplanationOnSetView).toHaveBeenCalledOnce();
+    expect(applyPartialFilterViewState).toHaveBeenCalledWith({
+      bubblesHidden: true,
+    });
+    expect(clearSpeechBubbleSelection).toHaveBeenCalledOnce();
   });
 
   it("applySetView without collapsedBubbleIds during explanation does not clear", async () => {

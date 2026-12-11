@@ -901,6 +901,7 @@ export const SearchErrorKeysChrome = forwardRef<
           speechBubbleTargetRowId: null,
           speechBubbleTargetRowKind: null,
           visibleSpeechBubbleCount: 0,
+          bubblesHidden: false,
           filterPanelOpen: false,
         }}
         onClose={() => setPaletteOpen(false)}

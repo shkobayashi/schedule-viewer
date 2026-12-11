@@ -22,6 +22,7 @@ const idle = {
   speechBubbleTargetRowId: null,
   speechBubbleTargetRowKind: null,
   visibleSpeechBubbleCount: 0,
+  bubblesHidden: false,
   filterPanelOpen: false,
 };
 
@@ -257,6 +258,17 @@ describe("buildCommandPaletteItems", () => {
         (item) => item.kind === "command" && item.id === "editSpeechBubble",
       )?.enabled,
     ).toBe(false);
+  });
+
+  it("toggleBubblesHidden_labelShowsCurrentState", () => {
+    const shown = buildCommandPaletteItems({ ...idle, bubblesHidden: false });
+    const hidden = buildCommandPaletteItems({ ...idle, bubblesHidden: true });
+  const pick = (items: ReturnType<typeof buildCommandPaletteItems>) =>
+      items.find(
+        (item) => item.kind === "command" && item.id === "toggleBubblesHidden",
+      );
+    expect(pick(shown)?.label).toBe("吹き出しを隠す");
+    expect(pick(hidden)?.label).toBe("吹き出しを表示");
   });
 
   it("omits recent entries when empty or not desktop", () => {

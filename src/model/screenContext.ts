@@ -224,6 +224,7 @@ export type McpViewForReadTools = {
   };
   rowDensity: RowDensity;
   lightning: boolean;
+  bubblesHidden: boolean;
   columns: SidebarColumnsPreference;
   colorScheme: {
     preference: ColorSchemePreference;
@@ -254,6 +255,7 @@ export type McpViewForReadToolsInput = {
   bubbles?: readonly SpeechBubble[];
   collapsedBubbleIds?: ReadonlySet<ScheduleId>;
   userCollapsedBubbleIds?: ReadonlySet<ScheduleId>;
+  bubblesHidden?: boolean;
 };
 
 /** タスクの `colorId` が指す色。LLM が id を選ぶ手がかり。 */
@@ -461,6 +463,7 @@ export function defaultMcpViewForReadToolsInput(
     outline,
     milestoneGuideLineIds: new Set(),
     milestoneGuideCenterYById: new Map(),
+    bubblesHidden: false,
   };
 }
 
@@ -553,6 +556,7 @@ export function buildMcpViewForReadTools(
     },
     rowDensity: input.rowDensity,
     lightning: input.showLightningLine,
+    bubblesHidden: input.bubblesHidden ?? false,
     columns: { ...input.sidebarColumns },
     colorScheme: {
       preference: input.colorSchemePreference,

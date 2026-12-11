@@ -56,6 +56,7 @@ export type PaletteCommandDispatchHandlers = FileMenuDispatchHandlers &
     onDeleteSpeechBubble: () => void;
     onSelectPreviousSpeechBubble: () => void;
     onSelectNextSpeechBubble: () => void;
+    onToggleBubblesHidden: () => void;
     speechBubbleAddRowId: string | null;
     selectedBubbleId: string | null;
   };
@@ -265,6 +266,9 @@ export function dispatchPaletteCommandId(
       break;
     case "selectNextSpeechBubble":
       handlers.onSelectNextSpeechBubble();
+      break;
+    case "toggleBubblesHidden":
+      handlers.onToggleBubblesHidden();
       break;
     case "checkForUpdates":
       handlers.onCheckForUpdates?.();

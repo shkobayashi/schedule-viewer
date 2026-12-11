@@ -206,4 +206,40 @@ describe("useScheduleFilterPersistence restore", () => {
 
     expect(restored?.collapsedBubbleIds).toEqual(["b1"]);
   });
+
+  it("restores bubblesHidden and keeps collapsed ids", async () => {
+    const defaultView = defaultScheduleFilterViewState();
+    let restored: ScheduleFilterViewState | undefined;
+    invokeMock.mockImplementation(async (cmd: string) => {
+      if (cmd === "read_schedule_filter") {
+        const view = defaultScheduleFilterViewState();
+        view.collapsedBubbleIds = ["b1", "ghost"];
+        view.bubblesHidden = true;
+        return serializeScheduleFilterPersistence(PATH, view);
+      }
+      if (cmd === "delete_schedule_filter") return;
+      if (cmd === "write_schedule_filter") return;
+      throw new Error(`unexpected invoke ${cmd}`);
+    });
+    const { options } = hookOptions({
+      filterViewSnapshot: JSON.stringify(defaultView),
+      getFilterViewState: () => defaultView,
+    });
+
+    const { result } = renderHook(() =>
+      useScheduleFilterPersistence({
+        ...options,
+        setFilterViewState: (state) => {
+          restored = state;
+        },
+      }),
+    );
+
+    await act(async () => {
+      await result.current.restoreFiltersForPath(PATH, emptyDocument());
+    });
+
+    expect(restored?.bubblesHidden).toBe(true);
+    expect(restored?.collapsedBubbleIds).toEqual(["b1"]);
+  });
 });

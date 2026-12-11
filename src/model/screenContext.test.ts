@@ -1525,6 +1525,19 @@ describe("view in MCP read payloads", () => {
     expect(view.rowDensity).toBe("compact");
   });
 
+  it("view_reportsBubblesHidden", () => {
+    const hidden = buildMcpViewForReadTools({
+      ...defaultMcpViewForReadToolsInput([]),
+      bubblesHidden: true,
+    });
+    expect(hidden.bubblesHidden).toBe(true);
+    const shown = buildMcpViewForReadTools({
+      ...defaultMcpViewForReadToolsInput([]),
+      bubblesHidden: false,
+    });
+    expect(shown.bubblesHidden).toBe(false);
+  });
+
   it("sets lightning to false when the line is off", () => {
     const view = buildMcpViewForReadTools({
       ...defaultMcpViewForReadToolsInput([]),
@@ -1695,6 +1708,7 @@ describe("view in MCP read payloads", () => {
     });
     expect(Object.keys(payload.view).sort()).toEqual(
       [
+        "bubblesHidden",
         "calendar",
         "collapsed",
         "colorScheme",

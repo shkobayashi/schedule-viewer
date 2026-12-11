@@ -39,6 +39,7 @@ function mountFiltersHarness(initial: {
     explanationView = null;
   });
   const setTaskSelection = vi.fn();
+  const clearSpeechBubbleSelection = vi.fn();
 
   const buildParams = (): UseScheduleFiltersParams => ({
     title: "t",
@@ -56,6 +57,7 @@ function mountFiltersHarness(initial: {
     explanationView,
     clearExplanationOnHumanViewChange,
     setTaskSelection,
+    clearSpeechBubbleSelection,
   });
 
   const hook = renderHook(() => useScheduleFilters(buildParams()));

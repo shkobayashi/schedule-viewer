@@ -111,6 +111,17 @@ describe("parseMcpSetViewPatch", () => {
       patch: { collapsedBubbleIds: ["b1"] },
     });
   });
+
+  it("parseMcpSetViewPatch_acceptsBubblesHidden", () => {
+    expect(parseMcpSetViewPatch({ bubblesHidden: true })).toEqual({
+      ok: true,
+      patch: { bubblesHidden: true },
+    });
+    expect(parseMcpSetViewPatch({ bubblesHidden: false })).toEqual({
+      ok: true,
+      patch: { bubblesHidden: false },
+    });
+  });
 });
 
 describe("validateMcpSetViewCollapsedBubblesForApply", () => {

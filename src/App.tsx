@@ -33,8 +33,8 @@ import {
 } from "./components/TaskDetailPanel";
 import {
   speechBubblePaletteTargetRow,
-  visibleSpeechBubbleOrder,
 } from "./model/bubbles";
+import { visibleSpeechBubbleCount } from "./model/speechBubbleVisibility";
 import { visibleTaskIds } from "./model/taskSelection";
 import { TaskEditDialog } from "./components/TaskEditDialog";
 import { TaskNoteDialog } from "./components/TaskNoteDialog";
@@ -3746,6 +3746,7 @@ function App() {
     runExplainOverlayAction: schedule.runExplainOverlayAction,
     getExplanationOverlay: () => schedule.explanationOverlayRef.current,
     applyPartialFilterViewState: schedule.applyPartialFilterViewState,
+    clearSpeechBubbleSelection: () => schedule.setSelectedBubbleId(null),
     applyMcpSetViewLineage: (lineage) => {
       if (lineage.taskId === null) {
         schedule.clearLineage();
@@ -3969,6 +3970,7 @@ function App() {
     bubbleMeasuredHeightsRef,
     collapsedBubbleIds: schedule.getDisplayedCollapsedBubbleIdsForMcp(),
     userCollapsedBubbleIds: schedule.getCollapsedBubbleIdsForMcp(),
+    bubblesHidden: schedule.bubblesHidden,
   });
 
   const announceDiffStrip = useCallback((kind: DiffStripContentKind, text: string) => {
@@ -4393,10 +4395,12 @@ function App() {
       speechBubbleTextEditing: schedule.speechBubbleEditingId != null,
       speechBubbleTargetRowId: target?.rowId ?? null,
       speechBubbleTargetRowKind: target?.kind ?? null,
-      visibleSpeechBubbleCount: visibleSpeechBubbleOrder(
+      visibleSpeechBubbleCount: visibleSpeechBubbleCount(
         schedule.bubbles,
         chartVisibleRows,
-      ).length,
+        schedule.bubblesHidden,
+      ),
+      bubblesHidden: schedule.bubblesHidden,
     };
   }, [chartVisibleRows, schedule]);
 
@@ -4538,6 +4542,7 @@ function App() {
         schedule.stepSpeechBubbleSelection(chartVisibleRows, "prev"),
       onSelectNextSpeechBubble: () =>
         schedule.stepSpeechBubbleSelection(chartVisibleRows, "next"),
+      onToggleBubblesHidden: () => schedule.toggleSpeechBubblesHidden(),
       speechBubbleAddRowId: speechBubblePaletteFields.speechBubbleTargetRowId,
       selectedBubbleId: speechBubblePaletteFields.selectedBubbleId,
     }),
@@ -4823,8 +4828,10 @@ function App() {
       }
       redo();
     },
-  },
+    onToggleSpeechBubblesHidden: () => schedule.toggleSpeechBubblesHidden(),
+    },
     recentFilesStore,
+    schedule.bubblesHidden,
   );
 
   useEffect(() => {
@@ -5528,6 +5535,7 @@ function App() {
             bubbleMeasuredHeightsRef={bubbleMeasuredHeightsRef}
             collapsedBubbleIds={schedule.displayedCollapsedBubbleIdSet}
             onToggleSpeechBubbleCollapsed={schedule.toggleSpeechBubbleCollapsed}
+            bubblesHidden={schedule.bubblesHidden}
           />
         </div>
         {selectedDetailTask ? (

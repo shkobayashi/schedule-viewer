@@ -90,6 +90,7 @@ export type McpSetViewPatch = {
   collapsedGroupIds?: ScheduleId[];
   collapsedOutlineHeadingIds?: ScheduleId[];
   collapsedBubbleIds?: ScheduleId[];
+  bubblesHidden?: boolean;
   displayScale?: DisplayScalePreference;
   rowDensity?: RowDensity;
   showLightningLine?: boolean;
@@ -387,6 +388,16 @@ export function parseMcpSetViewPatch(
       };
     }
     patch.collapsedBubbleIds = envelope.collapsedBubbleIds;
+    hasField = true;
+  }
+  if (envelope.bubblesHidden !== undefined) {
+    if (typeof envelope.bubblesHidden !== "boolean") {
+      return {
+        ok: false,
+        message: "bubblesHidden は true か false だけにしてください。",
+      };
+    }
+    patch.bubblesHidden = envelope.bubblesHidden;
     hasField = true;
   }
   if (envelope.displayScale !== undefined) {

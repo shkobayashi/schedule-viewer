@@ -40,6 +40,7 @@ function makeBridge(): ScheduleDocumentCommitBridge {
     setReorderPreview: vi.fn(),
     pruneUiForDocument: vi.fn(),
     skipBubbleAutoSelectIdsRef: { current: new Set() },
+    applyPartialFilterViewState: vi.fn(),
     clearExplanationSession: vi.fn(),
     explanationViewRef: { current: null },
     explanationOverlayRef: { current: null },

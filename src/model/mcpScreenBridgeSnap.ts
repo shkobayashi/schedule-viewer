@@ -79,6 +79,7 @@ export type McpScreenBridgeViewSnap = {
   effectiveUiScale: number;
   rowDensity: RowDensity;
   showLightningLine: boolean;
+  bubblesHidden: boolean;
   sidebarColumns: SidebarColumnsPreference;
   colorSchemePreference: ColorSchemePreference;
   resolvedColorScheme: ResolvedColorScheme;
@@ -104,6 +105,7 @@ export function mcpViewFieldsFromBridgeSnap(
   | "effectiveUiScale"
   | "rowDensity"
   | "showLightningLine"
+  | "bubblesHidden"
   | "sidebarColumns"
   | "colorSchemePreference"
   | "resolvedColorScheme"
@@ -124,6 +126,7 @@ export function mcpViewFieldsFromBridgeSnap(
     effectiveUiScale: snap.effectiveUiScale,
     rowDensity: snap.rowDensity,
     showLightningLine: snap.showLightningLine,
+    bubblesHidden: snap.bubblesHidden,
     sidebarColumns: snap.sidebarColumns,
     colorSchemePreference: snap.colorSchemePreference,
     resolvedColorScheme: snap.resolvedColorScheme,
@@ -149,6 +152,7 @@ export type McpScreenBridgeOverlayGeometrySnap = McpScreenBridgeViewportSnap & {
   effectiveUiScale?: number;
   bubbleMeasuredHeights?: ReadonlyMap<ScheduleId, number>;
   collapsedBubbleIds?: ReadonlySet<ScheduleId>;
+  bubblesHidden?: boolean;
 };
 
 export function mcpExplanationOverlayBuildFromSnap(
@@ -181,6 +185,7 @@ export function mcpExplanationOverlayBuildFromSnap(
     displayScale: snap.effectiveUiScale,
     bubbleMeasuredHeights: snap.bubbleMeasuredHeights,
     collapsedBubbleIds: snap.collapsedBubbleIds,
+    bubblesHidden: snap.bubblesHidden,
   };
 }
 
@@ -307,6 +312,7 @@ export type McpScreenBridgeSelectedBubblesSnap = {
   selectedBubbleIds: readonly ScheduleId[];
   visibleRows: VisibleRow[];
   collapsedBubbleIds?: ReadonlySet<ScheduleId>;
+  bubblesHidden?: boolean;
 };
 
 export function mcpSelectedBubblesPayloadInputFromSnap(

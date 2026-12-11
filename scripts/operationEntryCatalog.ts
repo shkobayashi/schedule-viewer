@@ -105,6 +105,7 @@ const PALETTE_TEMPLATE_IDS = [
   "deleteSpeechBubble",
   "selectNextSpeechBubble",
   "selectPreviousSpeechBubble",
+  "toggleBubblesHidden",
 ] as const satisfies readonly CommandPaletteCommandId[];
 
 function defaultPaletteContext(
@@ -130,6 +131,7 @@ function defaultPaletteContext(
     speechBubbleTargetRowId: null,
     speechBubbleTargetRowKind: null,
     visibleSpeechBubbleCount: 0,
+    bubblesHidden: false,
     filterPanelOpen: false,
     ...overrides,
   };
@@ -157,6 +159,7 @@ function collectPaletteLabels(): {
     defaultPaletteContext({ fileBusy: true }),
     defaultPaletteContext({ selectedTaskId: null, selectedTaskCount: 0 }),
     defaultPaletteContext({ linkSourceId: "t1", selectedTaskId: null }),
+    defaultPaletteContext({ bubblesHidden: true }),
   ];
 
   for (const ctx of contexts) {
