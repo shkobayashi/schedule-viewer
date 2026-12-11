@@ -145,13 +145,17 @@ export type SidebarBubblePaintLayout = {
 
 export const SIDEBAR_BUBBLE_COLLAPSED_MARKER_SIZE = 18;
 
+/** 畳んだ「+」正方形の左端を、東辺基準点（旧・中心）へ合わせるための非スケール px（#644）。 */
+export const SIDEBAR_BUBBLE_COLLAPSED_MARKER_EAST_SHIFT =
+  SIDEBAR_BUBBLE_COLLAPSED_MARKER_SIZE / 2;
+
 export function sidebarBubbleCollapsedMarkerBox(
   anchorPoint: { x: number; y: number },
   scale: number,
 ): BubbleBoxRect {
   const size = SIDEBAR_BUBBLE_COLLAPSED_MARKER_SIZE * scale;
   return {
-    left: anchorPoint.x - size / 2,
+    left: anchorPoint.x + SIDEBAR_BUBBLE_COLLAPSED_MARKER_EAST_SHIFT * scale,
     top: anchorPoint.y - size / 2,
     width: size,
     height: size,

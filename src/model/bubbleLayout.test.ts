@@ -9,6 +9,9 @@ import {
   bubbleRowViewportPlacement,
   layoutSidebarBubblePaint,
   pointerDeltaToUnscaled,
+  sidebarBubbleCollapsedMarkerBox,
+  SIDEBAR_BUBBLE_COLLAPSED_MARKER_EAST_SHIFT,
+  SIDEBAR_BUBBLE_COLLAPSED_MARKER_SIZE,
 } from "./bubbleLayout";
 import type { VisibleRow } from "./types";
 
@@ -44,6 +47,20 @@ describe("bubbleLayout", () => {
 
   it("pointerDeltaToUnscaled_dividesByScale", () => {
     expect(pointerDeltaToUnscaled(20, 2)).toBe(10);
+  });
+
+  it("sidebarBubbleCollapsedMarkerBox_placesLeftEdgeOnEastAnchor", () => {
+    const anchor = { x: 0, y: 48 };
+    const scale = 2;
+    const box = sidebarBubbleCollapsedMarkerBox(anchor, scale);
+    expect(box.width).toBe(SIDEBAR_BUBBLE_COLLAPSED_MARKER_SIZE * scale);
+    expect(box.height).toBe(SIDEBAR_BUBBLE_COLLAPSED_MARKER_SIZE * scale);
+    expect(box.left).toBe(
+      anchor.x + SIDEBAR_BUBBLE_COLLAPSED_MARKER_EAST_SHIFT * scale,
+    );
+    expect(box.left - anchor.x).toBe(
+      (SIDEBAR_BUBBLE_COLLAPSED_MARKER_SIZE / 2) * scale,
+    );
   });
 
   it("bubbleRowViewportPlacement_returnsNullWhenRowIsOutsideCullWindow", () => {

@@ -805,6 +805,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `contextMenuItems.test.ts` | `lists edit, duplicate, note shortcut, and delete for one task` | EDIT-11, EDIT-06, EDIT-14, EDIT-23 |
 | `bubbleLayout.test.ts` | `bubbleAnchorFraction_e_isRightEdgeCenter` | EDIT-24 |
 | `bubbleLayout.test.ts` | `pointerDeltaToUnscaled_dividesByScale` | EDIT-24 |
+| `bubbleLayout.test.ts` | `sidebarBubbleCollapsedMarkerBox_placesLeftEdgeOnEastAnchor` | EDIT-24, VIEW-16 |
 | `bubbleLayout.test.ts` | `bubbleRowViewportPlacement_usesStickyTopInsteadOfScrollOffset` | EDIT-24 |
 | `bubbleLayout.test.ts` | `bubbleRowViewportPlacement_returnsNullWhenRowIsOutsideCullWindow` | EDIT-24 |
 | 同上 | `layoutSidebarBubblePaint_defaultBubbleLeftGapFromChart_atScale1` | EDIT-24 |

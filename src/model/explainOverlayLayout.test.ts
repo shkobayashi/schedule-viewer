@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   layoutSidebarBubblePaint,
+  SIDEBAR_BUBBLE_COLLAPSED_MARKER_EAST_SHIFT,
+  SIDEBAR_BUBBLE_COLLAPSED_MARKER_SIZE,
   sidebarBubbleDisplayBox,
 } from "./bubbleLayout";
 import { parseDate } from "./dates";
@@ -907,5 +909,11 @@ describe("buildExplanationOverlayGeometry bubble marks", () => {
     expect(frame.height).toBe(marker.height);
     expect(frame.width).toBe(18 * scale);
     expect(frame.height).toBe(18 * scale);
+    expect(frame.left).toBe(
+      paint!.anchorPoint.x + SIDEBAR_BUBBLE_COLLAPSED_MARKER_EAST_SHIFT * scale,
+    );
+    expect(frame.left - paint!.anchorPoint.x).toBe(
+      SIDEBAR_BUBBLE_COLLAPSED_MARKER_SIZE / 2 * scale,
+    );
   });
 });
