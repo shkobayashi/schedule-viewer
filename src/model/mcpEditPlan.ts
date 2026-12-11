@@ -43,9 +43,11 @@ import {
   collectDisappearingRowIdsForOutlineBranch,
   collectScheduleEntityIds,
   moveSpeechBubbleToEnd,
+  parseSpeechBubbleColor,
   removeBubblesForDeletedRows,
   removeSpeechBubble,
   replaceSpeechBubble,
+  type SpeechBubblePatch,
   resolveSpeechBubbleRowKind,
   SPEECH_BUBBLE_DEFAULT_ANCHOR,
   SPEECH_BUBBLE_DEFAULT_DX,
@@ -102,6 +104,32 @@ function parseFiniteDxDy(
     };
   }
   return { ok: true, value };
+}
+
+function parseMcpBubbleColorField(
+  value: unknown,
+  field: "fill" | "textColor",
+): { ok: true; value: string | null | undefined } | { ok: false; message: string } {
+  if (value === undefined) {
+    return { ok: true, value: undefined };
+  }
+  if (value === null) {
+    return { ok: true, value: null };
+  }
+  if (typeof value !== "string") {
+    return {
+      ok: false,
+      message: `${field} は #rgb または #rrggbb にしてください。`,
+    };
+  }
+  const normalized = parseSpeechBubbleColor(value);
+  if (normalized == null) {
+    return {
+      ok: false,
+      message: `${field} は #rgb または #rrggbb にしてください。`,
+    };
+  }
+  return { ok: true, value: normalized };
 }
 
 function parseBubbleWidth(
@@ -485,6 +513,8 @@ export type McpEditPlanAddBubbleOp = {
   dx: number;
   dy: number;
   width: number;
+  fill?: string;
+  textColor?: string;
 };
 
 export type McpEditPlanUpdateBubbleOp = {
@@ -494,6 +524,8 @@ export type McpEditPlanUpdateBubbleOp = {
   dx?: number;
   dy?: number;
   width?: number;
+  fill?: string | null;
+  textColor?: string | null;
 };
 
 export type McpEditPlanDeleteBubbleOp = {
@@ -699,6 +731,21 @@ export function tryMcpAddBubble(
     document.milestones,
   );
   for (const id of collectScheduleEntityIds(document)) taken.add(id);
+  if (op.fill !== undefined) {
+    const normalized = parseSpeechBubbleColor(op.fill);
+    if (normalized == null) {
+      return { ok: false, message: "fill は #rgb または #rrggbb にしてください。" };
+    }
+  }
+  if (op.textColor !== undefined) {
+    const normalized = parseSpeechBubbleColor(op.textColor);
+    if (normalized == null) {
+      return {
+        ok: false,
+        message: "textColor は #rgb または #rrggbb にしてください。",
+      };
+    }
+  }
   const bubble: SpeechBubble = {
     id: uniqueScheduleId(taken),
     target: { kind: "row", id: op.target.id },
@@ -707,6 +754,12 @@ export function tryMcpAddBubble(
     dy: op.dy,
     width: op.width,
     text: op.text,
+    ...(op.fill !== undefined
+      ? { fill: parseSpeechBubbleColor(op.fill)! }
+      : {}),
+    ...(op.textColor !== undefined
+      ? { textColor: parseSpeechBubbleColor(op.textColor)! }
+      : {}),
   };
   const list = speechBubblesOrEmpty(document.bubbles);
   return {
@@ -730,11 +783,36 @@ export function tryMcpUpdateBubble(
       return { ok: false, message: emptyText };
     }
   }
-  const patch: Partial<Pick<SpeechBubble, "text" | "dx" | "dy" | "width">> = {};
+  const patch: SpeechBubblePatch = {};
   if (op.text !== undefined) patch.text = op.text;
   if (op.dx !== undefined) patch.dx = op.dx;
   if (op.dy !== undefined) patch.dy = op.dy;
   if (op.width !== undefined) patch.width = op.width;
+  if (op.fill !== undefined) {
+    if (op.fill === null) {
+      patch.fill = null;
+    } else {
+      const normalized = parseSpeechBubbleColor(op.fill);
+      if (normalized == null) {
+        return { ok: false, message: "fill は #rgb または #rrggbb にしてください。" };
+      }
+      patch.fill = normalized;
+    }
+  }
+  if (op.textColor !== undefined) {
+    if (op.textColor === null) {
+      patch.textColor = null;
+    } else {
+      const normalized = parseSpeechBubbleColor(op.textColor);
+      if (normalized == null) {
+        return {
+          ok: false,
+          message: "textColor は #rgb または #rrggbb にしてください。",
+        };
+      }
+      patch.textColor = normalized;
+    }
+  }
   let next = replaceSpeechBubble(list, op.bubbleId, patch);
   if (next == null) {
     return { ok: true, document };
@@ -997,7 +1075,11 @@ export function parseMcpEditPlanOps(
       if (!dy.ok) return dy;
       const width = parseBubbleWidth(op.width);
       if (!width.ok) return width;
-      ops.push({
+      const fill = parseMcpBubbleColorField(op.fill, "fill");
+      if (!fill.ok) return fill;
+      const textColor = parseMcpBubbleColorField(op.textColor, "textColor");
+      if (!textColor.ok) return textColor;
+      const addBubble: McpEditPlanAddBubbleOp = {
         type: "addBubble",
         target: target.target,
         text: op.text,
@@ -1005,7 +1087,10 @@ export function parseMcpEditPlanOps(
         dx: dx.value,
         dy: dy.value,
         width: width.value,
-      });
+      };
+      if (fill.value != null) addBubble.fill = fill.value;
+      if (textColor.value != null) addBubble.textColor = textColor.value;
+      ops.push(addBubble);
     } else if (type === "updateBubble") {
       if (typeof op.bubbleId !== "string") {
         return { ok: false, message: "吹き出しが見つかりません。" };
@@ -1014,7 +1099,9 @@ export function parseMcpEditPlanOps(
       const hasDx = op.dx !== undefined;
       const hasDy = op.dy !== undefined;
       const hasWidth = op.width !== undefined;
-      if (!hasText && !hasDx && !hasDy && !hasWidth) {
+      const hasFill = Object.prototype.hasOwnProperty.call(op, "fill");
+      const hasTextColor = Object.prototype.hasOwnProperty.call(op, "textColor");
+      if (!hasText && !hasDx && !hasDy && !hasWidth && !hasFill && !hasTextColor) {
         return { ok: false, message: "変える項目がありません。" };
       }
       if (hasText) {
@@ -1038,6 +1125,18 @@ export function parseMcpEditPlanOps(
         const width = parseBubbleWidth(op.width);
         if (!width.ok) return width;
       }
+      let fillValue: string | null | undefined;
+      if (hasFill) {
+        const fill = parseMcpBubbleColorField(op.fill, "fill");
+        if (!fill.ok) return fill;
+        fillValue = fill.value;
+      }
+      let textColorValue: string | null | undefined;
+      if (hasTextColor) {
+        const textColor = parseMcpBubbleColorField(op.textColor, "textColor");
+        if (!textColor.ok) return textColor;
+        textColorValue = textColor.value;
+      }
       const parsed: McpEditPlanUpdateBubbleOp = {
         type: "updateBubble",
         bubbleId: op.bubbleId,
@@ -1046,6 +1145,8 @@ export function parseMcpEditPlanOps(
       if (hasDx) parsed.dx = op.dx as number;
       if (hasDy) parsed.dy = op.dy as number;
       if (hasWidth) parsed.width = op.width as number;
+      if (hasFill) parsed.fill = fillValue ?? null;
+      if (hasTextColor) parsed.textColor = textColorValue ?? null;
       ops.push(parsed);
     } else if (type === "deleteBubble") {
       if (typeof op.bubbleId !== "string") {

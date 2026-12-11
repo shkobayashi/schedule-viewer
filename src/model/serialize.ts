@@ -20,6 +20,21 @@ import type {
 } from "./types";
 import { SCHEDULE_SCHEMA_VERSION } from "./types";
 
+function orderBubbleJsonFields(bubble: SpeechBubble): Record<string, unknown> {
+  const ordered: Record<string, unknown> = {
+    id: bubble.id,
+    target: { kind: bubble.target.kind, id: bubble.target.id },
+    anchor: bubble.anchor,
+    dx: bubble.dx,
+    dy: bubble.dy,
+    width: bubble.width,
+    text: bubble.text,
+  };
+  if (bubble.fill !== undefined) ordered.fill = bubble.fill;
+  if (bubble.textColor !== undefined) ordered.textColor = bubble.textColor;
+  return ordered;
+}
+
 function taskToJson(
   task: Task,
   fields: readonly ScheduleFieldDef[] | undefined,
@@ -93,15 +108,7 @@ export function scheduleToJson(
       : undefined;
   const bubbleJson =
     bubbles != null && bubbles.length > 0
-      ? bubbles.map((bubble) => ({
-          id: bubble.id,
-          target: { kind: bubble.target.kind, id: bubble.target.id },
-          anchor: bubble.anchor,
-          dx: bubble.dx,
-          dy: bubble.dy,
-          width: bubble.width,
-          text: bubble.text,
-        }))
+      ? bubbles.map((bubble) => orderBubbleJsonFields(bubble))
       : undefined;
   const withRootArrays = <T extends ScheduleDocument>(doc: T): T => {
     let next = doc;
@@ -281,15 +288,7 @@ function orderScheduleKeys(
     }));
   }
   if (doc.bubbles != null && doc.bubbles.length > 0) {
-    result.bubbles = doc.bubbles.map((bubble) => ({
-      id: bubble.id,
-      target: { kind: bubble.target.kind, id: bubble.target.id },
-      anchor: bubble.anchor,
-      dx: bubble.dx,
-      dy: bubble.dy,
-      width: bubble.width,
-      text: bubble.text,
-    }));
+    result.bubbles = doc.bubbles.map((bubble) => orderBubbleJsonFields(bubble));
   }
   if (documentHasLevels(doc)) {
     result.levels = doc.levels;

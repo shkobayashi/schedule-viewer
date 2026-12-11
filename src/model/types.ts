@@ -115,6 +115,10 @@ export type SpeechBubble = {
   dy: number;
   width: number;
   text: string;
+  /** 吹き出し本体の地。小文字 `#rrggbb` で保存する。 */
+  fill?: string;
+  /** 吹き出し本文の色。省略時はテーマの文字色。 */
+  textColor?: string;
 };
 
 export type ScheduleDocument = {

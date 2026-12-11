@@ -75,7 +75,7 @@
 | `confidence` | タスクとマイルストンの確度。`tentative`（未確定）か `committed`（確定）。日付を合意したかどうかで、着手や進捗とは独立 |
 | `predecessors` | 先行タスクの `id`。重複しない。自分自身は指定できない。存在しない ID は不可。循環も不可。後続は各タスクの `predecessors` から導く |
 | `connections` | 任意。1件以上あるときだけ書く。終わってから始まる前後とは別の、2タスク間の繋がり。各要素は `taskIds`（実在タスクの UUID がちょうど2つ。同じ id は不可。並びは方向ではない）と `label`（1文字以上）。同じ2タスクの組は1回だけ。日の前後は見ない。色・太さ・ふくらみは JSON に書かない |
-| `bubbles` | 任意。1件以上あるときだけ書く。行に付く吹き出し。各要素は `id`（UUID）、`target`（`kind` は `row`、`id` はカテゴリ・グループ・タスク・見出し行のいずれかの実在 id）、`anchor`（`n` `ne` `e` `se` `s` `sw` `w` `nw`）、有限の `dx` と `dy`、`width`（72 以上）、`text`（1文字以上。改行可。空白だけは拒否する）。`dx`、`dy`、`width` はスケール前の px である。吹き出し id は文書内で他 id と重複しない |
+| `bubbles` | 任意。1件以上あるときだけ書く。行に付く吹き出し。各要素は `id`（UUID）、`target`（`kind` は `row`、`id` はカテゴリ・グループ・タスク・見出し行のいずれかの実在 id）、`anchor`（`n` `ne` `e` `se` `s` `sw` `w` `nw`）、有限の `dx` と `dy`、`width`（72 以上）、`text`（1文字以上。改行可。空白だけは拒否する）。任意で `fill` と `textColor`（それぞれ `#rgb` または `#rrggbb`。保存時は小文字の `#rrggbb` に正規化する。省略したキーはテーマの地・文字色のまま）。`dx`、`dy`、`width` はスケール前の px である。吹き出し id は文書内で他 id と重複しない |
 | `milestoneId` | 対応するマイルストンの `id`。未設定は `null`。存在しない ID は不可 |
 | `tags` | 任意。説明用の文字列の配列。各要素は1文字以上。前後の空白だけは不可。同一タスク内で、空白を除いた文字列が重複したら拒否する。大文字小文字は区別する。0件のときはプロパティを書かない |
 | `fieldValues` | 任意。追加項目の値。プロパティ名は使用中の拡張項目の合成キー `プラグインID_項目ID` である。1件以上あるときだけ書く。`text` は1文字以上の文字列（改行不可）。`number` は有限の数値。`date` は実在する `YYYY-MM-DD`。`choice` は `choices` のいずれか。定義に無いキーは開ける。値の型だけ検査し、保存しても消さない。型と必須の検査は、使用中の拡張に一致したキーだけを見る |
@@ -257,7 +257,7 @@
 
 アプリが書くスケジュール JSON は [src/model/serialize.ts](../src/model/serialize.ts) のキー順で、2スペースのインデントである（[src/model/scheduleFile.ts](../src/model/scheduleFile.ts) の `serializeScheduleDocument`）。
 
-キーの順は `schemaVersion`、`title`、`milestoneGroups`、`milestones` のあと、繋がりがあるときだけ `connections` を置き、吹き出しがあるときだけ `bubbles` を置き、階層の定義が無いときは `categories`、あるときは `levels` と `outline` である。吹き出しの各要素は `id`、`target`、`anchor`、`dx`、`dy`、`width`、`text` の順である。マイルストングループは `id`、`name`。マイルストンは `id`、`name`、`date`、`confidence`、`groupId` の順である。カテゴリは `id`、`name`、`groups`、グループは `id`、`name`、`tasks` の順である。タスクは `id`、`name`、`start`、`end`、`assigneeId`、`status`、`progress`、`confidence`、`predecessors`、`milestoneId` の順で、項目があるときだけ `todos` を付け、タグがあるときだけ `tags` を付け、値があるときだけ `fieldValues` を付け、ノートがあるときだけ最後に `note` を付ける。`fieldValues` のキー順は、使用中の拡張項目の定義の並びに合わせる。空白だけのノートは書かない。保存時は各タグの前後の空白を除き、空は捨て、重複は先のものを残す。
+キーの順は `schemaVersion`、`title`、`milestoneGroups`、`milestones` のあと、繋がりがあるときだけ `connections` を置き、吹き出しがあるときだけ `bubbles` を置き、階層の定義が無いときは `categories`、あるときは `levels` と `outline` である。吹き出しの各要素は `id`、`target`、`anchor`、`dx`、`dy`、`width`、`text` の順で、地や文字色があるときだけ `fill` と `textColor` を `text` の直後に付ける。マイルストングループは `id`、`name`。マイルストンは `id`、`name`、`date`、`confidence`、`groupId` の順である。カテゴリは `id`、`name`、`groups`、グループは `id`、`name`、`tasks` の順である。タスクは `id`、`name`、`start`、`end`、`assigneeId`、`status`、`progress`、`confidence`、`predecessors`、`milestoneId` の順で、項目があるときだけ `todos` を付け、タグがあるときだけ `tags` を付け、値があるときだけ `fieldValues` を付け、ノートがあるときだけ最後に `note` を付ける。`fieldValues` のキー順は、使用中の拡張項目の定義の並びに合わせる。空白だけのノートは書かない。保存時は各タグの前後の空白を除き、空は捨て、重複は先のものを残す。
 
 未保存かどうかは、この形にした文字列と、最後に開いた・保存した・読み直したときの文字列を比べて決める。インデントやキー順だけが違うファイルは、同じ内容として扱う。
 
