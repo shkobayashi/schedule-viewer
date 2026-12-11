@@ -541,6 +541,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `baselineDiffsBubbles.test.ts` | `mergeBaselineBubbles` の両側削除・画面のみ追加・衝突 | SYNC-01, FILE-07 |
 | `bubbles.test.ts` | `migrateScheduleV8ToV9` / `validateBubbles`（参照切れ・重複 id・幅） | FILE-01, FILE-04 |
 | `bubbles.test.ts` | `bubbleAttach_migratesAnchorEToRightHalf` | FILE-01, EDIT-24, MCP-01 |
+| `bubbles.test.ts` | `parseScheduleText_attachWinsOverAnchor` | FILE-01, EDIT-24, MCP-01 |
 | `bubbles.test.ts` | `bubbleAttach_cornerKeepsTheSamePoint` | EDIT-24 |
 | 同上 | `orders bubbles by visible rows then array order` | EDIT-24 |
 | 同上 | `stops at the ends when stepping selection` | EDIT-24 |
@@ -1143,7 +1144,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `screenContext.test.ts` | `returns an empty array when nothing is selected` | MCP-01 |
 | `screenContext.test.ts` | `selectedBubbles_reportsTargetAndAttach` | MCP-01, EDIT-24 |
 | `screenContext.test.ts` | `current_schedule_writesAttachOmitsAnchor` | MCP-01, FILE-01, EDIT-24 |
-| 同上 | `returns one bubble with task target name and visible true` | MCP-01 |
+| 同上 | `selectedBubbles_reportsTargetAndAttach` | MCP-01 |
 | 同上 | `resolves category and group names` | MCP-01 |
 | 同上 | `resolves heading name in outline storage` | MCP-01 |
 | 同上 | `keeps a hidden target row with visible false` | MCP-01 |

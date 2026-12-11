@@ -101,6 +101,42 @@ describe("bubble attach migration", () => {
     expect(parsed.canonicalJson).not.toContain('"anchor"');
   });
 
+  it("parseScheduleText_attachWinsOverAnchor", () => {
+    const raw = JSON.stringify({
+      schemaVersion: 9,
+      title: "t",
+      milestoneGroups: [],
+      milestones: [],
+      categories: taskDoc().categories,
+      bubbles: [
+        {
+          id: BUBBLE,
+          target: { kind: "row", id: TASK },
+          attach: { side: "top", ratio: 0.25 },
+          anchor: "e",
+          dx: 0,
+          dy: 0,
+          width: 80,
+          text: "x",
+        },
+      ],
+    });
+    const parsed = parseScheduleText(raw);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.document.bubbles?.[0]?.attach).toEqual({
+      side: "top",
+      ratio: 0.25,
+    });
+    expect(
+      (parsed.document.bubbles?.[0] as SpeechBubble & { anchor?: string })
+        .anchor,
+    ).toBeUndefined();
+    expect(parsed.canonicalJson).toContain('"side": "top"');
+    expect(parsed.canonicalJson).toContain('"ratio": 0.25');
+    expect(parsed.canonicalJson).not.toContain('"anchor"');
+  });
+
   it("bubbleAttach_cornerKeepsTheSamePoint", () => {
     const anchors = ["ne", "se", "nw", "sw"] as const;
     for (const anchor of anchors) {

@@ -4,7 +4,6 @@ import {
   SPEECH_BUBBLE_DEFAULT_DY,
   SPEECH_BUBBLE_DEFAULT_WIDTH,
 } from "./bubbles";
-import { anchorToAttach } from "./bubbleAttach";
 import {
   bubbleAnchorFraction,
   bubbleAnchorPointInViewport,
@@ -213,6 +212,21 @@ describe("bubbleLayout", () => {
 
   it("layoutSidebarBubblePaint_rowAttachMatchesLegacyAnchor", () => {
     const rows = [taskRow("a", 40)];
+    const rowViewportTop = 40;
+    const rowHeight = 26;
+    const sidebarWidth = 280;
+    const scale = 1;
+    const layoutParams = {
+      rows,
+      scrollY: 0,
+      viewportHeight: 400,
+      rowHeight,
+      hiddenIndexes: [] as number[],
+      stickyDraws: [],
+      sidebarWidth,
+      scale,
+      measuredHeight: 40,
+    };
     const base = {
       id: "b1",
       target: { kind: "row" as const, id: "a" },
@@ -221,30 +235,48 @@ describe("bubbleLayout", () => {
       width: SPEECH_BUBBLE_DEFAULT_WIDTH,
       text: "memo",
     };
-    const legacyAnchors = ["e", "w", "n", "s", "ne", "se", "nw", "sw"] as const;
-    for (const anchor of legacyAnchors) {
-      const attach = anchorToAttach(anchor);
+    /** 旧 anchor と同じ取付。期待座標は行 y=40・高さ 26・左幅 280・倍率 1 から手計算。 */
+    const cases = [
+      {
+        attach: { side: "right" as const, ratio: 0.5 },
+        expected: { x: 0, y: rowViewportTop + 0.5 * rowHeight },
+      },
+      {
+        attach: { side: "left" as const, ratio: 0.5 },
+        expected: { x: -sidebarWidth * scale, y: rowViewportTop + 0.5 * rowHeight },
+      },
+      {
+        attach: { side: "top" as const, ratio: 0.5 },
+        expected: { x: -0.5 * sidebarWidth * scale, y: rowViewportTop },
+      },
+      {
+        attach: { side: "bottom" as const, ratio: 0.5 },
+        expected: { x: -0.5 * sidebarWidth * scale, y: rowViewportTop + rowHeight },
+      },
+      {
+        attach: { side: "right" as const, ratio: 0 },
+        expected: { x: 0, y: rowViewportTop },
+      },
+      {
+        attach: { side: "right" as const, ratio: 1 },
+        expected: { x: 0, y: rowViewportTop + rowHeight },
+      },
+      {
+        attach: { side: "left" as const, ratio: 0 },
+        expected: { x: -sidebarWidth * scale, y: rowViewportTop },
+      },
+      {
+        attach: { side: "left" as const, ratio: 1 },
+        expected: { x: -sidebarWidth * scale, y: rowViewportTop + rowHeight },
+      },
+    ] as const;
+    for (const { attach, expected } of cases) {
       const layout = layoutSidebarBubblePaint({
         bubble: { ...base, attach },
-        rows,
-        scrollY: 0,
-        viewportHeight: 400,
-        rowHeight: 26,
-        hiddenIndexes: [],
-        stickyDraws: [],
-        sidebarWidth: 280,
-        scale: 1,
-        measuredHeight: 40,
+        ...layoutParams,
       });
       expect(layout).not.toBeNull();
-      const legacyPoint = bubbleAnchorPointInViewport({
-        rowViewportTop: 40,
-        rowHeight: 26,
-        sidebarWidth: 280,
-        scale: 1,
-        anchor,
-      });
-      expect(layout!.anchorPoint).toEqual(legacyPoint);
+      expect(layout!.anchorPoint).toEqual(expected);
     }
   });
 
