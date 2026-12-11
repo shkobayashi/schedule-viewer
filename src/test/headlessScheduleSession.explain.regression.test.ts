@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { displayedCollapsedBubbleSet } from "../model/explainView";
 import {
   APPLY_EXPLANATION_PATTERN_NO_OVERLAY,
   APPLY_EXPLANATION_PATTERN_UNKNOWN,
   EXPLAIN_OVERLAY_PATTERNS_REJECT,
 } from "../model/explainOverlayPatterns";
+import type { ScheduleId } from "../model/types";
 import { openHeadlessSchedule, type HeadlessSchedule, type HeadlessStep } from "./headlessScheduleSession";
 import { readRegressionText } from "./searchErrorKeysFixtures";
 
@@ -38,18 +40,25 @@ describe("headlessScheduleSession explain regression", () => {
 
   it("explain_view_collapsedBubbleIds_clearRemovesOverride", async () => {
     const session = openSmoke();
+    const userCollapsed = new Set<ScheduleId>([
+      "f1000001-0000-4000-8000-000000000099",
+    ]);
     const applied = await session.run({
       tool: "explain_view",
       envelope: { collapsedBubbleIds: [] },
     });
     expect(applied.ok).toBe(true);
     expect(applied.explainView?.collapsedBubbleOverride?.size).toBe(0);
+    expect(displayedCollapsedBubbleSet(userCollapsed, applied.explainView).size).toBe(0);
     const cleared = await session.run({
       tool: "explain_view",
       envelope: { clear: true },
     });
     expect(cleared.ok).toBe(true);
     expect(cleared.explainView).toBeNull();
+    expect(displayedCollapsedBubbleSet(userCollapsed, cleared.explainView)).toEqual(
+      userCollapsed,
+    );
   });
 
   it("explain_view_rejectsUnknownCollapsedBubbleId_withoutChangingState", async () => {
