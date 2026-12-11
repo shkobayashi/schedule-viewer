@@ -16,6 +16,43 @@ type ContextMenuProps = {
   onClose: () => void;
 };
 
+type ColorMenuItem = Extract<ContextMenuItem, { type: "color" }>;
+
+function ContextMenuColorInput({ item }: { item: ColorMenuItem }) {
+  const [preview, setPreview] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const onChangeRef = useRef(item.onChange);
+  onChangeRef.current = item.onChange;
+
+  useEffect(() => {
+    setPreview(null);
+  }, [item.value]);
+
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    const onNativeChange = () => {
+      const value = el.value;
+      setPreview(null);
+      onChangeRef.current(value);
+    };
+    el.addEventListener("change", onNativeChange);
+    return () => el.removeEventListener("change", onNativeChange);
+  }, [item.id]);
+
+  return (
+    <input
+      ref={inputRef}
+      type="color"
+      value={preview ?? item.value}
+      aria-label={item.label}
+      onPointerDown={(event) => event.stopPropagation()}
+      onClick={(event) => event.stopPropagation()}
+      onInput={(event) => setPreview(event.currentTarget.value)}
+    />
+  );
+}
+
 export function ContextMenu({ x, y, items, onClose }: ContextMenuProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [shift, setShift] = useState({ x: 0, y: 0 });
@@ -98,14 +135,7 @@ export function ContextMenu({ x, y, items, onClose }: ContextMenuProps) {
             data-menu-item-host="true"
           >
             <span className="context-menu-color-label">{item.label}</span>
-            <input
-              type="color"
-              value={item.value}
-              aria-label={item.label}
-              onPointerDown={(event) => event.stopPropagation()}
-              onClick={(event) => event.stopPropagation()}
-              onChange={(event) => item.onChange(event.target.value)}
-            />
+            <ContextMenuColorInput item={item} />
           </label>
         ) : (
           <button
