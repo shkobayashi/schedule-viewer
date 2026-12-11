@@ -770,6 +770,7 @@ export function SidebarBubbles({
                 value={draftText}
                 autoFocus
                 rows={1}
+                style={{ ...shellStyle, ...bodyFillStyle }}
                 onChange={(event) => setDraftText(event.target.value)}
                 onBlur={() => commitEdit(bubble.id)}
                 onKeyDown={(event) => onEditKeyDown(bubble.id, event)}

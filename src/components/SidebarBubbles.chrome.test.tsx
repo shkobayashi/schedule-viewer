@@ -1,7 +1,11 @@
 // @vitest-environment jsdom
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { SidebarBubbles } from "./SidebarBubbles";
+import { TimelineExplanationBalloons } from "./TimelineExplanationBalloons";
+import { buildExplanationOverlayGeometry } from "../model/explainOverlayLayout";
+import { parseDate } from "../model/dates";
 import type { SpeechBubble, VisibleRow } from "../model/types";
 
 const TASK_A = "e1000001-0000-4000-8000-000000000001";
@@ -38,43 +42,109 @@ const styledBubble: SpeechBubble = {
   textColor: "#112233",
 };
 
+const timelineStart = parseDate("2026-01-01");
+const pxPerDay = 20;
+const scrollX = 100;
+const dateToX = (d: Date) =>
+  Math.floor((d.getTime() - timelineStart.getTime()) / 86400000) * pxPerDay -
+  scrollX;
+
+function buildBubbleExplanationGeometry(bubbles: SpeechBubble[]) {
+  return buildExplanationOverlayGeometry({
+    marks: [{ bubbleId: BUBBLE_A, kind: "change", label: "注" }],
+    visibleRows: rows,
+    dateToX,
+    pxPerDay,
+    scrollY: 0,
+    rowHeight: 24,
+    barHeight: 14,
+    bodyHeight: 200,
+    headerHeight: 30,
+    timelineWidth: 400,
+    liveAnchors: new Map(),
+    milestones: [],
+    milestoneCenterYById: new Map(),
+    milestoneDiamondSize: 11,
+    bubbles: bubbles.map((bubble) =>
+      bubble.id === BUBBLE_A ? { ...bubble, dy: 0 } : bubble,
+    ),
+    sidebarWidth: 200,
+    stickyHiddenIndexes: [],
+    stickyDraws: [],
+    displayScale: 1,
+  });
+}
+
 function renderBubbles(
   bubbles: SpeechBubble[],
   collapsedBubbleIds?: ReadonlySet<string>,
+  extra?: ReactNode,
 ) {
   return render(
-    <SidebarBubbles
-      bubbles={bubbles}
-      rows={rows}
-      scrollY={0}
-      viewportHeight={200}
-      rowHeight={24}
-      sticky={{ hiddenIndexes: [], draws: [], clipTop: 0 }}
-      sidebarWidth={200}
-      uiScale={1}
-      canEditDocument
-      onCommitBubbleText={() => undefined}
-      onCommitBubbleMove={() => undefined}
-      onCommitBubbleWidth={() => undefined}
-      onDeleteBubble={() => undefined}
-      onBubbleContextMenu={() => undefined}
-      selectedBubbleId={BUBBLE_A}
-      onSelectedBubbleIdChange={() => undefined}
-      onWheel={vi.fn()}
-      collapsedBubbleIds={collapsedBubbleIds}
-      onToggleSpeechBubbleCollapsed={() => undefined}
-    />,
+    <>
+      <SidebarBubbles
+        bubbles={bubbles}
+        rows={rows}
+        scrollY={0}
+        viewportHeight={200}
+        rowHeight={24}
+        sticky={{ hiddenIndexes: [], draws: [], clipTop: 0 }}
+        sidebarWidth={200}
+        uiScale={1}
+        canEditDocument
+        onCommitBubbleText={() => undefined}
+        onCommitBubbleMove={() => undefined}
+        onCommitBubbleWidth={() => undefined}
+        onDeleteBubble={() => undefined}
+        onBubbleContextMenu={() => undefined}
+        selectedBubbleId={BUBBLE_A}
+        onSelectedBubbleIdChange={() => undefined}
+        onWheel={vi.fn()}
+        collapsedBubbleIds={collapsedBubbleIds}
+        onToggleSpeechBubbleCollapsed={() => undefined}
+      />
+      {extra}
+    </>,
   );
 }
 
 describe("SidebarBubbles chrome", () => {
   it("speechBubbleChrome_appliesFillAndTextColor", () => {
-    renderBubbles([styledBubble]);
+    const geo = buildBubbleExplanationGeometry([styledBubble]);
+    renderBubbles(
+      [styledBubble],
+      undefined,
+      <TimelineExplanationBalloons
+        balloons={geo.bodyBalloons}
+        bubbleFrames={geo.bodyBubbleFrames}
+      />,
+    );
     const shell = document.querySelector(".sidebar-bubble") as HTMLElement;
     const body = document.querySelector(".sidebar-bubble-body") as HTMLElement;
+    const mark = document.querySelector(
+      "[data-explanation-bubble-mark]",
+    ) as HTMLElement;
     expect(shell.style.color).toBe("rgb(17, 34, 51)");
     expect(body.style.backgroundColor).toBe("rgb(170, 187, 204)");
     expect(screen.getByText("色付き")).toBeTruthy();
+    expect(mark).toBeTruthy();
+    expect(mark.style.outlineColor).toBe("var(--explanation-mark-change-ring)");
+    expect(mark.style.outlineColor).not.toBe(body.style.backgroundColor);
+  });
+
+  it("speechBubbleChrome_editTextareaKeepsFillAndTextColor", async () => {
+    renderBubbles([styledBubble]);
+    fireEvent.doubleClick(screen.getByText("色付き"));
+    await waitFor(() => {
+      expect(
+        document.querySelector(".sidebar-bubble-textarea"),
+      ).toBeTruthy();
+    });
+    const textarea = document.querySelector(
+      ".sidebar-bubble-textarea",
+    ) as HTMLTextAreaElement;
+    expect(textarea.style.backgroundColor).toBe("rgb(170, 187, 204)");
+    expect(textarea.style.color).toBe("rgb(17, 34, 51)");
   });
 
   it("speechBubbleChrome_collapsedMarkerUsesFillAndTextColor", () => {

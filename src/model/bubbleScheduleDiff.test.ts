@@ -163,6 +163,7 @@ describe("appendBubbleScheduleDiff", () => {
         width: 80,
         text: "同じ",
         fill: "#111111",
+        textColor: "#222222",
       },
     ]);
     const screen = doc([
@@ -175,6 +176,7 @@ describe("appendBubbleScheduleDiff", () => {
         width: 80,
         text: "同じ",
         fill: "#aabbcc",
+        textColor: "#334455",
       },
     ]);
     const lines: string[] = [];
@@ -187,5 +189,6 @@ describe("appendBubbleScheduleDiff", () => {
     const changeBlock = lines.find((line) => line.startsWith("変更 吹き出し"));
     expect(changeBlock).toBeDefined();
     expect(changeBlock).toContain("fill: #aabbcc");
+    expect(changeBlock).toContain("textColor: #334455");
   });
 });
