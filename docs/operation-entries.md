@@ -126,7 +126,7 @@
 | 吹き出しを削除 | | 削除 | 吹き出しを削除 | Delete（吹き出し選択時は Backspace も可） | | | | | | `EDIT-24` |
 | 前の吹き出し | | | 前の吹き出し | ⌘⌥↑ / Ctrl+Alt+↑ | | | | | | `EDIT-24` |
 | 次の吹き出し | | | 次の吹き出し | ⌘⌥↓ / Ctrl+Alt+↓ | | | | | | `EDIT-24` |
-| 吹き出しを畳む／展開 | | | | ⌘⌥← / Ctrl+Alt+← | | | | `set_view`（collapsedBubbleIds） | `--screen set_view` | `EDIT-24` |
+| 吹き出しを畳む／展開 | | | | ⌘⌥← / Ctrl+Alt+← | | | 展開中は吹き出し右上の「−」、畳んだあとは行の東辺の「+」でも切り替えられる | `set_view`（collapsedBubbleIds） | `--screen set_view` | `EDIT-24` |
 | カテゴリ名を変更 | | 名前を変更 | | | | | | `edit_plan` | `--screen edit_plan` | `EDIT-13` |
 | 下にカテゴリを追加 | | 下にカテゴリを追加 | | | | | | `edit_plan` | `--screen edit_plan` | `EDIT-18` |
 | グループを追加（カテゴリ下） | | グループを追加 | | | | | | `edit_plan` | `--screen edit_plan` | `EDIT-18` |

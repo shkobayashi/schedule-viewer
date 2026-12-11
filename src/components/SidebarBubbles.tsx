@@ -57,7 +57,7 @@ type SidebarBubblesProps = {
   skipBubbleAutoSelectIdsRef?: MutableRefObject<ReadonlySet<ScheduleId>>;
   onBubbleHeightMeasured?: (bubbleId: ScheduleId, height: number) => void;
   collapsedBubbleIds?: ReadonlySet<ScheduleId>;
-  onExpandCollapsedBubble?: (bubbleId: ScheduleId) => void;
+  onToggleSpeechBubbleCollapsed?: (bubbleId: ScheduleId) => void;
 };
 
 type DragMode =
@@ -113,7 +113,7 @@ export function SidebarBubbles({
   skipBubbleAutoSelectIdsRef,
   onBubbleHeightMeasured,
   collapsedBubbleIds = new Set(),
-  onExpandCollapsedBubble,
+  onToggleSpeechBubbleCollapsed,
 }: SidebarBubblesProps) {
   const [editingBubbleId, setEditingBubbleId] = useState<ScheduleId | null>(
     null,
@@ -640,12 +640,19 @@ export function SidebarBubbles({
     commitEdit(bubbleId);
   };
 
+  const stopToggleBubbleEvent = (event: { stopPropagation: () => void }) => {
+    event.stopPropagation();
+  };
+
+  const collapseBubbleFromToggle = (bubbleId: ScheduleId) => {
+    onToggleSpeechBubbleCollapsed?.(bubbleId);
+  };
+
   if (list.length === 0) return null;
 
   return (
     <div
       className="sidebar-bubbles-overlay"
-      aria-hidden
       onWheel={(event) => onWheel(event.nativeEvent)}
     >
       <svg className="sidebar-bubbles-tails" aria-hidden>
@@ -671,11 +678,13 @@ export function SidebarBubbles({
         const selected = selectedBubbleId === bubble.id;
         if (collapsed) {
           return (
-            <div
+            <button
               key={bubble.id}
+              type="button"
               data-bubble-id={bubble.id}
               title={bubble.text}
-              className={`sidebar-bubble-collapsed-marker${
+              tabIndex={-1}
+              className={`sidebar-bubble-toggle sidebar-bubble-collapsed-marker${
                 selected ? " selected" : ""
               }`}
               style={{
@@ -684,16 +693,14 @@ export function SidebarBubbles({
                 width: displayBox.width,
                 height: displayBox.height,
               }}
-              onPointerDown={(event) => event.stopPropagation()}
+              aria-expanded={false}
+              aria-label="吹き出しを展開"
+              onPointerDown={stopToggleBubbleEvent}
               onClick={(event) => {
-                event.stopPropagation();
-                selectBubble(bubble.id);
+                stopToggleBubbleEvent(event);
+                collapseBubbleFromToggle(bubble.id);
               }}
-              onDoubleClick={(event) => {
-                event.stopPropagation();
-                onExpandCollapsedBubble?.(bubble.id);
-                startEdit(bubble);
-              }}
+              onDoubleClick={stopToggleBubbleEvent}
               onPointerEnter={() => setHoveredBubbleId(bubble.id)}
               onPointerLeave={() => {
                 setHoveredBubbleId((current) =>
@@ -706,7 +713,9 @@ export function SidebarBubbles({
                 selectBubble(bubble.id);
                 onBubbleContextMenu(bubble.id, event.clientX, event.clientY);
               }}
-            />
+            >
+              +
+            </button>
           );
         }
         return (
@@ -766,6 +775,22 @@ export function SidebarBubbles({
                 onPointerDown={(event) => beginMove(bubble, event)}
               />
             )}
+            {editing ? null : (
+              <button
+                type="button"
+                className="sidebar-bubble-toggle"
+                tabIndex={-1}
+                aria-expanded
+                aria-label="吹き出しを畳む"
+                onPointerDown={stopToggleBubbleEvent}
+                onClick={(event) => {
+                  stopToggleBubbleEvent(event);
+                  collapseBubbleFromToggle(bubble.id);
+                }}
+              >
+                {"\u2212"}
+              </button>
+            )}
             {canEditDocument ? (
               <div
                 className="sidebar-bubble-resize-handle"
@@ -805,6 +830,7 @@ function BubbleBody({
     <div
       ref={ref}
       className="sidebar-bubble-body"
+      aria-hidden
       onPointerDown={onPointerDown}
     >
       {text}

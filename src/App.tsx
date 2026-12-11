@@ -5518,7 +5518,7 @@ function App() {
             skipBubbleAutoSelectIdsRef={schedule.skipBubbleAutoSelectIdsRef}
             bubbleMeasuredHeightsRef={bubbleMeasuredHeightsRef}
             collapsedBubbleIds={schedule.collapsedBubbleIdSet}
-            onExpandCollapsedSpeechBubble={schedule.expandSpeechBubble}
+            onToggleSpeechBubbleCollapsed={schedule.toggleSpeechBubbleCollapsed}
           />
         </div>
         {selectedDetailTask ? (
