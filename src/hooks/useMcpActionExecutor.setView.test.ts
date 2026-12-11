@@ -9,7 +9,7 @@ import {
   type McpCalendarActionDeps,
 } from "../model/mcpCalendarAction";
 import { loadRegressionSchedule } from "../test/searchErrorKeysFixtures";
-import type { ScheduleDocument } from "../model/types";
+import { SCHEDULE_SCHEMA_VERSION, type ScheduleDocument } from "../model/types";
 
 const sampleDocument = (): ScheduleDocument =>
   structuredClone(loadRegressionSchedule("smoke.schedule.json"));
@@ -42,6 +42,7 @@ function baseInput(
       hiddenMilestoneIds: ["old-mark"],
       collapsedCategoryIds: [],
       collapsedGroupIds: [],
+      collapsedBubbleIds: [],
     }),
     applyPartialFilterViewState: vi.fn(),
     applyMcpSetViewLineage: vi.fn(),
@@ -100,6 +101,67 @@ describe("useMcpActionExecutor set_view lineage and hidden marks", () => {
     expect(applyPartialFilterViewState).toHaveBeenCalledWith({
       hiddenMilestoneIds: [],
     });
+  });
+
+  it("applySetView collapsedBubbleIds clears explanation then replaces person set", async () => {
+    const clearExplanationOnSetView = vi.fn();
+    const applyPartialFilterViewState = vi.fn();
+    const bubbleId = "b1";
+    const docWithBubble: ScheduleDocument = {
+      schemaVersion: SCHEDULE_SCHEMA_VERSION,
+      title: "T",
+      categories: [],
+      milestoneGroups: [],
+      milestones: [],
+      bubbles: [
+        {
+          id: bubbleId,
+          target: { kind: "row", id: "t1" },
+          anchor: "e",
+          dx: 8,
+          dy: -40,
+          width: 120,
+          text: "note",
+        },
+      ],
+    };
+    const { result } = renderHook(() =>
+      useMcpActionExecutor(
+        baseInput({
+          getDocument: () => docWithBubble,
+          clearExplanationOnSetView,
+          applyPartialFilterViewState,
+        }),
+      ),
+    );
+    const response = await result.current.applySetView({
+      collapsedBubbleIds: [bubbleId],
+    });
+    expect(response).toEqual({ ok: true, text: "見方を変えました。" });
+    expect(clearExplanationOnSetView).toHaveBeenCalledOnce();
+    expect(applyPartialFilterViewState).toHaveBeenCalledWith({
+      collapsedBubbleIds: [bubbleId],
+    });
+  });
+
+  it("applySetView without collapsedBubbleIds during explanation does not clear", async () => {
+    const clearExplanationOnSetView = vi.fn();
+    const applySetViewPreferences = vi.fn();
+    const { result } = renderHook(() =>
+      useMcpActionExecutor(
+        baseInput({
+          clearExplanationOnSetView,
+          applySetViewPreferences,
+        }),
+      ),
+    );
+
+    const response = await result.current.applySetView({
+      scrollX: 0,
+    });
+    expect(response).toEqual({ ok: true, text: "見方を変えました。" });
+    expect(clearExplanationOnSetView).not.toHaveBeenCalled();
+    expect(applySetViewPreferences).toHaveBeenCalled();
   });
 
   it("applySetView calendar clear runs executeMcpCalendarAction and only deselects", async () => {
