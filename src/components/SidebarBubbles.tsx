@@ -10,11 +10,21 @@ import {
   type MutableRefObject,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { EXPLANATION_OVERLAY_CAPTURE_ATTR } from "../model/captureMainForMcp";
 import {
+  bubbleAttachPointInViewport,
+  bubbleRowViewportPlacement,
+  BUBBLE_RETARGET_ROW_ATTACH,
   layoutSidebarBubblePaint,
+  nearestRowRetargetCandidate,
   pointerDeltaToUnscaled,
+  rowIndexForBubbleTarget,
   sidebarBubbleDisplayBox,
+  speechBubbleDxDyPreservingBoxScreenPosition,
   visibleRowId,
+  visibleRowRetargetCandidates,
+  type RowRetargetCandidate,
+  type SidebarBubblePaintLayout,
 } from "../model/bubbleLayout";
 import {
   speechBubbleChromeStyle,
@@ -25,6 +35,8 @@ import type { ScheduleId, SpeechBubble, VisibleRow } from "../model/types";
 
 const BUBBLE_MIN_WIDTH = 72;
 const BUBBLE_MOVE_THRESHOLD_PX = 3;
+const BUBBLE_RETARGET_HANDLE_SIZE_BASE = 10;
+const BUBBLE_RETARGET_CANDIDATE_SIZE_BASE = 8;
 const EMPTY_BUBBLES: readonly SpeechBubble[] = [];
 
 type SidebarBubblesProps = {
@@ -43,6 +55,12 @@ type SidebarBubblesProps = {
     dx: number,
     dy: number,
     touchOrder: boolean,
+  ) => void;
+  onCommitBubbleRetarget: (
+    bubbleId: ScheduleId,
+    rowId: ScheduleId,
+    dx: number,
+    dy: number,
   ) => void;
   onCommitBubbleWidth: (bubbleId: ScheduleId, width: number) => void;
   onDeleteBubble: (bubbleId: ScheduleId) => void;
@@ -64,6 +82,7 @@ type SidebarBubblesProps = {
   collapsedBubbleIds?: ReadonlySet<ScheduleId>;
   onToggleSpeechBubbleCollapsed?: (bubbleId: ScheduleId) => void;
   bubblesHidden?: boolean;
+  linkMode?: boolean;
 };
 
 type DragMode =
@@ -87,6 +106,16 @@ type DragMode =
       startWidth: number;
       nextWidth: number;
       moved: boolean;
+    }
+  | {
+      kind: "retarget";
+      bubbleId: ScheduleId;
+      pointerId: number;
+      startTargetRowId: ScheduleId;
+      boxLeft: number;
+      boxTop: number;
+      candidates: readonly RowRetargetCandidate[];
+      highlightRowId: ScheduleId | null;
     };
 
 export function SidebarBubbles({
@@ -101,6 +130,7 @@ export function SidebarBubbles({
   canEditDocument,
   onCommitBubbleText,
   onCommitBubbleMove,
+  onCommitBubbleRetarget,
   onCommitBubbleWidth,
   onDeleteBubble,
   onBubbleContextMenu,
@@ -121,6 +151,7 @@ export function SidebarBubbles({
   collapsedBubbleIds = new Set(),
   onToggleSpeechBubbleCollapsed,
   bubblesHidden = false,
+  linkMode = false,
 }: SidebarBubblesProps) {
   const [editingBubbleId, setEditingBubbleId] = useState<ScheduleId | null>(
     null,
@@ -139,7 +170,12 @@ export function SidebarBubbles({
       hoveredBubbleIdRef.current = hoveredBubbleId;
     }
   }, [hoveredBubbleId, hoveredBubbleIdRef]);
+  const overlayRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<DragMode | null>(null);
+  const [retargetHighlightRowId, setRetargetHighlightRowId] = useState<
+    ScheduleId | null
+  >(null);
+  const [retargetActive, setRetargetActive] = useState(false);
   const [liveDxDy, setLiveDxDy] = useState<{
     id: ScheduleId;
     dx: number;
@@ -167,6 +203,8 @@ export function SidebarBubbles({
       dragRef.current = null;
       setLiveDxDy(null);
       setLiveWidth(null);
+      setRetargetHighlightRowId(null);
+      setRetargetActive(false);
       onDraggingChange?.(false);
     }
   }, [editingBubbleId, onDraggingChange]);
@@ -228,6 +266,38 @@ export function SidebarBubbles({
     viewportHeight,
   ]);
 
+  const rowRetargetCandidates = useMemo(() => {
+    return visibleRowRetargetCandidates({
+      rows,
+      scrollY,
+      viewportHeight,
+      rowHeight,
+      hiddenIndexes: sticky.hiddenIndexes,
+      stickyDraws: sticky.draws,
+      sidebarWidth,
+      scale: uiScale,
+    });
+  }, [
+    rowHeight,
+    rows,
+    scrollY,
+    sidebarWidth,
+    sticky.draws,
+    sticky.hiddenIndexes,
+    uiScale,
+    viewportHeight,
+  ]);
+
+  const pointerPositionInOverlay = useCallback(
+    (clientX: number, clientY: number) => {
+      const overlay = overlayRef.current;
+      if (overlay == null) return { x: clientX, y: clientY };
+      const rect = overlay.getBoundingClientRect();
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    },
+    [],
+  );
+
   const remeasureBubble = useCallback((id: ScheduleId, height: number) => {
     const prev = heightByIdRef.current.get(id);
     if (prev === height) return;
@@ -240,6 +310,18 @@ export function SidebarBubbles({
     (clientX: number, clientY: number, pointerId: number) => {
       const drag = dragRef.current;
       if (drag == null || drag.pointerId !== pointerId) return;
+      if (drag.kind === "retarget") {
+        const pointer = pointerPositionInOverlay(clientX, clientY);
+        const snap = nearestRowRetargetCandidate(
+          pointer,
+          drag.candidates,
+          uiScale,
+        );
+        const nextId = snap?.rowId ?? null;
+        drag.highlightRowId = nextId;
+        setRetargetHighlightRowId(nextId);
+        return;
+      }
       if (drag.kind === "move") {
         const deltaX = clientX - drag.startX;
         const deltaY = clientY - drag.startY;
@@ -266,7 +348,7 @@ export function SidebarBubbles({
       drag.nextWidth = nextWidth;
       setLiveWidth({ id: drag.bubbleId, width: nextWidth });
     },
-    [uiScale],
+    [pointerPositionInOverlay, uiScale],
   );
 
   const finishDrag = useCallback((pointerId?: number) => {
@@ -275,6 +357,41 @@ export function SidebarBubbles({
       if (pointerId != null && drag.pointerId !== pointerId) return;
       dragRef.current = null;
       onDraggingChange?.(false);
+      if (drag.kind === "retarget") {
+        setRetargetHighlightRowId(null);
+        setRetargetActive(false);
+        const bubble = list.find((item) => item.id === drag.bubbleId);
+        if (bubble == null) return;
+        const snapRowId = drag.highlightRowId;
+        if (snapRowId == null) return;
+        const rowIndex = rowIndexForBubbleTarget(rows, snapRowId);
+        if (rowIndex == null) return;
+        const placement = bubbleRowViewportPlacement({
+          rows,
+          rowIndex,
+          scrollY,
+          viewportHeight,
+          rowHeight,
+          hiddenIndexes: sticky.hiddenIndexes,
+          stickyDraws: sticky.draws,
+        });
+        if (placement == null) return;
+        const newAnchor = bubbleAttachPointInViewport({
+          rowViewportTop: placement.rowViewportTop,
+          rowHeight,
+          sidebarWidth,
+          scale: uiScale,
+          attach: BUBBLE_RETARGET_ROW_ATTACH,
+        });
+        const { dx, dy } = speechBubbleDxDyPreservingBoxScreenPosition({
+          boxLeft: drag.boxLeft,
+          boxTop: drag.boxTop,
+          newAnchorPoint: newAnchor,
+          scale: uiScale,
+        });
+        onCommitBubbleRetarget(bubble.id, snapRowId, dx, dy);
+        return;
+      }
       if (drag.kind === "move") {
         const bubble = list.find((item) => item.id === drag.bubbleId);
         if (bubble == null) {
@@ -305,7 +422,21 @@ export function SidebarBubbles({
       }
       setLiveWidth(null);
     },
-    [list, onCommitBubbleMove, onCommitBubbleWidth, onDraggingChange],
+    [
+      list,
+      onCommitBubbleMove,
+      onCommitBubbleRetarget,
+      onCommitBubbleWidth,
+      onDraggingChange,
+      rowHeight,
+      rows,
+      scrollY,
+      sidebarWidth,
+      sticky.draws,
+      sticky.hiddenIndexes,
+      uiScale,
+      viewportHeight,
+    ],
   );
 
   useEffect(() => {
@@ -368,6 +499,12 @@ export function SidebarBubbles({
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target;
       if (target instanceof Element && target.closest(".sidebar-bubble")) return;
+      if (
+        target instanceof Element &&
+        target.closest(".sidebar-bubble-retarget-handle")
+      ) {
+        return;
+      }
       selectBubble(null);
     };
     document.addEventListener("pointerdown", onPointerDown);
@@ -432,6 +569,42 @@ export function SidebarBubbles({
       selectBubble(added[0]!);
     }
   }, [list, rowIdsKey, rows.length, selectBubble, skipBubbleAutoSelectIdsRef]);
+
+  const beginRetarget = (
+    bubble: SpeechBubble,
+    layout: SidebarBubblePaintLayout,
+    collapsed: boolean,
+    event: ReactPointerEvent<HTMLElement>,
+  ) => {
+    if (!canEditDocument || editingBubbleId != null || linkMode) return;
+    if (event.button !== 0) return;
+    event.stopPropagation();
+    if (bubble.target.kind !== "row") return;
+    selectBubble(bubble.id);
+    const displayBox = sidebarBubbleDisplayBox(layout, collapsed, uiScale);
+    const pointer = pointerPositionInOverlay(event.clientX, event.clientY);
+    const initialSnap = nearestRowRetargetCandidate(
+      pointer,
+      rowRetargetCandidates,
+      uiScale,
+    );
+    dragRef.current = {
+      kind: "retarget",
+      bubbleId: bubble.id,
+      pointerId: event.pointerId,
+      startTargetRowId: bubble.target.id,
+      boxLeft: displayBox.left,
+      boxTop: displayBox.top,
+      candidates: rowRetargetCandidates,
+      highlightRowId: initialSnap?.rowId ?? null,
+    };
+    setRetargetActive(true);
+    setRetargetHighlightRowId(initialSnap?.rowId ?? null);
+    onDraggingChange?.(true);
+    if ("setPointerCapture" in event.currentTarget) {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+  };
 
   const beginMove = (
     bubble: SpeechBubble,
@@ -657,8 +830,25 @@ export function SidebarBubbles({
 
   if (bubblesHidden || list.length === 0) return null;
 
+  const selectedLayout =
+    selectedBubbleId != null
+      ? paintLayouts.find((layout) => layout.bubble.id === selectedBubbleId) ??
+        null
+      : null;
+  const selectedCollapsed =
+    selectedBubbleId != null && collapsedBubbleIds.has(selectedBubbleId);
+  const retargetHandleSize = BUBBLE_RETARGET_HANDLE_SIZE_BASE * uiScale;
+  const retargetCandidateSize = BUBBLE_RETARGET_CANDIDATE_SIZE_BASE * uiScale;
+  const showRetargetHandle =
+    canEditDocument &&
+    !linkMode &&
+    editingBubbleId == null &&
+    selectedLayout != null &&
+    selectedLayout.bubble.target.kind === "row";
+
   return (
     <div
+      ref={overlayRef}
       className="sidebar-bubbles-overlay"
       onWheel={(event) => onWheel(event.nativeEvent)}
     >
@@ -832,6 +1022,46 @@ export function SidebarBubbles({
           </div>
         );
       })}
+      {retargetActive
+        ? rowRetargetCandidates.map((candidate) => (
+            <div
+              key={`retarget-candidate-${candidate.rowId}`}
+              data-retarget-row-id={candidate.rowId}
+              className={`sidebar-bubble-retarget-candidate${
+                retargetHighlightRowId === candidate.rowId ? " active" : ""
+              }`}
+              {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
+              style={{
+                left: candidate.x - retargetCandidateSize / 2,
+                top: candidate.y - retargetCandidateSize / 2,
+                width: retargetCandidateSize,
+                height: retargetCandidateSize,
+              }}
+            />
+          ))
+        : null}
+      {showRetargetHandle ? (
+        <div
+          className="sidebar-bubble-retarget-handle"
+          {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
+          style={{
+            left:
+              selectedLayout.anchorPoint.x - retargetHandleSize / 2,
+            top:
+              selectedLayout.anchorPoint.y - retargetHandleSize / 2,
+            width: retargetHandleSize,
+            height: retargetHandleSize,
+          }}
+          onPointerDown={(event) =>
+            beginRetarget(
+              selectedLayout.bubble,
+              selectedLayout,
+              selectedCollapsed,
+              event,
+            )
+          }
+        />
+      ) : null}
     </div>
   );
 }

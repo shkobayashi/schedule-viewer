@@ -155,6 +155,12 @@ type TimelineProps = {
     dy: number,
     touchOrder: boolean,
   ) => void;
+  onCommitSpeechBubbleRetarget: (
+    bubbleId: ScheduleId,
+    rowId: ScheduleId,
+    dx: number,
+    dy: number,
+  ) => void;
   onCommitSpeechBubbleWidth: (bubbleId: ScheduleId, width: number) => void;
   onDeleteSpeechBubble: (bubbleId: ScheduleId) => void;
   onSpeechBubbleContextMenu: (
@@ -251,6 +257,7 @@ export function Timeline({
   bubbles,
   onCommitSpeechBubbleText,
   onCommitSpeechBubbleMove,
+  onCommitSpeechBubbleRetarget,
   onCommitSpeechBubbleWidth,
   onDeleteSpeechBubble,
   onSpeechBubbleContextMenu,
@@ -834,7 +841,9 @@ export function Timeline({
           canEditDocument={canEditDocument}
           onCommitBubbleText={onCommitSpeechBubbleText}
           onCommitBubbleMove={onCommitSpeechBubbleMove}
+          onCommitBubbleRetarget={onCommitSpeechBubbleRetarget}
           onCommitBubbleWidth={onCommitSpeechBubbleWidth}
+          linkMode={linkMode}
           onDeleteBubble={onDeleteSpeechBubble}
           onBubbleContextMenu={onSpeechBubbleContextMenu}
           autoEditBubbleId={speechBubbleAutoEditId}

@@ -151,6 +151,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | smoke schedule bubble stays hit-testable at display scale 2 | EDIT-24 |
 | `sidebar-bubbles.spec.ts` | adds, edits, drags, widens, deletes, and undoes a sidebar bubble | EDIT-24 |
 | `sidebar-bubbles.spec.ts` | explain overlay bubble mark highlights bubble not task bar | VIEW-16, EDIT-24 |
+| `sidebar-bubbles.spec.ts` | retargets a sidebar bubble by dragging the attach handle to another row | EDIT-24 |
 | `smoke-edit-drag.spec.ts` | clears the selection when the filter changes | TC-EDIT-01b |
 | `smoke-edit-drag.spec.ts` | commits a drag that starts as a right click and undoes it once | EDIT-02, EDIT-11 |
 | `smoke-edit-drag.spec.ts` | does not change horizontal scroll when a visible bar is clicked | NAV-01 |
@@ -1228,6 +1229,28 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `screenContext.test.ts` | `view_reportsBubblesHidden` | MCP-01, EDIT-24 |
 | `SidebarBubbles.chrome.test.tsx` | `speechBubbleChrome_drawsNothingWhenBubblesHidden` | EDIT-24, MCP-01 |
 | 同上 | `speechBubbleChrome_showsSavedCollapseAfterBubblesShownAgain` | EDIT-24 |
+| 同上 | `speechBubbleChrome_showsRetargetHandleWhenSelected` | EDIT-24 |
+| 同上 | `speechBubbleChrome_hidesHandleWhenBubblesHidden` | EDIT-24 |
+| 同上 | `speechBubbleChrome_handleScalesWithUiScale` | EDIT-24, SET-01 |
+| 同上 | `speechBubbleChrome_showsRetargetHandleOnCollapsedMarker` | EDIT-24 |
+| 同上 | `speechBubbleChrome_retargetChromeOmittedFromMcpPng` | EDIT-24, MCP-01 |
+| 同上 | `speechBubbleChrome_retargetDrag_omitsCandidateForFilteredRow` | EDIT-24, FILTER |
+| 同上 | `speechBubbleChrome_retargetDrag_omitsCandidateForCollapsedRow` | EDIT-24, NAV-04 |
+| 同上 | `speechBubbleChrome_retargetDrag_omitsCandidateForStickyHiddenRow` | EDIT-24 |
+| 同上 | `speechBubbleChrome_retargetDrag_placesCandidateAtEastEdgeMidpoint` | EDIT-24 |
+| 同上 | `speechBubbleChrome_retargetScalesHandleCandidateAndSnapRadiusAtUiScale2` | EDIT-24, SET-01 |
+| 同上 | `speechBubbleChrome_retargetCandidatesOmittedFromMcpPngDuringDrag` | EDIT-24, MCP-01 |
+| 同上 | `speechBubbleChrome_collapsedRetargetHandleAlignsWithAttachPoint` | EDIT-24 |
+| 同上 | `speechBubbleChrome_hidesRetargetHandleWhileEditingText` | EDIT-24 |
+| 同上 | `speechBubbleChrome_hidesRetargetHandleInLinkMode` | EDIT-24 |
+| `Sidebar.bubbles.dom.test.tsx` | `retargetBubble_dropOnRowKeepsScreenPosition` | EDIT-24 |
+| 同上 | `retargetBubble_dropElsewhereLeavesDocumentUnchanged` | EDIT-24 |
+| 同上 | `retargetBubble_isOneUndoStep` | EDIT-10, EDIT-24 |
+| 同上 | `retargetBubble_clearsExplanationWhenCommitSucceeds` | VIEW-16, EDIT-24 |
+| 同上 | `retargetBubble_keepsExplanationBandDuringDrag` | VIEW-16, EDIT-24 |
+| 同上 | `retargetBubble_dropOutsideRadiusKeepsExplanationBand` | VIEW-16, EDIT-24 |
+| `bubbleLayout.test.ts` | `visibleRowRetargetCandidates_omitsRowsHiddenByStickyIndexes` | EDIT-24 |
+| 同上 | `visibleRowRetargetCandidates_omitsRowsOutsideViewport` | EDIT-24 |
 | `explainOverlayLayout.test.ts` | `buildExplanationOverlayGeometry_omitsBubbleMarkWhenBubblesHidden` | VIEW-16, EDIT-24 |
 | `Sidebar.bubbles.dom.test.tsx` | `shows the new bubble when addBubble arrives while bubbles are hidden` | EDIT-24 |
 | `shortcuts.test.ts` | `does not step speech bubbles when visible count is zero including hidden bubbles` | EDIT-24, NAV-08 |

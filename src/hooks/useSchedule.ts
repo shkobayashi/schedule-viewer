@@ -2364,6 +2364,40 @@ export function useSchedule(
     [commitDocument],
   );
 
+  const commitSpeechBubbleRetarget = useCallback(
+    (
+      bubbleId: ScheduleId,
+      rowId: ScheduleId,
+      dx: number,
+      dy: number,
+    ) => {
+      commitDocument((doc) => {
+        const list = speechBubblesOrEmpty(doc.bubbles);
+        const bubble = list.find((item) => item.id === bubbleId);
+        if (bubble == null) return doc;
+        const nextTarget = { kind: "row" as const, id: rowId };
+        const nextAttach = SPEECH_BUBBLE_DEFAULT_ATTACH;
+        const unchanged =
+          bubble.target.kind === "row" &&
+          bubble.target.id === rowId &&
+          bubble.attach.side === nextAttach.side &&
+          bubble.attach.ratio === nextAttach.ratio &&
+          bubble.dx === dx &&
+          bubble.dy === dy;
+        if (unchanged) return doc;
+        const next = replaceSpeechBubble(list, bubbleId, {
+          target: nextTarget,
+          attach: nextAttach,
+          dx,
+          dy,
+        });
+        if (next == null) return doc;
+        return { ...doc, bubbles: next };
+      });
+    },
+    [commitDocument],
+  );
+
   const commitSpeechBubbleWidth = useCallback(
     (bubbleId: ScheduleId, width: number) => {
       commitDocument((doc) => {
@@ -2710,6 +2744,7 @@ export function useSchedule(
     stepSpeechBubbleSelection,
     commitSpeechBubbleText,
     commitSpeechBubbleMove,
+    commitSpeechBubbleRetarget,
     commitSpeechBubbleWidth,
     commitSpeechBubbleStyle,
     deleteSpeechBubble,

@@ -903,3 +903,299 @@ describe("Sidebar speech bubbles", () => {
     ).not.toBeInTheDocument();
   });
 });
+
+function bubbleTailY1(): number {
+  const line = document.querySelector(".sidebar-bubbles-tails line");
+  if (line == null) throw new Error("tail line missing");
+  const value = line.getAttribute("y1");
+  if (value == null) throw new Error("tail y1 missing");
+  return Number(value);
+}
+
+function retargetCandidateClientCenter(rowId: string): { x: number; y: number } {
+  const node = document.querySelector(
+    `.sidebar-bubble-retarget-candidate[data-retarget-row-id="${rowId}"]`,
+  );
+  const overlay = document.querySelector(".sidebar-bubbles-overlay");
+  if (!(node instanceof HTMLElement) || !(overlay instanceof HTMLElement)) {
+    throw new Error(`retarget candidate missing: ${rowId}`);
+  }
+  const overlayRect = overlay.getBoundingClientRect();
+  const left = Number.parseFloat(node.style.left);
+  const top = Number.parseFloat(node.style.top);
+  const width = Number.parseFloat(node.style.width);
+  const height = Number.parseFloat(node.style.height);
+  return {
+    x: overlayRect.left + left + width / 2,
+    y: overlayRect.top + top + height / 2,
+  };
+}
+
+function retargetHandleClientCenter(): { x: number; y: number } {
+  const handle = document.querySelector(".sidebar-bubble-retarget-handle");
+  const overlay = document.querySelector(".sidebar-bubbles-overlay");
+  if (!(handle instanceof HTMLElement) || !(overlay instanceof HTMLElement)) {
+    throw new Error("retarget handle missing");
+  }
+  const overlayRect = overlay.getBoundingClientRect();
+  const left = Number.parseFloat(handle.style.left);
+  const top = Number.parseFloat(handle.style.top);
+  const width = Number.parseFloat(handle.style.width);
+  const height = Number.parseFloat(handle.style.height);
+  return {
+    x: overlayRect.left + left + width / 2,
+    y: overlayRect.top + top + height / 2,
+  };
+}
+
+async function dragBubbleRetargetToRow(rowId: string) {
+  const handle = document.querySelector(".sidebar-bubble-retarget-handle");
+  if (!(handle instanceof HTMLElement)) {
+    throw new Error("retarget handle missing");
+  }
+  const start = retargetHandleClientCenter();
+  const startX = start.x;
+  const startY = start.y;
+  fireEvent.pointerDown(handle, {
+    clientX: startX,
+    clientY: startY,
+    button: 0,
+    pointerId: 2,
+  });
+  await waitFor(() =>
+    expect(
+      document.querySelector(
+        `.sidebar-bubble-retarget-candidate[data-retarget-row-id="${rowId}"]`,
+      ),
+    ).not.toBeNull(),
+  );
+  const target = retargetCandidateClientCenter(rowId);
+  fireEvent.pointerMove(document, {
+    clientX: target.x,
+    clientY: target.y,
+    buttons: 1,
+    pointerId: 2,
+  });
+  fireEvent.pointerUp(document, {
+    clientX: target.x,
+    clientY: target.y,
+    buttons: 0,
+    pointerId: 2,
+  });
+}
+
+async function mountSmokeWithDesignBubble() {
+  const path = "/tmp/sidebar-bubbles/retarget-design.json";
+  await mountApp(
+    { path, contents: smokeScheduleJsonWithExistingBubble() },
+    invoke,
+  );
+  await dismissFirstRunIfPresent();
+  await expandSidebarUntilTask("設計");
+  const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
+  fireEvent.click(bubble);
+  await waitFor(() =>
+    expect(document.querySelector(".sidebar-bubble-retarget-handle")).not.toBeNull(),
+  );
+  return bubble;
+}
+
+describe("Sidebar bubble retarget handle", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    installDomFlowPrereqs();
+    seedRegressionCatalogs(readRegressionText);
+    installMatchMedia();
+    invoke.mockReset();
+    Element.prototype.scrollIntoView = () => undefined;
+  });
+
+  afterEach(() => {
+    cleanup();
+    localStorage.clear();
+    mcpScreenRequestHandler.current = null;
+    mcpListenDeferred.length = 0;
+  });
+
+  it("retargetBubble_dropOnRowKeepsScreenPosition", async () => {
+    const bubble = await mountSmokeWithDesignBubble();
+    const beforeLeft = bubble.style.left;
+    const beforeTop = bubble.style.top;
+    const beforeTailY = bubbleTailY1();
+    await dragBubbleRetargetToRow(TASK_SURVEY);
+    await waitFor(() => expect(bubbleTailY1()).not.toBe(beforeTailY));
+    expect(bubble.style.left).toBe(beforeLeft);
+    expect(bubble.style.top).toBe(beforeTop);
+  });
+
+  it("retargetBubble_dropElsewhereLeavesDocumentUnchanged", async () => {
+    await mountSmokeWithDesignBubble();
+    const beforeTailY = bubbleTailY1();
+    const undo = screen.getByRole("button", { name: "取り消し" });
+    expect(undo).toBeDisabled();
+    const handle = document.querySelector(".sidebar-bubble-retarget-handle");
+    if (!(handle instanceof HTMLElement)) throw new Error("retarget handle missing");
+    const start = handle.getBoundingClientRect();
+    fireEvent.pointerDown(handle, {
+      clientX: start.x + start.width / 2,
+      clientY: start.y + start.height / 2,
+      button: 0,
+      pointerId: 3,
+    });
+    fireEvent.pointerMove(document, {
+      clientX: 4,
+      clientY: 4,
+      buttons: 1,
+      pointerId: 3,
+    });
+    fireEvent.pointerUp(document, {
+      clientX: 4,
+      clientY: 4,
+      buttons: 0,
+      pointerId: 3,
+    });
+    expect(bubbleTailY1()).toBe(beforeTailY);
+    expect(undo).toBeDisabled();
+  });
+
+  it("retargetBubble_isOneUndoStep", async () => {
+    const bubble = await mountSmokeWithDesignBubble();
+    const beforeTailY = bubbleTailY1();
+    await dragBubbleRetargetToRow(TASK_SURVEY);
+    await waitFor(() => expect(bubbleTailY1()).not.toBe(beforeTailY));
+    fireEvent.click(screen.getByRole("button", { name: "取り消し" }));
+    await waitFor(() => expect(bubbleTailY1()).toBe(beforeTailY));
+    expect(bubble.style.left).toBeTruthy();
+  });
+
+  it("retargetBubble_clearsExplanationWhenCommitSucceeds", async () => {
+    const path = "/tmp/sidebar-bubbles/retarget-explain.json";
+    await mountApp(
+      { path, contents: smokeScheduleJsonWithExistingBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady();
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await runMcpTool("explain_overlay", {
+      translucent: true,
+      summary: "付け替えで消える",
+    });
+    await waitFor(() =>
+      expect(screen.getByText("説明を表示しています")).toBeInTheDocument(),
+    );
+    const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
+    fireEvent.click(bubble);
+    await waitFor(() =>
+      expect(document.querySelector(".sidebar-bubble-retarget-handle")).not.toBeNull(),
+    );
+    await dragBubbleRetargetToRow(TASK_SURVEY);
+    await waitFor(() =>
+      expect(
+        screen.queryByText("説明を表示しています"),
+      ).not.toBeInTheDocument(),
+    );
+  });
+
+  it("retargetBubble_keepsExplanationBandDuringDrag", async () => {
+    const path = "/tmp/sidebar-bubbles/retarget-explain-drag.json";
+    await mountApp(
+      { path, contents: smokeScheduleJsonWithExistingBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady();
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await runMcpTool("explain_overlay", {
+      translucent: true,
+      summary: "ドラッグ中も残る",
+    });
+    await waitFor(() =>
+      expect(screen.getByText("説明を表示しています")).toBeInTheDocument(),
+    );
+    const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
+    fireEvent.click(bubble);
+    await waitFor(() =>
+      expect(document.querySelector(".sidebar-bubble-retarget-handle")).not.toBeNull(),
+    );
+    const handle = document.querySelector(".sidebar-bubble-retarget-handle");
+    if (!(handle instanceof HTMLElement)) throw new Error("retarget handle missing");
+    const start = retargetHandleClientCenter();
+    fireEvent.pointerDown(handle, {
+      clientX: start.x,
+      clientY: start.y,
+      button: 0,
+      pointerId: 14,
+    });
+    expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        document.querySelector(".sidebar-bubble-retarget-candidate"),
+      ).not.toBeNull(),
+    );
+    const target = retargetCandidateClientCenter(TASK_SURVEY);
+    fireEvent.pointerMove(document, {
+      clientX: target.x,
+      clientY: target.y,
+      buttons: 1,
+      pointerId: 14,
+    });
+    expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
+    fireEvent.pointerUp(document, {
+      clientX: target.x,
+      clientY: target.y,
+      buttons: 0,
+      pointerId: 14,
+    });
+    await waitFor(() =>
+      expect(
+        screen.queryByText("説明を表示しています"),
+      ).not.toBeInTheDocument(),
+    );
+  });
+
+  it("retargetBubble_dropOutsideRadiusKeepsExplanationBand", async () => {
+    const path = "/tmp/sidebar-bubbles/retarget-explain-miss.json";
+    await mountApp(
+      { path, contents: smokeScheduleJsonWithExistingBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady();
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await runMcpTool("explain_overlay", {
+      translucent: true,
+      summary: "半径外では消えない",
+    });
+    await waitFor(() =>
+      expect(screen.getByText("説明を表示しています")).toBeInTheDocument(),
+    );
+    const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
+    fireEvent.click(bubble);
+    await waitFor(() =>
+      expect(document.querySelector(".sidebar-bubble-retarget-handle")).not.toBeNull(),
+    );
+    const handle = document.querySelector(".sidebar-bubble-retarget-handle");
+    if (!(handle instanceof HTMLElement)) throw new Error("retarget handle missing");
+    const start = retargetHandleClientCenter();
+    fireEvent.pointerDown(handle, {
+      clientX: start.x,
+      clientY: start.y,
+      button: 0,
+      pointerId: 15,
+    });
+    fireEvent.pointerMove(document, {
+      clientX: 4,
+      clientY: 4,
+      buttons: 1,
+      pointerId: 15,
+    });
+    fireEvent.pointerUp(document, {
+      clientX: 4,
+      clientY: 4,
+      buttons: 0,
+      pointerId: 15,
+    });
+    expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
+  });
+});

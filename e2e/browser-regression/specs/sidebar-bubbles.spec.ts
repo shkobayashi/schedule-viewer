@@ -173,3 +173,61 @@ test("explain overlay bubble mark highlights bubble not task bar", async ({
   await expect(page.locator("[data-explanation-bubble-mark]")).toHaveCount(1);
   await expect(row).not.toHaveClass(/sidebar-row--explanation-mark/);
 });
+
+test("retargets a sidebar bubble by dragging the attach handle to another row", async ({
+  page,
+}) => {
+  const firstRow = page.locator(".sidebar-row.task", { hasText: "行01" }).first();
+  const secondRow = page.locator(".sidebar-row.task", { hasText: "行02" }).first();
+  await firstRow.waitFor({ state: "visible" });
+  await secondRow.waitFor({ state: "visible" });
+  const firstBox = await firstRow.boundingBox();
+  if (!firstBox) throw new Error("first row missing");
+  await openContextMenuAt(
+    page,
+    firstBox.x + firstBox.width * 0.55,
+    firstBox.y + firstBox.height / 2,
+  );
+  await page
+    .locator(".context-menu [role='menuitem']", {
+      has: page.locator(".context-menu-label", { hasText: "吹き出しを追加" }),
+    })
+    .click();
+  const bubble = page.locator(".sidebar-bubble").first();
+  await expect(bubble).toBeVisible();
+  const textarea = bubble.locator(".sidebar-bubble-textarea");
+  await expect(textarea).toBeFocused();
+  await page.keyboard.type("付け替え");
+  await page.keyboard.press("Enter");
+  const beforeBox = await bubble.boundingBox();
+  if (!beforeBox) throw new Error("bubble missing");
+  const tailBefore = await page
+    .locator(".sidebar-bubbles-tails line")
+    .first()
+    .evaluate((line) => Number(line.getAttribute("y1")));
+  const handle = page.locator(".sidebar-bubble-retarget-handle");
+  await expect(handle).toBeVisible();
+  const handleBox = await handle.boundingBox();
+  if (!handleBox) throw new Error("retarget handle missing");
+  const secondCenter = await secondRow.boundingBox();
+  if (!secondCenter) throw new Error("second row missing");
+  const targetX = secondCenter.x + secondCenter.width;
+  const targetY = secondCenter.y + secondCenter.height / 2;
+  await page.mouse.move(
+    handleBox.x + handleBox.width / 2,
+    handleBox.y + handleBox.height / 2,
+  );
+  await page.mouse.down();
+  await expect(page.locator(".sidebar-bubble-retarget-candidate").first()).toBeVisible();
+  await page.mouse.move(targetX, targetY);
+  await page.mouse.up();
+  const afterBox = await bubble.boundingBox();
+  if (!afterBox) throw new Error("bubble missing after retarget");
+  expect(Math.round(afterBox.x)).toBe(Math.round(beforeBox.x));
+  expect(Math.round(afterBox.y)).toBe(Math.round(beforeBox.y));
+  const tailAfter = await page
+    .locator(".sidebar-bubbles-tails line")
+    .first()
+    .evaluate((line) => Number(line.getAttribute("y1")));
+  expect(tailAfter).not.toBe(tailBefore);
+});
