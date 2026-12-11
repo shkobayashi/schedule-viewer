@@ -259,6 +259,31 @@ describe("buildCommandPaletteItems", () => {
     ).toBe(false);
   });
 
+  it("palette_togglesBoldOnSelectedBubble", () => {
+    const withBubble = buildCommandPaletteItems({
+      ...idle,
+      selectedBubbleId: "b1",
+      visibleSpeechBubbleCount: 1,
+    });
+    expect(
+      withBubble.find(
+        (item) =>
+          item.kind === "command" && item.id === "toggleSpeechBubbleBold",
+      )?.enabled,
+    ).toBe(true);
+    expect(
+      buildCommandPaletteItems({
+        ...idle,
+        selectedBubbleId: "b1",
+        visibleSpeechBubbleCount: 1,
+        speechBubbleTextEditing: true,
+      }).find(
+        (item) =>
+          item.kind === "command" && item.id === "toggleSpeechBubbleBold",
+      )?.enabled,
+    ).toBe(false);
+  });
+
   it("omits recent entries when empty or not desktop", () => {
     expect(
       buildCommandPaletteItems({

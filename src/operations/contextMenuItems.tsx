@@ -21,7 +21,10 @@ import {
   canDeleteGroup,
 } from "../model/tasks";
 import { findTaskInDocument } from "../model/hierarchy";
-import { speechBubblePickerColor } from "../model/bubbles";
+import {
+  speechBubblePickerColor,
+  type SpeechBubbleFontSizePatch,
+} from "../model/bubbles";
 import type { ResolvedColorScheme } from "../model/resolvedColorScheme";
 import type {
   Category,
@@ -80,7 +83,12 @@ export type ContextMenuItemHandlers = {
   deleteSpeechBubble: (bubbleId: ScheduleId) => void;
   commitSpeechBubbleStyle: (
     bubbleId: ScheduleId,
-    patch: { fill?: string | null; textColor?: string | null },
+    patch: {
+      fill?: string | null;
+      textColor?: string | null;
+      bold?: true | false | null;
+      fontSize?: SpeechBubbleFontSizePatch;
+    },
   ) => void;
 };
 
@@ -166,6 +174,48 @@ export function buildContextMenuItems(
             handlers.commitSpeechBubbleStyle(bubbleId, { textColor: null }),
         });
       }
+      items.push(
+        { type: "separator", id: "speechBubbleTypographySep" },
+        {
+          type: "item",
+          id: OPERATION_ID.speechBubbleBold,
+          label: contextMenuLabel(OPERATION_ID.speechBubbleBold),
+          checked: bubble.bold === true,
+          onSelect: () =>
+            handlers.commitSpeechBubbleStyle(bubbleId, {
+              bold: bubble.bold === true ? false : true,
+            }),
+        },
+        {
+          type: "label",
+          id: "speechBubbleFontSizeHeading",
+          label: "文字の大きさ",
+        },
+        {
+          type: "item",
+          id: OPERATION_ID.speechBubbleFontSizeSm,
+          label: contextMenuLabel(OPERATION_ID.speechBubbleFontSizeSm),
+          checked: bubble.fontSize === "sm",
+          onSelect: () =>
+            handlers.commitSpeechBubbleStyle(bubbleId, { fontSize: "sm" }),
+        },
+        {
+          type: "item",
+          id: OPERATION_ID.speechBubbleFontSizeMd,
+          label: contextMenuLabel(OPERATION_ID.speechBubbleFontSizeMd),
+          checked: bubble.fontSize == null,
+          onSelect: () =>
+            handlers.commitSpeechBubbleStyle(bubbleId, { fontSize: "md" }),
+        },
+        {
+          type: "item",
+          id: OPERATION_ID.speechBubbleFontSizeLg,
+          label: contextMenuLabel(OPERATION_ID.speechBubbleFontSizeLg),
+          checked: bubble.fontSize === "lg",
+          onSelect: () =>
+            handlers.commitSpeechBubbleStyle(bubbleId, { fontSize: "lg" }),
+        },
+      );
       if (items.length > 0) {
         items.push({ type: "separator", id: "speechBubbleStyleSep" });
       }

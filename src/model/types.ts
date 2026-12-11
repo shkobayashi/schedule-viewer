@@ -106,6 +106,9 @@ export type SpeechBubbleTarget = {
   id: ScheduleId;
 };
 
+/** 吹き出し本文のサイズ。`md`（12px）は省略する。 */
+export type SpeechBubbleFontSize = "sm" | "lg";
+
 /** 行に付く吹き出し。 */
 export type SpeechBubble = {
   id: ScheduleId;
@@ -119,6 +122,10 @@ export type SpeechBubble = {
   fill?: string;
   /** 吹き出し本文の色。省略時はテーマの文字色。 */
   textColor?: string;
+  /** 太字。`true` のときだけ JSON に書く。 */
+  bold?: true;
+  /** 本文のサイズ。省略時は中（12px）。 */
+  fontSize?: SpeechBubbleFontSize;
 };
 
 export type ScheduleDocument = {

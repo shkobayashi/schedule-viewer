@@ -2402,6 +2402,31 @@ describe("buildSelectedBubblesPayload", () => {
     expect(plain.bubbles[0]).not.toHaveProperty("textColor");
   });
 
+  it("selectedBubbles_includesBoldAndFontSizeWhenSet", () => {
+    const styled: SpeechBubble = {
+      ...bubble(BUBBLE_TASK, TASK, "太字大"),
+      bold: true,
+      fontSize: "lg",
+    };
+    const payload = buildSelectedBubblesPayload({
+      categories,
+      bubbles: [styled],
+      selectedBubbleIds: [BUBBLE_TASK],
+      visibleRows: [taskVisibleRow],
+    });
+    expect(payload.bubbles[0]?.bold).toBe(true);
+    expect(payload.bubbles[0]?.fontSize).toBe("lg");
+
+    const plain = buildSelectedBubblesPayload({
+      categories,
+      bubbles,
+      selectedBubbleIds: [BUBBLE_TASK],
+      visibleRows: [taskVisibleRow],
+    });
+    expect(plain.bubbles[0]).not.toHaveProperty("bold");
+    expect(plain.bubbles[0]).not.toHaveProperty("fontSize");
+  });
+
   it("resolves category and group names", () => {
     const payload = buildSelectedBubblesPayload({
       categories,
