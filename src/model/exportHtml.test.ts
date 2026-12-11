@@ -3,6 +3,7 @@ import {
   buildScheduleHtml,
   buildScheduleSvg,
   exportChartRowFill,
+  exportLabelWidthForBubbles,
   type ScheduleExportInput,
 } from "./exportHtml";
 import { paletteFor } from "./palette";
@@ -15,7 +16,7 @@ import {
 } from "./monthHeader";
 import { LAYOUT_HEADER_HEIGHT } from "./layoutSizes";
 import { daysBetween, parseDate } from "./dates";
-import type { Task } from "./types";
+import type { SpeechBubble, Task } from "./types";
 
 const task: Task = {
   id: "00000000-0000-4000-8000-000000000001",
@@ -508,6 +509,161 @@ describe("schedule export documents", () => {
     expect(() => buildScheduleHtml({ ...input(), visibleRows: huge })).toThrow(
       "書き出し対象の行数が上限（10000 行）を超えています。絞り込みや折りたたみで行数を減らしてください。",
     );
+  });
+
+  const exportBubble = (): SpeechBubble => ({
+    id: "00000000-0000-4000-8000-0000000000b1",
+    target: { kind: "row", id: task.id },
+    attach: { side: "right", ratio: 0.5 },
+    dx: 12,
+    dy: -8,
+    width: 120,
+    text: "書き出しメモ",
+    fill: "#ffe0e0",
+    textColor: "#112233",
+    bold: true,
+    fontSize: "lg",
+  });
+
+  it("buildScheduleHtml_drawsBubbleTextFillAndLeader", () => {
+    const exp = input();
+    const bubble = exportBubble();
+    const html = buildScheduleHtml({
+      ...exp,
+      bubbles: [bubble],
+    });
+    const labelWidth = exportLabelWidthForBubbles(exp);
+    const border = paletteFor("light").css.border;
+    expect(html).toContain("書き出しメモ");
+    expect(html).toContain("#ffe0e0");
+    expect(html).toContain("#112233");
+    expect(html).toContain(`x1="${labelWidth}"`);
+    expect(html).toContain(`stroke="${border}"`);
+    expect(html).toContain('stroke-width="1.5"');
+    expect(html).toContain("font-size:16px");
+    expect(html).toContain("font-weight:700");
+    const labelsInner = html.match(
+      /<div class="labels">([\s\S]*?)<\/div>\s*<div class="chart">/,
+    )?.[1];
+    expect(labelsInner).toBeDefined();
+    expect(labelsInner).not.toContain('class="export-bubbles-overlay"');
+    expect(html.indexOf('class="export-bubbles-overlay"')).toBeGreaterThan(
+      html.indexOf('<div class="chart">'),
+    );
+    expect(html).toContain(".export-bubbles-overlay { z-index: 1; }");
+    expect(html).toContain(".chart { position: relative; z-index: 0; flex: 0 0 auto; }");
+  });
+
+  it("buildScheduleSvg_drawsTheSameBubble", () => {
+    const exp = input();
+    const bubble = exportBubble();
+    const svg = buildScheduleSvg({
+      ...exp,
+      bubbles: [bubble],
+    });
+    const labelWidth = exportLabelWidthForBubbles(exp);
+    const border = paletteFor("light").css.border;
+    expect(svg).toContain("書き出しメモ");
+    expect(svg).toContain('fill="#ffe0e0"');
+    expect(svg).toContain('fill="#112233"');
+    expect(svg).toContain(`x1="${labelWidth}"`);
+    expect(svg).toContain(`stroke="${border}"`);
+    expect(svg).toContain('stroke-width="1.5"');
+    expect(svg).toContain('font-size="16"');
+    expect(svg).toContain('font-weight="700"');
+    expect(svg).toContain('class="export-speech-bubbles"');
+    const chartWidth = Math.max(exp.pxPerDay, exp.totalDays * exp.pxPerDay);
+    const contentHeight = exp.visibleRows.reduce(
+      (max, row) => Math.max(max, row.y + exp.rowHeight),
+      0,
+    );
+    const svgHeight = exp.headerHeight + exp.milestoneBandHeight + contentHeight;
+    const chartBg = `<rect width="${chartWidth}" height="${svgHeight}" fill="${paletteFor("light").chart.exportBg}"/>`;
+    const chartBgIndex = svg.indexOf(chartBg);
+    const bubbleIndex = svg.indexOf('class="export-speech-bubbles"');
+    expect(chartBgIndex).toBeGreaterThanOrEqual(0);
+    expect(bubbleIndex).toBeGreaterThan(chartBgIndex);
+  });
+
+  it("buildScheduleHtml_omitsBubbleWhenRowIsNotVisible", () => {
+    const hidden: Task = {
+      ...task,
+      id: "00000000-0000-4000-8000-000000000099",
+      name: "非表示行",
+    };
+    const bubble: SpeechBubble = {
+      ...exportBubble(),
+      target: { kind: "row", id: hidden.id },
+    };
+    const html = buildScheduleHtml({
+      ...input(),
+      visibleRows: [{ type: "task", task, y: 0 }],
+      bubbles: [bubble],
+    });
+    expect(html).not.toContain("書き出しメモ");
+    expect(html).not.toContain('class="export-bubbles-overlay"');
+  });
+
+  it("buildScheduleHtml_omitsSpeechBubblesWhenHidden", () => {
+    const html = buildScheduleHtml({
+      ...input(),
+      bubbles: [exportBubble()],
+      bubblesHidden: true,
+    });
+    expect(html).not.toContain("書き出しメモ");
+    expect(html).not.toContain('class="export-bubbles-overlay"');
+  });
+
+  it("buildScheduleSvg_omitsSpeechBubblesWhenHidden", () => {
+    const svg = buildScheduleSvg({
+      ...input(),
+      bubbles: [exportBubble()],
+      bubblesHidden: true,
+    });
+    expect(svg).not.toContain("書き出しメモ");
+    expect(svg).not.toContain("export-speech-bubbles");
+  });
+
+  it("buildScheduleHtml_collapsedBubbleIsPlusWithoutLeader", () => {
+    const bubble = exportBubble();
+    const html = buildScheduleHtml({
+      ...input(),
+      bubbles: [bubble],
+      collapsedBubbleIds: new Set([bubble.id]),
+    });
+    expect(html).toContain("export-bubble-collapsed");
+    expect(html).toContain(">+</div>");
+    expect(html).toContain("width:18px");
+    expect(html).toContain("height:18px");
+    expect(html).not.toContain("書き出しメモ");
+    expect(html).not.toContain(">−<");
+    expect(html).not.toContain("sidebar-bubble-resize");
+    expect(html).not.toContain(" selected");
+    const tailSection =
+      html.match(/export-bubbles-tails[\s\S]*?<\/svg>/)?.[0] ?? "";
+    expect(tailSection).not.toContain("<line");
+  });
+
+  it("buildScheduleHtml_bubbleFontIgnoresLabelScale", () => {
+    const html = buildScheduleHtml({
+      ...input(),
+      labelScale: 2,
+      bubbles: [exportBubble()],
+    });
+    expect(html).toContain("font-size:16px");
+    expect(html).not.toContain("font-size:32px");
+  });
+
+  it("buildScheduleHtml_bubbleLeaderStartsAtAttachRatio", () => {
+    const exp = input();
+    const bubble: SpeechBubble = {
+      ...exportBubble(),
+      attach: { side: "right", ratio: 0 },
+    };
+    const html = buildScheduleHtml({ ...exp, bubbles: [bubble] });
+    const labelWidth = exportLabelWidthForBubbles(exp);
+    const leaderY = exp.headerHeight + exp.milestoneBandHeight + exp.visibleRows[0]!.y;
+    expect(html).toContain(`x1="${labelWidth}" y1="${leaderY}"`);
   });
 
   it("omits fieldValues from HTML and SVG export", () => {

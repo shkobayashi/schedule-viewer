@@ -247,8 +247,27 @@ export function layoutSidebarBubblePaint(params: {
   });
   if (placement == null) return null;
 
-  const anchorPoint = bubbleAttachPointInViewport({
+  return layoutSpeechBubblePaintAtRow({
+    bubble: params.bubble,
     rowViewportTop: placement.rowViewportTop,
+    rowHeight: params.rowHeight,
+    sidebarWidth: params.sidebarWidth,
+    scale: params.scale,
+    measuredHeight: params.measuredHeight,
+  });
+}
+
+/** 行の基準点と箱の矩形から、画面・書き出しで同じ引出し線の端を決める。 */
+export function layoutSpeechBubblePaintAtRow(params: {
+  bubble: SpeechBubble;
+  rowViewportTop: number;
+  rowHeight: number;
+  sidebarWidth: number;
+  scale: number;
+  measuredHeight: number;
+}): SidebarBubblePaintLayout {
+  const anchorPoint = bubbleAttachPointInViewport({
+    rowViewportTop: params.rowViewportTop,
     rowHeight: params.rowHeight,
     sidebarWidth: params.sidebarWidth,
     scale: params.scale,

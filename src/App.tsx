@@ -3421,6 +3421,9 @@ function App() {
         colors: displayColors,
         showLightningLine,
         milestoneGuideLineIds,
+        bubbles: schedule.bubbles,
+        bubblesHidden: schedule.bubblesHidden,
+        collapsedBubbleIds: schedule.collapsedBubbleIdSet,
       };
       const onExportError = (error: unknown) => {
         if (error instanceof ScheduleExportTooLargeError) {
