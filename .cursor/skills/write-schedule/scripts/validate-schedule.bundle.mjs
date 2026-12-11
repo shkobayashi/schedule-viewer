@@ -3526,6 +3526,115 @@ function validateConnections(doc) {
   return issues;
 }
 
+// src/model/bubbleAttach.ts
+var BUBBLE_ATTACH_SIDES = /* @__PURE__ */ new Set([
+  "top",
+  "right",
+  "bottom",
+  "left"
+]);
+var MCP_BUBBLE_ANCHORS = /* @__PURE__ */ new Set([
+  "n",
+  "ne",
+  "e",
+  "se",
+  "s",
+  "sw",
+  "w",
+  "nw"
+]);
+function anchorToAttach(anchor) {
+  switch (anchor) {
+    case "e":
+      return { side: "right", ratio: 0.5 };
+    case "w":
+      return { side: "left", ratio: 0.5 };
+    case "n":
+      return { side: "top", ratio: 0.5 };
+    case "s":
+      return { side: "bottom", ratio: 0.5 };
+    case "ne":
+      return { side: "right", ratio: 0 };
+    case "se":
+      return { side: "right", ratio: 1 };
+    case "nw":
+      return { side: "left", ratio: 0 };
+    case "sw":
+      return { side: "left", ratio: 1 };
+    default: {
+      const _exhaustive = anchor;
+      return _exhaustive;
+    }
+  }
+}
+function parseBubbleAttachSide(value) {
+  if (typeof value === "string" && BUBBLE_ATTACH_SIDES.has(value)) {
+    return value;
+  }
+  return null;
+}
+function parseBubbleAttachRatio(value) {
+  if (typeof value !== "number" || !Number.isFinite(value)) return null;
+  if (value < 0 || value > 1) return null;
+  return value;
+}
+function resolveSpeechBubbleAttachFromFields(input) {
+  const attachField = input.attach;
+  if (attachField != null) {
+    if (typeof attachField !== "object" || Array.isArray(attachField)) {
+      return { ok: false, message: "attach \u306E\u5F62\u304C\u6B63\u3057\u304F\u3042\u308A\u307E\u305B\u3093" };
+    }
+    const record = attachField;
+    const side = parseBubbleAttachSide(record.side);
+    if (side == null) {
+      return {
+        ok: false,
+        message: "attach.side \u306F top\u3001right\u3001bottom\u3001left \u306E\u3044\u305A\u308C\u304B\u3067\u3059"
+      };
+    }
+    const ratio = parseBubbleAttachRatio(record.ratio);
+    if (ratio == null) {
+      return {
+        ok: false,
+        message: "attach.ratio \u306F 0 \u4EE5\u4E0A 1 \u4EE5\u4E0B\u306E\u6709\u9650\u6570\u3067\u3059"
+      };
+    }
+    return { ok: true, attach: { side, ratio } };
+  }
+  const anchor = input.anchor;
+  if (anchor !== void 0) {
+    if (typeof anchor !== "string" || !MCP_BUBBLE_ANCHORS.has(anchor)) {
+      return {
+        ok: false,
+        message: "anchor \u306F n, ne, e, se, s, sw, w, nw \u306E\u3044\u305A\u308C\u304B\u3067\u3059"
+      };
+    }
+    return { ok: true, attach: anchorToAttach(anchor) };
+  }
+  return { ok: false, message: "attach \u307E\u305F\u306F anchor \u304C\u8981\u308A\u307E\u3059" };
+}
+function bubbleWithResolvedAttach(bubble) {
+  const resolved = resolveSpeechBubbleAttachFromFields({
+    attach: bubble.attach,
+    anchor: bubble.anchor
+  });
+  if (!resolved.ok) return null;
+  const { anchor: _anchor, ...rest } = bubble;
+  void _anchor;
+  return { ...rest, attach: resolved.attach };
+}
+function normalizeSpeechBubblesAttachInDocument(doc) {
+  if (doc.bubbles == null || doc.bubbles.length === 0) return doc;
+  const bubbles = doc.bubbles.map((bubble) => {
+    const normalized = bubbleWithResolvedAttach(
+      bubble
+    );
+    return normalized ?? bubble;
+  });
+  const anyChanged = bubbles.some((bubble, i) => bubble !== doc.bubbles[i]);
+  return anyChanged ? { ...doc, bubbles } : doc;
+}
+
 // src/model/explanationMarkColor.ts
 var HEX_MARK_COLOR = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 function parseExplanationMarkColor(value) {
@@ -3726,113 +3835,6 @@ function normalizeSpeechBubblesInDocument(doc) {
   });
   const anyChanged = bubbles.some((bubble, i) => bubble !== withAttach.bubbles[i]);
   return anyChanged ? { ...withAttach, bubbles } : withAttach;
-}
-var BUBBLE_ATTACH_SIDES = /* @__PURE__ */ new Set([
-  "top",
-  "right",
-  "bottom",
-  "left"
-]);
-var MCP_BUBBLE_ANCHORS = /* @__PURE__ */ new Set([
-  "n",
-  "ne",
-  "e",
-  "se",
-  "s",
-  "sw",
-  "w",
-  "nw"
-]);
-function anchorToAttach(anchor) {
-  switch (anchor) {
-    case "e":
-      return { side: "right", ratio: 0.5 };
-    case "w":
-      return { side: "left", ratio: 0.5 };
-    case "n":
-      return { side: "top", ratio: 0.5 };
-    case "s":
-      return { side: "bottom", ratio: 0.5 };
-    case "ne":
-      return { side: "right", ratio: 0 };
-    case "se":
-      return { side: "right", ratio: 1 };
-    case "nw":
-      return { side: "left", ratio: 0 };
-    case "sw":
-      return { side: "left", ratio: 1 };
-    default: {
-      const _exhaustive = anchor;
-      return _exhaustive;
-    }
-  }
-}
-function parseBubbleAttachSide(value) {
-  if (typeof value === "string" && BUBBLE_ATTACH_SIDES.has(value)) {
-    return value;
-  }
-  return null;
-}
-function parseBubbleAttachRatio(value) {
-  if (typeof value !== "number" || !Number.isFinite(value)) return null;
-  if (value < 0 || value > 1) return null;
-  return value;
-}
-function resolveSpeechBubbleAttachFromFields(input) {
-  const attachField = input.attach;
-  if (attachField != null) {
-    if (typeof attachField !== "object" || Array.isArray(attachField)) {
-      return { ok: false, message: "attach \u306E\u5F62\u304C\u6B63\u3057\u304F\u3042\u308A\u307E\u305B\u3093" };
-    }
-    const record = attachField;
-    const side = parseBubbleAttachSide(record.side);
-    if (side == null) {
-      return {
-        ok: false,
-        message: "attach.side \u306F top\u3001right\u3001bottom\u3001left \u306E\u3044\u305A\u308C\u304B\u3067\u3059"
-      };
-    }
-    const ratio = parseBubbleAttachRatio(record.ratio);
-    if (ratio == null) {
-      return {
-        ok: false,
-        message: "attach.ratio \u306F 0 \u4EE5\u4E0A 1 \u4EE5\u4E0B\u306E\u6709\u9650\u6570\u3067\u3059"
-      };
-    }
-    return { ok: true, attach: { side, ratio } };
-  }
-  const anchor = input.anchor;
-  if (anchor !== void 0) {
-    if (typeof anchor !== "string" || !MCP_BUBBLE_ANCHORS.has(anchor)) {
-      return {
-        ok: false,
-        message: "anchor \u306F n, ne, e, se, s, sw, w, nw \u306E\u3044\u305A\u308C\u304B\u3067\u3059"
-      };
-    }
-    return { ok: true, attach: anchorToAttach(anchor) };
-  }
-  return { ok: false, message: "attach \u307E\u305F\u306F anchor \u304C\u8981\u308A\u307E\u3059" };
-}
-function bubbleWithResolvedAttach(bubble) {
-  const resolved = resolveSpeechBubbleAttachFromFields({
-    attach: bubble.attach,
-    anchor: bubble.anchor
-  });
-  if (!resolved.ok) return null;
-  const { anchor: _anchor, ...rest } = bubble;
-  void _anchor;
-  return { ...rest, attach: resolved.attach };
-}
-function normalizeSpeechBubblesAttachInDocument(doc) {
-  if (doc.bubbles == null || doc.bubbles.length === 0) return doc;
-  const bubbles = doc.bubbles.map((bubble) => {
-    const normalized = bubbleWithResolvedAttach(
-      bubble
-    );
-    return normalized ?? bubble;
-  });
-  const anyChanged = bubbles.some((bubble, i) => bubble !== doc.bubbles[i]);
-  return anyChanged ? { ...doc, bubbles } : doc;
 }
 
 // src/model/assigneeIds.ts
