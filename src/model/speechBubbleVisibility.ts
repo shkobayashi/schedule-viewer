@@ -13,7 +13,7 @@ export function visibleSpeechBubbleCount(
 export function speechBubblesForExport(
   bubbles: readonly SpeechBubble[] | undefined,
   bubblesHidden: boolean,
-): readonly SpeechBubble[] | undefined {
-  if (bubblesHidden || bubbles == null || bubbles.length === 0) return undefined;
-  return bubbles;
+): readonly SpeechBubble[] {
+  if (bubblesHidden) return [];
+  return bubbles == null ? [] : [...bubbles];
 }

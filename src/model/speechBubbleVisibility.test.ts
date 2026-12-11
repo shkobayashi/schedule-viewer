@@ -40,13 +40,13 @@ const bubbles: SpeechBubble[] = [
 ];
 
 describe("speechBubbleVisibility", () => {
-  it("visibleSpeechBubbleCount returns zero when bubbles are hidden", () => {
+  it("visibleSpeechBubbleCount_isZeroWhenHidden", () => {
     expect(visibleSpeechBubbleCount(bubbles, rows, true)).toBe(0);
     expect(visibleSpeechBubbleCount(bubbles, rows, false)).toBe(1);
   });
 
-  it("speechBubblesForExport omits bubbles when hidden", () => {
-    expect(speechBubblesForExport(bubbles, true)).toBeUndefined();
+  it("speechBubblesForExport_returnsEmptyWhenHidden", () => {
+    expect(speechBubblesForExport(bubbles, true)).toEqual([]);
     expect(speechBubblesForExport(bubbles, false)).toEqual(bubbles);
   });
 });

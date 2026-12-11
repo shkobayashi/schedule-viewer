@@ -42,6 +42,7 @@ const PALETTE_ONLY_CONTEXT_LABEL: Partial<Record<OperationId, string>> = {
   [OPERATION_ID.editSpeechBubble]: OPERATION_FORMAL.editSpeechBubble,
   [OPERATION_ID.selectNextSpeechBubble]: OPERATION_FORMAL.selectNextSpeechBubble,
   [OPERATION_ID.selectPreviousSpeechBubble]: OPERATION_FORMAL.selectPreviousSpeechBubble,
+  [OPERATION_ID.toggleBubblesHidden]: OPERATION_FORMAL.hideSpeechBubbles,
 };
 
 export type ContextMenuLabelContext = {
