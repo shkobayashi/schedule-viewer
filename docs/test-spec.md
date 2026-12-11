@@ -1205,6 +1205,12 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `parseMcpSetViewPatch_acceptsCollapsedBubbleIds` | MCP-01, EDIT-24 |
 | `scheduleFilterPersistence.test.ts` | `collapsedBubbleIds persistence` ブロック | SYNC-03, EDIT-24 |
 | `screenContext.test.ts` | `view_collapsedBubbles_listsCollapsedSpeechBubblesInDocumentOrder` | MCP-01, EDIT-24 |
+| 同上 | `includes view.explanation.baseCollapsedBubbles when bubble override is active` | VIEW-16, MCP-01, EDIT-24 |
+| `explainView.test.ts` | `parseExplainView_acceptsCollapsedBubbleIds` | VIEW-16, MCP-01 |
+| 同上 | `parseExplainView_rejectsUnknownCollapsedBubbleId` | VIEW-16, MCP-01 |
+| 同上 | `parseExplainView_omittedCollapsedBubbleIds_doesNotCarryOverride` | VIEW-16, MCP-01 |
+| `headlessScheduleSession.explain.regression.test.ts` | `explain_view_collapsedBubbleIds_clearRemovesOverride` | VIEW-16, MCP-01 |
+| 同上 | `explain_view_rejectsUnknownCollapsedBubbleId_withoutChangingState` | VIEW-16, MCP-01 |
 | `hooks/appKeyboard.test.ts` | `toggleSpeechBubbleCollapse_usesCtrlAltLeft` | NAV-08, EDIT-24 |
 | `explainOverlayLayout.test.ts` | `buildExplanationOverlayGeometry_bubbleMarkUsesCollapsedMarkerBox` | VIEW-16, EDIT-24 |
 | 同上 | `keeps vertical scroll unchanged` | MCP-01 |

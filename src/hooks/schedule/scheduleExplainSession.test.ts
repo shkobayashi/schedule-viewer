@@ -46,6 +46,7 @@ describe("shouldClearExplanationOnHumanViewChange", () => {
         {
           taskIds: new Set(["a"]),
           collapseOverride: null,
+          collapsedBubbleOverride: null,
           milestoneGroupIds: null,
           milestoneIds: null,
         },

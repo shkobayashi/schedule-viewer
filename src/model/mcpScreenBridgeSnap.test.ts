@@ -86,6 +86,7 @@ describe("mcpScreenBridgeSnap", () => {
         "showLightningLine",
         "sidebarColumns",
         "userCollapsed",
+        "userCollapsedBubbleIds",
         "milestoneGuideCenterYById",
         "milestoneGuideLineIds",
       ].sort(),

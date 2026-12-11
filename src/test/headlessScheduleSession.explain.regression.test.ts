@@ -36,6 +36,38 @@ describe("headlessScheduleSession explain regression", () => {
     expect(hidden.explainOverlay).toBeNull();
   });
 
+  it("explain_view_collapsedBubbleIds_clearRemovesOverride", async () => {
+    const session = openSmoke();
+    const applied = await session.run({
+      tool: "explain_view",
+      envelope: { collapsedBubbleIds: [] },
+    });
+    expect(applied.ok).toBe(true);
+    expect(applied.explainView?.collapsedBubbleOverride?.size).toBe(0);
+    const cleared = await session.run({
+      tool: "explain_view",
+      envelope: { clear: true },
+    });
+    expect(cleared.ok).toBe(true);
+    expect(cleared.explainView).toBeNull();
+  });
+
+  it("explain_view_rejectsUnknownCollapsedBubbleId_withoutChangingState", async () => {
+    const session = openSmoke();
+    await session.run({
+      tool: "explain_view",
+      envelope: { collapsedCategoryIds: ["c1000001-0000-4000-8000-000000000001"] },
+    });
+    const rejected = await session.run({
+      tool: "explain_view",
+      envelope: { collapsedBubbleIds: ["missing-bubble"] },
+    });
+    expect(rejected.ok).toBe(false);
+    expect(rejected.message).toBe("吹き出しが見つかりません。");
+    expect(rejected.explainView?.collapseOverride?.size).toBeGreaterThan(0);
+    expect(rejected.explainView?.collapsedBubbleOverride).toBeNull();
+  });
+
   it("explain_view apply and clear", async () => {
     const session = openSmoke();
     const applied = await session.run({
