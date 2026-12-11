@@ -11,6 +11,13 @@ export type ContextMenuItem =
       danger?: boolean;
       onSelect: () => void;
     }
+  | {
+      type: "color";
+      id: string;
+      label: string;
+      value: string;
+      onChange: (value: string) => void;
+    }
   | { type: "separator"; id: string };
 
 export type ContextMenuTarget =

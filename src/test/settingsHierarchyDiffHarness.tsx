@@ -353,6 +353,9 @@ export function SettingsHierarchyDiffHarness({
           lineageTaskId: null,
           commandKey: false,
           canDeleteOutlineBranch: () => false,
+          bubbles: doc.bubbles,
+          speechBubbleTextEditing: false,
+          colorScheme: "light",
           handlers: menuHandlers(doc, setSibling),
         });
 
@@ -1025,5 +1028,6 @@ function menuHandlers(
     startConnectionLink: noop,
     createSpeechBubbleForRow: noop,
     deleteSpeechBubble: noop,
+    commitSpeechBubbleStyle: noop,
   };
 }

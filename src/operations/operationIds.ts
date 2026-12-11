@@ -30,6 +30,10 @@ export const OPERATION_ID = {
   addSpeechBubble: "addSpeechBubble",
   editSpeechBubble: "editSpeechBubble",
   deleteSpeechBubble: "deleteSpeechBubble",
+  speechBubbleFillColor: "speechBubbleFillColor",
+  speechBubbleTextColor: "speechBubbleTextColor",
+  resetSpeechBubbleFill: "resetSpeechBubbleFill",
+  resetSpeechBubbleTextColor: "resetSpeechBubbleTextColor",
   selectNextSpeechBubble: "selectNextSpeechBubble",
   selectPreviousSpeechBubble: "selectPreviousSpeechBubble",
 } as const;

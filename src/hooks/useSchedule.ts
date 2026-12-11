@@ -22,9 +22,11 @@ import {
   collectDisappearingRowIdsForCategory,
   collectDisappearingRowIdsForOutlineBranch,
   moveSpeechBubbleToEnd,
+  parseSpeechBubbleColor,
   removeBubblesForDeletedRows,
   removeSpeechBubble,
   replaceSpeechBubble,
+  type SpeechBubblePatch,
   SPEECH_BUBBLE_DEFAULT_ANCHOR,
   SPEECH_BUBBLE_DEFAULT_DX,
   SPEECH_BUBBLE_DEFAULT_DY,
@@ -2365,6 +2367,38 @@ export function useSchedule(
     [commitDocument],
   );
 
+  const commitSpeechBubbleStyle = useCallback(
+    (
+      bubbleId: ScheduleId,
+      patch: Pick<SpeechBubblePatch, "fill" | "textColor">,
+    ) => {
+      commitDocument((doc) => {
+        const list = speechBubblesOrEmpty(doc.bubbles);
+        const normalized: SpeechBubblePatch = {};
+        if ("fill" in patch) {
+          if (patch.fill === null) normalized.fill = null;
+          else {
+            const color = parseSpeechBubbleColor(patch.fill);
+            if (color == null) return doc;
+            normalized.fill = color;
+          }
+        }
+        if ("textColor" in patch) {
+          if (patch.textColor === null) normalized.textColor = null;
+          else {
+            const color = parseSpeechBubbleColor(patch.textColor);
+            if (color == null) return doc;
+            normalized.textColor = color;
+          }
+        }
+        const next = replaceSpeechBubble(list, bubbleId, normalized);
+        if (next == null) return doc;
+        return { ...doc, bubbles: next };
+      });
+    },
+    [commitDocument],
+  );
+
   const deleteSpeechBubble = useCallback(
     (bubbleId: ScheduleId) => {
       setSelectedBubbleIds((prev) => prev.filter((id) => id !== bubbleId));
@@ -2654,6 +2688,7 @@ export function useSchedule(
     commitSpeechBubbleText,
     commitSpeechBubbleMove,
     commitSpeechBubbleWidth,
+    commitSpeechBubbleStyle,
     deleteSpeechBubble,
     hierarchyLayout,
     hierarchyLayoutForMenus,
