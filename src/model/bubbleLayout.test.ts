@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   SPEECH_BUBBLE_DEFAULT_DX,
+  SPEECH_BUBBLE_DEFAULT_DY,
   SPEECH_BUBBLE_DEFAULT_WIDTH,
 } from "./bubbles";
 import {
   bubbleAnchorFraction,
   bubbleAnchorPointInViewport,
+  bubbleAttachPointInViewport,
   bubbleRowViewportPlacement,
   layoutSidebarBubblePaint,
   pointerDeltaToUnscaled,
@@ -81,7 +83,7 @@ describe("bubbleLayout", () => {
       bubble: {
         id: "b1",
         target: { kind: "row", id: "a" },
-        anchor: "e",
+        attach: { side: "right" as const, ratio: 0.5 },
         dx: SPEECH_BUBBLE_DEFAULT_DX,
         dy: -40,
         width: SPEECH_BUBBLE_DEFAULT_WIDTH,
@@ -116,7 +118,7 @@ describe("bubbleLayout", () => {
       bubble: {
         id: "b1",
         target: { kind: "row", id: "a" },
-        anchor: "e",
+        attach: { side: "right" as const, ratio: 0.5 },
         dx: SPEECH_BUBBLE_DEFAULT_DX,
         dy: -40,
         width: SPEECH_BUBBLE_DEFAULT_WIDTH,
@@ -136,7 +138,7 @@ describe("bubbleLayout", () => {
       bubble: {
         id: "b1",
         target: { kind: "row", id: "a" },
-        anchor: "e",
+        attach: { side: "right" as const, ratio: 0.5 },
         dx: SPEECH_BUBBLE_DEFAULT_DX,
         dy: -40,
         width: SPEECH_BUBBLE_DEFAULT_WIDTH,
@@ -164,7 +166,7 @@ describe("bubbleLayout", () => {
       bubble: {
         id: "b1",
         target: { kind: "row", id: "hidden" },
-        anchor: "e",
+        attach: { side: "right" as const, ratio: 0.5 },
         dx: 0,
         dy: -40,
         width: SPEECH_BUBBLE_DEFAULT_WIDTH,
@@ -189,7 +191,7 @@ describe("bubbleLayout", () => {
       bubble: {
         id: "b1",
         target: { kind: "row", id: "a" },
-        anchor: "e",
+        attach: { side: "right" as const, ratio: 0.5 },
         dx: 0,
         dy: -40,
         width: SPEECH_BUBBLE_DEFAULT_WIDTH,
@@ -206,6 +208,122 @@ describe("bubbleLayout", () => {
       measuredHeight: 32,
     });
     expect(layout).toBeNull();
+  });
+
+  it("layoutSidebarBubblePaint_rowAttachMatchesLegacyAnchor", () => {
+    const rows = [taskRow("a", 40)];
+    const rowViewportTop = 40;
+    const rowHeight = 26;
+    const sidebarWidth = 280;
+    const scale = 1;
+    const layoutParams = {
+      rows,
+      scrollY: 0,
+      viewportHeight: 400,
+      rowHeight,
+      hiddenIndexes: [] as number[],
+      stickyDraws: [],
+      sidebarWidth,
+      scale,
+      measuredHeight: 40,
+    };
+    const base = {
+      id: "b1",
+      target: { kind: "row" as const, id: "a" },
+      dx: SPEECH_BUBBLE_DEFAULT_DX,
+      dy: SPEECH_BUBBLE_DEFAULT_DY,
+      width: SPEECH_BUBBLE_DEFAULT_WIDTH,
+      text: "memo",
+    };
+    /** 旧 anchor と同じ取付。期待座標は行 y=40・高さ 26・左幅 280・倍率 1 から手計算。 */
+    const cases = [
+      {
+        attach: { side: "right" as const, ratio: 0.5 },
+        expected: { x: 0, y: rowViewportTop + 0.5 * rowHeight },
+      },
+      {
+        attach: { side: "left" as const, ratio: 0.5 },
+        expected: { x: -sidebarWidth * scale, y: rowViewportTop + 0.5 * rowHeight },
+      },
+      {
+        attach: { side: "top" as const, ratio: 0.5 },
+        expected: { x: -0.5 * sidebarWidth * scale, y: rowViewportTop },
+      },
+      {
+        attach: { side: "bottom" as const, ratio: 0.5 },
+        expected: { x: -0.5 * sidebarWidth * scale, y: rowViewportTop + rowHeight },
+      },
+      {
+        attach: { side: "right" as const, ratio: 0 },
+        expected: { x: 0, y: rowViewportTop },
+      },
+      {
+        attach: { side: "right" as const, ratio: 1 },
+        expected: { x: 0, y: rowViewportTop + rowHeight },
+      },
+      {
+        attach: { side: "left" as const, ratio: 0 },
+        expected: { x: -sidebarWidth * scale, y: rowViewportTop },
+      },
+      {
+        attach: { side: "left" as const, ratio: 1 },
+        expected: { x: -sidebarWidth * scale, y: rowViewportTop + rowHeight },
+      },
+    ] as const;
+    for (const { attach, expected } of cases) {
+      const layout = layoutSidebarBubblePaint({
+        bubble: { ...base, attach },
+        ...layoutParams,
+      });
+      expect(layout).not.toBeNull();
+      expect(layout!.anchorPoint).toEqual(expected);
+    }
+  });
+
+  it("layoutSidebarBubblePaint_usesRatioAlongRightSide", () => {
+    const rows = [taskRow("a", 40)];
+    const common = {
+      id: "b1",
+      target: { kind: "row" as const, id: "a" },
+      dx: 0,
+      dy: 0,
+      width: 100,
+      text: "memo",
+    };
+    const top = layoutSidebarBubblePaint({
+      bubble: { ...common, attach: { side: "right" as const, ratio: 0 } },
+      rows,
+      scrollY: 0,
+      viewportHeight: 400,
+      rowHeight: 26,
+      hiddenIndexes: [],
+      stickyDraws: [],
+      sidebarWidth: 200,
+      scale: 1,
+      measuredHeight: 32,
+    });
+    const bottom = layoutSidebarBubblePaint({
+      bubble: { ...common, attach: { side: "right" as const, ratio: 1 } },
+      rows,
+      scrollY: 0,
+      viewportHeight: 400,
+      rowHeight: 26,
+      hiddenIndexes: [],
+      stickyDraws: [],
+      sidebarWidth: 200,
+      scale: 1,
+      measuredHeight: 32,
+    });
+    expect(top!.anchorPoint.y).toBe(40);
+    expect(bottom!.anchorPoint.y).toBe(66);
+    expect(top!.anchorPoint.x).toBe(bottom!.anchorPoint.x);
+    expect(bubbleAttachPointInViewport({
+      rowViewportTop: 40,
+      rowHeight: 26,
+      sidebarWidth: 200,
+      scale: 1,
+      attach: { side: "right", ratio: 0.25 },
+    }).y).toBe(46.5);
   });
 
   it("bubbleRowViewportPlacement_usesStickyTopInsteadOfScrollOffset", () => {

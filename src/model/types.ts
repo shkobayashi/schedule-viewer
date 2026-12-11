@@ -101,10 +101,16 @@ export type TaskConnection = {
 
 export type BubbleAnchor = "n" | "ne" | "e" | "se" | "s" | "sw" | "w" | "nw";
 
-export type SpeechBubbleTarget = {
-  kind: "row";
-  id: ScheduleId;
+export type BubbleAttachSide = "top" | "right" | "bottom" | "left";
+
+export type BubbleAttach = {
+  side: BubbleAttachSide;
+  ratio: number;
 };
+
+export type SpeechBubbleTarget =
+  | { kind: "row"; id: ScheduleId }
+  | { kind: "bubble"; id: ScheduleId };
 
 /** 吹き出し本文のサイズ。`md`（12px）は省略する。 */
 export type SpeechBubbleFontSize = "sm" | "lg";
@@ -113,7 +119,7 @@ export type SpeechBubbleFontSize = "sm" | "lg";
 export type SpeechBubble = {
   id: ScheduleId;
   target: SpeechBubbleTarget;
-  anchor: BubbleAnchor;
+  attach: BubbleAttach;
   dx: number;
   dy: number;
   width: number;

@@ -675,7 +675,7 @@ describe("applyMcpEditPlanOps", () => {
         {
           id: bubbleId,
           target: { kind: "row" as const, id: emptyGroup },
-          anchor: "n" as const,
+          attach: { side: "top" as const, ratio: 0.5 },
           dx: 0,
           dy: 0,
           width: 80,
@@ -727,7 +727,7 @@ describe("applyMcpEditPlanOps", () => {
         {
           id: bubbleId,
           target: { kind: "row" as const, id: child },
-          anchor: "n" as const,
+          attach: { side: "top" as const, ratio: 0.5 },
           dx: 0,
           dy: 0,
           width: 80,
@@ -754,7 +754,7 @@ describe("applyMcpEditPlanOps", () => {
         {
           id: bubbleId,
           target: { kind: "row" as const, id: TASK_A },
-          anchor: "n" as const,
+          attach: { side: "top" as const, ratio: 0.5 },
           dx: 0,
           dy: 0,
           width: 80,
@@ -1139,7 +1139,12 @@ describe("applyMcpEditPlanOps", () => {
 describe("edit_plan bubble ops", () => {
   function docWithTaskBubble(
     text: string,
-    extra?: Partial<{ dx: number; dy: number; width: number; anchor: string }>,
+    extra?: Partial<{
+      dx: number;
+      dy: number;
+      width: number;
+      attach: { side: "top" | "right" | "bottom" | "left"; ratio: number };
+    }>,
   ): ScheduleDocument {
     const bubbleId = "a1000001-0000-4000-8000-000000000001";
     return {
@@ -1148,7 +1153,7 @@ describe("edit_plan bubble ops", () => {
         {
           id: bubbleId,
           target: { kind: "row", id: TASK_A },
-          anchor: (extra?.anchor ?? "e") as "e",
+          attach: extra?.attach ?? { side: "right", ratio: 0.5 },
           dx: extra?.dx ?? 12,
           dy: extra?.dy ?? -40,
           width: extra?.width ?? 160,
@@ -1167,7 +1172,7 @@ describe("edit_plan bubble ops", () => {
           type: "addBubble",
           target: { kind: "row", id: TASK_A },
           text: "メモ",
-          anchor: "e",
+          attach: { side: "right" as const, ratio: 0.5 },
           dx: 12,
           dy: -40,
           width: 160,
@@ -1179,11 +1184,56 @@ describe("edit_plan bubble ops", () => {
     if (!result.ok) return;
     const bubble = result.document.bubbles?.[0];
     expect(bubble?.text).toBe("メモ");
-    expect(bubble?.anchor).toBe("e");
+    expect(bubble?.attach).toEqual({ side: "right", ratio: 0.5 });
     expect(bubble?.dx).toBe(12);
     expect(bubble?.dy).toBe(-40);
     expect(bubble?.width).toBe(160);
     expect(bubble?.target).toEqual({ kind: "row", id: TASK_A });
+  });
+
+  it("parseMcpEditPlan_updateBubbleSetsAttach", () => {
+    const doc = docWithTaskBubble("old");
+    const bubbleId = doc.bubbles![0]!.id;
+    const parsed = parseMcpEditPlanOps({
+      ops: [
+        {
+          type: "updateBubble",
+          bubbleId,
+          side: "left",
+          ratio: 0,
+        },
+      ],
+    });
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    const applied = applyMcpEditPlanOps(doc, parsed.ops, visibleRows);
+    expect(applied.ok).toBe(true);
+    if (!applied.ok) return;
+    expect(applied.document.bubbles?.[0]?.attach).toEqual({
+      side: "left",
+      ratio: 0,
+    });
+  });
+
+  it("parseMcpEditPlan_rejectsRatioOutOfRange", () => {
+    const doc = docWithTaskBubble("old");
+    const bubbleId = doc.bubbles![0]!.id;
+    const parsed = parseMcpEditPlanOps({
+      ops: [{ type: "updateBubble", bubbleId, ratio: 2 }],
+    });
+    expect(parsed.ok).toBe(false);
+    if (parsed.ok) return;
+    const applied = applyMcpEditPlanOps(
+      doc,
+      [{ type: "updateBubble", bubbleId, text: "unchanged" }],
+      visibleRows,
+    );
+    expect(applied.ok).toBe(true);
+    if (!applied.ok) return;
+    expect(applied.document.bubbles?.[0]?.attach).toEqual({
+      side: "right",
+      ratio: 0.5,
+    });
   });
 
   it("parse addBubble applies omitted geometry defaults", () => {
@@ -1200,7 +1250,7 @@ describe("edit_plan bubble ops", () => {
     if (!parsed.ok) return;
     expect(parsed.ops[0]).toMatchObject({
       type: "addBubble",
-      anchor: "e",
+      attach: { side: "right" as const, ratio: 0.5 },
       dx: 12,
       dy: -40,
       width: 160,
@@ -1242,9 +1292,18 @@ describe("edit_plan bubble ops", () => {
           type: "addBubble",
           target: { kind: "row", id: TASK_A },
           text: "x",
-          anchor: "east",
+          side: "east",
         },
-        message: "anchor は n, ne, e, se, s, sw, w, nw のいずれかです。",
+        message: 'side は top、right、bottom、left のいずれかです。',
+      },
+      {
+        op: {
+          type: "addBubble",
+          target: { kind: "row", id: TASK_A },
+          text: "x",
+          ratio: 1.5,
+        },
+        message: "ratio は 0 以上 1 以下の有限数にしてください。",
       },
       {
         op: {
@@ -1334,7 +1393,7 @@ describe("edit_plan bubble ops", () => {
         {
           id: "a1000001-0000-4000-8000-000000000002",
           target: { kind: "row", id: TASK_B },
-          anchor: "e",
+          attach: { side: "right" as const, ratio: 0.5 },
           dx: 0,
           dy: 0,
           width: 160,
@@ -1343,7 +1402,7 @@ describe("edit_plan bubble ops", () => {
         {
           id: "a1000001-0000-4000-8000-000000000001",
           target: { kind: "row", id: TASK_A },
-          anchor: "e",
+          attach: { side: "right" as const, ratio: 0.5 },
           dx: 12,
           dy: -40,
           width: 160,
@@ -1400,7 +1459,7 @@ describe("edit_plan bubble ops", () => {
           type: "addBubble",
           target: { kind: "row", id: TASK_A },
           text: "色",
-          anchor: "e",
+          attach: { side: "right" as const, ratio: 0.5 },
           dx: 12,
           dy: -40,
           width: 160,
@@ -1435,7 +1494,7 @@ describe("edit_plan bubble ops", () => {
         {
           id: "a1000001-0000-4000-8000-000000000002",
           target: { kind: "row", id: TASK_B },
-          anchor: "e",
+          attach: { side: "right" as const, ratio: 0.5 },
           dx: 0,
           dy: 0,
           width: 160,
@@ -1444,7 +1503,7 @@ describe("edit_plan bubble ops", () => {
         {
           id: "a1000001-0000-4000-8000-000000000001",
           target: { kind: "row", id: TASK_A },
-          anchor: "e",
+          attach: { side: "right" as const, ratio: 0.5 },
           dx: 12,
           dy: -40,
           width: 160,
@@ -1570,7 +1629,7 @@ describe("edit_plan bubble ops", () => {
         type: "addBubble",
         target: { kind: "row", id: TASK_A },
         text: "first",
-        anchor: "e",
+        attach: { side: "right" as const, ratio: 0.5 },
         dx: 12,
         dy: -40,
         width: 160,
@@ -1600,7 +1659,7 @@ describe("edit_plan bubble ops", () => {
           type: "addBubble",
           target: { kind: "row", id: TASK_A },
           text: "ok",
-          anchor: "e",
+          attach: { side: "right" as const, ratio: 0.5 },
           dx: 12,
           dy: -40,
           width: 160,
@@ -1609,7 +1668,7 @@ describe("edit_plan bubble ops", () => {
           type: "addBubble",
           target: { kind: "row", id: TASK_B },
           text: "   ",
-          anchor: "e",
+          attach: { side: "right" as const, ratio: 0.5 },
           dx: 12,
           dy: -40,
           width: 160,
@@ -1667,7 +1726,7 @@ describe("edit_plan bubble ops", () => {
           type: "addBubble",
           target: { kind: "row", id: TASK_A },
           text: "x",
-          anchor: "e",
+          attach: { side: "right" as const, ratio: 0.5 },
           dx: 12,
           dy: -40,
           width: 160,

@@ -24,7 +24,7 @@ function snapshot(bubbles?: SpeechBubble[]): DocumentSnapshot {
 const baseBubble: SpeechBubble = {
   id: BUBBLE_ID,
   target: { kind: "row", id: ROW_ID },
-  anchor: "e",
+  attach: { side: "right" as const, ratio: 0.5 },
   dx: 12,
   dy: -40,
   width: 160,
