@@ -151,7 +151,7 @@ export function sidebarBubbleCollapsedMarkerBox(
 ): BubbleBoxRect {
   const size = SIDEBAR_BUBBLE_COLLAPSED_MARKER_SIZE * scale;
   return {
-    left: anchorPoint.x - size / 2,
+    left: anchorPoint.x,
     top: anchorPoint.y - size / 2,
     width: size,
     height: size,
