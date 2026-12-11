@@ -1,20 +1,29 @@
 import { estimateChartTextWidth } from "./connections";
 import type { StickyDraw } from "./stickyRows";
-import type { BubbleAnchor, ScheduleId, SpeechBubble, VisibleRow } from "./types";
+import type { BubbleAnchor, BubbleAttach, ScheduleId, SpeechBubble, VisibleRow } from "./types";
+import { anchorToAttach } from "./bubbleAttach";
 
-const ANCHOR_FRACTION: Record<BubbleAnchor, readonly [number, number]> = {
-  n: [0.5, 0],
-  ne: [1, 0],
-  e: [1, 0.5],
-  se: [1, 1],
-  s: [0.5, 1],
-  sw: [0, 1],
-  w: [0, 0.5],
-  nw: [0, 0],
-};
+export function bubbleAttachFraction(
+  attach: BubbleAttach,
+): readonly [number, number] {
+  switch (attach.side) {
+    case "top":
+      return [attach.ratio, 0];
+    case "bottom":
+      return [attach.ratio, 1];
+    case "right":
+      return [1, attach.ratio];
+    case "left":
+      return [0, attach.ratio];
+    default: {
+      const _exhaustive: never = attach.side;
+      return _exhaustive;
+    }
+  }
+}
 
 export function bubbleAnchorFraction(anchor: BubbleAnchor): readonly [number, number] {
-  return ANCHOR_FRACTION[anchor];
+  return bubbleAttachFraction(anchorToAttach(anchor));
 }
 
 export function visibleRowId(row: VisibleRow): ScheduleId {
@@ -83,6 +92,21 @@ export function bubbleRowViewportPlacement(params: {
   return { rowViewportTop: row.y - scrollY };
 }
 
+export function bubbleAttachPointInViewport(params: {
+  rowViewportTop: number;
+  rowHeight: number;
+  sidebarWidth: number;
+  scale: number;
+  attach: BubbleAttach;
+}): { x: number; y: number } {
+  const [fracX, fracY] = bubbleAttachFraction(params.attach);
+  return {
+    x: (fracX - 1) * params.sidebarWidth * params.scale,
+    y: params.rowViewportTop + fracY * params.rowHeight,
+  };
+}
+
+/** @deprecated 試験と旧 anchor 式の照合向け */
 export function bubbleAnchorPointInViewport(params: {
   rowViewportTop: number;
   rowHeight: number;
@@ -90,11 +114,10 @@ export function bubbleAnchorPointInViewport(params: {
   scale: number;
   anchor: BubbleAnchor;
 }): { x: number; y: number } {
-  const [fracX, fracY] = bubbleAnchorFraction(params.anchor);
-  return {
-    x: (fracX - 1) * params.sidebarWidth * params.scale,
-    y: params.rowViewportTop + fracY * params.rowHeight,
-  };
+  return bubbleAttachPointInViewport({
+    ...params,
+    attach: anchorToAttach(params.anchor),
+  });
 }
 
 export function pointerDeltaToUnscaled(delta: number, scale: number): number {
@@ -243,12 +266,12 @@ export function layoutSpeechBubblePaintAtRow(params: {
   scale: number;
   measuredHeight: number;
 }): SidebarBubblePaintLayout {
-  const anchorPoint = bubbleAnchorPointInViewport({
+  const anchorPoint = bubbleAttachPointInViewport({
     rowViewportTop: params.rowViewportTop,
     rowHeight: params.rowHeight,
     sidebarWidth: params.sidebarWidth,
     scale: params.scale,
-    anchor: params.bubble.anchor,
+    attach: params.bubble.attach,
   });
 
   const box = bubbleBoxInViewport({

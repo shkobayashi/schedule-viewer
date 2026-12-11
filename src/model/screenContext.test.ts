@@ -1262,6 +1262,39 @@ describe("current_schedule JSON shape", () => {
     expect(json).not.toHaveProperty("fields");
   });
 
+  it("current_schedule_writesAttachOmitsAnchor", () => {
+    const json = JSON.parse(
+      documentToJsonString({
+        schemaVersion: SCHEDULE_SCHEMA_VERSION,
+        title: "t",
+        milestoneGroups: [],
+        milestones: [],
+        categories: [],
+        bubbles: [
+          {
+            id: "b1000001-0000-4000-8000-000000000001",
+            target: { kind: "row", id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+            attach: { side: "bottom" as const, ratio: 0.5 },
+            dx: 0,
+            dy: 0,
+            width: 80,
+            text: "memo",
+          },
+        ],
+      }),
+    );
+    expect(json.bubbles[0]).toEqual({
+      id: "b1000001-0000-4000-8000-000000000001",
+      target: { kind: "row", id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+      attach: { side: "bottom", ratio: 0.5 },
+      dx: 0,
+      dy: 0,
+      width: 80,
+      text: "memo",
+    });
+    expect(json.bubbles[0]).not.toHaveProperty("anchor");
+  });
+
   it("current_schedule_rootOmitsBubblesHidden", () => {
     const json = JSON.parse(
       documentToJsonString({
@@ -1274,7 +1307,7 @@ describe("current_schedule JSON shape", () => {
           {
             id: "b1000001-0000-4000-8000-000000000001",
             target: { kind: "row", id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
-            anchor: "e",
+            attach: { side: "left" as const, ratio: 0.25 },
             dx: 0,
             dy: 0,
             width: 80,
@@ -1636,7 +1669,7 @@ describe("view in MCP read payloads", () => {
         {
           id: "b1",
           target: { kind: "row", id: "t1" },
-          anchor: "e",
+          attach: { side: "right" as const, ratio: 0.5 },
           dx: 0,
           dy: 0,
           width: 80,
@@ -1645,7 +1678,7 @@ describe("view in MCP read payloads", () => {
         {
           id: "b2",
           target: { kind: "row", id: "t2" },
-          anchor: "e",
+          attach: { side: "right" as const, ratio: 0.5 },
           dx: 0,
           dy: 0,
           width: 80,
@@ -2067,7 +2100,7 @@ describe("view in MCP read payloads", () => {
       {
         id: "b1",
         text: "memo",
-        anchor: "e" as const,
+        attach: { side: "right" as const, ratio: 0.5 },
         dx: 0,
         dy: 0,
         width: 100,
@@ -2076,7 +2109,7 @@ describe("view in MCP read payloads", () => {
       {
         id: "b2",
         text: "other",
-        anchor: "e" as const,
+        attach: { side: "right" as const, ratio: 0.5 },
         dx: 0,
         dy: 0,
         width: 120,
@@ -2350,7 +2383,7 @@ describe("buildSelectedBubblesPayload", () => {
     return {
       id,
       target: { kind: "row", id: rowId },
-      anchor: "e",
+      attach: { side: "right" as const, ratio: 0.5 },
       dx: 12,
       dy: -40,
       width: 160,
@@ -2382,7 +2415,7 @@ describe("buildSelectedBubblesPayload", () => {
     ).toEqual([]);
   });
 
-  it("returns one bubble with task target name and visible true", () => {
+  it("selectedBubbles_reportsTargetAndAttach", () => {
     const payload = buildSelectedBubblesPayload({
       categories,
       bubbles,
@@ -2393,7 +2426,7 @@ describe("buildSelectedBubblesPayload", () => {
       {
         id: BUBBLE_TASK,
         text: "タスクメモ",
-        anchor: "e",
+        attach: { side: "right" as const, ratio: 0.5 },
         dx: 12,
         dy: -40,
         width: 160,

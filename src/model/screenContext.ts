@@ -82,7 +82,6 @@ import {
   type ScheduleDocument,
   type ScheduleFieldDef,
   type ScheduleFilters,
-  type BubbleAnchor,
   type ScheduleId,
   type ScheduleLevelDef,
   type SpeechBubble,
@@ -1184,7 +1183,7 @@ export function buildSelectedTasksPayload(
 export type SelectedBubbleMcpEntry = {
   id: ScheduleId;
   text: string;
-  anchor: BubbleAnchor;
+  attach: { side: SpeechBubble["attach"]["side"]; ratio: number };
   dx: number;
   dy: number;
   width: number;
@@ -1247,7 +1246,7 @@ export function buildSelectedBubblesPayload(input: {
     out.push({
       id: bubble.id,
       text: bubble.text,
-      anchor: bubble.anchor,
+      attach: { side: bubble.attach.side, ratio: bubble.attach.ratio },
       dx: bubble.dx,
       dy: bubble.dy,
       width: bubble.width,

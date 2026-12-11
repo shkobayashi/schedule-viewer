@@ -487,7 +487,7 @@ describe("collapsedBubbleIds persistence", () => {
           {
             id: "b1",
             target: { kind: "row", id: "t1" },
-            anchor: "e",
+            attach: { side: "right" as const, ratio: 0.5 },
             dx: 0,
             dy: 0,
             width: 160,

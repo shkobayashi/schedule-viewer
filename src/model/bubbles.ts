@@ -4,7 +4,25 @@ import { parseExplanationMarkColor } from "./explanationMarkColor";
 import { paletteFor } from "./palette";
 import type { ResolvedColorScheme } from "./resolvedColorScheme";
 import type { ValidationIssue } from "./scheduleSemantics";
+import {
+  anchorToAttach,
+  normalizeSpeechBubblesAttachInDocument,
+  parseBubbleAttachRatio,
+  parseBubbleAttachSide,
+  resolveSpeechBubbleAttachFromFields,
+  SPEECH_BUBBLE_DEFAULT_ATTACH,
+} from "./bubbleAttach";
+export {
+  anchorToAttach,
+  normalizeSpeechBubblesAttachInDocument,
+  parseBubbleAttachRatio,
+  parseBubbleAttachSide,
+  resolveSpeechBubbleAttachFromFields,
+  SPEECH_BUBBLE_DEFAULT_ATTACH,
+};
 import type {
+  BubbleAnchor,
+  BubbleAttach,
   OutlineBranch,
   OutlineChild,
   OutlineRoot,
@@ -206,7 +224,22 @@ export function validateBubbles(doc: ScheduleDocument): ValidationIssue[] {
     }
     bubbleIds.add(bubble.id);
 
-    if (bubble.target.kind !== "row") {
+    const attachResolved = resolveSpeechBubbleAttachFromFields({
+      attach: (bubble as SpeechBubble & { anchor?: BubbleAnchor }).attach,
+      anchor: (bubble as SpeechBubble & { anchor?: BubbleAnchor }).anchor,
+    });
+    if (!attachResolved.ok) {
+      issues.push({
+        path: `${base}/attach`,
+        message: attachResolved.message,
+      });
+    }
+    if (bubble.target.kind === "bubble") {
+      issues.push({
+        path: `${base}/target/kind`,
+        message: "吹き出し同士の取付は未対応です",
+      });
+    } else if (bubble.target.kind !== "row") {
       issues.push({
         path: `${base}/target/kind`,
         message: "不明な target の kind です",
@@ -273,8 +306,11 @@ export function validateBubbles(doc: ScheduleDocument): ValidationIssue[] {
 export function normalizeSpeechBubblesInDocument(
   doc: ScheduleDocument,
 ): ScheduleDocument {
-  if (doc.bubbles == null || doc.bubbles.length === 0) return doc;
-  const bubbles = doc.bubbles.map((bubble) => {
+  const withAttach = normalizeSpeechBubblesAttachInDocument(doc);
+  if (withAttach.bubbles == null || withAttach.bubbles.length === 0) {
+    return withAttach;
+  }
+  const bubbles = withAttach.bubbles.map((bubble) => {
     let changed = false;
     const next = { ...bubble };
     if (bubble.fill !== undefined) {
@@ -297,8 +333,8 @@ export function normalizeSpeechBubblesInDocument(
     }
     return changed ? next : bubble;
   });
-  const anyChanged = bubbles.some((bubble, i) => bubble !== doc.bubbles![i]);
-  return anyChanged ? { ...doc, bubbles } : doc;
+  const anyChanged = bubbles.some((bubble, i) => bubble !== withAttach.bubbles![i]);
+  return anyChanged ? { ...withAttach, bubbles } : withAttach;
 }
 
 export function removeBubblesForDeletedRows(
@@ -317,7 +353,7 @@ export function cloneBubbles(
   return bubbles.map((bubble) => ({
     id: bubble.id,
     target: { kind: bubble.target.kind, id: bubble.target.id },
-    anchor: bubble.anchor,
+    attach: { side: bubble.attach.side, ratio: bubble.attach.ratio },
     dx: bubble.dx,
     dy: bubble.dy,
     width: bubble.width,
@@ -334,7 +370,8 @@ export function bubblesEqual(a: SpeechBubble, b: SpeechBubble): boolean {
     a.id === b.id &&
     a.target.kind === b.target.kind &&
     a.target.id === b.target.id &&
-    a.anchor === b.anchor &&
+    a.attach.side === b.attach.side &&
+    a.attach.ratio === b.attach.ratio &&
     a.dx === b.dx &&
     a.dy === b.dy &&
     a.width === b.width &&
@@ -349,6 +386,7 @@ export function bubblesEqual(a: SpeechBubble, b: SpeechBubble): boolean {
 export const SPEECH_BUBBLE_DEFAULT_WIDTH = 160;
 export const SPEECH_BUBBLE_DEFAULT_DX = 12;
 export const SPEECH_BUBBLE_DEFAULT_DY = -40;
+/** @deprecated 読み込みの anchor 移行と MCP 省略時の既定 attach の元 */
 export const SPEECH_BUBBLE_DEFAULT_ANCHOR = "e" as const;
 export const SPEECH_BUBBLE_DEFAULT_TEXT = "吹き出し";
 
@@ -372,6 +410,8 @@ export type SpeechBubbleFontSizePatch = SpeechBubbleFontSize | "md" | null;
 
 export type SpeechBubblePatch = {
   text?: string;
+  target?: SpeechBubble["target"];
+  attach?: BubbleAttach;
   dx?: number;
   dy?: number;
   width?: number;
@@ -387,6 +427,8 @@ function applySpeechBubblePatch(
 ): SpeechBubble {
   const updated: SpeechBubble = { ...bubble };
   if (patch.text !== undefined) updated.text = patch.text;
+  if (patch.target !== undefined) updated.target = patch.target;
+  if (patch.attach !== undefined) updated.attach = patch.attach;
   if (patch.dx !== undefined) updated.dx = patch.dx;
   if (patch.dy !== undefined) updated.dy = patch.dy;
   if (patch.width !== undefined) updated.width = patch.width;

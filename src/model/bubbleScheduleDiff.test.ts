@@ -48,7 +48,7 @@ describe("appendBubbleScheduleDiff", () => {
       {
         id: BUBBLE,
         target: { kind: "row", id: TASK },
-        anchor: "e",
+        attach: { side: "right" as const, ratio: 0.5 },
         dx: 0,
         dy: 0,
         width: 80,
@@ -59,7 +59,7 @@ describe("appendBubbleScheduleDiff", () => {
       {
         id: BUBBLE,
         target: { kind: "row", id: TASK },
-        anchor: "e",
+        attach: { side: "right" as const, ratio: 0.5 },
         dx: 0,
         dy: 0,
         width: 80,
@@ -68,7 +68,7 @@ describe("appendBubbleScheduleDiff", () => {
       {
         id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
         target: { kind: "row", id: TASK },
-        anchor: "n",
+        attach: { side: "top" as const, ratio: 0.5 },
         dx: 0,
         dy: 0,
         width: 80,
@@ -112,7 +112,7 @@ describe("appendBubbleScheduleDiff", () => {
     const groupBubble: SpeechBubble = {
       id: BUBBLE,
       target: { kind: "row", id: "g" },
-      anchor: "n",
+      attach: { side: "top" as const, ratio: 0.5 },
       dx: 0,
       dy: 0,
       width: 80,
@@ -121,7 +121,7 @@ describe("appendBubbleScheduleDiff", () => {
     const categoryBubble: SpeechBubble = {
       id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
       target: { kind: "row", id: "c" },
-      anchor: "n",
+      attach: { side: "top" as const, ratio: 0.5 },
       dx: 0,
       dy: 0,
       width: 80,
@@ -130,7 +130,7 @@ describe("appendBubbleScheduleDiff", () => {
     const headingBubble: SpeechBubble = {
       id: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
       target: { kind: "row", id: "h1" },
-      anchor: "n",
+      attach: { side: "top" as const, ratio: 0.5 },
       dx: 0,
       dy: 0,
       width: 80,
@@ -157,7 +157,7 @@ describe("appendBubbleScheduleDiff", () => {
       {
         id: BUBBLE,
         target: { kind: "row", id: TASK },
-        anchor: "e",
+        attach: { side: "right" as const, ratio: 0.5 },
         dx: 0,
         dy: 0,
         width: 80,
@@ -170,7 +170,7 @@ describe("appendBubbleScheduleDiff", () => {
       {
         id: BUBBLE,
         target: { kind: "row", id: TASK },
-        anchor: "e",
+        attach: { side: "right" as const, ratio: 0.5 },
         dx: 0,
         dy: 0,
         width: 80,
@@ -197,7 +197,7 @@ describe("appendBubbleScheduleDiff", () => {
       {
         id: BUBBLE,
         target: { kind: "row", id: TASK },
-        anchor: "e",
+        attach: { side: "right" as const, ratio: 0.5 },
         dx: 0,
         dy: 0,
         width: 80,
@@ -208,7 +208,7 @@ describe("appendBubbleScheduleDiff", () => {
       {
         id: BUBBLE,
         target: { kind: "row", id: TASK },
-        anchor: "e",
+        attach: { side: "right" as const, ratio: 0.5 },
         dx: 0,
         dy: 0,
         width: 80,

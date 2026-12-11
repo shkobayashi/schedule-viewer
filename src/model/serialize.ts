@@ -24,7 +24,7 @@ function orderBubbleJsonFields(bubble: SpeechBubble): Record<string, unknown> {
   const ordered: Record<string, unknown> = {
     id: bubble.id,
     target: { kind: bubble.target.kind, id: bubble.target.id },
-    anchor: bubble.anchor,
+    attach: { side: bubble.attach.side, ratio: bubble.attach.ratio },
     dx: bubble.dx,
     dy: bubble.dy,
     width: bubble.width,

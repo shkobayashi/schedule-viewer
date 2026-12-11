@@ -27,7 +27,7 @@ import {
   removeSpeechBubble,
   replaceSpeechBubble,
   type SpeechBubblePatch,
-  SPEECH_BUBBLE_DEFAULT_ANCHOR,
+  SPEECH_BUBBLE_DEFAULT_ATTACH,
   SPEECH_BUBBLE_DEFAULT_DX,
   SPEECH_BUBBLE_DEFAULT_DY,
   SPEECH_BUBBLE_DEFAULT_TEXT,
@@ -2309,7 +2309,7 @@ export function useSchedule(
         const bubble: SpeechBubble = {
           id: uniqueScheduleId(taken),
           target: { kind: "row", id: rowId },
-          anchor: SPEECH_BUBBLE_DEFAULT_ANCHOR,
+          attach: SPEECH_BUBBLE_DEFAULT_ATTACH,
           dx: SPEECH_BUBBLE_DEFAULT_DX,
           dy: SPEECH_BUBBLE_DEFAULT_DY,
           width: SPEECH_BUBBLE_DEFAULT_WIDTH,

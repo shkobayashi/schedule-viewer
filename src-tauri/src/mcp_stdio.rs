@@ -143,12 +143,12 @@ fn tools_list_result() -> Value {
     ]
     .concat();
     let selected_bubbles_description = [
-        "左の一覧で選ばれている吹き出しを JSON の bubbles 配列で返します。選択が無いときは空の配列です。1件のときも配列です。各要素に collapsed（畳んでいるか）を載せます。文書に fill、textColor、bold、fontSize があるときだけ、そのキーを載せます。対象の行が折りたたみや絞り込みで見えなくても、選ばれていれば返します。visible は、その行が今の一覧に出ているかです。説明モードの吹き出し（explanationOverlay）は含めません。id が文書に無い選択は黙って省きます。window を省略すると前面ウィンドウです。必要なツールだけ呼びます。",
+        "左の一覧で選ばれている吹き出しを JSON の bubbles 配列で返します。選択が無いときは空の配列です。1件のときも配列です。各要素に attach（side と ratio）と collapsed（畳んでいるか）を載せます。文書に fill、textColor、bold、fontSize があるときだけ、そのキーを載せます。対象の行が折りたたみや絞り込みで見えなくても、選ばれていれば返します。visible は、その行が今の一覧に出ているかです。説明モードの吹き出し（explanationOverlay）は含めません。id が文書に無い選択は黙って省きます。window を省略すると前面ウィンドウです。必要なツールだけ呼びます。",
         MCP_SCHEDULE_TALK_HINT,
     ]
     .concat();
     let edit_plan_description = [
-        "前面の計画を未保存のまま変えます。ops に日付、担当、並べ替え、先行、タスク・グループ・カテゴリ・見出しの並べ替えと追加・削除、吹き出し（addBubble、updateBubble、deleteBubble）を順に渡します。吹き出しの addBubble と updateBubble は任意で fill と textColor（#rgb または #rrggbb。null でキーを外す）、bold（true。null または false でキーを外す）、fontSize（\"sm\" または \"lg\"。\"md\" または null でキーを外す）を受け付け、値が不正なら文書は変えません。成功時は差分テキストを返します。",
+        "前面の計画を未保存のまま変えます。ops に日付、担当、並べ替え、先行、タスク・グループ・カテゴリ・見出しの並べ替えと追加・削除、吹き出し（addBubble、updateBubble、deleteBubble）を順に渡します。吹き出しの addBubble と updateBubble は target（kind と id）と、任意で side（top、right、bottom、left）と ratio（0 以上 1 以下）および fill と textColor（#rgb または #rrggbb。null でキーを外す）、bold（true。null または false でキーを外す）、fontSize（\"sm\" または \"lg\"。\"md\" または null でキーを外す）を受け付け、値が不正なら文書は変えません。成功時は差分テキストを返します。",
         MCP_AFTER_MULTI_TASK_CHANGE_EXPLAIN,
     ]
     .concat();
@@ -616,6 +616,12 @@ mod tests {
         assert!(edit_plan.contains("textColor"));
         assert!(edit_plan.contains("bold"));
         assert!(edit_plan.contains("fontSize"));
+        assert!(edit_plan.contains("side"));
+        assert!(edit_plan.contains("ratio"));
+        assert!(
+            description("selected_bubbles").contains("attach"),
+            "selected_bubbles must mention attach"
+        );
         assert!(
             description("selected_bubbles").contains("fill"),
             "selected_bubbles must mention fill"

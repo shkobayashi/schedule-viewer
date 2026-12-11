@@ -811,7 +811,7 @@ describe("exportExcel", () => {
   const excelBubble = (): SpeechBubble => ({
     id: "bubble-export-1",
     target: { kind: "row", id: "t1" },
-    anchor: "e",
+    attach: { side: "right", ratio: 0.5 },
     dx: 20,
     dy: 4,
     width: 100,

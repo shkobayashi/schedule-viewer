@@ -514,7 +514,7 @@ describe("schedule export documents", () => {
   const exportBubble = (): SpeechBubble => ({
     id: "00000000-0000-4000-8000-0000000000b1",
     target: { kind: "row", id: task.id },
-    anchor: "e",
+    attach: { side: "right", ratio: 0.5 },
     dx: 12,
     dy: -8,
     width: 120,
@@ -652,6 +652,18 @@ describe("schedule export documents", () => {
     });
     expect(html).toContain("font-size:16px");
     expect(html).not.toContain("font-size:32px");
+  });
+
+  it("buildScheduleHtml_bubbleLeaderStartsAtAttachRatio", () => {
+    const exp = input();
+    const bubble: SpeechBubble = {
+      ...exportBubble(),
+      attach: { side: "right", ratio: 0 },
+    };
+    const html = buildScheduleHtml({ ...exp, bubbles: [bubble] });
+    const labelWidth = exportLabelWidthForBubbles(exp);
+    const leaderY = exp.headerHeight + exp.milestoneBandHeight + exp.visibleRows[0]!.y;
+    expect(html).toContain(`x1="${labelWidth}" y1="${leaderY}"`);
   });
 
   it("omits fieldValues from HTML and SVG export", () => {

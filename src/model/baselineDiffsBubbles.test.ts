@@ -46,7 +46,7 @@ function bubble(text: string): SpeechBubble {
   return {
     id: BUBBLE,
     target: { kind: "row", id: TASK },
-    anchor: "n",
+    attach: { side: "top" as const, ratio: 0.5 },
     dx: 0,
     dy: 0,
     width: 80,
