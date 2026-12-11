@@ -2377,6 +2377,31 @@ describe("buildSelectedBubblesPayload", () => {
     expect(payload.bubbles[0]?.collapsed).toBe(true);
   });
 
+  it("selectedBubbles_includesFillWhenSet", () => {
+    const colored: SpeechBubble = {
+      ...bubble(BUBBLE_TASK, TASK, "色付き"),
+      fill: "#aabbcc",
+      textColor: "#112233",
+    };
+    const payload = buildSelectedBubblesPayload({
+      categories,
+      bubbles: [colored],
+      selectedBubbleIds: [BUBBLE_TASK],
+      visibleRows: [taskVisibleRow],
+    });
+    expect(payload.bubbles[0]?.fill).toBe("#aabbcc");
+    expect(payload.bubbles[0]?.textColor).toBe("#112233");
+
+    const plain = buildSelectedBubblesPayload({
+      categories,
+      bubbles,
+      selectedBubbleIds: [BUBBLE_TASK],
+      visibleRows: [taskVisibleRow],
+    });
+    expect(plain.bubbles[0]).not.toHaveProperty("fill");
+    expect(plain.bubbles[0]).not.toHaveProperty("textColor");
+  });
+
   it("resolves category and group names", () => {
     const payload = buildSelectedBubblesPayload({
       categories,

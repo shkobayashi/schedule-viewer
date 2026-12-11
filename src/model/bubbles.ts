@@ -1,5 +1,6 @@
 import { visibleRowId } from "./bubbleLayout";
 import { isOutlineBranch } from "./hierarchy";
+import { parseExplanationMarkColor } from "./explanationMarkColor";
 import type { ValidationIssue } from "./scheduleSemantics";
 import type {
   OutlineBranch,
@@ -13,6 +14,20 @@ import type {
 
 /** MCP `selected_bubbles` の `target.kind`（ファイルは `row` のまま）。 */
 export type SpeechBubbleRowKindMcp = "task" | "category" | "group" | "heading";
+
+/** 吹き出しの `fill` / `textColor`。説明印の `color` と同じ規則。 */
+export function parseSpeechBubbleColor(value: unknown): string | null {
+  return parseExplanationMarkColor(value);
+}
+
+export function speechBubbleChromeStyle(
+  bubble: SpeechBubble,
+): { backgroundColor?: string; color?: string } {
+  const style: { backgroundColor?: string; color?: string } = {};
+  if (bubble.fill != null) style.backgroundColor = bubble.fill;
+  if (bubble.textColor != null) style.color = bubble.textColor;
+  return style;
+}
 
 function findOutlineBranchSubtree(
   nodes: OutlineChild[],
@@ -177,8 +192,51 @@ export function validateBubbles(doc: ScheduleDocument): ValidationIssue[] {
         message: "text は空白にできません",
       });
     }
+    if (bubble.fill !== undefined) {
+      if (parseSpeechBubbleColor(bubble.fill) == null) {
+        issues.push({
+          path: `${base}/fill`,
+          message: "fill は #rgb または #rrggbb にしてください",
+        });
+      }
+    }
+    if (bubble.textColor !== undefined) {
+      if (parseSpeechBubbleColor(bubble.textColor) == null) {
+        issues.push({
+          path: `${base}/textColor`,
+          message: "textColor は #rgb または #rrggbb にしてください",
+        });
+      }
+    }
   }
   return issues;
+}
+
+export function normalizeSpeechBubblesInDocument(
+  doc: ScheduleDocument,
+): ScheduleDocument {
+  if (doc.bubbles == null || doc.bubbles.length === 0) return doc;
+  const bubbles = doc.bubbles.map((bubble) => {
+    let changed = false;
+    const next = { ...bubble };
+    if (bubble.fill !== undefined) {
+      const normalized = parseSpeechBubbleColor(bubble.fill);
+      if (normalized != null && normalized !== bubble.fill) {
+        next.fill = normalized;
+        changed = true;
+      }
+    }
+    if (bubble.textColor !== undefined) {
+      const normalized = parseSpeechBubbleColor(bubble.textColor);
+      if (normalized != null && normalized !== bubble.textColor) {
+        next.textColor = normalized;
+        changed = true;
+      }
+    }
+    return changed ? next : bubble;
+  });
+  const anyChanged = bubbles.some((bubble, i) => bubble !== doc.bubbles![i]);
+  return anyChanged ? { ...doc, bubbles } : doc;
 }
 
 export function removeBubblesForDeletedRows(
@@ -202,6 +260,8 @@ export function cloneBubbles(
     dy: bubble.dy,
     width: bubble.width,
     text: bubble.text,
+    ...(bubble.fill !== undefined ? { fill: bubble.fill } : {}),
+    ...(bubble.textColor !== undefined ? { textColor: bubble.textColor } : {}),
   }));
 }
 
@@ -214,7 +274,9 @@ export function bubblesEqual(a: SpeechBubble, b: SpeechBubble): boolean {
     a.dx === b.dx &&
     a.dy === b.dy &&
     a.width === b.width &&
-    a.text === b.text
+    a.text === b.text &&
+    a.fill === b.fill &&
+    a.textColor === b.textColor
   );
 }
 
@@ -240,18 +302,44 @@ export function moveSpeechBubbleToEnd(
   return [...bubbles.slice(0, index), ...bubbles.slice(index + 1), item];
 }
 
+export type SpeechBubblePatch = {
+  text?: string;
+  dx?: number;
+  dy?: number;
+  width?: number;
+  fill?: string | null;
+  textColor?: string | null;
+};
+
+function applySpeechBubblePatch(
+  bubble: SpeechBubble,
+  patch: SpeechBubblePatch,
+): SpeechBubble {
+  const updated: SpeechBubble = { ...bubble };
+  if (patch.text !== undefined) updated.text = patch.text;
+  if (patch.dx !== undefined) updated.dx = patch.dx;
+  if (patch.dy !== undefined) updated.dy = patch.dy;
+  if (patch.width !== undefined) updated.width = patch.width;
+  if ("fill" in patch) {
+    if (patch.fill === null) delete updated.fill;
+    else if (patch.fill !== undefined) updated.fill = patch.fill;
+  }
+  if ("textColor" in patch) {
+    if (patch.textColor === null) delete updated.textColor;
+    else if (patch.textColor !== undefined) updated.textColor = patch.textColor;
+  }
+  return updated;
+}
+
 export function replaceSpeechBubble(
   bubbles: readonly SpeechBubble[],
   bubbleId: ScheduleId,
-  patch: Partial<Pick<SpeechBubble, "dx" | "dy" | "width" | "text">>,
+  patch: SpeechBubblePatch,
 ): SpeechBubble[] | undefined {
   let changed = false;
   const next = bubbles.map((bubble) => {
     if (bubble.id !== bubbleId) return bubble;
-    const updated = {
-      ...bubble,
-      ...patch,
-    };
+    const updated = applySpeechBubblePatch(bubble, patch);
     if (!bubblesEqual(bubble, updated)) changed = true;
     return updated;
   });

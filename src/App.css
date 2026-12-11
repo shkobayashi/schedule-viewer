@@ -2676,6 +2676,10 @@ button:focus-visible,
   line-height: 1.35;
 }
 
+.sidebar-bubble.sidebar-bubble--custom-fill {
+  background: transparent;
+}
+
 .sidebar-bubble.selected {
   outline: 1px solid var(--accent);
   outline-offset: 1px;

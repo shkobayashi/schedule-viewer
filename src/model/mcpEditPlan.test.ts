@@ -1371,6 +1371,116 @@ describe("edit_plan bubble ops", () => {
     ]);
   });
 
+  it("updateBubble_fillNormalizesToLowercaseRrggbb", () => {
+    const doc = docWithTaskBubble("x");
+    const bubbleId = doc.bubbles![0]!.id;
+    const updateResult = applyMcpEditPlanOps(
+      doc,
+      [
+        {
+          type: "updateBubble",
+          bubbleId,
+          fill: "#ABC",
+          textColor: "#123",
+        },
+      ],
+      visibleRows,
+    );
+    expect(updateResult.ok).toBe(true);
+    if (!updateResult.ok) return;
+    const updated = updateResult.document.bubbles?.[0];
+    expect(updated?.fill).toBe("#aabbcc");
+    expect(updated?.textColor).toBe("#112233");
+
+    const addDoc = documentFromCategories(baseCategories());
+    const addResult = applyMcpEditPlanOps(
+      addDoc,
+      [
+        {
+          type: "addBubble",
+          target: { kind: "row", id: TASK_A },
+          text: "色",
+          anchor: "e",
+          dx: 12,
+          dy: -40,
+          width: 160,
+          fill: "#ABC",
+          textColor: "#123",
+        },
+      ],
+      visibleRows,
+    );
+    expect(addResult.ok).toBe(true);
+    if (!addResult.ok) return;
+    const added = addResult.document.bubbles?.[0];
+    expect(added?.fill).toBe("#aabbcc");
+    expect(added?.textColor).toBe("#112233");
+  });
+
+  it("updateBubble_rejectsBadFillWithoutMutation", () => {
+    const doc = docWithTaskBubble("x");
+    const bubbleId = doc.bubbles![0]!.id;
+    const before = structuredClone(doc);
+    const parsed = parseMcpEditPlanOps({
+      ops: [{ type: "updateBubble", bubbleId, fill: "red" }],
+    });
+    expect(parsed.ok).toBe(false);
+    expect(doc).toEqual(before);
+  });
+
+  it("updateBubble_styleKeepsArrayOrder", () => {
+    const doc: ScheduleDocument = {
+      ...documentFromCategories(baseCategories()),
+      bubbles: [
+        {
+          id: "a1000001-0000-4000-8000-000000000002",
+          target: { kind: "row", id: TASK_B },
+          anchor: "e",
+          dx: 0,
+          dy: 0,
+          width: 160,
+          text: "b",
+        },
+        {
+          id: "a1000001-0000-4000-8000-000000000001",
+          target: { kind: "row", id: TASK_A },
+          anchor: "e",
+          dx: 12,
+          dy: -40,
+          width: 160,
+          text: "a",
+          fill: "#111111",
+        },
+      ],
+    };
+    const bubbleId = "a1000001-0000-4000-8000-000000000001";
+    const result = applyMcpEditPlanOps(
+      doc,
+      [{ type: "updateBubble", bubbleId, fill: "#222222" }],
+      visibleRows,
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.document.bubbles?.map((b) => b.id)).toEqual([
+      "a1000001-0000-4000-8000-000000000002",
+      bubbleId,
+    ]);
+  });
+
+  it("updateBubble_nullFillRemovesKey", () => {
+    const doc = docWithTaskBubble("x");
+    const bubbleId = doc.bubbles![0]!.id;
+    doc.bubbles![0]!.fill = "#aabbcc";
+    const result = applyMcpEditPlanOps(
+      doc,
+      [{ type: "updateBubble", bubbleId, fill: null }],
+      visibleRows,
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.document.bubbles?.[0]?.fill).toBeUndefined();
+  });
+
   it("add then update in one call is one undo step", () => {
     const fixedBubbleId = "b2000001-0000-4000-8000-000000000001";
     const idSpy = vi

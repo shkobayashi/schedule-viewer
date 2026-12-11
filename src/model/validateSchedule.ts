@@ -9,7 +9,7 @@ import {
   migrateScheduleV7ToV8,
   migrateScheduleV8ToV9,
 } from "./scheduleMigrate";
-import { validateBubbles } from "./bubbles";
+import { normalizeSpeechBubblesInDocument, validateBubbles } from "./bubbles";
 import {
   validateDependencyCycles,
   validatePredecessorRefs,
@@ -129,7 +129,10 @@ export function validateSchedule(data: unknown): ValidateScheduleResult {
       })),
     };
   }
-  return { ok: true, document: normalizeScheduleDocument(document) };
+  return {
+    ok: true,
+    document: normalizeSpeechBubblesInDocument(normalizeScheduleDocument(document)),
+  };
 }
 
 export function formatValidationErrors(errors: ValidationIssue[]): string {

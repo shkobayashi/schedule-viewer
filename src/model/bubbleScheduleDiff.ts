@@ -67,7 +67,14 @@ function bubbleLine(
   names: Map<ScheduleId, string>,
 ): string {
   const rowName = names.get(bubble.target.id) ?? bubble.target.id;
-  return `id: ${bubble.id}\n${rowName} (${bubble.target.id})\ntext: ${bubble.text}`;
+  const lines = [
+    `id: ${bubble.id}`,
+    `${rowName} (${bubble.target.id})`,
+    `text: ${bubble.text}`,
+  ];
+  if (bubble.fill !== undefined) lines.push(`fill: ${bubble.fill}`);
+  if (bubble.textColor !== undefined) lines.push(`textColor: ${bubble.textColor}`);
+  return lines.join("\n");
 }
 
 /** 画面とファイルの bubbles 差分行。行削除による吹き出しの削除は別途。 */

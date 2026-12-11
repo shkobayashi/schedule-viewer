@@ -1184,6 +1184,8 @@ export type SelectedBubbleMcpEntry = {
   dx: number;
   dy: number;
   width: number;
+  fill?: string;
+  textColor?: string;
   collapsed: boolean;
   visible: boolean;
   target: {
@@ -1243,6 +1245,8 @@ export function buildSelectedBubblesPayload(input: {
       dx: bubble.dx,
       dy: bubble.dy,
       width: bubble.width,
+      ...(bubble.fill !== undefined ? { fill: bubble.fill } : {}),
+      ...(bubble.textColor !== undefined ? { textColor: bubble.textColor } : {}),
       collapsed: input.collapsedBubbleIds?.has(bubble.id) ?? false,
       visible: bubbleTargetRowVisible(input.visibleRows, rowId),
       target: { kind, id: rowId, name },
