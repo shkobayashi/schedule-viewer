@@ -35,11 +35,19 @@ export const CONTEXT_MENU_FIXED_LABEL: Partial<Record<OperationId, string>> = {
   [OPERATION_ID.speechBubbleTextColor]: "文字色",
   [OPERATION_ID.resetSpeechBubbleFill]: "地の色を既定に戻す",
   [OPERATION_ID.resetSpeechBubbleTextColor]: "文字色を既定に戻す",
+  [OPERATION_ID.speechBubbleBold]: "太字",
+  [OPERATION_ID.speechBubbleFontSizeSm]: "小",
+  [OPERATION_ID.speechBubbleFontSizeMd]: "中",
+  [OPERATION_ID.speechBubbleFontSizeLg]: "大",
 };
 
 /** パレット専用（右クリック列・主表の固定ラベル検査の対象外）。 */
 const PALETTE_ONLY_CONTEXT_LABEL: Partial<Record<OperationId, string>> = {
   [OPERATION_ID.editSpeechBubble]: OPERATION_FORMAL.editSpeechBubble,
+  [OPERATION_ID.toggleSpeechBubbleBold]: OPERATION_FORMAL.toggleSpeechBubbleBold,
+  [OPERATION_ID.setSpeechBubbleFontSizeSm]: OPERATION_FORMAL.setSpeechBubbleFontSizeSm,
+  [OPERATION_ID.setSpeechBubbleFontSizeMd]: OPERATION_FORMAL.setSpeechBubbleFontSizeMd,
+  [OPERATION_ID.setSpeechBubbleFontSizeLg]: OPERATION_FORMAL.setSpeechBubbleFontSizeLg,
   [OPERATION_ID.selectNextSpeechBubble]: OPERATION_FORMAL.selectNextSpeechBubble,
   [OPERATION_ID.selectPreviousSpeechBubble]: OPERATION_FORMAL.selectPreviousSpeechBubble,
   [OPERATION_ID.toggleBubblesHidden]: OPERATION_FORMAL.hideSpeechBubbles,

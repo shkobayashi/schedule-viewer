@@ -263,12 +263,37 @@ describe("buildCommandPaletteItems", () => {
   it("toggleBubblesHidden_labelShowsCurrentState", () => {
     const shown = buildCommandPaletteItems({ ...idle, bubblesHidden: false });
     const hidden = buildCommandPaletteItems({ ...idle, bubblesHidden: true });
-  const pick = (items: ReturnType<typeof buildCommandPaletteItems>) =>
+    const pick = (items: ReturnType<typeof buildCommandPaletteItems>) =>
       items.find(
         (item) => item.kind === "command" && item.id === "toggleBubblesHidden",
       );
     expect(pick(shown)?.label).toBe("吹き出しを隠す");
     expect(pick(hidden)?.label).toBe("吹き出しを表示");
+  });
+
+  it("palette_togglesBoldOnSelectedBubble", () => {
+    const withBubble = buildCommandPaletteItems({
+      ...idle,
+      selectedBubbleId: "b1",
+      visibleSpeechBubbleCount: 1,
+    });
+    expect(
+      withBubble.find(
+        (item) =>
+          item.kind === "command" && item.id === "toggleSpeechBubbleBold",
+      )?.enabled,
+    ).toBe(true);
+    expect(
+      buildCommandPaletteItems({
+        ...idle,
+        selectedBubbleId: "b1",
+        visibleSpeechBubbleCount: 1,
+        speechBubbleTextEditing: true,
+      }).find(
+        (item) =>
+          item.kind === "command" && item.id === "toggleSpeechBubbleBold",
+      )?.enabled,
+    ).toBe(false);
   });
 
   it("omits recent entries when empty or not desktop", () => {

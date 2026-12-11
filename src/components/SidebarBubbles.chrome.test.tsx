@@ -79,6 +79,7 @@ function renderBubbles(
   bubbles: SpeechBubble[],
   collapsedBubbleIds?: ReadonlySet<string>,
   extra?: ReactNode,
+  uiScale = 1,
   bubblesHidden = false,
 ) {
   return render(
@@ -91,7 +92,7 @@ function renderBubbles(
         rowHeight={24}
         sticky={{ hiddenIndexes: [], draws: [], clipTop: 0 }}
         sidebarWidth={200}
-        uiScale={1}
+        uiScale={uiScale}
         canEditDocument
         onCommitBubbleText={() => undefined}
         onCommitBubbleMove={() => undefined}
@@ -150,13 +151,19 @@ describe("SidebarBubbles chrome", () => {
   });
 
   it("speechBubbleChrome_drawsNothingWhenBubblesHidden", () => {
-    renderBubbles([styledBubble], undefined, undefined, true);
+    renderBubbles([styledBubble], undefined, undefined, 1, true);
     expect(document.querySelector(".sidebar-bubble")).toBeNull();
     expect(document.querySelector(".sidebar-bubbles-tails")).toBeNull();
   });
 
   it("speechBubbleChrome_showsSavedCollapseAfterBubblesShownAgain", () => {
-    const { rerender } = renderBubbles([styledBubble], new Set([BUBBLE_A]), undefined, true);
+    const { rerender } = renderBubbles(
+      [styledBubble],
+      new Set([BUBBLE_A]),
+      undefined,
+      1,
+      true,
+    );
     expect(document.querySelector(".sidebar-bubble-collapsed-marker")).toBeNull();
     rerender(
       <>
@@ -197,5 +204,90 @@ describe("SidebarBubbles chrome", () => {
     expect(marker.style.backgroundColor).toBe("rgb(170, 187, 204)");
     expect(marker.style.color).toBe("rgb(17, 34, 51)");
     expect(marker.textContent).toBe("+");
+  });
+
+  it("speechBubbleChrome_appliesBoldAndFontSize", () => {
+    const boldLarge: SpeechBubble = {
+      ...styledBubble,
+      bold: true,
+      fontSize: "lg",
+      text: "大きい太字",
+    };
+    renderBubbles([boldLarge]);
+    const body = document.querySelector(".sidebar-bubble-body") as HTMLElement;
+    expect(body.style.fontWeight).toBe("700");
+    expect(body.style.fontSize).toBe("calc(16px)");
+  });
+
+  it("speechBubbleChrome_appliesBoldAndFontSizeDuringExplanation", () => {
+    const boldLarge: SpeechBubble = {
+      ...styledBubble,
+      bold: true,
+      fontSize: "lg",
+      text: "説明中も太字",
+    };
+    const geo = buildBubbleExplanationGeometry([boldLarge]);
+    renderBubbles(
+      [boldLarge],
+      undefined,
+      <TimelineExplanationBalloons
+        balloons={geo.bodyBalloons}
+        bubbleFrames={geo.bodyBubbleFrames}
+      />,
+    );
+    const body = document.querySelector(".sidebar-bubble-body") as HTMLElement;
+    const mark = document.querySelector(
+      "[data-explanation-bubble-mark]",
+    ) as HTMLElement;
+    expect(mark).toBeTruthy();
+    expect(body.style.fontWeight).toBe("700");
+    expect(body.style.fontSize).toBe("calc(16px)");
+    expect(screen.getByText("説明中も太字")).toBeTruthy();
+  });
+
+  it("speechBubbleChrome_scalesFontSizeWithUiScale", () => {
+    const large: SpeechBubble = {
+      ...styledBubble,
+      fontSize: "lg",
+      text: "拡大",
+    };
+    renderBubbles([large], undefined, undefined, 2, false);
+    const body = document.querySelector(".sidebar-bubble-body") as HTMLElement;
+    expect(body.style.fontSize).toBe("calc(32px)");
+  });
+
+  it("speechBubbleChrome_editTextareaKeepsBoldAndFontSize", async () => {
+    const boldLarge: SpeechBubble = {
+      ...styledBubble,
+      bold: true,
+      fontSize: "sm",
+      text: "小太字",
+    };
+    renderBubbles([boldLarge]);
+    fireEvent.doubleClick(screen.getByText("小太字"));
+    await waitFor(() => {
+      expect(
+        document.querySelector(".sidebar-bubble-textarea"),
+      ).toBeTruthy();
+    });
+    const textarea = document.querySelector(
+      ".sidebar-bubble-textarea",
+    ) as HTMLTextAreaElement;
+    expect(textarea.style.fontWeight).toBe("700");
+    expect(textarea.style.fontSize).toBe("calc(10px)");
+  });
+
+  it("speechBubbleChrome_collapsedMarkerIgnoresBoldAndSize", () => {
+    const boldLarge: SpeechBubble = {
+      ...styledBubble,
+      bold: true,
+      fontSize: "lg",
+    };
+    renderBubbles([boldLarge], new Set([BUBBLE_A]));
+    const marker = document.querySelector(
+      ".sidebar-bubble-collapsed-marker",
+    ) as HTMLElement;
+    expect(marker.style.fontWeight).not.toBe("700");
+    expect(marker.style.fontSize).not.toBe("calc(16px)");
   });
 });

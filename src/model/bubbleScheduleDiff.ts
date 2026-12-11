@@ -74,6 +74,8 @@ function bubbleLine(
   ];
   if (bubble.fill !== undefined) lines.push(`fill: ${bubble.fill}`);
   if (bubble.textColor !== undefined) lines.push(`textColor: ${bubble.textColor}`);
+  if (bubble.bold === true) lines.push("bold: true");
+  if (bubble.fontSize !== undefined) lines.push(`fontSize: ${bubble.fontSize}`);
   return lines.join("\n");
 }
 

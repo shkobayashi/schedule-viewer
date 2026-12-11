@@ -4538,6 +4538,32 @@ function App() {
         const bubbleId = schedule.selectedBubbleIds[0];
         if (bubbleId != null) schedule.deleteSpeechBubble(bubbleId);
       },
+      onToggleSpeechBubbleBold: () => {
+        const bubbleId = schedule.selectedBubbleIds[0];
+        if (bubbleId == null) return;
+        const bubble = schedule.bubbles?.find((item) => item.id === bubbleId);
+        schedule.commitSpeechBubbleStyle(bubbleId, {
+          bold: bubble?.bold === true ? false : true,
+        });
+      },
+      onSetSpeechBubbleFontSizeSm: () => {
+        const bubbleId = schedule.selectedBubbleIds[0];
+        if (bubbleId != null) {
+          schedule.commitSpeechBubbleStyle(bubbleId, { fontSize: "sm" });
+        }
+      },
+      onSetSpeechBubbleFontSizeMd: () => {
+        const bubbleId = schedule.selectedBubbleIds[0];
+        if (bubbleId != null) {
+          schedule.commitSpeechBubbleStyle(bubbleId, { fontSize: "md" });
+        }
+      },
+      onSetSpeechBubbleFontSizeLg: () => {
+        const bubbleId = schedule.selectedBubbleIds[0];
+        if (bubbleId != null) {
+          schedule.commitSpeechBubbleStyle(bubbleId, { fontSize: "lg" });
+        }
+      },
       onSelectPreviousSpeechBubble: () =>
         schedule.stepSpeechBubbleSelection(chartVisibleRows, "prev"),
       onSelectNextSpeechBubble: () =>
