@@ -368,6 +368,27 @@ describe("speechBubbleMenu", () => {
     });
   });
 
+  it("speechBubbleMenu_setsFontSizeSmViaMenu", () => {
+    const harness = createSpeechBubbleStyleHarness([baseBubble]);
+    const items = bubbleMenuItems(baseBubble, false, {
+      ...speechBubbleHandlers(),
+      commitSpeechBubbleStyle: harness.commitSpeechBubbleStyle,
+    });
+    selectMenuItem(items, OPERATION_ID.speechBubbleFontSizeSm);
+    expect(harness.current.bubbles?.[0]?.fontSize).toBe("sm");
+  });
+
+  it("speechBubbleMenu_setsFontSizeMdViaMenu", () => {
+    const bubble = { ...baseBubble, fontSize: "lg" as const };
+    const harness = createSpeechBubbleStyleHarness([bubble]);
+    const items = bubbleMenuItems(bubble, false, {
+      ...speechBubbleHandlers(),
+      commitSpeechBubbleStyle: harness.commitSpeechBubbleStyle,
+    });
+    selectMenuItem(items, OPERATION_ID.speechBubbleFontSizeMd);
+    expect(harness.current.bubbles?.[0]?.fontSize).toBeUndefined();
+  });
+
   it("speechBubbleMenu_colorInputFiresChangeInDom", () => {
     const commitSpeechBubbleStyle = vi.fn();
     const items = buildContextMenuItems({
@@ -422,6 +443,24 @@ describe("speechBubbleMenu", () => {
 
     const undone = harness.undo();
     expect(undone?.bubbles?.[0]?.fill).toBe("#111111");
+    expect(harness.undo()).toBeNull();
+  });
+
+  it("speechBubbleMenu_undoRestoresBoldAndSizeAfterMenuChange", () => {
+    const bubble = { ...baseBubble, bold: true as const, fontSize: "lg" as const };
+    const harness = createSpeechBubbleStyleHarness([bubble]);
+    const items = bubbleMenuItems(bubble, false, {
+      ...speechBubbleHandlers(),
+      commitSpeechBubbleStyle: harness.commitSpeechBubbleStyle,
+    });
+    selectMenuItem(items, OPERATION_ID.speechBubbleBold);
+    expect(harness.current.bubbles?.[0]?.bold).toBeUndefined();
+    expect(harness.current.bubbles?.[0]?.fontSize).toBe("lg");
+    expect(harness.history.past).toHaveLength(1);
+
+    const undone = harness.undo();
+    expect(undone?.bubbles?.[0]?.bold).toBe(true);
+    expect(undone?.bubbles?.[0]?.fontSize).toBe("lg");
     expect(harness.undo()).toBeNull();
   });
 });

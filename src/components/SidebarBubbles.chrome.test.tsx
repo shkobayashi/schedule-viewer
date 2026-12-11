@@ -79,6 +79,7 @@ function renderBubbles(
   bubbles: SpeechBubble[],
   collapsedBubbleIds?: ReadonlySet<string>,
   extra?: ReactNode,
+  uiScale = 1,
 ) {
   return render(
     <>
@@ -90,7 +91,7 @@ function renderBubbles(
         rowHeight={24}
         sticky={{ hiddenIndexes: [], draws: [], clipTop: 0 }}
         sidebarWidth={200}
-        uiScale={1}
+        uiScale={uiScale}
         canEditDocument
         onCommitBubbleText={() => undefined}
         onCommitBubbleMove={() => undefined}
@@ -168,6 +169,43 @@ describe("SidebarBubbles chrome", () => {
     const body = document.querySelector(".sidebar-bubble-body") as HTMLElement;
     expect(body.style.fontWeight).toBe("700");
     expect(body.style.fontSize).toBe("calc(16px)");
+  });
+
+  it("speechBubbleChrome_appliesBoldAndFontSizeDuringExplanation", () => {
+    const boldLarge: SpeechBubble = {
+      ...styledBubble,
+      bold: true,
+      fontSize: "lg",
+      text: "説明中も太字",
+    };
+    const geo = buildBubbleExplanationGeometry([boldLarge]);
+    renderBubbles(
+      [boldLarge],
+      undefined,
+      <TimelineExplanationBalloons
+        balloons={geo.bodyBalloons}
+        bubbleFrames={geo.bodyBubbleFrames}
+      />,
+    );
+    const body = document.querySelector(".sidebar-bubble-body") as HTMLElement;
+    const mark = document.querySelector(
+      "[data-explanation-bubble-mark]",
+    ) as HTMLElement;
+    expect(mark).toBeTruthy();
+    expect(body.style.fontWeight).toBe("700");
+    expect(body.style.fontSize).toBe("calc(16px)");
+    expect(screen.getByText("説明中も太字")).toBeTruthy();
+  });
+
+  it("speechBubbleChrome_scalesFontSizeWithUiScale", () => {
+    const large: SpeechBubble = {
+      ...styledBubble,
+      fontSize: "lg",
+      text: "拡大",
+    };
+    renderBubbles([large], undefined, undefined, 2);
+    const body = document.querySelector(".sidebar-bubble-body") as HTMLElement;
+    expect(body.style.fontSize).toBe("calc(32px)");
   });
 
   it("speechBubbleChrome_editTextareaKeepsBoldAndFontSize", async () => {
