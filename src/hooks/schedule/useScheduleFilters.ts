@@ -391,14 +391,35 @@ export function useScheduleFilters({
     searchField,
   ]);
 
-  const toggleSpeechBubbleCollapsed = useCallback((bubbleId: ScheduleId) => {
-    setCollapsedBubbleIds((prev) => {
-      if (prev.includes(bubbleId)) {
-        return prev.filter((id) => id !== bubbleId);
-      }
-      return [...prev, bubbleId].sort();
-    });
-  }, []);
+  const toggleSpeechBubbleCollapsed = useCallback(
+    (bubbleId: ScheduleId) => {
+      const duringExplanation = explanationView != null;
+      const collapsedOnScreen =
+        duringExplanation && displayedCollapsedBubbleIdSet.has(bubbleId);
+
+      clearExplanationOnHumanViewChange();
+
+      setCollapsedBubbleIds((prev) => {
+        if (duringExplanation) {
+          if (collapsedOnScreen) {
+            return prev.filter((id) => id !== bubbleId);
+          }
+          return prev.includes(bubbleId)
+            ? prev
+            : [...prev, bubbleId].sort();
+        }
+        if (prev.includes(bubbleId)) {
+          return prev.filter((id) => id !== bubbleId);
+        }
+        return [...prev, bubbleId].sort();
+      });
+    },
+    [
+      clearExplanationOnHumanViewChange,
+      displayedCollapsedBubbleIdSet,
+      explanationView,
+    ],
+  );
 
   const expandSpeechBubble = useCallback((bubbleId: ScheduleId) => {
     setCollapsedBubbleIds((prev) =>

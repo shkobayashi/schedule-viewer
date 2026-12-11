@@ -161,6 +161,7 @@ export function useMcpActionExecutor(
           });
         }
         if (patch.collapsedBubbleIds !== undefined) {
+          input.clearExplanationOnSetView();
           input.applyPartialFilterViewState({
             collapsedBubbleIds: patch.collapsedBubbleIds,
           });

@@ -244,7 +244,7 @@ fn tools_list_result() -> Value {
             },
             {
                 "name": "set_view",
-                "description": "前面ウィンドウの見方だけを変えます。計画のファイルは変えず、未保存にもしません。絞り込み、折りたたみ、吹き出しの畳み（collapsedBubbleIds）、表示サイズ、行の密度、追加列、配色、イナズマ線、稼働日、ズーム、スクロール、Fit、系統（lineage）、帯の印の非表示（hiddenMilestoneIds）を標準入力の JSON で渡します。稼働日の選択は前面ウィンドウだけを変え、一覧のファイルは calendar の clear では消しません。",
+                "description": "前面ウィンドウの見方だけを変えます。計画のファイルは変えず、未保存にもしません。絞り込み、折りたたみ、吹き出しの畳み（collapsedBubbleIds）、表示サイズ、行の密度、追加列、配色、イナズマ線、稼働日、ズーム、スクロール、Fit、系統（lineage）、帯の印の非表示（hiddenMilestoneIds）を標準入力の JSON で渡します。絞り込み、折りたたみ、lineage、collapsedBubbleIds に触れるときは説明のための見え方を先に消します。hiddenMilestoneIds だけのときは説明を消しません。稼働日の選択は前面ウィンドウだけを変え、一覧のファイルは calendar の clear では消しません。",
                 "inputSchema": { "type": "object" }
             },
             {
