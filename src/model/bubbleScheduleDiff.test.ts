@@ -151,4 +151,41 @@ describe("appendBubbleScheduleDiff", () => {
     expect(navs).toContainEqual({ kind: "category", categoryId: "c" });
     expect(navs).toContainEqual({ kind: "none" });
   });
+
+  it("bubbleScheduleDiff_listsFillWhenChanged", () => {
+    const file = doc([
+      {
+        id: BUBBLE,
+        target: { kind: "row", id: TASK },
+        anchor: "e",
+        dx: 0,
+        dy: 0,
+        width: 80,
+        text: "同じ",
+        fill: "#111111",
+      },
+    ]);
+    const screen = doc([
+      {
+        id: BUBBLE,
+        target: { kind: "row", id: TASK },
+        anchor: "e",
+        dx: 0,
+        dy: 0,
+        width: 80,
+        text: "同じ",
+        fill: "#aabbcc",
+      },
+    ]);
+    const lines: string[] = [];
+    appendBubbleScheduleDiff(
+      (text) => lines.push(text),
+      screen,
+      file,
+      new Set(),
+    );
+    const changeBlock = lines.find((line) => line.startsWith("変更 吹き出し"));
+    expect(changeBlock).toBeDefined();
+    expect(changeBlock).toContain("fill: #aabbcc");
+  });
 });

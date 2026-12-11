@@ -57,7 +57,7 @@ schedule-viewer のデスクトップ版ウィンドウと連携するスキル�
 
 背面のウィンドウを読むときは、MCP では読み取り 7 つに `window` 引数（`open_windows` の `label`）を付けます。MCP が使えないときは `--screen <読み取り> --window <label>` です。`open_windows` と `replace_schedule` に `--window` は付けません。
 
-`selected_bubbles` は JSON の `bubbles` 配列だけを返します。選択が無いときは空の配列です。いまは 0 件または 1 件です。各要素は吹き出し id と、対象行の `target.kind`（`task`、`category`、`group`、`heading`）、`target.name`（行名）、`collapsed`（畳んでいるとき true）、`visible`（その行が今の左一覧に出ているか。折りたたみや絞り込みで隠れていても選択は返す）を含みます。説明モードの半透明の印は含めません。`levels`・`statuses`・PNG は付けません。左の一覧で選ばれていない吹き出しの本文は、`current_schedule` のルート `bubbles` を読みます。
+`selected_bubbles` は JSON の `bubbles` 配列だけを返します。選択が無いときは空の配列です。いまは 0 件または 1 件です。各要素は吹き出し id と、対象行の `target.kind`（`task`、`category`、`group`、`heading`）、`target.name`（行名）、`collapsed`（畳んでいるとき true）、`visible`（その行が今の左一覧に出ているか。折りたたみや絞り込みで隠れていても選択は返す）を含みます。文書に `fill` または `textColor` があるときだけ、そのキーを載せます。説明モードの半透明の印は含めません。`levels`・`statuses`・PNG は付けません。左の一覧で選ばれていない吹き出しの本文は、`current_schedule` のルート `bubbles` を読みます。
 
 `selected_tasks` は、選択が1件でも配列で返します。選択が無いときは空の配列です。選択数が不明なときは `selected_tasks` を使います。`selected_task` は、選択がちょうど1件のときだけそのタスクを返し、0件と2件以上は null です。
 

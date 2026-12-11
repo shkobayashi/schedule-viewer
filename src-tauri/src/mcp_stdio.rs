@@ -143,12 +143,12 @@ fn tools_list_result() -> Value {
     ]
     .concat();
     let selected_bubbles_description = [
-        "左の一覧で選ばれている吹き出しを JSON の bubbles 配列で返します。選択が無いときは空の配列です。1件のときも配列です。各要素に collapsed（畳んでいるか）を載せます。対象の行が折りたたみや絞り込みで見えなくても、選ばれていれば返します。visible は、その行が今の一覧に出ているかです。説明モードの吹き出し（explanationOverlay）は含めません。id が文書に無い選択は黙って省きます。window を省略すると前面ウィンドウです。必要なツールだけ呼びます。",
+        "左の一覧で選ばれている吹き出しを JSON の bubbles 配列で返します。選択が無いときは空の配列です。1件のときも配列です。各要素に collapsed（畳んでいるか）を載せます。文書に fill または textColor があるときだけ、そのキーを載せます。対象の行が折りたたみや絞り込みで見えなくても、選ばれていれば返します。visible は、その行が今の一覧に出ているかです。説明モードの吹き出し（explanationOverlay）は含めません。id が文書に無い選択は黙って省きます。window を省略すると前面ウィンドウです。必要なツールだけ呼びます。",
         MCP_SCHEDULE_TALK_HINT,
     ]
     .concat();
     let edit_plan_description = [
-        "前面の計画を未保存のまま変えます。ops に日付、担当、並べ替え、先行、タスク・グループ・カテゴリ・見出しの並べ替えと追加・削除、吹き出し（addBubble、updateBubble、deleteBubble）を順に渡します。成功時は差分テキストを返します。",
+        "前面の計画を未保存のまま変えます。ops に日付、担当、並べ替え、先行、タスク・グループ・カテゴリ・見出しの並べ替えと追加・削除、吹き出し（addBubble、updateBubble、deleteBubble）を順に渡します。吹き出しの addBubble と updateBubble は任意で fill と textColor（#rgb または #rrggbb。null でキーを外す）を受け付け、色が不正なら文書は変えません。成功時は差分テキストを返します。",
         MCP_AFTER_MULTI_TASK_CHANGE_EXPLAIN,
     ]
     .concat();
@@ -610,6 +610,12 @@ mod tests {
         assert!(consultation_flow.contains("絞り込みだけでは足りません"));
         assert!(replace_schedule.contains("explain_overlay"));
         assert!(edit_plan.contains("explain_overlay"));
+        assert!(edit_plan.contains("fill"));
+        assert!(edit_plan.contains("textColor"));
+        assert!(
+            description("selected_bubbles").contains("fill"),
+            "selected_bubbles must mention fill"
+        );
         assert!(MCP_AFTER_MULTI_TASK_CHANGE_EXPLAIN.contains("explain_overlay"));
         assert!(MCP_AFTER_MULTI_TASK_CHANGE_EXPLAIN.contains("explain_view"));
         assert!(consultation_flow.contains("やっぱり戻して"));

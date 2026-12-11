@@ -5,6 +5,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
   type MutableRefObject,
   type PointerEvent as ReactPointerEvent,
@@ -15,6 +16,7 @@ import {
   sidebarBubbleDisplayBox,
   visibleRowId,
 } from "../model/bubbleLayout";
+import { speechBubbleChromeStyle } from "../model/bubbles";
 import type { StickyLayout } from "../model/stickyRows";
 import type { ScheduleId, SpeechBubble, VisibleRow } from "../model/types";
 
@@ -692,6 +694,7 @@ export function SidebarBubbles({
                 top: displayBox.top,
                 width: displayBox.width,
                 height: displayBox.height,
+                ...speechBubbleChromeStyle(bubble),
               }}
               aria-expanded={false}
               aria-label="吹き出しを展開"
@@ -718,15 +721,25 @@ export function SidebarBubbles({
             </button>
           );
         }
+        const chrome = speechBubbleChromeStyle(bubble);
+        const shellStyle =
+          chrome.color != null ? { color: chrome.color } : undefined;
+        const bodyFillStyle =
+          chrome.backgroundColor != null
+            ? { backgroundColor: chrome.backgroundColor }
+            : undefined;
         return (
           <div
             key={bubble.id}
             data-bubble-id={bubble.id}
-            className={`sidebar-bubble${selected ? " selected" : ""}`}
+            className={`sidebar-bubble${selected ? " selected" : ""}${
+              chrome.backgroundColor != null ? " sidebar-bubble--custom-fill" : ""
+            }`}
             style={{
               left: displayBox.left,
               top: displayBox.top,
               width: displayBox.width,
+              ...shellStyle,
             }}
             onPointerDown={(event) => event.stopPropagation()}
             onClick={(event) => {
@@ -771,6 +784,7 @@ export function SidebarBubbles({
                 text={bubble.text}
                 uiScale={uiScale}
                 width={layout.box.width}
+                style={bodyFillStyle}
                 onMeasure={(height) => remeasureBubble(bubble.id, height)}
                 onPointerDown={(event) => beginMove(bubble, event)}
               />
@@ -810,12 +824,14 @@ function BubbleBody({
   text,
   uiScale,
   width,
+  style,
   onMeasure,
   onPointerDown,
 }: {
   text: string;
   uiScale: number;
   width: number;
+  style?: CSSProperties;
   onMeasure: (height: number) => void;
   onPointerDown: (event: ReactPointerEvent<HTMLDivElement>) => void;
 }) {
@@ -830,6 +846,7 @@ function BubbleBody({
     <div
       ref={ref}
       className="sidebar-bubble-body"
+      style={style}
       aria-hidden
       onPointerDown={onPointerDown}
     >
