@@ -203,7 +203,7 @@ describe("headlessScheduleSession", () => {
         {
           id: bubbleId,
           target: { kind: "row", id: emptyGroup },
-          anchor: "n",
+          attach: { side: "top" as const, ratio: 0.5 },
           dx: 0,
           dy: 0,
           width: 80,

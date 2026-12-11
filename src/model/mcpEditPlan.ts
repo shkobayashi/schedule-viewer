@@ -43,6 +43,8 @@ import {
   collectDisappearingRowIdsForOutlineBranch,
   collectScheduleEntityIds,
   moveSpeechBubbleToEnd,
+  parseBubbleAttachRatio,
+  parseBubbleAttachSide,
   parseSpeechBubbleColor,
   parseSpeechBubbleFontSize,
   removeBubblesForDeletedRows,
@@ -50,7 +52,7 @@ import {
   replaceSpeechBubble,
   type SpeechBubblePatch,
   resolveSpeechBubbleRowKind,
-  SPEECH_BUBBLE_DEFAULT_ANCHOR,
+  SPEECH_BUBBLE_DEFAULT_ATTACH,
   SPEECH_BUBBLE_DEFAULT_DX,
   SPEECH_BUBBLE_DEFAULT_DY,
   SPEECH_BUBBLE_DEFAULT_WIDTH,
@@ -59,9 +61,9 @@ import {
 import { collectScheduleIds, uniqueScheduleId } from "./tasks";
 import { cloneConnections } from "./connections";
 import type {
+  BubbleAttach,
   Category,
   OutlineRoot,
-  BubbleAnchor,
   ScheduleDocument,
   ScheduleId,
   SpeechBubble,
@@ -70,16 +72,6 @@ import type {
 } from "./types";
 
 const MCP_BUBBLE_MIN_WIDTH = 72;
-const MCP_BUBBLE_ANCHORS = new Set<BubbleAnchor>([
-  "n",
-  "ne",
-  "e",
-  "se",
-  "s",
-  "sw",
-  "w",
-  "nw",
-]);
 
 function bubbleTextEmptyMessage(text: string): string | null {
   return text.trim().length === 0 ? "文が空です。" : null;
@@ -182,19 +174,31 @@ function parseBubbleWidth(
   return { ok: true, value };
 }
 
-function parseBubbleAnchor(
-  value: unknown,
-): { ok: true; value: BubbleAnchor } | { ok: false; message: string } {
-  if (value === undefined) {
-    return { ok: true, value: SPEECH_BUBBLE_DEFAULT_ANCHOR };
-  }
-  if (typeof value !== "string" || !MCP_BUBBLE_ANCHORS.has(value as BubbleAnchor)) {
+function parseBubbleAttach(
+  sideValue: unknown,
+  ratioValue: unknown,
+): { ok: true; value: BubbleAttach } | { ok: false; message: string } {
+  const side =
+    sideValue === undefined
+      ? SPEECH_BUBBLE_DEFAULT_ATTACH.side
+      : parseBubbleAttachSide(sideValue);
+  if (side == null) {
     return {
       ok: false,
-      message: "anchor は n, ne, e, se, s, sw, w, nw のいずれかです。",
+      message: 'side は top、right、bottom、left のいずれかです。',
     };
   }
-  return { ok: true, value: value as BubbleAnchor };
+  const ratio =
+    ratioValue === undefined
+      ? SPEECH_BUBBLE_DEFAULT_ATTACH.ratio
+      : parseBubbleAttachRatio(ratioValue);
+  if (ratio == null) {
+    return {
+      ok: false,
+      message: "ratio は 0 以上 1 以下の有限数にしてください。",
+    };
+  }
+  return { ok: true, value: { side, ratio } };
 }
 
 function parseRowBubbleTarget(
@@ -547,7 +551,7 @@ export type McpEditPlanAddBubbleOp = {
   type: "addBubble";
   target: SpeechBubble["target"];
   text: string;
-  anchor: BubbleAnchor;
+  attach: BubbleAttach;
   dx: number;
   dy: number;
   width: number;
@@ -560,6 +564,9 @@ export type McpEditPlanAddBubbleOp = {
 export type McpEditPlanUpdateBubbleOp = {
   type: "updateBubble";
   bubbleId: ScheduleId;
+  target?: SpeechBubble["target"];
+  side?: BubbleAttach["side"];
+  ratio?: number;
   text?: string;
   dx?: number;
   dy?: number;
@@ -791,7 +798,7 @@ export function tryMcpAddBubble(
   const bubble: SpeechBubble = {
     id: uniqueScheduleId(taken),
     target: { kind: "row", id: op.target.id },
-    anchor: op.anchor,
+    attach: op.attach,
     dx: op.dx,
     dy: op.dy,
     width: op.width,
@@ -827,7 +834,39 @@ export function tryMcpUpdateBubble(
       return { ok: false, message: emptyText };
     }
   }
+  if (op.target !== undefined) {
+    if (op.target.kind !== "row") {
+      return { ok: false, message: "target.kind は row だけです。" };
+    }
+    if (resolveSpeechBubbleRowKind(document, op.target.id) == null) {
+      return { ok: false, message: "行が見つかりません。" };
+    }
+  }
   const patch: SpeechBubblePatch = {};
+  if (op.target !== undefined) patch.target = op.target;
+  if (op.side !== undefined || op.ratio !== undefined) {
+    const side =
+      op.side !== undefined ? op.side : bubble.attach.side;
+    const ratio =
+      op.ratio !== undefined ? op.ratio : bubble.attach.ratio;
+  if (op.side !== undefined && parseBubbleAttachSide(op.side) == null) {
+      return {
+        ok: false,
+        message: 'side は top、right、bottom、left のいずれかです。',
+      };
+    }
+    if (op.ratio !== undefined && parseBubbleAttachRatio(op.ratio) == null) {
+      return {
+        ok: false,
+        message: "ratio は 0 以上 1 以下の有限数にしてください。",
+      };
+    }
+    const parsedRatio =
+      op.ratio !== undefined ? parseBubbleAttachRatio(op.ratio)! : ratio;
+    const parsedSide =
+      op.side !== undefined ? parseBubbleAttachSide(op.side)! : side;
+    patch.attach = { side: parsedSide, ratio: parsedRatio };
+  }
   if (op.text !== undefined) patch.text = op.text;
   if (op.dx !== undefined) patch.dx = op.dx;
   if (op.dy !== undefined) patch.dy = op.dy;
@@ -1128,8 +1167,8 @@ export function parseMcpEditPlanOps(
       if (emptyText != null) {
         return { ok: false, message: emptyText };
       }
-      const anchor = parseBubbleAnchor(op.anchor);
-      if (!anchor.ok) return anchor;
+      const attach = parseBubbleAttach(op.side, op.ratio);
+      if (!attach.ok) return attach;
       const dx = parseFiniteDxDy(op.dx, "dx");
       if (!dx.ok) return dx;
       const dy = parseFiniteDxDy(op.dy, "dy");
@@ -1148,7 +1187,7 @@ export function parseMcpEditPlanOps(
         type: "addBubble",
         target: target.target,
         text: op.text,
-        anchor: anchor.value,
+        attach: attach.value,
         dx: dx.value,
         dy: dy.value,
         width: width.value,
@@ -1165,6 +1204,9 @@ export function parseMcpEditPlanOps(
         return { ok: false, message: "吹き出しが見つかりません。" };
       }
       const hasText = op.text !== undefined;
+      const hasTarget = op.target !== undefined;
+      const hasSide = op.side !== undefined;
+      const hasRatio = op.ratio !== undefined;
       const hasDx = op.dx !== undefined;
       const hasDy = op.dy !== undefined;
       const hasWidth = op.width !== undefined;
@@ -1174,6 +1216,9 @@ export function parseMcpEditPlanOps(
       const hasFontSize = Object.prototype.hasOwnProperty.call(op, "fontSize");
       if (
         !hasText &&
+        !hasTarget &&
+        !hasSide &&
+        !hasRatio &&
         !hasDx &&
         !hasDy &&
         !hasWidth &&
@@ -1183,6 +1228,23 @@ export function parseMcpEditPlanOps(
         !hasFontSize
       ) {
         return { ok: false, message: "変える項目がありません。" };
+      }
+      if (hasTarget) {
+        const rowTarget = parseRowBubbleTarget(op.target);
+        if (!rowTarget.ok) return rowTarget;
+        (op as { target: SpeechBubble["target"] }).target = rowTarget.target;
+      }
+      if (hasSide && parseBubbleAttachSide(op.side) == null) {
+        return {
+          ok: false,
+          message: 'side は top、right、bottom、left のいずれかです。',
+        };
+      }
+      if (hasRatio && parseBubbleAttachRatio(op.ratio) == null) {
+        return {
+          ok: false,
+          message: "ratio は 0 以上 1 以下の有限数にしてください。",
+        };
       }
       if (hasText) {
         if (typeof op.text !== "string") {
@@ -1238,6 +1300,9 @@ export function parseMcpEditPlanOps(
         type: "updateBubble",
         bubbleId: op.bubbleId,
       };
+      if (hasTarget) parsed.target = op.target as SpeechBubble["target"];
+      if (hasSide) parsed.side = op.side as BubbleAttach["side"];
+      if (hasRatio) parsed.ratio = op.ratio as number;
       if (hasText) parsed.text = op.text as string;
       if (hasDx) parsed.dx = op.dx as number;
       if (hasDy) parsed.dy = op.dy as number;

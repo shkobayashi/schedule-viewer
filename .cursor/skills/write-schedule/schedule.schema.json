@@ -113,24 +113,39 @@
     },
     "bubbleAnchor": {
       "type": "string",
-      "enum": ["n", "ne", "e", "se", "s", "sw", "w", "nw"]
+      "enum": ["n", "ne", "e", "se", "s", "sw", "w", "nw"],
+      "description": "読み込み時のみ。attach へ移行する。保存時は書かない。"
+    },
+    "bubbleAttachSide": {
+      "type": "string",
+      "enum": ["top", "right", "bottom", "left"]
+    },
+    "bubbleAttach": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["side", "ratio"],
+      "properties": {
+        "side": { "$ref": "#/$defs/bubbleAttachSide" },
+        "ratio": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
     },
     "bubbleTarget": {
       "type": "object",
       "additionalProperties": false,
       "required": ["kind", "id"],
       "properties": {
-        "kind": { "const": "row" },
+        "kind": { "enum": ["row", "bubble"] },
         "id": { "$ref": "#/$defs/scheduleId" }
       }
     },
     "bubble": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "target", "anchor", "dx", "dy", "width", "text"],
+      "required": ["id", "target", "dx", "dy", "width", "text"],
       "properties": {
         "id": { "$ref": "#/$defs/scheduleId" },
         "target": { "$ref": "#/$defs/bubbleTarget" },
+        "attach": { "$ref": "#/$defs/bubbleAttach" },
         "anchor": { "$ref": "#/$defs/bubbleAnchor" },
         "dx": { "type": "number" },
         "dy": { "type": "number" },

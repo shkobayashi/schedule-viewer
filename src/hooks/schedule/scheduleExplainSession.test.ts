@@ -91,7 +91,7 @@ describe("shouldClearExplanationOnHumanViewChange", () => {
               id: "b1",
               target: { kind: "row", id: "t1" },
               text: "メモ",
-              anchor: "e",
+              attach: { side: "right" as const, ratio: 0.5 },
               dx: 12,
               dy: -40,
               width: 160,

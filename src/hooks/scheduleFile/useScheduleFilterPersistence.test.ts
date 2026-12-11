@@ -153,7 +153,7 @@ describe("useScheduleFilterPersistence restore", () => {
   const bubble = (id: string): SpeechBubble => ({
     id,
     target: { kind: "row", id: "t1" },
-    anchor: "e",
+    attach: { side: "right" as const, ratio: 0.5 },
     dx: 0,
     dy: 0,
     width: 160,

@@ -135,7 +135,7 @@ describe("validateMcpSetViewCollapsedBubblesForApply", () => {
       {
         id: "b1",
         target: { kind: "row", id: "t1" },
-        anchor: "e",
+        attach: { side: "right" as const, ratio: 0.5 },
         dx: 8,
         dy: -40,
         width: 120,
