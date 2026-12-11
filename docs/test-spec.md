@@ -540,6 +540,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `baselineDiffsConnections.test.ts` | `classifies screen-only removal as 画面のみ` / `mergeBaselineConnections` の片側削除と両側追加 | SYNC-01, FILE-07 |
 | `baselineDiffsBubbles.test.ts` | `mergeBaselineBubbles` の両側削除・画面のみ追加・衝突 | SYNC-01, FILE-07 |
 | `bubbles.test.ts` | `migrateScheduleV8ToV9` / `validateBubbles`（参照切れ・重複 id・幅） | FILE-01, FILE-04 |
+| `bubbles.test.ts` | `bubbleAttach_migratesAnchorEToRightHalf` | FILE-01, EDIT-24, MCP-01 |
+| `bubbles.test.ts` | `bubbleAttach_cornerKeepsTheSamePoint` | EDIT-24 |
 | 同上 | `orders bubbles by visible rows then array order` | EDIT-24 |
 | 同上 | `stops at the ends when stepping selection` | EDIT-24 |
 | `bubbleScheduleDiff.test.ts` | `appendBubbleScheduleDiff` の追加・変更・削除 | FILE-07 |
@@ -808,6 +810,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `bubbleLayout.test.ts` | `sidebarBubbleCollapsedMarkerBox_placesLeftEdgeOnEastAnchor` | EDIT-24, VIEW-16 |
 | `bubbleLayout.test.ts` | `bubbleRowViewportPlacement_usesStickyTopInsteadOfScrollOffset` | EDIT-24 |
 | `bubbleLayout.test.ts` | `bubbleRowViewportPlacement_returnsNullWhenRowIsOutsideCullWindow` | EDIT-24 |
+| `bubbleLayout.test.ts` | `layoutSidebarBubblePaint_rowAttachMatchesLegacyAnchor` | EDIT-24 |
+| `bubbleLayout.test.ts` | `layoutSidebarBubblePaint_usesRatioAlongRightSide` | EDIT-24 |
 | 同上 | `layoutSidebarBubblePaint_defaultBubbleLeftGapFromChart_atScale1` | EDIT-24 |
 | 同上 | `layoutSidebarBubblePaint_defaultBubbleLeftGapFromChart_atScale2` | EDIT-24 |
 | 同上 | `layoutSidebarBubblePaint_scrollYMovesTopWithRow_notScrollX` | EDIT-24 |
@@ -1137,6 +1141,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `includes tasks outside any filter because it does not use filters` | MCP-01, EDIT-01 |
 | 同上 | `omits ids that are not tasks in the document` | MCP-01, EDIT-01 |
 | `screenContext.test.ts` | `returns an empty array when nothing is selected` | MCP-01 |
+| `screenContext.test.ts` | `selectedBubbles_reportsTargetAndAttach` | MCP-01, EDIT-24 |
+| `screenContext.test.ts` | `current_schedule_writesAttachOmitsAnchor` | MCP-01, FILE-01, EDIT-24 |
 | 同上 | `returns one bubble with task target name and visible true` | MCP-01 |
 | 同上 | `resolves category and group names` | MCP-01 |
 | 同上 | `resolves heading name in outline storage` | MCP-01 |
@@ -1188,6 +1194,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `deleteTask on playground review task after e2e-like preamble uses normalized document` | MCP-01 |
 | 同上 | `moveTask on playground review task after e2e-like preamble uses normalized document` | MCP-01 |
 | 同上 | `addBubble uses defaults and appends` | MCP-01 |
+| 同上 | `parseMcpEditPlan_updateBubbleSetsAttach` | MCP-01, EDIT-24 |
+| 同上 | `parseMcpEditPlan_rejectsRatioOutOfRange` | MCP-01, EDIT-24 |
 | 同上 | `parse addBubble applies omitted geometry defaults` | MCP-01 |
 | 同上 | `rejects addBubble errors` | MCP-01 |
 | 同上 | `updateBubble text-only keeps array order` | MCP-01 |

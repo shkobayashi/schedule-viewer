@@ -7,7 +7,7 @@
     {
       "id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
       "target": { "kind": "row", "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
-      "anchor": "e",
+      "attach": { "side": "right", "ratio": 0.5 },
       "dx": 12,
       "dy": -40,
       "width": 160,
@@ -16,7 +16,7 @@
     {
       "id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
       "target": { "kind": "row", "id": "d1000001-0000-4000-8000-000000000001" },
-      "anchor": "e",
+      "attach": { "side": "right", "ratio": 0.5 },
       "dx": 12,
       "dy": -40,
       "width": 160,

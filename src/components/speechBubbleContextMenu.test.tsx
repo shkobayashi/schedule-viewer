@@ -22,7 +22,7 @@ const BUBBLE_ID = "a1000001-0000-4000-8000-000000000001";
 const baseBubble: SpeechBubble = {
   id: BUBBLE_ID,
   target: { kind: "row", id: "e1000001-0000-4000-8000-000000000001" },
-  anchor: "e",
+  attach: { side: "right" as const, ratio: 0.5 },
   dx: 12,
   dy: -40,
   width: 160,

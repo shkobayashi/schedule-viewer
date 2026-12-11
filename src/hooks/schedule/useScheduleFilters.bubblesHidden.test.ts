@@ -223,7 +223,7 @@ describe("useScheduleFilters bubblesHidden", () => {
       {
         id: BUBBLE_ID,
         target: { kind: "row" as const, id: taskId },
-        anchor: "e" as const,
+        attach: { side: "right" as const, ratio: 0.5 },
         dx: 0,
         dy: 0,
         width: 80,

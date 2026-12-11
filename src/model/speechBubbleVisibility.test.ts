@@ -31,7 +31,7 @@ const bubbles: SpeechBubble[] = [
   {
     id: BUBBLE,
     target: { kind: "row", id: TASK },
-    anchor: "e",
+    attach: { side: "right" as const, ratio: 0.5 },
     dx: 8,
     dy: -40,
     width: 120,

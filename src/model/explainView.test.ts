@@ -151,7 +151,7 @@ describe("parseExplainViewRequest", () => {
         {
           id: "b1",
           text: "memo",
-          anchor: "e" as const,
+          attach: { side: "right" as const, ratio: 0.5 },
           dx: 0,
           dy: 0,
           width: 100,

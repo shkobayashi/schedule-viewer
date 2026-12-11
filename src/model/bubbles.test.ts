@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { validateSchedule } from "./validateSchedule";
+import { anchorToAttach } from "./bubbleAttach";
 import {
   collectDisappearingRowIdsForCategory,
   collectDisappearingRowIdsForOutlineBranch,
@@ -8,6 +9,7 @@ import {
   validateBubbles,
   visibleSpeechBubbleOrder,
 } from "./bubbles";
+import { bubbleAnchorFraction, bubbleAttachFraction } from "./bubbleLayout";
 import { removeCategory } from "./tasks";
 import { removeOutlineBranch } from "./outlineCrud";
 import { migrateScheduleV8ToV9 } from "./scheduleMigrate";
@@ -59,7 +61,7 @@ function bubble(overrides?: Partial<SpeechBubble>): SpeechBubble {
   return {
     id: BUBBLE,
     target: { kind: "row", id: TASK },
-    anchor: "n",
+    attach: { side: "top" as const, ratio: 0.5 },
     dx: 0,
     dy: -10,
     width: 120,
@@ -67,6 +69,47 @@ function bubble(overrides?: Partial<SpeechBubble>): SpeechBubble {
     ...overrides,
   };
 }
+
+describe("bubble attach migration", () => {
+  it("bubbleAttach_migratesAnchorEToRightHalf", () => {
+    const raw = JSON.stringify({
+      schemaVersion: 9,
+      title: "t",
+      milestoneGroups: [],
+      milestones: [],
+      categories: taskDoc().categories,
+      bubbles: [
+        {
+          id: BUBBLE,
+          target: { kind: "row", id: TASK },
+          anchor: "e",
+          dx: 1,
+          dy: 2,
+          width: 80,
+          text: "x",
+        },
+      ],
+    });
+    const parsed = parseScheduleText(raw);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.document.bubbles?.[0]?.attach).toEqual({
+      side: "right",
+      ratio: 0.5,
+    });
+    expect(parsed.canonicalJson).toContain('"side": "right"');
+    expect(parsed.canonicalJson).not.toContain('"anchor"');
+  });
+
+  it("bubbleAttach_cornerKeepsTheSamePoint", () => {
+    const anchors = ["ne", "se", "nw", "sw"] as const;
+    for (const anchor of anchors) {
+      expect(bubbleAttachFraction(anchorToAttach(anchor))).toEqual(
+        bubbleAnchorFraction(anchor),
+      );
+    }
+  });
+});
 
 describe("migrateScheduleV8ToV9", () => {
   it("only bumps schemaVersion", () => {

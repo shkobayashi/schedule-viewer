@@ -217,7 +217,7 @@ function smokeScheduleJsonWithExistingBubble(): string {
     {
       id: PRELOADED_BUBBLE_ID,
       target: { kind: "row", id: TASK_DESIGN },
-      anchor: "e",
+      attach: { side: "right" as const, ratio: 0.5 },
       dx: SPEECH_BUBBLE_DEFAULT_DX,
       dy: -40,
       width: 160,
@@ -764,7 +764,7 @@ describe("Sidebar speech bubbles", () => {
       {
         id: "f1000001-0000-4000-8000-0000000000a1",
         target: { kind: "row", id: TASK_DESIGN },
-        anchor: "e",
+        attach: { side: "right" as const, ratio: 0.5 },
         dx: SPEECH_BUBBLE_DEFAULT_DX,
         dy: -40,
         width: 160,
@@ -842,7 +842,7 @@ describe("Sidebar speech bubbles", () => {
       {
         id: "f1000001-0000-4000-8000-0000000000c3",
         target: { kind: "row", id: TASK_SURVEY },
-        anchor: "e",
+        attach: { side: "right" as const, ratio: 0.5 },
         dx: SPEECH_BUBBLE_DEFAULT_DX,
         dy: -40,
         width: 160,
@@ -879,7 +879,7 @@ describe("Sidebar speech bubbles", () => {
       {
         id: "f1000001-0000-4000-8000-0000000000b2",
         target: { kind: "row", id: TASK_DESIGN },
-        anchor: "e",
+        attach: { side: "right" as const, ratio: 0.5 },
         dx: SPEECH_BUBBLE_DEFAULT_DX,
         dy: -40,
         width: 160,
