@@ -143,7 +143,7 @@ export type SidebarBubblePaintLayout = {
   tailEnd: { x: number; y: number };
 };
 
-export const SIDEBAR_BUBBLE_COLLAPSED_MARKER_SIZE = 8;
+export const SIDEBAR_BUBBLE_COLLAPSED_MARKER_SIZE = 18;
 
 export function sidebarBubbleCollapsedMarkerBox(
   anchorPoint: { x: number; y: number },

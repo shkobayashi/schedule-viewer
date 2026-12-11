@@ -2683,17 +2683,49 @@ button:focus-visible,
 
 .sidebar-bubble-collapsed-marker {
   position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   box-sizing: border-box;
   pointer-events: auto;
+  padding: 0;
   border: 1px solid var(--border);
-  border-radius: calc(2px * var(--s, 1));
+  border-radius: calc(4px * var(--s, 1));
   background: var(--surface);
+  color: var(--text);
+  font-size: calc(12px * var(--s, 1));
+  line-height: 1;
   cursor: pointer;
 }
 
 .sidebar-bubble-collapsed-marker.selected {
   outline: 1px solid var(--accent);
   outline-offset: 1px;
+}
+
+.sidebar-bubble-toggle {
+  position: absolute;
+  top: calc(4px * var(--s, 1));
+  right: calc(4px * var(--s, 1));
+  z-index: 2;
+  box-sizing: border-box;
+  width: calc(18px * var(--s, 1));
+  height: calc(18px * var(--s, 1));
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: calc(4px * var(--s, 1));
+  background: var(--surface);
+  color: var(--text);
+  font-size: calc(12px * var(--s, 1));
+  line-height: calc(16px * var(--s, 1));
+  text-align: center;
+  cursor: pointer;
+}
+
+.sidebar-bubble-toggle.sidebar-bubble-collapsed-marker {
+  top: auto;
+  right: auto;
 }
 
 .sidebar-bubble-body {
