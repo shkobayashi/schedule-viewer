@@ -15,7 +15,7 @@ import {
 } from "./monthHeader";
 import { LAYOUT_HEADER_HEIGHT } from "./layoutSizes";
 import { daysBetween, parseDate } from "./dates";
-import type { Task } from "./types";
+import type { SpeechBubble, Task } from "./types";
 
 const task: Task = {
   id: "00000000-0000-4000-8000-000000000001",
@@ -508,6 +508,107 @@ describe("schedule export documents", () => {
     expect(() => buildScheduleHtml({ ...input(), visibleRows: huge })).toThrow(
       "書き出し対象の行数が上限（10000 行）を超えています。絞り込みや折りたたみで行数を減らしてください。",
     );
+  });
+
+  const exportBubble = (): SpeechBubble => ({
+    id: "00000000-0000-4000-8000-0000000000b1",
+    target: { kind: "row", id: task.id },
+    anchor: "e",
+    dx: 12,
+    dy: -8,
+    width: 120,
+    text: "書き出しメモ",
+    fill: "#ffe0e0",
+    textColor: "#112233",
+    bold: true,
+    fontSize: "lg",
+  });
+
+  it("buildScheduleHtml_drawsBubbleTextFillAndLeader", () => {
+    const html = buildScheduleHtml({
+      ...input(),
+      bubbles: [exportBubble()],
+    });
+    expect(html).toContain("書き出しメモ");
+    expect(html).toContain("#ffe0e0");
+    expect(html).toContain("#112233");
+    expect(html).toContain("<line");
+    expect(html).toContain('stroke-width="1.5"');
+  });
+
+  it("buildScheduleSvg_drawsTheSameBubble", () => {
+    const svg = buildScheduleSvg({
+      ...input(),
+      bubbles: [exportBubble()],
+    });
+    expect(svg).toContain("書き出しメモ");
+    expect(svg).toContain('fill="#ffe0e0"');
+    expect(svg).toContain('fill="#112233"');
+    expect(svg).toContain("<line");
+    expect(svg).toContain('class="export-speech-bubbles"');
+  });
+
+  it("buildScheduleHtml_omitsBubbleWhenRowIsNotVisible", () => {
+    const hidden: Task = {
+      ...task,
+      id: "00000000-0000-4000-8000-000000000099",
+      name: "非表示行",
+    };
+    const bubble: SpeechBubble = {
+      ...exportBubble(),
+      target: { kind: "row", id: hidden.id },
+    };
+    const html = buildScheduleHtml({
+      ...input(),
+      visibleRows: [{ type: "task", task, y: 0 }],
+      bubbles: [bubble],
+    });
+    expect(html).not.toContain("書き出しメモ");
+    expect(html).not.toContain("export-bubbles-overlay");
+  });
+
+  it("buildScheduleHtml_omitsSpeechBubblesWhenHidden", () => {
+    const html = buildScheduleHtml({
+      ...input(),
+      bubbles: [exportBubble()],
+      bubblesHidden: true,
+    });
+    expect(html).not.toContain("書き出しメモ");
+    expect(html).not.toContain("export-bubbles-overlay");
+  });
+
+  it("buildScheduleSvg_omitsSpeechBubblesWhenHidden", () => {
+    const svg = buildScheduleSvg({
+      ...input(),
+      bubbles: [exportBubble()],
+      bubblesHidden: true,
+    });
+    expect(svg).not.toContain("書き出しメモ");
+    expect(svg).not.toContain("export-speech-bubbles");
+  });
+
+  it("buildScheduleHtml_collapsedBubbleIsPlusWithoutLeader", () => {
+    const bubble = exportBubble();
+    const html = buildScheduleHtml({
+      ...input(),
+      bubbles: [bubble],
+      collapsedBubbleIds: new Set([bubble.id]),
+    });
+    expect(html).toContain("export-bubble-collapsed");
+    expect(html).toContain(">+</div>");
+    const tailSection =
+      html.match(/export-bubbles-tails[\s\S]*?<\/svg>/)?.[0] ?? "";
+    expect(tailSection).not.toContain("<line");
+  });
+
+  it("buildScheduleHtml_bubbleFontIgnoresLabelScale", () => {
+    const html = buildScheduleHtml({
+      ...input(),
+      labelScale: 2,
+      bubbles: [exportBubble()],
+    });
+    expect(html).toContain("font-size:16px");
+    expect(html).not.toContain("font-size:32px");
   });
 
   it("omits fieldValues from HTML and SVG export", () => {

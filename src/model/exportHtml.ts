@@ -41,7 +41,11 @@ import {
   renderHierarchyGuideSvg,
   type HierarchyGuideSpec,
 } from "./hierarchyGuide";
-import type { Milestone, ScheduleId, Task, VisibleRow } from "./types";
+import type { Milestone, ScheduleId, SpeechBubble, Task, VisibleRow } from "./types";
+import {
+  renderExportSpeechBubblesHtml,
+  renderExportSpeechBubblesSvg,
+} from "./exportSpeechBubble";
 import type { CalendarDocument } from "./calendarTypes";
 import { hatchPatternId, hatchPatternMarkup } from "./hatch";
 import { nonWorkingDayClipRects } from "./nonWorkingDay";
@@ -86,6 +90,12 @@ export type ScheduleExportInput = {
   showLightningLine: boolean;
   /** 画面で点線を出しているマイルストン。書き出しの帯に載る id だけ描く。 */
   milestoneGuideLineIds: ReadonlySet<ScheduleId>;
+  /** 文書の保存吹き出し。見えている行だけ描く。 */
+  bubbles?: readonly SpeechBubble[];
+  /** 全体非表示のときはいずれの形式も吹き出しを描かない。 */
+  bubblesHidden?: boolean;
+  /** 人が畳んだ吹き出し id。説明の一時畳みは含めない。 */
+  collapsedBubbleIds?: ReadonlySet<ScheduleId>;
 };
 
 export type ScheduleExportFormat = "html" | "svg" | "xlsx";
@@ -237,6 +247,7 @@ function scopeSentence(input: ScheduleExportInput): string {
 export function buildScheduleHtml(input: ScheduleExportInput): string {
   const chart = buildChartGraphic(input);
   const { css: c, chart: chartPalette } = palettes(input);
+  const labelWidth = svgLabelWidth(input);
   const labelGuideRailEnd = exportLabelRowBorderStartPx(input.labelScale);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${n(chart.chartWidth)}" height="${n(chart.svgHeight)}" font-family="${SVG_FONT_FAMILY}">
   ${chart.inner}
@@ -253,7 +264,7 @@ export function buildScheduleHtml(input: ScheduleExportInput): string {
   h1 { font-size: 16px; font-weight: 600; margin: 0 0 4px; }
   .meta { color: ${c.textSecondary}; font-size: 12px; margin: 0 0 12px; }
   .sheet { display: flex; align-items: flex-start; border: 1px solid ${c.border}; width: max-content; }
-  .labels { flex: 0 0 auto; background: ${c.bg}; }
+  .labels { position: relative; flex: 0 0 auto; background: ${c.bg}; }
   .label { box-sizing: border-box; display: flex; align-items: center; white-space: nowrap; }
   .label.header { color: ${c.textSecondary}; font-weight: 600; background: ${c.panel}; border-bottom: 1px solid ${c.border}; padding: 0 ${px(12, input.labelScale)}; font-size: ${px(11, input.labelScale)}; }
   .label.milestones { background: ${c.milestoneSidebar}; color: ${c.milestoneSidebarText}; font-weight: 700; border-bottom: 1px solid ${c.border}; padding: 0 ${px(12, input.labelScale)}; font-size: ${px(11, input.labelScale)}; }
@@ -283,6 +294,7 @@ export function buildScheduleHtml(input: ScheduleExportInput): string {
     <div class="sheet">
       <div class="labels">
         ${renderLabels(input)}
+        ${renderExportSpeechBubblesHtml(input, labelWidth, chart.svgHeight)}
       </div>
       ${svg}
     </div>
@@ -319,6 +331,7 @@ export function buildScheduleSvg(input: ScheduleExportInput): string {
   ${metaTexts}
   <g transform="translate(${pad},${n(sheetY)})">
     ${renderSvgLabels(input, labelWidth, chartGraphic.svgHeight)}
+    ${renderExportSpeechBubblesSvg(input, labelWidth, chartGraphic.svgHeight)}
     <g transform="translate(${n(labelWidth)},0)">
       ${chartGraphic.inner}
     </g>
@@ -414,6 +427,11 @@ function wrapText(value: string, maxWidth: number, fontSize: number): string[] {
   }
   if (line) lines.push(line);
   return lines;
+}
+
+/** 左一覧と同じ幅。吹き出しの基準点にも使う。 */
+export function exportLabelWidthForBubbles(input: ScheduleExportInput): number {
+  return svgLabelWidth(input);
 }
 
 function svgLabelWidth(input: ScheduleExportInput): number {

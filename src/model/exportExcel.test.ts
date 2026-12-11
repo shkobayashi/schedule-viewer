@@ -21,7 +21,7 @@ import type { ScheduleExportInput } from "./exportHtml";
 import { assigneeExcelCellLabel, memberMapFromList } from "./assigneeDisplay";
 import { parseDate } from "./dates";
 import { paletteFor } from "./palette";
-import type { VisibleRow } from "./types";
+import type { SpeechBubble, VisibleRow } from "./types";
 
 function baseInput(): ScheduleExcelInput {
   const timelineStart = parseDate("2026-01-06");
@@ -808,6 +808,45 @@ describe("exportExcel", () => {
     expect(surveyRow?.cells.some((cell) => cell.includes("回帰確認用のノート"))).toBe(true);
   });
 
+  const excelBubble = (): SpeechBubble => ({
+    id: "bubble-export-1",
+    target: { kind: "row", id: "t1" },
+    anchor: "e",
+    dx: 20,
+    dy: 4,
+    width: 100,
+    text: "Excel メモ",
+    fill: "#ddeeff",
+    textColor: "#203040",
+  });
+
+  it("buildExcelExportPayload_omitsSpeechBubblesWhenHidden", () => {
+    const payload = buildExcelExportPayload({
+      ...baseInput(),
+      bubbles: [excelBubble()],
+      bubblesHidden: true,
+    });
+    expect(payload.speechBubbleShapes).toEqual([]);
+    expect(payload.speechBubbleLeaders).toEqual([]);
+  });
+
+  it("buildExcelExportPayload_bubbleIsRoundedRectAtSavedOffset", () => {
+    const bubble = excelBubble();
+    const payload = buildExcelExportPayload({
+      ...baseInput(),
+      bubbles: [bubble],
+    });
+    expect(payload.speechBubbleShapes).toHaveLength(1);
+    const shape = payload.speechBubbleShapes[0]!;
+    expect(shape.text).toBe("Excel メモ");
+    expect(shape.xOffsetPx).toBe(20);
+    expect(shape.yOffsetPx).toBeGreaterThanOrEqual(0);
+    expect(shape.widthPx).toBe(100);
+    expect(shape.fillRgb).toBe("ddeeff");
+    expect(payload.speechBubbleLeaders).toHaveLength(1);
+    expect(payload.speechBubbleLeaders[0]?.fromXOffsetPx).toBe(0);
+  });
+
   it("counts connection labels toward the drawing limit", () => {
     const payload = buildExcelExportPayload(baseInput());
     const drawingCount =
@@ -816,7 +855,9 @@ describe("exportExcel", () => {
       payload.connectionCurves.length * 2 +
       (payload.todayLine ? 1 : 0) +
       payload.summaryGapLines.length +
-      payload.summaryCaps.length;
+      payload.summaryCaps.length +
+      payload.speechBubbleShapes.length +
+      payload.speechBubbleLeaders.length;
     const extraCurves = Math.floor((EXCEL_MAX_SHAPES - drawingCount + 1) / 2);
     expect(() =>
       assertExcelLimits({
