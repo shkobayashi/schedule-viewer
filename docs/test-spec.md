@@ -1205,6 +1205,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `parseMcpSetViewPatch_acceptsCollapsedBubbleIds` | MCP-01, EDIT-24 |
 | 同上 | `parseMcpSetViewPatch_acceptsBubblesHidden` | MCP-01, EDIT-24 |
 | `scheduleFilterPersistence.test.ts` | `collapsedBubbleIds persistence` ブロック | SYNC-03, EDIT-24 |
+| `manualScreenshotMenuShim.test.ts` | `exports CheckMenuItem so browser regression can boot manual-screenshot mode` | TC-FILE-07 |
 | `useScheduleFilterPersistence.test.ts` | `restores bubblesHidden and keeps collapsed ids` | SYNC-03, EDIT-24 |
 | `useScheduleFilters.bubblesHidden.test.ts` | `hideSpeechBubbles_keepsCollapsedIds` | EDIT-24 |
 | 同上 | `hideSpeechBubbles_clearsSelection` | EDIT-24 |
