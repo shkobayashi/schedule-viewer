@@ -905,5 +905,7 @@ describe("buildExplanationOverlayGeometry bubble marks", () => {
     expect(frame.top).toBe(marker.top);
     expect(frame.width).toBe(marker.width);
     expect(frame.height).toBe(marker.height);
+    expect(frame.width).toBe(18 * scale);
+    expect(frame.height).toBe(18 * scale);
   });
 });

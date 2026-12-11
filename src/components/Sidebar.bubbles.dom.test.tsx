@@ -612,6 +612,53 @@ describe("Sidebar speech bubbles", () => {
     expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(1);
   });
 
+  it("collapseToggleButton_collapsesThenPlusExpands", async () => {
+    const path = "/tmp/sidebar-bubbles/collapse-toggle-button.json";
+    const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
+    if (!parsed.ok) throw new Error(parsed.message);
+    await mountApp({ path, contents: parsed.canonicalJson }, invoke);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await openTaskRowMenu("設計");
+    fireEvent.click(screen.getByRole("menuitem", { name: "吹き出しを追加" }));
+
+    const bubble = await waitFor(() => {
+      const el = document.querySelector(".sidebar-bubble");
+      if (!el) throw new Error("bubble missing");
+      return el as HTMLElement;
+    });
+    const textarea = within(bubble).getByRole("textbox", { hidden: true });
+    fireEvent.change(textarea, { target: { value: "ボタン畳み" } });
+    pressKey(textarea, { key: "Enter" });
+    await waitFor(() =>
+      expect(document.querySelector(".sidebar-bubble-body")).not.toBeNull(),
+    );
+
+    fireEvent.click(bubble);
+    const selectedBefore = bubble.classList.contains("selected");
+    const collapseBtn = within(bubble).getByRole("button", {
+      name: "吹き出しを畳む",
+    });
+    expect(collapseBtn).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(collapseBtn);
+    await waitFor(() =>
+      expect(document.querySelector(".sidebar-bubble-body")).toBeNull(),
+    );
+
+    const expandBtn = await waitFor(() => {
+      const el = document.querySelector(".sidebar-bubble-collapsed-marker");
+      if (!el) throw new Error("collapsed marker missing");
+      return el as HTMLElement;
+    });
+    expect(expandBtn.classList.contains("selected")).toBe(selectedBefore);
+    expect(expandBtn).toHaveAttribute("aria-expanded", "false");
+    expect(expandBtn.textContent).toBe("+");
+    fireEvent.click(expandBtn);
+    await waitFor(() =>
+      expect(document.querySelector(".sidebar-bubble-body")).not.toBeNull(),
+    );
+  });
+
   it("collapseMarker_replacesBubbleBodyUntilKeyboardExpands", async () => {
     const path = "/tmp/sidebar-bubbles/collapse-toggle.json";
     const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
@@ -647,10 +694,6 @@ describe("Sidebar speech bubbles", () => {
       document.querySelector(".sidebar-bubble-collapsed-marker"),
     ).not.toBeNull();
 
-    const marker = document.querySelector(
-      ".sidebar-bubble-collapsed-marker",
-    ) as HTMLElement;
-    fireEvent.click(marker);
     pressKey(document.body, { key: "F2" });
     await waitFor(() =>
       expect(document.querySelector(".sidebar-bubble-body")).not.toBeNull(),

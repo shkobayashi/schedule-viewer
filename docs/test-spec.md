@@ -813,6 +813,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `layoutSidebarBubblePaint_returnsNullWhenRowCulled` | EDIT-24 |
 | `Sidebar.bubbles.dom.test.tsx` | `creates, edits, drags, undoes, deletes, and hides culled bubbles` | EDIT-24 |
 | 同上 | `collapseMarker_replacesBubbleBodyUntilKeyboardExpands` | EDIT-24, NAV-08 |
+| 同上 | `collapseToggleButton_collapsesThenPlusExpands` | EDIT-24 |
 | 同上 | `deletes only the selected bubble with Delete and restores task delete after deselect` | EDIT-24 |
 | 同上 | `reselects restored middle bubble after undo so Delete removes it only` | EDIT-24 |
 | 同上 | `clears bubble selection when clicking a row outside the bubble` | EDIT-24 |
