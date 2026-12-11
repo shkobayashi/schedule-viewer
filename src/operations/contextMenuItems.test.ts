@@ -75,6 +75,7 @@ function handlers(): ContextMenuItemHandlers {
     startConnectionLink: vi.fn(),
     createSpeechBubbleForRow: vi.fn(),
     deleteSpeechBubble: vi.fn(),
+    commitSpeechBubbleStyle: vi.fn(),
   };
 }
 
@@ -96,6 +97,9 @@ function itemsFor(
     lineageTaskId: null,
     commandKey: false,
     canDeleteOutlineBranch: () => false,
+    bubbles: undefined,
+    speechBubbleTextEditing: false,
+    colorScheme: "light",
     handlers: calls,
     ...overrides,
   });

@@ -53,4 +53,10 @@ describe("speechBubbleStyle", () => {
     const next = replaceSpeechBubble(list, BUBBLE_ID, { fill: null });
     expect(next?.[0]?.fill).toBeUndefined();
   });
+
+  it("replaceSpeechBubble_canClearTextColorWithNull", () => {
+    const list = [{ ...baseBubble, textColor: "#112233" }];
+    const next = replaceSpeechBubble(list, BUBBLE_ID, { textColor: null });
+    expect(next?.[0]?.textColor).toBeUndefined();
+  });
 });

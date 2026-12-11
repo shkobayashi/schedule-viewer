@@ -515,6 +515,7 @@ export const SearchErrorKeysChrome = forwardRef<
     startConnectionLink: noop,
     createSpeechBubbleForRow: noop,
     deleteSpeechBubble: noop,
+    commitSpeechBubbleStyle: noop,
   };
   const menuItems =
     menu == null
@@ -536,6 +537,9 @@ export const SearchErrorKeysChrome = forwardRef<
           lineageTaskId,
           commandKey: false,
           canDeleteOutlineBranch: () => false,
+          bubbles: doc.bubbles,
+          speechBubbleTextEditing: false,
+          colorScheme: "light",
           handlers: menuHandlers,
         });
   const noteTask = noteTaskId == null ? null : findTask(doc.categories, noteTaskId);

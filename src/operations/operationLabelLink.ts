@@ -31,6 +31,10 @@ export const CONTEXT_MENU_FIXED_LABEL: Partial<Record<OperationId, string>> = {
   [OPERATION_ID.addConnection]: "繋がり",
   [OPERATION_ID.addSpeechBubble]: "吹き出しを追加",
   [OPERATION_ID.deleteSpeechBubble]: "削除",
+  [OPERATION_ID.speechBubbleFillColor]: "地の色",
+  [OPERATION_ID.speechBubbleTextColor]: "文字色",
+  [OPERATION_ID.resetSpeechBubbleFill]: "地の色を既定に戻す",
+  [OPERATION_ID.resetSpeechBubbleTextColor]: "文字色を既定に戻す",
 };
 
 /** パレット専用（右クリック列・主表の固定ラベル検査の対象外）。 */

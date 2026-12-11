@@ -1,6 +1,8 @@
 import { visibleRowId } from "./bubbleLayout";
 import { isOutlineBranch } from "./hierarchy";
 import { parseExplanationMarkColor } from "./explanationMarkColor";
+import { paletteFor } from "./palette";
+import type { ResolvedColorScheme } from "./resolvedColorScheme";
 import type { ValidationIssue } from "./scheduleSemantics";
 import type {
   OutlineBranch,
@@ -18,6 +20,18 @@ export type SpeechBubbleRowKindMcp = "task" | "category" | "group" | "heading";
 /** 吹き出しの `fill` / `textColor`。説明印の `color` と同じ規則。 */
 export function parseSpeechBubbleColor(value: unknown): string | null {
   return parseExplanationMarkColor(value);
+}
+
+/** 右クリックの `<input type="color">` に渡す値（未設定時はテーマの地または文字色）。 */
+export function speechBubblePickerColor(
+  bubble: SpeechBubble,
+  field: "fill" | "textColor",
+  colorScheme: ResolvedColorScheme,
+): string {
+  const stored = field === "fill" ? bubble.fill : bubble.textColor;
+  if (stored != null) return stored;
+  const { css } = paletteFor(colorScheme);
+  return field === "fill" ? css.surface : css.text;
 }
 
 export function speechBubbleChromeStyle(
