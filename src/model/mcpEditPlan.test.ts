@@ -1831,15 +1831,37 @@ describe("edit_plan bubble ops", () => {
     });
     expect(parsed.ok).toBe(true);
     if (!parsed.ok) return;
-    const beforeDx = doc.bubbles?.find((item) => item.id === BUBBLE_CHILD)?.dx;
+    const beforeChild = doc.bubbles?.find((item) => item.id === BUBBLE_CHILD);
+    expect(beforeChild?.dx).toBe(4);
+    expect(beforeChild?.dy).toBe(-20);
     const applied = applyMcpEditPlanOps(doc, parsed.ops, visibleRows);
     expect(applied.ok).toBe(true);
     if (!applied.ok) return;
     const child = applied.document.bubbles?.find(
       (item) => item.id === BUBBLE_CHILD,
     );
-    expect(child?.dx).toBe(beforeDx);
+    expect(child?.dx).toBe(4);
+    expect(child?.dy).toBe(-20);
     expect(child?.text).toBe("子の文だけ");
+  });
+
+  it("parseMcpEditPlan_updateBubbleSelfTargetRejectsWholeCall", () => {
+    const doc = docWithBubbleChain();
+    const before = JSON.stringify(doc.bubbles);
+    const parsed = parseMcpEditPlanOps({
+      ops: [
+        {
+          type: "updateBubble",
+          bubbleId: BUBBLE_CHILD,
+          target: { kind: "bubble", id: BUBBLE_CHILD },
+        },
+      ],
+    });
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    const applied = applyMcpEditPlanOps(doc, parsed.ops, visibleRows);
+    expect(applied.ok).toBe(false);
+    expect(JSON.stringify(doc.bubbles)).toBe(before);
   });
 
   it("parseMcpEditPlan_deleteBubbleRequiresAttachedWhenChildrenExist", () => {
@@ -1855,7 +1877,7 @@ describe("edit_plan bubble ops", () => {
     }
   });
 
-  it("deleteBubble_deleteRemovesDescendantsInOneUndo", () => {
+  it("deleteBubble_deleteRemovesDescendants", () => {
     const doc = docWithBubbleChain();
     const parsed = parseMcpEditPlanOps({
       ops: [
@@ -1873,16 +1895,6 @@ describe("edit_plan bubble ops", () => {
     expect(applied.ok).toBe(true);
     if (!applied.ok) return;
     expect(applied.document.bubbles).toBeUndefined();
-    const current = snapshotFromDocument(doc);
-    const pushed = pushDocumentHistory(
-      createDocumentHistory(),
-      current,
-      snapshotFromDocument(applied.document),
-    );
-    expect(pushed?.applied).toBeTruthy();
-    const undone = undoDocumentHistory(pushed!.history, pushed!.applied!);
-    expect(undone).not.toBeNull();
-    expect(snapshotsEqual(undone!.snapshot, current)).toBe(true);
     expect(JSON.stringify(doc.bubbles)).toBe(before);
   });
 
@@ -1910,34 +1922,6 @@ describe("edit_plan bubble ops", () => {
       (item) => item.id === BUBBLE_GRAND,
     );
     expect(grand?.target).toEqual({ kind: "bubble", id: BUBBLE_CHILD });
-  });
-
-  it("deleteBubble_keepChild_oneUndoRestoresDeletedParent", () => {
-    const doc = docWithBubbleChain();
-    const parsed = parseMcpEditPlanOps({
-      ops: [
-        {
-          type: "deleteBubble",
-          bubbleId: BUBBLE_PARENT,
-          attached: "keep",
-        },
-      ],
-    });
-    expect(parsed.ok).toBe(true);
-    if (!parsed.ok) return;
-    const before = snapshotFromDocument(doc);
-    const applied = applyMcpEditPlanOps(doc, parsed.ops, visibleRows);
-    expect(applied.ok).toBe(true);
-    if (!applied.ok) return;
-    const pushed = pushDocumentHistory(
-      createDocumentHistory(),
-      before,
-      snapshotFromDocument(applied.document),
-    );
-    expect(pushed?.applied).toBeTruthy();
-    const undone = undoDocumentHistory(pushed!.history, pushed!.applied!);
-    expect(undone).not.toBeNull();
-    expect(snapshotsEqual(undone!.snapshot, before)).toBe(true);
   });
 
   it("deleteBubble_keepChildToBubbleGrandparent_inheritsDeletedAttach", () => {
@@ -1986,18 +1970,4 @@ describe("edit_plan bubble ops", () => {
     expect(reattached?.target).toEqual({ kind: "bubble", id: BUBBLE_PARENT });
     expect(reattached?.attach).toEqual({ side: "bottom", ratio: 0.25 });
   });
-
-  function snapshotFromDocument(source: ScheduleDocument): DocumentSnapshot {
-    return {
-      title: source.title,
-      categories: cloneCategories(source.categories),
-      milestoneGroups: source.milestoneGroups.map((g) => ({ ...g })),
-      milestones: source.milestones.map((m) => ({ ...m })),
-      connections: cloneConnections(source.connections),
-      bubbles: cloneBubbles(source.bubbles),
-      levels: source.levels?.map((level) => ({ ...level })),
-      outline:
-        source.outline != null ? cloneOutlineRoot(source.outline) : undefined,
-    };
-  }
 });

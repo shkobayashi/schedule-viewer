@@ -842,6 +842,29 @@ describe("exportExcel", () => {
     expect(payload.speechBubbleLeaders.length).toBe(2);
   });
 
+  it("buildExcelExportPayload_omitsChildBubbleWhenParentCollapsed", () => {
+    const parent = excelBubble();
+    const child: SpeechBubble = {
+      id: "bubble-export-hidden-child",
+      target: { kind: "bubble", id: parent.id },
+      attach: { side: "left", ratio: 0.5 },
+      dx: 2,
+      dy: -4,
+      width: 80,
+      text: "隠れる子Excel",
+    };
+    const payload = buildExcelExportPayload({
+      ...baseInput(),
+      bubbles: [parent, child],
+      collapsedBubbleIds: new Set([parent.id]),
+    });
+    expect(payload.speechBubbleShapes.map((shape) => shape.text)).toEqual(["+"]);
+    expect(
+      payload.speechBubbleShapes.some((shape) => shape.text.includes("隠れる")),
+    ).toBe(false);
+    expect(payload.speechBubbleLeaders).toHaveLength(0);
+  });
+
   it("buildExcelExportPayload_omitsSpeechBubblesWhenHidden", () => {
     const payload = buildExcelExportPayload({
       ...baseInput(),

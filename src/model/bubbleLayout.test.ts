@@ -478,6 +478,7 @@ describe("bubbleOnBubble layout", () => {
     const paints = layoutVisibleSidebarBubblePaints(bubbles, env);
     expect(paints.has(BUBBLE_PARENT)).toBe(true);
     expect(paints.has(BUBBLE_CHILD)).toBe(false);
+    expect(bubbles).toHaveLength(2);
   });
 
   it("bubbleOnBubble_childHiddenWhenParentRowFilteredOut", () => {

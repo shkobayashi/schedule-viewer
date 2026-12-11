@@ -690,6 +690,29 @@ describe("schedule export documents", () => {
     expect(svg).toContain("export-speech-bubbles");
   });
 
+  it("buildScheduleHtml_omitsChildBubbleWhenParentCollapsed", () => {
+    const parent = exportBubble();
+    const child: SpeechBubble = {
+      id: "00000000-0000-4000-8000-0000000000c2",
+      target: { kind: "bubble", id: parent.id },
+      attach: { side: "top", ratio: 0.5 },
+      dx: 0,
+      dy: -10,
+      width: 90,
+      text: "隠れる子HTML",
+    };
+    const exp = {
+      ...input(),
+      bubbles: [parent, child],
+      collapsedBubbleIds: new Set([parent.id]),
+    };
+    const html = buildScheduleHtml(exp);
+    const svg = buildScheduleSvg(exp);
+    expect(html).toContain("export-bubble-collapsed");
+    expect(html).not.toContain("隠れる子HTML");
+    expect(svg).not.toContain("隠れる子HTML");
+  });
+
   it("omits fieldValues from HTML and SVG export", () => {
     const marker = "追加項目の値は書き出さない";
     const taskWithFields: Task = {
