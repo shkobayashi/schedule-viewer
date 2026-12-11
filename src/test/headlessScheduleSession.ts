@@ -118,7 +118,8 @@ export type HeadlessStep =
     }
   | { tool: "setTitle"; raw: string }
   | { tool: "deleteTask"; taskId: string }
-  | { tool: "commitDocument"; document: ScheduleDocument };
+  | { tool: "commitDocument"; document: ScheduleDocument }
+  | { tool: "setBubblesHidden"; hidden: boolean };
 
 export type HeadlessStepResult = {
   ok: boolean;
@@ -177,6 +178,7 @@ export class HeadlessSchedule {
   private document: ScheduleDocument;
   private history = createDocumentHistory();
   private diskJson: string;
+  private bubblesHidden = false;
   private explainView: ExplanationViewState | null = null;
   private explainOverlay: ExplanationOverlayState | null = null;
   private ui: McpUiBlockingInput = {
@@ -245,6 +247,10 @@ export class HeadlessSchedule {
     }
     if (step.tool === "commitDocument") {
       return this.committed(step.document);
+    }
+    if (step.tool === "setBubblesHidden") {
+      this.bubblesHidden = step.hidden;
+      return { ok: true, message: "" };
     }
     const gate = assessMcpOperationGate({
       startupSettled: true,
@@ -537,6 +543,14 @@ export class HeadlessSchedule {
 
   getDocument(): ScheduleDocument {
     return this.document;
+  }
+
+  getBubblesHidden(): boolean {
+    return this.bubblesHidden;
+  }
+
+  getHistoryPastLength(): number {
+    return this.history.past.length;
   }
 
   private deleteMilestone(

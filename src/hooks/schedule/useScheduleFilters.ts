@@ -513,8 +513,9 @@ export function useScheduleFilters({
   }, [clearExplanationOnHumanViewChange, clearSpeechBubbleSelection]);
 
   const showSpeechBubbles = useCallback(() => {
+    clearExplanationOnHumanViewChange();
     setBubblesHidden(false);
-  }, []);
+  }, [clearExplanationOnHumanViewChange]);
 
   const toggleSpeechBubblesHidden = useCallback(() => {
     if (bubblesHidden) {

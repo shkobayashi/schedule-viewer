@@ -1261,6 +1261,30 @@ describe("current_schedule JSON shape", () => {
     );
     expect(json).not.toHaveProperty("fields");
   });
+
+  it("current_schedule_rootOmitsBubblesHidden", () => {
+    const json = JSON.parse(
+      documentToJsonString({
+        schemaVersion: SCHEDULE_SCHEMA_VERSION,
+        title: "t",
+        milestoneGroups: [],
+        milestones: [],
+        categories: [],
+        bubbles: [
+          {
+            id: "b1000001-0000-4000-8000-000000000001",
+            target: { kind: "row", id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+            anchor: "e",
+            dx: 0,
+            dy: 0,
+            width: 80,
+            text: "memo",
+          },
+        ],
+      }),
+    );
+    expect(json).not.toHaveProperty("bubblesHidden");
+  });
 });
 
 describe("buildScreenContextPayload", () => {
