@@ -20,6 +20,16 @@ function activeExplanationWithBubbleOverride(
   };
 }
 
+function expectedDisplayedBubbleIdSet(
+  explanationView: ExplanationViewState | null,
+  personCollapsedBubbleIds: readonly ScheduleId[],
+): Set<ScheduleId> {
+  if (explanationView?.collapsedBubbleOverride != null) {
+    return new Set(explanationView.collapsedBubbleOverride);
+  }
+  return new Set(personCollapsedBubbleIds);
+}
+
 function mountFiltersHarness(initial: {
   explanationView: ExplanationViewState | null;
   collapsedBubbleIds?: ScheduleId[];
@@ -50,9 +60,30 @@ function mountFiltersHarness(initial: {
 
   const hook = renderHook(() => useScheduleFilters(buildParams()));
 
+  const personSeed = initial.collapsedBubbleIds;
+  if (personSeed !== undefined) {
+    act(() => {
+      hook.result.current.replaceCollapsedBubbleIds(personSeed);
+    });
+    clearExplanationOnHumanViewChange.mockClear();
+    act(() => {
+      hook.rerender(buildParams());
+    });
+  }
+
+  const assertStartingPreconditions = (expectedPersonCollapsedBubbleIds: ScheduleId[]) => {
+    expect(hook.result.current.collapsedBubbleIds).toEqual(
+      [...expectedPersonCollapsedBubbleIds].sort(),
+    );
+    expect(hook.result.current.displayedCollapsedBubbleIdSet).toEqual(
+      expectedDisplayedBubbleIdSet(initial.explanationView, expectedPersonCollapsedBubbleIds),
+    );
+  };
+
   return {
     hook,
     clearExplanationOnHumanViewChange,
+    assertStartingPreconditions,
     rerenderWithClearedExplanation: () => {
       hook.rerender(buildParams());
     },
@@ -61,11 +92,17 @@ function mountFiltersHarness(initial: {
 
 describe("useScheduleFilters explain bubble collapse", () => {
   it("duringExplanation_whenOverrideShowsCollapsed_toggleClearsExplanationAndExpandsPersonSet", () => {
-    const { hook, clearExplanationOnHumanViewChange, rerenderWithClearedExplanation } =
-      mountFiltersHarness({
-        explanationView: activeExplanationWithBubbleOverride([BUBBLE_ID]),
-        collapsedBubbleIds: [],
-      });
+    const {
+      hook,
+      clearExplanationOnHumanViewChange,
+      assertStartingPreconditions,
+      rerenderWithClearedExplanation,
+    } = mountFiltersHarness({
+      explanationView: activeExplanationWithBubbleOverride([BUBBLE_ID]),
+      collapsedBubbleIds: [],
+    });
+
+    assertStartingPreconditions([]);
 
     act(() => {
       hook.result.current.toggleSpeechBubbleCollapsed(BUBBLE_ID);
@@ -77,14 +114,18 @@ describe("useScheduleFilters explain bubble collapse", () => {
   });
 
   it("duringExplanation_whenOverrideShowsExpanded_toggleClearsExplanationAndCollapsesPersonSet", () => {
-    const { hook, clearExplanationOnHumanViewChange, rerenderWithClearedExplanation } =
-      mountFiltersHarness({
-        explanationView: activeExplanationWithBubbleOverride([]),
-      });
-
-    act(() => {
-      hook.result.current.replaceCollapsedBubbleIds([BUBBLE_ID]);
+    const {
+      hook,
+      clearExplanationOnHumanViewChange,
+      assertStartingPreconditions,
+      rerenderWithClearedExplanation,
+    } = mountFiltersHarness({
+      explanationView: activeExplanationWithBubbleOverride([]),
+      collapsedBubbleIds: [BUBBLE_ID],
     });
+
+    assertStartingPreconditions([BUBBLE_ID]);
+
     act(() => {
       hook.result.current.toggleSpeechBubbleCollapsed(BUBBLE_ID);
     });
@@ -95,11 +136,17 @@ describe("useScheduleFilters explain bubble collapse", () => {
   });
 
   it("keyboardShortcutDuringExplanation_whenOnScreenExpanded_toggleClearsExplanationAndCollapsesPersonSet", () => {
-    const { hook, clearExplanationOnHumanViewChange, rerenderWithClearedExplanation } =
-      mountFiltersHarness({
-        explanationView: activeExplanationWithBubbleOverride([]),
-        collapsedBubbleIds: [],
-      });
+    const {
+      hook,
+      clearExplanationOnHumanViewChange,
+      assertStartingPreconditions,
+      rerenderWithClearedExplanation,
+    } = mountFiltersHarness({
+      explanationView: activeExplanationWithBubbleOverride([]),
+      collapsedBubbleIds: [],
+    });
+
+    assertStartingPreconditions([]);
 
     act(() => {
       hook.result.current.toggleSpeechBubbleCollapsed(BUBBLE_ID);
@@ -111,10 +158,13 @@ describe("useScheduleFilters explain bubble collapse", () => {
   });
 
   it("withoutExplanation_togglePersonCollapsedSetOnly", () => {
-    const { hook, clearExplanationOnHumanViewChange } = mountFiltersHarness({
-      explanationView: null,
-      collapsedBubbleIds: [],
-    });
+    const { hook, clearExplanationOnHumanViewChange, assertStartingPreconditions } =
+      mountFiltersHarness({
+        explanationView: null,
+        collapsedBubbleIds: [],
+      });
+
+    assertStartingPreconditions([]);
 
     act(() => {
       hook.result.current.toggleSpeechBubbleCollapsed(BUBBLE_ID);
