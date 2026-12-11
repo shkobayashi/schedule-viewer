@@ -93,6 +93,7 @@ export function mcpViewFieldsFromBridgeSnap(
   snap: McpScreenBridgeViewSnap & {
     bubbles?: readonly SpeechBubble[];
     collapsedBubbleIds?: ReadonlySet<ScheduleId>;
+    userCollapsedBubbleIds?: ReadonlySet<ScheduleId>;
   },
 ): Pick<
   McpViewForReadToolsInput,
@@ -113,6 +114,7 @@ export function mcpViewFieldsFromBridgeSnap(
   | "milestoneGuideCenterYById"
   | "bubbles"
   | "collapsedBubbleIds"
+  | "userCollapsedBubbleIds"
 > {
   return {
     collapsed: snap.collapsed,
@@ -132,6 +134,8 @@ export function mcpViewFieldsFromBridgeSnap(
     milestoneGuideCenterYById: snap.milestoneGuideCenterYById,
     bubbles: snap.bubbles,
     collapsedBubbleIds: snap.collapsedBubbleIds ?? new Set(),
+    userCollapsedBubbleIds:
+      snap.userCollapsedBubbleIds ?? snap.collapsedBubbleIds ?? new Set(),
   };
 }
 

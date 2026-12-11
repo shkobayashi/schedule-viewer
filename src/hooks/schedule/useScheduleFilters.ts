@@ -25,7 +25,11 @@ import {
   type ScheduleFilterViewState,
   type SearchField,
 } from "../../model/scheduleFilterPersistence";
-import { displayedCollapsedSet, resolveExplanationMilestoneBand } from "../../model/explainView";
+import {
+  displayedCollapsedBubbleSet,
+  displayedCollapsedSet,
+  resolveExplanationMilestoneBand,
+} from "../../model/explainView";
 import type { ExplanationViewState } from "../../model/explainView";
 import {
   duplicateMemberNames,
@@ -114,6 +118,11 @@ export function useScheduleFilters({
   const displayedCollapsed = useMemo(
     () => displayedCollapsedSet(collapsed, explanationView),
     [collapsed, explanationView],
+  );
+
+  const displayedCollapsedBubbleIdSet = useMemo(
+    () => displayedCollapsedBubbleSet(collapsedBubbleIdSet, explanationView),
+    [collapsedBubbleIdSet, explanationView],
   );
 
   const memberMap = useMemo(
@@ -498,6 +507,7 @@ export function useScheduleFilters({
     applyPartialFilterViewState,
     collapsedBubbleIds,
     collapsedBubbleIdSet,
+    displayedCollapsedBubbleIdSet,
     toggleSpeechBubbleCollapsed,
     expandSpeechBubble,
     replaceCollapsedBubbleIds,

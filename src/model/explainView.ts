@@ -8,6 +8,7 @@ import {
   groupCollapseKey,
   hierarchyCollapseKey,
 } from "./rows";
+import { speechBubblesOrEmpty } from "./bubbles";
 import type {
   Category,
   Milestone,
@@ -15,12 +16,14 @@ import type {
   OutlineRoot,
   ScheduleDocument,
   ScheduleId,
+  SpeechBubble,
 } from "./types";
 import { SCHEDULE_SCHEMA_VERSION } from "./types";
 
 export type ExplanationViewState = {
   taskIds: ReadonlySet<ScheduleId> | null;
   collapseOverride: ReadonlySet<string> | null;
+  collapsedBubbleOverride: ReadonlySet<ScheduleId> | null;
   milestoneGroupIds: ReadonlySet<ScheduleId> | null;
   milestoneIds: ReadonlySet<ScheduleId> | null;
 };
@@ -31,6 +34,7 @@ const ALLOWED_KEYS = new Set([
   "collapsedCategoryIds",
   "collapsedGroupIds",
   "collapsedOutlineHeadingIds",
+  "collapsedBubbleIds",
   "milestoneGroupIds",
   "milestoneIds",
   "discardInProgress",
@@ -43,6 +47,7 @@ export function explanationViewActive(
   return (
     state.taskIds != null ||
     state.collapseOverride != null ||
+    state.collapsedBubbleOverride != null ||
     state.milestoneGroupIds != null ||
     state.milestoneIds != null
   );
@@ -58,6 +63,16 @@ export function displayedCollapsedSet(
   return userCollapsed;
 }
 
+export function displayedCollapsedBubbleSet(
+  userCollapsedBubbleIds: ReadonlySet<ScheduleId>,
+  explanation: ExplanationViewState | null,
+): ReadonlySet<ScheduleId> {
+  if (explanation?.collapsedBubbleOverride != null) {
+    return explanation.collapsedBubbleOverride;
+  }
+  return userCollapsedBubbleIds;
+}
+
 export function explainTaskIdsForFilter(
   explanation: ExplanationViewState | null,
 ): ReadonlySet<ScheduleId> | null {
@@ -69,6 +84,7 @@ export type ExplainViewDocumentContext = Pick<
   "categories" | "outline" | "milestoneGroups" | "milestones"
 > & {
   hiddenMilestoneGroupIds: readonly ScheduleId[];
+  bubbles?: readonly SpeechBubble[] | undefined;
 };
 
 function isStringArray(value: unknown): value is string[] {
@@ -110,6 +126,24 @@ function buildCollapseOverrideFromPatch(patch: {
     }
   }
   return next;
+}
+
+function buildCollapsedBubbleOverrideFromPatch(
+  collapsedBubbleIds: ScheduleId[] | undefined,
+): Set<ScheduleId> | null {
+  if (collapsedBubbleIds === undefined) return null;
+  return new Set(collapsedBubbleIds);
+}
+
+function validateCollapsedBubbleIds(
+  collapsedBubbleIds: readonly ScheduleId[],
+  bubbles: readonly SpeechBubble[] | undefined,
+): boolean {
+  const known = new Set(speechBubblesOrEmpty(bubbles).map((b) => b.id));
+  for (const id of collapsedBubbleIds) {
+    if (!known.has(id)) return false;
+  }
+  return true;
 }
 
 function validateCollapseIds(
@@ -232,6 +266,7 @@ export function parseExplainViewRequest(
       envelope.collapsedCategoryIds !== undefined ||
       envelope.collapsedGroupIds !== undefined ||
       envelope.collapsedOutlineHeadingIds !== undefined ||
+      envelope.collapsedBubbleIds !== undefined ||
       envelope.milestoneGroupIds !== undefined ||
       envelope.milestoneIds !== undefined
     ) {
@@ -322,6 +357,24 @@ export function parseExplainViewRequest(
       message: "collapsedOutlineHeadingIds は文字列の配列にしてください。",
     };
   }
+  if (envelope.collapsedBubbleIds !== undefined) {
+    if (!Array.isArray(envelope.collapsedBubbleIds)) {
+      return {
+        ok: false,
+        message: "collapsedBubbleIds は文字列の配列にしてください。",
+      };
+    }
+    if (
+      !envelope.collapsedBubbleIds.every(
+        (item) => typeof item === "string" && item.length > 0,
+      )
+    ) {
+      return {
+        ok: false,
+        message: "collapsedBubbleIds は文字列の配列にしてください。",
+      };
+    }
+  }
 
   let taskIdSet: ReadonlySet<ScheduleId> | null = null;
   if (hasTaskIds) {
@@ -405,9 +458,24 @@ export function parseExplainViewRequest(
     return { ok: false, message: "説明に指定した折りたたみが見つかりません。" };
   }
 
+  const finalBubbleCollapse = buildCollapsedBubbleOverrideFromPatch(
+    envelope.collapsedBubbleIds as ScheduleId[] | undefined,
+  );
+
+  if (
+    finalBubbleCollapse != null &&
+    !validateCollapsedBubbleIds(
+      [...finalBubbleCollapse],
+      document.bubbles,
+    )
+  ) {
+    return { ok: false, message: "吹き出しが見つかりません。" };
+  }
+
   if (
     taskIdSet == null &&
     finalCollapse == null &&
+    finalBubbleCollapse == null &&
     milestoneGroupIdSet == null &&
     milestoneIdSet == null
   ) {
@@ -417,6 +485,7 @@ export function parseExplainViewRequest(
   const state: ExplanationViewState = {
     taskIds: taskIdSet,
     collapseOverride: finalCollapse,
+    collapsedBubbleOverride: finalBubbleCollapse,
     milestoneGroupIds: milestoneGroupIdSet,
     milestoneIds: milestoneIdSet,
   };

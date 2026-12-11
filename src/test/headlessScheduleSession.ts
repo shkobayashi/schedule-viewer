@@ -387,6 +387,7 @@ export class HeadlessSchedule {
         milestoneGroups: this.document.milestoneGroups,
         milestones: this.document.milestones,
         hiddenMilestoneGroupIds: [],
+        bubbles: this.document.bubbles,
       },
       this.explainView,
     );

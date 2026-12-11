@@ -30,6 +30,7 @@ import {
 } from "./rows";
 import type { McpTaskVisibility, McpViewVisible, McpViewportForReadTools } from "./mcpVisible";
 import {
+  displayedCollapsedBubbleSet,
   displayedCollapsedSet,
   explanationViewActive,
   orderedExplainMilestoneGroupIdsForRead,
@@ -194,6 +195,7 @@ export type McpViewExplanation = {
   milestoneGroupIds?: ScheduleId[];
   milestoneIds?: ScheduleId[];
   baseCollapsed: McpCollapsedEntry[];
+  baseCollapsedBubbles?: McpCollapsedBubbleEntry[];
 };
 
 export type McpMilestoneGuideLine = {
@@ -251,6 +253,7 @@ export type McpViewForReadToolsInput = {
   viewport?: McpViewportForReadTools;
   bubbles?: readonly SpeechBubble[];
   collapsedBubbleIds?: ReadonlySet<ScheduleId>;
+  userCollapsedBubbleIds?: ReadonlySet<ScheduleId>;
 };
 
 /** タスクの `colorId` が指す色。LLM が id を選ぶ手がかり。 */
@@ -513,10 +516,23 @@ export function buildMcpViewForReadTools(
         ev.milestoneIds,
       );
     }
+    if (ev.collapsedBubbleOverride != null) {
+      const userBubbleCollapsed =
+        input.userCollapsedBubbleIds ?? input.collapsedBubbleIds ?? new Set();
+      payload.baseCollapsedBubbles = collectCollapsedBubblesInDocumentOrder(
+        userBubbleCollapsed,
+        input.bubbles,
+      );
+    }
     return payload;
   })();
+  const userBubbleCollapsed =
+    input.userCollapsedBubbleIds ?? input.collapsedBubbleIds ?? new Set();
+  const displayBubbleCollapsed = explanationViewActive(input.explanationView ?? null)
+    ? displayedCollapsedBubbleSet(userBubbleCollapsed, input.explanationView ?? null)
+    : (input.collapsedBubbleIds ?? userBubbleCollapsed);
   const collapsedBubbles = collectCollapsedBubblesInDocumentOrder(
-    input.collapsedBubbleIds ?? new Set(),
+    displayBubbleCollapsed,
     input.bubbles,
   );
   return {

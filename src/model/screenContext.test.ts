@@ -1307,6 +1307,7 @@ describe("view in MCP read payloads", () => {
       explanationView: {
         taskIds: new Set([taskInCat.id]),
         collapseOverride: null,
+        collapsedBubbleOverride: null,
         milestoneGroupIds: null,
         milestoneIds: null,
       },
@@ -1965,6 +1966,7 @@ describe("view in MCP read payloads", () => {
       explanationView: {
         taskIds: new Set([t.id]),
         collapseOverride: new Set<string>(),
+        collapsedBubbleOverride: null,
         milestoneGroupIds: null,
         milestoneIds: null,
       },
@@ -2008,6 +2010,7 @@ describe("view in MCP read payloads", () => {
       explanationView: {
         taskIds: null,
         collapseOverride: null,
+        collapsedBubbleOverride: null,
         milestoneGroupIds: new Set(["mg1"]),
         milestoneIds: new Set(["ms1"]),
       },
@@ -2017,6 +2020,49 @@ describe("view in MCP read payloads", () => {
       milestoneIds: ["ms1"],
       baseCollapsed: [],
     });
+  });
+
+  it("includes view.explanation.baseCollapsedBubbles when bubble override is active", () => {
+    const t = taskFixture("00000000-0000-4000-8000-000000000010", "Explain");
+    const categories = categoryWithTasks([t]);
+    const bubbles = [
+      {
+        id: "b1",
+        text: "memo",
+        anchor: "e" as const,
+        dx: 0,
+        dy: 0,
+        width: 100,
+        target: { kind: "row" as const, id: t.id },
+      },
+      {
+        id: "b2",
+        text: "other",
+        anchor: "e" as const,
+        dx: 0,
+        dy: 0,
+        width: 120,
+        target: { kind: "row" as const, id: t.id },
+      },
+    ];
+    const userCollapsedBubbles = new Set(["b2"]);
+    const view = buildMcpViewForReadTools({
+      ...defaultMcpViewForReadToolsInput(categories),
+      bubbles,
+      userCollapsedBubbleIds: userCollapsedBubbles,
+      collapsedBubbleIds: userCollapsedBubbles,
+      explanationView: {
+        taskIds: null,
+        collapseOverride: null,
+        collapsedBubbleOverride: new Set(["b1"]),
+        milestoneGroupIds: null,
+        milestoneIds: null,
+      },
+    });
+    expect(view.collapsedBubbles).toEqual([{ id: "b1", text: "memo" }]);
+    expect(view.explanation?.baseCollapsedBubbles).toEqual([
+      { id: "b2", text: "other" },
+    ]);
   });
 
   it("includes explanationOverlay when translucent", () => {
@@ -2080,6 +2126,7 @@ describe("view in MCP read payloads", () => {
       explanationView: {
         taskIds: new Set([t.id]),
         collapseOverride: null,
+        collapsedBubbleOverride: null,
         milestoneGroupIds: null,
         milestoneIds: null,
       },
