@@ -48,7 +48,11 @@ import {
   parseSpeechBubbleColor,
   parseSpeechBubbleFontSize,
   removeBubblesForDeletedRows,
+  bubbleRetargetWouldCycle,
+  directChildrenOfBubble,
+  reattachDirectChildrenAfterDeleteKeep,
   removeSpeechBubble,
+  removeSpeechBubbleAndDescendants,
   replaceSpeechBubble,
   type SpeechBubblePatch,
   resolveSpeechBubbleRowKind,
@@ -70,8 +74,33 @@ import type {
   Task,
   VisibleRow,
 } from "./types";
+import {
+  layoutVisibleSidebarBubblePaints,
+  type SidebarBubbleLayoutEnv,
+} from "./bubbleLayout";
 
 const MCP_BUBBLE_MIN_WIDTH = 72;
+
+const MCP_BUBBLE_LAYOUT_SIDEBAR_WIDTH = 200;
+const MCP_BUBBLE_LAYOUT_ROW_HEIGHT = 24;
+
+function mcpSidebarBubbleLayoutEnv(
+  visibleRows: readonly VisibleRow[],
+): SidebarBubbleLayoutEnv {
+  return {
+    rows: visibleRows,
+    scrollY: 0,
+    viewportHeight: 10_000_000,
+    rowHeight: MCP_BUBBLE_LAYOUT_ROW_HEIGHT,
+    hiddenIndexes: [],
+    stickyDraws: [],
+    sidebarWidth: MCP_BUBBLE_LAYOUT_SIDEBAR_WIDTH,
+    scale: 1,
+    collapsedBubbleIds: new Set(),
+    bubblesHidden: false,
+    measuredHeightFor: () => 32,
+  };
+}
 
 function bubbleTextEmptyMessage(text: string): string | null {
   return text.trim().length === 0 ? "文が空です。" : null;
@@ -580,6 +609,7 @@ export type McpEditPlanUpdateBubbleOp = {
 export type McpEditPlanDeleteBubbleOp = {
   type: "deleteBubble";
   bubbleId: ScheduleId;
+  attached?: "delete" | "keep";
 };
 
 export type McpEditPlanOp =
@@ -835,11 +865,23 @@ export function tryMcpUpdateBubble(
     }
   }
   if (op.target !== undefined) {
-    if (op.target.kind !== "row") {
-      return { ok: false, message: "target.kind は row だけです。" };
-    }
-    if (resolveSpeechBubbleRowKind(document, op.target.id) == null) {
-      return { ok: false, message: "行が見つかりません。" };
+    const target = op.target;
+    if (target.kind === "row") {
+      if (resolveSpeechBubbleRowKind(document, target.id) == null) {
+        return { ok: false, message: "行が見つかりません。" };
+      }
+    } else if (target.kind === "bubble") {
+      if (!list.some((item) => item.id === target.id)) {
+        return { ok: false, message: "吹き出しが見つかりません。" };
+      }
+      if (bubbleRetargetWouldCycle(list, op.bubbleId, target.id)) {
+        return {
+          ok: false,
+          message: "吹き出し同士の取付に循環ができます。",
+        };
+      }
+    } else {
+      return { ok: false, message: "不明な target の kind です。" };
     }
   }
   const patch: SpeechBubblePatch = {};
@@ -927,14 +969,41 @@ export function tryMcpUpdateBubble(
 
 export function tryMcpDeleteBubble(
   document: ScheduleDocument,
-  bubbleId: ScheduleId,
+  op: McpEditPlanDeleteBubbleOp,
+  visibleRows: readonly VisibleRow[],
 ): McpEditPlanApplyResult {
   const list = speechBubblesOrEmpty(document.bubbles);
-  if (!list.some((item) => item.id === bubbleId)) {
+  if (!list.some((item) => item.id === op.bubbleId)) {
     return { ok: false, message: "吹き出しが見つかりません。" };
   }
-  const next = removeSpeechBubble(document.bubbles, bubbleId);
-  return { ok: true, document: { ...document, bubbles: next } };
+  const children = directChildrenOfBubble(list, op.bubbleId);
+  if (children.length > 0 && op.attached == null) {
+    return {
+      ok: false,
+      message:
+        "直接の子がある吹き出しを deleteBubble するときは attached が必要です。",
+    };
+  }
+  if (children.length === 0) {
+    const next = removeSpeechBubble(document.bubbles, op.bubbleId);
+    return { ok: true, document: { ...document, bubbles: next } };
+  }
+  if (op.attached === "delete") {
+    const next = removeSpeechBubbleAndDescendants(list, op.bubbleId);
+    return { ok: true, document: { ...document, bubbles: next } };
+  }
+  const env = mcpSidebarBubbleLayoutEnv(visibleRows);
+  const paints = layoutVisibleSidebarBubblePaints(list, env);
+  const nextList = reattachDirectChildrenAfterDeleteKeep({
+    bubbles: list,
+    deletedId: op.bubbleId,
+    paints,
+    layoutEnv: env,
+  });
+  if (nextList == null) {
+    return { ok: false, message: "吹き出しを削除できません。" };
+  }
+  return { ok: true, document: { ...document, bubbles: nextList } };
 }
 
 export function applyMcpEditPlanOps(
@@ -980,7 +1049,7 @@ export function applyMcpEditPlanOps(
         result = tryMcpUpdateBubble(current, op);
         break;
       case "deleteBubble":
-        result = tryMcpDeleteBubble(current, op.bubbleId);
+        result = tryMcpDeleteBubble(current, op, visibleRows);
         break;
       case "moveTask": {
         if (scheduleStoresTasksInOutline(current)) {
@@ -1316,7 +1385,20 @@ export function parseMcpEditPlanOps(
       if (typeof op.bubbleId !== "string") {
         return { ok: false, message: "吹き出しが見つかりません。" };
       }
-      ops.push({ type: "deleteBubble", bubbleId: op.bubbleId });
+      const parsed: McpEditPlanDeleteBubbleOp = {
+        type: "deleteBubble",
+        bubbleId: op.bubbleId,
+      };
+      if ("attached" in op && op.attached !== undefined) {
+        if (op.attached !== "delete" && op.attached !== "keep") {
+          return {
+            ok: false,
+            message: 'attached は "delete" または "keep" にしてください。',
+          };
+        }
+        parsed.attached = op.attached;
+      }
+      ops.push(parsed);
     } else {
       return { ok: false, message: "未知の計画の操作です。" };
     }

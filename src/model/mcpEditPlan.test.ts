@@ -1738,4 +1738,118 @@ describe("edit_plan bubble ops", () => {
     expect(doc.bubbles).toBeUndefined();
     expect(doc.categories[0].groups[0].tasks[0].start).toBe("2026-04-01");
   });
+
+  const BUBBLE_PARENT = "b1000001-0000-4000-8000-000000000001";
+  const BUBBLE_CHILD = "b1000002-0000-4000-8000-000000000002";
+  const BUBBLE_GRAND = "b1000003-0000-4000-8000-000000000003";
+
+  function docWithBubbleChain(): ScheduleDocument {
+    return {
+      ...documentFromCategories(baseCategories()),
+      bubbles: [
+        {
+          id: BUBBLE_PARENT,
+          target: { kind: "row", id: TASK_A },
+          attach: { side: "right" as const, ratio: 0.5 },
+          dx: 12,
+          dy: -40,
+          width: 160,
+          text: "親",
+        },
+        {
+          id: BUBBLE_CHILD,
+          target: { kind: "bubble", id: BUBBLE_PARENT },
+          attach: { side: "top" as const, ratio: 0.5 },
+          dx: 4,
+          dy: -20,
+          width: 120,
+          text: "子",
+        },
+        {
+          id: BUBBLE_GRAND,
+          target: { kind: "bubble", id: BUBBLE_CHILD },
+          attach: { side: "left" as const, ratio: 0.5 },
+          dx: 0,
+          dy: 0,
+          width: 100,
+          text: "孫",
+        },
+      ],
+    };
+  }
+
+  it("parseMcpEditPlan_cycleRejectsWholeCall", () => {
+    const doc = docWithBubbleChain();
+    const before = JSON.stringify(doc.bubbles);
+    const applied = applyMcpEditPlanOps(
+      doc,
+      [
+        {
+          type: "updateBubble",
+          bubbleId: BUBBLE_PARENT,
+          target: { kind: "bubble", id: BUBBLE_CHILD },
+        },
+      ],
+      visibleRows,
+    );
+    expect(applied.ok).toBe(false);
+    expect(JSON.stringify(doc.bubbles)).toBe(before);
+  });
+
+  it("parseMcpEditPlan_deleteBubbleRequiresAttachedWhenChildrenExist", () => {
+    const doc = docWithBubbleChain();
+    const applied = applyMcpEditPlanOps(
+      doc,
+      [{ type: "deleteBubble", bubbleId: BUBBLE_PARENT }],
+      visibleRows,
+    );
+    expect(applied.ok).toBe(false);
+    if (!applied.ok) {
+      expect(applied.message).toContain("attached");
+    }
+  });
+
+  it("deleteBubble_deleteRemovesDescendantsInOneUndo", () => {
+    const doc = docWithBubbleChain();
+    const applied = applyMcpEditPlanOps(
+      doc,
+      [
+        {
+          type: "deleteBubble",
+          bubbleId: BUBBLE_PARENT,
+          attached: "delete",
+        },
+      ],
+      visibleRows,
+    );
+    expect(applied.ok).toBe(true);
+    if (!applied.ok) return;
+    expect(applied.document.bubbles).toBeUndefined();
+  });
+
+  it("deleteBubble_keepReattachesChildrenToParentTarget", () => {
+    const doc = docWithBubbleChain();
+    const applied = applyMcpEditPlanOps(
+      doc,
+      [
+        {
+          type: "deleteBubble",
+          bubbleId: BUBBLE_PARENT,
+          attached: "keep",
+        },
+      ],
+      visibleRows,
+    );
+    expect(applied.ok).toBe(true);
+    if (!applied.ok) return;
+    const child = applied.document.bubbles?.find(
+      (item) => item.id === BUBBLE_CHILD,
+    );
+    expect(child?.target).toEqual({ kind: "row", id: TASK_A });
+    expect(child?.attach).toEqual({ side: "right", ratio: 0.5 });
+    const grand = applied.document.bubbles?.find(
+      (item) => item.id === BUBBLE_GRAND,
+    );
+    expect(grand?.target).toEqual({ kind: "bubble", id: BUBBLE_CHILD });
+  });
 });

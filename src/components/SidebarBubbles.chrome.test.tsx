@@ -182,7 +182,8 @@ type RenderBubblesOptions = {
   linkMode?: boolean;
   onCommitBubbleRetarget?: (
     bubbleId: string,
-    rowId: string,
+    target: SpeechBubble["target"],
+    attach: SpeechBubble["attach"],
     dx: number,
     dy: number,
   ) => void;
@@ -706,5 +707,38 @@ describe("SidebarBubbles chrome", () => {
   it("speechBubbleChrome_hidesRetargetHandleInLinkMode", () => {
     renderBubbles([styledBubble], { linkMode: true });
     expect(document.querySelector(".sidebar-bubble-retarget-handle")).toBeNull();
+  });
+
+  it("speechBubbleChrome_showsFourMidpointsWhileNearBubble", async () => {
+    const BUBBLE_B = "a1000002-0000-4000-8000-000000000002";
+    const bubbleB: SpeechBubble = {
+      id: BUBBLE_B,
+      target: { kind: "row", id: TASK_C },
+      attach: { side: "right" as const, ratio: 0.5 },
+      dx: 12,
+      dy: -24,
+      width: 140,
+      text: "付け先",
+    };
+    const visibleRows = [makeTaskRow(TASK_A, 0), makeTaskRow(TASK_C, 48)];
+    renderBubbles([styledBubble, bubbleB], { rows: visibleRows });
+    await beginRetargetDrag(20);
+    const targetBubble = document.querySelector(
+      `.sidebar-bubble[data-bubble-id="${BUBBLE_B}"]`,
+    ) as HTMLElement;
+    const rect = targetBubble.getBoundingClientRect();
+    fireEvent.pointerMove(document, {
+      clientX: rect.left + rect.width / 2,
+      clientY: rect.top + rect.height / 2,
+      buttons: 1,
+      pointerId: 20,
+    });
+    await waitFor(() => {
+      expect(
+        document.querySelectorAll(
+          `.sidebar-bubble-retarget-candidate[data-retarget-bubble-id="${BUBBLE_B}"]`,
+        ).length,
+      ).toBe(4);
+    });
   });
 });
