@@ -143,7 +143,7 @@ fn tools_list_result() -> Value {
     ]
     .concat();
     let selected_bubbles_description = [
-        "左の一覧で選ばれている吹き出しを JSON の bubbles 配列で返します。選択が無いときは空の配列です。1件のときも配列です。各要素に attach（side と ratio）と collapsed（畳んでいるか）を載せます。文書に fill、textColor、bold、fontSize があるときだけ、そのキーを載せます。対象の行が折りたたみや絞り込みで見えなくても、選ばれていれば返します。visible は、その行が今の一覧に出ているかです。説明モードの吹き出し（explanationOverlay）は含めません。id が文書に無い選択は黙って省きます。window を省略すると前面ウィンドウです。必要なツールだけ呼びます。",
+        "左の一覧で選ばれている吹き出しを JSON の bubbles 配列で返します。選択が無いときは空の配列です。1件のときも配列です。各要素に attach（side と ratio）と collapsed（畳んでいるか）を載せます。target.kind が row のときは行の種別と名前、kind が bubble のときは親吹き出し id を載せます。文書に fill、textColor、bold、fontSize があるときだけ、そのキーを載せます。折りたたみや絞り込みで描かれなくても、選ばれていれば返します。visible は、その吹き出しが今の左一覧に描かれているかです。説明モードの吹き出し（explanationOverlay）は含めません。id が文書に無い選択は黙って省きます。window を省略すると前面ウィンドウです。必要なツールだけ呼びます。",
         MCP_SCHEDULE_TALK_HINT,
     ]
     .concat();

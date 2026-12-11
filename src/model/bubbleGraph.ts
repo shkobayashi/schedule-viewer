@@ -1,8 +1,3 @@
-import {
-  bubbleAttachPointOnBox,
-  type BubbleBoxRect,
-  type SidebarBubblePaintLayout,
-} from "./bubbleLayout";
 import type { BubbleAttach, ScheduleId, SpeechBubble, SpeechBubbleTarget } from "./types";
 
 export function speechBubblesById(
@@ -131,15 +126,4 @@ export function targetAndAttachAfterDeleteKeep(
     target: deleted.target,
     attach: { side: deleted.attach.side, ratio: deleted.attach.ratio },
   };
-}
-
-export function layoutAnchorPointForBubbleTarget(params: {
-  bubble: SpeechBubble;
-  parentLayout: SidebarBubblePaintLayout;
-  parentCollapsed: boolean;
-  scale: number;
-}): { x: number; y: number } | null {
-  if (params.parentCollapsed) return null;
-  const parentBox: BubbleBoxRect = params.parentLayout.box;
-  return bubbleAttachPointOnBox(parentBox, params.bubble.attach);
 }

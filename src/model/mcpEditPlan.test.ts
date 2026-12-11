@@ -1269,7 +1269,7 @@ describe("edit_plan bubble ops", () => {
           target: { kind: "task", id: TASK_A },
           text: "x",
         },
-        message: "target.kind は row だけです。",
+        message: "target.kind は row または bubble です。",
       },
       {
         op: {
@@ -1781,19 +1781,65 @@ describe("edit_plan bubble ops", () => {
   it("parseMcpEditPlan_cycleRejectsWholeCall", () => {
     const doc = docWithBubbleChain();
     const before = JSON.stringify(doc.bubbles);
-    const applied = applyMcpEditPlanOps(
-      doc,
-      [
+    const parsed = parseMcpEditPlanOps({
+      ops: [
         {
           type: "updateBubble",
           bubbleId: BUBBLE_PARENT,
           target: { kind: "bubble", id: BUBBLE_CHILD },
         },
       ],
-      visibleRows,
-    );
+    });
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    const applied = applyMcpEditPlanOps(doc, parsed.ops, visibleRows);
     expect(applied.ok).toBe(false);
     expect(JSON.stringify(doc.bubbles)).toBe(before);
+  });
+
+  it("parseMcpEditPlan_addBubbleAcceptsBubbleTarget", () => {
+    const doc = docWithBubbleChain();
+    const parsed = parseMcpEditPlanOps({
+      ops: [
+        {
+          type: "addBubble",
+          target: { kind: "bubble", id: BUBBLE_PARENT },
+          text: "子の弟",
+        },
+      ],
+    });
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    const applied = applyMcpEditPlanOps(doc, parsed.ops, visibleRows);
+    expect(applied.ok).toBe(true);
+    if (!applied.ok) return;
+    const added = applied.document.bubbles?.find((item) => item.text === "子の弟");
+    expect(added?.target).toEqual({ kind: "bubble", id: BUBBLE_PARENT });
+  });
+
+  it("parseMcpEditPlan_updateBubblePreservesOmittedDxDyOnBubbleTarget", () => {
+    const doc = docWithBubbleChain();
+    const parsed = parseMcpEditPlanOps({
+      ops: [
+        {
+          type: "updateBubble",
+          bubbleId: BUBBLE_CHILD,
+          target: { kind: "bubble", id: BUBBLE_PARENT },
+          text: "子の文だけ",
+        },
+      ],
+    });
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    const beforeDx = doc.bubbles?.find((item) => item.id === BUBBLE_CHILD)?.dx;
+    const applied = applyMcpEditPlanOps(doc, parsed.ops, visibleRows);
+    expect(applied.ok).toBe(true);
+    if (!applied.ok) return;
+    const child = applied.document.bubbles?.find(
+      (item) => item.id === BUBBLE_CHILD,
+    );
+    expect(child?.dx).toBe(beforeDx);
+    expect(child?.text).toBe("子の文だけ");
   });
 
   it("parseMcpEditPlan_deleteBubbleRequiresAttachedWhenChildrenExist", () => {
@@ -1811,20 +1857,33 @@ describe("edit_plan bubble ops", () => {
 
   it("deleteBubble_deleteRemovesDescendantsInOneUndo", () => {
     const doc = docWithBubbleChain();
-    const applied = applyMcpEditPlanOps(
-      doc,
-      [
+    const parsed = parseMcpEditPlanOps({
+      ops: [
         {
           type: "deleteBubble",
           bubbleId: BUBBLE_PARENT,
           attached: "delete",
         },
       ],
-      visibleRows,
-    );
+    });
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    const before = JSON.stringify(doc.bubbles);
+    const applied = applyMcpEditPlanOps(doc, parsed.ops, visibleRows);
     expect(applied.ok).toBe(true);
     if (!applied.ok) return;
     expect(applied.document.bubbles).toBeUndefined();
+    const current = snapshotFromDocument(doc);
+    const pushed = pushDocumentHistory(
+      createDocumentHistory(),
+      current,
+      snapshotFromDocument(applied.document),
+    );
+    expect(pushed?.applied).toBeTruthy();
+    const undone = undoDocumentHistory(pushed!.history, pushed!.applied!);
+    expect(undone).not.toBeNull();
+    expect(snapshotsEqual(undone!.snapshot, current)).toBe(true);
+    expect(JSON.stringify(doc.bubbles)).toBe(before);
   });
 
   it("deleteBubble_keepReattachesChildrenToParentTarget", () => {
@@ -1852,4 +1911,93 @@ describe("edit_plan bubble ops", () => {
     );
     expect(grand?.target).toEqual({ kind: "bubble", id: BUBBLE_CHILD });
   });
+
+  it("deleteBubble_keepChild_oneUndoRestoresDeletedParent", () => {
+    const doc = docWithBubbleChain();
+    const parsed = parseMcpEditPlanOps({
+      ops: [
+        {
+          type: "deleteBubble",
+          bubbleId: BUBBLE_PARENT,
+          attached: "keep",
+        },
+      ],
+    });
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    const before = snapshotFromDocument(doc);
+    const applied = applyMcpEditPlanOps(doc, parsed.ops, visibleRows);
+    expect(applied.ok).toBe(true);
+    if (!applied.ok) return;
+    const pushed = pushDocumentHistory(
+      createDocumentHistory(),
+      before,
+      snapshotFromDocument(applied.document),
+    );
+    expect(pushed?.applied).toBeTruthy();
+    const undone = undoDocumentHistory(pushed!.history, pushed!.applied!);
+    expect(undone).not.toBeNull();
+    expect(snapshotsEqual(undone!.snapshot, before)).toBe(true);
+  });
+
+  it("deleteBubble_keepChildToBubbleGrandparent_inheritsDeletedAttach", () => {
+    const middleId = "b1000004-0000-4000-8000-000000000004";
+    const leafId = "b1000005-0000-4000-8000-000000000005";
+    const doc: ScheduleDocument = {
+      ...docWithBubbleChain(),
+      bubbles: [
+        ...(docWithBubbleChain().bubbles ?? []),
+        {
+          id: middleId,
+          target: { kind: "bubble", id: BUBBLE_PARENT },
+          attach: { side: "bottom" as const, ratio: 0.25 },
+          dx: 6,
+          dy: 10,
+          width: 100,
+          text: "中間",
+        },
+        {
+          id: leafId,
+          target: { kind: "bubble", id: middleId },
+          attach: { side: "left" as const, ratio: 0.5 },
+          dx: 0,
+          dy: 0,
+          width: 80,
+          text: "葉",
+        },
+      ],
+    };
+    const parsed = parseMcpEditPlanOps({
+      ops: [
+        { type: "deleteBubble", bubbleId: middleId, attached: "keep" },
+      ],
+    });
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    const applied = applyMcpEditPlanOps(doc, parsed.ops, visibleRows);
+    expect(applied.ok).toBe(true);
+    if (!applied.ok) return;
+    expect(
+      applied.document.bubbles?.some((item) => item.id === middleId),
+    ).toBe(false);
+    const reattached = applied.document.bubbles?.find(
+      (item) => item.id === leafId,
+    );
+    expect(reattached?.target).toEqual({ kind: "bubble", id: BUBBLE_PARENT });
+    expect(reattached?.attach).toEqual({ side: "bottom", ratio: 0.25 });
+  });
+
+  function snapshotFromDocument(source: ScheduleDocument): DocumentSnapshot {
+    return {
+      title: source.title,
+      categories: cloneCategories(source.categories),
+      milestoneGroups: source.milestoneGroups.map((g) => ({ ...g })),
+      milestones: source.milestones.map((m) => ({ ...m })),
+      connections: cloneConnections(source.connections),
+      bubbles: cloneBubbles(source.bubbles),
+      levels: source.levels?.map((level) => ({ ...level })),
+      outline:
+        source.outline != null ? cloneOutlineRoot(source.outline) : undefined,
+    };
+  }
 });

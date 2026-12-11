@@ -449,6 +449,27 @@ describe("bubbleOnBubble layout", () => {
     expect(childShift).toBe(parentShift);
   });
 
+  it("bubbleOnBubble_childDxDyFromParentAttachUnscaled", () => {
+    const childDx = 11;
+    const childDy = -22;
+    const { rows, bubbles } = bubbleChainOnRow(BUBBLE_ROW_TASK, 0);
+    const child = bubbles.find((item) => item.id === BUBBLE_CHILD);
+    if (child == null) throw new Error("child missing");
+    child.dx = childDx;
+    child.dy = childDy;
+    for (const scale of [1, 2] as const) {
+      const env = sidebarBubbleLayoutEnvForVisibleRows(rows, { scale });
+      const paints = layoutVisibleSidebarBubblePaints(bubbles, env);
+      const paintedChild = paints.get(BUBBLE_CHILD)!;
+      expect(
+        (paintedChild.box.left - paintedChild.anchorPoint.x) / scale,
+      ).toBeCloseTo(childDx, 5);
+      expect(
+        (paintedChild.box.top - paintedChild.anchorPoint.y) / scale,
+      ).toBeCloseTo(childDy, 5);
+    }
+  });
+
   it("bubbleOnBubble_childHiddenWhenParentCollapsed", () => {
     const { rows, bubbles } = bubbleChainOnRow(BUBBLE_ROW_TASK, 0);
     const env = sidebarBubbleLayoutEnvForVisibleRows(rows, {
@@ -506,6 +527,7 @@ describe("bubbleOnBubble layout", () => {
     const env = sidebarBubbleLayoutEnvForVisibleRows(rows);
     const paints = layoutVisibleSidebarBubblePaints(bubbles, env);
     expect(paints.size).toBe(0);
+    expect(bubbles).toHaveLength(2);
   });
 
   it("bubbleOnBubble_childHiddenWhenParentRowCollapsed", () => {
@@ -578,5 +600,14 @@ describe("bubbleOnBubble layout", () => {
     });
     const paints = layoutVisibleSidebarBubblePaints(bubbles, env);
     expect(paints.size).toBe(0);
+    expect(bubbles).toHaveLength(2);
+  });
+
+  it("bubbleOnBubble_bubblesHiddenOmitsChildPaint", () => {
+    const { rows, bubbles } = bubbleChainOnRow(BUBBLE_ROW_TASK, 0);
+    const env = sidebarBubbleLayoutEnvForVisibleRows(rows, { bubblesHidden: true });
+    const paints = layoutVisibleSidebarBubblePaints(bubbles, env);
+    expect(paints.size).toBe(0);
+    expect(bubbles).toHaveLength(2);
   });
 });

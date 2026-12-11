@@ -666,6 +666,30 @@ describe("schedule export documents", () => {
     expect(html).toContain(`x1="${labelWidth}" y1="${leaderY}"`);
   });
 
+  it("buildScheduleHtml_bubbleOnBubbleChildVisibleInExport", () => {
+    const parent = exportBubble();
+    const child: SpeechBubble = {
+      id: "00000000-0000-4000-8000-0000000000b2",
+      target: { kind: "bubble", id: parent.id },
+      attach: { side: "left", ratio: 0.5 },
+      dx: 4,
+      dy: -6,
+      width: 100,
+      text: "子の書き出し",
+    };
+    const exp = input();
+    const html = buildScheduleHtml({ ...exp, bubbles: [parent, child] });
+    const svg = buildScheduleSvg({ ...exp, bubbles: [parent, child] });
+    expect(html).toContain("書き出しメモ");
+    expect(html).toContain("子の書き出し");
+    expect(html).toContain('class="export-bubbles-overlay"');
+    const tailSection =
+      html.match(/export-bubbles-tails[\s\S]*?<\/svg>/)?.[0] ?? "";
+    expect(tailSection).toContain("<line");
+    expect(svg).toContain("子の書き出し");
+    expect(svg).toContain("export-speech-bubbles");
+  });
+
   it("omits fieldValues from HTML and SVG export", () => {
     const marker = "追加項目の値は書き出さない";
     const taskWithFields: Task = {

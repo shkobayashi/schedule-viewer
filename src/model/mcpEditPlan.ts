@@ -230,20 +230,24 @@ function parseBubbleAttach(
   return { ok: true, value: { side, ratio } };
 }
 
-function parseRowBubbleTarget(
+function parseMcpBubbleTarget(
   value: unknown,
+  missingTargetMessage: string,
 ): { ok: true; target: SpeechBubble["target"] } | { ok: false; message: string } {
   if (value == null || typeof value !== "object" || Array.isArray(value)) {
-    return { ok: false, message: "addBubble には target と text が要ります。" };
+    return { ok: false, message: missingTargetMessage };
   }
   const target = value as Record<string, unknown>;
   if (typeof target.id !== "string") {
-    return { ok: false, message: "addBubble には target と text が要ります。" };
+    return { ok: false, message: missingTargetMessage };
   }
-  if (target.kind !== "row") {
-    return { ok: false, message: "target.kind は row だけです。" };
+  if (target.kind === "row") {
+    return { ok: true, target: { kind: "row", id: target.id } };
   }
-  return { ok: true, target: { kind: "row", id: target.id } };
+  if (target.kind === "bubble") {
+    return { ok: true, target: { kind: "bubble", id: target.id } };
+  }
+  return { ok: false, message: "target.kind は row または bubble です。" };
 }
 
 function usesOutlineDocument(document: ScheduleDocument): boolean {
@@ -797,8 +801,17 @@ export function tryMcpAddBubble(
   document: ScheduleDocument,
   op: McpEditPlanAddBubbleOp,
 ): McpEditPlanApplyResult {
-  if (resolveSpeechBubbleRowKind(document, op.target.id) == null) {
-    return { ok: false, message: "行が見つかりません。" };
+  const list = speechBubblesOrEmpty(document.bubbles);
+  if (op.target.kind === "row") {
+    if (resolveSpeechBubbleRowKind(document, op.target.id) == null) {
+      return { ok: false, message: "行が見つかりません。" };
+    }
+  } else if (op.target.kind === "bubble") {
+    if (!list.some((item) => item.id === op.target.id)) {
+      return { ok: false, message: "吹き出しが見つかりません。" };
+    }
+  } else {
+    return { ok: false, message: "不明な target の kind です。" };
   }
   const emptyText = bubbleTextEmptyMessage(op.text);
   if (emptyText != null) {
@@ -827,7 +840,7 @@ export function tryMcpAddBubble(
   }
   const bubble: SpeechBubble = {
     id: uniqueScheduleId(taken),
-    target: { kind: "row", id: op.target.id },
+    target: op.target,
     attach: op.attach,
     dx: op.dx,
     dy: op.dy,
@@ -842,7 +855,6 @@ export function tryMcpAddBubble(
     ...(op.bold === true ? { bold: true as const } : {}),
     ...(op.fontSize !== undefined ? { fontSize: op.fontSize } : {}),
   };
-  const list = speechBubblesOrEmpty(document.bubbles);
   return {
     ok: true,
     document: { ...document, bubbles: [...list, bubble] },
@@ -1227,7 +1239,10 @@ export function parseMcpEditPlanOps(
       if (op.target === undefined || op.text === undefined) {
         return { ok: false, message: "addBubble には target と text が要ります。" };
       }
-      const target = parseRowBubbleTarget(op.target);
+      const target = parseMcpBubbleTarget(
+        op.target,
+        "addBubble には target と text が要ります。",
+      );
       if (!target.ok) return target;
       if (typeof op.text !== "string") {
         return { ok: false, message: "addBubble には target と text が要ります。" };
@@ -1299,9 +1314,9 @@ export function parseMcpEditPlanOps(
         return { ok: false, message: "変える項目がありません。" };
       }
       if (hasTarget) {
-        const rowTarget = parseRowBubbleTarget(op.target);
-        if (!rowTarget.ok) return rowTarget;
-        (op as { target: SpeechBubble["target"] }).target = rowTarget.target;
+        const parsedTarget = parseMcpBubbleTarget(op.target, "target が不正です。");
+        if (!parsedTarget.ok) return parsedTarget;
+        (op as { target: SpeechBubble["target"] }).target = parsedTarget.target;
       }
       if (hasSide && parseBubbleAttachSide(op.side) == null) {
         return {

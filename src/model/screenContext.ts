@@ -60,10 +60,11 @@ import {
   type FilteredTaskRef,
 } from "./rows";
 import { hasTaskTodos } from "./taskTodos";
-import { visibleRowId } from "./bubbleLayout";
+import { sidebarBubbleLayoutEnvForVisibleRows } from "./bubbleLayout";
 import {
   resolveSpeechBubbleRowKind,
   rowNameMap,
+  visibleSpeechBubbleIdSet,
   type SpeechBubbleRowKindMcp,
 } from "./bubbles";
 import { filterTimelineBodyGuideLineMilestones } from "./timelineBodyGuideMilestones";
@@ -1193,25 +1194,32 @@ export type SelectedBubbleMcpEntry = {
   fontSize?: SpeechBubble["fontSize"];
   collapsed: boolean;
   visible: boolean;
-  target: {
-    kind: SpeechBubbleRowKindMcp;
-    id: ScheduleId;
-    name: string;
-  };
+  target:
+    | {
+        kind: SpeechBubbleRowKindMcp;
+        id: ScheduleId;
+        name: string;
+      }
+    | {
+        kind: "bubble";
+        id: ScheduleId;
+      };
 };
 
 export type SelectedBubblesMcpPayload = {
   bubbles: SelectedBubbleMcpEntry[];
 };
 
-function bubbleTargetRowVisible(
+function selectedBubbleVisibleOnScreen(
+  bubbleId: ScheduleId,
+  bubbles: readonly SpeechBubble[] | undefined,
   visibleRows: readonly VisibleRow[],
-  rowId: ScheduleId,
+  collapsedBubbleIds?: ReadonlySet<ScheduleId>,
 ): boolean {
-  for (const row of visibleRows) {
-    if (visibleRowId(row) === rowId) return true;
-  }
-  return false;
+  const env = sidebarBubbleLayoutEnvForVisibleRows(visibleRows, {
+    collapsedBubbleIds: collapsedBubbleIds ?? new Set(),
+  });
+  return visibleSpeechBubbleIdSet(bubbles, env).has(bubbleId);
 }
 
 export function buildSelectedBubblesPayload(input: {
@@ -1239,6 +1247,31 @@ export function buildSelectedBubblesPayload(input: {
   for (const bubbleId of input.selectedBubbleIds) {
     const bubble = byId.get(bubbleId);
     if (bubble == null) continue;
+    const visible = selectedBubbleVisibleOnScreen(
+      bubble.id,
+      input.bubbles,
+      input.visibleRows,
+      input.collapsedBubbleIds,
+    );
+    if (bubble.target.kind === "bubble") {
+      if (!byId.has(bubble.target.id)) continue;
+      out.push({
+        id: bubble.id,
+        text: bubble.text,
+        attach: { side: bubble.attach.side, ratio: bubble.attach.ratio },
+        dx: bubble.dx,
+        dy: bubble.dy,
+        width: bubble.width,
+        ...(bubble.fill !== undefined ? { fill: bubble.fill } : {}),
+        ...(bubble.textColor !== undefined ? { textColor: bubble.textColor } : {}),
+        ...(bubble.bold === true ? { bold: true as const } : {}),
+        ...(bubble.fontSize !== undefined ? { fontSize: bubble.fontSize } : {}),
+        collapsed: input.collapsedBubbleIds?.has(bubble.id) ?? false,
+        visible,
+        target: { kind: "bubble", id: bubble.target.id },
+      });
+      continue;
+    }
     const rowId = bubble.target.id;
     const kind = resolveSpeechBubbleRowKind(doc, rowId);
     const name = names.get(rowId);
@@ -1255,7 +1288,7 @@ export function buildSelectedBubblesPayload(input: {
       ...(bubble.bold === true ? { bold: true as const } : {}),
       ...(bubble.fontSize !== undefined ? { fontSize: bubble.fontSize } : {}),
       collapsed: input.collapsedBubbleIds?.has(bubble.id) ?? false,
-      visible: bubbleTargetRowVisible(input.visibleRows, rowId),
+      visible,
       target: { kind, id: rowId, name },
     });
   }

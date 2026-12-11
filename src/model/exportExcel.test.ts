@@ -820,6 +820,28 @@ describe("exportExcel", () => {
     textColor: "#203040",
   });
 
+  it("buildExcelExportPayload_bubbleOnBubbleChildVisibleInExport", () => {
+    const parent = excelBubble();
+    const child: SpeechBubble = {
+      id: "bubble-export-child",
+      target: { kind: "bubble", id: parent.id },
+      attach: { side: "top", ratio: 0.5 },
+      dx: 3,
+      dy: -5,
+      width: 90,
+      text: "子 Excel",
+    };
+    const payload = buildExcelExportPayload({
+      ...baseInput(),
+      bubbles: [parent, child],
+    });
+    expect(payload.speechBubbleShapes.map((shape) => shape.text)).toEqual([
+      "Excel メモ",
+      "子 Excel",
+    ]);
+    expect(payload.speechBubbleLeaders.length).toBe(2);
+  });
+
   it("buildExcelExportPayload_omitsSpeechBubblesWhenHidden", () => {
     const payload = buildExcelExportPayload({
       ...baseInput(),
