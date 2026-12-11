@@ -60,7 +60,7 @@ function mountFiltersHarness(initial: {
 }
 
 describe("useScheduleFilters explain bubble collapse", () => {
-  it("plusMinusToggleDuringExplanation_clearsExplanationAndTogglesPersonSet", () => {
+  it("duringExplanation_whenOverrideShowsCollapsed_toggleClearsExplanationAndExpandsPersonSet", () => {
     const { hook, clearExplanationOnHumanViewChange, rerenderWithClearedExplanation } =
       mountFiltersHarness({
         explanationView: activeExplanationWithBubbleOverride([BUBBLE_ID]),
@@ -73,28 +73,42 @@ describe("useScheduleFilters explain bubble collapse", () => {
 
     expect(clearExplanationOnHumanViewChange).toHaveBeenCalledOnce();
     rerenderWithClearedExplanation();
-    expect(hook.result.current.collapsedBubbleIds).toEqual([BUBBLE_ID]);
+    expect(hook.result.current.collapsedBubbleIds).toEqual([]);
   });
 
-  it("keyboardShortcutPathDuringExplanation_clearsExplanationAndTogglesPersonSet", () => {
+  it("duringExplanation_whenOverrideShowsExpanded_toggleClearsExplanationAndCollapsesPersonSet", () => {
     const { hook, clearExplanationOnHumanViewChange, rerenderWithClearedExplanation } =
       mountFiltersHarness({
         explanationView: activeExplanationWithBubbleOverride([]),
+        collapsedBubbleIds: [BUBBLE_ID],
       });
 
-    act(() => {
-      hook.result.current.replaceCollapsedBubbleIds([BUBBLE_ID]);
-    });
     act(() => {
       hook.result.current.toggleSpeechBubbleCollapsed(BUBBLE_ID);
     });
 
     expect(clearExplanationOnHumanViewChange).toHaveBeenCalledOnce();
     rerenderWithClearedExplanation();
-    expect(hook.result.current.collapsedBubbleIds).toEqual([]);
+    expect(hook.result.current.collapsedBubbleIds).toEqual([BUBBLE_ID]);
   });
 
-  it("toggleWithoutActiveExplanation_unchanged", () => {
+  it("keyboardShortcutDuringExplanation_whenOnScreenExpanded_toggleClearsExplanationAndCollapsesPersonSet", () => {
+    const { hook, clearExplanationOnHumanViewChange, rerenderWithClearedExplanation } =
+      mountFiltersHarness({
+        explanationView: activeExplanationWithBubbleOverride([]),
+        collapsedBubbleIds: [],
+      });
+
+    act(() => {
+      hook.result.current.toggleSpeechBubbleCollapsed(BUBBLE_ID);
+    });
+
+    expect(clearExplanationOnHumanViewChange).toHaveBeenCalledOnce();
+    rerenderWithClearedExplanation();
+    expect(hook.result.current.collapsedBubbleIds).toEqual([BUBBLE_ID]);
+  });
+
+  it("withoutExplanation_togglePersonCollapsedSetOnly", () => {
     const { hook, clearExplanationOnHumanViewChange } = mountFiltersHarness({
       explanationView: null,
       collapsedBubbleIds: [],
