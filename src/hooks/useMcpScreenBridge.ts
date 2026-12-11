@@ -104,6 +104,7 @@ export type UseMcpScreenBridgeInput = McpScreenBridgeFilteredTasksSnap & {
     >;
     bubbleMeasuredHeightsRef: RefObject<ReadonlyMap<ScheduleId, number>>;
     collapsedBubbleIds: ReadonlySet<ScheduleId>;
+    userCollapsedBubbleIds?: ReadonlySet<ScheduleId>;
     /** App から渡されるが bridge 本体では未参照（型互換のため残す）。 */
     headerHeight?: number;
     milestoneBandHeight?: number;

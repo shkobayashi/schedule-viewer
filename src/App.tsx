@@ -3967,7 +3967,8 @@ function App() {
     mainElement: mainRef.current,
     explainOverlayLiveAnchorsRef,
     bubbleMeasuredHeightsRef,
-    collapsedBubbleIds: schedule.collapsedBubbleIdSet,
+    collapsedBubbleIds: schedule.getDisplayedCollapsedBubbleIdsForMcp(),
+    userCollapsedBubbleIds: schedule.getCollapsedBubbleIdsForMcp(),
   });
 
   const announceDiffStrip = useCallback((kind: DiffStripContentKind, text: string) => {
@@ -5517,7 +5518,7 @@ function App() {
             speechBubbleDiscardInProgressRef={speechBubbleDiscardInProgressRef}
             skipBubbleAutoSelectIdsRef={schedule.skipBubbleAutoSelectIdsRef}
             bubbleMeasuredHeightsRef={bubbleMeasuredHeightsRef}
-            collapsedBubbleIds={schedule.collapsedBubbleIdSet}
+            collapsedBubbleIds={schedule.displayedCollapsedBubbleIdSet}
             onToggleSpeechBubbleCollapsed={schedule.toggleSpeechBubbleCollapsed}
           />
         </div>

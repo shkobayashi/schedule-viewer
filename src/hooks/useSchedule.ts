@@ -95,6 +95,7 @@ import {
 } from "../model/taskFields";
 import {
   explainTaskIdsForFilter,
+  displayedCollapsedBubbleSet,
   displayedCollapsedSet,
   explanationViewActive,
 } from "../model/explainView";
@@ -430,6 +431,7 @@ export function useSchedule(
     applyPartialFilterViewState,
     collapsedBubbleIds,
     collapsedBubbleIdSet,
+    displayedCollapsedBubbleIdSet,
     toggleSpeechBubbleCollapsed,
     expandSpeechBubble,
     replaceCollapsedBubbleIds,
@@ -2540,6 +2542,7 @@ export function useSchedule(
     applyPartialFilterViewState,
     collapsedBubbleIds,
     collapsedBubbleIdSet,
+    displayedCollapsedBubbleIdSet,
     toggleSpeechBubbleCollapsed,
     expandSpeechBubble,
     replaceCollapsedBubbleIds,
@@ -2611,6 +2614,12 @@ export function useSchedule(
     getCollapsedForMcp: () => collapsedRef.current,
     getDisplayedCollapsedForMcp: () =>
       displayedCollapsedSet(collapsedRef.current, explanationViewRef.current),
+    getCollapsedBubbleIdsForMcp: () => collapsedBubbleIdSet,
+    getDisplayedCollapsedBubbleIdsForMcp: () =>
+      displayedCollapsedBubbleSet(
+        collapsedBubbleIdSet,
+        explanationViewRef.current,
+      ),
     explanationView,
     explanationOverlay,
     explanationOverlayRef,
