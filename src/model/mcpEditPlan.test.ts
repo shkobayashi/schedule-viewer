@@ -1374,14 +1374,47 @@ describe("edit_plan bubble ops", () => {
   it("updateBubble_fillNormalizesToLowercaseRrggbb", () => {
     const doc = docWithTaskBubble("x");
     const bubbleId = doc.bubbles![0]!.id;
-    const result = applyMcpEditPlanOps(
+    const updateResult = applyMcpEditPlanOps(
       doc,
-      [{ type: "updateBubble", bubbleId, fill: "#ABC" }],
+      [
+        {
+          type: "updateBubble",
+          bubbleId,
+          fill: "#ABC",
+          textColor: "#123",
+        },
+      ],
       visibleRows,
     );
-    expect(result.ok).toBe(true);
-    if (!result.ok) return;
-    expect(result.document.bubbles?.[0]?.fill).toBe("#aabbcc");
+    expect(updateResult.ok).toBe(true);
+    if (!updateResult.ok) return;
+    const updated = updateResult.document.bubbles?.[0];
+    expect(updated?.fill).toBe("#aabbcc");
+    expect(updated?.textColor).toBe("#112233");
+
+    const addDoc = documentFromCategories(baseCategories());
+    const addResult = applyMcpEditPlanOps(
+      addDoc,
+      [
+        {
+          type: "addBubble",
+          target: { kind: "row", id: TASK_A },
+          text: "色",
+          anchor: "e",
+          dx: 12,
+          dy: -40,
+          width: 160,
+          fill: "#ABC",
+          textColor: "#123",
+        },
+      ],
+      visibleRows,
+    );
+    expect(addResult.ok).toBe(true);
+    if (!addResult.ok) return;
+    const added = addResult.document.bubbles?.[0];
+    expect(added?.fill).toBe("#aabbcc");
+    expect(added?.textColor).toBe("#112233");
   });
 
   it("updateBubble_rejectsBadFillWithoutMutation", () => {
