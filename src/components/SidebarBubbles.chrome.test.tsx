@@ -8,18 +8,103 @@ import { shouldCaptureNodeForMcp } from "../model/captureMainForMcp";
 import { buildExplanationOverlayGeometry } from "../model/explainOverlayLayout";
 import { parseDate } from "../model/dates";
 import {
-  bubbleAttachPointInViewport,
   bubbleRetargetSnapRadius,
-  BUBBLE_RETARGET_ROW_ATTACH,
   layoutSidebarBubblePaint,
 } from "../model/bubbleLayout";
+import { categoryCollapseKey, computeVisibleRows } from "../model/rows";
 import type { StickyLayout } from "../model/stickyRows";
-import type { SpeechBubble, VisibleRow } from "../model/types";
+import type {
+  Category,
+  ScheduleFilters,
+  SpeechBubble,
+  Task,
+  VisibleRow,
+} from "../model/types";
 
 const TASK_A = "e1000001-0000-4000-8000-000000000001";
 const TASK_B = "e1000001-0000-4000-8000-000000000002";
 const TASK_C = "e1000001-0000-4000-8000-000000000003";
 const BUBBLE_A = "a1000001-0000-4000-8000-000000000001";
+const CAT_COLLAPSED = "c1000001-0000-4000-8000-000000000001";
+const GRP_COLLAPSED = "c1000001-0000-4000-8000-000000000011";
+
+const chromeScheduleFilters: ScheduleFilters = {
+  assignee: "all",
+  status: "all",
+  confidence: "all",
+  overdue: "all",
+  relation: "all",
+  milestone: "all",
+  tags: [],
+  search: "",
+  noteSearch: "",
+};
+
+function makeScheduleTask(id: string, name: string): Task {
+  return {
+    id,
+    name,
+    start: "2026-04-01",
+    end: "2026-04-02",
+    assigneeIds: [],
+    status: "not-started",
+    progress: 0,
+    confidence: "committed",
+    predecessors: [],
+    milestoneId: null,
+  };
+}
+
+function visibleRowsWithCollapsedMiddleCategory(): VisibleRow[] {
+  const categories: Category[] = [
+    {
+      id: "cat-top",
+      name: "上",
+      groups: [
+        {
+          id: "grp-top",
+          name: "グループ",
+          tasks: [makeScheduleTask(TASK_A, "A")],
+        },
+      ],
+    },
+    {
+      id: CAT_COLLAPSED,
+      name: "畳む",
+      groups: [
+        {
+          id: GRP_COLLAPSED,
+          name: "グループ",
+          tasks: [makeScheduleTask(TASK_B, "B")],
+        },
+      ],
+    },
+    {
+      id: "cat-bottom",
+      name: "下",
+      groups: [
+        {
+          id: "grp-bottom",
+          name: "グループ",
+          tasks: [makeScheduleTask(TASK_C, "C")],
+        },
+      ],
+    },
+  ];
+  return computeVisibleRows(
+    categories,
+    chromeScheduleFilters,
+    new Set([categoryCollapseKey(CAT_COLLAPSED)]),
+    "2026-04-01",
+    null,
+  );
+}
+
+function taskIdsInVisibleRows(rows: readonly VisibleRow[]): string[] {
+  return rows
+    .filter((row): row is Extract<VisibleRow, { type: "task" }> => row.type === "task")
+    .map((row) => row.task.id);
+}
 
 function makeTaskRow(id: string, y: number, name = "作業"): VisibleRow {
   return {
@@ -373,6 +458,9 @@ describe("SidebarBubbles chrome", () => {
   it("speechBubbleChrome_hidesHandleWhenBubblesHidden", () => {
     renderBubbles([styledBubble], { bubblesHidden: true });
     expect(document.querySelector(".sidebar-bubble-retarget-handle")).toBeNull();
+    expect(
+      document.querySelectorAll(".sidebar-bubble-retarget-candidate"),
+    ).toHaveLength(0);
   });
 
   it("speechBubbleChrome_handleScalesWithUiScale", () => {
@@ -430,6 +518,27 @@ describe("SidebarBubbles chrome", () => {
   });
 
   it("speechBubbleChrome_retargetDrag_omitsCandidateForCollapsedRow", async () => {
+    const visibleRows = visibleRowsWithCollapsedMiddleCategory();
+    const visibleTaskIds = taskIdsInVisibleRows(visibleRows);
+    expect(visibleTaskIds).toContain(TASK_A);
+    expect(visibleTaskIds).toContain(TASK_C);
+    expect(visibleTaskIds).not.toContain(TASK_B);
+    const visibleTaskRowId = visibleTaskIds.find((id) => id !== TASK_A)!;
+    renderBubbles([styledBubble], { rows: visibleRows });
+    await beginRetargetDrag();
+    expect(
+      document.querySelector(
+        `.sidebar-bubble-retarget-candidate[data-retarget-row-id="${TASK_B}"]`,
+      ),
+    ).toBeNull();
+    expect(
+      document.querySelector(
+        `.sidebar-bubble-retarget-candidate[data-retarget-row-id="${visibleTaskRowId}"]`,
+      ),
+    ).not.toBeNull();
+  });
+
+  it("speechBubbleChrome_retargetDrag_omitsCandidateForStickyHiddenRow", async () => {
     const visibleRows = [
       makeTaskRow(TASK_A, 0),
       makeTaskRow(TASK_B, 48),
@@ -453,27 +562,32 @@ describe("SidebarBubbles chrome", () => {
   });
 
   it("speechBubbleChrome_retargetDrag_placesCandidateAtEastEdgeMidpoint", async () => {
-    const visibleRows = [makeTaskRow(TASK_A, 0), makeTaskRow(TASK_C, 48)];
+    const rowViewportTop = 48;
+    const rowHeight = 24;
+    const candidateSize = 8;
+    const eastEdgeMidpointX = 0;
+    const eastEdgeMidpointY = rowViewportTop + rowHeight / 2;
+    const visibleRows = [
+      makeTaskRow(TASK_A, 0),
+      makeTaskRow(TASK_C, rowViewportTop),
+    ];
     renderBubbles([styledBubble], { rows: visibleRows });
     await beginRetargetDrag();
-    const attach = bubbleAttachPointInViewport({
-      rowViewportTop: 48,
-      rowHeight: 24,
-      sidebarWidth: 200,
-      scale: 1,
-      attach: BUBBLE_RETARGET_ROW_ATTACH,
-    });
     const candidate = document.querySelector(
       `.sidebar-bubble-retarget-candidate[data-retarget-row-id="${TASK_C}"]`,
     ) as HTMLElement;
     expect(candidate).not.toBeNull();
-    expect(Number.parseFloat(candidate.style.left)).toBe(attach.x - 4);
-    expect(Number.parseFloat(candidate.style.top)).toBe(attach.y - 4);
+    expect(Number.parseFloat(candidate.style.left)).toBe(
+      eastEdgeMidpointX - candidateSize / 2,
+    );
+    expect(Number.parseFloat(candidate.style.top)).toBe(
+      eastEdgeMidpointY - candidateSize / 2,
+    );
     expect(candidate.style.width).toBe("8px");
     expect(candidate.style.height).toBe("8px");
     const center = retargetCandidateOverlayCenter(TASK_C);
-    expect(center.x - attach.x).toBeCloseTo(0, 5);
-    expect(center.y - attach.y).toBeCloseTo(0, 5);
+    expect(center.x).toBeCloseTo(eastEdgeMidpointX, 5);
+    expect(center.y).toBeCloseTo(eastEdgeMidpointY, 5);
   });
 
   it("speechBubbleChrome_retargetScalesHandleCandidateAndSnapRadiusAtUiScale2", async () => {

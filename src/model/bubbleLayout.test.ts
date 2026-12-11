@@ -343,14 +343,29 @@ describe("bubbleLayout", () => {
     expect(placement).toEqual({ rowViewportTop: 12 });
   });
 
-  it("visibleRowRetargetCandidates_omitsRowsHiddenByCollapseOrViewport", () => {
-    const rows = [taskRow("visible", 40), taskRow("hidden", 500)];
+  it("visibleRowRetargetCandidates_omitsRowsHiddenByStickyIndexes", () => {
+    const rows = [taskRow("visible", 40), taskRow("sticky-hidden", 72)];
     const candidates = visibleRowRetargetCandidates({
       rows,
       scrollY: 0,
       viewportHeight: 200,
       rowHeight: 26,
       hiddenIndexes: [1],
+      stickyDraws: [],
+      sidebarWidth: 200,
+      scale: 1,
+    });
+    expect(candidates.map((item) => item.rowId)).toEqual(["visible"]);
+  });
+
+  it("visibleRowRetargetCandidates_omitsRowsOutsideViewport", () => {
+    const rows = [taskRow("visible", 40), taskRow("below-viewport", 500)];
+    const candidates = visibleRowRetargetCandidates({
+      rows,
+      scrollY: 0,
+      viewportHeight: 200,
+      rowHeight: 26,
+      hiddenIndexes: [],
       stickyDraws: [],
       sidebarWidth: 200,
       scale: 1,
