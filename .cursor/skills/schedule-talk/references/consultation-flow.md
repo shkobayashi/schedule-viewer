@@ -46,7 +46,7 @@ schedule-talk で人と画面を見ながら相談するときの流れと、説
 
 - 会議中に「この帯だけ見せて」と頼まれたら、`milestoneGroupIds` で帯の行 id だけを残します。
 - 「このマイルストンに関係するところだけ」と頼まれたら、`milestoneIds` と、必要なら `taskIds` を一緒に指定します。星に紐づくタスクは自動では残りません。
-- 保存した吹き出しを説明するとき、周辺の吹き出しを畳んで見せたいときは、行の折りたたみと同様に `explain_view` の `collapsedBubbleIds` で画面上の畳みだけを一時的に指定します（空配列ですべて展開）。人の `set_view` の畳みは読み取りの `view.explanation.baseCollapsedBubbles` に残ります。`explain_overlay` には畳みは渡しません。
+- 保存した吹き出しを説明するとき、周辺の吹き出しを畳んで見せたいときは、行の折りたたみと同様に `explain_view` の `collapsedBubbleIds` で画面上の畳みだけを一時的に指定します（空配列ですべて展開）。人の `set_view` の畳みは読み取りの `view.explanation.baseCollapsedBubbles` に残ります。`explain_overlay` には畳みは渡しません。利用者が画面で吹き出しの畳みを変えたとき、または `set_view` で `collapsedBubbleIds` を渡したときは、説明を先に消してから人の畳みだけを変えます（一時畳みの見え方ではなく、人の集合へのトグル／置き換え）。
 - `explain_view` の `clear: true`（画面の「説明を消す」も同じ）で、絞り込み、折りたたみ、吹き出しの一時畳みを終えます。`explain_overlay` の `translucent: false` は半透明と印と試しの計画だけを消し、説明の絞り込み、折りたたみ、吹き出しの一時畳みは残します。
 
 ### 半透明と印と吹き出し（`explain_overlay`）

@@ -1224,7 +1224,12 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `accepts hiddenMilestoneIds as an empty array` | MCP-01, FILTER-13 |
 | 同上 | `rejects unknown lineage task without mutating apply path` | MCP-01, FILTER-08 |
 | 同上 | `accepts lineage clear without a document task` | MCP-01, FILTER-08 |
+| `useScheduleFilters.explainBubbleCollapse.test.ts` | `plusMinusToggleDuringExplanation_clearsExplanationAndTogglesPersonSet` | VIEW-16, EDIT-24 |
+| 同上 | `keyboardShortcutPathDuringExplanation_clearsExplanationAndTogglesPersonSet` | VIEW-16, EDIT-24, NAV-08 |
+| 同上 | `toggleWithoutActiveExplanation_unchanged` | EDIT-24 |
 | `useMcpActionExecutor.setView.test.ts` | `applySetView clears explanation for lineage but not for hiddenMilestoneIds` | MCP-01, VIEW-16, FILTER-08 |
+| 同上 | `applySetView collapsedBubbleIds clears explanation then replaces person set` | MCP-01, VIEW-16, EDIT-24 |
+| 同上 | `applySetView without collapsedBubbleIds during explanation does not clear` | MCP-01, VIEW-16 |
 | 同上 | `applySetView rejects unknown lineage task without touching filters` | MCP-01, FILTER-08 |
 | 同上 | `executeMcpActionTool_set_view passes parsed lineage with connections` | MCP-01, FILTER-08 |
 | `useMcpScreenBridge.dom.test.tsx` | `listen の解決前に unmount すると、解決したときに受け口を外し、準備完了を知らせない`、`マウント中に listen が解決すると、準備完了を 1 回だけ知らせ、unmount で受け口を外す` | MCP-01 |

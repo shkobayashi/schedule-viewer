@@ -391,14 +391,18 @@ export function useScheduleFilters({
     searchField,
   ]);
 
-  const toggleSpeechBubbleCollapsed = useCallback((bubbleId: ScheduleId) => {
-    setCollapsedBubbleIds((prev) => {
-      if (prev.includes(bubbleId)) {
-        return prev.filter((id) => id !== bubbleId);
-      }
-      return [...prev, bubbleId].sort();
-    });
-  }, []);
+  const toggleSpeechBubbleCollapsed = useCallback(
+    (bubbleId: ScheduleId) => {
+      clearExplanationOnHumanViewChange();
+      setCollapsedBubbleIds((prev) => {
+        if (prev.includes(bubbleId)) {
+          return prev.filter((id) => id !== bubbleId);
+        }
+        return [...prev, bubbleId].sort();
+      });
+    },
+    [clearExplanationOnHumanViewChange],
+  );
 
   const expandSpeechBubble = useCallback((bubbleId: ScheduleId) => {
     setCollapsedBubbleIds((prev) =>
