@@ -7,6 +7,7 @@ use zip::ZipWriter;
 
 use crate::export_xlsx::{
     ExcelExportConnectionCurve, ExcelExportConnector, ExcelExportPayload,
+    ExcelExportSpeechBubbleLeader, ExcelExportSpeechBubbleShape,
     ExcelExportSummaryCap, ExcelExportSummaryGapLine, ExcelExportTodayLine,
 };
 
@@ -580,6 +581,112 @@ fn build_summary_cap_anchor(
     )
 }
 
+fn anchor_corner_xml(col: u32, row: u32, col_off: u64, row_off: u64) -> String {
+    format!(
+        "<xdr:col>{col}</xdr:col><xdr:colOff>{col_off}</xdr:colOff><xdr:row>{row}</xdr:row><xdr:rowOff>{row_off}</xdr:rowOff>"
+    )
+}
+
+/// 行セル内の上端からの px オフセット（負なら前行へ繰り下げる）。
+fn anchor_row_off_from_signed_px(row: u32, offset_px: i32, body_row_height_px: u32) -> (u32, u64) {
+    let row_height = i64::from(body_row_height_px.max(1));
+    let mut anchor_row = i64::from(row);
+    let mut offset = i64::from(offset_px);
+    while offset < 0 {
+        if anchor_row <= 0 {
+            offset = 0;
+            break;
+        }
+        anchor_row -= 1;
+        offset += row_height;
+    }
+    (
+        anchor_row as u32,
+        offset as u64 * EMU_PER_PX,
+    )
+}
+
+fn build_speech_bubble_leader_anchor(
+    leader: &ExcelExportSpeechBubbleLeader,
+    drawing_index: u32,
+    body_row_height_px: u32,
+) -> String {
+    let from_col_off = u64::from(leader.from_x_offset_px) * EMU_PER_PX;
+    let to_col_off = u64::from(leader.to_x_offset_px) * EMU_PER_PX;
+    let (from_row, from_row_off) = anchor_row_off_from_signed_px(
+        leader.from_row,
+        leader.from_y_offset_px,
+        body_row_height_px,
+    );
+    let (to_row, to_row_off) = anchor_row_off_from_signed_px(
+        leader.to_row,
+        leader.to_y_offset_px,
+        body_row_height_px,
+    );
+    let from_anchor = anchor_corner_xml(
+        leader.from_anchor_col,
+        from_row,
+        from_col_off,
+        from_row_off,
+    );
+    let to_anchor = anchor_corner_xml(
+        leader.to_anchor_col,
+        to_row,
+        to_col_off,
+        to_row_off,
+    );
+    let cnv_id = drawing_index + 1;
+    let rgb = leader.stroke_rgb.trim_start_matches('#');
+    format!(
+        r#"<xdr:twoCellAnchor><xdr:from>{from_anchor}</xdr:from><xdr:to>{to_anchor}</xdr:to><xdr:sp macro="" textlink=""><xdr:nvSpPr><xdr:cNvPr id="{cnv_id}" name="Speech bubble leader {drawing_index}"/><xdr:cNvSpPr/></xdr:nvSpPr><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></a:xfrm><a:prstGeom prst="line"><a:avLst/></a:prstGeom><a:ln w="14288"><a:solidFill><a:srgbClr val="{rgb}"/></a:solidFill></a:ln><a:noFill/></xdr:spPr>{CONNECTOR_STYLE}<xdr:txBody><a:bodyPr rtlCol="0" anchor="ctr"/><a:lstStyle/><a:p><a:endParaRPr lang="en-US"/></a:p></xdr:txBody></xdr:sp><xdr:clientData/></xdr:twoCellAnchor>"#,
+        from_anchor = from_anchor,
+        to_anchor = to_anchor,
+        cnv_id = cnv_id,
+        rgb = rgb,
+        drawing_index = drawing_index,
+    )
+}
+
+fn build_speech_bubble_shape_anchor(
+    shape: &ExcelExportSpeechBubbleShape,
+    drawing_index: u32,
+    body_row_height_px: u32,
+) -> String {
+    let col_off = u64::from(shape.x_offset_px) * EMU_PER_PX;
+    let (anchor_row, row_off) =
+        anchor_row_off_from_signed_px(shape.row, shape.y_offset_px, body_row_height_px);
+    let width = u64::from(shape.width_px.max(5)) * EMU_PER_PX;
+    let height = u64::from(shape.height_px.max(5)) * EMU_PER_PX;
+    let end_col_off = col_off + width;
+    let end_row_off = row_off + height;
+    let from_anchor = anchor_corner_xml(shape.anchor_col, anchor_row, col_off, row_off);
+    let to_anchor = anchor_corner_xml(shape.anchor_col, anchor_row, end_col_off, end_row_off);
+    let cnv_id = drawing_index + 1;
+    let fill = shape.fill_rgb.trim_start_matches('#');
+    let border = shape.border_rgb.trim_start_matches('#');
+    let text_rgb = shape.text_rgb.trim_start_matches('#');
+    let text = escape_xml_text(&shape.text);
+    let font_sz = shape.font_size_pt * 100;
+    let bold = if shape.bold { 1 } else { 0 };
+    let wrap = if shape.collapsed_marker { "none" } else { "square" };
+    format!(
+        r#"<xdr:twoCellAnchor><xdr:from>{from_anchor}</xdr:from><xdr:to>{to_anchor}</xdr:to><xdr:sp macro="" textlink=""><xdr:nvSpPr><xdr:cNvPr id="{cnv_id}" name="Speech bubble {drawing_index}"/><xdr:cNvSpPr txBox="1"/></xdr:nvSpPr><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="{width}" cy="{height}"/></a:xfrm><a:prstGeom prst="roundRect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="{fill}"/></a:solidFill><a:ln w="12700"><a:solidFill><a:srgbClr val="{border}"/></a:solidFill></a:ln></xdr:spPr>{CONNECTOR_STYLE}<xdr:txBody><a:bodyPr wrap="{wrap}" anchor="ctr" rtlCol="0"/><a:lstStyle/><a:p><a:pPr algn="ctr"/><a:r><a:rPr lang="ja-JP" sz="{font_sz}" b="{bold}" i="0" u="none" strike="noStrike"><a:solidFill><a:srgbClr val="{text_rgb}"/></a:solidFill><a:latin typeface="+mn-lt"/><a:ea typeface="+mn-ea"/></a:rPr><a:t>{text}</a:t></a:r></a:p></xdr:txBody></xdr:sp><xdr:clientData/></xdr:twoCellAnchor>"#,
+        from_anchor = from_anchor,
+        to_anchor = to_anchor,
+        width = width,
+        height = height,
+        cnv_id = cnv_id,
+        fill = fill,
+        border = border,
+        text_rgb = text_rgb,
+        text = text,
+        font_sz = font_sz,
+        bold = bold,
+        wrap = wrap,
+        drawing_index = drawing_index,
+    )
+}
+
 fn build_today_line_anchor(
     line: &ExcelExportTodayLine,
     drawing_index: u32,
@@ -695,6 +802,22 @@ fn patch_drawing_xml(drawing_xml: &str, payload: &ExcelExportPayload) -> String 
             cap,
             next_index + i as u32,
             date_col_width_px,
+        ));
+    }
+    next_index += payload.summary_caps.len() as u32;
+    for (i, leader) in payload.speech_bubble_leaders.iter().enumerate() {
+        extra.push_str(&build_speech_bubble_leader_anchor(
+            leader,
+            next_index + i as u32,
+            body_row_height_px,
+        ));
+    }
+    next_index += payload.speech_bubble_leaders.len() as u32;
+    for (i, bubble) in payload.speech_bubble_shapes.iter().enumerate() {
+        extra.push_str(&build_speech_bubble_shape_anchor(
+            bubble,
+            next_index + i as u32,
+            body_row_height_px,
         ));
     }
     if extra.is_empty() {
@@ -1140,5 +1263,83 @@ mod tests {
         assert!(block.contains("<xdr:sp macro=\"\""));
         assert!(!block.contains("<xdr:cxnSp"));
         assert!(block.contains("<a:noFill/>"));
+    }
+
+    #[test]
+    fn speech_bubble_drawing_is_round_rect_and_plain_line() {
+        let leader = ExcelExportSpeechBubbleLeader {
+            from_row: 3,
+            from_anchor_col: 4,
+            from_x_offset_px: 0,
+            from_y_offset_px: 11,
+            to_row: 3,
+            to_anchor_col: 4,
+            to_x_offset_px: 24,
+            to_y_offset_px: 4,
+            stroke_rgb: "E3E6EB".into(),
+        };
+        let leader_xml = build_speech_bubble_leader_anchor(&leader, 10, 22);
+        assert!(leader_xml.contains("prst=\"line\""));
+        assert!(!leader_xml.contains("prst=\"straightConnector1\""));
+        assert!(!leader_xml.contains("<a:tailEnd"));
+
+        let shape = ExcelExportSpeechBubbleShape {
+            row: 3,
+            anchor_col: 4,
+            x_offset_px: 12,
+            y_offset_px: 2,
+            width_px: 80,
+            height_px: 36,
+            fill_rgb: "F8F9FB".into(),
+            text_rgb: "1F2937".into(),
+            border_rgb: "E3E6EB".into(),
+            text: "メモ".into(),
+            font_size_pt: 11,
+            bold: false,
+            collapsed_marker: false,
+        };
+        let shape_xml = build_speech_bubble_shape_anchor(&shape, 11, 22);
+        assert!(shape_xml.contains("prst=\"roundRect\""));
+        assert!(shape_xml.contains("<a:t>メモ</a:t>"));
+        assert!(shape_xml.contains("sz=\"1100\""));
+        assert!(shape_xml.contains("b=\"0\""));
+
+        let sm = ExcelExportSpeechBubbleShape {
+            font_size_pt: 9,
+            ..shape.clone()
+        };
+        let sm_xml = build_speech_bubble_shape_anchor(&sm, 12, 22);
+        assert!(sm_xml.contains("sz=\"900\""));
+        assert!(sm_xml.contains("b=\"0\""));
+
+        let lg_bold = ExcelExportSpeechBubbleShape {
+            font_size_pt: 14,
+            bold: true,
+            text: "大きい".into(),
+            ..shape.clone()
+        };
+        let lg_xml = build_speech_bubble_shape_anchor(&lg_bold, 13, 22);
+        assert!(lg_xml.contains("sz=\"1400\""));
+        assert!(lg_xml.contains("b=\"1\""));
+
+        let collapsed = ExcelExportSpeechBubbleShape {
+            text: "+".into(),
+            font_size_pt: 11,
+            bold: false,
+            collapsed_marker: true,
+            ..shape
+        };
+        let collapsed_xml = build_speech_bubble_shape_anchor(&collapsed, 14, 22);
+        assert!(collapsed_xml.contains("<a:t>+</a:t>"));
+        assert!(collapsed_xml.contains("sz=\"1100\""));
+        assert!(collapsed_xml.contains("b=\"0\""));
+
+        let negative_y = ExcelExportSpeechBubbleShape {
+            y_offset_px: -10,
+            height_px: 24,
+            ..sm
+        };
+        let neg_xml = build_speech_bubble_shape_anchor(&negative_y, 15, 22);
+        assert!(neg_xml.contains("<xdr:row>2</xdr:row>"));
     }
 }
