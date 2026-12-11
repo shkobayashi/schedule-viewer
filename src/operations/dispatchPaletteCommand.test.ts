@@ -49,6 +49,7 @@ const PALETTE_COMMAND_IDS: CommandPaletteCommandId[] = [
   "setSpeechBubbleFontSizeLg",
   "selectNextSpeechBubble",
   "selectPreviousSpeechBubble",
+  "toggleBubblesHidden",
   "checkForUpdates",
 ];
 
@@ -97,6 +98,7 @@ function mockPaletteHandlers() {
     onSetSpeechBubbleFontSizeLg: vi.fn(),
     onSelectPreviousSpeechBubble: vi.fn(),
     onSelectNextSpeechBubble: vi.fn(),
+    onToggleBubblesHidden: vi.fn(),
     speechBubbleAddRowId: "task-1",
     selectedBubbleId: null,
   };

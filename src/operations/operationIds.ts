@@ -44,6 +44,7 @@ export const OPERATION_ID = {
   setSpeechBubbleFontSizeLg: "setSpeechBubbleFontSizeLg",
   selectNextSpeechBubble: "selectNextSpeechBubble",
   selectPreviousSpeechBubble: "selectPreviousSpeechBubble",
+  toggleBubblesHidden: "toggleBubblesHidden",
 } as const;
 
 export type OperationId = (typeof OPERATION_ID)[keyof typeof OPERATION_ID];

@@ -28,7 +28,11 @@ import {
 } from "../test/scheduleFileFlowTestEnv";
 import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
 import { readRegressionText } from "../test/searchErrorKeysFixtures";
-import { MCP_TOOL_EDIT_PLAN, MCP_TOOL_REPLACE_SCHEDULE } from "../model/mcpToolNames";
+import {
+  MCP_TOOL_EDIT_PLAN,
+  MCP_TOOL_REPLACE_SCHEDULE,
+  MCP_TOOL_SET_VIEW,
+} from "../model/mcpToolNames";
 import type { McpScreenRequest } from "../model/mcpScreenBridgeSnap";
 
 const mcpScreenRequestHandler = vi.hoisted(() => ({
@@ -698,6 +702,29 @@ describe("Sidebar speech bubbles", () => {
     await waitFor(() =>
       expect(document.querySelector(".sidebar-bubble-body")).not.toBeNull(),
     );
+  });
+
+  it("shows the new bubble when addBubble arrives while bubbles are hidden", async () => {
+    const path = "/tmp/sidebar-bubbles/mcp-add-while-hidden.json";
+    const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
+    if (!parsed.ok) throw new Error(parsed.message);
+    await mountApp({ path, contents: parsed.canonicalJson }, invoke);
+    await waitForMcpScreenBridgeReady();
+    await expandSidebarUntilTask("設計");
+    await runMcpTool(MCP_TOOL_SET_VIEW, { bubblesHidden: true });
+    await waitFor(() =>
+      expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(0),
+    );
+    await runMcpTool(MCP_TOOL_EDIT_PLAN, {
+      ops: [
+        {
+          type: "addBubble",
+          target: { kind: "row", id: TASK_DESIGN },
+          text: "非表示から追加",
+        },
+      ],
+    });
+  await waitFor(() => bubbleByText("非表示から追加"));
   });
 
   it("does not auto-select or open text editor after MCP addBubble", async () => {

@@ -430,6 +430,29 @@ describe("frequent operation shortcuts", () => {
     ).toBe(false);
   });
 
+  it("does not step speech bubbles when visible count is zero including hidden bubbles", () => {
+    const ctx = {
+      dialogOpen: false,
+      blocksEditKeys: false,
+      filterPanelOpen: false,
+      linkSourceId: null,
+      speechBubbleTextEditing: false,
+      visibleSpeechBubbleCount: 0,
+    };
+    expect(
+      matchSpeechBubbleStepShortcut(
+        key("ArrowDown", { ctrlKey: true, altKey: true }),
+        ctx,
+      ),
+    ).toBeNull();
+    expect(
+      matchSpeechBubbleCollapseShortcut(
+        key("ArrowLeft", { ctrlKey: true, altKey: true }),
+        ctx,
+      ),
+    ).toBe(false);
+  });
+
   it("steps speech bubbles with Ctrl+Alt+Up and Down", () => {
     const ctx = {
       dialogOpen: false,

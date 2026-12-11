@@ -1203,7 +1203,22 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `pendingScheduleStartupFlow.dom.test.tsx` | `marks startup content ready after a successful pending open (WIN-01)` | WIN-01 |
 | `mcpSetView.test.ts` | `leaves collapse unchanged when patch has no collapsed fields` | MCP-01 |
 | 同上 | `parseMcpSetViewPatch_acceptsCollapsedBubbleIds` | MCP-01, EDIT-24 |
+| 同上 | `parseMcpSetViewPatch_acceptsBubblesHidden` | MCP-01, EDIT-24 |
 | `scheduleFilterPersistence.test.ts` | `collapsedBubbleIds persistence` ブロック | SYNC-03, EDIT-24 |
+| `manualScreenshotMenuShim.test.ts` | `exports CheckMenuItem so browser regression can boot manual-screenshot mode` | TC-FILE-07 |
+| `useScheduleFilterPersistence.test.ts` | `restores bubblesHidden and keeps collapsed ids` | SYNC-03, EDIT-24 |
+| `useScheduleFilters.bubblesHidden.test.ts` | `hideSpeechBubbles_keepsCollapsedIds` | EDIT-24 |
+| 同上 | `hideSpeechBubbles_clearsSelection` | EDIT-24 |
+| 同上 | `hideSpeechBubbles_leavesDocumentUnchanged` | EDIT-10, EDIT-24 |
+| `speechBubbleVisibility.test.ts` | `visibleSpeechBubbleCount_isZeroWhenHidden` | EDIT-24 |
+| 同上 | `speechBubblesForExport_returnsEmptyWhenHidden` | EXPORT-01, EDIT-24 |
+| `commandPalette.test.ts` | `toggleBubblesHidden_labelShowsCurrentState` | EDIT-24 |
+| `screenContext.test.ts` | `view_reportsBubblesHidden` | MCP-01, EDIT-24 |
+| `SidebarBubbles.chrome.test.tsx` | `speechBubbleChrome_drawsNothingWhenBubblesHidden` | EDIT-24, MCP-01 |
+| 同上 | `speechBubbleChrome_showsSavedCollapseAfterBubblesShownAgain` | EDIT-24 |
+| `explainOverlayLayout.test.ts` | `buildExplanationOverlayGeometry_omitsBubbleMarkWhenBubblesHidden` | VIEW-16, EDIT-24 |
+| `Sidebar.bubbles.dom.test.tsx` | `shows the new bubble when addBubble arrives while bubbles are hidden` | EDIT-24 |
+| `shortcuts.test.ts` | `does not step speech bubbles when visible count is zero including hidden bubbles` | EDIT-24, NAV-08 |
 | `screenContext.test.ts` | `view_collapsedBubbles_listsCollapsedSpeechBubblesInDocumentOrder` | MCP-01, EDIT-24 |
 | 同上 | `includes view.explanation.baseCollapsedBubbles when bubble override is active` | VIEW-16, MCP-01, EDIT-24 |
 | `explainView.test.ts` | `parseExplainView_acceptsCollapsedBubbleIds` | VIEW-16, MCP-01 |
@@ -1230,6 +1245,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `withoutExplanation_togglePersonCollapsedSetOnly` | EDIT-24 |
 | `useMcpActionExecutor.setView.test.ts` | `applySetView clears explanation for lineage but not for hiddenMilestoneIds` | MCP-01, VIEW-16, FILTER-08 |
 | 同上 | `applySetView collapsedBubbleIds clears explanation then replaces person set` | MCP-01, VIEW-16, EDIT-24 |
+| 同上 | `applySetView bubblesHidden clears explanation then sets flag` | MCP-01, VIEW-16, EDIT-24 |
 | 同上 | `applySetView without collapsedBubbleIds during explanation does not clear` | MCP-01, VIEW-16 |
 | 同上 | `applySetView rejects unknown lineage task without touching filters` | MCP-01, FILTER-08 |
 | 同上 | `executeMcpActionTool_set_view passes parsed lineage with connections` | MCP-01, FILTER-08 |

@@ -208,6 +208,7 @@ describe("browser menu and settings", () => {
           speechBubbleTargetRowId: null,
           speechBubbleTargetRowKind: null,
           visibleSpeechBubbleCount: 0,
+          bubblesHidden: false,
           filterPanelOpen: false,
         }}
       />,
@@ -351,6 +352,7 @@ describe("FILE-12 save workspace menu", () => {
           speechBubbleTargetRowId: null,
           speechBubbleTargetRowKind: null,
           visibleSpeechBubbleCount: 0,
+          bubblesHidden: false,
           filterPanelOpen: false,
         }}
       />,

@@ -516,6 +516,7 @@ describe("viewStateFromPersistence", () => {
       collapsedCategoryIds: ["c1"],
       collapsedGroupIds: ["g1"],
       collapsedBubbleIds: [],
+      bubblesHidden: false,
     };
     const view = viewStateFromPersistence(data);
     expect(view.searchField).toBe("note");

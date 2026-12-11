@@ -178,6 +178,7 @@
 | MX-O-154 | UI | 吹き出しの文字を中に | 自動済み | 自動:src/components/speechBubbleContextMenu.test.tsx#speechBubbleMenu_setsFontSizeMdViaMenu |
 | MX-O-155 | UI | 吹き出しの文字を大に | 自動済み | 自動:src/components/speechBubbleContextMenu.test.tsx#speechBubbleMenu_setsFontSizeViaMenu |
 | MX-O-156 | UI | 吹き出しの太字の切り替え | 自動済み | 自動:src/model/commandPalette.test.ts#palette_togglesBoldOnSelectedBubble |
+| MX-O-157 | UI | 吹き出しを隠す／表示 | 自動済み | 自動:src/hooks/schedule/useScheduleFilters.bubblesHidden.test.ts#hideSpeechBubbles_keepsCollapsedIds。自動:src/model/commandPalette.test.ts#toggleBubblesHidden_labelShowsCurrentState。自動:src/components/SidebarBubbles.chrome.test.tsx#speechBubbleChrome_drawsNothingWhenBubblesHidden |
 | MX-O-144 | UI | 吹き出しを編集 | 自動済み | 自動:src/hooks/appKeyboard.test.ts#edits a selected bubble with F2 and Enter instead of the task。自動:src/model/commandPalette.test.ts#disables speech bubble add in link mode and enables edit when a bubble is selected |
 | MX-O-145 | UI | 前の吹き出し | 自動済み | 自動:src/hooks/appKeyboard.test.ts#steps speech bubbles with Ctrl+Alt+arrow keys。自動:src/model/bubbles.test.ts#stops at the ends when stepping selection |
 | MX-O-146 | UI | 次の吹き出し | 自動済み | 自動:src/model/shortcuts.test.ts#steps speech bubbles with Ctrl+Alt+Up and Down |

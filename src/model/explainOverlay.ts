@@ -513,6 +513,7 @@ export type BuildMcpExplanationOverlayInput = {
   displayScale?: number;
   bubbleMeasuredHeights?: ReadonlyMap<ScheduleId, number>;
   collapsedBubbleIds?: ReadonlySet<ScheduleId>;
+  bubblesHidden?: boolean;
 };
 
 export function buildMcpExplanationOverlay(
@@ -543,6 +544,7 @@ export function buildMcpExplanationOverlay(
         displayScale: input.displayScale,
         bubbleMeasuredHeights: input.bubbleMeasuredHeights,
         collapsedBubbleIds: input.collapsedBubbleIds,
+        bubblesHidden: input.bubblesHidden,
       }),
     };
     if (mark.taskId != null) payload.taskId = mark.taskId;
