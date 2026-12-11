@@ -1096,4 +1096,106 @@ describe("Sidebar bubble retarget handle", () => {
       ).not.toBeInTheDocument(),
     );
   });
+
+  it("retargetBubble_keepsExplanationBandDuringDrag", async () => {
+    const path = "/tmp/sidebar-bubbles/retarget-explain-drag.json";
+    await mountApp(
+      { path, contents: smokeScheduleJsonWithExistingBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady();
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await runMcpTool("explain_overlay", {
+      translucent: true,
+      summary: "ドラッグ中も残る",
+    });
+    await waitFor(() =>
+      expect(screen.getByText("説明を表示しています")).toBeInTheDocument(),
+    );
+    const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
+    fireEvent.click(bubble);
+    await waitFor(() =>
+      expect(document.querySelector(".sidebar-bubble-retarget-handle")).not.toBeNull(),
+    );
+    const handle = document.querySelector(".sidebar-bubble-retarget-handle");
+    if (!(handle instanceof HTMLElement)) throw new Error("retarget handle missing");
+    const start = retargetHandleClientCenter();
+    fireEvent.pointerDown(handle, {
+      clientX: start.x,
+      clientY: start.y,
+      button: 0,
+      pointerId: 14,
+    });
+    expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        document.querySelector(".sidebar-bubble-retarget-candidate"),
+      ).not.toBeNull(),
+    );
+    const target = retargetCandidateClientCenter(TASK_SURVEY);
+    fireEvent.pointerMove(document, {
+      clientX: target.x,
+      clientY: target.y,
+      buttons: 1,
+      pointerId: 14,
+    });
+    expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
+    fireEvent.pointerUp(document, {
+      clientX: target.x,
+      clientY: target.y,
+      buttons: 0,
+      pointerId: 14,
+    });
+    await waitFor(() =>
+      expect(
+        screen.queryByText("説明を表示しています"),
+      ).not.toBeInTheDocument(),
+    );
+  });
+
+  it("retargetBubble_dropOutsideRadiusKeepsExplanationBand", async () => {
+    const path = "/tmp/sidebar-bubbles/retarget-explain-miss.json";
+    await mountApp(
+      { path, contents: smokeScheduleJsonWithExistingBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady();
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await runMcpTool("explain_overlay", {
+      translucent: true,
+      summary: "半径外では消えない",
+    });
+    await waitFor(() =>
+      expect(screen.getByText("説明を表示しています")).toBeInTheDocument(),
+    );
+    const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
+    fireEvent.click(bubble);
+    await waitFor(() =>
+      expect(document.querySelector(".sidebar-bubble-retarget-handle")).not.toBeNull(),
+    );
+    const handle = document.querySelector(".sidebar-bubble-retarget-handle");
+    if (!(handle instanceof HTMLElement)) throw new Error("retarget handle missing");
+    const start = retargetHandleClientCenter();
+    fireEvent.pointerDown(handle, {
+      clientX: start.x,
+      clientY: start.y,
+      button: 0,
+      pointerId: 15,
+    });
+    fireEvent.pointerMove(document, {
+      clientX: 4,
+      clientY: 4,
+      buttons: 1,
+      pointerId: 15,
+    });
+    fireEvent.pointerUp(document, {
+      clientX: 4,
+      clientY: 4,
+      buttons: 0,
+      pointerId: 15,
+    });
+    expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
+  });
 });
