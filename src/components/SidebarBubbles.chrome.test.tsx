@@ -4,20 +4,115 @@ import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { SidebarBubbles } from "./SidebarBubbles";
 import { TimelineExplanationBalloons } from "./TimelineExplanationBalloons";
+import { shouldCaptureNodeForMcp } from "../model/captureMainForMcp";
 import { buildExplanationOverlayGeometry } from "../model/explainOverlayLayout";
 import { parseDate } from "../model/dates";
-import type { SpeechBubble, VisibleRow } from "../model/types";
+import {
+  bubbleRetargetSnapRadius,
+  layoutSidebarBubblePaint,
+} from "../model/bubbleLayout";
+import { categoryCollapseKey, computeVisibleRows } from "../model/rows";
+import type { StickyLayout } from "../model/stickyRows";
+import type {
+  Category,
+  ScheduleFilters,
+  SpeechBubble,
+  Task,
+  VisibleRow,
+} from "../model/types";
 
 const TASK_A = "e1000001-0000-4000-8000-000000000001";
+const TASK_B = "e1000001-0000-4000-8000-000000000002";
+const TASK_C = "e1000001-0000-4000-8000-000000000003";
 const BUBBLE_A = "a1000001-0000-4000-8000-000000000001";
+const CAT_COLLAPSED = "c1000001-0000-4000-8000-000000000001";
+const GRP_COLLAPSED = "c1000001-0000-4000-8000-000000000011";
 
-const rows: VisibleRow[] = [
-  {
+const chromeScheduleFilters: ScheduleFilters = {
+  assignee: "all",
+  status: "all",
+  confidence: "all",
+  overdue: "all",
+  relation: "all",
+  milestone: "all",
+  tags: [],
+  search: "",
+  noteSearch: "",
+};
+
+function makeScheduleTask(id: string, name: string): Task {
+  return {
+    id,
+    name,
+    start: "2026-04-01",
+    end: "2026-04-02",
+    assigneeIds: [],
+    status: "not-started",
+    progress: 0,
+    confidence: "committed",
+    predecessors: [],
+    milestoneId: null,
+  };
+}
+
+function visibleRowsWithCollapsedMiddleCategory(): VisibleRow[] {
+  const categories: Category[] = [
+    {
+      id: "cat-top",
+      name: "上",
+      groups: [
+        {
+          id: "grp-top",
+          name: "グループ",
+          tasks: [makeScheduleTask(TASK_A, "A")],
+        },
+      ],
+    },
+    {
+      id: CAT_COLLAPSED,
+      name: "畳む",
+      groups: [
+        {
+          id: GRP_COLLAPSED,
+          name: "グループ",
+          tasks: [makeScheduleTask(TASK_B, "B")],
+        },
+      ],
+    },
+    {
+      id: "cat-bottom",
+      name: "下",
+      groups: [
+        {
+          id: "grp-bottom",
+          name: "グループ",
+          tasks: [makeScheduleTask(TASK_C, "C")],
+        },
+      ],
+    },
+  ];
+  return computeVisibleRows(
+    categories,
+    chromeScheduleFilters,
+    new Set([categoryCollapseKey(CAT_COLLAPSED)]),
+    "2026-04-01",
+    null,
+  );
+}
+
+function taskIdsInVisibleRows(rows: readonly VisibleRow[]): string[] {
+  return rows
+    .filter((row): row is Extract<VisibleRow, { type: "task" }> => row.type === "task")
+    .map((row) => row.task.id);
+}
+
+function makeTaskRow(id: string, y: number, name = "作業"): VisibleRow {
+  return {
     type: "task",
-    y: 0,
+    y,
     task: {
-      id: TASK_A,
-      name: "作業",
+      id,
+      name,
       start: "2026-04-01",
       end: "2026-04-02",
       assigneeIds: [],
@@ -27,8 +122,10 @@ const rows: VisibleRow[] = [
       predecessors: [],
       milestoneId: null,
     },
-  },
-];
+  };
+}
+
+const rows: VisibleRow[] = [makeTaskRow(TASK_A, 0)];
 
 const styledBubble: SpeechBubble = {
   id: BUBBLE_A,
@@ -75,27 +172,51 @@ function buildBubbleExplanationGeometry(bubbles: SpeechBubble[]) {
   });
 }
 
+type RenderBubblesOptions = {
+  rows?: readonly VisibleRow[];
+  collapsedBubbleIds?: ReadonlySet<string>;
+  extra?: ReactNode;
+  uiScale?: number;
+  bubblesHidden?: boolean;
+  sticky?: StickyLayout;
+  linkMode?: boolean;
+  onCommitBubbleRetarget?: (
+    bubbleId: string,
+    rowId: string,
+    dx: number,
+    dy: number,
+  ) => void;
+};
+
 function renderBubbles(
   bubbles: SpeechBubble[],
-  collapsedBubbleIds?: ReadonlySet<string>,
-  extra?: ReactNode,
-  uiScale = 1,
-  bubblesHidden = false,
+  options: RenderBubblesOptions = {},
 ) {
+  const {
+    rows: renderRows = rows,
+    collapsedBubbleIds,
+    extra,
+    uiScale = 1,
+    bubblesHidden = false,
+    sticky = { hiddenIndexes: [], draws: [], clipTop: 0 },
+    linkMode = false,
+    onCommitBubbleRetarget = () => undefined,
+  } = options;
   return render(
     <>
       <SidebarBubbles
         bubbles={bubbles}
-        rows={rows}
+        rows={renderRows}
         scrollY={0}
         viewportHeight={200}
         rowHeight={24}
-        sticky={{ hiddenIndexes: [], draws: [], clipTop: 0 }}
+        sticky={sticky}
         sidebarWidth={200}
         uiScale={uiScale}
         canEditDocument
         onCommitBubbleText={() => undefined}
         onCommitBubbleMove={() => undefined}
+        onCommitBubbleRetarget={onCommitBubbleRetarget}
         onCommitBubbleWidth={() => undefined}
         onDeleteBubble={() => undefined}
         onBubbleContextMenu={() => undefined}
@@ -105,23 +226,75 @@ function renderBubbles(
         collapsedBubbleIds={collapsedBubbleIds}
         onToggleSpeechBubbleCollapsed={() => undefined}
         bubblesHidden={bubblesHidden}
+        linkMode={linkMode}
       />
       {extra}
     </>,
   );
 }
 
+function retargetHandleOverlayCenter(): { x: number; y: number } {
+  const handle = document.querySelector(".sidebar-bubble-retarget-handle");
+  const overlay = document.querySelector(".sidebar-bubbles-overlay");
+  if (!(handle instanceof HTMLElement) || !(overlay instanceof HTMLElement)) {
+    throw new Error("retarget handle missing");
+  }
+  const overlayRect = overlay.getBoundingClientRect();
+  const left = Number.parseFloat(handle.style.left);
+  const top = Number.parseFloat(handle.style.top);
+  const width = Number.parseFloat(handle.style.width);
+  const height = Number.parseFloat(handle.style.height);
+  return {
+    x: overlayRect.left + left + width / 2,
+    y: overlayRect.top + top + height / 2,
+  };
+}
+
+function retargetCandidateOverlayCenter(rowId: string): { x: number; y: number } {
+  const node = document.querySelector(
+    `.sidebar-bubble-retarget-candidate[data-retarget-row-id="${rowId}"]`,
+  );
+  const overlay = document.querySelector(".sidebar-bubbles-overlay");
+  if (!(node instanceof HTMLElement) || !(overlay instanceof HTMLElement)) {
+    throw new Error(`retarget candidate missing: ${rowId}`);
+  }
+  const overlayRect = overlay.getBoundingClientRect();
+  const left = Number.parseFloat(node.style.left);
+  const top = Number.parseFloat(node.style.top);
+  const width = Number.parseFloat(node.style.width);
+  const height = Number.parseFloat(node.style.height);
+  return {
+    x: overlayRect.left + left + width / 2,
+    y: overlayRect.top + top + height / 2,
+  };
+}
+
+async function beginRetargetDrag(pointerId = 7) {
+  const start = retargetHandleOverlayCenter();
+  const handle = document.querySelector(".sidebar-bubble-retarget-handle");
+  if (!(handle instanceof HTMLElement)) throw new Error("retarget handle missing");
+  fireEvent.pointerDown(handle, {
+    clientX: start.x,
+    clientY: start.y,
+    button: 0,
+    pointerId,
+  });
+  await waitFor(() =>
+    expect(document.querySelector(".sidebar-bubble-retarget-candidate")).not.toBeNull(),
+  );
+}
+
 describe("SidebarBubbles chrome", () => {
   it("speechBubbleChrome_appliesFillAndTextColor", () => {
     const geo = buildBubbleExplanationGeometry([styledBubble]);
-    renderBubbles(
-      [styledBubble],
-      undefined,
-      <TimelineExplanationBalloons
-        balloons={geo.bodyBalloons}
-        bubbleFrames={geo.bodyBubbleFrames}
-      />,
-    );
+    renderBubbles([styledBubble], {
+      extra: (
+        <TimelineExplanationBalloons
+          balloons={geo.bodyBalloons}
+          bubbleFrames={geo.bodyBubbleFrames}
+        />
+      ),
+    });
     const shell = document.querySelector(".sidebar-bubble") as HTMLElement;
     const body = document.querySelector(".sidebar-bubble-body") as HTMLElement;
     const mark = document.querySelector(
@@ -151,19 +324,16 @@ describe("SidebarBubbles chrome", () => {
   });
 
   it("speechBubbleChrome_drawsNothingWhenBubblesHidden", () => {
-    renderBubbles([styledBubble], undefined, undefined, 1, true);
+    renderBubbles([styledBubble], { bubblesHidden: true });
     expect(document.querySelector(".sidebar-bubble")).toBeNull();
     expect(document.querySelector(".sidebar-bubbles-tails")).toBeNull();
   });
 
   it("speechBubbleChrome_showsSavedCollapseAfterBubblesShownAgain", () => {
-    const { rerender } = renderBubbles(
-      [styledBubble],
-      new Set([BUBBLE_A]),
-      undefined,
-      1,
-      true,
-    );
+    const { rerender } = renderBubbles([styledBubble], {
+      collapsedBubbleIds: new Set([BUBBLE_A]),
+      bubblesHidden: true,
+    });
     expect(document.querySelector(".sidebar-bubble-collapsed-marker")).toBeNull();
     rerender(
       <>
@@ -179,6 +349,7 @@ describe("SidebarBubbles chrome", () => {
           canEditDocument
           onCommitBubbleText={() => undefined}
           onCommitBubbleMove={() => undefined}
+          onCommitBubbleRetarget={() => undefined}
           onCommitBubbleWidth={() => undefined}
           onDeleteBubble={() => undefined}
           onBubbleContextMenu={() => undefined}
@@ -197,7 +368,7 @@ describe("SidebarBubbles chrome", () => {
   });
 
   it("speechBubbleChrome_collapsedMarkerUsesFillAndTextColor", () => {
-    renderBubbles([styledBubble], new Set([BUBBLE_A]));
+    renderBubbles([styledBubble], { collapsedBubbleIds: new Set([BUBBLE_A]) });
     const marker = document.querySelector(
       ".sidebar-bubble-collapsed-marker",
     ) as HTMLElement;
@@ -227,14 +398,14 @@ describe("SidebarBubbles chrome", () => {
       text: "説明中も太字",
     };
     const geo = buildBubbleExplanationGeometry([boldLarge]);
-    renderBubbles(
-      [boldLarge],
-      undefined,
-      <TimelineExplanationBalloons
-        balloons={geo.bodyBalloons}
-        bubbleFrames={geo.bodyBubbleFrames}
-      />,
-    );
+    renderBubbles([boldLarge], {
+      extra: (
+        <TimelineExplanationBalloons
+          balloons={geo.bodyBalloons}
+          bubbleFrames={geo.bodyBubbleFrames}
+        />
+      ),
+    });
     const body = document.querySelector(".sidebar-bubble-body") as HTMLElement;
     const mark = document.querySelector(
       "[data-explanation-bubble-mark]",
@@ -251,7 +422,7 @@ describe("SidebarBubbles chrome", () => {
       fontSize: "lg",
       text: "拡大",
     };
-    renderBubbles([large], undefined, undefined, 2, false);
+    renderBubbles([large], { uiScale: 2 });
     const body = document.querySelector(".sidebar-bubble-body") as HTMLElement;
     expect(body.style.fontSize).toBe("calc(32px)");
   });
@@ -277,17 +448,263 @@ describe("SidebarBubbles chrome", () => {
     expect(textarea.style.fontSize).toBe("calc(10px)");
   });
 
+  it("speechBubbleChrome_showsRetargetHandleWhenSelected", () => {
+    renderBubbles([styledBubble]);
+    expect(
+      document.querySelector(".sidebar-bubble-retarget-handle"),
+    ).not.toBeNull();
+  });
+
+  it("speechBubbleChrome_hidesHandleWhenBubblesHidden", () => {
+    renderBubbles([styledBubble], { bubblesHidden: true });
+    expect(document.querySelector(".sidebar-bubble-retarget-handle")).toBeNull();
+    expect(
+      document.querySelectorAll(".sidebar-bubble-retarget-candidate"),
+    ).toHaveLength(0);
+  });
+
+  it("speechBubbleChrome_handleScalesWithUiScale", () => {
+    renderBubbles([styledBubble], { uiScale: 2 });
+    const handle = document.querySelector(
+      ".sidebar-bubble-retarget-handle",
+    ) as HTMLElement;
+    expect(handle.style.width).toBe("20px");
+    expect(handle.style.height).toBe("20px");
+  });
+
+  it("speechBubbleChrome_showsRetargetHandleOnCollapsedMarker", () => {
+    renderBubbles([styledBubble], { collapsedBubbleIds: new Set([BUBBLE_A]) });
+    expect(
+      document.querySelector(".sidebar-bubble-retarget-handle"),
+    ).not.toBeNull();
+    expect(document.querySelector(".sidebar-bubble-body")).toBeNull();
+  });
+
+  it("speechBubbleChrome_retargetChromeOmittedFromMcpPng", () => {
+    renderBubbles([styledBubble]);
+    const handle = document.querySelector(".sidebar-bubble-retarget-handle");
+    expect(handle).not.toBeNull();
+    expect(shouldCaptureNodeForMcp(handle)).toBe(false);
+  });
+
   it("speechBubbleChrome_collapsedMarkerIgnoresBoldAndSize", () => {
     const boldLarge: SpeechBubble = {
       ...styledBubble,
       bold: true,
       fontSize: "lg",
     };
-    renderBubbles([boldLarge], new Set([BUBBLE_A]));
+    renderBubbles([boldLarge], { collapsedBubbleIds: new Set([BUBBLE_A]) });
     const marker = document.querySelector(
       ".sidebar-bubble-collapsed-marker",
     ) as HTMLElement;
     expect(marker.style.fontWeight).not.toBe("700");
     expect(marker.style.fontSize).not.toBe("calc(16px)");
+  });
+
+  it("speechBubbleChrome_retargetDrag_omitsCandidateForFilteredRow", async () => {
+    const visibleRows = [makeTaskRow(TASK_A, 0), makeTaskRow(TASK_C, 48)];
+    renderBubbles([styledBubble], { rows: visibleRows });
+    await beginRetargetDrag();
+    expect(
+      document.querySelector(
+        `.sidebar-bubble-retarget-candidate[data-retarget-row-id="${TASK_B}"]`,
+      ),
+    ).toBeNull();
+    expect(
+      document.querySelector(
+        `.sidebar-bubble-retarget-candidate[data-retarget-row-id="${TASK_C}"]`,
+      ),
+    ).not.toBeNull();
+  });
+
+  it("speechBubbleChrome_retargetDrag_omitsCandidateForCollapsedRow", async () => {
+    const visibleRows = visibleRowsWithCollapsedMiddleCategory();
+    const visibleTaskIds = taskIdsInVisibleRows(visibleRows);
+    expect(visibleTaskIds).toContain(TASK_A);
+    expect(visibleTaskIds).toContain(TASK_C);
+    expect(visibleTaskIds).not.toContain(TASK_B);
+    const visibleTaskRowId = visibleTaskIds.find((id) => id !== TASK_A)!;
+    renderBubbles([styledBubble], { rows: visibleRows });
+    await beginRetargetDrag();
+    expect(
+      document.querySelector(
+        `.sidebar-bubble-retarget-candidate[data-retarget-row-id="${TASK_B}"]`,
+      ),
+    ).toBeNull();
+    expect(
+      document.querySelector(
+        `.sidebar-bubble-retarget-candidate[data-retarget-row-id="${visibleTaskRowId}"]`,
+      ),
+    ).not.toBeNull();
+  });
+
+  it("speechBubbleChrome_retargetDrag_omitsCandidateForStickyHiddenRow", async () => {
+    const visibleRows = [
+      makeTaskRow(TASK_A, 0),
+      makeTaskRow(TASK_B, 48),
+      makeTaskRow(TASK_C, 96),
+    ];
+    renderBubbles([styledBubble], {
+      rows: visibleRows,
+      sticky: { hiddenIndexes: [1], draws: [], clipTop: 0 },
+    });
+    await beginRetargetDrag();
+    expect(
+      document.querySelector(
+        `.sidebar-bubble-retarget-candidate[data-retarget-row-id="${TASK_B}"]`,
+      ),
+    ).toBeNull();
+    expect(
+      document.querySelector(
+        `.sidebar-bubble-retarget-candidate[data-retarget-row-id="${TASK_C}"]`,
+      ),
+    ).not.toBeNull();
+  });
+
+  it("speechBubbleChrome_retargetDrag_placesCandidateAtEastEdgeMidpoint", async () => {
+    const rowViewportTop = 48;
+    const rowHeight = 24;
+    const candidateSize = 8;
+    const eastEdgeMidpointX = 0;
+    const eastEdgeMidpointY = rowViewportTop + rowHeight / 2;
+    const visibleRows = [
+      makeTaskRow(TASK_A, 0),
+      makeTaskRow(TASK_C, rowViewportTop),
+    ];
+    renderBubbles([styledBubble], { rows: visibleRows });
+    await beginRetargetDrag();
+    const candidate = document.querySelector(
+      `.sidebar-bubble-retarget-candidate[data-retarget-row-id="${TASK_C}"]`,
+    ) as HTMLElement;
+    expect(candidate).not.toBeNull();
+    expect(Number.parseFloat(candidate.style.left)).toBe(
+      eastEdgeMidpointX - candidateSize / 2,
+    );
+    expect(Number.parseFloat(candidate.style.top)).toBe(
+      eastEdgeMidpointY - candidateSize / 2,
+    );
+    expect(candidate.style.width).toBe("8px");
+    expect(candidate.style.height).toBe("8px");
+    const center = retargetCandidateOverlayCenter(TASK_C);
+    expect(center.x).toBeCloseTo(eastEdgeMidpointX, 5);
+    expect(center.y).toBeCloseTo(eastEdgeMidpointY, 5);
+  });
+
+  it("speechBubbleChrome_retargetScalesHandleCandidateAndSnapRadiusAtUiScale2", async () => {
+    const onCommitBubbleRetarget = vi.fn();
+    const visibleRows = [makeTaskRow(TASK_A, 0), makeTaskRow(TASK_C, 48)];
+    renderBubbles([styledBubble], {
+      rows: visibleRows,
+      uiScale: 2,
+      onCommitBubbleRetarget,
+    });
+    const handle = document.querySelector(
+      ".sidebar-bubble-retarget-handle",
+    ) as HTMLElement;
+    expect(handle.style.width).toBe("20px");
+    expect(handle.style.height).toBe("20px");
+    await beginRetargetDrag(11);
+    const candidate = document.querySelector(
+      `.sidebar-bubble-retarget-candidate[data-retarget-row-id="${TASK_C}"]`,
+    ) as HTMLElement;
+    expect(candidate.style.width).toBe("16px");
+    expect(candidate.style.height).toBe("16px");
+    const target = retargetCandidateOverlayCenter(TASK_C);
+    const radius = bubbleRetargetSnapRadius(2);
+    expect(radius).toBe(24);
+    fireEvent.pointerMove(document, {
+      clientX: target.x + radius - 1,
+      clientY: target.y,
+      buttons: 1,
+      pointerId: 11,
+    });
+    expect(candidate.classList.contains("active")).toBe(true);
+    fireEvent.pointerUp(document, {
+      clientX: target.x + radius - 1,
+      clientY: target.y,
+      buttons: 0,
+      pointerId: 11,
+    });
+    expect(onCommitBubbleRetarget).toHaveBeenCalledTimes(1);
+
+    onCommitBubbleRetarget.mockClear();
+    await beginRetargetDrag(12);
+    const outsideClientX = target.x + radius + 8;
+    fireEvent.pointerMove(document, {
+      clientX: outsideClientX,
+      clientY: target.y,
+      buttons: 1,
+      pointerId: 12,
+    });
+    await waitFor(() => {
+      const outsideCandidate = document.querySelector(
+        `.sidebar-bubble-retarget-candidate[data-retarget-row-id="${TASK_C}"]`,
+      );
+      expect(outsideCandidate?.classList.contains("active")).toBe(false);
+    });
+    fireEvent.pointerUp(document, {
+      clientX: outsideClientX,
+      clientY: target.y,
+      buttons: 0,
+      pointerId: 12,
+    });
+    expect(onCommitBubbleRetarget).not.toHaveBeenCalled();
+  });
+
+  it("speechBubbleChrome_retargetCandidatesOmittedFromMcpPngDuringDrag", async () => {
+    const visibleRows = [makeTaskRow(TASK_A, 0), makeTaskRow(TASK_C, 48)];
+    renderBubbles([styledBubble], { rows: visibleRows });
+    const handle = document.querySelector(".sidebar-bubble-retarget-handle");
+    expect(handle).not.toBeNull();
+    expect(shouldCaptureNodeForMcp(handle)).toBe(false);
+    await beginRetargetDrag(13);
+    const candidates = document.querySelectorAll(
+      ".sidebar-bubble-retarget-candidate",
+    );
+    expect(candidates.length).toBeGreaterThan(0);
+    for (const candidate of candidates) {
+      expect(shouldCaptureNodeForMcp(candidate)).toBe(false);
+    }
+  });
+
+  it("speechBubbleChrome_collapsedRetargetHandleAlignsWithAttachPoint", () => {
+    renderBubbles([styledBubble], { collapsedBubbleIds: new Set([BUBBLE_A]) });
+    const layout = layoutSidebarBubblePaint({
+      bubble: styledBubble,
+      rows,
+      scrollY: 0,
+      viewportHeight: 200,
+      rowHeight: 24,
+      hiddenIndexes: [],
+      stickyDraws: [],
+      sidebarWidth: 200,
+      scale: 1,
+      measuredHeight: 32,
+    });
+    expect(layout).not.toBeNull();
+    const handle = document.querySelector(
+      ".sidebar-bubble-retarget-handle",
+    ) as HTMLElement;
+    expect(
+      Number.parseFloat(handle.style.left) + Number.parseFloat(handle.style.width) / 2,
+    ).toBeCloseTo(layout!.anchorPoint.x, 5);
+    expect(
+      Number.parseFloat(handle.style.top) + Number.parseFloat(handle.style.height) / 2,
+    ).toBeCloseTo(layout!.anchorPoint.y, 5);
+  });
+
+  it("speechBubbleChrome_hidesRetargetHandleWhileEditingText", async () => {
+    renderBubbles([styledBubble]);
+    expect(document.querySelector(".sidebar-bubble-retarget-handle")).not.toBeNull();
+    fireEvent.doubleClick(screen.getByText("色付き"));
+    await waitFor(() => {
+      expect(document.querySelector(".sidebar-bubble-textarea")).not.toBeNull();
+    });
+    expect(document.querySelector(".sidebar-bubble-retarget-handle")).toBeNull();
+  });
+
+  it("speechBubbleChrome_hidesRetargetHandleInLinkMode", () => {
+    renderBubbles([styledBubble], { linkMode: true });
+    expect(document.querySelector(".sidebar-bubble-retarget-handle")).toBeNull();
   });
 });

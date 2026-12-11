@@ -55,6 +55,7 @@ describe("SidebarBubbles discardInProgress", () => {
         canEditDocument
         onCommitBubbleText={onCommitBubbleText}
         onCommitBubbleMove={() => undefined}
+        onCommitBubbleRetarget={() => undefined}
         onCommitBubbleWidth={() => undefined}
         onDeleteBubble={() => undefined}
         onBubbleContextMenu={() => undefined}
