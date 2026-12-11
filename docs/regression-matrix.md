@@ -172,7 +172,7 @@
 | MX-O-148 | UI | 吹き出しの地の色 | 自動済み | 自動:src/components/speechBubbleContextMenu.test.tsx#speechBubbleMenu_offersFillAndTextColorInputs。自動:src/components/speechBubbleContextMenu.test.tsx#speechBubbleMenu_commitsFillOnBubble。自動:src/components/speechBubbleContextMenu.test.tsx#speechBubbleMenu_colorInputFiresChangeInDom |
 | MX-O-149 | UI | 吹き出しの文字色 | 自動済み | 自動:src/components/speechBubbleContextMenu.test.tsx#speechBubbleMenu_offersFillAndTextColorInputs。自動:src/components/speechBubbleContextMenu.test.tsx#speechBubbleMenu_commitsTextColorOnBubble |
 | MX-O-150 | UI | 吹き出しの地の色を既定に戻す | 自動済み | 自動:src/components/speechBubbleContextMenu.test.tsx#speechBubbleMenu_resetToDefaultRemovesFillKey。自動:src/model/speechBubbleStyle.test.ts#replaceSpeechBubble_canClearFillWithNull |
-| MX-O-151 | UI | 吹き出しの文字色を既定に戻す | 自動済み | 自動:src/model/speechBubbleStyle.test.ts#replaceSpeechBubble_canClearTextColorWithNull |
+| MX-O-151 | UI | 吹き出しの文字色を既定に戻す | 自動済み | 自動:src/components/speechBubbleContextMenu.test.tsx#speechBubbleMenu_resetToDefaultRemovesTextColorKey |
 | MX-O-144 | UI | 吹き出しを編集 | 自動済み | 自動:src/hooks/appKeyboard.test.ts#edits a selected bubble with F2 and Enter instead of the task。自動:src/model/commandPalette.test.ts#disables speech bubble add in link mode and enables edit when a bubble is selected |
 | MX-O-145 | UI | 前の吹き出し | 自動済み | 自動:src/hooks/appKeyboard.test.ts#steps speech bubbles with Ctrl+Alt+arrow keys。自動:src/model/bubbles.test.ts#stops at the ends when stepping selection |
 | MX-O-146 | UI | 次の吹き出し | 自動済み | 自動:src/model/shortcuts.test.ts#steps speech bubbles with Ctrl+Alt+Up and Down |
