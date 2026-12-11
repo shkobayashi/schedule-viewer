@@ -16,7 +16,10 @@ import {
   sidebarBubbleDisplayBox,
   visibleRowId,
 } from "../model/bubbleLayout";
-import { speechBubbleChromeStyle } from "../model/bubbles";
+import {
+  speechBubbleChromeStyle,
+  speechBubbleTextTypography,
+} from "../model/bubbles";
 import type { StickyLayout } from "../model/stickyRows";
 import type { ScheduleId, SpeechBubble, VisibleRow } from "../model/types";
 
@@ -722,8 +725,13 @@ export function SidebarBubbles({
           );
         }
         const chrome = speechBubbleChromeStyle(bubble);
-        const shellStyle =
-          chrome.color != null ? { color: chrome.color } : undefined;
+        const textTypography = speechBubbleTextTypography(bubble, uiScale);
+        const shellStyle = {
+          ...(chrome.color != null ? { color: chrome.color } : {}),
+          fontSize: textTypography.fontSize,
+          fontWeight: textTypography.fontWeight,
+          lineHeight: textTypography.lineHeight,
+        };
         const bodyFillStyle =
           chrome.backgroundColor != null
             ? { backgroundColor: chrome.backgroundColor }
@@ -786,6 +794,11 @@ export function SidebarBubbles({
                 uiScale={uiScale}
                 width={layout.box.width}
                 style={bodyFillStyle}
+                textStyle={{
+                  fontSize: textTypography.fontSize,
+                  fontWeight: textTypography.fontWeight,
+                  lineHeight: textTypography.lineHeight,
+                }}
                 onMeasure={(height) => remeasureBubble(bubble.id, height)}
                 onPointerDown={(event) => beginMove(bubble, event)}
               />
@@ -826,6 +839,7 @@ function BubbleBody({
   uiScale,
   width,
   style,
+  textStyle,
   onMeasure,
   onPointerDown,
 }: {
@@ -833,6 +847,7 @@ function BubbleBody({
   uiScale: number;
   width: number;
   style?: CSSProperties;
+  textStyle?: CSSProperties;
   onMeasure: (height: number) => void;
   onPointerDown: (event: ReactPointerEvent<HTMLDivElement>) => void;
 }) {
@@ -841,13 +856,13 @@ function BubbleBody({
     const el = ref.current;
     if (el == null) return;
     onMeasure(el.offsetHeight);
-  }, [onMeasure, text, uiScale, width]);
+  }, [onMeasure, text, uiScale, width, textStyle]);
 
   return (
     <div
       ref={ref}
       className="sidebar-bubble-body"
-      style={style}
+      style={{ ...textStyle, ...style }}
       aria-hidden
       onPointerDown={onPointerDown}
     >

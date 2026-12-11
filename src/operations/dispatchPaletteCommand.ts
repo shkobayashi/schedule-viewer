@@ -54,6 +54,10 @@ export type PaletteCommandDispatchHandlers = FileMenuDispatchHandlers &
     onCreateSpeechBubbleForRow: (rowId: string) => void;
     onEditSpeechBubble: () => void;
     onDeleteSpeechBubble: () => void;
+    onToggleSpeechBubbleBold: () => void;
+    onSetSpeechBubbleFontSizeSm: () => void;
+    onSetSpeechBubbleFontSizeMd: () => void;
+    onSetSpeechBubbleFontSizeLg: () => void;
     onSelectPreviousSpeechBubble: () => void;
     onSelectNextSpeechBubble: () => void;
     speechBubbleAddRowId: string | null;
@@ -259,6 +263,18 @@ export function dispatchPaletteCommandId(
       break;
     case "deleteSpeechBubble":
       handlers.onDeleteSpeechBubble();
+      break;
+    case "toggleSpeechBubbleBold":
+      handlers.onToggleSpeechBubbleBold();
+      break;
+    case "setSpeechBubbleFontSizeSm":
+      handlers.onSetSpeechBubbleFontSizeSm();
+      break;
+    case "setSpeechBubbleFontSizeMd":
+      handlers.onSetSpeechBubbleFontSizeMd();
+      break;
+    case "setSpeechBubbleFontSizeLg":
+      handlers.onSetSpeechBubbleFontSizeLg();
       break;
     case "selectPreviousSpeechBubble":
       handlers.onSelectPreviousSpeechBubble();

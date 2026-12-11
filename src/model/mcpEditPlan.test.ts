@@ -1481,6 +1481,47 @@ describe("edit_plan bubble ops", () => {
     expect(result.document.bubbles?.[0]?.fill).toBeUndefined();
   });
 
+  it("updateBubble_acceptsBoldAndFontSize", () => {
+    const doc = docWithTaskBubble("x");
+    const bubbleId = doc.bubbles![0]!.id;
+    const result = applyMcpEditPlanOps(
+      doc,
+      [{ type: "updateBubble", bubbleId, bold: true, fontSize: "lg" }],
+      visibleRows,
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.document.bubbles?.[0]?.bold).toBe(true);
+    expect(result.document.bubbles?.[0]?.fontSize).toBe("lg");
+  });
+
+  it("updateBubble_rejectsInvalidFontSize", () => {
+    const doc = docWithTaskBubble("x");
+    const bubbleId = doc.bubbles![0]!.id;
+    const before = structuredClone(doc);
+    const parsed = parseMcpEditPlanOps({
+      ops: [{ type: "updateBubble", bubbleId, fontSize: "xl" }],
+    });
+    expect(parsed.ok).toBe(false);
+    expect(doc).toEqual(before);
+  });
+
+  it("updateBubble_nullRemovesBoldAndFontSize", () => {
+    const doc = docWithTaskBubble("x");
+    const bubbleId = doc.bubbles![0]!.id;
+    doc.bubbles![0]!.bold = true;
+    doc.bubbles![0]!.fontSize = "sm";
+    const result = applyMcpEditPlanOps(
+      doc,
+      [{ type: "updateBubble", bubbleId, bold: null, fontSize: null }],
+      visibleRows,
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.document.bubbles?.[0]?.bold).toBeUndefined();
+    expect(result.document.bubbles?.[0]?.fontSize).toBeUndefined();
+  });
+
   it("add then update in one call is one undo step", () => {
     const fixedBubbleId = "b2000001-0000-4000-8000-000000000001";
     const idSpy = vi

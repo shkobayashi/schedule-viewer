@@ -44,6 +44,7 @@ import {
   collectScheduleEntityIds,
   moveSpeechBubbleToEnd,
   parseSpeechBubbleColor,
+  parseSpeechBubbleFontSize,
   removeBubblesForDeletedRows,
   removeSpeechBubble,
   replaceSpeechBubble,
@@ -104,6 +105,43 @@ function parseFiniteDxDy(
     };
   }
   return { ok: true, value };
+}
+
+function parseMcpBubbleBoldField(
+  value: unknown,
+): { ok: true; value: true | null | undefined } | { ok: false; message: string } {
+  if (value === undefined) {
+    return { ok: true, value: undefined };
+  }
+  if (value === null || value === false) {
+    return { ok: true, value: null };
+  }
+  if (value === true) {
+    return { ok: true, value: true };
+  }
+  return { ok: false, message: "bold は true または null にしてください。" };
+}
+
+function parseMcpBubbleFontSizeField(
+  value: unknown,
+): {
+  ok: true;
+  value: SpeechBubblePatch["fontSize"];
+} | { ok: false; message: string } {
+  if (value === undefined) {
+    return { ok: true, value: undefined };
+  }
+  if (value === null || value === "md") {
+    return { ok: true, value: null };
+  }
+  const parsed = parseSpeechBubbleFontSize(value);
+  if (parsed == null) {
+    return {
+      ok: false,
+      message: 'fontSize は "sm"、"lg"、null、または "md" にしてください。',
+    };
+  }
+  return { ok: true, value: parsed };
 }
 
 function parseMcpBubbleColorField(
@@ -515,6 +553,8 @@ export type McpEditPlanAddBubbleOp = {
   width: number;
   fill?: string;
   textColor?: string;
+  bold?: true;
+  fontSize?: SpeechBubble["fontSize"];
 };
 
 export type McpEditPlanUpdateBubbleOp = {
@@ -526,6 +566,8 @@ export type McpEditPlanUpdateBubbleOp = {
   width?: number;
   fill?: string | null;
   textColor?: string | null;
+  bold?: true | null;
+  fontSize?: SpeechBubble["fontSize"] | "md" | null;
 };
 
 export type McpEditPlanDeleteBubbleOp = {
@@ -760,6 +802,8 @@ export function tryMcpAddBubble(
     ...(op.textColor !== undefined
       ? { textColor: parseSpeechBubbleColor(op.textColor)! }
       : {}),
+    ...(op.bold === true ? { bold: true as const } : {}),
+    ...(op.fontSize !== undefined ? { fontSize: op.fontSize } : {}),
   };
   const list = speechBubblesOrEmpty(document.bubbles);
   return {
@@ -811,6 +855,23 @@ export function tryMcpUpdateBubble(
         };
       }
       patch.textColor = normalized;
+    }
+  }
+  if (op.bold !== undefined) {
+    patch.bold = op.bold === true ? true : null;
+  }
+  if (op.fontSize !== undefined) {
+    if (op.fontSize === null || op.fontSize === "md") {
+      patch.fontSize = null;
+    } else {
+      const parsed = parseSpeechBubbleFontSize(op.fontSize);
+      if (parsed == null) {
+        return {
+          ok: false,
+          message: 'fontSize は "sm" または "lg" にしてください。',
+        };
+      }
+      patch.fontSize = parsed;
     }
   }
   let next = replaceSpeechBubble(list, op.bubbleId, patch);
@@ -1079,6 +1140,10 @@ export function parseMcpEditPlanOps(
       if (!fill.ok) return fill;
       const textColor = parseMcpBubbleColorField(op.textColor, "textColor");
       if (!textColor.ok) return textColor;
+      const bold = parseMcpBubbleBoldField(op.bold);
+      if (!bold.ok) return bold;
+      const fontSize = parseMcpBubbleFontSizeField(op.fontSize);
+      if (!fontSize.ok) return fontSize;
       const addBubble: McpEditPlanAddBubbleOp = {
         type: "addBubble",
         target: target.target,
@@ -1090,6 +1155,10 @@ export function parseMcpEditPlanOps(
       };
       if (fill.value != null) addBubble.fill = fill.value;
       if (textColor.value != null) addBubble.textColor = textColor.value;
+      if (bold.value === true) addBubble.bold = true;
+      if (fontSize.value != null && fontSize.value !== "md") {
+        addBubble.fontSize = fontSize.value;
+      }
       ops.push(addBubble);
     } else if (type === "updateBubble") {
       if (typeof op.bubbleId !== "string") {
@@ -1101,7 +1170,18 @@ export function parseMcpEditPlanOps(
       const hasWidth = op.width !== undefined;
       const hasFill = Object.prototype.hasOwnProperty.call(op, "fill");
       const hasTextColor = Object.prototype.hasOwnProperty.call(op, "textColor");
-      if (!hasText && !hasDx && !hasDy && !hasWidth && !hasFill && !hasTextColor) {
+      const hasBold = Object.prototype.hasOwnProperty.call(op, "bold");
+      const hasFontSize = Object.prototype.hasOwnProperty.call(op, "fontSize");
+      if (
+        !hasText &&
+        !hasDx &&
+        !hasDy &&
+        !hasWidth &&
+        !hasFill &&
+        !hasTextColor &&
+        !hasBold &&
+        !hasFontSize
+      ) {
         return { ok: false, message: "変える項目がありません。" };
       }
       if (hasText) {
@@ -1137,6 +1217,23 @@ export function parseMcpEditPlanOps(
         if (!textColor.ok) return textColor;
         textColorValue = textColor.value;
       }
+      let boldValue: true | null | undefined;
+      if (hasBold) {
+        const bold = parseMcpBubbleBoldField(op.bold);
+        if (!bold.ok) return bold;
+        boldValue = bold.value === true ? true : bold.value === null ? null : undefined;
+      }
+      let fontSizeValue: McpEditPlanUpdateBubbleOp["fontSize"];
+      if (hasFontSize) {
+        const fontSize = parseMcpBubbleFontSizeField(op.fontSize);
+        if (!fontSize.ok) return fontSize;
+        fontSizeValue =
+          fontSize.value === undefined
+            ? undefined
+            : fontSize.value === null || fontSize.value === "md"
+              ? null
+              : fontSize.value;
+      }
       const parsed: McpEditPlanUpdateBubbleOp = {
         type: "updateBubble",
         bubbleId: op.bubbleId,
@@ -1147,6 +1244,8 @@ export function parseMcpEditPlanOps(
       if (hasWidth) parsed.width = op.width as number;
       if (hasFill) parsed.fill = fillValue ?? null;
       if (hasTextColor) parsed.textColor = textColorValue ?? null;
+      if (hasBold) parsed.bold = boldValue === true ? true : boldValue === null ? null : undefined;
+      if (hasFontSize) parsed.fontSize = fontSizeValue;
       ops.push(parsed);
     } else if (type === "deleteBubble") {
       if (typeof op.bubbleId !== "string") {

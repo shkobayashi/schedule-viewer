@@ -42,10 +42,20 @@ function snapshot(bubbles?: SpeechBubble[]): DocumentSnapshot {
 function commitSpeechBubbleStyleInSnapshot(
   doc: DocumentSnapshot,
   bubbleId: string,
-  patch: { fill?: string | null; textColor?: string | null },
+  patch: {
+    fill?: string | null;
+    textColor?: string | null;
+    bold?: true | false | null;
+    fontSize?: import("../model/bubbles").SpeechBubbleFontSizePatch;
+  },
 ): DocumentSnapshot {
   const list = doc.bubbles ?? [];
-  const normalized: { fill?: string | null; textColor?: string | null } = {};
+  const normalized: {
+    fill?: string | null;
+    textColor?: string | null;
+    bold?: true | false | null;
+    fontSize?: import("../model/bubbles").SpeechBubbleFontSizePatch;
+  } = {};
   if ("fill" in patch) {
     if (patch.fill === null) normalized.fill = null;
     else {
@@ -61,6 +71,12 @@ function commitSpeechBubbleStyleInSnapshot(
       if (color == null) return doc;
       normalized.textColor = color;
     }
+  }
+  if ("bold" in patch) {
+    normalized.bold = patch.bold === true ? true : patch.bold === null ? null : false;
+  }
+  if ("fontSize" in patch) {
+    normalized.fontSize = patch.fontSize;
   }
   const next = replaceSpeechBubble(list, bubbleId, normalized);
   if (next == null) return doc;
@@ -300,7 +316,7 @@ describe("speechBubbleMenu", () => {
     ).toBe(false);
   });
 
-  it("speechBubbleMenu_hidesStyleWhileTextEditing", () => {
+  it("speechBubbleMenu_hidesBoldAndSizeWhileTextEditing", () => {
     const items = bubbleMenuItems(baseBubble, true);
     expect(
       items.some((item) => item.id === OPERATION_ID.speechBubbleFillColor),
@@ -309,8 +325,68 @@ describe("speechBubbleMenu", () => {
       items.some((item) => item.id === OPERATION_ID.speechBubbleTextColor),
     ).toBe(false);
     expect(
+      items.some((item) => item.id === OPERATION_ID.speechBubbleBold),
+    ).toBe(false);
+    expect(
+      items.some((item) => item.id === OPERATION_ID.speechBubbleFontSizeSm),
+    ).toBe(false);
+    expect(
       items.some((item) => item.id === OPERATION_ID.deleteSpeechBubble),
     ).toBe(true);
+  });
+
+  it("speechBubbleMenu_togglesBoldViaMenu", () => {
+    const commitSpeechBubbleStyle = vi.fn();
+    const items = bubbleMenuItems(baseBubble, false, {
+      ...speechBubbleHandlers(),
+      commitSpeechBubbleStyle,
+    });
+    selectMenuItem(items, OPERATION_ID.speechBubbleBold);
+    expect(commitSpeechBubbleStyle).toHaveBeenCalledWith(BUBBLE_ID, {
+      bold: true,
+    });
+    const boldBubble = { ...baseBubble, bold: true as const };
+    const itemsOn = bubbleMenuItems(boldBubble, false, {
+      ...speechBubbleHandlers(),
+      commitSpeechBubbleStyle,
+    });
+    selectMenuItem(itemsOn, OPERATION_ID.speechBubbleBold);
+    expect(commitSpeechBubbleStyle).toHaveBeenCalledWith(BUBBLE_ID, {
+      bold: false,
+    });
+  });
+
+  it("speechBubbleMenu_setsFontSizeViaMenu", () => {
+    const commitSpeechBubbleStyle = vi.fn();
+    const items = bubbleMenuItems(baseBubble, false, {
+      ...speechBubbleHandlers(),
+      commitSpeechBubbleStyle,
+    });
+    selectMenuItem(items, OPERATION_ID.speechBubbleFontSizeLg);
+    expect(commitSpeechBubbleStyle).toHaveBeenCalledWith(BUBBLE_ID, {
+      fontSize: "lg",
+    });
+  });
+
+  it("speechBubbleMenu_setsFontSizeSmViaMenu", () => {
+    const harness = createSpeechBubbleStyleHarness([baseBubble]);
+    const items = bubbleMenuItems(baseBubble, false, {
+      ...speechBubbleHandlers(),
+      commitSpeechBubbleStyle: harness.commitSpeechBubbleStyle,
+    });
+    selectMenuItem(items, OPERATION_ID.speechBubbleFontSizeSm);
+    expect(harness.current.bubbles?.[0]?.fontSize).toBe("sm");
+  });
+
+  it("speechBubbleMenu_setsFontSizeMdViaMenu", () => {
+    const bubble = { ...baseBubble, fontSize: "lg" as const };
+    const harness = createSpeechBubbleStyleHarness([bubble]);
+    const items = bubbleMenuItems(bubble, false, {
+      ...speechBubbleHandlers(),
+      commitSpeechBubbleStyle: harness.commitSpeechBubbleStyle,
+    });
+    selectMenuItem(items, OPERATION_ID.speechBubbleFontSizeMd);
+    expect(harness.current.bubbles?.[0]?.fontSize).toBeUndefined();
   });
 
   it("speechBubbleMenu_colorInputFiresChangeInDom", () => {
@@ -367,6 +443,24 @@ describe("speechBubbleMenu", () => {
 
     const undone = harness.undo();
     expect(undone?.bubbles?.[0]?.fill).toBe("#111111");
+    expect(harness.undo()).toBeNull();
+  });
+
+  it("speechBubbleMenu_undoRestoresBoldAndSizeAfterMenuChange", () => {
+    const bubble = { ...baseBubble, bold: true as const, fontSize: "lg" as const };
+    const harness = createSpeechBubbleStyleHarness([bubble]);
+    const items = bubbleMenuItems(bubble, false, {
+      ...speechBubbleHandlers(),
+      commitSpeechBubbleStyle: harness.commitSpeechBubbleStyle,
+    });
+    selectMenuItem(items, OPERATION_ID.speechBubbleBold);
+    expect(harness.current.bubbles?.[0]?.bold).toBeUndefined();
+    expect(harness.current.bubbles?.[0]?.fontSize).toBe("lg");
+    expect(harness.history.past).toHaveLength(1);
+
+    const undone = harness.undo();
+    expect(undone?.bubbles?.[0]?.bold).toBe(true);
+    expect(undone?.bubbles?.[0]?.fontSize).toBe("lg");
     expect(harness.undo()).toBeNull();
   });
 });

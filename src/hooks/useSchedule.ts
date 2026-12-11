@@ -2370,7 +2370,10 @@ export function useSchedule(
   const commitSpeechBubbleStyle = useCallback(
     (
       bubbleId: ScheduleId,
-      patch: Pick<SpeechBubblePatch, "fill" | "textColor">,
+      patch: Pick<
+        SpeechBubblePatch,
+        "fill" | "textColor" | "bold" | "fontSize"
+      >,
     ) => {
       commitDocument((doc) => {
         const list = speechBubblesOrEmpty(doc.bubbles);
@@ -2390,6 +2393,13 @@ export function useSchedule(
             if (color == null) return doc;
             normalized.textColor = color;
           }
+        }
+        if ("bold" in patch) {
+          normalized.bold =
+            patch.bold === true ? true : patch.bold === null ? null : false;
+        }
+        if ("fontSize" in patch) {
+          normalized.fontSize = patch.fontSize;
         }
         const next = replaceSpeechBubble(list, bubbleId, normalized);
         if (next == null) return doc;

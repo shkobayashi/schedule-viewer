@@ -59,4 +59,20 @@ describe("speechBubbleStyle", () => {
     const next = replaceSpeechBubble(list, BUBBLE_ID, { textColor: null });
     expect(next?.[0]?.textColor).toBeUndefined();
   });
+
+  it("speechBubbleStyle_undoRestoresBoldAndSizeInOneStep", () => {
+    const current = snapshot([baseBubble]);
+    const list = [baseBubble];
+    const nextList = replaceSpeechBubble(list, BUBBLE_ID, {
+      bold: true,
+      fontSize: "lg",
+    });
+    const styled = snapshot(nextList ?? list);
+    const pushed = pushDocumentHistory(createDocumentHistory(), current, styled);
+    expect(pushed?.applied?.bubbles?.[0]?.bold).toBe(true);
+    expect(pushed?.applied?.bubbles?.[0]?.fontSize).toBe("lg");
+    const undone = undoDocumentHistory(pushed!.history, pushed!.applied!);
+    expect(undone?.snapshot.bubbles?.[0]?.bold).toBeUndefined();
+    expect(undone?.snapshot.bubbles?.[0]?.fontSize).toBeUndefined();
+  });
 });

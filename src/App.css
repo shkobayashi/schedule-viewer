@@ -1478,6 +1478,20 @@ body {
   background: var(--border);
 }
 
+.context-menu-heading {
+  padding: calc(6px * var(--s)) calc(10px * var(--s)) calc(2px * var(--s));
+  font-size: calc(11px * var(--s));
+  color: var(--muted);
+}
+
+.context-menu-check {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: calc(14px * var(--s));
+  justify-content: center;
+  opacity: 0.9;
+}
+
 .context-menu-label {
   display: inline-flex;
   align-items: center;

@@ -103,6 +103,10 @@ const PALETTE_TEMPLATE_IDS = [
   "addSpeechBubble",
   "editSpeechBubble",
   "deleteSpeechBubble",
+  "toggleSpeechBubbleBold",
+  "setSpeechBubbleFontSizeSm",
+  "setSpeechBubbleFontSizeMd",
+  "setSpeechBubbleFontSizeLg",
   "selectNextSpeechBubble",
   "selectPreviousSpeechBubble",
 ] as const satisfies readonly CommandPaletteCommandId[];
