@@ -156,4 +156,52 @@ describe("SidebarBubbles chrome", () => {
     expect(marker.style.color).toBe("rgb(17, 34, 51)");
     expect(marker.textContent).toBe("+");
   });
+
+  it("speechBubbleChrome_appliesBoldAndFontSize", () => {
+    const boldLarge: SpeechBubble = {
+      ...styledBubble,
+      bold: true,
+      fontSize: "lg",
+      text: "大きい太字",
+    };
+    renderBubbles([boldLarge]);
+    const body = document.querySelector(".sidebar-bubble-body") as HTMLElement;
+    expect(body.style.fontWeight).toBe("700");
+    expect(body.style.fontSize).toBe("calc(16px)");
+  });
+
+  it("speechBubbleChrome_editTextareaKeepsBoldAndFontSize", async () => {
+    const boldLarge: SpeechBubble = {
+      ...styledBubble,
+      bold: true,
+      fontSize: "sm",
+      text: "小太字",
+    };
+    renderBubbles([boldLarge]);
+    fireEvent.doubleClick(screen.getByText("小太字"));
+    await waitFor(() => {
+      expect(
+        document.querySelector(".sidebar-bubble-textarea"),
+      ).toBeTruthy();
+    });
+    const textarea = document.querySelector(
+      ".sidebar-bubble-textarea",
+    ) as HTMLTextAreaElement;
+    expect(textarea.style.fontWeight).toBe("700");
+    expect(textarea.style.fontSize).toBe("calc(10px)");
+  });
+
+  it("speechBubbleChrome_collapsedMarkerIgnoresBoldAndSize", () => {
+    const boldLarge: SpeechBubble = {
+      ...styledBubble,
+      bold: true,
+      fontSize: "lg",
+    };
+    renderBubbles([boldLarge], new Set([BUBBLE_A]));
+    const marker = document.querySelector(
+      ".sidebar-bubble-collapsed-marker",
+    ) as HTMLElement;
+    expect(marker.style.fontWeight).not.toBe("700");
+    expect(marker.style.fontSize).not.toBe("calc(16px)");
+  });
 });

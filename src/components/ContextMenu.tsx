@@ -128,6 +128,10 @@ export function ContextMenu({ x, y, items, onClose }: ContextMenuProps) {
       {items.map((item) =>
         item.type === "separator" ? (
           <div key={item.id} className="context-menu-sep" role="separator" />
+        ) : item.type === "label" ? (
+          <div key={item.id} className="context-menu-heading" role="presentation">
+            {item.label}
+          </div>
         ) : item.type === "color" ? (
           <label
             key={item.id}
@@ -141,7 +145,8 @@ export function ContextMenu({ x, y, items, onClose }: ContextMenuProps) {
           <button
             key={item.id}
             type="button"
-            role="menuitem"
+            role={item.checked != null ? "menuitemcheckbox" : "menuitem"}
+            aria-checked={item.checked != null ? item.checked : undefined}
             className={item.danger ? "danger" : undefined}
             onClick={() => {
               onClose();
@@ -149,7 +154,11 @@ export function ContextMenu({ x, y, items, onClose }: ContextMenuProps) {
             }}
           >
             <span className="context-menu-label">
-              {item.icon ? (
+              {item.checked != null ? (
+                <span className="context-menu-check" aria-hidden="true">
+                  {item.checked ? "✓" : ""}
+                </span>
+              ) : item.icon ? (
                 <span className="context-menu-icon" aria-hidden="true">
                   {item.icon}
                 </span>

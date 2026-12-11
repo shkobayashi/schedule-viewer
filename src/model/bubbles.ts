@@ -11,8 +11,38 @@ import type {
   ScheduleDocument,
   ScheduleId,
   SpeechBubble,
+  SpeechBubbleFontSize,
   VisibleRow,
 } from "./types";
+
+export const SPEECH_BUBBLE_FONT_SIZE_SM_PX = 10;
+export const SPEECH_BUBBLE_FONT_SIZE_MD_PX = 12;
+export const SPEECH_BUBBLE_FONT_SIZE_LG_PX = 16;
+
+const SPEECH_BUBBLE_FONT_SIZES = new Set<SpeechBubbleFontSize>(["sm", "lg"]);
+
+export function parseSpeechBubbleFontSize(value: unknown): SpeechBubbleFontSize | null {
+  if (value === "sm" || value === "lg") return value;
+  return null;
+}
+
+export function speechBubbleFontSizePx(bubble: SpeechBubble): number {
+  if (bubble.fontSize === "sm") return SPEECH_BUBBLE_FONT_SIZE_SM_PX;
+  if (bubble.fontSize === "lg") return SPEECH_BUBBLE_FONT_SIZE_LG_PX;
+  return SPEECH_BUBBLE_FONT_SIZE_MD_PX;
+}
+
+export function speechBubbleTextTypography(
+  bubble: SpeechBubble,
+  uiScale: number,
+): { fontSize: string; fontWeight: number; lineHeight: number } {
+  const px = speechBubbleFontSizePx(bubble);
+  return {
+    fontSize: `calc(${px}px * ${uiScale})`,
+    fontWeight: bubble.bold === true ? 700 : 400,
+    lineHeight: 1.35,
+  };
+}
 
 /** MCP `selected_bubbles` の `target.kind`（ファイルは `row` のまま）。 */
 export type SpeechBubbleRowKindMcp = "task" | "category" | "group" | "heading";
@@ -222,6 +252,20 @@ export function validateBubbles(doc: ScheduleDocument): ValidationIssue[] {
         });
       }
     }
+    if (bubble.bold !== undefined && bubble.bold !== true) {
+      issues.push({
+        path: `${base}/bold`,
+        message: "bold は true のみ有効です",
+      });
+    }
+    if (bubble.fontSize !== undefined) {
+      if (!SPEECH_BUBBLE_FONT_SIZES.has(bubble.fontSize)) {
+        issues.push({
+          path: `${base}/fontSize`,
+          message: 'fontSize は "sm" または "lg" にしてください',
+        });
+      }
+    }
   }
   return issues;
 }
@@ -246,6 +290,10 @@ export function normalizeSpeechBubblesInDocument(
         next.textColor = normalized;
         changed = true;
       }
+    }
+    if (bubble.bold !== undefined && bubble.bold !== true) {
+      delete next.bold;
+      changed = true;
     }
     return changed ? next : bubble;
   });
@@ -276,6 +324,8 @@ export function cloneBubbles(
     text: bubble.text,
     ...(bubble.fill !== undefined ? { fill: bubble.fill } : {}),
     ...(bubble.textColor !== undefined ? { textColor: bubble.textColor } : {}),
+    ...(bubble.bold === true ? { bold: true as const } : {}),
+    ...(bubble.fontSize !== undefined ? { fontSize: bubble.fontSize } : {}),
   }));
 }
 
@@ -290,7 +340,9 @@ export function bubblesEqual(a: SpeechBubble, b: SpeechBubble): boolean {
     a.width === b.width &&
     a.text === b.text &&
     a.fill === b.fill &&
-    a.textColor === b.textColor
+    a.textColor === b.textColor &&
+    a.bold === b.bold &&
+    a.fontSize === b.fontSize
   );
 }
 
@@ -316,6 +368,8 @@ export function moveSpeechBubbleToEnd(
   return [...bubbles.slice(0, index), ...bubbles.slice(index + 1), item];
 }
 
+export type SpeechBubbleFontSizePatch = SpeechBubbleFontSize | "md" | null;
+
 export type SpeechBubblePatch = {
   text?: string;
   dx?: number;
@@ -323,6 +377,8 @@ export type SpeechBubblePatch = {
   width?: number;
   fill?: string | null;
   textColor?: string | null;
+  bold?: true | false | null;
+  fontSize?: SpeechBubbleFontSizePatch;
 };
 
 function applySpeechBubblePatch(
@@ -341,6 +397,21 @@ function applySpeechBubblePatch(
   if ("textColor" in patch) {
     if (patch.textColor === null) delete updated.textColor;
     else if (patch.textColor !== undefined) updated.textColor = patch.textColor;
+  }
+  if ("bold" in patch) {
+    if (patch.bold === true) updated.bold = true;
+    else delete updated.bold;
+  }
+  if ("fontSize" in patch) {
+    if (
+      patch.fontSize === null ||
+      patch.fontSize === "md" ||
+      patch.fontSize === undefined
+    ) {
+      delete updated.fontSize;
+    } else {
+      updated.fontSize = patch.fontSize;
+    }
   }
   return updated;
 }

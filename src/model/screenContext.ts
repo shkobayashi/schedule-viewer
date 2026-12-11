@@ -1186,6 +1186,8 @@ export type SelectedBubbleMcpEntry = {
   width: number;
   fill?: string;
   textColor?: string;
+  bold?: true;
+  fontSize?: SpeechBubble["fontSize"];
   collapsed: boolean;
   visible: boolean;
   target: {
@@ -1247,6 +1249,8 @@ export function buildSelectedBubblesPayload(input: {
       width: bubble.width,
       ...(bubble.fill !== undefined ? { fill: bubble.fill } : {}),
       ...(bubble.textColor !== undefined ? { textColor: bubble.textColor } : {}),
+      ...(bubble.bold === true ? { bold: true as const } : {}),
+      ...(bubble.fontSize !== undefined ? { fontSize: bubble.fontSize } : {}),
       collapsed: input.collapsedBubbleIds?.has(bubble.id) ?? false,
       visible: bubbleTargetRowVisible(input.visibleRows, rowId),
       target: { kind, id: rowId, name },

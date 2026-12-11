@@ -49,6 +49,10 @@ export type CommandPaletteCommandId =
   | "addSpeechBubble"
   | "editSpeechBubble"
   | "deleteSpeechBubble"
+  | "toggleSpeechBubbleBold"
+  | "setSpeechBubbleFontSizeSm"
+  | "setSpeechBubbleFontSizeMd"
+  | "setSpeechBubbleFontSizeLg"
   | "selectNextSpeechBubble"
   | "selectPreviousSpeechBubble"
   | "checkForUpdates";
@@ -329,6 +333,34 @@ const BASE_ITEMS: CommandPaletteTemplate[] = [
     id: "deleteSpeechBubble",
     label: OPERATION_FORMAL.deleteSpeechBubbleCommand,
     keywords: "bubble 吹き出し 削除 delete",
+    enabled: (ctx) =>
+      ctx.selectedBubbleId != null && !ctx.speechBubbleTextEditing,
+  },
+  {
+    id: "toggleSpeechBubbleBold",
+    label: OPERATION_FORMAL.toggleSpeechBubbleBold,
+    keywords: "bubble 吹き出し 太字 bold",
+    enabled: (ctx) =>
+      ctx.selectedBubbleId != null && !ctx.speechBubbleTextEditing,
+  },
+  {
+    id: "setSpeechBubbleFontSizeSm",
+    label: OPERATION_FORMAL.setSpeechBubbleFontSizeSm,
+    keywords: "bubble 吹き出し 小 font size",
+    enabled: (ctx) =>
+      ctx.selectedBubbleId != null && !ctx.speechBubbleTextEditing,
+  },
+  {
+    id: "setSpeechBubbleFontSizeMd",
+    label: OPERATION_FORMAL.setSpeechBubbleFontSizeMd,
+    keywords: "bubble 吹き出し 中 font size",
+    enabled: (ctx) =>
+      ctx.selectedBubbleId != null && !ctx.speechBubbleTextEditing,
+  },
+  {
+    id: "setSpeechBubbleFontSizeLg",
+    label: OPERATION_FORMAL.setSpeechBubbleFontSizeLg,
+    keywords: "bubble 吹き出し 大 font size",
     enabled: (ctx) =>
       ctx.selectedBubbleId != null && !ctx.speechBubbleTextEditing,
   },

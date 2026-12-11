@@ -43,6 +43,10 @@ export const OPERATION_FORMAL = {
   addSpeechBubble: "吹き出しを追加",
   editSpeechBubble: "吹き出しを編集",
   deleteSpeechBubbleCommand: "吹き出しを削除",
+  toggleSpeechBubbleBold: "太字の切り替え",
+  setSpeechBubbleFontSizeSm: "文字を小に",
+  setSpeechBubbleFontSizeMd: "文字を中に",
+  setSpeechBubbleFontSizeLg: "文字を大に",
   selectPreviousSpeechBubble: "前の吹き出し",
   selectNextSpeechBubble: "次の吹き出し",
 } as const;

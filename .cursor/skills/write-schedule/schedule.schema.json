@@ -147,6 +147,15 @@
         "textColor": {
           "$ref": "#/$defs/bubbleHexColor",
           "description": "吹き出し本文の色。省略時はテーマの文字色。"
+        },
+        "bold": {
+          "const": true,
+          "description": "太字。省略時は通常の太さ。"
+        },
+        "fontSize": {
+          "type": "string",
+          "enum": ["sm", "lg"],
+          "description": "本文のサイズ。sm は 10px、省略時は中（12px）、lg は 16px。"
         }
       }
     },
