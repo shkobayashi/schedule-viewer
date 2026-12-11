@@ -5540,6 +5540,7 @@ function App() {
             bubbles={schedule.bubbles}
             onCommitSpeechBubbleText={schedule.commitSpeechBubbleText}
             onCommitSpeechBubbleMove={schedule.commitSpeechBubbleMove}
+            onCommitSpeechBubbleRetarget={schedule.commitSpeechBubbleRetarget}
             onCommitSpeechBubbleWidth={schedule.commitSpeechBubbleWidth}
             onDeleteSpeechBubble={schedule.deleteSpeechBubble}
             onSpeechBubbleContextMenu={openSpeechBubbleContextMenu}

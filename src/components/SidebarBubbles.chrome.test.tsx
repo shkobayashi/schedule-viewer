@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { SidebarBubbles } from "./SidebarBubbles";
 import { TimelineExplanationBalloons } from "./TimelineExplanationBalloons";
+import { shouldCaptureNodeForMcp } from "../model/captureMainForMcp";
 import { buildExplanationOverlayGeometry } from "../model/explainOverlayLayout";
 import { parseDate } from "../model/dates";
 import type { SpeechBubble, VisibleRow } from "../model/types";
@@ -96,6 +97,7 @@ function renderBubbles(
         canEditDocument
         onCommitBubbleText={() => undefined}
         onCommitBubbleMove={() => undefined}
+        onCommitBubbleRetarget={() => undefined}
         onCommitBubbleWidth={() => undefined}
         onDeleteBubble={() => undefined}
         onBubbleContextMenu={() => undefined}
@@ -179,6 +181,7 @@ describe("SidebarBubbles chrome", () => {
           canEditDocument
           onCommitBubbleText={() => undefined}
           onCommitBubbleMove={() => undefined}
+          onCommitBubbleRetarget={() => undefined}
           onCommitBubbleWidth={() => undefined}
           onDeleteBubble={() => undefined}
           onBubbleContextMenu={() => undefined}
@@ -275,6 +278,42 @@ describe("SidebarBubbles chrome", () => {
     ) as HTMLTextAreaElement;
     expect(textarea.style.fontWeight).toBe("700");
     expect(textarea.style.fontSize).toBe("calc(10px)");
+  });
+
+  it("speechBubbleChrome_showsRetargetHandleWhenSelected", () => {
+    renderBubbles([styledBubble]);
+    expect(
+      document.querySelector(".sidebar-bubble-retarget-handle"),
+    ).not.toBeNull();
+  });
+
+  it("speechBubbleChrome_hidesHandleWhenBubblesHidden", () => {
+    renderBubbles([styledBubble], undefined, undefined, 1, true);
+    expect(document.querySelector(".sidebar-bubble-retarget-handle")).toBeNull();
+  });
+
+  it("speechBubbleChrome_handleScalesWithUiScale", () => {
+    renderBubbles([styledBubble], undefined, undefined, 2, false);
+    const handle = document.querySelector(
+      ".sidebar-bubble-retarget-handle",
+    ) as HTMLElement;
+    expect(handle.style.width).toBe("20px");
+    expect(handle.style.height).toBe("20px");
+  });
+
+  it("speechBubbleChrome_showsRetargetHandleOnCollapsedMarker", () => {
+    renderBubbles([styledBubble], new Set([BUBBLE_A]));
+    expect(
+      document.querySelector(".sidebar-bubble-retarget-handle"),
+    ).not.toBeNull();
+    expect(document.querySelector(".sidebar-bubble-body")).toBeNull();
+  });
+
+  it("speechBubbleChrome_retargetChromeOmittedFromMcpPng", () => {
+    renderBubbles([styledBubble]);
+    const handle = document.querySelector(".sidebar-bubble-retarget-handle");
+    expect(handle).not.toBeNull();
+    expect(shouldCaptureNodeForMcp(handle)).toBe(false);
   });
 
   it("speechBubbleChrome_collapsedMarkerIgnoresBoldAndSize", () => {

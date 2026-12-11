@@ -273,3 +273,88 @@ export function layoutSidebarBubblePaint(params: {
     tailEnd,
   };
 }
+
+/** 吹き出しの行付け替えでポインタが吸着する半径（表示倍率 1 のときの px）。 */
+export const BUBBLE_RETARGET_SNAP_RADIUS_BASE = 12;
+
+export const BUBBLE_RETARGET_ROW_ATTACH: BubbleAttach = {
+  side: "right",
+  ratio: 0.5,
+};
+
+export function bubbleRetargetSnapRadius(scale: number): number {
+  return BUBBLE_RETARGET_SNAP_RADIUS_BASE * scale;
+}
+
+export type RowRetargetCandidate = {
+  rowId: ScheduleId;
+  x: number;
+  y: number;
+};
+
+export function visibleRowRetargetCandidates(params: {
+  rows: readonly VisibleRow[];
+  scrollY: number;
+  viewportHeight: number;
+  rowHeight: number;
+  hiddenIndexes: readonly number[];
+  stickyDraws: readonly StickyDraw[];
+  sidebarWidth: number;
+  scale: number;
+}): RowRetargetCandidate[] {
+  const candidates: RowRetargetCandidate[] = [];
+  for (let rowIndex = 0; rowIndex < params.rows.length; rowIndex += 1) {
+    const row = params.rows[rowIndex]!;
+    const placement = bubbleRowViewportPlacement({
+      rows: params.rows,
+      rowIndex,
+      scrollY: params.scrollY,
+      viewportHeight: params.viewportHeight,
+      rowHeight: params.rowHeight,
+      hiddenIndexes: params.hiddenIndexes,
+      stickyDraws: params.stickyDraws,
+    });
+    if (placement == null) continue;
+    const point = bubbleAttachPointInViewport({
+      rowViewportTop: placement.rowViewportTop,
+      rowHeight: params.rowHeight,
+      sidebarWidth: params.sidebarWidth,
+      scale: params.scale,
+      attach: BUBBLE_RETARGET_ROW_ATTACH,
+    });
+    candidates.push({ rowId: visibleRowId(row), x: point.x, y: point.y });
+  }
+  return candidates;
+}
+
+export function nearestRowRetargetCandidate(
+  pointer: { x: number; y: number },
+  candidates: readonly RowRetargetCandidate[],
+  scale: number,
+): RowRetargetCandidate | null {
+  const radius = bubbleRetargetSnapRadius(scale);
+  let best: RowRetargetCandidate | null = null;
+  let bestDistance = radius;
+  for (const candidate of candidates) {
+    const distance = Math.hypot(pointer.x - candidate.x, pointer.y - candidate.y);
+    if (distance > radius) continue;
+    if (best == null || distance < bestDistance) {
+      best = candidate;
+      bestDistance = distance;
+    }
+  }
+  return best;
+}
+
+/** 画面上の箱の左上を保ったまま、新しい取付点への dx・dy（倍率なし）を返す。 */
+export function speechBubbleDxDyPreservingBoxScreenPosition(params: {
+  boxLeft: number;
+  boxTop: number;
+  newAnchorPoint: { x: number; y: number };
+  scale: number;
+}): { dx: number; dy: number } {
+  return {
+    dx: (params.boxLeft - params.newAnchorPoint.x) / params.scale,
+    dy: (params.boxTop - params.newAnchorPoint.y) / params.scale,
+  };
+}

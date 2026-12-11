@@ -2818,6 +2818,33 @@ button:focus-visible,
   cursor: ew-resize;
 }
 
+.sidebar-bubble-retarget-handle {
+  position: absolute;
+  z-index: 6;
+  box-sizing: border-box;
+  pointer-events: auto;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  background: var(--surface);
+  cursor: grab;
+}
+
+.sidebar-bubble-retarget-candidate {
+  position: absolute;
+  z-index: 6;
+  box-sizing: border-box;
+  pointer-events: none;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  opacity: 0.85;
+}
+
+.sidebar-bubble-retarget-candidate.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 25%, var(--surface));
+}
+
 .sidebar-row--explanation-mark-change {
   outline: 2px solid var(--explanation-mark-change-ring);
   outline-offset: -2px;

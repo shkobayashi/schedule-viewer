@@ -13,6 +13,7 @@ import {
   pointerDeltaToUnscaled,
   sidebarBubbleCollapsedMarkerBox,
   SIDEBAR_BUBBLE_COLLAPSED_MARKER_SIZE,
+  visibleRowRetargetCandidates,
 } from "./bubbleLayout";
 import type { VisibleRow } from "./types";
 
@@ -340,5 +341,20 @@ describe("bubbleLayout", () => {
       ],
     });
     expect(placement).toEqual({ rowViewportTop: 12 });
+  });
+
+  it("visibleRowRetargetCandidates_omitsRowsHiddenByCollapseOrViewport", () => {
+    const rows = [taskRow("visible", 40), taskRow("hidden", 500)];
+    const candidates = visibleRowRetargetCandidates({
+      rows,
+      scrollY: 0,
+      viewportHeight: 200,
+      rowHeight: 26,
+      hiddenIndexes: [1],
+      stickyDraws: [],
+      sidebarWidth: 200,
+      scale: 1,
+    });
+    expect(candidates.map((item) => item.rowId)).toEqual(["visible"]);
   });
 });
