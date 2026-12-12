@@ -1282,6 +1282,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartMilestoneChrome_staysWhenTaskRowCollapsed` | EDIT-24, NAV-04 |
 | 同上 | `chartMilestoneChrome_childHiddenWhenParentCollapsed` | EDIT-24, NAV-04 |
 | 同上 | `chartMilestoneChrome_hiddenWhenBubblesHidden` | EDIT-24 |
+| 同上 | `chartMilestoneChrome_scrollXShiftsBoxLeftWithDiamond` | EDIT-24, NAV-01 |
 | 同上 | `chartMilestoneChrome_boxAtLiteralPixelsWhenUiScale2` | EDIT-24, SET-01 |
 | 同上 | `chartMilestoneChrome_pngIncludesBoxExcludesHandle` | EDIT-24, MCP-01 |
 | `exportHtml.test.ts` | `buildScheduleHtml_chartMilestoneIncludesVisibleChild` | EDIT-24, EXPORT-01 |

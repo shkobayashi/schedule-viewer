@@ -332,12 +332,13 @@ describe("ChartMilestoneBubbles chrome", () => {
     await dismissFirstRunIfPresent();
     await expandSidebarUntilTask("設計");
     await ensureAppChartMilestoneBubblesVisible();
+    expect(appMilestoneBubbleElements()).toHaveLength(1);
     await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, {
       collapsedCategoryIds: [CHART_MS_CAT],
     });
     await waitFor(() => {
       expect(document.querySelector(`[data-task-id="${CHART_MS_TASK}"]`)).toBeNull();
-      expect(appMilestoneBubbleElements().length).toBeGreaterThan(0);
+      expect(appMilestoneBubbleElements()).toHaveLength(1);
     });
     const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
     expect(doc.bubbles).toHaveLength(1);
@@ -377,6 +378,11 @@ describe("ChartMilestoneBubbles chrome", () => {
       expect(document.body.textContent).not.toContain("子マイルストン");
       expect(appMilestoneBubbleElements()).toHaveLength(1);
     });
+    const collapsedMsBubble = document.querySelector(
+      `[data-bubble-id="${BUBBLE}"].sidebar-bubble-collapsed-marker`,
+    ) as HTMLElement | null;
+    expect(collapsedMsBubble).toBeDefined();
+    expect(collapsedMsBubble!.textContent).toBe("+");
     const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
     expect(doc.bubbles).toHaveLength(2);
     expect(doc.bubbles?.map((item) => item.text).sort()).toEqual(
@@ -392,6 +398,8 @@ describe("ChartMilestoneBubbles chrome", () => {
     await mountApp({ path, contents: scheduleJsonMilestoneBubble() }, invoke);
     await waitForMcpScreenBridgeReady(invoke, mcpBridge);
     await dismissFirstRunIfPresent();
+    await ensureAppChartMilestoneBubblesVisible();
+    expect(appMilestoneBubbleElements()).toHaveLength(1);
     await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, { bubblesHidden: true });
     await waitFor(() =>
       expect(document.querySelectorAll("[data-chart-milestone-bubble]")).toHaveLength(0),
@@ -399,6 +407,37 @@ describe("ChartMilestoneBubbles chrome", () => {
     const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
     expect(doc.bubbles).toHaveLength(1);
     expect(doc.bubbles?.[0]?.text).toBe("マイルストン吹き出し");
+  });
+
+  it("chartMilestoneChrome_scrollXShiftsBoxLeftWithDiamond", async () => {
+    const path = "/tmp/chart-ms-bubbles/scroll-x.json";
+    await mountApp({ path, contents: scheduleJsonMilestoneBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await ensureAppChartMilestoneBubblesVisible();
+    await waitFor(() => {
+      const el = document.querySelector(
+        `[data-bubble-id="${BUBBLE}"]`,
+      ) as HTMLElement;
+      expect(Number.parseFloat(el.style.left)).toBe(149.5);
+    });
+    const el0 = document.querySelector(
+      `[data-bubble-id="${BUBBLE}"]`,
+    ) as HTMLElement;
+    const left0 = Number.parseFloat(el0.style.left);
+
+    const scrollDelta = 8;
+    await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, { scrollX: scrollDelta });
+    await waitFor(() => {
+      const el = document.querySelector(
+        `[data-bubble-id="${BUBBLE}"]`,
+      ) as HTMLElement;
+      expect(Number.parseFloat(el.style.left)).toBe(133.5);
+    });
+    const elScrolled = document.querySelector(
+      `[data-bubble-id="${BUBBLE}"]`,
+    ) as HTMLElement;
+    expect(Number.parseFloat(elScrolled.style.left)).toBe(left0 - scrollDelta * 2);
   });
 
   it("chartMilestoneChrome_boxAtLiteralPixelsWhenUiScale2", () => {
