@@ -4,7 +4,12 @@ import { anchorToAttach } from "./bubbleAttach";
 import {
   collectDisappearingRowIdsForCategory,
   collectDisappearingRowIdsForOutlineBranch,
+  mergeBubbleRemoval,
+  removeBubblesForDeletedConnection,
+  removeBubblesForDeletedMilestones,
+  removeBubblesForDeletedPredecessorLink,
   removeBubblesForDeletedRows,
+  removeBubblesForDeletedTasks,
   stepVisibleSpeechBubbleSelection,
   validateBubbles,
   visibleSpeechBubbleOrder,
@@ -571,6 +576,147 @@ describe("removeBubblesForDeletedRows", () => {
     );
     expect(next).toHaveLength(1);
     expect(next?.[0]?.target.id).toBe(GROUP);
+  });
+});
+
+describe("collectBubblesToRemoveWithDescendants", () => {
+  const BAR_BUBBLE = "b1000001-0000-4000-8000-000000000001";
+  const BAR_CHILD = "b1000001-0000-4000-8000-000000000002";
+  const MS_BUBBLE = "b1000001-0000-4000-8000-000000000003";
+  const MS_CHILD = "b1000001-0000-4000-8000-000000000004";
+  const PRED_BUBBLE = "b1000001-0000-4000-8000-000000000005";
+  const PRED_CHILD = "b1000001-0000-4000-8000-000000000006";
+  const CONN_BUBBLE = "b1000001-0000-4000-8000-000000000007";
+  const CONN_CHILD = "b1000001-0000-4000-8000-000000000008";
+  const UNRELATED = "b1000001-0000-4000-8000-000000000009";
+  const MILESTONE = "f1000001-0000-4000-8000-000000000001";
+
+  function childBubble(id: string, parentId: string): SpeechBubble {
+    return bubble({
+      id,
+      target: { kind: "bubble", id: parentId },
+      text: "子",
+    });
+  }
+
+  it("collectBubblesToRemoveWithDescendants_removesBarTargetBubbleAndChild", () => {
+    const bubbles = [
+      bubble({ id: BAR_BUBBLE, target: { kind: "bar", id: TASK } }),
+      childBubble(BAR_CHILD, BAR_BUBBLE),
+      bubble({ id: UNRELATED, target: { kind: "row", id: GROUP } }),
+    ];
+    expect(bubbles).toHaveLength(3);
+    const next = removeBubblesForDeletedTasks(bubbles, new Set([TASK]));
+    expect(next).toHaveLength(1);
+    expect(next?.map((b) => b.id)).toEqual([UNRELATED]);
+    expect(
+      bubbles
+        .filter((b) => !next?.some((n) => n.id === b.id))
+        .map((b) => b.id)
+        .sort(),
+    ).toEqual([BAR_BUBBLE, BAR_CHILD].sort());
+  });
+
+  it("collectBubblesToRemoveWithDescendants_removesMilestoneTargetBubbleAndChild", () => {
+    const bubbles = [
+      bubble({ id: MS_BUBBLE, target: { kind: "milestone", id: MILESTONE } }),
+      childBubble(MS_CHILD, MS_BUBBLE),
+      bubble({ id: UNRELATED, target: { kind: "row", id: GROUP } }),
+    ];
+    expect(bubbles).toHaveLength(3);
+    const next = removeBubblesForDeletedMilestones(
+      bubbles,
+      new Set([MILESTONE]),
+    );
+    expect(next).toHaveLength(1);
+    expect(next?.map((b) => b.id)).toEqual([UNRELATED]);
+    expect(
+      bubbles
+        .filter((b) => !next?.some((n) => n.id === b.id))
+        .map((b) => b.id)
+        .sort(),
+    ).toEqual([MS_BUBBLE, MS_CHILD].sort());
+  });
+
+  it("collectBubblesToRemoveWithDescendants_removesPredecessorTargetBubbleAndChild", () => {
+    const bubbles = [
+      bubble({
+        id: PRED_BUBBLE,
+        target: { kind: "predecessor", id: TASK_B, peer: TASK },
+      }),
+      childBubble(PRED_CHILD, PRED_BUBBLE),
+      bubble({ id: UNRELATED, target: { kind: "row", id: GROUP } }),
+    ];
+    expect(bubbles).toHaveLength(3);
+    const next = removeBubblesForDeletedPredecessorLink(bubbles, TASK, TASK_B);
+    expect(next).toHaveLength(1);
+    expect(next?.map((b) => b.id)).toEqual([UNRELATED]);
+    expect(
+      bubbles
+        .filter((b) => !next?.some((n) => n.id === b.id))
+        .map((b) => b.id)
+        .sort(),
+    ).toEqual([PRED_BUBBLE, PRED_CHILD].sort());
+  });
+
+  it("collectBubblesToRemoveWithDescendants_removesConnectionTargetBubbleAndChild", () => {
+    const bubbles = [
+      bubble({
+        id: CONN_BUBBLE,
+        target: { kind: "connection", id: TASK, peer: TASK_B },
+      }),
+      childBubble(CONN_CHILD, CONN_BUBBLE),
+      bubble({ id: UNRELATED, target: { kind: "row", id: GROUP } }),
+    ];
+    expect(bubbles).toHaveLength(3);
+    const next = removeBubblesForDeletedConnection(bubbles, TASK, TASK_B);
+    expect(next).toHaveLength(1);
+    expect(next?.map((b) => b.id)).toEqual([UNRELATED]);
+    expect(
+      bubbles
+        .filter((b) => !next?.some((n) => n.id === b.id))
+        .map((b) => b.id)
+        .sort(),
+    ).toEqual([CONN_BUBBLE, CONN_CHILD].sort());
+  });
+});
+
+describe("mergeBubbleRemoval", () => {
+  const BAR_BUBBLE = "b1000001-0000-4000-8000-000000000001";
+  const BAR_CHILD = "b1000001-0000-4000-8000-000000000002";
+  const MS_BUBBLE = "b1000001-0000-4000-8000-000000000003";
+  const MILESTONE = "f1000001-0000-4000-8000-000000000001";
+  const MS_GROUP = "a1000001-0000-4000-8000-000000000099";
+
+  it("mergeBubbleRemoval_appliesStepsInOrder", () => {
+    const doc = taskDoc({
+      milestoneGroups: [{ id: MS_GROUP, name: "G" }],
+      milestones: [
+        {
+          id: MILESTONE,
+          name: "MS",
+          date: "2026-04-01",
+          confidence: "committed",
+          groupId: MS_GROUP,
+        },
+      ],
+      bubbles: [
+        bubble({ id: BAR_BUBBLE, target: { kind: "bar", id: TASK } }),
+        bubble({
+          id: BAR_CHILD,
+          target: { kind: "bubble", id: BAR_BUBBLE },
+          text: "子",
+        }),
+        bubble({ id: MS_BUBBLE, target: { kind: "milestone", id: MILESTONE } }),
+      ],
+    });
+    expect(doc.bubbles).toHaveLength(3);
+    const next = mergeBubbleRemoval(
+      doc.bubbles,
+      (value) => removeBubblesForDeletedTasks(value, new Set([TASK])),
+      (value) => removeBubblesForDeletedMilestones(value, new Set([MILESTONE])),
+    );
+    expect(next).toBeUndefined();
   });
 });
 

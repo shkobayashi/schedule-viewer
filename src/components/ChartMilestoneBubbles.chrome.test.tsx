@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ChartMilestoneBubbles } from "./ChartMilestoneBubbles";
 import { shouldCaptureNodeForMcp } from "../model/captureMainForMcp";
+import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
 import { categoryCollapseKey, computeVisibleRows } from "../model/rows";
 import { layoutMilestoneBand } from "../model/milestones";
 import { MCP_TOOL_SET_VIEW } from "../model/mcpToolNames";
@@ -149,6 +150,30 @@ function renderMilestoneChart(
 ) {
   const mstones = options.milestones ?? milestones;
   const bandLayout = bandLayoutFor(mstones);
+  const scale = options.uiScale ?? 1;
+  const chartRetargetContext = buildChartBubbleRetargetContext({
+    bubbles,
+    rows: [],
+    scrollX: options.scrollX ?? 0,
+    scrollY: 0,
+    viewportWidth: 800,
+    viewportHeight: 400,
+    rowHeight: 24,
+    barHeight: 14,
+    hiddenIndexes: [],
+    stickyDraws: [],
+    scale,
+    liveAnchors: new Map(),
+    linkPolylines: [],
+    milestones: mstones,
+    bandLayout,
+    bandVisible: true,
+    pxPerDay: 22,
+    dateToX,
+    diamondSize: 11 * scale,
+    collapsedBubbleIds: options.collapsedBubbleIds ?? new Set(),
+    bubblesHidden: options.bubblesHidden ?? false,
+  });
   return render(
     <ChartMilestoneBubbles
       bubbles={bubbles}
@@ -157,15 +182,19 @@ function renderMilestoneChart(
       bandHeight={options.bandHeight ?? bandLayout.totalHeight}
       scrollX={options.scrollX ?? 0}
       viewportWidth={800}
-      uiScale={options.uiScale ?? 1}
+      uiScale={scale}
       pxPerDay={22}
       dateToX={dateToX}
-      diamondSize={11 * (options.uiScale ?? 1)}
+      diamondSize={11 * scale}
       selectedBubbleId={options.selected ? bubbles[0]?.id ?? null : null}
       onSelectedBubbleIdChange={() => {}}
       onBubbleContextMenu={() => {}}
       collapsedBubbleIds={options.collapsedBubbleIds}
       bubblesHidden={options.bubblesHidden}
+      chartRetargetContext={chartRetargetContext}
+      canEditDocument={options.selected === true}
+      speechBubbleEditingId={null}
+      onCommitSpeechBubbleRetarget={() => undefined}
     />,
   ).container;
 }
@@ -460,8 +489,25 @@ describe("ChartMilestoneBubbles chrome", () => {
     const body = container.querySelector(".sidebar-bubble-body");
     expect(body).not.toBeNull();
     expect(shouldCaptureNodeForMcp(body)).toBe(true);
+    const handle = container.querySelector(".sidebar-bubble-retarget-handle");
+    expect(handle).not.toBeNull();
+    expect(shouldCaptureNodeForMcp(handle)).toBe(false);
+  });
+
+  it("chartMilestoneChrome_showsRetargetHandleWhenSelected", () => {
+    const unselected = renderMilestoneChart([msBubble()]);
     expect(
-      container.querySelector(".sidebar-bubble-retarget-handle"),
-    ).toBeNull();
+      unselected.querySelectorAll(".sidebar-bubble-retarget-handle"),
+    ).toHaveLength(0);
+    cleanup();
+    const container = renderMilestoneChart([msBubble()], { selected: true });
+    expect(
+      container.querySelectorAll(".sidebar-bubble-retarget-handle"),
+    ).toHaveLength(1);
+    const handle = container.querySelector(
+      ".sidebar-bubble-retarget-handle",
+    ) as HTMLElement;
+    expect(Number.parseFloat(handle.style.width)).toBe(10);
+    expect(Number.parseFloat(handle.style.height)).toBe(10);
   });
 });

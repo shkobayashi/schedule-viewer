@@ -5,10 +5,12 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ChartBarBubbles } from "./ChartBarBubbles";
 import { shouldCaptureNodeForMcp } from "../model/captureMainForMcp";
+import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
 import { categoryCollapseKey, computeVisibleRows } from "../model/rows";
 import { buildTimelineTaskAnchors } from "../model/timelineLiveAnchors";
 import { MCP_TOOL_SET_VIEW } from "../model/mcpToolNames";
@@ -242,6 +244,35 @@ function renderChart(
   } = {},
 ) {
   const rows = options.rows ?? [makeTaskRow(TASK_A, 0)];
+  const anchors = liveAnchors(rows);
+  const chartRetargetContext = buildChartBubbleRetargetContext({
+    bubbles,
+    rows,
+    scrollX: options.scrollX ?? 0,
+    scrollY: 0,
+    viewportWidth: 800,
+    viewportHeight: 400,
+    rowHeight: 32,
+    barHeight: 14,
+    hiddenIndexes: [],
+    stickyDraws: [],
+    scale: options.uiScale ?? 1,
+    liveAnchors: anchors,
+    linkPolylines: [],
+    milestones: [],
+    bandLayout: {
+      blocks: [],
+      totalHeight: 0,
+      centerYById: new Map(),
+      displayLabels: new Map(),
+    },
+    bandVisible: false,
+    pxPerDay: 22,
+    dateToX: () => 0,
+    diamondSize: 12,
+    collapsedBubbleIds: options.collapsedBubbleIds ?? new Set(),
+    bubblesHidden: options.bubblesHidden ?? false,
+  });
   return render(
     <ChartBarBubbles
       bubbles={bubbles}
@@ -254,12 +285,16 @@ function renderChart(
       barHeight={14}
       sticky={{ draws: [], hiddenIndexes: [], clipTop: 0 }}
       uiScale={options.uiScale ?? 1}
-      liveAnchors={liveAnchors(rows)}
+      liveAnchors={anchors}
       selectedBubbleId={options.selected ? bubbles[0]?.id ?? null : null}
       onSelectedBubbleIdChange={() => {}}
       onBubbleContextMenu={() => {}}
       collapsedBubbleIds={options.collapsedBubbleIds}
       bubblesHidden={options.bubblesHidden}
+      chartRetargetContext={chartRetargetContext}
+      canEditDocument={options.selected === true}
+      speechBubbleEditingId={null}
+      onCommitSpeechBubbleRetarget={() => undefined}
     />,
   ).container;
 }
@@ -570,8 +605,55 @@ describe("ChartBarBubbles chrome", () => {
     const body = container.querySelector(".sidebar-bubble-body");
     expect(body).not.toBeNull();
     expect(shouldCaptureNodeForMcp(body)).toBe(true);
-    expect(
-      container.querySelector(".sidebar-bubble-retarget-handle"),
-    ).toBeNull();
+    const handle = container.querySelector(".sidebar-bubble-retarget-handle");
+    expect(handle).not.toBeNull();
+    expect(shouldCaptureNodeForMcp(handle)).toBe(false);
   });
+
+  it("chartBarChrome_showsRetargetHandleWhenSelected", () => {
+    const unselected = renderChart([barBubble()]);
+    expect(
+      unselected.querySelectorAll(".sidebar-bubble-retarget-handle"),
+    ).toHaveLength(0);
+    cleanup();
+    const container = renderChart([barBubble()], { selected: true });
+    expect(
+      container.querySelectorAll(".sidebar-bubble-retarget-handle"),
+    ).toHaveLength(1);
+    const handle = container.querySelector(
+      ".sidebar-bubble-retarget-handle",
+    ) as HTMLElement;
+    expect(Number.parseFloat(handle.style.width)).toBe(10);
+    expect(Number.parseFloat(handle.style.height)).toBe(10);
+  });
+
+  it("chartBarChrome_deleteTaskRemovesBubbleUndoRestores", async () => {
+    const path = "/tmp/chart-bar-bubbles/delete-task-bar.json";
+    await mountApp(
+      { path, contents: scheduleJsonFilteredBarBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartBarBubblesVisible();
+    expect(appChartBarBubbleElements()).toHaveLength(1);
+    expect(document.body.textContent).toContain("バー吹き出し");
+    fireEvent.click(screen.getByText("設計"));
+    fireEvent.click(screen.getByRole("button", { name: "削除" }));
+    const dialog = await screen.findByRole("dialog", { name: "タスク削除" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "削除" }));
+    await waitFor(() => {
+      expect(
+        document.querySelectorAll("[data-chart-bar-bubble]"),
+      ).toHaveLength(0);
+    });
+    fireEvent.click(screen.getByRole("button", { name: "取り消し" }));
+    await waitFor(() => {
+      expect(
+        document.querySelectorAll("[data-chart-bar-bubble]"),
+      ).toHaveLength(1);
+      expect(document.body.textContent).toContain("バー吹き出し");
+    });
+  }, 20000);
 });
