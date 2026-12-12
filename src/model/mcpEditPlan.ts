@@ -50,7 +50,6 @@ import {
   removeBubblesForDeletedRows,
   bubbleRetargetWouldCycle,
   directChildrenOfBubble,
-  reattachDirectChildrenAfterDeleteKeep,
   removeSpeechBubble,
   removeSpeechBubbleAndDescendants,
   replaceSpeechBubble,
@@ -74,33 +73,7 @@ import type {
   Task,
   VisibleRow,
 } from "./types";
-import {
-  layoutVisibleSidebarBubblePaints,
-  type SidebarBubbleLayoutEnv,
-} from "./bubbleLayout";
-
 const MCP_BUBBLE_MIN_WIDTH = 72;
-
-const MCP_BUBBLE_LAYOUT_SIDEBAR_WIDTH = 200;
-const MCP_BUBBLE_LAYOUT_ROW_HEIGHT = 24;
-
-function mcpSidebarBubbleLayoutEnv(
-  visibleRows: readonly VisibleRow[],
-): SidebarBubbleLayoutEnv {
-  return {
-    rows: visibleRows,
-    scrollY: 0,
-    viewportHeight: 10_000_000,
-    rowHeight: MCP_BUBBLE_LAYOUT_ROW_HEIGHT,
-    hiddenIndexes: [],
-    stickyDraws: [],
-    sidebarWidth: MCP_BUBBLE_LAYOUT_SIDEBAR_WIDTH,
-    scale: 1,
-    collapsedBubbleIds: new Set(),
-    bubblesHidden: false,
-    measuredHeightFor: () => 32,
-  };
-}
 
 function bubbleTextEmptyMessage(text: string): string | null {
   return text.trim().length === 0 ? "文が空です。" : null;
@@ -1015,40 +988,27 @@ export function tryMcpUpdateBubble(
 export function tryMcpDeleteBubble(
   document: ScheduleDocument,
   op: McpEditPlanDeleteBubbleOp,
-  visibleRows: readonly VisibleRow[],
+  _visibleRows: readonly VisibleRow[],
 ): McpEditPlanApplyResult {
+  void _visibleRows;
   const list = speechBubblesOrEmpty(document.bubbles);
   if (!list.some((item) => item.id === op.bubbleId)) {
     return { ok: false, message: "吹き出しが見つかりません。" };
   }
-  const children = directChildrenOfBubble(list, op.bubbleId);
-  if (children.length > 0 && op.attached == null) {
+  if (op.attached === "keep") {
     return {
       ok: false,
       message:
-        "直接の子がある吹き出しを deleteBubble するときは attached が必要です。",
+        'attached の "keep" は使えません。子がある吹き出しは子孫ごと削除されます。',
     };
   }
+  const children = directChildrenOfBubble(list, op.bubbleId);
   if (children.length === 0) {
     const next = removeSpeechBubble(document.bubbles, op.bubbleId);
     return { ok: true, document: { ...document, bubbles: next } };
   }
-  if (op.attached === "delete") {
-    const next = removeSpeechBubbleAndDescendants(list, op.bubbleId);
-    return { ok: true, document: { ...document, bubbles: next } };
-  }
-  const env = mcpSidebarBubbleLayoutEnv(visibleRows);
-  const paints = layoutVisibleSidebarBubblePaints(list, env);
-  const nextList = reattachDirectChildrenAfterDeleteKeep({
-    bubbles: list,
-    deletedId: op.bubbleId,
-    paints,
-    layoutEnv: env,
-  });
-  if (nextList == null) {
-    return { ok: false, message: "吹き出しを削除できません。" };
-  }
-  return { ok: true, document: { ...document, bubbles: nextList } };
+  const next = removeSpeechBubbleAndDescendants(list, op.bubbleId);
+  return { ok: true, document: { ...document, bubbles: next } };
 }
 
 export function applyMcpEditPlanOps(
@@ -1438,10 +1398,17 @@ export function parseMcpEditPlanOps(
         bubbleId: op.bubbleId,
       };
       if ("attached" in op && op.attached !== undefined) {
-        if (op.attached !== "delete" && op.attached !== "keep") {
+        if (op.attached === "keep") {
           return {
             ok: false,
-            message: 'attached は "delete" または "keep" にしてください。',
+            message:
+              'attached の "keep" は使えません。子がある吹き出しは子孫ごと削除されます。',
+          };
+        }
+        if (op.attached !== "delete") {
+          return {
+            ok: false,
+            message: 'attached は "delete" にしてください。',
           };
         }
         parsed.attached = op.attached;

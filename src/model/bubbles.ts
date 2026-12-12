@@ -1,16 +1,10 @@
-import {
-  bubbleAnchorPointForTarget,
-  speechBubbleDxDyPreservingBoxScreenPosition,
-  type SidebarBubbleLayoutEnv,
-  visibleRowId,
-} from "./bubbleLayout";
+import { visibleRowId } from "./bubbleLayout";
 import {
   collectDescendantBubbleIds,
   directChildrenOfBubble,
   findBubbleTargetCycles,
   resolveBubbleAnchorRowId,
   speechBubblesById,
-  targetAndAttachAfterDeleteKeep,
   bubbleRetargetWouldCycle,
 } from "./bubbleGraph";
 import { isOutlineBranch } from "./hierarchy";
@@ -416,8 +410,6 @@ export {
   resolveBubbleAnchorRowId,
 };
 
-export type SpeechBubbleDeleteAttached = "delete" | "keep";
-
 export function removeSpeechBubbleAndDescendants(
   bubbles: readonly SpeechBubble[],
   bubbleId: ScheduleId,
@@ -426,54 +418,6 @@ export function removeSpeechBubbleAndDescendants(
   drop.add(bubbleId);
   const next = bubbles.filter((bubble) => !drop.has(bubble.id));
   return next.length > 0 ? next : undefined;
-}
-
-export function reattachDirectChildrenAfterDeleteKeep(params: {
-  bubbles: readonly SpeechBubble[];
-  deletedId: ScheduleId;
-  paints: ReadonlyMap<
-    ScheduleId,
-    import("./bubbleLayout").SidebarBubblePaintLayout
-  >;
-  layoutEnv: SidebarBubbleLayoutEnv;
-}): SpeechBubble[] | undefined {
-  const deleted = params.bubbles.find((item) => item.id === params.deletedId);
-  if (deleted == null) return undefined;
-  const children = directChildrenOfBubble(params.bubbles, params.deletedId);
-  if (children.length === 0) return undefined;
-  const { target, attach } = targetAndAttachAfterDeleteKeep(deleted);
-  const newAnchor = bubbleAnchorPointForTarget({
-    target,
-    attach,
-    bubbles: params.bubbles,
-    paints: params.paints,
-    env: params.layoutEnv,
-  });
-  if (newAnchor == null) return undefined;
-  let changed = false;
-  const next = params.bubbles.map((bubble) => {
-    const child = children.find((item) => item.id === bubble.id);
-    if (child == null) return bubble;
-    const layout = params.paints.get(child.id);
-    if (layout == null) return bubble;
-    const { dx, dy } = speechBubbleDxDyPreservingBoxScreenPosition({
-      boxLeft: layout.box.left,
-      boxTop: layout.box.top,
-      newAnchorPoint: newAnchor,
-      scale: params.layoutEnv.scale,
-    });
-    const updated: SpeechBubble = {
-      ...bubble,
-      target,
-      attach,
-      dx,
-      dy,
-    };
-    if (!bubblesEqual(bubble, updated)) changed = true;
-    return updated;
-  });
-  const withoutDeleted = next.filter((item) => item.id !== params.deletedId);
-  return changed ? withoutDeleted : undefined;
 }
 
 export function cloneBubbles(
