@@ -1866,14 +1866,22 @@ describe("edit_plan bubble ops", () => {
 
   it("deleteBubble_withChildren_deletesWithoutAttached", () => {
     const doc = docWithBubbleChain();
-    const applied = applyMcpEditPlanOps(
-      doc,
-      [{ type: "deleteBubble", bubbleId: BUBBLE_PARENT }],
-      visibleRows,
-    );
+    const parsed = parseMcpEditPlanOps({
+      ops: [
+        {
+          type: "deleteBubble",
+          bubbleId: BUBBLE_PARENT,
+        },
+      ],
+    });
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    const before = JSON.stringify(doc.bubbles);
+    const applied = applyMcpEditPlanOps(doc, parsed.ops, visibleRows);
     expect(applied.ok).toBe(true);
     if (!applied.ok) return;
     expect(applied.document.bubbles).toBeUndefined();
+    expect(JSON.stringify(doc.bubbles)).toBe(before);
   });
 
   it("deleteBubble_deleteRemovesDescendants", () => {
@@ -1899,20 +1907,20 @@ describe("edit_plan bubble ops", () => {
 
   it("deleteBubble_rejectsAttachedKeep", () => {
     const doc = docWithBubbleChain();
-    const applied = applyMcpEditPlanOps(
-      doc,
-      [
+    const before = JSON.stringify(doc.bubbles);
+    const parsed = parseMcpEditPlanOps({
+      ops: [
         {
           type: "deleteBubble",
           bubbleId: BUBBLE_PARENT,
           attached: "keep",
         },
       ],
-      visibleRows,
-    );
-    expect(applied.ok).toBe(false);
-    if (!applied.ok) {
-      expect(applied.message).toContain("keep");
+    });
+    expect(parsed.ok).toBe(false);
+    if (!parsed.ok) {
+      expect(parsed.message).toContain("keep");
     }
+    expect(JSON.stringify(doc.bubbles)).toBe(before);
   });
 });
