@@ -629,6 +629,9 @@ function parentBubbleVisible(
   paints: ReadonlyMap<ScheduleId, SidebarBubblePaintLayout>,
   env: SidebarBubbleLayoutEnv,
 ): boolean {
+  if (bubble.target.kind === "bar") {
+    return false;
+  }
   if (bubble.target.kind === "row") {
     return rowPlacementForBubble(bubble, byId, env) != null;
   }
@@ -653,6 +656,9 @@ export function layoutVisibleSidebarBubblePaints(
       if (paints.has(bubble.id)) continue;
       if (!parentBubbleVisible(bubble, byId, paints, env)) continue;
       const measuredHeight = env.measuredHeightFor(bubble);
+      if (bubble.target.kind === "bar") {
+        continue;
+      }
       if (bubble.target.kind === "row") {
         const placement = rowPlacementForBubble(bubble, byId, env);
         if (placement == null) continue;

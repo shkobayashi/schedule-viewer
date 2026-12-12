@@ -1,9 +1,27 @@
+import { visibleSpeechBubbleOrder } from "./bubbles";
 import {
-  visibleSpeechBubbleIdSet,
-  visibleSpeechBubbleOrder,
-} from "./bubbles";
-import type { SidebarBubbleLayoutEnv } from "./bubbleLayout";
-import type { SpeechBubble, VisibleRow } from "./types";
+  layoutVisibleSidebarBubblePaints,
+  type SidebarBubbleLayoutEnv,
+} from "./bubbleLayout";
+import {
+  layoutVisibleChartBarBubblePaints,
+  type ChartBarBubbleLayoutEnv,
+} from "./chartBarBubbleLayout";
+import type { ScheduleId, SpeechBubble, VisibleRow } from "./types";
+
+export function visibleSpeechBubbleIdSet(
+  bubbles: readonly SpeechBubble[] | undefined,
+  env: SidebarBubbleLayoutEnv,
+  chartEnv?: ChartBarBubbleLayoutEnv,
+): ReadonlySet<ScheduleId> {
+  const ids = new Set(layoutVisibleSidebarBubblePaints(bubbles, env).keys());
+  if (chartEnv != null) {
+    for (const id of layoutVisibleChartBarBubblePaints(bubbles, chartEnv).keys()) {
+      ids.add(id);
+    }
+  }
+  return ids;
+}
 
 export function visibleSpeechBubbleCount(
   bubbles: readonly SpeechBubble[] | undefined,

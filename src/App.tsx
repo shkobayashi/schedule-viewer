@@ -31,12 +31,12 @@ import {
   TaskDetailPanel,
   type TaskDetailPanelHandle,
 } from "./components/TaskDetailPanel";
-import {
-  speechBubblePaletteTargetRow,
-  visibleSpeechBubbleIdSet,
-} from "./model/bubbles";
+import { speechBubblePaletteTargetRow } from "./model/bubbles";
 import { sidebarBubbleLayoutEnvForVisibleRows } from "./model/bubbleLayout";
-import { visibleSpeechBubbleCount } from "./model/speechBubbleVisibility";
+import {
+  visibleSpeechBubbleCount,
+  visibleSpeechBubbleIdSet,
+} from "./model/speechBubbleVisibility";
 import { visibleTaskIds } from "./model/taskSelection";
 import { TaskEditDialog } from "./components/TaskEditDialog";
 import { TaskNoteDialog } from "./components/TaskNoteDialog";
@@ -3737,6 +3737,7 @@ function App() {
         levels: schedule.levels,
         outline: schedule.outline,
         connections: schedule.connections,
+        bubbles: schedule.bubbles,
       });
     },
     replaceScheduleDocument: (document) =>
