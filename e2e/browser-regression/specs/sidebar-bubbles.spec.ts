@@ -302,7 +302,7 @@ test("retargets a sidebar bubble by dragging the attach handle to another bubble
   expect(Math.round(afterBox.y)).toBe(Math.round(beforeBox.y));
 });
 
-test("delete confirmation offers 削除する and 残す for attached bubbles", async ({
+test("deleteBubble_withChildren_removesDescendantsWithoutDialog", async ({
   page,
 }) => {
   const parent = await addBubbleOnTaskRow(page, "行01", "削除親");
@@ -338,21 +338,45 @@ test("delete confirmation offers 削除する and 残す for attached bubbles", 
   const parentBubble = page.locator(".sidebar-bubble", { hasText: "削除親" });
   await parentBubble.click();
   await page.keyboard.press("Delete");
-  const dialog = page.getByRole("dialog", { name: "吹き出しの削除" });
-  await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole("button", { name: "削除する" })).toBeVisible();
-  await expect(dialog.getByRole("button", { name: "残す" })).toBeVisible();
-  await dialog.getByRole("button", { name: "残す" }).click();
-  await expect(dialog).toHaveCount(0);
-  await expect(page.locator(".sidebar-bubble", { hasText: "削除親" })).toHaveCount(0);
-  await expect(page.locator(".sidebar-bubble", { hasText: "削除子" })).toHaveCount(1);
+  await expect(page.getByRole("dialog", { name: "吹き出しの削除" })).toHaveCount(0);
+  await expect(page.locator(".sidebar-bubble")).toHaveCount(0);
+});
 
-  await clickUndoOnce(page);
-  await expect(page.locator(".sidebar-bubble", { hasText: "削除親" })).toHaveCount(1);
+test("deleteBubble_withChildren_undoRestoresAllInOneStep", async ({ page }) => {
+  const parent = await addBubbleOnTaskRow(page, "行01", "削除親");
+  const parentId = await parent.getAttribute("data-bubble-id");
+  if (parentId == null) throw new Error("parent bubble id missing");
+  const child = await addBubbleOnTaskRow(page, "行02", "削除子");
+  await child.click();
+  const handle = page.locator(".sidebar-bubble-retarget-handle");
+  const handleBox = await handle.boundingBox();
+  const parentBox = await parent.boundingBox();
+  if (!handleBox || !parentBox) throw new Error("layout missing");
+  await page.mouse.move(
+    handleBox.x + handleBox.width / 2,
+    handleBox.y + handleBox.height / 2,
+  );
+  await page.mouse.down();
+  await page.mouse.move(
+    parentBox.x + parentBox.width / 2,
+    parentBox.y + parentBox.height / 2,
+  );
+  const candidate = page
+    .locator(`.sidebar-bubble-retarget-candidate[data-retarget-bubble-id="${parentId}"]`)
+    .first();
+  const candidateBox = await candidate.boundingBox();
+  if (!candidateBox) throw new Error("candidate missing");
+  await page.mouse.move(
+    candidateBox.x + candidateBox.width / 2,
+    candidateBox.y + candidateBox.height / 2,
+  );
+  await page.mouse.up();
 
+  const parentBubble = page.locator(".sidebar-bubble", { hasText: "削除親" });
   await parentBubble.click();
   await page.keyboard.press("Delete");
-  await expect(dialog).toBeVisible();
-  await dialog.getByRole("button", { name: "削除する" }).click();
   await expect(page.locator(".sidebar-bubble")).toHaveCount(0);
+  await clickUndoOnce(page);
+  await expect(page.locator(".sidebar-bubble", { hasText: "削除親" })).toHaveCount(1);
+  await expect(page.locator(".sidebar-bubble", { hasText: "削除子" })).toHaveCount(1);
 });

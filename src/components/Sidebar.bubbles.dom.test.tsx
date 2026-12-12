@@ -1279,12 +1279,25 @@ describe("Sidebar bubble retarget handle", () => {
     expect(doc.bubbles).toHaveLength(2);
   });
 
-  it("bubbleOnBubble_deleteAttached_isOneUndoStep", async () => {
+  it("deleteBubble_withChildren_removesDescendantsWithoutDialog", async () => {
     const parent = await mountBubbleChainForDelete();
     fireEvent.click(parent);
     pressKey(document.body, { key: "Delete" });
-    await screen.findByRole("dialog", { name: "吹き出しの削除" });
-    fireEvent.click(screen.getByRole("button", { name: "削除する" }));
+    expect(
+      screen.queryByRole("dialog", { name: "吹き出しの削除" }),
+    ).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(0),
+    );
+    await waitForMcpScreenBridgeReady();
+    const doc = await readCurrentScheduleDocument();
+    expect(doc.bubbles ?? []).toHaveLength(0);
+  });
+
+  it("deleteBubble_withChildren_undoRestoresAllInOneStep", async () => {
+    const parent = await mountBubbleChainForDelete();
+    fireEvent.click(parent);
+    pressKey(document.body, { key: "Delete" });
     await waitFor(() =>
       expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(0),
     );
@@ -1294,21 +1307,11 @@ describe("Sidebar bubble retarget handle", () => {
     );
     expect(bubbleByText("親吹き出し")).toBeTruthy();
     expect(bubbleByText("子吹き出し")).toBeTruthy();
-  });
-
-  it("bubbleOnBubble_keepAttached_isOneUndoStep", async () => {
-    const parent = await mountBubbleChainForDelete();
-    fireEvent.click(parent);
-    pressKey(document.body, { key: "Delete" });
-    await screen.findByRole("dialog", { name: "吹き出しの削除" });
-    fireEvent.click(screen.getByRole("button", { name: "残す" }));
-    await waitFor(() =>
-      expect(screen.queryByText("親吹き出し")).not.toBeInTheDocument(),
+    await waitForMcpScreenBridgeReady();
+    const doc = await readCurrentScheduleDocument();
+    expect(doc.bubbles?.map((item) => item.id).sort()).toEqual(
+      [CHAIN_CHILD_BUBBLE_ID, PRELOADED_BUBBLE_ID].sort(),
     );
-    expect(bubbleByText("子吹き出し")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "取り消し" }));
-    await waitFor(() => bubbleByText("親吹き出し"));
-    expect(bubbleByText("子吹き出し")).toBeTruthy();
   });
 
   it("bubbleOnBubble_dropOnSelfReverts", async () => {
