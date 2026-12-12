@@ -629,7 +629,7 @@ function parentBubbleVisible(
   paints: ReadonlyMap<ScheduleId, SidebarBubblePaintLayout>,
   env: SidebarBubbleLayoutEnv,
 ): boolean {
-  if (bubble.target.kind === "bar") {
+  if (bubble.target.kind === "bar" || bubble.target.kind === "milestone") {
     return false;
   }
   if (bubble.target.kind === "row") {
@@ -656,7 +656,7 @@ export function layoutVisibleSidebarBubblePaints(
       if (paints.has(bubble.id)) continue;
       if (!parentBubbleVisible(bubble, byId, paints, env)) continue;
       const measuredHeight = env.measuredHeightFor(bubble);
-      if (bubble.target.kind === "bar") {
+      if (bubble.target.kind === "bar" || bubble.target.kind === "milestone") {
         continue;
       }
       if (bubble.target.kind === "row") {

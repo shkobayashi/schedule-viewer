@@ -60,6 +60,7 @@ import {
   MilestoneHoverOverlay,
 } from "./MilestoneHoverOverlay";
 import { ChartBarBubbles } from "./ChartBarBubbles";
+import { ChartMilestoneBubbles } from "./ChartMilestoneBubbles";
 import { SidebarBubbles } from "./SidebarBubbles";
 import type { SpeechBubble } from "../model/types";
 
@@ -713,36 +714,57 @@ export function Timeline({
         onAddMilestoneContextMenu={onAddMilestoneContextMenu}
       />
       {milestoneBandHeight > 0 ? (
-        <MilestoneBand
-          bandLayout={milestoneBandLayout}
-          width={width}
-          height={milestoneBandHeight}
-          laneHeight={milestoneLaneHeight}
-          diamondSize={milestoneDiamondSize}
-          fontSize={milestoneFontSize}
-          pxPerDay={pxPerDay}
-          dateToX={dateToX}
-          linkMode={linkMode}
-          containerRef={bandRef}
-          onMove={onMoveMilestone}
-          onOpenEdit={onOpenMilestone}
-          onContextMenu={onMilestoneContextMenu}
-          onToggleGuideLine={onToggleMilestoneGuideLine}
-          onEmptyContextMenu={onAddMilestoneContextMenu}
-          onWheel={onWheelHeader}
-          chart={chart}
-          onHoverMilestone={onHoverMilestone}
-          milestoneGuideLineIds={milestoneGuideLineIds}
-          diffMarkedMilestoneId={diffMarkedMilestoneId}
-          diffMarkStrokeWidth={diffMarkStrokeWidth}
-          {...buildTimelineMilestoneBandExplanationProps({
-            active: explanationActive,
-            milestoneHoles: explanationOverlayGeometry?.milestoneHoles,
-            colorScheme,
-            trialMilestones: explanationTrialMilestones,
-            milestoneIdsWithTrialMove,
-          })}
-        />
+        <div className="timeline-milestone-band-host" style={{ height: milestoneBandHeight }}>
+          <MilestoneBand
+            bandLayout={milestoneBandLayout}
+            width={width}
+            height={milestoneBandHeight}
+            laneHeight={milestoneLaneHeight}
+            diamondSize={milestoneDiamondSize}
+            fontSize={milestoneFontSize}
+            pxPerDay={pxPerDay}
+            dateToX={dateToX}
+            linkMode={linkMode}
+            containerRef={bandRef}
+            onMove={onMoveMilestone}
+            onOpenEdit={onOpenMilestone}
+            onContextMenu={onMilestoneContextMenu}
+            onToggleGuideLine={onToggleMilestoneGuideLine}
+            onEmptyContextMenu={onAddMilestoneContextMenu}
+            onWheel={onWheelHeader}
+            chart={chart}
+            onHoverMilestone={onHoverMilestone}
+            milestoneGuideLineIds={milestoneGuideLineIds}
+            diffMarkedMilestoneId={diffMarkedMilestoneId}
+            diffMarkStrokeWidth={diffMarkStrokeWidth}
+            {...buildTimelineMilestoneBandExplanationProps({
+              active: explanationActive,
+              milestoneHoles: explanationOverlayGeometry?.milestoneHoles,
+              colorScheme,
+              trialMilestones: explanationTrialMilestones,
+              milestoneIdsWithTrialMove,
+            })}
+          />
+          <ChartMilestoneBubbles
+            bubbles={bubbles}
+            bandLayout={milestoneBandLayout}
+            milestones={milestones}
+            bandHeight={milestoneBandHeight}
+            scrollX={scrollX}
+            viewportWidth={width}
+            uiScale={uiScale ?? 1}
+            pxPerDay={pxPerDay}
+            dateToX={dateToX}
+            diamondSize={milestoneDiamondSize}
+            selectedBubbleId={selectedBubbleId}
+            onSelectedBubbleIdChange={onSelectedBubbleIdChange}
+            onBubbleContextMenu={onSpeechBubbleContextMenu}
+            collapsedBubbleIds={collapsedBubbleIds}
+            onToggleSpeechBubbleCollapsed={onToggleSpeechBubbleCollapsed}
+            bubblesHidden={bubblesHidden}
+            linkMode={linkMode}
+          />
+        </div>
       ) : null}
       <TimelineMilestoneExplanationBalloons
         active={explanationActive}

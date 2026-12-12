@@ -314,6 +314,10 @@ export type McpScreenBridgeSelectedBubblesSnap = McpScreenBridgeViewportSnap & {
   bubblesHidden?: boolean;
   effectiveUiScale: number;
   barHeight: number;
+  milestoneBandLayout?: import("./milestones").MilestoneBandLayout;
+  bandMilestones?: readonly Milestone[];
+  milestoneBandHeight?: number;
+  milestoneDiamondSize?: number;
   stickyHiddenIndexes?: readonly number[];
   stickyDraws?: readonly StickyDraw[];
   bubbleMeasuredHeights?: ReadonlyMap<ScheduleId, number>;
@@ -346,6 +350,25 @@ export function mcpSelectedBubblesPayloadInputFromSnap(
       collapsedBubbleIds: snap.collapsedBubbleIds,
       bubbleMeasuredHeights: snap.bubbleMeasuredHeights,
     },
+  chartMilestoneVisibility:
+    snap.milestoneBandLayout != null &&
+    snap.bandMilestones != null &&
+    snap.milestoneDiamondSize != null
+      ? {
+          milestoneBandLayout: snap.milestoneBandLayout,
+          milestones: snap.bandMilestones,
+          milestoneBandHeight: snap.milestoneBandHeight ?? 0,
+          scrollX: snap.scrollX,
+          viewportWidth: snap.chartWidth,
+          pxPerDay: snap.pxPerDay,
+          viewStart: snap.viewStart,
+          effectiveUiScale: snap.effectiveUiScale,
+          milestoneDiamondSize: snap.milestoneDiamondSize,
+          bubblesHidden: snap.bubblesHidden,
+          collapsedBubbleIds: snap.collapsedBubbleIds,
+          bubbleMeasuredHeights: snap.bubbleMeasuredHeights,
+        }
+      : undefined,
   };
 }
 

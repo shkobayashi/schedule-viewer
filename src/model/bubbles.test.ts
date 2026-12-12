@@ -245,16 +245,39 @@ describe("validateBubbles", () => {
     ).toBe(true);
   });
 
-  it("rejects milestone target kind in semantics", () => {
+  it("accepts milestone target when milestone exists", () => {
+    const MS = "f1000001-0000-4000-8000-000000000001";
+    const GRP = "a1000001-0000-4000-8000-000000000099";
+    const doc = taskDoc({
+      milestoneGroups: [{ id: GRP, name: "G" }],
+      milestones: [
+        {
+          id: MS,
+          name: "MS",
+          date: "2026-04-01",
+          confidence: "committed",
+          groupId: GRP,
+        },
+      ],
+      bubbles: [
+        bubble({
+          target: { kind: "milestone", id: MS },
+        }),
+      ],
+    });
+    expect(validateBubbles(doc)).toEqual([]);
+  });
+
+  it("rejects milestone target when milestone id is missing", () => {
     const doc = taskDoc({
       bubbles: [
         bubble({
-          target: { kind: "milestone" as "row", id: TASK },
+          target: { kind: "milestone", id: "99999999-9999-4999-8999-999999999999" },
         }),
       ],
     });
     expect(
-      validateBubbles(doc).some((i) => i.path.includes("/target/kind")),
+      validateBubbles(doc).some((i) => i.path.endsWith("/target/id")),
     ).toBe(true);
   });
 

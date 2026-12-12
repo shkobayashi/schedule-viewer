@@ -1837,17 +1837,39 @@ describe("edit_plan bubble ops", () => {
     expect(added?.target).toEqual({ kind: "bar", id: TASK_A });
   });
 
-  it("parseMcpEditPlan_addBubbleRejectsMilestoneTarget", () => {
+  it("parseMcpEditPlan_addBubbleAcceptsMilestoneTarget", () => {
+    const MS = "f1000001-0000-4000-8000-000000000001";
+    const doc: ScheduleDocument = {
+      ...docWithBubbleChain(),
+      milestoneGroups: [{ id: "mg1", name: "G" }],
+      milestones: [
+        {
+          id: MS,
+          name: "星",
+          date: "2026-04-01",
+          confidence: "committed",
+          groupId: "mg1",
+        },
+      ],
+    };
     const parsed = parseMcpEditPlanOps({
       ops: [
         {
           type: "addBubble",
-          target: { kind: "milestone", id: TASK_A },
-          text: "x",
+          target: { kind: "milestone", id: MS },
+          text: "マイルストンに付く",
         },
       ],
     });
-    expect(parsed.ok).toBe(false);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    const applied = applyMcpEditPlanOps(doc, parsed.ops, visibleRows);
+    expect(applied.ok).toBe(true);
+    if (!applied.ok) return;
+    const added = applied.document.bubbles?.find(
+      (item) => item.text === "マイルストンに付く",
+    );
+    expect(added?.target).toEqual({ kind: "milestone", id: MS });
   });
 
   it("parseMcpEditPlan_addBubbleRejectsPredecessorTarget", () => {
@@ -1889,6 +1911,43 @@ describe("edit_plan bubble ops", () => {
       });
       expect(parsed.ok).toBe(false);
     }
+  });
+
+  it("parseMcpEditPlan_updateBubbleSetsMilestoneAttach", () => {
+    const MS = "f1000001-0000-4000-8000-000000000001";
+    const doc: ScheduleDocument = {
+      ...docWithBubbleChain(),
+      milestoneGroups: [{ id: "mg1", name: "G" }],
+      milestones: [
+        {
+          id: MS,
+          name: "星",
+          date: "2026-04-01",
+          confidence: "committed",
+          groupId: "mg1",
+        },
+      ],
+    };
+    const bubbleId = doc.bubbles![0]!.id;
+    const parsed = parseMcpEditPlanOps({
+      ops: [
+        {
+          type: "updateBubble",
+          bubbleId,
+          target: { kind: "milestone", id: MS },
+          side: "right",
+          ratio: 0.5,
+        },
+      ],
+    });
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    const applied = applyMcpEditPlanOps(doc, parsed.ops, visibleRows);
+    expect(applied.ok).toBe(true);
+    if (!applied.ok) return;
+    const updated = applied.document.bubbles?.find((item) => item.id === bubbleId);
+    expect(updated?.target).toEqual({ kind: "milestone", id: MS });
+    expect(updated?.attach).toEqual({ side: "right", ratio: 0.5 });
   });
 
   it("parseMcpEditPlan_updateBubbleSetsBarAttach", () => {

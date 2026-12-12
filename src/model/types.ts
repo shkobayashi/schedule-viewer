@@ -111,6 +111,7 @@ export type BubbleAttach = {
 export type SpeechBubbleTarget =
   | { kind: "row"; id: ScheduleId }
   | { kind: "bar"; id: ScheduleId }
+  | { kind: "milestone"; id: ScheduleId }
   | { kind: "bubble"; id: ScheduleId };
 
 /** 吹き出し本文のサイズ。`md`（12px）は省略する。 */

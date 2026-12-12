@@ -7,16 +7,29 @@ import {
   layoutVisibleChartBarBubblePaints,
   type ChartBarBubbleLayoutEnv,
 } from "./chartBarBubbleLayout";
+import {
+  layoutVisibleChartMilestoneBubblePaints,
+  type ChartMilestoneBubbleLayoutEnv,
+} from "./chartMilestoneBubbleLayout";
 import type { ScheduleId, SpeechBubble, VisibleRow } from "./types";
 
 export function visibleSpeechBubbleIdSet(
   bubbles: readonly SpeechBubble[] | undefined,
   env: SidebarBubbleLayoutEnv,
   chartEnv?: ChartBarBubbleLayoutEnv,
+  chartMilestoneEnv?: ChartMilestoneBubbleLayoutEnv,
 ): ReadonlySet<ScheduleId> {
   const ids = new Set(layoutVisibleSidebarBubblePaints(bubbles, env).keys());
   if (chartEnv != null) {
     for (const id of layoutVisibleChartBarBubblePaints(bubbles, chartEnv).keys()) {
+      ids.add(id);
+    }
+  }
+  if (chartMilestoneEnv != null) {
+    for (const id of layoutVisibleChartMilestoneBubblePaints(
+      bubbles,
+      chartMilestoneEnv,
+    ).keys()) {
       ids.add(id);
     }
   }

@@ -281,6 +281,13 @@ export function validateBubbles(doc: ScheduleDocument): ValidationIssue[] {
           message: "存在しないタスク ID です",
         });
       }
+    } else if (bubble.target.kind === "milestone") {
+      if (!doc.milestones.some((m) => m.id === bubble.target.id)) {
+        issues.push({
+          path: `${base}/target/id`,
+          message: "存在しないマイルストン ID です",
+        });
+      }
     } else if (bubble.target.kind !== "row") {
       issues.push({
         path: `${base}/target/kind`,
@@ -714,7 +721,9 @@ export function visibleSpeechBubbleOrder(
   }
   for (const bubble of bubbles) {
     if (!visibleIds.has(bubble.id)) continue;
-    if (bubble.target.kind !== "bar") continue;
+    if (bubble.target.kind !== "bar" && bubble.target.kind !== "milestone") {
+      continue;
+    }
     if (order.includes(bubble.id)) continue;
     appendVisibleBubbleSubtree(bubble.id, bubbles, byId, visibleIds, order);
   }

@@ -220,20 +220,22 @@ function parseMcpBubbleTarget(
   if (target.kind === "bar") {
     return { ok: true, target: { kind: "bar", id: target.id } };
   }
+  if (target.kind === "milestone") {
+    return { ok: true, target: { kind: "milestone", id: target.id } };
+  }
   if (target.kind === "bubble") {
     return { ok: true, target: { kind: "bubble", id: target.id } };
   }
-  if (
-    target.kind === "milestone" ||
-    target.kind === "predecessor" ||
-    target.kind === "connection"
-  ) {
+  if (target.kind === "predecessor" || target.kind === "connection") {
     return {
       ok: false,
       message: `target.kind ${String(target.kind)} はこの版では受け付けません。`,
     };
   }
-  return { ok: false, message: "target.kind は row、bar、または bubble です。" };
+  return {
+    ok: false,
+    message: "target.kind は row、bar、milestone、または bubble です。",
+  };
 }
 
 function usesOutlineDocument(document: ScheduleDocument): boolean {
@@ -802,6 +804,10 @@ export function tryMcpAddBubble(
     ) {
       return { ok: false, message: "タスクが見つかりません。" };
     }
+  } else if (op.target.kind === "milestone") {
+    if (!document.milestones.some((item) => item.id === op.target.id)) {
+      return { ok: false, message: "マイルストンが見つかりません。" };
+    }
   } else if (op.target.kind === "bubble") {
     if (!list.some((item) => item.id === op.target.id)) {
       return { ok: false, message: "吹き出しが見つかりません。" };
@@ -887,6 +893,10 @@ export function tryMcpUpdateBubble(
         ) == null
       ) {
         return { ok: false, message: "タスクが見つかりません。" };
+      }
+    } else if (target.kind === "milestone") {
+      if (!document.milestones.some((item) => item.id === target.id)) {
+        return { ok: false, message: "マイルストンが見つかりません。" };
       }
     } else if (target.kind === "bubble") {
       if (!list.some((item) => item.id === target.id)) {

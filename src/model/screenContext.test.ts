@@ -22,6 +22,7 @@ import {
   buildSelectedTasksPayload,
   buildSelectedBubblesPayload,
   type ChartBarBubbleVisibilityInput,
+  type ChartMilestoneBubbleVisibilityInput,
   mcpMembersForReadTools,
   mcpPayloadToToolBody,
   mcpReadToolsPayloadToToolBody,
@@ -36,6 +37,7 @@ import {
 } from "./rows";
 import { documentToJsonString } from "./serialize";
 import { parseDate } from "./dates";
+import { layoutMilestoneBand } from "./milestones";
 import { defaultScheduleFilterViewState } from "./scheduleFilterPersistence";
 import { BUILTIN_STATUS_ITEMS, type StatusItem } from "./statusCatalog";
 import type { ColorItem } from "./colorCatalog";
@@ -2587,6 +2589,72 @@ describe("buildSelectedBubblesPayload", () => {
       visibleRows: [],
     });
     expect(goneRow.bubbles).toEqual([]);
+  });
+
+  it("selectedBubbles_reportsMilestoneTarget", () => {
+    const MS = "f2000001-0000-4000-8000-000000000001";
+    const MS_GROUP = "c2000001-0000-4000-8000-000000000001";
+    const bandLayout = layoutMilestoneBand(
+      [{ id: MS_GROUP, name: "G" }],
+      [
+        {
+          id: MS,
+          name: "星",
+          date: "2026-04-01",
+          confidence: "committed",
+          groupId: MS_GROUP,
+        },
+      ],
+      new Set([MS_GROUP]),
+      22,
+      11,
+      11,
+      26,
+      "screen",
+    );
+    const msSpeechBubble: SpeechBubble = {
+      id: "d2000001-0000-4000-8000-000000000001",
+      target: { kind: "milestone", id: MS },
+      attach: { side: "right" as const, ratio: 0.5 },
+      dx: 12,
+      dy: -30,
+      width: 140,
+      text: "星吹き出し",
+    };
+    const chartMilestoneVisibility: ChartMilestoneBubbleVisibilityInput = {
+        milestoneBandLayout: bandLayout,
+        milestones: [
+          {
+            id: MS,
+            name: "星",
+            date: "2026-04-01",
+            confidence: "committed",
+            groupId: MS_GROUP,
+          },
+        ],
+        milestoneBandHeight: bandLayout.totalHeight,
+        scrollX: 0,
+        viewportWidth: 800,
+        pxPerDay: 22,
+        viewStart: parseDate("2026-01-01"),
+        effectiveUiScale: 1,
+        milestoneDiamondSize: 11,
+        bubblesHidden: false,
+        collapsedBubbleIds: new Set(),
+      };
+    const payload = buildSelectedBubblesPayload({
+      categories,
+      bubbles: [msSpeechBubble],
+      selectedBubbleIds: [msSpeechBubble.id],
+      visibleRows: [taskVisibleRow],
+      chartMilestoneVisibility,
+    });
+    expect(payload.bubbles[0]?.target).toEqual({
+      kind: "milestone",
+      id: MS,
+      name: "星",
+    });
+    expect(payload.bubbles[0]?.visible).toBe(true);
   });
 
   it("selectedBubbles_reportsBarTarget", () => {

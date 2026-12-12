@@ -367,6 +367,19 @@ export function buildExcelExportPayload(
     visibleGroupIds,
     columns,
   );
+  const milestoneExcelRowByMilestoneId = new Map<ScheduleId, number>();
+  let nextMilestoneExcelRow = 1;
+  for (const group of input.milestoneGroups) {
+    if (!visibleGroupIds.has(group.id)) continue;
+    const groupMilestones = input.exportMilestones.filter(
+      (item) => item.groupId === group.id,
+    );
+    if (groupMilestones.length === 0) continue;
+    for (const milestone of groupMilestones) {
+      milestoneExcelRowByMilestoneId.set(milestone.id, nextMilestoneExcelRow);
+    }
+    nextMilestoneExcelRow += 1;
+  }
 
   const headerRowIndex = 1 + milestoneRows.length;
   const bodyStartRow = headerRowIndex + 1;
@@ -574,6 +587,7 @@ export function buildExcelExportPayload(
       labelWidth,
       leftColCount,
       rowToBodyRow,
+      milestoneExcelRowByMilestoneId,
     );
 
   const todayLine = excelTodayLineDescriptor(

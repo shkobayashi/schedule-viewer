@@ -2704,6 +2704,18 @@ button:focus-visible,
   z-index: 4;
 }
 
+.timeline-milestone-band-host {
+  position: relative;
+}
+
+.chart-milestone-bubbles-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 4;
+}
+
 .sidebar-bubbles-tails {
   position: absolute;
   inset: 0;
