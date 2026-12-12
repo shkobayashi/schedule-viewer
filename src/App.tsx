@@ -31,12 +31,12 @@ import {
   TaskDetailPanel,
   type TaskDetailPanelHandle,
 } from "./components/TaskDetailPanel";
-import {
-  speechBubblePaletteTargetRow,
-  visibleSpeechBubbleIdSet,
-} from "./model/bubbles";
+import { speechBubblePaletteTargetRow } from "./model/bubbles";
 import { sidebarBubbleLayoutEnvForVisibleRows } from "./model/bubbleLayout";
-import { visibleSpeechBubbleCount } from "./model/speechBubbleVisibility";
+import {
+  visibleSpeechBubbleCount,
+  visibleSpeechBubbleIdSet,
+} from "./model/speechBubbleVisibility";
 import { DeleteSpeechBubbleDialog } from "./components/DeleteSpeechBubbleDialog";
 import { visibleTaskIds } from "./model/taskSelection";
 import { TaskEditDialog } from "./components/TaskEditDialog";

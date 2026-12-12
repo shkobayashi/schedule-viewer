@@ -7,9 +7,9 @@ import {
   removeBubblesForDeletedRows,
   stepVisibleSpeechBubbleSelection,
   validateBubbles,
-  visibleSpeechBubbleIdSet,
   visibleSpeechBubbleOrder,
 } from "./bubbles";
+import { visibleSpeechBubbleIdSet } from "./speechBubbleVisibility";
 import {
   bubbleAnchorFraction,
   bubbleAttachFraction,

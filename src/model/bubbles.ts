@@ -1,10 +1,5 @@
 import {
-  layoutVisibleChartBarBubblePaints,
-  type ChartBarBubbleLayoutEnv,
-} from "./chartBarBubbleLayout";
-import {
   bubbleAnchorPointForTarget,
-  layoutVisibleSidebarBubblePaints,
   speechBubbleDxDyPreservingBoxScreenPosition,
   type SidebarBubbleLayoutEnv,
   visibleRowId,
@@ -780,20 +775,6 @@ export function visibleSpeechBubbleOrder(
     appendVisibleBubbleSubtree(bubble.id, bubbles, byId, visibleIds, order);
   }
   return order;
-}
-
-export function visibleSpeechBubbleIdSet(
-  bubbles: readonly SpeechBubble[] | undefined,
-  env: SidebarBubbleLayoutEnv,
-  chartEnv?: ChartBarBubbleLayoutEnv,
-): ReadonlySet<ScheduleId> {
-  const ids = new Set(layoutVisibleSidebarBubblePaints(bubbles, env).keys());
-  if (chartEnv != null) {
-    for (const id of layoutVisibleChartBarBubblePaints(bubbles, chartEnv).keys()) {
-      ids.add(id);
-    }
-  }
-  return ids;
 }
 
 export function stepVisibleSpeechBubbleSelection(

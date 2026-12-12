@@ -64,9 +64,9 @@ import { sidebarBubbleLayoutEnvForVisibleRows } from "./bubbleLayout";
 import {
   resolveSpeechBubbleRowKind,
   rowNameMap,
-  visibleSpeechBubbleIdSet,
   type SpeechBubbleRowKindMcp,
 } from "./bubbles";
+import { visibleSpeechBubbleIdSet } from "./speechBubbleVisibility";
 import { filterTimelineBodyGuideLineMilestones } from "./timelineBodyGuideMilestones";
 import {
   NO_MILESTONE_FILTER,
