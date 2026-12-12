@@ -41,7 +41,14 @@ import {
   renderHierarchyGuideSvg,
   type HierarchyGuideSpec,
 } from "./hierarchyGuide";
-import type { Milestone, ScheduleId, SpeechBubble, Task, VisibleRow } from "./types";
+import type {
+  Milestone,
+  ScheduleId,
+  SpeechBubble,
+  Task,
+  TaskConnection,
+  VisibleRow,
+} from "./types";
 import {
   renderExportSpeechBubblesHtml,
   renderExportSpeechBubblesSvg,
@@ -64,6 +71,7 @@ export type ScheduleExportInput = {
   milestones: Milestone[];
   milestoneBandLayout: import("./milestones").MilestoneBandLayout;
   links: DependencyLink[];
+  connections?: readonly TaskConnection[];
   timelineStart: Date;
   timelineEnd: Date;
   totalDays: number;

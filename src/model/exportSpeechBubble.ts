@@ -179,7 +179,10 @@ export function collectExportSpeechBubbleLayouts(
         paintMap.set(id, shifted);
       }
     }
-    if (input.links != null && input.links.length > 0) {
+    if (
+      (input.links != null && input.links.length > 0) ||
+      (input.connections != null && input.connections.length > 0)
+    ) {
       const linkPolylines = buildExportLinkPolylines({
         visibleRows: input.visibleRows,
         headerHeight: input.headerHeight,
@@ -188,7 +191,7 @@ export function collectExportSpeechBubbleLayouts(
         barHeight: input.barHeight,
         pxPerDay: input.pxPerDay,
         timelineStart: input.timelineStart,
-        links: input.links,
+        links: input.links ?? [],
         connections: input.connections,
       });
       const linkEnv = chartLinkBubbleLayoutEnvForExport({

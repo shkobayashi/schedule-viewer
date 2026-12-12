@@ -1328,6 +1328,38 @@ describe("current_schedule JSON shape", () => {
     expect(json.bubbles[0]).not.toHaveProperty("anchor");
   });
 
+  it("current_schedule_writesPredecessorPeer", () => {
+    const FROM = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+    const TO = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+    const json = JSON.parse(
+      documentToJsonString({
+        schemaVersion: SCHEDULE_SCHEMA_VERSION,
+        title: "t",
+        milestoneGroups: [],
+        milestones: [],
+        categories: [],
+        bubbles: [
+          {
+            id: "b1000001-0000-4000-8000-000000000003",
+            target: { kind: "predecessor" as const, id: TO, peer: FROM },
+            attach: { side: "right" as const, ratio: 0.5 },
+            dx: 5,
+            dy: -6,
+            width: 88,
+            text: "線メモ",
+          },
+        ],
+      }),
+    );
+    expect(json.bubbles[0].target).toEqual({
+      kind: "predecessor",
+      id: TO,
+      peer: FROM,
+    });
+    expect(json.bubbles[0].attach).toEqual({ side: "right", ratio: 0.5 });
+    expect(json.bubbles[0]).not.toHaveProperty("anchor");
+  });
+
   it("current_schedule_rootOmitsBubblesHidden", () => {
     const json = JSON.parse(
       documentToJsonString({

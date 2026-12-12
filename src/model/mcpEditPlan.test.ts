@@ -1269,7 +1269,8 @@ describe("edit_plan bubble ops", () => {
           target: { kind: "task", id: TASK_A },
           text: "x",
         },
-        message: "target.kind は row、bar、milestone、または bubble です。",
+        message:
+          "target.kind は row、bar、milestone、predecessor、connection、または bubble です。",
       },
       {
         op: {
@@ -1981,6 +1982,54 @@ describe("edit_plan bubble ops", () => {
     if (!updated.ok) return;
     const bubble = updated.document.bubbles?.find((item) => item.id === bubbleId);
     expect(bubble?.attach).toEqual({ side: "bottom", ratio: 0.25 });
+  });
+
+  it("parseMcpEditPlan_updateBubbleSetsConnectionPair", () => {
+    const connDoc: ScheduleDocument = {
+      ...docWithBubbleChain(),
+      connections: [{ label: "関連", taskIds: [TASK_A, TASK_B] }],
+    };
+    const addParsed = parseMcpEditPlanOps({
+      ops: [
+        {
+          type: "addBubble",
+          target: { kind: "connection", id: TASK_A, peer: TASK_B },
+          text: "繋がり線",
+        },
+      ],
+    });
+    expect(addParsed.ok).toBe(true);
+    if (!addParsed.ok) return;
+    const added = applyMcpEditPlanOps(connDoc, addParsed.ops, visibleRows);
+    expect(added.ok).toBe(true);
+    if (!added.ok) return;
+    const bubbleId = added.document.bubbles?.find(
+      (item) => item.target.kind === "connection",
+    )?.id;
+    expect(bubbleId).toBeDefined();
+    const parsed = parseMcpEditPlanOps({
+      ops: [
+        {
+          type: "updateBubble",
+          bubbleId: bubbleId!,
+          target: { kind: "connection", id: TASK_A, peer: TASK_B },
+          side: "top",
+          ratio: 0.4,
+        },
+      ],
+    });
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    const updated = applyMcpEditPlanOps(added.document, parsed.ops, visibleRows);
+    expect(updated.ok).toBe(true);
+    if (!updated.ok) return;
+    const bubble = updated.document.bubbles?.find((item) => item.id === bubbleId);
+    expect(bubble?.target).toEqual({
+      kind: "connection",
+      id: TASK_A,
+      peer: TASK_B,
+    });
+    expect(bubble?.attach).toEqual({ side: "top", ratio: 0.4 });
   });
 
   it("parseMcpEditPlan_updateBubbleSetsMilestoneAttach", () => {

@@ -1,0 +1,544 @@
+// @vitest-environment jsdom
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ChartLinkBubbles } from "./ChartLinkBubbles";
+import { shouldCaptureNodeForMcp } from "../model/captureMainForMcp";
+import { connectionArcGeometry } from "../model/connections";
+import { pointOnPolylineAtRatio } from "../model/dependencies";
+import { MCP_TOOL_SET_VIEW } from "../model/mcpToolNames";
+import type { SpeechBubble } from "../model/types";
+import type { TimelineLinkPolyline } from "../model/timelineLinkPolylines";
+import {
+  dismissFirstRunIfPresent,
+  expandSidebarUntilTask,
+  installMatchMedia,
+  mountApp,
+} from "../test/appDomMount";
+import {
+  CHART_LINK_CAT_COLLAPSED,
+  CHART_LINK_CHILD,
+  CHART_LINK_CONN_BUBBLE,
+  CHART_LINK_PRED_BUBBLE,
+  CHART_LINK_TASK_A,
+  CHART_LINK_TASK_B,
+  CHART_LINK_TASK_C,
+  connBubble,
+  lastMcpReplyText,
+  predBubble,
+  readCurrentScheduleDocument,
+  runMcpTool,
+  scheduleJsonConnectionBubbleChain,
+  scheduleJsonConnectionBubbleOnCollapsedEndpoint,
+  scheduleJsonFilteredConnectionBubble,
+  scheduleJsonFilteredPredecessorBubble,
+  scheduleJsonLinkBubblesHidden,
+  scheduleJsonPlaygroundLinkBubbles,
+  scheduleJsonPredecessorBubbleChain,
+  scheduleJsonPredecessorBubbleOnCollapsedEndpoint,
+  waitForMcpScreenBridgeReady,
+  type McpScreenBridgeHarness,
+} from "../test/chartLinkBubblesAppHarness";
+import { seedRegressionCatalogs } from "../test/scheduleFileFlowTestEnv";
+import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
+import { readRegressionText } from "../test/searchErrorKeysFixtures";
+import type { McpScreenRequest } from "../model/mcpScreenBridgeSnap";
+
+const TASK_A = CHART_LINK_TASK_A;
+const TASK_B = CHART_LINK_TASK_B;
+const TASK_C = CHART_LINK_TASK_C;
+const PRED_BUBBLE = CHART_LINK_PRED_BUBBLE;
+const CONN_BUBBLE = CHART_LINK_CONN_BUBBLE;
+const CHILD = CHART_LINK_CHILD;
+const CAT_COLLAPSED = CHART_LINK_CAT_COLLAPSED;
+
+const invoke = vi.hoisted(() => vi.fn<ScheduleFileTauriInvoke>());
+
+const mcpScreenRequestHandler = vi.hoisted(() => ({
+  current: null as null | ((event: { payload: McpScreenRequest }) => void),
+}));
+
+const mcpListenDeferred = vi.hoisted(
+  () => [] as Array<{ event: string; resolve: (off: () => void) => void }>,
+);
+
+const mcpBridge = vi.hoisted(
+  (): McpScreenBridgeHarness => ({
+    mcpScreenRequestHandler,
+    mcpListenDeferred,
+  }),
+);
+
+function installChartLinkChromePrereqs() {
+  class ResizeObserverStub implements ResizeObserver {
+    constructor(private readonly callback: ResizeObserverCallback) {}
+    observe(target: Element) {
+      this.callback(
+        [
+          {
+            target,
+            contentRect: new DOMRect(0, 0, 1024, 480),
+          } as ResizeObserverEntry,
+        ],
+        this,
+      );
+    }
+    unobserve(): void {}
+    disconnect(): void {}
+  }
+  globalThis.ResizeObserver = ResizeObserverStub;
+  if (!Element.prototype.scrollIntoView) {
+    Element.prototype.scrollIntoView = () => undefined;
+  }
+}
+
+function straightPredecessorPolyline(): TimelineLinkPolyline {
+  return {
+    fromId: TASK_A,
+    toId: TASK_B,
+    kind: "predecessor",
+    broken: false,
+    points: [100, 20, 200, 20],
+  };
+}
+
+function horizontalConnectionPolyline(): TimelineLinkPolyline {
+  const geom = connectionArcGeometry(10, 40, 100, 200, 50, 140, 20, 10, []);
+  const id = TASK_A < TASK_C ? TASK_A : TASK_C;
+  const peer = TASK_A < TASK_C ? TASK_C : TASK_A;
+  return {
+    fromId: id,
+    toId: peer,
+    kind: "connection",
+    broken: false,
+    points: geom.points,
+  };
+}
+
+function renderChartLink(
+  bubbles: SpeechBubble[],
+  options: {
+    linkPolylines?: TimelineLinkPolyline[];
+    scrollX?: number;
+    uiScale?: number;
+    bubblesHidden?: boolean;
+    collapsedBubbleIds?: Set<string>;
+    selected?: boolean;
+  } = {},
+) {
+  const polylines =
+    options.linkPolylines ??
+    (bubbles.some((b) => b.target.kind === "connection")
+      ? [horizontalConnectionPolyline()]
+      : [straightPredecessorPolyline()]);
+  const selectedId =
+    options.selected === true ? bubbles[0]?.id ?? null : null;
+  return render(
+    <ChartLinkBubbles
+      bubbles={bubbles}
+      linkPolylines={polylines}
+      scrollX={options.scrollX ?? 0}
+      viewportWidth={800}
+      viewportHeight={400}
+      uiScale={options.uiScale ?? 1}
+      selectedBubbleId={selectedId}
+      onSelectedBubbleIdChange={() => {}}
+      onBubbleContextMenu={() => {}}
+      collapsedBubbleIds={options.collapsedBubbleIds}
+      bubblesHidden={options.bubblesHidden}
+    />,
+  ).container;
+}
+
+function appChartLinkBubbleElements(): NodeListOf<Element> {
+  const app = document.querySelector(".app");
+  if (app == null) {
+    return document.querySelectorAll("[data-chart-link-bubble='__none__']");
+  }
+  return app.querySelectorAll("[data-chart-link-bubble]");
+}
+
+vi.mock("react-konva", () => {
+  const Pass = ({ children }: { children?: React.ReactNode }) => <>{children}</>;
+  const Empty = () => null;
+  return {
+    Stage: Pass,
+    Layer: Pass,
+    Group: Pass,
+    Rect: Empty,
+    Line: Empty,
+    Text: Empty,
+    Arrow: Empty,
+    RegularPolygon: Empty,
+    Shape: Empty,
+  };
+});
+
+vi.mock("@tauri-apps/api/core", () => ({
+  isTauri: () => true,
+  invoke,
+}));
+
+vi.mock("@tauri-apps/api/window", () => ({
+  getCurrentWindow: () => ({
+    label: "main",
+    setFocus: vi.fn(),
+    close: vi.fn(),
+    onCloseRequested: () => Promise.resolve(() => undefined),
+    onFocusChanged: () => Promise.resolve(() => undefined),
+    onDragDropEvent: () => Promise.resolve(() => undefined),
+    setTitle: vi.fn().mockResolvedValue(undefined),
+  }),
+}));
+
+vi.mock("@tauri-apps/api/app", () => ({
+  getVersion: async () => "1.12.1",
+}));
+
+vi.mock("@tauri-apps/api/event", () => ({
+  listen: vi.fn(
+    (
+      event: string,
+      handler: (payload: { payload: McpScreenRequest }) => void,
+    ) =>
+      new Promise<() => void>((resolve) => {
+        if (event === "mcp-screen-request") {
+          mcpScreenRequestHandler.current = handler;
+        }
+        mcpListenDeferred.push({ event, resolve });
+      }),
+  ),
+}));
+
+vi.mock("@tauri-apps/plugin-updater", () => ({
+  check: vi.fn(async () => null),
+}));
+
+vi.mock("@tauri-apps/plugin-process", () => ({
+  relaunch: vi.fn(),
+}));
+
+describe("ChartLinkBubbles chrome", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 3, 15, 12, 0, 0));
+    localStorage.clear();
+    installChartLinkChromePrereqs();
+    seedRegressionCatalogs(readRegressionText);
+    installMatchMedia();
+    invoke.mockReset();
+    Element.prototype.scrollIntoView = () => undefined;
+    Object.defineProperty(window, "innerHeight", {
+      configurable: true,
+      value: 800,
+    });
+    Object.defineProperty(window, "innerWidth", {
+      configurable: true,
+      value: 1280,
+    });
+  });
+
+  afterEach(() => {
+    cleanup();
+    localStorage.clear();
+    mcpScreenRequestHandler.current = null;
+    mcpListenDeferred.length = 0;
+  });
+
+  it("chartPredecessorChrome_hiddenWhenEndpointFilteredOut", async () => {
+    const isolatedHidden = renderChartLink([predBubble()], { linkPolylines: [] });
+    expect(isolatedHidden.querySelectorAll("[data-chart-link-bubble]")).toHaveLength(
+      0,
+    );
+    cleanup();
+    const isolatedVisible = renderChartLink([predBubble()], {
+      linkPolylines: [straightPredecessorPolyline()],
+    });
+    expect(isolatedVisible.querySelectorAll("[data-chart-link-bubble]")).toHaveLength(
+      1,
+    );
+    cleanup();
+
+    const path = "/tmp/chart-link-bubbles/filtered-pred.json";
+    await mountApp(
+      { path, contents: scheduleJsonFilteredPredecessorBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await expandSidebarUntilTask("実装");
+    const search = screen.getByLabelText("タスク名で検索");
+    fireEvent.change(search, { target: { value: "ZYX_NO_TASK_MATCHES" } });
+    await waitFor(() => {
+      expect(document.querySelector(`[data-task-id="${TASK_A}"]`)).toBeNull();
+      expect(appChartLinkBubbleElements()).toHaveLength(0);
+    });
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles).toHaveLength(1);
+    expect(doc.bubbles?.[0]?.text).toBe("前後線吹き出し");
+  }, 15000);
+
+  it("chartPredecessorChrome_hiddenWhenEndpointRowCollapsed", async () => {
+    const isolated = renderChartLink([predBubble()], { linkPolylines: [] });
+    expect(isolated.querySelectorAll("[data-chart-link-bubble]")).toHaveLength(0);
+    cleanup();
+
+    const path = "/tmp/chart-link-bubbles/collapsed-pred.json";
+    await mountApp(
+      { path, contents: scheduleJsonPredecessorBubbleOnCollapsedEndpoint() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await waitFor(() => {
+      const taskRows = [...document.querySelectorAll(".sidebar-row.task")];
+      expect(taskRows.some((row) => row.textContent?.includes("実装"))).toBe(true);
+    });
+    await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, {
+      collapsedCategoryIds: [CAT_COLLAPSED],
+    });
+    await waitFor(() => {
+      const taskRows = [...document.querySelectorAll(".sidebar-row.task")];
+      expect(taskRows.some((row) => row.textContent?.includes("実装"))).toBe(
+        false,
+      );
+      expect(appChartLinkBubbleElements()).toHaveLength(0);
+    });
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles).toHaveLength(1);
+    expect(doc.bubbles?.[0]?.text).toBe("畳み端点");
+  }, 15000);
+
+  it("chartPredecessorChrome_boxAtLiteralPixelsWhenUiScale2", () => {
+    const bubble = predBubble({
+      dx: 12,
+      dy: -24,
+      attach: { side: "right", ratio: 0.5 },
+    });
+    const container = renderChartLink([bubble], { uiScale: 2 });
+    const el = container.querySelector(
+      `[data-bubble-id="${PRED_BUBBLE}"]`,
+    ) as HTMLElement;
+    expect(el).not.toBeNull();
+    expect(Number.parseFloat(el.style.left)).toBe(174);
+    expect(Number.parseFloat(el.style.top)).toBe(-28);
+  });
+
+  it("chartPredecessorChrome_childHiddenWhenParentCollapsed", async () => {
+    const child: SpeechBubble = {
+      id: CHILD,
+      target: { kind: "bubble", id: PRED_BUBBLE },
+      attach: { side: "top", ratio: 0.5 },
+      dx: 4,
+      dy: -10,
+      width: 100,
+      text: "子前後線",
+    };
+    const isolated = renderChartLink([predBubble(), child], {
+      collapsedBubbleIds: new Set([PRED_BUBBLE]),
+    });
+    expect(isolated.querySelectorAll("[data-chart-link-bubble]")).toHaveLength(1);
+    expect(isolated.textContent).not.toContain("子前後線");
+    cleanup();
+
+    const path = "/tmp/chart-link-bubbles/parent-collapsed-pred.json";
+    await mountApp(
+      { path, contents: scheduleJsonPredecessorBubbleChain() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await expandSidebarUntilTask("実装");
+    await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, {
+      collapsedBubbleIds: [PRED_BUBBLE],
+    });
+    expect(lastMcpReplyText(invoke)).toContain("見方を変えました");
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles).toHaveLength(2);
+    expect(doc.bubbles?.map((item) => item.text).sort()).toEqual(
+      ["前後線吹き出し", "子前後線"].sort(),
+    );
+  }, 15000);
+
+  it("chartPredecessorChrome_hiddenWhenBubblesHidden", async () => {
+    const container = renderChartLink([predBubble()], { bubblesHidden: true });
+    expect(container.querySelector("[data-chart-link-bubble]")).toBeNull();
+
+    const path = "/tmp/chart-link-bubbles/hidden-pred.json";
+    await mountApp({ path, contents: scheduleJsonLinkBubblesHidden() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, { bubblesHidden: true });
+    await waitFor(() =>
+      expect(document.querySelectorAll("[data-chart-link-bubble]")).toHaveLength(0),
+    );
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles?.length).toBeGreaterThanOrEqual(1);
+    expect(doc.bubbles?.some((item) => item.text === "前後線吹き出し")).toBe(true);
+  }, 15000);
+
+  it("chartPredecessorChrome_pngIncludesBoxExcludesHandle", () => {
+    const container = renderChartLink([predBubble()], { selected: true });
+    const body = container.querySelector(".sidebar-bubble-body");
+    expect(body).not.toBeNull();
+    expect(shouldCaptureNodeForMcp(body)).toBe(true);
+    expect(
+      container.querySelector(".sidebar-bubble-retarget-handle"),
+    ).toBeNull();
+  });
+
+  it("chartConnectionChrome_hiddenWhenEndpointFilteredOut", async () => {
+    const isolatedHidden = renderChartLink([connBubble()], { linkPolylines: [] });
+    expect(isolatedHidden.querySelectorAll("[data-chart-link-bubble]")).toHaveLength(
+      0,
+    );
+    cleanup();
+    const isolatedVisible = renderChartLink([connBubble()], {
+      linkPolylines: [horizontalConnectionPolyline()],
+    });
+    expect(isolatedVisible.querySelectorAll("[data-chart-link-bubble]")).toHaveLength(
+      1,
+    );
+    cleanup();
+
+    const path = "/tmp/chart-link-bubbles/filtered-conn.json";
+    await mountApp(
+      { path, contents: scheduleJsonFilteredConnectionBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    const search = screen.getByLabelText("タスク名で検索");
+    fireEvent.change(search, { target: { value: "ZYX_NO_TASK_MATCHES" } });
+    await waitFor(() => {
+      expect(document.querySelector(`[data-task-id="${TASK_A}"]`)).toBeNull();
+      expect(appChartLinkBubbleElements()).toHaveLength(0);
+    });
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles).toHaveLength(1);
+    expect(doc.bubbles?.[0]?.text).toBe("繋がり吹き出し");
+  }, 15000);
+
+  it("chartConnectionChrome_hiddenWhenEndpointRowCollapsed", async () => {
+    const isolated = renderChartLink([connBubble()], { linkPolylines: [] });
+    expect(isolated.querySelectorAll("[data-chart-link-bubble]")).toHaveLength(0);
+    cleanup();
+
+    const path = "/tmp/chart-link-bubbles/collapsed-conn.json";
+    await mountApp(
+      { path, contents: scheduleJsonConnectionBubbleOnCollapsedEndpoint() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await waitFor(() => {
+      const taskRows = [...document.querySelectorAll(".sidebar-row.task")];
+      expect(taskRows.some((row) => row.textContent?.includes("検証"))).toBe(true);
+    });
+    await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, {
+      collapsedCategoryIds: [CAT_COLLAPSED],
+    });
+    await waitFor(() => {
+      const taskRows = [...document.querySelectorAll(".sidebar-row.task")];
+      expect(taskRows.some((row) => row.textContent?.includes("検証"))).toBe(
+        false,
+      );
+      expect(appChartLinkBubbleElements()).toHaveLength(0);
+    });
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles).toHaveLength(1);
+    expect(doc.bubbles?.[0]?.text).toBe("畳み繋がり");
+  }, 15000);
+
+  it("chartConnectionChrome_boxAtLiteralPixelsWhenUiScale2", () => {
+    const poly = horizontalConnectionPolyline();
+    const midpoint = pointOnPolylineAtRatio(poly.points, 0.5)!;
+    const bubble = connBubble({
+      dx: 12,
+      dy: -24,
+      attach: { side: "right", ratio: 0.5 },
+    });
+    const container = renderChartLink([bubble], { uiScale: 2, linkPolylines: [poly] });
+    const el = container.querySelector(
+      `[data-bubble-id="${CONN_BUBBLE}"]`,
+    ) as HTMLElement;
+    expect(el).not.toBeNull();
+    expect(Number.parseFloat(el.style.left)).toBeCloseTo(midpoint.x + 12 * 2, 3);
+    expect(Number.parseFloat(el.style.top)).toBeCloseTo(midpoint.y - 24 * 2, 3);
+  });
+
+  it("chartConnectionChrome_childHiddenWhenParentCollapsed", async () => {
+    const child: SpeechBubble = {
+      id: CHILD,
+      target: { kind: "bubble", id: CONN_BUBBLE },
+      attach: { side: "top", ratio: 0.5 },
+      dx: 4,
+      dy: -10,
+      width: 100,
+      text: "子繋がり",
+    };
+    const isolated = renderChartLink([connBubble(), child], {
+      collapsedBubbleIds: new Set([CONN_BUBBLE]),
+    });
+    expect(isolated.querySelectorAll("[data-chart-link-bubble]")).toHaveLength(1);
+    expect(isolated.textContent).not.toContain("子繋がり");
+    cleanup();
+
+    const path = "/tmp/chart-link-bubbles/parent-collapsed-conn.json";
+    await mountApp(
+      { path, contents: scheduleJsonConnectionBubbleChain() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, {
+      collapsedBubbleIds: [CONN_BUBBLE],
+    });
+    expect(lastMcpReplyText(invoke)).toContain("見方を変えました");
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles).toHaveLength(2);
+    expect(doc.bubbles?.map((item) => item.text).sort()).toEqual(
+      ["繋がり吹き出し", "子繋がり"].sort(),
+    );
+  }, 15000);
+
+  it("chartConnectionChrome_hiddenWhenBubblesHidden", async () => {
+    const container = renderChartLink([connBubble()], { bubblesHidden: true });
+    expect(container.querySelector("[data-chart-link-bubble]")).toBeNull();
+
+    const path = "/tmp/chart-link-bubbles/hidden-conn.json";
+    await mountApp(
+      { path, contents: scheduleJsonPlaygroundLinkBubbles() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, { bubblesHidden: true });
+    await waitFor(() =>
+      expect(document.querySelectorAll("[data-chart-link-bubble]")).toHaveLength(0),
+    );
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles?.some((item) => item.text === "繋がり吹き出し")).toBe(true);
+  }, 15000);
+
+  it("chartConnectionChrome_pngIncludesBoxExcludesHandle", () => {
+    const container = renderChartLink([connBubble()], { selected: true });
+    const body = container.querySelector(".sidebar-bubble-body");
+    expect(body).not.toBeNull();
+    expect(shouldCaptureNodeForMcp(body)).toBe(true);
+    expect(
+      container.querySelector(".sidebar-bubble-retarget-handle"),
+    ).toBeNull();
+  });
+});

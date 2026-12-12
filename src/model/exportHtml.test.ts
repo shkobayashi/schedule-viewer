@@ -895,6 +895,220 @@ describe("schedule export documents", () => {
     expect(html).not.toContain("sidebar-bubble-retarget-handle");
   });
 
+  it("buildScheduleHtml_chartPredecessorIncludesVisibleChild", () => {
+    const FROM = "00000000-0000-4000-8000-0000000000e1";
+    const TO = "00000000-0000-4000-8000-0000000000e2";
+    const taskFrom: Task = {
+      ...task,
+      id: FROM,
+      name: "先行",
+      start: "2026-04-01",
+      end: "2026-04-03",
+      predecessors: [],
+    };
+    const taskTo: Task = {
+      ...task,
+      id: TO,
+      name: "後続",
+      start: "2026-04-04",
+      end: "2026-04-06",
+      predecessors: [FROM],
+    };
+    const parent: SpeechBubble = {
+      id: "00000000-0000-4000-8000-0000000000e3",
+      target: { kind: "predecessor", id: TO, peer: FROM },
+      attach: { side: "right", ratio: 0.5 },
+      dx: 24,
+      dy: -36,
+      width: 110,
+      text: "線の親",
+    };
+    const child: SpeechBubble = {
+      id: "00000000-0000-4000-8000-0000000000e4",
+      target: { kind: "bubble", id: parent.id },
+      attach: { side: "top", ratio: 0.5 },
+      dx: 4,
+      dy: -12,
+      width: 90,
+      text: "線の子HTML",
+    };
+    const exp = {
+      ...input(),
+      visibleRows: [
+        { type: "task" as const, task: taskFrom, y: 0 },
+        { type: "task" as const, task: taskTo, y: 32 },
+      ],
+      links: [{ fromId: FROM, toId: TO, broken: false }],
+      bubbles: [parent, child],
+    };
+    const html = buildScheduleHtml(exp);
+    const svg = buildScheduleSvg(exp);
+    expect(html).toContain("線の子HTML");
+    expect(svg).toContain("線の子HTML");
+  });
+
+  it("buildScheduleHtml_chartPredecessorOmitsHiddenChildAndHandle", () => {
+    const FROM = "00000000-0000-4000-8000-0000000000e5";
+    const TO = "00000000-0000-4000-8000-0000000000e6";
+    const taskFrom: Task = {
+      ...task,
+      id: FROM,
+      name: "先行",
+      start: "2026-04-01",
+      end: "2026-04-03",
+      predecessors: [],
+    };
+    const taskTo: Task = {
+      ...task,
+      id: TO,
+      name: "後続",
+      start: "2026-04-04",
+      end: "2026-04-06",
+      predecessors: [FROM],
+    };
+    const parent: SpeechBubble = {
+      id: "00000000-0000-4000-8000-0000000000e7",
+      target: { kind: "predecessor", id: TO, peer: FROM },
+      attach: { side: "right", ratio: 0.5 },
+      dx: 24,
+      dy: -36,
+      width: 110,
+      text: "線畳み親",
+    };
+    const child: SpeechBubble = {
+      id: "00000000-0000-4000-8000-0000000000e8",
+      target: { kind: "bubble", id: parent.id },
+      attach: { side: "top", ratio: 0.5 },
+      dx: 0,
+      dy: -10,
+      width: 90,
+      text: "隠れる線の子",
+    };
+    const exp = {
+      ...input(),
+      visibleRows: [
+        { type: "task" as const, task: taskFrom, y: 0 },
+        { type: "task" as const, task: taskTo, y: 32 },
+      ],
+      links: [{ fromId: FROM, toId: TO, broken: false }],
+      bubbles: [parent, child],
+      collapsedBubbleIds: new Set([parent.id]),
+    };
+    const html = buildScheduleHtml(exp);
+    expect(html).toContain("export-bubble-collapsed");
+    expect(html).not.toContain("隠れる線の子");
+    expect(html).not.toContain("sidebar-bubble-retarget-handle");
+  });
+
+  it("buildScheduleHtml_chartConnectionIncludesVisibleChild", () => {
+    const TASK_A = "00000000-0000-4000-8000-0000000000f1";
+    const TASK_B = "00000000-0000-4000-8000-0000000000f2";
+    const id = TASK_A < TASK_B ? TASK_A : TASK_B;
+    const peer = TASK_A < TASK_B ? TASK_B : TASK_A;
+    const taskA: Task = {
+      ...task,
+      id: TASK_A,
+      name: "左",
+      start: "2026-04-01",
+      end: "2026-04-03",
+    };
+    const taskB: Task = {
+      ...task,
+      id: TASK_B,
+      name: "右",
+      start: "2026-04-05",
+      end: "2026-04-07",
+    };
+    const parent: SpeechBubble = {
+      id: "00000000-0000-4000-8000-0000000000f3",
+      target: { kind: "connection", id, peer },
+      attach: { side: "right", ratio: 0.5 },
+      dx: 24,
+      dy: -36,
+      width: 110,
+      text: "弧の親",
+    };
+    const child: SpeechBubble = {
+      id: "00000000-0000-4000-8000-0000000000f4",
+      target: { kind: "bubble", id: parent.id },
+      attach: { side: "top", ratio: 0.5 },
+      dx: 4,
+      dy: -12,
+      width: 90,
+      text: "弧の子HTML",
+    };
+    const exp = {
+      ...input(),
+      visibleRows: [
+        { type: "task" as const, task: taskA, y: 0 },
+        { type: "task" as const, task: taskB, y: 32 },
+      ],
+      connections: [
+        { label: "関係", taskIds: [TASK_A, TASK_B] as [string, string] },
+      ],
+      bubbles: [parent, child],
+    };
+    const html = buildScheduleHtml(exp);
+    const svg = buildScheduleSvg(exp);
+    expect(html).toContain("弧の子HTML");
+    expect(svg).toContain("弧の子HTML");
+  });
+
+  it("buildScheduleHtml_chartConnectionOmitsHiddenChildAndHandle", () => {
+    const TASK_A = "00000000-0000-4000-8000-0000000000f5";
+    const TASK_B = "00000000-0000-4000-8000-0000000000f6";
+    const id = TASK_A < TASK_B ? TASK_A : TASK_B;
+    const peer = TASK_A < TASK_B ? TASK_B : TASK_A;
+    const taskA: Task = {
+      ...task,
+      id: TASK_A,
+      name: "左",
+      start: "2026-04-01",
+      end: "2026-04-03",
+    };
+    const taskB: Task = {
+      ...task,
+      id: TASK_B,
+      name: "右",
+      start: "2026-04-05",
+      end: "2026-04-07",
+    };
+    const parent: SpeechBubble = {
+      id: "00000000-0000-4000-8000-0000000000f7",
+      target: { kind: "connection", id, peer },
+      attach: { side: "right", ratio: 0.5 },
+      dx: 24,
+      dy: -36,
+      width: 110,
+      text: "弧畳み親",
+    };
+    const child: SpeechBubble = {
+      id: "00000000-0000-4000-8000-0000000000f8",
+      target: { kind: "bubble", id: parent.id },
+      attach: { side: "top", ratio: 0.5 },
+      dx: 0,
+      dy: -10,
+      width: 90,
+      text: "隠れる弧の子",
+    };
+    const exp = {
+      ...input(),
+      visibleRows: [
+        { type: "task" as const, task: taskA, y: 0 },
+        { type: "task" as const, task: taskB, y: 32 },
+      ],
+      connections: [
+        { label: "関係", taskIds: [TASK_A, TASK_B] as [string, string] },
+      ],
+      bubbles: [parent, child],
+      collapsedBubbleIds: new Set([parent.id]),
+    };
+    const html = buildScheduleHtml(exp);
+    expect(html).toContain("export-bubble-collapsed");
+    expect(html).not.toContain("隠れる弧の子");
+    expect(html).not.toContain("sidebar-bubble-retarget-handle");
+  });
+
   it("omits fieldValues from HTML and SVG export", () => {
     const marker = "追加項目の値は書き出さない";
     const taskWithFields: Task = {

@@ -35,24 +35,6 @@ export type ChartLinkBubbleLayoutEnv = {
   measuredHeightFor: (bubble: SpeechBubble) => number;
 };
 
-function polylineVisibleInViewport(
-  points: readonly number[],
-  scrollX: number,
-  viewportWidth: number,
-): boolean {
-  if (points.length < 2) return false;
-  let minBodyX = Infinity;
-  let maxBodyX = -Infinity;
-  for (let i = 0; i + 1 < points.length; i += 2) {
-    const x = points[i]!;
-    minBodyX = Math.min(minBodyX, x);
-    maxBodyX = Math.max(maxBodyX, x);
-  }
-  const left = minBodyX - scrollX;
-  const right = maxBodyX - scrollX;
-  return right > 0 && left < viewportWidth;
-}
-
 function linkMatchesBubbleTarget(
   link: TimelineLinkPolyline,
   bubble: SpeechBubble,
@@ -89,15 +71,6 @@ export function layoutChartLinkBubblePaint(params: {
 }): SidebarBubblePaintLayout | null {
   const link = linkPolylineForBubble(params.env, params.bubble);
   if (link == null) return null;
-  if (
-    !polylineVisibleInViewport(
-      link.points,
-      params.env.scrollX,
-      params.env.viewportWidth,
-    )
-  ) {
-    return null;
-  }
   const bodyPoint = pointOnPolylineAtRatio(
     link.points,
     params.bubble.attach.ratio,
@@ -107,6 +80,9 @@ export function layoutChartLinkBubblePaint(params: {
     x: bodyPoint.x - params.env.scrollX,
     y: bodyPoint.y,
   };
+  if (anchorPoint.x < 0 || anchorPoint.x > params.env.viewportWidth) {
+    return null;
+  }
   const box = bubbleBoxInViewport({
     anchorPoint,
     dx: params.bubble.dx,
