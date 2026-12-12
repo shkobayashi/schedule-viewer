@@ -143,6 +143,8 @@ function renderBubbleShell(params: {
   const { layout, collapsed, selected, uiScale } = params;
   const bubble = layout.bubble;
   const displayBox = sidebarBubbleDisplayBox(layout, collapsed, uiScale);
+  const boxLeft = Math.round(displayBox.left);
+  const boxTop = Math.round(displayBox.top);
   const chrome = speechBubbleChromeStyle(bubble);
 
   if (collapsed) {
@@ -158,8 +160,8 @@ function renderBubbleShell(params: {
           selected ? " selected" : ""
         }`}
         style={{
-          left: displayBox.left,
-          top: displayBox.top,
+          left: boxLeft,
+          top: boxTop,
           width: displayBox.width,
           height: displayBox.height,
           ...chrome,
@@ -193,8 +195,8 @@ function renderBubbleShell(params: {
         chrome.backgroundColor != null ? " sidebar-bubble--custom-fill" : ""
       }`}
       style={{
-        left: displayBox.left,
-        top: displayBox.top,
+        left: boxLeft,
+        top: boxTop,
         width: displayBox.width,
         fontSize: textTypography.fontSize,
         fontWeight: textTypography.fontWeight,

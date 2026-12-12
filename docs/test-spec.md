@@ -1299,6 +1299,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartConnectionChrome_hiddenWhenEndpointRowCollapsed` | EDIT-24, NAV-04 |
 | 同上 | `chartConnectionChrome_childHiddenWhenParentCollapsed` | EDIT-24, NAV-04 |
 | 同上 | `chartConnectionChrome_hiddenWhenBubblesHidden` | EDIT-24 |
+| 同上 | `chartConnectionChrome_scrollXShiftsBoxLeftWithArc` | EDIT-24, NAV-01 |
 | 同上 | `chartConnectionChrome_boxAtLiteralPixelsWhenUiScale2` | EDIT-24, SET-01 |
 | 同上 | `chartConnectionChrome_pngIncludesBoxExcludesHandle` | EDIT-24, MCP-01 |
 | `dependencies.test.ts` | `returns polyline midpoint at ratio half` | EDIT-24 |

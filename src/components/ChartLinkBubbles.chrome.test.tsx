@@ -553,9 +553,56 @@ describe("ChartLinkBubbles chrome", () => {
       `[data-bubble-id="${CONN_BUBBLE}"]`,
     ) as HTMLElement;
     expect(el).not.toBeNull();
-    expect(Number.parseFloat(el.style.left)).toBe(154.382);
-    expect(Number.parseFloat(el.style.top)).toBe(47.6355);
+    expect(Number.parseFloat(el.style.left)).toBe(154);
+    expect(Number.parseFloat(el.style.top)).toBe(48);
   });
+
+  it("chartConnectionChrome_scrollXShiftsBoxLeftWithArc", async () => {
+    const path = "/tmp/chart-link-bubbles/scroll-x-conn.json";
+    await mountApp(
+      { path, contents: scheduleJsonFilteredConnectionBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    fireEvent.click(screen.getByRole("button", { name: "今日" }));
+    await flushMicrotasks(60);
+    await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, { scrollX: 0, scrollY: 0 });
+    await flushMicrotasks(40);
+    await waitFor(() => {
+      expect(appChartLinkBubbleElements()).toHaveLength(1);
+      const el = document.querySelector(
+        `[data-bubble-id="${CONN_BUBBLE}"]`,
+      ) as HTMLElement;
+      expect(Number.parseFloat(el.style.left)).toBe(199);
+      expect(Number.parseFloat(el.style.top)).toBe(71);
+    });
+    const el0 = document.querySelector(
+      `[data-bubble-id="${CONN_BUBBLE}"]`,
+    ) as HTMLElement;
+    const left0 = Number.parseFloat(el0.style.left);
+    const top0 = Number.parseFloat(el0.style.top);
+
+    const scrollDelta = 8;
+    await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, {
+      scrollX: scrollDelta,
+    });
+    await flushMicrotasks(40);
+    await waitFor(() => {
+      const el = document.querySelector(
+        `[data-bubble-id="${CONN_BUBBLE}"]`,
+      ) as HTMLElement;
+      expect(Number.parseFloat(el.style.left)).toBe(183);
+      expect(Number.parseFloat(el.style.top)).toBe(top0);
+    });
+    const elScrolled = document.querySelector(
+      `[data-bubble-id="${CONN_BUBBLE}"]`,
+    ) as HTMLElement;
+    expect(Number.parseFloat(elScrolled.style.left)).toBe(
+      left0 - scrollDelta * 2,
+    );
+  }, 15000);
 
   it("chartConnectionChrome_childHiddenWhenParentCollapsed", async () => {
     const child: SpeechBubble = {
