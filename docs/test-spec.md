@@ -1269,6 +1269,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartBarChrome_childHiddenWhenParentCollapsed` | EDIT-24, NAV-04 |
 | 同上 | `chartBarChrome_hiddenWhenBubblesHidden` | EDIT-24 |
 | 同上 | `chartBarChrome_boxAtLiteralPixelsWhenUiScale2` | EDIT-24, SET-01 |
+| 同上 | `chartBarChrome_scrollXShiftsBoxLeftWithBar` | EDIT-24, NAV-01 |
 | 同上 | `chartBarChrome_pngIncludesBoxExcludesHandle` | EDIT-24, MCP-01 |
 | `exportHtml.test.ts` | `buildScheduleHtml_chartBarIncludesVisibleChild` | EDIT-24, EXPORT-01 |
 | 同上 | `buildScheduleHtml_chartBarOmitsHiddenChildAndHandle` | EDIT-24, EXPORT-01 |

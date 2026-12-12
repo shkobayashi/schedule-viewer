@@ -305,14 +305,18 @@ export type McpSelectedBubblesPayloadInput = Parameters<
   typeof buildSelectedBubblesPayload
 >[0];
 
-export type McpScreenBridgeSelectedBubblesSnap = {
+export type McpScreenBridgeSelectedBubblesSnap = McpScreenBridgeViewportSnap & {
   categories: Category[];
   outline?: OutlineRoot | undefined;
   bubbles: readonly SpeechBubble[] | undefined;
   selectedBubbleIds: readonly ScheduleId[];
-  visibleRows: VisibleRow[];
   collapsedBubbleIds?: ReadonlySet<ScheduleId>;
   bubblesHidden?: boolean;
+  effectiveUiScale: number;
+  barHeight: number;
+  stickyHiddenIndexes?: readonly number[];
+  stickyDraws?: readonly StickyDraw[];
+  bubbleMeasuredHeights?: ReadonlyMap<ScheduleId, number>;
 };
 
 export function mcpSelectedBubblesPayloadInputFromSnap(
@@ -325,6 +329,23 @@ export function mcpSelectedBubblesPayloadInputFromSnap(
     selectedBubbleIds: snap.selectedBubbleIds,
     visibleRows: snap.visibleRows,
     collapsedBubbleIds: snap.collapsedBubbleIds,
+    chartBarVisibility: {
+      visibleRows: snap.visibleRows,
+      scrollX: snap.scrollX,
+      scrollY: snap.scrollY,
+      viewportWidth: snap.chartWidth,
+      viewportHeight: snap.bodyHeight,
+      rowHeight: snap.rowHeight,
+      barHeight: snap.barHeight,
+      pxPerDay: snap.pxPerDay,
+      viewStart: snap.viewStart,
+      effectiveUiScale: snap.effectiveUiScale,
+      stickyHiddenIndexes: snap.stickyHiddenIndexes,
+      stickyDraws: snap.stickyDraws,
+      bubblesHidden: snap.bubblesHidden,
+      collapsedBubbleIds: snap.collapsedBubbleIds,
+      bubbleMeasuredHeights: snap.bubbleMeasuredHeights,
+    },
   };
 }
 

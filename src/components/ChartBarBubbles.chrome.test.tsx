@@ -290,29 +290,40 @@ describe("ChartBarBubbles chrome", () => {
   });
 
   it("chartBarChrome_boxAtLiteralPixelsWhenUiScale2", () => {
-    const pxPerDay = 22;
-    const barHeight = 14;
-    const rowHeight = 32;
-    const uiScale = 2;
-    const dx = 12;
-    const dy = -30;
-    const bubble = barBubble({ dx, dy, attach: { side: "right", ratio: 0.5 } });
-    const rows = [makeTaskRow(TASK_A, 0)];
-    const anchor = liveAnchors(rows, pxPerDay).get(TASK_A)!;
-    const barRight = anchor.right;
-    const barY = rowHeight / 2 - barHeight / 2;
-    const anchorX = barRight;
-    const anchorY = barY + barHeight * 0.5;
-    const expectedLeft = anchorX + dx * uiScale;
-    const expectedTop = anchorY + dy * uiScale;
-
-    const container = renderChart([bubble], { uiScale });
+    const bubble = barBubble({
+      dx: 12,
+      dy: -30,
+      attach: { side: "right", ratio: 0.5 },
+    });
+    const container = renderChart([bubble], { uiScale: 2 });
     const el = container.querySelector(
       `[data-bubble-id="${BUBBLE}"]`,
     ) as HTMLElement;
     expect(el).not.toBeNull();
-    expect(Number.parseFloat(el.style.left)).toBeCloseTo(expectedLeft, 0);
-    expect(Number.parseFloat(el.style.top)).toBeCloseTo(expectedTop, 0);
+    expect(Number.parseFloat(el.style.left)).toBe(244);
+    expect(Number.parseFloat(el.style.top)).toBe(-44);
+  });
+
+  it("chartBarChrome_scrollXShiftsBoxLeftWithBar", () => {
+    const bubble = barBubble({
+      dx: 12,
+      dy: -30,
+      attach: { side: "right", ratio: 0.5 },
+    });
+    const atZero = renderChart([bubble], { scrollX: 0 });
+    const el0 = atZero.querySelector(
+      `[data-bubble-id="${BUBBLE}"]`,
+    ) as HTMLElement;
+    expect(Number.parseFloat(el0.style.left)).toBe(232);
+
+    const at80 = renderChart([bubble], { scrollX: 80 });
+    const el80 = at80.querySelector(
+      `[data-bubble-id="${BUBBLE}"]`,
+    ) as HTMLElement;
+    expect(Number.parseFloat(el80.style.left)).toBe(152);
+    expect(Number.parseFloat(el80.style.left)).toBe(
+      Number.parseFloat(el0.style.left) - 80,
+    );
   });
 
   it("chartBarChrome_pngIncludesBoxExcludesHandle", () => {

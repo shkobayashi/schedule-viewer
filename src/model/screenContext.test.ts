@@ -21,6 +21,7 @@ import {
   buildSelectedTaskPayload,
   buildSelectedTasksPayload,
   buildSelectedBubblesPayload,
+  type ChartBarBubbleVisibilityInput,
   mcpMembersForReadTools,
   mcpPayloadToToolBody,
   mcpReadToolsPayloadToToolBody,
@@ -2590,28 +2591,51 @@ describe("buildSelectedBubblesPayload", () => {
 
   it("selectedBubbles_reportsBarTarget", () => {
     const BAR_BUBBLE = "c3000001-0000-4000-8000-000000000001";
-    const bubbles: SpeechBubble[] = [
-      {
-        id: BAR_BUBBLE,
-        target: { kind: "bar", id: TASK },
-        attach: { side: "right" as const, ratio: 0.5 },
-        dx: 8,
-        dy: -12,
-        width: 100,
-        text: "棒選択",
-      },
-    ];
-    const payload = buildSelectedBubblesPayload({
+    const barSpeechBubble: SpeechBubble = {
+      id: BAR_BUBBLE,
+      target: { kind: "bar", id: TASK },
+      attach: { side: "right" as const, ratio: 0.5 },
+      dx: 12,
+      dy: -30,
+      width: 140,
+      text: "棒選択",
+    };
+    const chartBarVisibility: ChartBarBubbleVisibilityInput = {
+      visibleRows: [taskVisibleRow],
+      scrollX: 0,
+      scrollY: 0,
+      viewportWidth: 800,
+      viewportHeight: 400,
+      rowHeight: 32,
+      barHeight: 14,
+      pxPerDay: 22,
+      viewStart: parseDate("2026-01-01"),
+      effectiveUiScale: 1,
+      bubblesHidden: false,
+      collapsedBubbleIds: new Set(),
+    };
+    const visiblePayload = buildSelectedBubblesPayload({
       categories,
-      bubbles,
+      bubbles: [barSpeechBubble],
       selectedBubbleIds: [BAR_BUBBLE],
       visibleRows: [taskVisibleRow],
+      chartBarVisibility,
     });
-    expect(payload.bubbles[0]?.target).toEqual({
+    expect(visiblePayload.bubbles[0]?.target).toEqual({
       kind: "bar",
       id: TASK,
       name: taskVisibleRow.task.name,
     });
+    expect(visiblePayload.bubbles[0]?.visible).toBe(true);
+
+    const hiddenPayload = buildSelectedBubblesPayload({
+      categories,
+      bubbles: [barSpeechBubble],
+      selectedBubbleIds: [BAR_BUBBLE],
+      visibleRows: [taskVisibleRow],
+      chartBarVisibility: { ...chartBarVisibility, bubblesHidden: true },
+    });
+    expect(hiddenPayload.bubbles[0]?.visible).toBe(false);
   });
 
   it("selectedBubbles_childBubbleTargetReportsBubbleKind", () => {
