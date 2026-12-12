@@ -157,7 +157,8 @@ type TimelineProps = {
   ) => void;
   onCommitSpeechBubbleRetarget: (
     bubbleId: ScheduleId,
-    rowId: ScheduleId,
+    target: SpeechBubble["target"],
+    attach: import("../model/types").BubbleAttach,
     dx: number,
     dy: number,
   ) => void;

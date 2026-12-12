@@ -10,6 +10,8 @@ import { parseDate } from "../model/dates";
 import {
   bubbleRetargetSnapRadius,
   layoutSidebarBubblePaint,
+  layoutVisibleSidebarBubblePaints,
+  sidebarBubbleLayoutEnvForVisibleRows,
 } from "../model/bubbleLayout";
 import { categoryCollapseKey, computeVisibleRows } from "../model/rows";
 import type { StickyLayout } from "../model/stickyRows";
@@ -182,7 +184,8 @@ type RenderBubblesOptions = {
   linkMode?: boolean;
   onCommitBubbleRetarget?: (
     bubbleId: string,
-    rowId: string,
+    target: SpeechBubble["target"],
+    attach: SpeechBubble["attach"],
     dx: number,
     dy: number,
   ) => void;
@@ -248,6 +251,59 @@ function retargetHandleOverlayCenter(): { x: number; y: number } {
     x: overlayRect.left + left + width / 2,
     y: overlayRect.top + top + height / 2,
   };
+}
+
+function bubbleBoxInOverlay(bubbleId: string): {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+} {
+  const bubble = document.querySelector(
+    `.sidebar-bubble[data-bubble-id="${bubbleId}"]`,
+  );
+  if (!(bubble instanceof HTMLElement)) {
+    throw new Error(`bubble missing: ${bubbleId}`);
+  }
+  return {
+    left: Number.parseFloat(bubble.style.left),
+    top: Number.parseFloat(bubble.style.top),
+    width: Number.parseFloat(bubble.style.width),
+    height: bubble.offsetHeight,
+  };
+}
+
+function retargetBubbleCandidateClientCenter(
+  bubbleId: string,
+  side: string,
+): { x: number; y: number } {
+  const overlay = document.querySelector(".sidebar-bubbles-overlay");
+  if (!(overlay instanceof HTMLElement)) {
+    throw new Error("sidebar bubbles overlay missing");
+  }
+  const overlayRect = overlay.getBoundingClientRect();
+  const local = retargetBubbleCandidateOverlayCenter(bubbleId, side);
+  return {
+    x: overlayRect.left + local.x,
+    y: overlayRect.top + local.y,
+  };
+}
+
+function retargetBubbleCandidateOverlayCenter(
+  bubbleId: string,
+  side: string,
+): { x: number; y: number } {
+  const node = document.querySelector(
+    `.sidebar-bubble-retarget-candidate[data-retarget-bubble-id="${bubbleId}"][data-retarget-side="${side}"]`,
+  );
+  if (!(node instanceof HTMLElement)) {
+    throw new Error(`bubble retarget candidate missing: ${bubbleId}/${side}`);
+  }
+  const left = Number.parseFloat(node.style.left);
+  const top = Number.parseFloat(node.style.top);
+  const width = Number.parseFloat(node.style.width);
+  const height = Number.parseFloat(node.style.height);
+  return { x: left + width / 2, y: top + height / 2 };
 }
 
 function retargetCandidateOverlayCenter(rowId: string): { x: number; y: number } {
@@ -706,5 +762,301 @@ describe("SidebarBubbles chrome", () => {
   it("speechBubbleChrome_hidesRetargetHandleInLinkMode", () => {
     renderBubbles([styledBubble], { linkMode: true });
     expect(document.querySelector(".sidebar-bubble-retarget-handle")).toBeNull();
+  });
+
+  const BUBBLE_CHAIN_CHILD = "a1000003-0000-4000-8000-000000000003";
+
+  function childBubbleOnParent(
+    overrides: Partial<SpeechBubble> = {},
+  ): SpeechBubble {
+    return {
+      id: BUBBLE_CHAIN_CHILD,
+      target: { kind: "bubble", id: BUBBLE_A },
+      attach: { side: "top" as const, ratio: 0.5 },
+      dx: 6,
+      dy: -12,
+      width: 120,
+      text: "子DOM",
+      ...overrides,
+    };
+  }
+
+  it("speechBubbleChrome_childHiddenWhenParentCollapsed", () => {
+    const child = childBubbleOnParent();
+    renderBubbles([styledBubble, child], {
+      collapsedBubbleIds: new Set([BUBBLE_A]),
+    });
+    expect(
+      document.querySelector(
+        `.sidebar-bubble[data-bubble-id="${BUBBLE_CHAIN_CHILD}"]`,
+      ),
+    ).toBeNull();
+    expect(
+      document.querySelector(
+        `[data-bubble-id="${BUBBLE_A}"].sidebar-bubble-collapsed-marker`,
+      ),
+    ).not.toBeNull();
+  });
+
+  it("speechBubbleChrome_childHiddenWhenBubblesHidden", () => {
+    const child = childBubbleOnParent();
+    renderBubbles([styledBubble, child], { bubblesHidden: true });
+    expect(document.querySelector(".sidebar-bubble")).toBeNull();
+  });
+
+  it("speechBubbleChrome_childHiddenWhenParentRowCollapsed", () => {
+    const parentOnHiddenRow: SpeechBubble = {
+      ...styledBubble,
+      target: { kind: "row", id: TASK_B },
+      text: "親行畳み",
+    };
+    const child = childBubbleOnParent({
+      target: { kind: "bubble", id: BUBBLE_A },
+    });
+    const visibleRowsCollapsed = visibleRowsWithCollapsedMiddleCategory();
+    expect(taskIdsInVisibleRows(visibleRowsCollapsed)).not.toContain(TASK_B);
+    renderBubbles([parentOnHiddenRow, child], { rows: visibleRowsCollapsed });
+    expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(0);
+  });
+
+  it("speechBubbleChrome_childHiddenWhenParentRowFilteredOut", () => {
+    const parentTask = "e1000001-0000-4000-8000-000000000010";
+    const otherTask = "e1000001-0000-4000-8000-000000000011";
+    const categories: Category[] = [
+      {
+        id: "cat-filter",
+        name: "F",
+        groups: [
+          {
+            id: "grp-filter",
+            name: "G",
+            tasks: [
+              makeScheduleTask(parentTask, "Alpha"),
+              makeScheduleTask(otherTask, "Beta"),
+            ],
+          },
+        ],
+      },
+    ];
+    const filteredRows = computeVisibleRows(
+      categories,
+      { ...chromeScheduleFilters, search: "Beta" },
+      new Set(),
+      "2026-04-01",
+      null,
+    );
+    expect(
+      filteredRows.some(
+        (row) => row.type === "task" && row.task.id === parentTask,
+      ),
+    ).toBe(false);
+    const parent: SpeechBubble = {
+      id: BUBBLE_A,
+      target: { kind: "row", id: parentTask },
+      attach: { side: "right" as const, ratio: 0.5 },
+      dx: 12,
+      dy: -40,
+      width: 160,
+      text: "親絞り込み",
+    };
+    const child: SpeechBubble = {
+      id: BUBBLE_CHAIN_CHILD,
+      target: { kind: "bubble", id: BUBBLE_A },
+      attach: { side: "left" as const, ratio: 0.5 },
+      dx: 0,
+      dy: 0,
+      width: 100,
+      text: "子絞り込み",
+    };
+    renderBubbles([parent, child], { rows: filteredRows });
+    expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(0);
+  });
+
+  it("speechBubbleChrome_childBoxMatchesLayoutAtUiScale2", () => {
+    const child = childBubbleOnParent();
+    const visibleRows = [makeTaskRow(TASK_A, 0)];
+    renderBubbles([styledBubble, child], { rows: visibleRows, uiScale: 2 });
+    const env = sidebarBubbleLayoutEnvForVisibleRows(visibleRows, { scale: 2 });
+    const paints = layoutVisibleSidebarBubblePaints(
+      [styledBubble, child],
+      env,
+    );
+    const paintedChild = paints.get(BUBBLE_CHAIN_CHILD);
+    if (paintedChild == null) throw new Error("child paint missing");
+    const node = document.querySelector(
+      `.sidebar-bubble[data-bubble-id="${BUBBLE_CHAIN_CHILD}"]`,
+    ) as HTMLElement;
+    expect(Number.parseFloat(node.style.left)).toBeCloseTo(
+      paintedChild.box.left,
+      1,
+    );
+    expect(Number.parseFloat(node.style.top)).toBeCloseTo(
+      paintedChild.box.top,
+      1,
+    );
+    expect(
+      (paintedChild.box.left - paintedChild.anchorPoint.x) / 2,
+    ).toBeCloseTo(6, 5);
+    expect(
+      (paintedChild.box.top - paintedChild.anchorPoint.y) / 2,
+    ).toBeCloseTo(-12, 5);
+  });
+
+  it("speechBubbleChrome_retargetDropOnBubbleMidpointCommitsRatioHalf", async () => {
+    const onCommitBubbleRetarget = vi.fn();
+    const targetBubble: SpeechBubble = {
+      id: "a1000002-0000-4000-8000-000000000002",
+      target: { kind: "row", id: TASK_C },
+      attach: { side: "right" as const, ratio: 0.5 },
+      dx: 12,
+      dy: -24,
+      width: 140,
+      text: "付け先",
+    };
+    const visibleRows = [makeTaskRow(TASK_A, 0), makeTaskRow(TASK_C, 48)];
+    renderBubbles([styledBubble, targetBubble], {
+      rows: visibleRows,
+      onCommitBubbleRetarget,
+    });
+    await beginRetargetDrag(30);
+    const box = bubbleBoxInOverlay(targetBubble.id);
+    const overlay = document.querySelector(".sidebar-bubbles-overlay");
+    if (!(overlay instanceof HTMLElement)) {
+      throw new Error("sidebar bubbles overlay missing");
+    }
+    const overlayRect = overlay.getBoundingClientRect();
+    const localTopX = box.left + box.width / 2;
+    const localTopY = box.top;
+    fireEvent.pointerMove(document, {
+      clientX: overlayRect.left + localTopX,
+      clientY: overlayRect.top + localTopY,
+      buttons: 1,
+      pointerId: 30,
+    });
+    await waitFor(() => {
+      const candidate = document.querySelector(
+        `.sidebar-bubble-retarget-candidate[data-retarget-bubble-id="${targetBubble.id}"][data-retarget-side="top"]`,
+      );
+      expect(candidate?.classList.contains("active")).toBe(true);
+    });
+    const drop = retargetBubbleCandidateClientCenter(targetBubble.id, "top");
+    fireEvent.pointerUp(document, {
+      clientX: drop.x,
+      clientY: drop.y,
+      buttons: 0,
+      pointerId: 30,
+    });
+    expect(onCommitBubbleRetarget).toHaveBeenCalledTimes(1);
+    const [, target, attach] = onCommitBubbleRetarget.mock.calls[0] as [
+      string,
+      SpeechBubble["target"],
+      SpeechBubble["attach"],
+    ];
+    expect(target).toEqual({ kind: "bubble", id: targetBubble.id });
+    expect(attach).toEqual({ side: "top", ratio: 0.5 });
+  });
+
+  it("speechBubbleChrome_childBubbleBodyIncludedForMcpPng", () => {
+    const BUBBLE_CHILD = "a1000003-0000-4000-8000-000000000003";
+    const childBubble: SpeechBubble = {
+      id: BUBBLE_CHILD,
+      target: { kind: "bubble", id: BUBBLE_A },
+      attach: { side: "left" as const, ratio: 0.5 },
+      dx: 6,
+      dy: -12,
+      width: 120,
+      text: "子PNG",
+    };
+    const visibleRows = [makeTaskRow(TASK_A, 0)];
+    renderBubbles([styledBubble, childBubble], { rows: visibleRows });
+    const childRoot = document.querySelector(
+      `.sidebar-bubble[data-bubble-id="${BUBBLE_CHILD}"]`,
+    );
+    expect(childRoot).not.toBeNull();
+    const body = childRoot?.querySelector(".sidebar-bubble-body");
+    const tail = childRoot?.querySelector("svg");
+    expect(shouldCaptureNodeForMcp(body)).toBe(true);
+    expect(shouldCaptureNodeForMcp(tail)).toBe(true);
+  });
+
+  it("speechBubbleChrome_bubbleMidpointCandidatesAtEdgeCenters", async () => {
+    const BUBBLE_B = "a1000002-0000-4000-8000-000000000002";
+    const bubbleB: SpeechBubble = {
+      id: BUBBLE_B,
+      target: { kind: "row", id: TASK_C },
+      attach: { side: "right" as const, ratio: 0.5 },
+      dx: 12,
+      dy: -24,
+      width: 140,
+      text: "付け先",
+    };
+    const visibleRows = [makeTaskRow(TASK_A, 0), makeTaskRow(TASK_C, 48)];
+    renderBubbles([styledBubble, bubbleB], { rows: visibleRows });
+    await beginRetargetDrag(21);
+    const targetBubble = document.querySelector(
+      `.sidebar-bubble[data-bubble-id="${BUBBLE_B}"]`,
+    ) as HTMLElement;
+    const clientBox = targetBubble.getBoundingClientRect();
+    fireEvent.pointerMove(document, {
+      clientX: clientBox.left + clientBox.width / 2,
+      clientY: clientBox.top + clientBox.height / 2,
+      buttons: 1,
+      pointerId: 21,
+    });
+    const box = bubbleBoxInOverlay(BUBBLE_B);
+    await waitFor(() => {
+      expect(
+        document.querySelectorAll(
+          `.sidebar-bubble-retarget-candidate[data-retarget-bubble-id="${BUBBLE_B}"]`,
+        ).length,
+      ).toBe(4);
+    });
+    const sideExpectations = [
+      { side: "top", x: box.left + box.width / 2, y: box.top },
+      { side: "right", x: box.left + box.width, y: box.top + box.height / 2 },
+      { side: "bottom", x: box.left + box.width / 2, y: box.top + box.height },
+      { side: "left", x: box.left, y: box.top + box.height / 2 },
+    ] as const;
+    for (const expected of sideExpectations) {
+      const center = retargetBubbleCandidateOverlayCenter(
+        BUBBLE_B,
+        expected.side,
+      );
+      expect(center.x).toBeCloseTo(expected.x, 5);
+      expect(center.y).toBeCloseTo(expected.y, 5);
+    }
+  });
+
+  it("speechBubbleChrome_showsFourMidpointsWhileNearBubble", async () => {
+    const BUBBLE_B = "a1000002-0000-4000-8000-000000000002";
+    const bubbleB: SpeechBubble = {
+      id: BUBBLE_B,
+      target: { kind: "row", id: TASK_C },
+      attach: { side: "right" as const, ratio: 0.5 },
+      dx: 12,
+      dy: -24,
+      width: 140,
+      text: "付け先",
+    };
+    const visibleRows = [makeTaskRow(TASK_A, 0), makeTaskRow(TASK_C, 48)];
+    renderBubbles([styledBubble, bubbleB], { rows: visibleRows });
+    await beginRetargetDrag(20);
+    const targetBubble = document.querySelector(
+      `.sidebar-bubble[data-bubble-id="${BUBBLE_B}"]`,
+    ) as HTMLElement;
+    const rect = targetBubble.getBoundingClientRect();
+    fireEvent.pointerMove(document, {
+      clientX: rect.left + rect.width / 2,
+      clientY: rect.top + rect.height / 2,
+      buttons: 1,
+      pointerId: 20,
+    });
+    await waitFor(() => {
+      expect(
+        document.querySelectorAll(
+          `.sidebar-bubble-retarget-candidate[data-retarget-bubble-id="${BUBBLE_B}"]`,
+        ).length,
+      ).toBe(4);
+    });
   });
 });

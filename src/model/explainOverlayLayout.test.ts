@@ -945,4 +945,55 @@ describe("buildExplanationOverlayGeometry bubble marks", () => {
     });
     expect(geo.bodyBubbleFrames).toHaveLength(0);
   });
+
+  it("buildExplanationOverlayGeometry_omitsChildMarkWhenParentCollapsed", () => {
+    const rows = [taskRow("t1", 0)];
+    const parentId = bubbleId;
+    const childId = "b2000001-0000-4000-8000-000000000002";
+    const parent = {
+      id: parentId,
+      target: { kind: "row" as const, id: "t1" },
+      text: "親",
+      attach: { side: "right" as const, ratio: 0.5 },
+      dx: 12,
+      dy: -40,
+      width: 160,
+    };
+    const child = {
+      id: childId,
+      target: { kind: "bubble" as const, id: parentId },
+      text: "子",
+      attach: { side: "top" as const, ratio: 0.5 },
+      dx: 0,
+      dy: -12,
+      width: 120,
+    };
+    const geo = buildExplanationOverlayGeometry({
+      marks: [
+        { bubbleId: parentId, kind: "change", label: "親" },
+        { bubbleId: childId, kind: "change", label: "子" },
+      ],
+      visibleRows: rows,
+      dateToX,
+      pxPerDay,
+      scrollY: 0,
+      rowHeight: 48,
+      barHeight: 28,
+      bodyHeight: 400,
+      headerHeight: 60,
+      timelineWidth: 800,
+      liveAnchors: new Map(),
+      milestones: [],
+      milestoneCenterYById: new Map(),
+      milestoneDiamondSize: 11,
+      bubbles: [parent, child],
+      sidebarWidth: 220,
+      stickyHiddenIndexes: [],
+      stickyDraws: [],
+      displayScale: 1,
+      collapsedBubbleIds: new Set([parentId]),
+    });
+    expect(geo.bodyBubbleFrames).toHaveLength(1);
+    expect(geo.bodyBubbleFrames[0]!.markIndex).toBe(0);
+  });
 });

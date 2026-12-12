@@ -152,6 +152,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `sidebar-bubbles.spec.ts` | adds, edits, drags, widens, deletes, and undoes a sidebar bubble | EDIT-24 |
 | `sidebar-bubbles.spec.ts` | explain overlay bubble mark highlights bubble not task bar | VIEW-16, EDIT-24 |
 | `sidebar-bubbles.spec.ts` | retargets a sidebar bubble by dragging the attach handle to another row | EDIT-24 |
+| `sidebar-bubbles.spec.ts` | retargets a sidebar bubble by dragging the attach handle to another bubble midpoint | EDIT-24 |
+| `sidebar-bubbles.spec.ts` | delete confirmation offers 削除する and 残す for attached bubbles | EDIT-10, EDIT-24 |
 | `smoke-edit-drag.spec.ts` | clears the selection when the filter changes | TC-EDIT-01b |
 | `smoke-edit-drag.spec.ts` | commits a drag that starts as a right click and undoes it once | EDIT-02, EDIT-11 |
 | `smoke-edit-drag.spec.ts` | does not change horizontal scroll when a visible bar is clicked | NAV-01 |
@@ -1201,6 +1203,14 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `addBubble uses defaults and appends` | MCP-01 |
 | 同上 | `parseMcpEditPlan_updateBubbleSetsAttach` | MCP-01, EDIT-24 |
 | 同上 | `parseMcpEditPlan_rejectsRatioOutOfRange` | MCP-01, EDIT-24 |
+| 同上 | `parseMcpEditPlan_cycleRejectsWholeCall` | MCP-01, EDIT-24 |
+| 同上 | `parseMcpEditPlan_addBubbleAcceptsBubbleTarget` | MCP-01, EDIT-24 |
+| 同上 | `parseMcpEditPlan_updateBubblePreservesOmittedDxDyOnBubbleTarget` | MCP-01, EDIT-24 |
+| 同上 | `parseMcpEditPlan_updateBubbleSelfTargetRejectsWholeCall` | MCP-01, EDIT-24 |
+| 同上 | `parseMcpEditPlan_deleteBubbleRequiresAttachedWhenChildrenExist` | MCP-01, EDIT-24 |
+| 同上 | `deleteBubble_deleteRemovesDescendants` | EDIT-10, MCP-01, EDIT-24 |
+| 同上 | `deleteBubble_keepReattachesChildrenToParentTarget` | EDIT-10, MCP-01, EDIT-24 |
+| 同上 | `deleteBubble_keepChildToBubbleGrandparent_inheritsDeletedAttach` | EDIT-10, MCP-01, EDIT-24 |
 | 同上 | `parse addBubble applies omitted geometry defaults` | MCP-01 |
 | 同上 | `rejects addBubble errors` | MCP-01 |
 | 同上 | `updateBubble text-only keeps array order` | MCP-01 |
@@ -1225,6 +1235,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `hideSpeechBubbles_leavesDocumentUnchanged` | EDIT-10, EDIT-24 |
 | `speechBubbleVisibility.test.ts` | `visibleSpeechBubbleCount_isZeroWhenHidden` | EDIT-24 |
 | 同上 | `speechBubblesForExport_returnsEmptyWhenHidden` | EXPORT-01, EDIT-24 |
+| 同上 | `speechBubblesForExport_omitsChildHiddenWithParent` | EXPORT-01, EDIT-24 |
+| `explainOverlayLayout.test.ts` | `buildExplanationOverlayGeometry_omitsChildMarkWhenParentCollapsed` | VIEW-16, EDIT-24 |
 | `commandPalette.test.ts` | `toggleBubblesHidden_labelShowsCurrentState` | EDIT-24 |
 | `screenContext.test.ts` | `view_reportsBubblesHidden` | MCP-01, EDIT-24 |
 | `SidebarBubbles.chrome.test.tsx` | `speechBubbleChrome_drawsNothingWhenBubblesHidden` | EDIT-24, MCP-01 |
@@ -1243,13 +1255,37 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `speechBubbleChrome_collapsedRetargetHandleAlignsWithAttachPoint` | EDIT-24 |
 | 同上 | `speechBubbleChrome_hidesRetargetHandleWhileEditingText` | EDIT-24 |
 | 同上 | `speechBubbleChrome_hidesRetargetHandleInLinkMode` | EDIT-24 |
+| 同上 | `speechBubbleChrome_showsFourMidpointsWhileNearBubble` | EDIT-24 |
+| 同上 | `speechBubbleChrome_bubbleMidpointCandidatesAtEdgeCenters` | EDIT-24 |
+| 同上 | `speechBubbleChrome_retargetDropOnBubbleMidpointCommitsRatioHalf` | EDIT-24 |
+| 同上 | `speechBubbleChrome_childHiddenWhenParentCollapsed` | EDIT-24, NAV-04 |
+| 同上 | `speechBubbleChrome_childHiddenWhenBubblesHidden` | EDIT-24 |
+| 同上 | `speechBubbleChrome_childHiddenWhenParentRowCollapsed` | EDIT-24, NAV-04 |
+| 同上 | `speechBubbleChrome_childHiddenWhenParentRowFilteredOut` | EDIT-24, FILTER |
+| 同上 | `speechBubbleChrome_childBoxMatchesLayoutAtUiScale2` | EDIT-24, SET-01 |
+| 同上 | `speechBubbleChrome_childBubbleBodyIncludedForMcpPng` | EDIT-24, MCP-01 |
 | `Sidebar.bubbles.dom.test.tsx` | `retargetBubble_dropOnRowKeepsScreenPosition` | EDIT-24 |
 | 同上 | `retargetBubble_dropElsewhereLeavesDocumentUnchanged` | EDIT-24 |
 | 同上 | `retargetBubble_isOneUndoStep` | EDIT-10, EDIT-24 |
 | 同上 | `retargetBubble_clearsExplanationWhenCommitSucceeds` | VIEW-16, EDIT-24 |
 | 同上 | `retargetBubble_keepsExplanationBandDuringDrag` | VIEW-16, EDIT-24 |
 | 同上 | `retargetBubble_dropOutsideRadiusKeepsExplanationBand` | VIEW-16, EDIT-24 |
-| `bubbleLayout.test.ts` | `visibleRowRetargetCandidates_omitsRowsHiddenByStickyIndexes` | EDIT-24 |
+| 同上 | `bubbleOnBubble_dropOnSelfReverts` | EDIT-24 |
+| 同上 | `bubbleOnBubble_collapseParent_hidesChildDom_keepsTwoBubblesInDocument` | EDIT-24, NAV-04 |
+| 同上 | `bubbleOnBubble_deleteAttached_isOneUndoStep` | EDIT-10, EDIT-24 |
+| 同上 | `bubbleOnBubble_keepAttached_isOneUndoStep` | EDIT-10, EDIT-24 |
+| `bubbleLayout.test.ts` | `bubbleOnBubble_childFollowsParent` | EDIT-24 |
+| 同上 | `bubbleOnBubble_childHiddenWhenParentCollapsed` | EDIT-24, NAV-04 |
+| 同上 | `bubbleOnBubble_childHiddenWhenParentRowFilteredOut` | EDIT-24, FILTER |
+| 同上 | `bubbleOnBubble_childHiddenWhenParentRowCollapsed` | EDIT-24, NAV-04 |
+| 同上 | `bubbleOnBubble_childDxDyFromParentAttachUnscaled` | EDIT-24, SET-01 |
+| 同上 | `bubbleOnBubble_bubblesHiddenOmitsChildPaint` | EDIT-24 |
+| `exportHtml.test.ts` | `buildScheduleHtml_bubbleOnBubbleChildVisibleInExport` | EXPORT-01, EDIT-24 |
+| 同上 | `buildScheduleHtml_omitsChildBubbleWhenParentCollapsed` | EXPORT-01, EDIT-24 |
+| `exportExcel.test.ts` | `buildExcelExportPayload_bubbleOnBubbleChildVisibleInExport` | EXPORT-01, EDIT-24 |
+| 同上 | `buildExcelExportPayload_omitsChildBubbleWhenParentCollapsed` | EXPORT-01, EDIT-24 |
+| `screenContext.test.ts` | `selectedBubbles_childBubbleTargetReportsBubbleKind` | MCP-01, EDIT-24 |
+| 同上 | `visibleRowRetargetCandidates_omitsRowsHiddenByStickyIndexes` | EDIT-24 |
 | 同上 | `visibleRowRetargetCandidates_omitsRowsOutsideViewport` | EDIT-24 |
 | `explainOverlayLayout.test.ts` | `buildExplanationOverlayGeometry_omitsBubbleMarkWhenBubblesHidden` | VIEW-16, EDIT-24 |
 | `Sidebar.bubbles.dom.test.tsx` | `shows the new bubble when addBubble arrives while bubbles are hidden` | EDIT-24 |

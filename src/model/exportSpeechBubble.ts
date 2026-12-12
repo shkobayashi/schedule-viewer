@@ -1,11 +1,12 @@
 import {
-  layoutSpeechBubblePaintAtRow,
-  rowIndexForBubbleTarget,
+  layoutVisibleSidebarBubblePaints,
   sidebarBubbleDisplayBox,
+  type SidebarBubbleLayoutEnv,
   type SidebarBubblePaintLayout,
   SIDEBAR_BUBBLE_COLLAPSED_MARKER_SIZE,
 } from "./bubbleLayout";
 import {
+  resolveBubbleAnchorRowId,
   speechBubbleFontSizePx,
   speechBubblePickerColor,
   visibleSpeechBubbleOrder,
@@ -55,6 +56,30 @@ function estimateExportBubbleHeight(bubble: SpeechBubble): number {
   return Math.max(minHeight, padY + lines * fontPx * 1.35);
 }
 
+function exportBubbleLayoutEnv(
+  input: SpeechBubbleExportInput,
+  labelWidth: number,
+): SidebarBubbleLayoutEnv {
+  const bodyTop = input.headerHeight + input.milestoneBandHeight;
+  const rows = input.visibleRows.map((row) => ({
+    ...row,
+    y: bodyTop + row.y,
+  }));
+  return {
+    rows,
+    scrollY: 0,
+    viewportHeight: 10_000_000,
+    rowHeight: input.rowHeight,
+    hiddenIndexes: [],
+    stickyDraws: [],
+    sidebarWidth: labelWidth,
+    scale: 1,
+    collapsedBubbleIds: input.collapsedBubbleIds ?? new Set<ScheduleId>(),
+    bubblesHidden: input.bubblesHidden ?? false,
+    measuredHeightFor: estimateExportBubbleHeight,
+  };
+}
+
 export function collectExportSpeechBubbleLayouts(
   input: SpeechBubbleExportInput,
   labelWidth: number,
@@ -63,35 +88,19 @@ export function collectExportSpeechBubbleLayouts(
   const bubbles = input.bubbles;
   if (bubbles == null || bubbles.length === 0) return [];
 
-  const order = visibleSpeechBubbleOrder(bubbles, input.visibleRows);
+  const env = exportBubbleLayoutEnv(input, labelWidth);
+  const paintMap = layoutVisibleSidebarBubblePaints(bubbles, env);
+  const visibleIds = new Set(paintMap.keys());
+  const order = visibleSpeechBubbleOrder(bubbles, visibleIds, env.rows);
   if (order.length === 0) return [];
-  const byId = new Map(bubbles.map((bubble) => [bubble.id, bubble]));
-
-  const bodyTop = input.headerHeight + input.milestoneBandHeight;
   const collapsed = input.collapsedBubbleIds ?? new Set<ScheduleId>();
   const scale = 1;
   const paints: ExportSpeechBubblePaint[] = [];
 
   for (const id of order) {
-    const bubble = byId.get(id);
-    if (bubble == null) continue;
-    const rowIndex = rowIndexForBubbleTarget(
-      input.visibleRows,
-      bubble.target.id,
-    );
-    if (rowIndex == null) continue;
-    const row = input.visibleRows[rowIndex]!;
-    const rowViewportTop = bodyTop + row.y;
-    const measuredHeight = estimateExportBubbleHeight(bubble);
-    const layout = layoutSpeechBubblePaintAtRow({
-      bubble,
-      rowViewportTop,
-      rowHeight: input.rowHeight,
-      sidebarWidth: labelWidth,
-      scale,
-      measuredHeight,
-    });
-    const isCollapsed = collapsed.has(bubble.id);
+    const layout = paintMap.get(id);
+    if (layout == null) continue;
+    const isCollapsed = collapsed.has(id);
     paints.push({
       ...layout,
       collapsed: isCollapsed,
@@ -265,15 +274,22 @@ export function buildExcelSpeechBubbleExportParts(
   const bodyTop = input.headerHeight + input.milestoneBandHeight;
   const speechBubbleShapes: ExcelExportSpeechBubbleShape[] = [];
   const speechBubbleLeaders: ExcelExportSpeechBubbleLeader[] = [];
+  const bubbles = input.bubbles ?? [];
+  const byId = new Map(bubbles.map((bubble) => [bubble.id, bubble]));
 
   for (const paint of layouts) {
-    const bodyRow = rowToBodyRow.get(paint.bubble.target.id);
-    if (bodyRow == null) continue;
-    const rowIndex = rowIndexForBubbleTarget(
-      input.visibleRows,
-      paint.bubble.target.id,
+    const rowId = resolveBubbleAnchorRowId(
+      paint.bubble,
+      byId,
     );
-    if (rowIndex == null) continue;
+    if (rowId == null) continue;
+    const bodyRow = rowToBodyRow.get(rowId);
+    if (bodyRow == null) continue;
+    const rowIndex = input.visibleRows.findIndex((row) => {
+      if (row.type === "task") return row.task.id === rowId;
+      return row.id === rowId;
+    });
+    if (rowIndex < 0) continue;
     const row = input.visibleRows[rowIndex]!;
     const rowTop = bodyTop + row.y;
     const colors = bubbleColors(paint.bubble, input.colorScheme);

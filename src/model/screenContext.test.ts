@@ -2558,4 +2558,48 @@ describe("buildSelectedBubblesPayload", () => {
     });
     expect(goneRow.bubbles).toEqual([]);
   });
+
+  it("selectedBubbles_childBubbleTargetReportsBubbleKind", () => {
+    const PARENT = "c2000001-0000-4000-8000-000000000001";
+    const CHILD = "c2000002-0000-4000-8000-000000000002";
+    const bubbles: SpeechBubble[] = [
+      {
+        id: PARENT,
+        target: { kind: "row", id: TASK },
+        attach: { side: "right" as const, ratio: 0.5 },
+        dx: 12,
+        dy: -40,
+        width: 160,
+        text: "親",
+      },
+      {
+        id: CHILD,
+        target: { kind: "bubble", id: PARENT },
+        attach: { side: "top" as const, ratio: 0.5 },
+        dx: 0,
+        dy: -8,
+        width: 120,
+        text: "子",
+      },
+    ];
+    const payload = buildSelectedBubblesPayload({
+      categories,
+      bubbles,
+      selectedBubbleIds: [CHILD],
+      visibleRows: [taskVisibleRow],
+    });
+    expect(payload.bubbles).toEqual([
+      {
+        id: CHILD,
+        text: "子",
+        attach: { side: "top" as const, ratio: 0.5 },
+        dx: 0,
+        dy: -8,
+        width: 120,
+        collapsed: false,
+        visible: true,
+        target: { kind: "bubble", id: PARENT },
+      },
+    ]);
+  });
 });
