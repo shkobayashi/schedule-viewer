@@ -3635,6 +3635,35 @@ function normalizeSpeechBubblesAttachInDocument(doc) {
   return anyChanged ? { ...doc, bubbles } : doc;
 }
 
+// src/model/bubbleGraph.ts
+function speechBubblesById(bubbles) {
+  const map = /* @__PURE__ */ new Map();
+  if (bubbles == null) return map;
+  for (const bubble of bubbles) map.set(bubble.id, bubble);
+  return map;
+}
+function findBubbleTargetCycles(bubbles) {
+  if (bubbles == null) return null;
+  const byId = speechBubblesById(bubbles);
+  for (const bubble of bubbles) {
+    const visited = /* @__PURE__ */ new Set();
+    let current = bubble;
+    while (current.target.kind === "bubble") {
+      if (visited.has(current.id)) {
+        return {
+          bubbleId: bubble.id,
+          message: "\u5439\u304D\u51FA\u3057\u540C\u58EB\u306E\u53D6\u4ED8\u306B\u5FAA\u74B0\u304C\u3042\u308A\u307E\u3059"
+        };
+      }
+      visited.add(current.id);
+      const parent = byId.get(current.target.id);
+      if (parent == null) break;
+      current = parent;
+    }
+  }
+  return null;
+}
+
 // src/model/explanationMarkColor.ts
 var HEX_MARK_COLOR = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 function parseExplanationMarkColor(value) {
@@ -3739,10 +3768,12 @@ function validateBubbles(doc) {
       });
     }
     if (bubble.target.kind === "bubble") {
-      issues.push({
-        path: `${base}/target/kind`,
-        message: "\u5439\u304D\u51FA\u3057\u540C\u58EB\u306E\u53D6\u4ED8\u306F\u672A\u5BFE\u5FDC\u3067\u3059"
-      });
+      if (!bubbleIds.has(bubble.target.id)) {
+        issues.push({
+          path: `${base}/target/id`,
+          message: "\u5B58\u5728\u3057\u306A\u3044\u5439\u304D\u51FA\u3057 ID \u3067\u3059"
+        });
+      }
     } else if (bubble.target.kind !== "row") {
       issues.push({
         path: `${base}/target/kind`,
@@ -3802,6 +3833,14 @@ function validateBubbles(doc) {
         });
       }
     }
+  }
+  const cycle = findBubbleTargetCycles(bubbles);
+  if (cycle != null) {
+    const index = bubbles.findIndex((item) => item.id === cycle.bubbleId);
+    issues.push({
+      path: `/bubbles/${index >= 0 ? index : 0}/target`,
+      message: cycle.message
+    });
   }
   return issues;
 }

@@ -1,4 +1,19 @@
-import { visibleRowId } from "./bubbleLayout";
+import {
+  bubbleAnchorPointForTarget,
+  layoutVisibleSidebarBubblePaints,
+  speechBubbleDxDyPreservingBoxScreenPosition,
+  type SidebarBubbleLayoutEnv,
+  visibleRowId,
+} from "./bubbleLayout";
+import {
+  collectDescendantBubbleIds,
+  directChildrenOfBubble,
+  findBubbleTargetCycles,
+  resolveBubbleAnchorRowId,
+  speechBubblesById,
+  targetAndAttachAfterDeleteKeep,
+  bubbleRetargetWouldCycle,
+} from "./bubbleGraph";
 import { isOutlineBranch } from "./hierarchy";
 import { parseExplanationMarkColor } from "./explanationMarkColor";
 import { paletteFor } from "./palette";
@@ -235,10 +250,12 @@ export function validateBubbles(doc: ScheduleDocument): ValidationIssue[] {
       });
     }
     if (bubble.target.kind === "bubble") {
-      issues.push({
-        path: `${base}/target/kind`,
-        message: "吹き出し同士の取付は未対応です",
-      });
+      if (!bubbleIds.has(bubble.target.id)) {
+        issues.push({
+          path: `${base}/target/id`,
+          message: "存在しない吹き出し ID です",
+        });
+      }
     } else if (bubble.target.kind !== "row") {
       issues.push({
         path: `${base}/target/kind`,
@@ -300,6 +317,14 @@ export function validateBubbles(doc: ScheduleDocument): ValidationIssue[] {
       }
     }
   }
+  const cycle = findBubbleTargetCycles(bubbles);
+  if (cycle != null) {
+    const index = bubbles.findIndex((item) => item.id === cycle.bubbleId);
+    issues.push({
+      path: `/bubbles/${index >= 0 ? index : 0}/target`,
+      message: cycle.message,
+    });
+  }
   return issues;
 }
 
@@ -342,8 +367,82 @@ export function removeBubblesForDeletedRows(
   deletedIds: ReadonlySet<ScheduleId>,
 ): SpeechBubble[] | undefined {
   if (bubbles == null || bubbles.length === 0) return undefined;
-  const next = bubbles.filter((bubble) => !deletedIds.has(bubble.target.id));
-  return next.length > 0 ? [...next] : undefined;
+  const byId = speechBubblesById(bubbles);
+  const removeIds = new Set<ScheduleId>();
+  for (const bubble of bubbles) {
+    const rowId = resolveBubbleAnchorRowId(bubble, byId);
+    if (rowId != null && deletedIds.has(rowId)) removeIds.add(bubble.id);
+  }
+  if (removeIds.size === 0) return [...bubbles];
+  const next = bubbles.filter((bubble) => !removeIds.has(bubble.id));
+  return next.length > 0 ? next : undefined;
+}
+
+export {
+  bubbleRetargetWouldCycle,
+  collectDescendantBubbleIds,
+  directChildrenOfBubble,
+  resolveBubbleAnchorRowId,
+};
+
+export type SpeechBubbleDeleteAttached = "delete" | "keep";
+
+export function removeSpeechBubbleAndDescendants(
+  bubbles: readonly SpeechBubble[],
+  bubbleId: ScheduleId,
+): SpeechBubble[] | undefined {
+  const drop = collectDescendantBubbleIds(bubbles, bubbleId);
+  drop.add(bubbleId);
+  const next = bubbles.filter((bubble) => !drop.has(bubble.id));
+  return next.length > 0 ? next : undefined;
+}
+
+export function reattachDirectChildrenAfterDeleteKeep(params: {
+  bubbles: readonly SpeechBubble[];
+  deletedId: ScheduleId;
+  paints: ReadonlyMap<
+    ScheduleId,
+    import("./bubbleLayout").SidebarBubblePaintLayout
+  >;
+  layoutEnv: SidebarBubbleLayoutEnv;
+}): SpeechBubble[] | undefined {
+  const deleted = params.bubbles.find((item) => item.id === params.deletedId);
+  if (deleted == null) return undefined;
+  const children = directChildrenOfBubble(params.bubbles, params.deletedId);
+  if (children.length === 0) return undefined;
+  const { target, attach } = targetAndAttachAfterDeleteKeep(deleted);
+  const newAnchor = bubbleAnchorPointForTarget({
+    target,
+    attach,
+    bubbles: params.bubbles,
+    paints: params.paints,
+    env: params.layoutEnv,
+  });
+  if (newAnchor == null) return undefined;
+  let changed = false;
+  const next = params.bubbles.map((bubble) => {
+    const child = children.find((item) => item.id === bubble.id);
+    if (child == null) return bubble;
+    const layout = params.paints.get(child.id);
+    if (layout == null) return bubble;
+    const { dx, dy } = speechBubbleDxDyPreservingBoxScreenPosition({
+      boxLeft: layout.box.left,
+      boxTop: layout.box.top,
+      newAnchorPoint: newAnchor,
+      scale: params.layoutEnv.scale,
+    });
+    const updated: SpeechBubble = {
+      ...bubble,
+      target,
+      attach,
+      dx,
+      dy,
+    };
+    if (!bubblesEqual(bubble, updated)) changed = true;
+    return updated;
+  });
+  const withoutDeleted = next.filter((item) => item.id !== params.deletedId);
+  return changed ? withoutDeleted : undefined;
 }
 
 export function cloneBubbles(
@@ -572,9 +671,13 @@ export function speechBubblePaletteTargetRow(input: {
       (item) => item.id === input.selectedBubbleId,
     );
     if (bubble != null) {
-      const kind = resolveSpeechBubbleRowKind(input.doc, bubble.target.id);
-      if (isSpeechBubblePaletteRowKind(kind)) {
-        return { rowId: bubble.target.id, kind };
+      const byId = speechBubblesById(input.bubbles);
+      const rowId = resolveBubbleAnchorRowId(bubble, byId);
+      if (rowId != null) {
+        const kind = resolveSpeechBubbleRowKind(input.doc, rowId);
+        if (isSpeechBubblePaletteRowKind(kind)) {
+          return { rowId, kind };
+        }
       }
     }
   }
@@ -587,27 +690,63 @@ export function speechBubblePaletteTargetRow(input: {
   return null;
 }
 
-/** 見えている行の上から、同行内は配列順の吹き出し id。 */
+function appendVisibleBubbleSubtree(
+  bubbleId: ScheduleId,
+  bubbles: readonly SpeechBubble[],
+  byId: ReadonlyMap<ScheduleId, SpeechBubble>,
+  visibleIds: ReadonlySet<ScheduleId>,
+  order: ScheduleId[],
+): void {
+  if (!visibleIds.has(bubbleId)) return;
+  order.push(bubbleId);
+  for (const child of bubbles) {
+    if (
+      child.target.kind === "bubble" &&
+      child.target.id === bubbleId &&
+      visibleIds.has(child.id)
+    ) {
+      appendVisibleBubbleSubtree(child.id, bubbles, byId, visibleIds, order);
+    }
+  }
+}
+
+/** 画面上に見えている吹き出し id（行の上から、配列順・子は親の直後）。 */
 export function visibleSpeechBubbleOrder(
   bubbles: readonly SpeechBubble[] | undefined,
+  visibleIds: ReadonlySet<ScheduleId>,
   visibleRows: readonly VisibleRow[],
 ): ScheduleId[] {
-  if (bubbles == null || bubbles.length === 0) return [];
-  const byRow = new Map<ScheduleId, SpeechBubble[]>();
+  if (bubbles == null || bubbles.length === 0 || visibleIds.size === 0) {
+    return [];
+  }
+  const byId = speechBubblesById(bubbles);
+  const rootsByRow = new Map<ScheduleId, SpeechBubble[]>();
   for (const bubble of bubbles) {
-    const rowId = bubble.target.id;
-    const list = byRow.get(rowId) ?? [];
+    if (!visibleIds.has(bubble.id)) continue;
+    if (bubble.target.kind !== "row") continue;
+    const list = rootsByRow.get(bubble.target.id) ?? [];
     list.push(bubble);
-    byRow.set(rowId, list);
+    rootsByRow.set(bubble.target.id, list);
   }
   const order: ScheduleId[] = [];
   for (const row of visibleRows) {
     const rowId = visibleRowId(row);
-    const rowBubbles = byRow.get(rowId);
-    if (rowBubbles == null) continue;
-    for (const bubble of rowBubbles) order.push(bubble.id);
+    const roots = rootsByRow.get(rowId);
+    if (roots == null) continue;
+    for (const root of roots) {
+      appendVisibleBubbleSubtree(root.id, bubbles, byId, visibleIds, order);
+    }
   }
   return order;
+}
+
+export function visibleSpeechBubbleIdSet(
+  bubbles: readonly SpeechBubble[] | undefined,
+  env: SidebarBubbleLayoutEnv,
+): ReadonlySet<ScheduleId> {
+  return new Set(
+    layoutVisibleSidebarBubblePaints(bubbles, env).keys(),
+  );
 }
 
 export function stepVisibleSpeechBubbleSelection(

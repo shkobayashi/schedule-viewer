@@ -10,12 +10,15 @@ import {
   bubbleAttachPointInViewport,
   bubbleRowViewportPlacement,
   layoutSidebarBubblePaint,
+  layoutVisibleSidebarBubblePaints,
   pointerDeltaToUnscaled,
   sidebarBubbleCollapsedMarkerBox,
+  sidebarBubbleLayoutEnvForVisibleRows,
   SIDEBAR_BUBBLE_COLLAPSED_MARKER_SIZE,
   visibleRowRetargetCandidates,
 } from "./bubbleLayout";
-import type { VisibleRow } from "./types";
+import { categoryCollapseKey, computeVisibleRows } from "./rows";
+import type { Category, ScheduleFilters, SpeechBubble, VisibleRow } from "./types";
 
 const taskRow = (id: string, y: number): VisibleRow => ({
   type: "task",
@@ -33,6 +36,12 @@ const taskRow = (id: string, y: number): VisibleRow => ({
   },
   y,
 });
+
+function taskInRow(id: string, y: number, name?: string) {
+  const row = taskRow(id, y);
+  if (row.type !== "task") throw new Error("task row expected");
+  return name == null ? row.task : { ...row.task, name };
+}
 
 describe("bubbleLayout", () => {
   it("bubbleAnchorFraction_e_isRightEdgeCenter", () => {
@@ -371,5 +380,235 @@ describe("bubbleLayout", () => {
       scale: 1,
     });
     expect(candidates.map((item) => item.rowId)).toEqual(["visible"]);
+  });
+});
+
+const BUBBLE_ROW_TASK = "e1000001-0000-4000-8000-000000000001";
+const BUBBLE_ROW_OTHER = "e1000001-0000-4000-8000-000000000002";
+const BUBBLE_PARENT = "b1000001-0000-4000-8000-000000000001";
+const BUBBLE_CHILD = "b1000002-0000-4000-8000-000000000002";
+
+const bubbleLayoutFilters: ScheduleFilters = {
+  assignee: "all",
+  status: "all",
+  confidence: "all",
+  overdue: "all",
+  relation: "all",
+  milestone: "all",
+  tags: [],
+  search: "",
+  noteSearch: "",
+};
+
+function bubbleChainOnRow(
+  taskId: string,
+  rowY: number,
+): { rows: VisibleRow[]; bubbles: SpeechBubble[] } {
+  const rows = [taskRow(taskId, rowY)];
+  const bubbles: SpeechBubble[] = [
+    {
+      id: BUBBLE_PARENT,
+      target: { kind: "row", id: taskId },
+      attach: { side: "right", ratio: 0.5 },
+      dx: 12,
+      dy: -40,
+      width: 160,
+      text: "親",
+    },
+    {
+      id: BUBBLE_CHILD,
+      target: { kind: "bubble", id: BUBBLE_PARENT },
+      attach: { side: "top", ratio: 0.5 },
+      dx: 8,
+      dy: -16,
+      width: 120,
+      text: "子",
+    },
+  ];
+  return { rows, bubbles };
+}
+
+describe("bubbleOnBubble layout", () => {
+  it("bubbleOnBubble_childFollowsParent", () => {
+    const { rows, bubbles } = bubbleChainOnRow(BUBBLE_ROW_TASK, 80);
+    const envBefore = sidebarBubbleLayoutEnvForVisibleRows(rows, {
+      scrollY: 0,
+      viewportHeight: 400,
+    });
+    const envAfter = sidebarBubbleLayoutEnvForVisibleRows(rows, {
+      scrollY: 60,
+      viewportHeight: 400,
+    });
+    const before = layoutVisibleSidebarBubblePaints(bubbles, envBefore);
+    const after = layoutVisibleSidebarBubblePaints(bubbles, envAfter);
+    const parentShift =
+      after.get(BUBBLE_PARENT)!.box.top - before.get(BUBBLE_PARENT)!.box.top;
+    const childShift =
+      after.get(BUBBLE_CHILD)!.box.top - before.get(BUBBLE_CHILD)!.box.top;
+    expect(parentShift).not.toBe(0);
+    expect(childShift).toBe(parentShift);
+  });
+
+  it("bubbleOnBubble_childDxDyFromParentAttachUnscaled", () => {
+    const childDx = 11;
+    const childDy = -22;
+    const { rows, bubbles } = bubbleChainOnRow(BUBBLE_ROW_TASK, 0);
+    const child = bubbles.find((item) => item.id === BUBBLE_CHILD);
+    if (child == null) throw new Error("child missing");
+    child.dx = childDx;
+    child.dy = childDy;
+    for (const scale of [1, 2] as const) {
+      const env = sidebarBubbleLayoutEnvForVisibleRows(rows, { scale });
+      const paints = layoutVisibleSidebarBubblePaints(bubbles, env);
+      const paintedChild = paints.get(BUBBLE_CHILD)!;
+      expect(
+        (paintedChild.box.left - paintedChild.anchorPoint.x) / scale,
+      ).toBeCloseTo(childDx, 5);
+      expect(
+        (paintedChild.box.top - paintedChild.anchorPoint.y) / scale,
+      ).toBeCloseTo(childDy, 5);
+    }
+  });
+
+  it("bubbleOnBubble_childHiddenWhenParentCollapsed", () => {
+    const { rows, bubbles } = bubbleChainOnRow(BUBBLE_ROW_TASK, 0);
+    const env = sidebarBubbleLayoutEnvForVisibleRows(rows, {
+      collapsedBubbleIds: new Set([BUBBLE_PARENT]),
+    });
+    const paints = layoutVisibleSidebarBubblePaints(bubbles, env);
+    expect(paints.has(BUBBLE_PARENT)).toBe(true);
+    expect(paints.has(BUBBLE_CHILD)).toBe(false);
+    expect(bubbles).toHaveLength(2);
+  });
+
+  it("bubbleOnBubble_childHiddenWhenParentRowFilteredOut", () => {
+    const categories: Category[] = [
+      {
+        id: "cat-a",
+        name: "A",
+        groups: [
+          {
+            id: "grp-a",
+            name: "G",
+            tasks: [
+              taskInRow(BUBBLE_ROW_TASK, 0, "Alpha"),
+              taskInRow(BUBBLE_ROW_OTHER, 0, "Beta"),
+            ],
+          },
+        ],
+      },
+    ];
+    const rows = computeVisibleRows(
+      categories,
+      { ...bubbleLayoutFilters, search: "Beta" },
+      new Set(),
+      "2026-01-01",
+      null,
+    );
+    const bubbles: SpeechBubble[] = [
+      {
+        id: BUBBLE_PARENT,
+        target: { kind: "row", id: BUBBLE_ROW_TASK },
+        attach: { side: "right", ratio: 0.5 },
+        dx: 12,
+        dy: -40,
+        width: 160,
+        text: "親",
+      },
+      {
+        id: BUBBLE_CHILD,
+        target: { kind: "bubble", id: BUBBLE_PARENT },
+        attach: { side: "left", ratio: 0.5 },
+        dx: 0,
+        dy: 0,
+        width: 120,
+        text: "子",
+      },
+    ];
+    const env = sidebarBubbleLayoutEnvForVisibleRows(rows);
+    const paints = layoutVisibleSidebarBubblePaints(bubbles, env);
+    expect(paints.size).toBe(0);
+    expect(bubbles).toHaveLength(2);
+  });
+
+  it("bubbleOnBubble_childHiddenWhenParentRowCollapsed", () => {
+    const catVisible = "c1000001-0000-4000-8000-000000000001";
+    const catCollapsed = "c1000001-0000-4000-8000-000000000002";
+    const grpCollapsed = "d1000001-0000-4000-8000-000000000001";
+    const categories: Category[] = [
+      {
+        id: catVisible,
+        name: "見える",
+        groups: [
+          {
+            id: "grp-visible",
+            name: "G",
+            tasks: [
+              taskInRow(BUBBLE_ROW_TASK, 0, "表示"),
+            ],
+          },
+        ],
+      },
+      {
+        id: catCollapsed,
+        name: "畳む",
+        groups: [
+          {
+            id: grpCollapsed,
+            name: "G",
+            tasks: [
+              taskInRow(BUBBLE_ROW_OTHER, 0, "隠れる"),
+            ],
+          },
+        ],
+      },
+    ];
+    const rows = computeVisibleRows(
+      categories,
+      bubbleLayoutFilters,
+      new Set([categoryCollapseKey(catCollapsed)]),
+      "2026-01-01",
+      null,
+    );
+    expect(
+      rows.some(
+        (row) => row.type === "task" && row.task.id === BUBBLE_ROW_OTHER,
+      ),
+    ).toBe(false);
+    const bubbles: SpeechBubble[] = [
+      {
+        id: BUBBLE_PARENT,
+        target: { kind: "row", id: BUBBLE_ROW_OTHER },
+        attach: { side: "right", ratio: 0.5 },
+        dx: 12,
+        dy: -40,
+        width: 160,
+        text: "親",
+      },
+      {
+        id: BUBBLE_CHILD,
+        target: { kind: "bubble", id: BUBBLE_PARENT },
+        attach: { side: "top", ratio: 0.5 },
+        dx: 0,
+        dy: -8,
+        width: 120,
+        text: "子",
+      },
+    ];
+    const env = sidebarBubbleLayoutEnvForVisibleRows(rows, {
+      hiddenIndexes: [],
+      stickyDraws: [],
+    });
+    const paints = layoutVisibleSidebarBubblePaints(bubbles, env);
+    expect(paints.size).toBe(0);
+    expect(bubbles).toHaveLength(2);
+  });
+
+  it("bubbleOnBubble_bubblesHiddenOmitsChildPaint", () => {
+    const { rows, bubbles } = bubbleChainOnRow(BUBBLE_ROW_TASK, 0);
+    const env = sidebarBubbleLayoutEnvForVisibleRows(rows, { bubblesHidden: true });
+    const paints = layoutVisibleSidebarBubblePaints(bubbles, env);
+    expect(paints.size).toBe(0);
+    expect(bubbles).toHaveLength(2);
   });
 });

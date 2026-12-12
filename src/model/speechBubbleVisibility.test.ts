@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { sidebarBubbleLayoutEnvForVisibleRows } from "./bubbleLayout";
 import {
   speechBubblesForExport,
   visibleSpeechBubbleCount,
@@ -7,6 +8,7 @@ import type { SpeechBubble, VisibleRow } from "./types";
 
 const TASK = "e1000001-0000-4000-8000-000000000001";
 const BUBBLE = "a1000001-0000-4000-8000-000000000001";
+const BUBBLE_CHILD = "a1000002-0000-4000-8000-000000000002";
 
 const rows: VisibleRow[] = [
   {
@@ -41,12 +43,41 @@ const bubbles: SpeechBubble[] = [
 
 describe("speechBubbleVisibility", () => {
   it("visibleSpeechBubbleCount_isZeroWhenHidden", () => {
-    expect(visibleSpeechBubbleCount(bubbles, rows, true)).toBe(0);
-    expect(visibleSpeechBubbleCount(bubbles, rows, false)).toBe(1);
+      const hiddenEnv = sidebarBubbleLayoutEnvForVisibleRows(rows, {
+      bubblesHidden: true,
+    });
+    const visibleEnv = sidebarBubbleLayoutEnvForVisibleRows(rows);
+    expect(visibleSpeechBubbleCount(bubbles, hiddenEnv, rows)).toBe(0);
+    expect(visibleSpeechBubbleCount(bubbles, visibleEnv, rows)).toBe(1);
   });
 
   it("speechBubblesForExport_returnsEmptyWhenHidden", () => {
-    expect(speechBubblesForExport(bubbles, true)).toEqual([]);
-    expect(speechBubblesForExport(bubbles, false)).toEqual(bubbles);
+    const hiddenEnv = sidebarBubbleLayoutEnvForVisibleRows(rows, {
+      bubblesHidden: true,
+    });
+    const visibleEnv = sidebarBubbleLayoutEnvForVisibleRows(rows);
+    expect(speechBubblesForExport(bubbles, hiddenEnv, rows)).toEqual([]);
+    expect(speechBubblesForExport(bubbles, visibleEnv, rows)).toEqual(bubbles);
+  });
+
+  it("speechBubblesForExport_omitsChildHiddenWithParent", () => {
+    const chain: SpeechBubble[] = [
+      bubbles[0]!,
+      {
+        id: BUBBLE_CHILD,
+        target: { kind: "bubble", id: BUBBLE },
+        attach: { side: "top" as const, ratio: 0.5 },
+        dx: 4,
+        dy: -12,
+        width: 100,
+        text: "child",
+      },
+    ];
+    const env = sidebarBubbleLayoutEnvForVisibleRows(rows, {
+      collapsedBubbleIds: new Set([BUBBLE]),
+    });
+    expect(speechBubblesForExport(chain, env, rows).map((item) => item.id)).toEqual([
+      BUBBLE,
+    ]);
   });
 });

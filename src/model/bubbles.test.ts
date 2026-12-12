@@ -7,9 +7,14 @@ import {
   removeBubblesForDeletedRows,
   stepVisibleSpeechBubbleSelection,
   validateBubbles,
+  visibleSpeechBubbleIdSet,
   visibleSpeechBubbleOrder,
 } from "./bubbles";
-import { bubbleAnchorFraction, bubbleAttachFraction } from "./bubbleLayout";
+import {
+  bubbleAnchorFraction,
+  bubbleAttachFraction,
+  sidebarBubbleLayoutEnvForVisibleRows,
+} from "./bubbleLayout";
 import { removeCategory } from "./tasks";
 import { removeOutlineBranch } from "./outlineCrud";
 import { migrateScheduleV8ToV9 } from "./scheduleMigrate";
@@ -340,14 +345,20 @@ describe("visibleSpeechBubbleOrder", () => {
       bubble({ id: B2, target: { kind: "row", id: rows[1]!.task.id } }),
       bubble(),
     ];
-    expect(visibleSpeechBubbleOrder(bubbles, rows)).toEqual([BUBBLE, B2]);
+    const env = sidebarBubbleLayoutEnvForVisibleRows(rows);
+    const visibleIds = visibleSpeechBubbleIdSet(bubbles, env);
+    expect(visibleSpeechBubbleOrder(bubbles, visibleIds, rows)).toEqual([
+      BUBBLE,
+      B2,
+    ]);
   });
 
   it("stops at the ends when stepping selection", () => {
-    const order = visibleSpeechBubbleOrder(
-      [bubble(), bubble({ id: B2, target: { kind: "row", id: TASK } })],
-      rows.slice(0, 1),
-    );
+    const subset = rows.slice(0, 1);
+    const list = [bubble(), bubble({ id: B2, target: { kind: "row", id: TASK } })];
+    const env = sidebarBubbleLayoutEnvForVisibleRows(subset);
+    const visibleIds = visibleSpeechBubbleIdSet(list, env);
+    const order = visibleSpeechBubbleOrder(list, visibleIds, subset);
     expect(stepVisibleSpeechBubbleSelection(order, BUBBLE, "prev")).toBe(BUBBLE);
     expect(stepVisibleSpeechBubbleSelection(order, B2, "next")).toBe(B2);
     expect(stepVisibleSpeechBubbleSelection(order, BUBBLE, "next")).toBe(B2);

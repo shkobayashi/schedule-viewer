@@ -19,12 +19,16 @@ import {
   tryUpdateConnectionLabel,
 } from "../model/connections";
 import {
+  bubbleRetargetWouldCycle,
   collectDisappearingRowIdsForCategory,
   collectDisappearingRowIdsForOutlineBranch,
+  directChildrenOfBubble,
   moveSpeechBubbleToEnd,
   parseSpeechBubbleColor,
+  reattachDirectChildrenAfterDeleteKeep,
   removeBubblesForDeletedRows,
   removeSpeechBubble,
+  removeSpeechBubbleAndDescendants,
   replaceSpeechBubble,
   type SpeechBubblePatch,
   SPEECH_BUBBLE_DEFAULT_ATTACH,
@@ -36,6 +40,11 @@ import {
   stepVisibleSpeechBubbleSelection,
   visibleSpeechBubbleOrder,
 } from "../model/bubbles";
+import {
+  layoutVisibleSidebarBubblePaints,
+  sidebarBubbleLayoutEnvForVisibleRows,
+} from "../model/bubbleLayout";
+import type { BubbleAttach } from "../model/types";
 import { type DocumentSnapshot } from "../model/history";
 import {
   collectTasksFromDocument,
@@ -2287,8 +2296,16 @@ export function useSchedule(
     [collapsedBubbleIdSet, expandSpeechBubble, selectedBubbleIds],
   );
   const stepSpeechBubbleSelection = useCallback(
-    (visibleRows: readonly VisibleRow[], direction: "prev" | "next") => {
-      const order = visibleSpeechBubbleOrder(bubbles, visibleRows);
+    (
+      visibleRows: readonly VisibleRow[],
+      visibleBubbleIds: ReadonlySet<ScheduleId>,
+      direction: "prev" | "next",
+    ) => {
+      const order = visibleSpeechBubbleOrder(
+        bubbles,
+        visibleBubbleIds,
+        visibleRows,
+      );
       const current = selectedBubbleIds[0] ?? null;
       const next = stepVisibleSpeechBubbleSelection(order, current, direction);
       if (next != null) setSelectedBubbleId(next);
@@ -2367,7 +2384,8 @@ export function useSchedule(
   const commitSpeechBubbleRetarget = useCallback(
     (
       bubbleId: ScheduleId,
-      rowId: ScheduleId,
+      target: SpeechBubble["target"],
+      attach: BubbleAttach,
       dx: number,
       dy: number,
     ) => {
@@ -2375,19 +2393,23 @@ export function useSchedule(
         const list = speechBubblesOrEmpty(doc.bubbles);
         const bubble = list.find((item) => item.id === bubbleId);
         if (bubble == null) return doc;
-        const nextTarget = { kind: "row" as const, id: rowId };
-        const nextAttach = SPEECH_BUBBLE_DEFAULT_ATTACH;
+        if (
+          target.kind === "bubble" &&
+          bubbleRetargetWouldCycle(list, bubbleId, target.id)
+        ) {
+          return doc;
+        }
         const unchanged =
-          bubble.target.kind === "row" &&
-          bubble.target.id === rowId &&
-          bubble.attach.side === nextAttach.side &&
-          bubble.attach.ratio === nextAttach.ratio &&
+          bubble.target.kind === target.kind &&
+          bubble.target.id === target.id &&
+          bubble.attach.side === attach.side &&
+          bubble.attach.ratio === attach.ratio &&
           bubble.dx === dx &&
           bubble.dy === dy;
         if (unchanged) return doc;
         const next = replaceSpeechBubble(list, bubbleId, {
-          target: nextTarget,
-          attach: nextAttach,
+          target,
+          attach,
           dx,
           dy,
         });
@@ -2452,15 +2474,73 @@ export function useSchedule(
     [commitDocument],
   );
 
+  const [deletingSpeechBubbleId, setDeletingSpeechBubbleId] =
+    useState<ScheduleId | null>(null);
+
+  const closeDeleteSpeechBubble = useCallback(() => {
+    setDeletingSpeechBubbleId(null);
+  }, []);
+
+  const finalizeDeleteSpeechBubble = useCallback(
+    (bubbleId: ScheduleId, attached: "delete" | "keep" | null) => {
+      setDeletingSpeechBubbleId(null);
+      setSelectedBubbleIds((prev) => prev.filter((id) => id !== bubbleId));
+      commitDocument((doc) => {
+        const list = speechBubblesOrEmpty(doc.bubbles);
+        const children = directChildrenOfBubble(list, bubbleId);
+        if (children.length === 0) {
+          return { ...doc, bubbles: removeSpeechBubble(doc.bubbles, bubbleId) };
+        }
+        if (attached === "delete") {
+          return {
+            ...doc,
+            bubbles: removeSpeechBubbleAndDescendants(list, bubbleId),
+          };
+        }
+        if (attached === "keep") {
+          const env = sidebarBubbleLayoutEnvForVisibleRows(visibleRows, {
+            collapsedBubbleIds: collapsedBubbleIdSet,
+            bubblesHidden,
+          });
+          const paints = layoutVisibleSidebarBubblePaints(list, env);
+          const next = reattachDirectChildrenAfterDeleteKeep({
+            bubbles: list,
+            deletedId: bubbleId,
+            paints,
+            layoutEnv: env,
+          });
+          if (next == null) return doc;
+          return { ...doc, bubbles: next };
+        }
+        return doc;
+      });
+    },
+    [
+      bubblesHidden,
+      collapsedBubbleIdSet,
+      commitDocument,
+      visibleRows,
+    ],
+  );
+
   const deleteSpeechBubble = useCallback(
     (bubbleId: ScheduleId) => {
-      setSelectedBubbleIds((prev) => prev.filter((id) => id !== bubbleId));
-      commitDocument((doc) => ({
-        ...doc,
-        bubbles: removeSpeechBubble(doc.bubbles, bubbleId),
-      }));
+      const list = speechBubblesOrEmpty(bubbles);
+      if (directChildrenOfBubble(list, bubbleId).length > 0) {
+        setDeletingSpeechBubbleId(bubbleId);
+        return;
+      }
+      finalizeDeleteSpeechBubble(bubbleId, null);
     },
-    [commitDocument],
+    [bubbles, finalizeDeleteSpeechBubble],
+  );
+
+  const confirmDeleteSpeechBubbleAttached = useCallback(
+    (attached: "delete" | "keep") => {
+      if (deletingSpeechBubbleId == null) return;
+      finalizeDeleteSpeechBubble(deletingSpeechBubbleId, attached);
+    },
+    [deletingSpeechBubbleId, finalizeDeleteSpeechBubble],
   );
 
   const deleteTask = useCallback(
@@ -2748,6 +2828,9 @@ export function useSchedule(
     commitSpeechBubbleWidth,
     commitSpeechBubbleStyle,
     deleteSpeechBubble,
+    deletingSpeechBubbleId,
+    closeDeleteSpeechBubble,
+    confirmDeleteSpeechBubbleAttached,
     hierarchyLayout,
     hierarchyLayoutForMenus,
     hierarchyLevelBanner,

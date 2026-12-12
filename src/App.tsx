@@ -33,8 +33,11 @@ import {
 } from "./components/TaskDetailPanel";
 import {
   speechBubblePaletteTargetRow,
+  visibleSpeechBubbleIdSet,
 } from "./model/bubbles";
+import { sidebarBubbleLayoutEnvForVisibleRows } from "./model/bubbleLayout";
 import { visibleSpeechBubbleCount } from "./model/speechBubbleVisibility";
+import { DeleteSpeechBubbleDialog } from "./components/DeleteSpeechBubbleDialog";
 import { visibleTaskIds } from "./model/taskSelection";
 import { TaskEditDialog } from "./components/TaskEditDialog";
 import { TaskNoteDialog } from "./components/TaskNoteDialog";
@@ -3288,6 +3291,38 @@ function App() {
     [bodyHeight, rowHeight, scrollY, chartVisibleRows],
   );
 
+  const sidebarBubbleLayoutEnv = useMemo(
+    () =>
+      sidebarBubbleLayoutEnvForVisibleRows(chartVisibleRows, {
+        collapsedBubbleIds: schedule.displayedCollapsedBubbleIdSet,
+        bubblesHidden: schedule.bubblesHidden,
+        scrollY,
+        viewportHeight: bodyHeight,
+        rowHeight,
+        hiddenIndexes: stickyLayout.hiddenIndexes,
+        stickyDraws: stickyLayout.draws,
+        sidebarWidth,
+        scale: uiScale,
+      }),
+    [
+      bodyHeight,
+      chartVisibleRows,
+      rowHeight,
+      schedule.bubblesHidden,
+      schedule.displayedCollapsedBubbleIdSet,
+      scrollY,
+      sidebarWidth,
+      stickyLayout.draws,
+      stickyLayout.hiddenIndexes,
+      uiScale,
+    ],
+  );
+
+  const visibleSpeechBubbleIds = useMemo(
+    () => visibleSpeechBubbleIdSet(schedule.bubbles, sidebarBubbleLayoutEnv),
+    [schedule.bubbles, sidebarBubbleLayoutEnv],
+  );
+
   useLayoutEffect(() => {
     if (focusTaskId == null) return;
     const row = chartVisibleRows.find(
@@ -4400,12 +4435,12 @@ function App() {
       speechBubbleTargetRowKind: target?.kind ?? null,
       visibleSpeechBubbleCount: visibleSpeechBubbleCount(
         schedule.bubbles,
+        sidebarBubbleLayoutEnv,
         chartVisibleRows,
-        schedule.bubblesHidden,
       ),
       bubblesHidden: schedule.bubblesHidden,
     };
-  }, [chartVisibleRows, schedule]);
+  }, [chartVisibleRows, schedule, sidebarBubbleLayoutEnv]);
 
   const commandPaletteContext = useMemo(
     () => ({
@@ -4568,9 +4603,17 @@ function App() {
         }
       },
       onSelectPreviousSpeechBubble: () =>
-        schedule.stepSpeechBubbleSelection(chartVisibleRows, "prev"),
+        schedule.stepSpeechBubbleSelection(
+          chartVisibleRows,
+          visibleSpeechBubbleIds,
+          "prev",
+        ),
       onSelectNextSpeechBubble: () =>
-        schedule.stepSpeechBubbleSelection(chartVisibleRows, "next"),
+        schedule.stepSpeechBubbleSelection(
+          chartVisibleRows,
+          visibleSpeechBubbleIds,
+          "next",
+        ),
       onToggleBubblesHidden: () => schedule.toggleSpeechBubblesHidden(),
       speechBubbleAddRowId: speechBubblePaletteFields.speechBubbleTargetRowId,
       selectedBubbleId: speechBubblePaletteFields.selectedBubbleId,
@@ -4599,6 +4642,7 @@ function App() {
       showScheduleDiff,
       speechBubblePaletteFields.selectedBubbleId,
       speechBubblePaletteFields.speechBubbleTargetRowId,
+      visibleSpeechBubbleIds,
       storeDistribution,
       toggleConnectionLinkMode,
       toggleLinkMode,
@@ -4704,9 +4748,17 @@ function App() {
     onEditSpeechBubble: (bubbleId) =>
       schedule.requestSpeechBubbleEdit(bubbleId),
     onSelectSpeechBubblePrev: () =>
-      schedule.stepSpeechBubbleSelection(chartVisibleRows, "prev"),
+      schedule.stepSpeechBubbleSelection(
+        chartVisibleRows,
+        visibleSpeechBubbleIds,
+        "prev",
+      ),
     onSelectSpeechBubbleNext: () =>
-      schedule.stepSpeechBubbleSelection(chartVisibleRows, "next"),
+      schedule.stepSpeechBubbleSelection(
+        chartVisibleRows,
+        visibleSpeechBubbleIds,
+        "next",
+      ),
     isSpeechBubbleCollapsed: (bubbleId) =>
       schedule.collapsedBubbleIdSet.has(bubbleId),
     onToggleSpeechBubbleCollapse: () => {
@@ -5950,6 +6002,17 @@ function App() {
           }
           onClose={schedule.closeAddingHierarchy}
           onSave={schedule.saveOutlineHeadingAdd}
+        />
+      ) : null}
+      {schedule.deletingSpeechBubbleId != null ? (
+        <DeleteSpeechBubbleDialog
+          onClose={schedule.closeDeleteSpeechBubble}
+          onDeleteAttached={() =>
+            schedule.confirmDeleteSpeechBubbleAttached("delete")
+          }
+          onKeepAttached={() =>
+            schedule.confirmDeleteSpeechBubbleAttached("keep")
+          }
         />
       ) : null}
       {schedule.deletingHierarchyTarget ? (
