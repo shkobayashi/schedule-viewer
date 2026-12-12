@@ -1306,12 +1306,12 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartConnectionChrome_boxAtLiteralPixelsWhenUiScale2` | EDIT-24, SET-01 |
 | 同上 | `chartConnectionChrome_pngIncludesBoxExcludesHandle` | EDIT-24, MCP-01 |
 | 同上 | `chartConnectionChrome_showsRetargetHandleAtLiteralPixels` | EDIT-24 |
-| 同上 | `chartConnectionChrome_retargetDrag_showsTwentyTwoCandidatesAtLiteralPixels` | EDIT-24 |
+| 同上 | `chartConnectionChrome_retargetDrag_showsTwentyTwoCandidatesAtLiteralPixels`（ドラッグ中の `.sidebar-bubble-retarget-candidate` が22件。円弧 `ratio` 0.5 の候補は `left` 183・`top` 97・幅8・高さ8） | EDIT-24 |
 | 同上 | `chartConnectionChrome_retargetScalesHandleAtUiScale2` | EDIT-24, SET-01 |
 | 同上 | `chartConnectionChrome_deleteEndpointRemovesBubbleOneUndo` | EDIT-24, EDIT-10 |
 | 同上 | `chartPredecessorChrome_showsRetargetHandleWhenSelected` | EDIT-24 |
 | 同上 | `chartPredecessorChrome_editPlanClearPredecessorsRemovesBubbleUndoRestores` | EDIT-24, EDIT-10, MCP-01 |
-| `chartBubbleRetarget.test.ts` | `chartConnectionChrome_retargetDrag_showsTwentyTwoCandidatesAtLiteralPixels` | EDIT-24 |
+| `chartBubbleRetarget.test.ts` | `chartConnectionChrome_retargetDrag_showsTwentyTwoCandidatesAtLiteralPixels`（候補22件。棒12・線10） | EDIT-24 |
 | `dependencies.test.ts` | `returns polyline midpoint at ratio half` | EDIT-24 |
 | `exportHtml.test.ts` | `buildScheduleHtml_chartPredecessorIncludesVisibleChild` | EDIT-24, EXPORT-01 |
 | 同上 | `buildScheduleHtml_chartPredecessorOmitsHiddenChildAndHandle` | EDIT-24, EXPORT-01 |
