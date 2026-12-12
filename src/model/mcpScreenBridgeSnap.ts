@@ -1,3 +1,4 @@
+import type { RefObject } from "react";
 import type { CalendarDocument } from "./calendarTypes";
 import type { ColorSchemePreference } from "./colorScheme";
 import type { ResolvedColorScheme } from "./palette";
@@ -314,9 +315,16 @@ export type McpScreenBridgeSelectedBubblesSnap = McpScreenBridgeViewportSnap & {
   bubblesHidden?: boolean;
   effectiveUiScale: number;
   barHeight: number;
+  milestoneBandLayout?: import("./milestones").MilestoneBandLayout;
+  bandMilestones?: readonly Milestone[];
+  milestoneBandHeight?: number;
+  milestoneDiamondSize?: number;
   stickyHiddenIndexes?: readonly number[];
   stickyDraws?: readonly StickyDraw[];
   bubbleMeasuredHeights?: ReadonlyMap<ScheduleId, number>;
+  linkPolylinesRef?: RefObject<
+    readonly import("./timelineLinkPolylines").TimelineLinkPolyline[]
+  >;
 };
 
 export function mcpSelectedBubblesPayloadInputFromSnap(
@@ -342,6 +350,35 @@ export function mcpSelectedBubblesPayloadInputFromSnap(
       effectiveUiScale: snap.effectiveUiScale,
       stickyHiddenIndexes: snap.stickyHiddenIndexes,
       stickyDraws: snap.stickyDraws,
+      bubblesHidden: snap.bubblesHidden,
+      collapsedBubbleIds: snap.collapsedBubbleIds,
+      bubbleMeasuredHeights: snap.bubbleMeasuredHeights,
+    },
+    chartMilestoneVisibility:
+      snap.milestoneBandLayout != null &&
+      snap.bandMilestones != null &&
+      snap.milestoneDiamondSize != null
+        ? {
+            milestoneBandLayout: snap.milestoneBandLayout,
+            milestones: snap.bandMilestones,
+            milestoneBandHeight: snap.milestoneBandHeight ?? 0,
+            scrollX: snap.scrollX,
+            viewportWidth: snap.chartWidth,
+            pxPerDay: snap.pxPerDay,
+            viewStart: snap.viewStart,
+            effectiveUiScale: snap.effectiveUiScale,
+            milestoneDiamondSize: snap.milestoneDiamondSize,
+            bubblesHidden: snap.bubblesHidden,
+            collapsedBubbleIds: snap.collapsedBubbleIds,
+            bubbleMeasuredHeights: snap.bubbleMeasuredHeights,
+          }
+        : undefined,
+    chartLinkVisibility: {
+      linkPolylines: snap.linkPolylinesRef?.current ?? [],
+      scrollX: snap.scrollX,
+      viewportWidth: snap.chartWidth,
+      viewportHeight: snap.bodyHeight,
+      effectiveUiScale: snap.effectiveUiScale,
       bubblesHidden: snap.bubblesHidden,
       collapsedBubbleIds: snap.collapsedBubbleIds,
       bubbleMeasuredHeights: snap.bubbleMeasuredHeights,

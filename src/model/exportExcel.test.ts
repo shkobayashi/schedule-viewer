@@ -842,6 +842,197 @@ describe("exportExcel", () => {
     expect(payload.speechBubbleLeaders.length).toBe(2);
   });
 
+  it("buildExcelExportPayload_chartMilestoneOmitsHiddenChild", () => {
+    const MS_GROUP = "c2000001-0000-4000-8000-000000000001";
+    const MS_ID = "f2000001-0000-4000-8000-000000000001";
+    const parent: SpeechBubble = {
+      id: "bubble-export-ms-parent",
+      target: { kind: "milestone", id: MS_ID },
+      attach: { side: "right", ratio: 0.5 },
+      dx: 18,
+      dy: -20,
+      width: 96,
+      text: "菱形Excel親",
+    };
+    const child: SpeechBubble = {
+      id: "bubble-export-ms-child",
+      target: { kind: "bubble", id: parent.id },
+      attach: { side: "top", ratio: 0.5 },
+      dx: 2,
+      dy: -4,
+      width: 80,
+      text: "隠れる菱形Excel子",
+    };
+    const payload = buildExcelExportPayload({
+      ...baseInput(),
+      milestoneGroups: [{ id: MS_GROUP, name: "帯" }],
+      exportMilestones: [
+        {
+          id: MS_ID,
+          name: "星",
+          date: "2026-01-07",
+          confidence: "committed",
+          groupId: MS_GROUP,
+        },
+      ],
+      milestoneBandLayout: {
+        blocks: [
+          {
+            group: { id: MS_GROUP, name: "帯" },
+            offsetY: 0,
+            height: 26,
+            milestones: [
+              {
+                id: MS_ID,
+                name: "星",
+                date: "2026-01-07",
+                confidence: "committed",
+                groupId: MS_GROUP,
+              },
+            ],
+            lanes: new Map([[MS_ID, 0]]),
+            displayLabels: new Map([[MS_ID, "星"]]),
+            centerYById: new Map([[MS_ID, 13]]),
+          },
+        ],
+        totalHeight: 26,
+        centerYById: new Map([[MS_ID, 13]]),
+        displayLabels: new Map([[MS_ID, "星"]]),
+      },
+      milestoneBandHeight: 26,
+      bubbles: [parent, child],
+      collapsedBubbleIds: new Set([parent.id]),
+    });
+    expect(payload.speechBubbleShapes.map((shape) => shape.text)).toEqual(["+"]);
+    expect(
+      payload.speechBubbleShapes.some((shape) =>
+        shape.text.includes("隠れる菱形Excel子"),
+      ),
+    ).toBe(false);
+    expect(payload.speechBubbleLeaders).toHaveLength(0);
+  });
+
+  it("buildExcelExportPayload_chartPredecessorOmitsHiddenChild", () => {
+    const FROM = "t-pred-from";
+    const TO = "t-pred-to";
+    const taskFrom = {
+      id: FROM,
+      name: "先行",
+      start: "2026-01-07",
+      end: "2026-01-08",
+      assigneeIds: [] as string[],
+      status: "in-progress" as const,
+      progress: 30,
+      confidence: "committed" as const,
+      predecessors: [] as string[],
+      milestoneId: null,
+    };
+    const taskTo = {
+      ...taskFrom,
+      id: TO,
+      name: "後続",
+      start: "2026-01-09",
+      end: "2026-01-10",
+      predecessors: [FROM],
+    };
+    const parent: SpeechBubble = {
+      id: "bubble-export-pred-parent",
+      target: { kind: "predecessor", id: TO, peer: FROM },
+      attach: { side: "right", ratio: 0.5 },
+      dx: 18,
+      dy: -20,
+      width: 96,
+      text: "線Excel親",
+    };
+    const child: SpeechBubble = {
+      id: "bubble-export-pred-child",
+      target: { kind: "bubble", id: parent.id },
+      attach: { side: "top", ratio: 0.5 },
+      dx: 2,
+      dy: -4,
+      width: 80,
+      text: "隠れる線Excel子",
+    };
+    const payload = buildExcelExportPayload({
+      ...baseInput(),
+      visibleRows: [
+        { type: "task", y: 0, task: taskFrom },
+        { type: "task", y: 28, task: taskTo },
+      ],
+      links: [{ fromId: FROM, toId: TO, broken: false }],
+      bubbles: [parent, child],
+      collapsedBubbleIds: new Set([parent.id]),
+    });
+    expect(payload.speechBubbleShapes.map((shape) => shape.text)).toEqual(["+"]);
+    expect(
+      payload.speechBubbleShapes.some((shape) =>
+        shape.text.includes("隠れる線Excel子"),
+      ),
+    ).toBe(false);
+    expect(payload.speechBubbleLeaders).toHaveLength(0);
+  });
+
+  it("buildExcelExportPayload_chartConnectionOmitsHiddenChild", () => {
+    const TASK_A = "t-conn-a";
+    const TASK_B = "t-conn-b";
+    const id = TASK_A < TASK_B ? TASK_A : TASK_B;
+    const peer = TASK_A < TASK_B ? TASK_B : TASK_A;
+    const taskA = {
+      id: TASK_A,
+      name: "左",
+      start: "2026-01-07",
+      end: "2026-01-08",
+      assigneeIds: [] as string[],
+      status: "in-progress" as const,
+      progress: 30,
+      confidence: "committed" as const,
+      predecessors: [] as string[],
+      milestoneId: null,
+    };
+    const taskB = {
+      ...taskA,
+      id: TASK_B,
+      name: "右",
+      start: "2026-01-09",
+      end: "2026-01-10",
+    };
+    const parent: SpeechBubble = {
+      id: "bubble-export-conn-parent",
+      target: { kind: "connection", id, peer },
+      attach: { side: "right", ratio: 0.5 },
+      dx: 18,
+      dy: -20,
+      width: 96,
+      text: "弧Excel親",
+    };
+    const child: SpeechBubble = {
+      id: "bubble-export-conn-child",
+      target: { kind: "bubble", id: parent.id },
+      attach: { side: "top", ratio: 0.5 },
+      dx: 2,
+      dy: -4,
+      width: 80,
+      text: "隠れる弧Excel子",
+    };
+    const payload = buildExcelExportPayload({
+      ...baseInput(),
+      visibleRows: [
+        { type: "task", y: 0, task: taskA },
+        { type: "task", y: 28, task: taskB },
+      ],
+      connections: [{ label: "関係", taskIds: [TASK_A, TASK_B] }],
+      bubbles: [parent, child],
+      collapsedBubbleIds: new Set([parent.id]),
+    });
+    expect(payload.speechBubbleShapes.map((shape) => shape.text)).toEqual(["+"]);
+    expect(
+      payload.speechBubbleShapes.some((shape) =>
+        shape.text.includes("隠れる弧Excel子"),
+      ),
+    ).toBe(false);
+    expect(payload.speechBubbleLeaders).toHaveLength(0);
+  });
+
   it("buildExcelExportPayload_chartBarOmitsHiddenChild", () => {
     const parent: SpeechBubble = {
       id: "bubble-export-bar-parent",

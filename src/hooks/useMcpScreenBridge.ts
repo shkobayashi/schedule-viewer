@@ -68,11 +68,16 @@ import {
   mcpSelectedTasksPayloadInputFromSnap,
   mcpSelectedBubblesPayloadInputFromSnap,
   type McpScreenBridgeFilteredTasksSnap,
+  type McpScreenBridgeSelectedBubblesSnap,
   type McpScreenRequest,
 } from "../model/mcpScreenBridgeSnap";
 import { recordMcpOpenNewWindowDiagnostic } from "../model/mcpOpenNewWindowDiagnostic";
 
-export type UseMcpScreenBridgeInput = McpScreenBridgeFilteredTasksSnap & {
+export type UseMcpScreenBridgeInput = McpScreenBridgeFilteredTasksSnap &
+  Pick<
+    McpScreenBridgeSelectedBubblesSnap,
+    "milestoneBandLayout" | "bandMilestones" | "milestoneDiamondSize"
+  > & {
     selectedTaskId: ScheduleId | null;
     selectedTaskIds: readonly ScheduleId[];
     selectedBubbleIds: readonly ScheduleId[];
@@ -103,6 +108,9 @@ export type UseMcpScreenBridgeInput = McpScreenBridgeFilteredTasksSnap & {
       ReadonlyMap<ScheduleId, TaskBarAnchor>
     >;
     bubbleMeasuredHeightsRef: RefObject<ReadonlyMap<ScheduleId, number>>;
+    linkPolylinesRef: RefObject<
+      readonly import("../model/timelineLinkPolylines").TimelineLinkPolyline[]
+    >;
     collapsedBubbleIds: ReadonlySet<ScheduleId>;
     userCollapsedBubbleIds?: ReadonlySet<ScheduleId>;
     /** App から渡されるが bridge 本体では未参照（型互換のため残す）。 */
@@ -469,6 +477,11 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
               stickyHiddenIndexes: snap.stickyHiddenIndexes,
               stickyDraws: snap.stickyDraws,
               bubbleMeasuredHeights: snap.bubbleMeasuredHeightsRef.current,
+              milestoneBandLayout: snap.milestoneBandLayout,
+              bandMilestones: snap.bandMilestones,
+              milestoneBandHeight: snap.milestoneBandHeight,
+              milestoneDiamondSize: snap.milestoneDiamondSize,
+              linkPolylinesRef: snap.linkPolylinesRef,
             }),
           );
           break;

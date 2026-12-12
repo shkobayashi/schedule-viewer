@@ -61,6 +61,10 @@ import {
   SPEECH_BUBBLE_DEFAULT_WIDTH,
   speechBubblesOrEmpty,
 } from "./bubbles";
+import {
+  connectionLinkExistsInDocument,
+  predecessorLinkExistsInDocument,
+} from "./bubbleLinkTarget";
 import { collectScheduleIds, uniqueScheduleId } from "./tasks";
 import { cloneConnections } from "./connections";
 import type {
@@ -203,6 +207,47 @@ function parseBubbleAttach(
   return { ok: true, value: { side, ratio } };
 }
 
+function validateMcpLinkBubbleTarget(
+  document: ScheduleDocument,
+  target: Extract<
+    SpeechBubble["target"],
+    { kind: "predecessor" } | { kind: "connection" }
+  >,
+): { ok: true } | { ok: false; message: string } {
+  const { id, peer } = target;
+  if (id === peer) {
+    return { ok: false, message: "タスクが見つかりません。" };
+  }
+  if (
+    findTaskInDocument(document.categories, document.outline, id) == null ||
+    findTaskInDocument(document.categories, document.outline, peer) == null
+  ) {
+    return { ok: false, message: "タスクが見つかりません。" };
+  }
+  if (
+    target.kind === "connection" &&
+    id >= peer
+  ) {
+    return {
+      ok: false,
+      message: "繋がりの id は peer より小さいタスク ID にしてください。",
+    };
+  }
+  if (
+    target.kind === "predecessor" &&
+    !predecessorLinkExistsInDocument(document, peer, id)
+  ) {
+    return { ok: false, message: "前後関係線が見つかりません。" };
+  }
+  if (
+    target.kind === "connection" &&
+    !connectionLinkExistsInDocument(document, id, peer)
+  ) {
+    return { ok: false, message: "繋がり線が見つかりません。" };
+  }
+  return { ok: true };
+}
+
 function parseMcpBubbleTarget(
   value: unknown,
   missingTargetMessage: string,
@@ -220,20 +265,35 @@ function parseMcpBubbleTarget(
   if (target.kind === "bar") {
     return { ok: true, target: { kind: "bar", id: target.id } };
   }
+  if (target.kind === "milestone") {
+    return { ok: true, target: { kind: "milestone", id: target.id } };
+  }
   if (target.kind === "bubble") {
     return { ok: true, target: { kind: "bubble", id: target.id } };
   }
-  if (
-    target.kind === "milestone" ||
-    target.kind === "predecessor" ||
-    target.kind === "connection"
-  ) {
+  if (target.kind === "predecessor" || target.kind === "connection") {
+    if (typeof target.peer !== "string") {
+      return {
+        ok: false,
+        message:
+          target.kind === "predecessor"
+            ? "predecessor には peer が要ります。"
+            : "connection には peer が要ります。",
+      };
+    }
     return {
-      ok: false,
-      message: `target.kind ${String(target.kind)} はこの版では受け付けません。`,
+      ok: true,
+      target: { kind: target.kind, id: target.id, peer: target.peer },
     };
   }
-  return { ok: false, message: "target.kind は row、bar、または bubble です。" };
+  if (target.peer !== undefined) {
+    return { ok: false, message: "peer は predecessor と connection だけに書けます。" };
+  }
+  return {
+    ok: false,
+    message:
+      "target.kind は row、bar、milestone、predecessor、connection、または bubble です。",
+  };
 }
 
 function usesOutlineDocument(document: ScheduleDocument): boolean {
@@ -802,9 +862,18 @@ export function tryMcpAddBubble(
     ) {
       return { ok: false, message: "タスクが見つかりません。" };
     }
+  } else if (op.target.kind === "milestone") {
+    if (!document.milestones.some((item) => item.id === op.target.id)) {
+      return { ok: false, message: "マイルストンが見つかりません。" };
+    }
   } else if (op.target.kind === "bubble") {
     if (!list.some((item) => item.id === op.target.id)) {
       return { ok: false, message: "吹き出しが見つかりません。" };
+    }
+  } else if (op.target.kind === "predecessor" || op.target.kind === "connection") {
+    const linkCheck = validateMcpLinkBubbleTarget(document, op.target);
+    if (!linkCheck.ok) {
+      return linkCheck;
     }
   } else {
     return { ok: false, message: "不明な target の kind です。" };
@@ -888,6 +957,10 @@ export function tryMcpUpdateBubble(
       ) {
         return { ok: false, message: "タスクが見つかりません。" };
       }
+    } else if (target.kind === "milestone") {
+      if (!document.milestones.some((item) => item.id === target.id)) {
+        return { ok: false, message: "マイルストンが見つかりません。" };
+      }
     } else if (target.kind === "bubble") {
       if (!list.some((item) => item.id === target.id)) {
         return { ok: false, message: "吹き出しが見つかりません。" };
@@ -897,6 +970,11 @@ export function tryMcpUpdateBubble(
           ok: false,
           message: "吹き出し同士の取付に循環ができます。",
         };
+      }
+    } else if (target.kind === "predecessor" || target.kind === "connection") {
+      const linkCheck = validateMcpLinkBubbleTarget(document, target);
+      if (!linkCheck.ok) {
+        return linkCheck;
       }
     } else {
       return { ok: false, message: "不明な target の kind です。" };

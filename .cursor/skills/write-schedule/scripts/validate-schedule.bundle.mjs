@@ -319,7 +319,7 @@ function __standaloneValue(mod, path) {
   return direct === void 0 ? read(mod?.default) : direct;
 }
 var scheduleValidator_default = validate20;
-var schema31 = { "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "https://collabcentral.example/schedule-viewer/schedule.schema.json", "title": "Schedule document", "type": "object", "additionalProperties": false, "required": ["schemaVersion", "title", "milestoneGroups", "milestones"], "properties": { "schemaVersion": { "type": "integer", "const": 9, "description": "9: \u30EB\u30FC\u30C8\u306B\u4EFB\u610F\u306E bubbles\uFF08\u884C\u306B\u4ED8\u304F\u5439\u304D\u51FA\u3057\uFF09\u3092\u8DB3\u305B\u308B\u30028 \u4EE5\u524D\u306F\u8AAD\u307F\u8FBC\u307F\u6642\u306B 9 \u3078\u79FB\u884C\u3059\u308B\u30028: \u30BF\u30B9\u30AF\u306E status \u3092\u3001\u30B9\u30C6\u30FC\u30BF\u30B9\u4E00\u89A7\u306E id \u3092\u66F8\u304F\u6587\u5B57\u5217\u306B\u3059\u308B\u3002\u4EFB\u610F\u306E levels \u3068 outline \u3067\u968E\u5C64\u306E\u6BB5\u6570\u3092\u5B9A\u7FA9\u3067\u304D\u308B\u30027 \u306F\u30BF\u30B9\u30AF\u306B\u4EFB\u610F\u306E tags\uFF08\u6587\u5B57\u5217\u914D\u5217\uFF09\u3092\u8DB3\u305B\u308B\u3002\u30DE\u30A4\u30EB\u30B9\u30C8\u30F3\u306F milestoneGroups \u306E groupId \u3067\u5E2F\u306E\u884C\u306B\u5206\u3051\u308B\u3002\u30AB\u30C6\u30B4\u30EA\u3068\u30B0\u30EB\u30FC\u30D7\u306F id \u3092\u6301\u3064\u3002\u30BF\u30B9\u30AF\u3068\u30DE\u30A4\u30EB\u30B9\u30C8\u30F3\u306E confidence \u306F tentative \u304B committed\u3002\u30BF\u30B9\u30AF\u306E\u62C5\u5F53\u306F assigneeId\uFF08\u672A\u5272\u5F53\u306F null\u3001\u4E00\u4EBA\u306F id \u306E\u6587\u5B57\u5217\u3001\u4E8C\u4EBA\u4EE5\u4E0A\u306F\u5165\u308C\u305F\u9806\u306E id \u914D\u5217\u3002\u30DE\u30A4\u30EB\u30B9\u30C8\u30F3\u306B\u306F\u4ED8\u3051\u306A\u3044\uFF09\u3002\u7D42\u4E86\u65E5\u306F\u305D\u306E\u65E5\u3092\u542B\u3080\u3002" }, "title": { "type": "string", "minLength": 1 }, "milestoneGroups": { "type": "array", "items": { "$ref": "#/$defs/milestoneGroup" } }, "milestones": { "type": "array", "items": { "$ref": "#/$defs/milestone" } }, "connections": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/connection" }, "description": "\u524D\u5F8C\u3067\u306F\u306A\u3044\u7E4B\u304C\u308A\u30021\u4EF6\u4EE5\u4E0A\u3042\u308B\u3068\u304D\u3060\u3051\u66F8\u304F\u3002" }, "bubbles": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/bubble" }, "description": "\u884C\u306B\u4ED8\u304F\u5439\u304D\u51FA\u3057\u30021\u4EF6\u4EE5\u4E0A\u3042\u308B\u3068\u304D\u3060\u3051\u66F8\u304F\u3002" }, "levels": { "type": "array", "minItems": 1, "maxItems": 5, "items": { "$ref": "#/$defs/levelDefinition" } }, "categories": { "type": "array", "items": { "$ref": "#/$defs/category" } }, "outline": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/outlineChild" } } }, "$defs": { "scheduleId": { "type": "string", "format": "uuid" }, "isoDate": { "type": "string", "format": "date" }, "taskStatus": { "type": "string", "minLength": 1, "description": "\u30B9\u30C6\u30FC\u30BF\u30B9\u4E00\u89A7\u306E\u9805\u76EE\u306E id\u3002\u65E2\u5B9A\u306E\u4E00\u89A7\u306F not-started\u3001in-progress\u3001done\u3002" }, "taskFieldValues": { "type": "object", "additionalProperties": { "oneOf": [{ "type": "string", "minLength": 1 }, { "type": "number" }] } }, "levelDefinition": { "type": "object", "additionalProperties": false, "required": ["name", "meaning"], "properties": { "name": { "type": "string", "minLength": 1 }, "meaning": { "type": "string", "minLength": 1 }, "instruction": { "type": "string", "minLength": 1, "description": "\u305D\u306E\u6BB5\u306B\u7F6E\u3044\u305F\u3042\u3068\u306B LLM \u304C\u5B88\u308B\u3053\u3068\u3002\u7A7A\u306A\u3089\u30AD\u30FC\u3092\u66F8\u304B\u306A\u3044\u3002" } } }, "milestoneGroup": { "type": "object", "additionalProperties": false, "required": ["id", "name"], "properties": { "id": { "$ref": "#/$defs/scheduleId" }, "name": { "type": "string", "minLength": 1 } } }, "taskTodoItem": { "type": "object", "additionalProperties": false, "required": ["text", "done"], "properties": { "text": { "type": "string", "minLength": 1 }, "done": { "type": "boolean" } } }, "bubbleHexColor": { "type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$", "description": "#rgb \u307E\u305F\u306F #rrggbb\u3002\u4FDD\u5B58\u6642\u306F\u5C0F\u6587\u5B57\u306E #rrggbb \u306B\u6B63\u898F\u5316\u3059\u308B\u3002" }, "bubbleAnchor": { "type": "string", "enum": ["n", "ne", "e", "se", "s", "sw", "w", "nw"], "description": "\u8AAD\u307F\u8FBC\u307F\u6642\u306E\u307F\u3002attach \u3078\u79FB\u884C\u3059\u308B\u3002\u4FDD\u5B58\u6642\u306F\u66F8\u304B\u306A\u3044\u3002" }, "bubbleAttachSide": { "type": "string", "enum": ["top", "right", "bottom", "left"] }, "bubbleAttach": { "type": "object", "additionalProperties": false, "required": ["side", "ratio"], "properties": { "side": { "$ref": "#/$defs/bubbleAttachSide" }, "ratio": { "type": "number", "minimum": 0, "maximum": 1 } } }, "bubbleTarget": { "type": "object", "additionalProperties": false, "required": ["kind", "id"], "properties": { "kind": { "enum": ["row", "bar", "bubble"] }, "id": { "$ref": "#/$defs/scheduleId" } } }, "bubble": { "type": "object", "additionalProperties": false, "required": ["id", "target", "dx", "dy", "width", "text"], "properties": { "id": { "$ref": "#/$defs/scheduleId" }, "target": { "$ref": "#/$defs/bubbleTarget" }, "attach": { "$ref": "#/$defs/bubbleAttach" }, "anchor": { "$ref": "#/$defs/bubbleAnchor" }, "dx": { "type": "number" }, "dy": { "type": "number" }, "width": { "type": "number", "minimum": 72 }, "text": { "type": "string", "minLength": 1, "description": "1\u6587\u5B57\u4EE5\u4E0A\u3002\u6539\u884C\u3092\u542B\u3081\u3066\u3088\u3044\u3002" }, "fill": { "$ref": "#/$defs/bubbleHexColor", "description": "\u5439\u304D\u51FA\u3057\u672C\u4F53\u306E\u5730\u3002\u7701\u7565\u6642\u306F\u30C6\u30FC\u30DE\u306E\u5730\u3002" }, "textColor": { "$ref": "#/$defs/bubbleHexColor", "description": "\u5439\u304D\u51FA\u3057\u672C\u6587\u306E\u8272\u3002\u7701\u7565\u6642\u306F\u30C6\u30FC\u30DE\u306E\u6587\u5B57\u8272\u3002" }, "bold": { "const": true, "description": "\u592A\u5B57\u3002\u7701\u7565\u6642\u306F\u901A\u5E38\u306E\u592A\u3055\u3002" }, "fontSize": { "type": "string", "enum": ["sm", "lg"], "description": "\u672C\u6587\u306E\u30B5\u30A4\u30BA\u3002sm \u306F 10px\u3001\u7701\u7565\u6642\u306F\u4E2D\uFF0812px\uFF09\u3001lg \u306F 16px\u3002" } } }, "connection": { "type": "object", "additionalProperties": false, "required": ["taskIds", "label"], "properties": { "taskIds": { "type": "array", "minItems": 2, "maxItems": 2, "uniqueItems": true, "items": { "$ref": "#/$defs/scheduleId" }, "description": "\u3064\u306A\u30502\u3064\u306E\u30BF\u30B9\u30AF id\u3002\u4E26\u3073\u306F\u65B9\u5411\u3067\u306F\u306A\u3044\u3002" }, "label": { "type": "string", "minLength": 1, "description": "2\u3064\u306E\u30BF\u30B9\u30AF\u306E\u3042\u3044\u3060\u306E\u95A2\u4FC2\u3092\u793A\u3059\u77ED\u3044\u8A00\u8449\u3002" } } }, "milestone": { "type": "object", "additionalProperties": false, "required": ["id", "name", "date", "confidence", "groupId"], "properties": { "id": { "$ref": "#/$defs/scheduleId" }, "name": { "type": "string", "minLength": 1 }, "date": { "$ref": "#/$defs/isoDate" }, "confidence": { "type": "string", "enum": ["tentative", "committed"], "description": "\u65E5\u4ED8\u3092\u5408\u610F\u3057\u305F\u304B\u3069\u3046\u304B\u3002tentative \u306F\u672A\u78BA\u5B9A\u3001committed \u306F\u78BA\u5B9A\u3002\u30BF\u30B9\u30AF\u306E\u78BA\u5EA6\u3068\u306F\u72EC\u7ACB\u3002" }, "groupId": { "$ref": "#/$defs/scheduleId" } } }, "task": { "type": "object", "additionalProperties": false, "required": ["id", "name", "start", "end", "assigneeId", "status", "progress", "confidence", "predecessors", "milestoneId"], "properties": { "id": { "$ref": "#/$defs/scheduleId" }, "name": { "type": "string", "minLength": 1 }, "start": { "$ref": "#/$defs/isoDate" }, "end": { "$ref": "#/$defs/isoDate", "description": "\u7D42\u4E86\u65E5\uFF08\u3053\u306E\u65E5\u3092\u542B\u3080\uFF09\u3002\u958B\u59CB\u65E5\u4EE5\u964D\u3002" }, "assigneeId": { "oneOf": [{ "type": "null" }, { "type": "string", "minLength": 1 }, { "type": "array", "minItems": 1, "maxItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }, { "type": "array", "minItems": 2, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }], "description": "\u672A\u5272\u5F53\u306F null\u3002\u4E00\u4EBA\u306F id \u306E\u6587\u5B57\u5217\u3001\u307E\u305F\u306F\u8981\u7D201\u3064\u306E\u914D\u5217\u3002\u4E8C\u4EBA\u4EE5\u4E0A\u306F\u5165\u308C\u305F\u9806\u306E id \u914D\u5217\u3002" }, "status": { "$ref": "#/$defs/taskStatus" }, "colorId": { "type": "string", "minLength": 1, "description": "\u8272\u306E\u4E00\u89A7\u306E id\u3002\u8272\u306A\u3057\u306F\u30AD\u30FC\u3092\u66F8\u304B\u306A\u3044\u3002" }, "progress": { "type": "integer", "minimum": 0, "maximum": 100 }, "confidence": { "type": "string", "enum": ["tentative", "committed"], "description": "\u65E5\u4ED8\u3092\u5408\u610F\u3057\u305F\u304B\u3069\u3046\u304B\u3002\u7740\u624B\u3084\u9032\u6357\u3068\u306F\u72EC\u7ACB\u3002tentative \u306F\u672A\u78BA\u5B9A\u3001committed \u306F\u78BA\u5B9A\u3002" }, "predecessors": { "type": "array", "items": { "$ref": "#/$defs/scheduleId" }, "uniqueItems": true }, "milestoneId": { "oneOf": [{ "$ref": "#/$defs/scheduleId" }, { "type": "null" }] }, "todos": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/taskTodoItem" }, "description": "\u9032\u6357\u3092\u4EF6\u6570\u3067\u6C7A\u3081\u308B\u4EFB\u610F\u306E\u9805\u76EE\u30021\u4EF6\u4EE5\u4E0A\u3042\u308B\u3068\u304D\u3060\u3051\u66F8\u304F\u3002" }, "tags": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "\u8AAC\u660E\u7528\u306E\u4EFB\u610F\u30BF\u30B0\u3002\u753B\u9762\u3067\u306F\u7D5E\u308A\u8FBC\u307F\u306B\u4F7F\u3046\u3002" }, "fieldValues": { "$ref": "#/$defs/taskFieldValues", "description": "\u8FFD\u52A0\u9805\u76EE\u306E\u5024\u3002\u5B9A\u7FA9\u306E key \u3060\u3051\u30021\u4EF6\u4EE5\u4E0A\u3042\u308B\u3068\u304D\u3060\u3051\u66F8\u304F\u3002" }, "note": { "type": "string", "minLength": 1, "description": "\u30BF\u30B9\u30AF\u306E\u88DC\u8DB3\u8AAC\u660E\uFF08\u4EFB\u610F\uFF09\u3002\u753B\u9762\u3067\u306F\u30CE\u30FC\u30C8\u3068\u3057\u3066\u8868\u793A\u3059\u308B\u3002" } } }, "outlineBranch": { "type": "object", "additionalProperties": false, "required": ["id", "name", "children"], "properties": { "id": { "$ref": "#/$defs/scheduleId" }, "name": { "type": "string", "minLength": 1 }, "children": { "type": "array", "items": { "$ref": "#/$defs/outlineChild" } } } }, "outlineChild": { "oneOf": [{ "$ref": "#/$defs/outlineBranch" }, { "$ref": "#/$defs/task" }] }, "taskGroup": { "type": "object", "additionalProperties": false, "required": ["id", "name", "tasks"], "properties": { "id": { "$ref": "#/$defs/scheduleId" }, "name": { "type": "string", "minLength": 1 }, "tasks": { "type": "array", "items": { "$ref": "#/$defs/task" } } } }, "category": { "type": "object", "additionalProperties": false, "required": ["id", "name", "groups"], "properties": { "id": { "$ref": "#/$defs/scheduleId" }, "name": { "type": "string", "minLength": 1 }, "groups": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/taskGroup" } } } } } };
+var schema31 = { "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "https://collabcentral.example/schedule-viewer/schedule.schema.json", "title": "Schedule document", "type": "object", "additionalProperties": false, "required": ["schemaVersion", "title", "milestoneGroups", "milestones"], "properties": { "schemaVersion": { "type": "integer", "const": 9, "description": "9: \u30EB\u30FC\u30C8\u306B\u4EFB\u610F\u306E bubbles\uFF08\u884C\u306B\u4ED8\u304F\u5439\u304D\u51FA\u3057\uFF09\u3092\u8DB3\u305B\u308B\u30028 \u4EE5\u524D\u306F\u8AAD\u307F\u8FBC\u307F\u6642\u306B 9 \u3078\u79FB\u884C\u3059\u308B\u30028: \u30BF\u30B9\u30AF\u306E status \u3092\u3001\u30B9\u30C6\u30FC\u30BF\u30B9\u4E00\u89A7\u306E id \u3092\u66F8\u304F\u6587\u5B57\u5217\u306B\u3059\u308B\u3002\u4EFB\u610F\u306E levels \u3068 outline \u3067\u968E\u5C64\u306E\u6BB5\u6570\u3092\u5B9A\u7FA9\u3067\u304D\u308B\u30027 \u306F\u30BF\u30B9\u30AF\u306B\u4EFB\u610F\u306E tags\uFF08\u6587\u5B57\u5217\u914D\u5217\uFF09\u3092\u8DB3\u305B\u308B\u3002\u30DE\u30A4\u30EB\u30B9\u30C8\u30F3\u306F milestoneGroups \u306E groupId \u3067\u5E2F\u306E\u884C\u306B\u5206\u3051\u308B\u3002\u30AB\u30C6\u30B4\u30EA\u3068\u30B0\u30EB\u30FC\u30D7\u306F id \u3092\u6301\u3064\u3002\u30BF\u30B9\u30AF\u3068\u30DE\u30A4\u30EB\u30B9\u30C8\u30F3\u306E confidence \u306F tentative \u304B committed\u3002\u30BF\u30B9\u30AF\u306E\u62C5\u5F53\u306F assigneeId\uFF08\u672A\u5272\u5F53\u306F null\u3001\u4E00\u4EBA\u306F id \u306E\u6587\u5B57\u5217\u3001\u4E8C\u4EBA\u4EE5\u4E0A\u306F\u5165\u308C\u305F\u9806\u306E id \u914D\u5217\u3002\u30DE\u30A4\u30EB\u30B9\u30C8\u30F3\u306B\u306F\u4ED8\u3051\u306A\u3044\uFF09\u3002\u7D42\u4E86\u65E5\u306F\u305D\u306E\u65E5\u3092\u542B\u3080\u3002" }, "title": { "type": "string", "minLength": 1 }, "milestoneGroups": { "type": "array", "items": { "$ref": "#/$defs/milestoneGroup" } }, "milestones": { "type": "array", "items": { "$ref": "#/$defs/milestone" } }, "connections": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/connection" }, "description": "\u524D\u5F8C\u3067\u306F\u306A\u3044\u7E4B\u304C\u308A\u30021\u4EF6\u4EE5\u4E0A\u3042\u308B\u3068\u304D\u3060\u3051\u66F8\u304F\u3002" }, "bubbles": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/bubble" }, "description": "\u884C\u306B\u4ED8\u304F\u5439\u304D\u51FA\u3057\u30021\u4EF6\u4EE5\u4E0A\u3042\u308B\u3068\u304D\u3060\u3051\u66F8\u304F\u3002" }, "levels": { "type": "array", "minItems": 1, "maxItems": 5, "items": { "$ref": "#/$defs/levelDefinition" } }, "categories": { "type": "array", "items": { "$ref": "#/$defs/category" } }, "outline": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/outlineChild" } } }, "$defs": { "scheduleId": { "type": "string", "format": "uuid" }, "isoDate": { "type": "string", "format": "date" }, "taskStatus": { "type": "string", "minLength": 1, "description": "\u30B9\u30C6\u30FC\u30BF\u30B9\u4E00\u89A7\u306E\u9805\u76EE\u306E id\u3002\u65E2\u5B9A\u306E\u4E00\u89A7\u306F not-started\u3001in-progress\u3001done\u3002" }, "taskFieldValues": { "type": "object", "additionalProperties": { "oneOf": [{ "type": "string", "minLength": 1 }, { "type": "number" }] } }, "levelDefinition": { "type": "object", "additionalProperties": false, "required": ["name", "meaning"], "properties": { "name": { "type": "string", "minLength": 1 }, "meaning": { "type": "string", "minLength": 1 }, "instruction": { "type": "string", "minLength": 1, "description": "\u305D\u306E\u6BB5\u306B\u7F6E\u3044\u305F\u3042\u3068\u306B LLM \u304C\u5B88\u308B\u3053\u3068\u3002\u7A7A\u306A\u3089\u30AD\u30FC\u3092\u66F8\u304B\u306A\u3044\u3002" } } }, "milestoneGroup": { "type": "object", "additionalProperties": false, "required": ["id", "name"], "properties": { "id": { "$ref": "#/$defs/scheduleId" }, "name": { "type": "string", "minLength": 1 } } }, "taskTodoItem": { "type": "object", "additionalProperties": false, "required": ["text", "done"], "properties": { "text": { "type": "string", "minLength": 1 }, "done": { "type": "boolean" } } }, "bubbleHexColor": { "type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$", "description": "#rgb \u307E\u305F\u306F #rrggbb\u3002\u4FDD\u5B58\u6642\u306F\u5C0F\u6587\u5B57\u306E #rrggbb \u306B\u6B63\u898F\u5316\u3059\u308B\u3002" }, "bubbleAnchor": { "type": "string", "enum": ["n", "ne", "e", "se", "s", "sw", "w", "nw"], "description": "\u8AAD\u307F\u8FBC\u307F\u6642\u306E\u307F\u3002attach \u3078\u79FB\u884C\u3059\u308B\u3002\u4FDD\u5B58\u6642\u306F\u66F8\u304B\u306A\u3044\u3002" }, "bubbleAttachSide": { "type": "string", "enum": ["top", "right", "bottom", "left"] }, "bubbleAttach": { "type": "object", "additionalProperties": false, "required": ["side", "ratio"], "properties": { "side": { "$ref": "#/$defs/bubbleAttachSide" }, "ratio": { "type": "number", "minimum": 0, "maximum": 1 } } }, "bubbleTarget": { "oneOf": [{ "type": "object", "additionalProperties": false, "required": ["kind", "id"], "properties": { "kind": { "enum": ["row", "bar", "milestone", "bubble"] }, "id": { "$ref": "#/$defs/scheduleId" } } }, { "type": "object", "additionalProperties": false, "required": ["kind", "id", "peer"], "properties": { "kind": { "enum": ["predecessor", "connection"] }, "id": { "$ref": "#/$defs/scheduleId" }, "peer": { "$ref": "#/$defs/scheduleId" } } }] }, "bubble": { "type": "object", "additionalProperties": false, "required": ["id", "target", "dx", "dy", "width", "text"], "properties": { "id": { "$ref": "#/$defs/scheduleId" }, "target": { "$ref": "#/$defs/bubbleTarget" }, "attach": { "$ref": "#/$defs/bubbleAttach" }, "anchor": { "$ref": "#/$defs/bubbleAnchor" }, "dx": { "type": "number" }, "dy": { "type": "number" }, "width": { "type": "number", "minimum": 72 }, "text": { "type": "string", "minLength": 1, "description": "1\u6587\u5B57\u4EE5\u4E0A\u3002\u6539\u884C\u3092\u542B\u3081\u3066\u3088\u3044\u3002" }, "fill": { "$ref": "#/$defs/bubbleHexColor", "description": "\u5439\u304D\u51FA\u3057\u672C\u4F53\u306E\u5730\u3002\u7701\u7565\u6642\u306F\u30C6\u30FC\u30DE\u306E\u5730\u3002" }, "textColor": { "$ref": "#/$defs/bubbleHexColor", "description": "\u5439\u304D\u51FA\u3057\u672C\u6587\u306E\u8272\u3002\u7701\u7565\u6642\u306F\u30C6\u30FC\u30DE\u306E\u6587\u5B57\u8272\u3002" }, "bold": { "const": true, "description": "\u592A\u5B57\u3002\u7701\u7565\u6642\u306F\u901A\u5E38\u306E\u592A\u3055\u3002" }, "fontSize": { "type": "string", "enum": ["sm", "lg"], "description": "\u672C\u6587\u306E\u30B5\u30A4\u30BA\u3002sm \u306F 10px\u3001\u7701\u7565\u6642\u306F\u4E2D\uFF0812px\uFF09\u3001lg \u306F 16px\u3002" } } }, "connection": { "type": "object", "additionalProperties": false, "required": ["taskIds", "label"], "properties": { "taskIds": { "type": "array", "minItems": 2, "maxItems": 2, "uniqueItems": true, "items": { "$ref": "#/$defs/scheduleId" }, "description": "\u3064\u306A\u30502\u3064\u306E\u30BF\u30B9\u30AF id\u3002\u4E26\u3073\u306F\u65B9\u5411\u3067\u306F\u306A\u3044\u3002" }, "label": { "type": "string", "minLength": 1, "description": "2\u3064\u306E\u30BF\u30B9\u30AF\u306E\u3042\u3044\u3060\u306E\u95A2\u4FC2\u3092\u793A\u3059\u77ED\u3044\u8A00\u8449\u3002" } } }, "milestone": { "type": "object", "additionalProperties": false, "required": ["id", "name", "date", "confidence", "groupId"], "properties": { "id": { "$ref": "#/$defs/scheduleId" }, "name": { "type": "string", "minLength": 1 }, "date": { "$ref": "#/$defs/isoDate" }, "confidence": { "type": "string", "enum": ["tentative", "committed"], "description": "\u65E5\u4ED8\u3092\u5408\u610F\u3057\u305F\u304B\u3069\u3046\u304B\u3002tentative \u306F\u672A\u78BA\u5B9A\u3001committed \u306F\u78BA\u5B9A\u3002\u30BF\u30B9\u30AF\u306E\u78BA\u5EA6\u3068\u306F\u72EC\u7ACB\u3002" }, "groupId": { "$ref": "#/$defs/scheduleId" } } }, "task": { "type": "object", "additionalProperties": false, "required": ["id", "name", "start", "end", "assigneeId", "status", "progress", "confidence", "predecessors", "milestoneId"], "properties": { "id": { "$ref": "#/$defs/scheduleId" }, "name": { "type": "string", "minLength": 1 }, "start": { "$ref": "#/$defs/isoDate" }, "end": { "$ref": "#/$defs/isoDate", "description": "\u7D42\u4E86\u65E5\uFF08\u3053\u306E\u65E5\u3092\u542B\u3080\uFF09\u3002\u958B\u59CB\u65E5\u4EE5\u964D\u3002" }, "assigneeId": { "oneOf": [{ "type": "null" }, { "type": "string", "minLength": 1 }, { "type": "array", "minItems": 1, "maxItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }, { "type": "array", "minItems": 2, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }], "description": "\u672A\u5272\u5F53\u306F null\u3002\u4E00\u4EBA\u306F id \u306E\u6587\u5B57\u5217\u3001\u307E\u305F\u306F\u8981\u7D201\u3064\u306E\u914D\u5217\u3002\u4E8C\u4EBA\u4EE5\u4E0A\u306F\u5165\u308C\u305F\u9806\u306E id \u914D\u5217\u3002" }, "status": { "$ref": "#/$defs/taskStatus" }, "colorId": { "type": "string", "minLength": 1, "description": "\u8272\u306E\u4E00\u89A7\u306E id\u3002\u8272\u306A\u3057\u306F\u30AD\u30FC\u3092\u66F8\u304B\u306A\u3044\u3002" }, "progress": { "type": "integer", "minimum": 0, "maximum": 100 }, "confidence": { "type": "string", "enum": ["tentative", "committed"], "description": "\u65E5\u4ED8\u3092\u5408\u610F\u3057\u305F\u304B\u3069\u3046\u304B\u3002\u7740\u624B\u3084\u9032\u6357\u3068\u306F\u72EC\u7ACB\u3002tentative \u306F\u672A\u78BA\u5B9A\u3001committed \u306F\u78BA\u5B9A\u3002" }, "predecessors": { "type": "array", "items": { "$ref": "#/$defs/scheduleId" }, "uniqueItems": true }, "milestoneId": { "oneOf": [{ "$ref": "#/$defs/scheduleId" }, { "type": "null" }] }, "todos": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/taskTodoItem" }, "description": "\u9032\u6357\u3092\u4EF6\u6570\u3067\u6C7A\u3081\u308B\u4EFB\u610F\u306E\u9805\u76EE\u30021\u4EF6\u4EE5\u4E0A\u3042\u308B\u3068\u304D\u3060\u3051\u66F8\u304F\u3002" }, "tags": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "\u8AAC\u660E\u7528\u306E\u4EFB\u610F\u30BF\u30B0\u3002\u753B\u9762\u3067\u306F\u7D5E\u308A\u8FBC\u307F\u306B\u4F7F\u3046\u3002" }, "fieldValues": { "$ref": "#/$defs/taskFieldValues", "description": "\u8FFD\u52A0\u9805\u76EE\u306E\u5024\u3002\u5B9A\u7FA9\u306E key \u3060\u3051\u30021\u4EF6\u4EE5\u4E0A\u3042\u308B\u3068\u304D\u3060\u3051\u66F8\u304F\u3002" }, "note": { "type": "string", "minLength": 1, "description": "\u30BF\u30B9\u30AF\u306E\u88DC\u8DB3\u8AAC\u660E\uFF08\u4EFB\u610F\uFF09\u3002\u753B\u9762\u3067\u306F\u30CE\u30FC\u30C8\u3068\u3057\u3066\u8868\u793A\u3059\u308B\u3002" } } }, "outlineBranch": { "type": "object", "additionalProperties": false, "required": ["id", "name", "children"], "properties": { "id": { "$ref": "#/$defs/scheduleId" }, "name": { "type": "string", "minLength": 1 }, "children": { "type": "array", "items": { "$ref": "#/$defs/outlineChild" } } } }, "outlineChild": { "oneOf": [{ "$ref": "#/$defs/outlineBranch" }, { "$ref": "#/$defs/task" }] }, "taskGroup": { "type": "object", "additionalProperties": false, "required": ["id", "name", "tasks"], "properties": { "id": { "$ref": "#/$defs/scheduleId" }, "name": { "type": "string", "minLength": 1 }, "tasks": { "type": "array", "items": { "$ref": "#/$defs/task" } } } }, "category": { "type": "object", "additionalProperties": false, "required": ["id", "name", "groups"], "properties": { "id": { "$ref": "#/$defs/scheduleId" }, "name": { "type": "string", "minLength": 1 }, "groups": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/taskGroup" } } } } } };
 var func1 = Object.prototype.hasOwnProperty;
 var func2 = __standaloneValue(import_ucs2length.default, ["default"]);
 var formats0 = /^(?:urn:uuid:)?[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
@@ -760,8 +760,8 @@ function validate25(data2, { instancePath = "", parentData, parentDataProperty, 
 }
 validate25.evaluated = { "props": true, "dynamicProps": false, "dynamicItems": false };
 var schema40 = { "type": "object", "additionalProperties": false, "required": ["id", "target", "dx", "dy", "width", "text"], "properties": { "id": { "$ref": "#/$defs/scheduleId" }, "target": { "$ref": "#/$defs/bubbleTarget" }, "attach": { "$ref": "#/$defs/bubbleAttach" }, "anchor": { "$ref": "#/$defs/bubbleAnchor" }, "dx": { "type": "number" }, "dy": { "type": "number" }, "width": { "type": "number", "minimum": 72 }, "text": { "type": "string", "minLength": 1, "description": "1\u6587\u5B57\u4EE5\u4E0A\u3002\u6539\u884C\u3092\u542B\u3081\u3066\u3088\u3044\u3002" }, "fill": { "$ref": "#/$defs/bubbleHexColor", "description": "\u5439\u304D\u51FA\u3057\u672C\u4F53\u306E\u5730\u3002\u7701\u7565\u6642\u306F\u30C6\u30FC\u30DE\u306E\u5730\u3002" }, "textColor": { "$ref": "#/$defs/bubbleHexColor", "description": "\u5439\u304D\u51FA\u3057\u672C\u6587\u306E\u8272\u3002\u7701\u7565\u6642\u306F\u30C6\u30FC\u30DE\u306E\u6587\u5B57\u8272\u3002" }, "bold": { "const": true, "description": "\u592A\u5B57\u3002\u7701\u7565\u6642\u306F\u901A\u5E38\u306E\u592A\u3055\u3002" }, "fontSize": { "type": "string", "enum": ["sm", "lg"], "description": "\u672C\u6587\u306E\u30B5\u30A4\u30BA\u3002sm \u306F 10px\u3001\u7701\u7565\u6642\u306F\u4E2D\uFF0812px\uFF09\u3001lg \u306F 16px\u3002" } } };
-var schema46 = { "type": "string", "enum": ["n", "ne", "e", "se", "s", "sw", "w", "nw"], "description": "\u8AAD\u307F\u8FBC\u307F\u6642\u306E\u307F\u3002attach \u3078\u79FB\u884C\u3059\u308B\u3002\u4FDD\u5B58\u6642\u306F\u66F8\u304B\u306A\u3044\u3002" };
-var schema42 = { "type": "object", "additionalProperties": false, "required": ["kind", "id"], "properties": { "kind": { "enum": ["row", "bar", "bubble"] }, "id": { "$ref": "#/$defs/scheduleId" } } };
+var schema48 = { "type": "string", "enum": ["n", "ne", "e", "se", "s", "sw", "w", "nw"], "description": "\u8AAD\u307F\u8FBC\u307F\u6642\u306E\u307F\u3002attach \u3078\u79FB\u884C\u3059\u308B\u3002\u4FDD\u5B58\u6642\u306F\u66F8\u304B\u306A\u3044\u3002" };
+var schema42 = { "oneOf": [{ "type": "object", "additionalProperties": false, "required": ["kind", "id"], "properties": { "kind": { "enum": ["row", "bar", "milestone", "bubble"] }, "id": { "$ref": "#/$defs/scheduleId" } } }, { "type": "object", "additionalProperties": false, "required": ["kind", "id", "peer"], "properties": { "kind": { "enum": ["predecessor", "connection"] }, "id": { "$ref": "#/$defs/scheduleId" }, "peer": { "$ref": "#/$defs/scheduleId" } } }] };
 function validate28(data2, { instancePath = "", parentData, parentDataProperty, rootData = data2, dynamicAnchors = {} } = {}) {
   let vErrors = null;
   let errors = 0;
@@ -772,9 +772,13 @@ function validate28(data2, { instancePath = "", parentData, parentDataProperty, 
   if (evaluated0.dynamicItems) {
     evaluated0.items = void 0;
   }
+  const _errs0 = errors;
+  let valid0 = false;
+  let passing0 = null;
+  const _errs1 = errors;
   if (data2 && typeof data2 == "object" && !Array.isArray(data2)) {
     if (data2.kind === void 0) {
-      const err0 = { instancePath, schemaPath: "#/required", keyword: "required", params: { missingProperty: "kind" }, message: "must have required property 'kind'" };
+      const err0 = { instancePath, schemaPath: "#/oneOf/0/required", keyword: "required", params: { missingProperty: "kind" }, message: "must have required property 'kind'" };
       if (vErrors === null) {
         vErrors = [err0];
       } else {
@@ -783,7 +787,7 @@ function validate28(data2, { instancePath = "", parentData, parentDataProperty, 
       errors++;
     }
     if (data2.id === void 0) {
-      const err1 = { instancePath, schemaPath: "#/required", keyword: "required", params: { missingProperty: "id" }, message: "must have required property 'id'" };
+      const err1 = { instancePath, schemaPath: "#/oneOf/0/required", keyword: "required", params: { missingProperty: "id" }, message: "must have required property 'id'" };
       if (vErrors === null) {
         vErrors = [err1];
       } else {
@@ -793,7 +797,7 @@ function validate28(data2, { instancePath = "", parentData, parentDataProperty, 
     }
     for (const key0 in data2) {
       if (!(key0 === "kind" || key0 === "id")) {
-        const err2 = { instancePath, schemaPath: "#/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key0 }, message: "must NOT have additional properties" };
+        const err2 = { instancePath, schemaPath: "#/oneOf/0/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key0 }, message: "must NOT have additional properties" };
         if (vErrors === null) {
           vErrors = [err2];
         } else {
@@ -804,8 +808,8 @@ function validate28(data2, { instancePath = "", parentData, parentDataProperty, 
     }
     if (data2.kind !== void 0) {
       let data0 = data2.kind;
-      if (!(data0 === "row" || data0 === "bar" || data0 === "bubble")) {
-        const err3 = { instancePath: instancePath + "/kind", schemaPath: "#/properties/kind/enum", keyword: "enum", params: { allowedValues: schema42.properties.kind.enum }, message: "must be equal to one of the allowed values" };
+      if (!(data0 === "row" || data0 === "bar" || data0 === "milestone" || data0 === "bubble")) {
+        const err3 = { instancePath: instancePath + "/kind", schemaPath: "#/oneOf/0/properties/kind/enum", keyword: "enum", params: { allowedValues: schema42.oneOf[0].properties.kind.enum }, message: "must be equal to one of the allowed values" };
         if (vErrors === null) {
           vErrors = [err3];
         } else {
@@ -837,7 +841,7 @@ function validate28(data2, { instancePath = "", parentData, parentDataProperty, 
       }
     }
   } else {
-    const err6 = { instancePath, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+    const err6 = { instancePath, schemaPath: "#/oneOf/0/type", keyword: "type", params: { type: "object" }, message: "must be object" };
     if (vErrors === null) {
       vErrors = [err6];
     } else {
@@ -845,11 +849,154 @@ function validate28(data2, { instancePath = "", parentData, parentDataProperty, 
     }
     errors++;
   }
+  var _valid0 = _errs1 === errors;
+  if (_valid0) {
+    valid0 = true;
+    passing0 = 0;
+    var props0 = true;
+  }
+  const _errs8 = errors;
+  if (data2 && typeof data2 == "object" && !Array.isArray(data2)) {
+    if (data2.kind === void 0) {
+      const err7 = { instancePath, schemaPath: "#/oneOf/1/required", keyword: "required", params: { missingProperty: "kind" }, message: "must have required property 'kind'" };
+      if (vErrors === null) {
+        vErrors = [err7];
+      } else {
+        vErrors.push(err7);
+      }
+      errors++;
+    }
+    if (data2.id === void 0) {
+      const err8 = { instancePath, schemaPath: "#/oneOf/1/required", keyword: "required", params: { missingProperty: "id" }, message: "must have required property 'id'" };
+      if (vErrors === null) {
+        vErrors = [err8];
+      } else {
+        vErrors.push(err8);
+      }
+      errors++;
+    }
+    if (data2.peer === void 0) {
+      const err9 = { instancePath, schemaPath: "#/oneOf/1/required", keyword: "required", params: { missingProperty: "peer" }, message: "must have required property 'peer'" };
+      if (vErrors === null) {
+        vErrors = [err9];
+      } else {
+        vErrors.push(err9);
+      }
+      errors++;
+    }
+    for (const key1 in data2) {
+      if (!(key1 === "kind" || key1 === "id" || key1 === "peer")) {
+        const err10 = { instancePath, schemaPath: "#/oneOf/1/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key1 }, message: "must NOT have additional properties" };
+        if (vErrors === null) {
+          vErrors = [err10];
+        } else {
+          vErrors.push(err10);
+        }
+        errors++;
+      }
+    }
+    if (data2.kind !== void 0) {
+      let data22 = data2.kind;
+      if (!(data22 === "predecessor" || data22 === "connection")) {
+        const err11 = { instancePath: instancePath + "/kind", schemaPath: "#/oneOf/1/properties/kind/enum", keyword: "enum", params: { allowedValues: schema42.oneOf[1].properties.kind.enum }, message: "must be equal to one of the allowed values" };
+        if (vErrors === null) {
+          vErrors = [err11];
+        } else {
+          vErrors.push(err11);
+        }
+        errors++;
+      }
+    }
+    if (data2.id !== void 0) {
+      let data3 = data2.id;
+      if (typeof data3 === "string") {
+        if (!formats0.test(data3)) {
+          const err12 = { instancePath: instancePath + "/id", schemaPath: "#/$defs/scheduleId/format", keyword: "format", params: { format: "uuid" }, message: 'must match format "uuid"' };
+          if (vErrors === null) {
+            vErrors = [err12];
+          } else {
+            vErrors.push(err12);
+          }
+          errors++;
+        }
+      } else {
+        const err13 = { instancePath: instancePath + "/id", schemaPath: "#/$defs/scheduleId/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (vErrors === null) {
+          vErrors = [err13];
+        } else {
+          vErrors.push(err13);
+        }
+        errors++;
+      }
+    }
+    if (data2.peer !== void 0) {
+      let data4 = data2.peer;
+      if (typeof data4 === "string") {
+        if (!formats0.test(data4)) {
+          const err14 = { instancePath: instancePath + "/peer", schemaPath: "#/$defs/scheduleId/format", keyword: "format", params: { format: "uuid" }, message: 'must match format "uuid"' };
+          if (vErrors === null) {
+            vErrors = [err14];
+          } else {
+            vErrors.push(err14);
+          }
+          errors++;
+        }
+      } else {
+        const err15 = { instancePath: instancePath + "/peer", schemaPath: "#/$defs/scheduleId/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+        if (vErrors === null) {
+          vErrors = [err15];
+        } else {
+          vErrors.push(err15);
+        }
+        errors++;
+      }
+    }
+  } else {
+    const err16 = { instancePath, schemaPath: "#/oneOf/1/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+    if (vErrors === null) {
+      vErrors = [err16];
+    } else {
+      vErrors.push(err16);
+    }
+    errors++;
+  }
+  var _valid0 = _errs8 === errors;
+  if (_valid0 && valid0) {
+    valid0 = false;
+    passing0 = [passing0, 1];
+  } else {
+    if (_valid0) {
+      valid0 = true;
+      passing0 = 1;
+      if (props0 !== true) {
+        props0 = true;
+      }
+    }
+  }
+  if (!valid0) {
+    const err17 = { instancePath, schemaPath: "#/oneOf", keyword: "oneOf", params: { passingSchemas: passing0 }, message: "must match exactly one schema in oneOf" };
+    if (vErrors === null) {
+      vErrors = [err17];
+    } else {
+      vErrors.push(err17);
+    }
+    errors++;
+  } else {
+    errors = _errs0;
+    if (vErrors !== null) {
+      if (_errs0) {
+        vErrors.length = _errs0;
+      } else {
+        vErrors = null;
+      }
+    }
+  }
   validate28.errors = vErrors;
+  evaluated0.props = props0;
   return errors === 0;
 }
-validate28.evaluated = { "props": true, "dynamicProps": false, "dynamicItems": false };
-var schema45 = { "type": "string", "enum": ["top", "right", "bottom", "left"] };
+validate28.evaluated = { "dynamicProps": true, "dynamicItems": false };
+var schema47 = { "type": "string", "enum": ["top", "right", "bottom", "left"] };
 function validate30(data2, { instancePath = "", parentData, parentDataProperty, rootData = data2, dynamicAnchors = {} } = {}) {
   let vErrors = null;
   let errors = 0;
@@ -902,7 +1049,7 @@ function validate30(data2, { instancePath = "", parentData, parentDataProperty, 
         errors++;
       }
       if (!(data0 === "top" || data0 === "right" || data0 === "bottom" || data0 === "left")) {
-        const err4 = { instancePath: instancePath + "/side", schemaPath: "#/$defs/bubbleAttachSide/enum", keyword: "enum", params: { allowedValues: schema45.enum }, message: "must be equal to one of the allowed values" };
+        const err4 = { instancePath: instancePath + "/side", schemaPath: "#/$defs/bubbleAttachSide/enum", keyword: "enum", params: { allowedValues: schema47.enum }, message: "must be equal to one of the allowed values" };
         if (vErrors === null) {
           vErrors = [err4];
         } else {
@@ -1078,7 +1225,7 @@ function validate27(data2, { instancePath = "", parentData, parentDataProperty, 
         errors++;
       }
       if (!(data3 === "n" || data3 === "ne" || data3 === "e" || data3 === "se" || data3 === "s" || data3 === "sw" || data3 === "w" || data3 === "nw")) {
-        const err10 = { instancePath: instancePath + "/anchor", schemaPath: "#/$defs/bubbleAnchor/enum", keyword: "enum", params: { allowedValues: schema46.enum }, message: "must be equal to one of the allowed values" };
+        const err10 = { instancePath: instancePath + "/anchor", schemaPath: "#/$defs/bubbleAnchor/enum", keyword: "enum", params: { allowedValues: schema48.enum }, message: "must be equal to one of the allowed values" };
         if (vErrors === null) {
           vErrors = [err10];
         } else {
@@ -1242,7 +1389,7 @@ function validate27(data2, { instancePath = "", parentData, parentDataProperty, 
   return errors === 0;
 }
 validate27.evaluated = { "props": true, "dynamicProps": false, "dynamicItems": false };
-var schema54 = { "type": "object", "additionalProperties": false, "required": ["id", "name", "start", "end", "assigneeId", "status", "progress", "confidence", "predecessors", "milestoneId"], "properties": { "id": { "$ref": "#/$defs/scheduleId" }, "name": { "type": "string", "minLength": 1 }, "start": { "$ref": "#/$defs/isoDate" }, "end": { "$ref": "#/$defs/isoDate", "description": "\u7D42\u4E86\u65E5\uFF08\u3053\u306E\u65E5\u3092\u542B\u3080\uFF09\u3002\u958B\u59CB\u65E5\u4EE5\u964D\u3002" }, "assigneeId": { "oneOf": [{ "type": "null" }, { "type": "string", "minLength": 1 }, { "type": "array", "minItems": 1, "maxItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }, { "type": "array", "minItems": 2, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }], "description": "\u672A\u5272\u5F53\u306F null\u3002\u4E00\u4EBA\u306F id \u306E\u6587\u5B57\u5217\u3001\u307E\u305F\u306F\u8981\u7D201\u3064\u306E\u914D\u5217\u3002\u4E8C\u4EBA\u4EE5\u4E0A\u306F\u5165\u308C\u305F\u9806\u306E id \u914D\u5217\u3002" }, "status": { "$ref": "#/$defs/taskStatus" }, "colorId": { "type": "string", "minLength": 1, "description": "\u8272\u306E\u4E00\u89A7\u306E id\u3002\u8272\u306A\u3057\u306F\u30AD\u30FC\u3092\u66F8\u304B\u306A\u3044\u3002" }, "progress": { "type": "integer", "minimum": 0, "maximum": 100 }, "confidence": { "type": "string", "enum": ["tentative", "committed"], "description": "\u65E5\u4ED8\u3092\u5408\u610F\u3057\u305F\u304B\u3069\u3046\u304B\u3002\u7740\u624B\u3084\u9032\u6357\u3068\u306F\u72EC\u7ACB\u3002tentative \u306F\u672A\u78BA\u5B9A\u3001committed \u306F\u78BA\u5B9A\u3002" }, "predecessors": { "type": "array", "items": { "$ref": "#/$defs/scheduleId" }, "uniqueItems": true }, "milestoneId": { "oneOf": [{ "$ref": "#/$defs/scheduleId" }, { "type": "null" }] }, "todos": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/taskTodoItem" }, "description": "\u9032\u6357\u3092\u4EF6\u6570\u3067\u6C7A\u3081\u308B\u4EFB\u610F\u306E\u9805\u76EE\u30021\u4EF6\u4EE5\u4E0A\u3042\u308B\u3068\u304D\u3060\u3051\u66F8\u304F\u3002" }, "tags": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "\u8AAC\u660E\u7528\u306E\u4EFB\u610F\u30BF\u30B0\u3002\u753B\u9762\u3067\u306F\u7D5E\u308A\u8FBC\u307F\u306B\u4F7F\u3046\u3002" }, "fieldValues": { "$ref": "#/$defs/taskFieldValues", "description": "\u8FFD\u52A0\u9805\u76EE\u306E\u5024\u3002\u5B9A\u7FA9\u306E key \u3060\u3051\u30021\u4EF6\u4EE5\u4E0A\u3042\u308B\u3068\u304D\u3060\u3051\u66F8\u304F\u3002" }, "note": { "type": "string", "minLength": 1, "description": "\u30BF\u30B9\u30AF\u306E\u88DC\u8DB3\u8AAC\u660E\uFF08\u4EFB\u610F\uFF09\u3002\u753B\u9762\u3067\u306F\u30CE\u30FC\u30C8\u3068\u3057\u3066\u8868\u793A\u3059\u308B\u3002" } } };
+var schema56 = { "type": "object", "additionalProperties": false, "required": ["id", "name", "start", "end", "assigneeId", "status", "progress", "confidence", "predecessors", "milestoneId"], "properties": { "id": { "$ref": "#/$defs/scheduleId" }, "name": { "type": "string", "minLength": 1 }, "start": { "$ref": "#/$defs/isoDate" }, "end": { "$ref": "#/$defs/isoDate", "description": "\u7D42\u4E86\u65E5\uFF08\u3053\u306E\u65E5\u3092\u542B\u3080\uFF09\u3002\u958B\u59CB\u65E5\u4EE5\u964D\u3002" }, "assigneeId": { "oneOf": [{ "type": "null" }, { "type": "string", "minLength": 1 }, { "type": "array", "minItems": 1, "maxItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }, { "type": "array", "minItems": 2, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }], "description": "\u672A\u5272\u5F53\u306F null\u3002\u4E00\u4EBA\u306F id \u306E\u6587\u5B57\u5217\u3001\u307E\u305F\u306F\u8981\u7D201\u3064\u306E\u914D\u5217\u3002\u4E8C\u4EBA\u4EE5\u4E0A\u306F\u5165\u308C\u305F\u9806\u306E id \u914D\u5217\u3002" }, "status": { "$ref": "#/$defs/taskStatus" }, "colorId": { "type": "string", "minLength": 1, "description": "\u8272\u306E\u4E00\u89A7\u306E id\u3002\u8272\u306A\u3057\u306F\u30AD\u30FC\u3092\u66F8\u304B\u306A\u3044\u3002" }, "progress": { "type": "integer", "minimum": 0, "maximum": 100 }, "confidence": { "type": "string", "enum": ["tentative", "committed"], "description": "\u65E5\u4ED8\u3092\u5408\u610F\u3057\u305F\u304B\u3069\u3046\u304B\u3002\u7740\u624B\u3084\u9032\u6357\u3068\u306F\u72EC\u7ACB\u3002tentative \u306F\u672A\u78BA\u5B9A\u3001committed \u306F\u78BA\u5B9A\u3002" }, "predecessors": { "type": "array", "items": { "$ref": "#/$defs/scheduleId" }, "uniqueItems": true }, "milestoneId": { "oneOf": [{ "$ref": "#/$defs/scheduleId" }, { "type": "null" }] }, "todos": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/taskTodoItem" }, "description": "\u9032\u6357\u3092\u4EF6\u6570\u3067\u6C7A\u3081\u308B\u4EFB\u610F\u306E\u9805\u76EE\u30021\u4EF6\u4EE5\u4E0A\u3042\u308B\u3068\u304D\u3060\u3051\u66F8\u304F\u3002" }, "tags": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "\u8AAC\u660E\u7528\u306E\u4EFB\u610F\u30BF\u30B0\u3002\u753B\u9762\u3067\u306F\u7D5E\u308A\u8FBC\u307F\u306B\u4F7F\u3046\u3002" }, "fieldValues": { "$ref": "#/$defs/taskFieldValues", "description": "\u8FFD\u52A0\u9805\u76EE\u306E\u5024\u3002\u5B9A\u7FA9\u306E key \u3060\u3051\u30021\u4EF6\u4EE5\u4E0A\u3042\u308B\u3068\u304D\u3060\u3051\u66F8\u304F\u3002" }, "note": { "type": "string", "minLength": 1, "description": "\u30BF\u30B9\u30AF\u306E\u88DC\u8DB3\u8AAC\u660E\uFF08\u4EFB\u610F\uFF09\u3002\u753B\u9762\u3067\u306F\u30CE\u30FC\u30C8\u3068\u3057\u3066\u8868\u793A\u3059\u308B\u3002" } } };
 function validate35(data2, { instancePath = "", parentData, parentDataProperty, rootData = data2, dynamicAnchors = {} } = {}) {
   let vErrors = null;
   let errors = 0;
@@ -1345,7 +1492,7 @@ function validate35(data2, { instancePath = "", parentData, parentDataProperty, 
       errors++;
     }
     for (const key0 in data2) {
-      if (!func1.call(schema54.properties, key0)) {
+      if (!func1.call(schema56.properties, key0)) {
         const err10 = { instancePath, schemaPath: "#/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: key0 }, message: "must NOT have additional properties" };
         if (vErrors === null) {
           vErrors = [err10];
@@ -1765,7 +1912,7 @@ function validate35(data2, { instancePath = "", parentData, parentDataProperty, 
         errors++;
       }
       if (!(data10 === "tentative" || data10 === "committed")) {
-        const err42 = { instancePath: instancePath + "/confidence", schemaPath: "#/properties/confidence/enum", keyword: "enum", params: { allowedValues: schema54.properties.confidence.enum }, message: "must be equal to one of the allowed values" };
+        const err42 = { instancePath: instancePath + "/confidence", schemaPath: "#/properties/confidence/enum", keyword: "enum", params: { allowedValues: schema56.properties.confidence.enum }, message: "must be equal to one of the allowed values" };
         if (vErrors === null) {
           vErrors = [err42];
         } else {
@@ -3377,6 +3524,30 @@ function walkOutlineTasks(nodes, out) {
     }
   }
 }
+function findTaskInDocument(categories, outline, id) {
+  if (id == null) return null;
+  for (const category of categories) {
+    for (const group of category.groups) {
+      for (const task of group.tasks) {
+        if (task.id === id) return task;
+      }
+    }
+  }
+  if (outline == null) return null;
+  for (const node of outline) {
+    const found = findTaskInOutlineNode(node, id);
+    if (found) return found;
+  }
+  return null;
+}
+function findTaskInOutlineNode(node, id) {
+  if (isTaskNode(node)) return node.id === id ? node : null;
+  for (const child of node.children) {
+    const found = findTaskInOutlineNode(child, id);
+    if (found) return found;
+  }
+  return null;
+}
 
 // src/design/uiTokens.ts
 var LIGHT_CHROME = {
@@ -3524,6 +3695,20 @@ function validateConnections(doc) {
     }
   }
   return issues;
+}
+
+// src/model/bubbleLinkTarget.ts
+function predecessorLinkExistsInDocument(doc, peerId, successorId) {
+  const toTask = findTaskInDocument(doc.categories, doc.outline, successorId);
+  return toTask?.predecessors.includes(peerId) ?? false;
+}
+function connectionLinkExistsInDocument(doc, id, peer) {
+  const connections = doc.connections;
+  if (connections == null) return false;
+  const key = connectionPairKey(id, peer);
+  return connections.some(
+    (item) => connectionPairKey(item.taskIds[0], item.taskIds[1]) === key
+  );
 }
 
 // src/model/bubbleAttach.ts
@@ -3803,6 +3988,54 @@ function validateBubbles(doc) {
         issues.push({
           path: `${base}/target/id`,
           message: "\u5B58\u5728\u3057\u306A\u3044\u30BF\u30B9\u30AF ID \u3067\u3059"
+        });
+      }
+    } else if (bubble.target.kind === "milestone") {
+      if (!doc.milestones.some((m) => m.id === bubble.target.id)) {
+        issues.push({
+          path: `${base}/target/id`,
+          message: "\u5B58\u5728\u3057\u306A\u3044\u30DE\u30A4\u30EB\u30B9\u30C8\u30F3 ID \u3067\u3059"
+        });
+      }
+    } else if (bubble.target.kind === "predecessor") {
+      const { id, peer } = bubble.target;
+      if (id === peer) {
+        issues.push({
+          path: `${base}/target/peer`,
+          message: "\u5148\u884C\u3068\u5F8C\u7D9A\u306F\u540C\u3058\u30BF\u30B9\u30AF\u306B\u3067\u304D\u307E\u305B\u3093"
+        });
+      } else if (!taskIds.has(id) || !taskIds.has(peer)) {
+        issues.push({
+          path: `${base}/target/id`,
+          message: "\u5B58\u5728\u3057\u306A\u3044\u30BF\u30B9\u30AF ID \u3067\u3059"
+        });
+      } else if (!predecessorLinkExistsInDocument(doc, peer, id)) {
+        issues.push({
+          path: `${base}/target`,
+          message: "\u5B58\u5728\u3057\u306A\u3044\u524D\u5F8C\u95A2\u4FC2\u7DDA\u3067\u3059"
+        });
+      }
+    } else if (bubble.target.kind === "connection") {
+      const { id, peer } = bubble.target;
+      if (id === peer) {
+        issues.push({
+          path: `${base}/target/peer`,
+          message: "\u7E4B\u304C\u308A\u306E\u4E21\u7AEF\u306F\u540C\u3058\u30BF\u30B9\u30AF\u306B\u3067\u304D\u307E\u305B\u3093"
+        });
+      } else if (id >= peer) {
+        issues.push({
+          path: `${base}/target/id`,
+          message: "\u7E4B\u304C\u308A\u306E id \u306F peer \u3088\u308A\u5C0F\u3055\u3044 ID \u306B\u3057\u3066\u304F\u3060\u3055\u3044"
+        });
+      } else if (!taskIds.has(id) || !taskIds.has(peer)) {
+        issues.push({
+          path: `${base}/target/id`,
+          message: "\u5B58\u5728\u3057\u306A\u3044\u30BF\u30B9\u30AF ID \u3067\u3059"
+        });
+      } else if (!connectionLinkExistsInDocument(doc, id, peer)) {
+        issues.push({
+          path: `${base}/target`,
+          message: "\u5B58\u5728\u3057\u306A\u3044\u7E4B\u304C\u308A\u7DDA\u3067\u3059"
         });
       }
     } else if (bubble.target.kind !== "row") {
