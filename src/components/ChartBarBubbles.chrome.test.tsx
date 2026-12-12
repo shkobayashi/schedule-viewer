@@ -1,11 +1,17 @@
 // @vitest-environment jsdom
-import { render } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ChartBarBubbles } from "./ChartBarBubbles";
 import { shouldCaptureNodeForMcp } from "../model/captureMainForMcp";
 import { categoryCollapseKey, computeVisibleRows } from "../model/rows";
 import { buildTimelineTaskAnchors } from "../model/timelineLiveAnchors";
-import { documentToJsonString } from "../model/serialize";
+import { MCP_TOOL_SET_VIEW } from "../model/mcpToolNames";
 import { SCHEDULE_SCHEMA_VERSION } from "../model/types";
 import type {
   Category,
@@ -14,12 +20,39 @@ import type {
   SpeechBubble,
   VisibleRow,
 } from "../model/types";
+import {
+  dismissFirstRunIfPresent,
+  expandSidebarUntilTask,
+  installMatchMedia,
+  mountApp,
+} from "../test/appDomMount";
+import {
+  CHART_BAR_BUBBLE,
+  CHART_BAR_CAT_COLLAPSED,
+  CHART_BAR_CHILD,
+  CHART_BAR_TASK_A,
+  CHART_BAR_TASK_B,
+  readCurrentScheduleDocument,
+  runMcpTool,
+  scheduleJsonBarBubbleChain,
+  scheduleJsonBarBubbleOnCollapsedCategoryTask,
+  scheduleJsonFilteredBarBubble,
+  waitForMcpScreenBridgeReady,
+  type McpScreenBridgeHarness,
+} from "../test/chartBarBubblesAppHarness";
+import {
+  installDomFlowPrereqs,
+  seedRegressionCatalogs,
+} from "../test/scheduleFileFlowTestEnv";
+import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
+import { readRegressionText } from "../test/searchErrorKeysFixtures";
+import type { McpScreenRequest } from "../model/mcpScreenBridgeSnap";
 
-const TASK_A = "e1000001-0000-4000-8000-000000000001";
-const TASK_B = "e1000001-0000-4000-8000-000000000002";
-const BUBBLE = "a1000001-0000-4000-8000-000000000001";
-const CHILD = "a1000002-0000-4000-8000-000000000002";
-const CAT_COLLAPSED = "c1000001-0000-4000-8000-000000000001";
+const TASK_A = CHART_BAR_TASK_A;
+const TASK_B = CHART_BAR_TASK_B;
+const BUBBLE = CHART_BAR_BUBBLE;
+const CHILD = CHART_BAR_CHILD;
+const CAT_COLLAPSED = CHART_BAR_CAT_COLLAPSED;
 
 const chromeScheduleFilters: ScheduleFilters = {
   assignee: "all",
@@ -32,6 +65,83 @@ const chromeScheduleFilters: ScheduleFilters = {
   search: "ZYX_NO_TASK_MATCHES",
   noteSearch: "",
 };
+
+const invoke = vi.hoisted(() => vi.fn<ScheduleFileTauriInvoke>());
+
+const mcpScreenRequestHandler = vi.hoisted(() => ({
+  current: null as null | ((event: { payload: McpScreenRequest }) => void),
+}));
+
+const mcpListenDeferred = vi.hoisted(
+  () => [] as Array<{ event: string; resolve: (off: () => void) => void }>,
+);
+
+const mcpBridge = vi.hoisted(
+  (): McpScreenBridgeHarness => ({
+    mcpScreenRequestHandler,
+    mcpListenDeferred,
+  }),
+);
+
+vi.mock("react-konva", () => {
+  const Pass = ({ children }: { children?: React.ReactNode }) => <>{children}</>;
+  const Empty = () => null;
+  return {
+    Stage: Pass,
+    Layer: Pass,
+    Group: Pass,
+    Rect: Empty,
+    Line: Empty,
+    Text: Empty,
+    Arrow: Empty,
+    RegularPolygon: Empty,
+    Shape: Empty,
+  };
+});
+
+vi.mock("@tauri-apps/api/core", () => ({
+  isTauri: () => true,
+  invoke,
+}));
+
+vi.mock("@tauri-apps/api/window", () => ({
+  getCurrentWindow: () => ({
+    label: "main",
+    setFocus: vi.fn(),
+    close: vi.fn(),
+    onCloseRequested: () => Promise.resolve(() => undefined),
+    onFocusChanged: () => Promise.resolve(() => undefined),
+    onDragDropEvent: () => Promise.resolve(() => undefined),
+    setTitle: vi.fn().mockResolvedValue(undefined),
+  }),
+}));
+
+vi.mock("@tauri-apps/api/app", () => ({
+  getVersion: async () => "1.12.1",
+}));
+
+vi.mock("@tauri-apps/api/event", () => ({
+  listen: vi.fn(
+    (
+      event: string,
+      handler: (payload: { payload: McpScreenRequest }) => void,
+    ) =>
+      new Promise<() => void>((resolve) => {
+        if (event === "mcp-screen-request") {
+          mcpScreenRequestHandler.current = handler;
+        }
+        mcpListenDeferred.push({ event, resolve });
+      }),
+  ),
+}));
+
+vi.mock("@tauri-apps/plugin-updater", () => ({
+  check: vi.fn(async () => null),
+}));
+
+vi.mock("@tauri-apps/plugin-process", () => ({
+  relaunch: vi.fn(),
+}));
 
 function makeTaskRow(id: string, y: number): VisibleRow {
   return {
@@ -225,7 +335,23 @@ function visibleRowsCollapsedMiddle(): VisibleRow[] {
 }
 
 describe("ChartBarBubbles chrome", () => {
-  it("chartBarChrome_hiddenWhenTaskFilteredOut", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    installDomFlowPrereqs();
+    seedRegressionCatalogs(readRegressionText);
+    installMatchMedia();
+    invoke.mockReset();
+    Element.prototype.scrollIntoView = () => undefined;
+  });
+
+  afterEach(() => {
+    cleanup();
+    localStorage.clear();
+    mcpScreenRequestHandler.current = null;
+    mcpListenDeferred.length = 0;
+  });
+
+  it("chartBarChrome_hiddenWhenTaskFilteredOut", async () => {
     const categories = docWithBarBubble().categories;
     const visible = computeVisibleRows(
       categories,
@@ -239,12 +365,23 @@ describe("ChartBarBubbles chrome", () => {
     );
     const container = renderChart([barBubble()], { rows: visible });
     expect(container.querySelectorAll("[data-chart-bar-bubble]")).toHaveLength(0);
-    const json = JSON.parse(documentToJsonString(docWithBarBubble()));
-    expect(json.bubbles).toHaveLength(1);
-    expect(json.bubbles[0].text).toBe("バー吹き出し");
+
+    const path = "/tmp/chart-bar-bubbles/filtered.json";
+    await mountApp({ path, contents: scheduleJsonFilteredBarBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    const search = screen.getByLabelText("タスク名で検索");
+    fireEvent.change(search, { target: { value: "ZYX_NO_TASK_MATCHES" } });
+    await waitFor(() =>
+      expect(document.querySelectorAll("[data-chart-bar-bubble]")).toHaveLength(0),
+    );
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles).toHaveLength(1);
+    expect(doc.bubbles?.[0]?.text).toBe("バー吹き出し");
   });
 
-  it("chartBarChrome_hiddenWhenTaskRowCollapsed", () => {
+  it("chartBarChrome_hiddenWhenTaskRowCollapsed", async () => {
     const bubbleOnB = barBubble({
       target: { kind: "bar", id: TASK_B },
       text: "畳み行",
@@ -255,13 +392,26 @@ describe("ChartBarBubbles chrome", () => {
     ).toBe(false);
     const container = renderChart([bubbleOnB], { rows: visible });
     expect(container.querySelectorAll("[data-chart-bar-bubble]")).toHaveLength(0);
-    const json = JSON.parse(
-      documentToJsonString({ ...docWithBarBubble(), bubbles: [bubbleOnB] }),
+
+    const path = "/tmp/chart-bar-bubbles/collapsed-row.json";
+    await mountApp(
+      { path, contents: scheduleJsonBarBubbleOnCollapsedCategoryTask() },
+      invoke,
     );
-    expect(json.bubbles[0].text).toBe("畳み行");
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, {
+      collapsedCategoryIds: [CAT_COLLAPSED],
+    });
+    await waitFor(() =>
+      expect(document.querySelectorAll("[data-chart-bar-bubble]")).toHaveLength(0),
+    );
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles).toHaveLength(1);
+    expect(doc.bubbles?.[0]?.text).toBe("畳み行");
   });
 
-  it("chartBarChrome_childHiddenWhenParentCollapsed", () => {
+  it("chartBarChrome_childHiddenWhenParentCollapsed", async () => {
     const child: SpeechBubble = {
       id: CHILD,
       target: { kind: "bubble", id: BUBBLE },
@@ -271,22 +421,45 @@ describe("ChartBarBubbles chrome", () => {
       width: 100,
       text: "子チャート",
     };
-    const container = renderChart([barBubble(), child], {
+    const isolated = renderChart([barBubble(), child], {
       collapsedBubbleIds: new Set([BUBBLE]),
     });
-    expect(container.querySelectorAll("[data-chart-bar-bubble]")).toHaveLength(1);
-    expect(container.textContent).not.toContain("子チャート");
-    const json = JSON.parse(
-      documentToJsonString({ ...docWithBarBubble(), bubbles: [barBubble(), child] }),
+    expect(isolated.querySelectorAll("[data-chart-bar-bubble]")).toHaveLength(1);
+    expect(isolated.textContent).not.toContain("子チャート");
+
+    const path = "/tmp/chart-bar-bubbles/parent-collapsed.json";
+    await mountApp({ path, contents: scheduleJsonBarBubbleChain() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, {
+      collapsedBubbleIds: [BUBBLE],
+    });
+    await waitFor(() =>
+      expect(document.querySelectorAll("[data-chart-bar-bubble]")).toHaveLength(1),
     );
-    expect(json.bubbles).toHaveLength(2);
+    expect(document.body.textContent).not.toContain("子チャート");
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles).toHaveLength(2);
+    expect(doc.bubbles?.map((item) => item.text).sort()).toEqual(
+      ["バー吹き出し", "子チャート"].sort(),
+    );
   });
 
-  it("chartBarChrome_hiddenWhenBubblesHidden", () => {
+  it("chartBarChrome_hiddenWhenBubblesHidden", async () => {
     const container = renderChart([barBubble()], { bubblesHidden: true });
     expect(container.querySelector("[data-chart-bar-bubble]")).toBeNull();
-    const json = JSON.parse(documentToJsonString(docWithBarBubble()));
-    expect(json.bubbles).toHaveLength(1);
+
+    const path = "/tmp/chart-bar-bubbles/hidden-all.json";
+    await mountApp({ path, contents: scheduleJsonFilteredBarBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, { bubblesHidden: true });
+    await waitFor(() =>
+      expect(document.querySelectorAll("[data-chart-bar-bubble]")).toHaveLength(0),
+    );
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles).toHaveLength(1);
+    expect(doc.bubbles?.[0]?.text).toBe("バー吹き出し");
   });
 
   it("chartBarChrome_boxAtLiteralPixelsWhenUiScale2", () => {
