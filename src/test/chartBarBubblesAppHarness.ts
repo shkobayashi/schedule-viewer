@@ -86,24 +86,13 @@ export function scheduleJsonBarBubbleOnCollapsedCategoryTask(): string {
     milestones: [],
     categories: [
       {
-        id: CHART_BAR_CAT_TOP,
-        name: "上",
-        groups: [
-          {
-            id: CHART_BAR_GRP_TOP,
-            name: "G",
-            tasks: [makeTask(CHART_BAR_TASK_A, "A")],
-          },
-        ],
-      },
-      {
         id: CHART_BAR_CAT_COLLAPSED,
         name: "畳む",
         groups: [
           {
             id: CHART_BAR_GRP_MID,
             name: "G",
-            tasks: [makeTask(CHART_BAR_TASK_B, "B")],
+            tasks: [makeTask(CHART_BAR_TASK_A, "A"), makeTask(CHART_BAR_TASK_B, "B")],
           },
         ],
       },
@@ -207,7 +196,7 @@ export async function runMcpTool(
   });
 }
 
-function lastMcpReplyText(invoke: { mock: { calls: unknown[][] } }): string {
+export function lastMcpReplyText(invoke: { mock: { calls: unknown[][] } }): string {
   const calls = invoke.mock.calls.filter(
     (call) => (call as unknown[])[0] === "mcp_reply",
   );

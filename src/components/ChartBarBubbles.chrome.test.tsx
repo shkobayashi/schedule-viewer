@@ -32,6 +32,7 @@ import {
   CHART_BAR_CHILD,
   CHART_BAR_TASK_A,
   CHART_BAR_TASK_B,
+  lastMcpReplyText,
   readCurrentScheduleDocument,
   runMcpTool,
   scheduleJsonBarBubbleChain,
@@ -40,10 +41,7 @@ import {
   waitForMcpScreenBridgeReady,
   type McpScreenBridgeHarness,
 } from "../test/chartBarBubblesAppHarness";
-import {
-  installDomFlowPrereqs,
-  seedRegressionCatalogs,
-} from "../test/scheduleFileFlowTestEnv";
+import { seedRegressionCatalogs } from "../test/scheduleFileFlowTestEnv";
 import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
 import { readRegressionText } from "../test/searchErrorKeysFixtures";
 import type { McpScreenRequest } from "../model/mcpScreenBridgeSnap";
@@ -82,6 +80,44 @@ const mcpBridge = vi.hoisted(
     mcpListenDeferred,
   }),
 );
+
+function installChartBarChromePrereqs() {
+  class ResizeObserverStub implements ResizeObserver {
+    constructor(private readonly callback: ResizeObserverCallback) {}
+    observe(target: Element) {
+      this.callback(
+        [
+          {
+            target,
+            contentRect: new DOMRect(0, 0, 1024, 480),
+          } as ResizeObserverEntry,
+        ],
+        this,
+      );
+    }
+    unobserve(): void {}
+    disconnect(): void {}
+  }
+  globalThis.ResizeObserver = ResizeObserverStub;
+  if (!Element.prototype.scrollIntoView) {
+    Element.prototype.scrollIntoView = () => undefined;
+  }
+}
+
+function appChartBarBubbleElements(): NodeListOf<Element> {
+  const app = document.querySelector(".app");
+  if (app == null) return document.querySelectorAll("[data-chart-bar-bubble='__none__']");
+  return app.querySelectorAll("[data-chart-bar-bubble]");
+}
+
+async function ensureAppChartBarBubblesVisible() {
+  fireEvent.click(screen.getByRole("button", { name: "今日" }));
+  await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, { scrollX: 0, scrollY: 0 });
+  await waitFor(
+    () => expect(appChartBarBubbleElements().length).toBeGreaterThan(0),
+    { timeout: 8000 },
+  );
+}
 
 vi.mock("react-konva", () => {
   const Pass = ({ children }: { children?: React.ReactNode }) => <>{children}</>;
@@ -336,12 +372,22 @@ function visibleRowsCollapsedMiddle(): VisibleRow[] {
 
 describe("ChartBarBubbles chrome", () => {
   beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 3, 15, 12, 0, 0));
     localStorage.clear();
-    installDomFlowPrereqs();
+    installChartBarChromePrereqs();
     seedRegressionCatalogs(readRegressionText);
     installMatchMedia();
     invoke.mockReset();
     Element.prototype.scrollIntoView = () => undefined;
+    Object.defineProperty(window, "innerHeight", {
+      configurable: true,
+      value: 800,
+    });
+    Object.defineProperty(window, "innerWidth", {
+      configurable: true,
+      value: 1280,
+    });
   });
 
   afterEach(() => {
@@ -349,6 +395,7 @@ describe("ChartBarBubbles chrome", () => {
     localStorage.clear();
     mcpScreenRequestHandler.current = null;
     mcpListenDeferred.length = 0;
+    vi.useRealTimers();
   });
 
   it("chartBarChrome_hiddenWhenTaskFilteredOut", async () => {
@@ -371,11 +418,13 @@ describe("ChartBarBubbles chrome", () => {
     await waitForMcpScreenBridgeReady(invoke, mcpBridge);
     await dismissFirstRunIfPresent();
     await expandSidebarUntilTask("設計");
+    expect(document.querySelector(`[data-task-id="${TASK_A}"]`)).toBeTruthy();
     const search = screen.getByLabelText("タスク名で検索");
     fireEvent.change(search, { target: { value: "ZYX_NO_TASK_MATCHES" } });
-    await waitFor(() =>
-      expect(document.querySelectorAll("[data-chart-bar-bubble]")).toHaveLength(0),
-    );
+    await waitFor(() => {
+      expect(document.querySelector(`[data-task-id="${TASK_A}"]`)).toBeNull();
+      expect(appChartBarBubbleElements()).toHaveLength(0);
+    });
     const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
     expect(doc.bubbles).toHaveLength(1);
     expect(doc.bubbles?.[0]?.text).toBe("バー吹き出し");
@@ -400,12 +449,18 @@ describe("ChartBarBubbles chrome", () => {
     );
     await waitForMcpScreenBridgeReady(invoke, mcpBridge);
     await dismissFirstRunIfPresent();
+    await waitFor(() => {
+      const taskRows = [...document.querySelectorAll(".sidebar-row.task")];
+      expect(taskRows.some((row) => row.textContent?.includes("B"))).toBe(true);
+    });
     await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, {
       collapsedCategoryIds: [CAT_COLLAPSED],
     });
-    await waitFor(() =>
-      expect(document.querySelectorAll("[data-chart-bar-bubble]")).toHaveLength(0),
-    );
+    await waitFor(() => {
+      const taskRows = [...document.querySelectorAll(".sidebar-row.task")];
+      expect(taskRows.some((row) => row.textContent?.includes("B"))).toBe(false);
+      expect(appChartBarBubbleElements()).toHaveLength(0);
+    });
     const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
     expect(doc.bubbles).toHaveLength(1);
     expect(doc.bubbles?.[0]?.text).toBe("畳み行");
@@ -426,18 +481,29 @@ describe("ChartBarBubbles chrome", () => {
     });
     expect(isolated.querySelectorAll("[data-chart-bar-bubble]")).toHaveLength(1);
     expect(isolated.textContent).not.toContain("子チャート");
+    cleanup();
 
     const path = "/tmp/chart-bar-bubbles/parent-collapsed.json";
     await mountApp({ path, contents: scheduleJsonBarBubbleChain() }, invoke);
     await waitForMcpScreenBridgeReady(invoke, mcpBridge);
     await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartBarBubblesVisible();
+    await waitFor(() => expect(appChartBarBubbleElements()).toHaveLength(2));
+    expect(document.body.textContent).toContain("子チャート");
     await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, {
       collapsedBubbleIds: [BUBBLE],
     });
-    await waitFor(() =>
-      expect(document.querySelectorAll("[data-chart-bar-bubble]")).toHaveLength(1),
-    );
-    expect(document.body.textContent).not.toContain("子チャート");
+    expect(lastMcpReplyText(invoke)).toContain("見方を変えました");
+    await waitFor(() => {
+      expect(document.body.textContent).not.toContain("子チャート");
+      expect(appChartBarBubbleElements()).toHaveLength(1);
+    });
+    const collapsedBarBubble = document.querySelector(
+      `[data-bubble-id="${BUBBLE}"].sidebar-bubble-collapsed-marker`,
+    ) as HTMLElement | null;
+    expect(collapsedBarBubble).toBeDefined();
+    expect(collapsedBarBubble!.textContent).toBe("+");
     const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
     expect(doc.bubbles).toHaveLength(2);
     expect(doc.bubbles?.map((item) => item.text).sort()).toEqual(

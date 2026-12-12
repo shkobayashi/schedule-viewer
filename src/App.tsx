@@ -3737,6 +3737,7 @@ function App() {
         levels: schedule.levels,
         outline: schedule.outline,
         connections: schedule.connections,
+        bubbles: schedule.bubbles,
       });
     },
     replaceScheduleDocument: (document) =>
