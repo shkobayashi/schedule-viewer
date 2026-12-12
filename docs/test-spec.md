@@ -95,6 +95,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `milestone-links.spec.ts` | adds a task in the selected group | EDIT-11 |
 | `milestone-links.spec.ts` | adds one link by clicking another bar and leaves the mode with escape | EDIT-23 |
 | `milestone-links.spec.ts` | changes confidence and tags from the detail and undoes | EDIT-04 |
+| `milestone-links.spec.ts` | deletes a milestone and its bubble in one undo | EDIT-07, EDIT-10 |
 | `milestone-links.spec.ts` | deletes a milestone used as a filter and leaves the selection | EDIT-07, FILTER-03 |
 | `milestone-links.spec.ts` | does not add a link below the drag thresholds | EDIT-23 |
 | `milestone-links.spec.ts` | duplicates from the menu with an empty predecessor and undoes | EDIT-10 |
