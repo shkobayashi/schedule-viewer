@@ -3,7 +3,6 @@ import {
   chartLinkBubbleLayoutEnvFromTimeline,
   layoutChartLinkBubblePaint,
 } from "./chartLinkBubbleLayout";
-import { formatPredecessorBubbleTargetId } from "./bubbleLinkTarget";
 import type { SpeechBubble } from "./types";
 import type { TimelineLinkPolyline } from "./timelineLinkPolylines";
 
@@ -13,10 +12,7 @@ const TO = "00000000-0000-4000-8000-000000000002";
 function linkBubble(): SpeechBubble {
   return {
     id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
-    target: {
-      kind: "predecessor",
-      id: formatPredecessorBubbleTargetId(FROM, TO),
-    },
+    target: { kind: "predecessor", id: TO, peer: FROM },
     attach: { side: "right", ratio: 0.5 },
     dx: 12,
     dy: -24,

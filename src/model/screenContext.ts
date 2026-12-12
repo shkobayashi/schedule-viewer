@@ -79,7 +79,6 @@ import {
   chartLinkSpeechBubbles,
   layoutVisibleChartLinkBubblePaints,
 } from "./chartLinkBubbleLayout";
-import { parseBubbleLinkTargetId } from "./bubbleLinkTarget";
 import type { MilestoneBandLayout } from "./milestones";
 import type { TimelineLinkPolyline } from "./timelineLinkPolylines";
 import { buildTimelineTaskAnchors } from "./timelineLiveAnchors";
@@ -1237,11 +1236,13 @@ export type SelectedBubbleMcpEntry = {
     | {
         kind: "predecessor";
         id: ScheduleId;
+        peer: ScheduleId;
         name: string;
       }
     | {
         kind: "connection";
         id: ScheduleId;
+        peer: ScheduleId;
         name: string;
       }
     | {
@@ -1337,30 +1338,22 @@ function chartBarBubbleLayoutEnvForVisibility(
 
 function linkBubbleTargetDisplayName(
   doc: ScheduleDocument,
-  target: SpeechBubble["target"],
+  target: Extract<
+    SpeechBubble["target"],
+    { kind: "predecessor" } | { kind: "connection" }
+  >,
 ): string | null {
-  if (target.kind !== "predecessor" && target.kind !== "connection") {
-    return null;
-  }
-  const parsed = parseBubbleLinkTargetId(target.id);
-  if (parsed == null) return null;
-  const fromTask = findTaskInDocument(
+  const peerTask = findTaskInDocument(
     doc.categories,
     doc.outline,
-    parsed.fromId,
+    target.peer,
   );
-  const toTask = findTaskInDocument(
-    doc.categories,
-    doc.outline,
-    parsed.toId,
-  );
-  if (fromTask == null || toTask == null) return null;
+  const idTask = findTaskInDocument(doc.categories, doc.outline, target.id);
+  if (peerTask == null || idTask == null) return null;
   if (target.kind === "predecessor") {
-    return `${fromTask.name} → ${toTask.name}`;
+    return `${peerTask.name} → ${idTask.name}`;
   }
-  return fromTask.name < toTask.name
-    ? `${fromTask.name} — ${toTask.name}`
-    : `${toTask.name} — ${fromTask.name}`;
+  return `${idTask.name} — ${peerTask.name}`;
 }
 
 function chartLinkBubbleVisibleOnScreen(
@@ -1583,7 +1576,12 @@ export function buildSelectedBubblesPayload(input: {
         ...(bubble.fontSize !== undefined ? { fontSize: bubble.fontSize } : {}),
         collapsed: input.collapsedBubbleIds?.has(bubble.id) ?? false,
         visible,
-        target: { kind: bubble.target.kind, id: bubble.target.id, name },
+        target: {
+          kind: bubble.target.kind,
+          id: bubble.target.id,
+          peer: bubble.target.peer,
+          name,
+        },
       });
       continue;
     }

@@ -1,6 +1,5 @@
 import {
   connectionLinkExistsInDocument,
-  parseBubbleLinkTargetId,
   predecessorLinkExistsInDocument,
 } from "./bubbleLinkTarget";
 import { visibleRowId } from "./bubbleLayout";
@@ -294,32 +293,43 @@ export function validateBubbles(doc: ScheduleDocument): ValidationIssue[] {
         });
       }
     } else if (bubble.target.kind === "predecessor") {
-      const parsed = parseBubbleLinkTargetId(bubble.target.id);
-      if (parsed == null) {
+      const { id, peer } = bubble.target;
+      if (id === peer) {
         issues.push({
-          path: `${base}/target/id`,
-          message: "前後関係線の target id の形式が不正です",
+          path: `${base}/target/peer`,
+          message: "先行と後続は同じタスクにできません",
         });
-      } else if (
-        !predecessorLinkExistsInDocument(doc, parsed.fromId, parsed.toId)
-      ) {
+      } else if (!taskIds.has(id) || !taskIds.has(peer)) {
         issues.push({
           path: `${base}/target/id`,
+          message: "存在しないタスク ID です",
+        });
+      } else if (!predecessorLinkExistsInDocument(doc, peer, id)) {
+        issues.push({
+          path: `${base}/target`,
           message: "存在しない前後関係線です",
         });
       }
     } else if (bubble.target.kind === "connection") {
-      const parsed = parseBubbleLinkTargetId(bubble.target.id);
-      if (parsed == null) {
+      const { id, peer } = bubble.target;
+      if (id === peer) {
         issues.push({
-          path: `${base}/target/id`,
-          message: "繋がり線の target id の形式が不正です",
+          path: `${base}/target/peer`,
+          message: "繋がりの両端は同じタスクにできません",
         });
-      } else if (
-        !connectionLinkExistsInDocument(doc, parsed.fromId, parsed.toId)
-      ) {
+      } else if (id >= peer) {
         issues.push({
           path: `${base}/target/id`,
+          message: "繋がりの id は peer より小さい ID にしてください",
+        });
+      } else if (!taskIds.has(id) || !taskIds.has(peer)) {
+        issues.push({
+          path: `${base}/target/id`,
+          message: "存在しないタスク ID です",
+        });
+      } else if (!connectionLinkExistsInDocument(doc, id, peer)) {
+        issues.push({
+          path: `${base}/target`,
           message: "存在しない繋がり線です",
         });
       }
@@ -468,7 +478,14 @@ export function cloneBubbles(
   if (bubbles == null) return undefined;
   return bubbles.map((bubble) => ({
     id: bubble.id,
-    target: { kind: bubble.target.kind, id: bubble.target.id },
+    target:
+      bubble.target.kind === "predecessor" || bubble.target.kind === "connection"
+        ? {
+            kind: bubble.target.kind,
+            id: bubble.target.id,
+            peer: bubble.target.peer,
+          }
+        : { kind: bubble.target.kind, id: bubble.target.id },
     attach: { side: bubble.attach.side, ratio: bubble.attach.ratio },
     dx: bubble.dx,
     dy: bubble.dy,
@@ -486,6 +503,12 @@ export function bubblesEqual(a: SpeechBubble, b: SpeechBubble): boolean {
     a.id === b.id &&
     a.target.kind === b.target.kind &&
     a.target.id === b.target.id &&
+    (a.target.kind === "predecessor" || a.target.kind === "connection"
+      ? a.target.peer ===
+        (b.target.kind === "predecessor" || b.target.kind === "connection"
+          ? b.target.peer
+          : undefined)
+      : true) &&
     a.attach.side === b.attach.side &&
     a.attach.ratio === b.attach.ratio &&
     a.dx === b.dx &&

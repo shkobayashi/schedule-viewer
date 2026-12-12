@@ -1,4 +1,3 @@
-import { bubbleAttachPointOnBarRect } from "./chartBarBubbleLayout";
 import {
   bubbleAttachPointOnBox,
   bubbleBoxInViewport,
@@ -7,10 +6,8 @@ import {
   type SidebarBubblePaintLayout,
 } from "./bubbleLayout";
 import { speechBubblesById } from "./bubbleGraph";
-import {
-  formatConnectionBubbleTargetId,
-  parseBubbleLinkTargetId,
-} from "./bubbleLinkTarget";
+import { connectionPairKey } from "./connections";
+import { pointOnPolylineAtRatio } from "./dependencies";
 import type { DependencyLink } from "./dependencies";
 import { daysBetween } from "./dates";
 import { prepareTimelineConnectionArcs } from "./timelinePreparedConnectionArcs";
@@ -38,35 +35,21 @@ export type ChartLinkBubbleLayoutEnv = {
   measuredHeightFor: (bubble: SpeechBubble) => number;
 };
 
-function polylineViewportBounds(
+function polylineVisibleInViewport(
   points: readonly number[],
   scrollX: number,
-): { x: number; y: number; width: number; height: number } | null {
-  if (points.length < 2) return null;
-  let minX = Infinity;
-  let minY = Infinity;
-  let maxX = -Infinity;
-  let maxY = -Infinity;
-  for (let i = 0; i + 1 < points.length; i += 2) {
-    const x = points[i]! - scrollX;
-    const y = points[i + 1]!;
-    minX = Math.min(minX, x);
-    minY = Math.min(minY, y);
-    maxX = Math.max(maxX, x);
-    maxY = Math.max(maxY, y);
-  }
-  if (!Number.isFinite(minX)) return null;
-  const width = Math.max(1, maxX - minX);
-  const height = Math.max(1, maxY - minY);
-  return { x: minX, y: minY, width, height };
-}
-
-function polylineBoundsVisibleInViewport(
-  bounds: { x: number; width: number },
   viewportWidth: number,
 ): boolean {
-  const left = bounds.x;
-  const right = bounds.x + bounds.width;
+  if (points.length < 2) return false;
+  let minBodyX = Infinity;
+  let maxBodyX = -Infinity;
+  for (let i = 0; i + 1 < points.length; i += 2) {
+    const x = points[i]!;
+    minBodyX = Math.min(minBodyX, x);
+    maxBodyX = Math.max(maxBodyX, x);
+  }
+  const left = minBodyX - scrollX;
+  const right = maxBodyX - scrollX;
   return right > 0 && left < viewportWidth;
 }
 
@@ -74,18 +57,18 @@ function linkMatchesBubbleTarget(
   link: TimelineLinkPolyline,
   bubble: SpeechBubble,
 ): boolean {
-  const parsed = parseBubbleLinkTargetId(bubble.target.id);
-  if (parsed == null) return false;
   const linkKind = link.kind ?? "predecessor";
   if (bubble.target.kind === "predecessor") {
     if (linkKind !== "predecessor") return false;
-    return link.fromId === parsed.fromId && link.toId === parsed.toId;
+    return (
+      link.fromId === bubble.target.peer && link.toId === bubble.target.id
+    );
   }
   if (bubble.target.kind !== "connection") return false;
   if (linkKind !== "connection") return false;
   return (
-    formatConnectionBubbleTargetId(link.fromId, link.toId) ===
-    formatConnectionBubbleTargetId(parsed.fromId, parsed.toId)
+    connectionPairKey(link.fromId, link.toId) ===
+    connectionPairKey(bubble.target.id, bubble.target.peer)
   );
 }
 
@@ -106,16 +89,24 @@ export function layoutChartLinkBubblePaint(params: {
 }): SidebarBubblePaintLayout | null {
   const link = linkPolylineForBubble(params.env, params.bubble);
   if (link == null) return null;
-  const bounds = polylineViewportBounds(link.points, params.env.scrollX);
-  if (bounds == null) return null;
-  if (!polylineBoundsVisibleInViewport(bounds, params.env.viewportWidth)) {
+  if (
+    !polylineVisibleInViewport(
+      link.points,
+      params.env.scrollX,
+      params.env.viewportWidth,
+    )
+  ) {
     return null;
   }
-  const anchorPoint = bubbleAttachPointOnBarRect(
-    bounds,
-    params.bubble.attach,
-    0,
+  const bodyPoint = pointOnPolylineAtRatio(
+    link.points,
+    params.bubble.attach.ratio,
   );
+  if (bodyPoint == null) return null;
+  const anchorPoint = {
+    x: bodyPoint.x - params.env.scrollX,
+    y: bodyPoint.y,
+  };
   const box = bubbleBoxInViewport({
     anchorPoint,
     dx: params.bubble.dx,
@@ -303,9 +294,10 @@ export function linkBubbleAttachPointFromPolyline(
   scrollX: number,
   attach: BubbleAttach,
 ): { x: number; y: number } | null {
-  const bounds = polylineViewportBounds(points, scrollX);
-  if (bounds == null) return null;
-  return bubbleAttachPointOnBarRect(bounds, attach, 0);
+  void attach.side;
+  const bodyPoint = pointOnPolylineAtRatio(points, attach.ratio);
+  if (bodyPoint == null) return null;
+  return { x: bodyPoint.x - scrollX, y: bodyPoint.y };
 }
 
 /** 書き出し SVG／HTML 用の折れ線（チャート原点・scroll 0）。 */

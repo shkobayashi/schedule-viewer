@@ -2658,7 +2658,7 @@ describe("buildSelectedBubblesPayload", () => {
     expect(payload.bubbles[0]?.visible).toBe(true);
   });
 
-  it("selectedBubbles_reportsPredecessorTarget", () => {
+  it("selectedBubbles_reportsPredecessorPeer", () => {
     const FROM = TASK;
     const TO = "e1000001-0000-4000-8000-000000000099";
     const secondTask = {
@@ -2687,10 +2687,9 @@ describe("buildSelectedBubblesPayload", () => {
       y: 64,
       task: secondTask,
     };
-    const linkId = `${FROM}:${TO}`;
     const linkBubble: SpeechBubble = {
       id: "c4000001-0000-4000-8000-000000000001",
-      target: { kind: "predecessor", id: linkId },
+      target: { kind: "predecessor", id: TO, peer: FROM },
       attach: { side: "right", ratio: 0.5 },
       dx: 12,
       dy: -30,
@@ -2723,7 +2722,8 @@ describe("buildSelectedBubblesPayload", () => {
     });
     expect(payload.bubbles[0]?.target).toEqual({
       kind: "predecessor",
-      id: linkId,
+      id: TO,
+      peer: FROM,
       name: `${taskVisibleRow.task.name} → 後続`,
     });
     expect(payload.bubbles[0]?.visible).toBe(true);

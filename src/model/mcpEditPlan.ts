@@ -63,7 +63,6 @@ import {
 } from "./bubbles";
 import {
   connectionLinkExistsInDocument,
-  parseBubbleLinkTargetId,
   predecessorLinkExistsInDocument,
 } from "./bubbleLinkTarget";
 import { collectScheduleIds, uniqueScheduleId } from "./tasks";
@@ -210,39 +209,39 @@ function parseBubbleAttach(
 
 function validateMcpLinkBubbleTarget(
   document: ScheduleDocument,
-  kind: "predecessor" | "connection",
-  id: string,
+  target: Extract<
+    SpeechBubble["target"],
+    { kind: "predecessor" } | { kind: "connection" }
+  >,
 ): { ok: true } | { ok: false; message: string } {
-  const parsed = parseBubbleLinkTargetId(id);
-  if (parsed == null) {
-    return {
-      ok: false,
-      message:
-        kind === "predecessor"
-          ? "前後関係線の target id の形式が不正です。"
-          : "繋がり線の target id の形式が不正です。",
-    };
+  const { id, peer } = target;
+  if (id === peer) {
+    return { ok: false, message: "タスクが見つかりません。" };
   }
   if (
-    findTaskInDocument(
-      document.categories,
-      document.outline,
-      parsed.fromId,
-    ) == null ||
-    findTaskInDocument(document.categories, document.outline, parsed.toId) ==
-      null
+    findTaskInDocument(document.categories, document.outline, id) == null ||
+    findTaskInDocument(document.categories, document.outline, peer) == null
   ) {
     return { ok: false, message: "タスクが見つかりません。" };
   }
   if (
-    kind === "predecessor" &&
-    !predecessorLinkExistsInDocument(document, parsed.fromId, parsed.toId)
+    target.kind === "connection" &&
+    id >= peer
+  ) {
+    return {
+      ok: false,
+      message: "繋がりの id は peer より小さいタスク ID にしてください。",
+    };
+  }
+  if (
+    target.kind === "predecessor" &&
+    !predecessorLinkExistsInDocument(document, peer, id)
   ) {
     return { ok: false, message: "前後関係線が見つかりません。" };
   }
   if (
-    kind === "connection" &&
-    !connectionLinkExistsInDocument(document, parsed.fromId, parsed.toId)
+    target.kind === "connection" &&
+    !connectionLinkExistsInDocument(document, id, peer)
   ) {
     return { ok: false, message: "繋がり線が見つかりません。" };
   }
@@ -272,11 +271,23 @@ function parseMcpBubbleTarget(
   if (target.kind === "bubble") {
     return { ok: true, target: { kind: "bubble", id: target.id } };
   }
-  if (target.kind === "predecessor") {
-    return { ok: true, target: { kind: "predecessor", id: target.id } };
+  if (target.kind === "predecessor" || target.kind === "connection") {
+    if (typeof target.peer !== "string") {
+      return {
+        ok: false,
+        message:
+          target.kind === "predecessor"
+            ? "predecessor には peer が要ります。"
+            : "connection には peer が要ります。",
+      };
+    }
+    return {
+      ok: true,
+      target: { kind: target.kind, id: target.id, peer: target.peer },
+    };
   }
-  if (target.kind === "connection") {
-    return { ok: true, target: { kind: "connection", id: target.id } };
+  if (target.peer !== undefined) {
+    return { ok: false, message: "peer は predecessor と connection だけに書けます。" };
   }
   return {
     ok: false,
@@ -860,11 +871,7 @@ export function tryMcpAddBubble(
       return { ok: false, message: "吹き出しが見つかりません。" };
     }
   } else if (op.target.kind === "predecessor" || op.target.kind === "connection") {
-    const linkCheck = validateMcpLinkBubbleTarget(
-      document,
-      op.target.kind,
-      op.target.id,
-    );
+    const linkCheck = validateMcpLinkBubbleTarget(document, op.target);
     if (!linkCheck.ok) {
       return linkCheck;
     }
@@ -965,11 +972,7 @@ export function tryMcpUpdateBubble(
         };
       }
     } else if (target.kind === "predecessor" || target.kind === "connection") {
-      const linkCheck = validateMcpLinkBubbleTarget(
-        document,
-        target.kind,
-        target.id,
-      );
+      const linkCheck = validateMcpLinkBubbleTarget(document, target);
       if (!linkCheck.ok) {
         return linkCheck;
       }

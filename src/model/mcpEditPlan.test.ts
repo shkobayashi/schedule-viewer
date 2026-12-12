@@ -1876,12 +1876,11 @@ describe("edit_plan bubble ops", () => {
     const pred = tryMcpSetPredecessors(docWithBubbleChain(), TASK_B, [TASK_A]);
     expect(pred.ok).toBe(true);
     if (!pred.ok) return;
-    const linkId = `${TASK_A}:${TASK_B}`;
     const parsed = parseMcpEditPlanOps({
       ops: [
         {
           type: "addBubble",
-          target: { kind: "predecessor", id: linkId },
+          target: { kind: "predecessor", id: TASK_B, peer: TASK_A },
           text: "前後線",
         },
       ],
@@ -1892,7 +1891,24 @@ describe("edit_plan bubble ops", () => {
     expect(applied.ok).toBe(true);
     if (!applied.ok) return;
     const added = applied.document.bubbles?.find((item) => item.text === "前後線");
-    expect(added?.target).toEqual({ kind: "predecessor", id: linkId });
+    expect(added?.target).toEqual({
+      kind: "predecessor",
+      id: TASK_B,
+      peer: TASK_A,
+    });
+  });
+
+  it("parseMcpEditPlan_rejectsPredecessorWithoutPeer", () => {
+    const parsed = parseMcpEditPlanOps({
+      ops: [
+        {
+          type: "addBubble",
+          target: { kind: "predecessor", id: TASK_B },
+          text: "x",
+        },
+      ],
+    });
+    expect(parsed.ok).toBe(false);
   });
 
   it("parseMcpEditPlan_addBubbleRejectsMissingPredecessorLink", () => {
@@ -1901,7 +1917,7 @@ describe("edit_plan bubble ops", () => {
       ops: [
         {
           type: "addBubble",
-          target: { kind: "predecessor", id: `${TASK_A}:${TASK_B}` },
+          target: { kind: "predecessor", id: TASK_B, peer: TASK_A },
           text: "x",
         },
       ],
@@ -1925,16 +1941,15 @@ describe("edit_plan bubble ops", () => {
     expect(parsed.ok).toBe(false);
   });
 
-  it("parseMcpEditPlan_updateBubbleSetsPredecessorAttach", () => {
+  it("parseMcpEditPlan_updateBubbleSetsPredecessorPeer", () => {
     const pred = tryMcpSetPredecessors(docWithBubbleChain(), TASK_B, [TASK_A]);
     expect(pred.ok).toBe(true);
     if (!pred.ok) return;
-    const linkId = `${TASK_A}:${TASK_B}`;
     const addParsed = parseMcpEditPlanOps({
       ops: [
         {
           type: "addBubble",
-          target: { kind: "predecessor", id: linkId },
+          target: { kind: "predecessor", id: TASK_B, peer: TASK_A },
           text: "t",
         },
       ],
@@ -1953,7 +1968,7 @@ describe("edit_plan bubble ops", () => {
         {
           type: "updateBubble",
           bubbleId: bubbleId!,
-          target: { kind: "predecessor", id: linkId },
+          target: { kind: "predecessor", id: TASK_B, peer: TASK_A },
           side: "bottom",
           ratio: 0.25,
         },

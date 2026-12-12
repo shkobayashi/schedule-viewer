@@ -1,54 +1,42 @@
 import { connectionPairKey } from "./connections";
 import { findTaskInDocument } from "./hierarchy";
-import type { ScheduleDocument, ScheduleId } from "./types";
-
-export const BUBBLE_LINK_TARGET_ID_SEP = ":";
-
-export function formatPredecessorBubbleTargetId(
-  fromId: ScheduleId,
-  toId: ScheduleId,
-): string {
-  return `${fromId}${BUBBLE_LINK_TARGET_ID_SEP}${toId}`;
-}
-
-export function formatConnectionBubbleTargetId(
-  a: ScheduleId,
-  b: ScheduleId,
-): string {
-  return a < b
-    ? `${a}${BUBBLE_LINK_TARGET_ID_SEP}${b}`
-    : `${b}${BUBBLE_LINK_TARGET_ID_SEP}${a}`;
-}
-
-export function parseBubbleLinkTargetId(
-  id: string,
-): { fromId: ScheduleId; toId: ScheduleId } | null {
-  const sep = id.indexOf(BUBBLE_LINK_TARGET_ID_SEP);
-  if (sep <= 0 || sep >= id.length - 1) return null;
-  const fromId = id.slice(0, sep);
-  const toId = id.slice(sep + 1);
-  if (fromId.length === 0 || toId.length === 0 || fromId === toId) return null;
-  return { fromId, toId };
-}
+import type { ScheduleDocument, ScheduleId, SpeechBubbleTarget } from "./types";
 
 export function predecessorLinkExistsInDocument(
   doc: ScheduleDocument,
-  fromId: ScheduleId,
-  toId: ScheduleId,
+  peerId: ScheduleId,
+  successorId: ScheduleId,
 ): boolean {
-  const toTask = findTaskInDocument(doc.categories, doc.outline, toId);
-  return toTask?.predecessors.includes(fromId) ?? false;
+  const toTask = findTaskInDocument(doc.categories, doc.outline, successorId);
+  return toTask?.predecessors.includes(peerId) ?? false;
 }
 
 export function connectionLinkExistsInDocument(
   doc: ScheduleDocument,
-  a: ScheduleId,
-  b: ScheduleId,
+  id: ScheduleId,
+  peer: ScheduleId,
 ): boolean {
   const connections = doc.connections;
   if (connections == null) return false;
-  const key = connectionPairKey(a, b);
+  const key = connectionPairKey(id, peer);
   return connections.some(
     (item) => connectionPairKey(item.taskIds[0], item.taskIds[1]) === key,
   );
+}
+
+export function speechBubbleLineTargetPairKey(
+  target: Extract<SpeechBubbleTarget, { kind: "predecessor" } | { kind: "connection" }>,
+): string {
+  if (target.kind === "predecessor") {
+    return `pred:${target.peer}\0${target.id}`;
+  }
+  return `conn:${connectionPairKey(target.id, target.peer)}`;
+}
+
+export function connectionBubbleTargetIdsOrdered(
+  a: ScheduleId,
+  b: ScheduleId,
+): { id: ScheduleId; peer: ScheduleId } | null {
+  if (a === b) return null;
+  return a < b ? { id: a, peer: b } : { id: b, peer: a };
 }

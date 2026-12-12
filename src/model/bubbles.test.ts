@@ -20,10 +20,6 @@ import { removeOutlineBranch } from "./outlineCrud";
 import { migrateScheduleV8ToV9 } from "./scheduleMigrate";
 import { parseScheduleText } from "./scheduleFile";
 import {
-  formatConnectionBubbleTargetId,
-  formatPredecessorBubbleTargetId,
-} from "./bubbleLinkTarget";
-import {
   SCHEDULE_SCHEMA_VERSION,
   type ScheduleDocument,
   type SpeechBubble,
@@ -332,10 +328,7 @@ describe("validateBubbles", () => {
       ],
       bubbles: [
         bubble({
-          target: {
-            kind: "predecessor",
-            id: formatPredecessorBubbleTargetId(TASK, TASK_B),
-          },
+          target: { kind: "predecessor", id: TASK_B, peer: TASK },
         }),
       ],
     });
@@ -346,15 +339,12 @@ describe("validateBubbles", () => {
     const doc = taskDoc({
       bubbles: [
         bubble({
-          target: {
-            kind: "predecessor",
-            id: formatPredecessorBubbleTargetId(TASK, TASK_B),
-          },
+          target: { kind: "predecessor", id: TASK_B, peer: TASK },
         }),
       ],
     });
     expect(
-      validateBubbles(doc).some((i) => i.path.endsWith("/target/id")),
+      validateBubbles(doc).some((i) => i.path.endsWith("/target")),
     ).toBe(true);
   });
 
@@ -401,10 +391,7 @@ describe("validateBubbles", () => {
       connections: [{ label: "pair", taskIds: [TASK, TASK_B] }],
       bubbles: [
         bubble({
-          target: {
-            kind: "connection",
-            id: formatConnectionBubbleTargetId(TASK, TASK_B),
-          },
+          target: { kind: "connection", id: TASK, peer: TASK_B },
         }),
       ],
     });
@@ -415,15 +402,12 @@ describe("validateBubbles", () => {
     const doc = taskDoc({
       bubbles: [
         bubble({
-          target: {
-            kind: "connection",
-            id: formatConnectionBubbleTargetId(TASK, TASK_B),
-          },
+          target: { kind: "connection", id: TASK, peer: TASK_B },
         }),
       ],
     });
     expect(
-      validateBubbles(doc).some((i) => i.path.endsWith("/target/id")),
+      validateBubbles(doc).some((i) => i.path.endsWith("/target")),
     ).toBe(true);
   });
 });
