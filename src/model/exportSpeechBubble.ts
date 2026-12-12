@@ -3,6 +3,16 @@ import {
   layoutVisibleChartBarBubblePaints,
 } from "./chartBarBubbleLayout";
 import {
+  chartMilestoneBubbleLayoutEnvForExport,
+  layoutVisibleChartMilestoneBubblePaints,
+} from "./chartMilestoneBubbleLayout";
+import {
+  buildExportLinkPolylines,
+  chartLinkBubbleLayoutEnvForExport,
+  chartLinkSpeechBubbles,
+  layoutVisibleChartLinkBubblePaints,
+} from "./chartLinkBubbleLayout";
+import {
   layoutVisibleSidebarBubblePaints,
   sidebarBubbleDisplayBox,
   type SidebarBubbleLayoutEnv,
@@ -21,7 +31,14 @@ import type {
   ExcelExportSpeechBubbleShape,
 } from "./excelExportTypes";
 import { paletteFor, type ResolvedColorScheme } from "./palette";
-import type { ScheduleId, SpeechBubble, VisibleRow } from "./types";
+import type { DependencyLink } from "./dependencies";
+import type {
+  Milestone,
+  ScheduleId,
+  SpeechBubble,
+  TaskConnection,
+  VisibleRow,
+} from "./types";
 
 /** `ScheduleExportInput` のうち吹き出し描画に使う欄（exportHtml への依存を避ける）。 */
 export type SpeechBubbleExportInput = {
@@ -38,6 +55,11 @@ export type SpeechBubbleExportInput = {
   pxPerDay?: number;
   barHeight?: number;
   timelineStart?: Date;
+  milestoneBandLayout?: import("./milestones").MilestoneBandLayout;
+  milestones?: readonly Milestone[];
+  milestoneDiamondSize?: number;
+  links?: readonly DependencyLink[];
+  connections?: readonly TaskConnection[];
 };
 
 export type ExportSpeechBubblePaint = SidebarBubblePaintLayout & {
@@ -115,6 +137,90 @@ export function collectExportSpeechBubbleLayouts(
       chartEnv,
     )) {
       paintMap.set(id, paint);
+    }
+    if (
+      input.milestoneBandLayout != null &&
+      input.milestoneDiamondSize != null &&
+      (input.milestones?.length ?? 0) > 0 &&
+      input.milestoneBandHeight > 0
+    ) {
+      const milestoneEnv = chartMilestoneBubbleLayoutEnvForExport({
+        visibleRows: input.visibleRows,
+        headerHeight: input.headerHeight,
+        milestoneBandHeight: input.milestoneBandHeight,
+        milestoneBandLayout: input.milestoneBandLayout,
+        milestones: input.milestones ?? [],
+        pxPerDay: input.pxPerDay,
+        timelineStart: input.timelineStart,
+        diamondSize: input.milestoneDiamondSize,
+        collapsedBubbleIds: input.collapsedBubbleIds,
+        bubblesHidden: input.bubblesHidden,
+        measuredHeightFor: estimateExportBubbleHeight,
+      });
+      for (const [id, paint] of layoutVisibleChartMilestoneBubblePaints(
+        bubbles,
+        milestoneEnv,
+      )) {
+        const shifted: typeof paint = {
+          ...paint,
+          anchorPoint: {
+            x: paint.anchorPoint.x,
+            y: paint.anchorPoint.y + input.headerHeight,
+          },
+          tailEnd: {
+            x: paint.tailEnd.x,
+            y: paint.tailEnd.y + input.headerHeight,
+          },
+          box: {
+            ...paint.box,
+            top: paint.box.top + input.headerHeight,
+          },
+        };
+        paintMap.set(id, shifted);
+      }
+    }
+    if (
+      (input.links != null && input.links.length > 0) ||
+      (input.connections != null && input.connections.length > 0)
+    ) {
+      const linkPolylines = buildExportLinkPolylines({
+        visibleRows: input.visibleRows,
+        headerHeight: input.headerHeight,
+        milestoneBandHeight: input.milestoneBandHeight,
+        rowHeight: input.rowHeight,
+        barHeight: input.barHeight,
+        pxPerDay: input.pxPerDay,
+        timelineStart: input.timelineStart,
+        links: input.links ?? [],
+        connections: input.connections,
+      });
+      const linkEnv = chartLinkBubbleLayoutEnvForExport({
+        linkPolylines,
+        collapsedBubbleIds: input.collapsedBubbleIds,
+        bubblesHidden: input.bubblesHidden,
+        measuredHeightFor: estimateExportBubbleHeight,
+      });
+      for (const [id, paint] of layoutVisibleChartLinkBubblePaints(
+        chartLinkSpeechBubbles(bubbles),
+        linkEnv,
+      )) {
+        const shifted: typeof paint = {
+          ...paint,
+          anchorPoint: {
+            x: paint.anchorPoint.x,
+            y: paint.anchorPoint.y + input.headerHeight,
+          },
+          tailEnd: {
+            x: paint.tailEnd.x,
+            y: paint.tailEnd.y + input.headerHeight,
+          },
+          box: {
+            ...paint.box,
+            top: paint.box.top + input.headerHeight,
+          },
+        };
+        paintMap.set(id, shifted);
+      }
     }
   }
   const visibleIds = new Set(paintMap.keys());
@@ -293,6 +399,7 @@ export function buildExcelSpeechBubbleExportParts(
   labelWidth: number,
   leftColCount: number,
   rowToBodyRow: ReadonlyMap<ScheduleId, number>,
+  milestoneExcelRowByMilestoneId?: ReadonlyMap<ScheduleId, number>,
 ): {
   speechBubbleShapes: ExcelExportSpeechBubbleShape[];
   speechBubbleLeaders: ExcelExportSpeechBubbleLeader[];
@@ -305,20 +412,27 @@ export function buildExcelSpeechBubbleExportParts(
   const byId = new Map(bubbles.map((bubble) => [bubble.id, bubble]));
 
   for (const paint of layouts) {
-    const rowId = resolveBubbleAnchorRowId(
-      paint.bubble,
-      byId,
-    );
-    if (rowId == null) continue;
-    const bodyRow = rowToBodyRow.get(rowId);
-    if (bodyRow == null) continue;
-    const rowIndex = input.visibleRows.findIndex((row) => {
-      if (row.type === "task") return row.task.id === rowId;
-      return row.id === rowId;
-    });
-    if (rowIndex < 0) continue;
-    const row = input.visibleRows[rowIndex]!;
-    const rowTop = bodyTop + row.y;
+    const rowId = resolveBubbleAnchorRowId(paint.bubble, byId);
+    let bodyRow = rowId != null ? rowToBodyRow.get(rowId) : undefined;
+    let rowTop: number;
+    if (bodyRow == null && milestoneExcelRowByMilestoneId != null && rowId != null) {
+      bodyRow = milestoneExcelRowByMilestoneId.get(rowId);
+      if (bodyRow != null) {
+        rowTop = input.headerHeight;
+      } else {
+        continue;
+      }
+    } else if (bodyRow == null || rowId == null) {
+      continue;
+    } else {
+      const rowIndex = input.visibleRows.findIndex((row) => {
+        if (row.type === "task") return row.task.id === rowId;
+        return row.id === rowId;
+      });
+      if (rowIndex < 0) continue;
+      const row = input.visibleRows[rowIndex]!;
+      rowTop = bodyTop + row.y;
+    }
     const colors = bubbleColors(paint.bubble, input.colorScheme);
     const displayBox = paint.displayBox;
     speechBubbleShapes.push({

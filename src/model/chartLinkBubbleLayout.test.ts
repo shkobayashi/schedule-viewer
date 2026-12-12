@@ -1,0 +1,154 @@
+import { describe, expect, it } from "vitest";
+import {
+  buildExportLinkPolylines,
+  chartLinkBubbleLayoutEnvFromTimeline,
+  layoutChartLinkBubblePaint,
+} from "./chartLinkBubbleLayout";
+import { parseDate } from "./dates";
+import type { SpeechBubble } from "./types";
+import type { TimelineLinkPolyline } from "./timelineLinkPolylines";
+
+const FROM = "00000000-0000-4000-8000-000000000001";
+const TO = "00000000-0000-4000-8000-000000000002";
+
+function linkBubble(): SpeechBubble {
+  return {
+    id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+    target: { kind: "predecessor", id: TO, peer: FROM },
+    attach: { side: "right", ratio: 0.5 },
+    dx: 12,
+    dy: -24,
+    width: 140,
+    text: "線メモ",
+  };
+}
+
+function polyline(): TimelineLinkPolyline {
+  return {
+    fromId: FROM,
+    toId: TO,
+    kind: "predecessor",
+    broken: false,
+    points: [100, 20, 150, 20, 150, 50],
+  };
+}
+
+describe("chartLinkBubbleLayout", () => {
+  it("layoutChartLinkBubblePaint_scrollXShiftsAnchor", () => {
+    const env0 = chartLinkBubbleLayoutEnvFromTimeline({
+      linkPolylines: [polyline()],
+      scrollX: 0,
+      viewportWidth: 400,
+      viewportHeight: 300,
+      scale: 1,
+      measuredHeightFor: () => 40,
+    });
+    const paint0 = layoutChartLinkBubblePaint({
+      bubble: linkBubble(),
+      env: env0,
+      measuredHeight: 40,
+    });
+    expect(paint0).not.toBeNull();
+    const anchor0 = paint0!.anchorPoint.x;
+
+    const env50 = chartLinkBubbleLayoutEnvFromTimeline({
+      linkPolylines: [polyline()],
+      scrollX: 50,
+      viewportWidth: 400,
+      viewportHeight: 300,
+      scale: 1,
+      measuredHeightFor: () => 40,
+    });
+    const paint50 = layoutChartLinkBubblePaint({
+      bubble: linkBubble(),
+      env: env50,
+      measuredHeight: 40,
+    });
+    expect(paint50).not.toBeNull();
+    expect(paint50!.anchorPoint.x).toBeCloseTo(anchor0 - 50, 5);
+  });
+
+  it("layoutChartLinkBubblePaint_visibleForPlaygroundPredecessorLink", () => {
+    const from = "e1000002-0000-4000-8000-000000000001";
+    const to = "e1000002-0000-4000-8000-000000000002";
+    const rows = [
+      {
+        type: "task" as const,
+        y: 0,
+        task: {
+          id: from,
+          name: "設計",
+          start: "2026-04-01",
+          end: "2026-04-05",
+          assigneeIds: [],
+          status: "not-started" as const,
+          progress: 0,
+          confidence: "committed" as const,
+          predecessors: [],
+          milestoneId: null,
+        },
+      },
+      {
+        type: "task" as const,
+        y: 32,
+        task: {
+          id: to,
+          name: "実装",
+          start: "2026-04-06",
+          end: "2026-04-12",
+          assigneeIds: [],
+          status: "not-started" as const,
+          progress: 0,
+          confidence: "committed" as const,
+          predecessors: [from],
+          milestoneId: null,
+        },
+      },
+    ];
+    const polylines = buildExportLinkPolylines({
+      visibleRows: rows,
+      headerHeight: 40,
+      milestoneBandHeight: 0,
+      rowHeight: 32,
+      barHeight: 14,
+      pxPerDay: 22,
+      timelineStart: parseDate("2026-03-26"),
+      links: [{ fromId: from, toId: to, broken: false }],
+    });
+    expect(polylines.length).toBeGreaterThan(0);
+    const env = chartLinkBubbleLayoutEnvFromTimeline({
+      linkPolylines: polylines,
+      scrollX: 0,
+      viewportWidth: 800,
+      viewportHeight: 400,
+      scale: 1,
+      measuredHeightFor: () => 40,
+    });
+    const paint = layoutChartLinkBubblePaint({
+      bubble: {
+        ...linkBubble(),
+        target: { kind: "predecessor", id: to, peer: from },
+      },
+      env,
+      measuredHeight: 40,
+    });
+    expect(paint).not.toBeNull();
+  });
+
+  it("layoutChartLinkBubblePaint_hiddenWhenPolylineOffViewport", () => {
+    const env = chartLinkBubbleLayoutEnvFromTimeline({
+      linkPolylines: [polyline()],
+      scrollX: 200,
+      viewportWidth: 80,
+      viewportHeight: 300,
+      scale: 1,
+      measuredHeightFor: () => 40,
+    });
+    const paint = layoutChartLinkBubblePaint({
+      bubble: linkBubble(),
+      env,
+      measuredHeight: 40,
+    });
+    expect(paint).toBeNull();
+  });
+});

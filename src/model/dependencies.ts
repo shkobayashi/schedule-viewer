@@ -332,6 +332,43 @@ export function linkPoints(
   ];
 }
 
+/** 折れ線または円弧標本の経路長に沿った点（`ratio` 0〜1）。`side` は使わない。 */
+export function pointOnPolylineAtRatio(
+  points: readonly number[],
+  ratio: number,
+): { x: number; y: number } | null {
+  if (points.length < 4 || !Number.isFinite(ratio)) return null;
+  const clamped = Math.max(0, Math.min(1, ratio));
+  const segments: { len: number; x1: number; y1: number; x2: number; y2: number }[] =
+    [];
+  let total = 0;
+  for (let i = 2; i < points.length; i += 2) {
+    const x1 = points[i - 2]!;
+    const y1 = points[i - 1]!;
+    const x2 = points[i]!;
+    const y2 = points[i + 1]!;
+    const len = Math.hypot(x2 - x1, y2 - y1);
+    segments.push({ len, x1, y1, x2, y2 });
+    total += len;
+  }
+  if (total === 0) {
+    return { x: points[0]!, y: points[1]! };
+  }
+  let dist = clamped * total;
+  for (const seg of segments) {
+    if (dist <= seg.len || seg === segments[segments.length - 1]) {
+      const t = seg.len === 0 ? 0 : Math.min(1, dist / seg.len);
+      return {
+        x: seg.x1 + t * (seg.x2 - seg.x1),
+        y: seg.y1 + t * (seg.y2 - seg.y1),
+      };
+    }
+    dist -= seg.len;
+  }
+  const last = segments[segments.length - 1]!;
+  return { x: last.x2, y: last.y2 };
+}
+
 /** 描いた線より広い当たり。重なったときはこの距離以内で一番近い 1 本。 */
 export const LINK_HIT_DISTANCE = 8;
 

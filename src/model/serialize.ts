@@ -21,9 +21,17 @@ import type {
 import { SCHEDULE_SCHEMA_VERSION } from "./types";
 
 function orderBubbleJsonFields(bubble: SpeechBubble): Record<string, unknown> {
+  const target =
+    bubble.target.kind === "predecessor" || bubble.target.kind === "connection"
+      ? {
+          kind: bubble.target.kind,
+          id: bubble.target.id,
+          peer: bubble.target.peer,
+        }
+      : { kind: bubble.target.kind, id: bubble.target.id };
   const ordered: Record<string, unknown> = {
     id: bubble.id,
-    target: { kind: bubble.target.kind, id: bubble.target.id },
+    target,
     attach: { side: bubble.attach.side, ratio: bubble.attach.ratio },
     dx: bubble.dx,
     dy: bubble.dy,

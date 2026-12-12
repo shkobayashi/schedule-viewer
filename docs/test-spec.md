@@ -1275,9 +1275,50 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `buildScheduleHtml_chartBarOmitsHiddenChildAndHandle` | EDIT-24, EXPORT-01 |
 | `exportExcel.test.ts` | `buildExcelExportPayload_chartBarOmitsHiddenChild` | EDIT-24, EXPORT-01 |
 | `mcpEditPlan.test.ts` | `parseMcpEditPlan_updateBubbleSetsBarAttach` | EDIT-24, MCP-01 |
-| 同上 | `parseMcpEditPlan_rejectsUnknownKind` | EDIT-24, MCP-01 |
+| 同上 | `parseMcpEditPlan_rejectsUnknownBubbleTargetKind` | EDIT-24, MCP-01 |
 | `screenContext.test.ts` | `selectedBubbles_reportsBarTarget` | EDIT-24, MCP-01 |
 | 同上 | `current_schedule_writesBarAttach` | EDIT-24, MCP-01 |
+| `ChartMilestoneBubbles.chrome.test.tsx` | `chartMilestoneChrome_hiddenWhenMilestoneDisplayOff` | EDIT-24, VIEW-04 |
+| 同上 | `chartMilestoneChrome_staysWhenTaskRowCollapsed` | EDIT-24, NAV-04 |
+| 同上 | `chartMilestoneChrome_childHiddenWhenParentCollapsed` | EDIT-24, NAV-04 |
+| 同上 | `chartMilestoneChrome_hiddenWhenBubblesHidden` | EDIT-24 |
+| 同上 | `chartMilestoneChrome_scrollXShiftsBoxLeftWithDiamond` | EDIT-24, NAV-01 |
+| 同上 | `chartMilestoneChrome_boxAtLiteralPixelsWhenUiScale2` | EDIT-24, SET-01 |
+| 同上 | `chartMilestoneChrome_pngIncludesBoxExcludesHandle` | EDIT-24, MCP-01 |
+| `exportHtml.test.ts` | `buildScheduleHtml_chartMilestoneIncludesVisibleChild` | EDIT-24, EXPORT-01 |
+| 同上 | `buildScheduleHtml_chartMilestoneOmitsHiddenChildAndHandle` | EDIT-24, EXPORT-01 |
+| `exportExcel.test.ts` | `buildExcelExportPayload_chartMilestoneOmitsHiddenChild` | EDIT-24, EXPORT-01 |
+| `ChartLinkBubbles.chrome.test.tsx` | `chartPredecessorChrome_hiddenWhenEndpointFilteredOut` | EDIT-24 |
+| 同上 | `chartPredecessorChrome_hiddenWhenEndpointRowCollapsed` | EDIT-24, NAV-04 |
+| 同上 | `chartPredecessorChrome_childHiddenWhenParentCollapsed` | EDIT-24, NAV-04 |
+| 同上 | `chartPredecessorChrome_hiddenWhenBubblesHidden` | EDIT-24 |
+| 同上 | `chartPredecessorChrome_scrollXShiftsBoxLeftWithLink` | EDIT-24, NAV-01 |
+| 同上 | `chartPredecessorChrome_boxAtLiteralPixelsWhenUiScale2` | EDIT-24, SET-01 |
+| 同上 | `chartPredecessorChrome_pngIncludesBoxExcludesHandle` | EDIT-24, MCP-01 |
+| 同上 | `chartConnectionChrome_hiddenWhenEndpointFilteredOut` | EDIT-24 |
+| 同上 | `chartConnectionChrome_hiddenWhenEndpointRowCollapsed` | EDIT-24, NAV-04 |
+| 同上 | `chartConnectionChrome_childHiddenWhenParentCollapsed` | EDIT-24, NAV-04 |
+| 同上 | `chartConnectionChrome_hiddenWhenBubblesHidden` | EDIT-24 |
+| 同上 | `chartConnectionChrome_scrollXShiftsBoxLeftWithArc` | EDIT-24, NAV-01 |
+| 同上 | `chartConnectionChrome_boxAtLiteralPixelsWhenUiScale2` | EDIT-24, SET-01 |
+| 同上 | `chartConnectionChrome_pngIncludesBoxExcludesHandle` | EDIT-24, MCP-01 |
+| `dependencies.test.ts` | `returns polyline midpoint at ratio half` | EDIT-24 |
+| `exportHtml.test.ts` | `buildScheduleHtml_chartPredecessorIncludesVisibleChild` | EDIT-24, EXPORT-01 |
+| 同上 | `buildScheduleHtml_chartPredecessorOmitsHiddenChildAndHandle` | EDIT-24, EXPORT-01 |
+| 同上 | `buildScheduleHtml_chartConnectionIncludesVisibleChild` | EDIT-24, EXPORT-01 |
+| 同上 | `buildScheduleHtml_chartConnectionOmitsHiddenChildAndHandle` | EDIT-24, EXPORT-01 |
+| `exportExcel.test.ts` | `buildExcelExportPayload_chartPredecessorOmitsHiddenChild` | EDIT-24, EXPORT-01 |
+| 同上 | `buildExcelExportPayload_chartConnectionOmitsHiddenChild` | EDIT-24, EXPORT-01 |
+| `mcpEditPlan.test.ts` | `parseMcpEditPlan_updateBubbleSetsConnectionPair` | EDIT-24, MCP-01 |
+| 同上 | `parseMcpEditPlan_updateBubbleSetsPredecessorPeer` | EDIT-24, MCP-01 |
+| 同上 | `parseMcpEditPlan_rejectsPredecessorWithoutPeer` | EDIT-24, MCP-01 |
+| `screenContext.test.ts` | `selectedBubbles_reportsPredecessorPeer` | EDIT-24, MCP-01 |
+| 同上 | `current_schedule_writesPredecessorPeer` | EDIT-24, MCP-01 |
+| `mcpEditPlan.test.ts` | `parseMcpEditPlan_addBubbleAcceptsMilestoneTarget` | EDIT-24, MCP-01 |
+| 同上 | `parseMcpEditPlan_updateBubbleSetsMilestoneAttach` | EDIT-24, MCP-01 |
+| `screenContext.test.ts` | `selectedBubbles_reportsMilestoneTarget` | EDIT-24, MCP-01 |
+| `bubbles.test.ts` | `accepts milestone target when milestone exists` | EDIT-24 |
+| 同上 | `rejects milestone target when milestone id is missing` | EDIT-24 |
 | `Sidebar.bubbles.dom.test.tsx` | `retargetBubble_dropOnRowKeepsScreenPosition` | EDIT-24 |
 | 同上 | `retargetBubble_dropElsewhereLeavesDocumentUnchanged` | EDIT-24 |
 | 同上 | `retargetBubble_isOneUndoStep` | EDIT-10, EDIT-24 |

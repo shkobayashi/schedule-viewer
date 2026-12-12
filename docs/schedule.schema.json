@@ -130,13 +130,27 @@
       }
     },
     "bubbleTarget": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["kind", "id"],
-      "properties": {
-        "kind": { "enum": ["row", "bar", "bubble"] },
-        "id": { "$ref": "#/$defs/scheduleId" }
-      }
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "id"],
+          "properties": {
+            "kind": { "enum": ["row", "bar", "milestone", "bubble"] },
+            "id": { "$ref": "#/$defs/scheduleId" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "id", "peer"],
+          "properties": {
+            "kind": { "enum": ["predecessor", "connection"] },
+            "id": { "$ref": "#/$defs/scheduleId" },
+            "peer": { "$ref": "#/$defs/scheduleId" }
+          }
+        }
+      ]
     },
     "bubble": {
       "type": "object",
