@@ -337,6 +337,44 @@ describe("validateBubbles", () => {
 
   it("rejects predecessor target when link is missing", () => {
     const doc = taskDoc({
+      categories: [
+        {
+          id: CATEGORY,
+          name: "C",
+          groups: [
+            {
+              id: GROUP,
+              name: "G",
+              tasks: [
+                {
+                  id: TASK,
+                  name: "Alpha",
+                  start: "2026-01-01",
+                  end: "2026-01-02",
+                  assigneeIds: [],
+                  status: "not-started",
+                  progress: 0,
+                  confidence: "committed",
+                  predecessors: [],
+                  milestoneId: null,
+                },
+                {
+                  id: TASK_B,
+                  name: "Beta",
+                  start: "2026-01-03",
+                  end: "2026-01-04",
+                  assigneeIds: [],
+                  status: "not-started",
+                  progress: 0,
+                  confidence: "committed",
+                  predecessors: [],
+                  milestoneId: null,
+                },
+              ],
+            },
+          ],
+        },
+      ],
       bubbles: [
         bubble({
           target: { kind: "predecessor", id: TASK_B, peer: TASK },
@@ -400,6 +438,44 @@ describe("validateBubbles", () => {
 
   it("rejects connection target when connection is missing", () => {
     const doc = taskDoc({
+      categories: [
+        {
+          id: CATEGORY,
+          name: "C",
+          groups: [
+            {
+              id: GROUP,
+              name: "G",
+              tasks: [
+                {
+                  id: TASK,
+                  name: "Alpha",
+                  start: "2026-01-01",
+                  end: "2026-01-02",
+                  assigneeIds: [],
+                  status: "not-started",
+                  progress: 0,
+                  confidence: "committed",
+                  predecessors: [],
+                  milestoneId: null,
+                },
+                {
+                  id: TASK_B,
+                  name: "Beta",
+                  start: "2026-01-03",
+                  end: "2026-01-04",
+                  assigneeIds: [],
+                  status: "not-started",
+                  progress: 0,
+                  confidence: "committed",
+                  predecessors: [],
+                  milestoneId: null,
+                },
+              ],
+            },
+          ],
+        },
+      ],
       bubbles: [
         bubble({
           target: { kind: "connection", id: TASK, peer: TASK_B },
