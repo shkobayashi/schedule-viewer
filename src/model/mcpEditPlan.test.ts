@@ -1912,6 +1912,19 @@ describe("edit_plan bubble ops", () => {
     expect(applied.ok).toBe(false);
   });
 
+  it("parseMcpEditPlan_rejectsUnknownBubbleTargetKind", () => {
+    const parsed = parseMcpEditPlanOps({
+      ops: [
+        {
+          type: "addBubble",
+          target: { kind: "widget", id: TASK_A },
+          text: "x",
+        },
+      ],
+    });
+    expect(parsed.ok).toBe(false);
+  });
+
   it("parseMcpEditPlan_updateBubbleSetsPredecessorAttach", () => {
     const pred = tryMcpSetPredecessors(docWithBubbleChain(), TASK_B, [TASK_A]);
     expect(pred.ok).toBe(true);
