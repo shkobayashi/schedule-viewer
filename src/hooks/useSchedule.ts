@@ -25,7 +25,12 @@ import {
   directChildrenOfBubble,
   moveSpeechBubbleToEnd,
   parseSpeechBubbleColor,
+  mergeBubbleRemoval,
+  removeBubblesForDeletedConnection,
+  removeBubblesForDeletedMilestones,
+  removeBubblesForDeletedPredecessorLink,
   removeBubblesForDeletedRows,
+  removeBubblesForDeletedTasks,
   removeSpeechBubble,
   removeSpeechBubbleAndDescendants,
   replaceSpeechBubble,
@@ -1915,6 +1920,7 @@ export function useSchedule(
 
   const deleteMilestone = useCallback(
     (id: ScheduleId) => {
+      const deletedMilestones = new Set<ScheduleId>([id]);
       commitDocument((current) => {
         const next = removeMilestone(
           current.categories,
@@ -1925,6 +1931,10 @@ export function useSchedule(
           ...current,
           categories: next.categories,
           milestones: next.milestones,
+          bubbles: removeBubblesForDeletedMilestones(
+            current.bubbles,
+            deletedMilestones,
+          ),
         };
       });
       setFilters((prev) => ({
@@ -2209,14 +2219,29 @@ export function useSchedule(
             predecessorId,
             successorId,
           ),
+          bubbles: removeBubblesForDeletedPredecessorLink(
+            doc.bubbles,
+            predecessorId,
+            successorId,
+          ),
         }));
         return;
       }
-      commitCategories((prev) =>
-        dropPredecessorLink(prev, predecessorId, successorId),
-      );
+      commitDocument((doc) => ({
+        ...doc,
+        categories: dropPredecessorLink(
+          doc.categories,
+          predecessorId,
+          successorId,
+        ),
+        bubbles: removeBubblesForDeletedPredecessorLink(
+          doc.bubbles,
+          predecessorId,
+          successorId,
+        ),
+      }));
     },
-    [commitCategories, commitDocument, usesOutlineStorage],
+    [commitDocument, usesOutlineStorage],
   );
 
   const addTaskConnection = useCallback(
@@ -2262,6 +2287,7 @@ export function useSchedule(
       commitDocument((doc) => ({
         ...doc,
         connections: removeConnectionByPair(doc.connections, a, b),
+        bubbles: removeBubblesForDeletedConnection(doc.bubbles, a, b),
       }));
     },
     [commitDocument],
@@ -2498,7 +2524,11 @@ export function useSchedule(
             current.connections,
             deleted,
           ),
-          bubbles: removeBubblesForDeletedRows(current.bubbles, deleted),
+          bubbles: mergeBubbleRemoval(
+            current.bubbles,
+            (value) => removeBubblesForDeletedRows(value, deleted),
+            (value) => removeBubblesForDeletedTasks(value, deleted),
+          ),
         }));
       } else {
         commitDocument((current) => ({
@@ -2508,7 +2538,11 @@ export function useSchedule(
             current.connections,
             deleted,
           ),
-          bubbles: removeBubblesForDeletedRows(current.bubbles, deleted),
+          bubbles: mergeBubbleRemoval(
+            current.bubbles,
+            (value) => removeBubblesForDeletedRows(value, deleted),
+            (value) => removeBubblesForDeletedTasks(value, deleted),
+          ),
         }));
       }
       setTaskSelection((current) =>
@@ -2538,7 +2572,11 @@ export function useSchedule(
               current.connections,
               deleted,
             ),
-            bubbles: removeBubblesForDeletedRows(current.bubbles, deleted),
+            bubbles: mergeBubbleRemoval(
+              current.bubbles,
+              (value) => removeBubblesForDeletedRows(value, deleted),
+              (value) => removeBubblesForDeletedTasks(value, deleted),
+            ),
           };
         });
       } else {
@@ -2554,7 +2592,11 @@ export function useSchedule(
               current.connections,
               deleted,
             ),
-            bubbles: removeBubblesForDeletedRows(current.bubbles, deleted),
+            bubbles: mergeBubbleRemoval(
+              current.bubbles,
+              (value) => removeBubblesForDeletedRows(value, deleted),
+              (value) => removeBubblesForDeletedTasks(value, deleted),
+            ),
           };
         });
       }

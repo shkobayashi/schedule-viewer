@@ -5614,6 +5614,7 @@ function App() {
             onSpeechBubbleRequestEditConsumed={
               schedule.clearSpeechBubbleRequestEdit
             }
+            speechBubbleEditingId={schedule.speechBubbleEditingId}
             onSpeechBubbleEditingIdChange={schedule.setSpeechBubbleEditingId}
             hoveredBubbleIdRef={hoveredBubbleIdRef}
             onWheelBodyDom={onWheelBodyDom}

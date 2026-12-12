@@ -48,6 +48,7 @@ import { useTimelineExplanationLayers } from "../hooks/useTimelineExplanationLay
 import { buildTimelineMilestoneBandExplanationProps } from "../model/timelineExplanationBandProps";
 import type { ExplanationOverlayState } from "../model/explainOverlay";
 import { isExplanationTrialVisibleRow } from "../model/explainOverlayPatterns";
+import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
 import { TimelineBodyExplanationBalloons } from "./timeline/TimelineBodyExplanationLayers";
 import { TimelineMilestoneExplanationBalloons } from "./timeline/TimelineMilestoneExplanationBalloons";
 import {
@@ -179,6 +180,7 @@ type TimelineProps = {
   onSelectedBubbleIdChange: (bubbleId: ScheduleId | null) => void;
   speechBubbleRequestEditId?: ScheduleId | null;
   onSpeechBubbleRequestEditConsumed?: () => void;
+  speechBubbleEditingId?: ScheduleId | null;
   onSpeechBubbleEditingIdChange?: (bubbleId: ScheduleId | null) => void;
   hoveredBubbleIdRef?: React.MutableRefObject<ScheduleId | null>;
   onWheelBodyDom: (evt: WheelEvent) => void;
@@ -275,6 +277,7 @@ export function Timeline({
   onSelectedBubbleIdChange,
   speechBubbleRequestEditId = null,
   onSpeechBubbleRequestEditConsumed,
+  speechBubbleEditingId = null,
   onSpeechBubbleEditingIdChange,
   hoveredBubbleIdRef,
   onWheelBodyDom,
@@ -656,6 +659,56 @@ export function Timeline({
     [milestoneBandLayout],
   );
 
+  const chartRetargetContext = useMemo(
+    () =>
+      buildChartBubbleRetargetContext({
+        bubbles,
+        rows: visibleRows,
+        scrollX,
+        scrollY,
+        viewportWidth: width,
+        viewportHeight: bodyHeight,
+        rowHeight,
+        barHeight,
+        hiddenIndexes: sticky.hiddenIndexes,
+        stickyDraws: sticky.draws,
+        scale: uiScale ?? 1,
+        liveAnchors,
+        linkPolylines,
+        milestones,
+        bandLayout: milestoneBandLayout,
+        bandVisible: milestoneBandHeight > 0,
+        pxPerDay,
+        dateToX,
+        diamondSize: milestoneDiamondSize,
+        collapsedBubbleIds,
+        bubblesHidden: bubblesHidden ?? false,
+      }),
+    [
+      barHeight,
+      bodyHeight,
+      bubbles,
+      bubblesHidden,
+      collapsedBubbleIds,
+      dateToX,
+      linkPolylines,
+      liveAnchors,
+      milestoneBandHeight,
+      milestoneBandLayout,
+      milestoneDiamondSize,
+      milestones,
+      pxPerDay,
+      rowHeight,
+      scrollX,
+      scrollY,
+      sticky.draws,
+      sticky.hiddenIndexes,
+      uiScale,
+      visibleRows,
+      width,
+    ],
+  );
+
   const {
     panSession,
     panning,
@@ -775,6 +828,11 @@ export function Timeline({
             onToggleSpeechBubbleCollapsed={onToggleSpeechBubbleCollapsed}
             bubblesHidden={bubblesHidden}
             linkMode={linkMode}
+            chartRetargetContext={chartRetargetContext}
+            canEditDocument={canEditDocument}
+            speechBubbleEditingId={speechBubbleEditingId}
+            onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
+            onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
           />
         </div>
       ) : null}
@@ -919,6 +977,11 @@ export function Timeline({
           onToggleSpeechBubbleCollapsed={onToggleSpeechBubbleCollapsed}
           bubblesHidden={bubblesHidden}
           linkMode={linkMode}
+          chartRetargetContext={chartRetargetContext}
+          canEditDocument={canEditDocument}
+          speechBubbleEditingId={speechBubbleEditingId}
+          onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
+          onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
         />
         <ChartLinkBubbles
           bubbles={bubbles}
@@ -934,6 +997,11 @@ export function Timeline({
           onToggleSpeechBubbleCollapsed={onToggleSpeechBubbleCollapsed}
           bubblesHidden={bubblesHidden}
           linkMode={linkMode}
+          chartRetargetContext={chartRetargetContext}
+          canEditDocument={canEditDocument}
+          speechBubbleEditingId={speechBubbleEditingId}
+          onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
+          onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
         />
         <TimelineBodyExplanationBalloons
           active={explanationActive}

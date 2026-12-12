@@ -9,6 +9,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ChartBarBubbles } from "./ChartBarBubbles";
 import { shouldCaptureNodeForMcp } from "../model/captureMainForMcp";
+import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
 import { categoryCollapseKey, computeVisibleRows } from "../model/rows";
 import { buildTimelineTaskAnchors } from "../model/timelineLiveAnchors";
 import { MCP_TOOL_SET_VIEW } from "../model/mcpToolNames";
@@ -242,6 +243,30 @@ function renderChart(
   } = {},
 ) {
   const rows = options.rows ?? [makeTaskRow(TASK_A, 0)];
+  const anchors = liveAnchors(rows);
+  const chartRetargetContext = buildChartBubbleRetargetContext({
+    bubbles,
+    rows,
+    scrollX: options.scrollX ?? 0,
+    scrollY: 0,
+    viewportWidth: 800,
+    viewportHeight: 400,
+    rowHeight: 32,
+    barHeight: 14,
+    hiddenIndexes: [],
+    stickyDraws: [],
+    scale: options.uiScale ?? 1,
+    liveAnchors: anchors,
+    linkPolylines: [],
+    milestones: [],
+    bandLayout: { blocks: [], centerYById: new Map(), rowIdByCenterY: new Map() },
+    bandVisible: false,
+    pxPerDay: 22,
+    dateToX: () => 0,
+    diamondSize: 12,
+    collapsedBubbleIds: options.collapsedBubbleIds ?? new Set(),
+    bubblesHidden: options.bubblesHidden ?? false,
+  });
   return render(
     <ChartBarBubbles
       bubbles={bubbles}
@@ -254,12 +279,16 @@ function renderChart(
       barHeight={14}
       sticky={{ draws: [], hiddenIndexes: [], clipTop: 0 }}
       uiScale={options.uiScale ?? 1}
-      liveAnchors={liveAnchors(rows)}
+      liveAnchors={anchors}
       selectedBubbleId={options.selected ? bubbles[0]?.id ?? null : null}
       onSelectedBubbleIdChange={() => {}}
       onBubbleContextMenu={() => {}}
       collapsedBubbleIds={options.collapsedBubbleIds}
       bubblesHidden={options.bubblesHidden}
+      chartRetargetContext={chartRetargetContext}
+      canEditDocument={options.selected === true}
+      speechBubbleEditingId={null}
+      onCommitSpeechBubbleRetarget={() => undefined}
     />,
   ).container;
 }
@@ -570,8 +599,18 @@ describe("ChartBarBubbles chrome", () => {
     const body = container.querySelector(".sidebar-bubble-body");
     expect(body).not.toBeNull();
     expect(shouldCaptureNodeForMcp(body)).toBe(true);
-    expect(
-      container.querySelector(".sidebar-bubble-retarget-handle"),
-    ).toBeNull();
+    const handle = container.querySelector(".sidebar-bubble-retarget-handle");
+    expect(handle).not.toBeNull();
+    expect(shouldCaptureNodeForMcp(handle)).toBe(false);
+  });
+
+  it("chartBarChrome_showsRetargetHandleWhenSelected", () => {
+    const container = renderChart([barBubble()], { selected: true });
+    const handle = container.querySelector(
+      ".sidebar-bubble-retarget-handle",
+    ) as HTMLElement;
+    expect(handle).not.toBeNull();
+    expect(Number.parseFloat(handle.style.width)).toBe(10);
+    expect(Number.parseFloat(handle.style.height)).toBe(10);
   });
 });
