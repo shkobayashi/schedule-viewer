@@ -87,7 +87,7 @@ export function ChartBubbleRetargetChrome({
   >([]);
 
   const paintList = paints;
-  const list = bubbles ?? [];
+  const list = useMemo(() => bubbles ?? [], [bubbles]);
 
   const selectedLayout =
     selectedBubbleId != null

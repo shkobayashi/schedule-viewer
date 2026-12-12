@@ -123,7 +123,12 @@ describe("chartBubbleRetarget", () => {
       liveAnchors,
       linkPolylines: polylines,
       milestones: [],
-      bandLayout: { blocks: [], centerYById: new Map(), rowIdByCenterY: new Map() },
+      bandLayout: {
+        blocks: [],
+        totalHeight: 0,
+        centerYById: new Map(),
+        displayLabels: new Map(),
+      },
       bandVisible: false,
       pxPerDay,
       dateToX,

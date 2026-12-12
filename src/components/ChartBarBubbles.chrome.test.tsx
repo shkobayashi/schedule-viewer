@@ -5,6 +5,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ChartBarBubbles } from "./ChartBarBubbles";
@@ -259,7 +260,12 @@ function renderChart(
     liveAnchors: anchors,
     linkPolylines: [],
     milestones: [],
-    bandLayout: { blocks: [], centerYById: new Map(), rowIdByCenterY: new Map() },
+    bandLayout: {
+      blocks: [],
+      totalHeight: 0,
+      centerYById: new Map(),
+      displayLabels: new Map(),
+    },
     bandVisible: false,
     pxPerDay: 22,
     dateToX: () => 0,
@@ -605,12 +611,49 @@ describe("ChartBarBubbles chrome", () => {
   });
 
   it("chartBarChrome_showsRetargetHandleWhenSelected", () => {
+    const unselected = renderChart([barBubble()]);
+    expect(
+      unselected.querySelectorAll(".sidebar-bubble-retarget-handle"),
+    ).toHaveLength(0);
+    cleanup();
     const container = renderChart([barBubble()], { selected: true });
+    expect(
+      container.querySelectorAll(".sidebar-bubble-retarget-handle"),
+    ).toHaveLength(1);
     const handle = container.querySelector(
       ".sidebar-bubble-retarget-handle",
     ) as HTMLElement;
-    expect(handle).not.toBeNull();
     expect(Number.parseFloat(handle.style.width)).toBe(10);
     expect(Number.parseFloat(handle.style.height)).toBe(10);
   });
+
+  it("chartBarChrome_deleteTaskRemovesBubbleUndoRestores", async () => {
+    const path = "/tmp/chart-bar-bubbles/delete-task-bar.json";
+    await mountApp(
+      { path, contents: scheduleJsonFilteredBarBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartBarBubblesVisible();
+    expect(appChartBarBubbleElements()).toHaveLength(1);
+    expect(document.body.textContent).toContain("バー吹き出し");
+    fireEvent.click(screen.getByText("設計"));
+    fireEvent.click(screen.getByRole("button", { name: "削除" }));
+    const dialog = await screen.findByRole("dialog", { name: "タスク削除" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "削除" }));
+    await waitFor(() => {
+      expect(
+        document.querySelectorAll("[data-chart-bar-bubble]"),
+      ).toHaveLength(0);
+    });
+    fireEvent.click(screen.getByRole("button", { name: "取り消し" }));
+    await waitFor(() => {
+      expect(
+        document.querySelectorAll("[data-chart-bar-bubble]"),
+      ).toHaveLength(1);
+      expect(document.body.textContent).toContain("バー吹き出し");
+    });
+  }, 20000);
 });
