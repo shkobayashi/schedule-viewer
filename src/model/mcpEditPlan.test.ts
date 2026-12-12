@@ -1876,6 +1876,45 @@ describe("edit_plan bubble ops", () => {
     expect(parsed.ok).toBe(false);
   });
 
+  it("parseMcpEditPlan_rejectsUnknownKind", () => {
+    for (const kind of ["milestone", "predecessor", "connection"] as const) {
+      const parsed = parseMcpEditPlanOps({
+        ops: [
+          {
+            type: "updateBubble",
+            bubbleId: BUBBLE_PARENT,
+            target: { kind, id: TASK_A },
+          },
+        ],
+      });
+      expect(parsed.ok).toBe(false);
+    }
+  });
+
+  it("parseMcpEditPlan_updateBubbleSetsBarAttach", () => {
+    const doc = docWithBubbleChain();
+    const bubbleId = doc.bubbles![0]!.id;
+    const parsed = parseMcpEditPlanOps({
+      ops: [
+        {
+          type: "updateBubble",
+          bubbleId,
+          target: { kind: "bar", id: TASK_A },
+          side: "bottom",
+          ratio: 0.25,
+        },
+      ],
+    });
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    const applied = applyMcpEditPlanOps(doc, parsed.ops, visibleRows);
+    expect(applied.ok).toBe(true);
+    if (!applied.ok) return;
+    const updated = applied.document.bubbles?.find((item) => item.id === bubbleId);
+    expect(updated?.target).toEqual({ kind: "bar", id: TASK_A });
+    expect(updated?.attach).toEqual({ side: "bottom", ratio: 0.25 });
+  });
+
   it("parseMcpEditPlan_updateBubblePreservesOmittedDxDyOnBubbleTarget", () => {
     const doc = docWithBubbleChain();
     const parsed = parseMcpEditPlanOps({

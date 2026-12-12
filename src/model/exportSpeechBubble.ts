@@ -1,4 +1,8 @@
 import {
+  chartBarBubbleLayoutEnvForExport,
+  layoutVisibleChartBarBubblePaints,
+} from "./chartBarBubbleLayout";
+import {
   layoutVisibleSidebarBubblePaints,
   sidebarBubbleDisplayBox,
   type SidebarBubbleLayoutEnv,
@@ -30,6 +34,10 @@ export type SpeechBubbleExportInput = {
   bubbles?: readonly SpeechBubble[];
   bubblesHidden?: boolean;
   collapsedBubbleIds?: ReadonlySet<ScheduleId>;
+  /** タスクバー吹き出しの書き出し位置（`ScheduleExportInput` と同じ）。 */
+  pxPerDay?: number;
+  barHeight?: number;
+  timelineStart?: Date;
 };
 
 export type ExportSpeechBubblePaint = SidebarBubblePaintLayout & {
@@ -90,6 +98,25 @@ export function collectExportSpeechBubbleLayouts(
 
   const env = exportBubbleLayoutEnv(input, labelWidth);
   const paintMap = layoutVisibleSidebarBubblePaints(bubbles, env);
+  if (
+    input.pxPerDay != null &&
+    input.barHeight != null &&
+    input.timelineStart != null
+  ) {
+    const chartEnv = chartBarBubbleLayoutEnvForExport({
+      ...input,
+      pxPerDay: input.pxPerDay,
+      barHeight: input.barHeight,
+      timelineStart: input.timelineStart,
+      labelWidth,
+    });
+    for (const [id, paint] of layoutVisibleChartBarBubblePaints(
+      bubbles,
+      chartEnv,
+    )) {
+      paintMap.set(id, paint);
+    }
+  }
   const visibleIds = new Set(paintMap.keys());
   const order = visibleSpeechBubbleOrder(bubbles, visibleIds, env.rows);
   if (order.length === 0) return [];

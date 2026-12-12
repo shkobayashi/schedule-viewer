@@ -1262,6 +1262,35 @@ describe("current_schedule JSON shape", () => {
     expect(json).not.toHaveProperty("fields");
   });
 
+  it("current_schedule_writesBarAttach", () => {
+    const json = JSON.parse(
+      documentToJsonString({
+        schemaVersion: SCHEDULE_SCHEMA_VERSION,
+        title: "t",
+        milestoneGroups: [],
+        milestones: [],
+        categories: [],
+        bubbles: [
+          {
+            id: "b1000001-0000-4000-8000-000000000002",
+            target: { kind: "bar", id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+            attach: { side: "right" as const, ratio: 0.5 },
+            dx: 5,
+            dy: -6,
+            width: 88,
+            text: "棒メモ",
+          },
+        ],
+      }),
+    );
+    expect(json.bubbles[0].target).toEqual({
+      kind: "bar",
+      id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    });
+    expect(json.bubbles[0].attach).toEqual({ side: "right", ratio: 0.5 });
+    expect(json.bubbles[0]).not.toHaveProperty("anchor");
+  });
+
   it("current_schedule_writesAttachOmitsAnchor", () => {
     const json = JSON.parse(
       documentToJsonString({
@@ -2557,6 +2586,32 @@ describe("buildSelectedBubblesPayload", () => {
       visibleRows: [],
     });
     expect(goneRow.bubbles).toEqual([]);
+  });
+
+  it("selectedBubbles_reportsBarTarget", () => {
+    const BAR_BUBBLE = "c3000001-0000-4000-8000-000000000001";
+    const bubbles: SpeechBubble[] = [
+      {
+        id: BAR_BUBBLE,
+        target: { kind: "bar", id: TASK },
+        attach: { side: "right" as const, ratio: 0.5 },
+        dx: 8,
+        dy: -12,
+        width: 100,
+        text: "棒選択",
+      },
+    ];
+    const payload = buildSelectedBubblesPayload({
+      categories,
+      bubbles,
+      selectedBubbleIds: [BAR_BUBBLE],
+      visibleRows: [taskVisibleRow],
+    });
+    expect(payload.bubbles[0]?.target).toEqual({
+      kind: "bar",
+      id: TASK,
+      name: taskVisibleRow.task.name,
+    });
   });
 
   it("selectedBubbles_childBubbleTargetReportsBubbleKind", () => {

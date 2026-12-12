@@ -11,8 +11,12 @@ import {
 } from "./bubbleLayout";
 import type { StickyDraw } from "./stickyRows";
 import { speechBubblesById } from "./bubbleGraph";
-import type { TimelineLiveAnchor } from "./timelineLiveAnchors";
+import {
+  buildTimelineTaskAnchors,
+  type TimelineLiveAnchor,
+} from "./timelineLiveAnchors";
 import { taskBarRectInBody } from "./taskBarLayout";
+import { daysBetween } from "./dates";
 import type { BubbleAttach, ScheduleId, SpeechBubble, VisibleRow } from "./types";
 
 export type ChartBarBubbleLayoutEnv = {
@@ -205,6 +209,53 @@ export function layoutVisibleChartBarBubblePaints(
     }
   }
   return paints;
+}
+
+/** 書き出し用。横スクロールなしのチャート座標。 */
+export function chartBarBubbleLayoutEnvForExport(input: {
+  visibleRows: VisibleRow[];
+  headerHeight: number;
+  milestoneBandHeight: number;
+  rowHeight: number;
+  barHeight: number;
+  pxPerDay: number;
+  timelineStart: Date;
+  labelWidth: number;
+  collapsedBubbleIds?: ReadonlySet<ScheduleId>;
+  bubblesHidden?: boolean;
+  measuredHeightFor?: (bubble: SpeechBubble) => number;
+}): ChartBarBubbleLayoutEnv {
+  const bodyTop = input.headerHeight + input.milestoneBandHeight;
+  const rows = input.visibleRows.map((row) => ({
+    ...row,
+    y: bodyTop + row.y,
+  }));
+  const dateToX = (d: Date) =>
+    daysBetween(input.timelineStart, d) * input.pxPerDay;
+  const liveAnchors = buildTimelineTaskAnchors({
+    visibleRows: rows,
+    scrollY: 0,
+    rowHeight: input.rowHeight,
+    barHeight: input.barHeight,
+    pxPerDay: input.pxPerDay,
+    dateToX,
+  });
+  return chartBarBubbleLayoutEnvFromTimeline({
+    rows,
+    scrollX: 0,
+    scrollY: 0,
+    viewportWidth: 10_000_000,
+    viewportHeight: 10_000_000,
+    rowHeight: input.rowHeight,
+    barHeight: input.barHeight,
+    hiddenIndexes: [],
+    stickyDraws: [],
+    scale: 1,
+    liveAnchors,
+    collapsedBubbleIds: input.collapsedBubbleIds,
+    bubblesHidden: input.bubblesHidden,
+    measuredHeightFor: input.measuredHeightFor,
+  });
 }
 
 export function chartBarBubbleLayoutEnvFromTimeline(input: {
