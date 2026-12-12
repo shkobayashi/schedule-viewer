@@ -1405,7 +1405,7 @@ export function buildSelectedBubblesPayload(input: {
     schemaVersion: SCHEDULE_SCHEMA_VERSION,
     title: "",
     milestoneGroups: [],
-    milestones: input.chartMilestoneVisibility?.milestones ?? [],
+    milestones: [...(input.chartMilestoneVisibility?.milestones ?? [])],
     categories: input.categories,
     outline: input.outline,
     bubbles: input.bubbles?.length ? [...input.bubbles] : undefined,

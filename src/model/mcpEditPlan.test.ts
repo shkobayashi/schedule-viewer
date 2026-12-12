@@ -1269,7 +1269,7 @@ describe("edit_plan bubble ops", () => {
           target: { kind: "task", id: TASK_A },
           text: "x",
         },
-        message: "target.kind は row、bar、または bubble です。",
+        message: "target.kind は row、bar、milestone、または bubble です。",
       },
       {
         op: {
@@ -1899,7 +1899,7 @@ describe("edit_plan bubble ops", () => {
   });
 
   it("parseMcpEditPlan_rejectsUnknownKind", () => {
-    for (const kind of ["milestone", "predecessor", "connection"] as const) {
+    for (const kind of ["predecessor", "connection"] as const) {
       const parsed = parseMcpEditPlanOps({
         ops: [
           {

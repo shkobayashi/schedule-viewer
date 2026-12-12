@@ -25,7 +25,12 @@ import type {
   ExcelExportSpeechBubbleShape,
 } from "./excelExportTypes";
 import { paletteFor, type ResolvedColorScheme } from "./palette";
-import type { ScheduleId, SpeechBubble, VisibleRow } from "./types";
+import type {
+  Milestone,
+  ScheduleId,
+  SpeechBubble,
+  VisibleRow,
+} from "./types";
 
 /** `ScheduleExportInput` のうち吹き出し描画に使う欄（exportHtml への依存を避ける）。 */
 export type SpeechBubbleExportInput = {
@@ -43,6 +48,7 @@ export type SpeechBubbleExportInput = {
   barHeight?: number;
   timelineStart?: Date;
   milestoneBandLayout?: import("./milestones").MilestoneBandLayout;
+  milestones?: readonly Milestone[];
   milestoneDiamondSize?: number;
 };
 
@@ -125,7 +131,7 @@ export function collectExportSpeechBubbleLayouts(
     if (
       input.milestoneBandLayout != null &&
       input.milestoneDiamondSize != null &&
-      input.milestones.length > 0 &&
+      (input.milestones?.length ?? 0) > 0 &&
       input.milestoneBandHeight > 0
     ) {
       const milestoneEnv = chartMilestoneBubbleLayoutEnvForExport({
@@ -133,7 +139,7 @@ export function collectExportSpeechBubbleLayouts(
         headerHeight: input.headerHeight,
         milestoneBandHeight: input.milestoneBandHeight,
         milestoneBandLayout: input.milestoneBandLayout,
-        milestones: input.milestones,
+        milestones: input.milestones ?? [],
         pxPerDay: input.pxPerDay,
         timelineStart: input.timelineStart,
         diamondSize: input.milestoneDiamondSize,
@@ -158,7 +164,6 @@ export function collectExportSpeechBubbleLayouts(
           box: {
             ...paint.box,
             top: paint.box.top + input.headerHeight,
-            bottom: paint.box.bottom + input.headerHeight,
           },
         };
         paintMap.set(id, shifted);

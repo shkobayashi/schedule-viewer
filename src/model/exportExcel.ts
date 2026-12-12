@@ -583,7 +583,11 @@ export function buildExcelExportPayload(
   const labelWidth = exportLabelWidthForBubbles(input);
   const { speechBubbleShapes, speechBubbleLeaders } =
     buildExcelSpeechBubbleExportParts(
-      input,
+      {
+        ...input,
+        milestones:
+          input.milestones.length > 0 ? input.milestones : input.exportMilestones,
+      },
       labelWidth,
       leftColCount,
       rowToBodyRow,

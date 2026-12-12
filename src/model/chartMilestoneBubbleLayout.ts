@@ -11,7 +11,6 @@ import type { MilestoneBandLayout } from "./milestones";
 import { daysBetween } from "./dates";
 import { milestoneDiamondRectInBand } from "./taskBarLayout";
 import type {
-  BubbleAttach,
   Milestone,
   ScheduleId,
   SpeechBubble,

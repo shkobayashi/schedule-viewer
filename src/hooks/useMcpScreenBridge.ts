@@ -68,11 +68,16 @@ import {
   mcpSelectedTasksPayloadInputFromSnap,
   mcpSelectedBubblesPayloadInputFromSnap,
   type McpScreenBridgeFilteredTasksSnap,
+  type McpScreenBridgeSelectedBubblesSnap,
   type McpScreenRequest,
 } from "../model/mcpScreenBridgeSnap";
 import { recordMcpOpenNewWindowDiagnostic } from "../model/mcpOpenNewWindowDiagnostic";
 
-export type UseMcpScreenBridgeInput = McpScreenBridgeFilteredTasksSnap & {
+export type UseMcpScreenBridgeInput = McpScreenBridgeFilteredTasksSnap &
+  Pick<
+    McpScreenBridgeSelectedBubblesSnap,
+    "milestoneBandLayout" | "bandMilestones" | "milestoneDiamondSize"
+  > & {
     selectedTaskId: ScheduleId | null;
     selectedTaskIds: readonly ScheduleId[];
     selectedBubbleIds: readonly ScheduleId[];

@@ -2600,7 +2600,7 @@ describe("buildSelectedBubblesPayload", () => {
         {
           id: MS,
           name: "星",
-          date: "2026-04-01",
+          date: "2026-01-07",
           confidence: "committed",
           groupId: MS_GROUP,
         },
@@ -2627,7 +2627,7 @@ describe("buildSelectedBubblesPayload", () => {
           {
             id: MS,
             name: "星",
-            date: "2026-04-01",
+            date: "2026-01-07",
             confidence: "committed",
             groupId: MS_GROUP,
           },
@@ -2636,7 +2636,7 @@ describe("buildSelectedBubblesPayload", () => {
         scrollX: 0,
         viewportWidth: 800,
         pxPerDay: 22,
-        viewStart: parseDate("2026-01-01"),
+        viewStart: parseDate("2026-01-06"),
         effectiveUiScale: 1,
         milestoneDiamondSize: 11,
         bubblesHidden: false,

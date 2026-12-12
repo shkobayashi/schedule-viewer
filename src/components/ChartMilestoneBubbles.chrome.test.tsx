@@ -1,23 +1,15 @@
 // @vitest-environment jsdom
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ChartMilestoneBubbles } from "./ChartMilestoneBubbles";
 import { shouldCaptureNodeForMcp } from "../model/captureMainForMcp";
 import { categoryCollapseKey, computeVisibleRows } from "../model/rows";
 import { layoutMilestoneBand } from "../model/milestones";
 import { MCP_TOOL_SET_VIEW } from "../model/mcpToolNames";
-import { SCHEDULE_SCHEMA_VERSION } from "../model/types";
 import type {
   Category,
   Milestone,
   MilestoneGroup,
-  ScheduleDocument,
   SpeechBubble,
 } from "../model/types";
 import {
@@ -43,6 +35,7 @@ import {
   type McpScreenBridgeHarness,
 } from "../test/chartMilestoneBubblesAppHarness";
 import { seedRegressionCatalogs } from "../test/scheduleFileFlowTestEnv";
+import { readRegressionText } from "../test/searchErrorKeysFixtures";
 import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
 import type { McpScreenRequest } from "../model/mcpScreenBridgeSnap";
 
@@ -131,6 +124,15 @@ function appMilestoneBubbleElements(): NodeListOf<Element> {
     return document.querySelectorAll("[data-chart-milestone-bubble='__none__']");
   }
   return app.querySelectorAll("[data-chart-milestone-bubble]");
+}
+
+async function ensureAppChartMilestoneBubblesVisible() {
+  fireEvent.click(screen.getByRole("button", { name: "今日" }));
+  await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, { scrollX: 0, scrollY: 0 });
+  await waitFor(
+    () => expect(appMilestoneBubbleElements().length).toBeGreaterThan(0),
+    { timeout: 8000 },
+  );
 }
 
 function renderMilestoneChart(
@@ -233,7 +235,7 @@ describe("ChartMilestoneBubbles chrome", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(2026, 3, 15, 12, 0, 0));
     localStorage.clear();
-    seedRegressionCatalogs();
+    seedRegressionCatalogs(readRegressionText);
     installChartMilestoneChromePrereqs();
     installMatchMedia();
     invoke.mockReset();
@@ -264,7 +266,7 @@ describe("ChartMilestoneBubbles chrome", () => {
     await mountApp({ path, contents: scheduleJsonMilestoneBubble() }, invoke);
     await waitForMcpScreenBridgeReady(invoke, mcpBridge);
     await dismissFirstRunIfPresent();
-    await waitFor(() => expect(appMilestoneBubbleElements().length).toBeGreaterThan(0));
+    await ensureAppChartMilestoneBubblesVisible();
     await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, {
       hiddenMilestoneIds: [MS_ID],
     });
@@ -329,6 +331,7 @@ describe("ChartMilestoneBubbles chrome", () => {
     await waitForMcpScreenBridgeReady(invoke, mcpBridge);
     await dismissFirstRunIfPresent();
     await expandSidebarUntilTask("設計");
+    await ensureAppChartMilestoneBubblesVisible();
     await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, {
       collapsedCategoryIds: [CHART_MS_CAT],
     });
@@ -362,6 +365,8 @@ describe("ChartMilestoneBubbles chrome", () => {
     await mountApp({ path, contents: scheduleJsonMilestoneBubbleChain() }, invoke);
     await waitForMcpScreenBridgeReady(invoke, mcpBridge);
     await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartMilestoneBubblesVisible();
     await waitFor(() => expect(appMilestoneBubbleElements().length).toBe(2));
     expect(document.body.textContent).toContain("子マイルストン");
     await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, {
