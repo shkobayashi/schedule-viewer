@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useLayoutEffect,
   useMemo,
   useState,
   type MutableRefObject,
@@ -60,6 +61,7 @@ import {
   MilestoneHoverOverlay,
 } from "./MilestoneHoverOverlay";
 import { ChartBarBubbles } from "./ChartBarBubbles";
+import { ChartLinkBubbles } from "./ChartLinkBubbles";
 import { ChartMilestoneBubbles } from "./ChartMilestoneBubbles";
 import { SidebarBubbles } from "./SidebarBubbles";
 import type { SpeechBubble } from "../model/types";
@@ -187,6 +189,9 @@ type TimelineProps = {
   bubbleMeasuredHeightsRef?: MutableRefObject<
     ReadonlyMap<ScheduleId, number>
   >;
+  linkPolylinesRef?: MutableRefObject<
+    readonly import("../model/timelineLinkPolylines").TimelineLinkPolyline[]
+  >;
   collapsedBubbleIds?: ReadonlySet<ScheduleId>;
   onToggleSpeechBubbleCollapsed?: (bubbleId: ScheduleId) => void;
   bubblesHidden?: boolean;
@@ -278,6 +283,7 @@ export function Timeline({
   speechBubbleDiscardInProgressRef,
   skipBubbleAutoSelectIdsRef,
   bubbleMeasuredHeightsRef,
+  linkPolylinesRef,
   collapsedBubbleIds = new Set(),
   onToggleSpeechBubbleCollapsed,
   bubblesHidden = false,
@@ -639,6 +645,12 @@ export function Timeline({
     ],
   );
 
+  useLayoutEffect(() => {
+    if (linkPolylinesRef) {
+      linkPolylinesRef.current = linkPolylines;
+    }
+  }, [linkPolylines, linkPolylinesRef]);
+
   const bandMilestones = useMemo(
     () => milestoneBandLayout.blocks.flatMap((block) => block.milestones),
     [milestoneBandLayout],
@@ -900,6 +912,21 @@ export function Timeline({
           sticky={sticky}
           uiScale={uiScale}
           liveAnchors={liveAnchors}
+          selectedBubbleId={selectedBubbleId}
+          onSelectedBubbleIdChange={onSelectedBubbleIdChange}
+          onBubbleContextMenu={onSpeechBubbleContextMenu}
+          collapsedBubbleIds={collapsedBubbleIds}
+          onToggleSpeechBubbleCollapsed={onToggleSpeechBubbleCollapsed}
+          bubblesHidden={bubblesHidden}
+          linkMode={linkMode}
+        />
+        <ChartLinkBubbles
+          bubbles={bubbles}
+          linkPolylines={linkPolylines}
+          scrollX={scrollX}
+          viewportWidth={width}
+          viewportHeight={bodyHeight}
+          uiScale={uiScale ?? 1}
           selectedBubbleId={selectedBubbleId}
           onSelectedBubbleIdChange={onSelectedBubbleIdChange}
           onBubbleContextMenu={onSpeechBubbleContextMenu}

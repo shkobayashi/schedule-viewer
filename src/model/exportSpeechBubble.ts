@@ -7,6 +7,12 @@ import {
   layoutVisibleChartMilestoneBubblePaints,
 } from "./chartMilestoneBubbleLayout";
 import {
+  buildExportLinkPolylines,
+  chartLinkBubbleLayoutEnvForExport,
+  chartLinkSpeechBubbles,
+  layoutVisibleChartLinkBubblePaints,
+} from "./chartLinkBubbleLayout";
+import {
   layoutVisibleSidebarBubblePaints,
   sidebarBubbleDisplayBox,
   type SidebarBubbleLayoutEnv,
@@ -25,10 +31,12 @@ import type {
   ExcelExportSpeechBubbleShape,
 } from "./excelExportTypes";
 import { paletteFor, type ResolvedColorScheme } from "./palette";
+import type { DependencyLink } from "./dependencies";
 import type {
   Milestone,
   ScheduleId,
   SpeechBubble,
+  TaskConnection,
   VisibleRow,
 } from "./types";
 
@@ -50,6 +58,8 @@ export type SpeechBubbleExportInput = {
   milestoneBandLayout?: import("./milestones").MilestoneBandLayout;
   milestones?: readonly Milestone[];
   milestoneDiamondSize?: number;
+  links?: readonly DependencyLink[];
+  connections?: readonly TaskConnection[];
 };
 
 export type ExportSpeechBubblePaint = SidebarBubblePaintLayout & {
@@ -150,6 +160,46 @@ export function collectExportSpeechBubbleLayouts(
       for (const [id, paint] of layoutVisibleChartMilestoneBubblePaints(
         bubbles,
         milestoneEnv,
+      )) {
+        const shifted: typeof paint = {
+          ...paint,
+          anchorPoint: {
+            x: paint.anchorPoint.x,
+            y: paint.anchorPoint.y + input.headerHeight,
+          },
+          tailEnd: {
+            x: paint.tailEnd.x,
+            y: paint.tailEnd.y + input.headerHeight,
+          },
+          box: {
+            ...paint.box,
+            top: paint.box.top + input.headerHeight,
+          },
+        };
+        paintMap.set(id, shifted);
+      }
+    }
+    if (input.links != null && input.links.length > 0) {
+      const linkPolylines = buildExportLinkPolylines({
+        visibleRows: input.visibleRows,
+        headerHeight: input.headerHeight,
+        milestoneBandHeight: input.milestoneBandHeight,
+        rowHeight: input.rowHeight,
+        barHeight: input.barHeight,
+        pxPerDay: input.pxPerDay,
+        timelineStart: input.timelineStart,
+        links: input.links,
+        connections: input.connections,
+      });
+      const linkEnv = chartLinkBubbleLayoutEnvForExport({
+        linkPolylines,
+        collapsedBubbleIds: input.collapsedBubbleIds,
+        bubblesHidden: input.bubblesHidden,
+        measuredHeightFor: estimateExportBubbleHeight,
+      });
+      for (const [id, paint] of layoutVisibleChartLinkBubblePaints(
+        chartLinkSpeechBubbles(bubbles),
+        linkEnv,
       )) {
         const shifted: typeof paint = {
           ...paint,

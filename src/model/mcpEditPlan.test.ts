@@ -1872,45 +1872,87 @@ describe("edit_plan bubble ops", () => {
     expect(added?.target).toEqual({ kind: "milestone", id: MS });
   });
 
-  it("parseMcpEditPlan_addBubbleRejectsPredecessorTarget", () => {
+  it("parseMcpEditPlan_addBubbleAcceptsPredecessorTarget", () => {
+    const pred = tryMcpSetPredecessors(docWithBubbleChain(), TASK_B, [TASK_A]);
+    expect(pred.ok).toBe(true);
+    if (!pred.ok) return;
+    const linkId = `${TASK_A}:${TASK_B}`;
     const parsed = parseMcpEditPlanOps({
       ops: [
         {
           type: "addBubble",
-          target: { kind: "predecessor", id: TASK_A },
-          text: "x",
+          target: { kind: "predecessor", id: linkId },
+          text: "前後線",
         },
       ],
     });
-    expect(parsed.ok).toBe(false);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    const applied = applyMcpEditPlanOps(pred.document, parsed.ops, visibleRows);
+    expect(applied.ok).toBe(true);
+    if (!applied.ok) return;
+    const added = applied.document.bubbles?.find((item) => item.text === "前後線");
+    expect(added?.target).toEqual({ kind: "predecessor", id: linkId });
   });
 
-  it("parseMcpEditPlan_addBubbleRejectsConnectionTarget", () => {
+  it("parseMcpEditPlan_addBubbleRejectsMissingPredecessorLink", () => {
+    const doc = docWithBubbleChain();
     const parsed = parseMcpEditPlanOps({
       ops: [
         {
           type: "addBubble",
-          target: { kind: "connection", id: TASK_A },
+          target: { kind: "predecessor", id: `${TASK_A}:${TASK_B}` },
           text: "x",
         },
       ],
     });
-    expect(parsed.ok).toBe(false);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    const applied = applyMcpEditPlanOps(doc, parsed.ops, visibleRows);
+    expect(applied.ok).toBe(false);
   });
 
-  it("parseMcpEditPlan_rejectsUnknownKind", () => {
-    for (const kind of ["predecessor", "connection"] as const) {
-      const parsed = parseMcpEditPlanOps({
-        ops: [
-          {
-            type: "updateBubble",
-            bubbleId: BUBBLE_PARENT,
-            target: { kind, id: TASK_A },
-          },
-        ],
-      });
-      expect(parsed.ok).toBe(false);
-    }
+  it("parseMcpEditPlan_updateBubbleSetsPredecessorAttach", () => {
+    const pred = tryMcpSetPredecessors(docWithBubbleChain(), TASK_B, [TASK_A]);
+    expect(pred.ok).toBe(true);
+    if (!pred.ok) return;
+    const linkId = `${TASK_A}:${TASK_B}`;
+    const addParsed = parseMcpEditPlanOps({
+      ops: [
+        {
+          type: "addBubble",
+          target: { kind: "predecessor", id: linkId },
+          text: "t",
+        },
+      ],
+    });
+    expect(addParsed.ok).toBe(true);
+    if (!addParsed.ok) return;
+    const added = applyMcpEditPlanOps(pred.document, addParsed.ops, visibleRows);
+    expect(added.ok).toBe(true);
+    if (!added.ok) return;
+    const bubbleId = added.document.bubbles?.find(
+      (item) => item.target.kind === "predecessor",
+    )?.id;
+    expect(bubbleId).toBeDefined();
+    const parsed = parseMcpEditPlanOps({
+      ops: [
+        {
+          type: "updateBubble",
+          bubbleId: bubbleId!,
+          target: { kind: "predecessor", id: linkId },
+          side: "bottom",
+          ratio: 0.25,
+        },
+      ],
+    });
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    const updated = applyMcpEditPlanOps(added.document, parsed.ops, visibleRows);
+    expect(updated.ok).toBe(true);
+    if (!updated.ok) return;
+    const bubble = updated.document.bubbles?.find((item) => item.id === bubbleId);
+    expect(bubble?.attach).toEqual({ side: "bottom", ratio: 0.25 });
   });
 
   it("parseMcpEditPlan_updateBubbleSetsMilestoneAttach", () => {

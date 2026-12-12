@@ -1,3 +1,8 @@
+import {
+  connectionLinkExistsInDocument,
+  parseBubbleLinkTargetId,
+  predecessorLinkExistsInDocument,
+} from "./bubbleLinkTarget";
 import { visibleRowId } from "./bubbleLayout";
 import {
   collectDescendantBubbleIds,
@@ -286,6 +291,36 @@ export function validateBubbles(doc: ScheduleDocument): ValidationIssue[] {
         issues.push({
           path: `${base}/target/id`,
           message: "存在しないマイルストン ID です",
+        });
+      }
+    } else if (bubble.target.kind === "predecessor") {
+      const parsed = parseBubbleLinkTargetId(bubble.target.id);
+      if (parsed == null) {
+        issues.push({
+          path: `${base}/target/id`,
+          message: "前後関係線の target id の形式が不正です",
+        });
+      } else if (
+        !predecessorLinkExistsInDocument(doc, parsed.fromId, parsed.toId)
+      ) {
+        issues.push({
+          path: `${base}/target/id`,
+          message: "存在しない前後関係線です",
+        });
+      }
+    } else if (bubble.target.kind === "connection") {
+      const parsed = parseBubbleLinkTargetId(bubble.target.id);
+      if (parsed == null) {
+        issues.push({
+          path: `${base}/target/id`,
+          message: "繋がり線の target id の形式が不正です",
+        });
+      } else if (
+        !connectionLinkExistsInDocument(doc, parsed.fromId, parsed.toId)
+      ) {
+        issues.push({
+          path: `${base}/target/id`,
+          message: "存在しない繋がり線です",
         });
       }
     } else if (bubble.target.kind !== "row") {
@@ -721,7 +756,12 @@ export function visibleSpeechBubbleOrder(
   }
   for (const bubble of bubbles) {
     if (!visibleIds.has(bubble.id)) continue;
-    if (bubble.target.kind !== "bar" && bubble.target.kind !== "milestone") {
+    if (
+      bubble.target.kind !== "bar" &&
+      bubble.target.kind !== "milestone" &&
+      bubble.target.kind !== "predecessor" &&
+      bubble.target.kind !== "connection"
+    ) {
       continue;
     }
     if (order.includes(bubble.id)) continue;

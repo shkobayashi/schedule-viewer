@@ -74,7 +74,14 @@ import {
   chartMilestoneSpeechBubbles,
   layoutVisibleChartMilestoneBubblePaints,
 } from "./chartMilestoneBubbleLayout";
+import {
+  chartLinkBubbleLayoutEnvFromTimeline,
+  chartLinkSpeechBubbles,
+  layoutVisibleChartLinkBubblePaints,
+} from "./chartLinkBubbleLayout";
+import { parseBubbleLinkTargetId } from "./bubbleLinkTarget";
 import type { MilestoneBandLayout } from "./milestones";
+import type { TimelineLinkPolyline } from "./timelineLinkPolylines";
 import { buildTimelineTaskAnchors } from "./timelineLiveAnchors";
 import { daysBetween } from "./dates";
 import type { StickyDraw } from "./stickyRows";
@@ -1228,6 +1235,16 @@ export type SelectedBubbleMcpEntry = {
         name: string;
       }
     | {
+        kind: "predecessor";
+        id: ScheduleId;
+        name: string;
+      }
+    | {
+        kind: "connection";
+        id: ScheduleId;
+        name: string;
+      }
+    | {
         kind: "bubble";
         id: ScheduleId;
       };
@@ -1247,6 +1264,17 @@ export type ChartMilestoneBubbleVisibilityInput = {
   viewStart: Date;
   effectiveUiScale: number;
   milestoneDiamondSize: number;
+  bubblesHidden?: boolean;
+  collapsedBubbleIds?: ReadonlySet<ScheduleId>;
+  bubbleMeasuredHeights?: ReadonlyMap<ScheduleId, number>;
+};
+
+export type ChartLinkBubbleVisibilityInput = {
+  linkPolylines: readonly TimelineLinkPolyline[];
+  scrollX: number;
+  viewportWidth: number;
+  viewportHeight: number;
+  effectiveUiScale: number;
   bubblesHidden?: boolean;
   collapsedBubbleIds?: ReadonlySet<ScheduleId>;
   bubbleMeasuredHeights?: ReadonlyMap<ScheduleId, number>;
@@ -1305,6 +1333,63 @@ function chartBarBubbleLayoutEnvForVisibility(
         input.effectiveUiScale,
       ),
   });
+}
+
+function linkBubbleTargetDisplayName(
+  doc: ScheduleDocument,
+  target: SpeechBubble["target"],
+): string | null {
+  if (target.kind !== "predecessor" && target.kind !== "connection") {
+    return null;
+  }
+  const parsed = parseBubbleLinkTargetId(target.id);
+  if (parsed == null) return null;
+  const fromTask = findTaskInDocument(
+    doc.categories,
+    doc.outline,
+    parsed.fromId,
+  );
+  const toTask = findTaskInDocument(
+    doc.categories,
+    doc.outline,
+    parsed.toId,
+  );
+  if (fromTask == null || toTask == null) return null;
+  if (target.kind === "predecessor") {
+    return `${fromTask.name} → ${toTask.name}`;
+  }
+  return fromTask.name < toTask.name
+    ? `${fromTask.name} — ${toTask.name}`
+    : `${toTask.name} — ${fromTask.name}`;
+}
+
+function chartLinkBubbleVisibleOnScreen(
+  bubbleId: ScheduleId,
+  bubbles: readonly SpeechBubble[] | undefined,
+  chartLinkVisibility: ChartLinkBubbleVisibilityInput | undefined,
+): boolean {
+  if (chartLinkVisibility == null || bubbles == null) return false;
+  const env = chartLinkBubbleLayoutEnvFromTimeline({
+    linkPolylines: chartLinkVisibility.linkPolylines,
+    scrollX: chartLinkVisibility.scrollX,
+    viewportWidth: chartLinkVisibility.viewportWidth,
+    viewportHeight: chartLinkVisibility.viewportHeight,
+    scale: chartLinkVisibility.effectiveUiScale,
+    collapsedBubbleIds: chartLinkVisibility.collapsedBubbleIds,
+    bubblesHidden: chartLinkVisibility.bubblesHidden,
+    measuredHeightFor: (bubble) =>
+      chartLinkVisibility.bubbleMeasuredHeights?.get(bubble.id) ??
+      estimateSidebarBubbleMeasuredHeight(
+        bubble.text,
+        bubble.width,
+        chartLinkVisibility.effectiveUiScale,
+      ),
+  });
+  const paints = layoutVisibleChartLinkBubblePaints(
+    chartLinkSpeechBubbles(bubbles),
+    env,
+  );
+  return paints.has(bubbleId);
 }
 
 function chartBarBubbleVisibleOnScreen(
@@ -1369,6 +1454,7 @@ function selectedBubbleVisibleOnScreen(
   collapsedBubbleIds: ReadonlySet<ScheduleId> | undefined,
   chartBarVisibility: ChartBarBubbleVisibilityInput | undefined,
   chartMilestoneVisibility?: ChartMilestoneBubbleVisibilityInput,
+  chartLinkVisibility?: ChartLinkBubbleVisibilityInput,
 ): boolean {
   const bubble = bubbles?.find((item) => item.id === bubbleId);
   if (bubble?.target.kind === "bar") {
@@ -1383,6 +1469,13 @@ function selectedBubbleVisibleOnScreen(
       bubbleId,
       bubbles,
       chartMilestoneVisibility,
+    );
+  }
+  if (bubble?.target.kind === "predecessor" || bubble?.target.kind === "connection") {
+    return chartLinkBubbleVisibleOnScreen(
+      bubbleId,
+      bubbles,
+      chartLinkVisibility,
     );
   }
   const env = sidebarBubbleLayoutEnvForVisibleRows(visibleRows, {
@@ -1400,6 +1493,7 @@ export function buildSelectedBubblesPayload(input: {
   collapsedBubbleIds?: ReadonlySet<ScheduleId>;
   chartBarVisibility?: ChartBarBubbleVisibilityInput;
   chartMilestoneVisibility?: ChartMilestoneBubbleVisibilityInput;
+  chartLinkVisibility?: ChartLinkBubbleVisibilityInput;
 }): SelectedBubblesMcpPayload {
   const doc: ScheduleDocument = {
     schemaVersion: SCHEDULE_SCHEMA_VERSION,
@@ -1425,6 +1519,7 @@ export function buildSelectedBubblesPayload(input: {
       input.collapsedBubbleIds,
       input.chartBarVisibility,
       input.chartMilestoneVisibility,
+      input.chartLinkVisibility,
     );
     if (bubble.target.kind === "bar") {
       const task = findTaskInDocument(
@@ -1469,6 +1564,26 @@ export function buildSelectedBubblesPayload(input: {
         collapsed: input.collapsedBubbleIds?.has(bubble.id) ?? false,
         visible,
         target: { kind: "milestone", id: bubble.target.id, name: milestone.name },
+      });
+      continue;
+    }
+    if (bubble.target.kind === "predecessor" || bubble.target.kind === "connection") {
+      const name = linkBubbleTargetDisplayName(doc, bubble.target);
+      if (name == null) continue;
+      out.push({
+        id: bubble.id,
+        text: bubble.text,
+        attach: { side: bubble.attach.side, ratio: bubble.attach.ratio },
+        dx: bubble.dx,
+        dy: bubble.dy,
+        width: bubble.width,
+        ...(bubble.fill !== undefined ? { fill: bubble.fill } : {}),
+        ...(bubble.textColor !== undefined ? { textColor: bubble.textColor } : {}),
+        ...(bubble.bold === true ? { bold: true as const } : {}),
+        ...(bubble.fontSize !== undefined ? { fontSize: bubble.fontSize } : {}),
+        collapsed: input.collapsedBubbleIds?.has(bubble.id) ?? false,
+        visible,
+        target: { kind: bubble.target.kind, id: bubble.target.id, name },
       });
       continue;
     }

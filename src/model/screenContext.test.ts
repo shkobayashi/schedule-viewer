@@ -22,6 +22,7 @@ import {
   buildSelectedTasksPayload,
   buildSelectedBubblesPayload,
   type ChartBarBubbleVisibilityInput,
+  type ChartLinkBubbleVisibilityInput,
   type ChartMilestoneBubbleVisibilityInput,
   mcpMembersForReadTools,
   mcpPayloadToToolBody,
@@ -2653,6 +2654,77 @@ describe("buildSelectedBubblesPayload", () => {
       kind: "milestone",
       id: MS,
       name: "星",
+    });
+    expect(payload.bubbles[0]?.visible).toBe(true);
+  });
+
+  it("selectedBubbles_reportsPredecessorTarget", () => {
+    const FROM = TASK;
+    const TO = "e1000001-0000-4000-8000-000000000099";
+    const secondTask = {
+      ...baseTask,
+      id: TO,
+      name: "後続",
+      predecessors: [FROM],
+      start: "2026-01-05",
+      end: "2026-01-06",
+    };
+    const categoriesWithLink = [
+      {
+        id: CATEGORY,
+        name: "要件",
+        groups: [
+          {
+            id: GROUP,
+            name: "詳細",
+            tasks: [baseTask, secondTask],
+          },
+        ],
+      },
+    ];
+    const secondRow: VisibleRow = {
+      type: "task",
+      y: 64,
+      task: secondTask,
+    };
+    const linkId = `${FROM}:${TO}`;
+    const linkBubble: SpeechBubble = {
+      id: "c4000001-0000-4000-8000-000000000001",
+      target: { kind: "predecessor", id: linkId },
+      attach: { side: "right", ratio: 0.5 },
+      dx: 12,
+      dy: -30,
+      width: 140,
+      text: "線選択",
+    };
+    const chartLinkVisibility: ChartLinkBubbleVisibilityInput = {
+      linkPolylines: [
+        {
+          fromId: FROM,
+          toId: TO,
+          kind: "predecessor",
+          broken: false,
+          points: [40, 20, 120, 20, 120, 40],
+        },
+      ],
+      scrollX: 0,
+      viewportWidth: 800,
+      viewportHeight: 400,
+      effectiveUiScale: 1,
+      bubblesHidden: false,
+      collapsedBubbleIds: new Set(),
+    };
+    const payload = buildSelectedBubblesPayload({
+      categories: categoriesWithLink,
+      bubbles: [linkBubble],
+      selectedBubbleIds: [linkBubble.id],
+      visibleRows: [taskVisibleRow, secondRow],
+      chartLinkVisibility,
+    });
+    expect(payload.bubbles[0]?.target).toEqual({
+      kind: "predecessor",
+      id: linkId,
+      name: `${taskVisibleRow.task.name} → 後続`,
     });
     expect(payload.bubbles[0]?.visible).toBe(true);
   });

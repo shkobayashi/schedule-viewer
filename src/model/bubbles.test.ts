@@ -19,9 +19,18 @@ import { removeCategory } from "./tasks";
 import { removeOutlineBranch } from "./outlineCrud";
 import { migrateScheduleV8ToV9 } from "./scheduleMigrate";
 import { parseScheduleText } from "./scheduleFile";
-import { SCHEDULE_SCHEMA_VERSION, type ScheduleDocument, type SpeechBubble } from "./types";
+import {
+  formatConnectionBubbleTargetId,
+  formatPredecessorBubbleTargetId,
+} from "./bubbleLinkTarget";
+import {
+  SCHEDULE_SCHEMA_VERSION,
+  type ScheduleDocument,
+  type SpeechBubble,
+} from "./types";
 
 const TASK = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const TASK_B = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaab";
 const BUBBLE = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const CATEGORY = "c1000001-0000-4000-8000-000000000001";
 const GROUP = "d1000001-0000-4000-8000-000000000001";
@@ -281,29 +290,140 @@ describe("validateBubbles", () => {
     ).toBe(true);
   });
 
-  it("rejects predecessor target kind in semantics", () => {
+  it("accepts predecessor target when link exists", () => {
+    const doc = taskDoc({
+      categories: [
+        {
+          id: CATEGORY,
+          name: "C",
+          groups: [
+            {
+              id: GROUP,
+              name: "G",
+              tasks: [
+                {
+                  id: TASK,
+                  name: "Alpha",
+                  start: "2026-01-01",
+                  end: "2026-01-02",
+                  assigneeIds: [],
+                  status: "not-started",
+                  progress: 0,
+                  confidence: "committed",
+                  predecessors: [],
+                  milestoneId: null,
+                },
+                {
+                  id: TASK_B,
+                  name: "Beta",
+                  start: "2026-01-03",
+                  end: "2026-01-04",
+                  assigneeIds: [],
+                  status: "not-started",
+                  progress: 0,
+                  confidence: "committed",
+                  predecessors: [TASK],
+                  milestoneId: null,
+                },
+              ],
+            },
+          ],
+        },
+      ],
+      bubbles: [
+        bubble({
+          target: {
+            kind: "predecessor",
+            id: formatPredecessorBubbleTargetId(TASK, TASK_B),
+          },
+        }),
+      ],
+    });
+    expect(validateBubbles(doc)).toEqual([]);
+  });
+
+  it("rejects predecessor target when link is missing", () => {
     const doc = taskDoc({
       bubbles: [
         bubble({
-          target: { kind: "predecessor" as "row", id: TASK },
+          target: {
+            kind: "predecessor",
+            id: formatPredecessorBubbleTargetId(TASK, TASK_B),
+          },
         }),
       ],
     });
     expect(
-      validateBubbles(doc).some((i) => i.path.includes("/target/kind")),
+      validateBubbles(doc).some((i) => i.path.endsWith("/target/id")),
     ).toBe(true);
   });
 
-  it("rejects connection target kind in semantics", () => {
+  it("accepts connection target when connection exists", () => {
+    const doc = taskDoc({
+      categories: [
+        {
+          id: CATEGORY,
+          name: "C",
+          groups: [
+            {
+              id: GROUP,
+              name: "G",
+              tasks: [
+                {
+                  id: TASK,
+                  name: "Alpha",
+                  start: "2026-01-01",
+                  end: "2026-01-02",
+                  assigneeIds: [],
+                  status: "not-started",
+                  progress: 0,
+                  confidence: "committed",
+                  predecessors: [],
+                  milestoneId: null,
+                },
+                {
+                  id: TASK_B,
+                  name: "Beta",
+                  start: "2026-01-03",
+                  end: "2026-01-04",
+                  assigneeIds: [],
+                  status: "not-started",
+                  progress: 0,
+                  confidence: "committed",
+                  predecessors: [],
+                  milestoneId: null,
+                },
+              ],
+            },
+          ],
+        },
+      ],
+      connections: [{ label: "pair", taskIds: [TASK, TASK_B] }],
+      bubbles: [
+        bubble({
+          target: {
+            kind: "connection",
+            id: formatConnectionBubbleTargetId(TASK, TASK_B),
+          },
+        }),
+      ],
+    });
+    expect(validateBubbles(doc)).toEqual([]);
+  });
+
+  it("rejects connection target when connection is missing", () => {
     const doc = taskDoc({
       bubbles: [
         bubble({
-          target: { kind: "connection" as "row", id: TASK },
+          target: {
+            kind: "connection",
+            id: formatConnectionBubbleTargetId(TASK, TASK_B),
+          },
         }),
       ],
     });
     expect(
-      validateBubbles(doc).some((i) => i.path.includes("/target/kind")),
+      validateBubbles(doc).some((i) => i.path.endsWith("/target/id")),
     ).toBe(true);
   });
 });

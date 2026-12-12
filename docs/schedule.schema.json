@@ -134,7 +134,9 @@
       "additionalProperties": false,
       "required": ["kind", "id"],
       "properties": {
-        "kind": { "enum": ["row", "bar", "milestone", "bubble"] },
+        "kind": {
+          "enum": ["row", "bar", "milestone", "predecessor", "connection", "bubble"]
+        },
         "id": { "$ref": "#/$defs/scheduleId" }
       }
     },

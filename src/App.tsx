@@ -1053,6 +1053,9 @@ function App() {
     Map<ScheduleId, TaskBarAnchor>
   >(new Map());
   const bubbleMeasuredHeightsRef = useRef<Map<ScheduleId, number>>(new Map());
+  const linkPolylinesRef = useRef<
+    readonly import("./model/timelineLinkPolylines").TimelineLinkPolyline[]
+  >([]);
   const schedule = useSchedule(
     SAMPLE_PROJECT_TITLE,
     initialSample.categories,
@@ -4009,6 +4012,7 @@ function App() {
     mainElement: mainRef.current,
     explainOverlayLiveAnchorsRef,
     bubbleMeasuredHeightsRef,
+    linkPolylinesRef,
     collapsedBubbleIds: schedule.getDisplayedCollapsedBubbleIdsForMcp(),
     userCollapsedBubbleIds: schedule.getCollapsedBubbleIdsForMcp(),
     bubblesHidden: schedule.bubblesHidden,
@@ -5618,6 +5622,7 @@ function App() {
             speechBubbleDiscardInProgressRef={speechBubbleDiscardInProgressRef}
             skipBubbleAutoSelectIdsRef={schedule.skipBubbleAutoSelectIdsRef}
             bubbleMeasuredHeightsRef={bubbleMeasuredHeightsRef}
+            linkPolylinesRef={linkPolylinesRef}
             collapsedBubbleIds={schedule.displayedCollapsedBubbleIdSet}
             onToggleSpeechBubbleCollapsed={schedule.toggleSpeechBubbleCollapsed}
             bubblesHidden={schedule.bubblesHidden}
