@@ -244,10 +244,23 @@ function parseMcpBubbleTarget(
   if (target.kind === "row") {
     return { ok: true, target: { kind: "row", id: target.id } };
   }
+  if (target.kind === "bar") {
+    return { ok: true, target: { kind: "bar", id: target.id } };
+  }
   if (target.kind === "bubble") {
     return { ok: true, target: { kind: "bubble", id: target.id } };
   }
-  return { ok: false, message: "target.kind は row または bubble です。" };
+  if (
+    target.kind === "milestone" ||
+    target.kind === "predecessor" ||
+    target.kind === "connection"
+  ) {
+    return {
+      ok: false,
+      message: `target.kind ${String(target.kind)} はこの版では受け付けません。`,
+    };
+  }
+  return { ok: false, message: "target.kind は row、bar、または bubble です。" };
 }
 
 function usesOutlineDocument(document: ScheduleDocument): boolean {
@@ -806,6 +819,16 @@ export function tryMcpAddBubble(
     if (resolveSpeechBubbleRowKind(document, op.target.id) == null) {
       return { ok: false, message: "行が見つかりません。" };
     }
+  } else if (op.target.kind === "bar") {
+    if (
+      findTaskInDocument(
+        document.categories,
+        document.outline,
+        op.target.id,
+      ) == null
+    ) {
+      return { ok: false, message: "タスクが見つかりません。" };
+    }
   } else if (op.target.kind === "bubble") {
     if (!list.some((item) => item.id === op.target.id)) {
       return { ok: false, message: "吹き出しが見つかりません。" };
@@ -881,6 +904,16 @@ export function tryMcpUpdateBubble(
     if (target.kind === "row") {
       if (resolveSpeechBubbleRowKind(document, target.id) == null) {
         return { ok: false, message: "行が見つかりません。" };
+      }
+    } else if (target.kind === "bar") {
+      if (
+        findTaskInDocument(
+          document.categories,
+          document.outline,
+          target.id,
+        ) == null
+      ) {
+        return { ok: false, message: "タスクが見つかりません。" };
       }
     } else if (target.kind === "bubble") {
       if (!list.some((item) => item.id === target.id)) {

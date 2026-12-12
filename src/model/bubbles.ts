@@ -1,4 +1,8 @@
 import {
+  layoutVisibleChartBarBubblePaints,
+  type ChartBarBubbleLayoutEnv,
+} from "./chartBarBubbleLayout";
+import {
   bubbleAnchorPointForTarget,
   layoutVisibleSidebarBubblePaints,
   speechBubbleDxDyPreservingBoxScreenPosition,
@@ -158,6 +162,30 @@ export function collectDisappearingRowIdsForOutlineBranch(
   return new Set(collectOutlineBranchSubtreeRowIds(branch));
 }
 
+export function collectTaskTargetIds(doc: ScheduleDocument): Set<ScheduleId> {
+  const ids = new Set<ScheduleId>();
+  for (const category of doc.categories) {
+    for (const group of category.groups) {
+      for (const task of group.tasks) {
+        ids.add(task.id);
+      }
+    }
+  }
+  if (doc.outline != null) {
+    const walk = (nodes: OutlineRoot) => {
+      for (const node of nodes) {
+        if (isOutlineBranch(node)) {
+          walk(node.children);
+        } else {
+          ids.add(node.id);
+        }
+      }
+    };
+    walk(doc.outline);
+  }
+  return ids;
+}
+
 export function collectRowTargetIds(doc: ScheduleDocument): Set<ScheduleId> {
   const ids = new Set<ScheduleId>();
   for (const category of doc.categories) {
@@ -218,6 +246,7 @@ export function validateBubbles(doc: ScheduleDocument): ValidationIssue[] {
   if (bubbles == null || bubbles.length === 0) return [];
 
   const rowIds = collectRowTargetIds(doc);
+  const taskIds = collectTaskTargetIds(doc);
   const entityIds = collectScheduleEntityIds(doc);
   const bubbleIds = new Set<ScheduleId>();
   const issues: ValidationIssue[] = [];
@@ -254,6 +283,13 @@ export function validateBubbles(doc: ScheduleDocument): ValidationIssue[] {
         issues.push({
           path: `${base}/target/id`,
           message: "存在しない吹き出し ID です",
+        });
+      }
+    } else if (bubble.target.kind === "bar") {
+      if (!taskIds.has(bubble.target.id)) {
+        issues.push({
+          path: `${base}/target/id`,
+          message: "存在しないタスク ID です",
         });
       }
     } else if (bubble.target.kind !== "row") {
@@ -737,16 +773,27 @@ export function visibleSpeechBubbleOrder(
       appendVisibleBubbleSubtree(root.id, bubbles, byId, visibleIds, order);
     }
   }
+  for (const bubble of bubbles) {
+    if (!visibleIds.has(bubble.id)) continue;
+    if (bubble.target.kind !== "bar") continue;
+    if (order.includes(bubble.id)) continue;
+    appendVisibleBubbleSubtree(bubble.id, bubbles, byId, visibleIds, order);
+  }
   return order;
 }
 
 export function visibleSpeechBubbleIdSet(
   bubbles: readonly SpeechBubble[] | undefined,
   env: SidebarBubbleLayoutEnv,
+  chartEnv?: ChartBarBubbleLayoutEnv,
 ): ReadonlySet<ScheduleId> {
-  return new Set(
-    layoutVisibleSidebarBubblePaints(bubbles, env).keys(),
-  );
+  const ids = new Set(layoutVisibleSidebarBubblePaints(bubbles, env).keys());
+  if (chartEnv != null) {
+    for (const id of layoutVisibleChartBarBubblePaints(bubbles, chartEnv).keys()) {
+      ids.add(id);
+    }
+  }
+  return ids;
 }
 
 export function stepVisibleSpeechBubbleSelection(

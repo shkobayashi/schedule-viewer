@@ -1269,7 +1269,7 @@ describe("edit_plan bubble ops", () => {
           target: { kind: "task", id: TASK_A },
           text: "x",
         },
-        message: "target.kind は row または bubble です。",
+        message: "target.kind は row、bar、または bubble です。",
       },
       {
         op: {
@@ -1815,6 +1815,65 @@ describe("edit_plan bubble ops", () => {
     if (!applied.ok) return;
     const added = applied.document.bubbles?.find((item) => item.text === "子の弟");
     expect(added?.target).toEqual({ kind: "bubble", id: BUBBLE_PARENT });
+  });
+
+  it("parseMcpEditPlan_addBubbleAcceptsBarTarget", () => {
+    const doc = docWithBubbleChain();
+    const parsed = parseMcpEditPlanOps({
+      ops: [
+        {
+          type: "addBubble",
+          target: { kind: "bar", id: TASK_A },
+          text: "バーに付く",
+        },
+      ],
+    });
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    const applied = applyMcpEditPlanOps(doc, parsed.ops, visibleRows);
+    expect(applied.ok).toBe(true);
+    if (!applied.ok) return;
+    const added = applied.document.bubbles?.find((item) => item.text === "バーに付く");
+    expect(added?.target).toEqual({ kind: "bar", id: TASK_A });
+  });
+
+  it("parseMcpEditPlan_addBubbleRejectsMilestoneTarget", () => {
+    const parsed = parseMcpEditPlanOps({
+      ops: [
+        {
+          type: "addBubble",
+          target: { kind: "milestone", id: TASK_A },
+          text: "x",
+        },
+      ],
+    });
+    expect(parsed.ok).toBe(false);
+  });
+
+  it("parseMcpEditPlan_addBubbleRejectsPredecessorTarget", () => {
+    const parsed = parseMcpEditPlanOps({
+      ops: [
+        {
+          type: "addBubble",
+          target: { kind: "predecessor", id: TASK_A },
+          text: "x",
+        },
+      ],
+    });
+    expect(parsed.ok).toBe(false);
+  });
+
+  it("parseMcpEditPlan_addBubbleRejectsConnectionTarget", () => {
+    const parsed = parseMcpEditPlanOps({
+      ops: [
+        {
+          type: "addBubble",
+          target: { kind: "connection", id: TASK_A },
+          text: "x",
+        },
+      ],
+    });
+    expect(parsed.ok).toBe(false);
   });
 
   it("parseMcpEditPlan_updateBubblePreservesOmittedDxDyOnBubbleTarget", () => {

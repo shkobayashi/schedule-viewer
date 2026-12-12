@@ -1201,6 +1201,11 @@ export type SelectedBubbleMcpEntry = {
         name: string;
       }
     | {
+        kind: "bar";
+        id: ScheduleId;
+        name: string;
+      }
+    | {
         kind: "bubble";
         id: ScheduleId;
       };
@@ -1253,6 +1258,30 @@ export function buildSelectedBubblesPayload(input: {
       input.visibleRows,
       input.collapsedBubbleIds,
     );
+    if (bubble.target.kind === "bar") {
+      const task = findTaskInDocument(
+        doc.categories,
+        doc.outline,
+        bubble.target.id,
+      );
+      if (task == null) continue;
+      out.push({
+        id: bubble.id,
+        text: bubble.text,
+        attach: { side: bubble.attach.side, ratio: bubble.attach.ratio },
+        dx: bubble.dx,
+        dy: bubble.dy,
+        width: bubble.width,
+        ...(bubble.fill !== undefined ? { fill: bubble.fill } : {}),
+        ...(bubble.textColor !== undefined ? { textColor: bubble.textColor } : {}),
+        ...(bubble.bold === true ? { bold: true as const } : {}),
+        ...(bubble.fontSize !== undefined ? { fontSize: bubble.fontSize } : {}),
+        collapsed: input.collapsedBubbleIds?.has(bubble.id) ?? false,
+        visible,
+        target: { kind: "bar", id: bubble.target.id, name: task.name },
+      });
+      continue;
+    }
     if (bubble.target.kind === "bubble") {
       if (!byId.has(bubble.target.id)) continue;
       out.push({

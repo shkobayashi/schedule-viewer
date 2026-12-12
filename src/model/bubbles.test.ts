@@ -221,17 +221,67 @@ describe("validateBubbles", () => {
     expect(narrow.ok).toBe(false);
   });
 
-  it("rejects unknown target kind in semantics", () => {
+  it("accepts bar target when task exists", () => {
     const doc = taskDoc({
       bubbles: [
         bubble({
-          target: { kind: "bar" as "row", id: TASK },
+          target: { kind: "bar", id: TASK },
         }),
       ],
     });
-    expect(validateBubbles(doc).some((i) => i.path.includes("/target/kind"))).toBe(
-      true,
-    );
+    expect(validateBubbles(doc)).toEqual([]);
+  });
+
+  it("rejects bar target when task id is missing", () => {
+    const doc = taskDoc({
+      bubbles: [
+        bubble({
+          target: { kind: "bar", id: "99999999-9999-4999-8999-999999999999" },
+        }),
+      ],
+    });
+    expect(
+      validateBubbles(doc).some((i) => i.path.endsWith("/target/id")),
+    ).toBe(true);
+  });
+
+  it("rejects milestone target kind in semantics", () => {
+    const doc = taskDoc({
+      bubbles: [
+        bubble({
+          target: { kind: "milestone" as "row", id: TASK },
+        }),
+      ],
+    });
+    expect(
+      validateBubbles(doc).some((i) => i.path.includes("/target/kind")),
+    ).toBe(true);
+  });
+
+  it("rejects predecessor target kind in semantics", () => {
+    const doc = taskDoc({
+      bubbles: [
+        bubble({
+          target: { kind: "predecessor" as "row", id: TASK },
+        }),
+      ],
+    });
+    expect(
+      validateBubbles(doc).some((i) => i.path.includes("/target/kind")),
+    ).toBe(true);
+  });
+
+  it("rejects connection target kind in semantics", () => {
+    const doc = taskDoc({
+      bubbles: [
+        bubble({
+          target: { kind: "connection" as "row", id: TASK },
+        }),
+      ],
+    });
+    expect(
+      validateBubbles(doc).some((i) => i.path.includes("/target/kind")),
+    ).toBe(true);
   });
 });
 
