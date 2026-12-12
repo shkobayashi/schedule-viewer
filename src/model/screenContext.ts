@@ -1221,6 +1221,12 @@ function selectedBubbleVisibleOnScreen(
   visibleRows: readonly VisibleRow[],
   collapsedBubbleIds?: ReadonlySet<ScheduleId>,
 ): boolean {
+  const bubble = bubbles?.find((item) => item.id === bubbleId);
+  if (bubble?.target.kind === "bar") {
+    return visibleRows.some(
+      (row) => row.type === "task" && row.task.id === bubble.target.id,
+    );
+  }
   const env = sidebarBubbleLayoutEnvForVisibleRows(visibleRows, {
     collapsedBubbleIds: collapsedBubbleIds ?? new Set(),
   });
