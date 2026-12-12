@@ -95,6 +95,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `milestone-links.spec.ts` | adds a task in the selected group | EDIT-11 |
 | `milestone-links.spec.ts` | adds one link by clicking another bar and leaves the mode with escape | EDIT-23 |
 | `milestone-links.spec.ts` | changes confidence and tags from the detail and undoes | EDIT-04 |
+| `milestone-links.spec.ts` | deletes a milestone and its bubble in one undo | EDIT-07, EDIT-10 |
 | `milestone-links.spec.ts` | deletes a milestone used as a filter and leaves the selection | EDIT-07, FILTER-03 |
 | `milestone-links.spec.ts` | does not add a link below the drag thresholds | EDIT-23 |
 | `milestone-links.spec.ts` | duplicates from the menu with an empty predecessor and undoes | EDIT-10 |
@@ -144,6 +145,17 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `settings-diff.spec.ts` | scrolls only the list under the diff heading | TC-FILE-07q |
 | `settings-diff.spec.ts` | scrolls to the parent row and marks it when a deleted task row is pressed | TC-FILE-07w |
 | `settings-diff.spec.ts` | shows no difference after save and turns the empty column into a body when edited | TC-FILE-07c, TC-FILE-07m |
+| `sidebar-bubble-diff-strip.spec.ts` | shows the diff strip handle after adding a bubble to a saved file | FILE-07, EDIT-24 |
+| `sidebar-bubble-visible-after-add.spec.ts` | long schedule bubble is visible and hit-testable after context-menu add | EDIT-24 |
+| 同上 | smoke schedule add then keyboard edit commits multiline text | EDIT-24 |
+| 同上 | smoke schedule bubble is visible and hit-testable after context-menu add | EDIT-24 |
+| 同上 | smoke schedule bubble stays hit-testable at display scale 2 | EDIT-24 |
+| `sidebar-bubbles.spec.ts` | adds, edits, drags, widens, deletes, and undoes a sidebar bubble | EDIT-24 |
+| `sidebar-bubbles.spec.ts` | explain overlay bubble mark highlights bubble not task bar | VIEW-16, EDIT-24 |
+| `sidebar-bubbles.spec.ts` | retargets a sidebar bubble by dragging the attach handle to another row | EDIT-24 |
+| `sidebar-bubbles.spec.ts` | retargets a sidebar bubble by dragging the attach handle to another bubble midpoint | EDIT-24 |
+| `sidebar-bubbles.spec.ts` | deleteBubble_withChildren_removesDescendantsWithoutDialog | EDIT-10, EDIT-24 |
+| 同上 | deleteBubble_withChildren_undoRestoresAllInOneStep | EDIT-10, EDIT-24 |
 | `smoke-edit-drag.spec.ts` | clears the selection when the filter changes | TC-EDIT-01b |
 | `smoke-edit-drag.spec.ts` | commits a drag that starts as a right click and undoes it once | EDIT-02, EDIT-11 |
 | `smoke-edit-drag.spec.ts` | does not change horizontal scroll when a visible bar is clicked | NAV-01 |
@@ -434,6 +446,11 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scripts/ci-changed-path-flags.test.mjs` | `ci workflow script: src App is frontend only` | — |
 | `scripts/ci-changed-path-flags.test.mjs` | `ci workflow script: src-tauri lib is rust only` | — |
 | `scripts/ci-changed-path-flags.test.mjs` | `ci workflow script: consult rule and session are agentdocs only` | — |
+| `scripts/write-schedule-bubbles.test.mjs` | `write-schedule validate-schedule accepts a valid bubble fixture` | FILE-01 |
+| `scripts/write-schedule-bubbles.test.mjs` | `write-schedule validate-schedule rejects dangling bubble row id` | FILE-01 |
+| `scripts/write-schedule-bubbles.test.mjs` | `write-schedule validate-schedule rejects whitespace-only bubble text` | FILE-01 |
+| `scripts/write-schedule-bubbles.test.mjs` | `write-schedule validate-schedule rejects bubble width 71` | FILE-01 |
+| `scripts/write-schedule-bubbles.test.mjs` | `write-schedule validate-schedule rejects duplicate bubble id` | FILE-01 |
 
 ### Vitest
 
@@ -528,7 +545,13 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `baselineDiffsConnections.test.ts` | `classifies screen-only removal as 画面のみ` / `mergeBaselineConnections` の片側削除と両側追加 | SYNC-01, FILE-07 |
 | `baselineDiffsBubbles.test.ts` | `mergeBaselineBubbles` の両側削除・画面のみ追加・衝突 | SYNC-01, FILE-07 |
 | `bubbles.test.ts` | `migrateScheduleV8ToV9` / `validateBubbles`（参照切れ・重複 id・幅） | FILE-01, FILE-04 |
+| `bubbles.test.ts` | `bubbleAttach_migratesAnchorEToRightHalf` | FILE-01, EDIT-24, MCP-01 |
+| `bubbles.test.ts` | `parseScheduleText_attachWinsOverAnchor` | FILE-01, EDIT-24, MCP-01 |
+| `bubbles.test.ts` | `bubbleAttach_cornerKeepsTheSamePoint` | EDIT-24 |
+| 同上 | `orders bubbles by visible rows then array order` | EDIT-24 |
+| 同上 | `stops at the ends when stepping selection` | EDIT-24 |
 | `bubbleScheduleDiff.test.ts` | `appendBubbleScheduleDiff` の追加・変更・削除 | FILE-07 |
+| `fileSaveFlow.dom.test.tsx` | `adding a bubble marks dirty and shows the collapsed diff handle` | FILE-07, EDIT-24 |
 | `diffNavigation.test.ts` | `reveals the earlier task for connection diff rows` | FILE-07 |
 | `dependencies.test.ts` | `includes connection partner reachable through dependencies` | FILTER-08 |
 | 同上 | `approaches from the left when the gap is shorter than the arrow` | VIEW-08 |
@@ -628,6 +651,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `baselineDiffs.test.ts` | `classifies same key with number on screen and string on file as 異なる`、`keeps unchanged field values when merging a file-only field change` | SYNC-01, FILE-07 |
 | `baselineMergeReview.test.ts` | `orders extension fields by definition in change blocks`、`orders extension fields by definition under conflict headlines` | SYNC-01, FILE-07 |
 | `exportHtml.test.ts` | `puts the active filter into HTML and SVG`、`omits fieldValues from HTML and SVG export` | EXPORT-01, EXPORT-02 |
+| `exportHtml.test.ts` | `buildScheduleHtml_drawsBubbleTextFillAndLeader`、`buildScheduleSvg_drawsTheSameBubble`、`buildScheduleHtml_omitsBubbleWhenRowIsNotVisible`、`buildScheduleHtml_omitsSpeechBubblesWhenHidden`、`buildScheduleSvg_omitsSpeechBubblesWhenHidden`、`buildScheduleHtml_collapsedBubbleIsPlusWithoutLeader`、`buildScheduleHtml_bubbleFontIgnoresLabelScale`、`buildScheduleHtml_bubbleLeaderStartsAtAttachRatio` | EXPORT-01, EDIT-24 |
+| `exportExcel.test.ts` | `buildExcelExportPayload_omitsSpeechBubblesWhenHidden`、`buildExcelExportPayload_bubbleIsRoundedRectAtSavedOffset`、`buildExcelExportPayload_exportsBubbleWithNegativeDy` | EXPORT-01, EDIT-24 |
+| `excel_drawing_patch.rs` | `speech_bubble_drawing_is_round_rect_and_plain_line` | EXPORT-01, EDIT-24 |
 | 同上 | `escapes font-family in SVG attributes but not in HTML CSS` | EXPORT-01 |
 | 同上 | `omits overlapping month header labels in month export but keeps grid lines` | NAV-02, EXPORT-02 |
 | 同上 | `hatches tentative bars and labels them, and leaves committed bars solid` | VIEW-12, EXPORT-01 |
@@ -790,15 +816,32 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `contextMenuItems.test.ts` | `lists edit, duplicate, note shortcut, and delete for one task` | EDIT-11, EDIT-06, EDIT-14, EDIT-23 |
 | `bubbleLayout.test.ts` | `bubbleAnchorFraction_e_isRightEdgeCenter` | EDIT-24 |
 | `bubbleLayout.test.ts` | `pointerDeltaToUnscaled_dividesByScale` | EDIT-24 |
+| `bubbleLayout.test.ts` | `sidebarBubbleCollapsedMarkerBox_placesLeftEdgeOnEastAnchor` | EDIT-24, VIEW-16 |
 | `bubbleLayout.test.ts` | `bubbleRowViewportPlacement_usesStickyTopInsteadOfScrollOffset` | EDIT-24 |
 | `bubbleLayout.test.ts` | `bubbleRowViewportPlacement_returnsNullWhenRowIsOutsideCullWindow` | EDIT-24 |
-| 同上 | `layoutSidebarBubblePaint_defaultDxKeepsBubbleCenterInsideSidebar` | EDIT-24 |
+| `bubbleLayout.test.ts` | `layoutSidebarBubblePaint_rowAttachMatchesLegacyAnchor` | EDIT-24 |
+| `bubbleLayout.test.ts` | `layoutSidebarBubblePaint_usesRatioAlongRightSide` | EDIT-24 |
+| 同上 | `layoutSidebarBubblePaint_defaultBubbleLeftGapFromChart_atScale1` | EDIT-24 |
+| 同上 | `layoutSidebarBubblePaint_defaultBubbleLeftGapFromChart_atScale2` | EDIT-24 |
+| 同上 | `layoutSidebarBubblePaint_scrollYMovesTopWithRow_notScrollX` | EDIT-24 |
+| 同上 | `layoutSidebarBubblePaint_returnsNullWhenRowCulled` | EDIT-24 |
 | `Sidebar.bubbles.dom.test.tsx` | `creates, edits, drags, undoes, deletes, and hides culled bubbles` | EDIT-24 |
-| `sidebar-bubbles.spec.ts` | `adds, edits, drags, widens, deletes, and undoes a sidebar bubble` | EDIT-24 |
-| `sidebar-bubble-visible-after-add.spec.ts` | `long schedule bubble is visible and hit-testable after context-menu add` | EDIT-24 |
-| 同上 | `smoke schedule bubble is visible and hit-testable after context-menu add` | EDIT-24 |
-| 同上 | `smoke schedule bubble stays hit-testable at display scale 2` | EDIT-24 |
-| 同上 | `switches confidence and lineage labels for a tentative task on mac` | EDIT-11, VIEW-12, FILTER-08 |
+| 同上 | `collapseMarker_replacesBubbleBodyUntilKeyboardExpands` | EDIT-24, NAV-08 |
+| 同上 | `collapseToggleButton_collapsesThenPlusExpands` | EDIT-24 |
+| 同上 | `deletes only the selected bubble with Delete and restores task delete after deselect` | EDIT-24 |
+| 同上 | `reselects restored middle bubble after undo so Delete removes it only` | EDIT-24 |
+| 同上 | `clears bubble selection when clicking a row outside the bubble` | EDIT-24 |
+| 同上 | `does not auto-select bubbles on load and Delete removes nothing` | EDIT-24 |
+| 同上 | `does not auto-select a preloaded bubble after pending window startup when rows appear` | EDIT-24 |
+| 同上 | `add then Enter commits; Shift+Enter keeps edit mode open` | EDIT-24 |
+| 同上 | `Escape restores edit text; composing Enter does not commit` | EDIT-24 |
+| 同上 | `hover alone does not edit; Delete while editing does not delete bubble` | EDIT-24 |
+| 同上 | `does not auto-select or open text editor after MCP addBubble` | MCP-01 |
+| 同上 | `reselects bubble after undo when replace_schedule added it with row order change` | MCP-01 |
+| 同上 | `reselects bubble after undo when two MCP addBubble ops ran at once` | MCP-01 |
+| 同上 | `reselects bubble after undo when MCP addBubble and deleteBubble run together` | MCP-01 |
+| 同上 | `reselects bubble after undo when replace_schedule document adds a new bubble` | MCP-01 |
+| `contextMenuItems.test.ts` | `switches confidence and lineage labels for a tentative task on mac` | EDIT-11, VIEW-12, FILTER-08 |
 | 同上 | `lists only delete when several tasks are selected` | EDIT-11, EDIT-09 |
 | 同上 | `lists only add-milestone on an empty chart` | EDIT-11, EDIT-07 |
 | 同上 | `offers show-only when another milestone mark is visible` | EDIT-11, FILTER-13 |
@@ -1106,6 +1149,14 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `orders by document order not selection order` | MCP-01, EDIT-01 |
 | 同上 | `includes tasks outside any filter because it does not use filters` | MCP-01, EDIT-01 |
 | 同上 | `omits ids that are not tasks in the document` | MCP-01, EDIT-01 |
+| `screenContext.test.ts` | `returns an empty array when nothing is selected` | MCP-01 |
+| `screenContext.test.ts` | `selectedBubbles_reportsTargetAndAttach` | MCP-01, EDIT-24 |
+| `screenContext.test.ts` | `current_schedule_writesAttachOmitsAnchor` | MCP-01, FILE-01, EDIT-24 |
+| 同上 | `selectedBubbles_reportsTargetAndAttach` | MCP-01 |
+| 同上 | `resolves category and group names` | MCP-01 |
+| 同上 | `resolves heading name in outline storage` | MCP-01 |
+| 同上 | `keeps a hidden target row with visible false` | MCP-01 |
+| 同上 | `omits deleted bubble ids and rows without omitting as error` | MCP-01 |
 | 同上 | `lists collapsed category id and name while filtered_tasks keeps its tasks` | MCP-01 |
 | 同上 | `lists collapsed group id and name` | MCP-01 |
 | 同上 | `lists collapsed outline heading as heading kind` | MCP-01 |
@@ -1151,10 +1202,169 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `scheduleDocumentForMcpEditPlan clears categories on outline playground` | MCP-01 |
 | 同上 | `deleteTask on playground review task after e2e-like preamble uses normalized document` | MCP-01 |
 | 同上 | `moveTask on playground review task after e2e-like preamble uses normalized document` | MCP-01 |
+| 同上 | `addBubble uses defaults and appends` | MCP-01 |
+| 同上 | `parseMcpEditPlan_updateBubbleSetsAttach` | MCP-01, EDIT-24 |
+| 同上 | `parseMcpEditPlan_rejectsRatioOutOfRange` | MCP-01, EDIT-24 |
+| 同上 | `parseMcpEditPlan_cycleRejectsWholeCall` | MCP-01, EDIT-24 |
+| 同上 | `parseMcpEditPlan_addBubbleAcceptsBubbleTarget` | MCP-01, EDIT-24 |
+| 同上 | `parseMcpEditPlan_updateBubblePreservesOmittedDxDyOnBubbleTarget` | MCP-01, EDIT-24 |
+| 同上 | `parseMcpEditPlan_updateBubbleSelfTargetRejectsWholeCall` | MCP-01, EDIT-24 |
+| 同上 | `deleteBubble_withChildren_deletesWithoutAttached` | MCP-01, EDIT-24 |
+| 同上 | `deleteBubble_deleteRemovesDescendants` | EDIT-10, MCP-01, EDIT-24 |
+| 同上 | `deleteBubble_rejectsAttachedKeep` | EDIT-10, MCP-01, EDIT-24 |
+| 同上 | `parse addBubble applies omitted geometry defaults` | MCP-01 |
+| 同上 | `rejects addBubble errors` | MCP-01 |
+| 同上 | `updateBubble text-only keeps array order` | MCP-01 |
+| 同上 | `updateBubble geometry moves bubble to end` | MCP-01 |
+| 同上 | `add then update in one call is one undo step` | MCP-01 |
+| 同上 | `no-op update does not push history` | MCP-01 |
+| 同上 | `mixes setTaskDates with bubble ops atomically` | MCP-01 |
+| `mcpOperationGate.test.ts` | `blocks when speech bubble text is editing` | MCP-01 |
+| 同上 | `blocks when speech bubble is dragging` | MCP-01 |
+| `SidebarBubbles.discard.test.tsx` | `drops a text draft like Escape` | MCP-01 |
 | `pendingScheduleOpen.test.ts` | `applies only on the window that matches payload label` | WIN-01 |
 | 同上 | `does not apply twice on the same window` | WIN-01 |
 | `pendingScheduleStartupFlow.dom.test.tsx` | `marks startup content ready after a successful pending open (WIN-01)` | WIN-01 |
 | `mcpSetView.test.ts` | `leaves collapse unchanged when patch has no collapsed fields` | MCP-01 |
+| 同上 | `parseMcpSetViewPatch_acceptsCollapsedBubbleIds` | MCP-01, EDIT-24 |
+| 同上 | `parseMcpSetViewPatch_acceptsBubblesHidden` | MCP-01, EDIT-24 |
+| `scheduleFilterPersistence.test.ts` | `collapsedBubbleIds persistence` ブロック | SYNC-03, EDIT-24 |
+| `manualScreenshotMenuShim.test.ts` | `exports CheckMenuItem so browser regression can boot manual-screenshot mode` | TC-FILE-07 |
+| `useScheduleFilterPersistence.test.ts` | `restores bubblesHidden and keeps collapsed ids` | SYNC-03, EDIT-24 |
+| `useScheduleFilters.bubblesHidden.test.ts` | `hideSpeechBubbles_keepsCollapsedIds` | EDIT-24 |
+| 同上 | `hideSpeechBubbles_clearsSelection` | EDIT-24 |
+| 同上 | `hideSpeechBubbles_leavesDocumentUnchanged` | EDIT-10, EDIT-24 |
+| `speechBubbleVisibility.test.ts` | `visibleSpeechBubbleCount_isZeroWhenHidden` | EDIT-24 |
+| 同上 | `speechBubblesForExport_returnsEmptyWhenHidden` | EXPORT-01, EDIT-24 |
+| 同上 | `speechBubblesForExport_omitsChildHiddenWithParent` | EXPORT-01, EDIT-24 |
+| `explainOverlayLayout.test.ts` | `buildExplanationOverlayGeometry_omitsChildMarkWhenParentCollapsed` | VIEW-16, EDIT-24 |
+| `commandPalette.test.ts` | `toggleBubblesHidden_labelShowsCurrentState` | EDIT-24 |
+| `screenContext.test.ts` | `view_reportsBubblesHidden` | MCP-01, EDIT-24 |
+| `SidebarBubbles.chrome.test.tsx` | `speechBubbleChrome_drawsNothingWhenBubblesHidden` | EDIT-24, MCP-01 |
+| 同上 | `speechBubbleChrome_showsSavedCollapseAfterBubblesShownAgain` | EDIT-24 |
+| 同上 | `speechBubbleChrome_showsRetargetHandleWhenSelected` | EDIT-24 |
+| 同上 | `speechBubbleChrome_hidesHandleWhenBubblesHidden` | EDIT-24 |
+| 同上 | `speechBubbleChrome_handleScalesWithUiScale` | EDIT-24, SET-01 |
+| 同上 | `speechBubbleChrome_showsRetargetHandleOnCollapsedMarker` | EDIT-24 |
+| 同上 | `speechBubbleChrome_retargetChromeOmittedFromMcpPng` | EDIT-24, MCP-01 |
+| 同上 | `speechBubbleChrome_retargetDrag_omitsCandidateForFilteredRow` | EDIT-24, FILTER |
+| 同上 | `speechBubbleChrome_retargetDrag_omitsCandidateForCollapsedRow` | EDIT-24, NAV-04 |
+| 同上 | `speechBubbleChrome_retargetDrag_omitsCandidateForStickyHiddenRow` | EDIT-24 |
+| 同上 | `speechBubbleChrome_retargetDrag_placesCandidateAtEastEdgeMidpoint` | EDIT-24 |
+| 同上 | `speechBubbleChrome_retargetScalesHandleCandidateAndSnapRadiusAtUiScale2` | EDIT-24, SET-01 |
+| 同上 | `speechBubbleChrome_retargetCandidatesOmittedFromMcpPngDuringDrag` | EDIT-24, MCP-01 |
+| 同上 | `speechBubbleChrome_collapsedRetargetHandleAlignsWithAttachPoint` | EDIT-24 |
+| 同上 | `speechBubbleChrome_hidesRetargetHandleWhileEditingText` | EDIT-24 |
+| 同上 | `speechBubbleChrome_hidesRetargetHandleInLinkMode` | EDIT-24 |
+| 同上 | `speechBubbleChrome_showsFourMidpointsWhileNearBubble` | EDIT-24 |
+| 同上 | `speechBubbleChrome_bubbleMidpointCandidatesAtEdgeCenters` | EDIT-24 |
+| 同上 | `speechBubbleChrome_retargetDropOnBubbleMidpointCommitsRatioHalf` | EDIT-24 |
+| 同上 | `speechBubbleChrome_childHiddenWhenParentCollapsed` | EDIT-24, NAV-04 |
+| 同上 | `speechBubbleChrome_childHiddenWhenBubblesHidden` | EDIT-24 |
+| 同上 | `speechBubbleChrome_childHiddenWhenParentRowCollapsed` | EDIT-24, NAV-04 |
+| 同上 | `speechBubbleChrome_childHiddenWhenParentRowFilteredOut` | EDIT-24, FILTER |
+| 同上 | `speechBubbleChrome_childBoxMatchesLayoutAtUiScale2` | EDIT-24, SET-01 |
+| 同上 | `speechBubbleChrome_childBubbleBodyIncludedForMcpPng` | EDIT-24, MCP-01 |
+| `ChartBarBubbles.chrome.test.tsx` | `chartBarChrome_hiddenWhenTaskFilteredOut` | EDIT-24, FILTER |
+| 同上 | `chartBarChrome_hiddenWhenTaskRowCollapsed` | EDIT-24, NAV-04 |
+| 同上 | `chartBarChrome_childHiddenWhenParentCollapsed` | EDIT-24, NAV-04 |
+| 同上 | `chartBarChrome_hiddenWhenBubblesHidden` | EDIT-24 |
+| 同上 | `chartBarChrome_boxAtLiteralPixelsWhenUiScale2` | EDIT-24, SET-01 |
+| 同上 | `chartBarChrome_scrollXShiftsBoxLeftWithBar` | EDIT-24, NAV-01 |
+| 同上 | `chartBarChrome_pngIncludesBoxExcludesHandle` | EDIT-24, MCP-01 |
+| 同上 | `chartBarChrome_showsRetargetHandleWhenSelected` | EDIT-24 |
+| 同上 | `chartBarChrome_deleteTaskRemovesBubbleUndoRestores` | EDIT-24, EDIT-10 |
+| `exportHtml.test.ts` | `buildScheduleHtml_chartBarIncludesVisibleChild` | EDIT-24, EXPORT-01 |
+| 同上 | `buildScheduleHtml_chartBarOmitsHiddenChildAndHandle` | EDIT-24, EXPORT-01 |
+| `exportExcel.test.ts` | `buildExcelExportPayload_chartBarOmitsHiddenChild` | EDIT-24, EXPORT-01 |
+| `mcpEditPlan.test.ts` | `parseMcpEditPlan_updateBubbleSetsBarAttach` | EDIT-24, MCP-01 |
+| 同上 | `parseMcpEditPlan_rejectsUnknownBubbleTargetKind` | EDIT-24, MCP-01 |
+| `screenContext.test.ts` | `selectedBubbles_reportsBarTarget` | EDIT-24, MCP-01 |
+| 同上 | `current_schedule_writesBarAttach` | EDIT-24, MCP-01 |
+| `ChartMilestoneBubbles.chrome.test.tsx` | `chartMilestoneChrome_hiddenWhenMilestoneDisplayOff` | EDIT-24, VIEW-04 |
+| 同上 | `chartMilestoneChrome_staysWhenTaskRowCollapsed` | EDIT-24, NAV-04 |
+| 同上 | `chartMilestoneChrome_childHiddenWhenParentCollapsed` | EDIT-24, NAV-04 |
+| 同上 | `chartMilestoneChrome_hiddenWhenBubblesHidden` | EDIT-24 |
+| 同上 | `chartMilestoneChrome_scrollXShiftsBoxLeftWithDiamond` | EDIT-24, NAV-01 |
+| 同上 | `chartMilestoneChrome_boxAtLiteralPixelsWhenUiScale2` | EDIT-24, SET-01 |
+| 同上 | `chartMilestoneChrome_pngIncludesBoxExcludesHandle` | EDIT-24, MCP-01 |
+| 同上 | `chartMilestoneChrome_showsRetargetHandleWhenSelected` | EDIT-24 |
+| `exportHtml.test.ts` | `buildScheduleHtml_chartMilestoneIncludesVisibleChild` | EDIT-24, EXPORT-01 |
+| 同上 | `buildScheduleHtml_chartMilestoneOmitsHiddenChildAndHandle` | EDIT-24, EXPORT-01 |
+| `exportExcel.test.ts` | `buildExcelExportPayload_chartMilestoneOmitsHiddenChild` | EDIT-24, EXPORT-01 |
+| `ChartLinkBubbles.chrome.test.tsx` | `chartPredecessorChrome_hiddenWhenEndpointFilteredOut` | EDIT-24 |
+| 同上 | `chartPredecessorChrome_hiddenWhenEndpointRowCollapsed` | EDIT-24, NAV-04 |
+| 同上 | `chartPredecessorChrome_childHiddenWhenParentCollapsed` | EDIT-24, NAV-04 |
+| 同上 | `chartPredecessorChrome_hiddenWhenBubblesHidden` | EDIT-24 |
+| 同上 | `chartPredecessorChrome_scrollXShiftsBoxLeftWithLink` | EDIT-24, NAV-01 |
+| 同上 | `chartPredecessorChrome_boxAtLiteralPixelsWhenUiScale2` | EDIT-24, SET-01 |
+| 同上 | `chartPredecessorChrome_pngIncludesBoxExcludesHandle` | EDIT-24, MCP-01 |
+| 同上 | `chartConnectionChrome_hiddenWhenEndpointFilteredOut` | EDIT-24 |
+| 同上 | `chartConnectionChrome_hiddenWhenEndpointRowCollapsed` | EDIT-24, NAV-04 |
+| 同上 | `chartConnectionChrome_childHiddenWhenParentCollapsed` | EDIT-24, NAV-04 |
+| 同上 | `chartConnectionChrome_hiddenWhenBubblesHidden` | EDIT-24 |
+| 同上 | `chartConnectionChrome_scrollXShiftsBoxLeftWithArc` | EDIT-24, NAV-01 |
+| 同上 | `chartConnectionChrome_boxAtLiteralPixelsWhenUiScale2` | EDIT-24, SET-01 |
+| 同上 | `chartConnectionChrome_pngIncludesBoxExcludesHandle` | EDIT-24, MCP-01 |
+| 同上 | `chartConnectionChrome_showsRetargetHandleAtLiteralPixels` | EDIT-24 |
+| 同上 | `chartConnectionChrome_retargetDrag_showsTwentyTwoCandidatesAtLiteralPixels`（ドラッグ中の `.sidebar-bubble-retarget-candidate` が22件。円弧 `ratio` 0.5 の候補は `left` 183・`top` 97・幅8・高さ8） | EDIT-24 |
+| 同上 | `chartConnectionChrome_retargetScalesHandleAtUiScale2` | EDIT-24, SET-01 |
+| 同上 | `chartConnectionChrome_deleteEndpointRemovesBubbleOneUndo` | EDIT-24, EDIT-10 |
+| 同上 | `chartPredecessorChrome_showsRetargetHandleWhenSelected` | EDIT-24 |
+| 同上 | `chartPredecessorChrome_editPlanClearPredecessorsRemovesBubbleUndoRestores` | EDIT-24, EDIT-10, MCP-01 |
+| `chartBubbleRetarget.test.ts` | `chartConnectionChrome_retargetDrag_showsTwentyTwoCandidatesAtLiteralPixels`（候補22件。棒12・線10） | EDIT-24 |
+| `dependencies.test.ts` | `returns polyline midpoint at ratio half` | EDIT-24 |
+| `exportHtml.test.ts` | `buildScheduleHtml_chartPredecessorIncludesVisibleChild` | EDIT-24, EXPORT-01 |
+| 同上 | `buildScheduleHtml_chartPredecessorOmitsHiddenChildAndHandle` | EDIT-24, EXPORT-01 |
+| 同上 | `buildScheduleHtml_chartConnectionIncludesVisibleChild` | EDIT-24, EXPORT-01 |
+| 同上 | `buildScheduleHtml_chartConnectionOmitsHiddenChildAndHandle` | EDIT-24, EXPORT-01 |
+| `exportExcel.test.ts` | `buildExcelExportPayload_chartPredecessorOmitsHiddenChild` | EDIT-24, EXPORT-01 |
+| 同上 | `buildExcelExportPayload_chartConnectionOmitsHiddenChild` | EDIT-24, EXPORT-01 |
+| `mcpEditPlan.test.ts` | `parseMcpEditPlan_updateBubbleSetsConnectionPair` | EDIT-24, MCP-01 |
+| 同上 | `parseMcpEditPlan_updateBubbleSetsPredecessorPeer` | EDIT-24, MCP-01 |
+| 同上 | `parseMcpEditPlan_rejectsPredecessorWithoutPeer` | EDIT-24, MCP-01 |
+| `screenContext.test.ts` | `selectedBubbles_reportsPredecessorPeer` | EDIT-24, MCP-01 |
+| 同上 | `current_schedule_writesPredecessorPeer` | EDIT-24, MCP-01 |
+| `mcpEditPlan.test.ts` | `parseMcpEditPlan_addBubbleAcceptsMilestoneTarget` | EDIT-24, MCP-01 |
+| 同上 | `parseMcpEditPlan_updateBubbleSetsMilestoneAttach` | EDIT-24, MCP-01 |
+| `screenContext.test.ts` | `selectedBubbles_reportsMilestoneTarget` | EDIT-24, MCP-01 |
+| `bubbles.test.ts` | `accepts milestone target when milestone exists` | EDIT-24 |
+| 同上 | `rejects milestone target when milestone id is missing` | EDIT-24 |
+| `Sidebar.bubbles.dom.test.tsx` | `retargetBubble_dropOnRowKeepsScreenPosition` | EDIT-24 |
+| 同上 | `retargetBubble_dropElsewhereLeavesDocumentUnchanged` | EDIT-24 |
+| 同上 | `retargetBubble_isOneUndoStep` | EDIT-10, EDIT-24 |
+| 同上 | `retargetBubble_clearsExplanationWhenCommitSucceeds` | VIEW-16, EDIT-24 |
+| 同上 | `retargetBubble_keepsExplanationBandDuringDrag` | VIEW-16, EDIT-24 |
+| 同上 | `retargetBubble_dropOutsideRadiusKeepsExplanationBand` | VIEW-16, EDIT-24 |
+| 同上 | `bubbleOnBubble_dropOnSelfReverts` | EDIT-24 |
+| 同上 | `bubbleOnBubble_collapseParent_hidesChildDom_keepsTwoBubblesInDocument` | EDIT-24, NAV-04 |
+| 同上 | `deleteBubble_withChildren_removesDescendantsWithoutDialog` | EDIT-10, EDIT-24 |
+| 同上 | `deleteBubble_withChildren_undoRestoresAllInOneStep` | EDIT-10, EDIT-24 |
+| `bubbleLayout.test.ts` | `bubbleOnBubble_childFollowsParent` | EDIT-24 |
+| 同上 | `bubbleOnBubble_childHiddenWhenParentCollapsed` | EDIT-24, NAV-04 |
+| 同上 | `bubbleOnBubble_childHiddenWhenParentRowFilteredOut` | EDIT-24, FILTER |
+| 同上 | `bubbleOnBubble_childHiddenWhenParentRowCollapsed` | EDIT-24, NAV-04 |
+| 同上 | `bubbleOnBubble_childDxDyFromParentAttachUnscaled` | EDIT-24, SET-01 |
+| 同上 | `bubbleOnBubble_bubblesHiddenOmitsChildPaint` | EDIT-24 |
+| `exportHtml.test.ts` | `buildScheduleHtml_bubbleOnBubbleChildVisibleInExport` | EXPORT-01, EDIT-24 |
+| 同上 | `buildScheduleHtml_omitsChildBubbleWhenParentCollapsed` | EXPORT-01, EDIT-24 |
+| `exportExcel.test.ts` | `buildExcelExportPayload_bubbleOnBubbleChildVisibleInExport` | EXPORT-01, EDIT-24 |
+| 同上 | `buildExcelExportPayload_omitsChildBubbleWhenParentCollapsed` | EXPORT-01, EDIT-24 |
+| `screenContext.test.ts` | `selectedBubbles_childBubbleTargetReportsBubbleKind` | MCP-01, EDIT-24 |
+| 同上 | `visibleRowRetargetCandidates_omitsRowsHiddenByStickyIndexes` | EDIT-24 |
+| 同上 | `visibleRowRetargetCandidates_omitsRowsOutsideViewport` | EDIT-24 |
+| `explainOverlayLayout.test.ts` | `buildExplanationOverlayGeometry_omitsBubbleMarkWhenBubblesHidden` | VIEW-16, EDIT-24 |
+| `Sidebar.bubbles.dom.test.tsx` | `shows the new bubble when addBubble arrives while bubbles are hidden` | EDIT-24 |
+| `shortcuts.test.ts` | `does not step speech bubbles when visible count is zero including hidden bubbles` | EDIT-24, NAV-08 |
+| `screenContext.test.ts` | `view_collapsedBubbles_listsCollapsedSpeechBubblesInDocumentOrder` | MCP-01, EDIT-24 |
+| 同上 | `includes view.explanation.baseCollapsedBubbles when bubble override is active` | VIEW-16, MCP-01, EDIT-24 |
+| `explainView.test.ts` | `parseExplainView_acceptsCollapsedBubbleIds` | VIEW-16, MCP-01 |
+| 同上 | `parseExplainView_rejectsUnknownCollapsedBubbleId` | VIEW-16, MCP-01 |
+| 同上 | `parseExplainView_omittedCollapsedBubbleIds_doesNotCarryOverride` | VIEW-16, MCP-01 |
+| `headlessScheduleSession.explain.regression.test.ts` | `explain_view_collapsedBubbleIds_clearRemovesOverride` | VIEW-16, MCP-01 |
+| 同上 | `explain_view_rejectsUnknownCollapsedBubbleId_withoutChangingState` | VIEW-16, MCP-01 |
+| `hooks/appKeyboard.test.ts` | `toggleSpeechBubbleCollapse_usesCtrlAltLeft` | NAV-08, EDIT-24 |
+| `explainOverlayLayout.test.ts` | `buildExplanationOverlayGeometry_bubbleMarkUsesCollapsedMarkerBox` | VIEW-16, EDIT-24 |
 | 同上 | `keeps vertical scroll unchanged` | MCP-01 |
 | 同上 | `accepts lineage with taskId and default includesConnections false` | MCP-01, FILTER-08 |
 | 同上 | `omits includesConnections false when lineage has only taskId` | MCP-01, FILTER-08 |
@@ -1166,7 +1376,14 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `accepts hiddenMilestoneIds as an empty array` | MCP-01, FILTER-13 |
 | 同上 | `rejects unknown lineage task without mutating apply path` | MCP-01, FILTER-08 |
 | 同上 | `accepts lineage clear without a document task` | MCP-01, FILTER-08 |
+| `useScheduleFilters.explainBubbleCollapse.test.ts` | `duringExplanation_whenOverrideShowsCollapsed_toggleClearsExplanationAndExpandsPersonSet` | VIEW-16, EDIT-24 |
+| 同上 | `duringExplanation_whenOverrideShowsExpanded_toggleClearsExplanationAndCollapsesPersonSet` | VIEW-16, EDIT-24 |
+| 同上 | `keyboardShortcutDuringExplanation_whenOnScreenExpanded_toggleClearsExplanationAndCollapsesPersonSet` | VIEW-16, EDIT-24, NAV-08 |
+| 同上 | `withoutExplanation_togglePersonCollapsedSetOnly` | EDIT-24 |
 | `useMcpActionExecutor.setView.test.ts` | `applySetView clears explanation for lineage but not for hiddenMilestoneIds` | MCP-01, VIEW-16, FILTER-08 |
+| 同上 | `applySetView collapsedBubbleIds clears explanation then replaces person set` | MCP-01, VIEW-16, EDIT-24 |
+| 同上 | `applySetView bubblesHidden clears explanation then sets flag` | MCP-01, VIEW-16, EDIT-24 |
+| 同上 | `applySetView without collapsedBubbleIds during explanation does not clear` | MCP-01, VIEW-16 |
 | 同上 | `applySetView rejects unknown lineage task without touching filters` | MCP-01, FILTER-08 |
 | 同上 | `executeMcpActionTool_set_view passes parsed lineage with connections` | MCP-01, FILTER-08 |
 | `useMcpScreenBridge.dom.test.tsx` | `listen の解決前に unmount すると、解決したときに受け口を外し、準備完了を知らせない`、`マウント中に listen が解決すると、準備完了を 1 回だけ知らせ、unmount で受け口を外す` | MCP-01 |
@@ -1191,8 +1408,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `screenContext.test.ts` | `lists only milestones whose vertical guide line is on`、`uses an empty milestoneGuideLines array when every line is off`、`omits guide line ids that are not in the document`、`sets drawn false when the milestone is on but not in the band`、`puts milestoneGuideLines on the three read payloads and not on schedule diff` | MCP-01 |
 | `mcpScreenBridgeSnap.test.ts` | `picks view fields required for read tools`（`milestoneGuideLineIds` と `milestoneGuideCenterYById`） | MCP-01 |
 | `explainView.test.ts` | `parseExplainView_acceptsMilestoneGroupIds`、`parseExplainView_rejectsHiddenMilestoneGroup`、`parseExplainView_rejectsMilestoneNotInGroupFilter`、`parseExplainView_rejectsMilestoneOutsideFilteredGroup`、`resolveExplanationMilestoneBand_hidesEmptyGroupsWhenStarOnly` | VIEW-16, MCP-01 |
-| `explainOverlayLayout.test.ts` | `buildExplanationOverlayGeometry_clipsTaskBarToDate`、`buildExplanationOverlayGeometry_keepsHoleRectWithCustomColor`、`buildExplanationOverlayGeometry_coloredHoleMatchesRenderer`（pxPerDay 8/40、rowHeight 26/32）、`layoutExplanationBalloon_headerStaysWithinHeaderTop`、`buildExplanationOverlayGeometry_placesMilestoneMarkBalloonInBand`、`milestoneMarkBalloon_staysInVisibleOverlayAndPointsFromBelow`、`milestoneMarkBalloon_visibleInMultiRowBand`、`layoutExplanationBalloon_prefersAboveWhenClear`、`layoutExplanationBalloon_avoidsUpperBarLabel`、`planExplanationOverlayScroll_dateOnlyAdjustsHorizontal`、`planExplanationOverlayScroll_firstMarkUsesTaskDate`、`explanationMarkVisibleInViewport_trueWhenScrolledIntoView` | VIEW-16, MCP-01 |
-| `explainOverlay.test.ts` | `parseExplainOverlay_acceptsMarkColorHex`、`parseExplainOverlay_rejectsInvalidMarkColor`、`parseExplainOverlay_omitsColorWhenNotSet`、`buildMcpExplanationOverlay_returnsColorWhenSet`、`buildMcpExplanationOverlay_omitsColorWhenNotSet`（ほか VIEW-16 関連） | VIEW-16, MCP-01 |
+| `explainOverlayLayout.test.ts` | `buildExplanationOverlayGeometry_clipsTaskBarToDate`、`buildExplanationOverlayGeometry_keepsHoleRectWithCustomColor`、`buildExplanationOverlayGeometry_coloredHoleMatchesRenderer`（pxPerDay 8/40、rowHeight 26/32）、`layoutExplanationBalloon_headerStaysWithinHeaderTop`、`buildExplanationOverlayGeometry_placesMilestoneMarkBalloonInBand`、`milestoneMarkBalloon_staysInVisibleOverlayAndPointsFromBelow`、`milestoneMarkBalloon_visibleInMultiRowBand`、`layoutExplanationBalloon_prefersAboveWhenClear`、`layoutExplanationBalloon_avoidsUpperBarLabel`、`planExplanationOverlayScroll_dateOnlyAdjustsHorizontal`、`planExplanationOverlayScroll_firstMarkUsesTaskDate`、`explanationMarkVisibleInViewport_trueWhenScrolledIntoView`、`buildExplanationOverlayGeometry_bubbleMarkUsesDomFrameNotBodyHole`、`buildExplanationOverlayGeometry_bubbleMarkMatchesLayoutSidebarBubblePaint_atScale2` | VIEW-16, MCP-01 |
+| `explainOverlay.test.ts` | `parseExplainOverlay_acceptsMarkColorHex`、`parseExplainOverlay_rejectsInvalidMarkColor`、`parseExplainOverlay_omitsColorWhenNotSet`、`buildMcpExplanationOverlay_returnsColorWhenSet`、`buildMcpExplanationOverlay_omitsColorWhenNotSet`、`parseExplainOverlay_acceptsBubbleIdMark`、`parseExplainOverlay_rejectsBubbleIdWithTaskId`、`parseExplainOverlay_rejectsUnknownBubbleId`、`parseExplainOverlay_rejectsHiddenBubbleRow`（ほか VIEW-16 関連） | VIEW-16, MCP-01 |
 | `explainOverlayPatterns.test.ts` | `parseExplanationPatterns_acceptsValidPattern`、`parseExplanationPatterns_rejectsUnknownKey`、`parseExplanationPatterns_rejectsDocumentTaskId`、`parseExplanationPatterns_rejectsCrossPatternPredecessor`、`parseExplainOverlay_rejectsPatternsWhenHiding`、`parseExplainOverlay_rejectsInvalidPatternWithoutChangingState`、`buildMcpExplanationPatterns_marksTrialTasks`、`buildDisplayVisibleRowsWithExplanationTrials_insertsTrialRowAfterAnchorAndShiftsY`、`reorderPointerContentYForDocumentRows_subtractsTrialRowsAbovePointer`、`buildExplanationTrialBarLayouts_matchesTaskBarRectInBody`（pxPerDay 8/40、rowHeight 26/32）、`buildExplanationTrialBarLayouts_ignoresLiveAnchorsForDateChange`、`buildExplanationTrialBarLayouts_rendersSameTaskChangePerPattern`、`buildExplanationTrialBarLayouts_mergesUnanimousTaskChangeAcrossPatterns`、`trialMarkBarRect_matchesTaskBarRectInBody`、`parseExplainOverlay_hideRemovesPatternsFromNextShow`、`serializeScheduleDocument_omitsPatternsAndTrialTasks`、`buildExplanationTrialPredecessorArcs_drawsWhenBothAnchorsResolve`、`buildExplanationTrialPredecessorArcs_skipsWhenAnchorMissing`、`applyExplanationPatternToDocument_insertsTrialAfterAnchorAndAppliesChanges`、`applyExplanationPatternToDocument_appliesTaskAndMilestoneChangesTogether`、`applyExplanationPatternToDocument_rejectsUnknownMilestoneId`、`buildExplanationTrialMilestoneLayouts_matchesMilestoneDiamondRectInBand`、`buildExplanationTrialMilestoneLayouts_mergesUnanimousChangeAcrossPatterns`、`applyExplanationPatternToDocument_insertsTrialAfterAnchorInOutline`、`applyExplanationPatternToDocument_rejectsTrialIdCollision`、`applyExplanationPatternToDocument_rejectsMissingAfterTaskId`、`parseApplyExplanationPatternRequest_requiresPatternId` | VIEW-16, MCP-01 |
 | `mcpActionExecutor.test.ts` | `executeMcpActionTool_applyExplanationPattern_rejectsWithoutOverlay`、`executeMcpActionTool_applyExplanationPattern_rejectsUnknownPatternId` | VIEW-16, MCP-01 |
 | `mcpActionExecutor.file.test.ts` | `TC-MCP-425h: file_action save without a path returns 保存先がありません。` | MCP-01 |
@@ -1512,8 +1729,14 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `starts connection link mode from Ctrl+Alt+L` | EDIT-23 |
 | 同上 | `opens add, milestone, duplicate, and reorders within a group` | EDIT-07, EDIT-08, EDIT-14, EDIT-15 |
 | 同上 | `suppresses workflow shortcuts during a dialog or link mode outside fields` | EDIT-07, EDIT-08, EDIT-14, EDIT-15 |
+| 同上 | `edits a selected bubble with F2 and Enter instead of the task` | EDIT-24 |
+| 同上 | `edits a hovered-only bubble with Enter instead of focusing the task name` | EDIT-24 |
+| 同上 | `steps speech bubbles with Ctrl+Alt+arrow keys` | EDIT-24 |
 | `shortcuts.test.ts` | `matches add, milestone, duplicate, and reorder keys` | EDIT-07, EDIT-08, EDIT-14, EDIT-15 |
 | 同上 | `maps Ctrl+Alt+L for chart connection link unless a field or dialog has focus` | EDIT-23 |
+| 同上 | `renames with F2 for a single selection without a bubble selected` | EDIT-24 |
+| 同上 | `steps speech bubbles with Ctrl+Alt+Up and Down` | EDIT-24 |
+| 同上 | `lists speech bubble edit and step shortcuts under 編集` | EDIT-24 |
 | `commandPalette.test.ts` | `includes add connection command with shortcut hint via shortcuts module` | EDIT-23, NAV-07 |
 | 同上 | `disables add and duplicate commands in link mode without selection` | NAV-07 |
 | 同上 | `deletes the hovered link before the selected task` | EDIT-09, EDIT-12 |
@@ -1521,6 +1744,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `ignores undo and redo in a dialog or text field` | EDIT-10 |
 | 同上 | `opens the note for the selected task and swallows a no-op` | EDIT-06 |
 | 同上 | `steps display scale from a dialog, a field, or a repeat` | SET-01 |
+| 同上 | `enables speech bubble commands from task row and bubble selection` | EDIT-24 |
+| 同上 | `disables speech bubble add in link mode and enables edit when a bubble is selected` | EDIT-24 |
 | `saveFlight.test.ts` | `rejects a second save until the first releases the flight` | FILE-02, SYNC-02 |
 | 同上 | `does not start a save while the file operation is busy` | FILE-02 |
 | `recoveryApply.test.ts` | `accepts before checking the generation again and skips the screen update` | SYNC-03 |
@@ -1890,7 +2115,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `uninstall_with_symlink_copilot_does_not_remove_cursor_read_screen`（`read_screen_skill.rs`） | Copilot の親がシンボリックリンクで外すのが失敗したとき、先に置いた Cursor の read-screen は残る | MCP-02 |
 | `uninstall_copilot_removes_only_read_screen_and_leaves_other_skills`（`read_screen_skill.rs`） | Copilot の read-screen だけを外し、別名スキルと Cursor の read-screen は残す | MCP-02 |
 | `initialize_echoes_id_and_returns_protocol_version_server_name_and_tools_capability`（`mcp_stdio_client.rs`） | `initialize` が protocolVersion・serverInfo・tools capability を返す | MCP-01 |
-| `tools_list_returns_twenty_one_tools_with_each_input_schema`（`mcp_stdio_client.rs`） | `tools/list` が 21 ツールと各 `inputSchema` を返す | MCP-01 |
+| `tools_list_returns_twenty_one_tools_with_each_input_schema`（`mcp_stdio_client.rs`） | `tools/list` が 22 ツールと各 `inputSchema` を返す | MCP-01 |
 | `invalid_json_returns_parse_error_then_initialize_still_succeeds`（`mcp_stdio_client.rs`） | 壊れた JSON のあとも次の要求が通る | MCP-01 |
 | `unknown_method_returns_method_not_found_and_echoes_id`（`mcp_stdio_client.rs`） | 未知のメソッドが -32601 で id を返す | MCP-01 |
 | `tools_call_missing_name_returns_invalid_params_and_not_the_no_window_message`（`mcp_stdio_client.rs`） | 名前のない `tools/call` が -32602 で、ウィンドウ無し文を出さない | MCP-01 |
@@ -1907,7 +2132,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `schedule_diff_without_gui_exits_1_and_writes_no_window_to_stderr`（`mcp_stdio_client.rs`） | GUI 無しの `schedule_diff` がウィンドウ無し文で失敗する | MCP-02 |
 | `tools_call_schedule_diff_without_gui_returns_no_window_text_is_error_and_not_json_rpc_error`（`mcp_stdio_client.rs`） | GUI 無しの `tools/call schedule_diff` が `isError` とウィンドウ無し文を返し、JSON-RPC エラーにならない | MCP-01 |
 | `running_app_current_schedule_returns_the_seeded_task_id_and_the_process_is_killed_on_drop`（`mcp_running_app.rs`） | 起動直後のハーネスで `current_schedule` がシード済みタスクを返し、ハーネス破棄で GUI を止める | MCP-01 |
-| `screen_seven_reads_and_replace_schedule_exit_0_and_write_the_tool_text_to_stdout`（`mcp_running_app.rs`） | 起動中の読み取り 7 ツールの本文が同状態の `tools/call` と一致し、`--screen replace_schedule` が終了コード 0。`filtered_tasks` の PNG 行は先頭が PNG マジック | MCP-01, MCP-02 |
+| `screen_seven_reads_and_replace_schedule_exit_0_and_write_the_tool_text_to_stdout`（`mcp_running_app.rs`） | 起動中の読み取り 8 ツールの本文が同状態の `tools/call` と一致し、`--screen replace_schedule` が終了コード 0。`filtered_tasks` の PNG 行は先頭が PNG マジック | MCP-01, MCP-02 |
 | `open_windows_lists_main_and_schedule_2_with_file_and_folder_and_only_main_front`（`mcp_running_app.rs`） | `open_windows` が 2 件で `main` と `schedule-2` の相対 `file`・`folder` と前面 1 件を返す | MCP-01, WIN-01 |
 | `replace_schedule_changes_screen_keeps_file_bytes_and_identical_second_call_returns_diff_text`（`mcp_running_app.rs`） | `replace_schedule` が画面だけ変え、同一 JSON の 2 回目も差分テキストを返す | MCP-01, SYNC-01 |
 | `filtered_and_selected_payloads_order_members_after_colors_and_omit_blank_descriptions`（`mcp_running_app.rs`） | `filtered_tasks` と `selected_tasks` のキー順とメンバー `description` の有無 | MCP-01, SET-02 |
@@ -1932,7 +2157,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `close_window_with_unknown_label_keeps_the_open_windows_list`（`mcp_running_app.rs`） | 無い `close_window` で窓一覧不変 | MCP-01 |
 | `minimize_window_with_unknown_label_keeps_the_open_windows_list`（`mcp_running_app.rs`） | 無い `minimize_window` で窓一覧不変 | MCP-01 |
 | `two_windows_external_date_appears_and_restart_restores_unsaved_date`（`mcp_running_app.rs`） | 2 窓でディスクの開始日の外部反映と未保存の再起動を見る。`#[ignore]`（ディスクの開始日変更が 10 秒以内に `current_schedule` に載らない。別報告 PR #570） | WIN-01, FILE-10, SYNC-01, SYNC-03, MCP-01 |
-| `six_reads_leave_open_windows_front_on_main`（`mcp_running_app.rs`） | 読み取り 6 ツールのあいだも `front` が `main` の 1 件だけ | MCP-01 |
+| `six_reads_leave_open_windows_front_on_main`（`mcp_running_app.rs`） | 読み取り 7 ツールのあいだも `front` が `main` の 1 件だけ | MCP-01 |
 | `focus_window_and_same_path_second_process_both_set_front_to_main`（`mcp_running_app.rs`） | `focus_window` のあと同パス第 2 プロセスで前面が `main` だけ（前面順の新しい方） | MCP-01, WIN-01 |
 | `foreign_schedule_viewer_process_fails_without_sending_tools`（`mcp_running_app.rs`） | `sleep` を `schedule-viewer` の名前で起動して検出したあと `assert_no_foreign_schedule_viewer_processes` が panic する（GTK・D-Bus・MCP へ届かない） | MCP-01 |
 | `filtered_tasks_follows_the_front_window_status_filter`（`mcp_running_app.rs`） | 同パス 2 窓で前面の絞り込みだけが `filtered_tasks` に効く | MCP-01 |
@@ -1963,7 +2188,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `jsonSkills.test.ts` | `defaultJsonSkillToolSelection` and `hasJsonSkillToolSelection` | SET-05, MCP-02 |
 | `install_does_not_write_through_tool_dir_symlink`（`read_screen_skill.rs`） | `.cursor` がシンボリックリンクなら置かない | MCP-02 |
 | `mcp_stdio_mode_requires_only_flag` | 引数が `--mcp` だけのとき MCP 起動になる | MCP-01 |
-| `tools_list_exposes_screen_tools` | `tools/list` が `open_windows`、読み取り 6 ツール（省略できる `window`）、`current_schedule`、`replace_schedule` を返し、`screen_context` が無い。`selected_tasks` は1件でも配列で、選択数が不明なときはこちらを使うと説明し、`selected_task` は不明なとき `selected_tasks` を使うと説明する。読み取り 7 ツールの説明末尾に「判断の手順は schedule-talk スキルにある。」がある。`replace_schedule` の説明にはその一文が無い。`edit_plan` と `replace_schedule` の説明に、タスクが2件以上変わった成功のあと LLM が `explain_view` と `explain_overlay` の両方で示しチャットでも説明する旨がある。`consultation-flow.md` に「計画を変えたあとの説明」があり、2件以上のとき `explain_overlay`（`summary` と `marks` の `kind: change` など）を必須とする旨、パス無しの差分と削除 id を `explain_view` に渡さない旨がある。`read-screen` スキルに手順の重複が無い。`point-by-appearance.md` に見た目で指す条件の連続した文があり、それらの文は MCP の説明と `read-screen` スキルに無い。「色を選ぶ材料は description」は `screen-judgment.md` にあり `read-screen` に無い（MCP の `selected_task` 等の説明には従来どおりある）。読み取り 3 ツールの説明に `view`、`view.milestoneGuideLines`、折りたたみでタスクを減らさない旨、自動表示サイズの effective、システム配色の effective、ステータス色を id の材料にしない旨がある。`set_view` の説明に `milestoneGuideLines` が無い。`point-by-appearance.md` に縦点線の読み方がある。`replace_schedule` の説明に繋がりの規則（`predecessors とは別`、`繋がりの話でない更新では`、`残ったタスク同士はつなぎ直さない` など）がある。`current_schedule` の説明に `connections` と、タスク読み取りには載らない旨がある | MCP-01 |
+| `tools_list_exposes_screen_tools` | `tools/list` が `open_windows`、読み取り 7 ツール（省略できる `window`）、`selected_bubbles`、`current_schedule`、`replace_schedule` を返し、`screen_context` が無い。`selected_tasks` は1件でも配列で、選択数が不明なときはこちらを使うと説明し、`selected_task` は不明なとき `selected_tasks` を使うと説明する。読み取り 8 ツール（`open_windows` を含む）の説明末尾に「判断の手順は schedule-talk スキルにある。」がある。`replace_schedule` の説明にはその一文が無い。`edit_plan` と `replace_schedule` の説明に、タスクが2件以上変わった成功のあと LLM が `explain_view` と `explain_overlay` の両方で示しチャットでも説明する旨がある。`consultation-flow.md` に「計画を変えたあとの説明」があり、2件以上のとき `explain_overlay`（`summary` と `marks` の `kind: change` など）を必須とする旨、パス無しの差分と削除 id を `explain_view` に渡さない旨がある。`read-screen` スキルに手順の重複が無い。`point-by-appearance.md` に見た目で指す条件の連続した文があり、それらの文は MCP の説明と `read-screen` スキルに無い。「色を選ぶ材料は description」は `screen-judgment.md` にあり `read-screen` に無い（MCP の `selected_task` 等の説明には従来どおりある）。読み取り 3 ツールの説明に `view`、`view.milestoneGuideLines`、折りたたみでタスクを減らさない旨、自動表示サイズの effective、システム配色の effective、ステータス色を id の材料にしない旨がある。`set_view` の説明に `milestoneGuideLines` が無い。`point-by-appearance.md` に縦点線の読み方がある。`replace_schedule` の説明に繋がりの規則（`predecessors とは別`、`繋がりの話でない更新では`、`残ったタスク同士はつなぎ直さない` など）がある。`current_schedule` の説明に `connections` と、タスク読み取りには載らない旨がある | MCP-01 |
 | `build_mcp_open_windows_orders_live_and_sets_front`（`window_session.rs`） | 生きているラベルだけを記録順に並べ、`file`・`folder`・`front` を付け、絶対パスを含めない | MCP-01 |
 | `build_mcp_open_windows_omits_home_path_segments`（`window_session.rs`） | ホーム配下のパスでも `file`・`folder` は末尾と親だけ。JSON に `/Users` などを含めない | MCP-01 |
 | `resolve_mcp_label_with_override_absent_matches_front_resolution`（`window_session.rs`） | `window` 省略時の送り先は `resolve_mcp_screen_window_label` と同じ | MCP-01 |

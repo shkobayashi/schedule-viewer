@@ -136,7 +136,7 @@ describe("document history", () => {
     const bubble = {
       id: "e1000001-0000-4000-8000-000000000001",
       target: { kind: "row" as const, id: "00000000-0000-4000-8000-000000000001" },
-      anchor: "n" as const,
+      attach: { side: "top" as const, ratio: 0.5 },
       dx: 0,
       dy: 0,
       width: 80,

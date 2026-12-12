@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 9,
+  "title": "ms-bubble",
+  "milestoneGroups": [{ "id": "c2000001-0000-4000-8000-000000000001", "name": "帯" }],
+  "milestones": [
+    {
+      "id": "f2000001-0000-4000-8000-000000000001",
+      "name": "リリース",
+      "date": "2026-04-01",
+      "confidence": "committed",
+      "groupId": "c2000001-0000-4000-8000-000000000001"
+    }
+  ],
+  "categories": [
+    {
+      "id": "c2000002-0000-4000-8000-000000000002",
+      "name": "C",
+      "groups": [
+        {
+          "id": "d2000001-0000-4000-8000-000000000001",
+          "name": "G",
+          "tasks": [
+            {
+              "id": "e2000001-0000-4000-8000-000000000001",
+              "name": "設計",
+              "start": "2026-04-01",
+              "end": "2026-04-10",
+              "assigneeIds": [],
+              "status": "not-started",
+              "progress": 0,
+              "confidence": "committed",
+              "predecessors": [],
+              "milestoneId": null
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "bubbles": [
+    {
+      "id": "a2000001-0000-4000-8000-000000000001",
+      "target": { "kind": "milestone", "id": "f2000001-0000-4000-8000-000000000001" },
+      "attach": { "side": "right", "ratio": 0.5 },
+      "dx": 12,
+      "dy": -30,
+      "width": 140,
+      "text": "マイルストン吹き出し"
+    }
+  ]
+}

@@ -81,8 +81,21 @@ export const EXCEL_MAX_DATE_COLUMNS = 2_000;
 export const EXCEL_MAX_SHAPES = 5_000;
 export const EXCEL_MAX_BYTES = 10 * 1024 * 1024;
 
-import type { ExcelExportShape } from "./excelExportTypes";
-export type { ExcelExportShape } from "./excelExportTypes";
+import type {
+  ExcelExportShape,
+  ExcelExportSpeechBubbleLeader,
+  ExcelExportSpeechBubbleShape,
+} from "./excelExportTypes";
+export type {
+  ExcelExportShape,
+  ExcelExportSpeechBubbleLeader,
+  ExcelExportSpeechBubbleShape,
+} from "./excelExportTypes";
+import { visibleRowId } from "./bubbleLayout";
+import {
+  buildExcelSpeechBubbleExportParts,
+} from "./exportSpeechBubble";
+import { exportLabelWidthForBubbles } from "./exportHtml";
 
 export type ExcelExportRow = {
   kind: "category" | "group" | "task";
@@ -153,6 +166,8 @@ export type ExcelExportPayload = {
   headerRowHeightPx: number;
   dateColumnIndices: number[];
   dateLeftColumnWidth: number;
+  speechBubbleShapes: ExcelExportSpeechBubbleShape[];
+  speechBubbleLeaders: ExcelExportSpeechBubbleLeader[];
 };
 
 export type ScheduleExcelInput = ScheduleExportInput & {
@@ -267,7 +282,9 @@ export function assertExcelLimits(payload: ExcelExportPayload): void {
     payload.connectionCurves.length * 2 +
     (payload.todayLine ? 1 : 0) +
     payload.summaryGapLines.length +
-    payload.summaryCaps.length;
+    payload.summaryCaps.length +
+    payload.speechBubbleShapes.length +
+    payload.speechBubbleLeaders.length;
   if (drawingCount > EXCEL_MAX_SHAPES) {
     throw new ScheduleExportTooLargeError(
       `図形の数が上限（${EXCEL_MAX_SHAPES} 個）を超えています。絞り込みや折りたたみで行数を減らしてください。`,
@@ -350,6 +367,19 @@ export function buildExcelExportPayload(
     visibleGroupIds,
     columns,
   );
+  const milestoneExcelRowByMilestoneId = new Map<ScheduleId, number>();
+  let nextMilestoneExcelRow = 1;
+  for (const group of input.milestoneGroups) {
+    if (!visibleGroupIds.has(group.id)) continue;
+    const groupMilestones = input.exportMilestones.filter(
+      (item) => item.groupId === group.id,
+    );
+    if (groupMilestones.length === 0) continue;
+    for (const milestone of groupMilestones) {
+      milestoneExcelRowByMilestoneId.set(milestone.id, nextMilestoneExcelRow);
+    }
+    nextMilestoneExcelRow += 1;
+  }
 
   const headerRowIndex = 1 + milestoneRows.length;
   const bodyStartRow = headerRowIndex + 1;
@@ -359,6 +389,7 @@ export function buildExcelExportPayload(
 
   let bodyRow = bodyStartRow;
   let taskNameIndent = 0;
+  const rowToBodyRow = new Map<ScheduleId, number>();
   for (const visible of input.visibleRows) {
     if (visible.type === "category") {
       taskNameIndent = 1;
@@ -370,6 +401,7 @@ export function buildExcelExportPayload(
         nameBold: true,
         nameTextRgb: chart.textPrimary.replace("#", ""),
       });
+      rowToBodyRow.set(visibleRowId(visible), bodyRow);
       if (visible.summary) {
         const deco = excelSummaryBarDecorations(
           bodyRow,
@@ -397,6 +429,7 @@ export function buildExcelExportPayload(
         nameBold: true,
         nameTextRgb: excelGroupNameRgb,
       });
+      rowToBodyRow.set(visibleRowId(visible), bodyRow);
       if (visible.summary) {
         const deco = excelSummaryBarDecorations(
           bodyRow,
@@ -429,6 +462,7 @@ export function buildExcelExportPayload(
             ? chart.textPrimary.replace("#", "")
             : excelGroupNameRgb,
       });
+      rowToBodyRow.set(visibleRowId(visible), bodyRow);
       if (visible.summary) {
         const deco = excelSummaryBarDecorations(
           bodyRow,
@@ -450,6 +484,7 @@ export function buildExcelExportPayload(
     const task = visible.task;
     taskRowById.set(task.id, bodyRow);
     taskById.set(task.id, task);
+    rowToBodyRow.set(task.id, bodyRow);
     const overdue = isOverdue(task, input.today, input.statuses);
     const rowFill = excelRowFillForColorId(
       input.colors ?? null,
@@ -545,6 +580,20 @@ export function buildExcelExportPayload(
     taskShapeIndexById,
   );
 
+  const labelWidth = exportLabelWidthForBubbles(input);
+  const { speechBubbleShapes, speechBubbleLeaders } =
+    buildExcelSpeechBubbleExportParts(
+      {
+        ...input,
+        milestones:
+          input.milestones.length > 0 ? input.milestones : input.exportMilestones,
+      },
+      labelWidth,
+      leftColCount,
+      rowToBodyRow,
+      milestoneExcelRowByMilestoneId,
+    );
+
   const todayLine = excelTodayLineDescriptor(
     input.showLightningLine,
     input.today,
@@ -588,6 +637,8 @@ export function buildExcelExportPayload(
     headerRowHeightPx,
     dateColumnIndices: excelDateColumnIndices(leftLayout),
     dateLeftColumnWidth: EXCEL_LEFT_DATE_COLUMN_WIDTH,
+    speechBubbleShapes,
+    speechBubbleLeaders,
   };
   assertExcelLimits(payload);
   return payload;

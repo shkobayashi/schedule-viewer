@@ -48,7 +48,7 @@ describe("appendBubbleScheduleDiff", () => {
       {
         id: BUBBLE,
         target: { kind: "row", id: TASK },
-        anchor: "e",
+        attach: { side: "right" as const, ratio: 0.5 },
         dx: 0,
         dy: 0,
         width: 80,
@@ -59,7 +59,7 @@ describe("appendBubbleScheduleDiff", () => {
       {
         id: BUBBLE,
         target: { kind: "row", id: TASK },
-        anchor: "e",
+        attach: { side: "right" as const, ratio: 0.5 },
         dx: 0,
         dy: 0,
         width: 80,
@@ -68,7 +68,7 @@ describe("appendBubbleScheduleDiff", () => {
       {
         id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
         target: { kind: "row", id: TASK },
-        anchor: "n",
+        attach: { side: "top" as const, ratio: 0.5 },
         dx: 0,
         dy: 0,
         width: 80,
@@ -90,6 +90,7 @@ describe("appendBubbleScheduleDiff", () => {
     expect(lines.some((line) => line.startsWith("追加 吹き出し"))).toBe(true);
     expect(lines.some((line) => line.includes("Alpha"))).toBe(true);
     expect(lines.some((line) => line.includes("text: 新"))).toBe(true);
+    expect(lines.some((line) => line.includes(`id: ${BUBBLE}`))).toBe(true);
     expect(navs).toContainEqual({ kind: "task", taskId: TASK });
 
     const removed: string[] = [];
@@ -111,7 +112,7 @@ describe("appendBubbleScheduleDiff", () => {
     const groupBubble: SpeechBubble = {
       id: BUBBLE,
       target: { kind: "row", id: "g" },
-      anchor: "n",
+      attach: { side: "top" as const, ratio: 0.5 },
       dx: 0,
       dy: 0,
       width: 80,
@@ -120,7 +121,7 @@ describe("appendBubbleScheduleDiff", () => {
     const categoryBubble: SpeechBubble = {
       id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
       target: { kind: "row", id: "c" },
-      anchor: "n",
+      attach: { side: "top" as const, ratio: 0.5 },
       dx: 0,
       dy: 0,
       width: 80,
@@ -129,7 +130,7 @@ describe("appendBubbleScheduleDiff", () => {
     const headingBubble: SpeechBubble = {
       id: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
       target: { kind: "row", id: "h1" },
-      anchor: "n",
+      attach: { side: "top" as const, ratio: 0.5 },
       dx: 0,
       dy: 0,
       width: 80,
@@ -149,5 +150,83 @@ describe("appendBubbleScheduleDiff", () => {
     expect(navs).toContainEqual({ kind: "group", groupId: "g" });
     expect(navs).toContainEqual({ kind: "category", categoryId: "c" });
     expect(navs).toContainEqual({ kind: "none" });
+  });
+
+  it("bubbleScheduleDiff_listsFillWhenChanged", () => {
+    const file = doc([
+      {
+        id: BUBBLE,
+        target: { kind: "row", id: TASK },
+        attach: { side: "right" as const, ratio: 0.5 },
+        dx: 0,
+        dy: 0,
+        width: 80,
+        text: "同じ",
+        fill: "#111111",
+        textColor: "#222222",
+      },
+    ]);
+    const screen = doc([
+      {
+        id: BUBBLE,
+        target: { kind: "row", id: TASK },
+        attach: { side: "right" as const, ratio: 0.5 },
+        dx: 0,
+        dy: 0,
+        width: 80,
+        text: "同じ",
+        fill: "#aabbcc",
+        textColor: "#334455",
+      },
+    ]);
+    const lines: string[] = [];
+    appendBubbleScheduleDiff(
+      (text) => lines.push(text),
+      screen,
+      file,
+      new Set(),
+    );
+    const changeBlock = lines.find((line) => line.startsWith("変更 吹き出し"));
+    expect(changeBlock).toBeDefined();
+    expect(changeBlock).toContain("fill: #aabbcc");
+    expect(changeBlock).toContain("textColor: #334455");
+  });
+
+  it("bubbleScheduleDiff_listsBoldAndFontSizeWhenChanged", () => {
+    const file = doc([
+      {
+        id: BUBBLE,
+        target: { kind: "row", id: TASK },
+        attach: { side: "right" as const, ratio: 0.5 },
+        dx: 0,
+        dy: 0,
+        width: 80,
+        text: "同じ",
+      },
+    ]);
+    const screen = doc([
+      {
+        id: BUBBLE,
+        target: { kind: "row", id: TASK },
+        attach: { side: "right" as const, ratio: 0.5 },
+        dx: 0,
+        dy: 0,
+        width: 80,
+        text: "同じ",
+        bold: true,
+        fontSize: "sm",
+      },
+    ]);
+    const lines: string[] = [];
+    appendBubbleScheduleDiff(
+      (text) => lines.push(text),
+      screen,
+      file,
+      new Set(),
+    );
+    const changeBlock = lines.find((line) => line.startsWith("変更 吹き出し"));
+    expect(changeBlock).toBeDefined();
+    expect(changeBlock).toContain("bold: true");
+    expect(changeBlock).toContain("fontSize: sm");
   });
 });

@@ -332,6 +332,8 @@ describe("headlessScheduleSession regression", () => {
       hiddenMilestoneIds: [],
       collapsedCategoryIds: [],
       collapsedGroupIds: [],
+      collapsedBubbleIds: [],
+      bubblesHidden: false,
     };
     const deletedDoc = {
       ...smoke,
@@ -346,6 +348,8 @@ describe("headlessScheduleSession regression", () => {
         hiddenMilestoneIds: view.hiddenMilestoneIds,
         collapsedCategoryIds: view.collapsedCategoryIds,
         collapsedGroupIds: view.collapsedGroupIds,
+        collapsedBubbleIds: view.collapsedBubbleIds,
+        bubblesHidden: view.bubblesHidden,
       },
       ctx,
       { pruneAssignee: true, pruneFieldFilters: true },

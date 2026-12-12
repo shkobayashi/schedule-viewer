@@ -19,19 +19,32 @@ import {
   tryUpdateConnectionLabel,
 } from "../model/connections";
 import {
+  bubbleRetargetWouldCycle,
   collectDisappearingRowIdsForCategory,
   collectDisappearingRowIdsForOutlineBranch,
+  directChildrenOfBubble,
   moveSpeechBubbleToEnd,
+  parseSpeechBubbleColor,
+  mergeBubbleRemoval,
+  removeBubblesForDeletedConnection,
+  removeBubblesForDeletedMilestones,
+  removeBubblesForDeletedPredecessorLink,
   removeBubblesForDeletedRows,
+  removeBubblesForDeletedTasks,
   removeSpeechBubble,
+  removeSpeechBubbleAndDescendants,
   replaceSpeechBubble,
-  SPEECH_BUBBLE_DEFAULT_ANCHOR,
+  type SpeechBubblePatch,
+  SPEECH_BUBBLE_DEFAULT_ATTACH,
+  SPEECH_BUBBLE_DEFAULT_DX,
   SPEECH_BUBBLE_DEFAULT_DY,
   SPEECH_BUBBLE_DEFAULT_TEXT,
   SPEECH_BUBBLE_DEFAULT_WIDTH,
-  speechBubbleDefaultDxForEastAnchorInsideSidebar,
   speechBubblesOrEmpty,
+  stepVisibleSpeechBubbleSelection,
+  visibleSpeechBubbleOrder,
 } from "../model/bubbles";
+import type { BubbleAttach } from "../model/types";
 import { type DocumentSnapshot } from "../model/history";
 import {
   collectTasksFromDocument,
@@ -93,6 +106,7 @@ import {
 } from "../model/taskFields";
 import {
   explainTaskIdsForFilter,
+  displayedCollapsedBubbleSet,
   displayedCollapsedSet,
   explanationViewActive,
 } from "../model/explainView";
@@ -342,6 +356,13 @@ export function useSchedule(
   const [bubbles, setBubbles] = useState<SpeechBubble[] | undefined>(
     () => documentRef.current.bubbles,
   );
+  const [selectedBubbleIds, setSelectedBubbleIds] = useState<ScheduleId[]>(
+    () => [],
+  );
+  const skipBubbleAutoSelectIdsRef = useRef<ReadonlySet<ScheduleId>>(new Set());
+  const setSelectedBubbleId = useCallback((bubbleId: ScheduleId | null) => {
+    setSelectedBubbleIds(bubbleId == null ? [] : [bubbleId]);
+  }, []);
   const [editingMilestoneId, setEditingMilestoneId] = useState<ScheduleId | null>(
     null,
   );
@@ -419,6 +440,12 @@ export function useSchedule(
     setFilterViewState,
     getFilterViewState,
     applyPartialFilterViewState,
+    collapsedBubbleIds,
+    collapsedBubbleIdSet,
+    displayedCollapsedBubbleIdSet,
+    toggleSpeechBubbleCollapsed,
+    expandSpeechBubble,
+    replaceCollapsedBubbleIds,
     setMilestoneGroupVisible,
     showAllMilestoneGroups,
     showOnlyMilestoneGroup,
@@ -426,6 +453,10 @@ export function useSchedule(
     showAllMilestoneMarks,
     showOnlyMilestoneMark,
     setSearchFieldFromUi,
+    bubblesHidden,
+    hideSpeechBubbles,
+    showSpeechBubbles,
+    toggleSpeechBubblesHidden,
   } = useScheduleFilters({
     title,
     categories,
@@ -442,6 +473,7 @@ export function useSchedule(
     explanationView,
     clearExplanationOnHumanViewChange,
     setTaskSelection,
+    clearSpeechBubbleSelection: () => setSelectedBubbleId(null),
   });
 
   displayedCollapsedRef.current = displayedCollapsed;
@@ -547,6 +579,12 @@ export function useSchedule(
       );
       return exists ? current : null;
     });
+    setSelectedBubbleIds((current) => {
+      const liveIds = new Set(
+        snapshot.bubbles?.map((bubble) => bubble.id) ?? [],
+      );
+      return current.filter((id) => liveIds.has(id));
+    });
   }, [setLineageIncludesConnections]);
 
   const documentCommitBridgeRef = useRef<ScheduleDocumentCommitBridge>(null!);
@@ -577,6 +615,8 @@ export function useSchedule(
     setDiskEpoch,
     setReorderPreview,
     pruneUiForDocument,
+    skipBubbleAutoSelectIdsRef,
+    applyPartialFilterViewState,
     clearExplanationSession,
     explanationViewRef,
     explanationOverlayRef,
@@ -1880,6 +1920,7 @@ export function useSchedule(
 
   const deleteMilestone = useCallback(
     (id: ScheduleId) => {
+      const deletedMilestones = new Set<ScheduleId>([id]);
       commitDocument((current) => {
         const next = removeMilestone(
           current.categories,
@@ -1890,6 +1931,10 @@ export function useSchedule(
           ...current,
           categories: next.categories,
           milestones: next.milestones,
+          bubbles: removeBubblesForDeletedMilestones(
+            current.bubbles,
+            deletedMilestones,
+          ),
         };
       });
       setFilters((prev) => ({
@@ -2174,14 +2219,29 @@ export function useSchedule(
             predecessorId,
             successorId,
           ),
+          bubbles: removeBubblesForDeletedPredecessorLink(
+            doc.bubbles,
+            predecessorId,
+            successorId,
+          ),
         }));
         return;
       }
-      commitCategories((prev) =>
-        dropPredecessorLink(prev, predecessorId, successorId),
-      );
+      commitDocument((doc) => ({
+        ...doc,
+        categories: dropPredecessorLink(
+          doc.categories,
+          predecessorId,
+          successorId,
+        ),
+        bubbles: removeBubblesForDeletedPredecessorLink(
+          doc.bubbles,
+          predecessorId,
+          successorId,
+        ),
+      }));
     },
-    [commitCategories, commitDocument, usesOutlineStorage],
+    [commitDocument, usesOutlineStorage],
   );
 
   const addTaskConnection = useCallback(
@@ -2227,13 +2287,56 @@ export function useSchedule(
       commitDocument((doc) => ({
         ...doc,
         connections: removeConnectionByPair(doc.connections, a, b),
+        bubbles: removeBubblesForDeletedConnection(doc.bubbles, a, b),
       }));
     },
     [commitDocument],
   );
 
+  const [speechBubbleAutoEditId, setSpeechBubbleAutoEditId] =
+    useState<ScheduleId | null>(null);
+  const clearSpeechBubbleAutoEdit = useCallback(() => {
+    setSpeechBubbleAutoEditId(null);
+  }, []);
+  const [speechBubbleRequestEditId, setSpeechBubbleRequestEditId] =
+    useState<ScheduleId | null>(null);
+  const clearSpeechBubbleRequestEdit = useCallback(() => {
+    setSpeechBubbleRequestEditId(null);
+  }, []);
+  const [speechBubbleEditingId, setSpeechBubbleEditingId] =
+    useState<ScheduleId | null>(null);
+  const requestSpeechBubbleEdit = useCallback(
+    (bubbleId?: ScheduleId) => {
+      const id = bubbleId ?? selectedBubbleIds[0];
+      if (id == null) return;
+      if (collapsedBubbleIdSet.has(id)) {
+        expandSpeechBubble(id);
+      }
+      setSpeechBubbleRequestEditId(id);
+    },
+    [collapsedBubbleIdSet, expandSpeechBubble, selectedBubbleIds],
+  );
+  const stepSpeechBubbleSelection = useCallback(
+    (
+      visibleRows: readonly VisibleRow[],
+      visibleBubbleIds: ReadonlySet<ScheduleId>,
+      direction: "prev" | "next",
+    ) => {
+      const order = visibleSpeechBubbleOrder(
+        bubbles,
+        visibleBubbleIds,
+        visibleRows,
+      );
+      const current = selectedBubbleIds[0] ?? null;
+      const next = stepVisibleSpeechBubbleSelection(order, current, direction);
+      if (next != null) setSelectedBubbleId(next);
+    },
+    [bubbles, selectedBubbleIds, setSelectedBubbleId],
+  );
+
   const createSpeechBubbleForRow = useCallback(
     (rowId: ScheduleId) => {
+      let createdId: ScheduleId | null = null;
       commitDocument((doc) => {
         const taken = collectScheduleIds(
           doc.categories,
@@ -2244,17 +2347,22 @@ export function useSchedule(
         const bubble: SpeechBubble = {
           id: uniqueScheduleId(taken),
           target: { kind: "row", id: rowId },
-          anchor: SPEECH_BUBBLE_DEFAULT_ANCHOR,
-          dx: speechBubbleDefaultDxForEastAnchorInsideSidebar(),
+          attach: SPEECH_BUBBLE_DEFAULT_ATTACH,
+          dx: SPEECH_BUBBLE_DEFAULT_DX,
           dy: SPEECH_BUBBLE_DEFAULT_DY,
           width: SPEECH_BUBBLE_DEFAULT_WIDTH,
           text: SPEECH_BUBBLE_DEFAULT_TEXT,
         };
+        createdId = bubble.id;
         const list = speechBubblesOrEmpty(doc.bubbles);
         return { ...doc, bubbles: [...list, bubble] };
       });
+      if (createdId != null) {
+        applyPartialFilterViewState({ bubblesHidden: false });
+        setSpeechBubbleAutoEditId(createdId);
+      }
     },
-    [commitDocument],
+    [applyPartialFilterViewState, commitDocument],
   );
 
   const commitSpeechBubbleText = useCallback(
@@ -2294,6 +2402,45 @@ export function useSchedule(
     [commitDocument],
   );
 
+  const commitSpeechBubbleRetarget = useCallback(
+    (
+      bubbleId: ScheduleId,
+      target: SpeechBubble["target"],
+      attach: BubbleAttach,
+      dx: number,
+      dy: number,
+    ) => {
+      commitDocument((doc) => {
+        const list = speechBubblesOrEmpty(doc.bubbles);
+        const bubble = list.find((item) => item.id === bubbleId);
+        if (bubble == null) return doc;
+        if (
+          target.kind === "bubble" &&
+          bubbleRetargetWouldCycle(list, bubbleId, target.id)
+        ) {
+          return doc;
+        }
+        const unchanged =
+          bubble.target.kind === target.kind &&
+          bubble.target.id === target.id &&
+          bubble.attach.side === attach.side &&
+          bubble.attach.ratio === attach.ratio &&
+          bubble.dx === dx &&
+          bubble.dy === dy;
+        if (unchanged) return doc;
+        const next = replaceSpeechBubble(list, bubbleId, {
+          target,
+          attach,
+          dx,
+          dy,
+        });
+        if (next == null) return doc;
+        return { ...doc, bubbles: next };
+      });
+    },
+    [commitDocument],
+  );
+
   const commitSpeechBubbleWidth = useCallback(
     (bubbleId: ScheduleId, width: number) => {
       commitDocument((doc) => {
@@ -2306,12 +2453,62 @@ export function useSchedule(
     [commitDocument],
   );
 
+  const commitSpeechBubbleStyle = useCallback(
+    (
+      bubbleId: ScheduleId,
+      patch: Pick<
+        SpeechBubblePatch,
+        "fill" | "textColor" | "bold" | "fontSize"
+      >,
+    ) => {
+      commitDocument((doc) => {
+        const list = speechBubblesOrEmpty(doc.bubbles);
+        const normalized: SpeechBubblePatch = {};
+        if ("fill" in patch) {
+          if (patch.fill === null) normalized.fill = null;
+          else {
+            const color = parseSpeechBubbleColor(patch.fill);
+            if (color == null) return doc;
+            normalized.fill = color;
+          }
+        }
+        if ("textColor" in patch) {
+          if (patch.textColor === null) normalized.textColor = null;
+          else {
+            const color = parseSpeechBubbleColor(patch.textColor);
+            if (color == null) return doc;
+            normalized.textColor = color;
+          }
+        }
+        if ("bold" in patch) {
+          normalized.bold =
+            patch.bold === true ? true : patch.bold === null ? null : false;
+        }
+        if ("fontSize" in patch) {
+          normalized.fontSize = patch.fontSize;
+        }
+        const next = replaceSpeechBubble(list, bubbleId, normalized);
+        if (next == null) return doc;
+        return { ...doc, bubbles: next };
+      });
+    },
+    [commitDocument],
+  );
+
   const deleteSpeechBubble = useCallback(
     (bubbleId: ScheduleId) => {
-      commitDocument((doc) => ({
-        ...doc,
-        bubbles: removeSpeechBubble(doc.bubbles, bubbleId),
-      }));
+      setSelectedBubbleIds((prev) => prev.filter((id) => id !== bubbleId));
+      commitDocument((doc) => {
+        const list = speechBubblesOrEmpty(doc.bubbles);
+        const children = directChildrenOfBubble(list, bubbleId);
+        if (children.length === 0) {
+          return { ...doc, bubbles: removeSpeechBubble(doc.bubbles, bubbleId) };
+        }
+        return {
+          ...doc,
+          bubbles: removeSpeechBubbleAndDescendants(list, bubbleId),
+        };
+      });
     },
     [commitDocument],
   );
@@ -2327,7 +2524,11 @@ export function useSchedule(
             current.connections,
             deleted,
           ),
-          bubbles: removeBubblesForDeletedRows(current.bubbles, deleted),
+          bubbles: mergeBubbleRemoval(
+            current.bubbles,
+            (value) => removeBubblesForDeletedRows(value, deleted),
+            (value) => removeBubblesForDeletedTasks(value, deleted),
+          ),
         }));
       } else {
         commitDocument((current) => ({
@@ -2337,7 +2538,11 @@ export function useSchedule(
             current.connections,
             deleted,
           ),
-          bubbles: removeBubblesForDeletedRows(current.bubbles, deleted),
+          bubbles: mergeBubbleRemoval(
+            current.bubbles,
+            (value) => removeBubblesForDeletedRows(value, deleted),
+            (value) => removeBubblesForDeletedTasks(value, deleted),
+          ),
         }));
       }
       setTaskSelection((current) =>
@@ -2367,7 +2572,11 @@ export function useSchedule(
               current.connections,
               deleted,
             ),
-            bubbles: removeBubblesForDeletedRows(current.bubbles, deleted),
+            bubbles: mergeBubbleRemoval(
+              current.bubbles,
+              (value) => removeBubblesForDeletedRows(value, deleted),
+              (value) => removeBubblesForDeletedTasks(value, deleted),
+            ),
           };
         });
       } else {
@@ -2383,7 +2592,11 @@ export function useSchedule(
               current.connections,
               deleted,
             ),
-            bubbles: removeBubblesForDeletedRows(current.bubbles, deleted),
+            bubbles: mergeBubbleRemoval(
+              current.bubbles,
+              (value) => removeBubblesForDeletedRows(value, deleted),
+              (value) => removeBubblesForDeletedTasks(value, deleted),
+            ),
           };
         });
       }
@@ -2480,6 +2693,16 @@ export function useSchedule(
     setFilterViewState,
     getFilterViewState,
     applyPartialFilterViewState,
+    collapsedBubbleIds,
+    collapsedBubbleIdSet,
+    displayedCollapsedBubbleIdSet,
+    toggleSpeechBubbleCollapsed,
+    expandSpeechBubble,
+    replaceCollapsedBubbleIds,
+    bubblesHidden,
+    hideSpeechBubbles,
+    showSpeechBubbles,
+    toggleSpeechBubblesHidden,
     knownMemberIds,
     updateFilters,
     patchFieldFilter,
@@ -2548,6 +2771,12 @@ export function useSchedule(
     getCollapsedForMcp: () => collapsedRef.current,
     getDisplayedCollapsedForMcp: () =>
       displayedCollapsedSet(collapsedRef.current, explanationViewRef.current),
+    getCollapsedBubbleIdsForMcp: () => collapsedBubbleIdSet,
+    getDisplayedCollapsedBubbleIdsForMcp: () =>
+      displayedCollapsedBubbleSet(
+        collapsedBubbleIdSet,
+        explanationViewRef.current,
+      ),
     explanationView,
     explanationOverlay,
     explanationOverlayRef,
@@ -2567,10 +2796,23 @@ export function useSchedule(
     outline,
     connections,
     bubbles,
+    selectedBubbleIds,
+    setSelectedBubbleId,
+    skipBubbleAutoSelectIdsRef,
     createSpeechBubbleForRow,
+    speechBubbleAutoEditId,
+    clearSpeechBubbleAutoEdit,
+    speechBubbleRequestEditId,
+    clearSpeechBubbleRequestEdit,
+    speechBubbleEditingId,
+    setSpeechBubbleEditingId,
+    requestSpeechBubbleEdit,
+    stepSpeechBubbleSelection,
     commitSpeechBubbleText,
     commitSpeechBubbleMove,
+    commitSpeechBubbleRetarget,
     commitSpeechBubbleWidth,
+    commitSpeechBubbleStyle,
     deleteSpeechBubble,
     hierarchyLayout,
     hierarchyLayoutForMenus,

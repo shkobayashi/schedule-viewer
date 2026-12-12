@@ -1,3 +1,4 @@
+import type { RefObject } from "react";
 import type { CalendarDocument } from "./calendarTypes";
 import type { ColorSchemePreference } from "./colorScheme";
 import type { ResolvedColorScheme } from "./palette";
@@ -12,12 +13,14 @@ import type {
 } from "./explainOverlay";
 import type { ExplanationViewState } from "./explainView";
 import { buildTaskBarAnchorsForOverlay } from "./explainOverlayLayout";
+import type { StickyDraw } from "./stickyRows";
 import type { McpViewportForReadTools } from "./mcpVisible";
 import type { McpViewForReadToolsInput } from "./screenContext";
 import {
   buildFilteredTasksPayload,
   buildSelectedTaskPayload,
   buildSelectedTasksPayload,
+  buildSelectedBubblesPayload,
 } from "./screenContext";
 import type { Member, MemberId } from "./memberTypes";
 import type {
@@ -29,6 +32,7 @@ import type {
   ScheduleFilters,
   ScheduleId,
   ScheduleLevelDef,
+  SpeechBubble,
   VisibleRow,
 } from "./types";
 
@@ -76,6 +80,7 @@ export type McpScreenBridgeViewSnap = {
   effectiveUiScale: number;
   rowDensity: RowDensity;
   showLightningLine: boolean;
+  bubblesHidden: boolean;
   sidebarColumns: SidebarColumnsPreference;
   colorSchemePreference: ColorSchemePreference;
   resolvedColorScheme: ResolvedColorScheme;
@@ -87,7 +92,11 @@ export type McpScreenBridgeViewSnap = {
 };
 
 export function mcpViewFieldsFromBridgeSnap(
-  snap: McpScreenBridgeViewSnap,
+  snap: McpScreenBridgeViewSnap & {
+    bubbles?: readonly SpeechBubble[];
+    collapsedBubbleIds?: ReadonlySet<ScheduleId>;
+    userCollapsedBubbleIds?: ReadonlySet<ScheduleId>;
+  },
 ): Pick<
   McpViewForReadToolsInput,
   | "collapsed"
@@ -97,6 +106,7 @@ export function mcpViewFieldsFromBridgeSnap(
   | "effectiveUiScale"
   | "rowDensity"
   | "showLightningLine"
+  | "bubblesHidden"
   | "sidebarColumns"
   | "colorSchemePreference"
   | "resolvedColorScheme"
@@ -105,6 +115,9 @@ export function mcpViewFieldsFromBridgeSnap(
   | "outline"
   | "milestoneGuideLineIds"
   | "milestoneGuideCenterYById"
+  | "bubbles"
+  | "collapsedBubbleIds"
+  | "userCollapsedBubbleIds"
 > {
   return {
     collapsed: snap.collapsed,
@@ -114,6 +127,7 @@ export function mcpViewFieldsFromBridgeSnap(
     effectiveUiScale: snap.effectiveUiScale,
     rowDensity: snap.rowDensity,
     showLightningLine: snap.showLightningLine,
+    bubblesHidden: snap.bubblesHidden,
     sidebarColumns: snap.sidebarColumns,
     colorSchemePreference: snap.colorSchemePreference,
     resolvedColorScheme: snap.resolvedColorScheme,
@@ -122,12 +136,24 @@ export function mcpViewFieldsFromBridgeSnap(
     outline: snap.outline,
     milestoneGuideLineIds: snap.milestoneGuideLineIds,
     milestoneGuideCenterYById: snap.milestoneGuideCenterYById,
+    bubbles: snap.bubbles,
+    collapsedBubbleIds: snap.collapsedBubbleIds ?? new Set(),
+    userCollapsedBubbleIds:
+      snap.userCollapsedBubbleIds ?? snap.collapsedBubbleIds ?? new Set(),
   };
 }
 
 export type McpScreenBridgeOverlayGeometrySnap = McpScreenBridgeViewportSnap & {
   barHeight: number;
   dateToX: (d: Date) => number;
+  bubbles?: readonly SpeechBubble[];
+  sidebarWidth?: number;
+  stickyHiddenIndexes?: readonly number[];
+  stickyDraws?: readonly StickyDraw[];
+  effectiveUiScale?: number;
+  bubbleMeasuredHeights?: ReadonlyMap<ScheduleId, number>;
+  collapsedBubbleIds?: ReadonlySet<ScheduleId>;
+  bubblesHidden?: boolean;
 };
 
 export function mcpExplanationOverlayBuildFromSnap(
@@ -143,16 +169,24 @@ export function mcpExplanationOverlayBuildFromSnap(
     bodyHeight: snap.bodyHeight,
     chartWidth: snap.chartWidth,
     timelineStart: snap.viewStart,
-    liveAnchors:
-      liveAnchorsFromChart ??
-      buildTaskBarAnchorsForOverlay({
-        visibleRows: snap.visibleRows,
-        scrollY: snap.scrollY,
-        rowHeight: snap.rowHeight,
-        barHeight: snap.barHeight,
-        dateToX: snap.dateToX,
-        pxPerDay: snap.pxPerDay,
-      }),
+      liveAnchors:
+        liveAnchorsFromChart ??
+        buildTaskBarAnchorsForOverlay({
+          visibleRows: snap.visibleRows,
+          scrollY: snap.scrollY,
+          rowHeight: snap.rowHeight,
+          barHeight: snap.barHeight,
+          dateToX: snap.dateToX,
+          pxPerDay: snap.pxPerDay,
+        }),
+    bubbles: snap.bubbles,
+    sidebarWidth: snap.sidebarWidth,
+    stickyHiddenIndexes: snap.stickyHiddenIndexes,
+    stickyDraws: snap.stickyDraws,
+    displayScale: snap.effectiveUiScale,
+    bubbleMeasuredHeights: snap.bubbleMeasuredHeights,
+    collapsedBubbleIds: snap.collapsedBubbleIds,
+    bubblesHidden: snap.bubblesHidden,
   };
 }
 
@@ -265,6 +299,90 @@ export function mcpSelectedTasksPayloadInputFromSnap(
     mcpMembers: snap.mcpMembers,
     levels: snap.levels,
     fields: snap.fields,
+  };
+}
+
+export type McpSelectedBubblesPayloadInput = Parameters<
+  typeof buildSelectedBubblesPayload
+>[0];
+
+export type McpScreenBridgeSelectedBubblesSnap = McpScreenBridgeViewportSnap & {
+  categories: Category[];
+  outline?: OutlineRoot | undefined;
+  bubbles: readonly SpeechBubble[] | undefined;
+  selectedBubbleIds: readonly ScheduleId[];
+  collapsedBubbleIds?: ReadonlySet<ScheduleId>;
+  bubblesHidden?: boolean;
+  effectiveUiScale: number;
+  barHeight: number;
+  milestoneBandLayout?: import("./milestones").MilestoneBandLayout;
+  bandMilestones?: readonly Milestone[];
+  milestoneBandHeight?: number;
+  milestoneDiamondSize?: number;
+  stickyHiddenIndexes?: readonly number[];
+  stickyDraws?: readonly StickyDraw[];
+  bubbleMeasuredHeights?: ReadonlyMap<ScheduleId, number>;
+  linkPolylinesRef?: RefObject<
+    readonly import("./timelineLinkPolylines").TimelineLinkPolyline[]
+  >;
+};
+
+export function mcpSelectedBubblesPayloadInputFromSnap(
+  snap: McpScreenBridgeSelectedBubblesSnap,
+): McpSelectedBubblesPayloadInput {
+  return {
+    categories: snap.categories,
+    outline: snap.outline,
+    bubbles: snap.bubbles,
+    selectedBubbleIds: snap.selectedBubbleIds,
+    visibleRows: snap.visibleRows,
+    collapsedBubbleIds: snap.collapsedBubbleIds,
+    chartBarVisibility: {
+      visibleRows: snap.visibleRows,
+      scrollX: snap.scrollX,
+      scrollY: snap.scrollY,
+      viewportWidth: snap.chartWidth,
+      viewportHeight: snap.bodyHeight,
+      rowHeight: snap.rowHeight,
+      barHeight: snap.barHeight,
+      pxPerDay: snap.pxPerDay,
+      viewStart: snap.viewStart,
+      effectiveUiScale: snap.effectiveUiScale,
+      stickyHiddenIndexes: snap.stickyHiddenIndexes,
+      stickyDraws: snap.stickyDraws,
+      bubblesHidden: snap.bubblesHidden,
+      collapsedBubbleIds: snap.collapsedBubbleIds,
+      bubbleMeasuredHeights: snap.bubbleMeasuredHeights,
+    },
+    chartMilestoneVisibility:
+      snap.milestoneBandLayout != null &&
+      snap.bandMilestones != null &&
+      snap.milestoneDiamondSize != null
+        ? {
+            milestoneBandLayout: snap.milestoneBandLayout,
+            milestones: snap.bandMilestones,
+            milestoneBandHeight: snap.milestoneBandHeight ?? 0,
+            scrollX: snap.scrollX,
+            viewportWidth: snap.chartWidth,
+            pxPerDay: snap.pxPerDay,
+            viewStart: snap.viewStart,
+            effectiveUiScale: snap.effectiveUiScale,
+            milestoneDiamondSize: snap.milestoneDiamondSize,
+            bubblesHidden: snap.bubblesHidden,
+            collapsedBubbleIds: snap.collapsedBubbleIds,
+            bubbleMeasuredHeights: snap.bubbleMeasuredHeights,
+          }
+        : undefined,
+    chartLinkVisibility: {
+      linkPolylines: snap.linkPolylinesRef?.current ?? [],
+      scrollX: snap.scrollX,
+      viewportWidth: snap.chartWidth,
+      viewportHeight: snap.bodyHeight,
+      effectiveUiScale: snap.effectiveUiScale,
+      bubblesHidden: snap.bubblesHidden,
+      collapsedBubbleIds: snap.collapsedBubbleIds,
+      bubbleMeasuredHeights: snap.bubbleMeasuredHeights,
+    },
   };
 }
 

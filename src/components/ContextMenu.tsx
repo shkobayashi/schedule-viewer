@@ -16,6 +16,43 @@ type ContextMenuProps = {
   onClose: () => void;
 };
 
+type ColorMenuItem = Extract<ContextMenuItem, { type: "color" }>;
+
+function ContextMenuColorInput({ item }: { item: ColorMenuItem }) {
+  const [preview, setPreview] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const onChangeRef = useRef(item.onChange);
+  onChangeRef.current = item.onChange;
+
+  useEffect(() => {
+    setPreview(null);
+  }, [item.value]);
+
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    const onNativeChange = () => {
+      const value = el.value;
+      setPreview(null);
+      onChangeRef.current(value);
+    };
+    el.addEventListener("change", onNativeChange);
+    return () => el.removeEventListener("change", onNativeChange);
+  }, [item.id]);
+
+  return (
+    <input
+      ref={inputRef}
+      type="color"
+      value={preview ?? item.value}
+      aria-label={item.label}
+      onPointerDown={(event) => event.stopPropagation()}
+      onClick={(event) => event.stopPropagation()}
+      onInput={(event) => setPreview(event.currentTarget.value)}
+    />
+  );
+}
+
 export function ContextMenu({ x, y, items, onClose }: ContextMenuProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [shift, setShift] = useState({ x: 0, y: 0 });
@@ -91,11 +128,25 @@ export function ContextMenu({ x, y, items, onClose }: ContextMenuProps) {
       {items.map((item) =>
         item.type === "separator" ? (
           <div key={item.id} className="context-menu-sep" role="separator" />
+        ) : item.type === "label" ? (
+          <div key={item.id} className="context-menu-heading" role="presentation">
+            {item.label}
+          </div>
+        ) : item.type === "color" ? (
+          <label
+            key={item.id}
+            className="context-menu-color"
+            data-menu-item-host="true"
+          >
+            <span className="context-menu-color-label">{item.label}</span>
+            <ContextMenuColorInput item={item} />
+          </label>
         ) : (
           <button
             key={item.id}
             type="button"
-            role="menuitem"
+            role={item.checked != null ? "menuitemcheckbox" : "menuitem"}
+            aria-checked={item.checked != null ? item.checked : undefined}
             className={item.danger ? "danger" : undefined}
             onClick={() => {
               onClose();
@@ -103,7 +154,11 @@ export function ContextMenu({ x, y, items, onClose }: ContextMenuProps) {
             }}
           >
             <span className="context-menu-label">
-              {item.icon ? (
+              {item.checked != null ? (
+                <span className="context-menu-check" aria-hidden="true">
+                  {item.checked ? "✓" : ""}
+                </span>
+              ) : item.icon ? (
                 <span className="context-menu-icon" aria-hidden="true">
                   {item.icon}
                 </span>

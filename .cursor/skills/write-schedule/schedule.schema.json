@@ -106,26 +106,60 @@
         "done": { "type": "boolean" }
       }
     },
+    "bubbleHexColor": {
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+      "description": "#rgb または #rrggbb。保存時は小文字の #rrggbb に正規化する。"
+    },
     "bubbleAnchor": {
       "type": "string",
-      "enum": ["n", "ne", "e", "se", "s", "sw", "w", "nw"]
+      "enum": ["n", "ne", "e", "se", "s", "sw", "w", "nw"],
+      "description": "読み込み時のみ。attach へ移行する。保存時は書かない。"
     },
-    "bubbleTarget": {
+    "bubbleAttachSide": {
+      "type": "string",
+      "enum": ["top", "right", "bottom", "left"]
+    },
+    "bubbleAttach": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["kind", "id"],
+      "required": ["side", "ratio"],
       "properties": {
-        "kind": { "const": "row" },
-        "id": { "$ref": "#/$defs/scheduleId" }
+        "side": { "$ref": "#/$defs/bubbleAttachSide" },
+        "ratio": { "type": "number", "minimum": 0, "maximum": 1 }
       }
+    },
+    "bubbleTarget": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "id"],
+          "properties": {
+            "kind": { "enum": ["row", "bar", "milestone", "bubble"] },
+            "id": { "$ref": "#/$defs/scheduleId" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "id", "peer"],
+          "properties": {
+            "kind": { "enum": ["predecessor", "connection"] },
+            "id": { "$ref": "#/$defs/scheduleId" },
+            "peer": { "$ref": "#/$defs/scheduleId" }
+          }
+        }
+      ]
     },
     "bubble": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "target", "anchor", "dx", "dy", "width", "text"],
+      "required": ["id", "target", "dx", "dy", "width", "text"],
       "properties": {
         "id": { "$ref": "#/$defs/scheduleId" },
         "target": { "$ref": "#/$defs/bubbleTarget" },
+        "attach": { "$ref": "#/$defs/bubbleAttach" },
         "anchor": { "$ref": "#/$defs/bubbleAnchor" },
         "dx": { "type": "number" },
         "dy": { "type": "number" },
@@ -134,6 +168,23 @@
           "type": "string",
           "minLength": 1,
           "description": "1文字以上。改行を含めてよい。"
+        },
+        "fill": {
+          "$ref": "#/$defs/bubbleHexColor",
+          "description": "吹き出し本体の地。省略時はテーマの地。"
+        },
+        "textColor": {
+          "$ref": "#/$defs/bubbleHexColor",
+          "description": "吹き出し本文の色。省略時はテーマの文字色。"
+        },
+        "bold": {
+          "const": true,
+          "description": "太字。省略時は通常の太さ。"
+        },
+        "fontSize": {
+          "type": "string",
+          "enum": ["sm", "lg"],
+          "description": "本文のサイズ。sm は 10px、省略時は中（12px）、lg は 16px。"
         }
       }
     },

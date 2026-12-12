@@ -30,6 +30,7 @@ import {
 } from "./rows";
 import type { McpTaskVisibility, McpViewVisible, McpViewportForReadTools } from "./mcpVisible";
 import {
+  displayedCollapsedBubbleSet,
   displayedCollapsedSet,
   explanationViewActive,
   orderedExplainMilestoneGroupIdsForRead,
@@ -59,6 +60,36 @@ import {
   type FilteredTaskRef,
 } from "./rows";
 import { hasTaskTodos } from "./taskTodos";
+import {
+  estimateSidebarBubbleMeasuredHeight,
+  sidebarBubbleLayoutEnvForVisibleRows,
+} from "./bubbleLayout";
+import {
+  chartBarBubbleLayoutEnvFromTimeline,
+  chartBarSpeechBubbles,
+  layoutVisibleChartBarBubblePaints,
+} from "./chartBarBubbleLayout";
+import {
+  chartMilestoneBubbleLayoutEnvFromBand,
+  chartMilestoneSpeechBubbles,
+  layoutVisibleChartMilestoneBubblePaints,
+} from "./chartMilestoneBubbleLayout";
+import {
+  chartLinkBubbleLayoutEnvFromTimeline,
+  chartLinkSpeechBubbles,
+  layoutVisibleChartLinkBubblePaints,
+} from "./chartLinkBubbleLayout";
+import type { MilestoneBandLayout } from "./milestones";
+import type { TimelineLinkPolyline } from "./timelineLinkPolylines";
+import { buildTimelineTaskAnchors } from "./timelineLiveAnchors";
+import { daysBetween } from "./dates";
+import type { StickyDraw } from "./stickyRows";
+import {
+  resolveSpeechBubbleRowKind,
+  rowNameMap,
+  type SpeechBubbleRowKindMcp,
+} from "./bubbles";
+import { visibleSpeechBubbleIdSet } from "./speechBubbleVisibility";
 import { filterTimelineBodyGuideLineMilestones } from "./timelineBodyGuideMilestones";
 import {
   NO_MILESTONE_FILTER,
@@ -77,10 +108,12 @@ import {
   type ScheduleFilters,
   type ScheduleId,
   type ScheduleLevelDef,
+  type SpeechBubble,
   type StatusFilter,
   type Task,
   type TaskFieldValues,
   type TaskTodoItem,
+  type VisibleRow,
 } from "./types";
 
 export const MCP_SCREEN_CONTEXT_MAX_BYTES = 10 * 1024 * 1024;
@@ -102,6 +135,7 @@ export {
   MCP_TOOL_SCHEDULE_DIFF,
   MCP_TOOL_SELECTED_TASK,
   MCP_TOOL_SELECTED_TASKS,
+  MCP_TOOL_SELECTED_BUBBLES,
   MCP_TOOL_SET_PREFERENCES,
   MCP_TOOL_SET_VIEW,
   MCP_TOOL_EXPLAIN_VIEW,
@@ -184,6 +218,7 @@ export type McpViewExplanation = {
   milestoneGroupIds?: ScheduleId[];
   milestoneIds?: ScheduleId[];
   baseCollapsed: McpCollapsedEntry[];
+  baseCollapsedBubbles?: McpCollapsedBubbleEntry[];
 };
 
 export type McpMilestoneGuideLine = {
@@ -195,8 +230,14 @@ export type McpMilestoneGuideLine = {
   drawn: boolean;
 };
 
+export type McpCollapsedBubbleEntry = {
+  id: ScheduleId;
+  text: string;
+};
+
 export type McpViewForReadTools = {
   collapsed: McpCollapsedEntry[];
+  collapsedBubbles?: McpCollapsedBubbleEntry[];
   visible?: McpViewVisible;
   explanation?: McpViewExplanation;
   milestoneGuideLines: McpMilestoneGuideLine[];
@@ -206,6 +247,7 @@ export type McpViewForReadTools = {
   };
   rowDensity: RowDensity;
   lightning: boolean;
+  bubblesHidden: boolean;
   columns: SidebarColumnsPreference;
   colorScheme: {
     preference: ColorSchemePreference;
@@ -233,6 +275,10 @@ export type McpViewForReadToolsInput = {
   milestoneGuideLineIds?: ReadonlySet<ScheduleId>;
   milestoneGuideCenterYById?: ReadonlyMap<ScheduleId, number>;
   viewport?: McpViewportForReadTools;
+  bubbles?: readonly SpeechBubble[];
+  collapsedBubbleIds?: ReadonlySet<ScheduleId>;
+  userCollapsedBubbleIds?: ReadonlySet<ScheduleId>;
+  bubblesHidden?: boolean;
 };
 
 /** タスクの `colorId` が指す色。LLM が id を選ぶ手がかり。 */
@@ -322,6 +368,20 @@ function calendarDatedEntriesForMcp(
     if (name) return { date: entry.date, name };
     return { date: entry.date };
   });
+}
+
+function collectCollapsedBubblesInDocumentOrder(
+  collapsedIds: ReadonlySet<ScheduleId>,
+  bubbles: readonly SpeechBubble[] | undefined,
+): McpCollapsedBubbleEntry[] {
+  if (bubbles == null || collapsedIds.size === 0) return [];
+  const out: McpCollapsedBubbleEntry[] = [];
+  for (const bubble of bubbles) {
+    if (collapsedIds.has(bubble.id)) {
+      out.push({ id: bubble.id, text: bubble.text });
+    }
+  }
+  return out;
 }
 
 function collectCollapsedInDocumentOrder(
@@ -426,6 +486,7 @@ export function defaultMcpViewForReadToolsInput(
     outline,
     milestoneGuideLineIds: new Set(),
     milestoneGuideCenterYById: new Map(),
+    bubblesHidden: false,
   };
 }
 
@@ -481,14 +542,32 @@ export function buildMcpViewForReadTools(
         ev.milestoneIds,
       );
     }
+    if (ev.collapsedBubbleOverride != null) {
+      const userBubbleCollapsed =
+        input.userCollapsedBubbleIds ?? input.collapsedBubbleIds ?? new Set();
+      payload.baseCollapsedBubbles = collectCollapsedBubblesInDocumentOrder(
+        userBubbleCollapsed,
+        input.bubbles,
+      );
+    }
     return payload;
   })();
+  const userBubbleCollapsed =
+    input.userCollapsedBubbleIds ?? input.collapsedBubbleIds ?? new Set();
+  const displayBubbleCollapsed = explanationViewActive(input.explanationView ?? null)
+    ? displayedCollapsedBubbleSet(userBubbleCollapsed, input.explanationView ?? null)
+    : (input.collapsedBubbleIds ?? userBubbleCollapsed);
+  const collapsedBubbles = collectCollapsedBubblesInDocumentOrder(
+    displayBubbleCollapsed,
+    input.bubbles,
+  );
   return {
     collapsed: collectCollapsedInDocumentOrder(
       displayCollapsed,
       input.categories,
       input.outline,
     ),
+    ...(collapsedBubbles.length > 0 ? { collapsedBubbles } : {}),
     ...(explanationPayload ? { explanation: explanationPayload } : {}),
     ...(input.viewport != null
       ? { visible: buildMcpViewVisible(input.viewport) }
@@ -500,6 +579,7 @@ export function buildMcpViewForReadTools(
     },
     rowDensity: input.rowDensity,
     lightning: input.showLightningLine,
+    bubblesHidden: input.bubblesHidden ?? false,
     columns: { ...input.sidebarColumns },
     colorScheme: {
       preference: input.colorSchemePreference,
@@ -603,16 +683,17 @@ function attachExplanationOverlay<T extends { view: McpViewForReadTools }>(
 ): T & { explanationOverlay?: McpExplanationOverlayPayload } {
   if (!explanationOverlayActive(overlay ?? null)) return payload;
   const explanationOverlay = buildMcpExplanationOverlay({
+    visibleRows: [],
+    pxPerDay: 1,
+    scrollX: 0,
+    scrollY: 0,
+    rowHeight: 0,
+    bodyHeight: 0,
+    chartWidth: 0,
+    timelineStart: new Date(0),
+    liveAnchors: new Map(),
+    ...build,
     overlay: overlay ?? null,
-    visibleRows: build?.visibleRows ?? [],
-    pxPerDay: build?.pxPerDay ?? 1,
-    scrollX: build?.scrollX ?? 0,
-    scrollY: build?.scrollY ?? 0,
-    rowHeight: build?.rowHeight ?? 0,
-    bodyHeight: build?.bodyHeight ?? 0,
-    chartWidth: build?.chartWidth ?? 0,
-    timelineStart: build?.timelineStart ?? new Date(0),
-    liveAnchors: build?.liveAnchors ?? new Map(),
   });
   if (explanationOverlay == null) return payload;
   return { ...payload, explanationOverlay };
@@ -1121,6 +1202,429 @@ export function buildSelectedTasksPayload(
     input.explanationOverlay,
     input.explanationOverlayBuild,
   );
+}
+
+export type SelectedBubbleMcpEntry = {
+  id: ScheduleId;
+  text: string;
+  attach: { side: SpeechBubble["attach"]["side"]; ratio: number };
+  dx: number;
+  dy: number;
+  width: number;
+  fill?: string;
+  textColor?: string;
+  bold?: true;
+  fontSize?: SpeechBubble["fontSize"];
+  collapsed: boolean;
+  visible: boolean;
+  target:
+    | {
+        kind: SpeechBubbleRowKindMcp;
+        id: ScheduleId;
+        name: string;
+      }
+    | {
+        kind: "bar";
+        id: ScheduleId;
+        name: string;
+      }
+    | {
+        kind: "milestone";
+        id: ScheduleId;
+        name: string;
+      }
+    | {
+        kind: "predecessor";
+        id: ScheduleId;
+        peer: ScheduleId;
+        name: string;
+      }
+    | {
+        kind: "connection";
+        id: ScheduleId;
+        peer: ScheduleId;
+        name: string;
+      }
+    | {
+        kind: "bubble";
+        id: ScheduleId;
+      };
+};
+
+export type SelectedBubblesMcpPayload = {
+  bubbles: SelectedBubbleMcpEntry[];
+};
+
+export type ChartMilestoneBubbleVisibilityInput = {
+  milestoneBandLayout: MilestoneBandLayout;
+  milestones: readonly import("./types").Milestone[];
+  milestoneBandHeight: number;
+  scrollX: number;
+  viewportWidth: number;
+  pxPerDay: number;
+  viewStart: Date;
+  effectiveUiScale: number;
+  milestoneDiamondSize: number;
+  bubblesHidden?: boolean;
+  collapsedBubbleIds?: ReadonlySet<ScheduleId>;
+  bubbleMeasuredHeights?: ReadonlyMap<ScheduleId, number>;
+};
+
+export type ChartLinkBubbleVisibilityInput = {
+  linkPolylines: readonly TimelineLinkPolyline[];
+  scrollX: number;
+  viewportWidth: number;
+  viewportHeight: number;
+  effectiveUiScale: number;
+  bubblesHidden?: boolean;
+  collapsedBubbleIds?: ReadonlySet<ScheduleId>;
+  bubbleMeasuredHeights?: ReadonlyMap<ScheduleId, number>;
+};
+
+export type ChartBarBubbleVisibilityInput = {
+  visibleRows: readonly VisibleRow[];
+  scrollX: number;
+  scrollY: number;
+  viewportWidth: number;
+  viewportHeight: number;
+  rowHeight: number;
+  barHeight: number;
+  pxPerDay: number;
+  viewStart: Date;
+  effectiveUiScale: number;
+  stickyHiddenIndexes?: readonly number[];
+  stickyDraws?: readonly StickyDraw[];
+  bubblesHidden?: boolean;
+  collapsedBubbleIds?: ReadonlySet<ScheduleId>;
+  bubbleMeasuredHeights?: ReadonlyMap<ScheduleId, number>;
+};
+
+function chartBarBubbleLayoutEnvForVisibility(
+  input: ChartBarBubbleVisibilityInput,
+) {
+  const dateToX = (d: Date) =>
+    daysBetween(input.viewStart, d) * input.pxPerDay;
+  const liveAnchors = buildTimelineTaskAnchors({
+    visibleRows: input.visibleRows,
+    scrollY: input.scrollY,
+    rowHeight: input.rowHeight,
+    barHeight: input.barHeight,
+    pxPerDay: input.pxPerDay,
+    dateToX,
+  });
+  return chartBarBubbleLayoutEnvFromTimeline({
+    rows: input.visibleRows,
+    scrollX: input.scrollX,
+    scrollY: input.scrollY,
+    viewportWidth: input.viewportWidth,
+    viewportHeight: input.viewportHeight,
+    rowHeight: input.rowHeight,
+    barHeight: input.barHeight,
+    hiddenIndexes: input.stickyHiddenIndexes ?? [],
+    stickyDraws: input.stickyDraws ?? [],
+    scale: input.effectiveUiScale,
+    liveAnchors,
+    collapsedBubbleIds: input.collapsedBubbleIds,
+    bubblesHidden: input.bubblesHidden,
+    measuredHeightFor: (bubble) =>
+      input.bubbleMeasuredHeights?.get(bubble.id) ??
+      estimateSidebarBubbleMeasuredHeight(
+        bubble.text,
+        bubble.width,
+        input.effectiveUiScale,
+      ),
+  });
+}
+
+function linkBubbleTargetDisplayName(
+  doc: ScheduleDocument,
+  target: Extract<
+    SpeechBubble["target"],
+    { kind: "predecessor" } | { kind: "connection" }
+  >,
+): string | null {
+  const peerTask = findTaskInDocument(
+    doc.categories,
+    doc.outline,
+    target.peer,
+  );
+  const idTask = findTaskInDocument(doc.categories, doc.outline, target.id);
+  if (peerTask == null || idTask == null) return null;
+  if (target.kind === "predecessor") {
+    return `${peerTask.name} → ${idTask.name}`;
+  }
+  return `${idTask.name} — ${peerTask.name}`;
+}
+
+function chartLinkBubbleVisibleOnScreen(
+  bubbleId: ScheduleId,
+  bubbles: readonly SpeechBubble[] | undefined,
+  chartLinkVisibility: ChartLinkBubbleVisibilityInput | undefined,
+): boolean {
+  if (chartLinkVisibility == null || bubbles == null) return false;
+  const env = chartLinkBubbleLayoutEnvFromTimeline({
+    linkPolylines: chartLinkVisibility.linkPolylines,
+    scrollX: chartLinkVisibility.scrollX,
+    viewportWidth: chartLinkVisibility.viewportWidth,
+    viewportHeight: chartLinkVisibility.viewportHeight,
+    scale: chartLinkVisibility.effectiveUiScale,
+    collapsedBubbleIds: chartLinkVisibility.collapsedBubbleIds,
+    bubblesHidden: chartLinkVisibility.bubblesHidden,
+    measuredHeightFor: (bubble) =>
+      chartLinkVisibility.bubbleMeasuredHeights?.get(bubble.id) ??
+      estimateSidebarBubbleMeasuredHeight(
+        bubble.text,
+        bubble.width,
+        chartLinkVisibility.effectiveUiScale,
+      ),
+  });
+  const paints = layoutVisibleChartLinkBubblePaints(
+    chartLinkSpeechBubbles(bubbles),
+    env,
+  );
+  return paints.has(bubbleId);
+}
+
+function chartBarBubbleVisibleOnScreen(
+  bubbleId: ScheduleId,
+  bubbles: readonly SpeechBubble[] | undefined,
+  chartBarVisibility: ChartBarBubbleVisibilityInput | undefined,
+): boolean {
+  if (chartBarVisibility == null || bubbles == null) return false;
+  const env = chartBarBubbleLayoutEnvForVisibility(chartBarVisibility);
+  const paints = layoutVisibleChartBarBubblePaints(
+    chartBarSpeechBubbles(bubbles),
+    env,
+  );
+  return paints.has(bubbleId);
+}
+
+function chartMilestoneBubbleLayoutEnvForVisibility(
+  input: ChartMilestoneBubbleVisibilityInput,
+) {
+  const dateToX = (d: Date) =>
+    daysBetween(input.viewStart, d) * input.pxPerDay;
+  return chartMilestoneBubbleLayoutEnvFromBand({
+    bandLayout: input.milestoneBandLayout,
+    milestones: input.milestones,
+    scrollX: input.scrollX,
+    viewportWidth: input.viewportWidth,
+    scale: input.effectiveUiScale,
+    pxPerDay: input.pxPerDay,
+    dateToX,
+    diamondSize: input.milestoneDiamondSize,
+    collapsedBubbleIds: input.collapsedBubbleIds,
+    bubblesHidden: input.bubblesHidden,
+    bandVisible: input.milestoneBandHeight > 0,
+    measuredHeightFor: (bubble) =>
+      input.bubbleMeasuredHeights?.get(bubble.id) ??
+      estimateSidebarBubbleMeasuredHeight(
+        bubble.text,
+        bubble.width,
+        input.effectiveUiScale,
+      ),
+  });
+}
+
+function chartMilestoneBubbleVisibleOnScreen(
+  bubbleId: ScheduleId,
+  bubbles: readonly SpeechBubble[] | undefined,
+  chartMilestoneVisibility: ChartMilestoneBubbleVisibilityInput | undefined,
+): boolean {
+  if (chartMilestoneVisibility == null || bubbles == null) return false;
+  const env = chartMilestoneBubbleLayoutEnvForVisibility(chartMilestoneVisibility);
+  const paints = layoutVisibleChartMilestoneBubblePaints(
+    chartMilestoneSpeechBubbles(bubbles),
+    env,
+  );
+  return paints.has(bubbleId);
+}
+
+function selectedBubbleVisibleOnScreen(
+  bubbleId: ScheduleId,
+  bubbles: readonly SpeechBubble[] | undefined,
+  visibleRows: readonly VisibleRow[],
+  collapsedBubbleIds: ReadonlySet<ScheduleId> | undefined,
+  chartBarVisibility: ChartBarBubbleVisibilityInput | undefined,
+  chartMilestoneVisibility?: ChartMilestoneBubbleVisibilityInput,
+  chartLinkVisibility?: ChartLinkBubbleVisibilityInput,
+): boolean {
+  const bubble = bubbles?.find((item) => item.id === bubbleId);
+  if (bubble?.target.kind === "bar") {
+    return chartBarBubbleVisibleOnScreen(
+      bubbleId,
+      bubbles,
+      chartBarVisibility,
+    );
+  }
+  if (bubble?.target.kind === "milestone") {
+    return chartMilestoneBubbleVisibleOnScreen(
+      bubbleId,
+      bubbles,
+      chartMilestoneVisibility,
+    );
+  }
+  if (bubble?.target.kind === "predecessor" || bubble?.target.kind === "connection") {
+    return chartLinkBubbleVisibleOnScreen(
+      bubbleId,
+      bubbles,
+      chartLinkVisibility,
+    );
+  }
+  const env = sidebarBubbleLayoutEnvForVisibleRows(visibleRows, {
+    collapsedBubbleIds: collapsedBubbleIds ?? new Set(),
+  });
+  return visibleSpeechBubbleIdSet(bubbles, env).has(bubbleId);
+}
+
+export function buildSelectedBubblesPayload(input: {
+  categories: Category[];
+  outline?: OutlineRoot | undefined;
+  bubbles: readonly SpeechBubble[] | undefined;
+  selectedBubbleIds: readonly ScheduleId[];
+  visibleRows: readonly VisibleRow[];
+  collapsedBubbleIds?: ReadonlySet<ScheduleId>;
+  chartBarVisibility?: ChartBarBubbleVisibilityInput;
+  chartMilestoneVisibility?: ChartMilestoneBubbleVisibilityInput;
+  chartLinkVisibility?: ChartLinkBubbleVisibilityInput;
+}): SelectedBubblesMcpPayload {
+  const doc: ScheduleDocument = {
+    schemaVersion: SCHEDULE_SCHEMA_VERSION,
+    title: "",
+    milestoneGroups: [],
+    milestones: [...(input.chartMilestoneVisibility?.milestones ?? [])],
+    categories: input.categories,
+    outline: input.outline,
+    bubbles: input.bubbles?.length ? [...input.bubbles] : undefined,
+  };
+  const byId = new Map(
+    (input.bubbles ?? []).map((bubble) => [bubble.id, bubble] as const),
+  );
+  const names = rowNameMap(doc);
+  const out: SelectedBubbleMcpEntry[] = [];
+  for (const bubbleId of input.selectedBubbleIds) {
+    const bubble = byId.get(bubbleId);
+    if (bubble == null) continue;
+    const visible = selectedBubbleVisibleOnScreen(
+      bubble.id,
+      input.bubbles,
+      input.visibleRows,
+      input.collapsedBubbleIds,
+      input.chartBarVisibility,
+      input.chartMilestoneVisibility,
+      input.chartLinkVisibility,
+    );
+    if (bubble.target.kind === "bar") {
+      const task = findTaskInDocument(
+        doc.categories,
+        doc.outline,
+        bubble.target.id,
+      );
+      if (task == null) continue;
+      out.push({
+        id: bubble.id,
+        text: bubble.text,
+        attach: { side: bubble.attach.side, ratio: bubble.attach.ratio },
+        dx: bubble.dx,
+        dy: bubble.dy,
+        width: bubble.width,
+        ...(bubble.fill !== undefined ? { fill: bubble.fill } : {}),
+        ...(bubble.textColor !== undefined ? { textColor: bubble.textColor } : {}),
+        ...(bubble.bold === true ? { bold: true as const } : {}),
+        ...(bubble.fontSize !== undefined ? { fontSize: bubble.fontSize } : {}),
+        collapsed: input.collapsedBubbleIds?.has(bubble.id) ?? false,
+        visible,
+        target: { kind: "bar", id: bubble.target.id, name: task.name },
+      });
+      continue;
+    }
+    if (bubble.target.kind === "milestone") {
+      const milestone = input.chartMilestoneVisibility?.milestones.find(
+        (item) => item.id === bubble.target.id,
+      );
+      if (milestone == null) continue;
+      out.push({
+        id: bubble.id,
+        text: bubble.text,
+        attach: { side: bubble.attach.side, ratio: bubble.attach.ratio },
+        dx: bubble.dx,
+        dy: bubble.dy,
+        width: bubble.width,
+        ...(bubble.fill !== undefined ? { fill: bubble.fill } : {}),
+        ...(bubble.textColor !== undefined ? { textColor: bubble.textColor } : {}),
+        ...(bubble.bold === true ? { bold: true as const } : {}),
+        ...(bubble.fontSize !== undefined ? { fontSize: bubble.fontSize } : {}),
+        collapsed: input.collapsedBubbleIds?.has(bubble.id) ?? false,
+        visible,
+        target: { kind: "milestone", id: bubble.target.id, name: milestone.name },
+      });
+      continue;
+    }
+    if (bubble.target.kind === "predecessor" || bubble.target.kind === "connection") {
+      const name = linkBubbleTargetDisplayName(doc, bubble.target);
+      if (name == null) continue;
+      out.push({
+        id: bubble.id,
+        text: bubble.text,
+        attach: { side: bubble.attach.side, ratio: bubble.attach.ratio },
+        dx: bubble.dx,
+        dy: bubble.dy,
+        width: bubble.width,
+        ...(bubble.fill !== undefined ? { fill: bubble.fill } : {}),
+        ...(bubble.textColor !== undefined ? { textColor: bubble.textColor } : {}),
+        ...(bubble.bold === true ? { bold: true as const } : {}),
+        ...(bubble.fontSize !== undefined ? { fontSize: bubble.fontSize } : {}),
+        collapsed: input.collapsedBubbleIds?.has(bubble.id) ?? false,
+        visible,
+        target: {
+          kind: bubble.target.kind,
+          id: bubble.target.id,
+          peer: bubble.target.peer,
+          name,
+        },
+      });
+      continue;
+    }
+    if (bubble.target.kind === "bubble") {
+      if (!byId.has(bubble.target.id)) continue;
+      out.push({
+        id: bubble.id,
+        text: bubble.text,
+        attach: { side: bubble.attach.side, ratio: bubble.attach.ratio },
+        dx: bubble.dx,
+        dy: bubble.dy,
+        width: bubble.width,
+        ...(bubble.fill !== undefined ? { fill: bubble.fill } : {}),
+        ...(bubble.textColor !== undefined ? { textColor: bubble.textColor } : {}),
+        ...(bubble.bold === true ? { bold: true as const } : {}),
+        ...(bubble.fontSize !== undefined ? { fontSize: bubble.fontSize } : {}),
+        collapsed: input.collapsedBubbleIds?.has(bubble.id) ?? false,
+        visible,
+        target: { kind: "bubble", id: bubble.target.id },
+      });
+      continue;
+    }
+    const rowId = bubble.target.id;
+    const kind = resolveSpeechBubbleRowKind(doc, rowId);
+    const name = names.get(rowId);
+    if (kind == null || name == null) continue;
+    out.push({
+      id: bubble.id,
+      text: bubble.text,
+      attach: { side: bubble.attach.side, ratio: bubble.attach.ratio },
+      dx: bubble.dx,
+      dy: bubble.dy,
+      width: bubble.width,
+      ...(bubble.fill !== undefined ? { fill: bubble.fill } : {}),
+      ...(bubble.textColor !== undefined ? { textColor: bubble.textColor } : {}),
+      ...(bubble.bold === true ? { bold: true as const } : {}),
+      ...(bubble.fontSize !== undefined ? { fontSize: bubble.fontSize } : {}),
+      collapsed: input.collapsedBubbleIds?.has(bubble.id) ?? false,
+      visible,
+      target: { kind, id: rowId, name },
+    });
+  }
+  return { bubbles: out };
 }
 
 export function buildScheduleDiffPayload(input: {

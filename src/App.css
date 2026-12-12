@@ -1478,6 +1478,20 @@ body {
   background: var(--border);
 }
 
+.context-menu-heading {
+  padding: calc(6px * var(--s)) calc(10px * var(--s)) calc(2px * var(--s));
+  font-size: calc(11px * var(--s));
+  color: var(--muted);
+}
+
+.context-menu-check {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: calc(14px * var(--s));
+  justify-content: center;
+  opacity: 0.9;
+}
+
 .context-menu-label {
   display: inline-flex;
   align-items: center;
@@ -1498,6 +1512,40 @@ body {
   display: inline-flex;
   flex-shrink: 0;
   opacity: 0.85;
+}
+
+.context-menu-color {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(16px * var(--s));
+  width: 100%;
+  box-sizing: border-box;
+  padding: calc(6px * var(--s)) calc(10px * var(--s));
+  border-radius: var(--radius-md);
+  font-size: calc(12px * var(--s));
+  color: var(--text);
+  cursor: default;
+}
+
+.context-menu-color:hover {
+  background: var(--panel);
+}
+
+.context-menu-color-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.context-menu-color input[type="color"] {
+  flex-shrink: 0;
+  width: calc(28px * var(--s));
+  height: calc(24px * var(--s));
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: calc(4px * var(--s));
+  background: transparent;
+  cursor: pointer;
 }
 
 .settings-layout {
@@ -2645,7 +2693,35 @@ button:focus-visible,
   inset: 0;
   pointer-events: none;
   overflow: visible;
-  z-index: 0;
+  z-index: 5;
+}
+
+.chart-bar-bubbles-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 4;
+}
+
+.chart-link-bubbles-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 4;
+}
+
+.timeline-milestone-band-host {
+  position: relative;
+}
+
+.chart-milestone-bubbles-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 4;
 }
 
 .sidebar-bubbles-tails {
@@ -2676,9 +2752,60 @@ button:focus-visible,
   line-height: 1.35;
 }
 
+.sidebar-bubble.sidebar-bubble--custom-fill {
+  background: transparent;
+}
+
 .sidebar-bubble.selected {
   outline: 1px solid var(--accent);
   outline-offset: 1px;
+}
+
+.sidebar-bubble-collapsed-marker {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  pointer-events: auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: calc(4px * var(--s, 1));
+  background: var(--surface);
+  color: var(--text);
+  font-size: calc(12px * var(--s, 1));
+  line-height: 1;
+  cursor: pointer;
+}
+
+.sidebar-bubble-collapsed-marker.selected {
+  outline: 1px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.sidebar-bubble-toggle {
+  position: absolute;
+  top: calc(4px * var(--s, 1));
+  right: calc(4px * var(--s, 1));
+  z-index: 2;
+  box-sizing: border-box;
+  width: calc(18px * var(--s, 1));
+  height: calc(18px * var(--s, 1));
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: calc(4px * var(--s, 1));
+  background: var(--surface);
+  color: var(--text);
+  font-size: calc(12px * var(--s, 1));
+  line-height: calc(16px * var(--s, 1));
+  text-align: center;
+  cursor: pointer;
+}
+
+.sidebar-bubble-toggle.sidebar-bubble-collapsed-marker {
+  top: auto;
+  right: auto;
 }
 
 .sidebar-bubble-body {
@@ -2719,6 +2846,33 @@ button:focus-visible,
   cursor: ew-resize;
 }
 
+.sidebar-bubble-retarget-handle {
+  position: absolute;
+  z-index: 6;
+  box-sizing: border-box;
+  pointer-events: auto;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  background: var(--surface);
+  cursor: grab;
+}
+
+.sidebar-bubble-retarget-candidate {
+  position: absolute;
+  z-index: 6;
+  box-sizing: border-box;
+  pointer-events: none;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  opacity: 0.85;
+}
+
+.sidebar-bubble-retarget-candidate.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 25%, var(--surface));
+}
+
 .sidebar-row--explanation-mark-change {
   outline: 2px solid var(--explanation-mark-change-ring);
   outline-offset: -2px;
@@ -2749,6 +2903,14 @@ button:focus-visible,
   pointer-events: none;
   overflow: visible;
   z-index: 6;
+}
+
+.explanation-bubble-mark-frame {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+  outline-width: 2px;
+  outline-offset: -2px;
 }
 
 .chart-top-banners {

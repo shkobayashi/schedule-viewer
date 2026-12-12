@@ -41,17 +41,263 @@ import {
   cloneBubbles,
   collectDisappearingRowIdsForCategory,
   collectDisappearingRowIdsForOutlineBranch,
+  collectScheduleEntityIds,
+  moveSpeechBubbleToEnd,
+  parseBubbleAttachRatio,
+  parseBubbleAttachSide,
+  parseSpeechBubbleColor,
+  parseSpeechBubbleFontSize,
+  mergeBubbleRemoval,
+  removeBubblesForDeletedPredecessorLink,
   removeBubblesForDeletedRows,
+  removeBubblesForDeletedTasks,
+  bubbleRetargetWouldCycle,
+  directChildrenOfBubble,
+  removeSpeechBubble,
+  removeSpeechBubbleAndDescendants,
+  replaceSpeechBubble,
+  type SpeechBubblePatch,
+  resolveSpeechBubbleRowKind,
+  SPEECH_BUBBLE_DEFAULT_ATTACH,
+  SPEECH_BUBBLE_DEFAULT_DX,
+  SPEECH_BUBBLE_DEFAULT_DY,
+  SPEECH_BUBBLE_DEFAULT_WIDTH,
+  speechBubblesOrEmpty,
 } from "./bubbles";
+import {
+  connectionLinkExistsInDocument,
+  predecessorLinkExistsInDocument,
+} from "./bubbleLinkTarget";
+import { collectScheduleIds, uniqueScheduleId } from "./tasks";
 import { cloneConnections } from "./connections";
 import type {
+  BubbleAttach,
   Category,
   OutlineRoot,
   ScheduleDocument,
   ScheduleId,
+  SpeechBubble,
   Task,
   VisibleRow,
 } from "./types";
+const MCP_BUBBLE_MIN_WIDTH = 72;
+
+function bubbleTextEmptyMessage(text: string): string | null {
+  return text.trim().length === 0 ? "文が空です。" : null;
+}
+
+function parseFiniteDxDy(
+  value: unknown,
+  label: "dx" | "dy",
+): { ok: true; value: number } | { ok: false; message: string } {
+  if (value === undefined) {
+    return {
+      ok: true,
+      value: label === "dx" ? SPEECH_BUBBLE_DEFAULT_DX : SPEECH_BUBBLE_DEFAULT_DY,
+    };
+  }
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    return {
+      ok: false,
+      message:
+        label === "dx"
+          ? "dx は有限の数にしてください。"
+          : "dy は有限の数にしてください。",
+    };
+  }
+  return { ok: true, value };
+}
+
+function parseMcpBubbleBoldField(
+  value: unknown,
+): { ok: true; value: true | null | undefined } | { ok: false; message: string } {
+  if (value === undefined) {
+    return { ok: true, value: undefined };
+  }
+  if (value === null || value === false) {
+    return { ok: true, value: null };
+  }
+  if (value === true) {
+    return { ok: true, value: true };
+  }
+  return { ok: false, message: "bold は true または null にしてください。" };
+}
+
+function parseMcpBubbleFontSizeField(
+  value: unknown,
+): {
+  ok: true;
+  value: SpeechBubblePatch["fontSize"];
+} | { ok: false; message: string } {
+  if (value === undefined) {
+    return { ok: true, value: undefined };
+  }
+  if (value === null || value === "md") {
+    return { ok: true, value: null };
+  }
+  const parsed = parseSpeechBubbleFontSize(value);
+  if (parsed == null) {
+    return {
+      ok: false,
+      message: 'fontSize は "sm"、"lg"、null、または "md" にしてください。',
+    };
+  }
+  return { ok: true, value: parsed };
+}
+
+function parseMcpBubbleColorField(
+  value: unknown,
+  field: "fill" | "textColor",
+): { ok: true; value: string | null | undefined } | { ok: false; message: string } {
+  if (value === undefined) {
+    return { ok: true, value: undefined };
+  }
+  if (value === null) {
+    return { ok: true, value: null };
+  }
+  if (typeof value !== "string") {
+    return {
+      ok: false,
+      message: `${field} は #rgb または #rrggbb にしてください。`,
+    };
+  }
+  const normalized = parseSpeechBubbleColor(value);
+  if (normalized == null) {
+    return {
+      ok: false,
+      message: `${field} は #rgb または #rrggbb にしてください。`,
+    };
+  }
+  return { ok: true, value: normalized };
+}
+
+function parseBubbleWidth(
+  value: unknown,
+): { ok: true; value: number } | { ok: false; message: string } {
+  if (value === undefined) {
+    return { ok: true, value: SPEECH_BUBBLE_DEFAULT_WIDTH };
+  }
+  if (typeof value !== "number" || !Number.isFinite(value) || value < MCP_BUBBLE_MIN_WIDTH) {
+    return { ok: false, message: "幅は 72 以上にしてください。" };
+  }
+  return { ok: true, value };
+}
+
+function parseBubbleAttach(
+  sideValue: unknown,
+  ratioValue: unknown,
+): { ok: true; value: BubbleAttach } | { ok: false; message: string } {
+  const side =
+    sideValue === undefined
+      ? SPEECH_BUBBLE_DEFAULT_ATTACH.side
+      : parseBubbleAttachSide(sideValue);
+  if (side == null) {
+    return {
+      ok: false,
+      message: 'side は top、right、bottom、left のいずれかです。',
+    };
+  }
+  const ratio =
+    ratioValue === undefined
+      ? SPEECH_BUBBLE_DEFAULT_ATTACH.ratio
+      : parseBubbleAttachRatio(ratioValue);
+  if (ratio == null) {
+    return {
+      ok: false,
+      message: "ratio は 0 以上 1 以下の有限数にしてください。",
+    };
+  }
+  return { ok: true, value: { side, ratio } };
+}
+
+function validateMcpLinkBubbleTarget(
+  document: ScheduleDocument,
+  target: Extract<
+    SpeechBubble["target"],
+    { kind: "predecessor" } | { kind: "connection" }
+  >,
+): { ok: true } | { ok: false; message: string } {
+  const { id, peer } = target;
+  if (id === peer) {
+    return { ok: false, message: "タスクが見つかりません。" };
+  }
+  if (
+    findTaskInDocument(document.categories, document.outline, id) == null ||
+    findTaskInDocument(document.categories, document.outline, peer) == null
+  ) {
+    return { ok: false, message: "タスクが見つかりません。" };
+  }
+  if (
+    target.kind === "connection" &&
+    id >= peer
+  ) {
+    return {
+      ok: false,
+      message: "繋がりの id は peer より小さいタスク ID にしてください。",
+    };
+  }
+  if (
+    target.kind === "predecessor" &&
+    !predecessorLinkExistsInDocument(document, peer, id)
+  ) {
+    return { ok: false, message: "前後関係線が見つかりません。" };
+  }
+  if (
+    target.kind === "connection" &&
+    !connectionLinkExistsInDocument(document, id, peer)
+  ) {
+    return { ok: false, message: "繋がり線が見つかりません。" };
+  }
+  return { ok: true };
+}
+
+function parseMcpBubbleTarget(
+  value: unknown,
+  missingTargetMessage: string,
+): { ok: true; target: SpeechBubble["target"] } | { ok: false; message: string } {
+  if (value == null || typeof value !== "object" || Array.isArray(value)) {
+    return { ok: false, message: missingTargetMessage };
+  }
+  const target = value as Record<string, unknown>;
+  if (typeof target.id !== "string") {
+    return { ok: false, message: missingTargetMessage };
+  }
+  if (target.kind === "row") {
+    return { ok: true, target: { kind: "row", id: target.id } };
+  }
+  if (target.kind === "bar") {
+    return { ok: true, target: { kind: "bar", id: target.id } };
+  }
+  if (target.kind === "milestone") {
+    return { ok: true, target: { kind: "milestone", id: target.id } };
+  }
+  if (target.kind === "bubble") {
+    return { ok: true, target: { kind: "bubble", id: target.id } };
+  }
+  if (target.kind === "predecessor" || target.kind === "connection") {
+    if (typeof target.peer !== "string") {
+      return {
+        ok: false,
+        message:
+          target.kind === "predecessor"
+            ? "predecessor には peer が要ります。"
+            : "connection には peer が要ります。",
+      };
+    }
+    return {
+      ok: true,
+      target: { kind: target.kind, id: target.id, peer: target.peer },
+    };
+  }
+  if (target.peer !== undefined) {
+    return { ok: false, message: "peer は predecessor と connection だけに書けます。" };
+  }
+  return {
+    ok: false,
+    message:
+      "target.kind は row、bar、milestone、predecessor、connection、または bubble です。",
+  };
+}
 
 function usesOutlineDocument(document: ScheduleDocument): boolean {
   return scheduleStoresTasksInOutline(document);
@@ -323,7 +569,8 @@ export function tryMcpSetPredecessors(
   taskId: ScheduleId,
   predecessors: readonly ScheduleId[],
 ): { ok: true; document: ScheduleDocument } | { ok: false; message: string } {
-  if (findTaskForMcpEditPlan(document, taskId) == null) {
+  const task = findTaskForMcpEditPlan(document, taskId);
+  if (task == null) {
     return { ok: false, message: "タスクが見つかりません。" };
   }
   if (predecessors.includes(taskId)) {
@@ -335,26 +582,39 @@ export function tryMcpSetPredecessors(
       return { ok: false, message: "先行タスクが見つかりません。" };
     }
   }
+  const removedLinks = task.predecessors.filter(
+    (id) => !filtered.includes(id),
+  );
   const patch = (t: Task): Task => ({ ...t, predecessors: filtered });
+  let nextDocument: ScheduleDocument;
   if (usesOutlineDocument(document)) {
-    return {
-      ok: true,
-      document: {
-        ...document,
-        outline: mapAllTasksInOutline(document.outline ?? [], (t) =>
-          t.id === taskId ? patch(t) : t,
-        ),
-      },
+    nextDocument = {
+      ...document,
+      outline: mapAllTasksInOutline(document.outline ?? [], (t) =>
+        t.id === taskId ? patch(t) : t,
+      ),
+    };
+  } else {
+    const categories = document.categories.map((category) => ({
+      ...category,
+      groups: category.groups.map((group) => ({
+        ...group,
+        tasks: group.tasks.map((t) => (t.id === taskId ? patch(t) : t)),
+      })),
+    }));
+    nextDocument = { ...document, categories };
+  }
+  for (const predecessorId of removedLinks) {
+    nextDocument = {
+      ...nextDocument,
+      bubbles: removeBubblesForDeletedPredecessorLink(
+        nextDocument.bubbles,
+        predecessorId,
+        taskId,
+      ),
     };
   }
-  const categories = document.categories.map((category) => ({
-    ...category,
-    groups: category.groups.map((group) => ({
-      ...group,
-      tasks: group.tasks.map((t) => (t.id === taskId ? patch(t) : t)),
-    })),
-  }));
-  return { ok: true, document: { ...document, categories } };
+  return { ok: true, document: nextDocument };
 }
 
 export type McpEditPlanMoveTaskOp = {
@@ -383,6 +643,42 @@ export type McpEditPlanDeleteOp =
   | { type: "deleteGroup"; groupId: ScheduleId }
   | { type: "deleteOutlineHeading"; branchId: ScheduleId };
 
+export type McpEditPlanAddBubbleOp = {
+  type: "addBubble";
+  target: SpeechBubble["target"];
+  text: string;
+  attach: BubbleAttach;
+  dx: number;
+  dy: number;
+  width: number;
+  fill?: string;
+  textColor?: string;
+  bold?: true;
+  fontSize?: SpeechBubble["fontSize"];
+};
+
+export type McpEditPlanUpdateBubbleOp = {
+  type: "updateBubble";
+  bubbleId: ScheduleId;
+  target?: SpeechBubble["target"];
+  side?: BubbleAttach["side"];
+  ratio?: number;
+  text?: string;
+  dx?: number;
+  dy?: number;
+  width?: number;
+  fill?: string | null;
+  textColor?: string | null;
+  bold?: true | null;
+  fontSize?: SpeechBubble["fontSize"] | "md" | null;
+};
+
+export type McpEditPlanDeleteBubbleOp = {
+  type: "deleteBubble";
+  bubbleId: ScheduleId;
+  attached?: "delete" | "keep";
+};
+
 export type McpEditPlanOp =
   | { type: "setTaskDates"; taskId: ScheduleId; start: string; end: string }
   | { type: "setAssigneeIds"; taskId: ScheduleId; assigneeIds: ScheduleId[] }
@@ -390,7 +686,10 @@ export type McpEditPlanOp =
   | McpEditPlanMoveTaskOp
   | McpEditPlanMoveCategoryOp
   | McpEditPlanMoveGroupOp
-  | McpEditPlanDeleteOp;
+  | McpEditPlanDeleteOp
+  | McpEditPlanAddBubbleOp
+  | McpEditPlanUpdateBubbleOp
+  | McpEditPlanDeleteBubbleOp;
 
 export type McpEditPlanApplyResult =
   | { ok: true; document: ScheduleDocument; movedTo?: string }
@@ -402,7 +701,11 @@ function withoutBubblesForDeletedRows(
 ): ScheduleDocument {
   return {
     ...document,
-    bubbles: removeBubblesForDeletedRows(document.bubbles, deletedIds),
+    bubbles: mergeBubbleRemoval(
+      document.bubbles,
+      (value) => removeBubblesForDeletedRows(value, deletedIds),
+      (value) => removeBubblesForDeletedTasks(value, deletedIds),
+    ),
   };
 }
 
@@ -561,6 +864,252 @@ export function tryMcpMoveGroupInDocument(
   };
 }
 
+export function tryMcpAddBubble(
+  document: ScheduleDocument,
+  op: McpEditPlanAddBubbleOp,
+): McpEditPlanApplyResult {
+  const list = speechBubblesOrEmpty(document.bubbles);
+  if (op.target.kind === "row") {
+    if (resolveSpeechBubbleRowKind(document, op.target.id) == null) {
+      return { ok: false, message: "行が見つかりません。" };
+    }
+  } else if (op.target.kind === "bar") {
+    if (
+      findTaskInDocument(
+        document.categories,
+        document.outline,
+        op.target.id,
+      ) == null
+    ) {
+      return { ok: false, message: "タスクが見つかりません。" };
+    }
+  } else if (op.target.kind === "milestone") {
+    if (!document.milestones.some((item) => item.id === op.target.id)) {
+      return { ok: false, message: "マイルストンが見つかりません。" };
+    }
+  } else if (op.target.kind === "bubble") {
+    if (!list.some((item) => item.id === op.target.id)) {
+      return { ok: false, message: "吹き出しが見つかりません。" };
+    }
+  } else if (op.target.kind === "predecessor" || op.target.kind === "connection") {
+    const linkCheck = validateMcpLinkBubbleTarget(document, op.target);
+    if (!linkCheck.ok) {
+      return linkCheck;
+    }
+  } else {
+    return { ok: false, message: "不明な target の kind です。" };
+  }
+  const emptyText = bubbleTextEmptyMessage(op.text);
+  if (emptyText != null) {
+    return { ok: false, message: emptyText };
+  }
+  const taken = collectScheduleIds(
+    document.categories,
+    document.milestoneGroups,
+    document.milestones,
+  );
+  for (const id of collectScheduleEntityIds(document)) taken.add(id);
+  if (op.fill !== undefined) {
+    const normalized = parseSpeechBubbleColor(op.fill);
+    if (normalized == null) {
+      return { ok: false, message: "fill は #rgb または #rrggbb にしてください。" };
+    }
+  }
+  if (op.textColor !== undefined) {
+    const normalized = parseSpeechBubbleColor(op.textColor);
+    if (normalized == null) {
+      return {
+        ok: false,
+        message: "textColor は #rgb または #rrggbb にしてください。",
+      };
+    }
+  }
+  const bubble: SpeechBubble = {
+    id: uniqueScheduleId(taken),
+    target: op.target,
+    attach: op.attach,
+    dx: op.dx,
+    dy: op.dy,
+    width: op.width,
+    text: op.text,
+    ...(op.fill !== undefined
+      ? { fill: parseSpeechBubbleColor(op.fill)! }
+      : {}),
+    ...(op.textColor !== undefined
+      ? { textColor: parseSpeechBubbleColor(op.textColor)! }
+      : {}),
+    ...(op.bold === true ? { bold: true as const } : {}),
+    ...(op.fontSize !== undefined ? { fontSize: op.fontSize } : {}),
+  };
+  return {
+    ok: true,
+    document: { ...document, bubbles: [...list, bubble] },
+  };
+}
+
+export function tryMcpUpdateBubble(
+  document: ScheduleDocument,
+  op: McpEditPlanUpdateBubbleOp,
+): McpEditPlanApplyResult {
+  const list = speechBubblesOrEmpty(document.bubbles);
+  const bubble = list.find((item) => item.id === op.bubbleId);
+  if (bubble == null) {
+    return { ok: false, message: "吹き出しが見つかりません。" };
+  }
+  if (op.text !== undefined) {
+    const emptyText = bubbleTextEmptyMessage(op.text);
+    if (emptyText != null) {
+      return { ok: false, message: emptyText };
+    }
+  }
+  if (op.target !== undefined) {
+    const target = op.target;
+    if (target.kind === "row") {
+      if (resolveSpeechBubbleRowKind(document, target.id) == null) {
+        return { ok: false, message: "行が見つかりません。" };
+      }
+    } else if (target.kind === "bar") {
+      if (
+        findTaskInDocument(
+          document.categories,
+          document.outline,
+          target.id,
+        ) == null
+      ) {
+        return { ok: false, message: "タスクが見つかりません。" };
+      }
+    } else if (target.kind === "milestone") {
+      if (!document.milestones.some((item) => item.id === target.id)) {
+        return { ok: false, message: "マイルストンが見つかりません。" };
+      }
+    } else if (target.kind === "bubble") {
+      if (!list.some((item) => item.id === target.id)) {
+        return { ok: false, message: "吹き出しが見つかりません。" };
+      }
+      if (bubbleRetargetWouldCycle(list, op.bubbleId, target.id)) {
+        return {
+          ok: false,
+          message: "吹き出し同士の取付に循環ができます。",
+        };
+      }
+    } else if (target.kind === "predecessor" || target.kind === "connection") {
+      const linkCheck = validateMcpLinkBubbleTarget(document, target);
+      if (!linkCheck.ok) {
+        return linkCheck;
+      }
+    } else {
+      return { ok: false, message: "不明な target の kind です。" };
+    }
+  }
+  const patch: SpeechBubblePatch = {};
+  if (op.target !== undefined) patch.target = op.target;
+  if (op.side !== undefined || op.ratio !== undefined) {
+    const side =
+      op.side !== undefined ? op.side : bubble.attach.side;
+    const ratio =
+      op.ratio !== undefined ? op.ratio : bubble.attach.ratio;
+  if (op.side !== undefined && parseBubbleAttachSide(op.side) == null) {
+      return {
+        ok: false,
+        message: 'side は top、right、bottom、left のいずれかです。',
+      };
+    }
+    if (op.ratio !== undefined && parseBubbleAttachRatio(op.ratio) == null) {
+      return {
+        ok: false,
+        message: "ratio は 0 以上 1 以下の有限数にしてください。",
+      };
+    }
+    const parsedRatio =
+      op.ratio !== undefined ? parseBubbleAttachRatio(op.ratio)! : ratio;
+    const parsedSide =
+      op.side !== undefined ? parseBubbleAttachSide(op.side)! : side;
+    patch.attach = { side: parsedSide, ratio: parsedRatio };
+  }
+  if (op.text !== undefined) patch.text = op.text;
+  if (op.dx !== undefined) patch.dx = op.dx;
+  if (op.dy !== undefined) patch.dy = op.dy;
+  if (op.width !== undefined) patch.width = op.width;
+  if (op.fill !== undefined) {
+    if (op.fill === null) {
+      patch.fill = null;
+    } else {
+      const normalized = parseSpeechBubbleColor(op.fill);
+      if (normalized == null) {
+        return { ok: false, message: "fill は #rgb または #rrggbb にしてください。" };
+      }
+      patch.fill = normalized;
+    }
+  }
+  if (op.textColor !== undefined) {
+    if (op.textColor === null) {
+      patch.textColor = null;
+    } else {
+      const normalized = parseSpeechBubbleColor(op.textColor);
+      if (normalized == null) {
+        return {
+          ok: false,
+          message: "textColor は #rgb または #rrggbb にしてください。",
+        };
+      }
+      patch.textColor = normalized;
+    }
+  }
+  if (op.bold !== undefined) {
+    patch.bold = op.bold === true ? true : null;
+  }
+  if (op.fontSize !== undefined) {
+    if (op.fontSize === null || op.fontSize === "md") {
+      patch.fontSize = null;
+    } else {
+      const parsed = parseSpeechBubbleFontSize(op.fontSize);
+      if (parsed == null) {
+        return {
+          ok: false,
+          message: 'fontSize は "sm" または "lg" にしてください。',
+        };
+      }
+      patch.fontSize = parsed;
+    }
+  }
+  let next = replaceSpeechBubble(list, op.bubbleId, patch);
+  if (next == null) {
+    return { ok: true, document };
+  }
+  const touchesOrder =
+    op.dx !== undefined || op.dy !== undefined || op.width !== undefined;
+  if (touchesOrder) {
+    next = moveSpeechBubbleToEnd(next, op.bubbleId);
+  }
+  return { ok: true, document: { ...document, bubbles: next } };
+}
+
+export function tryMcpDeleteBubble(
+  document: ScheduleDocument,
+  op: McpEditPlanDeleteBubbleOp,
+  _visibleRows: readonly VisibleRow[],
+): McpEditPlanApplyResult {
+  void _visibleRows;
+  const list = speechBubblesOrEmpty(document.bubbles);
+  if (!list.some((item) => item.id === op.bubbleId)) {
+    return { ok: false, message: "吹き出しが見つかりません。" };
+  }
+  if (op.attached === "keep") {
+    return {
+      ok: false,
+      message:
+        'attached の "keep" は使えません。子がある吹き出しは子孫ごと削除されます。',
+    };
+  }
+  const children = directChildrenOfBubble(list, op.bubbleId);
+  if (children.length === 0) {
+    const next = removeSpeechBubble(document.bubbles, op.bubbleId);
+    return { ok: true, document: { ...document, bubbles: next } };
+  }
+  const next = removeSpeechBubbleAndDescendants(list, op.bubbleId);
+  return { ok: true, document: { ...document, bubbles: next } };
+}
+
 export function applyMcpEditPlanOps(
   document: ScheduleDocument,
   ops: readonly McpEditPlanOp[],
@@ -596,6 +1145,15 @@ export function applyMcpEditPlanOps(
           op.targetCategoryId,
           op.insertIndex,
         );
+        break;
+      case "addBubble":
+        result = tryMcpAddBubble(current, op);
+        break;
+      case "updateBubble":
+        result = tryMcpUpdateBubble(current, op);
+        break;
+      case "deleteBubble":
+        result = tryMcpDeleteBubble(current, op, visibleRows);
         break;
       case "moveTask": {
         if (scheduleStoresTasksInOutline(current)) {
@@ -769,6 +1327,192 @@ export function parseMcpEditPlanOps(
         };
       }
       ops.push({ type, branchId: op.branchId });
+    } else if (type === "addBubble") {
+      if (op.target === undefined || op.text === undefined) {
+        return { ok: false, message: "addBubble には target と text が要ります。" };
+      }
+      const target = parseMcpBubbleTarget(
+        op.target,
+        "addBubble には target と text が要ります。",
+      );
+      if (!target.ok) return target;
+      if (typeof op.text !== "string") {
+        return { ok: false, message: "addBubble には target と text が要ります。" };
+      }
+      const emptyText = bubbleTextEmptyMessage(op.text);
+      if (emptyText != null) {
+        return { ok: false, message: emptyText };
+      }
+      const attach = parseBubbleAttach(op.side, op.ratio);
+      if (!attach.ok) return attach;
+      const dx = parseFiniteDxDy(op.dx, "dx");
+      if (!dx.ok) return dx;
+      const dy = parseFiniteDxDy(op.dy, "dy");
+      if (!dy.ok) return dy;
+      const width = parseBubbleWidth(op.width);
+      if (!width.ok) return width;
+      const fill = parseMcpBubbleColorField(op.fill, "fill");
+      if (!fill.ok) return fill;
+      const textColor = parseMcpBubbleColorField(op.textColor, "textColor");
+      if (!textColor.ok) return textColor;
+      const bold = parseMcpBubbleBoldField(op.bold);
+      if (!bold.ok) return bold;
+      const fontSize = parseMcpBubbleFontSizeField(op.fontSize);
+      if (!fontSize.ok) return fontSize;
+      const addBubble: McpEditPlanAddBubbleOp = {
+        type: "addBubble",
+        target: target.target,
+        text: op.text,
+        attach: attach.value,
+        dx: dx.value,
+        dy: dy.value,
+        width: width.value,
+      };
+      if (fill.value != null) addBubble.fill = fill.value;
+      if (textColor.value != null) addBubble.textColor = textColor.value;
+      if (bold.value === true) addBubble.bold = true;
+      if (fontSize.value != null && fontSize.value !== "md") {
+        addBubble.fontSize = fontSize.value;
+      }
+      ops.push(addBubble);
+    } else if (type === "updateBubble") {
+      if (typeof op.bubbleId !== "string") {
+        return { ok: false, message: "吹き出しが見つかりません。" };
+      }
+      const hasText = op.text !== undefined;
+      const hasTarget = op.target !== undefined;
+      const hasSide = op.side !== undefined;
+      const hasRatio = op.ratio !== undefined;
+      const hasDx = op.dx !== undefined;
+      const hasDy = op.dy !== undefined;
+      const hasWidth = op.width !== undefined;
+      const hasFill = Object.prototype.hasOwnProperty.call(op, "fill");
+      const hasTextColor = Object.prototype.hasOwnProperty.call(op, "textColor");
+      const hasBold = Object.prototype.hasOwnProperty.call(op, "bold");
+      const hasFontSize = Object.prototype.hasOwnProperty.call(op, "fontSize");
+      if (
+        !hasText &&
+        !hasTarget &&
+        !hasSide &&
+        !hasRatio &&
+        !hasDx &&
+        !hasDy &&
+        !hasWidth &&
+        !hasFill &&
+        !hasTextColor &&
+        !hasBold &&
+        !hasFontSize
+      ) {
+        return { ok: false, message: "変える項目がありません。" };
+      }
+      if (hasTarget) {
+        const parsedTarget = parseMcpBubbleTarget(op.target, "target が不正です。");
+        if (!parsedTarget.ok) return parsedTarget;
+        (op as { target: SpeechBubble["target"] }).target = parsedTarget.target;
+      }
+      if (hasSide && parseBubbleAttachSide(op.side) == null) {
+        return {
+          ok: false,
+          message: 'side は top、right、bottom、left のいずれかです。',
+        };
+      }
+      if (hasRatio && parseBubbleAttachRatio(op.ratio) == null) {
+        return {
+          ok: false,
+          message: "ratio は 0 以上 1 以下の有限数にしてください。",
+        };
+      }
+      if (hasText) {
+        if (typeof op.text !== "string") {
+          return { ok: false, message: "文が空です。" };
+        }
+        const emptyText = bubbleTextEmptyMessage(op.text);
+        if (emptyText != null) {
+          return { ok: false, message: emptyText };
+        }
+      }
+      if (hasDx) {
+        const dx = parseFiniteDxDy(op.dx, "dx");
+        if (!dx.ok) return dx;
+      }
+      if (hasDy) {
+        const dy = parseFiniteDxDy(op.dy, "dy");
+        if (!dy.ok) return dy;
+      }
+      if (hasWidth) {
+        const width = parseBubbleWidth(op.width);
+        if (!width.ok) return width;
+      }
+      let fillValue: string | null | undefined;
+      if (hasFill) {
+        const fill = parseMcpBubbleColorField(op.fill, "fill");
+        if (!fill.ok) return fill;
+        fillValue = fill.value;
+      }
+      let textColorValue: string | null | undefined;
+      if (hasTextColor) {
+        const textColor = parseMcpBubbleColorField(op.textColor, "textColor");
+        if (!textColor.ok) return textColor;
+        textColorValue = textColor.value;
+      }
+      let boldValue: true | null | undefined;
+      if (hasBold) {
+        const bold = parseMcpBubbleBoldField(op.bold);
+        if (!bold.ok) return bold;
+        boldValue = bold.value === true ? true : bold.value === null ? null : undefined;
+      }
+      let fontSizeValue: McpEditPlanUpdateBubbleOp["fontSize"];
+      if (hasFontSize) {
+        const fontSize = parseMcpBubbleFontSizeField(op.fontSize);
+        if (!fontSize.ok) return fontSize;
+        fontSizeValue =
+          fontSize.value === undefined
+            ? undefined
+            : fontSize.value === null || fontSize.value === "md"
+              ? null
+              : fontSize.value;
+      }
+      const parsed: McpEditPlanUpdateBubbleOp = {
+        type: "updateBubble",
+        bubbleId: op.bubbleId,
+      };
+      if (hasTarget) parsed.target = op.target as SpeechBubble["target"];
+      if (hasSide) parsed.side = op.side as BubbleAttach["side"];
+      if (hasRatio) parsed.ratio = op.ratio as number;
+      if (hasText) parsed.text = op.text as string;
+      if (hasDx) parsed.dx = op.dx as number;
+      if (hasDy) parsed.dy = op.dy as number;
+      if (hasWidth) parsed.width = op.width as number;
+      if (hasFill) parsed.fill = fillValue ?? null;
+      if (hasTextColor) parsed.textColor = textColorValue ?? null;
+      if (hasBold) parsed.bold = boldValue === true ? true : boldValue === null ? null : undefined;
+      if (hasFontSize) parsed.fontSize = fontSizeValue;
+      ops.push(parsed);
+    } else if (type === "deleteBubble") {
+      if (typeof op.bubbleId !== "string") {
+        return { ok: false, message: "吹き出しが見つかりません。" };
+      }
+      const parsed: McpEditPlanDeleteBubbleOp = {
+        type: "deleteBubble",
+        bubbleId: op.bubbleId,
+      };
+      if ("attached" in op && op.attached !== undefined) {
+        if (op.attached === "keep") {
+          return {
+            ok: false,
+            message:
+              'attached の "keep" は使えません。子がある吹き出しは子孫ごと削除されます。',
+          };
+        }
+        if (op.attached !== "delete") {
+          return {
+            ok: false,
+            message: 'attached は "delete" にしてください。',
+          };
+        }
+        parsed.attached = op.attached;
+      }
+      ops.push(parsed);
     } else {
       return { ok: false, message: "未知の計画の操作です。" };
     }

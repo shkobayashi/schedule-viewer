@@ -28,7 +28,23 @@ export const OPERATION_ID = {
   deleteHierarchy: "deleteHierarchy",
   addConnection: "addConnection",
   addSpeechBubble: "addSpeechBubble",
+  editSpeechBubble: "editSpeechBubble",
   deleteSpeechBubble: "deleteSpeechBubble",
+  speechBubbleFillColor: "speechBubbleFillColor",
+  speechBubbleTextColor: "speechBubbleTextColor",
+  resetSpeechBubbleFill: "resetSpeechBubbleFill",
+  resetSpeechBubbleTextColor: "resetSpeechBubbleTextColor",
+  speechBubbleBold: "speechBubbleBold",
+  speechBubbleFontSizeSm: "speechBubbleFontSizeSm",
+  speechBubbleFontSizeMd: "speechBubbleFontSizeMd",
+  speechBubbleFontSizeLg: "speechBubbleFontSizeLg",
+  toggleSpeechBubbleBold: "toggleSpeechBubbleBold",
+  setSpeechBubbleFontSizeSm: "setSpeechBubbleFontSizeSm",
+  setSpeechBubbleFontSizeMd: "setSpeechBubbleFontSizeMd",
+  setSpeechBubbleFontSizeLg: "setSpeechBubbleFontSizeLg",
+  selectNextSpeechBubble: "selectNextSpeechBubble",
+  selectPreviousSpeechBubble: "selectPreviousSpeechBubble",
+  toggleBubblesHidden: "toggleBubblesHidden",
 } as const;
 
 export type OperationId = (typeof OPERATION_ID)[keyof typeof OPERATION_ID];
@@ -43,6 +59,15 @@ export const COMMAND_PALETTE_OPERATION_IDS = [
   OPERATION_ID.duplicateTask,
   OPERATION_ID.note,
   OPERATION_ID.addMilestone,
+  OPERATION_ID.addSpeechBubble,
+  OPERATION_ID.editSpeechBubble,
+  OPERATION_ID.deleteSpeechBubble,
+  OPERATION_ID.toggleSpeechBubbleBold,
+  OPERATION_ID.setSpeechBubbleFontSizeSm,
+  OPERATION_ID.setSpeechBubbleFontSizeMd,
+  OPERATION_ID.setSpeechBubbleFontSizeLg,
+  OPERATION_ID.selectNextSpeechBubble,
+  OPERATION_ID.selectPreviousSpeechBubble,
 ] as const;
 
 export type CommandPaletteLinkedOperationId =

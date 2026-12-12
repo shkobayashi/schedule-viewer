@@ -187,6 +187,8 @@ export class HeadlessSchedule {
     reorderDragging: false,
     sidebarReorderDragging: false,
     chartBarDragging: false,
+    speechBubbleTextEditing: false,
+    speechBubbleDragging: false,
     modalDialogOpen: false,
     externalReloadConflictDialogOpen: false,
   };
@@ -385,6 +387,7 @@ export class HeadlessSchedule {
         milestoneGroups: this.document.milestoneGroups,
         milestones: this.document.milestones,
         hiddenMilestoneGroupIds: [],
+        bubbles: this.document.bubbles,
       },
       this.explainView,
     );
@@ -411,6 +414,7 @@ export class HeadlessSchedule {
       explanationView: this.explainView,
       collapsed: new Set(),
       visibleRows: this.visibleRows(),
+      bubbles: this.document.bubbles,
     });
     if (!parsed.ok) return parsed;
     if (parsed.kind === "hide") {

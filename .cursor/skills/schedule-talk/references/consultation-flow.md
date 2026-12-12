@@ -46,11 +46,14 @@ schedule-talk で人と画面を見ながら相談するときの流れと、説
 
 - 会議中に「この帯だけ見せて」と頼まれたら、`milestoneGroupIds` で帯の行 id だけを残します。
 - 「このマイルストンに関係するところだけ」と頼まれたら、`milestoneIds` と、必要なら `taskIds` を一緒に指定します。星に紐づくタスクは自動では残りません。
+- 保存した吹き出しを説明するとき、周辺の吹き出しを畳んで見せたいときは、行の折りたたみと同様に `explain_view` の `collapsedBubbleIds` で画面上の畳みだけを一時的に指定します（空配列ですべて展開）。人の `set_view` の畳みは読み取りの `view.explanation.baseCollapsedBubbles` に残ります。`explain_overlay` には畳みは渡しません。利用者が画面で吹き出しの畳みを変えたときは、説明を先に消してから、画面上の畳み（一時畳みを含む）に合わせて人の `collapsedBubbleIds` を切り替えます（画面上が展開なら id を足して畳み、畳みなら id を外して展開）。`set_view` で `collapsedBubbleIds` を渡したときは、説明を先に消してから人の集合を丸ごと置き換えます。左一覧の吹き出しをまとめて隠す・戻すのは `set_view` の `bubblesHidden`（`true` で非表示、`false` で表示）です。`explain_view` には載せません。
+- `explain_view` の `clear: true`（画面の「説明を消す」も同じ）で、絞り込み、折りたたみ、吹き出しの一時畳みを終えます。`explain_overlay` の `translucent: false` は半透明と印と試しの計画だけを消し、説明の絞り込み、折りたたみ、吹き出しの一時畳みは残します。
 
 ### 半透明と印と吹き出し（`explain_overlay`）
 
 場所を指すときに使います。変更する場所と、判断を仰ぐ場所では `kind` を `change` と `ask` で分けます。クリティカルパスを見せて、と頼まれたときなど。
 
+- **保存した吹き出し**を説明するときは、`marks` の1件に **`bubbleId` だけ**を渡します。同じ印に `taskId` を足しません。id は `schedule_diff` や FILE-07 の差分の `追加 吹き出し`・`変更 吹き出し` 行に出る id、または `current_schedule` の `bubbles` から読みます。`selected_bubbles` は選択の読み取り用であり、説明の印には使いません。
 - 星の日付を動かすかを判断してほしいときは、その星 id に `ask` の印を付けます。日付列の印は、その日の星全部を明るくします。
 - 帯の行全体を指すときは `milestoneGroupId` の印を使います。
 

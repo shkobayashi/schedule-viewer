@@ -48,6 +48,8 @@ import {
   MCP_TOOL_SCHEDULE_DIFF,
   MCP_TOOL_SELECTED_TASK,
   MCP_TOOL_SELECTED_TASKS,
+  MCP_TOOL_SELECTED_BUBBLES,
+  buildSelectedBubblesPayload,
   mcpPayloadToToolBody,
   mcpPlainTextToolBody,
   mcpReadToolsPayloadToToolBody,
@@ -58,20 +60,31 @@ import {
 import { captureMainElementForMcp } from "../model/captureMainForMcp";
 import { isTauri } from "../model/scheduleFile";
 import { setMcpInProgressGeneration } from "../model/mcpInProgressInvalidation";
-import type { ScheduleDocument, ScheduleId } from "../model/types";
+import type { ScheduleDocument, ScheduleId, SpeechBubble } from "../model/types";
 import type { TaskBarAnchor } from "../model/connections";
 import {
   mcpFilteredTasksPayloadInputFromSnap,
   mcpSelectedTaskPayloadInputFromSnap,
   mcpSelectedTasksPayloadInputFromSnap,
+  mcpSelectedBubblesPayloadInputFromSnap,
   type McpScreenBridgeFilteredTasksSnap,
+  type McpScreenBridgeSelectedBubblesSnap,
   type McpScreenRequest,
 } from "../model/mcpScreenBridgeSnap";
 import { recordMcpOpenNewWindowDiagnostic } from "../model/mcpOpenNewWindowDiagnostic";
 
-export type UseMcpScreenBridgeInput = McpScreenBridgeFilteredTasksSnap & {
+export type UseMcpScreenBridgeInput = McpScreenBridgeFilteredTasksSnap &
+  Pick<
+    McpScreenBridgeSelectedBubblesSnap,
+    "milestoneBandLayout" | "bandMilestones" | "milestoneDiamondSize"
+  > & {
     selectedTaskId: ScheduleId | null;
     selectedTaskIds: readonly ScheduleId[];
+    selectedBubbleIds: readonly ScheduleId[];
+    bubbles: readonly SpeechBubble[] | undefined;
+    sidebarWidth?: number;
+    stickyHiddenIndexes?: readonly number[];
+    stickyDraws?: readonly import("../model/stickyRows").StickyDraw[];
     getScheduleFilePath: () => string | null;
     getCanonicalJson?: () => string;
     scheduleCurrentJson: string;
@@ -94,6 +107,12 @@ export type UseMcpScreenBridgeInput = McpScreenBridgeFilteredTasksSnap & {
     explainOverlayLiveAnchorsRef: RefObject<
       ReadonlyMap<ScheduleId, TaskBarAnchor>
     >;
+    bubbleMeasuredHeightsRef: RefObject<ReadonlyMap<ScheduleId, number>>;
+    linkPolylinesRef: RefObject<
+      readonly import("../model/timelineLinkPolylines").TimelineLinkPolyline[]
+    >;
+    collapsedBubbleIds: ReadonlySet<ScheduleId>;
+    userCollapsedBubbleIds?: ReadonlySet<ScheduleId>;
     /** App から渡されるが bridge 本体では未参照（型互換のため残す）。 */
     headerHeight?: number;
     milestoneBandHeight?: number;
@@ -355,6 +374,7 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
       return {
         ...snap,
         explanationOverlay: snap.mcpActionExecutor.getExplanationOverlay(),
+        bubbleMeasuredHeights: snap.bubbleMeasuredHeightsRef.current,
       };
     }
 
@@ -431,6 +451,38 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
               snapWithLiveExplanationOverlay(snap),
               liveAnchors,
             ),
+          );
+          break;
+        }
+        case MCP_TOOL_SELECTED_BUBBLES: {
+          toolPayload = buildSelectedBubblesPayload(
+            mcpSelectedBubblesPayloadInputFromSnap({
+              categories: snap.categories,
+              outline: snap.outline,
+              bubbles: snap.bubbles,
+              selectedBubbleIds: snap.selectedBubbleIds,
+              visibleRows: snap.visibleRows,
+              collapsedBubbleIds: snap.collapsedBubbleIds,
+              bubblesHidden: snap.bubblesHidden,
+              viewStart: snap.viewStart,
+              viewTotalDays: snap.viewTotalDays,
+              scrollX: snap.scrollX,
+              pxPerDay: snap.pxPerDay,
+              chartWidth: snap.chartWidth,
+              scrollY: snap.scrollY,
+              rowHeight: snap.rowHeight,
+              bodyHeight: snap.bodyHeight,
+              effectiveUiScale: snap.effectiveUiScale,
+              barHeight: snap.barHeight,
+              stickyHiddenIndexes: snap.stickyHiddenIndexes,
+              stickyDraws: snap.stickyDraws,
+              bubbleMeasuredHeights: snap.bubbleMeasuredHeightsRef.current,
+              milestoneBandLayout: snap.milestoneBandLayout,
+              bandMilestones: snap.bandMilestones,
+              milestoneBandHeight: snap.milestoneBandHeight,
+              milestoneDiamondSize: snap.milestoneDiamondSize,
+              linkPolylinesRef: snap.linkPolylinesRef,
+            }),
           );
           break;
         }

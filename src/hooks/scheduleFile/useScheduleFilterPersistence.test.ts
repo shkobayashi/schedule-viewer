@@ -3,8 +3,14 @@ import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   defaultScheduleFilterViewState,
+  serializeScheduleFilterPersistence,
   type ScheduleFilterViewState,
 } from "../../model/scheduleFilterPersistence";
+import {
+  SCHEDULE_SCHEMA_VERSION,
+  type ScheduleDocument,
+  type SpeechBubble,
+} from "../../model/types";
 import { useScheduleFilterPersistence } from "./useScheduleFilterPersistence";
 
 const invokeMock = vi.fn();
@@ -140,5 +146,100 @@ describe("useScheduleFilterPersistence persist suppress generation", () => {
       "write_schedule_filter",
       expect.anything(),
     );
+  });
+});
+
+describe("useScheduleFilterPersistence restore", () => {
+  const bubble = (id: string): SpeechBubble => ({
+    id,
+    target: { kind: "row", id: "t1" },
+    attach: { side: "right" as const, ratio: 0.5 },
+    dx: 0,
+    dy: 0,
+    width: 160,
+    text: "keep",
+  });
+
+  const emptyDocument = (): ScheduleDocument => ({
+    schemaVersion: SCHEDULE_SCHEMA_VERSION,
+    title: "",
+    categories: [],
+    milestones: [],
+    milestoneGroups: [],
+    bubbles: [bubble("b1")],
+  });
+
+  beforeEach(() => {
+    invokeMock.mockReset();
+    invokeMock.mockImplementation(async (cmd: string) => {
+      if (cmd === "read_schedule_filter") {
+        const view = defaultScheduleFilterViewState();
+        view.collapsedBubbleIds = ["b1", "ghost"];
+        return serializeScheduleFilterPersistence(PATH, view);
+      }
+      if (cmd === "delete_schedule_filter") return;
+      if (cmd === "write_schedule_filter") return;
+      throw new Error(`unexpected invoke ${cmd}`);
+    });
+  });
+
+  it("restoreFiltersForPath_prunesStaleCollapsedBubbleIds", async () => {
+    const defaultView = defaultScheduleFilterViewState();
+    let restored: ScheduleFilterViewState | undefined;
+    const { options } = hookOptions({
+      filterViewSnapshot: JSON.stringify(defaultView),
+      getFilterViewState: () => defaultView,
+    });
+
+    const { result } = renderHook(() =>
+      useScheduleFilterPersistence({
+        ...options,
+        setFilterViewState: (state) => {
+          restored = state;
+        },
+      }),
+    );
+
+    await act(async () => {
+      await result.current.restoreFiltersForPath(PATH, emptyDocument());
+    });
+
+    expect(restored?.collapsedBubbleIds).toEqual(["b1"]);
+  });
+
+  it("restores bubblesHidden and keeps collapsed ids", async () => {
+    const defaultView = defaultScheduleFilterViewState();
+    let restored: ScheduleFilterViewState | undefined;
+    invokeMock.mockImplementation(async (cmd: string) => {
+      if (cmd === "read_schedule_filter") {
+        const view = defaultScheduleFilterViewState();
+        view.collapsedBubbleIds = ["b1", "ghost"];
+        view.bubblesHidden = true;
+        return serializeScheduleFilterPersistence(PATH, view);
+      }
+      if (cmd === "delete_schedule_filter") return;
+      if (cmd === "write_schedule_filter") return;
+      throw new Error(`unexpected invoke ${cmd}`);
+    });
+    const { options } = hookOptions({
+      filterViewSnapshot: JSON.stringify(defaultView),
+      getFilterViewState: () => defaultView,
+    });
+
+    const { result } = renderHook(() =>
+      useScheduleFilterPersistence({
+        ...options,
+        setFilterViewState: (state) => {
+          restored = state;
+        },
+      }),
+    );
+
+    await act(async () => {
+      await result.current.restoreFiltersForPath(PATH, emptyDocument());
+    });
+
+    expect(restored?.bubblesHidden).toBe(true);
+    expect(restored?.collapsedBubbleIds).toEqual(["b1"]);
   });
 });

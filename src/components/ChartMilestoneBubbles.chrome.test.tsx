@@ -1,0 +1,513 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ChartMilestoneBubbles } from "./ChartMilestoneBubbles";
+import { shouldCaptureNodeForMcp } from "../model/captureMainForMcp";
+import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
+import { categoryCollapseKey, computeVisibleRows } from "../model/rows";
+import { layoutMilestoneBand } from "../model/milestones";
+import { MCP_TOOL_SET_VIEW } from "../model/mcpToolNames";
+import type {
+  Category,
+  Milestone,
+  MilestoneGroup,
+  SpeechBubble,
+} from "../model/types";
+import {
+  dismissFirstRunIfPresent,
+  expandSidebarUntilTask,
+  installMatchMedia,
+  mountApp,
+} from "../test/appDomMount";
+import {
+  CHART_MS_BUBBLE,
+  CHART_MS_CAT,
+  CHART_MS_CHILD,
+  CHART_MS_GROUP,
+  CHART_MS_ID,
+  CHART_MS_TASK,
+  lastMcpReplyText,
+  msBubble,
+  readCurrentScheduleDocument,
+  runMcpTool,
+  scheduleJsonMilestoneBubble,
+  scheduleJsonMilestoneBubbleChain,
+  waitForMcpScreenBridgeReady,
+  type McpScreenBridgeHarness,
+} from "../test/chartMilestoneBubblesAppHarness";
+import { seedRegressionCatalogs } from "../test/scheduleFileFlowTestEnv";
+import { readRegressionText } from "../test/searchErrorKeysFixtures";
+import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
+import type { McpScreenRequest } from "../model/mcpScreenBridgeSnap";
+
+const MS_GROUP = CHART_MS_GROUP;
+const MS_ID = CHART_MS_ID;
+const BUBBLE = CHART_MS_BUBBLE;
+const CHILD = CHART_MS_CHILD;
+
+const invoke = vi.hoisted(() => vi.fn<ScheduleFileTauriInvoke>());
+
+const mcpScreenRequestHandler = vi.hoisted(() => ({
+  current: null as null | ((event: { payload: McpScreenRequest }) => void),
+}));
+
+const mcpListenDeferred = vi.hoisted(
+  () => [] as Array<{ event: string; resolve: (off: () => void) => void }>,
+);
+
+const mcpBridge = vi.hoisted(
+  (): McpScreenBridgeHarness => ({
+    mcpScreenRequestHandler,
+    mcpListenDeferred,
+  }),
+);
+
+function installChartMilestoneChromePrereqs() {
+  class ResizeObserverStub implements ResizeObserver {
+    constructor(private readonly callback: ResizeObserverCallback) {}
+    observe(target: Element) {
+      this.callback(
+        [
+          {
+            target,
+            contentRect: new DOMRect(0, 0, 1024, 480),
+          } as ResizeObserverEntry,
+        ],
+        this,
+      );
+    }
+    unobserve(): void {}
+    disconnect(): void {}
+  }
+  globalThis.ResizeObserver = ResizeObserverStub;
+  if (!Element.prototype.scrollIntoView) {
+    Element.prototype.scrollIntoView = () => undefined;
+  }
+}
+
+const milestones: Milestone[] = [
+  {
+    id: MS_ID,
+    name: "リリース",
+    date: "2026-04-01",
+    confidence: "committed",
+    groupId: MS_GROUP,
+  },
+];
+
+const milestoneGroups: MilestoneGroup[] = [{ id: MS_GROUP, name: "帯" }];
+
+function bandLayoutFor(mstones: Milestone[] = milestones) {
+  return layoutMilestoneBand(
+    milestoneGroups,
+    mstones,
+    new Set([MS_GROUP]),
+    22,
+    11,
+    11,
+    26,
+    "screen",
+  );
+}
+
+function dateToX(d: Date) {
+  const day = Math.floor(
+    (Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) -
+      Date.UTC(2026, 3, 1)) /
+      86_400_000,
+  );
+  return day * 22;
+}
+
+function appMilestoneBubbleElements(): NodeListOf<Element> {
+  const app = document.querySelector(".app");
+  if (app == null) {
+    return document.querySelectorAll("[data-chart-milestone-bubble='__none__']");
+  }
+  return app.querySelectorAll("[data-chart-milestone-bubble]");
+}
+
+async function ensureAppChartMilestoneBubblesVisible() {
+  fireEvent.click(screen.getByRole("button", { name: "今日" }));
+  await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, { scrollX: 0, scrollY: 0 });
+  await waitFor(
+    () => expect(appMilestoneBubbleElements().length).toBeGreaterThan(0),
+    { timeout: 8000 },
+  );
+}
+
+function renderMilestoneChart(
+  bubbles: SpeechBubble[],
+  options: {
+    milestones?: Milestone[];
+    scrollX?: number;
+    uiScale?: number;
+    bubblesHidden?: boolean;
+    collapsedBubbleIds?: Set<string>;
+    bandHeight?: number;
+    selected?: boolean;
+  } = {},
+) {
+  const mstones = options.milestones ?? milestones;
+  const bandLayout = bandLayoutFor(mstones);
+  const scale = options.uiScale ?? 1;
+  const chartRetargetContext = buildChartBubbleRetargetContext({
+    bubbles,
+    rows: [],
+    scrollX: options.scrollX ?? 0,
+    scrollY: 0,
+    viewportWidth: 800,
+    viewportHeight: 400,
+    rowHeight: 24,
+    barHeight: 14,
+    hiddenIndexes: [],
+    stickyDraws: [],
+    scale,
+    liveAnchors: new Map(),
+    linkPolylines: [],
+    milestones: mstones,
+    bandLayout,
+    bandVisible: true,
+    pxPerDay: 22,
+    dateToX,
+    diamondSize: 11 * scale,
+    collapsedBubbleIds: options.collapsedBubbleIds ?? new Set(),
+    bubblesHidden: options.bubblesHidden ?? false,
+  });
+  return render(
+    <ChartMilestoneBubbles
+      bubbles={bubbles}
+      bandLayout={bandLayout}
+      milestones={mstones}
+      bandHeight={options.bandHeight ?? bandLayout.totalHeight}
+      scrollX={options.scrollX ?? 0}
+      viewportWidth={800}
+      uiScale={scale}
+      pxPerDay={22}
+      dateToX={dateToX}
+      diamondSize={11 * scale}
+      selectedBubbleId={options.selected ? bubbles[0]?.id ?? null : null}
+      onSelectedBubbleIdChange={() => {}}
+      onBubbleContextMenu={() => {}}
+      collapsedBubbleIds={options.collapsedBubbleIds}
+      bubblesHidden={options.bubblesHidden}
+      chartRetargetContext={chartRetargetContext}
+      canEditDocument={options.selected === true}
+      speechBubbleEditingId={null}
+      onCommitSpeechBubbleRetarget={() => undefined}
+    />,
+  ).container;
+}
+
+vi.mock("react-konva", () => {
+  const Pass = ({ children }: { children?: React.ReactNode }) => <>{children}</>;
+  const Empty = () => null;
+  return {
+    Stage: Pass,
+    Layer: Pass,
+    Group: Pass,
+    Rect: Empty,
+    Line: Empty,
+    Text: Empty,
+    Arrow: Empty,
+    RegularPolygon: Empty,
+    Shape: Empty,
+  };
+});
+
+vi.mock("@tauri-apps/api/core", () => ({
+  isTauri: () => true,
+  invoke,
+}));
+
+vi.mock("@tauri-apps/api/window", () => ({
+  getCurrentWindow: () => ({
+    label: "main",
+    setFocus: vi.fn(),
+    close: vi.fn(),
+    onCloseRequested: () => Promise.resolve(() => undefined),
+    onFocusChanged: () => Promise.resolve(() => undefined),
+    onDragDropEvent: () => Promise.resolve(() => undefined),
+    setTitle: vi.fn().mockResolvedValue(undefined),
+  }),
+}));
+
+vi.mock("@tauri-apps/api/app", () => ({
+  getVersion: async () => "1.12.1",
+}));
+
+vi.mock("@tauri-apps/api/event", () => ({
+  listen: vi.fn(
+    (
+      event: string,
+      handler: (payload: { payload: McpScreenRequest }) => void,
+    ) =>
+      new Promise<() => void>((resolve) => {
+        if (event === "mcp-screen-request") {
+          mcpScreenRequestHandler.current = handler;
+        }
+        mcpListenDeferred.push({ event, resolve });
+      }),
+  ),
+}));
+
+vi.mock("@tauri-apps/plugin-updater", () => ({
+  check: vi.fn(async () => null),
+}));
+
+vi.mock("@tauri-apps/plugin-process", () => ({
+  relaunch: vi.fn(),
+}));
+
+describe("ChartMilestoneBubbles chrome", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 3, 15, 12, 0, 0));
+    localStorage.clear();
+    seedRegressionCatalogs(readRegressionText);
+    installChartMilestoneChromePrereqs();
+    installMatchMedia();
+    invoke.mockReset();
+    Element.prototype.scrollIntoView = () => undefined;
+    Object.defineProperty(window, "innerHeight", {
+      configurable: true,
+      value: 800,
+    });
+    Object.defineProperty(window, "innerWidth", {
+      configurable: true,
+      value: 1280,
+    });
+  });
+
+  afterEach(() => {
+    cleanup();
+    localStorage.clear();
+    mcpScreenRequestHandler.current = null;
+    mcpListenDeferred.length = 0;
+    vi.useRealTimers();
+  });
+
+  it("chartMilestoneChrome_hiddenWhenMilestoneDisplayOff", async () => {
+    const hidden = renderMilestoneChart([msBubble()], { milestones: [] });
+    expect(hidden.querySelectorAll("[data-chart-milestone-bubble]")).toHaveLength(0);
+
+    const path = "/tmp/chart-ms-bubbles/hidden-ms.json";
+    await mountApp({ path, contents: scheduleJsonMilestoneBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await ensureAppChartMilestoneBubblesVisible();
+    await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, {
+      hiddenMilestoneIds: [MS_ID],
+    });
+    await waitFor(() => expect(appMilestoneBubbleElements()).toHaveLength(0));
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles).toHaveLength(1);
+    expect(doc.bubbles?.[0]?.text).toBe("マイルストン吹き出し");
+  });
+
+  it("chartMilestoneChrome_staysWhenTaskRowCollapsed", async () => {
+    const categories: Category[] = [
+      {
+        id: CHART_MS_CAT,
+        name: "畳む",
+        groups: [
+          {
+            id: "d2000001-0000-4000-8000-000000000001",
+            name: "G",
+            tasks: [
+              {
+                id: CHART_MS_TASK,
+                name: "設計",
+                start: "2026-04-01",
+                end: "2026-04-02",
+                assigneeIds: [],
+                status: "not-started",
+                progress: 0,
+                confidence: "committed",
+                predecessors: [],
+                milestoneId: null,
+              },
+            ],
+          },
+        ],
+      },
+    ];
+    const collapsed = computeVisibleRows(
+      categories,
+      {
+        assignee: "all",
+        status: "all",
+        confidence: "all",
+        overdue: "all",
+        relation: "all",
+        milestone: "all",
+        tags: [],
+        search: "",
+        noteSearch: "",
+      },
+      new Set([categoryCollapseKey(CHART_MS_CAT)]),
+      "2026-04-01",
+      null,
+    );
+    expect(
+      collapsed.some((row) => row.type === "task" && row.task.id === CHART_MS_TASK),
+    ).toBe(false);
+    const container = renderMilestoneChart([msBubble()]);
+    expect(container.querySelectorAll("[data-chart-milestone-bubble]")).toHaveLength(1);
+
+    const path = "/tmp/chart-ms-bubbles/collapse-row.json";
+    await mountApp({ path, contents: scheduleJsonMilestoneBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartMilestoneBubblesVisible();
+    expect(appMilestoneBubbleElements()).toHaveLength(1);
+    await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, {
+      collapsedCategoryIds: [CHART_MS_CAT],
+    });
+    await waitFor(() => {
+      expect(document.querySelector(`[data-task-id="${CHART_MS_TASK}"]`)).toBeNull();
+      expect(appMilestoneBubbleElements()).toHaveLength(1);
+    });
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles).toHaveLength(1);
+    expect(doc.bubbles?.[0]?.text).toBe("マイルストン吹き出し");
+  });
+
+  it("chartMilestoneChrome_childHiddenWhenParentCollapsed", async () => {
+    const child: SpeechBubble = {
+      id: CHILD,
+      target: { kind: "bubble", id: BUBBLE },
+      attach: { side: "top", ratio: 0.5 },
+      dx: 4,
+      dy: -10,
+      width: 100,
+      text: "子マイルストン",
+    };
+    const isolated = renderMilestoneChart([msBubble(), child], {
+      collapsedBubbleIds: new Set([BUBBLE]),
+    });
+    expect(isolated.querySelectorAll("[data-chart-milestone-bubble]")).toHaveLength(1);
+    expect(isolated.textContent).not.toContain("子マイルストン");
+    cleanup();
+
+    const path = "/tmp/chart-ms-bubbles/parent-collapsed.json";
+    await mountApp({ path, contents: scheduleJsonMilestoneBubbleChain() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartMilestoneBubblesVisible();
+    await waitFor(() => expect(appMilestoneBubbleElements().length).toBe(2));
+    expect(document.body.textContent).toContain("子マイルストン");
+    await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, {
+      collapsedBubbleIds: [BUBBLE],
+    });
+    expect(lastMcpReplyText(invoke)).toContain("見方を変えました");
+    await waitFor(() => {
+      expect(document.body.textContent).not.toContain("子マイルストン");
+      expect(appMilestoneBubbleElements()).toHaveLength(1);
+    });
+    const collapsedMsBubble = document.querySelector(
+      `[data-bubble-id="${BUBBLE}"].sidebar-bubble-collapsed-marker`,
+    ) as HTMLElement | null;
+    expect(collapsedMsBubble).toBeDefined();
+    expect(collapsedMsBubble!.textContent).toBe("+");
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles).toHaveLength(2);
+    expect(doc.bubbles?.map((item) => item.text).sort()).toEqual(
+      ["マイルストン吹き出し", "子マイルストン"].sort(),
+    );
+  });
+
+  it("chartMilestoneChrome_hiddenWhenBubblesHidden", async () => {
+    const container = renderMilestoneChart([msBubble()], { bubblesHidden: true });
+    expect(container.querySelector("[data-chart-milestone-bubble]")).toBeNull();
+
+    const path = "/tmp/chart-ms-bubbles/hidden-all.json";
+    await mountApp({ path, contents: scheduleJsonMilestoneBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await ensureAppChartMilestoneBubblesVisible();
+    expect(appMilestoneBubbleElements()).toHaveLength(1);
+    await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, { bubblesHidden: true });
+    await waitFor(() =>
+      expect(document.querySelectorAll("[data-chart-milestone-bubble]")).toHaveLength(0),
+    );
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles).toHaveLength(1);
+    expect(doc.bubbles?.[0]?.text).toBe("マイルストン吹き出し");
+  });
+
+  it("chartMilestoneChrome_scrollXShiftsBoxLeftWithDiamond", async () => {
+    const path = "/tmp/chart-ms-bubbles/scroll-x.json";
+    await mountApp({ path, contents: scheduleJsonMilestoneBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await ensureAppChartMilestoneBubblesVisible();
+    await waitFor(() => {
+      const el = document.querySelector(
+        `[data-bubble-id="${BUBBLE}"]`,
+      ) as HTMLElement;
+      expect(Number.parseFloat(el.style.left)).toBe(149.5);
+    });
+    const el0 = document.querySelector(
+      `[data-bubble-id="${BUBBLE}"]`,
+    ) as HTMLElement;
+    const left0 = Number.parseFloat(el0.style.left);
+
+    const scrollDelta = 8;
+    await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, { scrollX: scrollDelta });
+    await waitFor(() => {
+      const el = document.querySelector(
+        `[data-bubble-id="${BUBBLE}"]`,
+      ) as HTMLElement;
+      expect(Number.parseFloat(el.style.left)).toBe(133.5);
+    });
+    const elScrolled = document.querySelector(
+      `[data-bubble-id="${BUBBLE}"]`,
+    ) as HTMLElement;
+    expect(Number.parseFloat(elScrolled.style.left)).toBe(left0 - scrollDelta * 2);
+  });
+
+  it("chartMilestoneChrome_boxAtLiteralPixelsWhenUiScale2", () => {
+    const bubble = msBubble({
+      dx: 12,
+      dy: -30,
+      attach: { side: "right", ratio: 0.5 },
+    });
+    const container = renderMilestoneChart([bubble], { uiScale: 2 });
+    const el = container.querySelector(
+      `[data-bubble-id="${BUBBLE}"]`,
+    ) as HTMLElement;
+    expect(el).not.toBeNull();
+    expect(Number.parseFloat(el.style.left)).toBe(35);
+    expect(Number.parseFloat(el.style.top)).toBe(-47);
+  });
+
+  it("chartMilestoneChrome_pngIncludesBoxExcludesHandle", () => {
+    const container = renderMilestoneChart([msBubble()], { selected: true });
+    const body = container.querySelector(".sidebar-bubble-body");
+    expect(body).not.toBeNull();
+    expect(shouldCaptureNodeForMcp(body)).toBe(true);
+    const handle = container.querySelector(".sidebar-bubble-retarget-handle");
+    expect(handle).not.toBeNull();
+    expect(shouldCaptureNodeForMcp(handle)).toBe(false);
+  });
+
+  it("chartMilestoneChrome_showsRetargetHandleWhenSelected", () => {
+    const unselected = renderMilestoneChart([msBubble()]);
+    expect(
+      unselected.querySelectorAll(".sidebar-bubble-retarget-handle"),
+    ).toHaveLength(0);
+    cleanup();
+    const container = renderMilestoneChart([msBubble()], { selected: true });
+    expect(
+      container.querySelectorAll(".sidebar-bubble-retarget-handle"),
+    ).toHaveLength(1);
+    const handle = container.querySelector(
+      ".sidebar-bubble-retarget-handle",
+    ) as HTMLElement;
+    expect(Number.parseFloat(handle.style.width)).toBe(10);
+    expect(Number.parseFloat(handle.style.height)).toBe(10);
+  });
+});

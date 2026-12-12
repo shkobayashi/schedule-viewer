@@ -3,6 +3,7 @@ import {
   buildScheduleHtml,
   buildScheduleSvg,
   exportChartRowFill,
+  exportLabelWidthForBubbles,
   type ScheduleExportInput,
 } from "./exportHtml";
 import { paletteFor } from "./palette";
@@ -15,7 +16,7 @@ import {
 } from "./monthHeader";
 import { LAYOUT_HEADER_HEIGHT } from "./layoutSizes";
 import { daysBetween, parseDate } from "./dates";
-import type { Task } from "./types";
+import type { SpeechBubble, Task } from "./types";
 
 const task: Task = {
   id: "00000000-0000-4000-8000-000000000001",
@@ -93,6 +94,23 @@ function widestLabelRect(svg: string): number {
 }
 
 describe("schedule export documents", () => {
+  it("buildScheduleHtml_omitsRowsNotInVisibleRows", () => {
+    const hidden: Task = {
+      ...task,
+      id: "00000000-0000-4000-8000-000000000099",
+      name: "一覧に無いタスク",
+    };
+    const html = buildScheduleHtml(input());
+    expect(html).toContain("見えるタスク");
+    expect(html).not.toContain(hidden.name);
+  });
+
+  it("buildScheduleHtml_reflectsLabelScale", () => {
+    const at1 = buildScheduleHtml({ ...input(), labelScale: 1 });
+    const at2 = buildScheduleHtml({ ...input(), labelScale: 2 });
+    expect(at1).not.toEqual(at2);
+  });
+
   it("puts the active filter into HTML and SVG", () => {
     const html = buildScheduleHtml(input());
     const svg = buildScheduleSvg(input());
@@ -491,6 +509,604 @@ describe("schedule export documents", () => {
     expect(() => buildScheduleHtml({ ...input(), visibleRows: huge })).toThrow(
       "書き出し対象の行数が上限（10000 行）を超えています。絞り込みや折りたたみで行数を減らしてください。",
     );
+  });
+
+  const exportBubble = (): SpeechBubble => ({
+    id: "00000000-0000-4000-8000-0000000000b1",
+    target: { kind: "row", id: task.id },
+    attach: { side: "right", ratio: 0.5 },
+    dx: 12,
+    dy: -8,
+    width: 120,
+    text: "書き出しメモ",
+    fill: "#ffe0e0",
+    textColor: "#112233",
+    bold: true,
+    fontSize: "lg",
+  });
+
+  it("buildScheduleHtml_drawsBubbleTextFillAndLeader", () => {
+    const exp = input();
+    const bubble = exportBubble();
+    const html = buildScheduleHtml({
+      ...exp,
+      bubbles: [bubble],
+    });
+    const labelWidth = exportLabelWidthForBubbles(exp);
+    const border = paletteFor("light").css.border;
+    expect(html).toContain("書き出しメモ");
+    expect(html).toContain("#ffe0e0");
+    expect(html).toContain("#112233");
+    expect(html).toContain(`x1="${labelWidth}"`);
+    expect(html).toContain(`stroke="${border}"`);
+    expect(html).toContain('stroke-width="1.5"');
+    expect(html).toContain("font-size:16px");
+    expect(html).toContain("font-weight:700");
+    const labelsInner = html.match(
+      /<div class="labels">([\s\S]*?)<\/div>\s*<div class="chart">/,
+    )?.[1];
+    expect(labelsInner).toBeDefined();
+    expect(labelsInner).not.toContain('class="export-bubbles-overlay"');
+    expect(html.indexOf('class="export-bubbles-overlay"')).toBeGreaterThan(
+      html.indexOf('<div class="chart">'),
+    );
+    expect(html).toContain(".export-bubbles-overlay { z-index: 1; }");
+    expect(html).toContain(".chart { position: relative; z-index: 0; flex: 0 0 auto; }");
+  });
+
+  it("buildScheduleSvg_drawsTheSameBubble", () => {
+    const exp = input();
+    const bubble = exportBubble();
+    const svg = buildScheduleSvg({
+      ...exp,
+      bubbles: [bubble],
+    });
+    const labelWidth = exportLabelWidthForBubbles(exp);
+    const border = paletteFor("light").css.border;
+    expect(svg).toContain("書き出しメモ");
+    expect(svg).toContain('fill="#ffe0e0"');
+    expect(svg).toContain('fill="#112233"');
+    expect(svg).toContain(`x1="${labelWidth}"`);
+    expect(svg).toContain(`stroke="${border}"`);
+    expect(svg).toContain('stroke-width="1.5"');
+    expect(svg).toContain('font-size="16"');
+    expect(svg).toContain('font-weight="700"');
+    expect(svg).toContain('class="export-speech-bubbles"');
+    const chartWidth = Math.max(exp.pxPerDay, exp.totalDays * exp.pxPerDay);
+    const contentHeight = exp.visibleRows.reduce(
+      (max, row) => Math.max(max, row.y + exp.rowHeight),
+      0,
+    );
+    const svgHeight = exp.headerHeight + exp.milestoneBandHeight + contentHeight;
+    const chartBg = `<rect width="${chartWidth}" height="${svgHeight}" fill="${paletteFor("light").chart.exportBg}"/>`;
+    const chartBgIndex = svg.indexOf(chartBg);
+    const bubbleIndex = svg.indexOf('class="export-speech-bubbles"');
+    expect(chartBgIndex).toBeGreaterThanOrEqual(0);
+    expect(bubbleIndex).toBeGreaterThan(chartBgIndex);
+  });
+
+  it("buildScheduleHtml_omitsBubbleWhenRowIsNotVisible", () => {
+    const hidden: Task = {
+      ...task,
+      id: "00000000-0000-4000-8000-000000000099",
+      name: "非表示行",
+    };
+    const bubble: SpeechBubble = {
+      ...exportBubble(),
+      target: { kind: "row", id: hidden.id },
+    };
+    const html = buildScheduleHtml({
+      ...input(),
+      visibleRows: [{ type: "task", task, y: 0 }],
+      bubbles: [bubble],
+    });
+    expect(html).not.toContain("書き出しメモ");
+    expect(html).not.toContain('class="export-bubbles-overlay"');
+  });
+
+  it("buildScheduleHtml_omitsSpeechBubblesWhenHidden", () => {
+    const html = buildScheduleHtml({
+      ...input(),
+      bubbles: [exportBubble()],
+      bubblesHidden: true,
+    });
+    expect(html).not.toContain("書き出しメモ");
+    expect(html).not.toContain('class="export-bubbles-overlay"');
+  });
+
+  it("buildScheduleSvg_omitsSpeechBubblesWhenHidden", () => {
+    const svg = buildScheduleSvg({
+      ...input(),
+      bubbles: [exportBubble()],
+      bubblesHidden: true,
+    });
+    expect(svg).not.toContain("書き出しメモ");
+    expect(svg).not.toContain("export-speech-bubbles");
+  });
+
+  it("buildScheduleHtml_collapsedBubbleIsPlusWithoutLeader", () => {
+    const bubble = exportBubble();
+    const html = buildScheduleHtml({
+      ...input(),
+      bubbles: [bubble],
+      collapsedBubbleIds: new Set([bubble.id]),
+    });
+    expect(html).toContain("export-bubble-collapsed");
+    expect(html).toContain(">+</div>");
+    expect(html).toContain("width:18px");
+    expect(html).toContain("height:18px");
+    expect(html).not.toContain("書き出しメモ");
+    expect(html).not.toContain(">−<");
+    expect(html).not.toContain("sidebar-bubble-resize");
+    expect(html).not.toContain(" selected");
+    const tailSection =
+      html.match(/export-bubbles-tails[\s\S]*?<\/svg>/)?.[0] ?? "";
+    expect(tailSection).not.toContain("<line");
+  });
+
+  it("buildScheduleHtml_bubbleFontIgnoresLabelScale", () => {
+    const html = buildScheduleHtml({
+      ...input(),
+      labelScale: 2,
+      bubbles: [exportBubble()],
+    });
+    expect(html).toContain("font-size:16px");
+    expect(html).not.toContain("font-size:32px");
+  });
+
+  it("buildScheduleHtml_bubbleLeaderStartsAtAttachRatio", () => {
+    const exp = input();
+    const bubble: SpeechBubble = {
+      ...exportBubble(),
+      attach: { side: "right", ratio: 0 },
+    };
+    const html = buildScheduleHtml({ ...exp, bubbles: [bubble] });
+    const labelWidth = exportLabelWidthForBubbles(exp);
+    const leaderY = exp.headerHeight + exp.milestoneBandHeight + exp.visibleRows[0]!.y;
+    expect(html).toContain(`x1="${labelWidth}" y1="${leaderY}"`);
+  });
+
+  it("buildScheduleHtml_bubbleOnBubbleChildVisibleInExport", () => {
+    const parent = exportBubble();
+    const child: SpeechBubble = {
+      id: "00000000-0000-4000-8000-0000000000b2",
+      target: { kind: "bubble", id: parent.id },
+      attach: { side: "left", ratio: 0.5 },
+      dx: 4,
+      dy: -6,
+      width: 100,
+      text: "子の書き出し",
+    };
+    const exp = input();
+    const html = buildScheduleHtml({ ...exp, bubbles: [parent, child] });
+    const svg = buildScheduleSvg({ ...exp, bubbles: [parent, child] });
+    expect(html).toContain("書き出しメモ");
+    expect(html).toContain("子の書き出し");
+    expect(html).toContain('class="export-bubbles-overlay"');
+    const tailSection =
+      html.match(/export-bubbles-tails[\s\S]*?<\/svg>/)?.[0] ?? "";
+    expect(tailSection).toContain("<line");
+    expect(svg).toContain("子の書き出し");
+    expect(svg).toContain("export-speech-bubbles");
+  });
+
+  it("buildScheduleHtml_omitsChildBubbleWhenParentCollapsed", () => {
+    const parent = exportBubble();
+    const child: SpeechBubble = {
+      id: "00000000-0000-4000-8000-0000000000c2",
+      target: { kind: "bubble", id: parent.id },
+      attach: { side: "top", ratio: 0.5 },
+      dx: 0,
+      dy: -10,
+      width: 90,
+      text: "隠れる子HTML",
+    };
+    const exp = {
+      ...input(),
+      bubbles: [parent, child],
+      collapsedBubbleIds: new Set([parent.id]),
+    };
+    const html = buildScheduleHtml(exp);
+    const svg = buildScheduleSvg(exp);
+    expect(html).toContain("export-bubble-collapsed");
+    expect(html).not.toContain("隠れる子HTML");
+    expect(svg).not.toContain("隠れる子HTML");
+  });
+
+  it("buildScheduleHtml_chartBarIncludesVisibleChild", () => {
+    const parent: SpeechBubble = {
+      id: "00000000-0000-4000-8000-0000000000cb",
+      target: { kind: "bar", id: task.id },
+      attach: { side: "right", ratio: 0.5 },
+      dx: 24,
+      dy: -36,
+      width: 110,
+      text: "棒の親",
+    };
+    const child: SpeechBubble = {
+      id: "00000000-0000-4000-8000-0000000000cc",
+      target: { kind: "bubble", id: parent.id },
+      attach: { side: "top", ratio: 0.5 },
+      dx: 4,
+      dy: -12,
+      width: 90,
+      text: "棒の子HTML",
+    };
+    const html = buildScheduleHtml({
+      ...input(),
+      bubbles: [parent, child],
+    });
+    const svg = buildScheduleSvg({
+      ...input(),
+      bubbles: [parent, child],
+    });
+    expect(html).toContain("棒の子HTML");
+    expect(svg).toContain("棒の子HTML");
+  });
+
+  it("buildScheduleHtml_chartMilestoneIncludesVisibleChild", () => {
+    const MS_GROUP = "c2000001-0000-4000-8000-000000000001";
+    const MS_ID = "f2000001-0000-4000-8000-000000000001";
+    const bandLayout = layoutMilestoneBand(
+      [{ id: MS_GROUP, name: "帯" }],
+      [
+        {
+          id: MS_ID,
+          name: "星",
+          date: "2026-04-01",
+          confidence: "committed",
+          groupId: MS_GROUP,
+        },
+      ],
+      new Set([MS_GROUP]),
+      22,
+      11,
+      11,
+      26,
+      "export",
+    );
+    const parent: SpeechBubble = {
+      id: "00000000-0000-4000-8000-0000000000cf",
+      target: { kind: "milestone", id: MS_ID },
+      attach: { side: "right", ratio: 0.5 },
+      dx: 24,
+      dy: -36,
+      width: 110,
+      text: "菱形の親",
+    };
+    const child: SpeechBubble = {
+      id: "00000000-0000-4000-8000-0000000000d0",
+      target: { kind: "bubble", id: parent.id },
+      attach: { side: "top", ratio: 0.5 },
+      dx: 4,
+      dy: -12,
+      width: 90,
+      text: "菱形の子HTML",
+    };
+    const exp = {
+      ...input(),
+      milestones: [
+        {
+          id: MS_ID,
+          name: "星",
+          date: "2026-04-01",
+          confidence: "committed" as const,
+          groupId: MS_GROUP,
+        },
+      ],
+      milestoneBandLayout: bandLayout,
+      milestoneBandHeight: bandLayout.totalHeight,
+      bubbles: [parent, child],
+    };
+    const html = buildScheduleHtml(exp);
+    const svg = buildScheduleSvg(exp);
+    expect(html).toContain("菱形の子HTML");
+    expect(svg).toContain("菱形の子HTML");
+  });
+
+  it("buildScheduleHtml_chartMilestoneOmitsHiddenChildAndHandle", () => {
+    const MS_GROUP = "c2000001-0000-4000-8000-000000000001";
+    const MS_ID = "f2000001-0000-4000-8000-000000000001";
+    const bandLayout = layoutMilestoneBand(
+      [{ id: MS_GROUP, name: "帯" }],
+      [
+        {
+          id: MS_ID,
+          name: "星",
+          date: "2026-04-01",
+          confidence: "committed",
+          groupId: MS_GROUP,
+        },
+      ],
+      new Set([MS_GROUP]),
+      22,
+      11,
+      11,
+      26,
+      "export",
+    );
+    const parent: SpeechBubble = {
+      id: "00000000-0000-4000-8000-0000000000d1",
+      target: { kind: "milestone", id: MS_ID },
+      attach: { side: "right", ratio: 0.5 },
+      dx: 24,
+      dy: -36,
+      width: 110,
+      text: "菱形畳み親",
+    };
+    const child: SpeechBubble = {
+      id: "00000000-0000-4000-8000-0000000000d2",
+      target: { kind: "bubble", id: parent.id },
+      attach: { side: "top", ratio: 0.5 },
+      dx: 0,
+      dy: -10,
+      width: 90,
+      text: "隠れる菱形の子",
+    };
+    const exp = {
+      ...input(),
+      milestones: [
+        {
+          id: MS_ID,
+          name: "星",
+          date: "2026-04-01",
+          confidence: "committed" as const,
+          groupId: MS_GROUP,
+        },
+      ],
+      milestoneBandLayout: bandLayout,
+      milestoneBandHeight: bandLayout.totalHeight,
+      bubbles: [parent, child],
+      collapsedBubbleIds: new Set([parent.id]),
+    };
+    const html = buildScheduleHtml(exp);
+    expect(html).toContain("export-bubble-collapsed");
+    expect(html).not.toContain("隠れる菱形の子");
+    expect(html).not.toContain("sidebar-bubble-retarget-handle");
+  });
+
+  it("buildScheduleHtml_chartBarOmitsHiddenChildAndHandle", () => {
+    const parent: SpeechBubble = {
+      id: "00000000-0000-4000-8000-0000000000cd",
+      target: { kind: "bar", id: task.id },
+      attach: { side: "right", ratio: 0.5 },
+      dx: 24,
+      dy: -36,
+      width: 110,
+      text: "棒畳み親",
+    };
+    const child: SpeechBubble = {
+      id: "00000000-0000-4000-8000-0000000000ce",
+      target: { kind: "bubble", id: parent.id },
+      attach: { side: "top", ratio: 0.5 },
+      dx: 0,
+      dy: -10,
+      width: 90,
+      text: "隠れる棒の子",
+    };
+    const exp = {
+      ...input(),
+      bubbles: [parent, child],
+      collapsedBubbleIds: new Set([parent.id]),
+    };
+    const html = buildScheduleHtml(exp);
+    expect(html).toContain("export-bubble-collapsed");
+    expect(html).not.toContain("隠れる棒の子");
+    expect(html).not.toContain("sidebar-bubble-retarget-handle");
+  });
+
+  it("buildScheduleHtml_chartPredecessorIncludesVisibleChild", () => {
+    const FROM = "00000000-0000-4000-8000-0000000000e1";
+    const TO = "00000000-0000-4000-8000-0000000000e2";
+    const taskFrom: Task = {
+      ...task,
+      id: FROM,
+      name: "先行",
+      start: "2026-04-01",
+      end: "2026-04-03",
+      predecessors: [],
+    };
+    const taskTo: Task = {
+      ...task,
+      id: TO,
+      name: "後続",
+      start: "2026-04-04",
+      end: "2026-04-06",
+      predecessors: [FROM],
+    };
+    const parent: SpeechBubble = {
+      id: "00000000-0000-4000-8000-0000000000e3",
+      target: { kind: "predecessor", id: TO, peer: FROM },
+      attach: { side: "right", ratio: 0.5 },
+      dx: 24,
+      dy: -36,
+      width: 110,
+      text: "線の親",
+    };
+    const child: SpeechBubble = {
+      id: "00000000-0000-4000-8000-0000000000e4",
+      target: { kind: "bubble", id: parent.id },
+      attach: { side: "top", ratio: 0.5 },
+      dx: 4,
+      dy: -12,
+      width: 90,
+      text: "線の子HTML",
+    };
+    const exp = {
+      ...input(),
+      visibleRows: [
+        { type: "task" as const, task: taskFrom, y: 0 },
+        { type: "task" as const, task: taskTo, y: 32 },
+      ],
+      links: [{ fromId: FROM, toId: TO, broken: false }],
+      bubbles: [parent, child],
+    };
+    const html = buildScheduleHtml(exp);
+    const svg = buildScheduleSvg(exp);
+    expect(html).toContain("線の子HTML");
+    expect(svg).toContain("線の子HTML");
+  });
+
+  it("buildScheduleHtml_chartPredecessorOmitsHiddenChildAndHandle", () => {
+    const FROM = "00000000-0000-4000-8000-0000000000e5";
+    const TO = "00000000-0000-4000-8000-0000000000e6";
+    const taskFrom: Task = {
+      ...task,
+      id: FROM,
+      name: "先行",
+      start: "2026-04-01",
+      end: "2026-04-03",
+      predecessors: [],
+    };
+    const taskTo: Task = {
+      ...task,
+      id: TO,
+      name: "後続",
+      start: "2026-04-04",
+      end: "2026-04-06",
+      predecessors: [FROM],
+    };
+    const parent: SpeechBubble = {
+      id: "00000000-0000-4000-8000-0000000000e7",
+      target: { kind: "predecessor", id: TO, peer: FROM },
+      attach: { side: "right", ratio: 0.5 },
+      dx: 24,
+      dy: -36,
+      width: 110,
+      text: "線畳み親",
+    };
+    const child: SpeechBubble = {
+      id: "00000000-0000-4000-8000-0000000000e8",
+      target: { kind: "bubble", id: parent.id },
+      attach: { side: "top", ratio: 0.5 },
+      dx: 0,
+      dy: -10,
+      width: 90,
+      text: "隠れる線の子",
+    };
+    const exp = {
+      ...input(),
+      visibleRows: [
+        { type: "task" as const, task: taskFrom, y: 0 },
+        { type: "task" as const, task: taskTo, y: 32 },
+      ],
+      links: [{ fromId: FROM, toId: TO, broken: false }],
+      bubbles: [parent, child],
+      collapsedBubbleIds: new Set([parent.id]),
+    };
+    const html = buildScheduleHtml(exp);
+    expect(html).toContain("export-bubble-collapsed");
+    expect(html).not.toContain("隠れる線の子");
+    expect(html).not.toContain("sidebar-bubble-retarget-handle");
+  });
+
+  it("buildScheduleHtml_chartConnectionIncludesVisibleChild", () => {
+    const TASK_A = "00000000-0000-4000-8000-0000000000f1";
+    const TASK_B = "00000000-0000-4000-8000-0000000000f2";
+    const id = TASK_A < TASK_B ? TASK_A : TASK_B;
+    const peer = TASK_A < TASK_B ? TASK_B : TASK_A;
+    const taskA: Task = {
+      ...task,
+      id: TASK_A,
+      name: "左",
+      start: "2026-04-01",
+      end: "2026-04-03",
+    };
+    const taskB: Task = {
+      ...task,
+      id: TASK_B,
+      name: "右",
+      start: "2026-04-05",
+      end: "2026-04-07",
+    };
+    const parent: SpeechBubble = {
+      id: "00000000-0000-4000-8000-0000000000f3",
+      target: { kind: "connection", id, peer },
+      attach: { side: "right", ratio: 0.5 },
+      dx: 24,
+      dy: -36,
+      width: 110,
+      text: "弧の親",
+    };
+    const child: SpeechBubble = {
+      id: "00000000-0000-4000-8000-0000000000f4",
+      target: { kind: "bubble", id: parent.id },
+      attach: { side: "top", ratio: 0.5 },
+      dx: 4,
+      dy: -12,
+      width: 90,
+      text: "弧の子HTML",
+    };
+    const exp = {
+      ...input(),
+      visibleRows: [
+        { type: "task" as const, task: taskA, y: 0 },
+        { type: "task" as const, task: taskB, y: 32 },
+      ],
+      connections: [
+        { label: "関係", taskIds: [TASK_A, TASK_B] as [string, string] },
+      ],
+      bubbles: [parent, child],
+    };
+    const html = buildScheduleHtml(exp);
+    const svg = buildScheduleSvg(exp);
+    expect(html).toContain("弧の子HTML");
+    expect(svg).toContain("弧の子HTML");
+  });
+
+  it("buildScheduleHtml_chartConnectionOmitsHiddenChildAndHandle", () => {
+    const TASK_A = "00000000-0000-4000-8000-0000000000f5";
+    const TASK_B = "00000000-0000-4000-8000-0000000000f6";
+    const id = TASK_A < TASK_B ? TASK_A : TASK_B;
+    const peer = TASK_A < TASK_B ? TASK_B : TASK_A;
+    const taskA: Task = {
+      ...task,
+      id: TASK_A,
+      name: "左",
+      start: "2026-04-01",
+      end: "2026-04-03",
+    };
+    const taskB: Task = {
+      ...task,
+      id: TASK_B,
+      name: "右",
+      start: "2026-04-05",
+      end: "2026-04-07",
+    };
+    const parent: SpeechBubble = {
+      id: "00000000-0000-4000-8000-0000000000f7",
+      target: { kind: "connection", id, peer },
+      attach: { side: "right", ratio: 0.5 },
+      dx: 24,
+      dy: -36,
+      width: 110,
+      text: "弧畳み親",
+    };
+    const child: SpeechBubble = {
+      id: "00000000-0000-4000-8000-0000000000f8",
+      target: { kind: "bubble", id: parent.id },
+      attach: { side: "top", ratio: 0.5 },
+      dx: 0,
+      dy: -10,
+      width: 90,
+      text: "隠れる弧の子",
+    };
+    const exp = {
+      ...input(),
+      visibleRows: [
+        { type: "task" as const, task: taskA, y: 0 },
+        { type: "task" as const, task: taskB, y: 32 },
+      ],
+      connections: [
+        { label: "関係", taskIds: [TASK_A, TASK_B] as [string, string] },
+      ],
+      bubbles: [parent, child],
+      collapsedBubbleIds: new Set([parent.id]),
+    };
+    const html = buildScheduleHtml(exp);
+    expect(html).toContain("export-bubble-collapsed");
+    expect(html).not.toContain("隠れる弧の子");
+    expect(html).not.toContain("sidebar-bubble-retarget-handle");
   });
 
   it("omits fieldValues from HTML and SVG export", () => {

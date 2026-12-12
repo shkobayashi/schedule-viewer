@@ -20,6 +20,10 @@ import {
   buildScreenContextPayload,
   buildSelectedTaskPayload,
   buildSelectedTasksPayload,
+  buildSelectedBubblesPayload,
+  type ChartBarBubbleVisibilityInput,
+  type ChartLinkBubbleVisibilityInput,
+  type ChartMilestoneBubbleVisibilityInput,
   mcpMembersForReadTools,
   mcpPayloadToToolBody,
   mcpReadToolsPayloadToToolBody,
@@ -34,6 +38,7 @@ import {
 } from "./rows";
 import { documentToJsonString } from "./serialize";
 import { parseDate } from "./dates";
+import { layoutMilestoneBand } from "./milestones";
 import { defaultScheduleFilterViewState } from "./scheduleFilterPersistence";
 import { BUILTIN_STATUS_ITEMS, type StatusItem } from "./statusCatalog";
 import type { ColorItem } from "./colorCatalog";
@@ -46,7 +51,9 @@ import {
   type ScheduleDocument,
   type ScheduleFieldDef,
   type ScheduleFilters,
+  type SpeechBubble,
   type Task,
+  type VisibleRow,
 } from "./types";
 import { DEFAULT_FILTERS } from "./filterChips";
 import {
@@ -1258,6 +1265,124 @@ describe("current_schedule JSON shape", () => {
     );
     expect(json).not.toHaveProperty("fields");
   });
+
+  it("current_schedule_writesBarAttach", () => {
+    const json = JSON.parse(
+      documentToJsonString({
+        schemaVersion: SCHEDULE_SCHEMA_VERSION,
+        title: "t",
+        milestoneGroups: [],
+        milestones: [],
+        categories: [],
+        bubbles: [
+          {
+            id: "b1000001-0000-4000-8000-000000000002",
+            target: { kind: "bar", id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+            attach: { side: "right" as const, ratio: 0.5 },
+            dx: 5,
+            dy: -6,
+            width: 88,
+            text: "棒メモ",
+          },
+        ],
+      }),
+    );
+    expect(json.bubbles[0].target).toEqual({
+      kind: "bar",
+      id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    });
+    expect(json.bubbles[0].attach).toEqual({ side: "right", ratio: 0.5 });
+    expect(json.bubbles[0]).not.toHaveProperty("anchor");
+  });
+
+  it("current_schedule_writesAttachOmitsAnchor", () => {
+    const json = JSON.parse(
+      documentToJsonString({
+        schemaVersion: SCHEDULE_SCHEMA_VERSION,
+        title: "t",
+        milestoneGroups: [],
+        milestones: [],
+        categories: [],
+        bubbles: [
+          {
+            id: "b1000001-0000-4000-8000-000000000001",
+            target: { kind: "row", id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+            attach: { side: "bottom" as const, ratio: 0.5 },
+            dx: 0,
+            dy: 0,
+            width: 80,
+            text: "memo",
+          },
+        ],
+      }),
+    );
+    expect(json.bubbles[0]).toEqual({
+      id: "b1000001-0000-4000-8000-000000000001",
+      target: { kind: "row", id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+      attach: { side: "bottom", ratio: 0.5 },
+      dx: 0,
+      dy: 0,
+      width: 80,
+      text: "memo",
+    });
+    expect(json.bubbles[0]).not.toHaveProperty("anchor");
+  });
+
+  it("current_schedule_writesPredecessorPeer", () => {
+    const FROM = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+    const TO = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+    const json = JSON.parse(
+      documentToJsonString({
+        schemaVersion: SCHEDULE_SCHEMA_VERSION,
+        title: "t",
+        milestoneGroups: [],
+        milestones: [],
+        categories: [],
+        bubbles: [
+          {
+            id: "b1000001-0000-4000-8000-000000000003",
+            target: { kind: "predecessor" as const, id: TO, peer: FROM },
+            attach: { side: "right" as const, ratio: 0.5 },
+            dx: 5,
+            dy: -6,
+            width: 88,
+            text: "線メモ",
+          },
+        ],
+      }),
+    );
+    expect(json.bubbles[0].target).toEqual({
+      kind: "predecessor",
+      id: TO,
+      peer: FROM,
+    });
+    expect(json.bubbles[0].attach).toEqual({ side: "right", ratio: 0.5 });
+    expect(json.bubbles[0]).not.toHaveProperty("anchor");
+  });
+
+  it("current_schedule_rootOmitsBubblesHidden", () => {
+    const json = JSON.parse(
+      documentToJsonString({
+        schemaVersion: SCHEDULE_SCHEMA_VERSION,
+        title: "t",
+        milestoneGroups: [],
+        milestones: [],
+        categories: [],
+        bubbles: [
+          {
+            id: "b1000001-0000-4000-8000-000000000001",
+            target: { kind: "row", id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+            attach: { side: "left" as const, ratio: 0.25 },
+            dx: 0,
+            dy: 0,
+            width: 80,
+            text: "memo",
+          },
+        ],
+      }),
+    );
+    expect(json).not.toHaveProperty("bubblesHidden");
+  });
 });
 
 describe("buildScreenContextPayload", () => {
@@ -1287,6 +1412,56 @@ describe("view in MCP read payloads", () => {
     "00000000-0000-4000-8000-000000000030",
     "InCat",
   );
+
+  it("filtered_tasks_keepsTasksWhenExplanationViewActive", () => {
+    const categories = categoryWithTasks([taskInCat]);
+    const payload = buildFilteredTasksPayload({
+      categories,
+      filters,
+      lineageTaskId: null,
+      hiddenMilestoneGroupIds: [],
+      hiddenMilestoneIds: [],
+      milestoneGroups: [],
+      milestones: [],
+      today: "2026-01-15",
+      memberCatalog: null,
+      lineageIds: null,
+      explanationView: {
+        taskIds: new Set([taskInCat.id]),
+        collapseOverride: null,
+        collapsedBubbleOverride: null,
+        milestoneGroupIds: null,
+        milestoneIds: null,
+      },
+    });
+    expect(payload.view.explanation?.taskIds).toEqual([taskInCat.id]);
+    expect(payload.tasks.map((t) => t.id)).toEqual([taskInCat.id]);
+  });
+
+  it("activeConditions_unchangedWhenEffectiveUiScaleDiffers", () => {
+    const categories = categoryWithTasks([taskInCat]);
+    const baseInput = {
+      categories,
+      filters,
+      lineageTaskId: null,
+      hiddenMilestoneGroupIds: [],
+      hiddenMilestoneIds: [],
+      milestoneGroups: [],
+      milestones: [],
+      today: "2026-01-15",
+      memberCatalog: null,
+      lineageIds: null,
+    };
+    const atScale1 = buildFilteredTasksPayload({
+      ...baseInput,
+      effectiveUiScale: 1,
+    });
+    const atScale2 = buildFilteredTasksPayload({
+      ...baseInput,
+      effectiveUiScale: 2,
+    });
+    expect(atScale2.activeConditions).toEqual(atScale1.activeConditions);
+  });
 
   it("lists collapsed category id and name while filtered_tasks keeps its tasks", () => {
     const categories = categoryWithTasks([taskInCat]);
@@ -1472,6 +1647,19 @@ describe("view in MCP read payloads", () => {
     expect(view.rowDensity).toBe("compact");
   });
 
+  it("view_reportsBubblesHidden", () => {
+    const hidden = buildMcpViewForReadTools({
+      ...defaultMcpViewForReadToolsInput([]),
+      bubblesHidden: true,
+    });
+    expect(hidden.bubblesHidden).toBe(true);
+    const shown = buildMcpViewForReadTools({
+      ...defaultMcpViewForReadToolsInput([]),
+      bubblesHidden: false,
+    });
+    expect(shown.bubblesHidden).toBe(false);
+  });
+
   it("sets lightning to false when the line is off", () => {
     const view = buildMcpViewForReadTools({
       ...defaultMcpViewForReadToolsInput([]),
@@ -1537,6 +1725,34 @@ describe("view in MCP read payloads", () => {
     });
     expect(view.calendar).not.toHaveProperty("schemaVersion");
     expect(view.calendar).not.toHaveProperty("path");
+  });
+
+  it("view_collapsedBubbles_listsCollapsedSpeechBubblesInDocumentOrder", () => {
+    const view = buildMcpViewForReadTools({
+      ...defaultMcpViewForReadToolsInput([]),
+      bubbles: [
+        {
+          id: "b1",
+          target: { kind: "row", id: "t1" },
+          attach: { side: "right" as const, ratio: 0.5 },
+          dx: 0,
+          dy: 0,
+          width: 80,
+          text: "first",
+        },
+        {
+          id: "b2",
+          target: { kind: "row", id: "t2" },
+          attach: { side: "right" as const, ratio: 0.5 },
+          dx: 0,
+          dy: 0,
+          width: 80,
+          text: "second",
+        },
+      ],
+      collapsedBubbleIds: new Set(["b2"]),
+    });
+    expect(view.collapsedBubbles).toEqual([{ id: "b2", text: "second" }]);
   });
 
   it("loads calendar weekends and named non-working days without path or schemaVersion", () => {
@@ -1614,6 +1830,7 @@ describe("view in MCP read payloads", () => {
     });
     expect(Object.keys(payload.view).sort()).toEqual(
       [
+        "bubblesHidden",
         "calendar",
         "collapsed",
         "colorScheme",
@@ -1885,6 +2102,7 @@ describe("view in MCP read payloads", () => {
       explanationView: {
         taskIds: new Set([t.id]),
         collapseOverride: new Set<string>(),
+        collapsedBubbleOverride: null,
         milestoneGroupIds: null,
         milestoneIds: null,
       },
@@ -1928,6 +2146,7 @@ describe("view in MCP read payloads", () => {
       explanationView: {
         taskIds: null,
         collapseOverride: null,
+        collapsedBubbleOverride: null,
         milestoneGroupIds: new Set(["mg1"]),
         milestoneIds: new Set(["ms1"]),
       },
@@ -1937,6 +2156,49 @@ describe("view in MCP read payloads", () => {
       milestoneIds: ["ms1"],
       baseCollapsed: [],
     });
+  });
+
+  it("includes view.explanation.baseCollapsedBubbles when bubble override is active", () => {
+    const t = taskFixture("00000000-0000-4000-8000-000000000010", "Explain");
+    const categories = categoryWithTasks([t]);
+    const bubbles = [
+      {
+        id: "b1",
+        text: "memo",
+        attach: { side: "right" as const, ratio: 0.5 },
+        dx: 0,
+        dy: 0,
+        width: 100,
+        target: { kind: "row" as const, id: t.id },
+      },
+      {
+        id: "b2",
+        text: "other",
+        attach: { side: "right" as const, ratio: 0.5 },
+        dx: 0,
+        dy: 0,
+        width: 120,
+        target: { kind: "row" as const, id: t.id },
+      },
+    ];
+    const userCollapsedBubbles = new Set(["b2"]);
+    const view = buildMcpViewForReadTools({
+      ...defaultMcpViewForReadToolsInput(categories),
+      bubbles,
+      userCollapsedBubbleIds: userCollapsedBubbles,
+      collapsedBubbleIds: userCollapsedBubbles,
+      explanationView: {
+        taskIds: null,
+        collapseOverride: null,
+        collapsedBubbleOverride: new Set(["b1"]),
+        milestoneGroupIds: null,
+        milestoneIds: null,
+      },
+    });
+    expect(view.collapsedBubbles).toEqual([{ id: "b1", text: "memo" }]);
+    expect(view.explanation?.baseCollapsedBubbles).toEqual([
+      { id: "b2", text: "other" },
+    ]);
   });
 
   it("includes explanationOverlay when translucent", () => {
@@ -2000,6 +2262,7 @@ describe("view in MCP read payloads", () => {
       explanationView: {
         taskIds: new Set([t.id]),
         collapseOverride: null,
+        collapsedBubbleOverride: null,
         milestoneGroupIds: null,
         milestoneIds: null,
       },
@@ -2135,5 +2398,459 @@ describe("mcpMembersForReadTools", () => {
         appMembers: null,
       }),
     ).toEqual([]);
+  });
+});
+
+describe("buildSelectedBubblesPayload", () => {
+  const TASK = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  const BUBBLE_TASK = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+  const BUBBLE_CAT = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbc";
+  const BUBBLE_GROUP = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbd";
+  const BUBBLE_HEAD = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbe";
+  const CATEGORY = "c1000001-0000-4000-8000-000000000001";
+  const GROUP = "d1000001-0000-4000-8000-000000000001";
+  const HEADING = "h1000001-0000-4000-8000-000000000001";
+
+  const baseTask = {
+    id: TASK,
+    name: "設計",
+    start: "2026-01-01",
+    end: "2026-01-02",
+    assigneeIds: [] as string[],
+    status: "not-started" as const,
+    progress: 0,
+    confidence: "committed" as const,
+    predecessors: [] as string[],
+    milestoneId: null,
+  };
+
+  const categories = [
+    {
+      id: CATEGORY,
+      name: "要件",
+      groups: [
+        {
+          id: GROUP,
+          name: "詳細",
+          tasks: [baseTask],
+        },
+      ],
+    },
+  ];
+
+  const outline = [{ id: HEADING, name: "見出しA", children: [] }];
+
+  function bubble(
+    id: string,
+    rowId: string,
+    text: string,
+  ): SpeechBubble {
+    return {
+      id,
+      target: { kind: "row", id: rowId },
+      attach: { side: "right" as const, ratio: 0.5 },
+      dx: 12,
+      dy: -40,
+      width: 160,
+      text,
+    };
+  }
+
+  const bubbles = [
+    bubble(BUBBLE_TASK, TASK, "タスクメモ"),
+    bubble(BUBBLE_CAT, CATEGORY, "カテゴリ"),
+    bubble(BUBBLE_GROUP, GROUP, "グループ"),
+    bubble(BUBBLE_HEAD, HEADING, "見出し"),
+  ];
+
+  const taskVisibleRow: VisibleRow = {
+    type: "task",
+    y: 32,
+    task: baseTask,
+  };
+
+  it("returns an empty array when nothing is selected", () => {
+    expect(
+      buildSelectedBubblesPayload({
+        categories,
+        bubbles,
+        selectedBubbleIds: [],
+        visibleRows: [taskVisibleRow],
+      }).bubbles,
+    ).toEqual([]);
+  });
+
+  it("selectedBubbles_reportsTargetAndAttach", () => {
+    const payload = buildSelectedBubblesPayload({
+      categories,
+      bubbles,
+      selectedBubbleIds: [BUBBLE_TASK],
+      visibleRows: [taskVisibleRow],
+    });
+    expect(payload.bubbles).toEqual([
+      {
+        id: BUBBLE_TASK,
+        text: "タスクメモ",
+        attach: { side: "right" as const, ratio: 0.5 },
+        dx: 12,
+        dy: -40,
+        width: 160,
+        collapsed: false,
+        visible: true,
+        target: { kind: "task", id: TASK, name: "設計" },
+      },
+    ]);
+  });
+
+  it("selected_bubbles_includesCollapsedFlag", () => {
+    const payload = buildSelectedBubblesPayload({
+      categories,
+      bubbles,
+      selectedBubbleIds: [BUBBLE_TASK],
+      visibleRows: [taskVisibleRow],
+      collapsedBubbleIds: new Set([BUBBLE_TASK]),
+    });
+    expect(payload.bubbles[0]?.collapsed).toBe(true);
+  });
+
+  it("selectedBubbles_includesFillWhenSet", () => {
+    const colored: SpeechBubble = {
+      ...bubble(BUBBLE_TASK, TASK, "色付き"),
+      fill: "#aabbcc",
+      textColor: "#112233",
+    };
+    const payload = buildSelectedBubblesPayload({
+      categories,
+      bubbles: [colored],
+      selectedBubbleIds: [BUBBLE_TASK],
+      visibleRows: [taskVisibleRow],
+    });
+    expect(payload.bubbles[0]?.fill).toBe("#aabbcc");
+    expect(payload.bubbles[0]?.textColor).toBe("#112233");
+
+    const plain = buildSelectedBubblesPayload({
+      categories,
+      bubbles,
+      selectedBubbleIds: [BUBBLE_TASK],
+      visibleRows: [taskVisibleRow],
+    });
+    expect(plain.bubbles[0]).not.toHaveProperty("fill");
+    expect(plain.bubbles[0]).not.toHaveProperty("textColor");
+  });
+
+  it("selectedBubbles_includesBoldAndFontSizeWhenSet", () => {
+    const styled: SpeechBubble = {
+      ...bubble(BUBBLE_TASK, TASK, "太字大"),
+      bold: true,
+      fontSize: "lg",
+    };
+    const payload = buildSelectedBubblesPayload({
+      categories,
+      bubbles: [styled],
+      selectedBubbleIds: [BUBBLE_TASK],
+      visibleRows: [taskVisibleRow],
+    });
+    expect(payload.bubbles[0]?.bold).toBe(true);
+    expect(payload.bubbles[0]?.fontSize).toBe("lg");
+
+    const plain = buildSelectedBubblesPayload({
+      categories,
+      bubbles,
+      selectedBubbleIds: [BUBBLE_TASK],
+      visibleRows: [taskVisibleRow],
+    });
+    expect(plain.bubbles[0]).not.toHaveProperty("bold");
+    expect(plain.bubbles[0]).not.toHaveProperty("fontSize");
+  });
+
+  it("resolves category and group names", () => {
+    const payload = buildSelectedBubblesPayload({
+      categories,
+      bubbles,
+      selectedBubbleIds: [BUBBLE_CAT, BUBBLE_GROUP],
+      visibleRows: [],
+    });
+    expect(payload.bubbles.map((b) => b.target)).toEqual([
+      { kind: "category", id: CATEGORY, name: "要件" },
+      { kind: "group", id: GROUP, name: "詳細" },
+    ]);
+  });
+
+  it("resolves heading name in outline storage", () => {
+    const payload = buildSelectedBubblesPayload({
+      categories: [],
+      outline,
+      bubbles: [bubble(BUBBLE_HEAD, HEADING, "見出し")],
+      selectedBubbleIds: [BUBBLE_HEAD],
+      visibleRows: [],
+    });
+    expect(payload.bubbles[0]?.target).toEqual({
+      kind: "heading",
+      id: HEADING,
+      name: "見出しA",
+    });
+  });
+
+  it("keeps a hidden target row with visible false", () => {
+    const payload = buildSelectedBubblesPayload({
+      categories,
+      bubbles,
+      selectedBubbleIds: [BUBBLE_TASK],
+      visibleRows: [],
+    });
+    expect(payload.bubbles).toHaveLength(1);
+    expect(payload.bubbles[0]?.visible).toBe(false);
+  });
+
+  it("omits deleted bubble ids and rows without omitting as error", () => {
+    const payload = buildSelectedBubblesPayload({
+      categories,
+      bubbles,
+      selectedBubbleIds: [
+        BUBBLE_TASK,
+        "ffffffff-ffff-4fff-8fff-ffffffffffff",
+      ],
+      visibleRows: [taskVisibleRow],
+    });
+    expect(payload.bubbles).toHaveLength(1);
+    expect(payload.bubbles[0]?.id).toBe(BUBBLE_TASK);
+
+    const goneRow = buildSelectedBubblesPayload({
+      categories,
+      bubbles: [bubble(BUBBLE_TASK, "gone-row-id", "x")],
+      selectedBubbleIds: [BUBBLE_TASK],
+      visibleRows: [],
+    });
+    expect(goneRow.bubbles).toEqual([]);
+  });
+
+  it("selectedBubbles_reportsMilestoneTarget", () => {
+    const MS = "f2000001-0000-4000-8000-000000000001";
+    const MS_GROUP = "c2000001-0000-4000-8000-000000000001";
+    const bandLayout = layoutMilestoneBand(
+      [{ id: MS_GROUP, name: "G" }],
+      [
+        {
+          id: MS,
+          name: "星",
+          date: "2026-01-07",
+          confidence: "committed",
+          groupId: MS_GROUP,
+        },
+      ],
+      new Set([MS_GROUP]),
+      22,
+      11,
+      11,
+      26,
+      "screen",
+    );
+    const msSpeechBubble: SpeechBubble = {
+      id: "d2000001-0000-4000-8000-000000000001",
+      target: { kind: "milestone", id: MS },
+      attach: { side: "right" as const, ratio: 0.5 },
+      dx: 12,
+      dy: -30,
+      width: 140,
+      text: "星吹き出し",
+    };
+    const chartMilestoneVisibility: ChartMilestoneBubbleVisibilityInput = {
+        milestoneBandLayout: bandLayout,
+        milestones: [
+          {
+            id: MS,
+            name: "星",
+            date: "2026-01-07",
+            confidence: "committed",
+            groupId: MS_GROUP,
+          },
+        ],
+        milestoneBandHeight: bandLayout.totalHeight,
+        scrollX: 0,
+        viewportWidth: 800,
+        pxPerDay: 22,
+        viewStart: parseDate("2026-01-06"),
+        effectiveUiScale: 1,
+        milestoneDiamondSize: 11,
+        bubblesHidden: false,
+        collapsedBubbleIds: new Set(),
+      };
+    const payload = buildSelectedBubblesPayload({
+      categories,
+      bubbles: [msSpeechBubble],
+      selectedBubbleIds: [msSpeechBubble.id],
+      visibleRows: [taskVisibleRow],
+      chartMilestoneVisibility,
+    });
+    expect(payload.bubbles[0]?.target).toEqual({
+      kind: "milestone",
+      id: MS,
+      name: "星",
+    });
+    expect(payload.bubbles[0]?.visible).toBe(true);
+  });
+
+  it("selectedBubbles_reportsPredecessorPeer", () => {
+    const FROM = TASK;
+    const TO = "e1000001-0000-4000-8000-000000000099";
+    const secondTask = {
+      ...baseTask,
+      id: TO,
+      name: "後続",
+      predecessors: [FROM],
+      start: "2026-01-05",
+      end: "2026-01-06",
+    };
+    const categoriesWithLink = [
+      {
+        id: CATEGORY,
+        name: "要件",
+        groups: [
+          {
+            id: GROUP,
+            name: "詳細",
+            tasks: [baseTask, secondTask],
+          },
+        ],
+      },
+    ];
+    const secondRow: VisibleRow = {
+      type: "task",
+      y: 64,
+      task: secondTask,
+    };
+    const linkBubble: SpeechBubble = {
+      id: "c4000001-0000-4000-8000-000000000001",
+      target: { kind: "predecessor", id: TO, peer: FROM },
+      attach: { side: "right", ratio: 0.5 },
+      dx: 12,
+      dy: -30,
+      width: 140,
+      text: "線選択",
+    };
+    const chartLinkVisibility: ChartLinkBubbleVisibilityInput = {
+      linkPolylines: [
+        {
+          fromId: FROM,
+          toId: TO,
+          kind: "predecessor",
+          broken: false,
+          points: [40, 20, 120, 20, 120, 40],
+        },
+      ],
+      scrollX: 0,
+      viewportWidth: 800,
+      viewportHeight: 400,
+      effectiveUiScale: 1,
+      bubblesHidden: false,
+      collapsedBubbleIds: new Set(),
+    };
+    const payload = buildSelectedBubblesPayload({
+      categories: categoriesWithLink,
+      bubbles: [linkBubble],
+      selectedBubbleIds: [linkBubble.id],
+      visibleRows: [taskVisibleRow, secondRow],
+      chartLinkVisibility,
+    });
+    expect(payload.bubbles[0]?.target).toEqual({
+      kind: "predecessor",
+      id: TO,
+      peer: FROM,
+      name: `${taskVisibleRow.task.name} → 後続`,
+    });
+    expect(payload.bubbles[0]?.visible).toBe(true);
+  });
+
+  it("selectedBubbles_reportsBarTarget", () => {
+    const BAR_BUBBLE = "c3000001-0000-4000-8000-000000000001";
+    const barSpeechBubble: SpeechBubble = {
+      id: BAR_BUBBLE,
+      target: { kind: "bar", id: TASK },
+      attach: { side: "right" as const, ratio: 0.5 },
+      dx: 12,
+      dy: -30,
+      width: 140,
+      text: "棒選択",
+    };
+    const chartBarVisibility: ChartBarBubbleVisibilityInput = {
+      visibleRows: [taskVisibleRow],
+      scrollX: 0,
+      scrollY: 0,
+      viewportWidth: 800,
+      viewportHeight: 400,
+      rowHeight: 32,
+      barHeight: 14,
+      pxPerDay: 22,
+      viewStart: parseDate("2026-01-01"),
+      effectiveUiScale: 1,
+      bubblesHidden: false,
+      collapsedBubbleIds: new Set(),
+    };
+    const visiblePayload = buildSelectedBubblesPayload({
+      categories,
+      bubbles: [barSpeechBubble],
+      selectedBubbleIds: [BAR_BUBBLE],
+      visibleRows: [taskVisibleRow],
+      chartBarVisibility,
+    });
+    expect(visiblePayload.bubbles[0]?.target).toEqual({
+      kind: "bar",
+      id: TASK,
+      name: taskVisibleRow.task.name,
+    });
+    expect(visiblePayload.bubbles[0]?.visible).toBe(true);
+
+    const hiddenPayload = buildSelectedBubblesPayload({
+      categories,
+      bubbles: [barSpeechBubble],
+      selectedBubbleIds: [BAR_BUBBLE],
+      visibleRows: [taskVisibleRow],
+      chartBarVisibility: { ...chartBarVisibility, bubblesHidden: true },
+    });
+    expect(hiddenPayload.bubbles[0]?.visible).toBe(false);
+  });
+
+  it("selectedBubbles_childBubbleTargetReportsBubbleKind", () => {
+    const PARENT = "c2000001-0000-4000-8000-000000000001";
+    const CHILD = "c2000002-0000-4000-8000-000000000002";
+    const bubbles: SpeechBubble[] = [
+      {
+        id: PARENT,
+        target: { kind: "row", id: TASK },
+        attach: { side: "right" as const, ratio: 0.5 },
+        dx: 12,
+        dy: -40,
+        width: 160,
+        text: "親",
+      },
+      {
+        id: CHILD,
+        target: { kind: "bubble", id: PARENT },
+        attach: { side: "top" as const, ratio: 0.5 },
+        dx: 0,
+        dy: -8,
+        width: 120,
+        text: "子",
+      },
+    ];
+    const payload = buildSelectedBubblesPayload({
+      categories,
+      bubbles,
+      selectedBubbleIds: [CHILD],
+      visibleRows: [taskVisibleRow],
+    });
+    expect(payload.bubbles).toEqual([
+      {
+        id: CHILD,
+        text: "子",
+        attach: { side: "top" as const, ratio: 0.5 },
+        dx: 0,
+        dy: -8,
+        width: 120,
+        collapsed: false,
+        visible: true,
+        target: { kind: "bubble", id: PARENT },
+      },
+    ]);
   });
 });

@@ -9,7 +9,20 @@ export type ContextMenuItem =
       shortcut?: string;
       icon?: ReactNode;
       danger?: boolean;
+      checked?: boolean;
       onSelect: () => void;
+    }
+  | {
+      type: "label";
+      id: string;
+      label: string;
+    }
+  | {
+      type: "color";
+      id: string;
+      label: string;
+      value: string;
+      onChange: (value: string) => void;
     }
   | { type: "separator"; id: string };
 

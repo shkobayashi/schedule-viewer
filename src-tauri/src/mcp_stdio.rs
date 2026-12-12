@@ -95,7 +95,7 @@ const MCP_CURRENT_SCHEDULE_CONNECTION_READ: &str = "繋がりがあるときは�
 
 const MCP_STATUSES_IN_READ_TOOLS: &str = "続けて statuses は、使用中のステータス一覧（id、name、role、description、color.light.bg、color.light.border、color.dark.bg、color.dark.border。instruction がある項目だけ instruction も入る）です。ステータスの色はバーの見た目である。id を選ぶ材料にしない。選ぶ材料は description である。";
 
-const MCP_VIEW_IN_READ_TOOLS: &str = "続けて view は、そのウィンドウの見方（折りたたみ、今映っている日付と行、表示サイズ、行の密度、イナズマ線、左一覧の追加列、配色、稼働日カレンダー）を一度だけ載せます。view.collapsed は今畳んでいる行（kind、id、name）です。view.explanation は説明のための見え方が掛かっているときだけ載り、taskIds、任意の milestoneGroupIds と milestoneIds、baseCollapsed を含みます。view.explanation.baseCollapsed は人が選んだ折りたたみです。view.visible.dates はチャートに掛っている日付の start と end です。view.visible.rows は縦に見えている行と上に残している見出しです。試しの新しいタスク行だけ kind が task の要素に `trial: true` を載せます。各タスクの visibility は visible、collapsed、scrolledOut のいずれかで、見えている、畳んで隠している、スクロールの外を表します。折りたたみではタスクを減らさない。filtered_tasks の tasks には畳んだ行のタスクも残ります。explanationOverlay は半透明が出ているときだけ載り、計画のタスクやバーの色ではない。PNG には半透明、抜き、吹き出し、`summary`、試しのバーを写さない。`translucent`、`summary`、各印（`taskId`、`date`、または `milestoneId` / `milestoneGroupId`、`kind`、`label`、任意の `number`、任意の `color`、`visible`）を含みます。任意の `patterns`（各パターンの `id`、`name`、`color`、試しの `tasks`（`trial: true`）、`changes`、任意の `milestoneChanges`）も載せます。explanationOverlay.patterns は試しの計画で、`filtered_tasks` の tasks には混ぜない。`current_schedule` には混ぜない。open_windows、schedule_diff、baseline_diffs、current_schedule には explanationOverlay を含めません。同じ応答のあとに、同じ .main の PNG を載せます。設定と閉じているメニューは写しません。1 日の幅は渡しません。displayScale の preference は auto または固定の段、effective は今のウィンドウで効いている倍率です。自動のときは効いている倍率も effective に載せます。colorScheme の preference が system のとき、effective は今効いている light か dark です。システムに合わせているときは効いている方を載せます。view.milestoneGuideLines は、縦の点線がオンのマイルストンだけを、文書の並びで載せます。各要素は id、name、date、groupId、groupName、drawn です。配列が空なら、このウィンドウでは全部オフです。載っていないマイルストンはオフです。drawn が false のときはオンですが、帯に出ていないので線は描きません。ズーム、1 日の幅、日・週・月、スクロール量、左一覧の幅、ダイアログの開閉は view に含みません。";
+const MCP_VIEW_IN_READ_TOOLS: &str = "続けて view は、そのウィンドウの見方（折りたたみ、今映っている日付と行、表示サイズ、行の密度、イナズマ線、左一覧の追加列、配色、稼働日カレンダー）を一度だけ載せます。view.collapsed は今畳んでいる行（kind、id、name）です。view.collapsedBubbles は今畳んでいる保存吹き出し（id と text）です。行の折りたたみとは別です。view.explanation は説明のための見え方が掛かっているときだけ載り、taskIds、任意の milestoneGroupIds と milestoneIds、baseCollapsed を含みます。view.explanation.baseCollapsed は人が選んだ折りたたみです。説明で吹き出しの畳みを上書きしているときは baseCollapsedBubbles に人が選んだ吹き出しの畳みを載せます。view.visible.dates はチャートに掛っている日付の start と end です。view.visible.rows は縦に見えている行と上に残している見出しです。試しの新しいタスク行だけ kind が task の要素に `trial: true` を載せます。各タスクの visibility は visible、collapsed、scrolledOut のいずれかで、見えている、畳んで隠している、スクロールの外を表します。折りたたみではタスクを減らさない。filtered_tasks の tasks には畳んだ行のタスクも残ります。explanationOverlay は半透明が出ているときだけ載り、計画のタスクやバーの色ではない。PNG には半透明、抜き、吹き出し、`summary`、試しのバーを写さない。`translucent`、`summary`、各印（`taskId`、`date`、または `milestoneId` / `milestoneGroupId`、`kind`、`label`、任意の `number`、任意の `color`、`visible`）を含みます。任意の `patterns`（各パターンの `id`、`name`、`color`、試しの `tasks`（`trial: true`）、`changes`、任意の `milestoneChanges`）も載せます。explanationOverlay.patterns は試しの計画で、`filtered_tasks` の tasks には混ぜない。`current_schedule` には混ぜない。open_windows、schedule_diff、baseline_diffs、current_schedule には explanationOverlay を含めません。同じ応答のあとに、同じ .main の PNG を載せます。設定と閉じているメニューは写しません。1 日の幅は渡しません。displayScale の preference は auto または固定の段、effective は今のウィンドウで効いている倍率です。自動のときは効いている倍率も effective に載せます。colorScheme の preference が system のとき、effective は今効いている light か dark です。システムに合わせているときは効いている方を載せます。view.milestoneGuideLines は、縦の点線がオンのマイルストンだけを、文書の並びで載せます。各要素は id、name、date、groupId、groupName、drawn です。配列が空なら、このウィンドウでは全部オフです。載っていないマイルストンはオフです。drawn が false のときはオンですが、帯に出ていないので線は描きません。ズーム、1 日の幅、日・週・月、スクロール量、左一覧の幅、ダイアログの開閉は view に含みません。";
 
 const MCP_SCHEDULE_TALK_HINT: &str = "判断の手順は schedule-talk スキルにある。";
 const MCP_AFTER_MULTI_TASK_CHANGE_EXPLAIN: &str =
@@ -142,8 +142,13 @@ fn tools_list_result() -> Value {
         read_tools_shared_suffix.as_str(),
     ]
     .concat();
+    let selected_bubbles_description = [
+        "左の一覧で選ばれている吹き出しを JSON の bubbles 配列で返します。選択が無いときは空の配列です。1件のときも配列です。各要素に attach（side と ratio）と collapsed（畳んでいるか）を載せます。target.kind が row のときは行の種別と名前、kind が bar のときはタスク id とタスク名、kind が milestone のときはマイルストン id とマイルストン名、kind が predecessor のときは後続タスク id と先行タスク id の peer と両方のタスク名、kind が connection のときは辞書順に小さい方を id、大きい方を peer と両方のタスク名、kind が bubble のときは親吹き出し id を載せます。文書に fill、textColor、bold、fontSize があるときだけ、そのキーを載せます。折りたたみや絞り込みで描かれなくても、選ばれていれば返します。visible は、その吹き出しが今の左一覧に描かれているかです。target.kind が bar、milestone、predecessor、または connection のときは、チャート上に箱が描かれているときだけ true です。説明モードの吹き出し（explanationOverlay）は含めません。id が文書に無い選択は黙って省きます。window を省略すると前面ウィンドウです。必要なツールだけ呼びます。",
+        MCP_SCHEDULE_TALK_HINT,
+    ]
+    .concat();
     let edit_plan_description = [
-        "前面の計画を未保存のまま変えます。ops に日付、担当、並べ替え、先行を順に渡します。成功時は差分テキストを返します。",
+        "前面の計画を未保存のまま変えます。ops に日付、担当、並べ替え、先行、タスク・グループ・カテゴリ・見出しの並べ替えと追加・削除、吹き出し（addBubble、updateBubble、deleteBubble）を順に渡します。吹き出しの addBubble は target（{ \"kind\": \"row\" | \"bar\" | \"milestone\" | \"predecessor\" | \"connection\" | \"bubble\", \"id\" }。bar はタスク id。milestone はマイルストン id。predecessor は後続タスクの id と先行タスク id の peer。connection は辞書順に小さい方を id、大きい方を peer）。線への取付は attach の side（top、right、bottom、left）と ratio（折れ線または円弧の経路長に沿った 0 以上 1 以下）を渡す。target の kind が predecessor または connection のとき side は保存するが画面上の位置には使わず、ratio だけが経路上の位置を決める。任意で fill と textColor（#rgb または #rrggbb。null でキーを外す）、bold（true。null または false でキーを外す）、fontSize（\"sm\" または \"lg\"。\"md\" または null でキーを外す）を受け付けます。updateBubble も bubbleId のほか target・side・ratio・text・fill・textColor・bold・fontSize を渡せます。updateBubble の target の kind は row、bar、milestone、predecessor、connection、bubble です。値が不正または吹き出し同士の取付で循環になるときは呼び出し全体を拒否し文書は変えません。deleteBubble は bubbleId で 1 件削除します。直接の子があるときも attached を省略してよく、その吹き出しと子孫をまとめて削除します（取り消しは1段）。attached に delete を渡しても同じです。attached に keep を渡したときは呼び出し全体を拒否します。成功時は差分テキストを返します。",
         MCP_AFTER_MULTI_TASK_CHANGE_EXPLAIN,
     ]
     .concat();
@@ -185,6 +190,11 @@ fn tools_list_result() -> Value {
             {
                 "name": "selected_tasks",
                 "description": selected_tasks_description,
+                "inputSchema": read_schema.clone(),
+            },
+            {
+                "name": "selected_bubbles",
+                "description": selected_bubbles_description,
                 "inputSchema": read_schema.clone(),
             },
             {
@@ -234,17 +244,17 @@ fn tools_list_result() -> Value {
             },
             {
                 "name": "set_view",
-                "description": "前面ウィンドウの見方だけを変えます。計画のファイルは変えず、未保存にもしません。絞り込み、折りたたみ、表示サイズ、行の密度、追加列、配色、イナズマ線、稼働日、ズーム、スクロール、Fit、系統（lineage）、帯の印の非表示（hiddenMilestoneIds）を標準入力の JSON で渡します。稼働日の選択は前面ウィンドウだけを変え、一覧のファイルは calendar の clear では消しません。",
+                "description": "前面ウィンドウの見方だけを変えます。計画のファイルは変えず、未保存にもしません。絞り込み、折りたたみ、吹き出しの畳み（collapsedBubbleIds）、吹き出しの非表示（bubblesHidden）、表示サイズ、行の密度、追加列、配色、イナズマ線、稼働日、ズーム、スクロール、Fit、系統（lineage）、帯の印の非表示（hiddenMilestoneIds）を標準入力の JSON で渡します。絞り込み、折りたたみ、lineage、collapsedBubbleIds、bubblesHidden に触れるときは説明のための見え方を先に消します。hiddenMilestoneIds だけのときは説明を消しません。稼働日の選択は前面ウィンドウだけを変え、一覧のファイルは calendar の clear では消しません。",
                 "inputSchema": { "type": "object" }
             },
             {
                 "name": "explain_view",
-                "description": "前面ウィンドウに、説明のための絞り込みと折りたたみだけを掛けます。taskIds と折りたたみの id を標準入力の JSON で渡します。clear で絞り込み、折りたたみ、半透明を消します。次回起動の記録には残しません。読み取りでは view.explanation を見てください。判断の手順は schedule-talk スキルにある。",
+                "description": "前面ウィンドウに、説明のための絞り込み、行の折りたたみ、任意の collapsedBubbleIds（吹き出しの一時畳み）を掛けます。taskIds、折りたたみの id、collapsedBubbleIds を標準入力の JSON で渡します。省略したキーはその回では触れません。clear で絞り込み、折りたたみ、吹き出しの一時畳み、半透明を消します。次回起動の記録には残しません。読み取りでは view.explanation を見てください。判断の手順は schedule-talk スキルにある。",
                 "inputSchema": { "type": "object" }
             },
             {
                 "name": "explain_overlay",
-                "description": "前面ウィンドウの左の一覧とチャート（日付ヘッダー、マイルストン帯、本体）に、説明の半透明と印を重ねます。translucent が true のとき summary、marks、任意の patterns で置き換え、false で消します。patterns は試しの計画の比較用で、文書には残しません。各印の color は任意で、`#rgb` または `#rrggbb` だけです。省略した印は kind の既定の枠のままです。計画のファイル、差分、次回起動の記録には残しません。読み取り 3 ツールの explanationOverlay を見てください。判断の手順は schedule-talk スキルにある。",
+                "description": "前面ウィンドウの左の一覧とチャート（日付ヘッダー、マイルストン帯、本体）に、説明の半透明と印を重ねます。translucent が true のとき summary、marks、任意の patterns で置き換え、false のとき半透明、印、summary、試しの計画だけを消し、explain_view の絞り込み、折りたたみ、吹き出しの一時畳みは残します。marks の対象は taskId、date、milestoneId、milestoneGroupId、bubbleId のいずれか一つです。patterns は試しの計画の比較用で、文書には残しません。各印の color は任意で、`#rgb` または `#rrggbb` だけです。省略した印は kind の既定の枠のままです。計画のファイル、差分、次回起動の記録には残しません。読み取り 3 ツールの explanationOverlay を見てください。判断の手順は schedule-talk スキルにある。",
                 "inputSchema": { "type": "object" }
             },
             {
@@ -383,10 +393,13 @@ mod tests {
                 .and_then(|t| t.get("description").and_then(|d| d.as_str()))
                 .unwrap_or("")
         };
-        assert_eq!(names.len(), 21);
+        assert_eq!(names.len(), 22);
         let explain_view = description("explain_view");
         assert!(explain_view.contains("view.explanation"));
         assert!(explain_view.contains("次回起動の記録には残しません"));
+        assert!(explain_view.contains("collapsedBubbleIds"));
+        let set_view = description("set_view");
+        assert!(set_view.contains("bubblesHidden"));
         assert!(explain_view.contains(MCP_SCHEDULE_TALK_HINT));
         let schedule_diff = tools
             .iter()
@@ -417,6 +430,7 @@ mod tests {
             "explanationOverlay.patterns は試しの計画で、`filtered_tasks` の tasks には混ぜない",
             "各印（`taskId`、`date`、または `milestoneId` / `milestoneGroupId`、`kind`、`label`、任意の `number`、任意の `color`、`visible`）",
             "任意の milestoneGroupIds と milestoneIds、baseCollapsed を含みます",
+            "baseCollapsedBubbles",
             "任意の `milestoneChanges`）も載せます",
             "open_windows、schedule_diff、baseline_diffs、current_schedule には explanationOverlay を含めません",
             "view.visible.dates",
@@ -517,12 +531,13 @@ mod tests {
         assert!(current_schedule.contains("selected_task"));
         assert!(current_schedule.contains("filtered_tasks"));
         assert!(current_schedule.contains("には載らない"));
-        const READ_TOOLS: [&str; 7] = [
+        const READ_TOOLS: [&str; 8] = [
             "open_windows",
             "schedule_diff",
             "baseline_diffs",
             "selected_task",
             "selected_tasks",
+            "selected_bubbles",
             "filtered_tasks",
             "current_schedule",
         ];
@@ -597,6 +612,24 @@ mod tests {
         assert!(consultation_flow.contains("絞り込みだけでは足りません"));
         assert!(replace_schedule.contains("explain_overlay"));
         assert!(edit_plan.contains("explain_overlay"));
+        assert!(edit_plan.contains("fill"));
+        assert!(edit_plan.contains("textColor"));
+        assert!(edit_plan.contains("bold"));
+        assert!(edit_plan.contains("fontSize"));
+        assert!(edit_plan.contains("side"));
+        assert!(edit_plan.contains("ratio"));
+        assert!(
+            description("selected_bubbles").contains("attach"),
+            "selected_bubbles must mention attach"
+        );
+        assert!(
+            description("selected_bubbles").contains("fill"),
+            "selected_bubbles must mention fill"
+        );
+        assert!(
+            description("selected_bubbles").contains("bold"),
+            "selected_bubbles must mention bold"
+        );
         assert!(MCP_AFTER_MULTI_TASK_CHANGE_EXPLAIN.contains("explain_overlay"));
         assert!(MCP_AFTER_MULTI_TASK_CHANGE_EXPLAIN.contains("explain_view"));
         assert!(consultation_flow.contains("やっぱり戻して"));

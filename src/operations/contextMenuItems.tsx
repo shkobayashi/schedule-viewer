@@ -21,12 +21,18 @@ import {
   canDeleteGroup,
 } from "../model/tasks";
 import { findTaskInDocument } from "../model/hierarchy";
+import {
+  speechBubblePickerColor,
+  type SpeechBubbleFontSizePatch,
+} from "../model/bubbles";
+import type { ResolvedColorScheme } from "../model/resolvedColorScheme";
 import type {
   Category,
   Milestone,
   OutlineRoot,
   ScheduleId,
   ScheduleLevelDef,
+  SpeechBubble,
   Task,
 } from "../model/types";
 import {
@@ -75,6 +81,15 @@ export type ContextMenuItemHandlers = {
   startConnectionLink: (taskId: ScheduleId) => void;
   createSpeechBubbleForRow: (rowId: ScheduleId) => void;
   deleteSpeechBubble: (bubbleId: ScheduleId) => void;
+  commitSpeechBubbleStyle: (
+    bubbleId: ScheduleId,
+    patch: {
+      fill?: string | null;
+      textColor?: string | null;
+      bold?: true | false | null;
+      fontSize?: SpeechBubbleFontSizePatch;
+    },
+  ) => void;
 };
 
 export type BuildContextMenuItemsParams = {
@@ -90,6 +105,9 @@ export type BuildContextMenuItemsParams = {
   lineageTaskId: ScheduleId | null | undefined;
   commandKey: boolean;
   canDeleteOutlineBranch: (id: ScheduleId) => boolean;
+  bubbles: readonly SpeechBubble[] | undefined;
+  speechBubbleTextEditing: boolean;
+  colorScheme: ResolvedColorScheme;
   handlers: ContextMenuItemHandlers;
 };
 
@@ -109,20 +127,108 @@ export function buildContextMenuItems(
     lineageTaskId,
     commandKey,
     canDeleteOutlineBranch,
+    bubbles,
+    speechBubbleTextEditing,
+    colorScheme,
     handlers,
   } = params;
 
   if (target.kind === "speechBubble") {
-    return [
-      {
-        type: "item",
-        id: OPERATION_ID.deleteSpeechBubble,
-        label: contextMenuLabel(OPERATION_ID.deleteSpeechBubble),
-        danger: true,
-        icon: <Trash2 size={14} strokeWidth={2} />,
-        onSelect: () => handlers.deleteSpeechBubble(target.bubbleId),
-      },
-    ];
+    const bubbleId = target.bubbleId;
+    const bubble = bubbles?.find((item) => item.id === bubbleId);
+    const items: ContextMenuItem[] = [];
+    if (!speechBubbleTextEditing && bubble != null) {
+      items.push(
+        {
+          type: "color",
+          id: OPERATION_ID.speechBubbleFillColor,
+          label: contextMenuLabel(OPERATION_ID.speechBubbleFillColor),
+          value: speechBubblePickerColor(bubble, "fill", colorScheme),
+          onChange: (value) =>
+            handlers.commitSpeechBubbleStyle(bubbleId, { fill: value }),
+        },
+        {
+          type: "color",
+          id: OPERATION_ID.speechBubbleTextColor,
+          label: contextMenuLabel(OPERATION_ID.speechBubbleTextColor),
+          value: speechBubblePickerColor(bubble, "textColor", colorScheme),
+          onChange: (value) =>
+            handlers.commitSpeechBubbleStyle(bubbleId, { textColor: value }),
+        },
+      );
+      if (bubble.fill != null) {
+        items.push({
+          type: "item",
+          id: OPERATION_ID.resetSpeechBubbleFill,
+          label: contextMenuLabel(OPERATION_ID.resetSpeechBubbleFill),
+          onSelect: () =>
+            handlers.commitSpeechBubbleStyle(bubbleId, { fill: null }),
+        });
+      }
+      if (bubble.textColor != null) {
+        items.push({
+          type: "item",
+          id: OPERATION_ID.resetSpeechBubbleTextColor,
+          label: contextMenuLabel(OPERATION_ID.resetSpeechBubbleTextColor),
+          onSelect: () =>
+            handlers.commitSpeechBubbleStyle(bubbleId, { textColor: null }),
+        });
+      }
+      items.push(
+        { type: "separator", id: "speechBubbleTypographySep" },
+        {
+          type: "item",
+          id: OPERATION_ID.speechBubbleBold,
+          label: contextMenuLabel(OPERATION_ID.speechBubbleBold),
+          checked: bubble.bold === true,
+          onSelect: () =>
+            handlers.commitSpeechBubbleStyle(bubbleId, {
+              bold: bubble.bold === true ? false : true,
+            }),
+        },
+        {
+          type: "label",
+          id: "speechBubbleFontSizeHeading",
+          label: "文字の大きさ",
+        },
+        {
+          type: "item",
+          id: OPERATION_ID.speechBubbleFontSizeSm,
+          label: contextMenuLabel(OPERATION_ID.speechBubbleFontSizeSm),
+          checked: bubble.fontSize === "sm",
+          onSelect: () =>
+            handlers.commitSpeechBubbleStyle(bubbleId, { fontSize: "sm" }),
+        },
+        {
+          type: "item",
+          id: OPERATION_ID.speechBubbleFontSizeMd,
+          label: contextMenuLabel(OPERATION_ID.speechBubbleFontSizeMd),
+          checked: bubble.fontSize == null,
+          onSelect: () =>
+            handlers.commitSpeechBubbleStyle(bubbleId, { fontSize: "md" }),
+        },
+        {
+          type: "item",
+          id: OPERATION_ID.speechBubbleFontSizeLg,
+          label: contextMenuLabel(OPERATION_ID.speechBubbleFontSizeLg),
+          checked: bubble.fontSize === "lg",
+          onSelect: () =>
+            handlers.commitSpeechBubbleStyle(bubbleId, { fontSize: "lg" }),
+        },
+      );
+      if (items.length > 0) {
+        items.push({ type: "separator", id: "speechBubbleStyleSep" });
+      }
+    }
+    items.push({
+      type: "item",
+      id: OPERATION_ID.deleteSpeechBubble,
+      label: contextMenuLabel(OPERATION_ID.deleteSpeechBubble),
+      danger: true,
+      icon: <Trash2 size={14} strokeWidth={2} />,
+      onSelect: () => handlers.deleteSpeechBubble(bubbleId),
+    });
+    return items;
   }
   if (target.kind === "milestone") {
     const milestoneId = target.milestoneId;

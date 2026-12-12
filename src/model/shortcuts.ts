@@ -219,9 +219,24 @@ export function editShortcutHint(): string {
   return "Enter";
 }
 
+export function speechBubbleEditShortcutHint(): string {
+  return "F2 / Enter";
+}
+
+export function speechBubbleStepShortcutHint(commandKey: boolean): string {
+  const mod = commandKey ? "⌘⌥" : "Ctrl+Alt";
+  return `${mod}↑ / ${mod}↓`;
+}
+
+export function speechBubbleCollapseShortcutHint(commandKey: boolean): string {
+  const mod = commandKey ? "⌘⌥" : "Ctrl+Alt";
+  return `${mod}←`;
+}
+
 export function deleteShortcutHint(): string {
   return "Delete";
 }
+
 
 export function diffCopyShortcutHint(commandKey: boolean): string {
   return commandKey ? "⌘⇧D" : "Ctrl+Shift+D";
@@ -278,6 +293,7 @@ type EditNavigationShortcutContext = Pick<
   "dialogOpen" | "blocksEditKeys"
 > & {
   selectedTaskCount?: number;
+  selectedBubbleCount?: number;
   commandPaletteOpen?: boolean;
 };
 
@@ -404,7 +420,62 @@ export function matchRenameF2(
 ): boolean {
   if (context.dialogOpen || context.blocksEditKeys) return false;
   if (event.key !== "F2") return false;
+  if ((context.selectedBubbleCount ?? 0) > 0) return false;
   return (context.selectedTaskCount ?? 0) === 1;
+}
+
+export type SpeechBubbleNavShortcutContext = Pick<
+  ShortcutContext,
+  "dialogOpen" | "blocksEditKeys"
+> & {
+  filterPanelOpen: boolean;
+  linkSourceId: string | null;
+  speechBubbleTextEditing: boolean;
+  visibleSpeechBubbleCount: number;
+};
+
+export function matchSpeechBubbleStepShortcut(
+  event: ShortcutKeyEvent,
+  context: SpeechBubbleNavShortcutContext,
+): "prev" | "next" | null {
+  if (
+    context.dialogOpen ||
+    context.blocksEditKeys ||
+    context.filterPanelOpen ||
+    context.linkSourceId != null ||
+    context.speechBubbleTextEditing ||
+    context.visibleSpeechBubbleCount <= 0
+  ) {
+    return null;
+  }
+  if (!(event.ctrlKey || event.metaKey) || !event.altKey || event.shiftKey) {
+    return null;
+  }
+  if (event.key === "ArrowUp") return "prev";
+  if (event.key === "ArrowDown") return "next";
+  return null;
+}
+
+export type SpeechBubbleCollapseShortcutContext = SpeechBubbleNavShortcutContext;
+
+export function matchSpeechBubbleCollapseShortcut(
+  event: ShortcutKeyEvent,
+  context: SpeechBubbleCollapseShortcutContext,
+): boolean {
+  if (
+    context.dialogOpen ||
+    context.blocksEditKeys ||
+    context.filterPanelOpen ||
+    context.linkSourceId != null ||
+    context.speechBubbleTextEditing ||
+    context.visibleSpeechBubbleCount <= 0
+  ) {
+    return false;
+  }
+  if (!(event.ctrlKey || event.metaKey) || !event.altKey || event.shiftKey) {
+    return false;
+  }
+  return event.key === "ArrowLeft";
 }
 
 export type TaskWorkflowShortcutContext = Pick<
@@ -562,8 +633,22 @@ export function shortcutReferenceColumnGroups(
             keys: confidenceToggleShortcutHint(commandKey),
           },
           { action: "名前を変更（タスク）", keys: renameShortcutHint() },
+          { action: "吹き出しを編集", keys: speechBubbleEditShortcutHint() },
           { action: "編集", keys: editShortcutHint() },
-          { action: "削除", keys: deleteShortcutHint() },
+          {
+            action: "削除",
+            keys: deleteShortcutHint(),
+            actionNote:
+              "吹き出しを選んでいるときは Delete / Backspace で吹き出しを外す（タスクは消えない）",
+          },
+          {
+            action: "前の吹き出し / 次の吹き出し",
+            keys: speechBubbleStepShortcutHint(commandKey),
+          },
+          {
+            action: "吹き出しを畳む / 展開",
+            keys: speechBubbleCollapseShortcutHint(commandKey),
+          },
           { action: "線を引く", keys: linkShortcutHint(commandKey) },
           {
             action: "繋がり",

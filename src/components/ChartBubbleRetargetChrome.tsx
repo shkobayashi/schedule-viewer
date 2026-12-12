@@ -1,0 +1,371 @@
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+  type RefObject,
+} from "react";
+import { EXPLANATION_OVERLAY_CAPTURE_ATTR } from "../model/captureMainForMcp";
+import {
+  sidebarBubbleDisplayBox,
+  speechBubbleDxDyPreservingBoxScreenPosition,
+  type SidebarBubblePaintLayout,
+} from "../model/bubbleLayout";
+import {
+  chartBubbleNearRetargetCandidates,
+  chartRetargetAnchorPointForCandidate,
+  chartRetargetCandidateStyle,
+  chartRetargetCommitFromCandidate,
+  chartRetargetHandleStyle,
+  isChartSpeechBubbleTarget,
+  rootChartSpeechBubbleTarget,
+  resolveChartRetargetSnapHighlight,
+  type ChartBubbleRetargetCandidate,
+} from "../model/chartBubbleRetarget";
+import type { BubbleRetargetCandidate } from "../model/bubbleLayout";
+import { speechBubblesById } from "../model/bubbleGraph";
+import type { BubbleAttach, ScheduleId, SpeechBubble } from "../model/types";
+
+type ChartBubbleRetargetChromeProps = {
+  overlayRef: RefObject<HTMLDivElement | null>;
+  paints: readonly SidebarBubblePaintLayout[];
+  allChartPaints: ReadonlyMap<ScheduleId, SidebarBubblePaintLayout>;
+  staticCandidates: readonly ChartBubbleRetargetCandidate[];
+  bubbles: readonly SpeechBubble[] | undefined;
+  selectedBubbleId: ScheduleId | null;
+  collapsedBubbleIds: ReadonlySet<ScheduleId>;
+  uiScale: number;
+  canEditDocument: boolean;
+  linkMode: boolean;
+  bubblesHidden: boolean;
+  speechBubbleEditingId: ScheduleId | null;
+  onCommitRetarget: (
+    bubbleId: ScheduleId,
+    target: SpeechBubble["target"],
+    attach: BubbleAttach,
+    dx: number,
+    dy: number,
+  ) => void;
+  onDraggingChange?: (dragging: boolean) => void;
+};
+
+type RetargetDrag = {
+  bubbleId: ScheduleId;
+  pointerId: number;
+  boxLeft: number;
+  boxTop: number;
+  highlight: ChartBubbleRetargetCandidate | null;
+};
+
+export function ChartBubbleRetargetChrome({
+  overlayRef,
+  paints,
+  allChartPaints,
+  staticCandidates,
+  bubbles,
+  selectedBubbleId,
+  collapsedBubbleIds,
+  uiScale,
+  canEditDocument,
+  linkMode,
+  bubblesHidden,
+  speechBubbleEditingId,
+  onCommitRetarget,
+  onDraggingChange,
+}: ChartBubbleRetargetChromeProps) {
+  const dragRef = useRef<RetargetDrag | null>(null);
+  const [retargetActive, setRetargetActive] = useState(false);
+  const [retargetHighlight, setRetargetHighlight] =
+    useState<ChartBubbleRetargetCandidate | null>(null);
+  const [staticShown, setStaticShown] = useState<
+    readonly ChartBubbleRetargetCandidate[]
+  >([]);
+  const [bubbleNearShown, setBubbleNearShown] = useState<
+    readonly BubbleRetargetCandidate[]
+  >([]);
+
+  const paintList = paints;
+  const list = useMemo(() => bubbles ?? [], [bubbles]);
+
+  const selectedLayout =
+    selectedBubbleId != null
+      ? paintList.find((layout) => layout.bubble.id === selectedBubbleId) ??
+        null
+      : null;
+  const selectedBubble =
+    selectedBubbleId != null
+      ? list.find((item) => item.id === selectedBubbleId) ?? null
+      : null;
+  const selectedCollapsed =
+    selectedBubbleId != null && collapsedBubbleIds.has(selectedBubbleId);
+
+  const selectedIsChartRoot = (() => {
+    if (selectedBubble == null) return false;
+    const root = rootChartSpeechBubbleTarget(
+      selectedBubble,
+      speechBubblesById(list),
+    );
+    return root != null && isChartSpeechBubbleTarget(root);
+  })();
+
+  const showRetargetHandle =
+    canEditDocument &&
+    !linkMode &&
+    !bubblesHidden &&
+    speechBubbleEditingId == null &&
+    selectedLayout != null &&
+    selectedIsChartRoot;
+
+  const pointerInOverlay = useCallback(
+    (clientX: number, clientY: number) => {
+      const overlay = overlayRef.current;
+      if (overlay == null) return { x: clientX, y: clientY };
+      const rect = overlay.getBoundingClientRect();
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    },
+    [overlayRef],
+  );
+
+  const applyDragMove = useCallback(
+    (clientX: number, clientY: number, pointerId: number) => {
+      const drag = dragRef.current;
+      if (drag == null || drag.pointerId !== pointerId) return;
+      const draggingBubble = list.find((item) => item.id === drag.bubbleId);
+      if (draggingBubble == null) return;
+      const pointer = pointerInOverlay(clientX, clientY);
+      const bubbleNear = chartBubbleNearRetargetCandidates(
+        pointer,
+        allChartPaints,
+        collapsedBubbleIds,
+        drag.bubbleId,
+        uiScale,
+      );
+      const snap = resolveChartRetargetSnapHighlight(
+        pointer,
+        staticCandidates,
+        bubbleNear,
+        draggingBubble,
+        list,
+        uiScale,
+      );
+      drag.highlight = snap;
+      setRetargetHighlight(snap);
+      setStaticShown(staticCandidates);
+      setBubbleNearShown(bubbleNear);
+    },
+    [
+      allChartPaints,
+      collapsedBubbleIds,
+      list,
+      pointerInOverlay,
+      staticCandidates,
+      uiScale,
+    ],
+  );
+
+  const finishDrag = useCallback(
+    (pointerId?: number) => {
+      const drag = dragRef.current;
+      if (drag == null) return;
+      if (pointerId != null && drag.pointerId !== pointerId) return;
+      dragRef.current = null;
+      onDraggingChange?.(false);
+      setRetargetActive(false);
+      setRetargetHighlight(null);
+      setStaticShown([]);
+      setBubbleNearShown([]);
+      const bubble = list.find((item) => item.id === drag.bubbleId);
+      if (bubble == null) return;
+      const snap = drag.highlight;
+      if (snap == null) return;
+      const commit = chartRetargetCommitFromCandidate(snap);
+      if (commit == null) return;
+      const newAnchor = chartRetargetAnchorPointForCandidate(
+        snap,
+        allChartPaints,
+      );
+      if (newAnchor == null) return;
+      const { dx, dy } = speechBubbleDxDyPreservingBoxScreenPosition({
+        boxLeft: drag.boxLeft,
+        boxTop: drag.boxTop,
+        newAnchorPoint: newAnchor,
+        scale: uiScale,
+      });
+      onCommitRetarget(bubble.id, commit.target, commit.attach, dx, dy);
+    },
+    [allChartPaints, list, onCommitRetarget, onDraggingChange, uiScale],
+  );
+
+  useEffect(() => {
+    const onPointerMove = (event: PointerEvent) => {
+      applyDragMove(event.clientX, event.clientY, event.pointerId);
+    };
+    const onPointerUp = (event: PointerEvent) => {
+      finishDrag(event.pointerId);
+    };
+    const onPointerCancel = (event: PointerEvent) => {
+      finishDrag(event.pointerId);
+    };
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerCancel);
+    return () => {
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerCancel);
+    };
+  }, [applyDragMove, finishDrag]);
+
+  const beginRetarget = (
+    layout: SidebarBubblePaintLayout,
+    collapsed: boolean,
+    event: ReactPointerEvent<HTMLElement>,
+  ) => {
+    if (!showRetargetHandle || event.button !== 0) return;
+    event.stopPropagation();
+    const displayBox = sidebarBubbleDisplayBox(layout, collapsed, uiScale);
+    const pointer = pointerInOverlay(event.clientX, event.clientY);
+    const draggingBubble = layout.bubble;
+    const bubbleNear = chartBubbleNearRetargetCandidates(
+      pointer,
+      allChartPaints,
+      collapsedBubbleIds,
+      draggingBubble.id,
+      uiScale,
+    );
+    const initialSnap = resolveChartRetargetSnapHighlight(
+      pointer,
+      staticCandidates,
+      bubbleNear,
+      draggingBubble,
+      list,
+      uiScale,
+    );
+    dragRef.current = {
+      bubbleId: draggingBubble.id,
+      pointerId: event.pointerId,
+      boxLeft: displayBox.left,
+      boxTop: displayBox.top,
+      highlight: initialSnap,
+    };
+    setRetargetActive(true);
+    setRetargetHighlight(initialSnap);
+    setStaticShown(staticCandidates);
+    setBubbleNearShown(bubbleNear);
+    onDraggingChange?.(true);
+    if ("setPointerCapture" in event.currentTarget) {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+  };
+
+  if (!showRetargetHandle && !retargetActive) return null;
+
+  const handleStyle =
+    selectedLayout != null
+      ? chartRetargetHandleStyle(selectedLayout.anchorPoint, uiScale)
+      : null;
+
+  return (
+    <>
+      {retargetActive
+        ? staticShown.map((candidate) => {
+            const key =
+              candidate.kind === "bar"
+                ? `bar-${candidate.taskId}-${candidate.side}`
+                : candidate.kind === "milestone"
+                  ? `ms-${candidate.milestoneId}-${candidate.side}`
+                  : candidate.kind === "link"
+                    ? `link-${candidate.linkKind}-${candidate.fromId}-${candidate.toId}-${candidate.ratio}`
+                    : `bubble-${candidate.bubbleId}-${candidate.side}`;
+            const active =
+              retargetHighlight != null &&
+              candidate.kind === retargetHighlight.kind &&
+              (candidate.kind === "bar" && retargetHighlight.kind === "bar"
+                ? candidate.taskId === retargetHighlight.taskId &&
+                  candidate.side === retargetHighlight.side
+                : candidate.kind === "milestone" &&
+                    retargetHighlight.kind === "milestone"
+                  ? candidate.milestoneId === retargetHighlight.milestoneId &&
+                    candidate.side === retargetHighlight.side
+                  : candidate.kind === "link" &&
+                      retargetHighlight.kind === "link"
+                    ? candidate.fromId === retargetHighlight.fromId &&
+                      candidate.toId === retargetHighlight.toId &&
+                      candidate.ratio === retargetHighlight.ratio
+                    : candidate.kind === "bubble" &&
+                        retargetHighlight.kind === "bubble"
+                      ? candidate.bubbleId === retargetHighlight.bubbleId &&
+                        candidate.side === retargetHighlight.side
+                      : false);
+            const pos = chartRetargetCandidateStyle(
+              candidate.x,
+              candidate.y,
+              uiScale,
+            );
+            const dataAttrs: Record<string, string> = {};
+            if (candidate.kind === "bar") {
+              dataAttrs["data-retarget-bar-id"] = candidate.taskId;
+              dataAttrs["data-retarget-side"] = candidate.side;
+            } else if (candidate.kind === "milestone") {
+              dataAttrs["data-retarget-milestone-id"] = candidate.milestoneId;
+              dataAttrs["data-retarget-side"] = candidate.side;
+            } else if (candidate.kind === "link") {
+              dataAttrs["data-retarget-link-kind"] = candidate.linkKind;
+              dataAttrs["data-retarget-from-id"] = candidate.fromId;
+              dataAttrs["data-retarget-to-id"] = candidate.toId;
+              dataAttrs["data-retarget-ratio"] = String(candidate.ratio);
+            }
+            return (
+              <div
+                key={key}
+                className={`sidebar-bubble-retarget-candidate${
+                  active ? " active" : ""
+                }`}
+                {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
+                {...dataAttrs}
+                style={pos}
+              />
+            );
+          })
+        : null}
+      {retargetActive
+        ? bubbleNearShown.map((candidate) => {
+            if (!("bubbleId" in candidate)) return null;
+            const active =
+              retargetHighlight != null &&
+              retargetHighlight.kind === "bubble" &&
+              retargetHighlight.bubbleId === candidate.bubbleId &&
+              retargetHighlight.side === candidate.side;
+            return (
+              <div
+                key={`retarget-bubble-${candidate.bubbleId}-${candidate.side}`}
+                data-retarget-bubble-id={candidate.bubbleId}
+                data-retarget-side={candidate.side}
+                className={`sidebar-bubble-retarget-candidate${
+                  active ? " active" : ""
+                }`}
+                {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
+                style={chartRetargetCandidateStyle(
+                  candidate.x,
+                  candidate.y,
+                  uiScale,
+                )}
+              />
+            );
+          })
+        : null}
+      {showRetargetHandle && selectedLayout != null && handleStyle != null ? (
+        <div
+          className="sidebar-bubble-retarget-handle"
+          {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
+          style={handleStyle}
+          onPointerDown={(event) =>
+            beginRetarget(selectedLayout, selectedCollapsed, event)
+          }
+        />
+      ) : null}
+    </>
+  );
+}

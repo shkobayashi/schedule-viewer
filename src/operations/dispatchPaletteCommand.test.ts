@@ -40,6 +40,16 @@ const PALETTE_COMMAND_IDS: CommandPaletteCommandId[] = [
   "addTask",
   "addMilestone",
   "duplicateTask",
+  "addSpeechBubble",
+  "editSpeechBubble",
+  "deleteSpeechBubble",
+  "toggleSpeechBubbleBold",
+  "setSpeechBubbleFontSizeSm",
+  "setSpeechBubbleFontSizeMd",
+  "setSpeechBubbleFontSizeLg",
+  "selectNextSpeechBubble",
+  "selectPreviousSpeechBubble",
+  "toggleBubblesHidden",
   "checkForUpdates",
 ];
 
@@ -79,6 +89,18 @@ function mockPaletteHandlers() {
     onAddMilestone: vi.fn(),
     onDuplicateTask: vi.fn(),
     selectedTaskId: "task-1",
+    onCreateSpeechBubbleForRow: vi.fn(),
+    onEditSpeechBubble: vi.fn(),
+    onDeleteSpeechBubble: vi.fn(),
+    onToggleSpeechBubbleBold: vi.fn(),
+    onSetSpeechBubbleFontSizeSm: vi.fn(),
+    onSetSpeechBubbleFontSizeMd: vi.fn(),
+    onSetSpeechBubbleFontSizeLg: vi.fn(),
+    onSelectPreviousSpeechBubble: vi.fn(),
+    onSelectNextSpeechBubble: vi.fn(),
+    onToggleBubblesHidden: vi.fn(),
+    speechBubbleAddRowId: "task-1",
+    selectedBubbleId: null,
   };
 }
 

@@ -51,6 +51,18 @@ export type PaletteCommandDispatchHandlers = FileMenuDispatchHandlers &
     onAddMilestone: () => void;
     onDuplicateTask: (taskId: string) => void;
     selectedTaskId: string | null;
+    onCreateSpeechBubbleForRow: (rowId: string) => void;
+    onEditSpeechBubble: () => void;
+    onDeleteSpeechBubble: () => void;
+    onToggleSpeechBubbleBold: () => void;
+    onSetSpeechBubbleFontSizeSm: () => void;
+    onSetSpeechBubbleFontSizeMd: () => void;
+    onSetSpeechBubbleFontSizeLg: () => void;
+    onSelectPreviousSpeechBubble: () => void;
+    onSelectNextSpeechBubble: () => void;
+    onToggleBubblesHidden: () => void;
+    speechBubbleAddRowId: string | null;
+    selectedBubbleId: string | null;
   };
 
 export function dispatchSharedFileMenuAction(
@@ -241,6 +253,38 @@ export function dispatchPaletteCommandId(
       if (handlers.selectedTaskId != null) {
         handlers.onDuplicateTask(handlers.selectedTaskId);
       }
+      break;
+    case "addSpeechBubble":
+      if (handlers.speechBubbleAddRowId != null) {
+        handlers.onCreateSpeechBubbleForRow(handlers.speechBubbleAddRowId);
+      }
+      break;
+    case "editSpeechBubble":
+      handlers.onEditSpeechBubble();
+      break;
+    case "deleteSpeechBubble":
+      handlers.onDeleteSpeechBubble();
+      break;
+    case "toggleSpeechBubbleBold":
+      handlers.onToggleSpeechBubbleBold();
+      break;
+    case "setSpeechBubbleFontSizeSm":
+      handlers.onSetSpeechBubbleFontSizeSm();
+      break;
+    case "setSpeechBubbleFontSizeMd":
+      handlers.onSetSpeechBubbleFontSizeMd();
+      break;
+    case "setSpeechBubbleFontSizeLg":
+      handlers.onSetSpeechBubbleFontSizeLg();
+      break;
+    case "selectPreviousSpeechBubble":
+      handlers.onSelectPreviousSpeechBubble();
+      break;
+    case "selectNextSpeechBubble":
+      handlers.onSelectNextSpeechBubble();
+      break;
+    case "toggleBubblesHidden":
+      handlers.onToggleBubblesHidden();
       break;
     case "checkForUpdates":
       handlers.onCheckForUpdates?.();

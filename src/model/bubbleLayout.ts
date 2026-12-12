@@ -1,19 +1,37 @@
+import { estimateChartTextWidth } from "./connections";
 import type { StickyDraw } from "./stickyRows";
-import type { BubbleAnchor, ScheduleId, SpeechBubble, VisibleRow } from "./types";
+import type {
+  BubbleAnchor,
+  BubbleAttach,
+  ScheduleId,
+  SpeechBubble,
+  SpeechBubbleTarget,
+  VisibleRow,
+} from "./types";
+import { anchorToAttach } from "./bubbleAttach";
+import { bubbleRetargetWouldCycle } from "./bubbleGraph";
 
-const ANCHOR_FRACTION: Record<BubbleAnchor, readonly [number, number]> = {
-  n: [0.5, 0],
-  ne: [1, 0],
-  e: [1, 0.5],
-  se: [1, 1],
-  s: [0.5, 1],
-  sw: [0, 1],
-  w: [0, 0.5],
-  nw: [0, 0],
-};
+export function bubbleAttachFraction(
+  attach: BubbleAttach,
+): readonly [number, number] {
+  switch (attach.side) {
+    case "top":
+      return [attach.ratio, 0];
+    case "bottom":
+      return [attach.ratio, 1];
+    case "right":
+      return [1, attach.ratio];
+    case "left":
+      return [0, attach.ratio];
+    default: {
+      const _exhaustive: never = attach.side;
+      return _exhaustive;
+    }
+  }
+}
 
 export function bubbleAnchorFraction(anchor: BubbleAnchor): readonly [number, number] {
-  return ANCHOR_FRACTION[anchor];
+  return bubbleAttachFraction(anchorToAttach(anchor));
 }
 
 export function visibleRowId(row: VisibleRow): ScheduleId {
@@ -82,6 +100,21 @@ export function bubbleRowViewportPlacement(params: {
   return { rowViewportTop: row.y - scrollY };
 }
 
+export function bubbleAttachPointInViewport(params: {
+  rowViewportTop: number;
+  rowHeight: number;
+  sidebarWidth: number;
+  scale: number;
+  attach: BubbleAttach;
+}): { x: number; y: number } {
+  const [fracX, fracY] = bubbleAttachFraction(params.attach);
+  return {
+    x: (fracX - 1) * params.sidebarWidth * params.scale,
+    y: params.rowViewportTop + fracY * params.rowHeight,
+  };
+}
+
+/** @deprecated 試験と旧 anchor 式の照合向け */
 export function bubbleAnchorPointInViewport(params: {
   rowViewportTop: number;
   rowHeight: number;
@@ -89,11 +122,10 @@ export function bubbleAnchorPointInViewport(params: {
   scale: number;
   anchor: BubbleAnchor;
 }): { x: number; y: number } {
-  const [fracX, fracY] = bubbleAnchorFraction(params.anchor);
-  return {
-    x: fracX * params.sidebarWidth * params.scale,
-    y: params.rowViewportTop + fracY * params.rowHeight,
-  };
+  return bubbleAttachPointInViewport({
+    ...params,
+    attach: anchorToAttach(params.anchor),
+  });
 }
 
 export function pointerDeltaToUnscaled(delta: number, scale: number): number {
@@ -142,6 +174,61 @@ export type SidebarBubblePaintLayout = {
   tailEnd: { x: number; y: number };
 };
 
+export const SIDEBAR_BUBBLE_COLLAPSED_MARKER_SIZE = 18;
+
+export function sidebarBubbleCollapsedMarkerBox(
+  anchorPoint: { x: number; y: number },
+  scale: number,
+): BubbleBoxRect {
+  const size = SIDEBAR_BUBBLE_COLLAPSED_MARKER_SIZE * scale;
+  return {
+    left: anchorPoint.x,
+    top: anchorPoint.y - size / 2,
+    width: size,
+    height: size,
+  };
+}
+
+export function sidebarBubbleDisplayBox(
+  layout: SidebarBubblePaintLayout,
+  collapsed: boolean,
+  scale: number,
+): BubbleBoxRect {
+  return collapsed
+    ? sidebarBubbleCollapsedMarkerBox(layout.anchorPoint, scale)
+    : layout.box;
+}
+
+/** DOM 未計測時の吹き出し箱の高さ（保存吹き出しの描画と同じ前提）。 */
+export function estimateSidebarBubbleMeasuredHeight(
+  text: string,
+  width: number,
+  scale: number,
+): number {
+  const fontPx = 12 * scale;
+  const padY = 4 * scale * 2;
+  const horizontalPad = 8 * scale;
+  const contentWidth = Math.max(1, width * scale - horizontalPad);
+  const textWidth = estimateChartTextWidth(text, fontPx);
+  const lines = Math.max(1, Math.ceil(textWidth / contentWidth));
+  const minHeight = Math.max(24 * scale, 20 * scale);
+  return Math.max(
+    minHeight,
+    padY + lines * fontPx * 1.35,
+  );
+}
+
+/** 保存吹き出しの描画と同じ measuredHeight（DOM 計測があれば優先）。 */
+export function resolveSidebarBubbleMeasuredHeight(
+  bubble: SpeechBubble,
+  scale: number,
+  measuredById?: ReadonlyMap<ScheduleId, number>,
+): number {
+  const measured = measuredById?.get(bubble.id);
+  if (measured != null) return measured;
+  return estimateSidebarBubbleMeasuredHeight(bubble.text, bubble.width, scale);
+}
+
 export function layoutSidebarBubblePaint(params: {
   bubble: SpeechBubble;
   rows: readonly VisibleRow[];
@@ -168,12 +255,31 @@ export function layoutSidebarBubblePaint(params: {
   });
   if (placement == null) return null;
 
-  const anchorPoint = bubbleAnchorPointInViewport({
+  return layoutSpeechBubblePaintAtRow({
+    bubble: params.bubble,
     rowViewportTop: placement.rowViewportTop,
     rowHeight: params.rowHeight,
     sidebarWidth: params.sidebarWidth,
     scale: params.scale,
-    anchor: params.bubble.anchor,
+    measuredHeight: params.measuredHeight,
+  });
+}
+
+/** 行の基準点と箱の矩形から、画面・書き出しで同じ引出し線の端を決める。 */
+export function layoutSpeechBubblePaintAtRow(params: {
+  bubble: SpeechBubble;
+  rowViewportTop: number;
+  rowHeight: number;
+  sidebarWidth: number;
+  scale: number;
+  measuredHeight: number;
+}): SidebarBubblePaintLayout {
+  const anchorPoint = bubbleAttachPointInViewport({
+    rowViewportTop: params.rowViewportTop,
+    rowHeight: params.rowHeight,
+    sidebarWidth: params.sidebarWidth,
+    scale: params.scale,
+    attach: params.bubble.attach,
   });
 
   const box = bubbleBoxInViewport({
@@ -193,4 +299,439 @@ export function layoutSidebarBubblePaint(params: {
     anchorPoint,
     tailEnd,
   };
+}
+
+/** 吹き出しの行付け替えでポインタが吸着する半径（表示倍率 1 のときの px）。 */
+export const BUBBLE_RETARGET_SNAP_RADIUS_BASE = 12;
+
+export const BUBBLE_RETARGET_ROW_ATTACH: BubbleAttach = {
+  side: "right",
+  ratio: 0.5,
+};
+
+export function bubbleRetargetSnapRadius(scale: number): number {
+  return BUBBLE_RETARGET_SNAP_RADIUS_BASE * scale;
+}
+
+export type RowRetargetCandidate = {
+  rowId: ScheduleId;
+  x: number;
+  y: number;
+};
+
+export function visibleRowRetargetCandidates(params: {
+  rows: readonly VisibleRow[];
+  scrollY: number;
+  viewportHeight: number;
+  rowHeight: number;
+  hiddenIndexes: readonly number[];
+  stickyDraws: readonly StickyDraw[];
+  sidebarWidth: number;
+  scale: number;
+}): RowRetargetCandidate[] {
+  const candidates: RowRetargetCandidate[] = [];
+  for (let rowIndex = 0; rowIndex < params.rows.length; rowIndex += 1) {
+    const row = params.rows[rowIndex]!;
+    const placement = bubbleRowViewportPlacement({
+      rows: params.rows,
+      rowIndex,
+      scrollY: params.scrollY,
+      viewportHeight: params.viewportHeight,
+      rowHeight: params.rowHeight,
+      hiddenIndexes: params.hiddenIndexes,
+      stickyDraws: params.stickyDraws,
+    });
+    if (placement == null) continue;
+    const point = bubbleAttachPointInViewport({
+      rowViewportTop: placement.rowViewportTop,
+      rowHeight: params.rowHeight,
+      sidebarWidth: params.sidebarWidth,
+      scale: params.scale,
+      attach: BUBBLE_RETARGET_ROW_ATTACH,
+    });
+    candidates.push({ rowId: visibleRowId(row), x: point.x, y: point.y });
+  }
+  return candidates;
+}
+
+export function nearestRowRetargetCandidate(
+  pointer: { x: number; y: number },
+  candidates: readonly RowRetargetCandidate[],
+  scale: number,
+): RowRetargetCandidate | null {
+  const radius = bubbleRetargetSnapRadius(scale);
+  let best: RowRetargetCandidate | null = null;
+  let bestDistance = radius;
+  for (const candidate of candidates) {
+    const distance = Math.hypot(pointer.x - candidate.x, pointer.y - candidate.y);
+    if (distance > radius) continue;
+    if (best == null || distance < bestDistance) {
+      best = candidate;
+      bestDistance = distance;
+    }
+  }
+  return best;
+}
+
+/** 画面上の箱の左上を保ったまま、新しい取付点への dx・dy（倍率なし）を返す。 */
+export function speechBubbleDxDyPreservingBoxScreenPosition(params: {
+  boxLeft: number;
+  boxTop: number;
+  newAnchorPoint: { x: number; y: number };
+  scale: number;
+}): { dx: number; dy: number } {
+  return {
+    dx: (params.boxLeft - params.newAnchorPoint.x) / params.scale,
+    dy: (params.boxTop - params.newAnchorPoint.y) / params.scale,
+  };
+}
+
+export function bubbleAttachPointOnBox(
+  box: BubbleBoxRect,
+  attach: BubbleAttach,
+): { x: number; y: number } {
+  const [fracX, fracY] = bubbleAttachFraction(attach);
+  return {
+    x: box.left + fracX * box.width,
+    y: box.top + fracY * box.height,
+  };
+}
+
+export const BUBBLE_RETARGET_BUBBLE_NEAR_RADIUS_BASE = 48;
+
+export function bubbleRetargetBubbleNearRadius(scale: number): number {
+  return BUBBLE_RETARGET_BUBBLE_NEAR_RADIUS_BASE * scale;
+}
+
+export type BubbleRetargetCandidate =
+  | RowRetargetCandidate
+  | {
+      kind: "bubble";
+      bubbleId: ScheduleId;
+      side: BubbleAttach["side"];
+      x: number;
+      y: number;
+    };
+
+const BUBBLE_RETARGET_MIDPOINT_SIDES: readonly BubbleAttach["side"][] = [
+  "top",
+  "right",
+  "bottom",
+  "left",
+];
+
+export function bubbleRetargetMidpointCandidatesOnBox(
+  bubbleId: ScheduleId,
+  box: BubbleBoxRect,
+): BubbleRetargetCandidate[] {
+  return BUBBLE_RETARGET_MIDPOINT_SIDES.map((side) => {
+    const point = bubbleAttachPointOnBox(box, { side, ratio: 0.5 });
+    return {
+      kind: "bubble" as const,
+      bubbleId,
+      side,
+      x: point.x,
+      y: point.y,
+    };
+  });
+}
+
+export function expandedBubbleRetargetMidpointCandidates(
+  paints: ReadonlyMap<ScheduleId, SidebarBubblePaintLayout>,
+  collapsedBubbleIds: ReadonlySet<ScheduleId>,
+  excludeBubbleId: ScheduleId,
+): BubbleRetargetCandidate[] {
+  const out: BubbleRetargetCandidate[] = [];
+  for (const [id, layout] of paints) {
+    if (id === excludeBubbleId) continue;
+    if (collapsedBubbleIds.has(id)) continue;
+    out.push(...bubbleRetargetMidpointCandidatesOnBox(id, layout.box));
+  }
+  return out;
+}
+
+export function nearestRetargetCandidate(
+  pointer: { x: number; y: number },
+  candidates: readonly BubbleRetargetCandidate[],
+  scale: number,
+): BubbleRetargetCandidate | null {
+  const radius = bubbleRetargetSnapRadius(scale);
+  let best: BubbleRetargetCandidate | null = null;
+  let bestDistance = radius;
+  for (const candidate of candidates) {
+    const distance = Math.hypot(pointer.x - candidate.x, pointer.y - candidate.y);
+    if (distance > radius) continue;
+    if (best == null || distance < bestDistance) {
+      best = candidate;
+      bestDistance = distance;
+    }
+  }
+  return best;
+}
+
+function retargetCandidateDistance(
+  pointer: { x: number; y: number },
+  candidate: BubbleRetargetCandidate,
+): number {
+  return Math.hypot(pointer.x - candidate.x, pointer.y - candidate.y);
+}
+
+/** 行と吹き出しの候補からスナップ先を決める。自分自身・循環の吹き出し中点が最寄りなら確定しない。 */
+export function resolveRetargetSnapHighlight(
+  pointer: { x: number; y: number },
+  rowCandidates: readonly BubbleRetargetCandidate[],
+  bubbleNear: readonly BubbleRetargetCandidate[],
+  draggingBubbleId: ScheduleId,
+  bubbles: readonly SpeechBubble[],
+  scale: number,
+): BubbleRetargetCandidate | null {
+  const draggingBubble = bubbles.find((item) => item.id === draggingBubbleId);
+  const validBubbleSnaps = bubbleNear.filter((candidate) => {
+    if (!("bubbleId" in candidate)) return true;
+    if (candidate.bubbleId === draggingBubbleId) return false;
+    if (draggingBubble == null) return false;
+    return !bubbleRetargetWouldCycle(
+      bubbles,
+      draggingBubble.id,
+      candidate.bubbleId,
+    );
+  });
+  const snap = nearestRetargetCandidate(
+    pointer,
+    [...rowCandidates, ...validBubbleSnaps],
+    scale,
+  );
+  const invalidBubbleSnaps = bubbleNear.filter((candidate) => {
+    if (!("bubbleId" in candidate)) return false;
+    if (candidate.bubbleId === draggingBubbleId) return true;
+    if (draggingBubble == null) return false;
+    return bubbleRetargetWouldCycle(
+      bubbles,
+      draggingBubble.id,
+      candidate.bubbleId,
+    );
+  });
+  const invalidSnap = nearestRetargetCandidate(
+    pointer,
+    invalidBubbleSnaps,
+    scale,
+  );
+  if (invalidSnap != null) {
+    if (snap == null) return null;
+    if (
+      retargetCandidateDistance(pointer, invalidSnap) <=
+      retargetCandidateDistance(pointer, snap)
+    ) {
+      return null;
+    }
+  }
+  return snap;
+}
+
+export function bubbleRetargetCandidatesNearExpandedBubbles(
+  pointer: { x: number; y: number },
+  paints: ReadonlyMap<ScheduleId, SidebarBubblePaintLayout>,
+  collapsedBubbleIds: ReadonlySet<ScheduleId>,
+  _draggingBubbleId: ScheduleId,
+  scale: number,
+): BubbleRetargetCandidate[] {
+  const nearRadius = bubbleRetargetBubbleNearRadius(scale);
+  const out: BubbleRetargetCandidate[] = [];
+  for (const [id, layout] of paints) {
+    if (collapsedBubbleIds.has(id)) continue;
+    const box = layout.box;
+    const nearest = nearestPointOnRectToPoint(box, pointer);
+    if (Math.hypot(pointer.x - nearest.x, pointer.y - nearest.y) > nearRadius) {
+      continue;
+    }
+    out.push(...bubbleRetargetMidpointCandidatesOnBox(id, box));
+  }
+  return out;
+}
+
+export function sidebarBubbleLayoutEnvForVisibleRows(
+  visibleRows: readonly VisibleRow[],
+  options: {
+    collapsedBubbleIds?: ReadonlySet<ScheduleId>;
+    bubblesHidden?: boolean;
+    scrollY?: number;
+    viewportHeight?: number;
+    rowHeight?: number;
+    hiddenIndexes?: readonly number[];
+    stickyDraws?: readonly StickyDraw[];
+    sidebarWidth?: number;
+    scale?: number;
+    measuredHeightFor?: (bubble: SpeechBubble) => number;
+  } = {},
+): SidebarBubbleLayoutEnv {
+  return {
+    rows: visibleRows,
+    scrollY: options.scrollY ?? 0,
+    viewportHeight: options.viewportHeight ?? 10_000_000,
+    rowHeight: options.rowHeight ?? 24,
+    hiddenIndexes: options.hiddenIndexes ?? [],
+    stickyDraws: options.stickyDraws ?? [],
+    sidebarWidth: options.sidebarWidth ?? 200,
+    scale: options.scale ?? 1,
+    collapsedBubbleIds: options.collapsedBubbleIds ?? new Set(),
+    bubblesHidden: options.bubblesHidden ?? false,
+    measuredHeightFor:
+      options.measuredHeightFor ??
+      ((bubble) =>
+        estimateSidebarBubbleMeasuredHeight(bubble.text, bubble.width, options.scale ?? 1)),
+  };
+}
+
+export type SidebarBubbleLayoutEnv = {
+  rows: readonly VisibleRow[];
+  scrollY: number;
+  viewportHeight: number;
+  rowHeight: number;
+  hiddenIndexes: readonly number[];
+  stickyDraws: readonly StickyDraw[];
+  sidebarWidth: number;
+  scale: number;
+  collapsedBubbleIds: ReadonlySet<ScheduleId>;
+  bubblesHidden: boolean;
+  measuredHeightFor: (bubble: SpeechBubble) => number;
+};
+
+function rowPlacementForBubble(
+  bubble: SpeechBubble,
+  byId: ReadonlyMap<ScheduleId, SpeechBubble>,
+  env: SidebarBubbleLayoutEnv,
+): BubbleRowViewportPlacement | null {
+  let current: SpeechBubble = bubble;
+  const visited = new Set<ScheduleId>();
+  while (current.target.kind === "bubble") {
+    if (visited.has(current.id)) return null;
+    visited.add(current.id);
+    const parent = byId.get(current.target.id);
+    if (parent == null) return null;
+    current = parent;
+  }
+  const rowIndex = rowIndexForBubbleTarget(env.rows, current.target.id);
+  if (rowIndex == null) return null;
+  return bubbleRowViewportPlacement({
+    rows: env.rows,
+    rowIndex,
+    scrollY: env.scrollY,
+    viewportHeight: env.viewportHeight,
+    rowHeight: env.rowHeight,
+    hiddenIndexes: env.hiddenIndexes,
+    stickyDraws: env.stickyDraws,
+  });
+}
+
+function parentBubbleVisible(
+  bubble: SpeechBubble,
+  byId: ReadonlyMap<ScheduleId, SpeechBubble>,
+  paints: ReadonlyMap<ScheduleId, SidebarBubblePaintLayout>,
+  env: SidebarBubbleLayoutEnv,
+): boolean {
+  if (bubble.target.kind === "bar" || bubble.target.kind === "milestone") {
+    return false;
+  }
+  if (bubble.target.kind === "row") {
+    return rowPlacementForBubble(bubble, byId, env) != null;
+  }
+  const parentId = bubble.target.id;
+  if (env.collapsedBubbleIds.has(parentId)) return false;
+  return paints.has(parentId);
+}
+
+export function layoutVisibleSidebarBubblePaints(
+  bubbles: readonly SpeechBubble[] | undefined,
+  env: SidebarBubbleLayoutEnv,
+): Map<ScheduleId, SidebarBubblePaintLayout> {
+  const paints = new Map<ScheduleId, SidebarBubblePaintLayout>();
+  if (env.bubblesHidden || bubbles == null || bubbles.length === 0) {
+    return paints;
+  }
+  const byId = new Map(bubbles.map((bubble) => [bubble.id, bubble]));
+  let progress = true;
+  while (progress) {
+    progress = false;
+    for (const bubble of bubbles) {
+      if (paints.has(bubble.id)) continue;
+      if (!parentBubbleVisible(bubble, byId, paints, env)) continue;
+      const measuredHeight = env.measuredHeightFor(bubble);
+      if (bubble.target.kind === "bar" || bubble.target.kind === "milestone") {
+        continue;
+      }
+      if (bubble.target.kind === "row") {
+        const placement = rowPlacementForBubble(bubble, byId, env);
+        if (placement == null) continue;
+        paints.set(
+          bubble.id,
+          layoutSpeechBubblePaintAtRow({
+            bubble,
+            rowViewportTop: placement.rowViewportTop,
+            rowHeight: env.rowHeight,
+            sidebarWidth: env.sidebarWidth,
+            scale: env.scale,
+            measuredHeight,
+          }),
+        );
+        progress = true;
+        continue;
+      }
+      const parentPaint = paints.get(bubble.target.id);
+      if (parentPaint == null) continue;
+      const anchorPoint = bubbleAttachPointOnBox(
+        parentPaint.box,
+        bubble.attach,
+      );
+      const box = bubbleBoxInViewport({
+        anchorPoint,
+        dx: bubble.dx,
+        dy: bubble.dy,
+        width: bubble.width,
+        scale: env.scale,
+        height: measuredHeight,
+      });
+      const tailEnd = nearestPointOnRectToPoint(box, anchorPoint);
+      paints.set(bubble.id, {
+        bubble,
+        box,
+        anchorPoint,
+        tailEnd,
+      });
+      progress = true;
+    }
+  }
+  return paints;
+}
+
+export function bubbleAnchorPointForTarget(params: {
+  target: SpeechBubbleTarget;
+  attach: BubbleAttach;
+  bubbles: readonly SpeechBubble[];
+  paints: ReadonlyMap<ScheduleId, SidebarBubblePaintLayout>;
+  env: SidebarBubbleLayoutEnv;
+}): { x: number; y: number } | null {
+  if (params.target.kind === "bubble") {
+    const parentPaint = params.paints.get(params.target.id);
+    if (parentPaint == null) return null;
+    return bubbleAttachPointOnBox(parentPaint.box, params.attach);
+  }
+  const byId = new Map(params.bubbles.map((bubble) => [bubble.id, bubble]));
+  const probe: SpeechBubble = {
+    id: "__probe__",
+    target: params.target,
+    attach: params.attach,
+    dx: 0,
+    dy: 0,
+    width: 1,
+    text: "x",
+  };
+  const placement = rowPlacementForBubble(probe, byId, params.env);
+  if (placement == null) return null;
+  return bubbleAttachPointInViewport({
+    rowViewportTop: placement.rowViewportTop,
+    rowHeight: params.env.rowHeight,
+    sidebarWidth: params.env.sidebarWidth,
+    scale: params.env.scale,
+    attach: params.attach,
+  });
 }

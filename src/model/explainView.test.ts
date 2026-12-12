@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  displayedCollapsedBubbleSet,
   displayedCollapsedSet,
   explainTaskIdsForFilter,
   explainViewApplySuccessText,
@@ -11,7 +12,7 @@ import {
   type ExplanationViewState,
 } from "./explainView";
 import { categoryCollapseKey } from "./rows";
-import type { Category } from "./types";
+import type { Category, ScheduleId } from "./types";
 
 const categories: Category[] = [
   {
@@ -142,6 +143,66 @@ describe("parseExplainViewRequest", () => {
     expect(parsed).toEqual({ ok: true, kind: "clear" });
     expect(explainViewClearSuccessText(false)).toBe("説明は掛かっていません。");
   });
+
+  it("parseExplainView_acceptsCollapsedBubbleIds", () => {
+    const withBubbles = {
+      ...doc,
+      bubbles: [
+        {
+          id: "b1",
+          text: "memo",
+          attach: { side: "right" as const, ratio: 0.5 },
+          dx: 0,
+          dy: 0,
+          width: 100,
+          target: { kind: "row" as const, id: "t1" },
+        },
+      ],
+    };
+    const parsed = parseExplainViewRequest(
+      { collapsedBubbleIds: ["b1"] },
+      withBubbles,
+      null,
+    );
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok || parsed.kind !== "apply") return;
+    expect(parsed.state.collapsedBubbleOverride?.has("b1")).toBe(true);
+    expect(parsed.clearSelection).toBe(false);
+  });
+
+  it("parseExplainView_emptyCollapsedBubbleIds_expandsAllOnScreen", () => {
+    const parsed = parseExplainViewRequest({ collapsedBubbleIds: [] }, doc, null);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok || parsed.kind !== "apply") return;
+    expect(parsed.state.collapsedBubbleOverride?.size).toBe(0);
+  });
+
+  it("parseExplainView_rejectsUnknownCollapsedBubbleId", () => {
+    const parsed = parseExplainViewRequest(
+      { collapsedBubbleIds: ["ghost"] },
+      doc,
+      null,
+    );
+    expect(parsed).toEqual({ ok: false, message: "吹き出しが見つかりません。" });
+  });
+
+  it("parseExplainView_omittedCollapsedBubbleIds_doesNotCarryOverride", () => {
+    const previous: ExplanationViewState = {
+      taskIds: null,
+      collapseOverride: null,
+      collapsedBubbleOverride: new Set(["b1"]),
+      milestoneGroupIds: null,
+      milestoneIds: null,
+    };
+    const parsed = parseExplainViewRequest(
+      { collapsedCategoryIds: ["c1"] },
+      doc,
+      previous,
+    );
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok || parsed.kind !== "apply") return;
+    expect(parsed.state.collapsedBubbleOverride).toBeNull();
+  });
 });
 
 describe("applyExplainView selection", () => {
@@ -149,6 +210,7 @@ describe("applyExplainView selection", () => {
     const prev: ExplanationViewState = {
       taskIds: new Set(["t1"]),
       collapseOverride: null,
+      collapsedBubbleOverride: null,
       milestoneGroupIds: null,
       milestoneIds: null,
     };
@@ -177,6 +239,7 @@ describe("displayedCollapsedSet", () => {
     const state: ExplanationViewState = {
       taskIds: null,
       collapseOverride: override,
+      collapsedBubbleOverride: null,
       milestoneGroupIds: null,
       milestoneIds: null,
     };
@@ -185,11 +248,28 @@ describe("displayedCollapsedSet", () => {
   });
 });
 
+describe("displayedCollapsedBubbleSet", () => {
+  it("composeDisplayedBubbleCollapse_usesOverrideOrUserSet", () => {
+    const user = new Set(["b1"]);
+    const override = new Set<ScheduleId>(["b2"]);
+    const state: ExplanationViewState = {
+      taskIds: null,
+      collapseOverride: null,
+      collapsedBubbleOverride: override,
+      milestoneGroupIds: null,
+      milestoneIds: null,
+    };
+    expect(displayedCollapsedBubbleSet(user, state)).toBe(override);
+    expect(displayedCollapsedBubbleSet(user, null)).toBe(user);
+  });
+});
+
 describe("explainTaskIdsForFilter", () => {
   it("composeDisplayedRows_replaceKeepsTaskOutsideUserFilter", () => {
     const state: ExplanationViewState = {
       taskIds: new Set(["t2"]),
       collapseOverride: null,
+      collapsedBubbleOverride: null,
       milestoneGroupIds: null,
       milestoneIds: null,
     };
@@ -210,6 +290,7 @@ describe("read payload helpers", () => {
       explanationViewActive({
         taskIds: new Set(["t1"]),
         collapseOverride: null,
+        collapsedBubbleOverride: null,
         milestoneGroupIds: null,
         milestoneIds: null,
       }),
@@ -323,6 +404,7 @@ describe("parseExplainViewRequest milestones", () => {
       {
         taskIds: null,
         collapseOverride: null,
+        collapsedBubbleOverride: null,
         milestoneGroupIds: null,
         milestoneIds: new Set(["ms1"]),
       },

@@ -65,6 +65,15 @@ export const MODE_KEYBOARD_REFERENCE_ROWS: readonly ModeKeyboardReferenceRow[] =
       note: "前後の線のときだけ、起点から追随する折れ線を出します。繋がりのときは出しません。前後の線と繋がりのどちらでも、確定前の線は残しません。⌘/Ctrl+矢印はチャートのスクロール。",
     },
     {
+      featureId: "EDIT-24",
+      mode: "吹き出しの本文",
+      escape: "編集前の文に戻す",
+      enter: "確定",
+      tab: "—",
+      arrows: "—",
+      note: "Shift+Enter で改行。⌘/Ctrl+Enter でも確定。変換中の Enter は確定にしない。",
+    },
+    {
       featureId: "FILTER-01",
       mode: "絞り込みパネル",
       escape: "閉じる",

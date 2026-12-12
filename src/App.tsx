@@ -31,6 +31,12 @@ import {
   TaskDetailPanel,
   type TaskDetailPanelHandle,
 } from "./components/TaskDetailPanel";
+import { speechBubblePaletteTargetRow } from "./model/bubbles";
+import { sidebarBubbleLayoutEnvForVisibleRows } from "./model/bubbleLayout";
+import {
+  visibleSpeechBubbleCount,
+  visibleSpeechBubbleIdSet,
+} from "./model/speechBubbleVisibility";
 import { visibleTaskIds } from "./model/taskSelection";
 import { TaskEditDialog } from "./components/TaskEditDialog";
 import { TaskNoteDialog } from "./components/TaskNoteDialog";
@@ -611,6 +617,7 @@ function App() {
   const [linkError, setLinkError] = useState<string | null>(null);
   const chartTopBannersRef = useRef<HTMLDivElement>(null);
   const [chartTopBannerHeight, setChartTopBannerHeight] = useState(0);
+  const hoveredBubbleIdRef = useRef<ScheduleId | null>(null);
   const chartPointerRef = useRef<ChartPointer>({
     overTask: false,
     overMilestone: false,
@@ -1045,6 +1052,10 @@ function App() {
   const explainOverlayLiveAnchorsRef = useRef<
     Map<ScheduleId, TaskBarAnchor>
   >(new Map());
+  const bubbleMeasuredHeightsRef = useRef<Map<ScheduleId, number>>(new Map());
+  const linkPolylinesRef = useRef<
+    readonly import("./model/timelineLinkPolylines").TimelineLinkPolyline[]
+  >([]);
   const schedule = useSchedule(
     SAMPLE_PROJECT_TITLE,
     initialSample.categories,
@@ -1410,6 +1421,28 @@ function App() {
     };
   }, [scrollToToday]);
 
+  const runExplainOverlayActionRef = useRef(schedule.runExplainOverlayAction);
+  runExplainOverlayActionRef.current = schedule.runExplainOverlayAction;
+
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    (
+      window as Window & {
+        __browserRegressionRunExplainOverlay?: (
+          envelope: Record<string, unknown>,
+        ) => { ok: true; text: string } | { ok: false; message: string };
+      }
+    ).__browserRegressionRunExplainOverlay = (envelope) =>
+      runExplainOverlayActionRef.current(envelope);
+    return () => {
+      delete (
+        window as Window & {
+          __browserRegressionRunExplainOverlay?: unknown;
+        }
+      ).__browserRegressionRunExplainOverlay;
+    };
+  }, []);
+
   explainOverlayRuntimeRef.current = {
     getPlanInput: () => ({
       marks: [],
@@ -1425,6 +1458,7 @@ function App() {
       timelineStart: viewStart,
       totalDays: viewTotalDays,
       liveAnchors: explainOverlayLiveAnchorsRef.current,
+      bubbles: schedule.bubbles,
     }),
     applyScroll: (plan) =>
       applyScrollPosition(plan.scrollX, plan.scrollY),
@@ -1577,6 +1611,7 @@ function App() {
     levels: schedule.levels,
     outline: schedule.outline,
     connections: schedule.connections,
+    bubbles: schedule.bubbles,
     replaceDocument: schedule.replaceDocument,
     applyMergedDocument: (document) => applyMergedDocumentRef.current(document),
     reloadDocumentFromDisk: schedule.reloadDocumentFromDisk,
@@ -2372,6 +2407,9 @@ function App() {
     scheduleFile.completeReplaceDuringConflictReload;
 
   const [chartBarDragging, setChartBarDragging] = useState(false);
+  const [speechBubbleTextEditing, setSpeechBubbleTextEditing] = useState(false);
+  const [speechBubbleDragging, setSpeechBubbleDragging] = useState(false);
+  const speechBubbleDiscardInProgressRef = useRef<(() => void) | null>(null);
 
   const mcpUiBlocking = useCallback(() => {
     const assessment = scheduleFile.externalReloadAssessment;
@@ -2393,6 +2431,8 @@ function App() {
       reorderDragging: schedule.reorderPreview != null,
       sidebarReorderDragging,
       chartBarDragging,
+      speechBubbleTextEditing,
+      speechBubbleDragging,
       modalDialogOpen:
         settingsOpen ||
         exportOpen ||
@@ -2424,6 +2464,8 @@ function App() {
     scheduleFile.fileBusy,
     sidebarReorderDragging,
     chartBarDragging,
+    speechBubbleDragging,
+    speechBubbleTextEditing,
   ]);
 
   const mcpReplaceUiBlocking = useCallback(() => {
@@ -2446,6 +2488,8 @@ function App() {
       reorderDragging: schedule.reorderPreview != null,
       sidebarReorderDragging,
       chartBarDragging,
+      speechBubbleTextEditing,
+      speechBubbleDragging,
       modalDialogOpen:
         settingsOpen ||
         exportOpen ||
@@ -2477,6 +2521,8 @@ function App() {
     scheduleFile.fileBusy,
     sidebarReorderDragging,
     chartBarDragging,
+    speechBubbleDragging,
+    speechBubbleTextEditing,
   ]);
 
   const onReplaceScheduleApplied = useCallback(
@@ -3022,6 +3068,13 @@ function App() {
     [handleWheel, timelineWidth],
   );
 
+  const onWheelBodyDom = useCallback(
+    (evt: WheelEvent) => {
+      handleWheel(evt, timelineWidth / 2, "body");
+    },
+    [handleWheel, timelineWidth],
+  );
+
   const onWheelHeader = useCallback(
     (e: Konva.KonvaEventObject<WheelEvent>) => {
       const pointerX =
@@ -3240,6 +3293,38 @@ function App() {
     [bodyHeight, rowHeight, scrollY, chartVisibleRows],
   );
 
+  const sidebarBubbleLayoutEnv = useMemo(
+    () =>
+      sidebarBubbleLayoutEnvForVisibleRows(chartVisibleRows, {
+        collapsedBubbleIds: schedule.displayedCollapsedBubbleIdSet,
+        bubblesHidden: schedule.bubblesHidden,
+        scrollY,
+        viewportHeight: bodyHeight,
+        rowHeight,
+        hiddenIndexes: stickyLayout.hiddenIndexes,
+        stickyDraws: stickyLayout.draws,
+        sidebarWidth,
+        scale: uiScale,
+      }),
+    [
+      bodyHeight,
+      chartVisibleRows,
+      rowHeight,
+      schedule.bubblesHidden,
+      schedule.displayedCollapsedBubbleIdSet,
+      scrollY,
+      sidebarWidth,
+      stickyLayout.draws,
+      stickyLayout.hiddenIndexes,
+      uiScale,
+    ],
+  );
+
+  const visibleSpeechBubbleIds = useMemo(
+    () => visibleSpeechBubbleIdSet(schedule.bubbles, sidebarBubbleLayoutEnv),
+    [schedule.bubbles, sidebarBubbleLayoutEnv],
+  );
+
   useLayoutEffect(() => {
     if (focusTaskId == null) return;
     const row = chartVisibleRows.find(
@@ -3373,6 +3458,9 @@ function App() {
         colors: displayColors,
         showLightningLine,
         milestoneGuideLineIds,
+        bubbles: schedule.bubbles,
+        bubblesHidden: schedule.bubblesHidden,
+        collapsedBubbleIds: schedule.collapsedBubbleIdSet,
       };
       const onExportError = (error: unknown) => {
         if (error instanceof ScheduleExportTooLargeError) {
@@ -3491,6 +3579,7 @@ function App() {
     schedule.closeHierarchyEdit();
     schedule.closeAddingHierarchy();
     schedule.closeDeleteHierarchy();
+    speechBubbleDiscardInProgressRef.current?.();
   }, [
     colorEditorOverlay,
     fieldExtensionEditorOverlay,
@@ -3651,6 +3740,7 @@ function App() {
         levels: schedule.levels,
         outline: schedule.outline,
         connections: schedule.connections,
+        bubbles: schedule.bubbles,
       });
     },
     replaceScheduleDocument: (document) =>
@@ -3697,6 +3787,7 @@ function App() {
     runExplainOverlayAction: schedule.runExplainOverlayAction,
     getExplanationOverlay: () => schedule.explanationOverlayRef.current,
     applyPartialFilterViewState: schedule.applyPartialFilterViewState,
+    clearSpeechBubbleSelection: () => schedule.setSelectedBubbleId(null),
     applyMcpSetViewLineage: (lineage) => {
       if (lineage.taskId === null) {
         schedule.clearLineage();
@@ -3857,6 +3948,8 @@ function App() {
     hiddenMilestoneIds: schedule.hiddenMilestoneIds,
     selectedTaskId: schedule.selectedTaskId,
     selectedTaskIds: schedule.selectedTaskIds,
+    selectedBubbleIds: schedule.selectedBubbleIds,
+    bubbles: schedule.bubbles,
     today: schedule.today,
     memberMap: displayMemberMap,
     mcpMembers,
@@ -3909,9 +4002,20 @@ function App() {
     dateToX,
     headerHeight: headerHeight,
     milestoneBandHeight,
+    milestoneBandLayout,
+    bandMilestones: schedule.milestonesForBandLayout,
+    milestoneDiamondSize,
     barHeight,
+    sidebarWidth,
+    stickyHiddenIndexes: stickyLayout.hiddenIndexes,
+    stickyDraws: stickyLayout.draws,
     mainElement: mainRef.current,
     explainOverlayLiveAnchorsRef,
+    bubbleMeasuredHeightsRef,
+    linkPolylinesRef,
+    collapsedBubbleIds: schedule.getDisplayedCollapsedBubbleIdsForMcp(),
+    userCollapsedBubbleIds: schedule.getCollapsedBubbleIdsForMcp(),
+    bubblesHidden: schedule.bubblesHidden,
   });
 
   const announceDiffStrip = useCallback((kind: DiffStripContentKind, text: string) => {
@@ -4317,6 +4421,34 @@ function App() {
     });
   }, []);
 
+  const speechBubblePaletteFields = useMemo(() => {
+    const snapshot = schedule.getDocumentSnapshot();
+    const doc: ScheduleDocument = {
+      schemaVersion: SCHEDULE_SCHEMA_VERSION,
+      ...snapshot,
+    };
+    const selectedBubbleId = schedule.selectedBubbleIds[0] ?? null;
+    const target = speechBubblePaletteTargetRow({
+      doc,
+      selectedTaskId: schedule.selectedTaskId,
+      selectedTaskCount: schedule.selectedTaskIds.length,
+      selectedBubbleId,
+      bubbles: schedule.bubbles,
+    });
+    return {
+      selectedBubbleId,
+      speechBubbleTextEditing: schedule.speechBubbleEditingId != null,
+      speechBubbleTargetRowId: target?.rowId ?? null,
+      speechBubbleTargetRowKind: target?.kind ?? null,
+      visibleSpeechBubbleCount: visibleSpeechBubbleCount(
+        schedule.bubbles,
+        sidebarBubbleLayoutEnv,
+        chartVisibleRows,
+      ),
+      bubblesHidden: schedule.bubblesHidden,
+    };
+  }, [chartVisibleRows, schedule, sidebarBubbleLayoutEnv]);
+
   const commandPaletteContext = useMemo(
     () => ({
       fileBusy: scheduleFile.fileBusy || !scheduleFile.startupSettled,
@@ -4333,8 +4465,11 @@ function App() {
       lineageActive:
         schedule.lineageTask?.id != null &&
         schedule.lineageTask.id === schedule.selectedTaskId,
+      ...speechBubblePaletteFields,
+      filterPanelOpen,
     }),
     [
+      filterPanelOpen,
       linkKind,
       linkSourceId,
       schedule.canRedo,
@@ -4346,6 +4481,7 @@ function App() {
       scheduleFile.startupSettled,
       recentFilesStore,
       refreshRecentFiles,
+      speechBubblePaletteFields,
       storeDistribution,
     ],
   );
@@ -4440,8 +4576,57 @@ function App() {
       },
       onDuplicateTask: (taskId) => openDuplicateDialog(taskId),
       selectedTaskId: schedule.selectedTaskId,
+      onCreateSpeechBubbleForRow: (rowId) =>
+        schedule.createSpeechBubbleForRow(rowId),
+      onEditSpeechBubble: () => schedule.requestSpeechBubbleEdit(),
+      onDeleteSpeechBubble: () => {
+        const bubbleId = schedule.selectedBubbleIds[0];
+        if (bubbleId != null) schedule.deleteSpeechBubble(bubbleId);
+      },
+      onToggleSpeechBubbleBold: () => {
+        const bubbleId = schedule.selectedBubbleIds[0];
+        if (bubbleId == null) return;
+        const bubble = schedule.bubbles?.find((item) => item.id === bubbleId);
+        schedule.commitSpeechBubbleStyle(bubbleId, {
+          bold: bubble?.bold === true ? false : true,
+        });
+      },
+      onSetSpeechBubbleFontSizeSm: () => {
+        const bubbleId = schedule.selectedBubbleIds[0];
+        if (bubbleId != null) {
+          schedule.commitSpeechBubbleStyle(bubbleId, { fontSize: "sm" });
+        }
+      },
+      onSetSpeechBubbleFontSizeMd: () => {
+        const bubbleId = schedule.selectedBubbleIds[0];
+        if (bubbleId != null) {
+          schedule.commitSpeechBubbleStyle(bubbleId, { fontSize: "md" });
+        }
+      },
+      onSetSpeechBubbleFontSizeLg: () => {
+        const bubbleId = schedule.selectedBubbleIds[0];
+        if (bubbleId != null) {
+          schedule.commitSpeechBubbleStyle(bubbleId, { fontSize: "lg" });
+        }
+      },
+      onSelectPreviousSpeechBubble: () =>
+        schedule.stepSpeechBubbleSelection(
+          chartVisibleRows,
+          visibleSpeechBubbleIds,
+          "prev",
+        ),
+      onSelectNextSpeechBubble: () =>
+        schedule.stepSpeechBubbleSelection(
+          chartVisibleRows,
+          visibleSpeechBubbleIds,
+          "next",
+        ),
+      onToggleBubblesHidden: () => schedule.toggleSpeechBubblesHidden(),
+      speechBubbleAddRowId: speechBubblePaletteFields.speechBubbleTargetRowId,
+      selectedBubbleId: speechBubblePaletteFields.selectedBubbleId,
     }),
     [
+      chartVisibleRows,
       copyScheduleDiff,
       fitToWidth,
       flushTitleEdit,
@@ -4462,6 +4647,9 @@ function App() {
       scrollToToday,
       setTierZoom,
       showScheduleDiff,
+      speechBubblePaletteFields.selectedBubbleId,
+      speechBubblePaletteFields.speechBubbleTargetRowId,
+      visibleSpeechBubbleIds,
       storeDistribution,
       toggleConnectionLinkMode,
       toggleLinkMode,
@@ -4559,6 +4747,34 @@ function App() {
         );
       }
     },
+    selectedBubbleId: speechBubblePaletteFields.selectedBubbleId,
+    hoveredBubbleIdRef,
+    speechBubbleTextEditing: speechBubblePaletteFields.speechBubbleTextEditing,
+    visibleSpeechBubbleCount:
+      speechBubblePaletteFields.visibleSpeechBubbleCount,
+    onEditSpeechBubble: (bubbleId) =>
+      schedule.requestSpeechBubbleEdit(bubbleId),
+    onSelectSpeechBubblePrev: () =>
+      schedule.stepSpeechBubbleSelection(
+        chartVisibleRows,
+        visibleSpeechBubbleIds,
+        "prev",
+      ),
+    onSelectSpeechBubbleNext: () =>
+      schedule.stepSpeechBubbleSelection(
+        chartVisibleRows,
+        visibleSpeechBubbleIds,
+        "next",
+      ),
+    isSpeechBubbleCollapsed: (bubbleId) =>
+      schedule.collapsedBubbleIdSet.has(bubbleId),
+    onToggleSpeechBubbleCollapse: () => {
+      const bubbleId =
+        speechBubblePaletteFields.selectedBubbleId ??
+        hoveredBubbleIdRef.current;
+      if (bubbleId != null) schedule.toggleSpeechBubbleCollapsed(bubbleId);
+    },
+    onExpandSpeechBubble: (bubbleId) => schedule.expandSpeechBubble(bubbleId),
   });
 
   useMacOSAppMenu(
@@ -4700,8 +4916,10 @@ function App() {
       }
       redo();
     },
-  },
+    onToggleSpeechBubblesHidden: () => schedule.toggleSpeechBubblesHidden(),
+    },
     recentFilesStore,
+    schedule.bubblesHidden,
   );
 
   useEffect(() => {
@@ -4916,6 +5134,7 @@ function App() {
       startConnectionLink,
       createSpeechBubbleForRow: schedule.createSpeechBubbleForRow,
       deleteSpeechBubble: schedule.deleteSpeechBubble,
+      commitSpeechBubbleStyle: schedule.commitSpeechBubbleStyle,
     }),
     [
       setMilestoneMarkVisible,
@@ -4942,6 +5161,7 @@ function App() {
       startConnectionLink,
       schedule.createSpeechBubbleForRow,
       schedule.deleteSpeechBubble,
+      schedule.commitSpeechBubbleStyle,
     ],
   );
 
@@ -4960,6 +5180,9 @@ function App() {
       lineageTaskId: lineageTask?.id,
       commandKey: usesCommandKey(navigator.platform || navigator.userAgent),
       canDeleteOutlineBranch,
+      bubbles: schedule.bubbles,
+      speechBubbleTextEditing: schedule.speechBubbleEditingId != null,
+      colorScheme: resolvedColorScheme,
       handlers: contextMenuItemHandlers,
     });
   }, [
@@ -4969,6 +5192,9 @@ function App() {
     hierarchyLayout.aligned,
     hiddenMilestoneIdSet,
     levels,
+    resolvedColorScheme,
+    schedule.bubbles,
+    schedule.speechBubbleEditingId,
     lineageTask?.id,
     milestones,
     outline,
@@ -5230,12 +5456,6 @@ function App() {
           sidebarColumns={sidebarColumns}
           chartTopBannerHeight={chartTopBannerHeight}
           explanationOverlay={schedule.explanationOverlay}
-          bubbles={schedule.bubbles}
-          onCommitSpeechBubbleText={schedule.commitSpeechBubbleText}
-          onCommitSpeechBubbleMove={schedule.commitSpeechBubbleMove}
-          onCommitSpeechBubbleWidth={schedule.commitSpeechBubbleWidth}
-          onDeleteSpeechBubble={schedule.deleteSpeechBubble}
-          onSpeechBubbleContextMenu={openSpeechBubbleContextMenu}
         />
         <div className="chart-detail">
         {bulkDiscardNotice ? (
@@ -5377,6 +5597,36 @@ function App() {
             explainOverlayOutline={schedule.outline}
             explainOverlayLiveAnchorsRef={explainOverlayLiveAnchorsRef}
             uiScale={uiScale}
+            sidebarWidth={sidebarWidth}
+            canEditDocument={scheduleFile.startupSettled}
+            bubbles={schedule.bubbles}
+            onCommitSpeechBubbleText={schedule.commitSpeechBubbleText}
+            onCommitSpeechBubbleMove={schedule.commitSpeechBubbleMove}
+            onCommitSpeechBubbleRetarget={schedule.commitSpeechBubbleRetarget}
+            onCommitSpeechBubbleWidth={schedule.commitSpeechBubbleWidth}
+            onDeleteSpeechBubble={schedule.deleteSpeechBubble}
+            onSpeechBubbleContextMenu={openSpeechBubbleContextMenu}
+            speechBubbleAutoEditId={schedule.speechBubbleAutoEditId}
+            onSpeechBubbleAutoEditConsumed={schedule.clearSpeechBubbleAutoEdit}
+            selectedBubbleId={schedule.selectedBubbleIds[0] ?? null}
+            onSelectedBubbleIdChange={schedule.setSelectedBubbleId}
+            speechBubbleRequestEditId={schedule.speechBubbleRequestEditId}
+            onSpeechBubbleRequestEditConsumed={
+              schedule.clearSpeechBubbleRequestEdit
+            }
+            speechBubbleEditingId={schedule.speechBubbleEditingId}
+            onSpeechBubbleEditingIdChange={schedule.setSpeechBubbleEditingId}
+            hoveredBubbleIdRef={hoveredBubbleIdRef}
+            onWheelBodyDom={onWheelBodyDom}
+            onSpeechBubbleTextEditingChange={setSpeechBubbleTextEditing}
+            onSpeechBubbleDraggingChange={setSpeechBubbleDragging}
+            speechBubbleDiscardInProgressRef={speechBubbleDiscardInProgressRef}
+            skipBubbleAutoSelectIdsRef={schedule.skipBubbleAutoSelectIdsRef}
+            bubbleMeasuredHeightsRef={bubbleMeasuredHeightsRef}
+            linkPolylinesRef={linkPolylinesRef}
+            collapsedBubbleIds={schedule.displayedCollapsedBubbleIdSet}
+            onToggleSpeechBubbleCollapsed={schedule.toggleSpeechBubbleCollapsed}
+            bubblesHidden={schedule.bubblesHidden}
           />
         </div>
         {selectedDetailTask ? (

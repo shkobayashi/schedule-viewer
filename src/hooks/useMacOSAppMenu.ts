@@ -1,6 +1,12 @@
 import { useEffect, useRef } from "react";
 import { isTauri } from "@tauri-apps/api/core";
-import { Menu, MenuItem, PredefinedMenuItem, Submenu } from "@tauri-apps/api/menu";
+import {
+  CheckMenuItem,
+  Menu,
+  MenuItem,
+  PredefinedMenuItem,
+  Submenu,
+} from "@tauri-apps/api/menu";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { RecentFilesStore } from "../model/recentFiles";
 import { RECENT_FILES_EMPTY_HINT } from "../model/firstRunGuidance";
@@ -41,6 +47,8 @@ export type MacOSAppMenuHandlers = {
   onRedo: () => void;
   /** ステータス編集の覆いが開いているあいだは、文字欄でも `onUndo` / `onRedo` だけを使う。 */
   statusCatalogEditorBlocksDocumentUndo?: () => boolean;
+  bubblesHidden?: boolean;
+  onToggleSpeechBubblesHidden?: () => void;
 };
 
 function isMacPlatform(): boolean {
@@ -58,9 +66,12 @@ function isTextFieldTarget(target: EventTarget | null): boolean {
 export function useMacOSAppMenu(
   handlers: MacOSAppMenuHandlers,
   recentFilesStore: RecentFilesStore,
+  bubblesHidden = false,
 ): void {
   const handlersRef = useRef(handlers);
   handlersRef.current = handlers;
+  const bubblesHiddenRef = useRef(bubblesHidden);
+  bubblesHiddenRef.current = bubblesHidden;
 
   useEffect(() => {
     if (!isTauri() || !isMacPlatform()) return;
@@ -322,6 +333,17 @@ export function useMacOSAppMenu(
             accelerator: macSharedMenuAccelerator("fit"),
             action: () => h().onFit(),
           }),
+          ...(h().onToggleSpeechBubblesHidden
+            ? [
+                await PredefinedMenuItem.new({ item: "Separator" }),
+                await CheckMenuItem.new({
+                  id: "view-speech-bubbles",
+                  text: OPERATION_FORMAL.showSpeechBubbles,
+                  checked: !bubblesHiddenRef.current,
+                  action: () => h().onToggleSpeechBubblesHidden?.(),
+                }),
+              ]
+            : []),
         ],
       });
 
@@ -354,5 +376,5 @@ export function useMacOSAppMenu(
     return () => {
       cancelled = true;
     };
-  }, [recentFilesStore]);
+  }, [recentFilesStore, bubblesHidden]);
 }

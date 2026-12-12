@@ -5,6 +5,7 @@ import type {
   MilestoneGroup,
   OutlineRoot,
   ScheduleId,
+  SpeechBubble,
   VisibleRow,
 } from "./types";
 
@@ -15,6 +16,7 @@ export type ExplanationMark = {
   date?: string;
   milestoneId?: ScheduleId;
   milestoneGroupId?: ScheduleId;
+  bubbleId?: ScheduleId;
   kind: ExplanationMarkKind;
   label: string;
   number?: number;
@@ -31,4 +33,5 @@ export type ExplainOverlayValidationContext = {
   explanationView?: ExplanationViewState | null;
   collapsed: ReadonlySet<string>;
   visibleRows: readonly VisibleRow[];
+  bubbles?: readonly SpeechBubble[];
 };

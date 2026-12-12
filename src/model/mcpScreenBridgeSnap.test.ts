@@ -19,6 +19,7 @@ const baseViewSnap = (): McpScreenBridgeViewSnap => ({
   effectiveUiScale: 1,
   rowDensity: "comfortable",
   showLightningLine: true,
+  bubblesHidden: false,
   sidebarColumns: DEFAULT_SIDEBAR_COLUMNS,
   colorSchemePreference: "system",
   resolvedColorScheme: "light",
@@ -71,9 +72,11 @@ describe("mcpScreenBridgeSnap", () => {
     expect(picked.milestoneGuideCenterYById).toBe(centerY);
     expect(Object.keys(picked).sort()).toEqual(
       [
+        "bubbles",
         "calendar",
         "categories",
         "collapsed",
+        "collapsedBubbleIds",
         "colorSchemePreference",
         "displayScalePreference",
         "effectiveUiScale",
@@ -82,8 +85,10 @@ describe("mcpScreenBridgeSnap", () => {
         "resolvedColorScheme",
         "rowDensity",
         "showLightningLine",
+        "bubblesHidden",
         "sidebarColumns",
         "userCollapsed",
+        "userCollapsedBubbleIds",
         "milestoneGuideCenterYById",
         "milestoneGuideLineIds",
       ].sort(),

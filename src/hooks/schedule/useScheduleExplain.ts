@@ -158,6 +158,7 @@ export function useScheduleExplain({
         milestoneGroups: doc.milestoneGroups,
         milestones: doc.milestones,
         hiddenMilestoneGroupIds: prunedHiddenMilestoneGroupIdsRef.current,
+        bubbles: doc.bubbles,
       };
       const parsed = parseExplainViewRequest(
         envelope,
@@ -195,6 +196,7 @@ export function useScheduleExplain({
         explanationView: explanationViewRef.current,
         collapsed: displayedCollapsedRef.current,
         visibleRows: visibleRowsRef.current,
+        bubbles: doc.bubbles,
       });
       if (!parsed.ok) return parsed;
       if (parsed.kind === "hide") {

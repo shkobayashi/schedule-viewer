@@ -10,6 +10,7 @@ import {
   mcpSetViewTouchesFilterState,
   mcpSetViewTouchesHiddenMilestoneMarks,
   mcpSetViewTouchesLineage,
+  validateMcpSetViewCollapsedBubblesForApply,
   validateMcpSetViewLineageForApply,
   type McpSetViewLineagePatch,
 } from "../model/mcpSetView";
@@ -84,7 +85,10 @@ export type UseMcpActionExecutorInput = {
     hiddenMilestoneGroupIds?: ScheduleId[];
     hiddenMilestoneIds?: ScheduleId[];
     collapsed?: ReadonlySet<string>;
+    collapsedBubbleIds?: ScheduleId[];
+    bubblesHidden?: boolean;
   }) => void;
+  clearSpeechBubbleSelection?: () => void;
   applyMcpSetViewLineage: (lineage: McpSetViewLineagePatch) => void;
   clearExplanationOnSetView: () => void;
   runExplainViewAction: (
@@ -131,6 +135,12 @@ export function useMcpActionExecutor(
         );
         if (!lineageGate.ok) return lineageGate;
 
+        const bubbleGate = validateMcpSetViewCollapsedBubblesForApply(
+          patch,
+          input.getDocument(),
+        );
+        if (!bubbleGate.ok) return bubbleGate;
+
         if (mcpSetViewTouchesLineage(patch)) {
           input.clearExplanationOnSetView();
           input.applyMcpSetViewLineage(patch.lineage!);
@@ -151,6 +161,21 @@ export function useMcpActionExecutor(
           input.applyPartialFilterViewState({
             hiddenMilestoneIds: patch.hiddenMilestoneIds,
           });
+        }
+        if (patch.collapsedBubbleIds !== undefined) {
+          input.clearExplanationOnSetView();
+          input.applyPartialFilterViewState({
+            collapsedBubbleIds: patch.collapsedBubbleIds,
+          });
+        }
+        if (patch.bubblesHidden !== undefined) {
+          input.clearExplanationOnSetView();
+          input.applyPartialFilterViewState({
+            bubblesHidden: patch.bubblesHidden,
+          });
+          if (patch.bubblesHidden) {
+            input.clearSpeechBubbleSelection?.();
+          }
         }
         input.applySetViewPreferences(patch);
         input.applySetViewTimeline(patch);

@@ -40,7 +40,24 @@ export const OPERATION_FORMAL = {
   editTitle: "タイトルを変更",
   hierarchyEdit: "階層編集",
   lineageFollowConnections: "繋がりも辿る",
+  addSpeechBubble: "吹き出しを追加",
+  editSpeechBubble: "吹き出しを編集",
+  deleteSpeechBubbleCommand: "吹き出しを削除",
+  toggleSpeechBubbleBold: "太字の切り替え",
+  setSpeechBubbleFontSizeSm: "文字を小に",
+  setSpeechBubbleFontSizeMd: "文字を中に",
+  setSpeechBubbleFontSizeLg: "文字を大に",
+  selectPreviousSpeechBubble: "前の吹き出し",
+  selectNextSpeechBubble: "次の吹き出し",
+  showSpeechBubbles: "吹き出しを表示",
+  hideSpeechBubbles: "吹き出しを隠す",
 } as const;
+
+export function toggleBubblesHiddenPaletteLabel(bubblesHidden: boolean): string {
+  return bubblesHidden
+    ? OPERATION_FORMAL.showSpeechBubbles
+    : OPERATION_FORMAL.hideSpeechBubbles;
+}
 
 /** ツールバーだけで使う略称（#473 案 C）。 */
 export const TOOLBAR_SHORT = {
