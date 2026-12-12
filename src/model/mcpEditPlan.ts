@@ -47,7 +47,10 @@ import {
   parseBubbleAttachSide,
   parseSpeechBubbleColor,
   parseSpeechBubbleFontSize,
+  mergeBubbleRemoval,
+  removeBubblesForDeletedPredecessorLink,
   removeBubblesForDeletedRows,
+  removeBubblesForDeletedTasks,
   bubbleRetargetWouldCycle,
   directChildrenOfBubble,
   removeSpeechBubble,
@@ -566,7 +569,8 @@ export function tryMcpSetPredecessors(
   taskId: ScheduleId,
   predecessors: readonly ScheduleId[],
 ): { ok: true; document: ScheduleDocument } | { ok: false; message: string } {
-  if (findTaskForMcpEditPlan(document, taskId) == null) {
+  const task = findTaskForMcpEditPlan(document, taskId);
+  if (task == null) {
     return { ok: false, message: "タスクが見つかりません。" };
   }
   if (predecessors.includes(taskId)) {
@@ -578,26 +582,39 @@ export function tryMcpSetPredecessors(
       return { ok: false, message: "先行タスクが見つかりません。" };
     }
   }
+  const removedLinks = task.predecessors.filter(
+    (id) => !filtered.includes(id),
+  );
   const patch = (t: Task): Task => ({ ...t, predecessors: filtered });
+  let nextDocument: ScheduleDocument;
   if (usesOutlineDocument(document)) {
-    return {
-      ok: true,
-      document: {
-        ...document,
-        outline: mapAllTasksInOutline(document.outline ?? [], (t) =>
-          t.id === taskId ? patch(t) : t,
-        ),
-      },
+    nextDocument = {
+      ...document,
+      outline: mapAllTasksInOutline(document.outline ?? [], (t) =>
+        t.id === taskId ? patch(t) : t,
+      ),
+    };
+  } else {
+    const categories = document.categories.map((category) => ({
+      ...category,
+      groups: category.groups.map((group) => ({
+        ...group,
+        tasks: group.tasks.map((t) => (t.id === taskId ? patch(t) : t)),
+      })),
+    }));
+    nextDocument = { ...document, categories };
+  }
+  for (const predecessorId of removedLinks) {
+    nextDocument = {
+      ...nextDocument,
+      bubbles: removeBubblesForDeletedPredecessorLink(
+        nextDocument.bubbles,
+        predecessorId,
+        taskId,
+      ),
     };
   }
-  const categories = document.categories.map((category) => ({
-    ...category,
-    groups: category.groups.map((group) => ({
-      ...group,
-      tasks: group.tasks.map((t) => (t.id === taskId ? patch(t) : t)),
-    })),
-  }));
-  return { ok: true, document: { ...document, categories } };
+  return { ok: true, document: nextDocument };
 }
 
 export type McpEditPlanMoveTaskOp = {
@@ -684,7 +701,11 @@ function withoutBubblesForDeletedRows(
 ): ScheduleDocument {
   return {
     ...document,
-    bubbles: removeBubblesForDeletedRows(document.bubbles, deletedIds),
+    bubbles: mergeBubbleRemoval(
+      document.bubbles,
+      (value) => removeBubblesForDeletedRows(value, deletedIds),
+      (value) => removeBubblesForDeletedTasks(value, deletedIds),
+    ),
   };
 }
 

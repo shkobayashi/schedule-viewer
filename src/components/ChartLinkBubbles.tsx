@@ -1,4 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from "react";
+import { ChartBubbleRetargetChrome } from "./ChartBubbleRetargetChrome";
+import type { ChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
+import type { BubbleAttach } from "../model/types";
 import {
   chartLinkBubbleLayoutEnvFromTimeline,
   chartLinkSpeechBubbles,
@@ -29,6 +32,17 @@ type ChartLinkBubblesProps = {
   collapsedBubbleIds?: ReadonlySet<ScheduleId>;
   bubblesHidden?: boolean;
   linkMode?: boolean;
+  chartRetargetContext?: ChartBubbleRetargetContext | null;
+  canEditDocument?: boolean;
+  speechBubbleEditingId?: ScheduleId | null;
+  onCommitSpeechBubbleRetarget?: (
+    bubbleId: ScheduleId,
+    target: SpeechBubble["target"],
+    attach: BubbleAttach,
+    dx: number,
+    dy: number,
+  ) => void;
+  onSpeechBubbleDraggingChange?: (dragging: boolean) => void;
 };
 
 export function ChartLinkBubbles({
@@ -45,8 +59,14 @@ export function ChartLinkBubbles({
   collapsedBubbleIds = new Set(),
   bubblesHidden = false,
   linkMode = false,
+  chartRetargetContext = null,
+  canEditDocument = false,
+  speechBubbleEditingId = null,
+  onCommitSpeechBubbleRetarget,
+  onSpeechBubbleDraggingChange,
 }: ChartLinkBubblesProps) {
   const heightByIdRef = useRef(new Map<ScheduleId, number>());
+  const overlayRef = useRef<HTMLDivElement | null>(null);
   const [, bumpMeasure] = useState(0);
 
   const list = useMemo(() => chartLinkSpeechBubbles(bubbles), [bubbles]);
@@ -91,7 +111,11 @@ export function ChartLinkBubbles({
   if (bubblesHidden || paintLayouts.length === 0) return null;
 
   return (
-    <div className="chart-link-bubbles-overlay" aria-hidden={linkMode}>
+    <div
+      ref={overlayRef}
+      className="chart-link-bubbles-overlay"
+      aria-hidden={linkMode}
+    >
       <svg className="sidebar-bubbles-tails" aria-hidden>
         {paintLayouts.map((layout) => {
           if (collapsedBubbleIds.has(layout.bubble.id)) return null;
@@ -125,6 +149,24 @@ export function ChartLinkBubbles({
           linkMode,
         }),
       )}
+      {chartRetargetContext != null && onCommitSpeechBubbleRetarget != null ? (
+        <ChartBubbleRetargetChrome
+          overlayRef={overlayRef}
+          paints={paintLayouts}
+          allChartPaints={chartRetargetContext.allChartPaints}
+          staticCandidates={chartRetargetContext.bodyStaticCandidates}
+          bubbles={bubbles}
+          selectedBubbleId={selectedBubbleId}
+          collapsedBubbleIds={collapsedBubbleIds}
+          uiScale={uiScale}
+          canEditDocument={canEditDocument}
+          linkMode={linkMode}
+          bubblesHidden={bubblesHidden}
+          speechBubbleEditingId={speechBubbleEditingId}
+          onCommitRetarget={onCommitSpeechBubbleRetarget}
+          onDraggingChange={onSpeechBubbleDraggingChange}
+        />
+      ) : null}
     </div>
   );
 }
