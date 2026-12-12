@@ -1264,6 +1264,20 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `speechBubbleChrome_childHiddenWhenParentRowFilteredOut` | EDIT-24, FILTER |
 | 同上 | `speechBubbleChrome_childBoxMatchesLayoutAtUiScale2` | EDIT-24, SET-01 |
 | 同上 | `speechBubbleChrome_childBubbleBodyIncludedForMcpPng` | EDIT-24, MCP-01 |
+| `ChartBarBubbles.chrome.test.tsx` | `chartBarChrome_hiddenWhenTaskFilteredOut` | EDIT-24, FILTER |
+| 同上 | `chartBarChrome_hiddenWhenTaskRowCollapsed` | EDIT-24, NAV-04 |
+| 同上 | `chartBarChrome_childHiddenWhenParentCollapsed` | EDIT-24, NAV-04 |
+| 同上 | `chartBarChrome_hiddenWhenBubblesHidden` | EDIT-24 |
+| 同上 | `chartBarChrome_boxAtLiteralPixelsWhenUiScale2` | EDIT-24, SET-01 |
+| 同上 | `chartBarChrome_scrollXShiftsBoxLeftWithBar` | EDIT-24, NAV-01 |
+| 同上 | `chartBarChrome_pngIncludesBoxExcludesHandle` | EDIT-24, MCP-01 |
+| `exportHtml.test.ts` | `buildScheduleHtml_chartBarIncludesVisibleChild` | EDIT-24, EXPORT-01 |
+| 同上 | `buildScheduleHtml_chartBarOmitsHiddenChildAndHandle` | EDIT-24, EXPORT-01 |
+| `exportExcel.test.ts` | `buildExcelExportPayload_chartBarOmitsHiddenChild` | EDIT-24, EXPORT-01 |
+| `mcpEditPlan.test.ts` | `parseMcpEditPlan_updateBubbleSetsBarAttach` | EDIT-24, MCP-01 |
+| 同上 | `parseMcpEditPlan_rejectsUnknownKind` | EDIT-24, MCP-01 |
+| `screenContext.test.ts` | `selectedBubbles_reportsBarTarget` | EDIT-24, MCP-01 |
+| 同上 | `current_schedule_writesBarAttach` | EDIT-24, MCP-01 |
 | `Sidebar.bubbles.dom.test.tsx` | `retargetBubble_dropOnRowKeepsScreenPosition` | EDIT-24 |
 | 同上 | `retargetBubble_dropElsewhereLeavesDocumentUnchanged` | EDIT-24 |
 | 同上 | `retargetBubble_isOneUndoStep` | EDIT-10, EDIT-24 |

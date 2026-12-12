@@ -59,6 +59,7 @@ import { prepareTimelineConnectionArcs } from "../model/timelinePreparedConnecti
 import {
   MilestoneHoverOverlay,
 } from "./MilestoneHoverOverlay";
+import { ChartBarBubbles } from "./ChartBarBubbles";
 import { SidebarBubbles } from "./SidebarBubbles";
 import type { SpeechBubble } from "../model/types";
 
@@ -864,6 +865,26 @@ export function Timeline({
           collapsedBubbleIds={collapsedBubbleIds}
           onToggleSpeechBubbleCollapsed={onToggleSpeechBubbleCollapsed}
           bubblesHidden={bubblesHidden}
+        />
+        <ChartBarBubbles
+          bubbles={bubbles}
+          rows={visibleRows}
+          scrollX={scrollX}
+          scrollY={scrollY}
+          viewportWidth={width}
+          viewportHeight={bodyHeight}
+          rowHeight={rowHeight}
+          barHeight={barHeight}
+          sticky={sticky}
+          uiScale={uiScale}
+          liveAnchors={liveAnchors}
+          selectedBubbleId={selectedBubbleId}
+          onSelectedBubbleIdChange={onSelectedBubbleIdChange}
+          onBubbleContextMenu={onSpeechBubbleContextMenu}
+          collapsedBubbleIds={collapsedBubbleIds}
+          onToggleSpeechBubbleCollapsed={onToggleSpeechBubbleCollapsed}
+          bubblesHidden={bubblesHidden}
+          linkMode={linkMode}
         />
         <TimelineBodyExplanationBalloons
           active={explanationActive}

@@ -60,13 +60,24 @@ import {
   type FilteredTaskRef,
 } from "./rows";
 import { hasTaskTodos } from "./taskTodos";
-import { sidebarBubbleLayoutEnvForVisibleRows } from "./bubbleLayout";
+import {
+  estimateSidebarBubbleMeasuredHeight,
+  sidebarBubbleLayoutEnvForVisibleRows,
+} from "./bubbleLayout";
+import {
+  chartBarBubbleLayoutEnvFromTimeline,
+  chartBarSpeechBubbles,
+  layoutVisibleChartBarBubblePaints,
+} from "./chartBarBubbleLayout";
+import { buildTimelineTaskAnchors } from "./timelineLiveAnchors";
+import { daysBetween } from "./dates";
+import type { StickyDraw } from "./stickyRows";
 import {
   resolveSpeechBubbleRowKind,
   rowNameMap,
-  visibleSpeechBubbleIdSet,
   type SpeechBubbleRowKindMcp,
 } from "./bubbles";
+import { visibleSpeechBubbleIdSet } from "./speechBubbleVisibility";
 import { filterTimelineBodyGuideLineMilestones } from "./timelineBodyGuideMilestones";
 import {
   NO_MILESTONE_FILTER,
@@ -1201,6 +1212,11 @@ export type SelectedBubbleMcpEntry = {
         name: string;
       }
     | {
+        kind: "bar";
+        id: ScheduleId;
+        name: string;
+      }
+    | {
         kind: "bubble";
         id: ScheduleId;
       };
@@ -1210,12 +1226,90 @@ export type SelectedBubblesMcpPayload = {
   bubbles: SelectedBubbleMcpEntry[];
 };
 
+export type ChartBarBubbleVisibilityInput = {
+  visibleRows: readonly VisibleRow[];
+  scrollX: number;
+  scrollY: number;
+  viewportWidth: number;
+  viewportHeight: number;
+  rowHeight: number;
+  barHeight: number;
+  pxPerDay: number;
+  viewStart: Date;
+  effectiveUiScale: number;
+  stickyHiddenIndexes?: readonly number[];
+  stickyDraws?: readonly StickyDraw[];
+  bubblesHidden?: boolean;
+  collapsedBubbleIds?: ReadonlySet<ScheduleId>;
+  bubbleMeasuredHeights?: ReadonlyMap<ScheduleId, number>;
+};
+
+function chartBarBubbleLayoutEnvForVisibility(
+  input: ChartBarBubbleVisibilityInput,
+) {
+  const dateToX = (d: Date) =>
+    daysBetween(input.viewStart, d) * input.pxPerDay;
+  const liveAnchors = buildTimelineTaskAnchors({
+    visibleRows: input.visibleRows,
+    scrollY: input.scrollY,
+    rowHeight: input.rowHeight,
+    barHeight: input.barHeight,
+    pxPerDay: input.pxPerDay,
+    dateToX,
+  });
+  return chartBarBubbleLayoutEnvFromTimeline({
+    rows: input.visibleRows,
+    scrollX: input.scrollX,
+    scrollY: input.scrollY,
+    viewportWidth: input.viewportWidth,
+    viewportHeight: input.viewportHeight,
+    rowHeight: input.rowHeight,
+    barHeight: input.barHeight,
+    hiddenIndexes: input.stickyHiddenIndexes ?? [],
+    stickyDraws: input.stickyDraws ?? [],
+    scale: input.effectiveUiScale,
+    liveAnchors,
+    collapsedBubbleIds: input.collapsedBubbleIds,
+    bubblesHidden: input.bubblesHidden,
+    measuredHeightFor: (bubble) =>
+      input.bubbleMeasuredHeights?.get(bubble.id) ??
+      estimateSidebarBubbleMeasuredHeight(
+        bubble.text,
+        bubble.width,
+        input.effectiveUiScale,
+      ),
+  });
+}
+
+function chartBarBubbleVisibleOnScreen(
+  bubbleId: ScheduleId,
+  bubbles: readonly SpeechBubble[] | undefined,
+  chartBarVisibility: ChartBarBubbleVisibilityInput | undefined,
+): boolean {
+  if (chartBarVisibility == null || bubbles == null) return false;
+  const env = chartBarBubbleLayoutEnvForVisibility(chartBarVisibility);
+  const paints = layoutVisibleChartBarBubblePaints(
+    chartBarSpeechBubbles(bubbles),
+    env,
+  );
+  return paints.has(bubbleId);
+}
+
 function selectedBubbleVisibleOnScreen(
   bubbleId: ScheduleId,
   bubbles: readonly SpeechBubble[] | undefined,
   visibleRows: readonly VisibleRow[],
-  collapsedBubbleIds?: ReadonlySet<ScheduleId>,
+  collapsedBubbleIds: ReadonlySet<ScheduleId> | undefined,
+  chartBarVisibility: ChartBarBubbleVisibilityInput | undefined,
 ): boolean {
+  const bubble = bubbles?.find((item) => item.id === bubbleId);
+  if (bubble?.target.kind === "bar") {
+    return chartBarBubbleVisibleOnScreen(
+      bubbleId,
+      bubbles,
+      chartBarVisibility,
+    );
+  }
   const env = sidebarBubbleLayoutEnvForVisibleRows(visibleRows, {
     collapsedBubbleIds: collapsedBubbleIds ?? new Set(),
   });
@@ -1229,6 +1323,7 @@ export function buildSelectedBubblesPayload(input: {
   selectedBubbleIds: readonly ScheduleId[];
   visibleRows: readonly VisibleRow[];
   collapsedBubbleIds?: ReadonlySet<ScheduleId>;
+  chartBarVisibility?: ChartBarBubbleVisibilityInput;
 }): SelectedBubblesMcpPayload {
   const doc: ScheduleDocument = {
     schemaVersion: SCHEDULE_SCHEMA_VERSION,
@@ -1252,7 +1347,32 @@ export function buildSelectedBubblesPayload(input: {
       input.bubbles,
       input.visibleRows,
       input.collapsedBubbleIds,
+      input.chartBarVisibility,
     );
+    if (bubble.target.kind === "bar") {
+      const task = findTaskInDocument(
+        doc.categories,
+        doc.outline,
+        bubble.target.id,
+      );
+      if (task == null) continue;
+      out.push({
+        id: bubble.id,
+        text: bubble.text,
+        attach: { side: bubble.attach.side, ratio: bubble.attach.ratio },
+        dx: bubble.dx,
+        dy: bubble.dy,
+        width: bubble.width,
+        ...(bubble.fill !== undefined ? { fill: bubble.fill } : {}),
+        ...(bubble.textColor !== undefined ? { textColor: bubble.textColor } : {}),
+        ...(bubble.bold === true ? { bold: true as const } : {}),
+        ...(bubble.fontSize !== undefined ? { fontSize: bubble.fontSize } : {}),
+        collapsed: input.collapsedBubbleIds?.has(bubble.id) ?? false,
+        visible,
+        target: { kind: "bar", id: bubble.target.id, name: task.name },
+      });
+      continue;
+    }
     if (bubble.target.kind === "bubble") {
       if (!byId.has(bubble.target.id)) continue;
       out.push({
