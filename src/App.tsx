@@ -37,7 +37,6 @@ import {
 } from "./model/bubbles";
 import { sidebarBubbleLayoutEnvForVisibleRows } from "./model/bubbleLayout";
 import { visibleSpeechBubbleCount } from "./model/speechBubbleVisibility";
-import { DeleteSpeechBubbleDialog } from "./components/DeleteSpeechBubbleDialog";
 import { visibleTaskIds } from "./model/taskSelection";
 import { TaskEditDialog } from "./components/TaskEditDialog";
 import { TaskNoteDialog } from "./components/TaskNoteDialog";
@@ -6002,17 +6001,6 @@ function App() {
           }
           onClose={schedule.closeAddingHierarchy}
           onSave={schedule.saveOutlineHeadingAdd}
-        />
-      ) : null}
-      {schedule.deletingSpeechBubbleId != null ? (
-        <DeleteSpeechBubbleDialog
-          onClose={schedule.closeDeleteSpeechBubble}
-          onDeleteAttached={() =>
-            schedule.confirmDeleteSpeechBubbleAttached("delete")
-          }
-          onKeepAttached={() =>
-            schedule.confirmDeleteSpeechBubbleAttached("keep")
-          }
         />
       ) : null}
       {schedule.deletingHierarchyTarget ? (

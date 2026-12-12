@@ -148,7 +148,7 @@ fn tools_list_result() -> Value {
     ]
     .concat();
     let edit_plan_description = [
-        "前面の計画を未保存のまま変えます。ops に日付、担当、並べ替え、先行、タスク・グループ・カテゴリ・見出しの並べ替えと追加・削除、吹き出し（addBubble、updateBubble、deleteBubble）を順に渡します。吹き出しの addBubble と updateBubble は target（kind に row または bubble と id）と、任意で side（top、right、bottom、left）と ratio（0 以上 1 以下）および fill と textColor（#rgb または #rrggbb。null でキーを外す）、bold（true。null または false でキーを外す）、fontSize（\"sm\" または \"lg\"。\"md\" または null でキーを外す）を受け付け、値が不正または吹き出し同士の取付で循環になるときは呼び出し全体を拒否し文書は変えません。deleteBubble は bubbleId に加え、直接の子があるとき attached（delete で子孫も削除、keep で直接の子を付け替え）が必須です。成功時は差分テキストを返します。",
+        "前面の計画を未保存のまま変えます。ops に日付、担当、並べ替え、先行、タスク・グループ・カテゴリ・見出しの並べ替えと追加・削除、吹き出し（addBubble、updateBubble、deleteBubble）を順に渡します。吹き出しの addBubble と updateBubble は target（kind に row または bubble と id）と、任意で side（top、right、bottom、left）と ratio（0 以上 1 以下）および fill と textColor（#rgb または #rrggbb。null でキーを外す）、bold（true。null または false でキーを外す）、fontSize（\"sm\" または \"lg\"。\"md\" または null でキーを外す）を受け付け、値が不正または吹き出し同士の取付で循環になるときは呼び出し全体を拒否し文書は変えません。deleteBubble は bubbleId で 1 件削除します。直接の子があるときも attached を省略してよく、その吹き出しと子孫をまとめて削除します（取り消しは1段）。attached に delete を渡しても同じです。attached に keep を渡したときは呼び出し全体を拒否します。成功時は差分テキストを返します。",
         MCP_AFTER_MULTI_TASK_CHANGE_EXPLAIN,
     ]
     .concat();

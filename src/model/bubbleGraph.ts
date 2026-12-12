@@ -1,4 +1,4 @@
-import type { BubbleAttach, ScheduleId, SpeechBubble, SpeechBubbleTarget } from "./types";
+import type { ScheduleId, SpeechBubble } from "./types";
 
 export function speechBubblesById(
   bubbles: readonly SpeechBubble[] | undefined,
@@ -101,29 +101,4 @@ export function findBubbleTargetCycles(
     }
   }
   return null;
-}
-
-export type BubbleKeepReattachParams = {
-  child: SpeechBubble;
-  deletedTarget: SpeechBubbleTarget;
-  deletedAttach: BubbleAttach;
-  childBoxLeft: number;
-  childBoxTop: number;
-  newAnchorPoint: { x: number; y: number };
-  scale: number;
-};
-
-export function targetAndAttachAfterDeleteKeep(
-  deleted: SpeechBubble,
-): { target: SpeechBubbleTarget; attach: BubbleAttach } {
-  if (deleted.target.kind === "row") {
-    return {
-      target: deleted.target,
-      attach: { side: "right", ratio: 0.5 },
-    };
-  }
-  return {
-    target: deleted.target,
-    attach: { side: deleted.attach.side, ratio: deleted.attach.ratio },
-  };
 }
