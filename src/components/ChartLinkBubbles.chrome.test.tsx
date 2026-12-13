@@ -894,7 +894,7 @@ describe("ChartLinkBubbles chrome", () => {
     await waitFor(() => {
       expect(
         document.querySelectorAll(".sidebar-bubble-retarget-candidate"),
-      ).toHaveLength(22);
+      ).toHaveLength(27);
     });
     const arcCandidate = document.querySelector(
       '.sidebar-bubble-retarget-candidate[data-retarget-link-kind="connection"][data-retarget-ratio="0.5"]',
@@ -967,7 +967,7 @@ describe("ChartLinkBubbles chrome", () => {
     expect(preview.getAttribute("y1")).toBe("4");
     expect(
       document.querySelectorAll(".sidebar-bubble-retarget-candidate"),
-    ).toHaveLength(22);
+    ).toHaveLength(27);
     const arcCandidate = document.querySelector(
       '.sidebar-bubble-retarget-candidate[data-retarget-link-kind="connection"][data-retarget-ratio="0.5"]',
     ) as HTMLElement;
@@ -1116,7 +1116,7 @@ describe("ChartLinkBubbles chrome", () => {
     await waitFor(() => {
       expect(
         document.querySelectorAll(".sidebar-bubble-retarget-candidate"),
-      ).toHaveLength(22);
+      ).toHaveLength(27);
     });
     const preview = document.querySelector(
       ".sidebar-bubble-tail-preview",
@@ -1315,5 +1315,73 @@ describe("ChartLinkBubbles chrome", () => {
     expect(pred?.target.id).toBe(CHART_LINK_TASK_A);
     expect(pred?.attach.side).toBe("right");
     expect(pred?.attach.ratio).toBe(0.5);
+  }, 15000);
+
+  it("chartConnectionRetarget_dropOnRowEastMidpointCommitsRow", async () => {
+    const path = "/tmp/chart-link-bubbles/retarget-row-commit-conn.json";
+    await mountApp(
+      { path, contents: scheduleJsonFilteredConnectionBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartLinkBubblesVisible();
+    const bubble = document.querySelector(
+      `[data-bubble-id="${CONN_BUBBLE}"]`,
+    ) as HTMLElement;
+    fireEvent.pointerDown(bubble, { button: 0, pointerId: 100 });
+    const handle = await waitFor(() => {
+      const el = document.querySelector(
+        ".chart-link-bubbles-overlay .sidebar-bubble-retarget-handle",
+      ) as HTMLElement;
+      expect(el).not.toBeNull();
+      return el;
+    });
+    const handleRect = handle.getBoundingClientRect();
+    fireEvent.pointerDown(handle, {
+      button: 0,
+      pointerId: 101,
+      clientX: handleRect.left + handleRect.width / 2,
+      clientY: handleRect.top + handleRect.height / 2,
+    });
+    fireEvent.pointerMove(document, {
+      pointerId: 101,
+      clientX: handleRect.left + 40,
+      clientY: handleRect.top,
+      buttons: 1,
+    });
+    await waitFor(() => {
+      expect(document.querySelectorAll("[data-retarget-row-id]").length).toBeGreaterThan(0);
+    });
+    const row = document.querySelector(
+      `[data-retarget-row-id="${CHART_LINK_TASK_A}"]`,
+    ) as HTMLElement;
+    const overlay = document.querySelector(
+      ".chart-link-bubbles-overlay",
+    ) as HTMLElement;
+    const overlayRect = overlay.getBoundingClientRect();
+    const left = Number.parseFloat(row.style.left);
+    const top = Number.parseFloat(row.style.top);
+    const aimX = overlayRect.left + left + 4;
+    const aimY = overlayRect.top + top + 4;
+    fireEvent.pointerMove(document, {
+      pointerId: 101,
+      clientX: aimX,
+      clientY: aimY,
+      buttons: 1,
+    });
+    fireEvent.pointerUp(document, {
+      clientX: aimX,
+      clientY: aimY,
+      buttons: 0,
+      pointerId: 101,
+    });
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const conn = doc.bubbles?.find((item) => item.id === CONN_BUBBLE);
+    expect(conn?.target.kind).toBe("row");
+    expect(conn?.target.id).toBe(CHART_LINK_TASK_A);
+    expect(conn?.attach.side).toBe("right");
+    expect(conn?.attach.ratio).toBe(0.5);
   }, 15000);
 });

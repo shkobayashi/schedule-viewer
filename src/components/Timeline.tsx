@@ -914,7 +914,6 @@ export function Timeline({
             onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
             onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
             rowRetargetCandidates={rowRetargetCandidates}
-            rowRetargetCandidateYOffset={milestoneBandHeight}
           />
         </div>
       ) : null}

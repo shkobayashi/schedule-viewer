@@ -49,7 +49,6 @@ type ChartMilestoneBubblesProps = {
   ) => void;
   onSpeechBubbleDraggingChange?: (dragging: boolean) => void;
   rowRetargetCandidates?: readonly RowRetargetCandidate[];
-  rowRetargetCandidateYOffset?: number;
 };
 
 export function ChartMilestoneBubbles({
@@ -76,7 +75,6 @@ export function ChartMilestoneBubbles({
   onCommitSpeechBubbleRetarget,
   onSpeechBubbleDraggingChange,
   rowRetargetCandidates = [],
-  rowRetargetCandidateYOffset = 0,
 }: ChartMilestoneBubblesProps) {
   const heightByIdRef = useRef(new Map<ScheduleId, number>());
   const overlayRef = useRef<HTMLDivElement | null>(null);
@@ -179,7 +177,6 @@ export function ChartMilestoneBubbles({
           allChartPaints={chartRetargetContext.allChartPaints}
           staticCandidates={chartRetargetContext.bandStaticCandidates}
           rowRetargetCandidates={rowRetargetCandidates}
-          rowCandidateYOffset={rowRetargetCandidateYOffset}
           bubbles={bubbles}
           selectedBubbleId={selectedBubbleId}
           collapsedBubbleIds={collapsedBubbleIds}

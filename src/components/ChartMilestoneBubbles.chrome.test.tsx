@@ -148,7 +148,13 @@ function renderMilestoneChart(
     collapsedBubbleIds?: Set<string>;
     bandHeight?: number;
     selected?: boolean;
-    rowRetargetCandidateYOffset?: number;
+    onCommitSpeechBubbleRetarget?: (
+      bubbleId: string,
+      target: SpeechBubble["target"],
+      attach: SpeechBubble["attach"],
+      dx: number,
+      dy: number,
+    ) => void;
   } = {},
 ) {
   const mstones = options.milestones ?? milestones;
@@ -226,9 +232,8 @@ function renderMilestoneChart(
       chartRetargetContext={chartRetargetContext}
       canEditDocument={options.selected === true}
       speechBubbleEditingId={null}
-      onCommitSpeechBubbleRetarget={() => undefined}
+      onCommitSpeechBubbleRetarget={options.onCommitSpeechBubbleRetarget ?? (() => undefined)}
       rowRetargetCandidates={rowRetargetCandidates}
-      rowRetargetCandidateYOffset={options.rowRetargetCandidateYOffset ?? 0}
     />,
   ).container;
 }
@@ -531,23 +536,30 @@ describe("ChartMilestoneBubbles chrome", () => {
   it("chartMilestoneRetarget_rowCandidateAddsBodyOffset", () => {
     const bandOverlayRect = new DOMRect(0, 100, 800, 48);
     const bodyOverlayRect = new DOMRect(0, 180, 800, 400);
-    const withoutOffset = renderMilestoneChart([msBubble()], {
+    const onCommit = vi.fn();
+    const container = renderMilestoneChart([msBubble()], {
       selected: true,
-      rowRetargetCandidateYOffset: 0,
+      onCommitSpeechBubbleRetarget: onCommit,
     });
-    const bandWithout = withoutOffset.querySelector(
+    const bandOverlay = container.querySelector(
       ".chart-milestone-bubbles-overlay",
     ) as HTMLElement;
-  vi.spyOn(bandWithout, "getBoundingClientRect").mockReturnValue(bandOverlayRect);
-    const bubbleWithout = withoutOffset.querySelector(
+    vi.spyOn(bandOverlay, "getBoundingClientRect").mockReturnValue(
+      bandOverlayRect,
+    );
+    const bodyStub = document.createElement("div");
+    bodyStub.className = "chart-bar-bubbles-overlay";
+    document.body.appendChild(bodyStub);
+    vi.spyOn(bodyStub, "getBoundingClientRect").mockReturnValue(bodyOverlayRect);
+    const bubble = container.querySelector(
       `[data-bubble-id="${BUBBLE}"]`,
     ) as HTMLElement;
-    fireEvent.pointerDown(bubbleWithout, { button: 0, pointerId: 11 });
-    const handleWithout = withoutOffset.querySelector(
+    fireEvent.pointerDown(bubble, { button: 0, pointerId: 11 });
+    const handle = container.querySelector(
       ".sidebar-bubble-retarget-handle",
     ) as HTMLElement;
-    const handleRect = handleWithout.getBoundingClientRect();
-    fireEvent.pointerDown(handleWithout, {
+    const handleRect = handle.getBoundingClientRect();
+    fireEvent.pointerDown(handle, {
       button: 0,
       pointerId: 12,
       clientX: handleRect.left + handleRect.width / 2,
@@ -559,51 +571,37 @@ describe("ChartMilestoneBubbles chrome", () => {
       clientY: handleRect.top,
       buttons: 1,
     });
-    const rowWithout = withoutOffset.querySelector(
+    const row = container.querySelector(
       `[data-retarget-row-id="${CHART_MS_TASK}"]`,
     ) as HTMLElement;
-    const topWithout = Number.parseFloat(rowWithout.style.top);
-    cleanup();
-    const withOffset = renderMilestoneChart([msBubble()], {
-      selected: true,
-      rowRetargetCandidateYOffset: 80,
-    });
-    const bandWith = withOffset.querySelector(
-      ".chart-milestone-bubbles-overlay",
-    ) as HTMLElement;
-    vi.spyOn(bandWith, "getBoundingClientRect").mockReturnValue(bandOverlayRect);
-    const bodyStub = document.createElement("div");
-    bodyStub.className = "chart-bar-bubbles-overlay";
-    document.body.appendChild(bodyStub);
-    vi.spyOn(bodyStub, "getBoundingClientRect").mockReturnValue(bodyOverlayRect);
-    const bubbleWith = withOffset.querySelector(
-      `[data-bubble-id="${BUBBLE}"]`,
-    ) as HTMLElement;
-    fireEvent.pointerDown(bubbleWith, { button: 0, pointerId: 21 });
-    const handleWith = withOffset.querySelector(
-      ".sidebar-bubble-retarget-handle",
-    ) as HTMLElement;
-    const handleWithRect = handleWith.getBoundingClientRect();
-    fireEvent.pointerDown(handleWith, {
-      button: 0,
-      pointerId: 22,
-      clientX: handleWithRect.left + handleWithRect.width / 2,
-      clientY: handleWithRect.top + handleWithRect.height / 2,
-    });
+    expect(Number.parseFloat(row.style.top)).toBe(152);
+    expect(Number.parseFloat(row.style.width)).toBe(8);
+    expect(Number.parseFloat(row.style.height)).toBe(8);
+    const left = Number.parseFloat(row.style.left);
+    const top = Number.parseFloat(row.style.top);
+    const aimX = bandOverlayRect.left + left + 4;
+    const aimY = bandOverlayRect.top + top + 4;
     fireEvent.pointerMove(document, {
-      pointerId: 22,
-      clientX: handleWithRect.left + 20,
-      clientY: handleWithRect.top,
+      pointerId: 12,
+      clientX: aimX,
+      clientY: aimY,
       buttons: 1,
     });
-    const rowWith = withOffset.querySelector(
-      `[data-retarget-row-id="${CHART_MS_TASK}"]`,
-    ) as HTMLElement;
-    // measured: band rect top 100, body rect top 180, offset 80
-    expect(topWithout).toBe(72);
-    expect(Number.parseFloat(rowWith.style.top)).toBe(152);
-    expect(Number.parseFloat(rowWith.style.width)).toBe(8);
-    expect(Number.parseFloat(rowWith.style.height)).toBe(8);
+    fireEvent.pointerUp(document, {
+      clientX: aimX,
+      clientY: aimY,
+      buttons: 0,
+      pointerId: 12,
+    });
+    expect(onCommit).toHaveBeenCalledTimes(1);
+    const [, target, attach] = onCommit.mock.calls[0] as [
+      string,
+      SpeechBubble["target"],
+      SpeechBubble["attach"],
+    ];
+    expect(target.kind).toBe("row");
+    expect(attach.side).toBe("right");
+    expect(attach.ratio).toBe(0.5);
     bodyStub.remove();
   });
 

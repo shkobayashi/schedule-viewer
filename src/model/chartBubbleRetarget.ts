@@ -587,6 +587,7 @@ export function chartRetargetCommitFromCandidate(
 export function chartRetargetAnchorPointForCandidate(
   candidate: ChartBubbleRetargetCandidate,
   paints: ReadonlyMap<ScheduleId, SidebarBubblePaintLayout>,
+  rowCandidateYOffset = 0,
 ): { x: number; y: number } | null {
   if (candidate.kind === "bubble") {
     const layout = paints.get(candidate.bubbleId);
@@ -597,7 +598,7 @@ export function chartRetargetAnchorPointForCandidate(
     });
   }
   if (candidate.kind === "row") {
-    return { x: candidate.x, y: candidate.y };
+    return { x: candidate.x, y: candidate.y + rowCandidateYOffset };
   }
   return { x: candidate.x, y: candidate.y };
 }
@@ -648,7 +649,7 @@ export function chartRowRetargetCandidatesForDraggingBubble(
     draggingBubble,
     speechBubblesById(bubbles),
   );
-  if (root == null || root.kind === "connection") return [];
+  if (root == null) return [];
   return candidates;
 }
 
