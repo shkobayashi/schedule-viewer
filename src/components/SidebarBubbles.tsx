@@ -102,6 +102,7 @@ type SidebarBubblesProps = {
   bubblesHidden?: boolean;
   linkMode?: boolean;
   chartBarRetargetCandidates?: readonly ChartBarRetargetCandidate[];
+  rowRetargetCandidates: ReturnType<typeof visibleRowRetargetCandidates>;
   onSidebarChartBarRetargetChange?: (state: {
     active: boolean;
     highlight: ChartBarRetargetCandidate | null;
@@ -175,6 +176,7 @@ export function SidebarBubbles({
   bubblesHidden = false,
   linkMode = false,
   chartBarRetargetCandidates = [],
+  rowRetargetCandidates,
   onSidebarChartBarRetargetChange,
 }: SidebarBubblesProps) {
   const [editingBubbleId, setEditingBubbleId] = useState<ScheduleId | null>(
@@ -301,28 +303,6 @@ export function SidebarBubbles({
     () => [...paintLayoutMap.values()],
     [paintLayoutMap],
   );
-
-  const rowRetargetCandidates = useMemo(() => {
-    return visibleRowRetargetCandidates({
-      rows,
-      scrollY,
-      viewportHeight,
-      rowHeight,
-      hiddenIndexes: sticky.hiddenIndexes,
-      stickyDraws: sticky.draws,
-      sidebarWidth,
-      scale: uiScale,
-    });
-  }, [
-    rowHeight,
-    rows,
-    scrollY,
-    sidebarWidth,
-    sticky.draws,
-    sticky.hiddenIndexes,
-    uiScale,
-    viewportHeight,
-  ]);
 
   const pointerPositionInOverlay = useCallback(
     (clientX: number, clientY: number) => {
