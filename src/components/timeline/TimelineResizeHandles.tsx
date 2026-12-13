@@ -2,7 +2,10 @@ import { useCallback, useRef } from "react";
 import { Group, Rect } from "react-konva";
 import type Konva from "konva";
 import type { DragBarGeometry } from "../../model/dragDates";
-import { resizeExclusiveInside } from "../../model/chartHitTest";
+import {
+  resizeExclusiveInside,
+  taskBarResizeEdgeAt,
+} from "../../model/chartHitTest";
 import type { ChartPalette } from "../../model/palette";
 import type { Task } from "../../model/types";
 import { taskBarRectInBody } from "../../model/taskBarLayout";
@@ -26,6 +29,7 @@ export function TimelineResizeHandles({
   onDragGeometry,
   registerDragCancel,
   chart,
+  onTaskContextMenu,
 }: {
   task: Task;
   y: number;
@@ -38,6 +42,7 @@ export function TimelineResizeHandles({
   onDragGeometry: (geometry: DragBarGeometry | null) => void;
   registerDragCancel: (cancel: (() => void) | null) => void;
   chart: ChartPalette;
+  onTaskContextMenu?: (clientX: number, clientY: number) => void;
 }) {
   const barRect = taskBarRectInBody({
     task,
@@ -100,6 +105,11 @@ export function TimelineResizeHandles({
       onContextMenu={(e) => {
         e.cancelBubble = true;
         e.evt.preventDefault();
+        if (onTaskContextMenu == null) return;
+        const pos = groupRef.current?.getRelativePointerPosition();
+        if (pos == null) return;
+        if (taskBarResizeEdgeAt(pos.x, w) === "start") return;
+        onTaskContextMenu(e.evt.clientX, e.evt.clientY);
       }}
     >
       <Rect ref={bgRef} width={w} height={barHeight} visible={false} />

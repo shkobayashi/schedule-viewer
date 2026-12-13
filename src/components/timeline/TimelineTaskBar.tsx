@@ -430,7 +430,6 @@ export function TimelineTaskBar({
       onContextMenu={(e) => {
         e.cancelBubble = true;
         e.evt.preventDefault();
-        if (resizeEdgeAtPointer() != null) return;
         if (linkMode) return;
         onContextMenu(e.evt.clientX, e.evt.clientY);
       }}

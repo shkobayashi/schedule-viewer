@@ -145,6 +145,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `settings-diff.spec.ts` | scrolls only the list under the diff heading | TC-FILE-07q |
 | `settings-diff.spec.ts` | scrolls to the parent row and marks it when a deleted task row is pressed | TC-FILE-07w |
 | `settings-diff.spec.ts` | shows no difference after save and turns the empty column into a body when edited | TC-FILE-07c, TC-FILE-07m |
+| `chart-bar-bubble-menu.spec.ts` | adds a bar bubble from the task bar context menu at the right edge | EDIT-24 |
+| 同上 | adds a bar bubble from the task bar context menu at the top edge | EDIT-24 |
 | `sidebar-bubble-diff-strip.spec.ts` | shows the diff strip handle after adding a bubble to a saved file | FILE-07, EDIT-24 |
 | `sidebar-bubble-visible-after-add.spec.ts` | long schedule bubble is visible and hit-testable after context-menu add | EDIT-24 |
 | 同上 | smoke schedule add then keyboard edit commits multiline text | EDIT-24 |

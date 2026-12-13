@@ -98,6 +98,112 @@ export async function readBarCenterForTask(
   return readBarCenterForTaskRow(page, taskName, taskId);
 }
 
+export async function readBarBoxForTask(
+  page: Page,
+  taskName: string,
+): Promise<{
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+  centerX: number;
+  centerY: number;
+}> {
+  await selectTaskByName(page, taskName);
+  const row = page.locator(".sidebar-row.task", { hasText: taskName }).first();
+  const taskId = await row.getAttribute("data-task-id");
+  const box = await page.evaluate(
+    ({ name, id, collector }) => {
+      const rowEl = id
+        ? document.querySelector(`[data-task-id="${id}"]`)
+        : [...document.querySelectorAll(".sidebar-row.task")].find((el) =>
+            el.textContent?.includes(name),
+          );
+      if (!rowEl) return null;
+      const rowRect = rowEl.getBoundingClientRect();
+      const targetY = rowRect.top + rowRect.height / 2;
+      const stages = eval(collector) as Array<{
+        container?: () => HTMLElement | null;
+        find: (selector: string) => Array<{
+          width?: () => number;
+          height?: () => number;
+          getAbsoluteTransform?: () => {
+            point: (pt: { x: number; y: number }) => { x: number; y: number };
+          };
+        }>;
+      }>;
+      for (const stage of stages) {
+        const container = stage.container?.();
+        if (!(container instanceof HTMLElement)) continue;
+        if (!container.closest(".timeline-body")) continue;
+        const stageRect = container.getBoundingClientRect();
+        let best: {
+          dist: number;
+          width: number;
+          left: number;
+          top: number;
+          right: number;
+          bottom: number;
+          centerX: number;
+          centerY: number;
+        } | null = null;
+        for (const rect of stage.find("Rect")) {
+          const w = rect.width?.() ?? 0;
+          const h = rect.height?.() ?? 0;
+          if (w < 12 || h < 4 || h > 28) continue;
+          const transform = rect.getAbsoluteTransform?.();
+          const mid = transform?.point({ x: w / 2, y: h / 2 }) ?? {
+            x: w / 2,
+            y: h / 2,
+          };
+          const clientY = stageRect.top + mid.y;
+          const dist = Math.abs(clientY - targetY);
+          if (dist > 14) continue;
+          const topLeft = transform?.point({ x: 0, y: 0 }) ?? { x: 0, y: 0 };
+          const bottomRight = transform?.point({ x: w, y: h }) ?? { x: w, y: h };
+          const left = stageRect.left + Math.min(topLeft.x, bottomRight.x);
+          const right = stageRect.left + Math.max(topLeft.x, bottomRight.x);
+          const top = stageRect.top + Math.min(topLeft.y, bottomRight.y);
+          const bottom = stageRect.top + Math.max(topLeft.y, bottomRight.y);
+          const candidate = {
+            dist,
+            width: w,
+            left,
+            top,
+            right,
+            bottom,
+            centerX: stageRect.left + mid.x,
+            centerY: clientY,
+          };
+          if (
+            !best ||
+            candidate.width > best.width ||
+            (candidate.width === best.width && candidate.dist < best.dist)
+          ) {
+            best = candidate;
+          }
+        }
+        if (best) {
+          return {
+            left: best.left,
+            top: best.top,
+            right: best.right,
+            bottom: best.bottom,
+            centerX: best.centerX,
+            centerY: best.centerY,
+          };
+        }
+      }
+      return null;
+    },
+    { name: taskName, id: taskId, collector: collectKonvaStagesSource },
+  );
+  if (box == null) {
+    throw new Error(`Konva bar not found for ${taskName}`);
+  }
+  return box;
+}
+
 export async function readMidDragDateTexts(page: Page): Promise<string[]> {
   return page.evaluate((collector) => {
     const stages = eval(collector) as Array<{
