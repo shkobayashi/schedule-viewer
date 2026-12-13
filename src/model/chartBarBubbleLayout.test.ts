@@ -69,6 +69,7 @@ function testEnv(scrollX: number, rows: VisibleRow[] = [taskRow(0)]) {
     stickyDraws: [],
     scale: 1,
     liveAnchors,
+    barXInViewportCoordinates: false,
     measuredHeightFor: () => 40,
   });
 }

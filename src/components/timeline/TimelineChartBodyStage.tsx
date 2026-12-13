@@ -549,6 +549,9 @@ export function TimelineChartBodyStage({
         onDragGeometry={onDragGeometry}
         registerDragCancel={registerDragCancel}
         chart={chart}
+        onTaskContextMenu={(clientX, clientY) =>
+          onTaskContextMenu(selectedRow.task.id, clientX, clientY)
+        }
       />
     ) : null}
     {dragPreviews?.map((preview) => (

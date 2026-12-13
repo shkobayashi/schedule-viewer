@@ -1027,6 +1027,7 @@ function menuHandlers(
     showLineage: noop,
     startConnectionLink: noop,
     createSpeechBubbleForRow: noop,
+    createSpeechBubbleForTaskContextMenu: noop,
     deleteSpeechBubble: noop,
     commitSpeechBubbleStyle: noop,
   };

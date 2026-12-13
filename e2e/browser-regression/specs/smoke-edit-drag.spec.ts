@@ -64,7 +64,7 @@ test("commits a drag that starts as a right click and undoes it once", async ({ 
   expect(restored.end).toBe("2026-04-08");
 });
 
-test("keeps 設計 selected when the handle or its inside edge is right-clicked", async ({
+test("opens the bar menu and keeps 設計 selected when the left edge is right-clicked", async ({
   page,
 }) => {
   requireKonva();
@@ -73,7 +73,10 @@ test("keeps 設計 selected when the handle or its inside edge is right-clicked"
   if (!bar) throw new Error("bar missing");
   const handleX = bar.x - bar.width / 2 + 2;
   await page.mouse.click(handleX, bar.y, { button: "right" });
-  await expect(page.locator(".context-menu")).toHaveCount(0);
+  await expect(page.locator(".context-menu")).toHaveCount(1);
+  await expect(
+    page.locator(".context-menu [role='menuitem']", { hasText: "吹き出しを追加" }),
+  ).toHaveCount(1);
   await expect(page.locator(".sidebar-row.task.selected", { hasText: "設計" })).toBeVisible();
 });
 

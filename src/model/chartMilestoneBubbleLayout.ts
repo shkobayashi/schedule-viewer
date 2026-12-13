@@ -79,6 +79,7 @@ export function layoutChartMilestoneBubblePaint(params: {
     diamond,
     params.bubble.attach,
     params.env.scrollX,
+    false,
   );
   const box = bubbleBoxInViewport({
     anchorPoint,
