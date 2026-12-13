@@ -2365,6 +2365,37 @@ export function useSchedule(
     [applyPartialFilterViewState, commitDocument],
   );
 
+  const createSpeechBubbleForBar = useCallback(
+    (taskId: ScheduleId, attach: SpeechBubble["attach"]) => {
+      let createdId: ScheduleId | null = null;
+      commitDocument((doc) => {
+        const taken = collectScheduleIds(
+          doc.categories,
+          doc.milestoneGroups,
+          doc.milestones,
+        );
+        for (const existing of doc.bubbles ?? []) taken.add(existing.id);
+        const bubble: SpeechBubble = {
+          id: uniqueScheduleId(taken),
+          target: { kind: "bar", id: taskId },
+          attach,
+          dx: SPEECH_BUBBLE_DEFAULT_DX,
+          dy: SPEECH_BUBBLE_DEFAULT_DY,
+          width: SPEECH_BUBBLE_DEFAULT_WIDTH,
+          text: SPEECH_BUBBLE_DEFAULT_TEXT,
+        };
+        createdId = bubble.id;
+        const list = speechBubblesOrEmpty(doc.bubbles);
+        return { ...doc, bubbles: [...list, bubble] };
+      });
+      if (createdId != null) {
+        applyPartialFilterViewState({ bubblesHidden: false });
+        setSpeechBubbleAutoEditId(createdId);
+      }
+    },
+    [applyPartialFilterViewState, commitDocument],
+  );
+
   const commitSpeechBubbleText = useCallback(
     (bubbleId: ScheduleId, text: string) => {
       commitDocument((doc) => {
@@ -2800,6 +2831,7 @@ export function useSchedule(
     setSelectedBubbleId,
     skipBubbleAutoSelectIdsRef,
     createSpeechBubbleForRow,
+    createSpeechBubbleForBar,
     speechBubbleAutoEditId,
     clearSpeechBubbleAutoEdit,
     speechBubbleRequestEditId,

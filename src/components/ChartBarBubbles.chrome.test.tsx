@@ -214,14 +214,14 @@ function barBubble(overrides: Partial<SpeechBubble> = {}): SpeechBubble {
   };
 }
 
-function liveAnchors(rows: VisibleRow[], pxPerDay = 22) {
+function liveAnchors(rows: VisibleRow[], scrollX = 0, pxPerDay = 22) {
   const dateToX = (d: Date) => {
     const day = Math.floor(
       (Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) -
         Date.UTC(2026, 3, 1)) /
         86_400_000,
     );
-    return day * pxPerDay;
+    return day * pxPerDay - scrollX;
   };
   return buildTimelineTaskAnchors({
     visibleRows: rows,
@@ -245,11 +245,12 @@ function renderChart(
   } = {},
 ) {
   const rows = options.rows ?? [makeTaskRow(TASK_A, 0)];
-  const anchors = liveAnchors(rows);
+  const scrollX = options.scrollX ?? 0;
+  const anchors = liveAnchors(rows, scrollX);
   const chartRetargetContext = buildChartBubbleRetargetContext({
     bubbles,
     rows,
-    scrollX: options.scrollX ?? 0,
+      scrollX,
     scrollY: 0,
     viewportWidth: 800,
     viewportHeight: 400,

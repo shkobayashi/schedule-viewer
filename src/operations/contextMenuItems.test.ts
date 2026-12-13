@@ -74,6 +74,7 @@ function handlers(): ContextMenuItemHandlers {
     showLineage: vi.fn(),
     startConnectionLink: vi.fn(),
     createSpeechBubbleForRow: vi.fn(),
+    createSpeechBubbleForTaskContextMenu: vi.fn(),
     deleteSpeechBubble: vi.fn(),
     commitSpeechBubbleStyle: vi.fn(),
   };

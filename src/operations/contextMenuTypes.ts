@@ -46,7 +46,18 @@ export type ContextMenuTarget =
   | { kind: "milestoneGroup"; groupId: ScheduleId }
   | { kind: "speechBubble"; bubbleId: ScheduleId };
 
-export type ContextMenuState = ContextMenuTarget & { x: number; y: number };
+export type ContextMenuTaskSurface = "chart" | "sidebar";
+
+export type ContextMenuState =
+  | (Extract<ContextMenuTarget, { kind: "task" }> & {
+      x: number;
+      y: number;
+      surface: ContextMenuTaskSurface;
+    })
+  | (Exclude<ContextMenuTarget, { kind: "task" }> & {
+      x: number;
+      y: number;
+    });
 
 export function contextMenuTarget(state: ContextMenuState): ContextMenuTarget {
   switch (state.kind) {
