@@ -456,6 +456,54 @@ describe("SidebarBubbles chrome", () => {
     expect(marker.textContent).toBe("+");
   });
 
+  it("speechBubbleChrome_collapsedMarkerContextMenuSelectsAndOpensMenu", () => {
+    const onSelectedBubbleIdChange = vi.fn();
+    const onBubbleContextMenu = vi.fn();
+    const rowRetargetCandidates = visibleRowRetargetCandidates({
+      rows,
+      scrollY: 0,
+      viewportHeight: 200,
+      rowHeight: 24,
+      hiddenIndexes: [],
+      stickyDraws: [],
+      sidebarWidth: 200,
+      scale: 1,
+    });
+    render(
+      <SidebarBubbles
+        bubbles={[styledBubble]}
+        rows={rows}
+        scrollY={0}
+        viewportHeight={200}
+        rowHeight={24}
+        sticky={{ hiddenIndexes: [], draws: [], clipTop: 0 }}
+        sidebarWidth={200}
+        uiScale={1}
+        rowRetargetCandidates={rowRetargetCandidates}
+        canEditDocument
+        onCommitBubbleText={() => undefined}
+        onCommitBubbleMove={() => undefined}
+        onCommitBubbleRetarget={() => undefined}
+        onCommitBubbleWidth={() => undefined}
+        onDeleteBubble={() => undefined}
+        onBubbleContextMenu={onBubbleContextMenu}
+        selectedBubbleId={null}
+        onSelectedBubbleIdChange={onSelectedBubbleIdChange}
+        onWheel={vi.fn()}
+        collapsedBubbleIds={new Set([BUBBLE_A])}
+        onToggleSpeechBubbleCollapsed={() => undefined}
+      />,
+    );
+    const marker = document.querySelector(
+      ".sidebar-bubble-collapsed-marker",
+    ) as HTMLElement;
+    fireEvent.contextMenu(marker, { clientX: 40, clientY: 50 });
+    expect(onSelectedBubbleIdChange).toHaveBeenCalledTimes(1);
+    expect(onSelectedBubbleIdChange).toHaveBeenCalledWith(BUBBLE_A);
+    expect(onBubbleContextMenu).toHaveBeenCalledTimes(1);
+    expect(onBubbleContextMenu).toHaveBeenCalledWith(BUBBLE_A, 40, 50);
+  });
+
   it("speechBubbleChrome_appliesBoldAndFontSize", () => {
     const boldLarge: SpeechBubble = {
       ...styledBubble,
