@@ -972,8 +972,9 @@ describe("Sidebar speech bubbles", () => {
       expect(screen.getByText("説明を表示しています")).toBeInTheDocument(),
     );
     fireEvent.click(screen.getByRole("button", { name: "メニュー" }));
-    const item = screen.getByRole("menuitem", { name: "吹き出しを表示" });
+    const item = screen.getByRole("menuitemcheckbox", { name: "吹き出しを表示" });
     expect(item).toHaveAttribute("aria-checked", "true");
+    expect(item.textContent).toContain("✓");
     fireEvent.click(item);
     await waitFor(() => {
       expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(0);
@@ -985,8 +986,11 @@ describe("Sidebar speech bubbles", () => {
     expect(hidden.bubbles).toHaveLength(1);
     expect(hidden.bubbles?.[0]?.text).toBe("既存の吹き出し");
     fireEvent.click(screen.getByRole("button", { name: "メニュー" }));
-    const again = screen.getByRole("menuitem", { name: "吹き出しを表示" });
+    const again = screen.getByRole("menuitemcheckbox", {
+      name: "吹き出しを表示",
+    });
     expect(again).toHaveAttribute("aria-checked", "false");
+    expect(again.textContent).not.toContain("✓");
     fireEvent.click(again);
     await waitFor(() => {
       expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(1);

@@ -471,11 +471,16 @@ export function AppMenu({
               <hr />
               <button
                 type="button"
-                role="menuitem"
+                role="menuitemcheckbox"
                 aria-checked={!bubblesHidden}
                 onClick={() => run(onToggleSpeechBubblesHidden)}
               >
-                <span>{row.label}</span>
+                <span className="context-menu-label">
+                  <span className="context-menu-check" aria-hidden="true">
+                    {!bubblesHidden ? "✓" : ""}
+                  </span>
+                  <span>{row.label}</span>
+                </span>
               </button>
             </div>
           ))
