@@ -292,6 +292,20 @@ function renderBubbleShell(params: {
       >
         {bubble.text}
       </div>
+      <button
+        type="button"
+        className="sidebar-bubble-toggle"
+        tabIndex={-1}
+        aria-expanded={true}
+        aria-label="吹き出しを畳む"
+        onPointerDown={(event) => event.stopPropagation()}
+        onClick={(event) => {
+          event.stopPropagation();
+          params.onToggleSpeechBubbleCollapsed?.(bubble.id);
+        }}
+      >
+        {"\u2212"}
+      </button>
     </div>
   );
 }
