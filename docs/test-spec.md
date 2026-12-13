@@ -165,7 +165,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `smoke-edit-drag.spec.ts` | drags one bar across a non-working day without showing 休 | VIEW-09 |
 | `smoke-edit-drag.spec.ts` | extends the selection with shift and arrow keys | EDIT-10 |
 | `smoke-edit-drag.spec.ts` | keeps the empty group 後半 when delete is cancelled | EDIT-12 |
-| `smoke-edit-drag.spec.ts` | keeps 設計 selected when the handle or its inside edge is right-clicked | EDIT-02 |
+| `smoke-edit-drag.spec.ts` | opens the bar menu and keeps 設計 selected when the left edge is right-clicked | EDIT-02 |
 | `smoke-edit-drag.spec.ts` | keeps 調査 when delete is cancelled | EDIT-10 |
 | `smoke-edit-drag.spec.ts` | selects by click, shift range, and ctrl or meta toggle | EDIT-10 |
 | `smoke-edit-drag.spec.ts` | shows month day chips mid drag without overlapping the bar (EDIT-02b) | TC-EDIT-02b |
