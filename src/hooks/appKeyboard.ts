@@ -357,7 +357,10 @@ export function decideAppKey(input: {
     };
   }
   if (
-    matchSpeechBubbleCollapseShortcut(event, speechBubbleNavCtx) &&
+    matchSpeechBubbleCollapseShortcut(event, {
+      ...speechBubbleNavCtx,
+      selectedBubbleId: input.selectedBubbleId,
+    }) &&
     (input.selectedBubbleId != null || hoveredBubbleId != null)
   ) {
     return {

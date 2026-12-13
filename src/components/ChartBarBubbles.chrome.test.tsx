@@ -27,6 +27,7 @@ import {
   expandSidebarUntilTask,
   installMatchMedia,
   mountApp,
+  pressKey,
 } from "../test/appDomMount";
 import {
   CHART_BAR_BUBBLE,
@@ -545,6 +546,60 @@ describe("ChartBarBubbles chrome", () => {
       ["バー吹き出し", "子チャート"].sort(),
     );
   });
+
+  it("chartBarChrome_childExpandRestoresOffset", async () => {
+    const path = "/tmp/chart-bar-bubbles/child-expand-offset.json";
+    await mountApp({ path, contents: scheduleJsonBarBubbleChain() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartBarBubblesVisible();
+    await waitFor(() => expect(appChartBarBubbleElements()).toHaveLength(2));
+    expect(document.body.textContent).toContain("子チャート");
+    const childBefore = [...appChartBarBubbleElements()].find((el) =>
+      el.textContent?.includes("子チャート"),
+    ) as HTMLElement;
+    expect(Number.parseFloat(childBefore.style.left)).toBe(438);
+    expect(Number.parseFloat(childBefore.style.top)).toBe(40);
+    const before = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const beforeChild = before.bubbles?.find((item) => item.text === "子チャート");
+    expect(beforeChild?.dx).toBe(4);
+    expect(beforeChild?.dy).toBe(-10);
+    const parent = document.querySelector(
+      `[data-bubble-id="${BUBBLE}"][data-chart-bar-bubble]`,
+    ) as HTMLElement;
+    fireEvent.pointerDown(parent, { button: 0, pointerId: 40 });
+    fireEvent.pointerUp(parent, { button: 0, pointerId: 40 });
+    await waitFor(() =>
+      expect(parent.classList.contains("selected")).toBe(true),
+    );
+    pressKey(document.body, {
+      key: "ArrowLeft",
+      ctrlKey: true,
+      altKey: true,
+    });
+    await waitFor(() => {
+      expect(document.body.textContent).not.toContain("子チャート");
+      expect(appChartBarBubbleElements()).toHaveLength(1);
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: "吹き出しを展開" }),
+    );
+    const childRestored = await waitFor(() => {
+      const el = [...appChartBarBubbleElements()].find((node) =>
+        node.textContent?.includes("子チャート"),
+      ) as HTMLElement | undefined;
+      expect(el).toBeTruthy();
+      return el as HTMLElement;
+    });
+    await waitFor(() => expect(appChartBarBubbleElements()).toHaveLength(2));
+    expect(Number.parseFloat(childRestored.style.left)).toBe(438);
+    expect(Number.parseFloat(childRestored.style.top)).toBe(40);
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const afterChild = after.bubbles?.find((item) => item.text === "子チャート");
+    expect(afterChild?.dx).toBe(4);
+    expect(afterChild?.dy).toBe(-10);
+  }, 15000);
 
   it("chartBarChrome_hiddenWhenBubblesHidden", async () => {
     const container = renderChart([barBubble()], { bubblesHidden: true });
