@@ -10,6 +10,7 @@ import {
   type MutableRefObject,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { SpeechBubbleBox } from "./SpeechBubbleBox";
 import { EXPLANATION_OVERLAY_CAPTURE_ATTR } from "../model/captureMainForMcp";
 import {
   chartRetargetCommitFromCandidate,
@@ -995,49 +996,6 @@ export function SidebarBubbles({
         const displayBox = sidebarBubbleDisplayBox(layout, collapsed, uiScale);
         const editing = editingBubbleId === bubble.id;
         const selected = selectedBubbleId === bubble.id;
-        if (collapsed) {
-          return (
-            <button
-              key={bubble.id}
-              type="button"
-              data-bubble-id={bubble.id}
-              title={bubble.text}
-              tabIndex={-1}
-              className={`sidebar-bubble sidebar-bubble-toggle sidebar-bubble-collapsed-marker${
-                selected ? " selected" : ""
-              }`}
-              style={{
-                left: displayBox.left,
-                top: displayBox.top,
-                width: displayBox.width,
-                height: displayBox.height,
-                ...speechBubbleChromeStyle(bubble),
-              }}
-              aria-expanded={false}
-              aria-label="吹き出しを展開"
-              onPointerDown={stopToggleBubbleEvent}
-              onClick={(event) => {
-                stopToggleBubbleEvent(event);
-                collapseBubbleFromToggle(bubble.id);
-              }}
-              onDoubleClick={stopToggleBubbleEvent}
-              onPointerEnter={() => setHoveredBubbleId(bubble.id)}
-              onPointerLeave={() => {
-                setHoveredBubbleId((current) =>
-                  current === bubble.id ? null : current,
-                );
-              }}
-              onContextMenu={(event) => {
-                event.preventDefault();
-                event.stopPropagation();
-                selectBubble(bubble.id);
-                onBubbleContextMenu(bubble.id, event.clientX, event.clientY);
-              }}
-            >
-              +
-            </button>
-          );
-        }
         const chrome = speechBubbleChromeStyle(bubble);
         const textTypography = speechBubbleTextTypography(bubble, uiScale);
         const shellStyle = {
@@ -1051,38 +1009,60 @@ export function SidebarBubbles({
             ? { backgroundColor: chrome.backgroundColor }
             : undefined;
         return (
-          <div
+          <SpeechBubbleBox
             key={bubble.id}
-            data-bubble-id={bubble.id}
-            className={`sidebar-bubble${selected ? " selected" : ""}${
-              chrome.backgroundColor != null ? " sidebar-bubble--custom-fill" : ""
-            }`}
-            style={{
-              left: displayBox.left,
-              top: displayBox.top,
-              width: displayBox.width,
-              ...shellStyle,
+            bubbleId={bubble.id}
+            bubbleText={bubble.text}
+            collapsed={collapsed}
+            selected={selected}
+            boxLeft={displayBox.left}
+            boxTop={displayBox.top}
+            boxWidth={displayBox.width}
+            boxHeight={displayBox.height}
+            chromeStyle={chrome}
+            marker={null}
+            roundBoxOrigin={false}
+            collapsedHasSidebarBubbleClass={true}
+            emitAttachDataset={false}
+            shellTypography={shellStyle}
+            hasCustomFill={chrome.backgroundColor != null}
+            shellColor={chrome.color ?? undefined}
+            onToggleCollapsed={collapseBubbleFromToggle}
+            onSelect={selectBubble}
+            onBubbleContextMenu={onBubbleContextMenu}
+            showCollapseToggle={!editing}
+            collapsedMarkerProps={{
+              onPointerDown: stopToggleBubbleEvent,
+              onDoubleClick: stopToggleBubbleEvent,
+              onPointerEnter: () => setHoveredBubbleId(bubble.id),
+              onPointerLeave: () => {
+                setHoveredBubbleId((current) =>
+                  current === bubble.id ? null : current,
+                );
+              },
             }}
-            onPointerDown={(event) => event.stopPropagation()}
-            onClick={(event) => {
-              event.stopPropagation();
-              selectBubble(bubble.id);
-            }}
-            onDoubleClick={(event) => {
-              event.stopPropagation();
-              startEdit(bubble);
-            }}
-            onPointerEnter={() => setHoveredBubbleId(bubble.id)}
-            onPointerLeave={() => {
-              setHoveredBubbleId((current) =>
-                current === bubble.id ? null : current,
-              );
-            }}
-            onContextMenu={(event) => {
-              event.preventDefault();
-              event.stopPropagation();
-              selectBubble(bubble.id);
-              onBubbleContextMenu(bubble.id, event.clientX, event.clientY);
+            expandedShellProps={{
+              onPointerDown: (event) => event.stopPropagation(),
+              onClick: (event) => {
+                event.stopPropagation();
+                selectBubble(bubble.id);
+              },
+              onDoubleClick: (event) => {
+                event.stopPropagation();
+                startEdit(bubble);
+              },
+              onPointerEnter: () => setHoveredBubbleId(bubble.id),
+              onPointerLeave: () => {
+                setHoveredBubbleId((current) =>
+                  current === bubble.id ? null : current,
+                );
+              },
+              onContextMenu: (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                selectBubble(bubble.id);
+                onBubbleContextMenu(bubble.id, event.clientX, event.clientY);
+              },
             }}
           >
             {editing ? (
@@ -1117,22 +1097,6 @@ export function SidebarBubbles({
                 onPointerDown={(event) => beginMove(bubble, event)}
               />
             )}
-            {editing ? null : (
-              <button
-                type="button"
-                className="sidebar-bubble-toggle"
-                tabIndex={-1}
-                aria-expanded
-                aria-label="吹き出しを畳む"
-                onPointerDown={stopToggleBubbleEvent}
-                onClick={(event) => {
-                  stopToggleBubbleEvent(event);
-                  collapseBubbleFromToggle(bubble.id);
-                }}
-              >
-                {"\u2212"}
-              </button>
-            )}
             {canEditDocument ? (
               <div
                 className="sidebar-bubble-resize-handle"
@@ -1141,7 +1105,7 @@ export function SidebarBubbles({
                 onMouseDown={(event) => beginResizeFromMouse(bubble, event)}
               />
             ) : null}
-          </div>
+          </SpeechBubbleBox>
         );
       })}
       {retargetActive

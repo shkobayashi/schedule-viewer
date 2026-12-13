@@ -7,6 +7,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { ChartBubbleRetargetChrome } from "./ChartBubbleRetargetChrome";
+import { SpeechBubbleBox } from "./SpeechBubbleBox";
 import type { ChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
 import type { BubbleAttach } from "../model/types";
 import {
@@ -18,7 +19,6 @@ import {
   pointerDeltaToUnscaled,
   sidebarBubbleDisplayBox,
   type RowRetargetCandidate,
-  type SidebarBubblePaintLayout,
 } from "../model/bubbleLayout";
 import {
   speechBubbleChromeStyle,
@@ -314,25 +314,64 @@ export function ChartBarBubbles({
           );
         })}
       </svg>
-      {paintLayouts.map((layout) =>
-        renderBubbleShell({
-          layout,
-          collapsed: collapsedBubbleIds.has(layout.bubble.id),
-          selected: selectedBubbleId === layout.bubble.id,
-          uiScale,
-          onSelect: selectBubble,
-          onBubbleContextMenu,
-          onToggleSpeechBubbleCollapsed,
-          onBeginMove: beginMove,
-          remeasure: (id, height) => {
-            const prev = heightByIdRef.current.get(id);
-            if (prev === height) return;
-            heightByIdRef.current.set(id, height);
-            bumpMeasure((value) => value + 1);
-          },
-          linkMode,
-        }),
-      )}
+      {paintLayouts.map((layout) => {
+        const bubble = layout.bubble;
+        const collapsed = collapsedBubbleIds.has(bubble.id);
+        const displayBox = sidebarBubbleDisplayBox(layout, collapsed, uiScale);
+        const chrome = speechBubbleChromeStyle(bubble);
+        const textTypography = speechBubbleTextTypography(bubble, uiScale);
+        return (
+          <SpeechBubbleBox
+            key={bubble.id}
+            bubbleId={bubble.id}
+            bubbleText={bubble.text}
+            collapsed={collapsed}
+            selected={selectedBubbleId === bubble.id}
+            boxLeft={displayBox.left}
+            boxTop={displayBox.top}
+            boxWidth={displayBox.width}
+            boxHeight={displayBox.height}
+            chromeStyle={chrome}
+            marker="data-chart-bar-bubble"
+            roundBoxOrigin={false}
+            collapsedHasSidebarBubbleClass={false}
+            emitAttachDataset={true}
+            attachSide={bubble.attach.side}
+            attachRatio={bubble.attach.ratio}
+            linkMode={linkMode}
+            shellTypography={{
+              fontSize: textTypography.fontSize,
+              fontWeight: textTypography.fontWeight,
+              lineHeight: textTypography.lineHeight,
+            }}
+            hasCustomFill={chrome.backgroundColor != null}
+            shellColor={chrome.color ?? undefined}
+            onToggleCollapsed={(id) => onToggleSpeechBubbleCollapsed?.(id)}
+            onSelect={selectBubble}
+            onBubbleContextMenu={onBubbleContextMenu}
+          >
+            <div
+              className="sidebar-bubble-body"
+              ref={(node) => {
+                if (node == null) return;
+                const height = node.getBoundingClientRect().height;
+                const prev = heightByIdRef.current.get(bubble.id);
+                if (prev === height) return;
+                heightByIdRef.current.set(bubble.id, height);
+                bumpMeasure((value) => value + 1);
+              }}
+              onPointerDown={(event) => beginMove(bubble, event)}
+              style={
+                chrome.backgroundColor != null
+                  ? { backgroundColor: chrome.backgroundColor }
+                  : undefined
+              }
+            >
+              {bubble.text}
+            </div>
+          </SpeechBubbleBox>
+        );
+      })}
       {chartRetargetContext != null && onCommitSpeechBubbleRetarget != null ? (
         <ChartBubbleRetargetChrome
           overlayRef={overlayRef}
@@ -352,132 +391,6 @@ export function ChartBarBubbles({
           onDraggingChange={onSpeechBubbleDraggingChange}
         />
       ) : null}
-    </div>
-  );
-}
-
-function renderBubbleShell(params: {
-  layout: SidebarBubblePaintLayout;
-  collapsed: boolean;
-  selected: boolean;
-  uiScale: number;
-  onSelect: (id: ScheduleId) => void;
-  onBubbleContextMenu: (bubbleId: ScheduleId, x: number, y: number) => void;
-  onToggleSpeechBubbleCollapsed?: (bubbleId: ScheduleId) => void;
-  onBeginMove?: (
-    bubble: SpeechBubble,
-    event: ReactPointerEvent<HTMLElement>,
-  ) => void;
-  remeasure: (id: ScheduleId, height: number) => void;
-  linkMode: boolean;
-}) {
-  const { layout, collapsed, selected, uiScale } = params;
-  const bubble = layout.bubble;
-  const displayBox = sidebarBubbleDisplayBox(layout, collapsed, uiScale);
-  const chrome = speechBubbleChromeStyle(bubble);
-
-  if (collapsed) {
-    return (
-      <button
-        key={bubble.id}
-        type="button"
-        data-bubble-id={bubble.id}
-        data-chart-bar-bubble=""
-        data-attach-side={bubble.attach.side}
-        data-attach-ratio={String(bubble.attach.ratio)}
-        title={bubble.text}
-        tabIndex={-1}
-        className={`sidebar-bubble-toggle sidebar-bubble-collapsed-marker${
-          selected ? " selected" : ""
-        }`}
-        style={{
-          left: displayBox.left,
-          top: displayBox.top,
-          width: displayBox.width,
-          height: displayBox.height,
-          ...chrome,
-        }}
-        aria-expanded={false}
-        aria-label="吹き出しを展開"
-        onClick={(event) => {
-          event.stopPropagation();
-          params.onToggleSpeechBubbleCollapsed?.(bubble.id);
-        }}
-        onContextMenu={(event) => {
-          if (params.linkMode) return;
-          event.preventDefault();
-          event.stopPropagation();
-          params.onSelect(bubble.id);
-          params.onBubbleContextMenu(bubble.id, event.clientX, event.clientY);
-        }}
-      >
-        +
-      </button>
-    );
-  }
-
-  const textTypography = speechBubbleTextTypography(bubble, uiScale);
-  return (
-    <div
-      key={bubble.id}
-      data-bubble-id={bubble.id}
-      data-chart-bar-bubble=""
-      data-attach-side={bubble.attach.side}
-      data-attach-ratio={String(bubble.attach.ratio)}
-      className={`sidebar-bubble${selected ? " selected" : ""}${
-        chrome.backgroundColor != null ? " sidebar-bubble--custom-fill" : ""
-      }`}
-      style={{
-        left: displayBox.left,
-        top: displayBox.top,
-        width: displayBox.width,
-        fontSize: textTypography.fontSize,
-        fontWeight: textTypography.fontWeight,
-        lineHeight: textTypography.lineHeight,
-        ...(chrome.color != null ? { color: chrome.color } : {}),
-      }}
-      onPointerDown={(event) => {
-        if (params.linkMode) return;
-        event.stopPropagation();
-        params.onSelect(bubble.id);
-      }}
-      onContextMenu={(event) => {
-        if (params.linkMode) return;
-        event.preventDefault();
-        event.stopPropagation();
-        params.onSelect(bubble.id);
-        params.onBubbleContextMenu(bubble.id, event.clientX, event.clientY);
-      }}
-    >
-      <div
-        className="sidebar-bubble-body"
-        ref={(node) => {
-          if (node == null) return;
-          params.remeasure(bubble.id, node.getBoundingClientRect().height);
-        }}
-        onPointerDown={(event) => params.onBeginMove?.(bubble, event)}
-        style={
-          chrome.backgroundColor != null
-            ? { backgroundColor: chrome.backgroundColor }
-            : undefined
-        }
-      >
-        {bubble.text}
-      </div>
-      <button
-        type="button"
-        className="sidebar-bubble-toggle"
-        tabIndex={-1}
-        aria-expanded={true}
-        aria-label="吹き出しを畳む"
-        onPointerDown={(event) => event.stopPropagation()}
-        onClick={(event) => {
-          event.stopPropagation();
-          params.onToggleSpeechBubbleCollapsed?.(bubble.id);
-        }}
-      >
-        {"\u2212"}
-      </button>
     </div>
   );
 }
