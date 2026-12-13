@@ -9,6 +9,8 @@ import {
 } from "react";
 import { EXPLANATION_OVERLAY_CAPTURE_ATTR } from "../model/captureMainForMcp";
 import {
+  bubbleRetargetHitSize,
+  bubbleRetargetTailHitStrokeWidth,
   sidebarBubbleDisplayBox,
   speechBubbleDxDyPreservingBoxScreenPosition,
   type SidebarBubblePaintLayout,
@@ -19,6 +21,7 @@ import {
   chartRetargetCandidateStyle,
   chartRetargetCommitFromCandidate,
   chartRetargetHandleStyle,
+  chartRetargetPreviewAnchor,
   isChartSpeechBubbleTarget,
   rootChartSpeechBubbleTarget,
   resolveChartRetargetSnapHighlight,
@@ -85,6 +88,10 @@ export function ChartBubbleRetargetChrome({
   const [bubbleNearShown, setBubbleNearShown] = useState<
     readonly BubbleRetargetCandidate[]
   >([]);
+  const [retargetPreviewEnd, setRetargetPreviewEnd] = useState<{
+    x: number;
+    y: number;
+  } | null>(null);
 
   const paintList = paints;
   const list = useMemo(() => bubbles ?? [], [bubbles]);
@@ -152,6 +159,14 @@ export function ChartBubbleRetargetChrome({
       );
       drag.highlight = snap;
       setRetargetHighlight(snap);
+      setRetargetPreviewEnd(
+        chartRetargetPreviewAnchor(
+          pointer,
+          staticCandidates,
+          bubbleNear,
+          uiScale,
+        ),
+      );
       setStaticShown(staticCandidates);
       setBubbleNearShown(bubbleNear);
     },
@@ -174,6 +189,7 @@ export function ChartBubbleRetargetChrome({
       onDraggingChange?.(false);
       setRetargetActive(false);
       setRetargetHighlight(null);
+      setRetargetPreviewEnd(null);
       setStaticShown([]);
       setBubbleNearShown([]);
       const bubble = list.find((item) => item.id === drag.bubbleId);
@@ -221,7 +237,7 @@ export function ChartBubbleRetargetChrome({
   const beginRetarget = (
     layout: SidebarBubblePaintLayout,
     collapsed: boolean,
-    event: ReactPointerEvent<HTMLElement>,
+    event: ReactPointerEvent<Element>,
   ) => {
     if (!showRetargetHandle || event.button !== 0) return;
     event.stopPropagation();
@@ -252,6 +268,14 @@ export function ChartBubbleRetargetChrome({
     };
     setRetargetActive(true);
     setRetargetHighlight(initialSnap);
+    setRetargetPreviewEnd(
+      chartRetargetPreviewAnchor(
+        pointer,
+        staticCandidates,
+        bubbleNear,
+        uiScale,
+      ),
+    );
     setStaticShown(staticCandidates);
     setBubbleNearShown(bubbleNear);
     onDraggingChange?.(true);
@@ -357,14 +381,78 @@ export function ChartBubbleRetargetChrome({
           })
         : null}
       {showRetargetHandle && selectedLayout != null && handleStyle != null ? (
-        <div
-          className="sidebar-bubble-retarget-handle"
-          {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
-          style={handleStyle}
-          onPointerDown={(event) =>
-            beginRetarget(selectedLayout, selectedCollapsed, event)
-          }
-        />
+        <>
+          <svg className="sidebar-bubble-retarget-interaction" aria-hidden>
+            {!selectedCollapsed ? (
+              <line
+                className="sidebar-bubble-tail-hit"
+                x1={selectedLayout.anchorPoint.x}
+                y1={selectedLayout.anchorPoint.y}
+                x2={selectedLayout.tailEnd.x}
+                y2={selectedLayout.tailEnd.y}
+                strokeWidth={bubbleRetargetTailHitStrokeWidth(uiScale)}
+                vectorEffect="non-scaling-stroke"
+                {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
+                onPointerDown={(event) =>
+                  beginRetarget(selectedLayout, selectedCollapsed, event)
+                }
+              />
+            ) : null}
+            {retargetActive &&
+            retargetPreviewEnd != null &&
+            !selectedCollapsed ? (
+              <line
+                className="sidebar-bubble-tail-preview"
+                x1={retargetPreviewEnd.x}
+                y1={retargetPreviewEnd.y}
+                x2={selectedLayout.tailEnd.x}
+                y2={selectedLayout.tailEnd.y}
+                {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
+              />
+            ) : null}
+          </svg>
+          <div
+            className="sidebar-bubble-retarget-hit"
+            {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
+            style={{
+              left:
+                selectedLayout.anchorPoint.x -
+                bubbleRetargetHitSize(uiScale) / 2,
+              top:
+                selectedLayout.anchorPoint.y -
+                bubbleRetargetHitSize(uiScale) / 2,
+              width: bubbleRetargetHitSize(uiScale),
+              height: bubbleRetargetHitSize(uiScale),
+            }}
+            onPointerDown={(event) =>
+              beginRetarget(selectedLayout, selectedCollapsed, event)
+            }
+          />
+          <div
+            className="sidebar-bubble-retarget-handle"
+            {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
+            style={handleStyle}
+            onPointerDown={(event) =>
+              beginRetarget(selectedLayout, selectedCollapsed, event)
+            }
+          />
+        </>
+      ) : null}
+      {retargetActive &&
+      selectedLayout != null &&
+      retargetPreviewEnd != null &&
+      !selectedCollapsed &&
+      !showRetargetHandle ? (
+        <svg className="sidebar-bubble-retarget-interaction" aria-hidden>
+          <line
+            className="sidebar-bubble-tail-preview"
+            x1={retargetPreviewEnd.x}
+            y1={retargetPreviewEnd.y}
+            x2={selectedLayout.tailEnd.x}
+            y2={selectedLayout.tailEnd.y}
+            {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
+          />
+        </svg>
       ) : null}
     </>
   );

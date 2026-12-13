@@ -12,7 +12,11 @@ import { ChartLinkBubbles } from "./ChartLinkBubbles";
 import { shouldCaptureNodeForMcp } from "../model/captureMainForMcp";
 import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
 import { connectionArcGeometry } from "../model/connections";
-import { MCP_TOOL_EDIT_PLAN, MCP_TOOL_SET_VIEW } from "../model/mcpToolNames";
+import {
+  MCP_TOOL_EDIT_PLAN,
+  MCP_TOOL_EXPLAIN_OVERLAY,
+  MCP_TOOL_SET_VIEW,
+} from "../model/mcpToolNames";
 import { DISPLAY_SCALE_LS_KEY } from "../model/uiScale";
 import type { SpeechBubble } from "../model/types";
 import type { TimelineLinkPolyline } from "../model/timelineLinkPolylines";
@@ -905,6 +909,220 @@ describe("ChartLinkBubbles chrome", () => {
     expect(Number.parseFloat(box.style.left)).toBe(199);
     expect(Number.parseFloat(box.style.top)).toBe(71);
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    widenTimelineSlotForRetarget.current = false;
+  }, 15000);
+
+  it("chartConnectionChrome_retargetPreview_followsPointerAndSnapsToCandidateCenter", async () => {
+    widenTimelineSlotForRetarget.current = true;
+    const path = "/tmp/chart-link-bubbles/retarget-preview-conn.json";
+    await mountApp(
+      { path, contents: scheduleJsonFilteredConnectionBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await expandSidebarUntilTask("実装");
+    await expandSidebarUntilTask("検証");
+    fireEvent.click(screen.getByRole("button", { name: "今日" }));
+    await flushMicrotasks(60);
+    await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, { scrollX: 0, scrollY: 0 });
+    await flushMicrotasks(40);
+    await waitFor(() => {
+      expect(appChartLinkBubbleElements()).toHaveLength(1);
+    });
+    const bubble = document.querySelector(
+      `[data-bubble-id="${CONN_BUBBLE}"]`,
+    ) as HTMLElement;
+    fireEvent.pointerDown(bubble, { button: 0, pointerId: 2 });
+    const hit = await waitFor(() => {
+      const el = document.querySelector(
+        ".chart-link-bubbles-overlay .sidebar-bubble-tail-hit",
+      ) as SVGElement;
+      expect(el).not.toBeNull();
+      expect(el.getAttribute("stroke-width")).toBe("12");
+      return el;
+    });
+    const handle = document.querySelector(
+      ".sidebar-bubble-retarget-handle",
+    ) as HTMLElement;
+    expect(Number.parseFloat(handle.style.width)).toBe(10);
+    expect(Number.parseFloat(handle.style.height)).toBe(10);
+    fireEvent.pointerDown(hit, {
+      button: 0,
+      pointerId: 3,
+      clientX: 4,
+      clientY: 4,
+    });
+    fireEvent.pointerMove(document, {
+      pointerId: 3,
+      clientX: 4,
+      clientY: 4,
+      buttons: 1,
+    });
+    const preview = document.querySelector(
+      ".sidebar-bubble-tail-preview",
+    ) as SVGLineElement;
+    expect(preview.getAttribute("x1")).toBe("4");
+    expect(preview.getAttribute("y1")).toBe("4");
+    expect(
+      document.querySelectorAll(".sidebar-bubble-retarget-candidate"),
+    ).toHaveLength(22);
+    const arcCandidate = document.querySelector(
+      '.sidebar-bubble-retarget-candidate[data-retarget-link-kind="connection"][data-retarget-ratio="0.5"]',
+    ) as HTMLElement;
+    expect(Number.parseFloat(arcCandidate.style.left)).toBe(183);
+    expect(Number.parseFloat(arcCandidate.style.top)).toBe(97);
+    expect(Number.parseFloat(arcCandidate.style.width)).toBe(8);
+    expect(Number.parseFloat(arcCandidate.style.height)).toBe(8);
+    fireEvent.pointerMove(document, {
+      pointerId: 3,
+      clientX: 193,
+      clientY: 101,
+      buttons: 1,
+    });
+    expect(preview.getAttribute("x1")).toBe("187");
+    expect(preview.getAttribute("y1")).toBe("101");
+    const box = document.querySelector(
+      `[data-bubble-id="${CONN_BUBBLE}"]`,
+    ) as HTMLElement;
+    expect(Number.parseFloat(box.style.left)).toBe(199);
+    expect(Number.parseFloat(box.style.top)).toBe(71);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    const before = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(before.bubbles).toHaveLength(1);
+    expect(before.bubbles?.[0]?.text).toBe("繋がり吹き出し");
+    fireEvent.pointerUp(document, {
+      pointerId: 3,
+      clientX: 4,
+      clientY: 4,
+      buttons: 0,
+    });
+    expect(document.querySelectorAll(".sidebar-bubble-tail-preview")).toHaveLength(0);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(after.bubbles).toHaveLength(1);
+    expect(after.bubbles?.[0]?.text).toBe("繋がり吹き出し");
+    expect(Number.parseFloat(box.style.left)).toBe(199);
+    expect(Number.parseFloat(box.style.top)).toBe(71);
+    widenTimelineSlotForRetarget.current = false;
+  }, 15000);
+
+  it("chartConnectionChrome_retargetPreview_dropOutsideKeepsExplanation", async () => {
+    widenTimelineSlotForRetarget.current = true;
+    const path = "/tmp/chart-link-bubbles/retarget-preview-explain-conn.json";
+    await mountApp(
+      { path, contents: scheduleJsonFilteredConnectionBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await expandSidebarUntilTask("実装");
+    await expandSidebarUntilTask("検証");
+    fireEvent.click(screen.getByRole("button", { name: "今日" }));
+    await flushMicrotasks(60);
+    await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, { scrollX: 0, scrollY: 0 });
+    await runMcpTool(mcpBridge, MCP_TOOL_EXPLAIN_OVERLAY, {
+      translucent: true,
+      summary: "プレビュー半径外",
+    });
+    await flushMicrotasks(40);
+    await waitFor(() => {
+      expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
+    });
+    await waitFor(() => {
+      expect(appChartLinkBubbleElements()).toHaveLength(1);
+    });
+    const bubble = document.querySelector(
+      `[data-bubble-id="${CONN_BUBBLE}"]`,
+    ) as HTMLElement;
+    fireEvent.pointerDown(bubble, { button: 0, pointerId: 20 });
+    const hit = await waitFor(() => {
+      const el = document.querySelector(
+        ".chart-link-bubbles-overlay .sidebar-bubble-tail-hit",
+      ) as SVGElement;
+      expect(el).not.toBeNull();
+      return el;
+    });
+    fireEvent.pointerDown(hit, {
+      button: 0,
+      pointerId: 21,
+      clientX: 4,
+      clientY: 4,
+    });
+    fireEvent.pointerMove(document, {
+      pointerId: 21,
+      clientX: 4,
+      clientY: 4,
+      buttons: 1,
+    });
+    fireEvent.pointerUp(document, {
+      pointerId: 21,
+      clientX: 4,
+      clientY: 4,
+      buttons: 0,
+    });
+    expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles).toHaveLength(1);
+    expect(doc.bubbles?.[0]?.text).toBe("繋がり吹き出し");
+    widenTimelineSlotForRetarget.current = false;
+  }, 15000);
+
+  it("chartConnectionChrome_retargetPreview_omittedFromMcpPng", async () => {
+    widenTimelineSlotForRetarget.current = true;
+    const path = "/tmp/chart-link-bubbles/retarget-preview-png-conn.json";
+    await mountApp(
+      { path, contents: scheduleJsonFilteredConnectionBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await expandSidebarUntilTask("実装");
+    await expandSidebarUntilTask("検証");
+    fireEvent.click(screen.getByRole("button", { name: "今日" }));
+    await flushMicrotasks(60);
+    await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, { scrollX: 0, scrollY: 0 });
+    await flushMicrotasks(40);
+    await waitFor(() => {
+      expect(appChartLinkBubbleElements()).toHaveLength(1);
+    });
+    const bubble = document.querySelector(
+      `[data-bubble-id="${CONN_BUBBLE}"]`,
+    ) as HTMLElement;
+    fireEvent.pointerDown(bubble, { button: 0, pointerId: 22 });
+    const hit = await waitFor(() => {
+      const el = document.querySelector(
+        ".chart-link-bubbles-overlay .sidebar-bubble-tail-hit",
+      ) as SVGElement;
+      expect(el).not.toBeNull();
+      return el;
+    });
+    fireEvent.pointerDown(hit, {
+      button: 0,
+      pointerId: 23,
+      clientX: 4,
+      clientY: 4,
+    });
+    fireEvent.pointerMove(document, {
+      pointerId: 23,
+      clientX: 4,
+      clientY: 4,
+      buttons: 1,
+    });
+    await waitFor(() => {
+      expect(
+        document.querySelectorAll(".sidebar-bubble-retarget-candidate"),
+      ).toHaveLength(22);
+    });
+    const preview = document.querySelector(
+      ".sidebar-bubble-tail-preview",
+    ) as SVGLineElement;
+    expect(preview).not.toBeNull();
+    expect(shouldCaptureNodeForMcp(preview)).toBe(false);
     widenTimelineSlotForRetarget.current = false;
   }, 15000);
 
