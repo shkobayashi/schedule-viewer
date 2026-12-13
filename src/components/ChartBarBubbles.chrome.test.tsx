@@ -973,4 +973,58 @@ describe("ChartBarBubbles chrome", () => {
     expect(Number.parseFloat(right.style.left)).toBe(348);
     expect(Number.parseFloat(right.style.top)).toBe(76);
   }, 15000);
+
+  it("chartBarChrome_retargetDragClearsWindowSelection", async () => {
+    const path = "/tmp/chart-bar-bubbles/retarget-clears-selection.json";
+    await mountApp(
+      { path, contents: scheduleJsonFilteredBarBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartBarBubblesVisible();
+    await waitFor(() => {
+      expect(appChartBarBubbleElements()).toHaveLength(1);
+    });
+    const bubble = document.querySelector(
+      `[data-bubble-id="${BUBBLE}"]`,
+    ) as HTMLElement;
+    fireEvent.pointerDown(bubble, { button: 0, pointerId: 41 });
+    const handle = await waitFor(() => {
+      const el = document.querySelector(
+        ".chart-bar-bubbles-overlay .sidebar-bubble-retarget-handle",
+      ) as HTMLElement;
+      expect(el).not.toBeNull();
+      return el;
+    });
+    const rect = handle.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    fireEvent.pointerDown(handle, {
+      button: 0,
+      pointerId: 42,
+      clientX: cx,
+      clientY: cy,
+    });
+    await waitFor(() => {
+      expect(
+        document.querySelector(".chart-bar-bubbles-overlay .sidebar-bubble-retarget-candidate"),
+      ).not.toBeNull();
+    });
+    fireEvent.pointerMove(document, {
+      pointerId: 42,
+      clientX: cx + 30,
+      clientY: cy + 10,
+      buttons: 1,
+    });
+    fireEvent.pointerUp(document, {
+      pointerId: 42,
+      clientX: cx + 30,
+      clientY: cy + 10,
+      button: 0,
+    });
+    expect(window.getSelection()?.toString()).toBe("");
+    expect(window.getSelection()?.rangeCount).toBe(0);
+  }, 15000);
 });

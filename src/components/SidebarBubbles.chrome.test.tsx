@@ -1139,4 +1139,53 @@ describe("SidebarBubbles chrome", () => {
       ).toBe(4);
     });
   });
+
+  it("speechBubbleChrome_retargetDragClearsWindowSelection", async () => {
+    renderBubbles([styledBubble]);
+    const start = retargetHandleOverlayCenter();
+    const handle = document.querySelector(
+      ".sidebar-bubble-retarget-handle",
+    ) as HTMLElement;
+    fireEvent.pointerDown(handle, {
+      clientX: start.x,
+      clientY: start.y,
+      button: 0,
+      pointerId: 40,
+    });
+    await waitFor(() =>
+      expect(document.querySelector(".sidebar-bubble-retarget-candidate")).not.toBeNull(),
+    );
+    fireEvent.pointerMove(document, {
+      clientX: start.x + 20,
+      clientY: start.y + 10,
+      buttons: 1,
+      pointerId: 40,
+    });
+    fireEvent.pointerUp(document, {
+      clientX: start.x + 20,
+      clientY: start.y + 10,
+      button: 0,
+      pointerId: 40,
+    });
+    expect(window.getSelection()?.toString()).toBe("");
+    expect(window.getSelection()?.rangeCount).toBe(0);
+  });
+
+  it("speechBubbleChrome_editorKeepsTextSelection", async () => {
+    renderBubbles([styledBubble]);
+    fireEvent.doubleClick(screen.getByText("色付き"));
+    await waitFor(() => {
+      expect(document.querySelector(".sidebar-bubble-textarea")).toBeTruthy();
+    });
+    const textarea = document.querySelector(
+      ".sidebar-bubble-textarea",
+    ) as HTMLTextAreaElement;
+    textarea.focus();
+    textarea.setSelectionRange(0, 2);
+    expect(textarea.selectionStart).toBe(0);
+    expect(textarea.selectionEnd).toBe(2);
+    expect(
+      textarea.value.slice(textarea.selectionStart, textarea.selectionEnd),
+    ).toBe("色付");
+  });
 });
