@@ -119,7 +119,7 @@ export function SpeechBubbleLayer({
   const heightByIdRef = useRef(new Map<ScheduleId, number>());
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const moveDragRef = useRef<MoveDrag | null>(null);
-  const [measureGeneration, bumpMeasure] = useState(0);
+  const [, bumpMeasure] = useState(0);
   const [liveDxDy, setLiveDxDy] = useState<{
     id: ScheduleId;
     dx: number;
@@ -144,10 +144,10 @@ export function SpeechBubbleLayer({
     );
   }, [host.allowMove, list, liveDxDy]);
 
-  const paintLayouts = useMemo(() => {
-    void measureGeneration;
-    return resolver.layout(layoutList, measuredHeightFor);
-  }, [layoutList, measuredHeightFor, measureGeneration, resolver]);
+  const paintLayouts = useMemo(
+    () => resolver.layout(layoutList, measuredHeightFor),
+    [layoutList, measuredHeightFor, resolver],
+  );
 
   const selectBubble = useCallback(
     (bubbleId: ScheduleId) => {
