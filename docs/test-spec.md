@@ -1318,7 +1318,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartConnectionChrome_boxAtLiteralPixelsWhenUiScale2` | EDIT-24, SET-01 |
 | 同上 | `chartConnectionChrome_pngIncludesBoxExcludesHandle` | EDIT-24, MCP-01 |
 | 同上 | `chartConnectionChrome_showsRetargetHandleAtLiteralPixels` | EDIT-24 |
-| 同上 | `chartConnectionChrome_retargetDrag_showsTwentyTwoCandidatesAtLiteralPixels`（ドラッグ中の `.sidebar-bubble-retarget-candidate` が22件。円弧 `ratio` 0.5 の候補は `left` 183・`top` 97・幅8・高さ8） | EDIT-24 |
+| 同上 | `chartConnectionChrome_retargetDrag_showsTwentyTwoCandidatesAtLiteralPixels`（ドラッグ中の `.sidebar-bubble-retarget-candidate` が27件（棒12・線10に、見えている行5件の東辺中央を足した数）。円弧 `ratio` 0.5 の候補は `left` 183・`top` 97・幅8・高さ8） | EDIT-24 |
 | 同上 | `chartConnectionChrome_retargetPreview_followsPointerAndSnapsToCandidateCenter`（プレビュー `x1` `y1` が client 4,4 で 4・4、193,101 で 187・101。箱 `left` 199・`top` 71。半径外離しで文書1件「繋がり吹き出し」） | EDIT-24 |
 | 同上 | `chartConnectionChrome_retargetPreview_dropOutsideKeepsExplanation` | EDIT-24, VIEW-16 |
 | 同上 | `chartConnectionChrome_retargetPreview_omittedFromMcpPng` | EDIT-24, MCP-01 |
