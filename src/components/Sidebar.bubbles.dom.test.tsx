@@ -952,6 +952,48 @@ describe("Sidebar speech bubbles", () => {
       screen.queryByRole("dialog", { name: "タスク削除" }),
     ).not.toBeInTheDocument();
   });
+
+  it("hamburgerMenu_hidesSpeechBubblesAndClearsExplanation", async () => {
+    const path = "/tmp/sidebar-bubbles/menu-hide.json";
+    await mountApp(
+      { path, contents: smokeScheduleJsonWithExistingBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady();
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await waitFor(() => expect(bubbleByText("既存の吹き出し")).toBeTruthy());
+    expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(1);
+    await runMcpTool("explain_overlay", {
+      translucent: true,
+      summary: "メニューで消える",
+    });
+    await waitFor(() =>
+      expect(screen.getByText("説明を表示しています")).toBeInTheDocument(),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "メニュー" }));
+    const item = screen.getByRole("menuitem", { name: "吹き出しを表示" });
+    expect(item).toHaveAttribute("aria-checked", "true");
+    fireEvent.click(item);
+    await waitFor(() => {
+      expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(0);
+      expect(screen.queryByText("既存の吹き出し")).not.toBeInTheDocument();
+      expect(screen.queryByText("説明を表示しています")).not.toBeInTheDocument();
+    });
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    const hidden = await readCurrentScheduleDocument();
+    expect(hidden.bubbles).toHaveLength(1);
+    expect(hidden.bubbles?.[0]?.text).toBe("既存の吹き出し");
+    fireEvent.click(screen.getByRole("button", { name: "メニュー" }));
+    const again = screen.getByRole("menuitem", { name: "吹き出しを表示" });
+    expect(again).toHaveAttribute("aria-checked", "false");
+    fireEvent.click(again);
+    await waitFor(() => {
+      expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(1);
+      expect(screen.getByText("既存の吹き出し")).toBeInTheDocument();
+    });
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+  }, 15000);
 });
 
 function bubbleTailY1(): number {
