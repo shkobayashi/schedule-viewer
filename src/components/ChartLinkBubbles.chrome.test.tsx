@@ -521,6 +521,53 @@ describe("ChartLinkBubbles chrome", () => {
     expect(doc.bubbles?.some((item) => item.text === "前後線吹き出し")).toBe(true);
   }, 15000);
 
+  it("chartPredecessorChrome_minusCollapsesClearsExplanation", async () => {
+    const path = "/tmp/chart-link-bubbles/minus-collapse-pred.json";
+    await mountApp(
+      { path, contents: scheduleJsonFilteredPredecessorBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await expandSidebarUntilTask("実装");
+    await ensureAppChartLinkBubblesVisible();
+    await waitFor(() => {
+      expect(appChartLinkBubbleElements()).toHaveLength(1);
+    });
+    await runMcpTool(mcpBridge, MCP_TOOL_EXPLAIN_OVERLAY, {
+      translucent: true,
+      summary: "前後線吹き出し畳み",
+    });
+    await waitFor(() => {
+      expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
+    });
+    const overlay = document.querySelector(
+      ".chart-link-bubbles-overlay",
+    ) as HTMLElement;
+    expect(
+      within(overlay).getAllByRole("button", { name: "吹き出しを畳む" }),
+    ).toHaveLength(1);
+    const collapseBtn = within(overlay).getByRole("button", {
+      name: "吹き出しを畳む",
+    });
+    expect(collapseBtn.textContent).toBe("\u2212");
+    fireEvent.click(collapseBtn);
+    await waitFor(() => {
+      expect(
+        within(overlay).queryAllByRole("button", { name: "吹き出しを畳む" }),
+      ).toHaveLength(0);
+      expect(
+        within(overlay).getAllByRole("button", { name: "吹き出しを展開" }),
+      ).toHaveLength(1);
+    });
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles).toHaveLength(1);
+    expect(doc.bubbles?.[0]?.text).toBe("前後線吹き出し");
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    expect(screen.queryByText("説明を表示しています")).not.toBeInTheDocument();
+  }, 15000);
+
   it("chartPredecessorChrome_pngIncludesBoxExcludesHandle", () => {
     const container = renderChartLink([predBubble()], { selected: true });
     const body = container.querySelector(".sidebar-bubble-body");
@@ -834,7 +881,9 @@ describe("ChartLinkBubbles chrome", () => {
     ) as HTMLElement;
     expect(Number.parseFloat(bubble.style.left)).toBe(199);
     expect(Number.parseFloat(bubble.style.top)).toBe(71);
-    expect(bubble.textContent).toBe("繋がり吹き出し");
+    expect(
+      bubble.querySelector(".sidebar-bubble-body")?.textContent,
+    ).toBe("繋がり吹き出し");
     fireEvent.pointerDown(bubble, { button: 0, pointerId: 1 });
     await waitFor(() => {
       expect(
@@ -1186,7 +1235,9 @@ describe("ChartLinkBubbles chrome", () => {
     ) as HTMLElement;
     expect(Number.parseFloat(bubble.style.left)).toBe(199);
     expect(Number.parseFloat(bubble.style.top)).toBe(71);
-    expect(bubble.textContent).toBe("繋がり吹き出し");
+    expect(
+      bubble.querySelector(".sidebar-bubble-body")?.textContent,
+    ).toBe("繋がり吹き出し");
     fireEvent.click(screen.getByText("検証"));
     fireEvent.click(screen.getByRole("button", { name: "削除" }));
     const dialog = await screen.findByRole("dialog", { name: "タスク削除" });
@@ -1207,7 +1258,9 @@ describe("ChartLinkBubbles chrome", () => {
       const restored = document.querySelector(
         `[data-bubble-id="${CONN_BUBBLE}"]`,
       ) as HTMLElement;
-      expect(restored.textContent).toBe("繋がり吹き出し");
+      expect(
+        restored.querySelector(".sidebar-bubble-body")?.textContent,
+      ).toBe("繋がり吹き出し");
       expect(Number.parseFloat(restored.style.left)).toBe(199);
       expect(Number.parseFloat(restored.style.top)).toBe(71);
     });
@@ -1244,7 +1297,9 @@ describe("ChartLinkBubbles chrome", () => {
     await waitFor(() => {
       expect(appChartLinkBubbleElements()).toHaveLength(1);
       expect(
-        document.querySelector(`[data-bubble-id="${PRED_BUBBLE}"]`)?.textContent,
+        document
+          .querySelector(`[data-bubble-id="${PRED_BUBBLE}"]`)
+          ?.querySelector(".sidebar-bubble-body")?.textContent,
       ).toBe("前後線吹き出し");
     });
   }, 20000);
