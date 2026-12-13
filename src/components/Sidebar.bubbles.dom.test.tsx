@@ -214,6 +214,37 @@ async function readCurrentScheduleDocument(): Promise<ScheduleDocument> {
   return parsed.document;
 }
 
+function dragSidebarBubbleBodyBy(
+  bubble: HTMLElement,
+  deltaX: number,
+  deltaY: number,
+  pointerId: number,
+) {
+  const body = bubble.querySelector(".sidebar-bubble-body");
+  if (!(body instanceof HTMLElement)) throw new Error("bubble body missing");
+  const rect = body.getBoundingClientRect();
+  const startX = rect.left + rect.width / 2;
+  const startY = rect.top + rect.height / 2;
+  fireEvent.pointerDown(body, {
+    clientX: startX,
+    clientY: startY,
+    button: 0,
+    pointerId,
+  });
+  fireEvent.pointerMove(window, {
+    clientX: startX + deltaX,
+    clientY: startY + deltaY,
+    button: 0,
+    pointerId,
+  });
+  fireEvent.pointerUp(window, {
+    clientX: startX + deltaX,
+    clientY: startY + deltaY,
+    button: 0,
+    pointerId,
+  });
+}
+
 function bubbleByText(text: string): HTMLElement {
   for (const node of document.querySelectorAll(".sidebar-bubble")) {
     if (!(node instanceof HTMLElement)) continue;
@@ -1307,6 +1338,121 @@ describe("Sidebar bubble retarget handle", () => {
     const parent = await waitFor(() => bubbleByText("親吹き出し"));
     return parent;
   }
+
+  it("bubbleOnBubble_expandRestoresChildOffset", async () => {
+    const path = "/tmp/sidebar-bubbles/expand-keeps-offset.json";
+    await mountApp(
+      { path, contents: smokeScheduleJsonWithBubbleChain() },
+      invoke,
+    );
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    const child = await waitFor(() => {
+      const el = bubbleByText("子吹き出し");
+      expect(el).toBeTruthy();
+      return el as HTMLElement;
+    });
+    expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(2);
+    expect(screen.getByText("親吹き出し")).toBeTruthy();
+    expect(Number.parseFloat(child.style.left)).toBe(92);
+    expect(Number.parseFloat(child.style.top)).toBe(60);
+    const before = await readCurrentScheduleDocument();
+    const beforeChild = before.bubbles?.find((item) => item.text === "子吹き出し");
+    expect(before.bubbles).toHaveLength(2);
+    expect(beforeChild?.dx).toBe(0);
+    expect(beforeChild?.dy).toBe(-12);
+    const parentBubble = bubbleByText("親吹き出し");
+    fireEvent.click(parentBubble);
+    fireEvent.click(
+      within(parentBubble).getByRole("button", { name: "吹き出しを畳む" }),
+    );
+    await waitFor(() => {
+      expect(screen.queryByText("子吹き出し")).not.toBeInTheDocument();
+      expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(1);
+    });
+    fireEvent.click(screen.getByRole("button", { name: "吹き出しを展開" }));
+    const restored = await waitFor(() => {
+      const el = bubbleByText("子吹き出し");
+      expect(el).toBeTruthy();
+      return el as HTMLElement;
+    });
+    expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(2);
+    expect(Number.parseFloat(restored.style.left)).toBe(92);
+    expect(Number.parseFloat(restored.style.top)).toBe(60);
+    const after = await readCurrentScheduleDocument();
+    const afterChild = after.bubbles?.find((item) => item.text === "子吹き出し");
+    expect(after.bubbles).toHaveLength(2);
+    expect(afterChild?.dx).toBe(0);
+    expect(afterChild?.dy).toBe(-12);
+    expect(screen.getByText("親吹き出し")).toBeTruthy();
+  }, 15000);
+
+  it("bubbleOnBubble_expandKeepsDraggedChildOffset", async () => {
+    const path = "/tmp/sidebar-bubbles/expand-keeps-dragged-offset.json";
+    await mountApp(
+      { path, contents: smokeScheduleJsonWithBubbleChain() },
+      invoke,
+    );
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    const child = await waitFor(() => {
+      const el = bubbleByText("子吹き出し");
+      expect(el).toBeTruthy();
+      return el as HTMLElement;
+    });
+    expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(2);
+    const beforeDrag = await readCurrentScheduleDocument();
+    const beforeDragChild = beforeDrag.bubbles?.find(
+      (item) => item.text === "子吹き出し",
+    );
+    expect(beforeDragChild?.dx).toBe(0);
+    expect(beforeDragChild?.dy).toBe(-12);
+    dragSidebarBubbleBodyBy(child, 40, 30, 22);
+    await waitFor(async () => {
+      const doc = await readCurrentScheduleDocument();
+      const moved = doc.bubbles?.find((item) => item.text === "子吹き出し");
+      expect(moved?.dx).toBe(40);
+      expect(moved?.dy).toBe(18);
+    });
+    const draggedChild = await waitFor(() => {
+      const el = bubbleByText("子吹き出し");
+      expect(Number.parseInt(el.style.left, 10)).toBe(132);
+      expect(Number.parseInt(el.style.top, 10)).toBe(90);
+      return el as HTMLElement;
+    });
+    const afterDrag = await readCurrentScheduleDocument();
+    const afterDragChild = afterDrag.bubbles?.find(
+      (item) => item.text === "子吹き出し",
+    );
+    expect(afterDragChild?.dx).toBe(40);
+    expect(afterDragChild?.dy).toBe(18);
+    expect(Number.parseInt(draggedChild.style.left, 10)).toBe(132);
+    expect(Number.parseInt(draggedChild.style.top, 10)).toBe(90);
+    const parentBubble = bubbleByText("親吹き出し");
+    fireEvent.click(parentBubble);
+    fireEvent.click(
+      within(parentBubble).getByRole("button", { name: "吹き出しを畳む" }),
+    );
+    await waitFor(() => {
+      expect(screen.queryByText("子吹き出し")).not.toBeInTheDocument();
+      expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(1);
+    });
+    fireEvent.click(screen.getByRole("button", { name: "吹き出しを展開" }));
+    const restored = await waitFor(() => {
+      const el = bubbleByText("子吹き出し");
+      expect(el).toBeTruthy();
+      return el as HTMLElement;
+    });
+    expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(2);
+    expect(Number.parseInt(restored.style.left, 10)).toBe(132);
+    expect(Number.parseInt(restored.style.top, 10)).toBe(90);
+    const after = await readCurrentScheduleDocument();
+    const afterChild = after.bubbles?.find((item) => item.text === "子吹き出し");
+    expect(after.bubbles).toHaveLength(2);
+    expect(afterChild?.dx).toBe(40);
+    expect(afterChild?.dy).toBe(18);
+    expect(screen.getByText("親吹き出し")).toBeTruthy();
+  }, 15000);
 
   it("bubbleOnBubble_collapseParent_hidesChildDom_keepsTwoBubblesInDocument", async () => {
     const parent = await mountBubbleChainForDelete();
