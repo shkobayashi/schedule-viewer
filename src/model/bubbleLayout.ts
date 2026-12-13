@@ -304,6 +304,63 @@ export function layoutSpeechBubblePaintAtRow(params: {
 /** 吹き出しの行付け替えでポインタが吸着する半径（表示倍率 1 のときの px）。 */
 export const BUBBLE_RETARGET_SNAP_RADIUS_BASE = 12;
 
+/** 付け替えの透明当たり円の一辺（表示倍率 1 のときの px）。 */
+export const BUBBLE_RETARGET_HIT_SIZE_BASE = 24;
+
+/** 引出し線の付け替え当たりの stroke-width（表示倍率 1 のときの px）。 */
+export const BUBBLE_RETARGET_TAIL_HIT_STROKE_BASE = 12;
+
+export function bubbleRetargetHitSize(scale: number): number {
+  return BUBBLE_RETARGET_HIT_SIZE_BASE * scale;
+}
+
+export function bubbleRetargetTailHitStrokeWidth(scale: number): number {
+  return BUBBLE_RETARGET_TAIL_HIT_STROKE_BASE * scale;
+}
+
+/** ドラッグ中の引出し線プレビューで動く端（吸着中は候補中心）。 */
+export function retargetPreviewLineAnchor(
+  pointer: { x: number; y: number },
+  snap: { x: number; y: number } | null,
+): { x: number; y: number } {
+  if (snap != null) {
+    return { x: Math.round(snap.x), y: Math.round(snap.y) };
+  }
+  return { x: Math.round(pointer.x), y: Math.round(pointer.y) };
+}
+
+/** 左一覧吹き出しのプレビュー吸着（いま付いている行の候補は除く）。 */
+export function sidebarRetargetPreviewAnchor(
+  pointer: { x: number; y: number },
+  rowCandidates: readonly RowRetargetCandidate[],
+  bubbleNear: readonly BubbleRetargetCandidate[],
+  draggingBubble: SpeechBubble,
+  scale: number,
+): { x: number; y: number } {
+  const radius = bubbleRetargetSnapRadius(scale);
+  let nearest: { x: number; y: number } | null = null;
+  let nearestDist = Infinity;
+  const tryPoint = (x: number, y: number) => {
+    const distance = Math.hypot(pointer.x - x, pointer.y - y);
+    if (distance > radius || distance >= nearestDist) return;
+    nearestDist = distance;
+    nearest = { x, y };
+  };
+  for (const candidate of rowCandidates) {
+    if (
+      draggingBubble.target.kind === "row" &&
+      draggingBubble.target.id === candidate.rowId
+    ) {
+      continue;
+    }
+    tryPoint(candidate.x, candidate.y);
+  }
+  for (const candidate of bubbleNear) {
+    if ("bubbleId" in candidate) tryPoint(candidate.x, candidate.y);
+  }
+  return retargetPreviewLineAnchor(pointer, nearest);
+}
+
 export const BUBBLE_RETARGET_ROW_ATTACH: BubbleAttach = {
   side: "right",
   ratio: 0.5,

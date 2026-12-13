@@ -4,6 +4,7 @@ import {
   bubbleRetargetMidpointCandidatesOnBox,
   bubbleRetargetSnapRadius,
   nearestRetargetCandidate,
+  retargetPreviewLineAnchor,
   type BubbleBoxRect,
   type BubbleRetargetCandidate,
   type SidebarBubblePaintLayout,
@@ -257,6 +258,31 @@ function isSameChartTargetCommit(
     );
   }
   return false;
+}
+
+/** ドラッグ中プレビュー線の吸着（確定可否とは別に、半径内の候補中心へ寄せる）。 */
+export function chartRetargetPreviewAnchor(
+  pointer: { x: number; y: number },
+  staticCandidates: readonly ChartBubbleRetargetCandidate[],
+  bubbleNear: readonly BubbleRetargetCandidate[],
+  scale: number,
+): { x: number; y: number } {
+  const radius = bubbleRetargetSnapRadius(scale);
+  let nearest: { x: number; y: number } | null = null;
+  let nearestDist = Infinity;
+  const tryPoint = (x: number, y: number) => {
+    const distance = Math.hypot(pointer.x - x, pointer.y - y);
+    if (distance > radius || distance >= nearestDist) return;
+    nearestDist = distance;
+    nearest = { x, y };
+  };
+  for (const candidate of staticCandidates) {
+    tryPoint(candidate.x, candidate.y);
+  }
+  for (const candidate of bubbleNear) {
+    if ("bubbleId" in candidate) tryPoint(candidate.x, candidate.y);
+  }
+  return retargetPreviewLineAnchor(pointer, nearest);
 }
 
 /** 静的候補と展開吹き出し近傍からスナップ先を決める。自分自身・循環の吹き出しは確定しない。 */
