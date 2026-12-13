@@ -1028,6 +1028,8 @@ export function SidebarBubbles({
             hasCustomFill={chrome.backgroundColor != null}
             shellColor={chrome.color ?? undefined}
             onToggleCollapsed={collapseBubbleFromToggle}
+            onSelect={selectBubble}
+            onBubbleContextMenu={onBubbleContextMenu}
             showCollapseToggle={!editing}
             collapsedMarkerProps={{
               onPointerDown: stopToggleBubbleEvent,
