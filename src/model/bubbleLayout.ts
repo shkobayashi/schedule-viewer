@@ -371,6 +371,7 @@ export function bubbleRetargetSnapRadius(scale: number): number {
 }
 
 export type RowRetargetCandidate = {
+  kind: "row";
   rowId: ScheduleId;
   x: number;
   y: number;
@@ -406,7 +407,12 @@ export function visibleRowRetargetCandidates(params: {
       scale: params.scale,
       attach: BUBBLE_RETARGET_ROW_ATTACH,
     });
-    candidates.push({ rowId: visibleRowId(row), x: point.x, y: point.y });
+    candidates.push({
+      kind: "row",
+      rowId: visibleRowId(row),
+      x: point.x,
+      y: point.y,
+    });
   }
   return candidates;
 }

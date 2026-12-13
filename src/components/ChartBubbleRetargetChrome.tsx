@@ -22,12 +22,16 @@ import {
   chartRetargetCommitFromCandidate,
   chartRetargetHandleStyle,
   chartRetargetPreviewAnchor,
+  chartRowRetargetCandidatesForDraggingBubble,
   isChartSpeechBubbleTarget,
   rootChartSpeechBubbleTarget,
   resolveChartRetargetSnapHighlight,
   type ChartBubbleRetargetCandidate,
 } from "../model/chartBubbleRetarget";
-import type { BubbleRetargetCandidate } from "../model/bubbleLayout";
+import type {
+  BubbleRetargetCandidate,
+  RowRetargetCandidate,
+} from "../model/bubbleLayout";
 import { speechBubblesById } from "../model/bubbleGraph";
 import type { BubbleAttach, ScheduleId, SpeechBubble } from "../model/types";
 
@@ -36,6 +40,7 @@ type ChartBubbleRetargetChromeProps = {
   paints: readonly SidebarBubblePaintLayout[];
   allChartPaints: ReadonlyMap<ScheduleId, SidebarBubblePaintLayout>;
   staticCandidates: readonly ChartBubbleRetargetCandidate[];
+  rowRetargetCandidates: readonly RowRetargetCandidate[];
   bubbles: readonly SpeechBubble[] | undefined;
   selectedBubbleId: ScheduleId | null;
   collapsedBubbleIds: ReadonlySet<ScheduleId>;
@@ -67,6 +72,7 @@ export function ChartBubbleRetargetChrome({
   paints,
   allChartPaints,
   staticCandidates,
+  rowRetargetCandidates,
   bubbles,
   selectedBubbleId,
   collapsedBubbleIds,
@@ -85,6 +91,7 @@ export function ChartBubbleRetargetChrome({
   const [staticShown, setStaticShown] = useState<
     readonly ChartBubbleRetargetCandidate[]
   >([]);
+  const [rowShown, setRowShown] = useState<readonly RowRetargetCandidate[]>([]);
   const [bubbleNearShown, setBubbleNearShown] = useState<
     readonly BubbleRetargetCandidate[]
   >([]);
@@ -135,6 +142,17 @@ export function ChartBubbleRetargetChrome({
     [overlayRef],
   );
 
+  const rowCandidateYOffset = useCallback(() => {
+    const bandOverlay = overlayRef.current;
+    if (bandOverlay == null) return 0;
+    const bodyOverlay = document.querySelector(".chart-bar-bubbles-overlay");
+    if (bodyOverlay == null) return 0;
+    return (
+      bodyOverlay.getBoundingClientRect().top -
+      bandOverlay.getBoundingClientRect().top
+    );
+  }, [overlayRef]);
+
   const applyDragMove = useCallback(
     (clientX: number, clientY: number, pointerId: number) => {
       const drag = dragRef.current;
@@ -149,13 +167,21 @@ export function ChartBubbleRetargetChrome({
         drag.bubbleId,
         uiScale,
       );
+      const rowCandidates = chartRowRetargetCandidatesForDraggingBubble(
+        draggingBubble,
+        list,
+        rowRetargetCandidates,
+      );
+      const rowYOffset = rowCandidateYOffset();
       const snap = resolveChartRetargetSnapHighlight(
         pointer,
         staticCandidates,
         bubbleNear,
+        rowCandidates,
         draggingBubble,
         list,
         uiScale,
+        rowYOffset,
       );
       drag.highlight = snap;
       setRetargetHighlight(snap);
@@ -164,10 +190,14 @@ export function ChartBubbleRetargetChrome({
           pointer,
           staticCandidates,
           bubbleNear,
+          rowCandidates,
+          draggingBubble,
           uiScale,
+          rowYOffset,
         ),
       );
       setStaticShown(staticCandidates);
+      setRowShown(rowCandidates);
       setBubbleNearShown(bubbleNear);
     },
     [
@@ -175,10 +205,14 @@ export function ChartBubbleRetargetChrome({
       collapsedBubbleIds,
       list,
       pointerInOverlay,
+      rowCandidateYOffset,
+      rowRetargetCandidates,
       staticCandidates,
       uiScale,
     ],
   );
+
+  const renderRowCandidateYOffset = rowCandidateYOffset();
 
   const finishDrag = useCallback(
     (pointerId?: number) => {
@@ -191,6 +225,7 @@ export function ChartBubbleRetargetChrome({
       setRetargetHighlight(null);
       setRetargetPreviewEnd(null);
       setStaticShown([]);
+      setRowShown([]);
       setBubbleNearShown([]);
       const bubble = list.find((item) => item.id === drag.bubbleId);
       if (bubble == null) return;
@@ -201,6 +236,7 @@ export function ChartBubbleRetargetChrome({
       const newAnchor = chartRetargetAnchorPointForCandidate(
         snap,
         allChartPaints,
+        rowCandidateYOffset(),
       );
       if (newAnchor == null) return;
       const { dx, dy } = speechBubbleDxDyPreservingBoxScreenPosition({
@@ -211,7 +247,14 @@ export function ChartBubbleRetargetChrome({
       });
       onCommitRetarget(bubble.id, commit.target, commit.attach, dx, dy);
     },
-    [allChartPaints, list, onCommitRetarget, onDraggingChange, uiScale],
+    [
+      allChartPaints,
+      list,
+      onCommitRetarget,
+      onDraggingChange,
+      rowCandidateYOffset,
+      uiScale,
+    ],
   );
 
   useEffect(() => {
@@ -253,13 +296,21 @@ export function ChartBubbleRetargetChrome({
       draggingBubble.id,
       uiScale,
     );
+    const rowCandidates = chartRowRetargetCandidatesForDraggingBubble(
+      draggingBubble,
+      list,
+      rowRetargetCandidates,
+    );
+    const rowYOffset = rowCandidateYOffset();
     const initialSnap = resolveChartRetargetSnapHighlight(
       pointer,
       staticCandidates,
       bubbleNear,
+      rowCandidates,
       draggingBubble,
       list,
       uiScale,
+      rowYOffset,
     );
     dragRef.current = {
       bubbleId: draggingBubble.id,
@@ -275,10 +326,14 @@ export function ChartBubbleRetargetChrome({
         pointer,
         staticCandidates,
         bubbleNear,
+        rowCandidates,
+        draggingBubble,
         uiScale,
+        rowYOffset,
       ),
     );
     setStaticShown(staticCandidates);
+    setRowShown(rowCandidates);
     setBubbleNearShown(bubbleNear);
     onDraggingChange?.(true);
     if ("setPointerCapture" in event.currentTarget) {
@@ -296,7 +351,32 @@ export function ChartBubbleRetargetChrome({
   return (
     <>
       {retargetActive
+        ? rowShown.map((candidate) => {
+            const active =
+              retargetHighlight != null &&
+              retargetHighlight.kind === "row" &&
+              retargetHighlight.rowId === candidate.rowId;
+            const pos = chartRetargetCandidateStyle(
+              candidate.x,
+              candidate.y + renderRowCandidateYOffset,
+              uiScale,
+            );
+            return (
+              <div
+                key={`retarget-row-${candidate.rowId}`}
+                data-retarget-row-id={candidate.rowId}
+                className={`sidebar-bubble-retarget-candidate${
+                  active ? " active" : ""
+                }`}
+                {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
+                style={pos}
+              />
+            );
+          })
+        : null}
+      {retargetActive
         ? staticShown.map((candidate) => {
+            if (candidate.kind === "row") return null;
             const key =
               candidate.kind === "bar"
                 ? `bar-${candidate.taskId}-${candidate.side}`

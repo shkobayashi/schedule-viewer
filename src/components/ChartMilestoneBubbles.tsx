@@ -9,6 +9,7 @@ import {
 } from "../model/chartMilestoneBubbleLayout";
 import {
   sidebarBubbleDisplayBox,
+  type RowRetargetCandidate,
   type SidebarBubblePaintLayout,
 } from "../model/bubbleLayout";
 import {
@@ -47,6 +48,7 @@ type ChartMilestoneBubblesProps = {
     dy: number,
   ) => void;
   onSpeechBubbleDraggingChange?: (dragging: boolean) => void;
+  rowRetargetCandidates?: readonly RowRetargetCandidate[];
 };
 
 export function ChartMilestoneBubbles({
@@ -72,6 +74,7 @@ export function ChartMilestoneBubbles({
   speechBubbleEditingId = null,
   onCommitSpeechBubbleRetarget,
   onSpeechBubbleDraggingChange,
+  rowRetargetCandidates = [],
 }: ChartMilestoneBubblesProps) {
   const heightByIdRef = useRef(new Map<ScheduleId, number>());
   const overlayRef = useRef<HTMLDivElement | null>(null);
@@ -173,6 +176,7 @@ export function ChartMilestoneBubbles({
           paints={paintLayouts}
           allChartPaints={chartRetargetContext.allChartPaints}
           staticCandidates={chartRetargetContext.bandStaticCandidates}
+          rowRetargetCandidates={rowRetargetCandidates}
           bubbles={bubbles}
           selectedBubbleId={selectedBubbleId}
           collapsedBubbleIds={collapsedBubbleIds}

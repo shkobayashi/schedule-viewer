@@ -48,6 +48,7 @@ import { useTimelineExplanationLayers } from "../hooks/useTimelineExplanationLay
 import { buildTimelineMilestoneBandExplanationProps } from "../model/timelineExplanationBandProps";
 import type { ExplanationOverlayState } from "../model/explainOverlay";
 import { isExplanationTrialVisibleRow } from "../model/explainOverlayPatterns";
+import { visibleRowRetargetCandidates } from "../model/bubbleLayout";
 import {
   buildChartBubbleRetargetContext,
   chartBarRetargetCandidates,
@@ -680,6 +681,30 @@ export function Timeline({
     [],
   );
 
+  const rowRetargetCandidates = useMemo(
+    () =>
+      visibleRowRetargetCandidates({
+        rows: visibleRows,
+        scrollY,
+        viewportHeight: bodyHeight,
+        rowHeight,
+        hiddenIndexes: sticky.hiddenIndexes,
+        stickyDraws: sticky.draws,
+        sidebarWidth,
+        scale: uiScale ?? 1,
+      }),
+    [
+      bodyHeight,
+      rowHeight,
+      scrollY,
+      sidebarWidth,
+      sticky.draws,
+      sticky.hiddenIndexes,
+      uiScale,
+      visibleRows,
+    ],
+  );
+
   const sidebarChartBarRetargetCandidates = useMemo(() => {
     const barEnv = chartBarBubbleLayoutEnvFromTimeline({
       rows: visibleRows,
@@ -888,6 +913,7 @@ export function Timeline({
             speechBubbleEditingId={speechBubbleEditingId}
             onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
             onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
+            rowRetargetCandidates={rowRetargetCandidates}
           />
         </div>
       ) : null}
@@ -1013,6 +1039,7 @@ export function Timeline({
           onToggleSpeechBubbleCollapsed={onToggleSpeechBubbleCollapsed}
           bubblesHidden={bubblesHidden}
           chartBarRetargetCandidates={sidebarChartBarRetargetCandidates}
+          rowRetargetCandidates={rowRetargetCandidates}
           onSidebarChartBarRetargetChange={onSidebarChartBarRetargetChange}
         />
         <SidebarChartBarRetargetOverlay
@@ -1046,6 +1073,7 @@ export function Timeline({
           onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
           onCommitSpeechBubbleMove={onCommitSpeechBubbleMove}
           onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
+          rowRetargetCandidates={rowRetargetCandidates}
         />
         <ChartLinkBubbles
           bubbles={bubbles}
@@ -1066,6 +1094,7 @@ export function Timeline({
           speechBubbleEditingId={speechBubbleEditingId}
           onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
           onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
+          rowRetargetCandidates={rowRetargetCandidates}
         />
         <TimelineBodyExplanationBalloons
           active={explanationActive}

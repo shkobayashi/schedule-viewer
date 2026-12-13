@@ -12,6 +12,7 @@ import {
   layoutSidebarBubblePaint,
   layoutVisibleSidebarBubblePaints,
   sidebarBubbleLayoutEnvForVisibleRows,
+  visibleRowRetargetCandidates,
 } from "../model/bubbleLayout";
 import { categoryCollapseKey, computeVisibleRows } from "../model/rows";
 import type { StickyLayout } from "../model/stickyRows";
@@ -205,6 +206,16 @@ function renderBubbles(
     linkMode = false,
     onCommitBubbleRetarget = () => undefined,
   } = options;
+  const rowRetargetCandidates = visibleRowRetargetCandidates({
+    rows: renderRows,
+    scrollY: 0,
+    viewportHeight: 200,
+    rowHeight: 24,
+    hiddenIndexes: sticky.hiddenIndexes,
+    stickyDraws: sticky.draws,
+    sidebarWidth: 200,
+    scale: uiScale,
+  });
   return render(
     <>
       <SidebarBubbles
@@ -216,6 +227,7 @@ function renderBubbles(
         sticky={sticky}
         sidebarWidth={200}
         uiScale={uiScale}
+        rowRetargetCandidates={rowRetargetCandidates}
         canEditDocument
         onCommitBubbleText={() => undefined}
         onCommitBubbleMove={() => undefined}
@@ -391,6 +403,7 @@ describe("SidebarBubbles chrome", () => {
       bubblesHidden: true,
     });
     expect(document.querySelector(".sidebar-bubble-collapsed-marker")).toBeNull();
+    const stickyAfterShow = { hiddenIndexes: [], draws: [], clipTop: 0 };
     rerender(
       <>
         <SidebarBubbles
@@ -399,9 +412,19 @@ describe("SidebarBubbles chrome", () => {
           scrollY={0}
           viewportHeight={200}
           rowHeight={24}
-          sticky={{ hiddenIndexes: [], draws: [], clipTop: 0 }}
+          sticky={stickyAfterShow}
           sidebarWidth={200}
           uiScale={1}
+          rowRetargetCandidates={visibleRowRetargetCandidates({
+            rows,
+            scrollY: 0,
+            viewportHeight: 200,
+            rowHeight: 24,
+            hiddenIndexes: stickyAfterShow.hiddenIndexes,
+            stickyDraws: stickyAfterShow.draws,
+            sidebarWidth: 200,
+            scale: 1,
+          })}
           canEditDocument
           onCommitBubbleText={() => undefined}
           onCommitBubbleMove={() => undefined}

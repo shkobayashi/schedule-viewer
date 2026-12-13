@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { render, fireEvent, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { visibleRowRetargetCandidates } from "../model/bubbleLayout";
 import { SidebarBubbles } from "./SidebarBubbles";
 import type { SpeechBubble, VisibleRow } from "../model/types";
 
@@ -42,6 +43,7 @@ describe("SidebarBubbles discardInProgress", () => {
   it("drops a text draft like Escape", async () => {
     const onCommitBubbleText = vi.fn();
     const discardRef = { current: null as (() => void) | null };
+    const sticky = { hiddenIndexes: [], draws: [], clipTop: 0 };
     render(
       <SidebarBubbles
         bubbles={bubbles}
@@ -49,9 +51,19 @@ describe("SidebarBubbles discardInProgress", () => {
         scrollY={0}
         viewportHeight={200}
         rowHeight={24}
-        sticky={{ hiddenIndexes: [], draws: [], clipTop: 0 }}
+        sticky={sticky}
         sidebarWidth={200}
         uiScale={1}
+        rowRetargetCandidates={visibleRowRetargetCandidates({
+          rows,
+          scrollY: 0,
+          viewportHeight: 200,
+          rowHeight: 24,
+          hiddenIndexes: sticky.hiddenIndexes,
+          stickyDraws: sticky.draws,
+          sidebarWidth: 200,
+          scale: 1,
+        })}
         canEditDocument
         onCommitBubbleText={onCommitBubbleText}
         onCommitBubbleMove={() => undefined}
