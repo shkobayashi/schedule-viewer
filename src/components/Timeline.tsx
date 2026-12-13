@@ -48,7 +48,13 @@ import { useTimelineExplanationLayers } from "../hooks/useTimelineExplanationLay
 import { buildTimelineMilestoneBandExplanationProps } from "../model/timelineExplanationBandProps";
 import type { ExplanationOverlayState } from "../model/explainOverlay";
 import { isExplanationTrialVisibleRow } from "../model/explainOverlayPatterns";
-import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
+import {
+  buildChartBubbleRetargetContext,
+  chartBarRetargetCandidates,
+  type ChartBarRetargetCandidate,
+} from "../model/chartBubbleRetarget";
+import { chartBarBubbleLayoutEnvFromTimeline } from "../model/chartBarBubbleLayout";
+import { SidebarChartBarRetargetOverlay } from "./SidebarChartBarRetargetOverlay";
 import { TimelineBodyExplanationBalloons } from "./timeline/TimelineBodyExplanationLayers";
 import { TimelineMilestoneExplanationBalloons } from "./timeline/TimelineMilestoneExplanationBalloons";
 import {
@@ -659,6 +665,55 @@ export function Timeline({
     [milestoneBandLayout],
   );
 
+  const [sidebarChartBarRetarget, setSidebarChartBarRetarget] = useState<{
+    active: boolean;
+    highlight: ChartBarRetargetCandidate | null;
+  }>({ active: false, highlight: null });
+
+  const onSidebarChartBarRetargetChange = useCallback(
+    (state: {
+      active: boolean;
+      highlight: ChartBarRetargetCandidate | null;
+    }) => {
+      setSidebarChartBarRetarget(state);
+    },
+    [],
+  );
+
+  const sidebarChartBarRetargetCandidates = useMemo(() => {
+    const barEnv = chartBarBubbleLayoutEnvFromTimeline({
+      rows: visibleRows,
+      scrollX,
+      scrollY,
+      viewportWidth: width,
+      viewportHeight: bodyHeight,
+      rowHeight,
+      barHeight,
+      hiddenIndexes: sticky.hiddenIndexes,
+      stickyDraws: sticky.draws,
+      scale: uiScale ?? 1,
+      liveAnchors,
+      collapsedBubbleIds,
+      bubblesHidden: bubblesHidden ?? false,
+      measuredHeightFor: () => Math.max(24 * (uiScale ?? 1), 20 * (uiScale ?? 1)),
+    });
+    return chartBarRetargetCandidates(barEnv);
+  }, [
+    barHeight,
+    bodyHeight,
+    bubblesHidden,
+    collapsedBubbleIds,
+    liveAnchors,
+    rowHeight,
+    scrollX,
+    scrollY,
+    sticky.draws,
+    sticky.hiddenIndexes,
+    uiScale,
+    visibleRows,
+    width,
+  ]);
+
   const chartRetargetContext = useMemo(
     () =>
       buildChartBubbleRetargetContext({
@@ -957,6 +1012,14 @@ export function Timeline({
           collapsedBubbleIds={collapsedBubbleIds}
           onToggleSpeechBubbleCollapsed={onToggleSpeechBubbleCollapsed}
           bubblesHidden={bubblesHidden}
+          chartBarRetargetCandidates={sidebarChartBarRetargetCandidates}
+          onSidebarChartBarRetargetChange={onSidebarChartBarRetargetChange}
+        />
+        <SidebarChartBarRetargetOverlay
+          active={sidebarChartBarRetarget.active}
+          candidates={sidebarChartBarRetargetCandidates}
+          highlight={sidebarChartBarRetarget.highlight}
+          uiScale={uiScale ?? 1}
         />
         <ChartBarBubbles
           bubbles={bubbles}

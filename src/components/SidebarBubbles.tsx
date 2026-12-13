@@ -12,6 +12,13 @@ import {
 } from "react";
 import { EXPLANATION_OVERLAY_CAPTURE_ATTR } from "../model/captureMainForMcp";
 import {
+  chartRetargetCommitFromCandidate,
+  resolveSidebarRetargetSnapHighlight,
+  sidebarRetargetPreviewAnchorWithBars,
+  type ChartBarRetargetCandidate,
+  type SidebarRetargetSnapHighlight,
+} from "../model/chartBubbleRetarget";
+import {
   bubbleAttachPointInViewport,
   bubbleAttachPointOnBox,
   bubbleRetargetCandidatesNearExpandedBubbles,
@@ -20,8 +27,6 @@ import {
   bubbleRowViewportPlacement,
   BUBBLE_RETARGET_ROW_ATTACH,
   layoutVisibleSidebarBubblePaints,
-  resolveRetargetSnapHighlight,
-  sidebarRetargetPreviewAnchor,
   pointerDeltaToUnscaled,
   rowIndexForBubbleTarget,
   sidebarBubbleDisplayBox,
@@ -96,6 +101,11 @@ type SidebarBubblesProps = {
   onToggleSpeechBubbleCollapsed?: (bubbleId: ScheduleId) => void;
   bubblesHidden?: boolean;
   linkMode?: boolean;
+  chartBarRetargetCandidates?: readonly ChartBarRetargetCandidate[];
+  onSidebarChartBarRetargetChange?: (state: {
+    active: boolean;
+    highlight: ChartBarRetargetCandidate | null;
+  }) => void;
 };
 
 type DragMode =
@@ -127,7 +137,7 @@ type DragMode =
       boxLeft: number;
       boxTop: number;
       rowCandidates: ReturnType<typeof visibleRowRetargetCandidates>;
-      highlight: BubbleRetargetCandidate | null;
+      highlight: SidebarRetargetSnapHighlight | null;
     };
 
 export function SidebarBubbles({
@@ -164,6 +174,8 @@ export function SidebarBubbles({
   onToggleSpeechBubbleCollapsed,
   bubblesHidden = false,
   linkMode = false,
+  chartBarRetargetCandidates = [],
+  onSidebarChartBarRetargetChange,
 }: SidebarBubblesProps) {
   const [editingBubbleId, setEditingBubbleId] = useState<ScheduleId | null>(
     null,
@@ -185,7 +197,7 @@ export function SidebarBubbles({
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<DragMode | null>(null);
   const [retargetHighlight, setRetargetHighlight] =
-    useState<BubbleRetargetCandidate | null>(null);
+    useState<SidebarRetargetSnapHighlight | null>(null);
   const [retargetBubbleCandidates, setRetargetBubbleCandidates] = useState<
     BubbleRetargetCandidate[]
   >([]);
@@ -343,23 +355,25 @@ export function SidebarBubbles({
           drag.bubbleId,
           uiScale,
         );
-        const snap = resolveRetargetSnapHighlight(
+        const draggingBubble = list.find((item) => item.id === drag.bubbleId);
+        if (draggingBubble == null) return;
+        const snap = resolveSidebarRetargetSnapHighlight(
           pointer,
           drag.rowCandidates,
           bubbleNear,
-          drag.bubbleId,
+          chartBarRetargetCandidates,
+          draggingBubble,
           list,
           uiScale,
         );
-        const draggingBubble = list.find((item) => item.id === drag.bubbleId);
-        if (draggingBubble == null) return;
         drag.highlight = snap;
         setRetargetHighlight(snap);
         setRetargetPreviewEnd(
-          sidebarRetargetPreviewAnchor(
+          sidebarRetargetPreviewAnchorWithBars(
             pointer,
             drag.rowCandidates,
             bubbleNear,
+            chartBarRetargetCandidates,
             draggingBubble,
             uiScale,
           ),
@@ -397,10 +411,28 @@ export function SidebarBubbles({
       collapsedBubbleIds,
       list,
       paintLayoutMap,
+      chartBarRetargetCandidates,
       pointerPositionInOverlay,
       uiScale,
     ],
   );
+
+  useEffect(() => {
+    const barHighlight =
+      retargetHighlight != null &&
+      "kind" in retargetHighlight &&
+      retargetHighlight.kind === "bar"
+        ? retargetHighlight
+        : null;
+    onSidebarChartBarRetargetChange?.({
+      active: retargetActive,
+      highlight: barHighlight,
+    });
+  }, [
+    onSidebarChartBarRetargetChange,
+    retargetActive,
+    retargetHighlight,
+  ]);
 
   const finishDrag = useCallback((pointerId?: number) => {
       const drag = dragRef.current;
@@ -417,6 +449,25 @@ export function SidebarBubbles({
         if (bubble == null) return;
         const snap = drag.highlight;
         if (snap == null) return;
+        if ("kind" in snap && snap.kind === "bar") {
+          const commit = chartRetargetCommitFromCandidate(snap);
+          if (commit == null) return;
+          const newAnchor = { x: snap.x, y: snap.y };
+          const { dx, dy } = speechBubbleDxDyPreservingBoxScreenPosition({
+            boxLeft: drag.boxLeft,
+            boxTop: drag.boxTop,
+            newAnchorPoint: newAnchor,
+            scale: uiScale,
+          });
+          onCommitBubbleRetarget(
+            bubble.id,
+            commit.target,
+            commit.attach,
+            dx,
+            dy,
+          );
+          return;
+        }
         let target: SpeechBubble["target"];
         let attach: BubbleAttach;
         let newAnchor: { x: number; y: number };
@@ -659,11 +710,12 @@ export function SidebarBubbles({
       bubble.id,
       uiScale,
     );
-    const initialSnap = resolveRetargetSnapHighlight(
+    const initialSnap = resolveSidebarRetargetSnapHighlight(
       pointer,
       rowRetargetCandidates,
       bubbleNear,
-      bubble.id,
+      chartBarRetargetCandidates,
+      bubble,
       list,
       uiScale,
     );
@@ -679,10 +731,11 @@ export function SidebarBubbles({
     setRetargetActive(true);
     setRetargetHighlight(initialSnap);
     setRetargetPreviewEnd(
-      sidebarRetargetPreviewAnchor(
+      sidebarRetargetPreviewAnchorWithBars(
         pointer,
         rowRetargetCandidates,
         bubbleNear,
+        chartBarRetargetCandidates,
         bubble,
         uiScale,
       ),
