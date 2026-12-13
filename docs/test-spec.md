@@ -1256,6 +1256,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `speechBubbleChrome_retargetDrag_placesCandidateAtEastEdgeMidpoint` | EDIT-24 |
 | 同上 | `speechBubbleChrome_retargetScalesHandleCandidateAndSnapRadiusAtUiScale2` | EDIT-24, SET-01 |
 | 同上 | `speechBubbleChrome_retargetHitIs24AtScale1And48AtScale2`（当たり24×24・取っ手10×10・線当たり `stroke-width` 12。倍率2は48×48・20×20・24。プレビュー `x1` `y1` 4・4） | EDIT-24, SET-01 |
+| 同上 | `speechBubbleChrome_retargetDragClearsWindowSelection`（取っ手の pointerdown から pointerup 後、`window.getSelection().toString()` が ``・`rangeCount` が 0） | EDIT-24 |
+| 同上 | `speechBubbleChrome_editorKeepsTextSelection`（本文欄で先頭2文字を選択し、`selectionStart` が 0・`selectionEnd` が 2・選択スライスが `色付`） | EDIT-24 |
 | 同上 | `speechBubbleChrome_retargetCandidatesOmittedFromMcpPngDuringDrag` | EDIT-24, MCP-01 |
 | 同上 | `speechBubbleChrome_collapsedRetargetHandleAlignsWithAttachPoint` | EDIT-24 |
 | 同上 | `speechBubbleChrome_hidesRetargetHandleWhileEditingText` | EDIT-24 |
@@ -1281,6 +1283,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartBarChrome_showsRetargetHandleWhenSelected` | EDIT-24 |
 | 同上 | `chartBarChrome_retargetPreview_followsPointerAtClient4`（プレビュー `x1` `y1` 4・4。本文「バー吹き出し」・`bubbles` 1件・箱 `left` 364・`top` 50） | EDIT-24 |
 | 同上 | `chartBarChrome_childRetargetDrag_showsFourBarCandidates` | EDIT-24 |
+| 同上 | `chartBarChrome_retargetDragClearsWindowSelection`（`.chart-bar-bubbles-overlay .sidebar-bubble-retarget-handle` の取っ手ドラッグ後、`window.getSelection().toString()` が ``・`rangeCount` が 0） | EDIT-24 |
 | 同上 | `chartBarChrome_deleteTaskRemovesBubbleUndoRestores` | EDIT-24, EDIT-10 |
 | `exportHtml.test.ts` | `buildScheduleHtml_chartBarIncludesVisibleChild` | EDIT-24, EXPORT-01 |
 | 同上 | `buildScheduleHtml_chartBarOmitsHiddenChildAndHandle` | EDIT-24, EXPORT-01 |
