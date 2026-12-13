@@ -145,6 +145,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `settings-diff.spec.ts` | scrolls only the list under the diff heading | TC-FILE-07q |
 | `settings-diff.spec.ts` | scrolls to the parent row and marks it when a deleted task row is pressed | TC-FILE-07w |
 | `settings-diff.spec.ts` | shows no difference after save and turns the empty column into a body when edited | TC-FILE-07c, TC-FILE-07m |
+| `chart-bar-bubble-menu.spec.ts` | adds a bar bubble from the task bar context menu at the right edge | EDIT-24 |
+| 同上 | adds a bar bubble from the task bar context menu at the top edge | EDIT-24 |
 | `sidebar-bubble-diff-strip.spec.ts` | shows the diff strip handle after adding a bubble to a saved file | FILE-07, EDIT-24 |
 | `sidebar-bubble-visible-after-add.spec.ts` | long schedule bubble is visible and hit-testable after context-menu add | EDIT-24 |
 | 同上 | smoke schedule add then keyboard edit commits multiline text | EDIT-24 |
@@ -163,7 +165,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `smoke-edit-drag.spec.ts` | drags one bar across a non-working day without showing 休 | VIEW-09 |
 | `smoke-edit-drag.spec.ts` | extends the selection with shift and arrow keys | EDIT-10 |
 | `smoke-edit-drag.spec.ts` | keeps the empty group 後半 when delete is cancelled | EDIT-12 |
-| `smoke-edit-drag.spec.ts` | keeps 設計 selected when the handle or its inside edge is right-clicked | EDIT-02 |
+| `smoke-edit-drag.spec.ts` | opens the bar menu and keeps 設計 selected when the left edge is right-clicked | EDIT-02 |
 | `smoke-edit-drag.spec.ts` | keeps 調査 when delete is cancelled | EDIT-10 |
 | `smoke-edit-drag.spec.ts` | selects by click, shift range, and ctrl or meta toggle | EDIT-10 |
 | `smoke-edit-drag.spec.ts` | shows month day chips mid drag without overlapping the bar (EDIT-02b) | TC-EDIT-02b |

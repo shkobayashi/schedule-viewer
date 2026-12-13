@@ -379,6 +379,8 @@ function renderBubbleShell(params: {
         type="button"
         data-bubble-id={bubble.id}
         data-chart-bar-bubble=""
+        data-attach-side={bubble.attach.side}
+        data-attach-ratio={String(bubble.attach.ratio)}
         title={bubble.text}
         tabIndex={-1}
         className={`sidebar-bubble-toggle sidebar-bubble-collapsed-marker${
@@ -416,6 +418,8 @@ function renderBubbleShell(params: {
       key={bubble.id}
       data-bubble-id={bubble.id}
       data-chart-bar-bubble=""
+      data-attach-side={bubble.attach.side}
+      data-attach-ratio={String(bubble.attach.ratio)}
       className={`sidebar-bubble${selected ? " selected" : ""}${
         chrome.backgroundColor != null ? " sidebar-bubble--custom-fill" : ""
       }`}

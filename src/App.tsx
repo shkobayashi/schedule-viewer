@@ -61,8 +61,15 @@ import {
   type PaletteCommandDispatchHandlers,
 } from "./operations/dispatchPaletteCommand";
 import {
+  chartBarBubbleAttachForContextMenuClick,
+  chartBarBubbleLayoutEnvFromTimeline,
+} from "./model/chartBarBubbleLayout";
+import { buildTimelineTaskAnchors } from "./model/timelineLiveAnchors";
+import { SPEECH_BUBBLE_DEFAULT_ATTACH } from "./model/bubbleAttach";
+import {
   contextMenuTarget,
   type ContextMenuState,
+  type ContextMenuTaskSurface,
 } from "./operations/contextMenuTypes";
 import {
   usesCommandKey,
@@ -4936,14 +4943,99 @@ function App() {
   }, [contextMenu]);
 
   const openTaskContextMenu = useCallback(
-    (taskId: ScheduleId, x: number, y: number) => {
+    (
+      taskId: ScheduleId,
+      x: number,
+      y: number,
+      surface: ContextMenuTaskSurface,
+    ) => {
       if (linkSourceId != null) return;
       captureBarVisibleSpanForPreserve(taskId);
       schedule.selectTaskFromContextMenu(taskId);
       revealTaskRow(taskId);
-      setContextMenu({ kind: "task", taskId, x, y });
+      setContextMenu({ kind: "task", taskId, x, y, surface });
     },
     [captureBarVisibleSpanForPreserve, linkSourceId, revealTaskRow, schedule],
+  );
+
+  const openTaskContextMenuFromSidebar = useCallback(
+    (taskId: ScheduleId, x: number, y: number) => {
+      openTaskContextMenu(taskId, x, y, "sidebar");
+    },
+    [openTaskContextMenu],
+  );
+
+  const openTaskContextMenuFromChart = useCallback(
+    (taskId: ScheduleId, x: number, y: number) => {
+      openTaskContextMenu(taskId, x, y, "chart");
+    },
+    [openTaskContextMenu],
+  );
+
+  const createSpeechBubbleForTaskContextMenu = useCallback(
+    (
+      taskId: ScheduleId,
+      surface: ContextMenuTaskSurface,
+      clientX: number,
+      clientY: number,
+    ) => {
+      if (surface === "sidebar") {
+        schedule.createSpeechBubbleForRow(taskId);
+        return;
+      }
+      const overlay =
+        mainRef.current?.querySelector(".chart-bar-bubbles-overlay") ??
+        mainRef.current?.querySelector(".timeline-body");
+      const liveAnchors = buildTimelineTaskAnchors({
+        visibleRows: chartVisibleRows,
+        scrollY,
+        rowHeight,
+        barHeight,
+        pxPerDay,
+        dateToX,
+      });
+      const env = chartBarBubbleLayoutEnvFromTimeline({
+        rows: chartVisibleRows,
+        scrollX,
+        scrollY,
+        viewportWidth: Math.max(200, timelineWidth),
+        viewportHeight: bodyHeight,
+        rowHeight,
+        barHeight,
+        hiddenIndexes: stickyLayout.hiddenIndexes,
+        stickyDraws: stickyLayout.draws,
+        scale: uiScale,
+        liveAnchors,
+        collapsedBubbleIds: schedule.collapsedBubbleIdSet,
+        bubblesHidden: schedule.bubblesHidden,
+      });
+      const attach =
+        overlay instanceof HTMLElement
+          ? chartBarBubbleAttachForContextMenuClick({
+              env,
+              taskId,
+              overlay,
+              clientX,
+              clientY,
+            })
+          : SPEECH_BUBBLE_DEFAULT_ATTACH;
+      schedule.createSpeechBubbleForBar(taskId, attach);
+    },
+    [
+      barHeight,
+      bodyHeight,
+      chartVisibleRows,
+      dateToX,
+      pxPerDay,
+      rowHeight,
+      schedule,
+      scrollX,
+      scrollY,
+      stickyLayout.draws,
+      stickyLayout.hiddenIndexes,
+      timelineWidth,
+      uiScale,
+    ],
   );
 
   const openMilestoneContextMenu = useCallback(
@@ -5085,7 +5177,7 @@ function App() {
         );
       const taskId = row?.dataset.taskId ?? null;
       if (taskId == null) return;
-      openTaskContextMenu(taskId as ScheduleId, 520, 360);
+      openTaskContextMenu(taskId as ScheduleId, 520, 360, "sidebar");
     };
     (
       window as Window & {
@@ -5133,6 +5225,7 @@ function App() {
       showLineage,
       startConnectionLink,
       createSpeechBubbleForRow: schedule.createSpeechBubbleForRow,
+      createSpeechBubbleForTaskContextMenu,
       deleteSpeechBubble: schedule.deleteSpeechBubble,
       commitSpeechBubbleStyle: schedule.commitSpeechBubbleStyle,
     }),
@@ -5160,6 +5253,7 @@ function App() {
       showLineage,
       startConnectionLink,
       schedule.createSpeechBubbleForRow,
+      createSpeechBubbleForTaskContextMenu,
       schedule.deleteSpeechBubble,
       schedule.commitSpeechBubbleStyle,
     ],
@@ -5169,6 +5263,14 @@ function App() {
     if (contextMenu == null) return [];
     return buildContextMenuItems({
       target: contextMenuTarget(contextMenu),
+      taskContextMenu:
+        contextMenu.kind === "task"
+          ? {
+              surface: contextMenu.surface,
+              clientX: contextMenu.x,
+              clientY: contextMenu.y,
+            }
+          : undefined,
       categories,
       outline,
       levels,
@@ -5436,7 +5538,7 @@ function App() {
           milestones={showScheduleBody ? schedule.milestones : []}
           onToggleCollapse={schedule.toggleCollapsed}
           onOpenTaskNote={schedule.openTaskNoteDialog}
-          onTaskContextMenu={openTaskContextMenu}
+          onTaskContextMenu={openTaskContextMenuFromSidebar}
           onHierarchyContextMenu={openHierarchyContextMenu}
           onMilestoneGroupContextMenu={openMilestoneGroupContextMenu}
           onToggleMilestoneGroupGuideLines={toggleMilestoneGroupGuideLines}
@@ -5561,7 +5663,7 @@ function App() {
             links={links}
             connections={taskConnections}
             onOpenEdit={openTaskFromChart}
-            onTaskContextMenu={openTaskContextMenu}
+            onTaskContextMenu={openTaskContextMenuFromChart}
             onWheelBody={onWheelBody}
             onWheelHeader={onWheelHeader}
             onPan={panBy}

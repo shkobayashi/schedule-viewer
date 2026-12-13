@@ -268,11 +268,11 @@ TC-MCP-01k から TC-MCP-01o は、ツールを直接呼ばない。画面を操
 
 ### RG-S3-6
 
-操作: 「設計」を選び、期間ハンドルとそのすぐ内側を右クリックする。
+操作: 「設計」を選び、左端の内側を右クリックする。
 
-期待: メニューは出ない。選択は「設計」のままである。
+期待: バーのメニューが開き、「吹き出しを追加」が出る。選択は「設計」のままである。
 
-扱い: 自動:e2e/browser-regression/specs/smoke-edit-drag.spec.ts#keeps 設計 selected when the handle or its inside edge is right-clicked。この手順は手で行わない。
+扱い: 自動:e2e/browser-regression/specs/smoke-edit-drag.spec.ts#opens the bar menu and keeps 設計 selected when the left edge is right-clicked。この手順は手で行わない。
 
 ### RG-S3-7
 

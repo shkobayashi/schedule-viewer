@@ -39,7 +39,11 @@ import {
   contextMenuLabel,
 } from "./operationLabelLink";
 import { OPERATION_ID } from "./operationIds";
-import type { ContextMenuItem, ContextMenuTarget } from "./contextMenuTypes";
+import type {
+  ContextMenuItem,
+  ContextMenuTarget,
+  ContextMenuTaskSurface,
+} from "./contextMenuTypes";
 
 export type ContextMenuItemHandlers = {
   setMilestoneMarkVisible: (milestoneId: ScheduleId, visible: boolean) => void;
@@ -80,6 +84,12 @@ export type ContextMenuItemHandlers = {
   showLineage: (taskId: ScheduleId) => void;
   startConnectionLink: (taskId: ScheduleId) => void;
   createSpeechBubbleForRow: (rowId: ScheduleId) => void;
+  createSpeechBubbleForTaskContextMenu: (
+    taskId: ScheduleId,
+    surface: ContextMenuTaskSurface,
+    clientX: number,
+    clientY: number,
+  ) => void;
   deleteSpeechBubble: (bubbleId: ScheduleId) => void;
   commitSpeechBubbleStyle: (
     bubbleId: ScheduleId,
@@ -109,6 +119,11 @@ export type BuildContextMenuItemsParams = {
   speechBubbleTextEditing: boolean;
   colorScheme: ResolvedColorScheme;
   handlers: ContextMenuItemHandlers;
+  taskContextMenu?: {
+    surface: ContextMenuTaskSurface;
+    clientX: number;
+    clientY: number;
+  };
 };
 
 export function buildContextMenuItems(
@@ -131,6 +146,7 @@ export function buildContextMenuItems(
     speechBubbleTextEditing,
     colorScheme,
     handlers,
+    taskContextMenu,
   } = params;
 
   if (target.kind === "speechBubble") {
@@ -549,7 +565,18 @@ export function buildContextMenuItems(
       type: "item",
       id: OPERATION_ID.addSpeechBubble,
       label: contextMenuLabel(OPERATION_ID.addSpeechBubble),
-      onSelect: () => handlers.createSpeechBubbleForRow(taskId),
+      onSelect: () => {
+        if (taskContextMenu != null) {
+          handlers.createSpeechBubbleForTaskContextMenu(
+            taskId,
+            taskContextMenu.surface,
+            taskContextMenu.clientX,
+            taskContextMenu.clientY,
+          );
+        } else {
+          handlers.createSpeechBubbleForRow(taskId);
+        }
+      },
     },
     { type: "separator", id: "task-sep-2" },
     {

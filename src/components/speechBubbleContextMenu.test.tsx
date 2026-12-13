@@ -144,6 +144,7 @@ function speechBubbleHandlers(
     showLineage: vi.fn(),
     startConnectionLink: vi.fn(),
     createSpeechBubbleForRow: vi.fn(),
+    createSpeechBubbleForTaskContextMenu: vi.fn(),
     deleteSpeechBubble: vi.fn(),
     commitSpeechBubbleStyle,
   };

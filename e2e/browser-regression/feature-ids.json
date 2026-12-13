@@ -63,7 +63,7 @@
   "settings-diff.spec.ts|closes the field overlay with escape": "SET-10",
   "smoke-edit-drag.spec.ts|does not focus the detail name when the period edge is clicked": "EDIT-03",
   "smoke-edit-drag.spec.ts|commits a drag that starts as a right click and undoes it once": "EDIT-02, EDIT-11",
-  "smoke-edit-drag.spec.ts|keeps 設計 selected when the handle or its inside edge is right-clicked": "EDIT-02",
+  "smoke-edit-drag.spec.ts|opens the bar menu and keeps 設計 selected when the left edge is right-clicked": "EDIT-02",
   "smoke-edit-drag.spec.ts|shows only delete after shift-clicking 調査 and 設計": "EDIT-10",
   "smoke-edit-drag.spec.ts|shows only add-milestone on an empty chart right click": "EDIT-07",
   "smoke-edit-drag.spec.ts|keeps 調査 when delete is cancelled": "EDIT-10",
