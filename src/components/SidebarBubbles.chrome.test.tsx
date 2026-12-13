@@ -534,6 +534,12 @@ describe("SidebarBubbles chrome", () => {
       document.querySelector(".sidebar-bubble-retarget-handle"),
     ).not.toBeNull();
     expect(document.querySelector(".sidebar-bubble-body")).toBeNull();
+    expect(document.querySelector(".sidebar-bubble-tail-hit")).toBeNull();
+    const retargetHit = document.querySelector(
+      ".sidebar-bubble-retarget-hit",
+    ) as HTMLElement;
+    expect(Number.parseFloat(retargetHit.style.width)).toBe(24);
+    expect(Number.parseFloat(retargetHit.style.height)).toBe(24);
   });
 
   it("speechBubbleChrome_retargetChromeOmittedFromMcpPng", () => {
