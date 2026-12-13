@@ -8,6 +8,7 @@ import {
 } from "react";
 import { ChartBubbleRetargetChrome } from "./ChartBubbleRetargetChrome";
 import { SpeechBubbleBox } from "./SpeechBubbleBox";
+import { SpeechBubbleTails } from "./SpeechBubbleTails";
 import type { ChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
 import type { BubbleAttach } from "../model/types";
 import {
@@ -299,21 +300,11 @@ export function ChartBarBubbles({
       className="chart-bar-bubbles-overlay"
       aria-hidden={linkMode}
     >
-      <svg className="sidebar-bubbles-tails" aria-hidden>
-        {paintLayouts.map((layout) => {
-          if (collapsedBubbleIds.has(layout.bubble.id)) return null;
-          return (
-            <line
-              key={`chart-tail-${layout.bubble.id}`}
-              x1={layout.anchorPoint.x}
-              y1={layout.anchorPoint.y}
-              x2={layout.tailEnd.x}
-              y2={layout.tailEnd.y}
-              className="sidebar-bubble-tail"
-            />
-          );
-        })}
-      </svg>
+      <SpeechBubbleTails
+        paintLayouts={paintLayouts}
+        collapsedBubbleIds={collapsedBubbleIds}
+        keyPrefix="chart-tail-"
+      />
       {paintLayouts.map((layout) => {
         const bubble = layout.bubble;
         const collapsed = collapsedBubbleIds.has(bubble.id);
