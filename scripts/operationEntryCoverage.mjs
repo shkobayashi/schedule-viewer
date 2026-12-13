@@ -1034,6 +1034,7 @@ function validateSharedMenus(row, catalog, errors) {
       if (
         core &&
         !catalog.sharedFileMenuLabels.includes(core) &&
+        !(catalog.hamburgerMidLabels ?? []).includes(core) &&
         !catalog.hamburgerTailLabels.includes(core) &&
         !(catalog.hamburgerExtraLabels ?? []).includes(core) &&
         !/^設定（/.test(hamburger)
