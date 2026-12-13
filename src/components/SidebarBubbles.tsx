@@ -1021,7 +1021,7 @@ export function SidebarBubbles({
               data-bubble-id={bubble.id}
               title={bubble.text}
               tabIndex={-1}
-              className={`sidebar-bubble-toggle sidebar-bubble-collapsed-marker${
+              className={`sidebar-bubble sidebar-bubble-toggle sidebar-bubble-collapsed-marker${
                 selected ? " selected" : ""
               }`}
               style={{

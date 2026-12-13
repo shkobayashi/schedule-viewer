@@ -1044,6 +1044,7 @@ export function Timeline({
           canEditDocument={canEditDocument}
           speechBubbleEditingId={speechBubbleEditingId}
           onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
+          onCommitSpeechBubbleMove={onCommitSpeechBubbleMove}
           onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
         />
         <ChartLinkBubbles

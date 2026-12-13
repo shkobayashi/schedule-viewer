@@ -1,4 +1,11 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { ChartBubbleRetargetChrome } from "./ChartBubbleRetargetChrome";
 import type { ChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
 import type { BubbleAttach } from "../model/types";
@@ -8,6 +15,7 @@ import {
   layoutVisibleChartBarBubblePaints,
 } from "../model/chartBarBubbleLayout";
 import {
+  pointerDeltaToUnscaled,
   sidebarBubbleDisplayBox,
   type SidebarBubblePaintLayout,
 } from "../model/bubbleLayout";
@@ -18,6 +26,20 @@ import {
 import type { TimelineLiveAnchor } from "../model/timelineLiveAnchors";
 import type { StickyLayout } from "../model/stickyRows";
 import type { ScheduleId, SpeechBubble, VisibleRow } from "../model/types";
+
+const BUBBLE_MOVE_THRESHOLD_PX = 3;
+
+type MoveDrag = {
+  bubbleId: ScheduleId;
+  pointerId: number;
+  startX: number;
+  startY: number;
+  startDx: number;
+  startDy: number;
+  nextDx: number;
+  nextDy: number;
+  moved: boolean;
+};
 
 type ChartBarBubblesProps = {
   bubbles: readonly SpeechBubble[] | undefined;
@@ -48,6 +70,12 @@ type ChartBarBubblesProps = {
     dx: number,
     dy: number,
   ) => void;
+  onCommitSpeechBubbleMove?: (
+    bubbleId: ScheduleId,
+    dx: number,
+    dy: number,
+    touchOrder: boolean,
+  ) => void;
   onSpeechBubbleDraggingChange?: (dragging: boolean) => void;
 };
 
@@ -74,13 +102,29 @@ export function ChartBarBubbles({
   canEditDocument = false,
   speechBubbleEditingId = null,
   onCommitSpeechBubbleRetarget,
+  onCommitSpeechBubbleMove,
   onSpeechBubbleDraggingChange,
 }: ChartBarBubblesProps) {
   const heightByIdRef = useRef(new Map<ScheduleId, number>());
   const overlayRef = useRef<HTMLDivElement | null>(null);
+  const moveDragRef = useRef<MoveDrag | null>(null);
   const [, bumpMeasure] = useState(0);
+  const [liveDxDy, setLiveDxDy] = useState<{
+    id: ScheduleId;
+    dx: number;
+    dy: number;
+  } | null>(null);
 
   const list = useMemo(() => chartBarSpeechBubbles(bubbles), [bubbles]);
+  const layoutList = useMemo(
+    () =>
+      list.map((bubble) => ({
+        ...bubble,
+        dx: liveDxDy?.id === bubble.id ? liveDxDy.dx : bubble.dx,
+        dy: liveDxDy?.id === bubble.id ? liveDxDy.dy : bubble.dy,
+      })),
+    [list, liveDxDy],
+  );
 
   const layoutEnv = useMemo(
     () =>
@@ -120,9 +164,9 @@ export function ChartBarBubbles({
   );
 
   const paintLayouts = useMemo(() => {
-    const map = layoutVisibleChartBarBubblePaints(list, layoutEnv);
+    const map = layoutVisibleChartBarBubblePaints(layoutList, layoutEnv);
     return [...map.values()];
-  }, [layoutEnv, list]);
+  }, [layoutEnv, layoutList]);
 
   const selectBubble = useCallback(
     (bubbleId: ScheduleId) => {
@@ -130,6 +174,119 @@ export function ChartBarBubbles({
     },
     [onSelectedBubbleIdChange],
   );
+
+  const finishMoveDrag = useCallback(
+    (pointerId?: number) => {
+      const drag = moveDragRef.current;
+      if (drag == null) return;
+      if (pointerId != null && drag.pointerId !== pointerId) return;
+      moveDragRef.current = null;
+      onSpeechBubbleDraggingChange?.(false);
+      const bubble = list.find((item) => item.id === drag.bubbleId);
+      if (bubble == null || onCommitSpeechBubbleMove == null) {
+        setLiveDxDy(null);
+        return;
+      }
+      const touchOrder =
+        drag.moved || list[list.length - 1]?.id !== bubble.id;
+      if (drag.moved) {
+        onCommitSpeechBubbleMove(
+          bubble.id,
+          drag.nextDx,
+          drag.nextDy,
+          touchOrder,
+        );
+      } else if (touchOrder) {
+        onCommitSpeechBubbleMove(bubble.id, bubble.dx, bubble.dy, true);
+      }
+      setLiveDxDy(null);
+    },
+    [list, onCommitSpeechBubbleMove, onSpeechBubbleDraggingChange],
+  );
+
+  const applyMovePointer = useCallback(
+    (clientX: number, clientY: number, pointerId: number) => {
+      const drag = moveDragRef.current;
+      if (drag == null || drag.pointerId !== pointerId) return;
+      const deltaX = clientX - drag.startX;
+      const deltaY = clientY - drag.startY;
+      if (
+        !drag.moved &&
+        Math.hypot(deltaX, deltaY) >= BUBBLE_MOVE_THRESHOLD_PX
+      ) {
+        drag.moved = true;
+      }
+      const nextDx =
+        drag.startDx + pointerDeltaToUnscaled(deltaX, uiScale);
+      const nextDy =
+        drag.startDy + pointerDeltaToUnscaled(deltaY, uiScale);
+      drag.nextDx = nextDx;
+      drag.nextDy = nextDy;
+      if (drag.moved) {
+        setLiveDxDy({ id: drag.bubbleId, dx: nextDx, dy: nextDy });
+      }
+    },
+    [uiScale],
+  );
+
+  const beginMove = useCallback(
+    (bubble: SpeechBubble, event: ReactPointerEvent<HTMLElement>) => {
+      if (collapsedBubbleIds.has(bubble.id)) return;
+      if (!canEditDocument || speechBubbleEditingId != null) return;
+      if (onCommitSpeechBubbleMove == null) return;
+      if (event.button !== 0) return;
+      event.stopPropagation();
+      selectBubble(bubble.id);
+      const startDx =
+        liveDxDy?.id === bubble.id ? liveDxDy.dx : bubble.dx;
+      const startDy =
+        liveDxDy?.id === bubble.id ? liveDxDy.dy : bubble.dy;
+      moveDragRef.current = {
+        bubbleId: bubble.id,
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        startDx,
+        startDy,
+        nextDx: startDx,
+        nextDy: startDy,
+        moved: false,
+      };
+      onSpeechBubbleDraggingChange?.(true);
+      if ("setPointerCapture" in event.currentTarget) {
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }
+    },
+    [
+      canEditDocument,
+      collapsedBubbleIds,
+      liveDxDy,
+      onCommitSpeechBubbleMove,
+      onSpeechBubbleDraggingChange,
+      selectBubble,
+      speechBubbleEditingId,
+    ],
+  );
+
+  useEffect(() => {
+    const onPointerMove = (event: PointerEvent) => {
+      applyMovePointer(event.clientX, event.clientY, event.pointerId);
+    };
+    const onPointerUp = (event: PointerEvent) => {
+      finishMoveDrag(event.pointerId);
+    };
+    const onPointerCancel = (event: PointerEvent) => {
+      finishMoveDrag(event.pointerId);
+    };
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerCancel);
+    return () => {
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerCancel);
+    };
+  }, [applyMovePointer, finishMoveDrag]);
 
   if (bubblesHidden || paintLayouts.length === 0) return null;
 
@@ -163,6 +320,7 @@ export function ChartBarBubbles({
           onSelect: selectBubble,
           onBubbleContextMenu,
           onToggleSpeechBubbleCollapsed,
+          onBeginMove: beginMove,
           remeasure: (id, height) => {
             const prev = heightByIdRef.current.get(id);
             if (prev === height) return;
@@ -202,6 +360,10 @@ function renderBubbleShell(params: {
   onSelect: (id: ScheduleId) => void;
   onBubbleContextMenu: (bubbleId: ScheduleId, x: number, y: number) => void;
   onToggleSpeechBubbleCollapsed?: (bubbleId: ScheduleId) => void;
+  onBeginMove?: (
+    bubble: SpeechBubble,
+    event: ReactPointerEvent<HTMLElement>,
+  ) => void;
   remeasure: (id: ScheduleId, height: number) => void;
   linkMode: boolean;
 }) {
@@ -285,6 +447,7 @@ function renderBubbleShell(params: {
           if (node == null) return;
           params.remeasure(bubble.id, node.getBoundingClientRect().height);
         }}
+        onPointerDown={(event) => params.onBeginMove?.(bubble, event)}
         style={
           chrome.backgroundColor != null
             ? { backgroundColor: chrome.backgroundColor }
