@@ -456,7 +456,9 @@ export function matchSpeechBubbleStepShortcut(
   return null;
 }
 
-export type SpeechBubbleCollapseShortcutContext = SpeechBubbleNavShortcutContext;
+export type SpeechBubbleCollapseShortcutContext = SpeechBubbleNavShortcutContext & {
+  selectedBubbleId?: string | null;
+};
 
 export function matchSpeechBubbleCollapseShortcut(
   event: ShortcutKeyEvent,
@@ -468,7 +470,7 @@ export function matchSpeechBubbleCollapseShortcut(
     context.filterPanelOpen ||
     context.linkSourceId != null ||
     context.speechBubbleTextEditing ||
-    context.visibleSpeechBubbleCount <= 0
+    (context.visibleSpeechBubbleCount <= 0 && context.selectedBubbleId == null)
   ) {
     return false;
   }

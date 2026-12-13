@@ -5435,6 +5435,8 @@ function App() {
             ? () => handleCheckForUpdates(false)
             : undefined
         }
+        bubblesHidden={schedule.bubblesHidden}
+        onToggleSpeechBubblesHidden={() => schedule.toggleSpeechBubblesHidden()}
         onExportHtml={() => {
           flushTitleEdit();
           setExportOpen(true);
