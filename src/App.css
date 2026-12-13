@@ -2764,11 +2764,13 @@ button:focus-visible,
   box-sizing: border-box;
   border-radius: 50%;
   pointer-events: auto;
+  user-select: none;
 }
 
 .sidebar-bubble-tail-hit {
   pointer-events: stroke;
   stroke: transparent;
+  user-select: none;
 }
 
 .sidebar-bubble-tail-preview {
@@ -2895,6 +2897,7 @@ button:focus-visible,
   border-radius: 50%;
   background: var(--surface);
   cursor: grab;
+  user-select: none;
 }
 
 .sidebar-bubble-retarget-candidate {

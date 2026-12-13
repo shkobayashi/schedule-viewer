@@ -679,6 +679,8 @@ export function SidebarBubbles({
   ) => {
     if (!canEditDocument || editingBubbleId != null || linkMode) return;
     if (event.button !== 0) return;
+    event.preventDefault();
+    window.getSelection()?.removeAllRanges();
     event.stopPropagation();
     selectBubble(bubble.id);
     const displayBox = sidebarBubbleDisplayBox(layout, collapsed, uiScale);
