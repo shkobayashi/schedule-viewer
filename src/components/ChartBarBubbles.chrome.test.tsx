@@ -785,6 +785,56 @@ describe("ChartBarBubbles chrome", () => {
     expect(Number.parseFloat(handle.style.height)).toBe(10);
   });
 
+  it("chartBarChrome_retargetPreview_followsPointerAtClient4", async () => {
+    const path = "/tmp/chart-bar-bubbles/retarget-preview-bar.json";
+    await mountApp(
+      { path, contents: scheduleJsonFilteredBarBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartBarBubblesVisible();
+    await waitFor(() => {
+      expect(appChartBarBubbleElements()).toHaveLength(1);
+    });
+    const bubble = document.querySelector(
+      `[data-bubble-id="${BUBBLE}"]`,
+    ) as HTMLElement;
+    fireEvent.pointerDown(bubble, { button: 0, pointerId: 30 });
+    const hit = await waitFor(() => {
+      const el = document.querySelector(
+        ".chart-bar-bubbles-overlay .sidebar-bubble-tail-hit",
+      ) as SVGElement;
+      expect(el).not.toBeNull();
+      return el;
+    });
+    fireEvent.pointerDown(hit, {
+      button: 0,
+      pointerId: 31,
+      clientX: 4,
+      clientY: 4,
+    });
+    fireEvent.pointerMove(document, {
+      pointerId: 31,
+      clientX: 4,
+      clientY: 4,
+      buttons: 1,
+    });
+    const preview = document.querySelector(
+      ".sidebar-bubble-tail-preview",
+    ) as SVGLineElement;
+    expect(preview.getAttribute("x1")).toBe("4");
+    expect(preview.getAttribute("y1")).toBe("4");
+    expect(Number.parseFloat(bubble.style.left)).toBe(364);
+    expect(Number.parseFloat(bubble.style.top)).toBe(50);
+    expect(document.body.textContent).toContain("バー吹き出し");
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles).toHaveLength(1);
+    expect(doc.bubbles?.[0]?.text).toBe("バー吹き出し");
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+  }, 15000);
+
   it("chartBarChrome_deleteTaskRemovesBubbleUndoRestores", async () => {
     const path = "/tmp/chart-bar-bubbles/delete-task-bar.json";
     await mountApp(
