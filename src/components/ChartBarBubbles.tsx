@@ -17,6 +17,7 @@ import {
 import {
   pointerDeltaToUnscaled,
   sidebarBubbleDisplayBox,
+  type RowRetargetCandidate,
   type SidebarBubblePaintLayout,
 } from "../model/bubbleLayout";
 import {
@@ -77,6 +78,7 @@ type ChartBarBubblesProps = {
     touchOrder: boolean,
   ) => void;
   onSpeechBubbleDraggingChange?: (dragging: boolean) => void;
+  rowRetargetCandidates?: readonly RowRetargetCandidate[];
 };
 
 export function ChartBarBubbles({
@@ -104,6 +106,7 @@ export function ChartBarBubbles({
   onCommitSpeechBubbleRetarget,
   onCommitSpeechBubbleMove,
   onSpeechBubbleDraggingChange,
+  rowRetargetCandidates = [],
 }: ChartBarBubblesProps) {
   const heightByIdRef = useRef(new Map<ScheduleId, number>());
   const overlayRef = useRef<HTMLDivElement | null>(null);
@@ -336,6 +339,7 @@ export function ChartBarBubbles({
           paints={paintLayouts}
           allChartPaints={chartRetargetContext.allChartPaints}
           staticCandidates={chartRetargetContext.bodyStaticCandidates}
+          rowRetargetCandidates={rowRetargetCandidates}
           bubbles={bubbles}
           selectedBubbleId={selectedBubbleId}
           collapsedBubbleIds={collapsedBubbleIds}

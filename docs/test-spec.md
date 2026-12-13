@@ -1281,6 +1281,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartBarChrome_showsRetargetHandleWhenSelected` | EDIT-24 |
 | 同上 | `chartBarChrome_retargetPreview_followsPointerAtClient4`（プレビュー `x1` `y1` 4・4。本文「バー吹き出し」・`bubbles` 1件・箱 `left` 364・`top` 50） | EDIT-24 |
 | 同上 | `chartBarChrome_childRetargetDrag_showsFourBarCandidates` | EDIT-24 |
+| 同上 | `chartBarRetarget_showsRowCandidateAndMissKeepsExplanation` | EDIT-24, VIEW-16 |
+| 同上 | `chartBarRetarget_dropOnRowEastMidpointCommitsRow` | EDIT-24, EDIT-10, VIEW-16 |
 | 同上 | `chartBarChrome_deleteTaskRemovesBubbleUndoRestores` | EDIT-24, EDIT-10 |
 | `exportHtml.test.ts` | `buildScheduleHtml_chartBarIncludesVisibleChild` | EDIT-24, EXPORT-01 |
 | 同上 | `buildScheduleHtml_chartBarOmitsHiddenChildAndHandle` | EDIT-24, EXPORT-01 |
@@ -1297,6 +1299,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartMilestoneChrome_boxAtLiteralPixelsWhenUiScale2` | EDIT-24, SET-01 |
 | 同上 | `chartMilestoneChrome_pngIncludesBoxExcludesHandle` | EDIT-24, MCP-01 |
 | 同上 | `chartMilestoneChrome_showsRetargetHandleWhenSelected` | EDIT-24 |
+| 同上 | `chartMilestoneRetarget_rowCandidateAddsBodyOffset` | EDIT-24, VIEW-16 |
 | `exportHtml.test.ts` | `buildScheduleHtml_chartMilestoneIncludesVisibleChild` | EDIT-24, EXPORT-01 |
 | 同上 | `buildScheduleHtml_chartMilestoneOmitsHiddenChildAndHandle` | EDIT-24, EXPORT-01 |
 | `exportExcel.test.ts` | `buildExcelExportPayload_chartMilestoneOmitsHiddenChild` | EDIT-24, EXPORT-01 |
@@ -1322,6 +1325,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartConnectionChrome_retargetScalesHandleAtUiScale2` | EDIT-24, SET-01 |
 | 同上 | `chartConnectionChrome_deleteEndpointRemovesBubbleOneUndo` | EDIT-24, EDIT-10 |
 | 同上 | `chartPredecessorChrome_showsRetargetHandleWhenSelected` | EDIT-24 |
+| 同上 | `chartPredecessorRetarget_dropOnRowEastMidpointCommitsRow` | EDIT-24 |
 | 同上 | `chartPredecessorChrome_editPlanClearPredecessorsRemovesBubbleUndoRestores` | EDIT-24, EDIT-10, MCP-01 |
 | `chartBubbleRetarget.test.ts` | `chartConnectionChrome_retargetDrag_showsTwentyTwoCandidatesAtLiteralPixels`（候補22件。棒12・線10） | EDIT-24 |
 | `dependencies.test.ts` | `returns polyline midpoint at ratio half` | EDIT-24 |

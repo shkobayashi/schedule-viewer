@@ -9,6 +9,7 @@ import {
 } from "../model/chartLinkBubbleLayout";
 import {
   sidebarBubbleDisplayBox,
+  type RowRetargetCandidate,
   type SidebarBubblePaintLayout,
 } from "../model/bubbleLayout";
 import {
@@ -43,6 +44,7 @@ type ChartLinkBubblesProps = {
     dy: number,
   ) => void;
   onSpeechBubbleDraggingChange?: (dragging: boolean) => void;
+  rowRetargetCandidates?: readonly RowRetargetCandidate[];
 };
 
 export function ChartLinkBubbles({
@@ -64,6 +66,7 @@ export function ChartLinkBubbles({
   speechBubbleEditingId = null,
   onCommitSpeechBubbleRetarget,
   onSpeechBubbleDraggingChange,
+  rowRetargetCandidates = [],
 }: ChartLinkBubblesProps) {
   const heightByIdRef = useRef(new Map<ScheduleId, number>());
   const overlayRef = useRef<HTMLDivElement | null>(null);
@@ -155,6 +158,7 @@ export function ChartLinkBubbles({
           paints={paintLayouts}
           allChartPaints={chartRetargetContext.allChartPaints}
           staticCandidates={chartRetargetContext.bodyStaticCandidates}
+          rowRetargetCandidates={rowRetargetCandidates}
           bubbles={bubbles}
           selectedBubbleId={selectedBubbleId}
           collapsedBubbleIds={collapsedBubbleIds}

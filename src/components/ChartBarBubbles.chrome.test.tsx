@@ -13,7 +13,10 @@ import { shouldCaptureNodeForMcp } from "../model/captureMainForMcp";
 import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
 import { categoryCollapseKey, computeVisibleRows } from "../model/rows";
 import { buildTimelineTaskAnchors } from "../model/timelineLiveAnchors";
-import { MCP_TOOL_SET_VIEW } from "../model/mcpToolNames";
+import {
+  MCP_TOOL_EXPLAIN_OVERLAY,
+  MCP_TOOL_SET_VIEW,
+} from "../model/mcpToolNames";
 import { SCHEDULE_SCHEMA_VERSION } from "../model/types";
 import type {
   Category,
@@ -923,5 +926,121 @@ describe("ChartBarBubbles chrome", () => {
     ) as HTMLElement;
     expect(Number.parseFloat(right.style.left)).toBe(348);
     expect(Number.parseFloat(right.style.top)).toBe(76);
+  }, 15000);
+
+  async function beginChartBarRetargetDrag(pointerId = 51) {
+    const bubble = document.querySelector(
+      `[data-bubble-id="${BUBBLE}"]`,
+    ) as HTMLElement;
+    fireEvent.pointerDown(bubble, { button: 0, pointerId });
+    const handle = await waitFor(() => {
+      const el = document.querySelector(
+        ".chart-bar-bubbles-overlay .sidebar-bubble-retarget-handle",
+      ) as HTMLElement;
+      expect(el).not.toBeNull();
+      return el;
+    });
+    const rect = handle.getBoundingClientRect();
+    fireEvent.pointerDown(handle, {
+      button: 0,
+      pointerId: pointerId + 1,
+      clientX: rect.left + rect.width / 2,
+      clientY: rect.top + rect.height / 2,
+    });
+    fireEvent.pointerMove(document, {
+      pointerId: pointerId + 1,
+      clientX: rect.left + 40,
+      clientY: rect.top,
+      buttons: 1,
+    });
+    return { pointerId: pointerId + 1 };
+  }
+
+  it("chartBarRetarget_showsRowCandidateAndMissKeepsExplanation", async () => {
+    const path = "/tmp/chart-bar-bubbles/retarget-row-explain-bar.json";
+    await mountApp({ path, contents: scheduleJsonFilteredBarBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartBarBubblesVisible();
+    await runMcpTool(mcpBridge, MCP_TOOL_EXPLAIN_OVERLAY, {
+      translucent: true,
+      summary: "行候補中も残る",
+    });
+    expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
+    expect(document.querySelectorAll("[data-retarget-row-id]")).toHaveLength(0);
+    const { pointerId } = await beginChartBarRetargetDrag(60);
+    expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
+    expect(document.querySelectorAll("[data-retarget-row-id]")).toHaveLength(3);
+    const row = document.querySelector(
+      `[data-retarget-row-id="${TASK_A}"]`,
+    ) as HTMLElement;
+    expect(Number.parseFloat(row.style.left)).toBe(-4);
+    expect(Number.parseFloat(row.style.top)).toBe(76);
+    expect(Number.parseFloat(row.style.width)).toBe(8);
+    expect(Number.parseFloat(row.style.height)).toBe(8);
+    fireEvent.pointerUp(document, {
+      clientX: 900,
+      clientY: 4,
+      buttons: 0,
+      pointerId,
+    });
+    expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles).toHaveLength(1);
+    expect(doc.bubbles?.[0]?.target.kind).toBe("bar");
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+  }, 15000);
+
+  it("chartBarRetarget_dropOnRowEastMidpointCommitsRow", async () => {
+    const path = "/tmp/chart-bar-bubbles/retarget-row-commit-bar.json";
+    await mountApp({ path, contents: scheduleJsonFilteredBarBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartBarBubblesVisible();
+    await runMcpTool(mcpBridge, MCP_TOOL_EXPLAIN_OVERLAY, {
+      translucent: true,
+      summary: "付け替えで消える",
+    });
+    expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
+    const beforeText = "バー吹き出し";
+    const { pointerId } = await beginChartBarRetargetDrag(70);
+    const row = document.querySelector(
+      `[data-retarget-row-id="${TASK_A}"]`,
+    ) as HTMLElement;
+    const overlay = document.querySelector(
+      ".chart-bar-bubbles-overlay",
+    ) as HTMLElement;
+    const overlayRect = overlay.getBoundingClientRect();
+    const left = Number.parseFloat(row.style.left);
+    const top = Number.parseFloat(row.style.top);
+    const aimX = overlayRect.left + left + 4;
+    const aimY = overlayRect.top + top + 4;
+    fireEvent.pointerMove(document, {
+      pointerId,
+      clientX: aimX,
+      clientY: aimY,
+      buttons: 1,
+    });
+    fireEvent.pointerUp(document, {
+      clientX: aimX,
+      clientY: aimY,
+      buttons: 0,
+      pointerId,
+    });
+    await waitFor(() => {
+      expect(screen.queryByText("説明を表示しています")).toBeNull();
+    });
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles).toHaveLength(1);
+    expect(doc.bubbles?.[0]?.text).toBe(beforeText);
+    expect(doc.bubbles?.[0]?.target.kind).toBe("row");
+    expect(doc.bubbles?.[0]?.target.id).toBe(TASK_A);
+    expect(doc.bubbles?.[0]?.attach.side).toBe("right");
+    expect(doc.bubbles?.[0]?.attach.ratio).toBe(0.5);
+    fireEvent.click(screen.getByRole("button", { name: "取り消し" }));
+    const undone = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(undone.bubbles?.[0]?.target.kind).toBe("bar");
   }, 15000);
 });

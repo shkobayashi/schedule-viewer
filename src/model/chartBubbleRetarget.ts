@@ -1,4 +1,5 @@
 import {
+  BUBBLE_RETARGET_ROW_ATTACH,
   bubbleAttachPointOnBox,
   bubbleRetargetCandidatesNearExpandedBubbles,
   bubbleRetargetMidpointCandidatesOnBox,
@@ -11,7 +12,7 @@ import {
   type RowRetargetCandidate,
   type SidebarBubblePaintLayout,
 } from "./bubbleLayout";
-import { bubbleRetargetWouldCycle } from "./bubbleGraph";
+import { bubbleRetargetWouldCycle, speechBubblesById } from "./bubbleGraph";
 import {
   chartBarBodyRectForTask,
   chartBarBubbleLayoutEnvFromTimeline,
@@ -87,6 +88,7 @@ export type ChartBubbleRetargetCandidate =
   | ChartBarRetargetCandidate
   | ChartMilestoneRetargetCandidate
   | ChartLinkRetargetCandidate
+  | RowRetargetCandidate
   | Extract<BubbleRetargetCandidate, { kind: "bubble" }>;
 
 export function isChartSpeechBubbleTarget(
@@ -259,6 +261,14 @@ function isSameChartTargetCommit(
       bubble.attach.ratio === 0.5
     );
   }
+  if (candidate.kind === "row") {
+    return (
+      bubble.target.kind === "row" &&
+      bubble.target.id === candidate.rowId &&
+      bubble.attach.side === BUBBLE_RETARGET_ROW_ATTACH.side &&
+      bubble.attach.ratio === BUBBLE_RETARGET_ROW_ATTACH.ratio
+    );
+  }
   return false;
 }
 
@@ -267,7 +277,10 @@ export function chartRetargetPreviewAnchor(
   pointer: { x: number; y: number },
   staticCandidates: readonly ChartBubbleRetargetCandidate[],
   bubbleNear: readonly BubbleRetargetCandidate[],
+  rowCandidates: readonly RowRetargetCandidate[],
+  draggingBubble: SpeechBubble,
   scale: number,
+  rowCandidateYOffset = 0,
 ): { x: number; y: number } {
   const radius = bubbleRetargetSnapRadius(scale);
   let nearest: { x: number; y: number } | null = null;
@@ -278,6 +291,15 @@ export function chartRetargetPreviewAnchor(
     nearestDist = distance;
     nearest = { x, y };
   };
+  for (const candidate of rowCandidates) {
+    if (
+      draggingBubble.target.kind === "row" &&
+      draggingBubble.target.id === candidate.rowId
+    ) {
+      continue;
+    }
+    tryPoint(candidate.x, candidate.y + rowCandidateYOffset);
+  }
   for (const candidate of staticCandidates) {
     tryPoint(candidate.x, candidate.y);
   }
@@ -288,14 +310,36 @@ export function chartRetargetPreviewAnchor(
 }
 
 /** 静的候補と展開吹き出し近傍からスナップ先を決める。自分自身・循環の吹き出しは確定しない。 */
+export function chartRetargetRowCandidateDistance(
+  pointer: { x: number; y: number },
+  candidate: RowRetargetCandidate,
+  rowCandidateYOffset: number,
+): number {
+  return Math.hypot(
+    pointer.x - candidate.x,
+    pointer.y - (candidate.y + rowCandidateYOffset),
+  );
+}
+
 export function resolveChartRetargetSnapHighlight(
   pointer: { x: number; y: number },
   staticCandidates: readonly ChartBubbleRetargetCandidate[],
   bubbleNear: readonly BubbleRetargetCandidate[],
+  rowCandidates: readonly RowRetargetCandidate[],
   draggingBubble: SpeechBubble,
   bubbles: readonly SpeechBubble[],
   scale: number,
+  rowCandidateYOffset = 0,
 ): ChartBubbleRetargetCandidate | null {
+  const validRowCandidates = rowCandidates.filter((candidate) => {
+    if (
+      draggingBubble.target.kind === "row" &&
+      draggingBubble.target.id === candidate.rowId
+    ) {
+      return false;
+    }
+    return true;
+  });
   const validStatic = staticCandidates.filter((candidate) => {
     if (isSameChartTargetCommit(draggingBubble, candidate)) return false;
     if (candidate.kind !== "bubble") return true;
@@ -331,19 +375,42 @@ export function resolveChartRetargetSnapHighlight(
       nearestStaticDist = distance;
     }
   }
+  let nearestRow: RowRetargetCandidate | null = null;
+  let nearestRowDist = Infinity;
+  for (const candidate of validRowCandidates) {
+    const distance = chartRetargetRowCandidateDistance(
+      pointer,
+      candidate,
+      rowCandidateYOffset,
+    );
+    if (distance > radius) continue;
+    if (distance < nearestRowDist) {
+      nearestRow = candidate;
+      nearestRowDist = distance;
+    }
+  }
   const nearestBubbleCandidate =
     nearestBubble != null && "bubbleId" in nearestBubble ? nearestBubble : null;
-  if (nearestBubbleCandidate != null && nearestStatic != null) {
+  let best: ChartBubbleRetargetCandidate | null = null;
+  let bestDist = Infinity;
+  if (nearestBubbleCandidate != null) {
     const bubbleDist = Math.hypot(
       pointer.x - nearestBubbleCandidate.x,
       pointer.y - nearestBubbleCandidate.y,
     );
-    return bubbleDist <= nearestStaticDist
-      ? nearestBubbleCandidate
-      : nearestStatic;
+    if (bubbleDist <= radius) {
+      best = nearestBubbleCandidate;
+      bestDist = bubbleDist;
+    }
   }
-  if (nearestBubbleCandidate != null) return nearestBubbleCandidate;
-  return nearestStatic;
+  if (nearestRow != null && nearestRowDist < bestDist) {
+    best = nearestRow;
+    bestDist = nearestRowDist;
+  }
+  if (nearestStatic != null && nearestStaticDist < bestDist) {
+    best = nearestStatic;
+  }
+  return best;
 }
 
 export function sidebarChartBarRetargetSnapHighlight(
@@ -356,6 +423,7 @@ export function sidebarChartBarRetargetSnapHighlight(
   const snap = resolveChartRetargetSnapHighlight(
     pointer,
     barCandidates,
+    [],
     [],
     draggingBubble,
     bubbles,
@@ -507,6 +575,12 @@ export function chartRetargetCommitFromCandidate(
       attach: { side: candidate.side, ratio: 0.5 },
     };
   }
+  if (candidate.kind === "row") {
+    return {
+      target: { kind: "row", id: candidate.rowId },
+      attach: BUBBLE_RETARGET_ROW_ATTACH,
+    };
+  }
   return null;
 }
 
@@ -521,6 +595,9 @@ export function chartRetargetAnchorPointForCandidate(
       side: candidate.side,
       ratio: 0.5,
     });
+  }
+  if (candidate.kind === "row") {
+    return { x: candidate.x, y: candidate.y };
   }
   return { x: candidate.x, y: candidate.y };
 }
@@ -560,6 +637,19 @@ export function mergeChartBubblePaintMaps(
     for (const [id, layout] of map) merged.set(id, layout);
   }
   return merged;
+}
+
+export function chartRowRetargetCandidatesForDraggingBubble(
+  draggingBubble: SpeechBubble,
+  bubbles: readonly SpeechBubble[],
+  candidates: readonly RowRetargetCandidate[],
+): readonly RowRetargetCandidate[] {
+  const root = rootChartSpeechBubbleTarget(
+    draggingBubble,
+    speechBubblesById(bubbles),
+  );
+  if (root == null || root.kind === "connection") return [];
+  return candidates;
 }
 
 export function rootChartSpeechBubbleTarget(

@@ -2,7 +2,9 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ChartMilestoneBubbles } from "./ChartMilestoneBubbles";
+import { visibleRowRetargetCandidates } from "../model/bubbleLayout";
 import { shouldCaptureNodeForMcp } from "../model/captureMainForMcp";
+import { parseScheduleText } from "../model/scheduleFile";
 import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
 import { categoryCollapseKey, computeVisibleRows } from "../model/rows";
 import { layoutMilestoneBand } from "../model/milestones";
@@ -146,14 +148,44 @@ function renderMilestoneChart(
     collapsedBubbleIds?: Set<string>;
     bandHeight?: number;
     selected?: boolean;
+    rowRetargetCandidateYOffset?: number;
   } = {},
 ) {
   const mstones = options.milestones ?? milestones;
   const bandLayout = bandLayoutFor(mstones);
   const scale = options.uiScale ?? 1;
+  const parsed = parseScheduleText(scheduleJsonMilestoneBubble());
+  const categories = parsed.ok ? parsed.document.categories ?? [] : [];
+  const visibleRows = computeVisibleRows(
+    categories,
+    {
+      assignee: "all",
+      status: "all",
+      confidence: "all",
+      overdue: "all",
+      relation: "all",
+      milestone: "all",
+      tags: [],
+      search: "",
+      noteSearch: "",
+    },
+    new Set(),
+    "2026-04-01",
+    null,
+  );
+  const rowRetargetCandidates = visibleRowRetargetCandidates({
+    rows: visibleRows,
+    scrollY: 0,
+    viewportHeight: 400,
+    rowHeight: 24,
+    hiddenIndexes: [],
+    stickyDraws: [],
+    sidebarWidth: 200,
+    scale: scale,
+  });
   const chartRetargetContext = buildChartBubbleRetargetContext({
     bubbles,
-    rows: [],
+    rows: visibleRows,
     scrollX: options.scrollX ?? 0,
     scrollY: 0,
     viewportWidth: 800,
@@ -195,6 +227,8 @@ function renderMilestoneChart(
       canEditDocument={options.selected === true}
       speechBubbleEditingId={null}
       onCommitSpeechBubbleRetarget={() => undefined}
+      rowRetargetCandidates={rowRetargetCandidates}
+      rowRetargetCandidateYOffset={options.rowRetargetCandidateYOffset ?? 0}
     />,
   ).container;
 }
@@ -492,6 +526,85 @@ describe("ChartMilestoneBubbles chrome", () => {
     const handle = container.querySelector(".sidebar-bubble-retarget-handle");
     expect(handle).not.toBeNull();
     expect(shouldCaptureNodeForMcp(handle)).toBe(false);
+  });
+
+  it("chartMilestoneRetarget_rowCandidateAddsBodyOffset", () => {
+    const bandOverlayRect = new DOMRect(0, 100, 800, 48);
+    const bodyOverlayRect = new DOMRect(0, 180, 800, 400);
+    const withoutOffset = renderMilestoneChart([msBubble()], {
+      selected: true,
+      rowRetargetCandidateYOffset: 0,
+    });
+    const bandWithout = withoutOffset.querySelector(
+      ".chart-milestone-bubbles-overlay",
+    ) as HTMLElement;
+  vi.spyOn(bandWithout, "getBoundingClientRect").mockReturnValue(bandOverlayRect);
+    const bubbleWithout = withoutOffset.querySelector(
+      `[data-bubble-id="${BUBBLE}"]`,
+    ) as HTMLElement;
+    fireEvent.pointerDown(bubbleWithout, { button: 0, pointerId: 11 });
+    const handleWithout = withoutOffset.querySelector(
+      ".sidebar-bubble-retarget-handle",
+    ) as HTMLElement;
+    const handleRect = handleWithout.getBoundingClientRect();
+    fireEvent.pointerDown(handleWithout, {
+      button: 0,
+      pointerId: 12,
+      clientX: handleRect.left + handleRect.width / 2,
+      clientY: handleRect.top + handleRect.height / 2,
+    });
+    fireEvent.pointerMove(document, {
+      pointerId: 12,
+      clientX: handleRect.left + 20,
+      clientY: handleRect.top,
+      buttons: 1,
+    });
+    const rowWithout = withoutOffset.querySelector(
+      `[data-retarget-row-id="${CHART_MS_TASK}"]`,
+    ) as HTMLElement;
+    const topWithout = Number.parseFloat(rowWithout.style.top);
+    cleanup();
+    const withOffset = renderMilestoneChart([msBubble()], {
+      selected: true,
+      rowRetargetCandidateYOffset: 80,
+    });
+    const bandWith = withOffset.querySelector(
+      ".chart-milestone-bubbles-overlay",
+    ) as HTMLElement;
+    vi.spyOn(bandWith, "getBoundingClientRect").mockReturnValue(bandOverlayRect);
+    const bodyStub = document.createElement("div");
+    bodyStub.className = "chart-bar-bubbles-overlay";
+    document.body.appendChild(bodyStub);
+    vi.spyOn(bodyStub, "getBoundingClientRect").mockReturnValue(bodyOverlayRect);
+    const bubbleWith = withOffset.querySelector(
+      `[data-bubble-id="${BUBBLE}"]`,
+    ) as HTMLElement;
+    fireEvent.pointerDown(bubbleWith, { button: 0, pointerId: 21 });
+    const handleWith = withOffset.querySelector(
+      ".sidebar-bubble-retarget-handle",
+    ) as HTMLElement;
+    const handleWithRect = handleWith.getBoundingClientRect();
+    fireEvent.pointerDown(handleWith, {
+      button: 0,
+      pointerId: 22,
+      clientX: handleWithRect.left + handleWithRect.width / 2,
+      clientY: handleWithRect.top + handleWithRect.height / 2,
+    });
+    fireEvent.pointerMove(document, {
+      pointerId: 22,
+      clientX: handleWithRect.left + 20,
+      clientY: handleWithRect.top,
+      buttons: 1,
+    });
+    const rowWith = withOffset.querySelector(
+      `[data-retarget-row-id="${CHART_MS_TASK}"]`,
+    ) as HTMLElement;
+    // measured: band rect top 100, body rect top 180, offset 80
+    expect(topWithout).toBe(72);
+    expect(Number.parseFloat(rowWith.style.top)).toBe(152);
+    expect(Number.parseFloat(rowWith.style.width)).toBe(8);
+    expect(Number.parseFloat(rowWith.style.height)).toBe(8);
+    bodyStub.remove();
   });
 
   it("chartMilestoneChrome_showsRetargetHandleWhenSelected", () => {

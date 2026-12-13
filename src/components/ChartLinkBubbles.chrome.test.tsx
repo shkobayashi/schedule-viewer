@@ -1248,4 +1248,72 @@ describe("ChartLinkBubbles chrome", () => {
       ).toBe("前後線吹き出し");
     });
   }, 20000);
+
+  it("chartPredecessorRetarget_dropOnRowEastMidpointCommitsRow", async () => {
+    const path = "/tmp/chart-link-bubbles/retarget-row-commit-pred.json";
+    await mountApp(
+      { path, contents: scheduleJsonFilteredPredecessorBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartLinkBubblesVisible();
+    const bubble = document.querySelector(
+      `[data-bubble-id="${PRED_BUBBLE}"]`,
+    ) as HTMLElement;
+    fireEvent.pointerDown(bubble, { button: 0, pointerId: 90 });
+    const handle = await waitFor(() => {
+      const el = document.querySelector(
+        ".chart-link-bubbles-overlay .sidebar-bubble-retarget-handle",
+      ) as HTMLElement;
+      expect(el).not.toBeNull();
+      return el;
+    });
+    const handleRect = handle.getBoundingClientRect();
+    fireEvent.pointerDown(handle, {
+      button: 0,
+      pointerId: 91,
+      clientX: handleRect.left + handleRect.width / 2,
+      clientY: handleRect.top + handleRect.height / 2,
+    });
+    fireEvent.pointerMove(document, {
+      pointerId: 91,
+      clientX: handleRect.left + 40,
+      clientY: handleRect.top,
+      buttons: 1,
+    });
+    await waitFor(() => {
+      expect(document.querySelectorAll("[data-retarget-row-id]").length).toBeGreaterThan(0);
+    });
+    const row = document.querySelector(
+      `[data-retarget-row-id="${CHART_LINK_TASK_A}"]`,
+    ) as HTMLElement;
+    const overlay = document.querySelector(
+      ".chart-link-bubbles-overlay",
+    ) as HTMLElement;
+    const overlayRect = overlay.getBoundingClientRect();
+    const left = Number.parseFloat(row.style.left);
+    const top = Number.parseFloat(row.style.top);
+    const aimX = overlayRect.left + left + 4;
+    const aimY = overlayRect.top + top + 4;
+    fireEvent.pointerMove(document, {
+      pointerId: 91,
+      clientX: aimX,
+      clientY: aimY,
+      buttons: 1,
+    });
+    fireEvent.pointerUp(document, {
+      clientX: aimX,
+      clientY: aimY,
+      buttons: 0,
+      pointerId: 91,
+    });
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const pred = doc.bubbles?.find((item) => item.id === PRED_BUBBLE);
+    expect(pred?.target.kind).toBe("row");
+    expect(pred?.target.id).toBe(CHART_LINK_TASK_A);
+    expect(pred?.attach.side).toBe("right");
+    expect(pred?.attach.ratio).toBe(0.5);
+  }, 15000);
 });
