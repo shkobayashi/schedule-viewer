@@ -11,7 +11,9 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SPEECH_BUBBLE_DEFAULT_DX } from "../model/bubbles";
 import { parseScheduleText } from "../model/scheduleFile";
+import { documentToJsonString } from "../model/serialize";
 import type { ScheduleDocument } from "../model/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../model/types";
 import App from "../App";
 import {
   dismissFirstRunIfPresent,
@@ -248,6 +250,109 @@ function smokeScheduleJsonWithExistingBubble(): string {
     },
   ];
   return JSON.stringify(doc);
+}
+
+function scheduleJsonOneTaskWithChildBubble(): string {
+  const doc: ScheduleDocument = {
+    schemaVersion: SCHEDULE_SCHEMA_VERSION,
+    title: "one-task-child-bubble",
+    milestoneGroups: [],
+    milestones: [],
+    categories: [
+      {
+        id: "c1000001-0000-4000-8000-000000000099",
+        name: "C",
+        groups: [
+          {
+            id: "d1000001-0000-4000-8000-000000000099",
+            name: "G",
+            tasks: [
+              {
+                id: TASK_DESIGN,
+                name: "設計",
+                start: "2026-04-01",
+                end: "2026-04-10",
+                assigneeIds: [],
+                status: "not-started",
+                progress: 0,
+                confidence: "committed",
+                predecessors: [],
+                milestoneId: null,
+              },
+            ],
+          },
+        ],
+      },
+    ],
+    bubbles: [
+      {
+        id: PRELOADED_BUBBLE_ID,
+        target: { kind: "row", id: TASK_DESIGN },
+        attach: { side: "right", ratio: 0.5 },
+        dx: SPEECH_BUBBLE_DEFAULT_DX,
+        dy: -40,
+        width: 160,
+        text: "親吹き出し",
+      },
+      {
+        id: CHAIN_CHILD_BUBBLE_ID,
+        target: { kind: "bubble", id: PRELOADED_BUBBLE_ID },
+        attach: { side: "top", ratio: 0.5 },
+        dx: 0,
+        dy: -12,
+        width: 120,
+        text: "子吹き出し",
+      },
+    ],
+  };
+  return documentToJsonString(doc);
+}
+
+function scheduleJsonOneTaskWithRowBubble(): string {
+  const doc: ScheduleDocument = {
+    schemaVersion: SCHEDULE_SCHEMA_VERSION,
+    title: "one-task-row-bubble",
+    milestoneGroups: [],
+    milestones: [],
+    categories: [
+      {
+        id: "c1000001-0000-4000-8000-000000000098",
+        name: "C",
+        groups: [
+          {
+            id: "d1000001-0000-4000-8000-000000000098",
+            name: "G",
+            tasks: [
+              {
+                id: TASK_DESIGN,
+                name: "設計",
+                start: "2026-04-01",
+                end: "2026-04-10",
+                assigneeIds: [],
+                status: "not-started",
+                progress: 0,
+                confidence: "committed",
+                predecessors: [],
+                milestoneId: null,
+              },
+            ],
+          },
+        ],
+      },
+    ],
+    bubbles: [
+      {
+        id: PRELOADED_BUBBLE_ID,
+        target: { kind: "row", id: TASK_DESIGN },
+        attach: { side: "right", ratio: 0.5 },
+        dx: SPEECH_BUBBLE_DEFAULT_DX,
+        dy: -40,
+        width: 160,
+        text: "設計吹き出し",
+      },
+    ],
+  };
+  return documentToJsonString(doc);
 }
 
 function smokeScheduleJsonWithBubbleChain(): string {
@@ -1355,4 +1460,197 @@ describe("Sidebar bubble retarget handle", () => {
     expect(bubbleTailY1()).toBe(beforeTailY);
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   });
+
+  it("sidebarChildRetarget_showsFourBarCandidates", async () => {
+    const path = "/tmp/sidebar-bubbles/child-bar-candidates.json";
+    await mountApp({ path, contents: scheduleJsonOneTaskWithChildBubble() }, invoke);
+    await waitForMcpScreenBridgeReady();
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    fireEvent.click(screen.getByRole("button", { name: "今日" }));
+    await runMcpTool(MCP_TOOL_SET_VIEW, { scrollX: 0, scrollY: 0 });
+    expect(
+      document.querySelectorAll("[data-retarget-bar-id]"),
+    ).toHaveLength(0);
+    const child = await waitFor(() => {
+      const el = bubbleByText("子吹き出し");
+      expect(el).toBeTruthy();
+      return el as HTMLElement;
+    });
+    fireEvent.click(child);
+    const handle = await waitFor(() => {
+      const el = document.querySelector(
+        ".sidebar-bubble-retarget-handle",
+      ) as HTMLElement;
+      expect(el).not.toBeNull();
+      return el;
+    });
+    const rect = handle.getBoundingClientRect();
+    fireEvent.pointerDown(handle, {
+      button: 0,
+      pointerId: 3,
+      clientX: rect.left + rect.width / 2,
+      clientY: rect.top + rect.height / 2,
+    });
+    fireEvent.pointerMove(document, {
+      pointerId: 3,
+      clientX: rect.left + 40,
+      clientY: rect.top,
+      buttons: 1,
+    });
+    await waitFor(() => {
+      expect(document.querySelectorAll("[data-retarget-bar-id]")).toHaveLength(4);
+    });
+    const right = document.querySelector(
+      '[data-retarget-bar-id][data-retarget-side="right"]',
+    ) as HTMLElement;
+    expect(Number.parseFloat(right.style.left)).toBe(348);
+    expect(Number.parseFloat(right.style.top)).toBe(76);
+    expect(Number.parseFloat(right.style.width)).toBe(8);
+    expect(Number.parseFloat(right.style.height)).toBe(8);
+    const during = await readCurrentScheduleDocument();
+    expect(during.bubbles).toHaveLength(2);
+    expect(during.bubbles?.find((item) => item.text === "子吹き出し")?.target.kind).toBe(
+      "bubble",
+    );
+    fireEvent.pointerUp(document, {
+      pointerId: 3,
+      clientX: 4,
+      clientY: 4,
+      buttons: 0,
+    });
+    const missed = await readCurrentScheduleDocument();
+    expect(missed.bubbles).toHaveLength(2);
+    expect(missed.bubbles?.find((item) => item.text === "子吹き出し")?.target.kind).toBe(
+      "bubble",
+    );
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+  }, 15000);
+
+  it("sidebarChildRetarget_dropOnRightMidpointCommitsBar", async () => {
+    const path = "/tmp/sidebar-bubbles/child-bar-commit.json";
+    await mountApp({ path, contents: scheduleJsonOneTaskWithChildBubble() }, invoke);
+    await waitForMcpScreenBridgeReady();
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    fireEvent.click(screen.getByRole("button", { name: "今日" }));
+    await runMcpTool(MCP_TOOL_SET_VIEW, { scrollX: 0, scrollY: 0 });
+    const child = await waitFor(() => bubbleByText("子吹き出し"));
+    fireEvent.click(child);
+    const handle = await waitFor(() => {
+      const el = document.querySelector(
+        ".sidebar-bubble-retarget-handle",
+      ) as HTMLElement;
+      expect(el).not.toBeNull();
+      return el;
+    });
+    const start = handle.getBoundingClientRect();
+    fireEvent.pointerDown(handle, {
+      button: 0,
+      pointerId: 3,
+      clientX: start.left + start.width / 2,
+      clientY: start.top + start.height / 2,
+    });
+    fireEvent.pointerMove(document, {
+      pointerId: 3,
+      clientX: start.left + 40,
+      clientY: start.top,
+      buttons: 1,
+    });
+    const right = await waitFor(() => {
+      const el = document.querySelector(
+        '[data-retarget-bar-id][data-retarget-side="right"]',
+      ) as HTMLElement;
+      expect(el).not.toBeNull();
+      return el;
+    });
+    const overlay = document.querySelector(".sidebar-bubbles-overlay");
+    if (!(overlay instanceof HTMLElement)) throw new Error("sidebar overlay missing");
+    const overlayRect = overlay.getBoundingClientRect();
+    const dropX =
+      overlayRect.left + Number.parseFloat(right.style.left) + 4;
+    const dropY =
+      overlayRect.top + Number.parseFloat(right.style.top) + 4;
+    fireEvent.pointerMove(document, {
+      pointerId: 3,
+      clientX: dropX,
+      clientY: dropY,
+      buttons: 1,
+    });
+    fireEvent.pointerUp(document, {
+      pointerId: 3,
+      clientX: dropX,
+      clientY: dropY,
+      buttons: 0,
+    });
+    const committed = await readCurrentScheduleDocument();
+    expect(committed.bubbles).toHaveLength(2);
+    const afterChild = committed.bubbles?.find(
+      (item) => item.text === "子吹き出し",
+    );
+    expect(afterChild?.target.kind).toBe("bar");
+    expect(afterChild?.attach.side).toBe("right");
+    expect(afterChild?.attach.ratio).toBe(0.5);
+    expect(screen.getByRole("button", { name: "取り消し" })).not.toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "取り消し" }));
+    const undone = await readCurrentScheduleDocument();
+    expect(undone.bubbles?.find((item) => item.text === "子吹き出し")?.target.kind).toBe(
+      "bubble",
+    );
+  }, 15000);
+
+  it("sidebarRowRetarget_showsFourBarCandidates", async () => {
+    const path = "/tmp/sidebar-bubbles/row-bar-candidates.json";
+    await mountApp({ path, contents: scheduleJsonOneTaskWithRowBubble() }, invoke);
+    await waitForMcpScreenBridgeReady();
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    fireEvent.click(screen.getByRole("button", { name: "今日" }));
+    await runMcpTool(MCP_TOOL_SET_VIEW, { scrollX: 0, scrollY: 0 });
+    expect(
+      document.querySelectorAll("[data-retarget-bar-id]"),
+    ).toHaveLength(0);
+    const bubble = await waitFor(() => bubbleByText("設計吹き出し"));
+    fireEvent.click(bubble);
+    const handle = await waitFor(() => {
+      const el = document.querySelector(
+        ".sidebar-bubble-retarget-handle",
+      ) as HTMLElement;
+      expect(el).not.toBeNull();
+      return el;
+    });
+    const rect = handle.getBoundingClientRect();
+    fireEvent.pointerDown(handle, {
+      button: 0,
+      pointerId: 3,
+      clientX: rect.left + rect.width / 2,
+      clientY: rect.top + rect.height / 2,
+    });
+    fireEvent.pointerMove(document, {
+      pointerId: 3,
+      clientX: rect.left + 40,
+      clientY: rect.top,
+      buttons: 1,
+    });
+    await waitFor(() => {
+      expect(document.querySelectorAll("[data-retarget-bar-id]")).toHaveLength(4);
+    });
+    const candidates = document.querySelectorAll("[data-retarget-bar-id]");
+    for (const candidate of candidates) {
+      if (!(candidate instanceof HTMLElement)) continue;
+      expect(Number.parseFloat(candidate.style.width)).toBe(8);
+      expect(Number.parseFloat(candidate.style.height)).toBe(8);
+    }
+    fireEvent.pointerUp(document, {
+      pointerId: 3,
+      clientX: 4,
+      clientY: 4,
+      buttons: 0,
+    });
+    const missed = await readCurrentScheduleDocument();
+    expect(missed.bubbles?.find((item) => item.text === "設計吹き出し")?.target.kind).toBe(
+      "row",
+    );
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+  }, 15000);
 });

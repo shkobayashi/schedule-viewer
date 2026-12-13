@@ -706,4 +706,64 @@ describe("ChartBarBubbles chrome", () => {
       expect(document.body.textContent).toContain("バー吹き出し");
     });
   }, 20000);
+
+  it("chartBarChrome_childRetargetDrag_showsFourBarCandidates", async () => {
+    const path = "/tmp/chart-bar-bubbles/child-retarget-bar-candidates.json";
+    await mountApp({ path, contents: scheduleJsonBarBubbleChain() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartBarBubblesVisible();
+    await waitFor(() => expect(appChartBarBubbleElements()).toHaveLength(2));
+    expect(document.body.textContent).toContain("子チャート");
+    const child = document.querySelector(
+      `[data-bubble-id="${CHILD}"]`,
+    ) as HTMLElement;
+    fireEvent.pointerDown(child, { button: 0, pointerId: 2 });
+    const handle = await waitFor(() => {
+      const el = document.querySelector(
+        ".chart-bar-bubbles-overlay .sidebar-bubble-retarget-handle",
+      ) as HTMLElement;
+      expect(el).not.toBeNull();
+      return el;
+    });
+    const rect = handle.getBoundingClientRect();
+    fireEvent.pointerDown(handle, {
+      button: 0,
+      pointerId: 3,
+      clientX: rect.left + rect.width / 2,
+      clientY: rect.top + rect.height / 2,
+    });
+    fireEvent.pointerMove(document, {
+      pointerId: 3,
+      clientX: rect.left + 40,
+      clientY: rect.top,
+      buttons: 1,
+    });
+    await waitFor(() => {
+      expect(
+        document.querySelectorAll(
+          ".chart-bar-bubbles-overlay [data-retarget-side]",
+        ),
+      ).toHaveLength(4);
+    });
+    const sides = document.querySelectorAll(
+      ".chart-bar-bubbles-overlay [data-retarget-side]",
+    );
+    for (const candidate of sides) {
+      if (!(candidate instanceof HTMLElement)) continue;
+      expect(Number.parseFloat(candidate.style.width)).toBe(8);
+      expect(Number.parseFloat(candidate.style.height)).toBe(8);
+    }
+    expect(document.body.textContent).toContain("子チャート");
+    const during = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(during.bubbles?.find((item) => item.text === "子チャート")?.target.kind).toBe(
+      "bubble",
+    );
+    const right = document.querySelector(
+      '.chart-bar-bubbles-overlay [data-retarget-bar-id][data-retarget-side="right"]',
+    ) as HTMLElement;
+    expect(Number.parseFloat(right.style.left)).toBe(348);
+    expect(Number.parseFloat(right.style.top)).toBe(76);
+  }, 15000);
 });

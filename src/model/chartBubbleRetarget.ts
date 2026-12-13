@@ -4,9 +4,11 @@ import {
   bubbleRetargetMidpointCandidatesOnBox,
   bubbleRetargetSnapRadius,
   nearestRetargetCandidate,
+  resolveRetargetSnapHighlight,
   retargetPreviewLineAnchor,
   type BubbleBoxRect,
   type BubbleRetargetCandidate,
+  type RowRetargetCandidate,
   type SidebarBubblePaintLayout,
 } from "./bubbleLayout";
 import { bubbleRetargetWouldCycle } from "./bubbleGraph";
@@ -342,6 +344,106 @@ export function resolveChartRetargetSnapHighlight(
   }
   if (nearestBubbleCandidate != null) return nearestBubbleCandidate;
   return nearestStatic;
+}
+
+export function sidebarChartBarRetargetSnapHighlight(
+  pointer: { x: number; y: number },
+  barCandidates: readonly ChartBarRetargetCandidate[],
+  draggingBubble: SpeechBubble,
+  bubbles: readonly SpeechBubble[],
+  scale: number,
+): ChartBarRetargetCandidate | null {
+  const snap = resolveChartRetargetSnapHighlight(
+    pointer,
+    barCandidates,
+    [],
+    draggingBubble,
+    bubbles,
+    scale,
+  );
+  return snap != null && snap.kind === "bar" ? snap : null;
+}
+
+export type SidebarRetargetSnapHighlight =
+  | BubbleRetargetCandidate
+  | ChartBarRetargetCandidate;
+
+export function resolveSidebarRetargetSnapHighlight(
+  pointer: { x: number; y: number },
+  rowCandidates: readonly BubbleRetargetCandidate[],
+  bubbleNear: readonly BubbleRetargetCandidate[],
+  barCandidates: readonly ChartBarRetargetCandidate[],
+  draggingBubble: SpeechBubble,
+  bubbles: readonly SpeechBubble[],
+  scale: number,
+): SidebarRetargetSnapHighlight | null {
+  const sidebarSnap = resolveRetargetSnapHighlight(
+    pointer,
+    rowCandidates,
+    bubbleNear,
+    draggingBubble.id,
+    bubbles,
+    scale,
+  );
+  const barSnap = sidebarChartBarRetargetSnapHighlight(
+    pointer,
+    barCandidates,
+    draggingBubble,
+    bubbles,
+    scale,
+  );
+  if (sidebarSnap == null) return barSnap;
+  if (barSnap == null) return sidebarSnap;
+  const sidebarDist = Math.hypot(
+    pointer.x - sidebarSnap.x,
+    pointer.y - sidebarSnap.y,
+  );
+  const barDist = Math.hypot(pointer.x - barSnap.x, pointer.y - barSnap.y);
+  return barDist < sidebarDist ? barSnap : sidebarSnap;
+}
+
+/** 左一覧の付け替えプレビュー吸着（行・吹き出しに加え、見えている棒の四辺中点）。 */
+export function sidebarRetargetPreviewAnchorWithBars(
+  pointer: { x: number; y: number },
+  rowCandidates: readonly RowRetargetCandidate[],
+  bubbleNear: readonly BubbleRetargetCandidate[],
+  barCandidates: readonly ChartBarRetargetCandidate[],
+  draggingBubble: SpeechBubble,
+  scale: number,
+): { x: number; y: number } {
+  const radius = bubbleRetargetSnapRadius(scale);
+  let nearest: { x: number; y: number } | null = null;
+  let nearestDist = Infinity;
+  const tryPoint = (x: number, y: number) => {
+    const distance = Math.hypot(pointer.x - x, pointer.y - y);
+    if (distance > radius || distance >= nearestDist) return;
+    nearestDist = distance;
+    nearest = { x, y };
+  };
+  for (const candidate of rowCandidates) {
+    if (
+      draggingBubble.target.kind === "row" &&
+      draggingBubble.target.id === candidate.rowId
+    ) {
+      continue;
+    }
+    tryPoint(candidate.x, candidate.y);
+  }
+  for (const candidate of bubbleNear) {
+    if ("bubbleId" in candidate) tryPoint(candidate.x, candidate.y);
+  }
+  for (const candidate of barCandidates) {
+    if (
+      draggingBubble.target.kind === "bar" &&
+      draggingBubble.target.id === candidate.taskId &&
+      draggingBubble.attach.side === candidate.side &&
+      draggingBubble.attach.ratio === 0.5
+    ) {
+      continue;
+    }
+    tryPoint(candidate.x, candidate.y);
+  }
+  return retargetPreviewLineAnchor(pointer, nearest);
 }
 
 export function chartBubbleNearRetargetCandidates(
