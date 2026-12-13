@@ -1469,6 +1469,13 @@ describe("Sidebar bubble retarget handle", () => {
     await expandSidebarUntilTask("設計");
     fireEvent.click(screen.getByRole("button", { name: "今日" }));
     await runMcpTool(MCP_TOOL_SET_VIEW, { scrollX: 0, scrollY: 0 });
+    await runMcpTool("explain_overlay", {
+      translucent: true,
+      summary: "子ドラッグ中も残る",
+    });
+    await waitFor(() =>
+      expect(screen.getByText("説明を表示しています")).toBeInTheDocument(),
+    );
     expect(
       document.querySelectorAll("[data-retarget-bar-id]"),
     ).toHaveLength(0);
@@ -1498,6 +1505,7 @@ describe("Sidebar bubble retarget handle", () => {
       clientY: rect.top,
       buttons: 1,
     });
+    expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
     await waitFor(() => {
       expect(document.querySelectorAll("[data-retarget-bar-id]")).toHaveLength(4);
     });
@@ -1519,6 +1527,7 @@ describe("Sidebar bubble retarget handle", () => {
       clientY: 4,
       buttons: 0,
     });
+    expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
     const missed = await readCurrentScheduleDocument();
     expect(missed.bubbles).toHaveLength(2);
     expect(missed.bubbles?.find((item) => item.text === "子吹き出し")?.target.kind).toBe(
@@ -1635,12 +1644,13 @@ describe("Sidebar bubble retarget handle", () => {
     await waitFor(() => {
       expect(document.querySelectorAll("[data-retarget-bar-id]")).toHaveLength(4);
     });
-    const candidates = document.querySelectorAll("[data-retarget-bar-id]");
-    for (const candidate of candidates) {
-      if (!(candidate instanceof HTMLElement)) continue;
-      expect(Number.parseFloat(candidate.style.width)).toBe(8);
-      expect(Number.parseFloat(candidate.style.height)).toBe(8);
-    }
+    const right = document.querySelector(
+      '[data-retarget-bar-id][data-retarget-side="right"]',
+    ) as HTMLElement;
+    expect(Number.parseFloat(right.style.left)).toBe(348);
+    expect(Number.parseFloat(right.style.top)).toBe(76);
+    expect(Number.parseFloat(right.style.width)).toBe(8);
+    expect(Number.parseFloat(right.style.height)).toBe(8);
     fireEvent.pointerUp(document, {
       pointerId: 3,
       clientX: 4,
