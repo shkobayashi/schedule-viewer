@@ -1239,6 +1239,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `speechBubblesForExport_omitsChildHiddenWithParent` | EXPORT-01, EDIT-24 |
 | `explainOverlayLayout.test.ts` | `buildExplanationOverlayGeometry_omitsChildMarkWhenParentCollapsed` | VIEW-16, EDIT-24 |
 | `commandPalette.test.ts` | `toggleBubblesHidden_labelShowsCurrentState` | EDIT-24 |
+| `Sidebar.bubbles.dom.test.tsx` | `hamburgerMenu_hidesSpeechBubblesAndClearsExplanation` | EDIT-24 |
 | `screenContext.test.ts` | `view_reportsBubblesHidden` | MCP-01, EDIT-24 |
 | `SidebarBubbles.chrome.test.tsx` | `speechBubbleChrome_drawsNothingWhenBubblesHidden` | EDIT-24, MCP-01 |
 | 同上 | `speechBubbleChrome_showsSavedCollapseAfterBubblesShownAgain` | EDIT-24 |
@@ -1269,6 +1270,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `ChartBarBubbles.chrome.test.tsx` | `chartBarChrome_hiddenWhenTaskFilteredOut` | EDIT-24, FILTER |
 | 同上 | `chartBarChrome_hiddenWhenTaskRowCollapsed` | EDIT-24, NAV-04 |
 | 同上 | `chartBarChrome_childHiddenWhenParentCollapsed` | EDIT-24, NAV-04 |
+| 同上 | `chartBarChrome_childExpandRestoresOffset` | EDIT-24, NAV-04 |
+| 同上 | `chartBarChrome_childExpandKeepsDraggedOffset` | EDIT-24, NAV-04 |
 | 同上 | `chartBarChrome_hiddenWhenBubblesHidden` | EDIT-24 |
 | 同上 | `chartBarChrome_boxAtLiteralPixelsWhenUiScale2` | EDIT-24, SET-01 |
 | 同上 | `chartBarChrome_scrollXShiftsBoxLeftWithBar` | EDIT-24, NAV-01 |
@@ -1343,6 +1346,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `retargetBubble_dropOutsideRadiusKeepsExplanationBand` | VIEW-16, EDIT-24 |
 | 同上 | `bubbleOnBubble_dropOnSelfReverts` | EDIT-24 |
 | 同上 | `bubbleOnBubble_collapseParent_hidesChildDom_keepsTwoBubblesInDocument` | EDIT-24, NAV-04 |
+| 同上 | `bubbleOnBubble_expandRestoresChildOffset` | EDIT-24, NAV-04 |
+| 同上 | `bubbleOnBubble_expandKeepsDraggedChildOffset` | EDIT-24, NAV-04 |
 | 同上 | `deleteBubble_withChildren_removesDescendantsWithoutDialog` | EDIT-10, EDIT-24 |
 | 同上 | `deleteBubble_withChildren_undoRestoresAllInOneStep` | EDIT-10, EDIT-24 |
 | `bubbleLayout.test.ts` | `bubbleOnBubble_childFollowsParent` | EDIT-24 |
