@@ -16,6 +16,8 @@ import {
   type SidebarBubblePaintLayout,
 } from "../model/bubbleLayout";
 import {
+  CHART_BUBBLE_RETARGET_CANDIDATE_SIZE_BASE,
+  CHART_BUBBLE_RETARGET_HANDLE_SIZE_BASE,
   chartBubbleNearRetargetCandidates,
   chartRetargetAnchorPointForCandidate,
   chartRetargetCandidateStyle,
@@ -35,6 +37,39 @@ import type {
 } from "../model/bubbleLayout";
 import { speechBubblesById } from "../model/bubbleGraph";
 import type { BubbleAttach, ScheduleId, SpeechBubble } from "../model/types";
+
+function chartRetargetCandidateStyleWithRound(
+  x: number,
+  y: number,
+  uiScale: number,
+  round = true,
+): { left: number; top: number; width: number; height: number } {
+  const size = CHART_BUBBLE_RETARGET_CANDIDATE_SIZE_BASE * uiScale;
+  const left = x - size / 2;
+  const top = y - size / 2;
+  return {
+    left: round ? Math.round(left) : left,
+    top: round ? Math.round(top) : top,
+    width: size,
+    height: size,
+  };
+}
+
+function chartRetargetHandleStyleWithRound(
+  anchorPoint: { x: number; y: number },
+  uiScale: number,
+  round = true,
+): { left: number; top: number; width: number; height: number } {
+  const size = CHART_BUBBLE_RETARGET_HANDLE_SIZE_BASE * uiScale;
+  const left = anchorPoint.x - size / 2;
+  const top = anchorPoint.y - size / 2;
+  return {
+    left: round ? Math.round(left) : left,
+    top: round ? Math.round(top) : top,
+    width: size,
+    height: size,
+  };
+}
 
 export type SidebarControlledBubbleRetarget = {
   showRetargetHandle: boolean;
@@ -376,7 +411,13 @@ export function ChartBubbleRetargetChrome({
 
   const handleStyle =
     renderSelectedLayout != null
-      ? chartRetargetHandleStyle(renderSelectedLayout.anchorPoint, uiScale)
+      ? sidebarControlled != null
+        ? chartRetargetHandleStyleWithRound(
+            renderSelectedLayout.anchorPoint,
+            uiScale,
+            false,
+          )
+        : chartRetargetHandleStyle(renderSelectedLayout.anchorPoint, uiScale)
       : null;
 
   const beginRetargetFromPointer = (event: ReactPointerEvent<Element>) => {
@@ -404,10 +445,11 @@ export function ChartBubbleRetargetChrome({
                   active ? " active" : ""
                 }`}
                 {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
-                style={chartRetargetCandidateStyle(
+                style={chartRetargetCandidateStyleWithRound(
                   candidate.x,
                   candidate.y,
                   uiScale,
+                  false,
                 )}
               />
             );
@@ -429,10 +471,11 @@ export function ChartBubbleRetargetChrome({
                     : ""
                 }`}
                 {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
-                style={chartRetargetCandidateStyle(
+                style={chartRetargetCandidateStyleWithRound(
                   candidate.x,
                   candidate.y,
                   uiScale,
+                  false,
                 )}
               />
             ) : null,
