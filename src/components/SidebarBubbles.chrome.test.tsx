@@ -1182,15 +1182,10 @@ describe("SidebarBubbles chrome", () => {
     ) as HTMLTextAreaElement;
     textarea.focus();
     textarea.setSelectionRange(0, 2);
-    const textNode = textarea.firstChild;
-    if (textNode == null) throw new Error("textarea text node missing");
-    const range = document.createRange();
-    range.setStart(textNode, 0);
-    range.setEnd(textNode, 2);
-    const selection = window.getSelection();
-    selection?.removeAllRanges();
-    selection?.addRange(range);
-    expect(selection?.toString()).toBe("色付");
-    expect(selection?.rangeCount).toBe(1);
+    expect(textarea.selectionStart).toBe(0);
+    expect(textarea.selectionEnd).toBe(2);
+    expect(
+      textarea.value.slice(textarea.selectionStart, textarea.selectionEnd),
+    ).toBe("色付");
   });
 });

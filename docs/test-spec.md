@@ -1257,7 +1257,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `speechBubbleChrome_retargetScalesHandleCandidateAndSnapRadiusAtUiScale2` | EDIT-24, SET-01 |
 | 同上 | `speechBubbleChrome_retargetHitIs24AtScale1And48AtScale2`（当たり24×24・取っ手10×10・線当たり `stroke-width` 12。倍率2は48×48・20×20・24。プレビュー `x1` `y1` 4・4） | EDIT-24, SET-01 |
 | 同上 | `speechBubbleChrome_retargetDragClearsWindowSelection`（取っ手の pointerdown から pointerup 後、`window.getSelection().toString()` が ``・`rangeCount` が 0） | EDIT-24 |
-| 同上 | `speechBubbleChrome_editorKeepsTextSelection`（本文欄で先頭2文字「色付」を選択し、`toString()` が `色付`・`rangeCount` が 1） | EDIT-24 |
+| 同上 | `speechBubbleChrome_editorKeepsTextSelection`（本文欄で先頭2文字を選択し、`selectionStart` が 0・`selectionEnd` が 2・選択スライスが `色付`） | EDIT-24 |
 | 同上 | `speechBubbleChrome_retargetCandidatesOmittedFromMcpPngDuringDrag` | EDIT-24, MCP-01 |
 | 同上 | `speechBubbleChrome_collapsedRetargetHandleAlignsWithAttachPoint` | EDIT-24 |
 | 同上 | `speechBubbleChrome_hidesRetargetHandleWhileEditingText` | EDIT-24 |
