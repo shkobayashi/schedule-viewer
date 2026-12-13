@@ -11,6 +11,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { SpeechBubbleBox } from "./SpeechBubbleBox";
+import { SpeechBubbleTails } from "./SpeechBubbleTails";
 import { EXPLANATION_OVERLAY_CAPTURE_ATTR } from "../model/captureMainForMcp";
 import {
   chartRetargetCommitFromCandidate,
@@ -975,21 +976,11 @@ export function SidebarBubbles({
       className="sidebar-bubbles-overlay"
       onWheel={(event) => onWheel(event.nativeEvent)}
     >
-      <svg className="sidebar-bubbles-tails" aria-hidden>
-        {paintLayouts.map((layout) => {
-          if (collapsedBubbleIds.has(layout.bubble.id)) return null;
-          return (
-            <line
-              key={`tail-${layout.bubble.id}`}
-              x1={layout.anchorPoint.x}
-              y1={layout.anchorPoint.y}
-              x2={layout.tailEnd.x}
-              y2={layout.tailEnd.y}
-              className="sidebar-bubble-tail"
-            />
-          );
-        })}
-      </svg>
+      <SpeechBubbleTails
+        paintLayouts={paintLayouts}
+        collapsedBubbleIds={collapsedBubbleIds}
+        keyPrefix="tail-"
+      />
       {paintLayouts.map((layout) => {
         const bubble = layout.bubble;
         const collapsed = collapsedBubbleIds.has(bubble.id);
