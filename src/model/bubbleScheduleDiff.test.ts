@@ -282,8 +282,11 @@ describe("appendBubbleScheduleDiff", () => {
       file,
       new Set(),
     );
-    const joined = lines.join("\n");
-    expect(joined).toContain("textAlign: center");
-    expect(joined).toContain("textAlign: right");
+    const changeBlocks = lines.filter((line) =>
+      line.startsWith("変更 吹き出し"),
+    );
+    const changeText = changeBlocks.join("\n");
+    expect(changeText).toContain("textAlign: center");
+    expect(changeText).toContain("textAlign: right");
   });
 });
