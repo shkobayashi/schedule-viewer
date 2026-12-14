@@ -20,7 +20,7 @@ const CHART_BAR_BUBBLE_HOST = {
   emitAttachDataset: true,
   allowMove: true,
   allowResize: false,
-  allowTextEdit: false,
+  allowTextEdit: true,
 };
 
 type ChartBarBubblesProps = {
@@ -45,6 +45,8 @@ type ChartBarBubblesProps = {
   chartRetargetContext?: ChartBubbleRetargetContext | null;
   canEditDocument?: boolean;
   speechBubbleEditingId?: ScheduleId | null;
+  onCommitSpeechBubbleText?: (bubbleId: ScheduleId, text: string) => void;
+  onSpeechBubbleEditingEnd?: () => void;
   onCommitSpeechBubbleRetarget?: (
     bubbleId: ScheduleId,
     target: SpeechBubble["target"],
@@ -84,6 +86,8 @@ export function ChartBarBubbles({
   chartRetargetContext = null,
   canEditDocument = false,
   speechBubbleEditingId = null,
+  onCommitSpeechBubbleText,
+  onSpeechBubbleEditingEnd,
   onCommitSpeechBubbleRetarget,
   onCommitSpeechBubbleMove,
   onSpeechBubbleDraggingChange,
@@ -157,6 +161,8 @@ export function ChartBarBubbles({
       }
       canEditDocument={canEditDocument}
       speechBubbleEditingId={speechBubbleEditingId}
+      onCommitBubbleText={onCommitSpeechBubbleText}
+      onSpeechBubbleEditingEnd={onSpeechBubbleEditingEnd}
       onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
       onCommitSpeechBubbleMove={onCommitSpeechBubbleMove}
       onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}

@@ -19,7 +19,7 @@ const CHART_LINK_BUBBLE_HOST = {
   emitAttachDataset: false,
   allowMove: false,
   allowResize: false,
-  allowTextEdit: false,
+  allowTextEdit: true,
 };
 
 type ChartLinkBubblesProps = {
@@ -39,6 +39,8 @@ type ChartLinkBubblesProps = {
   chartRetargetContext?: ChartBubbleRetargetContext | null;
   canEditDocument?: boolean;
   speechBubbleEditingId?: ScheduleId | null;
+  onCommitSpeechBubbleText?: (bubbleId: ScheduleId, text: string) => void;
+  onSpeechBubbleEditingEnd?: () => void;
   onCommitSpeechBubbleRetarget?: (
     bubbleId: ScheduleId,
     target: SpeechBubble["target"],
@@ -67,6 +69,8 @@ export function ChartLinkBubbles({
   chartRetargetContext = null,
   canEditDocument = false,
   speechBubbleEditingId = null,
+  onCommitSpeechBubbleText,
+  onSpeechBubbleEditingEnd,
   onCommitSpeechBubbleRetarget,
   onSpeechBubbleDraggingChange,
   rowRetargetCandidates = [],
@@ -127,6 +131,8 @@ export function ChartLinkBubbles({
       }
       canEditDocument={canEditDocument}
       speechBubbleEditingId={speechBubbleEditingId}
+      onCommitBubbleText={onCommitSpeechBubbleText}
+      onSpeechBubbleEditingEnd={onSpeechBubbleEditingEnd}
       onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
       onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
       rowRetargetCandidates={rowRetargetCandidates}

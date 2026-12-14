@@ -87,6 +87,7 @@ type SidebarBubblesProps = {
   onSelectedBubbleIdChange: (bubbleId: ScheduleId | null) => void;
   requestEditBubbleId?: ScheduleId | null;
   onRequestEditBubbleConsumed?: () => void;
+  speechBubbleEditingIdExternal?: ScheduleId | null;
   onEditingBubbleIdChange?: (bubbleId: ScheduleId | null) => void;
   hoveredBubbleIdRef?: MutableRefObject<ScheduleId | null>;
   onWheel: (event: WheelEvent) => void;
@@ -161,6 +162,7 @@ export function SidebarBubbles({
   onSelectedBubbleIdChange,
   requestEditBubbleId = null,
   onRequestEditBubbleConsumed,
+  speechBubbleEditingIdExternal = null,
   onEditingBubbleIdChange,
   hoveredBubbleIdRef,
   onWheel,
@@ -183,6 +185,12 @@ export function SidebarBubbles({
   useEffect(() => {
     onEditingBubbleIdChange?.(editingBubbleId);
   }, [editingBubbleId, onEditingBubbleIdChange]);
+
+  useEffect(() => {
+    if (speechBubbleEditingIdExternal == null && editingBubbleId != null) {
+      setEditingBubbleId(null);
+    }
+  }, [editingBubbleId, speechBubbleEditingIdExternal]);
   const [draftText, setDraftText] = useState("");
   const escapeRestoreTextRef = useRef<string | null>(null);
   const editTextareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -988,6 +996,9 @@ export function SidebarBubbles({
           fontSize: textTypography.fontSize,
           fontWeight: textTypography.fontWeight,
           lineHeight: textTypography.lineHeight,
+          ...(textTypography.textAlign != null
+            ? { textAlign: textTypography.textAlign }
+            : {}),
         };
         const bodyFillStyle =
           chrome.backgroundColor != null

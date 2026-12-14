@@ -60,6 +60,24 @@ describe("speechBubbleStyle", () => {
     expect(next?.[0]?.textColor).toBeUndefined();
   });
 
+  it("speechBubbleStyle_undoRestoresTextAlignInOneStep", () => {
+    const current = snapshot([baseBubble]);
+    const nextList = replaceSpeechBubble([baseBubble], BUBBLE_ID, {
+      textAlign: "center",
+    });
+    const styled = snapshot(nextList ?? []);
+    const pushed = pushDocumentHistory(createDocumentHistory(), current, styled);
+    expect(pushed?.applied?.bubbles?.[0]?.textAlign).toBe("center");
+    const undone = undoDocumentHistory(pushed!.history, pushed!.applied!);
+    expect(undone?.snapshot.bubbles?.[0]?.textAlign).toBeUndefined();
+  });
+
+  it("replaceSpeechBubble_canClearTextAlignWithNull", () => {
+    const list = [{ ...baseBubble, textAlign: "right" as const }];
+    const next = replaceSpeechBubble(list, BUBBLE_ID, { textAlign: null });
+    expect(next?.[0]?.textAlign).toBeUndefined();
+  });
+
   it("speechBubbleStyle_undoRestoresBoldAndSizeInOneStep", () => {
     const current = snapshot([baseBubble]);
     const list = [baseBubble];

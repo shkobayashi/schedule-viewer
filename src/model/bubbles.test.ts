@@ -196,6 +196,19 @@ describe("validateBubbles", () => {
     expect(validateBubbles(taskDoc({ bubbles: [bubble()] }))).toEqual([]);
   });
 
+  it("validateBubbles_rejectsTextAlignLeft", () => {
+    const issues = validateBubbles(
+      taskDoc({
+        bubbles: [
+          bubble({ textAlign: "left" as unknown as "center" }),
+        ],
+      }),
+    );
+    expect(
+      issues.some((issue) => issue.path.endsWith("/textAlign")),
+    ).toBe(true);
+  });
+
   it("rejects dangling target like a missing predecessor", () => {
     const issues = validateBubbles(
       taskDoc({

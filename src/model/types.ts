@@ -119,6 +119,9 @@ export type SpeechBubbleTarget =
 /** 吹き出し本文のサイズ。`md`（12px）は省略する。 */
 export type SpeechBubbleFontSize = "sm" | "lg";
 
+/** 吹き出し本文の横寄せ。省略時は `start`（左寄せ相当）。 */
+export type SpeechBubbleTextAlign = "center" | "right";
+
 /** 行に付く吹き出し。 */
 export type SpeechBubble = {
   id: ScheduleId;
@@ -136,6 +139,8 @@ export type SpeechBubble = {
   bold?: true;
   /** 本文のサイズ。省略時は中（12px）。 */
   fontSize?: SpeechBubbleFontSize;
+  /** 横寄せ。省略時は左（`start`）。 */
+  textAlign?: SpeechBubbleTextAlign;
 };
 
 export type ScheduleDocument = {

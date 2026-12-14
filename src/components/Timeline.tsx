@@ -911,6 +911,10 @@ export function Timeline({
             chartRetargetContext={chartRetargetContext}
             canEditDocument={canEditDocument}
             speechBubbleEditingId={speechBubbleEditingId}
+            onCommitSpeechBubbleText={onCommitSpeechBubbleText}
+            onSpeechBubbleEditingEnd={() =>
+              onSpeechBubbleEditingIdChange?.(null)
+            }
             onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
             onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
             rowRetargetCandidates={rowRetargetCandidates}
@@ -1027,6 +1031,7 @@ export function Timeline({
           onSelectedBubbleIdChange={onSelectedBubbleIdChange}
           requestEditBubbleId={speechBubbleRequestEditId}
           onRequestEditBubbleConsumed={onSpeechBubbleRequestEditConsumed}
+          speechBubbleEditingIdExternal={speechBubbleEditingId}
           onEditingBubbleIdChange={onSpeechBubbleEditingIdChange}
           hoveredBubbleIdRef={hoveredBubbleIdRef}
           onWheel={onWheelBodyDom}
@@ -1070,6 +1075,10 @@ export function Timeline({
           chartRetargetContext={chartRetargetContext}
           canEditDocument={canEditDocument}
           speechBubbleEditingId={speechBubbleEditingId}
+          onCommitSpeechBubbleText={onCommitSpeechBubbleText}
+          onSpeechBubbleEditingEnd={() =>
+            onSpeechBubbleEditingIdChange?.(null)
+          }
           onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
           onCommitSpeechBubbleMove={onCommitSpeechBubbleMove}
           onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
@@ -1092,6 +1101,10 @@ export function Timeline({
           chartRetargetContext={chartRetargetContext}
           canEditDocument={canEditDocument}
           speechBubbleEditingId={speechBubbleEditingId}
+          onCommitSpeechBubbleText={onCommitSpeechBubbleText}
+          onSpeechBubbleEditingEnd={() =>
+            onSpeechBubbleEditingIdChange?.(null)
+          }
           onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
           onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
           rowRetargetCandidates={rowRetargetCandidates}
