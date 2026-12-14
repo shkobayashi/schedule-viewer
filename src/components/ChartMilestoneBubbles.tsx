@@ -44,6 +44,8 @@ type ChartMilestoneBubblesProps = {
   onSpeechBubbleEditingIdChange?: (bubbleId: ScheduleId | null) => void;
   speechBubbleRequestEditId?: ScheduleId | null;
   onSpeechBubbleRequestEditConsumed?: () => void;
+  speechBubbleAutoEditId?: ScheduleId | null;
+  onSpeechBubbleAutoEditConsumed?: () => void;
   onCommitSpeechBubbleText?: (bubbleId: ScheduleId, text: string) => void;
   onCommitSpeechBubbleRetarget?: (
     bubbleId: ScheduleId,
@@ -80,6 +82,8 @@ export function ChartMilestoneBubbles({
   onSpeechBubbleEditingIdChange,
   speechBubbleRequestEditId = null,
   onSpeechBubbleRequestEditConsumed,
+  speechBubbleAutoEditId = null,
+  onSpeechBubbleAutoEditConsumed,
   onCommitSpeechBubbleText,
   onCommitSpeechBubbleRetarget,
   onSpeechBubbleDraggingChange,
@@ -142,6 +146,8 @@ export function ChartMilestoneBubbles({
     onSpeechBubbleEditingIdChange,
     speechBubbleRequestEditId,
     onSpeechBubbleRequestEditConsumed,
+    speechBubbleAutoEditId,
+    onSpeechBubbleAutoEditConsumed,
     onCommitSpeechBubbleText,
   });
 

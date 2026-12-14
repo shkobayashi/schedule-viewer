@@ -20,7 +20,7 @@ const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const root = process.argv[2] ?? repoRoot;
 
 /** 付録 ID 一覧の承認済みハッシュ。変えるときは、行の追加か削除の理由を同じ変更に書く。 */
-export const EXPECTED_CASE_ID_SHA256 = "a6f3f6b006b5781c71e671e1b22b2be505854786607f30c2e87b9d3322e8ba70";
+export const EXPECTED_CASE_ID_SHA256 = "49e81b136c3dbf4e5990ced3bb363ab1d7391403908bc1879c64f9d91f7f1f01";
 
 /** 付録・対応表・手順「扱い」で `自動化予定:#` に許可する Issue。一覧を変えるときは regression.md の冒頭と揃える。 */
 const REGRESSION_PLANNED_ISSUES = new Set(["541"]);

@@ -69,6 +69,8 @@ type ChartBarBubblesProps = {
   onSpeechBubbleEditingIdChange?: (bubbleId: ScheduleId | null) => void;
   speechBubbleRequestEditId?: ScheduleId | null;
   onSpeechBubbleRequestEditConsumed?: () => void;
+  speechBubbleAutoEditId?: ScheduleId | null;
+  onSpeechBubbleAutoEditConsumed?: () => void;
   onCommitSpeechBubbleText?: (bubbleId: ScheduleId, text: string) => void;
   onCommitSpeechBubbleRetarget?: (
     bubbleId: ScheduleId,
@@ -112,6 +114,8 @@ export function ChartBarBubbles({
   onSpeechBubbleEditingIdChange,
   speechBubbleRequestEditId = null,
   onSpeechBubbleRequestEditConsumed,
+  speechBubbleAutoEditId = null,
+  onSpeechBubbleAutoEditConsumed,
   onCommitSpeechBubbleText,
   onCommitSpeechBubbleRetarget,
   onCommitSpeechBubbleMove,
@@ -194,6 +198,8 @@ export function ChartBarBubbles({
     onSpeechBubbleEditingIdChange,
     speechBubbleRequestEditId,
     onSpeechBubbleRequestEditConsumed,
+    speechBubbleAutoEditId,
+    onSpeechBubbleAutoEditConsumed,
     onCommitSpeechBubbleText,
   });
 

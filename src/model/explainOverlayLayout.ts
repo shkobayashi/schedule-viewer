@@ -17,7 +17,14 @@ import {
   sidebarBubbleDisplayBox,
   resolveSidebarBubbleMeasuredHeight,
   rowIndexForBubbleTarget,
+  type SidebarBubblePaintLayout,
 } from "./bubbleLayout";
+import {
+  chartBarBubbleLayoutEnvFromTimeline,
+  chartBarSpeechBubbles,
+  layoutVisibleChartBarBubblePaints,
+} from "./chartBarBubbleLayout";
+import type { TimelineLiveAnchor } from "./timelineLiveAnchors";
 import type { MilestoneBandLayout } from "./milestones";
 import type { StickyDraw } from "./stickyRows";
 import {
@@ -527,6 +534,7 @@ export type BuildExplanationOverlayGeometryInput = {
   visibleRows: readonly VisibleRow[];
   dateToX: (d: Date) => number;
   pxPerDay: number;
+  scrollX?: number;
   scrollY: number;
   rowHeight: number;
   barHeight: number;
@@ -699,6 +707,73 @@ function findTaskRow(
   return null;
 }
 
+function layoutExplanationBubblePaint(
+  bubble: SpeechBubble,
+  input: BuildExplanationOverlayGeometryInput,
+  displayScale: number,
+): SidebarBubblePaintLayout | null {
+  if (input.sidebarWidth != null) {
+    const sidebarPaint =
+      layoutVisibleSidebarBubblePaints(input.bubbles ?? [], {
+        rows: input.visibleRows,
+        scrollY: input.scrollY,
+        viewportHeight: input.bodyHeight,
+        rowHeight: input.rowHeight,
+        hiddenIndexes: input.stickyHiddenIndexes ?? [],
+        stickyDraws: input.stickyDraws ?? [],
+        sidebarWidth: input.sidebarWidth,
+        scale: displayScale,
+        collapsedBubbleIds: input.collapsedBubbleIds ?? new Set(),
+        bubblesHidden: input.bubblesHidden ?? false,
+        measuredHeightFor: (item) =>
+          resolveSidebarBubbleMeasuredHeight(
+            item,
+            displayScale,
+            input.bubbleMeasuredHeights,
+          ),
+      }).get(bubble.id) ?? null;
+    if (sidebarPaint != null) return sidebarPaint;
+  }
+  const chartBubbles = chartBarSpeechBubbles(input.bubbles);
+  const measuredHeightFor = (item: SpeechBubble) =>
+    resolveSidebarBubbleMeasuredHeight(
+      item,
+      displayScale,
+      input.bubbleMeasuredHeights,
+    );
+  const chartLiveAnchors = buildTaskBarAnchorsForOverlay({
+    visibleRows: input.visibleRows,
+    scrollY: input.scrollY,
+    rowHeight: input.rowHeight,
+    barHeight: input.barHeight,
+    dateToX: input.dateToX,
+    pxPerDay: input.pxPerDay,
+  });
+  const chartEnv = chartBarBubbleLayoutEnvFromTimeline({
+    rows: input.visibleRows,
+    scrollX: input.scrollX ?? 0,
+    scrollY: input.scrollY,
+    viewportWidth: input.timelineWidth,
+    viewportHeight: input.bodyHeight,
+    rowHeight: input.rowHeight,
+    barHeight: input.barHeight,
+    hiddenIndexes: input.stickyHiddenIndexes ?? [],
+    stickyDraws: input.stickyDraws ?? [],
+    scale: displayScale,
+    liveAnchors: chartLiveAnchors as unknown as ReadonlyMap<
+      ScheduleId,
+      TimelineLiveAnchor
+    >,
+    collapsedBubbleIds: input.collapsedBubbleIds ?? new Set(),
+    bubblesHidden: input.bubblesHidden ?? false,
+    measuredHeightFor,
+  });
+  return (
+    layoutVisibleChartBarBubblePaints(chartBubbles, chartEnv).get(bubble.id) ??
+    null
+  );
+}
+
 export function buildExplanationOverlayGeometry(
   input: BuildExplanationOverlayGeometryInput,
 ): ExplanationOverlayGeometry {
@@ -726,27 +801,7 @@ export function buildExplanationOverlayGeometry(
         (item) => item.id === mark.bubbleId,
       );
       if (bubble == null) continue;
-      const paint =
-        input.sidebarWidth != null
-          ? layoutVisibleSidebarBubblePaints(input.bubbles ?? [], {
-              rows: input.visibleRows,
-              scrollY: input.scrollY,
-              viewportHeight: input.bodyHeight,
-              rowHeight: input.rowHeight,
-              hiddenIndexes: input.stickyHiddenIndexes ?? [],
-              stickyDraws: input.stickyDraws ?? [],
-              sidebarWidth: input.sidebarWidth,
-              scale: displayScale,
-              collapsedBubbleIds: input.collapsedBubbleIds ?? new Set(),
-              bubblesHidden: input.bubblesHidden ?? false,
-              measuredHeightFor: (item) =>
-                resolveSidebarBubbleMeasuredHeight(
-                  item,
-                  displayScale,
-                  input.bubbleMeasuredHeights,
-                ),
-            }).get(bubble.id) ?? null
-          : null;
+      const paint = layoutExplanationBubblePaint(bubble, input, displayScale);
       if (paint == null) continue;
       const collapsed =
         input.collapsedBubbleIds?.has(bubble.id) ?? false;

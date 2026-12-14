@@ -1215,6 +1215,7 @@ export type SelectedBubbleMcpEntry = {
   textColor?: string;
   bold?: true;
   fontSize?: SpeechBubble["fontSize"];
+  textAlign?: SpeechBubble["textAlign"];
   collapsed: boolean;
   visible: boolean;
   target:

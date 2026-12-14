@@ -41,6 +41,7 @@ type UseTimelineExplanationLayersOptions = {
   visibleRows: readonly VisibleRow[];
   dateToX: (d: Date) => number;
   pxPerDay: number;
+  scrollX: number;
   scrollY: number;
   rowHeight: number;
   barHeight: number;
@@ -70,6 +71,7 @@ export function useTimelineExplanationLayers({
   visibleRows,
   dateToX,
   pxPerDay,
+  scrollX,
   scrollY,
   rowHeight,
   barHeight,
@@ -114,6 +116,7 @@ export function useTimelineExplanationLayers({
       visibleRows,
       dateToX,
       pxPerDay,
+      scrollX,
       scrollY,
       rowHeight,
       barHeight,
@@ -152,6 +155,7 @@ export function useTimelineExplanationLayers({
     memberCatalog,
     pxPerDay,
     rowHeight,
+    scrollX,
     scrollY,
     tier,
     uiScale,

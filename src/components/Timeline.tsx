@@ -581,6 +581,7 @@ export function Timeline({
     visibleRows,
     dateToX,
     pxPerDay,
+    scrollX,
     scrollY,
     rowHeight,
     barHeight,
@@ -914,6 +915,8 @@ export function Timeline({
             onSpeechBubbleEditingIdChange={onSpeechBubbleEditingIdChange}
             speechBubbleRequestEditId={speechBubbleRequestEditId}
             onSpeechBubbleRequestEditConsumed={onSpeechBubbleRequestEditConsumed}
+            speechBubbleAutoEditId={speechBubbleAutoEditId}
+            onSpeechBubbleAutoEditConsumed={onSpeechBubbleAutoEditConsumed}
             onCommitSpeechBubbleText={onCommitSpeechBubbleText}
             onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
             onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
@@ -1077,6 +1080,8 @@ export function Timeline({
           onSpeechBubbleEditingIdChange={onSpeechBubbleEditingIdChange}
           speechBubbleRequestEditId={speechBubbleRequestEditId}
           onSpeechBubbleRequestEditConsumed={onSpeechBubbleRequestEditConsumed}
+          speechBubbleAutoEditId={speechBubbleAutoEditId}
+          onSpeechBubbleAutoEditConsumed={onSpeechBubbleAutoEditConsumed}
           onCommitSpeechBubbleText={onCommitSpeechBubbleText}
           onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
           onCommitSpeechBubbleMove={onCommitSpeechBubbleMove}
@@ -1103,6 +1108,8 @@ export function Timeline({
           onSpeechBubbleEditingIdChange={onSpeechBubbleEditingIdChange}
           speechBubbleRequestEditId={speechBubbleRequestEditId}
           onSpeechBubbleRequestEditConsumed={onSpeechBubbleRequestEditConsumed}
+          speechBubbleAutoEditId={speechBubbleAutoEditId}
+          onSpeechBubbleAutoEditConsumed={onSpeechBubbleAutoEditConsumed}
           onCommitSpeechBubbleText={onCommitSpeechBubbleText}
           onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
           onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}

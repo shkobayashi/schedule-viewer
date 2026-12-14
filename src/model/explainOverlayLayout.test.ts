@@ -794,6 +794,67 @@ describe("buildExplanationOverlayGeometry bubble marks", () => {
     expect(geo.bodyBalloons).toHaveLength(1);
   });
 
+  it("buildExplanationOverlayGeometry_barBubbleMarkUsesChartLayout", () => {
+    const rows = [taskRow("t1", 40)];
+    const bubble = {
+      id: bubbleId,
+      target: { kind: "bar" as const, id: "t1" },
+      text: "棒",
+      attach: { side: "right" as const, ratio: 0.5 },
+      dx: 12,
+      dy: -30,
+      width: 140,
+    };
+    const viewportRowTop = 40;
+    const bar = taskBarRectInBody({
+      task: rows[0]!.task,
+      viewportRowTop,
+      rowHeight: 24,
+      barHeight: 14,
+      pxPerDay,
+      dateToX: (d) =>
+        Math.floor((d.getTime() - timelineStart.getTime()) / 86400000) *
+          pxPerDay,
+      barLeft: 120,
+      barWidth: 80,
+    });
+    const liveAnchors = buildTaskBarAnchorsForOverlay({
+      visibleRows: rows,
+      scrollY: 0,
+      rowHeight: 24,
+      barHeight: 14,
+      dateToX: (d) =>
+        Math.floor((d.getTime() - timelineStart.getTime()) / 86400000) *
+          pxPerDay,
+      pxPerDay,
+    });
+    const geo = buildExplanationOverlayGeometry({
+      marks: [{ bubbleId, kind: "change", label: "注" }],
+      visibleRows: rows,
+      dateToX,
+      pxPerDay,
+      scrollX: 0,
+      scrollY: 0,
+      rowHeight: 24,
+      barHeight: 14,
+      bodyHeight: 200,
+      headerHeight: 30,
+      timelineWidth: 600,
+      liveAnchors,
+      milestones: [],
+      milestoneCenterYById: new Map(),
+      milestoneDiamondSize: 11,
+      bubbles: [bubble],
+      sidebarWidth: 220,
+      stickyHiddenIndexes: [],
+      stickyDraws: [],
+      displayScale: 1,
+    });
+    expect(geo.bodyBubbleFrames).toHaveLength(1);
+    expect(geo.bodyBubbleFrames[0]?.kind).toBe("change");
+    expect(bar.width).toBeGreaterThan(0);
+  });
+
   it("buildExplanationOverlayGeometry_bubbleMarkMatchesLayoutSidebarBubblePaint_atScale2", () => {
     const rows = [taskRow("t1", 0)];
     const bubble = {

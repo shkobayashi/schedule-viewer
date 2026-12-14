@@ -229,4 +229,40 @@ describe("appendBubbleScheduleDiff", () => {
     expect(changeBlock).toContain("bold: true");
     expect(changeBlock).toContain("fontSize: sm");
   });
+
+  it("bubbleScheduleDiff_listsTextAlignWhenChanged", () => {
+    const file = doc([
+      {
+        id: BUBBLE,
+        target: { kind: "row", id: TASK },
+        attach: { side: "right" as const, ratio: 0.5 },
+        dx: 0,
+        dy: 0,
+        width: 80,
+        text: "同じ",
+      },
+    ]);
+    const screen = doc([
+      {
+        id: BUBBLE,
+        target: { kind: "row", id: TASK },
+        attach: { side: "right" as const, ratio: 0.5 },
+        dx: 0,
+        dy: 0,
+        width: 80,
+        text: "同じ",
+        textAlign: "center",
+      },
+    ]);
+    const lines: string[] = [];
+    appendBubbleScheduleDiff(
+      (text) => lines.push(text),
+      screen,
+      file,
+      new Set(),
+    );
+    const changeBlock = lines.find((line) => line.startsWith("変更 吹き出し"));
+    expect(changeBlock).toBeDefined();
+    expect(changeBlock).toContain("textAlign: center");
+  });
 });

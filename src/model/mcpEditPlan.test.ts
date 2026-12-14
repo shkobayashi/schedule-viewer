@@ -1555,6 +1555,28 @@ describe("edit_plan bubble ops", () => {
     expect(result.document.bubbles?.[0]?.fontSize).toBe("lg");
   });
 
+  it("updateBubble_acceptsTextAlign", () => {
+    const doc = docWithTaskBubble("x");
+    const bubbleId = doc.bubbles![0]!.id;
+    const center = applyMcpEditPlanOps(
+      doc,
+      [{ type: "updateBubble", bubbleId, textAlign: "center" }],
+      visibleRows,
+    );
+    expect(center.ok).toBe(true);
+    if (!center.ok) return;
+    expect(center.document.bubbles?.[0]?.textAlign).toBe("center");
+
+    const cleared = applyMcpEditPlanOps(
+      center.document,
+      [{ type: "updateBubble", bubbleId, textAlign: null }],
+      visibleRows,
+    );
+    expect(cleared.ok).toBe(true);
+    if (!cleared.ok) return;
+    expect(cleared.document.bubbles?.[0]?.textAlign).toBeUndefined();
+  });
+
   it("updateBubble_rejectsInvalidFontSize", () => {
     const doc = docWithTaskBubble("x");
     const bubbleId = doc.bubbles![0]!.id;

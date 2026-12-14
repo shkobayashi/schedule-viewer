@@ -182,9 +182,7 @@ export function SidebarBubbles({
   const [editingBubbleId, setEditingBubbleId] = useState<ScheduleId | null>(
     null,
   );
-  useEffect(() => {
-    onEditingBubbleIdChange?.(editingBubbleId);
-  }, [editingBubbleId, onEditingBubbleIdChange]);
+  const sidebarOwnsGlobalEditRef = useRef(false);
   const [draftText, setDraftText] = useState("");
   const escapeRestoreTextRef = useRef<string | null>(null);
   const editTextareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -809,15 +807,34 @@ export function SidebarBubbles({
     }
   };
 
+  const paintBubbleIds = useMemo(
+    () => new Set(paintLayouts.map((layout) => layout.bubble.id)),
+    [paintLayouts],
+  );
+
+  useEffect(() => {
+    if (editingBubbleId != null) {
+      if (!paintBubbleIds.has(editingBubbleId)) return;
+      sidebarOwnsGlobalEditRef.current = true;
+      onEditingBubbleIdChange?.(editingBubbleId);
+      return;
+    }
+    if (sidebarOwnsGlobalEditRef.current) {
+      sidebarOwnsGlobalEditRef.current = false;
+      onEditingBubbleIdChange?.(null);
+    }
+  }, [editingBubbleId, onEditingBubbleIdChange, paintBubbleIds]);
+
   const startEdit = useCallback(
     (bubble: SpeechBubble) => {
       if (!canEditDocument) return;
+      if (!paintBubbleIds.has(bubble.id)) return;
       selectBubble(bubble.id);
       setEditingBubbleId(bubble.id);
       setDraftText(bubble.text);
       escapeRestoreTextRef.current = bubble.text;
     },
-    [canEditDocument, selectBubble],
+    [canEditDocument, paintBubbleIds, selectBubble],
   );
 
   useEffect(() => {
@@ -840,6 +857,7 @@ export function SidebarBubbles({
       if (document.querySelector('[role="dialog"]') != null) return;
       const bubbleId = hoveredBubbleId ?? selectedBubbleId;
       if (bubbleId == null) return;
+      if (!paintBubbleIds.has(bubbleId)) return;
       const bubble = list.find((item) => item.id === bubbleId);
       if (bubble == null) return;
       event.preventDefault();
@@ -853,12 +871,14 @@ export function SidebarBubbles({
     editingBubbleId,
     hoveredBubbleId,
     list,
+    paintBubbleIds,
     selectedBubbleId,
     startEdit,
   ]);
 
   useEffect(() => {
     if (autoEditBubbleId == null || !canEditDocument) return;
+    if (!paintBubbleIds.has(autoEditBubbleId)) return;
     const bubble = list.find((item) => item.id === autoEditBubbleId);
     if (bubble == null) return;
     startEdit(bubble);
@@ -868,12 +888,14 @@ export function SidebarBubbles({
     canEditDocument,
     list,
     onAutoEditBubbleConsumed,
+    paintBubbleIds,
     startEdit,
   ]);
 
   useEffect(() => {
     if (requestEditBubbleId == null || !canEditDocument) return;
     if (editingBubbleId != null) return;
+    if (!paintBubbleIds.has(requestEditBubbleId)) return;
     const bubble = list.find((item) => item.id === requestEditBubbleId);
     if (bubble == null) {
       onRequestEditBubbleConsumed?.();
@@ -886,6 +908,7 @@ export function SidebarBubbles({
     editingBubbleId,
     list,
     onRequestEditBubbleConsumed,
+    paintBubbleIds,
     requestEditBubbleId,
     startEdit,
   ]);

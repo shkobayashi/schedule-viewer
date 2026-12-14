@@ -16,6 +16,8 @@ export function useChartSpeechBubbleTextEdit(params: {
   onSpeechBubbleEditingIdChange?: (bubbleId: ScheduleId | null) => void;
   speechBubbleRequestEditId?: ScheduleId | null;
   onSpeechBubbleRequestEditConsumed?: () => void;
+  speechBubbleAutoEditId?: ScheduleId | null;
+  onSpeechBubbleAutoEditConsumed?: () => void;
   onCommitSpeechBubbleText?: (bubbleId: ScheduleId, text: string) => void;
 }) {
   const {
@@ -26,6 +28,8 @@ export function useChartSpeechBubbleTextEdit(params: {
     onSpeechBubbleEditingIdChange,
     speechBubbleRequestEditId,
     onSpeechBubbleRequestEditConsumed,
+    speechBubbleAutoEditId,
+    onSpeechBubbleAutoEditConsumed,
     onCommitSpeechBubbleText,
   } = params;
 
@@ -64,6 +68,26 @@ export function useChartSpeechBubbleTextEdit(params: {
     paintBubbleIds,
     speechBubbleEditingId,
     speechBubbleRequestEditId,
+    startEdit,
+  ]);
+
+  useEffect(() => {
+    if (speechBubbleAutoEditId == null || !canEditDocument) return;
+    if (!paintBubbleIds.has(speechBubbleAutoEditId)) return;
+    const list = bubbles ?? [];
+    const bubble = list.find((item) => item.id === speechBubbleAutoEditId);
+    if (bubble == null) {
+      onSpeechBubbleAutoEditConsumed?.();
+      return;
+    }
+    startEdit(bubble);
+    onSpeechBubbleAutoEditConsumed?.();
+  }, [
+    bubbles,
+    canEditDocument,
+    onSpeechBubbleAutoEditConsumed,
+    paintBubbleIds,
+    speechBubbleAutoEditId,
     startEdit,
   ]);
 
@@ -106,7 +130,12 @@ export function useChartSpeechBubbleTextEdit(params: {
       if (event.key !== "Enter") return;
       const native = event.nativeEvent;
       if (native.isComposing || native.keyCode === 229) return;
-      if (event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) {
+      if (event.ctrlKey || event.metaKey) {
+        event.preventDefault();
+        commitEdit(bubbleId);
+        return;
+      }
+      if (event.shiftKey || event.altKey) {
         return;
       }
       event.preventDefault();
