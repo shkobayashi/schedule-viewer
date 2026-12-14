@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -55,7 +56,7 @@ export function useSpeechBubbleTextEdit(
     enableHoverEnterEdit = false,
   } = args;
 
-  const list = bubbles ?? [];
+  const list = useMemo(() => bubbles ?? [], [bubbles]);
   const [editingBubbleId, setEditingBubbleId] = useState<ScheduleId | null>(null);
   const [draftText, setDraftText] = useState("");
   const editTextareaRef = useRef<HTMLTextAreaElement | null>(null);

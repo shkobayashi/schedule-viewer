@@ -186,11 +186,16 @@ export function SidebarBubbles({
     onEditingBubbleIdChange?.(editingBubbleId);
   }, [editingBubbleId, onEditingBubbleIdChange]);
 
+  const prevSpeechBubbleEditingIdExternalRef = useRef(
+    speechBubbleEditingIdExternal,
+  );
   useEffect(() => {
-    if (speechBubbleEditingIdExternal == null && editingBubbleId != null) {
+    const prev = prevSpeechBubbleEditingIdExternalRef.current;
+    prevSpeechBubbleEditingIdExternalRef.current = speechBubbleEditingIdExternal;
+    if (prev != null && speechBubbleEditingIdExternal == null) {
       setEditingBubbleId(null);
     }
-  }, [editingBubbleId, speechBubbleEditingIdExternal]);
+  }, [speechBubbleEditingIdExternal]);
   const [draftText, setDraftText] = useState("");
   const escapeRestoreTextRef = useRef<string | null>(null);
   const editTextareaRef = useRef<HTMLTextAreaElement | null>(null);
