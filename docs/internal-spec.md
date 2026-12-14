@@ -116,6 +116,7 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | `TimelineConnectionArcs.tsx` | タスク間接続アークとラベル（T3） |
 | `TimelineBodyExplanationLayers.tsx` | 本体 Stage 内の説明ベール・試し棒 Layer（T4） |
 | `TimelineMilestoneExplanationBalloons.tsx` | マイルストン帯上の説明吹き出し DOM（T4） |
+| `SidebarBubbles.tsx` / `SpeechBubbleLayer.tsx` | 保存吹き出しの DOM。展開時の本文と編集用 textarea の太字・サイズ・横寄せは `bubbles.ts` の `speechBubbleTextTypography` から取る。`useSpeechBubbleTextEdit.ts` は F2 と `requestEditBubbleId` 向けの下書き編集をまとめるフックである。一覧は `SidebarBubbles`、チャート各種は `SpeechBubbleLayer` がそれぞれ編集状態を持ち、`Timeline.tsx` は App の `speechBubbleEditingId` を `speechBubbleEditingIdExternal`（一覧）と `speechBubbleEditingId`（チャート）へ渡して同期する |
 | `ExplanationKonvaVeilLayer.tsx` | 説明セッションの Konva ベールと抜き。日付ヘッダー、マイルストン帯、チャート本体の Stage に載せる。MCP 読み取り PNG では `explanationKonvaCapture.ts` 経由で Layer を一時的に隠す |
 | `MilestoneBand.tsx` | マイルストンのひし形 |
 | `*Dialog.tsx` | [外部仕様](external-spec.md#ダイアログ) の各ダイアログ |

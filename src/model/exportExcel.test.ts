@@ -17,7 +17,12 @@ import {
   EXCEL_SHEET_BORDER_RGB,
   EXCEL_SHEET_NON_WORKING_RGB,
 } from "./excelSheetColors";
-import type { ScheduleExportInput } from "./exportHtml";
+import {
+  buildScheduleHtml,
+  buildScheduleSvg,
+  type ScheduleExportInput,
+} from "./exportHtml";
+import { layoutMilestoneBand } from "./milestones";
 import { assigneeExcelCellLabel, memberMapFromList } from "./assigneeDisplay";
 import { parseDate } from "./dates";
 import { paletteFor } from "./palette";
@@ -818,6 +823,69 @@ describe("exportExcel", () => {
     text: "Excel メモ",
     fill: "#ddeeff",
     textColor: "#203040",
+  });
+
+  function htmlExportInput(bubble: SpeechBubble): ScheduleExportInput {
+    const base = baseInput();
+    const timelineStart = parseDate("2026-01-06");
+    const timelineEnd = parseDate("2026-01-10");
+    return {
+      title: "検証",
+      tierLabel: "日表示",
+      lineageName: null,
+      visibleRows: base.visibleRows,
+      milestones: [],
+      milestoneBandLayout: layoutMilestoneBand(
+        [],
+        [],
+        new Set(),
+        22,
+        11,
+        11,
+        26,
+        "export",
+      ),
+      links: [],
+      timelineStart,
+      timelineEnd,
+      totalDays: 5,
+      pxPerDay: 22,
+      tier: "day",
+      headerHeight: 40,
+      rowHeight: 32,
+      barHeight: 20,
+      milestoneBandHeight: 0,
+      milestoneLaneHeight: 26,
+      milestoneDiamondSize: 11,
+      milestoneFontSize: 11,
+      labelScale: 1,
+      today: base.today,
+      memberCatalog: null,
+      calendar: null,
+      filterSummary: "",
+      colorScheme: "light",
+      showLightningLine: false,
+      milestoneGuideLineIds: new Set(),
+      bubbles: [bubble],
+    };
+  }
+
+  it("exportBubble_textAlignLeavesHtmlSvgAndExcelUnchanged", () => {
+    const base = excelBubble();
+    const variants: SpeechBubble[] = [
+      { ...base, textAlign: "center" },
+      { ...base, textAlign: "right" },
+    ];
+    const htmlBase = htmlExportInput(base);
+    const excelBase = { ...baseInput(), bubbles: [base] };
+    for (const bubble of variants) {
+      const htmlVariant = htmlExportInput(bubble);
+      expect(buildScheduleHtml(htmlVariant)).toBe(buildScheduleHtml(htmlBase));
+      expect(buildScheduleSvg(htmlVariant)).toBe(buildScheduleSvg(htmlBase));
+      expect(
+        buildExcelExportPayload({ ...baseInput(), bubbles: [bubble] }),
+      ).toEqual(buildExcelExportPayload(excelBase));
+    }
   });
 
   it("buildExcelExportPayload_bubbleOnBubbleChildVisibleInExport", () => {

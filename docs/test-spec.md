@@ -837,6 +837,13 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `does not auto-select a preloaded bubble after pending window startup when rows appear` | EDIT-24 |
 | 同上 | `add then Enter commits; Shift+Enter keeps edit mode open` | EDIT-24 |
 | 同上 | `Escape restores edit text; composing Enter does not commit` | EDIT-24 |
+| 同上 | `sidebarBubble_menuCenterThenRightAlignsBodyAndTextarea` | EDIT-24 |
+| 同上 | `sidebarBubble_defaultAlignIsStartAndFileOmitsTextAlign` | EDIT-24 |
+| 同上 | `sidebarBubble_undoRedoTogglesAlignAndUnsaved` | EDIT-24 |
+| 同上 | `sidebarBubble_saveAndReopenKeepsTextAlignCenter` | EDIT-24 |
+| 同上 | `sidebarBubble_collapsedPlusStaysCenter18WhenTextAlignRight` | EDIT-24, VIEW-16 |
+| 同上 | `sidebarBubble_storedCenterAlignRemainsInExplanationUntilMenuChangesIt` | EDIT-24, VIEW-16 |
+| 同上 | `sidebarBubble_editPlanTextAlignCenterMatchesMenu` | EDIT-24, MCP-01 |
 | 同上 | `hover alone does not edit; Delete while editing does not delete bubble` | EDIT-24 |
 | 同上 | `does not auto-select or open text editor after MCP addBubble` | MCP-01 |
 | 同上 | `reselects bubble after undo when replace_schedule added it with row order change` | MCP-01 |
@@ -1272,6 +1279,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `speechBubbleChrome_childBoxMatchesLayoutAtUiScale2` | EDIT-24, SET-01 |
 | 同上 | `speechBubbleChrome_childBubbleBodyIncludedForMcpPng` | EDIT-24, MCP-01 |
 | `ChartBarBubbles.chrome.test.tsx` | `chartBarChrome_hiddenWhenTaskFilteredOut` | EDIT-24, FILTER |
+| 同上 | `chartBarBubble_menuCenterThenRightAlignsBodyAndTextarea` | EDIT-24 |
 | 同上 | `chartBarChrome_hiddenWhenTaskRowCollapsed` | EDIT-24, NAV-04 |
 | 同上 | `chartBarChrome_childHiddenWhenParentCollapsed` | EDIT-24, NAV-04 |
 | 同上 | `chartBarChrome_childExpandRestoresOffset` | EDIT-24, NAV-04 |
@@ -1296,6 +1304,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `screenContext.test.ts` | `selectedBubbles_reportsBarTarget` | EDIT-24, MCP-01 |
 | 同上 | `current_schedule_writesBarAttach` | EDIT-24, MCP-01 |
 | `ChartMilestoneBubbles.chrome.test.tsx` | `chartMilestoneChrome_hiddenWhenMilestoneDisplayOff` | EDIT-24, VIEW-04 |
+| 同上 | `chartMilestoneBubble_menuCenterThenRightAlignsBodyAndTextarea` | EDIT-24 |
 | 同上 | `chartMilestoneChrome_staysWhenTaskRowCollapsed` | EDIT-24, NAV-04 |
 | 同上 | `chartMilestoneChrome_childHiddenWhenParentCollapsed` | EDIT-24, NAV-04 |
 | 同上 | `chartMilestoneChrome_hiddenWhenBubblesHidden` | EDIT-24 |
@@ -1309,6 +1318,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `buildScheduleHtml_chartMilestoneOmitsHiddenChildAndHandle` | EDIT-24, EXPORT-01 |
 | `exportExcel.test.ts` | `buildExcelExportPayload_chartMilestoneOmitsHiddenChild` | EDIT-24, EXPORT-01 |
 | `ChartLinkBubbles.chrome.test.tsx` | `chartPredecessorChrome_hiddenWhenEndpointFilteredOut` | EDIT-24 |
+| 同上 | `chartLinkBubble_menuCenterThenRightAlignsPredecessorAndConnection` | EDIT-24 |
+| 同上 | `chartLinkBubble_menuCenterAlignsBodyAndTextarea` | EDIT-24 |
+| 同上 | `chartConnectionBubble_textAlignCenterAtScale2KeepsBox` | EDIT-24 |
 | 同上 | `chartPredecessorChrome_hiddenWhenEndpointRowCollapsed` | EDIT-24, NAV-04 |
 | 同上 | `chartPredecessorChrome_childHiddenWhenParentCollapsed` | EDIT-24, NAV-04 |
 | 同上 | `chartPredecessorChrome_hiddenWhenBubblesHidden` | EDIT-24 |
@@ -1376,6 +1388,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `exportHtml.test.ts` | `buildScheduleHtml_bubbleOnBubbleChildVisibleInExport` | EXPORT-01, EDIT-24 |
 | 同上 | `buildScheduleHtml_omitsChildBubbleWhenParentCollapsed` | EXPORT-01, EDIT-24 |
 | `exportExcel.test.ts` | `buildExcelExportPayload_bubbleOnBubbleChildVisibleInExport` | EXPORT-01, EDIT-24 |
+| 同上 | `exportBubble_textAlignLeavesHtmlSvgAndExcelUnchanged` | EDIT-24, EXPORT-01 |
 | 同上 | `buildExcelExportPayload_omitsChildBubbleWhenParentCollapsed` | EXPORT-01, EDIT-24 |
 | `screenContext.test.ts` | `selectedBubbles_childBubbleTargetReportsBubbleKind` | MCP-01, EDIT-24 |
 | 同上 | `visibleRowRetargetCandidates_omitsRowsHiddenByStickyIndexes` | EDIT-24 |

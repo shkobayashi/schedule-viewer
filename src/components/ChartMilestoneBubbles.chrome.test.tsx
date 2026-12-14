@@ -47,6 +47,12 @@ import {
   waitForMcpScreenBridgeReady,
   type McpScreenBridgeHarness,
 } from "../test/chartMilestoneBubblesAppHarness";
+import {
+  chooseSpeechBubbleTextAlign,
+  expectComputedTextAlign,
+  openSpeechBubbleContextMenu,
+  speechBubbleBody,
+} from "../test/speechBubbleTextAlignDom";
 import { seedRegressionCatalogs } from "../test/scheduleFileFlowTestEnv";
 import { readRegressionText } from "../test/searchErrorKeysFixtures";
 import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
@@ -158,6 +164,7 @@ function renderMilestoneChart(
     collapsedBubbleIds?: Set<string>;
     bandHeight?: number;
     selected?: boolean;
+    speechBubbleEditingId?: string | null;
     onCommitSpeechBubbleRetarget?: (
       bubbleId: string,
       target: SpeechBubble["target"],
@@ -241,7 +248,7 @@ function renderMilestoneChart(
       bubblesHidden={options.bubblesHidden}
       chartRetargetContext={chartRetargetContext}
       canEditDocument={options.selected === true}
-      speechBubbleEditingId={null}
+      speechBubbleEditingId={options.speechBubbleEditingId ?? null}
       onCommitSpeechBubbleRetarget={options.onCommitSpeechBubbleRetarget ?? (() => undefined)}
       rowRetargetCandidates={rowRetargetCandidates}
     />,
@@ -673,4 +680,36 @@ describe("ChartMilestoneBubbles chrome", () => {
     expect(Number.parseFloat(handle.style.width)).toBe(10);
     expect(Number.parseFloat(handle.style.height)).toBe(10);
   });
+
+  it("chartMilestoneBubble_menuCenterThenRightAlignsBodyAndTextarea", async () => {
+    const path = "/tmp/chart-milestone-bubbles/text-align-menu.json";
+    await mountApp({ path, contents: scheduleJsonMilestoneBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartMilestoneBubblesVisible();
+    const bubble = document.querySelector(
+      `[data-bubble-id="${CHART_MS_BUBBLE}"]`,
+    ) as HTMLElement;
+    expect(bubble).toBeTruthy();
+    await openSpeechBubbleContextMenu(bubble);
+    await chooseSpeechBubbleTextAlign("中央");
+    expectComputedTextAlign(speechBubbleBody(bubble), "center");
+    await openSpeechBubbleContextMenu(bubble);
+    await chooseSpeechBubbleTextAlign("右");
+    expectComputedTextAlign(speechBubbleBody(bubble), "right");
+    cleanup();
+    const isolated = renderMilestoneChart([msBubble({ textAlign: "right" })], {
+      selected: true,
+      speechBubbleEditingId: CHART_MS_BUBBLE,
+    });
+    const editBubble = isolated.querySelector(
+      `[data-bubble-id="${CHART_MS_BUBBLE}"]`,
+    ) as HTMLElement;
+    const textarea = editBubble.querySelector(".sidebar-bubble-textarea");
+    if (!(textarea instanceof HTMLTextAreaElement)) {
+      throw new Error("textarea missing");
+    }
+    expectComputedTextAlign(textarea, "right");
+  }, 15000);
 });

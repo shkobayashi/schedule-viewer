@@ -47,6 +47,12 @@ import {
   waitForMcpScreenBridgeReady,
   type McpScreenBridgeHarness,
 } from "../test/chartBarBubblesAppHarness";
+import {
+  chooseSpeechBubbleTextAlign,
+  expectComputedTextAlign,
+  openSpeechBubbleContextMenu,
+  speechBubbleBody,
+} from "../test/speechBubbleTextAlignDom";
 import { seedRegressionCatalogs } from "../test/scheduleFileFlowTestEnv";
 import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
 import { readRegressionText } from "../test/searchErrorKeysFixtures";
@@ -245,6 +251,7 @@ function renderChart(
     bubblesHidden?: boolean;
     collapsedBubbleIds?: Set<string>;
     selected?: boolean;
+    speechBubbleEditingId?: string | null;
   } = {},
 ) {
   const rows = options.rows ?? [makeTaskRow(TASK_A, 0)];
@@ -298,7 +305,7 @@ function renderChart(
       bubblesHidden={options.bubblesHidden}
       chartRetargetContext={chartRetargetContext}
       canEditDocument={options.selected === true}
-      speechBubbleEditingId={null}
+      speechBubbleEditingId={options.speechBubbleEditingId ?? null}
       onCommitSpeechBubbleRetarget={() => undefined}
     />,
   ).container;
@@ -1142,5 +1149,37 @@ describe("ChartBarBubbles chrome", () => {
     fireEvent.click(screen.getByRole("button", { name: "取り消し" }));
     const undone = await readCurrentScheduleDocument(mcpBridge, invoke);
     expect(undone.bubbles?.[0]?.target.kind).toBe("bar");
+  }, 15000);
+
+  it("chartBarBubble_menuCenterThenRightAlignsBodyAndTextarea", async () => {
+    const path = "/tmp/chart-bar-bubbles/text-align-menu.json";
+    await mountApp({ path, contents: scheduleJsonFilteredBarBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartBarBubblesVisible();
+    const bubble = document.querySelector(
+      `[data-bubble-id="${BUBBLE}"]`,
+    ) as HTMLElement;
+    expect(bubble).toBeTruthy();
+    await openSpeechBubbleContextMenu(bubble);
+    await chooseSpeechBubbleTextAlign("中央");
+    expectComputedTextAlign(speechBubbleBody(bubble), "center");
+    await openSpeechBubbleContextMenu(bubble);
+    await chooseSpeechBubbleTextAlign("右");
+    expectComputedTextAlign(speechBubbleBody(bubble), "right");
+    cleanup();
+    const isolated = renderChart([barBubble({ textAlign: "right" })], {
+      selected: true,
+      speechBubbleEditingId: BUBBLE,
+    });
+    const editBubble = isolated.querySelector(
+      `[data-bubble-id="${BUBBLE}"]`,
+    ) as HTMLElement;
+    const textarea = editBubble.querySelector(".sidebar-bubble-textarea");
+    if (!(textarea instanceof HTMLTextAreaElement)) {
+      throw new Error("textarea missing");
+    }
+    expectComputedTextAlign(textarea, "right");
   }, 15000);
 });

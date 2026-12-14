@@ -49,6 +49,12 @@ import {
   waitForMcpScreenBridgeReady,
   type McpScreenBridgeHarness,
 } from "../test/chartLinkBubblesAppHarness";
+import {
+  chooseSpeechBubbleTextAlign,
+  expectComputedTextAlign,
+  openSpeechBubbleContextMenu,
+  speechBubbleBody,
+} from "../test/speechBubbleTextAlignDom";
 import { seedRegressionCatalogs } from "../test/scheduleFileFlowTestEnv";
 import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
 import { readRegressionText } from "../test/searchErrorKeysFixtures";
@@ -153,6 +159,7 @@ function renderChartLink(
     collapsedBubbleIds?: Set<string>;
     selected?: boolean;
     canEditDocument?: boolean;
+    speechBubbleEditingId?: string | null;
   } = {},
 ) {
   const polylines =
@@ -205,7 +212,7 @@ function renderChartLink(
       bubblesHidden={options.bubblesHidden}
       chartRetargetContext={chartRetargetContext}
       canEditDocument={options.canEditDocument ?? options.selected === true}
-      speechBubbleEditingId={null}
+      speechBubbleEditingId={options.speechBubbleEditingId ?? null}
       onCommitSpeechBubbleRetarget={() => undefined}
     />,
   ).container;
@@ -1439,4 +1446,110 @@ describe("ChartLinkBubbles chrome", () => {
     expect(conn?.attach.side).toBe("right");
     expect(conn?.attach.ratio).toBe(0.5);
   }, 15000);
+
+  it("chartLinkBubble_menuCenterThenRightAlignsPredecessorAndConnection", async () => {
+    async function assertMenuAlignsBubble(
+      json: string,
+      suffix: string,
+      bubbleId: string,
+    ) {
+      const path = `/tmp/chart-link-bubbles/text-align-${suffix}.json`;
+      await mountApp({ path, contents: json }, invoke);
+      await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+      await dismissFirstRunIfPresent();
+      await expandSidebarUntilTask("設計");
+      await ensureAppChartLinkBubblesVisible();
+      const bubble = await waitFor(() => {
+        const el = document.querySelector(`[data-bubble-id="${bubbleId}"]`);
+        if (!(el instanceof HTMLElement)) throw new Error(`bubble missing: ${bubbleId}`);
+        return el;
+      });
+      await openSpeechBubbleContextMenu(bubble);
+      await chooseSpeechBubbleTextAlign("中央");
+      expectComputedTextAlign(speechBubbleBody(bubble), "center");
+      await openSpeechBubbleContextMenu(bubble);
+      await chooseSpeechBubbleTextAlign("右");
+      expectComputedTextAlign(speechBubbleBody(bubble), "right");
+      cleanup();
+      localStorage.clear();
+      mcpScreenRequestHandler.current = null;
+      mcpListenDeferred.length = 0;
+      invoke.mockReset();
+    }
+    await assertMenuAlignsBubble(
+      scheduleJsonFilteredPredecessorBubble(),
+      "pred",
+      PRED_BUBBLE,
+    );
+    await assertMenuAlignsBubble(
+      scheduleJsonFilteredConnectionBubble(),
+      "conn",
+      CONN_BUBBLE,
+    );
+  }, 30000);
+
+  it("chartLinkBubble_menuCenterAlignsBodyAndTextarea", async () => {
+    const path = "/tmp/chart-link-bubbles/text-align-conn-textarea.json";
+    await mountApp(
+      { path, contents: scheduleJsonFilteredConnectionBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartLinkBubblesVisible();
+    const bubble = document.querySelector(
+      `[data-bubble-id="${CONN_BUBBLE}"]`,
+    ) as HTMLElement;
+    await openSpeechBubbleContextMenu(bubble);
+    await chooseSpeechBubbleTextAlign("中央");
+    expectComputedTextAlign(speechBubbleBody(bubble), "center");
+    cleanup();
+    const isolated = renderChartLink(
+      [connBubble({ textAlign: "center" })],
+      { selected: true, speechBubbleEditingId: CONN_BUBBLE },
+    );
+    const editBubble = isolated.querySelector(
+      `[data-bubble-id="${CONN_BUBBLE}"]`,
+    ) as HTMLElement;
+    const textarea = editBubble.querySelector(".sidebar-bubble-textarea");
+    if (!(textarea instanceof HTMLTextAreaElement)) {
+      throw new Error("textarea missing");
+    }
+    expectComputedTextAlign(textarea, "center");
+  }, 15000);
+
+  it("chartConnectionBubble_textAlignCenterAtScale2KeepsBox", () => {
+    const poly = horizontalConnectionPolyline();
+    const base = connBubble({
+      dx: 12,
+      dy: -24,
+      attach: { side: "right", ratio: 0.5 },
+    });
+    const centered = connBubble({
+      dx: 12,
+      dy: -24,
+      attach: { side: "right", ratio: 0.5 },
+      textAlign: "center",
+    });
+    const plain = renderChartLink([base], { uiScale: 2, linkPolylines: [poly] });
+    const elPlain = plain.querySelector(
+      `[data-bubble-id="${CONN_BUBBLE}"]`,
+    ) as HTMLElement;
+    cleanup();
+    const scaled = renderChartLink([centered], {
+      uiScale: 2,
+      linkPolylines: [poly],
+    });
+    const elCenter = scaled.querySelector(
+      `[data-bubble-id="${CONN_BUBBLE}"]`,
+    ) as HTMLElement;
+    expect(Number.parseFloat(elPlain.style.left)).toBe(
+      Number.parseFloat(elCenter.style.left),
+    );
+    expect(Number.parseFloat(elPlain.style.top)).toBe(
+      Number.parseFloat(elCenter.style.top),
+    );
+    expectComputedTextAlign(speechBubbleBody(elCenter), "center");
+  });
 });

@@ -12,9 +12,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SPEECH_BUBBLE_DEFAULT_DX } from "../model/bubbles";
 import { parseScheduleText } from "../model/scheduleFile";
 import { documentToJsonString } from "../model/serialize";
-import type { ScheduleDocument } from "../model/types";
+import type { ScheduleDocument, SpeechBubble, VisibleRow } from "../model/types";
 import { SCHEDULE_SCHEMA_VERSION } from "../model/types";
 import App from "../App";
+import { SidebarBubbles } from "./SidebarBubbles";
+import { visibleRowRetargetCandidates } from "../model/bubbleLayout";
 import {
   dismissFirstRunIfPresent,
   expandSidebarUntilTask,
@@ -33,9 +35,16 @@ import { readRegressionText } from "../test/searchErrorKeysFixtures";
 import {
   MCP_TOOL_CURRENT_SCHEDULE,
   MCP_TOOL_EDIT_PLAN,
+  MCP_TOOL_EXPLAIN_OVERLAY,
   MCP_TOOL_REPLACE_SCHEDULE,
   MCP_TOOL_SET_VIEW,
 } from "../model/mcpToolNames";
+import {
+  chooseSpeechBubbleTextAlign,
+  expectComputedTextAlign,
+  openSpeechBubbleContextMenu,
+  speechBubbleBody,
+} from "../test/speechBubbleTextAlignDom";
 import type { McpScreenRequest } from "../model/mcpScreenBridgeSnap";
 
 const mcpScreenRequestHandler = vi.hoisted(() => ({
@@ -386,6 +395,98 @@ function scheduleJsonOneTaskWithRowBubble(): string {
   return documentToJsonString(doc);
 }
 
+function smokeScheduleJsonWithCenterAlignedBubble(): string {
+  const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
+  if (!parsed.ok) throw new Error(parsed.message);
+  const doc = JSON.parse(parsed.canonicalJson) as ScheduleDocument;
+  doc.bubbles = [
+    {
+      id: PRELOADED_BUBBLE_ID,
+      target: { kind: "row", id: TASK_DESIGN },
+      attach: { side: "right" as const, ratio: 0.5 },
+      dx: SPEECH_BUBBLE_DEFAULT_DX,
+      dy: -40,
+      width: 160,
+      text: "中央寄せ済み",
+      textAlign: "center",
+    },
+  ];
+  return documentToJsonString(doc);
+}
+
+async function mountSidebarRowBubble(path: string, contents: string) {
+  await mountApp({ path, contents }, invoke);
+  await waitForMcpScreenBridgeReady();
+  await dismissFirstRunIfPresent();
+  await expandSidebarUntilTask("設計");
+}
+
+function renderIsolatedSidebarBubbleForEdit(bubble: SpeechBubble) {
+  const taskRow: VisibleRow = {
+    type: "task",
+    y: 0,
+    task: {
+      id: TASK_DESIGN,
+      name: "設計",
+      start: "2026-04-01",
+      end: "2026-04-10",
+      assigneeIds: [],
+      status: "not-started",
+      progress: 0,
+      confidence: "committed",
+      predecessors: [],
+      milestoneId: null,
+    },
+  };
+  const rowRetargetCandidates = visibleRowRetargetCandidates({
+    rows: [taskRow],
+    scrollY: 0,
+    viewportHeight: 200,
+    rowHeight: 24,
+    hiddenIndexes: [],
+    stickyDraws: [],
+    sidebarWidth: 200,
+    scale: 1,
+  });
+  return render(
+    <SidebarBubbles
+      bubbles={[bubble]}
+      rows={[taskRow]}
+      scrollY={0}
+      viewportHeight={200}
+      rowHeight={24}
+      sticky={{ hiddenIndexes: [], draws: [], clipTop: 0 }}
+      sidebarWidth={200}
+      uiScale={1}
+      rowRetargetCandidates={rowRetargetCandidates}
+      canEditDocument
+      onCommitBubbleText={() => undefined}
+      onCommitBubbleMove={() => undefined}
+      onCommitBubbleRetarget={() => undefined}
+      onCommitBubbleWidth={() => undefined}
+      onDeleteBubble={() => undefined}
+      onBubbleContextMenu={() => undefined}
+      selectedBubbleId={bubble.id}
+      onSelectedBubbleIdChange={() => undefined}
+      speechBubbleEditingIdExternal={bubble.id}
+      autoEditBubbleId={bubble.id}
+      onAutoEditBubbleConsumed={() => undefined}
+      onWheel={() => undefined}
+    />,
+  ).container;
+}
+
+async function mountDesignRowBubble(pathSuffix: string) {
+  const path = `/tmp/sidebar-bubbles/${pathSuffix}.json`;
+  const contents = scheduleJsonOneTaskWithRowBubble();
+  const { flow } = await mountApp({ path, contents }, invoke);
+  await waitForMcpScreenBridgeReady();
+  await dismissFirstRunIfPresent();
+  await expandSidebarUntilTask("設計");
+  const bubble = await waitFor(() => bubbleByText("設計吹き出し"));
+  return { path, flow, bubble };
+}
+
 function smokeScheduleJsonWithBubbleChain(): string {
   const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
   if (!parsed.ok) throw new Error(parsed.message);
@@ -421,6 +522,14 @@ describe("Sidebar speech bubbles", () => {
     installMatchMedia();
     invoke.mockReset();
     Element.prototype.scrollIntoView = () => undefined;
+    Object.defineProperty(window, "innerWidth", {
+      configurable: true,
+      value: 1280,
+    });
+    Object.defineProperty(window, "innerHeight", {
+      configurable: true,
+      value: 800,
+    });
   });
 
   afterEach(() => {
@@ -1087,6 +1196,143 @@ describe("Sidebar speech bubbles", () => {
     expect(
       screen.queryByRole("dialog", { name: "タスク削除" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("sidebarBubble_menuCenterThenRightAlignsBodyAndTextarea", async () => {
+    const { bubble } = await mountDesignRowBubble("text-align-menu");
+    await openSpeechBubbleContextMenu(bubble);
+    await chooseSpeechBubbleTextAlign("中央");
+    expectComputedTextAlign(speechBubbleBody(bubble), "center");
+
+    await openSpeechBubbleContextMenu(bubble);
+    await chooseSpeechBubbleTextAlign("右");
+    expectComputedTextAlign(speechBubbleBody(bubble), "right");
+
+    cleanup();
+    const isolated = renderIsolatedSidebarBubbleForEdit({
+      id: PRELOADED_BUBBLE_ID,
+      target: { kind: "row", id: TASK_DESIGN },
+      attach: { side: "right", ratio: 0.5 },
+      dx: SPEECH_BUBBLE_DEFAULT_DX,
+      dy: -40,
+      width: 160,
+      text: "設計吹き出し",
+      textAlign: "right",
+    });
+    const editBubble = isolated.querySelector(".sidebar-bubble") as HTMLElement;
+    const textarea = await waitFor(() => {
+      const el = editBubble.querySelector(".sidebar-bubble-textarea");
+      if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
+      return el;
+    });
+    expectComputedTextAlign(textarea, "right");
+  });
+
+  it("sidebarBubble_defaultAlignIsStartAndFileOmitsTextAlign", async () => {
+    const { bubble } = await mountDesignRowBubble("text-align-default");
+    expectComputedTextAlign(speechBubbleBody(bubble), "start");
+    const parsed = parseScheduleText(scheduleJsonOneTaskWithRowBubble());
+    if (!parsed.ok) throw new Error(parsed.message);
+    expect(parsed.document.bubbles?.[0]?.textAlign).toBeUndefined();
+  });
+
+  it("sidebarBubble_undoRedoTogglesAlignAndUnsaved", async () => {
+    const { bubble } = await mountDesignRowBubble("text-align-undo");
+    await openSpeechBubbleContextMenu(bubble);
+    await chooseSpeechBubbleTextAlign("中央");
+    expect(screen.getByText("未保存")).toBeInTheDocument();
+    expectComputedTextAlign(speechBubbleBody(bubble), "center");
+
+    fireEvent.click(screen.getByRole("button", { name: "取り消し" }));
+    await waitFor(() =>
+      expectComputedTextAlign(speechBubbleBody(bubble), "start"),
+    );
+    expect(screen.queryByText("未保存")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "やり直し" }));
+    await waitFor(() =>
+      expectComputedTextAlign(speechBubbleBody(bubble), "center"),
+    );
+    expect(screen.getByText("未保存")).toBeInTheDocument();
+  });
+
+  it("sidebarBubble_saveAndReopenKeepsTextAlignCenter", async () => {
+    const { path, flow, bubble } = await mountDesignRowBubble("text-align-save");
+    await openSpeechBubbleContextMenu(bubble);
+    await chooseSpeechBubbleTextAlign("中央");
+    pressKey(document.body, { key: "s", ctrlKey: true });
+    await waitFor(() => expect(flow.getDisk(path)).toContain('"textAlign": "center"'));
+    const saved = flow.getDisk(path)!;
+    cleanup();
+    localStorage.clear();
+    mcpScreenRequestHandler.current = null;
+    mcpListenDeferred.length = 0;
+    invoke.mockReset();
+    await mountSidebarRowBubble(path, saved);
+    const reopened = await waitFor(() => bubbleByText("設計吹き出し"));
+    expectComputedTextAlign(speechBubbleBody(reopened), "center");
+  });
+
+  it("sidebarBubble_collapsedPlusStaysCenter18WhenTextAlignRight", async () => {
+    const { bubble } = await mountDesignRowBubble("text-align-collapsed");
+    await openSpeechBubbleContextMenu(bubble);
+    await chooseSpeechBubbleTextAlign("右");
+    fireEvent.click(
+      within(bubble).getByRole("button", { name: "吹き出しを畳む" }),
+    );
+    await waitFor(() =>
+      expect(document.querySelector(".sidebar-bubble-body")).toBeNull(),
+    );
+    const marker = await waitFor(() => {
+      const el = document.querySelector(".sidebar-bubble-collapsed-marker");
+      if (!(el instanceof HTMLElement)) throw new Error("marker missing");
+      return el;
+    });
+    expect(marker.textContent).toBe("+");
+    expect(Number.parseFloat(marker.style.width)).toBe(18);
+    expect(Number.parseFloat(marker.style.height)).toBe(18);
+    expect(marker.style.textAlign).not.toBe("right");
+    expectComputedTextAlign(marker, "center");
+  });
+
+  it("sidebarBubble_storedCenterAlignRemainsInExplanationUntilMenuChangesIt", async () => {
+    const path = "/tmp/sidebar-bubbles/text-align-explain.json";
+    await mountSidebarRowBubble(path, smokeScheduleJsonWithCenterAlignedBubble());
+    const bubble = await waitFor(() => bubbleByText("中央寄せ済み"));
+    expectComputedTextAlign(speechBubbleBody(bubble), "center");
+    await runMcpTool(MCP_TOOL_EXPLAIN_OVERLAY, {
+      translucent: true,
+      summary: "寄せは保存のまま",
+    });
+    await waitFor(() =>
+      expect(screen.getByText("説明を表示しています")).toBeInTheDocument(),
+    );
+    expectComputedTextAlign(speechBubbleBody(bubble), "center");
+    await openSpeechBubbleContextMenu(bubble);
+    await chooseSpeechBubbleTextAlign("右");
+    expectComputedTextAlign(speechBubbleBody(bubble), "right");
+  });
+
+  it("sidebarBubble_editPlanTextAlignCenterMatchesMenu", async () => {
+    const path = "/tmp/sidebar-bubbles/text-align-edit-plan.json";
+    await mountSidebarRowBubble(path, scheduleJsonOneTaskWithRowBubble());
+    const bubble = await waitFor(() => bubbleByText("設計吹き出し"));
+    await runMcpTool(MCP_TOOL_EDIT_PLAN, {
+      ops: [
+        {
+          type: "updateBubble",
+          bubbleId: PRELOADED_BUBBLE_ID,
+          textAlign: "center",
+        },
+      ],
+    });
+    await waitFor(() =>
+      expectComputedTextAlign(speechBubbleBody(bubble), "center"),
+    );
+    await openSpeechBubbleContextMenu(bubble);
+    expect(
+      screen.getByRole("menuitemcheckbox", { name: "中央" }),
+    ).toHaveAttribute("aria-checked", "true");
   });
 
   it("hamburgerMenu_hidesSpeechBubblesAndClearsExplanation", async () => {
