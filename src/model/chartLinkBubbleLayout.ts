@@ -5,7 +5,7 @@ import {
   nearestPointOnRectToPoint,
   type SidebarBubblePaintLayout,
 } from "./bubbleLayout";
-import { speechBubblesById } from "./bubbleGraph";
+import { speechBubblesById, speechBubblesFollowingRoot } from "./bubbleGraph";
 import { connectionPairKey } from "./connections";
 import { pointOnPolylineAtRatio } from "./dependencies";
 import type { DependencyLink } from "./dependencies";
@@ -245,24 +245,10 @@ export function chartLinkBubbleLayoutEnvForExport(input: {
 export function chartLinkSpeechBubbles(
   bubbles: readonly SpeechBubble[] | undefined,
 ): SpeechBubble[] {
-  if (bubbles == null || bubbles.length === 0) return [];
-  const byId = speechBubblesById(bubbles);
-  const isLinkRoot = (bubble: SpeechBubble): boolean => {
-    let current: SpeechBubble = bubble;
-    const visited = new Set<ScheduleId>();
-    while (current.target.kind === "bubble") {
-      if (visited.has(current.id)) return false;
-      visited.add(current.id);
-      const parent = byId.get(current.target.id);
-      if (parent == null) return false;
-      current = parent;
-    }
-    return (
-      current.target.kind === "predecessor" ||
-      current.target.kind === "connection"
-    );
-  };
-  return bubbles.filter(isLinkRoot);
+  return speechBubblesFollowingRoot(
+    bubbles,
+    (kind) => kind === "predecessor" || kind === "connection",
+  );
 }
 
 export function linkBubbleAttachPointFromPolyline(

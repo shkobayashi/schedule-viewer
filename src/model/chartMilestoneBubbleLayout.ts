@@ -6,7 +6,7 @@ import {
   nearestPointOnRectToPoint,
   type SidebarBubblePaintLayout,
 } from "./bubbleLayout";
-import { speechBubblesById } from "./bubbleGraph";
+import { speechBubblesById, speechBubblesFollowingRoot } from "./bubbleGraph";
 import type { MilestoneBandLayout } from "./milestones";
 import { daysBetween } from "./dates";
 import { milestoneDiamondRectInBand } from "./taskBarLayout";
@@ -259,19 +259,5 @@ export function chartMilestoneBubbleLayoutEnvFromBand(input: {
 export function chartMilestoneSpeechBubbles(
   bubbles: readonly SpeechBubble[] | undefined,
 ): SpeechBubble[] {
-  if (bubbles == null || bubbles.length === 0) return [];
-  const byId = speechBubblesById(bubbles);
-  const isChartRoot = (bubble: SpeechBubble): boolean => {
-    let current: SpeechBubble = bubble;
-    const visited = new Set<ScheduleId>();
-    while (current.target.kind === "bubble") {
-      if (visited.has(current.id)) return false;
-      visited.add(current.id);
-      const parent = byId.get(current.target.id);
-      if (parent == null) return false;
-      current = parent;
-    }
-    return current.target.kind === "milestone";
-  };
-  return bubbles.filter(isChartRoot);
+  return speechBubblesFollowingRoot(bubbles, (kind) => kind === "milestone");
 }

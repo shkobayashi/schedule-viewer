@@ -1,7 +1,5 @@
-import { useCallback, useMemo, useRef, useState } from "react";
-import { ChartBubbleRetargetChrome } from "./ChartBubbleRetargetChrome";
-import { SpeechBubbleBox } from "./SpeechBubbleBox";
-import { SpeechBubbleTails } from "./SpeechBubbleTails";
+import { useMemo } from "react";
+import { SpeechBubbleLayer, type SpeechBubbleKindResolver } from "./SpeechBubbleLayer";
 import type { ChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
 import type { BubbleAttach } from "../model/types";
 import {
@@ -9,16 +7,20 @@ import {
   chartMilestoneSpeechBubbles,
   layoutVisibleChartMilestoneBubblePaints,
 } from "../model/chartMilestoneBubbleLayout";
-import {
-  sidebarBubbleDisplayBox,
-  type RowRetargetCandidate,
-} from "../model/bubbleLayout";
-import {
-  speechBubbleChromeStyle,
-  speechBubbleTextTypography,
-} from "../model/bubbles";
+import type { RowRetargetCandidate } from "../model/bubbleLayout";
 import type { MilestoneBandLayout } from "../model/milestones";
 import type { Milestone, ScheduleId, SpeechBubble } from "../model/types";
+
+const CHART_MILESTONE_BUBBLE_HOST = {
+  overlayClassName: "chart-milestone-bubbles-overlay",
+  marker: "data-chart-milestone-bubble" as const,
+  roundBoxOrigin: false,
+  collapsedHasSidebarBubbleClass: false,
+  emitAttachDataset: false,
+  allowMove: false,
+  allowResize: false,
+  allowTextEdit: false,
+};
 
 type ChartMilestoneBubblesProps = {
   bubbles: readonly SpeechBubble[] | undefined;
@@ -77,12 +79,6 @@ export function ChartMilestoneBubbles({
   onSpeechBubbleDraggingChange,
   rowRetargetCandidates = [],
 }: ChartMilestoneBubblesProps) {
-  const heightByIdRef = useRef(new Map<ScheduleId, number>());
-  const overlayRef = useRef<HTMLDivElement | null>(null);
-  const [, bumpMeasure] = useState(0);
-
-  const list = useMemo(() => chartMilestoneSpeechBubbles(bubbles), [bubbles]);
-
   const layoutEnv = useMemo(
     () =>
       chartMilestoneBubbleLayoutEnvFromBand({
@@ -97,9 +93,7 @@ export function ChartMilestoneBubbles({
         collapsedBubbleIds,
         bubblesHidden,
         bandVisible: bandHeight > 0,
-        measuredHeightFor: (bubble) =>
-          heightByIdRef.current.get(bubble.id) ??
-          Math.max(24 * uiScale, 20 * uiScale),
+        measuredHeightFor: () => Math.max(24 * uiScale, 20 * uiScale),
       }),
     [
       bandHeight,
@@ -116,107 +110,44 @@ export function ChartMilestoneBubbles({
     ],
   );
 
-  const paintLayouts = useMemo(() => {
-    const map = layoutVisibleChartMilestoneBubblePaints(list, layoutEnv);
-    return [...map.values()];
-  }, [layoutEnv, list]);
-
-  const selectBubble = useCallback(
-    (bubbleId: ScheduleId) => {
-      onSelectedBubbleIdChange(bubbleId);
-    },
-    [onSelectedBubbleIdChange],
-  );
-
-  if (bubblesHidden || bandHeight <= 0 || paintLayouts.length === 0) {
-    return null;
-  }
+  const resolver = useMemo((): SpeechBubbleKindResolver => {
+    return {
+      select: chartMilestoneSpeechBubbles,
+      layout: (bubbleList, measuredHeightFor) => {
+        const env = {
+          ...layoutEnv,
+          measuredHeightFor,
+        };
+        const map = layoutVisibleChartMilestoneBubblePaints(bubbleList, env);
+        return [...map.values()];
+      },
+    };
+  }, [layoutEnv]);
 
   return (
-    <div
-      ref={overlayRef}
-      className="chart-milestone-bubbles-overlay"
-      aria-hidden={linkMode}
-    >
-      <SpeechBubbleTails
-        paintLayouts={paintLayouts}
-        collapsedBubbleIds={collapsedBubbleIds}
-        keyPrefix="chart-ms-tail-"
-      />
-      {paintLayouts.map((layout) => {
-        const bubble = layout.bubble;
-        const collapsed = collapsedBubbleIds.has(bubble.id);
-        const displayBox = sidebarBubbleDisplayBox(layout, collapsed, uiScale);
-        const chrome = speechBubbleChromeStyle(bubble);
-        const textTypography = speechBubbleTextTypography(bubble, uiScale);
-        return (
-          <SpeechBubbleBox
-            key={bubble.id}
-            bubbleId={bubble.id}
-            bubbleText={bubble.text}
-            collapsed={collapsed}
-            selected={selectedBubbleId === bubble.id}
-            boxLeft={displayBox.left}
-            boxTop={displayBox.top}
-            boxWidth={displayBox.width}
-            boxHeight={displayBox.height}
-            chromeStyle={chrome}
-            marker="data-chart-milestone-bubble"
-            roundBoxOrigin={false}
-            collapsedHasSidebarBubbleClass={false}
-            emitAttachDataset={false}
-            linkMode={linkMode}
-            shellTypography={{
-              fontSize: textTypography.fontSize,
-              fontWeight: textTypography.fontWeight,
-              lineHeight: textTypography.lineHeight,
-            }}
-            hasCustomFill={chrome.backgroundColor != null}
-            shellColor={chrome.color ?? undefined}
-            onToggleCollapsed={(id) => onToggleSpeechBubbleCollapsed?.(id)}
-            onSelect={selectBubble}
-            onBubbleContextMenu={onBubbleContextMenu}
-          >
-            <div
-              className="sidebar-bubble-body"
-              ref={(node) => {
-                if (node == null) return;
-                const height = node.getBoundingClientRect().height;
-                const prev = heightByIdRef.current.get(bubble.id);
-                if (prev === height) return;
-                heightByIdRef.current.set(bubble.id, height);
-                bumpMeasure((value) => value + 1);
-              }}
-              style={
-                chrome.backgroundColor != null
-                  ? { backgroundColor: chrome.backgroundColor }
-                  : undefined
-              }
-            >
-              {bubble.text}
-            </div>
-          </SpeechBubbleBox>
-        );
-      })}
-      {chartRetargetContext != null && onCommitSpeechBubbleRetarget != null ? (
-        <ChartBubbleRetargetChrome
-          overlayRef={overlayRef}
-          paints={paintLayouts}
-          allChartPaints={chartRetargetContext.allChartPaints}
-          staticCandidates={chartRetargetContext.bandStaticCandidates}
-          rowRetargetCandidates={rowRetargetCandidates}
-          bubbles={bubbles}
-          selectedBubbleId={selectedBubbleId}
-          collapsedBubbleIds={collapsedBubbleIds}
-          uiScale={uiScale}
-          canEditDocument={canEditDocument}
-          linkMode={linkMode}
-          bubblesHidden={bubblesHidden}
-          speechBubbleEditingId={speechBubbleEditingId}
-          onCommitRetarget={onCommitSpeechBubbleRetarget}
-          onDraggingChange={onSpeechBubbleDraggingChange}
-        />
-      ) : null}
-    </div>
+    <SpeechBubbleLayer
+      host={CHART_MILESTONE_BUBBLE_HOST}
+      resolver={resolver}
+      bubbles={bubbles}
+      uiScale={uiScale}
+      selectedBubbleId={selectedBubbleId}
+      onSelectedBubbleIdChange={onSelectedBubbleIdChange}
+      onBubbleContextMenu={onBubbleContextMenu}
+      onToggleSpeechBubbleCollapsed={onToggleSpeechBubbleCollapsed}
+      collapsedBubbleIds={collapsedBubbleIds}
+      bubblesHidden={bubblesHidden}
+      linkMode={linkMode}
+      chartRetargetContext={chartRetargetContext}
+      retargetStaticCandidates={
+        chartRetargetContext?.bandStaticCandidates ?? []
+      }
+      canEditDocument={canEditDocument}
+      speechBubbleEditingId={speechBubbleEditingId}
+      onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
+      onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
+      rowRetargetCandidates={rowRetargetCandidates}
+      tailKeyPrefix="chart-ms-tail-"
+      layerVisible={bandHeight > 0}
+    />
   );
 }
