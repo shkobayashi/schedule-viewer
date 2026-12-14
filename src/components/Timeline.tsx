@@ -911,6 +911,10 @@ export function Timeline({
             chartRetargetContext={chartRetargetContext}
             canEditDocument={canEditDocument}
             speechBubbleEditingId={speechBubbleEditingId}
+            requestEditBubbleId={speechBubbleRequestEditId}
+            onRequestEditBubbleConsumed={onSpeechBubbleRequestEditConsumed}
+            onSpeechBubbleEditingIdChange={onSpeechBubbleEditingIdChange}
+            onCommitSpeechBubbleText={onCommitSpeechBubbleText}
             onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
             onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
             rowRetargetCandidates={rowRetargetCandidates}
@@ -1070,6 +1074,10 @@ export function Timeline({
           chartRetargetContext={chartRetargetContext}
           canEditDocument={canEditDocument}
           speechBubbleEditingId={speechBubbleEditingId}
+          requestEditBubbleId={speechBubbleRequestEditId}
+          onRequestEditBubbleConsumed={onSpeechBubbleRequestEditConsumed}
+          onSpeechBubbleEditingIdChange={onSpeechBubbleEditingIdChange}
+          onCommitSpeechBubbleText={onCommitSpeechBubbleText}
           onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
           onCommitSpeechBubbleMove={onCommitSpeechBubbleMove}
           onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
@@ -1092,6 +1100,10 @@ export function Timeline({
           chartRetargetContext={chartRetargetContext}
           canEditDocument={canEditDocument}
           speechBubbleEditingId={speechBubbleEditingId}
+          requestEditBubbleId={speechBubbleRequestEditId}
+          onRequestEditBubbleConsumed={onSpeechBubbleRequestEditConsumed}
+          onSpeechBubbleEditingIdChange={onSpeechBubbleEditingIdChange}
+          onCommitSpeechBubbleText={onCommitSpeechBubbleText}
           onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
           onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
           rowRetargetCandidates={rowRetargetCandidates}

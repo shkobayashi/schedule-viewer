@@ -1134,6 +1134,138 @@ describe("Sidebar speech bubbles", () => {
     });
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   }, 15000);
+
+  async function openSidebarBubbleContextMenu(text = "既存の吹き出し") {
+    const bubble = bubbleByText(text);
+    fireEvent.contextMenu(bubble, { clientX: 220, clientY: 140 });
+    await screen.findByRole("menu");
+    return bubble;
+  }
+
+  it("sidebarBubble_menuCenterAndRightAlignBodyAndTextarea", async () => {
+    const path = "/tmp/sidebar-bubbles/menu-text-align.json";
+    await mountApp(
+      { path, contents: smokeScheduleJsonWithExistingBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady();
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
+    await openSidebarBubbleContextMenu();
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "中央" }));
+    await waitFor(() => {
+      const body = bubble.querySelector(".sidebar-bubble-body") as HTMLElement;
+      expect(body.style.textAlign).toBe("center");
+    });
+    await openSidebarBubbleContextMenu();
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "右" }));
+    await waitFor(() => {
+      const body = bubble.querySelector(".sidebar-bubble-body") as HTMLElement;
+      expect(body.style.textAlign).toBe("right");
+    });
+    fireEvent.doubleClick(bubble);
+    const textarea = await waitFor(() => {
+      const el = bubble.querySelector(
+        ".sidebar-bubble-textarea",
+      ) as HTMLTextAreaElement;
+      expect(el).not.toBeNull();
+      return el;
+    });
+    expect(textarea.style.textAlign).toBe("right");
+  }, 15000);
+
+  it("sidebarBubble_alignUndoRedoRestoresAndMarksUnsaved", async () => {
+    const path = "/tmp/sidebar-bubbles/align-undo.json";
+    await mountApp(
+      { path, contents: smokeScheduleJsonWithExistingBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady();
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await waitFor(() => bubbleByText("既存の吹き出し"));
+    await openSidebarBubbleContextMenu();
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "中央" }));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "未保存" })).toBeInTheDocument(),
+    );
+    let doc = await readCurrentScheduleDocument();
+    expect(doc.bubbles?.[0]?.textAlign).toBe("center");
+    fireEvent.click(screen.getByRole("button", { name: "取り消し" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "未保存" })).toBeNull(),
+    );
+    doc = await readCurrentScheduleDocument();
+    expect(doc.bubbles?.[0]?.textAlign).toBeUndefined();
+    fireEvent.click(screen.getByRole("button", { name: "やり直し" }));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "未保存" })).toBeInTheDocument(),
+    );
+    doc = await readCurrentScheduleDocument();
+    expect(doc.bubbles?.[0]?.textAlign).toBe("center");
+  }, 15000);
+
+  it("sidebarBubble_alignSurvivesSaveAndReopen", async () => {
+    const path = "/tmp/sidebar-bubbles/align-save-reopen.json";
+    const { flow } = await mountApp(
+      { path, contents: smokeScheduleJsonWithExistingBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady();
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await openSidebarBubbleContextMenu();
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "右" }));
+    await waitFor(async () => {
+      const doc = await readCurrentScheduleDocument();
+      expect(doc.bubbles?.[0]?.textAlign).toBe("right");
+    });
+    fireEvent.click(screen.getByRole("button", { name: "メニュー" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: /^保存/ }));
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "未保存" })).toBeNull(),
+    );
+    const saved = flow.getDisk(path);
+    if (saved == null) throw new Error("saved disk missing");
+    cleanup();
+    invoke.mockReset();
+    await mountApp({ path, contents: saved }, invoke);
+    await waitForMcpScreenBridgeReady();
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
+    const body = bubble.querySelector(".sidebar-bubble-body") as HTMLElement;
+    expect(body.style.textAlign).toBe("right");
+    const doc = await readCurrentScheduleDocument();
+    expect(doc.bubbles?.[0]?.textAlign).toBe("right");
+  }, 20000);
+
+  it("sidebarBubble_collapsedPlusStaysPlusWhenTextAlignRight", async () => {
+    const parsed = parseScheduleText(smokeScheduleJsonWithExistingBubble());
+    if (!parsed.ok) throw new Error(parsed.message);
+    const doc = parsed.document;
+    doc.bubbles = doc.bubbles?.map((item) =>
+      item.id === PRELOADED_BUBBLE_ID
+        ? { ...item, textAlign: "right" as const }
+        : item,
+    );
+    const path = "/tmp/sidebar-bubbles/collapsed-align-right.json";
+    await mountApp({ path, contents: documentToJsonString(doc) }, invoke);
+    await waitForMcpScreenBridgeReady();
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await runMcpTool(MCP_TOOL_SET_VIEW, { collapsedBubbleIds: [PRELOADED_BUBBLE_ID] });
+    const marker = await waitFor(() => {
+      const el = document.querySelector(
+        ".sidebar-bubble-collapsed-marker",
+      ) as HTMLElement;
+      expect(el).not.toBeNull();
+      return el;
+    });
+    expect(marker.textContent).toBe("+");
+    expect(marker.style.textAlign).not.toBe("right");
+  }, 15000);
 });
 
 function bubbleTailY1(): number {

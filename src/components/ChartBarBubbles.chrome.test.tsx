@@ -14,9 +14,12 @@ import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
 import { categoryCollapseKey, computeVisibleRows } from "../model/rows";
 import { buildTimelineTaskAnchors } from "../model/timelineLiveAnchors";
 import {
+  MCP_TOOL_EDIT_PLAN,
   MCP_TOOL_EXPLAIN_OVERLAY,
   MCP_TOOL_SET_VIEW,
 } from "../model/mcpToolNames";
+import { parseScheduleText } from "../model/scheduleFile";
+import { documentToJsonString } from "../model/serialize";
 import { SCHEDULE_SCHEMA_VERSION } from "../model/types";
 import type {
   Category,
@@ -1142,5 +1145,156 @@ describe("ChartBarBubbles chrome", () => {
     fireEvent.click(screen.getByRole("button", { name: "取り消し" }));
     const undone = await readCurrentScheduleDocument(mcpBridge, invoke);
     expect(undone.bubbles?.[0]?.target.kind).toBe("bar");
+  }, 15000);
+
+  async function openChartBarBubbleContextMenu() {
+    const bubble = document.querySelector(
+      `[data-bubble-id="${BUBBLE}"][data-chart-bar-bubble]`,
+    ) as HTMLElement;
+    fireEvent.contextMenu(bubble, { clientX: 420, clientY: 80 });
+    await screen.findByRole("menu");
+    return bubble;
+  }
+
+  function chartBarBubbleBody(): HTMLElement {
+    const body = document.querySelector(
+      `[data-bubble-id="${BUBBLE}"] .sidebar-bubble-body`,
+    ) as HTMLElement | null;
+    if (body == null) throw new Error("chart bar bubble body missing");
+    return body;
+  }
+
+  it("chartBarChrome_menuCenterAndRightAlignBodyAndTextarea", async () => {
+    const path = "/tmp/chart-bar-bubbles/menu-text-align.json";
+    await mountApp(
+      { path, contents: scheduleJsonFilteredBarBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartBarBubblesVisible();
+    await openChartBarBubbleContextMenu();
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "中央" }));
+    await waitFor(() => {
+      expect(chartBarBubbleBody().style.textAlign).toBe("center");
+    });
+    let doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles?.[0]?.textAlign).toBe("center");
+
+    await openChartBarBubbleContextMenu();
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "右" }));
+    await waitFor(() => {
+      expect(chartBarBubbleBody().style.textAlign).toBe("right");
+    });
+    doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles?.[0]?.textAlign).toBe("right");
+
+    fireEvent.doubleClick(chartBarBubbleBody());
+    const textarea = await waitFor(() => {
+      const el = document.querySelector(
+        `[data-bubble-id="${BUBBLE}"] .sidebar-bubble-textarea`,
+      ) as HTMLTextAreaElement | null;
+      expect(el).not.toBeNull();
+      return el as HTMLTextAreaElement;
+    });
+    expect(textarea.style.textAlign).toBe("right");
+  }, 15000);
+
+  it("chartBarChrome_collapsedPlusStaysPlusWhenTextAlignRight", async () => {
+    const parsed = parseScheduleText(scheduleJsonFilteredBarBubble());
+    if (!parsed.ok) throw new Error(parsed.message);
+    const doc = parsed.document;
+    doc.bubbles = [barBubble({ textAlign: "right" })];
+    const path = "/tmp/chart-bar-bubbles/collapsed-align-right.json";
+    await mountApp({ path, contents: documentToJsonString(doc) }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartBarBubblesVisible();
+    await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, {
+      collapsedBubbleIds: [BUBBLE],
+    });
+    const marker = await waitFor(() => {
+      const el = document.querySelector(
+        `[data-bubble-id="${BUBBLE}"].sidebar-bubble-collapsed-marker`,
+      ) as HTMLElement;
+      expect(el).not.toBeNull();
+      return el;
+    });
+    expect(marker.textContent).toBe("+");
+    expect(marker.style.textAlign).not.toBe("right");
+    expect(marker.querySelector(".sidebar-bubble-body")).toBeNull();
+  }, 15000);
+
+  it("chartBarChrome_storedTextAlignRemainsDuringExplanation", async () => {
+    const parsed = parseScheduleText(scheduleJsonFilteredBarBubble());
+    if (!parsed.ok) throw new Error(parsed.message);
+    const doc = parsed.document;
+    doc.bubbles = [barBubble({ textAlign: "center" })];
+    const path = "/tmp/chart-bar-bubbles/explain-text-align.json";
+    await mountApp({ path, contents: documentToJsonString(doc) }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartBarBubblesVisible();
+    await runMcpTool(mcpBridge, MCP_TOOL_EXPLAIN_OVERLAY, {
+      translucent: true,
+      summary: "寄せは残る",
+    });
+    await waitFor(() =>
+      expect(screen.getByText("説明を表示しています")).toBeInTheDocument(),
+    );
+    expect(chartBarBubbleBody().style.textAlign).toBe("center");
+    const stored = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(stored.bubbles?.[0]?.textAlign).toBe("center");
+  }, 15000);
+
+  it("chartBarChrome_choosingAlignClearsExplanation", async () => {
+    const path = "/tmp/chart-bar-bubbles/align-clears-explain.json";
+    await mountApp(
+      { path, contents: scheduleJsonFilteredBarBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartBarBubblesVisible();
+    await runMcpTool(mcpBridge, MCP_TOOL_EXPLAIN_OVERLAY, {
+      translucent: true,
+      summary: "寄せで消える",
+    });
+    await waitFor(() =>
+      expect(screen.getByText("説明を表示しています")).toBeInTheDocument(),
+    );
+    await openChartBarBubbleContextMenu();
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "中央" }));
+    await waitFor(() => {
+      expect(screen.queryByText("説明を表示しています")).toBeNull();
+      expect(chartBarBubbleBody().style.textAlign).toBe("center");
+    });
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles?.[0]?.textAlign).toBe("center");
+  }, 15000);
+
+  it("chartBarChrome_editPlanTextAlignCenterUpdatesBody", async () => {
+    const path = "/tmp/chart-bar-bubbles/edit-plan-text-align.json";
+    await mountApp(
+      { path, contents: scheduleJsonFilteredBarBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartBarBubblesVisible();
+    expect(chartBarBubbleBody().style.textAlign).toBe("");
+    await runMcpTool(mcpBridge, MCP_TOOL_EDIT_PLAN, {
+      ops: [{ type: "updateBubble", bubbleId: BUBBLE, textAlign: "center" }],
+    });
+    await waitFor(() => {
+      expect(chartBarBubbleBody().style.textAlign).toBe("center");
+    });
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles?.[0]?.textAlign).toBe("center");
   }, 15000);
 });

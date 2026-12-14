@@ -506,6 +506,26 @@ describe("SidebarBubbles chrome", () => {
     expect(body.style.fontSize).toBe("calc(32px)");
   });
 
+  it("sidebarBubble_textAlignUnchangedAtUiScale2", () => {
+    const aligned: SpeechBubble = {
+      ...styledBubble,
+      textAlign: "center",
+      text: "中央寄せ",
+    };
+    renderBubbles([aligned], { uiScale: 1 });
+    const bodyScale1 = document.querySelector(
+      ".sidebar-bubble-body",
+    ) as HTMLElement;
+    expect(bodyScale1.style.textAlign).toBe("center");
+    cleanup();
+    renderBubbles([aligned], { uiScale: 2 });
+    const bodyScale2 = document.querySelector(
+      ".sidebar-bubble-body",
+    ) as HTMLElement;
+    expect(bodyScale2.style.textAlign).toBe("center");
+    expect(bodyScale2.style.textAlign).toBe(bodyScale1.style.textAlign);
+  });
+
   it("speechBubbleChrome_editTextareaKeepsBoldAndFontSize", async () => {
     const boldLarge: SpeechBubble = {
       ...styledBubble,

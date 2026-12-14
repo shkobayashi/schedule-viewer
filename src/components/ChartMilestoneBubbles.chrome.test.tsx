@@ -12,6 +12,7 @@ import { ChartMilestoneBubbles } from "./ChartMilestoneBubbles";
 import { visibleRowRetargetCandidates } from "../model/bubbleLayout";
 import { shouldCaptureNodeForMcp } from "../model/captureMainForMcp";
 import { parseScheduleText } from "../model/scheduleFile";
+import { documentToJsonString } from "../model/serialize";
 import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
 import { categoryCollapseKey, computeVisibleRows } from "../model/rows";
 import { layoutMilestoneBand } from "../model/milestones";
@@ -673,4 +674,66 @@ describe("ChartMilestoneBubbles chrome", () => {
     expect(Number.parseFloat(handle.style.width)).toBe(10);
     expect(Number.parseFloat(handle.style.height)).toBe(10);
   });
+
+  async function openMilestoneBubbleContextMenu() {
+    const bubble = document.querySelector(
+      `[data-bubble-id="${BUBBLE}"][data-chart-milestone-bubble]`,
+    ) as HTMLElement;
+    fireEvent.contextMenu(bubble, { clientX: 420, clientY: 120 });
+    await screen.findByRole("menu");
+    return bubble;
+  }
+
+  function milestoneBubbleBody(): HTMLElement {
+    const body = document.querySelector(
+      `[data-bubble-id="${BUBBLE}"] .sidebar-bubble-body`,
+    ) as HTMLElement | null;
+    if (body == null) throw new Error("milestone bubble body missing");
+    return body;
+  }
+
+  it("chartMilestoneChrome_menuCenterAndRightAlignBodyAndTextarea", async () => {
+    const path = "/tmp/chart-ms-bubbles/menu-text-align.json";
+    await mountApp({ path, contents: scheduleJsonMilestoneBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartMilestoneBubblesVisible();
+    await openMilestoneBubbleContextMenu();
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "中央" }));
+    await waitFor(() => {
+      expect(milestoneBubbleBody().style.textAlign).toBe("center");
+    });
+    await openMilestoneBubbleContextMenu();
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "右" }));
+    await waitFor(() => {
+      expect(milestoneBubbleBody().style.textAlign).toBe("right");
+    });
+    fireEvent.doubleClick(milestoneBubbleBody());
+  }, 15000);
+
+  it("chartMilestoneChrome_collapsedPlusStaysPlusWhenTextAlignRight", async () => {
+    const parsed = parseScheduleText(scheduleJsonMilestoneBubble());
+    if (!parsed.ok) throw new Error(parsed.message);
+    const doc = parsed.document;
+    doc.bubbles = [msBubble({ textAlign: "right" })];
+    const path = "/tmp/chart-ms-bubbles/collapsed-align-right.json";
+    await mountApp({ path, contents: documentToJsonString(doc) }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartMilestoneBubblesVisible();
+    await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, {
+      collapsedBubbleIds: [BUBBLE],
+    });
+    const marker = await waitFor(() => {
+      const el = document.querySelector(
+        `[data-bubble-id="${BUBBLE}"].sidebar-bubble-collapsed-marker`,
+      ) as HTMLElement;
+      expect(el).not.toBeNull();
+      return el;
+    });
+    expect(marker.textContent).toBe("+");
+    expect(marker.style.textAlign).not.toBe("right");
+  }, 15000);
 });

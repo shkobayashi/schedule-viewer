@@ -40,6 +40,7 @@ import {
 import {
   bubbleRetargetWouldCycle,
   speechBubbleChromeStyle,
+  speechBubbleTextAlignStyle,
   speechBubbleTextTypography,
 } from "../model/bubbles";
 import type { StickyLayout } from "../model/stickyRows";
@@ -874,6 +875,9 @@ export function SidebarBubbles({
   useEffect(() => {
     if (requestEditBubbleId == null || !canEditDocument) return;
     if (editingBubbleId != null) return;
+    if (!paintLayoutMap.has(requestEditBubbleId)) {
+      return;
+    }
     const bubble = list.find((item) => item.id === requestEditBubbleId);
     if (bubble == null) {
       onRequestEditBubbleConsumed?.();
@@ -886,6 +890,7 @@ export function SidebarBubbles({
     editingBubbleId,
     list,
     onRequestEditBubbleConsumed,
+    paintLayoutMap,
     requestEditBubbleId,
     startEdit,
   ]);
@@ -1050,6 +1055,7 @@ export function SidebarBubbles({
           chrome.backgroundColor != null
             ? { backgroundColor: chrome.backgroundColor }
             : undefined;
+        const alignStyle = speechBubbleTextAlignStyle(bubble);
         return (
           <div
             key={bubble.id}
@@ -1092,7 +1098,7 @@ export function SidebarBubbles({
                 value={draftText}
                 autoFocus
                 rows={1}
-                style={{ ...shellStyle, ...bodyFillStyle }}
+                style={{ ...shellStyle, ...alignStyle, ...bodyFillStyle }}
                 onChange={(event) => setDraftText(event.target.value)}
                 onBlur={() => commitEdit(bubble.id)}
                 onKeyDown={(event) => onEditKeyDown(bubble.id, event)}
@@ -1112,6 +1118,7 @@ export function SidebarBubbles({
                   fontSize: textTypography.fontSize,
                   fontWeight: textTypography.fontWeight,
                   lineHeight: textTypography.lineHeight,
+                  ...alignStyle,
                 }}
                 onMeasure={(height) => remeasureBubble(bubble.id, height)}
                 onPointerDown={(event) => beginMove(bubble, event)}

@@ -4,8 +4,11 @@ import {
   useMemo,
   useRef,
   useState,
+  type MutableRefObject,
   type PointerEvent as ReactPointerEvent,
+  type RefObject,
 } from "react";
+import { useChartSpeechBubbleInlineEdit } from "./chartSpeechBubbleInlineEdit";
 import { ChartBubbleRetargetChrome } from "./ChartBubbleRetargetChrome";
 import type { ChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
 import type { BubbleAttach } from "../model/types";
@@ -22,6 +25,7 @@ import {
 } from "../model/bubbleLayout";
 import {
   speechBubbleChromeStyle,
+  speechBubbleTextAlignStyle,
   speechBubbleTextTypography,
 } from "../model/bubbles";
 import type { TimelineLiveAnchor } from "../model/timelineLiveAnchors";
@@ -64,6 +68,10 @@ type ChartBarBubblesProps = {
   chartRetargetContext?: ChartBubbleRetargetContext | null;
   canEditDocument?: boolean;
   speechBubbleEditingId?: ScheduleId | null;
+  requestEditBubbleId?: ScheduleId | null;
+  onRequestEditBubbleConsumed?: () => void;
+  onSpeechBubbleEditingIdChange?: (bubbleId: ScheduleId | null) => void;
+  onCommitSpeechBubbleText?: (bubbleId: ScheduleId, text: string) => void;
   onCommitSpeechBubbleRetarget?: (
     bubbleId: ScheduleId,
     target: SpeechBubble["target"],
@@ -103,6 +111,10 @@ export function ChartBarBubbles({
   chartRetargetContext = null,
   canEditDocument = false,
   speechBubbleEditingId = null,
+  requestEditBubbleId = null,
+  onRequestEditBubbleConsumed,
+  onSpeechBubbleEditingIdChange,
+  onCommitSpeechBubbleText,
   onCommitSpeechBubbleRetarget,
   onCommitSpeechBubbleMove,
   onSpeechBubbleDraggingChange,
@@ -119,6 +131,19 @@ export function ChartBarBubbles({
   } | null>(null);
 
   const list = useMemo(() => chartBarSpeechBubbles(bubbles), [bubbles]);
+  const bubbleIds = useMemo(
+    () => new Set(list.map((bubble) => bubble.id)),
+    [list],
+  );
+  const inlineEdit = useChartSpeechBubbleInlineEdit({
+    list,
+    bubbleIds,
+    canEditDocument,
+    requestEditBubbleId,
+    onRequestEditBubbleConsumed,
+    onEditingBubbleIdChange: onSpeechBubbleEditingIdChange,
+    onCommitBubbleText: onCommitSpeechBubbleText ?? (() => {}),
+  });
   const layoutList = useMemo(
     () =>
       list.map((bubble) => ({
@@ -331,6 +356,15 @@ export function ChartBarBubbles({
             bumpMeasure((value) => value + 1);
           },
           linkMode,
+          canEditDocument,
+          editingBubbleId: inlineEdit.editingBubbleId,
+          draftText: inlineEdit.draftText,
+          setDraftText: inlineEdit.setDraftText,
+          editTextareaRef: inlineEdit.editTextareaRef,
+          escapeRestoreTextRef: inlineEdit.escapeRestoreTextRef,
+          commitEdit: inlineEdit.commitEdit,
+          onEditKeyDown: inlineEdit.onEditKeyDown,
+          startEdit: inlineEdit.startEdit,
         }),
       )}
       {chartRetargetContext != null && onCommitSpeechBubbleRetarget != null ? (
@@ -370,6 +404,18 @@ function renderBubbleShell(params: {
   ) => void;
   remeasure: (id: ScheduleId, height: number) => void;
   linkMode: boolean;
+  canEditDocument: boolean;
+  editingBubbleId: ScheduleId | null;
+  draftText: string;
+  setDraftText: (value: string) => void;
+  editTextareaRef: RefObject<HTMLTextAreaElement | null>;
+  escapeRestoreTextRef: MutableRefObject<string | null>;
+  commitEdit: (bubbleId: ScheduleId) => void;
+  onEditKeyDown: (
+    bubbleId: ScheduleId,
+    event: React.KeyboardEvent<HTMLTextAreaElement>,
+  ) => void;
+  startEdit: (bubble: SpeechBubble) => void;
 }) {
   const { layout, collapsed, selected, uiScale } = params;
   const bubble = layout.bubble;
@@ -417,6 +463,18 @@ function renderBubbleShell(params: {
   }
 
   const textTypography = speechBubbleTextTypography(bubble, uiScale);
+  const alignStyle = speechBubbleTextAlignStyle(bubble);
+  const bodyFillStyle =
+    chrome.backgroundColor != null
+      ? { backgroundColor: chrome.backgroundColor }
+      : undefined;
+  const editing = params.editingBubbleId === bubble.id;
+  const shellTypography = {
+    fontSize: textTypography.fontSize,
+    fontWeight: textTypography.fontWeight,
+    lineHeight: textTypography.lineHeight,
+    ...(chrome.color != null ? { color: chrome.color } : {}),
+  };
   return (
     <div
       key={bubble.id}
@@ -431,15 +489,17 @@ function renderBubbleShell(params: {
         left: displayBox.left,
         top: displayBox.top,
         width: displayBox.width,
-        fontSize: textTypography.fontSize,
-        fontWeight: textTypography.fontWeight,
-        lineHeight: textTypography.lineHeight,
-        ...(chrome.color != null ? { color: chrome.color } : {}),
+        ...shellTypography,
       }}
       onPointerDown={(event) => {
         if (params.linkMode) return;
         event.stopPropagation();
         params.onSelect(bubble.id);
+      }}
+      onDoubleClick={(event) => {
+        if (params.linkMode || !params.canEditDocument) return;
+        event.stopPropagation();
+        params.startEdit(bubble);
       }}
       onContextMenu={(event) => {
         if (params.linkMode) return;
@@ -449,35 +509,57 @@ function renderBubbleShell(params: {
         params.onBubbleContextMenu(bubble.id, event.clientX, event.clientY);
       }}
     >
-      <div
-        className="sidebar-bubble-body"
-        ref={(node) => {
-          if (node == null) return;
-          params.remeasure(bubble.id, node.getBoundingClientRect().height);
-        }}
-        onPointerDown={(event) => params.onBeginMove?.(bubble, event)}
-        style={
-          chrome.backgroundColor != null
-            ? { backgroundColor: chrome.backgroundColor }
-            : undefined
-        }
-      >
-        {bubble.text}
-      </div>
-      <button
-        type="button"
-        className="sidebar-bubble-toggle"
-        tabIndex={-1}
-        aria-expanded={true}
-        aria-label="吹き出しを畳む"
-        onPointerDown={(event) => event.stopPropagation()}
-        onClick={(event) => {
-          event.stopPropagation();
-          params.onToggleSpeechBubbleCollapsed?.(bubble.id);
-        }}
-      >
-        {"\u2212"}
-      </button>
+      {editing ? (
+        <textarea
+          ref={params.editTextareaRef}
+          className="sidebar-bubble-textarea"
+          value={params.draftText}
+          autoFocus
+          rows={1}
+          style={{ ...shellTypography, ...alignStyle, ...bodyFillStyle }}
+          onChange={(event) => params.setDraftText(event.target.value)}
+          onBlur={() => params.commitEdit(bubble.id)}
+          onKeyDown={(event) => params.onEditKeyDown(bubble.id, event)}
+          onKeyUp={(event) => event.stopPropagation()}
+          onPointerDown={(event) => {
+            params.escapeRestoreTextRef.current = params.draftText;
+            event.stopPropagation();
+          }}
+        />
+      ) : (
+        <div
+          className="sidebar-bubble-body"
+          ref={(node) => {
+            if (node == null) return;
+            params.remeasure(bubble.id, node.getBoundingClientRect().height);
+          }}
+          onPointerDown={(event) => params.onBeginMove?.(bubble, event)}
+          onDoubleClick={(event) => {
+            if (params.linkMode || !params.canEditDocument) return;
+            event.stopPropagation();
+            params.startEdit(bubble);
+          }}
+          style={{ ...alignStyle, ...bodyFillStyle }}
+        >
+          {bubble.text}
+        </div>
+      )}
+      {editing ? null : (
+        <button
+          type="button"
+          className="sidebar-bubble-toggle"
+          tabIndex={-1}
+          aria-expanded={true}
+          aria-label="吹き出しを畳む"
+          onPointerDown={(event) => event.stopPropagation()}
+          onClick={(event) => {
+            event.stopPropagation();
+            params.onToggleSpeechBubbleCollapsed?.(bubble.id);
+          }}
+        >
+          {"\u2212"}
+        </button>
+      )}
     </div>
   );
 }

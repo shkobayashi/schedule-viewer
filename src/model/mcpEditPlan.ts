@@ -47,6 +47,7 @@ import {
   parseBubbleAttachSide,
   parseSpeechBubbleColor,
   parseSpeechBubbleFontSize,
+  parseSpeechBubbleTextAlign,
   mergeBubbleRemoval,
   removeBubblesForDeletedPredecessorLink,
   removeBubblesForDeletedRows,
@@ -140,6 +141,29 @@ function parseMcpBubbleFontSizeField(
     return {
       ok: false,
       message: 'fontSize は "sm"、"lg"、null、または "md" にしてください。',
+    };
+  }
+  return { ok: true, value: parsed };
+}
+
+function parseMcpBubbleTextAlignField(
+  value: unknown,
+): {
+  ok: true;
+  value: SpeechBubblePatch["textAlign"];
+} | { ok: false; message: string } {
+  if (value === undefined) {
+    return { ok: true, value: undefined };
+  }
+  if (value === null || value === "left") {
+    return { ok: true, value: null };
+  }
+  const parsed = parseSpeechBubbleTextAlign(value);
+  if (parsed == null) {
+    return {
+      ok: false,
+      message:
+        'textAlign は "center"、"right"、null、または "left" にしてください。',
     };
   }
   return { ok: true, value: parsed };
@@ -655,6 +679,7 @@ export type McpEditPlanAddBubbleOp = {
   textColor?: string;
   bold?: true;
   fontSize?: SpeechBubble["fontSize"];
+  textAlign?: SpeechBubble["textAlign"];
 };
 
 export type McpEditPlanUpdateBubbleOp = {
@@ -671,6 +696,7 @@ export type McpEditPlanUpdateBubbleOp = {
   textColor?: string | null;
   bold?: true | null;
   fontSize?: SpeechBubble["fontSize"] | "md" | null;
+  textAlign?: SpeechBubble["textAlign"] | "left" | null;
 };
 
 export type McpEditPlanDeleteBubbleOp = {
@@ -940,6 +966,7 @@ export function tryMcpAddBubble(
       : {}),
     ...(op.bold === true ? { bold: true as const } : {}),
     ...(op.fontSize !== undefined ? { fontSize: op.fontSize } : {}),
+    ...(op.textAlign !== undefined ? { textAlign: op.textAlign } : {}),
   };
   return {
     ok: true,
@@ -1070,6 +1097,20 @@ export function tryMcpUpdateBubble(
         };
       }
       patch.fontSize = parsed;
+    }
+  }
+  if (op.textAlign !== undefined) {
+    if (op.textAlign === null || op.textAlign === "left") {
+      patch.textAlign = null;
+    } else {
+      const parsed = parseSpeechBubbleTextAlign(op.textAlign);
+      if (parsed == null) {
+        return {
+          ok: false,
+          message: 'textAlign は "center" または "right" にしてください。',
+        };
+      }
+      patch.textAlign = parsed;
     }
   }
   let next = replaceSpeechBubble(list, op.bubbleId, patch);
@@ -1359,6 +1400,8 @@ export function parseMcpEditPlanOps(
       if (!bold.ok) return bold;
       const fontSize = parseMcpBubbleFontSizeField(op.fontSize);
       if (!fontSize.ok) return fontSize;
+      const textAlign = parseMcpBubbleTextAlignField(op.textAlign);
+      if (!textAlign.ok) return textAlign;
       const addBubble: McpEditPlanAddBubbleOp = {
         type: "addBubble",
         target: target.target,
@@ -1373,6 +1416,9 @@ export function parseMcpEditPlanOps(
       if (bold.value === true) addBubble.bold = true;
       if (fontSize.value != null && fontSize.value !== "md") {
         addBubble.fontSize = fontSize.value;
+      }
+      if (textAlign.value != null && textAlign.value !== "left") {
+        addBubble.textAlign = textAlign.value;
       }
       ops.push(addBubble);
     } else if (type === "updateBubble") {
@@ -1390,6 +1436,7 @@ export function parseMcpEditPlanOps(
       const hasTextColor = Object.prototype.hasOwnProperty.call(op, "textColor");
       const hasBold = Object.prototype.hasOwnProperty.call(op, "bold");
       const hasFontSize = Object.prototype.hasOwnProperty.call(op, "fontSize");
+      const hasTextAlign = Object.prototype.hasOwnProperty.call(op, "textAlign");
       if (
         !hasText &&
         !hasTarget &&
@@ -1401,7 +1448,8 @@ export function parseMcpEditPlanOps(
         !hasFill &&
         !hasTextColor &&
         !hasBold &&
-        !hasFontSize
+        !hasFontSize &&
+        !hasTextAlign
       ) {
         return { ok: false, message: "変える項目がありません。" };
       }
@@ -1472,6 +1520,17 @@ export function parseMcpEditPlanOps(
               ? null
               : fontSize.value;
       }
+      let textAlignValue: McpEditPlanUpdateBubbleOp["textAlign"];
+      if (hasTextAlign) {
+        const textAlign = parseMcpBubbleTextAlignField(op.textAlign);
+        if (!textAlign.ok) return textAlign;
+        textAlignValue =
+          textAlign.value === undefined
+            ? undefined
+            : textAlign.value === null || textAlign.value === "left"
+              ? null
+              : textAlign.value;
+      }
       const parsed: McpEditPlanUpdateBubbleOp = {
         type: "updateBubble",
         bubbleId: op.bubbleId,
@@ -1487,6 +1546,7 @@ export function parseMcpEditPlanOps(
       if (hasTextColor) parsed.textColor = textColorValue ?? null;
       if (hasBold) parsed.bold = boldValue === true ? true : boldValue === null ? null : undefined;
       if (hasFontSize) parsed.fontSize = fontSizeValue;
+      if (hasTextAlign) parsed.textAlign = textAlignValue;
       ops.push(parsed);
     } else if (type === "deleteBubble") {
       if (typeof op.bubbleId !== "string") {

@@ -654,6 +654,40 @@ describe("schedule export documents", () => {
     expect(html).not.toContain("font-size:32px");
   });
 
+  function bubbleOverlayStyleSnippet(html: string): string {
+    const match = html.match(
+      /class="export-bubble" style="([^"]+)"/,
+    );
+    if (match == null) throw new Error("export bubble div missing");
+    return match[1]!.replace(/text-align:[^;]+;?/g, "");
+  }
+
+  function firstBubbleTextX(svg: string): string {
+    const match = svg.match(
+      /<text x="([^"]+)" y="[^"]+" fill="[^"]+" font-size="/,
+    );
+    if (match == null) throw new Error("bubble text missing");
+    return match[1]!;
+  }
+
+  it("buildScheduleHtml_textAlignDoesNotChangeBubbleHtml", () => {
+    const left = exportBubble();
+    const right: SpeechBubble = { ...exportBubble(), textAlign: "right" };
+    const htmlLeft = buildScheduleHtml({ ...input(), bubbles: [left] });
+    const htmlRight = buildScheduleHtml({ ...input(), bubbles: [right] });
+    expect(bubbleOverlayStyleSnippet(htmlLeft)).toBe(
+      bubbleOverlayStyleSnippet(htmlRight),
+    );
+  });
+
+  it("buildScheduleSvg_textAlignDoesNotChangeBubbleTextX", () => {
+    const left = exportBubble();
+    const center: SpeechBubble = { ...exportBubble(), textAlign: "center" };
+    const svgLeft = buildScheduleSvg({ ...input(), bubbles: [left] });
+    const svgCenter = buildScheduleSvg({ ...input(), bubbles: [center] });
+    expect(firstBubbleTextX(svgLeft)).toBe(firstBubbleTextX(svgCenter));
+  });
+
   it("buildScheduleHtml_bubbleLeaderStartsAtAttachRatio", () => {
     const exp = input();
     const bubble: SpeechBubble = {

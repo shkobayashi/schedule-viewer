@@ -1166,6 +1166,29 @@ describe("exportExcel", () => {
     expect(expanded.speechBubbleLeaders[0]?.fromXOffsetPx).toBe(0);
   });
 
+  it("buildExcelExportPayload_textAlignDoesNotChangeBubbleShape", () => {
+    const left = excelBubble();
+    const right: SpeechBubble = { ...excelBubble(), textAlign: "right" };
+    const geom = (
+      payload: ReturnType<typeof buildExcelExportPayload>,
+    ) =>
+      payload.speechBubbleShapes.map((shape) => ({
+        xOffsetPx: shape.xOffsetPx,
+        yOffsetPx: shape.yOffsetPx,
+        widthPx: shape.widthPx,
+        heightPx: shape.heightPx,
+      }));
+    const payloadLeft = buildExcelExportPayload({
+      ...baseInput(),
+      bubbles: [left],
+    });
+    const payloadRight = buildExcelExportPayload({
+      ...baseInput(),
+      bubbles: [right],
+    });
+    expect(geom(payloadLeft)).toEqual(geom(payloadRight));
+  });
+
   it("buildExcelExportPayload_exportsBubbleWithNegativeDy", () => {
     const bubble: SpeechBubble = {
       ...excelBubble(),
