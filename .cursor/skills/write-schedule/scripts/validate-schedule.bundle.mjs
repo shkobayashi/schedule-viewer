@@ -4097,6 +4097,14 @@ function validateBubbles(doc) {
         });
       }
     }
+    if (bubble.textAlign !== void 0) {
+      if (bubble.textAlign !== "center" && bubble.textAlign !== "right") {
+        issues.push({
+          path: `${base}/textAlign`,
+          message: 'textAlign \u306F "center" \u307E\u305F\u306F "right" \u306B\u3057\u3066\u304F\u3060\u3055\u3044'
+        });
+      }
+    }
   }
   const cycle = findBubbleTargetCycles(bubbles);
   if (cycle != null) {

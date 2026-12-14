@@ -19,7 +19,7 @@ const CHART_MILESTONE_BUBBLE_HOST = {
   emitAttachDataset: false,
   allowMove: false,
   allowResize: false,
-  allowTextEdit: false,
+  allowTextEdit: true,
 };
 
 type ChartMilestoneBubblesProps = {
@@ -52,6 +52,10 @@ type ChartMilestoneBubblesProps = {
   ) => void;
   onSpeechBubbleDraggingChange?: (dragging: boolean) => void;
   rowRetargetCandidates?: readonly RowRetargetCandidate[];
+  onCommitSpeechBubbleText?: (bubbleId: ScheduleId, text: string) => void;
+  requestEditBubbleId?: ScheduleId | null;
+  onRequestEditBubbleConsumed?: () => void;
+  onEditingBubbleIdChange?: (bubbleId: ScheduleId | null) => void;
 };
 
 export function ChartMilestoneBubbles({
@@ -78,6 +82,10 @@ export function ChartMilestoneBubbles({
   onCommitSpeechBubbleRetarget,
   onSpeechBubbleDraggingChange,
   rowRetargetCandidates = [],
+  onCommitSpeechBubbleText,
+  requestEditBubbleId = null,
+  onRequestEditBubbleConsumed,
+  onEditingBubbleIdChange,
 }: ChartMilestoneBubblesProps) {
   const layoutEnv = useMemo(
     () =>
@@ -148,6 +156,10 @@ export function ChartMilestoneBubbles({
       rowRetargetCandidates={rowRetargetCandidates}
       tailKeyPrefix="chart-ms-tail-"
       layerVisible={bandHeight > 0}
+      onCommitSpeechBubbleText={onCommitSpeechBubbleText}
+      requestEditBubbleId={requestEditBubbleId}
+      onRequestEditBubbleConsumed={onRequestEditBubbleConsumed}
+      onEditingBubbleIdChange={onEditingBubbleIdChange}
     />
   );
 }

@@ -17,6 +17,8 @@ import {
   MCP_TOOL_EXPLAIN_OVERLAY,
   MCP_TOOL_SET_VIEW,
 } from "../model/mcpToolNames";
+import { parseScheduleText } from "../model/scheduleFile";
+import { documentToJsonString } from "../model/serialize";
 import { SCHEDULE_SCHEMA_VERSION } from "../model/types";
 import type {
   Category,
@@ -1143,4 +1145,47 @@ describe("ChartBarBubbles chrome", () => {
     const undone = await readCurrentScheduleDocument(mcpBridge, invoke);
     expect(undone.bubbles?.[0]?.target.kind).toBe("bar");
   }, 15000);
+
+  it("chartBarBubbleTextAlign_menuSetsCenterAndRightOnBodyAndInput", async () => {
+    const parsed = parseScheduleText(scheduleJsonFilteredBarBubble());
+    if (!parsed.ok) throw new Error(parsed.message);
+    const doc = parsed.document;
+    doc.bubbles![0]!.text = "寄せ本文";
+    const path = "/tmp/chart-bar-bubbles/align.json";
+    await mountApp({ path, contents: documentToJsonString(doc) }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartBarBubblesVisible();
+
+    const bubble = document.querySelector(
+      "[data-chart-bar-bubble]",
+    ) as HTMLElement;
+    const body = bubble.querySelector(".sidebar-bubble-body") as HTMLElement;
+    expect(body.textContent).toBe("寄せ本文");
+    expect(getComputedStyle(body).textAlign).toBe("start");
+
+    fireEvent.contextMenu(bubble);
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "中央" }));
+    expect(getComputedStyle(body).textAlign).toBe("center");
+
+    fireEvent.doubleClick(body);
+    const textarea = bubble.querySelector(
+      ".sidebar-bubble-textarea",
+    ) as HTMLTextAreaElement;
+    expect(textarea.value).toBe("寄せ本文");
+    expect(getComputedStyle(textarea).textAlign).toBe("center");
+    fireEvent.blur(textarea);
+
+    fireEvent.contextMenu(bubble);
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "右" }));
+    const bodyAfter = bubble.querySelector(".sidebar-bubble-body") as HTMLElement;
+    expect(getComputedStyle(bodyAfter).textAlign).toBe("right");
+    fireEvent.doubleClick(bodyAfter);
+    const textareaAfter = bubble.querySelector(
+      ".sidebar-bubble-textarea",
+    ) as HTMLTextAreaElement;
+    expect(getComputedStyle(textareaAfter).textAlign).toBe("right");
+    fireEvent.blur(textareaAfter);
+  });
 });

@@ -1215,6 +1215,7 @@ export type SelectedBubbleMcpEntry = {
   textColor?: string;
   bold?: true;
   fontSize?: SpeechBubble["fontSize"];
+  textAlign?: SpeechBubble["textAlign"];
   collapsed: boolean;
   visible: boolean;
   target:
@@ -1532,6 +1533,7 @@ export function buildSelectedBubblesPayload(input: {
         ...(bubble.textColor !== undefined ? { textColor: bubble.textColor } : {}),
         ...(bubble.bold === true ? { bold: true as const } : {}),
         ...(bubble.fontSize !== undefined ? { fontSize: bubble.fontSize } : {}),
+        ...(bubble.textAlign !== undefined ? { textAlign: bubble.textAlign } : {}),
         collapsed: input.collapsedBubbleIds?.has(bubble.id) ?? false,
         visible,
         target: { kind: "bar", id: bubble.target.id, name: task.name },
@@ -1554,6 +1556,7 @@ export function buildSelectedBubblesPayload(input: {
         ...(bubble.textColor !== undefined ? { textColor: bubble.textColor } : {}),
         ...(bubble.bold === true ? { bold: true as const } : {}),
         ...(bubble.fontSize !== undefined ? { fontSize: bubble.fontSize } : {}),
+        ...(bubble.textAlign !== undefined ? { textAlign: bubble.textAlign } : {}),
         collapsed: input.collapsedBubbleIds?.has(bubble.id) ?? false,
         visible,
         target: { kind: "milestone", id: bubble.target.id, name: milestone.name },
@@ -1574,6 +1577,7 @@ export function buildSelectedBubblesPayload(input: {
         ...(bubble.textColor !== undefined ? { textColor: bubble.textColor } : {}),
         ...(bubble.bold === true ? { bold: true as const } : {}),
         ...(bubble.fontSize !== undefined ? { fontSize: bubble.fontSize } : {}),
+        ...(bubble.textAlign !== undefined ? { textAlign: bubble.textAlign } : {}),
         collapsed: input.collapsedBubbleIds?.has(bubble.id) ?? false,
         visible,
         target: {
@@ -1598,6 +1602,7 @@ export function buildSelectedBubblesPayload(input: {
         ...(bubble.textColor !== undefined ? { textColor: bubble.textColor } : {}),
         ...(bubble.bold === true ? { bold: true as const } : {}),
         ...(bubble.fontSize !== undefined ? { fontSize: bubble.fontSize } : {}),
+        ...(bubble.textAlign !== undefined ? { textAlign: bubble.textAlign } : {}),
         collapsed: input.collapsedBubbleIds?.has(bubble.id) ?? false,
         visible,
         target: { kind: "bubble", id: bubble.target.id },
@@ -1619,6 +1624,7 @@ export function buildSelectedBubblesPayload(input: {
       ...(bubble.textColor !== undefined ? { textColor: bubble.textColor } : {}),
       ...(bubble.bold === true ? { bold: true as const } : {}),
       ...(bubble.fontSize !== undefined ? { fontSize: bubble.fontSize } : {}),
+      ...(bubble.textAlign !== undefined ? { textAlign: bubble.textAlign } : {}),
       collapsed: input.collapsedBubbleIds?.has(bubble.id) ?? false,
       visible,
       target: { kind, id: rowId, name },

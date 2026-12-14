@@ -136,6 +136,8 @@ export type SpeechBubble = {
   bold?: true;
   /** 本文のサイズ。省略時は中（12px）。 */
   fontSize?: SpeechBubbleFontSize;
+  /** 本文の横方向の寄せ。省略時は左（CSS の start）。 */
+  textAlign?: "center" | "right";
 };
 
 export type ScheduleDocument = {

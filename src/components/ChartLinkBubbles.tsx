@@ -19,7 +19,7 @@ const CHART_LINK_BUBBLE_HOST = {
   emitAttachDataset: false,
   allowMove: false,
   allowResize: false,
-  allowTextEdit: false,
+  allowTextEdit: true,
 };
 
 type ChartLinkBubblesProps = {
@@ -48,6 +48,10 @@ type ChartLinkBubblesProps = {
   ) => void;
   onSpeechBubbleDraggingChange?: (dragging: boolean) => void;
   rowRetargetCandidates?: readonly RowRetargetCandidate[];
+  onCommitSpeechBubbleText?: (bubbleId: ScheduleId, text: string) => void;
+  requestEditBubbleId?: ScheduleId | null;
+  onRequestEditBubbleConsumed?: () => void;
+  onEditingBubbleIdChange?: (bubbleId: ScheduleId | null) => void;
 };
 
 export function ChartLinkBubbles({
@@ -70,6 +74,10 @@ export function ChartLinkBubbles({
   onCommitSpeechBubbleRetarget,
   onSpeechBubbleDraggingChange,
   rowRetargetCandidates = [],
+  onCommitSpeechBubbleText,
+  requestEditBubbleId = null,
+  onRequestEditBubbleConsumed,
+  onEditingBubbleIdChange,
 }: ChartLinkBubblesProps) {
   const layoutEnv = useMemo(
     () =>
@@ -131,6 +139,10 @@ export function ChartLinkBubbles({
       onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
       rowRetargetCandidates={rowRetargetCandidates}
       tailKeyPrefix="chart-link-tail-"
+      onCommitSpeechBubbleText={onCommitSpeechBubbleText}
+      requestEditBubbleId={requestEditBubbleId}
+      onRequestEditBubbleConsumed={onRequestEditBubbleConsumed}
+      onEditingBubbleIdChange={onEditingBubbleIdChange}
     />
   );
 }
