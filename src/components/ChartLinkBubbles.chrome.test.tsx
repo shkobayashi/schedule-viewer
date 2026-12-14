@@ -1475,11 +1475,23 @@ describe("ChartLinkBubbles chrome", () => {
       await openSpeechBubbleContextMenu(bubble);
       await chooseSpeechBubbleTextAlign("中央");
       expectComputedTextAlign(speechBubbleBody(bubble), "center");
+      if (suffix === "pred") {
+        expect(Number.parseFloat(bubble.style.left)).toBe(202);
+        expect(Number.parseFloat(bubble.style.top)).toBe(64);
+      } else {
+        expect(Number.parseFloat(bubble.style.left)).toBe(199);
+        expect(Number.parseFloat(bubble.style.top)).toBe(71);
+      }
       await openSpeechBubbleContextMenu(bubble);
       await chooseSpeechBubbleTextAlign("右");
       expectComputedTextAlign(speechBubbleBody(bubble), "right");
-      const leftBeforeF2 = Number.parseFloat(bubble.style.left);
-      const topBeforeF2 = Number.parseFloat(bubble.style.top);
+      if (suffix === "pred") {
+        expect(Number.parseFloat(bubble.style.left)).toBe(202);
+        expect(Number.parseFloat(bubble.style.top)).toBe(64);
+      } else {
+        expect(Number.parseFloat(bubble.style.left)).toBe(199);
+        expect(Number.parseFloat(bubble.style.top)).toBe(71);
+      }
       pressKey(window, { key: "F2" });
       const textarea = await waitFor(() => {
         const el = bubble.querySelector(".sidebar-bubble-textarea");
@@ -1489,8 +1501,13 @@ describe("ChartLinkBubbles chrome", () => {
         return el;
       });
       expectComputedTextAlign(textarea, "right");
-      expect(Number.parseFloat(bubble.style.left)).toBe(leftBeforeF2);
-      expect(Number.parseFloat(bubble.style.top)).toBe(topBeforeF2);
+      if (suffix === "pred") {
+        expect(Number.parseFloat(bubble.style.left)).toBe(202);
+        expect(Number.parseFloat(bubble.style.top)).toBe(64);
+      } else {
+        expect(Number.parseFloat(bubble.style.left)).toBe(199);
+        expect(Number.parseFloat(bubble.style.top)).toBe(71);
+      }
       cleanup();
       localStorage.clear();
       mcpScreenRequestHandler.current = null;

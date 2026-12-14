@@ -1160,20 +1160,22 @@ describe("Sidebar speech bubbles", () => {
 
   it("sidebarBubble_menuCenterThenRightAlignsBodyAndTextarea", async () => {
     const { bubble } = await mountDesignRowBubble("text-align-menu");
-    const boxLeft = Number.parseFloat(bubble.style.left);
-    const boxTop = Number.parseFloat(bubble.style.top);
+    expect(Number.parseFloat(bubble.style.left)).toBe(12);
+    expect(Number.parseFloat(bubble.style.top)).toBe(40);
     await openSpeechBubbleContextMenu(bubble);
     await chooseSpeechBubbleTextAlign("中央");
     expectComputedTextAlign(speechBubbleBody(bubble), "center");
-    expect(Number.parseFloat(bubble.style.left)).toBe(boxLeft);
-    expect(Number.parseFloat(bubble.style.top)).toBe(boxTop);
+    expect(Number.parseFloat(bubble.style.left)).toBe(12);
+    expect(Number.parseFloat(bubble.style.top)).toBe(40);
 
     await openSpeechBubbleContextMenu(bubble);
     await chooseSpeechBubbleTextAlign("右");
     expectComputedTextAlign(speechBubbleBody(bubble), "right");
-    expect(Number.parseFloat(bubble.style.left)).toBe(boxLeft);
-    expect(Number.parseFloat(bubble.style.top)).toBe(boxTop);
+    expect(Number.parseFloat(bubble.style.left)).toBe(12);
+    expect(Number.parseFloat(bubble.style.top)).toBe(40);
     await expectTextareaAlignAfterF2(bubble, "right");
+    expect(Number.parseFloat(bubble.style.left)).toBe(12);
+    expect(Number.parseFloat(bubble.style.top)).toBe(40);
   });
 
   it("sidebarBubble_defaultAlignIsStartAndFileOmitsTextAlign", async () => {
@@ -1283,6 +1285,8 @@ describe("Sidebar speech bubbles", () => {
     const path = "/tmp/sidebar-bubbles/text-align-edit-plan.json";
     await mountSidebarRowBubble(path, scheduleJsonOneTaskWithRowBubble());
     const bubble = await waitFor(() => bubbleByText("設計吹き出し"));
+    await runMcpTool(MCP_TOOL_SELECTED_BUBBLES, {});
+    expect(lastMcpReplyText()).not.toContain("textAlign");
     await runMcpTool(MCP_TOOL_EDIT_PLAN, {
       ops: [
         {

@@ -42,7 +42,7 @@
 | マイルストン | 帯の行、ひし形、対応マイルストン、超過、帯から下への線、追加と編集と削除が変わるか | `VIEW-04`、`VIEW-06`、`EDIT-07` |
 | 期限、今日、確度、非稼働日 | 終了日、今日、確度が変わると、期限超過、イナズマ線、未確定の斜線と中空、非稼働日の塗りが動くか | `VIEW-05`、`VIEW-07`、`VIEW-09`、`VIEW-12` |
 | タスク同士の線 | 前後の線と、前後ではない繋がりの円弧を、足す、外す、描く、辿るのうちどれが変わるか。前後と系統の絞り込みは、絞り込みの行で見る | `VIEW-08`、`VIEW-15`、`EDIT-05`、`EDIT-12`、`EDIT-23` |
-| 左一覧の吹き出し | 行メニューから足す、編集、吹き出し右クリックで地・文字色、ドラッグ、幅、削除、元に戻す。スクロールで隠れた行では見えない。`speechBubbleContextMenu.test.tsx#speechBubbleMenu_offersFillAndTextColorInputs`（`src/components/`） | `EDIT-24` |
+| 左一覧の吹き出し | 行メニューから足す、編集、吹き出し右クリックで地・文字色と「文字の寄せ」の「中央」「右」（本文の計算値が `center` と `right`）、F2 の textarea が `right`、ドラッグ、幅、削除、元に戻す。スクロールで隠れた行では見えない。`speechBubbleContextMenu.test.tsx#speechBubbleMenu_offersFillAndTextColorInputs`（`src/components/`）。`Sidebar.bubbles.dom.test.tsx#sidebarBubble_menuCenterThenRightAlignsBodyAndTextarea` | `EDIT-24` |
 | 行に出る文字と地 | 担当の表示、ノートの印、一覧に無いステータスと担当と色と追加項目、色の一覧による行の地が変わるか。タスクバーとマイルストンの色は、ステータスのままか | `VIEW-10`、`VIEW-11`、`VIEW-13`、`VIEW-14` |
 
 ### 画面の移動と入口
@@ -98,7 +98,7 @@ MCP と read-screen は、同じものを渡す。機能 ID は、上の表の�
 | 開いているウィンドウ | 渡す | `open_windows` が、内部ラベル、ファイル名、親フォルダ名、前面かどうかを返す。絶対パスは返さない |
 | 文書の差分 | 渡す | `schedule_diff` が画面とファイルの差、`baseline_diffs` が起点・画面・ファイルの分類を返す。吹き出しの追加・変更・削除行には `id:` を載せる。吹き出しの `fill` と `textColor` が変わったときは `変更 吹き出し` に載せる。`bubbleScheduleDiff.test.ts#bubbleScheduleDiff_listsFillWhenChanged`。`bold` と `fontSize` が変わったときも同様。`bubbleScheduleDiff.test.ts#bubbleScheduleDiff_listsBoldAndFontSizeWhenChanged`。`textAlign` が変わったときも同様。`bubbleScheduleDiff.test.ts#bubbleScheduleDiff_listsTextAlignWhenChanged`。絞り込み、折りたたみ、ズーム、スクロール、系統、選択は差分に入らない |
 | 選択したタスク | 渡す | `selected_task` は選択が1件のときだけ返す。`selected_tasks` は件数を問わない。マイルストンは含めない。絞り込みの外でも、選択が残っていれば含める |
-| 選択した吹き出し | 渡す | `selected_bubbles` は左一覧で選ばれている吹き出しだけを返す。0件または1件。各要素に `collapsed`（畳み）を載せる。`fill`、`textColor`、`bold`、`fontSize`、`textAlign` は文書にあるときだけ載せる。`screenContext.test.ts#selectedBubbles_includesFillWhenSet`、`screenContext.test.ts#selectedBubbles_includesBoldAndFontSizeWhenSet`。`textAlign` を載せるときは `Sidebar.bubbles.dom.test.tsx#sidebarBubble_editPlanTextAlignCenterMatchesMenu`（`"textAlign":"center"`）。説明モードの半透明の印は含めない。行が見えなくても選択は返す。吹き出し全体を隠しているときは選択を外すので空の配列。`useScheduleFilters.bubblesHidden.test.ts#hideSpeechBubbles_selectedBubblesReadIsEmpty` |
+| 選択した吹き出し | 渡す | `selected_bubbles` は左一覧で選ばれている吹き出しだけを返す。0件または1件。各要素に `collapsed`（畳み）を載せる。`fill`、`textColor`、`bold`、`fontSize`、`textAlign` は文書にあるときだけ載せる。`screenContext.test.ts#selectedBubbles_includesFillWhenSet`、`screenContext.test.ts#selectedBubbles_includesBoldAndFontSizeWhenSet`。`textAlign` を載せるときは `Sidebar.bubbles.dom.test.tsx#sidebarBubble_editPlanTextAlignCenterMatchesMenu`（`"textAlign": "center"`）。説明モードの半透明の印は含めない。行が見えなくても選択は返す。吹き出し全体を隠しているときは選択を外すので空の配列。`useScheduleFilters.bubblesHidden.test.ts#hideSpeechBubbles_selectedBubblesReadIsEmpty` |
 | 吹き出しの全体非表示 | 渡す | 読み取り 3 つの `view.bubblesHidden` に常に真偽を載せる。`screenContext.test.ts#view_reportsBubblesHidden`。`current_schedule` には載らない。`screenContext.test.ts#current_schedule_rootOmitsBubblesHidden`。コマンドパレットと ☰ と macOS 表示メニュー、および `set_view` の `bubblesHidden` で切り替える |
 | 絞り込みと系統で残るタスク | 渡す | `filtered_tasks` が、オンの条件と残るタスクを返す。系統はタスクを減らす。折りたたみではタスクを減らさない。帯の線のオフは条件に書くが、タスクは減らさない。系統で「繋がりも辿る」がオンのときだけ、条件に `includesConnections: true` を載せる |
 | スケジュール全体 | 渡す | `current_schedule` が、保存する形の JSON を返す。ルートの `bubbles` 各要素に任意の `fill`、`textColor`、`bold`、`fontSize`、`textAlign` を含められる。ディスクは読まない。繋がりはこの応答にあり、選択と絞り込みの応答には載せない |
