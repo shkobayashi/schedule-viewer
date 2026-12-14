@@ -729,9 +729,7 @@ describe("ChartMilestoneBubbles chrome", () => {
     let doc = await readCurrentScheduleDocument(mcpBridge, invoke);
     expect(doc.bubbles?.[0]?.textAlign).toBeUndefined();
 
-    const box = milestoneBubbleBox();
-    const mountTop = Number.parseFloat(box.style.top);
-    expect(Number.isInteger(mountTop)).toBe(true);
+    expect(Number.parseFloat(milestoneBubbleBox().style.top)).toBe(-17);
 
     await openMilestoneBubbleContextMenu();
     fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "左" }));
@@ -745,7 +743,7 @@ describe("ChartMilestoneBubbles chrome", () => {
     await waitFor(() => {
       expect(milestoneBubbleBody().style.textAlign).toBe("center");
     });
-    expect(Number.parseFloat(milestoneBubbleBox().style.top)).toBe(mountTop);
+    expect(Number.parseFloat(milestoneBubbleBox().style.top)).toBe(-17);
 
     fireEvent.doubleClick(milestoneBubbleBody());
     let textarea = await waitFor(() => {
@@ -764,7 +762,7 @@ describe("ChartMilestoneBubbles chrome", () => {
     await waitFor(() => {
       expect(milestoneBubbleBody().style.textAlign).toBe("right");
     });
-    expect(Number.parseFloat(milestoneBubbleBox().style.top)).toBe(mountTop);
+    expect(Number.parseFloat(milestoneBubbleBox().style.top)).toBe(-17);
     doc = await readCurrentScheduleDocument(mcpBridge, invoke);
     expect(doc.bubbles?.[0]?.textAlign).toBe("right");
 
