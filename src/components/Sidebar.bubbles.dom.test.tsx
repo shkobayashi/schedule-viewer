@@ -1134,6 +1134,164 @@ describe("Sidebar speech bubbles", () => {
     });
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   }, 15000);
+
+  it("TC-SET-11b: sidebar bubble thick border matches the tail and the default stays 1px and 1.5", async () => {
+    const path = "/tmp/sidebar-bubbles/border-width.json";
+    const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
+    if (!parsed.ok) throw new Error(parsed.message);
+    await mountApp({ path, contents: parsed.canonicalJson }, invoke);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await openTaskRowMenu("設計");
+    fireEvent.click(screen.getByRole("menuitem", { name: "吹き出しを追加" }));
+
+    const bubble = await waitFor(() => {
+      const el = document.querySelector(".sidebar-bubbles-overlay .sidebar-bubble");
+      if (!(el instanceof HTMLElement)) throw new Error("bubble missing");
+      return el;
+    });
+    expect(document.querySelectorAll(".sidebar-bubbles-overlay .sidebar-bubble")).toHaveLength(1);
+    expect(bubble.textContent).toContain("吹き出し");
+    expect(bubble.style.left).toBe("12px");
+    expect(bubble.style.borderTopWidth).toBe("1px");
+    const tail = document.querySelector(
+      ".sidebar-bubbles-overlay .sidebar-bubble-tail",
+    );
+    if (!(tail instanceof SVGElement)) throw new Error("tail missing");
+    expect(document.querySelectorAll(".sidebar-bubbles-overlay .sidebar-bubble-tail")).toHaveLength(1);
+    expect(tail.getAttribute("stroke-width")).toBe("1.5");
+    expect(getComputedStyle(tail).strokeWidth).toBe("1.5px");
+
+    pressKey(window, { key: ",", ctrlKey: true });
+    const settings = await screen.findByRole("dialog", { name: "設定" });
+    fireEvent.click(within(settings).getByRole("button", { name: "表示" }));
+    fireEvent.change(within(settings).getByLabelText("枠線の太さ"), {
+      target: { value: "thick" },
+    });
+    pressKey(settings, { key: "Escape" });
+
+    await waitFor(() => {
+      expect(bubble.style.borderTopWidth).toBe("2.5px");
+      expect(tail.getAttribute("stroke-width")).toBe("2.5");
+      expect(getComputedStyle(tail).strokeWidth).toBe("2.5px");
+    });
+    expect(document.querySelectorAll(".sidebar-bubbles-overlay .sidebar-bubble")).toHaveLength(1);
+    expect(bubble.textContent).toContain("吹き出し");
+    expect(bubble.style.left).toBe("12px");
+  }, 15000);
+
+  it("TC-SET-11g: collapsed plus and retarget candidate dots keep 1px borders when the bubble border is thick", async () => {
+    const path = "/tmp/sidebar-bubbles/border-width-collapse.json";
+    const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
+    if (!parsed.ok) throw new Error(parsed.message);
+    await mountApp({ path, contents: parsed.canonicalJson }, invoke);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await openTaskRowMenu("設計");
+    fireEvent.click(screen.getByRole("menuitem", { name: "吹き出しを追加" }));
+    const bubble = await waitFor(() => {
+      const el = document.querySelector(".sidebar-bubbles-overlay .sidebar-bubble");
+      if (!(el instanceof HTMLElement)) throw new Error("bubble missing");
+      return el;
+    });
+    const textarea = within(bubble).getByRole("textbox", { hidden: true });
+    fireEvent.change(textarea, { target: { value: "畳み枠" } });
+    pressKey(textarea, { key: "Enter" });
+    fireEvent.click(bubble);
+    fireEvent.click(within(bubble).getByRole("button", { name: "吹き出しを畳む" }));
+    const plus = await waitFor(() => {
+      const el = document.querySelector(
+        ".sidebar-bubbles-overlay .sidebar-bubble-collapsed-marker",
+      );
+      if (!(el instanceof HTMLElement)) throw new Error("plus missing");
+      return el;
+    });
+    expect(
+      document.querySelectorAll(".sidebar-bubbles-overlay .sidebar-bubble-collapsed-marker"),
+    ).toHaveLength(1);
+    expect(plus.textContent).toBe("+");
+    expect(plus.style.width).toBe("18px");
+    expect(plus.style.height).toBe("18px");
+    expect(plus.style.borderTopWidth).toBe("");
+
+    fireEvent.click(plus);
+    await waitFor(() =>
+      expect(document.querySelector(".sidebar-bubble-body")).not.toBeNull(),
+    );
+    pressKey(window, { key: ",", ctrlKey: true });
+    const settings = await screen.findByRole("dialog", { name: "設定" });
+    fireEvent.click(within(settings).getByRole("button", { name: "表示" }));
+    fireEvent.change(within(settings).getByLabelText("枠線の太さ"), {
+      target: { value: "thick" },
+    });
+    pressKey(settings, { key: "Escape" });
+    const bubbleExpanded = await waitFor(() => {
+      const el = document.querySelector(".sidebar-bubbles-overlay .sidebar-bubble");
+      if (!(el instanceof HTMLElement)) throw new Error("bubble missing");
+      if (el.querySelector(".sidebar-bubble-body") == null) {
+        throw new Error("bubble not expanded");
+      }
+      return el;
+    });
+    fireEvent.click(bubbleExpanded);
+    fireEvent.click(
+      within(bubbleExpanded).getByRole("button", { name: "吹き出しを畳む" }),
+    );
+    const plusThick = await waitFor(() => {
+      const el = document.querySelector(
+        ".sidebar-bubbles-overlay .sidebar-bubble-collapsed-marker",
+      );
+      if (!(el instanceof HTMLElement)) throw new Error("plus missing");
+      return el;
+    });
+    expect(plusThick.style.width).toBe("18px");
+    expect(plusThick.style.height).toBe("18px");
+    expect(plusThick.style.borderTopWidth).toBe("");
+
+    fireEvent.click(plusThick);
+    await waitFor(() =>
+      expect(document.querySelector(".sidebar-bubble-body")).not.toBeNull(),
+    );
+    fireEvent.click(bubble);
+    const bubblesOverlay = document.querySelector(".sidebar-bubbles-overlay");
+    if (bubblesOverlay == null) throw new Error("overlay missing");
+    const tailHit = await waitFor(() => {
+      const el = document.querySelector(".sidebar-bubbles-overlay .sidebar-bubble-tail-hit");
+      if (!(el instanceof SVGElement)) throw new Error("tail hit missing");
+      return el;
+    });
+    expect(tailHit.getAttribute("stroke-width")).toBe("12");
+    fireEvent.pointerDown(tailHit, {
+      button: 0,
+      pointerId: 44,
+      clientX: 4,
+      clientY: 4,
+    });
+    fireEvent.pointerMove(document, {
+      pointerId: 44,
+      clientX: 4,
+      clientY: 4,
+      buttons: 1,
+    });
+    await waitFor(() => {
+      expect(
+        bubblesOverlay.querySelectorAll(".sidebar-bubble-retarget-candidate"),
+      ).toHaveLength(5);
+    });
+    for (const dot of bubblesOverlay.querySelectorAll(
+      ".sidebar-bubble-retarget-candidate",
+    )) {
+      if (!(dot instanceof HTMLElement)) continue;
+      expect(dot.style.width).toBe("8px");
+      expect(dot.style.height).toBe("8px");
+      expect(dot.style.borderTopWidth).toBe("");
+    }
+    const preview = document.querySelector(".sidebar-bubble-tail-preview");
+    if (!(preview instanceof SVGElement)) throw new Error("preview missing");
+    expect(preview.getAttribute("stroke-width")).toBe("2.5");
+    expect(tailHit.getAttribute("stroke-width")).toBe("12");
+  }, 15000);
+
 });
 
 function bubbleTailY1(): number {

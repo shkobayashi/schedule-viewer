@@ -9,6 +9,7 @@ import {
 } from "../model/chartMilestoneBubbleLayout";
 import type { RowRetargetCandidate } from "../model/bubbleLayout";
 import type { MilestoneBandLayout } from "../model/milestones";
+import type { BubbleBorderWidth } from "../model/viewPreferences";
 import type { Milestone, ScheduleId, SpeechBubble } from "../model/types";
 
 const CHART_MILESTONE_BUBBLE_HOST = {
@@ -52,6 +53,7 @@ type ChartMilestoneBubblesProps = {
   ) => void;
   onSpeechBubbleDraggingChange?: (dragging: boolean) => void;
   rowRetargetCandidates?: readonly RowRetargetCandidate[];
+  bubbleBorderWidth?: BubbleBorderWidth;
 };
 
 export function ChartMilestoneBubbles({
@@ -78,6 +80,7 @@ export function ChartMilestoneBubbles({
   onCommitSpeechBubbleRetarget,
   onSpeechBubbleDraggingChange,
   rowRetargetCandidates = [],
+  bubbleBorderWidth = "standard",
 }: ChartMilestoneBubblesProps) {
   const layoutEnv = useMemo(
     () =>
@@ -148,6 +151,7 @@ export function ChartMilestoneBubbles({
       rowRetargetCandidates={rowRetargetCandidates}
       tailKeyPrefix="chart-ms-tail-"
       layerVisible={bandHeight > 0}
+      bubbleBorderWidth={bubbleBorderWidth}
     />
   );
 }

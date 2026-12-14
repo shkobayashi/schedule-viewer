@@ -1143,4 +1143,55 @@ describe("ChartBarBubbles chrome", () => {
     const undone = await readCurrentScheduleDocument(mcpBridge, invoke);
     expect(undone.bubbles?.[0]?.target.kind).toBe("bar");
   }, 15000);
+
+  it("TC-SET-11c: bar bubble thick border matches the tail and the default stays 1px and 1.5", async () => {
+    const path = "/tmp/chart-bar-bubbles/border-width.json";
+    await mountApp(
+      { path, contents: scheduleJsonFilteredBarBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartBarBubblesVisible();
+    const bubble = await waitFor(() => {
+      const el = document.querySelector("[data-chart-bar-bubble]") as HTMLElement | null;
+      if (el == null) throw new Error("bubble missing");
+      return el;
+    });
+    expect(appChartBarBubbleElements()).toHaveLength(1);
+    expect(bubble.textContent).toContain("バー吹き出し");
+    expect(Number.parseFloat(bubble.style.left)).toBe(364);
+    expect(Number.parseFloat(bubble.style.top)).toBe(50);
+    expect(bubble.style.borderTopWidth).toBe("1px");
+    const tail = document.querySelector(
+      ".chart-bar-bubbles-overlay .sidebar-bubble-tail",
+    );
+    if (!(tail instanceof SVGElement)) throw new Error("tail missing");
+    expect(tail.getAttribute("stroke-width")).toBe("1.5");
+    expect(getComputedStyle(tail).strokeWidth).toBe("1.5px");
+
+    pressKey(window, { key: ",", ctrlKey: true });
+    const settings = await screen.findByRole("dialog", { name: "設定" });
+    fireEvent.click(within(settings).getByRole("button", { name: "表示" }));
+    fireEvent.change(within(settings).getByLabelText("枠線の太さ"), {
+      target: { value: "thick" },
+    });
+    pressKey(settings, { key: "Escape" });
+
+    await waitFor(() => {
+      expect(bubble.style.borderTopWidth).toBe("2.5px");
+      expect(tail.getAttribute("stroke-width")).toBe("2.5");
+      expect(getComputedStyle(tail).strokeWidth).toBe("2.5px");
+    });
+    expect(appChartBarBubbleElements()).toHaveLength(1);
+    expect(bubble.textContent).toContain("バー吹き出し");
+    expect(Number.parseFloat(bubble.style.left)).toBe(364);
+    expect(Number.parseFloat(bubble.style.top)).toBe(50);
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles).toHaveLength(1);
+    expect(
+      Object.prototype.hasOwnProperty.call(doc as object, "bubbleBorderWidth"),
+    ).toBe(false);
+  }, 15000);
 });
