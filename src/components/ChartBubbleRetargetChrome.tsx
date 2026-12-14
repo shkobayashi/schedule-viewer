@@ -499,7 +499,7 @@ export function ChartBubbleRetargetChrome({
                 y1={retargetPreviewEnd.y}
                 x2={selectedLayout.tailEnd.x}
                 y2={selectedLayout.tailEnd.y}
-                strokeWidth={tailStrokeWidth}
+                style={{ strokeWidth: tailStrokeWidth }}
                 {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
               />
             ) : null}
@@ -543,7 +543,7 @@ export function ChartBubbleRetargetChrome({
             y1={retargetPreviewEnd.y}
             x2={selectedLayout.tailEnd.x}
             y2={selectedLayout.tailEnd.y}
-            strokeWidth={tailStrokeWidth}
+            style={{ strokeWidth: tailStrokeWidth }}
             {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
           />
         </svg>

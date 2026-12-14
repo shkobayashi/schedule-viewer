@@ -138,7 +138,7 @@ export function ChartLinkBubbles({
               x2={layout.tailEnd.x}
               y2={layout.tailEnd.y}
               className="sidebar-bubble-tail"
-              strokeWidth={bubbleBorderCss.strokeWidth}
+              style={{ strokeWidth: bubbleBorderCss.strokeWidth }}
             />
           );
         })}
@@ -222,6 +222,8 @@ function renderBubbleShell(params: {
           top: boxTop,
           width: displayBox.width,
           height: displayBox.height,
+          borderStyle: "solid",
+          borderColor: "var(--border)",
           borderWidth: "1px",
           ...chrome,
         }}
@@ -257,6 +259,8 @@ function renderBubbleShell(params: {
         left: boxLeft,
         top: boxTop,
         width: displayBox.width,
+        borderStyle: "solid",
+        borderColor: "var(--border)",
         borderWidth: params.boxBorderWidth,
         fontSize: textTypography.fontSize,
         fontWeight: textTypography.fontWeight,

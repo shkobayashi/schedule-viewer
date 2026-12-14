@@ -3477,7 +3477,6 @@ function App() {
         bubbles: schedule.bubbles,
         bubblesHidden: schedule.bubblesHidden,
         collapsedBubbleIds: schedule.collapsedBubbleIdSet,
-        bubbleBorderWidth,
       };
       const onExportError = (error: unknown) => {
         if (error instanceof ScheduleExportTooLargeError) {

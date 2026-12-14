@@ -108,11 +108,14 @@ describe("desktop settings chrome", () => {
     });
   });
 
-  it("shows bubble border width on the display tab", async () => {
+  it("settingsBorderWidth_showsThreeChoices", async () => {
     renderSettings();
     const dialog = screen.getByRole("dialog", { name: "設定" });
-    expect(within(dialog).getByLabelText("枠線の太さ")).toBeInTheDocument();
-    expect(within(dialog).getByText("吹き出し")).toBeInTheDocument();
+    const select = within(dialog).getByLabelText("枠線の太さ") as HTMLSelectElement;
+    expect(select.value).toBe("normal");
+    const options = within(select).getAllByRole("option");
+    expect(options).toHaveLength(3);
+    expect(options.map((o) => o.textContent)).toEqual(["細い", "標準", "太い"]);
   });
 
   it("shows the version line on display, members, and updates", async () => {

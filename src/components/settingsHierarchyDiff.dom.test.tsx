@@ -348,7 +348,7 @@ describe("settings, hierarchy, and diff chrome", () => {
     expect(document.documentElement.style.getPropertyValue("--s")).toBe("2");
   });
 
-  it("stores the bubble border width preference", async () => {
+  it("settingsBorderWidth_reopensFromLocalStorage", async () => {
     renderFull();
     openMenu();
     fireEvent.click(screen.getByRole("menuitem", { name: /設定/ }));

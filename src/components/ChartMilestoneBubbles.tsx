@@ -156,7 +156,7 @@ export function ChartMilestoneBubbles({
               x2={layout.tailEnd.x}
               y2={layout.tailEnd.y}
               className="sidebar-bubble-tail"
-              strokeWidth={bubbleBorderCss.strokeWidth}
+              style={{ strokeWidth: bubbleBorderCss.strokeWidth }}
             />
           );
         })}
@@ -238,6 +238,8 @@ function renderBubbleShell(params: {
           top: displayBox.top,
           width: displayBox.width,
           height: displayBox.height,
+          borderStyle: "solid",
+          borderColor: "var(--border)",
           borderWidth: "1px",
           ...chrome,
         }}
@@ -273,6 +275,8 @@ function renderBubbleShell(params: {
         left: displayBox.left,
         top: displayBox.top,
         width: displayBox.width,
+        borderStyle: "solid",
+        borderColor: "var(--border)",
         borderWidth: params.boxBorderWidth,
         fontSize: textTypography.fontSize,
         fontWeight: textTypography.fontWeight,

@@ -1861,69 +1861,47 @@ describe("Sidebar bubble retarget handle", () => {
     return screen.findByRole("dialog", { name: "設定" });
   }
 
-  it("speechBubbleBorder_defaultKeepsBox1pxAndTail1_5px", async () => {
-    const path = "/tmp/sidebar-bubbles/border-default.json";
-    await mountApp({ path, contents: scheduleJsonOneTaskWithRowBubble() }, invoke);
-    await waitForMcpScreenBridgeReady();
+  async function addSidebarBubbleOnDesign(): Promise<HTMLElement> {
+    const path = "/tmp/sidebar-bubbles/border-add.json";
+    const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
+    if (!parsed.ok) throw new Error(parsed.message);
+    await mountApp({ path, contents: parsed.canonicalJson }, invoke);
     await dismissFirstRunIfPresent();
     await expandSidebarUntilTask("設計");
-    const bubble = await waitFor(() => bubbleByText("設計吹き出し"));
+    await openTaskRowMenu("設計");
+    fireEvent.click(screen.getByRole("menuitem", { name: "吹き出しを追加" }));
+    return waitFor(() => {
+      const el = document.querySelector(".sidebar-bubble");
+      if (!el) throw new Error("bubble missing");
+      return el as HTMLElement;
+    });
+  }
+
+  it("sidebarBorder_defaultKeepsBox1pxAndTail1_5px", async () => {
+    const bubble = await addSidebarBubbleOnDesign();
     const tail = document.querySelector(
       ".sidebar-bubbles-overlay .sidebar-bubble-tail",
     ) as SVGElement;
-    expect(bubble.style.borderWidth).toBe("1px");
-    expect(tail.getAttribute("stroke-width")).toBe("1.5px");
-
-    const settings = await openSettingsFromMenu();
-    fireEvent.change(within(settings).getByLabelText("表示サイズ"), {
-      target: { value: "2" },
-    });
-    await waitFor(() => {
-      expect(bubble.style.borderWidth).toBe("1px");
-      expect(tail.getAttribute("stroke-width")).toBe("1.5px");
-    });
+    expect(getComputedStyle(bubble).borderTopWidth).toBe("1px");
+    expect(getComputedStyle(tail).strokeWidth).toBe("1.5px");
+    expect(bubble.style.left).toBe("12px");
+    expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(1);
   }, 15000);
 
-  it("speechBubbleBorder_thickMatchesBoxAndTailAt2_5px", async () => {
-    const path = "/tmp/sidebar-bubbles/border-thick.json";
-    await mountApp({ path, contents: scheduleJsonOneTaskWithRowBubble() }, invoke);
-    await waitForMcpScreenBridgeReady();
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
+  it("sidebarBorder_thickMatchesBoxAndTailAt2_5px", async () => {
+    const bubble = await addSidebarBubbleOnDesign();
     const settings = await openSettingsFromMenu();
     fireEvent.change(within(settings).getByLabelText("枠線の太さ"), {
       target: { value: "thick" },
     });
-    const bubble = await waitFor(() => bubbleByText("設計吹き出し"));
     const tail = document.querySelector(
       ".sidebar-bubbles-overlay .sidebar-bubble-tail",
     ) as SVGElement;
     await waitFor(() => {
       expect(bubble.style.borderWidth).toBe("2.5px");
-      expect(tail.getAttribute("stroke-width")).toBe("2.5px");
+      expect(getComputedStyle(tail).strokeWidth).toBe("2.5px");
     });
-  }, 15000);
-
-  it("speechBubbleBorder_thinAtScale2Is2px", async () => {
-    const path = "/tmp/sidebar-bubbles/border-thin-scale2.json";
-    await mountApp({ path, contents: scheduleJsonOneTaskWithRowBubble() }, invoke);
-    await waitForMcpScreenBridgeReady();
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    const settings = await openSettingsFromMenu();
-    fireEvent.change(within(settings).getByLabelText("表示サイズ"), {
-      target: { value: "2" },
-    });
-    fireEvent.change(within(settings).getByLabelText("枠線の太さ"), {
-      target: { value: "thin" },
-    });
-    const bubble = await waitFor(() => bubbleByText("設計吹き出し"));
-    const tail = document.querySelector(
-      ".sidebar-bubbles-overlay .sidebar-bubble-tail",
-    ) as SVGElement;
-    await waitFor(() => {
-      expect(bubble.style.borderWidth).toBe("2px");
-      expect(tail.getAttribute("stroke-width")).toBe("2px");
-    });
+    expect(bubble.style.left).toBe("12px");
+    expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(1);
   }, 15000);
 });

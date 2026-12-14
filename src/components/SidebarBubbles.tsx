@@ -992,7 +992,7 @@ export function SidebarBubbles({
               x2={layout.tailEnd.x}
               y2={layout.tailEnd.y}
               className="sidebar-bubble-tail"
-              strokeWidth={bubbleBorderCss.strokeWidth}
+              style={{ strokeWidth: bubbleBorderCss.strokeWidth }}
             />
           );
         })}
@@ -1019,6 +1019,8 @@ export function SidebarBubbles({
                 top: displayBox.top,
                 width: displayBox.width,
                 height: displayBox.height,
+                borderStyle: "solid",
+                borderColor: "var(--border)",
                 borderWidth: "1px",
                 ...speechBubbleChromeStyle(bubble),
               }}
@@ -1070,6 +1072,8 @@ export function SidebarBubbles({
               left: displayBox.left,
               top: displayBox.top,
               width: displayBox.width,
+              borderStyle: "solid",
+              borderColor: "var(--border)",
               borderWidth: bubbleBorderCss.borderWidth,
               ...shellStyle,
             }}
@@ -1234,7 +1238,7 @@ export function SidebarBubbles({
                 y1={retargetPreviewEnd.y}
                 x2={selectedLayout.tailEnd.x}
                 y2={selectedLayout.tailEnd.y}
-                strokeWidth={bubbleBorderCss.strokeWidth}
+                style={{ strokeWidth: bubbleBorderCss.strokeWidth }}
                 {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
               />
             ) : null}
@@ -1295,7 +1299,7 @@ export function SidebarBubbles({
             y1={retargetPreviewEnd.y}
             x2={selectedLayout.tailEnd.x}
             y2={selectedLayout.tailEnd.y}
-            strokeWidth={bubbleBorderCss.strokeWidth}
+            style={{ strokeWidth: bubbleBorderCss.strokeWidth }}
             {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
           />
         </svg>

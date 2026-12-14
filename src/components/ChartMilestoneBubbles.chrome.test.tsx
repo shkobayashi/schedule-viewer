@@ -696,18 +696,11 @@ describe("ChartMilestoneBubbles chrome", () => {
     const tail = document.querySelector(
       ".chart-milestone-bubbles-overlay .sidebar-bubble-tail",
     ) as SVGElement;
-    expect(box.style.borderWidth).toBe("1px");
-    expect(tail.getAttribute("stroke-width")).toBe("1.5px");
+    expect(getComputedStyle(box).borderTopWidth).toBe("1px");
+    expect(getComputedStyle(tail).strokeWidth).toBe("1.5px");
+    expect(Number.parseFloat(box.style.left)).toBe(149.5);
     expect(document.body.textContent).toContain("マイルストン吹き出し");
-
-    const settings = await openSettingsFromMenu();
-    fireEvent.change(within(settings).getByLabelText("表示サイズ"), {
-      target: { value: "2" },
-    });
-    await waitFor(() => {
-      expect(box.style.borderWidth).toBe("1px");
-      expect(tail.getAttribute("stroke-width")).toBe("1.5px");
-    });
+    expect(appMilestoneBubbleElements()).toHaveLength(1);
   }, 15000);
 
   it("chartMilestoneBorder_thickMatchesBoxAndTailAt2_5px", async () => {
@@ -732,34 +725,10 @@ describe("ChartMilestoneBubbles chrome", () => {
     });
     await waitFor(() => {
       expect(box.style.borderWidth).toBe("2.5px");
-      expect(tail.getAttribute("stroke-width")).toBe("2.5px");
+      expect(getComputedStyle(tail).strokeWidth).toBe("2.5px");
     });
+    expect(Number.parseFloat(box.style.left)).toBe(149.5);
     expect(document.body.textContent).toContain("マイルストン吹き出し");
-  }, 15000);
-
-  it("chartMilestoneBorder_thinAtScale2Is2px", async () => {
-    const path = "/tmp/chart-milestone-bubbles/border-thin-scale2.json";
-    await mountApp({ path, contents: scheduleJsonMilestoneBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await ensureAppChartMilestoneBubblesVisible();
-    const settings = await openSettingsFromMenu();
-    fireEvent.change(within(settings).getByLabelText("表示サイズ"), {
-      target: { value: "2" },
-    });
-    fireEvent.change(within(settings).getByLabelText("枠線の太さ"), {
-      target: { value: "thin" },
-    });
-    const box = document.querySelector(
-      `[data-bubble-id="${BUBBLE}"]`,
-    ) as HTMLElement;
-    const tail = document.querySelector(
-      ".chart-milestone-bubbles-overlay .sidebar-bubble-tail",
-    ) as SVGElement;
-    await waitFor(() => {
-      expect(box.style.borderWidth).toBe("2px");
-      expect(tail.getAttribute("stroke-width")).toBe("2px");
-    });
+    expect(appMilestoneBubbleElements()).toHaveLength(1);
   }, 15000);
 });

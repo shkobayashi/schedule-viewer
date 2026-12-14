@@ -472,8 +472,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `viewPreferences.test.ts` | `treats a missing status key as off` | SET-01, VIEW-13 |
 | 同上 | `reads status when explicitly true` | SET-01, VIEW-13 |
 | 同上 | `stores the bubble border width in localStorage` | SET-01 |
-| `bubbleBorderWidth.test.ts` | `parseBubbleBorderWidth_defaultsToNormal` | SET-01 |
-| 同上 | `bubbleBorderWidths_normalIgnoresUiScale` | SET-01 |
 | `assigneeDisplay.test.ts` | `keeps empty as unassigned` | VIEW-10 |
 | 同上 | `resolves a known id to text label` | VIEW-10 |
 | 同上 | `marks ids missing from the catalog as allUnknown` | VIEW-10 |

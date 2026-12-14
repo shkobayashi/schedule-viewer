@@ -525,24 +525,30 @@ describe("schedule export documents", () => {
     fontSize: "lg",
   });
 
-  it("buildScheduleHtml_exportBubbleBorderThickUses2_5px", () => {
+  it("buildScheduleHtml_bubbleBorderStays1pxAndLeaderStays1_5", () => {
     const exp = input();
     const bubble = exportBubble();
     const html = buildScheduleHtml({
       ...exp,
       bubbles: [bubble],
-      bubbleBorderWidth: "thick",
       labelScale: 2,
     });
+    expect(html).toContain("border:1px solid");
+    expect(html).toContain('stroke-width="1.5"');
+    expect(html).not.toContain('stroke-width="2.5"');
+  });
+
+  it("buildScheduleSvg_bubbleBorderStays1pxAndLeaderStays1_5", () => {
+    const exp = input();
+    const bubble = exportBubble();
     const svg = buildScheduleSvg({
       ...exp,
       bubbles: [bubble],
-      bubbleBorderWidth: "thick",
       labelScale: 2,
     });
-    expect(html).toContain("border:2.5px solid");
-    expect(html).toContain('stroke-width="2.5"');
-    expect(svg).toContain('stroke-width="2.5"');
+    expect(svg).toContain('stroke-width="1"');
+    expect(svg).toContain('stroke-width="1.5"');
+    expect(svg).not.toContain('stroke-width="2.5"');
   });
 
   it("buildScheduleHtml_drawsBubbleTextFillAndLeader", () => {

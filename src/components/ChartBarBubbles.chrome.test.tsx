@@ -1165,8 +1165,8 @@ describe("ChartBarBubbles chrome", () => {
     const tail = document.querySelector(
       ".chart-bar-bubbles-overlay .sidebar-bubble-tail",
     ) as SVGElement;
-    expect(box.style.borderWidth).toBe("1px");
-    expect(tail.getAttribute("stroke-width")).toBe("1.5px");
+    expect(getComputedStyle(box).borderTopWidth).toBe("1px");
+    expect(getComputedStyle(tail).strokeWidth).toBe("1.5px");
     expect(Number.parseFloat(box.style.left)).toBe(364);
     expect(Number.parseFloat(box.style.top)).toBe(50);
     expect(document.body.textContent).toContain("バー吹き出し");
@@ -1181,8 +1181,8 @@ describe("ChartBarBubbles chrome", () => {
       expect(
         document.documentElement.style.getPropertyValue("--s").trim(),
       ).toBe("2");
-      expect(box.style.borderWidth).toBe("1px");
-      expect(tail.getAttribute("stroke-width")).toBe("1.5px");
+      expect(getComputedStyle(box).borderTopWidth).toBe("1px");
+      expect(getComputedStyle(tail).strokeWidth).toBe("1.5px");
       expect(appChartBarBubbleElements()).toHaveLength(1);
     });
   }, 15000);
@@ -1204,8 +1204,8 @@ describe("ChartBarBubbles chrome", () => {
       ".chart-bar-bubbles-overlay .sidebar-bubble-tail",
     ) as SVGElement;
     expect(appChartBarBubbleElements()).toHaveLength(1);
-    expect(box.style.borderWidth).toBe("1px");
-    expect(tail.getAttribute("stroke-width")).toBe("1.5px");
+    expect(getComputedStyle(box).borderTopWidth).toBe("1px");
+    expect(getComputedStyle(tail).strokeWidth).toBe("1.5px");
     expect(Number.parseFloat(box.style.left)).toBe(364);
     expect(Number.parseFloat(box.style.top)).toBe(50);
 
@@ -1216,7 +1216,7 @@ describe("ChartBarBubbles chrome", () => {
 
     await waitFor(() => {
       expect(box.style.borderWidth).toBe("2.5px");
-      expect(tail.getAttribute("stroke-width")).toBe("2.5px");
+      expect(getComputedStyle(tail).strokeWidth).toBe("2.5px");
     });
     expect(appChartBarBubbleElements()).toHaveLength(1);
     expect(
@@ -1234,7 +1234,7 @@ describe("ChartBarBubbles chrome", () => {
     const preview = document.querySelector(
       ".sidebar-bubble-tail-preview",
     ) as SVGLineElement;
-    expect(preview.getAttribute("stroke-width")).toBe("2.5px");
+    expect(getComputedStyle(preview).strokeWidth).toBe("2.5px");
     const hit = document.querySelector(
       ".sidebar-bubble-tail-hit",
     ) as SVGLineElement;
@@ -1270,8 +1270,8 @@ describe("ChartBarBubbles chrome", () => {
       ".chart-bar-bubbles-overlay .sidebar-bubble-tail",
     ) as SVGElement;
     await waitFor(() => {
-      expect(box.style.borderWidth).toBe("2px");
-      expect(tail.getAttribute("stroke-width")).toBe("2px");
+      expect(getComputedStyle(box).borderTopWidth).toBe("2px");
+      expect(getComputedStyle(tail).strokeWidth).toBe("2px");
     });
     expect(appChartBarBubbleElements()).toHaveLength(1);
     expect(document.body.textContent).toContain("バー吹き出し");
@@ -1309,7 +1309,7 @@ describe("ChartBarBubbles chrome", () => {
     ) as SVGElement;
     await waitFor(() => {
       expect(box.style.borderWidth).toBe("2.5px");
-      expect(tail.getAttribute("stroke-width")).toBe("2.5px");
+      expect(getComputedStyle(tail).strokeWidth).toBe("2.5px");
     });
     expect(screen.getAllByText("説明を表示しています")).toHaveLength(1);
   }, 15000);
