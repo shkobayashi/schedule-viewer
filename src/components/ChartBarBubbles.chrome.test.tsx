@@ -1164,6 +1164,45 @@ describe("ChartBarBubbles chrome", () => {
     return body;
   }
 
+  function chartBarBubbleBox(): HTMLElement {
+    const bubble = document.querySelector(
+      `[data-bubble-id="${BUBBLE}"][data-chart-bar-bubble]`,
+    ) as HTMLElement | null;
+    if (bubble == null) throw new Error("chart bar bubble box missing");
+    return bubble;
+  }
+
+  function lastMcpReplyBody():
+    | { isError: boolean; content: Array<{ type: string; text?: string }> }
+    | undefined {
+    const calls = invoke.mock.calls.filter(
+      (call) => (call as unknown[])[0] === "mcp_reply",
+    );
+    if (calls.length === 0) return undefined;
+    const last = calls[calls.length - 1] as unknown[];
+    const args = last[1] as { body: unknown };
+    return args.body as {
+      isError: boolean;
+      content: Array<{ type: string; text?: string }>;
+    };
+  }
+
+  async function closeBubbleTextarea(bubbleId: string) {
+    const textarea = document.querySelector(
+      `[data-bubble-id="${bubbleId}"] .sidebar-bubble-textarea`,
+    ) as HTMLTextAreaElement | null;
+    if (textarea != null) {
+      fireEvent.keyDown(textarea, { key: "Escape" });
+      await waitFor(() =>
+        expect(
+          document.querySelector(
+            `[data-bubble-id="${bubbleId}"] .sidebar-bubble-textarea`,
+          ),
+        ).toBeNull(),
+      );
+    }
+  }
+
   it("chartBarChrome_menuCenterAndRightAlignBodyAndTextarea", async () => {
     const path = "/tmp/chart-bar-bubbles/menu-text-align.json";
     await mountApp(
@@ -1174,13 +1213,43 @@ describe("ChartBarBubbles chrome", () => {
     await dismissFirstRunIfPresent();
     await expandSidebarUntilTask("設計");
     await ensureAppChartBarBubblesVisible();
+    expect(appChartBarBubbleElements()).toHaveLength(1);
+    expect(getComputedStyle(chartBarBubbleBody()).textAlign).toBe("start");
+    expect(chartBarBubbleBody().style.textAlign).toBe("");
+    let doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles?.[0]?.textAlign).toBeUndefined();
+
+    await openChartBarBubbleContextMenu();
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "左" }));
+    expect(screen.queryByRole("button", { name: "未保存" })).toBeNull();
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles?.[0]?.textAlign).toBeUndefined();
+
+    expect(Number.parseFloat(chartBarBubbleBox().style.left)).toBe(364);
+    expect(Number.parseFloat(chartBarBubbleBox().style.top)).toBe(50);
+
     await openChartBarBubbleContextMenu();
     fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "中央" }));
     await waitFor(() => {
       expect(chartBarBubbleBody().style.textAlign).toBe("center");
     });
-    let doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    doc = await readCurrentScheduleDocument(mcpBridge, invoke);
     expect(doc.bubbles?.[0]?.textAlign).toBe("center");
+    expect(Number.parseFloat(chartBarBubbleBox().style.left)).toBe(364);
+    expect(Number.parseFloat(chartBarBubbleBox().style.top)).toBe(50);
+
+    fireEvent.doubleClick(chartBarBubbleBody());
+    let textarea = await waitFor(() => {
+      const el = document.querySelector(
+        `[data-bubble-id="${BUBBLE}"] .sidebar-bubble-textarea`,
+      ) as HTMLTextAreaElement | null;
+      expect(el).not.toBeNull();
+      return el as HTMLTextAreaElement;
+    });
+    expect(textarea.style.textAlign).toBe("center");
+    expect(textarea.value).toBe("バー吹き出し");
+    await closeBubbleTextarea(BUBBLE);
 
     await openChartBarBubbleContextMenu();
     fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "右" }));
@@ -1189,9 +1258,11 @@ describe("ChartBarBubbles chrome", () => {
     });
     doc = await readCurrentScheduleDocument(mcpBridge, invoke);
     expect(doc.bubbles?.[0]?.textAlign).toBe("right");
+    expect(Number.parseFloat(chartBarBubbleBox().style.left)).toBe(364);
+    expect(Number.parseFloat(chartBarBubbleBox().style.top)).toBe(50);
 
     fireEvent.doubleClick(chartBarBubbleBody());
-    const textarea = await waitFor(() => {
+    textarea = await waitFor(() => {
       const el = document.querySelector(
         `[data-bubble-id="${BUBBLE}"] .sidebar-bubble-textarea`,
       ) as HTMLTextAreaElement | null;
@@ -1199,7 +1270,18 @@ describe("ChartBarBubbles chrome", () => {
       return el as HTMLTextAreaElement;
     });
     expect(textarea.style.textAlign).toBe("right");
-  }, 15000);
+    expect(textarea.value).toBe("バー吹き出し");
+    await closeBubbleTextarea(BUBBLE);
+
+    await openChartBarBubbleContextMenu();
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "左" }));
+    await waitFor(() => {
+      expect(chartBarBubbleBody().style.textAlign).toBe("");
+      expect(getComputedStyle(chartBarBubbleBody()).textAlign).toBe("start");
+    });
+    doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles?.[0]?.textAlign).toBeUndefined();
+  }, 20000);
 
   it("chartBarChrome_collapsedPlusStaysPlusWhenTextAlignRight", async () => {
     const parsed = parseScheduleText(scheduleJsonFilteredBarBubble());
@@ -1223,7 +1305,9 @@ describe("ChartBarBubbles chrome", () => {
       return el;
     });
     expect(marker.textContent).toBe("+");
-    expect(marker.style.textAlign).not.toBe("right");
+    expect(marker.style.textAlign).toBe("");
+    expect(getComputedStyle(marker).textAlign).toBe("center");
+    expect(marker.style.justifyContent).toBe("center");
     expect(marker.querySelector(".sidebar-bubble-body")).toBeNull();
   }, 15000);
 
@@ -1294,7 +1378,24 @@ describe("ChartBarBubbles chrome", () => {
     await waitFor(() => {
       expect(chartBarBubbleBody().style.textAlign).toBe("center");
     });
-    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    let doc = await readCurrentScheduleDocument(mcpBridge, invoke);
     expect(doc.bubbles?.[0]?.textAlign).toBe("center");
-  }, 15000);
+
+    await runMcpTool(mcpBridge, MCP_TOOL_EDIT_PLAN, {
+      ops: [{ type: "updateBubble", bubbleId: BUBBLE, textAlign: "left" }],
+    });
+    await waitFor(() => {
+      expect(chartBarBubbleBody().style.textAlign).toBe("");
+    });
+    doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles?.[0]?.textAlign).toBeUndefined();
+
+    const beforeJustify = await readCurrentScheduleDocument(mcpBridge, invoke);
+    await runMcpTool(mcpBridge, MCP_TOOL_EDIT_PLAN, {
+      ops: [{ type: "updateBubble", bubbleId: BUBBLE, textAlign: "justify" }],
+    });
+    await waitFor(() => expect(lastMcpReplyBody()?.isError).toBe(true));
+    const afterJustify = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(afterJustify).toEqual(beforeJustify);
+  }, 20000);
 });

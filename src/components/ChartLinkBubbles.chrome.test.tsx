@@ -1459,6 +1459,30 @@ describe("ChartLinkBubbles chrome", () => {
     return body;
   }
 
+  function predecessorBubbleBox(): HTMLElement {
+    const bubble = document.querySelector(
+      `[data-bubble-id="${PRED_BUBBLE}"][data-chart-link-bubble]`,
+    ) as HTMLElement | null;
+    if (bubble == null) throw new Error("predecessor bubble box missing");
+    return bubble;
+  }
+
+  async function closeLinkBubbleTextarea(bubbleId: string) {
+    const textarea = document.querySelector(
+      `[data-bubble-id="${bubbleId}"] .sidebar-bubble-textarea`,
+    ) as HTMLTextAreaElement | null;
+    if (textarea != null) {
+      fireEvent.keyDown(textarea, { key: "Escape" });
+      await waitFor(() =>
+        expect(
+          document.querySelector(
+            `[data-bubble-id="${bubbleId}"] .sidebar-bubble-textarea`,
+          ),
+        ).toBeNull(),
+      );
+    }
+  }
+
   it("chartPredecessorChrome_menuCenterAndRightAlignBodyAndTextarea", async () => {
     const path = "/tmp/chart-link-bubbles/pred-menu-text-align.json";
     await mountApp(
@@ -1469,17 +1493,81 @@ describe("ChartLinkBubbles chrome", () => {
     await dismissFirstRunIfPresent();
     await expandSidebarUntilTask("実装");
     await ensureAppChartLinkBubblesVisible();
+    expect(appChartLinkBubbleElements()).toHaveLength(1);
+    expect(getComputedStyle(predecessorBubbleBody()).textAlign).toBe("start");
+    expect(predecessorBubbleBody().style.textAlign).toBe("");
+    let doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(
+      doc.bubbles?.find((item) => item.id === PRED_BUBBLE)?.textAlign,
+    ).toBeUndefined();
+
+    await openPredecessorBubbleContextMenu();
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "左" }));
+    expect(screen.queryByRole("button", { name: "未保存" })).toBeNull();
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(
+      doc.bubbles?.find((item) => item.id === PRED_BUBBLE)?.textAlign,
+    ).toBeUndefined();
+
+    expect(Number.parseFloat(predecessorBubbleBox().style.left)).toBe(202);
+    expect(Number.parseFloat(predecessorBubbleBox().style.top)).toBe(64);
+
     await openPredecessorBubbleContextMenu();
     fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "中央" }));
     await waitFor(() => {
       expect(predecessorBubbleBody().style.textAlign).toBe("center");
     });
+    expect(Number.parseFloat(predecessorBubbleBox().style.left)).toBe(202);
+    expect(Number.parseFloat(predecessorBubbleBox().style.top)).toBe(64);
+
+    fireEvent.doubleClick(predecessorBubbleBody());
+    let textarea = await waitFor(() => {
+      const el = document.querySelector(
+        `[data-bubble-id="${PRED_BUBBLE}"] .sidebar-bubble-textarea`,
+      ) as HTMLTextAreaElement | null;
+      expect(el).not.toBeNull();
+      return el as HTMLTextAreaElement;
+    });
+    expect(textarea.style.textAlign).toBe("center");
+    expect(textarea.value).toBe("前後線吹き出し");
+    await closeLinkBubbleTextarea(PRED_BUBBLE);
+
     await openPredecessorBubbleContextMenu();
     fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "右" }));
     await waitFor(() => {
       expect(predecessorBubbleBody().style.textAlign).toBe("right");
     });
-  }, 15000);
+    expect(Number.parseFloat(predecessorBubbleBox().style.left)).toBe(202);
+    expect(Number.parseFloat(predecessorBubbleBox().style.top)).toBe(64);
+    doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles?.find((item) => item.id === PRED_BUBBLE)?.textAlign).toBe(
+      "right",
+    );
+
+    fireEvent.doubleClick(predecessorBubbleBody());
+    textarea = await waitFor(() => {
+      const el = document.querySelector(
+        `[data-bubble-id="${PRED_BUBBLE}"] .sidebar-bubble-textarea`,
+      ) as HTMLTextAreaElement | null;
+      expect(el).not.toBeNull();
+      return el as HTMLTextAreaElement;
+    });
+    expect(textarea.style.textAlign).toBe("right");
+    expect(textarea.value).toBe("前後線吹き出し");
+    await closeLinkBubbleTextarea(PRED_BUBBLE);
+
+    await openPredecessorBubbleContextMenu();
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "左" }));
+    await waitFor(() => {
+      expect(predecessorBubbleBody().style.textAlign).toBe("");
+      expect(getComputedStyle(predecessorBubbleBody()).textAlign).toBe("start");
+    });
+    doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(
+      doc.bubbles?.find((item) => item.id === PRED_BUBBLE)?.textAlign,
+    ).toBeUndefined();
+  }, 20000);
 
   it("chartPredecessorChrome_collapsedPlusStaysPlusWhenTextAlignRight", async () => {
     const parsed = parseScheduleText(scheduleJsonFilteredPredecessorBubble());
@@ -1505,7 +1593,10 @@ describe("ChartLinkBubbles chrome", () => {
       return el;
     });
     expect(marker.textContent).toBe("+");
-    expect(marker.style.textAlign).not.toBe("right");
+    expect(marker.style.textAlign).toBe("");
+    expect(getComputedStyle(marker).textAlign).toBe("center");
+    expect(marker.style.justifyContent).toBe("center");
+    expect(marker.querySelector(".sidebar-bubble-body")).toBeNull();
   }, 15000);
 
   async function openConnectionBubbleContextMenu() {
@@ -1525,6 +1616,14 @@ describe("ChartLinkBubbles chrome", () => {
     return body;
   }
 
+  function connectionBubbleBox(): HTMLElement {
+    const bubble = document.querySelector(
+      `[data-bubble-id="${CONN_BUBBLE}"][data-chart-link-bubble]`,
+    ) as HTMLElement | null;
+    if (bubble == null) throw new Error("connection bubble box missing");
+    return bubble;
+  }
+
   it("chartConnectionChrome_menuCenterAndRightAlignBodyAndTextarea", async () => {
     const path = "/tmp/chart-link-bubbles/conn-menu-text-align.json";
     await mountApp(
@@ -1535,17 +1634,81 @@ describe("ChartLinkBubbles chrome", () => {
     await dismissFirstRunIfPresent();
     await expandSidebarUntilTask("設計");
     await ensureAppChartLinkBubblesVisible();
+    expect(appChartLinkBubbleElements()).toHaveLength(1);
+    expect(getComputedStyle(connectionBubbleBody()).textAlign).toBe("start");
+    expect(connectionBubbleBody().style.textAlign).toBe("");
+    let doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(
+      doc.bubbles?.find((item) => item.id === CONN_BUBBLE)?.textAlign,
+    ).toBeUndefined();
+
+    await openConnectionBubbleContextMenu();
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "左" }));
+    expect(screen.queryByRole("button", { name: "未保存" })).toBeNull();
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(
+      doc.bubbles?.find((item) => item.id === CONN_BUBBLE)?.textAlign,
+    ).toBeUndefined();
+
+    expect(Number.parseFloat(connectionBubbleBox().style.left)).toBe(199);
+    expect(Number.parseFloat(connectionBubbleBox().style.top)).toBe(71);
+
     await openConnectionBubbleContextMenu();
     fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "中央" }));
     await waitFor(() => {
       expect(connectionBubbleBody().style.textAlign).toBe("center");
     });
+    expect(Number.parseFloat(connectionBubbleBox().style.left)).toBe(199);
+    expect(Number.parseFloat(connectionBubbleBox().style.top)).toBe(71);
+
+    fireEvent.doubleClick(connectionBubbleBody());
+    let textarea = await waitFor(() => {
+      const el = document.querySelector(
+        `[data-bubble-id="${CONN_BUBBLE}"] .sidebar-bubble-textarea`,
+      ) as HTMLTextAreaElement | null;
+      expect(el).not.toBeNull();
+      return el as HTMLTextAreaElement;
+    });
+    expect(textarea.style.textAlign).toBe("center");
+    expect(textarea.value).toBe("繋がり吹き出し");
+    await closeLinkBubbleTextarea(CONN_BUBBLE);
+
     await openConnectionBubbleContextMenu();
     fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "右" }));
     await waitFor(() => {
       expect(connectionBubbleBody().style.textAlign).toBe("right");
     });
-  }, 15000);
+    expect(Number.parseFloat(connectionBubbleBox().style.left)).toBe(199);
+    expect(Number.parseFloat(connectionBubbleBox().style.top)).toBe(71);
+    doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles?.find((item) => item.id === CONN_BUBBLE)?.textAlign).toBe(
+      "right",
+    );
+
+    fireEvent.doubleClick(connectionBubbleBody());
+    textarea = await waitFor(() => {
+      const el = document.querySelector(
+        `[data-bubble-id="${CONN_BUBBLE}"] .sidebar-bubble-textarea`,
+      ) as HTMLTextAreaElement | null;
+      expect(el).not.toBeNull();
+      return el as HTMLTextAreaElement;
+    });
+    expect(textarea.style.textAlign).toBe("right");
+    expect(textarea.value).toBe("繋がり吹き出し");
+    await closeLinkBubbleTextarea(CONN_BUBBLE);
+
+    await openConnectionBubbleContextMenu();
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "左" }));
+    await waitFor(() => {
+      expect(connectionBubbleBody().style.textAlign).toBe("");
+      expect(getComputedStyle(connectionBubbleBody()).textAlign).toBe("start");
+    });
+    doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(
+      doc.bubbles?.find((item) => item.id === CONN_BUBBLE)?.textAlign,
+    ).toBeUndefined();
+  }, 20000);
 
   it("chartConnectionChrome_collapsedPlusStaysPlusWhenTextAlignRight", async () => {
     const parsed = parseScheduleText(scheduleJsonFilteredConnectionBubble());
@@ -1571,6 +1734,9 @@ describe("ChartLinkBubbles chrome", () => {
       return el;
     });
     expect(marker.textContent).toBe("+");
-    expect(marker.style.textAlign).not.toBe("right");
+    expect(marker.style.textAlign).toBe("");
+    expect(getComputedStyle(marker).textAlign).toBe("center");
+    expect(marker.style.justifyContent).toBe("center");
+    expect(marker.querySelector(".sidebar-bubble-body")).toBeNull();
   }, 15000);
 });

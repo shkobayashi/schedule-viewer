@@ -22,6 +22,7 @@ import {
 } from "../model/bubbleLayout";
 import {
   speechBubbleChromeStyle,
+  speechBubbleCollapsedMarkerLayoutStyle,
   speechBubbleTextAlignStyle,
   speechBubbleTextTypography,
 } from "../model/bubbles";
@@ -277,6 +278,7 @@ function renderBubbleShell(params: {
           top: displayBox.top,
           width: displayBox.width,
           height: displayBox.height,
+          ...speechBubbleCollapsedMarkerLayoutStyle,
           ...chrome,
         }}
         aria-expanded={false}

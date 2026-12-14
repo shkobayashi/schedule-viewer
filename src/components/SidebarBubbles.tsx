@@ -40,6 +40,7 @@ import {
 import {
   bubbleRetargetWouldCycle,
   speechBubbleChromeStyle,
+  speechBubbleCollapsedMarkerLayoutStyle,
   speechBubbleTextAlignStyle,
   speechBubbleTextTypography,
 } from "../model/bubbles";
@@ -1016,6 +1017,7 @@ export function SidebarBubbles({
                 top: displayBox.top,
                 width: displayBox.width,
                 height: displayBox.height,
+                ...speechBubbleCollapsedMarkerLayoutStyle,
                 ...speechBubbleChromeStyle(bubble),
               }}
               aria-expanded={false}

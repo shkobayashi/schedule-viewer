@@ -654,38 +654,44 @@ describe("schedule export documents", () => {
     expect(html).not.toContain("font-size:32px");
   });
 
-  function bubbleOverlayStyleSnippet(html: string): string {
-    const match = html.match(
-      /class="export-bubble" style="([^"]+)"/,
-    );
-    if (match == null) throw new Error("export bubble div missing");
-    return match[1]!.replace(/text-align:[^;]+;?/g, "");
-  }
-
-  function firstBubbleTextX(svg: string): string {
-    const match = svg.match(
-      /<text x="([^"]+)" y="[^"]+" fill="[^"]+" font-size="/,
-    );
-    if (match == null) throw new Error("bubble text missing");
-    return match[1]!;
-  }
-
   it("buildScheduleHtml_textAlignDoesNotChangeBubbleHtml", () => {
     const left = exportBubble();
     const right: SpeechBubble = { ...exportBubble(), textAlign: "right" };
     const htmlLeft = buildScheduleHtml({ ...input(), bubbles: [left] });
     const htmlRight = buildScheduleHtml({ ...input(), bubbles: [right] });
-    expect(bubbleOverlayStyleSnippet(htmlLeft)).toBe(
-      bubbleOverlayStyleSnippet(htmlRight),
-    );
+    expect(htmlLeft).toBe(htmlRight);
+    expect(htmlLeft).not.toContain("text-align");
+    expect(htmlRight).not.toContain("text-align");
   });
 
   it("buildScheduleSvg_textAlignDoesNotChangeBubbleTextX", () => {
     const left = exportBubble();
+    const right: SpeechBubble = { ...exportBubble(), textAlign: "right" };
     const center: SpeechBubble = { ...exportBubble(), textAlign: "center" };
     const svgLeft = buildScheduleSvg({ ...input(), bubbles: [left] });
+    const svgRight = buildScheduleSvg({ ...input(), bubbles: [right] });
     const svgCenter = buildScheduleSvg({ ...input(), bubbles: [center] });
-    expect(firstBubbleTextX(svgLeft)).toBe(firstBubbleTextX(svgCenter));
+    expect(svgLeft).toBe(svgRight);
+    expect(svgLeft).toBe(svgCenter);
+
+    const bubble = exportBubble();
+    const collapsedAlignRight: SpeechBubble = {
+      ...bubble,
+      textAlign: "right",
+    };
+    const svgCollapsedLeft = buildScheduleSvg({
+      ...input(),
+      bubbles: [bubble],
+      collapsedBubbleIds: new Set([bubble.id]),
+    });
+    const svgCollapsedRight = buildScheduleSvg({
+      ...input(),
+      bubbles: [collapsedAlignRight],
+      collapsedBubbleIds: new Set([collapsedAlignRight.id]),
+    });
+    expect(svgCollapsedLeft).toBe(svgCollapsedRight);
+    expect(svgCollapsedLeft).toContain('text-anchor="middle"');
+    expect(svgCollapsedLeft).toMatch(/>\+<\/text>/);
   });
 
   it("buildScheduleHtml_bubbleLeaderStartsAtAttachRatio", () => {

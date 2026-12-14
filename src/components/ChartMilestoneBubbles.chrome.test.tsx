@@ -692,6 +692,30 @@ describe("ChartMilestoneBubbles chrome", () => {
     return body;
   }
 
+  function milestoneBubbleBox(): HTMLElement {
+    const bubble = document.querySelector(
+      `[data-bubble-id="${BUBBLE}"][data-chart-milestone-bubble]`,
+    ) as HTMLElement | null;
+    if (bubble == null) throw new Error("milestone bubble box missing");
+    return bubble;
+  }
+
+  async function closeMilestoneBubbleTextarea() {
+    const textarea = document.querySelector(
+      `[data-bubble-id="${BUBBLE}"] .sidebar-bubble-textarea`,
+    ) as HTMLTextAreaElement | null;
+    if (textarea != null) {
+      fireEvent.keyDown(textarea, { key: "Escape" });
+      await waitFor(() =>
+        expect(
+          document.querySelector(
+            `[data-bubble-id="${BUBBLE}"] .sidebar-bubble-textarea`,
+          ),
+        ).toBeNull(),
+      );
+    }
+  }
+
   it("chartMilestoneChrome_menuCenterAndRightAlignBodyAndTextarea", async () => {
     const path = "/tmp/chart-ms-bubbles/menu-text-align.json";
     await mountApp({ path, contents: scheduleJsonMilestoneBubble() }, invoke);
@@ -699,18 +723,72 @@ describe("ChartMilestoneBubbles chrome", () => {
     await dismissFirstRunIfPresent();
     await expandSidebarUntilTask("設計");
     await ensureAppChartMilestoneBubblesVisible();
+    expect(appMilestoneBubbleElements()).toHaveLength(1);
+    expect(getComputedStyle(milestoneBubbleBody()).textAlign).toBe("start");
+    expect(milestoneBubbleBody().style.textAlign).toBe("");
+    let doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles?.[0]?.textAlign).toBeUndefined();
+
+    const box = milestoneBubbleBox();
+    const mountTop = Number.parseFloat(box.style.top);
+    expect(Number.isInteger(mountTop)).toBe(true);
+
+    await openMilestoneBubbleContextMenu();
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "左" }));
+    expect(screen.queryByRole("button", { name: "未保存" })).toBeNull();
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles?.[0]?.textAlign).toBeUndefined();
+
     await openMilestoneBubbleContextMenu();
     fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "中央" }));
     await waitFor(() => {
       expect(milestoneBubbleBody().style.textAlign).toBe("center");
     });
+    expect(Number.parseFloat(milestoneBubbleBox().style.top)).toBe(mountTop);
+
+    fireEvent.doubleClick(milestoneBubbleBody());
+    let textarea = await waitFor(() => {
+      const el = document.querySelector(
+        `[data-bubble-id="${BUBBLE}"] .sidebar-bubble-textarea`,
+      ) as HTMLTextAreaElement | null;
+      expect(el).not.toBeNull();
+      return el as HTMLTextAreaElement;
+    });
+    expect(textarea.style.textAlign).toBe("center");
+    expect(textarea.value).toBe("マイルストン吹き出し");
+    await closeMilestoneBubbleTextarea();
+
     await openMilestoneBubbleContextMenu();
     fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "右" }));
     await waitFor(() => {
       expect(milestoneBubbleBody().style.textAlign).toBe("right");
     });
+    expect(Number.parseFloat(milestoneBubbleBox().style.top)).toBe(mountTop);
+    doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles?.[0]?.textAlign).toBe("right");
+
     fireEvent.doubleClick(milestoneBubbleBody());
-  }, 15000);
+    textarea = await waitFor(() => {
+      const el = document.querySelector(
+        `[data-bubble-id="${BUBBLE}"] .sidebar-bubble-textarea`,
+      ) as HTMLTextAreaElement | null;
+      expect(el).not.toBeNull();
+      return el as HTMLTextAreaElement;
+    });
+    expect(textarea.style.textAlign).toBe("right");
+    expect(textarea.value).toBe("マイルストン吹き出し");
+    await closeMilestoneBubbleTextarea();
+
+    await openMilestoneBubbleContextMenu();
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "左" }));
+    await waitFor(() => {
+      expect(milestoneBubbleBody().style.textAlign).toBe("");
+      expect(getComputedStyle(milestoneBubbleBody()).textAlign).toBe("start");
+    });
+    doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles?.[0]?.textAlign).toBeUndefined();
+  }, 20000);
 
   it("chartMilestoneChrome_collapsedPlusStaysPlusWhenTextAlignRight", async () => {
     const parsed = parseScheduleText(scheduleJsonMilestoneBubble());
@@ -734,6 +812,9 @@ describe("ChartMilestoneBubbles chrome", () => {
       return el;
     });
     expect(marker.textContent).toBe("+");
-    expect(marker.style.textAlign).not.toBe("right");
+    expect(marker.style.textAlign).toBe("");
+    expect(getComputedStyle(marker).textAlign).toBe("center");
+    expect(marker.style.justifyContent).toBe("center");
+    expect(marker.querySelector(".sidebar-bubble-body")).toBeNull();
   }, 15000);
 });

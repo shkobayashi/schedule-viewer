@@ -78,6 +78,13 @@ export function speechBubbleTextAlignStyle(
   return {};
 }
 
+/** 畳んだ「+」印。太字・サイズ・寄せは効かせず、中央に「+」だけ置く。 */
+export const speechBubbleCollapsedMarkerLayoutStyle = {
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+} as const;
+
 export function speechBubbleFontSizePx(bubble: SpeechBubble): number {
   if (bubble.fontSize === "sm") return SPEECH_BUBBLE_FONT_SIZE_SM_PX;
   if (bubble.fontSize === "lg") return SPEECH_BUBBLE_FONT_SIZE_LG_PX;

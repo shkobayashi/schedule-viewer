@@ -1169,15 +1169,6 @@ describe("exportExcel", () => {
   it("buildExcelExportPayload_textAlignDoesNotChangeBubbleShape", () => {
     const left = excelBubble();
     const right: SpeechBubble = { ...excelBubble(), textAlign: "right" };
-    const geom = (
-      payload: ReturnType<typeof buildExcelExportPayload>,
-    ) =>
-      payload.speechBubbleShapes.map((shape) => ({
-        xOffsetPx: shape.xOffsetPx,
-        yOffsetPx: shape.yOffsetPx,
-        widthPx: shape.widthPx,
-        heightPx: shape.heightPx,
-      }));
     const payloadLeft = buildExcelExportPayload({
       ...baseInput(),
       bubbles: [left],
@@ -1186,7 +1177,7 @@ describe("exportExcel", () => {
       ...baseInput(),
       bubbles: [right],
     });
-    expect(geom(payloadLeft)).toEqual(geom(payloadRight));
+    expect(payloadLeft.speechBubbleShapes).toEqual(payloadRight.speechBubbleShapes);
   });
 
   it("buildExcelExportPayload_exportsBubbleWithNegativeDy", () => {
