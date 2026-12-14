@@ -838,6 +838,11 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `add then Enter commits; Shift+Enter keeps edit mode open` | EDIT-24 |
 | 同上 | `Escape restores edit text; composing Enter does not commit` | EDIT-24 |
 | 同上 | `hover alone does not edit; Delete while editing does not delete bubble` | EDIT-24 |
+| 同上 | `sidebarBubbleMenu_defaultAlignStaysStartAndOmitsKey` | EDIT-24 |
+| 同上 | `sidebarBubbleMenu_centerAndRightAlignBodyAndTextarea` | EDIT-24 |
+| 同上 | `sidebarBubbleMenu_undoRedoAndUnsavedMark` | EDIT-24 |
+| 同上 | `sidebarBubbleMenu_saveReopenKeepsCenter` | EDIT-24, FILE-04 |
+| 同上 | `sidebarBubbleMenu_collapsedMarkerStaysPlus` | EDIT-24 |
 | 同上 | `does not auto-select or open text editor after MCP addBubble` | MCP-01 |
 | 同上 | `reselects bubble after undo when replace_schedule added it with row order change` | MCP-01 |
 | 同上 | `reselects bubble after undo when two MCP addBubble ops ran at once` | MCP-01 |
@@ -1288,6 +1293,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartBarRetarget_dropOnRowEastMidpointCommitsRow` | EDIT-24, EDIT-10, VIEW-16 |
 | 同上 | `chartBarChrome_deleteTaskRemovesBubbleUndoRestores` | EDIT-24, EDIT-10 |
 | 同上 | `chartBarChrome_minusCollapsesClearsExplanation`（`.chart-bar-bubbles-overlay` の「吹き出しを畳む」1件・文字−。押下後0件・「吹き出しを展開」1件。`bubbles` 1件・本文「バー吹き出し」・取り消し無効。説明帯は押下前あり押下後なし） | EDIT-24, VIEW-16 |
+| 同上 | `barBubbleMenu_centerAndRightAlignBodyAndTextarea` | EDIT-24 |
+| 同上 | `barBubbleMenu_collapsedMarkerStaysPlus` | EDIT-24 |
+| 同上 | `barBubbleMenu_alignSurvivesExplanationUntilCommit` | EDIT-24, VIEW-16 |
 | `exportHtml.test.ts` | `buildScheduleHtml_chartBarIncludesVisibleChild` | EDIT-24, EXPORT-01 |
 | 同上 | `buildScheduleHtml_chartBarOmitsHiddenChildAndHandle` | EDIT-24, EXPORT-01 |
 | `exportExcel.test.ts` | `buildExcelExportPayload_chartBarOmitsHiddenChild` | EDIT-24, EXPORT-01 |
@@ -1305,6 +1313,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartMilestoneChrome_showsRetargetHandleWhenSelected` | EDIT-24 |
 | 同上 | `chartMilestoneRetarget_rowCandidateAddsBodyOffset` | EDIT-24, VIEW-16 |
 | 同上 | `chartMilestoneChrome_minusCollapsesClearsExplanation`（`.chart-milestone-bubbles-overlay` の「吹き出しを畳む」1件・文字−。押下後0件・「吹き出しを展開」1件。`bubbles` 1件・本文「マイルストン吹き出し」・取り消し無効。説明帯は押下前あり押下後なし） | EDIT-24, VIEW-16 |
+| 同上 | `milestoneBubbleMenu_centerAndRightAlignBodyAndTextarea` | EDIT-24 |
+| 同上 | `milestoneBubbleMenu_collapsedMarkerStaysPlus` | EDIT-24 |
 | `exportHtml.test.ts` | `buildScheduleHtml_chartMilestoneIncludesVisibleChild` | EDIT-24, EXPORT-01 |
 | 同上 | `buildScheduleHtml_chartMilestoneOmitsHiddenChildAndHandle` | EDIT-24, EXPORT-01 |
 | `exportExcel.test.ts` | `buildExcelExportPayload_chartMilestoneOmitsHiddenChild` | EDIT-24, EXPORT-01 |
@@ -1334,6 +1344,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartPredecessorRetarget_dropOnRowEastMidpointCommitsRow` | EDIT-24 |
 | 同上 | `chartConnectionRetarget_dropOnRowEastMidpointCommitsRow` | EDIT-24 |
 | 同上 | `chartPredecessorChrome_editPlanClearPredecessorsRemovesBubbleUndoRestores` | EDIT-24, EDIT-10, MCP-01 |
+| 同上 | `connectionBubbleMenu_centerAndRightAlignBodyAndTextarea` | EDIT-24 |
+| 同上 | `connectionBubbleMenu_collapsedMarkerStaysPlus` | EDIT-24 |
 | `chartBubbleRetarget.test.ts` | `chartConnectionChrome_retargetDrag_showsTwentyTwoCandidatesAtLiteralPixels`（候補22件。棒12・線10） | EDIT-24 |
 | `dependencies.test.ts` | `returns polyline midpoint at ratio half` | EDIT-24 |
 | `exportHtml.test.ts` | `buildScheduleHtml_chartPredecessorIncludesVisibleChild` | EDIT-24, EXPORT-01 |

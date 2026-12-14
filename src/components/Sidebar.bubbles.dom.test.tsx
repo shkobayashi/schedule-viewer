@@ -1973,4 +1973,80 @@ describe("Sidebar bubble retarget handle", () => {
     expect(Number.parseFloat(shell.style.left)).toBe(leftBefore);
     expect(Number.parseFloat(shell.style.top)).toBe(topBefore);
   }, 15000);
+
+  it("sidebarBubbleMenu_saveReopenKeepsCenter", async () => {
+    const path = "/tmp/sidebar-bubbles/text-align-save-reopen.json";
+    const { flow } = await mountApp(
+      { path, contents: scheduleJsonOneTaskWithRowBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady();
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    const bubble = await waitFor(() => bubbleByText("設計吹き出し"));
+    const shell = bubble.closest("[data-bubble-id]") as HTMLElement;
+    fireEvent.contextMenu(shell);
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "中央" }));
+    await waitFor(() => {
+      const body = document.querySelector(".sidebar-bubble-body") as HTMLElement;
+      expect(getComputedStyle(body).textAlign).toBe("center");
+    });
+    pressKey(window, { key: "s", ctrlKey: true });
+    await waitFor(() => {
+      expect(screen.queryByText("未保存")).not.toBeInTheDocument();
+    });
+    const saved = flow.getDisk(path);
+    expect(saved).toBeDefined();
+    expect(saved).toContain('"textAlign": "center"');
+    cleanup();
+    mcpScreenRequestHandler.current = null;
+    mcpListenDeferred.length = 0;
+    invoke.mockReset();
+    await mountApp({ path, contents: saved! }, invoke);
+    await waitForMcpScreenBridgeReady();
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await waitFor(() => bubbleByText("設計吹き出し"));
+    const body = document.querySelector(".sidebar-bubble-body") as HTMLElement;
+    expect(getComputedStyle(body).textAlign).toBe("center");
+    const doc = await readCurrentScheduleDocument();
+    expect(doc.bubbles?.[0]?.textAlign).toBe("center");
+  }, 15000);
+
+  it("sidebarBubbleMenu_collapsedMarkerStaysPlus", async () => {
+    const path = "/tmp/sidebar-bubbles/text-align-collapsed-sidebar.json";
+    await mountApp(
+      { path, contents: scheduleJsonOneTaskWithRowBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady();
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    const bubble = await waitFor(() => bubbleByText("設計吹き出し"));
+    fireEvent.contextMenu(bubble.closest("[data-bubble-id]") as HTMLElement);
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "中央" }));
+    await waitFor(() => {
+      const body = document.querySelector(".sidebar-bubble-body") as HTMLElement;
+      expect(getComputedStyle(body).textAlign).toBe("center");
+    });
+    fireEvent.click(bubble);
+    fireEvent.click(
+      within(bubble).getByRole("button", { name: "吹き出しを畳む" }),
+    );
+    await waitFor(() =>
+      expect(document.querySelector(".sidebar-bubble-body")).toBeNull(),
+    );
+    const marker = await waitFor(() => {
+      const el = document.querySelector(".sidebar-bubble-collapsed-marker");
+      if (!el) throw new Error("collapsed marker missing");
+      return el as HTMLElement;
+    });
+    expect(marker.textContent).toBe("+");
+    expect(marker.style.textAlign).toBe("");
+    fireEvent.click(marker);
+    await waitFor(() => {
+      const body = document.querySelector(".sidebar-bubble-body") as HTMLElement;
+      expect(getComputedStyle(body).textAlign).toBe("center");
+    });
+  }, 15000);
 });

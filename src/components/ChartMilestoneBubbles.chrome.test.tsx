@@ -689,7 +689,6 @@ describe("ChartMilestoneBubbles chrome", () => {
     const bubble = document.querySelector(
       `[data-bubble-id="${BUBBLE}"]`,
     ) as HTMLElement;
-    const milestoneTop = Number.parseFloat(bubble.style.top);
     const body = bubble.querySelector(".sidebar-bubble-body") as HTMLElement;
     expect(body.textContent).toBe("マイルストン吹き出し");
     fireEvent.contextMenu(bubble);
