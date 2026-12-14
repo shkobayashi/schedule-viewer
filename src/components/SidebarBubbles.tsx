@@ -10,9 +10,9 @@ import {
   type MutableRefObject,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { ChartBubbleRetargetChrome } from "./ChartBubbleRetargetChrome";
 import { SpeechBubbleBox } from "./SpeechBubbleBox";
 import { SpeechBubbleTails } from "./SpeechBubbleTails";
-import { EXPLANATION_OVERLAY_CAPTURE_ATTR } from "../model/captureMainForMcp";
 import {
   chartRetargetCommitFromCandidate,
   resolveSidebarRetargetSnapHighlight,
@@ -24,8 +24,6 @@ import {
   bubbleAttachPointInViewport,
   bubbleAttachPointOnBox,
   bubbleRetargetCandidatesNearExpandedBubbles,
-  bubbleRetargetHitSize,
-  bubbleRetargetTailHitStrokeWidth,
   bubbleRowViewportPlacement,
   BUBBLE_RETARGET_ROW_ATTACH,
   layoutVisibleSidebarBubblePaints,
@@ -54,8 +52,6 @@ import type {
 
 const BUBBLE_MIN_WIDTH = 72;
 const BUBBLE_MOVE_THRESHOLD_PX = 3;
-const BUBBLE_RETARGET_HANDLE_SIZE_BASE = 10;
-const BUBBLE_RETARGET_CANDIDATE_SIZE_BASE = 8;
 const EMPTY_BUBBLES: readonly SpeechBubble[] = [];
 
 type SidebarBubblesProps = {
@@ -962,8 +958,6 @@ export function SidebarBubbles({
       : null;
   const selectedCollapsed =
     selectedBubbleId != null && collapsedBubbleIds.has(selectedBubbleId);
-  const retargetHandleSize = BUBBLE_RETARGET_HANDLE_SIZE_BASE * uiScale;
-  const retargetCandidateSize = BUBBLE_RETARGET_CANDIDATE_SIZE_BASE * uiScale;
   const showRetargetHandle =
     canEditDocument &&
     !linkMode &&
@@ -1099,150 +1093,41 @@ export function SidebarBubbles({
           </SpeechBubbleBox>
         );
       })}
-      {retargetActive
-        ? rowRetargetCandidates.map((candidate) => (
-            <div
-              key={`retarget-candidate-${candidate.rowId}`}
-              data-retarget-row-id={candidate.rowId}
-              className={`sidebar-bubble-retarget-candidate${
-                retargetHighlight != null &&
-                "rowId" in retargetHighlight &&
-                retargetHighlight.rowId === candidate.rowId
-                  ? " active"
-                  : ""
-              }`}
-              {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
-              style={{
-                left: candidate.x - retargetCandidateSize / 2,
-                top: candidate.y - retargetCandidateSize / 2,
-                width: retargetCandidateSize,
-                height: retargetCandidateSize,
-              }}
-            />
-          ))
-        : null}
-      {retargetActive
-        ? retargetBubbleCandidates.map((candidate) =>
-            "bubbleId" in candidate ? (
-              <div
-                key={`retarget-bubble-${candidate.bubbleId}-${candidate.side}`}
-                data-retarget-bubble-id={candidate.bubbleId}
-                data-retarget-side={candidate.side}
-                className={`sidebar-bubble-retarget-candidate${
-                  retargetHighlight != null &&
-                  "bubbleId" in retargetHighlight &&
-                  retargetHighlight.bubbleId === candidate.bubbleId &&
-                  retargetHighlight.side === candidate.side
-                    ? " active"
-                    : ""
-                }`}
-                {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
-                style={{
-                  left: candidate.x - retargetCandidateSize / 2,
-                  top: candidate.y - retargetCandidateSize / 2,
-                  width: retargetCandidateSize,
-                  height: retargetCandidateSize,
-                }}
-              />
-            ) : null,
-          )
-        : null}
-      {showRetargetHandle && selectedLayout != null ? (
-        <>
-          <svg className="sidebar-bubble-retarget-interaction" aria-hidden>
-            {!selectedCollapsed ? (
-              <line
-                className="sidebar-bubble-tail-hit"
-                x1={selectedLayout.anchorPoint.x}
-                y1={selectedLayout.anchorPoint.y}
-                x2={selectedLayout.tailEnd.x}
-                y2={selectedLayout.tailEnd.y}
-                strokeWidth={bubbleRetargetTailHitStrokeWidth(uiScale)}
-                vectorEffect="non-scaling-stroke"
-                {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
-                onPointerDown={(event) =>
-                  beginRetarget(
-                    selectedLayout.bubble,
-                    selectedLayout,
-                    selectedCollapsed,
-                    event,
-                  )
-                }
-              />
-            ) : null}
-            {retargetActive &&
-            retargetPreviewEnd != null &&
-            !selectedCollapsed ? (
-              <line
-                className="sidebar-bubble-tail-preview"
-                x1={retargetPreviewEnd.x}
-                y1={retargetPreviewEnd.y}
-                x2={selectedLayout.tailEnd.x}
-                y2={selectedLayout.tailEnd.y}
-                {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
-              />
-            ) : null}
-          </svg>
-          <div
-            className="sidebar-bubble-retarget-hit"
-            {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
-            style={{
-              left:
-                selectedLayout.anchorPoint.x -
-                bubbleRetargetHitSize(uiScale) / 2,
-              top:
-                selectedLayout.anchorPoint.y -
-                bubbleRetargetHitSize(uiScale) / 2,
-              width: bubbleRetargetHitSize(uiScale),
-              height: bubbleRetargetHitSize(uiScale),
-            }}
-            onPointerDown={(event) =>
-              beginRetarget(
-                selectedLayout.bubble,
-                selectedLayout,
-                selectedCollapsed,
-                event,
-              )
-            }
-          />
-          <div
-            className="sidebar-bubble-retarget-handle"
-            {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
-            style={{
-              left:
-                selectedLayout.anchorPoint.x - retargetHandleSize / 2,
-              top:
-                selectedLayout.anchorPoint.y - retargetHandleSize / 2,
-              width: retargetHandleSize,
-              height: retargetHandleSize,
-            }}
-            onPointerDown={(event) =>
-              beginRetarget(
-                selectedLayout.bubble,
-                selectedLayout,
-                selectedCollapsed,
-                event,
-              )
-            }
-          />
-        </>
-      ) : null}
-      {retargetActive &&
-      selectedLayout != null &&
-      retargetPreviewEnd != null &&
-      !selectedCollapsed &&
-      !showRetargetHandle ? (
-        <svg className="sidebar-bubble-retarget-interaction" aria-hidden>
-          <line
-            className="sidebar-bubble-tail-preview"
-            x1={retargetPreviewEnd.x}
-            y1={retargetPreviewEnd.y}
-            x2={selectedLayout.tailEnd.x}
-            y2={selectedLayout.tailEnd.y}
-            {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
-          />
-        </svg>
-      ) : null}
+      <ChartBubbleRetargetChrome
+        overlayRef={overlayRef}
+        paints={paintLayouts}
+        allChartPaints={new Map()}
+        staticCandidates={[]}
+        rowRetargetCandidates={rowRetargetCandidates}
+        bubbles={list}
+        selectedBubbleId={selectedBubbleId}
+        collapsedBubbleIds={collapsedBubbleIds}
+        uiScale={uiScale}
+        canEditDocument={canEditDocument}
+        linkMode={linkMode}
+        bubblesHidden={bubblesHidden}
+        speechBubbleEditingId={editingBubbleId}
+        onCommitRetarget={onCommitBubbleRetarget}
+        sidebarControlled={{
+          showRetargetHandle,
+          retargetActive,
+          retargetHighlight,
+          retargetPreviewEnd,
+          rowCandidates: rowRetargetCandidates,
+          bubbleCandidates: retargetBubbleCandidates,
+          selectedLayout,
+          selectedCollapsed,
+          onBeginRetarget: (event) => {
+            if (selectedLayout == null) return;
+            beginRetarget(
+              selectedLayout.bubble,
+              selectedLayout,
+              selectedCollapsed,
+              event,
+            );
+          },
+        }}
+      />
     </div>
   );
 }
