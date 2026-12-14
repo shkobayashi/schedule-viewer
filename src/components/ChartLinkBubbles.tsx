@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { SpeechBubbleLayer, type SpeechBubbleKindResolver } from "./SpeechBubbleLayer";
+import type { SpeechBubbleTextEditState } from "./useSpeechBubbleTextEdit";
 import type { ChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
 import type { BubbleAttach } from "../model/types";
 import {
@@ -39,8 +40,7 @@ type ChartLinkBubblesProps = {
   chartRetargetContext?: ChartBubbleRetargetContext | null;
   canEditDocument?: boolean;
   speechBubbleEditingId?: ScheduleId | null;
-  onCommitSpeechBubbleText?: (bubbleId: ScheduleId, text: string) => void;
-  onSpeechBubbleEditingEnd?: () => void;
+  speechBubbleTextEdit?: SpeechBubbleTextEditState;
   onCommitSpeechBubbleRetarget?: (
     bubbleId: ScheduleId,
     target: SpeechBubble["target"],
@@ -69,8 +69,7 @@ export function ChartLinkBubbles({
   chartRetargetContext = null,
   canEditDocument = false,
   speechBubbleEditingId = null,
-  onCommitSpeechBubbleText,
-  onSpeechBubbleEditingEnd,
+  speechBubbleTextEdit,
   onCommitSpeechBubbleRetarget,
   onSpeechBubbleDraggingChange,
   rowRetargetCandidates = [],
@@ -131,8 +130,7 @@ export function ChartLinkBubbles({
       }
       canEditDocument={canEditDocument}
       speechBubbleEditingId={speechBubbleEditingId}
-      onCommitBubbleText={onCommitSpeechBubbleText}
-      onSpeechBubbleEditingEnd={onSpeechBubbleEditingEnd}
+      speechBubbleTextEdit={speechBubbleTextEdit}
       onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
       onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
       rowRetargetCandidates={rowRetargetCandidates}

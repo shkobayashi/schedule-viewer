@@ -550,6 +550,10 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `bubbles.test.ts` | `bubbleAttach_migratesAnchorEToRightHalf` | FILE-01, EDIT-24, MCP-01 |
 | `bubbles.test.ts` | `parseScheduleText_attachWinsOverAnchor` | FILE-01, EDIT-24, MCP-01 |
 | `bubbles.test.ts` | `bubbleAttach_cornerKeepsTheSamePoint` | EDIT-24 |
+| `bubbles.test.ts` | `validateBubbles_rejectsTextAlignLeft` | EDIT-24 |
+| `speechBubbleStyle.test.ts` | `speechBubbleStyle_undoRestoresTextAlignInOneStep` | EDIT-24 |
+| `speechBubbleStyle.test.ts` | `replaceSpeechBubble_canClearTextAlignWithNull` | EDIT-24 |
+| `bubbleScheduleDiff.test.ts` | `bubbleScheduleDiff_listsTextAlignWhenChanged` | EDIT-24, MCP-01 |
 | 同上 | `orders bubbles by visible rows then array order` | EDIT-24 |
 | 同上 | `stops at the ends when stepping selection` | EDIT-24 |
 | `bubbleScheduleDiff.test.ts` | `appendBubbleScheduleDiff` の追加・変更・削除 | FILE-07 |

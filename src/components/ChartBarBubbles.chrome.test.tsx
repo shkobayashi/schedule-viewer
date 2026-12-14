@@ -1162,24 +1162,26 @@ describe("ChartBarBubbles chrome", () => {
       `[data-bubble-id="${BUBBLE}"]`,
     ) as HTMLElement;
     expect(bubble).toBeTruthy();
+    expect(Number.parseFloat(bubble.style.left)).toBe(364);
+    expect(Number.parseFloat(bubble.style.top)).toBe(50);
     await openSpeechBubbleContextMenu(bubble);
     await chooseSpeechBubbleTextAlign("中央");
     expectComputedTextAlign(speechBubbleBody(bubble), "center");
     await openSpeechBubbleContextMenu(bubble);
     await chooseSpeechBubbleTextAlign("右");
     expectComputedTextAlign(speechBubbleBody(bubble), "right");
-    cleanup();
-    const isolated = renderChart([barBubble({ textAlign: "right" })], {
-      selected: true,
-      speechBubbleEditingId: BUBBLE,
+    expect(Number.parseFloat(bubble.style.left)).toBe(364);
+    expect(Number.parseFloat(bubble.style.top)).toBe(50);
+    pressKey(window, { key: "F2" });
+    const textarea = await waitFor(() => {
+      const el = bubble.querySelector(".sidebar-bubble-textarea");
+      if (!(el instanceof HTMLTextAreaElement)) {
+        throw new Error("textarea missing");
+      }
+      return el;
     });
-    const editBubble = isolated.querySelector(
-      `[data-bubble-id="${BUBBLE}"]`,
-    ) as HTMLElement;
-    const textarea = editBubble.querySelector(".sidebar-bubble-textarea");
-    if (!(textarea instanceof HTMLTextAreaElement)) {
-      throw new Error("textarea missing");
-    }
     expectComputedTextAlign(textarea, "right");
+    expect(Number.parseFloat(bubble.style.left)).toBe(364);
+    expect(Number.parseFloat(bubble.style.top)).toBe(50);
   }, 15000);
 });

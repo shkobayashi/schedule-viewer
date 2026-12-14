@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { SidebarBubbles } from "./SidebarBubbles";
+import { SidebarBubblesWithTextEdit } from "../test/sidebarBubblesWithTextEdit";
 import { TimelineExplanationBalloons } from "./TimelineExplanationBalloons";
 import { shouldCaptureNodeForMcp } from "../model/captureMainForMcp";
 import { buildExplanationOverlayGeometry } from "../model/explainOverlayLayout";
@@ -218,7 +218,7 @@ function renderBubbles(
   });
   return render(
     <>
-      <SidebarBubbles
+      <SidebarBubblesWithTextEdit
         bubbles={bubbles}
         rows={renderRows}
         scrollY={0}
@@ -406,7 +406,7 @@ describe("SidebarBubbles chrome", () => {
     const stickyAfterShow = { hiddenIndexes: [], draws: [], clipTop: 0 };
     rerender(
       <>
-        <SidebarBubbles
+        <SidebarBubblesWithTextEdit
           bubbles={[styledBubble]}
           rows={rows}
           scrollY={0}
@@ -470,7 +470,7 @@ describe("SidebarBubbles chrome", () => {
       scale: 1,
     });
     render(
-      <SidebarBubbles
+      <SidebarBubblesWithTextEdit
         bubbles={[styledBubble]}
         rows={rows}
         scrollY={0}

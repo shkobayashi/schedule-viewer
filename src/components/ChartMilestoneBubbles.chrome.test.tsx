@@ -30,6 +30,7 @@ import {
   expandSidebarUntilTask,
   installMatchMedia,
   mountApp,
+  pressKey,
 } from "../test/appDomMount";
 import {
   CHART_MS_BUBBLE,
@@ -692,24 +693,23 @@ describe("ChartMilestoneBubbles chrome", () => {
       `[data-bubble-id="${CHART_MS_BUBBLE}"]`,
     ) as HTMLElement;
     expect(bubble).toBeTruthy();
+    expect(Number.parseFloat(bubble.style.left)).toBe(149.5);
     await openSpeechBubbleContextMenu(bubble);
     await chooseSpeechBubbleTextAlign("中央");
     expectComputedTextAlign(speechBubbleBody(bubble), "center");
     await openSpeechBubbleContextMenu(bubble);
     await chooseSpeechBubbleTextAlign("右");
     expectComputedTextAlign(speechBubbleBody(bubble), "right");
-    cleanup();
-    const isolated = renderMilestoneChart([msBubble({ textAlign: "right" })], {
-      selected: true,
-      speechBubbleEditingId: CHART_MS_BUBBLE,
+    expect(Number.parseFloat(bubble.style.left)).toBe(149.5);
+    pressKey(window, { key: "F2" });
+    const textarea = await waitFor(() => {
+      const el = bubble.querySelector(".sidebar-bubble-textarea");
+      if (!(el instanceof HTMLTextAreaElement)) {
+        throw new Error("textarea missing");
+      }
+      return el;
     });
-    const editBubble = isolated.querySelector(
-      `[data-bubble-id="${CHART_MS_BUBBLE}"]`,
-    ) as HTMLElement;
-    const textarea = editBubble.querySelector(".sidebar-bubble-textarea");
-    if (!(textarea instanceof HTMLTextAreaElement)) {
-      throw new Error("textarea missing");
-    }
     expectComputedTextAlign(textarea, "right");
+    expect(Number.parseFloat(bubble.style.left)).toBe(149.5);
   }, 15000);
 });

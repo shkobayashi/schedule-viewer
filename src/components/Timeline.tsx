@@ -72,6 +72,7 @@ import { ChartBarBubbles } from "./ChartBarBubbles";
 import { ChartLinkBubbles } from "./ChartLinkBubbles";
 import { ChartMilestoneBubbles } from "./ChartMilestoneBubbles";
 import { SidebarBubbles } from "./SidebarBubbles";
+import { useSpeechBubbleTextEdit } from "./useSpeechBubbleTextEdit";
 import type { SpeechBubble } from "../model/types";
 
 type TimelineProps = {
@@ -705,6 +706,39 @@ export function Timeline({
     ],
   );
 
+  const speechBubbleTextEdit = useSpeechBubbleTextEdit({
+    bubbles,
+    canEditDocument,
+    onCommitBubbleText: onCommitSpeechBubbleText,
+    onEditingBubbleIdChange: onSpeechBubbleEditingIdChange,
+    onTextEditingChange: onSpeechBubbleTextEditingChange,
+    requestEditBubbleId: speechBubbleRequestEditId,
+    onRequestEditConsumed: onSpeechBubbleRequestEditConsumed,
+    autoEditBubbleId: speechBubbleAutoEditId,
+    onAutoEditConsumed: onSpeechBubbleAutoEditConsumed,
+    hoveredBubbleIdRef,
+    selectedBubbleId,
+    enableHoverEnterEdit: true,
+    speechBubbleEditingIdExternal: speechBubbleEditingId,
+  });
+
+  const { startEdit: speechBubbleHookStartEdit } = speechBubbleTextEdit;
+  const startSpeechBubbleEdit = useCallback(
+    (bubble: SpeechBubble) => {
+      onSelectedBubbleIdChange(bubble.id);
+      speechBubbleHookStartEdit(bubble);
+    },
+    [onSelectedBubbleIdChange, speechBubbleHookStartEdit],
+  );
+
+  const sidebarSpeechBubbleTextEdit = useMemo(
+    () => ({
+      ...speechBubbleTextEdit,
+      startEdit: startSpeechBubbleEdit,
+    }),
+    [speechBubbleTextEdit, startSpeechBubbleEdit],
+  );
+
   const sidebarChartBarRetargetCandidates = useMemo(() => {
     const barEnv = chartBarBubbleLayoutEnvFromTimeline({
       rows: visibleRows,
@@ -911,10 +945,7 @@ export function Timeline({
             chartRetargetContext={chartRetargetContext}
             canEditDocument={canEditDocument}
             speechBubbleEditingId={speechBubbleEditingId}
-            onCommitSpeechBubbleText={onCommitSpeechBubbleText}
-            onSpeechBubbleEditingEnd={() =>
-              onSpeechBubbleEditingIdChange?.(null)
-            }
+            speechBubbleTextEdit={speechBubbleTextEdit}
             onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
             onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
             rowRetargetCandidates={rowRetargetCandidates}
@@ -1018,24 +1049,17 @@ export function Timeline({
           sidebarWidth={sidebarWidth}
           uiScale={uiScale}
           canEditDocument={canEditDocument}
-          onCommitBubbleText={onCommitSpeechBubbleText}
           onCommitBubbleMove={onCommitSpeechBubbleMove}
           onCommitBubbleRetarget={onCommitSpeechBubbleRetarget}
           onCommitBubbleWidth={onCommitSpeechBubbleWidth}
           linkMode={linkMode}
           onDeleteBubble={onDeleteSpeechBubble}
           onBubbleContextMenu={onSpeechBubbleContextMenu}
-          autoEditBubbleId={speechBubbleAutoEditId}
-          onAutoEditBubbleConsumed={onSpeechBubbleAutoEditConsumed}
           selectedBubbleId={selectedBubbleId}
           onSelectedBubbleIdChange={onSelectedBubbleIdChange}
-          requestEditBubbleId={speechBubbleRequestEditId}
-          onRequestEditBubbleConsumed={onSpeechBubbleRequestEditConsumed}
-          speechBubbleEditingIdExternal={speechBubbleEditingId}
-          onEditingBubbleIdChange={onSpeechBubbleEditingIdChange}
+          speechBubbleTextEdit={sidebarSpeechBubbleTextEdit}
           hoveredBubbleIdRef={hoveredBubbleIdRef}
           onWheel={onWheelBodyDom}
-          onTextEditingChange={onSpeechBubbleTextEditingChange}
           onDraggingChange={onSpeechBubbleDraggingChange}
           discardInProgressRef={speechBubbleDiscardInProgressRef}
           skipBubbleAutoSelectIdsRef={skipBubbleAutoSelectIdsRef}
@@ -1075,10 +1099,7 @@ export function Timeline({
           chartRetargetContext={chartRetargetContext}
           canEditDocument={canEditDocument}
           speechBubbleEditingId={speechBubbleEditingId}
-          onCommitSpeechBubbleText={onCommitSpeechBubbleText}
-          onSpeechBubbleEditingEnd={() =>
-            onSpeechBubbleEditingIdChange?.(null)
-          }
+          speechBubbleTextEdit={speechBubbleTextEdit}
           onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
           onCommitSpeechBubbleMove={onCommitSpeechBubbleMove}
           onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
@@ -1101,10 +1122,7 @@ export function Timeline({
           chartRetargetContext={chartRetargetContext}
           canEditDocument={canEditDocument}
           speechBubbleEditingId={speechBubbleEditingId}
-          onCommitSpeechBubbleText={onCommitSpeechBubbleText}
-          onSpeechBubbleEditingEnd={() =>
-            onSpeechBubbleEditingIdChange?.(null)
-          }
+          speechBubbleTextEdit={speechBubbleTextEdit}
           onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
           onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
           rowRetargetCandidates={rowRetargetCandidates}

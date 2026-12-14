@@ -39,10 +39,5 @@ export function expectComputedTextAlign(
   element: HTMLElement,
   align: "start" | "center" | "right" | "left",
 ) {
-  const value = getComputedStyle(element).textAlign;
-  if (align === "start") {
-    expect(value === "start" || value === "left").toBe(true);
-    return;
-  }
-  expect(value).toBe(align);
+  expect(getComputedStyle(element).textAlign).toBe(align);
 }

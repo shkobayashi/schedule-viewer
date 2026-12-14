@@ -26,6 +26,7 @@ import {
   installMatchMedia,
   flushMicrotasks,
   mountApp,
+  pressKey,
 } from "../test/appDomMount";
 import {
   CHART_LINK_CAT_COLLAPSED,
@@ -1464,12 +1465,32 @@ describe("ChartLinkBubbles chrome", () => {
         if (!(el instanceof HTMLElement)) throw new Error(`bubble missing: ${bubbleId}`);
         return el;
       });
+      if (suffix === "pred") {
+        expect(Number.parseFloat(bubble.style.left)).toBe(202);
+        expect(Number.parseFloat(bubble.style.top)).toBe(64);
+      } else {
+        expect(Number.parseFloat(bubble.style.left)).toBe(199);
+        expect(Number.parseFloat(bubble.style.top)).toBe(71);
+      }
       await openSpeechBubbleContextMenu(bubble);
       await chooseSpeechBubbleTextAlign("中央");
       expectComputedTextAlign(speechBubbleBody(bubble), "center");
       await openSpeechBubbleContextMenu(bubble);
       await chooseSpeechBubbleTextAlign("右");
       expectComputedTextAlign(speechBubbleBody(bubble), "right");
+      const leftBeforeF2 = Number.parseFloat(bubble.style.left);
+      const topBeforeF2 = Number.parseFloat(bubble.style.top);
+      pressKey(window, { key: "F2" });
+      const textarea = await waitFor(() => {
+        const el = bubble.querySelector(".sidebar-bubble-textarea");
+        if (!(el instanceof HTMLTextAreaElement)) {
+          throw new Error("textarea missing");
+        }
+        return el;
+      });
+      expectComputedTextAlign(textarea, "right");
+      expect(Number.parseFloat(bubble.style.left)).toBe(leftBeforeF2);
+      expect(Number.parseFloat(bubble.style.top)).toBe(topBeforeF2);
       cleanup();
       localStorage.clear();
       mcpScreenRequestHandler.current = null;
@@ -1501,42 +1522,32 @@ describe("ChartLinkBubbles chrome", () => {
     const bubble = document.querySelector(
       `[data-bubble-id="${CONN_BUBBLE}"]`,
     ) as HTMLElement;
+    expect(Number.parseFloat(bubble.style.left)).toBe(199);
+    expect(Number.parseFloat(bubble.style.top)).toBe(71);
     await openSpeechBubbleContextMenu(bubble);
     await chooseSpeechBubbleTextAlign("中央");
     expectComputedTextAlign(speechBubbleBody(bubble), "center");
-    cleanup();
-    const isolated = renderChartLink(
-      [connBubble({ textAlign: "center" })],
-      { selected: true, speechBubbleEditingId: CONN_BUBBLE },
-    );
-    const editBubble = isolated.querySelector(
-      `[data-bubble-id="${CONN_BUBBLE}"]`,
-    ) as HTMLElement;
-    const textarea = editBubble.querySelector(".sidebar-bubble-textarea");
-    if (!(textarea instanceof HTMLTextAreaElement)) {
-      throw new Error("textarea missing");
-    }
+    pressKey(window, { key: "F2" });
+    const textarea = await waitFor(() => {
+      const el = bubble.querySelector(".sidebar-bubble-textarea");
+      if (!(el instanceof HTMLTextAreaElement)) {
+        throw new Error("textarea missing");
+      }
+      return el;
+    });
     expectComputedTextAlign(textarea, "center");
+    expect(Number.parseFloat(bubble.style.left)).toBe(199);
+    expect(Number.parseFloat(bubble.style.top)).toBe(71);
   }, 15000);
 
   it("chartConnectionBubble_textAlignCenterAtScale2KeepsBox", () => {
     const poly = horizontalConnectionPolyline();
-    const base = connBubble({
-      dx: 12,
-      dy: -24,
-      attach: { side: "right", ratio: 0.5 },
-    });
     const centered = connBubble({
       dx: 12,
       dy: -24,
       attach: { side: "right", ratio: 0.5 },
       textAlign: "center",
     });
-    const plain = renderChartLink([base], { uiScale: 2, linkPolylines: [poly] });
-    const elPlain = plain.querySelector(
-      `[data-bubble-id="${CONN_BUBBLE}"]`,
-    ) as HTMLElement;
-    cleanup();
     const scaled = renderChartLink([centered], {
       uiScale: 2,
       linkPolylines: [poly],
@@ -1544,12 +1555,8 @@ describe("ChartLinkBubbles chrome", () => {
     const elCenter = scaled.querySelector(
       `[data-bubble-id="${CONN_BUBBLE}"]`,
     ) as HTMLElement;
-    expect(Number.parseFloat(elPlain.style.left)).toBe(
-      Number.parseFloat(elCenter.style.left),
-    );
-    expect(Number.parseFloat(elPlain.style.top)).toBe(
-      Number.parseFloat(elCenter.style.top),
-    );
+    expect(Number.parseFloat(elCenter.style.left)).toBe(154);
+    expect(Number.parseFloat(elCenter.style.top)).toBe(48);
     expectComputedTextAlign(speechBubbleBody(elCenter), "center");
   });
 });

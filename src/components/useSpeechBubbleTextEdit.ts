@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
+  type MutableRefObject,
   type RefObject,
 } from "react";
 import type { ScheduleId, SpeechBubble } from "../model/types";
@@ -21,6 +22,7 @@ export type SpeechBubbleTextEditState = {
     bubbleId: ScheduleId,
     event: ReactKeyboardEvent<HTMLTextAreaElement>,
   ) => void;
+  cancelEdit: () => void;
 };
 
 type UseSpeechBubbleTextEditArgs = {
@@ -33,9 +35,10 @@ type UseSpeechBubbleTextEditArgs = {
   onRequestEditConsumed?: () => void;
   autoEditBubbleId?: ScheduleId | null;
   onAutoEditConsumed?: () => void;
-  hoveredBubbleId?: ScheduleId | null;
+  hoveredBubbleIdRef?: MutableRefObject<ScheduleId | null>;
   selectedBubbleId?: ScheduleId | null;
   enableHoverEnterEdit?: boolean;
+  speechBubbleEditingIdExternal?: ScheduleId | null;
 };
 
 export function useSpeechBubbleTextEdit(
@@ -51,9 +54,10 @@ export function useSpeechBubbleTextEdit(
     onRequestEditConsumed,
     autoEditBubbleId,
     onAutoEditConsumed,
-    hoveredBubbleId,
+    hoveredBubbleIdRef,
     selectedBubbleId,
     enableHoverEnterEdit = false,
+    speechBubbleEditingIdExternal = null,
   } = args;
 
   const list = useMemo(() => bubbles ?? [], [bubbles]);
@@ -142,7 +146,7 @@ export function useSpeechBubbleTextEdit(
         return;
       }
       if (document.querySelector('[role="dialog"]') != null) return;
-      const bubbleId = hoveredBubbleId ?? selectedBubbleId;
+      const bubbleId = hoveredBubbleIdRef?.current ?? selectedBubbleId;
       if (bubbleId == null) return;
       const bubble = list.find((item) => item.id === bubbleId);
       if (bubble == null) return;
@@ -156,11 +160,28 @@ export function useSpeechBubbleTextEdit(
     canEditDocument,
     editingBubbleId,
     enableHoverEnterEdit,
-    hoveredBubbleId,
+    hoveredBubbleIdRef,
     list,
     selectedBubbleId,
     startEdit,
   ]);
+
+  const prevSpeechBubbleEditingIdExternalRef = useRef(
+    speechBubbleEditingIdExternal,
+  );
+  useEffect(() => {
+    const prev = prevSpeechBubbleEditingIdExternalRef.current;
+    prevSpeechBubbleEditingIdExternalRef.current = speechBubbleEditingIdExternal;
+    if (prev != null && speechBubbleEditingIdExternal == null) {
+      setEditingBubbleId(null);
+    }
+  }, [speechBubbleEditingIdExternal]);
+
+  const cancelEdit = useCallback(() => {
+    if (editingBubbleId == null) return;
+    setDraftText(escapeRestoreTextRef.current);
+    setEditingBubbleId(null);
+  }, [editingBubbleId]);
 
   useEffect(() => {
     if (autoEditBubbleId == null || !canEditDocument) return;
@@ -218,5 +239,6 @@ export function useSpeechBubbleTextEdit(
     startEdit,
     commitEdit,
     onEditKeyDown,
+    cancelEdit,
   };
 }

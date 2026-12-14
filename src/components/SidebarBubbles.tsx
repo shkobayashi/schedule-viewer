@@ -6,7 +6,6 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type KeyboardEvent as ReactKeyboardEvent,
   type MutableRefObject,
   type PointerEvent as ReactPointerEvent,
 } from "react";
@@ -49,6 +48,7 @@ import type {
   SpeechBubble,
   VisibleRow,
 } from "../model/types";
+import type { SpeechBubbleTextEditState } from "./useSpeechBubbleTextEdit";
 
 const BUBBLE_MIN_WIDTH = 72;
 const BUBBLE_MOVE_THRESHOLD_PX = 3;
@@ -64,7 +64,7 @@ type SidebarBubblesProps = {
   sidebarWidth: number;
   uiScale: number;
   canEditDocument: boolean;
-  onCommitBubbleText: (bubbleId: ScheduleId, text: string) => void;
+  speechBubbleTextEdit: SpeechBubbleTextEditState;
   onCommitBubbleMove: (
     bubbleId: ScheduleId,
     dx: number,
@@ -81,17 +81,10 @@ type SidebarBubblesProps = {
   onCommitBubbleWidth: (bubbleId: ScheduleId, width: number) => void;
   onDeleteBubble: (bubbleId: ScheduleId) => void;
   onBubbleContextMenu: (bubbleId: ScheduleId, x: number, y: number) => void;
-  autoEditBubbleId?: ScheduleId | null;
-  onAutoEditBubbleConsumed?: () => void;
   selectedBubbleId: ScheduleId | null;
   onSelectedBubbleIdChange: (bubbleId: ScheduleId | null) => void;
-  requestEditBubbleId?: ScheduleId | null;
-  onRequestEditBubbleConsumed?: () => void;
-  speechBubbleEditingIdExternal?: ScheduleId | null;
-  onEditingBubbleIdChange?: (bubbleId: ScheduleId | null) => void;
   hoveredBubbleIdRef?: MutableRefObject<ScheduleId | null>;
   onWheel: (event: WheelEvent) => void;
-  onTextEditingChange?: (editing: boolean) => void;
   onDraggingChange?: (dragging: boolean) => void;
   discardInProgressRef?: MutableRefObject<(() => void) | null>;
   skipBubbleAutoSelectIdsRef?: MutableRefObject<ReadonlySet<ScheduleId>>;
@@ -150,23 +143,16 @@ export function SidebarBubbles({
   sidebarWidth,
   uiScale,
   canEditDocument,
-  onCommitBubbleText,
+  speechBubbleTextEdit,
   onCommitBubbleMove,
   onCommitBubbleRetarget,
   onCommitBubbleWidth,
   onDeleteBubble,
   onBubbleContextMenu,
-  autoEditBubbleId = null,
-  onAutoEditBubbleConsumed,
   selectedBubbleId,
   onSelectedBubbleIdChange,
-  requestEditBubbleId = null,
-  onRequestEditBubbleConsumed,
-  speechBubbleEditingIdExternal = null,
-  onEditingBubbleIdChange,
   hoveredBubbleIdRef,
   onWheel,
-  onTextEditingChange,
   onDraggingChange,
   discardInProgressRef,
   skipBubbleAutoSelectIdsRef,
@@ -179,26 +165,16 @@ export function SidebarBubbles({
   rowRetargetCandidates,
   onSidebarChartBarRetargetChange,
 }: SidebarBubblesProps) {
-  const [editingBubbleId, setEditingBubbleId] = useState<ScheduleId | null>(
-    null,
-  );
-  useEffect(() => {
-    onEditingBubbleIdChange?.(editingBubbleId);
-  }, [editingBubbleId, onEditingBubbleIdChange]);
-
-  const prevSpeechBubbleEditingIdExternalRef = useRef(
-    speechBubbleEditingIdExternal,
-  );
-  useEffect(() => {
-    const prev = prevSpeechBubbleEditingIdExternalRef.current;
-    prevSpeechBubbleEditingIdExternalRef.current = speechBubbleEditingIdExternal;
-    if (prev != null && speechBubbleEditingIdExternal == null) {
-      setEditingBubbleId(null);
-    }
-  }, [speechBubbleEditingIdExternal]);
-  const [draftText, setDraftText] = useState("");
-  const escapeRestoreTextRef = useRef<string | null>(null);
-  const editTextareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const {
+    editingBubbleId,
+    draftText,
+    setDraftText,
+    editTextareaRef,
+    startEdit,
+    commitEdit,
+    onEditKeyDown,
+    cancelEdit,
+  } = speechBubbleTextEdit;
   const [hoveredBubbleId, setHoveredBubbleId] = useState<ScheduleId | null>(
     null,
   );
@@ -237,11 +213,7 @@ export function SidebarBubbles({
   }, []);
 
   const cancelInProgress = useCallback(() => {
-    if (editingBubbleId != null) {
-      const restore = escapeRestoreTextRef.current ?? "";
-      setDraftText(restore);
-      setEditingBubbleId(null);
-    }
+    cancelEdit();
     if (dragRef.current != null) {
       dragRef.current = null;
       setLiveDxDy(null);
@@ -251,7 +223,7 @@ export function SidebarBubbles({
       setRetargetActive(false);
       onDraggingChange?.(false);
     }
-  }, [editingBubbleId, onDraggingChange]);
+  }, [cancelEdit, onDraggingChange]);
 
   useEffect(() => {
     if (discardInProgressRef == null) return;
@@ -260,10 +232,6 @@ export function SidebarBubbles({
       discardInProgressRef.current = null;
     };
   }, [cancelInProgress, discardInProgressRef]);
-
-  useEffect(() => {
-    onTextEditingChange?.(editingBubbleId != null);
-  }, [editingBubbleId, onTextEditingChange]);
 
   const list = useMemo(
     () => bubbles ?? EMPTY_BUBBLES,
@@ -630,13 +598,6 @@ export function SidebarBubbles({
     }
   }, [list, selectBubble, selectedBubbleId]);
 
-  useEffect(() => {
-    if (editingBubbleId == null) return;
-    if (!list.some((bubble) => bubble.id === editingBubbleId)) {
-      setEditingBubbleId(null);
-    }
-  }, [editingBubbleId, list]);
-
   const rowIdsKey = useMemo(
     () => rows.map((row) => visibleRowId(row)).join("\0"),
     [rows],
@@ -820,140 +781,6 @@ export function SidebarBubbles({
     }
   };
 
-  const startEdit = useCallback(
-    (bubble: SpeechBubble) => {
-      if (!canEditDocument) return;
-      selectBubble(bubble.id);
-      setEditingBubbleId(bubble.id);
-      setDraftText(bubble.text);
-      escapeRestoreTextRef.current = bubble.text;
-    },
-    [canEditDocument, selectBubble],
-  );
-
-  useEffect(() => {
-    if (editingBubbleId != null || !canEditDocument) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Enter") return;
-      if (event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) {
-        return;
-      }
-      if (event.isComposing) return;
-      const target = event.target;
-      if (
-        target instanceof HTMLInputElement ||
-        target instanceof HTMLTextAreaElement ||
-        target instanceof HTMLSelectElement ||
-        (target instanceof HTMLElement && target.isContentEditable)
-      ) {
-        return;
-      }
-      if (document.querySelector('[role="dialog"]') != null) return;
-      const bubbleId = hoveredBubbleId ?? selectedBubbleId;
-      if (bubbleId == null) return;
-      const bubble = list.find((item) => item.id === bubbleId);
-      if (bubble == null) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      startEdit(bubble);
-    };
-    window.addEventListener("keydown", onKeyDown, true);
-    return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [
-    canEditDocument,
-    editingBubbleId,
-    hoveredBubbleId,
-    list,
-    selectedBubbleId,
-    startEdit,
-  ]);
-
-  useEffect(() => {
-    if (autoEditBubbleId == null || !canEditDocument) return;
-    const bubble = list.find((item) => item.id === autoEditBubbleId);
-    if (bubble == null) return;
-    startEdit(bubble);
-    onAutoEditBubbleConsumed?.();
-  }, [
-    autoEditBubbleId,
-    canEditDocument,
-    list,
-    onAutoEditBubbleConsumed,
-    startEdit,
-  ]);
-
-  useEffect(() => {
-    if (requestEditBubbleId == null || !canEditDocument) return;
-    if (editingBubbleId != null) return;
-    const bubble = list.find((item) => item.id === requestEditBubbleId);
-    if (bubble == null) {
-      onRequestEditBubbleConsumed?.();
-      return;
-    }
-    startEdit(bubble);
-    onRequestEditBubbleConsumed?.();
-  }, [
-    canEditDocument,
-    editingBubbleId,
-    list,
-    onRequestEditBubbleConsumed,
-    requestEditBubbleId,
-    startEdit,
-  ]);
-
-  useLayoutEffect(() => {
-    if (editingBubbleId == null) return;
-    const el = editTextareaRef.current;
-    if (el == null) return;
-    el.focus();
-    el.select();
-  }, [editingBubbleId]);
-
-  const commitEdit = (bubbleId: ScheduleId) => {
-    const trimmed = draftText;
-    if (trimmed.trim().length === 0) {
-      const original = list.find((item) => item.id === bubbleId)?.text ?? "";
-      setDraftText(original);
-      setEditingBubbleId(null);
-      return;
-    }
-    const bubble = list.find((item) => item.id === bubbleId);
-    if (bubble != null && bubble.text !== trimmed) {
-      onCommitBubbleText(bubbleId, trimmed);
-    }
-    setEditingBubbleId(null);
-  };
-
-  const onEditKeyDown = (
-    bubbleId: ScheduleId,
-    event: ReactKeyboardEvent<HTMLTextAreaElement>,
-  ) => {
-    event.stopPropagation();
-    if (event.key === "Escape") {
-      event.preventDefault();
-      const restore = escapeRestoreTextRef.current ?? "";
-      setDraftText(restore);
-      setEditingBubbleId(null);
-      return;
-    }
-    if (event.key !== "Enter") return;
-    const native = event.nativeEvent;
-    if (
-      native.isComposing ||
-      native.keyCode === 229
-    ) {
-      return;
-    }
-    if (event.ctrlKey || event.metaKey) {
-      event.preventDefault();
-      commitEdit(bubbleId);
-      return;
-    }
-    if (event.shiftKey) return;
-    event.preventDefault();
-    commitEdit(bubbleId);
-  };
-
   const stopToggleBubbleEvent = (event: { stopPropagation: () => void }) => {
     event.stopPropagation();
   };
@@ -1079,7 +906,6 @@ export function SidebarBubbles({
                 onKeyDown={(event) => onEditKeyDown(bubble.id, event)}
                 onKeyUp={(event) => event.stopPropagation()}
                 onPointerDown={(event) => {
-                  escapeRestoreTextRef.current = draftText;
                   event.stopPropagation();
                 }}
               />
