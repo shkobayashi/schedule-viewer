@@ -1166,6 +1166,35 @@ describe("exportExcel", () => {
     expect(expanded.speechBubbleLeaders[0]?.fromXOffsetPx).toBe(0);
   });
 
+  it("buildExcelExportPayload_ignoresBubbleTextAlign", () => {
+    const centered: SpeechBubble = {
+      ...excelBubble(),
+      textAlign: "center",
+    };
+    const plain = excelBubble();
+    const payloadCenter = buildExcelExportPayload({
+      ...baseInput(),
+      bubbles: [centered],
+    });
+    const payloadPlain = buildExcelExportPayload({
+      ...baseInput(),
+      bubbles: [plain],
+    });
+    expect(payloadCenter.speechBubbleShapes).toHaveLength(1);
+    expect(payloadPlain.speechBubbleShapes).toHaveLength(1);
+    const shapeCenter = payloadCenter.speechBubbleShapes[0]!;
+    const shapePlain = payloadPlain.speechBubbleShapes[0]!;
+    expect(shapeCenter).not.toHaveProperty("textAlign");
+    expect(shapePlain).not.toHaveProperty("textAlign");
+    expect(shapeCenter.xOffsetPx).toBe(shapePlain.xOffsetPx);
+    const collapsedCenter = buildExcelExportPayload({
+      ...baseInput(),
+      bubbles: [centered],
+      collapsedBubbleIds: new Set([centered.id]),
+    });
+    expect(collapsedCenter.speechBubbleShapes[0]?.text).toBe("+");
+  });
+
   it("buildExcelExportPayload_exportsBubbleWithNegativeDy", () => {
     const bubble: SpeechBubble = {
       ...excelBubble(),

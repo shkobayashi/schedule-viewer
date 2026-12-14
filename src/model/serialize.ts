@@ -42,6 +42,7 @@ function orderBubbleJsonFields(bubble: SpeechBubble): Record<string, unknown> {
   if (bubble.textColor !== undefined) ordered.textColor = bubble.textColor;
   if (bubble.bold === true) ordered.bold = true;
   if (bubble.fontSize !== undefined) ordered.fontSize = bubble.fontSize;
+  if (bubble.textAlign !== undefined) ordered.textAlign = bubble.textAlign;
   return ordered;
 }
 

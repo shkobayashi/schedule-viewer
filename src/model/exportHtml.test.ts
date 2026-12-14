@@ -1109,6 +1109,44 @@ describe("schedule export documents", () => {
     expect(html).not.toContain("sidebar-bubble-retarget-handle");
   });
 
+  it("buildScheduleHtml_ignoresBubbleTextAlign", () => {
+    const centered = { ...exportBubble(), textAlign: "center" as const };
+    const plain = exportBubble();
+    const htmlCenter = buildScheduleHtml({ ...input(), bubbles: [centered] });
+    const htmlPlain = buildScheduleHtml({ ...input(), bubbles: [plain] });
+    expect(htmlCenter).not.toContain("text-align");
+    expect(htmlPlain).not.toContain("text-align");
+    const collapsed = {
+      ...centered,
+      text: "+",
+      width: 18,
+    };
+    const htmlCollapsed = buildScheduleHtml({
+      ...input(),
+      bubbles: [collapsed],
+      collapsedBubbleIds: new Set([collapsed.id]),
+    });
+    expect(htmlCollapsed).toContain("+");
+    expect(htmlCollapsed).not.toContain("text-align");
+  });
+
+  it("buildScheduleSvg_ignoresBubbleTextAlign", () => {
+    const centered = { ...exportBubble(), textAlign: "center" as const };
+    const plain = exportBubble();
+    const svgCenter = buildScheduleSvg({ ...input(), bubbles: [centered] });
+    const svgPlain = buildScheduleSvg({ ...input(), bubbles: [plain] });
+    expect(svgCenter).not.toContain("text-align");
+    expect(svgPlain).not.toContain("text-align");
+    const textBlocksCenter = [...svgCenter.matchAll(/<text[^>]* x="([0-9.]+)"/g)].map(
+      (match) => match[1],
+    );
+    const textBlocksPlain = [...svgPlain.matchAll(/<text[^>]* x="([0-9.]+)"/g)].map(
+      (match) => match[1],
+    );
+    expect(textBlocksCenter.length).toBeGreaterThan(0);
+    expect(textBlocksPlain).toEqual(textBlocksCenter);
+  });
+
   it("omits fieldValues from HTML and SVG export", () => {
     const marker = "追加項目の値は書き出さない";
     const taskWithFields: Task = {

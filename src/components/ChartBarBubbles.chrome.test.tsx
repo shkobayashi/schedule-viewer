@@ -1143,4 +1143,166 @@ describe("ChartBarBubbles chrome", () => {
     const undone = await readCurrentScheduleDocument(mcpBridge, invoke);
     expect(undone.bubbles?.[0]?.target.kind).toBe("bar");
   }, 15000);
+
+  it("barBubbleMenu_centerAndRightAlignBodyAndTextarea", async () => {
+    const path = "/tmp/chart-bar-bubbles/text-align.json";
+    await mountApp(
+      { path, contents: scheduleJsonFilteredBarBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartBarBubblesVisible();
+    await waitFor(() => {
+      expect(appChartBarBubbleElements()).toHaveLength(1);
+    });
+
+    const bubble = document.querySelector(
+      `[data-bubble-id="${BUBBLE}"]`,
+    ) as HTMLElement;
+    expect(Number.parseFloat(bubble.style.left)).toBe(364);
+    expect(Number.parseFloat(bubble.style.top)).toBe(50);
+    const body = bubble.querySelector(".sidebar-bubble-body") as HTMLElement;
+    expect(body.textContent).toBe("バー吹き出し");
+    expect(getComputedStyle(body).textAlign).toBe("start");
+    expect(body.style.textAlign).toBe("");
+
+    fireEvent.contextMenu(bubble);
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "中央" }));
+    await waitFor(() => {
+      const next = document.querySelector(
+        `[data-bubble-id="${BUBBLE}"] .sidebar-bubble-body`,
+      ) as HTMLElement;
+      expect(getComputedStyle(next).textAlign).toBe("center");
+      expect(next.style.textAlign).toBe("center");
+    });
+    expect(appChartBarBubbleElements()).toHaveLength(1);
+    expect(Number.parseFloat(bubble.style.left)).toBe(364);
+    expect(Number.parseFloat(bubble.style.top)).toBe(50);
+
+    fireEvent.doubleClick(
+      bubble.querySelector(".sidebar-bubble-body") as HTMLElement,
+    );
+    const textarea = await waitFor(() => {
+      const el = bubble.querySelector(".sidebar-bubble-textarea");
+      expect(el).not.toBeNull();
+      return el as HTMLTextAreaElement;
+    });
+    expect(bubble.querySelectorAll(".sidebar-bubble-body")).toHaveLength(0);
+    expect(getComputedStyle(textarea).textAlign).toBe("center");
+    expect(textarea.style.textAlign).toBe("center");
+    expect(textarea.value).toBe("バー吹き出し");
+
+    fireEvent.blur(textarea);
+    await waitFor(() => {
+      expect(bubble.querySelector(".sidebar-bubble-body")).not.toBeNull();
+    });
+    fireEvent.contextMenu(bubble);
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "右" }));
+    await waitFor(() => {
+      const next = bubble.querySelector(".sidebar-bubble-body") as HTMLElement;
+      expect(getComputedStyle(next).textAlign).toBe("right");
+      expect(next.style.textAlign).toBe("right");
+    });
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles).toHaveLength(1);
+    expect(doc.bubbles?.[0]?.text).toBe("バー吹き出し");
+    expect(doc.bubbles?.[0]?.textAlign).toBe("right");
+    expect(doc.schemaVersion).toBe(9);
+  }, 15000);
+
+  it("barBubbleMenu_collapsedMarkerStaysPlus", async () => {
+    const path = "/tmp/chart-bar-bubbles/text-align-collapsed.json";
+    await mountApp(
+      { path, contents: scheduleJsonFilteredBarBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartBarBubblesVisible();
+    const bubble = document.querySelector(
+      `[data-bubble-id="${BUBBLE}"]`,
+    ) as HTMLElement;
+    fireEvent.contextMenu(bubble);
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "中央" }));
+    await waitFor(() => {
+      const body = bubble.querySelector(".sidebar-bubble-body") as HTMLElement;
+      expect(getComputedStyle(body).textAlign).toBe("center");
+    });
+    const overlay = document.querySelector(
+      ".chart-bar-bubbles-overlay",
+    ) as HTMLElement;
+    fireEvent.click(
+      within(overlay).getByRole("button", { name: "吹き出しを畳む" }),
+    );
+    await waitFor(() => {
+      expect(
+        within(overlay).getAllByRole("button", { name: "吹き出しを展開" }),
+      ).toHaveLength(1);
+    });
+    const marker = within(overlay).getByRole("button", {
+      name: "吹き出しを展開",
+    });
+    expect(marker.textContent).toBe("+");
+    expect(
+      overlay.querySelectorAll(".sidebar-bubble-body"),
+    ).toHaveLength(0);
+    expect(Number.parseFloat(marker.style.width)).toBe(18);
+    expect(Number.parseFloat(marker.style.height)).toBe(18);
+    expect(marker.style.textAlign).toBe("");
+    fireEvent.click(marker);
+    await waitFor(() => {
+      const body = document.querySelector(
+        `[data-bubble-id="${BUBBLE}"] .sidebar-bubble-body`,
+      ) as HTMLElement;
+      expect(getComputedStyle(body).textAlign).toBe("center");
+    });
+    expect(
+      overlay.querySelectorAll(".sidebar-bubble-collapsed-marker"),
+    ).toHaveLength(0);
+  }, 15000);
+
+  it("barBubbleMenu_alignSurvivesExplanationUntilCommit", async () => {
+    const path = "/tmp/chart-bar-bubbles/text-align-explain.json";
+    await mountApp(
+      { path, contents: scheduleJsonFilteredBarBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartBarBubblesVisible();
+    const bubble = document.querySelector(
+      `[data-bubble-id="${BUBBLE}"]`,
+    ) as HTMLElement;
+    const leftBefore = Number.parseFloat(bubble.style.left);
+    const topBefore = Number.parseFloat(bubble.style.top);
+    fireEvent.contextMenu(bubble);
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "中央" }));
+    await waitFor(() => {
+      const body = bubble.querySelector(".sidebar-bubble-body") as HTMLElement;
+      expect(getComputedStyle(body).textAlign).toBe("center");
+    });
+    await runMcpTool(mcpBridge, MCP_TOOL_EXPLAIN_OVERLAY, {
+      translucent: true,
+      summary: "寄せテスト",
+      marks: [{ bubbleId: BUBBLE, kind: "change", label: "注" }],
+    });
+    await waitFor(() => {
+      expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
+    });
+    const bodyDuring = bubble.querySelector(".sidebar-bubble-body") as HTMLElement;
+    expect(getComputedStyle(bodyDuring).textAlign).toBe("center");
+    fireEvent.contextMenu(bubble);
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "右" }));
+    await waitFor(() => {
+      expect(screen.queryByText("説明を表示しています")).toBeNull();
+    });
+    const bodyAfter = bubble.querySelector(".sidebar-bubble-body") as HTMLElement;
+    expect(getComputedStyle(bodyAfter).textAlign).toBe("right");
+    expect(Number.parseFloat(bubble.style.left)).toBe(leftBefore);
+    expect(Number.parseFloat(bubble.style.top)).toBe(topBefore);
+  }, 15000);
 });

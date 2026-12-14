@@ -1211,4 +1211,27 @@ describe("SidebarBubbles chrome", () => {
       textarea.value.slice(textarea.selectionStart, textarea.selectionEnd),
     ).toBe("色付");
   });
+
+  it("sidebarBubbleChrome_centerAlignUnchangedAtUiScale2", () => {
+    const centered: SpeechBubble = {
+      ...styledBubble,
+      textAlign: "center",
+    };
+    renderBubbles([centered], { uiScale: 1 });
+    const bubble1 = document.querySelector(
+      `[data-bubble-id="${BUBBLE_A}"]`,
+    ) as HTMLElement;
+    const left1 = Number.parseFloat(bubble1.style.left);
+    cleanup();
+    renderBubbles([centered], { uiScale: 2 });
+    const body = document.querySelector(
+      `[data-bubble-id="${BUBBLE_A}"] .sidebar-bubble-body`,
+    ) as HTMLElement;
+    const bubble2 = document.querySelector(
+      `[data-bubble-id="${BUBBLE_A}"]`,
+    ) as HTMLElement;
+    expect(getComputedStyle(body).textAlign).toBe("center");
+    expect(body.style.fontSize).toBe("calc(24px)");
+    expect(Number.parseFloat(bubble2.style.left)).toBe(left1 * 2);
+  });
 });

@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useChartSpeechBubbleTextEdit } from "./chartSpeechBubbleTextEdit";
 import { ChartBubbleRetargetChrome } from "./ChartBubbleRetargetChrome";
 import type { ChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
 import type { BubbleAttach } from "../model/types";
@@ -40,6 +41,10 @@ type ChartMilestoneBubblesProps = {
   chartRetargetContext?: ChartBubbleRetargetContext | null;
   canEditDocument?: boolean;
   speechBubbleEditingId?: ScheduleId | null;
+  onSpeechBubbleEditingIdChange?: (bubbleId: ScheduleId | null) => void;
+  speechBubbleRequestEditId?: ScheduleId | null;
+  onSpeechBubbleRequestEditConsumed?: () => void;
+  onCommitSpeechBubbleText?: (bubbleId: ScheduleId, text: string) => void;
   onCommitSpeechBubbleRetarget?: (
     bubbleId: ScheduleId,
     target: SpeechBubble["target"],
@@ -72,6 +77,10 @@ export function ChartMilestoneBubbles({
   chartRetargetContext = null,
   canEditDocument = false,
   speechBubbleEditingId = null,
+  onSpeechBubbleEditingIdChange,
+  speechBubbleRequestEditId = null,
+  onSpeechBubbleRequestEditConsumed,
+  onCommitSpeechBubbleText,
   onCommitSpeechBubbleRetarget,
   onSpeechBubbleDraggingChange,
   rowRetargetCandidates = [],
@@ -120,6 +129,22 @@ export function ChartMilestoneBubbles({
     return [...map.values()];
   }, [layoutEnv, list]);
 
+  const paintBubbleIds = useMemo(
+    () => new Set(paintLayouts.map((layout) => layout.bubble.id)),
+    [paintLayouts],
+  );
+
+  const chartTextEdit = useChartSpeechBubbleTextEdit({
+    bubbles: list,
+    paintBubbleIds,
+    canEditDocument,
+    speechBubbleEditingId: speechBubbleEditingId ?? null,
+    onSpeechBubbleEditingIdChange,
+    speechBubbleRequestEditId,
+    onSpeechBubbleRequestEditConsumed,
+    onCommitSpeechBubbleText,
+  });
+
   const selectBubble = useCallback(
     (bubbleId: ScheduleId) => {
       onSelectedBubbleIdChange(bubbleId);
@@ -158,6 +183,7 @@ export function ChartMilestoneBubbles({
           collapsed: collapsedBubbleIds.has(layout.bubble.id),
           selected: selectedBubbleId === layout.bubble.id,
           uiScale,
+          canEditDocument,
           onSelect: selectBubble,
           onBubbleContextMenu,
           onToggleSpeechBubbleCollapsed,
@@ -168,6 +194,7 @@ export function ChartMilestoneBubbles({
             bumpMeasure((value) => value + 1);
           },
           linkMode,
+          chartTextEdit,
         }),
       )}
       {chartRetargetContext != null && onCommitSpeechBubbleRetarget != null ? (
@@ -203,6 +230,8 @@ function renderBubbleShell(params: {
   onToggleSpeechBubbleCollapsed?: (bubbleId: ScheduleId) => void;
   remeasure: (id: ScheduleId, height: number) => void;
   linkMode: boolean;
+  canEditDocument: boolean;
+  chartTextEdit: ReturnType<typeof useChartSpeechBubbleTextEdit>;
 }) {
   const { layout, collapsed, selected, uiScale } = params;
   const bubble = layout.bubble;
@@ -248,6 +277,21 @@ function renderBubbleShell(params: {
   }
 
   const textTypography = speechBubbleTextTypography(bubble, uiScale);
+  const bodyTextAlignStyle: CSSProperties =
+    textTypography.textAlign != null
+      ? { textAlign: textTypography.textAlign }
+      : {};
+  const typographyStyle = {
+    fontSize: textTypography.fontSize,
+    fontWeight: textTypography.fontWeight,
+    lineHeight: textTypography.lineHeight,
+    ...(chrome.color != null ? { color: chrome.color } : {}),
+  };
+  const bodyFillStyle: CSSProperties | undefined =
+    chrome.backgroundColor != null
+      ? { backgroundColor: chrome.backgroundColor }
+      : undefined;
+  const editing = params.chartTextEdit.editingBubbleId === bubble.id;
   return (
     <div
       key={bubble.id}
@@ -260,15 +304,17 @@ function renderBubbleShell(params: {
         left: displayBox.left,
         top: displayBox.top,
         width: displayBox.width,
-        fontSize: textTypography.fontSize,
-        fontWeight: textTypography.fontWeight,
-        lineHeight: textTypography.lineHeight,
-        ...(chrome.color != null ? { color: chrome.color } : {}),
+        ...typographyStyle,
       }}
       onPointerDown={(event) => {
         if (params.linkMode) return;
         event.stopPropagation();
         params.onSelect(bubble.id);
+      }}
+      onDoubleClick={(event) => {
+        if (params.linkMode || !params.canEditDocument) return;
+        event.stopPropagation();
+        params.chartTextEdit.startEdit(bubble);
       }}
       onContextMenu={(event) => {
         if (params.linkMode) return;
@@ -278,34 +324,56 @@ function renderBubbleShell(params: {
         params.onBubbleContextMenu(bubble.id, event.clientX, event.clientY);
       }}
     >
-      <div
-        className="sidebar-bubble-body"
-        ref={(node) => {
-          if (node == null) return;
-          params.remeasure(bubble.id, node.getBoundingClientRect().height);
-        }}
-        style={
-          chrome.backgroundColor != null
-            ? { backgroundColor: chrome.backgroundColor }
-            : undefined
-        }
-      >
-        {bubble.text}
-      </div>
-      <button
-        type="button"
-        className="sidebar-bubble-toggle"
-        tabIndex={-1}
-        aria-expanded={true}
-        aria-label="吹き出しを畳む"
-        onPointerDown={(event) => event.stopPropagation()}
-        onClick={(event) => {
-          event.stopPropagation();
-          params.onToggleSpeechBubbleCollapsed?.(bubble.id);
-        }}
-      >
-        {"\u2212"}
-      </button>
+      {editing ? (
+        <textarea
+          ref={params.chartTextEdit.editTextareaRef}
+          className="sidebar-bubble-textarea"
+          value={params.chartTextEdit.draftText}
+          autoFocus
+          rows={1}
+          style={{ ...typographyStyle, ...bodyFillStyle, ...bodyTextAlignStyle }}
+          onChange={(event) =>
+            params.chartTextEdit.setDraftText(event.target.value)
+          }
+          onBlur={() => params.chartTextEdit.commitEdit(bubble.id)}
+          onKeyDown={(event) =>
+            params.chartTextEdit.onEditKeyDown(bubble.id, event)
+          }
+          onKeyUp={(event) => event.stopPropagation()}
+          onPointerDown={(event) => {
+            params.chartTextEdit.escapeRestoreTextRef.current =
+              params.chartTextEdit.draftText;
+            event.stopPropagation();
+          }}
+        />
+      ) : (
+        <div
+          className="sidebar-bubble-body"
+          ref={(node) => {
+            if (node == null) return;
+            params.remeasure(bubble.id, node.getBoundingClientRect().height);
+          }}
+          style={{ ...bodyFillStyle, ...bodyTextAlignStyle }}
+        >
+          {bubble.text}
+        </div>
+      )}
+      {editing ? null : (
+        <button
+          type="button"
+          className="sidebar-bubble-toggle"
+          tabIndex={-1}
+          aria-expanded={true}
+          aria-label="吹き出しを畳む"
+          onPointerDown={(event) => event.stopPropagation()}
+          onClick={(event) => {
+            event.stopPropagation();
+            params.onToggleSpeechBubbleCollapsed?.(bubble.id);
+          }}
+        >
+          {"\u2212"}
+        </button>
+      )}
     </div>
   );
 }

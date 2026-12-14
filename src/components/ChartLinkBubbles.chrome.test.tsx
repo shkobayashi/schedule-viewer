@@ -1439,4 +1439,76 @@ describe("ChartLinkBubbles chrome", () => {
     expect(conn?.attach.side).toBe("right");
     expect(conn?.attach.ratio).toBe(0.5);
   }, 15000);
+
+  it("connectionBubbleMenu_centerAndRightAlignBodyAndTextarea", async () => {
+    const path = "/tmp/chart-link-bubbles/text-align.json";
+    await mountApp(
+      { path, contents: scheduleJsonFilteredConnectionBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    fireEvent.click(screen.getByRole("button", { name: "今日" }));
+    await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, { scrollX: 0, scrollY: 0 });
+    await waitFor(() => {
+      expect(appChartLinkBubbleElements()).toHaveLength(1);
+    });
+    const bubble = document.querySelector(
+      `[data-bubble-id="${CONN_BUBBLE}"]`,
+    ) as HTMLElement;
+    expect(Number.parseFloat(bubble.style.left)).toBe(199);
+    expect(Number.parseFloat(bubble.style.top)).toBe(71);
+    const body = bubble.querySelector(".sidebar-bubble-body") as HTMLElement;
+    expect(body.textContent).toBe("繋がり吹き出し");
+    fireEvent.contextMenu(bubble);
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "中央" }));
+    await waitFor(() => {
+      const next = bubble.querySelector(".sidebar-bubble-body") as HTMLElement;
+      expect(getComputedStyle(next).textAlign).toBe("center");
+    });
+    fireEvent.doubleClick(body);
+    const textarea = await waitFor(() => {
+      const el = bubble.querySelector(".sidebar-bubble-textarea");
+      expect(el).not.toBeNull();
+      return el as HTMLTextAreaElement;
+    });
+    expect(getComputedStyle(textarea).textAlign).toBe("center");
+    fireEvent.blur(textarea);
+    await waitFor(() => {
+      expect(bubble.querySelector(".sidebar-bubble-textarea")).toBeNull();
+    });
+    fireEvent.contextMenu(bubble);
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "右" }));
+    await waitFor(() => {
+      const next = bubble.querySelector(".sidebar-bubble-body") as HTMLElement;
+      expect(getComputedStyle(next).textAlign).toBe("right");
+    });
+    expect(appChartLinkBubbleElements()).toHaveLength(1);
+  }, 15000);
+
+  it("connectionBubbleMenu_collapsedMarkerStaysPlus", async () => {
+    const path = "/tmp/chart-link-bubbles/text-align-collapsed.json";
+    await mountApp(
+      { path, contents: scheduleJsonFilteredConnectionBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartLinkBubblesVisible();
+    const bubble = document.querySelector(
+      `[data-bubble-id="${CONN_BUBBLE}"]`,
+    ) as HTMLElement;
+    fireEvent.contextMenu(bubble);
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "中央" }));
+    fireEvent.click(bubble.querySelector(".sidebar-bubble-toggle") as HTMLElement);
+    const marker = document.querySelector(
+      `[data-bubble-id="${CONN_BUBBLE}"].sidebar-bubble-collapsed-marker`,
+    ) as HTMLElement;
+    expect(marker.textContent).toBe("+");
+    expect(marker.style.textAlign).toBe("");
+    expect(Number.parseFloat(marker.style.width)).toBe(18);
+    expect(Number.parseFloat(marker.style.height)).toBe(18);
+  }, 15000);
 });

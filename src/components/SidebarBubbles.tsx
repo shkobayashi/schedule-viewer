@@ -1040,6 +1040,10 @@ export function SidebarBubbles({
         }
         const chrome = speechBubbleChromeStyle(bubble);
         const textTypography = speechBubbleTextTypography(bubble, uiScale);
+        const bodyTextAlignStyle =
+          textTypography.textAlign != null
+            ? { textAlign: textTypography.textAlign }
+            : {};
         const shellStyle = {
           ...(chrome.color != null ? { color: chrome.color } : {}),
           fontSize: textTypography.fontSize,
@@ -1092,7 +1096,7 @@ export function SidebarBubbles({
                 value={draftText}
                 autoFocus
                 rows={1}
-                style={{ ...shellStyle, ...bodyFillStyle }}
+                style={{ ...shellStyle, ...bodyFillStyle, ...bodyTextAlignStyle }}
                 onChange={(event) => setDraftText(event.target.value)}
                 onBlur={() => commitEdit(bubble.id)}
                 onKeyDown={(event) => onEditKeyDown(bubble.id, event)}
@@ -1112,6 +1116,7 @@ export function SidebarBubbles({
                   fontSize: textTypography.fontSize,
                   fontWeight: textTypography.fontWeight,
                   lineHeight: textTypography.lineHeight,
+                  ...bodyTextAlignStyle,
                 }}
                 onMeasure={(height) => remeasureBubble(bubble.id, height)}
                 onPointerDown={(event) => beginMove(bubble, event)}

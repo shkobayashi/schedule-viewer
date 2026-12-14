@@ -98,6 +98,7 @@ export type ContextMenuItemHandlers = {
       textColor?: string | null;
       bold?: true | false | null;
       fontSize?: SpeechBubbleFontSizePatch;
+      textAlign?: import("../model/bubbles").SpeechBubbleTextAlignPatch;
     },
   ) => void;
 };
@@ -201,6 +202,37 @@ export function buildContextMenuItems(
             handlers.commitSpeechBubbleStyle(bubbleId, {
               bold: bubble.bold === true ? false : true,
             }),
+        },
+        {
+          type: "label",
+          id: "speechBubbleTextAlignHeading",
+          label: "文字の寄せ",
+        },
+        {
+          type: "item",
+          id: OPERATION_ID.speechBubbleTextAlignLeft,
+          label: contextMenuLabel(OPERATION_ID.speechBubbleTextAlignLeft),
+          checked: bubble.textAlign == null,
+          onSelect: () =>
+            handlers.commitSpeechBubbleStyle(bubbleId, { textAlign: "left" }),
+        },
+        {
+          type: "item",
+          id: OPERATION_ID.speechBubbleTextAlignCenter,
+          label: contextMenuLabel(OPERATION_ID.speechBubbleTextAlignCenter),
+          checked: bubble.textAlign === "center",
+          onSelect: () =>
+            handlers.commitSpeechBubbleStyle(bubbleId, {
+              textAlign: "center",
+            }),
+        },
+        {
+          type: "item",
+          id: OPERATION_ID.speechBubbleTextAlignRight,
+          label: contextMenuLabel(OPERATION_ID.speechBubbleTextAlignRight),
+          checked: bubble.textAlign === "right",
+          onSelect: () =>
+            handlers.commitSpeechBubbleStyle(bubbleId, { textAlign: "right" }),
         },
         {
           type: "label",

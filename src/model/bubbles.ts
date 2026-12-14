@@ -43,6 +43,7 @@ import type {
   ScheduleId,
   SpeechBubble,
   SpeechBubbleFontSize,
+  SpeechBubbleTextAlign,
   VisibleRow,
 } from "./types";
 
@@ -51,6 +52,17 @@ export const SPEECH_BUBBLE_FONT_SIZE_MD_PX = 12;
 export const SPEECH_BUBBLE_FONT_SIZE_LG_PX = 16;
 
 const SPEECH_BUBBLE_FONT_SIZES = new Set<SpeechBubbleFontSize>(["sm", "lg"]);
+const SPEECH_BUBBLE_TEXT_ALIGNS = new Set<SpeechBubbleTextAlign>([
+  "center",
+  "right",
+]);
+
+export function parseSpeechBubbleTextAlign(
+  value: unknown,
+): SpeechBubbleTextAlign | null {
+  if (value === "center" || value === "right") return value;
+  return null;
+}
 
 export function parseSpeechBubbleFontSize(value: unknown): SpeechBubbleFontSize | null {
   if (value === "sm" || value === "lg") return value;
@@ -66,13 +78,27 @@ export function speechBubbleFontSizePx(bubble: SpeechBubble): number {
 export function speechBubbleTextTypography(
   bubble: SpeechBubble,
   uiScale: number,
-): { fontSize: string; fontWeight: number; lineHeight: number } {
+): {
+  fontSize: string;
+  fontWeight: number;
+  lineHeight: number;
+  textAlign?: SpeechBubbleTextAlign;
+} {
   const px = speechBubbleFontSizePx(bubble);
-  return {
+  const typography: {
+    fontSize: string;
+    fontWeight: number;
+    lineHeight: number;
+    textAlign?: SpeechBubbleTextAlign;
+  } = {
     fontSize: `calc(${px}px * ${uiScale})`,
     fontWeight: bubble.bold === true ? 700 : 400,
     lineHeight: 1.35,
   };
+  if (bubble.textAlign === "center" || bubble.textAlign === "right") {
+    typography.textAlign = bubble.textAlign;
+  }
+  return typography;
 }
 
 /** MCP `selected_bubbles` の `target.kind`（ファイルは `row` のまま）。 */
@@ -394,6 +420,14 @@ export function validateBubbles(doc: ScheduleDocument): ValidationIssue[] {
         });
       }
     }
+    if (bubble.textAlign !== undefined) {
+      if (!SPEECH_BUBBLE_TEXT_ALIGNS.has(bubble.textAlign)) {
+        issues.push({
+          path: `${base}/textAlign`,
+          message: 'textAlign は "center" または "right" にしてください',
+        });
+      }
+    }
   }
   const cycle = findBubbleTargetCycles(bubbles);
   if (cycle != null) {
@@ -610,6 +644,7 @@ export function cloneBubbles(
     ...(bubble.textColor !== undefined ? { textColor: bubble.textColor } : {}),
     ...(bubble.bold === true ? { bold: true as const } : {}),
     ...(bubble.fontSize !== undefined ? { fontSize: bubble.fontSize } : {}),
+    ...(bubble.textAlign !== undefined ? { textAlign: bubble.textAlign } : {}),
   }));
 }
 
@@ -633,7 +668,8 @@ export function bubblesEqual(a: SpeechBubble, b: SpeechBubble): boolean {
     a.fill === b.fill &&
     a.textColor === b.textColor &&
     a.bold === b.bold &&
-    a.fontSize === b.fontSize
+    a.fontSize === b.fontSize &&
+    a.textAlign === b.textAlign
   );
 }
 
@@ -661,6 +697,10 @@ export function moveSpeechBubbleToEnd(
 }
 
 export type SpeechBubbleFontSizePatch = SpeechBubbleFontSize | "md" | null;
+export type SpeechBubbleTextAlignPatch =
+  | SpeechBubbleTextAlign
+  | "left"
+  | null;
 
 export type SpeechBubblePatch = {
   text?: string;
@@ -673,6 +713,7 @@ export type SpeechBubblePatch = {
   textColor?: string | null;
   bold?: true | false | null;
   fontSize?: SpeechBubbleFontSizePatch;
+  textAlign?: SpeechBubbleTextAlignPatch;
 };
 
 function applySpeechBubblePatch(
@@ -707,6 +748,13 @@ function applySpeechBubblePatch(
       delete updated.fontSize;
     } else {
       updated.fontSize = patch.fontSize;
+    }
+  }
+  if ("textAlign" in patch) {
+    if (patch.textAlign === "center" || patch.textAlign === "right") {
+      updated.textAlign = patch.textAlign;
+    } else {
+      delete updated.textAlign;
     }
   }
   return updated;

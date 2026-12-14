@@ -2489,7 +2489,7 @@ export function useSchedule(
       bubbleId: ScheduleId,
       patch: Pick<
         SpeechBubblePatch,
-        "fill" | "textColor" | "bold" | "fontSize"
+        "fill" | "textColor" | "bold" | "fontSize" | "textAlign"
       >,
     ) => {
       commitDocument((doc) => {
@@ -2517,6 +2517,9 @@ export function useSchedule(
         }
         if ("fontSize" in patch) {
           normalized.fontSize = patch.fontSize;
+        }
+        if ("textAlign" in patch) {
+          normalized.textAlign = patch.textAlign;
         }
         const next = replaceSpeechBubble(list, bubbleId, normalized);
         if (next == null) return doc;
