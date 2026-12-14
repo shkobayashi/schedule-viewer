@@ -654,6 +654,36 @@ describe("schedule export documents", () => {
     expect(html).not.toContain("font-size:32px");
   });
 
+  it("buildScheduleHtml_textAlignDoesNotChangeHtmlOrSvg", () => {
+    const left = exportBubble();
+    const centered: SpeechBubble = { ...exportBubble(), textAlign: "center" };
+    const htmlLeft = buildScheduleHtml({ ...input(), bubbles: [left] });
+    const htmlCenter = buildScheduleHtml({ ...input(), bubbles: [centered] });
+    expect(htmlLeft).toEqual(htmlCenter);
+    const svgLeft = buildScheduleSvg({ ...input(), bubbles: [left] });
+    const svgCenter = buildScheduleSvg({ ...input(), bubbles: [centered] });
+    expect(svgLeft).toEqual(svgCenter);
+
+    const bubble = exportBubble();
+    const collapsedAlignRight: SpeechBubble = {
+      ...bubble,
+      textAlign: "right",
+    };
+    const svgCollapsedLeft = buildScheduleSvg({
+      ...input(),
+      bubbles: [bubble],
+      collapsedBubbleIds: new Set([bubble.id]),
+    });
+    const svgCollapsedRight = buildScheduleSvg({
+      ...input(),
+      bubbles: [collapsedAlignRight],
+      collapsedBubbleIds: new Set([collapsedAlignRight.id]),
+    });
+    expect(svgCollapsedLeft).toBe(svgCollapsedRight);
+    expect(svgCollapsedLeft).toContain('text-anchor="middle"');
+    expect(svgCollapsedLeft).toMatch(/>\+<\/text>/);
+  });
+
   it("buildScheduleHtml_bubbleLeaderStartsAtAttachRatio", () => {
     const exp = input();
     const bubble: SpeechBubble = {

@@ -47,6 +47,7 @@ function commitSpeechBubbleStyleInSnapshot(
     textColor?: string | null;
     bold?: true | false | null;
     fontSize?: import("../model/bubbles").SpeechBubbleFontSizePatch;
+    textAlign?: import("../model/bubbles").SpeechBubbleTextAlignPatch;
   },
 ): DocumentSnapshot {
   const list = doc.bubbles ?? [];
@@ -55,6 +56,7 @@ function commitSpeechBubbleStyleInSnapshot(
     textColor?: string | null;
     bold?: true | false | null;
     fontSize?: import("../model/bubbles").SpeechBubbleFontSizePatch;
+    textAlign?: import("../model/bubbles").SpeechBubbleTextAlignPatch;
   } = {};
   if ("fill" in patch) {
     if (patch.fill === null) normalized.fill = null;
@@ -77,6 +79,9 @@ function commitSpeechBubbleStyleInSnapshot(
   }
   if ("fontSize" in patch) {
     normalized.fontSize = patch.fontSize;
+  }
+  if ("textAlign" in patch) {
+    normalized.textAlign = patch.textAlign;
   }
   const next = replaceSpeechBubble(list, bubbleId, normalized);
   if (next == null) return doc;
@@ -332,6 +337,12 @@ describe("speechBubbleMenu", () => {
       items.some((item) => item.id === OPERATION_ID.speechBubbleFontSizeSm),
     ).toBe(false);
     expect(
+      items.some((item) => item.id === OPERATION_ID.speechBubbleTextAlignLeft),
+    ).toBe(false);
+    expect(
+      items.some((item) => item.id === OPERATION_ID.speechBubbleTextAlignCenter),
+    ).toBe(false);
+    expect(
       items.some((item) => item.id === OPERATION_ID.deleteSpeechBubble),
     ).toBe(true);
   });
@@ -377,6 +388,29 @@ describe("speechBubbleMenu", () => {
     });
     selectMenuItem(items, OPERATION_ID.speechBubbleFontSizeSm);
     expect(harness.current.bubbles?.[0]?.fontSize).toBe("sm");
+  });
+
+  it("speechBubbleMenu_setsTextAlignCenterViaMenu", () => {
+    const commitSpeechBubbleStyle = vi.fn();
+    const items = bubbleMenuItems(baseBubble, false, {
+      ...speechBubbleHandlers(),
+      commitSpeechBubbleStyle,
+    });
+    selectMenuItem(items, OPERATION_ID.speechBubbleTextAlignCenter);
+    expect(commitSpeechBubbleStyle).toHaveBeenCalledWith(BUBBLE_ID, {
+      textAlign: "center",
+    });
+  });
+
+  it("speechBubbleMenu_setsTextAlignLeftViaMenu", () => {
+    const bubble = { ...baseBubble, textAlign: "right" as const };
+    const harness = createSpeechBubbleStyleHarness([bubble]);
+    const items = bubbleMenuItems(bubble, false, {
+      ...speechBubbleHandlers(),
+      commitSpeechBubbleStyle: harness.commitSpeechBubbleStyle,
+    });
+    selectMenuItem(items, OPERATION_ID.speechBubbleTextAlignLeft);
+    expect(harness.current.bubbles?.[0]?.textAlign).toBeUndefined();
   });
 
   it("speechBubbleMenu_setsFontSizeMdViaMenu", () => {

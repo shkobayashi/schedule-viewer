@@ -653,8 +653,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `baselineDiffs.test.ts` | `classifies same key with number on screen and string on file as 異なる`、`keeps unchanged field values when merging a file-only field change` | SYNC-01, FILE-07 |
 | `baselineMergeReview.test.ts` | `orders extension fields by definition in change blocks`、`orders extension fields by definition under conflict headlines` | SYNC-01, FILE-07 |
 | `exportHtml.test.ts` | `puts the active filter into HTML and SVG`、`omits fieldValues from HTML and SVG export` | EXPORT-01, EXPORT-02 |
-| `exportHtml.test.ts` | `buildScheduleHtml_drawsBubbleTextFillAndLeader`、`buildScheduleSvg_drawsTheSameBubble`、`buildScheduleHtml_omitsBubbleWhenRowIsNotVisible`、`buildScheduleHtml_omitsSpeechBubblesWhenHidden`、`buildScheduleSvg_omitsSpeechBubblesWhenHidden`、`buildScheduleHtml_collapsedBubbleIsPlusWithoutLeader`、`buildScheduleHtml_bubbleFontIgnoresLabelScale`、`buildScheduleHtml_bubbleLeaderStartsAtAttachRatio` | EXPORT-01, EDIT-24 |
-| `exportExcel.test.ts` | `buildExcelExportPayload_omitsSpeechBubblesWhenHidden`、`buildExcelExportPayload_bubbleIsRoundedRectAtSavedOffset`、`buildExcelExportPayload_exportsBubbleWithNegativeDy` | EXPORT-01, EDIT-24 |
+| `exportHtml.test.ts` | `buildScheduleHtml_drawsBubbleTextFillAndLeader`、`buildScheduleSvg_drawsTheSameBubble`、`buildScheduleHtml_omitsBubbleWhenRowIsNotVisible`、`buildScheduleHtml_omitsSpeechBubblesWhenHidden`、`buildScheduleSvg_omitsSpeechBubblesWhenHidden`、`buildScheduleHtml_collapsedBubbleIsPlusWithoutLeader`、`buildScheduleHtml_bubbleFontIgnoresLabelScale`、`buildScheduleHtml_bubbleLeaderStartsAtAttachRatio`、`buildScheduleHtml_textAlignDoesNotChangeBubbleHtml`、`buildScheduleSvg_textAlignDoesNotChangeBubbleTextX` | EXPORT-01, EDIT-24 |
+| `exportExcel.test.ts` | `buildExcelExportPayload_omitsSpeechBubblesWhenHidden`、`buildExcelExportPayload_bubbleIsRoundedRectAtSavedOffset`、`buildExcelExportPayload_exportsBubbleWithNegativeDy`、`buildExcelExportPayload_textAlignDoesNotChangeBubbleShape` | EXPORT-01, EDIT-24 |
 | `excel_drawing_patch.rs` | `speech_bubble_drawing_is_round_rect_and_plain_line` | EXPORT-01, EDIT-24 |
 | 同上 | `escapes font-family in SVG attributes but not in HTML CSS` | EXPORT-01 |
 | 同上 | `omits overlapping month header labels in month export but keeps grid lines` | NAV-02, EXPORT-02 |
@@ -1242,6 +1242,10 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `explainOverlayLayout.test.ts` | `buildExplanationOverlayGeometry_omitsChildMarkWhenParentCollapsed` | VIEW-16, EDIT-24 |
 | `commandPalette.test.ts` | `toggleBubblesHidden_labelShowsCurrentState` | EDIT-24 |
 | `Sidebar.bubbles.dom.test.tsx` | `hamburgerMenu_hidesSpeechBubblesAndClearsExplanation` | EDIT-24 |
+| 同上 | `sidebarBubble_menuCenterAndRightAlignBodyAndTextarea` | EDIT-24 |
+| 同上 | `sidebarBubble_alignUndoRedoRestoresAndMarksUnsaved` | EDIT-24, EDIT-10 |
+| 同上 | `sidebarBubble_alignSurvivesSaveAndReopen` | EDIT-24, FILE-02 |
+| 同上 | `sidebarBubble_collapsedPlusStaysPlusWhenTextAlignRight` | EDIT-24 |
 | `screenContext.test.ts` | `view_reportsBubblesHidden` | MCP-01, EDIT-24 |
 | `SidebarBubbles.chrome.test.tsx` | `speechBubbleChrome_drawsNothingWhenBubblesHidden` | EDIT-24, MCP-01 |
 | 同上 | `speechBubbleChrome_showsSavedCollapseAfterBubblesShownAgain` | EDIT-24 |
@@ -1271,6 +1275,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `speechBubbleChrome_childHiddenWhenParentRowFilteredOut` | EDIT-24, FILTER |
 | 同上 | `speechBubbleChrome_childBoxMatchesLayoutAtUiScale2` | EDIT-24, SET-01 |
 | 同上 | `speechBubbleChrome_childBubbleBodyIncludedForMcpPng` | EDIT-24, MCP-01 |
+| 同上 | `sidebarBubble_textAlignUnchangedAtUiScale2` | EDIT-24, SET-01 |
 | `ChartBarBubbles.chrome.test.tsx` | `chartBarChrome_hiddenWhenTaskFilteredOut` | EDIT-24, FILTER |
 | 同上 | `chartBarChrome_hiddenWhenTaskRowCollapsed` | EDIT-24, NAV-04 |
 | 同上 | `chartBarChrome_childHiddenWhenParentCollapsed` | EDIT-24, NAV-04 |
@@ -1288,6 +1293,11 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartBarRetarget_dropOnRowEastMidpointCommitsRow` | EDIT-24, EDIT-10, VIEW-16 |
 | 同上 | `chartBarChrome_deleteTaskRemovesBubbleUndoRestores` | EDIT-24, EDIT-10 |
 | 同上 | `chartBarChrome_minusCollapsesClearsExplanation`（`.chart-bar-bubbles-overlay` の「吹き出しを畳む」1件・文字−。押下後0件・「吹き出しを展開」1件。`bubbles` 1件・本文「バー吹き出し」・取り消し無効。説明帯は押下前あり押下後なし） | EDIT-24, VIEW-16 |
+| 同上 | `chartBarChrome_menuCenterAndRightAlignBodyAndTextarea` | EDIT-24 |
+| 同上 | `chartBarChrome_collapsedPlusStaysPlusWhenTextAlignRight` | EDIT-24 |
+| 同上 | `chartBarChrome_storedTextAlignRemainsDuringExplanation` | EDIT-24, VIEW-16 |
+| 同上 | `chartBarChrome_choosingAlignClearsExplanation` | EDIT-24, VIEW-16 |
+| 同上 | `updateBubble_textAlignOnMountedAppSetsBody` | EDIT-24, MCP-01 |
 | `exportHtml.test.ts` | `buildScheduleHtml_chartBarIncludesVisibleChild` | EDIT-24, EXPORT-01 |
 | 同上 | `buildScheduleHtml_chartBarOmitsHiddenChildAndHandle` | EDIT-24, EXPORT-01 |
 | `exportExcel.test.ts` | `buildExcelExportPayload_chartBarOmitsHiddenChild` | EDIT-24, EXPORT-01 |
@@ -1305,6 +1315,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartMilestoneChrome_showsRetargetHandleWhenSelected` | EDIT-24 |
 | 同上 | `chartMilestoneRetarget_rowCandidateAddsBodyOffset` | EDIT-24, VIEW-16 |
 | 同上 | `chartMilestoneChrome_minusCollapsesClearsExplanation`（`.chart-milestone-bubbles-overlay` の「吹き出しを畳む」1件・文字−。押下後0件・「吹き出しを展開」1件。`bubbles` 1件・本文「マイルストン吹き出し」・取り消し無効。説明帯は押下前あり押下後なし） | EDIT-24, VIEW-16 |
+| 同上 | `chartMilestoneChrome_menuCenterAndRightAlignBodyAndTextarea` | EDIT-24 |
+| 同上 | `chartMilestoneChrome_collapsedPlusStaysPlusWhenTextAlignRight` | EDIT-24 |
 | `exportHtml.test.ts` | `buildScheduleHtml_chartMilestoneIncludesVisibleChild` | EDIT-24, EXPORT-01 |
 | 同上 | `buildScheduleHtml_chartMilestoneOmitsHiddenChildAndHandle` | EDIT-24, EXPORT-01 |
 | `exportExcel.test.ts` | `buildExcelExportPayload_chartMilestoneOmitsHiddenChild` | EDIT-24, EXPORT-01 |
@@ -1334,6 +1346,10 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartPredecessorRetarget_dropOnRowEastMidpointCommitsRow` | EDIT-24 |
 | 同上 | `chartConnectionRetarget_dropOnRowEastMidpointCommitsRow` | EDIT-24 |
 | 同上 | `chartPredecessorChrome_editPlanClearPredecessorsRemovesBubbleUndoRestores` | EDIT-24, EDIT-10, MCP-01 |
+| 同上 | `chartPredecessorChrome_menuCenterAndRightAlignBodyAndTextarea` | EDIT-24 |
+| 同上 | `chartPredecessorChrome_collapsedPlusStaysPlusWhenTextAlignRight` | EDIT-24 |
+| 同上 | `chartConnectionTextAlign_menuCenterAndRightSetBodyAndTextarea` | EDIT-24 |
+| 同上 | `chartConnectionChrome_collapsedPlusStaysPlusWhenTextAlignRight` | EDIT-24 |
 | `chartBubbleRetarget.test.ts` | `chartConnectionChrome_retargetDrag_showsTwentyTwoCandidatesAtLiteralPixels`（候補22件。棒12・線10） | EDIT-24 |
 | `dependencies.test.ts` | `returns polyline midpoint at ratio half` | EDIT-24 |
 | `exportHtml.test.ts` | `buildScheduleHtml_chartPredecessorIncludesVisibleChild` | EDIT-24, EXPORT-01 |

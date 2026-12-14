@@ -25,6 +25,7 @@ import {
   directChildrenOfBubble,
   moveSpeechBubbleToEnd,
   parseSpeechBubbleColor,
+  parseSpeechBubbleTextAlign,
   mergeBubbleRemoval,
   removeBubblesForDeletedConnection,
   removeBubblesForDeletedMilestones,
@@ -2305,6 +2306,9 @@ export function useSchedule(
   }, []);
   const [speechBubbleEditingId, setSpeechBubbleEditingId] =
     useState<ScheduleId | null>(null);
+  const [speechBubbleEditDraftText, setSpeechBubbleEditDraftText] =
+    useState("");
+  const speechBubbleEditEscapeRestoreRef = useRef("");
   const requestSpeechBubbleEdit = useCallback(
     (bubbleId?: ScheduleId) => {
       const id = bubbleId ?? selectedBubbleIds[0];
@@ -2408,6 +2412,34 @@ export function useSchedule(
     [commitDocument],
   );
 
+  const beginSpeechBubbleTextEdit = useCallback((bubble: SpeechBubble) => {
+    setSpeechBubbleEditingId(bubble.id);
+    setSpeechBubbleEditDraftText(bubble.text);
+    speechBubbleEditEscapeRestoreRef.current = bubble.text;
+  }, []);
+
+  const cancelSpeechBubbleTextEdit = useCallback(() => {
+    setSpeechBubbleEditDraftText(speechBubbleEditEscapeRestoreRef.current);
+    setSpeechBubbleEditingId(null);
+  }, []);
+
+  const commitSpeechBubbleTextEdit = useCallback(
+    (bubbleId: ScheduleId) => {
+      const trimmed = speechBubbleEditDraftText;
+      if (trimmed.trim().length === 0) {
+        setSpeechBubbleEditDraftText(speechBubbleEditEscapeRestoreRef.current);
+        setSpeechBubbleEditingId(null);
+        return;
+      }
+      const bubble = bubbles?.find((item) => item.id === bubbleId);
+      if (bubble != null && bubble.text !== trimmed) {
+        commitSpeechBubbleText(bubbleId, trimmed);
+      }
+      setSpeechBubbleEditingId(null);
+    },
+    [bubbles, commitSpeechBubbleText, speechBubbleEditDraftText],
+  );
+
   const commitSpeechBubbleMove = useCallback(
     (
       bubbleId: ScheduleId,
@@ -2489,7 +2521,7 @@ export function useSchedule(
       bubbleId: ScheduleId,
       patch: Pick<
         SpeechBubblePatch,
-        "fill" | "textColor" | "bold" | "fontSize"
+        "fill" | "textColor" | "bold" | "fontSize" | "textAlign"
       >,
     ) => {
       commitDocument((doc) => {
@@ -2517,6 +2549,20 @@ export function useSchedule(
         }
         if ("fontSize" in patch) {
           normalized.fontSize = patch.fontSize;
+        }
+        if ("textAlign" in patch) {
+          if (patch.textAlign === null || patch.textAlign === "left") {
+            normalized.textAlign = null;
+          } else if (
+            patch.textAlign === "center" ||
+            patch.textAlign === "right"
+          ) {
+            const align = parseSpeechBubbleTextAlign(patch.textAlign);
+            if (align == null) return doc;
+            normalized.textAlign = align;
+          } else {
+            return doc;
+          }
         }
         const next = replaceSpeechBubble(list, bubbleId, normalized);
         if (next == null) return doc;
@@ -2838,6 +2884,12 @@ export function useSchedule(
     clearSpeechBubbleRequestEdit,
     speechBubbleEditingId,
     setSpeechBubbleEditingId,
+    speechBubbleEditDraftText,
+    setSpeechBubbleEditDraftText,
+    speechBubbleEditEscapeRestoreRef,
+    beginSpeechBubbleTextEdit,
+    cancelSpeechBubbleTextEdit,
+    commitSpeechBubbleTextEdit,
     requestSpeechBubbleEdit,
     stepSpeechBubbleSelection,
     commitSpeechBubbleText,

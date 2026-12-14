@@ -1,9 +1,12 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type MutableRefObject,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { ChartBubbleRetargetChrome } from "./ChartBubbleRetargetChrome";
@@ -74,6 +77,11 @@ type SpeechBubbleLayerProps = {
   retargetStaticCandidates?: readonly ChartBubbleRetargetCandidate[];
   canEditDocument?: boolean;
   speechBubbleEditingId?: ScheduleId | null;
+  speechBubbleEditDraftText?: string;
+  onSpeechBubbleEditDraftChange?: (text: string) => void;
+  speechBubbleEditEscapeRestoreRef?: MutableRefObject<string>;
+  onCommitSpeechBubbleTextEdit?: (bubbleId: ScheduleId) => void;
+  onCancelSpeechBubbleTextEdit?: () => void;
   onCommitSpeechBubbleRetarget?: (
     bubbleId: ScheduleId,
     target: SpeechBubble["target"],
@@ -109,6 +117,11 @@ export function SpeechBubbleLayer({
   retargetStaticCandidates = [],
   canEditDocument = false,
   speechBubbleEditingId = null,
+  speechBubbleEditDraftText = "",
+  onSpeechBubbleEditDraftChange,
+  speechBubbleEditEscapeRestoreRef,
+  onCommitSpeechBubbleTextEdit,
+  onCancelSpeechBubbleTextEdit,
   onCommitSpeechBubbleRetarget,
   onCommitSpeechBubbleMove,
   onSpeechBubbleDraggingChange,
@@ -117,6 +130,7 @@ export function SpeechBubbleLayer({
   layerVisible = true,
 }: SpeechBubbleLayerProps) {
   const heightByIdRef = useRef(new Map<ScheduleId, number>());
+  const editTextareaRef = useRef<HTMLTextAreaElement | null>(null);
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const moveDragRef = useRef<MoveDrag | null>(null);
   const [, bumpMeasure] = useState(0);
@@ -279,6 +293,39 @@ export function SpeechBubbleLayer({
     };
   }, [applyMovePointer, finishMoveDrag, host.allowMove]);
 
+  useLayoutEffect(() => {
+    if (speechBubbleEditingId == null) return;
+    const el = editTextareaRef.current;
+    if (el == null) return;
+    el.focus();
+    el.select();
+  }, [speechBubbleEditingId]);
+
+  const onEditKeyDown = useCallback(
+    (bubbleId: ScheduleId, event: ReactKeyboardEvent<HTMLTextAreaElement>) => {
+      event.stopPropagation();
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onCancelSpeechBubbleTextEdit?.();
+        return;
+      }
+      if (event.key !== "Enter") return;
+      const native = event.nativeEvent;
+      if (native.isComposing || native.keyCode === 229) {
+        return;
+      }
+      if (event.ctrlKey || event.metaKey) {
+        event.preventDefault();
+        onCommitSpeechBubbleTextEdit?.(bubbleId);
+        return;
+      }
+      if (event.shiftKey) return;
+      event.preventDefault();
+      onCommitSpeechBubbleTextEdit?.(bubbleId);
+    },
+    [onCancelSpeechBubbleTextEdit, onCommitSpeechBubbleTextEdit],
+  );
+
   if (
     !layerVisible ||
     bubblesHidden ||
@@ -304,6 +351,18 @@ export function SpeechBubbleLayer({
         const displayBox = sidebarBubbleDisplayBox(layout, collapsed, uiScale);
         const chrome = speechBubbleChromeStyle(bubble);
         const textTypography = speechBubbleTextTypography(bubble, uiScale);
+        const editing =
+          !collapsed &&
+          speechBubbleEditingId === bubble.id &&
+          onCommitSpeechBubbleTextEdit != null;
+        const bodyTypography = {
+          fontSize: textTypography.fontSize,
+          fontWeight: textTypography.fontWeight,
+          lineHeight: textTypography.lineHeight,
+          ...(textTypography.textAlign != null
+            ? { textAlign: textTypography.textAlign }
+            : {}),
+        };
         return (
           <SpeechBubbleBox
             key={bubble.id}
@@ -329,6 +388,9 @@ export function SpeechBubbleLayer({
               fontSize: textTypography.fontSize,
               fontWeight: textTypography.fontWeight,
               lineHeight: textTypography.lineHeight,
+              ...(textTypography.textAlign != null
+                ? { textAlign: textTypography.textAlign }
+                : {}),
             }}
             hasCustomFill={chrome.backgroundColor != null}
             shellColor={chrome.color ?? undefined}
@@ -336,29 +398,60 @@ export function SpeechBubbleLayer({
             onSelect={selectBubble}
             onBubbleContextMenu={onBubbleContextMenu}
           >
-            <div
-              className="sidebar-bubble-body"
-              ref={(node) => {
-                if (node == null) return;
-                const height = node.getBoundingClientRect().height;
-                const prev = heightByIdRef.current.get(bubble.id);
-                if (prev === height) return;
-                heightByIdRef.current.set(bubble.id, height);
-                bumpMeasure((value) => value + 1);
-              }}
-              onPointerDown={
-                host.allowMove
-                  ? (event) => beginMove(bubble, event)
-                  : undefined
-              }
-              style={
-                chrome.backgroundColor != null
-                  ? { backgroundColor: chrome.backgroundColor }
-                  : undefined
-              }
-            >
-              {bubble.text}
-            </div>
+            {editing ? (
+              <textarea
+                ref={editTextareaRef}
+                className="sidebar-bubble-textarea"
+                value={speechBubbleEditDraftText}
+                autoFocus
+                rows={1}
+                style={{
+                  ...bodyTypography,
+                  ...(chrome.backgroundColor != null
+                    ? { backgroundColor: chrome.backgroundColor }
+                    : {}),
+                  ...(chrome.color != null ? { color: chrome.color } : {}),
+                }}
+                onChange={(event) =>
+                  onSpeechBubbleEditDraftChange?.(event.target.value)
+                }
+                onBlur={() => onCommitSpeechBubbleTextEdit?.(bubble.id)}
+                onKeyDown={(event) => onEditKeyDown(bubble.id, event)}
+                onKeyUp={(event) => event.stopPropagation()}
+                onPointerDown={(event) => {
+                  if (speechBubbleEditEscapeRestoreRef != null) {
+                    speechBubbleEditEscapeRestoreRef.current =
+                      speechBubbleEditDraftText;
+                  }
+                  event.stopPropagation();
+                }}
+              />
+            ) : (
+              <div
+                className="sidebar-bubble-body"
+                ref={(node) => {
+                  if (node == null) return;
+                  const height = node.getBoundingClientRect().height;
+                  const prev = heightByIdRef.current.get(bubble.id);
+                  if (prev === height) return;
+                  heightByIdRef.current.set(bubble.id, height);
+                  bumpMeasure((value) => value + 1);
+                }}
+                onPointerDown={
+                  host.allowMove
+                    ? (event) => beginMove(bubble, event)
+                    : undefined
+                }
+                style={{
+                  ...bodyTypography,
+                  ...(chrome.backgroundColor != null
+                    ? { backgroundColor: chrome.backgroundColor }
+                    : {}),
+                }}
+              >
+                {bubble.text}
+              </div>
+            )}
           </SpeechBubbleBox>
         );
       })}

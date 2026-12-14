@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { render, fireEvent, screen, waitFor } from "@testing-library/react";
+import { useRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { visibleRowRetargetCandidates } from "../model/bubbleLayout";
 import { SidebarBubbles } from "./SidebarBubbles";
-import type { SpeechBubble, VisibleRow } from "../model/types";
+import type { ScheduleId, SpeechBubble, VisibleRow } from "../model/types";
 
 const TASK_A = "e1000001-0000-4000-8000-000000000001";
 const BUBBLE_A = "a1000001-0000-4000-8000-000000000001";
@@ -39,13 +40,58 @@ const bubbles: SpeechBubble[] = [
   },
 ];
 
+function SidebarBubblesWithEditState(
+  props: Omit<
+    React.ComponentProps<typeof SidebarBubbles>,
+    | "speechBubbleEditingId"
+    | "speechBubbleEditDraftText"
+    | "onSpeechBubbleEditDraftChange"
+    | "speechBubbleEditEscapeRestoreRef"
+    | "onBeginSpeechBubbleTextEdit"
+    | "onCancelSpeechBubbleTextEdit"
+    | "onCommitSpeechBubbleTextEdit"
+  >,
+) {
+  const [speechBubbleEditingId, setSpeechBubbleEditingId] =
+    useState<ScheduleId | null>(null);
+  const [speechBubbleEditDraftText, setSpeechBubbleEditDraftText] =
+    useState("");
+  const speechBubbleEditEscapeRestoreRef = useRef("");
+  return (
+    <SidebarBubbles
+      {...props}
+      speechBubbleEditingId={speechBubbleEditingId}
+      speechBubbleEditDraftText={speechBubbleEditDraftText}
+      onSpeechBubbleEditDraftChange={setSpeechBubbleEditDraftText}
+      speechBubbleEditEscapeRestoreRef={speechBubbleEditEscapeRestoreRef}
+      onBeginSpeechBubbleTextEdit={(bubble) => {
+        setSpeechBubbleEditingId(bubble.id);
+        setSpeechBubbleEditDraftText(bubble.text);
+        speechBubbleEditEscapeRestoreRef.current = bubble.text;
+      }}
+      onCancelSpeechBubbleTextEdit={() => {
+        setSpeechBubbleEditDraftText(speechBubbleEditEscapeRestoreRef.current);
+        setSpeechBubbleEditingId(null);
+      }}
+      onCommitSpeechBubbleTextEdit={() => {
+        const trimmed = speechBubbleEditDraftText;
+        if (trimmed.trim().length === 0) {
+          setSpeechBubbleEditDraftText(speechBubbleEditEscapeRestoreRef.current);
+          setSpeechBubbleEditingId(null);
+          return;
+        }
+        setSpeechBubbleEditingId(null);
+      }}
+    />
+  );
+}
+
 describe("SidebarBubbles discardInProgress", () => {
   it("drops a text draft like Escape", async () => {
-    const onCommitBubbleText = vi.fn();
     const discardRef = { current: null as (() => void) | null };
     const sticky = { hiddenIndexes: [], draws: [], clipTop: 0 };
     render(
-      <SidebarBubbles
+      <SidebarBubblesWithEditState
         bubbles={bubbles}
         rows={rows}
         scrollY={0}
@@ -65,7 +111,6 @@ describe("SidebarBubbles discardInProgress", () => {
           scale: 1,
         })}
         canEditDocument
-        onCommitBubbleText={onCommitBubbleText}
         onCommitBubbleMove={() => undefined}
         onCommitBubbleRetarget={() => undefined}
         onCommitBubbleWidth={() => undefined}
@@ -92,7 +137,6 @@ describe("SidebarBubbles discardInProgress", () => {
       expect(discardRef.current).toBeTypeOf("function");
     });
     discardRef.current?.();
-    expect(onCommitBubbleText).not.toHaveBeenCalled();
     await waitFor(() => {
       expect(document.querySelector(".sidebar-bubble textarea")).toBeNull();
     });

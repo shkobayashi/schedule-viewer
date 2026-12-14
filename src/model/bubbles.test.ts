@@ -491,6 +491,38 @@ describe("validateBubbles", () => {
       validateBubbles(doc).some((i) => i.path.endsWith("/target")),
     ).toBe(true);
   });
+
+  it("validateBubbles_rejectsTextAlignLeftAndJustify", () => {
+    for (const textAlign of ["left", "justify"]) {
+      const issues = validateBubbles(
+        taskDoc({
+          bubbles: [bubble({ textAlign } as unknown as SpeechBubble)],
+        }),
+      );
+      expect(
+        issues.some(
+          (i) =>
+            i.path.endsWith("/textAlign") &&
+            i.message.includes('"center"') &&
+            i.message.includes('"right"'),
+        ),
+      ).toBe(true);
+    }
+    expect(
+      validateBubbles(
+        taskDoc({
+          bubbles: [
+            bubble({ textAlign: "center" }),
+            bubble({
+              id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+              text: "右",
+              textAlign: "right",
+            }),
+          ],
+        }),
+      ),
+    ).toEqual([]);
+  });
 });
 
 describe("hierarchy delete removes bubbles on removed child rows", () => {

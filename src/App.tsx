@@ -4444,7 +4444,7 @@ function App() {
     });
     return {
       selectedBubbleId,
-      speechBubbleTextEditing: schedule.speechBubbleEditingId != null,
+      speechBubbleTextEditing,
       speechBubbleTargetRowId: target?.rowId ?? null,
       speechBubbleTargetRowKind: target?.kind ?? null,
       visibleSpeechBubbleCount: visibleSpeechBubbleCount(
@@ -4454,7 +4454,7 @@ function App() {
       ),
       bubblesHidden: schedule.bubblesHidden,
     };
-  }, [chartVisibleRows, schedule, sidebarBubbleLayoutEnv]);
+  }, [chartVisibleRows, schedule, sidebarBubbleLayoutEnv, speechBubbleTextEditing]);
 
   const commandPaletteContext = useMemo(
     () => ({
@@ -5283,7 +5283,7 @@ function App() {
       commandKey: usesCommandKey(navigator.platform || navigator.userAgent),
       canDeleteOutlineBranch,
       bubbles: schedule.bubbles,
-      speechBubbleTextEditing: schedule.speechBubbleEditingId != null,
+      speechBubbleTextEditing,
       colorScheme: resolvedColorScheme,
       handlers: contextMenuItemHandlers,
     });
@@ -5296,7 +5296,7 @@ function App() {
     levels,
     resolvedColorScheme,
     schedule.bubbles,
-    schedule.speechBubbleEditingId,
+    speechBubbleTextEditing,
     lineageTask?.id,
     milestones,
     outline,
@@ -5704,7 +5704,6 @@ function App() {
             sidebarWidth={sidebarWidth}
             canEditDocument={scheduleFile.startupSettled}
             bubbles={schedule.bubbles}
-            onCommitSpeechBubbleText={schedule.commitSpeechBubbleText}
             onCommitSpeechBubbleMove={schedule.commitSpeechBubbleMove}
             onCommitSpeechBubbleRetarget={schedule.commitSpeechBubbleRetarget}
             onCommitSpeechBubbleWidth={schedule.commitSpeechBubbleWidth}
@@ -5719,7 +5718,14 @@ function App() {
               schedule.clearSpeechBubbleRequestEdit
             }
             speechBubbleEditingId={schedule.speechBubbleEditingId}
-            onSpeechBubbleEditingIdChange={schedule.setSpeechBubbleEditingId}
+            speechBubbleEditDraftText={schedule.speechBubbleEditDraftText}
+            onSpeechBubbleEditDraftChange={schedule.setSpeechBubbleEditDraftText}
+            speechBubbleEditEscapeRestoreRef={
+              schedule.speechBubbleEditEscapeRestoreRef
+            }
+            onBeginSpeechBubbleTextEdit={schedule.beginSpeechBubbleTextEdit}
+            onCancelSpeechBubbleTextEdit={schedule.cancelSpeechBubbleTextEdit}
+            onCommitSpeechBubbleTextEdit={schedule.commitSpeechBubbleTextEdit}
             hoveredBubbleIdRef={hoveredBubbleIdRef}
             onWheelBodyDom={onWheelBodyDom}
             onSpeechBubbleTextEditingChange={setSpeechBubbleTextEditing}

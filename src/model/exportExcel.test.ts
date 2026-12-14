@@ -1166,6 +1166,20 @@ describe("exportExcel", () => {
     expect(expanded.speechBubbleLeaders[0]?.fromXOffsetPx).toBe(0);
   });
 
+  it("buildExcelExportPayload_textAlignDoesNotChangeShapes", () => {
+    const left = excelBubble();
+    const right: SpeechBubble = { ...excelBubble(), textAlign: "right" };
+    const payloadLeft = buildExcelExportPayload({
+      ...baseInput(),
+      bubbles: [left],
+    });
+    const payloadRight = buildExcelExportPayload({
+      ...baseInput(),
+      bubbles: [right],
+    });
+    expect(payloadLeft.speechBubbleShapes).toEqual(payloadRight.speechBubbleShapes);
+  });
+
   it("buildExcelExportPayload_exportsBubbleWithNegativeDy", () => {
     const bubble: SpeechBubble = {
       ...excelBubble(),

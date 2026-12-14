@@ -160,7 +160,6 @@ type TimelineProps = {
   sidebarWidth: number;
   canEditDocument: boolean;
   bubbles?: readonly SpeechBubble[];
-  onCommitSpeechBubbleText: (bubbleId: ScheduleId, text: string) => void;
   onCommitSpeechBubbleMove: (
     bubbleId: ScheduleId,
     dx: number,
@@ -188,7 +187,12 @@ type TimelineProps = {
   speechBubbleRequestEditId?: ScheduleId | null;
   onSpeechBubbleRequestEditConsumed?: () => void;
   speechBubbleEditingId?: ScheduleId | null;
-  onSpeechBubbleEditingIdChange?: (bubbleId: ScheduleId | null) => void;
+  speechBubbleEditDraftText: string;
+  onSpeechBubbleEditDraftChange: (text: string) => void;
+  speechBubbleEditEscapeRestoreRef: React.MutableRefObject<string>;
+  onBeginSpeechBubbleTextEdit: (bubble: import("../model/types").SpeechBubble) => void;
+  onCancelSpeechBubbleTextEdit: () => void;
+  onCommitSpeechBubbleTextEdit: (bubbleId: ScheduleId) => void;
   hoveredBubbleIdRef?: React.MutableRefObject<ScheduleId | null>;
   onWheelBodyDom: (evt: WheelEvent) => void;
   onSpeechBubbleTextEditingChange?: (editing: boolean) => void;
@@ -272,7 +276,6 @@ export function Timeline({
   sidebarWidth,
   canEditDocument,
   bubbles,
-  onCommitSpeechBubbleText,
   onCommitSpeechBubbleMove,
   onCommitSpeechBubbleRetarget,
   onCommitSpeechBubbleWidth,
@@ -285,7 +288,12 @@ export function Timeline({
   speechBubbleRequestEditId = null,
   onSpeechBubbleRequestEditConsumed,
   speechBubbleEditingId = null,
-  onSpeechBubbleEditingIdChange,
+  speechBubbleEditDraftText,
+  onSpeechBubbleEditDraftChange,
+  speechBubbleEditEscapeRestoreRef,
+  onBeginSpeechBubbleTextEdit,
+  onCancelSpeechBubbleTextEdit,
+  onCommitSpeechBubbleTextEdit,
   hoveredBubbleIdRef,
   onWheelBodyDom,
   onSpeechBubbleTextEditingChange,
@@ -911,6 +919,11 @@ export function Timeline({
             chartRetargetContext={chartRetargetContext}
             canEditDocument={canEditDocument}
             speechBubbleEditingId={speechBubbleEditingId}
+            speechBubbleEditDraftText={speechBubbleEditDraftText}
+            onSpeechBubbleEditDraftChange={onSpeechBubbleEditDraftChange}
+            speechBubbleEditEscapeRestoreRef={speechBubbleEditEscapeRestoreRef}
+            onCommitSpeechBubbleTextEdit={onCommitSpeechBubbleTextEdit}
+            onCancelSpeechBubbleTextEdit={onCancelSpeechBubbleTextEdit}
             onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
             onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
             rowRetargetCandidates={rowRetargetCandidates}
@@ -1014,7 +1027,6 @@ export function Timeline({
           sidebarWidth={sidebarWidth}
           uiScale={uiScale}
           canEditDocument={canEditDocument}
-          onCommitBubbleText={onCommitSpeechBubbleText}
           onCommitBubbleMove={onCommitSpeechBubbleMove}
           onCommitBubbleRetarget={onCommitSpeechBubbleRetarget}
           onCommitBubbleWidth={onCommitSpeechBubbleWidth}
@@ -1027,7 +1039,13 @@ export function Timeline({
           onSelectedBubbleIdChange={onSelectedBubbleIdChange}
           requestEditBubbleId={speechBubbleRequestEditId}
           onRequestEditBubbleConsumed={onSpeechBubbleRequestEditConsumed}
-          onEditingBubbleIdChange={onSpeechBubbleEditingIdChange}
+          speechBubbleEditingId={speechBubbleEditingId}
+          speechBubbleEditDraftText={speechBubbleEditDraftText}
+          onSpeechBubbleEditDraftChange={onSpeechBubbleEditDraftChange}
+          speechBubbleEditEscapeRestoreRef={speechBubbleEditEscapeRestoreRef}
+          onBeginSpeechBubbleTextEdit={onBeginSpeechBubbleTextEdit}
+          onCancelSpeechBubbleTextEdit={onCancelSpeechBubbleTextEdit}
+          onCommitSpeechBubbleTextEdit={onCommitSpeechBubbleTextEdit}
           hoveredBubbleIdRef={hoveredBubbleIdRef}
           onWheel={onWheelBodyDom}
           onTextEditingChange={onSpeechBubbleTextEditingChange}
@@ -1070,6 +1088,11 @@ export function Timeline({
           chartRetargetContext={chartRetargetContext}
           canEditDocument={canEditDocument}
           speechBubbleEditingId={speechBubbleEditingId}
+          speechBubbleEditDraftText={speechBubbleEditDraftText}
+          onSpeechBubbleEditDraftChange={onSpeechBubbleEditDraftChange}
+          speechBubbleEditEscapeRestoreRef={speechBubbleEditEscapeRestoreRef}
+          onCommitSpeechBubbleTextEdit={onCommitSpeechBubbleTextEdit}
+          onCancelSpeechBubbleTextEdit={onCancelSpeechBubbleTextEdit}
           onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
           onCommitSpeechBubbleMove={onCommitSpeechBubbleMove}
           onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
@@ -1092,6 +1115,11 @@ export function Timeline({
           chartRetargetContext={chartRetargetContext}
           canEditDocument={canEditDocument}
           speechBubbleEditingId={speechBubbleEditingId}
+          speechBubbleEditDraftText={speechBubbleEditDraftText}
+          onSpeechBubbleEditDraftChange={onSpeechBubbleEditDraftChange}
+          speechBubbleEditEscapeRestoreRef={speechBubbleEditEscapeRestoreRef}
+          onCommitSpeechBubbleTextEdit={onCommitSpeechBubbleTextEdit}
+          onCancelSpeechBubbleTextEdit={onCancelSpeechBubbleTextEdit}
           onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
           onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
           rowRetargetCandidates={rowRetargetCandidates}

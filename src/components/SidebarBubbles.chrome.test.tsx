@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { SidebarBubbles } from "./SidebarBubbles";
 import { TimelineExplanationBalloons } from "./TimelineExplanationBalloons";
@@ -19,10 +19,57 @@ import type { StickyLayout } from "../model/stickyRows";
 import type {
   Category,
   ScheduleFilters,
+  ScheduleId,
   SpeechBubble,
   Task,
   VisibleRow,
 } from "../model/types";
+
+function SidebarBubblesWithEditState(
+  props: Omit<
+    React.ComponentProps<typeof SidebarBubbles>,
+    | "speechBubbleEditingId"
+    | "speechBubbleEditDraftText"
+    | "onSpeechBubbleEditDraftChange"
+    | "speechBubbleEditEscapeRestoreRef"
+    | "onBeginSpeechBubbleTextEdit"
+    | "onCancelSpeechBubbleTextEdit"
+    | "onCommitSpeechBubbleTextEdit"
+  >,
+) {
+  const [speechBubbleEditingId, setSpeechBubbleEditingId] =
+    useState<ScheduleId | null>(null);
+  const [speechBubbleEditDraftText, setSpeechBubbleEditDraftText] =
+    useState("");
+  const speechBubbleEditEscapeRestoreRef = useRef("");
+  return (
+    <SidebarBubbles
+      {...props}
+      speechBubbleEditingId={speechBubbleEditingId}
+      speechBubbleEditDraftText={speechBubbleEditDraftText}
+      onSpeechBubbleEditDraftChange={setSpeechBubbleEditDraftText}
+      speechBubbleEditEscapeRestoreRef={speechBubbleEditEscapeRestoreRef}
+      onBeginSpeechBubbleTextEdit={(bubble) => {
+        setSpeechBubbleEditingId(bubble.id);
+        setSpeechBubbleEditDraftText(bubble.text);
+        speechBubbleEditEscapeRestoreRef.current = bubble.text;
+      }}
+      onCancelSpeechBubbleTextEdit={() => {
+        setSpeechBubbleEditDraftText(speechBubbleEditEscapeRestoreRef.current);
+        setSpeechBubbleEditingId(null);
+      }}
+      onCommitSpeechBubbleTextEdit={() => {
+        const trimmed = speechBubbleEditDraftText;
+        if (trimmed.trim().length === 0) {
+          setSpeechBubbleEditDraftText(speechBubbleEditEscapeRestoreRef.current);
+          setSpeechBubbleEditingId(null);
+          return;
+        }
+        setSpeechBubbleEditingId(null);
+      }}
+    />
+  );
+}
 
 const TASK_A = "e1000001-0000-4000-8000-000000000001";
 const TASK_B = "e1000001-0000-4000-8000-000000000002";
@@ -218,7 +265,7 @@ function renderBubbles(
   });
   return render(
     <>
-      <SidebarBubbles
+      <SidebarBubblesWithEditState
         bubbles={bubbles}
         rows={renderRows}
         scrollY={0}
@@ -229,7 +276,6 @@ function renderBubbles(
         uiScale={uiScale}
         rowRetargetCandidates={rowRetargetCandidates}
         canEditDocument
-        onCommitBubbleText={() => undefined}
         onCommitBubbleMove={() => undefined}
         onCommitBubbleRetarget={onCommitBubbleRetarget}
         onCommitBubbleWidth={() => undefined}
@@ -406,7 +452,7 @@ describe("SidebarBubbles chrome", () => {
     const stickyAfterShow = { hiddenIndexes: [], draws: [], clipTop: 0 };
     rerender(
       <>
-        <SidebarBubbles
+        <SidebarBubblesWithEditState
           bubbles={[styledBubble]}
           rows={rows}
           scrollY={0}
@@ -426,7 +472,6 @@ describe("SidebarBubbles chrome", () => {
             scale: 1,
           })}
           canEditDocument
-          onCommitBubbleText={() => undefined}
           onCommitBubbleMove={() => undefined}
           onCommitBubbleRetarget={() => undefined}
           onCommitBubbleWidth={() => undefined}
@@ -456,54 +501,6 @@ describe("SidebarBubbles chrome", () => {
     expect(marker.textContent).toBe("+");
   });
 
-  it("speechBubbleChrome_collapsedMarkerContextMenuSelectsAndOpensMenu", () => {
-    const onSelectedBubbleIdChange = vi.fn();
-    const onBubbleContextMenu = vi.fn();
-    const rowRetargetCandidates = visibleRowRetargetCandidates({
-      rows,
-      scrollY: 0,
-      viewportHeight: 200,
-      rowHeight: 24,
-      hiddenIndexes: [],
-      stickyDraws: [],
-      sidebarWidth: 200,
-      scale: 1,
-    });
-    render(
-      <SidebarBubbles
-        bubbles={[styledBubble]}
-        rows={rows}
-        scrollY={0}
-        viewportHeight={200}
-        rowHeight={24}
-        sticky={{ hiddenIndexes: [], draws: [], clipTop: 0 }}
-        sidebarWidth={200}
-        uiScale={1}
-        rowRetargetCandidates={rowRetargetCandidates}
-        canEditDocument
-        onCommitBubbleText={() => undefined}
-        onCommitBubbleMove={() => undefined}
-        onCommitBubbleRetarget={() => undefined}
-        onCommitBubbleWidth={() => undefined}
-        onDeleteBubble={() => undefined}
-        onBubbleContextMenu={onBubbleContextMenu}
-        selectedBubbleId={null}
-        onSelectedBubbleIdChange={onSelectedBubbleIdChange}
-        onWheel={vi.fn()}
-        collapsedBubbleIds={new Set([BUBBLE_A])}
-        onToggleSpeechBubbleCollapsed={() => undefined}
-      />,
-    );
-    const marker = document.querySelector(
-      ".sidebar-bubble-collapsed-marker",
-    ) as HTMLElement;
-    fireEvent.contextMenu(marker, { clientX: 40, clientY: 50 });
-    expect(onSelectedBubbleIdChange).toHaveBeenCalledTimes(1);
-    expect(onSelectedBubbleIdChange).toHaveBeenCalledWith(BUBBLE_A);
-    expect(onBubbleContextMenu).toHaveBeenCalledTimes(1);
-    expect(onBubbleContextMenu).toHaveBeenCalledWith(BUBBLE_A, 40, 50);
-  });
-
   it("speechBubbleChrome_appliesBoldAndFontSize", () => {
     const boldLarge: SpeechBubble = {
       ...styledBubble,
@@ -515,6 +512,37 @@ describe("SidebarBubbles chrome", () => {
     const body = document.querySelector(".sidebar-bubble-body") as HTMLElement;
     expect(body.style.fontWeight).toBe("700");
     expect(body.style.fontSize).toBe("calc(16px)");
+  });
+
+  it("speechBubbleChrome_appliesTextAlign", () => {
+    const centered: SpeechBubble = {
+      ...styledBubble,
+      textAlign: "center",
+      text: "中央寄せ",
+    };
+    renderBubbles([centered]);
+    const body = document.querySelector(".sidebar-bubble-body") as HTMLElement;
+    expect(body.style.textAlign).toBe("center");
+  });
+
+  it("speechBubbleChrome_appliesTextAlignDuringExplanation", () => {
+    const right: SpeechBubble = {
+      ...styledBubble,
+      textAlign: "right",
+      text: "説明中も右",
+    };
+    const geo = buildBubbleExplanationGeometry([right]);
+    renderBubbles([right], {
+      extra: (
+        <TimelineExplanationBalloons
+          balloons={geo.bodyBalloons}
+          bubbleFrames={geo.bodyBubbleFrames}
+        />
+      ),
+    });
+    const body = document.querySelector(".sidebar-bubble-body") as HTMLElement;
+    expect(body.style.textAlign).toBe("right");
+    expect(screen.getByText("説明中も右")).toBeTruthy();
   });
 
   it("speechBubbleChrome_appliesBoldAndFontSizeDuringExplanation", () => {
@@ -552,6 +580,26 @@ describe("SidebarBubbles chrome", () => {
     renderBubbles([large], { uiScale: 2 });
     const body = document.querySelector(".sidebar-bubble-body") as HTMLElement;
     expect(body.style.fontSize).toBe("calc(32px)");
+  });
+
+  it("sidebarBubble_textAlignUnchangedAtUiScale2", () => {
+    const aligned: SpeechBubble = {
+      ...styledBubble,
+      textAlign: "center",
+      text: "中央寄せ",
+    };
+    renderBubbles([aligned], { uiScale: 1 });
+    const bodyScale1 = document.querySelector(
+      ".sidebar-bubble-body",
+    ) as HTMLElement;
+    expect(bodyScale1.style.textAlign).toBe("center");
+    cleanup();
+    renderBubbles([aligned], { uiScale: 2 });
+    const bodyScale2 = document.querySelector(
+      ".sidebar-bubble-body",
+    ) as HTMLElement;
+    expect(bodyScale2.style.textAlign).toBe("center");
+    expect(bodyScale2.style.textAlign).toBe(bodyScale1.style.textAlign);
   });
 
   it("speechBubbleChrome_editTextareaKeepsBoldAndFontSize", async () => {

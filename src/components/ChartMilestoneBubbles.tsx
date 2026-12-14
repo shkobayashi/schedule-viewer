@@ -43,6 +43,11 @@ type ChartMilestoneBubblesProps = {
   chartRetargetContext?: ChartBubbleRetargetContext | null;
   canEditDocument?: boolean;
   speechBubbleEditingId?: ScheduleId | null;
+  speechBubbleEditDraftText?: string;
+  onSpeechBubbleEditDraftChange?: (text: string) => void;
+  speechBubbleEditEscapeRestoreRef?: import("react").MutableRefObject<string>;
+  onCommitSpeechBubbleTextEdit?: (bubbleId: ScheduleId) => void;
+  onCancelSpeechBubbleTextEdit?: () => void;
   onCommitSpeechBubbleRetarget?: (
     bubbleId: ScheduleId,
     target: SpeechBubble["target"],
@@ -75,6 +80,11 @@ export function ChartMilestoneBubbles({
   chartRetargetContext = null,
   canEditDocument = false,
   speechBubbleEditingId = null,
+  speechBubbleEditDraftText = "",
+  onSpeechBubbleEditDraftChange,
+  speechBubbleEditEscapeRestoreRef,
+  onCommitSpeechBubbleTextEdit,
+  onCancelSpeechBubbleTextEdit,
   onCommitSpeechBubbleRetarget,
   onSpeechBubbleDraggingChange,
   rowRetargetCandidates = [],
@@ -143,6 +153,11 @@ export function ChartMilestoneBubbles({
       }
       canEditDocument={canEditDocument}
       speechBubbleEditingId={speechBubbleEditingId}
+      speechBubbleEditDraftText={speechBubbleEditDraftText}
+      onSpeechBubbleEditDraftChange={onSpeechBubbleEditDraftChange}
+      speechBubbleEditEscapeRestoreRef={speechBubbleEditEscapeRestoreRef}
+      onCommitSpeechBubbleTextEdit={onCommitSpeechBubbleTextEdit}
+      onCancelSpeechBubbleTextEdit={onCancelSpeechBubbleTextEdit}
       onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
       onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
       rowRetargetCandidates={rowRetargetCandidates}
