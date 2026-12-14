@@ -28,6 +28,7 @@ import {
   mountApp,
   pressKey,
 } from "../test/appDomMount";
+import { expectExpandedBubbleBorderWidths } from "../test/expectExpandedBubbleBorderWidths";
 import {
   CHART_LINK_CAT_COLLAPSED,
   CHART_LINK_CHILD,
@@ -1466,7 +1467,7 @@ describe("ChartLinkBubbles chrome", () => {
       expect(Number.parseFloat(el.style.top)).toBe(71);
       return el;
     });
-    expect(bubble.style.borderTopWidth).toBe("1px");
+    expectExpandedBubbleBorderWidths(bubble, "1px");
     const tail = document.querySelector(
       ".chart-link-bubbles-overlay .sidebar-bubble-tail",
     );
@@ -1483,7 +1484,7 @@ describe("ChartLinkBubbles chrome", () => {
     pressKey(settings, { key: "Escape" });
 
     await waitFor(() => {
-      expect(bubble.style.borderTopWidth).toBe("2.5px");
+      expectExpandedBubbleBorderWidths(bubble, "2.5px");
       expect(tail.getAttribute("stroke-width")).toBe("2.5");
       expect(getComputedStyle(tail).strokeWidth).toBe("2.5px");
     });
@@ -1514,7 +1515,7 @@ describe("ChartLinkBubbles chrome", () => {
       expect(Number.parseFloat(el.style.top)).toBe(64);
       return el;
     });
-    expect(bubble.style.borderTopWidth).toBe("1px");
+    expectExpandedBubbleBorderWidths(bubble, "1px");
     const tail = document.querySelector(
       ".chart-link-bubbles-overlay .sidebar-bubble-tail",
     );
@@ -1531,7 +1532,7 @@ describe("ChartLinkBubbles chrome", () => {
     pressKey(settings, { key: "Escape" });
 
     await waitFor(() => {
-      expect(bubble.style.borderTopWidth).toBe("2.5px");
+      expectExpandedBubbleBorderWidths(bubble, "2.5px");
       expect(tail.getAttribute("stroke-width")).toBe("2.5");
       expect(getComputedStyle(tail).strokeWidth).toBe("2.5px");
     });

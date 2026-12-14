@@ -23,6 +23,7 @@ import {
   pressKey,
   waitForAppReady,
 } from "../test/appDomMount";
+import { expectExpandedBubbleBorderWidths } from "../test/expectExpandedBubbleBorderWidths";
 import { createAppDomInvoke } from "../test/appDomInvoke";
 import {
   installDomFlowPrereqs,
@@ -1153,7 +1154,7 @@ describe("Sidebar speech bubbles", () => {
     expect(document.querySelectorAll(".sidebar-bubbles-overlay .sidebar-bubble")).toHaveLength(1);
     expect(bubble.textContent).toContain("吹き出し");
     expect(bubble.style.left).toBe("12px");
-    expect(bubble.style.borderTopWidth).toBe("1px");
+    expectExpandedBubbleBorderWidths(bubble, "1px");
     const tail = document.querySelector(
       ".sidebar-bubbles-overlay .sidebar-bubble-tail",
     );
@@ -1171,7 +1172,7 @@ describe("Sidebar speech bubbles", () => {
     pressKey(settings, { key: "Escape" });
 
     await waitFor(() => {
-      expect(bubble.style.borderTopWidth).toBe("2.5px");
+      expectExpandedBubbleBorderWidths(bubble, "2.5px");
       expect(tail.getAttribute("stroke-width")).toBe("2.5");
       expect(getComputedStyle(tail).strokeWidth).toBe("2.5px");
     });

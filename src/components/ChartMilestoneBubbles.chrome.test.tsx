@@ -32,6 +32,7 @@ import {
   mountApp,
   pressKey,
 } from "../test/appDomMount";
+import { expectExpandedBubbleBorderWidths } from "../test/expectExpandedBubbleBorderWidths";
 import {
   CHART_MS_BUBBLE,
   CHART_MS_CAT,
@@ -688,12 +689,11 @@ describe("ChartMilestoneBubbles chrome", () => {
       expect(Number.parseFloat(el.style.left)).toBe(149.5);
       return el;
     });
-    const bubbleTop = Number.parseFloat(bubble.style.top);
     expect(appMilestoneBubbleElements()).toHaveLength(1);
     expect(bubble.textContent).toContain("マイルストン吹き出し");
     expect(Number.parseFloat(bubble.style.left)).toBe(149.5);
-    expect(Number.parseFloat(bubble.style.top)).toBe(bubbleTop);
-    expect(bubble.style.borderTopWidth).toBe("1px");
+    expect(Number.parseFloat(bubble.style.top)).toBe(-17);
+    expectExpandedBubbleBorderWidths(bubble, "1px");
     const tail = document.querySelector(
       ".chart-milestone-bubbles-overlay .sidebar-bubble-tail",
     );
@@ -710,13 +710,13 @@ describe("ChartMilestoneBubbles chrome", () => {
     pressKey(settings, { key: "Escape" });
 
     await waitFor(() => {
-      expect(bubble.style.borderTopWidth).toBe("2.5px");
+      expectExpandedBubbleBorderWidths(bubble, "2.5px");
       expect(tail.getAttribute("stroke-width")).toBe("2.5");
       expect(getComputedStyle(tail).strokeWidth).toBe("2.5px");
     });
     expect(appMilestoneBubbleElements()).toHaveLength(1);
     expect(bubble.textContent).toContain("マイルストン吹き出し");
     expect(Number.parseFloat(bubble.style.left)).toBe(149.5);
-    expect(Number.parseFloat(bubble.style.top)).toBe(bubbleTop);
+    expect(Number.parseFloat(bubble.style.top)).toBe(-17);
   }, 15000);
 });

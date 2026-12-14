@@ -25,6 +25,7 @@ import {
   pressKey,
   saveViaShortcut,
 } from "./test/appDomMount";
+import { expectExpandedBubbleBorderWidths } from "./test/expectExpandedBubbleBorderWidths";
 import {
   installDomFlowPrereqs,
   seedRegressionCatalogs,
@@ -400,7 +401,7 @@ describe("App flows (Issue 548 coverage)", () => {
       if (!(el instanceof SVGElement)) throw new Error("tail missing");
       const box = document.querySelector(".sidebar-bubbles-overlay .sidebar-bubble");
       if (!(box instanceof HTMLElement)) throw new Error("bubble missing");
-      expect(box.style.borderTopWidth).toBe("1px");
+      expectExpandedBubbleBorderWidths(box, "1px");
       expect(el.getAttribute("stroke-width")).toBe("1.5");
       expect(getComputedStyle(el).strokeWidth).toBe("1.5px");
     });
@@ -418,7 +419,7 @@ describe("App flows (Issue 548 coverage)", () => {
       if (!(el instanceof SVGElement)) throw new Error("tail missing");
       const box = document.querySelector(".sidebar-bubbles-overlay .sidebar-bubble");
       if (!(box instanceof HTMLElement)) throw new Error("bubble missing");
-      expect(box.style.borderTopWidth).toBe("5px");
+      expectExpandedBubbleBorderWidths(box, "5px");
       expect(el.getAttribute("stroke-width")).toBe("5");
       expect(getComputedStyle(el).strokeWidth).toBe("5px");
     });

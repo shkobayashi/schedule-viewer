@@ -171,7 +171,7 @@ export function SpeechBubbleBox(props: SpeechBubbleBoxProps) {
         top: positionTop,
         width: boxWidth,
         ...(expandedBorderTopWidthPx != null
-          ? { borderTopWidth: `${expandedBorderTopWidthPx}px` }
+          ? { borderWidth: `${expandedBorderTopWidthPx}px` }
           : {}),
         ...shellTypography,
         ...(shellColor != null ? { color: shellColor } : {}),

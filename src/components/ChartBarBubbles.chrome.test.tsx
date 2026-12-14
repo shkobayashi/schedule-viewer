@@ -32,6 +32,7 @@ import {
   mountApp,
   pressKey,
 } from "../test/appDomMount";
+import { expectExpandedBubbleBorderWidths } from "../test/expectExpandedBubbleBorderWidths";
 import {
   CHART_BAR_BUBBLE,
   CHART_BAR_CAT_COLLAPSED,
@@ -1163,7 +1164,7 @@ describe("ChartBarBubbles chrome", () => {
     expect(bubble.textContent).toContain("バー吹き出し");
     expect(Number.parseFloat(bubble.style.left)).toBe(364);
     expect(Number.parseFloat(bubble.style.top)).toBe(50);
-    expect(bubble.style.borderTopWidth).toBe("1px");
+    expectExpandedBubbleBorderWidths(bubble, "1px");
     const tail = document.querySelector(
       ".chart-bar-bubbles-overlay .sidebar-bubble-tail",
     );
@@ -1180,7 +1181,7 @@ describe("ChartBarBubbles chrome", () => {
     pressKey(settings, { key: "Escape" });
 
     await waitFor(() => {
-      expect(bubble.style.borderTopWidth).toBe("2.5px");
+      expectExpandedBubbleBorderWidths(bubble, "2.5px");
       expect(tail.getAttribute("stroke-width")).toBe("2.5");
       expect(getComputedStyle(tail).strokeWidth).toBe("2.5px");
     });
