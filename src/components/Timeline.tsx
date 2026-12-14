@@ -157,6 +157,7 @@ type TimelineProps = {
     Map<ScheduleId, import("../model/connections").TaskBarAnchor>
   >;
   uiScale?: number;
+  bubbleBorderWidth?: import("../model/bubbleBorderWidth").BubbleBorderWidthStep;
   sidebarWidth: number;
   canEditDocument: boolean;
   bubbles?: readonly SpeechBubble[];
@@ -269,6 +270,7 @@ export function Timeline({
   explainOverlayOutline,
   explainOverlayLiveAnchorsRef,
   uiScale = 1,
+  bubbleBorderWidth = "normal",
   sidebarWidth,
   canEditDocument,
   bubbles,
@@ -898,6 +900,7 @@ export function Timeline({
             scrollX={scrollX}
             viewportWidth={width}
             uiScale={uiScale ?? 1}
+            bubbleBorderWidth={bubbleBorderWidth}
             pxPerDay={pxPerDay}
             dateToX={dateToX}
             diamondSize={milestoneDiamondSize}
@@ -1013,6 +1016,7 @@ export function Timeline({
           sticky={sticky}
           sidebarWidth={sidebarWidth}
           uiScale={uiScale}
+          bubbleBorderWidth={bubbleBorderWidth}
           canEditDocument={canEditDocument}
           onCommitBubbleText={onCommitSpeechBubbleText}
           onCommitBubbleMove={onCommitSpeechBubbleMove}
@@ -1059,6 +1063,7 @@ export function Timeline({
           barHeight={barHeight}
           sticky={sticky}
           uiScale={uiScale}
+          bubbleBorderWidth={bubbleBorderWidth}
           liveAnchors={liveAnchors}
           selectedBubbleId={selectedBubbleId}
           onSelectedBubbleIdChange={onSelectedBubbleIdChange}
@@ -1082,6 +1087,7 @@ export function Timeline({
           viewportWidth={width}
           viewportHeight={bodyHeight}
           uiScale={uiScale ?? 1}
+          bubbleBorderWidth={bubbleBorderWidth}
           selectedBubbleId={selectedBubbleId}
           onSelectedBubbleIdChange={onSelectedBubbleIdChange}
           onBubbleContextMenu={onSpeechBubbleContextMenu}

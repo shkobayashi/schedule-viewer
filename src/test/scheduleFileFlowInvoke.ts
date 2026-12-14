@@ -114,6 +114,7 @@ export function createScheduleFileFlowInvoke(
   let windowDisplayState = {
     displayScale: "1",
     rowDensity: "comfortable",
+    bubbleBorderWidth: "normal",
     showLightning: true,
     sidebarColumns: {
       start: false,

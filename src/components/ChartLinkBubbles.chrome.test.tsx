@@ -26,6 +26,7 @@ import {
   installMatchMedia,
   flushMicrotasks,
   mountApp,
+  pressKey,
 } from "../test/appDomMount";
 import {
   CHART_LINK_CAT_COLLAPSED,
@@ -1438,5 +1439,103 @@ describe("ChartLinkBubbles chrome", () => {
     expect(conn?.target.id).toBe(CHART_LINK_TASK_A);
     expect(conn?.attach.side).toBe("right");
     expect(conn?.attach.ratio).toBe(0.5);
+  }, 15000);
+
+  async function openSettingsFromMenu() {
+    pressKey(window, { key: ",", ctrlKey: true });
+    return screen.findByRole("dialog", { name: "設定" });
+  }
+
+  it("chartConnectionBorder_defaultKeepsBox1pxAndTail1_5px", async () => {
+    const path = "/tmp/chart-link-bubbles/border-default.json";
+    await mountApp(
+      { path, contents: scheduleJsonFilteredConnectionBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartLinkBubblesVisible();
+    await waitFor(() => {
+      expect(appChartLinkBubbleElements()).toHaveLength(1);
+    });
+    const box = document.querySelector(
+      `[data-bubble-id="${CONN_BUBBLE}"]`,
+    ) as HTMLElement;
+    const tail = document.querySelector(
+      ".chart-link-bubbles-overlay .sidebar-bubble-tail",
+    ) as SVGElement;
+    expect(box.style.borderWidth).toBe("1px");
+    expect(tail.getAttribute("stroke-width")).toBe("1.5px");
+    expect(
+      box.querySelector(".sidebar-bubble-body")?.textContent,
+    ).toBe("繋がり吹き出し");
+
+    const settings = await openSettingsFromMenu();
+    fireEvent.change(within(settings).getByLabelText("表示サイズ"), {
+      target: { value: "2" },
+    });
+    await waitFor(() => {
+      expect(box.style.borderWidth).toBe("1px");
+      expect(tail.getAttribute("stroke-width")).toBe("1.5px");
+    });
+  }, 15000);
+
+  it("chartConnectionBorder_thickMatchesBoxAndTailAt2_5px", async () => {
+    const path = "/tmp/chart-link-bubbles/border-thick.json";
+    await mountApp(
+      { path, contents: scheduleJsonFilteredConnectionBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartLinkBubblesVisible();
+    await waitFor(() => {
+      expect(appChartLinkBubbleElements()).toHaveLength(1);
+    });
+    const settings = await openSettingsFromMenu();
+    fireEvent.change(within(settings).getByLabelText("枠線の太さ"), {
+      target: { value: "thick" },
+    });
+    const box = document.querySelector(
+      `[data-bubble-id="${CONN_BUBBLE}"]`,
+    ) as HTMLElement;
+    const tail = document.querySelector(
+      ".chart-link-bubbles-overlay .sidebar-bubble-tail",
+    ) as SVGElement;
+    await waitFor(() => {
+      expect(box.style.borderWidth).toBe("2.5px");
+      expect(tail.getAttribute("stroke-width")).toBe("2.5px");
+    });
+  }, 15000);
+
+  it("chartConnectionBorder_thinAtScale2Is2px", async () => {
+    const path = "/tmp/chart-link-bubbles/border-thin-scale2.json";
+    await mountApp(
+      { path, contents: scheduleJsonFilteredConnectionBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartLinkBubblesVisible();
+    const settings = await openSettingsFromMenu();
+    fireEvent.change(within(settings).getByLabelText("表示サイズ"), {
+      target: { value: "2" },
+    });
+    fireEvent.change(within(settings).getByLabelText("枠線の太さ"), {
+      target: { value: "thin" },
+    });
+    const box = document.querySelector(
+      `[data-bubble-id="${CONN_BUBBLE}"]`,
+    ) as HTMLElement;
+    const tail = document.querySelector(
+      ".chart-link-bubbles-overlay .sidebar-bubble-tail",
+    ) as SVGElement;
+    await waitFor(() => {
+      expect(box.style.borderWidth).toBe("2px");
+      expect(tail.getAttribute("stroke-width")).toBe("2px");
+    });
   }, 15000);
 });

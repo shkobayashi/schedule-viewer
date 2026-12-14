@@ -471,6 +471,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `shows the raw id for an unknown id` | VIEW-13 |
 | `viewPreferences.test.ts` | `treats a missing status key as off` | SET-01, VIEW-13 |
 | 同上 | `reads status when explicitly true` | SET-01, VIEW-13 |
+| 同上 | `stores the bubble border width in localStorage` | SET-01 |
+| `bubbleBorderWidth.test.ts` | `parseBubbleBorderWidth_defaultsToNormal` | SET-01 |
+| 同上 | `bubbleBorderWidths_normalIgnoresUiScale` | SET-01 |
 | `assigneeDisplay.test.ts` | `keeps empty as unassigned` | VIEW-10 |
 | 同上 | `resolves a known id to text label` | VIEW-10 |
 | 同上 | `marks ids missing from the catalog as allUnknown` | VIEW-10 |
@@ -653,7 +656,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `baselineDiffs.test.ts` | `classifies same key with number on screen and string on file as 異なる`、`keeps unchanged field values when merging a file-only field change` | SYNC-01, FILE-07 |
 | `baselineMergeReview.test.ts` | `orders extension fields by definition in change blocks`、`orders extension fields by definition under conflict headlines` | SYNC-01, FILE-07 |
 | `exportHtml.test.ts` | `puts the active filter into HTML and SVG`、`omits fieldValues from HTML and SVG export` | EXPORT-01, EXPORT-02 |
-| `exportHtml.test.ts` | `buildScheduleHtml_drawsBubbleTextFillAndLeader`、`buildScheduleSvg_drawsTheSameBubble`、`buildScheduleHtml_omitsBubbleWhenRowIsNotVisible`、`buildScheduleHtml_omitsSpeechBubblesWhenHidden`、`buildScheduleSvg_omitsSpeechBubblesWhenHidden`、`buildScheduleHtml_collapsedBubbleIsPlusWithoutLeader`、`buildScheduleHtml_bubbleFontIgnoresLabelScale`、`buildScheduleHtml_bubbleLeaderStartsAtAttachRatio` | EXPORT-01, EDIT-24 |
+| `exportHtml.test.ts` | `buildScheduleHtml_exportBubbleBorderThickUses2_5px` | EXPORT-01, SET-01 |
+| 同上 | `buildScheduleHtml_drawsBubbleTextFillAndLeader`、`buildScheduleSvg_drawsTheSameBubble`、`buildScheduleHtml_omitsBubbleWhenRowIsNotVisible`、`buildScheduleHtml_omitsSpeechBubblesWhenHidden`、`buildScheduleSvg_omitsSpeechBubblesWhenHidden`、`buildScheduleHtml_collapsedBubbleIsPlusWithoutLeader`、`buildScheduleHtml_bubbleFontIgnoresLabelScale`、`buildScheduleHtml_bubbleLeaderStartsAtAttachRatio` | EXPORT-01, EDIT-24 |
 | `exportExcel.test.ts` | `buildExcelExportPayload_omitsSpeechBubblesWhenHidden`、`buildExcelExportPayload_bubbleIsRoundedRectAtSavedOffset`、`buildExcelExportPayload_exportsBubbleWithNegativeDy` | EXPORT-01, EDIT-24 |
 | `excel_drawing_patch.rs` | `speech_bubble_drawing_is_round_rect_and_plain_line` | EXPORT-01, EDIT-24 |
 | 同上 | `escapes font-family in SVG attributes but not in HTML CSS` | EXPORT-01 |
@@ -798,6 +802,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `shows the browser skill note, the eight skill names, and a disabled install button` | SET-05 |
 | 同上 | `shows the package version and omits the updates section in the browser` | SET-07 |
 | 同上 | `stores the display scale and applies it as --s` | SET-01 |
+| 同上 | `stores the bubble border width preference` | SET-01 |
 | 同上 | `stores dark and clears the key when returning to the system scheme` | SET-04 |
 | 同上 | `shows the level names above an aligned outline` | VIEW-03 |
 | 同上 | `shows the mismatch message and hides add-heading when the outline does not match` | VIEW-03 |
@@ -808,7 +813,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `shows the old and new end dates in the diff column` | FILE-07 |
 | 同上 | `closes the empty diff column with the close button` | FILE-07 |
 | 同上 | `copies diff text to the clipboard` | FILE-07 |
-| `settingsDesktopChrome.dom.test.tsx` | `shows the version line on display, members, and updates` | SET-07 |
+| `settingsDesktopChrome.dom.test.tsx` | `shows bubble border width on the display tab` | SET-01 |
+| 同上 | `shows the version line on display, members, and updates` | SET-07 |
 | 同上 | `disables install and remove when every skill target is unchecked` | SET-05 |
 | 同上 | `shows the overwrite confirmation when install reports existing paths` | SET-05 |
 | 同上 | `copies the mcp json to the clipboard and does not invoke tauri again on copy` | MCP-01 |
@@ -1288,6 +1294,10 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartBarRetarget_dropOnRowEastMidpointCommitsRow` | EDIT-24, EDIT-10, VIEW-16 |
 | 同上 | `chartBarChrome_deleteTaskRemovesBubbleUndoRestores` | EDIT-24, EDIT-10 |
 | 同上 | `chartBarChrome_minusCollapsesClearsExplanation`（`.chart-bar-bubbles-overlay` の「吹き出しを畳む」1件・文字−。押下後0件・「吹き出しを展開」1件。`bubbles` 1件・本文「バー吹き出し」・取り消し無効。説明帯は押下前あり押下後なし） | EDIT-24, VIEW-16 |
+| 同上 | `chartBarBorder_defaultKeepsBox1pxAndTail1_5px` | SET-01, EDIT-24 |
+| 同上 | `chartBarBorder_thickMatchesBoxAndTailAt2_5px` | SET-01, EDIT-24 |
+| 同上 | `chartBarBorder_thinAtScale2Is2px` | SET-01, EDIT-24 |
+| 同上 | `chartBarBorder_thickDuringExplanationKeepsBanner` | SET-01, VIEW-16, EDIT-24 |
 | `exportHtml.test.ts` | `buildScheduleHtml_chartBarIncludesVisibleChild` | EDIT-24, EXPORT-01 |
 | 同上 | `buildScheduleHtml_chartBarOmitsHiddenChildAndHandle` | EDIT-24, EXPORT-01 |
 | `exportExcel.test.ts` | `buildExcelExportPayload_chartBarOmitsHiddenChild` | EDIT-24, EXPORT-01 |
@@ -1305,6 +1315,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartMilestoneChrome_showsRetargetHandleWhenSelected` | EDIT-24 |
 | 同上 | `chartMilestoneRetarget_rowCandidateAddsBodyOffset` | EDIT-24, VIEW-16 |
 | 同上 | `chartMilestoneChrome_minusCollapsesClearsExplanation`（`.chart-milestone-bubbles-overlay` の「吹き出しを畳む」1件・文字−。押下後0件・「吹き出しを展開」1件。`bubbles` 1件・本文「マイルストン吹き出し」・取り消し無効。説明帯は押下前あり押下後なし） | EDIT-24, VIEW-16 |
+| 同上 | `chartMilestoneBorder_defaultKeepsBox1pxAndTail1_5px` | SET-01, EDIT-24 |
+| 同上 | `chartMilestoneBorder_thickMatchesBoxAndTailAt2_5px` | SET-01, EDIT-24 |
+| 同上 | `chartMilestoneBorder_thinAtScale2Is2px` | SET-01, EDIT-24 |
 | `exportHtml.test.ts` | `buildScheduleHtml_chartMilestoneIncludesVisibleChild` | EDIT-24, EXPORT-01 |
 | 同上 | `buildScheduleHtml_chartMilestoneOmitsHiddenChildAndHandle` | EDIT-24, EXPORT-01 |
 | `exportExcel.test.ts` | `buildExcelExportPayload_chartMilestoneOmitsHiddenChild` | EDIT-24, EXPORT-01 |
@@ -1330,6 +1343,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartConnectionChrome_retargetPreview_omittedFromMcpPng` | EDIT-24, MCP-01 |
 | 同上 | `chartConnectionChrome_retargetScalesHandleAtUiScale2` | EDIT-24, SET-01 |
 | 同上 | `chartConnectionChrome_deleteEndpointRemovesBubbleOneUndo` | EDIT-24, EDIT-10 |
+| 同上 | `chartConnectionBorder_defaultKeepsBox1pxAndTail1_5px` | SET-01, EDIT-24 |
+| 同上 | `chartConnectionBorder_thickMatchesBoxAndTailAt2_5px` | SET-01, EDIT-24 |
+| 同上 | `chartConnectionBorder_thinAtScale2Is2px` | SET-01, EDIT-24 |
 | 同上 | `chartPredecessorChrome_showsRetargetHandleWhenSelected` | EDIT-24 |
 | 同上 | `chartPredecessorRetarget_dropOnRowEastMidpointCommitsRow` | EDIT-24 |
 | 同上 | `chartConnectionRetarget_dropOnRowEastMidpointCommitsRow` | EDIT-24 |
@@ -1361,6 +1377,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `sidebarChildRetarget_showsFourBarCandidates` | EDIT-24 |
 | 同上 | `sidebarChildRetarget_dropOnRightMidpointCommitsBar` | EDIT-10, EDIT-24 |
 | 同上 | `sidebarRowRetarget_showsFourBarCandidates` | EDIT-24 |
+| 同上 | `speechBubbleBorder_defaultKeepsBox1pxAndTail1_5px` | SET-01, EDIT-24 |
+| 同上 | `speechBubbleBorder_thickMatchesBoxAndTailAt2_5px` | SET-01, EDIT-24 |
+| 同上 | `speechBubbleBorder_thinAtScale2Is2px` | SET-01, EDIT-24 |
 | 同上 | `bubbleOnBubble_dropOnSelfReverts` | EDIT-24 |
 | 同上 | `bubbleOnBubble_collapseParent_hidesChildDom_keepsTwoBubblesInDocument` | EDIT-24, NAV-04 |
 | 同上 | `bubbleOnBubble_expandRestoresChildOffset` | EDIT-24, NAV-04 |
@@ -2196,6 +2215,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `open_new_window_with_bad_workspace_keeps_sample_row_without_attached_file`（`mcp_running_app.rs`） | 存在しない `workspacePath` で開いた窓は、アプリデータの `pending-startup-stages.jsonl` に `pending-workspace-failed` が記録されたあと、オブジェクト形式の `current_schedule`（プローブ行なし）になる。`open_windows` とディスク行はサンプルのまま、`workspacePath` も付かない | WIN-01, FILE-10, MCP-01 |
 | `concurrent_reserve_next_schedule_window_open_yields_distinct_labels`（`window_session.rs`） | 2 スレッドが同じ予約 helper を競合させてもラベルと pending が重ならない | WIN-01, SYNC-03 |
 | `display_scale_is_per_label`（`window_session.rs`） | `main` に `2`、`schedule-2` に `1` を書き、再読込しても各ラベルが自分の表示サイズのまま | SET-01, WIN-01 |
+| `bubble_border_width_missing_key_is_normal_and_roundtrips`（`window_session.rs`） | `bubbleBorderWidth` キーが無いとき `normal` で読み、書き換えて往復する | SET-01, WIN-01 |
 | `migrate_display_once`（`window_session.rs`） | `displayMigrated` が無い間だけスナップショットを写す。二度目は後から書いた `1` を `2` で上書きしない。フラグ後の空シェルは既定のまま | SET-01, WIN-01 |
 | `new_window_copies_display_onto_a_different_path`（`window_session.rs`） | 別パスでも表示サイズ・幅・Excel 列を写し、パスが違うとき `view` は空のまま | SET-01, WIN-01 |
 | `path_change_keeps_display_fields`（`window_session.rs`） | `upsert_window_path` でパスを変えても表示設定は残し、スクロールだけ消す | SET-01, NAV-06, FILE-03 |

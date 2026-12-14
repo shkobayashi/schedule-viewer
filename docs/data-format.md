@@ -298,7 +298,7 @@
 | `calendars/<catalogId>.json` | 取り込んだカレンダー JSON の本文（旧 `calendar.json` は初回起動時にここへ移す） | 各2MB |
 | `schedule-recovery/<ハッシュ>/<ラベル>.json` | 未保存の控え。ウィンドウラベルごとに1ファイル。`path`、`baselineJson`、`documentJson` | 10MB（1ファイルあたり） |
 | `schedule-filters/<ハッシュ>.json` | 旧形式（移行元）。`version`、`path`、絞り込み、検索欄の対象、帯の線・印、折りたたみ。初回に `open-windows.json` 各ウィンドウの `view` へ写したあと削除する | 64KB |
-| `open-windows.json` | 開いていたウィンドウの順、`focusedLabel`、任意の `displayMigrated`（表示設定の初回移行が終わった印）、各ウィンドウの `label` と `path` またはサンプル、`memberCatalogId`、`statusCatalogId`、`colorCatalogId`、`fieldExtensionCatalogIds`、`calendarCatalogId`、任意の `view`（絞り込みと折りたたみなど）、任意の `pxPerDay`（日・週・月）、任意の `scrollX` / `scrollY`、任意の `selectedTaskIds` / `lineageTaskId`、任意の `displayScale`（`auto` または固定倍率の文字列）、`rowDensity`（`comfortable` または `compact`）、`showLightning`（`true` または `false` のほか、移行前の localStorage 互換で `"1"` / `"0"`）、`sidebarColumns`（開始・終了・日数・進捗・ステータスのオンオフ）、`sidebarWidth`（表示倍率 1 のときの希望幅 px）、`excelColumns` と `excelFieldColumns`（書き出しの左の列の選び方）。設定ファイルで開いたウィンドウは任意の `workspacePath` を含む。閉じ終わったときにそのウィンドウの行を外す。強制破棄でそのラベルの控えが残っているときは行を残す。終了と更新の入れ直しのときだけ、開いていた記録を残す | — |
+| `open-windows.json` | 開いていたウィンドウの順、`focusedLabel`、任意の `displayMigrated`（表示設定の初回移行が終わった印）、各ウィンドウの `label` と `path` またはサンプル、`memberCatalogId`、`statusCatalogId`、`colorCatalogId`、`fieldExtensionCatalogIds`、`calendarCatalogId`、任意の `view`（絞り込みと折りたたみなど）、任意の `pxPerDay`（日・週・月）、任意の `scrollX` / `scrollY`、任意の `selectedTaskIds` / `lineageTaskId`、任意の `displayScale`（`auto` または固定倍率の文字列）、`rowDensity`（`comfortable` または `compact`）、`bubbleBorderWidth`（`thin`、`normal`、`thick`。省略時は `normal`）、`showLightning`（`true` または `false` のほか、移行前の localStorage 互換で `"1"` / `"0"`）、`sidebarColumns`（開始・終了・日数・進捗・ステータスのオンオフ）、`sidebarWidth`（表示倍率 1 のときの希望幅 px）、`excelColumns` と `excelFieldColumns`（書き出しの左の列の選び方）。設定ファイルで開いたウィンドウは任意の `workspacePath` を含む。閉じ終わったときにそのウィンドウの行を外す。強制破棄でそのラベルの控えが残っているときは行を残す。終了と更新の入れ直しのときだけ、開いていた記録を残す | — |
 | `recent-files.json` | `schedules` と `workspaces` の二つの配列。それぞれ最近開いたスケジュールと設定ファイルの絶対パス。新しいものが先頭、各最大 5 件。旧形式の単一配列は `schedules` だけとして読む | 64KB |
 
 控えの `path` は開いているスケジュールの絶対パスである。`baselineJson` は最後に開いた・保存した・読み直したときの内容、`documentJson` は画面の内容で、この2つはどちらも上の保存形式の文字列である。ラベルは JSON には書かず、ファイル名がウィンドウラベルである。絞り込みの `path` も同じ絶対パスである。ハッシュはパス文字列の SHA-256 である。初期値のときは絞り込みのファイルを置かない。サンプル（パスが無い）では控えも絞り込みも作らない。同じパスを複数のウィンドウで開いているとき、未保存の控えはウィンドウごとに別ファイルである。絞り込みはウィンドウごとの `view` に書く。`open-windows.json` は、閉じ終わったときにそのウィンドウの行を外す。強制破棄でそのラベルの控えが残っているときは行を残す。終了するときだけ、開いていた記録を残す。起動時に、読める行の無い控えから行を足すが、ラベルファイルを掃除しては消さない。古い `last-schedule.json` と `schedule-recovery.json` は、初回起動時に上の形へ移してから消す。読めなかった古い控えは消さず、次回の起動で移し直す。ブラウザ版は控えもウィンドウ一覧も作らない。
@@ -319,6 +319,7 @@
 | `schedule-viewer/calendars/selected` | 使用中のカレンダー ID |
 | `schedule-viewer/display-scale` | 表示サイズ。`auto`、`0.5`、`0.75`、`1`、`1.25`、`1.5`、`2` のいずれか |
 | `schedule-viewer/row-density` | 行の密度。`comfortable`（画面では「標準」）または `compact` |
+| `schedule-viewer/bubble-border-width` | 吹き出しの枠線の太さ。`thin`、`normal`、`thick` |
 | `schedule-viewer/show-lightning` | イナズマ線。`"1"` のとき表示、`"0"` のとき非表示（移行前の形式） |
 | `schedule-viewer/sidebar-columns` | 左一覧の追加列のオンオフ |
 | `schedule-viewer/color-scheme` | 配色。`light` または `dark`。システム設定に合わせるときはキーを消す |
@@ -327,7 +328,7 @@
 | `schedule-viewer/excel-export-columns` | Excel 書き出しの左の列。担当、開始、終了、ステータス、先行、進捗、TODO、ノートのオンオフ。名前は常に含む |
 | `schedule-viewer/excel-export-field-columns` | Excel 書き出しの追加項目の列。使用中の定義の合成キーごとのオンオフ。初期はすべてオフ |
 
-配色と自動更新のオンオフは、デスクトップ版でも localStorage（と `settings.json` の更新フラグ）に置く。表示サイズ、行の密度、イナズマ線、左一覧の列と幅、Excel 書き出しの列の選び方は、ブラウザ版だけ localStorage を読む。デスクトップ版は `open-windows.json` の各ウィンドウに置き、`displayMigrated` が付いたあとは localStorage の同名キーは読まない（キー自体は残してよい）。メンバー、ステータス一覧、色の一覧、カレンダーは、デスクトップ版ではアプリデータだけに置く。
+配色と自動更新のオンオフは、デスクトップ版でも localStorage（と `settings.json` の更新フラグ）に置く。表示サイズ、行の密度、吹き出しの枠線の太さ、イナズマ線、左一覧の列と幅、Excel 書き出しの列の選び方は、ブラウザ版だけ localStorage を読む。デスクトップ版は `open-windows.json` の各ウィンドウに置き、`displayMigrated` が付いたあとは localStorage の同名キーは読まない（キー自体は残してよい）。メンバー、ステータス一覧、色の一覧、カレンダーは、デスクトップ版ではアプリデータだけに置く。
 
 ## 検証のしかた
 

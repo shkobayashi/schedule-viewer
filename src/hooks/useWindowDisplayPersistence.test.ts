@@ -27,6 +27,7 @@ describe("useWindowDisplayPersistence", () => {
         return {
           displayScale: storedScale,
           rowDensity: "comfortable",
+          bubbleBorderWidth: "normal",
           showLightning: true,
           sidebarColumns: {
             start: false,
@@ -90,6 +91,7 @@ describe("useWindowDisplayPersistence", () => {
         return {
           displayScale: storedScale,
           rowDensity: "comfortable",
+          bubbleBorderWidth: "normal",
           showLightning: true,
           sidebarColumns: DEFAULT_WINDOW_DISPLAY_STATE.sidebarColumns,
           sidebarWidth: 260,
@@ -142,6 +144,7 @@ describe("useWindowDisplayPersistence", () => {
         return {
           displayScale: storedScale,
           rowDensity: "comfortable",
+          bubbleBorderWidth: "normal",
           showLightning: true,
           sidebarColumns: DEFAULT_WINDOW_DISPLAY_STATE.sidebarColumns,
           sidebarWidth: 260,

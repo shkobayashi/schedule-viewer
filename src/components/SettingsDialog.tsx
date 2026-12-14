@@ -37,9 +37,11 @@ import {
 } from "../model/uiScale";
 import {
   SIDEBAR_COLUMN_LABELS,
+  type BubbleBorderWidthStep,
   type RowDensity,
   type SidebarColumnId,
   type SidebarColumnsPreference,
+  writeBubbleBorderWidth,
   writeRowDensity,
   writeShowLightning,
   writeSidebarColumns,
@@ -121,6 +123,8 @@ type SettingsDialogProps = {
   onColorSchemeChange: (preference: ColorSchemePreference) => void;
   rowDensity: RowDensity;
   onRowDensityChange: (value: RowDensity) => void;
+  bubbleBorderWidth: BubbleBorderWidthStep;
+  onBubbleBorderWidthChange: (value: BubbleBorderWidthStep) => void;
   showLightningLine: boolean;
   onShowLightningLineChange: (value: boolean) => void;
   sidebarColumns: SidebarColumnsPreference;
@@ -204,6 +208,8 @@ export function SettingsDialog({
   onColorSchemeChange,
   rowDensity,
   onRowDensityChange,
+  bubbleBorderWidth,
+  onBubbleBorderWidthChange,
   showLightningLine,
   onShowLightningLineChange,
   sidebarColumns,
@@ -810,6 +816,31 @@ export function SettingsDialog({
                   />
                   <span>イナズマ線を表示</span>
                 </label>
+                <fieldset className="settings-field">
+                  <legend>吹き出し</legend>
+                  <label className="settings-field">
+                    <span>枠線の太さ</span>
+                    <select
+                      aria-label="枠線の太さ"
+                      value={bubbleBorderWidth}
+                      disabled={busy}
+                      onChange={(e) => {
+                        const value =
+                          e.target.value === "thin"
+                            ? "thin"
+                            : e.target.value === "thick"
+                              ? "thick"
+                              : "normal";
+                        writeBubbleBorderWidth(value);
+                        onBubbleBorderWidthChange(value);
+                      }}
+                    >
+                      <option value="thin">細い</option>
+                      <option value="normal">標準</option>
+                      <option value="thick">太い</option>
+                    </select>
+                  </label>
+                </fieldset>
                 <fieldset className="settings-field">
                   <legend>左一覧の列</legend>
                   {(Object.keys(SIDEBAR_COLUMN_LABELS) as SidebarColumnId[]).map(

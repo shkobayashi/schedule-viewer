@@ -525,6 +525,26 @@ describe("schedule export documents", () => {
     fontSize: "lg",
   });
 
+  it("buildScheduleHtml_exportBubbleBorderThickUses2_5px", () => {
+    const exp = input();
+    const bubble = exportBubble();
+    const html = buildScheduleHtml({
+      ...exp,
+      bubbles: [bubble],
+      bubbleBorderWidth: "thick",
+      labelScale: 2,
+    });
+    const svg = buildScheduleSvg({
+      ...exp,
+      bubbles: [bubble],
+      bubbleBorderWidth: "thick",
+      labelScale: 2,
+    });
+    expect(html).toContain("border:2.5px solid");
+    expect(html).toContain('stroke-width="2.5"');
+    expect(svg).toContain('stroke-width="2.5"');
+  });
+
   it("buildScheduleHtml_drawsBubbleTextFillAndLeader", () => {
     const exp = input();
     const bubble = exportBubble();

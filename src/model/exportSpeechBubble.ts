@@ -20,6 +20,10 @@ import {
   SIDEBAR_BUBBLE_COLLAPSED_MARKER_SIZE,
 } from "./bubbleLayout";
 import {
+  bubbleBorderWidthCss,
+  type BubbleBorderWidthStep,
+} from "./bubbleBorderWidth";
+import {
   resolveBubbleAnchorRowId,
   speechBubbleFontSizePx,
   speechBubblePickerColor,
@@ -51,6 +55,8 @@ export type SpeechBubbleExportInput = {
   bubbles?: readonly SpeechBubble[];
   bubblesHidden?: boolean;
   collapsedBubbleIds?: ReadonlySet<ScheduleId>;
+  /** 画面の吹き出し枠線の太さ。書き出しの画素は表示サイズとは独立。 */
+  bubbleBorderWidth?: BubbleBorderWidthStep;
   /** タスクバー吹き出しの書き出し位置（`ScheduleExportInput` と同じ）。 */
   pxPerDay?: number;
   barHeight?: number;
@@ -66,6 +72,15 @@ export type ExportSpeechBubblePaint = SidebarBubblePaintLayout & {
   collapsed: boolean;
   displayBox: ReturnType<typeof sidebarBubbleDisplayBox>;
 };
+
+function exportBubbleBorderCss(input: SpeechBubbleExportInput): {
+  boxCss: string;
+  tailCss: string;
+} {
+  const step: BubbleBorderWidthStep = input.bubbleBorderWidth ?? "normal";
+  const { borderWidth, strokeWidth } = bubbleBorderWidthCss(step, 1);
+  return { boxCss: borderWidth, tailCss: strokeWidth };
+}
 
 function escapeHtmlText(value: string): string {
   return value
@@ -293,6 +308,7 @@ export function renderExportSpeechBubblesHtml(
 ): string {
   const layouts = collectExportSpeechBubbleLayouts(input, labelWidth);
   if (layouts.length === 0) return "";
+  const exportBorder = exportBubbleBorderCss(input);
   const parts = [
     `<div class="export-bubbles-overlay" style="position:absolute;left:0;top:0;width:100%;height:${sheetHeight}px;pointer-events:none">`,
     `<svg class="export-bubbles-tails" width="100%" height="${sheetHeight}" style="position:absolute;left:0;top:0" aria-hidden="true">`,
@@ -302,7 +318,7 @@ export function renderExportSpeechBubblesHtml(
     const { anchorPoint, tailEnd } = paint;
     const border = bubbleColors(paint.bubble, input.colorScheme).border;
     parts.push(
-      `<line x1="${exportBubbleSheetX(anchorPoint.x, labelWidth)}" y1="${anchorPoint.y}" x2="${exportBubbleSheetX(tailEnd.x, labelWidth)}" y2="${tailEnd.y}" stroke="${border}" stroke-width="1.5"/>`,
+      `<line x1="${exportBubbleSheetX(anchorPoint.x, labelWidth)}" y1="${anchorPoint.y}" x2="${exportBubbleSheetX(tailEnd.x, labelWidth)}" y2="${tailEnd.y}" stroke="${border}" stroke-width="${exportBorder.tailCss.replace(/px$/, "")}"/>`,
     );
   }
   parts.push("</svg>");
@@ -312,7 +328,7 @@ export function renderExportSpeechBubblesHtml(
     const sheetLeft = exportBubbleSheetX(displayBox.left, labelWidth);
     if (collapsed) {
       parts.push(
-        `<div class="export-bubble export-bubble-collapsed" style="position:absolute;left:${sheetLeft}px;top:${displayBox.top}px;width:${displayBox.width}px;height:${displayBox.height}px;box-sizing:border-box;background:${colors.fill};color:${colors.text};border:1px solid ${colors.border};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:400">+</div>`,
+        `<div class="export-bubble export-bubble-collapsed" style="position:absolute;left:${sheetLeft}px;top:${displayBox.top}px;width:${displayBox.width}px;height:${displayBox.height}px;box-sizing:border-box;background:${colors.fill};color:${colors.text};border:${exportBorder.boxCss} solid ${colors.border};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:400">+</div>`,
       );
       continue;
     }
@@ -320,7 +336,7 @@ export function renderExportSpeechBubblesHtml(
     const fontWeight = bubble.bold === true ? 700 : 400;
     const textHtml = escapeHtmlText(bubble.text).replace(/\n/g, "<br/>");
     parts.push(
-      `<div class="export-bubble" style="position:absolute;left:${sheetLeft}px;top:${displayBox.top}px;width:${displayBox.width}px;height:${displayBox.height}px;box-sizing:border-box;padding:4px;background:${colors.fill};color:${colors.text};border:1px solid ${colors.border};border-radius:4px;font-size:${fontPx}px;font-weight:${fontWeight};line-height:1.35;white-space:pre-wrap;overflow:hidden">${textHtml}</div>`,
+      `<div class="export-bubble" style="position:absolute;left:${sheetLeft}px;top:${displayBox.top}px;width:${displayBox.width}px;height:${displayBox.height}px;box-sizing:border-box;padding:4px;background:${colors.fill};color:${colors.text};border:${exportBorder.boxCss} solid ${colors.border};border-radius:4px;font-size:${fontPx}px;font-weight:${fontWeight};line-height:1.35;white-space:pre-wrap;overflow:hidden">${textHtml}</div>`,
     );
   }
   parts.push("</div>");
@@ -347,12 +363,15 @@ export function renderExportSpeechBubblesSvg(
   void sheetHeight;
   const layouts = collectExportSpeechBubbleLayouts(input, labelWidth);
   if (layouts.length === 0) return "";
+  const exportBorder = exportBubbleBorderCss(input);
+  const tailStroke = exportBorder.tailCss.replace(/px$/, "");
+  const boxStroke = exportBorder.boxCss.replace(/px$/, "");
   const marks: string[] = [];
   for (const paint of layouts) {
     if (!paint.collapsed) {
       const border = bubbleColors(paint.bubble, input.colorScheme).border;
       marks.push(
-        `<line x1="${n(exportBubbleSheetX(paint.anchorPoint.x, labelWidth))}" y1="${n(paint.anchorPoint.y)}" x2="${n(exportBubbleSheetX(paint.tailEnd.x, labelWidth))}" y2="${n(paint.tailEnd.y)}" stroke="${border}" stroke-width="1.5"/>`,
+        `<line x1="${n(exportBubbleSheetX(paint.anchorPoint.x, labelWidth))}" y1="${n(paint.anchorPoint.y)}" x2="${n(exportBubbleSheetX(paint.tailEnd.x, labelWidth))}" y2="${n(paint.tailEnd.y)}" stroke="${border}" stroke-width="${tailStroke}"/>`,
       );
     }
     const { bubble, displayBox, collapsed } = paint;
@@ -360,7 +379,7 @@ export function renderExportSpeechBubblesSvg(
     const sheetLeft = exportBubbleSheetX(displayBox.left, labelWidth);
     if (collapsed) {
       marks.push(
-        `<rect x="${n(sheetLeft)}" y="${n(displayBox.top)}" width="${n(displayBox.width)}" height="${n(displayBox.height)}" fill="${colors.fill}" stroke="${colors.border}" stroke-width="1"/>`,
+        `<rect x="${n(sheetLeft)}" y="${n(displayBox.top)}" width="${n(displayBox.width)}" height="${n(displayBox.height)}" fill="${colors.fill}" stroke="${colors.border}" stroke-width="${boxStroke}"/>`,
         `<text x="${n(sheetLeft + displayBox.width / 2)}" y="${n(displayBox.top + displayBox.height / 2)}" fill="${colors.text}" font-size="12" font-weight="400" text-anchor="middle" dominant-baseline="central">+</text>`,
       );
       continue;
@@ -368,7 +387,7 @@ export function renderExportSpeechBubblesSvg(
     const fontPx = speechBubbleFontSizePx(bubble);
     const fontWeight = bubble.bold === true ? 700 : 400;
     marks.push(
-      `<rect x="${n(sheetLeft)}" y="${n(displayBox.top)}" width="${n(displayBox.width)}" height="${n(displayBox.height)}" rx="4" fill="${colors.fill}" stroke="${colors.border}" stroke-width="1"/>`,
+      `<rect x="${n(sheetLeft)}" y="${n(displayBox.top)}" width="${n(displayBox.width)}" height="${n(displayBox.height)}" rx="4" fill="${colors.fill}" stroke="${colors.border}" stroke-width="${boxStroke}"/>`,
     );
     const pad = 4;
     const innerWidth = Math.max(1, displayBox.width - 8);

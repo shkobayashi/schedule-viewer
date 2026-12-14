@@ -177,9 +177,11 @@ import {
 import type { McpSetViewPatch } from "./model/mcpSetView";
 import { cloneDocumentForMcpEditPlan } from "./model/mcpEditPlan";
 import {
+  readBubbleBorderWidth,
   writeRowDensity,
   writeShowLightning,
   writeSidebarColumns,
+  type BubbleBorderWidthStep,
 } from "./model/viewPreferences";
 import { writeColorSchemePreference } from "./model/colorScheme";
 import {
@@ -511,6 +513,10 @@ function App() {
   const [rowDensity, setRowDensity] = useState<RowDensity>(readRowDensity);
   const rowDensityRef = useRef(rowDensity);
   rowDensityRef.current = rowDensity;
+  const [bubbleBorderWidth, setBubbleBorderWidth] =
+    useState<BubbleBorderWidthStep>(readBubbleBorderWidth);
+  const bubbleBorderWidthRef = useRef(bubbleBorderWidth);
+  bubbleBorderWidthRef.current = bubbleBorderWidth;
   const [showLightningLine, setShowLightningLine] = useState(readShowLightning);
   const showLightningLineRef = useRef(showLightningLine);
   showLightningLineRef.current = showLightningLine;
@@ -1571,6 +1577,7 @@ function App() {
     return {
       displayScale: displayScalePreferenceRef.current,
       rowDensity: rowDensityRef.current,
+      bubbleBorderWidth: bubbleBorderWidthRef.current,
       showLightning: showLightningLineRef.current,
       sidebarColumns: sidebarColumnsRef.current,
       sidebarWidth: preferredSidebarWidthRef.current,
@@ -1592,6 +1599,8 @@ function App() {
       );
       rowDensityRef.current = state.rowDensity;
       setRowDensity(state.rowDensity);
+      bubbleBorderWidthRef.current = state.bubbleBorderWidth;
+      setBubbleBorderWidth(state.bubbleBorderWidth);
       showLightningLineRef.current = state.showLightning;
       setShowLightningLine(state.showLightning);
       sidebarColumnsRef.current = state.sidebarColumns;
@@ -3468,6 +3477,7 @@ function App() {
         bubbles: schedule.bubbles,
         bubblesHidden: schedule.bubblesHidden,
         collapsedBubbleIds: schedule.collapsedBubbleIdSet,
+        bubbleBorderWidth,
       };
       const onExportError = (error: unknown) => {
         if (error instanceof ScheduleExportTooLargeError) {
@@ -5701,6 +5711,7 @@ function App() {
             explainOverlayOutline={schedule.outline}
             explainOverlayLiveAnchorsRef={explainOverlayLiveAnchorsRef}
             uiScale={uiScale}
+            bubbleBorderWidth={bubbleBorderWidth}
             sidebarWidth={sidebarWidth}
             canEditDocument={scheduleFile.startupSettled}
             bubbles={schedule.bubbles}
@@ -6318,6 +6329,8 @@ function App() {
           onColorSchemeChange={handleColorSchemeChange}
           rowDensity={rowDensity}
           onRowDensityChange={setRowDensity}
+          bubbleBorderWidth={bubbleBorderWidth}
+          onBubbleBorderWidthChange={setBubbleBorderWidth}
           showLightningLine={showLightningLine}
           onShowLightningLineChange={setShowLightningLine}
           sidebarColumns={sidebarColumns}

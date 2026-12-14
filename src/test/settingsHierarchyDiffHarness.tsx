@@ -681,6 +681,8 @@ export function SettingsHierarchyDiffHarness({
           onColorSchemeChange={applyColorScheme}
           rowDensity="comfortable"
           onRowDensityChange={noop}
+          bubbleBorderWidth="normal"
+          onBubbleBorderWidthChange={noop}
           showLightningLine={false}
           onShowLightningLineChange={noop}
           sidebarColumns={DEFAULT_SIDEBAR_COLUMNS}

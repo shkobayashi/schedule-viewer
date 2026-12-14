@@ -9,6 +9,10 @@ import {
 } from "react";
 import { EXPLANATION_OVERLAY_CAPTURE_ATTR } from "../model/captureMainForMcp";
 import {
+  bubbleBorderWidthCss,
+  type BubbleBorderWidthStep,
+} from "../model/bubbleBorderWidth";
+import {
   bubbleRetargetHitSize,
   bubbleRetargetTailHitStrokeWidth,
   sidebarBubbleDisplayBox,
@@ -45,6 +49,7 @@ type ChartBubbleRetargetChromeProps = {
   selectedBubbleId: ScheduleId | null;
   collapsedBubbleIds: ReadonlySet<ScheduleId>;
   uiScale: number;
+  bubbleBorderWidth?: BubbleBorderWidthStep;
   canEditDocument: boolean;
   linkMode: boolean;
   bubblesHidden: boolean;
@@ -77,6 +82,7 @@ export function ChartBubbleRetargetChrome({
   selectedBubbleId,
   collapsedBubbleIds,
   uiScale,
+  bubbleBorderWidth = "normal",
   canEditDocument,
   linkMode,
   bubblesHidden,
@@ -101,6 +107,10 @@ export function ChartBubbleRetargetChrome({
   } | null>(null);
 
   const paintList = paints;
+  const tailStrokeWidth = bubbleBorderWidthCss(
+    bubbleBorderWidth,
+    uiScale,
+  ).strokeWidth;
   const list = useMemo(() => bubbles ?? [], [bubbles]);
 
   const selectedLayout =
@@ -489,6 +499,7 @@ export function ChartBubbleRetargetChrome({
                 y1={retargetPreviewEnd.y}
                 x2={selectedLayout.tailEnd.x}
                 y2={selectedLayout.tailEnd.y}
+                strokeWidth={tailStrokeWidth}
                 {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
               />
             ) : null}
@@ -532,6 +543,7 @@ export function ChartBubbleRetargetChrome({
             y1={retargetPreviewEnd.y}
             x2={selectedLayout.tailEnd.x}
             y2={selectedLayout.tailEnd.y}
+            strokeWidth={tailStrokeWidth}
             {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
           />
         </svg>

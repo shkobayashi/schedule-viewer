@@ -121,12 +121,25 @@ fn default_row_density() -> String {
     "comfortable".to_string()
 }
 
+fn default_bubble_border_width() -> String {
+    "normal".to_string()
+}
+
+fn normalize_bubble_border_width(raw: &str) -> String {
+    match raw {
+        "thin" | "thick" => raw.to_string(),
+        _ => default_bubble_border_width(),
+    }
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct WindowDisplayStateRead {
     #[serde(rename = "displayScale")]
     pub display_scale: String,
     #[serde(rename = "rowDensity")]
     pub row_density: String,
+    #[serde(rename = "bubbleBorderWidth")]
+    pub bubble_border_width: String,
     #[serde(rename = "showLightning")]
     pub show_lightning: bool,
     #[serde(rename = "sidebarColumns")]
@@ -144,6 +157,7 @@ impl Default for WindowDisplayStateRead {
         Self {
             display_scale: default_display_scale(),
             row_density: default_row_density(),
+            bubble_border_width: default_bubble_border_width(),
             show_lightning: default_show_lightning(),
             sidebar_columns: SidebarColumnsState::default(),
             sidebar_width: default_sidebar_width(),
@@ -170,6 +184,8 @@ pub struct WindowDisplayMigrationSnapshot {
     pub display_scale: String,
     #[serde(rename = "rowDensity")]
     pub row_density: String,
+    #[serde(rename = "bubbleBorderWidth")]
+    pub bubble_border_width: String,
     #[serde(rename = "showLightning")]
     pub show_lightning: bool,
     #[serde(rename = "sidebarColumns")]
@@ -296,6 +312,12 @@ pub struct OpenWindowEntry {
     )]
     pub row_density: Option<String>,
     #[serde(
+        rename = "bubbleBorderWidth",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub bubble_border_width: Option<String>,
+    #[serde(
         rename = "showLightning",
         default,
         skip_serializing_if = "Option::is_none"
@@ -371,6 +393,7 @@ impl OpenWindowEntry {
             lineage_task_id: None,
             display_scale: None,
             row_density: None,
+            bubble_border_width: None,
             show_lightning: None,
             sidebar_columns: None,
             sidebar_width: None,
@@ -1088,6 +1111,9 @@ fn apply_display_snapshot(
 ) {
     entry.display_scale = Some(snapshot.display_scale.clone());
     entry.row_density = Some(snapshot.row_density.clone());
+    entry.bubble_border_width = Some(normalize_bubble_border_width(
+        snapshot.bubble_border_width.as_str(),
+    ));
     entry.show_lightning = Some(snapshot.show_lightning);
     entry.sidebar_columns = Some(snapshot.sidebar_columns.clone());
     entry.sidebar_width = Some(snapshot.sidebar_width);
@@ -1098,6 +1124,7 @@ fn apply_display_snapshot(
 fn copy_display_fields(source: &OpenWindowEntry, target: &mut OpenWindowEntry) {
     target.display_scale = source.display_scale.clone();
     target.row_density = source.row_density.clone();
+    target.bubble_border_width = source.bubble_border_width.clone();
     target.show_lightning = source.show_lightning;
     target.sidebar_columns = source.sidebar_columns.clone();
     target.sidebar_width = source.sidebar_width;
@@ -1116,6 +1143,12 @@ pub fn resolved_display_for_entry(entry: &OpenWindowEntry) -> WindowDisplayState
             .row_density
             .clone()
             .unwrap_or(defaults.row_density),
+        bubble_border_width: normalize_bubble_border_width(
+            entry
+                .bubble_border_width
+                .as_deref()
+                .unwrap_or(defaults.bubble_border_width.as_str()),
+        ),
         show_lightning: entry.show_lightning.unwrap_or(defaults.show_lightning),
         sidebar_columns: entry
             .sidebar_columns
@@ -1175,6 +1208,9 @@ pub fn write_window_display_for_label(
             .ok_or_else(|| "ウィンドウ一覧にそのラベルがありません。".to_string())?;
         entry.display_scale = Some(state.display_scale.clone());
         entry.row_density = Some(state.row_density.clone());
+        entry.bubble_border_width = Some(normalize_bubble_border_width(
+            state.bubble_border_width.as_str(),
+        ));
         entry.show_lightning = Some(state.show_lightning);
         entry.sidebar_columns = Some(state.sidebar_columns.clone());
         entry.sidebar_width = Some(state.sidebar_width);
@@ -4482,6 +4518,7 @@ mod tests {
         let snapshot = WindowDisplayMigrationSnapshot {
             display_scale: "2".to_string(),
             row_density: "comfortable".to_string(),
+            bubble_border_width: "normal".to_string(),
             show_lightning: true,
             sidebar_columns: SidebarColumnsState::default(),
             sidebar_width: 260,
@@ -4742,6 +4779,7 @@ mod tests {
             lineage_task_id: None,
             display_scale: None,
             row_density: None,
+            bubble_border_width: None,
             show_lightning: None,
             sidebar_columns: None,
             sidebar_width: None,
@@ -4769,5 +4807,47 @@ mod tests {
             Some("jp-2026")
         );
         assert_eq!(unbound_target.view, Some(None));
+    }
+
+    #[test]
+    fn bubble_border_width_missing_key_is_normal_and_roundtrips() {
+        let entry = OpenWindowEntry {
+            label: "main".to_string(),
+            path: Some("/tmp/a.json".to_string()),
+            workspace_path: None,
+            sample: false,
+            member_catalog_id: None,
+            member_catalog_user_set: false,
+            status_catalog_id: None,
+            color_catalog_id: None,
+            field_extension_catalog_ids: None,
+            calendar_catalog_id: None,
+            view: None,
+            px_per_day: None,
+            scroll_x: None,
+            scroll_y: None,
+            selected_task_ids: None,
+            lineage_task_id: None,
+            display_scale: Some("1".to_string()),
+            row_density: Some("comfortable".to_string()),
+            bubble_border_width: None,
+            show_lightning: Some(true),
+            sidebar_columns: None,
+            sidebar_width: None,
+            excel_columns: None,
+            excel_field_columns: None,
+            opened_from_label: None,
+        };
+        let read = resolved_display_for_entry(&entry);
+        assert_eq!(read.bubble_border_width, "normal");
+
+        let mut written = read.clone();
+        written.bubble_border_width = "thick".to_string();
+        let mut roundtrip = entry.clone();
+        roundtrip.bubble_border_width = Some(normalize_bubble_border_width(
+            written.bubble_border_width.as_str(),
+        ));
+        let read_again = resolved_display_for_entry(&roundtrip);
+        assert_eq!(read_again.bubble_border_width, "thick");
     }
 }

@@ -1143,4 +1143,174 @@ describe("ChartBarBubbles chrome", () => {
     const undone = await readCurrentScheduleDocument(mcpBridge, invoke);
     expect(undone.bubbles?.[0]?.target.kind).toBe("bar");
   }, 15000);
+
+  async function openSettingsFromMenu() {
+    pressKey(window, { key: ",", ctrlKey: true });
+    return screen.findByRole("dialog", { name: "設定" });
+  }
+
+  it("chartBarBorder_defaultKeepsBox1pxAndTail1_5px", async () => {
+    const path = "/tmp/chart-bar-bubbles/border-default.json";
+    await mountApp({ path, contents: scheduleJsonFilteredBarBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartBarBubblesVisible();
+    await waitFor(() => {
+      expect(appChartBarBubbleElements()).toHaveLength(1);
+    });
+    const box = document.querySelector(
+      `[data-bubble-id="${BUBBLE}"]`,
+    ) as HTMLElement;
+    const tail = document.querySelector(
+      ".chart-bar-bubbles-overlay .sidebar-bubble-tail",
+    ) as SVGElement;
+    expect(box.style.borderWidth).toBe("1px");
+    expect(tail.getAttribute("stroke-width")).toBe("1.5px");
+    expect(Number.parseFloat(box.style.left)).toBe(364);
+    expect(Number.parseFloat(box.style.top)).toBe(50);
+    expect(document.body.textContent).toContain("バー吹き出し");
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles).toHaveLength(1);
+
+    const settings = await openSettingsFromMenu();
+    fireEvent.change(within(settings).getByLabelText("表示サイズ"), {
+      target: { value: "2" },
+    });
+    await waitFor(() => {
+      expect(
+        document.documentElement.style.getPropertyValue("--s").trim(),
+      ).toBe("2");
+      expect(box.style.borderWidth).toBe("1px");
+      expect(tail.getAttribute("stroke-width")).toBe("1.5px");
+      expect(appChartBarBubbleElements()).toHaveLength(1);
+    });
+  }, 15000);
+
+  it("chartBarBorder_thickMatchesBoxAndTailAt2_5px", async () => {
+    const path = "/tmp/chart-bar-bubbles/border-thick.json";
+    await mountApp({ path, contents: scheduleJsonFilteredBarBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartBarBubblesVisible();
+    await waitFor(() => {
+      expect(appChartBarBubbleElements()).toHaveLength(1);
+    });
+    const box = document.querySelector(
+      `[data-bubble-id="${BUBBLE}"]`,
+    ) as HTMLElement;
+    const tail = document.querySelector(
+      ".chart-bar-bubbles-overlay .sidebar-bubble-tail",
+    ) as SVGElement;
+    expect(appChartBarBubbleElements()).toHaveLength(1);
+    expect(box.style.borderWidth).toBe("1px");
+    expect(tail.getAttribute("stroke-width")).toBe("1.5px");
+    expect(Number.parseFloat(box.style.left)).toBe(364);
+    expect(Number.parseFloat(box.style.top)).toBe(50);
+
+    const settings = await openSettingsFromMenu();
+    fireEvent.change(within(settings).getByLabelText("枠線の太さ"), {
+      target: { value: "thick" },
+    });
+
+    await waitFor(() => {
+      expect(box.style.borderWidth).toBe("2.5px");
+      expect(tail.getAttribute("stroke-width")).toBe("2.5px");
+    });
+    expect(appChartBarBubbleElements()).toHaveLength(1);
+    expect(
+      document.querySelectorAll(".chart-bar-bubbles-overlay .sidebar-bubble-tail"),
+    ).toHaveLength(1);
+    expect(Number.parseFloat(box.style.left)).toBe(364);
+    expect(Number.parseFloat(box.style.top)).toBe(50);
+    expect(document.body.textContent).toContain("バー吹き出し");
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles).toHaveLength(1);
+    expect(doc.bubbles?.[0]?.text).toBe("バー吹き出し");
+    expect(screen.queryByText("未保存")).toBeNull();
+
+    await beginChartBarRetargetDrag(80);
+    const preview = document.querySelector(
+      ".sidebar-bubble-tail-preview",
+    ) as SVGLineElement;
+    expect(preview.getAttribute("stroke-width")).toBe("2.5px");
+    const hit = document.querySelector(
+      ".sidebar-bubble-tail-hit",
+    ) as SVGLineElement;
+    expect(hit.getAttribute("stroke-width")).toBe("12");
+  }, 15000);
+
+  it("chartBarBorder_thinAtScale2Is2px", async () => {
+    const path = "/tmp/chart-bar-bubbles/border-thin-scale2.json";
+    await mountApp({ path, contents: scheduleJsonFilteredBarBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartBarBubblesVisible();
+    await waitFor(() => {
+      expect(appChartBarBubbleElements()).toHaveLength(1);
+    });
+    const settings = await openSettingsFromMenu();
+    fireEvent.change(within(settings).getByLabelText("表示サイズ"), {
+      target: { value: "2" },
+    });
+    await waitFor(() => {
+      expect(
+        document.documentElement.style.getPropertyValue("--s").trim(),
+      ).toBe("2");
+    });
+    fireEvent.change(within(settings).getByLabelText("枠線の太さ"), {
+      target: { value: "thin" },
+    });
+    const box = document.querySelector(
+      `[data-bubble-id="${BUBBLE}"]`,
+    ) as HTMLElement;
+    const tail = document.querySelector(
+      ".chart-bar-bubbles-overlay .sidebar-bubble-tail",
+    ) as SVGElement;
+    await waitFor(() => {
+      expect(box.style.borderWidth).toBe("2px");
+      expect(tail.getAttribute("stroke-width")).toBe("2px");
+    });
+    expect(appChartBarBubbleElements()).toHaveLength(1);
+    expect(document.body.textContent).toContain("バー吹き出し");
+  }, 15000);
+
+  it("chartBarBorder_thickDuringExplanationKeepsBanner", async () => {
+    const path = "/tmp/chart-bar-bubbles/border-thick-explain.json";
+    await mountApp(
+      { path, contents: scheduleJsonFilteredBarBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartBarBubblesVisible();
+    await waitFor(() => {
+      expect(appChartBarBubbleElements()).toHaveLength(1);
+    });
+    await runMcpTool(mcpBridge, MCP_TOOL_EXPLAIN_OVERLAY, {
+      translucent: true,
+      summary: "棒吹き出し太枠",
+    });
+    await waitFor(() => {
+      expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
+    });
+    const settings = await openSettingsFromMenu();
+    fireEvent.change(within(settings).getByLabelText("枠線の太さ"), {
+      target: { value: "thick" },
+    });
+    const box = document.querySelector(
+      `[data-bubble-id="${BUBBLE}"]`,
+    ) as HTMLElement;
+    const tail = document.querySelector(
+      ".chart-bar-bubbles-overlay .sidebar-bubble-tail",
+    ) as SVGElement;
+    await waitFor(() => {
+      expect(box.style.borderWidth).toBe("2.5px");
+      expect(tail.getAttribute("stroke-width")).toBe("2.5px");
+    });
+    expect(screen.getAllByText("説明を表示しています")).toHaveLength(1);
+  }, 15000);
 });

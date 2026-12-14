@@ -8,6 +8,10 @@ import {
   layoutVisibleChartMilestoneBubblePaints,
 } from "../model/chartMilestoneBubbleLayout";
 import {
+  bubbleBorderWidthCss,
+  type BubbleBorderWidthStep,
+} from "../model/bubbleBorderWidth";
+import {
   sidebarBubbleDisplayBox,
   type RowRetargetCandidate,
   type SidebarBubblePaintLayout,
@@ -27,6 +31,7 @@ type ChartMilestoneBubblesProps = {
   scrollX: number;
   viewportWidth: number;
   uiScale: number;
+  bubbleBorderWidth?: BubbleBorderWidthStep;
   pxPerDay: number;
   dateToX: (d: Date) => number;
   diamondSize: number;
@@ -59,6 +64,7 @@ export function ChartMilestoneBubbles({
   scrollX,
   viewportWidth,
   uiScale,
+  bubbleBorderWidth = "normal",
   pxPerDay,
   dateToX,
   diamondSize,
@@ -131,6 +137,8 @@ export function ChartMilestoneBubbles({
     return null;
   }
 
+  const bubbleBorderCss = bubbleBorderWidthCss(bubbleBorderWidth, uiScale);
+
   return (
     <div
       ref={overlayRef}
@@ -148,6 +156,7 @@ export function ChartMilestoneBubbles({
               x2={layout.tailEnd.x}
               y2={layout.tailEnd.y}
               className="sidebar-bubble-tail"
+              strokeWidth={bubbleBorderCss.strokeWidth}
             />
           );
         })}
@@ -158,6 +167,7 @@ export function ChartMilestoneBubbles({
           collapsed: collapsedBubbleIds.has(layout.bubble.id),
           selected: selectedBubbleId === layout.bubble.id,
           uiScale,
+          boxBorderWidth: bubbleBorderCss.borderWidth,
           onSelect: selectBubble,
           onBubbleContextMenu,
           onToggleSpeechBubbleCollapsed,
@@ -181,6 +191,7 @@ export function ChartMilestoneBubbles({
           selectedBubbleId={selectedBubbleId}
           collapsedBubbleIds={collapsedBubbleIds}
           uiScale={uiScale}
+          bubbleBorderWidth={bubbleBorderWidth}
           canEditDocument={canEditDocument}
           linkMode={linkMode}
           bubblesHidden={bubblesHidden}
@@ -198,6 +209,7 @@ function renderBubbleShell(params: {
   collapsed: boolean;
   selected: boolean;
   uiScale: number;
+  boxBorderWidth: string;
   onSelect: (id: ScheduleId) => void;
   onBubbleContextMenu: (bubbleId: ScheduleId, x: number, y: number) => void;
   onToggleSpeechBubbleCollapsed?: (bubbleId: ScheduleId) => void;
@@ -226,6 +238,7 @@ function renderBubbleShell(params: {
           top: displayBox.top,
           width: displayBox.width,
           height: displayBox.height,
+          borderWidth: "1px",
           ...chrome,
         }}
         aria-expanded={false}
@@ -260,6 +273,7 @@ function renderBubbleShell(params: {
         left: displayBox.left,
         top: displayBox.top,
         width: displayBox.width,
+        borderWidth: params.boxBorderWidth,
         fontSize: textTypography.fontSize,
         fontWeight: textTypography.fontWeight,
         lineHeight: textTypography.lineHeight,

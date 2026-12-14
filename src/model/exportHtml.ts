@@ -61,6 +61,7 @@ import {
   MONTH_HEADER_LABEL_GAP_BASE_PX,
   visibleMonthHeaderLabels,
 } from "./monthHeader";
+import type { BubbleBorderWidthStep } from "./bubbleBorderWidth";
 import { paletteFor, type ResolvedColorScheme } from "./palette";
 
 export type ScheduleExportInput = {
@@ -104,6 +105,8 @@ export type ScheduleExportInput = {
   bubblesHidden?: boolean;
   /** 人が畳んだ吹き出し id。説明の一時畳みは含めない。 */
   collapsedBubbleIds?: ReadonlySet<ScheduleId>;
+  /** 吹き出し枠線の太さ。書き出しでは表示サイズとは独立した画素。 */
+  bubbleBorderWidth?: BubbleBorderWidthStep;
 };
 
 export type ScheduleExportFormat = "html" | "svg" | "xlsx";

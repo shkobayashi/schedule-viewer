@@ -1855,4 +1855,75 @@ describe("Sidebar bubble retarget handle", () => {
     );
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   }, 15000);
+
+  async function openSettingsFromMenu() {
+    pressKey(window, { key: ",", ctrlKey: true });
+    return screen.findByRole("dialog", { name: "設定" });
+  }
+
+  it("speechBubbleBorder_defaultKeepsBox1pxAndTail1_5px", async () => {
+    const path = "/tmp/sidebar-bubbles/border-default.json";
+    await mountApp({ path, contents: scheduleJsonOneTaskWithRowBubble() }, invoke);
+    await waitForMcpScreenBridgeReady();
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    const bubble = await waitFor(() => bubbleByText("設計吹き出し"));
+    const tail = document.querySelector(
+      ".sidebar-bubbles-overlay .sidebar-bubble-tail",
+    ) as SVGElement;
+    expect(bubble.style.borderWidth).toBe("1px");
+    expect(tail.getAttribute("stroke-width")).toBe("1.5px");
+
+    const settings = await openSettingsFromMenu();
+    fireEvent.change(within(settings).getByLabelText("表示サイズ"), {
+      target: { value: "2" },
+    });
+    await waitFor(() => {
+      expect(bubble.style.borderWidth).toBe("1px");
+      expect(tail.getAttribute("stroke-width")).toBe("1.5px");
+    });
+  }, 15000);
+
+  it("speechBubbleBorder_thickMatchesBoxAndTailAt2_5px", async () => {
+    const path = "/tmp/sidebar-bubbles/border-thick.json";
+    await mountApp({ path, contents: scheduleJsonOneTaskWithRowBubble() }, invoke);
+    await waitForMcpScreenBridgeReady();
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    const settings = await openSettingsFromMenu();
+    fireEvent.change(within(settings).getByLabelText("枠線の太さ"), {
+      target: { value: "thick" },
+    });
+    const bubble = await waitFor(() => bubbleByText("設計吹き出し"));
+    const tail = document.querySelector(
+      ".sidebar-bubbles-overlay .sidebar-bubble-tail",
+    ) as SVGElement;
+    await waitFor(() => {
+      expect(bubble.style.borderWidth).toBe("2.5px");
+      expect(tail.getAttribute("stroke-width")).toBe("2.5px");
+    });
+  }, 15000);
+
+  it("speechBubbleBorder_thinAtScale2Is2px", async () => {
+    const path = "/tmp/sidebar-bubbles/border-thin-scale2.json";
+    await mountApp({ path, contents: scheduleJsonOneTaskWithRowBubble() }, invoke);
+    await waitForMcpScreenBridgeReady();
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    const settings = await openSettingsFromMenu();
+    fireEvent.change(within(settings).getByLabelText("表示サイズ"), {
+      target: { value: "2" },
+    });
+    fireEvent.change(within(settings).getByLabelText("枠線の太さ"), {
+      target: { value: "thin" },
+    });
+    const bubble = await waitFor(() => bubbleByText("設計吹き出し"));
+    const tail = document.querySelector(
+      ".sidebar-bubbles-overlay .sidebar-bubble-tail",
+    ) as SVGElement;
+    await waitFor(() => {
+      expect(bubble.style.borderWidth).toBe("2px");
+      expect(tail.getAttribute("stroke-width")).toBe("2px");
+    });
+  }, 15000);
 });

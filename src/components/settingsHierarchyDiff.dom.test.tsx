@@ -348,6 +348,17 @@ describe("settings, hierarchy, and diff chrome", () => {
     expect(document.documentElement.style.getPropertyValue("--s")).toBe("2");
   });
 
+  it("stores the bubble border width preference", async () => {
+    renderFull();
+    openMenu();
+    fireEvent.click(screen.getByRole("menuitem", { name: /設定/ }));
+    const settings = await screen.findByRole("dialog", { name: "設定" });
+    fireEvent.change(within(settings).getByLabelText("枠線の太さ"), {
+      target: { value: "thick" },
+    });
+    expect(localStorage.getItem("schedule-viewer/bubble-border-width")).toBe("thick");
+  });
+
   it("stores dark and clears the key when returning to the system scheme", async () => {
     renderFull();
     openMenu();

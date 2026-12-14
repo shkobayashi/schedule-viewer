@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import {
   DEFAULT_WINDOW_DISPLAY_STATE,
   DEFAULT_WINDOW_EXCEL_COLUMNS,
+  type WindowBubbleBorderWidth,
   type WindowDisplayScale,
   type WindowDisplayState,
   type WindowExcelColumns,
@@ -9,6 +10,7 @@ import {
   type WindowRowDensity,
   type WindowSidebarColumns,
 } from "./windowDisplayTypes";
+import { parseBubbleBorderWidth } from "./bubbleBorderWidth";
 
 export type { WindowDisplayState } from "./windowDisplayTypes";
 export { DEFAULT_WINDOW_DISPLAY_STATE } from "./windowDisplayTypes";
@@ -16,6 +18,7 @@ export { DEFAULT_WINDOW_DISPLAY_STATE } from "./windowDisplayTypes";
 type WindowDisplayStateWire = {
   displayScale: string;
   rowDensity: string;
+  bubbleBorderWidth: string;
   showLightning: boolean;
   sidebarColumns: WindowSidebarColumns;
   sidebarWidth: number;
@@ -44,9 +47,13 @@ export function wireToWindowDisplayState(
     scaleWire === "auto" ? "auto" : (Number(scaleWire) as WindowDisplayScale);
   const rowDensity: WindowRowDensity =
     wire.rowDensity === "compact" ? "compact" : "comfortable";
+  const bubbleBorderWidth: WindowBubbleBorderWidth = parseBubbleBorderWidth(
+    wire.bubbleBorderWidth,
+  );
   return {
     displayScale,
     rowDensity,
+    bubbleBorderWidth,
     showLightning: wire.showLightning,
     sidebarColumns: wire.sidebarColumns,
     sidebarWidth: wire.sidebarWidth,
@@ -61,6 +68,7 @@ export function windowDisplayStateToWire(
   return {
     displayScale: displayScaleToWire(state.displayScale),
     rowDensity: state.rowDensity,
+    bubbleBorderWidth: state.bubbleBorderWidth,
     showLightning: state.showLightning,
     sidebarColumns: state.sidebarColumns,
     sidebarWidth: state.sidebarWidth,
@@ -124,6 +132,9 @@ export function readWindowDisplaySnapshotFromLocalStorage(): WindowDisplayStateW
     const rowDensity = parseSnapshotRowDensity(
       localStorage.getItem("schedule-viewer/row-density"),
     );
+    const bubbleBorderWidth = parseBubbleBorderWidth(
+      localStorage.getItem("schedule-viewer/bubble-border-width"),
+    );
     const showLightning = parseSnapshotShowLightning(
       localStorage.getItem("schedule-viewer/show-lightning"),
     );
@@ -151,6 +162,7 @@ export function readWindowDisplaySnapshotFromLocalStorage(): WindowDisplayStateW
     return {
       displayScale,
       rowDensity,
+      bubbleBorderWidth,
       showLightning,
       sidebarColumns,
       sidebarWidth,

@@ -78,6 +78,8 @@ function renderSettings() {
       onColorSchemeChange={vi.fn()}
       rowDensity="comfortable"
       onRowDensityChange={vi.fn()}
+      bubbleBorderWidth="normal"
+      onBubbleBorderWidthChange={vi.fn()}
       showLightningLine={false}
       onShowLightningLineChange={vi.fn()}
       sidebarColumns={DEFAULT_SIDEBAR_COLUMNS}
@@ -104,6 +106,13 @@ describe("desktop settings chrome", () => {
         dispatchEvent: () => false,
       }),
     });
+  });
+
+  it("shows bubble border width on the display tab", async () => {
+    renderSettings();
+    const dialog = screen.getByRole("dialog", { name: "設定" });
+    expect(within(dialog).getByLabelText("枠線の太さ")).toBeInTheDocument();
+    expect(within(dialog).getByText("吹き出し")).toBeInTheDocument();
   });
 
   it("shows the version line on display, members, and updates", async () => {

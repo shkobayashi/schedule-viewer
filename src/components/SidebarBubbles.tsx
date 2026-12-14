@@ -19,6 +19,10 @@ import {
   type SidebarRetargetSnapHighlight,
 } from "../model/chartBubbleRetarget";
 import {
+  bubbleBorderWidthCss,
+  type BubbleBorderWidthStep,
+} from "../model/bubbleBorderWidth";
+import {
   bubbleAttachPointInViewport,
   bubbleAttachPointOnBox,
   bubbleRetargetCandidatesNearExpandedBubbles,
@@ -65,6 +69,7 @@ type SidebarBubblesProps = {
   sticky: StickyLayout;
   sidebarWidth: number;
   uiScale: number;
+  bubbleBorderWidth?: BubbleBorderWidthStep;
   canEditDocument: boolean;
   onCommitBubbleText: (bubbleId: ScheduleId, text: string) => void;
   onCommitBubbleMove: (
@@ -150,6 +155,7 @@ export function SidebarBubbles({
   sticky,
   sidebarWidth,
   uiScale,
+  bubbleBorderWidth = "normal",
   canEditDocument,
   onCommitBubbleText,
   onCommitBubbleMove,
@@ -967,6 +973,7 @@ export function SidebarBubbles({
     !linkMode &&
     editingBubbleId == null &&
     selectedLayout != null;
+  const bubbleBorderCss = bubbleBorderWidthCss(bubbleBorderWidth, uiScale);
 
   return (
     <div
@@ -985,6 +992,7 @@ export function SidebarBubbles({
               x2={layout.tailEnd.x}
               y2={layout.tailEnd.y}
               className="sidebar-bubble-tail"
+              strokeWidth={bubbleBorderCss.strokeWidth}
             />
           );
         })}
@@ -1011,6 +1019,7 @@ export function SidebarBubbles({
                 top: displayBox.top,
                 width: displayBox.width,
                 height: displayBox.height,
+                borderWidth: "1px",
                 ...speechBubbleChromeStyle(bubble),
               }}
               aria-expanded={false}
@@ -1061,6 +1070,7 @@ export function SidebarBubbles({
               left: displayBox.left,
               top: displayBox.top,
               width: displayBox.width,
+              borderWidth: bubbleBorderCss.borderWidth,
               ...shellStyle,
             }}
             onPointerDown={(event) => event.stopPropagation()}
@@ -1224,6 +1234,7 @@ export function SidebarBubbles({
                 y1={retargetPreviewEnd.y}
                 x2={selectedLayout.tailEnd.x}
                 y2={selectedLayout.tailEnd.y}
+                strokeWidth={bubbleBorderCss.strokeWidth}
                 {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
               />
             ) : null}
@@ -1284,6 +1295,7 @@ export function SidebarBubbles({
             y1={retargetPreviewEnd.y}
             x2={selectedLayout.tailEnd.x}
             y2={selectedLayout.tailEnd.y}
+            strokeWidth={bubbleBorderCss.strokeWidth}
             {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
           />
         </svg>
