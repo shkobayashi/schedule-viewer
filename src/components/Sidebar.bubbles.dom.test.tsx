@@ -1904,4 +1904,73 @@ describe("Sidebar bubble retarget handle", () => {
     expect(bubble.style.left).toBe("12px");
     expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(1);
   }, 15000);
+
+  it("sidebarBorder_collapsedPlusAndCandidatesStayWhenThick", async () => {
+    const bubble = await addSidebarBubbleOnDesign();
+    const textarea = within(bubble).getByRole("textbox", { hidden: true });
+    fireEvent.change(textarea, { target: { value: "太枠畳み" } });
+    pressKey(textarea, { key: "Enter" });
+    await waitFor(() =>
+      expect(document.querySelector(".sidebar-bubble-body")).not.toBeNull(),
+    );
+
+    const settings = await openSettingsFromMenu();
+    fireEvent.change(within(settings).getByLabelText("枠線の太さ"), {
+      target: { value: "thick" },
+    });
+    const tail = document.querySelector(
+      ".sidebar-bubbles-overlay .sidebar-bubble-tail",
+    ) as SVGElement;
+    await waitFor(() => {
+      expect(bubble.style.borderWidth).toBe("2.5px");
+      expect(getComputedStyle(tail).strokeWidth).toBe("2.5px");
+    });
+    fireEvent.click(within(settings).getByRole("button", { name: "閉じる" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: "設定" })).toBeNull(),
+    );
+
+    fireEvent.click(bubble);
+    fireEvent.click(
+      within(bubble).getByRole("button", { name: "吹き出しを畳む" }),
+    );
+    const marker = await waitFor(() => {
+      const el = document.querySelector(".sidebar-bubble-collapsed-marker");
+      if (!el) throw new Error("collapsed marker missing");
+      return el as HTMLElement;
+    });
+    expect(getComputedStyle(marker).borderTopWidth).toBe("1px");
+    expect(marker.style.width).toBe("18px");
+    expect(marker.style.height).toBe("18px");
+    expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(1);
+
+    fireEvent.click(marker);
+    const handle = await waitFor(() => {
+      const el = document.querySelector(".sidebar-bubble-retarget-handle");
+      if (!el) throw new Error("retarget handle missing");
+      return el as HTMLElement;
+    });
+    const handleRect = handle.getBoundingClientRect();
+    fireEvent.pointerDown(handle, {
+      button: 0,
+      pointerId: 5,
+      clientX: handleRect.left + handleRect.width / 2,
+      clientY: handleRect.top + handleRect.height / 2,
+    });
+    fireEvent.pointerMove(document, {
+      pointerId: 5,
+      clientX: handleRect.left + 24,
+      clientY: handleRect.top,
+      buttons: 1,
+    });
+    const candidate = await waitFor(() => {
+      const el = document.querySelector(".sidebar-bubble-retarget-candidate");
+      if (!el) throw new Error("retarget candidate missing");
+      return el as HTMLElement;
+    });
+    expect(Number.parseFloat(candidate.style.width)).toBe(8);
+    expect(Number.parseFloat(candidate.style.height)).toBe(8);
+    expect(getComputedStyle(candidate).borderTopWidth).toBe("1px");
+    expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(1);
+  }, 15000);
 });

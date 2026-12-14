@@ -1,4 +1,11 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ScheduleDocument } from "../model/types";
 import type { WorkspaceMemberState, WorkspaceWindowBinding } from "../model/workspaceTypes";
@@ -357,6 +364,12 @@ describe("settings, hierarchy, and diff chrome", () => {
       target: { value: "thick" },
     });
     expect(localStorage.getItem("schedule-viewer/bubble-border-width")).toBe("thick");
+    cleanup();
+    renderFull();
+    openMenu();
+    fireEvent.click(screen.getByRole("menuitem", { name: /設定/ }));
+    const settingsAgain = await screen.findByRole("dialog", { name: "設定" });
+    expect(within(settingsAgain).getByLabelText("枠線の太さ")).toHaveValue("thick");
   });
 
   it("stores dark and clears the key when returning to the system scheme", async () => {

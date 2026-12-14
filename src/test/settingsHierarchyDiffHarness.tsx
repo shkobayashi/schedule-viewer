@@ -35,11 +35,16 @@ import {
 } from "../model/workspaceLoad";
 import type { ColorItem } from "../model/colorCatalog";
 import { rowFillForColorId } from "../model/colorCatalog";
+import type { BubbleBorderWidthStep } from "../model/bubbleBorderWidth";
 import {
   applyResolvedColorScheme,
   resolveColorScheme,
   type ColorSchemePreference,
 } from "../model/colorScheme";
+import {
+  readBubbleBorderWidth,
+  writeBubbleBorderWidth,
+} from "../model/viewPreferences";
 import { collectScheduleDiffEntries, formatScheduleDiff, NO_OPEN_SCHEDULE_FILE_MESSAGE } from "../model/scheduleDiff";
 import { resolveStripAfterExplicitLoad } from "../model/diffStripVisibility";
 import { DEFAULT_FILTERS } from "../model/filterChips";
@@ -148,6 +153,9 @@ export function SettingsHierarchyDiffHarness({
   const [toast, setToast] = useState<string | null>(null);
   const [reloadOpen, setReloadOpen] = useState(false);
   const [displayScale, setDisplayScale] = useState<DisplayScalePreference>("auto");
+  const [bubbleBorderWidth, setBubbleBorderWidth] = useState<BubbleBorderWidthStep>(() =>
+    readBubbleBorderWidth(),
+  );
   const [colorScheme, setColorScheme] = useState<ColorSchemePreference>("system");
   const diffListRef = useRef<HTMLDivElement>(null);
 
@@ -324,6 +332,11 @@ export function SettingsHierarchyDiffHarness({
   const applyColorScheme = (preference: ColorSchemePreference) => {
     setColorScheme(preference);
     applyResolvedColorScheme(resolveColorScheme(preference));
+  };
+
+  const applyBubbleBorderWidth = (value: BubbleBorderWidthStep) => {
+    setBubbleBorderWidth(value);
+    writeBubbleBorderWidth(value);
   };
 
   const openMemberEditor = () => {
@@ -681,8 +694,8 @@ export function SettingsHierarchyDiffHarness({
           onColorSchemeChange={applyColorScheme}
           rowDensity="comfortable"
           onRowDensityChange={noop}
-          bubbleBorderWidth="normal"
-          onBubbleBorderWidthChange={noop}
+          bubbleBorderWidth={bubbleBorderWidth}
+          onBubbleBorderWidthChange={applyBubbleBorderWidth}
           showLightningLine={false}
           onShowLightningLineChange={noop}
           sidebarColumns={DEFAULT_SIDEBAR_COLUMNS}

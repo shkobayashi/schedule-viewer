@@ -654,7 +654,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `baselineDiffs.test.ts` | `classifies same key with number on screen and string on file as 異なる`、`keeps unchanged field values when merging a file-only field change` | SYNC-01, FILE-07 |
 | `baselineMergeReview.test.ts` | `orders extension fields by definition in change blocks`、`orders extension fields by definition under conflict headlines` | SYNC-01, FILE-07 |
 | `exportHtml.test.ts` | `puts the active filter into HTML and SVG`、`omits fieldValues from HTML and SVG export` | EXPORT-01, EXPORT-02 |
-| `exportHtml.test.ts` | `buildScheduleHtml_exportBubbleBorderThickUses2_5px` | EXPORT-01, SET-01 |
+| `exportHtml.test.ts` | `buildScheduleHtml_bubbleBorderStays1pxAndLeaderStays1_5`、`buildScheduleSvg_bubbleBorderStays1pxAndLeaderStays1_5` | EXPORT-01, SET-01 |
 | 同上 | `buildScheduleHtml_drawsBubbleTextFillAndLeader`、`buildScheduleSvg_drawsTheSameBubble`、`buildScheduleHtml_omitsBubbleWhenRowIsNotVisible`、`buildScheduleHtml_omitsSpeechBubblesWhenHidden`、`buildScheduleSvg_omitsSpeechBubblesWhenHidden`、`buildScheduleHtml_collapsedBubbleIsPlusWithoutLeader`、`buildScheduleHtml_bubbleFontIgnoresLabelScale`、`buildScheduleHtml_bubbleLeaderStartsAtAttachRatio` | EXPORT-01, EDIT-24 |
 | `exportExcel.test.ts` | `buildExcelExportPayload_omitsSpeechBubblesWhenHidden`、`buildExcelExportPayload_bubbleIsRoundedRectAtSavedOffset`、`buildExcelExportPayload_exportsBubbleWithNegativeDy` | EXPORT-01, EDIT-24 |
 | `excel_drawing_patch.rs` | `speech_bubble_drawing_is_round_rect_and_plain_line` | EXPORT-01, EDIT-24 |
@@ -800,7 +800,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `shows the browser skill note, the eight skill names, and a disabled install button` | SET-05 |
 | 同上 | `shows the package version and omits the updates section in the browser` | SET-07 |
 | 同上 | `stores the display scale and applies it as --s` | SET-01 |
-| 同上 | `stores the bubble border width preference` | SET-01 |
+| 同上 | `settingsBorderWidth_reopensFromLocalStorage` | SET-01 |
 | 同上 | `stores dark and clears the key when returning to the system scheme` | SET-04 |
 | 同上 | `shows the level names above an aligned outline` | VIEW-03 |
 | 同上 | `shows the mismatch message and hides add-heading when the outline does not match` | VIEW-03 |
@@ -811,7 +811,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `shows the old and new end dates in the diff column` | FILE-07 |
 | 同上 | `closes the empty diff column with the close button` | FILE-07 |
 | 同上 | `copies diff text to the clipboard` | FILE-07 |
-| `settingsDesktopChrome.dom.test.tsx` | `shows bubble border width on the display tab` | SET-01 |
+| `settingsDesktopChrome.dom.test.tsx` | `settingsBorderWidth_showsThreeChoices` | SET-01 |
 | 同上 | `shows the version line on display, members, and updates` | SET-07 |
 | 同上 | `disables install and remove when every skill target is unchecked` | SET-05 |
 | 同上 | `shows the overwrite confirmation when install reports existing paths` | SET-05 |
@@ -1315,7 +1315,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartMilestoneChrome_minusCollapsesClearsExplanation`（`.chart-milestone-bubbles-overlay` の「吹き出しを畳む」1件・文字−。押下後0件・「吹き出しを展開」1件。`bubbles` 1件・本文「マイルストン吹き出し」・取り消し無効。説明帯は押下前あり押下後なし） | EDIT-24, VIEW-16 |
 | 同上 | `chartMilestoneBorder_defaultKeepsBox1pxAndTail1_5px` | SET-01, EDIT-24 |
 | 同上 | `chartMilestoneBorder_thickMatchesBoxAndTailAt2_5px` | SET-01, EDIT-24 |
-| 同上 | `chartMilestoneBorder_thinAtScale2Is2px` | SET-01, EDIT-24 |
 | `exportHtml.test.ts` | `buildScheduleHtml_chartMilestoneIncludesVisibleChild` | EDIT-24, EXPORT-01 |
 | 同上 | `buildScheduleHtml_chartMilestoneOmitsHiddenChildAndHandle` | EDIT-24, EXPORT-01 |
 | `exportExcel.test.ts` | `buildExcelExportPayload_chartMilestoneOmitsHiddenChild` | EDIT-24, EXPORT-01 |
@@ -1343,7 +1342,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartConnectionChrome_deleteEndpointRemovesBubbleOneUndo` | EDIT-24, EDIT-10 |
 | 同上 | `chartConnectionBorder_defaultKeepsBox1pxAndTail1_5px` | SET-01, EDIT-24 |
 | 同上 | `chartConnectionBorder_thickMatchesBoxAndTailAt2_5px` | SET-01, EDIT-24 |
-| 同上 | `chartConnectionBorder_thinAtScale2Is2px` | SET-01, EDIT-24 |
+| 同上 | `chartPredecessorBorder_defaultKeepsBox1pxAndTail1_5px` | SET-01, EDIT-24 |
+| 同上 | `chartPredecessorBorder_thickMatchesBoxAndTailAt2_5px` | SET-01, EDIT-24 |
 | 同上 | `chartPredecessorChrome_showsRetargetHandleWhenSelected` | EDIT-24 |
 | 同上 | `chartPredecessorRetarget_dropOnRowEastMidpointCommitsRow` | EDIT-24 |
 | 同上 | `chartConnectionRetarget_dropOnRowEastMidpointCommitsRow` | EDIT-24 |
@@ -1375,9 +1375,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `sidebarChildRetarget_showsFourBarCandidates` | EDIT-24 |
 | 同上 | `sidebarChildRetarget_dropOnRightMidpointCommitsBar` | EDIT-10, EDIT-24 |
 | 同上 | `sidebarRowRetarget_showsFourBarCandidates` | EDIT-24 |
-| 同上 | `speechBubbleBorder_defaultKeepsBox1pxAndTail1_5px` | SET-01, EDIT-24 |
-| 同上 | `speechBubbleBorder_thickMatchesBoxAndTailAt2_5px` | SET-01, EDIT-24 |
-| 同上 | `speechBubbleBorder_thinAtScale2Is2px` | SET-01, EDIT-24 |
+| 同上 | `sidebarBorder_defaultKeepsBox1pxAndTail1_5px` | SET-01, EDIT-24 |
+| 同上 | `sidebarBorder_thickMatchesBoxAndTailAt2_5px` | SET-01, EDIT-24 |
 | 同上 | `bubbleOnBubble_dropOnSelfReverts` | EDIT-24 |
 | 同上 | `bubbleOnBubble_collapseParent_hidesChildDom_keepsTwoBubblesInDocument` | EDIT-24, NAV-04 |
 | 同上 | `bubbleOnBubble_expandRestoresChildOffset` | EDIT-24, NAV-04 |

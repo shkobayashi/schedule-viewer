@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -8,6 +9,7 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import App from "../App";
 import { ChartBarBubbles } from "./ChartBarBubbles";
 import { shouldCaptureNodeForMcp } from "../model/captureMainForMcp";
 import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
@@ -31,7 +33,9 @@ import {
   installMatchMedia,
   mountApp,
   pressKey,
+  waitForAppReady,
 } from "../test/appDomMount";
+import type { AppDomInvoke } from "../test/appDomInvoke";
 import {
   CHART_BAR_BUBBLE,
   CHART_BAR_CAT_COLLAPSED,
@@ -1149,6 +1153,36 @@ describe("ChartBarBubbles chrome", () => {
     return screen.findByRole("dialog", { name: "設定" });
   }
 
+  async function remountWithExistingFlow(
+    flow: AppDomInvoke,
+    path: string,
+    contents: string,
+  ) {
+    const startupRead = {
+      path,
+      workspacePath: null,
+      sample: false as const,
+      contents,
+      error: null,
+      draftText: null,
+      transientMain: false,
+    };
+    flow.setStartupRead(startupRead);
+    flow.setDisk(path, contents);
+    invoke.mockImplementation((command, args) => flow.invoke(command, args));
+    flow.holdStartup();
+    render(<App />);
+    await act(async () => {
+      flow.resolveStartup(startupRead);
+      await flow.invoke("accept_opened_schedule", {
+        path,
+        contents,
+      });
+    });
+    await waitForAppReady();
+    await dismissFirstRunIfPresent();
+  }
+
   it("chartBarBorder_defaultKeepsBox1pxAndTail1_5px", async () => {
     const path = "/tmp/chart-bar-bubbles/border-default.json";
     await mountApp({ path, contents: scheduleJsonFilteredBarBubble() }, invoke);
@@ -1312,5 +1346,45 @@ describe("ChartBarBubbles chrome", () => {
       expect(getComputedStyle(tail).strokeWidth).toBe("2.5px");
     });
     expect(screen.getAllByText("説明を表示しています")).toHaveLength(1);
+  }, 15000);
+
+  it("settingsBorderWidth_reopensFromWindowDisplayState", async () => {
+    const path = "/tmp/chart-bar-bubbles/border-reopen-window.json";
+    const contents = scheduleJsonFilteredBarBubble();
+    const { flow } = await mountApp({ path, contents }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartBarBubblesVisible();
+
+    const settings = await openSettingsFromMenu();
+    fireEvent.change(within(settings).getByLabelText("枠線の太さ"), {
+      target: { value: "thick" },
+    });
+    await waitFor(() => {
+      expect(
+        invoke.mock.calls.some(
+          ([cmd, args]) =>
+            cmd === "write_window_display_state" &&
+            (args as { state?: { bubbleBorderWidth?: string } } | undefined)
+              ?.state?.bubbleBorderWidth === "thick",
+        ),
+      ).toBe(true);
+    });
+
+    cleanup();
+    await remountWithExistingFlow(flow, path, contents);
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartBarBubblesVisible();
+
+    const settingsAgain = await openSettingsFromMenu();
+    expect(within(settingsAgain).getByLabelText("枠線の太さ")).toHaveValue("thick");
+    const box = document.querySelector(
+      `[data-bubble-id="${BUBBLE}"]`,
+    ) as HTMLElement;
+    await waitFor(() => {
+      expect(box.style.borderWidth).toBe("2.5px");
+    });
+    expect(appChartBarBubbleElements()).toHaveLength(1);
   }, 15000);
 });

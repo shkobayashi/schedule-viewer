@@ -1176,6 +1176,9 @@ export function SidebarBubbles({
                 top: candidate.y - retargetCandidateSize / 2,
                 width: retargetCandidateSize,
                 height: retargetCandidateSize,
+                borderStyle: "solid",
+                borderColor: "var(--border)",
+                borderWidth: "1px",
               }}
             />
           ))
@@ -1201,6 +1204,9 @@ export function SidebarBubbles({
                   top: candidate.y - retargetCandidateSize / 2,
                   width: retargetCandidateSize,
                   height: retargetCandidateSize,
+                  borderStyle: "solid",
+                  borderColor: "var(--border)",
+                  borderWidth: "1px",
                 }}
               />
             ) : null,
