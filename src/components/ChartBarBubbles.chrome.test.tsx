@@ -10,11 +10,8 @@ import {
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ChartBarBubbles } from "./ChartBarBubbles";
-import { TimelineExplanationBalloons } from "./TimelineExplanationBalloons";
 import { shouldCaptureNodeForMcp } from "../model/captureMainForMcp";
 import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
-import { buildExplanationOverlayGeometry } from "../model/explainOverlayLayout";
-import { parseScheduleText } from "../model/scheduleFile";
 import { categoryCollapseKey, computeVisibleRows } from "../model/rows";
 import { buildTimelineTaskAnchors } from "../model/timelineLiveAnchors";
 import {
@@ -1297,82 +1294,22 @@ describe("ChartBarBubbles chrome", () => {
       marks: [{ bubbleId: BUBBLE, kind: "change", label: "注" }],
     });
     expect(lastMcpReplyText(invoke)).toBe("半透明を重ねました。");
-  await waitFor(() => {
+    await waitFor(() => {
       expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
       expect(screen.getByText("寄せテスト")).toBeInTheDocument();
     });
-    const scheduleParsed = parseScheduleText(scheduleJsonFilteredBarBubble());
-    if (!scheduleParsed.ok) throw new Error(scheduleParsed.message);
-    const explainRows = computeVisibleRows(
-      scheduleParsed.document.categories,
-      {
-        assignee: "all",
-        status: "all",
-        confidence: "all",
-        overdue: "all",
-        relation: "all",
-        milestone: "all",
-        tags: [],
-        search: "",
-        noteSearch: "",
-      },
-      new Set(),
-      "2026-04-01",
-      null,
-    );
-    const explainPxPerDay = 22;
-    const explainDateToX = (d: Date) => {
-      const day = Math.floor(
-        (Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) -
-          Date.UTC(2026, 3, 1)) /
-          86_400_000,
-      );
-      return day * explainPxPerDay;
-    };
-    const integrationTimelineWidth = Math.max(
-      520,
-      Number.parseFloat(bubble.style.left) +
-        Number.parseFloat(bubble.style.width || "140") +
-        40,
-    );
-    const integrationBodyHeight = Math.max(
-      120,
-      Number.parseFloat(bubble.style.top) + 80,
-    );
-    const liveDoc = await readCurrentScheduleDocument(mcpBridge, invoke);
-    const explainGeo = buildExplanationOverlayGeometry({
-      marks: [{ bubbleId: BUBBLE, kind: "change", label: "注" }],
-      bubbles: liveDoc.bubbles,
-      visibleRows: explainRows,
-      dateToX: explainDateToX,
-      pxPerDay: explainPxPerDay,
-      scrollX: 0,
-      scrollY: 0,
-      rowHeight: 32,
-      barHeight: 14,
-      bodyHeight: integrationBodyHeight,
-      headerHeight: 48,
-      timelineWidth: integrationTimelineWidth,
-      liveAnchors: liveAnchors(explainRows),
-      milestones: [],
-      milestoneCenterYById: new Map(),
-      milestoneDiamondSize: 12,
-      sidebarWidth: 240,
+    const markDuring = await waitFor(() => {
+      const mark = document.querySelector(
+        "[data-explanation-bubble-mark]",
+      ) as HTMLElement | null;
+      expect(mark).not.toBeNull();
+      return mark as HTMLElement;
     });
-    expect(explainGeo.bodyBubbleFrames[0]?.visible).toBe(true);
-    render(
-      <TimelineExplanationBalloons
-        balloons={explainGeo.bodyBalloons}
-        bubbleFrames={explainGeo.bodyBubbleFrames}
-      />,
-    );
-    const markDuring = document.querySelector(
-      "[data-explanation-bubble-mark]",
-    ) as HTMLElement;
-    expect(markDuring).not.toBeNull();
     expect(markDuring.style.outlineColor).toBe(
       "var(--explanation-mark-change-ring)",
     );
+    expect(markDuring.style.left).toBe(bubble.style.left);
+    expect(markDuring.style.top).toBe(bubble.style.top);
     const bodyDuring = bubble.querySelector(".sidebar-bubble-body") as HTMLElement;
     expect(getComputedStyle(bodyDuring).textAlign).toBe("center");
     fireEvent.contextMenu(bubble);

@@ -707,6 +707,25 @@ function findTaskRow(
   return null;
 }
 
+function isChartBarSpeechBubbleRoot(
+  bubble: SpeechBubble,
+  bubbles: readonly SpeechBubble[] | undefined,
+): boolean {
+  return chartBarSpeechBubbles(bubbles).some((item) => item.id === bubble.id);
+}
+
+/** 棒チャート吹き出しは箱が横にはみ出しても、棒が見えていれば描画するのと同じく印を出す。 */
+function chartBarExplanationBubbleMarkVisible(
+  box: { left: number; top: number; width: number; height: number },
+  input: BuildExplanationOverlayGeometryInput,
+): boolean {
+  const right = box.left + box.width;
+  const bottom = box.top + box.height;
+  if (bottom <= 0 || box.top > input.bodyHeight) return false;
+  if (right <= 0) return false;
+  return true;
+}
+
 function layoutExplanationBubblePaint(
   bubble: SpeechBubble,
   input: BuildExplanationOverlayGeometryInput,
@@ -735,20 +754,11 @@ function layoutExplanationBubblePaint(
     if (sidebarPaint != null) return sidebarPaint;
   }
   const chartBubbles = chartBarSpeechBubbles(input.bubbles);
-  const measuredHeightFor = (item: SpeechBubble) =>
-    resolveSidebarBubbleMeasuredHeight(
-      item,
-      displayScale,
-      input.bubbleMeasuredHeights,
-    );
-  const chartLiveAnchors = buildTaskBarAnchorsForOverlay({
-    visibleRows: input.visibleRows,
-    scrollY: input.scrollY,
-    rowHeight: input.rowHeight,
-    barHeight: input.barHeight,
-    dateToX: input.dateToX,
-    pxPerDay: input.pxPerDay,
-  });
+  const measuredHeightFor = (item: SpeechBubble) => {
+    const measured = input.bubbleMeasuredHeights?.get(item.id);
+    if (measured != null) return measured;
+    return Math.max(24 * displayScale, 20 * displayScale);
+  };
   const chartEnv = chartBarBubbleLayoutEnvFromTimeline({
     rows: input.visibleRows,
     scrollX: input.scrollX ?? 0,
@@ -760,18 +770,16 @@ function layoutExplanationBubblePaint(
     hiddenIndexes: input.stickyHiddenIndexes ?? [],
     stickyDraws: input.stickyDraws ?? [],
     scale: displayScale,
-    liveAnchors: chartLiveAnchors as unknown as ReadonlyMap<
+    liveAnchors: input.liveAnchors as unknown as ReadonlyMap<
       ScheduleId,
       TimelineLiveAnchor
     >,
+    barXInViewportCoordinates: true,
     collapsedBubbleIds: input.collapsedBubbleIds ?? new Set(),
     bubblesHidden: input.bubblesHidden ?? false,
     measuredHeightFor,
   });
-  return (
-    layoutVisibleChartBarBubblePaints(chartBubbles, chartEnv).get(bubble.id) ??
-    null
-  );
+  return layoutVisibleChartBarBubblePaints(chartBubbles, chartEnv).get(bubble.id) ?? null;
 }
 
 export function buildExplanationOverlayGeometry(
@@ -810,6 +818,13 @@ export function buildExplanationOverlayGeometry(
         collapsed,
         displayScale,
       );
+      const chartBubbleRoot = isChartBarSpeechBubbleRoot(
+        bubble,
+        input.bubbles,
+      );
+      const markVisible = chartBubbleRoot
+        ? chartBarExplanationBubbleMarkVisible(box, input)
+        : bubbleExplanationMarkVisible(box, input);
       bodyBubbleFrames.push({
         markIndex,
         left: box.left,
@@ -817,7 +832,7 @@ export function buildExplanationOverlayGeometry(
         width: box.width,
         height: box.height,
         kind,
-        visible: bubbleExplanationMarkVisible(box, input),
+        visible: markVisible,
         ...(color != null ? { color } : {}),
       });
       savedBubbleBoxObstacles.push({
@@ -835,7 +850,7 @@ export function buildExplanationOverlayGeometry(
         maxWidth: balloonMaxWidth,
         label: mark.label,
         number: mark.number,
-        visible: bubbleExplanationMarkVisible(box, input),
+        visible: markVisible,
         ...(color != null ? { color } : {}),
       });
       continue;

@@ -16,6 +16,12 @@ import {
   milestoneExplanationBalloonScreenRect,
   planExplanationOverlayScroll,
 } from "./explainOverlayLayout";
+import {
+  chartBarBubbleLayoutEnvFromTimeline,
+  chartBarSpeechBubbles,
+  layoutVisibleChartBarBubblePaints,
+} from "./chartBarBubbleLayout";
+import { buildTimelineTaskAnchors } from "./timelineLiveAnchors";
 import { taskBarRectInBody } from "./taskBarLayout";
 import { collectTaskBarLabelObstacles } from "./connections";
 import type { ExplanationMark } from "./explainOverlay";
@@ -805,33 +811,41 @@ describe("buildExplanationOverlayGeometry bubble marks", () => {
       dy: -30,
       width: 140,
     };
-    const viewportRowTop = 40;
-    const bar = taskBarRectInBody({
-      task: rows[0]!.task,
-      viewportRowTop,
-      rowHeight: 24,
-      barHeight: 14,
-      pxPerDay,
-      dateToX: (d) =>
-        Math.floor((d.getTime() - timelineStart.getTime()) / 86400000) *
-          pxPerDay,
-      barLeft: 120,
-      barWidth: 80,
-    });
-    const liveAnchors = buildTaskBarAnchorsForOverlay({
+    const localDateToX = (d: Date) =>
+      Math.floor((d.getTime() - timelineStart.getTime()) / 86400000) *
+      pxPerDay;
+    const liveAnchors = buildTimelineTaskAnchors({
       visibleRows: rows,
       scrollY: 0,
       rowHeight: 24,
       barHeight: 14,
-      dateToX: (d) =>
-        Math.floor((d.getTime() - timelineStart.getTime()) / 86400000) *
-          pxPerDay,
       pxPerDay,
+      dateToX: localDateToX,
     });
+    const chartEnv = chartBarBubbleLayoutEnvFromTimeline({
+      rows,
+      scrollX: 0,
+      scrollY: 0,
+      viewportWidth: 600,
+      viewportHeight: 200,
+      rowHeight: 24,
+      barHeight: 14,
+      hiddenIndexes: [],
+      stickyDraws: [],
+      scale: 1,
+      liveAnchors,
+      barXInViewportCoordinates: false,
+      measuredHeightFor: () => 40,
+    });
+    const chartPaint = layoutVisibleChartBarBubblePaints(
+      chartBarSpeechBubbles([bubble]),
+      chartEnv,
+    ).get(bubbleId);
+    expect(chartPaint).not.toBeNull();
     const geo = buildExplanationOverlayGeometry({
       marks: [{ bubbleId, kind: "change", label: "注" }],
       visibleRows: rows,
-      dateToX,
+      dateToX: localDateToX,
       pxPerDay,
       scrollX: 0,
       scrollY: 0,
@@ -849,10 +863,16 @@ describe("buildExplanationOverlayGeometry bubble marks", () => {
       stickyHiddenIndexes: [],
       stickyDraws: [],
       displayScale: 1,
+      bubbleMeasuredHeights: new Map([[bubbleId, 40]]),
     });
+    const frame = geo.bodyBubbleFrames[0]!;
+    const chartBox = chartPaint!.box;
     expect(geo.bodyBubbleFrames).toHaveLength(1);
-    expect(geo.bodyBubbleFrames[0]?.kind).toBe("change");
-    expect(bar.width).toBeGreaterThan(0);
+    expect(frame.kind).toBe("change");
+    expect(frame.left).toBe(chartBox.left);
+    expect(frame.top).toBe(chartBox.top);
+    expect(frame.width).toBe(chartBox.width);
+    expect(frame.height).toBe(chartBox.height);
   });
 
   it("buildExplanationOverlayGeometry_bubbleMarkMatchesLayoutSidebarBubblePaint_atScale2", () => {

@@ -1,5 +1,6 @@
 import { useMemo, type MutableRefObject } from "react";
 import { duplicateMemberNamesFromCatalog } from "../model/assigneeDisplay";
+import { chartBarSpeechBubbles } from "../model/chartBarBubbleLayout";
 import {
   explanationOverlayActive,
   type ExplanationOverlayState,
@@ -106,6 +107,18 @@ export function useTimelineExplanationLayers({
     );
   }
 
+  const explanationBubbleMeasuredHeights = useMemo(() => {
+    const scale = uiScale ?? 1;
+    const chartFallback = Math.max(24 * scale, 20 * scale);
+    const chartRoots = chartBarSpeechBubbles(bubbles);
+    if (chartRoots.length === 0) return bubbleMeasuredHeights;
+    const next = new Map(bubbleMeasuredHeights);
+    for (const bubble of chartRoots) {
+      if (!next.has(bubble.id)) next.set(bubble.id, chartFallback);
+    }
+    return next;
+  }, [bubbleMeasuredHeights, bubbles, uiScale]);
+
   const explanationOverlayGeometry = useMemo(() => {
     if (!explanationOverlayActive(explanationOverlay)) return null;
     return buildExplanationOverlayGeometry({
@@ -136,7 +149,7 @@ export function useTimelineExplanationLayers({
       sidebarWidth,
       stickyHiddenIndexes: sticky?.hiddenIndexes ?? [],
       stickyDraws: sticky?.draws ?? [],
-      bubbleMeasuredHeights,
+      bubbleMeasuredHeights: explanationBubbleMeasuredHeights,
       collapsedBubbleIds,
       bubblesHidden,
     });
@@ -160,7 +173,7 @@ export function useTimelineExplanationLayers({
     tier,
     uiScale,
     bubbles,
-    bubbleMeasuredHeights,
+    explanationBubbleMeasuredHeights,
     collapsedBubbleIds,
     bubblesHidden,
     sidebarWidth,
