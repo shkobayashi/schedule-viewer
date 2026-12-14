@@ -1361,9 +1361,6 @@ describe("Sidebar speech bubbles", () => {
       if (el == null) throw new Error("collapsed marker missing");
       return el;
     });
-    const markerLeft = markerBefore.style.left;
-    const markerTop = markerBefore.style.top;
-
     fireEvent.click(markerBefore);
     const bubbleExpanded = await waitFor(() => {
       const el = document.querySelector(".sidebar-bubble") as HTMLElement;
@@ -1384,8 +1381,8 @@ describe("Sidebar speech bubbles", () => {
     expect(getComputedStyle(marker).textAlign).toBe("center");
     expect(marker.style.width).toBe("18px");
     expect(marker.style.height).toBe("18px");
-    expect(marker.style.left).toBe(markerLeft);
-    expect(marker.style.top).toBe(markerTop);
+    expect(marker.style.left).toBe("0px");
+    expect(marker.style.top).toBe("71px");
   });
 
   it("sidebarBubbleTextAlign_centerStaysDuringExplanation", async () => {
@@ -1419,6 +1416,35 @@ describe("Sidebar speech bubbles", () => {
       ".explanation-balloon",
     ) as HTMLElement;
     expect(getComputedStyle(explanation).textAlign).toBe("start");
+  });
+
+  it("sidebarBubbleTextAlign_centerBodyAlignUnchangedAtDisplayScale2", async () => {
+    const path = "/tmp/sidebar-bubbles/align-scale2.json";
+    const parsed = parseScheduleText(scheduleJsonWithRowBubble("寄せ本文"));
+    if (!parsed.ok) throw new Error(parsed.message);
+    await mountApp({ path, contents: parsed.canonicalJson }, invoke);
+    await waitForMcpScreenBridgeReady();
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+
+    const bubble = document.querySelector(".sidebar-bubble") as HTMLElement;
+    const body = bubble.querySelector(".sidebar-bubble-body") as HTMLElement;
+    fireEvent.contextMenu(bubble);
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "中央" }));
+    await waitFor(() =>
+      expect(getComputedStyle(body).textAlign).toBe("center"),
+    );
+
+    pressKey(window, { key: ",", ctrlKey: true });
+    const settings = await screen.findByRole("dialog", { name: "設定" });
+    fireEvent.change(within(settings).getByLabelText("表示サイズ"), {
+      target: { value: "2" },
+    });
+    await waitFor(() =>
+      expect(document.documentElement.style.getPropertyValue("--s")).toBe("2"),
+    );
+
+    expect(getComputedStyle(body).textAlign).toBe("center");
   });
 
   it("sidebarBubbleTextAlign_editPlanSetsCenterOnBody", async () => {

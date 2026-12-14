@@ -1180,11 +1180,13 @@ describe("ChartBarBubbles chrome", () => {
     fireEvent.contextMenu(bubble);
     fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "右" }));
     const bodyAfter = bubble.querySelector(".sidebar-bubble-body") as HTMLElement;
+    expect(bodyAfter.textContent).toBe("寄せ本文");
     expect(getComputedStyle(bodyAfter).textAlign).toBe("right");
     fireEvent.doubleClick(bodyAfter);
     const textareaAfter = bubble.querySelector(
       ".sidebar-bubble-textarea",
     ) as HTMLTextAreaElement;
+    expect(textareaAfter.value).toBe("寄せ本文");
     expect(getComputedStyle(textareaAfter).textAlign).toBe("right");
     fireEvent.blur(textareaAfter);
   });
