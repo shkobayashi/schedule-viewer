@@ -477,7 +477,12 @@ export function SidebarBubbles({
         distancePx >= BUBBLE_MOVE_THRESHOLD_PX;
       if (!canResizeLive) return;
       const delta = pointerDeltaToUnscaled(clientX - drag.startX, uiScale);
-      if (Math.abs(delta) >= 1 / uiScale) drag.moved = true;
+      if (
+        drag.wasSelectedAtDown &&
+        Math.abs(delta) >= 1 / uiScale
+      ) {
+        drag.moved = true;
+      }
       const nextWidth = Math.max(BUBBLE_MIN_WIDTH, drag.startWidth + delta);
       drag.nextWidth = nextWidth;
       setLiveWidth({ id: drag.bubbleId, width: nextWidth });
@@ -510,7 +515,8 @@ export function SidebarBubbles({
     retargetHighlight,
   ]);
 
-  const finishDrag = useCallback((pointerId?: number) => {
+  const finishDrag = useCallback(
+    (pointerId?: number, clientX?: number, clientY?: number) => {
       const drag = dragRef.current;
       if (drag == null) return;
       if (pointerId != null && drag.pointerId !== pointerId) return;
@@ -608,11 +614,20 @@ export function SidebarBubbles({
         return;
       }
       const bubble = list.find((item) => item.id === drag.bubbleId);
-      if (bubble != null && drag.moved) {
-        onCommitBubbleWidth(
-          bubble.id,
-          Math.max(BUBBLE_MIN_WIDTH, drag.nextWidth),
-        );
+      if (bubble != null) {
+        const releaseDistancePx =
+          clientX != null && clientY != null
+            ? Math.hypot(clientX - drag.startX, clientY - drag.startY)
+            : 0;
+        const shouldCommitWidth = drag.wasSelectedAtDown
+          ? drag.moved
+          : releaseDistancePx >= BUBBLE_MOVE_THRESHOLD_PX;
+        if (shouldCommitWidth) {
+          onCommitBubbleWidth(
+            bubble.id,
+            Math.max(BUBBLE_MIN_WIDTH, drag.nextWidth),
+          );
+        }
       }
       setLiveWidth(null);
     },
@@ -644,13 +659,19 @@ export function SidebarBubbles({
       applyDragPointerMove(event.clientX, event.clientY, drag.pointerId);
     };
     const onPointerUp = (event: PointerEvent) => {
-      finishDrag(event.pointerId);
+      if (pendingRetargetRef.current?.pointerId === event.pointerId) {
+        pendingRetargetRef.current = null;
+      }
+      finishDrag(event.pointerId, event.clientX, event.clientY);
     };
     const onMouseUp = () => {
       finishDrag();
     };
     const onPointerCancel = (event: PointerEvent) => {
-      finishDrag(event.pointerId);
+      if (pendingRetargetRef.current?.pointerId === event.pointerId) {
+        pendingRetargetRef.current = null;
+      }
+      finishDrag(event.pointerId, event.clientX, event.clientY);
     };
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("mousemove", onMouseMove);

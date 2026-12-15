@@ -1921,6 +1921,35 @@ describe("Sidebar bubble select on release", () => {
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   });
 
+  it("sidebarBubble_resizeHandleReturnUnder3pxDoesNotCommitWidth", async () => {
+    const bubble = await mountSmokeBubbleUnselected();
+    const handle = bubble.querySelector(".sidebar-bubble-resize-handle");
+    if (!(handle instanceof HTMLElement)) throw new Error("resize handle missing");
+    const widthBefore = bubble.style.width;
+    dispatchPointer(handle, "pointerDown", { clientX: 170, clientY: 80, pointerId: 1 });
+    dispatchPointer(handle, "pointerMove", {
+      clientX: 175,
+      clientY: 80,
+      pointerId: 1,
+      bubbles: true,
+    });
+    dispatchPointer(handle, "pointerMove", {
+      clientX: 171,
+      clientY: 80,
+      pointerId: 1,
+      bubbles: true,
+    });
+    dispatchPointer(handle, "pointerUp", {
+      clientX: 171,
+      clientY: 80,
+      pointerId: 1,
+      bubbles: true,
+    });
+    expect(bubble.style.width).toBe(widthBefore);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+  });
+
   it("sidebarBubble_dragAt2pxStaysUnselectedUntilUp", async () => {
     const bubble = await mountSmokeBubbleUnselected();
     const body = bodyElement(bubble);
@@ -2006,6 +2035,8 @@ describe("Sidebar bubble select on release", () => {
     expect(hit.getAttribute("stroke-width")).toBe("1.5");
     expect(drawn.classList.contains("sidebar-bubble-tail")).toBe(true);
     expect(hit.classList.contains("sidebar-bubble-tail-hit")).toBe(true);
+    expect(window.getComputedStyle(drawn).pointerEvents).toBe("none");
+    expect(window.getComputedStyle(hit).pointerEvents).toBe("stroke");
     const grabbed = hit;
     dispatchPointer(hit, "pointerDown", { clientX: 80, clientY: 80, pointerId: 1 });
     dispatchPointer(hit, "pointerMove", {
@@ -2041,6 +2072,33 @@ describe("Sidebar bubble select on release", () => {
       pointerId: 7,
       bubbles: true,
     });
+    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+  });
+
+  it("sidebarBubble_unselectedTailReleaseClearsPendingRetarget", async () => {
+    await mountSmokeBubbleUnselected();
+    const hit = tailHitLine(PRELOADED_BUBBLE_ID);
+    dispatchPointer(hit, "pointerDown", {
+      clientX: 40,
+      clientY: 40,
+      pointerId: 7,
+    });
+    dispatchPointer(hit, "pointerUp", {
+      clientX: 40,
+      clientY: 40,
+      pointerId: 7,
+      bubbles: true,
+    });
+    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+    dispatchPointer(hit, "pointerMove", {
+      clientX: 60,
+      clientY: 40,
+      pointerId: 7,
+      bubbles: true,
+    });
+    expect(
+      document.querySelectorAll(".sidebar-bubble-retarget-candidate").length,
+    ).toBe(0);
     await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
   });
 

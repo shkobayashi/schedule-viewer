@@ -371,9 +371,15 @@ export function ChartBubbleRetargetChrome({
       applyDragMove(event.clientX, event.clientY, event.pointerId);
     };
     const onPointerUp = (event: PointerEvent) => {
+      if (pendingChartRetargetRef.current?.pointerId === event.pointerId) {
+        pendingChartRetargetRef.current = null;
+      }
       finishDrag(event.pointerId);
     };
     const onPointerCancel = (event: PointerEvent) => {
+      if (pendingChartRetargetRef.current?.pointerId === event.pointerId) {
+        pendingChartRetargetRef.current = null;
+      }
       finishDrag(event.pointerId);
     };
     window.addEventListener("pointermove", onPointerMove);
@@ -552,6 +558,7 @@ export function ChartBubbleRetargetChrome({
                 y2={layout.tailEnd.y}
                 strokeWidth={tailHitStrokeWidthForBubble(layout.bubble.id)}
                 vectorEffect="non-scaling-stroke"
+                style={{ pointerEvents: "stroke" }}
                 {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
                 onPointerDown={(event) => onTailLinePointerDown(layout, event)}
               />
