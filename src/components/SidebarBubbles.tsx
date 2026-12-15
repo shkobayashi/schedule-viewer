@@ -44,7 +44,9 @@ import {
   type SpeechBubbleBorderWidthLevel,
 } from "../model/speechBubbleBorderWidth";
 import type { StickyLayout } from "../model/stickyRows";
+import { useSpeechBubblePointer } from "../hooks/useSpeechBubblePointer";
 import { useSpeechBubbleTextEdit } from "../hooks/useSpeechBubbleTextEdit";
+import { BUBBLE_MOVE_THRESHOLD_PX } from "../model/speechBubbleGesture";
 import type { BubbleBorderWidth } from "../model/viewPreferences";
 import type {
   BubbleAttach,
@@ -54,7 +56,6 @@ import type {
 } from "../model/types";
 
 const BUBBLE_MIN_WIDTH = 72;
-const BUBBLE_MOVE_THRESHOLD_PX = 3;
 const EMPTY_BUBBLES: readonly SpeechBubble[] = [];
 
 type SidebarBubblesProps = {
@@ -618,24 +619,13 @@ export function SidebarBubbles({
     return () => window.removeEventListener("keydown", onKeyDown, true);
   }, [editingBubbleId, onDeleteBubble, selectBubble, selectedBubbleId]);
 
-  useEffect(() => {
-    if (selectedBubbleId == null) return;
-    const onPointerDown = (event: PointerEvent) => {
-      const target = event.target;
-      if (target instanceof Element && target.closest(".sidebar-bubble")) return;
-      if (
-        target instanceof Element &&
-        (target.closest(".sidebar-bubble-retarget-handle") ||
-          target.closest(".sidebar-bubble-retarget-hit") ||
-          target.closest(".sidebar-bubble-tail-hit"))
-      ) {
-        return;
-      }
-      selectBubble(null);
-    };
-    document.addEventListener("pointerdown", onPointerDown);
-    return () => document.removeEventListener("pointerdown", onPointerDown);
-  }, [selectBubble, selectedBubbleId]);
+  const clearBubbleSelection = useCallback(() => {
+    selectBubble(null);
+  }, [selectBubble]);
+  useSpeechBubblePointer({
+    selectedBubbleId,
+    clearSelection: clearBubbleSelection,
+  });
 
   useEffect(() => {
     if (selectedBubbleId == null) return;

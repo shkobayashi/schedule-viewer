@@ -851,6 +851,70 @@ describe("Sidebar speech bubbles", () => {
     expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(1);
   });
 
+  it("sidebarCollapsedPlus_keepsSelectionAndShowsNoTail", async () => {
+    const path = "/tmp/sidebar-bubbles/collapsed-plus-keeps-selection.json";
+    const contents = smokeScheduleJsonWithExistingBubble();
+    await mountApp({ path, contents }, invoke);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    const bubble = await waitFor(() => {
+      const el = document.querySelector(
+        `[data-bubble-id="${PRELOADED_BUBBLE_ID}"]`,
+      );
+      if (!(el instanceof HTMLElement)) throw new Error("bubble missing");
+      return el;
+    });
+    fireEvent.click(bubble);
+    expect(bubble.classList.contains("selected")).toBe(true);
+    fireEvent.click(
+      bubble.querySelector('button[aria-label="吹き出しを畳む"]') as HTMLElement,
+    );
+    const plus = await waitFor(() => {
+      const el = document.querySelector(
+        `[data-bubble-id="${PRELOADED_BUBBLE_ID}"]`,
+      );
+      if (!(el instanceof HTMLButtonElement)) throw new Error("plus missing");
+      return el;
+    });
+    expect(plus.classList.contains("selected")).toBe(true);
+    expect(plus.textContent).toBe("+");
+    expect(document.querySelectorAll(".sidebar-bubble-body")).toHaveLength(0);
+    expect(document.querySelectorAll(".sidebar-bubble-tail")).toHaveLength(0);
+    expect(document.querySelectorAll(".sidebar-bubble-tail-hit")).toHaveLength(0);
+    const plusLeft = Number.parseInt(plus.style.left, 10);
+    const plusTop = Number.parseInt(plus.style.top, 10);
+    const clientX = plusLeft + 9;
+    const clientY = plusTop + 9;
+    fireEvent.pointerDown(plus, {
+      button: 0,
+      pointerId: 1,
+      clientX,
+      clientY,
+    });
+    fireEvent.pointerUp(plus, {
+      button: 0,
+      pointerId: 1,
+      clientX,
+      clientY,
+    });
+    fireEvent.click(plus, { clientX, clientY });
+    const opened = await waitFor(() => {
+      const el = document.querySelector(
+        `[data-bubble-id="${PRELOADED_BUBBLE_ID}"] .sidebar-bubble-body`,
+      );
+      if (!(el instanceof HTMLElement)) throw new Error("body missing");
+      return el;
+    });
+    expect(opened.textContent).toBe("既存の吹き出し");
+    expect(
+      document
+        .querySelector(`[data-bubble-id="${PRELOADED_BUBBLE_ID}"]`)
+        ?.classList.contains("selected"),
+    ).toBe(true);
+    expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+  });
+
   it("collapseToggleButton_collapsesThenPlusExpands", async () => {
     const path = "/tmp/sidebar-bubbles/collapse-toggle-button.json";
     const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
