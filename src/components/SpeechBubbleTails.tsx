@@ -32,7 +32,10 @@ export function SpeechBubbleTails({
             y2={layout.tailEnd.y}
             className="sidebar-bubble-tail"
             strokeWidth={tailStrokeWidth}
-            style={{ strokeWidth: `${tailStrokeWidth}px` }}
+            style={{
+              strokeWidth: `${tailStrokeWidth}px`,
+              pointerEvents: "none",
+            }}
           />
         );
       })}

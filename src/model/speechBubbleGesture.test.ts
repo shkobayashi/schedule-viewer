@@ -5,6 +5,7 @@ import {
   clearsSpeechBubbleSelectionOnOutsidePointerDown,
   hitTest,
   normalizePointer,
+  selectsUnselectedBubble,
 } from "./speechBubbleGesture";
 
 describe("speechBubbleGesture", () => {
@@ -64,6 +65,66 @@ describe("speechBubbleGesture", () => {
     } finally {
       plain.remove();
     }
+  });
+
+  it("selectsUnselectedBubble_neverSelectsOnDownOrNonLeft", () => {
+    expect(
+      selectsUnselectedBubble({
+        phase: "down",
+        button: 0,
+        wasSelectedAtDown: false,
+        region: "body",
+        distancePx: 0,
+      }),
+    ).toBe(false);
+    expect(
+      selectsUnselectedBubble({
+        phase: "up",
+        button: 2,
+        wasSelectedAtDown: false,
+        region: "body",
+        distancePx: 0,
+      }),
+    ).toBe(false);
+  });
+
+  it("selectsUnselectedBubble_selectsOnUpUnder3pxAndOnMoveAtOrAbove", () => {
+    expect(
+      selectsUnselectedBubble({
+        phase: "up",
+        button: 0,
+        wasSelectedAtDown: false,
+        region: "tail",
+        distancePx: 2,
+      }),
+    ).toBe(true);
+    expect(
+      selectsUnselectedBubble({
+        phase: "up",
+        button: 0,
+        wasSelectedAtDown: false,
+        region: "text",
+        distancePx: 3,
+      }),
+    ).toBe(false);
+    expect(
+      selectsUnselectedBubble({
+        phase: "move",
+        button: 0,
+        wasSelectedAtDown: false,
+        region: "edge",
+        distancePx: 3,
+      }),
+    ).toBe(true);
+    expect(
+      selectsUnselectedBubble({
+        phase: "move",
+        button: 0,
+        wasSelectedAtDown: true,
+        region: "body",
+        distancePx: 10,
+      }),
+    ).toBe(false);
   });
 
   it("normalizePointer uses 3px drag threshold", () => {

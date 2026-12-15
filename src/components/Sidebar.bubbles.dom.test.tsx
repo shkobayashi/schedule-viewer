@@ -39,6 +39,10 @@ import {
   MCP_TOOL_SET_VIEW,
 } from "../model/mcpToolNames";
 import type { McpScreenRequest } from "../model/mcpScreenBridgeSnap";
+import { buildScheduleHtml } from "../model/exportHtml";
+import { layoutMilestoneBand } from "../model/milestones";
+import { DISPLAY_SCALE_LS_KEY } from "../model/uiScale";
+import { shouldCaptureNodeForMcp } from "../model/captureMainForMcp";
 
 const mcpScreenRequestHandler = vi.hoisted(() => ({
   current: null as null | ((event: { payload: McpScreenRequest }) => void),
@@ -1724,7 +1728,19 @@ it("TC-SET-11b: sidebar bubble thick border matches the tail and the default sta
 
 });
 
-describe("Sidebar bubble outside pointerdown", () => {
+function clientPointOnElement(
+  element: Element,
+  offsetX = 0.5,
+  offsetY = 0.5,
+): { clientX: number; clientY: number } {
+  const rect = element.getBoundingClientRect();
+  return {
+    clientX: rect.left + rect.width * offsetX,
+    clientY: rect.top + rect.height * offsetY,
+  };
+}
+
+describe("Sidebar bubble select on release", () => {
   beforeEach(() => {
     localStorage.clear();
     installDomFlowPrereqs();
@@ -1741,24 +1757,6 @@ describe("Sidebar bubble outside pointerdown", () => {
     mcpListenDeferred.length = 0;
   });
 
-  async function mountWithOneSelectedBubble() {
-    const path = "/tmp/sidebar-bubbles/outside-pointerdown.json";
-    await mountApp(
-      { path, contents: smokeScheduleJsonWithExistingBubble() },
-      invoke,
-    );
-    await waitForMcpScreenBridgeReady();
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
-    fireEvent.click(bubble);
-    await waitFor(() =>
-      expect(bubble.classList.contains("selected")).toBe(true),
-    );
-    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
-    return bubble;
-  }
-
   async function expectSelectedBubbleIds(expected: string[]) {
     await runMcpTool(MCP_TOOL_SELECTED_BUBBLES, {});
     const parsed = JSON.parse(lastMcpReplyText()) as {
@@ -1767,101 +1765,690 @@ describe("Sidebar bubble outside pointerdown", () => {
     expect(parsed.bubbles.map((item) => item.id)).toEqual(expected);
   }
 
-  async function reselectBubble(bubble: HTMLElement) {
-    fireEvent.click(bubble);
-    await waitFor(() =>
-      expect(bubble.classList.contains("selected")).toBe(true),
+  async function mountSmokeBubbleUnselected() {
+    const path = "/tmp/sidebar-bubbles/select-on-release.json";
+    await mountApp(
+      { path, contents: smokeScheduleJsonWithExistingBubble() },
+      invoke,
     );
-    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+    await waitForMcpScreenBridgeReady();
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
+    expect(bubble.classList.contains("selected")).toBe(false);
+    await expectSelectedBubbleIds([]);
+    return bubble;
   }
 
-  function dispatchBubblingPointerDown(target: Element, button: number) {
-    fireEvent.pointerDown(target, { button, bubbles: true });
+  function bodyElement(bubble: HTMLElement): HTMLElement {
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    return body;
   }
 
-  function hitElementOrDetach(className: string): {
-    element: Element;
-    detached: boolean;
-  } {
-    // 画面上の帯・円・取っ手は左ボタンで付け替えを始めて stopPropagation するので、
-    // document のリスナーに届くよう、そのクラスだけの要素を body に置いて送る。
-    const detached = document.createElement("div");
-    detached.className = className;
-    document.body.appendChild(detached);
-    return { element: detached, detached: true };
+  function textElement(bubble: HTMLElement): HTMLElement {
+    const text = bubble.querySelector(".sidebar-bubble-text");
+    if (!(text instanceof HTMLElement)) throw new Error("text missing");
+    return text;
   }
 
-  function plainOutsideElement(): HTMLElement {
-    const timeline = document.querySelector(".timeline-body");
-    if (timeline instanceof HTMLElement) {
-      return timeline;
+  function tailHitLine(bubbleId: string): Element {
+    const line = document.querySelector(
+      `.sidebar-bubble-tail-hit[data-bubble-id="${bubbleId}"]`,
+    );
+    if (line == null || line.tagName.toLowerCase() !== "line") {
+      throw new Error("tail hit missing");
     }
-    const detached = document.createElement("div");
-    document.body.appendChild(detached);
-    return detached;
+    return line;
   }
 
-  async function assertKeepsSelectionOnHitClass(className: string) {
-    const bubble = await mountWithOneSelectedBubble();
-    const { element, detached } = hitElementOrDetach(className);
-    try {
-      dispatchBubblingPointerDown(element, 0);
-      await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
-      await reselectBubble(bubble);
-      dispatchBubblingPointerDown(element, 2);
-      await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
-    } finally {
-      if (detached) {
-        element.remove();
-      }
+  function drawnTailLine(): Element {
+    const line = document.querySelector(
+      ".sidebar-bubbles-overlay .sidebar-bubble-tail",
+    );
+    if (line == null || line.tagName.toLowerCase() !== "line") {
+      throw new Error("drawn tail missing");
     }
+    return line;
   }
 
-  async function assertClearsSelectionOnTarget(
-    target: Element,
-    cleanupTarget?: () => void,
+  function dispatchPointer(
+    target: Element | Document,
+    type: "pointerDown" | "pointerMove" | "pointerUp",
+    options: {
+      clientX: number;
+      clientY: number;
+      button?: number;
+      pointerId?: number;
+      buttons?: number;
+      bubbles?: boolean;
+    },
   ) {
-    const bubble = await mountWithOneSelectedBubble();
-    try {
-      dispatchBubblingPointerDown(target, 0);
-      await expectSelectedBubbleIds([]);
-      await reselectBubble(bubble);
-      dispatchBubblingPointerDown(target, 2);
-      await expectSelectedBubbleIds([]);
-    } finally {
-      cleanupTarget?.();
+    const eventInit = {
+      clientX: options.clientX,
+      clientY: options.clientY,
+      button: options.button ?? 0,
+      pointerId: options.pointerId ?? 1,
+      buttons: options.buttons ?? (type === "pointerUp" ? 0 : 1),
+      bubbles: options.bubbles ?? true,
+    };
+    if (type === "pointerDown") {
+      fireEvent.pointerDown(target, eventInit);
+    } else if (type === "pointerMove") {
+      fireEvent.pointerMove(target, eventInit);
+    } else {
+      fireEvent.pointerUp(target, eventInit);
     }
   }
 
-  it("outsidePointerDown_onTailHit_keepsSelectionForLeftAndNonLeftButton", async () => {
-    await assertKeepsSelectionOnHitClass("sidebar-bubble-tail-hit");
-  });
-
-  it("outsidePointerDown_onRetargetHit_keepsSelectionForLeftAndNonLeftButton", async () => {
-    await assertKeepsSelectionOnHitClass("sidebar-bubble-retarget-hit");
-  });
-
-  it("outsidePointerDown_onRetargetHandle_keepsSelectionForLeftAndNonLeftButton", async () => {
-    await assertKeepsSelectionOnHitClass("sidebar-bubble-retarget-handle");
-  });
-
-  it("outsidePointerDown_onRetargetCandidate_clearsSelectionForLeftAndNonLeftButton", async () => {
-    const candidate = document.createElement("div");
-    candidate.className = "sidebar-bubble-retarget-candidate";
-    document.body.appendChild(candidate);
-    await assertClearsSelectionOnTarget(candidate, () => {
-      candidate.remove();
+  it("sidebarBubble_releaseOnBodySelectsUnselected", async () => {
+    const bubble = await mountSmokeBubbleUnselected();
+    const body = bodyElement(bubble);
+    expect(bubble.classList.contains("selected")).toBe(false);
+    dispatchPointer(body, "pointerDown", { clientX: 80, clientY: 80, pointerId: 1 });
+    await expectSelectedBubbleIds([]);
+    dispatchPointer(body, "pointerUp", {
+      clientX: 80,
+      clientY: 80,
+      pointerId: 1,
+      bubbles: true,
     });
+    expect(bubble.classList.contains("selected")).toBe(true);
+    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+    expect(body.textContent).toBe("既存の吹き出し");
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   });
 
-  it("outsidePointerDown_onPlainOutside_clearsSelectionForLeftAndNonLeftButton", async () => {
-    const outside = plainOutsideElement();
-    const detach = outside.parentElement === document.body;
-    await assertClearsSelectionOnTarget(outside, () => {
-      if (detach) {
-        outside.remove();
+  it("sidebarBubble_pointerDownOnBodyDoesNotSelect", async () => {
+    const bubble = await mountSmokeBubbleUnselected();
+    const body = bodyElement(bubble);
+    const start = clientPointOnElement(body);
+    dispatchPointer(body, "pointerDown", start);
+    await expectSelectedBubbleIds([]);
+    expect(bubble.classList.contains("selected")).toBe(false);
+  });
+
+  it("sidebarBubble_textReleaseSelectsUnselected", async () => {
+    const bubble = await mountSmokeBubbleUnselected();
+    const text = textElement(bubble);
+    dispatchPointer(text, "pointerDown", { clientX: 80, clientY: 88, pointerId: 1 });
+    await expectSelectedBubbleIds([]);
+    dispatchPointer(text, "pointerUp", {
+      clientX: 80,
+      clientY: 88,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+    expect(text.textContent).toBe("既存の吹き出し");
+  });
+
+  it("sidebarBubble_shellReleaseSelectsUnselected", async () => {
+    const bubble = await mountSmokeBubbleUnselected();
+    dispatchPointer(bubble, "pointerDown", { clientX: 20, clientY: 80, pointerId: 1 });
+    await expectSelectedBubbleIds([]);
+    dispatchPointer(bubble, "pointerUp", {
+      clientX: 20,
+      clientY: 80,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+  });
+
+  it("sidebarBubble_resizeHandleReleaseSelectsWithoutWidthCommit", async () => {
+    const bubble = await mountSmokeBubbleUnselected();
+    const handle = bubble.querySelector(".sidebar-bubble-resize-handle");
+    if (!(handle instanceof HTMLElement)) throw new Error("resize handle missing");
+    const widthBefore = bubble.style.width;
+    dispatchPointer(handle, "pointerDown", { clientX: 170, clientY: 80, pointerId: 1 });
+    await expectSelectedBubbleIds([]);
+    dispatchPointer(handle, "pointerMove", {
+      clientX: 172,
+      clientY: 80,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectSelectedBubbleIds([]);
+    dispatchPointer(handle, "pointerUp", {
+      clientX: 170,
+      clientY: 80,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+    expect(bubble.style.width).toBe(widthBefore);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+  });
+
+  it("sidebarBubble_resizeHandleReturnUnder3pxDoesNotCommitWidth", async () => {
+    const bubble = await mountSmokeBubbleUnselected();
+    const handle = bubble.querySelector(".sidebar-bubble-resize-handle");
+    if (!(handle instanceof HTMLElement)) throw new Error("resize handle missing");
+    const widthBefore = bubble.style.width;
+    dispatchPointer(handle, "pointerDown", { clientX: 170, clientY: 80, pointerId: 1 });
+    dispatchPointer(handle, "pointerMove", {
+      clientX: 175,
+      clientY: 80,
+      pointerId: 1,
+      bubbles: true,
+    });
+    dispatchPointer(handle, "pointerMove", {
+      clientX: 171,
+      clientY: 80,
+      pointerId: 1,
+      bubbles: true,
+    });
+    dispatchPointer(handle, "pointerUp", {
+      clientX: 171,
+      clientY: 80,
+      pointerId: 1,
+      bubbles: true,
+    });
+    expect(bubble.style.width).toBe(widthBefore);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+  });
+
+  it("sidebarBubble_dragAt2pxStaysUnselectedUntilUp", async () => {
+    const bubble = await mountSmokeBubbleUnselected();
+    const body = bodyElement(bubble);
+    dispatchPointer(body, "pointerDown", { clientX: 80, clientY: 80, pointerId: 1 });
+    dispatchPointer(body, "pointerMove", {
+      clientX: 82,
+      clientY: 80,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectSelectedBubbleIds([]);
+    dispatchPointer(body, "pointerUp", {
+      clientX: 82,
+      clientY: 80,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+  });
+
+  it("sidebarBubble_dragAt3pxSelectsOnMove", async () => {
+    const bubble = await mountSmokeBubbleUnselected();
+    const body = bodyElement(bubble);
+    dispatchPointer(body, "pointerDown", { clientX: 80, clientY: 80, pointerId: 1 });
+    await expectSelectedBubbleIds([]);
+    dispatchPointer(body, "pointerMove", {
+      clientX: 83,
+      clientY: 80,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+    dispatchPointer(body, "pointerUp", {
+      clientX: 83,
+      clientY: 80,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+  });
+
+  it("sidebarBubble_nonLeftPointerDoesNotSelect", async () => {
+    const bubble = await mountSmokeBubbleUnselected();
+    const body = bodyElement(bubble);
+    dispatchPointer(body, "pointerDown", {
+      clientX: 80,
+      clientY: 80,
+      button: 2,
+      pointerId: 2,
+    });
+    dispatchPointer(body, "pointerMove", {
+      clientX: 90,
+      clientY: 80,
+      button: 2,
+      pointerId: 2,
+      bubbles: true,
+    });
+    dispatchPointer(body, "pointerUp", {
+      clientX: 90,
+      clientY: 80,
+      button: 2,
+      pointerId: 2,
+      bubbles: true,
+    });
+    await expectSelectedBubbleIds([]);
+    expect(bubble.classList.contains("selected")).toBe(false);
+  });
+
+  it("sidebarBubble_unselectedTailHitMatchesDrawnLine", async () => {
+    await mountSmokeBubbleUnselected();
+    const hit = document.querySelector(
+      `.sidebar-bubbles-overlay .sidebar-bubble-tail-hit[data-bubble-id="${PRELOADED_BUBBLE_ID}"]`,
+    );
+    const drawn = drawnTailLine();
+    if (hit == null || hit.tagName.toLowerCase() !== "line") {
+      throw new Error("tail hit missing");
+    }
+    expect(hit.getAttribute("data-bubble-id")).toBe(PRELOADED_BUBBLE_ID);
+    expect(hit.getAttribute("x1")).toBe(drawn.getAttribute("x1"));
+    expect(hit.getAttribute("y1")).toBe(drawn.getAttribute("y1"));
+    expect(hit.getAttribute("x2")).toBe(drawn.getAttribute("x2"));
+    expect(hit.getAttribute("y2")).toBe(drawn.getAttribute("y2"));
+    expect(hit.getAttribute("stroke-width")).toBe("1.5");
+    expect(drawn.classList.contains("sidebar-bubble-tail")).toBe(true);
+    expect(hit.classList.contains("sidebar-bubble-tail-hit")).toBe(true);
+    expect(window.getComputedStyle(drawn).pointerEvents).toBe("none");
+    expect(window.getComputedStyle(hit).pointerEvents).toBe("stroke");
+    const grabbed = hit;
+    dispatchPointer(hit, "pointerDown", { clientX: 80, clientY: 80, pointerId: 1 });
+    dispatchPointer(hit, "pointerMove", {
+      clientX: 83,
+      clientY: 80,
+      pointerId: 1,
+      bubbles: true,
+    });
+    expect(
+      document.querySelector(
+        `.sidebar-bubbles-overlay .sidebar-bubble-tail-hit[data-bubble-id="${PRELOADED_BUBBLE_ID}"]`,
+      ),
+    ).toBe(grabbed);
+    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+    expect(hit.getAttribute("stroke-width")).toBe("12");
+  });
+
+  it("sidebarBubble_unselectedTailReleaseSelects", async () => {
+    await mountSmokeBubbleUnselected();
+    const hit = tailHitLine(PRELOADED_BUBBLE_ID);
+    dispatchPointer(hit, "pointerDown", {
+      clientX: 40,
+      clientY: 40,
+      pointerId: 7,
+    });
+    await expectSelectedBubbleIds([]);
+    expect(
+      document.querySelectorAll(".sidebar-bubble-retarget-candidate"),
+    ).toHaveLength(0);
+    dispatchPointer(hit, "pointerUp", {
+      clientX: 40,
+      clientY: 40,
+      pointerId: 7,
+      bubbles: true,
+    });
+    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+  });
+
+  it("sidebarBubble_unselectedTailReleaseClearsPendingRetarget", async () => {
+    await mountSmokeBubbleUnselected();
+    const hit = tailHitLine(PRELOADED_BUBBLE_ID);
+    dispatchPointer(hit, "pointerDown", {
+      clientX: 40,
+      clientY: 40,
+      pointerId: 7,
+    });
+    dispatchPointer(hit, "pointerUp", {
+      clientX: 40,
+      clientY: 40,
+      pointerId: 7,
+      bubbles: true,
+    });
+    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+    dispatchPointer(hit, "pointerMove", {
+      clientX: 60,
+      clientY: 40,
+      pointerId: 7,
+      bubbles: true,
+    });
+    expect(
+      document.querySelectorAll(".sidebar-bubble-retarget-candidate").length,
+    ).toBe(0);
+    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+  });
+
+  it("sidebarBubble_unselectedTailDragAt3pxSelectsAndStays", async () => {
+    await mountSmokeBubbleUnselected();
+    const hit = tailHitLine(PRELOADED_BUBBLE_ID);
+    dispatchPointer(hit, "pointerDown", { clientX: 40, clientY: 40, pointerId: 1 });
+    dispatchPointer(hit, "pointerMove", {
+      clientX: 43,
+      clientY: 40,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+    expect(
+      document.querySelectorAll(".sidebar-bubble-retarget-candidate").length,
+    ).toBeGreaterThanOrEqual(1);
+    dispatchPointer(hit, "pointerUp", {
+      clientX: 43,
+      clientY: 40,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+  });
+
+  it("sidebarBubble_outsidePointerUpClearsOnRelease", async () => {
+    const bubble = await mountSmokeBubbleUnselected();
+    const body = bodyElement(bubble);
+    dispatchPointer(body, "pointerDown", { clientX: 80, clientY: 80, pointerId: 1 });
+    dispatchPointer(body, "pointerUp", {
+      clientX: 80,
+      clientY: 80,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+    const outside = document.createElement("div");
+    document.body.appendChild(outside);
+    try {
+      for (const button of [0, 2]) {
+        await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+        dispatchPointer(outside, "pointerDown", {
+          clientX: 10,
+          clientY: 10,
+          button,
+          pointerId: 20 + button,
+          bubbles: true,
+        });
+        await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+        dispatchPointer(outside, "pointerUp", {
+          clientX: 10,
+          clientY: 10,
+          button,
+          pointerId: 20 + button,
+          bubbles: true,
+        });
+        await expectSelectedBubbleIds([]);
+        dispatchPointer(body, "pointerDown", { clientX: 80, clientY: 80, pointerId: 1 });
+        dispatchPointer(body, "pointerUp", {
+          clientX: 80,
+          clientY: 80,
+          pointerId: 1,
+          bubbles: true,
+        });
+        await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
       }
+    } finally {
+      outside.remove();
+    }
+  });
+
+  it("sidebarBubble_outsidePointerUpOnTailClassKeepsSelection", async () => {
+    const bubble = await mountSmokeBubbleUnselected();
+    const body = bodyElement(bubble);
+    dispatchPointer(body, "pointerDown", { clientX: 80, clientY: 80, pointerId: 1 });
+    dispatchPointer(body, "pointerUp", {
+      clientX: 80,
+      clientY: 80,
+      pointerId: 1,
+      bubbles: true,
     });
+    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+    const classNames = [
+      "sidebar-bubble-tail-hit",
+      "sidebar-bubble-retarget-hit",
+      "sidebar-bubble-retarget-handle",
+      "sidebar-bubble-retarget-candidate",
+    ];
+    const selectPreloaded = async () => {
+      dispatchPointer(body, "pointerDown", { clientX: 80, clientY: 80, pointerId: 99 });
+      dispatchPointer(body, "pointerUp", {
+        clientX: 80,
+        clientY: 80,
+        pointerId: 99,
+        bubbles: true,
+      });
+      await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+    };
+    for (const className of classNames) {
+      const detached = document.createElement("div");
+      detached.className = className;
+      document.body.appendChild(detached);
+      try {
+        for (const button of [0, 2]) {
+          await selectPreloaded();
+          dispatchPointer(detached, "pointerDown", {
+            clientX: 10,
+            clientY: 10,
+            button,
+            pointerId: 30 + button,
+            bubbles: true,
+          });
+          await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+          dispatchPointer(detached, "pointerUp", {
+            clientX: 10,
+            clientY: 10,
+            button,
+            pointerId: 30 + button,
+            bubbles: true,
+          });
+          const afterUp =
+            className === "sidebar-bubble-retarget-candidate" ? [] : [PRELOADED_BUBBLE_ID];
+          await expectSelectedBubbleIds(afterUp);
+        }
+      } finally {
+        detached.remove();
+      }
+    }
+  });
+
+  it("sidebarBubble_dragReleaseOutsideKeepsSelection", async () => {
+    await mountSmokeBubbleUnselected();
+    const bubble = bubbleByText("既存の吹き出し");
+    const body = bodyElement(bubble);
+    dispatchPointer(body, "pointerDown", { clientX: 80, clientY: 80, pointerId: 17 });
+    dispatchPointer(body, "pointerMove", {
+      clientX: 83,
+      clientY: 80,
+      pointerId: 17,
+      bubbles: true,
+    });
+    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+    dispatchPointer(body, "pointerUp", {
+      clientX: 83,
+      clientY: 80,
+      pointerId: 17,
+      bubbles: true,
+    });
+    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+  });
+
+  it("sidebarUnselectedTail_staysDuringExplanationAndSelectDoesNotClearBand", async () => {
+    await mountSmokeBubbleUnselected();
+    await runMcpTool("explain_overlay", {
+      translucent: true,
+      summary: "尾のまま",
+      marks: [
+        { bubbleId: PRELOADED_BUBBLE_ID, kind: "change", label: "注" },
+      ],
+    });
+    await waitFor(() =>
+      expect(screen.getByText("説明を表示しています")).toBeInTheDocument(),
+    );
+    const hit = document.querySelector(
+      `.sidebar-bubbles-overlay .sidebar-bubble-tail-hit[data-bubble-id="${PRELOADED_BUBBLE_ID}"]`,
+    );
+    if (hit == null) throw new Error("tail hit missing");
+    expect(hit.getAttribute("stroke-width")).toBe("1.5");
+    expect(hit.hasAttribute("data-explanation-overlay")).toBe(true);
+    const bubble = bubbleByText("既存の吹き出し");
+    const body = bodyElement(bubble);
+    dispatchPointer(body, "pointerDown", { clientX: 80, clientY: 80, pointerId: 1 });
+    dispatchPointer(body, "pointerUp", {
+      clientX: 80,
+      clientY: 80,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+    expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
+    await waitFor(() => expect(hit.getAttribute("stroke-width")).toBe("12"));
+  });
+
+  it("sidebarUnselectedTail_hiddenWhenRowFiltered", async () => {
+    await mountSmokeBubbleUnselected();
+    expect(document.querySelectorAll(".sidebar-bubble-tail-hit")).toHaveLength(1);
+    const search = screen.getByLabelText("タスク名で検索");
+    fireEvent.change(search, { target: { value: "ZYX_NO_TASK_MATCHES" } });
+    await waitFor(() =>
+      expect(document.querySelectorAll(".sidebar-bubble-tail-hit")).toHaveLength(0),
+    );
+  });
+
+  it("sidebarUnselectedTail_hiddenWhenRowCollapsed", async () => {
+    const path = "/tmp/sidebar-bubbles/unselected-tail-collapsed-row.json";
+    const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
+    if (!parsed.ok) throw new Error(parsed.message);
+    await mountApp({ path, contents: parsed.canonicalJson }, invoke);
+    await waitForMcpScreenBridgeReady();
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await openTaskRowMenu("設計");
+    fireEvent.click(screen.getByRole("menuitem", { name: "吹き出しを追加" }));
+    const bubble = await waitFor(() => {
+      const el = document.querySelector(".sidebar-bubble");
+      if (!(el instanceof HTMLElement)) throw new Error("bubble missing");
+      return el;
+    });
+    const textarea = within(bubble).getByRole("textbox", { hidden: true });
+    fireEvent.change(textarea, { target: { value: "行折りたたみ" } });
+    pressKey(textarea, { key: "Enter" });
+    await waitFor(() =>
+      expect(document.querySelectorAll(".sidebar-bubble-tail-hit")).toHaveLength(1),
+    );
+    const groupCollapse = screen
+      .getAllByRole("button")
+      .find((btn) => btn.getAttribute("aria-label") === "Gを折りたたむ");
+    if (groupCollapse == null) {
+      const fallback = screen
+        .getAllByRole("button")
+        .find((btn) => btn.getAttribute("aria-label")?.endsWith("を折りたたむ"));
+      if (fallback == null) throw new Error("group collapse missing");
+      fireEvent.click(fallback);
+    } else {
+      fireEvent.click(groupCollapse);
+    }
+    await waitFor(() =>
+      expect(document.querySelectorAll(".sidebar-bubble-tail-hit")).toHaveLength(0),
+    );
+  });
+
+  it("sidebarUnselectedTail_absentWhileCollapsed", async () => {
+    const bubble = await mountSmokeBubbleUnselected();
+    expect(document.querySelectorAll(".sidebar-bubble-tail-hit")).toHaveLength(1);
+    expect(document.querySelectorAll(".sidebar-bubble-tail")).toHaveLength(1);
+    fireEvent.click(
+      bubble.querySelector('button[aria-label="吹き出しを畳む"]') as HTMLElement,
+    );
+    await waitFor(() => {
+      expect(document.querySelectorAll(".sidebar-bubble-tail-hit")).toHaveLength(0);
+      expect(document.querySelectorAll(".sidebar-bubble-tail")).toHaveLength(0);
+    });
+  });
+
+  it("sidebarUnselectedTail_absentWhenBubblesHidden", async () => {
+    await mountSmokeBubbleUnselected();
+    await runMcpTool(MCP_TOOL_SET_VIEW, { bubblesHidden: true });
+    await waitFor(() =>
+      expect(document.querySelectorAll(".sidebar-bubble-tail-hit")).toHaveLength(0),
+    );
+  });
+
+  it("sidebarUnselectedTail_omittedFromExportHtml", async () => {
+    await mountSmokeBubbleUnselected();
+    const doc = await readCurrentScheduleDocument();
+    const bubble = doc.bubbles?.[0];
+    if (bubble == null) throw new Error("bubble missing");
+    const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
+    if (!parsed.ok) throw new Error(parsed.message);
+    const task = parsed.document.categories[0]!.groups[0]!.tasks.find(
+      (item) => item.name === "設計",
+    );
+    if (task == null) throw new Error("task missing");
+    const html = buildScheduleHtml({
+      title: "export-tail",
+      tierLabel: "日表示",
+      lineageName: null,
+      visibleRows: [{ type: "task", task, y: 0 }],
+      milestones: [],
+      milestoneBandLayout: layoutMilestoneBand(
+        [],
+        [],
+        new Set(),
+        22,
+        11,
+        11,
+        26,
+        "export",
+      ),
+      links: [],
+      timelineStart: new Date(Date.UTC(2026, 2, 26)),
+      timelineEnd: new Date(Date.UTC(2026, 3, 10)),
+      totalDays: 15,
+      pxPerDay: 22,
+      tier: "week",
+      headerHeight: 40,
+      rowHeight: 32,
+      barHeight: 20,
+      milestoneBandHeight: 0,
+      milestoneLaneHeight: 26,
+      milestoneDiamondSize: 11,
+      milestoneFontSize: 11,
+      labelScale: 1,
+      today: "2026-04-02",
+      memberCatalog: null,
+      calendar: null,
+      filterSummary: "",
+      colorScheme: "light",
+      showLightningLine: false,
+      milestoneGuideLineIds: new Set(),
+      bubbles: [bubble],
+    });
+    expect(html).not.toContain("sidebar-bubble-tail-hit");
+    expect(html).toContain('stroke-width="1.5"');
+  });
+
+  it("sidebarUnselectedTail_strokeStays1_5AtScale2", async () => {
+    localStorage.setItem(DISPLAY_SCALE_LS_KEY, "2");
+    const path = "/tmp/sidebar-bubbles/unselected-tail-scale2.json";
+    const parsedOneTask = parseScheduleText(scheduleJsonOneTaskWithChildBubble());
+    if (!parsedOneTask.ok) throw new Error(parsedOneTask.message);
+    const parentBubble = parsedOneTask.document.bubbles?.find(
+      (item) => item.id === PRELOADED_BUBBLE_ID,
+    );
+    if (parentBubble == null) throw new Error("parent bubble missing");
+    parentBubble.text = "既存の吹き出し";
+    parsedOneTask.document.bubbles = [parentBubble];
+    await mountApp(
+      { path, contents: documentToJsonString(parsedOneTask.document) },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady();
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilSidebarTask("設計");
+    await waitFor(() =>
+      expect(document.documentElement.style.getPropertyValue("--s")).toBe("2"),
+    );
+    const hit = await waitFor(() => tailHitLine(PRELOADED_BUBBLE_ID));
+    expect(hit.getAttribute("stroke-width")).toBe("1.5");
+    const bubble = bubbleByText("既存の吹き出し");
+    const body = bodyElement(bubble);
+    dispatchPointer(body, "pointerDown", { clientX: 80, clientY: 80, pointerId: 1 });
+    dispatchPointer(body, "pointerUp", {
+      clientX: 80,
+      clientY: 80,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+    expect(hit.getAttribute("stroke-width")).toBe("24");
+  });
+
+  it("sidebarUnselectedTail_excludedFromMcpPng", async () => {
+    await mountSmokeBubbleUnselected();
+    const hit = tailHitLine(PRELOADED_BUBBLE_ID);
+    const drawn = drawnTailLine();
+    expect(shouldCaptureNodeForMcp(hit)).toBe(false);
+    expect(shouldCaptureNodeForMcp(drawn)).toBe(true);
   });
 });
 

@@ -15,6 +15,7 @@ import { categoryCollapseKey, computeVisibleRows } from "../model/rows";
 import { buildTimelineTaskAnchors } from "../model/timelineLiveAnchors";
 import {
   MCP_TOOL_EXPLAIN_OVERLAY,
+  MCP_TOOL_SELECTED_BUBBLES,
   MCP_TOOL_SET_VIEW,
 } from "../model/mcpToolNames";
 import { parseScheduleText } from "../model/scheduleFile";
@@ -33,6 +34,7 @@ import {
   expandSidebarUntilTask,
   installMatchMedia,
   mountApp,
+  openCommandPalette,
   pressKey,
 } from "../test/appDomMount";
 import { expectExpandedBubbleBorderWidths } from "../test/expectExpandedBubbleBorderWidths";
@@ -1328,4 +1330,202 @@ describe("ChartBarBubbles chrome", () => {
       Object.prototype.hasOwnProperty.call(doc as object, "bubbleBorderWidth"),
     ).toBe(false);
   }, 15000);
+
+  async function expectChartBarSelectedBubbleIds(expected: string[]) {
+    await runMcpTool(mcpBridge, MCP_TOOL_SELECTED_BUBBLES, {});
+    const parsed = JSON.parse(lastMcpReplyText(invoke)) as {
+      bubbles: Array<{ id: string }>;
+    };
+    expect(parsed.bubbles.map((item) => item.id)).toEqual(expected);
+  }
+
+  const CHART_BODY_XY = { clientX: 80, clientY: 80 };
+
+  async function mountChartBarBubbleUnselected() {
+    const path = "/tmp/chart-bar-bubbles/select-on-release.json";
+    await mountApp(
+      { path, contents: scheduleJsonFilteredBarBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartBarBubblesVisible();
+    const bubble = await waitFor(() => {
+      const el = document.querySelector(
+        `[data-bubble-id="${BUBBLE}"]`,
+      ) as HTMLElement | null;
+      if (el == null) throw new Error("bubble missing");
+      return el;
+    });
+    expect(bubble.classList.contains("selected")).toBe(false);
+    await expectChartBarSelectedBubbleIds([]);
+    return bubble;
+  }
+
+  it("chartBarBubble_releaseOnBodySelectsUnselected", async () => {
+    const bubble = await mountChartBarBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 1 });
+    await expectChartBarSelectedBubbleIds([]);
+    fireEvent.pointerUp(body, {
+      ...CHART_BODY_XY,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectChartBarSelectedBubbleIds([BUBBLE]);
+    expect(body.textContent).toBe("バー吹き出し");
+  });
+
+  it("chartBarBubble_pointerDownOnBodyDoesNotSelect", async () => {
+    const bubble = await mountChartBarBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 2 });
+    await expectChartBarSelectedBubbleIds([]);
+    expect(bubble.classList.contains("selected")).toBe(false);
+  });
+
+  it("chartBarBubble_dragAt3pxSelectsOnMove", async () => {
+    const bubble = await mountChartBarBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 1 });
+    await expectChartBarSelectedBubbleIds([]);
+    fireEvent.pointerMove(body, {
+      clientX: 83,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectChartBarSelectedBubbleIds([BUBBLE]);
+    fireEvent.pointerUp(body, {
+      clientX: 83,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectChartBarSelectedBubbleIds([BUBBLE]);
+    expect(bubble.classList.contains("selected")).toBe(true);
+  });
+
+  it("chartBarBubble_nonLeftPointerDoesNotSelect", async () => {
+    const bubble = await mountChartBarBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 2, pointerId: 2 });
+    fireEvent.pointerMove(body, {
+      clientX: 90,
+      clientY: 80,
+      button: 2,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(body, {
+      clientX: 90,
+      clientY: 80,
+      button: 2,
+      pointerId: 2,
+      bubbles: true,
+    });
+    await expectChartBarSelectedBubbleIds([]);
+    expect(bubble.classList.contains("selected")).toBe(false);
+  });
+
+  it("chartBarBubble_unselectedTailHitStrokeIsDrawnWidth", async () => {
+    await mountChartBarBubbleUnselected();
+    const hit = document.querySelector(
+      `.chart-bar-bubbles-overlay .sidebar-bubble-tail-hit[data-bubble-id="${BUBBLE}"]`,
+    );
+    const drawn = document.querySelector(
+      `.chart-bar-bubbles-overlay .sidebar-bubble-tail`,
+    );
+    if (
+      hit == null ||
+      drawn == null ||
+      hit.tagName.toLowerCase() !== "line" ||
+      drawn.tagName.toLowerCase() !== "line"
+    ) {
+      throw new Error("tail lines missing");
+    }
+    expect(hit.getAttribute("x1")).toBe(drawn.getAttribute("x1"));
+    expect(hit.getAttribute("y1")).toBe(drawn.getAttribute("y1"));
+    expect(hit.getAttribute("x2")).toBe(drawn.getAttribute("x2"));
+    expect(hit.getAttribute("y2")).toBe(drawn.getAttribute("y2"));
+    expect(hit.getAttribute("stroke-width")).toBe("1.5");
+    expect(drawn.classList.contains("sidebar-bubble-tail")).toBe(true);
+    expect(hit.classList.contains("sidebar-bubble-tail-hit")).toBe(true);
+    const grabbed = hit;
+    fireEvent.pointerDown(hit, { ...CHART_BODY_XY, button: 0, pointerId: 1 });
+    fireEvent.pointerMove(hit, {
+      clientX: 83,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    expect(
+      document.querySelector(
+        `.chart-bar-bubbles-overlay .sidebar-bubble-tail-hit[data-bubble-id="${BUBBLE}"]`,
+      ),
+    ).toBe(grabbed);
+    await expectChartBarSelectedBubbleIds([BUBBLE]);
+    expect(hit.getAttribute("stroke-width")).toBe("12");
+  });
+
+  it("chartBarBubble_unselectedTailReleaseSelects", async () => {
+    await mountChartBarBubbleUnselected();
+    const hit = document.querySelector(
+      `.chart-bar-bubbles-overlay .sidebar-bubble-tail-hit[data-bubble-id="${BUBBLE}"]`,
+    );
+    if (hit == null || hit.tagName.toLowerCase() !== "line") {
+      throw new Error("tail hit missing");
+    }
+    fireEvent.pointerDown(hit, {
+      clientX: 40,
+      clientY: 40,
+      button: 0,
+      pointerId: 7,
+      bubbles: true,
+    });
+    await expectChartBarSelectedBubbleIds([]);
+    fireEvent.pointerUp(hit, {
+      clientX: 40,
+      clientY: 40,
+      button: 0,
+      pointerId: 7,
+      bubbles: true,
+    });
+    await expectChartBarSelectedBubbleIds([BUBBLE]);
+  });
+
+  it("chartBarBubble_linkModePointerUpDoesNotSelect", async () => {
+    const bubble = await mountChartBarBubbleUnselected();
+    fireEvent.click(screen.getByText("設計"));
+    await openCommandPalette();
+    fireEvent.change(screen.getByPlaceholderText("コマンドを検索"), {
+      target: { value: "線を引く" },
+    });
+    fireEvent.click(screen.getByRole("option", { name: /^線を引く/ }));
+    await waitFor(() =>
+      expect(
+        screen.getByText(/次にクリックしたタスク/),
+      ).toBeInTheDocument(),
+    );
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 1 });
+    fireEvent.pointerUp(body, {
+      ...CHART_BODY_XY,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectChartBarSelectedBubbleIds([]);
+    expect(bubble.classList.contains("selected")).toBe(false);
+  });
 });
