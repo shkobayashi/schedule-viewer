@@ -86,6 +86,10 @@ export type ScheduleFileFlowInvoke = {
   setPendingScheduleOpen: (pending: PendingScheduleWindowOpen | null) => void;
   clearLastSchedulePathCalls: number;
   setReadJsonFileMissing: (paths: Iterable<string>) => void;
+  seedWindowDisplayState: (
+    state: Record<string, unknown>,
+    options?: { displayMigrated?: boolean },
+  ) => void;
 };
 
 export function createScheduleFileFlowInvoke(
@@ -114,6 +118,7 @@ export function createScheduleFileFlowInvoke(
   let windowDisplayState = {
     displayScale: "1",
     rowDensity: "comfortable",
+    bubbleBorderWidth: "standard",
     showLightning: true,
     sidebarColumns: {
       start: false,
@@ -400,6 +405,12 @@ export function createScheduleFileFlowInvoke(
     },
     setReadJsonFileMissing(paths) {
       readJsonFileMissing = new Set(paths);
+    },
+    seedWindowDisplayState(state, options) {
+      windowDisplayState = { ...windowDisplayState, ...state };
+      if (options?.displayMigrated !== undefined) {
+        displayMigrated = options.displayMigrated;
+      }
     },
   };
 }

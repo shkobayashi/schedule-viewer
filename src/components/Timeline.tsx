@@ -72,6 +72,7 @@ import { ChartBarBubbles } from "./ChartBarBubbles";
 import { ChartLinkBubbles } from "./ChartLinkBubbles";
 import { ChartMilestoneBubbles } from "./ChartMilestoneBubbles";
 import { SidebarBubbles } from "./SidebarBubbles";
+import type { BubbleBorderWidth } from "../model/viewPreferences";
 import type { SpeechBubble } from "../model/types";
 
 type TimelineProps = {
@@ -204,6 +205,7 @@ type TimelineProps = {
   collapsedBubbleIds?: ReadonlySet<ScheduleId>;
   onToggleSpeechBubbleCollapsed?: (bubbleId: ScheduleId) => void;
   bubblesHidden?: boolean;
+  bubbleBorderWidth?: BubbleBorderWidth;
 };
 
 export function Timeline({
@@ -297,6 +299,7 @@ export function Timeline({
   collapsedBubbleIds = new Set(),
   onToggleSpeechBubbleCollapsed,
   bubblesHidden = false,
+  bubbleBorderWidth = "standard",
 }: TimelineProps) {
   const linkMode = linkSourceId != null;
   const chart = useMemo(
@@ -914,6 +917,7 @@ export function Timeline({
             onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
             onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
             rowRetargetCandidates={rowRetargetCandidates}
+            bubbleBorderWidth={bubbleBorderWidth}
           />
         </div>
       ) : null}
@@ -1041,6 +1045,7 @@ export function Timeline({
           chartBarRetargetCandidates={sidebarChartBarRetargetCandidates}
           rowRetargetCandidates={rowRetargetCandidates}
           onSidebarChartBarRetargetChange={onSidebarChartBarRetargetChange}
+          bubbleBorderWidth={bubbleBorderWidth}
         />
         <SidebarChartBarRetargetOverlay
           active={sidebarChartBarRetarget.active}
@@ -1074,6 +1079,7 @@ export function Timeline({
           onCommitSpeechBubbleMove={onCommitSpeechBubbleMove}
           onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
           rowRetargetCandidates={rowRetargetCandidates}
+          bubbleBorderWidth={bubbleBorderWidth}
         />
         <ChartLinkBubbles
           bubbles={bubbles}
@@ -1095,6 +1101,7 @@ export function Timeline({
           onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
           onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
           rowRetargetCandidates={rowRetargetCandidates}
+          bubbleBorderWidth={bubbleBorderWidth}
         />
         <TimelineBodyExplanationBalloons
           active={explanationActive}

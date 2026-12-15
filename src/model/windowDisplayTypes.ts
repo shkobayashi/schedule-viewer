@@ -2,6 +2,8 @@ export type WindowDisplayScale = "auto" | 0.5 | 0.75 | 1 | 1.25 | 1.5 | 2;
 
 export type WindowRowDensity = "comfortable" | "compact";
 
+export type WindowBubbleBorderWidth = "thin" | "standard" | "thick";
+
 export type WindowSidebarColumns = {
   start: boolean;
   end: boolean;
@@ -27,6 +29,7 @@ export type WindowExcelFieldColumns = Record<string, boolean>;
 export type WindowDisplayState = {
   displayScale: WindowDisplayScale;
   rowDensity: WindowRowDensity;
+  bubbleBorderWidth: WindowBubbleBorderWidth;
   showLightning: boolean;
   sidebarColumns: WindowSidebarColumns;
   sidebarWidth: number;
@@ -48,6 +51,7 @@ export const DEFAULT_WINDOW_EXCEL_COLUMNS: WindowExcelColumns = {
 export const DEFAULT_WINDOW_DISPLAY_STATE: WindowDisplayState = {
   displayScale: 1,
   rowDensity: "comfortable",
+  bubbleBorderWidth: "standard",
   showLightning: true,
   sidebarColumns: {
     start: false,

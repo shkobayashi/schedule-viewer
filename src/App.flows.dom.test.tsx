@@ -10,7 +10,10 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DISPLAY_SCALE_LS_KEY } from "./model/uiScale";
-import { ROW_DENSITY_LS_KEY } from "./model/viewPreferences";
+import {
+  BUBBLE_BORDER_WIDTH_LS_KEY,
+  ROW_DENSITY_LS_KEY,
+} from "./model/viewPreferences";
 import { getDesktopWindowDisplayCache } from "./model/windowDisplayState";
 import { parseScheduleText } from "./model/scheduleFile";
 import {
@@ -22,6 +25,7 @@ import {
   pressKey,
   saveViaShortcut,
 } from "./test/appDomMount";
+import { expectExpandedBubbleBorderWidths } from "./test/expectExpandedBubbleBorderWidths";
 import {
   installDomFlowPrereqs,
   seedRegressionCatalogs,
@@ -225,7 +229,7 @@ describe("App flows (Issue 548 coverage)", () => {
     pressKey(window, { key: ",", ctrlKey: true });
     const settings = await screen.findByRole("dialog", { name: "設定" });
     fireEvent.click(within(settings).getByRole("button", { name: "表示" }));
-    const densitySelect = within(settings).getByDisplayValue("標準");
+    const densitySelect = within(settings).getByLabelText("行の密度");
     fireEvent.change(densitySelect, { target: { value: "compact" } });
     await waitFor(() =>
       expect(getDesktopWindowDisplayCache()?.rowDensity).toBe("compact"),
@@ -249,6 +253,183 @@ describe("App flows (Issue 548 coverage)", () => {
     );
     expect(localStorage.getItem(ROW_DENSITY_LS_KEY)).toBeNull();
   });
+
+  it("TC-SET-11: bubble border width offers 細い 標準 太い and 標準 is selected", async () => {
+    const path = "/tmp/flows/border-width/plan.json";
+    const canonical = canonicalText(readRegressionText("smoke.schedule.json"));
+    await mountApp({ path, contents: canonical }, invoke);
+    pressKey(window, { key: ",", ctrlKey: true });
+    const settings = await screen.findByRole("dialog", { name: "設定" });
+    fireEvent.click(within(settings).getByRole("button", { name: "表示" }));
+    const borderSelect = within(settings).getByLabelText("枠線の太さ");
+    const options = within(borderSelect).getAllByRole("option");
+    expect(options).toHaveLength(3);
+    expect(options.map((option) => option.textContent)).toEqual([
+      "細い",
+      "標準",
+      "太い",
+    ]);
+    expect((borderSelect as HTMLSelectElement).value).toBe("standard");
+  });
+
+  it("TC-SET-11h: bubble border width thick survives reopen from open-windows state", async () => {
+    const path = "/tmp/flows/border-width/reopen.json";
+    const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
+    if (!parsed.ok) throw new Error(parsed.message);
+    const doc = JSON.parse(parsed.canonicalJson) as import("./model/types").ScheduleDocument;
+    doc.bubbles = [
+      {
+        id: "f1000001-0000-4000-8000-000000000099",
+        target: { kind: "row", id: TASK_DESIGN },
+        attach: { side: "right", ratio: 0.5 },
+        dx: 12,
+        dy: -40,
+        width: 160,
+        text: "既存の吹き出し",
+      },
+    ];
+    const contents = JSON.stringify(doc);
+    await mountApp({ path, contents }, invoke);
+    await expandSidebarUntilTask("設計");
+    const bubbleBefore = await waitFor(() => {
+      const el = document.querySelector(".sidebar-bubbles-overlay .sidebar-bubble");
+      if (!(el instanceof HTMLElement)) throw new Error("bubble missing");
+      return el;
+    });
+    const bubbleTextBefore = bubbleBefore.textContent;
+    pressKey(window, { key: ",", ctrlKey: true });
+    const settings = await screen.findByRole("dialog", { name: "設定" });
+    fireEvent.click(within(settings).getByRole("button", { name: "表示" }));
+    fireEvent.change(within(settings).getByLabelText("枠線の太さ"), {
+      target: { value: "thick" },
+    });
+    pressKey(settings, { key: "Escape" });
+    await waitFor(() =>
+      expect(getDesktopWindowDisplayCache()?.bubbleBorderWidth).toBe("thick"),
+    );
+    expect(localStorage.getItem(BUBBLE_BORDER_WIDTH_LS_KEY)).toBeNull();
+    const thickState = await waitFor(async () => {
+      const writeCall = [...invoke.mock.calls]
+        .reverse()
+        .find(
+          ([cmd, args]) =>
+            cmd === "write_window_display_state" &&
+            (args as { state?: { bubbleBorderWidth?: string } } | undefined)?.state
+              ?.bubbleBorderWidth === "thick",
+        );
+      if (writeCall == null) throw new Error("thick write missing");
+      return (writeCall[1] as { state: Record<string, unknown> }).state;
+    });
+    cleanup();
+    await mountApp(
+      { path, contents },
+      invoke,
+      {
+        prepareFlow: (flow) => {
+          flow.seedWindowDisplayState(thickState, { displayMigrated: true });
+        },
+      },
+    );
+    await waitFor(() =>
+      expect(getDesktopWindowDisplayCache()?.bubbleBorderWidth).toBe("thick"),
+    );
+    await expandSidebarUntilTask("設計");
+    const bubble = await waitFor(() => {
+      const el = document.querySelector(".sidebar-bubbles-overlay .sidebar-bubble");
+      if (!(el instanceof HTMLElement)) throw new Error("bubble missing");
+      return el;
+    });
+    const tail = document.querySelector(".sidebar-bubbles-overlay .sidebar-bubble-tail");
+    if (!(tail instanceof SVGElement)) throw new Error("tail missing");
+    expect(bubble.style.borderTopWidth).toBe("2.5px");
+    expect(tail.getAttribute("stroke-width")).toBe("2.5");
+    expect(getComputedStyle(tail).strokeWidth).toBe("2.5px");
+    pressKey(window, { key: ",", ctrlKey: true });
+    const settingsAgain = await screen.findByRole("dialog", { name: "設定" });
+    fireEvent.click(within(settingsAgain).getByRole("button", { name: "表示" }));
+    expect(
+      (within(settingsAgain).getByLabelText("枠線の太さ") as HTMLSelectElement).value,
+    ).toBe("thick");
+    pressKey(settingsAgain, { key: "Escape" });
+    expect(bubble.textContent).toBe(bubbleTextBefore);
+    expect(document.querySelectorAll(".sidebar-bubbles-overlay .sidebar-bubble")).toHaveLength(1);
+  }, 15000);
+
+  it("TC-SET-11i: standard border stays 1px and 1.5 at display scale 2 and thick becomes 5px", async () => {
+    const path = "/tmp/flows/border-width/scale2.json";
+    const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
+    if (!parsed.ok) throw new Error(parsed.message);
+    const doc = JSON.parse(parsed.canonicalJson) as import("./model/types").ScheduleDocument;
+    doc.bubbles = [
+      {
+        id: "f1000001-0000-4000-8000-000000000099",
+        target: { kind: "row", id: TASK_DESIGN },
+        attach: { side: "right", ratio: 0.5 },
+        dx: 12,
+        dy: -40,
+        width: 160,
+        text: "既存の吹き出し",
+      },
+    ];
+    const contents = JSON.stringify(doc);
+    await mountApp({ path, contents }, invoke);
+    await expandSidebarUntilTask("設計");
+    fireEvent.click(screen.getByText("設計"));
+    const bodyBefore = await waitFor(() => {
+      const box = document.querySelector(".sidebar-bubbles-overlay .sidebar-bubble");
+      if (!(box instanceof HTMLElement)) throw new Error("bubble missing");
+      return box.textContent;
+    });
+    pressKey(window, { key: ",", ctrlKey: true });
+    let settings = await screen.findByRole("dialog", { name: "設定" });
+    fireEvent.click(within(settings).getByRole("button", { name: "表示" }));
+    fireEvent.change(within(settings).getByLabelText("表示サイズ"), {
+      target: { value: "2" },
+    });
+    pressKey(settings, { key: "Escape" });
+    await waitFor(() =>
+      expect(getDesktopWindowDisplayCache()?.displayScale).toBe(2),
+    );
+    await waitFor(() => expect(appRootScale()).toBe("2"));
+    pressKey(window, { key: "ArrowDown" });
+    pressKey(window, { key: "ArrowUp" });
+    await expandSidebarUntilTask("設計");
+    await waitFor(() => {
+      const el = document.querySelector(
+        ".sidebar-bubbles-overlay .sidebar-bubble-tail",
+      );
+      if (!(el instanceof SVGElement)) throw new Error("tail missing");
+      const box = document.querySelector(".sidebar-bubbles-overlay .sidebar-bubble");
+      if (!(box instanceof HTMLElement)) throw new Error("bubble missing");
+      expectExpandedBubbleBorderWidths(box, "1px");
+      expect(el.getAttribute("stroke-width")).toBe("1.5");
+      expect(getComputedStyle(el).strokeWidth).toBe("1.5px");
+    });
+    pressKey(window, { key: ",", ctrlKey: true });
+    settings = await screen.findByRole("dialog", { name: "設定" });
+    fireEvent.click(within(settings).getByRole("button", { name: "表示" }));
+    fireEvent.change(within(settings).getByLabelText("枠線の太さ"), {
+      target: { value: "thick" },
+    });
+    pressKey(settings, { key: "Escape" });
+    await waitFor(() => {
+      const el = document.querySelector(
+        ".sidebar-bubbles-overlay .sidebar-bubble-tail",
+      );
+      if (!(el instanceof SVGElement)) throw new Error("tail missing");
+      const box = document.querySelector(".sidebar-bubbles-overlay .sidebar-bubble");
+      if (!(box instanceof HTMLElement)) throw new Error("bubble missing");
+      expectExpandedBubbleBorderWidths(box, "5px");
+      expect(el.getAttribute("stroke-width")).toBe("5");
+      expect(getComputedStyle(el).strokeWidth).toBe("5px");
+    });
+    await waitFor(() => {
+      const box = document.querySelector(".sidebar-bubbles-overlay .sidebar-bubble");
+      if (!(box instanceof HTMLElement)) throw new Error("bubble missing");
+      expect(box.textContent).toBe(bodyBefore);
+    });
+    expect(document.querySelectorAll(".sidebar-bubbles-overlay .sidebar-bubble")).toHaveLength(1);
+  }, 15000);
 
   it("opens the shortcuts dialog from the status bar", async () => {
     const path = "/tmp/flows/status/plan.json";

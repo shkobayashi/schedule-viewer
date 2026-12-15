@@ -9,6 +9,7 @@ import {
 } from "../model/chartLinkBubbleLayout";
 import type { RowRetargetCandidate } from "../model/bubbleLayout";
 import type { TimelineLinkPolyline } from "../model/timelineLinkPolylines";
+import type { BubbleBorderWidth } from "../model/viewPreferences";
 import type { ScheduleId, SpeechBubble } from "../model/types";
 
 const CHART_LINK_BUBBLE_HOST = {
@@ -48,6 +49,7 @@ type ChartLinkBubblesProps = {
   ) => void;
   onSpeechBubbleDraggingChange?: (dragging: boolean) => void;
   rowRetargetCandidates?: readonly RowRetargetCandidate[];
+  bubbleBorderWidth?: BubbleBorderWidth;
 };
 
 export function ChartLinkBubbles({
@@ -70,6 +72,7 @@ export function ChartLinkBubbles({
   onCommitSpeechBubbleRetarget,
   onSpeechBubbleDraggingChange,
   rowRetargetCandidates = [],
+  bubbleBorderWidth = "standard",
 }: ChartLinkBubblesProps) {
   const layoutEnv = useMemo(
     () =>
@@ -131,6 +134,7 @@ export function ChartLinkBubbles({
       onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
       rowRetargetCandidates={rowRetargetCandidates}
       tailKeyPrefix="chart-link-tail-"
+      bubbleBorderWidth={bubbleBorderWidth}
     />
   );
 }

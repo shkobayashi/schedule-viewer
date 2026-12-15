@@ -407,9 +407,11 @@ import {
   writeSidebarWidth,
 } from "./model/sidebarWidth";
 import {
+  readBubbleBorderWidth,
   readRowDensity,
   readShowLightning,
   readSidebarColumns,
+  type BubbleBorderWidth,
   type RowDensity,
   type SidebarColumnsPreference,
 } from "./model/viewPreferences";
@@ -511,6 +513,10 @@ function App() {
   const [rowDensity, setRowDensity] = useState<RowDensity>(readRowDensity);
   const rowDensityRef = useRef(rowDensity);
   rowDensityRef.current = rowDensity;
+  const [bubbleBorderWidth, setBubbleBorderWidth] =
+    useState<BubbleBorderWidth>(readBubbleBorderWidth);
+  const bubbleBorderWidthRef = useRef(bubbleBorderWidth);
+  bubbleBorderWidthRef.current = bubbleBorderWidth;
   const [showLightningLine, setShowLightningLine] = useState(readShowLightning);
   const showLightningLineRef = useRef(showLightningLine);
   showLightningLineRef.current = showLightningLine;
@@ -1571,6 +1577,7 @@ function App() {
     return {
       displayScale: displayScalePreferenceRef.current,
       rowDensity: rowDensityRef.current,
+      bubbleBorderWidth: bubbleBorderWidthRef.current,
       showLightning: showLightningLineRef.current,
       sidebarColumns: sidebarColumnsRef.current,
       sidebarWidth: preferredSidebarWidthRef.current,
@@ -1592,6 +1599,8 @@ function App() {
       );
       rowDensityRef.current = state.rowDensity;
       setRowDensity(state.rowDensity);
+      bubbleBorderWidthRef.current = state.bubbleBorderWidth;
+      setBubbleBorderWidth(state.bubbleBorderWidth);
       showLightningLineRef.current = state.showLightning;
       setShowLightningLine(state.showLightning);
       sidebarColumnsRef.current = state.sidebarColumns;
@@ -5731,6 +5740,7 @@ function App() {
             collapsedBubbleIds={schedule.displayedCollapsedBubbleIdSet}
             onToggleSpeechBubbleCollapsed={schedule.toggleSpeechBubbleCollapsed}
             bubblesHidden={schedule.bubblesHidden}
+            bubbleBorderWidth={bubbleBorderWidth}
           />
         </div>
         {selectedDetailTask ? (
@@ -6318,6 +6328,8 @@ function App() {
           onColorSchemeChange={handleColorSchemeChange}
           rowDensity={rowDensity}
           onRowDensityChange={setRowDensity}
+          bubbleBorderWidth={bubbleBorderWidth}
+          onBubbleBorderWidthChange={setBubbleBorderWidth}
           showLightningLine={showLightningLine}
           onShowLightningLineChange={setShowLightningLine}
           sidebarColumns={sidebarColumns}

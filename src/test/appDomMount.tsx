@@ -99,11 +99,15 @@ export async function mountApp(
     contents: string;
   },
   invoke: ReturnType<typeof import("vitest").vi.fn<ScheduleFileTauriInvoke>>,
-  options: { onWorkspaceReload?: (workspacePath: string) => void } = {},
+  options: {
+    onWorkspaceReload?: (workspacePath: string) => void;
+    prepareFlow?: (flow: import("./appDomInvoke").AppDomInvoke) => void;
+  } = {},
 ) {
   const parsed = parseScheduleText(startup.contents);
   if (!parsed.ok) throw new Error(parsed.message);
   const flow = createAppDomInvoke(parsed.document);
+  options.prepareFlow?.(flow);
   if (options.onWorkspaceReload) {
     flow.setOnWorkspaceReload(options.onWorkspaceReload);
   }
