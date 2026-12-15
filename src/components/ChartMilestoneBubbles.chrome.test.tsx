@@ -617,6 +617,75 @@ describe("ChartMilestoneBubbles chrome", () => {
     expect(attach.ratio).toBe(0.5);
     bodyStub.remove();
   });
+  it("chartMilestoneCollapsedPlus_keepsSelectionAndShowsNoTail", async () => {
+    const path = "/tmp/chart-ms-bubbles/collapsed-plus-keeps-selection.json";
+    await mountApp({ path, contents: scheduleJsonMilestoneBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartMilestoneBubblesVisible();
+    const bubble = await waitFor(() => {
+      const el = document.querySelector(
+        `[data-bubble-id="${CHART_MS_BUBBLE}"]`,
+      );
+      if (!(el instanceof HTMLElement)) throw new Error("bubble missing");
+      return el;
+    });
+    fireEvent.click(bubble);
+    expect(bubble.classList.contains("selected")).toBe(true);
+    fireEvent.click(
+      bubble.querySelector('button[aria-label="吹き出しを畳む"]') as HTMLElement,
+    );
+    const plus = await waitFor(() => {
+      const el = document.querySelector(
+        `[data-bubble-id="${CHART_MS_BUBBLE}"]`,
+      );
+      if (!(el instanceof HTMLButtonElement)) throw new Error("plus missing");
+      return el;
+    });
+    expect(plus.classList.contains("selected")).toBe(true);
+    expect(plus.textContent).toBe("+");
+    expect(document.querySelectorAll(".sidebar-bubble-body")).toHaveLength(0);
+    expect(document.querySelectorAll(".sidebar-bubble-tail")).toHaveLength(0);
+    expect(document.querySelectorAll(".sidebar-bubble-tail-hit")).toHaveLength(0);
+    const PLUS_LEFT = 137.5;
+    const PLUS_TOP = 4;
+    expect(plus.style.left).toBe(`${PLUS_LEFT}px`);
+    expect(plus.style.top).toBe(`${PLUS_TOP}px`);
+    const clientX = PLUS_LEFT + 9;
+    const clientY = PLUS_TOP + 9;
+    fireEvent.pointerDown(plus, {
+      button: 0,
+      pointerId: 1,
+      clientX,
+      clientY,
+    });
+    fireEvent.pointerUp(plus, {
+      button: 0,
+      pointerId: 1,
+      clientX,
+      clientY,
+    });
+    fireEvent.click(plus, { clientX, clientY });
+    const opened = await waitFor(() => {
+      const el = document.querySelector(
+        `[data-bubble-id="${CHART_MS_BUBBLE}"] .sidebar-bubble-body`,
+      );
+      if (!(el instanceof HTMLElement)) throw new Error("body missing");
+      return el;
+    });
+    expect(opened.textContent).toBe("マイルストン吹き出し");
+    expect(
+      document
+        .querySelector(`[data-bubble-id="${CHART_MS_BUBBLE}"]`)
+        ?.classList.contains("selected"),
+    ).toBe(true);
+    expect(
+      document.querySelectorAll("[data-chart-milestone-bubble]"),
+    ).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+  }, 15000);
+
   it("chartMilestoneChrome_minusCollapsesClearsExplanation", async () => {
     const path = "/tmp/chart-milestone-bubbles/minus-collapse-ms.json";
     await mountApp({ path, contents: scheduleJsonMilestoneBubble() }, invoke);
