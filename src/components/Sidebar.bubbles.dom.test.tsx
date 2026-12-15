@@ -4435,6 +4435,68 @@ describe("Sidebar bubble select on release", () => {
     }
   });
 
+  it("sidebarBubble_editSecondRowClickSelectsRow", async () => {
+    const typed = "既存の吹き出し追記";
+    cleanup();
+    localStorage.clear();
+    const bubble = await mountOneTaskBubbleUnselected();
+    const designRow = sidebarTaskRow("設計");
+    expect(designRow.classList.contains("selected")).toBe(false);
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.doubleClick(body);
+    const textarea = await waitFor(() => {
+      const el = bubble.querySelector(".sidebar-bubble-textarea");
+      if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
+      return el;
+    });
+    fireEvent.change(textarea, { target: { value: typed } });
+    fireEvent.pointerDown(designRow, {
+      clientX: 8,
+      clientY: 8,
+      button: 0,
+      buttons: 1,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(designRow, {
+      clientX: 8,
+      clientY: 8,
+      button: 0,
+      buttons: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.click(designRow, { button: 0, bubbles: true, clientX: 8, clientY: 8 });
+    const shell = document.querySelector(
+      `[data-bubble-id="${PRELOADED_BUBBLE_ID}"].sidebar-bubble`,
+    );
+    if (!(shell instanceof HTMLElement)) throw new Error("shell missing");
+    expect(shell.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
+    expect(shell.querySelector(".sidebar-bubble-text")?.textContent).toBe(typed);
+    expect(designRow.classList.contains("selected")).toBe(false);
+    expect(designRow.getAttribute("aria-selected")).toBe("false");
+    fireEvent.pointerDown(designRow, {
+      clientX: 8,
+      clientY: 8,
+      button: 0,
+      buttons: 1,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(designRow, {
+      clientX: 8,
+      clientY: 8,
+      button: 0,
+      buttons: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.click(designRow, { button: 0, bubbles: true, clientX: 8, clientY: 8 });
+    expect(designRow.classList.contains("selected")).toBe(true);
+    expect(designRow.getAttribute("aria-selected")).toBe("true");
+  });
+
   it("sidebarBubble_editOtherRowPressCommitsAndKeepsSelection", async () => {
     const typed = "既存の吹き出し追記";
     for (const button of [0, 2] as const) {

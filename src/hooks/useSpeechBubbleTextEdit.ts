@@ -83,23 +83,40 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
       return root.contains(element) || element.contains(root);
     };
 
+    const removeClick = () => {
+      document.removeEventListener("click", onClick, true);
+    };
+    const removeContextMenu = () => {
+      document.removeEventListener("contextmenu", onContextMenu, true);
+    };
+    const removePointerDown = () => {
+      document.removeEventListener("pointerdown", onPointerDown, true);
+    };
+    const disarmAll = () => {
+      removeClick();
+      removeContextMenu();
+      removePointerDown();
+    };
+
     const onClick = (event: MouseEvent) => {
       if (!isRelatedTarget(event.target)) return;
       event.preventDefault();
       event.stopImmediatePropagation();
+      removeClick();
     };
     const onContextMenu = (event: MouseEvent) => {
       if (!isRelatedTarget(event.target)) return;
       event.preventDefault();
       event.stopImmediatePropagation();
+      removeContextMenu();
+    };
+    const onPointerDown = () => {
+      disarmAll();
     };
 
     document.addEventListener("click", onClick, true);
     document.addEventListener("contextmenu", onContextMenu, true);
-    window.setTimeout(() => {
-      document.removeEventListener("click", onClick, true);
-      document.removeEventListener("contextmenu", onContextMenu, true);
-    }, 500);
+    document.addEventListener("pointerdown", onPointerDown, true);
   }, []);
 
   const setDraftText = useCallback((value: string) => {
