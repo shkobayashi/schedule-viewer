@@ -57,6 +57,38 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
   const selectBubbleRef = useRef(selectBubble);
   const suppressEditContextMenuRef = useRef(false);
 
+  const armCommitPointerFollowUpSuppression = useCallback((commitTarget: EventTarget | null) => {
+    if (!(commitTarget instanceof Node)) return;
+    const root =
+      commitTarget instanceof Element ? commitTarget : commitTarget.parentElement;
+    if (root == null) return;
+
+    const isRelatedTarget = (target: EventTarget | null): boolean => {
+      if (!(target instanceof Node)) return false;
+      const element = target instanceof Element ? target : target.parentElement;
+      if (element == null) return false;
+      return root.contains(element) || element.contains(root);
+    };
+
+    const onClick = (event: MouseEvent) => {
+      if (!isRelatedTarget(event.target)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    };
+    const onContextMenu = (event: MouseEvent) => {
+      if (!isRelatedTarget(event.target)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    };
+
+    document.addEventListener("click", onClick, true);
+    document.addEventListener("contextmenu", onContextMenu, true);
+    window.setTimeout(() => {
+      document.removeEventListener("click", onClick, true);
+      document.removeEventListener("contextmenu", onContextMenu, true);
+    }, 500);
+  }, []);
+
   const setDraftText = useCallback((value: string) => {
     draftTextRef.current = value;
     setDraftTextState(value);
@@ -222,6 +254,7 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
       event.preventDefault();
       event.stopImmediatePropagation();
       suppressEditContextMenuRef.current = true;
+      armCommitPointerFollowUpSuppression(event.target);
       commitEditRef.current(editingId);
       selectBubbleRef.current(editingId);
     };
@@ -248,7 +281,7 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
       document.removeEventListener("pointerdown", onPointerDown, true);
       document.removeEventListener("contextmenu", onContextMenu, true);
     };
-  }, [editingBubbleId]);
+  }, [armCommitPointerFollowUpSuppression, editingBubbleId]);
 
   const onEditKeyDown = useCallback(
     (bubbleId: ScheduleId, event: ReactKeyboardEvent<HTMLTextAreaElement>) => {
