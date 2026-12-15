@@ -21,6 +21,7 @@ import {
   MCP_TOOL_SELECTED_BUBBLES,
   MCP_TOOL_SET_VIEW,
 } from "../model/mcpToolNames";
+import { DISPLAY_SCALE_LS_KEY } from "../model/uiScale";
 import type {
   Category,
   Milestone,
@@ -1831,6 +1832,174 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     expect(moved?.width).toBe(140);
     expect(moved?.dx).toBe(15);
     expect(moved?.dy).toBe(-30);
+  }, 15000);
+
+  it("chartMilestoneBubble_selectedRightEdgeCommitClearsExplanationAndUndoRestoresWidth", async () => {
+    const bubble = await mountChartMilestoneBubbleUnselected();
+    await selectChartMilestoneBubbleBody(bubble);
+    await runMcpTool(mcpBridge, MCP_TOOL_EXPLAIN_OVERLAY, {
+      translucent: true,
+      summary: "菱形の右辺で消える",
+    });
+    await waitFor(() => {
+      expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
+    });
+    const edge = chartMilestoneBubbleInOverlay().querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="right"]',
+    );
+    if (!(edge instanceof HTMLElement)) throw new Error("right edge missing");
+    fireEvent.pointerDown(edge, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(edge, {
+      clientX: 110,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("149.5px");
+    expect(bubble.style.top).toBe("-17px");
+    expect(bubble.style.width).toBe("150px");
+    expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
+    fireEvent.pointerUp(edge, {
+      clientX: 110,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(screen.queryByText("説明を表示しています")).not.toBeInTheDocument();
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === BUBBLE);
+    expect(moved?.width).toBe(150);
+    expect(moved?.dx).toBe(12);
+    expect(moved?.dy).toBe(-30);
+    fireEvent.click(screen.getByRole("button", { name: "取り消し" }));
+    await waitFor(() => {
+      expect(bubble.style.left).toBe("149.5px");
+      expect(bubble.style.top).toBe("-17px");
+      expect(bubble.style.width).toBe("140px");
+    });
+    const undone = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const restored = undone.bubbles?.find((item) => item.id === BUBBLE);
+    expect(restored?.width).toBe(140);
+    expect(restored?.dx).toBe(12);
+    expect(restored?.dy).toBe(-30);
+    expect(screen.queryByText("説明を表示しています")).not.toBeInTheDocument();
+  }, 15000);
+
+  it("chartMilestoneBubbleEdge_staysWhenTaskRowCollapsed", async () => {
+    const path = "/tmp/chart-ms-bubbles/edge-collapse-row.json";
+    await mountApp({ path, contents: scheduleJsonMilestoneBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartMilestoneBubblesVisible();
+    await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, {
+      collapsedCategoryIds: [CHART_MS_CAT],
+    });
+    await waitFor(() => {
+      expect(document.querySelector(`[data-task-id="${CHART_MS_TASK}"]`)).toBeNull();
+      const edges = document.querySelectorAll(
+        ".chart-milestone-bubbles-overlay .sidebar-bubble-edge-hit",
+      );
+      expect(edges.length).toBeGreaterThanOrEqual(1);
+      const right = document.querySelector(
+        '.chart-milestone-bubbles-overlay .sidebar-bubble-edge-hit[data-bubble-edge="right"]',
+      );
+      if (!(right instanceof HTMLElement)) throw new Error("right edge missing");
+      expect(right.style.width).toBe("6px");
+    });
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles).toHaveLength(1);
+    expect(doc.bubbles?.[0]?.text).toBe("マイルストン吹き出し");
+  }, 15000);
+
+  it("chartMilestoneBubbleEdge_absentWhileCollapsed", async () => {
+    const path = "/tmp/chart-ms-bubbles/edge-parent-collapsed.json";
+    await mountApp({ path, contents: scheduleJsonMilestoneBubbleChain() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartMilestoneBubblesVisible();
+    await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, {
+      collapsedBubbleIds: [BUBBLE],
+    });
+    await waitFor(() => {
+      expect(
+        document.querySelectorAll(
+          ".chart-milestone-bubbles-overlay .sidebar-bubble-edge-hit",
+        ),
+      ).toHaveLength(0);
+      const marker = document.querySelector(
+        `[data-bubble-id="${BUBBLE}"].sidebar-bubble-collapsed-marker`,
+      );
+      expect(marker?.textContent).toBe("+");
+    });
+  }, 15000);
+
+  it("chartMilestoneBubbleEdge_absentWhenBubblesHidden", async () => {
+    const path = "/tmp/chart-ms-bubbles/edge-hidden.json";
+    await mountApp({ path, contents: scheduleJsonMilestoneBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await ensureAppChartMilestoneBubblesVisible();
+    await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, { bubblesHidden: true });
+    await waitFor(() =>
+      expect(
+        document.querySelectorAll(
+          ".chart-milestone-bubbles-overlay .sidebar-bubble-edge-hit",
+        ),
+      ).toHaveLength(0),
+    );
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles).toHaveLength(1);
+    expect(doc.bubbles?.[0]?.text).toBe("マイルストン吹き出し");
+  }, 15000);
+
+  it("chartMilestoneBubbleEdge_excludedFromMcpPng", async () => {
+    const bubble = await mountChartMilestoneBubbleUnselected();
+    const edge = chartMilestoneBubbleInOverlay().querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="right"]',
+    );
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(edge instanceof HTMLElement)) throw new Error("edge missing");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    expect(shouldCaptureNodeForMcp(edge)).toBe(false);
+    expect(shouldCaptureNodeForMcp(body)).toBe(true);
+  }, 15000);
+
+  it("chartMilestoneBubble_edgeHitIs12pxAtScale2", async () => {
+    localStorage.setItem(DISPLAY_SCALE_LS_KEY, "2");
+    const path = "/tmp/chart-ms-bubbles/edge-scale2.json";
+    await mountApp({ path, contents: scheduleJsonMilestoneBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartMilestoneBubblesVisible();
+    await waitFor(() =>
+      expect(getComputedStyle(document.documentElement).getPropertyValue("--s")).toBe(
+        "2",
+      ),
+    );
+    const right = chartMilestoneBubbleInOverlay().querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="right"]',
+    );
+    const corner = chartMilestoneBubbleInOverlay().querySelector(
+      '.sidebar-bubble-corner-hit[data-bubble-corner="top-right"]',
+    );
+    if (!(right instanceof HTMLElement)) throw new Error("right edge missing");
+    if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
+    expect(right.style.width).toBe("12px");
+    expect(right.style.right).toBe("-6.5px");
+    expect(corner.style.width).toBe("20px");
+    expect(corner.style.height).toBe("20px");
+    expect(corner.style.right).toBe("-10.5px");
   }, 15000);
 
 });
