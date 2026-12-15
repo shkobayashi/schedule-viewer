@@ -57,6 +57,12 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
   const selectBubbleRef = useRef(selectBubble);
   const suppressEditContextMenuRef = useRef(false);
 
+  const isDiffStripHandleCommitTarget = (target: EventTarget | null): boolean => {
+    if (!(target instanceof Node)) return false;
+    const element = target instanceof Element ? target : target.parentElement;
+    return element?.closest(".diff-strip-handle") != null;
+  };
+
   const armCommitPointerFollowUpSuppression = useCallback((commitTarget: EventTarget | null) => {
     if (!(commitTarget instanceof Node)) return;
     const root =
@@ -251,10 +257,13 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
         editingBubbleId: editingId,
       });
       if (action !== "commit") return;
-      event.preventDefault();
+      const diffStripHandlePress = isDiffStripHandleCommitTarget(event.target);
       event.stopImmediatePropagation();
-      suppressEditContextMenuRef.current = true;
-      armCommitPointerFollowUpSuppression(event.target);
+      if (!diffStripHandlePress) {
+        event.preventDefault();
+        suppressEditContextMenuRef.current = true;
+        armCommitPointerFollowUpSuppression(event.target);
+      }
       commitEditRef.current(editingId);
       selectBubbleRef.current(editingId);
     };

@@ -3982,6 +3982,62 @@ describe("Sidebar bubble select on release", () => {
     }
   });
 
+  it("sidebarBubble_editDiffStripHandleClickOpensDiffAndCommits", async () => {
+    const path = "/tmp/sidebar-bubbles/edit-diff-strip-handle.json";
+    const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
+    if (!parsed.ok) throw new Error(parsed.message);
+    let observedCommitPointerDown: PointerEvent | undefined;
+    const onObservedPointerDown = (event: Event) => {
+      observedCommitPointerDown = event as PointerEvent;
+    };
+    document.addEventListener("pointerdown", onObservedPointerDown, true);
+    await mountApp({ path, contents: parsed.canonicalJson }, invoke);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await openTaskRowMenu("設計");
+    fireEvent.click(screen.getByRole("menuitem", { name: "吹き出しを追加" }));
+
+    const bubble = await waitFor(() => {
+      const el = document.querySelector(".sidebar-bubble");
+      if (!el) throw new Error("bubble missing");
+      return el as HTMLElement;
+    });
+    const textarea = within(bubble).getByRole("textbox", { hidden: true });
+    if (!(textarea instanceof HTMLTextAreaElement)) {
+      throw new Error("textarea missing");
+    }
+    fireEvent.change(textarea, { target: { value: "編集中の差分帯" } });
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /^差分$/ })).toBeInTheDocument();
+    });
+
+    const diffHandle = screen.getByRole("button", { name: /^差分$/ });
+    fireEvent.pointerDown(diffHandle, {
+      button: 0,
+      bubbles: true,
+      cancelable: true,
+      pointerId: 1,
+    });
+    if (observedCommitPointerDown == null) {
+      throw new Error("pointerdown listener missing");
+    }
+    expect(observedCommitPointerDown.defaultPrevented).toBe(false);
+
+    const handleForClick = await waitFor(() =>
+      screen.getByRole("button", { name: /^差分$/ }),
+    );
+    fireEvent.click(handleForClick, { bubbles: true, cancelable: true });
+
+    expect(screen.getByRole("region", { name: "差分" })).toBeInTheDocument();
+    expect(document.querySelector(".diff-strip-handle")).toBeNull();
+    expect(bubble.querySelector(".sidebar-bubble-textarea")).toBeNull();
+    expect(bubble.classList.contains("selected")).toBe(true);
+    expect(document.querySelectorAll('[role="menu"]')).toHaveLength(0);
+    expect(within(bubble).getByText("編集中の差分帯")).toBeInTheDocument();
+    document.removeEventListener("pointerdown", onObservedPointerDown, true);
+  });
+
   it("sidebarBubble_editOutsidePressCommitsAndKeepsSelection", async () => {
     const typed = "既存の吹き出し追記";
     for (const button of [0, 2] as const) {
