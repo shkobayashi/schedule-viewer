@@ -12,6 +12,7 @@ import { ChartMilestoneBubbles } from "./ChartMilestoneBubbles";
 import { visibleRowRetargetCandidates } from "../model/bubbleLayout";
 import { shouldCaptureNodeForMcp } from "../model/captureMainForMcp";
 import { parseScheduleText } from "../model/scheduleFile";
+import { documentToJsonString } from "../model/serialize";
 import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
 import { categoryCollapseKey, computeVisibleRows } from "../model/rows";
 import { layoutMilestoneBand } from "../model/milestones";
@@ -566,7 +567,7 @@ describe("ChartMilestoneBubbles chrome", () => {
     const bubble = container.querySelector(
       `[data-bubble-id="${BUBBLE}"]`,
     ) as HTMLElement;
-    fireEvent.pointerDown(bubble, { button: 0, pointerId: 11 });
+    fireEvent.click(bubble);
     const handle = container.querySelector(
       ".sidebar-bubble-retarget-handle",
     ) as HTMLElement;
@@ -676,7 +677,54 @@ describe("ChartMilestoneBubbles chrome", () => {
     expect(Number.parseFloat(handle.style.height)).toBe(10);
   });
 
-  it("TC-SET-11d: milestone bubble thick border matches the tail and the default stays 1px and 1.5", async () => {
+  it("chartMilestoneBubbleTextAlign_menuSetsCenterAndRightOnBodyAndInput", async () => {
+    const parsed = parseScheduleText(scheduleJsonMilestoneBubble());
+    if (!parsed.ok) throw new Error(parsed.message);
+    const doc = parsed.document;
+    doc.bubbles![0]!.text = "寄せ本文";
+    const path = "/tmp/chart-milestone-bubbles/align.json";
+    await mountApp({ path, contents: documentToJsonString(doc) }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartMilestoneBubblesVisible();
+    await waitFor(() => expect(appMilestoneBubbleElements()).toHaveLength(1));
+
+    const bubble = document.querySelector(
+      "[data-chart-milestone-bubble]",
+    ) as HTMLElement;
+    const body = bubble.querySelector(".sidebar-bubble-body") as HTMLElement;
+    expect(body.textContent).toBe("寄せ本文");
+    expect(getComputedStyle(body).textAlign).toBe("start");
+
+    fireEvent.contextMenu(bubble);
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "中央" }));
+    expect(body.textContent).toBe("寄せ本文");
+    expect(getComputedStyle(body).textAlign).toBe("center");
+
+    fireEvent.doubleClick(body);
+    const textarea = bubble.querySelector(
+      ".sidebar-bubble-textarea",
+    ) as HTMLTextAreaElement;
+    expect(textarea.value).toBe("寄せ本文");
+    expect(getComputedStyle(textarea).textAlign).toBe("center");
+    fireEvent.blur(textarea);
+
+    fireEvent.contextMenu(bubble);
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "右" }));
+    const bodyAfter = bubble.querySelector(".sidebar-bubble-body") as HTMLElement;
+    expect(bodyAfter.textContent).toBe("寄せ本文");
+    expect(getComputedStyle(bodyAfter).textAlign).toBe("right");
+    fireEvent.doubleClick(bodyAfter);
+    const textareaAfter = bubble.querySelector(
+      ".sidebar-bubble-textarea",
+    ) as HTMLTextAreaElement;
+    expect(textareaAfter.value).toBe("寄せ本文");
+    expect(getComputedStyle(textareaAfter).textAlign).toBe("right");
+    fireEvent.blur(textareaAfter);
+  });
+
+it("TC-SET-11d: milestone bubble thick border matches the tail and the default stays 1px and 1.5", async () => {
     const path = "/tmp/chart-ms-bubbles/border-width.json";
     await mountApp({ path, contents: scheduleJsonMilestoneBubble() }, invoke);
     await waitForMcpScreenBridgeReady(invoke, mcpBridge);
@@ -719,4 +767,5 @@ describe("ChartMilestoneBubbles chrome", () => {
     expect(Number.parseFloat(bubble.style.left)).toBe(149.5);
     expect(Number.parseFloat(bubble.style.top)).toBe(-17);
   }, 15000);
+
 });

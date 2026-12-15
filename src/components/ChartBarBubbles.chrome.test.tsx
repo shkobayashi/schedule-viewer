@@ -17,11 +17,14 @@ import {
   MCP_TOOL_EXPLAIN_OVERLAY,
   MCP_TOOL_SET_VIEW,
 } from "../model/mcpToolNames";
+import { parseScheduleText } from "../model/scheduleFile";
+import { documentToJsonString } from "../model/serialize";
 import { SCHEDULE_SCHEMA_VERSION } from "../model/types";
 import type {
   Category,
   ScheduleDocument,
   ScheduleFilters,
+  ScheduleId,
   SpeechBubble,
   VisibleRow,
 } from "../model/types";
@@ -246,6 +249,8 @@ function renderChart(
     bubblesHidden?: boolean;
     collapsedBubbleIds?: Set<string>;
     selected?: boolean;
+    linkMode?: boolean;
+    onSelectedBubbleIdChange?: (bubbleId: ScheduleId | null) => void;
   } = {},
 ) {
   const rows = options.rows ?? [makeTaskRow(TASK_A, 0)];
@@ -293,7 +298,8 @@ function renderChart(
       uiScale={options.uiScale ?? 1}
       liveAnchors={anchors}
       selectedBubbleId={options.selected ? bubbles[0]?.id ?? null : null}
-      onSelectedBubbleIdChange={() => {}}
+      onSelectedBubbleIdChange={options.onSelectedBubbleIdChange ?? (() => {})}
+      linkMode={options.linkMode}
       onBubbleContextMenu={() => {}}
       collapsedBubbleIds={options.collapsedBubbleIds}
       bubblesHidden={options.bubblesHidden}
@@ -621,8 +627,7 @@ describe("ChartBarBubbles chrome", () => {
     const parent = document.querySelector(
       `[data-bubble-id="${BUBBLE}"][data-chart-bar-bubble]`,
     ) as HTMLElement;
-    fireEvent.pointerDown(parent, { button: 0, pointerId: 42 });
-    fireEvent.pointerUp(parent, { button: 0, pointerId: 42 });
+    fireEvent.click(parent);
     await waitFor(() =>
       expect(parent.classList.contains("selected")).toBe(true),
     );
@@ -675,8 +680,7 @@ describe("ChartBarBubbles chrome", () => {
     const parent = document.querySelector(
       `[data-bubble-id="${BUBBLE}"][data-chart-bar-bubble]`,
     ) as HTMLElement;
-    fireEvent.pointerDown(parent, { button: 0, pointerId: 40 });
-    fireEvent.pointerUp(parent, { button: 0, pointerId: 40 });
+    fireEvent.click(parent);
     await waitFor(() =>
       expect(parent.classList.contains("selected")).toBe(true),
     );
@@ -772,6 +776,20 @@ describe("ChartBarBubbles chrome", () => {
     expect(shouldCaptureNodeForMcp(handle)).toBe(false);
   });
 
+  it("chartBarChrome_pointerDownDoesNotSelectInLinkMode", () => {
+    const onSelectedBubbleIdChange = vi.fn();
+    const container = renderChart([barBubble()], {
+      linkMode: true,
+      onSelectedBubbleIdChange,
+    });
+    const body = container.querySelector(
+      `[data-bubble-id="${BUBBLE}"] .sidebar-bubble-body`,
+    ) as HTMLElement;
+    expect(body).not.toBeNull();
+    fireEvent.pointerDown(body, { button: 0, pointerId: 1 });
+    expect(onSelectedBubbleIdChange).toHaveBeenCalledTimes(0);
+  });
+
   it("chartBarChrome_showsRetargetHandleWhenSelected", () => {
     const unselected = renderChart([barBubble()]);
     expect(
@@ -805,7 +823,7 @@ describe("ChartBarBubbles chrome", () => {
     const bubble = document.querySelector(
       `[data-bubble-id="${BUBBLE}"]`,
     ) as HTMLElement;
-    fireEvent.pointerDown(bubble, { button: 0, pointerId: 30 });
+    fireEvent.click(bubble);
     const hit = await waitFor(() => {
       const el = document.querySelector(
         ".chart-bar-bubbles-overlay .sidebar-bubble-tail-hit",
@@ -927,7 +945,7 @@ describe("ChartBarBubbles chrome", () => {
     const child = document.querySelector(
       `[data-bubble-id="${CHILD}"]`,
     ) as HTMLElement;
-    fireEvent.pointerDown(child, { button: 0, pointerId: 2 });
+    fireEvent.click(child);
     const handle = await waitFor(() => {
       const el = document.querySelector(
         ".chart-bar-bubbles-overlay .sidebar-bubble-retarget-handle",
@@ -991,7 +1009,7 @@ describe("ChartBarBubbles chrome", () => {
     const bubble = document.querySelector(
       `[data-bubble-id="${BUBBLE}"]`,
     ) as HTMLElement;
-    fireEvent.pointerDown(bubble, { button: 0, pointerId: 41 });
+    fireEvent.click(bubble);
     const handle = await waitFor(() => {
       const el = document.querySelector(
         ".chart-bar-bubbles-overlay .sidebar-bubble-retarget-handle",
@@ -1033,7 +1051,7 @@ describe("ChartBarBubbles chrome", () => {
     const bubble = document.querySelector(
       `[data-bubble-id="${BUBBLE}"]`,
     ) as HTMLElement;
-    fireEvent.pointerDown(bubble, { button: 0, pointerId });
+    fireEvent.click(bubble);
     const handle = await waitFor(() => {
       const el = document.querySelector(
         ".chart-bar-bubbles-overlay .sidebar-bubble-retarget-handle",
@@ -1144,6 +1162,51 @@ describe("ChartBarBubbles chrome", () => {
     const undone = await readCurrentScheduleDocument(mcpBridge, invoke);
     expect(undone.bubbles?.[0]?.target.kind).toBe("bar");
   }, 15000);
+
+  it("chartBarBubbleTextAlign_menuSetsCenterAndRightOnBodyAndInput", async () => {
+    const parsed = parseScheduleText(scheduleJsonFilteredBarBubble());
+    if (!parsed.ok) throw new Error(parsed.message);
+    const doc = parsed.document;
+    doc.bubbles![0]!.text = "寄せ本文";
+    const path = "/tmp/chart-bar-bubbles/align.json";
+    await mountApp({ path, contents: documentToJsonString(doc) }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartBarBubblesVisible();
+
+    const bubble = document.querySelector(
+      "[data-chart-bar-bubble]",
+    ) as HTMLElement;
+    const body = bubble.querySelector(".sidebar-bubble-body") as HTMLElement;
+    expect(body.textContent).toBe("寄せ本文");
+    expect(getComputedStyle(body).textAlign).toBe("start");
+
+    fireEvent.contextMenu(bubble);
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "中央" }));
+    expect(getComputedStyle(body).textAlign).toBe("center");
+
+    fireEvent.doubleClick(body);
+    const textarea = bubble.querySelector(
+      ".sidebar-bubble-textarea",
+    ) as HTMLTextAreaElement;
+    expect(textarea.value).toBe("寄せ本文");
+    expect(getComputedStyle(textarea).textAlign).toBe("center");
+    fireEvent.blur(textarea);
+
+    fireEvent.contextMenu(bubble);
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "右" }));
+    const bodyAfter = bubble.querySelector(".sidebar-bubble-body") as HTMLElement;
+    expect(bodyAfter.textContent).toBe("寄せ本文");
+    expect(getComputedStyle(bodyAfter).textAlign).toBe("right");
+    fireEvent.doubleClick(bodyAfter);
+    const textareaAfter = bubble.querySelector(
+      ".sidebar-bubble-textarea",
+    ) as HTMLTextAreaElement;
+    expect(textareaAfter.value).toBe("寄せ本文");
+    expect(getComputedStyle(textareaAfter).textAlign).toBe("right");
+    fireEvent.blur(textareaAfter);
+  });
 
   it("TC-SET-11c: bar bubble thick border matches the tail and the default stays 1px and 1.5", async () => {
     const path = "/tmp/chart-bar-bubbles/border-width.json";

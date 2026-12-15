@@ -1,0 +1,26 @@
+---
+description: 吹き出しの描画・操作のコードをどこに置くか
+globs: src/components/*Bubble*.tsx,src/components/SpeechBubble*.tsx,src/model/*ubble*.ts
+alwaysApply: false
+---
+
+# 吹き出しの部品の置き場所
+
+吹き出しは次の層に分かれています。変更は、その仕事を受け持つ層に一度だけ入れます。
+
+| 層 | ファイル | 受け持つこと |
+|---|---|---|
+| モデル | `src/model/bubbles.ts` ほか `src/model/*ubble*.ts` | フィールド、検証、保存、取り消し |
+| 箱1つの描画 | `SpeechBubbleBox.tsx` | 本文、畳んだ「+」、装飾（色・太字・サイズなど）の見た目 |
+| 尾 | `SpeechBubbleTails.tsx` | 尾の線 |
+| チャートの吹き出しの層 | `SpeechBubbleLayer.tsx` | チャート上の選択・移動・編集など、3種類に共通の操作 |
+| チャートの各ホスト | `ChartBarBubbles.tsx`、`ChartMilestoneBubbles.tsx`、`ChartLinkBubbles.tsx` | その種類だけの位置計算とデータの受け渡し（`SpeechBubbleKindResolver`）だけ |
+| 左一覧のホスト | `SidebarBubbles.tsx` | 左一覧の並びと位置。描画は `SpeechBubbleBox` を使う |
+
+## 決まり
+
+1. 吹き出しごとの見た目や操作を足すときは、共通の層（`SpeechBubbleBox` か `SpeechBubbleLayer`）に入れます。棒・マイルストン・繋がり線の各ホストに同じ処理を3回書きません。
+2. 左一覧とチャートの両方に効く処理は、共通の部品かフックにして両方から使います。
+3. 共通の部品やフックを新しく作ったら、同じ PR で、それを使うべきホストすべてを繋ぎます。どこからも使われない export を残しません。
+4. ホスト側に処理を置くのは、その種類だけの事情があるときに限ります。そのときは理由をコメントか計画に書きます。
+5. 計画には、変更ごとにどの層に入るかを書き、上の決まりから外れるところは理由を書きます。レビューでは、実装が計画の層に入っているか、未使用の export が無いかを確かめます。

@@ -24,6 +24,7 @@ import { findTaskInDocument } from "../model/hierarchy";
 import {
   speechBubblePickerColor,
   type SpeechBubbleFontSizePatch,
+  type SpeechBubbleTextAlignPatch,
 } from "../model/bubbles";
 import type { ResolvedColorScheme } from "../model/resolvedColorScheme";
 import type {
@@ -98,6 +99,7 @@ export type ContextMenuItemHandlers = {
       textColor?: string | null;
       bold?: true | false | null;
       fontSize?: SpeechBubbleFontSizePatch;
+      textAlign?: SpeechBubbleTextAlignPatch;
     },
   ) => void;
 };
@@ -230,6 +232,31 @@ export function buildContextMenuItems(
           checked: bubble.fontSize === "lg",
           onSelect: () =>
             handlers.commitSpeechBubbleStyle(bubbleId, { fontSize: "lg" }),
+        },
+        { type: "label", id: "speechBubbleTextAlignHeading", label: "文字の寄せ" },
+        {
+          type: "item",
+          id: OPERATION_ID.speechBubbleTextAlignLeft,
+          label: contextMenuLabel(OPERATION_ID.speechBubbleTextAlignLeft),
+          checked: bubble.textAlign == null,
+          onSelect: () =>
+            handlers.commitSpeechBubbleStyle(bubbleId, { textAlign: "left" }),
+        },
+        {
+          type: "item",
+          id: OPERATION_ID.speechBubbleTextAlignCenter,
+          label: contextMenuLabel(OPERATION_ID.speechBubbleTextAlignCenter),
+          checked: bubble.textAlign === "center",
+          onSelect: () =>
+            handlers.commitSpeechBubbleStyle(bubbleId, { textAlign: "center" }),
+        },
+        {
+          type: "item",
+          id: OPERATION_ID.speechBubbleTextAlignRight,
+          label: contextMenuLabel(OPERATION_ID.speechBubbleTextAlignRight),
+          checked: bubble.textAlign === "right",
+          onSelect: () =>
+            handlers.commitSpeechBubbleStyle(bubbleId, { textAlign: "right" }),
         },
       );
       if (items.length > 0) {

@@ -229,4 +229,64 @@ describe("appendBubbleScheduleDiff", () => {
     expect(changeBlock).toContain("bold: true");
     expect(changeBlock).toContain("fontSize: sm");
   });
+
+  it("bubbleScheduleDiff_listsTextAlignWhenChanged", () => {
+    const otherBubble = "b2000002-0000-4000-8000-000000000001";
+    const file = doc([
+      {
+        id: BUBBLE,
+        target: { kind: "row", id: TASK },
+        attach: { side: "right" as const, ratio: 0.5 },
+        dx: 0,
+        dy: 0,
+        width: 80,
+        text: "同じ",
+      },
+      {
+        id: otherBubble,
+        target: { kind: "row", id: TASK },
+        attach: { side: "right" as const, ratio: 0.5 },
+        dx: 0,
+        dy: 0,
+        width: 80,
+        text: "右寄せ",
+        textAlign: "center",
+      },
+    ]);
+    const screen = doc([
+      {
+        id: BUBBLE,
+        target: { kind: "row", id: TASK },
+        attach: { side: "right" as const, ratio: 0.5 },
+        dx: 0,
+        dy: 0,
+        width: 80,
+        text: "同じ",
+        textAlign: "center",
+      },
+      {
+        id: otherBubble,
+        target: { kind: "row", id: TASK },
+        attach: { side: "right" as const, ratio: 0.5 },
+        dx: 0,
+        dy: 0,
+        width: 80,
+        text: "右寄せ",
+        textAlign: "right",
+      },
+    ]);
+    const lines: string[] = [];
+    appendBubbleScheduleDiff(
+      (text) => lines.push(text),
+      screen,
+      file,
+      new Set(),
+    );
+    const changeBlocks = lines.filter((line) =>
+      line.startsWith("変更 吹き出し"),
+    );
+    const changeText = changeBlocks.join("\n");
+    expect(changeText).toContain("textAlign: center");
+    expect(changeText).toContain("textAlign: right");
+  });
 });

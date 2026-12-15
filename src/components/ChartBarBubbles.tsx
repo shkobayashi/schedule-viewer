@@ -21,7 +21,7 @@ const CHART_BAR_BUBBLE_HOST = {
   emitAttachDataset: true,
   allowMove: true,
   allowResize: false,
-  allowTextEdit: false,
+  allowTextEdit: true,
 };
 
 type ChartBarBubblesProps = {
@@ -61,6 +61,10 @@ type ChartBarBubblesProps = {
   ) => void;
   onSpeechBubbleDraggingChange?: (dragging: boolean) => void;
   rowRetargetCandidates?: readonly RowRetargetCandidate[];
+  onCommitSpeechBubbleText?: (bubbleId: ScheduleId, text: string) => void;
+  requestEditBubbleId?: ScheduleId | null;
+  onRequestEditBubbleConsumed?: () => void;
+  onEditingBubbleIdChange?: (bubbleId: ScheduleId | null) => void;
   bubbleBorderWidth?: BubbleBorderWidth;
 };
 
@@ -90,6 +94,10 @@ export function ChartBarBubbles({
   onCommitSpeechBubbleMove,
   onSpeechBubbleDraggingChange,
   rowRetargetCandidates = [],
+  onCommitSpeechBubbleText,
+  requestEditBubbleId = null,
+  onRequestEditBubbleConsumed,
+  onEditingBubbleIdChange,
   bubbleBorderWidth = "standard",
 }: ChartBarBubblesProps) {
   const layoutEnv = useMemo(
@@ -165,6 +173,10 @@ export function ChartBarBubbles({
       onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
       rowRetargetCandidates={rowRetargetCandidates}
       tailKeyPrefix="chart-tail-"
+      onCommitSpeechBubbleText={onCommitSpeechBubbleText}
+      requestEditBubbleId={requestEditBubbleId}
+      onRequestEditBubbleConsumed={onRequestEditBubbleConsumed}
+      onEditingBubbleIdChange={onEditingBubbleIdChange}
       bubbleBorderWidth={bubbleBorderWidth}
     />
   );

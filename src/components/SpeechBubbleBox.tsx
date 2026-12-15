@@ -1,8 +1,11 @@
-import type {
-  CSSProperties,
-  MouseEvent as ReactMouseEvent,
-  PointerEvent as ReactPointerEvent,
-  ReactNode,
+import {
+  useLayoutEffect,
+  useRef,
+  type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
 } from "react";
 import type { ScheduleId } from "../model/types";
 
@@ -214,6 +217,90 @@ export function SpeechBubbleBox(props: SpeechBubbleBoxProps) {
           {"\u2212"}
         </button>
       ) : null}
+    </div>
+  );
+}
+
+export type SpeechBubbleTextProps = {
+  bubbleId: ScheduleId;
+  text: string;
+  editing: boolean;
+  draftText: string;
+  shellStyle: CSSProperties;
+  bodyFillStyle?: CSSProperties;
+  textTypography: CSSProperties;
+  uiScale: number;
+  layoutWidth: number;
+  editTextareaRef: import("react").RefObject<HTMLTextAreaElement | null>;
+  onDraftTextChange: (value: string) => void;
+  onCommitEdit: (bubbleId: ScheduleId) => void;
+  onEditKeyDown: (
+    bubbleId: ScheduleId,
+    event: ReactKeyboardEvent<HTMLTextAreaElement>,
+  ) => void;
+  onTextareaPointerDown: () => void;
+  onMeasure: (height: number) => void;
+  onBodyPointerDown: (event: ReactPointerEvent<HTMLDivElement>) => void;
+};
+
+export function SpeechBubbleText(props: SpeechBubbleTextProps) {
+  const {
+    bubbleId,
+    text,
+    editing,
+    draftText,
+    shellStyle,
+    bodyFillStyle,
+    textTypography,
+    uiScale,
+    layoutWidth,
+    editTextareaRef,
+    onDraftTextChange,
+    onCommitEdit,
+    onEditKeyDown,
+    onTextareaPointerDown,
+    onMeasure,
+    onBodyPointerDown,
+  } = props;
+
+  const bodyRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (editing) return;
+    const el = bodyRef.current;
+    if (el == null) return;
+    onMeasure(el.offsetHeight);
+  }, [editing, onMeasure, text, uiScale, layoutWidth, textTypography]);
+
+  if (editing) {
+    return (
+      <textarea
+        ref={editTextareaRef}
+        className="sidebar-bubble-textarea"
+        value={draftText}
+        autoFocus
+        rows={1}
+        style={{ ...shellStyle, ...bodyFillStyle }}
+        onChange={(event) => onDraftTextChange(event.target.value)}
+        onBlur={() => onCommitEdit(bubbleId)}
+        onKeyDown={(event) => onEditKeyDown(bubbleId, event)}
+        onKeyUp={(event) => event.stopPropagation()}
+        onPointerDown={(event) => {
+          onTextareaPointerDown();
+          event.stopPropagation();
+        }}
+      />
+    );
+  }
+
+  return (
+    <div
+      ref={bodyRef}
+      className="sidebar-bubble-body"
+      style={{ ...textTypography, ...bodyFillStyle }}
+      aria-hidden
+      onPointerDown={onBodyPointerDown}
+    >
+      {text}
     </div>
   );
 }
