@@ -677,6 +677,13 @@ describe("Sidebar speech bubbles", () => {
       return el as HTMLElement;
     });
     await waitFor(() => expect(bubble.classList.contains("selected")).toBe(true));
+    const editTextarea = bubble.querySelector(".sidebar-bubble-textarea");
+    if (editTextarea instanceof HTMLTextAreaElement) {
+      pressKey(editTextarea, { key: "Escape" });
+      await waitFor(() =>
+        expect(bubble.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0),
+      );
+    }
 
     const user = userEvent.setup();
     await user.click(surveyRow);
@@ -3811,6 +3818,277 @@ describe("Sidebar bubble select on release", () => {
       bubbles: true,
     });
     expect(window.getSelection()?.toString()).toBe("");
+  });
+
+  it("sidebarBubble_editEdgePressCommitsAndKeepsSelection", async () => {
+    const typed = "既存の吹き出し追記";
+    for (const button of [0, 2] as const) {
+      cleanup();
+      localStorage.clear();
+      const bubble = await mountOneTaskBubbleUnselected();
+      const body = bubble.querySelector(".sidebar-bubble-body");
+      if (!(body instanceof HTMLElement)) throw new Error("body missing");
+      fireEvent.doubleClick(body);
+      const textarea = await waitFor(() => {
+        const el = bubble.querySelector(".sidebar-bubble-textarea");
+        if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
+        return el;
+      });
+      fireEvent.change(textarea, { target: { value: typed } });
+      const edge = bubble.querySelector(
+        '.sidebar-bubble-edge-hit[data-bubble-edge="right"]',
+      );
+      if (!(edge instanceof HTMLElement)) throw new Error("edge missing");
+      const buttons = button === 0 ? 1 : 2;
+      fireEvent.pointerDown(edge, {
+        clientX: 80,
+        clientY: 80,
+        button,
+        buttons,
+        pointerId: 1,
+        bubbles: true,
+      });
+      fireEvent.pointerUp(edge, {
+        clientX: 80,
+        clientY: 80,
+        button,
+        buttons: 0,
+        pointerId: 1,
+        bubbles: true,
+      });
+      const shell = await waitFor(() => {
+        const el = document.querySelector(
+          `[data-bubble-id="${PRELOADED_BUBBLE_ID}"].sidebar-bubble`,
+        );
+        if (!(el instanceof HTMLElement)) throw new Error("shell missing");
+        if (el.querySelector(".sidebar-bubble-text")?.textContent !== typed) {
+          throw new Error("text pending");
+        }
+        return el;
+      });
+      expect(shell.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
+      expect(shell.querySelector(".sidebar-bubble-text")?.textContent).toBe(typed);
+      expect(shell.classList.contains("selected")).toBe(true);
+      expect(edge.classList.contains("selected")).toBe(false);
+      expect(document.querySelectorAll('[role="menu"]')).toHaveLength(0);
+      expect(shell.style.left).toBe("12px");
+      expect(shell.style.top).toBe("40px");
+      expect(shell.style.width).toBe("160px");
+      expect(document.activeElement?.classList.contains("sidebar-bubble-textarea")).not.toBe(
+        true,
+      );
+      const undo = screen.getByRole("button", { name: "取り消し" });
+      expect(undo).toBeEnabled();
+      fireEvent.click(undo);
+      await waitFor(() => {
+        const restored = document.querySelector(
+          `[data-bubble-id="${PRELOADED_BUBBLE_ID}"].sidebar-bubble`,
+        );
+        expect(restored?.querySelector(".sidebar-bubble-text")?.textContent).toBe(
+          "既存の吹き出し",
+        );
+      });
+      expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    }
+  });
+
+  it("sidebarBubble_editEnterCommitsChangedText", async () => {
+    const typed = "既存の吹き出し追記";
+    const bubble = await mountOneTaskBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.doubleClick(body);
+    const textarea = await waitFor(() => {
+      const el = bubble.querySelector(".sidebar-bubble-textarea");
+      if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
+      return el;
+    });
+    fireEvent.change(textarea, { target: { value: typed } });
+    pressKey(textarea, { key: "Enter" });
+    const shell = await waitFor(() => {
+      const el = document.querySelector(
+        `[data-bubble-id="${PRELOADED_BUBBLE_ID}"].sidebar-bubble`,
+      );
+      if (!(el instanceof HTMLElement)) throw new Error("shell missing");
+      if (el.querySelector(".sidebar-bubble-text")?.textContent !== typed) {
+        throw new Error("text pending");
+      }
+      return el;
+    });
+    expect(shell.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
+    expect(shell.querySelector(".sidebar-bubble-text")?.textContent).toBe(typed);
+    expect(shell.classList.contains("selected")).toBe(true);
+    expect(document.querySelectorAll('[role="menu"]')).toHaveLength(0);
+    expect(shell.style.left).toBe("12px");
+    expect(shell.style.top).toBe("40px");
+    expect(shell.style.width).toBe("160px");
+    const undo = screen.getByRole("button", { name: "取り消し" });
+    expect(undo).toBeEnabled();
+    fireEvent.click(undo);
+    await waitFor(() => {
+      const restored = document.querySelector(
+        `[data-bubble-id="${PRELOADED_BUBBLE_ID}"].sidebar-bubble`,
+      );
+      expect(restored?.querySelector(".sidebar-bubble-text")?.textContent).toBe(
+        "既存の吹き出し",
+      );
+    });
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+  });
+
+  it("sidebarBubble_editCtrlEnterCommitsChangedText", async () => {
+    const typed = "既存の吹き出し追記";
+    const bubble = await mountOneTaskBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.doubleClick(body);
+    const textarea = await waitFor(() => {
+      const el = bubble.querySelector(".sidebar-bubble-textarea");
+      if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
+      return el;
+    });
+    fireEvent.change(textarea, { target: { value: typed } });
+    pressKey(textarea, { key: "Enter", ctrlKey: true });
+    const shell = await waitFor(() => {
+      const el = document.querySelector(
+        `[data-bubble-id="${PRELOADED_BUBBLE_ID}"].sidebar-bubble`,
+      );
+      if (!(el instanceof HTMLElement)) throw new Error("shell missing");
+      if (el.querySelector(".sidebar-bubble-text")?.textContent !== typed) {
+        throw new Error("text pending");
+      }
+      return el;
+    });
+    expect(shell.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
+    expect(shell.querySelector(".sidebar-bubble-text")?.textContent).toBe(typed);
+    expect(shell.classList.contains("selected")).toBe(true);
+    expect(document.querySelectorAll('[role="menu"]')).toHaveLength(0);
+    expect(shell.style.left).toBe("12px");
+    expect(shell.style.top).toBe("40px");
+    expect(shell.style.width).toBe("160px");
+    const undo = screen.getByRole("button", { name: "取り消し" });
+    expect(undo).toBeEnabled();
+    fireEvent.click(undo);
+    await waitFor(() => {
+      const restored = document.querySelector(
+        `[data-bubble-id="${PRELOADED_BUBBLE_ID}"].sidebar-bubble`,
+      );
+      expect(restored?.querySelector(".sidebar-bubble-text")?.textContent).toBe(
+        "既存の吹き出し",
+      );
+    });
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+  });
+
+  it("sidebarBubble_editMetaEnterCommitsChangedText", async () => {
+    const typed = "既存の吹き出し追記";
+    const bubble = await mountOneTaskBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.doubleClick(body);
+    const textarea = await waitFor(() => {
+      const el = bubble.querySelector(".sidebar-bubble-textarea");
+      if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
+      return el;
+    });
+    fireEvent.change(textarea, { target: { value: typed } });
+    pressKey(textarea, { key: "Enter", metaKey: true });
+    const shell = await waitFor(() => {
+      const el = document.querySelector(
+        `[data-bubble-id="${PRELOADED_BUBBLE_ID}"].sidebar-bubble`,
+      );
+      if (!(el instanceof HTMLElement)) throw new Error("shell missing");
+      if (el.querySelector(".sidebar-bubble-text")?.textContent !== typed) {
+        throw new Error("text pending");
+      }
+      return el;
+    });
+    expect(shell.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
+    expect(shell.querySelector(".sidebar-bubble-text")?.textContent).toBe(typed);
+    expect(shell.classList.contains("selected")).toBe(true);
+    expect(document.querySelectorAll('[role="menu"]')).toHaveLength(0);
+    expect(shell.style.left).toBe("12px");
+    expect(shell.style.top).toBe("40px");
+    expect(shell.style.width).toBe("160px");
+    const undo = screen.getByRole("button", { name: "取り消し" });
+    expect(undo).toBeEnabled();
+    fireEvent.click(undo);
+    await waitFor(() => {
+      const restored = document.querySelector(
+        `[data-bubble-id="${PRELOADED_BUBBLE_ID}"].sidebar-bubble`,
+      );
+      expect(restored?.querySelector(".sidebar-bubble-text")?.textContent).toBe(
+        "既存の吹き出し",
+      );
+    });
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+  });
+
+  it("sidebarBubble_editEscapeRestoresOriginalText", async () => {
+    const typed = "既存の吹き出し追記";
+    const bubble = await mountOneTaskBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.doubleClick(body);
+    const textarea = await waitFor(() => {
+      const el = bubble.querySelector(".sidebar-bubble-textarea");
+      if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
+      return el;
+    });
+    fireEvent.change(textarea, { target: { value: typed } });
+    pressKey(textarea, { key: "Escape" });
+    const shell = await waitFor(() => {
+      const el = document.querySelector(
+        `[data-bubble-id="${PRELOADED_BUBBLE_ID}"].sidebar-bubble`,
+      );
+      if (!(el instanceof HTMLElement)) throw new Error("shell missing");
+      if (el.querySelector(".sidebar-bubble-text")?.textContent !== "既存の吹き出し") {
+        throw new Error("text pending");
+      }
+      return el;
+    });
+    expect(shell.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
+    expect(shell.querySelector(".sidebar-bubble-text")?.textContent).toBe("既存の吹き出し");
+    expect(shell.classList.contains("selected")).toBe(true);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+  });
+
+  it("sidebarBubble_editImeEnterKeepsEditing", async () => {
+    const typed = "既存の吹き出し追記";
+    const bubble = await mountOneTaskBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.doubleClick(body);
+    const textarea = await waitFor(() => {
+      const el = bubble.querySelector(".sidebar-bubble-textarea");
+      if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
+      return el;
+    });
+    fireEvent.change(textarea, { target: { value: typed } });
+    const composingEnter = new KeyboardEvent("keydown", {
+      key: "Enter",
+      bubbles: true,
+      cancelable: true,
+    });
+    Object.defineProperty(composingEnter, "isComposing", { value: true });
+    textarea.dispatchEvent(composingEnter);
+    expect(bubble.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(1);
+    expect((bubble.querySelector(".sidebar-bubble-textarea") as HTMLTextAreaElement).value).toBe(
+      typed,
+    );
+    const imeEnter = new KeyboardEvent("keydown", {
+      key: "Enter",
+      bubbles: true,
+      cancelable: true,
+      keyCode: 229,
+    });
+    textarea.dispatchEvent(imeEnter);
+    expect(bubble.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(1);
+    expect((bubble.querySelector(".sidebar-bubble-textarea") as HTMLTextAreaElement).value).toBe(
+      typed,
+    );
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    expect(bubble.classList.contains("selected")).toBe(true);
   });
 
   it("sidebarBubble_escapeDuringMoveRestoresDxDyAndSelection", async () => {

@@ -8,6 +8,7 @@ import {
   type MutableRefObject,
 } from "react";
 import { isSpeechBubbleDragInteractionLocked } from "./useSpeechBubbleDragInteractionLock";
+import { speechBubbleEditPointerAction } from "../model/speechBubbleGesture";
 import type { ScheduleId, SpeechBubble } from "../model/types";
 
 export type UseSpeechBubbleTextEditOptions = {
@@ -46,9 +47,24 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
   } = options;
 
   const [editingBubbleId, setEditingBubbleId] = useState<ScheduleId | null>(null);
-  const [draftText, setDraftText] = useState("");
+  const [draftText, setDraftTextState] = useState("");
+  const draftTextRef = useRef("");
   const escapeRestoreTextRef = useRef<string | null>(null);
+  const editSessionBubbleIdRef = useRef<ScheduleId | null>(null);
   const editTextareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const editingBubbleIdRef = useRef<ScheduleId | null>(null);
+  const commitEditRef = useRef<(bubbleId: ScheduleId) => void>(() => {});
+  const selectBubbleRef = useRef(selectBubble);
+  const suppressEditContextMenuRef = useRef(false);
+
+  const setDraftText = useCallback((value: string) => {
+    draftTextRef.current = value;
+    setDraftTextState(value);
+  }, []);
+
+  useEffect(() => {
+    draftTextRef.current = draftText;
+  }, [draftText]);
 
   useEffect(() => {
     onEditingBubbleIdChange?.(editingBubbleId);
@@ -62,11 +78,12 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
     (bubble: SpeechBubble) => {
       if (!canEditDocument) return;
       selectBubble(bubble.id);
+      editSessionBubbleIdRef.current = bubble.id;
       setEditingBubbleId(bubble.id);
       setDraftText(bubble.text);
       escapeRestoreTextRef.current = bubble.text;
     },
-    [canEditDocument, selectBubble],
+    [canEditDocument, selectBubble, setDraftText],
   );
 
   useEffect(() => {
@@ -159,7 +176,15 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
 
   const commitEdit = useCallback(
     (bubbleId: ScheduleId) => {
-      const trimmed = draftText;
+      if (editSessionBubbleIdRef.current !== bubbleId) {
+        return;
+      }
+      editSessionBubbleIdRef.current = null;
+      const fromTextarea = editTextareaRef.current?.value;
+      if (fromTextarea != null) {
+        draftTextRef.current = fromTextarea;
+      }
+      const trimmed = draftTextRef.current;
       if (trimmed.trim().length === 0) {
         const original =
           findBubbleForEdit(bubbleId)?.text ??
@@ -177,8 +202,53 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
       }
       setEditingBubbleId(null);
     },
-    [documentBubbles, draftText, findBubbleForEdit, onCommitBubbleText],
+    [documentBubbles, findBubbleForEdit, onCommitBubbleText, setDraftText],
   );
+
+  editingBubbleIdRef.current = editingBubbleId;
+  commitEditRef.current = commitEdit;
+  selectBubbleRef.current = selectBubble;
+
+  useEffect(() => {
+    if (editingBubbleId == null) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const editingId = editingBubbleIdRef.current;
+      if (editingId == null) return;
+      const action = speechBubbleEditPointerAction({
+        target: event.target,
+        editingBubbleId: editingId,
+      });
+      if (action !== "commit") return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      suppressEditContextMenuRef.current = true;
+      commitEditRef.current(editingId);
+      selectBubbleRef.current(editingId);
+    };
+    const onContextMenu = (event: MouseEvent) => {
+      if (suppressEditContextMenuRef.current) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        suppressEditContextMenuRef.current = false;
+        return;
+      }
+      const editingId = editingBubbleIdRef.current;
+      if (editingId == null) return;
+      const action = speechBubbleEditPointerAction({
+        target: event.target,
+        editingBubbleId: editingId,
+      });
+      if (action !== "commit") return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    };
+    document.addEventListener("pointerdown", onPointerDown, true);
+    document.addEventListener("contextmenu", onContextMenu, true);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown, true);
+      document.removeEventListener("contextmenu", onContextMenu, true);
+    };
+  }, [editingBubbleId]);
 
   const onEditKeyDown = useCallback(
     (bubbleId: ScheduleId, event: ReactKeyboardEvent<HTMLTextAreaElement>) => {
@@ -186,6 +256,7 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
       if (event.key === "Escape") {
         event.preventDefault();
         const restore = escapeRestoreTextRef.current ?? "";
+        editSessionBubbleIdRef.current = null;
         setDraftText(restore);
         setEditingBubbleId(null);
         return;
@@ -204,19 +275,20 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
       event.preventDefault();
       commitEdit(bubbleId);
     },
-    [commitEdit],
+    [commitEdit, setDraftText],
   );
 
   const cancelEdit = useCallback(() => {
     if (editingBubbleId == null) return;
     const restore = escapeRestoreTextRef.current ?? "";
+    editSessionBubbleIdRef.current = null;
     setDraftText(restore);
     setEditingBubbleId(null);
-  }, [editingBubbleId]);
+  }, [editingBubbleId, setDraftText]);
 
   const bindTextareaPointerDown = useCallback(() => {
-    escapeRestoreTextRef.current = draftText;
-  }, [draftText]);
+    escapeRestoreTextRef.current = draftTextRef.current;
+  }, []);
 
   return {
     editingBubbleId,

@@ -432,6 +432,39 @@ export function speechBubbleDragLockAllowsPointerTarget(
   return bubbleId === draggingBubbleId;
 }
 
+export type SpeechBubbleEditPointerAction = "keep" | "commit" | "ignore";
+
+/** 編集中の吹き出しで、pointerdown や contextmenu が確定・継続・無視のどれか。 */
+export function speechBubbleEditPointerAction(input: {
+  target: EventTarget | null;
+  editingBubbleId: ScheduleId | null;
+}): SpeechBubbleEditPointerAction {
+  if (input.editingBubbleId == null) {
+    return "ignore";
+  }
+  if (input.target == null) {
+    return "commit";
+  }
+  const element = resolveTargetElement(input.target);
+  if (element == null) {
+    return "commit";
+  }
+  if (
+    element.closest(".sidebar-bubble-toggle") != null ||
+    element.closest(".sidebar-bubble-collapsed-marker") != null
+  ) {
+    return "ignore";
+  }
+  const textareaHost = element.closest(".sidebar-bubble-textarea");
+  if (textareaHost != null) {
+    const bubbleId = bubbleIdFromElement(textareaHost);
+    if (bubbleId === input.editingBubbleId) {
+      return "keep";
+    }
+  }
+  return "commit";
+}
+
 /** 外を押したときに吹き出し選択を外してよい target か。 */
 export function clearsSpeechBubbleSelectionOnOutsidePointerDown(
   target: EventTarget | null,
