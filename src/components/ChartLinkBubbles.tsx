@@ -18,7 +18,7 @@ const CHART_LINK_BUBBLE_HOST = {
   roundBoxOrigin: true,
   collapsedHasSidebarBubbleClass: false,
   emitAttachDataset: false,
-  allowMove: false,
+  allowMove: true,
   allowResize: false,
   allowTextEdit: true,
 };
@@ -47,6 +47,12 @@ type ChartLinkBubblesProps = {
     dx: number,
     dy: number,
   ) => void;
+  onCommitSpeechBubbleMove?: (
+    bubbleId: ScheduleId,
+    dx: number,
+    dy: number,
+    touchOrder: boolean,
+  ) => void;
   onSpeechBubbleDraggingChange?: (dragging: boolean) => void;
   rowRetargetCandidates?: readonly RowRetargetCandidate[];
   onCommitSpeechBubbleText?: (bubbleId: ScheduleId, text: string) => void;
@@ -74,6 +80,7 @@ export function ChartLinkBubbles({
   canEditDocument = false,
   speechBubbleEditingId = null,
   onCommitSpeechBubbleRetarget,
+  onCommitSpeechBubbleMove,
   onSpeechBubbleDraggingChange,
   rowRetargetCandidates = [],
   onCommitSpeechBubbleText,
@@ -139,6 +146,7 @@ export function ChartLinkBubbles({
       canEditDocument={canEditDocument}
       speechBubbleEditingId={speechBubbleEditingId}
       onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
+      onCommitSpeechBubbleMove={onCommitSpeechBubbleMove}
       onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
       rowRetargetCandidates={rowRetargetCandidates}
       tailKeyPrefix="chart-link-tail-"

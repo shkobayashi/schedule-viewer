@@ -918,6 +918,337 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     await expectChartMilestoneSelectedBubbleIds([BUBBLE]);
   });
 
+  it("chartMilestoneBubble_bodyDragAt3pxMovesBox", async () => {
+    const bubble = await mountChartMilestoneBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    expect(bubble.style.left).toBe("149.5px");
+    expect(bubble.style.top).toBe("-17px");
+    const before = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(before.bubbles?.[0]?.dx).toBe(12);
+    expect(before.bubbles?.[0]?.dy).toBe(-30);
+    expect(before.bubbles?.[0]?.target).toEqual({
+      kind: "milestone",
+      id: CHART_MS_ID,
+    });
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    await expectChartMilestoneSelectedBubbleIds([]);
+
+    fireEvent.pointerDown(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectChartMilestoneSelectedBubbleIds([]);
+
+    fireEvent.pointerMove(body, {
+      clientX: 83,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(bubble.style.left).toBe("152.5px");
+      expect(bubble.style.top).toBe("-17px");
+    });
+    await expectChartMilestoneSelectedBubbleIds([BUBBLE]);
+
+    fireEvent.pointerUp(body, {
+      clientX: 83,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(bubble.style.left).toBe("152.5px");
+      expect(bubble.style.top).toBe("-17px");
+    });
+    await expectChartMilestoneSelectedBubbleIds([BUBBLE]);
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(after.bubbles).toHaveLength(1);
+    expect(after.bubbles?.[0]?.dx).toBe(15);
+    expect(after.bubbles?.[0]?.dy).toBe(-30);
+    expect(after.bubbles?.[0]?.target).toEqual({
+      kind: "milestone",
+      id: CHART_MS_ID,
+    });
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeEnabled();
+  });
+
+  it("chartMilestoneBubble_bodyDragAt2pxDoesNotMove", async () => {
+    const bubble = await mountChartMilestoneBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    expect(bubble.style.left).toBe("149.5px");
+    expect(bubble.style.top).toBe("-17px");
+    const before = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(before.bubbles?.[0]?.dx).toBe(12);
+    expect(before.bubbles?.[0]?.dy).toBe(-30);
+    expect(before.bubbles?.[0]?.target).toEqual({
+      kind: "milestone",
+      id: CHART_MS_ID,
+    });
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+
+    fireEvent.pointerDown(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectChartMilestoneSelectedBubbleIds([]);
+
+    fireEvent.pointerMove(body, {
+      clientX: 82,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectChartMilestoneSelectedBubbleIds([]);
+    expect(bubble.style.left).toBe("149.5px");
+    expect(bubble.style.top).toBe("-17px");
+
+    fireEvent.pointerUp(body, {
+      clientX: 82,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectChartMilestoneSelectedBubbleIds([BUBBLE]);
+    expect(bubble.style.left).toBe("149.5px");
+    expect(bubble.style.top).toBe("-17px");
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(after.bubbles?.[0]?.dx).toBe(12);
+    expect(after.bubbles?.[0]?.dy).toBe(-30);
+    expect(after.bubbles?.[0]?.target).toEqual({
+      kind: "milestone",
+      id: CHART_MS_ID,
+    });
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+  });
+
+  it("chartMilestoneBubble_textDragPast3pxMovesBox", async () => {
+    const bubble = await mountChartMilestoneBubbleUnselected();
+    const text = bubble.querySelector(".sidebar-bubble-text");
+    if (!(text instanceof HTMLElement)) throw new Error("text missing");
+    expect(bubble.style.left).toBe("149.5px");
+    expect(bubble.style.top).toBe("-17px");
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+
+    fireEvent.pointerDown(text, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 3,
+      bubbles: true,
+    });
+    await expectChartMilestoneSelectedBubbleIds([]);
+
+    fireEvent.pointerMove(text, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 3,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(bubble.style.left).toBe("159.5px");
+      expect(bubble.style.top).toBe("-17px");
+    });
+    await expectChartMilestoneSelectedBubbleIds([BUBBLE]);
+
+    fireEvent.pointerUp(text, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 3,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("159.5px");
+    expect(bubble.style.top).toBe("-17px");
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(after.bubbles).toHaveLength(1);
+    expect(after.bubbles?.[0]?.dx).toBe(22);
+    expect(after.bubbles?.[0]?.dy).toBe(-30);
+    expect(after.bubbles?.[0]?.target).toEqual({
+      kind: "milestone",
+      id: CHART_MS_ID,
+    });
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeEnabled();
+  });
+
+  it("chartMilestoneBubble_shellDragPast3pxDoesNotMoveBox", async () => {
+    const bubble = await mountChartMilestoneBubbleUnselected();
+    expect(bubble.style.left).toBe("149.5px");
+    expect(bubble.style.top).toBe("-17px");
+    const before = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(before.bubbles?.[0]?.dx).toBe(12);
+    expect(before.bubbles?.[0]?.dy).toBe(-30);
+    expect(before.bubbles?.[0]?.target).toEqual({
+      kind: "milestone",
+      id: CHART_MS_ID,
+    });
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+
+    fireEvent.pointerDown(bubble, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 5,
+      bubbles: true,
+    });
+    await expectChartMilestoneSelectedBubbleIds([]);
+
+    fireEvent.pointerMove(bubble, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 5,
+      bubbles: true,
+    });
+    await expectChartMilestoneSelectedBubbleIds([BUBBLE]);
+    expect(bubble.style.left).toBe("149.5px");
+    expect(bubble.style.top).toBe("-17px");
+
+    fireEvent.pointerUp(bubble, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 5,
+      bubbles: true,
+    });
+    await expectChartMilestoneSelectedBubbleIds([BUBBLE]);
+    expect(bubble.style.left).toBe("149.5px");
+    expect(bubble.style.top).toBe("-17px");
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(after.bubbles?.[0]?.dx).toBe(12);
+    expect(after.bubbles?.[0]?.dy).toBe(-30);
+    expect(after.bubbles?.[0]?.target).toEqual({
+      kind: "milestone",
+      id: CHART_MS_ID,
+    });
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+  });
+
+  it("chartMilestoneBubble_nonLeftDragDoesNotMove", async () => {
+    const bubble = await mountChartMilestoneBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    expect(bubble.style.left).toBe("149.5px");
+    expect(bubble.style.top).toBe("-17px");
+
+    fireEvent.pointerDown(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 2,
+      pointerId: 2,
+      bubbles: true,
+    });
+    await expectChartMilestoneSelectedBubbleIds([]);
+
+    fireEvent.pointerMove(body, {
+      clientX: 90,
+      clientY: 80,
+      button: 2,
+      pointerId: 2,
+      bubbles: true,
+    });
+    await expectChartMilestoneSelectedBubbleIds([]);
+
+    fireEvent.pointerUp(body, {
+      clientX: 90,
+      clientY: 80,
+      button: 2,
+      pointerId: 2,
+      bubbles: true,
+    });
+    await expectChartMilestoneSelectedBubbleIds([]);
+    expect(bubble.style.left).toBe("149.5px");
+    expect(bubble.style.top).toBe("-17px");
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(after.bubbles?.[0]?.dx).toBe(12);
+    expect(after.bubbles?.[0]?.dy).toBe(-30);
+    expect(after.bubbles?.[0]?.target).toEqual({
+      kind: "milestone",
+      id: CHART_MS_ID,
+    });
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+  });
+
+  it("chartMilestoneBubble_bodyDragCommitClearsExplanationAndUndoRestores", async () => {
+    const bubble = await mountChartMilestoneBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    await runMcpTool(mcpBridge, MCP_TOOL_EXPLAIN_OVERLAY, {
+      translucent: true,
+      summary: "移動で消える",
+    });
+    await waitFor(() => {
+      expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
+    });
+    expect(bubble.style.left).toBe("149.5px");
+    expect(bubble.style.top).toBe("-17px");
+    const before = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(before.bubbles?.[0]?.dx).toBe(12);
+    expect(before.bubbles?.[0]?.dy).toBe(-30);
+
+    fireEvent.pointerDown(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 4,
+      bubbles: true,
+    });
+    await expectChartMilestoneSelectedBubbleIds([]);
+
+    fireEvent.pointerMove(body, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 4,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(bubble.style.left).toBe("159.5px");
+      expect(bubble.style.top).toBe("-17px");
+    });
+    expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
+    await expectChartMilestoneSelectedBubbleIds([BUBBLE]);
+
+    fireEvent.pointerUp(body, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 4,
+      bubbles: true,
+    });
+    expect(screen.queryByText("説明を表示しています")).not.toBeInTheDocument();
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(after.bubbles?.[0]?.dx).toBe(22);
+    expect(after.bubbles?.[0]?.dy).toBe(-30);
+    expect(after.bubbles?.[0]?.target).toEqual({
+      kind: "milestone",
+      id: CHART_MS_ID,
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "取り消し" }));
+    await waitFor(() => {
+      expect(bubble.style.left).toBe("149.5px");
+      expect(bubble.style.top).toBe("-17px");
+    });
+    const undone = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(undone.bubbles?.[0]?.dx).toBe(12);
+    expect(undone.bubbles?.[0]?.dy).toBe(-30);
+    expect(screen.queryByText("説明を表示しています")).not.toBeInTheDocument();
+  });
+
   it("chartMilestoneBubble_nonLeftPointerDoesNotSelect", async () => {
     const bubble = await mountChartMilestoneBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");

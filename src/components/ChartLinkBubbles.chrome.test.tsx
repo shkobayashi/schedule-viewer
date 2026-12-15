@@ -1676,12 +1676,15 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     await waitForMcpScreenBridgeReady(invoke, mcpBridge);
     await dismissFirstRunIfPresent();
     await expandSidebarUntilTask("設計");
+    await expandSidebarUntilTask("実装");
     await ensureAppChartLinkBubblesVisible();
     const bubble = await waitFor(() => {
       const el = document.querySelector(
         `[data-bubble-id="${PRED_BUBBLE}"]`,
       ) as HTMLElement | null;
       if (el == null) throw new Error("bubble missing");
+      expect(el.style.left).toBe("202px");
+      expect(el.style.top).toBe("64px");
       return el;
     });
     expect(bubble.classList.contains("selected")).toBe(false);
@@ -1698,18 +1701,36 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     await waitForMcpScreenBridgeReady(invoke, mcpBridge);
     await dismissFirstRunIfPresent();
     await expandSidebarUntilTask("設計");
+    fireEvent.click(screen.getByRole("button", { name: "今日" }));
+    await flushMicrotasks(60);
+    await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, { scrollX: 0, scrollY: 0 });
+    await flushMicrotasks(40);
     await ensureAppChartLinkBubblesVisible();
     const bubble = await waitFor(() => {
       const el = document.querySelector(
         `[data-bubble-id="${CONN_BUBBLE}"]`,
       ) as HTMLElement | null;
       if (el == null) throw new Error("bubble missing");
+      expect(el.style.left).toBe("199px");
+      expect(el.style.top).toBe("71px");
       return el;
     });
     expect(bubble.classList.contains("selected")).toBe(false);
     await expectChartLinkSelectedBubbleIds([]);
     return bubble;
   }
+
+  const PRED_CHART_TARGET = {
+    kind: "predecessor" as const,
+    id: TASK_B,
+    peer: TASK_A,
+  };
+
+  const CONN_CHART_TARGET = {
+    kind: "connection" as const,
+    id: TASK_A,
+    peer: TASK_C,
+  };
 
   it("chartConnectionBubble_releaseOnBodySelectsUnselected", async () => {
     const bubble = await mountChartConnectionBubbleUnselected();
@@ -1983,6 +2004,592 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     await expectChartLinkSelectedBubbleIds([PRED_BUBBLE]);
+  });
+
+  it("chartPredecessorBubble_bodyDragAt2pxDoesNotMove", async () => {
+    const bubble = await mountChartPredecessorBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    const before = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(before.bubbles).toHaveLength(1);
+    expect(before.bubbles?.[0]?.dx).toBe(12);
+    expect(before.bubbles?.[0]?.dy).toBe(-30);
+    expect(before.bubbles?.[0]?.target).toEqual(PRED_CHART_TARGET);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+
+    fireEvent.pointerDown(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectChartLinkSelectedBubbleIds([]);
+
+    fireEvent.pointerMove(body, {
+      clientX: 82,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectChartLinkSelectedBubbleIds([]);
+    expect(bubble.style.left).toBe("202px");
+    expect(bubble.style.top).toBe("64px");
+
+    fireEvent.pointerUp(body, {
+      clientX: 82,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectChartLinkSelectedBubbleIds([PRED_BUBBLE]);
+    expect(bubble.style.left).toBe("202px");
+    expect(bubble.style.top).toBe("64px");
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(after.bubbles?.[0]?.dx).toBe(12);
+    expect(after.bubbles?.[0]?.dy).toBe(-30);
+    expect(after.bubbles?.[0]?.target).toEqual(PRED_CHART_TARGET);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+  });
+
+  it("chartPredecessorBubble_bodyDragAt3pxMovesBox", async () => {
+    const bubble = await mountChartPredecessorBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    const before = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(before.bubbles?.[0]?.dx).toBe(12);
+    expect(before.bubbles?.[0]?.dy).toBe(-30);
+    expect(before.bubbles?.[0]?.target).toEqual(PRED_CHART_TARGET);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    await expectChartLinkSelectedBubbleIds([]);
+
+    fireEvent.pointerDown(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 3,
+      bubbles: true,
+    });
+    await expectChartLinkSelectedBubbleIds([]);
+
+    fireEvent.pointerMove(body, {
+      clientX: 83,
+      clientY: 80,
+      button: 0,
+      pointerId: 3,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(bubble.style.left).toBe("205px");
+      expect(bubble.style.top).toBe("64px");
+    });
+    await expectChartLinkSelectedBubbleIds([PRED_BUBBLE]);
+
+    fireEvent.pointerUp(body, {
+      clientX: 83,
+      clientY: 80,
+      button: 0,
+      pointerId: 3,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(bubble.style.left).toBe("205px");
+      expect(bubble.style.top).toBe("64px");
+    });
+    await expectChartLinkSelectedBubbleIds([PRED_BUBBLE]);
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(after.bubbles).toHaveLength(1);
+    expect(after.bubbles?.[0]?.dx).toBe(15);
+    expect(after.bubbles?.[0]?.dy).toBe(-30);
+    expect(after.bubbles?.[0]?.target).toEqual(PRED_CHART_TARGET);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeEnabled();
+  });
+
+  it("chartPredecessorBubble_textDragPast3pxMovesBox", async () => {
+    const bubble = await mountChartPredecessorBubbleUnselected();
+    const text = bubble.querySelector(".sidebar-bubble-text");
+    if (!(text instanceof HTMLElement)) throw new Error("text missing");
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+
+    fireEvent.pointerDown(text, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 4,
+      bubbles: true,
+    });
+    await expectChartLinkSelectedBubbleIds([]);
+
+    fireEvent.pointerMove(text, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 4,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(bubble.style.left).toBe("212px");
+      expect(bubble.style.top).toBe("64px");
+    });
+    await expectChartLinkSelectedBubbleIds([PRED_BUBBLE]);
+
+    fireEvent.pointerUp(text, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 4,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("212px");
+    expect(bubble.style.top).toBe("64px");
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(after.bubbles).toHaveLength(1);
+    expect(after.bubbles?.[0]?.dx).toBe(22);
+    expect(after.bubbles?.[0]?.dy).toBe(-30);
+    expect(after.bubbles?.[0]?.target).toEqual(PRED_CHART_TARGET);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeEnabled();
+  });
+
+  it("chartPredecessorBubble_shellDragPast3pxDoesNotMoveBox", async () => {
+    const bubble = await mountChartPredecessorBubbleUnselected();
+    const before = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(before.bubbles?.[0]?.dx).toBe(12);
+    expect(before.bubbles?.[0]?.dy).toBe(-30);
+    expect(before.bubbles?.[0]?.target).toEqual(PRED_CHART_TARGET);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+
+    fireEvent.pointerDown(bubble, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 5,
+      bubbles: true,
+    });
+    await expectChartLinkSelectedBubbleIds([]);
+
+    fireEvent.pointerMove(bubble, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 5,
+      bubbles: true,
+    });
+    await expectChartLinkSelectedBubbleIds([PRED_BUBBLE]);
+    expect(bubble.style.left).toBe("202px");
+    expect(bubble.style.top).toBe("64px");
+
+    fireEvent.pointerUp(bubble, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 5,
+      bubbles: true,
+    });
+    await expectChartLinkSelectedBubbleIds([PRED_BUBBLE]);
+    expect(bubble.style.left).toBe("202px");
+    expect(bubble.style.top).toBe("64px");
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(after.bubbles?.[0]?.dx).toBe(12);
+    expect(after.bubbles?.[0]?.dy).toBe(-30);
+    expect(after.bubbles?.[0]?.target).toEqual(PRED_CHART_TARGET);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+  });
+
+  it("chartPredecessorBubble_nonLeftDragDoesNotMove", async () => {
+    const bubble = await mountChartPredecessorBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+
+    fireEvent.pointerDown(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 2,
+      pointerId: 2,
+      bubbles: true,
+    });
+    await expectChartLinkSelectedBubbleIds([]);
+
+    fireEvent.pointerMove(body, {
+      clientX: 90,
+      clientY: 80,
+      button: 2,
+      pointerId: 2,
+      bubbles: true,
+    });
+    await expectChartLinkSelectedBubbleIds([]);
+
+    fireEvent.pointerUp(body, {
+      clientX: 90,
+      clientY: 80,
+      button: 2,
+      pointerId: 2,
+      bubbles: true,
+    });
+    await expectChartLinkSelectedBubbleIds([]);
+    expect(bubble.style.left).toBe("202px");
+    expect(bubble.style.top).toBe("64px");
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(after.bubbles?.[0]?.dx).toBe(12);
+    expect(after.bubbles?.[0]?.dy).toBe(-30);
+    expect(after.bubbles?.[0]?.target).toEqual(PRED_CHART_TARGET);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+  });
+
+  it("chartPredecessorBubble_bodyDragCommitClearsExplanationAndUndoRestores", async () => {
+    const bubble = await mountChartPredecessorBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    await runMcpTool(mcpBridge, MCP_TOOL_EXPLAIN_OVERLAY, {
+      translucent: true,
+      summary: "前後の移動で消える",
+    });
+    await waitFor(() => {
+      expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
+    });
+    const before = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(before.bubbles?.[0]?.dx).toBe(12);
+    expect(before.bubbles?.[0]?.dy).toBe(-30);
+
+    fireEvent.pointerDown(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 6,
+      bubbles: true,
+    });
+    await expectChartLinkSelectedBubbleIds([]);
+
+    fireEvent.pointerMove(body, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 6,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(bubble.style.left).toBe("212px");
+      expect(bubble.style.top).toBe("64px");
+    });
+    expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
+    await expectChartLinkSelectedBubbleIds([PRED_BUBBLE]);
+
+    fireEvent.pointerUp(body, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 6,
+      bubbles: true,
+    });
+    expect(screen.queryByText("説明を表示しています")).not.toBeInTheDocument();
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(after.bubbles?.[0]?.dx).toBe(22);
+    expect(after.bubbles?.[0]?.dy).toBe(-30);
+    expect(after.bubbles?.[0]?.target).toEqual(PRED_CHART_TARGET);
+
+    fireEvent.click(screen.getByRole("button", { name: "取り消し" }));
+    await waitFor(() => {
+      expect(bubble.style.left).toBe("202px");
+      expect(bubble.style.top).toBe("64px");
+    });
+    const undone = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(undone.bubbles?.[0]?.dx).toBe(12);
+    expect(undone.bubbles?.[0]?.dy).toBe(-30);
+    expect(screen.queryByText("説明を表示しています")).not.toBeInTheDocument();
+  });
+
+  it("chartConnectionBubble_bodyDragAt2pxDoesNotMove", async () => {
+    const bubble = await mountChartConnectionBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    const before = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(before.bubbles).toHaveLength(1);
+    expect(before.bubbles?.[0]?.dx).toBe(12);
+    expect(before.bubbles?.[0]?.dy).toBe(-30);
+    expect(before.bubbles?.[0]?.target).toEqual(CONN_CHART_TARGET);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+
+    fireEvent.pointerDown(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectChartLinkSelectedBubbleIds([]);
+
+    fireEvent.pointerMove(body, {
+      clientX: 82,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectChartLinkSelectedBubbleIds([]);
+    expect(bubble.style.left).toBe("199px");
+    expect(bubble.style.top).toBe("71px");
+
+    fireEvent.pointerUp(body, {
+      clientX: 82,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectChartLinkSelectedBubbleIds([CONN_BUBBLE]);
+    expect(bubble.style.left).toBe("199px");
+    expect(bubble.style.top).toBe("71px");
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(after.bubbles?.[0]?.dx).toBe(12);
+    expect(after.bubbles?.[0]?.dy).toBe(-30);
+    expect(after.bubbles?.[0]?.target).toEqual(CONN_CHART_TARGET);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+  });
+
+  it("chartConnectionBubble_bodyDragAt3pxMovesBox", async () => {
+    const bubble = await mountChartConnectionBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    const before = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(before.bubbles?.[0]?.dx).toBe(12);
+    expect(before.bubbles?.[0]?.dy).toBe(-30);
+    expect(before.bubbles?.[0]?.target).toEqual(CONN_CHART_TARGET);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    await expectChartLinkSelectedBubbleIds([]);
+
+    fireEvent.pointerDown(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 3,
+      bubbles: true,
+    });
+    await expectChartLinkSelectedBubbleIds([]);
+
+    fireEvent.pointerMove(body, {
+      clientX: 83,
+      clientY: 80,
+      button: 0,
+      pointerId: 3,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(bubble.style.left).toBe("202px");
+      expect(bubble.style.top).toBe("71px");
+    });
+    await expectChartLinkSelectedBubbleIds([CONN_BUBBLE]);
+
+    fireEvent.pointerUp(body, {
+      clientX: 83,
+      clientY: 80,
+      button: 0,
+      pointerId: 3,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(bubble.style.left).toBe("202px");
+      expect(bubble.style.top).toBe("71px");
+    });
+    await expectChartLinkSelectedBubbleIds([CONN_BUBBLE]);
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(after.bubbles).toHaveLength(1);
+    expect(after.bubbles?.[0]?.dx).toBe(15);
+    expect(after.bubbles?.[0]?.dy).toBe(-30);
+    expect(after.bubbles?.[0]?.target).toEqual(CONN_CHART_TARGET);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeEnabled();
+  });
+
+  it("chartConnectionBubble_textDragPast3pxMovesBox", async () => {
+    const bubble = await mountChartConnectionBubbleUnselected();
+    const text = bubble.querySelector(".sidebar-bubble-text");
+    if (!(text instanceof HTMLElement)) throw new Error("text missing");
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+
+    fireEvent.pointerDown(text, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 4,
+      bubbles: true,
+    });
+    await expectChartLinkSelectedBubbleIds([]);
+
+    fireEvent.pointerMove(text, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 4,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(bubble.style.left).toBe("209px");
+      expect(bubble.style.top).toBe("71px");
+    });
+    await expectChartLinkSelectedBubbleIds([CONN_BUBBLE]);
+
+    fireEvent.pointerUp(text, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 4,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("209px");
+    expect(bubble.style.top).toBe("71px");
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(after.bubbles).toHaveLength(1);
+    expect(after.bubbles?.[0]?.dx).toBe(22);
+    expect(after.bubbles?.[0]?.dy).toBe(-30);
+    expect(after.bubbles?.[0]?.target).toEqual(CONN_CHART_TARGET);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeEnabled();
+  });
+
+  it("chartConnectionBubble_shellDragPast3pxDoesNotMoveBox", async () => {
+    const bubble = await mountChartConnectionBubbleUnselected();
+    const before = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(before.bubbles?.[0]?.dx).toBe(12);
+    expect(before.bubbles?.[0]?.dy).toBe(-30);
+    expect(before.bubbles?.[0]?.target).toEqual(CONN_CHART_TARGET);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+
+    fireEvent.pointerDown(bubble, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 5,
+      bubbles: true,
+    });
+    await expectChartLinkSelectedBubbleIds([]);
+
+    fireEvent.pointerMove(bubble, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 5,
+      bubbles: true,
+    });
+    await expectChartLinkSelectedBubbleIds([CONN_BUBBLE]);
+    expect(bubble.style.left).toBe("199px");
+    expect(bubble.style.top).toBe("71px");
+
+    fireEvent.pointerUp(bubble, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 5,
+      bubbles: true,
+    });
+    await expectChartLinkSelectedBubbleIds([CONN_BUBBLE]);
+    expect(bubble.style.left).toBe("199px");
+    expect(bubble.style.top).toBe("71px");
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(after.bubbles?.[0]?.dx).toBe(12);
+    expect(after.bubbles?.[0]?.dy).toBe(-30);
+    expect(after.bubbles?.[0]?.target).toEqual(CONN_CHART_TARGET);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+  });
+
+  it("chartConnectionBubble_nonLeftDragDoesNotMove", async () => {
+    const bubble = await mountChartConnectionBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+
+    fireEvent.pointerDown(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 2,
+      pointerId: 2,
+      bubbles: true,
+    });
+    await expectChartLinkSelectedBubbleIds([]);
+
+    fireEvent.pointerMove(body, {
+      clientX: 90,
+      clientY: 80,
+      button: 2,
+      pointerId: 2,
+      bubbles: true,
+    });
+    await expectChartLinkSelectedBubbleIds([]);
+
+    fireEvent.pointerUp(body, {
+      clientX: 90,
+      clientY: 80,
+      button: 2,
+      pointerId: 2,
+      bubbles: true,
+    });
+    await expectChartLinkSelectedBubbleIds([]);
+    expect(bubble.style.left).toBe("199px");
+    expect(bubble.style.top).toBe("71px");
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(after.bubbles?.[0]?.dx).toBe(12);
+    expect(after.bubbles?.[0]?.dy).toBe(-30);
+    expect(after.bubbles?.[0]?.target).toEqual(CONN_CHART_TARGET);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+  });
+
+  it("chartConnectionBubble_bodyDragCommitClearsExplanationAndUndoRestores", async () => {
+    const bubble = await mountChartConnectionBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    await runMcpTool(mcpBridge, MCP_TOOL_EXPLAIN_OVERLAY, {
+      translucent: true,
+      summary: "繋がりの移動で消える",
+    });
+    await waitFor(() => {
+      expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
+    });
+    const before = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(before.bubbles?.[0]?.dx).toBe(12);
+    expect(before.bubbles?.[0]?.dy).toBe(-30);
+
+    fireEvent.pointerDown(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 6,
+      bubbles: true,
+    });
+    await expectChartLinkSelectedBubbleIds([]);
+
+    fireEvent.pointerMove(body, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 6,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(bubble.style.left).toBe("209px");
+      expect(bubble.style.top).toBe("71px");
+    });
+    expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
+    await expectChartLinkSelectedBubbleIds([CONN_BUBBLE]);
+
+    fireEvent.pointerUp(body, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 6,
+      bubbles: true,
+    });
+    expect(screen.queryByText("説明を表示しています")).not.toBeInTheDocument();
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(after.bubbles?.[0]?.dx).toBe(22);
+    expect(after.bubbles?.[0]?.dy).toBe(-30);
+    expect(after.bubbles?.[0]?.target).toEqual(CONN_CHART_TARGET);
+
+    fireEvent.click(screen.getByRole("button", { name: "取り消し" }));
+    await waitFor(() => {
+      expect(bubble.style.left).toBe("199px");
+      expect(bubble.style.top).toBe("71px");
+    });
+    const undone = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(undone.bubbles?.[0]?.dx).toBe(12);
+    expect(undone.bubbles?.[0]?.dy).toBe(-30);
+    expect(screen.queryByText("説明を表示しています")).not.toBeInTheDocument();
   });
 
 });

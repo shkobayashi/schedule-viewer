@@ -915,6 +915,7 @@ export function Timeline({
             canEditDocument={canEditDocument}
             speechBubbleEditingId={speechBubbleEditingId}
             onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
+            onCommitSpeechBubbleMove={onCommitSpeechBubbleMove}
             onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
             rowRetargetCandidates={rowRetargetCandidates}
             onCommitSpeechBubbleText={onCommitSpeechBubbleText}
@@ -1107,6 +1108,7 @@ export function Timeline({
           canEditDocument={canEditDocument}
           speechBubbleEditingId={speechBubbleEditingId}
           onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
+          onCommitSpeechBubbleMove={onCommitSpeechBubbleMove}
           onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
           rowRetargetCandidates={rowRetargetCandidates}
           onCommitSpeechBubbleText={onCommitSpeechBubbleText}
