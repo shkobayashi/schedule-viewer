@@ -304,6 +304,7 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
         target: event.target,
         editingBubbleId: editingId,
       });
+      if (action === "keep") return;
       if (action !== "commit") return;
       if (!isCommitPointerSuppressionTarget(event.target)) return;
       event.preventDefault();
@@ -314,6 +315,7 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
     return () => {
       document.removeEventListener("pointerdown", onPointerDown, true);
       document.removeEventListener("contextmenu", onContextMenu, true);
+      suppressEditContextMenuRef.current = false;
     };
   }, [armCommitPointerFollowUpSuppression, editingBubbleId]);
 

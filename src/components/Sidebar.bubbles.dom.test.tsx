@@ -1294,11 +1294,17 @@ describe("Sidebar speech bubbles", () => {
     ) as HTMLTextAreaElement;
     expect(textarea.value).toBe("寄せ本文");
     expect(getComputedStyle(textarea).textAlign).toBe("center");
-    fireEvent.contextMenu(textarea);
+    const editMenu = new MouseEvent("contextmenu", {
+      bubbles: true,
+      cancelable: true,
+      button: 2,
+    });
+    textarea.dispatchEvent(editMenu);
+    expect(editMenu.defaultPrevented).toBe(false);
     expect(
       screen.queryAllByRole("menuitemcheckbox", { name: "中央" }),
     ).toHaveLength(0);
-    expect(screen.getAllByRole("menuitem", { name: "削除" })).toHaveLength(1);
+    expect(screen.queryAllByRole("menuitem", { name: "削除" })).toHaveLength(0);
     fireEvent.keyDown(document.body, { key: "Escape" });
     fireEvent.blur(textarea);
 
@@ -4727,6 +4733,77 @@ describe("Sidebar bubble select on release", () => {
       );
     });
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+  });
+
+  it("sidebarBubble_editReeditTextareaContextMenuNotPrevented", async () => {
+    const typed = "既存の吹き出し追記";
+    cleanup();
+    localStorage.clear();
+    const bubble = await mountOneTaskBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.doubleClick(body);
+    const textarea = await waitFor(() => {
+      const el = bubble.querySelector(".sidebar-bubble-textarea");
+      if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
+      return el;
+    });
+    fireEvent.change(textarea, { target: { value: typed } });
+    const edge = bubble.querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="right"]',
+    );
+    if (!(edge instanceof HTMLElement)) throw new Error("edge missing");
+    fireEvent.pointerDown(edge, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      buttons: 1,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(edge, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      buttons: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.click(edge, {
+      button: 0,
+      bubbles: true,
+      clientX: 80,
+      clientY: 80,
+    });
+    const shell = await waitFor(() => {
+      const el = document.querySelector(
+        `[data-bubble-id="${PRELOADED_BUBBLE_ID}"].sidebar-bubble`,
+      );
+      if (!(el instanceof HTMLElement)) throw new Error("shell missing");
+      if (el.querySelector(".sidebar-bubble-text")?.textContent !== typed) {
+        throw new Error("text pending");
+      }
+      if (el.querySelectorAll(".sidebar-bubble-textarea").length !== 0) {
+        throw new Error("textarea pending");
+      }
+      return el;
+    });
+    const bodyAfter = shell.querySelector(".sidebar-bubble-body");
+    if (!(bodyAfter instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.doubleClick(bodyAfter);
+    const textarea2 = await waitFor(() => {
+      const el = shell.querySelector(".sidebar-bubble-textarea");
+      if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
+      return el;
+    });
+    const menuEvent = new MouseEvent("contextmenu", {
+      bubbles: true,
+      cancelable: true,
+      button: 2,
+    });
+    textarea2.dispatchEvent(menuEvent);
+    expect(menuEvent.defaultPrevented).toBe(false);
+    expect(shell.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(1);
   });
 
   it("sidebarBubble_editOutsidePressUnchangedTextLeavesUndoDisabled", async () => {
