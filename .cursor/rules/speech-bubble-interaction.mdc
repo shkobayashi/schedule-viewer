@@ -82,7 +82,7 @@ DOM の対応は、吹き出しの部位と同じです。target が文字ノー
 
 聞き取りは `document` のキャプチャです。`pointerdown` の `stopPropagation` は、キャプチャよりあとなので、消しを避けられません。テストは、その部位の要素へ `bubbles: true` で送り、`window` や `document` だけへは送りません。`selectstart` は `cancelable: true` で同じ要素へ送ります。尾のボタン 0 は、今の付け替え開始が `removeAllRanges` を呼ぶので、範囲が空になったことだけでは新しい処理の根拠にしません。尾はボタン 2 の `pointerdown` で範囲が空になることと、`selectstart` の `defaultPrevented` が true であることを根拠にします。
 
-`pointerdown` では `preventDefault` しません。吹き出しの移動、付け替え、幅の変更は、今の処理のままです。`dragstart` は、入力欄の外では `preventDefault` します。入力欄の中では止めません。`copy`、`cut`、`paste` は聞きません。ドロップの処理と、「スケジュールの JSON は、1つだけドロップしてください。」を出す条件は、この PR では変えません。
+`pointerdown` では `preventDefault` しません。吹き出しの移動、付け替え、幅の変更は、今の処理のままです。`dragstart` は、入力欄の外では `preventDefault` します。入力欄の中では止めません。`copy`、`cut`、`paste` は聞きません。ファイルを含まないドロップ（ドラッグした文字、リンク、要素、パスが空の Drop）は無視します。エラーの文は出さず、スケジュールも履歴も変えません。拡張子 .json のファイルがちょうど 1 件のときは、今どおり開きます。2 件以上、フォルダ、.json 以外は、今どおり開かず「スケジュールの JSON は、1つだけドロップしてください。」を 1 件出します。
 
 マウントしたアプリの検索欄（`.search-input`）または編集中の `.sidebar-bubble-textarea` へ、`bubbles: true` かつ `cancelable: true` の `copy` と `paste` を送り、`defaultPrevented` は false、`selectionStart` と `selectionEnd` は送る前と同じ整数であることを確かめます。
 

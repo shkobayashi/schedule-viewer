@@ -1716,8 +1716,14 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `rejects a non-json file` | FILE-08, WIN-04 |
 | 同上 | `rejects json with an extra path` | FILE-08, WIN-04 |
 | 同上 | `rejects a folder path only` | FILE-08, WIN-04 |
+| 同上 | `noFiles when paths are empty or only blank strings` | FILE-08 |
 | `droppedScheduleExternalDispatch.test.ts` | `returns busy before invalid selection` | FILE-08, WIN-04 |
 | 同上 | `returns invalid for a folder path only` | FILE-08, WIN-04 |
+| 同上 | `returns ignore when paths are empty` | FILE-08 |
+| `scheduleWindowDrop.dom.test.tsx` | `scheduleDrop_textHasNoError` | FILE-08 |
+| 同上 | `scheduleDrop_elementHasNoError` | FILE-08 |
+| 同上 | `scheduleDrop_oneJsonStillOpens` | FILE-08 |
+| 同上 | `scheduleDrop_twoFilesStillErrors` | FILE-08 |
 | `droppedScheduleOpenRoute.test.ts` | `focuses the newest window that already has the same path` | WIN-04 |
 | 同上 | `opens in the only pathless window` | WIN-04 |
 | 同上 | `opens a new window when every window already has a path` | WIN-04 |
