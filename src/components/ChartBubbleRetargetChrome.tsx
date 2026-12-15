@@ -41,6 +41,7 @@ import {
   useSpeechBubbleDragEscape,
   type SpeechBubbleDragEscapeCancelSnapshot,
 } from "../hooks/useSpeechBubbleDragEscape";
+import { useSpeechBubbleDragInteractionLock } from "../hooks/useSpeechBubbleDragInteractionLock";
 import { useSpeechBubbleSelectionGesture } from "../hooks/useSpeechBubbleSelectionGesture";
 import type { BubbleAttach, ScheduleId, SpeechBubble } from "../model/types";
 
@@ -232,6 +233,22 @@ export function ChartBubbleRetargetChrome({
     getSnapshot: getDragEscapeSnapshot,
     onCancelDrag: cancelActiveDragEscape,
     clearSelectionPending: selectionGesture.clearPending,
+  });
+
+  const getDragLockSnapshot = useCallback(() => {
+    if (sidebarControlled != null) return null;
+    const snapshot = getDragEscapeSnapshot();
+    if (snapshot == null || snapshot.kind !== "retarget") return null;
+    return {
+      kind: "retarget" as const,
+      bubbleId: snapshot.bubbleId,
+      retargetActive: snapshot.retargetActive,
+    };
+  }, [getDragEscapeSnapshot, sidebarControlled]);
+
+  useSpeechBubbleDragInteractionLock({
+    enabled: canEditDocument && !linkMode && sidebarControlled == null,
+    getSnapshot: getDragLockSnapshot,
   });
 
   const paintList = paints;

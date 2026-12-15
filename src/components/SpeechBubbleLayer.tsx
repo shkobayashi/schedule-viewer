@@ -37,6 +37,10 @@ import {
   useSpeechBubbleDragEscape,
   type SpeechBubbleDragEscapeCancelSnapshot,
 } from "../hooks/useSpeechBubbleDragEscape";
+import {
+  refreshSpeechBubbleDragInteractionLock,
+  useSpeechBubbleDragInteractionLock,
+} from "../hooks/useSpeechBubbleDragInteractionLock";
 import { useSpeechBubbleTextEdit } from "../hooks/useSpeechBubbleTextEdit";
 import {
   BUBBLE_MOVE_THRESHOLD_PX,
@@ -341,6 +345,28 @@ export function SpeechBubbleLayer({
     clearSelectionPending: selectionGesture.clearPending,
   });
 
+  const getDragLockSnapshot = useCallback(() => {
+    const snapshot = getDragEscapeSnapshot();
+    if (snapshot == null) return null;
+    if (snapshot.kind === "move") {
+      return {
+        kind: "move" as const,
+        bubbleId: snapshot.bubbleId,
+        distancePx: snapshot.distancePx,
+      };
+    }
+    return {
+      kind: "width" as const,
+      bubbleId: snapshot.bubbleId,
+      widthDragMoved: snapshot.widthDragMoved,
+    };
+  }, [getDragEscapeSnapshot]);
+
+  useSpeechBubbleDragInteractionLock({
+    enabled: canEditDocument && !linkMode,
+    getSnapshot: getDragLockSnapshot,
+  });
+
   const finishBoxDrag = useCallback(
     (pointerId?: number) => {
       const drag = boxDragRef.current;
@@ -401,6 +427,7 @@ export function SpeechBubbleLayer({
 
   const applyBoxPointer = useCallback(
     (clientX: number, clientY: number, pointerId: number) => {
+      try {
       selectionGesture.applyMoveSelection(clientX, clientY, pointerId);
       const drag = boxDragRef.current;
       if (drag == null || drag.pointerId !== pointerId) return;
@@ -448,6 +475,9 @@ export function SpeechBubbleLayer({
           dx,
           dy: drag.startDy,
         });
+      }
+      } finally {
+        refreshSpeechBubbleDragInteractionLock();
       }
     },
     [host.allowMove, selectionGesture, uiScale],

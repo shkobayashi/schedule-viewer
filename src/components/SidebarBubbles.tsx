@@ -54,6 +54,12 @@ import {
   useSpeechBubbleDragEscape,
   type SpeechBubbleDragEscapeCancelSnapshot,
 } from "../hooks/useSpeechBubbleDragEscape";
+import {
+  isSpeechBubbleDragInteractionLocked,
+  refreshSpeechBubbleDragInteractionLock,
+  speechBubbleDragInteractionLockBubbleId,
+  useSpeechBubbleDragInteractionLock,
+} from "../hooks/useSpeechBubbleDragInteractionLock";
 import { useSpeechBubbleTextEdit } from "../hooks/useSpeechBubbleTextEdit";
 import {
   BUBBLE_MOVE_THRESHOLD_PX,
@@ -434,6 +440,45 @@ export function SidebarBubbles({
     clearSelectionPending: selectionGesture.clearPending,
   });
 
+  const getDragLockSnapshot = useCallback(() => {
+    const snapshot = getDragEscapeSnapshot();
+    if (snapshot == null || snapshot.kind === "press") return null;
+    if (snapshot.kind === "move") {
+      return {
+        kind: "move" as const,
+        bubbleId: snapshot.bubbleId,
+        distancePx: snapshot.distancePx,
+      };
+    }
+    if (snapshot.kind === "width") {
+      return {
+        kind: "width" as const,
+        bubbleId: snapshot.bubbleId,
+        widthDragMoved: snapshot.widthDragMoved,
+      };
+    }
+    return {
+      kind: "retarget" as const,
+      bubbleId: snapshot.bubbleId,
+      retargetActive: snapshot.retargetActive,
+    };
+  }, [getDragEscapeSnapshot]);
+
+  useSpeechBubbleDragInteractionLock({
+    enabled: canEditDocument && !linkMode,
+    getSnapshot: getDragLockSnapshot,
+  });
+
+  const setHoveredBubbleIdUnlessLocked = useCallback((bubbleId: ScheduleId) => {
+    if (
+      isSpeechBubbleDragInteractionLocked() &&
+      bubbleId !== speechBubbleDragInteractionLockBubbleId()
+    ) {
+      return;
+    }
+    setHoveredBubbleId(bubbleId);
+  }, []);
+
   const pointerPositionInOverlay = useCallback(
     (clientX: number, clientY: number) => {
       const overlay = overlayRef.current;
@@ -464,6 +509,7 @@ export function SidebarBubbles({
 
   const applyDragPointerMove = useCallback(
     (clientX: number, clientY: number, pointerId: number) => {
+      try {
       const selectedOnMove = selectionGesture.applyMoveSelection(
         clientX,
         clientY,
@@ -581,6 +627,9 @@ export function SidebarBubbles({
           dy: drag.startDy,
         });
       }
+      } finally {
+        refreshSpeechBubbleDragInteractionLock();
+      }
     },
     [
       collapsedBubbleIds,
@@ -617,6 +666,7 @@ export function SidebarBubbles({
       if (pointerId != null && drag.pointerId !== pointerId) return;
       dragRef.current = null;
       onDraggingChange?.(false);
+      refreshSpeechBubbleDragInteractionLock();
       if (drag.kind === "retarget") {
         setRetargetHighlight(null);
         setRetargetBubbleCandidates([]);
@@ -1131,7 +1181,7 @@ export function SidebarBubbles({
             collapsedMarkerProps={{
               onPointerDown: stopToggleBubbleEvent,
               onDoubleClick: stopToggleBubbleEvent,
-              onPointerEnter: () => setHoveredBubbleId(bubble.id),
+              onPointerEnter: () => setHoveredBubbleIdUnlessLocked(bubble.id),
               onPointerLeave: () => {
                 setHoveredBubbleId((current) =>
                   current === bubble.id ? null : current,
@@ -1157,7 +1207,7 @@ export function SidebarBubbles({
                 event.stopPropagation();
                 startEdit(bubble);
               },
-              onPointerEnter: () => setHoveredBubbleId(bubble.id),
+              onPointerEnter: () => setHoveredBubbleIdUnlessLocked(bubble.id),
               onPointerLeave: () => {
                 setHoveredBubbleId((current) =>
                   current === bubble.id ? null : current,

@@ -7,6 +7,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type MutableRefObject,
 } from "react";
+import { isSpeechBubbleDragInteractionLocked } from "./useSpeechBubbleDragInteractionLock";
 import type { ScheduleId, SpeechBubble } from "../model/types";
 
 export type UseSpeechBubbleTextEditOptions = {
@@ -88,6 +89,7 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
         return;
       }
       if (document.querySelector('[role="dialog"]') != null) return;
+      if (isSpeechBubbleDragInteractionLocked()) return;
       const bubbleId = hoveredBubbleId ?? selectedBubbleId;
       if (bubbleId == null) return;
       const bubble = findBubbleForEdit(bubbleId);

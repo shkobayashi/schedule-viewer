@@ -4581,4 +4581,57 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     ).toHaveLength(0);
   }, 15000);
 
+  function unselectedSidebarTaskRow(): HTMLElement {
+    for (const row of document.querySelectorAll(".sidebar-row.task")) {
+      if (!(row instanceof HTMLElement)) continue;
+      if (!row.classList.contains("selected")) return row;
+    }
+    throw new Error("unselected sidebar task row missing");
+  }
+
+  it("chartPredecessorBubble_dragBlocksRowHoverAndPress", async () => {
+    const bubble = await mountChartPredecessorBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.pointerDown(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(body, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(bubble.style.left).toBe("212px");
+      expect(bubble.style.top).toBe("64px");
+    });
+    const row = unselectedSidebarTaskRow();
+    fireEvent.pointerEnter(row, { bubbles: true });
+    fireEvent.pointerDown(row, {
+      clientX: 20,
+      clientY: 40,
+      button: 0,
+      bubbles: true,
+    });
+    fireEvent.click(row, {
+      clientX: 20,
+      clientY: 40,
+      button: 0,
+      bubbles: true,
+    });
+    expect(row.classList.contains("selected")).toBe(false);
+    expect(row.classList.contains("hovered")).toBe(false);
+    expect(bubble.style.left).toBe("212px");
+    expect(bubble.style.top).toBe("64px");
+    expect(
+      screen.queryAllByText("スケジュールの JSON は、1つだけドロップしてください。"),
+    ).toHaveLength(0);
+  }, 15000);
+
 });

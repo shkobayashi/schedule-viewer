@@ -2832,6 +2832,100 @@ describe("ChartBarBubbles chrome", () => {
     ).toHaveLength(0);
   }, 15000);
 
+  function unselectedSidebarTaskRow(): HTMLElement {
+    for (const row of document.querySelectorAll(".sidebar-row.task")) {
+      if (!(row instanceof HTMLElement)) continue;
+      if (!row.classList.contains("selected")) return row;
+    }
+    throw new Error("unselected sidebar task row missing");
+  }
+
+  function chartBarBubbleByText(text: string): HTMLElement {
+    for (const node of appChartBarBubbleElements()) {
+      if (node.textContent?.includes(text)) return node as HTMLElement;
+    }
+    throw new Error(`chart bar bubble missing: ${text}`);
+  }
+
+  it("chartBarBubble_dragBlocksOtherBubbleHoverAndPress", async () => {
+    const path = "/tmp/chart-bar-bubbles/drag-blocks-other.json";
+    await mountApp({ path, contents: scheduleJsonBarBubbleChain() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartBarBubblesVisible();
+    await waitFor(() => expect(appChartBarBubbleElements()).toHaveLength(2));
+    const child = chartBarBubbleByText("子チャート");
+    if (child.style.left !== "438px" || child.style.top !== "40px") {
+      throw new Error(
+        `unexpected child position left=${child.style.left} top=${child.style.top}`,
+      );
+    }
+    const parent = chartBarBubbleByText("バー吹き出し");
+    const parentBody = parent.querySelector(".sidebar-bubble-body");
+    if (!(parentBody instanceof HTMLElement)) throw new Error("parent body missing");
+    fireEvent.pointerDown(parentBody, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(window, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(parent.style.left).toBe("374px");
+    });
+    const childLeftDuringParentDrag = child.style.left;
+    const childTopDuringParentDrag = child.style.top;
+    const childBody = child.querySelector(".sidebar-bubble-body");
+    if (!(childBody instanceof HTMLElement)) throw new Error("child body missing");
+    fireEvent.pointerEnter(childBody);
+    fireEvent.keyDown(childBody, { key: "Enter", bubbles: true });
+    expect(document.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
+    fireEvent.pointerDown(childBody, {
+      clientX: 100,
+      clientY: 70,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(childBody, {
+      clientX: 100,
+      clientY: 70,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(child.classList.contains("selected")).toBe(false);
+    expect(child.style.left).toBe(childLeftDuringParentDrag);
+    expect(child.style.top).toBe(childTopDuringParentDrag);
+    const row = unselectedSidebarTaskRow();
+    fireEvent.pointerDown(row, {
+      clientX: 20,
+      clientY: 40,
+      button: 0,
+      bubbles: true,
+    });
+    fireEvent.click(row, {
+      clientX: 20,
+      clientY: 40,
+      button: 0,
+      bubbles: true,
+    });
+    expect(row.classList.contains("selected")).toBe(false);
+    expect(row.classList.contains("hovered")).toBe(false);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    expect(
+      screen.queryAllByText("スケジュールの JSON は、1つだけドロップしてください。"),
+    ).toHaveLength(0);
+  }, 15000);
+
   it("chartBarBubble_edgeHitIs12pxAtScale2", async () => {
     await mountChartBarBubbleUnselectedAtScale2();
     const right = chartBarBubbleInOverlay().querySelector(

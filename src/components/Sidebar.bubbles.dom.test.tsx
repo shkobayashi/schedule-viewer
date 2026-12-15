@@ -4898,6 +4898,206 @@ describe("Sidebar bubble retarget handle", () => {
     );
   }, 15000);
 
+  function unselectedSidebarTaskRow(): HTMLElement {
+    for (const row of document.querySelectorAll(".sidebar-row.task")) {
+      if (!(row instanceof HTMLElement)) continue;
+      if (!row.classList.contains("selected")) return row;
+    }
+    throw new Error("unselected sidebar task row missing");
+  }
+
+  it("sidebarBubble_dragBlocksOtherBubbleHoverAndPress", async () => {
+    const path = "/tmp/sidebar-bubbles/drag-blocks-other.json";
+    await mountApp(
+      { path, contents: smokeScheduleJsonWithBubbleChain() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady();
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    const parent = await waitFor(() => bubbleByText("親吹き出し"));
+    const child = await waitFor(() => bubbleByText("子吹き出し"));
+    expect(child.style.left).toBe("92px");
+    expect(child.style.top).toBe("60px");
+    const parentBody = parent.querySelector(".sidebar-bubble-body");
+    if (!(parentBody instanceof HTMLElement)) throw new Error("parent body missing");
+    fireEvent.pointerDown(parentBody, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(parentBody, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      buttons: 1,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(parent.classList.contains("selected")).toBe(true);
+    });
+    const childLeftDuringParentDrag = child.style.left;
+    const childTopDuringParentDrag = child.style.top;
+    const childBody = child.querySelector(".sidebar-bubble-body");
+    if (!(childBody instanceof HTMLElement)) throw new Error("child body missing");
+    fireEvent.pointerEnter(childBody);
+    fireEvent.keyDown(childBody, { key: "Enter", bubbles: true });
+    expect(document.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
+    fireEvent.pointerDown(childBody, {
+      clientX: 100,
+      clientY: 70,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(childBody, {
+      clientX: 100,
+      clientY: 70,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(child.classList.contains("selected")).toBe(false);
+    expect(child.style.left).toBe(childLeftDuringParentDrag);
+    expect(child.style.top).toBe(childTopDuringParentDrag);
+    const row = unselectedSidebarTaskRow();
+    fireEvent.pointerDown(row, {
+      clientX: 20,
+      clientY: 40,
+      button: 0,
+      bubbles: true,
+    });
+    fireEvent.click(row, {
+      clientX: 20,
+      clientY: 40,
+      button: 0,
+      bubbles: true,
+    });
+    expect(row.classList.contains("selected")).toBe(false);
+    expect(row.classList.contains("hovered")).toBe(false);
+    fireEvent.pointerUp(parentBody, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    expect(child.style.left).toBe(childLeftDuringParentDrag);
+    expect(child.style.top).toBe(childTopDuringParentDrag);
+    expect(child.classList.contains("selected")).toBe(false);
+    expect(
+      screen.queryAllByText("スケジュールの JSON は、1つだけドロップしてください。"),
+    ).toHaveLength(0);
+  }, 15000);
+
+  it("sidebarBubble_retargetCandidateActivatesWhileOtherBubbleDoesNot", async () => {
+    const path = "/tmp/sidebar-bubbles/retarget-blocks-other.json";
+    await mountApp(
+      { path, contents: smokeScheduleJsonWithBubbleChain() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady();
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    const parent = await waitFor(() => bubbleByText("親吹き出し"));
+    const child = await waitFor(() => bubbleByText("子吹き出し"));
+    const parentBody = parent.querySelector(".sidebar-bubble-body");
+    if (!(parentBody instanceof HTMLElement)) throw new Error("parent body missing");
+    fireEvent.pointerDown(parentBody, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(parentBody, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    const handle = await waitFor(() => {
+      const el = document.querySelector(".sidebar-bubble-retarget-handle");
+      if (!(el instanceof HTMLElement)) throw new Error("handle missing");
+      return el;
+    });
+    fireEvent.pointerDown(handle, {
+      clientX: 40,
+      clientY: 40,
+      button: 0,
+      pointerId: 3,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(window, {
+      clientX: 50,
+      clientY: 40,
+      button: 0,
+      pointerId: 3,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(
+        document.querySelectorAll(".sidebar-bubble-retarget-candidate").length,
+      ).toBeGreaterThan(0);
+    });
+    await waitFor(() => {
+      expect(
+        document.querySelector(
+          ".sidebar-bubble-retarget-candidate[data-retarget-row-id]",
+        ),
+      ).not.toBeNull();
+    });
+    const rowCandidate = document.querySelector(
+      `.sidebar-bubble-retarget-candidate[data-retarget-row-id="${TASK_DESIGN}"]`,
+    );
+    if (!(rowCandidate instanceof HTMLElement)) {
+      throw new Error("row retarget candidate missing");
+    }
+    const target = retargetCandidateClientCenter(TASK_DESIGN);
+    fireEvent.pointerMove(window, {
+      clientX: Math.round(target.x),
+      clientY: Math.round(target.y),
+      button: 0,
+      pointerId: 3,
+      buttons: 1,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(rowCandidate.className).toContain("active");
+    });
+    expect(
+      document.querySelectorAll(".sidebar-bubble-retarget-candidate.active").length,
+    ).toBeGreaterThan(0);
+    const childBody = child.querySelector(".sidebar-bubble-body");
+    if (!(childBody instanceof HTMLElement)) throw new Error("child body missing");
+    fireEvent.pointerDown(childBody, {
+      clientX: 100,
+      clientY: 70,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(childBody, {
+      clientX: 100,
+      clientY: 70,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(child.classList.contains("selected")).toBe(false);
+    const childLeftAfterRetarget = child.style.left;
+    const childTopAfterRetarget = child.style.top;
+    expect(childLeftAfterRetarget).toBe("92px");
+    expect(childTopAfterRetarget).toBe("60px");
+    expect(
+      screen.queryAllByText("スケジュールの JSON は、1つだけドロップしてください。"),
+    ).toHaveLength(0);
+  }, 15000);
+
   it("sidebarRowRetarget_showsFourBarCandidates", async () => {
     const path = "/tmp/sidebar-bubbles/row-bar-candidates.json";
     await mountApp({ path, contents: scheduleJsonOneTaskWithRowBubble() }, invoke);

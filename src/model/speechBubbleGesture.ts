@@ -374,6 +374,64 @@ export function speechBubbleDragIsActive(input: {
   return input.retargetActive;
 }
 
+export type SpeechBubbleDragLockSnapshot =
+  | {
+      kind: "move";
+      bubbleId: ScheduleId;
+      distancePx: number;
+    }
+  | {
+      kind: "width";
+      bubbleId: ScheduleId;
+      widthDragMoved: boolean;
+    }
+  | {
+      kind: "retarget";
+      bubbleId: ScheduleId;
+      retargetActive: boolean;
+    }
+  | null;
+
+/** Esc と同じ間のドラッグロック。描画側の getSnapshot から呼ぶ。 */
+export function speechBubbleDragLockFromSnapshot(
+  snapshot: SpeechBubbleDragLockSnapshot,
+): { active: boolean; draggingBubbleId: ScheduleId | null } {
+  if (snapshot == null) {
+    return { active: false, draggingBubbleId: null };
+  }
+  const gesture =
+    snapshot.kind === "move"
+      ? "move"
+      : snapshot.kind === "width"
+        ? "width"
+        : "retarget";
+  const active = speechBubbleDragIsActive({
+    gesture,
+    distancePx: snapshot.kind === "move" ? snapshot.distancePx : 0,
+    widthDragMoved: snapshot.kind === "width" ? snapshot.widthDragMoved : false,
+    retargetActive:
+      snapshot.kind === "retarget" ? snapshot.retargetActive : false,
+  });
+  if (!active) {
+    return { active: false, draggingBubbleId: null };
+  }
+  return { active: true, draggingBubbleId: snapshot.bubbleId };
+}
+
+/** ドラッグロック中にポインタを通す target か（ドラッグ中の吹き出しと付け替え候補）。 */
+export function speechBubbleDragLockAllowsPointerTarget(
+  target: EventTarget | null,
+  draggingBubbleId: ScheduleId,
+): boolean {
+  const element = resolveTargetElement(target);
+  if (element == null) return false;
+  if (element.closest(".sidebar-bubble-retarget-candidate") != null) {
+    return true;
+  }
+  const bubbleId = bubbleIdFromElement(element);
+  return bubbleId === draggingBubbleId;
+}
+
 /** 外を押したときに吹き出し選択を外してよい target か。 */
 export function clearsSpeechBubbleSelectionOnOutsidePointerDown(
   target: EventTarget | null,
