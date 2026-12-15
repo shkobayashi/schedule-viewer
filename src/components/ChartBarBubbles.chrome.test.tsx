@@ -2881,8 +2881,8 @@ describe("ChartBarBubbles chrome", () => {
     await waitFor(() => {
       expect(parent.style.left).toBe("374px");
     });
-    const childLeftDuringParentDrag = child.style.left;
-    const childTopDuringParentDrag = child.style.top;
+    expect(child.style.left).toBe("448px");
+    expect(child.style.top).toBe("40px");
     const childBody = child.querySelector(".sidebar-bubble-body");
     if (!(childBody instanceof HTMLElement)) throw new Error("child body missing");
     fireEvent.pointerEnter(childBody);
@@ -2903,8 +2903,8 @@ describe("ChartBarBubbles chrome", () => {
       bubbles: true,
     });
     expect(child.classList.contains("selected")).toBe(false);
-    expect(child.style.left).toBe(childLeftDuringParentDrag);
-    expect(child.style.top).toBe(childTopDuringParentDrag);
+    expect(child.style.left).toBe("448px");
+    expect(child.style.top).toBe("40px");
     const row = unselectedSidebarTaskRow();
     fireEvent.pointerDown(row, {
       clientX: 20,

@@ -4939,8 +4939,8 @@ describe("Sidebar bubble retarget handle", () => {
     await waitFor(() => {
       expect(parent.classList.contains("selected")).toBe(true);
     });
-    const childLeftDuringParentDrag = child.style.left;
-    const childTopDuringParentDrag = child.style.top;
+    expect(child.style.left).toBe("102px");
+    expect(child.style.top).toBe("60px");
     const childBody = child.querySelector(".sidebar-bubble-body");
     if (!(childBody instanceof HTMLElement)) throw new Error("child body missing");
     fireEvent.pointerEnter(childBody);
@@ -4961,8 +4961,8 @@ describe("Sidebar bubble retarget handle", () => {
       bubbles: true,
     });
     expect(child.classList.contains("selected")).toBe(false);
-    expect(child.style.left).toBe(childLeftDuringParentDrag);
-    expect(child.style.top).toBe(childTopDuringParentDrag);
+    expect(child.style.left).toBe("102px");
+    expect(child.style.top).toBe("60px");
     const row = unselectedSidebarTaskRow();
     fireEvent.pointerDown(row, {
       clientX: 20,
@@ -4985,8 +4985,8 @@ describe("Sidebar bubble retarget handle", () => {
       pointerId: 1,
       bubbles: true,
     });
-    expect(child.style.left).toBe(childLeftDuringParentDrag);
-    expect(child.style.top).toBe(childTopDuringParentDrag);
+    expect(child.style.left).toBe("102px");
+    expect(child.style.top).toBe("60px");
     expect(child.classList.contains("selected")).toBe(false);
     expect(
       screen.queryAllByText("スケジュールの JSON は、1つだけドロップしてください。"),
