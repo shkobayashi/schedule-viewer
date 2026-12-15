@@ -35,18 +35,13 @@ const syncLock = () => {
   recomputeLockState();
 };
 
-const blockIfLocked = (event: Event) => {
-  if (!lockActive || draggingBubbleId == null) return;
-  if (
-    speechBubbleDragLockAllowsPointerTarget(event.target, draggingBubbleId)
-  ) {
-    return;
-  }
-  event.preventDefault();
-  event.stopImmediatePropagation();
+/** ドラッグ確定（window の pointerup）のあと、描画側が ref を片付けてから再計算する。 */
+const syncLockAfterPointerEnd = () => {
+  recomputeLockState();
+  queueMicrotask(recomputeLockState);
 };
 
-const blockKeydownIfLocked = (event: KeyboardEvent) => {
+const blockIfLocked = (event: Event) => {
   if (!lockActive || draggingBubbleId == null) return;
   if (
     speechBubbleDragLockAllowsPointerTarget(event.target, draggingBubbleId)
@@ -61,20 +56,20 @@ function attachGlobalListeners(): void {
   if (globalListenersAttached) return;
   globalListenersAttached = true;
   window.addEventListener("pointermove", syncLock);
+  window.addEventListener("pointerup", syncLockAfterPointerEnd);
+  window.addEventListener("pointercancel", syncLockAfterPointerEnd);
   window.addEventListener("pointerdown", blockIfLocked, true);
-  window.addEventListener("pointerup", blockIfLocked, true);
   window.addEventListener("click", blockIfLocked, true);
-  window.addEventListener("keydown", blockKeydownIfLocked, true);
 }
 
 function detachGlobalListeners(): void {
   if (!globalListenersAttached) return;
   globalListenersAttached = false;
   window.removeEventListener("pointermove", syncLock);
+  window.removeEventListener("pointerup", syncLockAfterPointerEnd);
+  window.removeEventListener("pointercancel", syncLockAfterPointerEnd);
   window.removeEventListener("pointerdown", blockIfLocked, true);
-  window.removeEventListener("pointerup", blockIfLocked, true);
   window.removeEventListener("click", blockIfLocked, true);
-  window.removeEventListener("keydown", blockKeydownIfLocked, true);
 }
 
 export function isSpeechBubbleDragInteractionLocked(): boolean {
