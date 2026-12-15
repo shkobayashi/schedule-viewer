@@ -57,10 +57,17 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
   const selectBubbleRef = useRef(selectBubble);
   const suppressEditContextMenuRef = useRef(false);
 
-  const isDiffStripHandleCommitTarget = (target: EventTarget | null): boolean => {
+  const isCommitPointerSuppressionTarget = (target: EventTarget | null): boolean => {
     if (!(target instanceof Node)) return false;
     const element = target instanceof Element ? target : target.parentElement;
-    return element?.closest(".diff-strip-handle") != null;
+    if (element == null) return false;
+    if (element.closest(".sidebar-bubble") != null) return true;
+    if (element.closest(".konvajs-content") != null) return true;
+    if (element.closest("canvas") != null) return true;
+    if (element.closest("[data-konva-hit]") != null) return true;
+    if (element.closest(".sidebar-row") != null) return true;
+    if (element.closest('[role="menu"], [role="menuitem"]') != null) return true;
+    return false;
   };
 
   const armCommitPointerFollowUpSuppression = useCallback((commitTarget: EventTarget | null) => {
@@ -257,9 +264,9 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
         editingBubbleId: editingId,
       });
       if (action !== "commit") return;
-      const diffStripHandlePress = isDiffStripHandleCommitTarget(event.target);
+      const suppressFollowUp = isCommitPointerSuppressionTarget(event.target);
       event.stopImmediatePropagation();
-      if (!diffStripHandlePress) {
+      if (suppressFollowUp) {
         event.preventDefault();
         suppressEditContextMenuRef.current = true;
         armCommitPointerFollowUpSuppression(event.target);
@@ -281,6 +288,7 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
         editingBubbleId: editingId,
       });
       if (action !== "commit") return;
+      if (!isCommitPointerSuppressionTarget(event.target)) return;
       event.preventDefault();
       event.stopImmediatePropagation();
     };

@@ -3982,6 +3982,142 @@ describe("Sidebar bubble select on release", () => {
     }
   });
 
+  function readDesignTaskAnchorX(): number {
+    const timelineBody = document.querySelector(".timeline-body");
+    if (!(timelineBody instanceof HTMLElement)) {
+      throw new Error("timeline-body missing");
+    }
+    const raw = timelineBody.getAttribute("data-timeline-task-anchors");
+    if (raw == null) {
+      throw new Error("data-timeline-task-anchors missing");
+    }
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) {
+      throw new Error("data-timeline-task-anchors is not an array");
+    }
+    const anchor = (parsed as { id: string; x: number }[]).find(
+      (entry) => entry.id === TASK_DESIGN,
+    );
+    if (anchor == null) {
+      throw new Error("design anchor missing");
+    }
+    return anchor.x;
+  }
+
+  it("sidebarBubble_editUndoPointerDownClickUndoesOneStep", async () => {
+    const typed = "既存の吹き出し追記";
+    let observedCommitPointerDown: PointerEvent | undefined;
+    const onObservedPointerDown = (event: Event) => {
+      observedCommitPointerDown = event as PointerEvent;
+    };
+    document.addEventListener("pointerdown", onObservedPointerDown, true);
+    const bubble = await mountOneTaskBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.doubleClick(body);
+    const textarea = await waitFor(() => {
+      const el = bubble.querySelector(".sidebar-bubble-textarea");
+      if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
+      return el;
+    });
+    fireEvent.change(textarea, { target: { value: typed } });
+    const undo = screen.getByRole("button", { name: "取り消し" });
+    fireEvent.pointerDown(undo, {
+      button: 0,
+      bubbles: true,
+      cancelable: true,
+      pointerId: 1,
+    });
+    if (observedCommitPointerDown == null) {
+      throw new Error("pointerdown listener missing");
+    }
+    expect(observedCommitPointerDown.defaultPrevented).toBe(false);
+    document.removeEventListener("pointerdown", onObservedPointerDown, true);
+    fireEvent.click(undo);
+    const shell = await waitFor(() => {
+      const el = document.querySelector(
+        `[data-bubble-id="${PRELOADED_BUBBLE_ID}"].sidebar-bubble`,
+      );
+      if (!(el instanceof HTMLElement)) throw new Error("shell missing");
+      if (el.querySelector(".sidebar-bubble-text")?.textContent !== "既存の吹き出し") {
+        throw new Error("text pending");
+      }
+      return el;
+    });
+    expect(shell.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
+    expect(shell.querySelector(".sidebar-bubble-text")?.textContent).toBe("既存の吹き出し");
+    expect(shell.classList.contains("selected")).toBe(true);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "取り消し" }));
+    await waitFor(() => {
+      const restored = document.querySelector(
+        `[data-bubble-id="${PRELOADED_BUBBLE_ID}"].sidebar-bubble`,
+      );
+      expect(restored?.querySelector(".sidebar-bubble-text")?.textContent).toBe(
+        "既存の吹き出し",
+      );
+    });
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+  });
+
+  it("sidebarBubble_editTodayPointerDownClickScrollsAndCommits", async () => {
+    const typed = "既存の吹き出し追記";
+    vi.setSystemTime(new Date(2026, 3, 15, 12, 0, 0));
+    const designAnchorXAtScroll800 = -352;
+    const designAnchorXAfterTodayFromScroll800 = -268;
+    let observedCommitPointerDown: PointerEvent | undefined;
+    const onObservedPointerDown = (event: Event) => {
+      observedCommitPointerDown = event as PointerEvent;
+    };
+    document.addEventListener("pointerdown", onObservedPointerDown, true);
+    const bubble = await mountOneTaskBubbleUnselected();
+    await runMcpTool(MCP_TOOL_SET_VIEW, { scrollX: 800, scrollY: 0 });
+    await waitFor(() => {
+      expect(readDesignTaskAnchorX()).toBe(designAnchorXAtScroll800);
+    });
+    expect(designAnchorXAtScroll800).not.toBe(designAnchorXAfterTodayFromScroll800);
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.doubleClick(body);
+    const textarea = await waitFor(() => {
+      const el = bubble.querySelector(".sidebar-bubble-textarea");
+      if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
+      return el;
+    });
+    fireEvent.change(textarea, { target: { value: typed } });
+    expect(readDesignTaskAnchorX()).toBe(designAnchorXAtScroll800);
+    expect(designAnchorXAtScroll800).not.toBe(designAnchorXAfterTodayFromScroll800);
+    const today = screen.getByRole("button", { name: "今日" });
+    fireEvent.pointerDown(today, {
+      button: 0,
+      bubbles: true,
+      cancelable: true,
+      pointerId: 1,
+    });
+    if (observedCommitPointerDown == null) {
+      throw new Error("pointerdown listener missing");
+    }
+    expect(observedCommitPointerDown.defaultPrevented).toBe(false);
+    document.removeEventListener("pointerdown", onObservedPointerDown, true);
+    fireEvent.click(today);
+    const shell = await waitFor(() => {
+      const el = document.querySelector(
+        `[data-bubble-id="${PRELOADED_BUBBLE_ID}"].sidebar-bubble`,
+      );
+      if (!(el instanceof HTMLElement)) throw new Error("shell missing");
+      if (el.querySelector(".sidebar-bubble-text")?.textContent !== typed) {
+        throw new Error("text pending");
+      }
+      return el;
+    });
+    expect(shell.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
+    expect(shell.querySelector(".sidebar-bubble-text")?.textContent).toBe(typed);
+    expect(shell.classList.contains("selected")).toBe(true);
+    await waitFor(() => {
+      expect(readDesignTaskAnchorX()).toBe(designAnchorXAfterTodayFromScroll800);
+    });
+  });
+
   it("sidebarBubble_editDiffStripHandleClickOpensDiffAndCommits", async () => {
     const path = "/tmp/sidebar-bubbles/edit-diff-strip-handle.json";
     const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
