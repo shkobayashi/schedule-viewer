@@ -38,6 +38,7 @@ export function HierarchyNameDialog({
           ref={inputRef}
           id="hierarchyName"
           type="text"
+          style={{ userSelect: "text" }}
           value={name}
           onChange={(event) => {
             setName(event.target.value);

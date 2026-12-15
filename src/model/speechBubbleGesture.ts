@@ -137,6 +137,7 @@ export function speechBubbleEdgeHitInlineStyle(
         bottom: 0,
         left: offsetPx,
         cursor,
+        userSelect: "none",
       };
     case "right":
       return {
@@ -145,6 +146,7 @@ export function speechBubbleEdgeHitInlineStyle(
         bottom: 0,
         right: offsetPx,
         cursor,
+        userSelect: "none",
       };
     case "top":
       return {
@@ -153,6 +155,7 @@ export function speechBubbleEdgeHitInlineStyle(
         right: 0,
         top: offsetPx,
         cursor,
+        userSelect: "none",
       };
     case "bottom":
       return {
@@ -161,6 +164,7 @@ export function speechBubbleEdgeHitInlineStyle(
         right: 0,
         bottom: offsetPx,
         cursor,
+        userSelect: "none",
       };
     default: {
       const _exhaustive: never = edge;
@@ -186,6 +190,7 @@ export function speechBubbleCornerHitInlineStyle(
     width: sidePx,
     height: sidePx,
     cursor: "ew-resize",
+    userSelect: "none",
   };
   if (corner.includes("top")) style.top = offsetPx;
   if (corner.includes("bottom")) style.bottom = offsetPx;

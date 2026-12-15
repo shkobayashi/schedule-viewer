@@ -457,6 +457,7 @@ export function Toolbar({
           placeholder={searchPlaceholder}
           aria-label={searchAria}
           className="search-input"
+          style={{ userSelect: "text" }}
           value={searchValue}
           onChange={(e) =>
             onFiltersChange(

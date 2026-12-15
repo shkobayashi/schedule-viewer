@@ -32,6 +32,7 @@ body {
   min-height: 0;
   overflow: hidden;
   background: var(--bg);
+  user-select: none;
 }
 
 .app-workspace {
@@ -1778,8 +1779,26 @@ body {
   font-size: calc(12px * var(--s));
   color: var(--text-secondary);
   margin: calc(12px * var(--s)) 0 0;
+  user-select: none;
+}
+
+textarea,
+input:not([type]),
+input[type="text"],
+input[type="search"],
+input[type="url"],
+input[type="tel"],
+input[type="password"],
+input[type="email"],
+input[type="number"],
+input[type="date"],
+input[type="datetime-local"],
+input[type="time"],
+input[type="month"],
+input[type="week"],
+[contenteditable="true"],
+[contenteditable=""] {
   user-select: text;
-  cursor: text;
 }
 
 .sidebar-row .assignee.unknown-member {
