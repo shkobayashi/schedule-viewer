@@ -27,7 +27,9 @@ import {
   speechBubbleChromeStyle,
   speechBubbleTextTypography,
 } from "../model/bubbles";
+import { useSpeechBubblePointer } from "../hooks/useSpeechBubblePointer";
 import { useSpeechBubbleTextEdit } from "../hooks/useSpeechBubbleTextEdit";
+import { BUBBLE_MOVE_THRESHOLD_PX } from "../model/speechBubbleGesture";
 import type { BubbleBorderWidth } from "../model/viewPreferences";
 import {
   speechBubbleBorderPx,
@@ -35,7 +37,6 @@ import {
 } from "../model/speechBubbleBorderWidth";
 import type { BubbleAttach, ScheduleId, SpeechBubble } from "../model/types";
 
-const BUBBLE_MOVE_THRESHOLD_PX = 3;
 
 type MoveDrag = {
   bubbleId: ScheduleId;
@@ -209,6 +210,14 @@ export function SpeechBubbleLayer({
     },
     [onSelectedBubbleIdChange],
   );
+
+  const clearBubbleSelection = useCallback(() => {
+    onSelectedBubbleIdChange(null);
+  }, [onSelectedBubbleIdChange]);
+  useSpeechBubblePointer({
+    selectedBubbleId,
+    clearSelection: clearBubbleSelection,
+  });
 
   const finishMoveDrag = useCallback(
     (pointerId?: number) => {
