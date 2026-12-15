@@ -3234,6 +3234,67 @@ describe("ChartBarBubbles chrome", () => {
     }
   });
 
+  it("chartBarBubble_editHidesHandleAndDoesNotMoveFocus", async () => {
+    cleanup();
+    localStorage.clear();
+    const bubble = await mountChartBarBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.doubleClick(body);
+    const textarea = await waitFor(() => {
+      const el = bubble.querySelector(".sidebar-bubble-textarea");
+      if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
+      return el;
+    });
+    fireEvent.change(textarea, { target: { value: CHART_BAR_EDIT_TYPED } });
+    expect(document.querySelectorAll(".sidebar-bubble-retarget-handle")).toHaveLength(0);
+    expect(document.querySelectorAll(".sidebar-bubble-retarget-candidate")).toHaveLength(0);
+    expect(
+      document.querySelector(`.sidebar-bubble-tail-hit[data-bubble-id="${BUBBLE}"]`),
+    ).not.toBeNull();
+    const today = screen.getByRole("button", { name: "今日" });
+    fireEvent.pointerDown(today, {
+      clientX: 8,
+      clientY: 8,
+      button: 0,
+      buttons: 1,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(today, {
+      clientX: 8,
+      clientY: 8,
+      button: 0,
+      buttons: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.click(today, { button: 0, bubbles: true, clientX: 8, clientY: 8 });
+    const shell = await waitFor(() => {
+      const el = document.querySelector(
+        `.sidebar-bubble[data-bubble-id="${BUBBLE}"]`,
+      );
+      if (!(el instanceof HTMLElement)) throw new Error("shell missing");
+      if (el.querySelector(".sidebar-bubble-text")?.textContent !== CHART_BAR_EDIT_TYPED) {
+        throw new Error("text pending");
+      }
+      return el;
+    });
+    expect(shell.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
+    expect(shell.classList.contains("selected")).toBe(true);
+    expect(document.querySelectorAll('[role="menu"]')).toHaveLength(0);
+    expect(shell.style.left).toBe("364px");
+    expect(shell.style.top).toBe("50px");
+    expect(shell.style.width).toBe("140px");
+    const active = document.activeElement;
+    expect(active?.classList.contains("search-input")).toBe(false);
+    if (active instanceof Element) {
+      expect(active.closest(".sidebar-row")).toBeNull();
+      expect(active.closest(".sidebar-bubble")).toBeNull();
+    }
+    await assertChartBarEditUndoRestoresOriginal();
+  });
+
   it("chartBarBubble_editOtherBubblePressCommitsAndKeepsSelection", async () => {
     for (const button of [0, 2] as const) {
       cleanup();
