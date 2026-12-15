@@ -19,10 +19,17 @@ import {
   dismissFirstRunIfPresent,
   expandSidebarUntilTask,
   installMatchMedia,
+  flushMicrotasks,
   mountApp,
   pressKey,
   waitForAppReady,
 } from "../test/appDomMount";
+import {
+  clearTimelineTaskBarHoverPointCache,
+  fireTimelineBodyMouseMoveOverTaskRow,
+  prepareTimelineTaskBarHoverPoint,
+  timelineSetViewScrollXForTaskBar,
+} from "../test/timelineBodyPointerDom";
 import { expectExpandedBubbleBorderWidths } from "../test/expectExpandedBubbleBorderWidths";
 import { createAppDomInvoke } from "../test/appDomInvoke";
 import {
@@ -1769,6 +1776,21 @@ describe("Sidebar bubble select on release", () => {
     const path = "/tmp/sidebar-bubbles/select-on-release.json";
     await mountApp(
       { path, contents: smokeScheduleJsonWithExistingBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady();
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
+    expect(bubble.classList.contains("selected")).toBe(false);
+    await expectSelectedBubbleIds([]);
+    return bubble;
+  }
+
+  async function mountOneTaskBubbleUnselected() {
+    const path = "/tmp/sidebar-bubbles/escape-one-task.json";
+    await mountApp(
+      { path, contents: scheduleJsonWithRowBubble("既存の吹き出し") },
       invoke,
     );
     await waitForMcpScreenBridgeReady();
@@ -3790,6 +3812,550 @@ describe("Sidebar bubble select on release", () => {
     });
     expect(window.getSelection()?.toString()).toBe("");
   });
+
+  it("sidebarBubble_escapeDuringMoveRestoresDxDyAndSelection", async () => {
+    const bubble = await mountOneTaskBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    expect(bubble.style.left).toBe("12px");
+    expect(bubble.style.top).toBe("40px");
+    expect(bubble.style.width).toBe("160px");
+    expect(bubble.classList.contains("selected")).toBe(false);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    expect(
+      screen.queryAllByText("スケジュールの JSON は、1つだけドロップしてください。"),
+    ).toHaveLength(0);
+
+    fireEvent.pointerDown(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    expect(bubble.classList.contains("selected")).toBe(false);
+    fireEvent.pointerMove(body, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(bubble.style.left).toBe("22px");
+      expect(bubble.style.top).toBe("40px");
+    });
+    expect(bubble.classList.contains("selected")).toBe(true);
+
+    let seen = 0;
+    const later = () => {
+      seen += 1;
+    };
+    window.addEventListener("keydown", later, true);
+    const escape = new KeyboardEvent("keydown", {
+      key: "Escape",
+      bubbles: true,
+      cancelable: true,
+    });
+    body.dispatchEvent(escape);
+    window.removeEventListener("keydown", later, true);
+    expect(escape.defaultPrevented).toBe(true);
+    expect(seen).toBe(0);
+
+    expect(bubble.style.left).toBe("12px");
+    expect(bubble.style.top).toBe("40px");
+    expect(bubble.style.width).toBe("160px");
+    expect(bubble.classList.contains("selected")).toBe(false);
+
+    fireEvent.pointerUp(body, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("12px");
+    expect(bubble.style.top).toBe("40px");
+    expect(bubble.style.width).toBe("160px");
+    expect(bubble.classList.contains("selected")).toBe(false);
+    const after = await readCurrentScheduleDocument();
+    expect(after.bubbles?.[0]?.dx).toBe(12);
+    expect(after.bubbles?.[0]?.dy).toBe(-40);
+    expect(after.bubbles?.[0]?.width).toBe(160);
+    expect(after.bubbles?.[0]?.target).toEqual({
+      kind: "row",
+      id: "e1000001-0000-4000-8000-000000000002",
+    });
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    expect(
+      screen.queryAllByText("スケジュールの JSON は、1つだけドロップしてください。"),
+    ).toHaveLength(0);
+  });
+
+  it("sidebarBubble_escapeDuringMoveWithFirstRunCardRestoresDxDy", async () => {
+    const path = "/tmp/sidebar-bubbles/escape-one-task-first-run.json";
+    const scheduleContents = scheduleJsonWithRowBubble("既存の吹き出し");
+    const parsed = parseScheduleText(scheduleContents);
+    if (!parsed.ok) throw new Error(parsed.message);
+    const flow = createAppDomInvoke(parsed.document);
+    const startupRead = {
+      path,
+      workspacePath: null,
+      sample: false as const,
+      contents: scheduleContents,
+      error: null,
+      draftText: null,
+      transientMain: false,
+    };
+    flow.setStartupRead(startupRead);
+    flow.setDisk(path, scheduleContents);
+    invoke.mockImplementation((command, args) => flow.invoke(command, args));
+    flow.holdStartup();
+    render(<App />);
+    await act(async () => {
+      flow.resolveStartup(startupRead);
+      await flow.invoke("accept_opened_schedule", {
+        path,
+        contents: scheduleContents,
+      });
+    });
+    await waitForAppReady();
+    await waitForMcpScreenBridgeReady();
+    await expandSidebarUntilTask("設計");
+    const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    expect(bubble.style.left).toBe("12px");
+    expect(bubble.style.top).toBe("40px");
+    expect(bubble.style.width).toBe("160px");
+    expect(bubble.classList.contains("selected")).toBe(false);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    expect(
+      screen.queryAllByText("スケジュールの JSON は、1つだけドロップしてください。"),
+    ).toHaveLength(0);
+
+    fireEvent.pointerDown(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    expect(bubble.classList.contains("selected")).toBe(false);
+    fireEvent.pointerMove(body, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(bubble.style.left).toBe("22px");
+      expect(bubble.style.top).toBe("40px");
+    });
+    expect(bubble.classList.contains("selected")).toBe(true);
+
+    const firstRunHeading =
+      screen.queryByRole("heading", { name: "次の 3 つを終えましょう" }) ??
+      screen.queryByRole("heading", { name: "サンプルを表示しています" });
+    expect(firstRunHeading).not.toBeNull();
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+
+    let seen = 0;
+    const later = () => {
+      seen += 1;
+    };
+    window.addEventListener("keydown", later, true);
+    const escape = new KeyboardEvent("keydown", {
+      key: "Escape",
+      bubbles: true,
+      cancelable: true,
+    });
+    body.dispatchEvent(escape);
+    window.removeEventListener("keydown", later, true);
+    expect(escape.defaultPrevented).toBe(true);
+    expect(seen).toBe(0);
+
+    expect(firstRunHeading).toBeInTheDocument();
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+
+    expect(bubble.style.left).toBe("12px");
+    expect(bubble.style.top).toBe("40px");
+    expect(bubble.style.width).toBe("160px");
+    expect(bubble.classList.contains("selected")).toBe(false);
+
+    fireEvent.pointerUp(body, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("12px");
+    expect(bubble.style.top).toBe("40px");
+    expect(bubble.style.width).toBe("160px");
+    expect(bubble.classList.contains("selected")).toBe(false);
+    const after = await readCurrentScheduleDocument();
+    expect(after.bubbles?.[0]?.dx).toBe(12);
+    expect(after.bubbles?.[0]?.dy).toBe(-40);
+    expect(after.bubbles?.[0]?.width).toBe(160);
+    expect(after.bubbles?.[0]?.target).toEqual({
+      kind: "row",
+      id: "e1000001-0000-4000-8000-000000000002",
+    });
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    expect(
+      screen.queryAllByText("スケジュールの JSON は、1つだけドロップしてください。"),
+    ).toHaveLength(0);
+  });
+
+  it("sidebarBubble_escapeDuringRetargetRestoresTargetAndSelection", async () => {
+    const bubble = await mountOneTaskBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.pointerDown(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    expect(bubble.classList.contains("selected")).toBe(true);
+    expect(bubble.style.left).toBe("12px");
+    expect(bubble.style.top).toBe("40px");
+
+    const tail = document.querySelector(
+      `.sidebar-bubble-tail-hit[data-bubble-id="${PRELOADED_BUBBLE_ID}"]`,
+    );
+    if (!(tail instanceof Element)) throw new Error("tail missing");
+    fireEvent.pointerDown(tail, {
+      clientX: 40,
+      clientY: 40,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(tail, {
+      clientX: 50,
+      clientY: 40,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(document.querySelectorAll(".sidebar-bubble-retarget-candidate").length).toBeGreaterThan(0);
+    });
+
+    const escape = new KeyboardEvent("keydown", {
+      key: "Escape",
+      bubbles: true,
+      cancelable: true,
+    });
+    tail.dispatchEvent(escape);
+    expect(escape.defaultPrevented).toBe(true);
+    expect(document.querySelectorAll(".sidebar-bubble-retarget-candidate")).toHaveLength(0);
+    expect(bubble.classList.contains("selected")).toBe(true);
+    expect(bubble.style.left).toBe("12px");
+    expect(bubble.style.top).toBe("40px");
+    expect(bubble.style.width).toBe("160px");
+
+    fireEvent.pointerUp(tail, {
+      clientX: 50,
+      clientY: 40,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    const after = await readCurrentScheduleDocument();
+    expect(after.bubbles?.[0]?.target).toEqual({
+      kind: "row",
+      id: "e1000001-0000-4000-8000-000000000002",
+    });
+    expect(after.bubbles?.[0]?.dx).toBe(12);
+    expect(after.bubbles?.[0]?.dy).toBe(-40);
+    expect(after.bubbles?.[0]?.width).toBe(160);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    expect(
+      screen.queryAllByText("スケジュールの JSON は、1つだけドロップしてください。"),
+    ).toHaveLength(0);
+  });
+
+  it("sidebarBubble_escapeDuringWidthResizeRestoresWidth", async () => {
+    const bubble = await mountOneTaskBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.pointerDown(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("12px");
+    expect(bubble.style.top).toBe("40px");
+    expect(bubble.style.width).toBe("160px");
+
+    const edge = bubble.querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="right"]',
+    );
+    if (!(edge instanceof HTMLElement)) throw new Error("edge missing");
+    fireEvent.pointerDown(edge, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 3,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(edge, {
+      clientX: 110,
+      clientY: 80,
+      button: 0,
+      pointerId: 3,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(bubble.style.width).toBe("170px");
+      expect(bubble.style.left).toBe("12px");
+      expect(bubble.style.top).toBe("40px");
+    });
+
+    const escape = new KeyboardEvent("keydown", {
+      key: "Escape",
+      bubbles: true,
+      cancelable: true,
+    });
+    edge.dispatchEvent(escape);
+    expect(bubble.style.width).toBe("160px");
+    expect(bubble.style.left).toBe("12px");
+    expect(bubble.style.top).toBe("40px");
+    expect(bubble.classList.contains("selected")).toBe(true);
+
+    fireEvent.pointerUp(edge, {
+      clientX: 110,
+      clientY: 80,
+      button: 0,
+      pointerId: 3,
+      bubbles: true,
+    });
+    const after = await readCurrentScheduleDocument();
+    expect(after.bubbles?.[0]?.width).toBe(160);
+    expect(after.bubbles?.[0]?.dx).toBe(12);
+    expect(after.bubbles?.[0]?.dy).toBe(-40);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    expect(
+      screen.queryAllByText("スケジュールの JSON は、1つだけドロップしてください。"),
+    ).toHaveLength(0);
+  });
+
+  it("sidebarBubble_escapeDuringWidthResizeBefore3pxRestoresWidth", async () => {
+    const bubble = await mountOneTaskBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.pointerDown(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+
+    const edge = bubble.querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="right"]',
+    );
+    if (!(edge instanceof HTMLElement)) throw new Error("edge missing");
+    fireEvent.pointerDown(edge, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 3,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(edge, {
+      clientX: 102,
+      clientY: 80,
+      button: 0,
+      pointerId: 3,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(bubble.style.width).toBe("162px");
+    });
+
+    const escape = new KeyboardEvent("keydown", {
+      key: "Escape",
+      bubbles: true,
+      cancelable: true,
+    });
+    edge.dispatchEvent(escape);
+    expect(bubble.style.width).toBe("160px");
+    expect(bubble.style.left).toBe("12px");
+    expect(bubble.style.top).toBe("40px");
+    expect(escape.defaultPrevented).toBe(true);
+
+    fireEvent.pointerUp(edge, {
+      clientX: 102,
+      clientY: 80,
+      button: 0,
+      pointerId: 3,
+      bubbles: true,
+    });
+    const after = await readCurrentScheduleDocument();
+    expect(after.bubbles?.[0]?.width).toBe(160);
+    expect(after.bubbles?.[0]?.dx).toBe(12);
+    expect(after.bubbles?.[0]?.dy).toBe(-40);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    expect(bubble.classList.contains("selected")).toBe(true);
+    expect(
+      screen.queryAllByText("スケジュールの JSON は、1つだけドロップしてください。"),
+    ).toHaveLength(0);
+  });
+
+  it("sidebarBubble_escapeBefore3pxOnBodyStillSelects", async () => {
+    const bubble = await mountOneTaskBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.pointerDown(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(body, {
+      clientX: 82,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("12px");
+    expect(bubble.style.top).toBe("40px");
+    expect(bubble.classList.contains("selected")).toBe(false);
+
+    let seen = 0;
+    const later = () => {
+      seen += 1;
+    };
+    window.addEventListener("keydown", later, true);
+    const escape = new KeyboardEvent("keydown", {
+      key: "Escape",
+      bubbles: true,
+      cancelable: true,
+    });
+    body.dispatchEvent(escape);
+    window.removeEventListener("keydown", later, true);
+    expect(escape.defaultPrevented).toBe(false);
+    expect(seen).toBe(1);
+
+    fireEvent.pointerUp(body, {
+      clientX: 82,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    expect(bubble.classList.contains("selected")).toBe(true);
+    expect(bubble.style.left).toBe("12px");
+    expect(bubble.style.top).toBe("40px");
+    expect(bubble.style.width).toBe("160px");
+    const after = await readCurrentScheduleDocument();
+    expect(after.bubbles?.[0]?.dx).toBe(12);
+    expect(after.bubbles?.[0]?.dy).toBe(-40);
+    expect(after.bubbles?.[0]?.width).toBe(160);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    expect(
+      screen.queryAllByText("スケジュールの JSON は、1つだけドロップしてください。"),
+    ).toHaveLength(0);
+  });
+
+  it("sidebarBubble_escapeOnSelectedTailAtZeroPxRestoresTarget", async () => {
+    const bubble = await mountOneTaskBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.pointerDown(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+
+    const tail = document.querySelector(
+      `.sidebar-bubble-tail-hit[data-bubble-id="${PRELOADED_BUBBLE_ID}"]`,
+    );
+    if (!(tail instanceof Element)) throw new Error("tail missing");
+    fireEvent.pointerDown(tail, {
+      clientX: 40,
+      clientY: 40,
+      button: 0,
+      pointerId: 4,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(document.querySelectorAll(".sidebar-bubble-retarget-candidate").length).toBeGreaterThan(0);
+    });
+
+    const escape = new KeyboardEvent("keydown", {
+      key: "Escape",
+      bubbles: true,
+      cancelable: true,
+    });
+    tail.dispatchEvent(escape);
+    expect(escape.defaultPrevented).toBe(true);
+    expect(document.querySelectorAll(".sidebar-bubble-retarget-candidate")).toHaveLength(0);
+    expect(bubble.classList.contains("selected")).toBe(true);
+    expect(bubble.style.left).toBe("12px");
+    expect(bubble.style.top).toBe("40px");
+    expect(bubble.style.width).toBe("160px");
+
+    fireEvent.pointerUp(tail, {
+      clientX: 40,
+      clientY: 40,
+      button: 0,
+      pointerId: 4,
+      bubbles: true,
+    });
+    const after = await readCurrentScheduleDocument();
+    expect(after.bubbles?.[0]?.target).toEqual({
+      kind: "row",
+      id: "e1000001-0000-4000-8000-000000000002",
+    });
+    expect(after.bubbles?.[0]?.dx).toBe(12);
+    expect(after.bubbles?.[0]?.dy).toBe(-40);
+    expect(after.bubbles?.[0]?.width).toBe(160);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    expect(
+      screen.queryAllByText("スケジュールの JSON は、1つだけドロップしてください。"),
+    ).toHaveLength(0);
+  });
 });
 
 function bubbleTailY1(): number {
@@ -4454,6 +5020,237 @@ describe("Sidebar bubble retarget handle", () => {
     expect(undone.bubbles?.find((item) => item.text === "子吹き出し")?.target.kind).toBe(
       "bubble",
     );
+  }, 15000);
+
+  function unselectedSidebarTaskRow(): HTMLElement {
+    for (const row of document.querySelectorAll(".sidebar-row.task")) {
+      if (!(row instanceof HTMLElement)) continue;
+      if (!row.classList.contains("selected")) return row;
+    }
+    throw new Error("unselected sidebar task row missing");
+  }
+
+  it("sidebarBubble_dragBlocksOtherBubbleHoverAndPress", async () => {
+    const path = "/tmp/sidebar-bubbles/drag-blocks-other.json";
+    await mountApp(
+      { path, contents: smokeScheduleJsonWithBubbleChain() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady();
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    fireEvent.click(screen.getByRole("button", { name: "今日" }));
+    await runMcpTool(MCP_TOOL_SET_VIEW, { scrollX: 0, scrollY: 0 });
+    const parent = await waitFor(() => bubbleByText("親吹き出し"));
+    const child = await waitFor(() => bubbleByText("子吹き出し"));
+    const row = unselectedSidebarTaskRow();
+    const rowTaskId = row.getAttribute("data-task-id");
+    if (rowTaskId == null) throw new Error("task row id missing");
+    const scheduleDocument = await readCurrentScheduleDocument();
+    const scrollXForBar = timelineSetViewScrollXForTaskBar(rowTaskId);
+    if (scrollXForBar > 0) {
+      await runMcpTool(MCP_TOOL_SET_VIEW, { scrollX: scrollXForBar });
+      await flushMicrotasks(20);
+      clearTimelineTaskBarHoverPointCache();
+    }
+    await prepareTimelineTaskBarHoverPoint(row, scheduleDocument);
+    expect(child.style.left).toBe("92px");
+    expect(child.style.top).toBe("60px");
+    const parentBody = parent.querySelector(".sidebar-bubble-body");
+    if (!(parentBody instanceof HTMLElement)) throw new Error("parent body missing");
+    fireEvent.pointerDown(parentBody, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(parentBody, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      buttons: 1,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(parent.classList.contains("selected")).toBe(true);
+    });
+    expect(child.style.left).toBe("102px");
+    expect(child.style.top).toBe("60px");
+    const childBody = child.querySelector(".sidebar-bubble-body");
+    if (!(childBody instanceof HTMLElement)) throw new Error("child body missing");
+    fireEvent.pointerEnter(child);
+    fireEvent.pointerDown(childBody, {
+      clientX: 100,
+      clientY: 70,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(childBody, {
+      clientX: 100,
+      clientY: 70,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(child.classList.contains("selected")).toBe(false);
+    expect(child.style.left).toBe("102px");
+    expect(child.style.top).toBe("60px");
+    clearTimelineTaskBarHoverPointCache();
+    const rowForTimelineHover = document.querySelector(
+      `[data-task-id="${rowTaskId}"]`,
+    );
+    if (!(rowForTimelineHover instanceof HTMLElement)) {
+      throw new Error("task row missing before timeline hover");
+    }
+    await prepareTimelineTaskBarHoverPoint(rowForTimelineHover, scheduleDocument);
+    await fireTimelineBodyMouseMoveOverTaskRow(rowForTimelineHover, scheduleDocument);
+    await waitFor(() => {
+      const rowAfterTimelineMove = document.querySelector(
+        `[data-task-id="${rowTaskId}"]`,
+      );
+      if (!(rowAfterTimelineMove instanceof HTMLElement)) {
+        throw new Error("task row missing after timeline move");
+      }
+      expect(rowAfterTimelineMove.classList.contains("hovered")).toBe(false);
+    });
+    fireEvent.pointerDown(row, {
+      clientX: 20,
+      clientY: 40,
+      button: 0,
+      bubbles: true,
+    });
+    fireEvent.click(row, {
+      clientX: 20,
+      clientY: 40,
+      button: 0,
+      bubbles: true,
+    });
+    expect(row.classList.contains("selected")).toBe(false);
+    expect(row.classList.contains("hovered")).toBe(false);
+    fireEvent.pointerUp(parentBody, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await flushMicrotasks();
+    fireEvent.keyDown(child, { key: "Enter", bubbles: true });
+    expect(child.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
+    expect(child.style.left).toBe("102px");
+    expect(child.style.top).toBe("60px");
+    expect(child.classList.contains("selected")).toBe(false);
+    expect(
+      screen.queryAllByText("スケジュールの JSON は、1つだけドロップしてください。"),
+    ).toHaveLength(0);
+  }, 15000);
+
+  it("sidebarBubble_retargetCandidateActivatesWhileOtherBubbleDoesNot", async () => {
+    const path = "/tmp/sidebar-bubbles/retarget-blocks-other.json";
+    await mountApp(
+      { path, contents: smokeScheduleJsonWithBubbleChain() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady();
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    const parent = await waitFor(() => bubbleByText("親吹き出し"));
+    const child = await waitFor(() => bubbleByText("子吹き出し"));
+    const parentBody = parent.querySelector(".sidebar-bubble-body");
+    if (!(parentBody instanceof HTMLElement)) throw new Error("parent body missing");
+    fireEvent.pointerDown(parentBody, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(parentBody, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    const handle = await waitFor(() => {
+      const el = document.querySelector(".sidebar-bubble-retarget-handle");
+      if (!(el instanceof HTMLElement)) throw new Error("handle missing");
+      return el;
+    });
+    fireEvent.pointerDown(handle, {
+      clientX: 40,
+      clientY: 40,
+      button: 0,
+      pointerId: 3,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(window, {
+      clientX: 50,
+      clientY: 40,
+      button: 0,
+      pointerId: 3,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(
+        document.querySelectorAll(".sidebar-bubble-retarget-candidate").length,
+      ).toBeGreaterThan(0);
+    });
+    await waitFor(() => {
+      expect(
+        document.querySelector(
+          ".sidebar-bubble-retarget-candidate[data-retarget-row-id]",
+        ),
+      ).not.toBeNull();
+    });
+    const rowCandidate = document.querySelector(
+      `.sidebar-bubble-retarget-candidate[data-retarget-row-id="${TASK_DESIGN}"]`,
+    );
+    if (!(rowCandidate instanceof HTMLElement)) {
+      throw new Error("row retarget candidate missing");
+    }
+    const target = retargetCandidateClientCenter(TASK_DESIGN);
+    fireEvent.pointerMove(window, {
+      clientX: Math.round(target.x),
+      clientY: Math.round(target.y),
+      button: 0,
+      pointerId: 3,
+      buttons: 1,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(rowCandidate.className).toContain("active");
+    });
+    expect(
+      document.querySelectorAll(".sidebar-bubble-retarget-candidate.active").length,
+    ).toBeGreaterThan(0);
+    const childBody = child.querySelector(".sidebar-bubble-body");
+    if (!(childBody instanceof HTMLElement)) throw new Error("child body missing");
+    fireEvent.pointerDown(childBody, {
+      clientX: 100,
+      clientY: 70,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(childBody, {
+      clientX: 100,
+      clientY: 70,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(child.classList.contains("selected")).toBe(false);
+    const childLeftAfterRetarget = child.style.left;
+    const childTopAfterRetarget = child.style.top;
+    expect(childLeftAfterRetarget).toBe("92px");
+    expect(childTopAfterRetarget).toBe("60px");
+    expect(
+      screen.queryAllByText("スケジュールの JSON は、1つだけドロップしてください。"),
+    ).toHaveLength(0);
   }, 15000);
 
   it("sidebarRowRetarget_showsFourBarCandidates", async () => {

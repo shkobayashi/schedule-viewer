@@ -39,4 +39,10 @@ describe("classifyDroppedSchedulePaths", () => {
       "invalidSelection",
     );
   });
+
+  it("noFiles when paths are empty or only blank strings", () => {
+    expect(classifyDroppedSchedulePaths([])).toEqual({ kind: "noFiles" });
+    expect(classifyDroppedSchedulePaths([""])).toEqual({ kind: "noFiles" });
+    expect(classifyDroppedSchedulePaths(["", ""])).toEqual({ kind: "noFiles" });
+  });
 });

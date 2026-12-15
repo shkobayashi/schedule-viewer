@@ -1254,7 +1254,30 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `sidebarBubbleTextAlign_centerBodyAlignUnchangedAtDisplayScale2` | EDIT-24, SET-01 |
 | 同上 | `sidebarBubbleTextAlign_editPlanSetsCenterOnBody` | EDIT-24, MCP-01 |
 | 同上 | `sidebarCollapsedPlus_keepsSelectionAndShowsNoTail` | EDIT-24 |
-| 同上 | `sidebarBubble_releaseOnBodySelectsUnselected`、`sidebarBubble_pointerDownOnBodyDoesNotSelect`、`sidebarBubble_textReleaseSelectsUnselected`、`sidebarBubble_shellReleaseSelectsUnselected`、`sidebarBubble_resizeHandleReleaseSelectsWithoutWidthCommit`、`sidebarBubble_resizeHandleReturnUnder3pxDoesNotCommitWidth`、`sidebarBubble_dragAt2pxStaysUnselectedUntilUp`、`sidebarBubble_dragAt3pxSelectsOnMove`、`sidebarBubble_nonLeftPointerDoesNotSelect`、`sidebarBubble_unselectedTailHitMatchesDrawnLine`、`sidebarBubble_unselectedTailReleaseSelects`、`sidebarBubble_unselectedTailReleaseClearsPendingRetarget`、`sidebarBubble_unselectedTailDragAt3pxSelectsAndStays`、`sidebarBubble_outsidePointerUpClearsOnRelease`、`sidebarBubble_outsidePointerUpOnTailClassKeepsSelection`、`sidebarBubble_dragReleaseOutsideKeepsSelection`、`sidebarUnselectedTail_staysDuringExplanationAndSelectDoesNotClearBand`、`sidebarUnselectedTail_hiddenWhenRowFiltered`、`sidebarUnselectedTail_hiddenWhenRowCollapsed`、`sidebarUnselectedTail_absentWhileCollapsed`、`sidebarUnselectedTail_absentWhenBubblesHidden`、`sidebarUnselectedTail_omittedFromExportHtml`、`sidebarUnselectedTail_strokeStays1_5AtScale2`、`sidebarUnselectedTail_excludedFromMcpPng` | EDIT-24 |
+| 同上 | `sidebarBubble_escapeDuringMoveRestoresDxDyAndSelection` | EDIT-24 |
+| 同上 | `sidebarBubble_escapeDuringMoveWithFirstRunCardRestoresDxDy` | EDIT-24 |
+| 同上 | `sidebarBubble_escapeDuringRetargetRestoresTargetAndSelection` | EDIT-24 |
+| 同上 | `sidebarBubble_escapeDuringWidthResizeRestoresWidth` | EDIT-24 |
+| 同上 | `sidebarBubble_escapeDuringWidthResizeBefore3pxRestoresWidth` | EDIT-24 |
+| 同上 | `sidebarBubble_escapeBefore3pxOnBodyStillSelects` | EDIT-24 |
+| 同上 | `sidebarBubble_escapeOnSelectedTailAtZeroPxRestoresTarget` | EDIT-24 |
+| 同上 | `sidebarBubble_dragBlocksOtherBubbleHoverAndPress` | EDIT-24 |
+| 同上 | `sidebarBubble_retargetCandidateActivatesWhileOtherBubbleDoesNot` | EDIT-24 |
+| `ChartBarBubbles.chrome.test.tsx` | `chartBarBubble_escapeDuringMoveRestoresDxDyAndSelection` | EDIT-24 |
+| 同上 | `chartBarBubble_escapeDuringRetargetRestoresTarget` | EDIT-24 |
+| 同上 | `chartBarBubble_escapeDuringWidthResizeRestoresWidth` | EDIT-24 |
+| 同上 | `chartBarBubble_dragBlocksOtherBubbleHoverAndPress` | EDIT-24 |
+| `ChartMilestoneBubbles.chrome.test.tsx` | `chartMilestoneBubble_escapeDuringMoveRestoresDxDyAndSelection` | EDIT-24 |
+| 同上 | `chartMilestoneBubble_escapeDuringRetargetRestoresTarget` | EDIT-24 |
+| 同上 | `chartMilestoneBubble_escapeDuringWidthResizeRestoresWidth` | EDIT-24 |
+| 同上 | `chartMilestoneBubble_dragBlocksRowHoverAndPress` | EDIT-24 |
+| `ChartLinkBubbles.chrome.test.tsx` | `chartPredecessorBubble_escapeDuringMoveRestoresDxDyAndSelection` | EDIT-24 |
+| 同上 | `chartPredecessorBubble_escapeDuringRetargetRestoresTarget` | EDIT-24 |
+| 同上 | `chartPredecessorBubble_escapeDuringWidthResizeRestoresWidth` | EDIT-24 |
+| 同上 | `chartPredecessorBubble_dragBlocksRowHoverAndPress` | EDIT-24 |
+| 同上 | `chartConnectionBubble_escapeDuringMoveRestoresDxDyAndSelection` | EDIT-24 |
+| `speechBubbleGesture.test.ts` | `speechBubbleDragIsActive separates move, width, retarget, and press` | EDIT-24 |
+| `Sidebar.bubbles.dom.test.tsx` | `sidebarBubble_releaseOnBodySelectsUnselected`、`sidebarBubble_pointerDownOnBodyDoesNotSelect`、`sidebarBubble_textReleaseSelectsUnselected`、`sidebarBubble_shellReleaseSelectsUnselected`、`sidebarBubble_resizeHandleReleaseSelectsWithoutWidthCommit`、`sidebarBubble_resizeHandleReturnUnder3pxDoesNotCommitWidth`、`sidebarBubble_dragAt2pxStaysUnselectedUntilUp`、`sidebarBubble_dragAt3pxSelectsOnMove`、`sidebarBubble_nonLeftPointerDoesNotSelect`、`sidebarBubble_unselectedTailHitMatchesDrawnLine`、`sidebarBubble_unselectedTailReleaseSelects`、`sidebarBubble_unselectedTailReleaseClearsPendingRetarget`、`sidebarBubble_unselectedTailDragAt3pxSelectsAndStays`、`sidebarBubble_outsidePointerUpClearsOnRelease`、`sidebarBubble_outsidePointerUpOnTailClassKeepsSelection`、`sidebarBubble_dragReleaseOutsideKeepsSelection`、`sidebarUnselectedTail_staysDuringExplanationAndSelectDoesNotClearBand`、`sidebarUnselectedTail_hiddenWhenRowFiltered`、`sidebarUnselectedTail_hiddenWhenRowCollapsed`、`sidebarUnselectedTail_absentWhileCollapsed`、`sidebarUnselectedTail_absentWhenBubblesHidden`、`sidebarUnselectedTail_omittedFromExportHtml`、`sidebarUnselectedTail_strokeStays1_5AtScale2`、`sidebarUnselectedTail_excludedFromMcpPng` | EDIT-24 |
 | `ChartBarBubbles.chrome.test.tsx` | `chartBarBubble_releaseOnBodySelectsUnselected`、`chartBarBubble_pointerDownOnBodyDoesNotSelect`、`chartBarBubble_dragAt3pxSelectsOnMove`、`chartBarBubble_nonLeftPointerDoesNotSelect`、`chartBarBubble_unselectedTailHitStrokeIsDrawnWidth`、`chartBarBubble_unselectedTailReleaseSelects`、`chartBarBubble_linkModePointerUpDoesNotSelect` | EDIT-24 |
 | `ChartMilestoneBubbles.chrome.test.tsx` | `chartMilestoneBubble_releaseOnBodySelectsUnselected`、`chartMilestoneBubble_pointerDownOnBodyDoesNotSelect`、`chartMilestoneBubble_dragAt3pxSelectsOnMove`、`chartMilestoneBubble_nonLeftPointerDoesNotSelect`、`chartMilestoneBubble_unselectedTailHitStrokeIsDrawnWidth`、`chartMilestoneBubble_unselectedTailReleaseSelects`、`chartMilestoneUnselectedTail_staysWhenTaskRowCollapsed` | EDIT-24 |
 | `ChartLinkBubbles.chrome.test.tsx` | `chartConnectionBubble_releaseOnBodySelectsUnselected`、`chartPredecessorBubble_releaseOnBodySelectsUnselected`、`chartConnectionBubble_pointerDownOnBodyDoesNotSelect`、`chartPredecessorBubble_pointerDownOnBodyDoesNotSelect`、`chartConnectionBubble_dragAt3pxSelectsOnMove`、`chartPredecessorBubble_dragAt3pxSelectsOnMove`、`chartConnectionBubble_nonLeftPointerDoesNotSelect`、`chartPredecessorBubble_nonLeftPointerDoesNotSelect`、`chartConnectionBubble_unselectedTailHitStrokeIsDrawnWidth`、`chartPredecessorBubble_unselectedTailHitStrokeIsDrawnWidth`、`chartConnectionBubble_unselectedTailReleaseSelects`、`chartPredecessorBubble_unselectedTailReleaseSelects` | EDIT-24 |
@@ -1693,8 +1716,15 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `rejects a non-json file` | FILE-08, WIN-04 |
 | 同上 | `rejects json with an extra path` | FILE-08, WIN-04 |
 | 同上 | `rejects a folder path only` | FILE-08, WIN-04 |
+| 同上 | `noFiles when paths are empty or only blank strings` | FILE-08 |
 | `droppedScheduleExternalDispatch.test.ts` | `returns busy before invalid selection` | FILE-08, WIN-04 |
 | 同上 | `returns invalid for a folder path only` | FILE-08, WIN-04 |
+| 同上 | `returns ignore when paths are empty` | FILE-08 |
+| `scheduleWindowDrop.dom.test.tsx` | `scheduleDrop_textHasNoError` | FILE-08 |
+| 同上 | `scheduleDrop_linkHasNoError` | FILE-08 |
+| 同上 | `scheduleDrop_elementHasNoError` | FILE-08 |
+| 同上 | `scheduleDrop_oneJsonStillOpens` | FILE-08 |
+| 同上 | `scheduleDrop_twoFilesStillErrors` | FILE-08 |
 | `droppedScheduleOpenRoute.test.ts` | `focuses the newest window that already has the same path` | WIN-04 |
 | 同上 | `opens in the only pathless window` | WIN-04 |
 | 同上 | `opens a new window when every window already has a path` | WIN-04 |

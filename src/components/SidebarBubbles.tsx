@@ -7,6 +7,7 @@ import {
   type MutableRefObject,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { flushSync } from "react-dom";
 import { ChartBubbleRetargetChrome } from "./ChartBubbleRetargetChrome";
 import { SpeechBubbleBox, SpeechBubbleText } from "./SpeechBubbleBox";
 import { SpeechBubbleTails } from "./SpeechBubbleTails";
@@ -49,6 +50,16 @@ import {
   isSelectableBubbleRegion,
   useSpeechBubbleSelectionGesture,
 } from "../hooks/useSpeechBubbleSelectionGesture";
+import {
+  useSpeechBubbleDragEscape,
+  type SpeechBubbleDragEscapeCancelSnapshot,
+} from "../hooks/useSpeechBubbleDragEscape";
+import {
+  isSpeechBubbleDragInteractionLocked,
+  refreshSpeechBubbleDragInteractionLock,
+  speechBubbleDragInteractionLockBubbleId,
+  useSpeechBubbleDragInteractionLock,
+} from "../hooks/useSpeechBubbleDragInteractionLock";
 import { useSpeechBubbleTextEdit } from "../hooks/useSpeechBubbleTextEdit";
 import {
   BUBBLE_MOVE_THRESHOLD_PX,
@@ -136,6 +147,7 @@ type DragMode =
       nextDx: number;
       nextDy: number;
       moved: boolean;
+      wasSelectedAtDown: boolean;
     }
   | {
       kind: "width";
@@ -160,6 +172,7 @@ type DragMode =
       boxTop: number;
       rowCandidates: ReturnType<typeof visibleRowRetargetCandidates>;
       highlight: SidebarRetargetSnapHighlight | null;
+      wasSelectedAtDown: boolean;
     };
 
 export function SidebarBubbles({
@@ -254,7 +267,68 @@ export function SidebarBubbles({
     layout: SidebarBubblePaintLayout;
     collapsed: boolean;
     pointerId: number;
+    wasSelectedAtDown: boolean;
   } | null>(null);
+
+  const clearDragLiveState = useCallback(() => {
+    setLiveDxDy(null);
+    setLiveWidth(null);
+    setRetargetHighlight(null);
+    setRetargetBubbleCandidates([]);
+    setRetargetActive(false);
+    setRetargetPreviewEnd(null);
+    onDraggingChange?.(false);
+  }, [onDraggingChange]);
+
+  const cancelActiveDragEscape = useCallback(
+    (snapshot: SpeechBubbleDragEscapeCancelSnapshot) => {
+      pendingRetargetRef.current = null;
+      dragRef.current = null;
+      flushSync(() => {
+        clearDragLiveState();
+        selectBubble(
+          snapshot.wasSelectedAtDown ? snapshot.bubbleId : null,
+        );
+      });
+    },
+    [clearDragLiveState, selectBubble],
+  );
+
+  const getDragEscapeSnapshot = useCallback(() => {
+    const drag = dragRef.current;
+    if (drag?.kind === "retarget") {
+      return {
+        kind: "retarget" as const,
+        bubbleId: drag.bubbleId,
+        pointerId: drag.pointerId,
+        retargetActive,
+        wasSelectedAtDown: drag.wasSelectedAtDown,
+      };
+    }
+    if (drag?.kind === "width") {
+      return {
+        kind: "width" as const,
+        bubbleId: drag.bubbleId,
+        pointerId: drag.pointerId,
+        widthDragMoved: drag.moved,
+        wasSelectedAtDown: drag.wasSelectedAtDown,
+      };
+    }
+    if (drag?.kind === "move") {
+      return {
+        kind: "move" as const,
+        bubbleId: drag.bubbleId,
+        pointerId: drag.pointerId,
+        distancePx: drag.moved ? BUBBLE_MOVE_THRESHOLD_PX : 0,
+        wasSelectedAtDown: drag.wasSelectedAtDown,
+      };
+    }
+    const pending = pendingRetargetRef.current;
+    if (pending != null) {
+      return { kind: "press" as const, pointerId: pending.pointerId };
+    }
+    return null;
+  }, [retargetActive]);
 
   const cancelInProgress = useCallback(() => {
     textEditCancelRef.current?.();
@@ -358,6 +432,53 @@ export function SidebarBubbles({
 
   const { editingBubbleId, startEdit } = textEdit;
 
+  useSpeechBubbleDragEscape({
+    enabled: canEditDocument && !linkMode,
+    editingBubbleId,
+    getSnapshot: getDragEscapeSnapshot,
+    onCancelDrag: cancelActiveDragEscape,
+    clearSelectionPending: selectionGesture.clearPending,
+  });
+
+  const getDragLockSnapshot = useCallback(() => {
+    const snapshot = getDragEscapeSnapshot();
+    if (snapshot == null || snapshot.kind === "press") return null;
+    if (snapshot.kind === "move") {
+      return {
+        kind: "move" as const,
+        bubbleId: snapshot.bubbleId,
+        distancePx: snapshot.distancePx,
+      };
+    }
+    if (snapshot.kind === "width") {
+      return {
+        kind: "width" as const,
+        bubbleId: snapshot.bubbleId,
+        widthDragMoved: snapshot.widthDragMoved,
+      };
+    }
+    return {
+      kind: "retarget" as const,
+      bubbleId: snapshot.bubbleId,
+      retargetActive: snapshot.retargetActive,
+    };
+  }, [getDragEscapeSnapshot]);
+
+  useSpeechBubbleDragInteractionLock({
+    enabled: canEditDocument && !linkMode,
+    getSnapshot: getDragLockSnapshot,
+  });
+
+  const setHoveredBubbleIdUnlessLocked = useCallback((bubbleId: ScheduleId) => {
+    if (
+      isSpeechBubbleDragInteractionLocked() &&
+      bubbleId !== speechBubbleDragInteractionLockBubbleId()
+    ) {
+      return;
+    }
+    setHoveredBubbleId(bubbleId);
+  }, []);
+
   const pointerPositionInOverlay = useCallback(
     (clientX: number, clientY: number) => {
       const overlay = overlayRef.current;
@@ -382,11 +503,13 @@ export function SidebarBubbles({
       layout: SidebarBubblePaintLayout,
       collapsed: boolean,
       event: ReactPointerEvent<Element>,
+      wasSelectedAtDown: boolean,
     ) => void
   >(() => undefined);
 
   const applyDragPointerMove = useCallback(
     (clientX: number, clientY: number, pointerId: number) => {
+      try {
       const selectedOnMove = selectionGesture.applyMoveSelection(
         clientX,
         clientY,
@@ -418,6 +541,7 @@ export function SidebarBubbles({
           pendingRetarget.layout,
           pendingRetarget.collapsed,
           pseudoEvent,
+          pendingRetarget.wasSelectedAtDown,
         );
       }
       const drag = dragRef.current;
@@ -503,6 +627,9 @@ export function SidebarBubbles({
           dy: drag.startDy,
         });
       }
+      } finally {
+        refreshSpeechBubbleDragInteractionLock();
+      }
     },
     [
       collapsedBubbleIds,
@@ -539,6 +666,7 @@ export function SidebarBubbles({
       if (pointerId != null && drag.pointerId !== pointerId) return;
       dragRef.current = null;
       onDraggingChange?.(false);
+      refreshSpeechBubbleDragInteractionLock();
       if (drag.kind === "retarget") {
         setRetargetHighlight(null);
         setRetargetBubbleCandidates([]);
@@ -796,6 +924,7 @@ export function SidebarBubbles({
     layout: SidebarBubblePaintLayout,
     collapsed: boolean,
     event: ReactPointerEvent<Element>,
+    wasSelectedAtDown: boolean,
   ) => {
     if (!canEditDocument || editingBubbleId != null || linkMode) return;
     if (event.button !== 0) return;
@@ -828,6 +957,7 @@ export function SidebarBubbles({
       boxTop: displayBox.top,
       rowCandidates: rowRetargetCandidates,
       highlight: initialSnap,
+      wasSelectedAtDown,
     };
     setRetargetActive(true);
     setRetargetHighlight(initialSnap);
@@ -893,6 +1023,7 @@ export function SidebarBubbles({
       nextDx: startDx,
       nextDy: startDy,
       moved: false,
+      wasSelectedAtDown: selectedBubbleId === bubble.id,
     };
     onDraggingChange?.(true);
     if ("setPointerCapture" in event.currentTarget) {
@@ -1050,7 +1181,7 @@ export function SidebarBubbles({
             collapsedMarkerProps={{
               onPointerDown: stopToggleBubbleEvent,
               onDoubleClick: stopToggleBubbleEvent,
-              onPointerEnter: () => setHoveredBubbleId(bubble.id),
+              onPointerEnter: () => setHoveredBubbleIdUnlessLocked(bubble.id),
               onPointerLeave: () => {
                 setHoveredBubbleId((current) =>
                   current === bubble.id ? null : current,
@@ -1076,7 +1207,7 @@ export function SidebarBubbles({
                 event.stopPropagation();
                 startEdit(bubble);
               },
-              onPointerEnter: () => setHoveredBubbleId(bubble.id),
+              onPointerEnter: () => setHoveredBubbleIdUnlessLocked(bubble.id),
               onPointerLeave: () => {
                 setHoveredBubbleId((current) =>
                   current === bubble.id ? null : current,
@@ -1151,6 +1282,7 @@ export function SidebarBubbles({
             layout,
             collapsed,
             pointerId: event.pointerId,
+            wasSelectedAtDown: selectedBubbleId === bubble.id,
           };
           if ("setPointerCapture" in event.currentTarget) {
             event.currentTarget.setPointerCapture(event.pointerId);
@@ -1172,6 +1304,7 @@ export function SidebarBubbles({
               selectedLayout,
               selectedCollapsed,
               event,
+              true,
             );
           },
         }}

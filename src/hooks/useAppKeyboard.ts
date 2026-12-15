@@ -3,6 +3,7 @@ import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { requestApplicationQuitViaTauri } from "../model/windowSession";
 import { decideAppKey, type AppKeyTarget } from "./appKeyboard";
+import { isSpeechBubbleDragInteractionLocked } from "./useSpeechBubbleDragInteractionLock";
 import type { ChartPointer } from "../model/chartHitTest";
 import { canReorderTaskInGroup, taskIndexInGroup } from "../model/taskOrder";
 import { findTaskOwner } from "../model/tasks";
@@ -219,6 +220,7 @@ export function useAppKeyboard({
         selectedBubbleId,
         hoveredBubbleId: hoveredBubbleIdRef?.current ?? null,
         speechBubbleTextEditing,
+        speechBubbleDragInteractionLocked: isSpeechBubbleDragInteractionLocked(),
         visibleSpeechBubbleCount,
         isSpeechBubbleCollapsed,
       });
