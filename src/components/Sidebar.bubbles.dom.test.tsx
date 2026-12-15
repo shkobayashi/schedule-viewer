@@ -1783,12 +1783,8 @@ describe("Sidebar bubble outside pointerdown", () => {
     element: Element;
     detached: boolean;
   } {
-    const inDocument =
-      document.querySelector(`.sidebar-bubbles-overlay .${className}`) ??
-      document.querySelector(`.${className}`);
-    if (inDocument instanceof Element) {
-      return { element: inDocument, detached: false };
-    }
+    // 画面上の帯・円・取っ手は左ボタンで付け替えを始めて stopPropagation するので、
+    // document のリスナーに届くよう、そのクラスだけの要素を body に置いて送る。
     const detached = document.createElement("div");
     detached.className = className;
     document.body.appendChild(detached);
