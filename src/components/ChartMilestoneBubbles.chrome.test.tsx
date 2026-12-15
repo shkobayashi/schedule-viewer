@@ -567,7 +567,7 @@ describe("ChartMilestoneBubbles chrome", () => {
     const bubble = container.querySelector(
       `[data-bubble-id="${BUBBLE}"]`,
     ) as HTMLElement;
-    fireEvent.pointerDown(bubble, { button: 0, pointerId: 11 });
+    fireEvent.click(bubble);
     const handle = container.querySelector(
       ".sidebar-bubble-retarget-handle",
     ) as HTMLElement;

@@ -321,6 +321,7 @@ describe("ChartLinkBubbles chrome", () => {
   afterEach(() => {
     cleanup();
     localStorage.clear();
+    widenTimelineSlotForRetarget.current = false;
     mcpScreenRequestHandler.current = null;
     mcpListenDeferred.length = 0;
     vi.useRealTimers();
@@ -626,7 +627,7 @@ describe("ChartLinkBubbles chrome", () => {
     const bubbleBeforeFilter = document.querySelector(
       `[data-bubble-id="${CONN_BUBBLE}"]`,
     ) as HTMLElement;
-    fireEvent.pointerDown(bubbleBeforeFilter, { button: 0, pointerId: 11 });
+    fireEvent.click(bubbleBeforeFilter);
     await waitFor(() => {
       expect(
         document.querySelectorAll(".sidebar-bubble-retarget-handle"),
@@ -667,9 +668,8 @@ describe("ChartLinkBubbles chrome", () => {
     });
     await ensureAppChartLinkBubblesVisible();
     expect(appChartLinkBubbleElements()).toHaveLength(1);
-    fireEvent.pointerDown(
+    fireEvent.click(
       document.querySelector(`[data-bubble-id="${CONN_BUBBLE}"]`) as HTMLElement,
-      { button: 0, pointerId: 12 },
     );
     await waitFor(() => {
       expect(
@@ -785,9 +785,8 @@ describe("ChartLinkBubbles chrome", () => {
     await ensureAppChartLinkBubblesVisible();
     expect(appChartLinkBubbleElements()).toHaveLength(2);
     expect(document.body.textContent).toContain("子繋がり");
-    fireEvent.pointerDown(
+    fireEvent.click(
       document.querySelector(`[data-bubble-id="${CONN_BUBBLE}"]`) as HTMLElement,
-      { button: 0, pointerId: 13 },
     );
     await waitFor(() => {
       expect(
@@ -831,9 +830,8 @@ describe("ChartLinkBubbles chrome", () => {
     await expandSidebarUntilTask("設計");
     await ensureAppChartLinkBubblesVisible();
     expect(appChartLinkBubbleElements()).toHaveLength(1);
-    fireEvent.pointerDown(
+    fireEvent.click(
       document.querySelector(`[data-bubble-id="${CONN_BUBBLE}"]`) as HTMLElement,
-      { button: 0, pointerId: 14 },
     );
     await waitFor(() => {
       expect(
@@ -888,7 +886,7 @@ describe("ChartLinkBubbles chrome", () => {
     expect(
       bubble.querySelector(".sidebar-bubble-body")?.textContent,
     ).toBe("繋がり吹き出し");
-    fireEvent.pointerDown(bubble, { button: 0, pointerId: 1 });
+    fireEvent.click(bubble);
     await waitFor(() => {
       expect(
         document.querySelectorAll(".sidebar-bubble-retarget-handle"),
@@ -928,7 +926,7 @@ describe("ChartLinkBubbles chrome", () => {
     const bubble = document.querySelector(
       `[data-bubble-id="${CONN_BUBBLE}"]`,
     ) as HTMLElement;
-    fireEvent.pointerDown(bubble, { button: 0, pointerId: 2 });
+    fireEvent.click(bubble);
     const handle = await waitFor(() => {
       const el = document.querySelector(
         ".sidebar-bubble-retarget-handle",
@@ -987,7 +985,7 @@ describe("ChartLinkBubbles chrome", () => {
     const bubble = document.querySelector(
       `[data-bubble-id="${CONN_BUBBLE}"]`,
     ) as HTMLElement;
-    fireEvent.pointerDown(bubble, { button: 0, pointerId: 2 });
+    fireEvent.click(bubble);
     const hit = await waitFor(() => {
       const el = document.querySelector(
         ".chart-link-bubbles-overlay .sidebar-bubble-tail-hit",
@@ -1090,7 +1088,7 @@ describe("ChartLinkBubbles chrome", () => {
     const bubble = document.querySelector(
       `[data-bubble-id="${CONN_BUBBLE}"]`,
     ) as HTMLElement;
-    fireEvent.pointerDown(bubble, { button: 0, pointerId: 20 });
+    fireEvent.click(bubble);
     const hit = await waitFor(() => {
       const el = document.querySelector(
         ".chart-link-bubbles-overlay .sidebar-bubble-tail-hit",
@@ -1146,7 +1144,7 @@ describe("ChartLinkBubbles chrome", () => {
     const bubble = document.querySelector(
       `[data-bubble-id="${CONN_BUBBLE}"]`,
     ) as HTMLElement;
-    fireEvent.pointerDown(bubble, { button: 0, pointerId: 22 });
+    fireEvent.click(bubble);
     const hit = await waitFor(() => {
       const el = document.querySelector(
         ".chart-link-bubbles-overlay .sidebar-bubble-tail-hit",
@@ -1206,7 +1204,7 @@ describe("ChartLinkBubbles chrome", () => {
     ) as HTMLElement;
     expect(Number.parseFloat(bubble.style.left)).toBe(211);
     expect(Number.parseFloat(bubble.style.top)).toBe(143);
-    fireEvent.pointerDown(bubble, { button: 0, pointerId: 4 });
+    fireEvent.click(bubble);
     const handle = await waitFor(() => {
       const el = document.querySelector(
         ".sidebar-bubble-retarget-handle",
@@ -1321,7 +1319,7 @@ describe("ChartLinkBubbles chrome", () => {
     const bubble = document.querySelector(
       `[data-bubble-id="${PRED_BUBBLE}"]`,
     ) as HTMLElement;
-    fireEvent.pointerDown(bubble, { button: 0, pointerId: 90 });
+    fireEvent.click(bubble);
     const handle = await waitFor(() => {
       const el = document.querySelector(
         ".chart-link-bubbles-overlay .sidebar-bubble-retarget-handle",
@@ -1389,7 +1387,7 @@ describe("ChartLinkBubbles chrome", () => {
     const bubble = document.querySelector(
       `[data-bubble-id="${CONN_BUBBLE}"]`,
     ) as HTMLElement;
-    fireEvent.pointerDown(bubble, { button: 0, pointerId: 100 });
+    fireEvent.click(bubble);
     const handle = await waitFor(() => {
       const el = document.querySelector(
         ".chart-link-bubbles-overlay .sidebar-bubble-retarget-handle",
