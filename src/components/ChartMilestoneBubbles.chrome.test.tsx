@@ -918,6 +918,67 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     await expectChartMilestoneSelectedBubbleIds([BUBBLE]);
   });
 
+  it("chartMilestoneBubble_bodyDragAt3pxMovesBox", async () => {
+    const bubble = await mountChartMilestoneBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    expect(bubble.style.left).toBe("149.5px");
+    expect(bubble.style.top).toBe("-17px");
+    const before = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(before.bubbles?.[0]?.dx).toBe(12);
+    expect(before.bubbles?.[0]?.dy).toBe(-30);
+    expect(before.bubbles?.[0]?.target).toEqual({
+      kind: "milestone",
+      id: CHART_MS_ID,
+    });
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    await expectChartMilestoneSelectedBubbleIds([]);
+
+    fireEvent.pointerDown(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectChartMilestoneSelectedBubbleIds([]);
+
+    fireEvent.pointerMove(body, {
+      clientX: 83,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(bubble.style.left).toBe("152.5px");
+      expect(bubble.style.top).toBe("-17px");
+    });
+    await expectChartMilestoneSelectedBubbleIds([BUBBLE]);
+
+    fireEvent.pointerUp(body, {
+      clientX: 83,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(bubble.style.left).toBe("152.5px");
+      expect(bubble.style.top).toBe("-17px");
+    });
+    await expectChartMilestoneSelectedBubbleIds([BUBBLE]);
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(after.bubbles).toHaveLength(1);
+    expect(after.bubbles?.[0]?.dx).toBe(15);
+    expect(after.bubbles?.[0]?.dy).toBe(-30);
+    expect(after.bubbles?.[0]?.target).toEqual({
+      kind: "milestone",
+      id: CHART_MS_ID,
+    });
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeEnabled();
+  });
+
   it("chartMilestoneBubble_nonLeftPointerDoesNotSelect", async () => {
     const bubble = await mountChartMilestoneBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
