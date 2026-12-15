@@ -20,6 +20,7 @@ import {
 } from "../model/mcpToolNames";
 import { parseScheduleText } from "../model/scheduleFile";
 import { documentToJsonString } from "../model/serialize";
+import { DISPLAY_SCALE_LS_KEY } from "../model/uiScale";
 import { SCHEDULE_SCHEMA_VERSION } from "../model/types";
 import type {
   Category,
@@ -1701,5 +1702,697 @@ describe("ChartBarBubbles chrome", () => {
     expect(barFinal?.dx).toBe(22);
     expect(barFinal?.dy).toBe(-30);
     expect(barFinal?.target.kind).toBe("bar");
+  }, 15000);
+
+  function chartBarBubbleInOverlay(): HTMLElement {
+    const overlay = document.querySelector(".chart-bar-bubbles-overlay");
+    if (overlay == null) throw new Error("chart overlay missing");
+    const el = overlay.querySelector(`[data-bubble-id="${BUBBLE}"]`);
+    if (!(el instanceof HTMLElement)) throw new Error("chart bubble missing");
+    return el;
+  }
+
+  async function selectChartBarBubbleBody(bubble: HTMLElement) {
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 1 });
+    fireEvent.pointerUp(body, {
+      ...CHART_BODY_XY,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectChartBarSelectedBubbleIds([BUBBLE]);
+  }
+
+  it("chartBarBubble_edgeAndCornerHitsAtScale1", async () => {
+    const bubble = await mountChartBarBubbleUnselected();
+    expect(bubble.style.left).toBe("364px");
+    expect(bubble.style.top).toBe("50px");
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const inDoc = doc.bubbles?.find((item) => item.id === BUBBLE);
+    expect(inDoc?.width).toBe(140);
+    expect(inDoc?.dx).toBe(12);
+    expect(inDoc?.dy).toBe(-30);
+    const box = chartBarBubbleInOverlay();
+    const right = box.querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="right"]',
+    );
+    const top = box.querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="top"]',
+    );
+    const corner = box.querySelector(
+      '.sidebar-bubble-corner-hit[data-bubble-corner="top-right"]',
+    );
+    if (!(right instanceof HTMLElement)) throw new Error("right edge missing");
+    if (!(top instanceof HTMLElement)) throw new Error("top edge missing");
+    if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
+    expect(right.style.width).toBe("6px");
+    expect(right.style.right).toBe("-3.5px");
+    expect(right.style.cursor).toBe("ew-resize");
+    expect(top.style.height).toBe("6px");
+    expect(top.style.cursor).toBe("grab");
+    expect(corner.style.width).toBe("10px");
+    expect(corner.style.height).toBe("10px");
+    expect(corner.style.right).toBe("-5.5px");
+    expect(corner.style.cursor).toBe("ew-resize");
+  }, 15000);
+
+  it("chartBarBubble_selectedRightEdgeDragWidensWidth", async () => {
+    const bubble = await mountChartBarBubbleUnselected();
+    await selectChartBarBubbleBody(bubble);
+    const edge = chartBarBubbleInOverlay().querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="right"]',
+    );
+    if (!(edge instanceof HTMLElement)) throw new Error("right edge missing");
+    fireEvent.pointerDown(edge, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(edge, {
+      clientX: 110,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(edge, {
+      clientX: 110,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("364px");
+    expect(bubble.style.top).toBe("50px");
+    expect(bubble.style.width).toBe("150px");
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === BUBBLE);
+    expect(moved?.width).toBe(150);
+    expect(moved?.dx).toBe(12);
+    expect(moved?.dy).toBe(-30);
+    await expectChartBarSelectedBubbleIds([BUBBLE]);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeEnabled();
+  }, 15000);
+
+  it("chartBarBubble_selectedLeftEdgeDragKeepsRightEdge", async () => {
+    const bubble = await mountChartBarBubbleUnselected();
+    await selectChartBarBubbleBody(bubble);
+    const edge = chartBarBubbleInOverlay().querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="left"]',
+    );
+    if (!(edge instanceof HTMLElement)) throw new Error("left edge missing");
+    fireEvent.pointerDown(edge, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(edge, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(edge, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("354px");
+    expect(bubble.style.top).toBe("50px");
+    expect(bubble.style.width).toBe("150px");
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === BUBBLE);
+    expect(moved?.width).toBe(150);
+    expect(moved?.dx).toBe(2);
+    expect(moved?.dy).toBe(-30);
+  }, 15000);
+
+  it("chartBarBubble_selectedTopEdgeDragMovesLikeBody", async () => {
+    const bubble = await mountChartBarBubbleUnselected();
+    await selectChartBarBubbleBody(bubble);
+    const edge = chartBarBubbleInOverlay().querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="top"]',
+    );
+    if (!(edge instanceof HTMLElement)) throw new Error("top edge missing");
+    fireEvent.pointerDown(edge, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(edge, {
+      clientX: 110,
+      clientY: 90,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(edge, {
+      clientX: 110,
+      clientY: 90,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("374px");
+    expect(bubble.style.top).toBe("60px");
+    expect(bubble.style.width).toBe("140px");
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === BUBBLE);
+    expect(moved?.width).toBe(140);
+    expect(moved?.dx).toBe(22);
+    expect(moved?.dy).toBe(-20);
+  }, 15000);
+
+  it("chartBarBubble_selectedBottomEdgeDragMovesLikeBody", async () => {
+    const bubble = await mountChartBarBubbleUnselected();
+    await selectChartBarBubbleBody(bubble);
+    const edge = chartBarBubbleInOverlay().querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="bottom"]',
+    );
+    if (!(edge instanceof HTMLElement)) throw new Error("bottom edge missing");
+    fireEvent.pointerDown(edge, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(edge, {
+      clientX: 110,
+      clientY: 90,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(edge, {
+      clientX: 110,
+      clientY: 90,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("374px");
+    expect(bubble.style.top).toBe("60px");
+    expect(bubble.style.width).toBe("140px");
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === BUBBLE);
+    expect(moved?.width).toBe(140);
+    expect(moved?.dx).toBe(22);
+    expect(moved?.dy).toBe(-20);
+  }, 15000);
+
+  it("chartBarBubble_selectedTopRightCornerIgnoresVertical", async () => {
+    const bubble = await mountChartBarBubbleUnselected();
+    await selectChartBarBubbleBody(bubble);
+    const corner = chartBarBubbleInOverlay().querySelector(
+      '.sidebar-bubble-corner-hit[data-bubble-corner="top-right"]',
+    );
+    if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
+    fireEvent.pointerDown(corner, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(corner, {
+      clientX: 110,
+      clientY: 100,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(corner, {
+      clientX: 110,
+      clientY: 100,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("364px");
+    expect(bubble.style.top).toBe("50px");
+    expect(bubble.style.width).toBe("150px");
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === BUBBLE);
+    expect(moved?.width).toBe(150);
+    expect(moved?.dx).toBe(12);
+    expect(moved?.dy).toBe(-30);
+  }, 15000);
+
+  it("chartBarBubble_selectedBottomRightCornerIgnoresVertical", async () => {
+    const bubble = await mountChartBarBubbleUnselected();
+    await selectChartBarBubbleBody(bubble);
+    const corner = chartBarBubbleInOverlay().querySelector(
+      '.sidebar-bubble-corner-hit[data-bubble-corner="bottom-right"]',
+    );
+    if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
+    fireEvent.pointerDown(corner, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(corner, {
+      clientX: 110,
+      clientY: 100,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(corner, {
+      clientX: 110,
+      clientY: 100,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("364px");
+    expect(bubble.style.top).toBe("50px");
+    expect(bubble.style.width).toBe("150px");
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === BUBBLE);
+    expect(moved?.width).toBe(150);
+    expect(moved?.dx).toBe(12);
+    expect(moved?.dy).toBe(-30);
+  }, 15000);
+
+  it("chartBarBubble_selectedTopLeftCornerIgnoresVertical", async () => {
+    const bubble = await mountChartBarBubbleUnselected();
+    await selectChartBarBubbleBody(bubble);
+    const corner = chartBarBubbleInOverlay().querySelector(
+      '.sidebar-bubble-corner-hit[data-bubble-corner="top-left"]',
+    );
+    if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
+    fireEvent.pointerDown(corner, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(corner, {
+      clientX: 90,
+      clientY: 100,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(corner, {
+      clientX: 90,
+      clientY: 100,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("354px");
+    expect(bubble.style.top).toBe("50px");
+    expect(bubble.style.width).toBe("150px");
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === BUBBLE);
+    expect(moved?.width).toBe(150);
+    expect(moved?.dx).toBe(2);
+    expect(moved?.dy).toBe(-30);
+  }, 15000);
+
+  it("chartBarBubble_selectedBottomLeftCornerIgnoresVertical", async () => {
+    const bubble = await mountChartBarBubbleUnselected();
+    await selectChartBarBubbleBody(bubble);
+    const corner = chartBarBubbleInOverlay().querySelector(
+      '.sidebar-bubble-corner-hit[data-bubble-corner="bottom-left"]',
+    );
+    if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
+    fireEvent.pointerDown(corner, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(corner, {
+      clientX: 90,
+      clientY: 100,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(corner, {
+      clientX: 90,
+      clientY: 100,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("354px");
+    expect(bubble.style.top).toBe("50px");
+    expect(bubble.style.width).toBe("150px");
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === BUBBLE);
+    expect(moved?.width).toBe(150);
+    expect(moved?.dx).toBe(2);
+    expect(moved?.dy).toBe(-30);
+  }, 15000);
+
+  it("chartBarBubble_nonLeftEdgeDragDoesNotResize", async () => {
+    const bubble = await mountChartBarBubbleUnselected();
+    await selectChartBarBubbleBody(bubble);
+    const edge = chartBarBubbleInOverlay().querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="right"]',
+    );
+    if (!(edge instanceof HTMLElement)) throw new Error("right edge missing");
+    fireEvent.pointerDown(edge, {
+      clientX: 100,
+      clientY: 80,
+      button: 2,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(edge, {
+      clientX: 110,
+      clientY: 80,
+      button: 2,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(edge, {
+      clientX: 110,
+      clientY: 80,
+      button: 2,
+      pointerId: 2,
+      bubbles: true,
+    });
+    await expectChartBarSelectedBubbleIds([BUBBLE]);
+    expect(bubble.style.left).toBe("364px");
+    expect(bubble.style.top).toBe("50px");
+    expect(bubble.style.width).toBe("140px");
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === BUBBLE);
+    expect(moved?.width).toBe(140);
+    expect(moved?.dx).toBe(12);
+    expect(moved?.dy).toBe(-30);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+  }, 15000);
+
+  it("chartBarBubble_selectedLeftEdgeDragStopsAtWidth72", async () => {
+    const bubble = await mountChartBarBubbleUnselected();
+    await selectChartBarBubbleBody(bubble);
+    const edge = chartBarBubbleInOverlay().querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="left"]',
+    );
+    if (!(edge instanceof HTMLElement)) throw new Error("left edge missing");
+    fireEvent.pointerDown(edge, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(edge, {
+      clientX: 180,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(edge, {
+      clientX: 180,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("432px");
+    expect(bubble.style.top).toBe("50px");
+    expect(bubble.style.width).toBe("72px");
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === BUBBLE);
+    expect(moved?.width).toBe(72);
+    expect(moved?.dx).toBe(80);
+    expect(moved?.dy).toBe(-30);
+  }, 15000);
+
+  it("chartBarBubble_unselectedRightEdgeDragAt3pxMovesNotWidth", async () => {
+    const bubble = await mountChartBarBubbleUnselected();
+    const edge = chartBarBubbleInOverlay().querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="right"]',
+    );
+    if (!(edge instanceof HTMLElement)) throw new Error("right edge missing");
+    fireEvent.pointerDown(edge, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    await expectChartBarSelectedBubbleIds([]);
+    fireEvent.pointerMove(edge, {
+      clientX: 103,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    await expectChartBarSelectedBubbleIds([BUBBLE]);
+    fireEvent.pointerUp(edge, {
+      clientX: 103,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("367px");
+    expect(bubble.style.top).toBe("50px");
+    expect(bubble.style.width).toBe("140px");
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === BUBBLE);
+    expect(moved?.width).toBe(140);
+    expect(moved?.dx).toBe(15);
+    expect(moved?.dy).toBe(-30);
+  }, 15000);
+
+  it("chartBarBubble_selectedRightEdgeCommitClearsExplanationAndUndoRestoresWidth", async () => {
+    const bubble = await mountChartBarBubbleUnselected();
+    await selectChartBarBubbleBody(bubble);
+    await runMcpTool(mcpBridge, MCP_TOOL_EXPLAIN_OVERLAY, {
+      translucent: true,
+      summary: "棒の右辺で消える",
+    });
+    await waitFor(() => {
+      expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
+    });
+    const edge = chartBarBubbleInOverlay().querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="right"]',
+    );
+    if (!(edge instanceof HTMLElement)) throw new Error("right edge missing");
+    fireEvent.pointerDown(edge, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(edge, {
+      clientX: 110,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("364px");
+    expect(bubble.style.top).toBe("50px");
+    expect(bubble.style.width).toBe("150px");
+    expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
+    fireEvent.pointerUp(edge, {
+      clientX: 110,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(screen.queryByText("説明を表示しています")).not.toBeInTheDocument();
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === BUBBLE);
+    expect(moved?.width).toBe(150);
+    expect(moved?.dx).toBe(12);
+    expect(moved?.dy).toBe(-30);
+    fireEvent.click(screen.getByRole("button", { name: "取り消し" }));
+    await waitFor(() => {
+      expect(bubble.style.left).toBe("364px");
+      expect(bubble.style.top).toBe("50px");
+      expect(bubble.style.width).toBe("140px");
+    });
+    const undone = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const restored = undone.bubbles?.find((item) => item.id === BUBBLE);
+    expect(restored?.width).toBe(140);
+    expect(restored?.dx).toBe(12);
+    expect(restored?.dy).toBe(-30);
+    expect(screen.queryByText("説明を表示しています")).not.toBeInTheDocument();
+  }, 15000);
+
+  it("chartBarBubbleEdge_absentWhenTaskFiltered", async () => {
+    const path = "/tmp/chart-bar-bubbles/edge-filtered.json";
+    await mountApp({ path, contents: scheduleJsonFilteredBarBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartBarBubblesVisible();
+    expect(
+      document.querySelectorAll(
+        ".chart-bar-bubbles-overlay .sidebar-bubble-edge-hit",
+      ),
+    ).toHaveLength(4);
+    const search = screen.getByLabelText("タスク名で検索");
+    fireEvent.change(search, { target: { value: "ZYX_NO_TASK_MATCHES" } });
+    await waitFor(() => {
+      expect(
+        document.querySelectorAll(
+          ".chart-bar-bubbles-overlay .sidebar-bubble-edge-hit",
+        ),
+      ).toHaveLength(0);
+    });
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles).toHaveLength(1);
+    expect(doc.bubbles?.[0]?.text).toBe("バー吹き出し");
+  }, 15000);
+
+  it("chartBarBubbleEdge_absentWhenTaskRowCollapsed", async () => {
+    const path = "/tmp/chart-bar-bubbles/edge-collapsed-row.json";
+    await mountApp(
+      { path, contents: scheduleJsonBarBubbleOnCollapsedCategoryTask() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, {
+      collapsedCategoryIds: [CAT_COLLAPSED],
+    });
+    await waitFor(() => {
+      expect(
+        document.querySelectorAll(
+          ".chart-bar-bubbles-overlay .sidebar-bubble-edge-hit",
+        ),
+      ).toHaveLength(0);
+    });
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles).toHaveLength(1);
+    expect(doc.bubbles?.[0]?.text).toBe("畳み行");
+  }, 15000);
+
+  it("chartBarBubbleEdge_absentWhileCollapsed", async () => {
+    const path = "/tmp/chart-bar-bubbles/edge-parent-collapsed.json";
+    await mountApp({ path, contents: scheduleJsonBarBubbleChain() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartBarBubblesVisible();
+    await waitFor(() => expect(appChartBarBubbleElements()).toHaveLength(2));
+    const parent = document.querySelector(
+      `[data-bubble-id="${BUBBLE}"][data-chart-bar-bubble]`,
+    ) as HTMLElement;
+    const right = parent.querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="right"]',
+    );
+    if (!(right instanceof HTMLElement)) throw new Error("right edge missing");
+    expect(right.style.width).toBe("6px");
+    await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, {
+      collapsedBubbleIds: [BUBBLE],
+    });
+    await waitFor(() => {
+      expect(
+        document.querySelectorAll(
+          ".chart-bar-bubbles-overlay .sidebar-bubble-edge-hit",
+        ),
+      ).toHaveLength(0);
+      const marker = document.querySelector(
+        `[data-bubble-id="${BUBBLE}"].sidebar-bubble-collapsed-marker`,
+      );
+      expect(marker?.textContent).toBe("+");
+    });
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles).toHaveLength(2);
+  }, 15000);
+
+  it("chartBarBubbleEdge_absentWhenBubblesHidden", async () => {
+    const path = "/tmp/chart-bar-bubbles/edge-hidden-all.json";
+    await mountApp({ path, contents: scheduleJsonFilteredBarBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, { bubblesHidden: true });
+    await waitFor(() =>
+      expect(
+        document.querySelectorAll(
+          ".chart-bar-bubbles-overlay .sidebar-bubble-edge-hit",
+        ),
+      ).toHaveLength(0),
+    );
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles).toHaveLength(1);
+    expect(doc.bubbles?.[0]?.text).toBe("バー吹き出し");
+  }, 15000);
+
+  it("chartBarBubbleEdge_excludedFromMcpPng", async () => {
+    const bubble = await mountChartBarBubbleUnselected();
+    const edge = chartBarBubbleInOverlay().querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="right"]',
+    );
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(edge instanceof HTMLElement)) throw new Error("edge missing");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    expect(shouldCaptureNodeForMcp(edge)).toBe(false);
+    expect(shouldCaptureNodeForMcp(body)).toBe(true);
+  }, 15000);
+
+  async function mountChartBarBubbleUnselectedAtScale2() {
+    localStorage.setItem(DISPLAY_SCALE_LS_KEY, "2");
+    const path = "/tmp/chart-bar-bubbles/edge-scale2.json";
+    await mountApp(
+      { path, contents: scheduleJsonFilteredBarBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartBarBubblesVisible();
+    await waitFor(() =>
+      expect(getComputedStyle(document.documentElement).getPropertyValue("--s")).toBe(
+        "2",
+      ),
+    );
+    const bubble = await waitFor(() => {
+      const el = document.querySelector(
+        `[data-bubble-id="${BUBBLE}"]`,
+      ) as HTMLElement | null;
+      if (el == null) throw new Error("bubble missing");
+      return el;
+    });
+    return bubble;
+  }
+
+  it("chartBarBubble_edgeHitIs12pxAtScale2", async () => {
+    await mountChartBarBubbleUnselectedAtScale2();
+    const right = chartBarBubbleInOverlay().querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="right"]',
+    );
+    const corner = chartBarBubbleInOverlay().querySelector(
+      '.sidebar-bubble-corner-hit[data-bubble-corner="top-right"]',
+    );
+    if (!(right instanceof HTMLElement)) throw new Error("right edge missing");
+    if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
+    expect(right.style.width).toBe("12px");
+    expect(right.style.right).toBe("-6.5px");
+    expect(corner.style.width).toBe("20px");
+    expect(corner.style.height).toBe("20px");
+    expect(corner.style.right).toBe("-10.5px");
   }, 15000);
 });

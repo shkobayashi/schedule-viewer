@@ -19,7 +19,7 @@ const CHART_MILESTONE_BUBBLE_HOST = {
   collapsedHasSidebarBubbleClass: false,
   emitAttachDataset: false,
   allowMove: true,
-  allowResize: false,
+  allowResize: true,
   allowTextEdit: true,
 };
 
@@ -57,6 +57,11 @@ type ChartMilestoneBubblesProps = {
     dy: number,
     touchOrder: boolean,
   ) => void;
+  onCommitSpeechBubbleWidth?: (
+    bubbleId: ScheduleId,
+    width: number,
+    dx?: number,
+  ) => void;
   onSpeechBubbleDraggingChange?: (dragging: boolean) => void;
   rowRetargetCandidates?: readonly RowRetargetCandidate[];
   onCommitSpeechBubbleText?: (bubbleId: ScheduleId, text: string) => void;
@@ -89,6 +94,7 @@ export function ChartMilestoneBubbles({
   speechBubbleEditingId = null,
   onCommitSpeechBubbleRetarget,
   onCommitSpeechBubbleMove,
+  onCommitSpeechBubbleWidth,
   onSpeechBubbleDraggingChange,
   rowRetargetCandidates = [],
   onCommitSpeechBubbleText,
@@ -163,6 +169,7 @@ export function ChartMilestoneBubbles({
       speechBubbleEditingId={speechBubbleEditingId}
       onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
       onCommitSpeechBubbleMove={onCommitSpeechBubbleMove}
+      onCommitSpeechBubbleWidth={onCommitSpeechBubbleWidth}
       onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
       rowRetargetCandidates={rowRetargetCandidates}
       tailKeyPrefix="chart-ms-tail-"

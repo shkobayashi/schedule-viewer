@@ -7,6 +7,11 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
+import { EXPLANATION_OVERLAY_CAPTURE_ATTR } from "../model/captureMainForMcp";
+import {
+  speechBubbleCornerHitInlineStyle,
+  speechBubbleEdgeHitInlineStyle,
+} from "../model/speechBubbleGesture";
 import type { ScheduleId } from "../model/types";
 
 export type SpeechBubbleBoxMarker =
@@ -54,8 +59,22 @@ type SpeechBubbleBoxProps = {
   };
   showCollapseToggle?: boolean;
   expandedBorderTopWidthPx?: number;
+  showResizeHits?: boolean;
+  uiScale?: number;
+  resizeHitBorderBoxPx?: number;
+  onResizeHitPointerDown?: (
+    event: ReactPointerEvent<HTMLElement>,
+  ) => void;
   children: ReactNode;
 };
+
+const BUBBLE_EDGES = ["left", "right", "top", "bottom"] as const;
+const BUBBLE_CORNERS = [
+  "top-left",
+  "top-right",
+  "bottom-left",
+  "bottom-right",
+] as const;
 
 function markerDataset(
   marker: SpeechBubbleBoxMarker,
@@ -92,6 +111,10 @@ export function SpeechBubbleBox(props: SpeechBubbleBoxProps) {
     expandedShellProps,
     showCollapseToggle = true,
     expandedBorderTopWidthPx,
+    showResizeHits = false,
+    uiScale = 1,
+    resizeHitBorderBoxPx = 1,
+    onResizeHitPointerDown,
     children,
   } = props;
 
@@ -201,6 +224,74 @@ export function SpeechBubbleBox(props: SpeechBubbleBoxProps) {
       }}
     >
       {children}
+      {showResizeHits ? (
+        <>
+          {BUBBLE_EDGES.map((edge) => (
+            <div
+              key={edge}
+              className={`sidebar-bubble-edge-hit${
+                edge === "right" ? " sidebar-bubble-resize-handle" : ""
+              }`}
+              data-bubble-id={bubbleId}
+              data-bubble-edge={edge}
+              {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
+              aria-hidden
+              style={speechBubbleEdgeHitInlineStyle(
+                edge,
+                uiScale,
+                resizeHitBorderBoxPx,
+              )}
+              onPointerDown={(event) => {
+                onResizeHitPointerDown?.(event);
+              }}
+              onMouseDown={(event) => {
+                if (onResizeHitPointerDown == null) return;
+                onResizeHitPointerDown({
+                  button: event.button,
+                  pointerId: 1,
+                  clientX: event.clientX,
+                  clientY: event.clientY,
+                  stopPropagation: () => event.stopPropagation(),
+                  preventDefault: () => event.preventDefault(),
+                  currentTarget: event.currentTarget,
+                  target: event.target,
+                } as unknown as ReactPointerEvent<HTMLElement>);
+              }}
+            />
+          ))}
+          {BUBBLE_CORNERS.map((corner) => (
+            <div
+              key={corner}
+              className="sidebar-bubble-corner-hit"
+              data-bubble-id={bubbleId}
+              data-bubble-corner={corner}
+              {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
+              aria-hidden
+              style={speechBubbleCornerHitInlineStyle(
+                corner,
+                uiScale,
+                resizeHitBorderBoxPx,
+              )}
+              onPointerDown={(event) => {
+                onResizeHitPointerDown?.(event);
+              }}
+              onMouseDown={(event) => {
+                if (onResizeHitPointerDown == null) return;
+                onResizeHitPointerDown({
+                  button: event.button,
+                  pointerId: 1,
+                  clientX: event.clientX,
+                  clientY: event.clientY,
+                  stopPropagation: () => event.stopPropagation(),
+                  preventDefault: () => event.preventDefault(),
+                  currentTarget: event.currentTarget,
+                  target: event.target,
+                } as unknown as ReactPointerEvent<HTMLElement>);
+              }}
+            />
+          ))}
+        </>
+      ) : null}
       {showCollapseToggle ? (
         <button
           type="button"

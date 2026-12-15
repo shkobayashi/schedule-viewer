@@ -827,6 +827,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `layoutSidebarBubblePaint_defaultBubbleLeftGapFromChart_atScale2` | EDIT-24 |
 | 同上 | `layoutSidebarBubblePaint_scrollYMovesTopWithRow_notScrollX` | EDIT-24 |
 | 同上 | `layoutSidebarBubblePaint_returnsNullWhenRowCulled` | EDIT-24 |
+| `speechBubbleGesture.test.ts` | `resizeBubbleWidth clamps at 72 and adjusts dx on left edge` | EDIT-24 |
+| 同上 | `hitTest treats edge and corner hits with widthEdge or body` | EDIT-24 |
+| 同上 | `speechBubbleEdgeHitInlineStyle uses scale1 offsets` | EDIT-24 |
 | `Sidebar.bubbles.dom.test.tsx` | `creates, edits, drags, undoes, deletes, and hides culled bubbles` | EDIT-24 |
 | 同上 | `collapseMarker_replacesBubbleBodyUntilKeyboardExpands` | EDIT-24, NAV-08 |
 | 同上 | `collapseToggleButton_collapsesThenPlusExpands` | EDIT-24 |
@@ -1258,9 +1261,74 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `ChartMilestoneBubbles.chrome.test.tsx` | `chartMilestoneBubble_bodyDragAt3pxMovesBox`、`chartMilestoneBubble_bodyDragAt2pxDoesNotMove`、`chartMilestoneBubble_textDragPast3pxMovesBox`、`chartMilestoneBubble_shellDragPast3pxDoesNotMoveBox`、`chartMilestoneBubble_nonLeftDragDoesNotMove`、`chartMilestoneBubble_bodyDragCommitClearsExplanationAndUndoRestores` | EDIT-24 |
 | `ChartLinkBubbles.chrome.test.tsx` | `chartPredecessorBubble_bodyDragAt2pxDoesNotMove`、`chartPredecessorBubble_bodyDragAt3pxMovesBox`、`chartPredecessorBubble_textDragPast3pxMovesBox`、`chartPredecessorBubble_shellDragPast3pxDoesNotMoveBox`、`chartPredecessorBubble_nonLeftDragDoesNotMove`、`chartPredecessorBubble_bodyDragCommitClearsExplanationAndUndoRestores`、`chartConnectionBubble_bodyDragAt2pxDoesNotMove`、`chartConnectionBubble_bodyDragAt3pxMovesBox`、`chartConnectionBubble_textDragPast3pxMovesBox`、`chartConnectionBubble_shellDragPast3pxDoesNotMoveBox`、`chartConnectionBubble_nonLeftDragDoesNotMove`、`chartConnectionBubble_bodyDragCommitClearsExplanationAndUndoRestores` | EDIT-24 |
 | `ChartBarBubbles.chrome.test.tsx` | `chartBarAndSidebar_movePast3pxUnchanged` | EDIT-24 |
+| `Sidebar.bubbles.dom.test.tsx` | `sidebarBubble_selectedRightEdgeCommitClearsExplanationAndUndoRestoresWidth`、`sidebarBubbleEdge_hiddenWhenRowFiltered`、`sidebarBubbleEdge_hiddenWhenRowCollapsed`、`sidebarBubbleEdge_absentWhileCollapsed`、`sidebarBubbleEdge_absentWhenBubblesHidden`、`sidebarBubbleEdge_omittedFromExportHtml`、`sidebarBubbleEdge_excludedFromMcpPng`、`sidebarBubbleEdge_hitIs12pxAndCorner20pxAtScale2` | EDIT-24 |
+| `ChartBarBubbles.chrome.test.tsx` | `chartBarBubble_selectedRightEdgeCommitClearsExplanationAndUndoRestoresWidth`、`chartBarBubbleEdge_absentWhenTaskFiltered`、`chartBarBubbleEdge_absentWhenTaskRowCollapsed`、`chartBarBubbleEdge_absentWhileCollapsed`、`chartBarBubbleEdge_absentWhenBubblesHidden`、`chartBarBubbleEdge_excludedFromMcpPng`、`chartBarBubble_edgeHitIs12pxAtScale2` | EDIT-24 |
+| `ChartMilestoneBubbles.chrome.test.tsx` | `chartMilestoneBubble_selectedRightEdgeCommitClearsExplanationAndUndoRestoresWidth`、`chartMilestoneBubbleEdge_staysWhenTaskRowCollapsed`、`chartMilestoneBubbleEdge_absentWhileCollapsed`、`chartMilestoneBubbleEdge_absentWhenBubblesHidden`、`chartMilestoneBubbleEdge_excludedFromMcpPng`、`chartMilestoneBubble_edgeHitIs12pxAtScale2` | EDIT-24 |
+| `ChartLinkBubbles.chrome.test.tsx` | `chartPredecessorBubble_selectedRightEdgeCommitClearsExplanationAndUndoRestoresWidth`、`chartConnectionBubble_selectedRightEdgeCommitClearsExplanationAndUndoRestoresWidth`、`chartPredecessorBubbleEdge_absentWhenEndpointFiltered`、`chartPredecessorBubbleEdge_absentWhileCollapsed`、`chartPredecessorBubbleEdge_excludedFromMcpPng`、`chartPredecessorBubble_edgeHitIs12pxAtScale2`、`chartConnectionBubbleEdge_absentWhenEndpointFiltered`、`chartConnectionBubbleEdge_absentWhileCollapsed`、`chartConnectionBubbleEdge_excludedFromMcpPng`、`chartConnectionBubble_edgeHitIs12pxAtScale2` | EDIT-24 |
 | `ChartBarBubbles.chrome.test.tsx` | `chartBarBubbleTextAlign_menuSetsCenterAndRightOnBodyAndInput` | EDIT-24 |
 | `ChartMilestoneBubbles.chrome.test.tsx` | `chartMilestoneBubbleTextAlign_menuSetsCenterAndRightOnBodyAndInput` | EDIT-24 |
 | `ChartLinkBubbles.chrome.test.tsx` | `chartConnectionBubbleTextAlign_menuSetsCenterAndRightOnBodyAndInput` | EDIT-24 |
+| `ChartBarBubbles.chrome.test.tsx` | `chartBarBubble_edgeAndCornerHitsAtScale1` | EDIT-24 |
+| 同上 | `chartBarBubble_selectedRightEdgeDragWidensWidth` | EDIT-24 |
+| 同上 | `chartBarBubble_selectedLeftEdgeDragKeepsRightEdge` | EDIT-24 |
+| 同上 | `chartBarBubble_selectedTopEdgeDragMovesLikeBody` | EDIT-24 |
+| 同上 | `chartBarBubble_selectedBottomEdgeDragMovesLikeBody` | EDIT-24 |
+| 同上 | `chartBarBubble_selectedTopRightCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `chartBarBubble_selectedBottomRightCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `chartBarBubble_selectedTopLeftCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `chartBarBubble_selectedBottomLeftCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `chartBarBubble_nonLeftEdgeDragDoesNotResize` | EDIT-24 |
+| 同上 | `chartBarBubble_selectedLeftEdgeDragStopsAtWidth72` | EDIT-24 |
+| 同上 | `chartBarBubble_unselectedRightEdgeDragAt3pxMovesNotWidth` | EDIT-24 |
+| `ChartLinkBubbles.chrome.test.tsx` | `chartPredecessorBubble_edgeAndCornerHitsAtScale1` | EDIT-24 |
+| 同上 | `chartPredecessorBubble_selectedRightEdgeDragWidensWidth` | EDIT-24 |
+| 同上 | `chartPredecessorBubble_selectedLeftEdgeDragKeepsRightEdge` | EDIT-24 |
+| 同上 | `chartPredecessorBubble_selectedTopEdgeDragMovesLikeBody` | EDIT-24 |
+| 同上 | `chartPredecessorBubble_selectedBottomEdgeDragMovesLikeBody` | EDIT-24 |
+| 同上 | `chartPredecessorBubble_selectedTopRightCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `chartPredecessorBubble_selectedBottomRightCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `chartPredecessorBubble_selectedTopLeftCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `chartPredecessorBubble_selectedBottomLeftCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `chartPredecessorBubble_nonLeftEdgeDragDoesNotResize` | EDIT-24 |
+| 同上 | `chartPredecessorBubble_selectedLeftEdgeDragStopsAtWidth72` | EDIT-24 |
+| 同上 | `chartPredecessorBubble_unselectedRightEdgeDragAt3pxMovesNotWidth` | EDIT-24 |
+| 同上 | `chartConnectionBubble_edgeAndCornerHitsAtScale1` | EDIT-24 |
+| 同上 | `chartConnectionBubble_selectedRightEdgeDragWidensWidth` | EDIT-24 |
+| 同上 | `chartConnectionBubble_selectedLeftEdgeDragKeepsRightEdge` | EDIT-24 |
+| 同上 | `chartConnectionBubble_selectedTopEdgeDragMovesLikeBody` | EDIT-24 |
+| 同上 | `chartConnectionBubble_selectedBottomEdgeDragMovesLikeBody` | EDIT-24 |
+| 同上 | `chartConnectionBubble_selectedTopRightCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `chartConnectionBubble_selectedBottomRightCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `chartConnectionBubble_selectedTopLeftCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `chartConnectionBubble_selectedBottomLeftCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `chartConnectionBubble_nonLeftEdgeDragDoesNotResize` | EDIT-24 |
+| 同上 | `chartConnectionBubble_selectedLeftEdgeDragStopsAtWidth72` | EDIT-24 |
+| 同上 | `chartConnectionBubble_unselectedRightEdgeDragAt3pxMovesNotWidth` | EDIT-24 |
+| `ChartMilestoneBubbles.chrome.test.tsx` | `chartMilestoneBubble_edgeAndCornerHitsAtScale1` | EDIT-24 |
+| 同上 | `chartMilestoneBubble_selectedRightEdgeDragWidensWidth` | EDIT-24 |
+| 同上 | `chartMilestoneBubble_selectedLeftEdgeDragKeepsRightEdge` | EDIT-24 |
+| 同上 | `chartMilestoneBubble_selectedTopEdgeDragMovesLikeBody` | EDIT-24 |
+| 同上 | `chartMilestoneBubble_selectedBottomEdgeDragMovesLikeBody` | EDIT-24 |
+| 同上 | `chartMilestoneBubble_selectedTopRightCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `chartMilestoneBubble_selectedBottomRightCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `chartMilestoneBubble_selectedTopLeftCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `chartMilestoneBubble_selectedBottomLeftCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `chartMilestoneBubble_nonLeftEdgeDragDoesNotResize` | EDIT-24 |
+| 同上 | `chartMilestoneBubble_selectedLeftEdgeDragStopsAtWidth72` | EDIT-24 |
+| 同上 | `chartMilestoneBubble_unselectedRightEdgeDragAt3pxMovesNotWidth` | EDIT-24 |
+| `Sidebar.bubbles.dom.test.tsx` | `sidebarBubble_edgeAndCornerHitsAtScale1` | EDIT-24 |
+| 同上 | `sidebarBubble_selectedRightEdgeDragWidensWidth` | EDIT-24 |
+| 同上 | `sidebarBubble_selectedLeftEdgeDragKeepsRightEdge` | EDIT-24 |
+| 同上 | `sidebarBubble_selectedTopEdgeDragMovesLikeBody` | EDIT-24 |
+| 同上 | `sidebarBubble_selectedBottomEdgeDragMovesLikeBody` | EDIT-24 |
+| 同上 | `sidebarBubble_selectedTopRightCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `sidebarBubble_selectedBottomRightCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `sidebarBubble_selectedTopLeftCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `sidebarBubble_selectedBottomLeftCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `sidebarBubble_nonLeftEdgeDragDoesNotResize` | EDIT-24 |
+| 同上 | `sidebarBubble_selectedLeftEdgeDragStopsAtWidth72` | EDIT-24 |
+| 同上 | `sidebarBubble_unselectedRightEdgeDragAt3pxMovesNotWidth` | EDIT-24 |
+| 同上 | `sidebarBubble_widthFloorKeepsFullText` | EDIT-24 |
 | `exportHtml.test.ts` | `exportSpeechBubble_textAlignLeavesHtmlSvgAndExcelUnchanged` | EDIT-24, EXPORT-01 |
 | `screenContext.test.ts` | `view_reportsBubblesHidden` | MCP-01, EDIT-24 |
 | `SidebarBubbles.chrome.test.tsx` | `speechBubbleChrome_drawsNothingWhenBubblesHidden` | EDIT-24, MCP-01 |

@@ -2473,10 +2473,13 @@ export function useSchedule(
   );
 
   const commitSpeechBubbleWidth = useCallback(
-    (bubbleId: ScheduleId, width: number) => {
+    (bubbleId: ScheduleId, width: number, dx?: number) => {
+      if (width < 72) return;
       commitDocument((doc) => {
         const list = speechBubblesOrEmpty(doc.bubbles);
-        let next = replaceSpeechBubble(list, bubbleId, { width }) ?? list;
+        const patch: { width: number; dx?: number } = { width };
+        if (dx !== undefined) patch.dx = dx;
+        let next = replaceSpeechBubble(list, bubbleId, patch) ?? list;
         next = moveSpeechBubbleToEnd(next, bubbleId);
         return { ...doc, bubbles: next };
       });
