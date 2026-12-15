@@ -3192,8 +3192,10 @@ describe("ChartBarBubbles chrome", () => {
       });
       fireEvent.change(textarea, { target: { value: CHART_BAR_EDIT_TYPED } });
       const today = screen.getByRole("button", { name: "今日" });
+      const toolbar = document.querySelector(".toolbar");
+      if (!(toolbar instanceof HTMLElement)) throw new Error("toolbar missing");
       const buttons = button === 0 ? 1 : 2;
-      fireEvent.pointerDown(today, {
+      fireEvent.pointerDown(toolbar, {
         clientX: 8,
         clientY: 8,
         button,
@@ -3201,7 +3203,7 @@ describe("ChartBarBubbles chrome", () => {
         pointerId: 1,
         bubbles: true,
       });
-      fireEvent.pointerUp(today, {
+      fireEvent.pointerUp(toolbar, {
         clientX: 8,
         clientY: 8,
         button,
@@ -3209,7 +3211,7 @@ describe("ChartBarBubbles chrome", () => {
         pointerId: 1,
         bubbles: true,
       });
-      fireEvent.click(today, { button, bubbles: true, clientX: 8, clientY: 8 });
+      fireEvent.click(toolbar, { button, bubbles: true, clientX: 8, clientY: 8 });
       const shell = await waitFor(() => {
         const el = document.querySelector(
           `.sidebar-bubble[data-bubble-id="${BUBBLE}"]`,
@@ -3252,8 +3254,9 @@ describe("ChartBarBubbles chrome", () => {
     expect(
       document.querySelector(`.sidebar-bubble-tail-hit[data-bubble-id="${BUBBLE}"]`),
     ).not.toBeNull();
-    const today = screen.getByRole("button", { name: "今日" });
-    fireEvent.pointerDown(today, {
+    const toolbar = document.querySelector(".toolbar");
+    if (!(toolbar instanceof HTMLElement)) throw new Error("toolbar missing");
+    fireEvent.pointerDown(toolbar, {
       clientX: 8,
       clientY: 8,
       button: 0,
@@ -3261,7 +3264,7 @@ describe("ChartBarBubbles chrome", () => {
       pointerId: 1,
       bubbles: true,
     });
-    fireEvent.pointerUp(today, {
+    fireEvent.pointerUp(toolbar, {
       clientX: 8,
       clientY: 8,
       button: 0,
@@ -3269,7 +3272,7 @@ describe("ChartBarBubbles chrome", () => {
       pointerId: 1,
       bubbles: true,
     });
-    fireEvent.click(today, { button: 0, bubbles: true, clientX: 8, clientY: 8 });
+    fireEvent.click(toolbar, { button: 0, bubbles: true, clientX: 8, clientY: 8 });
     const shell = await waitFor(() => {
       const el = document.querySelector(
         `.sidebar-bubble[data-bubble-id="${BUBBLE}"]`,
@@ -3580,9 +3583,10 @@ describe("ChartBarBubbles chrome", () => {
         const el = bubble.querySelector(".sidebar-bubble-textarea");
         if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
       });
-      const today = screen.getByRole("button", { name: "今日" });
+      const toolbar = document.querySelector(".toolbar");
+      if (!(toolbar instanceof HTMLElement)) throw new Error("toolbar missing");
       const buttons = button === 0 ? 1 : 2;
-      fireEvent.pointerDown(today, {
+      fireEvent.pointerDown(toolbar, {
         clientX: 8,
         clientY: 8,
         button,
@@ -3590,7 +3594,7 @@ describe("ChartBarBubbles chrome", () => {
         pointerId: 1,
         bubbles: true,
       });
-      fireEvent.pointerUp(today, {
+      fireEvent.pointerUp(toolbar, {
         clientX: 8,
         clientY: 8,
         button,
@@ -3598,7 +3602,7 @@ describe("ChartBarBubbles chrome", () => {
         pointerId: 1,
         bubbles: true,
       });
-      fireEvent.click(today, { button, bubbles: true, clientX: 8, clientY: 8 });
+      fireEvent.click(toolbar, { button, bubbles: true, clientX: 8, clientY: 8 });
       const shell = await waitFor(() => {
         const el = document.querySelector(
           `.sidebar-bubble[data-bubble-id="${BUBBLE}"]`,
@@ -3749,9 +3753,10 @@ describe("ChartBarBubbles chrome", () => {
           return el;
         });
         fireEvent.change(textarea, { target: { value: blankValue } });
-        const today = screen.getByRole("button", { name: "今日" });
+        const toolbar = document.querySelector(".toolbar");
+        if (!(toolbar instanceof HTMLElement)) throw new Error("toolbar missing");
         const buttons = button === 0 ? 1 : 2;
-        fireEvent.pointerDown(today, {
+        fireEvent.pointerDown(toolbar, {
           clientX: 8,
           clientY: 8,
           button,
@@ -3759,7 +3764,7 @@ describe("ChartBarBubbles chrome", () => {
           pointerId: 1,
           bubbles: true,
         });
-        fireEvent.pointerUp(today, {
+        fireEvent.pointerUp(toolbar, {
           clientX: 8,
           clientY: 8,
           button,
@@ -3767,7 +3772,7 @@ describe("ChartBarBubbles chrome", () => {
           pointerId: 1,
           bubbles: true,
         });
-        fireEvent.click(today, { button, bubbles: true, clientX: 8, clientY: 8 });
+        fireEvent.click(toolbar, { button, bubbles: true, clientX: 8, clientY: 8 });
         const shell = await waitFor(() => {
           const el = document.querySelector(
             `.sidebar-bubble[data-bubble-id="${BUBBLE}"]`,

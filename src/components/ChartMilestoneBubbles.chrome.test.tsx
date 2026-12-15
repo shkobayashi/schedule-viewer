@@ -2769,8 +2769,10 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
       });
       fireEvent.change(textarea, { target: { value: CHART_MS_EDIT_TYPED } });
       const today = screen.getByRole("button", { name: "今日" });
+      const toolbar = document.querySelector(".toolbar");
+      if (!(toolbar instanceof HTMLElement)) throw new Error("toolbar missing");
       const buttons = button === 0 ? 1 : 2;
-      fireEvent.pointerDown(today, {
+      fireEvent.pointerDown(toolbar, {
         clientX: 8,
         clientY: 8,
         button,
@@ -2778,7 +2780,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
         pointerId: 1,
         bubbles: true,
       });
-      fireEvent.pointerUp(today, {
+      fireEvent.pointerUp(toolbar, {
         clientX: 8,
         clientY: 8,
         button,
@@ -2786,7 +2788,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
         pointerId: 1,
         bubbles: true,
       });
-      fireEvent.click(today, { button, bubbles: true, clientX: 8, clientY: 8 });
+      fireEvent.click(toolbar, { button, bubbles: true, clientX: 8, clientY: 8 });
       const shell = await waitFor(() => {
         const el = document.querySelector(
           `.sidebar-bubble[data-bubble-id="${BUBBLE}"]`,
@@ -3096,9 +3098,10 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
         const el = bubble.querySelector(".sidebar-bubble-textarea");
         if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
       });
-      const today = screen.getByRole("button", { name: "今日" });
+      const toolbar = document.querySelector(".toolbar");
+      if (!(toolbar instanceof HTMLElement)) throw new Error("toolbar missing");
       const buttons = button === 0 ? 1 : 2;
-      fireEvent.pointerDown(today, {
+      fireEvent.pointerDown(toolbar, {
         clientX: 8,
         clientY: 8,
         button,
@@ -3106,7 +3109,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
         pointerId: 1,
         bubbles: true,
       });
-      fireEvent.pointerUp(today, {
+      fireEvent.pointerUp(toolbar, {
         clientX: 8,
         clientY: 8,
         button,
@@ -3114,7 +3117,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
         pointerId: 1,
         bubbles: true,
       });
-      fireEvent.click(today, { button, bubbles: true, clientX: 8, clientY: 8 });
+      fireEvent.click(toolbar, { button, bubbles: true, clientX: 8, clientY: 8 });
       const shell = await waitFor(() => {
         const el = document.querySelector(
           `.sidebar-bubble[data-bubble-id="${BUBBLE}"]`,
@@ -3265,9 +3268,10 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
           return el;
         });
         fireEvent.change(textarea, { target: { value: blankValue } });
-        const today = screen.getByRole("button", { name: "今日" });
+        const toolbar = document.querySelector(".toolbar");
+        if (!(toolbar instanceof HTMLElement)) throw new Error("toolbar missing");
         const buttons = button === 0 ? 1 : 2;
-        fireEvent.pointerDown(today, {
+        fireEvent.pointerDown(toolbar, {
           clientX: 8,
           clientY: 8,
           button,
@@ -3275,7 +3279,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
           pointerId: 1,
           bubbles: true,
         });
-        fireEvent.pointerUp(today, {
+        fireEvent.pointerUp(toolbar, {
           clientX: 8,
           clientY: 8,
           button,
@@ -3283,7 +3287,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
           pointerId: 1,
           bubbles: true,
         });
-        fireEvent.click(today, { button, bubbles: true, clientX: 8, clientY: 8 });
+        fireEvent.click(toolbar, { button, bubbles: true, clientX: 8, clientY: 8 });
         const shell = await waitFor(() => {
           const el = document.querySelector(
             `.sidebar-bubble[data-bubble-id="${BUBBLE}"]`,
