@@ -680,18 +680,29 @@ describe("SpeechBubbleEditChartHit", () => {
       localStorage.clear();
       resetKonvaTestState();
       const bubble = await mountChartBarBubble();
-      await enterBubbleEdit(bubble, CHART_BAR_EDIT_TYPED);
-      const designRow = sidebarTaskRow("設計");
-      expect(designRow.classList.contains("selected")).toBe(false);
-      const barHit = requireHitTarget('[data-konva-hit="task-bar"]');
-      const point = clientPointOnTaskBar(CHART_BAR_TASK_A);
-      dispatchPointerSequence(barHit, point, button);
-      await expectCommittedBubble(CHART_BAR_BUBBLE, CHART_BAR_EDIT_TYPED, {
-        left: "364px",
-        top: "50px",
-        width: "140px",
-      });
-      expect(designRow.classList.contains("selected")).toBe(false);
+      let pointerTarget: EventTarget | null;
+      const onPointerDownCapture = (evt: PointerEvent) => {
+        pointerTarget = evt.target;
+      };
+      document.addEventListener("pointerdown", onPointerDownCapture, true);
+      try {
+        await enterBubbleEdit(bubble, CHART_BAR_EDIT_TYPED);
+        const designRow = sidebarTaskRow("設計");
+        expect(designRow.classList.contains("selected")).toBe(false);
+        const canvas = topListeningCanvas();
+        const point = clientPointOnTaskBar(CHART_BAR_TASK_A);
+        pointerTarget = null;
+        dispatchPointerSequence(canvas, point, button);
+        expect(pointerTarget).toBe(canvas);
+        await expectCommittedBubble(CHART_BAR_BUBBLE, CHART_BAR_EDIT_TYPED, {
+          left: "364px",
+          top: "50px",
+          width: "140px",
+        });
+        expect(designRow.classList.contains("selected")).toBe(false);
+      } finally {
+        document.removeEventListener("pointerdown", onPointerDownCapture, true);
+      }
     }
   });
 
@@ -701,18 +712,29 @@ describe("SpeechBubbleEditChartHit", () => {
       localStorage.clear();
       resetKonvaTestState();
       const bubble = await mountSidebarBubble();
-      await enterBubbleEdit(bubble, SIDEBAR_EDIT_TYPED);
-      const designRow = sidebarTaskRow("設計");
-      expect(designRow.classList.contains("selected")).toBe(false);
-      const barHit = requireHitTarget('[data-konva-hit="task-bar"]');
-      const point = clientPointOnTaskBar(TASK_DESIGN);
-      dispatchPointerSequence(barHit, point, button);
-      await expectCommittedBubble(PRELOADED_BUBBLE_ID, SIDEBAR_EDIT_TYPED, {
-        left: "12px",
-        top: "40px",
-        width: "160px",
-      });
-      expect(designRow.classList.contains("selected")).toBe(false);
+      let pointerTarget: EventTarget | null;
+      const onPointerDownCapture = (evt: PointerEvent) => {
+        pointerTarget = evt.target;
+      };
+      document.addEventListener("pointerdown", onPointerDownCapture, true);
+      try {
+        await enterBubbleEdit(bubble, SIDEBAR_EDIT_TYPED);
+        const designRow = sidebarTaskRow("設計");
+        expect(designRow.classList.contains("selected")).toBe(false);
+        const canvas = topListeningCanvas();
+        const point = clientPointOnTaskBar(TASK_DESIGN);
+        pointerTarget = null;
+        dispatchPointerSequence(canvas, point, button);
+        expect(pointerTarget).toBe(canvas);
+        await expectCommittedBubble(PRELOADED_BUBBLE_ID, SIDEBAR_EDIT_TYPED, {
+          left: "12px",
+          top: "40px",
+          width: "160px",
+        });
+        expect(designRow.classList.contains("selected")).toBe(false);
+      } finally {
+        document.removeEventListener("pointerdown", onPointerDownCapture, true);
+      }
     }
   });
 
@@ -722,18 +744,29 @@ describe("SpeechBubbleEditChartHit", () => {
       localStorage.clear();
       resetKonvaTestState();
       const bubble = await mountMilestoneBubble();
-      await enterBubbleEdit(bubble, CHART_MS_EDIT_TYPED);
-      const designRow = sidebarTaskRow("設計");
-      expect(designRow.classList.contains("selected")).toBe(false);
-      const barHit = requireHitTarget('[data-konva-hit="task-bar"]');
-      const point = clientPointOnTaskBar(CHART_MS_TASK);
-      dispatchPointerSequence(barHit, point, button);
-      await expectCommittedBubble(CHART_MS_BUBBLE, CHART_MS_EDIT_TYPED, {
-        left: "149.5px",
-        top: "-17px",
-        width: "140px",
-      });
-      expect(designRow.classList.contains("selected")).toBe(false);
+      let pointerTarget: EventTarget | null;
+      const onPointerDownCapture = (evt: PointerEvent) => {
+        pointerTarget = evt.target;
+      };
+      document.addEventListener("pointerdown", onPointerDownCapture, true);
+      try {
+        await enterBubbleEdit(bubble, CHART_MS_EDIT_TYPED);
+        const designRow = sidebarTaskRow("設計");
+        expect(designRow.classList.contains("selected")).toBe(false);
+        const canvas = topListeningCanvas();
+        const point = clientPointOnTaskBar(CHART_MS_TASK);
+        pointerTarget = null;
+        dispatchPointerSequence(canvas, point, button);
+        expect(pointerTarget).toBe(canvas);
+        await expectCommittedBubble(CHART_MS_BUBBLE, CHART_MS_EDIT_TYPED, {
+          left: "149.5px",
+          top: "-17px",
+          width: "140px",
+        });
+        expect(designRow.classList.contains("selected")).toBe(false);
+      } finally {
+        document.removeEventListener("pointerdown", onPointerDownCapture, true);
+      }
     }
   });
 
@@ -743,18 +776,29 @@ describe("SpeechBubbleEditChartHit", () => {
       localStorage.clear();
       resetKonvaTestState();
       const bubble = await mountPredecessorBubble();
-      await enterBubbleEdit(bubble, CHART_LINK_PRED_EDIT_TYPED);
-      const implRow = sidebarTaskRow("実装");
-      expect(implRow.classList.contains("selected")).toBe(false);
-      const barHit = requireHitTarget('[data-konva-hit="task-bar"]');
-      const point = clientPointOnTaskBar(CHART_LINK_TASK_B);
-      dispatchPointerSequence(barHit, point, button);
-      await expectCommittedBubble(CHART_LINK_PRED_BUBBLE, CHART_LINK_PRED_EDIT_TYPED, {
-        left: "202px",
-        top: "64px",
-        width: "140px",
-      });
-      expect(implRow.classList.contains("selected")).toBe(false);
+      let pointerTarget: EventTarget | null;
+      const onPointerDownCapture = (evt: PointerEvent) => {
+        pointerTarget = evt.target;
+      };
+      document.addEventListener("pointerdown", onPointerDownCapture, true);
+      try {
+        await enterBubbleEdit(bubble, CHART_LINK_PRED_EDIT_TYPED);
+        const implRow = sidebarTaskRow("実装");
+        expect(implRow.classList.contains("selected")).toBe(false);
+        const canvas = topListeningCanvas();
+        const point = clientPointOnTaskBar(CHART_LINK_TASK_B);
+        pointerTarget = null;
+        dispatchPointerSequence(canvas, point, button);
+        expect(pointerTarget).toBe(canvas);
+        await expectCommittedBubble(CHART_LINK_PRED_BUBBLE, CHART_LINK_PRED_EDIT_TYPED, {
+          left: "202px",
+          top: "64px",
+          width: "140px",
+        });
+        expect(implRow.classList.contains("selected")).toBe(false);
+      } finally {
+        document.removeEventListener("pointerdown", onPointerDownCapture, true);
+      }
     }
   });
 
@@ -764,18 +808,29 @@ describe("SpeechBubbleEditChartHit", () => {
       localStorage.clear();
       resetKonvaTestState();
       const bubble = await mountConnectionBubble();
-      await enterBubbleEdit(bubble, CHART_LINK_CONN_EDIT_TYPED);
-      const verifyRow = sidebarTaskRow("検証");
-      expect(verifyRow.classList.contains("selected")).toBe(false);
-      const barHit = requireHitTarget('[data-konva-hit="task-bar"]');
-      const point = clientPointOnTaskBar(CHART_LINK_TASK_C);
-      dispatchPointerSequence(barHit, point, button);
-      await expectCommittedBubble(CHART_LINK_CONN_BUBBLE, CHART_LINK_CONN_EDIT_TYPED, {
-        left: "199px",
-        top: "71px",
-        width: "140px",
-      });
-      expect(verifyRow.classList.contains("selected")).toBe(false);
+      let pointerTarget: EventTarget | null;
+      const onPointerDownCapture = (evt: PointerEvent) => {
+        pointerTarget = evt.target;
+      };
+      document.addEventListener("pointerdown", onPointerDownCapture, true);
+      try {
+        await enterBubbleEdit(bubble, CHART_LINK_CONN_EDIT_TYPED);
+        const verifyRow = sidebarTaskRow("検証");
+        expect(verifyRow.classList.contains("selected")).toBe(false);
+        const canvas = topListeningCanvas();
+        const point = clientPointOnTaskBar(CHART_LINK_TASK_C);
+        pointerTarget = null;
+        dispatchPointerSequence(canvas, point, button);
+        expect(pointerTarget).toBe(canvas);
+        await expectCommittedBubble(CHART_LINK_CONN_BUBBLE, CHART_LINK_CONN_EDIT_TYPED, {
+          left: "199px",
+          top: "71px",
+          width: "140px",
+        });
+        expect(verifyRow.classList.contains("selected")).toBe(false);
+      } finally {
+        document.removeEventListener("pointerdown", onPointerDownCapture, true);
+      }
     }
   });
 
@@ -785,19 +840,31 @@ describe("SpeechBubbleEditChartHit", () => {
       localStorage.clear();
       resetKonvaTestState();
       const bubble = await mountMilestoneBubble();
-      await enterBubbleEdit(bubble, CHART_MS_EDIT_TYPED);
-      const designRow = sidebarTaskRow("設計");
-      expect(designRow.classList.contains("selected")).toBe(false);
-      const diamond = requireHitTarget('[data-konva-hit="milestone-diamond"]');
-      dispatchPointerSequence(diamond, { clientX: 420, clientY: 48 }, button);
-      await expectCommittedBubble(CHART_MS_BUBBLE, CHART_MS_EDIT_TYPED, {
-        left: "149.5px",
-        top: "-17px",
-        width: "140px",
-      });
-      expect(designRow.classList.contains("selected")).toBe(false);
-      await vi.advanceTimersByTimeAsync(MILESTONE_GUIDE_CLICK_DELAY_MS);
-      expect(document.querySelectorAll("[data-milestone-guide-line]")).toHaveLength(0);
+      let pointerTarget: EventTarget | null;
+      const onPointerDownCapture = (evt: PointerEvent) => {
+        pointerTarget = evt.target;
+      };
+      document.addEventListener("pointerdown", onPointerDownCapture, true);
+      try {
+        await enterBubbleEdit(bubble, CHART_MS_EDIT_TYPED);
+        const designRow = sidebarTaskRow("設計");
+        expect(designRow.classList.contains("selected")).toBe(false);
+        const canvas = topListeningCanvas();
+        const point = { clientX: 420, clientY: 48 };
+        pointerTarget = null;
+        dispatchPointerSequence(canvas, point, button);
+        expect(pointerTarget).toBe(canvas);
+        await expectCommittedBubble(CHART_MS_BUBBLE, CHART_MS_EDIT_TYPED, {
+          left: "149.5px",
+          top: "-17px",
+          width: "140px",
+        });
+        expect(designRow.classList.contains("selected")).toBe(false);
+        await vi.advanceTimersByTimeAsync(MILESTONE_GUIDE_CLICK_DELAY_MS);
+        expect(document.querySelectorAll("[data-milestone-guide-line]")).toHaveLength(0);
+      } finally {
+        document.removeEventListener("pointerdown", onPointerDownCapture, true);
+      }
     }
   });
 
