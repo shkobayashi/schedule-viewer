@@ -154,6 +154,13 @@ export function ChartBubbleRetargetChrome({
     linkMode,
     selectBubble: (bubbleId) => onSelectBubble?.(bubbleId),
   });
+  const beginRetargetRef = useRef<
+    (
+      layout: SidebarBubblePaintLayout,
+      collapsed: boolean,
+      event: ReactPointerEvent<Element>,
+    ) => void
+  >(() => undefined);
   const [retargetActive, setRetargetActive] = useState(false);
   const [retargetHighlight, setRetargetHighlight] =
     useState<ChartBubbleRetargetCandidate | null>(null);
@@ -355,7 +362,7 @@ export function ChartBubbleRetargetChrome({
           currentTarget: captureTarget ?? document.body,
           setPointerCapture: () => undefined,
         } as unknown as ReactPointerEvent<Element>;
-        beginRetarget(
+        beginRetargetRef.current(
           pending.layout,
           pending.collapsed,
           pseudoEvent,
@@ -445,6 +452,7 @@ export function ChartBubbleRetargetChrome({
       event.currentTarget.setPointerCapture(event.pointerId);
     }
   };
+  beginRetargetRef.current = beginRetarget;
 
   const renderShowRetargetHandle =
     sidebarControlled?.showRetargetHandle ?? showRetargetHandle;

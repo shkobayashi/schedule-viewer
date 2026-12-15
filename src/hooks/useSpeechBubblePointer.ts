@@ -37,11 +37,12 @@ export function useSpeechBubblePointer(options: {
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("pointerup", onPointerUp);
     document.addEventListener("pointercancel", onPointerCancel);
+    const outsideDownPointerIds = outsideDownPointerIdsRef.current;
     return () => {
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("pointerup", onPointerUp);
       document.removeEventListener("pointercancel", onPointerCancel);
-      outsideDownPointerIdsRef.current.clear();
+      outsideDownPointerIds.clear();
     };
   }, [selectedBubbleId, clearSelection]);
 }
