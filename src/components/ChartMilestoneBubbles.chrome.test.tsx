@@ -867,6 +867,27 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     return bubble;
   }
 
+  function chartMilestoneBubbleInOverlay(): HTMLElement {
+    const overlay = document.querySelector(".chart-milestone-bubbles-overlay");
+    if (overlay == null) throw new Error("milestone overlay missing");
+    const el = overlay.querySelector(`[data-bubble-id="${BUBBLE}"]`);
+    if (!(el instanceof HTMLElement)) throw new Error("milestone bubble missing");
+    return el;
+  }
+
+  async function selectChartMilestoneBubbleBody(bubble: HTMLElement) {
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 1 });
+    fireEvent.pointerUp(body, {
+      ...CHART_BODY_XY,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectChartMilestoneSelectedBubbleIds([BUBBLE]);
+  }
+
   it("chartMilestoneBubble_releaseOnBodySelectsUnselected", async () => {
     const bubble = await mountChartMilestoneBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
@@ -1356,5 +1377,460 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     expect(hit).not.toBeNull();
     expect(hit?.getAttribute("stroke-width")).toBe("1.5");
   });
+
+  it("chartMilestoneBubble_edgeAndCornerHitsAtScale1", async () => {
+    const bubble = await mountChartMilestoneBubbleUnselected();
+    expect(bubble.style.left).toBe("149.5px");
+    expect(bubble.style.top).toBe("-17px");
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const inDoc = doc.bubbles?.find((item) => item.id === BUBBLE);
+    expect(inDoc?.width).toBe(140);
+    expect(inDoc?.dx).toBe(12);
+    expect(inDoc?.dy).toBe(-30);
+    const box = chartMilestoneBubbleInOverlay();
+    const right = box.querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="right"]',
+    );
+    const top = box.querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="top"]',
+    );
+    const corner = box.querySelector(
+      '.sidebar-bubble-corner-hit[data-bubble-corner="top-right"]',
+    );
+    if (!(right instanceof HTMLElement)) throw new Error("right edge missing");
+    if (!(top instanceof HTMLElement)) throw new Error("top edge missing");
+    if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
+    expect(right.style.width).toBe("6px");
+    expect(right.style.right).toBe("-3.5px");
+    expect(right.style.cursor).toBe("ew-resize");
+    expect(top.style.height).toBe("6px");
+    expect(top.style.cursor).toBe("grab");
+    expect(corner.style.width).toBe("10px");
+    expect(corner.style.height).toBe("10px");
+    expect(corner.style.right).toBe("-5.5px");
+  }, 15000);
+
+  it("chartMilestoneBubble_selectedRightEdgeDragWidensWidth", async () => {
+    const bubble = await mountChartMilestoneBubbleUnselected();
+    await selectChartMilestoneBubbleBody(bubble);
+    const edge = chartMilestoneBubbleInOverlay().querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="right"]',
+    );
+    if (!(edge instanceof HTMLElement)) throw new Error("right edge missing");
+    fireEvent.pointerDown(edge, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(edge, {
+      clientX: 110,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(edge, {
+      clientX: 110,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("149.5px");
+    expect(bubble.style.top).toBe("-17px");
+    expect(bubble.style.width).toBe("150px");
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === BUBBLE);
+    expect(moved?.width).toBe(150);
+    expect(moved?.dx).toBe(12);
+    expect(moved?.dy).toBe(-30);
+    await expectChartMilestoneSelectedBubbleIds([BUBBLE]);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeEnabled();
+  }, 15000);
+
+  it("chartMilestoneBubble_selectedLeftEdgeDragKeepsRightEdge", async () => {
+    const bubble = await mountChartMilestoneBubbleUnselected();
+    await selectChartMilestoneBubbleBody(bubble);
+    const edge = chartMilestoneBubbleInOverlay().querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="left"]',
+    );
+    if (!(edge instanceof HTMLElement)) throw new Error("left edge missing");
+    fireEvent.pointerDown(edge, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(edge, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(edge, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("139.5px");
+    expect(bubble.style.top).toBe("-17px");
+    expect(bubble.style.width).toBe("150px");
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === BUBBLE);
+    expect(moved?.width).toBe(150);
+    expect(moved?.dx).toBe(2);
+    expect(moved?.dy).toBe(-30);
+  }, 15000);
+
+  it("chartMilestoneBubble_selectedTopEdgeDragMovesLikeBody", async () => {
+    const bubble = await mountChartMilestoneBubbleUnselected();
+    await selectChartMilestoneBubbleBody(bubble);
+    const edge = chartMilestoneBubbleInOverlay().querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="top"]',
+    );
+    if (!(edge instanceof HTMLElement)) throw new Error("top edge missing");
+    fireEvent.pointerDown(edge, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(edge, {
+      clientX: 110,
+      clientY: 90,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(edge, {
+      clientX: 110,
+      clientY: 90,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("159.5px");
+    expect(bubble.style.top).toBe("-7px");
+    expect(bubble.style.width).toBe("140px");
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === BUBBLE);
+    expect(moved?.width).toBe(140);
+    expect(moved?.dx).toBe(22);
+    expect(moved?.dy).toBe(-20);
+  }, 15000);
+
+  it("chartMilestoneBubble_selectedBottomEdgeDragMovesLikeBody", async () => {
+    const bubble = await mountChartMilestoneBubbleUnselected();
+    await selectChartMilestoneBubbleBody(bubble);
+    const edge = chartMilestoneBubbleInOverlay().querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="bottom"]',
+    );
+    if (!(edge instanceof HTMLElement)) throw new Error("bottom edge missing");
+    fireEvent.pointerDown(edge, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(edge, {
+      clientX: 110,
+      clientY: 90,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(edge, {
+      clientX: 110,
+      clientY: 90,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("159.5px");
+    expect(bubble.style.top).toBe("-7px");
+    expect(bubble.style.width).toBe("140px");
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === BUBBLE);
+    expect(moved?.width).toBe(140);
+    expect(moved?.dx).toBe(22);
+    expect(moved?.dy).toBe(-20);
+  }, 15000);
+
+  it("chartMilestoneBubble_selectedTopRightCornerIgnoresVertical", async () => {
+    const bubble = await mountChartMilestoneBubbleUnselected();
+    await selectChartMilestoneBubbleBody(bubble);
+    const corner = chartMilestoneBubbleInOverlay().querySelector(
+      '.sidebar-bubble-corner-hit[data-bubble-corner="top-right"]',
+    );
+    if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
+    fireEvent.pointerDown(corner, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(corner, {
+      clientX: 110,
+      clientY: 100,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(corner, {
+      clientX: 110,
+      clientY: 100,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("149.5px");
+    expect(bubble.style.top).toBe("-17px");
+    expect(bubble.style.width).toBe("150px");
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === BUBBLE);
+    expect(moved?.width).toBe(150);
+    expect(moved?.dx).toBe(12);
+    expect(moved?.dy).toBe(-30);
+  }, 15000);
+
+  it("chartMilestoneBubble_selectedBottomRightCornerIgnoresVertical", async () => {
+    const bubble = await mountChartMilestoneBubbleUnselected();
+    await selectChartMilestoneBubbleBody(bubble);
+    const corner = chartMilestoneBubbleInOverlay().querySelector(
+      '.sidebar-bubble-corner-hit[data-bubble-corner="bottom-right"]',
+    );
+    if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
+    fireEvent.pointerDown(corner, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(corner, {
+      clientX: 110,
+      clientY: 100,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(corner, {
+      clientX: 110,
+      clientY: 100,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("149.5px");
+    expect(bubble.style.top).toBe("-17px");
+    expect(bubble.style.width).toBe("150px");
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === BUBBLE);
+    expect(moved?.width).toBe(150);
+    expect(moved?.dx).toBe(12);
+    expect(moved?.dy).toBe(-30);
+  }, 15000);
+
+  it("chartMilestoneBubble_selectedTopLeftCornerIgnoresVertical", async () => {
+    const bubble = await mountChartMilestoneBubbleUnselected();
+    await selectChartMilestoneBubbleBody(bubble);
+    const corner = chartMilestoneBubbleInOverlay().querySelector(
+      '.sidebar-bubble-corner-hit[data-bubble-corner="top-left"]',
+    );
+    if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
+    fireEvent.pointerDown(corner, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(corner, {
+      clientX: 90,
+      clientY: 100,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(corner, {
+      clientX: 90,
+      clientY: 100,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("139.5px");
+    expect(bubble.style.top).toBe("-17px");
+    expect(bubble.style.width).toBe("150px");
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === BUBBLE);
+    expect(moved?.width).toBe(150);
+    expect(moved?.dx).toBe(2);
+    expect(moved?.dy).toBe(-30);
+  }, 15000);
+
+  it("chartMilestoneBubble_selectedBottomLeftCornerIgnoresVertical", async () => {
+    const bubble = await mountChartMilestoneBubbleUnselected();
+    await selectChartMilestoneBubbleBody(bubble);
+    const corner = chartMilestoneBubbleInOverlay().querySelector(
+      '.sidebar-bubble-corner-hit[data-bubble-corner="bottom-left"]',
+    );
+    if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
+    fireEvent.pointerDown(corner, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(corner, {
+      clientX: 90,
+      clientY: 100,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(corner, {
+      clientX: 90,
+      clientY: 100,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("139.5px");
+    expect(bubble.style.top).toBe("-17px");
+    expect(bubble.style.width).toBe("150px");
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === BUBBLE);
+    expect(moved?.width).toBe(150);
+    expect(moved?.dx).toBe(2);
+    expect(moved?.dy).toBe(-30);
+  }, 15000);
+
+  it("chartMilestoneBubble_nonLeftEdgeDragDoesNotResize", async () => {
+    const bubble = await mountChartMilestoneBubbleUnselected();
+    await selectChartMilestoneBubbleBody(bubble);
+    const edge = chartMilestoneBubbleInOverlay().querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="right"]',
+    );
+    if (!(edge instanceof HTMLElement)) throw new Error("right edge missing");
+    fireEvent.pointerDown(edge, {
+      clientX: 100,
+      clientY: 80,
+      button: 2,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(edge, {
+      clientX: 110,
+      clientY: 80,
+      button: 2,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(edge, {
+      clientX: 110,
+      clientY: 80,
+      button: 2,
+      pointerId: 2,
+      bubbles: true,
+    });
+    await expectChartMilestoneSelectedBubbleIds([BUBBLE]);
+    expect(bubble.style.left).toBe("149.5px");
+    expect(bubble.style.top).toBe("-17px");
+    expect(bubble.style.width).toBe("140px");
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === BUBBLE);
+    expect(moved?.width).toBe(140);
+    expect(moved?.dx).toBe(12);
+    expect(moved?.dy).toBe(-30);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+  }, 15000);
+
+  it("chartMilestoneBubble_selectedLeftEdgeDragStopsAtWidth72", async () => {
+    const bubble = await mountChartMilestoneBubbleUnselected();
+    await selectChartMilestoneBubbleBody(bubble);
+    const edge = chartMilestoneBubbleInOverlay().querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="left"]',
+    );
+    if (!(edge instanceof HTMLElement)) throw new Error("left edge missing");
+    fireEvent.pointerDown(edge, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(edge, {
+      clientX: 180,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(edge, {
+      clientX: 180,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("217.5px");
+    expect(bubble.style.top).toBe("-17px");
+    expect(bubble.style.width).toBe("72px");
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === BUBBLE);
+    expect(moved?.width).toBe(72);
+    expect(moved?.dx).toBe(80);
+    expect(moved?.dy).toBe(-30);
+  }, 15000);
+
+  it("chartMilestoneBubble_unselectedRightEdgeDragAt3pxMovesNotWidth", async () => {
+    const bubble = await mountChartMilestoneBubbleUnselected();
+    const edge = chartMilestoneBubbleInOverlay().querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="right"]',
+    );
+    if (!(edge instanceof HTMLElement)) throw new Error("right edge missing");
+    fireEvent.pointerDown(edge, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    await expectChartMilestoneSelectedBubbleIds([]);
+    fireEvent.pointerMove(edge, {
+      clientX: 103,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    await expectChartMilestoneSelectedBubbleIds([BUBBLE]);
+    fireEvent.pointerUp(edge, {
+      clientX: 103,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("152.5px");
+    expect(bubble.style.top).toBe("-17px");
+    expect(bubble.style.width).toBe("140px");
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === BUBBLE);
+    expect(moved?.width).toBe(140);
+    expect(moved?.dx).toBe(15);
+    expect(moved?.dy).toBe(-30);
+  }, 15000);
 
 });
