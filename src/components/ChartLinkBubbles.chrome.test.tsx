@@ -31,6 +31,10 @@ import {
   mountApp,
   pressKey,
 } from "../test/appDomMount";
+import {
+  fireTimelineBodyMouseMoveOverTaskRow,
+  prepareTimelineTaskBarHoverPoint,
+} from "../test/timelineBodyPointerDom";
 import { expectExpandedBubbleBorderWidths } from "../test/expectExpandedBubbleBorderWidths";
 import {
   CHART_LINK_CAT_COLLAPSED,
@@ -4591,6 +4595,9 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
 
   it("chartPredecessorBubble_dragBlocksRowHoverAndPress", async () => {
     const bubble = await mountChartPredecessorBubbleUnselected();
+    const row = unselectedSidebarTaskRow();
+    const scheduleDocument = await readCurrentScheduleDocument(mcpBridge, invoke);
+    await prepareTimelineTaskBarHoverPoint(row, scheduleDocument);
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
     fireEvent.pointerDown(body, {
@@ -4611,8 +4618,8 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       expect(bubble.style.left).toBe("212px");
       expect(bubble.style.top).toBe("64px");
     });
-    const row = unselectedSidebarTaskRow();
-    fireEvent.pointerEnter(row, { bubbles: true });
+    await fireTimelineBodyMouseMoveOverTaskRow(row, scheduleDocument);
+    expect(row.classList.contains("hovered")).toBe(false);
     fireEvent.pointerDown(row, {
       clientX: 20,
       clientY: 40,

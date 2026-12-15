@@ -33,11 +33,16 @@ import type {
 import {
   dismissFirstRunIfPresent,
   expandSidebarUntilTask,
+  flushMicrotasks,
   installMatchMedia,
   mountApp,
   openCommandPalette,
   pressKey,
 } from "../test/appDomMount";
+import {
+  fireTimelineBodyMouseMoveOverTaskRow,
+  prepareTimelineTaskBarHoverPoint,
+} from "../test/timelineBodyPointerDom";
 import { expectExpandedBubbleBorderWidths } from "../test/expectExpandedBubbleBorderWidths";
 import {
   CHART_BAR_BUBBLE,
@@ -2856,6 +2861,9 @@ describe("ChartBarBubbles chrome", () => {
     await ensureAppChartBarBubblesVisible();
     await waitFor(() => expect(appChartBarBubbleElements()).toHaveLength(2));
     const child = chartBarBubbleByText("子チャート");
+    const row = unselectedSidebarTaskRow();
+    const scheduleDocument = await readCurrentScheduleDocument(mcpBridge, invoke);
+    await prepareTimelineTaskBarHoverPoint(row, scheduleDocument);
     if (child.style.left !== "438px" || child.style.top !== "40px") {
       throw new Error(
         `unexpected child position left=${child.style.left} top=${child.style.top}`,
@@ -2885,9 +2893,9 @@ describe("ChartBarBubbles chrome", () => {
     expect(child.style.top).toBe("40px");
     const childBody = child.querySelector(".sidebar-bubble-body");
     if (!(childBody instanceof HTMLElement)) throw new Error("child body missing");
-    fireEvent.pointerEnter(childBody);
-    fireEvent.keyDown(childBody, { key: "Enter", bubbles: true });
-    expect(document.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
+    fireEvent.pointerEnter(child);
+    fireEvent.keyDown(child, { key: "Enter", bubbles: true });
+    expect(child.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
     fireEvent.pointerDown(childBody, {
       clientX: 100,
       clientY: 70,
@@ -2905,7 +2913,8 @@ describe("ChartBarBubbles chrome", () => {
     expect(child.classList.contains("selected")).toBe(false);
     expect(child.style.left).toBe("448px");
     expect(child.style.top).toBe("40px");
-    const row = unselectedSidebarTaskRow();
+    await fireTimelineBodyMouseMoveOverTaskRow(row, scheduleDocument);
+    expect(row.classList.contains("hovered")).toBe(false);
     fireEvent.pointerDown(row, {
       clientX: 20,
       clientY: 40,
@@ -2921,6 +2930,16 @@ describe("ChartBarBubbles chrome", () => {
     expect(row.classList.contains("selected")).toBe(false);
     expect(row.classList.contains("hovered")).toBe(false);
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    fireEvent.pointerUp(parentBody, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await flushMicrotasks();
+    fireEvent.keyDown(child, { key: "Enter", bubbles: true });
+    expect(child.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
     expect(
       screen.queryAllByText("スケジュールの JSON は、1つだけドロップしてください。"),
     ).toHaveLength(0);

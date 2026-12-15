@@ -19,10 +19,15 @@ import {
   dismissFirstRunIfPresent,
   expandSidebarUntilTask,
   installMatchMedia,
+  flushMicrotasks,
   mountApp,
   pressKey,
   waitForAppReady,
 } from "../test/appDomMount";
+import {
+  fireTimelineBodyMouseMoveOverTaskRow,
+  prepareTimelineTaskBarHoverPoint,
+} from "../test/timelineBodyPointerDom";
 import { expectExpandedBubbleBorderWidths } from "../test/expectExpandedBubbleBorderWidths";
 import { createAppDomInvoke } from "../test/appDomInvoke";
 import {
@@ -5034,6 +5039,9 @@ describe("Sidebar bubble retarget handle", () => {
     await expandSidebarUntilTask("設計");
     const parent = await waitFor(() => bubbleByText("親吹き出し"));
     const child = await waitFor(() => bubbleByText("子吹き出し"));
+    const row = unselectedSidebarTaskRow();
+    const scheduleDocument = await readCurrentScheduleDocument();
+    await prepareTimelineTaskBarHoverPoint(row, scheduleDocument);
     expect(child.style.left).toBe("92px");
     expect(child.style.top).toBe("60px");
     const parentBody = parent.querySelector(".sidebar-bubble-body");
@@ -5060,9 +5068,9 @@ describe("Sidebar bubble retarget handle", () => {
     expect(child.style.top).toBe("60px");
     const childBody = child.querySelector(".sidebar-bubble-body");
     if (!(childBody instanceof HTMLElement)) throw new Error("child body missing");
-    fireEvent.pointerEnter(childBody);
-    fireEvent.keyDown(childBody, { key: "Enter", bubbles: true });
-    expect(document.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
+    fireEvent.pointerEnter(child);
+    fireEvent.keyDown(child, { key: "Enter", bubbles: true });
+    expect(child.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
     fireEvent.pointerDown(childBody, {
       clientX: 100,
       clientY: 70,
@@ -5080,7 +5088,8 @@ describe("Sidebar bubble retarget handle", () => {
     expect(child.classList.contains("selected")).toBe(false);
     expect(child.style.left).toBe("102px");
     expect(child.style.top).toBe("60px");
-    const row = unselectedSidebarTaskRow();
+    await fireTimelineBodyMouseMoveOverTaskRow(row, scheduleDocument);
+    expect(row.classList.contains("hovered")).toBe(false);
     fireEvent.pointerDown(row, {
       clientX: 20,
       clientY: 40,
@@ -5102,6 +5111,9 @@ describe("Sidebar bubble retarget handle", () => {
       pointerId: 1,
       bubbles: true,
     });
+    await flushMicrotasks();
+    fireEvent.keyDown(child, { key: "Enter", bubbles: true });
+    expect(child.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
     expect(child.style.left).toBe("102px");
     expect(child.style.top).toBe("60px");
     expect(child.classList.contains("selected")).toBe(false);
