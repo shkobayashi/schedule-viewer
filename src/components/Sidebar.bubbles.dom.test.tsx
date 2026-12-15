@@ -1724,6 +1724,151 @@ it("TC-SET-11b: sidebar bubble thick border matches the tail and the default sta
 
 });
 
+describe("Sidebar bubble outside pointerdown", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    installDomFlowPrereqs();
+    seedRegressionCatalogs(readRegressionText);
+    installMatchMedia();
+    invoke.mockReset();
+    Element.prototype.scrollIntoView = () => undefined;
+  });
+
+  afterEach(() => {
+    cleanup();
+    localStorage.clear();
+    mcpScreenRequestHandler.current = null;
+    mcpListenDeferred.length = 0;
+  });
+
+  async function mountWithOneSelectedBubble() {
+    const path = "/tmp/sidebar-bubbles/outside-pointerdown.json";
+    await mountApp(
+      { path, contents: smokeScheduleJsonWithExistingBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady();
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
+    fireEvent.click(bubble);
+    await waitFor(() =>
+      expect(bubble.classList.contains("selected")).toBe(true),
+    );
+    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+    return bubble;
+  }
+
+  async function expectSelectedBubbleIds(expected: string[]) {
+    await runMcpTool(MCP_TOOL_SELECTED_BUBBLES, {});
+    const parsed = JSON.parse(lastMcpReplyText()) as {
+      bubbles: Array<{ id: string }>;
+    };
+    expect(parsed.bubbles.map((item) => item.id)).toEqual(expected);
+  }
+
+  async function reselectBubble(bubble: HTMLElement) {
+    fireEvent.click(bubble);
+    await waitFor(() =>
+      expect(bubble.classList.contains("selected")).toBe(true),
+    );
+    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+  }
+
+  function dispatchBubblingPointerDown(target: Element, button: number) {
+    fireEvent.pointerDown(target, { button, bubbles: true });
+  }
+
+  function hitElementOrDetach(className: string): {
+    element: Element;
+    detached: boolean;
+  } {
+    const inDocument =
+      document.querySelector(`.sidebar-bubbles-overlay .${className}`) ??
+      document.querySelector(`.${className}`);
+    if (inDocument instanceof Element) {
+      return { element: inDocument, detached: false };
+    }
+    const detached = document.createElement("div");
+    detached.className = className;
+    document.body.appendChild(detached);
+    return { element: detached, detached: true };
+  }
+
+  function plainOutsideElement(): HTMLElement {
+    const timeline = document.querySelector(".timeline-body");
+    if (timeline instanceof HTMLElement) {
+      return timeline;
+    }
+    const detached = document.createElement("div");
+    document.body.appendChild(detached);
+    return detached;
+  }
+
+  async function assertKeepsSelectionOnHitClass(className: string) {
+    const bubble = await mountWithOneSelectedBubble();
+    const { element, detached } = hitElementOrDetach(className);
+    try {
+      dispatchBubblingPointerDown(element, 0);
+      await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+      await reselectBubble(bubble);
+      dispatchBubblingPointerDown(element, 2);
+      await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+    } finally {
+      if (detached) {
+        element.remove();
+      }
+    }
+  }
+
+  async function assertClearsSelectionOnTarget(
+    target: Element,
+    cleanupTarget?: () => void,
+  ) {
+    const bubble = await mountWithOneSelectedBubble();
+    try {
+      dispatchBubblingPointerDown(target, 0);
+      await expectSelectedBubbleIds([]);
+      await reselectBubble(bubble);
+      dispatchBubblingPointerDown(target, 2);
+      await expectSelectedBubbleIds([]);
+    } finally {
+      cleanupTarget?.();
+    }
+  }
+
+  it("outsidePointerDown_onTailHit_keepsSelectionForLeftAndNonLeftButton", async () => {
+    await assertKeepsSelectionOnHitClass("sidebar-bubble-tail-hit");
+  });
+
+  it("outsidePointerDown_onRetargetHit_keepsSelectionForLeftAndNonLeftButton", async () => {
+    await assertKeepsSelectionOnHitClass("sidebar-bubble-retarget-hit");
+  });
+
+  it("outsidePointerDown_onRetargetHandle_keepsSelectionForLeftAndNonLeftButton", async () => {
+    await assertKeepsSelectionOnHitClass("sidebar-bubble-retarget-handle");
+  });
+
+  it("outsidePointerDown_onRetargetCandidate_clearsSelectionForLeftAndNonLeftButton", async () => {
+    const candidate = document.createElement("div");
+    candidate.className = "sidebar-bubble-retarget-candidate";
+    document.body.appendChild(candidate);
+    await assertClearsSelectionOnTarget(candidate, () => {
+      candidate.remove();
+    });
+  });
+
+  it("outsidePointerDown_onPlainOutside_clearsSelectionForLeftAndNonLeftButton", async () => {
+    const outside = plainOutsideElement();
+    const detach = outside.parentElement === document.body;
+    await assertClearsSelectionOnTarget(outside, () => {
+      if (detach) {
+        outside.remove();
+      }
+    });
+  });
+});
+
 function bubbleTailY1(): number {
   const line = document.querySelector(".sidebar-bubbles-tails line");
   if (line == null) throw new Error("tail line missing");
