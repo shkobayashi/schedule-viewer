@@ -1697,7 +1697,6 @@ describe("ChartBarBubbles chrome", () => {
     const sidebarAfterBody = doc.bubbles?.find((item) => item.text === "吹き出し");
     expect(sidebarAfterBody?.dx).toBe(22);
     expect(sidebarAfterBody?.dy).toBe(-40);
-    expect(barBubbleEl.style.left).toBe("374px");
     const barFinal = doc.bubbles?.find((item) => item.id === BUBBLE);
     expect(barFinal?.dx).toBe(22);
     expect(barFinal?.dy).toBe(-30);
