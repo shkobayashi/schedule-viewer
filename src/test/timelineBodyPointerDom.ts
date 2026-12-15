@@ -1,19 +1,6 @@
 import { act, fireEvent } from "@testing-library/react";
 import { vi } from "vitest";
-import { daysBetween } from "../model/dates";
-import { hitTaskAnchor } from "../model/chartHitTest";
-import { buildTimelineTaskAnchors } from "../model/timelineLiveAnchors";
-import {
-  LAYOUT_BAR_HEIGHT,
-  LAYOUT_ROW_HEIGHT,
-} from "../model/layoutSizes";
-import {
-  computeTimelineRange,
-  fitViewAfterOpen,
-} from "../model/timeline";
-import type { ScheduleDocument, ScheduleId, Task, VisibleRow } from "../model/types";
-
-const APP_TIMELINE_WIDTH_PX = 520;
+import type { ScheduleDocument, ScheduleId } from "../model/types";
 
 type BodyRect = {
   x: number;
@@ -39,6 +26,13 @@ const BODY_RECT: BodyRect = {
   toJSON: () => ({}),
 };
 
+type TimelineTaskAnchorDatum = {
+  id: string;
+  x: number;
+  y: number;
+  right: number;
+};
+
 const hoverClientPointByTaskId = new Map<ScheduleId, { clientX: number; clientY: number }>();
 
 function timelineBodyElement(): HTMLElement {
@@ -49,118 +43,48 @@ function timelineBodyElement(): HTMLElement {
   return timelineBody;
 }
 
-function resolveTimelineBodyRect(timelineBody: HTMLElement): {
+function mockTimelineBodyRect(timelineBody: HTMLElement): {
   rect: BodyRect;
-  restore: (() => void) | null;
+  restore: () => void;
 } {
-  const native = timelineBody.getBoundingClientRect();
-  if (native.width > 48 && native.height > 48) {
-    return { rect: native, restore: null };
-  }
   const spy = vi.spyOn(timelineBody, "getBoundingClientRect").mockReturnValue(
     BODY_RECT as DOMRect,
   );
   return { rect: BODY_RECT, restore: () => spy.mockRestore() };
 }
 
-function sidebarScrollY(): number {
-  const inner = document.querySelector(".sidebar-rows");
-  if (!(inner instanceof HTMLElement)) return 0;
-  const match = inner.style.transform.match(/translateY\((-?\d+(?:\.\d+)?)px\)/);
-  return match ? -Number.parseFloat(match[1]) : 0;
-}
-
-function tasksByIdFromDocument(document: ScheduleDocument): Map<ScheduleId, Task> {
-  const map = new Map<ScheduleId, Task>();
-  for (const category of document.categories) {
-    for (const group of category.groups) {
-      for (const task of group.tasks) {
-        map.set(task.id, task);
-      }
-    }
+function readTimelineTaskAnchors(timelineBody: HTMLElement): TimelineTaskAnchorDatum[] {
+  const raw = timelineBody.getAttribute("data-timeline-task-anchors");
+  if (raw == null) {
+    throw new Error("data-timeline-task-anchors missing");
   }
-  return map;
-}
-
-function visibleTaskRowsFromDom(tasksById: ReadonlyMap<ScheduleId, Task>): VisibleRow[] {
-  const rows: VisibleRow[] = [];
-  for (const el of document.querySelectorAll(".sidebar-row.task")) {
-    if (!(el instanceof HTMLElement)) continue;
-    const id = el.getAttribute("data-task-id");
-    if (id == null) continue;
-    const task = tasksById.get(id);
-    if (task == null) continue;
-    const y = Number.parseFloat(el.style.top);
-    if (!Number.isFinite(y)) continue;
-    rows.push({ type: "task", task, y });
+  const parsed: unknown = JSON.parse(raw);
+  if (!Array.isArray(parsed)) {
+    throw new Error("data-timeline-task-anchors is not an array");
   }
-  return rows;
+  return parsed as TimelineTaskAnchorDatum[];
 }
 
-function resolveHoverClientPoint(
-  taskId: ScheduleId,
-  scheduleDocument: ScheduleDocument,
+function visibleTaskBarBoundsInBodyRect(
+  anchor: TimelineTaskAnchorDatum,
   bodyRect: BodyRect,
-): { clientX: number; clientY: number } {
-  const cached = hoverClientPointByTaskId.get(taskId);
-  if (cached != null) return cached;
+): { left: number; right: number } | null {
+  const visibleLeft = Math.max(anchor.x, 0);
+  const visibleRight = Math.min(anchor.right, bodyRect.width);
+  if (visibleLeft > visibleRight) return null;
+  return { left: visibleLeft, right: visibleRight };
+}
 
-  const tasksById = tasksByIdFromDocument(scheduleDocument);
-  const visibleRows = visibleTaskRowsFromDom(tasksById);
-  const targetRow = visibleRows.find(
-    (row): row is VisibleRow & { type: "task" } =>
-      row.type === "task" && row.task.id === taskId,
-  );
-  if (targetRow == null) {
-    throw new Error(`visible row missing for hover calibration: ${taskId}`);
+function readTimelineClipTop(timelineBody: HTMLElement): number {
+  const raw = timelineBody.getAttribute("data-timeline-clip-top");
+  if (raw == null) {
+    throw new Error("data-timeline-clip-top missing");
   }
-  const scrollY = sidebarScrollY();
-  const range = computeTimelineRange(
-    scheduleDocument.categories,
-    scheduleDocument.milestones,
-  );
-  const fit = fitViewAfterOpen(APP_TIMELINE_WIDTH_PX, range.totalDays, () => 0);
-  if (fit == null) {
-    throw new Error("fitViewAfterOpen returned null");
+  const clipTop = Number.parseInt(raw, 10);
+  if (!Number.isFinite(clipTop)) {
+    throw new Error(`invalid data-timeline-clip-top: ${raw}`);
   }
-  const drawStart = range.timelineStart;
-  const rowCenterY = targetRow.y - scrollY + LAYOUT_ROW_HEIGHT / 2;
-  const pxValues = [fit.pxPerDay, Math.round(fit.pxPerDay), 22, 8, 40];
-  const maxScrollX = Math.max(
-    480,
-    Math.ceil(range.totalDays * fit.pxPerDay),
-  );
-  for (const pxPerDay of pxValues) {
-    for (let scrollX = 0; scrollX <= maxScrollX; scrollX += 32) {
-      const dateToX = (date: Date) =>
-        daysBetween(drawStart, date) * pxPerDay - scrollX;
-      const anchors = buildTimelineTaskAnchors({
-        visibleRows,
-        scrollY,
-        rowHeight: LAYOUT_ROW_HEIGHT,
-        barHeight: LAYOUT_BAR_HEIGHT,
-        pxPerDay,
-        dateToX,
-      });
-      for (let localX = 0; localX < bodyRect.width; localX += 2) {
-        const hit = hitTaskAnchor(
-          { x: localX, y: rowCenterY },
-          anchors,
-          LAYOUT_BAR_HEIGHT,
-          { linkMode: false, selectedTaskId: null },
-        );
-        if (hit?.taskId === taskId) {
-          const point = {
-            clientX: bodyRect.left + localX,
-            clientY: bodyRect.top + rowCenterY,
-          };
-          hoverClientPointByTaskId.set(taskId, point);
-          return point;
-        }
-      }
-    }
-  }
-  throw new Error(`task bar hover point not found: ${taskId}`);
+  return clipTop;
 }
 
 export async function flushTimelineBodyPointerFrame() {
@@ -171,14 +95,48 @@ export async function flushTimelineBodyPointerFrame() {
   });
 }
 
+function resolveHoverClientPointForTask(
+  taskId: ScheduleId,
+  timelineBody: HTMLElement,
+): { point: { clientX: number; clientY: number }; restore: (() => void) | null } {
+  const clipTop = readTimelineClipTop(timelineBody);
+  const anchors = readTimelineTaskAnchors(timelineBody);
+  const anchor = anchors.find((entry) => entry.id === taskId);
+  if (anchor == null) {
+    throw new Error(`live anchor missing for hover calibration: ${taskId}`);
+  }
+  if (anchor.y < clipTop) {
+    throw new Error(
+      `live anchor y ${anchor.y} is above clip top ${clipTop} for task ${taskId}`,
+    );
+  }
+  const { rect, restore } = mockTimelineBodyRect(timelineBody);
+  const visible = visibleTaskBarBoundsInBodyRect(anchor, rect);
+  if (visible == null) {
+    restore?.();
+    throw new Error(
+      `task bar not visible in timeline body viewport for hover: ${taskId}`,
+    );
+  }
+  const localX = (visible.left + visible.right) / 2;
+  const localY = anchor.y;
+  const point = {
+    clientX: rect.left + localX,
+    clientY: rect.top + localY,
+  };
+  hoverClientPointByTaskId.set(taskId, point);
+  return { point, restore };
+}
+
 export function timelineTaskBarHoverClientPoint(
   taskId: ScheduleId,
   scheduleDocument: ScheduleDocument,
 ): { clientX: number; clientY: number } {
+  void scheduleDocument;
   const timelineBody = timelineBodyElement();
-  const { rect, restore } = resolveTimelineBodyRect(timelineBody);
+  const { point, restore } = resolveHoverClientPointForTask(taskId, timelineBody);
   try {
-    return resolveHoverClientPoint(taskId, scheduleDocument, rect);
+    return point;
   } finally {
     restore?.();
   }
@@ -197,12 +155,13 @@ export async function fireTimelineBodyMouseMoveOverTaskRow(
   taskRow: HTMLElement,
   scheduleDocument: ScheduleDocument,
 ) {
+  void scheduleDocument;
   const taskId = taskRow.getAttribute("data-task-id");
   if (taskId == null) throw new Error("task row id missing");
   const timelineBody = timelineBodyElement();
-  const { rect, restore } = resolveTimelineBodyRect(timelineBody);
+  hoverClientPointByTaskId.delete(taskId);
+  const { point, restore } = resolveHoverClientPointForTask(taskId, timelineBody);
   try {
-    const point = resolveHoverClientPoint(taskId, scheduleDocument, rect);
     fireEvent.mouseMove(timelineBody, {
       clientX: point.clientX,
       clientY: point.clientY,
@@ -216,4 +175,22 @@ export async function fireTimelineBodyMouseMoveOverTaskRow(
 
 export function clearTimelineTaskBarHoverPointCache() {
   hoverClientPointByTaskId.clear();
+}
+
+/** MCP `set_view.scrollX` で当該タスク棒の一部がビューポートに入る値。既に見えていれば 0。 */
+export function timelineSetViewScrollXForTaskBar(taskId: ScheduleId): number {
+  const timelineBody = timelineBodyElement();
+  const anchor = readTimelineTaskAnchors(timelineBody).find(
+    (entry) => entry.id === taskId,
+  );
+  if (anchor == null) {
+    throw new Error(`live anchor missing for scroll calibration: ${taskId}`);
+  }
+  const { rect, restore } = mockTimelineBodyRect(timelineBody);
+  try {
+    if (visibleTaskBarBoundsInBodyRect(anchor, rect) != null) return 0;
+    return Math.max(0, Math.floor(anchor.x - 48));
+  } finally {
+    restore();
+  }
 }

@@ -28,6 +28,7 @@ import {
   clearTimelineTaskBarHoverPointCache,
   fireTimelineBodyMouseMoveOverTaskRow,
   prepareTimelineTaskBarHoverPoint,
+  timelineSetViewScrollXForTaskBar,
 } from "../test/timelineBodyPointerDom";
 import { expectExpandedBubbleBorderWidths } from "../test/expectExpandedBubbleBorderWidths";
 import { createAppDomInvoke } from "../test/appDomInvoke";
@@ -5046,6 +5047,12 @@ describe("Sidebar bubble retarget handle", () => {
     const rowTaskId = row.getAttribute("data-task-id");
     if (rowTaskId == null) throw new Error("task row id missing");
     const scheduleDocument = await readCurrentScheduleDocument();
+    const scrollXForBar = timelineSetViewScrollXForTaskBar(rowTaskId);
+    if (scrollXForBar > 0) {
+      await runMcpTool(MCP_TOOL_SET_VIEW, { scrollX: scrollXForBar });
+      await flushMicrotasks(20);
+      clearTimelineTaskBarHoverPointCache();
+    }
     await prepareTimelineTaskBarHoverPoint(row, scheduleDocument);
     expect(child.style.left).toBe("92px");
     expect(child.style.top).toBe("60px");

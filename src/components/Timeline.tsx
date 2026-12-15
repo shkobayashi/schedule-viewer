@@ -851,6 +851,19 @@ export function Timeline({
     resizeHitAt,
   });
 
+  const timelineTaskAnchorsTestJson = useMemo(
+    () =>
+      JSON.stringify(
+        [...liveAnchors.entries()].map(([id, anchor]) => ({
+          id,
+          x: anchor.x,
+          y: anchor.y,
+          right: anchor.right,
+        })),
+      ),
+    [liveAnchors],
+  );
+
   return (
     <div className="timeline">
       <TimelineHeaderPanel
@@ -950,6 +963,8 @@ export function Timeline({
       <div
         className={`timeline-body${linkMode ? " linking" : ""}${panning ? " panning" : ""}`}
         ref={bodyRef}
+        data-timeline-clip-top={sticky.clipTop}
+        data-timeline-task-anchors={timelineTaskAnchorsTestJson}
       >
         <TimelineChartBodyStage
           width={width}
