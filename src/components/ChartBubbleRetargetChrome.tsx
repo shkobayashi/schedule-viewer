@@ -36,6 +36,7 @@ import type {
   RowRetargetCandidate,
 } from "../model/bubbleLayout";
 import { speechBubblesById } from "../model/bubbleGraph";
+import { useSpeechBubbleSelectionGesture } from "../hooks/useSpeechBubbleSelectionGesture";
 import type { BubbleAttach, ScheduleId, SpeechBubble } from "../model/types";
 
 function chartRetargetCandidateStyleWithRound(
@@ -107,6 +108,11 @@ type ChartBubbleRetargetChromeProps = {
   ) => void;
   onDraggingChange?: (dragging: boolean) => void;
   sidebarControlled?: SidebarControlledBubbleRetarget;
+  onTailHitPointerDown?: (
+    layout: SidebarBubblePaintLayout,
+    event: ReactPointerEvent<Element>,
+  ) => void;
+  onSelectBubble?: (bubbleId: ScheduleId) => void;
 };
 
 type RetargetDrag = {
@@ -135,8 +141,19 @@ export function ChartBubbleRetargetChrome({
   onCommitRetarget,
   onDraggingChange,
   sidebarControlled,
+  onTailHitPointerDown,
+  onSelectBubble,
 }: ChartBubbleRetargetChromeProps) {
   const dragRef = useRef<RetargetDrag | null>(null);
+  const pendingChartRetargetRef = useRef<{
+    layout: SidebarBubblePaintLayout;
+    collapsed: boolean;
+    pointerId: number;
+  } | null>(null);
+  const selectionGesture = useSpeechBubbleSelectionGesture({
+    linkMode,
+    selectBubble: (bubbleId) => onSelectBubble?.(bubbleId),
+  });
   const [retargetActive, setRetargetActive] = useState(false);
   const [retargetHighlight, setRetargetHighlight] =
     useState<ChartBubbleRetargetCandidate | null>(null);
@@ -312,6 +329,38 @@ export function ChartBubbleRetargetChrome({
   useEffect(() => {
     if (sidebarControlled != null) return;
     const onPointerMove = (event: PointerEvent) => {
+      const selectedOnMove = selectionGesture.applyMoveSelection(
+        event.clientX,
+        event.clientY,
+        event.pointerId,
+      );
+      const pending = pendingChartRetargetRef.current;
+      if (
+        selectedOnMove &&
+        pending != null &&
+        pending.pointerId === event.pointerId &&
+        dragRef.current == null
+      ) {
+        pendingChartRetargetRef.current = null;
+        const captureTarget = document.querySelector(
+          `.sidebar-bubble-tail-hit[data-bubble-id="${pending.layout.bubble.id}"]`,
+        );
+        const pseudoEvent = {
+          button: 0,
+          pointerId: event.pointerId,
+          clientX: event.clientX,
+          clientY: event.clientY,
+          preventDefault: () => undefined,
+          stopPropagation: () => undefined,
+          currentTarget: captureTarget ?? document.body,
+          setPointerCapture: () => undefined,
+        } as unknown as ReactPointerEvent<Element>;
+        beginRetarget(
+          pending.layout,
+          pending.collapsed,
+          pseudoEvent,
+        );
+      }
       applyDragMove(event.clientX, event.clientY, event.pointerId);
     };
     const onPointerUp = (event: PointerEvent) => {
@@ -328,14 +377,17 @@ export function ChartBubbleRetargetChrome({
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("pointercancel", onPointerCancel);
     };
-  }, [applyDragMove, finishDrag, sidebarControlled]);
+  }, [applyDragMove, finishDrag, selectionGesture, sidebarControlled]);
 
   const beginRetarget = (
     layout: SidebarBubblePaintLayout,
     collapsed: boolean,
     event: ReactPointerEvent<Element>,
   ) => {
-    if (!showRetargetHandle || event.button !== 0) return;
+    if (event.button !== 0) return;
+    if (!canEditDocument || linkMode || bubblesHidden || speechBubbleEditingId != null) {
+      return;
+    }
     event.preventDefault();
     window.getSelection()?.removeAllRanges();
     event.stopPropagation();
@@ -409,8 +461,6 @@ export function ChartBubbleRetargetChrome({
   const onRetargetPointerDown =
     sidebarControlled?.onBeginRetarget ?? null;
 
-  if (!renderShowRetargetHandle && !renderRetargetActive) return null;
-
   const handleStyle =
     renderSelectedLayout != null
       ? sidebarControlled != null
@@ -431,8 +481,76 @@ export function ChartBubbleRetargetChrome({
     beginRetarget(renderSelectedLayout, renderSelectedCollapsed, event);
   };
 
+  const tailHitStrokeWidthForBubble = (bubbleId: ScheduleId) =>
+    bubbleId === selectedBubbleId &&
+    (renderShowRetargetHandle || renderRetargetActive)
+      ? bubbleRetargetTailHitStrokeWidth(uiScale)
+      : tailPreviewStrokeWidth;
+
+  const showExpandedTailHits =
+    !bubblesHidden && speechBubbleEditingId == null && !linkMode;
+
+  const onTailLinePointerDown = (
+    layout: SidebarBubblePaintLayout,
+    event: ReactPointerEvent<Element>,
+  ) => {
+    if (event.button !== 0) return;
+  event.preventDefault();
+    window.getSelection()?.removeAllRanges();
+    event.stopPropagation();
+    if (
+      layout.bubble.id === selectedBubbleId &&
+      renderShowRetargetHandle &&
+      !collapsedBubbleIds.has(layout.bubble.id)
+    ) {
+      beginRetargetFromPointer(event);
+      return;
+    }
+    if (onTailHitPointerDown != null) {
+      onTailHitPointerDown(layout, event);
+      return;
+    }
+    if (onSelectBubble == null) return;
+    selectionGesture.captureOnPointerDown(
+      event,
+      layout.bubble.id,
+      "tail",
+      false,
+    );
+    pendingChartRetargetRef.current = {
+      layout,
+      collapsed: collapsedBubbleIds.has(layout.bubble.id),
+      pointerId: event.pointerId,
+    };
+    if ("setPointerCapture" in event.currentTarget) {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+  };
+
   return (
     <>
+      {showExpandedTailHits ? (
+        <svg className="sidebar-bubble-retarget-interaction" aria-hidden>
+          {paintList.map((layout) => {
+            if (collapsedBubbleIds.has(layout.bubble.id)) return null;
+            return (
+              <line
+                key={`tail-hit-${layout.bubble.id}`}
+                className="sidebar-bubble-tail-hit"
+                data-bubble-id={layout.bubble.id}
+                x1={layout.anchorPoint.x}
+                y1={layout.anchorPoint.y}
+                x2={layout.tailEnd.x}
+                y2={layout.tailEnd.y}
+                strokeWidth={tailHitStrokeWidthForBubble(layout.bubble.id)}
+                vectorEffect="non-scaling-stroke"
+                {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
+                onPointerDown={(event) => onTailLinePointerDown(layout, event)}
+              />
+            );
+          })}
+        </svg>
+      ) : null}
       {sidebarControlled != null && renderRetargetActive
         ? sidebarControlled.rowCandidates.map((candidate) => {
             const active =
@@ -600,19 +718,6 @@ export function ChartBubbleRetargetChrome({
       handleStyle != null ? (
         <>
           <svg className="sidebar-bubble-retarget-interaction" aria-hidden>
-            {!renderSelectedCollapsed ? (
-              <line
-                className="sidebar-bubble-tail-hit"
-                x1={renderSelectedLayout.anchorPoint.x}
-                y1={renderSelectedLayout.anchorPoint.y}
-                x2={renderSelectedLayout.tailEnd.x}
-                y2={renderSelectedLayout.tailEnd.y}
-                strokeWidth={bubbleRetargetTailHitStrokeWidth(uiScale)}
-                vectorEffect="non-scaling-stroke"
-                {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
-                onPointerDown={beginRetargetFromPointer}
-              />
-            ) : null}
             {renderRetargetActive &&
             renderRetargetPreviewEnd != null &&
             !renderSelectedCollapsed ? (

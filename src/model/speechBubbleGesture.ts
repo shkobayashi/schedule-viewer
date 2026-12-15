@@ -16,21 +16,41 @@ export type SpeechBubbleHitResult =
 
 export type NormalizedPointerGesture = "click" | "drag" | "doubleClick";
 
+export type SelectBubbleGesturePhase = "down" | "move" | "up";
+
+function resolveTargetElement(target: EventTarget | null): Element | null {
+  if (!(target instanceof Element)) return null;
+  if (target.nodeType === Node.TEXT_NODE && target.parentElement != null) {
+    return target.parentElement;
+  }
+  return target;
+}
+
 function bubbleIdFromElement(element: Element): ScheduleId | null {
+  const selfId = element.getAttribute("data-bubble-id");
+  if (selfId != null && selfId.length > 0) return selfId;
   const host = element.closest("[data-bubble-id]");
   if (!(host instanceof HTMLElement)) return null;
   const id = host.getAttribute("data-bubble-id");
   return id != null && id.length > 0 ? id : null;
 }
 
-/** イベントの target から、吹き出しと押した部位を返す（既存 DOM のみ。幾何は後続 PR）。 */
+function isSelectableTailSideElement(element: Element): boolean {
+  return (
+    element.closest(".sidebar-bubble-tail-hit") != null ||
+    element.closest(".sidebar-bubble-retarget-hit") != null ||
+    element.closest(".sidebar-bubble-retarget-handle") != null
+  );
+}
+
+/** イベントの target から、吹き出しと押した部位を返す。 */
 export function hitTest(input: {
   target: EventTarget | null;
 }): SpeechBubbleHitResult {
-  if (!(input.target instanceof Element)) {
+  const target = resolveTargetElement(input.target);
+  if (target == null) {
     return { kind: "outside" };
   }
-  const { target } = input;
 
   if (
     target.closest(".sidebar-bubble-toggle") != null ||
@@ -42,14 +62,16 @@ export function hitTest(input: {
     }
   }
 
-  if (
-    target.closest(".sidebar-bubble-tail-hit") != null ||
-    target.closest(".sidebar-bubble-retarget-handle") != null
-  ) {
+  if (target.closest(".sidebar-bubble-tail") === target) {
+    return { kind: "outside" };
+  }
+
+  if (isSelectableTailSideElement(target)) {
     const bubbleId = bubbleIdFromElement(target);
     if (bubbleId != null) {
       return { kind: "hit", bubbleId, region: "tail" };
     }
+    return { kind: "outside" };
   }
 
   if (target.closest(".sidebar-bubble-resize-handle") != null) {
@@ -59,7 +81,21 @@ export function hitTest(input: {
     }
   }
 
-  if (target.closest(".sidebar-bubble-textarea") != null) {
+  if (
+    target.classList.contains("sidebar-bubble") &&
+    target.getAttribute("data-bubble-id") != null &&
+    target === resolveTargetElement(input.target)
+  ) {
+    const bubbleId = bubbleIdFromElement(target);
+    if (bubbleId != null) {
+      return { kind: "hit", bubbleId, region: "edge" };
+    }
+  }
+
+  if (
+    target.closest(".sidebar-bubble-text") != null ||
+    target.closest(".sidebar-bubble-textarea") != null
+  ) {
     const bubbleId = bubbleIdFromElement(target);
     if (bubbleId != null) {
       return { kind: "hit", bubbleId, region: "text" };
@@ -81,6 +117,31 @@ export function hitTest(input: {
   }
 
   return { kind: "outside" };
+}
+
+/** 未選択の吹き出しを、このポインタ段階で選ぶか。 */
+export function selectsUnselectedBubble(input: {
+  phase: SelectBubbleGesturePhase;
+  button: number;
+  wasSelectedAtDown: boolean;
+  region: SpeechBubbleHitRegion | "outside";
+  distancePx: number;
+}): boolean {
+  if (input.phase === "down") return false;
+  if (input.button !== 0) return false;
+  if (input.wasSelectedAtDown) return false;
+  if (
+    input.region !== "edge" &&
+    input.region !== "body" &&
+    input.region !== "text" &&
+    input.region !== "tail"
+  ) {
+    return false;
+  }
+  if (input.phase === "move") {
+    return input.distancePx >= BUBBLE_MOVE_THRESHOLD_PX;
+  }
+  return input.distancePx < BUBBLE_MOVE_THRESHOLD_PX;
 }
 
 /** ポインタ操作をクリック・ドラッグ・ダブルクリックに正規化する。ホールドはクリック。 */

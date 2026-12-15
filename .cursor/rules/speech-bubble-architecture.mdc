@@ -13,6 +13,7 @@ alwaysApply: false
 | モデル | `src/model/bubbles.ts` ほか `src/model/*ubble*.ts` | フィールド、検証、保存、取り消し |
 | 箱1つの描画 | `SpeechBubbleBox.tsx` | 本文、畳んだ「+」、装飾（色・太字・サイズなど）の見た目 |
 | 尾 | `SpeechBubbleTails.tsx` | 尾の線 |
+| 尾の当たり（未選択の細い線・選択中の太い帯） | `ChartBubbleRetargetChrome.tsx` | 描いた線と同じ端点の `.sidebar-bubble-tail-hit`。左一覧・棒・菱形・繋がり線の各オーバーレイで共通 |
 | チャートの吹き出しの層 | `SpeechBubbleLayer.tsx` | チャート上の選択・移動・編集など、3種類に共通の操作 |
 | チャートの各ホスト | `ChartBarBubbles.tsx`、`ChartMilestoneBubbles.tsx`、`ChartLinkBubbles.tsx` | その種類だけの位置計算とデータの受け渡し（`SpeechBubbleKindResolver`）だけ |
 | 左一覧のホスト | `SidebarBubbles.tsx` | 左一覧の並びと位置。描画は `SpeechBubbleBox` を使う |

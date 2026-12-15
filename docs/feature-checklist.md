@@ -72,7 +72,7 @@
 
 | 見るところ | 触れるときに見ること | 機能 ID |
 | --- | --- | --- |
-| 選択 | 1件と複数件で扱いが変わるか。選択が外れる条件は何か。詳細を開く当たりと、ドラッグだけの当たりを分けるか。図表（棒・菱形・繋がり線）と左一覧の畳んだ「+」（バー吹き出し含む）を押しても選択は外れず、展開後も `selected` が付いたままである（`sidebarCollapsedPlus_keepsSelectionAndShowsNoTail`、`chartBarCollapsedPlus_keepsSelectionAndShowsNoTail`、`chartMilestoneCollapsedPlus_keepsSelectionAndShowsNoTail`、`chartLinkCollapsedPlus_keepsSelectionAndShowsNoTail`） | `EDIT-01` |
+| 選択 | 1件と複数件で扱いが変わるか。選択が外れる条件は何か。詳細を開く当たりと、ドラッグだけの当たりを分けるか。図表（棒・菱形・繋がり線）と左一覧の畳んだ「+」（バー吹き出し含む）を押しても選択は外れず、展開後も `selected` が付いたままである（`sidebarCollapsedPlus_keepsSelectionAndShowsNoTail`、`chartBarCollapsedPlus_keepsSelectionAndShowsNoTail`、`chartMilestoneCollapsedPlus_keepsSelectionAndShowsNoTail`、`chartLinkCollapsedPlus_keepsSelectionAndShowsNoTail`）。未選択の吹き出しは離したときだけ選び、3px 以上動かした時点で選んでから本体を動かす（`sidebarBubble_releaseOnBodySelectsUnselected`、`sidebarBubble_dragAt3pxSelectsOnMove`、`chartBarBubble_releaseOnBodySelectsUnselected`）。外は離したときに未選択（`sidebarBubble_outsidePointerUpClearsOnRelease`） | `EDIT-01` |
 | バーの移動と期間 | チャート上のドラッグで日付を変える。移動と期間変更のどちらが変わるか | `EDIT-02`、`EDIT-03` |
 | 詳細パネル | フォームで直す項目が増えるか。開いたまま外から文書が変わったとき、入力中の内容を捨てるか。進捗が項目の件数と連動するなら、手で直す進捗と分けるか | `EDIT-04`、`EDIT-22` |
 | 名前、ノート、階層の定義 | タスクのノート、カテゴリとグループの名前、スケジュールのタイトル、段の名前と意味と指示のどれを直すか | `EDIT-06`、`EDIT-13`、`EDIT-20`、`EDIT-21` |

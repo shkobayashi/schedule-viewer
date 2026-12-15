@@ -1251,6 +1251,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `sidebarBubbleTextAlign_centerBodyAlignUnchangedAtDisplayScale2` | EDIT-24, SET-01 |
 | 同上 | `sidebarBubbleTextAlign_editPlanSetsCenterOnBody` | EDIT-24, MCP-01 |
 | 同上 | `sidebarCollapsedPlus_keepsSelectionAndShowsNoTail` | EDIT-24 |
+| 同上 | `sidebarBubble_releaseOnBodySelectsUnselected`、`sidebarBubble_dragAt3pxSelectsOnMove`、`sidebarBubble_outsidePointerUpClearsOnRelease`、`sidebarUnselectedTail_omittedFromExportHtml` | EDIT-24 |
+| 同上 | `chartBarBubble_releaseOnBodySelectsUnselected`、`chartMilestoneBubble_unselectedTailReleaseSelects`、`chartLinkBubble_unselectedTailHitMatchesDrawnLine` | EDIT-24 |
+| `speechBubbleGesture.test.ts` | `selectsUnselectedBubble_selectsOnUpUnder3pxAndOnMoveAtOrAbove` | EDIT-24 |
 | `ChartBarBubbles.chrome.test.tsx` | `chartBarBubbleTextAlign_menuSetsCenterAndRightOnBodyAndInput` | EDIT-24 |
 | `ChartMilestoneBubbles.chrome.test.tsx` | `chartMilestoneBubbleTextAlign_menuSetsCenterAndRightOnBodyAndInput` | EDIT-24 |
 | `ChartLinkBubbles.chrome.test.tsx` | `chartConnectionBubbleTextAlign_menuSetsCenterAndRightOnBodyAndInput` | EDIT-24 |
