@@ -16,7 +16,7 @@ alwaysApply: false
 
 ①の辺と角の要素と、未選択の⑤の要素は、その操作を実行する PR まで出しません。先に透明な要素だけ置くと、下のクリックを奪います。
 
-箱、文字、畳んだ「+」は、data-bubble-id を持つ祖先で吹き出しと部位を決めます。⑤のうち、箱の外に置かれる選択中の帯（`.sidebar-bubble-tail-hit`）、取付点の円（`.sidebar-bubble-retarget-hit`）、付け替えの取っ手（`.sidebar-bubble-retarget-handle`）の 3 つは、data-bubble-id の祖先が無くてもその吹き出しの部位として扱い、押しても外にしません。描いた線そのもの（`pointer-events: none`）は、この判定の対象にしません。
+箱、文字、畳んだ「+」は、押した要素自身か、その祖先のうち data-bubble-id を持つ最も近いもので吹き出しを決め、クラスで部位を決めます（箱と畳んだ「+」は自身が data-bubble-id を持ちます）。⑤のうち、箱の外に置かれる選択中の帯（`.sidebar-bubble-tail-hit`）、取付点の円（`.sidebar-bubble-retarget-hit`）、付け替えの取っ手（`.sidebar-bubble-retarget-handle`）の 3 つは、data-bubble-id の祖先が無くてもその吹き出しの部位として扱い、押しても外にしません。描いた線そのもの（`pointer-events: none`）は、この判定の対象にしません。
 
 ## 状態
 
