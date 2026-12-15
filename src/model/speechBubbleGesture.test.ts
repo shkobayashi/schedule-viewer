@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import {
   BUBBLE_MOVE_THRESHOLD_PX,
+  clearsSpeechBubbleSelectionOnOutsidePointerDown,
   hitTest,
   normalizePointer,
 } from "./speechBubbleGesture";
@@ -20,6 +21,48 @@ describe("speechBubbleGesture", () => {
       });
     } finally {
       plus.remove();
+    }
+  });
+
+  it("clearsSpeechBubbleSelectionOnOutsidePointerDown keeps selection on detached retarget and tail hits", () => {
+    for (const className of [
+      "sidebar-bubble-retarget-hit",
+      "sidebar-bubble-tail-hit",
+      "sidebar-bubble-retarget-handle",
+    ]) {
+      const el = document.createElement("div");
+      el.className = className;
+      document.body.appendChild(el);
+      try {
+        expect(
+          clearsSpeechBubbleSelectionOnOutsidePointerDown(el),
+        ).toBe(false);
+      } finally {
+        el.remove();
+      }
+    }
+  });
+
+  it("clearsSpeechBubbleSelectionOnOutsidePointerDown clears on retarget candidate and plain div", () => {
+    const candidate = document.createElement("div");
+    candidate.className = "sidebar-bubble-retarget-candidate";
+    document.body.appendChild(candidate);
+    try {
+      expect(
+        clearsSpeechBubbleSelectionOnOutsidePointerDown(candidate),
+      ).toBe(true);
+    } finally {
+      candidate.remove();
+    }
+
+    const plain = document.createElement("div");
+    document.body.appendChild(plain);
+    try {
+      expect(clearsSpeechBubbleSelectionOnOutsidePointerDown(plain)).toBe(
+        true,
+      );
+    } finally {
+      plain.remove();
     }
   });
 

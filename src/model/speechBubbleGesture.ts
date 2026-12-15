@@ -111,7 +111,11 @@ export function clearsSpeechBubbleSelectionOnOutsidePointerDown(
   if (!(target instanceof Element)) {
     return true;
   }
-  if (target.closest(".sidebar-bubble-retarget-candidate") != null) {
+  if (
+    target.closest(".sidebar-bubble-retarget-hit") != null ||
+    target.closest(".sidebar-bubble-tail-hit") != null ||
+    target.closest(".sidebar-bubble-retarget-handle") != null
+  ) {
     return false;
   }
   return true;

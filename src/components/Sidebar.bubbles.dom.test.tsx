@@ -881,10 +881,12 @@ describe("Sidebar speech bubbles", () => {
     expect(document.querySelectorAll(".sidebar-bubble-body")).toHaveLength(0);
     expect(document.querySelectorAll(".sidebar-bubble-tail")).toHaveLength(0);
     expect(document.querySelectorAll(".sidebar-bubble-tail-hit")).toHaveLength(0);
-    const plusLeft = Number.parseInt(plus.style.left, 10);
-    const plusTop = Number.parseInt(plus.style.top, 10);
-    const clientX = plusLeft + 9;
-    const clientY = plusTop + 9;
+    const PLUS_LEFT = 0;
+    const PLUS_TOP = 103;
+    expect(plus.style.left).toBe(`${PLUS_LEFT}px`);
+    expect(plus.style.top).toBe(`${PLUS_TOP}px`);
+    const clientX = PLUS_LEFT + 9;
+    const clientY = PLUS_TOP + 9;
     fireEvent.pointerDown(plus, {
       button: 0,
       pointerId: 1,
