@@ -558,7 +558,7 @@ export function ChartBubbleRetargetChrome({
                 y2={layout.tailEnd.y}
                 strokeWidth={tailHitStrokeWidthForBubble(layout.bubble.id)}
                 vectorEffect="non-scaling-stroke"
-                style={{ pointerEvents: "stroke" }}
+                style={{ pointerEvents: "stroke", userSelect: "none" }}
                 {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
                 onPointerDown={(event) => onTailLinePointerDown(layout, event)}
               />

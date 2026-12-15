@@ -370,7 +370,7 @@ export function SpeechBubbleText(props: SpeechBubbleTextProps) {
         value={draftText}
         autoFocus
         rows={1}
-        style={{ ...shellStyle, ...bodyFillStyle }}
+        style={{ ...shellStyle, ...bodyFillStyle, userSelect: "text" }}
         onChange={(event) => onDraftTextChange(event.target.value)}
         onBlur={() => onCommitEdit(bubbleId)}
         onKeyDown={(event) => onEditKeyDown(bubbleId, event)}
@@ -387,11 +387,13 @@ export function SpeechBubbleText(props: SpeechBubbleTextProps) {
     <div
       ref={bodyRef}
       className="sidebar-bubble-body"
-      style={{ ...textTypography, ...bodyFillStyle }}
+      style={{ ...textTypography, ...bodyFillStyle, userSelect: "none" }}
       aria-hidden
       onPointerDown={onBodyPointerDown}
     >
-      <span className="sidebar-bubble-text">{text}</span>
+      <span className="sidebar-bubble-text" style={{ userSelect: "none" }}>
+        {text}
+      </span>
     </div>
   );
 }

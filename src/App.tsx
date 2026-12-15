@@ -75,6 +75,7 @@ import {
   usesCommandKey,
 } from "./model/shortcuts";
 import { useAppKeyboard } from "./hooks/useAppKeyboard";
+import { useTextSelectionLock } from "./hooks/useTextSelectionLock";
 import { useMacOSAppMenu } from "./hooks/useMacOSAppMenu";
 import { useRecentFiles } from "./hooks/useRecentFiles";
 import { useWindowTitle } from "./hooks/useWindowTitle";
@@ -4681,6 +4682,8 @@ function App() {
     [paletteCommandDispatchHandlers],
   );
 
+  useTextSelectionLock();
+
   useAppKeyboard({
     rowHeight,
     scrollBy,
@@ -5322,8 +5325,35 @@ function App() {
         ["--s" as string]: uiScale,
         ["--sidebar-w" as string]: sidebarWidth,
         ["--diff-panel-inset" as string]: diffPanelInset,
+        userSelect: "none",
       }}
     >
+      <style data-text-selection-lock>{`
+.app {
+  user-select: none;
+}
+.settings-app-version {
+  user-select: none;
+}
+textarea,
+input:not([type]),
+input[type="text"],
+input[type="search"],
+input[type="url"],
+input[type="tel"],
+input[type="password"],
+input[type="email"],
+input[type="number"],
+input[type="date"],
+input[type="datetime-local"],
+input[type="time"],
+input[type="month"],
+input[type="week"],
+[contenteditable="true"],
+[contenteditable=""] {
+  user-select: text;
+}
+`}</style>
       <p className="filter-panel-sr-only" role="status" aria-live="polite">
         {titleBlankNotice}
       </p>
@@ -5620,11 +5650,12 @@ function App() {
               {schedule.explanationSessionActive ? (
                 <div className="explanation-banner" role="status">
                   <div className="explanation-banner-text">
-                    <div>説明を表示しています</div>
+                    <div style={{ userSelect: "none" }}>説明を表示しています</div>
                     {schedule.explanationOverlay?.summary?.trim() ? (
                       <div
                         className="explanation-banner-summary"
                         data-explanation-overlay=""
+                        style={{ userSelect: "none" }}
                       >
                         {schedule.explanationOverlay.summary}
                       </div>
