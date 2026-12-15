@@ -175,7 +175,11 @@ type TimelineProps = {
     dx: number,
     dy: number,
   ) => void;
-  onCommitSpeechBubbleWidth: (bubbleId: ScheduleId, width: number) => void;
+  onCommitSpeechBubbleWidth: (
+    bubbleId: ScheduleId,
+    width: number,
+    dx?: number,
+  ) => void;
   onDeleteSpeechBubble: (bubbleId: ScheduleId) => void;
   onSpeechBubbleContextMenu: (
     bubbleId: ScheduleId,
@@ -916,6 +920,7 @@ export function Timeline({
             speechBubbleEditingId={speechBubbleEditingId}
             onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
             onCommitSpeechBubbleMove={onCommitSpeechBubbleMove}
+            onCommitSpeechBubbleWidth={onCommitSpeechBubbleWidth}
             onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
             rowRetargetCandidates={rowRetargetCandidates}
             onCommitSpeechBubbleText={onCommitSpeechBubbleText}
@@ -1082,6 +1087,7 @@ export function Timeline({
           speechBubbleEditingId={speechBubbleEditingId}
           onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
           onCommitSpeechBubbleMove={onCommitSpeechBubbleMove}
+          onCommitSpeechBubbleWidth={onCommitSpeechBubbleWidth}
           onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
           rowRetargetCandidates={rowRetargetCandidates}
           onCommitSpeechBubbleText={onCommitSpeechBubbleText}
@@ -1109,6 +1115,7 @@ export function Timeline({
           speechBubbleEditingId={speechBubbleEditingId}
           onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
           onCommitSpeechBubbleMove={onCommitSpeechBubbleMove}
+          onCommitSpeechBubbleWidth={onCommitSpeechBubbleWidth}
           onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
           rowRetargetCandidates={rowRetargetCandidates}
           onCommitSpeechBubbleText={onCommitSpeechBubbleText}

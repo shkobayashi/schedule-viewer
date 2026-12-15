@@ -2878,14 +2878,18 @@ button:focus-visible,
   field-sizing: content;
 }
 
-.sidebar-bubble-resize-handle {
+.sidebar-bubble-edge-hit {
   position: absolute;
-  top: 0;
-  right: 0;
+  z-index: 0;
+  box-sizing: border-box;
+  pointer-events: auto;
+}
+
+.sidebar-bubble-corner-hit {
+  position: absolute;
   z-index: 1;
-  width: calc(8px * var(--s, 1));
-  height: 100%;
-  cursor: ew-resize;
+  box-sizing: border-box;
+  pointer-events: auto;
 }
 
 .sidebar-bubble-retarget-handle {

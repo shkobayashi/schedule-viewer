@@ -1,11 +1,14 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import {
+  BUBBLE_MIN_WIDTH,
   BUBBLE_MOVE_THRESHOLD_PX,
   clearsSpeechBubbleSelectionOnOutsidePointerDown,
   hitTest,
   normalizePointer,
+  resizeBubbleWidth,
   selectsUnselectedBubble,
+  speechBubbleEdgeHitInlineStyle,
 } from "./speechBubbleGesture";
 
 describe("speechBubbleGesture", () => {
@@ -125,6 +128,84 @@ describe("speechBubbleGesture", () => {
         distancePx: 10,
       }),
     ).toBe(false);
+  });
+
+  it("resizeBubbleWidth clamps at 72 and adjusts dx on left edge", () => {
+    expect(BUBBLE_MIN_WIDTH).toBe(72);
+    expect(
+      resizeBubbleWidth({
+        widthEdge: "right",
+        startWidth: 160,
+        startDx: 12,
+        deltaXScreenPx: 10,
+        scale: 1,
+      }),
+    ).toEqual({ width: 170, dx: 12 });
+    expect(
+      resizeBubbleWidth({
+        widthEdge: "left",
+        startWidth: 160,
+        startDx: 12,
+        deltaXScreenPx: 10,
+        scale: 1,
+      }),
+    ).toEqual({ width: 150, dx: 22 });
+    expect(
+      resizeBubbleWidth({
+        widthEdge: "left",
+        startWidth: 160,
+        startDx: 12,
+        deltaXScreenPx: 200,
+        scale: 1,
+      }),
+    ).toEqual({ width: 72, dx: 100 });
+  });
+
+  it("hitTest treats edge and corner hits with widthEdge or body", () => {
+    const box = document.createElement("div");
+    box.className = "sidebar-bubble";
+    box.setAttribute("data-bubble-id", "b1");
+    const right = document.createElement("div");
+    right.className = "sidebar-bubble-edge-hit";
+    right.setAttribute("data-bubble-edge", "right");
+    right.setAttribute("data-bubble-id", "b1");
+    const top = document.createElement("div");
+    top.className = "sidebar-bubble-edge-hit";
+    top.setAttribute("data-bubble-edge", "top");
+    top.setAttribute("data-bubble-id", "b1");
+    const corner = document.createElement("div");
+    corner.className = "sidebar-bubble-corner-hit";
+    corner.setAttribute("data-bubble-corner", "top-left");
+    corner.setAttribute("data-bubble-id", "b1");
+    box.append(right, top, corner);
+    document.body.appendChild(box);
+    try {
+      expect(hitTest({ target: right })).toEqual({
+        kind: "hit",
+        bubbleId: "b1",
+        region: "edge",
+        widthEdge: "right",
+      });
+      expect(hitTest({ target: top })).toEqual({
+        kind: "hit",
+        bubbleId: "b1",
+        region: "body",
+      });
+      expect(hitTest({ target: corner })).toEqual({
+        kind: "hit",
+        bubbleId: "b1",
+        region: "edge",
+        widthEdge: "left",
+      });
+    } finally {
+      box.remove();
+    }
+  });
+
+  it("speechBubbleEdgeHitInlineStyle uses scale1 offsets", () => {
+    expect(speechBubbleEdgeHitInlineStyle("right", 1, 1).width).toBe("6px");
+    expect(speechBubbleEdgeHitInlineStyle("right", 1, 1).right).toBe("-3.5px");
+    expect(speechBubbleEdgeHitInlineStyle("top", 1, 1).cursor).toBe("grab");
   });
 
   it("normalizePointer uses 3px drag threshold", () => {

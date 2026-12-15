@@ -36,6 +36,8 @@ import { useSpeechBubbleTextEdit } from "../hooks/useSpeechBubbleTextEdit";
 import {
   BUBBLE_MOVE_THRESHOLD_PX,
   hitTest,
+  resizeBubbleWidth,
+  type SpeechBubbleWidthEdge,
 } from "../model/speechBubbleGesture";
 import type { BubbleBorderWidth } from "../model/viewPreferences";
 import {
@@ -46,6 +48,7 @@ import type { BubbleAttach, ScheduleId, SpeechBubble } from "../model/types";
 
 
 type MoveDrag = {
+  kind: "move";
   bubbleId: ScheduleId;
   pointerId: number;
   startX: number;
@@ -56,6 +59,23 @@ type MoveDrag = {
   nextDy: number;
   moved: boolean;
 };
+
+type WidthDrag = {
+  kind: "width";
+  bubbleId: ScheduleId;
+  pointerId: number;
+  widthEdge: SpeechBubbleWidthEdge;
+  startX: number;
+  startY: number;
+  startWidth: number;
+  startDx: number;
+  startDy: number;
+  nextWidth: number;
+  nextDx: number;
+  moved: boolean;
+};
+
+type BoxDrag = MoveDrag | WidthDrag;
 
 export type SpeechBubbleHost = {
   overlayClassName: string;
@@ -114,6 +134,11 @@ type SpeechBubbleLayerProps = {
   onRequestEditBubbleConsumed?: () => void;
   onEditingBubbleIdChange?: (bubbleId: ScheduleId | null) => void;
   bubbleBorderWidth?: BubbleBorderWidth;
+  onCommitSpeechBubbleWidth?: (
+    bubbleId: ScheduleId,
+    width: number,
+    dx?: number,
+  ) => void;
 };
 
 export function SpeechBubbleLayer({
@@ -143,15 +168,20 @@ export function SpeechBubbleLayer({
   onRequestEditBubbleConsumed,
   onEditingBubbleIdChange,
   bubbleBorderWidth = "standard",
+  onCommitSpeechBubbleWidth,
 }: SpeechBubbleLayerProps) {
   const heightByIdRef = useRef(new Map<ScheduleId, number>());
   const overlayRef = useRef<HTMLDivElement | null>(null);
-  const moveDragRef = useRef<MoveDrag | null>(null);
+  const boxDragRef = useRef<BoxDrag | null>(null);
   const [, bumpMeasure] = useState(0);
   const [liveDxDy, setLiveDxDy] = useState<{
     id: ScheduleId;
     dx: number;
     dy: number;
+  } | null>(null);
+  const [liveWidth, setLiveWidth] = useState<{
+    id: ScheduleId;
+    width: number;
   } | null>(null);
 
   const measuredHeightFor = useCallback(
@@ -173,13 +203,18 @@ export function SpeechBubbleLayer({
   );
 
   const layoutList = useMemo(() => {
-    if (!host.allowMove || liveDxDy == null) return list;
-    return list.map((bubble) =>
-      liveDxDy.id === bubble.id
-        ? { ...bubble, dx: liveDxDy.dx, dy: liveDxDy.dy }
-        : bubble,
-    );
-  }, [host.allowMove, list, liveDxDy]);
+    if (liveDxDy == null && liveWidth == null) return list;
+    return list.map((bubble) => {
+      let next = bubble;
+      if (liveDxDy?.id === bubble.id) {
+        next = { ...next, dx: liveDxDy.dx, dy: liveDxDy.dy };
+      }
+      if (liveWidth?.id === bubble.id) {
+        next = { ...next, width: liveWidth.width };
+      }
+      return next;
+    });
+  }, [list, liveDxDy, liveWidth]);
 
   const paintLayouts = useMemo(
     () => resolver.layout(layoutList, measuredHeightFor),
@@ -253,63 +288,113 @@ export function SpeechBubbleLayer({
     clearSelection: clearBubbleSelection,
   });
 
-  const finishMoveDrag = useCallback(
+  const finishBoxDrag = useCallback(
     (pointerId?: number) => {
-      if (!host.allowMove) return;
-      const drag = moveDragRef.current;
+      const drag = boxDragRef.current;
       if (drag == null) return;
       if (pointerId != null && drag.pointerId !== pointerId) return;
-      moveDragRef.current = null;
+      boxDragRef.current = null;
       onSpeechBubbleDraggingChange?.(false);
-      const bubble = list.find((item) => item.id === drag.bubbleId);
-      if (bubble == null || onCommitSpeechBubbleMove == null) {
+      if (drag.kind === "move") {
+        if (!host.allowMove) {
+          setLiveDxDy(null);
+          return;
+        }
+        const bubble = list.find((item) => item.id === drag.bubbleId);
+        if (bubble == null || onCommitSpeechBubbleMove == null) {
+          setLiveDxDy(null);
+          return;
+        }
+        const touchOrder =
+          drag.moved || list[list.length - 1]?.id !== bubble.id;
+        if (drag.moved) {
+          onCommitSpeechBubbleMove(
+            bubble.id,
+            drag.nextDx,
+            drag.nextDy,
+            touchOrder,
+          );
+        } else if (touchOrder) {
+          onCommitSpeechBubbleMove(bubble.id, bubble.dx, bubble.dy, true);
+        }
         setLiveDxDy(null);
         return;
       }
-      const touchOrder =
-        drag.moved || list[list.length - 1]?.id !== bubble.id;
-      if (drag.moved) {
-        onCommitSpeechBubbleMove(
-          bubble.id,
-          drag.nextDx,
-          drag.nextDy,
-          touchOrder,
-        );
-      } else if (touchOrder) {
-        onCommitSpeechBubbleMove(bubble.id, bubble.dx, bubble.dy, true);
+      const bubble = list.find((item) => item.id === drag.bubbleId);
+      if (
+        bubble != null &&
+        onCommitSpeechBubbleWidth != null &&
+        drag.moved
+      ) {
+        if (drag.widthEdge === "left") {
+          onCommitSpeechBubbleWidth(bubble.id, drag.nextWidth, drag.nextDx);
+        } else {
+          onCommitSpeechBubbleWidth(bubble.id, drag.nextWidth);
+        }
       }
-      setLiveDxDy(null);
+      setLiveWidth(null);
+      if (drag.widthEdge === "left") {
+        setLiveDxDy(null);
+      }
     },
     [
       host.allowMove,
       list,
       onCommitSpeechBubbleMove,
+      onCommitSpeechBubbleWidth,
       onSpeechBubbleDraggingChange,
     ],
   );
 
-  const applyMovePointer = useCallback(
+  const applyBoxPointer = useCallback(
     (clientX: number, clientY: number, pointerId: number) => {
       selectionGesture.applyMoveSelection(clientX, clientY, pointerId);
-      if (!host.allowMove) return;
-      const drag = moveDragRef.current;
+      const drag = boxDragRef.current;
       if (drag == null || drag.pointerId !== pointerId) return;
-      const deltaX = clientX - drag.startX;
-      const deltaY = clientY - drag.startY;
-      if (
-        !drag.moved &&
-        Math.hypot(deltaX, deltaY) >= BUBBLE_MOVE_THRESHOLD_PX
-      ) {
+      if (drag.kind === "move") {
+        if (!host.allowMove) return;
+        const deltaX = clientX - drag.startX;
+        const deltaY = clientY - drag.startY;
+        if (
+          !drag.moved &&
+          Math.hypot(deltaX, deltaY) >= BUBBLE_MOVE_THRESHOLD_PX
+        ) {
+          drag.moved = true;
+        }
+        const nextDx =
+          drag.startDx + pointerDeltaToUnscaled(deltaX, uiScale);
+        const nextDy =
+          drag.startDy + pointerDeltaToUnscaled(deltaY, uiScale);
+        drag.nextDx = nextDx;
+        drag.nextDy = nextDy;
+        if (drag.moved) {
+          setLiveDxDy({ id: drag.bubbleId, dx: nextDx, dy: nextDy });
+        }
+        return;
+      }
+      const deltaUnscaled = pointerDeltaToUnscaled(
+        clientX - drag.startX,
+        uiScale,
+      );
+      if (Math.abs(deltaUnscaled) >= 1 / uiScale) {
         drag.moved = true;
       }
-      const nextDx =
-        drag.startDx + pointerDeltaToUnscaled(deltaX, uiScale);
-      const nextDy =
-        drag.startDy + pointerDeltaToUnscaled(deltaY, uiScale);
-      drag.nextDx = nextDx;
-      drag.nextDy = nextDy;
-      if (drag.moved) {
-        setLiveDxDy({ id: drag.bubbleId, dx: nextDx, dy: nextDy });
+      const { width, dx } = resizeBubbleWidth({
+        widthEdge: drag.widthEdge,
+        startWidth: drag.startWidth,
+        startDx: drag.startDx,
+        deltaXScreenPx: clientX - drag.startX,
+        scale: uiScale,
+      });
+      drag.nextWidth = width;
+      drag.nextDx = dx;
+      setLiveWidth({ id: drag.bubbleId, width });
+      if (drag.widthEdge === "left") {
+        setLiveDxDy({
+          id: drag.bubbleId,
+          dx,
+          dy: drag.startDy,
+        });
       }
     },
     [host.allowMove, selectionGesture, uiScale],
@@ -328,7 +413,8 @@ export function SpeechBubbleLayer({
         liveDxDy?.id === bubble.id ? liveDxDy.dx : bubble.dx;
       const startDy =
         liveDxDy?.id === bubble.id ? liveDxDy.dy : bubble.dy;
-      moveDragRef.current = {
+      boxDragRef.current = {
+        kind: "move",
         bubbleId: bubble.id,
         pointerId: event.pointerId,
         startX: event.clientX,
@@ -356,15 +442,104 @@ export function SpeechBubbleLayer({
     ],
   );
 
+  const beginWidthResize = useCallback(
+    (
+      bubble: SpeechBubble,
+      event: ReactPointerEvent<HTMLElement>,
+      widthEdge: SpeechBubbleWidthEdge,
+    ) => {
+      if (!host.allowResize || onCommitSpeechBubbleWidth == null) return;
+      captureRegionFromTarget(event, bubble.id, "edge");
+      const startWidth =
+        liveWidth?.id === bubble.id ? liveWidth.width : bubble.width;
+      const startDx =
+        liveDxDy?.id === bubble.id ? liveDxDy.dx : bubble.dx;
+      const startDy =
+        liveDxDy?.id === bubble.id ? liveDxDy.dy : bubble.dy;
+      boxDragRef.current = {
+        kind: "width",
+        bubbleId: bubble.id,
+        pointerId: event.pointerId,
+        widthEdge,
+        startX: event.clientX,
+        startY: event.clientY,
+        startWidth,
+        startDx,
+        startDy,
+        nextWidth: startWidth,
+        nextDx: startDx,
+        moved: false,
+      };
+      onSpeechBubbleDraggingChange?.(true);
+      if ("setPointerCapture" in event.currentTarget) {
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }
+    },
+    [
+      captureRegionFromTarget,
+      host.allowResize,
+      liveDxDy,
+      liveWidth,
+      onCommitSpeechBubbleWidth,
+      onSpeechBubbleDraggingChange,
+    ],
+  );
+
+  const beginResizeHit = useCallback(
+    (bubble: SpeechBubble, event: ReactPointerEvent<HTMLElement>) => {
+      if (!host.allowResize) return;
+      if (collapsedBubbleIds.has(bubble.id)) return;
+      if (!canEditDocument || effectiveEditingId != null || linkMode) return;
+      if (event.button !== 0) {
+        event.stopPropagation();
+        return;
+      }
+      event.stopPropagation();
+      const hit = hitTest({ target: event.target });
+      if (hit.kind !== "hit" || hit.bubbleId !== bubble.id) return;
+      if (hit.region === "body") {
+        if (host.allowMove) {
+          beginMove(bubble, event);
+        }
+        return;
+      }
+      if (hit.region !== "edge") return;
+      if (hit.widthEdge != null) {
+        if (selectedBubbleId === bubble.id) {
+          beginWidthResize(bubble, event, hit.widthEdge);
+          return;
+        }
+        captureRegionFromTarget(event, bubble.id, "edge");
+        if (host.allowMove) {
+          beginMove(bubble, event);
+        }
+        return;
+      }
+      captureRegionFromTarget(event, bubble.id, "edge");
+    },
+    [
+      beginMove,
+      beginWidthResize,
+      canEditDocument,
+      collapsedBubbleIds,
+      captureRegionFromTarget,
+      effectiveEditingId,
+      host.allowMove,
+      host.allowResize,
+      linkMode,
+      selectedBubbleId,
+    ],
+  );
+
   useEffect(() => {
     const onPointerMove = (event: PointerEvent) => {
-      applyMovePointer(event.clientX, event.clientY, event.pointerId);
+      applyBoxPointer(event.clientX, event.clientY, event.pointerId);
     };
     const onPointerUp = (event: PointerEvent) => {
-      finishMoveDrag(event.pointerId);
+      finishBoxDrag(event.pointerId);
     };
     const onPointerCancel = (event: PointerEvent) => {
-      finishMoveDrag(event.pointerId);
+      finishBoxDrag(event.pointerId);
     };
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", onPointerUp);
@@ -374,7 +549,7 @@ export function SpeechBubbleLayer({
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("pointercancel", onPointerCancel);
     };
-  }, [applyMovePointer, finishMoveDrag, host.allowMove]);
+  }, [applyBoxPointer, finishBoxDrag]);
 
   if (
     !layerVisible ||
@@ -479,6 +654,15 @@ export function SpeechBubbleLayer({
                 : undefined
             }
             expandedBorderTopWidthPx={borderPx.box}
+            showResizeHits={
+              host.allowResize &&
+              canEditDocument &&
+              !linkMode &&
+              !collapsed
+            }
+            uiScale={uiScale}
+            resizeHitBorderBoxPx={borderPx.box}
+            onResizeHitPointerDown={(event) => beginResizeHit(bubble, event)}
           >
             <SpeechBubbleText
               bubbleId={bubble.id}
