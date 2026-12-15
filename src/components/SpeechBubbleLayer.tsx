@@ -410,7 +410,6 @@ export function SpeechBubbleLayer({
                 ? {
                     onPointerDown: (event) => {
                       event.stopPropagation();
-                      selectBubble(bubble.id);
                     },
                     onClick: (event) => {
                       event.stopPropagation();
