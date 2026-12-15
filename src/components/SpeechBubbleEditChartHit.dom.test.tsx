@@ -8,7 +8,6 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SPEECH_BUBBLE_DEFAULT_DX } from "../model/bubbles";
-import { CONNECTION_STROKE_WIDTH } from "../model/connections";
 import { MCP_TOOL_SET_VIEW } from "../model/mcpToolNames";
 import { documentToJsonString } from "../model/serialize";
 import type { ScheduleDocument } from "../model/types";
@@ -31,11 +30,14 @@ import {
 import {
   CHART_LINK_CONN_BUBBLE,
   CHART_LINK_PRED_BUBBLE,
+  CHART_LINK_TASK_B,
+  CHART_LINK_TASK_C,
   scheduleJsonFilteredConnectionBubble,
   scheduleJsonFilteredPredecessorBubble,
 } from "../test/chartLinkBubblesAppHarness";
 import {
   CHART_MS_BUBBLE,
+  CHART_MS_TASK,
   scheduleJsonMilestoneBubble,
 } from "../test/chartMilestoneBubblesAppHarness";
 import { seedRegressionCatalogs } from "../test/scheduleFileFlowTestEnv";
@@ -175,43 +177,9 @@ vi.mock("react-konva", () => {
     return null;
   };
 
-  const Arrow = ({ onClick }: { onClick?: KonvaHandler }) => (
-    <div
-      data-konva-hit="predecessor-line"
-      onPointerDown={(domEvt) => {
-        const handler = konvaTestState.taskBarClicks[1] ?? onClick;
-        synthKonvaEvent(domEvt as unknown as PointerEvent, domEvt.target, handler);
-      }}
-    />
-  );
+  const Arrow = () => null;
 
-  const Line = ({
-    points,
-    strokeWidth,
-    dash,
-  }: {
-    points?: number[];
-    strokeWidth?: number;
-    dash?: number[];
-  }) => {
-    if (
-      points != null &&
-      points.length >= 4 &&
-      strokeWidth === CONNECTION_STROKE_WIDTH &&
-      dash == null
-    ) {
-      return (
-        <div
-          data-konva-hit="connection-arc"
-          onPointerDown={(domEvt) => {
-            const handler =
-              konvaTestState.taskBarClicks[konvaTestState.taskBarClicks.length - 1] ??
-              null;
-            synthKonvaEvent(domEvt as unknown as PointerEvent, domEvt.target, handler);
-          }}
-        />
-      );
-    }
+  const Line = ({ dash }: { dash?: number[] }) => {
     if (dash != null) {
       return <div data-milestone-guide-line="" />;
     }
@@ -748,6 +716,69 @@ describe("SpeechBubbleEditChartHit", () => {
     }
   });
 
+  it("chartMilestoneBubble_editListeningCanvasBarPressCommitsAndKeepsSelection", async () => {
+    for (const button of [0, 2] as const) {
+      cleanup();
+      localStorage.clear();
+      resetKonvaTestState();
+      const bubble = await mountMilestoneBubble();
+      await enterBubbleEdit(bubble, CHART_MS_EDIT_TYPED);
+      const designRow = sidebarTaskRow("設計");
+      expect(designRow.classList.contains("selected")).toBe(false);
+      const barHit = requireHitTarget('[data-konva-hit="task-bar"]');
+      const point = clientPointOnTaskBar(CHART_MS_TASK);
+      dispatchPointerSequence(barHit, point, button);
+      await expectCommittedBubble(CHART_MS_BUBBLE, CHART_MS_EDIT_TYPED, {
+        left: "149.5px",
+        top: "-17px",
+        width: "140px",
+      });
+      expect(designRow.classList.contains("selected")).toBe(false);
+    }
+  });
+
+  it("chartPredecessorBubble_editListeningCanvasBarPressCommitsAndKeepsSelection", async () => {
+    for (const button of [0, 2] as const) {
+      cleanup();
+      localStorage.clear();
+      resetKonvaTestState();
+      const bubble = await mountPredecessorBubble();
+      await enterBubbleEdit(bubble, CHART_LINK_PRED_EDIT_TYPED);
+      const implRow = sidebarTaskRow("実装");
+      expect(implRow.classList.contains("selected")).toBe(false);
+      const barHit = requireHitTarget('[data-konva-hit="task-bar"]');
+      const point = clientPointOnTaskBar(CHART_LINK_TASK_B);
+      dispatchPointerSequence(barHit, point, button);
+      await expectCommittedBubble(CHART_LINK_PRED_BUBBLE, CHART_LINK_PRED_EDIT_TYPED, {
+        left: "202px",
+        top: "64px",
+        width: "140px",
+      });
+      expect(implRow.classList.contains("selected")).toBe(false);
+    }
+  });
+
+  it("chartConnectionBubble_editListeningCanvasBarPressCommitsAndKeepsSelection", async () => {
+    for (const button of [0, 2] as const) {
+      cleanup();
+      localStorage.clear();
+      resetKonvaTestState();
+      const bubble = await mountConnectionBubble();
+      await enterBubbleEdit(bubble, CHART_LINK_CONN_EDIT_TYPED);
+      const verifyRow = sidebarTaskRow("検証");
+      expect(verifyRow.classList.contains("selected")).toBe(false);
+      const barHit = requireHitTarget('[data-konva-hit="task-bar"]');
+      const point = clientPointOnTaskBar(CHART_LINK_TASK_C);
+      dispatchPointerSequence(barHit, point, button);
+      await expectCommittedBubble(CHART_LINK_CONN_BUBBLE, CHART_LINK_CONN_EDIT_TYPED, {
+        left: "199px",
+        top: "71px",
+        width: "140px",
+      });
+      expect(verifyRow.classList.contains("selected")).toBe(false);
+    }
+  });
+
   it("chartMilestoneBubble_editDiamondPressCommitsAndKeepsSelection", async () => {
     for (const button of [0, 2] as const) {
       cleanup();
@@ -779,8 +810,8 @@ describe("SpeechBubbleEditChartHit", () => {
       await enterBubbleEdit(bubble, CHART_LINK_PRED_EDIT_TYPED);
       const implRow = sidebarTaskRow("実装");
       expect(implRow.classList.contains("selected")).toBe(false);
-      const line = requireHitTarget('[data-konva-hit="predecessor-line"]');
-      dispatchPointerSequence(line, { clientX: 400, clientY: 200 }, button);
+      const canvas = topListeningCanvas();
+      dispatchPointerSequence(canvas, { clientX: 400, clientY: 200 }, button);
       await expectCommittedBubble(CHART_LINK_PRED_BUBBLE, CHART_LINK_PRED_EDIT_TYPED, {
         left: "202px",
         top: "64px",
@@ -799,14 +830,68 @@ describe("SpeechBubbleEditChartHit", () => {
       await enterBubbleEdit(bubble, CHART_LINK_CONN_EDIT_TYPED);
       const verifyRow = sidebarTaskRow("検証");
       expect(verifyRow.classList.contains("selected")).toBe(false);
-      const arc = requireHitTarget('[data-konva-hit="connection-arc"]');
-      dispatchPointerSequence(arc, { clientX: 360, clientY: 220 }, button);
+      const canvas = topListeningCanvas();
+      dispatchPointerSequence(canvas, { clientX: 360, clientY: 220 }, button);
       await expectCommittedBubble(CHART_LINK_CONN_BUBBLE, CHART_LINK_CONN_EDIT_TYPED, {
         left: "199px",
         top: "71px",
         width: "140px",
       });
       expect(verifyRow.classList.contains("selected")).toBe(false);
+    }
+  });
+
+  it("chartMilestoneBubble_editEmptyChartPressCommitsAndKeepsSelection", async () => {
+    for (const button of [0, 2] as const) {
+      cleanup();
+      localStorage.clear();
+      resetKonvaTestState();
+      const bubble = await mountMilestoneBubble();
+      await enterBubbleEdit(bubble, CHART_MS_EDIT_TYPED);
+      const canvas = topListeningCanvas();
+      const point = clientPointOnEmptyChart();
+      dispatchPointerSequence(canvas, point, button);
+      await expectCommittedBubble(CHART_MS_BUBBLE, CHART_MS_EDIT_TYPED, {
+        left: "149.5px",
+        top: "-17px",
+        width: "140px",
+      });
+    }
+  });
+
+  it("chartPredecessorBubble_editEmptyChartPressCommitsAndKeepsSelection", async () => {
+    for (const button of [0, 2] as const) {
+      cleanup();
+      localStorage.clear();
+      resetKonvaTestState();
+      const bubble = await mountPredecessorBubble();
+      await enterBubbleEdit(bubble, CHART_LINK_PRED_EDIT_TYPED);
+      const canvas = topListeningCanvas();
+      const point = clientPointOnEmptyChart();
+      dispatchPointerSequence(canvas, point, button);
+      await expectCommittedBubble(CHART_LINK_PRED_BUBBLE, CHART_LINK_PRED_EDIT_TYPED, {
+        left: "202px",
+        top: "64px",
+        width: "140px",
+      });
+    }
+  });
+
+  it("chartConnectionBubble_editEmptyChartPressCommitsAndKeepsSelection", async () => {
+    for (const button of [0, 2] as const) {
+      cleanup();
+      localStorage.clear();
+      resetKonvaTestState();
+      const bubble = await mountConnectionBubble();
+      await enterBubbleEdit(bubble, CHART_LINK_CONN_EDIT_TYPED);
+      const canvas = topListeningCanvas();
+      const point = clientPointOnEmptyChart();
+      dispatchPointerSequence(canvas, point, button);
+      await expectCommittedBubble(CHART_LINK_CONN_BUBBLE, CHART_LINK_CONN_EDIT_TYPED, {
+        left: "199px",
+        top: "71px",
+        width: "140px",
+      });
     }
   });
 

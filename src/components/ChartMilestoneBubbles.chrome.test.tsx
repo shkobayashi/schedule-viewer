@@ -2949,66 +2949,6 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     }
   });
 
-  it("chartMilestoneBubble_editOtherBarPressCommitsAndKeepsSelection", async () => {
-    for (const button of [0, 2] as const) {
-      cleanup();
-      localStorage.clear();
-      const bubble = await mountChartMilestoneBubbleUnselected();
-      const designRow = chartMilestoneDesignTaskRow();
-      expect(designRow.classList.contains("selected")).toBe(false);
-      const canvas = document.querySelector(".konvajs-content canvas");
-      if (canvas == null) throw new Error("canvas missing");
-      const body = bubble.querySelector(".sidebar-bubble-body");
-      if (!(body instanceof HTMLElement)) throw new Error("body missing");
-      fireEvent.doubleClick(body);
-      const textarea = await waitFor(() => {
-        const el = bubble.querySelector(".sidebar-bubble-textarea");
-        if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
-        return el;
-      });
-      fireEvent.change(textarea, { target: { value: CHART_MS_EDIT_TYPED } });
-      const buttons = button === 0 ? 1 : 2;
-      fireEvent.pointerDown(canvas, {
-        clientX: 400,
-        clientY: 120,
-        button,
-        buttons,
-        pointerId: 1,
-        bubbles: true,
-      });
-      fireEvent.pointerUp(canvas, {
-        clientX: 400,
-        clientY: 120,
-        button,
-        buttons: 0,
-        pointerId: 1,
-        bubbles: true,
-      });
-      fireEvent.click(canvas, { button, bubbles: true, clientX: 400, clientY: 120 });
-      const shell = await waitFor(() => {
-        const el = document.querySelector(
-          `.sidebar-bubble[data-bubble-id="${BUBBLE}"]`,
-        );
-        if (!(el instanceof HTMLElement)) throw new Error("shell missing");
-        if (el.querySelector(".sidebar-bubble-text")?.textContent !== CHART_MS_EDIT_TYPED) {
-          throw new Error("text pending");
-        }
-        return el;
-      });
-      expect(shell.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
-      expect(shell.classList.contains("selected")).toBe(true);
-      expect(designRow.classList.contains("selected")).toBe(false);
-      expect(document.querySelectorAll('[role="menu"]')).toHaveLength(0);
-      expect(shell.style.left).toBe("149.5px");
-      expect(shell.style.top).toBe("-17px");
-      expect(shell.style.width).toBe("140px");
-      expect(document.activeElement?.classList.contains("sidebar-bubble-textarea")).not.toBe(
-        true,
-      );
-      await assertChartMilestoneEditUndoRestoresOriginal();
-    }
-  });
-
   it("chartMilestoneBubble_editEdgeDragDoesNotMove", async () => {
     for (const button of [0, 2] as const) {
       cleanup();
