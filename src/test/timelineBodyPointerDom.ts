@@ -171,19 +171,26 @@ export async function flushTimelineBodyPointerFrame() {
   });
 }
 
+export function timelineTaskBarHoverClientPoint(
+  taskId: ScheduleId,
+  scheduleDocument: ScheduleDocument,
+): { clientX: number; clientY: number } {
+  const timelineBody = timelineBodyElement();
+  const { rect, restore } = resolveTimelineBodyRect(timelineBody);
+  try {
+    return resolveHoverClientPoint(taskId, scheduleDocument, rect);
+  } finally {
+    restore?.();
+  }
+}
+
 export async function prepareTimelineTaskBarHoverPoint(
   taskRow: HTMLElement,
   scheduleDocument: ScheduleDocument,
 ) {
   const taskId = taskRow.getAttribute("data-task-id");
   if (taskId == null) throw new Error("task row id missing");
-  const timelineBody = timelineBodyElement();
-  const { rect, restore } = resolveTimelineBodyRect(timelineBody);
-  try {
-    resolveHoverClientPoint(taskId, scheduleDocument, rect);
-  } finally {
-    restore?.();
-  }
+  timelineTaskBarHoverClientPoint(taskId, scheduleDocument);
 }
 
 export async function fireTimelineBodyMouseMoveOverTaskRow(

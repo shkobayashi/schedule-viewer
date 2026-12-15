@@ -32,6 +32,7 @@ import {
   pressKey,
 } from "../test/appDomMount";
 import {
+  clearTimelineTaskBarHoverPointCache,
   fireTimelineBodyMouseMoveOverTaskRow,
   prepareTimelineTaskBarHoverPoint,
 } from "../test/timelineBodyPointerDom";
@@ -4596,6 +4597,8 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
   it("chartPredecessorBubble_dragBlocksRowHoverAndPress", async () => {
     const bubble = await mountChartPredecessorBubbleUnselected();
     const row = unselectedSidebarTaskRow();
+    const rowTaskId = row.getAttribute("data-task-id");
+    if (rowTaskId == null) throw new Error("task row id missing");
     const scheduleDocument = await readCurrentScheduleDocument(mcpBridge, invoke);
     await prepareTimelineTaskBarHoverPoint(row, scheduleDocument);
     const body = bubble.querySelector(".sidebar-bubble-body");
@@ -4618,8 +4621,24 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       expect(bubble.style.left).toBe("212px");
       expect(bubble.style.top).toBe("64px");
     });
-    await fireTimelineBodyMouseMoveOverTaskRow(row, scheduleDocument);
-    expect(row.classList.contains("hovered")).toBe(false);
+    clearTimelineTaskBarHoverPointCache();
+    const rowForTimelineHover = document.querySelector(
+      `[data-task-id="${rowTaskId}"]`,
+    );
+    if (!(rowForTimelineHover instanceof HTMLElement)) {
+      throw new Error("task row missing before timeline hover");
+    }
+    await prepareTimelineTaskBarHoverPoint(rowForTimelineHover, scheduleDocument);
+    await fireTimelineBodyMouseMoveOverTaskRow(rowForTimelineHover, scheduleDocument);
+    await waitFor(() => {
+      const rowAfterTimelineMove = document.querySelector(
+        `[data-task-id="${rowTaskId}"]`,
+      );
+      if (!(rowAfterTimelineMove instanceof HTMLElement)) {
+        throw new Error("task row missing after timeline move");
+      }
+      expect(rowAfterTimelineMove.classList.contains("hovered")).toBe(false);
+    });
     fireEvent.pointerDown(row, {
       clientX: 20,
       clientY: 40,

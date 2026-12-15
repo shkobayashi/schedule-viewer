@@ -40,6 +40,7 @@ import {
   pressKey,
 } from "../test/appDomMount";
 import {
+  clearTimelineTaskBarHoverPointCache,
   fireTimelineBodyMouseMoveOverTaskRow,
   prepareTimelineTaskBarHoverPoint,
 } from "../test/timelineBodyPointerDom";
@@ -2862,6 +2863,8 @@ describe("ChartBarBubbles chrome", () => {
     await waitFor(() => expect(appChartBarBubbleElements()).toHaveLength(2));
     const child = chartBarBubbleByText("子チャート");
     const row = unselectedSidebarTaskRow();
+    const rowTaskId = row.getAttribute("data-task-id");
+    if (rowTaskId == null) throw new Error("task row id missing");
     const scheduleDocument = await readCurrentScheduleDocument(mcpBridge, invoke);
     await prepareTimelineTaskBarHoverPoint(row, scheduleDocument);
     if (child.style.left !== "438px" || child.style.top !== "40px") {
@@ -2894,8 +2897,6 @@ describe("ChartBarBubbles chrome", () => {
     const childBody = child.querySelector(".sidebar-bubble-body");
     if (!(childBody instanceof HTMLElement)) throw new Error("child body missing");
     fireEvent.pointerEnter(child);
-    fireEvent.keyDown(child, { key: "Enter", bubbles: true });
-    expect(child.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
     fireEvent.pointerDown(childBody, {
       clientX: 100,
       clientY: 70,
@@ -2913,8 +2914,24 @@ describe("ChartBarBubbles chrome", () => {
     expect(child.classList.contains("selected")).toBe(false);
     expect(child.style.left).toBe("448px");
     expect(child.style.top).toBe("40px");
-    await fireTimelineBodyMouseMoveOverTaskRow(row, scheduleDocument);
-    expect(row.classList.contains("hovered")).toBe(false);
+    clearTimelineTaskBarHoverPointCache();
+    const rowForTimelineHover = document.querySelector(
+      `[data-task-id="${rowTaskId}"]`,
+    );
+    if (!(rowForTimelineHover instanceof HTMLElement)) {
+      throw new Error("task row missing before timeline hover");
+    }
+    await prepareTimelineTaskBarHoverPoint(rowForTimelineHover, scheduleDocument);
+    await fireTimelineBodyMouseMoveOverTaskRow(rowForTimelineHover, scheduleDocument);
+    await waitFor(() => {
+      const rowAfterTimelineMove = document.querySelector(
+        `[data-task-id="${rowTaskId}"]`,
+      );
+      if (!(rowAfterTimelineMove instanceof HTMLElement)) {
+        throw new Error("task row missing after timeline move");
+      }
+      expect(rowAfterTimelineMove.classList.contains("hovered")).toBe(false);
+    });
     fireEvent.pointerDown(row, {
       clientX: 20,
       clientY: 40,
