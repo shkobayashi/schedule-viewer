@@ -657,7 +657,6 @@ export function SpeechBubbleLayer({
             showResizeHits={
               host.allowResize &&
               canEditDocument &&
-              !effectiveEditingId &&
               !linkMode &&
               !collapsed
             }

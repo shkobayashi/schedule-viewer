@@ -1043,7 +1043,7 @@ export function SidebarBubbles({
             onBubbleContextMenu={onBubbleContextMenu}
             showCollapseToggle={!editing}
             expandedBorderTopWidthPx={borderPx.box}
-            showResizeHits={canEditDocument && !editing && !linkMode}
+            showResizeHits={canEditDocument && !linkMode}
             uiScale={uiScale}
             resizeHitBorderBoxPx={borderPx.box}
             onResizeHitPointerDown={(event) => beginResizeHit(bubble, event)}
