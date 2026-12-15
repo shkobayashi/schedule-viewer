@@ -1261,6 +1261,16 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `sidebarBubble_escapeDuringWidthResizeBefore3pxRestoresWidth` | EDIT-24 |
 | 同上 | `sidebarBubble_escapeBefore3pxOnBodyStillSelects` | EDIT-24 |
 | 同上 | `sidebarBubble_escapeOnSelectedTailAtZeroPxRestoresTarget` | EDIT-24 |
+| `ChartBarBubbles.chrome.test.tsx` | `chartBarBubble_escapeDuringMoveRestoresDxDyAndSelection` | EDIT-24 |
+| 同上 | `chartBarBubble_escapeDuringRetargetRestoresTarget` | EDIT-24 |
+| 同上 | `chartBarBubble_escapeDuringWidthResizeRestoresWidth` | EDIT-24 |
+| `ChartMilestoneBubbles.chrome.test.tsx` | `chartMilestoneBubble_escapeDuringMoveRestoresDxDyAndSelection` | EDIT-24 |
+| 同上 | `chartMilestoneBubble_escapeDuringRetargetRestoresTarget` | EDIT-24 |
+| 同上 | `chartMilestoneBubble_escapeDuringWidthResizeRestoresWidth` | EDIT-24 |
+| `ChartLinkBubbles.chrome.test.tsx` | `chartPredecessorBubble_escapeDuringMoveRestoresDxDyAndSelection` | EDIT-24 |
+| 同上 | `chartPredecessorBubble_escapeDuringRetargetRestoresTarget` | EDIT-24 |
+| 同上 | `chartPredecessorBubble_escapeDuringWidthResizeRestoresWidth` | EDIT-24 |
+| 同上 | `chartConnectionBubble_escapeDuringMoveRestoresDxDyAndSelection` | EDIT-24 |
 | `speechBubbleGesture.test.ts` | `speechBubbleDragIsActive separates move, width, retarget, and press` | EDIT-24 |
 | 同上 | `sidebarBubble_releaseOnBodySelectsUnselected`、`sidebarBubble_pointerDownOnBodyDoesNotSelect`、`sidebarBubble_textReleaseSelectsUnselected`、`sidebarBubble_shellReleaseSelectsUnselected`、`sidebarBubble_resizeHandleReleaseSelectsWithoutWidthCommit`、`sidebarBubble_resizeHandleReturnUnder3pxDoesNotCommitWidth`、`sidebarBubble_dragAt2pxStaysUnselectedUntilUp`、`sidebarBubble_dragAt3pxSelectsOnMove`、`sidebarBubble_nonLeftPointerDoesNotSelect`、`sidebarBubble_unselectedTailHitMatchesDrawnLine`、`sidebarBubble_unselectedTailReleaseSelects`、`sidebarBubble_unselectedTailReleaseClearsPendingRetarget`、`sidebarBubble_unselectedTailDragAt3pxSelectsAndStays`、`sidebarBubble_outsidePointerUpClearsOnRelease`、`sidebarBubble_outsidePointerUpOnTailClassKeepsSelection`、`sidebarBubble_dragReleaseOutsideKeepsSelection`、`sidebarUnselectedTail_staysDuringExplanationAndSelectDoesNotClearBand`、`sidebarUnselectedTail_hiddenWhenRowFiltered`、`sidebarUnselectedTail_hiddenWhenRowCollapsed`、`sidebarUnselectedTail_absentWhileCollapsed`、`sidebarUnselectedTail_absentWhenBubblesHidden`、`sidebarUnselectedTail_omittedFromExportHtml`、`sidebarUnselectedTail_strokeStays1_5AtScale2`、`sidebarUnselectedTail_excludedFromMcpPng` | EDIT-24 |
 | `ChartBarBubbles.chrome.test.tsx` | `chartBarBubble_releaseOnBodySelectsUnselected`、`chartBarBubble_pointerDownOnBodyDoesNotSelect`、`chartBarBubble_dragAt3pxSelectsOnMove`、`chartBarBubble_nonLeftPointerDoesNotSelect`、`chartBarBubble_unselectedTailHitStrokeIsDrawnWidth`、`chartBarBubble_unselectedTailReleaseSelects`、`chartBarBubble_linkModePointerUpDoesNotSelect` | EDIT-24 |

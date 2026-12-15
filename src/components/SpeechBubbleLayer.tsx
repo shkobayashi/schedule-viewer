@@ -254,7 +254,7 @@ export function SpeechBubbleLayer({
   const effectiveEditingId = speechBubbleEditingId ?? localEditingId;
 
   const selectBubble = useCallback(
-    (bubbleId: ScheduleId) => {
+    (bubbleId: ScheduleId | null) => {
       onSelectedBubbleIdChange(bubbleId);
     },
     [onSelectedBubbleIdChange],
