@@ -59,7 +59,6 @@ export function useSpeechBubbleDragEscape(options: {
         return;
       }
       if (editingBubbleId != null) return;
-      if (document.querySelector('[role="dialog"]') != null) return;
 
       const snapshot = getSnapshot();
       if (snapshot == null || snapshot.kind === "press") return;
