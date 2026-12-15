@@ -1329,6 +1329,11 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `sidebarBubble_selectedLeftEdgeDragStopsAtWidth72` | EDIT-24 |
 | 同上 | `sidebarBubble_unselectedRightEdgeDragAt3pxMovesNotWidth` | EDIT-24 |
 | 同上 | `sidebarBubble_widthFloorKeepsFullText` | EDIT-24 |
+| `Sidebar.bubbles.dom.test.tsx` | `sidebarBubble_textPointerDoesNotSelect`、`sidebarBubble_edgePointerDoesNotSelect`、`sidebarBubble_tailPointerDoesNotSelect`、`sidebarBubble_editorKeepsTextSelection`、`sidebarBubble_textDragStartDoesNotOpenDropError`、`searchInput_keepsTextSelection`、`rowNameDialog_keepsNameSelection`、`explanationBanner_pointerDoesNotSelectText` | EDIT-24 |
+| `ChartBarBubbles.chrome.test.tsx` | `chartBarBubble_textPointerDoesNotSelect`、`chartBarBubble_edgePointerDoesNotSelect`、`chartBarBubble_tailPointerDoesNotSelect` | EDIT-24 |
+| `ChartMilestoneBubbles.chrome.test.tsx` | `chartMilestoneBubble_textPointerDoesNotSelect`、`chartMilestoneBubble_edgePointerDoesNotSelect`、`chartMilestoneBubble_tailPointerDoesNotSelect` | EDIT-24 |
+| `ChartLinkBubbles.chrome.test.tsx` | `chartPredecessorBubble_textPointerDoesNotSelect`、`chartPredecessorBubble_edgePointerDoesNotSelect`、`chartPredecessorBubble_tailPointerDoesNotSelect`、`chartConnectionBubble_textPointerDoesNotSelect`、`chartConnectionBubble_edgePointerDoesNotSelect`、`chartConnectionBubble_tailPointerDoesNotSelect` | EDIT-24 |
+| `settingsDesktopChrome.dom.test.tsx` | `settingsVersionLine_userSelectIsNone` | SET-07 |
 | `exportHtml.test.ts` | `exportSpeechBubble_textAlignLeavesHtmlSvgAndExcelUnchanged` | EDIT-24, EXPORT-01 |
 | `screenContext.test.ts` | `view_reportsBubblesHidden` | MCP-01, EDIT-24 |
 | `SidebarBubbles.chrome.test.tsx` | `speechBubbleChrome_drawsNothingWhenBubblesHidden` | EDIT-24, MCP-01 |
