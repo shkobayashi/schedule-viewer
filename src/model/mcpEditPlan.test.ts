@@ -1566,6 +1566,27 @@ describe("edit_plan bubble ops", () => {
     expect(doc).toEqual(before);
   });
 
+  it("updateBubble_acceptsTextAlignAndNullClears", () => {
+    const doc = docWithTaskBubble("x");
+    const bubbleId = doc.bubbles![0]!.id;
+    const centered = applyMcpEditPlanOps(
+      doc,
+      [{ type: "updateBubble", bubbleId, textAlign: "center" }],
+      visibleRows,
+    );
+    expect(centered.ok).toBe(true);
+    if (!centered.ok) return;
+    expect(centered.document.bubbles?.[0]?.textAlign).toBe("center");
+    const cleared = applyMcpEditPlanOps(
+      centered.document,
+      [{ type: "updateBubble", bubbleId, textAlign: null }],
+      visibleRows,
+    );
+    expect(cleared.ok).toBe(true);
+    if (!cleared.ok) return;
+    expect(cleared.document.bubbles?.[0]?.textAlign).toBeUndefined();
+  });
+
   it("updateBubble_nullRemovesBoldAndFontSize", () => {
     const doc = docWithTaskBubble("x");
     const bubbleId = doc.bubbles![0]!.id;

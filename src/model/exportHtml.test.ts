@@ -6,6 +6,11 @@ import {
   exportLabelWidthForBubbles,
   type ScheduleExportInput,
 } from "./exportHtml";
+import {
+  buildExcelExportPayload,
+  type ScheduleExcelInput,
+} from "./exportExcel";
+import { DEFAULT_EXCEL_EXPORT_COLUMNS } from "./excelExportColumns";
 import { paletteFor } from "./palette";
 import type { VisibleRow } from "./types";
 import { layoutMilestoneBand, milestoneMarkGuideGeometry } from "./milestones";
@@ -552,6 +557,51 @@ describe("schedule export documents", () => {
     );
     expect(html).toContain(".export-bubbles-overlay { z-index: 1; }");
     expect(html).toContain(".chart { position: relative; z-index: 0; flex: 0 0 auto; }");
+  });
+
+  it("exportSpeechBubble_textAlignLeavesHtmlSvgAndExcelUnchanged", () => {
+    const exp = input();
+    const without: SpeechBubble = {
+      ...exportBubble(),
+      textAlign: undefined,
+    };
+    const withCenter: SpeechBubble = {
+      ...exportBubble(),
+      textAlign: "center",
+    };
+    const htmlBase = buildScheduleHtml({ ...exp, bubbles: [without] });
+    const htmlCenter = buildScheduleHtml({ ...exp, bubbles: [withCenter] });
+    const svgBase = buildScheduleSvg({ ...exp, bubbles: [without] });
+    const svgCenter = buildScheduleSvg({ ...exp, bubbles: [withCenter] });
+    expect(htmlCenter).toBe(htmlBase);
+    expect(svgCenter).toBe(svgBase);
+    expect(htmlBase).toContain("書き出しメモ");
+    expect(htmlBase).toContain("font-weight:");
+    expect(htmlBase).not.toContain("text-align");
+    const excelBaseInput: ScheduleExcelInput = {
+      ...exp,
+      exportMilestones: [],
+      milestoneGroups: [],
+      taskNames: new Map([[task.id, task.name]]),
+      exportedAtIso: "2026-04-02T00:00:00.000Z",
+      excelColumns: DEFAULT_EXCEL_EXPORT_COLUMNS,
+      fieldDefs: [],
+      excelFieldColumns: {},
+    };
+    const excelBase = buildExcelExportPayload({
+      ...excelBaseInput,
+      bubbles: [without],
+    });
+    const excelCenter = buildExcelExportPayload({
+      ...excelBaseInput,
+      bubbles: [withCenter],
+    });
+    expect(excelCenter.speechBubbleShapes).toEqual(
+      excelBase.speechBubbleShapes,
+    );
+    expect(excelCenter.speechBubbleLeaders).toEqual(
+      excelBase.speechBubbleLeaders,
+    );
   });
 
   it("buildScheduleSvg_drawsTheSameBubble", () => {

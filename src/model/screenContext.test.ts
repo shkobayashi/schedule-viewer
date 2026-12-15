@@ -2563,6 +2563,28 @@ describe("buildSelectedBubblesPayload", () => {
     expect(plain.bubbles[0]).not.toHaveProperty("fontSize");
   });
 
+  it("selectedBubbles_includesTextAlignWhenSet", () => {
+    const centered: SpeechBubble = {
+      ...bubble(BUBBLE_TASK, TASK, "中央寄せ"),
+      textAlign: "center",
+    };
+    const payload = buildSelectedBubblesPayload({
+      categories,
+      bubbles: [centered],
+      selectedBubbleIds: [BUBBLE_TASK],
+      visibleRows: [taskVisibleRow],
+    });
+    expect(payload.bubbles[0]?.textAlign).toBe("center");
+
+    const plain = buildSelectedBubblesPayload({
+      categories,
+      bubbles,
+      selectedBubbleIds: [BUBBLE_TASK],
+      visibleRows: [taskVisibleRow],
+    });
+    expect(plain.bubbles[0]).not.toHaveProperty("textAlign");
+  });
+
   it("resolves category and group names", () => {
     const payload = buildSelectedBubblesPayload({
       categories,

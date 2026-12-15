@@ -1242,6 +1242,18 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `explainOverlayLayout.test.ts` | `buildExplanationOverlayGeometry_omitsChildMarkWhenParentCollapsed` | VIEW-16, EDIT-24 |
 | `commandPalette.test.ts` | `toggleBubblesHidden_labelShowsCurrentState` | EDIT-24 |
 | `Sidebar.bubbles.dom.test.tsx` | `hamburgerMenu_hidesSpeechBubblesAndClearsExplanation` | EDIT-24 |
+| 同上 | `sidebarBubbleTextAlign_menuSetsCenterAndRightOnBodyAndInput` | EDIT-24 |
+| 同上 | `sidebarBubbleTextAlign_defaultOmitsFileKeyAndKeepsStart` | EDIT-24 |
+| 同上 | `sidebarBubbleTextAlign_undoRedoAndUnsavedMark` | EDIT-24 |
+| 同上 | `sidebarBubbleTextAlign_saveAndReopenKeepsCenter` | EDIT-24 |
+| 同上 | `sidebarBubbleTextAlign_collapsedPlusUnchanged` | EDIT-24 |
+| 同上 | `sidebarBubbleTextAlign_centerStaysDuringExplanation` | EDIT-24 |
+| 同上 | `sidebarBubbleTextAlign_centerBodyAlignUnchangedAtDisplayScale2` | EDIT-24, SET-01 |
+| 同上 | `sidebarBubbleTextAlign_editPlanSetsCenterOnBody` | EDIT-24, MCP-01 |
+| `ChartBarBubbles.chrome.test.tsx` | `chartBarBubbleTextAlign_menuSetsCenterAndRightOnBodyAndInput` | EDIT-24 |
+| `ChartMilestoneBubbles.chrome.test.tsx` | `chartMilestoneBubbleTextAlign_menuSetsCenterAndRightOnBodyAndInput` | EDIT-24 |
+| `ChartLinkBubbles.chrome.test.tsx` | `chartConnectionBubbleTextAlign_menuSetsCenterAndRightOnBodyAndInput` | EDIT-24 |
+| `exportHtml.test.ts` | `exportSpeechBubble_textAlignLeavesHtmlSvgAndExcelUnchanged` | EDIT-24, EXPORT-01 |
 | `screenContext.test.ts` | `view_reportsBubblesHidden` | MCP-01, EDIT-24 |
 | `SidebarBubbles.chrome.test.tsx` | `speechBubbleChrome_drawsNothingWhenBubblesHidden` | EDIT-24, MCP-01 |
 | 同上 | `speechBubbleChrome_showsSavedCollapseAfterBubblesShownAgain` | EDIT-24 |

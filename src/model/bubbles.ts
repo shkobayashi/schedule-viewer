@@ -66,12 +66,19 @@ export function speechBubbleFontSizePx(bubble: SpeechBubble): number {
 export function speechBubbleTextTypography(
   bubble: SpeechBubble,
   uiScale: number,
-): { fontSize: string; fontWeight: number; lineHeight: number } {
+): {
+  fontSize: string;
+  fontWeight: number;
+  lineHeight: number;
+  textAlign?: "center" | "right";
+} {
   const px = speechBubbleFontSizePx(bubble);
   return {
     fontSize: `calc(${px}px * ${uiScale})`,
     fontWeight: bubble.bold === true ? 700 : 400,
     lineHeight: 1.35,
+    ...(bubble.textAlign === "center" ? { textAlign: "center" as const } : {}),
+    ...(bubble.textAlign === "right" ? { textAlign: "right" as const } : {}),
   };
 }
 
@@ -394,6 +401,14 @@ export function validateBubbles(doc: ScheduleDocument): ValidationIssue[] {
         });
       }
     }
+    if (bubble.textAlign !== undefined) {
+      if (bubble.textAlign !== "center" && bubble.textAlign !== "right") {
+        issues.push({
+          path: `${base}/textAlign`,
+          message: 'textAlign は "center" または "right" にしてください',
+        });
+      }
+    }
   }
   const cycle = findBubbleTargetCycles(bubbles);
   if (cycle != null) {
@@ -610,6 +625,7 @@ export function cloneBubbles(
     ...(bubble.textColor !== undefined ? { textColor: bubble.textColor } : {}),
     ...(bubble.bold === true ? { bold: true as const } : {}),
     ...(bubble.fontSize !== undefined ? { fontSize: bubble.fontSize } : {}),
+    ...(bubble.textAlign !== undefined ? { textAlign: bubble.textAlign } : {}),
   }));
 }
 
@@ -633,7 +649,8 @@ export function bubblesEqual(a: SpeechBubble, b: SpeechBubble): boolean {
     a.fill === b.fill &&
     a.textColor === b.textColor &&
     a.bold === b.bold &&
-    a.fontSize === b.fontSize
+    a.fontSize === b.fontSize &&
+    a.textAlign === b.textAlign
   );
 }
 
@@ -662,6 +679,11 @@ export function moveSpeechBubbleToEnd(
 
 export type SpeechBubbleFontSizePatch = SpeechBubbleFontSize | "md" | null;
 
+export type SpeechBubbleTextAlignPatch =
+  | SpeechBubble["textAlign"]
+  | "left"
+  | null;
+
 export type SpeechBubblePatch = {
   text?: string;
   target?: SpeechBubble["target"];
@@ -673,6 +695,7 @@ export type SpeechBubblePatch = {
   textColor?: string | null;
   bold?: true | false | null;
   fontSize?: SpeechBubbleFontSizePatch;
+  textAlign?: SpeechBubbleTextAlignPatch;
 };
 
 function applySpeechBubblePatch(
@@ -707,6 +730,17 @@ function applySpeechBubblePatch(
       delete updated.fontSize;
     } else {
       updated.fontSize = patch.fontSize;
+    }
+  }
+  if ("textAlign" in patch) {
+    if (
+      patch.textAlign === null ||
+      patch.textAlign === "left" ||
+      patch.textAlign === undefined
+    ) {
+      delete updated.textAlign;
+    } else {
+      updated.textAlign = patch.textAlign;
     }
   }
   return updated;

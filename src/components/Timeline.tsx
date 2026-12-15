@@ -917,6 +917,10 @@ export function Timeline({
             onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
             onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
             rowRetargetCandidates={rowRetargetCandidates}
+            onCommitSpeechBubbleText={onCommitSpeechBubbleText}
+            requestEditBubbleId={speechBubbleRequestEditId}
+            onRequestEditBubbleConsumed={onSpeechBubbleRequestEditConsumed}
+            onEditingBubbleIdChange={onSpeechBubbleEditingIdChange}
             bubbleBorderWidth={bubbleBorderWidth}
           />
         </div>
@@ -1079,6 +1083,10 @@ export function Timeline({
           onCommitSpeechBubbleMove={onCommitSpeechBubbleMove}
           onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
           rowRetargetCandidates={rowRetargetCandidates}
+          onCommitSpeechBubbleText={onCommitSpeechBubbleText}
+          requestEditBubbleId={speechBubbleRequestEditId}
+          onRequestEditBubbleConsumed={onSpeechBubbleRequestEditConsumed}
+          onEditingBubbleIdChange={onSpeechBubbleEditingIdChange}
           bubbleBorderWidth={bubbleBorderWidth}
         />
         <ChartLinkBubbles
@@ -1101,6 +1109,10 @@ export function Timeline({
           onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
           onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
           rowRetargetCandidates={rowRetargetCandidates}
+          onCommitSpeechBubbleText={onCommitSpeechBubbleText}
+          requestEditBubbleId={speechBubbleRequestEditId}
+          onRequestEditBubbleConsumed={onSpeechBubbleRequestEditConsumed}
+          onEditingBubbleIdChange={onSpeechBubbleEditingIdChange}
           bubbleBorderWidth={bubbleBorderWidth}
         />
         <TimelineBodyExplanationBalloons
