@@ -3630,6 +3630,24 @@ describe("Sidebar bubble select on release", () => {
     expect(input.selectionEnd).toBe(2);
   });
 
+  it("searchInput_copyAndPasteKeepSelection", async () => {
+    await mountSmokeBubbleUnselected();
+    const input = document.querySelector(".search-input");
+    if (!(input instanceof HTMLInputElement)) throw new Error("search input missing");
+    fireEvent.change(input, { target: { value: "設計" } });
+    input.setSelectionRange(0, 2);
+    const copyEvent = new Event("copy", { bubbles: true, cancelable: true });
+    input.dispatchEvent(copyEvent);
+    expect(copyEvent.defaultPrevented).toBe(false);
+    expect(input.selectionStart).toBe(0);
+    expect(input.selectionEnd).toBe(2);
+    const pasteEvent = new Event("paste", { bubbles: true, cancelable: true });
+    input.dispatchEvent(pasteEvent);
+    expect(pasteEvent.defaultPrevented).toBe(false);
+    expect(input.selectionStart).toBe(0);
+    expect(input.selectionEnd).toBe(2);
+  });
+
   it("rowNameDialog_keepsNameSelection", async () => {
     const path = "/tmp/sidebar-bubbles/row-name-selection.json";
     await mountApp({ path, contents: scheduleJsonOneTaskWithChildBubble() }, invoke);

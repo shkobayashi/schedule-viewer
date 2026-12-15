@@ -82,6 +82,8 @@ DOM の対応は、吹き出しの部位と同じです。target が文字ノー
 
 `pointerdown` では `preventDefault` しません。吹き出しの移動、付け替え、幅の変更は、今の処理のままです。`dragstart` は、入力欄の外では `preventDefault` します。入力欄の中では止めません。`copy`、`cut`、`paste` は聞きません。ドロップの処理と、「スケジュールの JSON は、1つだけドロップしてください。」を出す条件は、この PR では変えません。
 
+マウントしたアプリの検索欄（`.search-input`）または編集中の `.sidebar-bubble-textarea` へ、`bubbles: true` かつ `cancelable: true` の `copy` と `paste` を送り、`defaultPrevented` は false、`selectionStart` と `selectionEnd` は送る前と同じ整数であることを確かめます。
+
 説明の帯（「説明を表示しています」と summary）は、ドラッグでコピーする操作を持たない読み取り専用です。説明の中身を渡すのは MCP と差分のコピーです。帯も吹き出し本文も、説明中に反転しません。絞り込み、折りたたみ、全体非表示、書き出し、ズーム、読み取り PNG、取り消し、別ウィンドウでも、入力欄以外は反転しません。書き出した HTML には `user-select` を書きません。行の名前の表示（`.row-label`）は入力欄ではなく、もともと反転せず、今回も反転しません。設定の版の行（`.settings-app-version`）は、これまでドラッグで選べました。入力欄ではないので、今回から反転しません。コピーボタンは足しません。
 
 文字の反転のテストで位置を書くときは、半分の px を `149.5px` の字のまま比べ、`toBeCloseTo` は使いません。
