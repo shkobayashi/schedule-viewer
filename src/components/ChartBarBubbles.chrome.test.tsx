@@ -1528,4 +1528,179 @@ describe("ChartBarBubbles chrome", () => {
     await expectChartBarSelectedBubbleIds([]);
     expect(bubble.classList.contains("selected")).toBe(false);
   });
+
+  it("chartBarAndSidebar_movePast3pxUnchanged", async () => {
+    const path = "/tmp/chart-bar-bubbles/move-unchanged.json";
+    await mountApp({ path, contents: scheduleJsonFilteredBarBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartBarBubblesVisible();
+
+    const barBubbleEl = await waitFor(() => {
+      const el = document.querySelector(
+        `.chart-bar-bubbles-overlay [data-bubble-id="${BUBBLE}"]`,
+      );
+      if (!(el instanceof HTMLElement)) throw new Error("bar bubble missing");
+      return el;
+    });
+    expect(barBubbleEl.style.left).toBe("364px");
+    expect(barBubbleEl.style.top).toBe("50px");
+    let doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const barInDoc = doc.bubbles?.find((item) => item.id === BUBBLE);
+    expect(barInDoc?.dx).toBe(12);
+    expect(barInDoc?.dy).toBe(-30);
+    expect(barInDoc?.target.kind).toBe("bar");
+
+    fireEvent.pointerDown(barBubbleEl, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 11,
+      bubbles: true,
+    });
+    await expectChartBarSelectedBubbleIds([]);
+    fireEvent.pointerMove(barBubbleEl, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 11,
+      bubbles: true,
+    });
+    await expectChartBarSelectedBubbleIds([BUBBLE]);
+    expect(barBubbleEl.style.left).toBe("364px");
+    expect(barBubbleEl.style.top).toBe("50px");
+    fireEvent.pointerUp(barBubbleEl, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 11,
+      bubbles: true,
+    });
+    expect(barBubbleEl.style.left).toBe("364px");
+    doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const barAfterShell = doc.bubbles?.find((item) => item.id === BUBBLE);
+    expect(barAfterShell?.dx).toBe(12);
+    expect(barAfterShell?.dy).toBe(-30);
+    expect(barAfterShell?.target.kind).toBe("bar");
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+
+    const barBody = barBubbleEl.querySelector(".sidebar-bubble-body");
+    if (!(barBody instanceof HTMLElement)) throw new Error("bar body missing");
+    fireEvent.pointerDown(barBody, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 12,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(barBody, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 12,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(barBubbleEl.style.left).toBe("374px");
+      expect(barBubbleEl.style.top).toBe("50px");
+    });
+    fireEvent.pointerUp(barBody, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 12,
+      bubbles: true,
+    });
+    doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const barAfterBody = doc.bubbles?.find((item) => item.id === BUBBLE);
+    expect(barAfterBody?.dx).toBe(22);
+    expect(barAfterBody?.dy).toBe(-30);
+    expect(barAfterBody?.target.kind).toBe("bar");
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeEnabled();
+
+    const taskRow = [...document.querySelectorAll(".sidebar-row.task")].find((row) =>
+      row.textContent?.includes("設計"),
+    );
+    if (!(taskRow instanceof HTMLElement)) throw new Error("task row missing");
+    fireEvent.contextMenu(taskRow);
+    fireEvent.click(screen.getByRole("menuitem", { name: "吹き出しを追加" }));
+    const sidebarBubbleEl = await waitFor(() => {
+      const el = document.querySelector(".sidebar-bubbles-overlay .sidebar-bubble");
+      if (!(el instanceof HTMLElement)) throw new Error("sidebar bubble missing");
+      return el;
+    });
+    const editField = within(sidebarBubbleEl).getByRole("textbox", { hidden: true });
+    pressKey(editField, { key: "Enter" });
+    await waitFor(() =>
+      expect(sidebarBubbleEl.querySelector(".sidebar-bubble-textarea")).toBeNull(),
+    );
+    expect(sidebarBubbleEl.style.left).toBe("12px");
+    doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const sidebarInDoc = doc.bubbles?.find((item) => item.text === "吹き出し");
+    expect(sidebarInDoc?.dx).toBe(12);
+    expect(sidebarInDoc?.dy).toBe(-40);
+    expect(sidebarInDoc?.text).toBe("吹き出し");
+
+    fireEvent.pointerDown(sidebarBubbleEl, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 13,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(sidebarBubbleEl, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 13,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(sidebarBubbleEl, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 13,
+      bubbles: true,
+    });
+    expect(sidebarBubbleEl.style.left).toBe("12px");
+    doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const sidebarAfterShell = doc.bubbles?.find((item) => item.text === "吹き出し");
+    expect(sidebarAfterShell?.dx).toBe(12);
+    expect(sidebarAfterShell?.dy).toBe(-40);
+
+    const sidebarBody = sidebarBubbleEl.querySelector(".sidebar-bubble-body");
+    if (!(sidebarBody instanceof HTMLElement)) throw new Error("sidebar body missing");
+    fireEvent.pointerDown(sidebarBody, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 14,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(sidebarBody, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 14,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(sidebarBody, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 14,
+      bubbles: true,
+    });
+    expect(sidebarBubbleEl.style.left).toBe("22px");
+    doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const sidebarAfterBody = doc.bubbles?.find((item) => item.text === "吹き出し");
+    expect(sidebarAfterBody?.dx).toBe(22);
+    expect(sidebarAfterBody?.dy).toBe(-40);
+    expect(barBubbleEl.style.left).toBe("374px");
+    const barFinal = doc.bubbles?.find((item) => item.id === BUBBLE);
+    expect(barFinal?.dx).toBe(22);
+    expect(barFinal?.dy).toBe(-30);
+    expect(barFinal?.target.kind).toBe("bar");
+  }, 15000);
 });
