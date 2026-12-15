@@ -6,6 +6,7 @@ import {
   useState,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { flushSync } from "react-dom";
 import { ChartBubbleRetargetChrome } from "./ChartBubbleRetargetChrome";
 import {
   SpeechBubbleBox,
@@ -32,6 +33,10 @@ import {
   isSelectableBubbleRegion,
   useSpeechBubbleSelectionGesture,
 } from "../hooks/useSpeechBubbleSelectionGesture";
+import {
+  useSpeechBubbleDragEscape,
+  type SpeechBubbleDragEscapeCancelSnapshot,
+} from "../hooks/useSpeechBubbleDragEscape";
 import { useSpeechBubbleTextEdit } from "../hooks/useSpeechBubbleTextEdit";
 import {
   BUBBLE_MOVE_THRESHOLD_PX,
@@ -58,6 +63,7 @@ type MoveDrag = {
   nextDx: number;
   nextDy: number;
   moved: boolean;
+  wasSelectedAtDown: boolean;
 };
 
 type WidthDrag = {
@@ -73,6 +79,7 @@ type WidthDrag = {
   nextWidth: number;
   nextDx: number;
   moved: boolean;
+  wasSelectedAtDown: boolean;
 };
 
 type BoxDrag = MoveDrag | WidthDrag;
@@ -288,6 +295,52 @@ export function SpeechBubbleLayer({
     clearSelection: clearBubbleSelection,
   });
 
+  const cancelActiveDragEscape = useCallback(
+    (snapshot: SpeechBubbleDragEscapeCancelSnapshot) => {
+      boxDragRef.current = null;
+      flushSync(() => {
+        setLiveDxDy(null);
+        setLiveWidth(null);
+        onSpeechBubbleDraggingChange?.(false);
+        onSelectedBubbleIdChange(
+          snapshot.wasSelectedAtDown ? snapshot.bubbleId : null,
+        );
+      });
+    },
+    [onSelectedBubbleIdChange, onSpeechBubbleDraggingChange],
+  );
+
+  const getDragEscapeSnapshot = useCallback(() => {
+    const drag = boxDragRef.current;
+    if (drag?.kind === "width") {
+      return {
+        kind: "width" as const,
+        bubbleId: drag.bubbleId,
+        pointerId: drag.pointerId,
+        widthDragMoved: drag.moved,
+        wasSelectedAtDown: drag.wasSelectedAtDown,
+      };
+    }
+    if (drag?.kind === "move") {
+      return {
+        kind: "move" as const,
+        bubbleId: drag.bubbleId,
+        pointerId: drag.pointerId,
+        distancePx: drag.moved ? BUBBLE_MOVE_THRESHOLD_PX : 0,
+        wasSelectedAtDown: drag.wasSelectedAtDown,
+      };
+    }
+    return null;
+  }, []);
+
+  useSpeechBubbleDragEscape({
+    enabled: canEditDocument && !linkMode,
+    editingBubbleId: effectiveEditingId,
+    getSnapshot: getDragEscapeSnapshot,
+    onCancelDrag: cancelActiveDragEscape,
+    clearSelectionPending: selectionGesture.clearPending,
+  });
+
   const finishBoxDrag = useCallback(
     (pointerId?: number) => {
       const drag = boxDragRef.current;
@@ -424,6 +477,7 @@ export function SpeechBubbleLayer({
         nextDx: startDx,
         nextDy: startDy,
         moved: false,
+        wasSelectedAtDown: selectedBubbleId === bubble.id,
       };
       onSpeechBubbleDraggingChange?.(true);
       if ("setPointerCapture" in event.currentTarget) {
@@ -439,6 +493,7 @@ export function SpeechBubbleLayer({
       onSpeechBubbleDraggingChange,
       captureRegionFromTarget,
       effectiveEditingId,
+      selectedBubbleId,
     ],
   );
 
@@ -469,6 +524,7 @@ export function SpeechBubbleLayer({
         nextWidth: startWidth,
         nextDx: startDx,
         moved: false,
+        wasSelectedAtDown: true,
       };
       onSpeechBubbleDraggingChange?.(true);
       if ("setPointerCapture" in event.currentTarget) {

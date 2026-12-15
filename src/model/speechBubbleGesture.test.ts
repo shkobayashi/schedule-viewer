@@ -8,6 +8,7 @@ import {
   normalizePointer,
   resizeBubbleWidth,
   selectsUnselectedBubble,
+  speechBubbleDragIsActive,
   speechBubbleEdgeHitInlineStyle,
 } from "./speechBubbleGesture";
 
@@ -206,6 +207,49 @@ describe("speechBubbleGesture", () => {
     expect(speechBubbleEdgeHitInlineStyle("right", 1, 1).width).toBe("6px");
     expect(speechBubbleEdgeHitInlineStyle("right", 1, 1).right).toBe("-3.5px");
     expect(speechBubbleEdgeHitInlineStyle("top", 1, 1).cursor).toBe("grab");
+  });
+
+  it("speechBubbleDragIsActive separates move, width, retarget, and press", () => {
+    expect(
+      speechBubbleDragIsActive({
+        gesture: "press",
+        distancePx: 10,
+        widthDragMoved: true,
+        retargetActive: true,
+      }),
+    ).toBe(false);
+    expect(
+      speechBubbleDragIsActive({
+        gesture: "move",
+        distancePx: 2,
+        widthDragMoved: false,
+        retargetActive: false,
+      }),
+    ).toBe(false);
+    expect(
+      speechBubbleDragIsActive({
+        gesture: "move",
+        distancePx: 3,
+        widthDragMoved: false,
+        retargetActive: false,
+      }),
+    ).toBe(true);
+    expect(
+      speechBubbleDragIsActive({
+        gesture: "width",
+        distancePx: 0,
+        widthDragMoved: true,
+        retargetActive: false,
+      }),
+    ).toBe(true);
+    expect(
+      speechBubbleDragIsActive({
+        gesture: "retarget",
+        distancePx: 0,
+        widthDragMoved: false,
+        retargetActive: true,
+      }),
+    ).toBe(true);
   });
 
   it("normalizePointer uses 3px drag threshold", () => {

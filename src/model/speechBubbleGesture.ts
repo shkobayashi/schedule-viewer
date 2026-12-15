@@ -359,6 +359,21 @@ export function normalizePointer(input: {
   return "click";
 }
 
+/** 吹き出しのドラッグ中か（Esc で戻す対象）。描画側はこれだけを見る。 */
+export function speechBubbleDragIsActive(input: {
+  gesture: "move" | "width" | "retarget" | "press";
+  distancePx: number;
+  widthDragMoved: boolean;
+  retargetActive: boolean;
+}): boolean {
+  if (input.gesture === "press") return false;
+  if (input.gesture === "move") {
+    return input.distancePx >= BUBBLE_MOVE_THRESHOLD_PX;
+  }
+  if (input.gesture === "width") return input.widthDragMoved;
+  return input.retargetActive;
+}
+
 /** 外を押したときに吹き出し選択を外してよい target か。 */
 export function clearsSpeechBubbleSelectionOnOutsidePointerDown(
   target: EventTarget | null,

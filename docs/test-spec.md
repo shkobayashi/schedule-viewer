@@ -1254,6 +1254,14 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `sidebarBubbleTextAlign_centerBodyAlignUnchangedAtDisplayScale2` | EDIT-24, SET-01 |
 | 同上 | `sidebarBubbleTextAlign_editPlanSetsCenterOnBody` | EDIT-24, MCP-01 |
 | 同上 | `sidebarCollapsedPlus_keepsSelectionAndShowsNoTail` | EDIT-24 |
+| 同上 | 吹き出しのドラッグ中の Esc は位置と選択を戻す | EDIT-24 |
+| 同上 | `sidebarBubble_escapeDuringMoveRestoresDxDyAndSelection` | EDIT-24 |
+| 同上 | `sidebarBubble_escapeDuringRetargetRestoresTargetAndSelection` | EDIT-24 |
+| 同上 | `sidebarBubble_escapeDuringWidthResizeRestoresWidth` | EDIT-24 |
+| 同上 | `sidebarBubble_escapeDuringWidthResizeBefore3pxRestoresWidth` | EDIT-24 |
+| 同上 | `sidebarBubble_escapeBefore3pxOnBodyStillSelects` | EDIT-24 |
+| 同上 | `sidebarBubble_escapeOnSelectedTailAtZeroPxRestoresTarget` | EDIT-24 |
+| `speechBubbleGesture.test.ts` | `speechBubbleDragIsActive separates move, width, retarget, and press` | EDIT-24 |
 | 同上 | `sidebarBubble_releaseOnBodySelectsUnselected`、`sidebarBubble_pointerDownOnBodyDoesNotSelect`、`sidebarBubble_textReleaseSelectsUnselected`、`sidebarBubble_shellReleaseSelectsUnselected`、`sidebarBubble_resizeHandleReleaseSelectsWithoutWidthCommit`、`sidebarBubble_resizeHandleReturnUnder3pxDoesNotCommitWidth`、`sidebarBubble_dragAt2pxStaysUnselectedUntilUp`、`sidebarBubble_dragAt3pxSelectsOnMove`、`sidebarBubble_nonLeftPointerDoesNotSelect`、`sidebarBubble_unselectedTailHitMatchesDrawnLine`、`sidebarBubble_unselectedTailReleaseSelects`、`sidebarBubble_unselectedTailReleaseClearsPendingRetarget`、`sidebarBubble_unselectedTailDragAt3pxSelectsAndStays`、`sidebarBubble_outsidePointerUpClearsOnRelease`、`sidebarBubble_outsidePointerUpOnTailClassKeepsSelection`、`sidebarBubble_dragReleaseOutsideKeepsSelection`、`sidebarUnselectedTail_staysDuringExplanationAndSelectDoesNotClearBand`、`sidebarUnselectedTail_hiddenWhenRowFiltered`、`sidebarUnselectedTail_hiddenWhenRowCollapsed`、`sidebarUnselectedTail_absentWhileCollapsed`、`sidebarUnselectedTail_absentWhenBubblesHidden`、`sidebarUnselectedTail_omittedFromExportHtml`、`sidebarUnselectedTail_strokeStays1_5AtScale2`、`sidebarUnselectedTail_excludedFromMcpPng` | EDIT-24 |
 | `ChartBarBubbles.chrome.test.tsx` | `chartBarBubble_releaseOnBodySelectsUnselected`、`chartBarBubble_pointerDownOnBodyDoesNotSelect`、`chartBarBubble_dragAt3pxSelectsOnMove`、`chartBarBubble_nonLeftPointerDoesNotSelect`、`chartBarBubble_unselectedTailHitStrokeIsDrawnWidth`、`chartBarBubble_unselectedTailReleaseSelects`、`chartBarBubble_linkModePointerUpDoesNotSelect` | EDIT-24 |
 | `ChartMilestoneBubbles.chrome.test.tsx` | `chartMilestoneBubble_releaseOnBodySelectsUnselected`、`chartMilestoneBubble_pointerDownOnBodyDoesNotSelect`、`chartMilestoneBubble_dragAt3pxSelectsOnMove`、`chartMilestoneBubble_nonLeftPointerDoesNotSelect`、`chartMilestoneBubble_unselectedTailHitStrokeIsDrawnWidth`、`chartMilestoneBubble_unselectedTailReleaseSelects`、`chartMilestoneUnselectedTail_staysWhenTaskRowCollapsed` | EDIT-24 |
