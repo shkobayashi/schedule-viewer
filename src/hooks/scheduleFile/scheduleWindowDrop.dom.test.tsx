@@ -46,6 +46,23 @@ function emptyDataTransfer(): DataTransfer {
   return dataTransferWithText("");
 }
 
+function dataTransferWithUriList(url: string): DataTransfer {
+  const store = new Map<string, string>([["text/uri-list", url]]);
+  return {
+    files: { length: 0, item: () => null } as unknown as FileList,
+    types: ["text/uri-list"],
+    dropEffect: "none",
+    effectAllowed: "all",
+    items: [] as unknown as DataTransferItemList,
+    setData: (type: string, value: string) => {
+      store.set(type, value);
+    },
+    getData: (type: string) => store.get(type) ?? "",
+    clearData: () => store.clear(),
+    setDragImage: () => undefined,
+  } as unknown as DataTransfer;
+}
+
 vi.mock("react-konva", () => {
   const Pass = ({ children }: { children?: React.ReactNode }) => <>{children}</>;
   const Empty = () => null;
@@ -205,6 +222,21 @@ describe("schedule window drop (FILE-08)", () => {
       cancelable: true,
     });
     await invokeTauriDrop([]);
+    expect(dropErrorCount()).toBe(0);
+    expect(screen.getByText("既存の吹き出し")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+  });
+
+  it("scheduleDrop_linkHasNoError", async () => {
+    await mountBubbleSchedule();
+    const dataTransfer = dataTransferWithUriList(
+      "https://example.invalid/schedule",
+    );
+    fireEvent.drop(window, {
+      dataTransfer,
+      bubbles: true,
+      cancelable: true,
+    });
     expect(dropErrorCount()).toBe(0);
     expect(screen.getByText("既存の吹き出し")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
