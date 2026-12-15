@@ -10,6 +10,7 @@ import {
 import type { RowRetargetCandidate } from "../model/bubbleLayout";
 import type { TimelineLiveAnchor } from "../model/timelineLiveAnchors";
 import type { StickyLayout } from "../model/stickyRows";
+import type { BubbleBorderWidth } from "../model/viewPreferences";
 import type { ScheduleId, SpeechBubble, VisibleRow } from "../model/types";
 
 const CHART_BAR_BUBBLE_HOST = {
@@ -64,6 +65,7 @@ type ChartBarBubblesProps = {
   requestEditBubbleId?: ScheduleId | null;
   onRequestEditBubbleConsumed?: () => void;
   onEditingBubbleIdChange?: (bubbleId: ScheduleId | null) => void;
+  bubbleBorderWidth?: BubbleBorderWidth;
 };
 
 export function ChartBarBubbles({
@@ -96,6 +98,7 @@ export function ChartBarBubbles({
   requestEditBubbleId = null,
   onRequestEditBubbleConsumed,
   onEditingBubbleIdChange,
+  bubbleBorderWidth = "standard",
 }: ChartBarBubblesProps) {
   const layoutEnv = useMemo(
     () =>
@@ -174,6 +177,7 @@ export function ChartBarBubbles({
       requestEditBubbleId={requestEditBubbleId}
       onRequestEditBubbleConsumed={onRequestEditBubbleConsumed}
       onEditingBubbleIdChange={onEditingBubbleIdChange}
+      bubbleBorderWidth={bubbleBorderWidth}
     />
   );
 }

@@ -10,12 +10,14 @@ type SpeechBubbleTailsProps = {
   paintLayouts: readonly SpeechBubbleTailPaint[];
   collapsedBubbleIds: ReadonlySet<ScheduleId>;
   keyPrefix: string;
+  tailStrokeWidth?: number;
 };
 
 export function SpeechBubbleTails({
   paintLayouts,
   collapsedBubbleIds,
   keyPrefix,
+  tailStrokeWidth = 1.5,
 }: SpeechBubbleTailsProps) {
   return (
     <svg className="sidebar-bubbles-tails" aria-hidden>
@@ -29,6 +31,8 @@ export function SpeechBubbleTails({
             x2={layout.tailEnd.x}
             y2={layout.tailEnd.y}
             className="sidebar-bubble-tail"
+            strokeWidth={tailStrokeWidth}
+            style={{ strokeWidth: `${tailStrokeWidth}px` }}
           />
         );
       })}

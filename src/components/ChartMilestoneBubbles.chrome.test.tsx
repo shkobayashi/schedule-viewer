@@ -31,7 +31,9 @@ import {
   expandSidebarUntilTask,
   installMatchMedia,
   mountApp,
+  pressKey,
 } from "../test/appDomMount";
+import { expectExpandedBubbleBorderWidths } from "../test/expectExpandedBubbleBorderWidths";
 import {
   CHART_MS_BUBBLE,
   CHART_MS_CAT,
@@ -721,4 +723,49 @@ describe("ChartMilestoneBubbles chrome", () => {
     expect(getComputedStyle(textareaAfter).textAlign).toBe("right");
     fireEvent.blur(textareaAfter);
   });
+
+it("TC-SET-11d: milestone bubble thick border matches the tail and the default stays 1px and 1.5", async () => {
+    const path = "/tmp/chart-ms-bubbles/border-width.json";
+    await mountApp({ path, contents: scheduleJsonMilestoneBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await ensureAppChartMilestoneBubblesVisible();
+    const bubble = await waitFor(() => {
+      const el = document.querySelector(
+        `[data-bubble-id="${BUBBLE}"]`,
+      ) as HTMLElement;
+      expect(Number.parseFloat(el.style.left)).toBe(149.5);
+      return el;
+    });
+    expect(appMilestoneBubbleElements()).toHaveLength(1);
+    expect(bubble.textContent).toContain("マイルストン吹き出し");
+    expect(Number.parseFloat(bubble.style.left)).toBe(149.5);
+    expect(Number.parseFloat(bubble.style.top)).toBe(-17);
+    expectExpandedBubbleBorderWidths(bubble, "1px");
+    const tail = document.querySelector(
+      ".chart-milestone-bubbles-overlay .sidebar-bubble-tail",
+    );
+    if (!(tail instanceof SVGElement)) throw new Error("tail missing");
+    expect(tail.getAttribute("stroke-width")).toBe("1.5");
+    expect(getComputedStyle(tail).strokeWidth).toBe("1.5px");
+
+    pressKey(window, { key: ",", ctrlKey: true });
+    const settings = await screen.findByRole("dialog", { name: "設定" });
+    fireEvent.click(within(settings).getByRole("button", { name: "表示" }));
+    fireEvent.change(within(settings).getByLabelText("枠線の太さ"), {
+      target: { value: "thick" },
+    });
+    pressKey(settings, { key: "Escape" });
+
+    await waitFor(() => {
+      expectExpandedBubbleBorderWidths(bubble, "2.5px");
+      expect(tail.getAttribute("stroke-width")).toBe("2.5");
+      expect(getComputedStyle(tail).strokeWidth).toBe("2.5px");
+    });
+    expect(appMilestoneBubbleElements()).toHaveLength(1);
+    expect(bubble.textContent).toContain("マイルストン吹き出し");
+    expect(Number.parseFloat(bubble.style.left)).toBe(149.5);
+    expect(Number.parseFloat(bubble.style.top)).toBe(-17);
+  }, 15000);
+
 });

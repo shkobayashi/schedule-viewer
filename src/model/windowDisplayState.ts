@@ -6,6 +6,7 @@ import {
   type WindowDisplayState,
   type WindowExcelColumns,
   type WindowExcelFieldColumns,
+  type WindowBubbleBorderWidth,
   type WindowRowDensity,
   type WindowSidebarColumns,
 } from "./windowDisplayTypes";
@@ -16,6 +17,7 @@ export { DEFAULT_WINDOW_DISPLAY_STATE } from "./windowDisplayTypes";
 type WindowDisplayStateWire = {
   displayScale: string;
   rowDensity: string;
+  bubbleBorderWidth: string;
   showLightning: boolean;
   sidebarColumns: WindowSidebarColumns;
   sidebarWidth: number;
@@ -44,9 +46,14 @@ export function wireToWindowDisplayState(
     scaleWire === "auto" ? "auto" : (Number(scaleWire) as WindowDisplayScale);
   const rowDensity: WindowRowDensity =
     wire.rowDensity === "compact" ? "compact" : "comfortable";
+  const bubbleBorderWidth: WindowBubbleBorderWidth =
+    wire.bubbleBorderWidth === "thin" || wire.bubbleBorderWidth === "thick"
+      ? wire.bubbleBorderWidth
+      : "standard";
   return {
     displayScale,
     rowDensity,
+    bubbleBorderWidth,
     showLightning: wire.showLightning,
     sidebarColumns: wire.sidebarColumns,
     sidebarWidth: wire.sidebarWidth,
@@ -61,6 +68,7 @@ export function windowDisplayStateToWire(
   return {
     displayScale: displayScaleToWire(state.displayScale),
     rowDensity: state.rowDensity,
+    bubbleBorderWidth: state.bubbleBorderWidth,
     showLightning: state.showLightning,
     sidebarColumns: state.sidebarColumns,
     sidebarWidth: state.sidebarWidth,
@@ -78,6 +86,11 @@ function parseSnapshotDisplayScale(raw: string | null): string {
 
 function parseSnapshotRowDensity(raw: string | null): string {
   return raw === "compact" ? "compact" : "comfortable";
+}
+
+function parseSnapshotBubbleBorderWidth(raw: string | null): string {
+  if (raw === "thin" || raw === "thick") return raw;
+  return "standard";
 }
 
 function parseSnapshotShowLightning(raw: string | null): boolean {
@@ -124,6 +137,9 @@ export function readWindowDisplaySnapshotFromLocalStorage(): WindowDisplayStateW
     const rowDensity = parseSnapshotRowDensity(
       localStorage.getItem("schedule-viewer/row-density"),
     );
+    const bubbleBorderWidth = parseSnapshotBubbleBorderWidth(
+      localStorage.getItem("schedule-viewer/bubble-border-width"),
+    );
     const showLightning = parseSnapshotShowLightning(
       localStorage.getItem("schedule-viewer/show-lightning"),
     );
@@ -151,6 +167,7 @@ export function readWindowDisplaySnapshotFromLocalStorage(): WindowDisplayStateW
     return {
       displayScale,
       rowDensity,
+      bubbleBorderWidth,
       showLightning,
       sidebarColumns,
       sidebarWidth,

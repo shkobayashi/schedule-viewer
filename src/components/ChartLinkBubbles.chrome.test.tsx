@@ -28,7 +28,9 @@ import {
   installMatchMedia,
   flushMicrotasks,
   mountApp,
+  pressKey,
 } from "../test/appDomMount";
+import { expectExpandedBubbleBorderWidths } from "../test/expectExpandedBubbleBorderWidths";
 import {
   CHART_LINK_CAT_COLLAPSED,
   CHART_LINK_CHILD,
@@ -1487,4 +1489,103 @@ describe("ChartLinkBubbles chrome", () => {
     expect(getComputedStyle(textareaAfter).textAlign).toBe("right");
     fireEvent.blur(textareaAfter);
   });
+
+it("TC-SET-11e: connection bubble thick border matches the tail and the default stays 1px and 1.5", async () => {
+    const path = "/tmp/chart-link-bubbles/border-width-conn.json";
+    await mountApp(
+      { path, contents: scheduleJsonFilteredConnectionBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    fireEvent.click(screen.getByRole("button", { name: "今日" }));
+    await flushMicrotasks(60);
+    await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, { scrollX: 0, scrollY: 0 });
+    await flushMicrotasks(40);
+    const bubble = await waitFor(() => {
+      expect(appChartLinkBubbleElements()).toHaveLength(1);
+      const el = document.querySelector(
+        `[data-bubble-id="${CONN_BUBBLE}"]`,
+      ) as HTMLElement;
+      expect(el.querySelector(".sidebar-bubble-body")?.textContent).toBe(
+        "繋がり吹き出し",
+      );
+      expect(Number.parseFloat(el.style.left)).toBe(199);
+      expect(Number.parseFloat(el.style.top)).toBe(71);
+      return el;
+    });
+    expectExpandedBubbleBorderWidths(bubble, "1px");
+    const tail = document.querySelector(
+      ".chart-link-bubbles-overlay .sidebar-bubble-tail",
+    );
+    if (!(tail instanceof SVGElement)) throw new Error("tail missing");
+    expect(tail.getAttribute("stroke-width")).toBe("1.5");
+    expect(getComputedStyle(tail).strokeWidth).toBe("1.5px");
+
+    pressKey(window, { key: ",", ctrlKey: true });
+    const settings = await screen.findByRole("dialog", { name: "設定" });
+    fireEvent.click(within(settings).getByRole("button", { name: "表示" }));
+    fireEvent.change(within(settings).getByLabelText("枠線の太さ"), {
+      target: { value: "thick" },
+    });
+    pressKey(settings, { key: "Escape" });
+
+    await waitFor(() => {
+      expectExpandedBubbleBorderWidths(bubble, "2.5px");
+      expect(tail.getAttribute("stroke-width")).toBe("2.5");
+      expect(getComputedStyle(tail).strokeWidth).toBe("2.5px");
+    });
+    expect(Number.parseFloat(bubble.style.left)).toBe(199);
+    expect(Number.parseFloat(bubble.style.top)).toBe(71);
+  }, 15000);
+
+  it("TC-SET-11f: predecessor bubble thick border matches the tail and the default stays 1px and 1.5", async () => {
+    const path = "/tmp/chart-link-bubbles/border-width-pred.json";
+    await mountApp(
+      { path, contents: scheduleJsonFilteredPredecessorBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await expandSidebarUntilTask("実装");
+    await ensureAppChartLinkBubblesVisible();
+    const bubble = await waitFor(() => {
+      expect(appChartLinkBubbleElements()).toHaveLength(1);
+      const el = document.querySelector(
+        `[data-bubble-id="${PRED_BUBBLE}"]`,
+      ) as HTMLElement;
+      expect(el.querySelector(".sidebar-bubble-body")?.textContent).toBe(
+        "前後線吹き出し",
+      );
+      expect(Number.parseFloat(el.style.left)).toBe(202);
+      expect(Number.parseFloat(el.style.top)).toBe(64);
+      return el;
+    });
+    expectExpandedBubbleBorderWidths(bubble, "1px");
+    const tail = document.querySelector(
+      ".chart-link-bubbles-overlay .sidebar-bubble-tail",
+    );
+    if (!(tail instanceof SVGElement)) throw new Error("tail missing");
+    expect(tail.getAttribute("stroke-width")).toBe("1.5");
+    expect(getComputedStyle(tail).strokeWidth).toBe("1.5px");
+
+    pressKey(window, { key: ",", ctrlKey: true });
+    const settings = await screen.findByRole("dialog", { name: "設定" });
+    fireEvent.click(within(settings).getByRole("button", { name: "表示" }));
+    fireEvent.change(within(settings).getByLabelText("枠線の太さ"), {
+      target: { value: "thick" },
+    });
+    pressKey(settings, { key: "Escape" });
+
+    await waitFor(() => {
+      expectExpandedBubbleBorderWidths(bubble, "2.5px");
+      expect(tail.getAttribute("stroke-width")).toBe("2.5");
+      expect(getComputedStyle(tail).strokeWidth).toBe("2.5px");
+    });
+    expect(Number.parseFloat(bubble.style.left)).toBe(202);
+    expect(Number.parseFloat(bubble.style.top)).toBe(64);
+  }, 15000);
+
 });

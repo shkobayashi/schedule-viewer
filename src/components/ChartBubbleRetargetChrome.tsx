@@ -93,6 +93,7 @@ type ChartBubbleRetargetChromeProps = {
   selectedBubbleId: ScheduleId | null;
   collapsedBubbleIds: ReadonlySet<ScheduleId>;
   uiScale: number;
+  tailPreviewStrokeWidth?: number;
   canEditDocument: boolean;
   linkMode: boolean;
   bubblesHidden: boolean;
@@ -126,6 +127,7 @@ export function ChartBubbleRetargetChrome({
   selectedBubbleId,
   collapsedBubbleIds,
   uiScale,
+  tailPreviewStrokeWidth = 1.5,
   canEditDocument,
   linkMode,
   bubblesHidden,
@@ -620,6 +622,8 @@ export function ChartBubbleRetargetChrome({
                 y1={renderRetargetPreviewEnd.y}
                 x2={renderSelectedLayout.tailEnd.x}
                 y2={renderSelectedLayout.tailEnd.y}
+                strokeWidth={tailPreviewStrokeWidth}
+                style={{ strokeWidth: `${tailPreviewStrokeWidth}px` }}
                 {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
               />
             ) : null}
@@ -659,6 +663,8 @@ export function ChartBubbleRetargetChrome({
             y1={renderRetargetPreviewEnd.y}
             x2={renderSelectedLayout.tailEnd.x}
             y2={renderSelectedLayout.tailEnd.y}
+            strokeWidth={tailPreviewStrokeWidth}
+            style={{ strokeWidth: `${tailPreviewStrokeWidth}px` }}
             {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
           />
         </svg>

@@ -28,6 +28,11 @@ import {
   speechBubbleTextTypography,
 } from "../model/bubbles";
 import { useSpeechBubbleTextEdit } from "../hooks/useSpeechBubbleTextEdit";
+import type { BubbleBorderWidth } from "../model/viewPreferences";
+import {
+  speechBubbleBorderPx,
+  type SpeechBubbleBorderWidthLevel,
+} from "../model/speechBubbleBorderWidth";
 import type { BubbleAttach, ScheduleId, SpeechBubble } from "../model/types";
 
 const BUBBLE_MOVE_THRESHOLD_PX = 3;
@@ -100,6 +105,7 @@ type SpeechBubbleLayerProps = {
   requestEditBubbleId?: ScheduleId | null;
   onRequestEditBubbleConsumed?: () => void;
   onEditingBubbleIdChange?: (bubbleId: ScheduleId | null) => void;
+  bubbleBorderWidth?: BubbleBorderWidth;
 };
 
 export function SpeechBubbleLayer({
@@ -128,6 +134,7 @@ export function SpeechBubbleLayer({
   requestEditBubbleId = null,
   onRequestEditBubbleConsumed,
   onEditingBubbleIdChange,
+  bubbleBorderWidth = "standard",
 }: SpeechBubbleLayerProps) {
   const heightByIdRef = useRef(new Map<ScheduleId, number>());
   const overlayRef = useRef<HTMLDivElement | null>(null);
@@ -147,6 +154,15 @@ export function SpeechBubbleLayer({
   );
 
   const list = useMemo(() => resolver.select(bubbles), [bubbles, resolver]);
+
+  const borderPx = useMemo(
+    () =>
+      speechBubbleBorderPx(
+        bubbleBorderWidth as SpeechBubbleBorderWidthLevel,
+        uiScale,
+      ),
+    [bubbleBorderWidth, uiScale],
+  );
 
   const layoutList = useMemo(() => {
     if (!host.allowMove || liveDxDy == null) return list;
@@ -335,6 +351,7 @@ export function SpeechBubbleLayer({
         paintLayouts={paintLayouts}
         collapsedBubbleIds={collapsedBubbleIds}
         keyPrefix={tailKeyPrefix}
+        tailStrokeWidth={borderPx.tail}
       />
       {paintLayouts.map((layout) => {
         const bubble = layout.bubble;
@@ -391,7 +408,10 @@ export function SpeechBubbleLayer({
             expandedShellProps={
               host.allowTextEdit
                 ? {
-                    onPointerDown: (event) => event.stopPropagation(),
+                    onPointerDown: (event) => {
+                      event.stopPropagation();
+                      selectBubble(bubble.id);
+                    },
                     onClick: (event) => {
                       event.stopPropagation();
                       selectBubble(bubble.id);
@@ -409,6 +429,7 @@ export function SpeechBubbleLayer({
                   }
                 : undefined
             }
+            expandedBorderTopWidthPx={borderPx.box}
           >
             <SpeechBubbleText
               bubbleId={bubble.id}
@@ -454,6 +475,7 @@ export function SpeechBubbleLayer({
           selectedBubbleId={selectedBubbleId}
           collapsedBubbleIds={collapsedBubbleIds}
           uiScale={uiScale}
+          tailPreviewStrokeWidth={borderPx.tail}
           canEditDocument={canEditDocument}
           linkMode={linkMode}
           bubblesHidden={bubblesHidden}
