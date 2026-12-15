@@ -19,8 +19,8 @@ import { MCP_ALL_TOOL_NAMES } from "../src/model/mcpToolNames.ts";
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const root = process.argv[2] ?? repoRoot;
 
-/** 付録 ID 一覧の承認済みハッシュ。変えるときは、行の追加か削除の理由を同じ変更に書く。TC-EDIT-24h（吹き出しの辺と角）で更新。 */
-export const EXPECTED_CASE_ID_SHA256 = "d6a304e8fc873594a18a2cda994e34d3cc85809d7774af8c559f77336ef4f3a2";
+/** 付録 ID 一覧の承認済みハッシュ。変えるときは、行の追加か削除の理由を同じ変更に書く。TC-EDIT-24i（入力欄の外では文字を反転しない）で更新。 */
+export const EXPECTED_CASE_ID_SHA256 = "0c5a779ebc446135455f24018e93de732f93441f772cf1098e5de6e69edcc335";
 
 /** 付録・対応表・手順「扱い」で `自動化予定:#` に許可する Issue。一覧を変えるときは regression.md の冒頭と揃える。 */
 const REGRESSION_PLANNED_ISSUES = new Set(["541"]);

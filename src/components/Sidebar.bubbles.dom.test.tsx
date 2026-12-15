@@ -1841,6 +1841,19 @@ describe("Sidebar bubble select on release", () => {
     }
   }
 
+  function selectElementText(el: HTMLElement): string {
+    const node = el.firstChild;
+    if (!(node instanceof Text)) throw new Error("text node missing");
+    const range = document.createRange();
+    range.setStart(node, 0);
+    range.setEnd(node, node.length);
+    const selection = window.getSelection();
+    if (selection == null) throw new Error("selection missing");
+    selection.removeAllRanges();
+    selection.addRange(range);
+    return selection.toString();
+  }
+
   it("sidebarBubble_releaseOnBodySelectsUnselected", async () => {
     const bubble = await mountSmokeBubbleUnselected();
     const body = bodyElement(bubble);
@@ -3227,6 +3240,556 @@ describe("Sidebar bubble select on release", () => {
     expect(corner.style.height).toBe("20px");
     expect(corner.style.right).toBe("-10.5px");
   }, 15000);
+
+  it("sidebarBubble_textPointerDoesNotSelect", async () => {
+    const bubble = await mountSmokeBubbleUnselected();
+    const text = bubble.querySelector(".sidebar-bubble-text");
+    if (!(text instanceof HTMLElement)) throw new Error("text missing");
+    expect(getComputedStyle(text).userSelect).toBe("none");
+    expect(bubble.style.left).toBe("12px");
+    expect(selectElementText(text)).toBe("既存の吹き出し");
+    const selectStart = new Event("selectstart", { bubbles: true, cancelable: true });
+    text.dispatchEvent(selectStart);
+    expect(selectStart.defaultPrevented).toBe(true);
+
+    fireEvent.pointerDown(text, {
+      clientX: 80,
+      clientY: 80,
+      button: 2,
+      pointerId: 1,
+      bubbles: true,
+    });
+    expect(window.getSelection()?.toString()).toBe("");
+    fireEvent.pointerMove(text, {
+      clientX: 80,
+      clientY: 80,
+      button: 2,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(text, {
+      clientX: 80,
+      clientY: 80,
+      button: 2,
+      pointerId: 1,
+      bubbles: true,
+    });
+    expect(window.getSelection()?.toString()).toBe("");
+    expect(bubble.style.left).toBe("12px");
+    const afterRight = await readCurrentScheduleDocument();
+    expect(afterRight.bubbles?.[0]?.dx).toBe(12);
+    expect(afterRight.bubbles?.[0]?.dy).toBe(-40);
+    expect(afterRight.bubbles?.[0]?.width).toBe(160);
+
+    expect(selectElementText(text)).toBe("既存の吹き出し");
+    fireEvent.pointerDown(text, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(window.getSelection()?.toString()).toBe("");
+    fireEvent.pointerMove(text, {
+      clientX: 83,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(window.getSelection()?.toString()).toBe("");
+    fireEvent.pointerUp(text, {
+      clientX: 83,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(window.getSelection()?.toString()).toBe("");
+    expect(bubble.style.left).toBe("15px");
+    const afterLeft = await readCurrentScheduleDocument();
+    expect(afterLeft.bubbles?.[0]?.dx).toBe(15);
+    expect(afterLeft.bubbles?.[0]?.dy).toBe(-40);
+    expect(afterLeft.bubbles?.[0]?.width).toBe(160);
+    expect(screen.queryByText("スケジュールの JSON は、1つだけドロップしてください。")).toBeNull();
+  });
+
+  it("sidebarBubble_edgePointerDoesNotSelect", async () => {
+    const bubble = await mountSmokeBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.pointerDown(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    const text = bubble.querySelector(".sidebar-bubble-text");
+    if (!(text instanceof HTMLElement)) throw new Error("text missing");
+    expect(selectElementText(text)).toBe("既存の吹き出し");
+    const edge = bubble.querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="right"]',
+    );
+    if (!(edge instanceof HTMLElement)) throw new Error("right edge missing");
+    expect(getComputedStyle(edge).userSelect).toBe("none");
+    const selectStart = new Event("selectstart", { bubbles: true, cancelable: true });
+    edge.dispatchEvent(selectStart);
+    expect(selectStart.defaultPrevented).toBe(true);
+
+    fireEvent.pointerDown(edge, {
+      clientX: 100,
+      clientY: 80,
+      button: 2,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(window.getSelection()?.toString()).toBe("");
+    fireEvent.pointerMove(edge, {
+      clientX: 110,
+      clientY: 80,
+      button: 2,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(window.getSelection()?.toString()).toBe("");
+    fireEvent.pointerUp(edge, {
+      clientX: 110,
+      clientY: 80,
+      button: 2,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(window.getSelection()?.toString()).toBe("");
+    expect(bubble.style.left).toBe("12px");
+    expect(bubble.style.width).toBe("160px");
+    const afterRight = await readCurrentScheduleDocument();
+    expect(afterRight.bubbles?.[0]?.width).toBe(160);
+    expect(afterRight.bubbles?.[0]?.dx).toBe(12);
+    expect(afterRight.bubbles?.[0]?.dy).toBe(-40);
+
+    expect(selectElementText(text)).toBe("既存の吹き出し");
+    fireEvent.pointerDown(edge, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 3,
+      bubbles: true,
+    });
+    expect(window.getSelection()?.toString()).toBe("");
+    fireEvent.pointerMove(edge, {
+      clientX: 110,
+      clientY: 80,
+      button: 0,
+      pointerId: 3,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(edge, {
+      clientX: 110,
+      clientY: 80,
+      button: 0,
+      pointerId: 3,
+      bubbles: true,
+    });
+    expect(window.getSelection()?.toString()).toBe("");
+    expect(bubble.style.left).toBe("12px");
+    expect(bubble.style.width).toBe("170px");
+    const afterLeft = await readCurrentScheduleDocument();
+    expect(afterLeft.bubbles?.[0]?.width).toBe(170);
+    expect(afterLeft.bubbles?.[0]?.dx).toBe(12);
+    expect(afterLeft.bubbles?.[0]?.dy).toBe(-40);
+  });
+
+  it("sidebarBubble_tailPointerDoesNotSelect", async () => {
+    const bubble = await mountSmokeBubbleUnselected();
+    const tail = tailHitLine(PRELOADED_BUBBLE_ID);
+    expect(getComputedStyle(tail).userSelect).toBe("none");
+    const selectStart = new Event("selectstart", { bubbles: true, cancelable: true });
+    tail.dispatchEvent(selectStart);
+    expect(selectStart.defaultPrevented).toBe(true);
+    const text = bubble.querySelector(".sidebar-bubble-text");
+    if (!(text instanceof HTMLElement)) throw new Error("text missing");
+    expect(selectElementText(text)).toBe("既存の吹き出し");
+
+    fireEvent.pointerDown(tail, {
+      clientX: 40,
+      clientY: 40,
+      button: 2,
+      pointerId: 1,
+      bubbles: true,
+    });
+    expect(window.getSelection()?.toString()).toBe("");
+    fireEvent.pointerMove(tail, {
+      clientX: 40,
+      clientY: 40,
+      button: 2,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(tail, {
+      clientX: 40,
+      clientY: 40,
+      button: 2,
+      pointerId: 1,
+      bubbles: true,
+    });
+    expect(window.getSelection()?.toString()).toBe("");
+    const afterRight = await readCurrentScheduleDocument();
+    expect(afterRight.bubbles?.[0]?.text).toBe("既存の吹き出し");
+    expect(afterRight.bubbles?.[0]?.dx).toBe(12);
+    expect(afterRight.bubbles?.[0]?.dy).toBe(-40);
+    expect(afterRight.bubbles?.[0]?.width).toBe(160);
+
+    expect(selectElementText(text)).toBe("既存の吹き出し");
+    fireEvent.pointerDown(tail, {
+      clientX: 40,
+      clientY: 40,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(window.getSelection()?.toString()).toBe("");
+    const afterLeft = await readCurrentScheduleDocument();
+    expect(afterLeft.bubbles?.[0]?.dx).toBe(12);
+    expect(afterLeft.bubbles?.[0]?.text).toBe("既存の吹き出し");
+  });
+
+  it("sidebarBubble_editorKeepsTextSelection", async () => {
+    const bubble = await mountSmokeBubbleUnselected();
+    const text = bubble.querySelector(".sidebar-bubble-text");
+    if (!(text instanceof HTMLElement)) throw new Error("text missing");
+    fireEvent.pointerDown(text, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(text, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    pressKey(document.body, { key: "Enter" });
+    const textarea = bubble.querySelector(".sidebar-bubble-textarea");
+    if (!(textarea instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
+    expect(textarea.value).toBe("既存の吹き出し");
+    expect(getComputedStyle(textarea).userSelect).toBe("text");
+    textarea.setSelectionRange(0, 7);
+    expect(textarea.selectionStart).toBe(0);
+    expect(textarea.selectionEnd).toBe(7);
+    const selectStart = new Event("selectstart", { bubbles: true, cancelable: true });
+    textarea.dispatchEvent(selectStart);
+    expect(selectStart.defaultPrevented).toBe(false);
+
+    fireEvent.pointerDown(textarea, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(textarea.selectionStart).toBe(0);
+    expect(textarea.selectionEnd).toBe(7);
+    fireEvent.pointerMove(textarea, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(textarea, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(textarea.selectionStart).toBe(0);
+    expect(textarea.selectionEnd).toBe(7);
+
+    fireEvent.pointerDown(textarea, {
+      clientX: 80,
+      clientY: 80,
+      button: 2,
+      pointerId: 3,
+      bubbles: true,
+    });
+    expect(textarea.selectionStart).toBe(0);
+    expect(textarea.selectionEnd).toBe(7);
+    fireEvent.pointerMove(textarea, {
+      clientX: 80,
+      clientY: 80,
+      button: 2,
+      pointerId: 3,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(textarea, {
+      clientX: 80,
+      clientY: 80,
+      button: 2,
+      pointerId: 3,
+      bubbles: true,
+    });
+    expect(textarea.selectionStart).toBe(0);
+    expect(textarea.selectionEnd).toBe(7);
+  });
+
+  it("sidebarBubble_textDragStartDoesNotOpenDropError", async () => {
+    const bubble = await mountSmokeBubbleUnselected();
+    const text = bubble.querySelector(".sidebar-bubble-text");
+    if (!(text instanceof HTMLElement)) throw new Error("text missing");
+    expect(selectElementText(text)).toBe("既存の吹き出し");
+    const dragStart = new Event("dragstart", { bubbles: true, cancelable: true });
+    text.dispatchEvent(dragStart);
+    expect(dragStart.defaultPrevented).toBe(true);
+    expect(window.getSelection()?.toString()).toBe("既存の吹き出し");
+    fireEvent.pointerDown(text, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    expect(window.getSelection()?.toString()).toBe("");
+    expect(screen.queryByText("スケジュールの JSON は、1つだけドロップしてください。")).toBeNull();
+  });
+
+  it("searchInput_keepsTextSelection", async () => {
+    await mountSmokeBubbleUnselected();
+    const input = document.querySelector(".search-input");
+    if (!(input instanceof HTMLInputElement)) throw new Error("search input missing");
+    expect(getComputedStyle(input).userSelect).toBe("text");
+    fireEvent.change(input, { target: { value: "設計" } });
+    input.setSelectionRange(0, 2);
+    expect(input.selectionStart).toBe(0);
+    expect(input.selectionEnd).toBe(2);
+    const selectStart = new Event("selectstart", { bubbles: true, cancelable: true });
+    input.dispatchEvent(selectStart);
+    expect(selectStart.defaultPrevented).toBe(false);
+
+    fireEvent.pointerDown(input, {
+      clientX: 20,
+      clientY: 20,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    expect(input.selectionStart).toBe(0);
+    expect(input.selectionEnd).toBe(2);
+    fireEvent.pointerMove(input, {
+      clientX: 20,
+      clientY: 20,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(input, {
+      clientX: 20,
+      clientY: 20,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    expect(input.selectionStart).toBe(0);
+    expect(input.selectionEnd).toBe(2);
+
+    fireEvent.pointerDown(input, {
+      clientX: 20,
+      clientY: 20,
+      button: 2,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(input.selectionStart).toBe(0);
+    expect(input.selectionEnd).toBe(2);
+    fireEvent.pointerMove(input, {
+      clientX: 20,
+      clientY: 20,
+      button: 2,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(input, {
+      clientX: 20,
+      clientY: 20,
+      button: 2,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(input.selectionStart).toBe(0);
+    expect(input.selectionEnd).toBe(2);
+  });
+
+  it("searchInput_copyAndPasteKeepSelection", async () => {
+    await mountSmokeBubbleUnselected();
+    const input = document.querySelector(".search-input");
+    if (!(input instanceof HTMLInputElement)) throw new Error("search input missing");
+    fireEvent.change(input, { target: { value: "設計" } });
+    input.setSelectionRange(0, 2);
+    const copyEvent = new Event("copy", { bubbles: true, cancelable: true });
+    input.dispatchEvent(copyEvent);
+    expect(copyEvent.defaultPrevented).toBe(false);
+    expect(input.selectionStart).toBe(0);
+    expect(input.selectionEnd).toBe(2);
+    const pasteEvent = new Event("paste", { bubbles: true, cancelable: true });
+    input.dispatchEvent(pasteEvent);
+    expect(pasteEvent.defaultPrevented).toBe(false);
+    expect(input.selectionStart).toBe(0);
+    expect(input.selectionEnd).toBe(2);
+  });
+
+  it("rowNameDialog_keepsNameSelection", async () => {
+    const path = "/tmp/sidebar-bubbles/row-name-selection.json";
+    await mountApp({ path, contents: scheduleJsonOneTaskWithChildBubble() }, invoke);
+    await waitForMcpScreenBridgeReady();
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    const categoryRow = screen.getByText("C").closest(".sidebar-row");
+    if (!(categoryRow instanceof HTMLElement)) throw new Error("category row missing");
+    fireEvent.doubleClick(categoryRow);
+    const nameInput = await waitFor(() => {
+      const input = document.querySelector("#hierarchyName");
+      if (!(input instanceof HTMLInputElement)) throw new Error("hierarchy name missing");
+      return input;
+    });
+    expect(nameInput.value).toBe("C");
+    await waitFor(() => {
+      expect(nameInput.selectionStart).toBe(0);
+      expect(nameInput.selectionEnd).toBe(1);
+    });
+    expect(getComputedStyle(nameInput).userSelect).toBe("text");
+    const selectStart = new Event("selectstart", { bubbles: true, cancelable: true });
+    nameInput.dispatchEvent(selectStart);
+    expect(selectStart.defaultPrevented).toBe(false);
+
+    fireEvent.pointerDown(nameInput, {
+      clientX: 20,
+      clientY: 20,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    expect(nameInput.selectionStart).toBe(0);
+    expect(nameInput.selectionEnd).toBe(1);
+    expect(nameInput.value).toBe("C");
+    fireEvent.pointerMove(nameInput, {
+      clientX: 20,
+      clientY: 20,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(nameInput, {
+      clientX: 20,
+      clientY: 20,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    expect(nameInput.selectionStart).toBe(0);
+    expect(nameInput.selectionEnd).toBe(1);
+    expect(nameInput.value).toBe("C");
+
+    fireEvent.pointerDown(nameInput, {
+      clientX: 20,
+      clientY: 20,
+      button: 2,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(nameInput.selectionStart).toBe(0);
+    expect(nameInput.selectionEnd).toBe(1);
+    expect(nameInput.value).toBe("C");
+    fireEvent.pointerMove(nameInput, {
+      clientX: 20,
+      clientY: 20,
+      button: 2,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(nameInput, {
+      clientX: 20,
+      clientY: 20,
+      button: 2,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(nameInput.selectionStart).toBe(0);
+    expect(nameInput.selectionEnd).toBe(1);
+    expect(nameInput.value).toBe("C");
+  });
+
+  it("explanationBanner_pointerDoesNotSelectText", async () => {
+    await mountSmokeBubbleUnselected();
+    await runMcpTool("explain_overlay", {
+      translucent: true,
+      summary: "右辺で消える",
+    });
+    const bannerText = screen.getByText("説明を表示しています");
+    expect(getComputedStyle(bannerText).userSelect).toBe("none");
+    expect(selectElementText(bannerText)).toBe("説明を表示しています");
+    const selectStart = new Event("selectstart", { bubbles: true, cancelable: true });
+    bannerText.dispatchEvent(selectStart);
+    expect(selectStart.defaultPrevented).toBe(true);
+
+    fireEvent.pointerDown(bannerText, {
+      clientX: 8,
+      clientY: 8,
+      button: 2,
+      pointerId: 1,
+      bubbles: true,
+    });
+    expect(window.getSelection()?.toString()).toBe("");
+    fireEvent.pointerMove(bannerText, {
+      clientX: 8,
+      clientY: 8,
+      button: 2,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(bannerText, {
+      clientX: 8,
+      clientY: 8,
+      button: 2,
+      pointerId: 1,
+      bubbles: true,
+    });
+    expect(window.getSelection()?.toString()).toBe("");
+
+    expect(selectElementText(bannerText)).toBe("説明を表示しています");
+    fireEvent.pointerDown(bannerText, {
+      clientX: 8,
+      clientY: 8,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(window.getSelection()?.toString()).toBe("");
+
+    const summary = document.querySelector(".explanation-banner-summary");
+    if (!(summary instanceof HTMLElement)) throw new Error("summary missing");
+    expect(summary.textContent).toBe("右辺で消える");
+    expect(getComputedStyle(summary).userSelect).toBe("none");
+    expect(selectElementText(summary)).toBe("右辺で消える");
+    fireEvent.pointerDown(summary, {
+      clientX: 8,
+      clientY: 8,
+      button: 0,
+      pointerId: 3,
+      bubbles: true,
+    });
+    expect(window.getSelection()?.toString()).toBe("");
+  });
 });
 
 function bubbleTailY1(): number {

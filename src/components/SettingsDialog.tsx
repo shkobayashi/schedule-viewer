@@ -1771,7 +1771,9 @@ export function SettingsDialog({
           </div>
         ) : null}
         {appVersionLine ? (
-          <p className="settings-app-version">{appVersionLine}</p>
+          <p className="settings-app-version" style={{ userSelect: "none" }}>
+            {appVersionLine}
+          </p>
         ) : null}
     </ModalDialog>
   );
