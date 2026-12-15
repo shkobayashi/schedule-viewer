@@ -577,8 +577,7 @@ export function ChartBubbleRetargetChrome({
       ? bubbleRetargetTailHitStrokeWidth(uiScale)
       : tailPreviewStrokeWidth;
 
-  const showExpandedTailHits =
-    !bubblesHidden && speechBubbleEditingId == null && !linkMode;
+  const showExpandedTailHits = !bubblesHidden && !linkMode;
 
   const onTailLinePointerDown = (
     layout: SidebarBubblePaintLayout,

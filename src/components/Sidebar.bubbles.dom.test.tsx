@@ -3908,32 +3908,11 @@ describe("Sidebar bubble select on release", () => {
       });
       fireEvent.change(textarea, { target: { value: typed } });
       const tail = await waitFor(() => {
-        const existing = document.querySelector(
+        const el = document.querySelector(
           `.sidebar-bubble-tail-hit[data-bubble-id="${PRELOADED_BUBBLE_ID}"]`,
         );
-        if (existing != null) return existing;
-        const drawn = drawnTailLine();
-        let interactionSvg = document.querySelector(
-          ".sidebar-bubble-retarget-interaction",
-        );
-        if (interactionSvg == null) {
-          interactionSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-          interactionSvg.setAttribute("class", "sidebar-bubble-retarget-interaction");
-          interactionSvg.setAttribute("aria-hidden", "true");
-          const overlay = document.querySelector(".sidebar-bubbles-overlay");
-          if (overlay == null) throw new Error("overlay missing");
-          overlay.appendChild(interactionSvg);
-        }
-        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-        line.setAttribute("class", "sidebar-bubble-tail-hit");
-        line.setAttribute("data-bubble-id", PRELOADED_BUBBLE_ID);
-        for (const attr of ["x1", "y1", "x2", "y2"] as const) {
-          line.setAttribute(attr, drawn.getAttribute(attr) ?? "0");
-        }
-        line.setAttribute("stroke-width", "12");
-        line.style.pointerEvents = "stroke";
-        interactionSvg.appendChild(line);
-        return line;
+        if (el == null) throw new Error("tail hit missing");
+        return el;
       });
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(tail, {
