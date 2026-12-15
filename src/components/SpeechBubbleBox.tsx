@@ -300,7 +300,7 @@ export function SpeechBubbleText(props: SpeechBubbleTextProps) {
       aria-hidden
       onPointerDown={onBodyPointerDown}
     >
-      {text}
+      <span className="sidebar-bubble-text">{text}</span>
     </div>
   );
 }

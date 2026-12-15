@@ -28,8 +28,15 @@ import {
   speechBubbleTextTypography,
 } from "../model/bubbles";
 import { useSpeechBubblePointer } from "../hooks/useSpeechBubblePointer";
+import {
+  isSelectableBubbleRegion,
+  useSpeechBubbleSelectionGesture,
+} from "../hooks/useSpeechBubbleSelectionGesture";
 import { useSpeechBubbleTextEdit } from "../hooks/useSpeechBubbleTextEdit";
-import { BUBBLE_MOVE_THRESHOLD_PX } from "../model/speechBubbleGesture";
+import {
+  BUBBLE_MOVE_THRESHOLD_PX,
+  hitTest,
+} from "../model/speechBubbleGesture";
 import type { BubbleBorderWidth } from "../model/viewPreferences";
 import {
   speechBubbleBorderPx,
@@ -210,6 +217,33 @@ export function SpeechBubbleLayer({
     },
     [onSelectedBubbleIdChange],
   );
+  const selectionGesture = useSpeechBubbleSelectionGesture({
+    linkMode,
+    selectBubble,
+  });
+
+  const captureRegionFromTarget = useCallback(
+    (
+      event: ReactPointerEvent<HTMLElement>,
+      bubbleId: ScheduleId,
+      fallback: "edge" | "body" | "text",
+    ) => {
+      const hit = hitTest({ target: event.target });
+      const region =
+        hit.kind === "hit" &&
+        hit.bubbleId === bubbleId &&
+        isSelectableBubbleRegion(hit.region)
+          ? hit.region
+          : fallback;
+      selectionGesture.captureOnPointerDown(
+        event,
+        bubbleId,
+        region,
+        selectedBubbleId === bubbleId,
+      );
+    },
+    [selectedBubbleId, selectionGesture],
+  );
 
   const clearBubbleSelection = useCallback(() => {
     onSelectedBubbleIdChange(null);
@@ -256,6 +290,7 @@ export function SpeechBubbleLayer({
 
   const applyMovePointer = useCallback(
     (clientX: number, clientY: number, pointerId: number) => {
+      selectionGesture.applyMoveSelection(clientX, clientY, pointerId);
       if (!host.allowMove) return;
       const drag = moveDragRef.current;
       if (drag == null || drag.pointerId !== pointerId) return;
@@ -277,7 +312,7 @@ export function SpeechBubbleLayer({
         setLiveDxDy({ id: drag.bubbleId, dx: nextDx, dy: nextDy });
       }
     },
-    [host.allowMove, uiScale],
+    [host.allowMove, selectionGesture, uiScale],
   );
 
   const beginMove = useCallback(
@@ -288,7 +323,7 @@ export function SpeechBubbleLayer({
       if (onCommitSpeechBubbleMove == null) return;
       if (event.button !== 0) return;
       event.stopPropagation();
-      selectBubble(bubble.id);
+      captureRegionFromTarget(event, bubble.id, "body");
       const startDx =
         liveDxDy?.id === bubble.id ? liveDxDy.dx : bubble.dx;
       const startDy =
@@ -316,13 +351,12 @@ export function SpeechBubbleLayer({
       liveDxDy,
       onCommitSpeechBubbleMove,
       onSpeechBubbleDraggingChange,
-      selectBubble,
+      captureRegionFromTarget,
       effectiveEditingId,
     ],
   );
 
   useEffect(() => {
-    if (!host.allowMove) return;
     const onPointerMove = (event: PointerEvent) => {
       applyMovePointer(event.clientX, event.clientY, event.pointerId);
     };
@@ -419,10 +453,17 @@ export function SpeechBubbleLayer({
                 ? {
                     onPointerDown: (event) => {
                       event.stopPropagation();
+                      if (event.target !== event.currentTarget) return;
+                      if (collapsedBubbleIds.has(bubble.id)) return;
+                      if (!canEditDocument || effectiveEditingId != null) return;
+                      if (event.button !== 0) return;
+                      captureRegionFromTarget(event, bubble.id, "edge");
                     },
                     onClick: (event) => {
                       event.stopPropagation();
-                      selectBubble(bubble.id);
+                      if (!linkMode) {
+                        selectBubble(bubble.id);
+                      }
                     },
                     onDoubleClick: (event) => {
                       event.stopPropagation();
@@ -464,8 +505,9 @@ export function SpeechBubbleLayer({
                 host.allowMove
                   ? (event) => beginMove(bubble, event)
                   : (event) => {
+                      if (linkMode) return;
                       event.stopPropagation();
-                      selectBubble(bubble.id);
+                      captureRegionFromTarget(event, bubble.id, "body");
                     }
               }
             />
@@ -490,6 +532,7 @@ export function SpeechBubbleLayer({
           speechBubbleEditingId={speechBubbleEditingId}
           onCommitRetarget={onCommitSpeechBubbleRetarget}
           onDraggingChange={onSpeechBubbleDraggingChange}
+          onSelectBubble={selectBubble}
         />
       ) : null}
     </div>

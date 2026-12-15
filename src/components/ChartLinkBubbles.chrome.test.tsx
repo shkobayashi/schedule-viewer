@@ -15,6 +15,7 @@ import { connectionArcGeometry } from "../model/connections";
 import {
   MCP_TOOL_EDIT_PLAN,
   MCP_TOOL_EXPLAIN_OVERLAY,
+  MCP_TOOL_SELECTED_BUBBLES,
   MCP_TOOL_SET_VIEW,
 } from "../model/mcpToolNames";
 import { DISPLAY_SCALE_LS_KEY } from "../model/uiScale";
@@ -1655,5 +1656,333 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(Number.parseFloat(bubble.style.left)).toBe(202);
     expect(Number.parseFloat(bubble.style.top)).toBe(64);
   }, 15000);
+
+  async function expectChartLinkSelectedBubbleIds(expected: string[]) {
+    await runMcpTool(mcpBridge, MCP_TOOL_SELECTED_BUBBLES, {});
+    const parsed = JSON.parse(lastMcpReplyText(invoke)) as {
+      bubbles: Array<{ id: string }>;
+    };
+    expect(parsed.bubbles.map((item) => item.id)).toEqual(expected);
+  }
+
+  const CHART_BODY_XY = { clientX: 80, clientY: 80 };
+
+  async function mountChartPredecessorBubbleUnselected() {
+    const path = "/tmp/chart-link-bubbles/select-on-release-pred.json";
+    await mountApp(
+      { path, contents: scheduleJsonFilteredPredecessorBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartLinkBubblesVisible();
+    const bubble = await waitFor(() => {
+      const el = document.querySelector(
+        `[data-bubble-id="${PRED_BUBBLE}"]`,
+      ) as HTMLElement | null;
+      if (el == null) throw new Error("bubble missing");
+      return el;
+    });
+    expect(bubble.classList.contains("selected")).toBe(false);
+    await expectChartLinkSelectedBubbleIds([]);
+    return bubble;
+  }
+
+  async function mountChartConnectionBubbleUnselected() {
+    const path = "/tmp/chart-link-bubbles/select-on-release-conn.json";
+    await mountApp(
+      { path, contents: scheduleJsonFilteredConnectionBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartLinkBubblesVisible();
+    const bubble = await waitFor(() => {
+      const el = document.querySelector(
+        `[data-bubble-id="${CONN_BUBBLE}"]`,
+      ) as HTMLElement | null;
+      if (el == null) throw new Error("bubble missing");
+      return el;
+    });
+    expect(bubble.classList.contains("selected")).toBe(false);
+    await expectChartLinkSelectedBubbleIds([]);
+    return bubble;
+  }
+
+  it("chartConnectionBubble_releaseOnBodySelectsUnselected", async () => {
+    const bubble = await mountChartConnectionBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 1 });
+    await expectChartLinkSelectedBubbleIds([]);
+    fireEvent.pointerUp(body, {
+      ...CHART_BODY_XY,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectChartLinkSelectedBubbleIds([CONN_BUBBLE]);
+    expect(body.textContent).toBe("繋がり吹き出し");
+  });
+
+  it("chartPredecessorBubble_releaseOnBodySelectsUnselected", async () => {
+    const bubble = await mountChartPredecessorBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 1 });
+    await expectChartLinkSelectedBubbleIds([]);
+    fireEvent.pointerUp(body, {
+      ...CHART_BODY_XY,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectChartLinkSelectedBubbleIds([PRED_BUBBLE]);
+    expect(body.textContent).toBe("前後線吹き出し");
+  });
+
+  it("chartConnectionBubble_pointerDownOnBodyDoesNotSelect", async () => {
+    const bubble = await mountChartConnectionBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 2 });
+    await expectChartLinkSelectedBubbleIds([]);
+    expect(bubble.classList.contains("selected")).toBe(false);
+  });
+
+  it("chartPredecessorBubble_pointerDownOnBodyDoesNotSelect", async () => {
+    const bubble = await mountChartPredecessorBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 2 });
+    await expectChartLinkSelectedBubbleIds([]);
+    expect(bubble.classList.contains("selected")).toBe(false);
+  });
+
+  it("chartConnectionBubble_dragAt3pxSelectsOnMove", async () => {
+    const bubble = await mountChartConnectionBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 1 });
+    await expectChartLinkSelectedBubbleIds([]);
+    fireEvent.pointerMove(body, {
+      clientX: 83,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectChartLinkSelectedBubbleIds([CONN_BUBBLE]);
+    fireEvent.pointerUp(body, {
+      clientX: 83,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectChartLinkSelectedBubbleIds([CONN_BUBBLE]);
+    expect(bubble.classList.contains("selected")).toBe(true);
+  });
+
+  it("chartPredecessorBubble_dragAt3pxSelectsOnMove", async () => {
+    const bubble = await mountChartPredecessorBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 1 });
+    await expectChartLinkSelectedBubbleIds([]);
+    fireEvent.pointerMove(body, {
+      clientX: 83,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectChartLinkSelectedBubbleIds([PRED_BUBBLE]);
+    fireEvent.pointerUp(body, {
+      clientX: 83,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectChartLinkSelectedBubbleIds([PRED_BUBBLE]);
+  });
+
+  it("chartConnectionBubble_nonLeftPointerDoesNotSelect", async () => {
+    const bubble = await mountChartConnectionBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 2, pointerId: 2 });
+    fireEvent.pointerMove(body, {
+      clientX: 90,
+      clientY: 80,
+      button: 2,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(body, {
+      clientX: 90,
+      clientY: 80,
+      button: 2,
+      pointerId: 2,
+      bubbles: true,
+    });
+    await expectChartLinkSelectedBubbleIds([]);
+    expect(bubble.classList.contains("selected")).toBe(false);
+  });
+
+  it("chartPredecessorBubble_nonLeftPointerDoesNotSelect", async () => {
+    const bubble = await mountChartPredecessorBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 2, pointerId: 2 });
+    fireEvent.pointerMove(body, {
+      clientX: 90,
+      clientY: 80,
+      button: 2,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(body, {
+      clientX: 90,
+      clientY: 80,
+      button: 2,
+      pointerId: 2,
+      bubbles: true,
+    });
+    await expectChartLinkSelectedBubbleIds([]);
+  });
+
+  it("chartConnectionBubble_unselectedTailHitStrokeIsDrawnWidth", async () => {
+    await mountChartConnectionBubbleUnselected();
+    const hit = document.querySelector(
+      `.chart-link-bubbles-overlay .sidebar-bubble-tail-hit[data-bubble-id="${CONN_BUBBLE}"]`,
+    );
+    const drawn = document.querySelector(
+      `.chart-link-bubbles-overlay .sidebar-bubble-tail`,
+    );
+    if (
+      hit == null ||
+      drawn == null ||
+      hit.tagName.toLowerCase() !== "line" ||
+      drawn.tagName.toLowerCase() !== "line"
+    ) {
+      throw new Error("tail lines missing");
+    }
+    expect(hit.getAttribute("stroke-width")).toBe("1.5");
+    expect(hit.getAttribute("x1")).toBe(drawn.getAttribute("x1"));
+    expect(hit.getAttribute("y1")).toBe(drawn.getAttribute("y1"));
+    expect(hit.getAttribute("x2")).toBe(drawn.getAttribute("x2"));
+    expect(hit.getAttribute("y2")).toBe(drawn.getAttribute("y2"));
+    const grabbed = hit;
+    fireEvent.pointerDown(hit, { ...CHART_BODY_XY, button: 0, pointerId: 1 });
+    fireEvent.pointerMove(hit, {
+      clientX: 83,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    expect(
+      document.querySelector(
+        `.chart-link-bubbles-overlay .sidebar-bubble-tail-hit[data-bubble-id="${CONN_BUBBLE}"]`,
+      ),
+    ).toBe(grabbed);
+    await expectChartLinkSelectedBubbleIds([CONN_BUBBLE]);
+    expect(hit.getAttribute("stroke-width")).toBe("12");
+  });
+
+  it("chartPredecessorBubble_unselectedTailHitStrokeIsDrawnWidth", async () => {
+    await mountChartPredecessorBubbleUnselected();
+    const hit = document.querySelector(
+      `.chart-link-bubbles-overlay .sidebar-bubble-tail-hit[data-bubble-id="${PRED_BUBBLE}"]`,
+    );
+    const drawn = document.querySelector(
+      `.chart-link-bubbles-overlay .sidebar-bubble-tail`,
+    );
+    if (
+      hit == null ||
+      drawn == null ||
+      hit.tagName.toLowerCase() !== "line" ||
+      drawn.tagName.toLowerCase() !== "line"
+    ) {
+      throw new Error("tail lines missing");
+    }
+    expect(hit.getAttribute("stroke-width")).toBe("1.5");
+    expect(hit.getAttribute("x1")).toBe(drawn.getAttribute("x1"));
+    expect(hit.getAttribute("y1")).toBe(drawn.getAttribute("y1"));
+    expect(hit.getAttribute("x2")).toBe(drawn.getAttribute("x2"));
+    expect(hit.getAttribute("y2")).toBe(drawn.getAttribute("y2"));
+    const grabbed = hit;
+    fireEvent.pointerDown(hit, { ...CHART_BODY_XY, button: 0, pointerId: 1 });
+    fireEvent.pointerMove(hit, {
+      clientX: 83,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    expect(
+      document.querySelector(
+        `.chart-link-bubbles-overlay .sidebar-bubble-tail-hit[data-bubble-id="${PRED_BUBBLE}"]`,
+      ),
+    ).toBe(grabbed);
+    await expectChartLinkSelectedBubbleIds([PRED_BUBBLE]);
+    expect(hit.getAttribute("stroke-width")).toBe("12");
+  });
+
+  it("chartConnectionBubble_unselectedTailReleaseSelects", async () => {
+    await mountChartConnectionBubbleUnselected();
+    const hit = document.querySelector(
+      `.chart-link-bubbles-overlay .sidebar-bubble-tail-hit[data-bubble-id="${CONN_BUBBLE}"]`,
+    );
+    if (hit == null || hit.tagName.toLowerCase() !== "line") {
+      throw new Error("tail hit missing");
+    }
+    fireEvent.pointerDown(hit, {
+      clientX: 40,
+      clientY: 40,
+      button: 0,
+      pointerId: 7,
+      bubbles: true,
+    });
+    await expectChartLinkSelectedBubbleIds([]);
+    fireEvent.pointerUp(hit, {
+      clientX: 40,
+      clientY: 40,
+      button: 0,
+      pointerId: 7,
+      bubbles: true,
+    });
+    await expectChartLinkSelectedBubbleIds([CONN_BUBBLE]);
+  });
+
+  it("chartPredecessorBubble_unselectedTailReleaseSelects", async () => {
+    await mountChartPredecessorBubbleUnselected();
+    const hit = document.querySelector(
+      `.chart-link-bubbles-overlay .sidebar-bubble-tail-hit[data-bubble-id="${PRED_BUBBLE}"]`,
+    );
+    if (hit == null || hit.tagName.toLowerCase() !== "line") {
+      throw new Error("tail hit missing");
+    }
+    fireEvent.pointerDown(hit, {
+      clientX: 40,
+      clientY: 40,
+      button: 0,
+      pointerId: 7,
+      bubbles: true,
+    });
+    await expectChartLinkSelectedBubbleIds([]);
+    fireEvent.pointerUp(hit, {
+      clientX: 40,
+      clientY: 40,
+      button: 0,
+      pointerId: 7,
+      bubbles: true,
+    });
+    await expectChartLinkSelectedBubbleIds([PRED_BUBBLE]);
+  });
 
 });
