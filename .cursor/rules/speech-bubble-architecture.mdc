@@ -29,5 +29,6 @@ alwaysApply: false
 4. ホスト側に処理を置くのは、その種類だけの事情があるときに限ります。そのときは理由をコメントか計画に書きます。
 5. 計画には、変更ごとにどの層に入るかを書き、上の決まりから外れるところは理由を書きます。レビューでは、実装が計画の層に入っているか、未使用の export が無いかを確かめます。
 6. 本体の移動は `SpeechBubbleLayer` の一つだけが始め、棒・菱形・繋がり線のホストは `allowMove` を true にして `onCommitSpeechBubbleMove` を渡す。種類が milestone や predecessor や connection だからといって移動を止めない。左一覧は `SidebarBubbles` の同じしきい値の移動のまま、箱自身の縁からは移動を始めない。
+7. 辺と角の当たりは `SpeechBubbleBox` が1つ描く。左一覧と、棒、菱形、繋がり線は、この箱から同じ当たりを使う。
 
 操作の意味は `speech-bubble-interaction.mdc` に従い、このファイルは置き場所だけを決める。

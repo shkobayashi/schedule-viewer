@@ -1,7 +1,12 @@
+import type { CSSProperties } from "react";
 import type { ScheduleId } from "./types";
 
 /** 吹き出し本体移動を始めるポインタの移動量（仕様 R1）。 */
 export const BUBBLE_MOVE_THRESHOLD_PX = 3;
+
+export const BUBBLE_MIN_WIDTH = 72;
+
+export type SpeechBubbleWidthEdge = "left" | "right";
 
 export type SpeechBubbleHitRegion =
   | "collapseToggle"
@@ -12,11 +17,39 @@ export type SpeechBubbleHitRegion =
 
 export type SpeechBubbleHitResult =
   | { kind: "outside" }
-  | { kind: "hit"; bubbleId: ScheduleId; region: SpeechBubbleHitRegion };
+  | {
+      kind: "hit";
+      bubbleId: ScheduleId;
+      region: SpeechBubbleHitRegion;
+      widthEdge?: SpeechBubbleWidthEdge;
+    };
 
 export type NormalizedPointerGesture = "click" | "drag" | "doubleClick";
 
 export type SelectBubbleGesturePhase = "down" | "move" | "up";
+
+export function resizeBubbleWidth(input: {
+  widthEdge: SpeechBubbleWidthEdge;
+  startWidth: number;
+  startDx: number;
+  deltaXScreenPx: number;
+  scale: number;
+}): { width: number; dx: number } {
+  const deltaUnscaled = input.deltaXScreenPx / input.scale;
+  if (input.widthEdge === "right") {
+    const width = Math.max(
+      BUBBLE_MIN_WIDTH,
+      input.startWidth + deltaUnscaled,
+    );
+    return { width, dx: input.startDx };
+  }
+  const raw = input.startWidth - deltaUnscaled;
+  const width = Math.max(BUBBLE_MIN_WIDTH, raw);
+  return {
+    width,
+    dx: input.startDx + input.startWidth - width,
+  };
+}
 
 function resolveTargetElement(target: EventTarget | null): Element | null {
   if (target == null) return null;
@@ -40,12 +73,125 @@ function bubbleIdFromElement(element: Element): ScheduleId | null {
   return id != null && id.length > 0 ? id : null;
 }
 
+function widthEdgeFromCornerName(
+  corner: string | null,
+): SpeechBubbleWidthEdge | null {
+  if (corner === "top-left" || corner === "bottom-left") return "left";
+  if (corner === "top-right" || corner === "bottom-right") return "right";
+  return null;
+}
+
+function widthEdgeFromEdgeName(edge: string | null): SpeechBubbleWidthEdge | null {
+  if (edge === "left") return "left";
+  if (edge === "right") return "right";
+  return null;
+}
+
+/** 縁の当たり要素から、幅を変える辺を返す。上辺と下辺は null。 */
+export function speechBubbleWidthEdgeFromTarget(
+  target: EventTarget | null,
+): SpeechBubbleWidthEdge | null {
+  const element = resolveTargetElement(target);
+  if (element == null) return null;
+  const corner = element.closest(".sidebar-bubble-corner-hit");
+  if (corner instanceof HTMLElement) {
+    return widthEdgeFromCornerName(
+      corner.getAttribute("data-bubble-corner"),
+    );
+  }
+  const edge = element.closest(".sidebar-bubble-edge-hit");
+  if (edge instanceof HTMLElement) {
+    return widthEdgeFromEdgeName(edge.getAttribute("data-bubble-edge"));
+  }
+  if (element.closest(".sidebar-bubble-resize-handle") != null) {
+    return "right";
+  }
+  return null;
+}
+
 function isSelectableTailSideElement(element: Element): boolean {
   return (
     element.closest(".sidebar-bubble-tail-hit") != null ||
     element.closest(".sidebar-bubble-retarget-hit") != null ||
     element.closest(".sidebar-bubble-retarget-handle") != null
   );
+}
+
+/** 標準枠の当たりレイアウト用。箱の border-width（px）を渡す。 */
+export function speechBubbleEdgeHitInlineStyle(
+  edge: "left" | "right" | "top" | "bottom",
+  uiScale: number,
+  borderBoxPx: number,
+): CSSProperties {
+  const thickness = 6 * uiScale;
+  const offset = borderBoxPx / 2 + thickness / 2;
+  const cursor =
+    edge === "top" || edge === "bottom" ? "grab" : "ew-resize";
+  const offsetPx = `${-offset}px`;
+  const thicknessPx = `${thickness}px`;
+  switch (edge) {
+    case "left":
+      return {
+        width: thicknessPx,
+        top: 0,
+        bottom: 0,
+        left: offsetPx,
+        cursor,
+      };
+    case "right":
+      return {
+        width: thicknessPx,
+        top: 0,
+        bottom: 0,
+        right: offsetPx,
+        cursor,
+      };
+    case "top":
+      return {
+        height: thicknessPx,
+        left: 0,
+        right: 0,
+        top: offsetPx,
+        cursor,
+      };
+    case "bottom":
+      return {
+        height: thicknessPx,
+        left: 0,
+        right: 0,
+        bottom: offsetPx,
+        cursor,
+      };
+    default: {
+      const _exhaustive: never = edge;
+      return _exhaustive;
+    }
+  }
+}
+
+export function speechBubbleCornerHitInlineStyle(
+  corner:
+    | "top-left"
+    | "top-right"
+    | "bottom-left"
+    | "bottom-right",
+  uiScale: number,
+  borderBoxPx: number,
+): CSSProperties {
+  const side = 10 * uiScale;
+  const offset = borderBoxPx / 2 + side / 2;
+  const offsetPx = `${-offset}px`;
+  const sidePx = `${side}px`;
+  const style: CSSProperties = {
+    width: sidePx,
+    height: sidePx,
+    cursor: "ew-resize",
+  };
+  if (corner.includes("top")) style.top = offsetPx;
+  if (corner.includes("bottom")) style.bottom = offsetPx;
+  if (corner.includes("left")) style.left = offsetPx;
+  if (corner.includes("right")) style.right = offsetPx;
+  return style;
 }
 
 /** イベントの target から、吹き出しと押した部位を返す。 */
@@ -79,10 +225,51 @@ export function hitTest(input: {
     return { kind: "outside" };
   }
 
+  const cornerHost = target.closest(".sidebar-bubble-corner-hit");
+  if (cornerHost instanceof HTMLElement) {
+    const bubbleId = bubbleIdFromElement(cornerHost);
+    const widthEdge = widthEdgeFromCornerName(
+      cornerHost.getAttribute("data-bubble-corner"),
+    );
+    if (bubbleId != null && widthEdge != null) {
+      return {
+        kind: "hit",
+        bubbleId,
+        region: "edge",
+        widthEdge,
+      };
+    }
+  }
+
+  const edgeHost = target.closest(".sidebar-bubble-edge-hit");
+  if (edgeHost instanceof HTMLElement) {
+    const bubbleId = bubbleIdFromElement(edgeHost);
+    const edgeName = edgeHost.getAttribute("data-bubble-edge");
+    if (bubbleId != null) {
+      if (edgeName === "top" || edgeName === "bottom") {
+        return { kind: "hit", bubbleId, region: "body" };
+      }
+      const widthEdge = widthEdgeFromEdgeName(edgeName);
+      if (widthEdge != null) {
+        return {
+          kind: "hit",
+          bubbleId,
+          region: "edge",
+          widthEdge,
+        };
+      }
+    }
+  }
+
   if (target.closest(".sidebar-bubble-resize-handle") != null) {
     const bubbleId = bubbleIdFromElement(target);
     if (bubbleId != null) {
-      return { kind: "hit", bubbleId, region: "edge" };
+      return {
+        kind: "hit",
+        bubbleId,
+        region: "edge",
+        widthEdge: "right",
+      };
     }
   }
 

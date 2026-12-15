@@ -1946,9 +1946,544 @@ describe("Sidebar bubble select on release", () => {
       bubbles: true,
     });
     expect(bubble.style.width).toBe(widthBefore);
-    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    expect(bubble.style.left).toBe("13px");
+    const afterMove = await readCurrentScheduleDocument();
+    expect(afterMove.bubbles?.[0]?.width).toBe(160);
+    expect(afterMove.bubbles?.[0]?.dx).toBe(13);
+    expect(afterMove.bubbles?.[0]?.dy).toBe(-40);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeEnabled();
     await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
   });
+
+  it("sidebarBubble_edgeAndCornerHitsAtScale1", async () => {
+    const bubble = await mountSmokeBubbleUnselected();
+    const right = bubble.querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="right"]',
+    );
+    const top = bubble.querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="top"]',
+    );
+    const corner = bubble.querySelector(
+      '.sidebar-bubble-corner-hit[data-bubble-corner="top-right"]',
+    );
+    if (!(right instanceof HTMLElement)) throw new Error("right edge missing");
+    if (!(top instanceof HTMLElement)) throw new Error("top edge missing");
+    if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
+    expect(right.style.width).toBe("6px");
+    expect(right.style.right).toBe("-3.5px");
+    expect(right.style.cursor).toBe("ew-resize");
+    expect(top.style.height).toBe("6px");
+    expect(top.style.cursor).toBe("grab");
+    expect(corner.style.width).toBe("10px");
+    expect(corner.style.height).toBe("10px");
+    expect(corner.style.right).toBe("-5.5px");
+    expect(corner.style.cursor).toBe("ew-resize");
+    expect(bubble.querySelectorAll(".sidebar-bubble-edge-hit")).toHaveLength(4);
+    expect(bubble.querySelectorAll(".sidebar-bubble-corner-hit")).toHaveLength(
+      4,
+    );
+  }, 15000);
+
+  it("sidebarBubble_selectedRightEdgeDragWidensWidth", async () => {
+    const bubble = await mountSmokeBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.pointerDown(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+    expect(bubble.style.left).toBe("12px");
+    const before = await readCurrentScheduleDocument();
+    expect(before.bubbles?.[0]?.width).toBe(160);
+    expect(before.bubbles?.[0]?.dx).toBe(12);
+    expect(before.bubbles?.[0]?.dy).toBe(-40);
+    const edge = bubble.querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="right"]',
+    );
+    if (!(edge instanceof HTMLElement)) throw new Error("right edge missing");
+    fireEvent.pointerDown(edge, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+    fireEvent.pointerMove(edge, {
+      clientX: 110,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(edge, {
+      clientX: 110,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("12px");
+    expect(bubble.style.width).toBe("170px");
+    const after = await readCurrentScheduleDocument();
+    expect(after.bubbles?.[0]?.width).toBe(170);
+    expect(after.bubbles?.[0]?.dx).toBe(12);
+    expect(after.bubbles?.[0]?.dy).toBe(-40);
+    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeEnabled();
+  }, 15000);
+
+  async function selectSmokeBubbleBody(bubble: HTMLElement) {
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.pointerDown(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+  }
+
+  it("sidebarBubble_selectedLeftEdgeDragKeepsRightEdge", async () => {
+    const bubble = await mountSmokeBubbleUnselected();
+    await selectSmokeBubbleBody(bubble);
+    const edge = bubble.querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="left"]',
+    );
+    if (!(edge instanceof HTMLElement)) throw new Error("left edge missing");
+    fireEvent.pointerDown(edge, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(edge, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(edge, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("2px");
+    expect(bubble.style.width).toBe("170px");
+    const after = await readCurrentScheduleDocument();
+    expect(after.bubbles?.[0]?.width).toBe(170);
+    expect(after.bubbles?.[0]?.dx).toBe(2);
+    expect(after.bubbles?.[0]?.dy).toBe(-40);
+    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+  }, 15000);
+
+  it("sidebarBubble_selectedTopEdgeDragMovesLikeBody", async () => {
+    const bubble = await mountSmokeBubbleUnselected();
+    await selectSmokeBubbleBody(bubble);
+    const edge = bubble.querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="top"]',
+    );
+    if (!(edge instanceof HTMLElement)) throw new Error("top edge missing");
+    fireEvent.pointerDown(edge, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(edge, {
+      clientX: 110,
+      clientY: 90,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(edge, {
+      clientX: 110,
+      clientY: 90,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("22px");
+    expect(bubble.style.width).toBe("160px");
+    const after = await readCurrentScheduleDocument();
+    expect(after.bubbles?.[0]?.width).toBe(160);
+    expect(after.bubbles?.[0]?.dx).toBe(22);
+    expect(after.bubbles?.[0]?.dy).toBe(-30);
+  }, 15000);
+
+  it("sidebarBubble_selectedBottomEdgeDragMovesLikeBody", async () => {
+    const bubble = await mountSmokeBubbleUnselected();
+    await selectSmokeBubbleBody(bubble);
+    const edge = bubble.querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="bottom"]',
+    );
+    if (!(edge instanceof HTMLElement)) throw new Error("bottom edge missing");
+    fireEvent.pointerDown(edge, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(edge, {
+      clientX: 110,
+      clientY: 90,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(edge, {
+      clientX: 110,
+      clientY: 90,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("22px");
+    expect(bubble.style.width).toBe("160px");
+    const after = await readCurrentScheduleDocument();
+    expect(after.bubbles?.[0]?.width).toBe(160);
+    expect(after.bubbles?.[0]?.dx).toBe(22);
+    expect(after.bubbles?.[0]?.dy).toBe(-30);
+  }, 15000);
+
+  it("sidebarBubble_selectedTopRightCornerIgnoresVertical", async () => {
+    const bubble = await mountSmokeBubbleUnselected();
+    await selectSmokeBubbleBody(bubble);
+    const corner = bubble.querySelector(
+      '.sidebar-bubble-corner-hit[data-bubble-corner="top-right"]',
+    );
+    if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
+    fireEvent.pointerDown(corner, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(corner, {
+      clientX: 110,
+      clientY: 100,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(corner, {
+      clientX: 110,
+      clientY: 100,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("12px");
+    expect(bubble.style.width).toBe("170px");
+    const after = await readCurrentScheduleDocument();
+    expect(after.bubbles?.[0]?.width).toBe(170);
+    expect(after.bubbles?.[0]?.dx).toBe(12);
+    expect(after.bubbles?.[0]?.dy).toBe(-40);
+  }, 15000);
+
+  it("sidebarBubble_selectedBottomRightCornerIgnoresVertical", async () => {
+    const bubble = await mountSmokeBubbleUnselected();
+    await selectSmokeBubbleBody(bubble);
+    const corner = bubble.querySelector(
+      '.sidebar-bubble-corner-hit[data-bubble-corner="bottom-right"]',
+    );
+    if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
+    fireEvent.pointerDown(corner, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(corner, {
+      clientX: 110,
+      clientY: 100,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(corner, {
+      clientX: 110,
+      clientY: 100,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("12px");
+    expect(bubble.style.width).toBe("170px");
+    const after = await readCurrentScheduleDocument();
+    expect(after.bubbles?.[0]?.width).toBe(170);
+    expect(after.bubbles?.[0]?.dx).toBe(12);
+    expect(after.bubbles?.[0]?.dy).toBe(-40);
+  }, 15000);
+
+  it("sidebarBubble_selectedTopLeftCornerIgnoresVertical", async () => {
+    const bubble = await mountSmokeBubbleUnselected();
+    await selectSmokeBubbleBody(bubble);
+    const corner = bubble.querySelector(
+      '.sidebar-bubble-corner-hit[data-bubble-corner="top-left"]',
+    );
+    if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
+    fireEvent.pointerDown(corner, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(corner, {
+      clientX: 90,
+      clientY: 100,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(corner, {
+      clientX: 90,
+      clientY: 100,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("2px");
+    expect(bubble.style.width).toBe("170px");
+    const after = await readCurrentScheduleDocument();
+    expect(after.bubbles?.[0]?.width).toBe(170);
+    expect(after.bubbles?.[0]?.dx).toBe(2);
+    expect(after.bubbles?.[0]?.dy).toBe(-40);
+  }, 15000);
+
+  it("sidebarBubble_selectedBottomLeftCornerIgnoresVertical", async () => {
+    const bubble = await mountSmokeBubbleUnselected();
+    await selectSmokeBubbleBody(bubble);
+    const corner = bubble.querySelector(
+      '.sidebar-bubble-corner-hit[data-bubble-corner="bottom-left"]',
+    );
+    if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
+    fireEvent.pointerDown(corner, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(corner, {
+      clientX: 90,
+      clientY: 100,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(corner, {
+      clientX: 90,
+      clientY: 100,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("2px");
+    expect(bubble.style.width).toBe("170px");
+    const after = await readCurrentScheduleDocument();
+    expect(after.bubbles?.[0]?.width).toBe(170);
+    expect(after.bubbles?.[0]?.dx).toBe(2);
+    expect(after.bubbles?.[0]?.dy).toBe(-40);
+  }, 15000);
+
+  it("sidebarBubble_nonLeftEdgeDragDoesNotResize", async () => {
+    const bubble = await mountSmokeBubbleUnselected();
+    await selectSmokeBubbleBody(bubble);
+    const edge = bubble.querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="right"]',
+    );
+    if (!(edge instanceof HTMLElement)) throw new Error("right edge missing");
+    fireEvent.pointerDown(edge, {
+      clientX: 100,
+      clientY: 80,
+      button: 2,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(edge, {
+      clientX: 110,
+      clientY: 80,
+      button: 2,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(edge, {
+      clientX: 110,
+      clientY: 80,
+      button: 2,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("12px");
+    expect(bubble.style.width).toBe("160px");
+    const after = await readCurrentScheduleDocument();
+    expect(after.bubbles?.[0]?.width).toBe(160);
+    expect(after.bubbles?.[0]?.dx).toBe(12);
+    expect(after.bubbles?.[0]?.dy).toBe(-40);
+    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+  }, 15000);
+
+  it("sidebarBubble_selectedLeftEdgeDragStopsAtWidth72", async () => {
+    const bubble = await mountSmokeBubbleUnselected();
+    await selectSmokeBubbleBody(bubble);
+    const edge = bubble.querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="left"]',
+    );
+    if (!(edge instanceof HTMLElement)) throw new Error("left edge missing");
+    fireEvent.pointerDown(edge, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(edge, {
+      clientX: 200,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(edge, {
+      clientX: 200,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("100px");
+    expect(bubble.style.width).toBe("72px");
+    const after = await readCurrentScheduleDocument();
+    expect(after.bubbles?.[0]?.width).toBe(72);
+    expect(after.bubbles?.[0]?.dx).toBe(100);
+    expect(after.bubbles?.[0]?.dy).toBe(-40);
+  }, 15000);
+
+  it("sidebarBubble_unselectedRightEdgeDragAt3pxMovesNotWidth", async () => {
+    const bubble = await mountSmokeBubbleUnselected();
+    const edge = bubble.querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="right"]',
+    );
+    if (!(edge instanceof HTMLElement)) throw new Error("right edge missing");
+    fireEvent.pointerDown(edge, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    await expectSelectedBubbleIds([]);
+    fireEvent.pointerMove(edge, {
+      clientX: 103,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+    fireEvent.pointerUp(edge, {
+      clientX: 103,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("15px");
+    expect(bubble.style.width).toBe("160px");
+    const after = await readCurrentScheduleDocument();
+    expect(after.bubbles?.[0]?.width).toBe(160);
+    expect(after.bubbles?.[0]?.dx).toBe(15);
+    expect(after.bubbles?.[0]?.dy).toBe(-40);
+  }, 15000);
+
+  it("sidebarBubble_widthFloorKeepsFullText", async () => {
+    const path = "/tmp/sidebar-bubbles/width-floor.json";
+    const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
+    if (!parsed.ok) throw new Error(parsed.message);
+    const doc = JSON.parse(parsed.canonicalJson) as ScheduleDocument;
+    doc.bubbles = [
+      {
+        id: PRELOADED_BUBBLE_ID,
+        target: { kind: "row", id: TASK_DESIGN },
+        attach: { side: "right" as const, ratio: 0.5 },
+        dx: SPEECH_BUBBLE_DEFAULT_DX,
+        dy: -40,
+        width: 160,
+        text: "あ".repeat(40),
+      },
+    ];
+    await mountApp({ path, contents: JSON.stringify(doc) }, invoke);
+    await waitForMcpScreenBridgeReady();
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    const bubble = await waitFor(() => bubbleByText("あ".repeat(40)));
+    await selectSmokeBubbleBody(bubble);
+    const dyBefore = (await readCurrentScheduleDocument()).bubbles?.[0]?.dy;
+    const edge = bubble.querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="left"]',
+    );
+    if (!(edge instanceof HTMLElement)) throw new Error("left edge missing");
+    fireEvent.pointerDown(edge, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(edge, {
+      clientX: 200,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(edge, {
+      clientX: 200,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(bubble.style.width).toBe("72px");
+    const textSpan = bubble.querySelector(".sidebar-bubble-text");
+    expect(textSpan?.textContent).toBe("あ".repeat(40));
+    expect(textSpan?.textContent).not.toContain("…");
+    const after = await readCurrentScheduleDocument();
+    expect(after.bubbles?.[0]?.width).toBe(72);
+    expect(after.bubbles?.[0]?.dy).toBe(dyBefore);
+  }, 15000);
 
   it("sidebarBubble_dragAt2pxStaysUnselectedUntilUp", async () => {
     const bubble = await mountSmokeBubbleUnselected();

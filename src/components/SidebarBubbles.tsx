@@ -53,6 +53,8 @@ import { useSpeechBubbleTextEdit } from "../hooks/useSpeechBubbleTextEdit";
 import {
   BUBBLE_MOVE_THRESHOLD_PX,
   hitTest,
+  resizeBubbleWidth,
+  type SpeechBubbleWidthEdge,
 } from "../model/speechBubbleGesture";
 import type { BubbleBorderWidth } from "../model/viewPreferences";
 import type {
@@ -62,7 +64,6 @@ import type {
   VisibleRow,
 } from "../model/types";
 
-const BUBBLE_MIN_WIDTH = 72;
 const EMPTY_BUBBLES: readonly SpeechBubble[] = [];
 
 type SidebarBubblesProps = {
@@ -89,7 +90,11 @@ type SidebarBubblesProps = {
     dx: number,
     dy: number,
   ) => void;
-  onCommitBubbleWidth: (bubbleId: ScheduleId, width: number) => void;
+  onCommitBubbleWidth: (
+    bubbleId: ScheduleId,
+    width: number,
+    dx?: number,
+  ) => void;
   onDeleteBubble: (bubbleId: ScheduleId) => void;
   onBubbleContextMenu: (bubbleId: ScheduleId, x: number, y: number) => void;
   autoEditBubbleId?: ScheduleId | null;
@@ -133,13 +138,17 @@ type DragMode =
       moved: boolean;
     }
   | {
-      kind: "resize";
+      kind: "width";
       bubbleId: ScheduleId;
       pointerId: number;
+      widthEdge: SpeechBubbleWidthEdge;
       startX: number;
       startY: number;
       startWidth: number;
+      startDx: number;
+      startDy: number;
       nextWidth: number;
+      nextDx: number;
       moved: boolean;
       wasSelectedAtDown: boolean;
     }
@@ -468,24 +477,32 @@ export function SidebarBubbles({
         }
         return;
       }
-      const distancePx = Math.hypot(
+      if (drag.kind !== "width") return;
+      if (!drag.wasSelectedAtDown) return;
+      const deltaUnscaled = pointerDeltaToUnscaled(
         clientX - drag.startX,
-        clientY - drag.startY,
+        uiScale,
       );
-      const canResizeLive =
-        drag.wasSelectedAtDown ||
-        distancePx >= BUBBLE_MOVE_THRESHOLD_PX;
-      if (!canResizeLive) return;
-      const delta = pointerDeltaToUnscaled(clientX - drag.startX, uiScale);
-      if (
-        drag.wasSelectedAtDown &&
-        Math.abs(delta) >= 1 / uiScale
-      ) {
+      if (Math.abs(deltaUnscaled) >= 1 / uiScale) {
         drag.moved = true;
       }
-      const nextWidth = Math.max(BUBBLE_MIN_WIDTH, drag.startWidth + delta);
-      drag.nextWidth = nextWidth;
-      setLiveWidth({ id: drag.bubbleId, width: nextWidth });
+      const { width, dx } = resizeBubbleWidth({
+        widthEdge: drag.widthEdge,
+        startWidth: drag.startWidth,
+        startDx: drag.startDx,
+        deltaXScreenPx: clientX - drag.startX,
+        scale: uiScale,
+      });
+      drag.nextWidth = width;
+      drag.nextDx = dx;
+      setLiveWidth({ id: drag.bubbleId, width });
+      if (drag.widthEdge === "left") {
+        setLiveDxDy({
+          id: drag.bubbleId,
+          dx,
+          dy: drag.startDy,
+        });
+      }
     },
     [
       collapsedBubbleIds,
@@ -516,7 +533,7 @@ export function SidebarBubbles({
   ]);
 
   const finishDrag = useCallback(
-    (pointerId?: number, clientX?: number, clientY?: number) => {
+    (pointerId?: number) => {
       const drag = dragRef.current;
       if (drag == null) return;
       if (pointerId != null && drag.pointerId !== pointerId) return;
@@ -613,23 +630,20 @@ export function SidebarBubbles({
         setLiveDxDy(null);
         return;
       }
-      const bubble = list.find((item) => item.id === drag.bubbleId);
-      if (bubble != null) {
-        const releaseDistancePx =
-          clientX != null && clientY != null
-            ? Math.hypot(clientX - drag.startX, clientY - drag.startY)
-            : 0;
-        const shouldCommitWidth = drag.wasSelectedAtDown
-          ? drag.moved
-          : releaseDistancePx >= BUBBLE_MOVE_THRESHOLD_PX;
-        if (shouldCommitWidth) {
-          onCommitBubbleWidth(
-            bubble.id,
-            Math.max(BUBBLE_MIN_WIDTH, drag.nextWidth),
-          );
+      if (drag.kind === "width") {
+        const bubble = list.find((item) => item.id === drag.bubbleId);
+        if (bubble != null && drag.wasSelectedAtDown && drag.moved) {
+          if (drag.widthEdge === "left") {
+            onCommitBubbleWidth(bubble.id, drag.nextWidth, drag.nextDx);
+          } else {
+            onCommitBubbleWidth(bubble.id, drag.nextWidth);
+          }
+        }
+        setLiveWidth(null);
+        if (drag.widthEdge === "left") {
+          setLiveDxDy(null);
         }
       }
-      setLiveWidth(null);
     },
     [
       list,
@@ -662,7 +676,7 @@ export function SidebarBubbles({
       if (pendingRetargetRef.current?.pointerId === event.pointerId) {
         pendingRetargetRef.current = null;
       }
-      finishDrag(event.pointerId, event.clientX, event.clientY);
+      finishDrag(event.pointerId);
     };
     const onMouseUp = () => {
       finishDrag();
@@ -671,7 +685,7 @@ export function SidebarBubbles({
       if (pendingRetargetRef.current?.pointerId === event.pointerId) {
         pendingRetargetRef.current = null;
       }
-      finishDrag(event.pointerId, event.clientX, event.clientY);
+      finishDrag(event.pointerId);
     };
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("mousemove", onMouseMove);
@@ -886,67 +900,67 @@ export function SidebarBubbles({
     }
   };
 
-  const beginResizeFromMouse = (
-    bubble: SpeechBubble,
-    event: React.MouseEvent<HTMLElement>,
-  ) => {
-    if (collapsedBubbleIds.has(bubble.id)) return;
-    if (!canEditDocument || editingBubbleId != null) return;
-    if (event.button !== 0) return;
-    event.stopPropagation();
-    selectionGesture.captureOnPointerDown(
-      {
-        button: event.button,
-        pointerId: 1,
-        clientX: event.clientX,
-        clientY: event.clientY,
-      },
-      bubble.id,
-      "edge",
-      selectedBubbleId === bubble.id,
-    );
-    const startWidth =
-      liveWidth?.id === bubble.id ? liveWidth.width : bubble.width;
-    dragRef.current = {
-      kind: "resize",
-      bubbleId: bubble.id,
-      pointerId: 1,
-      startX: event.clientX,
-      startY: event.clientY,
-      startWidth,
-      nextWidth: startWidth,
-      moved: false,
-      wasSelectedAtDown: selectedBubbleId === bubble.id,
-    };
-    onDraggingChange?.(true);
-  };
-
-  const beginResize = (
+  const beginWidthResize = (
     bubble: SpeechBubble,
     event: ReactPointerEvent<HTMLElement>,
+    widthEdge: SpeechBubbleWidthEdge,
   ) => {
-    if (collapsedBubbleIds.has(bubble.id)) return;
-    if (!canEditDocument || editingBubbleId != null) return;
-    if (event.button !== 0) return;
-    event.stopPropagation();
     captureRegionFromTarget(event, bubble.id, "edge");
     const startWidth =
       liveWidth?.id === bubble.id ? liveWidth.width : bubble.width;
+    const startDx =
+      liveDxDy?.id === bubble.id ? liveDxDy.dx : bubble.dx;
+    const startDy =
+      liveDxDy?.id === bubble.id ? liveDxDy.dy : bubble.dy;
     dragRef.current = {
-      kind: "resize",
+      kind: "width",
       bubbleId: bubble.id,
       pointerId: event.pointerId,
+      widthEdge,
       startX: event.clientX,
       startY: event.clientY,
       startWidth,
+      startDx,
+      startDy,
       nextWidth: startWidth,
+      nextDx: startDx,
       moved: false,
-      wasSelectedAtDown: selectedBubbleId === bubble.id,
+      wasSelectedAtDown: true,
     };
     onDraggingChange?.(true);
     if ("setPointerCapture" in event.currentTarget) {
       event.currentTarget.setPointerCapture(event.pointerId);
     }
+  };
+
+  const beginResizeHit = (
+    bubble: SpeechBubble,
+    event: ReactPointerEvent<HTMLElement>,
+  ) => {
+    if (collapsedBubbleIds.has(bubble.id)) return;
+    if (!canEditDocument || editingBubbleId != null || linkMode) return;
+    if (event.button !== 0) {
+      event.stopPropagation();
+      return;
+    }
+    event.stopPropagation();
+    const hit = hitTest({ target: event.target });
+    if (hit.kind !== "hit" || hit.bubbleId !== bubble.id) return;
+    if (hit.region === "body") {
+      beginMove(bubble, event);
+      return;
+    }
+    if (hit.region !== "edge") return;
+    if (hit.widthEdge != null) {
+      if (selectedBubbleId === bubble.id) {
+        beginWidthResize(bubble, event, hit.widthEdge);
+        return;
+      }
+      captureRegionFromTarget(event, bubble.id, "edge");
+      beginMove(bubble, event);
+      return;
+    }
+    captureRegionFromTarget(event, bubble.id, "edge");
   };
 
   const stopToggleBubbleEvent = (event: { stopPropagation: () => void }) => {
@@ -1029,6 +1043,10 @@ export function SidebarBubbles({
             onBubbleContextMenu={onBubbleContextMenu}
             showCollapseToggle={!editing}
             expandedBorderTopWidthPx={borderPx.box}
+            showResizeHits={canEditDocument && !editing && !linkMode}
+            uiScale={uiScale}
+            resizeHitBorderBoxPx={borderPx.box}
+            onResizeHitPointerDown={(event) => beginResizeHit(bubble, event)}
             collapsedMarkerProps={{
               onPointerDown: stopToggleBubbleEvent,
               onDoubleClick: stopToggleBubbleEvent,
@@ -1097,14 +1115,6 @@ export function SidebarBubbles({
               onMeasure={(height) => remeasureBubble(bubble.id, height)}
               onBodyPointerDown={(event) => beginMove(bubble, event)}
             />
-            {canEditDocument ? (
-              <div
-                className="sidebar-bubble-resize-handle"
-                aria-hidden
-                onPointerDown={(event) => beginResize(bubble, event)}
-                onMouseDown={(event) => beginResizeFromMouse(bubble, event)}
-              />
-            ) : null}
           </SpeechBubbleBox>
         );
       })}
