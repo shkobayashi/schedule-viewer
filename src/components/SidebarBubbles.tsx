@@ -42,7 +42,12 @@ import {
   speechBubbleChromeStyle,
   speechBubbleTextTypography,
 } from "../model/bubbles";
+import {
+  speechBubbleBorderPx,
+  type SpeechBubbleBorderWidthLevel,
+} from "../model/speechBubbleBorderWidth";
 import type { StickyLayout } from "../model/stickyRows";
+import type { BubbleBorderWidth } from "../model/viewPreferences";
 import type {
   BubbleAttach,
   ScheduleId,
@@ -105,6 +110,7 @@ type SidebarBubblesProps = {
     active: boolean;
     highlight: ChartBarRetargetCandidate | null;
   }) => void;
+  bubbleBorderWidth?: BubbleBorderWidth;
 };
 
 type DragMode =
@@ -176,7 +182,16 @@ export function SidebarBubbles({
   chartBarRetargetCandidates = [],
   rowRetargetCandidates,
   onSidebarChartBarRetargetChange,
+  bubbleBorderWidth = "standard",
 }: SidebarBubblesProps) {
+  const borderPx = useMemo(
+    () =>
+      speechBubbleBorderPx(
+        bubbleBorderWidth as SpeechBubbleBorderWidthLevel,
+        uiScale,
+      ),
+    [bubbleBorderWidth, uiScale],
+  );
   const [editingBubbleId, setEditingBubbleId] = useState<ScheduleId | null>(
     null,
   );
@@ -974,6 +989,7 @@ export function SidebarBubbles({
         paintLayouts={paintLayouts}
         collapsedBubbleIds={collapsedBubbleIds}
         keyPrefix="tail-"
+        tailStrokeWidth={borderPx.tail}
       />
       {paintLayouts.map((layout) => {
         const bubble = layout.bubble;
@@ -1016,6 +1032,7 @@ export function SidebarBubbles({
             onSelect={selectBubble}
             onBubbleContextMenu={onBubbleContextMenu}
             showCollapseToggle={!editing}
+            expandedBorderTopWidthPx={borderPx.box}
             collapsedMarkerProps={{
               onPointerDown: stopToggleBubbleEvent,
               onDoubleClick: stopToggleBubbleEvent,
@@ -1103,6 +1120,7 @@ export function SidebarBubbles({
         selectedBubbleId={selectedBubbleId}
         collapsedBubbleIds={collapsedBubbleIds}
         uiScale={uiScale}
+        tailPreviewStrokeWidth={borderPx.tail}
         canEditDocument={canEditDocument}
         linkMode={linkMode}
         bubblesHidden={bubblesHidden}

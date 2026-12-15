@@ -7,11 +7,14 @@ import {
 
 export type RowDensity = "comfortable" | "compact";
 
+export type BubbleBorderWidth = "thin" | "standard" | "thick";
+
 export type SidebarColumnId = "start" | "end" | "duration" | "progress" | "status";
 
 export type SidebarColumnsPreference = Record<SidebarColumnId, boolean>;
 
 export const ROW_DENSITY_LS_KEY = "schedule-viewer/row-density";
+export const BUBBLE_BORDER_WIDTH_LS_KEY = "schedule-viewer/bubble-border-width";
 export const SHOW_LIGHTNING_LS_KEY = "schedule-viewer/show-lightning";
 export const SIDEBAR_COLUMNS_LS_KEY = "schedule-viewer/sidebar-columns";
 
@@ -53,6 +56,33 @@ export function writeRowDensity(value: RowDensity): void {
   }
   try {
     localStorage.setItem(ROW_DENSITY_LS_KEY, value);
+  } catch {
+    // ignore
+  }
+}
+
+export function parseBubbleBorderWidth(raw: string | null): BubbleBorderWidth {
+  if (raw === "thin" || raw === "thick") return raw;
+  return "standard";
+}
+
+export function readBubbleBorderWidth(): BubbleBorderWidth {
+  const cache = getDesktopWindowDisplayCache();
+  if (isDesktopWindowDisplayHydrated() && cache) return cache.bubbleBorderWidth;
+  try {
+    return parseBubbleBorderWidth(localStorage.getItem(BUBBLE_BORDER_WIDTH_LS_KEY));
+  } catch {
+    return "standard";
+  }
+}
+
+export function writeBubbleBorderWidth(value: BubbleBorderWidth): void {
+  if (isTauri() && isDesktopWindowDisplayHydrated()) {
+    patchDesktopWindowDisplay({ bubbleBorderWidth: value });
+    return;
+  }
+  try {
+    localStorage.setItem(BUBBLE_BORDER_WIDTH_LS_KEY, value);
   } catch {
     // ignore
   }

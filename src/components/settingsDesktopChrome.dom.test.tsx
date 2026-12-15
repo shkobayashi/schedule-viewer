@@ -78,6 +78,8 @@ function renderSettings() {
       onColorSchemeChange={vi.fn()}
       rowDensity="comfortable"
       onRowDensityChange={vi.fn()}
+      bubbleBorderWidth="standard"
+      onBubbleBorderWidthChange={vi.fn()}
       showLightningLine={false}
       onShowLightningLineChange={vi.fn()}
       sidebarColumns={DEFAULT_SIDEBAR_COLUMNS}

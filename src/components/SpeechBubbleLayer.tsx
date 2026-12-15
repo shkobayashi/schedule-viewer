@@ -23,6 +23,11 @@ import {
   speechBubbleChromeStyle,
   speechBubbleTextTypography,
 } from "../model/bubbles";
+import type { BubbleBorderWidth } from "../model/viewPreferences";
+import {
+  speechBubbleBorderPx,
+  type SpeechBubbleBorderWidthLevel,
+} from "../model/speechBubbleBorderWidth";
 import type { BubbleAttach, ScheduleId, SpeechBubble } from "../model/types";
 
 const BUBBLE_MOVE_THRESHOLD_PX = 3;
@@ -91,6 +96,7 @@ type SpeechBubbleLayerProps = {
   rowRetargetCandidates?: readonly RowRetargetCandidate[];
   tailKeyPrefix: string;
   layerVisible?: boolean;
+  bubbleBorderWidth?: BubbleBorderWidth;
 };
 
 export function SpeechBubbleLayer({
@@ -115,6 +121,7 @@ export function SpeechBubbleLayer({
   rowRetargetCandidates = [],
   tailKeyPrefix,
   layerVisible = true,
+  bubbleBorderWidth = "standard",
 }: SpeechBubbleLayerProps) {
   const heightByIdRef = useRef(new Map<ScheduleId, number>());
   const overlayRef = useRef<HTMLDivElement | null>(null);
@@ -134,6 +141,15 @@ export function SpeechBubbleLayer({
   );
 
   const list = useMemo(() => resolver.select(bubbles), [bubbles, resolver]);
+
+  const borderPx = useMemo(
+    () =>
+      speechBubbleBorderPx(
+        bubbleBorderWidth as SpeechBubbleBorderWidthLevel,
+        uiScale,
+      ),
+    [bubbleBorderWidth, uiScale],
+  );
 
   const layoutList = useMemo(() => {
     if (!host.allowMove || liveDxDy == null) return list;
@@ -297,6 +313,7 @@ export function SpeechBubbleLayer({
         paintLayouts={paintLayouts}
         collapsedBubbleIds={collapsedBubbleIds}
         keyPrefix={tailKeyPrefix}
+        tailStrokeWidth={borderPx.tail}
       />
       {paintLayouts.map((layout) => {
         const bubble = layout.bubble;
@@ -335,6 +352,7 @@ export function SpeechBubbleLayer({
             onToggleCollapsed={(id) => onToggleSpeechBubbleCollapsed?.(id)}
             onSelect={selectBubble}
             onBubbleContextMenu={onBubbleContextMenu}
+            expandedBorderTopWidthPx={borderPx.box}
           >
             <div
               className="sidebar-bubble-body"
@@ -373,6 +391,7 @@ export function SpeechBubbleLayer({
           selectedBubbleId={selectedBubbleId}
           collapsedBubbleIds={collapsedBubbleIds}
           uiScale={uiScale}
+          tailPreviewStrokeWidth={borderPx.tail}
           canEditDocument={canEditDocument}
           linkMode={linkMode}
           bubblesHidden={bubblesHidden}

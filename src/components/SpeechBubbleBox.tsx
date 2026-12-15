@@ -50,6 +50,7 @@ type SpeechBubbleBoxProps = {
     onContextMenu?: (event: ReactMouseEvent<HTMLDivElement>) => void;
   };
   showCollapseToggle?: boolean;
+  expandedBorderTopWidthPx?: number;
   children: ReactNode;
 };
 
@@ -87,6 +88,7 @@ export function SpeechBubbleBox(props: SpeechBubbleBoxProps) {
     collapsedMarkerProps,
     expandedShellProps,
     showCollapseToggle = true,
+    expandedBorderTopWidthPx,
     children,
   } = props;
 
@@ -168,6 +170,9 @@ export function SpeechBubbleBox(props: SpeechBubbleBoxProps) {
         left: positionLeft,
         top: positionTop,
         width: boxWidth,
+        ...(expandedBorderTopWidthPx != null
+          ? { borderWidth: `${expandedBorderTopWidthPx}px` }
+          : {}),
         ...shellTypography,
         ...(shellColor != null ? { color: shellColor } : {}),
       }}

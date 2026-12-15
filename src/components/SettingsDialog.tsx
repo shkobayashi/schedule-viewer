@@ -37,9 +37,11 @@ import {
 } from "../model/uiScale";
 import {
   SIDEBAR_COLUMN_LABELS,
+  type BubbleBorderWidth,
   type RowDensity,
   type SidebarColumnId,
   type SidebarColumnsPreference,
+  writeBubbleBorderWidth,
   writeRowDensity,
   writeShowLightning,
   writeSidebarColumns,
@@ -121,6 +123,8 @@ type SettingsDialogProps = {
   onColorSchemeChange: (preference: ColorSchemePreference) => void;
   rowDensity: RowDensity;
   onRowDensityChange: (value: RowDensity) => void;
+  bubbleBorderWidth: BubbleBorderWidth;
+  onBubbleBorderWidthChange: (value: BubbleBorderWidth) => void;
   showLightningLine: boolean;
   onShowLightningLineChange: (value: boolean) => void;
   sidebarColumns: SidebarColumnsPreference;
@@ -204,6 +208,8 @@ export function SettingsDialog({
   onColorSchemeChange,
   rowDensity,
   onRowDensityChange,
+  bubbleBorderWidth,
+  onBubbleBorderWidthChange,
   showLightningLine,
   onShowLightningLineChange,
   sidebarColumns,
@@ -738,7 +744,7 @@ export function SettingsDialog({
                 <p className="settings-note">
                   文字・行・ボタンの大きさと配色。期間のズーム（日表示・週表示・月表示）とは別です。
                   {displayScaleShortcut} で表示サイズを一段変えます。
-                  配色はすべてのウィンドウに効きます。表示サイズ、行の密度、イナズマ線、左一覧の列と幅は、このウィンドウだけです。
+                  配色はすべてのウィンドウに効きます。表示サイズ、行の密度、吹き出しの枠線の太さ、イナズマ線、左一覧の列と幅は、このウィンドウだけです。
                 </p>
                 <label className="settings-field">
                   <span>表示サイズ</span>
@@ -798,6 +804,29 @@ export function SettingsDialog({
                     <option value="compact">詰める</option>
                   </select>
                 </label>
+                <fieldset className="settings-field">
+                  <legend>吹き出し</legend>
+                  <label className="settings-field">
+                    <span>枠線の太さ</span>
+                    <select
+                      value={bubbleBorderWidth}
+                      disabled={busy}
+                      aria-label="枠線の太さ"
+                      onChange={(e) => {
+                        const value =
+                          e.target.value === "thin" || e.target.value === "thick"
+                            ? e.target.value
+                            : "standard";
+                        writeBubbleBorderWidth(value);
+                        onBubbleBorderWidthChange(value);
+                      }}
+                    >
+                      <option value="thin">細い</option>
+                      <option value="standard">標準</option>
+                      <option value="thick">太い</option>
+                    </select>
+                  </label>
+                </fieldset>
                 <label className="settings-field settings-field-check">
                   <input
                     type="checkbox"
