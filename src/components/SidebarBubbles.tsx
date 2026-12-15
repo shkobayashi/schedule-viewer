@@ -137,9 +137,11 @@ type DragMode =
       bubbleId: ScheduleId;
       pointerId: number;
       startX: number;
+      startY: number;
       startWidth: number;
       nextWidth: number;
       moved: boolean;
+      wasSelectedAtDown: boolean;
     }
   | {
       kind: "retarget";
@@ -466,6 +468,14 @@ export function SidebarBubbles({
         }
         return;
       }
+      const distancePx = Math.hypot(
+        clientX - drag.startX,
+        clientY - drag.startY,
+      );
+      const canResizeLive =
+        drag.wasSelectedAtDown ||
+        distancePx >= BUBBLE_MOVE_THRESHOLD_PX;
+      if (!canResizeLive) return;
       const delta = pointerDeltaToUnscaled(clientX - drag.startX, uiScale);
       if (Math.abs(delta) >= 1 / uiScale) drag.moved = true;
       const nextWidth = Math.max(BUBBLE_MIN_WIDTH, drag.startWidth + delta);
@@ -881,9 +891,11 @@ export function SidebarBubbles({
       bubbleId: bubble.id,
       pointerId: 1,
       startX: event.clientX,
+      startY: event.clientY,
       startWidth,
       nextWidth: startWidth,
       moved: false,
+      wasSelectedAtDown: selectedBubbleId === bubble.id,
     };
     onDraggingChange?.(true);
   };
@@ -904,9 +916,11 @@ export function SidebarBubbles({
       bubbleId: bubble.id,
       pointerId: event.pointerId,
       startX: event.clientX,
+      startY: event.clientY,
       startWidth,
       nextWidth: startWidth,
       moved: false,
+      wasSelectedAtDown: selectedBubbleId === bubble.id,
     };
     onDraggingChange?.(true);
     if ("setPointerCapture" in event.currentTarget) {
@@ -1015,7 +1029,9 @@ export function SidebarBubbles({
               },
               onClick: (event) => {
                 event.stopPropagation();
-                selectBubble(bubble.id);
+                if (!linkMode) {
+                  selectBubble(bubble.id);
+                }
               },
               onDoubleClick: (event) => {
                 event.stopPropagation();

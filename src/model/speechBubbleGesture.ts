@@ -19,10 +19,11 @@ export type NormalizedPointerGesture = "click" | "drag" | "doubleClick";
 export type SelectBubbleGesturePhase = "down" | "move" | "up";
 
 function resolveTargetElement(target: EventTarget | null): Element | null {
-  if (!(target instanceof Element)) return null;
+  if (target == null) return null;
   if (target.nodeType === Node.TEXT_NODE && target.parentElement != null) {
     return target.parentElement;
   }
+  if (!(target instanceof Element)) return null;
   return target;
 }
 

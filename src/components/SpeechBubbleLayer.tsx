@@ -290,12 +290,12 @@ export function SpeechBubbleLayer({
 
   const applyMovePointer = useCallback(
     (clientX: number, clientY: number, pointerId: number) => {
+      selectionGesture.applyMoveSelection(clientX, clientY, pointerId);
       if (!host.allowMove) return;
       const drag = moveDragRef.current;
       if (drag == null || drag.pointerId !== pointerId) return;
       const deltaX = clientX - drag.startX;
       const deltaY = clientY - drag.startY;
-      selectionGesture.applyMoveSelection(clientX, clientY, pointerId);
       if (
         !drag.moved &&
         Math.hypot(deltaX, deltaY) >= BUBBLE_MOVE_THRESHOLD_PX
@@ -357,7 +357,6 @@ export function SpeechBubbleLayer({
   );
 
   useEffect(() => {
-    if (!host.allowMove) return;
     const onPointerMove = (event: PointerEvent) => {
       applyMovePointer(event.clientX, event.clientY, event.pointerId);
     };
@@ -462,7 +461,9 @@ export function SpeechBubbleLayer({
                     },
                     onClick: (event) => {
                       event.stopPropagation();
-                      selectBubble(bubble.id);
+                      if (!linkMode) {
+                        selectBubble(bubble.id);
+                      }
                     },
                     onDoubleClick: (event) => {
                       event.stopPropagation();
