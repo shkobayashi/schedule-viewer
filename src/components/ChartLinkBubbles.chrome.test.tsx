@@ -5207,50 +5207,53 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
   });
 
   it("chartPredecessorBubble_editOutsidePressUnchangedTextLeavesUndoDisabled", async () => {
-    cleanup();
-    localStorage.clear();
-    const bubble = await mountChartPredecessorBubbleUnselected();
+    for (const button of [0, 2] as const) {
+      cleanup();
+      localStorage.clear();
+      const bubble = await mountChartPredecessorBubbleUnselected();
       assertChartPredecessorBubbleLayoutAtMount(bubble);
-    const body = bubble.querySelector(".sidebar-bubble-body");
-    if (!(body instanceof HTMLElement)) throw new Error("body missing");
-    fireEvent.doubleClick(body);
-    await waitFor(() => {
-      const el = bubble.querySelector(".sidebar-bubble-textarea");
-      if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
-    });
-    const today = screen.getByRole("button", { name: "今日" });
-    fireEvent.pointerDown(today, {
-      clientX: 8,
-      clientY: 8,
-      button: 0,
-      buttons: 1,
-      pointerId: 1,
-      bubbles: true,
-    });
-    fireEvent.pointerUp(today, {
-      clientX: 8,
-      clientY: 8,
-      button: 0,
-      buttons: 0,
-      pointerId: 1,
-      bubbles: true,
-    });
-    fireEvent.click(today, { button: 0, bubbles: true, clientX: 8, clientY: 8 });
-    const shell = await waitFor(() => {
-      const el = document.querySelector(
-        `.sidebar-bubble[data-bubble-id="${PRED_BUBBLE}"]`,
-      );
-      if (!(el instanceof HTMLElement)) throw new Error("shell missing");
-      return el;
-    });
-    expect(shell.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
-    expect(shell.querySelector(".sidebar-bubble-text")?.textContent).toBe("前後線吹き出し");
-    expect(shell.classList.contains("selected")).toBe(true);
-    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
-    expect(document.querySelectorAll('[role="menu"]')).toHaveLength(0);
-    expect(shell.style.left).toBe("202px");
-    expect(shell.style.top).toBe("64px");
-    expect(shell.style.width).toBe("140px");
+      const body = bubble.querySelector(".sidebar-bubble-body");
+      if (!(body instanceof HTMLElement)) throw new Error("body missing");
+      fireEvent.doubleClick(body);
+      await waitFor(() => {
+        const el = bubble.querySelector(".sidebar-bubble-textarea");
+        if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
+      });
+      const today = screen.getByRole("button", { name: "今日" });
+      const buttons = button === 0 ? 1 : 2;
+      fireEvent.pointerDown(today, {
+        clientX: 8,
+        clientY: 8,
+        button,
+        buttons,
+        pointerId: 1,
+        bubbles: true,
+      });
+      fireEvent.pointerUp(today, {
+        clientX: 8,
+        clientY: 8,
+        button,
+        buttons: 0,
+        pointerId: 1,
+        bubbles: true,
+      });
+      fireEvent.click(today, { button, bubbles: true, clientX: 8, clientY: 8 });
+      const shell = await waitFor(() => {
+        const el = document.querySelector(
+          `.sidebar-bubble[data-bubble-id="${PRED_BUBBLE}"]`,
+        );
+        if (!(el instanceof HTMLElement)) throw new Error("shell missing");
+        return el;
+      });
+      expect(shell.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
+      expect(shell.querySelector(".sidebar-bubble-text")?.textContent).toBe("前後線吹き出し");
+      expect(shell.classList.contains("selected")).toBe(true);
+      expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+      expect(document.querySelectorAll('[role="menu"]')).toHaveLength(0);
+      expect(shell.style.left).toBe("202px");
+      expect(shell.style.top).toBe("64px");
+      expect(shell.style.width).toBe("140px");
+    }
   });
 
   it("chartPredecessorBubble_editTextareaPressKeepsEditing", async () => {
@@ -5309,6 +5312,383 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(shell.style.left).toBe("202px");
     expect(shell.style.top).toBe("64px");
     expect(shell.style.width).toBe("140px");
+  });
+
+  it("chartPredecessorBubble_editTopEdgePressCommitsAndKeepsSelection", async () => {
+    for (const button of [0, 2] as const) {
+      cleanup();
+      localStorage.clear();
+      const bubble = await mountChartPredecessorBubbleUnselected();
+      assertChartPredecessorBubbleLayoutAtMount(bubble);
+      const body = bubble.querySelector(".sidebar-bubble-body");
+      if (!(body instanceof HTMLElement)) throw new Error("body missing");
+      fireEvent.doubleClick(body);
+      const textarea = await waitFor(() => {
+        const el = bubble.querySelector(".sidebar-bubble-textarea");
+        if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
+        return el;
+      });
+      fireEvent.change(textarea, { target: { value: CHART_LINK_PRED_EDIT_TYPED } });
+      const topEdge = bubble.querySelector(
+        '.sidebar-bubble-edge-hit[data-bubble-edge="top"]',
+      );
+      if (!(topEdge instanceof HTMLElement)) throw new Error("top edge missing");
+      const buttons = button === 0 ? 1 : 2;
+      fireEvent.pointerDown(topEdge, {
+        clientX: 80,
+        clientY: 80,
+        button,
+        buttons,
+        pointerId: 1,
+        bubbles: true,
+      });
+      fireEvent.pointerUp(topEdge, {
+        clientX: 80,
+        clientY: 80,
+        button,
+        buttons: 0,
+        pointerId: 1,
+        bubbles: true,
+      });
+      fireEvent.click(topEdge, { button, bubbles: true, clientX: 80, clientY: 80 });
+      const shell = await waitFor(() => {
+        const el = document.querySelector(
+          `.sidebar-bubble[data-bubble-id="${PRED_BUBBLE}"]`,
+        );
+        if (!(el instanceof HTMLElement)) throw new Error("shell missing");
+        if (el.querySelector(".sidebar-bubble-text")?.textContent !== CHART_LINK_PRED_EDIT_TYPED) {
+          throw new Error("text pending");
+        }
+        return el;
+      });
+      expect(shell.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
+      expect(shell.classList.contains("selected")).toBe(true);
+      expect(topEdge.classList.contains("selected")).toBe(false);
+      expect(document.querySelectorAll('[role="menu"]')).toHaveLength(0);
+      expect(shell.style.left).toBe("202px");
+      expect(shell.style.top).toBe("64px");
+      expect(shell.style.width).toBe("140px");
+      expect(document.activeElement?.classList.contains("sidebar-bubble-textarea")).not.toBe(
+        true,
+      );
+      await assertChartPredecessorEditUndoRestoresOriginal();
+    }
+  });
+
+  it("chartPredecessorBubble_editOutsidePressOnBlankTextRestoresOriginal", async () => {
+    for (const button of [0, 2] as const) {
+      for (const blankValue of ["   ", ""] as const) {
+        cleanup();
+        localStorage.clear();
+        const bubble = await mountChartPredecessorBubbleUnselected();
+        assertChartPredecessorBubbleLayoutAtMount(bubble);
+        const body = bubble.querySelector(".sidebar-bubble-body");
+        if (!(body instanceof HTMLElement)) throw new Error("body missing");
+        fireEvent.doubleClick(body);
+        const textarea = await waitFor(() => {
+          const el = bubble.querySelector(".sidebar-bubble-textarea");
+          if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
+          return el;
+        });
+        fireEvent.change(textarea, { target: { value: blankValue } });
+        const today = screen.getByRole("button", { name: "今日" });
+        const buttons = button === 0 ? 1 : 2;
+        fireEvent.pointerDown(today, {
+          clientX: 8,
+          clientY: 8,
+          button,
+          buttons,
+          pointerId: 1,
+          bubbles: true,
+        });
+        fireEvent.pointerUp(today, {
+          clientX: 8,
+          clientY: 8,
+          button,
+          buttons: 0,
+          pointerId: 1,
+          bubbles: true,
+        });
+        fireEvent.click(today, { button, bubbles: true, clientX: 8, clientY: 8 });
+        const shell = await waitFor(() => {
+          const el = document.querySelector(
+            `.sidebar-bubble[data-bubble-id="${PRED_BUBBLE}"]`,
+          );
+          if (!(el instanceof HTMLElement)) throw new Error("shell missing");
+          return el;
+        });
+        expect(shell.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
+        expect(shell.querySelector(".sidebar-bubble-text")?.textContent).toBe("前後線吹き出し");
+        expect(shell.classList.contains("selected")).toBe(true);
+        expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+        expect(document.querySelectorAll('[role="menu"]')).toHaveLength(0);
+        expect(shell.style.left).toBe("202px");
+        expect(shell.style.top).toBe("64px");
+        expect(shell.style.width).toBe("140px");
+      }
+    }
+  });
+
+  it("chartPredecessorBubble_editCornerPressCommitsAndKeepsSelection", async () => {
+    for (const button of [0, 2] as const) {
+      cleanup();
+      localStorage.clear();
+      const bubble = await mountChartPredecessorBubbleUnselected();
+      assertChartPredecessorBubbleLayoutAtMount(bubble);
+      const body = bubble.querySelector(".sidebar-bubble-body");
+      if (!(body instanceof HTMLElement)) throw new Error("body missing");
+      fireEvent.doubleClick(body);
+      const textarea = await waitFor(() => {
+        const el = bubble.querySelector(".sidebar-bubble-textarea");
+        if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
+        return el;
+      });
+      fireEvent.change(textarea, { target: { value: CHART_LINK_PRED_EDIT_TYPED } });
+      const corner = bubble.querySelector(
+        '.sidebar-bubble-corner-hit[data-bubble-corner="top-right"]',
+      );
+      if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
+      const buttons = button === 0 ? 1 : 2;
+      fireEvent.pointerDown(corner, {
+        clientX: 80,
+        clientY: 80,
+        button,
+        buttons,
+        pointerId: 1,
+        bubbles: true,
+      });
+      fireEvent.pointerUp(corner, {
+        clientX: 80,
+        clientY: 80,
+        button,
+        buttons: 0,
+        pointerId: 1,
+        bubbles: true,
+      });
+      fireEvent.click(corner, { button, bubbles: true, clientX: 80, clientY: 80 });
+      const shell = await waitFor(() => {
+        const el = document.querySelector(
+          `.sidebar-bubble[data-bubble-id="${PRED_BUBBLE}"]`,
+        );
+        if (!(el instanceof HTMLElement)) throw new Error("shell missing");
+        if (el.querySelector(".sidebar-bubble-text")?.textContent !== CHART_LINK_PRED_EDIT_TYPED) {
+          throw new Error("text pending");
+        }
+        return el;
+      });
+      expect(shell.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
+      expect(shell.classList.contains("selected")).toBe(true);
+      expect(corner.classList.contains("selected")).toBe(false);
+      expect(document.querySelectorAll('[role="menu"]')).toHaveLength(0);
+      expect(shell.style.left).toBe("202px");
+      expect(shell.style.top).toBe("64px");
+      expect(shell.style.width).toBe("140px");
+      expect(document.activeElement?.classList.contains("sidebar-bubble-textarea")).not.toBe(
+        true,
+      );
+      await assertChartPredecessorEditUndoRestoresOriginal();
+    }
+  });
+
+  it("chartPredecessorBubble_editBottomEdgePressCommitsAndKeepsSelection", async () => {
+    for (const button of [0, 2] as const) {
+      cleanup();
+      localStorage.clear();
+      const bubble = await mountChartPredecessorBubbleUnselected();
+      assertChartPredecessorBubbleLayoutAtMount(bubble);
+      const body = bubble.querySelector(".sidebar-bubble-body");
+      if (!(body instanceof HTMLElement)) throw new Error("body missing");
+      fireEvent.doubleClick(body);
+      const textarea = await waitFor(() => {
+        const el = bubble.querySelector(".sidebar-bubble-textarea");
+        if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
+        return el;
+      });
+      fireEvent.change(textarea, { target: { value: CHART_LINK_PRED_EDIT_TYPED } });
+      const bottomEdge = bubble.querySelector(
+        '.sidebar-bubble-edge-hit[data-bubble-edge="bottom"]',
+      );
+      if (!(bottomEdge instanceof HTMLElement)) throw new Error("bottom edge missing");
+      const buttons = button === 0 ? 1 : 2;
+      fireEvent.pointerDown(bottomEdge, {
+        clientX: 80,
+        clientY: 80,
+        button,
+        buttons,
+        pointerId: 1,
+        bubbles: true,
+      });
+      fireEvent.pointerUp(bottomEdge, {
+        clientX: 80,
+        clientY: 80,
+        button,
+        buttons: 0,
+        pointerId: 1,
+        bubbles: true,
+      });
+      fireEvent.click(bottomEdge, { button, bubbles: true, clientX: 80, clientY: 80 });
+      const shell = await waitFor(() => {
+        const el = document.querySelector(
+          `.sidebar-bubble[data-bubble-id="${PRED_BUBBLE}"]`,
+        );
+        if (!(el instanceof HTMLElement)) throw new Error("shell missing");
+        if (el.querySelector(".sidebar-bubble-text")?.textContent !== CHART_LINK_PRED_EDIT_TYPED) {
+          throw new Error("text pending");
+        }
+        return el;
+      });
+      expect(shell.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
+      expect(shell.classList.contains("selected")).toBe(true);
+      expect(bottomEdge.classList.contains("selected")).toBe(false);
+      expect(document.querySelectorAll('[role="menu"]')).toHaveLength(0);
+      expect(shell.style.left).toBe("202px");
+      expect(shell.style.top).toBe("64px");
+      expect(shell.style.width).toBe("140px");
+      expect(document.activeElement?.classList.contains("sidebar-bubble-textarea")).not.toBe(
+        true,
+      );
+      await assertChartPredecessorEditUndoRestoresOriginal();
+    }
+  });
+
+  it("chartPredecessorBubble_editShellPressCommitsAndKeepsSelection", async () => {
+    for (const button of [0, 2] as const) {
+      cleanup();
+      localStorage.clear();
+      const bubble = await mountChartPredecessorBubbleUnselected();
+      assertChartPredecessorBubbleLayoutAtMount(bubble);
+      const body = bubble.querySelector(".sidebar-bubble-body");
+      if (!(body instanceof HTMLElement)) throw new Error("body missing");
+      fireEvent.doubleClick(body);
+      const textarea = await waitFor(() => {
+        const el = bubble.querySelector(".sidebar-bubble-textarea");
+        if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
+        return el;
+      });
+      fireEvent.change(textarea, { target: { value: CHART_LINK_PRED_EDIT_TYPED } });
+      const shellTarget = document.querySelector(
+        `.sidebar-bubble[data-bubble-id="${PRED_BUBBLE}"]`,
+      );
+      if (!(shellTarget instanceof HTMLElement)) throw new Error("shell missing");
+      const buttons = button === 0 ? 1 : 2;
+      fireEvent.pointerDown(shellTarget, {
+        clientX: 80,
+        clientY: 80,
+        button,
+        buttons,
+        pointerId: 1,
+        bubbles: true,
+      });
+      fireEvent.pointerUp(shellTarget, {
+        clientX: 80,
+        clientY: 80,
+        button,
+        buttons: 0,
+        pointerId: 1,
+        bubbles: true,
+      });
+      fireEvent.click(shellTarget, { button, bubbles: true, clientX: 80, clientY: 80 });
+      const shell = await waitFor(() => {
+        const el = document.querySelector(
+          `.sidebar-bubble[data-bubble-id="${PRED_BUBBLE}"]`,
+        );
+        if (!(el instanceof HTMLElement)) throw new Error("shell missing");
+        if (el.querySelector(".sidebar-bubble-text")?.textContent !== CHART_LINK_PRED_EDIT_TYPED) {
+          throw new Error("text pending");
+        }
+        return el;
+      });
+      expect(shell.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
+      expect(shell.classList.contains("selected")).toBe(true);
+      expect(document.querySelectorAll('[role="menu"]')).toHaveLength(0);
+      expect(shell.style.left).toBe("202px");
+      expect(shell.style.top).toBe("64px");
+      expect(shell.style.width).toBe("140px");
+      expect(document.activeElement?.classList.contains("sidebar-bubble-textarea")).not.toBe(
+        true,
+      );
+      await assertChartPredecessorEditUndoRestoresOriginal();
+    }
+  });
+
+  it("chartPredecessorBubble_editOtherBubbleTextPressCommitsAndKeepsSelection", async () => {
+    for (const button of [0, 2] as const) {
+      cleanup();
+      localStorage.clear();
+      const { bubble, otherBubble } = await mountChartPredecessorTwoBubblesForEditOther();
+      const body = bubble.querySelector(".sidebar-bubble-body");
+      if (!(body instanceof HTMLElement)) throw new Error("body missing");
+      fireEvent.doubleClick(body);
+      await waitFor(() => {
+        const el = bubble.querySelector(".sidebar-bubble-textarea");
+        if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
+      });
+      const textarea = bubble.querySelector(".sidebar-bubble-textarea") as HTMLTextAreaElement;
+      fireEvent.change(textarea, { target: { value: CHART_LINK_PRED_EDIT_TYPED } });
+      const otherText = otherBubble.querySelector(".sidebar-bubble-text");
+      if (!(otherText instanceof HTMLElement)) throw new Error("other text missing");
+      const otherLeftBefore = otherBubble.style.left;
+      const otherTopBefore = otherBubble.style.top;
+      const otherWidthBefore = otherBubble.style.width;
+      const buttons = button === 0 ? 1 : 2;
+      fireEvent.pointerDown(otherText, {
+        clientX: 80,
+        clientY: 80,
+        button,
+        buttons,
+        pointerId: 1,
+        bubbles: true,
+      });
+      fireEvent.pointerUp(otherText, {
+        clientX: 80,
+        clientY: 80,
+        button,
+        buttons: 0,
+        pointerId: 1,
+        bubbles: true,
+      });
+      fireEvent.click(otherText, {
+        button,
+        bubbles: true,
+        clientX: 80,
+        clientY: 80,
+      });
+      const shell = await waitFor(() => {
+        const el = document.querySelector(
+          `.sidebar-bubble[data-bubble-id="${PRED_BUBBLE}"]`,
+        );
+        if (!(el instanceof HTMLElement)) throw new Error("shell missing");
+        if (el.querySelector(".sidebar-bubble-text")?.textContent !== CHART_LINK_PRED_EDIT_TYPED) {
+          throw new Error("text pending");
+        }
+        return el;
+      });
+      const otherAfter = await waitFor(() => {
+        const el = document.querySelector(
+          `.sidebar-bubble[data-bubble-id="${CHART_LINK_PRED_EDIT_OTHER_ID}"]`,
+        );
+        if (!(el instanceof HTMLElement)) throw new Error("other shell missing");
+        if (el.querySelector(".sidebar-bubble-text")?.textContent !== "別の吹き出し") {
+          throw new Error("other text pending");
+        }
+        return el;
+      });
+      expect(shell.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
+      expect(shell.classList.contains("selected")).toBe(true);
+      expect(otherAfter.classList.contains("selected")).toBe(false);
+      expect(otherAfter.querySelector(".sidebar-bubble-text")?.textContent).toBe("別の吹き出し");
+      expect(shell.style.left).toBe("202px");
+      expect(shell.style.top).toBe("64px");
+      expect(shell.style.width).toBe("140px");
+      expect(otherAfter.style.left).toBe(otherLeftBefore);
+      expect(otherAfter.style.top).toBe(otherTopBefore);
+      expect(otherAfter.style.width).toBe(otherWidthBefore);
+      expect(document.querySelectorAll('[role="menu"]')).toHaveLength(0);
+      expect(document.activeElement?.classList.contains("sidebar-bubble-textarea")).not.toBe(
+        true,
+      );
+      await assertChartPredecessorEditUndoRestoresOriginal();
+    }
   });
 
 
@@ -5922,50 +6302,53 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
   });
 
   it("chartConnectionBubble_editOutsidePressUnchangedTextLeavesUndoDisabled", async () => {
-    cleanup();
-    localStorage.clear();
-    const bubble = await mountChartConnectionBubbleUnselected();
+    for (const button of [0, 2] as const) {
+      cleanup();
+      localStorage.clear();
+      const bubble = await mountChartConnectionBubbleUnselected();
       assertChartConnectionBubbleLayoutAtMount(bubble);
-    const body = bubble.querySelector(".sidebar-bubble-body");
-    if (!(body instanceof HTMLElement)) throw new Error("body missing");
-    fireEvent.doubleClick(body);
-    await waitFor(() => {
-      const el = bubble.querySelector(".sidebar-bubble-textarea");
-      if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
-    });
-    const today = screen.getByRole("button", { name: "今日" });
-    fireEvent.pointerDown(today, {
-      clientX: 8,
-      clientY: 8,
-      button: 0,
-      buttons: 1,
-      pointerId: 1,
-      bubbles: true,
-    });
-    fireEvent.pointerUp(today, {
-      clientX: 8,
-      clientY: 8,
-      button: 0,
-      buttons: 0,
-      pointerId: 1,
-      bubbles: true,
-    });
-    fireEvent.click(today, { button: 0, bubbles: true, clientX: 8, clientY: 8 });
-    const shell = await waitFor(() => {
-      const el = document.querySelector(
-        `.sidebar-bubble[data-bubble-id="${CONN_BUBBLE}"]`,
-      );
-      if (!(el instanceof HTMLElement)) throw new Error("shell missing");
-      return el;
-    });
-    expect(shell.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
-    expect(shell.querySelector(".sidebar-bubble-text")?.textContent).toBe("繋がり吹き出し");
-    expect(shell.classList.contains("selected")).toBe(true);
-    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
-    expect(document.querySelectorAll('[role="menu"]')).toHaveLength(0);
-    expect(shell.style.left).toBe("199px");
-    expect(shell.style.top).toBe("71px");
-    expect(shell.style.width).toBe("140px");
+      const body = bubble.querySelector(".sidebar-bubble-body");
+      if (!(body instanceof HTMLElement)) throw new Error("body missing");
+      fireEvent.doubleClick(body);
+      await waitFor(() => {
+        const el = bubble.querySelector(".sidebar-bubble-textarea");
+        if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
+      });
+      const today = screen.getByRole("button", { name: "今日" });
+      const buttons = button === 0 ? 1 : 2;
+      fireEvent.pointerDown(today, {
+        clientX: 8,
+        clientY: 8,
+        button,
+        buttons,
+        pointerId: 1,
+        bubbles: true,
+      });
+      fireEvent.pointerUp(today, {
+        clientX: 8,
+        clientY: 8,
+        button,
+        buttons: 0,
+        pointerId: 1,
+        bubbles: true,
+      });
+      fireEvent.click(today, { button, bubbles: true, clientX: 8, clientY: 8 });
+      const shell = await waitFor(() => {
+        const el = document.querySelector(
+          `.sidebar-bubble[data-bubble-id="${CONN_BUBBLE}"]`,
+        );
+        if (!(el instanceof HTMLElement)) throw new Error("shell missing");
+        return el;
+      });
+      expect(shell.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
+      expect(shell.querySelector(".sidebar-bubble-text")?.textContent).toBe("繋がり吹き出し");
+      expect(shell.classList.contains("selected")).toBe(true);
+      expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+      expect(document.querySelectorAll('[role="menu"]')).toHaveLength(0);
+      expect(shell.style.left).toBe("199px");
+      expect(shell.style.top).toBe("71px");
+      expect(shell.style.width).toBe("140px");
+    }
   });
 
   it("chartConnectionBubble_editTextareaPressKeepsEditing", async () => {
@@ -6026,6 +6409,382 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(shell.style.width).toBe("140px");
   });
 
+  it("chartConnectionBubble_editTopEdgePressCommitsAndKeepsSelection", async () => {
+    for (const button of [0, 2] as const) {
+      cleanup();
+      localStorage.clear();
+      const bubble = await mountChartConnectionBubbleUnselected();
+      assertChartConnectionBubbleLayoutAtMount(bubble);
+      const body = bubble.querySelector(".sidebar-bubble-body");
+      if (!(body instanceof HTMLElement)) throw new Error("body missing");
+      fireEvent.doubleClick(body);
+      const textarea = await waitFor(() => {
+        const el = bubble.querySelector(".sidebar-bubble-textarea");
+        if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
+        return el;
+      });
+      fireEvent.change(textarea, { target: { value: CHART_LINK_CONN_EDIT_TYPED } });
+      const topEdge = bubble.querySelector(
+        '.sidebar-bubble-edge-hit[data-bubble-edge="top"]',
+      );
+      if (!(topEdge instanceof HTMLElement)) throw new Error("top edge missing");
+      const buttons = button === 0 ? 1 : 2;
+      fireEvent.pointerDown(topEdge, {
+        clientX: 80,
+        clientY: 80,
+        button,
+        buttons,
+        pointerId: 1,
+        bubbles: true,
+      });
+      fireEvent.pointerUp(topEdge, {
+        clientX: 80,
+        clientY: 80,
+        button,
+        buttons: 0,
+        pointerId: 1,
+        bubbles: true,
+      });
+      fireEvent.click(topEdge, { button, bubbles: true, clientX: 80, clientY: 80 });
+      const shell = await waitFor(() => {
+        const el = document.querySelector(
+          `.sidebar-bubble[data-bubble-id="${CONN_BUBBLE}"]`,
+        );
+        if (!(el instanceof HTMLElement)) throw new Error("shell missing");
+        if (el.querySelector(".sidebar-bubble-text")?.textContent !== CHART_LINK_CONN_EDIT_TYPED) {
+          throw new Error("text pending");
+        }
+        return el;
+      });
+      expect(shell.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
+      expect(shell.classList.contains("selected")).toBe(true);
+      expect(topEdge.classList.contains("selected")).toBe(false);
+      expect(document.querySelectorAll('[role="menu"]')).toHaveLength(0);
+      expect(shell.style.left).toBe("199px");
+      expect(shell.style.top).toBe("71px");
+      expect(shell.style.width).toBe("140px");
+      expect(document.activeElement?.classList.contains("sidebar-bubble-textarea")).not.toBe(
+        true,
+      );
+      await assertChartConnectionEditUndoRestoresOriginal();
+    }
+  });
+
+  it("chartConnectionBubble_editOutsidePressOnBlankTextRestoresOriginal", async () => {
+    for (const button of [0, 2] as const) {
+      for (const blankValue of ["   ", ""] as const) {
+        cleanup();
+        localStorage.clear();
+        const bubble = await mountChartConnectionBubbleUnselected();
+        assertChartConnectionBubbleLayoutAtMount(bubble);
+        const body = bubble.querySelector(".sidebar-bubble-body");
+        if (!(body instanceof HTMLElement)) throw new Error("body missing");
+        fireEvent.doubleClick(body);
+        const textarea = await waitFor(() => {
+          const el = bubble.querySelector(".sidebar-bubble-textarea");
+          if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
+          return el;
+        });
+        fireEvent.change(textarea, { target: { value: blankValue } });
+        const today = screen.getByRole("button", { name: "今日" });
+        const buttons = button === 0 ? 1 : 2;
+        fireEvent.pointerDown(today, {
+          clientX: 8,
+          clientY: 8,
+          button,
+          buttons,
+          pointerId: 1,
+          bubbles: true,
+        });
+        fireEvent.pointerUp(today, {
+          clientX: 8,
+          clientY: 8,
+          button,
+          buttons: 0,
+          pointerId: 1,
+          bubbles: true,
+        });
+        fireEvent.click(today, { button, bubbles: true, clientX: 8, clientY: 8 });
+        const shell = await waitFor(() => {
+          const el = document.querySelector(
+            `.sidebar-bubble[data-bubble-id="${CONN_BUBBLE}"]`,
+          );
+          if (!(el instanceof HTMLElement)) throw new Error("shell missing");
+          return el;
+        });
+        expect(shell.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
+        expect(shell.querySelector(".sidebar-bubble-text")?.textContent).toBe("繋がり吹き出し");
+        expect(shell.classList.contains("selected")).toBe(true);
+        expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+        expect(document.querySelectorAll('[role="menu"]')).toHaveLength(0);
+        expect(shell.style.left).toBe("199px");
+        expect(shell.style.top).toBe("71px");
+        expect(shell.style.width).toBe("140px");
+      }
+    }
+  });
+
+  it("chartConnectionBubble_editCornerPressCommitsAndKeepsSelection", async () => {
+    for (const button of [0, 2] as const) {
+      cleanup();
+      localStorage.clear();
+      const bubble = await mountChartConnectionBubbleUnselected();
+      assertChartConnectionBubbleLayoutAtMount(bubble);
+      const body = bubble.querySelector(".sidebar-bubble-body");
+      if (!(body instanceof HTMLElement)) throw new Error("body missing");
+      fireEvent.doubleClick(body);
+      const textarea = await waitFor(() => {
+        const el = bubble.querySelector(".sidebar-bubble-textarea");
+        if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
+        return el;
+      });
+      fireEvent.change(textarea, { target: { value: CHART_LINK_CONN_EDIT_TYPED } });
+      const corner = bubble.querySelector(
+        '.sidebar-bubble-corner-hit[data-bubble-corner="top-right"]',
+      );
+      if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
+      const buttons = button === 0 ? 1 : 2;
+      fireEvent.pointerDown(corner, {
+        clientX: 80,
+        clientY: 80,
+        button,
+        buttons,
+        pointerId: 1,
+        bubbles: true,
+      });
+      fireEvent.pointerUp(corner, {
+        clientX: 80,
+        clientY: 80,
+        button,
+        buttons: 0,
+        pointerId: 1,
+        bubbles: true,
+      });
+      fireEvent.click(corner, { button, bubbles: true, clientX: 80, clientY: 80 });
+      const shell = await waitFor(() => {
+        const el = document.querySelector(
+          `.sidebar-bubble[data-bubble-id="${CONN_BUBBLE}"]`,
+        );
+        if (!(el instanceof HTMLElement)) throw new Error("shell missing");
+        if (el.querySelector(".sidebar-bubble-text")?.textContent !== CHART_LINK_CONN_EDIT_TYPED) {
+          throw new Error("text pending");
+        }
+        return el;
+      });
+      expect(shell.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
+      expect(shell.classList.contains("selected")).toBe(true);
+      expect(corner.classList.contains("selected")).toBe(false);
+      expect(document.querySelectorAll('[role="menu"]')).toHaveLength(0);
+      expect(shell.style.left).toBe("199px");
+      expect(shell.style.top).toBe("71px");
+      expect(shell.style.width).toBe("140px");
+      expect(document.activeElement?.classList.contains("sidebar-bubble-textarea")).not.toBe(
+        true,
+      );
+      await assertChartConnectionEditUndoRestoresOriginal();
+    }
+  });
+
+  it("chartConnectionBubble_editBottomEdgePressCommitsAndKeepsSelection", async () => {
+    for (const button of [0, 2] as const) {
+      cleanup();
+      localStorage.clear();
+      const bubble = await mountChartConnectionBubbleUnselected();
+      assertChartConnectionBubbleLayoutAtMount(bubble);
+      const body = bubble.querySelector(".sidebar-bubble-body");
+      if (!(body instanceof HTMLElement)) throw new Error("body missing");
+      fireEvent.doubleClick(body);
+      const textarea = await waitFor(() => {
+        const el = bubble.querySelector(".sidebar-bubble-textarea");
+        if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
+        return el;
+      });
+      fireEvent.change(textarea, { target: { value: CHART_LINK_CONN_EDIT_TYPED } });
+      const bottomEdge = bubble.querySelector(
+        '.sidebar-bubble-edge-hit[data-bubble-edge="bottom"]',
+      );
+      if (!(bottomEdge instanceof HTMLElement)) throw new Error("bottom edge missing");
+      const buttons = button === 0 ? 1 : 2;
+      fireEvent.pointerDown(bottomEdge, {
+        clientX: 80,
+        clientY: 80,
+        button,
+        buttons,
+        pointerId: 1,
+        bubbles: true,
+      });
+      fireEvent.pointerUp(bottomEdge, {
+        clientX: 80,
+        clientY: 80,
+        button,
+        buttons: 0,
+        pointerId: 1,
+        bubbles: true,
+      });
+      fireEvent.click(bottomEdge, { button, bubbles: true, clientX: 80, clientY: 80 });
+      const shell = await waitFor(() => {
+        const el = document.querySelector(
+          `.sidebar-bubble[data-bubble-id="${CONN_BUBBLE}"]`,
+        );
+        if (!(el instanceof HTMLElement)) throw new Error("shell missing");
+        if (el.querySelector(".sidebar-bubble-text")?.textContent !== CHART_LINK_CONN_EDIT_TYPED) {
+          throw new Error("text pending");
+        }
+        return el;
+      });
+      expect(shell.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
+      expect(shell.classList.contains("selected")).toBe(true);
+      expect(bottomEdge.classList.contains("selected")).toBe(false);
+      expect(document.querySelectorAll('[role="menu"]')).toHaveLength(0);
+      expect(shell.style.left).toBe("199px");
+      expect(shell.style.top).toBe("71px");
+      expect(shell.style.width).toBe("140px");
+      expect(document.activeElement?.classList.contains("sidebar-bubble-textarea")).not.toBe(
+        true,
+      );
+      await assertChartConnectionEditUndoRestoresOriginal();
+    }
+  });
+
+  it("chartConnectionBubble_editShellPressCommitsAndKeepsSelection", async () => {
+    for (const button of [0, 2] as const) {
+      cleanup();
+      localStorage.clear();
+      const bubble = await mountChartConnectionBubbleUnselected();
+      assertChartConnectionBubbleLayoutAtMount(bubble);
+      const body = bubble.querySelector(".sidebar-bubble-body");
+      if (!(body instanceof HTMLElement)) throw new Error("body missing");
+      fireEvent.doubleClick(body);
+      const textarea = await waitFor(() => {
+        const el = bubble.querySelector(".sidebar-bubble-textarea");
+        if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
+        return el;
+      });
+      fireEvent.change(textarea, { target: { value: CHART_LINK_CONN_EDIT_TYPED } });
+      const shellTarget = document.querySelector(
+        `.sidebar-bubble[data-bubble-id="${CONN_BUBBLE}"]`,
+      );
+      if (!(shellTarget instanceof HTMLElement)) throw new Error("shell missing");
+      const buttons = button === 0 ? 1 : 2;
+      fireEvent.pointerDown(shellTarget, {
+        clientX: 80,
+        clientY: 80,
+        button,
+        buttons,
+        pointerId: 1,
+        bubbles: true,
+      });
+      fireEvent.pointerUp(shellTarget, {
+        clientX: 80,
+        clientY: 80,
+        button,
+        buttons: 0,
+        pointerId: 1,
+        bubbles: true,
+      });
+      fireEvent.click(shellTarget, { button, bubbles: true, clientX: 80, clientY: 80 });
+      const shell = await waitFor(() => {
+        const el = document.querySelector(
+          `.sidebar-bubble[data-bubble-id="${CONN_BUBBLE}"]`,
+        );
+        if (!(el instanceof HTMLElement)) throw new Error("shell missing");
+        if (el.querySelector(".sidebar-bubble-text")?.textContent !== CHART_LINK_CONN_EDIT_TYPED) {
+          throw new Error("text pending");
+        }
+        return el;
+      });
+      expect(shell.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
+      expect(shell.classList.contains("selected")).toBe(true);
+      expect(document.querySelectorAll('[role="menu"]')).toHaveLength(0);
+      expect(shell.style.left).toBe("199px");
+      expect(shell.style.top).toBe("71px");
+      expect(shell.style.width).toBe("140px");
+      expect(document.activeElement?.classList.contains("sidebar-bubble-textarea")).not.toBe(
+        true,
+      );
+      await assertChartConnectionEditUndoRestoresOriginal();
+    }
+  });
+
+  it("chartConnectionBubble_editOtherBubbleTextPressCommitsAndKeepsSelection", async () => {
+    for (const button of [0, 2] as const) {
+      cleanup();
+      localStorage.clear();
+      const { bubble, otherBubble } = await mountChartConnectionTwoBubblesForEditOther();
+      const body = bubble.querySelector(".sidebar-bubble-body");
+      if (!(body instanceof HTMLElement)) throw new Error("body missing");
+      fireEvent.doubleClick(body);
+      await waitFor(() => {
+        const el = bubble.querySelector(".sidebar-bubble-textarea");
+        if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
+      });
+      const textarea = bubble.querySelector(".sidebar-bubble-textarea") as HTMLTextAreaElement;
+      fireEvent.change(textarea, { target: { value: CHART_LINK_CONN_EDIT_TYPED } });
+      const otherText = otherBubble.querySelector(".sidebar-bubble-text");
+      if (!(otherText instanceof HTMLElement)) throw new Error("other text missing");
+      const otherLeftBefore = otherBubble.style.left;
+      const otherTopBefore = otherBubble.style.top;
+      const otherWidthBefore = otherBubble.style.width;
+      const buttons = button === 0 ? 1 : 2;
+      fireEvent.pointerDown(otherText, {
+        clientX: 80,
+        clientY: 80,
+        button,
+        buttons,
+        pointerId: 1,
+        bubbles: true,
+      });
+      fireEvent.pointerUp(otherText, {
+        clientX: 80,
+        clientY: 80,
+        button,
+        buttons: 0,
+        pointerId: 1,
+        bubbles: true,
+      });
+      fireEvent.click(otherText, {
+        button,
+        bubbles: true,
+        clientX: 80,
+        clientY: 80,
+      });
+      const shell = await waitFor(() => {
+        const el = document.querySelector(
+          `.sidebar-bubble[data-bubble-id="${CONN_BUBBLE}"]`,
+        );
+        if (!(el instanceof HTMLElement)) throw new Error("shell missing");
+        if (el.querySelector(".sidebar-bubble-text")?.textContent !== CHART_LINK_CONN_EDIT_TYPED) {
+          throw new Error("text pending");
+        }
+        return el;
+      });
+      const otherAfter = await waitFor(() => {
+        const el = document.querySelector(
+          `.sidebar-bubble[data-bubble-id="${CHART_LINK_CONN_EDIT_OTHER_ID}"]`,
+        );
+        if (!(el instanceof HTMLElement)) throw new Error("other shell missing");
+        if (el.querySelector(".sidebar-bubble-text")?.textContent !== "別の吹き出し") {
+          throw new Error("other text pending");
+        }
+        return el;
+      });
+      expect(shell.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
+      expect(shell.classList.contains("selected")).toBe(true);
+      expect(otherAfter.classList.contains("selected")).toBe(false);
+      expect(otherAfter.querySelector(".sidebar-bubble-text")?.textContent).toBe("別の吹き出し");
+      expect(shell.style.left).toBe("199px");
+      expect(shell.style.top).toBe("71px");
+      expect(shell.style.width).toBe("140px");
+      expect(otherAfter.style.left).toBe(otherLeftBefore);
+      expect(otherAfter.style.top).toBe(otherTopBefore);
+      expect(otherAfter.style.width).toBe(otherWidthBefore);
+      expect(document.querySelectorAll('[role="menu"]')).toHaveLength(0);
+      expect(document.activeElement?.classList.contains("sidebar-bubble-textarea")).not.toBe(
+        true,
+      );
+      await assertChartConnectionEditUndoRestoresOriginal();
+    }
+  });
 
 
   function unselectedSidebarTaskRow(): HTMLElement {
