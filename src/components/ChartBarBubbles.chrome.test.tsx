@@ -33,11 +33,17 @@ import type {
 import {
   dismissFirstRunIfPresent,
   expandSidebarUntilTask,
+  flushMicrotasks,
   installMatchMedia,
   mountApp,
   openCommandPalette,
   pressKey,
 } from "../test/appDomMount";
+import {
+  clearTimelineTaskBarHoverPointCache,
+  fireTimelineBodyMouseMoveOverTaskRow,
+  prepareTimelineTaskBarHoverPoint,
+} from "../test/timelineBodyPointerDom";
 import { expectExpandedBubbleBorderWidths } from "../test/expectExpandedBubbleBorderWidths";
 import {
   CHART_BAR_BUBBLE,
@@ -2614,6 +2620,347 @@ describe("ChartBarBubbles chrome", () => {
     });
     return bubble;
   }
+
+  const BAR_CHART_TARGET = { kind: "bar" as const, id: TASK_A };
+
+  it("chartBarBubble_escapeDuringMoveRestoresDxDyAndSelection", async () => {
+    const bubble = await mountChartBarBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    expect(bubble.style.left).toBe("364px");
+    expect(bubble.style.top).toBe("50px");
+    expect(bubble.style.width).toBe("140px");
+    expect(bubble.classList.contains("selected")).toBe(false);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    expect(
+      screen.queryAllByText("スケジュールの JSON は、1つだけドロップしてください。"),
+    ).toHaveLength(0);
+
+    fireEvent.pointerDown(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(body, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(bubble.style.left).toBe("374px");
+      expect(bubble.style.top).toBe("50px");
+    });
+    expect(bubble.classList.contains("selected")).toBe(true);
+
+    const escape = new KeyboardEvent("keydown", {
+      key: "Escape",
+      bubbles: true,
+      cancelable: true,
+    });
+    body.dispatchEvent(escape);
+    expect(escape.defaultPrevented).toBe(true);
+
+    expect(bubble.style.left).toBe("364px");
+    expect(bubble.style.top).toBe("50px");
+    expect(bubble.style.width).toBe("140px");
+    expect(bubble.classList.contains("selected")).toBe(false);
+
+    fireEvent.pointerUp(body, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === BUBBLE);
+    expect(moved?.dx).toBe(12);
+    expect(moved?.dy).toBe(-30);
+    expect(moved?.width).toBe(140);
+    expect(moved?.target).toEqual(BAR_CHART_TARGET);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    expect(
+      screen.queryAllByText("スケジュールの JSON は、1つだけドロップしてください。"),
+    ).toHaveLength(0);
+  }, 15000);
+
+  it("chartBarBubble_escapeDuringRetargetRestoresTarget", async () => {
+    const bubble = await mountChartBarBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.pointerDown(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    expect(bubble.classList.contains("selected")).toBe(true);
+    expect(bubble.style.left).toBe("364px");
+    expect(bubble.style.top).toBe("50px");
+
+    const handle = await waitFor(() => {
+      const el = document.querySelector(".sidebar-bubble-retarget-handle");
+      if (!(el instanceof HTMLElement)) throw new Error("handle missing");
+      return el;
+    });
+    fireEvent.pointerDown(handle, {
+      clientX: 40,
+      clientY: 40,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(handle, {
+      clientX: 50,
+      clientY: 40,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(
+        document.querySelectorAll(".sidebar-bubble-retarget-candidate").length,
+      ).toBeGreaterThan(0);
+    });
+
+    const escape = new KeyboardEvent("keydown", {
+      key: "Escape",
+      bubbles: true,
+      cancelable: true,
+    });
+    handle.dispatchEvent(escape);
+    expect(escape.defaultPrevented).toBe(true);
+    expect(document.querySelectorAll(".sidebar-bubble-retarget-candidate")).toHaveLength(0);
+    expect(bubble.classList.contains("selected")).toBe(true);
+    expect(bubble.style.left).toBe("364px");
+    expect(bubble.style.top).toBe("50px");
+
+    fireEvent.pointerUp(handle, {
+      clientX: 50,
+      clientY: 40,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === BUBBLE);
+    expect(moved?.target).toEqual(BAR_CHART_TARGET);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    expect(
+      screen.queryAllByText("スケジュールの JSON は、1つだけドロップしてください。"),
+    ).toHaveLength(0);
+  }, 15000);
+
+  it("chartBarBubble_escapeDuringWidthResizeRestoresWidth", async () => {
+    const bubble = await mountChartBarBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.pointerDown(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("364px");
+    expect(bubble.style.top).toBe("50px");
+    expect(bubble.style.width).toBe("140px");
+
+    const edge = chartBarBubbleInOverlay().querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="right"]',
+    );
+    if (!(edge instanceof HTMLElement)) throw new Error("edge missing");
+    fireEvent.pointerDown(edge, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 3,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(edge, {
+      clientX: 110,
+      clientY: 80,
+      button: 0,
+      pointerId: 3,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(bubble.style.width).toBe("150px");
+      expect(bubble.style.left).toBe("364px");
+      expect(bubble.style.top).toBe("50px");
+    });
+
+    const escape = new KeyboardEvent("keydown", {
+      key: "Escape",
+      bubbles: true,
+      cancelable: true,
+    });
+    edge.dispatchEvent(escape);
+    expect(bubble.style.width).toBe("140px");
+    expect(bubble.style.left).toBe("364px");
+    expect(bubble.style.top).toBe("50px");
+    expect(bubble.classList.contains("selected")).toBe(true);
+
+    fireEvent.pointerUp(edge, {
+      clientX: 110,
+      clientY: 80,
+      button: 0,
+      pointerId: 3,
+      bubbles: true,
+    });
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === BUBBLE);
+    expect(moved?.width).toBe(140);
+    expect(moved?.dx).toBe(12);
+    expect(moved?.dy).toBe(-30);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    expect(
+      screen.queryAllByText("スケジュールの JSON は、1つだけドロップしてください。"),
+    ).toHaveLength(0);
+  }, 15000);
+
+  function unselectedSidebarTaskRow(): HTMLElement {
+    for (const row of document.querySelectorAll(".sidebar-row.task")) {
+      if (!(row instanceof HTMLElement)) continue;
+      if (!row.classList.contains("selected")) return row;
+    }
+    throw new Error("unselected sidebar task row missing");
+  }
+
+  function chartBarBubbleByText(text: string): HTMLElement {
+    for (const node of appChartBarBubbleElements()) {
+      if (node.textContent?.includes(text)) return node as HTMLElement;
+    }
+    throw new Error(`chart bar bubble missing: ${text}`);
+  }
+
+  it("chartBarBubble_dragBlocksOtherBubbleHoverAndPress", async () => {
+    const path = "/tmp/chart-bar-bubbles/drag-blocks-other.json";
+    await mountApp({ path, contents: scheduleJsonBarBubbleChain() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartBarBubblesVisible();
+    await waitFor(() => expect(appChartBarBubbleElements()).toHaveLength(2));
+    const child = chartBarBubbleByText("子チャート");
+    const row = unselectedSidebarTaskRow();
+    const rowTaskId = row.getAttribute("data-task-id");
+    if (rowTaskId == null) throw new Error("task row id missing");
+    const scheduleDocument = await readCurrentScheduleDocument(mcpBridge, invoke);
+    await prepareTimelineTaskBarHoverPoint(row, scheduleDocument);
+    if (child.style.left !== "438px" || child.style.top !== "40px") {
+      throw new Error(
+        `unexpected child position left=${child.style.left} top=${child.style.top}`,
+      );
+    }
+    const parent = chartBarBubbleByText("バー吹き出し");
+    const parentBody = parent.querySelector(".sidebar-bubble-body");
+    if (!(parentBody instanceof HTMLElement)) throw new Error("parent body missing");
+    fireEvent.pointerDown(parentBody, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(window, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(parent.style.left).toBe("374px");
+    });
+    expect(child.style.left).toBe("448px");
+    expect(child.style.top).toBe("40px");
+    const childBody = child.querySelector(".sidebar-bubble-body");
+    if (!(childBody instanceof HTMLElement)) throw new Error("child body missing");
+    fireEvent.pointerEnter(child);
+    fireEvent.pointerDown(childBody, {
+      clientX: 100,
+      clientY: 70,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(childBody, {
+      clientX: 100,
+      clientY: 70,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(child.classList.contains("selected")).toBe(false);
+    expect(child.style.left).toBe("448px");
+    expect(child.style.top).toBe("40px");
+    clearTimelineTaskBarHoverPointCache();
+    const rowForTimelineHover = document.querySelector(
+      `[data-task-id="${rowTaskId}"]`,
+    );
+    if (!(rowForTimelineHover instanceof HTMLElement)) {
+      throw new Error("task row missing before timeline hover");
+    }
+    await prepareTimelineTaskBarHoverPoint(rowForTimelineHover, scheduleDocument);
+    await fireTimelineBodyMouseMoveOverTaskRow(rowForTimelineHover, scheduleDocument);
+    await waitFor(() => {
+      const rowAfterTimelineMove = document.querySelector(
+        `[data-task-id="${rowTaskId}"]`,
+      );
+      if (!(rowAfterTimelineMove instanceof HTMLElement)) {
+        throw new Error("task row missing after timeline move");
+      }
+      expect(rowAfterTimelineMove.classList.contains("hovered")).toBe(false);
+    });
+    fireEvent.pointerDown(row, {
+      clientX: 20,
+      clientY: 40,
+      button: 0,
+      bubbles: true,
+    });
+    fireEvent.click(row, {
+      clientX: 20,
+      clientY: 40,
+      button: 0,
+      bubbles: true,
+    });
+    expect(row.classList.contains("selected")).toBe(false);
+    expect(row.classList.contains("hovered")).toBe(false);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    fireEvent.pointerUp(parentBody, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await flushMicrotasks();
+    fireEvent.keyDown(child, { key: "Enter", bubbles: true });
+    expect(child.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
+    expect(
+      screen.queryAllByText("スケジュールの JSON は、1つだけドロップしてください。"),
+    ).toHaveLength(0);
+  }, 15000);
 
   it("chartBarBubble_edgeHitIs12pxAtScale2", async () => {
     await mountChartBarBubbleUnselectedAtScale2();

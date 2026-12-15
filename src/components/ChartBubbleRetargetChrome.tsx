@@ -7,6 +7,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type RefObject,
 } from "react";
+import { flushSync } from "react-dom";
 import { EXPLANATION_OVERLAY_CAPTURE_ATTR } from "../model/captureMainForMcp";
 import {
   bubbleRetargetHitSize,
@@ -36,6 +37,11 @@ import type {
   RowRetargetCandidate,
 } from "../model/bubbleLayout";
 import { speechBubblesById } from "../model/bubbleGraph";
+import {
+  useSpeechBubbleDragEscape,
+  type SpeechBubbleDragEscapeCancelSnapshot,
+} from "../hooks/useSpeechBubbleDragEscape";
+import { useSpeechBubbleDragInteractionLock } from "../hooks/useSpeechBubbleDragInteractionLock";
 import { useSpeechBubbleSelectionGesture } from "../hooks/useSpeechBubbleSelectionGesture";
 import type { BubbleAttach, ScheduleId, SpeechBubble } from "../model/types";
 
@@ -112,7 +118,7 @@ type ChartBubbleRetargetChromeProps = {
     layout: SidebarBubblePaintLayout,
     event: ReactPointerEvent<Element>,
   ) => void;
-  onSelectBubble?: (bubbleId: ScheduleId) => void;
+  onSelectBubble?: (bubbleId: ScheduleId | null) => void;
 };
 
 type RetargetDrag = {
@@ -121,6 +127,7 @@ type RetargetDrag = {
   boxLeft: number;
   boxTop: number;
   highlight: ChartBubbleRetargetCandidate | null;
+  wasSelectedAtDown: boolean;
 };
 
 export function ChartBubbleRetargetChrome({
@@ -154,6 +161,7 @@ export function ChartBubbleRetargetChrome({
     linkMode,
     selectBubble: (bubbleId) => onSelectBubble?.(bubbleId),
   });
+
   const beginRetargetRef = useRef<
     (
       layout: SidebarBubblePaintLayout,
@@ -175,6 +183,73 @@ export function ChartBubbleRetargetChrome({
     x: number;
     y: number;
   } | null>(null);
+
+  const clearRetargetDragLiveState = useCallback(() => {
+    setRetargetActive(false);
+    setRetargetHighlight(null);
+    setRetargetPreviewEnd(null);
+    setStaticShown([]);
+    setRowShown([]);
+    setBubbleNearShown([]);
+    onDraggingChange?.(false);
+  }, [onDraggingChange]);
+
+  const cancelActiveDragEscape = useCallback(
+    (snapshot: SpeechBubbleDragEscapeCancelSnapshot) => {
+      pendingChartRetargetRef.current = null;
+      dragRef.current = null;
+      flushSync(() => {
+        clearRetargetDragLiveState();
+        onSelectBubble?.(
+          snapshot.wasSelectedAtDown ? snapshot.bubbleId : null,
+        );
+      });
+    },
+    [clearRetargetDragLiveState, onSelectBubble],
+  );
+
+  const getDragEscapeSnapshot = useCallback(() => {
+    const drag = dragRef.current;
+    if (drag != null) {
+      return {
+        kind: "retarget" as const,
+        bubbleId: drag.bubbleId,
+        pointerId: drag.pointerId,
+        retargetActive,
+        wasSelectedAtDown: drag.wasSelectedAtDown,
+      };
+    }
+    const pending = pendingChartRetargetRef.current;
+    if (pending != null) {
+      return { kind: "press" as const, pointerId: pending.pointerId };
+    }
+    return null;
+  }, [retargetActive]);
+
+  useSpeechBubbleDragEscape({
+    enabled:
+      canEditDocument && !linkMode && sidebarControlled == null,
+    editingBubbleId: speechBubbleEditingId,
+    getSnapshot: getDragEscapeSnapshot,
+    onCancelDrag: cancelActiveDragEscape,
+    clearSelectionPending: selectionGesture.clearPending,
+  });
+
+  const getDragLockSnapshot = useCallback(() => {
+    if (sidebarControlled != null) return null;
+    const snapshot = getDragEscapeSnapshot();
+    if (snapshot == null || snapshot.kind !== "retarget") return null;
+    return {
+      kind: "retarget" as const,
+      bubbleId: snapshot.bubbleId,
+      retargetActive: snapshot.retargetActive,
+    };
+  }, [getDragEscapeSnapshot, sidebarControlled]);
+
+  useSpeechBubbleDragInteractionLock({
+    enabled: canEditDocument && !linkMode && sidebarControlled == null,
+    getSnapshot: getDragLockSnapshot,
+  });
 
   const paintList = paints;
   const list = useMemo(() => bubbles ?? [], [bubbles]);
@@ -436,6 +511,7 @@ export function ChartBubbleRetargetChrome({
       boxLeft: displayBox.left,
       boxTop: displayBox.top,
       highlight: initialSnap,
+      wasSelectedAtDown: selectedBubbleId === draggingBubble.id,
     };
     setRetargetActive(true);
     setRetargetHighlight(initialSnap);

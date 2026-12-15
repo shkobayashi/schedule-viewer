@@ -8,6 +8,7 @@ import { DROP_SCHEDULE_INVALID_SELECTION } from "./droppedScheduleMessages";
 export type ScheduleExternalDropResolution =
   | { action: "blocked"; message: string }
   | { action: "invalid"; message: string }
+  | { action: "ignore" }
   | { action: "open"; path: string };
 
 export function resolveScheduleExternalDrop(
@@ -24,6 +25,9 @@ export function resolveScheduleExternalDrop(
     return { action: "blocked", message: blockedReason };
   }
   const classification = classifyDroppedSchedulePaths(paths);
+  if (classification.kind === "noFiles") {
+    return { action: "ignore" };
+  }
   if (classification.kind === "invalidSelection") {
     return { action: "invalid", message: DROP_SCHEDULE_INVALID_SELECTION };
   }

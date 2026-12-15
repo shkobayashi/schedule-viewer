@@ -136,6 +136,7 @@ export function decideAppKey(input: {
   selectedBubbleId: ScheduleId | null;
   hoveredBubbleId?: ScheduleId | null;
   speechBubbleTextEditing: boolean;
+  speechBubbleDragInteractionLocked?: boolean;
   visibleSpeechBubbleCount: number;
   isSpeechBubbleCollapsed?: (bubbleId: ScheduleId) => boolean;
 }): AppKeyDecision {
@@ -575,6 +576,9 @@ export function decideAppKey(input: {
       return { preventDefault, closeMenu: true, action: { type: "toggleLink" } };
     }
     if (shortcut === "edit") {
+      if (input.speechBubbleDragInteractionLocked) {
+        return { preventDefault, closeMenu: true, action: { type: "none" } };
+      }
       if (input.linkSourceId != null) {
         return { preventDefault, closeMenu: true, action: { type: "none" } };
       }

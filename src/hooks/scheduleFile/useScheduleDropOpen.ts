@@ -96,6 +96,12 @@ export function useScheduleDropOpen({
           }
           return;
         }
+        if (resolution.action === "ignore") {
+          if (options.shouldAck) {
+            await ackExternalScheduleDropViaTauri();
+          }
+          return;
+        }
         if (resolution.action === "invalid") {
           handlersRef.current.setDropErrorMessage(resolution.message);
           if (options.shouldAck) {
@@ -180,12 +186,39 @@ export function useScheduleDropOpen({
       return;
     }
     const classification = classifyDroppedSchedulePaths(paths);
+    if (classification.kind === "noFiles") {
+      return;
+    }
     if (classification.kind === "invalidSelection") {
       handlersRef.current.setDropErrorMessage(DROP_SCHEDULE_INVALID_SELECTION);
       return;
     }
     handlersRef.current.beginOpenFromDroppedPath(classification.path);
   }, []);
+
+  const handleDomDragOver = useCallback((event: DragEvent) => {
+    if (!shouldAttachDesktopFileBridge(isTauri())) return;
+    event.preventDefault();
+  }, []);
+
+  const handleDomWindowDrop = useCallback((event: DragEvent) => {
+    if (!shouldAttachDesktopFileBridge(isTauri())) return;
+    const fileCount = event.dataTransfer?.files.length ?? 0;
+    event.preventDefault();
+    if (fileCount === 0) {
+      return;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!shouldAttachDesktopFileBridge(isTauri())) return;
+    window.addEventListener("dragover", handleDomDragOver);
+    window.addEventListener("drop", handleDomWindowDrop);
+    return () => {
+      window.removeEventListener("dragover", handleDomDragOver);
+      window.removeEventListener("drop", handleDomWindowDrop);
+    };
+  }, [handleDomDragOver, handleDomWindowDrop]);
 
   useEffect(() => {
     if (!shouldAttachDesktopFileBridge(isTauri())) return;

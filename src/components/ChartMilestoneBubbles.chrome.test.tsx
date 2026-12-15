@@ -35,6 +35,11 @@ import {
   mountApp,
   pressKey,
 } from "../test/appDomMount";
+import {
+  clearTimelineTaskBarHoverPointCache,
+  fireTimelineBodyMouseMoveOverTaskRow,
+  prepareTimelineTaskBarHoverPoint,
+} from "../test/timelineBodyPointerDom";
 import { expectExpandedBubbleBorderWidths } from "../test/expectExpandedBubbleBorderWidths";
 import {
   CHART_MS_BUBBLE,
@@ -2236,6 +2241,297 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     expect(corner.style.width).toBe("20px");
     expect(corner.style.height).toBe("20px");
     expect(corner.style.right).toBe("-10.5px");
+  }, 15000);
+
+  const MS_CHART_TARGET = { kind: "milestone" as const, id: MS_ID };
+
+  it("chartMilestoneBubble_escapeDuringMoveRestoresDxDyAndSelection", async () => {
+    const bubble = await mountChartMilestoneBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    expect(bubble.style.left).toBe("149.5px");
+    expect(bubble.style.top).toBe("-17px");
+    expect(bubble.style.width).toBe("140px");
+    expect(bubble.classList.contains("selected")).toBe(false);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    expect(
+      screen.queryAllByText("スケジュールの JSON は、1つだけドロップしてください。"),
+    ).toHaveLength(0);
+
+    fireEvent.pointerDown(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(body, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(bubble.style.left).toBe("159.5px");
+      expect(bubble.style.top).toBe("-17px");
+    });
+    expect(bubble.classList.contains("selected")).toBe(true);
+
+    const escape = new KeyboardEvent("keydown", {
+      key: "Escape",
+      bubbles: true,
+      cancelable: true,
+    });
+    body.dispatchEvent(escape);
+    expect(escape.defaultPrevented).toBe(true);
+
+    expect(bubble.style.left).toBe("149.5px");
+    expect(bubble.style.top).toBe("-17px");
+    expect(bubble.style.width).toBe("140px");
+    expect(bubble.classList.contains("selected")).toBe(false);
+
+    fireEvent.pointerUp(body, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === BUBBLE);
+    expect(moved?.dx).toBe(12);
+    expect(moved?.dy).toBe(-30);
+    expect(moved?.width).toBe(140);
+    expect(moved?.target).toEqual(MS_CHART_TARGET);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    expect(
+      screen.queryAllByText("スケジュールの JSON は、1つだけドロップしてください。"),
+    ).toHaveLength(0);
+  }, 15000);
+
+  it("chartMilestoneBubble_escapeDuringRetargetRestoresTarget", async () => {
+    const bubble = await mountChartMilestoneBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.pointerDown(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    expect(bubble.classList.contains("selected")).toBe(true);
+    expect(bubble.style.left).toBe("149.5px");
+    expect(bubble.style.top).toBe("-17px");
+
+    const handle = await waitFor(() => {
+      const el = document.querySelector(".sidebar-bubble-retarget-handle");
+      if (!(el instanceof HTMLElement)) throw new Error("handle missing");
+      return el;
+    });
+    fireEvent.pointerDown(handle, {
+      clientX: 40,
+      clientY: 40,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(handle, {
+      clientX: 50,
+      clientY: 40,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(
+        document.querySelectorAll(".sidebar-bubble-retarget-candidate").length,
+      ).toBeGreaterThan(0);
+    });
+
+    const escape = new KeyboardEvent("keydown", {
+      key: "Escape",
+      bubbles: true,
+      cancelable: true,
+    });
+    handle.dispatchEvent(escape);
+    expect(escape.defaultPrevented).toBe(true);
+    expect(document.querySelectorAll(".sidebar-bubble-retarget-candidate")).toHaveLength(0);
+    expect(bubble.classList.contains("selected")).toBe(true);
+    expect(bubble.style.left).toBe("149.5px");
+    expect(bubble.style.top).toBe("-17px");
+
+    fireEvent.pointerUp(handle, {
+      clientX: 50,
+      clientY: 40,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === BUBBLE);
+    expect(moved?.target).toEqual(MS_CHART_TARGET);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    expect(
+      screen.queryAllByText("スケジュールの JSON は、1つだけドロップしてください。"),
+    ).toHaveLength(0);
+  }, 15000);
+
+  it("chartMilestoneBubble_escapeDuringWidthResizeRestoresWidth", async () => {
+    const bubble = await mountChartMilestoneBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.pointerDown(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("149.5px");
+    expect(bubble.style.top).toBe("-17px");
+    expect(bubble.style.width).toBe("140px");
+
+    const edge = chartMilestoneBubbleInOverlay().querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="right"]',
+    );
+    if (!(edge instanceof HTMLElement)) throw new Error("edge missing");
+    fireEvent.pointerDown(edge, {
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 3,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(edge, {
+      clientX: 110,
+      clientY: 80,
+      button: 0,
+      pointerId: 3,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(bubble.style.width).toBe("150px");
+      expect(bubble.style.left).toBe("149.5px");
+      expect(bubble.style.top).toBe("-17px");
+    });
+
+    const escape = new KeyboardEvent("keydown", {
+      key: "Escape",
+      bubbles: true,
+      cancelable: true,
+    });
+    edge.dispatchEvent(escape);
+    expect(bubble.style.width).toBe("140px");
+    expect(bubble.style.left).toBe("149.5px");
+    expect(bubble.style.top).toBe("-17px");
+    expect(bubble.classList.contains("selected")).toBe(true);
+
+    fireEvent.pointerUp(edge, {
+      clientX: 110,
+      clientY: 80,
+      button: 0,
+      pointerId: 3,
+      bubbles: true,
+    });
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === BUBBLE);
+    expect(moved?.width).toBe(140);
+    expect(moved?.dx).toBe(12);
+    expect(moved?.dy).toBe(-30);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    expect(
+      screen.queryAllByText("スケジュールの JSON は、1つだけドロップしてください。"),
+    ).toHaveLength(0);
+  }, 15000);
+
+  function unselectedSidebarTaskRow(): HTMLElement {
+    for (const row of document.querySelectorAll(".sidebar-row.task")) {
+      if (!(row instanceof HTMLElement)) continue;
+      if (!row.classList.contains("selected")) return row;
+    }
+    throw new Error("unselected sidebar task row missing");
+  }
+
+  it("chartMilestoneBubble_dragBlocksRowHoverAndPress", async () => {
+    const bubble = await mountChartMilestoneBubbleUnselected();
+    const row = unselectedSidebarTaskRow();
+    const rowTaskId = row.getAttribute("data-task-id");
+    if (rowTaskId == null) throw new Error("task row id missing");
+    const scheduleDocument = await readCurrentScheduleDocument(mcpBridge, invoke);
+    await prepareTimelineTaskBarHoverPoint(row, scheduleDocument);
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.pointerDown(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(body, {
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(bubble.style.left).toBe("159.5px");
+      expect(bubble.style.top).toBe("-17px");
+    });
+    clearTimelineTaskBarHoverPointCache();
+    const rowForTimelineHover = document.querySelector(
+      `[data-task-id="${rowTaskId}"]`,
+    );
+    if (!(rowForTimelineHover instanceof HTMLElement)) {
+      throw new Error("task row missing before timeline hover");
+    }
+    await prepareTimelineTaskBarHoverPoint(rowForTimelineHover, scheduleDocument);
+    await fireTimelineBodyMouseMoveOverTaskRow(rowForTimelineHover, scheduleDocument);
+    await waitFor(() => {
+      const rowAfterTimelineMove = document.querySelector(
+        `[data-task-id="${rowTaskId}"]`,
+      );
+      if (!(rowAfterTimelineMove instanceof HTMLElement)) {
+        throw new Error("task row missing after timeline move");
+      }
+      expect(rowAfterTimelineMove.classList.contains("hovered")).toBe(false);
+    });
+    fireEvent.pointerDown(row, {
+      clientX: 20,
+      clientY: 40,
+      button: 0,
+      bubbles: true,
+    });
+    fireEvent.click(row, {
+      clientX: 20,
+      clientY: 40,
+      button: 0,
+      bubbles: true,
+    });
+    expect(row.classList.contains("selected")).toBe(false);
+    expect(row.classList.contains("hovered")).toBe(false);
+    expect(bubble.style.left).toBe("159.5px");
+    expect(bubble.style.top).toBe("-17px");
+    expect(
+      screen.queryAllByText("スケジュールの JSON は、1つだけドロップしてください。"),
+    ).toHaveLength(0);
   }, 15000);
 
 });

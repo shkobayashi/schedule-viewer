@@ -76,6 +76,7 @@ import {
 } from "./model/shortcuts";
 import { useAppKeyboard } from "./hooks/useAppKeyboard";
 import { useTextSelectionLock } from "./hooks/useTextSelectionLock";
+import { isSpeechBubbleDragInteractionLocked } from "./hooks/useSpeechBubbleDragInteractionLock";
 import { useMacOSAppMenu } from "./hooks/useMacOSAppMenu";
 import { useRecentFiles } from "./hooks/useRecentFiles";
 import { useWindowTitle } from "./hooks/useWindowTitle";
@@ -5731,7 +5732,9 @@ input[type="week"],
             onAddMilestoneContextMenu={openAddMilestoneContextMenu}
             onChartPointer={(pointer) => {
               chartPointerRef.current = pointer;
-              setHoveredTaskId(pointer.hoverTaskId);
+              if (!isSpeechBubbleDragInteractionLocked()) {
+                setHoveredTaskId(pointer.hoverTaskId);
+              }
             }}
             sticky={stickyLayout}
             showLightningLine={showLightningLine}
