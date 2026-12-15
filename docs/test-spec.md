@@ -1254,7 +1254,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `sidebarBubbleTextAlign_centerBodyAlignUnchangedAtDisplayScale2` | EDIT-24, SET-01 |
 | 同上 | `sidebarBubbleTextAlign_editPlanSetsCenterOnBody` | EDIT-24, MCP-01 |
 | 同上 | `sidebarCollapsedPlus_keepsSelectionAndShowsNoTail` | EDIT-24 |
-| 同上 | 吹き出しのドラッグ中の Esc は位置と選択を戻す | EDIT-24 |
 | 同上 | `sidebarBubble_escapeDuringMoveRestoresDxDyAndSelection` | EDIT-24 |
 | 同上 | `sidebarBubble_escapeDuringMoveWithFirstRunCardRestoresDxDy` | EDIT-24 |
 | 同上 | `sidebarBubble_escapeDuringRetargetRestoresTargetAndSelection` | EDIT-24 |
