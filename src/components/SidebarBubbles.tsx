@@ -61,6 +61,7 @@ import {
   useSpeechBubbleDragInteractionLock,
 } from "../hooks/useSpeechBubbleDragInteractionLock";
 import { useSpeechBubbleTextEdit } from "../hooks/useSpeechBubbleTextEdit";
+import { speechBubbleEditPressDecision } from "../model/speechBubbleEditPress";
 import {
   BUBBLE_MOVE_THRESHOLD_PX,
   hitTest,
@@ -1214,10 +1215,15 @@ export function SidebarBubbles({
                 );
               },
               onContextMenu: (event) => {
+                const decision = speechBubbleEditPressDecision({
+                  eventType: "contextmenu",
+                  target: event.target,
+                  editingBubbleId,
+                });
+                if (decision === "keep") return;
                 if (
-                  editing &&
-                  event.target instanceof Element &&
-                  event.target.closest(".sidebar-bubble-textarea") != null
+                  decision === "commit-and-prevent" ||
+                  decision === "commit-and-pass"
                 ) {
                   return;
                 }

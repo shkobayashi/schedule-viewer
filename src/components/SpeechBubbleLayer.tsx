@@ -42,6 +42,7 @@ import {
   useSpeechBubbleDragInteractionLock,
 } from "../hooks/useSpeechBubbleDragInteractionLock";
 import { useSpeechBubbleTextEdit } from "../hooks/useSpeechBubbleTextEdit";
+import { speechBubbleEditPressDecision } from "../model/speechBubbleEditPress";
 import {
   BUBBLE_MOVE_THRESHOLD_PX,
   hitTest,
@@ -731,6 +732,18 @@ export function SpeechBubbleLayer({
                       textEdit.startEdit(bubble);
                     },
                     onContextMenu: (event) => {
+                      const decision = speechBubbleEditPressDecision({
+                        eventType: "contextmenu",
+                        target: event.target,
+                        editingBubbleId: effectiveEditingId,
+                      });
+                      if (decision === "keep") return;
+                      if (
+                        decision === "commit-and-prevent" ||
+                        decision === "commit-and-pass"
+                      ) {
+                        return;
+                      }
                       event.preventDefault();
                       event.stopPropagation();
                       selectBubble(bubble.id);

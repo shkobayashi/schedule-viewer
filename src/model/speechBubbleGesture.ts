@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { speechBubbleEditPressDecision } from "./speechBubbleEditPress";
 import type { ScheduleId } from "./types";
 
 /** 吹き出し本体移動を始めるポインタの移動量（仕様 R1）。 */
@@ -439,29 +440,13 @@ export function speechBubbleEditPointerAction(input: {
   target: EventTarget | null;
   editingBubbleId: ScheduleId | null;
 }): SpeechBubbleEditPointerAction {
-  if (input.editingBubbleId == null) {
-    return "ignore";
-  }
-  if (input.target == null) {
-    return "commit";
-  }
-  const element = resolveTargetElement(input.target);
-  if (element == null) {
-    return "commit";
-  }
-  if (
-    element.closest(".sidebar-bubble-toggle") != null ||
-    element.closest(".sidebar-bubble-collapsed-marker") != null
-  ) {
-    return "ignore";
-  }
-  const textareaHost = element.closest(".sidebar-bubble-textarea");
-  if (textareaHost != null) {
-    const bubbleId = bubbleIdFromElement(textareaHost);
-    if (bubbleId === input.editingBubbleId) {
-      return "keep";
-    }
-  }
+  const decision = speechBubbleEditPressDecision({
+    eventType: "pointerdown",
+    target: input.target,
+    editingBubbleId: input.editingBubbleId,
+  });
+  if (decision === "keep") return "keep";
+  if (decision === "ignore") return "ignore";
   return "commit";
 }
 
