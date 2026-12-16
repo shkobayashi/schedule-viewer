@@ -1325,7 +1325,7 @@ async function runEditPressCase(place: EditPlace, suffix: CaseSuffix) {
         resetKonvaTestState();
         const bubble = await cfg.mount();
         const row = sidebarTaskRow(cfg.otherRowName);
-        let pointerTarget: EventTarget | null = null;
+        let pointerTarget: EventTarget | null;
         const onCap = (evt: PointerEvent) => {
           pointerTarget = evt.target;
         };
@@ -1351,7 +1351,7 @@ async function runEditPressCase(place: EditPlace, suffix: CaseSuffix) {
         localStorage.clear();
         resetKonvaTestState();
         const bubble = await cfg.mount();
-        let pointerTarget: EventTarget | null = null;
+        let pointerTarget: EventTarget | null;
         const onCap = (evt: PointerEvent) => {
           pointerTarget = evt.target;
         };
