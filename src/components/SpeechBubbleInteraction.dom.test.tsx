@@ -1050,7 +1050,7 @@ describe("SpeechBubbleInteraction", () => {
     await dismissFirstRunIfPresent();
     await expandSidebarUntilTask("設計");
     await ensureChartBarVisible();
-    let bubble = document.querySelector(`[data-bubble-id="${CHART_BAR_BUBBLE}"]`) as HTMLElement;
+    const bubble = document.querySelector(`[data-bubble-id="${CHART_BAR_BUBBLE}"]`) as HTMLElement;
     fireEvent.click(within(bubble).getByRole("button", { name: "吹き出しを畳む" }));
     await waitFor(() => {
       const expand = within(document.body).getByRole("button", { name: "吹き出しを展開" });
@@ -1083,7 +1083,7 @@ describe("SpeechBubbleInteraction", () => {
     await dismissFirstRunIfPresent();
     await expandSidebarUntilTask("設計");
     await ensureChartMilestoneVisible();
-    let bubble = document.querySelector(`[data-bubble-id="${CHART_MS_BUBBLE}"]`) as HTMLElement;
+    const bubble = document.querySelector(`[data-bubble-id="${CHART_MS_BUBBLE}"]`) as HTMLElement;
     fireEvent.click(within(bubble).getByRole("button", { name: "吹き出しを畳む" }));
     await waitFor(() => {
       const expand = within(document.body).getByRole("button", { name: "吹き出しを展開" });
@@ -1117,7 +1117,7 @@ describe("SpeechBubbleInteraction", () => {
     await expandSidebarUntilTask("設計");
     await expandSidebarUntilTask("実装");
     await ensureChartLinkVisible();
-    let bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_PRED_BUBBLE}"]`) as HTMLElement;
+    const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_PRED_BUBBLE}"]`) as HTMLElement;
     fireEvent.click(within(bubble).getByRole("button", { name: "吹き出しを畳む" }));
     await waitFor(() => {
       const expand = within(document.body).getByRole("button", { name: "吹き出しを展開" });
@@ -1151,7 +1151,7 @@ describe("SpeechBubbleInteraction", () => {
     await expandSidebarUntilTask("設計");
     await expandSidebarUntilTask("実装");
     await ensureChartLinkVisible();
-    let bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_CONN_BUBBLE}"]`) as HTMLElement;
+    const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_CONN_BUBBLE}"]`) as HTMLElement;
     fireEvent.click(within(bubble).getByRole("button", { name: "吹き出しを畳む" }));
     await waitFor(() => {
       const expand = within(document.body).getByRole("button", { name: "吹き出しを展開" });
