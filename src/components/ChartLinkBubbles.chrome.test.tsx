@@ -30,6 +30,7 @@ import {
   flushMicrotasks,
   mountApp,
   pressKey,
+  realPrimaryClick,
 } from "../test/appDomMount";
 import {
   clearTimelineTaskBarHoverPointCache,
@@ -531,7 +532,9 @@ describe("ChartLinkBubbles chrome", () => {
       if (!(el instanceof HTMLElement)) throw new Error("bubble missing");
       return el;
     });
-    fireEvent.click(bubble);
+    const bubbleBody = bubble.querySelector(".sidebar-bubble-body");
+    if (!(bubbleBody instanceof HTMLElement)) throw new Error("bubble body missing");
+    realPrimaryClick(bubbleBody);
     expect(bubble.classList.contains("selected")).toBe(true);
     fireEvent.click(
       bubble.querySelector('button[aria-label="吹き出しを畳む"]') as HTMLElement,
@@ -709,7 +712,12 @@ describe("ChartLinkBubbles chrome", () => {
     const bubbleBeforeFilter = document.querySelector(
       `[data-bubble-id="${CONN_BUBBLE}"]`,
     ) as HTMLElement;
-    fireEvent.click(bubbleBeforeFilter);
+    const bubbleBodyBeforeFilter =
+      bubbleBeforeFilter.querySelector(".sidebar-bubble-body");
+    if (!(bubbleBodyBeforeFilter instanceof HTMLElement)) {
+      throw new Error("bubble body missing");
+    }
+    realPrimaryClick(bubbleBodyBeforeFilter);
     await waitFor(() => {
       expect(
         document.querySelectorAll(".sidebar-bubble-retarget-handle"),
@@ -750,9 +758,15 @@ describe("ChartLinkBubbles chrome", () => {
     });
     await ensureAppChartLinkBubblesVisible();
     expect(appChartLinkBubbleElements()).toHaveLength(1);
-    fireEvent.click(
-      document.querySelector(`[data-bubble-id="${CONN_BUBBLE}"]`) as HTMLElement,
-    );
+    const bubbleCollapsedRow = document.querySelector(
+      `[data-bubble-id="${CONN_BUBBLE}"]`,
+    ) as HTMLElement;
+    const bubbleBodyCollapsedRow =
+      bubbleCollapsedRow.querySelector(".sidebar-bubble-body");
+    if (!(bubbleBodyCollapsedRow instanceof HTMLElement)) {
+      throw new Error("bubble body missing");
+    }
+    realPrimaryClick(bubbleBodyCollapsedRow);
     await waitFor(() => {
       expect(
         document.querySelectorAll(".sidebar-bubble-retarget-handle"),
@@ -867,9 +881,15 @@ describe("ChartLinkBubbles chrome", () => {
     await ensureAppChartLinkBubblesVisible();
     expect(appChartLinkBubbleElements()).toHaveLength(2);
     expect(document.body.textContent).toContain("子繋がり");
-    fireEvent.click(
-      document.querySelector(`[data-bubble-id="${CONN_BUBBLE}"]`) as HTMLElement,
-    );
+    const bubbleParentCollapsed = document.querySelector(
+      `[data-bubble-id="${CONN_BUBBLE}"]`,
+    ) as HTMLElement;
+    const bubbleBodyParentCollapsed =
+      bubbleParentCollapsed.querySelector(".sidebar-bubble-body");
+    if (!(bubbleBodyParentCollapsed instanceof HTMLElement)) {
+      throw new Error("bubble body missing");
+    }
+    realPrimaryClick(bubbleBodyParentCollapsed);
     await waitFor(() => {
       expect(
         document.querySelectorAll(".sidebar-bubble-retarget-handle"),
@@ -912,9 +932,15 @@ describe("ChartLinkBubbles chrome", () => {
     await expandSidebarUntilTask("設計");
     await ensureAppChartLinkBubblesVisible();
     expect(appChartLinkBubbleElements()).toHaveLength(1);
-    fireEvent.click(
-      document.querySelector(`[data-bubble-id="${CONN_BUBBLE}"]`) as HTMLElement,
-    );
+    const bubbleBubblesHidden = document.querySelector(
+      `[data-bubble-id="${CONN_BUBBLE}"]`,
+    ) as HTMLElement;
+    const bubbleBodyBubblesHidden =
+      bubbleBubblesHidden.querySelector(".sidebar-bubble-body");
+    if (!(bubbleBodyBubblesHidden instanceof HTMLElement)) {
+      throw new Error("bubble body missing");
+    }
+    realPrimaryClick(bubbleBodyBubblesHidden);
     await waitFor(() => {
       expect(
         document.querySelectorAll(".sidebar-bubble-retarget-handle"),
@@ -968,7 +994,9 @@ describe("ChartLinkBubbles chrome", () => {
     expect(
       bubble.querySelector(".sidebar-bubble-body")?.textContent,
     ).toBe("繋がり吹き出し");
-    fireEvent.click(bubble);
+    const bubbleBodyHandle = bubble.querySelector(".sidebar-bubble-body");
+    if (!(bubbleBodyHandle instanceof HTMLElement)) throw new Error("bubble body missing");
+    realPrimaryClick(bubbleBodyHandle);
     await waitFor(() => {
       expect(
         document.querySelectorAll(".sidebar-bubble-retarget-handle"),
@@ -1008,7 +1036,11 @@ describe("ChartLinkBubbles chrome", () => {
     const bubble = document.querySelector(
       `[data-bubble-id="${CONN_BUBBLE}"]`,
     ) as HTMLElement;
-    fireEvent.click(bubble);
+    const bubbleBodyCandidates = bubble.querySelector(".sidebar-bubble-body");
+    if (!(bubbleBodyCandidates instanceof HTMLElement)) {
+      throw new Error("bubble body missing");
+    }
+    realPrimaryClick(bubbleBodyCandidates);
     const handle = await waitFor(() => {
       const el = document.querySelector(
         ".sidebar-bubble-retarget-handle",
@@ -1067,7 +1099,11 @@ describe("ChartLinkBubbles chrome", () => {
     const bubble = document.querySelector(
       `[data-bubble-id="${CONN_BUBBLE}"]`,
     ) as HTMLElement;
-    fireEvent.click(bubble);
+    const bubbleBodyPreview = bubble.querySelector(".sidebar-bubble-body");
+    if (!(bubbleBodyPreview instanceof HTMLElement)) {
+      throw new Error("bubble body missing");
+    }
+    realPrimaryClick(bubbleBodyPreview);
     const hit = await waitFor(() => {
       const el = document.querySelector(
         ".chart-link-bubbles-overlay .sidebar-bubble-tail-hit",
@@ -1226,7 +1262,11 @@ describe("ChartLinkBubbles chrome", () => {
     const bubble = document.querySelector(
       `[data-bubble-id="${CONN_BUBBLE}"]`,
     ) as HTMLElement;
-    fireEvent.click(bubble);
+    const bubbleBodyMcpPng = bubble.querySelector(".sidebar-bubble-body");
+    if (!(bubbleBodyMcpPng instanceof HTMLElement)) {
+      throw new Error("bubble body missing");
+    }
+    realPrimaryClick(bubbleBodyMcpPng);
     const hit = await waitFor(() => {
       const el = document.querySelector(
         ".chart-link-bubbles-overlay .sidebar-bubble-tail-hit",
@@ -1286,7 +1326,11 @@ describe("ChartLinkBubbles chrome", () => {
     ) as HTMLElement;
     expect(Number.parseFloat(bubble.style.left)).toBe(211);
     expect(Number.parseFloat(bubble.style.top)).toBe(143);
-    fireEvent.click(bubble);
+    const bubbleBodyScale2 = bubble.querySelector(".sidebar-bubble-body");
+    if (!(bubbleBodyScale2 instanceof HTMLElement)) {
+      throw new Error("bubble body missing");
+    }
+    realPrimaryClick(bubbleBodyScale2);
     const handle = await waitFor(() => {
       const el = document.querySelector(
         ".sidebar-bubble-retarget-handle",
@@ -1401,7 +1445,11 @@ describe("ChartLinkBubbles chrome", () => {
     const bubble = document.querySelector(
       `[data-bubble-id="${PRED_BUBBLE}"]`,
     ) as HTMLElement;
-    fireEvent.click(bubble);
+    const bubbleBodyPredRow = bubble.querySelector(".sidebar-bubble-body");
+    if (!(bubbleBodyPredRow instanceof HTMLElement)) {
+      throw new Error("bubble body missing");
+    }
+    realPrimaryClick(bubbleBodyPredRow);
     const handle = await waitFor(() => {
       const el = document.querySelector(
         ".chart-link-bubbles-overlay .sidebar-bubble-retarget-handle",
@@ -1469,7 +1517,11 @@ describe("ChartLinkBubbles chrome", () => {
     const bubble = document.querySelector(
       `[data-bubble-id="${CONN_BUBBLE}"]`,
     ) as HTMLElement;
-    fireEvent.click(bubble);
+    const bubbleBodyConnRow = bubble.querySelector(".sidebar-bubble-body");
+    if (!(bubbleBodyConnRow instanceof HTMLElement)) {
+      throw new Error("bubble body missing");
+    }
+    realPrimaryClick(bubbleBodyConnRow);
     const handle = await waitFor(() => {
       const el = document.querySelector(
         ".chart-link-bubbles-overlay .sidebar-bubble-retarget-handle",
