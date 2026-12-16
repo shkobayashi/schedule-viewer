@@ -8,6 +8,10 @@ import {
   type MutableRefObject,
 } from "react";
 import { isSpeechBubbleDragInteractionLocked } from "./useSpeechBubbleDragInteractionLock";
+import {
+  singleBubbleActionAllowed,
+  soleSelectedBubbleId,
+} from "../model/speechBubbleSelection";
 import { speechBubbleEditPressDecision } from "../model/speechBubbleEditPress";
 import type { ScheduleId, SpeechBubble } from "../model/types";
 
@@ -26,6 +30,8 @@ export type UseSpeechBubbleTextEditOptions = {
   onEditingBubbleIdChange?: (bubbleId: ScheduleId | null) => void;
   onTextEditingChange?: (editing: boolean) => void;
   enableEnterShortcut?: boolean;
+  selectedBubbleIds?: readonly ScheduleId[];
+  selectedTaskIds?: readonly ScheduleId[];
 };
 
 export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions) {
@@ -44,6 +50,8 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
     onEditingBubbleIdChange,
     onTextEditingChange,
     enableEnterShortcut = false,
+    selectedBubbleIds: selectedBubbleIdsProp,
+    selectedTaskIds = [],
   } = options;
 
   const [editingBubbleId, setEditingBubbleId] = useState<ScheduleId | null>(null);
@@ -157,6 +165,15 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
       if (isSpeechBubbleDragInteractionLocked()) return;
       const bubbleId = hoveredBubbleId ?? selectedBubbleId;
       if (bubbleId == null) return;
+      const selectedBubbleIds =
+        selectedBubbleIdsProp ??
+        (selectedBubbleId != null ? [selectedBubbleId] : []);
+      const soleSelected = soleSelectedBubbleId(selectedBubbleIds);
+      const idsForAction =
+        soleSelected != null && bubbleId === soleSelected
+          ? selectedBubbleIds
+          : [bubbleId];
+      if (!singleBubbleActionAllowed(idsForAction, selectedTaskIds)) return;
       const bubble = findBubbleForEdit(bubbleId);
       if (bubble == null) return;
       event.preventDefault();
@@ -172,6 +189,8 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
     findBubbleForEdit,
     hoveredBubbleId,
     selectedBubbleId,
+    selectedBubbleIdsProp,
+    selectedTaskIds,
     startEdit,
   ]);
 

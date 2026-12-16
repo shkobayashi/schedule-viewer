@@ -41,6 +41,7 @@ export function TimelineTaskBar({
   exceeded,
   selected,
   selectedTaskIds,
+  selectedBubbleIds = [],
   linkMode,
   linkTarget,
   onLinkBarPointerDown,
@@ -74,6 +75,7 @@ export function TimelineTaskBar({
   exceeded: Milestone[];
   selected: boolean;
   selectedTaskIds: ReadonlySet<ScheduleId>;
+  selectedBubbleIds?: readonly ScheduleId[];
   linkMode: boolean;
   linkTarget: boolean;
   onLinkBarPointerDown: (
@@ -224,6 +226,7 @@ export function TimelineTaskBar({
     ) => {
       const node = groupRef.current;
       if (!node || moveDragRef.current) return;
+      if (selectedBubbleIds.length > 0) return;
       moveTargetIdsRef.current =
         selectedTaskIds.has(task.id) && selectedTaskIds.size > 1
           ? [...selectedTaskIds]
@@ -286,6 +289,7 @@ export function TimelineTaskBar({
       finishPointerMove,
       onDragGeometry,
       registerDragCancel,
+      selectedBubbleIds,
       selectedTaskIds,
       task.id,
       w,

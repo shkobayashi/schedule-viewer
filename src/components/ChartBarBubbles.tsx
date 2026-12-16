@@ -37,6 +37,11 @@ type ChartBarBubblesProps = {
   uiScale: number;
   liveAnchors: ReadonlyMap<ScheduleId, TimelineLiveAnchor>;
   selectedBubbleId: ScheduleId | null;
+  selectedBubbleIds?: readonly ScheduleId[];
+  selectedTaskIds?: readonly ScheduleId[];
+  setSelectedBubbleIds?: (bubbleIds: ScheduleId[]) => void;
+  clearTaskSelection?: () => void;
+  commandKey?: boolean;
   onSelectedBubbleIdChange: (bubbleId: ScheduleId | null) => void;
   onBubbleContextMenu: (bubbleId: ScheduleId, x: number, y: number) => void;
   onToggleSpeechBubbleCollapsed?: (bubbleId: ScheduleId) => void;
@@ -86,6 +91,11 @@ export function ChartBarBubbles({
   uiScale,
   liveAnchors,
   selectedBubbleId,
+  selectedBubbleIds,
+  selectedTaskIds,
+  setSelectedBubbleIds,
+  clearTaskSelection,
+  commandKey,
   onSelectedBubbleIdChange,
   onBubbleContextMenu,
   onToggleSpeechBubbleCollapsed,
@@ -162,6 +172,11 @@ export function ChartBarBubbles({
       bubbles={bubbles}
       uiScale={uiScale}
       selectedBubbleId={selectedBubbleId}
+      selectedBubbleIds={selectedBubbleIds}
+      selectedTaskIds={selectedTaskIds}
+      setSelectedBubbleIds={setSelectedBubbleIds}
+      clearTaskSelection={clearTaskSelection}
+      commandKey={commandKey}
       onSelectedBubbleIdChange={onSelectedBubbleIdChange}
       onBubbleContextMenu={onBubbleContextMenu}
       onToggleSpeechBubbleCollapsed={onToggleSpeechBubbleCollapsed}

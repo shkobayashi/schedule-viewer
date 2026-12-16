@@ -31,6 +31,11 @@ type ChartLinkBubblesProps = {
   viewportHeight: number;
   uiScale: number;
   selectedBubbleId: ScheduleId | null;
+  selectedBubbleIds?: readonly ScheduleId[];
+  selectedTaskIds?: readonly ScheduleId[];
+  setSelectedBubbleIds?: (bubbleIds: ScheduleId[]) => void;
+  clearTaskSelection?: () => void;
+  commandKey?: boolean;
   onSelectedBubbleIdChange: (bubbleId: ScheduleId | null) => void;
   onBubbleContextMenu: (bubbleId: ScheduleId, x: number, y: number) => void;
   onToggleSpeechBubbleCollapsed?: (bubbleId: ScheduleId) => void;
@@ -75,6 +80,11 @@ export function ChartLinkBubbles({
   viewportHeight,
   uiScale,
   selectedBubbleId,
+  selectedBubbleIds,
+  selectedTaskIds,
+  setSelectedBubbleIds,
+  clearTaskSelection,
+  commandKey,
   onSelectedBubbleIdChange,
   onBubbleContextMenu,
   onToggleSpeechBubbleCollapsed,
@@ -139,6 +149,11 @@ export function ChartLinkBubbles({
       bubbles={bubbles}
       uiScale={uiScale}
       selectedBubbleId={selectedBubbleId}
+      selectedBubbleIds={selectedBubbleIds}
+      selectedTaskIds={selectedTaskIds}
+      setSelectedBubbleIds={setSelectedBubbleIds}
+      clearTaskSelection={clearTaskSelection}
+      commandKey={commandKey}
       onSelectedBubbleIdChange={onSelectedBubbleIdChange}
       onBubbleContextMenu={onBubbleContextMenu}
       onToggleSpeechBubbleCollapsed={onToggleSpeechBubbleCollapsed}

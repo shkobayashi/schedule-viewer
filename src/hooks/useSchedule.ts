@@ -2835,6 +2835,7 @@ export function useSchedule(
     connections,
     bubbles,
     selectedBubbleIds,
+    setSelectedBubbleIds,
     setSelectedBubbleId,
     skipBubbleAutoSelectIdsRef,
     createSpeechBubbleForRow,

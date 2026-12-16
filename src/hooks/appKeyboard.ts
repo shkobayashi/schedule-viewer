@@ -31,6 +31,10 @@ import {
   type ViewTierShortcut,
 } from "../model/shortcuts";
 import type { ChartLinkKind } from "../model/chartLinkMode";
+import {
+  singleBubbleActionAllowed,
+  soleSelectedBubbleId,
+} from "../model/speechBubbleSelection";
 import type { ScheduleId } from "../model/types";
 
 export type AppKeyTarget = {
@@ -134,6 +138,8 @@ export function decideAppKey(input: {
   diffStripListFocused: boolean;
   filterPanelOpen: boolean;
   selectedBubbleId: ScheduleId | null;
+  selectedBubbleIds?: readonly ScheduleId[];
+  selectedTaskIds?: readonly ScheduleId[];
   hoveredBubbleId?: ScheduleId | null;
   speechBubbleTextEditing: boolean;
   speechBubbleDragInteractionLocked?: boolean;
@@ -141,6 +147,15 @@ export function decideAppKey(input: {
   isSpeechBubbleCollapsed?: (bubbleId: ScheduleId) => boolean;
 }): AppKeyDecision {
   const hoveredBubbleId = input.hoveredBubbleId ?? null;
+  const selectedBubbleIds =
+    input.selectedBubbleIds ??
+    (input.selectedBubbleId != null ? [input.selectedBubbleId] : []);
+  const selectedTaskIds = input.selectedTaskIds ?? [];
+  const soleSelectedBubble = soleSelectedBubbleId(selectedBubbleIds);
+  const bubbleSingleActionAllowed = singleBubbleActionAllowed(
+    selectedBubbleIds,
+    selectedTaskIds,
+  );
   const { event } = input;
   const targetFields = input.target ?? {
     tagName: "",
@@ -330,7 +345,7 @@ export function decideAppKey(input: {
     dialogOpen: input.dialogOpen,
     blocksEditKeys,
     selectedTaskCount: input.selectedTaskCount,
-    selectedBubbleCount: input.selectedBubbleId != null ? 1 : 0,
+    selectedBubbleCount: selectedBubbleIds.length,
     commandPaletteOpen: input.commandPaletteOpen,
   };
   const speechBubbleNavCtx = {
@@ -360,9 +375,10 @@ export function decideAppKey(input: {
   if (
     matchSpeechBubbleCollapseShortcut(event, {
       ...speechBubbleNavCtx,
-      selectedBubbleId: input.selectedBubbleId,
+      selectedBubbleId: soleSelectedBubble,
     }) &&
-    (input.selectedBubbleId != null || hoveredBubbleId != null)
+    bubbleSingleActionAllowed &&
+    soleSelectedBubble != null
   ) {
     return {
       preventDefault: true,
@@ -381,10 +397,11 @@ export function decideAppKey(input: {
     event.key === "F2" &&
     !input.dialogOpen &&
     !blocksEditKeys &&
-    input.selectedBubbleId != null &&
+    bubbleSingleActionAllowed &&
+    soleSelectedBubble != null &&
     !input.speechBubbleTextEditing
   ) {
-    const bubbleId = input.selectedBubbleId;
+    const bubbleId = soleSelectedBubble;
   const collapsed = input.isSpeechBubbleCollapsed?.(bubbleId) ?? false;
     return {
       preventDefault: true,
@@ -583,11 +600,18 @@ export function decideAppKey(input: {
         return { preventDefault, closeMenu: true, action: { type: "none" } };
       }
       const bubbleEditId = speechBubbleEditTarget({
-        selectedBubbleId: input.selectedBubbleId,
+        selectedBubbleId: soleSelectedBubble,
         hoveredBubbleId,
         speechBubbleTextEditing: input.speechBubbleTextEditing,
       });
       if (bubbleEditId != null) {
+        const editActionIds =
+          soleSelectedBubble != null && bubbleEditId === soleSelectedBubble
+            ? selectedBubbleIds
+            : [bubbleEditId];
+        if (!singleBubbleActionAllowed(editActionIds, selectedTaskIds)) {
+          return { preventDefault, closeMenu: true, action: { type: "none" } };
+        }
         const collapsed =
           input.isSpeechBubbleCollapsed?.(bubbleEditId) ?? false;
         return {

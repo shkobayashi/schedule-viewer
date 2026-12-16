@@ -3193,6 +3193,9 @@ function App() {
     ) => {
       clearDiffNavigationMark();
       captureBarVisibleSpanForPreserve(taskId);
+      if (!mod.shiftKey && !mod.ctrlKey && !mod.metaKey) {
+        schedule.setSelectedBubbleId(null);
+      }
       schedule.selectTaskWithClick(
         taskId,
         mod,
@@ -4805,6 +4808,7 @@ function App() {
       }
     },
     selectedBubbleId: speechBubblePaletteFields.selectedBubbleId,
+    selectedBubbleIds: schedule.selectedBubbleIds,
     hoveredBubbleIdRef,
     speechBubbleTextEditing: speechBubblePaletteFields.speechBubbleTextEditing,
     visibleSpeechBubbleCount:
@@ -5800,6 +5804,11 @@ input[type="week"],
             speechBubbleAutoEditId={schedule.speechBubbleAutoEditId}
             onSpeechBubbleAutoEditConsumed={schedule.clearSpeechBubbleAutoEdit}
             selectedBubbleId={soleSelectedBubbleId(schedule.selectedBubbleIds)}
+            selectedBubbleIds={schedule.selectedBubbleIds}
+            selectedTaskIdsForBubbles={schedule.selectedTaskIds}
+            setSelectedBubbleIds={schedule.setSelectedBubbleIds}
+            clearTaskSelection={schedule.clearSelection}
+            commandKey={commandKey}
             onSelectedBubbleIdChange={schedule.setSelectedBubbleId}
             speechBubbleRequestEditId={schedule.speechBubbleRequestEditId}
             onSpeechBubbleRequestEditConsumed={
