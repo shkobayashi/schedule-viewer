@@ -217,6 +217,8 @@ function collectContextMenuOutputs(): {
     { lineageActive: true },
     { lineageActive: false },
     { levelName: "段", childName: "子" },
+    { collapsedOnScreen: true },
+    { collapsedOnScreen: false },
   ];
   for (const id of ids) {
     for (const ctx of contexts) {

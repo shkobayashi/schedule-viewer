@@ -76,6 +76,7 @@ function handlers(): ContextMenuItemHandlers {
     createSpeechBubbleForRow: vi.fn(),
     createSpeechBubbleForTaskContextMenu: vi.fn(),
     deleteSpeechBubble: vi.fn(),
+    toggleSpeechBubbleCollapsed: vi.fn(),
     commitSpeechBubbleStyle: vi.fn(),
   };
 }
@@ -100,6 +101,7 @@ function itemsFor(
     canDeleteOutlineBranch: () => false,
     bubbles: undefined,
     speechBubbleTextEditing: false,
+    speechBubbleCollapsed: false,
     colorScheme: "light",
     handlers: calls,
     ...overrides,

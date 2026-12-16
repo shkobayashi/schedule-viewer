@@ -5240,6 +5240,7 @@ function App() {
       createSpeechBubbleForRow: schedule.createSpeechBubbleForRow,
       createSpeechBubbleForTaskContextMenu,
       deleteSpeechBubble: schedule.deleteSpeechBubble,
+      toggleSpeechBubbleCollapsed: schedule.toggleSpeechBubbleCollapsed,
       commitSpeechBubbleStyle: schedule.commitSpeechBubbleStyle,
     }),
     [
@@ -5268,12 +5269,16 @@ function App() {
       schedule.createSpeechBubbleForRow,
       createSpeechBubbleForTaskContextMenu,
       schedule.deleteSpeechBubble,
+      schedule.toggleSpeechBubbleCollapsed,
       schedule.commitSpeechBubbleStyle,
     ],
   );
 
   const contextMenuItems = useMemo(() => {
     if (contextMenu == null) return [];
+    const speechBubbleCollapsed =
+      contextMenu.kind === "speechBubble" &&
+      schedule.displayedCollapsedBubbleIdSet.has(contextMenu.bubbleId);
     return buildContextMenuItems({
       target: contextMenuTarget(contextMenu),
       taskContextMenu:
@@ -5297,6 +5302,7 @@ function App() {
       canDeleteOutlineBranch,
       bubbles: schedule.bubbles,
       speechBubbleTextEditing: schedule.speechBubbleEditingId != null,
+      speechBubbleCollapsed,
       colorScheme: resolvedColorScheme,
       handlers: contextMenuItemHandlers,
     });
@@ -5310,6 +5316,7 @@ function App() {
     resolvedColorScheme,
     schedule.bubbles,
     schedule.speechBubbleEditingId,
+    schedule.displayedCollapsedBubbleIdSet,
     lineageTask?.id,
     milestones,
     outline,
