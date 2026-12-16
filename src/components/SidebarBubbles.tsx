@@ -1174,11 +1174,13 @@ export function SidebarBubbles({
             roundBoxOrigin={false}
             collapsedHasSidebarBubbleClass={true}
             emitAttachDataset={false}
+            linkMode={linkMode}
             shellTypography={shellStyle}
             hasCustomFill={chrome.backgroundColor != null}
             shellColor={chrome.color ?? undefined}
             onToggleCollapsed={collapseBubbleFromToggle}
             onSelect={selectBubble}
+            onStartEdit={() => startEdit(bubble)}
             onBubbleContextMenu={onBubbleContextMenu}
             showCollapseToggle={!editing}
             expandedBorderTopWidthPx={borderPx.box}
@@ -1215,16 +1217,6 @@ export function SidebarBubbles({
                 if (decision.kind === "capture") {
                   captureRegionFromTarget(event, bubble.id, decision.region);
                 }
-              },
-              onClick: (event) => {
-                event.stopPropagation();
-                if (!linkMode) {
-                  selectBubble(bubble.id);
-                }
-              },
-              onDoubleClick: (event) => {
-                event.stopPropagation();
-                startEdit(bubble);
               },
               onPointerEnter: () => setHoveredBubbleIdUnlessLocked(bubble.id),
               onPointerLeave: () => {

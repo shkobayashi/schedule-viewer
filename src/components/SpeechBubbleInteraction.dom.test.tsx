@@ -33,6 +33,7 @@ import {
   flushMicrotasks,
   installMatchMedia,
   mountApp,
+  openCommandPalette,
 } from "../test/appDomMount";
 import { seedRegressionCatalogs } from "../test/scheduleFileFlowTestEnv";
 import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
@@ -187,6 +188,24 @@ function rightEdgeHost(bubble: HTMLElement): HTMLElement {
   const edge = bubble.querySelector('.sidebar-bubble-edge-hit[data-bubble-edge="right"]');
   if (!(edge instanceof HTMLElement)) throw new Error("right edge missing");
   return edge;
+}
+
+function bodyHost(bubble: HTMLElement): HTMLElement {
+  const body = bubble.querySelector(".sidebar-bubble-body");
+  if (!(body instanceof HTMLElement)) throw new Error("body missing");
+  return body;
+}
+
+async function enterLinkMode() {
+  fireEvent.click(screen.getByText("設計"));
+  await openCommandPalette();
+  fireEvent.change(screen.getByPlaceholderText("コマンドを検索"), {
+    target: { value: "線を引く" },
+  });
+  fireEvent.click(screen.getByRole("option", { name: /^線を引く/ }));
+  await waitFor(() =>
+    expect(screen.getByText(/次にクリックしたタスク/)).toBeInTheDocument(),
+  );
 }
 
 describe("SpeechBubbleInteraction", () => {
@@ -479,5 +498,193 @@ describe("SpeechBubbleInteraction", () => {
     await expectSelectedBubbleIds([]);
     expect(bubble.style.left).toBe("199px");
     expect(bubble.style.width).toBe("140px");
+  }, 15000);
+
+  it("interaction_sidebar_clickSelects", async () => {
+    await mountApp({ path: "/tmp/sbi/sidebar-click.json", contents: smokeScheduleJsonWithExistingBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
+    fireEvent.click(bodyHost(bubble));
+    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+  }, 15000);
+
+  it("interaction_sidebar_dblclickStartsEdit", async () => {
+    await mountApp({ path: "/tmp/sbi/sidebar-dbl.json", contents: smokeScheduleJsonWithExistingBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
+    fireEvent.doubleClick(bodyHost(bubble));
+    await waitFor(() => {
+      expect(within(bubble).queryByRole("textbox")).not.toBeNull();
+    });
+  }, 15000);
+
+  it("interaction_sidebar_linkModeClickDoesNothing", async () => {
+    await mountApp({ path: "/tmp/sbi/sidebar-link-click.json", contents: smokeScheduleJsonWithExistingBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
+    await enterLinkMode();
+    fireEvent.click(bodyHost(bubble));
+    await expectSelectedBubbleIds([]);
+    expect(bubble.querySelector(".sidebar-bubble-textarea")).toBeNull();
+  }, 15000);
+
+  it("interaction_bar_clickSelects", async () => {
+    await mountApp({ path: "/tmp/sbi/bar-click.json", contents: scheduleJsonFilteredBarBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureChartBarVisible();
+    const bubble = document.querySelector(`[data-bubble-id="${CHART_BAR_BUBBLE}"]`) as HTMLElement;
+    fireEvent.click(bodyHost(bubble));
+    await expectSelectedBubbleIds([CHART_BAR_BUBBLE]);
+  }, 15000);
+
+  it("interaction_bar_dblclickStartsEdit", async () => {
+    await mountApp({ path: "/tmp/sbi/bar-dbl.json", contents: scheduleJsonFilteredBarBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureChartBarVisible();
+    const bubble = document.querySelector(`[data-bubble-id="${CHART_BAR_BUBBLE}"]`) as HTMLElement;
+    fireEvent.doubleClick(bodyHost(bubble));
+    await waitFor(() => {
+      expect(within(bubble).queryByRole("textbox")).not.toBeNull();
+    });
+  }, 15000);
+
+  it("interaction_bar_linkModeClickDoesNothing", async () => {
+    await mountApp({ path: "/tmp/sbi/bar-link-click.json", contents: scheduleJsonFilteredBarBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureChartBarVisible();
+    const bubble = document.querySelector(`[data-bubble-id="${CHART_BAR_BUBBLE}"]`) as HTMLElement;
+    await enterLinkMode();
+    fireEvent.click(bodyHost(bubble));
+    await expectSelectedBubbleIds([]);
+    expect(bubble.querySelector(".sidebar-bubble-textarea")).toBeNull();
+  }, 15000);
+
+  it("interaction_milestone_clickSelects", async () => {
+    await mountApp({ path: "/tmp/sbi/ms-click.json", contents: scheduleJsonMilestoneBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureChartMilestoneVisible();
+    const bubble = document.querySelector(`[data-bubble-id="${CHART_MS_BUBBLE}"]`) as HTMLElement;
+    fireEvent.click(bodyHost(bubble));
+    await expectSelectedBubbleIds([CHART_MS_BUBBLE]);
+  }, 15000);
+
+  it("interaction_milestone_dblclickStartsEdit", async () => {
+    await mountApp({ path: "/tmp/sbi/ms-dbl.json", contents: scheduleJsonMilestoneBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureChartMilestoneVisible();
+    const bubble = document.querySelector(`[data-bubble-id="${CHART_MS_BUBBLE}"]`) as HTMLElement;
+    fireEvent.doubleClick(bodyHost(bubble));
+    await waitFor(() => {
+      expect(within(bubble).queryByRole("textbox")).not.toBeNull();
+    });
+  }, 15000);
+
+  it("interaction_milestone_linkModeClickDoesNothing", async () => {
+    await mountApp({ path: "/tmp/sbi/ms-link-click.json", contents: scheduleJsonMilestoneBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureChartMilestoneVisible();
+    const bubble = document.querySelector(`[data-bubble-id="${CHART_MS_BUBBLE}"]`) as HTMLElement;
+    await enterLinkMode();
+    fireEvent.click(bodyHost(bubble));
+    await expectSelectedBubbleIds([]);
+    expect(bubble.querySelector(".sidebar-bubble-textarea")).toBeNull();
+  }, 15000);
+
+  it("interaction_predecessor_clickSelects", async () => {
+    await mountApp({ path: "/tmp/sbi/pred-click.json", contents: scheduleJsonFilteredPredecessorBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await expandSidebarUntilTask("実装");
+    await ensureChartLinkVisible();
+    const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_PRED_BUBBLE}"]`) as HTMLElement;
+    fireEvent.click(bodyHost(bubble));
+    await expectSelectedBubbleIds([CHART_LINK_PRED_BUBBLE]);
+  }, 15000);
+
+  it("interaction_predecessor_dblclickStartsEdit", async () => {
+    await mountApp({ path: "/tmp/sbi/pred-dbl.json", contents: scheduleJsonFilteredPredecessorBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await expandSidebarUntilTask("実装");
+    await ensureChartLinkVisible();
+    const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_PRED_BUBBLE}"]`) as HTMLElement;
+    fireEvent.doubleClick(bodyHost(bubble));
+    await waitFor(() => {
+      expect(within(bubble).queryByRole("textbox")).not.toBeNull();
+    });
+  }, 15000);
+
+  it("interaction_predecessor_linkModeClickDoesNothing", async () => {
+    await mountApp({ path: "/tmp/sbi/pred-link-click.json", contents: scheduleJsonFilteredPredecessorBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await expandSidebarUntilTask("実装");
+    await ensureChartLinkVisible();
+    const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_PRED_BUBBLE}"]`) as HTMLElement;
+    await enterLinkMode();
+    fireEvent.click(bodyHost(bubble));
+    await expectSelectedBubbleIds([]);
+    expect(bubble.querySelector(".sidebar-bubble-textarea")).toBeNull();
+  }, 15000);
+
+  it("interaction_connection_clickSelects", async () => {
+    await mountApp({ path: "/tmp/sbi/conn-click.json", contents: scheduleJsonFilteredConnectionBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await expandSidebarUntilTask("実装");
+    await ensureChartLinkVisible();
+    const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_CONN_BUBBLE}"]`) as HTMLElement;
+    fireEvent.click(bodyHost(bubble));
+    await expectSelectedBubbleIds([CHART_LINK_CONN_BUBBLE]);
+  }, 15000);
+
+  it("interaction_connection_dblclickStartsEdit", async () => {
+    await mountApp({ path: "/tmp/sbi/conn-dbl.json", contents: scheduleJsonFilteredConnectionBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await expandSidebarUntilTask("実装");
+    await ensureChartLinkVisible();
+    const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_CONN_BUBBLE}"]`) as HTMLElement;
+    fireEvent.doubleClick(bodyHost(bubble));
+    await waitFor(() => {
+      expect(within(bubble).queryByRole("textbox")).not.toBeNull();
+    });
+  }, 15000);
+
+  it("interaction_connection_linkModeClickDoesNothing", async () => {
+    await mountApp({ path: "/tmp/sbi/conn-link-click.json", contents: scheduleJsonFilteredConnectionBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await expandSidebarUntilTask("実装");
+    await ensureChartLinkVisible();
+    const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_CONN_BUBBLE}"]`) as HTMLElement;
+    await enterLinkMode();
+    fireEvent.click(bodyHost(bubble));
+    await expectSelectedBubbleIds([]);
+    expect(bubble.querySelector(".sidebar-bubble-textarea")).toBeNull();
   }, 15000);
 });

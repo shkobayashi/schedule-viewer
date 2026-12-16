@@ -710,6 +710,9 @@ export function SpeechBubbleLayer({
             shellColor={chrome.color ?? undefined}
             onToggleCollapsed={(id) => onToggleSpeechBubbleCollapsed?.(id)}
             onSelect={selectBubble}
+            onStartEdit={
+              host.allowTextEdit ? () => textEdit.startEdit(bubble) : undefined
+            }
             onBubbleContextMenu={onBubbleContextMenu}
             showCollapseToggle={host.allowTextEdit ? !editing : true}
             expandedShellProps={
@@ -733,16 +736,6 @@ export function SpeechBubbleLayer({
                       if (decision.kind === "capture") {
                         captureRegionFromTarget(event, bubble.id, decision.region);
                       }
-                    },
-                    onClick: (event) => {
-                      event.stopPropagation();
-                      if (!linkMode) {
-                        selectBubble(bubble.id);
-                      }
-                    },
-                    onDoubleClick: (event) => {
-                      event.stopPropagation();
-                      textEdit.startEdit(bubble);
                     },
                     onContextMenu: (event) => {
                       const decision = speechBubbleEditPressDecision({

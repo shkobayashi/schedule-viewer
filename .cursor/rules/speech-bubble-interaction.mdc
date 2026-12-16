@@ -74,6 +74,8 @@ Shift、Ctrl、⌘ を押しながらのクリックで、吹き出し同士、�
 
 線を引くモードで pointerdown を止めるのは、辺と角のハンドラ（`listener` が `edge`）から呼んだときだけである。本文の移動と、箱自身の選択の記録は、線を引くモードでも始める。
 
+クリックとダブルクリックは、`src/model/speechBubbleClick.ts` の `speechBubbleClickDecision` だけが決める。戻り値は `none`、`select`、`start-edit` のどれか一つである。`linkMode` のクリックは `none` である。ダブルクリックは、縁でも `start-edit` である。この整理では、戻り値を部位では分けない。トリプルクリックのリスナーは足さない。`normalizePointer` は画面から呼ばない。
+
 戻り値は `keep`、`commit-and-prevent`、`commit-and-pass`、`ignore` のどれか一つである。`keep` は何もせず、`preventDefault` も呼ばない。`commit-and-prevent` は pointerdown で確定し、`preventDefault` を呼び、続く click と contextmenu を1回だけ止める。`commit-and-pass` は pointerdown で確定し、`preventDefault` を呼ばず、続く click も止めない。`ignore` は、編集中でないときと、④（`.sidebar-bubble-toggle` と `.sidebar-bubble-collapsed-marker`）である。④を `keep` にすると、編集中の④の右クリックがメニューを開かなくなる。依頼の3値ではこの区別ができないので、`ignore` を戻り値に足した。呼び出し側は確定も `preventDefault` もせず、今のメニュー処理へ渡す。
 
 編集している吹き出しの `.sidebar-bubble-textarea` を右クリックしたときは、左一覧でもチャートの棒、菱形、前後、繋がりでも、編集を続け、`preventDefault` を呼ばず、アプリのメニューは出さない。編集中でない吹き出しの右クリックは、今どおりその吹き出しのメニューを出す。

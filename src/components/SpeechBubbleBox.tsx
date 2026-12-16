@@ -12,6 +12,7 @@ import {
   speechBubbleCornerHitInlineStyle,
   speechBubbleEdgeHitInlineStyle,
 } from "../model/speechBubbleGesture";
+import { speechBubbleClickDecision } from "../model/speechBubbleClick";
 import type { ScheduleId } from "../model/types";
 
 export type SpeechBubbleBoxMarker =
@@ -42,6 +43,7 @@ type SpeechBubbleBoxProps = {
   shellColor?: string;
   onToggleCollapsed: (bubbleId: ScheduleId) => void;
   onSelect?: (bubbleId: ScheduleId) => void;
+  onStartEdit?: () => void;
   onBubbleContextMenu?: (bubbleId: ScheduleId, x: number, y: number) => void;
   collapsedMarkerProps?: {
     onPointerDown?: (event: ReactPointerEvent<HTMLButtonElement>) => void;
@@ -51,8 +53,6 @@ type SpeechBubbleBoxProps = {
   };
   expandedShellProps?: {
     onPointerDown?: (event: ReactPointerEvent<HTMLDivElement>) => void;
-    onClick?: (event: ReactMouseEvent<HTMLDivElement>) => void;
-    onDoubleClick?: (event: ReactMouseEvent<HTMLDivElement>) => void;
     onPointerEnter?: () => void;
     onPointerLeave?: () => void;
     onContextMenu?: (event: ReactMouseEvent<HTMLDivElement>) => void;
@@ -106,6 +106,7 @@ export function SpeechBubbleBox(props: SpeechBubbleBoxProps) {
     shellColor,
     onToggleCollapsed,
     onSelect,
+    onStartEdit,
     onBubbleContextMenu,
     collapsedMarkerProps,
     expandedShellProps,
@@ -211,8 +212,28 @@ export function SpeechBubbleBox(props: SpeechBubbleBoxProps) {
         event.stopPropagation();
         onSelect?.(bubbleId);
       }}
-      onClick={expandedShellProps?.onClick}
-      onDoubleClick={expandedShellProps?.onDoubleClick}
+      onClick={(event) => {
+        event.stopPropagation();
+        const decision = speechBubbleClickDecision({
+          target: event.target,
+          clickCount: 1,
+          linkMode,
+        });
+        if (decision === "select") {
+          onSelect?.(bubbleId);
+        }
+      }}
+      onDoubleClick={(event) => {
+        event.stopPropagation();
+        const decision = speechBubbleClickDecision({
+          target: event.target,
+          clickCount: 2,
+          linkMode,
+        });
+        if (decision === "start-edit") {
+          onStartEdit?.();
+        }
+      }}
       onPointerEnter={expandedShellProps?.onPointerEnter}
       onPointerLeave={expandedShellProps?.onPointerLeave}
       onContextMenu={(event) => {
