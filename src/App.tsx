@@ -34,6 +34,10 @@ import {
 import { speechBubblePaletteTargetRow } from "./model/bubbles";
 import { sidebarBubbleLayoutEnvForVisibleRows } from "./model/bubbleLayout";
 import {
+  singleBubbleActionAllowed,
+  soleSelectedBubbleId,
+} from "./model/speechBubbleSelection";
+import {
   visibleSpeechBubbleCount,
   visibleSpeechBubbleIdSet,
 } from "./model/speechBubbleVisibility";
@@ -4445,7 +4449,7 @@ function App() {
       schemaVersion: SCHEDULE_SCHEMA_VERSION,
       ...snapshot,
     };
-    const selectedBubbleId = schedule.selectedBubbleIds[0] ?? null;
+    const selectedBubbleId = soleSelectedBubbleId(schedule.selectedBubbleIds);
     const target = speechBubblePaletteTargetRow({
       doc,
       selectedTaskId: schedule.selectedTaskId,
@@ -4598,11 +4602,14 @@ function App() {
         schedule.createSpeechBubbleForRow(rowId),
       onEditSpeechBubble: () => schedule.requestSpeechBubbleEdit(),
       onDeleteSpeechBubble: () => {
-        const bubbleId = schedule.selectedBubbleIds[0];
-        if (bubbleId != null) schedule.deleteSpeechBubble(bubbleId);
+        if (!singleBubbleActionAllowed(schedule.selectedBubbleIds)) return;
+        const bubbleId = soleSelectedBubbleId(schedule.selectedBubbleIds);
+        if (bubbleId == null) return;
+        schedule.deleteSpeechBubble(bubbleId);
       },
       onToggleSpeechBubbleBold: () => {
-        const bubbleId = schedule.selectedBubbleIds[0];
+        if (!singleBubbleActionAllowed(schedule.selectedBubbleIds)) return;
+        const bubbleId = soleSelectedBubbleId(schedule.selectedBubbleIds);
         if (bubbleId == null) return;
         const bubble = schedule.bubbles?.find((item) => item.id === bubbleId);
         schedule.commitSpeechBubbleStyle(bubbleId, {
@@ -4610,22 +4617,22 @@ function App() {
         });
       },
       onSetSpeechBubbleFontSizeSm: () => {
-        const bubbleId = schedule.selectedBubbleIds[0];
-        if (bubbleId != null) {
-          schedule.commitSpeechBubbleStyle(bubbleId, { fontSize: "sm" });
-        }
+        if (!singleBubbleActionAllowed(schedule.selectedBubbleIds)) return;
+        const bubbleId = soleSelectedBubbleId(schedule.selectedBubbleIds);
+        if (bubbleId == null) return;
+        schedule.commitSpeechBubbleStyle(bubbleId, { fontSize: "sm" });
       },
       onSetSpeechBubbleFontSizeMd: () => {
-        const bubbleId = schedule.selectedBubbleIds[0];
-        if (bubbleId != null) {
-          schedule.commitSpeechBubbleStyle(bubbleId, { fontSize: "md" });
-        }
+        if (!singleBubbleActionAllowed(schedule.selectedBubbleIds)) return;
+        const bubbleId = soleSelectedBubbleId(schedule.selectedBubbleIds);
+        if (bubbleId == null) return;
+        schedule.commitSpeechBubbleStyle(bubbleId, { fontSize: "md" });
       },
       onSetSpeechBubbleFontSizeLg: () => {
-        const bubbleId = schedule.selectedBubbleIds[0];
-        if (bubbleId != null) {
-          schedule.commitSpeechBubbleStyle(bubbleId, { fontSize: "lg" });
-        }
+        if (!singleBubbleActionAllowed(schedule.selectedBubbleIds)) return;
+        const bubbleId = soleSelectedBubbleId(schedule.selectedBubbleIds);
+        if (bubbleId == null) return;
+        schedule.commitSpeechBubbleStyle(bubbleId, { fontSize: "lg" });
       },
       onSelectPreviousSpeechBubble: () =>
         schedule.stepSpeechBubbleSelection(
@@ -5762,7 +5769,7 @@ input[type="week"],
             onSpeechBubbleContextMenu={openSpeechBubbleContextMenu}
             speechBubbleAutoEditId={schedule.speechBubbleAutoEditId}
             onSpeechBubbleAutoEditConsumed={schedule.clearSpeechBubbleAutoEdit}
-            selectedBubbleId={schedule.selectedBubbleIds[0] ?? null}
+            selectedBubbleId={soleSelectedBubbleId(schedule.selectedBubbleIds)}
             onSelectedBubbleIdChange={schedule.setSelectedBubbleId}
             speechBubbleRequestEditId={schedule.speechBubbleRequestEditId}
             onSpeechBubbleRequestEditConsumed={

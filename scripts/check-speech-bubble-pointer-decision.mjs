@@ -33,6 +33,10 @@ const requiredSnippets = [
     file: "src/components/SpeechBubbleBox.tsx",
     snippet: "distancePx",
   },
+  {
+    file: "src/hooks/useSpeechBubbleSelectionGesture.ts",
+    snippet: "speechBubblePointerModifiers(",
+  },
 ];
 
 /**
@@ -63,6 +67,29 @@ export function findSpeechBubblePointerDecisionViolations(sources) {
     }
     if (!sources[file].includes(snippet)) {
       violations.push(`${file}: missing required snippet ${snippet}`);
+    }
+  }
+
+  const selectionGestureFile = "src/hooks/useSpeechBubbleSelectionGesture.ts";
+  if (Object.hasOwn(sources, selectionGestureFile)) {
+    const modifierCalls = sources[selectionGestureFile].match(
+      /modifiers:\s*speechBubblePointerModifiers\(/g,
+    );
+    const count = modifierCalls?.length ?? 0;
+    if (count < 2) {
+      violations.push(
+        `${selectionGestureFile}: expected at least 2 modifiers: speechBubblePointerModifiers( calls, found ${count}`,
+      );
+    }
+
+    const pendingViolationMessage = `${selectionGestureFile}: speechBubblePointerModifiers argument must be the event modifiers, not pending`;
+    const modifierArgPattern = /speechBubblePointerModifiers\(([^)]*)\)/g;
+    let argMatch;
+    while ((argMatch = modifierArgPattern.exec(sources[selectionGestureFile])) !== null) {
+      if (argMatch[1].includes("pending")) {
+        violations.push(pendingViolationMessage);
+        break;
+      }
     }
   }
 

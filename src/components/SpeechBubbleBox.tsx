@@ -24,7 +24,10 @@ import {
   type SpeechBubbleCollapseToggleDecision,
 } from "../model/speechBubbleCollapseToggle";
 import { speechBubbleContextMenuDecision } from "../model/speechBubbleContextMenu";
-import { speechBubbleSelectionAction } from "../model/speechBubbleSelection";
+import {
+  speechBubblePointerModifiers,
+  speechBubbleSelectionAction,
+} from "../model/speechBubbleSelection";
 import type { ScheduleId } from "../model/types";
 
 export type SpeechBubbleBoxMarker =
@@ -380,11 +383,7 @@ export function SpeechBubbleBox(props: SpeechBubbleBoxProps) {
         region,
         distancePx: 0,
         linkMode: linkMode ?? false,
-        modifiers: {
-          shift: event.shiftKey,
-          ctrl: event.ctrlKey,
-          meta: event.metaKey,
-        },
+        modifiers: speechBubblePointerModifiers(event),
       });
       if (selection === "select-single") {
         onSelect?.(bubbleId);
