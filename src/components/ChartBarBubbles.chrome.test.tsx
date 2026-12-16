@@ -38,6 +38,7 @@ import {
   mountApp,
   openCommandPalette,
   pressKey,
+  realContextMenu,
 } from "../test/appDomMount";
 import {
   clearTimelineTaskBarHoverPointCache,
@@ -3605,6 +3606,51 @@ describe("ChartBarBubbles chrome", () => {
       );
       await assertChartBarEditUndoRestoresOriginal();
     }
+  });
+
+  it("interaction_bar_editOtherPart4ContextMenuCommitsNoMenu", async () => {
+    cleanup();
+    localStorage.clear();
+    const { bubble, otherBubble } = await mountChartBarTwoBubblesForEditOther();
+    const otherToggle = otherBubble.querySelector(".sidebar-bubble-toggle");
+    if (!(otherToggle instanceof HTMLElement)) throw new Error("other toggle missing");
+    expect(otherToggle.textContent).toBe("−");
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.doubleClick(body);
+    await waitFor(() => {
+      const el = bubble.querySelector(".sidebar-bubble-textarea");
+      if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
+    });
+    const textarea = bubble.querySelector(".sidebar-bubble-textarea") as HTMLTextAreaElement;
+    fireEvent.change(textarea, { target: { value: CHART_BAR_EDIT_TYPED } });
+    realContextMenu(otherToggle, 8, 8);
+    const shell = await waitFor(() => {
+      const el = document.querySelector(
+        `.sidebar-bubble[data-bubble-id="${BUBBLE}"]`,
+      );
+      if (!(el instanceof HTMLElement)) throw new Error("shell missing");
+      if (el.querySelector(".sidebar-bubble-text")?.textContent !== CHART_BAR_EDIT_TYPED) {
+        throw new Error("text pending");
+      }
+      return el;
+    });
+    expect(shell.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
+    expect(shell.classList.contains("selected")).toBe(true);
+    await expectChartBarSelectedBubbleIds([BUBBLE]);
+    expect(screen.queryAllByRole("menuitem")).toHaveLength(0);
+    expect(otherBubble.querySelector(".sidebar-bubble-toggle")?.textContent).toBe("−");
+    expect(
+      document.querySelector(
+        `[data-bubble-id="${CHART_BAR_EDIT_OTHER_ID}"] .sidebar-bubble-body`,
+      ),
+    ).not.toBeNull();
+    expect(
+      document.querySelector(
+        `[data-bubble-id="${CHART_BAR_EDIT_OTHER_ID}"].sidebar-bubble-collapsed-marker`,
+      ),
+    ).toBeNull();
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeEnabled();
   });
 
   it("chartBarBubble_edgeHitIs12pxAtScale2", async () => {
