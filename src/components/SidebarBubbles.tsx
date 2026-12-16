@@ -509,12 +509,22 @@ export function SidebarBubbles({
   >(() => undefined);
 
   const applyDragPointerMove = useCallback(
-    (clientX: number, clientY: number, pointerId: number) => {
+    (
+      clientX: number,
+      clientY: number,
+      pointerId: number,
+      shiftKey: boolean,
+      ctrlKey: boolean,
+      metaKey: boolean,
+    ) => {
       try {
       const selectedOnMove = selectionGesture.applyMoveSelection(
         clientX,
         clientY,
         pointerId,
+        shiftKey,
+        ctrlKey,
+        metaKey,
       );
       const pendingRetarget = pendingRetargetRef.current;
       if (
@@ -794,12 +804,26 @@ export function SidebarBubbles({
 
   useEffect(() => {
     const onPointerMove = (event: PointerEvent) => {
-      applyDragPointerMove(event.clientX, event.clientY, event.pointerId);
+      applyDragPointerMove(
+        event.clientX,
+        event.clientY,
+        event.pointerId,
+        event.shiftKey,
+        event.ctrlKey,
+        event.metaKey,
+      );
     };
     const onMouseMove = (event: MouseEvent) => {
       const drag = dragRef.current;
       if (drag == null || event.buttons === 0) return;
-      applyDragPointerMove(event.clientX, event.clientY, drag.pointerId);
+      applyDragPointerMove(
+        event.clientX,
+        event.clientY,
+        drag.pointerId,
+        event.shiftKey,
+        event.ctrlKey,
+        event.metaKey,
+      );
     };
     const onPointerUp = (event: PointerEvent) => {
       if (pendingRetargetRef.current?.pointerId === event.pointerId) {

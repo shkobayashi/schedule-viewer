@@ -70,6 +70,19 @@ export function findSpeechBubblePointerDecisionViolations(sources) {
     }
   }
 
+  const selectionGestureFile = "src/hooks/useSpeechBubbleSelectionGesture.ts";
+  if (Object.hasOwn(sources, selectionGestureFile)) {
+    const modifierCalls = sources[selectionGestureFile].match(
+      /modifiers:\s*speechBubblePointerModifiers\(/g,
+    );
+    const count = modifierCalls?.length ?? 0;
+    if (count < 2) {
+      violations.push(
+        `${selectionGestureFile}: expected at least 2 modifiers: speechBubblePointerModifiers( calls, found ${count}`,
+      );
+    }
+  }
+
   return violations;
 }
 

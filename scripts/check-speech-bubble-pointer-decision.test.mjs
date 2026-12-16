@@ -66,6 +66,23 @@ test("missing speechBubblePointerModifiers call in selection gesture is a violat
   );
 });
 
+test("only one modifiers speechBubblePointerModifiers in selection gesture is a violation", () => {
+  const sources = loadRealThreeFileTexts();
+  sources[selectionGesturePath] = readRepoFile(selectionGesturePath).replace(
+    /modifiers:\s*speechBubblePointerModifiers\([^)]+\),/,
+    "",
+  );
+  const violations = findSpeechBubblePointerDecisionViolations(sources);
+  assert.ok(
+    violations.some(
+      (v) =>
+        v.includes(selectionGesturePath) &&
+        v.includes("modifiers: speechBubblePointerModifiers("),
+    ),
+    violations.join("; "),
+  );
+});
+
 test("missing distancePx in SpeechBubbleBox is a violation", () => {
   const sources = loadRealThreeFileTexts();
   sources[speechBubbleBoxPath] = sources[speechBubbleBoxPath].replaceAll(
