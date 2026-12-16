@@ -224,6 +224,38 @@ function patchDblclickStopPropagation(dblclick: MouseEvent): void {
   };
 }
 
+export function dispatchPrimaryPointerDrag(
+  target: Element,
+  options: {
+    pointerId?: number;
+    startClientX?: number;
+    startClientY?: number;
+    endClientX: number;
+    endClientY: number;
+    thresholdPx: number;
+    moveUpOnWindow?: boolean;
+  },
+): void {
+  const pointerId = options.pointerId ?? 1;
+  const startX = options.startClientX ?? 120;
+  const startY = options.startClientY ?? 120;
+  const thresholdX = startX + options.thresholdPx + 1;
+  const moveUpTarget = options.moveUpOnWindow ? window : target;
+  const pointerAt = (clientX: number, clientY: number) => ({
+    bubbles: true,
+    button: 0,
+    pointerId,
+    clientX,
+    clientY,
+  });
+  act(() => {
+    fireEvent.pointerDown(target, pointerAt(startX, startY));
+    fireEvent.pointerMove(moveUpTarget, pointerAt(thresholdX, startY));
+    fireEvent.pointerMove(moveUpTarget, pointerAt(options.endClientX, options.endClientY));
+    fireEvent.pointerUp(moveUpTarget, pointerAt(options.endClientX, options.endClientY));
+  });
+}
+
 function dispatchPrimaryClick(
   target: Element,
   detail: number,

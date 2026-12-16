@@ -40,6 +40,7 @@ import {
   expandSidebarUntilTask,
   flushMicrotasks,
   installMatchMedia,
+  dispatchPrimaryPointerDrag,
   mountApp,
   openCommandPalette,
   pressKey,
@@ -138,6 +139,7 @@ vi.mock("react-konva", () => {
 
 const PRELOADED_BUBBLE_ID = "f1000001-0000-4000-8000-000000000099";
 const SIDEBAR_BUBBLE_B = "f1000001-0000-4000-8000-000000000098";
+const SIDEBAR_BUBBLE_MIDDLE = "f1000001-0000-4000-8000-000000000097";
 const TASK_DESIGN = "e1000001-0000-4000-8000-000000000002";
 const BAR_BUBBLE_B = "a1000001-0000-4000-8000-000000000099";
 const MS_BUBBLE_B = "a2000001-0000-4000-8000-000000000099";
@@ -595,39 +597,80 @@ async function dragFirstTaskBarByOneDay() {
   stubKonvaPointerCapture();
   const bar = document.querySelector('[data-konva-hit="task-bar"]');
   if (!(bar instanceof HTMLElement)) throw new Error("task bar hit missing");
-  const pointerId = 7;
   const startX = 120;
   const startY = 120;
-  const thresholdX = startX + TASK_DRAG_THRESHOLD_PX + 1;
-  const endX = startX + TASK_BAR_DRAG_PX;
-  fireEvent.pointerDown(bar, {
+  dispatchPrimaryPointerDrag(bar, {
+    pointerId: 7,
+    startClientX: startX,
+    startClientY: startY,
+    endClientX: startX + TASK_BAR_DRAG_PX,
+    endClientY: startY,
+    thresholdPx: TASK_DRAG_THRESHOLD_PX,
+    moveUpOnWindow: true,
+  });
+}
+
+function dragBubbleBodyByPx(bubble: HTMLElement, deltaX: number, deltaY: number, pointerId: number) {
+  const body = bodyHost(bubble);
+  const startX = 80;
+  const startY = 80;
+  fireEvent.pointerDown(body, {
     button: 0,
     pointerId,
     bubbles: true,
     clientX: startX,
     clientY: startY,
   });
-  fireEvent.pointerMove(window, {
+  fireEvent.pointerMove(body, {
     button: 0,
     pointerId,
     bubbles: true,
-    clientX: thresholdX,
-    clientY: startY,
+    clientX: startX + deltaX,
+    clientY: startY + deltaY,
   });
-  fireEvent.pointerMove(window, {
+  fireEvent.pointerUp(body, {
     button: 0,
     pointerId,
     bubbles: true,
-    clientX: endX,
-    clientY: startY,
+    clientX: startX + deltaX,
+    clientY: startY + deltaY,
   });
-  fireEvent.pointerUp(window, {
-    button: 0,
-    pointerId,
-    bubbles: true,
-    clientX: endX,
-    clientY: startY,
-  });
+}
+
+function smokeScheduleJsonWithThreeSidebarBubbles(): string {
+  const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
+  if (!parsed.ok) throw new Error(parsed.message);
+  const doc = JSON.parse(parsed.canonicalJson) as ScheduleDocument;
+  doc.bubbles = [
+    {
+      id: PRELOADED_BUBBLE_ID,
+      target: { kind: "row", id: TASK_DESIGN },
+      attach: { side: "right" as const, ratio: 0.2 },
+      dx: SPEECH_BUBBLE_DEFAULT_DX,
+      dy: -80,
+      width: 160,
+      text: "吹き出し1",
+    },
+    {
+      id: SIDEBAR_BUBBLE_MIDDLE,
+      target: { kind: "row", id: TASK_DESIGN },
+      attach: { side: "right", ratio: 0.5 },
+      dx: 200,
+      dy: -40,
+      width: 160,
+      text: "吹き出し2",
+    },
+    {
+      id: SIDEBAR_BUBBLE_B,
+      target: { kind: "row", id: TASK_DESIGN },
+      attach: { side: "right", ratio: 0.8 },
+      dx: 280,
+      dy: 0,
+      width: 160,
+      text: "吹き出し3",
+    },
+  ];
+  return JSON.stringify(doc);
 }
 
 function jsonForPlace(place: SpeechBubblePlace): string {
@@ -1183,5 +1226,146 @@ describe("SpeechBubbleMultiSelect", () => {
     expect(mixedA.start).toBe("2026-04-01");
     expect(mixedA.end).toBe("2026-04-10");
     await expectSelectedBubbleIds([CHART_BAR_BUBBLE]);
+  }, 120000);
+
+  it("multiSelect_hoverEnterAndKeyCollapseWhenNothingSelected", async () => {
+    const collapseShortcut = {
+      key: "ArrowLeft",
+      ctrlKey: true,
+      altKey: true,
+      metaKey: false,
+      shiftKey: false,
+    };
+    for (const place of ["sidebar", "bar"] as const) {
+      const { first } = bubbleIdsForPlace(place);
+      await mountForPlace(place);
+      await expectSelectedBubbleIds([]);
+      await expectSelectedTaskIds([]);
+
+      const bubbleForEnter = await bubbleElement(place, first);
+      fireEvent.pointerEnter(bubbleForEnter);
+      pressKey(document.body, { key: "Enter" });
+      await waitFor(() =>
+        expect(document.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(1),
+      );
+      cleanup();
+
+      await mountForPlace(place);
+      await expectSelectedBubbleIds([]);
+      const bubbleForCollapse = await bubbleElement(place, first);
+      expect(
+        bubbleForCollapse.querySelector(".sidebar-bubble-toggle"),
+      ).not.toBeNull();
+      fireEvent.pointerEnter(bubbleForCollapse);
+      pressKey(document.body, collapseShortcut);
+      await waitFor(async () => {
+        expect(
+          document.querySelector(
+            `[data-bubble-id="${first}"] .sidebar-bubble-toggle`,
+          ),
+        ).toBeNull();
+        await collapsedMarkerElement(first);
+      });
+      cleanup();
+    }
+  }, 120000);
+
+  it("multiSelect_unselectedBubbleDragStartsWhileTaskSelected", async () => {
+    for (const place of ["sidebar", "bar"] as const) {
+      const { first, second } = bubbleIdsForPlace(place);
+      const taskId = taskIdForPlace(place);
+      await mountForPlace(place);
+      const taskRow = screen.getByText("設計").closest(".sidebar-row.task");
+      if (!(taskRow instanceof HTMLElement)) throw new Error("task row missing");
+      realClick(taskRow);
+      await expectSelectedTaskIds([taskId]);
+      if (place === "bar") await ensureChartBarVisible([first, second]);
+      const bubble = await bubbleElement(place, second);
+      const beforeDoc = await readCurrentScheduleDocument(mcpBridge, invoke);
+      const beforeBubble = beforeDoc.bubbles?.find((item) => item.id === second);
+      if (beforeBubble == null) throw new Error("bubble missing in doc");
+      const beforeDx = beforeBubble.dx;
+      const beforeDy = beforeBubble.dy;
+      dragBubbleBodyByPx(bubble, 12, 4, 21);
+      await waitFor(async () => {
+        const afterDoc = await readCurrentScheduleDocument(mcpBridge, invoke);
+        const afterBubble = afterDoc.bubbles?.find((item) => item.id === second);
+        if (afterBubble == null) throw new Error("bubble missing after drag");
+        if (afterBubble.dx === beforeDx && afterBubble.dy === beforeDy) {
+          throw new Error("bubble position unchanged");
+        }
+      });
+      const afterDoc = await readCurrentScheduleDocument(mcpBridge, invoke);
+      const afterBubble = afterDoc.bubbles?.find((item) => item.id === second);
+      if (afterBubble == null) throw new Error("bubble missing after drag");
+      expect(afterBubble.dx).not.toBe(beforeDx);
+      expect(afterBubble.dy).not.toBe(beforeDy);
+      await expectSelectedBubbleIds([second]);
+      await expectSelectedTaskIds([]);
+      cleanup();
+    }
+  }, 120000);
+
+  it("multiSelect_unselectedTaskBarDragAfterBubbleSelected", async () => {
+    const path = "/tmp/sb-ms/bubble-selected-drag-bar.json";
+    await mountApp({ path, contents: scheduleJsonTwoTasksOneBarBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await expandSidebarUntilTask("実装");
+    await ensureChartBarVisible([CHART_BAR_BUBBLE]);
+    await ensureChartTaskBarsVisible();
+    const bubbleHost = await bubbleElement("bar", CHART_BAR_BUBBLE);
+    realClick(bodyHost(bubbleHost));
+    await expectSelectedBubbleIds([CHART_BAR_BUBBLE]);
+    await expectSelectedTaskIds([]);
+    stubKonvaPointerCapture();
+    const bars = document.querySelectorAll('[data-konva-hit="task-bar"]');
+    expect(bars.length).toBeGreaterThan(0);
+    const bar = bars[0];
+    if (!(bar instanceof HTMLElement)) throw new Error("task bar hit missing");
+    dispatchPrimaryPointerDrag(bar, {
+      pointerId: 8,
+      startClientX: 120,
+      startClientY: 120,
+      endClientX: 120 + TASK_BAR_DRAG_PX,
+      endClientY: 120,
+      thresholdPx: TASK_DRAG_THRESHOLD_PX,
+      moveUpOnWindow: true,
+    });
+    await waitFor(async () => {
+      const afterDoc = await readCurrentScheduleDocument(mcpBridge, invoke);
+      const task = afterDoc.categories[0]?.groups[0]?.tasks.find(
+        (t) => t.id === CHART_BAR_TASK_A,
+      );
+      if (task == null) throw new Error("task missing");
+      if (task.start !== "2026-04-02" || task.end !== "2026-04-11") {
+        throw new Error(`unexpected dates ${task.start} ${task.end}`);
+      }
+    });
+    const afterDoc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const task = afterDoc.categories[0]?.groups[0]?.tasks.find(
+      (t) => t.id === CHART_BAR_TASK_A,
+    );
+    if (task == null) throw new Error("task missing");
+    expect(task.start).toBe("2026-04-02");
+    expect(task.end).toBe("2026-04-11");
+    await expectSelectedBubbleIds([CHART_BAR_BUBBLE]);
+  }, 120000);
+
+  it("multiSelect_shiftClickEndsDoesNotSelectMiddle", async () => {
+    const path = "/tmp/sb-ms/three-sidebar-bubbles.json";
+    await mountApp({ path, contents: smokeScheduleJsonWithThreeSidebarBubbles() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    const firstBubble = await waitFor(() => bubbleByText("吹き出し1"));
+    const thirdBubble = await waitFor(() => bubbleByText("吹き出し3"));
+    realClick(bodyHost(firstBubble), { shiftKey: true });
+    realClick(bodyHost(thirdBubble), { shiftKey: true });
+    await expectSelectedBubbleIds([
+      "f1000001-0000-4000-8000-000000000099",
+      "f1000001-0000-4000-8000-000000000098",
+    ]);
   }, 120000);
 });
