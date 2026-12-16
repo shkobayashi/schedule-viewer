@@ -9,9 +9,13 @@ import {
 } from "react";
 import { EXPLANATION_OVERLAY_CAPTURE_ATTR } from "../model/captureMainForMcp";
 import {
+  hitTest,
   speechBubbleCornerHitInlineStyle,
   speechBubbleEdgeHitInlineStyle,
 } from "../model/speechBubbleGesture";
+import { speechBubbleClickDecision } from "../model/speechBubbleClick";
+import { speechBubbleContextMenuDecision } from "../model/speechBubbleContextMenu";
+import { speechBubbleSelectionAction } from "../model/speechBubbleSelection";
 import type { ScheduleId } from "../model/types";
 
 export type SpeechBubbleBoxMarker =
@@ -37,11 +41,13 @@ type SpeechBubbleBoxProps = {
   attachSide?: string;
   attachRatio?: number;
   linkMode?: boolean;
+  editingBubbleId?: string | null;
   shellTypography?: CSSProperties;
   hasCustomFill: boolean;
   shellColor?: string;
   onToggleCollapsed: (bubbleId: ScheduleId) => void;
   onSelect?: (bubbleId: ScheduleId) => void;
+  onStartEdit?: () => void;
   onBubbleContextMenu?: (bubbleId: ScheduleId, x: number, y: number) => void;
   collapsedMarkerProps?: {
     onPointerDown?: (event: ReactPointerEvent<HTMLButtonElement>) => void;
@@ -51,11 +57,8 @@ type SpeechBubbleBoxProps = {
   };
   expandedShellProps?: {
     onPointerDown?: (event: ReactPointerEvent<HTMLDivElement>) => void;
-    onClick?: (event: ReactMouseEvent<HTMLDivElement>) => void;
-    onDoubleClick?: (event: ReactMouseEvent<HTMLDivElement>) => void;
     onPointerEnter?: () => void;
     onPointerLeave?: () => void;
-    onContextMenu?: (event: ReactMouseEvent<HTMLDivElement>) => void;
   };
   showCollapseToggle?: boolean;
   expandedBorderTopWidthPx?: number;
@@ -101,11 +104,13 @@ export function SpeechBubbleBox(props: SpeechBubbleBoxProps) {
     attachSide,
     attachRatio,
     linkMode = false,
+    editingBubbleId = null,
     shellTypography,
     hasCustomFill,
     shellColor,
     onToggleCollapsed,
     onSelect,
+    onStartEdit,
     onBubbleContextMenu,
     collapsedMarkerProps,
     expandedShellProps,
@@ -133,11 +138,20 @@ export function SpeechBubbleBox(props: SpeechBubbleBoxProps) {
     event: ReactMouseEvent<HTMLElement>,
     guardLinkMode: boolean,
   ) => {
-    if (guardLinkMode && linkMode) return;
-    event.preventDefault();
-    event.stopPropagation();
-    onSelect?.(bubbleId);
-    onBubbleContextMenu?.(bubbleId, event.clientX, event.clientY);
+    const decision = speechBubbleContextMenuDecision({
+      target: event.target,
+      editingBubbleId,
+      linkMode,
+      guardLinkMode,
+    });
+    if (decision.kind === "bubble-menu") {
+      event.preventDefault();
+      event.stopPropagation();
+      if (decision.select) {
+        onSelect?.(bubbleId);
+      }
+      onBubbleContextMenu?.(bubbleId, event.clientX, event.clientY);
+    }
   };
 
   if (collapsed) {
@@ -211,17 +225,48 @@ export function SpeechBubbleBox(props: SpeechBubbleBoxProps) {
         event.stopPropagation();
         onSelect?.(bubbleId);
       }}
-      onClick={expandedShellProps?.onClick}
-      onDoubleClick={expandedShellProps?.onDoubleClick}
+      onClick={(event) => {
+        event.stopPropagation();
+        const decision = speechBubbleClickDecision({
+          target: event.target,
+          clickCount: 1,
+          linkMode,
+        });
+        if (decision === "select") {
+          const hit = hitTest({ target: event.target });
+          const region = hit.kind === "hit" ? hit.region : "outside";
+          const selection = speechBubbleSelectionAction({
+            phase: "click",
+            button: 0,
+            wasSelectedAtDown: selected,
+            region,
+            distancePx: 0,
+            linkMode: linkMode ?? false,
+            modifiers: {
+              shift: event.shiftKey,
+              ctrl: event.ctrlKey,
+              meta: event.metaKey,
+            },
+          });
+          if (selection === "select-single") {
+            onSelect?.(bubbleId);
+          }
+        }
+      }}
+      onDoubleClick={(event) => {
+        event.stopPropagation();
+        const decision = speechBubbleClickDecision({
+          target: event.target,
+          clickCount: 2,
+          linkMode,
+        });
+        if (decision === "start-edit") {
+          onStartEdit?.();
+        }
+      }}
       onPointerEnter={expandedShellProps?.onPointerEnter}
       onPointerLeave={expandedShellProps?.onPointerLeave}
-      onContextMenu={(event) => {
-        if (expandedShellProps?.onContextMenu != null) {
-          expandedShellProps.onContextMenu(event);
-          return;
-        }
-        handleContextMenu(event, true);
-      }}
+      onContextMenu={(event) => handleContextMenu(event, false)}
     >
       {children}
       {showResizeHits ? (
