@@ -296,6 +296,7 @@ export function SpeechBubbleLayer({
       : undefined,
     selectedBubbleIds,
     selectedTaskIds,
+    clearTaskSelection,
   });
 
   const localEditingId = host.allowTextEdit ? textEdit.editingBubbleId : null;

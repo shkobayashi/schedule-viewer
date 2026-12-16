@@ -1498,6 +1498,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `multiSelect_unselectedBubbleDragStartsWhileTaskSelected` | EDIT-24 |
 | 同上 | `multiSelect_unselectedTaskBarDragAfterBubbleSelected` | EDIT-24 |
 | 同上 | `multiSelect_shiftClickEndsDoesNotSelectMiddle` | EDIT-24 |
+| 同上 | `editCommit_sidebarAddClearsTaskSoDragAndRetargetStart` | EDIT-24 |
+| 同上 | `editCommit_chartBarEditClearsTaskSoDragAndRetargetStart` | EDIT-24 |
 | `speechBubbleSelection.test.ts` | `speechBubbleSelectionAction_upUnder3pxShiftOnUnselected_adds` | EDIT-24 |
 | 同上 | `speechBubbleSelectionAction_upUnder3pxShiftOnSelected_removes` | EDIT-24 |
 | 同上 | `speechBubbleSelectionAction_upUnder3pxMetaOnMac_toggles` | EDIT-24 |

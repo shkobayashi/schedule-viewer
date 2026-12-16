@@ -1368,4 +1368,120 @@ describe("SpeechBubbleMultiSelect", () => {
       "f1000001-0000-4000-8000-000000000098",
     ]);
   }, 120000);
+
+  async function openTaskRowMenu(taskName: string) {
+    const row = screen.getByText(taskName).closest(".sidebar-row.task");
+    if (!(row instanceof HTMLElement)) throw new Error("task row missing");
+    fireEvent.contextMenu(row, { clientX: 180, clientY: 120 });
+    await screen.findByRole("menu");
+  }
+
+  it("editCommit_sidebarAddClearsTaskSoDragAndRetargetStart", async () => {
+    const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
+    if (!parsed.ok) throw new Error(parsed.message);
+    const path = "/tmp/sb-ms/sidebar-add-edit-commit.json";
+    await mountApp({ path, contents: parsed.canonicalJson }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await openTaskRowMenu("設計");
+    fireEvent.click(screen.getByRole("menuitem", { name: "吹き出しを追加" }));
+    const bubble = await waitFor(() => {
+      const el = document.querySelector(".sidebar-bubble");
+      if (!(el instanceof HTMLElement)) throw new Error("bubble missing");
+      return el;
+    });
+    const bubbleId = bubble.getAttribute("data-bubble-id");
+    if (bubbleId == null) throw new Error("bubble id missing");
+    const textarea = await waitFor(() => {
+      const el = document.querySelector(".sidebar-bubble-textarea");
+      if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
+      return el;
+    });
+    fireEvent.change(textarea, { target: { value: "追加後に動かす" } });
+    pressKey(textarea, { key: "Enter" });
+    await waitFor(() => {
+      expect(document.querySelector(".sidebar-bubble-textarea")).toBeNull();
+    });
+    await expectSelectedBubbleIds([bubbleId]);
+    await expectSelectedTaskIds([]);
+    expect(document.querySelector(".sidebar-bubble-retarget-handle")).not.toBeNull();
+    const beforeDoc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const beforeBubble = beforeDoc.bubbles?.find((item) => item.id === bubbleId);
+    if (beforeBubble == null) throw new Error("bubble missing in doc");
+    const beforeDx = beforeBubble.dx;
+    const beforeDy = beforeBubble.dy;
+    dragBubbleBodyByPx(bubble, 12, 4, 31);
+    await waitFor(async () => {
+      const afterDoc = await readCurrentScheduleDocument(mcpBridge, invoke);
+      const afterBubble = afterDoc.bubbles?.find((item) => item.id === bubbleId);
+      if (afterBubble == null) throw new Error("bubble missing after drag");
+      if (afterBubble.dx === beforeDx && afterBubble.dy === beforeDy) {
+        throw new Error("bubble position unchanged");
+      }
+    });
+    const afterDoc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const afterBubble = afterDoc.bubbles?.find((item) => item.id === bubbleId);
+    if (afterBubble == null) throw new Error("bubble missing after drag");
+    expect(afterBubble.dx).not.toBe(beforeDx);
+    expect(afterBubble.dy).not.toBe(beforeDy);
+  }, 120000);
+
+  it("editCommit_chartBarEditClearsTaskSoDragAndRetargetStart", async () => {
+    await mountForPlace("bar");
+    const bubble = await bubbleElement("bar", CHART_BAR_BUBBLE);
+    realClick(bodyHost(bubble));
+    await expectSelectedBubbleIds([CHART_BAR_BUBBLE]);
+    await expectSelectedTaskIds([]);
+    const taskRow = screen.getByText("設計").closest(".sidebar-row.task");
+    if (!(taskRow instanceof HTMLElement)) throw new Error("task row missing");
+    fireEvent.click(taskRow, {
+      button: 0,
+      bubbles: true,
+      shiftKey: true,
+      clientX: 80,
+      clientY: 80,
+    });
+    await expectSelectedBubbleIds([CHART_BAR_BUBBLE]);
+    await expectSelectedTaskIds([CHART_BAR_TASK_A]);
+    expect(
+      document.querySelector(".chart-bar-bubbles-overlay .sidebar-bubble-retarget-handle"),
+    ).toBeNull();
+    const text = bubble.querySelector(".sidebar-bubble-text");
+    if (!(text instanceof HTMLElement)) throw new Error("bubble text missing");
+    realDoubleClick(text);
+    const textarea = await waitFor(() => {
+      const el = bubble.querySelector(".sidebar-bubble-textarea");
+      if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
+      return el;
+    });
+    pressKey(textarea, { key: "Enter" });
+    await waitFor(() => {
+      expect(bubble.querySelector(".sidebar-bubble-textarea")).toBeNull();
+    });
+    await expectSelectedBubbleIds([CHART_BAR_BUBBLE]);
+    await expectSelectedTaskIds([]);
+    expect(
+      document.querySelector(".chart-bar-bubbles-overlay .sidebar-bubble-retarget-handle"),
+    ).not.toBeNull();
+    const beforeDoc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const beforeBubble = beforeDoc.bubbles?.find((item) => item.id === CHART_BAR_BUBBLE);
+    if (beforeBubble == null) throw new Error("bubble missing in doc");
+    const beforeDx = beforeBubble.dx;
+    const beforeDy = beforeBubble.dy;
+    dragBubbleBodyByPx(bubble, 12, 4, 32);
+    await waitFor(async () => {
+      const afterDoc = await readCurrentScheduleDocument(mcpBridge, invoke);
+      const afterBubble = afterDoc.bubbles?.find((item) => item.id === CHART_BAR_BUBBLE);
+      if (afterBubble == null) throw new Error("bubble missing after drag");
+      if (afterBubble.dx === beforeDx && afterBubble.dy === beforeDy) {
+        throw new Error("bubble position unchanged");
+      }
+    });
+    const afterDoc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const afterBubble = afterDoc.bubbles?.find((item) => item.id === CHART_BAR_BUBBLE);
+    if (afterBubble == null) throw new Error("bubble missing after drag");
+    expect(afterBubble.dx).not.toBe(beforeDx);
+    expect(afterBubble.dy).not.toBe(beforeDy);
+  }, 120000);
 });

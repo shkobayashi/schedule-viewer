@@ -461,6 +461,7 @@ export function SidebarBubbles({
     enableEnterShortcut: true,
     selectedBubbleIds,
     selectedTaskIds,
+    clearTaskSelection,
   });
 
   useEffect(() => {

@@ -29,6 +29,7 @@ export type UseSpeechBubbleTextEditOptions = {
   enableEnterShortcut?: boolean;
   selectedBubbleIds?: readonly ScheduleId[];
   selectedTaskIds?: readonly ScheduleId[];
+  clearTaskSelection?: () => void;
 };
 
 export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions) {
@@ -49,6 +50,7 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
     enableEnterShortcut = false,
     selectedBubbleIds: selectedBubbleIdsProp,
     selectedTaskIds = [],
+    clearTaskSelection,
   } = options;
 
   const [editingBubbleId, setEditingBubbleId] = useState<ScheduleId | null>(null);
@@ -131,12 +133,13 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
     (bubble: SpeechBubble) => {
       if (!canEditDocument) return;
       selectBubble(bubble.id);
+      clearTaskSelection?.();
       editSessionBubbleIdRef.current = bubble.id;
       setEditingBubbleId(bubble.id);
       setDraftText(bubble.text);
       escapeRestoreTextRef.current = bubble.text;
     },
-    [canEditDocument, selectBubble, setDraftText],
+    [canEditDocument, clearTaskSelection, selectBubble, setDraftText],
   );
 
   useEffect(() => {
