@@ -938,7 +938,7 @@ export function SidebarBubbles({
     selectBubble(null);
   }, [selectBubble]);
   useSpeechBubblePointer({
-    selectedBubbleId,
+    hasBubbleSelection: selectedBubbleIds.length > 0,
     clearSelection: clearBubbleSelection,
   });
 

@@ -350,7 +350,7 @@ export function SpeechBubbleLayer({
     onSelectedBubbleIdChange(null);
   }, [onSelectedBubbleIdChange]);
   useSpeechBubblePointer({
-    selectedBubbleId,
+    hasBubbleSelection: selectedBubbleIds.length > 0,
     clearSelection: clearBubbleSelection,
   });
 

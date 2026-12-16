@@ -49,6 +49,8 @@ id を1件だけ見る呼び出し（`selectedBubbleId` と、`onSelectedBubbleI
 2件以上を書くのは `onSelectedBubbleIdChange` ではなく、同じ `selectedBubbleIds` を配列ごと置き換える側です。
 別の選択配列は新設しません。
 
+吹き出しが1件以上選ばれているとき、外の `pointerup` は `selectedBubbleIds` を空にします。タスクの選択は変えません。0件のときは何もしません。この判断は `soleSelectedBubbleId` が null かどうかではしません。
+
 移動、拡大縮小、付け替え、Enter、F2、キーでの畳む／展開を許すかを `singleBubbleActionAllowed` だけが決めます。ただし、`selectedBubbleIds` と `selectedTaskIds` が両方空のときのホバーは、Enter とキーの畳みだけはこの関数が偽でも始めます。F2 はこの例外に入れません。
 同じ関数に `selectedTaskIds` を足し、タスクが1件でも選ばれていれば偽にします。
 タスクだけの複数選択をまとめて動かす処理は、この関数を呼びません。

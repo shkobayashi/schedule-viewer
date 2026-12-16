@@ -1,17 +1,16 @@
 import { useEffect, useRef } from "react";
 import { clearsSpeechBubbleSelectionOnOutsidePointerDown } from "../model/speechBubbleGesture";
-import type { ScheduleId } from "../model/types";
 
 /** 吹き出し選択中に、外で離したら選択を外す（畳んだ「+」は外に含めない）。 */
 export function useSpeechBubblePointer(options: {
-  selectedBubbleId: ScheduleId | null;
+  hasBubbleSelection: boolean;
   clearSelection: () => void;
 }) {
-  const { selectedBubbleId, clearSelection } = options;
+  const { hasBubbleSelection, clearSelection } = options;
   const outsideDownPointerIdsRef = useRef<Set<number>>(new Set());
 
   useEffect(() => {
-    if (selectedBubbleId == null) {
+    if (!hasBubbleSelection) {
       outsideDownPointerIdsRef.current.clear();
       return;
     }
@@ -44,5 +43,5 @@ export function useSpeechBubblePointer(options: {
       document.removeEventListener("pointercancel", onPointerCancel);
       outsideDownPointerIds.clear();
     };
-  }, [selectedBubbleId, clearSelection]);
+  }, [hasBubbleSelection, clearSelection]);
 }
