@@ -1074,9 +1074,7 @@ export function SidebarBubbles({
       selectedBubbleIds,
       selectedTaskIds,
     );
-    const shouldStartMove =
-      !(wasSelectedAtDown && !soleActionAllowed) &&
-      !(!wasSelectedAtDown && selectedTaskIds.length > 0);
+    const shouldStartMove = !(wasSelectedAtDown && !soleActionAllowed);
     if ("setPointerCapture" in event.currentTarget) {
       event.currentTarget.setPointerCapture(event.pointerId);
     }

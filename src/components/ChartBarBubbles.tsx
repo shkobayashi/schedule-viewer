@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, type MutableRefObject } from "react";
 import { SpeechBubbleLayer, type SpeechBubbleKindResolver } from "./SpeechBubbleLayer";
 import type { ChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
 import type { BubbleAttach } from "../model/types";
@@ -75,6 +75,7 @@ type ChartBarBubblesProps = {
   requestEditBubbleId?: ScheduleId | null;
   onRequestEditBubbleConsumed?: () => void;
   onEditingBubbleIdChange?: (bubbleId: ScheduleId | null) => void;
+  hoveredBubbleIdRef?: MutableRefObject<ScheduleId | null>;
   bubbleBorderWidth?: BubbleBorderWidth;
 };
 
@@ -114,6 +115,7 @@ export function ChartBarBubbles({
   requestEditBubbleId = null,
   onRequestEditBubbleConsumed,
   onEditingBubbleIdChange,
+  hoveredBubbleIdRef,
   bubbleBorderWidth = "standard",
 }: ChartBarBubblesProps) {
   const layoutEnv = useMemo(
@@ -199,6 +201,7 @@ export function ChartBarBubbles({
       requestEditBubbleId={requestEditBubbleId}
       onRequestEditBubbleConsumed={onRequestEditBubbleConsumed}
       onEditingBubbleIdChange={onEditingBubbleIdChange}
+      hoveredBubbleIdRef={hoveredBubbleIdRef}
       bubbleBorderWidth={bubbleBorderWidth}
     />
   );

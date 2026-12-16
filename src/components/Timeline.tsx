@@ -962,6 +962,7 @@ export function Timeline({
             onRequestEditBubbleConsumed={onSpeechBubbleRequestEditConsumed}
             onEditingBubbleIdChange={onSpeechBubbleEditingIdChange}
             bubbleBorderWidth={bubbleBorderWidth}
+            hoveredBubbleIdRef={hoveredBubbleIdRef}
           />
         </div>
       ) : null}
@@ -1142,6 +1143,7 @@ export function Timeline({
           onRequestEditBubbleConsumed={onSpeechBubbleRequestEditConsumed}
           onEditingBubbleIdChange={onSpeechBubbleEditingIdChange}
           bubbleBorderWidth={bubbleBorderWidth}
+          hoveredBubbleIdRef={hoveredBubbleIdRef}
         />
         <ChartLinkBubbles
           bubbles={bubbles}
@@ -1175,6 +1177,7 @@ export function Timeline({
           onRequestEditBubbleConsumed={onSpeechBubbleRequestEditConsumed}
           onEditingBubbleIdChange={onSpeechBubbleEditingIdChange}
           bubbleBorderWidth={bubbleBorderWidth}
+          hoveredBubbleIdRef={hoveredBubbleIdRef}
         />
         <TimelineBodyExplanationBalloons
           active={explanationActive}

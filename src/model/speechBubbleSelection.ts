@@ -82,7 +82,8 @@ export function speechBubbleSelectionAction(input: {
       return { kind: "none" };
     }
     if (input.distancePx >= BUBBLE_MOVE_THRESHOLD_PX) {
-      return { kind: "select-single", clearOther: false };
+      const { shift, ctrl, meta } = input.modifiers;
+      return { kind: "select-single", clearOther: !shift && !ctrl && !meta };
     }
     return { kind: "none" };
   }

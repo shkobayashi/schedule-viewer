@@ -156,6 +156,8 @@ export function decideAppKey(input: {
     selectedBubbleIds,
     selectedTaskIds,
   );
+  const bothSelectionEmpty =
+    selectedBubbleIds.length === 0 && selectedTaskIds.length === 0;
   const { event } = input;
   const targetFields = input.target ?? {
     tagName: "",
@@ -372,13 +374,18 @@ export function decideAppKey(input: {
       },
     };
   }
+  let collapseTargetId: ScheduleId | null = null;
+  if (bubbleSingleActionAllowed && soleSelectedBubble != null) {
+    collapseTargetId = soleSelectedBubble;
+  } else if (bothSelectionEmpty && hoveredBubbleId != null) {
+    collapseTargetId = hoveredBubbleId;
+  }
   if (
+    collapseTargetId != null &&
     matchSpeechBubbleCollapseShortcut(event, {
       ...speechBubbleNavCtx,
-      selectedBubbleId: soleSelectedBubble,
-    }) &&
-    bubbleSingleActionAllowed &&
-    soleSelectedBubble != null
+      selectedBubbleId: collapseTargetId,
+    })
   ) {
     return {
       preventDefault: true,
@@ -605,7 +612,10 @@ export function decideAppKey(input: {
         speechBubbleTextEditing: input.speechBubbleTextEditing,
       });
       if (bubbleEditId != null) {
-        if (!singleBubbleActionAllowed(selectedBubbleIds, selectedTaskIds)) {
+        if (
+          !singleBubbleActionAllowed(selectedBubbleIds, selectedTaskIds) &&
+          !(bothSelectionEmpty && hoveredBubbleId != null)
+        ) {
           return { preventDefault, closeMenu: true, action: { type: "none" } };
         }
         const collapsed =

@@ -165,7 +165,14 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
       const selectedBubbleIds =
         selectedBubbleIdsProp ??
         (selectedBubbleId != null ? [selectedBubbleId] : []);
-      if (!singleBubbleActionAllowed(selectedBubbleIds, selectedTaskIds)) return;
+      const bothSelectionEmpty =
+        selectedBubbleIds.length === 0 && selectedTaskIds.length === 0;
+      if (
+        !singleBubbleActionAllowed(selectedBubbleIds, selectedTaskIds) &&
+        !(bothSelectionEmpty && bubbleId != null)
+      ) {
+        return;
+      }
       const bubble = findBubbleForEdit(bubbleId);
       if (bubble == null) return;
       event.preventDefault();

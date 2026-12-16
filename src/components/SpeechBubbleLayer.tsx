@@ -4,6 +4,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type MutableRefObject,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { flushSync } from "react-dom";
@@ -39,7 +40,9 @@ import {
   type SpeechBubbleDragEscapeCancelSnapshot,
 } from "../hooks/useSpeechBubbleDragEscape";
 import {
+  isSpeechBubbleDragInteractionLocked,
   refreshSpeechBubbleDragInteractionLock,
+  speechBubbleDragInteractionLockBubbleId,
   useSpeechBubbleDragInteractionLock,
 } from "../hooks/useSpeechBubbleDragInteractionLock";
 import { useSpeechBubbleTextEdit } from "../hooks/useSpeechBubbleTextEdit";
@@ -151,6 +154,7 @@ type SpeechBubbleLayerProps = {
   requestEditBubbleId?: ScheduleId | null;
   onRequestEditBubbleConsumed?: () => void;
   onEditingBubbleIdChange?: (bubbleId: ScheduleId | null) => void;
+  hoveredBubbleIdRef?: MutableRefObject<ScheduleId | null>;
   bubbleBorderWidth?: BubbleBorderWidth;
   onCommitSpeechBubbleWidth?: (
     bubbleId: ScheduleId,
@@ -190,6 +194,7 @@ export function SpeechBubbleLayer({
   requestEditBubbleId = null,
   onRequestEditBubbleConsumed,
   onEditingBubbleIdChange,
+  hoveredBubbleIdRef,
   bubbleBorderWidth = "standard",
   onCommitSpeechBubbleWidth,
 }: SpeechBubbleLayerProps) {
@@ -301,6 +306,20 @@ export function SpeechBubbleLayer({
       onSelectedBubbleIdChange(bubbleId);
     },
     [onSelectedBubbleIdChange],
+  );
+
+  const writeHoveredBubbleIdUnlessLocked = useCallback(
+    (bubbleId: ScheduleId) => {
+      if (hoveredBubbleIdRef == null) return;
+      if (
+        isSpeechBubbleDragInteractionLocked() &&
+        bubbleId !== speechBubbleDragInteractionLockBubbleId()
+      ) {
+        return;
+      }
+      hoveredBubbleIdRef.current = bubbleId;
+    },
+    [hoveredBubbleIdRef],
   );
 
   const captureRegionFromTarget = useCallback(
@@ -546,9 +565,7 @@ export function SpeechBubbleLayer({
         selectedBubbleIds,
         selectedTaskIds,
       );
-      const shouldStartMove =
-        !(wasSelectedAtDown && !soleActionAllowed) &&
-        !(!wasSelectedAtDown && selectedTaskIds.length > 0);
+      const shouldStartMove = !(wasSelectedAtDown && !soleActionAllowed);
       if ("setPointerCapture" in event.currentTarget) {
         event.currentTarget.setPointerCapture(event.pointerId);
       }
@@ -787,6 +804,19 @@ export function SpeechBubbleLayer({
             }
             onBubbleContextMenu={onBubbleContextMenu}
             showCollapseToggle={host.allowTextEdit ? !editing : true}
+            collapsedMarkerProps={
+              hoveredBubbleIdRef != null
+                ? {
+                    onPointerEnter: () =>
+                      writeHoveredBubbleIdUnlessLocked(bubble.id),
+                    onPointerLeave: () => {
+                      if (hoveredBubbleIdRef.current === bubble.id) {
+                        hoveredBubbleIdRef.current = null;
+                      }
+                    },
+                  }
+                : undefined
+            }
             expandedShellProps={
               host.allowTextEdit
                 ? {
@@ -809,8 +839,25 @@ export function SpeechBubbleLayer({
                         captureRegionFromTarget(event, bubble.id, decision.region);
                       }
                     },
+                    onPointerEnter: () =>
+                      writeHoveredBubbleIdUnlessLocked(bubble.id),
+                    onPointerLeave: () => {
+                      if (hoveredBubbleIdRef?.current === bubble.id) {
+                        hoveredBubbleIdRef.current = null;
+                      }
+                    },
                   }
-                : undefined
+                : hoveredBubbleIdRef != null
+                  ? {
+                      onPointerEnter: () =>
+                        writeHoveredBubbleIdUnlessLocked(bubble.id),
+                      onPointerLeave: () => {
+                        if (hoveredBubbleIdRef.current === bubble.id) {
+                          hoveredBubbleIdRef.current = null;
+                        }
+                      },
+                    }
+                  : undefined
             }
             expandedBorderTopWidthPx={borderPx.box}
             showResizeHits={

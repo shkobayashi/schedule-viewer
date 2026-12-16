@@ -177,12 +177,13 @@ export function useSpeechBubbleSelectionGesture(options: {
         pending.bubbleId,
         selectedBubbleIdsRef.current,
       );
+      const taskIdsForAllow =
+        action.kind === "select-single" && action.clearOther
+          ? []
+          : selectedTaskIdsRef.current;
       return (
         action.kind === "select-single" &&
-        singleBubbleActionAllowed(
-          resultingBubbleIds,
-          selectedTaskIdsRef.current,
-        )
+        singleBubbleActionAllowed(resultingBubbleIds, taskIdsForAllow)
       );
     },
     [applyAction, commandKey, linkMode],
