@@ -1101,10 +1101,6 @@ export function SidebarBubbles({
     captureRegionFromTarget(event, bubble.id, decision.region);
   };
 
-  const stopToggleBubbleEvent = (event: { stopPropagation: () => void }) => {
-    event.stopPropagation();
-  };
-
   const collapseBubbleFromToggle = (bubbleId: ScheduleId) => {
     onToggleSpeechBubbleCollapsed?.(bubbleId);
   };
@@ -1188,9 +1184,8 @@ export function SidebarBubbles({
             uiScale={uiScale}
             resizeHitBorderBoxPx={borderPx.box}
             onResizeHitPointerDown={(event) => beginResizeHit(bubble, event)}
+            stopCollapsedMarker={true}
             collapsedMarkerProps={{
-              onPointerDown: stopToggleBubbleEvent,
-              onDoubleClick: stopToggleBubbleEvent,
               onPointerEnter: () => setHoveredBubbleIdUnlessLocked(bubble.id),
               onPointerLeave: () => {
                 setHoveredBubbleId((current) =>

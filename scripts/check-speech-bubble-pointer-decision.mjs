@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -24,17 +24,70 @@ const patterns = [
   /event\.target\s*===\s*event\.currentTarget/,
 ];
 
-let failed = false;
+const requiredSnippets = [
+  {
+    file: "src/components/SpeechBubbleBox.tsx",
+    snippet: "speechBubbleCollapseToggleDecision(",
+  },
+  {
+    file: "src/components/SidebarBubbles.tsx",
+    snippet: "stopCollapsedMarker={true}",
+  },
+  {
+    file: "src/components/SpeechBubbleLayer.tsx",
+    snippet: "stopCollapsedMarker={false}",
+  },
+];
 
-for (const relative of files) {
-  const path = join(root, relative);
-  const source = readFileSync(path, "utf8");
-  for (const pattern of patterns) {
-    if (pattern.test(source)) {
-      console.error(`${relative}: forbidden pattern ${pattern}`);
-      failed = true;
+/**
+ * @param {Record<string, string>} sources relative path -> file text
+ * @returns {string[]}
+ */
+export function findSpeechBubblePointerDecisionViolations(sources) {
+  const violations = [];
+
+  for (const relative of files) {
+    if (!Object.hasOwn(sources, relative)) {
+      continue;
+    }
+    const source = sources[relative];
+    for (const pattern of patterns) {
+      if (pattern.test(source)) {
+        violations.push(`${relative}: forbidden pattern ${pattern}`);
+      }
     }
   }
+
+  for (const { file, snippet } of requiredSnippets) {
+    if (!Object.hasOwn(sources, file)) {
+      continue;
+    }
+    if (!sources[file].includes(snippet)) {
+      violations.push(`${file}: missing required snippet ${snippet}`);
+    }
+  }
+
+  return violations;
 }
 
-process.exit(failed ? 1 : 0);
+function main() {
+  /** @type {Record<string, string>} */
+  const sources = {};
+  for (const relative of files) {
+    sources[relative] = readFileSync(join(root, relative), "utf8");
+  }
+
+  const violations = findSpeechBubblePointerDecisionViolations(sources);
+  for (const message of violations) {
+    console.error(message);
+  }
+  process.exit(violations.length > 0 ? 1 : 0);
+}
+
+const isDirectRun =
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href;
+
+if (isDirectRun) {
+  main();
+}
