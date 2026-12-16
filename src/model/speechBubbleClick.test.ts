@@ -16,21 +16,51 @@ describe("speechBubbleClickDecision", () => {
     ).toBe("select");
   });
 
-  it("speechBubbleClickDecision_doubleClickStartsEditOnEdge", () => {
+  it("speechBubbleClickDecision_doubleClickOnEdgeSelectsLikeClick", () => {
     const edge = document.createElement("div");
     edge.className = "sidebar-bubble-edge-hit";
+    edge.setAttribute("data-bubble-edge", "left");
+    edge.setAttribute("data-bubble-id", "b1");
     expect(
       speechBubbleClickDecision({
         target: edge,
         clickCount: 2,
         linkMode: false,
       }),
-    ).toBe("start-edit");
+    ).toBe("select");
     expect(
       speechBubbleClickDecision({
         target: edge,
         clickCount: 2,
         linkMode: true,
+      }),
+    ).toBe("none");
+  });
+
+  it("speechBubbleClickDecision_doubleClickOnCornerSelectsLikeClick", () => {
+    const corner = document.createElement("div");
+    corner.className = "sidebar-bubble-corner-hit";
+    corner.setAttribute("data-bubble-corner", "top-right");
+    corner.setAttribute("data-bubble-id", "b1");
+    expect(
+      speechBubbleClickDecision({
+        target: corner,
+        clickCount: 2,
+        linkMode: false,
+      }),
+    ).toBe("select");
+  });
+
+  it("speechBubbleClickDecision_doubleClickOnTopEdgeStartsEdit", () => {
+    const edge = document.createElement("div");
+    edge.className = "sidebar-bubble-edge-hit";
+    edge.setAttribute("data-bubble-edge", "top");
+    edge.setAttribute("data-bubble-id", "b1");
+    expect(
+      speechBubbleClickDecision({
+        target: edge,
+        clickCount: 2,
+        linkMode: false,
       }),
     ).toBe("start-edit");
   });
@@ -48,6 +78,8 @@ describe("speechBubbleClickDecision", () => {
   it("speechBubbleClickDecision_tripleClickSelectsAll", () => {
     const edge = document.createElement("div");
     edge.className = "sidebar-bubble-edge-hit";
+    edge.setAttribute("data-bubble-edge", "left");
+    edge.setAttribute("data-bubble-id", "b1");
     const textarea = document.createElement("textarea");
     textarea.className = "sidebar-bubble-textarea";
     const textSpan = document.createElement("span");
