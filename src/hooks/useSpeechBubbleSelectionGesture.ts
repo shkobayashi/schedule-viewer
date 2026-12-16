@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
-import {
-  selectsUnselectedBubble,
-  type SpeechBubbleHitRegion,
-} from "../model/speechBubbleGesture";
+import type { SpeechBubbleHitRegion } from "../model/speechBubbleGesture";
+import { speechBubbleSelectionAction } from "../model/speechBubbleSelection";
 import type { ScheduleId } from "../model/types";
 
 export type SpeechBubbleSelectionGestureRegion =
@@ -77,20 +75,22 @@ export function useSpeechBubbleSelectionGesture(options: {
         clientY - pending.startY,
       );
       if (
-        selectsUnselectedBubble({
+        speechBubbleSelectionAction({
           phase: "move",
           button: 0,
           wasSelectedAtDown: pending.wasSelectedAtDown,
           region: pending.region,
           distancePx,
-        })
+          linkMode,
+          modifiers: { shift: false, ctrl: false, meta: false },
+        }) === "select-single"
       ) {
         selectBubble(pending.bubbleId);
         return true;
       }
       return false;
     },
-    [selectBubble],
+    [linkMode, selectBubble],
   );
 
   const applyUpSelection = useCallback(
@@ -101,13 +101,16 @@ export function useSpeechBubbleSelectionGesture(options: {
         clientX - pending.startX,
         clientY - pending.startY,
       );
-      const shouldSelect = selectsUnselectedBubble({
-        phase: "up",
-        button: 0,
-        wasSelectedAtDown: pending.wasSelectedAtDown,
-        region: pending.region,
-        distancePx,
-      });
+      const shouldSelect =
+        speechBubbleSelectionAction({
+          phase: "up",
+          button: 0,
+          wasSelectedAtDown: pending.wasSelectedAtDown,
+          region: pending.region,
+          distancePx,
+          linkMode,
+          modifiers: { shift: false, ctrl: false, meta: false },
+        }) === "select-single";
       clearPending(pointerId);
       if (shouldSelect) {
         selectBubble(pending.bubbleId);
@@ -115,7 +118,7 @@ export function useSpeechBubbleSelectionGesture(options: {
       }
       return false;
     },
-    [clearPending, selectBubble],
+    [clearPending, linkMode, selectBubble],
   );
 
   useEffect(() => {

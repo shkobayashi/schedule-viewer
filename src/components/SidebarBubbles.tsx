@@ -61,7 +61,7 @@ import {
   useSpeechBubbleDragInteractionLock,
 } from "../hooks/useSpeechBubbleDragInteractionLock";
 import { useSpeechBubbleTextEdit } from "../hooks/useSpeechBubbleTextEdit";
-import { speechBubbleEditPressDecision } from "../model/speechBubbleEditPress";
+import { speechBubblePointerDownDecision } from "../model/speechBubblePointerDown";
 import {
   BUBBLE_MOVE_THRESHOLD_PX,
   hitTest,
@@ -1069,30 +1069,36 @@ export function SidebarBubbles({
     bubble: SpeechBubble,
     event: ReactPointerEvent<HTMLElement>,
   ) => {
-    if (collapsedBubbleIds.has(bubble.id)) return;
-    if (!canEditDocument || editingBubbleId != null || linkMode) return;
-    if (event.button !== 0) {
-      event.stopPropagation();
+    const collapsed = collapsedBubbleIds.has(bubble.id);
+    const decision = speechBubblePointerDownDecision({
+      target: event.target,
+      button: event.button,
+      bubbleId: bubble.id,
+      editingBubbleId,
+      linkMode,
+      canEditDocument,
+      bubbleCollapsed: collapsed,
+      bubbleSelected: selectedBubbleId === bubble.id,
+      allowMove: true,
+      allowResize: true,
+      listener: "edge",
+    });
+    if (decision.kind === "ignore") {
+      if (decision.stopPropagation) {
+        event.stopPropagation();
+      }
       return;
     }
     event.stopPropagation();
-    const hit = hitTest({ target: event.target });
-    if (hit.kind !== "hit" || hit.bubbleId !== bubble.id) return;
-    if (hit.region === "body") {
+    if (decision.kind === "move") {
       beginMove(bubble, event);
       return;
     }
-    if (hit.region !== "edge") return;
-    if (hit.widthEdge != null) {
-      if (selectedBubbleId === bubble.id) {
-        beginWidthResize(bubble, event, hit.widthEdge);
-        return;
-      }
-      captureRegionFromTarget(event, bubble.id, "edge");
-      beginMove(bubble, event);
+    if (decision.kind === "resize") {
+      beginWidthResize(bubble, event, decision.widthEdge);
       return;
     }
-    captureRegionFromTarget(event, bubble.id, "edge");
+    captureRegionFromTarget(event, bubble.id, decision.region);
   };
 
   const stopToggleBubbleEvent = (event: { stopPropagation: () => void }) => {
@@ -1167,11 +1173,14 @@ export function SidebarBubbles({
             roundBoxOrigin={false}
             collapsedHasSidebarBubbleClass={true}
             emitAttachDataset={false}
+            linkMode={linkMode}
+            editingBubbleId={editingBubbleId}
             shellTypography={shellStyle}
             hasCustomFill={chrome.backgroundColor != null}
             shellColor={chrome.color ?? undefined}
             onToggleCollapsed={collapseBubbleFromToggle}
             onSelect={selectBubble}
+            onStartEdit={() => startEdit(bubble)}
             onBubbleContextMenu={onBubbleContextMenu}
             showCollapseToggle={!editing}
             expandedBorderTopWidthPx={borderPx.box}
@@ -1192,45 +1201,28 @@ export function SidebarBubbles({
             expandedShellProps={{
               onPointerDown: (event) => {
                 event.stopPropagation();
-                if (event.target !== event.currentTarget) return;
-                if (collapsedBubbleIds.has(bubble.id)) return;
-                if (!canEditDocument || editingBubbleId != null) return;
-                if (event.button !== 0) return;
-                captureRegionFromTarget(event, bubble.id, "edge");
-              },
-              onClick: (event) => {
-                event.stopPropagation();
-                if (!linkMode) {
-                  selectBubble(bubble.id);
+                const decision = speechBubblePointerDownDecision({
+                  target: event.target,
+                  button: event.button,
+                  bubbleId: bubble.id,
+                  editingBubbleId,
+                  linkMode,
+                  canEditDocument,
+                  bubbleCollapsed: collapsed,
+                  bubbleSelected: selected,
+                  allowMove: true,
+                  allowResize: true,
+                  listener: "shell",
+                });
+                if (decision.kind === "capture") {
+                  captureRegionFromTarget(event, bubble.id, decision.region);
                 }
-              },
-              onDoubleClick: (event) => {
-                event.stopPropagation();
-                startEdit(bubble);
               },
               onPointerEnter: () => setHoveredBubbleIdUnlessLocked(bubble.id),
               onPointerLeave: () => {
                 setHoveredBubbleId((current) =>
                   current === bubble.id ? null : current,
                 );
-              },
-              onContextMenu: (event) => {
-                const decision = speechBubbleEditPressDecision({
-                  eventType: "contextmenu",
-                  target: event.target,
-                  editingBubbleId,
-                });
-                if (decision === "keep") return;
-                if (
-                  decision === "commit-and-prevent" ||
-                  decision === "commit-and-pass"
-                ) {
-                  return;
-                }
-                event.preventDefault();
-                event.stopPropagation();
-                selectBubble(bubble.id);
-                onBubbleContextMenu(bubble.id, event.clientX, event.clientY);
               },
             }}
           >
@@ -1257,7 +1249,34 @@ export function SidebarBubbles({
               onEditKeyDown={textEdit.onEditKeyDown}
               onTextareaPointerDown={textEdit.bindTextareaPointerDown}
               onMeasure={(height) => remeasureBubble(bubble.id, height)}
-              onBodyPointerDown={(event) => beginMove(bubble, event)}
+              onBodyPointerDown={(event) => {
+                const decision = speechBubblePointerDownDecision({
+                  target: event.target,
+                  button: event.button,
+                  bubbleId: bubble.id,
+                  editingBubbleId,
+                  linkMode,
+                  canEditDocument,
+                  bubbleCollapsed: collapsed,
+                  bubbleSelected: selected,
+                  allowMove: true,
+                  allowResize: true,
+                  listener: "body",
+                });
+                if (decision.kind === "ignore") {
+                  if (decision.stopPropagation) {
+                    event.stopPropagation();
+                  }
+                  return;
+                }
+                if (decision.kind === "move") {
+                  beginMove(bubble, event);
+                  return;
+                }
+                if (decision.kind === "capture") {
+                  captureRegionFromTarget(event, bubble.id, decision.region);
+                }
+              }}
             />
           </SpeechBubbleBox>
         );
