@@ -282,20 +282,36 @@ export async function realDoubleClick(
 
 export function realContextMenu(
   target: HTMLElement,
-  init: { clientX: number; clientY: number },
+  clientX: number,
+  clientY: number,
 ): void {
-  const { clientX, clientY } = init;
   act(() => {
     fireEvent.pointerDown(target, {
       bubbles: true,
+      cancelable: true,
       button: 2,
+      buttons: 2,
       clientX,
       clientY,
       pointerId: 1,
       pointerType: "mouse",
     });
-    fireEvent.mouseDown(target, { bubbles: true, button: 2, clientX, clientY });
-    fireEvent.contextMenu(target, { bubbles: true, clientX, clientY });
+    fireEvent.pointerUp(target, {
+      bubbles: true,
+      cancelable: true,
+      button: 2,
+      buttons: 0,
+      clientX,
+      clientY,
+      pointerId: 1,
+      pointerType: "mouse",
+    });
+    fireEvent.contextMenu(target, {
+      bubbles: true,
+      cancelable: true,
+      clientX,
+      clientY,
+    });
   });
 }
 
