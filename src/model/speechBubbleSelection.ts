@@ -1,4 +1,5 @@
 import { BUBBLE_MOVE_THRESHOLD_PX } from "./speechBubbleGesture";
+import { isSelectionToggleModifier } from "./taskSelection";
 import type { ScheduleId } from "./types";
 
 export function soleSelectedBubbleId(
@@ -9,8 +10,9 @@ export function soleSelectedBubbleId(
 
 export function singleBubbleActionAllowed(
   selectedBubbleIds: readonly ScheduleId[],
+  selectedTaskIds: readonly ScheduleId[],
 ): boolean {
-  return soleSelectedBubbleId(selectedBubbleIds) != null;
+  return selectedBubbleIds.length === 1 && selectedTaskIds.length === 0;
 }
 
 export type SpeechBubbleSelectionRegion =
@@ -21,7 +23,11 @@ export type SpeechBubbleSelectionRegion =
   | "collapseToggle"
   | "outside";
 
-export type SpeechBubbleSelectionAction = "none" | "select-single";
+export type SpeechBubbleSelectionAction =
+  | { kind: "none" }
+  | { kind: "select-single"; clearOther: boolean }
+  | { kind: "add" }
+  | { kind: "remove" };
 
 const SELECTABLE_REGIONS: ReadonlySet<SpeechBubbleSelectionRegion> = new Set([
   "edge",
@@ -50,32 +56,51 @@ export function speechBubbleSelectionAction(input: {
   distancePx: number;
   linkMode: boolean;
   modifiers: { shift: boolean; ctrl: boolean; meta: boolean };
+  commandKey: boolean;
 }): SpeechBubbleSelectionAction {
-  void input.modifiers;
-
   if (input.phase === "down") {
-    return "none";
+    return { kind: "none" };
   }
 
   if (input.phase === "click") {
-    return input.linkMode ? "none" : "select-single";
+    return { kind: "none" };
   }
 
   if (input.linkMode) {
-    return "none";
+    return { kind: "none" };
   }
 
   if (input.button !== 0) {
-    return "none";
-  }
-  if (input.wasSelectedAtDown) {
-    return "none";
+    return { kind: "none" };
   }
   if (!SELECTABLE_REGIONS.has(input.region)) {
-    return "none";
+    return { kind: "none" };
   }
+
   if (input.phase === "move") {
-    return input.distancePx >= BUBBLE_MOVE_THRESHOLD_PX ? "select-single" : "none";
+    if (input.wasSelectedAtDown) {
+      return { kind: "none" };
+    }
+    if (input.distancePx >= BUBBLE_MOVE_THRESHOLD_PX) {
+      return { kind: "select-single", clearOther: false };
+    }
+    return { kind: "none" };
   }
-  return input.distancePx < BUBBLE_MOVE_THRESHOLD_PX ? "select-single" : "none";
+
+  if (input.distancePx >= BUBBLE_MOVE_THRESHOLD_PX) {
+    return { kind: "none" };
+  }
+
+  const { shift, ctrl, meta } = input.modifiers;
+  const toggleMod = isSelectionToggleModifier(
+    { shiftKey: shift, ctrlKey: ctrl, metaKey: meta },
+    input.commandKey,
+  );
+
+  if (shift || toggleMod) {
+    return input.wasSelectedAtDown ? { kind: "remove" } : { kind: "add" };
+  }
+
+  const clearOther = !shift && !ctrl && !meta;
+  return { kind: "select-single", clearOther };
 }

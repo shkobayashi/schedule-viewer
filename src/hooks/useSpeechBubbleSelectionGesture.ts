@@ -35,8 +35,9 @@ export function isSelectableBubbleRegion(
 export function useSpeechBubbleSelectionGesture(options: {
   linkMode: boolean;
   selectBubble: (bubbleId: ScheduleId) => void;
+  commandKey?: boolean;
 }) {
-  const { linkMode, selectBubble } = options;
+  const { linkMode, selectBubble, commandKey = false } = options;
   const pendingRef = useRef<PendingGesture | null>(null);
 
   const clearPending = useCallback((pointerId?: number) => {
@@ -92,27 +93,27 @@ export function useSpeechBubbleSelectionGesture(options: {
         clientX - pending.startX,
         clientY - pending.startY,
       );
-      if (
-        speechBubbleSelectionAction({
-          phase: "move",
-          button: 0,
-          wasSelectedAtDown: pending.wasSelectedAtDown,
-          region: pending.region,
-          distancePx,
-          linkMode,
-          modifiers: speechBubblePointerModifiers({
-            shiftKey,
-            ctrlKey,
-            metaKey,
-          }),
-        }) === "select-single"
-      ) {
+      const action = speechBubbleSelectionAction({
+        phase: "move",
+        button: 0,
+        wasSelectedAtDown: pending.wasSelectedAtDown,
+        region: pending.region,
+        distancePx,
+        linkMode,
+        modifiers: speechBubblePointerModifiers({
+          shiftKey,
+          ctrlKey,
+          metaKey,
+        }),
+        commandKey,
+      });
+      if (action.kind === "select-single") {
         selectBubble(pending.bubbleId);
         return true;
       }
       return false;
     },
-    [linkMode, selectBubble],
+    [commandKey, linkMode, selectBubble],
   );
 
   const applyUpSelection = useCallback(
@@ -130,20 +131,21 @@ export function useSpeechBubbleSelectionGesture(options: {
         clientX - pending.startX,
         clientY - pending.startY,
       );
-      const shouldSelect =
-        speechBubbleSelectionAction({
-          phase: "up",
-          button: 0,
-          wasSelectedAtDown: pending.wasSelectedAtDown,
-          region: pending.region,
-          distancePx,
-          linkMode,
-          modifiers: speechBubblePointerModifiers({
-            shiftKey,
-            ctrlKey,
-            metaKey,
-          }),
-        }) === "select-single";
+      const action = speechBubbleSelectionAction({
+        phase: "up",
+        button: 0,
+        wasSelectedAtDown: pending.wasSelectedAtDown,
+        region: pending.region,
+        distancePx,
+        linkMode,
+        modifiers: speechBubblePointerModifiers({
+          shiftKey,
+          ctrlKey,
+          metaKey,
+        }),
+        commandKey,
+      });
+      const shouldSelect = action.kind === "select-single";
       clearPending(pointerId);
       if (shouldSelect) {
         selectBubble(pending.bubbleId);
@@ -151,7 +153,7 @@ export function useSpeechBubbleSelectionGesture(options: {
       }
       return false;
     },
-    [clearPending, linkMode, selectBubble],
+    [clearPending, commandKey, linkMode, selectBubble],
   );
 
   useEffect(() => {

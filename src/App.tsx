@@ -4602,13 +4602,25 @@ function App() {
         schedule.createSpeechBubbleForRow(rowId),
       onEditSpeechBubble: () => schedule.requestSpeechBubbleEdit(),
       onDeleteSpeechBubble: () => {
-        if (!singleBubbleActionAllowed(schedule.selectedBubbleIds)) return;
+        if (
+          !singleBubbleActionAllowed(
+            schedule.selectedBubbleIds,
+            schedule.selectedTaskIds,
+          )
+        )
+          return;
         const bubbleId = soleSelectedBubbleId(schedule.selectedBubbleIds);
         if (bubbleId == null) return;
         schedule.deleteSpeechBubble(bubbleId);
       },
       onToggleSpeechBubbleBold: () => {
-        if (!singleBubbleActionAllowed(schedule.selectedBubbleIds)) return;
+        if (
+          !singleBubbleActionAllowed(
+            schedule.selectedBubbleIds,
+            schedule.selectedTaskIds,
+          )
+        )
+          return;
         const bubbleId = soleSelectedBubbleId(schedule.selectedBubbleIds);
         if (bubbleId == null) return;
         const bubble = schedule.bubbles?.find((item) => item.id === bubbleId);
@@ -4617,19 +4629,37 @@ function App() {
         });
       },
       onSetSpeechBubbleFontSizeSm: () => {
-        if (!singleBubbleActionAllowed(schedule.selectedBubbleIds)) return;
+        if (
+          !singleBubbleActionAllowed(
+            schedule.selectedBubbleIds,
+            schedule.selectedTaskIds,
+          )
+        )
+          return;
         const bubbleId = soleSelectedBubbleId(schedule.selectedBubbleIds);
         if (bubbleId == null) return;
         schedule.commitSpeechBubbleStyle(bubbleId, { fontSize: "sm" });
       },
       onSetSpeechBubbleFontSizeMd: () => {
-        if (!singleBubbleActionAllowed(schedule.selectedBubbleIds)) return;
+        if (
+          !singleBubbleActionAllowed(
+            schedule.selectedBubbleIds,
+            schedule.selectedTaskIds,
+          )
+        )
+          return;
         const bubbleId = soleSelectedBubbleId(schedule.selectedBubbleIds);
         if (bubbleId == null) return;
         schedule.commitSpeechBubbleStyle(bubbleId, { fontSize: "md" });
       },
       onSetSpeechBubbleFontSizeLg: () => {
-        if (!singleBubbleActionAllowed(schedule.selectedBubbleIds)) return;
+        if (
+          !singleBubbleActionAllowed(
+            schedule.selectedBubbleIds,
+            schedule.selectedTaskIds,
+          )
+        )
+          return;
         const bubbleId = soleSelectedBubbleId(schedule.selectedBubbleIds);
         if (bubbleId == null) return;
         schedule.commitSpeechBubbleStyle(bubbleId, { fontSize: "lg" });
