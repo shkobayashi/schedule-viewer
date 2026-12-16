@@ -1429,27 +1429,15 @@ describe("SpeechBubbleMultiSelect", () => {
 
   it("editCommit_chartBarEditClearsTaskSoDragAndRetargetStart", async () => {
     await mountForPlace("bar");
-    const bubble = await bubbleElement("bar", CHART_BAR_BUBBLE);
-    realClick(bodyHost(bubble));
-    await expectSelectedBubbleIds([CHART_BAR_BUBBLE]);
-    await expectSelectedTaskIds([]);
     const taskRow = screen.getByText("設計").closest(".sidebar-row.task");
     if (!(taskRow instanceof HTMLElement)) throw new Error("task row missing");
-    fireEvent.click(taskRow, {
-      button: 0,
-      bubbles: true,
-      shiftKey: true,
-      clientX: 80,
-      clientY: 80,
-    });
-    await expectSelectedBubbleIds([CHART_BAR_BUBBLE]);
+    realClick(taskRow);
+    await expectSelectedBubbleIds([]);
     await expectSelectedTaskIds([CHART_BAR_TASK_A]);
-    expect(
-      document.querySelector(".chart-bar-bubbles-overlay .sidebar-bubble-retarget-handle"),
-    ).toBeNull();
+    const bubble = await bubbleElement("bar", CHART_BAR_BUBBLE);
     const text = bubble.querySelector(".sidebar-bubble-text");
     if (!(text instanceof HTMLElement)) throw new Error("bubble text missing");
-    realDoubleClick(text);
+    realDoubleClick(text, { shiftKey: true });
     const textarea = await waitFor(() => {
       const el = bubble.querySelector(".sidebar-bubble-textarea");
       if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");

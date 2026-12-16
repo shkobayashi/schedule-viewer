@@ -261,7 +261,9 @@ function dispatchPrimaryClick(
   detail: number,
   clientX: number,
   clientY: number,
+  shiftKey = false,
 ): void {
+  const modifier = shiftKey ? { shiftKey: true as const } : {};
   const pointer = {
     bubbles: true,
     button: 0,
@@ -269,8 +271,9 @@ function dispatchPrimaryClick(
     clientY,
     pointerId: 1,
     pointerType: "mouse",
+    ...modifier,
   };
-  const mouse = { bubbles: true, button: 0, clientX, clientY, detail };
+  const mouse = { bubbles: true, button: 0, clientX, clientY, detail, ...modifier };
   act(() => {
     fireEvent.pointerDown(target, pointer);
     fireEvent.mouseDown(target, mouse);
@@ -282,19 +285,21 @@ function dispatchPrimaryClick(
 
 export type RealDoubleClickOptions = {
   afterFirstClick?: () => void | Promise<void>;
+  shiftKey?: boolean;
 };
 
 export async function realDoubleClick(
   target: HTMLElement,
   options: RealDoubleClickOptions = {},
 ): Promise<MouseEvent> {
+  const shiftKey = options.shiftKey ?? false;
   const { clientX, clientY } = clientCenter(target);
   const slot = layoutSlotKey(target);
-  dispatchPrimaryClick(target, 1, clientX, clientY);
+  dispatchPrimaryClick(target, 1, clientX, clientY, shiftKey);
   await flushMicrotasks(5);
   await options.afterFirstClick?.();
   const secondTarget = resolveSecondClickTarget(clientX, clientY, target);
-  dispatchPrimaryClick(secondTarget, 2, clientX, clientY);
+  dispatchPrimaryClick(secondTarget, 2, clientX, clientY, shiftKey);
   await flushMicrotasks(5);
   const dblclickTarget = resolveDblclickTarget(clientX, clientY, target, slot);
   const dblclick = new MouseEvent("dblclick", {
@@ -304,6 +309,7 @@ export async function realDoubleClick(
     button: 0,
     clientX,
     clientY,
+    ...(shiftKey ? { shiftKey: true } : {}),
   });
   patchDblclickStopPropagation(dblclick);
   act(() => {
