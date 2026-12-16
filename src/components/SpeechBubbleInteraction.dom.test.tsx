@@ -817,4 +817,113 @@ describe("SpeechBubbleInteraction", () => {
       expect(screen.getByRole("menuitem", { name: "削除" })).toBeTruthy();
     });
   }, 15000);
+
+  it.each([
+    ["interaction_sidebar_editDoubleClickPlacesCaret", "sidebar", "place-caret", "既存の吹き出し", 7],
+    ["interaction_bar_editDoubleClickPlacesCaret", "bar", "place-caret", "バー吹き出し", 6],
+    ["interaction_milestone_editDoubleClickPlacesCaret", "milestone", "place-caret", "マイルストン吹き出し", 10],
+    ["interaction_predecessor_editDoubleClickPlacesCaret", "predecessor", "place-caret", "前後線吹き出し", 7],
+    ["interaction_connection_editDoubleClickPlacesCaret", "connection", "place-caret", "繋がり吹き出し", 7],
+    ["interaction_sidebar_tripleClickSelectsAll", "sidebar", "select-all", "既存の吹き出し", 7],
+    ["interaction_bar_tripleClickSelectsAll", "bar", "select-all", "バー吹き出し", 6],
+    ["interaction_milestone_tripleClickSelectsAll", "milestone", "select-all", "マイルストン吹き出し", 10],
+    ["interaction_predecessor_tripleClickSelectsAll", "predecessor", "select-all", "前後線吹き出し", 7],
+    ["interaction_connection_tripleClickSelectsAll", "connection", "select-all", "繋がり吹き出し", 7],
+  ])(
+    "%s",
+    async (testName, place, clickCase, text, end) => {
+      const jsonPath = `/tmp/sbi/${testName}.json`;
+      if (place === "sidebar") {
+        await mountApp(
+          { path: jsonPath, contents: smokeScheduleJsonWithExistingBubble() },
+          invoke,
+        );
+        await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+        await dismissFirstRunIfPresent();
+        await expandSidebarUntilTask("設計");
+      } else if (place === "bar") {
+        await mountApp({ path: jsonPath, contents: scheduleJsonFilteredBarBubble() }, invoke);
+        await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+        await dismissFirstRunIfPresent();
+        await expandSidebarUntilTask("設計");
+        await ensureChartBarVisible();
+      } else if (place === "milestone") {
+        await mountApp({ path: jsonPath, contents: scheduleJsonMilestoneBubble() }, invoke);
+        await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+        await dismissFirstRunIfPresent();
+        await expandSidebarUntilTask("設計");
+        await ensureChartMilestoneVisible();
+      } else if (place === "predecessor") {
+        await mountApp(
+          { path: jsonPath, contents: scheduleJsonFilteredPredecessorBubble() },
+          invoke,
+        );
+        await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+        await dismissFirstRunIfPresent();
+        await expandSidebarUntilTask("設計");
+        await expandSidebarUntilTask("実装");
+        await ensureChartLinkVisible();
+      } else if (place === "connection") {
+        await mountApp(
+          { path: jsonPath, contents: scheduleJsonFilteredConnectionBubble() },
+          invoke,
+        );
+        await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+        await dismissFirstRunIfPresent();
+        await expandSidebarUntilTask("設計");
+        await expandSidebarUntilTask("実装");
+        await ensureChartLinkVisible();
+      } else {
+        throw new Error(`unknown place: ${place}`);
+      }
+
+      let bubble: HTMLElement;
+      if (place === "sidebar") {
+        bubble = await waitFor(() => bubbleByText(text));
+      } else if (place === "bar") {
+        bubble = document.querySelector(`[data-bubble-id="${CHART_BAR_BUBBLE}"]`) as HTMLElement;
+      } else if (place === "milestone") {
+        bubble = document.querySelector(`[data-bubble-id="${CHART_MS_BUBBLE}"]`) as HTMLElement;
+      } else if (place === "predecessor") {
+        bubble = document.querySelector(
+          `[data-bubble-id="${CHART_LINK_PRED_BUBBLE}"]`,
+        ) as HTMLElement;
+      } else {
+        bubble = document.querySelector(
+          `[data-bubble-id="${CHART_LINK_CONN_BUBBLE}"]`,
+        ) as HTMLElement;
+      }
+
+      fireEvent.doubleClick(bodyHost(bubble));
+      const textarea = await waitFor(() => {
+        const el = bubble.querySelector(".sidebar-bubble-textarea");
+        if (!(el instanceof HTMLTextAreaElement)) {
+          throw new Error("textarea missing");
+        }
+        return el;
+      });
+
+      expect(textarea.value).toBe(text);
+      expect(textarea.selectionStart).toBe(0);
+      expect(textarea.selectionEnd).toBe(end);
+
+      if (clickCase === "place-caret") {
+        fireEvent.doubleClick(textarea);
+        expect(textarea.value).toBe(text);
+        expect(textarea.selectionStart).toBe(end);
+        expect(textarea.selectionEnd).toBe(end);
+        expect(bubble.querySelector(".sidebar-bubble-textarea")).toBe(textarea);
+      } else {
+        textarea.setSelectionRange(1, 1);
+        expect(textarea.selectionStart).toBe(1);
+        expect(textarea.selectionEnd).toBe(1);
+        fireEvent.click(textarea, { detail: 3 });
+        expect(textarea.value).toBe(text);
+        expect(textarea.selectionStart).toBe(0);
+        expect(textarea.selectionEnd).toBe(end);
+        expect(bubble.querySelector(".sidebar-bubble-textarea")).toBe(textarea);
+      }
+    },
+    20000,
+  );
 });
