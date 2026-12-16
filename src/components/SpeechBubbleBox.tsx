@@ -10,6 +10,7 @@ import {
 } from "react";
 import { EXPLANATION_OVERLAY_CAPTURE_ATTR } from "../model/captureMainForMcp";
 import {
+  BUBBLE_MOVE_THRESHOLD_PX,
   hitTest,
   speechBubbleCornerHitInlineStyle,
   speechBubbleEdgeHitInlineStyle,
@@ -180,7 +181,19 @@ export function SpeechBubbleBox(props: SpeechBubbleBoxProps) {
   const collapseTogglePartnerClickListenerRef = useRef<
     ((event: MouseEvent) => void) | null
   >(null);
+  const collapseTogglePartnerPointerDownListenerRef = useRef<
+    ((event: PointerEvent) => void) | null
+  >(null);
+  const collapseTogglePartnerTimeoutRef = useRef<ReturnType<
+    typeof setTimeout
+  > | null>(null);
   const collapseTogglePartnerCollapsedPhaseRef = useRef(false);
+  const collapseTogglePartnerOriginRef = useRef<{
+    x: number;
+    y: number;
+  } | null>(null);
+  const onToggleCollapsedRef = useRef(onToggleCollapsed);
+  onToggleCollapsedRef.current = onToggleCollapsed;
 
   const removeCollapseTogglePartnerClickListener = () => {
     const listener = collapseTogglePartnerClickListenerRef.current;
@@ -188,6 +201,18 @@ export function SpeechBubbleBox(props: SpeechBubbleBoxProps) {
       window.removeEventListener("click", listener, true);
       collapseTogglePartnerClickListenerRef.current = null;
     }
+    const pointerDownListener =
+      collapseTogglePartnerPointerDownListenerRef.current;
+    if (pointerDownListener != null) {
+      window.removeEventListener("pointerdown", pointerDownListener, true);
+      collapseTogglePartnerPointerDownListenerRef.current = null;
+    }
+    const timeout = collapseTogglePartnerTimeoutRef.current;
+    if (timeout != null) {
+      clearTimeout(timeout);
+      collapseTogglePartnerTimeoutRef.current = null;
+    }
+    collapseTogglePartnerOriginRef.current = null;
   };
 
   useEffect(() => {
@@ -230,12 +255,16 @@ export function SpeechBubbleBox(props: SpeechBubbleBoxProps) {
     }
   };
 
-  const armCollapseTogglePartnerClickListener = (collapsedPhase: boolean) => {
+  const armCollapseTogglePartnerClickListener = (
+    collapsedPhase: boolean,
+    clientX: number,
+    clientY: number,
+  ) => {
     removeCollapseTogglePartnerClickListener();
     collapseTogglePartnerCollapsedPhaseRef.current = collapsedPhase;
+    collapseTogglePartnerOriginRef.current = { x: clientX, y: clientY };
     const listener = (partnerEvent: MouseEvent) => {
-      window.removeEventListener("click", listener, true);
-      collapseTogglePartnerClickListenerRef.current = null;
+      removeCollapseTogglePartnerClickListener();
       if (partnerEvent.detail >= 2) {
         handleCollapseToggleClick(
           partnerEvent,
@@ -245,10 +274,37 @@ export function SpeechBubbleBox(props: SpeechBubbleBoxProps) {
     };
     collapseTogglePartnerClickListenerRef.current = listener;
     window.addEventListener("click", listener, true);
+
+    const pointerDownListener = (event: PointerEvent) => {
+      const origin = collapseTogglePartnerOriginRef.current;
+      if (origin == null) {
+        removeCollapseTogglePartnerClickListener();
+        return;
+      }
+      const distancePx = Math.hypot(
+        event.clientX - origin.x,
+        event.clientY - origin.y,
+      );
+      if (distancePx >= BUBBLE_MOVE_THRESHOLD_PX) {
+        removeCollapseTogglePartnerClickListener();
+      }
+    };
+    collapseTogglePartnerPointerDownListenerRef.current = pointerDownListener;
+    window.addEventListener("pointerdown", pointerDownListener, true);
+
+    collapseTogglePartnerTimeoutRef.current = setTimeout(() => {
+      collapseTogglePartnerTimeoutRef.current = null;
+      removeCollapseTogglePartnerClickListener();
+    }, 500);
   };
 
   const handleCollapseToggleClick = (
-    event: { detail: number; stopPropagation: () => void },
+    event: {
+      detail: number;
+      stopPropagation: () => void;
+      clientX: number;
+      clientY: number;
+    },
     collapsedPhase: boolean,
   ) => {
     if (event.detail >= 2) {
@@ -256,7 +312,7 @@ export function SpeechBubbleBox(props: SpeechBubbleBoxProps) {
         phase: "click",
         collapsed: collapsedPhase,
         distancePx: 0,
-        onToggleCollapsed: () => onToggleCollapsed(bubbleId),
+        onToggleCollapsed: () => onToggleCollapsedRef.current(bubbleId),
         onStartEdit,
       });
       collapseToggleMaxDistancePxRef.current = 0;
@@ -273,7 +329,11 @@ export function SpeechBubbleBox(props: SpeechBubbleBoxProps) {
       onStartEdit,
     });
     if (decision.kind === "toggle") {
-      armCollapseTogglePartnerClickListener(collapsedPhase);
+      armCollapseTogglePartnerClickListener(
+        collapsedPhase,
+        event.clientX,
+        event.clientY,
+      );
     }
     collapseToggleMaxDistancePxRef.current = 0;
     collapseTogglePointerOriginRef.current = null;

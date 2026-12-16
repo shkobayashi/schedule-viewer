@@ -34,6 +34,7 @@ import {
   installMatchMedia,
   mountApp,
   openCommandPalette,
+  realDoubleClick,
 } from "../test/appDomMount";
 import { seedRegressionCatalogs } from "../test/scheduleFileFlowTestEnv";
 import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
@@ -719,6 +720,51 @@ describe("SpeechBubbleInteraction", () => {
     expect(bubble.querySelector(".sidebar-bubble-textarea")).toBeNull();
   }, 15000);
 
+  it("interaction_sidebar_explanationToggleDblclickTogglesTwice", async () => {
+    await mountApp(
+      {
+        path: "/tmp/sbi/sidebar-explanation-toggle-dblclick.json",
+        contents: smokeScheduleJsonWithExistingBubble(),
+      },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    const bubbleHost = await waitFor(() => bubbleByText("既存の吹き出し"));
+    await runMcpTool(mcpBridge, "explain_view", { taskIds: [TASK_DESIGN] });
+    await waitFor(() => {
+      expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
+      within(bubbleHost).getByRole("button", { name: "吹き出しを畳む" });
+    });
+    const toggle = within(bubbleHost).getByRole("button", {
+      name: "吹き出しを畳む",
+    });
+    await realDoubleClick(toggle, {
+      afterFirstClick: async () => {
+        await waitFor(() => {
+          const flipped = within(document.body).getByRole("button", {
+            name: "吹き出しを展開",
+          });
+          expect(flipped.getAttribute("data-bubble-id")).toBe(PRELOADED_BUBBLE_ID);
+        });
+      },
+    });
+    const restoredButton = await waitFor(() => {
+      const host = document.querySelector(
+        `[data-bubble-id="${PRELOADED_BUBBLE_ID}"]`,
+      ) as HTMLElement;
+      expect(host.getAttribute("data-bubble-id")).toBe(PRELOADED_BUBBLE_ID);
+      return within(host).getByRole("button", { name: "吹き出しを畳む" });
+    });
+    expect(restoredButton).toHaveAccessibleName("吹き出しを畳む");
+    const bubbleHostAfter = document.querySelector(
+      `[data-bubble-id="${PRELOADED_BUBBLE_ID}"]`,
+    ) as HTMLElement;
+    expect(within(bubbleHostAfter).queryByRole("textbox")).toBeNull();
+    expect(screen.queryByText("説明を表示しています")).not.toBeInTheDocument();
+  }, 20000);
+
   it("interaction_sidebar_toggleClickCollapses", async () => {
     await mountApp({ path: "/tmp/sbi/sidebar-toggle-click.json", contents: smokeScheduleJsonWithExistingBubble() }, invoke);
     await waitForMcpScreenBridgeReady(invoke, mcpBridge);
@@ -918,24 +964,21 @@ describe("SpeechBubbleInteraction", () => {
         });
       }
 
-      const rect = button.getBoundingClientRect();
-      const clientX = rect.left + rect.width / 2;
-      const clientY = rect.top + rect.height / 2;
-
-      fireEvent.click(button, { bubbles: true, detail: 1, clientX, clientY });
-
-      await waitFor(() => {
-        if (oppositeName === "吹き出しを展開") {
-          const flipped = within(document.body).getByRole("button", { name: oppositeName });
-          expect(flipped.getAttribute("data-bubble-id")).toBe(bubbleId);
-          return;
-        }
-        const host = document.querySelector(`[data-bubble-id="${bubbleId}"]`) as HTMLElement;
-        expect(host.getAttribute("data-bubble-id")).toBe(bubbleId);
-        within(host).getByRole("button", { name: oppositeName });
+      const dblclick = await realDoubleClick(button, {
+        afterFirstClick: async () => {
+          await waitFor(() => {
+            if (oppositeName === "吹き出しを展開") {
+              const flipped = within(document.body).getByRole("button", { name: oppositeName });
+              expect(flipped.getAttribute("data-bubble-id")).toBe(bubbleId);
+              return;
+            }
+            const host = document.querySelector(`[data-bubble-id="${bubbleId}"]`) as HTMLElement;
+            expect(host.getAttribute("data-bubble-id")).toBe(bubbleId);
+            within(host).getByRole("button", { name: oppositeName });
+          });
+        },
       });
-
-      fireEvent.click(document.body, { bubbles: true, detail: 2, clientX, clientY });
+      expect(dblclick.cancelBubble).toBe(true);
 
       const restoredButton = await waitFor(() => {
         if (startName === "吹き出しを展開") {
@@ -947,24 +990,6 @@ describe("SpeechBubbleInteraction", () => {
         expect(host.getAttribute("data-bubble-id")).toBe(bubbleId);
         return within(host).getByRole("button", { name: startName });
       });
-
-      const dblclick = new MouseEvent("dblclick", {
-        bubbles: true,
-        cancelable: true,
-        detail: 2,
-        clientX,
-        clientY,
-      });
-      const nativeStopPropagation = dblclick.stopPropagation.bind(dblclick);
-      dblclick.stopPropagation = () => {
-        nativeStopPropagation();
-        Object.defineProperty(dblclick, "cancelBubble", {
-          configurable: true,
-          value: dblclick.cancelBubble,
-        });
-      };
-      restoredButton.dispatchEvent(dblclick);
-      expect(dblclick.cancelBubble).toBe(true);
 
       expect(restoredButton).toHaveAccessibleName(startName);
       const bubbleHostAfter = document.querySelector(`[data-bubble-id="${bubbleId}"]`) as HTMLElement;
@@ -1239,7 +1264,7 @@ describe("SpeechBubbleInteraction", () => {
     await dismissFirstRunIfPresent();
     await expandSidebarUntilTask("設計");
     const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
-    fireEvent.doubleClick(leftEdgeHost(bubble));
+    await realDoubleClick(leftEdgeHost(bubble));
     expect(within(bubble).queryByRole("textbox")).toBeNull();
     await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
   }, 15000);
@@ -1251,7 +1276,7 @@ describe("SpeechBubbleInteraction", () => {
     await expandSidebarUntilTask("設計");
     await ensureChartBarVisible();
     const bubble = document.querySelector(`[data-bubble-id="${CHART_BAR_BUBBLE}"]`) as HTMLElement;
-    fireEvent.doubleClick(leftEdgeHost(bubble));
+    await realDoubleClick(leftEdgeHost(bubble));
     expect(within(bubble).queryByRole("textbox")).toBeNull();
     await expectSelectedBubbleIds([CHART_BAR_BUBBLE]);
   }, 15000);
@@ -1263,7 +1288,7 @@ describe("SpeechBubbleInteraction", () => {
     await expandSidebarUntilTask("設計");
     await ensureChartMilestoneVisible();
     const bubble = document.querySelector(`[data-bubble-id="${CHART_MS_BUBBLE}"]`) as HTMLElement;
-    fireEvent.doubleClick(leftEdgeHost(bubble));
+    await realDoubleClick(leftEdgeHost(bubble));
     expect(within(bubble).queryByRole("textbox")).toBeNull();
     await expectSelectedBubbleIds([CHART_MS_BUBBLE]);
   }, 15000);
@@ -1279,7 +1304,7 @@ describe("SpeechBubbleInteraction", () => {
     await expandSidebarUntilTask("実装");
     await ensureChartLinkVisible();
     const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_PRED_BUBBLE}"]`) as HTMLElement;
-    fireEvent.doubleClick(leftEdgeHost(bubble));
+    await realDoubleClick(leftEdgeHost(bubble));
     expect(within(bubble).queryByRole("textbox")).toBeNull();
     await expectSelectedBubbleIds([CHART_LINK_PRED_BUBBLE]);
   }, 15000);
@@ -1295,7 +1320,7 @@ describe("SpeechBubbleInteraction", () => {
     await expandSidebarUntilTask("実装");
     await ensureChartLinkVisible();
     const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_CONN_BUBBLE}"]`) as HTMLElement;
-    fireEvent.doubleClick(leftEdgeHost(bubble));
+    await realDoubleClick(leftEdgeHost(bubble));
     expect(within(bubble).queryByRole("textbox")).toBeNull();
     await expectSelectedBubbleIds([CHART_LINK_CONN_BUBBLE]);
   }, 15000);
