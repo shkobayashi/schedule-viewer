@@ -76,4 +76,84 @@ describe("speechBubbleContextMenuDecision", () => {
       }),
     ).toEqual({ kind: "bubble-menu", select: true });
   });
+
+  it("speechBubbleContextMenuDecision_part4ToggleDoesNotSelect", () => {
+    const toggle = document.createElement("button");
+    toggle.className = "sidebar-bubble-toggle";
+    expect(
+      speechBubbleContextMenuDecision({
+        target: toggle,
+        editingBubbleId: null,
+        linkMode: false,
+        guardLinkMode: false,
+      }),
+    ).toEqual({ kind: "bubble-menu", select: false });
+  });
+
+  it("speechBubbleContextMenuDecision_part4CollapsedMarkerDoesNotSelect", () => {
+    const marker = document.createElement("button");
+    marker.className = "sidebar-bubble-toggle sidebar-bubble-collapsed-marker";
+    expect(
+      speechBubbleContextMenuDecision({
+        target: marker,
+        editingBubbleId: null,
+        linkMode: false,
+        guardLinkMode: false,
+      }),
+    ).toEqual({ kind: "bubble-menu", select: false });
+  });
+
+  it("speechBubbleContextMenuDecision_edgeBodyTextTailSelect", () => {
+    const classes = [
+      "sidebar-bubble-edge-hit",
+      "sidebar-bubble-body",
+      "sidebar-bubble-text",
+      "sidebar-bubble-tail-hit",
+    ] as const;
+    for (const className of classes) {
+      const el = document.createElement("div");
+      el.className = className;
+      expect(
+        speechBubbleContextMenuDecision({
+          target: el,
+          editingBubbleId: null,
+          linkMode: false,
+          guardLinkMode: false,
+        }),
+      ).toEqual({ kind: "bubble-menu", select: true });
+    }
+  });
+
+  it("speechBubbleContextMenuDecision_linkModeExpandedToggleDoesNotSelect", () => {
+    const toggle = document.createElement("button");
+    toggle.className = "sidebar-bubble-toggle";
+    expect(
+      speechBubbleContextMenuDecision({
+        target: toggle,
+        editingBubbleId: null,
+        linkMode: true,
+        guardLinkMode: false,
+      }),
+    ).toEqual({ kind: "bubble-menu", select: false });
+  });
+
+  it("speechBubbleContextMenuDecision_editingOtherToggleDoesNotSelect", () => {
+    const otherId = "bubble-other";
+    const toggle = document.createElement("button");
+    toggle.className = "sidebar-bubble-toggle";
+    toggle.setAttribute("data-bubble-id", otherId);
+    document.body.appendChild(toggle);
+    try {
+      expect(
+        speechBubbleContextMenuDecision({
+          target: toggle,
+          editingBubbleId: editingId,
+          linkMode: false,
+          guardLinkMode: false,
+        }),
+      ).toEqual({ kind: "bubble-menu", select: false });
+    } finally {
+      toggle.remove();
+    }
+  });
 });
