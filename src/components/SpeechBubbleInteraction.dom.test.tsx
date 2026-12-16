@@ -286,35 +286,48 @@ function part4ToggleButton(
 
 const PART4_CONTEXT_MENU_CASES: Array<
   [string, SpeechBubblePlace, "expanded" | "collapsed", "unselected" | "selected", boolean]
-> = (() => {
-  const places: SpeechBubblePlace[] = [
-    "sidebar",
-    "bar",
-    "milestone",
-    "predecessor",
-    "connection",
-  ];
-  const rows: Array<
-    [string, SpeechBubblePlace, "expanded" | "collapsed", "unselected" | "selected", boolean]
-  > = [];
-  for (const place of places) {
-    for (const collapse of ["expanded", "collapsed"] as const) {
-      for (const selection of ["unselected", "selected"] as const) {
-        for (const linkMode of [false, true] as const) {
-          const linkSuffix = linkMode ? "_linkMode" : "";
-          rows.push([
-            `interaction_${place}_${collapse}_${selection}${linkSuffix}_part4ContextMenu`,
-            place,
-            collapse,
-            selection,
-            linkMode,
-          ]);
-        }
-      }
-    }
-  }
-  return rows;
-})();
+> = [
+  ["interaction_sidebar_expanded_unselected_part4ContextMenu", "sidebar", "expanded", "unselected", false],
+  ["interaction_sidebar_expanded_unselected_linkMode_part4ContextMenu", "sidebar", "expanded", "unselected", true],
+  ["interaction_sidebar_expanded_selected_part4ContextMenu", "sidebar", "expanded", "selected", false],
+  ["interaction_sidebar_expanded_selected_linkMode_part4ContextMenu", "sidebar", "expanded", "selected", true],
+  ["interaction_sidebar_collapsed_unselected_part4ContextMenu", "sidebar", "collapsed", "unselected", false],
+  ["interaction_sidebar_collapsed_unselected_linkMode_part4ContextMenu", "sidebar", "collapsed", "unselected", true],
+  ["interaction_sidebar_collapsed_selected_part4ContextMenu", "sidebar", "collapsed", "selected", false],
+  ["interaction_sidebar_collapsed_selected_linkMode_part4ContextMenu", "sidebar", "collapsed", "selected", true],
+  ["interaction_bar_expanded_unselected_part4ContextMenu", "bar", "expanded", "unselected", false],
+  ["interaction_bar_expanded_unselected_linkMode_part4ContextMenu", "bar", "expanded", "unselected", true],
+  ["interaction_bar_expanded_selected_part4ContextMenu", "bar", "expanded", "selected", false],
+  ["interaction_bar_expanded_selected_linkMode_part4ContextMenu", "bar", "expanded", "selected", true],
+  ["interaction_bar_collapsed_unselected_part4ContextMenu", "bar", "collapsed", "unselected", false],
+  ["interaction_bar_collapsed_unselected_linkMode_part4ContextMenu", "bar", "collapsed", "unselected", true],
+  ["interaction_bar_collapsed_selected_part4ContextMenu", "bar", "collapsed", "selected", false],
+  ["interaction_bar_collapsed_selected_linkMode_part4ContextMenu", "bar", "collapsed", "selected", true],
+  ["interaction_milestone_expanded_unselected_part4ContextMenu", "milestone", "expanded", "unselected", false],
+  ["interaction_milestone_expanded_unselected_linkMode_part4ContextMenu", "milestone", "expanded", "unselected", true],
+  ["interaction_milestone_expanded_selected_part4ContextMenu", "milestone", "expanded", "selected", false],
+  ["interaction_milestone_expanded_selected_linkMode_part4ContextMenu", "milestone", "expanded", "selected", true],
+  ["interaction_milestone_collapsed_unselected_part4ContextMenu", "milestone", "collapsed", "unselected", false],
+  ["interaction_milestone_collapsed_unselected_linkMode_part4ContextMenu", "milestone", "collapsed", "unselected", true],
+  ["interaction_milestone_collapsed_selected_part4ContextMenu", "milestone", "collapsed", "selected", false],
+  ["interaction_milestone_collapsed_selected_linkMode_part4ContextMenu", "milestone", "collapsed", "selected", true],
+  ["interaction_predecessor_expanded_unselected_part4ContextMenu", "predecessor", "expanded", "unselected", false],
+  ["interaction_predecessor_expanded_unselected_linkMode_part4ContextMenu", "predecessor", "expanded", "unselected", true],
+  ["interaction_predecessor_expanded_selected_part4ContextMenu", "predecessor", "expanded", "selected", false],
+  ["interaction_predecessor_expanded_selected_linkMode_part4ContextMenu", "predecessor", "expanded", "selected", true],
+  ["interaction_predecessor_collapsed_unselected_part4ContextMenu", "predecessor", "collapsed", "unselected", false],
+  ["interaction_predecessor_collapsed_unselected_linkMode_part4ContextMenu", "predecessor", "collapsed", "unselected", true],
+  ["interaction_predecessor_collapsed_selected_part4ContextMenu", "predecessor", "collapsed", "selected", false],
+  ["interaction_predecessor_collapsed_selected_linkMode_part4ContextMenu", "predecessor", "collapsed", "selected", true],
+  ["interaction_connection_expanded_unselected_part4ContextMenu", "connection", "expanded", "unselected", false],
+  ["interaction_connection_expanded_unselected_linkMode_part4ContextMenu", "connection", "expanded", "unselected", true],
+  ["interaction_connection_expanded_selected_part4ContextMenu", "connection", "expanded", "selected", false],
+  ["interaction_connection_expanded_selected_linkMode_part4ContextMenu", "connection", "expanded", "selected", true],
+  ["interaction_connection_collapsed_unselected_part4ContextMenu", "connection", "collapsed", "unselected", false],
+  ["interaction_connection_collapsed_unselected_linkMode_part4ContextMenu", "connection", "collapsed", "unselected", true],
+  ["interaction_connection_collapsed_selected_part4ContextMenu", "connection", "collapsed", "selected", false],
+  ["interaction_connection_collapsed_selected_linkMode_part4ContextMenu", "connection", "collapsed", "selected", true],
+];
 
 async function ensureChartBarVisible() {
   fireEvent.click(screen.getByRole("button", { name: "今日" }));
