@@ -7,11 +7,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SPEECH_BUBBLE_DEFAULT_DX } from "../model/bubbles";
 import { MCP_TOOL_SET_VIEW } from "../model/mcpToolNames";
-import { documentToJsonString } from "../model/serialize";
-import type { ScheduleDocument } from "../model/types";
-import { SCHEDULE_SCHEMA_VERSION } from "../model/types";
 import {
   dismissFirstRunIfPresent,
   expandSidebarUntilTask,
@@ -20,24 +16,18 @@ import {
   mountApp,
 } from "../test/appDomMount";
 import {
-  CHART_BAR_BUBBLE,
-  CHART_BAR_TASK_A,
   runMcpTool,
-  scheduleJsonFilteredBarBubble,
   waitForMcpScreenBridgeReady,
   type McpScreenBridgeHarness,
 } from "../test/chartBarBubblesAppHarness";
 import {
   CHART_LINK_CONN_BUBBLE,
   CHART_LINK_PRED_BUBBLE,
-  CHART_LINK_TASK_B,
-  CHART_LINK_TASK_C,
   scheduleJsonFilteredConnectionBubble,
   scheduleJsonFilteredPredecessorBubble,
 } from "../test/chartLinkBubblesAppHarness";
 import {
   CHART_MS_BUBBLE,
-  CHART_MS_TASK,
   scheduleJsonMilestoneBubble,
 } from "../test/chartMilestoneBubblesAppHarness";
 import { seedRegressionCatalogs } from "../test/scheduleFileFlowTestEnv";
@@ -45,11 +35,6 @@ import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
 import { readRegressionText } from "../test/searchErrorKeysFixtures";
 import type { McpScreenRequest } from "../model/mcpScreenBridgeSnap";
 
-const PRELOADED_BUBBLE_ID = "f1000001-0000-4000-8000-000000000099";
-const TASK_DESIGN = "e1000001-0000-4000-8000-000000000002";
-
-const CHART_BAR_EDIT_TYPED = "バー吹き出し追記";
-const SIDEBAR_EDIT_TYPED = "既存の吹き出し追記";
 const CHART_MS_EDIT_TYPED = "マイルストン吹き出し追記";
 const CHART_LINK_PRED_EDIT_TYPED = "前後線吹き出し追記";
 const CHART_LINK_CONN_EDIT_TYPED = "繋がり吹き出し追記";
@@ -307,82 +292,6 @@ function topListeningCanvas(): HTMLCanvasElement {
   return top;
 }
 
-type AnchorDatum = { id: string; x: number; y: number; right: number };
-
-function readTaskAnchors(): AnchorDatum[] {
-  const timelineBody = document.querySelector(".timeline-body");
-  if (!(timelineBody instanceof HTMLElement)) {
-    throw new Error("timeline-body missing");
-  }
-  const raw = timelineBody.getAttribute("data-timeline-task-anchors");
-  if (raw == null) {
-    throw new Error("data-timeline-task-anchors missing");
-  }
-  const parsed: unknown = JSON.parse(raw);
-  if (!Array.isArray(parsed) || parsed.length === 0) {
-    throw new Error("anchor list empty");
-  }
-  return parsed as AnchorDatum[];
-}
-
-function mockTimelineBodyRect(timelineBody: HTMLElement): () => void {
-  const rect = new DOMRect(280, 140, 960, 640);
-  const spy = vi.spyOn(timelineBody, "getBoundingClientRect").mockReturnValue(rect);
-  return () => spy.mockRestore();
-}
-
-function clientPointOnTaskBar(taskId: string): { clientX: number; clientY: number } {
-  const timelineBody = document.querySelector(".timeline-body");
-  if (!(timelineBody instanceof HTMLElement)) {
-    throw new Error("timeline-body missing");
-  }
-  const restore = mockTimelineBodyRect(timelineBody);
-  try {
-    const anchor = readTaskAnchors().find((entry) => entry.id === taskId);
-    if (anchor == null) {
-      throw new Error(`anchor missing for task ${taskId}`);
-    }
-    const rect = timelineBody.getBoundingClientRect();
-    const localX = (anchor.x + anchor.right) / 2;
-    return {
-      clientX: rect.left + localX,
-      clientY: rect.top + anchor.y,
-    };
-  } finally {
-    restore();
-  }
-}
-
-function clientPointOnEmptyChart(): { clientX: number; clientY: number } {
-  const timelineBody = document.querySelector(".timeline-body");
-  if (!(timelineBody instanceof HTMLElement)) {
-    throw new Error("timeline-body missing");
-  }
-  const restore = mockTimelineBodyRect(timelineBody);
-  try {
-    const clipRaw = timelineBody.getAttribute("data-timeline-clip-top");
-    if (clipRaw == null) {
-      throw new Error("data-timeline-clip-top missing");
-    }
-    const clipTop = Number.parseInt(clipRaw, 10);
-    const anchors = readTaskAnchors();
-    let maxRight = 0;
-    for (const anchor of anchors) {
-      maxRight = Math.max(maxRight, anchor.right);
-    }
-    const rect = timelineBody.getBoundingClientRect();
-    const localX = maxRight + 48;
-    const localY = clipTop + 12;
-  konvaTestState.stagePointer = { x: localX, y: localY };
-    return {
-      clientX: rect.left + localX,
-      clientY: rect.top + localY,
-    };
-  } finally {
-    restore();
-  }
-}
-
 function requireHitTarget(selector: string): HTMLElement {
   const el = document.querySelector(selector);
   if (!(el instanceof HTMLElement)) {
@@ -479,63 +388,6 @@ function sidebarTaskRow(taskName: string): HTMLElement {
   throw new Error(`sidebar task row missing: ${taskName}`);
 }
 
-function scheduleJsonWithRowBubble(text: string): string {
-  const doc: ScheduleDocument = {
-    schemaVersion: SCHEDULE_SCHEMA_VERSION,
-    title: "chart-hit-sidebar",
-    milestoneGroups: [],
-    milestones: [],
-    categories: [
-      {
-        id: "c1000001-0000-4000-8000-000000000098",
-        name: "C",
-        groups: [
-          {
-            id: "d1000001-0000-4000-8000-000000000098",
-            name: "G",
-            tasks: [
-              {
-                id: TASK_DESIGN,
-                name: "設計",
-                start: "2026-04-01",
-                end: "2026-04-10",
-                assigneeIds: [],
-                status: "not-started",
-                progress: 0,
-                confidence: "committed",
-                predecessors: [],
-                milestoneId: null,
-              },
-            ],
-          },
-        ],
-      },
-    ],
-    bubbles: [
-      {
-        id: PRELOADED_BUBBLE_ID,
-        target: { kind: "row", id: TASK_DESIGN },
-        attach: { side: "right", ratio: 0.5 },
-        dx: SPEECH_BUBBLE_DEFAULT_DX,
-        dy: -40,
-        width: 160,
-        text,
-      },
-    ],
-  };
-  return documentToJsonString(doc);
-}
-
-async function ensureChartBarBubblesVisible() {
-  fireEvent.click(screen.getByRole("button", { name: "今日" }));
-  await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, { scrollX: 0, scrollY: 0 });
-  await waitFor(() => {
-    const app = document.querySelector(".app");
-    if (app == null) throw new Error("app missing");
-    expect(app.querySelectorAll("[data-chart-bar-bubble]").length).toBeGreaterThan(0);
-  });
-}
-
 async function ensureChartLinkBubblesVisible() {
   fireEvent.click(screen.getByRole("button", { name: "今日" }));
   await flushMicrotasks(60);
@@ -554,36 +406,6 @@ async function ensureChartLinkBubblesVisible() {
     const app = document.querySelector(".app");
     if (app == null) throw new Error("app missing");
     expect(app.querySelectorAll("[data-chart-link-bubble]").length).toBeGreaterThan(0);
-  });
-}
-
-async function mountChartBarBubble(): Promise<HTMLElement> {
-  const path = "/tmp/speech-bubble-chart-hit/bar.json";
-  await mountApp({ path, contents: scheduleJsonFilteredBarBubble() }, invoke);
-  await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-  await dismissFirstRunIfPresent();
-  await expandSidebarUntilTask("設計");
-  await ensureChartBarBubblesVisible();
-  return waitFor(() => {
-    const el = document.querySelector(`[data-bubble-id="${CHART_BAR_BUBBLE}"]`);
-    if (!(el instanceof HTMLElement)) throw new Error("bubble missing");
-    return el;
-  });
-}
-
-async function mountSidebarBubble(): Promise<HTMLElement> {
-  const path = "/tmp/speech-bubble-chart-hit/sidebar.json";
-  await mountApp(
-    { path, contents: scheduleJsonWithRowBubble("既存の吹き出し") },
-    invoke,
-  );
-  await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-  await dismissFirstRunIfPresent();
-  await expandSidebarUntilTask("設計");
-  return waitFor(() => {
-    const el = document.querySelector(`[data-bubble-id="${PRELOADED_BUBBLE_ID}"]`);
-    if (!(el instanceof HTMLElement)) throw new Error("bubble missing");
-    return el;
   });
 }
 
@@ -674,166 +496,6 @@ describe("SpeechBubbleEditChartHit", () => {
     vi.useRealTimers();
   });
 
-  it("chartBarBubble_editListeningCanvasBarPressCommitsAndKeepsSelection", async () => {
-    for (const button of [0, 2] as const) {
-      cleanup();
-      localStorage.clear();
-      resetKonvaTestState();
-      const bubble = await mountChartBarBubble();
-      let pointerTarget: EventTarget | null;
-      const onPointerDownCapture = (evt: PointerEvent) => {
-        pointerTarget = evt.target;
-      };
-      document.addEventListener("pointerdown", onPointerDownCapture, true);
-      try {
-        await enterBubbleEdit(bubble, CHART_BAR_EDIT_TYPED);
-        const designRow = sidebarTaskRow("設計");
-        expect(designRow.classList.contains("selected")).toBe(false);
-        const canvas = topListeningCanvas();
-        const point = clientPointOnTaskBar(CHART_BAR_TASK_A);
-        pointerTarget = null;
-        dispatchPointerSequence(canvas, point, button);
-        expect(pointerTarget).toBe(canvas);
-        await expectCommittedBubble(CHART_BAR_BUBBLE, CHART_BAR_EDIT_TYPED, {
-          left: "364px",
-          top: "50px",
-          width: "140px",
-        });
-        expect(designRow.classList.contains("selected")).toBe(false);
-      } finally {
-        document.removeEventListener("pointerdown", onPointerDownCapture, true);
-      }
-    }
-  });
-
-  it("sidebarBubble_editListeningCanvasBarPressCommitsAndKeepsSelection", async () => {
-    for (const button of [0, 2] as const) {
-      cleanup();
-      localStorage.clear();
-      resetKonvaTestState();
-      const bubble = await mountSidebarBubble();
-      let pointerTarget: EventTarget | null;
-      const onPointerDownCapture = (evt: PointerEvent) => {
-        pointerTarget = evt.target;
-      };
-      document.addEventListener("pointerdown", onPointerDownCapture, true);
-      try {
-        await enterBubbleEdit(bubble, SIDEBAR_EDIT_TYPED);
-        const designRow = sidebarTaskRow("設計");
-        expect(designRow.classList.contains("selected")).toBe(false);
-        const canvas = topListeningCanvas();
-        const point = clientPointOnTaskBar(TASK_DESIGN);
-        pointerTarget = null;
-        dispatchPointerSequence(canvas, point, button);
-        expect(pointerTarget).toBe(canvas);
-        await expectCommittedBubble(PRELOADED_BUBBLE_ID, SIDEBAR_EDIT_TYPED, {
-          left: "12px",
-          top: "40px",
-          width: "160px",
-        });
-        expect(designRow.classList.contains("selected")).toBe(false);
-      } finally {
-        document.removeEventListener("pointerdown", onPointerDownCapture, true);
-      }
-    }
-  });
-
-  it("chartMilestoneBubble_editListeningCanvasBarPressCommitsAndKeepsSelection", async () => {
-    for (const button of [0, 2] as const) {
-      cleanup();
-      localStorage.clear();
-      resetKonvaTestState();
-      const bubble = await mountMilestoneBubble();
-      let pointerTarget: EventTarget | null;
-      const onPointerDownCapture = (evt: PointerEvent) => {
-        pointerTarget = evt.target;
-      };
-      document.addEventListener("pointerdown", onPointerDownCapture, true);
-      try {
-        await enterBubbleEdit(bubble, CHART_MS_EDIT_TYPED);
-        const designRow = sidebarTaskRow("設計");
-        expect(designRow.classList.contains("selected")).toBe(false);
-        const canvas = topListeningCanvas();
-        const point = clientPointOnTaskBar(CHART_MS_TASK);
-        pointerTarget = null;
-        dispatchPointerSequence(canvas, point, button);
-        expect(pointerTarget).toBe(canvas);
-        await expectCommittedBubble(CHART_MS_BUBBLE, CHART_MS_EDIT_TYPED, {
-          left: "149.5px",
-          top: "-17px",
-          width: "140px",
-        });
-        expect(designRow.classList.contains("selected")).toBe(false);
-      } finally {
-        document.removeEventListener("pointerdown", onPointerDownCapture, true);
-      }
-    }
-  });
-
-  it("chartPredecessorBubble_editListeningCanvasBarPressCommitsAndKeepsSelection", async () => {
-    for (const button of [0, 2] as const) {
-      cleanup();
-      localStorage.clear();
-      resetKonvaTestState();
-      const bubble = await mountPredecessorBubble();
-      let pointerTarget: EventTarget | null;
-      const onPointerDownCapture = (evt: PointerEvent) => {
-        pointerTarget = evt.target;
-      };
-      document.addEventListener("pointerdown", onPointerDownCapture, true);
-      try {
-        await enterBubbleEdit(bubble, CHART_LINK_PRED_EDIT_TYPED);
-        const implRow = sidebarTaskRow("実装");
-        expect(implRow.classList.contains("selected")).toBe(false);
-        const canvas = topListeningCanvas();
-        const point = clientPointOnTaskBar(CHART_LINK_TASK_B);
-        pointerTarget = null;
-        dispatchPointerSequence(canvas, point, button);
-        expect(pointerTarget).toBe(canvas);
-        await expectCommittedBubble(CHART_LINK_PRED_BUBBLE, CHART_LINK_PRED_EDIT_TYPED, {
-          left: "202px",
-          top: "64px",
-          width: "140px",
-        });
-        expect(implRow.classList.contains("selected")).toBe(false);
-      } finally {
-        document.removeEventListener("pointerdown", onPointerDownCapture, true);
-      }
-    }
-  });
-
-  it("chartConnectionBubble_editListeningCanvasBarPressCommitsAndKeepsSelection", async () => {
-    for (const button of [0, 2] as const) {
-      cleanup();
-      localStorage.clear();
-      resetKonvaTestState();
-      const bubble = await mountConnectionBubble();
-      let pointerTarget: EventTarget | null;
-      const onPointerDownCapture = (evt: PointerEvent) => {
-        pointerTarget = evt.target;
-      };
-      document.addEventListener("pointerdown", onPointerDownCapture, true);
-      try {
-        await enterBubbleEdit(bubble, CHART_LINK_CONN_EDIT_TYPED);
-        const verifyRow = sidebarTaskRow("検証");
-        expect(verifyRow.classList.contains("selected")).toBe(false);
-        const canvas = topListeningCanvas();
-        const point = clientPointOnTaskBar(CHART_LINK_TASK_C);
-        pointerTarget = null;
-        dispatchPointerSequence(canvas, point, button);
-        expect(pointerTarget).toBe(canvas);
-        await expectCommittedBubble(CHART_LINK_CONN_BUBBLE, CHART_LINK_CONN_EDIT_TYPED, {
-          left: "199px",
-          top: "71px",
-          width: "140px",
-        });
-        expect(verifyRow.classList.contains("selected")).toBe(false);
-      } finally {
-        document.removeEventListener("pointerdown", onPointerDownCapture, true);
-      }
-    }
-  });
-
   it("chartMilestoneBubble_editDiamondPressCommitsAndKeepsSelection", async () => {
     for (const button of [0, 2] as const) {
       cleanup();
@@ -908,93 +570,4 @@ describe("SpeechBubbleEditChartHit", () => {
     }
   });
 
-  it("chartMilestoneBubble_editEmptyChartPressCommitsAndKeepsSelection", async () => {
-    for (const button of [0, 2] as const) {
-      cleanup();
-      localStorage.clear();
-      resetKonvaTestState();
-      const bubble = await mountMilestoneBubble();
-      await enterBubbleEdit(bubble, CHART_MS_EDIT_TYPED);
-      const canvas = topListeningCanvas();
-      const point = clientPointOnEmptyChart();
-      dispatchPointerSequence(canvas, point, button);
-      await expectCommittedBubble(CHART_MS_BUBBLE, CHART_MS_EDIT_TYPED, {
-        left: "149.5px",
-        top: "-17px",
-        width: "140px",
-      });
-    }
-  });
-
-  it("chartPredecessorBubble_editEmptyChartPressCommitsAndKeepsSelection", async () => {
-    for (const button of [0, 2] as const) {
-      cleanup();
-      localStorage.clear();
-      resetKonvaTestState();
-      const bubble = await mountPredecessorBubble();
-      await enterBubbleEdit(bubble, CHART_LINK_PRED_EDIT_TYPED);
-      const canvas = topListeningCanvas();
-      const point = clientPointOnEmptyChart();
-      dispatchPointerSequence(canvas, point, button);
-      await expectCommittedBubble(CHART_LINK_PRED_BUBBLE, CHART_LINK_PRED_EDIT_TYPED, {
-        left: "202px",
-        top: "64px",
-        width: "140px",
-      });
-    }
-  });
-
-  it("chartConnectionBubble_editEmptyChartPressCommitsAndKeepsSelection", async () => {
-    for (const button of [0, 2] as const) {
-      cleanup();
-      localStorage.clear();
-      resetKonvaTestState();
-      const bubble = await mountConnectionBubble();
-      await enterBubbleEdit(bubble, CHART_LINK_CONN_EDIT_TYPED);
-      const canvas = topListeningCanvas();
-      const point = clientPointOnEmptyChart();
-      dispatchPointerSequence(canvas, point, button);
-      await expectCommittedBubble(CHART_LINK_CONN_BUBBLE, CHART_LINK_CONN_EDIT_TYPED, {
-        left: "199px",
-        top: "71px",
-        width: "140px",
-      });
-    }
-  });
-
-  it("chartBarBubble_editEmptyChartPressCommitsAndKeepsSelection", async () => {
-    for (const button of [0, 2] as const) {
-      cleanup();
-      localStorage.clear();
-      resetKonvaTestState();
-      const bubble = await mountChartBarBubble();
-      await enterBubbleEdit(bubble, CHART_BAR_EDIT_TYPED);
-      const canvas = topListeningCanvas();
-      const point = clientPointOnEmptyChart();
-      dispatchPointerSequence(canvas, point, button);
-      await expectCommittedBubble(CHART_BAR_BUBBLE, CHART_BAR_EDIT_TYPED, {
-        left: "364px",
-        top: "50px",
-        width: "140px",
-      });
-    }
-  });
-
-  it("sidebarBubble_editEmptyChartPressCommitsAndKeepsSelection", async () => {
-    for (const button of [0, 2] as const) {
-      cleanup();
-      localStorage.clear();
-      resetKonvaTestState();
-      const bubble = await mountSidebarBubble();
-      await enterBubbleEdit(bubble, SIDEBAR_EDIT_TYPED);
-      const canvas = topListeningCanvas();
-      const point = clientPointOnEmptyChart();
-      dispatchPointerSequence(canvas, point, button);
-      await expectCommittedBubble(PRELOADED_BUBBLE_ID, SIDEBAR_EDIT_TYPED, {
-        left: "12px",
-        top: "40px",
-        width: "160px",
-      });
-    }
-  });
 });

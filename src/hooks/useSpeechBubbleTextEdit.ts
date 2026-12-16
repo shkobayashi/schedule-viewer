@@ -8,7 +8,7 @@ import {
   type MutableRefObject,
 } from "react";
 import { isSpeechBubbleDragInteractionLocked } from "./useSpeechBubbleDragInteractionLock";
-import { speechBubbleEditPointerAction } from "../model/speechBubbleGesture";
+import { speechBubbleEditPressDecision } from "../model/speechBubbleEditPress";
 import type { ScheduleId, SpeechBubble } from "../model/types";
 
 export type UseSpeechBubbleTextEditOptions = {
@@ -55,20 +55,6 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
   const editingBubbleIdRef = useRef<ScheduleId | null>(null);
   const commitEditRef = useRef<(bubbleId: ScheduleId) => void>(() => {});
   const selectBubbleRef = useRef(selectBubble);
-  const suppressEditContextMenuRef = useRef(false);
-
-  const isCommitPointerSuppressionTarget = (target: EventTarget | null): boolean => {
-    if (!(target instanceof Node)) return false;
-    const element = target instanceof Element ? target : target.parentElement;
-    if (element == null) return false;
-    if (element.closest(".sidebar-bubble") != null) return true;
-    if (element.closest(".konvajs-content") != null) return true;
-    if (element.closest("canvas") != null) return true;
-    if (element.closest("[data-konva-hit]") != null) return true;
-    if (element.closest(".sidebar-row") != null) return true;
-    if (element.closest('[role="menu"], [role="menuitem"]') != null) return true;
-    return false;
-  };
 
   const armCommitPointerFollowUpSuppression = useCallback((commitTarget: EventTarget | null) => {
     if (!(commitTarget instanceof Node)) return;
@@ -276,37 +262,29 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
     const onPointerDown = (event: PointerEvent) => {
       const editingId = editingBubbleIdRef.current;
       if (editingId == null) return;
-      const action = speechBubbleEditPointerAction({
+      const decision = speechBubbleEditPressDecision({
+        eventType: "pointerdown",
         target: event.target,
         editingBubbleId: editingId,
       });
-      if (action !== "commit") return;
-      const suppressFollowUp = isCommitPointerSuppressionTarget(event.target);
+      if (decision === "keep" || decision === "ignore") return;
       event.stopImmediatePropagation();
-      if (suppressFollowUp) {
+      if (decision === "commit-and-prevent") {
         event.preventDefault();
-        suppressEditContextMenuRef.current = true;
         armCommitPointerFollowUpSuppression(event.target);
       }
       commitEditRef.current(editingId);
       selectBubbleRef.current(editingId);
     };
     const onContextMenu = (event: MouseEvent) => {
-      if (suppressEditContextMenuRef.current) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        suppressEditContextMenuRef.current = false;
-        return;
-      }
       const editingId = editingBubbleIdRef.current;
       if (editingId == null) return;
-      const action = speechBubbleEditPointerAction({
+      const decision = speechBubbleEditPressDecision({
+        eventType: "contextmenu",
         target: event.target,
         editingBubbleId: editingId,
       });
-      if (action === "keep") return;
-      if (action !== "commit") return;
-      if (!isCommitPointerSuppressionTarget(event.target)) return;
+      if (decision !== "commit-and-prevent") return;
       event.preventDefault();
       event.stopImmediatePropagation();
     };
@@ -315,7 +293,6 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
     return () => {
       document.removeEventListener("pointerdown", onPointerDown, true);
       document.removeEventListener("contextmenu", onContextMenu, true);
-      suppressEditContextMenuRef.current = false;
     };
   }, [armCommitPointerFollowUpSuppression, editingBubbleId]);
 
