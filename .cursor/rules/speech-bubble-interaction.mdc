@@ -26,7 +26,7 @@ alwaysApply: false
 
 ## 選択
 
-選択は離したときに付きます。押しただけでは選びません。見るボタンは 0 だけです。0 以外の `pointerdown`、`pointermove`、`pointerup` では選びません。右クリックのメニューは、別の `contextmenu` です。未選択の縁、中身の空き、文字、棒でボタン 0 を押し、移動量が 3px 未満で離すと、その `pointerup` で選びます。押したまま動かすのも、3px 未満ならクリックです。未選択のまま 3px 以上動いた `pointermove` の時点で選び、そのあと移動または付け替えを続けます。3px ちょうどで選び、2px ではまだ選びません。しきい値は `BUBBLE_MOVE_THRESHOLD_PX` の 3 で、タスクバーの 8px には揃えません。付け替えを離したあとも、その吹き出しの id は選ばれたままです。すでに選ばれている吹き出しを押して離しても、選択は残ります。修飾キーが無いとき、別の吹き出しをこの操作で選ぶと、選ばれている id はその1件になります。Shift、Ctrl、⌘ が付くときは「複数選択」です。判断に使う吹き出しと部位は、押したときの target で覚え、離したときの target では取り直しません。
+選択は離したときに付きます。押しただけでは選びません。見るボタンは 0 だけです。0 以外の `pointerdown`、`pointermove`、`pointerup` では選びません。右クリックのメニューは、別の `contextmenu` です。未選択の縁、中身の空き、文字、棒でボタン 0 を押し、移動量が 3px 未満で離すと、その `pointerup` で選びます。押したまま動かすのも、3px 未満ならクリックです。未選択のまま 3px 以上動いた `pointermove` の時点で選び、そのあと移動または付け替えを続けます。3px ちょうどで選び、2px ではまだ選びません。しきい値は `BUBBLE_MOVE_THRESHOLD_PX` の 3 で、タスクバーの 8px には揃えません。付け替えを離したあとも、その吹き出しの id は選ばれたままです。すでに選ばれている吹き出しを押して離しても、選択は残ります。修飾キーが無いとき、別の吹き出しをこの操作で選ぶと、選ばれている id はその1件になります。Shift、Ctrl、⌘ が付いても、この整理の戻りは `select-single` のままです。足すことと1件を外すことは、「複数選択」の節で PR12 が書きます。判断に使う吹き出しと部位は、押したときの target で覚え、離したときの target では取り直しません。
 
 外を離すと、その吹き出しは未選択になります。外しは `pointerup` で、`clearsSpeechBubbleSelectionOnOutsidePointerDown` が外だと言ったときだけです。この判断はボタンを見ません。`pointerdown` では外しません。`pointerdown` の対象も `pointerup` の対象も外のときだけ外します。縁、中身の空き、文字、棒で始まった操作は、離した位置が外でも外しません。別の吹き出しに当たったときは、当たった吹き出しの部位として扱います。
 
@@ -38,9 +38,9 @@ alwaysApply: false
 
 id を1件だけ見る呼び出し（`selectedBubbleId` と、`onSelectedBubbleIdChange` が今渡している値）は、`soleSelectedBubbleId` だけが `selectedBubbleIds` から取ります。配列がちょうど1件のときだけその id で、0件と2件以上は null です。`selectedBubbleIds[0]` では取りません。`onSelectedBubbleIdChange` に id を渡すと、今の `setSelectedBubbleId` が配列をその1件か空に置き換えます。2件以上を書くのはこのコールバックではなく、同じ `selectedBubbleIds` を配列ごと置き換える側です。別の選択配列は作りません。
 
-移動、拡大縮小、付け替え、Enter、F2、キーでの畳む／展開を許すかは、`singleBubbleActionAllowed` だけが決めます。今の関数は、吹き出しの配列がちょうど1件のときだけ真です。パレットの削除、太字、文字サイズは、真のときだけその id を使います。キーとドラッグの開始は、渡された `selectedBubbleId` が null でないことを見ます。その id は `soleSelectedBubbleId` なので、2件以上のときは null です。PR12 は同じ関数に `selectedTaskIds` を足し、タスクが1件でも選ばれていれば偽にします。呼び出しを増やすのはその PR です。タスクだけの複数選択をまとめて動かす処理は、この関数を呼ばず、今の `selectedTaskIds` のままです。
+今、`singleBubbleActionAllowed` を呼ぶのはパレットの削除、太字、文字サイズだけです。真のときだけその id を使います。今の関数は、吹き出しの配列がちょうど1件のときだけ真です。移動、拡大縮小、付け替え、Enter、F2、キーでの畳む／展開は、渡された `selectedBubbleId` が null でないことを見ます。その id は `soleSelectedBubbleId` なので、2件以上のときは null です。これらを許すかを `singleBubbleActionAllowed` だけが決めるのは PR12 です。PR12 は同じ関数に `selectedTaskIds` を足し、タスクが1件でも選ばれていれば偽にします。タスクだけの複数選択をまとめて動かす処理は、この関数を呼ばず、今の `selectedTaskIds` のままです。
 
-Shift、Ctrl、⌘ を押しながらのクリックで、吹き出し同士、または吹き出しとタスクを一緒に選べます。すでに選ばれている吹き出しを、ボタン 0 のまま、これらの修飾キーのどれかを押して 3px 未満で離すと、その吹き出しだけを選択から外します。範囲では選びません。Mac では Ctrl は右クリックなので、外す修飾は `isSelectionToggleModifier` と同じく ⌘ だけです。Shift は Mac でも外す側に使います。未選択の吹き出しを同じ操作で離すと、その id を `selectedBubbleIds` に足し、タスクの選択は残します。タスクの Shift は、今の `selectTaskClick` の範囲のままです。Ctrl または ⌘ は、入っていれば外し、入っていなければ足します。修飾キー付きでタスクを押したとき、吹き出しの選択は残します。
+これは PR12 です。ボタン 0 のまま 3px 未満で離した `up` だけが、吹き出しの選択に足すか、1件を外します。吹き出しは範囲では選びません。すでに選ばれている吹き出しをこの `up` で離したとき、Shift、または `isSelectionToggleModifier` が真の修飾なら、その吹き出しだけを外します。未選択の吹き出しを同じ `up` で離すと、その id を `selectedBubbleIds` に足し、タスクの選択は残します。Mac では `isSelectionToggleModifier` は ⌘ だけが真です。Mac の Ctrl はトグルにせず、右クリックの節に従います。①②③⑤の右クリックはその吹き出しを選択済みにし、④の右クリックは選択の配列を変えません。Shift は Mac でも外す側に使います。タスクの Shift は、今の `selectTaskClick` の範囲のままです。タスクの Ctrl または ⌘ は、`isSelectionToggleModifier` が真のときだけ、入っていれば外し、入っていなければ足します。修飾キー付きでタスクを押したとき、吹き出しの選択は残します。
 
 修飾キーのないクリックは、押した1件だけに戻します。吹き出しなら `selectedBubbleIds` をその1件にし、タスクの選択を空にします。タスクなら `selectTaskClick` の単一選択にし、吹き出しの選択を空にします。今の画面は、もう一方の選択を空にしません。空にするのは PR12 です。
 
