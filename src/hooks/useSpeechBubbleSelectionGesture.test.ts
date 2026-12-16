@@ -60,4 +60,46 @@ describe("useSpeechBubbleSelectionGesture", () => {
       meta: false,
     });
   });
+
+  it("pointermove modifiers reach speechBubbleSelectionAction when they differ from pointerdown", () => {
+    const selectionActionSpy = vi.spyOn(
+      speechBubbleSelection,
+      "speechBubbleSelectionAction",
+    );
+    const selectBubble = vi.fn();
+    const { result } = renderHook(() =>
+      useSpeechBubbleSelectionGesture({ linkMode: false, selectBubble }),
+    );
+
+    act(() => {
+      result.current.captureOnPointerDown(
+        {
+          button: 0,
+          pointerId: 1,
+          clientX: 10,
+          clientY: 10,
+          shiftKey: true,
+          ctrlKey: false,
+          metaKey: false,
+        },
+        "bubble-1",
+        "body",
+        false,
+      );
+    });
+
+    act(() => {
+      result.current.applyMoveSelection(14, 10, 1, false, true, false);
+    });
+
+    const moveCall = selectionActionSpy.mock.calls.find(
+      (call) => call[0].phase === "move",
+    );
+    expect(moveCall).toBeDefined();
+    expect(moveCall![0].modifiers).toEqual({
+      shift: false,
+      ctrl: true,
+      meta: false,
+    });
+  });
 });

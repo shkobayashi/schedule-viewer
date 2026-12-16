@@ -96,6 +96,44 @@ test("missing distancePx in SpeechBubbleBox is a violation", () => {
   );
 });
 
+test("speechBubblePointerModifiers(pending) in selection gesture is a violation", () => {
+  const sources = loadRealThreeFileTexts();
+  sources[selectionGesturePath] = readRepoFile(selectionGesturePath).replace(
+    /modifiers:\s*speechBubblePointerModifiers\([^)]+\),/,
+    "modifiers: speechBubblePointerModifiers(pending),",
+  );
+  const violations = findSpeechBubblePointerDecisionViolations(sources);
+  assert.ok(
+    violations.some(
+      (v) =>
+        v.includes(selectionGesturePath) &&
+        v.includes(
+          "speechBubblePointerModifiers argument must be the event modifiers, not pending",
+        ),
+    ),
+    violations.join("; "),
+  );
+});
+
+test("speechBubblePointerModifiers(pending.shiftKey) in selection gesture is a violation", () => {
+  const sources = loadRealThreeFileTexts();
+  sources[selectionGesturePath] = readRepoFile(selectionGesturePath).replace(
+    /modifiers:\s*speechBubblePointerModifiers\([^)]+\),/,
+    "modifiers: speechBubblePointerModifiers({ shiftKey: pending.shiftKey, ctrlKey: pending.ctrlKey, metaKey: pending.metaKey }),",
+  );
+  const violations = findSpeechBubblePointerDecisionViolations(sources);
+  assert.ok(
+    violations.some(
+      (v) =>
+        v.includes(selectionGesturePath) &&
+        v.includes(
+          "speechBubblePointerModifiers argument must be the event modifiers, not pending",
+        ),
+    ),
+    violations.join("; "),
+  );
+});
+
 test("stopCollapsedMarker string in scanned file is a violation", () => {
   const sources = loadRealThreeFileTexts();
   sources[sidebarBubblesPath] =
