@@ -646,6 +646,8 @@ describe("Sidebar speech bubbles", () => {
     await waitFor(() =>
       expect(middle.classList.contains("selected")).toBe(true),
     );
+    const middleBubbleId = middle.getAttribute("data-bubble-id");
+    if (middleBubbleId === null) throw new Error("middle bubble id missing");
     pressKey(document.body, { key: "Delete" });
     await waitFor(() =>
       expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(2),
@@ -654,7 +656,9 @@ describe("Sidebar speech bubbles", () => {
     await waitFor(() =>
       expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(3),
     );
-    const restoredMiddle = document.querySelectorAll(".sidebar-bubble")[1];
+    const restoredMiddle = document.querySelector(
+      `[data-bubble-id="${middleBubbleId}"]`,
+    );
     if (!(restoredMiddle instanceof HTMLElement)) {
       throw new Error("restored middle bubble missing");
     }
