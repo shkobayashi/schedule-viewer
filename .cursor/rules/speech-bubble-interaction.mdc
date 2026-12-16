@@ -92,7 +92,7 @@ Shift、Ctrl、⌘ を押しながらのクリックで、吹き出し同士、�
 
 選択が付くかは、`src/model/speechBubbleSelection.ts` の `speechBubbleSelectionAction` だけが決める。押した直後、動かしたとき、離したとき、クリックの4つは、この関数の `phase` で分ける。Shift、Ctrl、⌘ を読んでも、この整理の戻り値は単一選択のままである。
 
-左一覧、チャートの吹き出し層、箱、棒、菱形、前後、繋がりのホストは、吹き出しの target を `closest`、`classList`、`matches`、`target === currentTarget` で部位に分けない。部位は `hitTest` と、`speechBubblePointerDownDecision`、`speechBubbleClickDecision`、`speechBubbleContextMenuDecision`、`speechBubbleSelectionAction` の中だけが分ける。カーソルは `speechBubbleEdgeHitInlineStyle` と `speechBubbleCornerHitInlineStyle` のままである。ホバーした id をチャートへ足すのは、この整理では行わない。
+左一覧、チャートの吹き出し層、箱、棒、菱形、前後、繋がりのホストは、吹き出しの target を `closest`、`classList`、`matches`、`target === currentTarget` で部位に分けない。部位は `hitTest` と、`speechBubblePointerDownDecision`、`speechBubbleClickDecision`、`speechBubbleContextMenuDecision`、`speechBubbleSelectionAction` の中だけが分ける。`SidebarBubbles.tsx` の選択記録、`SpeechBubbleLayer.tsx` の選択記録、`SpeechBubbleBox.tsx` のクリックがまだ呼んでいる `hitTest` は、この整理では残す。これらの `hitTest` を判定関数のうしろへ移すのは、後の PR である。カーソルは `speechBubbleEdgeHitInlineStyle` と `speechBubbleCornerHitInlineStyle` のままである。ホバーした id をチャートへ足すのは、この整理では行わない。
 
 ## 文字の選択
 

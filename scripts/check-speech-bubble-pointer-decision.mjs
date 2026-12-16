@@ -13,6 +13,7 @@ const files = [
   "src/components/ChartMilestoneBubbles.tsx",
   "src/components/ChartLinkBubbles.tsx",
   "src/components/ChartBubbleRetargetChrome.tsx",
+  "src/hooks/useSpeechBubbleSelectionGesture.ts",
 ];
 
 const patterns = [
