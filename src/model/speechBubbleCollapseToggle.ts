@@ -1,3 +1,5 @@
+import { BUBBLE_MOVE_THRESHOLD_PX } from "./speechBubbleGesture";
+
 export type SpeechBubbleCollapseToggleDecision =
   | { kind: "toggle"; stopPropagation: true }
   | { kind: "start-edit"; stopPropagation: true }
@@ -7,27 +9,18 @@ export type SpeechBubbleCollapseToggleDecision =
 export function speechBubbleCollapseToggleDecision(input: {
   phase: "pointerdown" | "click" | "dblclick";
   collapsed: boolean;
-  stopCollapsedMarker: boolean;
+  distancePx: number;
 }): SpeechBubbleCollapseToggleDecision {
   if (input.phase === "click") {
+    if (input.distancePx >= BUBBLE_MOVE_THRESHOLD_PX) {
+      return { kind: "stop", stopPropagation: true };
+    }
     return { kind: "toggle", stopPropagation: true };
   }
 
-  if (input.phase === "pointerdown") {
-    if (!input.collapsed) {
-      return { kind: "stop", stopPropagation: true };
-    }
-    if (input.stopCollapsedMarker) {
-      return { kind: "stop", stopPropagation: true };
-    }
-    return { kind: "pass", stopPropagation: false };
-  }
-
-  if (!input.collapsed) {
-    return { kind: "start-edit", stopPropagation: true };
-  }
-  if (input.stopCollapsedMarker) {
+  if (input.phase === "pointerdown" || input.phase === "dblclick") {
     return { kind: "stop", stopPropagation: true };
   }
-  return { kind: "pass", stopPropagation: false };
+
+  return { kind: "stop", stopPropagation: true };
 }

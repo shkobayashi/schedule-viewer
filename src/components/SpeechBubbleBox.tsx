@@ -53,7 +53,6 @@ type SpeechBubbleBoxProps = {
   onSelect?: (bubbleId: ScheduleId) => void;
   onStartEdit?: () => void;
   onBubbleContextMenu?: (bubbleId: ScheduleId, x: number, y: number) => void;
-  stopCollapsedMarker?: boolean;
   collapsedMarkerProps?: {
     onPointerEnter?: () => void;
     onPointerLeave?: () => void;
@@ -94,7 +93,7 @@ function applySpeechBubbleCollapseToggle(
   input: {
     phase: "pointerdown" | "click" | "dblclick";
     collapsed: boolean;
-    stopCollapsedMarker: boolean;
+    distancePx: number;
     onToggleCollapsed: () => void;
     onStartEdit?: () => void;
   },
@@ -102,7 +101,7 @@ function applySpeechBubbleCollapseToggle(
   const decision = speechBubbleCollapseToggleDecision({
     phase: input.phase,
     collapsed: input.collapsed,
-    stopCollapsedMarker: input.stopCollapsedMarker,
+    distancePx: input.distancePx,
   });
   if (decision.kind === "toggle") {
     if (decision.stopPropagation) {
@@ -122,6 +121,9 @@ function applySpeechBubbleCollapseToggle(
     if (decision.stopPropagation) {
       event.stopPropagation();
     }
+    return;
+  }
+  if (decision.kind === "pass") {
     return;
   }
 }
@@ -152,7 +154,6 @@ export function SpeechBubbleBox(props: SpeechBubbleBoxProps) {
     onSelect,
     onStartEdit,
     onBubbleContextMenu,
-    stopCollapsedMarker = false,
     collapsedMarkerProps,
     expandedShellProps,
     showCollapseToggle = true,
@@ -166,6 +167,75 @@ export function SpeechBubbleBox(props: SpeechBubbleBoxProps) {
 
   const positionLeft = roundBoxOrigin ? Math.round(boxLeft) : boxLeft;
   const positionTop = roundBoxOrigin ? Math.round(boxTop) : boxTop;
+  const collapseToggleMaxDistancePxRef = useRef(0);
+  const collapseTogglePointerOriginRef = useRef<{
+    x: number;
+    y: number;
+  } | null>(null);
+
+  const handleCollapseTogglePointerDown = (
+    event: ReactPointerEvent<HTMLButtonElement>,
+    collapsedPhase: boolean,
+  ) => {
+    collapseToggleMaxDistancePxRef.current = 0;
+    collapseTogglePointerOriginRef.current = {
+      x: event.clientX,
+      y: event.clientY,
+    };
+    applySpeechBubbleCollapseToggle(event, {
+      phase: "pointerdown",
+      collapsed: collapsedPhase,
+      distancePx: 0,
+      onToggleCollapsed: () => onToggleCollapsed(bubbleId),
+      onStartEdit,
+    });
+  };
+
+  const handleCollapseTogglePointerMove = (
+    event: ReactPointerEvent<HTMLButtonElement>,
+  ) => {
+    const origin = collapseTogglePointerOriginRef.current;
+    if (origin == null) {
+      return;
+    }
+    const distancePx = Math.hypot(
+      event.clientX - origin.x,
+      event.clientY - origin.y,
+    );
+    if (distancePx > collapseToggleMaxDistancePxRef.current) {
+      collapseToggleMaxDistancePxRef.current = distancePx;
+    }
+  };
+
+  const handleCollapseToggleClick = (
+    event: ReactMouseEvent<HTMLButtonElement>,
+    collapsedPhase: boolean,
+  ) => {
+    const distancePx = collapseToggleMaxDistancePxRef.current;
+    applySpeechBubbleCollapseToggle(event, {
+      phase: "click",
+      collapsed: collapsedPhase,
+      distancePx,
+      onToggleCollapsed: () => onToggleCollapsed(bubbleId),
+      onStartEdit,
+    });
+    collapseToggleMaxDistancePxRef.current = 0;
+    collapseTogglePointerOriginRef.current = null;
+  };
+
+  const handleCollapseToggleDoubleClick = (
+    event: ReactMouseEvent<HTMLButtonElement>,
+    collapsedPhase: boolean,
+  ) => {
+    applySpeechBubbleCollapseToggle(event, {
+      phase: "dblclick",
+      collapsed: collapsedPhase,
+      distancePx: collapseToggleMaxDistancePxRef.current,
+      onToggleCollapsed: () => onToggleCollapsed(bubbleId),
+      onStartEdit,
+    });
+  };
+
   const markerAttrs = markerDataset(marker);
   const attachAttrs =
     emitAttachDataset && attachSide != null && attachRatio != null
@@ -275,31 +345,14 @@ export function SpeechBubbleBox(props: SpeechBubbleBoxProps) {
         aria-expanded={false}
         aria-label="吹き出しを展開"
         onPointerDown={(event) => {
-          applySpeechBubbleCollapseToggle(event, {
-            phase: "pointerdown",
-            collapsed: true,
-            stopCollapsedMarker,
-            onToggleCollapsed: () => onToggleCollapsed(bubbleId),
-            onStartEdit,
-          });
+          handleCollapseTogglePointerDown(event, true);
         }}
+        onPointerMove={handleCollapseTogglePointerMove}
         onClick={(event) => {
-          applySpeechBubbleCollapseToggle(event, {
-            phase: "click",
-            collapsed: true,
-            stopCollapsedMarker,
-            onToggleCollapsed: () => onToggleCollapsed(bubbleId),
-            onStartEdit,
-          });
+          handleCollapseToggleClick(event, true);
         }}
         onDoubleClick={(event) => {
-          applySpeechBubbleCollapseToggle(event, {
-            phase: "dblclick",
-            collapsed: true,
-            stopCollapsedMarker,
-            onToggleCollapsed: () => onToggleCollapsed(bubbleId),
-            onStartEdit,
-          });
+          handleCollapseToggleDoubleClick(event, true);
         }}
         onPointerEnter={collapsedMarkerProps?.onPointerEnter}
         onPointerLeave={collapsedMarkerProps?.onPointerLeave}
@@ -429,31 +482,14 @@ export function SpeechBubbleBox(props: SpeechBubbleBoxProps) {
           aria-expanded={true}
           aria-label="吹き出しを畳む"
           onPointerDown={(event) => {
-            applySpeechBubbleCollapseToggle(event, {
-              phase: "pointerdown",
-              collapsed: false,
-              stopCollapsedMarker,
-              onToggleCollapsed: () => onToggleCollapsed(bubbleId),
-              onStartEdit,
-            });
+            handleCollapseTogglePointerDown(event, false);
           }}
+          onPointerMove={handleCollapseTogglePointerMove}
           onClick={(event) => {
-            applySpeechBubbleCollapseToggle(event, {
-              phase: "click",
-              collapsed: false,
-              stopCollapsedMarker,
-              onToggleCollapsed: () => onToggleCollapsed(bubbleId),
-              onStartEdit,
-            });
+            handleCollapseToggleClick(event, false);
           }}
           onDoubleClick={(event) => {
-            applySpeechBubbleCollapseToggle(event, {
-              phase: "dblclick",
-              collapsed: false,
-              stopCollapsedMarker,
-              onToggleCollapsed: () => onToggleCollapsed(bubbleId),
-              onStartEdit,
-            });
+            handleCollapseToggleDoubleClick(event, false);
           }}
         >
           {"\u2212"}
