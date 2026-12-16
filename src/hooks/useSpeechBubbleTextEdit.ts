@@ -31,6 +31,8 @@ export type UseSpeechBubbleTextEditOptions = {
   selectedBubbleIds?: readonly ScheduleId[];
   selectedTaskIds?: readonly ScheduleId[];
   clearTaskSelection?: () => void;
+  collapsedBubbleIds?: ReadonlySet<ScheduleId>;
+  onToggleSpeechBubbleCollapsed?: (bubbleId: ScheduleId) => void;
 };
 
 export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions) {
@@ -53,6 +55,8 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
     selectedBubbleIds: selectedBubbleIdsProp,
     selectedTaskIds = [],
     clearTaskSelection,
+    collapsedBubbleIds,
+    onToggleSpeechBubbleCollapsed,
   } = options;
 
   const [editingBubbleId, setEditingBubbleId] = useState<ScheduleId | null>(null);
@@ -181,6 +185,15 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
       }
       const bubble = findBubbleForEdit(bubbleId);
       if (bubble == null) return;
+      if (
+        collapsedBubbleIds?.has(bubbleId) &&
+        onToggleSpeechBubbleCollapsed != null
+      ) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        onToggleSpeechBubbleCollapsed(bubbleId);
+        return;
+      }
       event.preventDefault();
       event.stopImmediatePropagation();
       startEdit(bubble);
@@ -198,6 +211,8 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
     selectedBubbleIdsProp,
     selectedTaskIds,
     startEdit,
+    collapsedBubbleIds,
+    onToggleSpeechBubbleCollapsed,
   ]);
 
   useEffect(() => {

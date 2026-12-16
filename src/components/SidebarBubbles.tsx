@@ -455,6 +455,8 @@ export function SidebarBubbles({
     onEditingBubbleIdChange,
     onTextEditingChange,
     enableEnterShortcut: true,
+    collapsedBubbleIds,
+    onToggleSpeechBubbleCollapsed,
     selectedBubbleIds,
     selectedTaskIds,
     clearTaskSelection,

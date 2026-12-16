@@ -1270,6 +1270,63 @@ describe("SpeechBubbleMultiSelect", () => {
     }
   }, 120000);
 
+  it("multiSelect_enterUsesSharedHoverBeforeSelection", async () => {
+    for (const place of PLACES) {
+      const { first, second } = bubbleIdsForPlace(place);
+
+      await mountForPlace(place);
+      await selectSingleBubble(place, first);
+      const secondExpanded = await bubbleElement(place, second);
+      fireEvent.pointerEnter(secondExpanded);
+      pressKey(document.body, { key: "Enter" });
+      await waitFor(() => {
+        const secondHost = document.querySelector(`[data-bubble-id="${second}"]`);
+        if (secondHost == null) throw new Error("second bubble host missing");
+        expect(secondHost.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(1);
+        const firstHost = document.querySelector(`[data-bubble-id="${first}"]`);
+        if (firstHost == null) throw new Error("first bubble host missing");
+        expect(firstHost.querySelector(".sidebar-bubble-textarea")).toBeNull();
+      });
+      await expectSelectedBubbleIds([second]);
+      await expectSelectedTaskIds([]);
+      cleanup();
+
+      await mountForPlace(place);
+      await selectSingleBubble(place, first);
+      const secondToCollapse = await bubbleElement(place, second);
+      realClick(
+        within(secondToCollapse).getByRole("button", { name: "吹き出しを畳む" }),
+      );
+      const collapsedSecond = await collapsedMarkerElement(second);
+      fireEvent.pointerEnter(collapsedSecond);
+      pressKey(document.body, { key: "Enter" });
+      await waitFor(() => {
+        const firstHost = document.querySelector(`[data-bubble-id="${first}"]`);
+        if (firstHost == null) throw new Error("first bubble host missing");
+        expect(firstHost.querySelector(".sidebar-bubble-textarea")).toBeNull();
+        const secondHost = document.querySelector(`[data-bubble-id="${second}"]`);
+        if (secondHost == null) throw new Error("second bubble host missing");
+        const hasTextarea = secondHost.querySelector(".sidebar-bubble-textarea") != null;
+        const hasExpandedToggle = secondHost.querySelector(".sidebar-bubble-toggle") != null;
+        if (!hasTextarea && !hasExpandedToggle) {
+          throw new Error("second bubble did not expand or enter edit");
+        }
+      });
+      cleanup();
+
+      await mountForPlace(place);
+      await selectSingleBubble(place, first);
+      pressKey(document.body, { key: "Enter" });
+      await waitFor(() => {
+        const firstHost = document.querySelector(`[data-bubble-id="${first}"]`);
+        if (firstHost == null) throw new Error("first bubble host missing");
+        expect(firstHost.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(1);
+      });
+      await expectSelectedBubbleIds([first]);
+      cleanup();
+    }
+  }, 120000);
+
   it("multiSelect_unselectedBubbleDragStartsWhileTaskSelected", async () => {
     for (const place of ["sidebar", "bar"] as const) {
       const { first, second } = bubbleIdsForPlace(place);
