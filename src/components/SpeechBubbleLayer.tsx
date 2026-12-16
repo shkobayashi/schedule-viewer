@@ -36,8 +36,11 @@ import {
   useSpeechBubbleSelectionGesture,
 } from "../hooks/useSpeechBubbleSelectionGesture";
 import {
+  captureSpeechBubbleSelectionAtPress,
+  restoreSpeechBubbleSelectionOnDragEscape,
   useSpeechBubbleDragEscape,
   type SpeechBubbleDragEscapeCancelSnapshot,
+  type SpeechBubbleSelectionAtPress,
 } from "../hooks/useSpeechBubbleDragEscape";
 import {
   isSpeechBubbleDragInteractionLocked,
@@ -73,6 +76,7 @@ type MoveDrag = {
   nextDy: number;
   moved: boolean;
   wasSelectedAtDown: boolean;
+  selectionAtPress: SpeechBubbleSelectionAtPress;
 };
 
 type WidthDrag = {
@@ -89,6 +93,7 @@ type WidthDrag = {
   nextDx: number;
   moved: boolean;
   wasSelectedAtDown: boolean;
+  selectionAtPress: SpeechBubbleSelectionAtPress;
 };
 
 type BoxDrag = MoveDrag | WidthDrag;
@@ -122,6 +127,7 @@ type SpeechBubbleLayerProps = {
   selectedTaskIds?: readonly ScheduleId[];
   setSelectedBubbleIds?: (bubbleIds: ScheduleId[]) => void;
   clearTaskSelection?: () => void;
+  restoreTaskSelection?: (ids: readonly ScheduleId[]) => void;
   commandKey?: boolean;
   onSelectedBubbleIdChange: (bubbleId: ScheduleId | null) => void;
   onBubbleContextMenu: (bubbleId: ScheduleId, x: number, y: number) => void;
@@ -173,6 +179,7 @@ export function SpeechBubbleLayer({
   selectedTaskIds = [],
   setSelectedBubbleIds: setSelectedBubbleIdsProp,
   clearTaskSelection = () => undefined,
+  restoreTaskSelection = () => undefined,
   commandKey = false,
   onSelectedBubbleIdChange,
   onBubbleContextMenu,
@@ -361,12 +368,18 @@ export function SpeechBubbleLayer({
         setLiveDxDy(null);
         setLiveWidth(null);
         onSpeechBubbleDraggingChange?.(false);
-        onSelectedBubbleIdChange(
-          snapshot.wasSelectedAtDown ? snapshot.bubbleId : null,
+        restoreSpeechBubbleSelectionOnDragEscape(
+          snapshot.selectionAtPress,
+          setSelectedBubbleIds,
+          restoreTaskSelection,
         );
       });
     },
-    [onSelectedBubbleIdChange, onSpeechBubbleDraggingChange],
+    [
+      onSpeechBubbleDraggingChange,
+      restoreTaskSelection,
+      setSelectedBubbleIds,
+    ],
   );
 
   const getDragEscapeSnapshot = useCallback(() => {
@@ -377,7 +390,7 @@ export function SpeechBubbleLayer({
         bubbleId: drag.bubbleId,
         pointerId: drag.pointerId,
         widthDragMoved: drag.moved,
-        wasSelectedAtDown: drag.wasSelectedAtDown,
+        selectionAtPress: drag.selectionAtPress,
       };
     }
     if (drag?.kind === "move") {
@@ -386,7 +399,7 @@ export function SpeechBubbleLayer({
         bubbleId: drag.bubbleId,
         pointerId: drag.pointerId,
         distancePx: drag.moved ? BUBBLE_MOVE_THRESHOLD_PX : 0,
-        wasSelectedAtDown: drag.wasSelectedAtDown,
+        selectionAtPress: drag.selectionAtPress,
       };
     }
     return null;
@@ -571,6 +584,10 @@ export function SpeechBubbleLayer({
         event.currentTarget.setPointerCapture(event.pointerId);
       }
       if (!shouldStartMove) return;
+      const selectionAtPress = captureSpeechBubbleSelectionAtPress(
+        selectedBubbleIds,
+        selectedTaskIds,
+      );
       const startDx =
         liveDxDy?.id === bubble.id ? liveDxDy.dx : bubble.dx;
       const startDy =
@@ -587,6 +604,7 @@ export function SpeechBubbleLayer({
         nextDy: startDy,
         moved: false,
         wasSelectedAtDown,
+        selectionAtPress,
       };
       onSpeechBubbleDraggingChange?.(true);
     },
@@ -626,6 +644,10 @@ export function SpeechBubbleLayer({
         liveDxDy?.id === bubble.id ? liveDxDy.dx : bubble.dx;
       const startDy =
         liveDxDy?.id === bubble.id ? liveDxDy.dy : bubble.dy;
+      const selectionAtPress = captureSpeechBubbleSelectionAtPress(
+        selectedBubbleIds,
+        selectedTaskIds,
+      );
       boxDragRef.current = {
         kind: "width",
         bubbleId: bubble.id,
@@ -640,6 +662,7 @@ export function SpeechBubbleLayer({
         nextDx: startDx,
         moved: false,
         wasSelectedAtDown: true,
+        selectionAtPress,
       };
       onSpeechBubbleDraggingChange?.(true);
     },
@@ -948,6 +971,7 @@ export function SpeechBubbleLayer({
           selectedTaskIds={selectedTaskIds}
           setSelectedBubbleIds={setSelectedBubbleIds}
           clearTaskSelection={clearTaskSelection}
+          restoreTaskSelection={restoreTaskSelection}
           commandKey={commandKey}
           onSelectBubble={selectBubble}
         />

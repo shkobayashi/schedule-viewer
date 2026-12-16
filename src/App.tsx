@@ -41,7 +41,7 @@ import {
   visibleSpeechBubbleCount,
   visibleSpeechBubbleIdSet,
 } from "./model/speechBubbleVisibility";
-import { visibleTaskIds } from "./model/taskSelection";
+import { emptyTaskSelection, visibleTaskIds } from "./model/taskSelection";
 import { TaskEditDialog } from "./components/TaskEditDialog";
 import { TaskNoteDialog } from "./components/TaskNoteDialog";
 import { Timeline } from "./components/Timeline";
@@ -1552,6 +1552,21 @@ function App() {
     schedule.clearSelection();
     schedule.clearLineage();
   }, [schedule.clearLineage, schedule.clearSelection, schedule.setFilterViewState]);
+
+  const restoreTaskSelection = useCallback(
+    (ids: readonly ScheduleId[]) => {
+      schedule.setTaskSelection(
+        ids.length === 0
+          ? emptyTaskSelection()
+          : {
+              ids: [...ids],
+              anchorId: ids[ids.length - 1]!,
+              activeId: ids[ids.length - 1]!,
+            },
+      );
+    },
+    [schedule.setTaskSelection],
+  );
 
   const flushTitleEdit = useCallback(() => {
     titleEditHandleRef.current?.commitIfEditing();
@@ -5808,6 +5823,7 @@ input[type="week"],
             selectedTaskIdsForBubbles={schedule.selectedTaskIds}
             setSelectedBubbleIds={schedule.setSelectedBubbleIds}
             clearTaskSelection={schedule.clearSelection}
+            restoreTaskSelection={restoreTaskSelection}
             commandKey={commandKey}
             onSelectedBubbleIdChange={schedule.setSelectedBubbleId}
             speechBubbleRequestEditId={schedule.speechBubbleRequestEditId}

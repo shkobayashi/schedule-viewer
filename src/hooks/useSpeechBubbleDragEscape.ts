@@ -2,27 +2,51 @@ import { useEffect } from "react";
 import { speechBubbleDragIsActive } from "../model/speechBubbleGesture";
 import type { ScheduleId } from "../model/types";
 
+export type SpeechBubbleSelectionAtPress = {
+  selectedBubbleIds: readonly ScheduleId[];
+  selectedTaskIds: readonly ScheduleId[];
+};
+
+export function captureSpeechBubbleSelectionAtPress(
+  selectedBubbleIds: readonly ScheduleId[],
+  selectedTaskIds: readonly ScheduleId[],
+): SpeechBubbleSelectionAtPress {
+  return {
+    selectedBubbleIds: [...selectedBubbleIds],
+    selectedTaskIds: [...selectedTaskIds],
+  };
+}
+
+export function restoreSpeechBubbleSelectionOnDragEscape(
+  selectionAtPress: SpeechBubbleSelectionAtPress,
+  setSelectedBubbleIds: (bubbleIds: ScheduleId[]) => void,
+  restoreTaskSelection: (ids: readonly ScheduleId[]) => void,
+): void {
+  setSelectedBubbleIds([...selectionAtPress.selectedBubbleIds]);
+  restoreTaskSelection(selectionAtPress.selectedTaskIds);
+}
+
 export type SpeechBubbleDragEscapeSnapshot =
   | {
       kind: "move";
       bubbleId: ScheduleId;
       pointerId: number;
       distancePx: number;
-      wasSelectedAtDown: boolean;
+      selectionAtPress: SpeechBubbleSelectionAtPress;
     }
   | {
       kind: "width";
       bubbleId: ScheduleId;
       pointerId: number;
       widthDragMoved: boolean;
-      wasSelectedAtDown: boolean;
+      selectionAtPress: SpeechBubbleSelectionAtPress;
     }
   | {
       kind: "retarget";
       bubbleId: ScheduleId;
       pointerId: number;
       retargetActive: boolean;
-      wasSelectedAtDown: boolean;
+      selectionAtPress: SpeechBubbleSelectionAtPress;
     }
   | {
       kind: "press";

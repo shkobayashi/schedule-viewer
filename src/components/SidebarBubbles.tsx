@@ -55,8 +55,11 @@ import {
   soleSelectedBubbleId,
 } from "../model/speechBubbleSelection";
 import {
+  captureSpeechBubbleSelectionAtPress,
+  restoreSpeechBubbleSelectionOnDragEscape,
   useSpeechBubbleDragEscape,
   type SpeechBubbleDragEscapeCancelSnapshot,
+  type SpeechBubbleSelectionAtPress,
 } from "../hooks/useSpeechBubbleDragEscape";
 import {
   isSpeechBubbleDragInteractionLocked,
@@ -120,6 +123,7 @@ type SidebarBubblesProps = {
   selectedTaskIds?: readonly ScheduleId[];
   setSelectedBubbleIds?: (bubbleIds: ScheduleId[]) => void;
   clearTaskSelection?: () => void;
+  restoreTaskSelection?: (ids: readonly ScheduleId[]) => void;
   commandKey?: boolean;
   onSelectedBubbleIdChange: (bubbleId: ScheduleId | null) => void;
   requestEditBubbleId?: ScheduleId | null;
@@ -158,6 +162,7 @@ type DragMode =
       nextDy: number;
       moved: boolean;
       wasSelectedAtDown: boolean;
+      selectionAtPress: SpeechBubbleSelectionAtPress;
     }
   | {
       kind: "width";
@@ -173,6 +178,7 @@ type DragMode =
       nextDx: number;
       moved: boolean;
       wasSelectedAtDown: boolean;
+      selectionAtPress: SpeechBubbleSelectionAtPress;
     }
   | {
       kind: "retarget";
@@ -183,6 +189,7 @@ type DragMode =
       rowCandidates: ReturnType<typeof visibleRowRetargetCandidates>;
       highlight: SidebarRetargetSnapHighlight | null;
       wasSelectedAtDown: boolean;
+      selectionAtPress: SpeechBubbleSelectionAtPress;
     };
 
 export function SidebarBubbles({
@@ -208,6 +215,7 @@ export function SidebarBubbles({
   selectedTaskIds = [],
   setSelectedBubbleIds: setSelectedBubbleIdsProp,
   clearTaskSelection = () => undefined,
+  restoreTaskSelection = () => undefined,
   commandKey = false,
   onSelectedBubbleIdChange,
   requestEditBubbleId = null,
@@ -298,6 +306,7 @@ export function SidebarBubbles({
     collapsed: boolean;
     pointerId: number;
     wasSelectedAtDown: boolean;
+    selectionAtPress: SpeechBubbleSelectionAtPress;
   } | null>(null);
 
   const clearDragLiveState = useCallback(() => {
@@ -316,12 +325,14 @@ export function SidebarBubbles({
       dragRef.current = null;
       flushSync(() => {
         clearDragLiveState();
-        selectBubble(
-          snapshot.wasSelectedAtDown ? snapshot.bubbleId : null,
+        restoreSpeechBubbleSelectionOnDragEscape(
+          snapshot.selectionAtPress,
+          setSelectedBubbleIds,
+          restoreTaskSelection,
         );
       });
     },
-    [clearDragLiveState, selectBubble],
+    [clearDragLiveState, restoreTaskSelection, setSelectedBubbleIds],
   );
 
   const getDragEscapeSnapshot = useCallback(() => {
@@ -332,7 +343,7 @@ export function SidebarBubbles({
         bubbleId: drag.bubbleId,
         pointerId: drag.pointerId,
         retargetActive,
-        wasSelectedAtDown: drag.wasSelectedAtDown,
+        selectionAtPress: drag.selectionAtPress,
       };
     }
     if (drag?.kind === "width") {
@@ -341,7 +352,7 @@ export function SidebarBubbles({
         bubbleId: drag.bubbleId,
         pointerId: drag.pointerId,
         widthDragMoved: drag.moved,
-        wasSelectedAtDown: drag.wasSelectedAtDown,
+        selectionAtPress: drag.selectionAtPress,
       };
     }
     if (drag?.kind === "move") {
@@ -350,7 +361,7 @@ export function SidebarBubbles({
         bubbleId: drag.bubbleId,
         pointerId: drag.pointerId,
         distancePx: drag.moved ? BUBBLE_MOVE_THRESHOLD_PX : 0,
-        wasSelectedAtDown: drag.wasSelectedAtDown,
+        selectionAtPress: drag.selectionAtPress,
       };
     }
     const pending = pendingRetargetRef.current;
@@ -561,6 +572,7 @@ export function SidebarBubbles({
       layout: SidebarBubblePaintLayout,
       collapsed: boolean,
       event: ReactPointerEvent<Element>,
+      selectionAtPress: SpeechBubbleSelectionAtPress,
       wasSelectedAtDown: boolean,
     ) => void
   >(() => undefined);
@@ -609,6 +621,7 @@ export function SidebarBubbles({
           pendingRetarget.layout,
           pendingRetarget.collapsed,
           pseudoEvent,
+          pendingRetarget.selectionAtPress,
           pendingRetarget.wasSelectedAtDown,
         );
       }
@@ -1006,6 +1019,7 @@ export function SidebarBubbles({
     layout: SidebarBubblePaintLayout,
     collapsed: boolean,
     event: ReactPointerEvent<Element>,
+    selectionAtPress: SpeechBubbleSelectionAtPress,
     wasSelectedAtDown: boolean,
   ) => {
     if (!canEditDocument || editingBubbleId != null || linkMode) return;
@@ -1040,6 +1054,7 @@ export function SidebarBubbles({
       rowCandidates: rowRetargetCandidates,
       highlight: initialSnap,
       wasSelectedAtDown,
+      selectionAtPress,
     };
     setRetargetActive(true);
     setRetargetHighlight(initialSnap);
@@ -1100,6 +1115,10 @@ export function SidebarBubbles({
       event.currentTarget.setPointerCapture(event.pointerId);
     }
     if (!shouldStartMove) return;
+    const selectionAtPress = captureSpeechBubbleSelectionAtPress(
+      selectedBubbleIds,
+      selectedTaskIds,
+    );
     const startDx =
       liveDxDy?.id === bubble.id ? liveDxDy.dx : bubble.dx;
     const startDy =
@@ -1116,6 +1135,7 @@ export function SidebarBubbles({
       nextDy: startDy,
       moved: false,
       wasSelectedAtDown,
+      selectionAtPress,
     };
     onDraggingChange?.(true);
   };
@@ -1140,6 +1160,10 @@ export function SidebarBubbles({
       liveDxDy?.id === bubble.id ? liveDxDy.dx : bubble.dx;
     const startDy =
       liveDxDy?.id === bubble.id ? liveDxDy.dy : bubble.dy;
+    const selectionAtPress = captureSpeechBubbleSelectionAtPress(
+      selectedBubbleIds,
+      selectedTaskIds,
+    );
     dragRef.current = {
       kind: "width",
       bubbleId: bubble.id,
@@ -1154,6 +1178,7 @@ export function SidebarBubbles({
       nextDx: startDx,
       moved: false,
       wasSelectedAtDown: true,
+      selectionAtPress,
     };
     onDraggingChange?.(true);
   };
@@ -1401,7 +1426,17 @@ export function SidebarBubbles({
             ) {
               return;
             }
-            beginRetarget(bubble, layout, collapsed, event, wasSelectedAtDown);
+            beginRetarget(
+              bubble,
+              layout,
+              collapsed,
+              event,
+              captureSpeechBubbleSelectionAtPress(
+                selectedBubbleIds,
+                selectedTaskIds,
+              ),
+              wasSelectedAtDown,
+            );
             return;
           }
           pendingRetargetRef.current = {
@@ -1410,6 +1445,10 @@ export function SidebarBubbles({
             collapsed,
             pointerId: event.pointerId,
             wasSelectedAtDown,
+            selectionAtPress: captureSpeechBubbleSelectionAtPress(
+              selectedBubbleIds,
+              selectedTaskIds,
+            ),
           };
         }}
         selectedBubbleIds={selectedBubbleIds}
@@ -1417,6 +1456,7 @@ export function SidebarBubbles({
         commandKey={commandKey}
         setSelectedBubbleIds={setSelectedBubbleIds}
         clearTaskSelection={clearTaskSelection}
+        restoreTaskSelection={restoreTaskSelection}
         onSelectBubble={selectBubble}
         sidebarControlled={{
           showRetargetHandle,
@@ -1434,6 +1474,10 @@ export function SidebarBubbles({
               selectedLayout,
               selectedCollapsed,
               event,
+              captureSpeechBubbleSelectionAtPress(
+                selectedBubbleIds,
+                selectedTaskIds,
+              ),
               true,
             );
           },

@@ -39,6 +39,7 @@ type ChartMilestoneBubblesProps = {
   selectedTaskIds?: readonly ScheduleId[];
   setSelectedBubbleIds?: (bubbleIds: ScheduleId[]) => void;
   clearTaskSelection?: () => void;
+  restoreTaskSelection?: (ids: readonly ScheduleId[]) => void;
   commandKey?: boolean;
   onSelectedBubbleIdChange: (bubbleId: ScheduleId | null) => void;
   onBubbleContextMenu: (bubbleId: ScheduleId, x: number, y: number) => void;
@@ -93,6 +94,7 @@ export function ChartMilestoneBubbles({
   selectedTaskIds,
   setSelectedBubbleIds,
   clearTaskSelection,
+  restoreTaskSelection,
   commandKey,
   onSelectedBubbleIdChange,
   onBubbleContextMenu,
@@ -171,6 +173,7 @@ export function ChartMilestoneBubbles({
       selectedTaskIds={selectedTaskIds}
       setSelectedBubbleIds={setSelectedBubbleIds}
       clearTaskSelection={clearTaskSelection}
+      restoreTaskSelection={restoreTaskSelection}
       commandKey={commandKey}
       onSelectedBubbleIdChange={onSelectedBubbleIdChange}
       onBubbleContextMenu={onBubbleContextMenu}

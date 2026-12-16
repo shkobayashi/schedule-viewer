@@ -193,6 +193,7 @@ type TimelineProps = {
   selectedTaskIdsForBubbles?: readonly ScheduleId[];
   setSelectedBubbleIds?: (bubbleIds: ScheduleId[]) => void;
   clearTaskSelection?: () => void;
+  restoreTaskSelection?: (ids: readonly ScheduleId[]) => void;
   commandKey?: boolean;
   onSelectedBubbleIdChange: (bubbleId: ScheduleId | null) => void;
   speechBubbleRequestEditId?: ScheduleId | null;
@@ -296,6 +297,7 @@ export function Timeline({
   selectedTaskIdsForBubbles = [],
   setSelectedBubbleIds,
   clearTaskSelection,
+  restoreTaskSelection,
   commandKey = false,
   onSelectedBubbleIdChange,
   speechBubbleRequestEditId = null,
@@ -942,6 +944,7 @@ export function Timeline({
             selectedTaskIds={selectedTaskIdsForBubbles}
             setSelectedBubbleIds={setSelectedBubbleIds}
             clearTaskSelection={clearTaskSelection}
+            restoreTaskSelection={restoreTaskSelection}
             commandKey={commandKey}
             onSelectedBubbleIdChange={onSelectedBubbleIdChange}
             onBubbleContextMenu={onSpeechBubbleContextMenu}
@@ -1080,6 +1083,7 @@ export function Timeline({
           selectedTaskIds={selectedTaskIdsForBubbles}
           setSelectedBubbleIds={setSelectedBubbleIds}
           clearTaskSelection={clearTaskSelection}
+          restoreTaskSelection={restoreTaskSelection}
           commandKey={commandKey}
           onSelectedBubbleIdChange={onSelectedBubbleIdChange}
           requestEditBubbleId={speechBubbleRequestEditId}
@@ -1123,6 +1127,7 @@ export function Timeline({
           selectedTaskIds={selectedTaskIdsForBubbles}
           setSelectedBubbleIds={setSelectedBubbleIds}
           clearTaskSelection={clearTaskSelection}
+          restoreTaskSelection={restoreTaskSelection}
           commandKey={commandKey}
           onSelectedBubbleIdChange={onSelectedBubbleIdChange}
           onBubbleContextMenu={onSpeechBubbleContextMenu}
@@ -1157,6 +1162,7 @@ export function Timeline({
           selectedTaskIds={selectedTaskIdsForBubbles}
           setSelectedBubbleIds={setSelectedBubbleIds}
           clearTaskSelection={clearTaskSelection}
+          restoreTaskSelection={restoreTaskSelection}
           commandKey={commandKey}
           onSelectedBubbleIdChange={onSelectedBubbleIdChange}
           onBubbleContextMenu={onSpeechBubbleContextMenu}
