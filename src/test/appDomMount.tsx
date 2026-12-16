@@ -110,93 +110,107 @@ function clientCenter(target: HTMLElement): { clientX: number; clientY: number }
   };
 }
 
-function findConnectedElementAtPoint(clientX: number, clientY: number): HTMLElement | null {
-  if (typeof document.elementFromPoint === "function") {
-    const fromPoint = document.elementFromPoint(clientX, clientY);
-    if (fromPoint instanceof HTMLElement && fromPoint.isConnected) {
-      return fromPoint;
-    }
+function layoutSlotKey(seed: HTMLElement): string | null {
+  const host =
+    seed.closest(".sidebar-bubble-collapsed-marker") ??
+    seed.closest(".sidebar-bubble");
+  if (!(host instanceof HTMLElement)) {
+    return null;
   }
-  const all = document.body.getElementsByTagName("*");
-  let best: HTMLElement | null = null;
-  let bestArea = Infinity;
-  for (let i = 0; i < all.length; i += 1) {
-    const el = all[i];
-    if (!(el instanceof HTMLElement) || !el.isConnected) {
-      continue;
-    }
-    const r = el.getBoundingClientRect();
-    if (r.width === 0 && r.height === 0) {
-      continue;
-    }
-    if (
-      clientX >= r.left &&
-      clientX <= r.left + r.width &&
-      clientY >= r.top &&
-      clientY <= r.top + r.height
-    ) {
-      const area = r.width * r.height;
-      if (area < bestArea) {
-        bestArea = area;
-        best = el;
-      }
-    }
+  const key = [
+    host.style.left,
+    host.style.top,
+    host.style.width,
+    host.style.height,
+  ].join("|");
+  if (key === "|||") {
+    return null;
   }
-  return best;
+  return key;
 }
 
-function anchorRectAtPoint(el: HTMLElement, clientX: number, clientY: number): void {
-  const stub = new DOMRect(clientX - 10, clientY - 10, 20, 20);
-  el.getBoundingClientRect = () => stub;
-}
-
-function bubbleIdForElement(el: HTMLElement): string | null {
-  const own = el.getAttribute("data-bubble-id");
-  if (own) {
-    return own;
+function toggleButtonFromHit(el: HTMLElement): HTMLElement | null {
+  if (
+    el.matches("button.sidebar-bubble-toggle, button.sidebar-bubble-collapsed-marker")
+  ) {
+    return el;
   }
-  return el.closest("[data-bubble-id]")?.getAttribute("data-bubble-id") ?? null;
-}
-
-function findReplacementToggleButton(bubbleId: string): HTMLElement | null {
-  const collapsed = document.querySelector(
-    `button.sidebar-bubble-collapsed-marker[data-bubble-id="${bubbleId}"]`,
+  const btn = el.closest(
+    "button.sidebar-bubble-toggle, button.sidebar-bubble-collapsed-marker",
   );
-  if (collapsed instanceof HTMLElement && collapsed.isConnected) {
-    return collapsed;
+  return btn instanceof HTMLElement && btn.isConnected ? btn : null;
+}
+
+function toggleButtonFromSlotHost(host: HTMLElement): HTMLElement | null {
+  if (host.matches("button.sidebar-bubble-collapsed-marker")) {
+    return host;
   }
-  const host = document.querySelector(`[data-bubble-id="${bubbleId}"]`);
-  if (host instanceof HTMLElement) {
-    const inner = host.querySelector("button.sidebar-bubble-toggle");
-    if (inner instanceof HTMLElement && inner.isConnected) {
-      return inner;
-    }
+  const inner = host.querySelector("button.sidebar-bubble-toggle");
+  if (inner instanceof HTMLElement && inner.isConnected) {
+    return inner;
   }
   return null;
 }
 
-function resolveConnectedAtPoint(
+function resolveSecondClickTarget(
   clientX: number,
   clientY: number,
   seed: HTMLElement,
 ): HTMLElement {
-  const hit = findConnectedElementAtPoint(clientX, clientY);
-  if (hit) {
-    return hit;
-  }
   if (seed.isConnected) {
-    ensureMeasurableRect(seed);
     return seed;
   }
-  const bubbleId = bubbleIdForElement(seed);
-  if (bubbleId) {
-    const replacement = findReplacementToggleButton(bubbleId);
-    if (replacement) {
-      anchorRectAtPoint(replacement, clientX, clientY);
-      return replacement;
+  if (typeof document.elementFromPoint === "function") {
+    const fromPoint = document.elementFromPoint(clientX, clientY);
+    if (
+      fromPoint instanceof HTMLElement &&
+      fromPoint.isConnected &&
+      fromPoint !== document.documentElement &&
+      fromPoint !== document.body
+    ) {
+      return fromPoint;
     }
   }
-  throw new Error(`No connected element at (${clientX}, ${clientY})`);
+  return document.body;
+}
+
+function resolveDblclickTarget(
+  clientX: number,
+  clientY: number,
+  seed: HTMLElement,
+  slot: string | null,
+): HTMLElement {
+  if (seed.isConnected) {
+    return seed;
+  }
+  if (typeof document.elementFromPoint === "function") {
+    const fromPoint = document.elementFromPoint(clientX, clientY);
+    if (fromPoint instanceof HTMLElement && fromPoint.isConnected) {
+      const toggle = toggleButtonFromHit(fromPoint);
+      if (toggle) {
+        return toggle;
+      }
+    }
+  }
+  if (slot !== null) {
+    const hosts = document.querySelectorAll(
+      ".sidebar-bubble, .sidebar-bubble-collapsed-marker",
+    );
+    for (let i = 0; i < hosts.length; i += 1) {
+      const host = hosts[i];
+      if (!(host instanceof HTMLElement) || !host.isConnected) {
+        continue;
+      }
+      if (layoutSlotKey(host) !== slot) {
+        continue;
+      }
+      const toggle = toggleButtonFromSlotHost(host);
+      if (toggle) {
+        return toggle;
+      }
+    }
+  }
+  return document.body;
 }
 
 function patchDblclickStopPropagation(dblclick: MouseEvent): void {
@@ -243,13 +257,14 @@ export async function realDoubleClick(
   options: RealDoubleClickOptions = {},
 ): Promise<MouseEvent> {
   const { clientX, clientY } = clientCenter(target);
+  const slot = layoutSlotKey(target);
   dispatchPrimaryClick(target, 1, clientX, clientY);
   await flushMicrotasks(5);
   await options.afterFirstClick?.();
-  const secondTarget = resolveConnectedAtPoint(clientX, clientY, target);
+  const secondTarget = resolveSecondClickTarget(clientX, clientY, target);
   dispatchPrimaryClick(secondTarget, 2, clientX, clientY);
   await flushMicrotasks(5);
-  const dblclickTarget = resolveConnectedAtPoint(clientX, clientY, secondTarget);
+  const dblclickTarget = resolveDblclickTarget(clientX, clientY, target, slot);
   const dblclick = new MouseEvent("dblclick", {
     bubbles: true,
     cancelable: true,
