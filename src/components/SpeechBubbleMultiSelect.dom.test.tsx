@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import React from "react";
+import React, { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SPEECH_BUBBLE_DEFAULT_DX } from "../model/bubbles";
+import { TASK_DRAG_THRESHOLD_PX } from "../model/chartHitTest";
 import {
   MCP_TOOL_SELECTED_BUBBLES,
   MCP_TOOL_SELECTED_TASKS,
@@ -70,11 +71,64 @@ vi.mock("react-konva", () => {
     </div>
   );
   const Empty = () => null;
+
+  const Group = forwardRef(function KonvaGroupMock(
+    { children, x }: { children?: React.ReactNode; x?: number },
+    ref: React.Ref<unknown>,
+  ) {
+    const xRef = useRef(x ?? 0);
+    useEffect(() => {
+      xRef.current = x ?? 0;
+    }, [x]);
+    useImperativeHandle(ref, () => ({
+      x(next?: number) {
+        if (next !== undefined) {
+          xRef.current = next;
+          return ref;
+        }
+        return xRef.current;
+      },
+      position({ x: nextX }: { x: number; y: number }) {
+        xRef.current = nextX;
+      },
+      getLayer: () => ({ batchDraw() {} }),
+      getRelativePointerPosition: () => null,
+    }));
+    return <Pass>{children}</Pass>;
+  });
+
+  const Rect = ({
+    onPointerDown,
+  }: {
+    onPointerDown?: (e: {
+      evt: PointerEvent;
+      cancelBubble: boolean;
+      target: { getStage: () => { content: Element | null } };
+    }) => void;
+  }) => {
+    if (onPointerDown == null) return null;
+    return (
+      <div
+        data-konva-hit="task-bar"
+        onPointerDown={(domEvt) => {
+          const content = domEvt.currentTarget.closest(".konvajs-content");
+          onPointerDown({
+            evt: domEvt as unknown as PointerEvent,
+            cancelBubble: false,
+            target: {
+              getStage: () => ({ content }),
+            },
+          });
+        }}
+      />
+    );
+  };
+
   return {
     Stage,
     Layer: Pass,
-    Group: Pass,
-    Rect: Empty,
+    Group,
+    Rect,
     Line: Empty,
     Text: Empty,
     Arrow: Empty,
@@ -117,9 +171,7 @@ vi.mock("@tauri-apps/api/event", () => ({
 vi.mock("@tauri-apps/plugin-updater", () => ({ check: vi.fn(async () => null) }));
 vi.mock("@tauri-apps/plugin-process", () => ({ relaunch: vi.fn() }));
 
-// milestone は同一マウントで chart-milestone オーバーレイに2件が安定して出ず、
-// ChartMilestoneBubbles.chrome.test.tsx 側で二件目を扱う。ここでは place から外す。
-const PLACES = ["sidebar", "bar", "connection"] as const;
+const PLACES = ["sidebar", "bar", "milestone", "predecessor", "connection"] as const;
 type SpeechBubblePlace = (typeof PLACES)[number];
 
 function bubbleIdsForPlace(place: SpeechBubblePlace): { first: string; second: string } {
@@ -166,6 +218,15 @@ function installPrereqs() {
   }
   globalThis.ResizeObserver = ResizeObserverStub;
   if (!Element.prototype.scrollIntoView) Element.prototype.scrollIntoView = () => undefined;
+  if (typeof Element.prototype.hasPointerCapture !== "function") {
+    Element.prototype.hasPointerCapture = () => false;
+  }
+  if (typeof Element.prototype.setPointerCapture !== "function") {
+    Element.prototype.setPointerCapture = () => undefined;
+  }
+  if (typeof Element.prototype.releasePointerCapture !== "function") {
+    Element.prototype.releasePointerCapture = () => undefined;
+  }
 }
 
 function bubbleByText(text: string): HTMLElement {
@@ -489,6 +550,87 @@ function scheduleJsonTwoTasksNoBubbles(): string {
   return documentToJsonString(doc);
 }
 
+function scheduleJsonTwoTasksOneBarBubble(): string {
+  const doc: ScheduleDocument = {
+    schemaVersion: SCHEDULE_SCHEMA_VERSION,
+    title: "two-tasks-one-bubble",
+    milestoneGroups: [],
+    milestones: [],
+    categories: [
+      {
+        id: "c1000001-0000-4000-8000-000000000001",
+        name: "C",
+        groups: [
+          {
+            id: "d1000001-0000-4000-8000-000000000001",
+            name: "G",
+            tasks: [
+              makeTask(CHART_BAR_TASK_A, "設計", { start: "2026-04-01", end: "2026-04-10" }),
+              makeTask(CHART_BAR_TASK_B, "実装", { start: "2026-04-06", end: "2026-04-12" }),
+            ],
+          },
+        ],
+      },
+    ],
+    bubbles: [
+      {
+        id: CHART_BAR_BUBBLE,
+        target: { kind: "bar", id: CHART_BAR_TASK_A },
+        attach: { side: "right", ratio: 0.5 },
+        dx: 12,
+        dy: -30,
+        width: 140,
+        text: "バー吹き出し",
+      },
+    ],
+  };
+  return documentToJsonString(doc);
+}
+
+const TASK_BAR_DRAG_PX = 22;
+
+async function dragFirstTaskBarByOneDay() {
+  await waitFor(() => {
+    expect(document.querySelector('[data-konva-hit="task-bar"]')).not.toBeNull();
+  }, { timeout: 8000 });
+  stubKonvaPointerCapture();
+  const bar = document.querySelector('[data-konva-hit="task-bar"]');
+  if (!(bar instanceof HTMLElement)) throw new Error("task bar hit missing");
+  const pointerId = 7;
+  const startX = 120;
+  const startY = 120;
+  const thresholdX = startX + TASK_DRAG_THRESHOLD_PX + 1;
+  const endX = startX + TASK_BAR_DRAG_PX;
+  fireEvent.pointerDown(bar, {
+    button: 0,
+    pointerId,
+    bubbles: true,
+    clientX: startX,
+    clientY: startY,
+  });
+  fireEvent.pointerMove(window, {
+    button: 0,
+    pointerId,
+    bubbles: true,
+    clientX: thresholdX,
+    clientY: startY,
+  });
+  fireEvent.pointerMove(window, {
+    button: 0,
+    pointerId,
+    bubbles: true,
+    clientX: endX,
+    clientY: startY,
+  });
+  fireEvent.pointerUp(window, {
+    button: 0,
+    pointerId,
+    bubbles: true,
+    clientX: endX,
+    clientY: startY,
+  });
+}
+
 function jsonForPlace(place: SpeechBubblePlace): string {
   switch (place) {
     case "sidebar":
@@ -533,7 +675,6 @@ async function ensureChartBarVisible(bubbleIds: string[] = []) {
 }
 
 async function ensureChartTaskBarsVisible() {
-  fireEvent.click(screen.getByRole("button", { name: "今日" }));
   await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, { scrollX: 0, scrollY: 0 });
   await waitFor(() => {
     const raw = document.querySelector(".timeline-body")?.getAttribute("data-timeline-task-anchors");
@@ -543,29 +684,39 @@ async function ensureChartTaskBarsVisible() {
   }, { timeout: 8000 });
 }
 
+const CHART_SCROLL_X_STEPS = [0, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96] as const;
+
 async function ensureChartMilestoneVisible(bubbleIds: string[] = []) {
-  fireEvent.click(screen.getByRole("button", { name: "今日" }));
   await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, { scrollX: 0, scrollY: 0 });
-  await waitFor(
-    () =>
-      expect(document.querySelectorAll("[data-chart-milestone-bubble]").length).toBeGreaterThan(
-        0,
-      ),
-    { timeout: 8000 },
-  );
-  if (bubbleIds.length === 0) return;
+  await flushMicrotasks(20);
+  for (const scrollX of CHART_SCROLL_X_STEPS) {
+    await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, { scrollX, scrollY: 0 });
+    await flushMicrotasks(20);
+    if (bubbleIds.length === 0) {
+      if (document.querySelector(".chart-milestone-bubbles-overlay [data-bubble-id]") != null) {
+        return;
+      }
+      continue;
+    }
+    if (bubbleIds.every((id) => document.querySelector(`[data-bubble-id="${id}"]`) != null)) {
+      return;
+    }
+  }
   await waitFor(() => {
+    if (bubbleIds.length === 0) {
+      expect(document.querySelector(".chart-milestone-bubbles-overlay [data-bubble-id]")).not.toBeNull();
+      return;
+    }
     for (const id of bubbleIds) {
-      const el = document.querySelector(`[data-bubble-id="${id}"]`);
-      if (el == null) throw new Error(`milestone bubble missing: ${id}`);
+      expect(document.querySelector(`[data-bubble-id="${id}"]`)).not.toBeNull();
     }
   }, { timeout: 8000 });
 }
 
 async function ensureChartLinkVisible(bubbleIds: string[] = []) {
-  fireEvent.click(screen.getByRole("button", { name: "今日" }));
-  await flushMicrotasks(60);
-  for (const scrollX of [0, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96]) {
+  await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, { scrollX: 0, scrollY: 0 });
+  await flushMicrotasks(20);
+  for (const scrollX of CHART_SCROLL_X_STEPS) {
     await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, { scrollX, scrollY: 0 });
     await flushMicrotasks(20);
     if (bubbleIds.length === 0) {
@@ -589,34 +740,32 @@ async function ensureChartLinkVisible(bubbleIds: string[] = []) {
   }, { timeout: 8000 });
 }
 
+async function ensureChartBubblesVisibleForPlace(place: SpeechBubblePlace) {
+  const { first, second } = bubbleIdsForPlace(place);
+  if (place === "bar") await ensureChartBarVisible([first, second]);
+  else if (place === "milestone") await ensureChartMilestoneVisible([first, second]);
+  else if (place === "predecessor" || place === "connection") {
+    await ensureChartLinkVisible([first, second]);
+  }
+}
+
+function stubKonvaPointerCapture() {
+  const content = document.querySelector(".konvajs-content");
+  if (content == null) return;
+  if (typeof content.setPointerCapture !== "function") {
+    content.setPointerCapture = () => undefined;
+  }
+  if (typeof content.releasePointerCapture !== "function") {
+    content.releasePointerCapture = () => undefined;
+  }
+  if (typeof content.hasPointerCapture !== "function") {
+    content.hasPointerCapture = () => false;
+  }
+}
+
 async function mountForPlace(place: SpeechBubblePlace) {
   const { first, second } = bubbleIdsForPlace(place);
   const path = `/tmp/sb-ms/${place}.json`;
-  if (place === "milestone") {
-    const parsed = parseScheduleText(scheduleJsonMilestoneBubble());
-    if (!parsed.ok) throw new Error(parsed.message);
-    const doc = structuredClone(parsed.document) as ScheduleDocument;
-    const head = doc.bubbles?.[0];
-    if (head == null) throw new Error("first milestone bubble missing");
-    doc.bubbles = [
-      ...(doc.bubbles ?? []),
-      {
-        id: MS_BUBBLE_B,
-        target: head.target,
-        attach: head.attach,
-        dx: 80,
-        dy: head.dy,
-        width: head.width,
-        text: "別の吹き出し",
-      },
-    ];
-    await mountApp({ path, contents: documentToJsonString(doc) }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await ensureChartMilestoneVisible([first, second]);
-    return;
-  }
   const contents = jsonForPlace(place);
   await mountApp({ path, contents }, invoke);
   await waitForMcpScreenBridgeReady(invoke, mcpBridge);
@@ -629,6 +778,7 @@ async function mountForPlace(place: SpeechBubblePlace) {
     await expandSidebarUntilTask("検証");
   }
   if (place === "bar") await ensureChartBarVisible([first, second]);
+  else if (place === "milestone") await ensureChartMilestoneVisible([first, second]);
   else if (place === "predecessor" || place === "connection") {
     await ensureChartLinkVisible([first, second]);
   }
@@ -750,6 +900,7 @@ describe("SpeechBubbleMultiSelect", () => {
         if (!(taskRow instanceof HTMLElement)) throw new Error("task row missing");
         realClick(taskRow);
         await expectSelectedTaskIds([taskId]);
+        await ensureChartBubblesVisibleForPlace(place);
         const firstBubble = await bubbleElement(place, first);
         realClick(bodyHost(firstBubble), { shiftKey: true });
         await expectSelectedBubbleIds([first]);
@@ -783,6 +934,7 @@ describe("SpeechBubbleMultiSelect", () => {
       if (!(taskRow instanceof HTMLElement)) throw new Error("task row missing");
       realClick(taskRow);
       await expectSelectedTaskIds([taskId]);
+      await ensureChartBubblesVisibleForPlace(place);
       const firstBubble = await bubbleElement(place, first);
       realClick(bodyHost(firstBubble), { shiftKey: true });
       await expectSelectedBubbleIds([first]);
@@ -806,6 +958,7 @@ describe("SpeechBubbleMultiSelect", () => {
       if (!(taskRow instanceof HTMLElement)) throw new Error("task row missing");
       realClick(taskRow);
       await expectSelectedTaskIds([taskId]);
+      await ensureChartBubblesVisibleForPlace(place);
       const bubble = await bubbleElement(place, first);
       realClick(bodyHost(bubble), { shiftKey: true });
       await expectSelectedBubbleIds([first]);
@@ -934,6 +1087,7 @@ describe("SpeechBubbleMultiSelect", () => {
       const taskRow = screen.getByText("設計").closest(".sidebar-row.task");
       if (!(taskRow instanceof HTMLElement)) throw new Error("task row missing");
       realClick(taskRow);
+      await ensureChartBubblesVisibleForPlace(place);
       const firstBubbleForLink = await bubbleElement(place, first);
       realClick(bodyHost(firstBubbleForLink), { shiftKey: true });
       await expectSelectedBubbleIds([first]);
@@ -979,39 +1133,54 @@ describe("SpeechBubbleMultiSelect", () => {
     realClick(implRow, { shiftKey: true });
     await expectSelectedTaskIds([CHART_BAR_TASK_A, CHART_BAR_TASK_B]);
     await expectSelectedBubbleIds([]);
-    const startABefore = "2026-04-01";
-    const endABefore = "2026-04-10";
-    const startBBefore = "2026-04-06";
-    const endBBefore = "2026-04-12";
-    pressKey(document.body, {
-      key: "ArrowRight",
-      altKey: true,
-      shiftKey: false,
-      ctrlKey: false,
-      metaKey: false,
-    });
+    await dragFirstTaskBarByOneDay();
     await waitFor(async () => {
       const afterDoc = await readCurrentScheduleDocument(mcpBridge, invoke);
       const afterA = afterDoc.categories[0]?.groups[0]?.tasks.find((t) => t.id === CHART_BAR_TASK_A);
       const afterB = afterDoc.categories[0]?.groups[0]?.tasks.find((t) => t.id === CHART_BAR_TASK_B);
       if (afterA == null || afterB == null) throw new Error("tasks missing");
-      if (afterA.start === startABefore && afterA.end === endABefore) {
-        throw new Error("task A dates unchanged");
+      if (afterA.start !== "2026-04-02" || afterA.end !== "2026-04-11") {
+        throw new Error(`task A dates unexpected: ${afterA.start} ${afterA.end}`);
+      }
+      if (afterB.start !== "2026-04-07" || afterB.end !== "2026-04-13") {
+        throw new Error(`task B dates unexpected: ${afterB.start} ${afterB.end}`);
       }
     });
     const afterDoc = await readCurrentScheduleDocument(mcpBridge, invoke);
     const afterA = afterDoc.categories[0]?.groups[0]?.tasks.find((t) => t.id === CHART_BAR_TASK_A)!;
     const afterB = afterDoc.categories[0]?.groups[0]?.tasks.find((t) => t.id === CHART_BAR_TASK_B)!;
-    const deltaStartA =
-      afterA.start !== startABefore
-        ? { before: startABefore, after: afterA.start }
-        : { before: endABefore, after: afterA.end };
-    const deltaStartB =
-      afterB.start !== startBBefore
-        ? { before: startBBefore, after: afterB.start }
-        : { before: endBBefore, after: afterB.end };
-    expect(deltaStartA.before).not.toBe(deltaStartA.after);
-    expect(deltaStartB.before).not.toBe(deltaStartB.after);
+    expect(afterA.start).toBe("2026-04-02");
+    expect(afterA.end).toBe("2026-04-11");
+    expect(afterB.start).toBe("2026-04-07");
+    expect(afterB.end).toBe("2026-04-13");
     await expectSelectedBubbleIds([]);
+
+    cleanup();
+    const mixedPath = "/tmp/sb-ms/two-tasks-mixed.json";
+    await mountApp({ path: mixedPath, contents: scheduleJsonTwoTasksOneBarBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await expandSidebarUntilTask("実装");
+    await ensureChartBarVisible([CHART_BAR_BUBBLE]);
+    await ensureChartTaskBarsVisible();
+    const designRowMixed = screen.getByText("設計").closest(".sidebar-row.task");
+    const implRowMixed = screen.getByText("実装").closest(".sidebar-row.task");
+    if (!(designRowMixed instanceof HTMLElement) || !(implRowMixed instanceof HTMLElement)) {
+      throw new Error("task rows missing");
+    }
+    realClick(designRowMixed);
+    realClick(implRowMixed, { shiftKey: true });
+    await expectSelectedTaskIds([CHART_BAR_TASK_A, CHART_BAR_TASK_B]);
+    const bubbleHost = await bubbleElement("bar", CHART_BAR_BUBBLE);
+    realClick(bodyHost(bubbleHost), { shiftKey: true });
+    await expectSelectedBubbleIds([CHART_BAR_BUBBLE]);
+    await expectSelectedTaskIds([CHART_BAR_TASK_A, CHART_BAR_TASK_B]);
+    await dragFirstTaskBarByOneDay();
+    const mixedDoc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const mixedA = mixedDoc.categories[0]?.groups[0]?.tasks.find((t) => t.id === CHART_BAR_TASK_A)!;
+    expect(mixedA.start).toBe("2026-04-01");
+    expect(mixedA.end).toBe("2026-04-10");
+    await expectSelectedBubbleIds([CHART_BAR_BUBBLE]);
   }, 120000);
 });
