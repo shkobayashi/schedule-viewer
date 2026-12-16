@@ -43,4 +43,4 @@ alwaysApply: false
 
 右クリックで吹き出しのメニューを出すかを決めるのは `src/model/speechBubbleContextMenu.ts` だけである。左一覧とチャートの層は、この戻り値を実行するだけで、部位を分けない。右クリックで選択するかどうかも、この関数の `select` が決める。④は false、①②③⑤は true である。
 
-選択が付くかを決めるのは `src/model/speechBubbleSelection.ts` だけである。左一覧とチャートの層は、この戻り値を実行するだけで、部位を分けない。
+選択が付くかを決めるのは `src/model/speechBubbleSelection.ts` の `speechBubbleSelectionAction` だけである。配列から id を1件だけ取り出すのは、同じファイルの `soleSelectedBubbleId` だけである。移動、拡大縮小、付け替え、Enter、F2、キーの畳みを許すかは、同じファイルの `singleBubbleActionAllowed` だけである。修飾キーを `shift`、`ctrl`、`meta` にするのは `speechBubblePointerModifiers` だけである。左一覧とチャートの層は、これらの戻りを実行するだけで、部位を分けず、配列の先頭を単一 id にしない。

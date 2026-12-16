@@ -44,6 +44,7 @@ import {
   stepVisibleSpeechBubbleSelection,
   visibleSpeechBubbleOrder,
 } from "../model/bubbles";
+import { soleSelectedBubbleId } from "../model/speechBubbleSelection";
 import type { BubbleAttach } from "../model/types";
 import { type DocumentSnapshot } from "../model/history";
 import {
@@ -2307,7 +2308,7 @@ export function useSchedule(
     useState<ScheduleId | null>(null);
   const requestSpeechBubbleEdit = useCallback(
     (bubbleId?: ScheduleId) => {
-      const id = bubbleId ?? selectedBubbleIds[0];
+      const id = bubbleId ?? soleSelectedBubbleId(selectedBubbleIds);
       if (id == null) return;
       if (collapsedBubbleIdSet.has(id)) {
         expandSpeechBubble(id);
@@ -2327,7 +2328,7 @@ export function useSchedule(
         visibleBubbleIds,
         visibleRows,
       );
-      const current = selectedBubbleIds[0] ?? null;
+      const current = soleSelectedBubbleId(selectedBubbleIds);
       const next = stepVisibleSpeechBubbleSelection(order, current, direction);
       if (next != null) setSelectedBubbleId(next);
     },

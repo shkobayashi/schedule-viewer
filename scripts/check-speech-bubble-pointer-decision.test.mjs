@@ -10,6 +10,7 @@ const repo = join(new URL("..", import.meta.url).pathname);
 const speechBubbleBoxPath = "src/components/SpeechBubbleBox.tsx";
 const sidebarBubblesPath = "src/components/SidebarBubbles.tsx";
 const speechBubbleLayerPath = "src/components/SpeechBubbleLayer.tsx";
+const selectionGesturePath = "src/hooks/useSpeechBubbleSelectionGesture.ts";
 
 function readRepoFile(relative) {
   return readFileSync(join(repo, relative), "utf8");
@@ -48,6 +49,19 @@ test("missing speechBubbleCollapseToggleDecision in SpeechBubbleBox is a violati
   const violations = findSpeechBubblePointerDecisionViolations(sources);
   assert.ok(
     violations.some((v) => v.includes(speechBubbleBoxPath)),
+    violations.join("; "),
+  );
+});
+
+test("missing speechBubblePointerModifiers call in selection gesture is a violation", () => {
+  const sources = loadRealThreeFileTexts();
+  sources[selectionGesturePath] = readRepoFile(selectionGesturePath).replaceAll(
+    "speechBubblePointerModifiers(",
+    "",
+  );
+  const violations = findSpeechBubblePointerDecisionViolations(sources);
+  assert.ok(
+    violations.some((v) => v.includes(selectionGesturePath)),
     violations.join("; "),
   );
 });

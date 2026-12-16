@@ -33,6 +33,10 @@ const requiredSnippets = [
     file: "src/components/SpeechBubbleBox.tsx",
     snippet: "distancePx",
   },
+  {
+    file: "src/hooks/useSpeechBubbleSelectionGesture.ts",
+    snippet: "speechBubblePointerModifiers(",
+  },
 ];
 
 /**

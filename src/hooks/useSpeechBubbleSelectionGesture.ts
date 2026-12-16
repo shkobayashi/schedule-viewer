@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef } from "react";
 import type { SpeechBubbleHitRegion } from "../model/speechBubbleGesture";
-import { speechBubbleSelectionAction } from "../model/speechBubbleSelection";
+import {
+  speechBubblePointerModifiers,
+  speechBubbleSelectionAction,
+} from "../model/speechBubbleSelection";
 import type { ScheduleId } from "../model/types";
 
 export type SpeechBubbleSelectionGestureRegion =
@@ -16,6 +19,9 @@ type PendingGesture = {
   startX: number;
   startY: number;
   wasSelectedAtDown: boolean;
+  shiftKey: boolean;
+  ctrlKey: boolean;
+  metaKey: boolean;
 };
 
 export function isSelectableBubbleRegion(
@@ -48,7 +54,15 @@ export function useSpeechBubbleSelectionGesture(options: {
 
   const captureOnPointerDown = useCallback(
     (
-      event: { button: number; pointerId: number; clientX: number; clientY: number },
+      event: {
+        button: number;
+        pointerId: number;
+        clientX: number;
+        clientY: number;
+        shiftKey: boolean;
+        ctrlKey: boolean;
+        metaKey: boolean;
+      },
       bubbleId: ScheduleId,
       region: SpeechBubbleSelectionGestureRegion,
       wasSelectedAtDown: boolean,
@@ -61,6 +75,9 @@ export function useSpeechBubbleSelectionGesture(options: {
         startX: event.clientX,
         startY: event.clientY,
         wasSelectedAtDown,
+        shiftKey: event.shiftKey,
+        ctrlKey: event.ctrlKey,
+        metaKey: event.metaKey,
       };
     },
     [linkMode],
@@ -82,7 +99,7 @@ export function useSpeechBubbleSelectionGesture(options: {
           region: pending.region,
           distancePx,
           linkMode,
-          modifiers: { shift: false, ctrl: false, meta: false },
+          modifiers: speechBubblePointerModifiers(pending),
         }) === "select-single"
       ) {
         selectBubble(pending.bubbleId);
@@ -109,7 +126,7 @@ export function useSpeechBubbleSelectionGesture(options: {
           region: pending.region,
           distancePx,
           linkMode,
-          modifiers: { shift: false, ctrl: false, meta: false },
+          modifiers: speechBubblePointerModifiers(pending),
         }) === "select-single";
       clearPending(pointerId);
       if (shouldSelect) {
