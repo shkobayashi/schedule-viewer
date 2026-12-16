@@ -10,6 +10,7 @@ import {
   selectsUnselectedBubble,
   speechBubbleDragIsActive,
   speechBubbleEdgeHitInlineStyle,
+  speechBubbleEditPointerAction,
 } from "./speechBubbleGesture";
 
 describe("speechBubbleGesture", () => {
@@ -250,6 +251,82 @@ describe("speechBubbleGesture", () => {
         retargetActive: true,
       }),
     ).toBe(true);
+  });
+
+  it("speechBubbleEditPointerAction keeps the editing textarea, commits the edge, and ignores the toggle", () => {
+    const editingId = "bubble-editing";
+    const otherId = "bubble-other";
+    const shell = document.createElement("div");
+    shell.className = "sidebar-bubble";
+    shell.setAttribute("data-bubble-id", editingId);
+    const textarea = document.createElement("textarea");
+    textarea.className = "sidebar-bubble-textarea";
+    shell.appendChild(textarea);
+    const edgeRight = document.createElement("div");
+    edgeRight.className = "sidebar-bubble-edge-hit";
+    edgeRight.setAttribute("data-bubble-edge", "right");
+    edgeRight.setAttribute("data-bubble-id", editingId);
+    shell.appendChild(edgeRight);
+    const edgeTop = document.createElement("div");
+    edgeTop.className = "sidebar-bubble-edge-hit";
+    edgeTop.setAttribute("data-bubble-edge", "top");
+    edgeTop.setAttribute("data-bubble-id", editingId);
+    shell.appendChild(edgeTop);
+    const otherShell = document.createElement("div");
+    otherShell.className = "sidebar-bubble";
+    otherShell.setAttribute("data-bubble-id", otherId);
+    const otherBody = document.createElement("div");
+    otherBody.className = "sidebar-bubble-body";
+    otherShell.appendChild(otherBody);
+    const toggle = document.createElement("button");
+    toggle.className = "sidebar-bubble-toggle";
+    toggle.setAttribute("data-bubble-id", otherId);
+    document.body.append(shell, otherShell, toggle);
+    try {
+      expect(
+        speechBubbleEditPointerAction({
+          target: textarea,
+          editingBubbleId: editingId,
+        }),
+      ).toBe("keep");
+      const edgeRightEl = shell.querySelector(
+        '.sidebar-bubble-edge-hit[data-bubble-edge="right"]',
+      );
+      expect(
+        speechBubbleEditPointerAction({
+          target: edgeRightEl,
+          editingBubbleId: editingId,
+        }),
+      ).toBe("commit");
+      expect(
+        speechBubbleEditPointerAction({
+          target: edgeTop,
+          editingBubbleId: editingId,
+        }),
+      ).toBe("commit");
+      expect(
+        speechBubbleEditPointerAction({
+          target: otherBody,
+          editingBubbleId: editingId,
+        }),
+      ).toBe("commit");
+      expect(
+        speechBubbleEditPointerAction({
+          target: toggle,
+          editingBubbleId: editingId,
+        }),
+      ).toBe("ignore");
+      expect(
+        speechBubbleEditPointerAction({
+          target: textarea,
+          editingBubbleId: null,
+        }),
+      ).toBe("ignore");
+    } finally {
+      shell.remove();
+      otherShell.remove();
+      toggle.remove();
+    }
   });
 
   it("normalizePointer uses 3px drag threshold", () => {

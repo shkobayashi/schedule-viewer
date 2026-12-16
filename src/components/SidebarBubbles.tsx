@@ -1214,6 +1214,13 @@ export function SidebarBubbles({
                 );
               },
               onContextMenu: (event) => {
+                if (
+                  editing &&
+                  event.target instanceof Element &&
+                  event.target.closest(".sidebar-bubble-textarea") != null
+                ) {
+                  return;
+                }
                 event.preventDefault();
                 event.stopPropagation();
                 selectBubble(bubble.id);
