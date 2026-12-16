@@ -26,7 +26,7 @@ alwaysApply: false
 
 ## 選択
 
-選択は離したときに付きます。押しただけでは選びません。見るボタンは 0 だけです。0 以外の `pointerdown`、`pointermove`、`pointerup` では選びません。右クリックのメニューは、別の `contextmenu` です。未選択の縁、中身の空き、文字、棒でボタン 0 を押し、移動量が 3px 未満で離すと、その `pointerup` で選びます。押したまま動かすのも、3px 未満ならクリックです。未選択のまま 3px 以上動いた `pointermove` の時点で選び、そのあと移動または付け替えを続けます。3px ちょうどで選び、2px ではまだ選びません。しきい値は `BUBBLE_MOVE_THRESHOLD_PX` の 3 で、タスクバーの 8px には揃えません。付け替えを離したあとも、その吹き出しの id は選ばれたままです。すでに選ばれている吹き出しを押して離しても、選択は残ります。別の吹き出しをこの操作で選ぶと、選ばれている id はその1件になります。Shift、Ctrl、⌘ が付いても、戻りは `select-single` のままです。判断に使う吹き出しと部位は、押したときの target で覚え、離したときの target では取り直しません。
+選択は離したときに付きます。押しただけでは選びません。見るボタンは 0 だけです。0 以外の `pointerdown`、`pointermove`、`pointerup` では選びません。右クリックのメニューは、別の `contextmenu` です。未選択の縁、中身の空き、文字、棒でボタン 0 を押し、移動量が 3px 未満で離すと、その `pointerup` で選びます。押したまま動かすのも、3px 未満ならクリックです。未選択のまま 3px 以上動いた `pointermove` の時点で選び、そのあと移動または付け替えを続けます。3px ちょうどで選び、2px ではまだ選びません。しきい値は `BUBBLE_MOVE_THRESHOLD_PX` の 3 で、タスクバーの 8px には揃えません。付け替えを離したあとも、その吹き出しの id は選ばれたままです。すでに選ばれている吹き出しを押して離しても、選択は残ります。別の吹き出しをこの操作で選ぶと、選ばれている id はその1件になります。判断に使う吹き出しと部位は、押したときの target で覚え、離したときの target では取り直しません。
 
 外を離すと、その吹き出しは未選択になります。外しは `pointerup` で、`clearsSpeechBubbleSelectionOnOutsidePointerDown` が外だと言ったときだけです。この判断はボタンを見ません。`pointerdown` では外しません。`pointerdown` の対象も `pointerup` の対象も外のときだけ外します。縁、中身の空き、文字、棒で始まった操作は、離した位置が外でも外しません。別の吹き出しに当たったときは、当たった吹き出しの部位として扱います。
 
@@ -34,25 +34,36 @@ alwaysApply: false
 
 吹き出しを押したときの選択は、`src/model/speechBubbleSelection.ts` の `speechBubbleSelectionAction` だけが決めます。Shift、Ctrl、⌘ は `speechBubblePointerModifiers` が `shift`、`ctrl`、`meta` にし、左一覧とチャートは離したときと動かしたときとクリックに、その戻りを渡します。タスクを押したときの選択は、`src/model/taskSelection.ts` の `selectTaskClick` だけが決めます。左一覧の行とチャートの棒は、同じ `selectTaskClick` に同じ修飾キーを渡します。行用と棒用で選択を分けません。
 
-`speechBubbleSelectionAction` は、Shift、Ctrl、⌘ が付いていても `select-single` のままです。
+ボタン 0 のまま 3px 未満で離した `up` だけが、吹き出しの選択に足すか、1件を外します。
+吹き出しは範囲では選びません。
+すでに選ばれている吹き出しをこの `up` で離したとき、Shift、または `isSelectionToggleModifier` が真の修飾なら、その吹き出しだけを外します。
+未選択の吹き出しを同じ `up` で離すと、その id を `selectedBubbleIds` の末尾に足し、タスクの選択は残します。
+Mac の `isSelectionToggleModifier` は ⌘ だけが真です。
+Mac の Ctrl はトグルにせず、その `up` は `select-single` で、`clearOther` は偽です。
+Shift は Mac でも、選ばれていれば外し、選ばれていなければ足します。
+タスクの Shift は `selectTaskClick` の範囲のままです。
+修飾キーのないクリックは、吹き出しなら `selectedBubbleIds` をその1件にしてタスクの選択を空にし、タスクなら `selectTaskClick` の単一選択にして吹き出しの選択を空にします。
+同じ押しのあとに来る `click` は選択を変えません。
 
-id を1件だけ見る呼び出し（`selectedBubbleId` と、`onSelectedBubbleIdChange` が渡している値）は、`soleSelectedBubbleId` だけが `selectedBubbleIds` から取ります。配列がちょうど1件のときだけその id で、0件と2件以上は null です。`selectedBubbleIds[0]` では取りません。`onSelectedBubbleIdChange` に id を渡すと、`setSelectedBubbleId` が配列をその1件か空に置き換えます。別の選択配列は作りません。
+id を1件だけ見る呼び出し（`selectedBubbleId` と、`onSelectedBubbleIdChange` が渡している値）は、`soleSelectedBubbleId` だけが `selectedBubbleIds` から取ります。配列がちょうど1件のときだけその id で、0件と2件以上は null です。`selectedBubbleIds[0]` では取りません。`onSelectedBubbleIdChange` に id を渡すと、`setSelectedBubbleId` が配列をその1件か空に置き換えます。
+2件以上を書くのは `onSelectedBubbleIdChange` ではなく、同じ `selectedBubbleIds` を配列ごと置き換える側です。
+別の選択配列は新設しません。
 
-`singleBubbleActionAllowed` を呼ぶのはパレットの削除、太字、文字サイズだけです。真のときだけその id を使います。この関数は、吹き出しの配列がちょうど1件のときだけ真です。移動は、押した吹き出しが未選択でも、ボタン 0 で 3px 以上なら始めます。拡大縮小は、押した吹き出しの id が渡された `selectedBubbleId` と一致するときだけ始めます。未選択の棒の付け替えは、3px でその1件を選んでから始めます。選択中の棒は、押した時点で付け替えに入ります。Enter はホバーした id を先に使い、無ければ `selectedBubbleId` を使います。キーの畳みは、`selectedBubbleId` かホバーのどちらかがあれば行い、実行する id は `selectedBubbleId` を先に、無ければホバーを使います。F2 は `selectedBubbleId` が null でないときだけです。これらの `selectedBubbleId` は `soleSelectedBubbleId` が返した id です。
+移動、拡大縮小、付け替え、Enter、F2、キーでの畳む／展開を許すかを `singleBubbleActionAllowed` だけが決めます。
+同じ関数に `selectedTaskIds` を足し、タスクが1件でも選ばれていれば偽にします。
+タスクだけの複数選択をまとめて動かす処理は、この関数を呼びません。
+新しい関数は足しません。
+選択が 2 件以上で、その中に吹き出しが 1 件でもあるときは、移動、拡大縮小、付け替え、Enter と F2 の編集、キーでの畳む／展開をしません。
+混ざったタスクも動かしません。
+3px 以上の `move` は、修飾キーがあっても、未選択ならその1件を選んでから移動し、足すことも外すこともしない。Enter は関数が真のときだけ、ホバーした id を先に使い、無ければ `soleSelectedBubbleId` を使う。関数が偽のときはホバーだけでは編集もキーの畳みも始めない。F2 とキーの畳みは関数が真のときだけ行い、id は `soleSelectedBubbleId` である。パレットの削除、太字、文字サイズもこの関数を呼ぶ。
 
-修飾キーのないクリックは、押した側を1件にします。吹き出しなら `selectedBubbleIds` をその1件にします。タスクなら `selectTaskClick` の単一選択にします。もう一方の選択は空にしません。
+移動は、押した吹き出しが未選択でも、ボタン 0 で 3px 以上なら始めます。拡大縮小は、押した吹き出しの id が渡された `selectedBubbleId` と一致するときだけ始めます。未選択の棒の付け替えは、3px でその1件を選んでから始めます。選択中の棒は、押した時点で付け替えに入ります。
 
-タスクの Shift は、`selectTaskClick` の範囲です。タスクの Ctrl または ⌘ は、`isSelectionToggleModifier` が真のときだけ、入っていれば外し、入っていなければ足します。タスクを押したとき、吹き出しの選択はそのままです。
-
-3px 以上動かした `move` は、修飾キーがあっても、未選択ならその1件を選んでから移動します。同じ押しのあとに来る `click` は `select-single` のままです。同じ id への置き換えなので、結果は1件のままです。
+タスクの Ctrl または ⌘ は、`isSelectionToggleModifier` が真のときだけ、入っていれば外し、入っていなければ足します。タスクを押したとき、吹き出しの選択はそのままです。
 
 タスクだけの複数選択は、まとめて移動でき、拡大縮小はしません。
 
-選択は、AI に渡す画面情報へ出します。`buildSelectedBubblesPayload` は `selectedBubbleIds` を先頭から順に返します。件数の上限はここにありません。0件または1件なのは、`setSelectedBubbleId` が1件までしか書かないからです。保管は `selectedBubbleIds` です。
-
-### PR12
-
-PR12 では、移動、拡大縮小、付け替え、Enter、F2、キーでの畳む／展開を許すかを `singleBubbleActionAllowed` だけが決めます。PR12 では、同じ関数に `selectedTaskIds` を足し、タスクが1件でも選ばれていれば偽にします。PR12 では、タスクだけの複数選択をまとめて動かす処理は、この関数を呼びません。PR12 では、新しい関数は足しません。PR12 では、2件以上を書くのは `onSelectedBubbleIdChange` ではなく、同じ `selectedBubbleIds` を配列ごと置き換える側です。PR12 では、別の選択配列は新設しません。PR12 では、ボタン 0 のまま 3px 未満で離した `up` だけが、吹き出しの選択に足すか、1件を外します。PR12 では、吹き出しは範囲では選びません。PR12 では、すでに選ばれている吹き出しをこの `up` で離したとき、Shift、または `isSelectionToggleModifier` が真の修飾なら、その吹き出しだけを外します。PR12 では、未選択の吹き出しを同じ `up` で離すと、その id を `selectedBubbleIds` に足し、タスクの選択は残します。PR12 では、Mac の `isSelectionToggleModifier` は ⌘ だけが真です。PR12 では、Mac の Ctrl はトグルにせず、右クリックの節に従います。PR12 では、Shift は Mac でも外す側に使います。PR12 では、タスクの Shift は `selectTaskClick` の範囲のままです。PR12 では、修飾キーのないクリックは、吹き出しならタスクの選択を空にし、タスクなら吹き出しの選択を空にします。PR12 では、選択が 2 件以上で、その中に吹き出しが 1 件でもあるときは、移動、拡大縮小、付け替え、Enter と F2 の編集、キーでの畳む／展開をしません。PR12 では、混ざったタスクも動かしません。PR12 では、選択に足すことと、1件を外すことは、3px 未満で離した `up` の1回だけです。PR12 では、同じ押しのあとに来る `click` は選択を変えません。PR12 では、外部仕様の `selected_bubbles` は、配列に入っている件数を返す、と直します。
+選択は、AI に渡す画面情報へ出します。`buildSelectedBubblesPayload` は `selectedBubbleIds` を先頭から順に返します。件数の上限はここにありません。外部仕様の `selected_bubbles` は、配列に入っている件数を返します。保管は `selectedBubbleIds` です。
 
 ## キー
 
@@ -106,7 +117,7 @@ PR12 では、移動、拡大縮小、付け替え、Enter、F2、キーでの�
 
 編集していないとき（畳んだときも同じ）は、吹き出し全体のメニューを出す。項目は地の色、文字色、太字、文字の大きさ、文字の寄せ、削除に加え、展開中は「畳む」、畳んでいるときは「広げる」である。「畳む」と「広げる」は④のクリックと同じ `toggleSpeechBubbleCollapsed` を通り、説明のための見え方（VIEW-16）が掛かっているときは説明を先に消してから人の `collapsedBubbleIds` を切り替える。本文を編集中は、色・太字・サイズ・寄せと同じく「畳む」と「広げる」は出さない。「削除」は出る。①②③⑤の右クリックは、その吹き出しを選択済みにする。④（「−」と「+」）の右クリックは同じメニューを出すが、選択の配列は変えない。すでに選ばれていればその id のまま、選ばれていなければ未選択のまま、ほかに選ばれている id もそのままである。編集中の②③は、切り取り、コピー、貼り付け、すべて選択の文字用メニューを出し、編集中のままである。文字ごとの装飾は出さない。編集中の①⑤、上辺と下辺、別の吹き出しの①②③⑤、行、棒、ひし形、線、何もない場所は、どのボタンのクリックでもドラッグでも右クリックでも、確定して選択済みにするだけで、メニューは出さない。編集中に別の吹き出しの④を、ボタン 2 の pointerdown または contextmenu で右クリックしたときは、確定して編集していた吹き出しを選択済みのままにし、メニューは出さない。ボタン 0 のクリックは、今の畳むか展開のままである。外で編集中でないときは、その場所のメニューがあれば出し、吹き出しは未選択にする。
 
-選択が付くかは、`src/model/speechBubbleSelection.ts` の `speechBubbleSelectionAction` だけが決める。押した直後、動かしたとき、離したとき、クリックの4つは、この関数の `phase` で分ける。修飾キーは `speechBubblePointerModifiers` の戻りを渡す。この整理の戻りは、修飾キーがあっても `select-single` のままである。
+選択が付くかは、`src/model/speechBubbleSelection.ts` の `speechBubbleSelectionAction` だけが決める。押した直後、動かしたとき、離したとき、クリックの4つは、この関数の `phase` で分ける。修飾キーは `speechBubblePointerModifiers` の戻りを渡す。戻りは `none`、`select-single`、`add`、`remove` のいずれかである。`click` は `none` である。
 
 左一覧、チャートの吹き出し層、箱、棒、菱形、前後、繋がりのホストは、吹き出しの target を `closest`、`classList`、`matches`、`target === currentTarget` で部位に分けない。部位は `hitTest` と、`speechBubblePointerDownDecision`、`speechBubbleClickDecision`、`speechBubbleContextMenuDecision`、`speechBubbleSelectionAction` の中だけが分ける。`SidebarBubbles.tsx` の選択記録、`SpeechBubbleLayer.tsx` の選択記録、`SpeechBubbleBox.tsx` のクリックがまだ呼んでいる `hitTest` は、この整理では残す。これらの `hitTest` を判定関数のうしろへ移すのは、後の PR である。カーソルは `speechBubbleEdgeHitInlineStyle` と `speechBubbleCornerHitInlineStyle` のままである。ホバーした id をチャートへ足すのは、この整理では行わない。
 
