@@ -29,8 +29,8 @@ export function speechBubbleEditPressDecision(input: {
   eventType: SpeechBubbleEditPressEventType;
   target: EventTarget | null;
   editingBubbleId: string | null;
+  button?: number;
 }): SpeechBubbleEditPressDecision {
-  void input.eventType;
   if (input.editingBubbleId == null) {
     return "ignore";
   }
@@ -54,6 +54,12 @@ export function speechBubbleEditPressDecision(input: {
     element.closest(".sidebar-bubble-toggle") != null ||
     element.closest(".sidebar-bubble-collapsed-marker") != null
   ) {
+    if (
+      input.eventType === "contextmenu" ||
+      (input.eventType === "pointerdown" && input.button === 2)
+    ) {
+      return "commit-and-prevent";
+    }
     return "ignore";
   }
   const textareaHost = element.closest(".sidebar-bubble-textarea");

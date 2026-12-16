@@ -516,6 +516,7 @@ export const SearchErrorKeysChrome = forwardRef<
     createSpeechBubbleForRow: noop,
     createSpeechBubbleForTaskContextMenu: noop,
     deleteSpeechBubble: noop,
+    toggleSpeechBubbleCollapsed: noop,
     commitSpeechBubbleStyle: noop,
   };
   const menuItems =
@@ -540,6 +541,7 @@ export const SearchErrorKeysChrome = forwardRef<
           canDeleteOutlineBranch: () => false,
           bubbles: doc.bubbles,
           speechBubbleTextEditing: false,
+          speechBubbleCollapsed: false,
           colorScheme: "light",
           handlers: menuHandlers,
         });

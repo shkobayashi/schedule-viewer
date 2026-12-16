@@ -266,6 +266,7 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
         eventType: "pointerdown",
         target: event.target,
         editingBubbleId: editingId,
+        button: event.button,
       });
       if (decision === "keep" || decision === "ignore") return;
       event.stopImmediatePropagation();

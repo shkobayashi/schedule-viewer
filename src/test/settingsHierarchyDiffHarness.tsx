@@ -355,6 +355,7 @@ export function SettingsHierarchyDiffHarness({
           canDeleteOutlineBranch: () => false,
           bubbles: doc.bubbles,
           speechBubbleTextEditing: false,
+          speechBubbleCollapsed: false,
           colorScheme: "light",
           handlers: menuHandlers(doc, setSibling),
         });
@@ -1031,6 +1032,7 @@ function menuHandlers(
     createSpeechBubbleForRow: noop,
     createSpeechBubbleForTaskContextMenu: noop,
     deleteSpeechBubble: noop,
+    toggleSpeechBubbleCollapsed: noop,
     commitSpeechBubbleStyle: noop,
   };
 }

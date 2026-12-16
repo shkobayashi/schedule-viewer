@@ -92,6 +92,7 @@ export type ContextMenuItemHandlers = {
     clientY: number,
   ) => void;
   deleteSpeechBubble: (bubbleId: ScheduleId) => void;
+  toggleSpeechBubbleCollapsed: (bubbleId: ScheduleId) => void;
   commitSpeechBubbleStyle: (
     bubbleId: ScheduleId,
     patch: {
@@ -119,6 +120,7 @@ export type BuildContextMenuItemsParams = {
   canDeleteOutlineBranch: (id: ScheduleId) => boolean;
   bubbles: readonly SpeechBubble[] | undefined;
   speechBubbleTextEditing: boolean;
+  speechBubbleCollapsed: boolean;
   colorScheme: ResolvedColorScheme;
   handlers: ContextMenuItemHandlers;
   taskContextMenu?: {
@@ -146,6 +148,7 @@ export function buildContextMenuItems(
     canDeleteOutlineBranch,
     bubbles,
     speechBubbleTextEditing,
+    speechBubbleCollapsed,
     colorScheme,
     handlers,
     taskContextMenu,
@@ -262,6 +265,14 @@ export function buildContextMenuItems(
       if (items.length > 0) {
         items.push({ type: "separator", id: "speechBubbleStyleSep" });
       }
+      items.push({
+        type: "item",
+        id: OPERATION_ID.toggleSpeechBubbleCollapsed,
+        label: contextMenuLabel(OPERATION_ID.toggleSpeechBubbleCollapsed, {
+          collapsedOnScreen: speechBubbleCollapsed,
+        }),
+        onSelect: () => handlers.toggleSpeechBubbleCollapsed(bubbleId),
+      });
     }
     items.push({
       type: "item",

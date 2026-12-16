@@ -146,6 +146,7 @@ function speechBubbleHandlers(
     createSpeechBubbleForRow: vi.fn(),
     createSpeechBubbleForTaskContextMenu: vi.fn(),
     deleteSpeechBubble: vi.fn(),
+    toggleSpeechBubbleCollapsed: vi.fn(),
     commitSpeechBubbleStyle,
   };
 }
@@ -154,6 +155,7 @@ function bubbleMenuItems(
   bubble: SpeechBubble,
   speechBubbleTextEditing: boolean,
   handlers: ContextMenuItemHandlers = speechBubbleHandlers(),
+  speechBubbleCollapsed = false,
 ) {
   return buildContextMenuItems({
     target: { kind: "speechBubble", bubbleId: bubble.id },
@@ -170,6 +172,7 @@ function bubbleMenuItems(
     canDeleteOutlineBranch: () => false,
     bubbles: [bubble],
     speechBubbleTextEditing,
+    speechBubbleCollapsed,
     colorScheme: "light",
     handlers,
   });
@@ -223,6 +226,7 @@ describe("speechBubbleMenu", () => {
       canDeleteOutlineBranch: () => false,
       bubbles: [baseBubble],
       speechBubbleTextEditing: false,
+      speechBubbleCollapsed: false,
       colorScheme: "light",
       handlers: speechBubbleHandlers(commitSpeechBubbleStyle),
     });
@@ -256,6 +260,7 @@ describe("speechBubbleMenu", () => {
       canDeleteOutlineBranch: () => false,
       bubbles: [baseBubble],
       speechBubbleTextEditing: false,
+      speechBubbleCollapsed: false,
       colorScheme: "light",
       handlers: speechBubbleHandlers(commitSpeechBubbleStyle),
     });
@@ -407,6 +412,7 @@ describe("speechBubbleMenu", () => {
       canDeleteOutlineBranch: () => false,
       bubbles: [baseBubble],
       speechBubbleTextEditing: false,
+      speechBubbleCollapsed: false,
       colorScheme: "light",
       handlers: speechBubbleHandlers(commitSpeechBubbleStyle),
     });
@@ -463,5 +469,56 @@ describe("speechBubbleMenu", () => {
     expect(undone?.bubbles?.[0]?.bold).toBe(true);
     expect(undone?.bubbles?.[0]?.fontSize).toBe("lg");
     expect(harness.undo()).toBeNull();
+  });
+
+  it("speechBubbleMenu_showsCollapseLabelWhenExpanded", () => {
+    const toggleSpeechBubbleCollapsed = vi.fn();
+    const items = bubbleMenuItems(
+      baseBubble,
+      false,
+      { ...speechBubbleHandlers(), toggleSpeechBubbleCollapsed },
+      false,
+    );
+    render(
+      <ContextMenu x={0} y={0} items={items} onClose={() => undefined} />,
+    );
+    const collapseMenuEntry = items.find(
+      (item) =>
+        item.type === "item" &&
+        item.id === OPERATION_ID.toggleSpeechBubbleCollapsed,
+    );
+    expect(
+      collapseMenuEntry?.type === "item" ? collapseMenuEntry.label : undefined,
+    ).toBe("畳む");
+    const menuitem = screen.getByRole("menuitem", { name: "畳む" });
+    fireEvent.click(menuitem);
+    expect(toggleSpeechBubbleCollapsed).toHaveBeenCalledTimes(1);
+    expect(toggleSpeechBubbleCollapsed).toHaveBeenCalledWith(BUBBLE_ID);
+  });
+
+  it("speechBubbleMenu_showsExpandLabelWhenCollapsed", () => {
+    const items = bubbleMenuItems(baseBubble, false, speechBubbleHandlers(), true);
+    render(
+      <ContextMenu x={0} y={0} items={items} onClose={() => undefined} />,
+    );
+    const expandMenuEntry = items.find(
+      (item) =>
+        item.type === "item" &&
+        item.id === OPERATION_ID.toggleSpeechBubbleCollapsed,
+    );
+    expect(
+      expandMenuEntry?.type === "item" ? expandMenuEntry.label : undefined,
+    ).toBe("広げる");
+    expect(screen.getByRole("menuitem", { name: "広げる" })).toBeInTheDocument();
+  });
+
+  it("speechBubbleMenu_hidesCollapseItemWhileTextEditing", () => {
+    const items = bubbleMenuItems(baseBubble, true);
+    render(
+      <ContextMenu x={0} y={0} items={items} onClose={() => undefined} />,
+    );
+    expect(screen.queryByRole("menuitem", { name: "畳む" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "広げる" })).not.toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: "削除" })).toBeInTheDocument();
   });
 });

@@ -194,4 +194,78 @@ describe("speechBubbleEditPress", () => {
       marker.remove();
     }
   });
+
+  it("speechBubbleEditPressDecision_part4Button2PointerDownCommits", () => {
+    const toggle = document.createElement("button");
+    toggle.className = "sidebar-bubble-toggle";
+    toggle.setAttribute("data-bubble-id", otherId);
+    const marker = document.createElement("button");
+    marker.className = "sidebar-bubble-collapsed-marker";
+    marker.setAttribute("data-bubble-id", otherId);
+    document.body.append(toggle, marker);
+    try {
+      for (const target of [toggle, marker]) {
+        expect(
+          speechBubbleEditPressDecision({
+            eventType: "pointerdown",
+            target,
+            editingBubbleId: editingId,
+            button: 2,
+          }),
+        ).toBe("commit-and-prevent");
+      }
+    } finally {
+      toggle.remove();
+      marker.remove();
+    }
+  });
+
+  it("speechBubbleEditPressDecision_part4Button0PointerDownIgnores", () => {
+    const toggle = document.createElement("button");
+    toggle.className = "sidebar-bubble-toggle";
+    toggle.setAttribute("data-bubble-id", otherId);
+    const marker = document.createElement("button");
+    marker.className = "sidebar-bubble-collapsed-marker";
+    marker.setAttribute("data-bubble-id", otherId);
+    document.body.append(toggle, marker);
+    try {
+      for (const target of [toggle, marker]) {
+        expect(
+          speechBubbleEditPressDecision({
+            eventType: "pointerdown",
+            target,
+            editingBubbleId: editingId,
+            button: 0,
+          }),
+        ).toBe("ignore");
+      }
+    } finally {
+      toggle.remove();
+      marker.remove();
+    }
+  });
+
+  it("speechBubbleEditPressDecision_part4ContextMenuCommits", () => {
+    const toggle = document.createElement("button");
+    toggle.className = "sidebar-bubble-toggle";
+    toggle.setAttribute("data-bubble-id", otherId);
+    const marker = document.createElement("button");
+    marker.className = "sidebar-bubble-collapsed-marker";
+    marker.setAttribute("data-bubble-id", otherId);
+    document.body.append(toggle, marker);
+    try {
+      for (const target of [toggle, marker]) {
+        expect(
+          speechBubbleEditPressDecision({
+            eventType: "contextmenu",
+            target,
+            editingBubbleId: editingId,
+          }),
+        ).toBe("commit-and-prevent");
+      }
+    } finally {
+      toggle.remove();
+      marker.remove();
+    }
+  });
 });

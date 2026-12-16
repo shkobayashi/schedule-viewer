@@ -61,6 +61,7 @@ export type ContextMenuLabelContext = {
   lineageActive?: boolean;
   levelName?: string;
   childName?: string;
+  collapsedOnScreen?: boolean;
 };
 
 export function operationFormalLabel(
@@ -87,6 +88,9 @@ export function contextMenuLabel(
   }
   if (operationId === OPERATION_ID.addOutlineChild) {
     return `${ctx.childName ?? "階層"}を追加`;
+  }
+  if (operationId === OPERATION_ID.toggleSpeechBubbleCollapsed) {
+    return ctx.collapsedOnScreen ? "広げる" : "畳む";
   }
   const fixed = CONTEXT_MENU_FIXED_LABEL[operationId];
   if (fixed != null) return fixed;
