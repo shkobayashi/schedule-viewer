@@ -1146,8 +1146,9 @@ describe("SpeechBubbleMultiSelect", () => {
       }
     });
     const afterDoc = await readCurrentScheduleDocument(mcpBridge, invoke);
-    const afterA = afterDoc.categories[0]?.groups[0]?.tasks.find((t) => t.id === CHART_BAR_TASK_A)!;
-    const afterB = afterDoc.categories[0]?.groups[0]?.tasks.find((t) => t.id === CHART_BAR_TASK_B)!;
+    const afterA = afterDoc.categories[0]?.groups[0]?.tasks.find((t) => t.id === CHART_BAR_TASK_A);
+    const afterB = afterDoc.categories[0]?.groups[0]?.tasks.find((t) => t.id === CHART_BAR_TASK_B);
+    if (afterA == null || afterB == null) throw new Error("tasks missing");
     expect(afterA.start).toBe("2026-04-02");
     expect(afterA.end).toBe("2026-04-11");
     expect(afterB.start).toBe("2026-04-07");
@@ -1177,7 +1178,8 @@ describe("SpeechBubbleMultiSelect", () => {
     await expectSelectedTaskIds([CHART_BAR_TASK_A, CHART_BAR_TASK_B]);
     await dragFirstTaskBarByOneDay();
     const mixedDoc = await readCurrentScheduleDocument(mcpBridge, invoke);
-    const mixedA = mixedDoc.categories[0]?.groups[0]?.tasks.find((t) => t.id === CHART_BAR_TASK_A)!;
+    const mixedA = mixedDoc.categories[0]?.groups[0]?.tasks.find((t) => t.id === CHART_BAR_TASK_A);
+    if (mixedA == null) throw new Error("task A missing");
     expect(mixedA.start).toBe("2026-04-01");
     expect(mixedA.end).toBe("2026-04-10");
     await expectSelectedBubbleIds([CHART_BAR_BUBBLE]);

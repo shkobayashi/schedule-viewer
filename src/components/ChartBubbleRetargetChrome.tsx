@@ -227,7 +227,15 @@ export function ChartBubbleRetargetChrome({
     setRowShown([]);
     setBubbleNearShown([]);
     onDraggingChange?.(false);
-  }, [onDraggingChange]);
+  }, [
+    onDraggingChange,
+    setBubbleNearShown,
+    setRetargetActive,
+    setRetargetHighlight,
+    setRetargetPreviewEnd,
+    setRowShown,
+    setStaticShown,
+  ]);
 
   const cancelActiveDragEscape = useCallback(
     (snapshot: SpeechBubbleDragEscapeCancelSnapshot) => {
@@ -393,6 +401,11 @@ export function ChartBubbleRetargetChrome({
       pointerInOverlay,
       rowCandidateYOffset,
       rowRetargetCandidates,
+      setBubbleNearShown,
+      setRetargetHighlight,
+      setRetargetPreviewEnd,
+      setRowShown,
+      setStaticShown,
       staticCandidates,
       uiScale,
     ],
@@ -439,6 +452,12 @@ export function ChartBubbleRetargetChrome({
       onCommitRetarget,
       onDraggingChange,
       rowCandidateYOffset,
+      setBubbleNearShown,
+      setRetargetActive,
+      setRetargetHighlight,
+      setRetargetPreviewEnd,
+      setRowShown,
+      setStaticShown,
       uiScale,
     ],
   );
