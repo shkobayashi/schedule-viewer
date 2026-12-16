@@ -75,6 +75,13 @@ describe("speechBubbleClickDecision", () => {
         linkMode: false,
       }),
     ).toBe("start-edit");
+    expect(
+      speechBubbleClickDecision({
+        target: textarea,
+        clickCount: 4,
+        linkMode: false,
+      }),
+    ).toBe("keep-native");
   });
 
   it("speechBubbleClickDecision_editDoubleClickKeepsNative", () => {
