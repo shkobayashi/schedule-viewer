@@ -14,6 +14,7 @@ import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
 import { categoryCollapseKey, computeVisibleRows } from "../model/rows";
 import { buildTimelineTaskAnchors } from "../model/timelineLiveAnchors";
 import {
+  MCP_TOOL_CURRENT_SCHEDULE,
   MCP_TOOL_EXPLAIN_OVERLAY,
   MCP_TOOL_SELECTED_BUBBLES,
   MCP_TOOL_SET_VIEW,
@@ -39,6 +40,7 @@ import {
   openCommandPalette,
   pressKey,
   realContextMenu,
+  realPrimaryClick,
 } from "../test/appDomMount";
 import {
   clearTimelineTaskBarHoverPointCache,
@@ -643,7 +645,9 @@ describe("ChartBarBubbles chrome", () => {
     const parent = document.querySelector(
       `[data-bubble-id="${BUBBLE}"][data-chart-bar-bubble]`,
     ) as HTMLElement;
-    fireEvent.click(parent);
+    const parentBody = parent.querySelector(".sidebar-bubble-body");
+    if (!(parentBody instanceof HTMLElement)) throw new Error("body missing");
+    realPrimaryClick(parentBody);
     await waitFor(() =>
       expect(parent.classList.contains("selected")).toBe(true),
     );
@@ -696,7 +700,9 @@ describe("ChartBarBubbles chrome", () => {
     const parent = document.querySelector(
       `[data-bubble-id="${BUBBLE}"][data-chart-bar-bubble]`,
     ) as HTMLElement;
-    fireEvent.click(parent);
+    const parentBody = parent.querySelector(".sidebar-bubble-body");
+    if (!(parentBody instanceof HTMLElement)) throw new Error("body missing");
+    realPrimaryClick(parentBody);
     await waitFor(() =>
       expect(parent.classList.contains("selected")).toBe(true),
     );
@@ -839,7 +845,9 @@ describe("ChartBarBubbles chrome", () => {
     const bubble = document.querySelector(
       `[data-bubble-id="${BUBBLE}"]`,
     ) as HTMLElement;
-    fireEvent.click(bubble);
+    const bubbleBody = bubble.querySelector(".sidebar-bubble-body");
+    if (!(bubbleBody instanceof HTMLElement)) throw new Error("body missing");
+    realPrimaryClick(bubbleBody);
     const hit = await waitFor(() => {
       const el = document.querySelector(
         ".chart-bar-bubbles-overlay .sidebar-bubble-tail-hit",
@@ -890,7 +898,9 @@ describe("ChartBarBubbles chrome", () => {
       if (!(el instanceof HTMLElement)) throw new Error("bubble missing");
       return el;
     });
-    fireEvent.click(bubble);
+    const bubbleBody = bubble.querySelector(".sidebar-bubble-body");
+    if (!(bubbleBody instanceof HTMLElement)) throw new Error("body missing");
+    realPrimaryClick(bubbleBody);
     expect(bubble.classList.contains("selected")).toBe(true);
     fireEvent.click(
       bubble.querySelector('button[aria-label="吹き出しを畳む"]') as HTMLElement,
@@ -1031,7 +1041,9 @@ describe("ChartBarBubbles chrome", () => {
     const child = document.querySelector(
       `[data-bubble-id="${CHILD}"]`,
     ) as HTMLElement;
-    fireEvent.click(child);
+    const childBody = child.querySelector(".sidebar-bubble-body");
+    if (!(childBody instanceof HTMLElement)) throw new Error("body missing");
+    realPrimaryClick(childBody);
     const handle = await waitFor(() => {
       const el = document.querySelector(
         ".chart-bar-bubbles-overlay .sidebar-bubble-retarget-handle",
@@ -1095,7 +1107,9 @@ describe("ChartBarBubbles chrome", () => {
     const bubble = document.querySelector(
       `[data-bubble-id="${BUBBLE}"]`,
     ) as HTMLElement;
-    fireEvent.click(bubble);
+    const bubbleBody = bubble.querySelector(".sidebar-bubble-body");
+    if (!(bubbleBody instanceof HTMLElement)) throw new Error("body missing");
+    realPrimaryClick(bubbleBody);
     const handle = await waitFor(() => {
       const el = document.querySelector(
         ".chart-bar-bubbles-overlay .sidebar-bubble-retarget-handle",
@@ -1137,7 +1151,9 @@ describe("ChartBarBubbles chrome", () => {
     const bubble = document.querySelector(
       `[data-bubble-id="${BUBBLE}"]`,
     ) as HTMLElement;
-    fireEvent.click(bubble);
+    const bubbleBody = bubble.querySelector(".sidebar-bubble-body");
+    if (!(bubbleBody instanceof HTMLElement)) throw new Error("body missing");
+    realPrimaryClick(bubbleBody);
     const handle = await waitFor(() => {
       const el = document.querySelector(
         ".chart-bar-bubbles-overlay .sidebar-bubble-retarget-handle",
