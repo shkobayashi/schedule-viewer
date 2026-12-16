@@ -33,7 +33,6 @@ import {
 import {
   CHART_MS_BUBBLE,
   CHART_MS_TASK,
-  msBubble,
   scheduleJsonMilestoneBubble,
 } from "../test/chartMilestoneBubblesAppHarness";
 import {
