@@ -1587,7 +1587,8 @@ describe("SpeechBubbleMultiSelect", () => {
     if (task == null) throw new Error("task missing");
     expect(task.start).toBe("2026-04-02");
     expect(task.end).toBe("2026-04-11");
-    await expectSelectedBubbleIds([CHART_BAR_BUBBLE]);
+    await expectSelectedBubbleIds([]);
+    await expectSelectedTaskIds([CHART_BAR_TASK_A]);
   }, 120000);
 
   it("multiSelect_shiftClickEndsDoesNotSelectMiddle", async () => {
