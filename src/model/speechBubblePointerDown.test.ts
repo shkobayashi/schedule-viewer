@@ -18,6 +18,7 @@ function baseInput(
     bubbleSelected: false,
     allowMove: true,
     allowResize: true,
+    listener: "edge" as const,
     ...overrides,
   };
 }
@@ -31,7 +32,7 @@ describe("speechBubblePointerDownDecision", () => {
     try {
       expect(
         speechBubblePointerDownDecision(
-          baseInput({ target: box, bubbleSelected: false }),
+          baseInput({ target: box, bubbleSelected: false, listener: "shell" }),
         ),
       ).toEqual({ kind: "capture", region: "edge" });
     } finally {
@@ -85,6 +86,39 @@ describe("speechBubblePointerDownDecision", () => {
           baseInput({ target: top, bubbleSelected: true }),
         ),
       ).toEqual({ kind: "move", region: "body" });
+    } finally {
+      top.remove();
+    }
+  });
+
+  it("speechBubblePointerDownDecision_linkModeBodyStillMoves", () => {
+    const body = document.createElement("div");
+    body.className = "sidebar-bubble-body";
+    body.setAttribute("data-bubble-id", BUBBLE_ID);
+    document.body.appendChild(body);
+    try {
+      expect(
+        speechBubblePointerDownDecision(
+          baseInput({ target: body, linkMode: true, listener: "body" }),
+        ),
+      ).toEqual({ kind: "move", region: "body" });
+    } finally {
+      body.remove();
+    }
+  });
+
+  it("speechBubblePointerDownDecision_linkModeEdgeIgnores", () => {
+    const top = document.createElement("div");
+    top.className = "sidebar-bubble-edge-hit";
+    top.setAttribute("data-bubble-edge", "top");
+    top.setAttribute("data-bubble-id", BUBBLE_ID);
+    document.body.appendChild(top);
+    try {
+      expect(
+        speechBubblePointerDownDecision(
+          baseInput({ target: top, linkMode: true, listener: "edge" }),
+        ),
+      ).toEqual({ kind: "ignore", stopPropagation: false });
     } finally {
       top.remove();
     }

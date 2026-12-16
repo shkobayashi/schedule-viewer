@@ -1082,6 +1082,7 @@ export function SidebarBubbles({
       bubbleSelected: selectedBubbleId === bubble.id,
       allowMove: true,
       allowResize: true,
+      listener: "edge",
     });
     if (decision.kind === "ignore") {
       if (decision.stopPropagation) {
@@ -1209,6 +1210,7 @@ export function SidebarBubbles({
                   bubbleSelected: selected,
                   allowMove: true,
                   allowResize: true,
+                  listener: "shell",
                 });
                 if (decision.kind === "capture") {
                   captureRegionFromTarget(event, bubble.id, decision.region);
@@ -1285,6 +1287,7 @@ export function SidebarBubbles({
                   bubbleSelected: selected,
                   allowMove: true,
                   allowResize: true,
+                  listener: "body",
                 });
                 if (decision.kind === "ignore") {
                   if (decision.stopPropagation) {

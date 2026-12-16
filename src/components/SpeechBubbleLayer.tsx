@@ -587,6 +587,7 @@ export function SpeechBubbleLayer({
         bubbleSelected: selectedBubbleId === bubble.id,
         allowMove: host.allowMove,
         allowResize: host.allowResize,
+        listener: "edge",
       });
       if (decision.kind === "ignore") {
         if (decision.stopPropagation) {
@@ -727,6 +728,7 @@ export function SpeechBubbleLayer({
                         bubbleSelected: selectedBubbleId === bubble.id,
                         allowMove: host.allowMove,
                         allowResize: host.allowResize,
+                        listener: "shell",
                       });
                       if (decision.kind === "capture") {
                         captureRegionFromTarget(event, bubble.id, decision.region);
@@ -807,6 +809,7 @@ export function SpeechBubbleLayer({
                   bubbleSelected: selectedBubbleId === bubble.id,
                   allowMove: host.allowMove,
                   allowResize: host.allowResize,
+                  listener: "body",
                 });
                 if (decision.kind === "ignore") {
                   if (decision.stopPropagation) {

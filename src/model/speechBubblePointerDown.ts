@@ -26,13 +26,17 @@ export function speechBubblePointerDownDecision(input: {
   bubbleSelected: boolean;
   allowMove: boolean;
   allowResize: boolean;
+  listener: "shell" | "edge" | "body";
 }): SpeechBubblePointerDownDecision {
   if (
     input.bubbleCollapsed ||
     input.editingBubbleId != null ||
-    input.linkMode ||
     !input.canEditDocument
   ) {
+    return { kind: "ignore", stopPropagation: false };
+  }
+
+  if (input.linkMode && input.listener === "edge") {
     return { kind: "ignore", stopPropagation: false };
   }
 
