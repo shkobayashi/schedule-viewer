@@ -256,6 +256,23 @@ export function dispatchPrimaryPointerDrag(
   });
 }
 
+export function realPrimaryClick(
+  target: Element,
+  init?: { clientX?: number; clientY?: number; shiftKey?: boolean },
+): void {
+  const center =
+    init?.clientX != null && init?.clientY != null
+      ? { clientX: init.clientX, clientY: init.clientY }
+      : clientCenter(target instanceof HTMLElement ? target : (target as HTMLElement));
+  dispatchPrimaryClick(
+    target,
+    1,
+    center.clientX,
+    center.clientY,
+    init?.shiftKey ?? false,
+  );
+}
+
 function dispatchPrimaryClick(
   target: Element,
   detail: number,
