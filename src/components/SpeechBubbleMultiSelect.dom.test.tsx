@@ -926,6 +926,54 @@ function bubbleTargetKey(bubble: SpeechBubble | undefined): string {
   return "";
 }
 
+function secondBubbleDxDyForPlace(place: SpeechBubblePlace): { dx: number; dy: number } {
+  switch (place) {
+    case "sidebar":
+      return { dx: 220, dy: -60 };
+    case "bar":
+      return { dx: 12, dy: -30 };
+    case "milestone":
+      return { dx: 80, dy: -30 };
+    case "predecessor":
+    case "connection":
+      return { dx: 12, dy: -30 };
+    default:
+      throw new Error(`unknown place: ${place satisfies never}`);
+  }
+}
+
+function dragHostMoveEscapeUp(
+  host: Element,
+  pointerId: number,
+  deltaX: number,
+  deltaY: number,
+) {
+  const startX = 80;
+  const startY = 80;
+  fireEvent.pointerDown(host, {
+    button: 0,
+    pointerId,
+    bubbles: true,
+    clientX: startX,
+    clientY: startY,
+  });
+  fireEvent.pointerMove(host, {
+    button: 0,
+    pointerId,
+    bubbles: true,
+    clientX: startX + deltaX,
+    clientY: startY + deltaY,
+  });
+  pressKey(document.body, { key: "Escape" });
+  fireEvent.pointerUp(host, {
+    button: 0,
+    pointerId,
+    bubbles: true,
+    clientX: startX + deltaX,
+    clientY: startY + deltaY,
+  });
+}
+
 describe("SpeechBubbleMultiSelect", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -1402,6 +1450,59 @@ describe("SpeechBubbleMultiSelect", () => {
       realClick(within(secondToCollapse).getByRole("button", { name: "吹き出しを畳む" }));
       await outsidePointerUpClearsAllSelectedBubbles();
       await expectSelectedBubbleIds([]);
+      cleanup();
+    }
+  }, 180000);
+
+  it("multiSelect_escRestoresPressSelection", async () => {
+    for (const place of PLACES) {
+      const { first, second } = bubbleIdsForPlace(place);
+      const taskId = taskIdForPlace(place);
+      const { dx: expectedDx, dy: expectedDy } = secondBubbleDxDyForPlace(place);
+      const selectedBubblesBefore = [first];
+      const selectedTasksBefore = [taskId];
+
+      await mountForPlace(place);
+      const taskRow = screen.getByText("設計").closest(".sidebar-row.task");
+      if (!(taskRow instanceof HTMLElement)) throw new Error("task row missing");
+      realClick(taskRow);
+      await expectSelectedTaskIds(selectedTasksBefore);
+      if (place !== "sidebar") {
+        await ensureChartBubblesVisibleForPlace(place);
+      }
+      const firstBubble = await bubbleElement(place, first);
+      realClick(bodyHost(firstBubble), { shiftKey: true });
+      await expectSelectedBubbleIds(selectedBubblesBefore);
+      await expectSelectedTaskIds(selectedTasksBefore);
+
+      const secondBubble = await bubbleElement(place, second);
+      const secondBody = bodyHost(secondBubble);
+      dragHostMoveEscapeUp(secondBody, 41, 12, 0);
+      const afterBodyDragDoc = await readCurrentScheduleDocument(mcpBridge, invoke);
+      const afterBodyDragBubble = afterBodyDragDoc.bubbles?.find((item) => item.id === second);
+      if (afterBodyDragBubble == null) throw new Error("second bubble missing");
+      expect(afterBodyDragBubble.dx).toBe(expectedDx);
+      expect(afterBodyDragBubble.dy).toBe(expectedDy);
+      await expectSelectedBubbleIds(selectedBubblesBefore);
+      await expectSelectedTaskIds(selectedTasksBefore);
+
+      const beforeTailDoc = await readCurrentScheduleDocument(mcpBridge, invoke);
+      const beforeTailBubble = beforeTailDoc.bubbles?.find((item) => item.id === second);
+      const beforeTargetSecond = bubbleTargetKey(beforeTailBubble);
+      const tail = await tailHit(second);
+      dragHostMoveEscapeUp(tail, 42, 12, 0);
+      const afterTailDoc = await readCurrentScheduleDocument(mcpBridge, invoke);
+      const afterTailBubble = afterTailDoc.bubbles?.find((item) => item.id === second);
+      expect(bubbleTargetKey(afterTailBubble)).toBe(beforeTargetSecond);
+      await expectSelectedBubbleIds(selectedBubblesBefore);
+      await expectSelectedTaskIds(selectedTasksBefore);
+
+      realClick(within(secondBubble).getByRole("button", { name: "吹き出しを畳む" }));
+      const marker = await collapsedMarkerElement(second);
+      dragHostMoveEscapeUp(marker, 43, 12, 0);
+      await expectSelectedBubbleIds(selectedBubblesBefore);
+      await expectSelectedTaskIds(selectedTasksBefore);
+
       cleanup();
     }
   }, 180000);
