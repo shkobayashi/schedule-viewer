@@ -276,7 +276,7 @@ export function useAppKeyboard({
       }
       if (action.type === "editSpeechBubble") {
         const bubbleId =
-          selectedBubbleId ?? hoveredBubbleIdRef?.current ?? undefined;
+          hoveredBubbleIdRef?.current ?? selectedBubbleId ?? undefined;
         onEditSpeechBubble?.(bubbleId);
         return;
       }

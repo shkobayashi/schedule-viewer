@@ -240,11 +240,6 @@ export function SidebarBubbles({
   const [hoveredBubbleId, setHoveredBubbleId] = useState<ScheduleId | null>(
     null,
   );
-  useEffect(() => {
-    if (hoveredBubbleIdRef != null) {
-      hoveredBubbleIdRef.current = hoveredBubbleId;
-    }
-  }, [hoveredBubbleId, hoveredBubbleIdRef]);
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<DragMode | null>(null);
   const [retargetHighlight, setRetargetHighlight] =
@@ -452,6 +447,7 @@ export function SidebarBubbles({
     selectBubble,
     selectedBubbleId,
     hoveredBubbleId,
+    hoveredBubbleIdRef,
     autoEditBubbleId,
     onAutoEditBubbleConsumed,
     requestEditBubbleId,
@@ -507,15 +503,37 @@ export function SidebarBubbles({
     getSnapshot: getDragLockSnapshot,
   });
 
-  const setHoveredBubbleIdUnlessLocked = useCallback((bubbleId: ScheduleId) => {
-    if (
-      isSpeechBubbleDragInteractionLocked() &&
-      bubbleId !== speechBubbleDragInteractionLockBubbleId()
-    ) {
-      return;
-    }
-    setHoveredBubbleId(bubbleId);
-  }, []);
+  const setHoveredBubbleIdUnlessLocked = useCallback(
+    (bubbleId: ScheduleId) => {
+      if (
+        isSpeechBubbleDragInteractionLocked() &&
+        bubbleId !== speechBubbleDragInteractionLockBubbleId()
+      ) {
+        return;
+      }
+      setHoveredBubbleId(bubbleId);
+      if (hoveredBubbleIdRef != null) {
+        hoveredBubbleIdRef.current = bubbleId;
+      }
+    },
+    [hoveredBubbleIdRef],
+  );
+
+  const clearHoveredBubbleIdOnLeave = useCallback(
+    (bubbleId: ScheduleId) => {
+      setHoveredBubbleId((current) => {
+        if (current !== bubbleId) return current;
+        if (
+          hoveredBubbleIdRef != null &&
+          hoveredBubbleIdRef.current === bubbleId
+        ) {
+          hoveredBubbleIdRef.current = null;
+        }
+        return null;
+      });
+    },
+    [hoveredBubbleIdRef],
+  );
 
   const pointerPositionInOverlay = useCallback(
     (clientX: number, clientY: number) => {
@@ -1262,11 +1280,7 @@ export function SidebarBubbles({
             onResizeHitPointerDown={(event) => beginResizeHit(bubble, event)}
             collapsedMarkerProps={{
               onPointerEnter: () => setHoveredBubbleIdUnlessLocked(bubble.id),
-              onPointerLeave: () => {
-                setHoveredBubbleId((current) =>
-                  current === bubble.id ? null : current,
-                );
-              },
+              onPointerLeave: () => clearHoveredBubbleIdOnLeave(bubble.id),
             }}
             expandedShellProps={{
               onPointerDown: (event) => {
@@ -1289,11 +1303,7 @@ export function SidebarBubbles({
                 }
               },
               onPointerEnter: () => setHoveredBubbleIdUnlessLocked(bubble.id),
-              onPointerLeave: () => {
-                setHoveredBubbleId((current) =>
-                  current === bubble.id ? null : current,
-                );
-              },
+              onPointerLeave: () => clearHoveredBubbleIdOnLeave(bubble.id),
             }}
           >
             <SpeechBubbleText

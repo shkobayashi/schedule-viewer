@@ -56,7 +56,7 @@ id を1件だけ見る呼び出し（`selectedBubbleId` と、`onSelectedBubbleI
 選択が 2 件以上で、その中に吹き出しが 1 件でもあるときは、移動、拡大縮小、付け替え、Enter と F2 の編集、キーでの畳む／展開をしません。
 混ざったタスクも動かしません。
 3px 以上の `move` は、修飾キーがあっても、未選択なら吹き出しの選択をその1件に置き換えてから移動し、足すことも外すこともしない。タスクを空にするかは、修飾キーのない 3px 未満の `up` と同じで、Shift も Ctrl も ⌘ も無いときだけ空にします。
-`selectedBubbleIds` と `selectedTaskIds` が両方空のときは、ホバーした id で Enter の編集とキーの畳みを始めます。F2 は、吹き出しが1件選ばれていて `singleBubbleActionAllowed` が真のときだけ行い、id は `soleSelectedBubbleId` です。吹き出しが2件以上であるか、タスクが1件でも選ばれているために関数が偽のときは、ホバーだけでは編集もキーの畳みも始めません。関数が真のときの Enter は、ホバーした id を先に使い、無ければ `soleSelectedBubbleId` を使います。キーの畳みは、関数が真のとき id を `soleSelectedBubbleId` にし、選択が空のときだけホバーした id にします。パレットの削除、太字、文字サイズもこの関数を呼びます。
+`selectedBubbleIds` と `selectedTaskIds` が両方空のときは、ホバーした id で Enter の編集とキーの畳みを始めます。F2 は、吹き出しが1件選ばれていて `singleBubbleActionAllowed` が真のときだけ行い、id は `soleSelectedBubbleId` です。吹き出しが2件以上であるか、タスクが1件でも選ばれているために関数が偽のときは、ホバーだけでは編集もキーの畳みも始めません。関数が真のときの Enter は、ホバーした id を先に使い、無ければ `soleSelectedBubbleId` を使います。Enter のホバーは、左一覧とチャートが同じ `hoveredBubbleIdRef` に書いた id です。左一覧の Enter が、その id を自分の吹き出しとして編集できないときは、`preventDefault` も伝播停止もせずに戻ります。キーの畳みは、関数が真のとき id を `soleSelectedBubbleId` にし、選択が空のときだけホバーした id にします。パレットの削除、太字、文字サイズもこの関数を呼びます。
 
 移動は、押した吹き出しがすでに選ばれていて `singleBubbleActionAllowed` が偽のときだけ、始めません。未選択の吹き出しは、タスクが1件でも選ばれていても、ボタン 0 で 3px 以上なら始めて、その1件に置き換えてから続けます。拡大縮小は、`singleBubbleActionAllowed` が真のときだけ始めます。未選択の棒の付け替えは、3px でその1件を選んだあと、関数が真のときだけ始めます。選択中の棒は、関数が真のときだけ、押した時点で付け替えに入ります。
 

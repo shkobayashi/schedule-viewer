@@ -101,7 +101,7 @@ function speechBubbleEditTarget(input: {
   speechBubbleTextEditing: boolean;
 }): ScheduleId | null {
   if (input.speechBubbleTextEditing) return null;
-  return input.selectedBubbleId ?? input.hoveredBubbleId;
+  return input.hoveredBubbleId ?? input.selectedBubbleId;
 }
 
 export function allowsDocumentUndo(input: {

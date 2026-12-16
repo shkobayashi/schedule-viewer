@@ -20,6 +20,7 @@ export type UseSpeechBubbleTextEditOptions = {
   selectBubble: (bubbleId: ScheduleId) => void;
   selectedBubbleId: ScheduleId | null;
   hoveredBubbleId?: ScheduleId | null;
+  hoveredBubbleIdRef?: MutableRefObject<ScheduleId | null>;
   autoEditBubbleId?: ScheduleId | null;
   onAutoEditBubbleConsumed?: () => void;
   requestEditBubbleId?: ScheduleId | null;
@@ -41,6 +42,7 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
     selectBubble,
     selectedBubbleId,
     hoveredBubbleId = null,
+    hoveredBubbleIdRef,
     autoEditBubbleId = null,
     onAutoEditBubbleConsumed,
     requestEditBubbleId = null,
@@ -163,7 +165,8 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
       }
       if (document.querySelector('[role="dialog"]') != null) return;
       if (isSpeechBubbleDragInteractionLocked()) return;
-      const bubbleId = hoveredBubbleId ?? selectedBubbleId;
+      const bubbleId =
+        hoveredBubbleIdRef?.current ?? hoveredBubbleId ?? selectedBubbleId;
       if (bubbleId == null) return;
       const selectedBubbleIds =
         selectedBubbleIdsProp ??
@@ -190,6 +193,7 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
     enableEnterShortcut,
     findBubbleForEdit,
     hoveredBubbleId,
+    hoveredBubbleIdRef,
     selectedBubbleId,
     selectedBubbleIdsProp,
     selectedTaskIds,
