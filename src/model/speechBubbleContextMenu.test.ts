@@ -151,7 +151,7 @@ describe("speechBubbleContextMenuDecision", () => {
           linkMode: false,
           guardLinkMode: false,
         }),
-      ).toEqual({ kind: "bubble-menu", select: false });
+      ).toEqual({ kind: "suppress" });
     } finally {
       toggle.remove();
     }
