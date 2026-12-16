@@ -1387,6 +1387,11 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `interaction_connection_clickSelects` | EDIT-24 |
 | 同上 | `interaction_connection_dblclickStartsEdit` | EDIT-24 |
 | 同上 | `interaction_connection_linkModeClickDoesNothing` | EDIT-24 |
+| 同上 | `interaction_sidebar_contextMenuOpensBubbleMenu` | EDIT-24 |
+| 同上 | `interaction_bar_contextMenuOpensBubbleMenu` | EDIT-24 |
+| 同上 | `interaction_milestone_contextMenuOpensBubbleMenu` | EDIT-24 |
+| 同上 | `interaction_predecessor_contextMenuOpensBubbleMenu` | EDIT-24 |
+| 同上 | `interaction_connection_contextMenuOpensBubbleMenu` | EDIT-24 |
 | 同上 | `sidebarBubble_widthFloorKeepsFullText` | EDIT-24 |
 | `Sidebar.bubbles.dom.test.tsx` | `sidebarBubble_textPointerDoesNotSelect`、`sidebarBubble_edgePointerDoesNotSelect`、`sidebarBubble_tailPointerDoesNotSelect`、`sidebarBubble_editorKeepsTextSelection`、`sidebarBubble_textDragStartDoesNotOpenDropError`、`searchInput_keepsTextSelection`、`searchInput_copyAndPasteKeepSelection`、`rowNameDialog_keepsNameSelection`、`explanationBanner_pointerDoesNotSelectText` | EDIT-24 |
 | `ChartBarBubbles.chrome.test.tsx` | `chartBarBubble_textPointerDoesNotSelect`、`chartBarBubble_edgePointerDoesNotSelect`、`chartBarBubble_tailPointerDoesNotSelect` | EDIT-24 |

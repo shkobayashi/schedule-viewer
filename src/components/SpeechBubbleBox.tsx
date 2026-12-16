@@ -13,6 +13,7 @@ import {
   speechBubbleEdgeHitInlineStyle,
 } from "../model/speechBubbleGesture";
 import { speechBubbleClickDecision } from "../model/speechBubbleClick";
+import { speechBubbleContextMenuDecision } from "../model/speechBubbleContextMenu";
 import type { ScheduleId } from "../model/types";
 
 export type SpeechBubbleBoxMarker =
@@ -38,6 +39,7 @@ type SpeechBubbleBoxProps = {
   attachSide?: string;
   attachRatio?: number;
   linkMode?: boolean;
+  editingBubbleId?: string | null;
   shellTypography?: CSSProperties;
   hasCustomFill: boolean;
   shellColor?: string;
@@ -55,7 +57,6 @@ type SpeechBubbleBoxProps = {
     onPointerDown?: (event: ReactPointerEvent<HTMLDivElement>) => void;
     onPointerEnter?: () => void;
     onPointerLeave?: () => void;
-    onContextMenu?: (event: ReactMouseEvent<HTMLDivElement>) => void;
   };
   showCollapseToggle?: boolean;
   expandedBorderTopWidthPx?: number;
@@ -101,6 +102,7 @@ export function SpeechBubbleBox(props: SpeechBubbleBoxProps) {
     attachSide,
     attachRatio,
     linkMode = false,
+    editingBubbleId = null,
     shellTypography,
     hasCustomFill,
     shellColor,
@@ -134,11 +136,20 @@ export function SpeechBubbleBox(props: SpeechBubbleBoxProps) {
     event: ReactMouseEvent<HTMLElement>,
     guardLinkMode: boolean,
   ) => {
-    if (guardLinkMode && linkMode) return;
-    event.preventDefault();
-    event.stopPropagation();
-    onSelect?.(bubbleId);
-    onBubbleContextMenu?.(bubbleId, event.clientX, event.clientY);
+    const decision = speechBubbleContextMenuDecision({
+      target: event.target,
+      editingBubbleId,
+      linkMode,
+      guardLinkMode,
+    });
+    if (decision.kind === "bubble-menu") {
+      event.preventDefault();
+      event.stopPropagation();
+      if (decision.select) {
+        onSelect?.(bubbleId);
+      }
+      onBubbleContextMenu?.(bubbleId, event.clientX, event.clientY);
+    }
   };
 
   if (collapsed) {
@@ -236,13 +247,7 @@ export function SpeechBubbleBox(props: SpeechBubbleBoxProps) {
       }}
       onPointerEnter={expandedShellProps?.onPointerEnter}
       onPointerLeave={expandedShellProps?.onPointerLeave}
-      onContextMenu={(event) => {
-        if (expandedShellProps?.onContextMenu != null) {
-          expandedShellProps.onContextMenu(event);
-          return;
-        }
-        handleContextMenu(event, true);
-      }}
+      onContextMenu={(event) => handleContextMenu(event, false)}
     >
       {children}
       {showResizeHits ? (

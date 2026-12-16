@@ -61,7 +61,6 @@ import {
   useSpeechBubbleDragInteractionLock,
 } from "../hooks/useSpeechBubbleDragInteractionLock";
 import { useSpeechBubbleTextEdit } from "../hooks/useSpeechBubbleTextEdit";
-import { speechBubbleEditPressDecision } from "../model/speechBubbleEditPress";
 import { speechBubblePointerDownDecision } from "../model/speechBubblePointerDown";
 import {
   BUBBLE_MOVE_THRESHOLD_PX,
@@ -1175,6 +1174,7 @@ export function SidebarBubbles({
             collapsedHasSidebarBubbleClass={true}
             emitAttachDataset={false}
             linkMode={linkMode}
+            editingBubbleId={editingBubbleId}
             shellTypography={shellStyle}
             hasCustomFill={chrome.backgroundColor != null}
             shellColor={chrome.color ?? undefined}
@@ -1223,24 +1223,6 @@ export function SidebarBubbles({
                 setHoveredBubbleId((current) =>
                   current === bubble.id ? null : current,
                 );
-              },
-              onContextMenu: (event) => {
-                const decision = speechBubbleEditPressDecision({
-                  eventType: "contextmenu",
-                  target: event.target,
-                  editingBubbleId,
-                });
-                if (decision === "keep") return;
-                if (
-                  decision === "commit-and-prevent" ||
-                  decision === "commit-and-pass"
-                ) {
-                  return;
-                }
-                event.preventDefault();
-                event.stopPropagation();
-                selectBubble(bubble.id);
-                onBubbleContextMenu(bubble.id, event.clientX, event.clientY);
               },
             }}
           >

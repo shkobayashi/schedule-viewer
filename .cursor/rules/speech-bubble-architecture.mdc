@@ -38,3 +38,5 @@ alwaysApply: false
 クリックとダブルクリックを決めるのは `src/model/speechBubbleClick.ts` だけである。左一覧とチャートの層は、この戻り値を実行するだけで、部位を分けない。
 
 操作の意味は `speech-bubble-interaction.mdc` に従い、このファイルは置き場所だけを決める。
+
+右クリックで吹き出しのメニューを出すかを決めるのは `src/model/speechBubbleContextMenu.ts` だけである。左一覧とチャートの層は、この戻り値を実行するだけで、部位を分けない。

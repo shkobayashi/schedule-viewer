@@ -687,4 +687,109 @@ describe("SpeechBubbleInteraction", () => {
     await expectSelectedBubbleIds([]);
     expect(bubble.querySelector(".sidebar-bubble-textarea")).toBeNull();
   }, 15000);
+
+  it("interaction_sidebar_contextMenuOpensBubbleMenu", async () => {
+    await mountApp(
+      { path: "/tmp/sbi/sidebar-ctx.json", contents: smokeScheduleJsonWithExistingBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
+    const body = bodyHost(bubble);
+    fireEvent.contextMenu(body, { bubbles: true, clientX: 120, clientY: 140 });
+    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
+    await waitFor(() => {
+      expect(screen.getByRole("menuitem", { name: "削除" })).toBeTruthy();
+    });
+  }, 15000);
+
+  it("interaction_bar_contextMenuOpensBubbleMenu", async () => {
+    await mountApp(
+      { path: "/tmp/sbi/bar-ctx.json", contents: scheduleJsonFilteredBarBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureChartBarVisible();
+    const bubble = document.querySelector(
+      `[data-bubble-id="${CHART_BAR_BUBBLE}"]`,
+    ) as HTMLElement;
+    const body = bodyHost(bubble);
+    fireEvent.contextMenu(body, { bubbles: true, clientX: 120, clientY: 140 });
+    await expectSelectedBubbleIds([CHART_BAR_BUBBLE]);
+    await waitFor(() => {
+      expect(screen.getByRole("menuitem", { name: "削除" })).toBeTruthy();
+    });
+  }, 15000);
+
+  it("interaction_milestone_contextMenuOpensBubbleMenu", async () => {
+    await mountApp(
+      { path: "/tmp/sbi/ms-ctx.json", contents: scheduleJsonMilestoneBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureChartMilestoneVisible();
+    const bubble = document.querySelector(
+      `[data-bubble-id="${CHART_MS_BUBBLE}"]`,
+    ) as HTMLElement;
+    const body = bodyHost(bubble);
+    fireEvent.contextMenu(body, { bubbles: true, clientX: 120, clientY: 140 });
+    await expectSelectedBubbleIds([CHART_MS_BUBBLE]);
+    await waitFor(() => {
+      expect(screen.getByRole("menuitem", { name: "削除" })).toBeTruthy();
+    });
+  }, 15000);
+
+  it("interaction_predecessor_contextMenuOpensBubbleMenu", async () => {
+    await mountApp(
+      {
+        path: "/tmp/sbi/pred-ctx.json",
+        contents: scheduleJsonFilteredPredecessorBubble(),
+      },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await expandSidebarUntilTask("実装");
+    await ensureChartLinkVisible();
+    const bubble = document.querySelector(
+      `[data-bubble-id="${CHART_LINK_PRED_BUBBLE}"]`,
+    ) as HTMLElement;
+    const body = bodyHost(bubble);
+    fireEvent.contextMenu(body, { bubbles: true, clientX: 120, clientY: 140 });
+    await expectSelectedBubbleIds([CHART_LINK_PRED_BUBBLE]);
+    await waitFor(() => {
+      expect(screen.getByRole("menuitem", { name: "削除" })).toBeTruthy();
+    });
+  }, 15000);
+
+  it("interaction_connection_contextMenuOpensBubbleMenu", async () => {
+    await mountApp(
+      {
+        path: "/tmp/sbi/conn-ctx.json",
+        contents: scheduleJsonFilteredConnectionBubble(),
+      },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await expandSidebarUntilTask("実装");
+    await ensureChartLinkVisible();
+    const bubble = document.querySelector(
+      `[data-bubble-id="${CHART_LINK_CONN_BUBBLE}"]`,
+    ) as HTMLElement;
+    const body = bodyHost(bubble);
+    fireEvent.contextMenu(body, { bubbles: true, clientX: 120, clientY: 140 });
+    await expectSelectedBubbleIds([CHART_LINK_CONN_BUBBLE]);
+    await waitFor(() => {
+      expect(screen.getByRole("menuitem", { name: "削除" })).toBeTruthy();
+    });
+  }, 15000);
 });
