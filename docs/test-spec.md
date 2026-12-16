@@ -1477,6 +1477,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `interaction_connection_collapsed_unselected_linkMode_part4ContextMenu` | EDIT-24 |
 | 同上 | `interaction_connection_collapsed_selected_part4ContextMenu` | EDIT-24 |
 | 同上 | `interaction_connection_collapsed_selected_linkMode_part4ContextMenu` | EDIT-24 |
+| `Sidebar.bubbles.dom.test.tsx` | `interaction_sidebar_editOtherPart4ContextMenuCommitsNoMenu` | EDIT-24 |
+| `Sidebar.bubbles.dom.test.tsx` | `interaction_sidebar_editOtherPart4Button0StillToggles` | EDIT-24 |
+| `ChartBarBubbles.chrome.test.tsx` | `interaction_bar_editOtherPart4ContextMenuCommitsNoMenu` | EDIT-24 |
 | 同上 | `sidebarBubbleMenu_collapseItemCollapses` | EDIT-24 |
 | 同上 | `sidebarBubbleMenu_expandItemExpands` | EDIT-24 |
 | 同上 | `chartBarBubbleMenu_collapseItemCollapses` | EDIT-24 |
@@ -1488,6 +1491,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `speechBubbleContextMenu.test.ts` | `speechBubbleContextMenuDecision_edgeBodyTextTailSelect` | EDIT-24 |
 | `speechBubbleContextMenu.test.ts` | `speechBubbleContextMenuDecision_part4CollapsedMarkerDoesNotSelect` | EDIT-24 |
 | `speechBubbleContextMenu.test.ts` | `speechBubbleContextMenuDecision_part4ToggleDoesNotSelect` | EDIT-24 |
+| `speechBubbleEditPress.test.ts` | `speechBubbleEditPressDecision_part4Button2PointerDownCommits` | EDIT-24 |
+| `speechBubbleEditPress.test.ts` | `speechBubbleEditPressDecision_part4Button0PointerDownIgnores` | EDIT-24 |
+| `speechBubbleEditPress.test.ts` | `speechBubbleEditPressDecision_part4ContextMenuCommits` | EDIT-24 |
 | `speechBubbleContextMenu.test.tsx` | `speechBubbleMenu_showsExpandLabelWhenCollapsed` | EDIT-24 |
 | `speechBubbleContextMenu.test.tsx` | `speechBubbleMenu_showsCollapseLabelWhenExpanded` | EDIT-24 |
 | `Sidebar.bubbles.dom.test.tsx` | `sidebarBubble_textPointerDoesNotSelect`、`sidebarBubble_edgePointerDoesNotSelect`、`sidebarBubble_tailPointerDoesNotSelect`、`sidebarBubble_editorKeepsTextSelection`、`sidebarBubble_textDragStartDoesNotOpenDropError`、`searchInput_keepsTextSelection`、`searchInput_copyAndPasteKeepSelection`、`rowNameDialog_keepsNameSelection`、`explanationBanner_pointerDoesNotSelectText` | EDIT-24 |
