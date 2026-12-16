@@ -9,11 +9,13 @@ import {
 } from "react";
 import { EXPLANATION_OVERLAY_CAPTURE_ATTR } from "../model/captureMainForMcp";
 import {
+  hitTest,
   speechBubbleCornerHitInlineStyle,
   speechBubbleEdgeHitInlineStyle,
 } from "../model/speechBubbleGesture";
 import { speechBubbleClickDecision } from "../model/speechBubbleClick";
 import { speechBubbleContextMenuDecision } from "../model/speechBubbleContextMenu";
+import { speechBubbleSelectionAction } from "../model/speechBubbleSelection";
 import type { ScheduleId } from "../model/types";
 
 export type SpeechBubbleBoxMarker =
@@ -231,7 +233,24 @@ export function SpeechBubbleBox(props: SpeechBubbleBoxProps) {
           linkMode,
         });
         if (decision === "select") {
-          onSelect?.(bubbleId);
+          const hit = hitTest({ target: event.target });
+          const region = hit.kind === "hit" ? hit.region : "outside";
+          const selection = speechBubbleSelectionAction({
+            phase: "click",
+            button: 0,
+            wasSelectedAtDown: selected,
+            region,
+            distancePx: 0,
+            linkMode: linkMode ?? false,
+            modifiers: {
+              shift: event.shiftKey,
+              ctrl: event.ctrlKey,
+              meta: event.metaKey,
+            },
+          });
+          if (selection === "select-single") {
+            onSelect?.(bubbleId);
+          }
         }
       }}
       onDoubleClick={(event) => {

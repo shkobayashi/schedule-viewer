@@ -90,6 +90,10 @@ Shift、Ctrl、⌘ を押しながらのクリックで、吹き出し同士、�
 
 編集中でない①②③⑤は、吹き出し全体のメニューを出し、選択済みにします。④は同じメニューで、選択は変えません。編集中の②③は、切り取り、コピー、貼り付け、すべて選択を出し、編集中のままです。編集中の①⑤、上辺と下辺、別の吹き出し、行、棒、ひし形、線、何もない場所は、どのボタンのクリックでもドラッグでも右クリックでも、確定して選択済みにするだけで、メニューは出しません。外で編集中でないときは、その場所のメニューがあれば出し、吹き出しは未選択にします。
 
+選択が付くかは、`src/model/speechBubbleSelection.ts` の `speechBubbleSelectionAction` だけが決める。押した直後、動かしたとき、離したとき、クリックの4つは、この関数の `phase` で分ける。Shift、Ctrl、⌘ を読んでも、この整理の戻り値は単一選択のままである。
+
+左一覧、チャートの吹き出し層、箱、棒、菱形、前後、繋がりのホストは、吹き出しの target を `closest`、`classList`、`matches`、`target === currentTarget` で部位に分けない。部位は `hitTest` と、`speechBubblePointerDownDecision`、`speechBubbleClickDecision`、`speechBubbleContextMenuDecision`、`speechBubbleSelectionAction` の中だけが分ける。カーソルは `speechBubbleEdgeHitInlineStyle` と `speechBubbleCornerHitInlineStyle` のままである。ホバーした id をチャートへ足すのは、この整理では行わない。
+
 ## 文字の選択
 
 カーソルで文字を反転できるのは、文字を入力する欄だけです。吹き出しの編集中の `.sidebar-bubble-textarea`、行名のダイアログの `#hierarchyName`、検索欄の `.search-input`、詳細の `#detailName`、そのほかの `textarea`、文字を入れる `input`（type が空、`text`、`search`、`url`、`tel`、`password`、`email`、`number`、`date`、`datetime-local`、`time`、`month`、`week`）、`contenteditable` が `true` または空の要素です。`button`、`checkbox`、`radio`、`range`、`color`、`file`、`submit`、`reset`、`hidden`、`image` の input は欄に数えません。編集中でない吹き出しの本文、説明の帯、版の行、行名の表示は欄ではありません。
