@@ -415,6 +415,9 @@ export function ChartBubbleRetargetChrome({
         event.clientX,
         event.clientY,
         event.pointerId,
+        event.shiftKey,
+        event.ctrlKey,
+        event.metaKey,
       );
       const pending = pendingChartRetargetRef.current;
       if (

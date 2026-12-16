@@ -1,4 +1,17 @@
 import { BUBBLE_MOVE_THRESHOLD_PX } from "./speechBubbleGesture";
+import type { ScheduleId } from "./types";
+
+export function soleSelectedBubbleId(
+  selectedBubbleIds: readonly ScheduleId[],
+): ScheduleId | null {
+  return selectedBubbleIds.length === 1 ? selectedBubbleIds[0]! : null;
+}
+
+export function singleBubbleActionAllowed(
+  selectedBubbleIds: readonly ScheduleId[],
+): boolean {
+  return soleSelectedBubbleId(selectedBubbleIds) != null;
+}
 
 export type SpeechBubbleSelectionRegion =
   | "edge"
@@ -16,6 +29,18 @@ const SELECTABLE_REGIONS: ReadonlySet<SpeechBubbleSelectionRegion> = new Set([
   "text",
   "tail",
 ]);
+
+export function speechBubblePointerModifiers(keys: {
+  shiftKey: boolean;
+  ctrlKey: boolean;
+  metaKey: boolean;
+}): { shift: boolean; ctrl: boolean; meta: boolean } {
+  return {
+    shift: keys.shiftKey,
+    ctrl: keys.ctrlKey,
+    meta: keys.metaKey,
+  };
+}
 
 export function speechBubbleSelectionAction(input: {
   phase: "down" | "move" | "up" | "click";

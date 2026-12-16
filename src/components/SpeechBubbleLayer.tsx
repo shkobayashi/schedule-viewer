@@ -427,9 +427,23 @@ export function SpeechBubbleLayer({
   );
 
   const applyBoxPointer = useCallback(
-    (clientX: number, clientY: number, pointerId: number) => {
+    (
+      clientX: number,
+      clientY: number,
+      pointerId: number,
+      shiftKey: boolean,
+      ctrlKey: boolean,
+      metaKey: boolean,
+    ) => {
       try {
-      selectionGesture.applyMoveSelection(clientX, clientY, pointerId);
+      selectionGesture.applyMoveSelection(
+        clientX,
+        clientY,
+        pointerId,
+        shiftKey,
+        ctrlKey,
+        metaKey,
+      );
       const drag = boxDragRef.current;
       if (drag == null || drag.pointerId !== pointerId) return;
       if (drag.kind === "move") {
@@ -621,7 +635,14 @@ export function SpeechBubbleLayer({
 
   useEffect(() => {
     const onPointerMove = (event: PointerEvent) => {
-      applyBoxPointer(event.clientX, event.clientY, event.pointerId);
+      applyBoxPointer(
+        event.clientX,
+        event.clientY,
+        event.pointerId,
+        event.shiftKey,
+        event.ctrlKey,
+        event.metaKey,
+      );
     };
     const onPointerUp = (event: PointerEvent) => {
       finishBoxDrag(event.pointerId);
