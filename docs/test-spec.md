@@ -372,6 +372,10 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scripts/format-check-record.test.mjs` | `shaIdentityStatus unit cases` | — |
 | `scripts/check-review-agent-frontmatter.test.mjs` | `review-behavior agent frontmatter name model readonly` | — |
 | `scripts/check-review-agent-frontmatter.test.mjs` | `review-behavior agent explicit invocation and review-implementation link` | — |
+| `scripts/check-speech-bubble-pointer-decision.test.mjs` | `check-speech-bubble-pointer-decision exits 0 on repository sources` | — |
+| 同上 | `missing speechBubbleCollapseToggleDecision in SpeechBubbleBox is a violation` | — |
+| 同上 | `missing distancePx in SpeechBubbleBox is a violation` | — |
+| 同上 | `stopCollapsedMarker string in scanned file is a violation` | — |
 | `scripts/check-agent-docs.test.mjs` | `stripFencedCodeBlocks removes fenced links` | — |
 | `scripts/check-agent-docs.test.mjs` | `resolveRelativeFileLink rejects broken relative link` | — |
 | `scripts/check-agent-docs.test.mjs` | `validateSkillFrontmatter rejects missing description` | — |
@@ -1392,16 +1396,31 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `interaction_milestone_toggleClickCollapses` | EDIT-24 |
 | 同上 | `interaction_predecessor_toggleClickCollapses` | EDIT-24 |
 | 同上 | `interaction_connection_toggleClickCollapses` | EDIT-24 |
-| 同上 | `interaction_sidebar_toggleDblclickStartsEdit` | EDIT-24 |
-| 同上 | `interaction_bar_toggleDblclickStartsEdit` | EDIT-24 |
-| 同上 | `interaction_milestone_toggleDblclickStartsEdit` | EDIT-24 |
-| 同上 | `interaction_predecessor_toggleDblclickStartsEdit` | EDIT-24 |
-| 同上 | `interaction_connection_toggleDblclickStartsEdit` | EDIT-24 |
-| 同上 | `interaction_sidebar_toggleDragDoesNotMove` | EDIT-24 |
-| 同上 | `interaction_bar_toggleDragDoesNotMove` | EDIT-24 |
-| 同上 | `interaction_milestone_toggleDragDoesNotMove` | EDIT-24 |
-| 同上 | `interaction_predecessor_toggleDragDoesNotMove` | EDIT-24 |
-| 同上 | `interaction_connection_toggleDragDoesNotMove` | EDIT-24 |
+| 同上 | `interaction_sidebar_toggleDblclickDoesNothing` | EDIT-24 |
+| 同上 | `interaction_bar_toggleDblclickDoesNothing` | EDIT-24 |
+| 同上 | `interaction_milestone_toggleDblclickDoesNothing` | EDIT-24 |
+| 同上 | `interaction_predecessor_toggleDblclickDoesNothing` | EDIT-24 |
+| 同上 | `interaction_connection_toggleDblclickDoesNothing` | EDIT-24 |
+| 同上 | `interaction_sidebar_collapsedMarkerDblclickDoesNothing` | EDIT-24 |
+| 同上 | `interaction_bar_collapsedMarkerDblclickDoesNothing` | EDIT-24 |
+| 同上 | `interaction_milestone_collapsedMarkerDblclickDoesNothing` | EDIT-24 |
+| 同上 | `interaction_predecessor_collapsedMarkerDblclickDoesNothing` | EDIT-24 |
+| 同上 | `interaction_connection_collapsedMarkerDblclickDoesNothing` | EDIT-24 |
+| 同上 | `interaction_sidebar_toggleDragDoesNotToggle` | EDIT-24 |
+| 同上 | `interaction_bar_toggleDragDoesNotToggle` | EDIT-24 |
+| 同上 | `interaction_milestone_toggleDragDoesNotToggle` | EDIT-24 |
+| 同上 | `interaction_predecessor_toggleDragDoesNotToggle` | EDIT-24 |
+| 同上 | `interaction_connection_toggleDragDoesNotToggle` | EDIT-24 |
+| 同上 | `interaction_sidebar_collapsedMarkerMatchesSidebar` | EDIT-24 |
+| 同上 | `interaction_bar_collapsedMarkerMatchesSidebar` | EDIT-24 |
+| 同上 | `interaction_milestone_collapsedMarkerMatchesSidebar` | EDIT-24 |
+| 同上 | `interaction_predecessor_collapsedMarkerMatchesSidebar` | EDIT-24 |
+| 同上 | `interaction_connection_collapsedMarkerMatchesSidebar` | EDIT-24 |
+| 同上 | `interaction_sidebar_edgeDblclickSelectsOnly` | EDIT-24 |
+| 同上 | `interaction_bar_edgeDblclickSelectsOnly` | EDIT-24 |
+| 同上 | `interaction_milestone_edgeDblclickSelectsOnly` | EDIT-24 |
+| 同上 | `interaction_predecessor_edgeDblclickSelectsOnly` | EDIT-24 |
+| 同上 | `interaction_connection_edgeDblclickSelectsOnly` | EDIT-24 |
 | 同上 | `interaction_sidebar_editDoubleClickKeepsNative` | EDIT-24 |
 | 同上 | `interaction_bar_editDoubleClickKeepsNative` | EDIT-24 |
 | 同上 | `interaction_milestone_editDoubleClickKeepsNative` | EDIT-24 |

@@ -1,3 +1,5 @@
+import { hitTest } from "./speechBubbleGesture";
+
 export type SpeechBubbleClickDecision =
   | "none"
   | "select"
@@ -35,6 +37,13 @@ export function speechBubbleClickDecision(input: {
   if (input.clickCount >= 2) {
     if (isInsideSidebarBubbleTextarea(input.target)) {
       return "keep-native";
+    }
+    if (input.clickCount === 2) {
+      const hit = hitTest({ target: input.target });
+      if (hit.kind === "hit" && hit.region === "edge") {
+        return input.linkMode ? "none" : "select";
+      }
+      return "start-edit";
     }
     return "start-edit";
   }

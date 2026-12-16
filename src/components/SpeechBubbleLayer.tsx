@@ -714,7 +714,6 @@ export function SpeechBubbleLayer({
               host.allowTextEdit ? () => textEdit.startEdit(bubble) : undefined
             }
             onBubbleContextMenu={onBubbleContextMenu}
-            stopCollapsedMarker={false}
             showCollapseToggle={host.allowTextEdit ? !editing : true}
             expandedShellProps={
               host.allowTextEdit

@@ -52,28 +52,30 @@ test("missing speechBubbleCollapseToggleDecision in SpeechBubbleBox is a violati
   );
 });
 
-test("missing stopCollapsedMarker={true} in SidebarBubbles is a violation", () => {
+test("missing distancePx in SpeechBubbleBox is a violation", () => {
   const sources = loadRealThreeFileTexts();
-  sources[sidebarBubblesPath] = sources[sidebarBubblesPath].replace(
-    "stopCollapsedMarker={true}",
+  sources[speechBubbleBoxPath] = sources[speechBubbleBoxPath].replaceAll(
+    "distancePx",
     "",
   );
   const violations = findSpeechBubblePointerDecisionViolations(sources);
   assert.ok(
-    violations.some((v) => v.includes(sidebarBubblesPath)),
+    violations.some((v) => v.includes(speechBubbleBoxPath)),
     violations.join("; "),
   );
 });
 
-test("missing stopCollapsedMarker={false} in SpeechBubbleLayer is a violation", () => {
+test("stopCollapsedMarker string in scanned file is a violation", () => {
   const sources = loadRealThreeFileTexts();
-  sources[speechBubbleLayerPath] = sources[speechBubbleLayerPath].replace(
-    "stopCollapsedMarker={false}",
-    "",
-  );
+  sources[sidebarBubblesPath] =
+    sources[sidebarBubblesPath] + "\n// stopCollapsedMarker\n";
   const violations = findSpeechBubblePointerDecisionViolations(sources);
   assert.ok(
-    violations.some((v) => v.includes(speechBubbleLayerPath)),
+    violations.some(
+      (v) =>
+        v.includes(sidebarBubblesPath) &&
+        v.includes("stopCollapsedMarker"),
+    ),
     violations.join("; "),
   );
 });

@@ -1184,7 +1184,6 @@ export function SidebarBubbles({
             uiScale={uiScale}
             resizeHitBorderBoxPx={borderPx.box}
             onResizeHitPointerDown={(event) => beginResizeHit(bubble, event)}
-            stopCollapsedMarker={true}
             collapsedMarkerProps={{
               onPointerEnter: () => setHoveredBubbleIdUnlessLocked(bubble.id),
               onPointerLeave: () => {

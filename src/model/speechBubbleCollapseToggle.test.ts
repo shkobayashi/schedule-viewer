@@ -2,80 +2,79 @@ import { describe, expect, it } from "vitest";
 import { speechBubbleCollapseToggleDecision } from "./speechBubbleCollapseToggle";
 
 describe("speechBubbleCollapseToggleDecision", () => {
-  it("speechBubbleCollapseToggleDecision_clickToggles", () => {
+  it("speechBubbleCollapseToggleDecision_clickWithin2pxToggles", () => {
     expect(
       speechBubbleCollapseToggleDecision({
         phase: "click",
         collapsed: false,
-        stopCollapsedMarker: false,
+        distancePx: 2,
       }),
     ).toEqual({ kind: "toggle", stopPropagation: true });
     expect(
       speechBubbleCollapseToggleDecision({
         phase: "click",
         collapsed: true,
-        stopCollapsedMarker: false,
+        distancePx: 2,
       }),
     ).toEqual({ kind: "toggle", stopPropagation: true });
   });
 
-  it("speechBubbleCollapseToggleDecision_expandedPointerDownStops", () => {
+  it("speechBubbleCollapseToggleDecision_clickAt3pxStops", () => {
+    expect(
+      speechBubbleCollapseToggleDecision({
+        phase: "click",
+        collapsed: false,
+        distancePx: 3,
+      }),
+    ).toEqual({ kind: "stop", stopPropagation: true });
+    expect(
+      speechBubbleCollapseToggleDecision({
+        phase: "click",
+        collapsed: false,
+        distancePx: 4,
+      }),
+    ).toEqual({ kind: "stop", stopPropagation: true });
+    expect(
+      speechBubbleCollapseToggleDecision({
+        phase: "click",
+        collapsed: true,
+        distancePx: 0,
+      }),
+    ).toEqual({ kind: "toggle", stopPropagation: true });
+  });
+
+  it("speechBubbleCollapseToggleDecision_pointerDownStopsExpandedAndCollapsed", () => {
     expect(
       speechBubbleCollapseToggleDecision({
         phase: "pointerdown",
         collapsed: false,
-        stopCollapsedMarker: false,
+        distancePx: 0,
       }),
     ).toEqual({ kind: "stop", stopPropagation: true });
-  });
-
-  it("speechBubbleCollapseToggleDecision_collapsedPointerDownStopsWhenHostStops", () => {
     expect(
       speechBubbleCollapseToggleDecision({
         phase: "pointerdown",
         collapsed: true,
-        stopCollapsedMarker: true,
+        distancePx: 0,
       }),
     ).toEqual({ kind: "stop", stopPropagation: true });
   });
 
-  it("speechBubbleCollapseToggleDecision_collapsedPointerDownPassesWhenHostDoesNotStop", () => {
-    expect(
-      speechBubbleCollapseToggleDecision({
-        phase: "pointerdown",
-        collapsed: true,
-        stopCollapsedMarker: false,
-      }),
-    ).toEqual({ kind: "pass", stopPropagation: false });
-  });
+  it("speechBubbleCollapseToggleDecision_dblclickStopsExpandedAndCollapsed", () => {
+    const expanded = speechBubbleCollapseToggleDecision({
+      phase: "dblclick",
+      collapsed: false,
+      distancePx: 0,
+    });
+    expect(expanded).toEqual({ kind: "stop", stopPropagation: true });
+    expect(expanded).not.toEqual({ kind: "start-edit", stopPropagation: true });
 
-  it("speechBubbleCollapseToggleDecision_expandedDblclickStartsEdit", () => {
-    expect(
-      speechBubbleCollapseToggleDecision({
-        phase: "dblclick",
-        collapsed: false,
-        stopCollapsedMarker: false,
-      }),
-    ).toEqual({ kind: "start-edit", stopPropagation: true });
-  });
-
-  it("speechBubbleCollapseToggleDecision_collapsedDblclickStopsWhenHostStops", () => {
-    expect(
-      speechBubbleCollapseToggleDecision({
-        phase: "dblclick",
-        collapsed: true,
-        stopCollapsedMarker: true,
-      }),
-    ).toEqual({ kind: "stop", stopPropagation: true });
-  });
-
-  it("speechBubbleCollapseToggleDecision_collapsedDblclickPassesWhenHostDoesNotStop", () => {
-    expect(
-      speechBubbleCollapseToggleDecision({
-        phase: "dblclick",
-        collapsed: true,
-        stopCollapsedMarker: false,
-      }),
-    ).toEqual({ kind: "pass", stopPropagation: false });
+    const collapsed = speechBubbleCollapseToggleDecision({
+      phase: "dblclick",
+      collapsed: true,
+      distancePx: 0,
+    });
+    expect(collapsed).toEqual({ kind: "stop", stopPropagation: true });
+    expect(collapsed).not.toEqual({ kind: "start-edit", stopPropagation: true });
   });
 });

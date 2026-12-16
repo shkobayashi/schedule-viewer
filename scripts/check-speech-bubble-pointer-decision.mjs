@@ -30,12 +30,8 @@ const requiredSnippets = [
     snippet: "speechBubbleCollapseToggleDecision(",
   },
   {
-    file: "src/components/SidebarBubbles.tsx",
-    snippet: "stopCollapsedMarker={true}",
-  },
-  {
-    file: "src/components/SpeechBubbleLayer.tsx",
-    snippet: "stopCollapsedMarker={false}",
+    file: "src/components/SpeechBubbleBox.tsx",
+    snippet: "distancePx",
   },
 ];
 
@@ -55,6 +51,9 @@ export function findSpeechBubblePointerDecisionViolations(sources) {
       if (pattern.test(source)) {
         violations.push(`${relative}: forbidden pattern ${pattern}`);
       }
+    }
+    if (source.includes("stopCollapsedMarker")) {
+      violations.push(`${relative}: forbidden string stopCollapsedMarker`);
     }
   }
 
