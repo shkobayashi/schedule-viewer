@@ -605,11 +605,7 @@ export function decideAppKey(input: {
         speechBubbleTextEditing: input.speechBubbleTextEditing,
       });
       if (bubbleEditId != null) {
-        const editActionIds =
-          soleSelectedBubble != null && bubbleEditId === soleSelectedBubble
-            ? selectedBubbleIds
-            : [bubbleEditId];
-        if (!singleBubbleActionAllowed(editActionIds, selectedTaskIds)) {
+        if (!singleBubbleActionAllowed(selectedBubbleIds, selectedTaskIds)) {
           return { preventDefault, closeMenu: true, action: { type: "none" } };
         }
         const collapsed =

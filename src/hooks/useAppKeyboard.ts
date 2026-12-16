@@ -324,6 +324,7 @@ export function useAppKeyboard({
         return;
       }
       if (action.type === "shiftTaskEnd") {
+        if (selectedBubbleIds.length > 0) return;
         if (selectedTaskId != null) {
           shiftTaskEndByDays(selectedTaskId, action.deltaDays);
         }

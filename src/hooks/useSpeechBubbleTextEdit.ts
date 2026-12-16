@@ -8,10 +8,7 @@ import {
   type MutableRefObject,
 } from "react";
 import { isSpeechBubbleDragInteractionLocked } from "./useSpeechBubbleDragInteractionLock";
-import {
-  singleBubbleActionAllowed,
-  soleSelectedBubbleId,
-} from "../model/speechBubbleSelection";
+import { singleBubbleActionAllowed } from "../model/speechBubbleSelection";
 import { speechBubbleEditPressDecision } from "../model/speechBubbleEditPress";
 import type { ScheduleId, SpeechBubble } from "../model/types";
 
@@ -168,12 +165,7 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
       const selectedBubbleIds =
         selectedBubbleIdsProp ??
         (selectedBubbleId != null ? [selectedBubbleId] : []);
-      const soleSelected = soleSelectedBubbleId(selectedBubbleIds);
-      const idsForAction =
-        soleSelected != null && bubbleId === soleSelected
-          ? selectedBubbleIds
-          : [bubbleId];
-      if (!singleBubbleActionAllowed(idsForAction, selectedTaskIds)) return;
+      if (!singleBubbleActionAllowed(selectedBubbleIds, selectedTaskIds)) return;
       const bubble = findBubbleForEdit(bubbleId);
       if (bubble == null) return;
       event.preventDefault();
