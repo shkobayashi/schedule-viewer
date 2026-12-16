@@ -77,7 +77,7 @@ describe("speechBubbleClickDecision", () => {
     ).toBe("start-edit");
   });
 
-  it("speechBubbleClickDecision_editingDoubleClickPlacesCaret", () => {
+  it("speechBubbleClickDecision_editDoubleClickKeepsNative", () => {
     const textarea = document.createElement("textarea");
     textarea.className = "sidebar-bubble-textarea";
     expect(
@@ -86,14 +86,14 @@ describe("speechBubbleClickDecision", () => {
         clickCount: 2,
         linkMode: false,
       }),
-    ).toBe("place-caret");
+    ).toBe("keep-native");
     expect(
       speechBubbleClickDecision({
         target: textarea,
         clickCount: 2,
         linkMode: true,
       }),
-    ).toBe("place-caret");
+    ).toBe("keep-native");
   });
 
   it("speechBubbleClickDecision_textSpanDoubleClickStartsEdit", () => {
@@ -117,11 +117,7 @@ describe("speechBubbleClickDecision", () => {
     ).toBe("start-edit");
   });
 
-  it("speechBubbleClickTextRange_placeCaretAndSelectAll", () => {
-    expect(speechBubbleClickTextRange("place-caret", 12)).toEqual({
-      start: 12,
-      end: 12,
-    });
+  it("speechBubbleClickTextRange_selectAll", () => {
     expect(speechBubbleClickTextRange("select-all", 12)).toEqual({
       start: 0,
       end: 12,

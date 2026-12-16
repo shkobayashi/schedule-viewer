@@ -1387,11 +1387,11 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `interaction_connection_clickSelects` | EDIT-24 |
 | 同上 | `interaction_connection_dblclickStartsEdit` | EDIT-24 |
 | 同上 | `interaction_connection_linkModeClickDoesNothing` | EDIT-24 |
-| 同上 | `interaction_sidebar_editDoubleClickPlacesCaret` | EDIT-24 |
-| 同上 | `interaction_bar_editDoubleClickPlacesCaret` | EDIT-24 |
-| 同上 | `interaction_milestone_editDoubleClickPlacesCaret` | EDIT-24 |
-| 同上 | `interaction_predecessor_editDoubleClickPlacesCaret` | EDIT-24 |
-| 同上 | `interaction_connection_editDoubleClickPlacesCaret` | EDIT-24 |
+| 同上 | `interaction_sidebar_editDoubleClickKeepsNative` | EDIT-24 |
+| 同上 | `interaction_bar_editDoubleClickKeepsNative` | EDIT-24 |
+| 同上 | `interaction_milestone_editDoubleClickKeepsNative` | EDIT-24 |
+| 同上 | `interaction_predecessor_editDoubleClickKeepsNative` | EDIT-24 |
+| 同上 | `interaction_connection_editDoubleClickKeepsNative` | EDIT-24 |
 | 同上 | `interaction_sidebar_tripleClickSelectsAll` | EDIT-24 |
 | 同上 | `interaction_bar_tripleClickSelectsAll` | EDIT-24 |
 | 同上 | `interaction_milestone_tripleClickSelectsAll` | EDIT-24 |

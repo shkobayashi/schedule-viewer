@@ -2,7 +2,7 @@ export type SpeechBubbleClickDecision =
   | "none"
   | "select"
   | "start-edit"
-  | "place-caret"
+  | "keep-native"
   | "select-all";
 
 function resolveTargetElement(target: EventTarget | null): Element | null {
@@ -34,7 +34,7 @@ export function speechBubbleClickDecision(input: {
   }
   if (input.clickCount >= 2) {
     if (isInsideSidebarBubbleTextarea(input.target)) {
-      return "place-caret";
+      return "keep-native";
     }
     return "start-edit";
   }
@@ -45,11 +45,9 @@ export function speechBubbleClickDecision(input: {
 }
 
 export function speechBubbleClickTextRange(
-  decision: "place-caret" | "select-all",
+  decision: "select-all",
   valueLength: number,
 ): { start: number; end: number } {
-  if (decision === "place-caret") {
-    return { start: valueLength, end: valueLength };
-  }
+  void decision;
   return { start: 0, end: valueLength };
 }

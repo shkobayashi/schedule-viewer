@@ -183,14 +183,8 @@ export function SpeechBubbleBox(props: SpeechBubbleBoxProps) {
       }
       return;
     }
-    if (decision === "place-caret") {
-      if (event.target instanceof HTMLTextAreaElement) {
-        const range = speechBubbleClickTextRange(
-          "place-caret",
-          event.target.value.length,
-        );
-        event.target.setSelectionRange(range.start, range.end);
-      }
+    if (decision === "keep-native") {
+      return;
     }
   };
 

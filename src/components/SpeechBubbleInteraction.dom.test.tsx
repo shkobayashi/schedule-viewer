@@ -819,11 +819,11 @@ describe("SpeechBubbleInteraction", () => {
   }, 15000);
 
   it.each([
-    ["interaction_sidebar_editDoubleClickPlacesCaret", "sidebar", "place-caret", "既存の吹き出し", 7],
-    ["interaction_bar_editDoubleClickPlacesCaret", "bar", "place-caret", "バー吹き出し", 6],
-    ["interaction_milestone_editDoubleClickPlacesCaret", "milestone", "place-caret", "マイルストン吹き出し", 10],
-    ["interaction_predecessor_editDoubleClickPlacesCaret", "predecessor", "place-caret", "前後線吹き出し", 7],
-    ["interaction_connection_editDoubleClickPlacesCaret", "connection", "place-caret", "繋がり吹き出し", 7],
+    ["interaction_sidebar_editDoubleClickKeepsNative", "sidebar", "keep-native", "既存の吹き出し", 7],
+    ["interaction_bar_editDoubleClickKeepsNative", "bar", "keep-native", "バー吹き出し", 6],
+    ["interaction_milestone_editDoubleClickKeepsNative", "milestone", "keep-native", "マイルストン吹き出し", 10],
+    ["interaction_predecessor_editDoubleClickKeepsNative", "predecessor", "keep-native", "前後線吹き出し", 7],
+    ["interaction_connection_editDoubleClickKeepsNative", "connection", "keep-native", "繋がり吹き出し", 7],
     ["interaction_sidebar_tripleClickSelectsAll", "sidebar", "select-all", "既存の吹き出し", 7],
     ["interaction_bar_tripleClickSelectsAll", "bar", "select-all", "バー吹き出し", 6],
     ["interaction_milestone_tripleClickSelectsAll", "milestone", "select-all", "マイルストン吹き出し", 10],
@@ -907,11 +907,15 @@ describe("SpeechBubbleInteraction", () => {
       expect(textarea.selectionStart).toBe(0);
       expect(textarea.selectionEnd).toBe(end);
 
-      if (clickCase === "place-caret") {
-        fireEvent.doubleClick(textarea);
+      if (clickCase === "keep-native") {
+        textarea.setSelectionRange(2, 5);
+        expect(textarea.selectionStart).toBe(2);
+        expect(textarea.selectionEnd).toBe(5);
+        const dispatched = fireEvent.doubleClick(textarea);
+        expect(dispatched).toBe(true);
+        expect(textarea.selectionStart).toBe(2);
+        expect(textarea.selectionEnd).toBe(5);
         expect(textarea.value).toBe(text);
-        expect(textarea.selectionStart).toBe(end);
-        expect(textarea.selectionEnd).toBe(end);
         expect(bubble.querySelector(".sidebar-bubble-textarea")).toBe(textarea);
       } else {
         textarea.setSelectionRange(1, 1);
