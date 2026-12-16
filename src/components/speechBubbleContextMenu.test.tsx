@@ -482,12 +482,13 @@ describe("speechBubbleMenu", () => {
     render(
       <ContextMenu x={0} y={0} items={items} onClose={() => undefined} />,
     );
+    const collapseMenuEntry = items.find(
+      (item) =>
+        item.type === "item" &&
+        item.id === OPERATION_ID.toggleSpeechBubbleCollapsed,
+    );
     expect(
-      items.find(
-        (item) =>
-          item.type === "item" &&
-          item.id === OPERATION_ID.toggleSpeechBubbleCollapsed,
-      )?.label,
+      collapseMenuEntry?.type === "item" ? collapseMenuEntry.label : undefined,
     ).toBe("畳む");
     const menuitem = screen.getByRole("menuitem", { name: "畳む" });
     fireEvent.click(menuitem);
@@ -500,12 +501,13 @@ describe("speechBubbleMenu", () => {
     render(
       <ContextMenu x={0} y={0} items={items} onClose={() => undefined} />,
     );
+    const expandMenuEntry = items.find(
+      (item) =>
+        item.type === "item" &&
+        item.id === OPERATION_ID.toggleSpeechBubbleCollapsed,
+    );
     expect(
-      items.find(
-        (item) =>
-          item.type === "item" &&
-          item.id === OPERATION_ID.toggleSpeechBubbleCollapsed,
-      )?.label,
+      expandMenuEntry?.type === "item" ? expandMenuEntry.label : undefined,
     ).toBe("広げる");
     expect(screen.getByRole("menuitem", { name: "広げる" })).toBeInTheDocument();
   });
