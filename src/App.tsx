@@ -1553,21 +1553,6 @@ function App() {
     schedule.clearLineage();
   }, [schedule.clearLineage, schedule.clearSelection, schedule.setFilterViewState]);
 
-  const restoreTaskSelection = useCallback(
-    (ids: readonly ScheduleId[]) => {
-      schedule.setTaskSelection(
-        ids.length === 0
-          ? emptyTaskSelection()
-          : {
-              ids: [...ids],
-              anchorId: ids[ids.length - 1]!,
-              activeId: ids[ids.length - 1]!,
-            },
-      );
-    },
-    [schedule.setTaskSelection],
-  );
-
   const flushTitleEdit = useCallback(() => {
     titleEditHandleRef.current?.commitIfEditing();
   }, []);
@@ -5823,7 +5808,17 @@ input[type="week"],
             selectedTaskIdsForBubbles={schedule.selectedTaskIds}
             setSelectedBubbleIds={schedule.setSelectedBubbleIds}
             clearTaskSelection={schedule.clearSelection}
-            restoreTaskSelection={restoreTaskSelection}
+            restoreTaskSelection={(ids) => {
+              schedule.setTaskSelection(
+                ids.length === 0
+                  ? emptyTaskSelection()
+                  : {
+                      ids: [...ids],
+                      anchorId: ids[ids.length - 1]!,
+                      activeId: ids[ids.length - 1]!,
+                    },
+              );
+            }}
             commandKey={commandKey}
             onSelectedBubbleIdChange={schedule.setSelectedBubbleId}
             speechBubbleRequestEditId={schedule.speechBubbleRequestEditId}
