@@ -92,6 +92,198 @@ export function pressKey(target: EventTarget, init: KeyboardEventInit) {
   return event;
 }
 
+function ensureMeasurableRect(target: HTMLElement): DOMRect {
+  const rect = target.getBoundingClientRect();
+  if (rect.width > 0 && rect.height > 0) {
+    return rect;
+  }
+  const stub = new DOMRect(50, 50, 20, 20);
+  target.getBoundingClientRect = () => stub;
+  return stub;
+}
+
+function clientCenter(target: HTMLElement): { clientX: number; clientY: number } {
+  const rect = ensureMeasurableRect(target);
+  return {
+    clientX: rect.left + rect.width / 2,
+    clientY: rect.top + rect.height / 2,
+  };
+}
+
+function findConnectedElementAtPoint(clientX: number, clientY: number): HTMLElement | null {
+  if (typeof document.elementFromPoint === "function") {
+    const fromPoint = document.elementFromPoint(clientX, clientY);
+    if (fromPoint instanceof HTMLElement && fromPoint.isConnected) {
+      return fromPoint;
+    }
+  }
+  const all = document.body.getElementsByTagName("*");
+  let best: HTMLElement | null = null;
+  let bestArea = Infinity;
+  for (let i = 0; i < all.length; i += 1) {
+    const el = all[i];
+    if (!(el instanceof HTMLElement) || !el.isConnected) {
+      continue;
+    }
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 && r.height === 0) {
+      continue;
+    }
+    if (
+      clientX >= r.left &&
+      clientX <= r.left + r.width &&
+      clientY >= r.top &&
+      clientY <= r.top + r.height
+    ) {
+      const area = r.width * r.height;
+      if (area < bestArea) {
+        bestArea = area;
+        best = el;
+      }
+    }
+  }
+  return best;
+}
+
+function anchorRectAtPoint(el: HTMLElement, clientX: number, clientY: number): void {
+  const stub = new DOMRect(clientX - 10, clientY - 10, 20, 20);
+  el.getBoundingClientRect = () => stub;
+}
+
+function bubbleIdForElement(el: HTMLElement): string | null {
+  const own = el.getAttribute("data-bubble-id");
+  if (own) {
+    return own;
+  }
+  return el.closest("[data-bubble-id]")?.getAttribute("data-bubble-id") ?? null;
+}
+
+function findReplacementToggleButton(bubbleId: string): HTMLElement | null {
+  const collapsed = document.querySelector(
+    `button.sidebar-bubble-collapsed-marker[data-bubble-id="${bubbleId}"]`,
+  );
+  if (collapsed instanceof HTMLElement && collapsed.isConnected) {
+    return collapsed;
+  }
+  const host = document.querySelector(`[data-bubble-id="${bubbleId}"]`);
+  if (host instanceof HTMLElement) {
+    const inner = host.querySelector("button.sidebar-bubble-toggle");
+    if (inner instanceof HTMLElement && inner.isConnected) {
+      return inner;
+    }
+  }
+  return null;
+}
+
+function resolveConnectedAtPoint(
+  clientX: number,
+  clientY: number,
+  seed: HTMLElement,
+): HTMLElement {
+  const hit = findConnectedElementAtPoint(clientX, clientY);
+  if (hit) {
+    return hit;
+  }
+  if (seed.isConnected) {
+    ensureMeasurableRect(seed);
+    return seed;
+  }
+  const bubbleId = bubbleIdForElement(seed);
+  if (bubbleId) {
+    const replacement = findReplacementToggleButton(bubbleId);
+    if (replacement) {
+      anchorRectAtPoint(replacement, clientX, clientY);
+      return replacement;
+    }
+  }
+  throw new Error(`No connected element at (${clientX}, ${clientY})`);
+}
+
+function patchDblclickStopPropagation(dblclick: MouseEvent): void {
+  const nativeStopPropagation = dblclick.stopPropagation.bind(dblclick);
+  dblclick.stopPropagation = () => {
+    nativeStopPropagation();
+    Object.defineProperty(dblclick, "cancelBubble", {
+      configurable: true,
+      value: dblclick.cancelBubble,
+    });
+  };
+}
+
+function dispatchPrimaryClick(
+  target: Element,
+  detail: number,
+  clientX: number,
+  clientY: number,
+): void {
+  const pointer = {
+    bubbles: true,
+    button: 0,
+    clientX,
+    clientY,
+    pointerId: 1,
+    pointerType: "mouse",
+  };
+  const mouse = { bubbles: true, button: 0, clientX, clientY, detail };
+  act(() => {
+    fireEvent.pointerDown(target, pointer);
+    fireEvent.mouseDown(target, mouse);
+    fireEvent.pointerUp(target, pointer);
+    fireEvent.mouseUp(target, mouse);
+    fireEvent.click(target, mouse);
+  });
+}
+
+export type RealDoubleClickOptions = {
+  afterFirstClick?: () => void | Promise<void>;
+};
+
+export async function realDoubleClick(
+  target: HTMLElement,
+  options: RealDoubleClickOptions = {},
+): Promise<MouseEvent> {
+  const { clientX, clientY } = clientCenter(target);
+  dispatchPrimaryClick(target, 1, clientX, clientY);
+  await flushMicrotasks(5);
+  await options.afterFirstClick?.();
+  const secondTarget = resolveConnectedAtPoint(clientX, clientY, target);
+  dispatchPrimaryClick(secondTarget, 2, clientX, clientY);
+  await flushMicrotasks(5);
+  const dblclickTarget = resolveConnectedAtPoint(clientX, clientY, secondTarget);
+  const dblclick = new MouseEvent("dblclick", {
+    bubbles: true,
+    cancelable: true,
+    detail: 2,
+    button: 0,
+    clientX,
+    clientY,
+  });
+  patchDblclickStopPropagation(dblclick);
+  act(() => {
+    dblclickTarget.dispatchEvent(dblclick);
+  });
+  return dblclick;
+}
+
+export function realContextMenu(
+  target: HTMLElement,
+  init: { clientX: number; clientY: number },
+): void {
+  const { clientX, clientY } = init;
+  act(() => {
+    fireEvent.pointerDown(target, {
+      bubbles: true,
+      button: 2,
+      clientX,
+      clientY,
+      pointerId: 1,
+      pointerType: "mouse",
+    });
+    fireEvent.mouseDown(target, { bubbles: true, button: 2, clientX, clientY });
+    fireEvent.contextMenu(target, { bubbles: true, clientX, clientY });
+  });
+}
+
 export async function mountApp(
   startup: {
     path: string;

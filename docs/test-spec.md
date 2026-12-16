@@ -1396,6 +1396,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `interaction_milestone_toggleClickCollapses` | EDIT-24 |
 | 同上 | `interaction_predecessor_toggleClickCollapses` | EDIT-24 |
 | 同上 | `interaction_connection_toggleClickCollapses` | EDIT-24 |
+| 同上 | `interaction_sidebar_explanationToggleDblclickTogglesTwice` | EDIT-24 |
 | 同上 | `interaction_sidebar_toggleDblclickDoesNothing` | EDIT-24 |
 | 同上 | `interaction_bar_toggleDblclickDoesNothing` | EDIT-24 |
 | 同上 | `interaction_milestone_toggleDblclickDoesNothing` | EDIT-24 |
