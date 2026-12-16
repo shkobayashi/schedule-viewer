@@ -456,7 +456,7 @@ describe("SidebarBubbles chrome", () => {
     expect(marker.textContent).toBe("+");
   });
 
-  it("speechBubbleChrome_collapsedMarkerContextMenuSelectsAndOpensMenu", () => {
+  it("speechBubbleChrome_collapsedMarkerContextMenuOpensMenuWithoutSelecting", () => {
     const onSelectedBubbleIdChange = vi.fn();
     const onBubbleContextMenu = vi.fn();
     const rowRetargetCandidates = visibleRowRetargetCandidates({
@@ -498,8 +498,7 @@ describe("SidebarBubbles chrome", () => {
       ".sidebar-bubble-collapsed-marker",
     ) as HTMLElement;
     fireEvent.contextMenu(marker, { clientX: 40, clientY: 50 });
-    expect(onSelectedBubbleIdChange).toHaveBeenCalledTimes(1);
-    expect(onSelectedBubbleIdChange).toHaveBeenCalledWith(BUBBLE_A);
+    expect(onSelectedBubbleIdChange).not.toHaveBeenCalled();
     expect(onBubbleContextMenu).toHaveBeenCalledTimes(1);
     expect(onBubbleContextMenu).toHaveBeenCalledWith(BUBBLE_A, 40, 50);
   });
