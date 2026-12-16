@@ -41,6 +41,7 @@ export const OPERATION_ID = {
   speechBubbleTextAlignLeft: "speechBubbleTextAlignLeft",
   speechBubbleTextAlignCenter: "speechBubbleTextAlignCenter",
   speechBubbleTextAlignRight: "speechBubbleTextAlignRight",
+  toggleSpeechBubbleCollapsed: "toggleSpeechBubbleCollapsed",
   toggleSpeechBubbleBold: "toggleSpeechBubbleBold",
   setSpeechBubbleFontSizeSm: "setSpeechBubbleFontSizeSm",
   setSpeechBubbleFontSizeMd: "setSpeechBubbleFontSizeMd",
