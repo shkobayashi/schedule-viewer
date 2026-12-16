@@ -871,6 +871,37 @@ async function shiftAddSecondBubble(place: SpeechBubblePlace, firstId: string, s
   await expectSelectedBubbleIds([firstId, secondId]);
 }
 
+function dispatchOutsidePointer(
+  target: HTMLElement,
+  phase: "down" | "up",
+  pointerId: number,
+) {
+  const init = {
+    clientX: 10,
+    clientY: 10,
+    button: 0,
+    pointerId,
+    bubbles: true,
+  };
+  if (phase === "down") {
+    fireEvent.pointerDown(target, init);
+  } else {
+    fireEvent.pointerUp(target, init);
+  }
+}
+
+async function outsidePointerUpClearsAllSelectedBubbles() {
+  const outside = document.createElement("div");
+  document.body.appendChild(outside);
+  const pointerId = 77;
+  try {
+    dispatchOutsidePointer(outside, "down", pointerId);
+    dispatchOutsidePointer(outside, "up", pointerId);
+  } finally {
+    outside.remove();
+  }
+}
+
 async function enterLinkModeFromPalette() {
   await openCommandPalette();
   fireEvent.change(screen.getByPlaceholderText("コマンドを検索"), {
@@ -1326,6 +1357,54 @@ describe("SpeechBubbleMultiSelect", () => {
       cleanup();
     }
   }, 120000);
+
+  it("multiSelect_outsideUpClearsAllBubbles", async () => {
+    for (const place of PLACES) {
+      const { first, second } = bubbleIdsForPlace(place);
+
+      await mountForPlace(place);
+      await shiftAddSecondBubble(place, first, second);
+      const outsideExpanded = document.createElement("div");
+      document.body.appendChild(outsideExpanded);
+      try {
+        dispatchOutsidePointer(outsideExpanded, "down", 80);
+        await expectSelectedBubbleIds([first, second]);
+        dispatchOutsidePointer(outsideExpanded, "up", 80);
+      } finally {
+        outsideExpanded.remove();
+      }
+      await expectSelectedBubbleIds([]);
+      cleanup();
+
+      await mountForPlace(place);
+      const taskId = taskIdForPlace(place);
+      const taskRow = screen.getByText("設計").closest(".sidebar-row.task");
+      if (!(taskRow instanceof HTMLElement)) throw new Error("task row missing");
+      realClick(taskRow);
+      await expectSelectedTaskIds([taskId]);
+      if (place !== "sidebar") {
+        await ensureChartBubblesVisibleForPlace(place);
+      }
+      const firstBubble = await bubbleElement(place, first);
+      realClick(bodyHost(firstBubble), { shiftKey: true });
+      const secondBubble = await bubbleElement(place, second);
+      realClick(bodyHost(secondBubble), { shiftKey: true });
+      await expectSelectedBubbleIds([first, second]);
+      await expectSelectedTaskIds([taskId]);
+      await outsidePointerUpClearsAllSelectedBubbles();
+      await expectSelectedBubbleIds([]);
+      await expectSelectedTaskIds([taskId]);
+      cleanup();
+
+      await mountForPlace(place);
+      await shiftAddSecondBubble(place, first, second);
+      const secondToCollapse = await bubbleElement(place, second);
+      realClick(within(secondToCollapse).getByRole("button", { name: "吹き出しを畳む" }));
+      await outsidePointerUpClearsAllSelectedBubbles();
+      await expectSelectedBubbleIds([]);
+      cleanup();
+    }
+  }, 180000);
 
   it("multiSelect_unselectedBubbleDragStartsWhileTaskSelected", async () => {
     for (const place of ["sidebar", "bar"] as const) {
