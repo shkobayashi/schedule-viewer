@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { speechBubbleClickDecision } from "./speechBubbleClick";
+import {
+  speechBubbleClickDecision,
+  speechBubbleClickTextRange,
+} from "./speechBubbleClick";
 
 describe("speechBubbleClickDecision", () => {
   it("speechBubbleClickDecision_clickSelectsWhenNotLinkMode", () => {
@@ -40,5 +43,91 @@ describe("speechBubbleClickDecision", () => {
         linkMode: true,
       }),
     ).toBe("none");
+  });
+
+  it("speechBubbleClickDecision_tripleClickSelectsAll", () => {
+    const edge = document.createElement("div");
+    edge.className = "sidebar-bubble-edge-hit";
+    const textarea = document.createElement("textarea");
+    textarea.className = "sidebar-bubble-textarea";
+    const textSpan = document.createElement("span");
+    textSpan.className = "sidebar-bubble-text";
+    for (const target of [edge, textarea, textSpan]) {
+      expect(
+        speechBubbleClickDecision({
+          target,
+          clickCount: 3,
+          linkMode: false,
+        }),
+      ).toBe("select-all");
+      expect(
+        speechBubbleClickDecision({
+          target,
+          clickCount: 3,
+          linkMode: true,
+        }),
+      ).toBe("select-all");
+    }
+    expect(
+      speechBubbleClickDecision({
+        target: edge,
+        clickCount: 4,
+        linkMode: false,
+      }),
+    ).toBe("start-edit");
+    expect(
+      speechBubbleClickDecision({
+        target: textarea,
+        clickCount: 4,
+        linkMode: false,
+      }),
+    ).toBe("keep-native");
+  });
+
+  it("speechBubbleClickDecision_editDoubleClickKeepsNative", () => {
+    const textarea = document.createElement("textarea");
+    textarea.className = "sidebar-bubble-textarea";
+    expect(
+      speechBubbleClickDecision({
+        target: textarea,
+        clickCount: 2,
+        linkMode: false,
+      }),
+    ).toBe("keep-native");
+    expect(
+      speechBubbleClickDecision({
+        target: textarea,
+        clickCount: 2,
+        linkMode: true,
+      }),
+    ).toBe("keep-native");
+  });
+
+  it("speechBubbleClickDecision_textSpanDoubleClickStartsEdit", () => {
+    const textSpan = document.createElement("span");
+    textSpan.className = "sidebar-bubble-text";
+    const textNode = document.createTextNode("hello");
+    textSpan.appendChild(textNode);
+    expect(
+      speechBubbleClickDecision({
+        target: textSpan,
+        clickCount: 2,
+        linkMode: false,
+      }),
+    ).toBe("start-edit");
+    expect(
+      speechBubbleClickDecision({
+        target: textNode,
+        clickCount: 2,
+        linkMode: true,
+      }),
+    ).toBe("start-edit");
+  });
+
+  it("speechBubbleClickTextRange_selectAll", () => {
+    expect(speechBubbleClickTextRange("select-all", 12)).toEqual({
+      start: 0,
+      end: 12,
+    });
   });
 });

@@ -13,7 +13,10 @@ import {
   speechBubbleCornerHitInlineStyle,
   speechBubbleEdgeHitInlineStyle,
 } from "../model/speechBubbleGesture";
-import { speechBubbleClickDecision } from "../model/speechBubbleClick";
+import {
+  speechBubbleClickDecision,
+  speechBubbleClickTextRange,
+} from "../model/speechBubbleClick";
 import { speechBubbleContextMenuDecision } from "../model/speechBubbleContextMenu";
 import { speechBubbleSelectionAction } from "../model/speechBubbleSelection";
 import type { ScheduleId } from "../model/types";
@@ -134,6 +137,57 @@ export function SpeechBubbleBox(props: SpeechBubbleBoxProps) {
         }
       : undefined;
 
+  const applySpeechBubbleClick = (
+    event: ReactMouseEvent<HTMLDivElement>,
+    clickCount: number,
+  ) => {
+    const decision = speechBubbleClickDecision({
+      target: event.target,
+      clickCount,
+      linkMode,
+    });
+    if (decision === "select") {
+      const hit = hitTest({ target: event.target });
+      const region = hit.kind === "hit" ? hit.region : "outside";
+      const selection = speechBubbleSelectionAction({
+        phase: "click",
+        button: 0,
+        wasSelectedAtDown: selected,
+        region,
+        distancePx: 0,
+        linkMode: linkMode ?? false,
+        modifiers: {
+          shift: event.shiftKey,
+          ctrl: event.ctrlKey,
+          meta: event.metaKey,
+        },
+      });
+      if (selection === "select-single") {
+        onSelect?.(bubbleId);
+      }
+      return;
+    }
+    if (decision === "start-edit") {
+      onStartEdit?.();
+      return;
+    }
+    if (decision === "select-all") {
+      if (event.target instanceof HTMLTextAreaElement) {
+        const range = speechBubbleClickTextRange(
+          "select-all",
+          event.target.value.length,
+        );
+        event.target.setSelectionRange(range.start, range.end);
+      } else {
+        onStartEdit?.();
+      }
+      return;
+    }
+    if (decision === "keep-native") {
+      return;
+    }
+  };
+
   const handleContextMenu = (
     event: ReactMouseEvent<HTMLElement>,
     guardLinkMode: boolean,
@@ -227,42 +281,13 @@ export function SpeechBubbleBox(props: SpeechBubbleBoxProps) {
       }}
       onClick={(event) => {
         event.stopPropagation();
-        const decision = speechBubbleClickDecision({
-          target: event.target,
-          clickCount: 1,
-          linkMode,
-        });
-        if (decision === "select") {
-          const hit = hitTest({ target: event.target });
-          const region = hit.kind === "hit" ? hit.region : "outside";
-          const selection = speechBubbleSelectionAction({
-            phase: "click",
-            button: 0,
-            wasSelectedAtDown: selected,
-            region,
-            distancePx: 0,
-            linkMode: linkMode ?? false,
-            modifiers: {
-              shift: event.shiftKey,
-              ctrl: event.ctrlKey,
-              meta: event.metaKey,
-            },
-          });
-          if (selection === "select-single") {
-            onSelect?.(bubbleId);
-          }
-        }
+        const clickCount = event.detail >= 1 ? event.detail : 1;
+        applySpeechBubbleClick(event, clickCount);
       }}
       onDoubleClick={(event) => {
         event.stopPropagation();
-        const decision = speechBubbleClickDecision({
-          target: event.target,
-          clickCount: 2,
-          linkMode,
-        });
-        if (decision === "start-edit") {
-          onStartEdit?.();
-        }
+        const clickCount = event.detail >= 2 ? event.detail : 2;
+        applySpeechBubbleClick(event, clickCount);
       }}
       onPointerEnter={expandedShellProps?.onPointerEnter}
       onPointerLeave={expandedShellProps?.onPointerLeave}
