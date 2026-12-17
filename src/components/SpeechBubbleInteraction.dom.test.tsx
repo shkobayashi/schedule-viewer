@@ -2054,18 +2054,19 @@ describe("SpeechBubbleInteraction", () => {
     20000,
   );
 
-  it("speechBubble_clickThenButtons0MoveDoesNotDrag", async () => {
-    const rows: ClickThenButtons0MoveRow[] = [
-      "sidebar",
-      "bar",
-      "milestone",
-      "predecessor",
-      "connection",
-      "bubble-attached",
-    ];
-    for (const row of rows) {
+  const CLICK_THEN_MOVE_ROWS: ClickThenButtons0MoveRow[] = [
+    "sidebar",
+    "bar",
+    "milestone",
+    "predecessor",
+    "connection",
+    "bubble-attached",
+  ];
+
+  it("speechBubble_webkitFlushThenButtons1MoveDoesNotDrag", async () => {
+    for (const row of CLICK_THEN_MOVE_ROWS) {
       const bubbleId = bubbleIdForClickThenMoveRow(row);
-      const jsonPath = `/tmp/sbi/click-then-buttons0-move-${row}.json`;
+      const jsonPath = `/tmp/sbi/webkit-flush-buttons1-move-${row}.json`;
       const restoreCheckpoint = installWebKitPointerUpCheckpoint();
       try {
         await mountForClickThenButtons0MoveRow(row, jsonPath);
@@ -2085,6 +2086,69 @@ describe("SpeechBubbleInteraction", () => {
           .hasAttribute("disabled");
 
         realPrimaryClick(text, { clientX: 80, clientY: 80 });
+        fireEvent.pointerMove(text, {
+          bubbles: true,
+          button: -1,
+          buttons: 1,
+          pointerId: 1,
+          pointerType: "mouse",
+          clientX: 110,
+          clientY: 96,
+        });
+
+        const hostAfter = document.querySelector(
+          `[data-bubble-id="${bubbleId}"]`,
+        ) as HTMLElement | null;
+        if (hostAfter == null) {
+          throw new Error(`${row}: bubble host missing after move`);
+        }
+        expect(hostAfter.style.left, `${row}: left`).toBe(leftBefore);
+        expect(hostAfter.style.top, `${row}: top`).toBe(topBefore);
+        const docAfter = await readCurrentScheduleDocument(mcpBridge, invoke);
+        const bubbleAfter = docAfter.bubbles?.find((item) => item.id === bubbleId);
+        expect(bubbleAfter?.dx, `${row}: dx`).toBe(dxBefore);
+        expect(bubbleAfter?.dy, `${row}: dy`).toBe(dyBefore);
+        expect(
+          screen.getByRole("button", { name: "取り消し" }).hasAttribute("disabled"),
+          `${row}: undo`,
+        ).toBe(undoBefore);
+      } finally {
+        cleanup();
+        restoreCheckpoint();
+      }
+    }
+  }, 180000);
+
+  it("speechBubble_buttons0MoveWithoutPointerUpDoesNotDrag", async () => {
+    for (const row of CLICK_THEN_MOVE_ROWS) {
+      const bubbleId = bubbleIdForClickThenMoveRow(row);
+      const jsonPath = `/tmp/sbi/buttons0-move-no-pointerup-${row}.json`;
+      try {
+        await mountForClickThenButtons0MoveRow(row, jsonPath);
+        const host = await bubbleHostForClickThenMoveRow(row, bubbleId);
+        const text = textHost(host);
+        const leftBefore = host.style.left;
+        const topBefore = host.style.top;
+        const docBefore = await readCurrentScheduleDocument(mcpBridge, invoke);
+        const bubbleBefore = docBefore.bubbles?.find((item) => item.id === bubbleId);
+        if (bubbleBefore?.dx == null || bubbleBefore.dy == null) {
+          throw new Error(`${row}: bubble dx/dy missing`);
+        }
+        const dxBefore = bubbleBefore.dx;
+        const dyBefore = bubbleBefore.dy;
+        const undoBefore = screen
+          .getByRole("button", { name: "取り消し" })
+          .hasAttribute("disabled");
+
+        fireEvent.pointerDown(text, {
+          bubbles: true,
+          button: 0,
+          buttons: 1,
+          pointerId: 1,
+          pointerType: "mouse",
+          clientX: 80,
+          clientY: 80,
+        });
         fireEvent.pointerMove(text, {
           bubbles: true,
           button: -1,
@@ -2113,10 +2177,9 @@ describe("SpeechBubbleInteraction", () => {
         ).toBe(undoBefore);
       } finally {
         cleanup();
-        restoreCheckpoint();
       }
     }
-  }, 120000);
+  }, 180000);
 
   it("speechBubble_pressDragReleaseStillMoves", async () => {
     const jsonPath = "/tmp/sbi/press-drag-release-still-moves.json";
