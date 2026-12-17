@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-import { act, renderHook } from "@testing-library/react";
+import { act, fireEvent, render, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   getSpeechBubblePointerTraceEntries,
@@ -7,7 +7,36 @@ import {
   resetSpeechBubblePointerTraceForTests,
   setSpeechBubblePointerTraceEnabled,
 } from "../model/speechBubblePointerTrace";
+import { useSpeechBubbleSelectionGesture } from "./useSpeechBubbleSelectionGesture";
 import { useSpeechBubblePointerTrace } from "./useSpeechBubblePointerTrace";
+
+function TraceSelectionHarness() {
+  useSpeechBubblePointerTrace(2);
+  const selectionGesture = useSpeechBubbleSelectionGesture({
+    linkMode: false,
+    selectedBubbleIds: [],
+    selectedTaskIds: [],
+    commandKey: false,
+    setSelectedBubbleIds: () => undefined,
+    clearTaskSelection: () => undefined,
+  });
+  return (
+    <div className="sidebar-bubble" data-bubble-id="bubble-1">
+      <div
+        className="sidebar-bubble-body"
+        data-bubble-id="bubble-1"
+        onPointerDown={(event) =>
+          selectionGesture.captureOnPointerDown(
+            event,
+            "bubble-1",
+            "body",
+            false,
+          )
+        }
+      />
+    </div>
+  );
+}
 
 describe("useSpeechBubblePointerTrace", () => {
   beforeEach(() => {
@@ -229,5 +258,83 @@ describe("useSpeechBubblePointerTrace", () => {
 
     unmount();
     expect(isSpeechBubblePointerTraceListening()).toBe(false);
+  });
+
+  it("pointer trace records press and selection apply in order", () => {
+    resetSpeechBubblePointerTraceForTests();
+    setSpeechBubblePointerTraceEnabled(true);
+
+    render(<TraceSelectionHarness />);
+
+    const bubbleBody = document.querySelector(
+      ".sidebar-bubble-body[data-bubble-id='bubble-1']",
+    );
+    expect(bubbleBody).not.toBeNull();
+
+    fireEvent.pointerDown(bubbleBody!, {
+      pointerId: 7,
+      button: 0,
+      buttons: 1,
+      clientX: 40,
+      clientY: 50,
+      pointerType: "mouse",
+    });
+    fireEvent.pointerMove(bubbleBody!, {
+      pointerId: 7,
+      buttons: 1,
+      clientX: 41,
+      clientY: 50,
+    });
+    fireEvent.pointerUp(bubbleBody!, {
+      pointerId: 7,
+      button: 0,
+      buttons: 0,
+      clientX: 41,
+      clientY: 50,
+    });
+
+    const entries = getSpeechBubblePointerTraceEntries();
+    expect(entries.map((entry) => entry.type)).toEqual([
+      "pointerdown",
+      "press",
+      "pointermove",
+      "pointerup",
+      "selection-apply",
+    ]);
+
+    expect(entries[0]).toEqual(
+      expect.objectContaining({
+        gestureBefore: "idle",
+        gestureAfter: "idle",
+        clientX: 40,
+        hitPart: "body",
+        bubbleId: "bubble-1",
+      }),
+    );
+
+    expect(entries[1]).toEqual(
+      expect.objectContaining({
+        gestureBefore: "idle",
+        gestureAfter: "press",
+        hitPart: "body",
+        bubbleId: "bubble-1",
+      }),
+    );
+
+    expect(entries[3]).toEqual(
+      expect.objectContaining({
+        gestureBefore: "press",
+        gestureAfter: "press",
+      }),
+    );
+
+    expect(entries[4]).toEqual(
+      expect.objectContaining({
+        gestureBefore: "press",
+        gestureAfter: "idle",
+        bubbleId: "bubble-1",
+        hitPart: "body",
+      }),
+    );
   });
 });

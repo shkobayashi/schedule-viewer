@@ -158,6 +158,9 @@ export function noteSpeechBubbleGestureTransition(
         gestureAfter = "idle";
         break;
       case "selection-apply":
+        if (gesturePhase === "press") {
+          gestureAfter = "idle";
+        }
         break;
       default: {
         const _exhaustive: never = input.type;
@@ -188,6 +191,65 @@ export function noteSpeechBubbleGestureTransition(
   } catch {
     // 診断の記録失敗は操作へ伝えない
   }
+}
+
+export function noteSpeechBubblePointerGesture(
+  type: "press" | "drag-start" | "drag-end" | "cancel" | "selection-apply",
+  event: {
+    pointerId?: number;
+    pointerType?: string;
+    button?: number;
+    buttons?: number;
+    clientX?: number;
+    clientY?: number;
+    shiftKey?: boolean;
+    ctrlKey?: boolean;
+    altKey?: boolean;
+    metaKey?: boolean;
+    currentTarget?: EventTarget | null;
+  } | null,
+  bubbleId: string | null,
+  hitPart: SpeechBubblePointerTraceHitPart | null,
+): void {
+  if (!enabled) {
+    return;
+  }
+  let pointerCapture = false;
+  const pointerId = event?.pointerId ?? null;
+  const currentTarget = event?.currentTarget ?? null;
+  if (
+    currentTarget != null &&
+    typeof (currentTarget as { hasPointerCapture?: unknown })
+      .hasPointerCapture === "function" &&
+    pointerId != null
+  ) {
+    try {
+      pointerCapture = (
+        currentTarget as { hasPointerCapture: (id: number) => boolean }
+      ).hasPointerCapture(pointerId);
+    } catch {
+      pointerCapture = false;
+    }
+  } else if (pointerId != null) {
+    pointerCapture = speechBubblePointerCaptureHeld(pointerId);
+  }
+  noteSpeechBubbleGestureTransition({
+    type,
+    bubbleId,
+    pointerId,
+    pointerType: event?.pointerType ?? null,
+    button: event?.button ?? null,
+    buttons: event?.buttons ?? null,
+    clientX: event?.clientX ?? null,
+    clientY: event?.clientY ?? null,
+    hitPart,
+    targetKind: null,
+    pointerCapture,
+    shiftKey: event?.shiftKey ?? false,
+    ctrlKey: event?.ctrlKey ?? false,
+    altKey: event?.altKey ?? false,
+    metaKey: event?.metaKey ?? false,
+  });
 }
 
 export function setSpeechBubblePointerTraceUiScale(next: number): void {

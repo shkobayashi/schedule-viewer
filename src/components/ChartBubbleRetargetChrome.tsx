@@ -50,6 +50,7 @@ import {
   singleBubbleActionAllowed,
   soleSelectedBubbleId,
 } from "../model/speechBubbleSelection";
+import { noteSpeechBubblePointerGesture } from "../model/speechBubblePointerTrace";
 import type { BubbleAttach, ScheduleId, SpeechBubble } from "../model/types";
 
 function chartRetargetCandidateStyleWithRound(
@@ -249,6 +250,12 @@ export function ChartBubbleRetargetChrome({
 
   const cancelActiveDragEscape = useCallback(
     (snapshot: SpeechBubbleDragEscapeCancelSnapshot) => {
+      noteSpeechBubblePointerGesture(
+        "cancel",
+        { pointerId: snapshot.pointerId },
+        snapshot.bubbleId,
+        null,
+      );
       pendingChartRetargetRef.current = null;
       dragRef.current = null;
       flushSync(() => {
@@ -430,6 +437,12 @@ export function ChartBubbleRetargetChrome({
       const drag = dragRef.current;
       if (drag == null) return;
       if (pointerId != null && drag.pointerId !== pointerId) return;
+      noteSpeechBubblePointerGesture(
+        "drag-end",
+        { pointerId: drag.pointerId },
+        drag.bubbleId,
+        null,
+      );
       dragRef.current = null;
       onDraggingChange?.(false);
       setRetargetActive(false);
@@ -587,6 +600,12 @@ export function ChartBubbleRetargetChrome({
       wasSelectedAtDown,
       selectionAtPress,
     };
+    noteSpeechBubblePointerGesture(
+      "drag-start",
+      event,
+      draggingBubble.id,
+      "tail",
+    );
     setRetargetActive(true);
     setRetargetHighlight(initialSnap);
     setRetargetPreviewEnd(
@@ -675,6 +694,14 @@ export function ChartBubbleRetargetChrome({
       !collapsedBubbleIds.has(bubbleId) &&
       singleBubbleActionAllowed(selectedBubbleIds, selectedTaskIds)
     ) {
+      if (onRetargetPointerDown == null) {
+        noteSpeechBubblePointerGesture(
+          "press",
+          event,
+          layout.bubble.id,
+          "tail",
+        );
+      }
       beginRetargetFromPointer(event);
       return;
     }
