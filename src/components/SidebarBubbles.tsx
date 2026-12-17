@@ -822,14 +822,7 @@ export function SidebarBubbles({
       onCommitBubbleWidth,
       onDraggingChange,
       paintLayoutMap,
-      rowHeight,
-      rows,
-      scrollY,
-      sidebarWidth,
-      sticky.draws,
-      sticky.hiddenIndexes,
       uiScale,
-      viewportHeight,
     ],
   );
 
