@@ -53,6 +53,7 @@ import { speechBubblePointerDownDecision } from "../model/speechBubblePointerDow
 import {
   BUBBLE_MOVE_THRESHOLD_PX,
   hitTest,
+  pointerEventLacksPrimaryButton,
   resizeBubbleWidth,
   type SpeechBubbleWidthEdge,
 } from "../model/speechBubbleGesture";
@@ -493,6 +494,20 @@ export function SpeechBubbleLayer({
     ],
   );
 
+  const cancelBoxDragWithoutCommit = useCallback(
+    (pointerId: number) => {
+      const drag = boxDragRef.current;
+      if (drag == null || drag.pointerId !== pointerId) return;
+      boxDragRef.current = null;
+      flushSync(() => {
+        setLiveDxDy(null);
+        setLiveWidth(null);
+        onSpeechBubbleDraggingChange?.(false);
+      });
+    },
+    [onSpeechBubbleDraggingChange],
+  );
+
   const applyBoxPointer = useCallback(
     (
       clientX: number,
@@ -501,8 +516,21 @@ export function SpeechBubbleLayer({
       shiftKey: boolean,
       ctrlKey: boolean,
       metaKey: boolean,
+      buttons: number,
     ) => {
       try {
+      if (pointerEventLacksPrimaryButton(buttons)) {
+        cancelBoxDragWithoutCommit(pointerId);
+        selectionGesture.applyMoveSelection(
+          clientX,
+          clientY,
+          pointerId,
+          shiftKey,
+          ctrlKey,
+          metaKey,
+        );
+        return;
+      }
       selectionGesture.applyMoveSelection(
         clientX,
         clientY,
@@ -562,8 +590,18 @@ export function SpeechBubbleLayer({
         refreshSpeechBubbleDragInteractionLock();
       }
     },
-    [host.allowMove, selectionGesture, uiScale],
+    [
+      cancelBoxDragWithoutCommit,
+      host.allowMove,
+      selectionGesture,
+      uiScale,
+    ],
   );
+
+  const applyBoxPointerRef = useRef(applyBoxPointer);
+  applyBoxPointerRef.current = applyBoxPointer;
+  const finishBoxDragRef = useRef(finishBoxDrag);
+  finishBoxDragRef.current = finishBoxDrag;
 
   const beginMove = useCallback(
     (bubble: SpeechBubble, event: ReactPointerEvent<HTMLElement>) => {
@@ -726,31 +764,40 @@ export function SpeechBubbleLayer({
   );
 
   useEffect(() => {
+    const finishForPointer = (pointerId: number) => {
+      finishBoxDragRef.current(pointerId);
+    };
     const onPointerMove = (event: PointerEvent) => {
-      applyBoxPointer(
+      applyBoxPointerRef.current(
         event.clientX,
         event.clientY,
         event.pointerId,
         event.shiftKey,
         event.ctrlKey,
         event.metaKey,
+        event.buttons,
       );
     };
     const onPointerUp = (event: PointerEvent) => {
-      finishBoxDrag(event.pointerId);
+      finishForPointer(event.pointerId);
     };
     const onPointerCancel = (event: PointerEvent) => {
-      finishBoxDrag(event.pointerId);
+      finishForPointer(event.pointerId);
+    };
+    const onLostPointerCapture = (event: PointerEvent) => {
+      finishForPointer(event.pointerId);
     };
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", onPointerCancel);
+    window.addEventListener("lostpointercapture", onLostPointerCapture);
     return () => {
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("pointercancel", onPointerCancel);
+      window.removeEventListener("lostpointercapture", onLostPointerCapture);
     };
-  }, [applyBoxPointer, finishBoxDrag]);
+  }, []);
 
   if (
     !layerVisible ||

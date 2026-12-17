@@ -46,6 +46,7 @@ import {
 } from "../hooks/useSpeechBubbleDragEscape";
 import { useSpeechBubbleDragInteractionLock } from "../hooks/useSpeechBubbleDragInteractionLock";
 import { useSpeechBubbleSelectionGesture } from "../hooks/useSpeechBubbleSelectionGesture";
+import { pointerEventLacksPrimaryButton } from "../model/speechBubbleGesture";
 import {
   singleBubbleActionAllowed,
   soleSelectedBubbleId,
@@ -425,6 +426,85 @@ export function ChartBubbleRetargetChrome({
 
   const renderRowCandidateYOffset = rowCandidateYOffset();
 
+  const cancelRetargetDragWithoutCommit = useCallback(
+    (pointerId: number) => {
+      if (pendingChartRetargetRef.current?.pointerId === pointerId) {
+        pendingChartRetargetRef.current = null;
+      }
+      const drag = dragRef.current;
+      if (drag == null || drag.pointerId !== pointerId) return;
+      dragRef.current = null;
+      flushSync(() => {
+        clearRetargetDragLiveState();
+      });
+    },
+    [clearRetargetDragLiveState],
+  );
+
+  const applyChartPointerMove = useCallback(
+    (
+      clientX: number,
+      clientY: number,
+      pointerId: number,
+      shiftKey: boolean,
+      ctrlKey: boolean,
+      metaKey: boolean,
+      buttons: number,
+    ) => {
+      if (pointerEventLacksPrimaryButton(buttons)) {
+        cancelRetargetDragWithoutCommit(pointerId);
+        selectionGesture.applyMoveSelection(
+          clientX,
+          clientY,
+          pointerId,
+          shiftKey,
+          ctrlKey,
+          metaKey,
+        );
+        return;
+      }
+      const selectedOnMove = selectionGesture.applyMoveSelection(
+        clientX,
+        clientY,
+        pointerId,
+        shiftKey,
+        ctrlKey,
+        metaKey,
+      );
+      const pending = pendingChartRetargetRef.current;
+      if (
+        selectedOnMove &&
+        pending != null &&
+        pending.pointerId === pointerId &&
+        dragRef.current == null
+      ) {
+        pendingChartRetargetRef.current = null;
+        const captureTarget = document.querySelector(
+          `.sidebar-bubble-tail-hit[data-bubble-id="${pending.layout.bubble.id}"]`,
+        );
+        const pseudoEvent = {
+          button: 0,
+          pointerId,
+          clientX,
+          clientY,
+          preventDefault: () => undefined,
+          stopPropagation: () => undefined,
+          currentTarget: captureTarget ?? document.body,
+          setPointerCapture: () => undefined,
+        } as unknown as ReactPointerEvent<Element>;
+        beginRetargetRef.current(
+          pending.layout,
+          pending.collapsed,
+          pseudoEvent,
+          pending.selectionAtPress,
+          pending.wasSelectedAtDown,
+        );
+      }
+      applyDragMove(clientX, clientY, pointerId);
+    },
+    [applyDragMove, cancelRetargetDragWithoutCommit, selectionGesture],
+  );
+
   const finishDrag = useCallback(
     (pointerId?: number) => {
       const drag = dragRef.current;
@@ -474,69 +554,53 @@ export function ChartBubbleRetargetChrome({
     ],
   );
 
+  const applyChartPointerMoveRef = useRef(applyChartPointerMove);
+  applyChartPointerMoveRef.current = applyChartPointerMove;
+  const finishDragRef = useRef(finishDrag);
+  finishDragRef.current = finishDrag;
+
   useEffect(() => {
     if (sidebarControlled != null) return;
+    const clearPendingForPointer = (pointerId: number) => {
+      if (pendingChartRetargetRef.current?.pointerId === pointerId) {
+        pendingChartRetargetRef.current = null;
+      }
+    };
+    const finishForPointer = (pointerId: number) => {
+      clearPendingForPointer(pointerId);
+      finishDragRef.current(pointerId);
+    };
     const onPointerMove = (event: PointerEvent) => {
-      const selectedOnMove = selectionGesture.applyMoveSelection(
+      applyChartPointerMoveRef.current(
         event.clientX,
         event.clientY,
         event.pointerId,
         event.shiftKey,
         event.ctrlKey,
         event.metaKey,
+        event.buttons,
       );
-      const pending = pendingChartRetargetRef.current;
-      if (
-        selectedOnMove &&
-        pending != null &&
-        pending.pointerId === event.pointerId &&
-        dragRef.current == null
-      ) {
-        pendingChartRetargetRef.current = null;
-        const captureTarget = document.querySelector(
-          `.sidebar-bubble-tail-hit[data-bubble-id="${pending.layout.bubble.id}"]`,
-        );
-        const pseudoEvent = {
-          button: 0,
-          pointerId: event.pointerId,
-          clientX: event.clientX,
-          clientY: event.clientY,
-          preventDefault: () => undefined,
-          stopPropagation: () => undefined,
-          currentTarget: captureTarget ?? document.body,
-          setPointerCapture: () => undefined,
-        } as unknown as ReactPointerEvent<Element>;
-        beginRetargetRef.current(
-          pending.layout,
-          pending.collapsed,
-          pseudoEvent,
-          pending.selectionAtPress,
-          pending.wasSelectedAtDown,
-        );
-      }
-      applyDragMove(event.clientX, event.clientY, event.pointerId);
     };
     const onPointerUp = (event: PointerEvent) => {
-      if (pendingChartRetargetRef.current?.pointerId === event.pointerId) {
-        pendingChartRetargetRef.current = null;
-      }
-      finishDrag(event.pointerId);
+      finishForPointer(event.pointerId);
     };
     const onPointerCancel = (event: PointerEvent) => {
-      if (pendingChartRetargetRef.current?.pointerId === event.pointerId) {
-        pendingChartRetargetRef.current = null;
-      }
-      finishDrag(event.pointerId);
+      finishForPointer(event.pointerId);
+    };
+    const onLostPointerCapture = (event: PointerEvent) => {
+      finishForPointer(event.pointerId);
     };
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", onPointerCancel);
+    window.addEventListener("lostpointercapture", onLostPointerCapture);
     return () => {
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("pointercancel", onPointerCancel);
+      window.removeEventListener("lostpointercapture", onLostPointerCapture);
     };
-  }, [applyDragMove, finishDrag, selectionGesture, sidebarControlled]);
+  }, [sidebarControlled]);
 
   const beginRetarget = (
     layout: SidebarBubblePaintLayout,

@@ -1049,6 +1049,7 @@ function pressChromeEdge(
   if (!(edge instanceof HTMLElement)) throw new Error("edge missing");
   const buttons = button === 0 ? 1 : 2;
   fireEvent.pointerDown(edge, {
+      buttons: 1,
     clientX: 80,
     clientY: 80,
     button,
@@ -1079,6 +1080,7 @@ async function pressChromeTail(bubbleId: string, button: 0 | 2) {
   });
   const buttons = button === 0 ? 1 : 2;
   fireEvent.pointerDown(tail, {
+      buttons: 1,
     clientX: 80,
     clientY: 80,
     button,
@@ -1088,6 +1090,7 @@ async function pressChromeTail(bubbleId: string, button: 0 | 2) {
     cancelable: true,
   });
   fireEvent.pointerMove(tail, {
+      buttons: 1,
     clientX: 110,
     clientY: 110,
     button,
@@ -1116,6 +1119,7 @@ async function pressChromeTail(bubbleId: string, button: 0 | 2) {
 function pressRow(row: HTMLElement, button: 0 | 2) {
   const buttons = button === 0 ? 1 : 2;
   fireEvent.pointerDown(row, {
+      buttons: 1,
     clientX: 8,
     clientY: 8,
     button,
@@ -1140,6 +1144,7 @@ async function pressTodayButton(button: 0 | 2) {
   const today = screen.getByRole("button", { name: "今日" });
   const buttons = button === 0 ? 1 : 2;
   fireEvent.pointerDown(today, {
+      buttons: 1,
     clientX: 8,
     clientY: 8,
     button,
@@ -1274,6 +1279,7 @@ async function runEditPressCase(place: EditPlace, suffix: CaseSuffix) {
         await enterBubbleEdit(bubble, cfg.typedText);
         const buttons = button === 0 ? 1 : 2;
         fireEvent.pointerDown(otherBody, {
+      buttons: 1,
           clientX: 80,
           clientY: 80,
           button,
@@ -1415,6 +1421,7 @@ async function runEditPressCase(place: EditPlace, suffix: CaseSuffix) {
       await enterBubbleEdit(bubble, cfg.typedText);
       const undo = screen.getByRole("button", { name: "取り消し" });
       fireEvent.pointerDown(undo, {
+      buttons: 1,
         button: 0,
         bubbles: true,
         cancelable: true,
@@ -1475,6 +1482,7 @@ async function runEditPressCase(place: EditPlace, suffix: CaseSuffix) {
       }
       const today = screen.getByRole("button", { name: "今日" });
       fireEvent.pointerDown(today, {
+      buttons: 1,
         button: 0,
         bubbles: true,
         cancelable: true,
@@ -1528,6 +1536,7 @@ async function runEditPressCase(place: EditPlace, suffix: CaseSuffix) {
       });
       const diffHandle = screen.getByRole("button", { name: /^差分$/ });
       fireEvent.pointerDown(diffHandle, {
+      buttons: 1,
         button: 0,
         bubbles: true,
         cancelable: true,

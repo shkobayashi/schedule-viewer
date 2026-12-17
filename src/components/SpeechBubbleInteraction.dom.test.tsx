@@ -536,12 +536,15 @@ describe("SpeechBubbleInteraction", () => {
     const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
-    fireEvent.pointerDown(body, { clientX: 80, clientY: 80, button: 0, pointerId: 1, bubbles: true });
+    fireEvent.pointerDown(body, {
+      buttons: 1, clientX: 80, clientY: 80, button: 0, pointerId: 1, bubbles: true });
     fireEvent.pointerUp(body, { clientX: 80, clientY: 80, button: 0, pointerId: 1, bubbles: true });
     await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
     const edge = rightEdgeHost(bubble);
-    fireEvent.pointerDown(edge, { clientX: 100, clientY: 80, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerMove(edge, { clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerDown(edge, {
+      buttons: 1, clientX: 100, clientY: 80, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerMove(edge, {
+      buttons: 1, clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     fireEvent.pointerUp(edge, { clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     expect(bubble.style.left).toBe("12px");
     expect(bubble.style.width).toBe("170px");
@@ -558,8 +561,10 @@ describe("SpeechBubbleInteraction", () => {
     await expandSidebarUntilTask("設計");
     const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
     const body = bodyHost(bubble);
-    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerMove(body, { clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerDown(body, {
+      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerMove(body, {
+      buttons: 1, clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     fireEvent.pointerUp(body, { clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
     expect(bubble.style.left).toBe("15px");
@@ -576,7 +581,8 @@ describe("SpeechBubbleInteraction", () => {
     await dismissFirstRunIfPresent();
     await expandSidebarUntilTask("設計");
     const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
-    fireEvent.pointerDown(bubble, { clientX: 20, clientY: 80, button: 0, pointerId: 1, bubbles: true });
+    fireEvent.pointerDown(bubble, {
+      buttons: 1, clientX: 20, clientY: 80, button: 0, pointerId: 1, bubbles: true });
     await expectSelectedBubbleIds([]);
     expect(bubble.style.left).toBe("12px");
     expect(bubble.style.width).toBe("160px");
@@ -595,8 +601,10 @@ describe("SpeechBubbleInteraction", () => {
     const bubble = document.querySelector(`[data-bubble-id="${CHART_BAR_BUBBLE}"]`) as HTMLElement;
     await selectBody(bubble, CHART_BAR_BUBBLE);
     const edge = rightEdgeHost(bubble);
-    fireEvent.pointerDown(edge, { clientX: 100, clientY: 80, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerMove(edge, { clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerDown(edge, {
+      buttons: 1, clientX: 100, clientY: 80, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerMove(edge, {
+      buttons: 1, clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     fireEvent.pointerUp(edge, { clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     expect(bubble.style.left).toBe("364px");
     expect(bubble.style.width).toBe("150px");
@@ -615,8 +623,10 @@ describe("SpeechBubbleInteraction", () => {
     await ensureChartBarVisible();
     const bubble = document.querySelector(`[data-bubble-id="${CHART_BAR_BUBBLE}"]`) as HTMLElement;
     const body = bodyHost(bubble);
-    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerMove(body, { clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerDown(body, {
+      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerMove(body, {
+      buttons: 1, clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     fireEvent.pointerUp(body, { clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     await expectSelectedBubbleIds([CHART_BAR_BUBBLE]);
     expect(bubble.style.left).toBe("367px");
@@ -635,7 +645,8 @@ describe("SpeechBubbleInteraction", () => {
     await expandSidebarUntilTask("設計");
     await ensureChartBarVisible();
     const bubble = document.querySelector(`[data-bubble-id="${CHART_BAR_BUBBLE}"]`) as HTMLElement;
-    fireEvent.pointerDown(bubble, { clientX: 20, clientY: 80, button: 0, pointerId: 1, bubbles: true });
+    fireEvent.pointerDown(bubble, {
+      buttons: 1, clientX: 20, clientY: 80, button: 0, pointerId: 1, bubbles: true });
     await expectSelectedBubbleIds([]);
     expect(bubble.style.left).toBe("364px");
     expect(bubble.style.width).toBe("140px");
@@ -654,8 +665,10 @@ describe("SpeechBubbleInteraction", () => {
     const bubble = document.querySelector(`[data-bubble-id="${CHART_MS_BUBBLE}"]`) as HTMLElement;
     await selectBody(bubble, CHART_MS_BUBBLE);
     const edge = rightEdgeHost(bubble);
-    fireEvent.pointerDown(edge, { clientX: 100, clientY: 80, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerMove(edge, { clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerDown(edge, {
+      buttons: 1, clientX: 100, clientY: 80, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerMove(edge, {
+      buttons: 1, clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     fireEvent.pointerUp(edge, { clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     expect(bubble.style.left).toBe("149.5px");
     expect(bubble.style.width).toBe("150px");
@@ -674,8 +687,10 @@ describe("SpeechBubbleInteraction", () => {
     await ensureChartMilestoneVisible();
     const bubble = document.querySelector(`[data-bubble-id="${CHART_MS_BUBBLE}"]`) as HTMLElement;
     const body = bodyHost(bubble);
-    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerMove(body, { clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerDown(body, {
+      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerMove(body, {
+      buttons: 1, clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     fireEvent.pointerUp(body, { clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     await expectSelectedBubbleIds([CHART_MS_BUBBLE]);
     expect(bubble.style.left).toBe("152.5px");
@@ -694,7 +709,8 @@ describe("SpeechBubbleInteraction", () => {
     await expandSidebarUntilTask("設計");
     await ensureChartMilestoneVisible();
     const bubble = document.querySelector(`[data-bubble-id="${CHART_MS_BUBBLE}"]`) as HTMLElement;
-    fireEvent.pointerDown(bubble, { clientX: 20, clientY: 80, button: 0, pointerId: 1, bubbles: true });
+    fireEvent.pointerDown(bubble, {
+      buttons: 1, clientX: 20, clientY: 80, button: 0, pointerId: 1, bubbles: true });
     await expectSelectedBubbleIds([]);
     expect(bubble.style.left).toBe("149.5px");
     expect(bubble.style.width).toBe("140px");
@@ -714,8 +730,10 @@ describe("SpeechBubbleInteraction", () => {
     const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_PRED_BUBBLE}"]`) as HTMLElement;
     await selectBody(bubble, CHART_LINK_PRED_BUBBLE);
     const edge = rightEdgeHost(bubble);
-    fireEvent.pointerDown(edge, { clientX: 100, clientY: 80, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerMove(edge, { clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerDown(edge, {
+      buttons: 1, clientX: 100, clientY: 80, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerMove(edge, {
+      buttons: 1, clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     fireEvent.pointerUp(edge, { clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     expect(bubble.style.left).toBe("202px");
     expect(bubble.style.width).toBe("150px");
@@ -735,8 +753,10 @@ describe("SpeechBubbleInteraction", () => {
     await ensureChartLinkVisible();
     const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_PRED_BUBBLE}"]`) as HTMLElement;
     const body = bodyHost(bubble);
-    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerMove(body, { clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerDown(body, {
+      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerMove(body, {
+      buttons: 1, clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     fireEvent.pointerUp(body, { clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     await expectSelectedBubbleIds([CHART_LINK_PRED_BUBBLE]);
     expect(bubble.style.left).toBe("205px");
@@ -756,7 +776,8 @@ describe("SpeechBubbleInteraction", () => {
     await expandSidebarUntilTask("実装");
     await ensureChartLinkVisible();
     const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_PRED_BUBBLE}"]`) as HTMLElement;
-    fireEvent.pointerDown(bubble, { clientX: 20, clientY: 80, button: 0, pointerId: 1, bubbles: true });
+    fireEvent.pointerDown(bubble, {
+      buttons: 1, clientX: 20, clientY: 80, button: 0, pointerId: 1, bubbles: true });
     await expectSelectedBubbleIds([]);
     expect(bubble.style.left).toBe("202px");
     expect(bubble.style.width).toBe("140px");
@@ -776,8 +797,10 @@ describe("SpeechBubbleInteraction", () => {
     const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_CONN_BUBBLE}"]`) as HTMLElement;
     await selectBody(bubble, CHART_LINK_CONN_BUBBLE);
     const edge = rightEdgeHost(bubble);
-    fireEvent.pointerDown(edge, { clientX: 100, clientY: 80, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerMove(edge, { clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerDown(edge, {
+      buttons: 1, clientX: 100, clientY: 80, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerMove(edge, {
+      buttons: 1, clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     fireEvent.pointerUp(edge, { clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     expect(bubble.style.left).toBe("199px");
     expect(bubble.style.width).toBe("150px");
@@ -797,8 +820,10 @@ describe("SpeechBubbleInteraction", () => {
     await ensureChartLinkVisible();
     const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_CONN_BUBBLE}"]`) as HTMLElement;
     const body = bodyHost(bubble);
-    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerMove(body, { clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerDown(body, {
+      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerMove(body, {
+      buttons: 1, clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     fireEvent.pointerUp(body, { clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     await expectSelectedBubbleIds([CHART_LINK_CONN_BUBBLE]);
     expect(bubble.style.left).toBe("202px");
@@ -818,7 +843,8 @@ describe("SpeechBubbleInteraction", () => {
     await expandSidebarUntilTask("実装");
     await ensureChartLinkVisible();
     const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_CONN_BUBBLE}"]`) as HTMLElement;
-    fireEvent.pointerDown(bubble, { clientX: 20, clientY: 80, button: 0, pointerId: 1, bubbles: true });
+    fireEvent.pointerDown(bubble, {
+      buttons: 1, clientX: 20, clientY: 80, button: 0, pointerId: 1, bubbles: true });
     await expectSelectedBubbleIds([]);
     expect(bubble.style.left).toBe("199px");
     expect(bubble.style.width).toBe("140px");
@@ -1302,8 +1328,10 @@ describe("SpeechBubbleInteraction", () => {
     const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
     const toggle = within(bubble).getByRole("button", { name: "吹き出しを畳む" });
     const leftBefore = bubble.style.left;
-    fireEvent.pointerDown(toggle, { button: 0, pointerId: 1, bubbles: true, clientX: 40, clientY: 40 });
-    fireEvent.pointerMove(toggle, { button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
+    fireEvent.pointerDown(toggle, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 40, clientY: 40 });
+    fireEvent.pointerMove(toggle, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
     fireEvent.pointerUp(toggle, { button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
     fireEvent.click(toggle);
     expect(bubble.style.left).toBe(leftBefore);
@@ -1320,8 +1348,10 @@ describe("SpeechBubbleInteraction", () => {
     const bubble = document.querySelector(`[data-bubble-id="${CHART_BAR_BUBBLE}"]`) as HTMLElement;
     const toggle = within(bubble).getByRole("button", { name: "吹き出しを畳む" });
     const leftBefore = bubble.style.left;
-    fireEvent.pointerDown(toggle, { button: 0, pointerId: 1, bubbles: true, clientX: 40, clientY: 40 });
-    fireEvent.pointerMove(toggle, { button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
+    fireEvent.pointerDown(toggle, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 40, clientY: 40 });
+    fireEvent.pointerMove(toggle, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
     fireEvent.pointerUp(toggle, { button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
     fireEvent.click(toggle);
     expect(bubble.style.left).toBe(leftBefore);
@@ -1338,8 +1368,10 @@ describe("SpeechBubbleInteraction", () => {
     const bubble = document.querySelector(`[data-bubble-id="${CHART_MS_BUBBLE}"]`) as HTMLElement;
     const toggle = within(bubble).getByRole("button", { name: "吹き出しを畳む" });
     const leftBefore = bubble.style.left;
-    fireEvent.pointerDown(toggle, { button: 0, pointerId: 1, bubbles: true, clientX: 40, clientY: 40 });
-    fireEvent.pointerMove(toggle, { button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
+    fireEvent.pointerDown(toggle, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 40, clientY: 40 });
+    fireEvent.pointerMove(toggle, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
     fireEvent.pointerUp(toggle, { button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
     fireEvent.click(toggle);
     expect(bubble.style.left).toBe(leftBefore);
@@ -1357,8 +1389,10 @@ describe("SpeechBubbleInteraction", () => {
     const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_PRED_BUBBLE}"]`) as HTMLElement;
     const toggle = within(bubble).getByRole("button", { name: "吹き出しを畳む" });
     const leftBefore = bubble.style.left;
-    fireEvent.pointerDown(toggle, { button: 0, pointerId: 1, bubbles: true, clientX: 40, clientY: 40 });
-    fireEvent.pointerMove(toggle, { button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
+    fireEvent.pointerDown(toggle, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 40, clientY: 40 });
+    fireEvent.pointerMove(toggle, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
     fireEvent.pointerUp(toggle, { button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
     fireEvent.click(toggle);
     expect(bubble.style.left).toBe(leftBefore);
@@ -1376,8 +1410,10 @@ describe("SpeechBubbleInteraction", () => {
     const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_CONN_BUBBLE}"]`) as HTMLElement;
     const toggle = within(bubble).getByRole("button", { name: "吹き出しを畳む" });
     const leftBefore = bubble.style.left;
-    fireEvent.pointerDown(toggle, { button: 0, pointerId: 1, bubbles: true, clientX: 40, clientY: 40 });
-    fireEvent.pointerMove(toggle, { button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
+    fireEvent.pointerDown(toggle, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 40, clientY: 40 });
+    fireEvent.pointerMove(toggle, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
     fireEvent.pointerUp(toggle, { button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
     fireEvent.click(toggle);
     expect(bubble.style.left).toBe(leftBefore);
@@ -1403,8 +1439,10 @@ describe("SpeechBubbleInteraction", () => {
       `[data-bubble-id="${PRELOADED_BUBBLE_ID}"].sidebar-bubble-collapsed-marker`,
     ) as HTMLElement;
     const leftBefore = marker.style.left;
-    fireEvent.pointerDown(marker, { button: 0, pointerId: 1, bubbles: true, clientX: 10, clientY: 10 });
-    fireEvent.pointerMove(marker, { button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
+    fireEvent.pointerDown(marker, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 10, clientY: 10 });
+    fireEvent.pointerMove(marker, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
     fireEvent.pointerUp(marker, { button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
     fireEvent.click(marker);
     expect(marker).toHaveAccessibleName("吹き出しを展開");
@@ -1436,8 +1474,10 @@ describe("SpeechBubbleInteraction", () => {
       `[data-bubble-id="${CHART_BAR_BUBBLE}"].sidebar-bubble-collapsed-marker`,
     ) as HTMLElement;
     const leftBefore = marker.style.left;
-    fireEvent.pointerDown(marker, { button: 0, pointerId: 1, bubbles: true, clientX: 10, clientY: 10 });
-    fireEvent.pointerMove(marker, { button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
+    fireEvent.pointerDown(marker, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 10, clientY: 10 });
+    fireEvent.pointerMove(marker, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
     fireEvent.pointerUp(marker, { button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
     fireEvent.click(marker);
     expect(marker).toHaveAccessibleName("吹き出しを展開");
@@ -1469,8 +1509,10 @@ describe("SpeechBubbleInteraction", () => {
       `[data-bubble-id="${CHART_MS_BUBBLE}"].sidebar-bubble-collapsed-marker`,
     ) as HTMLElement;
     const leftBefore = marker.style.left;
-    fireEvent.pointerDown(marker, { button: 0, pointerId: 1, bubbles: true, clientX: 10, clientY: 10 });
-    fireEvent.pointerMove(marker, { button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
+    fireEvent.pointerDown(marker, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 10, clientY: 10 });
+    fireEvent.pointerMove(marker, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
     fireEvent.pointerUp(marker, { button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
     fireEvent.click(marker);
     expect(marker).toHaveAccessibleName("吹き出しを展開");
@@ -1503,8 +1545,10 @@ describe("SpeechBubbleInteraction", () => {
       `[data-bubble-id="${CHART_LINK_PRED_BUBBLE}"].sidebar-bubble-collapsed-marker`,
     ) as HTMLElement;
     const leftBefore = marker.style.left;
-    fireEvent.pointerDown(marker, { button: 0, pointerId: 1, bubbles: true, clientX: 10, clientY: 10 });
-    fireEvent.pointerMove(marker, { button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
+    fireEvent.pointerDown(marker, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 10, clientY: 10 });
+    fireEvent.pointerMove(marker, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
     fireEvent.pointerUp(marker, { button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
     fireEvent.click(marker);
     expect(marker).toHaveAccessibleName("吹き出しを展開");
@@ -1537,8 +1581,10 @@ describe("SpeechBubbleInteraction", () => {
       `[data-bubble-id="${CHART_LINK_CONN_BUBBLE}"].sidebar-bubble-collapsed-marker`,
     ) as HTMLElement;
     const leftBefore = marker.style.left;
-    fireEvent.pointerDown(marker, { button: 0, pointerId: 1, bubbles: true, clientX: 10, clientY: 10 });
-    fireEvent.pointerMove(marker, { button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
+    fireEvent.pointerDown(marker, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 10, clientY: 10 });
+    fireEvent.pointerMove(marker, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
     fireEvent.pointerUp(marker, { button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
     fireEvent.click(marker);
     expect(marker).toHaveAccessibleName("吹き出しを展開");

@@ -243,12 +243,14 @@ function dragSidebarBubbleBodyBy(
   const startX = rect.left + rect.width / 2;
   const startY = rect.top + rect.height / 2;
   fireEvent.pointerDown(body, {
+      buttons: 1,
     clientX: startX,
     clientY: startY,
     button: 0,
     pointerId,
   });
   fireEvent.pointerMove(window, {
+      buttons: 1,
     clientX: startX + deltaX,
     clientY: startY + deltaY,
     button: 0,
@@ -531,12 +533,14 @@ describe("Sidebar speech bubbles", () => {
     if (!(body instanceof HTMLElement)) throw new Error("bubble body missing");
     const beforeDragTop = bubble.style.top;
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
       pointerId: 1,
     });
     fireEvent.pointerMove(body, {
+      buttons: 1,
       clientX: 120,
       clientY: 120,
       button: 0,
@@ -920,6 +924,7 @@ describe("Sidebar speech bubbles", () => {
     const clientX = PLUS_LEFT + 9;
     const clientY = PLUS_TOP + 9;
     fireEvent.pointerDown(plus, {
+      buttons: 1,
       button: 0,
       pointerId: 1,
       clientX,
@@ -1729,6 +1734,7 @@ it("TC-SET-11b: sidebar bubble thick border matches the tail and the default sta
     });
     expect(tailHit.getAttribute("stroke-width")).toBe("12");
     fireEvent.pointerDown(tailHit, {
+      buttons: 1,
       button: 0,
       pointerId: 44,
       clientX: 4,
@@ -2051,6 +2057,7 @@ describe("Sidebar bubble select on release", () => {
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -2075,6 +2082,7 @@ describe("Sidebar bubble select on release", () => {
     );
     if (!(edge instanceof HTMLElement)) throw new Error("right edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -2083,6 +2091,7 @@ describe("Sidebar bubble select on release", () => {
     });
     await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 80,
       button: 0,
@@ -2111,6 +2120,7 @@ describe("Sidebar bubble select on release", () => {
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -2137,6 +2147,7 @@ describe("Sidebar bubble select on release", () => {
     );
     if (!(edge instanceof HTMLElement)) throw new Error("right edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -2144,6 +2155,7 @@ describe("Sidebar bubble select on release", () => {
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 80,
       button: 0,
@@ -2181,6 +2193,7 @@ describe("Sidebar bubble select on release", () => {
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -2205,6 +2218,7 @@ describe("Sidebar bubble select on release", () => {
     );
     if (!(edge instanceof HTMLElement)) throw new Error("left edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -2212,6 +2226,7 @@ describe("Sidebar bubble select on release", () => {
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 90,
       clientY: 80,
       button: 0,
@@ -2242,6 +2257,7 @@ describe("Sidebar bubble select on release", () => {
     );
     if (!(edge instanceof HTMLElement)) throw new Error("top edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -2249,6 +2265,7 @@ describe("Sidebar bubble select on release", () => {
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 90,
       button: 0,
@@ -2278,6 +2295,7 @@ describe("Sidebar bubble select on release", () => {
     );
     if (!(edge instanceof HTMLElement)) throw new Error("bottom edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -2285,6 +2303,7 @@ describe("Sidebar bubble select on release", () => {
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 90,
       button: 0,
@@ -2314,6 +2333,7 @@ describe("Sidebar bubble select on release", () => {
     );
     if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
     fireEvent.pointerDown(corner, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -2321,6 +2341,7 @@ describe("Sidebar bubble select on release", () => {
       bubbles: true,
     });
     fireEvent.pointerMove(corner, {
+      buttons: 1,
       clientX: 110,
       clientY: 100,
       button: 0,
@@ -2350,6 +2371,7 @@ describe("Sidebar bubble select on release", () => {
     );
     if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
     fireEvent.pointerDown(corner, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -2357,6 +2379,7 @@ describe("Sidebar bubble select on release", () => {
       bubbles: true,
     });
     fireEvent.pointerMove(corner, {
+      buttons: 1,
       clientX: 110,
       clientY: 100,
       button: 0,
@@ -2386,6 +2409,7 @@ describe("Sidebar bubble select on release", () => {
     );
     if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
     fireEvent.pointerDown(corner, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -2393,6 +2417,7 @@ describe("Sidebar bubble select on release", () => {
       bubbles: true,
     });
     fireEvent.pointerMove(corner, {
+      buttons: 1,
       clientX: 90,
       clientY: 100,
       button: 0,
@@ -2422,6 +2447,7 @@ describe("Sidebar bubble select on release", () => {
     );
     if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
     fireEvent.pointerDown(corner, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -2429,6 +2455,7 @@ describe("Sidebar bubble select on release", () => {
       bubbles: true,
     });
     fireEvent.pointerMove(corner, {
+      buttons: 1,
       clientX: 90,
       clientY: 100,
       button: 0,
@@ -2458,6 +2485,7 @@ describe("Sidebar bubble select on release", () => {
     );
     if (!(edge instanceof HTMLElement)) throw new Error("right edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 2,
@@ -2465,6 +2493,7 @@ describe("Sidebar bubble select on release", () => {
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 80,
       button: 2,
@@ -2496,6 +2525,7 @@ describe("Sidebar bubble select on release", () => {
     );
     if (!(edge instanceof HTMLElement)) throw new Error("left edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -2503,6 +2533,7 @@ describe("Sidebar bubble select on release", () => {
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 200,
       clientY: 80,
       button: 0,
@@ -2531,6 +2562,7 @@ describe("Sidebar bubble select on release", () => {
     );
     if (!(edge instanceof HTMLElement)) throw new Error("right edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -2539,6 +2571,7 @@ describe("Sidebar bubble select on release", () => {
     });
     await expectSelectedBubbleIds([]);
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 103,
       clientY: 80,
       button: 0,
@@ -2589,6 +2622,7 @@ describe("Sidebar bubble select on release", () => {
     );
     if (!(edge instanceof HTMLElement)) throw new Error("left edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -2596,6 +2630,7 @@ describe("Sidebar bubble select on release", () => {
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 200,
       clientY: 80,
       button: 0,
@@ -3302,6 +3337,7 @@ describe("Sidebar bubble select on release", () => {
     expect(selectStart.defaultPrevented).toBe(true);
 
     fireEvent.pointerDown(text, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 2,
@@ -3310,6 +3346,7 @@ describe("Sidebar bubble select on release", () => {
     });
     expect(window.getSelection()?.toString()).toBe("");
     fireEvent.pointerMove(text, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 2,
@@ -3332,6 +3369,7 @@ describe("Sidebar bubble select on release", () => {
 
     expect(selectElementText(text)).toBe("既存の吹き出し");
     fireEvent.pointerDown(text, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -3340,6 +3378,7 @@ describe("Sidebar bubble select on release", () => {
     });
     expect(window.getSelection()?.toString()).toBe("");
     fireEvent.pointerMove(text, {
+      buttons: 1,
       clientX: 83,
       clientY: 80,
       button: 0,
@@ -3368,6 +3407,7 @@ describe("Sidebar bubble select on release", () => {
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -3394,6 +3434,7 @@ describe("Sidebar bubble select on release", () => {
     expect(selectStart.defaultPrevented).toBe(true);
 
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 2,
@@ -3402,6 +3443,7 @@ describe("Sidebar bubble select on release", () => {
     });
     expect(window.getSelection()?.toString()).toBe("");
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 80,
       button: 2,
@@ -3426,6 +3468,7 @@ describe("Sidebar bubble select on release", () => {
 
     expect(selectElementText(text)).toBe("既存の吹き出し");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -3434,6 +3477,7 @@ describe("Sidebar bubble select on release", () => {
     });
     expect(window.getSelection()?.toString()).toBe("");
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 80,
       button: 0,
@@ -3468,6 +3512,7 @@ describe("Sidebar bubble select on release", () => {
     expect(selectElementText(text)).toBe("既存の吹き出し");
 
     fireEvent.pointerDown(tail, {
+      buttons: 1,
       clientX: 40,
       clientY: 40,
       button: 2,
@@ -3476,6 +3521,7 @@ describe("Sidebar bubble select on release", () => {
     });
     expect(window.getSelection()?.toString()).toBe("");
     fireEvent.pointerMove(tail, {
+      buttons: 1,
       clientX: 40,
       clientY: 40,
       button: 2,
@@ -3498,6 +3544,7 @@ describe("Sidebar bubble select on release", () => {
 
     expect(selectElementText(text)).toBe("既存の吹き出し");
     fireEvent.pointerDown(tail, {
+      buttons: 1,
       clientX: 40,
       clientY: 40,
       button: 0,
@@ -3515,6 +3562,7 @@ describe("Sidebar bubble select on release", () => {
     const text = bubble.querySelector(".sidebar-bubble-text");
     if (!(text instanceof HTMLElement)) throw new Error("text missing");
     fireEvent.pointerDown(text, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -3541,6 +3589,7 @@ describe("Sidebar bubble select on release", () => {
     expect(selectStart.defaultPrevented).toBe(false);
 
     fireEvent.pointerDown(textarea, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -3550,6 +3599,7 @@ describe("Sidebar bubble select on release", () => {
     expect(textarea.selectionStart).toBe(0);
     expect(textarea.selectionEnd).toBe(7);
     fireEvent.pointerMove(textarea, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -3567,6 +3617,7 @@ describe("Sidebar bubble select on release", () => {
     expect(textarea.selectionEnd).toBe(7);
 
     fireEvent.pointerDown(textarea, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 2,
@@ -3576,6 +3627,7 @@ describe("Sidebar bubble select on release", () => {
     expect(textarea.selectionStart).toBe(0);
     expect(textarea.selectionEnd).toBe(7);
     fireEvent.pointerMove(textarea, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 2,
@@ -3603,6 +3655,7 @@ describe("Sidebar bubble select on release", () => {
     expect(dragStart.defaultPrevented).toBe(true);
     expect(window.getSelection()?.toString()).toBe("既存の吹き出し");
     fireEvent.pointerDown(text, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -3627,6 +3680,7 @@ describe("Sidebar bubble select on release", () => {
     expect(selectStart.defaultPrevented).toBe(false);
 
     fireEvent.pointerDown(input, {
+      buttons: 1,
       clientX: 20,
       clientY: 20,
       button: 0,
@@ -3636,6 +3690,7 @@ describe("Sidebar bubble select on release", () => {
     expect(input.selectionStart).toBe(0);
     expect(input.selectionEnd).toBe(2);
     fireEvent.pointerMove(input, {
+      buttons: 1,
       clientX: 20,
       clientY: 20,
       button: 0,
@@ -3653,6 +3708,7 @@ describe("Sidebar bubble select on release", () => {
     expect(input.selectionEnd).toBe(2);
 
     fireEvent.pointerDown(input, {
+      buttons: 1,
       clientX: 20,
       clientY: 20,
       button: 2,
@@ -3662,6 +3718,7 @@ describe("Sidebar bubble select on release", () => {
     expect(input.selectionStart).toBe(0);
     expect(input.selectionEnd).toBe(2);
     fireEvent.pointerMove(input, {
+      buttons: 1,
       clientX: 20,
       clientY: 20,
       button: 2,
@@ -3722,6 +3779,7 @@ describe("Sidebar bubble select on release", () => {
     expect(selectStart.defaultPrevented).toBe(false);
 
     fireEvent.pointerDown(nameInput, {
+      buttons: 1,
       clientX: 20,
       clientY: 20,
       button: 0,
@@ -3732,6 +3790,7 @@ describe("Sidebar bubble select on release", () => {
     expect(nameInput.selectionEnd).toBe(1);
     expect(nameInput.value).toBe("C");
     fireEvent.pointerMove(nameInput, {
+      buttons: 1,
       clientX: 20,
       clientY: 20,
       button: 0,
@@ -3750,6 +3809,7 @@ describe("Sidebar bubble select on release", () => {
     expect(nameInput.value).toBe("C");
 
     fireEvent.pointerDown(nameInput, {
+      buttons: 1,
       clientX: 20,
       clientY: 20,
       button: 2,
@@ -3760,6 +3820,7 @@ describe("Sidebar bubble select on release", () => {
     expect(nameInput.selectionEnd).toBe(1);
     expect(nameInput.value).toBe("C");
     fireEvent.pointerMove(nameInput, {
+      buttons: 1,
       clientX: 20,
       clientY: 20,
       button: 2,
@@ -3792,6 +3853,7 @@ describe("Sidebar bubble select on release", () => {
     expect(selectStart.defaultPrevented).toBe(true);
 
     fireEvent.pointerDown(bannerText, {
+      buttons: 1,
       clientX: 8,
       clientY: 8,
       button: 2,
@@ -3800,6 +3862,7 @@ describe("Sidebar bubble select on release", () => {
     });
     expect(window.getSelection()?.toString()).toBe("");
     fireEvent.pointerMove(bannerText, {
+      buttons: 1,
       clientX: 8,
       clientY: 8,
       button: 2,
@@ -3817,6 +3880,7 @@ describe("Sidebar bubble select on release", () => {
 
     expect(selectElementText(bannerText)).toBe("説明を表示しています");
     fireEvent.pointerDown(bannerText, {
+      buttons: 1,
       clientX: 8,
       clientY: 8,
       button: 0,
@@ -3831,6 +3895,7 @@ describe("Sidebar bubble select on release", () => {
     expect(getComputedStyle(summary).userSelect).toBe("none");
     expect(selectElementText(summary)).toBe("右辺で消える");
     fireEvent.pointerDown(summary, {
+      buttons: 1,
       clientX: 8,
       clientY: 8,
       button: 0,
@@ -3858,6 +3923,7 @@ describe("Sidebar bubble select on release", () => {
       const today = screen.getByRole("button", { name: "今日" });
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(today, {
+      buttons: 1,
         clientX: 8,
         clientY: 8,
         button,
@@ -4007,6 +4073,7 @@ describe("Sidebar bubble select on release", () => {
       if (!(edge instanceof HTMLElement)) throw new Error("edge missing");
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(edge, {
+      buttons: 1,
         clientX: 80,
         clientY: 80,
         button,
@@ -4015,6 +4082,7 @@ describe("Sidebar bubble select on release", () => {
         bubbles: true,
       });
       fireEvent.pointerMove(edge, {
+      buttons: 1,
         clientX: 110,
         clientY: 110,
         button,
@@ -4239,6 +4307,7 @@ describe("Sidebar bubble select on release", () => {
       if (!(topEdge instanceof HTMLElement)) throw new Error("top edge missing");
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(topEdge, {
+      buttons: 1,
         clientX: 80,
         clientY: 80,
         button,
@@ -4317,6 +4386,7 @@ describe("Sidebar bubble select on release", () => {
       if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(corner, {
+      buttons: 1,
         clientX: 80,
         clientY: 80,
         button,
@@ -4395,6 +4465,7 @@ describe("Sidebar bubble select on release", () => {
       if (!(bottomEdge instanceof HTMLElement)) throw new Error("bottom edge missing");
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(bottomEdge, {
+      buttons: 1,
         clientX: 80,
         clientY: 80,
         button,
@@ -4473,6 +4544,7 @@ describe("Sidebar bubble select on release", () => {
       if (!(shellTarget instanceof HTMLElement)) throw new Error("shell missing");
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(shellTarget, {
+      buttons: 1,
         clientX: 80,
         clientY: 80,
         button,
@@ -4573,6 +4645,7 @@ describe("Sidebar bubble select on release", () => {
       const otherWidthBefore = otherBubble.style.width;
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(otherText, {
+      buttons: 1,
         clientX: 80,
         clientY: 80,
         button,
@@ -5297,6 +5370,7 @@ describe("Sidebar bubble select on release", () => {
     ).toHaveLength(0);
 
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -5305,6 +5379,7 @@ describe("Sidebar bubble select on release", () => {
     });
     expect(bubble.classList.contains("selected")).toBe(false);
     fireEvent.pointerMove(body, {
+      buttons: 1,
       clientX: 90,
       clientY: 80,
       button: 0,
@@ -5405,6 +5480,7 @@ describe("Sidebar bubble select on release", () => {
     ).toHaveLength(0);
 
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -5413,6 +5489,7 @@ describe("Sidebar bubble select on release", () => {
     });
     expect(bubble.classList.contains("selected")).toBe(false);
     fireEvent.pointerMove(body, {
+      buttons: 1,
       clientX: 90,
       clientY: 80,
       button: 0,
@@ -5484,6 +5561,7 @@ describe("Sidebar bubble select on release", () => {
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -5506,6 +5584,7 @@ describe("Sidebar bubble select on release", () => {
     );
     if (!(tail instanceof Element)) throw new Error("tail missing");
     fireEvent.pointerDown(tail, {
+      buttons: 1,
       clientX: 40,
       clientY: 40,
       button: 0,
@@ -5513,6 +5592,7 @@ describe("Sidebar bubble select on release", () => {
       bubbles: true,
     });
     fireEvent.pointerMove(tail, {
+      buttons: 1,
       clientX: 50,
       clientY: 40,
       button: 0,
@@ -5562,6 +5642,7 @@ describe("Sidebar bubble select on release", () => {
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -5584,6 +5665,7 @@ describe("Sidebar bubble select on release", () => {
     );
     if (!(edge instanceof HTMLElement)) throw new Error("edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -5591,6 +5673,7 @@ describe("Sidebar bubble select on release", () => {
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 80,
       button: 0,
@@ -5636,6 +5719,7 @@ describe("Sidebar bubble select on release", () => {
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -5655,6 +5739,7 @@ describe("Sidebar bubble select on release", () => {
     );
     if (!(edge instanceof HTMLElement)) throw new Error("edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -5662,6 +5747,7 @@ describe("Sidebar bubble select on release", () => {
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 102,
       clientY: 80,
       button: 0,
@@ -5706,6 +5792,7 @@ describe("Sidebar bubble select on release", () => {
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -5713,6 +5800,7 @@ describe("Sidebar bubble select on release", () => {
       bubbles: true,
     });
     fireEvent.pointerMove(body, {
+      buttons: 1,
       clientX: 82,
       clientY: 80,
       button: 0,
@@ -5764,6 +5852,7 @@ describe("Sidebar bubble select on release", () => {
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -5783,6 +5872,7 @@ describe("Sidebar bubble select on release", () => {
     );
     if (!(tail instanceof Element)) throw new Error("tail missing");
     fireEvent.pointerDown(tail, {
+      buttons: 1,
       clientX: 40,
       clientY: 40,
       button: 0,
@@ -5881,6 +5971,7 @@ async function dragBubbleRetargetToRow(rowId: string) {
   const startX = start.x;
   const startY = start.y;
   fireEvent.pointerDown(handle, {
+      buttons: 1,
     clientX: startX,
     clientY: startY,
     button: 0,
@@ -5961,6 +6052,7 @@ describe("Sidebar bubble retarget handle", () => {
     if (!(handle instanceof HTMLElement)) throw new Error("retarget handle missing");
     const start = handle.getBoundingClientRect();
     fireEvent.pointerDown(handle, {
+      buttons: 1,
       clientX: start.x + start.width / 2,
       clientY: start.y + start.height / 2,
       button: 0,
@@ -6046,6 +6138,7 @@ describe("Sidebar bubble retarget handle", () => {
     if (!(handle instanceof HTMLElement)) throw new Error("retarget handle missing");
     const start = retargetHandleClientCenter();
     fireEvent.pointerDown(handle, {
+      buttons: 1,
       clientX: start.x,
       clientY: start.y,
       button: 0,
@@ -6103,6 +6196,7 @@ describe("Sidebar bubble retarget handle", () => {
     if (!(handle instanceof HTMLElement)) throw new Error("retarget handle missing");
     const start = retargetHandleClientCenter();
     fireEvent.pointerDown(handle, {
+      buttons: 1,
       clientX: start.x,
       clientY: start.y,
       button: 0,
@@ -6321,6 +6415,7 @@ describe("Sidebar bubble retarget handle", () => {
     if (!(handle instanceof HTMLElement)) throw new Error("retarget handle missing");
     const start = retargetHandleClientCenter();
     fireEvent.pointerDown(handle, {
+      buttons: 1,
       clientX: start.x,
       clientY: start.y,
       button: 0,
@@ -6378,6 +6473,7 @@ describe("Sidebar bubble retarget handle", () => {
     });
     const rect = handle.getBoundingClientRect();
     fireEvent.pointerDown(handle, {
+      buttons: 1,
       button: 0,
       pointerId: 3,
       clientX: rect.left + rect.width / 2,
@@ -6439,6 +6535,7 @@ describe("Sidebar bubble retarget handle", () => {
     });
     const start = handle.getBoundingClientRect();
     fireEvent.pointerDown(handle, {
+      buttons: 1,
       button: 0,
       pointerId: 3,
       clientX: start.left + start.width / 2,
@@ -6529,6 +6626,7 @@ describe("Sidebar bubble retarget handle", () => {
     const parentBody = parent.querySelector(".sidebar-bubble-body");
     if (!(parentBody instanceof HTMLElement)) throw new Error("parent body missing");
     fireEvent.pointerDown(parentBody, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -6552,6 +6650,7 @@ describe("Sidebar bubble retarget handle", () => {
     if (!(childBody instanceof HTMLElement)) throw new Error("child body missing");
     fireEvent.pointerEnter(child);
     fireEvent.pointerDown(childBody, {
+      buttons: 1,
       clientX: 100,
       clientY: 70,
       button: 0,
@@ -6587,6 +6686,7 @@ describe("Sidebar bubble retarget handle", () => {
       expect(rowAfterTimelineMove.classList.contains("hovered")).toBe(false);
     });
     fireEvent.pointerDown(row, {
+      buttons: 1,
       clientX: 20,
       clientY: 40,
       button: 0,
@@ -6632,6 +6732,7 @@ describe("Sidebar bubble retarget handle", () => {
     const parentBody = parent.querySelector(".sidebar-bubble-body");
     if (!(parentBody instanceof HTMLElement)) throw new Error("parent body missing");
     fireEvent.pointerDown(parentBody, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -6651,6 +6752,7 @@ describe("Sidebar bubble retarget handle", () => {
       return el;
     });
     fireEvent.pointerDown(handle, {
+      buttons: 1,
       clientX: 40,
       clientY: 40,
       button: 0,
@@ -6658,6 +6760,7 @@ describe("Sidebar bubble retarget handle", () => {
       bubbles: true,
     });
     fireEvent.pointerMove(window, {
+      buttons: 1,
       clientX: 50,
       clientY: 40,
       button: 0,
@@ -6700,6 +6803,7 @@ describe("Sidebar bubble retarget handle", () => {
     const childBody = child.querySelector(".sidebar-bubble-body");
     if (!(childBody instanceof HTMLElement)) throw new Error("child body missing");
     fireEvent.pointerDown(childBody, {
+      buttons: 1,
       clientX: 100,
       clientY: 70,
       button: 0,
@@ -6745,6 +6849,7 @@ describe("Sidebar bubble retarget handle", () => {
     });
     const rect = handle.getBoundingClientRect();
     fireEvent.pointerDown(handle, {
+      buttons: 1,
       button: 0,
       pointerId: 3,
       clientX: rect.left + rect.width / 2,

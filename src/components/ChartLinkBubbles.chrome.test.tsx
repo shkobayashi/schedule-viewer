@@ -558,6 +558,7 @@ describe("ChartLinkBubbles chrome", () => {
     const clientX = PLUS_LEFT + 9;
     const clientY = PLUS_TOP + 9;
     fireEvent.pointerDown(plus, {
+      buttons: 1,
       button: 0,
       pointerId: 1,
       clientX,
@@ -1050,12 +1051,14 @@ describe("ChartLinkBubbles chrome", () => {
     });
     const rect = handle.getBoundingClientRect();
     fireEvent.pointerDown(handle, {
+      buttons: 1,
       button: 0,
       pointerId: 3,
       clientX: rect.left + rect.width / 2,
       clientY: rect.top + rect.height / 2,
     });
-    fireEvent.pointerMove(handle, { pointerId: 3, clientX: 4, clientY: 4 });
+    fireEvent.pointerMove(handle, {
+      buttons: 1, pointerId: 3, clientX: 4, clientY: 4 });
     await waitFor(() => {
       expect(
         document.querySelectorAll(".sidebar-bubble-retarget-candidate"),
@@ -1118,6 +1121,7 @@ describe("ChartLinkBubbles chrome", () => {
     expect(Number.parseFloat(handle.style.width)).toBe(10);
     expect(Number.parseFloat(handle.style.height)).toBe(10);
     fireEvent.pointerDown(hit, {
+      buttons: 1,
       button: 0,
       pointerId: 3,
       clientX: 4,
@@ -1215,6 +1219,7 @@ describe("ChartLinkBubbles chrome", () => {
       return el;
     });
     fireEvent.pointerDown(hit, {
+      buttons: 1,
       button: 0,
       pointerId: 21,
       clientX: 4,
@@ -1275,6 +1280,7 @@ describe("ChartLinkBubbles chrome", () => {
       return el;
     });
     fireEvent.pointerDown(hit, {
+      buttons: 1,
       button: 0,
       pointerId: 23,
       clientX: 4,
@@ -1459,6 +1465,7 @@ describe("ChartLinkBubbles chrome", () => {
     });
     const handleRect = handle.getBoundingClientRect();
     fireEvent.pointerDown(handle, {
+      buttons: 1,
       button: 0,
       pointerId: 91,
       clientX: handleRect.left + handleRect.width / 2,
@@ -1531,6 +1538,7 @@ describe("ChartLinkBubbles chrome", () => {
     });
     const handleRect = handle.getBoundingClientRect();
     fireEvent.pointerDown(handle, {
+      buttons: 1,
       button: 0,
       pointerId: 101,
       clientX: handleRect.left + handleRect.width / 2,
@@ -1799,7 +1807,8 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     const bubble = await mountChartConnectionBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
-    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 1 });
+    fireEvent.pointerDown(body, {
+      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 1 });
     await expectChartLinkSelectedBubbleIds([]);
     fireEvent.pointerUp(body, {
       ...CHART_BODY_XY,
@@ -1815,7 +1824,8 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     const bubble = await mountChartPredecessorBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
-    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 1 });
+    fireEvent.pointerDown(body, {
+      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 1 });
     await expectChartLinkSelectedBubbleIds([]);
     fireEvent.pointerUp(body, {
       ...CHART_BODY_XY,
@@ -1831,7 +1841,8 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     const bubble = await mountChartConnectionBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
-    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 2 });
+    fireEvent.pointerDown(body, {
+      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 2 });
     await expectChartLinkSelectedBubbleIds([]);
     expect(bubble.classList.contains("selected")).toBe(false);
   });
@@ -1840,7 +1851,8 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     const bubble = await mountChartPredecessorBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
-    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 2 });
+    fireEvent.pointerDown(body, {
+      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 2 });
     await expectChartLinkSelectedBubbleIds([]);
     expect(bubble.classList.contains("selected")).toBe(false);
   });
@@ -1849,9 +1861,11 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     const bubble = await mountChartConnectionBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
-    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 1 });
+    fireEvent.pointerDown(body, {
+      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 1 });
     await expectChartLinkSelectedBubbleIds([]);
     fireEvent.pointerMove(body, {
+      buttons: 1,
       clientX: 83,
       clientY: 80,
       button: 0,
@@ -1874,9 +1888,11 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     const bubble = await mountChartPredecessorBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
-    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 1 });
+    fireEvent.pointerDown(body, {
+      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 1 });
     await expectChartLinkSelectedBubbleIds([]);
     fireEvent.pointerMove(body, {
+      buttons: 1,
       clientX: 83,
       clientY: 80,
       button: 0,
@@ -1898,8 +1914,10 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     const bubble = await mountChartConnectionBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
-    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 2, pointerId: 2 });
+    fireEvent.pointerDown(body, {
+      buttons: 1, ...CHART_BODY_XY, button: 2, pointerId: 2 });
     fireEvent.pointerMove(body, {
+      buttons: 1,
       clientX: 90,
       clientY: 80,
       button: 2,
@@ -1921,8 +1939,10 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     const bubble = await mountChartPredecessorBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
-    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 2, pointerId: 2 });
+    fireEvent.pointerDown(body, {
+      buttons: 1, ...CHART_BODY_XY, button: 2, pointerId: 2 });
     fireEvent.pointerMove(body, {
+      buttons: 1,
       clientX: 90,
       clientY: 80,
       button: 2,
@@ -1961,8 +1981,10 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(hit.getAttribute("x2")).toBe(drawn.getAttribute("x2"));
     expect(hit.getAttribute("y2")).toBe(drawn.getAttribute("y2"));
     const grabbed = hit;
-    fireEvent.pointerDown(hit, { ...CHART_BODY_XY, button: 0, pointerId: 1 });
+    fireEvent.pointerDown(hit, {
+      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 1 });
     fireEvent.pointerMove(hit, {
+      buttons: 1,
       clientX: 83,
       clientY: 80,
       button: 0,
@@ -2000,8 +2022,10 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(hit.getAttribute("x2")).toBe(drawn.getAttribute("x2"));
     expect(hit.getAttribute("y2")).toBe(drawn.getAttribute("y2"));
     const grabbed = hit;
-    fireEvent.pointerDown(hit, { ...CHART_BODY_XY, button: 0, pointerId: 1 });
+    fireEvent.pointerDown(hit, {
+      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 1 });
     fireEvent.pointerMove(hit, {
+      buttons: 1,
       clientX: 83,
       clientY: 80,
       button: 0,
@@ -2026,6 +2050,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       throw new Error("tail hit missing");
     }
     fireEvent.pointerDown(hit, {
+      buttons: 1,
       clientX: 40,
       clientY: 40,
       button: 0,
@@ -2052,6 +2077,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       throw new Error("tail hit missing");
     }
     fireEvent.pointerDown(hit, {
+      buttons: 1,
       clientX: 40,
       clientY: 40,
       button: 0,
@@ -2081,6 +2107,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
 
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -2090,6 +2117,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     await expectChartLinkSelectedBubbleIds([]);
 
     fireEvent.pointerMove(body, {
+      buttons: 1,
       clientX: 82,
       clientY: 80,
       button: 0,
@@ -2129,6 +2157,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     await expectChartLinkSelectedBubbleIds([]);
 
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -2138,6 +2167,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     await expectChartLinkSelectedBubbleIds([]);
 
     fireEvent.pointerMove(body, {
+      buttons: 1,
       clientX: 83,
       clientY: 80,
       button: 0,
@@ -2177,6 +2207,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
 
     fireEvent.pointerDown(text, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -2186,6 +2217,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     await expectChartLinkSelectedBubbleIds([]);
 
     fireEvent.pointerMove(text, {
+      buttons: 1,
       clientX: 90,
       clientY: 80,
       button: 0,
@@ -2224,6 +2256,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
 
     fireEvent.pointerDown(bubble, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -2233,6 +2266,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     await expectChartLinkSelectedBubbleIds([]);
 
     fireEvent.pointerMove(bubble, {
+      buttons: 1,
       clientX: 90,
       clientY: 80,
       button: 0,
@@ -2266,6 +2300,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
 
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 2,
@@ -2275,6 +2310,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     await expectChartLinkSelectedBubbleIds([]);
 
     fireEvent.pointerMove(body, {
+      buttons: 1,
       clientX: 90,
       clientY: 80,
       button: 2,
@@ -2316,6 +2352,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(before.bubbles?.[0]?.dy).toBe(-30);
 
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -2325,6 +2362,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     await expectChartLinkSelectedBubbleIds([]);
 
     fireEvent.pointerMove(body, {
+      buttons: 1,
       clientX: 90,
       clientY: 80,
       button: 0,
@@ -2374,6 +2412,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
 
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -2383,6 +2422,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     await expectChartLinkSelectedBubbleIds([]);
 
     fireEvent.pointerMove(body, {
+      buttons: 1,
       clientX: 82,
       clientY: 80,
       button: 0,
@@ -2422,6 +2462,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     await expectChartLinkSelectedBubbleIds([]);
 
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -2431,6 +2472,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     await expectChartLinkSelectedBubbleIds([]);
 
     fireEvent.pointerMove(body, {
+      buttons: 1,
       clientX: 83,
       clientY: 80,
       button: 0,
@@ -2470,6 +2512,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
 
     fireEvent.pointerDown(text, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -2479,6 +2522,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     await expectChartLinkSelectedBubbleIds([]);
 
     fireEvent.pointerMove(text, {
+      buttons: 1,
       clientX: 90,
       clientY: 80,
       button: 0,
@@ -2517,6 +2561,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
 
     fireEvent.pointerDown(bubble, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -2526,6 +2571,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     await expectChartLinkSelectedBubbleIds([]);
 
     fireEvent.pointerMove(bubble, {
+      buttons: 1,
       clientX: 90,
       clientY: 80,
       button: 0,
@@ -2559,6 +2605,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
 
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 2,
@@ -2568,6 +2615,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     await expectChartLinkSelectedBubbleIds([]);
 
     fireEvent.pointerMove(body, {
+      buttons: 1,
       clientX: 90,
       clientY: 80,
       button: 2,
@@ -2609,6 +2657,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(before.bubbles?.[0]?.dy).toBe(-30);
 
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -2618,6 +2667,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     await expectChartLinkSelectedBubbleIds([]);
 
     fireEvent.pointerMove(body, {
+      buttons: 1,
       clientX: 90,
       clientY: 80,
       button: 0,
@@ -2666,7 +2716,8 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
   async function selectChartLinkBubbleBody(bubble: HTMLElement, bubbleId: string) {
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
-    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 1 });
+    fireEvent.pointerDown(body, {
+      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 1 });
     fireEvent.pointerUp(body, {
       ...CHART_BODY_XY,
       button: 0,
@@ -2730,6 +2781,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     );
     if (!(edge instanceof HTMLElement)) throw new Error("right edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -2737,6 +2789,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 80,
       button: 0,
@@ -2770,6 +2823,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     );
     if (!(edge instanceof HTMLElement)) throw new Error("left edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -2777,6 +2831,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 90,
       clientY: 80,
       button: 0,
@@ -2808,6 +2863,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     );
     if (!(edge instanceof HTMLElement)) throw new Error("top edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -2815,6 +2871,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 90,
       button: 0,
@@ -2846,6 +2903,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     );
     if (!(edge instanceof HTMLElement)) throw new Error("bottom edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -2853,6 +2911,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 90,
       button: 0,
@@ -2884,6 +2943,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     );
     if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
     fireEvent.pointerDown(corner, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -2891,6 +2951,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     fireEvent.pointerMove(corner, {
+      buttons: 1,
       clientX: 110,
       clientY: 100,
       button: 0,
@@ -2922,6 +2983,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     );
     if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
     fireEvent.pointerDown(corner, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -2929,6 +2991,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     fireEvent.pointerMove(corner, {
+      buttons: 1,
       clientX: 110,
       clientY: 100,
       button: 0,
@@ -2960,6 +3023,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     );
     if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
     fireEvent.pointerDown(corner, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -2967,6 +3031,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     fireEvent.pointerMove(corner, {
+      buttons: 1,
       clientX: 90,
       clientY: 100,
       button: 0,
@@ -2998,6 +3063,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     );
     if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
     fireEvent.pointerDown(corner, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -3005,6 +3071,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     fireEvent.pointerMove(corner, {
+      buttons: 1,
       clientX: 90,
       clientY: 100,
       button: 0,
@@ -3036,6 +3103,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     );
     if (!(edge instanceof HTMLElement)) throw new Error("right edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 2,
@@ -3043,6 +3111,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 80,
       button: 2,
@@ -3076,6 +3145,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     );
     if (!(edge instanceof HTMLElement)) throw new Error("left edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -3083,6 +3153,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 180,
       clientY: 80,
       button: 0,
@@ -3113,6 +3184,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     );
     if (!(edge instanceof HTMLElement)) throw new Error("right edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -3121,6 +3193,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     });
     await expectChartLinkSelectedBubbleIds([]);
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 103,
       clientY: 80,
       button: 0,
@@ -3186,6 +3259,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     );
     if (!(edge instanceof HTMLElement)) throw new Error("right edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -3193,6 +3267,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 80,
       button: 0,
@@ -3226,6 +3301,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     );
     if (!(edge instanceof HTMLElement)) throw new Error("left edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -3233,6 +3309,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 90,
       clientY: 80,
       button: 0,
@@ -3264,6 +3341,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     );
     if (!(edge instanceof HTMLElement)) throw new Error("top edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -3271,6 +3349,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 90,
       button: 0,
@@ -3302,6 +3381,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     );
     if (!(edge instanceof HTMLElement)) throw new Error("bottom edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -3309,6 +3389,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 90,
       button: 0,
@@ -3340,6 +3421,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     );
     if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
     fireEvent.pointerDown(corner, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -3347,6 +3429,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     fireEvent.pointerMove(corner, {
+      buttons: 1,
       clientX: 110,
       clientY: 100,
       button: 0,
@@ -3378,6 +3461,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     );
     if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
     fireEvent.pointerDown(corner, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -3385,6 +3469,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     fireEvent.pointerMove(corner, {
+      buttons: 1,
       clientX: 110,
       clientY: 100,
       button: 0,
@@ -3416,6 +3501,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     );
     if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
     fireEvent.pointerDown(corner, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -3423,6 +3509,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     fireEvent.pointerMove(corner, {
+      buttons: 1,
       clientX: 90,
       clientY: 100,
       button: 0,
@@ -3454,6 +3541,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     );
     if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
     fireEvent.pointerDown(corner, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -3461,6 +3549,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     fireEvent.pointerMove(corner, {
+      buttons: 1,
       clientX: 90,
       clientY: 100,
       button: 0,
@@ -3492,6 +3581,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     );
     if (!(edge instanceof HTMLElement)) throw new Error("right edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 2,
@@ -3499,6 +3589,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 80,
       button: 2,
@@ -3532,6 +3623,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     );
     if (!(edge instanceof HTMLElement)) throw new Error("left edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -3539,6 +3631,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 180,
       clientY: 80,
       button: 0,
@@ -3569,6 +3662,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     );
     if (!(edge instanceof HTMLElement)) throw new Error("right edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -3577,6 +3671,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     });
     await expectChartLinkSelectedBubbleIds([]);
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 103,
       clientY: 80,
       button: 0,
@@ -3616,6 +3711,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     );
     if (!(edge instanceof HTMLElement)) throw new Error("right edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -3623,6 +3719,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 80,
       button: 0,
@@ -3675,6 +3772,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     );
     if (!(edge instanceof HTMLElement)) throw new Error("right edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -3682,6 +3780,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 80,
       button: 0,
@@ -3739,6 +3838,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(selectStart.defaultPrevented).toBe(true);
 
     fireEvent.pointerDown(text, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 2,
@@ -3747,6 +3847,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     });
     expect(window.getSelection()?.toString()).toBe("");
     fireEvent.pointerMove(text, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 2,
@@ -3770,6 +3871,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
 
     expect(selectElementText(text)).toBe("前後線吹き出し");
     fireEvent.pointerDown(text, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -3778,6 +3880,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     });
     expect(window.getSelection()?.toString()).toBe("");
     fireEvent.pointerMove(text, {
+      buttons: 1,
       clientX: 83,
       clientY: 80,
       button: 0,
@@ -3817,6 +3920,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(selectStart.defaultPrevented).toBe(true);
 
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 2,
@@ -3825,6 +3929,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     });
     expect(window.getSelection()?.toString()).toBe("");
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 80,
       button: 2,
@@ -3850,6 +3955,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
 
     expect(selectElementText(text)).toBe("前後線吹き出し");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -3858,6 +3964,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     });
     expect(window.getSelection()?.toString()).toBe("");
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 80,
       button: 0,
@@ -3898,6 +4005,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(selectElementText(text)).toBe("前後線吹き出し");
 
     fireEvent.pointerDown(tail, {
+      buttons: 1,
       clientX: 40,
       clientY: 40,
       button: 2,
@@ -3906,6 +4014,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     });
     expect(window.getSelection()?.toString()).toBe("");
     fireEvent.pointerMove(tail, {
+      buttons: 1,
       clientX: 40,
       clientY: 40,
       button: 2,
@@ -3930,6 +4039,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
 
     expect(selectElementText(text)).toBe("前後線吹き出し");
     fireEvent.pointerDown(tail, {
+      buttons: 1,
       clientX: 40,
       clientY: 40,
       button: 0,
@@ -3962,6 +4072,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(selectStart.defaultPrevented).toBe(true);
 
     fireEvent.pointerDown(text, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 2,
@@ -3970,6 +4081,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     });
     expect(window.getSelection()?.toString()).toBe("");
     fireEvent.pointerMove(text, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 2,
@@ -3993,6 +4105,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
 
     expect(selectElementText(text)).toBe("繋がり吹き出し");
     fireEvent.pointerDown(text, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -4001,6 +4114,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     });
     expect(window.getSelection()?.toString()).toBe("");
     fireEvent.pointerMove(text, {
+      buttons: 1,
       clientX: 83,
       clientY: 80,
       button: 0,
@@ -4040,6 +4154,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(selectStart.defaultPrevented).toBe(true);
 
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 2,
@@ -4048,6 +4163,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     });
     expect(window.getSelection()?.toString()).toBe("");
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 80,
       button: 2,
@@ -4073,6 +4189,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
 
     expect(selectElementText(text)).toBe("繋がり吹き出し");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -4081,6 +4198,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     });
     expect(window.getSelection()?.toString()).toBe("");
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 80,
       button: 0,
@@ -4121,6 +4239,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(selectElementText(text)).toBe("繋がり吹き出し");
 
     fireEvent.pointerDown(tail, {
+      buttons: 1,
       clientX: 40,
       clientY: 40,
       button: 2,
@@ -4129,6 +4248,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     });
     expect(window.getSelection()?.toString()).toBe("");
     fireEvent.pointerMove(tail, {
+      buttons: 1,
       clientX: 40,
       clientY: 40,
       button: 2,
@@ -4153,6 +4273,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
 
     expect(selectElementText(text)).toBe("繋がり吹き出し");
     fireEvent.pointerDown(tail, {
+      buttons: 1,
       clientX: 40,
       clientY: 40,
       button: 0,
@@ -4378,6 +4499,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     ).toHaveLength(0);
 
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -4385,6 +4507,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     fireEvent.pointerMove(body, {
+      buttons: 1,
       clientX: 90,
       clientY: 80,
       button: 0,
@@ -4434,6 +4557,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -4457,6 +4581,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       return el;
     });
     fireEvent.pointerDown(handle, {
+      buttons: 1,
       clientX: 40,
       clientY: 40,
       button: 0,
@@ -4464,6 +4589,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     fireEvent.pointerMove(handle, {
+      buttons: 1,
       clientX: 50,
       clientY: 40,
       button: 0,
@@ -4509,6 +4635,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -4531,6 +4658,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     );
     if (!(edge instanceof HTMLElement)) throw new Error("edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -4538,6 +4666,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 80,
       button: 0,
@@ -4593,6 +4722,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     ).toHaveLength(0);
 
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -4600,6 +4730,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     fireEvent.pointerMove(body, {
+      buttons: 1,
       clientX: 90,
       clientY: 80,
       button: 0,
@@ -4736,6 +4867,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       if (!(toolbar instanceof HTMLElement)) throw new Error("toolbar missing");
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(toolbar, {
+      buttons: 1,
         clientX: 8,
         clientY: 8,
         button,
@@ -4797,6 +4929,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       if (!(edge instanceof HTMLElement)) throw new Error("edge missing");
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(edge, {
+      buttons: 1,
         clientX: 80,
         clientY: 80,
         button,
@@ -4805,6 +4938,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
         bubbles: true,
       });
       fireEvent.pointerMove(edge, {
+      buttons: 1,
         clientX: 110,
         clientY: 110,
         button,
@@ -4934,6 +5068,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       if (!(topEdge instanceof HTMLElement)) throw new Error("top edge missing");
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(topEdge, {
+      buttons: 1,
         clientX: 80,
         clientY: 80,
         button,
@@ -4995,6 +5130,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(corner, {
+      buttons: 1,
         clientX: 80,
         clientY: 80,
         button,
@@ -5056,6 +5192,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       if (!(bottomEdge instanceof HTMLElement)) throw new Error("bottom edge missing");
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(bottomEdge, {
+      buttons: 1,
         clientX: 80,
         clientY: 80,
         button,
@@ -5117,6 +5254,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       if (!(shellTarget instanceof HTMLElement)) throw new Error("shell missing");
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(shellTarget, {
+      buttons: 1,
         clientX: 80,
         clientY: 80,
         button,
@@ -5177,6 +5315,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       const otherWidthBefore = otherBubble.style.width;
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(otherText, {
+      buttons: 1,
         clientX: 80,
         clientY: 80,
         button,
@@ -5332,6 +5471,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       if (!(toolbar instanceof HTMLElement)) throw new Error("toolbar missing");
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(toolbar, {
+      buttons: 1,
         clientX: 8,
         clientY: 8,
         button,
@@ -5393,6 +5533,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       if (!(edge instanceof HTMLElement)) throw new Error("edge missing");
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(edge, {
+      buttons: 1,
         clientX: 80,
         clientY: 80,
         button,
@@ -5401,6 +5542,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
         bubbles: true,
       });
       fireEvent.pointerMove(edge, {
+      buttons: 1,
         clientX: 110,
         clientY: 110,
         button,
@@ -5530,6 +5672,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       if (!(topEdge instanceof HTMLElement)) throw new Error("top edge missing");
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(topEdge, {
+      buttons: 1,
         clientX: 80,
         clientY: 80,
         button,
@@ -5591,6 +5734,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(corner, {
+      buttons: 1,
         clientX: 80,
         clientY: 80,
         button,
@@ -5652,6 +5796,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       if (!(bottomEdge instanceof HTMLElement)) throw new Error("bottom edge missing");
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(bottomEdge, {
+      buttons: 1,
         clientX: 80,
         clientY: 80,
         button,
@@ -5713,6 +5858,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       if (!(shellTarget instanceof HTMLElement)) throw new Error("shell missing");
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(shellTarget, {
+      buttons: 1,
         clientX: 80,
         clientY: 80,
         button,
@@ -5773,6 +5919,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       const otherWidthBefore = otherBubble.style.width;
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(otherText, {
+      buttons: 1,
         clientX: 80,
         clientY: 80,
         button,
@@ -5851,6 +5998,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -5858,6 +6006,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     fireEvent.pointerMove(body, {
+      buttons: 1,
       clientX: 90,
       clientY: 80,
       button: 0,
@@ -5887,6 +6036,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       expect(rowAfterTimelineMove.classList.contains("hovered")).toBe(false);
     });
     fireEvent.pointerDown(row, {
+      buttons: 1,
       clientX: 20,
       clientY: 40,
       button: 0,
