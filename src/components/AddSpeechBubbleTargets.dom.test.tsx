@@ -778,7 +778,6 @@ function liveAnchorsFromDocument(): Map<ScheduleId, TimelineLiveAnchor> {
   const map = new Map<ScheduleId, TimelineLiveAnchor>();
   for (const anchor of readTaskAnchors()) {
     map.set(anchor.id, {
-      id: anchor.id,
       x: anchor.x,
       y: anchor.y,
       right: anchor.right,
@@ -901,7 +900,10 @@ function clientPointOnLinkAwayFromBars(
 ): { clientX: number; clientY: number; ratio: number } {
   const handlePad = TASK_HANDLE_WIDTH / 2;
   const vertical = verticalSegmentMidpoint(link.points);
-  if (vertical != null && linkContextMenuPointerAllowed(doc, link, vertical)) {
+  if (
+    vertical != null &&
+    linkContextMenuPointerAllowed(doc, { ...link, points: [...link.points] }, vertical)
+  ) {
     konvaTestState.stagePointer = { x: vertical.x, y: vertical.y };
     return {
       clientX: TIMELINE_BODY_RECT.left + vertical.x,
@@ -912,11 +914,15 @@ function clientPointOnLinkAwayFromBars(
   for (const ratio of [0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1, 0, 1]) {
     const bodyPoint = pointOnPolylineAtRatio(link.points, ratio);
     if (bodyPoint == null) continue;
-    if (!linkContextMenuPointerAllowed(doc, link, bodyPoint)) continue;
+    if (
+      !linkContextMenuPointerAllowed(doc, { ...link, points: [...link.points] }, bodyPoint)
+    ) {
+      continue;
+    }
     const blocked = readTaskAnchors().some((anchor) =>
       taskBarContainsPoint(
         bodyPoint,
-        { id: anchor.id, x: anchor.x, y: anchor.y, right: anchor.right },
+        { x: anchor.x, y: anchor.y, right: anchor.right },
         TIMELINE_BAR_HEIGHT,
         handlePad,
       ),

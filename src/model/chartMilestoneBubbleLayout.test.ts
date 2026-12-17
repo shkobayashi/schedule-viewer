@@ -149,7 +149,11 @@ describe("chartMilestoneBubbleLayout", () => {
     expect(offer!.attach.ratio).toBe(0.5);
     expect(offer!.target).toEqual({ kind: "milestone", id: MS_ID });
     expect(
-      milestoneSpeechBubbleAddOffer(env, "00000000-0000-4000-8000-000000009999"),
+      milestoneSpeechBubbleAddOffer(
+        env,
+        "00000000-0000-4000-8000-000000009999",
+        { x: 0, y: 0 },
+      ),
     ).toBeNull();
   });
 });
