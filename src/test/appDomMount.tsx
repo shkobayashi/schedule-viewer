@@ -241,17 +241,21 @@ export function dispatchPrimaryPointerDrag(
   const startY = options.startClientY ?? 120;
   const thresholdX = startX + options.thresholdPx + 1;
   const moveUpTarget = options.moveUpOnWindow ? window : target;
-  const pointerAt = (clientX: number, clientY: number) => ({
+  const pointerAt = (clientX: number, clientY: number, buttons?: number) => ({
     bubbles: true,
     button: 0,
+    buttons: buttons ?? 0,
     pointerId,
     clientX,
     clientY,
   });
   act(() => {
-    fireEvent.pointerDown(target, pointerAt(startX, startY));
-    fireEvent.pointerMove(moveUpTarget, pointerAt(thresholdX, startY));
-    fireEvent.pointerMove(moveUpTarget, pointerAt(options.endClientX, options.endClientY));
+    fireEvent.pointerDown(target, pointerAt(startX, startY, 1));
+    fireEvent.pointerMove(moveUpTarget, pointerAt(thresholdX, startY, 1));
+    fireEvent.pointerMove(
+      moveUpTarget,
+      pointerAt(options.endClientX, options.endClientY, 1),
+    );
     fireEvent.pointerUp(moveUpTarget, pointerAt(options.endClientX, options.endClientY));
   });
 }

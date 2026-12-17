@@ -588,6 +588,7 @@ describe("ChartMilestoneBubbles chrome", () => {
     ) as HTMLElement;
     const handleRect = handle.getBoundingClientRect();
     fireEvent.pointerDown(handle, {
+      buttons: 1,
       button: 0,
       pointerId: 12,
       clientX: handleRect.left + handleRect.width / 2,
@@ -674,6 +675,7 @@ describe("ChartMilestoneBubbles chrome", () => {
     const clientX = PLUS_LEFT + 9;
     const clientY = PLUS_TOP + 9;
     fireEvent.pointerDown(plus, {
+      buttons: 1,
       button: 0,
       pointerId: 1,
       clientX,
@@ -896,7 +898,8 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
   async function selectChartMilestoneBubbleBody(bubble: HTMLElement) {
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
-    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 1 });
+    fireEvent.pointerDown(body, {
+      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 1 });
     fireEvent.pointerUp(body, {
       ...CHART_BODY_XY,
       button: 0,
@@ -925,7 +928,8 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
     expect(bubble.style.left).toBe("149.5px");
     expect(bubble.style.top).toBe("-17px");
-    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 1 });
+    fireEvent.pointerDown(body, {
+      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 1 });
     await expectChartMilestoneSelectedBubbleIds([]);
     fireEvent.pointerUp(body, {
       ...CHART_BODY_XY,
@@ -941,7 +945,8 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     const bubble = await mountChartMilestoneBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
-    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 2 });
+    fireEvent.pointerDown(body, {
+      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 2 });
     await expectChartMilestoneSelectedBubbleIds([]);
     expect(bubble.classList.contains("selected")).toBe(false);
   });
@@ -950,9 +955,11 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     const bubble = await mountChartMilestoneBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
-    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 1 });
+    fireEvent.pointerDown(body, {
+      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 1 });
     await expectChartMilestoneSelectedBubbleIds([]);
     fireEvent.pointerMove(body, {
+      buttons: 1,
       clientX: 83,
       clientY: 80,
       button: 0,
@@ -987,6 +994,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     await expectChartMilestoneSelectedBubbleIds([]);
 
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -996,6 +1004,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     await expectChartMilestoneSelectedBubbleIds([]);
 
     fireEvent.pointerMove(body, {
+      buttons: 1,
       clientX: 83,
       clientY: 80,
       button: 0,
@@ -1047,6 +1056,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
 
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -1056,6 +1066,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     await expectChartMilestoneSelectedBubbleIds([]);
 
     fireEvent.pointerMove(body, {
+      buttons: 1,
       clientX: 82,
       clientY: 80,
       button: 0,
@@ -1095,6 +1106,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
 
     fireEvent.pointerDown(text, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -1104,6 +1116,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     await expectChartMilestoneSelectedBubbleIds([]);
 
     fireEvent.pointerMove(text, {
+      buttons: 1,
       clientX: 90,
       clientY: 80,
       button: 0,
@@ -1150,6 +1163,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
 
     fireEvent.pointerDown(bubble, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -1159,6 +1173,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     await expectChartMilestoneSelectedBubbleIds([]);
 
     fireEvent.pointerMove(bubble, {
+      buttons: 1,
       clientX: 90,
       clientY: 80,
       button: 0,
@@ -1197,6 +1212,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     expect(bubble.style.top).toBe("-17px");
 
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 2,
@@ -1206,6 +1222,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     await expectChartMilestoneSelectedBubbleIds([]);
 
     fireEvent.pointerMove(body, {
+      buttons: 1,
       clientX: 90,
       clientY: 80,
       button: 2,
@@ -1252,6 +1269,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     expect(before.bubbles?.[0]?.dy).toBe(-30);
 
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -1261,6 +1279,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     await expectChartMilestoneSelectedBubbleIds([]);
 
     fireEvent.pointerMove(body, {
+      buttons: 1,
       clientX: 90,
       clientY: 80,
       button: 0,
@@ -1305,8 +1324,10 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     const bubble = await mountChartMilestoneBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
-    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 2, pointerId: 2 });
+    fireEvent.pointerDown(body, {
+      buttons: 1, ...CHART_BODY_XY, button: 2, pointerId: 2 });
     fireEvent.pointerMove(body, {
+      buttons: 1,
       clientX: 90,
       clientY: 80,
       button: 2,
@@ -1346,8 +1367,10 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     expect(hit.getAttribute("y2")).toBe(drawn.getAttribute("y2"));
     expect(hit.getAttribute("stroke-width")).toBe("1.5");
     const grabbed = hit;
-    fireEvent.pointerDown(hit, { ...CHART_BODY_XY, button: 0, pointerId: 1 });
+    fireEvent.pointerDown(hit, {
+      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 1 });
     fireEvent.pointerMove(hit, {
+      buttons: 1,
       clientX: 83,
       clientY: 80,
       button: 0,
@@ -1372,6 +1395,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
       throw new Error("tail hit missing");
     }
     fireEvent.pointerDown(hit, {
+      buttons: 1,
       clientX: 40,
       clientY: 40,
       button: 0,
@@ -1449,6 +1473,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     );
     if (!(edge instanceof HTMLElement)) throw new Error("right edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -1456,6 +1481,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 80,
       button: 0,
@@ -1489,6 +1515,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     );
     if (!(edge instanceof HTMLElement)) throw new Error("left edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -1496,6 +1523,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 90,
       clientY: 80,
       button: 0,
@@ -1527,6 +1555,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     );
     if (!(edge instanceof HTMLElement)) throw new Error("top edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -1534,6 +1563,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 90,
       button: 0,
@@ -1565,6 +1595,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     );
     if (!(edge instanceof HTMLElement)) throw new Error("bottom edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -1572,6 +1603,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 90,
       button: 0,
@@ -1603,6 +1635,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     );
     if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
     fireEvent.pointerDown(corner, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -1610,6 +1643,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
       bubbles: true,
     });
     fireEvent.pointerMove(corner, {
+      buttons: 1,
       clientX: 110,
       clientY: 100,
       button: 0,
@@ -1641,6 +1675,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     );
     if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
     fireEvent.pointerDown(corner, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -1648,6 +1683,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
       bubbles: true,
     });
     fireEvent.pointerMove(corner, {
+      buttons: 1,
       clientX: 110,
       clientY: 100,
       button: 0,
@@ -1679,6 +1715,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     );
     if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
     fireEvent.pointerDown(corner, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -1686,6 +1723,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
       bubbles: true,
     });
     fireEvent.pointerMove(corner, {
+      buttons: 1,
       clientX: 90,
       clientY: 100,
       button: 0,
@@ -1717,6 +1755,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     );
     if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
     fireEvent.pointerDown(corner, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -1724,6 +1763,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
       bubbles: true,
     });
     fireEvent.pointerMove(corner, {
+      buttons: 1,
       clientX: 90,
       clientY: 100,
       button: 0,
@@ -1755,6 +1795,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     );
     if (!(edge instanceof HTMLElement)) throw new Error("right edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 2,
@@ -1762,6 +1803,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 80,
       button: 2,
@@ -1795,6 +1837,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     );
     if (!(edge instanceof HTMLElement)) throw new Error("left edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -1802,6 +1845,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 180,
       clientY: 80,
       button: 0,
@@ -1832,6 +1876,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     );
     if (!(edge instanceof HTMLElement)) throw new Error("right edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -1840,6 +1885,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     });
     await expectChartMilestoneSelectedBubbleIds([]);
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 103,
       clientY: 80,
       button: 0,
@@ -1879,6 +1925,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     );
     if (!(edge instanceof HTMLElement)) throw new Error("right edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -1886,6 +1933,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 80,
       button: 0,
@@ -1943,6 +1991,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     expect(selectStart.defaultPrevented).toBe(true);
 
     fireEvent.pointerDown(text, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 2,
@@ -1951,6 +2000,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     });
     expect(window.getSelection()?.toString()).toBe("");
     fireEvent.pointerMove(text, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 2,
@@ -1974,6 +2024,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
 
     expect(selectElementText(text)).toBe("マイルストン吹き出し");
     fireEvent.pointerDown(text, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -1982,6 +2033,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     });
     expect(window.getSelection()?.toString()).toBe("");
     fireEvent.pointerMove(text, {
+      buttons: 1,
       clientX: 83,
       clientY: 80,
       button: 0,
@@ -2021,6 +2073,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     expect(selectStart.defaultPrevented).toBe(true);
 
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 2,
@@ -2029,6 +2082,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     });
     expect(window.getSelection()?.toString()).toBe("");
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 80,
       button: 2,
@@ -2054,6 +2108,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
 
     expect(selectElementText(text)).toBe("マイルストン吹き出し");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -2062,6 +2117,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     });
     expect(window.getSelection()?.toString()).toBe("");
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 80,
       button: 0,
@@ -2102,6 +2158,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     expect(selectElementText(text)).toBe("マイルストン吹き出し");
 
     fireEvent.pointerDown(tail, {
+      buttons: 1,
       clientX: 40,
       clientY: 40,
       button: 2,
@@ -2110,6 +2167,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     });
     expect(window.getSelection()?.toString()).toBe("");
     fireEvent.pointerMove(tail, {
+      buttons: 1,
       clientX: 40,
       clientY: 40,
       button: 2,
@@ -2134,6 +2192,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
 
     expect(selectElementText(text)).toBe("マイルストン吹き出し");
     fireEvent.pointerDown(tail, {
+      buttons: 1,
       clientX: 40,
       clientY: 40,
       button: 0,
@@ -2271,6 +2330,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     ).toHaveLength(0);
 
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -2278,6 +2338,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
       bubbles: true,
     });
     fireEvent.pointerMove(body, {
+      buttons: 1,
       clientX: 90,
       clientY: 80,
       button: 0,
@@ -2327,6 +2388,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -2350,6 +2412,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
       return el;
     });
     fireEvent.pointerDown(handle, {
+      buttons: 1,
       clientX: 40,
       clientY: 40,
       button: 0,
@@ -2357,6 +2420,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
       bubbles: true,
     });
     fireEvent.pointerMove(handle, {
+      buttons: 1,
       clientX: 50,
       clientY: 40,
       button: 0,
@@ -2402,6 +2466,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -2424,6 +2489,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     );
     if (!(edge instanceof HTMLElement)) throw new Error("edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -2431,6 +2497,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 80,
       button: 0,
@@ -2490,6 +2557,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -2497,6 +2565,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
       bubbles: true,
     });
     fireEvent.pointerMove(body, {
+      buttons: 1,
       clientX: 90,
       clientY: 80,
       button: 0,
@@ -2526,6 +2595,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
       expect(rowAfterTimelineMove.classList.contains("hovered")).toBe(false);
     });
     fireEvent.pointerDown(row, {
+      buttons: 1,
       clientX: 20,
       clientY: 40,
       button: 0,

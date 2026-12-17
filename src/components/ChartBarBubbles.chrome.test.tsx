@@ -587,12 +587,14 @@ describe("ChartBarBubbles chrome", () => {
     const startX = rect.left + rect.width / 2;
     const startY = rect.top + rect.height / 2;
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: startX,
       clientY: startY,
       button: 0,
       pointerId,
     });
     fireEvent.pointerMove(window, {
+      buttons: 1,
       clientX: startX + deltaX,
       clientY: startY + deltaY,
       button: 0,
@@ -807,7 +809,8 @@ describe("ChartBarBubbles chrome", () => {
       `[data-bubble-id="${BUBBLE}"] .sidebar-bubble-body`,
     ) as HTMLElement;
     expect(body).not.toBeNull();
-    fireEvent.pointerDown(body, { button: 0, pointerId: 1 });
+    fireEvent.pointerDown(body, {
+      buttons: 1, button: 0, pointerId: 1 });
     expect(onSelectedBubbleIdChange).toHaveBeenCalledTimes(0);
   });
 
@@ -855,6 +858,7 @@ describe("ChartBarBubbles chrome", () => {
       return el;
     });
     fireEvent.pointerDown(hit, {
+      buttons: 1,
       button: 0,
       pointerId: 31,
       clientX: 4,
@@ -923,6 +927,7 @@ describe("ChartBarBubbles chrome", () => {
     const clientX = PLUS_LEFT + 9;
     const clientY = PLUS_TOP + 9;
     fireEvent.pointerDown(plus, {
+      buttons: 1,
       button: 0,
       pointerId: 1,
       clientX,
@@ -1052,6 +1057,7 @@ describe("ChartBarBubbles chrome", () => {
     });
     const rect = handle.getBoundingClientRect();
     fireEvent.pointerDown(handle, {
+      buttons: 1,
       button: 0,
       pointerId: 3,
       clientX: rect.left + rect.width / 2,
@@ -1120,6 +1126,7 @@ describe("ChartBarBubbles chrome", () => {
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
     fireEvent.pointerDown(handle, {
+      buttons: 1,
       button: 0,
       pointerId: 42,
       clientX: cx,
@@ -1162,6 +1169,7 @@ describe("ChartBarBubbles chrome", () => {
     });
     const rect = handle.getBoundingClientRect();
     fireEvent.pointerDown(handle, {
+      buttons: 1,
       button: 0,
       pointerId: pointerId + 1,
       clientX: rect.left + rect.width / 2,
@@ -1396,7 +1404,8 @@ describe("ChartBarBubbles chrome", () => {
     const bubble = await mountChartBarBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
-    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 1 });
+    fireEvent.pointerDown(body, {
+      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 1 });
     await expectChartBarSelectedBubbleIds([]);
     fireEvent.pointerUp(body, {
       ...CHART_BODY_XY,
@@ -1412,7 +1421,8 @@ describe("ChartBarBubbles chrome", () => {
     const bubble = await mountChartBarBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
-    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 2 });
+    fireEvent.pointerDown(body, {
+      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 2 });
     await expectChartBarSelectedBubbleIds([]);
     expect(bubble.classList.contains("selected")).toBe(false);
   });
@@ -1421,9 +1431,11 @@ describe("ChartBarBubbles chrome", () => {
     const bubble = await mountChartBarBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
-    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 1 });
+    fireEvent.pointerDown(body, {
+      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 1 });
     await expectChartBarSelectedBubbleIds([]);
     fireEvent.pointerMove(body, {
+      buttons: 1,
       clientX: 83,
       clientY: 80,
       button: 0,
@@ -1446,8 +1458,10 @@ describe("ChartBarBubbles chrome", () => {
     const bubble = await mountChartBarBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
-    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 2, pointerId: 2 });
+    fireEvent.pointerDown(body, {
+      buttons: 1, ...CHART_BODY_XY, button: 2, pointerId: 2 });
     fireEvent.pointerMove(body, {
+      buttons: 1,
       clientX: 90,
       clientY: 80,
       button: 2,
@@ -1489,8 +1503,10 @@ describe("ChartBarBubbles chrome", () => {
     expect(drawn.classList.contains("sidebar-bubble-tail")).toBe(true);
     expect(hit.classList.contains("sidebar-bubble-tail-hit")).toBe(true);
     const grabbed = hit;
-    fireEvent.pointerDown(hit, { ...CHART_BODY_XY, button: 0, pointerId: 1 });
+    fireEvent.pointerDown(hit, {
+      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 1 });
     fireEvent.pointerMove(hit, {
+      buttons: 1,
       clientX: 83,
       clientY: 80,
       button: 0,
@@ -1515,6 +1531,7 @@ describe("ChartBarBubbles chrome", () => {
       throw new Error("tail hit missing");
     }
     fireEvent.pointerDown(hit, {
+      buttons: 1,
       clientX: 40,
       clientY: 40,
       button: 0,
@@ -1547,7 +1564,8 @@ describe("ChartBarBubbles chrome", () => {
     );
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
-    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 1 });
+    fireEvent.pointerDown(body, {
+      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 1 });
     fireEvent.pointerUp(body, {
       ...CHART_BODY_XY,
       button: 0,
@@ -1582,6 +1600,7 @@ describe("ChartBarBubbles chrome", () => {
     expect(barInDoc?.target.kind).toBe("bar");
 
     fireEvent.pointerDown(barBubbleEl, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -1590,6 +1609,7 @@ describe("ChartBarBubbles chrome", () => {
     });
     await expectChartBarSelectedBubbleIds([]);
     fireEvent.pointerMove(barBubbleEl, {
+      buttons: 1,
       clientX: 90,
       clientY: 80,
       button: 0,
@@ -1617,6 +1637,7 @@ describe("ChartBarBubbles chrome", () => {
     const barBody = barBubbleEl.querySelector(".sidebar-bubble-body");
     if (!(barBody instanceof HTMLElement)) throw new Error("bar body missing");
     fireEvent.pointerDown(barBody, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -1624,6 +1645,7 @@ describe("ChartBarBubbles chrome", () => {
       bubbles: true,
     });
     fireEvent.pointerMove(barBody, {
+      buttons: 1,
       clientX: 90,
       clientY: 80,
       button: 0,
@@ -1672,6 +1694,7 @@ describe("ChartBarBubbles chrome", () => {
     expect(sidebarInDoc?.text).toBe("吹き出し");
 
     fireEvent.pointerDown(sidebarBubbleEl, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -1679,6 +1702,7 @@ describe("ChartBarBubbles chrome", () => {
       bubbles: true,
     });
     fireEvent.pointerMove(sidebarBubbleEl, {
+      buttons: 1,
       clientX: 90,
       clientY: 80,
       button: 0,
@@ -1701,6 +1725,7 @@ describe("ChartBarBubbles chrome", () => {
     const sidebarBody = sidebarBubbleEl.querySelector(".sidebar-bubble-body");
     if (!(sidebarBody instanceof HTMLElement)) throw new Error("sidebar body missing");
     fireEvent.pointerDown(sidebarBody, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -1708,6 +1733,7 @@ describe("ChartBarBubbles chrome", () => {
       bubbles: true,
     });
     fireEvent.pointerMove(sidebarBody, {
+      buttons: 1,
       clientX: 90,
       clientY: 80,
       button: 0,
@@ -1743,7 +1769,8 @@ describe("ChartBarBubbles chrome", () => {
   async function selectChartBarBubbleBody(bubble: HTMLElement) {
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
-    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 1 });
+    fireEvent.pointerDown(body, {
+      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 1 });
     fireEvent.pointerUp(body, {
       ...CHART_BODY_XY,
       button: 0,
@@ -1807,6 +1834,7 @@ describe("ChartBarBubbles chrome", () => {
     );
     if (!(edge instanceof HTMLElement)) throw new Error("right edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -1814,6 +1842,7 @@ describe("ChartBarBubbles chrome", () => {
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 80,
       button: 0,
@@ -1847,6 +1876,7 @@ describe("ChartBarBubbles chrome", () => {
     );
     if (!(edge instanceof HTMLElement)) throw new Error("left edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -1854,6 +1884,7 @@ describe("ChartBarBubbles chrome", () => {
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 90,
       clientY: 80,
       button: 0,
@@ -1885,6 +1916,7 @@ describe("ChartBarBubbles chrome", () => {
     );
     if (!(edge instanceof HTMLElement)) throw new Error("top edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -1892,6 +1924,7 @@ describe("ChartBarBubbles chrome", () => {
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 90,
       button: 0,
@@ -1923,6 +1956,7 @@ describe("ChartBarBubbles chrome", () => {
     );
     if (!(edge instanceof HTMLElement)) throw new Error("bottom edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -1930,6 +1964,7 @@ describe("ChartBarBubbles chrome", () => {
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 90,
       button: 0,
@@ -1961,6 +1996,7 @@ describe("ChartBarBubbles chrome", () => {
     );
     if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
     fireEvent.pointerDown(corner, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -1968,6 +2004,7 @@ describe("ChartBarBubbles chrome", () => {
       bubbles: true,
     });
     fireEvent.pointerMove(corner, {
+      buttons: 1,
       clientX: 110,
       clientY: 100,
       button: 0,
@@ -1999,6 +2036,7 @@ describe("ChartBarBubbles chrome", () => {
     );
     if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
     fireEvent.pointerDown(corner, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -2006,6 +2044,7 @@ describe("ChartBarBubbles chrome", () => {
       bubbles: true,
     });
     fireEvent.pointerMove(corner, {
+      buttons: 1,
       clientX: 110,
       clientY: 100,
       button: 0,
@@ -2037,6 +2076,7 @@ describe("ChartBarBubbles chrome", () => {
     );
     if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
     fireEvent.pointerDown(corner, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -2044,6 +2084,7 @@ describe("ChartBarBubbles chrome", () => {
       bubbles: true,
     });
     fireEvent.pointerMove(corner, {
+      buttons: 1,
       clientX: 90,
       clientY: 100,
       button: 0,
@@ -2075,6 +2116,7 @@ describe("ChartBarBubbles chrome", () => {
     );
     if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
     fireEvent.pointerDown(corner, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -2082,6 +2124,7 @@ describe("ChartBarBubbles chrome", () => {
       bubbles: true,
     });
     fireEvent.pointerMove(corner, {
+      buttons: 1,
       clientX: 90,
       clientY: 100,
       button: 0,
@@ -2113,6 +2156,7 @@ describe("ChartBarBubbles chrome", () => {
     );
     if (!(edge instanceof HTMLElement)) throw new Error("right edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 2,
@@ -2120,6 +2164,7 @@ describe("ChartBarBubbles chrome", () => {
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 80,
       button: 2,
@@ -2153,6 +2198,7 @@ describe("ChartBarBubbles chrome", () => {
     );
     if (!(edge instanceof HTMLElement)) throw new Error("left edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -2160,6 +2206,7 @@ describe("ChartBarBubbles chrome", () => {
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 180,
       clientY: 80,
       button: 0,
@@ -2190,6 +2237,7 @@ describe("ChartBarBubbles chrome", () => {
     );
     if (!(edge instanceof HTMLElement)) throw new Error("right edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -2198,6 +2246,7 @@ describe("ChartBarBubbles chrome", () => {
     });
     await expectChartBarSelectedBubbleIds([]);
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 103,
       clientY: 80,
       button: 0,
@@ -2237,6 +2286,7 @@ describe("ChartBarBubbles chrome", () => {
     );
     if (!(edge instanceof HTMLElement)) throw new Error("right edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -2244,6 +2294,7 @@ describe("ChartBarBubbles chrome", () => {
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 80,
       button: 0,
@@ -2301,6 +2352,7 @@ describe("ChartBarBubbles chrome", () => {
     expect(selectStart.defaultPrevented).toBe(true);
 
     fireEvent.pointerDown(text, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 2,
@@ -2309,6 +2361,7 @@ describe("ChartBarBubbles chrome", () => {
     });
     expect(window.getSelection()?.toString()).toBe("");
     fireEvent.pointerMove(text, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 2,
@@ -2332,6 +2385,7 @@ describe("ChartBarBubbles chrome", () => {
 
     expect(selectElementText(text)).toBe("バー吹き出し");
     fireEvent.pointerDown(text, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -2340,6 +2394,7 @@ describe("ChartBarBubbles chrome", () => {
     });
     expect(window.getSelection()?.toString()).toBe("");
     fireEvent.pointerMove(text, {
+      buttons: 1,
       clientX: 83,
       clientY: 80,
       button: 0,
@@ -2379,6 +2434,7 @@ describe("ChartBarBubbles chrome", () => {
     expect(selectStart.defaultPrevented).toBe(true);
 
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 2,
@@ -2387,6 +2443,7 @@ describe("ChartBarBubbles chrome", () => {
     });
     expect(window.getSelection()?.toString()).toBe("");
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 80,
       button: 2,
@@ -2412,6 +2469,7 @@ describe("ChartBarBubbles chrome", () => {
 
     expect(selectElementText(text)).toBe("バー吹き出し");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -2420,6 +2478,7 @@ describe("ChartBarBubbles chrome", () => {
     });
     expect(window.getSelection()?.toString()).toBe("");
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 80,
       button: 0,
@@ -2460,6 +2519,7 @@ describe("ChartBarBubbles chrome", () => {
     expect(selectElementText(text)).toBe("バー吹き出し");
 
     fireEvent.pointerDown(tail, {
+      buttons: 1,
       clientX: 40,
       clientY: 40,
       button: 2,
@@ -2468,6 +2528,7 @@ describe("ChartBarBubbles chrome", () => {
     });
     expect(window.getSelection()?.toString()).toBe("");
     fireEvent.pointerMove(tail, {
+      buttons: 1,
       clientX: 40,
       clientY: 40,
       button: 2,
@@ -2492,6 +2553,7 @@ describe("ChartBarBubbles chrome", () => {
 
     expect(selectElementText(text)).toBe("バー吹き出し");
     fireEvent.pointerDown(tail, {
+      buttons: 1,
       clientX: 40,
       clientY: 40,
       button: 0,
@@ -2659,6 +2721,7 @@ describe("ChartBarBubbles chrome", () => {
     ).toHaveLength(0);
 
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -2666,6 +2729,7 @@ describe("ChartBarBubbles chrome", () => {
       bubbles: true,
     });
     fireEvent.pointerMove(body, {
+      buttons: 1,
       clientX: 90,
       clientY: 80,
       button: 0,
@@ -2715,6 +2779,7 @@ describe("ChartBarBubbles chrome", () => {
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -2738,6 +2803,7 @@ describe("ChartBarBubbles chrome", () => {
       return el;
     });
     fireEvent.pointerDown(handle, {
+      buttons: 1,
       clientX: 40,
       clientY: 40,
       button: 0,
@@ -2745,6 +2811,7 @@ describe("ChartBarBubbles chrome", () => {
       bubbles: true,
     });
     fireEvent.pointerMove(handle, {
+      buttons: 1,
       clientX: 50,
       clientY: 40,
       button: 0,
@@ -2790,6 +2857,7 @@ describe("ChartBarBubbles chrome", () => {
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
     fireEvent.pointerDown(body, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -2812,6 +2880,7 @@ describe("ChartBarBubbles chrome", () => {
     );
     if (!(edge instanceof HTMLElement)) throw new Error("edge missing");
     fireEvent.pointerDown(edge, {
+      buttons: 1,
       clientX: 100,
       clientY: 80,
       button: 0,
@@ -2819,6 +2888,7 @@ describe("ChartBarBubbles chrome", () => {
       bubbles: true,
     });
     fireEvent.pointerMove(edge, {
+      buttons: 1,
       clientX: 110,
       clientY: 80,
       button: 0,
@@ -2898,6 +2968,7 @@ describe("ChartBarBubbles chrome", () => {
     const parentBody = parent.querySelector(".sidebar-bubble-body");
     if (!(parentBody instanceof HTMLElement)) throw new Error("parent body missing");
     fireEvent.pointerDown(parentBody, {
+      buttons: 1,
       clientX: 80,
       clientY: 80,
       button: 0,
@@ -2905,6 +2976,7 @@ describe("ChartBarBubbles chrome", () => {
       bubbles: true,
     });
     fireEvent.pointerMove(window, {
+      buttons: 1,
       clientX: 90,
       clientY: 80,
       button: 0,
@@ -2920,6 +2992,7 @@ describe("ChartBarBubbles chrome", () => {
     if (!(childBody instanceof HTMLElement)) throw new Error("child body missing");
     fireEvent.pointerEnter(child);
     fireEvent.pointerDown(childBody, {
+      buttons: 1,
       clientX: 100,
       clientY: 70,
       button: 0,
@@ -2955,6 +3028,7 @@ describe("ChartBarBubbles chrome", () => {
       expect(rowAfterTimelineMove.classList.contains("hovered")).toBe(false);
     });
     fireEvent.pointerDown(row, {
+      buttons: 1,
       clientX: 20,
       clientY: 40,
       button: 0,
