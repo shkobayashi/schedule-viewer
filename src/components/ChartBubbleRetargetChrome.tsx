@@ -718,6 +718,14 @@ export function ChartBubbleRetargetChrome({
       : null;
 
   const beginRetargetFromPointer = (event: ReactPointerEvent<Element>) => {
+    if (event.button === 0 && renderSelectedLayout != null) {
+      noteSpeechBubblePointerGesture(
+        "press",
+        event,
+        renderSelectedLayout.bubble.id,
+        "tail",
+      );
+    }
     if (onRetargetPointerDown != null) {
       onRetargetPointerDown(event);
       return;
@@ -756,12 +764,6 @@ export function ChartBubbleRetargetChrome({
       !collapsedBubbleIds.has(bubbleId) &&
       singleBubbleActionAllowed(selectedBubbleIds, selectedTaskIds)
     ) {
-      noteSpeechBubblePointerGesture(
-        "press",
-        event,
-        layout.bubble.id,
-        "tail",
-      );
       beginRetargetFromPointer(event);
       return;
     }
