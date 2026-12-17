@@ -32,7 +32,10 @@ import {
   type TaskDetailPanelHandle,
 } from "./components/TaskDetailPanel";
 import { speechBubblePaletteTargetRow } from "./model/bubbles";
-import { sidebarBubbleLayoutEnvForVisibleRows } from "./model/bubbleLayout";
+import {
+  bubbleSpeechBubbleAddOffer,
+  sidebarBubbleLayoutEnvForVisibleRows,
+} from "./model/bubbleLayout";
 import {
   singleBubbleActionAllowed,
   soleSelectedBubbleId,
@@ -5134,6 +5137,51 @@ function App() {
     [schedule, scrollX],
   );
 
+  const createSpeechBubbleForBubbleContextMenu = useCallback(
+    (bubbleId: ScheduleId, clientX: number, clientY: number) => {
+      if (schedule.displayedCollapsedBubbleIdSet.has(bubbleId)) {
+        const offer = bubbleSpeechBubbleAddOffer({
+          bubbleId,
+          collapsed: true,
+          box: null,
+          pointer: null,
+        });
+        if (offer == null) return;
+        schedule.createSpeechBubbleFromOffer(offer);
+        return;
+      }
+      const element = document.querySelector(
+        `.sidebar-bubble[data-bubble-id="${bubbleId}"]`,
+      );
+      if (!(element instanceof HTMLElement)) return;
+      const elementRect = element.getBoundingClientRect();
+      const offsetParent = element.offsetParent;
+      const originRect =
+        offsetParent instanceof HTMLElement
+          ? offsetParent.getBoundingClientRect()
+          : elementRect;
+      const pointer = {
+        x: clientX - originRect.left,
+        y: clientY - originRect.top,
+      };
+      const box = {
+        left: elementRect.left - originRect.left,
+        top: elementRect.top - originRect.top,
+        width: elementRect.width,
+        height: elementRect.height,
+      };
+      const offer = bubbleSpeechBubbleAddOffer({
+        bubbleId,
+        collapsed: false,
+        box,
+        pointer,
+      });
+      if (offer == null) return;
+      schedule.createSpeechBubbleFromOffer(offer);
+    },
+    [schedule],
+  );
+
   const createSpeechBubbleForMilestoneContextMenu = useCallback(
     (milestoneId: ScheduleId, clientX: number, clientY: number) => {
       const host = mainRef.current?.querySelector(
@@ -5366,6 +5414,7 @@ function App() {
       createSpeechBubbleForTaskContextMenu,
       createSpeechBubbleForLinkContextMenu,
       createSpeechBubbleForMilestoneContextMenu,
+      createSpeechBubbleForBubbleContextMenu,
       deleteSpeechBubble: schedule.deleteSpeechBubble,
       toggleSpeechBubbleCollapsed: schedule.toggleSpeechBubbleCollapsed,
       commitSpeechBubbleStyle: schedule.commitSpeechBubbleStyle,
@@ -5397,6 +5446,7 @@ function App() {
       createSpeechBubbleForTaskContextMenu,
       createSpeechBubbleForLinkContextMenu,
       createSpeechBubbleForMilestoneContextMenu,
+      createSpeechBubbleForBubbleContextMenu,
       schedule.deleteSpeechBubble,
       schedule.toggleSpeechBubbleCollapsed,
       schedule.commitSpeechBubbleStyle,
@@ -5424,6 +5474,10 @@ function App() {
           : undefined,
       milestoneContextMenu:
         contextMenu.kind === "milestone"
+          ? { clientX: contextMenu.x, clientY: contextMenu.y }
+          : undefined,
+      speechBubbleContextMenu:
+        contextMenu.kind === "speechBubble"
           ? { clientX: contextMenu.x, clientY: contextMenu.y }
           : undefined,
       categories,

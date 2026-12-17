@@ -755,3 +755,35 @@ export function rowSpeechBubbleAddOffer(rowId: ScheduleId): SpeechBubbleAddOffer
     attach: SPEECH_BUBBLE_DEFAULT_ATTACH,
   };
 }
+
+export function bubbleSpeechBubbleAddOffer(input: {
+  bubbleId: ScheduleId;
+  collapsed: boolean;
+  box: BubbleBoxRect | null;
+  pointer: { x: number; y: number } | null;
+}): SpeechBubbleAddOffer | null {
+  if (input.collapsed) {
+    return {
+      target: { kind: "bubble", id: input.bubbleId },
+      attach: { side: "right", ratio: 0.5 },
+    };
+  }
+  if (input.box == null || input.pointer == null) return null;
+  let bestSide: BubbleAttach["side"] = "top";
+  let bestDist = Infinity;
+  for (const side of BUBBLE_RETARGET_MIDPOINT_SIDES) {
+    const point = bubbleAttachPointOnBox(input.box, { side, ratio: 0.5 });
+    const dist = Math.hypot(
+      input.pointer.x - point.x,
+      input.pointer.y - point.y,
+    );
+    if (dist < bestDist) {
+      bestDist = dist;
+      bestSide = side;
+    }
+  }
+  return {
+    target: { kind: "bubble", id: input.bubbleId },
+    attach: { side: bestSide, ratio: 0.5 },
+  };
+}

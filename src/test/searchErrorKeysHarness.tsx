@@ -517,6 +517,7 @@ export const SearchErrorKeysChrome = forwardRef<
     createSpeechBubbleForTaskContextMenu: noop,
     createSpeechBubbleForLinkContextMenu: noop,
     createSpeechBubbleForMilestoneContextMenu: noop,
+    createSpeechBubbleForBubbleContextMenu: noop,
     deleteSpeechBubble: noop,
     toggleSpeechBubbleCollapsed: noop,
     commitSpeechBubbleStyle: noop,

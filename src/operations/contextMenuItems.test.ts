@@ -77,6 +77,7 @@ function handlers(): ContextMenuItemHandlers {
     createSpeechBubbleForTaskContextMenu: vi.fn(),
     createSpeechBubbleForLinkContextMenu: vi.fn(),
     createSpeechBubbleForMilestoneContextMenu: vi.fn(),
+    createSpeechBubbleForBubbleContextMenu: vi.fn(),
     deleteSpeechBubble: vi.fn(),
     toggleSpeechBubbleCollapsed: vi.fn(),
     commitSpeechBubbleStyle: vi.fn(),

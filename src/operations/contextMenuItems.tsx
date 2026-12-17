@@ -104,6 +104,11 @@ export type ContextMenuItemHandlers = {
     clientX: number,
     clientY: number,
   ) => void;
+  createSpeechBubbleForBubbleContextMenu: (
+    bubbleId: ScheduleId,
+    clientX: number,
+    clientY: number,
+  ) => void;
   deleteSpeechBubble: (bubbleId: ScheduleId) => void;
   toggleSpeechBubbleCollapsed: (bubbleId: ScheduleId) => void;
   commitSpeechBubbleStyle: (
@@ -149,6 +154,10 @@ export type BuildContextMenuItemsParams = {
     clientX: number;
     clientY: number;
   };
+  speechBubbleContextMenu?: {
+    clientX: number;
+    clientY: number;
+  };
 };
 
 export function buildContextMenuItems(
@@ -175,6 +184,7 @@ export function buildContextMenuItems(
     taskContextMenu,
     linkContextMenu,
     milestoneContextMenu,
+    speechBubbleContextMenu,
   } = params;
 
   if (target.kind === "speechBubble") {
@@ -296,6 +306,19 @@ export function buildContextMenuItems(
         }),
         onSelect: () => handlers.toggleSpeechBubbleCollapsed(bubbleId),
       });
+    }
+    if (!speechBubbleTextEditing) {
+      items.push(
+        speechBubbleAddMenuItem(() => {
+          if (speechBubbleContextMenu != null) {
+            handlers.createSpeechBubbleForBubbleContextMenu(
+              bubbleId,
+              speechBubbleContextMenu.clientX,
+              speechBubbleContextMenu.clientY,
+            );
+          }
+        }),
+      );
     }
     items.push({
       type: "item",

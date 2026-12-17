@@ -147,6 +147,7 @@ function speechBubbleHandlers(
     createSpeechBubbleForTaskContextMenu: vi.fn(),
     createSpeechBubbleForLinkContextMenu: vi.fn(),
     createSpeechBubbleForMilestoneContextMenu: vi.fn(),
+    createSpeechBubbleForBubbleContextMenu: vi.fn(),
     deleteSpeechBubble: vi.fn(),
     toggleSpeechBubbleCollapsed: vi.fn(),
     commitSpeechBubbleStyle,
@@ -161,6 +162,7 @@ function bubbleMenuItems(
 ) {
   return buildContextMenuItems({
     target: { kind: "speechBubble", bubbleId: bubble.id },
+    speechBubbleContextMenu: { clientX: 120, clientY: 80 },
     categories: [],
     outline: null,
     levels: null,
@@ -522,5 +524,32 @@ describe("speechBubbleMenu", () => {
     expect(screen.queryByRole("menuitem", { name: "畳む" })).not.toBeInTheDocument();
     expect(screen.queryByRole("menuitem", { name: "広げる" })).not.toBeInTheDocument();
     expect(screen.getByRole("menuitem", { name: "削除" })).toBeInTheDocument();
+  });
+
+  it("speechBubbleMenu_offersAddWhenNotEditing", () => {
+    for (const speechBubbleCollapsed of [false, true]) {
+      const items = bubbleMenuItems(
+        baseBubble,
+        false,
+        speechBubbleHandlers(),
+        speechBubbleCollapsed,
+      );
+      const addItem = items.find(
+        (item) => item.type === "item" && item.id === OPERATION_ID.addSpeechBubble,
+      );
+      expect(addItem?.type).toBe("item");
+      if (addItem?.type === "item") {
+        expect(addItem.label).toBe("吹き出しを追加");
+      }
+    }
+  });
+
+  it("speechBubbleMenu_hidesAddItemWhileTextEditing", () => {
+    const items = bubbleMenuItems(baseBubble, true);
+    expect(
+      items.some(
+        (item) => item.type === "item" && item.id === OPERATION_ID.addSpeechBubble,
+      ),
+    ).toBe(false);
   });
 });
