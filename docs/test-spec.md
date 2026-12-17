@@ -235,6 +235,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `src/components/SpeechBubblePointerTraceSettings.test.tsx` | `pointer trace settings checkbox starts off` | — |
 | 同上 | `pointer trace settings and recording stay off in production builds` | — |
 | `src/components/SpeechBubblePointerTracePlaces.dom.test.tsx` | `pointer trace records press then drag-start for every bubble place` | — |
+| 同上 | `pointer trace records press then drag-start once from the retarget handle at every bubble place` | — |
+| 同上 | `pointer trace records press then drag-start once from the retarget hit at every bubble place` | — |
 
 ### node:test
 
