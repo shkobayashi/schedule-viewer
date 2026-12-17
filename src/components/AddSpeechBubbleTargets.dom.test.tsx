@@ -1,13 +1,6 @@
 // @vitest-environment jsdom
 import React, { useRef } from "react";
-import {
-  act,
-  cleanup,
-  fireEvent,
-  screen,
-  waitFor,
-  within,
-} from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MCP_TOOL_SET_VIEW } from "../model/mcpToolNames";
 import { linkSpeechBubbleAddOffer } from "../model/chartLinkBubbleLayout";
@@ -614,32 +607,6 @@ function taskById(doc: ScheduleDocument, id: ScheduleId): Task {
     }
   }
   throw new Error(`task missing: ${id}`);
-}
-
-function clientPointOnBubbleRightMid(bubble: HTMLElement): {
-  clientX: number;
-  clientY: number;
-} {
-  const originParent = bubble.offsetParent;
-  if (!(originParent instanceof HTMLElement)) {
-    throw new Error("bubble offset parent missing");
-  }
-  const bubbleRect = bubble.getBoundingClientRect();
-  const width = Number.parseFloat(bubble.style.width) || bubbleRect.width || 160;
-  const height = bubbleRect.height > 0 ? bubbleRect.height : 40;
-  const left =
-    Number.parseFloat(bubble.style.left) ||
-    bubbleRect.left - originParent.getBoundingClientRect().left;
-  const top =
-    Number.parseFloat(bubble.style.top) ||
-    bubbleRect.top - originParent.getBoundingClientRect().top;
-  const box = { left, top, width, height };
-  const attachPoint = bubbleAttachPointOnBox(box, { side: "right", ratio: 0.5 });
-  const originRect = originParent.getBoundingClientRect();
-  return {
-    clientX: originRect.left + attachPoint.x,
-    clientY: originRect.top + attachPoint.y,
-  };
 }
 
 function linkAttachAtClick(
