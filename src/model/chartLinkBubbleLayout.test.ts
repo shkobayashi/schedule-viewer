@@ -162,7 +162,6 @@ describe("chartLinkBubbleLayout", () => {
         broken: true,
         points: [0, 0, 100, 0],
       },
-      0,
       { x: 62.5, y: 0 },
     );
     expect(offer).not.toBeNull();
@@ -184,7 +183,6 @@ describe("chartLinkBubbleLayout", () => {
         broken: false,
         points: [0, 0, 100, 0],
       },
-      0,
       { x: 100, y: 0 },
     );
     expect(offer).not.toBeNull();

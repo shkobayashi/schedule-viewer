@@ -415,7 +415,7 @@ export function chartBarSnapAnchors(
     const taskId = row.task.id;
     const bar = chartBarBodyRectForTask(env, taskId);
     if (bar == null) continue;
-    const left = bar.x - env.scrollX;
+    const left = env.barXInViewportCoordinates ? bar.x : bar.x - env.scrollX;
     const right = left + bar.width;
     if (right <= 0 || left >= env.viewportWidth) continue;
     const box = {

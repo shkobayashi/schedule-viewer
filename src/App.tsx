@@ -5130,11 +5130,11 @@ function App() {
                   connectionPairKey(fromId, toId),
             );
       if (link == null) return;
-      const offer = linkSpeechBubbleAddOffer(link, scrollX, pointer);
+      const offer = linkSpeechBubbleAddOffer(link, pointer);
       if (offer == null) return;
       schedule.createSpeechBubbleFromOffer(offer);
     },
-    [schedule, scrollX],
+    [schedule],
   );
 
   const createSpeechBubbleForBubbleContextMenu = useCallback(
@@ -5200,7 +5200,7 @@ function App() {
         viewportWidth: Math.max(200, timelineWidth),
         scale: uiScale,
         pxPerDay,
-        dateToX,
+        dateToX: (d) => dateToX(d) + scrollX,
         diamondSize: milestoneDiamondSize,
         collapsedBubbleIds: schedule.collapsedBubbleIdSet,
         bubblesHidden: schedule.bubblesHidden,

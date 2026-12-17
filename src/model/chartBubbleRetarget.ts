@@ -429,7 +429,10 @@ export function buildChartBubbleRetargetContext(input: {
     ]),
   ];
   const bandStaticCandidates = chartMilestoneSnapAnchors(
-    msEnv,
+    {
+      ...msEnv,
+      dateToX: (d) => input.dateToX(d) + input.scrollX,
+    },
     input.milestones.map((item) => item.id),
   );
 

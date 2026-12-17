@@ -281,7 +281,7 @@ function linkSnapAnchorsForPolyline(
   for (const ratio of CHART_LINK_RETARGET_RATIOS) {
     const bodyPoint = pointOnPolylineAtRatio(link.points, ratio);
     if (bodyPoint == null) continue;
-    const x = bodyPoint.x - scrollX;
+    const x = bodyPoint.x;
     if (x >= 0 && x <= viewportWidth) anyVisible = true;
     const built = buildTarget(link.fromId, link.toId, ratio);
     linkAnchors.push({
@@ -367,7 +367,6 @@ export function connectionSnapAnchors(
 
 export function linkSpeechBubbleAddOffer(
   link: TimelineLinkPolyline,
-  scrollX: number,
   pointer: { x: number; y: number },
 ): SpeechBubbleAddOffer | null {
   const linkKind = link.kind ?? "predecessor";
@@ -387,7 +386,7 @@ export function linkSpeechBubbleAddOffer(
   for (const ratio of CHART_LINK_RETARGET_RATIOS) {
     const bodyPoint = pointOnPolylineAtRatio(link.points, ratio);
     if (bodyPoint == null) continue;
-    const x = bodyPoint.x - scrollX;
+    const x = bodyPoint.x;
     const y = bodyPoint.y;
     const dist = Math.hypot(pointer.x - x, pointer.y - y);
     if (dist < bestDist) {

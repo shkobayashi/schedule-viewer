@@ -619,7 +619,6 @@ function linkAttachAtClick(
   },
   clientX: number,
   clientY: number,
-  scrollX: number,
 ): BubbleAttach {
   const overlayRect = chartOverlayRect();
   const offer = linkSpeechBubbleAddOffer(
@@ -630,7 +629,6 @@ function linkAttachAtClick(
       broken: link.broken,
       points: [...link.points],
     },
-    scrollX,
     {
       x: clientX - overlayRect.left,
       y: clientY - overlayRect.top,
@@ -638,6 +636,187 @@ function linkAttachAtClick(
   );
   if (offer == null) throw new Error("link offer missing");
   return offer.attach;
+}
+
+const SCROLLED_ATTACH_SCROLL_X = 80;
+
+const LINK_ATTACH_DISTANCE_RATIOS = [0, 0.25, 0.5, 0.75, 1] as const;
+
+function fixedLinkOfferAttach(
+  link: TimelineLinkPolyline,
+  pointer: { x: number; y: number },
+): BubbleAttach {
+  let bestRatio: number = LINK_ATTACH_DISTANCE_RATIOS[0];
+  let bestDist = Infinity;
+  for (const ratio of LINK_ATTACH_DISTANCE_RATIOS) {
+    const bodyPoint = pointOnPolylineAtRatio(link.points, ratio);
+    if (bodyPoint == null) continue;
+    const dist = Math.hypot(pointer.x - bodyPoint.x, pointer.y - bodyPoint.y);
+    if (dist < bestDist) {
+      bestDist = dist;
+      bestRatio = ratio;
+    }
+  }
+  return { side: "right", ratio: bestRatio };
+}
+
+function linkAttachRatioAtViewportPointer(
+  points: readonly number[],
+  pointer: { x: number; y: number },
+  subtractScrollX: number,
+): number {
+  let bestRatio: number = LINK_ATTACH_DISTANCE_RATIOS[0];
+  let bestDist = Infinity;
+  for (const ratio of LINK_ATTACH_DISTANCE_RATIOS) {
+    const bodyPoint = pointOnPolylineAtRatio(points, ratio);
+    if (bodyPoint == null) continue;
+    const anchorX = bodyPoint.x - subtractScrollX;
+    const dist = Math.hypot(pointer.x - anchorX, pointer.y - bodyPoint.y);
+    if (dist < bestDist) {
+      bestDist = dist;
+      bestRatio = ratio;
+    }
+  }
+  return bestRatio;
+}
+
+function scrolledLinkContextPoint(
+  doc: ScheduleDocument,
+  link: TimelineLinkPolyline,
+): { clientX: number; clientY: number; attach: BubbleAttach } {
+  let chosen: { clientX: number; clientY: number; attach: BubbleAttach } | null = null;
+  const considerBodyPoint = (bodyPoint: { x: number; y: number }): void => {
+    if (
+      !linkContextMenuPointerAllowed(doc, { ...link, points: [...link.points] }, bodyPoint)
+    ) {
+      return;
+    }
+    const linkHit = nearestLinkHit(runtimeTimelinePolylines(doc), bodyPoint.x, bodyPoint.y);
+    if (
+      linkHit == null ||
+      linkHit.fromId !== link.fromId ||
+      linkHit.toId !== link.toId
+    ) {
+      return;
+    }
+    const pointer = { x: bodyPoint.x, y: bodyPoint.y };
+    const attach = fixedLinkOfferAttach(link, pointer);
+    const correctRatio = linkAttachRatioAtViewportPointer(link.points, pointer, 0);
+    const buggyRatio = linkAttachRatioAtViewportPointer(
+      link.points,
+      pointer,
+      SCROLLED_ATTACH_SCROLL_X,
+    );
+    if (correctRatio === buggyRatio) return;
+    if (
+      !LINK_ATTACH_DISTANCE_RATIOS.includes(
+        correctRatio as (typeof LINK_ATTACH_DISTANCE_RATIOS)[number],
+      )
+    ) {
+      return;
+    }
+    const candidate = {
+      clientX: TIMELINE_BODY_RECT.left + bodyPoint.x,
+      clientY: TIMELINE_BODY_RECT.top + bodyPoint.y,
+      attach,
+    };
+    if (
+      chosen == null ||
+      candidate.attach.ratio < chosen.attach.ratio ||
+      (candidate.attach.ratio === chosen.attach.ratio &&
+        bodyPoint.x < chosen.clientX - TIMELINE_BODY_RECT.left)
+    ) {
+      chosen = candidate;
+    }
+  };
+
+  for (let seg = 0; seg < link.points.length - 2; seg += 2) {
+    const x1 = link.points[seg]!;
+    const y1 = link.points[seg + 1]!;
+    const x2 = link.points[seg + 2]!;
+    const y2 = link.points[seg + 3]!;
+    if (y1 !== y2) continue;
+    const clipTop = readTimelineClipTop();
+    if (y1 < clipTop + 8) continue;
+    const minX = Math.min(x1, x2);
+    const maxX = Math.max(x1, x2);
+    const span = maxX - minX;
+    if (span <= 0) continue;
+    const xSamples = [
+      minX + span * 0.5,
+      minX + span * 0.35,
+      minX + span * 0.65,
+      minX + span * 0.25,
+      minX + span * 0.75,
+    ];
+    for (const x of xSamples) {
+      for (const dx of [0, 1, -1, 2, -2, 3, -3, 4, -4]) {
+        considerBodyPoint({ x: x + dx, y: y1 });
+      }
+    }
+  }
+  for (let ri = 0; ri <= 40; ri++) {
+    const ratio = ri / 40;
+    const bodyPoint = pointOnPolylineAtRatio(link.points, ratio);
+    if (bodyPoint == null) continue;
+    if (bodyPoint.y < readTimelineClipTop() + 8) continue;
+    for (const dx of [0, 1, -1, 2, -2, 3, -3]) {
+      considerBodyPoint({ x: bodyPoint.x + dx, y: bodyPoint.y });
+    }
+  }
+  if (chosen == null) {
+    const pointsDump = link.points.join(",");
+    throw new Error(
+      `scrolled link point distinguishing ratios not found for ${link.fromId}->${link.toId}; points=${pointsDump}`,
+    );
+  }
+  const picked: { clientX: number; clientY: number; attach: BubbleAttach } = chosen;
+  konvaTestState.stagePointer = {
+    x: picked.clientX - TIMELINE_BODY_RECT.left,
+    y: picked.clientY - TIMELINE_BODY_RECT.top,
+  };
+  return picked;
+}
+
+async function prepareChartViewScrolled() {
+  await prepareChartView();
+  await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, {
+    scrollX: SCROLLED_ATTACH_SCROLL_X,
+    scrollY: 0,
+  });
+  await flushMicrotasks(40);
+}
+
+function milestoneTopEdgeContextPoint(diamond: HTMLElement): {
+  clientX: number;
+  clientY: number;
+  restoreHostRect: () => void;
+} {
+  const host = document.querySelector(".timeline-milestone-band-host");
+  if (!(host instanceof HTMLElement)) throw new Error("milestone host missing");
+  const hostRect = new DOMRect(
+    MILESTONE_BAND_HOST_RECT.left,
+    MILESTONE_BAND_HOST_RECT.top,
+    MILESTONE_BAND_HOST_RECT.width,
+    MILESTONE_BAND_HOST_RECT.height,
+  );
+  const hostRectSpy = vi.spyOn(host, "getBoundingClientRect").mockReturnValue(hostRect);
+  const konvaX = Number.parseFloat(diamond.getAttribute("data-milestone-konva-x") ?? "NaN");
+  const konvaY = Number.parseFloat(diamond.getAttribute("data-milestone-konva-y") ?? "NaN");
+  if (!Number.isFinite(konvaX) || !Number.isFinite(konvaY)) {
+    throw new Error("milestone konva position missing");
+  }
+  const diamondSize = 12;
+  const half = diamondSize / 2;
+  const topMid = bubbleAttachPointOnBox(
+    { left: konvaX - half, top: konvaY - half, width: diamondSize, height: diamondSize },
+    { side: "top", ratio: 0.5 },
+  );
+  return {
+    clientX: hostRect.left + topMid.x,
+    clientY: hostRect.top + topMid.y,
+    restoreHostRect: () => hostRectSpy.mockRestore(),
+  };
 }
 
 const MILESTONE_BAND_HOST_RECT = { left: 280, top: 100, width: 960, height: 28 };
@@ -1071,12 +1250,7 @@ describe("AddSpeechBubbleTargets", () => {
           CHART_LINK_TASK_B,
         );
         const pointHit = clientPointOnLinkAwayFromBars(scheduleDoc, link);
-        const expectedAttach = linkAttachAtClick(
-          link,
-          pointHit.clientX,
-          pointHit.clientY,
-          0,
-        );
+        const expectedAttach = linkAttachAtClick(link, pointHit.clientX, pointHit.clientY);
         const point = pointHit;
         const countBefore = 0;
         expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
@@ -1110,12 +1284,7 @@ describe("AddSpeechBubbleTargets", () => {
           CHART_LINK_TASK_B,
         );
         const pointHit = clientPointOnLinkAwayFromBars(scheduleDoc, link);
-        const expectedAttach = linkAttachAtClick(
-          link,
-          pointHit.clientX,
-          pointHit.clientY,
-          0,
-        );
+        const expectedAttach = linkAttachAtClick(link, pointHit.clientX, pointHit.clientY);
         const point = pointHit;
         const countBefore = 0;
         expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
@@ -1149,12 +1318,7 @@ describe("AddSpeechBubbleTargets", () => {
           CHART_LINK_TASK_C,
         );
         const pointHit = clientPointOnLinkAwayFromBars(scheduleDoc, link);
-        const expectedAttach = linkAttachAtClick(
-          link,
-          pointHit.clientX,
-          pointHit.clientY,
-          0,
-        );
+        const expectedAttach = linkAttachAtClick(link, pointHit.clientX, pointHit.clientY);
         const hit = pointHit;
         const countBefore = 0;
         expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
@@ -1262,6 +1426,255 @@ describe("AddSpeechBubbleTargets", () => {
   ];
 
   it.each(tableCases.map((row) => [row.name, row.run] as const))(
+    "%s",
+    async (_name, run) => {
+      await run();
+    },
+    20000,
+  );
+
+  const scrolledTableCases: TableCase[] = [
+    {
+      name: "addSpeechBubble_sidebarRow_scrolledSetsLiteralAttach",
+      run: async () => {
+        await mountFresh(
+          "/tmp/add-speech-bubble/sidebar-scroll.json",
+          scheduleJsonSingleSidebarTask(),
+        );
+        await expandSidebarUntilTask("設計");
+        await prepareChartViewScrolled();
+        const row = sidebarTaskRow("設計");
+        realContextMenu(row, 180, 120);
+        await chooseAddSpeechBubbleFromMenu();
+        await dismissAutoEditIfPresent();
+        const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+        assertLatestBubble(
+          doc,
+          0,
+          { kind: "row", id: TASK_DESIGN },
+          { side: "right", ratio: 0.5 },
+        );
+      },
+    },
+    {
+      name: "addSpeechBubble_chartBar_scrolledSetsLiteralAttach",
+      run: async () => {
+        await mountFresh(
+          "/tmp/add-speech-bubble/bar-scroll.json",
+          scheduleJsonSingleBarTask(),
+        );
+        await expandSidebarUntilTask("設計");
+        await prepareChartViewScrolled();
+        const point = clientPointOnTaskBarRightMid(CHART_BAR_TASK_A);
+        const bar = document.querySelector('[data-konva-hit="task-bar"]');
+        if (!(bar instanceof HTMLElement)) throw new Error("task bar hit missing");
+        realContextMenu(bar, point.clientX, point.clientY);
+        await chooseAddSpeechBubbleFromMenu();
+        await dismissAutoEditIfPresent();
+        const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+        assertLatestBubble(
+          doc,
+          0,
+          { kind: "bar", id: CHART_BAR_TASK_A },
+          { side: "right", ratio: 0.5 },
+        );
+      },
+    },
+    {
+      name: "addSpeechBubble_milestone_scrolledSetsLiteralAttach",
+      run: async () => {
+        await mountFresh(
+          "/tmp/add-speech-bubble/ms-scroll.json",
+          scheduleJsonMilestoneNoBubble(),
+        );
+        await expandSidebarUntilTask("設計");
+        await prepareChartViewScrolled();
+        const diamond = document.querySelector('[data-konva-hit="milestone-diamond"]');
+        if (!(diamond instanceof HTMLElement)) throw new Error("milestone diamond missing");
+        const point = milestoneTopEdgeContextPoint(diamond);
+        try {
+          realContextMenu(diamond, point.clientX, point.clientY);
+          await chooseAddSpeechBubbleFromMenu();
+        } finally {
+          point.restoreHostRect();
+        }
+        await dismissAutoEditIfPresent();
+        const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+        assertLatestBubble(
+          doc,
+          0,
+          { kind: "milestone", id: CHART_MS_ID },
+          { side: "top", ratio: 0.5 },
+        );
+      },
+    },
+    {
+      name: "addSpeechBubble_predecessor_scrolledSetsLiteralAttach",
+      run: async () => {
+        await mountFresh(
+          "/tmp/add-speech-bubble/pred-scroll.json",
+          scheduleJsonPredecessorLink(false),
+        );
+        await expandSidebarUntilTask("設計");
+        await expandSidebarUntilTask("実装");
+        await prepareChartViewScrolled();
+        const scheduleDoc = await readCurrentScheduleDocument(mcpBridge, invoke);
+        const link = runtimePredecessorLink(
+          scheduleDoc,
+          CHART_LINK_TASK_A,
+          CHART_LINK_TASK_B,
+        );
+        const pointHit = scrolledLinkContextPoint(scheduleDoc, link);
+        openTimelineBodyContextMenu(pointHit.clientX, pointHit.clientY);
+        await chooseAddSpeechBubbleFromMenu();
+        await dismissAutoEditIfPresent();
+        const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+        assertLatestBubble(
+          doc,
+          0,
+          { kind: "predecessor", id: CHART_LINK_TASK_B, peer: CHART_LINK_TASK_A },
+          { side: "right", ratio: 1 },
+        );
+      },
+    },
+    {
+      name: "addSpeechBubble_brokenPredecessor_scrolledSetsLiteralAttach",
+      run: async () => {
+        await mountFresh(
+          "/tmp/add-speech-bubble/broken-pred-scroll.json",
+          scheduleJsonPredecessorLink(true),
+        );
+        await expandSidebarUntilTask("設計");
+        await expandSidebarUntilTask("実装");
+        await prepareChartViewScrolled();
+        const scheduleDoc = await readCurrentScheduleDocument(mcpBridge, invoke);
+        const link = runtimePredecessorLink(
+          scheduleDoc,
+          CHART_LINK_TASK_A,
+          CHART_LINK_TASK_B,
+        );
+        const pointHit = scrolledLinkContextPoint(scheduleDoc, link);
+        openTimelineBodyContextMenu(pointHit.clientX, pointHit.clientY);
+        await chooseAddSpeechBubbleFromMenu();
+        await dismissAutoEditIfPresent();
+        const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+        assertLatestBubble(
+          doc,
+          0,
+          { kind: "predecessor", id: CHART_LINK_TASK_B, peer: CHART_LINK_TASK_A },
+          { side: "right", ratio: 0 },
+        );
+      },
+    },
+    {
+      name: "addSpeechBubble_connection_scrolledSetsLiteralAttach",
+      run: async () => {
+        await mountFresh(
+          "/tmp/add-speech-bubble/conn-scroll.json",
+          scheduleJsonConnectionLink(),
+        );
+        await expandSidebarUntilTask("設計");
+        await expandSidebarUntilTask("検証");
+        await prepareChartViewScrolled();
+        const scheduleDoc = await readCurrentScheduleDocument(mcpBridge, invoke);
+        const { link, id, peer } = runtimeConnectionLink(
+          scheduleDoc,
+          CHART_LINK_TASK_A,
+          CHART_LINK_TASK_C,
+        );
+        const pointHit = scrolledLinkContextPoint(scheduleDoc, link);
+        openTimelineBodyContextMenu(pointHit.clientX, pointHit.clientY);
+        await chooseAddSpeechBubbleFromMenu();
+        await dismissAutoEditIfPresent();
+        const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+        assertLatestBubble(
+          doc,
+          0,
+          { kind: "connection", id, peer },
+          { side: "right", ratio: 0 },
+        );
+      },
+    },
+    {
+      name: "addSpeechBubble_expandedBubble_scrolledSetsLiteralAttach",
+      run: async () => {
+        await mountFresh(
+          "/tmp/add-speech-bubble/expanded-scroll.json",
+          scheduleJsonExpandedParentBubble(),
+        );
+        await expandSidebarUntilTask("設計");
+        await prepareChartViewScrolled();
+        const bubble = await waitFor(() => {
+          const el = document.querySelector(`[data-bubble-id="${PARENT_BUBBLE_ID}"]`);
+          if (!(el instanceof HTMLElement)) throw new Error("bubble missing");
+          return el;
+        });
+        const origin = bubble.offsetParent;
+        if (!(origin instanceof HTMLElement)) throw new Error("bubble origin missing");
+        const originRect = new DOMRect(280, 140, 960, 640);
+        const bubbleLayoutRect = new DOMRect(originRect.left + 12, originRect.top + 40, 160, 40);
+        vi.spyOn(origin, "getBoundingClientRect").mockReturnValue(originRect);
+        vi.spyOn(bubble, "getBoundingClientRect").mockReturnValue(bubbleLayoutRect);
+        const attachPoint = bubbleAttachPointOnBox(
+          { left: 12, top: 40, width: 160, height: 40 },
+          { side: "right", ratio: 0.5 },
+        );
+        realContextMenu(
+          bubble,
+          originRect.left + attachPoint.x,
+          originRect.top + attachPoint.y,
+        );
+        await chooseAddSpeechBubbleFromMenu();
+        await dismissAutoEditIfPresent();
+        const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+        assertLatestBubble(
+          doc,
+          1,
+          { kind: "bubble", id: PARENT_BUBBLE_ID },
+          { side: "right", ratio: 0.5 },
+        );
+      },
+    },
+    {
+      name: "addSpeechBubble_collapsedBubble_scrolledSetsLiteralAttach",
+      run: async () => {
+        await mountFresh(
+          "/tmp/add-speech-bubble/collapsed-scroll.json",
+          scheduleJsonExpandedParentBubble(),
+        );
+        await expandSidebarUntilTask("設計");
+        await prepareChartViewScrolled();
+        const bubble = await waitFor(() => {
+          const el = document.querySelector(`[data-bubble-id="${PARENT_BUBBLE_ID}"]`);
+          if (!(el instanceof HTMLElement)) throw new Error("bubble missing");
+          return el;
+        });
+        const toggle = bubble.querySelector(".sidebar-bubble-toggle");
+        if (!(toggle instanceof HTMLElement)) throw new Error("toggle missing");
+        realPrimaryClick(toggle);
+        const marker = await waitFor(() => {
+          const el = document.querySelector(
+            `button.sidebar-bubble-collapsed-marker[data-bubble-id="${PARENT_BUBBLE_ID}"]`,
+          );
+          if (!(el instanceof HTMLElement)) throw new Error("marker missing");
+          return el;
+        });
+        const rect = marker.getBoundingClientRect();
+        realContextMenu(marker, rect.left + rect.width / 2, rect.top + rect.height / 2);
+        await chooseAddSpeechBubbleFromMenu();
+        await dismissAutoEditIfPresent();
+        const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+        assertLatestBubble(
+          doc,
+          1,
+          { kind: "bubble", id: PARENT_BUBBLE_ID },
+          { side: "right", ratio: 0.5 },
+        );
+      },
+    },
+  ];
+
+  it.each(scrolledTableCases.map((row) => [row.name, row.run] as const))(
     "%s",
     async (_name, run) => {
       await run();
