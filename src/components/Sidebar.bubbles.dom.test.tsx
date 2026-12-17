@@ -3923,7 +3923,6 @@ describe("Sidebar bubble select on release", () => {
       const today = screen.getByRole("button", { name: "今日" });
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(today, {
-      buttons: 1,
         clientX: 8,
         clientY: 8,
         button,
@@ -4073,7 +4072,6 @@ describe("Sidebar bubble select on release", () => {
       if (!(edge instanceof HTMLElement)) throw new Error("edge missing");
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(edge, {
-      buttons: 1,
         clientX: 80,
         clientY: 80,
         button,
@@ -4082,7 +4080,6 @@ describe("Sidebar bubble select on release", () => {
         bubbles: true,
       });
       fireEvent.pointerMove(edge, {
-      buttons: 1,
         clientX: 110,
         clientY: 110,
         button,
@@ -4307,7 +4304,6 @@ describe("Sidebar bubble select on release", () => {
       if (!(topEdge instanceof HTMLElement)) throw new Error("top edge missing");
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(topEdge, {
-      buttons: 1,
         clientX: 80,
         clientY: 80,
         button,
@@ -4386,7 +4382,6 @@ describe("Sidebar bubble select on release", () => {
       if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(corner, {
-      buttons: 1,
         clientX: 80,
         clientY: 80,
         button,
@@ -4465,7 +4460,6 @@ describe("Sidebar bubble select on release", () => {
       if (!(bottomEdge instanceof HTMLElement)) throw new Error("bottom edge missing");
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(bottomEdge, {
-      buttons: 1,
         clientX: 80,
         clientY: 80,
         button,
@@ -4544,7 +4538,6 @@ describe("Sidebar bubble select on release", () => {
       if (!(shellTarget instanceof HTMLElement)) throw new Error("shell missing");
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(shellTarget, {
-      buttons: 1,
         clientX: 80,
         clientY: 80,
         button,
@@ -4645,7 +4638,6 @@ describe("Sidebar bubble select on release", () => {
       const otherWidthBefore = otherBubble.style.width;
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(otherText, {
-      buttons: 1,
         clientX: 80,
         clientY: 80,
         button,

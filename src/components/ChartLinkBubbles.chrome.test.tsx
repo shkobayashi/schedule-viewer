@@ -4867,7 +4867,6 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       if (!(toolbar instanceof HTMLElement)) throw new Error("toolbar missing");
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(toolbar, {
-      buttons: 1,
         clientX: 8,
         clientY: 8,
         button,
@@ -4929,7 +4928,6 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       if (!(edge instanceof HTMLElement)) throw new Error("edge missing");
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(edge, {
-      buttons: 1,
         clientX: 80,
         clientY: 80,
         button,
@@ -4938,7 +4936,6 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
         bubbles: true,
       });
       fireEvent.pointerMove(edge, {
-      buttons: 1,
         clientX: 110,
         clientY: 110,
         button,
@@ -5068,7 +5065,6 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       if (!(topEdge instanceof HTMLElement)) throw new Error("top edge missing");
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(topEdge, {
-      buttons: 1,
         clientX: 80,
         clientY: 80,
         button,
@@ -5130,7 +5126,6 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(corner, {
-      buttons: 1,
         clientX: 80,
         clientY: 80,
         button,
@@ -5192,7 +5187,6 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       if (!(bottomEdge instanceof HTMLElement)) throw new Error("bottom edge missing");
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(bottomEdge, {
-      buttons: 1,
         clientX: 80,
         clientY: 80,
         button,
@@ -5254,7 +5248,6 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       if (!(shellTarget instanceof HTMLElement)) throw new Error("shell missing");
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(shellTarget, {
-      buttons: 1,
         clientX: 80,
         clientY: 80,
         button,
@@ -5315,7 +5308,6 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       const otherWidthBefore = otherBubble.style.width;
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(otherText, {
-      buttons: 1,
         clientX: 80,
         clientY: 80,
         button,
@@ -5471,7 +5463,6 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       if (!(toolbar instanceof HTMLElement)) throw new Error("toolbar missing");
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(toolbar, {
-      buttons: 1,
         clientX: 8,
         clientY: 8,
         button,
@@ -5533,7 +5524,6 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       if (!(edge instanceof HTMLElement)) throw new Error("edge missing");
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(edge, {
-      buttons: 1,
         clientX: 80,
         clientY: 80,
         button,
@@ -5542,7 +5532,6 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
         bubbles: true,
       });
       fireEvent.pointerMove(edge, {
-      buttons: 1,
         clientX: 110,
         clientY: 110,
         button,
@@ -5672,7 +5661,6 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       if (!(topEdge instanceof HTMLElement)) throw new Error("top edge missing");
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(topEdge, {
-      buttons: 1,
         clientX: 80,
         clientY: 80,
         button,
@@ -5734,7 +5722,6 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       if (!(corner instanceof HTMLElement)) throw new Error("corner missing");
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(corner, {
-      buttons: 1,
         clientX: 80,
         clientY: 80,
         button,
@@ -5796,7 +5783,6 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       if (!(bottomEdge instanceof HTMLElement)) throw new Error("bottom edge missing");
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(bottomEdge, {
-      buttons: 1,
         clientX: 80,
         clientY: 80,
         button,
@@ -5858,7 +5844,6 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       if (!(shellTarget instanceof HTMLElement)) throw new Error("shell missing");
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(shellTarget, {
-      buttons: 1,
         clientX: 80,
         clientY: 80,
         button,
@@ -5919,7 +5904,6 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       const otherWidthBefore = otherBubble.style.width;
       const buttons = button === 0 ? 1 : 2;
       fireEvent.pointerDown(otherText, {
-      buttons: 1,
         clientX: 80,
         clientY: 80,
         button,

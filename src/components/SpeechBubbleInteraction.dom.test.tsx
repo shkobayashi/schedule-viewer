@@ -2080,7 +2080,9 @@ describe("SpeechBubbleInteraction", () => {
         }
         const dxBefore = bubbleBefore.dx;
         const dyBefore = bubbleBefore.dy;
-        const undoBefore = screen.getByRole("button", { name: "取り消し" }).disabled;
+        const undoBefore = screen
+          .getByRole("button", { name: "取り消し" })
+          .hasAttribute("disabled");
 
         realPrimaryClick(text, { clientX: 80, clientY: 80 });
         fireEvent.pointerMove(text, {
@@ -2105,9 +2107,10 @@ describe("SpeechBubbleInteraction", () => {
         const bubbleAfter = docAfter.bubbles?.find((item) => item.id === bubbleId);
         expect(bubbleAfter?.dx, `${row}: dx`).toBe(dxBefore);
         expect(bubbleAfter?.dy, `${row}: dy`).toBe(dyBefore);
-        expect(screen.getByRole("button", { name: "取り消し" }).disabled, `${row}: undo`).toBe(
-          undoBefore,
-        );
+        expect(
+          screen.getByRole("button", { name: "取り消し" }).hasAttribute("disabled"),
+          `${row}: undo`,
+        ).toBe(undoBefore);
       } finally {
         cleanup();
         restoreCheckpoint();
