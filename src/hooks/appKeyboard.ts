@@ -82,7 +82,7 @@ export type AppKeyAction =
   | { type: "toggleLineage" }
   | { type: "toggleFilterPanel" }
   | { type: "toggleTaskConfidence" }
-  | { type: "editSpeechBubble" }
+  | { type: "editSpeechBubble"; bubbleId?: ScheduleId }
   | { type: "selectSpeechBubblePrev" }
   | { type: "selectSpeechBubbleNext" }
   | { type: "toggleSpeechBubbleCollapse" }
@@ -409,13 +409,13 @@ export function decideAppKey(input: {
     !input.speechBubbleTextEditing
   ) {
     const bubbleId = soleSelectedBubble;
-  const collapsed = input.isSpeechBubbleCollapsed?.(bubbleId) ?? false;
+    const collapsed = input.isSpeechBubbleCollapsed?.(bubbleId) ?? false;
     return {
       preventDefault: true,
       closeMenu: true,
       action: collapsed
         ? { type: "expandSpeechBubble", bubbleId }
-        : { type: "editSpeechBubble" },
+        : { type: "editSpeechBubble", bubbleId },
     };
   }
   if (matchRenameF2(event, navEditCtx)) {

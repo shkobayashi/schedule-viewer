@@ -591,7 +591,7 @@ describe("decideAppKey", () => {
           repeat: false,
         },
       }).action,
-    ).toEqual({ type: "editSpeechBubble" });
+    ).toEqual({ type: "editSpeechBubble", bubbleId: "bubble-1" });
     expect(
       decide({
         ...bubble,
@@ -619,6 +619,43 @@ describe("decideAppKey", () => {
         },
       }).action,
     ).toEqual({ type: "focusDetailName" });
+  });
+
+  it("f2EditUsesSoleSelectedBubbleIdNotHover", () => {
+    expect(
+      decide({
+        selectedBubbleId: "bubble-1",
+        hoveredBubbleId: "bubble-2",
+        visibleSpeechBubbleCount: 1,
+        event: {
+          key: "F2",
+          ctrlKey: false,
+          metaKey: false,
+          shiftKey: false,
+          altKey: false,
+          repeat: false,
+        },
+      }).action,
+    ).toEqual({ type: "editSpeechBubble", bubbleId: "bubble-1" });
+  });
+
+  it("f2CollapsedExpandsSoleSelectedBubbleIdNotHover", () => {
+    expect(
+      decide({
+        selectedBubbleId: "bubble-1",
+        hoveredBubbleId: "bubble-2",
+        visibleSpeechBubbleCount: 1,
+        isSpeechBubbleCollapsed: () => true,
+        event: {
+          key: "F2",
+          ctrlKey: false,
+          metaKey: false,
+          shiftKey: false,
+          altKey: false,
+          repeat: false,
+        },
+      }).action,
+    ).toEqual({ type: "expandSpeechBubble", bubbleId: "bubble-1" });
   });
 
   it("edits a hovered-only bubble with Enter instead of focusing the task name", () => {
