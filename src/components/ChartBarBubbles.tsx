@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, type MutableRefObject } from "react";
 import { SpeechBubbleLayer, type SpeechBubbleKindResolver } from "./SpeechBubbleLayer";
 import type { ChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
 import type { BubbleAttach } from "../model/types";
@@ -37,6 +37,12 @@ type ChartBarBubblesProps = {
   uiScale: number;
   liveAnchors: ReadonlyMap<ScheduleId, TimelineLiveAnchor>;
   selectedBubbleId: ScheduleId | null;
+  selectedBubbleIds?: readonly ScheduleId[];
+  selectedTaskIds?: readonly ScheduleId[];
+  setSelectedBubbleIds?: (bubbleIds: ScheduleId[]) => void;
+  clearTaskSelection?: () => void;
+  restoreTaskSelection?: (ids: readonly ScheduleId[]) => void;
+  commandKey?: boolean;
   onSelectedBubbleIdChange: (bubbleId: ScheduleId | null) => void;
   onBubbleContextMenu: (bubbleId: ScheduleId, x: number, y: number) => void;
   onToggleSpeechBubbleCollapsed?: (bubbleId: ScheduleId) => void;
@@ -70,6 +76,7 @@ type ChartBarBubblesProps = {
   requestEditBubbleId?: ScheduleId | null;
   onRequestEditBubbleConsumed?: () => void;
   onEditingBubbleIdChange?: (bubbleId: ScheduleId | null) => void;
+  hoveredBubbleIdRef?: MutableRefObject<ScheduleId | null>;
   bubbleBorderWidth?: BubbleBorderWidth;
 };
 
@@ -86,6 +93,12 @@ export function ChartBarBubbles({
   uiScale,
   liveAnchors,
   selectedBubbleId,
+  selectedBubbleIds,
+  selectedTaskIds,
+  setSelectedBubbleIds,
+  clearTaskSelection,
+  restoreTaskSelection,
+  commandKey,
   onSelectedBubbleIdChange,
   onBubbleContextMenu,
   onToggleSpeechBubbleCollapsed,
@@ -104,6 +117,7 @@ export function ChartBarBubbles({
   requestEditBubbleId = null,
   onRequestEditBubbleConsumed,
   onEditingBubbleIdChange,
+  hoveredBubbleIdRef,
   bubbleBorderWidth = "standard",
 }: ChartBarBubblesProps) {
   const layoutEnv = useMemo(
@@ -162,6 +176,12 @@ export function ChartBarBubbles({
       bubbles={bubbles}
       uiScale={uiScale}
       selectedBubbleId={selectedBubbleId}
+      selectedBubbleIds={selectedBubbleIds}
+      selectedTaskIds={selectedTaskIds}
+      setSelectedBubbleIds={setSelectedBubbleIds}
+      clearTaskSelection={clearTaskSelection}
+      restoreTaskSelection={restoreTaskSelection}
+      commandKey={commandKey}
       onSelectedBubbleIdChange={onSelectedBubbleIdChange}
       onBubbleContextMenu={onBubbleContextMenu}
       onToggleSpeechBubbleCollapsed={onToggleSpeechBubbleCollapsed}
@@ -184,6 +204,7 @@ export function ChartBarBubbles({
       requestEditBubbleId={requestEditBubbleId}
       onRequestEditBubbleConsumed={onRequestEditBubbleConsumed}
       onEditingBubbleIdChange={onEditingBubbleIdChange}
+      hoveredBubbleIdRef={hoveredBubbleIdRef}
       bubbleBorderWidth={bubbleBorderWidth}
     />
   );

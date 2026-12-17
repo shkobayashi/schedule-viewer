@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef } from "react";
 import type { SpeechBubbleHitRegion } from "../model/speechBubbleGesture";
 import {
+  singleBubbleActionAllowed,
   speechBubblePointerModifiers,
   speechBubbleSelectionAction,
+  type SpeechBubbleSelectionAction,
 } from "../model/speechBubbleSelection";
 import type { ScheduleId } from "../model/types";
 
@@ -32,12 +34,75 @@ export function isSelectableBubbleRegion(
   );
 }
 
+function nextBubbleIdsAfterAction(
+  action: SpeechBubbleSelectionAction,
+  bubbleId: ScheduleId,
+  selectedBubbleIds: readonly ScheduleId[],
+): ScheduleId[] {
+  switch (action.kind) {
+    case "none":
+      return [...selectedBubbleIds];
+    case "select-single":
+      return [bubbleId];
+    case "add":
+      return selectedBubbleIds.includes(bubbleId)
+        ? [...selectedBubbleIds]
+        : [...selectedBubbleIds, bubbleId];
+    case "remove":
+      return selectedBubbleIds.includes(bubbleId)
+        ? selectedBubbleIds.filter((id) => id !== bubbleId)
+        : [...selectedBubbleIds];
+  }
+}
+
 export function useSpeechBubbleSelectionGesture(options: {
   linkMode: boolean;
-  selectBubble: (bubbleId: ScheduleId) => void;
+  selectedBubbleIds: readonly ScheduleId[];
+  selectedTaskIds: readonly ScheduleId[];
+  commandKey: boolean;
+  setSelectedBubbleIds: (bubbleIds: ScheduleId[]) => void;
+  clearTaskSelection: () => void;
 }) {
-  const { linkMode, selectBubble } = options;
+  const {
+    linkMode,
+    selectedBubbleIds,
+    selectedTaskIds,
+    commandKey,
+    setSelectedBubbleIds,
+    clearTaskSelection,
+  } = options;
+  const selectedBubbleIdsRef = useRef(selectedBubbleIds);
+  selectedBubbleIdsRef.current = selectedBubbleIds;
+  const selectedTaskIdsRef = useRef(selectedTaskIds);
+  selectedTaskIdsRef.current = selectedTaskIds;
   const pendingRef = useRef<PendingGesture | null>(null);
+
+  const applyAction = useCallback(
+    (action: SpeechBubbleSelectionAction, bubbleId: ScheduleId) => {
+      const currentBubbleIds = selectedBubbleIdsRef.current;
+      switch (action.kind) {
+        case "none":
+          return;
+        case "select-single":
+          setSelectedBubbleIds([bubbleId]);
+          if (action.clearOther) {
+            clearTaskSelection();
+          }
+          return;
+        case "add":
+          if (currentBubbleIds.includes(bubbleId)) return;
+          setSelectedBubbleIds([...currentBubbleIds, bubbleId]);
+          return;
+        case "remove":
+          if (!currentBubbleIds.includes(bubbleId)) return;
+          setSelectedBubbleIds(
+            currentBubbleIds.filter((id) => id !== bubbleId),
+          );
+          return;
+      }
+    },
+    [clearTaskSelection, setSelectedBubbleIds],
+  );
 
   const clearPending = useCallback((pointerId?: number) => {
     if (pointerId == null) {
@@ -92,27 +157,36 @@ export function useSpeechBubbleSelectionGesture(options: {
         clientX - pending.startX,
         clientY - pending.startY,
       );
-      if (
-        speechBubbleSelectionAction({
-          phase: "move",
-          button: 0,
-          wasSelectedAtDown: pending.wasSelectedAtDown,
-          region: pending.region,
-          distancePx,
-          linkMode,
-          modifiers: speechBubblePointerModifiers({
-            shiftKey,
-            ctrlKey,
-            metaKey,
-          }),
-        }) === "select-single"
-      ) {
-        selectBubble(pending.bubbleId);
-        return true;
-      }
-      return false;
+      const action = speechBubbleSelectionAction({
+        phase: "move",
+        button: 0,
+        wasSelectedAtDown: pending.wasSelectedAtDown,
+        region: pending.region,
+        distancePx,
+        linkMode,
+        modifiers: speechBubblePointerModifiers({
+          shiftKey,
+          ctrlKey,
+          metaKey,
+        }),
+        commandKey,
+      });
+      applyAction(action, pending.bubbleId);
+      const resultingBubbleIds = nextBubbleIdsAfterAction(
+        action,
+        pending.bubbleId,
+        selectedBubbleIdsRef.current,
+      );
+      const taskIdsForAllow =
+        action.kind === "select-single" && action.clearOther
+          ? []
+          : selectedTaskIdsRef.current;
+      return (
+        action.kind === "select-single" &&
+        singleBubbleActionAllowed(resultingBubbleIds, taskIdsForAllow)
+      );
     },
-    [linkMode, selectBubble],
+    [applyAction, commandKey, linkMode],
   );
 
   const applyUpSelection = useCallback(
@@ -130,28 +204,25 @@ export function useSpeechBubbleSelectionGesture(options: {
         clientX - pending.startX,
         clientY - pending.startY,
       );
-      const shouldSelect =
-        speechBubbleSelectionAction({
-          phase: "up",
-          button: 0,
-          wasSelectedAtDown: pending.wasSelectedAtDown,
-          region: pending.region,
-          distancePx,
-          linkMode,
-          modifiers: speechBubblePointerModifiers({
-            shiftKey,
-            ctrlKey,
-            metaKey,
-          }),
-        }) === "select-single";
+      const action = speechBubbleSelectionAction({
+        phase: "up",
+        button: 0,
+        wasSelectedAtDown: pending.wasSelectedAtDown,
+        region: pending.region,
+        distancePx,
+        linkMode,
+        modifiers: speechBubblePointerModifiers({
+          shiftKey,
+          ctrlKey,
+          metaKey,
+        }),
+        commandKey,
+      });
+      applyAction(action, pending.bubbleId);
       clearPending(pointerId);
-      if (shouldSelect) {
-        selectBubble(pending.bubbleId);
-        return true;
-      }
-      return false;
+      return action.kind === "select-single";
     },
-    [clearPending, linkMode, selectBubble],
+    [applyAction, clearPending, commandKey, linkMode],
   );
 
   useEffect(() => {

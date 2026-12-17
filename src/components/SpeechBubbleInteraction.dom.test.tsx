@@ -42,6 +42,7 @@ import {
   pressKey,
   realContextMenu,
   realDoubleClick,
+  realPrimaryClick,
 } from "../test/appDomMount";
 import { seedRegressionCatalogs } from "../test/scheduleFileFlowTestEnv";
 import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
@@ -358,11 +359,8 @@ async function ensureChartLinkVisible() {
   }, { timeout: 8000 });
 }
 
-async function selectBody(bubble: HTMLElement, bubbleId: string) {
-  const body = bubble.querySelector(".sidebar-bubble-body");
-  if (!(body instanceof HTMLElement)) throw new Error("body missing");
-  fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 1, bubbles: true });
-  fireEvent.pointerUp(body, { ...CHART_BODY_XY, button: 0, pointerId: 1, bubbles: true });
+async function selectBody(bubble: HTMLElement, bubbleId: string, shiftKey = false) {
+  realPrimaryClick(bodyHost(bubble), { ...CHART_BODY_XY, shiftKey });
   await expectSelectedBubbleIds([bubbleId]);
 }
 
@@ -719,7 +717,7 @@ describe("SpeechBubbleInteraction", () => {
     await dismissFirstRunIfPresent();
     await expandSidebarUntilTask("設計");
     const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
-    fireEvent.click(bodyHost(bubble));
+    realPrimaryClick(bodyHost(bubble));
     await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
   }, 15000);
 
@@ -754,7 +752,7 @@ describe("SpeechBubbleInteraction", () => {
     await expandSidebarUntilTask("設計");
     await ensureChartBarVisible();
     const bubble = document.querySelector(`[data-bubble-id="${CHART_BAR_BUBBLE}"]`) as HTMLElement;
-    fireEvent.click(bodyHost(bubble));
+    realPrimaryClick(bodyHost(bubble));
     await expectSelectedBubbleIds([CHART_BAR_BUBBLE]);
   }, 15000);
 
@@ -791,7 +789,7 @@ describe("SpeechBubbleInteraction", () => {
     await expandSidebarUntilTask("設計");
     await ensureChartMilestoneVisible();
     const bubble = document.querySelector(`[data-bubble-id="${CHART_MS_BUBBLE}"]`) as HTMLElement;
-    fireEvent.click(bodyHost(bubble));
+    realPrimaryClick(bodyHost(bubble));
     await expectSelectedBubbleIds([CHART_MS_BUBBLE]);
   }, 15000);
 
@@ -829,7 +827,7 @@ describe("SpeechBubbleInteraction", () => {
     await expandSidebarUntilTask("実装");
     await ensureChartLinkVisible();
     const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_PRED_BUBBLE}"]`) as HTMLElement;
-    fireEvent.click(bodyHost(bubble));
+    realPrimaryClick(bodyHost(bubble));
     await expectSelectedBubbleIds([CHART_LINK_PRED_BUBBLE]);
   }, 15000);
 
@@ -869,7 +867,7 @@ describe("SpeechBubbleInteraction", () => {
     await expandSidebarUntilTask("実装");
     await ensureChartLinkVisible();
     const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_CONN_BUBBLE}"]`) as HTMLElement;
-    fireEvent.click(bodyHost(bubble));
+    realPrimaryClick(bodyHost(bubble));
     await expectSelectedBubbleIds([CHART_LINK_CONN_BUBBLE]);
   }, 15000);
 
@@ -1627,7 +1625,7 @@ describe("SpeechBubbleInteraction", () => {
 
       const bubbleHost = await bubbleHostForPlace(place, bubbleId);
       if (selection === "selected") {
-        await selectBody(bubbleHost, bubbleId);
+        await selectBody(bubbleHost, bubbleId, true);
       }
       const chartOverlayAriaHidden = linkMode && place !== "sidebar";
       if (collapse === "collapsed") {

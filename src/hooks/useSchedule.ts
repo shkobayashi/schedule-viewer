@@ -2423,11 +2423,12 @@ export function useSchedule(
         const alreadyLast = list[list.length - 1]?.id === bubbleId;
         const sameGeometry = bubble.dx === dx && bubble.dy === dy;
         if (sameGeometry && (!touchOrder || alreadyLast)) return doc;
-        let next =
-          replaceSpeechBubble(list, bubbleId, { dx, dy }) ?? [...list];
+        let next = replaceSpeechBubble(list, bubbleId, { dx, dy });
+        if (next == null) next = list;
         if (touchOrder && !alreadyLast) {
           next = moveSpeechBubbleToEnd(next, bubbleId);
         }
+        if (next === list) return doc;
         return { ...doc, bubbles: next };
       });
     },
@@ -2835,6 +2836,7 @@ export function useSchedule(
     connections,
     bubbles,
     selectedBubbleIds,
+    setSelectedBubbleIds,
     setSelectedBubbleId,
     skipBubbleAutoSelectIdsRef,
     createSpeechBubbleForRow,

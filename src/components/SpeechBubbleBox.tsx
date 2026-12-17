@@ -53,6 +53,7 @@ type SpeechBubbleBoxProps = {
   attachSide?: string;
   attachRatio?: number;
   linkMode?: boolean;
+  commandKey?: boolean;
   editingBubbleId?: string | null;
   shellTypography?: CSSProperties;
   hasCustomFill: boolean;
@@ -155,6 +156,7 @@ export function SpeechBubbleBox(props: SpeechBubbleBoxProps) {
     attachSide,
     attachRatio,
     linkMode = false,
+    commandKey = false,
     editingBubbleId = null,
     shellTypography,
     hasCustomFill,
@@ -384,8 +386,9 @@ export function SpeechBubbleBox(props: SpeechBubbleBoxProps) {
         distancePx: 0,
         linkMode: linkMode ?? false,
         modifiers: speechBubblePointerModifiers(event),
+        commandKey,
       });
-      if (selection === "select-single") {
+      if (selection.kind === "select-single") {
         onSelect?.(bubbleId);
       }
       return;
