@@ -542,7 +542,7 @@ describe("SpeechBubbleEditChartHit", () => {
       const canvas = topListeningCanvas();
       dispatchPointerSequence(canvas, { clientX: 400, clientY: 200 }, button);
       await expectCommittedBubble(CHART_LINK_PRED_BUBBLE, CHART_LINK_PRED_EDIT_TYPED, {
-        left: "202px",
+        left: "210px",
         top: "64px",
         width: "140px",
       });

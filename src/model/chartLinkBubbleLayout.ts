@@ -5,7 +5,10 @@ import {
   nearestPointOnRectToPoint,
   type SidebarBubblePaintLayout,
 } from "./bubbleLayout";
-import type { BubbleSnapAnchor } from "./bubbleSnapAnchor";
+import type {
+  BubbleSnapAnchor,
+  SpeechBubbleAddOffer,
+} from "./bubbleSnapAnchor";
 import { speechBubblesById, speechBubblesFollowingRoot } from "./bubbleGraph";
 import { connectionPairKey } from "./connections";
 import { pointOnPolylineAtRatio } from "./dependencies";
@@ -17,6 +20,7 @@ import {
   buildTimelineLinkPolylines,
   type TimelineLinkPolyline,
 } from "./timelineLinkPolylines";
+import { chartBubbleViewportX } from "./chartBubbleViewport";
 import type {
   BubbleAttach,
   ScheduleId,
@@ -78,7 +82,7 @@ export function layoutChartLinkBubblePaint(params: {
   );
   if (bodyPoint == null) return null;
   const anchorPoint = {
-    x: bodyPoint.x - params.env.scrollX,
+    x: chartBubbleViewportX(bodyPoint.x, params.env.scrollX, "viewport"),
     y: bodyPoint.y,
   };
   if (anchorPoint.x < 0 || anchorPoint.x > params.env.viewportWidth) {
@@ -278,7 +282,7 @@ function linkSnapAnchorsForPolyline(
   for (const ratio of CHART_LINK_RETARGET_RATIOS) {
     const bodyPoint = pointOnPolylineAtRatio(link.points, ratio);
     if (bodyPoint == null) continue;
-    const x = bodyPoint.x - scrollX;
+    const x = chartBubbleViewportX(bodyPoint.x, scrollX, "viewport");
     if (x >= 0 && x <= viewportWidth) anyVisible = true;
     const built = buildTarget(link.fromId, link.toId, ratio);
     linkAnchors.push({
@@ -304,7 +308,6 @@ export function predecessorSnapAnchors(
   for (const link of [polyline]) {
     const linkKind = link.kind ?? "predecessor";
     if (linkKind !== "predecessor") continue;
-    if (link.broken) continue;
     out.push(
       ...linkSnapAnchorsForPolyline(
         link,
@@ -363,6 +366,42 @@ export function connectionSnapAnchors(
   );
 }
 
+export function linkSpeechBubbleAddOffer(
+  link: TimelineLinkPolyline,
+  pointer: { x: number; y: number },
+): SpeechBubbleAddOffer | null {
+  const linkKind = link.kind ?? "predecessor";
+  let target: SpeechBubble["target"] | null = null;
+  if (linkKind === "predecessor") {
+    target = { kind: "predecessor", id: link.toId, peer: link.fromId };
+  } else if (linkKind === "connection") {
+    const { fromId, toId } = link;
+    const id = fromId < toId ? fromId : toId;
+    const peer = fromId < toId ? toId : fromId;
+    target = { kind: "connection", id, peer };
+  }
+  if (target == null) return null;
+
+  let bestRatio: number | null = null;
+  let bestDist = Infinity;
+  for (const ratio of CHART_LINK_RETARGET_RATIOS) {
+    const bodyPoint = pointOnPolylineAtRatio(link.points, ratio);
+    if (bodyPoint == null) continue;
+    const x = chartBubbleViewportX(bodyPoint.x, 0, "viewport");
+    const y = bodyPoint.y;
+    const dist = Math.hypot(pointer.x - x, pointer.y - y);
+    if (dist < bestDist) {
+      bestDist = dist;
+      bestRatio = ratio;
+    }
+  }
+  if (bestRatio == null) return null;
+  return {
+    target,
+    attach: { side: CHART_LINK_RETARGET_SIDE, ratio: bestRatio },
+  };
+}
+
 export function linkBubbleAttachPointFromPolyline(
   points: readonly number[],
   scrollX: number,
@@ -371,7 +410,10 @@ export function linkBubbleAttachPointFromPolyline(
   void attach.side;
   const bodyPoint = pointOnPolylineAtRatio(points, attach.ratio);
   if (bodyPoint == null) return null;
-  return { x: bodyPoint.x - scrollX, y: bodyPoint.y };
+  return {
+    x: chartBubbleViewportX(bodyPoint.x, scrollX, "viewport"),
+    y: bodyPoint.y,
+  };
 }
 
 /** 書き出し SVG／HTML 用の折れ線（チャート原点・scroll 0）。 */
