@@ -135,18 +135,20 @@ export function resolveChartRetargetSnapHighlight(
   );
   let best: BubbleSnapAnchor | null = null;
   let bestDist = Infinity;
-  for (const anchor of [...validStatic, ...validRows, ...validBubbles]) {
-    const distance = snapAnchorDistance(
-      pointer,
-      anchor,
-      anchor.target.kind === "row" ? rowCandidateYOffset : 0,
-    );
-    if (distance > radius) continue;
+  const consider = (
+    anchor: BubbleSnapAnchor,
+    yOffset: number,
+  ) => {
+    const distance = snapAnchorDistance(pointer, anchor, yOffset);
+    if (distance > radius) return;
     if (distance < bestDist) {
       best = anchor;
       bestDist = distance;
     }
-  }
+  };
+  for (const anchor of validStatic) consider(anchor, 0);
+  for (const anchor of validRows) consider(anchor, rowCandidateYOffset);
+  for (const anchor of validBubbles) consider(anchor, 0);
   return best;
 }
 
@@ -255,19 +257,17 @@ export function chartRetargetAnchorPointForCandidate(
   freshRowAnchors: readonly BubbleSnapAnchor[] = [],
   freshBubbleAnchors: readonly BubbleSnapAnchor[] = [],
 ): { x: number; y: number } | null {
-  if (anchor.target.kind === "bubble") {
+  const freshBubble = freshBubbleAnchors.find((item) => item.key === anchor.key);
+  if (freshBubble != null) {
     const layout = paints.get(anchor.target.id);
-    if (layout == null) {
-      const fresh = freshBubbleAnchors.find((item) => item.key === anchor.key);
-      if (fresh == null) return null;
-      return { x: fresh.x, y: fresh.y };
+    if (layout != null) {
+      return bubbleAttachPointOnBox(layout.box, anchor.attach);
     }
-    return bubbleAttachPointOnBox(layout.box, anchor.attach);
+    return { x: freshBubble.x, y: freshBubble.y };
   }
-  if (anchor.target.kind === "row") {
-    const fresh = freshRowAnchors.find((item) => item.key === anchor.key);
-    if (fresh == null) return null;
-    return { x: fresh.x, y: fresh.y + rowCandidateYOffset };
+  const freshRow = freshRowAnchors.find((item) => item.key === anchor.key);
+  if (freshRow != null) {
+    return { x: freshRow.x, y: freshRow.y + rowCandidateYOffset };
   }
   return { x: anchor.x, y: anchor.y };
 }

@@ -719,7 +719,8 @@ export function SidebarBubbles({
 
   useEffect(() => {
     const barHighlight =
-      retargetHighlight != null && retargetHighlight.target.kind === "bar"
+      retargetHighlight != null &&
+      chartBarRetargetCandidates.some((item) => item.key === retargetHighlight.key)
         ? retargetHighlight
         : null;
     onSidebarChartBarRetargetChange?.({
@@ -727,6 +728,7 @@ export function SidebarBubbles({
       highlight: barHighlight,
     });
   }, [
+    chartBarRetargetCandidates,
     onSidebarChartBarRetargetChange,
     retargetActive,
     retargetHighlight,
@@ -750,15 +752,16 @@ export function SidebarBubbles({
         const snap = drag.highlight;
         if (snap == null) return;
         const commit = chartRetargetCommitFromCandidate(snap);
-        const newAnchor =
-          snap.target.kind === "bar"
-            ? { x: snap.x, y: snap.y }
-            : chartRetargetAnchorPointForCandidate(
-                snap,
-                paintLayoutMap,
-                0,
-                drag.rowCandidates,
-              );
+        const newAnchor = chartBarRetargetCandidates.some(
+          (item) => item.key === snap.key,
+        )
+          ? { x: snap.x, y: snap.y }
+          : chartRetargetAnchorPointForCandidate(
+              snap,
+              paintLayoutMap,
+              0,
+              drag.rowCandidates,
+            );
         if (newAnchor == null) return;
         const { dx, dy } = speechBubbleDxDyPreservingBoxScreenPosition({
           boxLeft: drag.boxLeft,
@@ -812,6 +815,7 @@ export function SidebarBubbles({
       }
     },
     [
+      chartBarRetargetCandidates,
       list,
       onCommitBubbleMove,
       onCommitBubbleRetarget,
