@@ -5,7 +5,10 @@ import {
   nearestPointOnRectToPoint,
   type SidebarBubblePaintLayout,
 } from "./bubbleLayout";
-import type { BubbleSnapAnchor } from "./bubbleSnapAnchor";
+import type {
+  BubbleSnapAnchor,
+  SpeechBubbleAddOffer,
+} from "./bubbleSnapAnchor";
 import { speechBubblesById, speechBubblesFollowingRoot } from "./bubbleGraph";
 import { connectionPairKey } from "./connections";
 import { pointOnPolylineAtRatio } from "./dependencies";
@@ -360,6 +363,43 @@ export function connectionSnapAnchors(
         bubble.attach.ratio === ratio,
     }),
   );
+}
+
+export function linkSpeechBubbleAddOffer(
+  link: TimelineLinkPolyline,
+  scrollX: number,
+  pointer: { x: number; y: number },
+): SpeechBubbleAddOffer | null {
+  const linkKind = link.kind ?? "predecessor";
+  let target: SpeechBubble["target"] | null = null;
+  if (linkKind === "predecessor") {
+    target = { kind: "predecessor", id: link.toId, peer: link.fromId };
+  } else if (linkKind === "connection") {
+    const { fromId, toId } = link;
+    const id = fromId < toId ? fromId : toId;
+    const peer = fromId < toId ? toId : fromId;
+    target = { kind: "connection", id, peer };
+  }
+  if (target == null) return null;
+
+  let bestRatio: number | null = null;
+  let bestDist = Infinity;
+  for (const ratio of CHART_LINK_RETARGET_RATIOS) {
+    const bodyPoint = pointOnPolylineAtRatio(link.points, ratio);
+    if (bodyPoint == null) continue;
+    const x = bodyPoint.x - scrollX;
+    const y = bodyPoint.y;
+    const dist = Math.hypot(pointer.x - x, pointer.y - y);
+    if (dist < bestDist) {
+      bestDist = dist;
+      bestRatio = ratio;
+    }
+  }
+  if (bestRatio == null) return null;
+  return {
+    target,
+    attach: { side: CHART_LINK_RETARGET_SIDE, ratio: bestRatio },
+  };
 }
 
 export function linkBubbleAttachPointFromPolyline(

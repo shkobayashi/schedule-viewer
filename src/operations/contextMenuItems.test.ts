@@ -75,6 +75,8 @@ function handlers(): ContextMenuItemHandlers {
     startConnectionLink: vi.fn(),
     createSpeechBubbleForRow: vi.fn(),
     createSpeechBubbleForTaskContextMenu: vi.fn(),
+    createSpeechBubbleForLinkContextMenu: vi.fn(),
+    createSpeechBubbleForMilestoneContextMenu: vi.fn(),
     deleteSpeechBubble: vi.fn(),
     toggleSpeechBubbleCollapsed: vi.fn(),
     commitSpeechBubbleStyle: vi.fn(),
@@ -252,6 +254,7 @@ describe("buildContextMenuItems", () => {
     );
     expect(itemIds(items)).not.toContain(OPERATION_ID.showOnlyMilestoneMark);
     expect(itemIds(items)).toEqual([
+      OPERATION_ID.addSpeechBubble,
       OPERATION_ID.hideMilestoneMark,
       OPERATION_ID.editMilestone,
       OPERATION_ID.toggleMilestoneConfidence,
@@ -261,28 +264,60 @@ describe("buildContextMenuItems", () => {
   });
 
   it("lists only unlink for a connection", () => {
-    const { items, calls } = itemsFor({
-      kind: "link",
-      fromId: "task-1",
-      toId: "task-2",
-      linkKind: "connection",
-    });
-    expect(itemIds(items)).toEqual([OPERATION_ID.unlinkConnection]);
+    const { items, calls } = itemsFor(
+      {
+        kind: "link",
+        fromId: "task-1",
+        toId: "task-2",
+        linkKind: "connection",
+      },
+      {
+        linkContextMenu: { clientX: 120, clientY: 80 },
+      },
+    );
+    expect(itemIds(items)).toEqual([
+      OPERATION_ID.addSpeechBubble,
+      OPERATION_ID.unlinkConnection,
+    ]);
     expect(labelOf(items, OPERATION_ID.unlinkConnection)).toBe("繋がりを外す");
+    select(items, OPERATION_ID.addSpeechBubble);
+    expect(calls.createSpeechBubbleForLinkContextMenu).toHaveBeenCalledWith(
+      "task-1",
+      "task-2",
+      "connection",
+      120,
+      80,
+    );
     select(items, OPERATION_ID.unlinkConnection);
     expect(calls.removeTaskConnection).toHaveBeenCalledWith("task-1", "task-2");
     expect(calls.removePredecessorLink).not.toHaveBeenCalled();
   });
 
   it("lists only unlink for a predecessor", () => {
-    const { items, calls } = itemsFor({
-      kind: "link",
-      fromId: "task-1",
-      toId: "task-2",
-      linkKind: "predecessor",
-    });
-    expect(itemIds(items)).toEqual([OPERATION_ID.unlinkPredecessor]);
+    const { items, calls } = itemsFor(
+      {
+        kind: "link",
+        fromId: "task-1",
+        toId: "task-2",
+        linkKind: "predecessor",
+      },
+      {
+        linkContextMenu: { clientX: 44, clientY: 99 },
+      },
+    );
+    expect(itemIds(items)).toEqual([
+      OPERATION_ID.addSpeechBubble,
+      OPERATION_ID.unlinkPredecessor,
+    ]);
     expect(labelOf(items, OPERATION_ID.unlinkPredecessor)).toBe("線を外す");
+    select(items, OPERATION_ID.addSpeechBubble);
+    expect(calls.createSpeechBubbleForLinkContextMenu).toHaveBeenCalledWith(
+      "task-1",
+      "task-2",
+      "predecessor",
+      44,
+      99,
+    );
     select(items, OPERATION_ID.unlinkPredecessor);
     expect(calls.removePredecessorLink).toHaveBeenCalledWith("task-1", "task-2");
     expect(calls.removeTaskConnection).not.toHaveBeenCalled();

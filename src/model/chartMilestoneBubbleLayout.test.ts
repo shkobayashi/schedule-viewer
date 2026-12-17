@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { bubbleAttachPointOnBox } from "./bubbleLayout";
 import {
   chartMilestoneBubbleLayoutEnvFromBand,
+  chartMilestoneDiamondRectInBand,
   layoutChartMilestoneBubblePaint,
   layoutVisibleChartMilestoneBubblePaints,
+  milestoneSpeechBubbleAddOffer,
 } from "./chartMilestoneBubbleLayout";
 import { layoutMilestoneBand } from "./milestones";
 import type { Milestone, SpeechBubble } from "./types";
@@ -127,5 +130,26 @@ describe("chartMilestoneBubbleLayout", () => {
 
   it("layoutMilestoneBand_exportsCenterYForMilestone", () => {
     expect(bandLayout.centerYById.get(MS_ID)).toBe(13);
+  });
+
+  it("milestoneSpeechBubbleAddOffer_usesNearestDiamondMidpoint", () => {
+    const env = testEnv(0);
+    const diamond = chartMilestoneDiamondRectInBand(env, MS_ID);
+    expect(diamond).not.toBeNull();
+    const box = {
+      left: diamond!.x - env.scrollX,
+      top: diamond!.y,
+      width: diamond!.width,
+      height: diamond!.height,
+    };
+    const rightMid = bubbleAttachPointOnBox(box, { side: "right", ratio: 0.5 });
+    const offer = milestoneSpeechBubbleAddOffer(env, MS_ID, rightMid);
+    expect(offer).not.toEqual(null);
+    expect(offer!.attach.side).toBe("right");
+    expect(offer!.attach.ratio).toBe(0.5);
+    expect(offer!.target).toEqual({ kind: "milestone", id: MS_ID });
+    expect(
+      milestoneSpeechBubbleAddOffer(env, "00000000-0000-4000-8000-000000009999"),
+    ).toBeNull();
   });
 });

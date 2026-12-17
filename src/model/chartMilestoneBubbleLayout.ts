@@ -6,7 +6,10 @@ import {
   nearestPointOnRectToPoint,
   type SidebarBubblePaintLayout,
 } from "./bubbleLayout";
-import type { BubbleSnapAnchor } from "./bubbleSnapAnchor";
+import type {
+  BubbleSnapAnchor,
+  SpeechBubbleAddOffer,
+} from "./bubbleSnapAnchor";
 import { speechBubblesById, speechBubblesFollowingRoot } from "./bubbleGraph";
 import type { MilestoneBandLayout } from "./milestones";
 import { daysBetween } from "./dates";
@@ -261,6 +264,35 @@ export function chartMilestoneBubbleLayoutEnvFromBand(input: {
       input.measuredHeightFor ??
       ((bubble) =>
         estimateSidebarBubbleMeasuredHeight(bubble.text, bubble.width, input.scale)),
+  };
+}
+
+export function milestoneSpeechBubbleAddOffer(
+  env: ChartMilestoneBubbleLayoutEnv,
+  milestoneId: ScheduleId,
+  pointer: { x: number; y: number },
+): SpeechBubbleAddOffer | null {
+  const diamond = chartMilestoneDiamondRectInBand(env, milestoneId);
+  if (diamond == null) return null;
+  const box = {
+    left: diamond.x - env.scrollX,
+    top: diamond.y,
+    width: diamond.width,
+    height: diamond.height,
+  };
+  let bestSide: BubbleAttach["side"] = "top";
+  let bestDist = Infinity;
+  for (const side of CHART_MILESTONE_SNAP_SIDES) {
+    const point = bubbleAttachPointOnBox(box, { side, ratio: 0.5 });
+    const dist = Math.hypot(pointer.x - point.x, pointer.y - point.y);
+    if (dist < bestDist) {
+      bestDist = dist;
+      bestSide = side;
+    }
+  }
+  return {
+    target: { kind: "milestone", id: milestoneId },
+    attach: { side: bestSide, ratio: 0.5 },
   };
 }
 

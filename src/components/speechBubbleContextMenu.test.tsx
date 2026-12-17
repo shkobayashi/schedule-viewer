@@ -145,6 +145,8 @@ function speechBubbleHandlers(
     startConnectionLink: vi.fn(),
     createSpeechBubbleForRow: vi.fn(),
     createSpeechBubbleForTaskContextMenu: vi.fn(),
+    createSpeechBubbleForLinkContextMenu: vi.fn(),
+    createSpeechBubbleForMilestoneContextMenu: vi.fn(),
     deleteSpeechBubble: vi.fn(),
     toggleSpeechBubbleCollapsed: vi.fn(),
     commitSpeechBubbleStyle,

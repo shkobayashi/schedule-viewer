@@ -68,6 +68,12 @@ import {
   barSpeechBubbleAddOffer,
   chartBarBubbleLayoutEnvFromTimeline,
 } from "./model/chartBarBubbleLayout";
+import {
+  chartMilestoneBubbleLayoutEnvFromBand,
+  milestoneSpeechBubbleAddOffer,
+} from "./model/chartMilestoneBubbleLayout";
+import { linkSpeechBubbleAddOffer } from "./model/chartLinkBubbleLayout";
+import { connectionPairKey } from "./model/connections";
 import { buildTimelineTaskAnchors } from "./model/timelineLiveAnchors";
 import {
   contextMenuTarget,
@@ -5088,6 +5094,88 @@ function App() {
     ],
   );
 
+  const createSpeechBubbleForLinkContextMenu = useCallback(
+    (
+      fromId: ScheduleId,
+      toId: ScheduleId,
+      linkKind: "predecessor" | "connection",
+      clientX: number,
+      clientY: number,
+    ) => {
+      const overlay =
+        mainRef.current?.querySelector(".chart-bar-bubbles-overlay") ??
+        mainRef.current?.querySelector(".timeline-body");
+      if (!(overlay instanceof HTMLElement)) return;
+      const overlayRect = overlay.getBoundingClientRect();
+      const pointer = {
+        x: clientX - overlayRect.left,
+        y: clientY - overlayRect.top,
+      };
+      const polylines = linkPolylinesRef.current;
+      const link =
+        linkKind === "predecessor"
+          ? polylines.find(
+              (item) =>
+                (item.kind ?? "predecessor") === "predecessor" &&
+                item.fromId === fromId &&
+                item.toId === toId,
+            )
+          : polylines.find(
+              (item) =>
+                item.kind === "connection" &&
+                connectionPairKey(item.fromId, item.toId) ===
+                  connectionPairKey(fromId, toId),
+            );
+      if (link == null) return;
+      const offer = linkSpeechBubbleAddOffer(link, scrollX, pointer);
+      if (offer == null) return;
+      schedule.createSpeechBubbleFromOffer(offer);
+    },
+    [schedule, scrollX],
+  );
+
+  const createSpeechBubbleForMilestoneContextMenu = useCallback(
+    (milestoneId: ScheduleId, clientX: number, clientY: number) => {
+      const host = mainRef.current?.querySelector(
+        ".timeline-milestone-band-host",
+      );
+      if (!(host instanceof HTMLElement)) return;
+      const hostRect = host.getBoundingClientRect();
+      const pointer = {
+        x: clientX - hostRect.left,
+        y: clientY - hostRect.top,
+      };
+      const env = chartMilestoneBubbleLayoutEnvFromBand({
+        bandLayout: milestoneBandLayout,
+        milestones,
+        scrollX,
+        viewportWidth: Math.max(200, timelineWidth),
+        scale: uiScale,
+        pxPerDay,
+        dateToX,
+        diamondSize: milestoneDiamondSize,
+        collapsedBubbleIds: schedule.collapsedBubbleIdSet,
+        bubblesHidden: schedule.bubblesHidden,
+        bandVisible: milestoneBandHeight > 0,
+      });
+      const offer = milestoneSpeechBubbleAddOffer(env, milestoneId, pointer);
+      if (offer == null) return;
+      schedule.createSpeechBubbleFromOffer(offer);
+    },
+    [
+      dateToX,
+      milestoneBandHeight,
+      milestoneBandLayout,
+      milestoneDiamondSize,
+      milestones,
+      pxPerDay,
+      schedule,
+      scrollX,
+      timelineWidth,
+      uiScale,
+    ],
+  );
+
   const openMilestoneContextMenu = useCallback(
     (milestoneId: ScheduleId, x: number, y: number) => {
       if (linkSourceId != null) return;
@@ -5276,6 +5364,8 @@ function App() {
       startConnectionLink,
       createSpeechBubbleForRow: schedule.createSpeechBubbleForRow,
       createSpeechBubbleForTaskContextMenu,
+      createSpeechBubbleForLinkContextMenu,
+      createSpeechBubbleForMilestoneContextMenu,
       deleteSpeechBubble: schedule.deleteSpeechBubble,
       toggleSpeechBubbleCollapsed: schedule.toggleSpeechBubbleCollapsed,
       commitSpeechBubbleStyle: schedule.commitSpeechBubbleStyle,
@@ -5305,6 +5395,8 @@ function App() {
       startConnectionLink,
       schedule.createSpeechBubbleForRow,
       createSpeechBubbleForTaskContextMenu,
+      createSpeechBubbleForLinkContextMenu,
+      createSpeechBubbleForMilestoneContextMenu,
       schedule.deleteSpeechBubble,
       schedule.toggleSpeechBubbleCollapsed,
       schedule.commitSpeechBubbleStyle,
@@ -5325,6 +5417,14 @@ function App() {
               clientX: contextMenu.x,
               clientY: contextMenu.y,
             }
+          : undefined,
+      linkContextMenu:
+        contextMenu.kind === "link"
+          ? { clientX: contextMenu.x, clientY: contextMenu.y }
+          : undefined,
+      milestoneContextMenu:
+        contextMenu.kind === "milestone"
+          ? { clientX: contextMenu.x, clientY: contextMenu.y }
           : undefined,
       categories,
       outline,
