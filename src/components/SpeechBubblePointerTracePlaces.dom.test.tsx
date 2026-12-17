@@ -345,4 +345,84 @@ describe("SpeechBubblePointerTracePlaces", () => {
       resetSpeechBubblePointerTraceForTests();
     }
   }, 120000);
+
+  it("pointer trace records press then drag-start once from the retarget handle at every bubble place", async () => {
+    for (const [index, place] of BUBBLE_PLACE_MOUNTS.entries()) {
+      const jsonPath = `/tmp/pointer-trace-places-handle-${index}.json`;
+      await place.mount(jsonPath);
+
+      const bubble = await waitFor(() => bubbleByText(place.bubbleText));
+      await enablePointerTraceListening();
+
+      realPrimaryClick(bodyHost(bubble));
+      await expectSelectedBubbleIds([place.bubbleId]);
+
+      await clearPointerTraceKeepingListeners();
+
+      const handle = document.querySelector(".sidebar-bubble-retarget-handle");
+      if (handle == null) {
+        throw new Error(`retarget handle missing for ${place.label}`);
+      }
+
+      const rect = handle.getBoundingClientRect();
+      const startClientX = Math.round(rect.left + rect.width / 2);
+      const startClientY = Math.round(rect.top + rect.height / 2);
+
+      dispatchPrimaryPointerDrag(handle, {
+        startClientX,
+        startClientY,
+        endClientX: startClientX + 20,
+        endClientY: startClientY + 20,
+        thresholdPx: 3,
+      });
+
+      const gestureTypes = tailGestureTypesForBubble(place.bubbleId);
+      expect(gestureTypes).toEqual(["press", "drag-start"]);
+      expect(gestureTypes.filter((type) => type === "press")).toHaveLength(1);
+      expect(gestureTypes.filter((type) => type === "drag-start")).toHaveLength(1);
+
+      cleanup();
+      resetSpeechBubblePointerTraceForTests();
+    }
+  }, 120000);
+
+  it("pointer trace records press then drag-start once from the retarget hit at every bubble place", async () => {
+    for (const [index, place] of BUBBLE_PLACE_MOUNTS.entries()) {
+      const jsonPath = `/tmp/pointer-trace-places-hit-${index}.json`;
+      await place.mount(jsonPath);
+
+      const bubble = await waitFor(() => bubbleByText(place.bubbleText));
+      await enablePointerTraceListening();
+
+      realPrimaryClick(bodyHost(bubble));
+      await expectSelectedBubbleIds([place.bubbleId]);
+
+      await clearPointerTraceKeepingListeners();
+
+      const hit = document.querySelector(".sidebar-bubble-retarget-hit");
+      if (hit == null) {
+        throw new Error(`retarget hit missing for ${place.label}`);
+      }
+
+      const rect = hit.getBoundingClientRect();
+      const startClientX = Math.round(rect.left + rect.width / 2);
+      const startClientY = Math.round(rect.top + rect.height / 2);
+
+      dispatchPrimaryPointerDrag(hit, {
+        startClientX,
+        startClientY,
+        endClientX: startClientX + 20,
+        endClientY: startClientY + 20,
+        thresholdPx: 3,
+      });
+
+      const gestureTypes = tailGestureTypesForBubble(place.bubbleId);
+      expect(gestureTypes).toEqual(["press", "drag-start"]);
+      expect(gestureTypes.filter((type) => type === "press")).toHaveLength(1);
+      expect(gestureTypes.filter((type) => type === "drag-start")).toHaveLength(1);
+
+      cleanup();
+      resetSpeechBubblePointerTraceForTests();
+    }
+  }, 120000);
 });
