@@ -29,7 +29,7 @@ schedule-viewer のデスクトップ版ウィンドウと連携するスキル�
 | 起点・画面・ファイルの差分と分類 | `baseline_diffs` | `--screen baseline_diffs` |
 | 選択が1件のときのタスク（「このタスク」） | `selected_task` | `--screen selected_task` |
 | 編集の選択（「これらのタスク」） | `selected_tasks` | `--screen selected_tasks` |
-| 左の一覧で選ばれている吹き出し | `selected_bubbles` | `--screen selected_bubbles` |
+| 選ばれている吹き出し（左の一覧とチャートは同じ選択） | `selected_bubbles` | `--screen selected_bubbles` |
 | オンな絞り込みと残るタスク | `filtered_tasks` | `--screen filtered_tasks` |
 | 画面のスケジュール JSON 全体 | `current_schedule` | `--screen current_schedule` |
 
