@@ -8,7 +8,6 @@ import {
   bubbleAnchorFraction,
   bubbleAnchorPointInViewport,
   bubbleAttachPointInViewport,
-  bubbleAttachPointOnBox,
   bubbleRowViewportPlacement,
   layoutSidebarBubblePaint,
   bubbleSpeechBubbleAddOffer,

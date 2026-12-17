@@ -1038,21 +1038,6 @@ function parentBubbleAttachPointInOverlay(
   return bubbleAttachPointOnBox(box, attach);
 }
 
-function collapsedMarkerAttachPointInOverlay(
-  parentId: string,
-  attach: BubbleAttach,
-): { x: number; y: number } {
-  const marker = document.querySelector(
-    `button.sidebar-bubble-collapsed-marker[data-bubble-id="${parentId}"]`,
-  );
-  if (!(marker instanceof HTMLElement)) throw new Error("collapsed marker missing");
-  const left = Number.parseFloat(marker.style.left);
-  const top = Number.parseFloat(marker.style.top);
-  const width = Number.parseFloat(marker.style.width);
-  const height = Number.parseFloat(marker.style.height);
-  return bubbleAttachPointOnBox({ left, top, width, height }, attach);
-}
-
 function clientPointOnTaskBarRightMid(taskId: ScheduleId): {
   clientX: number;
   clientY: number;
