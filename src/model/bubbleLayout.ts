@@ -649,6 +649,7 @@ function parentBubbleVisible(
     return rowPlacementForBubble(bubble, byId, env) != null;
   }
   const parentId = bubble.target.id;
+  if (env.collapsedBubbleIds.has(parentId)) return false;
   return paints.has(parentId);
 }
 
@@ -690,11 +691,7 @@ export function layoutVisibleSidebarBubblePaints(
       }
       const parentPaint = paints.get(bubble.target.id);
       if (parentPaint == null) continue;
-      const parentCollapsed = env.collapsedBubbleIds.has(bubble.target.id);
-      const parentBox = parentCollapsed
-        ? sidebarBubbleCollapsedMarkerBox(parentPaint.anchorPoint, env.scale)
-        : parentPaint.box;
-      const anchorPoint = bubbleAttachPointOnBox(parentBox, bubble.attach);
+      const anchorPoint = bubbleAttachPointOnBox(parentPaint.box, bubble.attach);
       const box = bubbleBoxInViewport({
         anchorPoint,
         dx: bubble.dx,

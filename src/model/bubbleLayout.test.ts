@@ -479,13 +479,7 @@ describe("bubbleOnBubble layout", () => {
     });
     const paints = layoutVisibleSidebarBubblePaints(bubbles, env);
     expect(paints.has(BUBBLE_PARENT)).toBe(true);
-    expect(paints.has(BUBBLE_CHILD)).toBe(true);
-    const parentPaint = paints.get(BUBBLE_PARENT)!;
-    const childPaint = paints.get(BUBBLE_CHILD)!;
-    const markerBox = sidebarBubbleCollapsedMarkerBox(parentPaint.anchorPoint, 1);
-    expect(childPaint.anchorPoint).toEqual(
-      bubbleAttachPointOnBox(markerBox, bubbles.find((b) => b.id === BUBBLE_CHILD)!.attach),
-    );
+    expect(paints.has(BUBBLE_CHILD)).toBe(false);
     expect(bubbles).toHaveLength(2);
   });
 

@@ -2060,9 +2060,37 @@ describe("AddSpeechBubbleTargets", () => {
         await dismissAutoEditIfPresent();
         const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
         const added = latestBubbleFromDoc(doc);
-        const expected = collapsedMarkerAttachPointInOverlay(PARENT_BUBBLE_ID, added.attach);
+        expect(
+          document.querySelector(
+            `.sidebar-bubbles-overlay .sidebar-bubble-tail-hit[data-bubble-id="${added.id}"]`,
+          ),
+        ).toBeNull();
+        realPrimaryClick(marker);
+        const parentExpanded = await waitFor(() => {
+          const el = document.querySelector(`[data-bubble-id="${PARENT_BUBBLE_ID}"]`);
+          if (!(el instanceof HTMLElement)) throw new Error("parent bubble missing");
+          if (!el.classList.contains("sidebar-bubble")) {
+            throw new Error("parent still collapsed");
+          }
+          return el;
+        });
+        const parentLeft = Number.parseFloat(parentExpanded.style.left);
+        const parentTop = Number.parseFloat(parentExpanded.style.top);
+        const parentWidth = Number.parseFloat(parentExpanded.style.width);
+        let parentHeight = parentExpanded.offsetHeight;
+        if (parentHeight <= 0) {
+          const fromStyle = Number.parseFloat(parentExpanded.style.height);
+          parentHeight =
+            Number.isFinite(fromStyle) && fromStyle > 0 ? fromStyle : 0;
+        }
+        const expectedAttach = bubbleAttachPointOnBox(
+          { left: parentLeft, top: parentTop, width: parentWidth, height: parentHeight },
+          added.attach,
+        );
         await waitFor(() => {
-          expectTailAnchorMatches(added.id, ".sidebar-bubbles-overlay", expected);
+          const tail = readTailAnchorOverlay(added.id, ".sidebar-bubbles-overlay");
+          expect(tail.x).toBe(expectedAttach.x);
+          expect(tail.y).toBe(expectedAttach.y);
         });
       },
     },
