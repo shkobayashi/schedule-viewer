@@ -55,6 +55,7 @@
 | `/consult` 相談モード | [consult](../.cursor/skills/consult/SKILL.md) + [session.md](../.cursor/skills/consult/references/session.md) + [consult.mdc](../.cursor/rules/consult.mdc) |
 | 起動中の相談・試し計画（Issue #490 #344） | [schedule-talk/references/consultation-flow.md](../.cursor/skills/schedule-talk/references/consultation-flow.md) |
 | 日本語（チャット含む） | [japanese-prose.mdc](../.cursor/rules/japanese-prose.mdc) **J1–J5**、[japanese-prose-examples.md](japanese-prose-examples.md)、[分析](japanese-prose-principles-analysis.md) |
+| 吹き出しのスナップ錨と追加の offer | [speech-bubble-snap.mdc](../.cursor/rules/speech-bubble-snap.mdc) |
 | スケジュール JSON | write-schedule（他リポジトリ可） |
 | メンバー / カレンダー / 色 / workspace / 拡張項目 | write-members, write-calendar, write-colors, write-workspace, write-fields |
 | スケジュール schema | [update-schedule-schema](../.cursor/skills/update-schedule-schema/SKILL.md) |
