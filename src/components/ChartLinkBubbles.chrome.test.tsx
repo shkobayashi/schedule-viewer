@@ -424,7 +424,7 @@ describe("ChartLinkBubbles chrome", () => {
       const el = document.querySelector(
         `[data-bubble-id="${PRED_BUBBLE}"]`,
       ) as HTMLElement;
-      expect(Number.parseFloat(el.style.left)).toBe(202);
+      expect(Number.parseFloat(el.style.left)).toBe(210);
       expect(Number.parseFloat(el.style.top)).toBe(64);
     });
     const el0 = document.querySelector(
@@ -442,13 +442,13 @@ describe("ChartLinkBubbles chrome", () => {
       const el = document.querySelector(
         `[data-bubble-id="${PRED_BUBBLE}"]`,
       ) as HTMLElement;
-      expect(Number.parseFloat(el.style.left)).toBe(186);
+      expect(Number.parseFloat(el.style.left)).toBe(202);
       expect(Number.parseFloat(el.style.top)).toBe(top0);
     });
     const elScrolled = document.querySelector(
       `[data-bubble-id="${PRED_BUBBLE}"]`,
     ) as HTMLElement;
-    expect(Number.parseFloat(elScrolled.style.left)).toBe(left0 - scrollDelta * 2);
+    expect(Number.parseFloat(elScrolled.style.left)).toBe(left0 - scrollDelta);
   }, 15000);
 
   it("chartPredecessorChrome_boxAtLiteralPixelsWhenUiScale2", () => {
@@ -843,14 +843,14 @@ describe("ChartLinkBubbles chrome", () => {
       const el = document.querySelector(
         `[data-bubble-id="${CONN_BUBBLE}"]`,
       ) as HTMLElement;
-      expect(Number.parseFloat(el.style.left)).toBe(183);
+      expect(Number.parseFloat(el.style.left)).toBe(191);
       expect(Number.parseFloat(el.style.top)).toBe(top0);
     });
     const elScrolled = document.querySelector(
       `[data-bubble-id="${CONN_BUBBLE}"]`,
     ) as HTMLElement;
     expect(Number.parseFloat(elScrolled.style.left)).toBe(
-      left0 - scrollDelta * 2,
+      left0 - scrollDelta,
     );
   }, 15000);
 

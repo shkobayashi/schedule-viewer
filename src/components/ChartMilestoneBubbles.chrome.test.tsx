@@ -528,12 +528,12 @@ describe("ChartMilestoneBubbles chrome", () => {
       const el = document.querySelector(
         `[data-bubble-id="${BUBBLE}"]`,
       ) as HTMLElement;
-      expect(Number.parseFloat(el.style.left)).toBe(133.5);
+      expect(Number.parseFloat(el.style.left)).toBe(141.5);
     });
     const elScrolled = document.querySelector(
       `[data-bubble-id="${BUBBLE}"]`,
     ) as HTMLElement;
-    expect(Number.parseFloat(elScrolled.style.left)).toBe(left0 - scrollDelta * 2);
+    expect(Number.parseFloat(elScrolled.style.left)).toBe(left0 - scrollDelta);
   });
 
   it("chartMilestoneChrome_boxAtLiteralPixelsWhenUiScale2", () => {

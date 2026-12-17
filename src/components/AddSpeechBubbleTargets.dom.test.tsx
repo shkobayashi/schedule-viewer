@@ -949,6 +949,110 @@ function assertLatestBubble(
   expect(added.attach).toEqual(attach);
 }
 
+function latestBubbleFromDoc(doc: ScheduleDocument) {
+  const bubbles = doc.bubbles ?? [];
+  expect(bubbles.length).toBeGreaterThan(0);
+  return bubbles[bubbles.length - 1]!;
+}
+
+const MILESTONE_DIAMOND_EDGE_PX = 11;
+
+function readTailAnchorOverlay(
+  bubbleId: string,
+  overlaySelector: string,
+): { x: number; y: number } {
+  const hit = document.querySelector(
+    `${overlaySelector} .sidebar-bubble-tail-hit[data-bubble-id="${bubbleId}"]`,
+  );
+  if (hit == null) throw new Error(`tail hit missing: ${bubbleId}`);
+  const x1 = hit.getAttribute("x1");
+  const y1 = hit.getAttribute("y1");
+  if (x1 == null || y1 == null) throw new Error("tail anchor attrs missing");
+  return { x: Number(x1), y: Number(y1) };
+}
+
+function expectTailAnchorMatches(
+  bubbleId: string,
+  overlaySelector: string,
+  expected: { x: number; y: number },
+) {
+  const tail = readTailAnchorOverlay(bubbleId, overlaySelector);
+  expect(tail.x).toBe(expected.x);
+  expect(tail.y).toBe(expected.y);
+}
+
+function sidebarRowEastEdgeMidpointForTask(taskId: ScheduleId): { x: number; y: number } {
+  const anchor = readTaskAnchors().find((entry) => entry.id === taskId);
+  if (anchor == null) throw new Error(`anchor missing: ${taskId}`);
+  return { x: 0, y: anchor.y };
+}
+
+function chartBarEastEdgeMidpoint(taskId: ScheduleId): { x: number; y: number } {
+  const anchor = readTaskAnchors().find((entry) => entry.id === taskId);
+  if (anchor == null) throw new Error(`anchor missing: ${taskId}`);
+  return { x: anchor.right, y: anchor.y };
+}
+
+function milestoneTopEdgeMidpointOverlay(): { x: number; y: number } {
+  const diamond = document.querySelector('[data-konva-hit="milestone-diamond"]');
+  if (!(diamond instanceof HTMLElement)) throw new Error("milestone diamond missing");
+  const konvaX = Number.parseFloat(diamond.getAttribute("data-milestone-konva-x") ?? "NaN");
+  const konvaY = Number.parseFloat(diamond.getAttribute("data-milestone-konva-y") ?? "NaN");
+  if (!Number.isFinite(konvaX) || !Number.isFinite(konvaY)) {
+    throw new Error("milestone konva position missing");
+  }
+  const halfEdge = MILESTONE_DIAMOND_EDGE_PX / 2;
+  return { x: konvaX, y: konvaY - halfEdge };
+}
+
+function linkPolylineAnchorAtSavedRatio(
+  doc: ScheduleDocument,
+  link: TimelineLinkPolyline,
+  attach: BubbleAttach,
+): { x: number; y: number } {
+  const polylines = runtimeTimelinePolylines(doc, dateToXApril2026Viewport);
+  const live = polylines.find(
+    (item) =>
+      item.kind === link.kind &&
+      item.fromId === link.fromId &&
+      item.toId === link.toId,
+  );
+  if (live == null) throw new Error("runtime link missing");
+  const bodyPoint = pointOnPolylineAtRatio(live.points, attach.ratio);
+  if (bodyPoint == null) throw new Error("polyline ratio point missing");
+  return bodyPoint;
+}
+
+function parentBubbleAttachPointInOverlay(
+  parentId: string,
+  attach: BubbleAttach,
+): { x: number; y: number } {
+  const parent = document.querySelector(`[data-bubble-id="${parentId}"]`);
+  if (!(parent instanceof HTMLElement)) throw new Error("parent bubble missing");
+  const box = {
+    left: Number.parseFloat(parent.style.left),
+    top: Number.parseFloat(parent.style.top),
+    width: Number.parseFloat(parent.style.width),
+    height: parent.offsetHeight,
+  };
+  return bubbleAttachPointOnBox(box, attach);
+}
+
+function collapsedMarkerAttachPointInOverlay(
+  parentId: string,
+  attach: BubbleAttach,
+): { x: number; y: number } {
+  const marker = document.querySelector(
+    `button.sidebar-bubble-collapsed-marker[data-bubble-id="${parentId}"]`,
+  );
+  if (!(marker instanceof HTMLElement)) throw new Error("collapsed marker missing");
+  const left = Number.parseFloat(marker.style.left);
+  const top = Number.parseFloat(marker.style.top);
+  const width = Number.parseFloat(marker.style.width);
+  const height = Number.parseFloat(marker.style.height);
+  return bubbleAttachPointOnBox({ left, top, width, height }, attach);
+}
+
 function clientPointOnTaskBarRightMid(taskId: ScheduleId): {
   clientX: number;
   clientY: number;
@@ -1025,7 +1129,10 @@ function dependencyLinksFromDocument(doc: ScheduleDocument) {
   return links;
 }
 
-function runtimeTimelinePolylines(doc: ScheduleDocument) {
+function runtimeTimelinePolylines(
+  doc: ScheduleDocument,
+  dateToX: (d: Date) => number = dateToXApril2026,
+) {
   const visibleRows = visibleRowsFromDocument(doc);
   const liveAnchors = liveAnchorsFromDocument();
   const preparedConnectionArcs = prepareTimelineConnectionArcs({
@@ -1035,7 +1142,7 @@ function runtimeTimelinePolylines(doc: ScheduleDocument) {
     rowHeight: TIMELINE_ROW_HEIGHT,
     barHeight: TIMELINE_BAR_HEIGHT,
     bodyHeight: 640,
-    dateToX: dateToXApril2026,
+    dateToX,
     pxPerDay: TIMELINE_PX_PER_DAY,
     liveAnchors,
   });
@@ -1047,6 +1154,10 @@ function runtimeTimelinePolylines(doc: ScheduleDocument) {
     dragPreviewOverrides: null,
     barHeight: TIMELINE_BAR_HEIGHT,
   });
+}
+
+function dateToXApril2026Viewport(d: Date): number {
+  return dateToXApril2026(d) - SCROLLED_ATTACH_SCROLL_X;
 }
 
 function runtimePredecessorLink(doc: ScheduleDocument, fromId: ScheduleId, toId: ScheduleId) {
@@ -1712,6 +1823,252 @@ describe("AddSpeechBubbleTargets", () => {
   ];
 
   it.each(scrolledTableCases.map((row) => [row.name, row.run] as const))(
+    "%s",
+    async (_name, run) => {
+      await run();
+    },
+    20000,
+  );
+
+  const scrolledPaintsTableCases: TableCase[] = [
+    {
+      name: "addSpeechBubble_sidebarRow_scrolledPaintsTailOnTarget",
+      run: async () => {
+        await mountFresh(
+          "/tmp/add-speech-bubble/sidebar-scroll-paint.json",
+          scheduleJsonSingleSidebarTask(),
+        );
+        await expandSidebarUntilTask("設計");
+        await prepareChartViewScrolled();
+        const row = sidebarTaskRow("設計");
+        realContextMenu(row, 180, 120);
+        await chooseAddSpeechBubbleFromMenu();
+        await dismissAutoEditIfPresent();
+        const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+        const added = latestBubbleFromDoc(doc);
+        const expected = sidebarRowEastEdgeMidpointForTask(TASK_DESIGN);
+        await waitFor(() => {
+          expectTailAnchorMatches(added.id, ".sidebar-bubbles-overlay", expected);
+        });
+      },
+    },
+    {
+      name: "addSpeechBubble_chartBar_scrolledPaintsTailOnTarget",
+      run: async () => {
+        await mountFresh(
+          "/tmp/add-speech-bubble/bar-scroll-paint.json",
+          scheduleJsonSingleBarTask(),
+        );
+        await expandSidebarUntilTask("設計");
+        await prepareChartViewScrolled();
+        const point = clientPointOnTaskBarRightMid(CHART_BAR_TASK_A);
+        const bar = document.querySelector('[data-konva-hit="task-bar"]');
+        if (!(bar instanceof HTMLElement)) throw new Error("task bar hit missing");
+        realContextMenu(bar, point.clientX, point.clientY);
+        await chooseAddSpeechBubbleFromMenu();
+        await dismissAutoEditIfPresent();
+        const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+        const added = latestBubbleFromDoc(doc);
+        const expected = chartBarEastEdgeMidpoint(CHART_BAR_TASK_A);
+        await waitFor(() => {
+          expectTailAnchorMatches(added.id, ".chart-bar-bubbles-overlay", expected);
+        });
+      },
+    },
+    {
+      name: "addSpeechBubble_milestone_scrolledPaintsTailOnTarget",
+      run: async () => {
+        await mountFresh(
+          "/tmp/add-speech-bubble/ms-scroll-paint.json",
+          scheduleJsonMilestoneNoBubble(),
+        );
+        await expandSidebarUntilTask("設計");
+        await prepareChartViewScrolled();
+        const diamond = document.querySelector('[data-konva-hit="milestone-diamond"]');
+        if (!(diamond instanceof HTMLElement)) throw new Error("milestone diamond missing");
+        const point = milestoneTopEdgeContextPoint(diamond);
+        try {
+          realContextMenu(diamond, point.clientX, point.clientY);
+          await chooseAddSpeechBubbleFromMenu();
+        } finally {
+          point.restoreHostRect();
+        }
+        await dismissAutoEditIfPresent();
+        const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+        const added = latestBubbleFromDoc(doc);
+        const expected = milestoneTopEdgeMidpointOverlay();
+        await waitFor(() => {
+          expectTailAnchorMatches(
+            added.id,
+            ".chart-milestone-bubbles-overlay",
+            expected,
+          );
+        });
+      },
+    },
+    {
+      name: "addSpeechBubble_predecessor_scrolledPaintsTailOnTarget",
+      run: async () => {
+        await mountFresh(
+          "/tmp/add-speech-bubble/pred-scroll-paint.json",
+          scheduleJsonPredecessorLink(false),
+        );
+        await expandSidebarUntilTask("設計");
+        await expandSidebarUntilTask("実装");
+        await prepareChartViewScrolled();
+        const scheduleDoc = await readCurrentScheduleDocument(mcpBridge, invoke);
+        const link = runtimePredecessorLink(
+          scheduleDoc,
+          CHART_LINK_TASK_A,
+          CHART_LINK_TASK_B,
+        );
+        const pointHit = scrolledLinkContextPoint(scheduleDoc, link);
+        await addSpeechBubbleOnScrolledLink(pointHit.clientX, pointHit.clientY);
+        await dismissAutoEditIfPresent();
+        const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+        const added = latestBubbleFromDoc(doc);
+        const expected = linkPolylineAnchorAtSavedRatio(doc, link, added.attach);
+        await waitFor(() => {
+          expectTailAnchorMatches(added.id, ".chart-link-bubbles-overlay", expected);
+        });
+      },
+    },
+    {
+      name: "addSpeechBubble_brokenPredecessor_scrolledPaintsTailOnTarget",
+      run: async () => {
+        await mountFresh(
+          "/tmp/add-speech-bubble/broken-pred-scroll-paint.json",
+          scheduleJsonPredecessorLink(true),
+        );
+        await expandSidebarUntilTask("設計");
+        await expandSidebarUntilTask("実装");
+        await prepareChartViewScrolled();
+        const scheduleDoc = await readCurrentScheduleDocument(mcpBridge, invoke);
+        const link = runtimePredecessorLink(
+          scheduleDoc,
+          CHART_LINK_TASK_A,
+          CHART_LINK_TASK_B,
+        );
+        const pointHit = scrolledLinkContextPoint(scheduleDoc, link);
+        await addSpeechBubbleOnScrolledLink(pointHit.clientX, pointHit.clientY);
+        await dismissAutoEditIfPresent();
+        const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+        const added = latestBubbleFromDoc(doc);
+        const expected = linkPolylineAnchorAtSavedRatio(doc, link, added.attach);
+        await waitFor(() => {
+          expectTailAnchorMatches(added.id, ".chart-link-bubbles-overlay", expected);
+        });
+      },
+    },
+    {
+      name: "addSpeechBubble_connection_scrolledPaintsTailOnTarget",
+      run: async () => {
+        await mountFresh(
+          "/tmp/add-speech-bubble/conn-scroll-paint.json",
+          scheduleJsonConnectionLink(),
+        );
+        await expandSidebarUntilTask("設計");
+        await expandSidebarUntilTask("検証");
+        await prepareChartViewScrolled();
+        const scheduleDoc = await readCurrentScheduleDocument(mcpBridge, invoke);
+        const { link, id, peer } = runtimeConnectionLink(
+          scheduleDoc,
+          CHART_LINK_TASK_A,
+          CHART_LINK_TASK_C,
+        );
+        const pointHit = scrolledLinkContextPoint(scheduleDoc, link);
+        await addSpeechBubbleOnScrolledLink(pointHit.clientX, pointHit.clientY);
+        await dismissAutoEditIfPresent();
+        const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+        const added = latestBubbleFromDoc(doc);
+        const expected = linkPolylineAnchorAtSavedRatio(doc, link, added.attach);
+        await waitFor(() => {
+          expectTailAnchorMatches(added.id, ".chart-link-bubbles-overlay", expected);
+        });
+        expect(added.target).toEqual({ kind: "connection", id, peer });
+      },
+    },
+    {
+      name: "addSpeechBubble_expandedBubble_scrolledPaintsTailOnTarget",
+      run: async () => {
+        await mountFresh(
+          "/tmp/add-speech-bubble/expanded-scroll-paint.json",
+          scheduleJsonExpandedParentBubble(),
+        );
+        await expandSidebarUntilTask("設計");
+        await prepareChartViewScrolled();
+        const bubble = await waitFor(() => {
+          const el = document.querySelector(`[data-bubble-id="${PARENT_BUBBLE_ID}"]`);
+          if (!(el instanceof HTMLElement)) throw new Error("bubble missing");
+          return el;
+        });
+        const overlay = document.querySelector(".sidebar-bubbles-overlay");
+        if (!(overlay instanceof HTMLElement)) throw new Error("sidebar overlay missing");
+        const menuBox = {
+          left: Number.parseFloat(bubble.style.left),
+          top: Number.parseFloat(bubble.style.top),
+          width: Number.parseFloat(bubble.style.width),
+          height: bubble.offsetHeight,
+        };
+        const attachPoint = bubbleAttachPointOnBox(
+          menuBox,
+          { side: "right", ratio: 0.5 },
+        );
+        const overlayRect = overlay.getBoundingClientRect();
+        realContextMenu(
+          bubble,
+          overlayRect.left + attachPoint.x,
+          overlayRect.top + attachPoint.y,
+        );
+        await chooseAddSpeechBubbleFromMenu();
+        await dismissAutoEditIfPresent();
+        const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+        const added = latestBubbleFromDoc(doc);
+        const expected = parentBubbleAttachPointInOverlay(PARENT_BUBBLE_ID, added.attach);
+        await waitFor(() => {
+          expectTailAnchorMatches(added.id, ".sidebar-bubbles-overlay", expected);
+        });
+      },
+    },
+    {
+      name: "addSpeechBubble_collapsedBubble_scrolledPaintsTailOnTarget",
+      run: async () => {
+        await mountFresh(
+          "/tmp/add-speech-bubble/collapsed-scroll-paint.json",
+          scheduleJsonExpandedParentBubble(),
+        );
+        await expandSidebarUntilTask("設計");
+        await prepareChartViewScrolled();
+        const bubble = await waitFor(() => {
+          const el = document.querySelector(`[data-bubble-id="${PARENT_BUBBLE_ID}"]`);
+          if (!(el instanceof HTMLElement)) throw new Error("bubble missing");
+          return el;
+        });
+        const toggle = bubble.querySelector(".sidebar-bubble-toggle");
+        if (!(toggle instanceof HTMLElement)) throw new Error("toggle missing");
+        realPrimaryClick(toggle);
+        const marker = await waitFor(() => {
+          const el = document.querySelector(
+            `button.sidebar-bubble-collapsed-marker[data-bubble-id="${PARENT_BUBBLE_ID}"]`,
+          );
+          if (!(el instanceof HTMLElement)) throw new Error("marker missing");
+          return el;
+        });
+        const rect = marker.getBoundingClientRect();
+        realContextMenu(marker, rect.left + rect.width / 2, rect.top + rect.height / 2);
+        await chooseAddSpeechBubbleFromMenu();
+        await dismissAutoEditIfPresent();
+        const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+        const added = latestBubbleFromDoc(doc);
+        const expected = collapsedMarkerAttachPointInOverlay(PARENT_BUBBLE_ID, added.attach);
+        await waitFor(() => {
+          expectTailAnchorMatches(added.id, ".sidebar-bubbles-overlay", expected);
+        });
+      },
+    },
+  ];
+
+  it.each(scrolledPaintsTableCases.map((row) => [row.name, row.run] as const))(
     "%s",
     async (_name, run) => {
       await run();
