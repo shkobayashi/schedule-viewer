@@ -28,7 +28,7 @@ describe("speechBubblePointerTraceExport", () => {
 
   it("pointer trace save and clipboard send app version os platform and uiScale", async () => {
     setSpeechBubblePointerTraceUiScale(2);
-    const writeText = vi.fn(async () => {});
+    const writeText = vi.fn(async (text: string) => text);
     vi.stubGlobal("navigator", {
       platform: "MacIntel",
       userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)",
@@ -41,9 +41,18 @@ describe("speechBubblePointerTraceExport", () => {
       contents: expect.any(String),
       suggestedName: "speech-bubble-pointer-trace",
     });
-    const saved = JSON.parse(
-      vi.mocked(invoke).mock.calls[0]?.[1]?.contents as string,
-    );
+    const saveArgs: unknown = vi.mocked(invoke).mock.calls[0]?.[1];
+    if (
+      saveArgs == null ||
+      typeof saveArgs !== "object" ||
+      Array.isArray(saveArgs) ||
+      saveArgs instanceof ArrayBuffer ||
+      ArrayBuffer.isView(saveArgs)
+    ) {
+      throw new Error("save args missing");
+    }
+    const saveRecord = saveArgs as unknown as Record<string, unknown>;
+    const saved = JSON.parse(String(saveRecord.contents));
     expect(saved).toEqual({
       appVersion: "9.9.9",
       os: "macOS",
@@ -51,14 +60,16 @@ describe("speechBubblePointerTraceExport", () => {
       uiScale: 2,
       entries: [],
     });
-    expect(vi.mocked(invoke).mock.calls[0]?.[1]?.suggestedName).toBe(
-      "speech-bubble-pointer-trace",
-    );
+    expect(saveRecord.suggestedName).toBe("speech-bubble-pointer-trace");
 
     await copySpeechBubblePointerTrace();
 
     expect(writeText).toHaveBeenCalledTimes(1);
-    const copied = JSON.parse(writeText.mock.calls[0]?.[0] as string);
+    const copiedText = writeText.mock.calls[0]?.[0];
+    if (copiedText == null) {
+      throw new Error("clipboard empty");
+    }
+    const copied = JSON.parse(copiedText);
     expect(copied).toEqual({
       appVersion: "9.9.9",
       os: "macOS",

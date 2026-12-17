@@ -217,16 +217,16 @@ export function noteSpeechBubblePointerGesture(
   let pointerCapture = false;
   const pointerId = event?.pointerId ?? null;
   const currentTarget = event?.currentTarget ?? null;
+  const captureTarget = currentTarget as unknown as {
+    hasPointerCapture?: (id: number) => boolean;
+  } | null;
   if (
-    currentTarget != null &&
-    typeof (currentTarget as { hasPointerCapture?: unknown })
-      .hasPointerCapture === "function" &&
+    captureTarget != null &&
+    typeof captureTarget.hasPointerCapture === "function" &&
     pointerId != null
   ) {
     try {
-      pointerCapture = (
-        currentTarget as { hasPointerCapture: (id: number) => boolean }
-      ).hasPointerCapture(pointerId);
+      pointerCapture = captureTarget.hasPointerCapture(pointerId);
     } catch {
       pointerCapture = false;
     }
