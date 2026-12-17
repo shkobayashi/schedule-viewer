@@ -2418,6 +2418,146 @@ describe("SpeechBubbleInteraction", () => {
     }
   }, 180000);
 
+  const PRESS_DRAG_RELEASE_UNDO_ROWS: DragGateRow[] = [
+    "sidebar-body",
+    "bar-body",
+    "sidebar-edge-right",
+    "bar-edge-right",
+  ];
+
+  it("speechBubble_pressDragReleaseCommitsOneUndo", async () => {
+    for (const row of PRESS_DRAG_RELEASE_UNDO_ROWS) {
+      const mountKey = mountKeyForDragGateRow(row);
+      const bubbleId = bubbleIdForClickThenMoveRow(mountKey);
+      const jsonPath = `/tmp/sbi/press-drag-release-commits-one-undo-${row}.json`;
+      try {
+        await mountForClickThenButtons0MoveRow(mountKey, jsonPath);
+        const host = await bubbleHostForClickThenMoveRow(mountKey, bubbleId);
+        if (isDragGateEdgeRow(row)) {
+          realPrimaryClick(bodyHost(host), { clientX: 80, clientY: 80 });
+          const undoBtn = screen.getByRole("button", { name: "取り消し" });
+          for (let attempt = 0; attempt < 3; attempt += 1) {
+            if (undoBtn.hasAttribute("disabled")) {
+              break;
+            }
+            realPrimaryClick(undoBtn);
+          }
+          if (!undoBtn.hasAttribute("disabled")) {
+            throw new Error(row);
+          }
+        }
+
+        const docBaseline = await readCurrentScheduleDocument(mcpBridge, invoke);
+        const bubbleBaseline = docBaseline.bubbles?.find((item) => item.id === bubbleId);
+        if (
+          bubbleBaseline?.dx == null ||
+          bubbleBaseline.dy == null ||
+          bubbleBaseline.width == null
+        ) {
+          throw new Error(`${row}: bubble dx/dy/width missing`);
+        }
+        const baseline = {
+          left: host.style.left,
+          top: host.style.top,
+          width: host.style.width,
+          dx: bubbleBaseline.dx,
+          dy: bubbleBaseline.dy,
+          docWidth: bubbleBaseline.width,
+          targetJson: JSON.stringify(bubbleBaseline.target),
+        };
+        const undoBeforePress = screen.getByRole("button", { name: "取り消し" });
+        if (!undoBeforePress.hasAttribute("disabled")) {
+          throw new Error(`${row}: undo enabled before press`);
+        }
+
+        const target = gestureTargetForDragGateRow(row, host, bubbleId);
+        fireEvent.pointerDown(target, {
+          bubbles: true,
+          button: 0,
+          buttons: 1,
+          pointerId: 4,
+          pointerType: "mouse",
+          clientX: 80,
+          clientY: 80,
+        });
+        fireEvent.pointerMove(target, {
+          bubbles: true,
+          button: 0,
+          buttons: 1,
+          pointerId: 4,
+          pointerType: "mouse",
+          clientX: 83,
+          clientY: 80,
+        });
+        fireEvent.pointerUp(target, {
+          bubbles: true,
+          button: 0,
+          pointerId: 4,
+          clientX: 83,
+          clientY: 80,
+        });
+
+        const hostAfterDrag = document.querySelector(
+          `[data-bubble-id="${bubbleId}"]`,
+        ) as HTMLElement | null;
+        if (hostAfterDrag == null) {
+          throw new Error(`${row}: bubble host missing after drag`);
+        }
+        const docAfterDrag = await readCurrentScheduleDocument(mcpBridge, invoke);
+        const bubbleAfterDrag = docAfterDrag.bubbles?.find((item) => item.id === bubbleId);
+        if (row === "sidebar-body" || row === "bar-body") {
+          const dxUnchanged = bubbleAfterDrag?.dx === baseline.dx;
+          const dyUnchanged = bubbleAfterDrag?.dy === baseline.dy;
+          expect(dxUnchanged && dyUnchanged, `${row}: dx/dy unchanged`).toBe(false);
+        }
+        if (row === "sidebar-edge-right" || row === "bar-edge-right") {
+          expect(bubbleAfterDrag?.width, `${row}: doc width`).not.toBe(baseline.docWidth);
+        }
+        expect(
+          screen.getByRole("button", { name: "取り消し" }).hasAttribute("disabled"),
+          `${row}: undo after drag`,
+        ).toBe(false);
+
+        realPrimaryClick(screen.getByRole("button", { name: "取り消し" }));
+        const hostAfterUndo = document.querySelector(
+          `[data-bubble-id="${bubbleId}"]`,
+        ) as HTMLElement | null;
+        if (hostAfterUndo == null) {
+          throw new Error(`${row}: bubble host missing after undo`);
+        }
+        expect(hostAfterUndo.style.left, `${row}: left after undo`).toBe(baseline.left);
+        expect(hostAfterUndo.style.top, `${row}: top after undo`).toBe(baseline.top);
+        expect(hostAfterUndo.style.width, `${row}: width after undo`).toBe(baseline.width);
+        const docAfterUndo = await readCurrentScheduleDocument(mcpBridge, invoke);
+        const bubbleAfterUndo = docAfterUndo.bubbles?.find((item) => item.id === bubbleId);
+        expect(bubbleAfterUndo?.dx, `${row}: dx after undo`).toBe(baseline.dx);
+        expect(bubbleAfterUndo?.dy, `${row}: dy after undo`).toBe(baseline.dy);
+        expect(bubbleAfterUndo?.width, `${row}: doc width after undo`).toBe(baseline.docWidth);
+        expect(JSON.stringify(bubbleAfterUndo?.target), `${row}: target after undo`).toBe(
+          baseline.targetJson,
+        );
+        expect(
+          screen.getByRole("button", { name: "取り消し" }).hasAttribute("disabled"),
+          `${row}: undo disabled after one undo`,
+        ).toBe(true);
+
+        const docSecondRead = await readCurrentScheduleDocument(mcpBridge, invoke);
+        const bubbleSecondRead = docSecondRead.bubbles?.find((item) => item.id === bubbleId);
+        expect(bubbleSecondRead?.dx, `${row}: dx second read`).toBe(baseline.dx);
+        expect(bubbleSecondRead?.dy, `${row}: dy second read`).toBe(baseline.dy);
+        expect(bubbleSecondRead?.width, `${row}: doc width second read`).toBe(baseline.docWidth);
+        expect(JSON.stringify(bubbleSecondRead?.target), `${row}: target second read`).toBe(
+          baseline.targetJson,
+        );
+        expect(hostAfterUndo.style.left, `${row}: left second read`).toBe(baseline.left);
+        expect(hostAfterUndo.style.top, `${row}: top second read`).toBe(baseline.top);
+        expect(hostAfterUndo.style.width, `${row}: width second read`).toBe(baseline.width);
+      } finally {
+        cleanup();
+      }
+    }
+  }, 180000);
+
   it("speechBubble_pressDragReleaseStillMoves", async () => {
     const jsonPath = "/tmp/sbi/press-drag-release-still-moves.json";
     await mountForSpeechBubblePlace("predecessor", jsonPath);
