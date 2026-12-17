@@ -230,6 +230,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `src/hooks/useSpeechBubblePointerTrace.test.tsx` | `pointer trace stays empty and adds no listeners while off` | — |
 | 同上 | `pointer trace records a mounted pointer sequence in order while on` | — |
 | 同上 | `pointer trace records press and selection apply in order` | — |
+| 同上 | `pointer trace keeps the opening pointerdown press and drag-start across a long unselected drag` | — |
 | `src/model/speechBubblePointerTraceExport.test.ts` | `pointer trace save and clipboard send app version os platform and uiScale` | — |
 | `src/components/SpeechBubblePointerTraceSettings.test.tsx` | `pointer trace settings checkbox starts off` | — |
 

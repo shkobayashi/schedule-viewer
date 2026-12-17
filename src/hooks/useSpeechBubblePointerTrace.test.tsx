@@ -1,14 +1,116 @@
 /** @vitest-environment jsdom */
-import { act, fireEvent, render, renderHook } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { SPEECH_BUBBLE_DEFAULT_DX } from "../model/bubbles";
+import { parseScheduleText } from "../model/scheduleFile";
+import { BUBBLE_MOVE_THRESHOLD_PX } from "../model/speechBubbleGesture";
 import {
   getSpeechBubblePointerTraceEntries,
   isSpeechBubblePointerTraceListening,
   resetSpeechBubblePointerTraceForTests,
   setSpeechBubblePointerTraceEnabled,
 } from "../model/speechBubblePointerTrace";
+import type { ScheduleDocument } from "../model/types";
+import {
+  dismissFirstRunIfPresent,
+  expandSidebarUntilTask,
+  installMatchMedia,
+  mountApp,
+} from "../test/appDomMount";
+import {
+  installDomFlowPrereqs,
+  seedRegressionCatalogs,
+  TASK_DESIGN,
+} from "../test/scheduleFileFlowTestEnv";
+import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
+import { readRegressionText } from "../test/searchErrorKeysFixtures";
 import { useSpeechBubbleSelectionGesture } from "./useSpeechBubbleSelectionGesture";
 import { useSpeechBubblePointerTrace } from "./useSpeechBubblePointerTrace";
+
+vi.mock("react-konva", () => {
+  const Pass = ({ children }: { children?: React.ReactNode }) => <>{children}</>;
+  const Empty = () => null;
+  return {
+    Stage: Pass,
+    Layer: Pass,
+    Group: Pass,
+    Rect: Empty,
+    Line: Empty,
+    Text: Empty,
+    Arrow: Empty,
+    RegularPolygon: Empty,
+    Shape: Empty,
+  };
+});
+
+vi.mock("@tauri-apps/plugin-updater", () => ({
+  check: vi.fn(async () => null),
+}));
+
+vi.mock("@tauri-apps/plugin-process", () => ({
+  relaunch: vi.fn(),
+}));
+
+const invoke = vi.hoisted(() => vi.fn<ScheduleFileTauriInvoke>());
+
+vi.mock("@tauri-apps/api/core", () => ({
+  isTauri: () => true,
+  invoke,
+}));
+
+vi.mock("@tauri-apps/api/window", () => ({
+  getCurrentWindow: () => ({
+    label: "main",
+    setFocus: vi.fn(),
+    close: vi.fn(),
+    onCloseRequested: () => Promise.resolve(() => undefined),
+    onFocusChanged: () => Promise.resolve(() => undefined),
+    onDragDropEvent: () => Promise.resolve(() => undefined),
+    setTitle: vi.fn().mockResolvedValue(undefined),
+  }),
+}));
+
+vi.mock("@tauri-apps/api/app", () => ({
+  getVersion: async () => "1.12.1",
+}));
+
+vi.mock("@tauri-apps/api/event", () => ({
+  listen: vi.fn(async () => () => undefined),
+}));
+
+function smokeScheduleJsonWithExistingBubble(): string {
+  const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
+  if (!parsed.ok) throw new Error(parsed.message);
+  const doc = JSON.parse(parsed.canonicalJson) as ScheduleDocument;
+  doc.bubbles = [
+    {
+      id: "f1000001-0000-4000-8000-000000000099",
+      target: { kind: "row", id: TASK_DESIGN },
+      attach: { side: "right" as const, ratio: 0.5 },
+      dx: SPEECH_BUBBLE_DEFAULT_DX,
+      dy: -40,
+      width: 160,
+      text: "既存の吹き出し",
+    },
+  ];
+  return JSON.stringify(doc);
+}
+
+function bubbleByText(text: string): HTMLElement {
+  for (const node of document.querySelectorAll(".sidebar-bubble")) {
+    if (!(node instanceof HTMLElement)) continue;
+    if (within(node).queryByText(text)) return node;
+  }
+  throw new Error(`bubble not found: ${text}`);
+}
 
 function TraceSelectionHarness() {
   useSpeechBubblePointerTrace(2);
@@ -337,4 +439,80 @@ describe("useSpeechBubblePointerTrace", () => {
       }),
     );
   });
+
+  it("pointer trace keeps the opening pointerdown press and drag-start across a long unselected drag", async () => {
+    localStorage.clear();
+    installDomFlowPrereqs();
+    if (!Element.prototype.scrollIntoView) {
+      Element.prototype.scrollIntoView = () => undefined;
+    }
+    seedRegressionCatalogs(readRegressionText);
+    installMatchMedia();
+    invoke.mockReset();
+
+    await mountApp(
+      {
+        path: "/tmp/pointer-trace-long-drag.json",
+        contents: smokeScheduleJsonWithExistingBubble(),
+      },
+      invoke,
+    );
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+
+    setSpeechBubblePointerTraceEnabled(true);
+    await waitFor(() => {
+      expect(isSpeechBubblePointerTraceListening()).toBe(true);
+    });
+
+    const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) {
+      throw new Error("sidebar bubble body missing");
+    }
+
+    const pointerId = 11;
+    const startX = 80;
+    const startY = 80;
+
+    fireEvent.pointerDown(body, {
+      bubbles: true,
+      pointerId,
+      button: 0,
+      buttons: 1,
+      clientX: startX,
+      clientY: startY,
+      pointerType: "mouse",
+    });
+
+    for (let step = 1; step <= 600; step += 1) {
+      fireEvent.pointerMove(body, {
+        bubbles: true,
+        pointerId,
+        buttons: 1,
+        clientX: startX + step,
+        clientY: startY,
+      });
+    }
+
+    const moveDistance = 600;
+    expect(moveDistance).toBeGreaterThan(BUBBLE_MOVE_THRESHOLD_PX * 3);
+
+    const entries = getSpeechBubblePointerTraceEntries();
+    expect(entries[0]?.type).toBe("pointerdown");
+
+    const pressIndex = entries.findIndex((entry) => entry.type === "press");
+    const dragStartIndex = entries.findIndex(
+      (entry) => entry.type === "drag-start",
+    );
+    expect(pressIndex).toBeGreaterThanOrEqual(0);
+    expect(dragStartIndex).toBeGreaterThanOrEqual(0);
+    expect(pressIndex).toBeLessThan(dragStartIndex);
+
+    expect(
+      entries.filter((entry) => entry.type === "selection-apply"),
+    ).toHaveLength(1);
+
+    cleanup();
+  }, 30000);
 });

@@ -168,6 +168,9 @@ export function noteSpeechBubbleGestureTransition(
       }
     }
     gesturePhase = gestureAfter;
+    if (input.type === "selection-apply" && gestureBefore === gestureAfter) {
+      return;
+    }
     appendSpeechBubblePointerTraceEntry({
       timestamp: Date.now(),
       type: input.type,
