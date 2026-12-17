@@ -369,11 +369,12 @@ describe("SidebarBubbles chrome", () => {
       "[data-explanation-bubble-mark]",
     ) as HTMLElement;
     expect(shell.style.color).toBe("rgb(17, 34, 51)");
-    expect(body.style.backgroundColor).toBe("rgb(170, 187, 204)");
+    expect(shell.style.backgroundColor).toBe("rgb(170, 187, 204)");
+    expect(body.style.backgroundColor).toBe("");
     expect(screen.getByText("色付き")).toBeTruthy();
     expect(mark).toBeTruthy();
     expect(mark.style.outlineColor).toBe("var(--explanation-mark-change-ring)");
-    expect(mark.style.outlineColor).not.toBe(body.style.backgroundColor);
+    expect(mark.style.outlineColor).not.toBe(shell.style.backgroundColor);
   });
 
   it("speechBubbleChrome_editTextareaKeepsFillAndTextColor", async () => {
@@ -387,8 +388,10 @@ describe("SidebarBubbles chrome", () => {
     const textarea = document.querySelector(
       ".sidebar-bubble-textarea",
     ) as HTMLTextAreaElement;
-    expect(textarea.style.backgroundColor).toBe("rgb(170, 187, 204)");
+    expect(textarea.style.backgroundColor).toBe("");
     expect(textarea.style.color).toBe("rgb(17, 34, 51)");
+    const shell = textarea.closest(".sidebar-bubble") as HTMLElement;
+    expect(shell.style.backgroundColor).toBe("rgb(170, 187, 204)");
   });
 
   it("speechBubbleChrome_drawsNothingWhenBubblesHidden", () => {
