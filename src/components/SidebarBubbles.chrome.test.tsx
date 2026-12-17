@@ -342,6 +342,7 @@ async function beginRetargetDrag(pointerId = 7) {
   const handle = document.querySelector(".sidebar-bubble-retarget-handle");
   if (!(handle instanceof HTMLElement)) throw new Error("retarget handle missing");
   fireEvent.pointerDown(handle, {
+      buttons: 1,
     clientX: start.x,
     clientY: start.y,
     button: 0,
@@ -805,6 +806,7 @@ describe("SidebarBubbles chrome", () => {
     ) as SVGElement;
     expect(tailHit.getAttribute("stroke-width")).toBe("12");
     fireEvent.pointerDown(tailHit, {
+      buttons: 1,
       button: 0,
       pointerId: 40,
       clientX: 4,
@@ -841,6 +843,7 @@ describe("SidebarBubbles chrome", () => {
     ) as SVGElement;
     expect(tailHit2.getAttribute("stroke-width")).toBe("24");
     fireEvent.pointerDown(tailHit2, {
+      buttons: 1,
       button: 0,
       pointerId: 41,
       clientX: 4,
@@ -1220,6 +1223,7 @@ describe("SidebarBubbles chrome", () => {
       ".sidebar-bubble-retarget-handle",
     ) as HTMLElement;
     fireEvent.pointerDown(handle, {
+      buttons: 1,
       clientX: start.x,
       clientY: start.y,
       button: 0,
