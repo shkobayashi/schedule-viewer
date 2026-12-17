@@ -1630,6 +1630,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartRetargetCommit_sidebarRowGone_returnsNull` | EDIT-24 |
 | 同上 | `chartRetargetHighlight_exactTie_prefersBubbleOverBarAndRowOverLink` | EDIT-24 |
 | `bubbleSnapGeneric.guard.test.ts` | `bubbleSnapCode_doesNotBranchOnTargetKind` | EDIT-24 |
+| `bubbleSnapAnchor.test.ts` | `snapAnchorDistance_addsOffsetWithoutReadingTargetKind` | EDIT-24 |
 | `dependencies.test.ts` | `returns polyline midpoint at ratio half` | EDIT-24 |
 | `exportHtml.test.ts` | `buildScheduleHtml_chartPredecessorIncludesVisibleChild` | EDIT-24, EXPORT-01 |
 | 同上 | `buildScheduleHtml_chartPredecessorOmitsHiddenChildAndHandle` | EDIT-24, EXPORT-01 |
