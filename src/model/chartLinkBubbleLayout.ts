@@ -304,7 +304,6 @@ export function predecessorSnapAnchors(
   for (const link of [polyline]) {
     const linkKind = link.kind ?? "predecessor";
     if (linkKind !== "predecessor") continue;
-    if (link.broken) continue;
     out.push(
       ...linkSnapAnchorsForPolyline(
         link,

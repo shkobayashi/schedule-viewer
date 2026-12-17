@@ -14,6 +14,7 @@ import type { BubbleSnapAnchor } from "./bubbleSnapAnchor";
 import type { SidebarBubblePaintLayout } from "./bubbleLayout";
 import type { SpeechBubble } from "./types";
 import { chartBarBubbleLayoutEnvFromTimeline } from "./chartBarBubbleLayout";
+import { predecessorSnapAnchors } from "./chartLinkBubbleLayout";
 import type { TimelineLinkPolyline } from "./timelineLinkPolylines";
 import {
   CHART_LINK_TASK_A,
@@ -98,6 +99,31 @@ function linkPolylines(): TimelineLinkPolyline[] {
 }
 
 describe("chartBubbleRetarget", () => {
+  it("predecessorSnapAnchors_includesBrokenLine", () => {
+    const polyline: TimelineLinkPolyline = {
+      fromId: TASK_A,
+      toId: TASK_B,
+      kind: "predecessor",
+      broken: true,
+      points: [0, 0, 100, 0],
+    };
+    const anchors = predecessorSnapAnchors(polyline, 0, 200);
+    expect(anchors).toHaveLength(5);
+    const ratios = ["0", "0.25", "0.5", "0.75", "1"];
+    const xs = [0, 25, 50, 75, 100];
+    for (let i = 0; i < 5; i++) {
+      expect(anchors[i].dataset["data-retarget-ratio"]).toBe(ratios[i]);
+      expect(anchors[i].target).toEqual({
+        kind: "predecessor",
+        id: TASK_B,
+        peer: TASK_A,
+      });
+      expect(anchors[i].attach.side).toBe("right");
+      expect(anchors[i].x).toBe(xs[i]);
+      expect(anchors[i].y).toBe(0);
+    }
+  });
+
   it("chartConnectionChrome_retargetDrag_showsTwentyTwoCandidatesAtLiteralPixels", () => {
     const rows = playgroundRows();
     const timelineStart = parseDate("2026-03-26");
