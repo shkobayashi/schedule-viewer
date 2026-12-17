@@ -9,7 +9,14 @@ import type {
   VisibleRow,
 } from "./types";
 import { anchorToAttach } from "./bubbleAttach";
-import { bubbleRetargetWouldCycle } from "./bubbleGraph";
+import {
+  isBubbleSnapAnchorUncommittable,
+  nearestSnapAnchor,
+  snapAnchorDistance,
+  type BubbleSnapAnchor,
+  type SpeechBubbleAddOffer,
+} from "./bubbleSnapAnchor";
+import { SPEECH_BUBBLE_DEFAULT_ATTACH } from "./bubbleAttach";
 
 export function bubbleAttachFraction(
   attach: BubbleAttach,
@@ -304,6 +311,58 @@ export function layoutSpeechBubblePaintAtRow(params: {
 /** 吹き出しの行付け替えでポインタが吸着する半径（表示倍率 1 のときの px）。 */
 export const BUBBLE_RETARGET_SNAP_RADIUS_BASE = 12;
 
+/** 付け替えの透明当たり円の一辺（表示倍率 1 のときの px）。 */
+export const BUBBLE_RETARGET_HIT_SIZE_BASE = 24;
+
+/** 引出し線の付け替え当たりの stroke-width（表示倍率 1 のときの px）。 */
+export const BUBBLE_RETARGET_TAIL_HIT_STROKE_BASE = 12;
+
+export function bubbleRetargetHitSize(scale: number): number {
+  return BUBBLE_RETARGET_HIT_SIZE_BASE * scale;
+}
+
+export function bubbleRetargetTailHitStrokeWidth(scale: number): number {
+  return BUBBLE_RETARGET_TAIL_HIT_STROKE_BASE * scale;
+}
+
+/** ドラッグ中の引出し線プレビューで動く端（吸着中は候補中心）。 */
+export function retargetPreviewLineAnchor(
+  pointer: { x: number; y: number },
+  snap: { x: number; y: number } | null,
+): { x: number; y: number } {
+  if (snap != null) {
+    return { x: Math.round(snap.x), y: Math.round(snap.y) };
+  }
+  return { x: Math.round(pointer.x), y: Math.round(pointer.y) };
+}
+
+/** 左一覧吹き出しのプレビュー吸着（いま付いている行の候補は除く）。 */
+export function sidebarRetargetPreviewAnchor(
+  pointer: { x: number; y: number },
+  rowCandidates: readonly BubbleSnapAnchor[],
+  bubbleNear: readonly BubbleSnapAnchor[],
+  draggingBubble: SpeechBubble,
+  scale: number,
+): { x: number; y: number } {
+  const radius = bubbleRetargetSnapRadius(scale);
+  let nearest: { x: number; y: number } | null = null;
+  let nearestDist = Infinity;
+  const tryPoint = (x: number, y: number) => {
+    const distance = Math.hypot(pointer.x - x, pointer.y - y);
+    if (distance > radius || distance >= nearestDist) return;
+    nearestDist = distance;
+    nearest = { x, y };
+  };
+  for (const candidate of rowCandidates) {
+    if (candidate.matches(draggingBubble)) continue;
+    tryPoint(candidate.x, candidate.y);
+  }
+  for (const candidate of bubbleNear) {
+    tryPoint(candidate.x, candidate.y);
+  }
+  return retargetPreviewLineAnchor(pointer, nearest);
+}
+
 export const BUBBLE_RETARGET_ROW_ATTACH: BubbleAttach = {
   side: "right",
   ratio: 0.5,
@@ -312,12 +371,6 @@ export const BUBBLE_RETARGET_ROW_ATTACH: BubbleAttach = {
 export function bubbleRetargetSnapRadius(scale: number): number {
   return BUBBLE_RETARGET_SNAP_RADIUS_BASE * scale;
 }
-
-export type RowRetargetCandidate = {
-  rowId: ScheduleId;
-  x: number;
-  y: number;
-};
 
 export function visibleRowRetargetCandidates(params: {
   rows: readonly VisibleRow[];
@@ -328,8 +381,8 @@ export function visibleRowRetargetCandidates(params: {
   stickyDraws: readonly StickyDraw[];
   sidebarWidth: number;
   scale: number;
-}): RowRetargetCandidate[] {
-  const candidates: RowRetargetCandidate[] = [];
+}): BubbleSnapAnchor[] {
+  const candidates: BubbleSnapAnchor[] = [];
   for (let rowIndex = 0; rowIndex < params.rows.length; rowIndex += 1) {
     const row = params.rows[rowIndex]!;
     const placement = bubbleRowViewportPlacement({
@@ -342,6 +395,7 @@ export function visibleRowRetargetCandidates(params: {
       stickyDraws: params.stickyDraws,
     });
     if (placement == null) continue;
+    const rowId = visibleRowId(row);
     const point = bubbleAttachPointInViewport({
       rowViewportTop: placement.rowViewportTop,
       rowHeight: params.rowHeight,
@@ -349,28 +403,22 @@ export function visibleRowRetargetCandidates(params: {
       scale: params.scale,
       attach: BUBBLE_RETARGET_ROW_ATTACH,
     });
-    candidates.push({ rowId: visibleRowId(row), x: point.x, y: point.y });
+    candidates.push({
+      key: `row-${rowId}`,
+      x: point.x,
+      y: point.y,
+      target: { kind: "row", id: rowId },
+      attach: BUBBLE_RETARGET_ROW_ATTACH,
+      dataset: { "data-retarget-row-id": rowId },
+      matches: (bubble) =>
+        bubble.target.kind === "row" &&
+        bubble.target.id === rowId &&
+        bubble.attach.side === BUBBLE_RETARGET_ROW_ATTACH.side &&
+        bubble.attach.ratio === BUBBLE_RETARGET_ROW_ATTACH.ratio,
+      cycleBubbleId: null,
+    });
   }
   return candidates;
-}
-
-export function nearestRowRetargetCandidate(
-  pointer: { x: number; y: number },
-  candidates: readonly RowRetargetCandidate[],
-  scale: number,
-): RowRetargetCandidate | null {
-  const radius = bubbleRetargetSnapRadius(scale);
-  let best: RowRetargetCandidate | null = null;
-  let bestDistance = radius;
-  for (const candidate of candidates) {
-    const distance = Math.hypot(pointer.x - candidate.x, pointer.y - candidate.y);
-    if (distance > radius) continue;
-    if (best == null || distance < bestDistance) {
-      best = candidate;
-      bestDistance = distance;
-    }
-  }
-  return best;
 }
 
 /** 画面上の箱の左上を保ったまま、新しい取付点への dx・dy（倍率なし）を返す。 */
@@ -403,16 +451,6 @@ export function bubbleRetargetBubbleNearRadius(scale: number): number {
   return BUBBLE_RETARGET_BUBBLE_NEAR_RADIUS_BASE * scale;
 }
 
-export type BubbleRetargetCandidate =
-  | RowRetargetCandidate
-  | {
-      kind: "bubble";
-      bubbleId: ScheduleId;
-      side: BubbleAttach["side"];
-      x: number;
-      y: number;
-    };
-
 const BUBBLE_RETARGET_MIDPOINT_SIDES: readonly BubbleAttach["side"][] = [
   "top",
   "right",
@@ -423,15 +461,25 @@ const BUBBLE_RETARGET_MIDPOINT_SIDES: readonly BubbleAttach["side"][] = [
 export function bubbleRetargetMidpointCandidatesOnBox(
   bubbleId: ScheduleId,
   box: BubbleBoxRect,
-): BubbleRetargetCandidate[] {
+): BubbleSnapAnchor[] {
   return BUBBLE_RETARGET_MIDPOINT_SIDES.map((side) => {
     const point = bubbleAttachPointOnBox(box, { side, ratio: 0.5 });
     return {
-      kind: "bubble" as const,
-      bubbleId,
-      side,
+      key: `bubble-${bubbleId}-${side}`,
       x: point.x,
       y: point.y,
+      target: { kind: "bubble", id: bubbleId },
+      attach: { side, ratio: 0.5 },
+      dataset: {
+        "data-retarget-bubble-id": bubbleId,
+        "data-retarget-side": side,
+      },
+      matches: (bubble) =>
+        bubble.target.kind === "bubble" &&
+        bubble.target.id === bubbleId &&
+        bubble.attach.side === side &&
+        bubble.attach.ratio === 0.5,
+      cycleBubbleId: bubbleId,
     };
   });
 }
@@ -440,8 +488,8 @@ export function expandedBubbleRetargetMidpointCandidates(
   paints: ReadonlyMap<ScheduleId, SidebarBubblePaintLayout>,
   collapsedBubbleIds: ReadonlySet<ScheduleId>,
   excludeBubbleId: ScheduleId,
-): BubbleRetargetCandidate[] {
-  const out: BubbleRetargetCandidate[] = [];
+): BubbleSnapAnchor[] {
+  const out: BubbleSnapAnchor[] = [];
   for (const [id, layout] of paints) {
     if (id === excludeBubbleId) continue;
     if (collapsedBubbleIds.has(id)) continue;
@@ -450,77 +498,42 @@ export function expandedBubbleRetargetMidpointCandidates(
   return out;
 }
 
-export function nearestRetargetCandidate(
-  pointer: { x: number; y: number },
-  candidates: readonly BubbleRetargetCandidate[],
-  scale: number,
-): BubbleRetargetCandidate | null {
-  const radius = bubbleRetargetSnapRadius(scale);
-  let best: BubbleRetargetCandidate | null = null;
-  let bestDistance = radius;
-  for (const candidate of candidates) {
-    const distance = Math.hypot(pointer.x - candidate.x, pointer.y - candidate.y);
-    if (distance > radius) continue;
-    if (best == null || distance < bestDistance) {
-      best = candidate;
-      bestDistance = distance;
-    }
-  }
-  return best;
-}
-
-function retargetCandidateDistance(
-  pointer: { x: number; y: number },
-  candidate: BubbleRetargetCandidate,
-): number {
-  return Math.hypot(pointer.x - candidate.x, pointer.y - candidate.y);
-}
-
 /** 行と吹き出しの候補からスナップ先を決める。自分自身・循環の吹き出し中点が最寄りなら確定しない。 */
 export function resolveRetargetSnapHighlight(
   pointer: { x: number; y: number },
-  rowCandidates: readonly BubbleRetargetCandidate[],
-  bubbleNear: readonly BubbleRetargetCandidate[],
+  rowCandidates: readonly BubbleSnapAnchor[],
+  bubbleNear: readonly BubbleSnapAnchor[],
   draggingBubbleId: ScheduleId,
   bubbles: readonly SpeechBubble[],
   scale: number,
-): BubbleRetargetCandidate | null {
+): BubbleSnapAnchor | null {
   const draggingBubble = bubbles.find((item) => item.id === draggingBubbleId);
-  const validBubbleSnaps = bubbleNear.filter((candidate) => {
-    if (!("bubbleId" in candidate)) return true;
-    if (candidate.bubbleId === draggingBubbleId) return false;
-    if (draggingBubble == null) return false;
-    return !bubbleRetargetWouldCycle(
-      bubbles,
-      draggingBubble.id,
-      candidate.bubbleId,
+  if (draggingBubble == null) {
+    return nearestSnapAnchor(
+      pointer,
+      rowCandidates,
+      bubbleRetargetSnapRadius(scale),
     );
-  });
-  const snap = nearestRetargetCandidate(
+  }
+  const validBubbleSnaps = bubbleNear.filter(
+    (candidate) =>
+      !isBubbleSnapAnchorUncommittable(candidate, draggingBubble, bubbles),
+  );
+  const radius = bubbleRetargetSnapRadius(scale);
+  const snap = nearestSnapAnchor(
     pointer,
     [...rowCandidates, ...validBubbleSnaps],
-    scale,
+    radius,
   );
-  const invalidBubbleSnaps = bubbleNear.filter((candidate) => {
-    if (!("bubbleId" in candidate)) return false;
-    if (candidate.bubbleId === draggingBubbleId) return true;
-    if (draggingBubble == null) return false;
-    return bubbleRetargetWouldCycle(
-      bubbles,
-      draggingBubble.id,
-      candidate.bubbleId,
-    );
-  });
-  const invalidSnap = nearestRetargetCandidate(
-    pointer,
-    invalidBubbleSnaps,
-    scale,
+  const invalidBubbleSnaps = bubbleNear.filter((candidate) =>
+    isBubbleSnapAnchorUncommittable(candidate, draggingBubble, bubbles),
   );
+  const invalidSnap = nearestSnapAnchor(pointer, invalidBubbleSnaps, radius);
   if (invalidSnap != null) {
     if (snap == null) return null;
     if (
-      retargetCandidateDistance(pointer, invalidSnap) <=
-      retargetCandidateDistance(pointer, snap)
+      snapAnchorDistance(pointer, invalidSnap) <=
+      snapAnchorDistance(pointer, snap)
     ) {
       return null;
     }
@@ -534,9 +547,9 @@ export function bubbleRetargetCandidatesNearExpandedBubbles(
   collapsedBubbleIds: ReadonlySet<ScheduleId>,
   _draggingBubbleId: ScheduleId,
   scale: number,
-): BubbleRetargetCandidate[] {
+): BubbleSnapAnchor[] {
   const nearRadius = bubbleRetargetBubbleNearRadius(scale);
-  const out: BubbleRetargetCandidate[] = [];
+  const out: BubbleSnapAnchor[] = [];
   for (const [id, layout] of paints) {
     if (collapsedBubbleIds.has(id)) continue;
     const box = layout.box;
@@ -678,10 +691,7 @@ export function layoutVisibleSidebarBubblePaints(
       }
       const parentPaint = paints.get(bubble.target.id);
       if (parentPaint == null) continue;
-      const anchorPoint = bubbleAttachPointOnBox(
-        parentPaint.box,
-        bubble.attach,
-      );
+      const anchorPoint = bubbleAttachPointOnBox(parentPaint.box, bubble.attach);
       const box = bubbleBoxInViewport({
         anchorPoint,
         dx: bubble.dx,
@@ -734,4 +744,43 @@ export function bubbleAnchorPointForTarget(params: {
     scale: params.env.scale,
     attach: params.attach,
   });
+}
+
+export function rowSpeechBubbleAddOffer(rowId: ScheduleId): SpeechBubbleAddOffer {
+  return {
+    target: { kind: "row", id: rowId },
+    attach: SPEECH_BUBBLE_DEFAULT_ATTACH,
+  };
+}
+
+export function bubbleSpeechBubbleAddOffer(input: {
+  bubbleId: ScheduleId;
+  collapsed: boolean;
+  box: BubbleBoxRect | null;
+  pointer: { x: number; y: number } | null;
+}): SpeechBubbleAddOffer | null {
+  if (input.collapsed) {
+    return {
+      target: { kind: "bubble", id: input.bubbleId },
+      attach: { side: "right", ratio: 0.5 },
+    };
+  }
+  if (input.box == null || input.pointer == null) return null;
+  let bestSide: BubbleAttach["side"] = "top";
+  let bestDist = Infinity;
+  for (const side of BUBBLE_RETARGET_MIDPOINT_SIDES) {
+    const point = bubbleAttachPointOnBox(input.box, { side, ratio: 0.5 });
+    const dist = Math.hypot(
+      input.pointer.x - point.x,
+      input.pointer.y - point.y,
+    );
+    if (dist < bestDist) {
+      bestDist = dist;
+      bestSide = side;
+    }
+  }
+  return {
+    target: { kind: "bubble", id: input.bubbleId },
+    attach: { side: bestSide, ratio: 0.5 },
+  };
 }

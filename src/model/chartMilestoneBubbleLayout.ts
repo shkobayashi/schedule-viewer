@@ -1,21 +1,37 @@
 import { bubbleAttachPointOnBarRect } from "./chartBarBubbleLayout";
 import {
+  chartBubbleSpanVisibleInViewport,
+  chartBubbleViewportX,
+} from "./chartBubbleViewport";
+import {
   bubbleAttachPointOnBox,
   bubbleBoxInViewport,
   estimateSidebarBubbleMeasuredHeight,
   nearestPointOnRectToPoint,
   type SidebarBubblePaintLayout,
 } from "./bubbleLayout";
-import { speechBubblesById } from "./bubbleGraph";
+import type {
+  BubbleSnapAnchor,
+  SpeechBubbleAddOffer,
+} from "./bubbleSnapAnchor";
+import { speechBubblesById, speechBubblesFollowingRoot } from "./bubbleGraph";
 import type { MilestoneBandLayout } from "./milestones";
 import { daysBetween } from "./dates";
 import { milestoneDiamondRectInBand } from "./taskBarLayout";
 import type {
+  BubbleAttach,
   Milestone,
   ScheduleId,
   SpeechBubble,
   VisibleRow,
 } from "./types";
+
+const CHART_MILESTONE_SNAP_SIDES: readonly BubbleAttach["side"][] = [
+  "top",
+  "right",
+  "bottom",
+  "left",
+];
 
 export type ChartMilestoneBubbleLayoutEnv = {
   bandLayout: MilestoneBandLayout;
@@ -53,9 +69,13 @@ function diamondVisibleInViewport(
   scrollX: number,
   viewportWidth: number,
 ): boolean {
-  const left = diamond.x;
-  const right = diamond.x + diamond.width;
-  return right > scrollX && left < scrollX + viewportWidth;
+  return chartBubbleSpanVisibleInViewport(
+    diamond.x,
+    diamond.x + diamond.width,
+    viewportWidth,
+    scrollX,
+    "viewport",
+  );
 }
 
 export function layoutChartMilestoneBubblePaint(params: {
@@ -79,6 +99,7 @@ export function layoutChartMilestoneBubblePaint(params: {
     diamond,
     params.bubble.attach,
     params.env.scrollX,
+    true,
   );
   const box = bubbleBoxInViewport({
     anchorPoint,
@@ -254,23 +275,79 @@ export function chartMilestoneBubbleLayoutEnvFromBand(input: {
   };
 }
 
+export function milestoneSpeechBubbleAddOffer(
+  env: ChartMilestoneBubbleLayoutEnv,
+  milestoneId: ScheduleId,
+  pointer: { x: number; y: number },
+): SpeechBubbleAddOffer | null {
+  const diamond = chartMilestoneDiamondRectInBand(env, milestoneId);
+  if (diamond == null) return null;
+  const box = {
+    left: chartBubbleViewportX(diamond.x, env.scrollX, "viewport"),
+    top: diamond.y,
+    width: diamond.width,
+    height: diamond.height,
+  };
+  let bestSide: BubbleAttach["side"] = "top";
+  let bestDist = Infinity;
+  for (const side of CHART_MILESTONE_SNAP_SIDES) {
+    const point = bubbleAttachPointOnBox(box, { side, ratio: 0.5 });
+    const dist = Math.hypot(pointer.x - point.x, pointer.y - point.y);
+    if (dist < bestDist) {
+      bestDist = dist;
+      bestSide = side;
+    }
+  }
+  return {
+    target: { kind: "milestone", id: milestoneId },
+    attach: { side: bestSide, ratio: 0.5 },
+  };
+}
+
+export function chartMilestoneSnapAnchors(
+  env: ChartMilestoneBubbleLayoutEnv,
+  milestoneIds: readonly ScheduleId[],
+): BubbleSnapAnchor[] {
+  const out: BubbleSnapAnchor[] = [];
+  for (const milestoneId of milestoneIds) {
+    const diamond = chartMilestoneDiamondRectInBand(env, milestoneId);
+    if (diamond == null) continue;
+    const left = chartBubbleViewportX(diamond.x, env.scrollX, "viewport");
+    const right = left + diamond.width;
+    if (right <= 0 || left >= env.viewportWidth) continue;
+    const box = {
+      left,
+      top: diamond.y,
+      width: diamond.width,
+      height: diamond.height,
+    };
+    for (const side of CHART_MILESTONE_SNAP_SIDES) {
+      const point = bubbleAttachPointOnBox(box, { side, ratio: 0.5 });
+      out.push({
+        key: `ms-${milestoneId}-${side}`,
+        x: point.x,
+        y: point.y,
+        target: { kind: "milestone", id: milestoneId },
+        attach: { side, ratio: 0.5 },
+        dataset: {
+          "data-retarget-milestone-id": milestoneId,
+          "data-retarget-side": side,
+        },
+        matches: (bubble) =>
+          bubble.target.kind === "milestone" &&
+          bubble.target.id === milestoneId &&
+          bubble.attach.side === side &&
+          bubble.attach.ratio === 0.5,
+        cycleBubbleId: null,
+      });
+    }
+  }
+  return out;
+}
+
 /** マイルストン帯の吹き出しだけ（`target.kind: milestone` 根とその子）。 */
 export function chartMilestoneSpeechBubbles(
   bubbles: readonly SpeechBubble[] | undefined,
 ): SpeechBubble[] {
-  if (bubbles == null || bubbles.length === 0) return [];
-  const byId = speechBubblesById(bubbles);
-  const isChartRoot = (bubble: SpeechBubble): boolean => {
-    let current: SpeechBubble = bubble;
-    const visited = new Set<ScheduleId>();
-    while (current.target.kind === "bubble") {
-      if (visited.has(current.id)) return false;
-      visited.add(current.id);
-      const parent = byId.get(current.target.id);
-      if (parent == null) return false;
-      current = parent;
-    }
-    return current.target.kind === "milestone";
-  };
-  return bubbles.filter(isChartRoot);
+  return speechBubblesFollowingRoot(bubbles, (kind) => kind === "milestone");
 }

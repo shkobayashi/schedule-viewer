@@ -355,6 +355,7 @@ export function SettingsHierarchyDiffHarness({
           canDeleteOutlineBranch: () => false,
           bubbles: doc.bubbles,
           speechBubbleTextEditing: false,
+          speechBubbleCollapsed: false,
           colorScheme: "light",
           handlers: menuHandlers(doc, setSibling),
         });
@@ -681,6 +682,8 @@ export function SettingsHierarchyDiffHarness({
           onColorSchemeChange={applyColorScheme}
           rowDensity="comfortable"
           onRowDensityChange={noop}
+          bubbleBorderWidth="standard"
+          onBubbleBorderWidthChange={noop}
           showLightningLine={false}
           onShowLightningLineChange={noop}
           sidebarColumns={DEFAULT_SIDEBAR_COLUMNS}
@@ -1027,7 +1030,12 @@ function menuHandlers(
     showLineage: noop,
     startConnectionLink: noop,
     createSpeechBubbleForRow: noop,
+    createSpeechBubbleForTaskContextMenu: noop,
+    createSpeechBubbleForLinkContextMenu: noop,
+    createSpeechBubbleForMilestoneContextMenu: noop,
+    createSpeechBubbleForBubbleContextMenu: noop,
     deleteSpeechBubble: noop,
+    toggleSpeechBubbleCollapsed: noop,
     commitSpeechBubbleStyle: noop,
   };
 }

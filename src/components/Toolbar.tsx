@@ -104,6 +104,8 @@ type ToolbarProps = {
   onSaveAs: () => void;
   onOpenSettings: () => void;
   onCheckForUpdates?: () => void;
+  bubblesHidden?: boolean;
+  onToggleSpeechBubblesHidden?: () => void;
   canDelete: boolean;
   onAdd: () => void;
   onAddMilestone: () => void;
@@ -182,6 +184,8 @@ export function Toolbar({
   onSaveAs,
   onOpenSettings,
   onCheckForUpdates,
+  bubblesHidden,
+  onToggleSpeechBubblesHidden,
   canDelete,
   onAdd,
   onAddMilestone,
@@ -420,6 +424,8 @@ export function Toolbar({
         onOpenGuide={onOpenGuide}
         onOpenShortcuts={onOpenShortcuts}
         onCheckForUpdates={onCheckForUpdates}
+        bubblesHidden={bubblesHidden}
+        onToggleSpeechBubblesHidden={onToggleSpeechBubblesHidden}
         recentFilesEmptyHint={recentFilesEmptyHint}
       />
       <ScheduleToolbarTitle
@@ -451,6 +457,7 @@ export function Toolbar({
           placeholder={searchPlaceholder}
           aria-label={searchAria}
           className="search-input"
+          style={{ userSelect: "text" }}
           value={searchValue}
           onChange={(e) =>
             onFiltersChange(

@@ -514,7 +514,12 @@ export const SearchErrorKeysChrome = forwardRef<
     },
     startConnectionLink: noop,
     createSpeechBubbleForRow: noop,
+    createSpeechBubbleForTaskContextMenu: noop,
+    createSpeechBubbleForLinkContextMenu: noop,
+    createSpeechBubbleForMilestoneContextMenu: noop,
+    createSpeechBubbleForBubbleContextMenu: noop,
     deleteSpeechBubble: noop,
+    toggleSpeechBubbleCollapsed: noop,
     commitSpeechBubbleStyle: noop,
   };
   const menuItems =
@@ -539,6 +544,7 @@ export const SearchErrorKeysChrome = forwardRef<
           canDeleteOutlineBranch: () => false,
           bubbles: doc.bubbles,
           speechBubbleTextEditing: false,
+          speechBubbleCollapsed: false,
           colorScheme: "light",
           handlers: menuHandlers,
         });

@@ -1,3 +1,5 @@
+import { rowSpeechBubbleAddOffer } from "../model/bubbleLayout";
+import type { SpeechBubbleAddOffer } from "../model/bubbleSnapAnchor";
 import { BUILTIN_STATUS_ITEMS, defaultStatusId, type StatusItem } from "../model/statusCatalog";
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { useToday } from "./useToday";
@@ -35,7 +37,6 @@ import {
   removeSpeechBubbleAndDescendants,
   replaceSpeechBubble,
   type SpeechBubblePatch,
-  SPEECH_BUBBLE_DEFAULT_ATTACH,
   SPEECH_BUBBLE_DEFAULT_DX,
   SPEECH_BUBBLE_DEFAULT_DY,
   SPEECH_BUBBLE_DEFAULT_TEXT,
@@ -44,6 +45,7 @@ import {
   stepVisibleSpeechBubbleSelection,
   visibleSpeechBubbleOrder,
 } from "../model/bubbles";
+import { soleSelectedBubbleId } from "../model/speechBubbleSelection";
 import type { BubbleAttach } from "../model/types";
 import { type DocumentSnapshot } from "../model/history";
 import {
@@ -2307,7 +2309,7 @@ export function useSchedule(
     useState<ScheduleId | null>(null);
   const requestSpeechBubbleEdit = useCallback(
     (bubbleId?: ScheduleId) => {
-      const id = bubbleId ?? selectedBubbleIds[0];
+      const id = bubbleId ?? soleSelectedBubbleId(selectedBubbleIds);
       if (id == null) return;
       if (collapsedBubbleIdSet.has(id)) {
         expandSpeechBubble(id);
@@ -2327,7 +2329,7 @@ export function useSchedule(
         visibleBubbleIds,
         visibleRows,
       );
-      const current = selectedBubbleIds[0] ?? null;
+      const current = soleSelectedBubbleId(selectedBubbleIds);
       const next = stepVisibleSpeechBubbleSelection(order, current, direction);
       if (next != null) setSelectedBubbleId(next);
     },
@@ -2344,10 +2346,11 @@ export function useSchedule(
           doc.milestones,
         );
         for (const existing of doc.bubbles ?? []) taken.add(existing.id);
+        const offer = rowSpeechBubbleAddOffer(rowId);
         const bubble: SpeechBubble = {
           id: uniqueScheduleId(taken),
-          target: { kind: "row", id: rowId },
-          attach: SPEECH_BUBBLE_DEFAULT_ATTACH,
+          target: offer.target,
+          attach: offer.attach,
           dx: SPEECH_BUBBLE_DEFAULT_DX,
           dy: SPEECH_BUBBLE_DEFAULT_DY,
           width: SPEECH_BUBBLE_DEFAULT_WIDTH,
@@ -2363,6 +2366,47 @@ export function useSchedule(
       }
     },
     [applyPartialFilterViewState, commitDocument],
+  );
+
+  const createSpeechBubbleFromOffer = useCallback(
+    (offer: SpeechBubbleAddOffer) => {
+      let createdId: ScheduleId | null = null;
+      commitDocument((doc) => {
+        const taken = collectScheduleIds(
+          doc.categories,
+          doc.milestoneGroups,
+          doc.milestones,
+        );
+        for (const existing of doc.bubbles ?? []) taken.add(existing.id);
+        const bubble: SpeechBubble = {
+          id: uniqueScheduleId(taken),
+          target: offer.target,
+          attach: offer.attach,
+          dx: SPEECH_BUBBLE_DEFAULT_DX,
+          dy: SPEECH_BUBBLE_DEFAULT_DY,
+          width: SPEECH_BUBBLE_DEFAULT_WIDTH,
+          text: SPEECH_BUBBLE_DEFAULT_TEXT,
+        };
+        createdId = bubble.id;
+        const list = speechBubblesOrEmpty(doc.bubbles);
+        return { ...doc, bubbles: [...list, bubble] };
+      });
+      if (createdId != null) {
+        applyPartialFilterViewState({ bubblesHidden: false });
+        setSpeechBubbleAutoEditId(createdId);
+      }
+    },
+    [applyPartialFilterViewState, commitDocument],
+  );
+
+  const createSpeechBubbleForBar = useCallback(
+    (taskId: ScheduleId, attach: SpeechBubble["attach"]) => {
+      createSpeechBubbleFromOffer({
+        target: { kind: "bar", id: taskId },
+        attach,
+      });
+    },
+    [createSpeechBubbleFromOffer],
   );
 
   const commitSpeechBubbleText = useCallback(
@@ -2391,11 +2435,12 @@ export function useSchedule(
         const alreadyLast = list[list.length - 1]?.id === bubbleId;
         const sameGeometry = bubble.dx === dx && bubble.dy === dy;
         if (sameGeometry && (!touchOrder || alreadyLast)) return doc;
-        let next =
-          replaceSpeechBubble(list, bubbleId, { dx, dy }) ?? [...list];
+        let next = replaceSpeechBubble(list, bubbleId, { dx, dy });
+        if (next == null) next = list;
         if (touchOrder && !alreadyLast) {
           next = moveSpeechBubbleToEnd(next, bubbleId);
         }
+        if (next === list) return doc;
         return { ...doc, bubbles: next };
       });
     },
@@ -2442,10 +2487,13 @@ export function useSchedule(
   );
 
   const commitSpeechBubbleWidth = useCallback(
-    (bubbleId: ScheduleId, width: number) => {
+    (bubbleId: ScheduleId, width: number, dx?: number) => {
+      if (width < 72) return;
       commitDocument((doc) => {
         const list = speechBubblesOrEmpty(doc.bubbles);
-        let next = replaceSpeechBubble(list, bubbleId, { width }) ?? list;
+        const patch: { width: number; dx?: number } = { width };
+        if (dx !== undefined) patch.dx = dx;
+        let next = replaceSpeechBubble(list, bubbleId, patch) ?? list;
         next = moveSpeechBubbleToEnd(next, bubbleId);
         return { ...doc, bubbles: next };
       });
@@ -2458,7 +2506,7 @@ export function useSchedule(
       bubbleId: ScheduleId,
       patch: Pick<
         SpeechBubblePatch,
-        "fill" | "textColor" | "bold" | "fontSize"
+        "fill" | "textColor" | "bold" | "fontSize" | "textAlign"
       >,
     ) => {
       commitDocument((doc) => {
@@ -2486,6 +2534,9 @@ export function useSchedule(
         }
         if ("fontSize" in patch) {
           normalized.fontSize = patch.fontSize;
+        }
+        if ("textAlign" in patch) {
+          normalized.textAlign = patch.textAlign;
         }
         const next = replaceSpeechBubble(list, bubbleId, normalized);
         if (next == null) return doc;
@@ -2797,9 +2848,12 @@ export function useSchedule(
     connections,
     bubbles,
     selectedBubbleIds,
+    setSelectedBubbleIds,
     setSelectedBubbleId,
     skipBubbleAutoSelectIdsRef,
     createSpeechBubbleForRow,
+    createSpeechBubbleForBar,
+    createSpeechBubbleFromOffer,
     speechBubbleAutoEditId,
     clearSpeechBubbleAutoEdit,
     speechBubbleRequestEditId,

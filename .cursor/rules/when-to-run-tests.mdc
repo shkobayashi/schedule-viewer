@@ -19,3 +19,17 @@ alwaysApply: true
 `src-tauri/` を変えた作業の途中は、手元の OS で `cd src-tauri && cargo clippy --lib -- -D warnings && cargo test --lib --locked` を足す。pull request の CI では `cargo test --locked --lib --test mcp_stdio_client` のみ（`mcp_running_app` は含めない。Issue #672）。`tests/mcp_running_app.rs` の通過が期待できる試験は Release ワークフローとリリース前の手順で回す。夜間の Browser regression では `mcp_running_app` を通常分と `--ignored` の 2 ステップに分ける（通常だけがジョブの成否。`--ignored` の 8 本は夜間だけで回す）。
 
 差分が文書だけのときは、作業中も「PR 前の一回」も、フロントエンド向けの検査を理由なく求めない。該当する文書用の checker とリンク検査は、差分に合わせて回す。PR 本文では省略した「PR 前の一回」の項目を not-run と書く。
+
+## 回帰 ID（MX-O-* / TC-*）
+
+[docs/regression-matrix.md](../../docs/regression-matrix.md) の `MX-O-*` と [docs/regression-tc.md](../../docs/regression-tc.md) の `TC-*` を足すときは、マージ先ベースブランチの最新版でいま一番大きい番号を確認し、その次の番号を振る。ほかの開いている pull request と番号がかぶったら、後からマージする側が振り直す。
+
+## manual-screenshot 向け Tauri 差し替え
+
+`@tauri-apps/*` から新しく import するときは、同じ pull request でブラウザ回帰（ポート 5174 の `npm run dev:manual-screenshot`）と手順書スクリーンショット（`npm run capture:manual-screenshots`）が使う差し替えにも同じモジュール名を足す。足さないと 5174 のページが真っ白になる。
+
+差し替えの場所は次のとおりである。
+
+- [vite.config.ts](../../vite.config.ts) の `mode === "manual-screenshot"` の `resolve.alias`（現状は `@tauri-apps/api/core` → [scripts/manual-screenshot/tauri-core-shim.ts](../../scripts/manual-screenshot/tauri-core-shim.ts)、`@tauri-apps/api/window` → [scripts/manual-screenshot/tauri-window-shim.ts](../../scripts/manual-screenshot/tauri-window-shim.ts)、`@tauri-apps/api/event` → [scripts/manual-screenshot/tauri-event-shim.ts](../../scripts/manual-screenshot/tauri-event-shim.ts)、`@tauri-apps/api/app` → [scripts/manual-screenshot/tauri-app-shim.ts](../../scripts/manual-screenshot/tauri-app-shim.ts)、`@tauri-apps/api/menu` → [scripts/manual-screenshot/tauri-menu-shim.ts](../../scripts/manual-screenshot/tauri-menu-shim.ts)）
+- 新しい API や `invoke` 命令なら [scripts/manual-screenshot/](../../scripts/manual-screenshot/) の該当 shim と [scripts/manual-screenshot/tauri-invoke.ts](../../scripts/manual-screenshot/tauri-invoke.ts)
+- [scripts/viteOptimizeDeps.mjs](../../scripts/viteOptimizeDeps.mjs) の `include` 一覧（`@tauri-apps/*` のエントリ）

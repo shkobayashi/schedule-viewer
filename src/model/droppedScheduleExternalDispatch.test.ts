@@ -27,4 +27,13 @@ describe("resolveScheduleExternalDrop", () => {
       message: DROP_SCHEDULE_INVALID_SELECTION,
     });
   });
+
+  it("returns ignore when paths are empty", () => {
+    expect(resolveScheduleExternalDrop(ready, [], false)).toEqual({
+      action: "ignore",
+    });
+    expect(resolveScheduleExternalDrop(ready, [""], false)).toEqual({
+      action: "ignore",
+    });
+  });
 });

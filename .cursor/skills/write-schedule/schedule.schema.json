@@ -185,6 +185,11 @@
           "type": "string",
           "enum": ["sm", "lg"],
           "description": "本文のサイズ。sm は 10px、省略時は中（12px）、lg は 16px。"
+        },
+        "textAlign": {
+          "type": "string",
+          "enum": ["center", "right"],
+          "description": "本文の横方向の寄せ。省略時は左（CSS の start）。"
         }
       }
     },

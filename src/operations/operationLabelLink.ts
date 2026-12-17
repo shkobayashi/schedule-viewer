@@ -39,6 +39,9 @@ export const CONTEXT_MENU_FIXED_LABEL: Partial<Record<OperationId, string>> = {
   [OPERATION_ID.speechBubbleFontSizeSm]: "小",
   [OPERATION_ID.speechBubbleFontSizeMd]: "中",
   [OPERATION_ID.speechBubbleFontSizeLg]: "大",
+  [OPERATION_ID.speechBubbleTextAlignLeft]: "左",
+  [OPERATION_ID.speechBubbleTextAlignCenter]: "中央",
+  [OPERATION_ID.speechBubbleTextAlignRight]: "右",
 };
 
 /** パレット専用（右クリック列・主表の固定ラベル検査の対象外）。 */
@@ -58,6 +61,7 @@ export type ContextMenuLabelContext = {
   lineageActive?: boolean;
   levelName?: string;
   childName?: string;
+  collapsedOnScreen?: boolean;
 };
 
 export function operationFormalLabel(
@@ -84,6 +88,9 @@ export function contextMenuLabel(
   }
   if (operationId === OPERATION_ID.addOutlineChild) {
     return `${ctx.childName ?? "階層"}を追加`;
+  }
+  if (operationId === OPERATION_ID.toggleSpeechBubbleCollapsed) {
+    return ctx.collapsedOnScreen ? "広げる" : "畳む";
   }
   const fixed = CONTEXT_MENU_FIXED_LABEL[operationId];
   if (fixed != null) return fixed;

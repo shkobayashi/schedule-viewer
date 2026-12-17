@@ -32,12 +32,19 @@ import {
   type TaskDetailPanelHandle,
 } from "./components/TaskDetailPanel";
 import { speechBubblePaletteTargetRow } from "./model/bubbles";
-import { sidebarBubbleLayoutEnvForVisibleRows } from "./model/bubbleLayout";
+import {
+  bubbleSpeechBubbleAddOffer,
+  sidebarBubbleLayoutEnvForVisibleRows,
+} from "./model/bubbleLayout";
+import {
+  singleBubbleActionAllowed,
+  soleSelectedBubbleId,
+} from "./model/speechBubbleSelection";
 import {
   visibleSpeechBubbleCount,
   visibleSpeechBubbleIdSet,
 } from "./model/speechBubbleVisibility";
-import { visibleTaskIds } from "./model/taskSelection";
+import { emptyTaskSelection, visibleTaskIds } from "./model/taskSelection";
 import { TaskEditDialog } from "./components/TaskEditDialog";
 import { TaskNoteDialog } from "./components/TaskNoteDialog";
 import { Timeline } from "./components/Timeline";
@@ -61,13 +68,27 @@ import {
   type PaletteCommandDispatchHandlers,
 } from "./operations/dispatchPaletteCommand";
 import {
+  barSpeechBubbleAddOffer,
+  chartBarBubbleLayoutEnvFromTimeline,
+} from "./model/chartBarBubbleLayout";
+import {
+  chartMilestoneBubbleLayoutEnvFromBand,
+  milestoneSpeechBubbleAddOffer,
+} from "./model/chartMilestoneBubbleLayout";
+import { linkSpeechBubbleAddOffer } from "./model/chartLinkBubbleLayout";
+import { connectionPairKey } from "./model/connections";
+import { buildTimelineTaskAnchors } from "./model/timelineLiveAnchors";
+import {
   contextMenuTarget,
   type ContextMenuState,
+  type ContextMenuTaskSurface,
 } from "./operations/contextMenuTypes";
 import {
   usesCommandKey,
 } from "./model/shortcuts";
 import { useAppKeyboard } from "./hooks/useAppKeyboard";
+import { useTextSelectionLock } from "./hooks/useTextSelectionLock";
+import { isSpeechBubbleDragInteractionLocked } from "./hooks/useSpeechBubbleDragInteractionLock";
 import { useMacOSAppMenu } from "./hooks/useMacOSAppMenu";
 import { useRecentFiles } from "./hooks/useRecentFiles";
 import { useWindowTitle } from "./hooks/useWindowTitle";
@@ -400,9 +421,11 @@ import {
   writeSidebarWidth,
 } from "./model/sidebarWidth";
 import {
+  readBubbleBorderWidth,
   readRowDensity,
   readShowLightning,
   readSidebarColumns,
+  type BubbleBorderWidth,
   type RowDensity,
   type SidebarColumnsPreference,
 } from "./model/viewPreferences";
@@ -504,6 +527,10 @@ function App() {
   const [rowDensity, setRowDensity] = useState<RowDensity>(readRowDensity);
   const rowDensityRef = useRef(rowDensity);
   rowDensityRef.current = rowDensity;
+  const [bubbleBorderWidth, setBubbleBorderWidth] =
+    useState<BubbleBorderWidth>(readBubbleBorderWidth);
+  const bubbleBorderWidthRef = useRef(bubbleBorderWidth);
+  bubbleBorderWidthRef.current = bubbleBorderWidth;
   const [showLightningLine, setShowLightningLine] = useState(readShowLightning);
   const showLightningLineRef = useRef(showLightningLine);
   showLightningLineRef.current = showLightningLine;
@@ -1564,6 +1591,7 @@ function App() {
     return {
       displayScale: displayScalePreferenceRef.current,
       rowDensity: rowDensityRef.current,
+      bubbleBorderWidth: bubbleBorderWidthRef.current,
       showLightning: showLightningLineRef.current,
       sidebarColumns: sidebarColumnsRef.current,
       sidebarWidth: preferredSidebarWidthRef.current,
@@ -1585,6 +1613,8 @@ function App() {
       );
       rowDensityRef.current = state.rowDensity;
       setRowDensity(state.rowDensity);
+      bubbleBorderWidthRef.current = state.bubbleBorderWidth;
+      setBubbleBorderWidth(state.bubbleBorderWidth);
       showLightningLineRef.current = state.showLightning;
       setShowLightningLine(state.showLightning);
       sidebarColumnsRef.current = state.sidebarColumns;
@@ -3171,6 +3201,9 @@ function App() {
     ) => {
       clearDiffNavigationMark();
       captureBarVisibleSpanForPreserve(taskId);
+      if (!mod.shiftKey && !mod.ctrlKey && !mod.metaKey) {
+        schedule.setSelectedBubbleId(null);
+      }
       schedule.selectTaskWithClick(
         taskId,
         mod,
@@ -4427,7 +4460,7 @@ function App() {
       schemaVersion: SCHEDULE_SCHEMA_VERSION,
       ...snapshot,
     };
-    const selectedBubbleId = schedule.selectedBubbleIds[0] ?? null;
+    const selectedBubbleId = soleSelectedBubbleId(schedule.selectedBubbleIds);
     const target = speechBubblePaletteTargetRow({
       doc,
       selectedTaskId: schedule.selectedTaskId,
@@ -4580,11 +4613,26 @@ function App() {
         schedule.createSpeechBubbleForRow(rowId),
       onEditSpeechBubble: () => schedule.requestSpeechBubbleEdit(),
       onDeleteSpeechBubble: () => {
-        const bubbleId = schedule.selectedBubbleIds[0];
-        if (bubbleId != null) schedule.deleteSpeechBubble(bubbleId);
+        if (
+          !singleBubbleActionAllowed(
+            schedule.selectedBubbleIds,
+            schedule.selectedTaskIds,
+          )
+        )
+          return;
+        const bubbleId = soleSelectedBubbleId(schedule.selectedBubbleIds);
+        if (bubbleId == null) return;
+        schedule.deleteSpeechBubble(bubbleId);
       },
       onToggleSpeechBubbleBold: () => {
-        const bubbleId = schedule.selectedBubbleIds[0];
+        if (
+          !singleBubbleActionAllowed(
+            schedule.selectedBubbleIds,
+            schedule.selectedTaskIds,
+          )
+        )
+          return;
+        const bubbleId = soleSelectedBubbleId(schedule.selectedBubbleIds);
         if (bubbleId == null) return;
         const bubble = schedule.bubbles?.find((item) => item.id === bubbleId);
         schedule.commitSpeechBubbleStyle(bubbleId, {
@@ -4592,22 +4640,40 @@ function App() {
         });
       },
       onSetSpeechBubbleFontSizeSm: () => {
-        const bubbleId = schedule.selectedBubbleIds[0];
-        if (bubbleId != null) {
-          schedule.commitSpeechBubbleStyle(bubbleId, { fontSize: "sm" });
-        }
+        if (
+          !singleBubbleActionAllowed(
+            schedule.selectedBubbleIds,
+            schedule.selectedTaskIds,
+          )
+        )
+          return;
+        const bubbleId = soleSelectedBubbleId(schedule.selectedBubbleIds);
+        if (bubbleId == null) return;
+        schedule.commitSpeechBubbleStyle(bubbleId, { fontSize: "sm" });
       },
       onSetSpeechBubbleFontSizeMd: () => {
-        const bubbleId = schedule.selectedBubbleIds[0];
-        if (bubbleId != null) {
-          schedule.commitSpeechBubbleStyle(bubbleId, { fontSize: "md" });
-        }
+        if (
+          !singleBubbleActionAllowed(
+            schedule.selectedBubbleIds,
+            schedule.selectedTaskIds,
+          )
+        )
+          return;
+        const bubbleId = soleSelectedBubbleId(schedule.selectedBubbleIds);
+        if (bubbleId == null) return;
+        schedule.commitSpeechBubbleStyle(bubbleId, { fontSize: "md" });
       },
       onSetSpeechBubbleFontSizeLg: () => {
-        const bubbleId = schedule.selectedBubbleIds[0];
-        if (bubbleId != null) {
-          schedule.commitSpeechBubbleStyle(bubbleId, { fontSize: "lg" });
-        }
+        if (
+          !singleBubbleActionAllowed(
+            schedule.selectedBubbleIds,
+            schedule.selectedTaskIds,
+          )
+        )
+          return;
+        const bubbleId = soleSelectedBubbleId(schedule.selectedBubbleIds);
+        if (bubbleId == null) return;
+        schedule.commitSpeechBubbleStyle(bubbleId, { fontSize: "lg" });
       },
       onSelectPreviousSpeechBubble: () =>
         schedule.stepSpeechBubbleSelection(
@@ -4664,6 +4730,8 @@ function App() {
     },
     [paletteCommandDispatchHandlers],
   );
+
+  useTextSelectionLock();
 
   useAppKeyboard({
     rowHeight,
@@ -4748,6 +4816,7 @@ function App() {
       }
     },
     selectedBubbleId: speechBubblePaletteFields.selectedBubbleId,
+    selectedBubbleIds: schedule.selectedBubbleIds,
     hoveredBubbleIdRef,
     speechBubbleTextEditing: speechBubblePaletteFields.speechBubbleTextEditing,
     visibleSpeechBubbleCount:
@@ -4936,14 +5005,223 @@ function App() {
   }, [contextMenu]);
 
   const openTaskContextMenu = useCallback(
-    (taskId: ScheduleId, x: number, y: number) => {
+    (
+      taskId: ScheduleId,
+      x: number,
+      y: number,
+      surface: ContextMenuTaskSurface,
+    ) => {
       if (linkSourceId != null) return;
       captureBarVisibleSpanForPreserve(taskId);
       schedule.selectTaskFromContextMenu(taskId);
       revealTaskRow(taskId);
-      setContextMenu({ kind: "task", taskId, x, y });
+      setContextMenu({ kind: "task", taskId, x, y, surface });
     },
     [captureBarVisibleSpanForPreserve, linkSourceId, revealTaskRow, schedule],
+  );
+
+  const openTaskContextMenuFromSidebar = useCallback(
+    (taskId: ScheduleId, x: number, y: number) => {
+      openTaskContextMenu(taskId, x, y, "sidebar");
+    },
+    [openTaskContextMenu],
+  );
+
+  const openTaskContextMenuFromChart = useCallback(
+    (taskId: ScheduleId, x: number, y: number) => {
+      openTaskContextMenu(taskId, x, y, "chart");
+    },
+    [openTaskContextMenu],
+  );
+
+  const createSpeechBubbleForTaskContextMenu = useCallback(
+    (
+      taskId: ScheduleId,
+      surface: ContextMenuTaskSurface,
+      clientX: number,
+      clientY: number,
+    ) => {
+      if (surface === "sidebar") {
+        schedule.createSpeechBubbleForRow(taskId);
+        return;
+      }
+      const overlay =
+        mainRef.current?.querySelector(".chart-bar-bubbles-overlay") ??
+        mainRef.current?.querySelector(".timeline-body");
+      const liveAnchors = buildTimelineTaskAnchors({
+        visibleRows: chartVisibleRows,
+        scrollY,
+        rowHeight,
+        barHeight,
+        pxPerDay,
+        dateToX,
+      });
+      const env = chartBarBubbleLayoutEnvFromTimeline({
+        rows: chartVisibleRows,
+        scrollX,
+        scrollY,
+        viewportWidth: Math.max(200, timelineWidth),
+        viewportHeight: bodyHeight,
+        rowHeight,
+        barHeight,
+        hiddenIndexes: stickyLayout.hiddenIndexes,
+        stickyDraws: stickyLayout.draws,
+        scale: uiScale,
+        liveAnchors,
+        collapsedBubbleIds: schedule.collapsedBubbleIdSet,
+        bubblesHidden: schedule.bubblesHidden,
+      });
+      const { attach } = barSpeechBubbleAddOffer({
+        env,
+        taskId,
+        overlay: overlay instanceof HTMLElement ? overlay : null,
+        clientX,
+        clientY,
+      });
+      schedule.createSpeechBubbleForBar(taskId, attach);
+    },
+    [
+      barHeight,
+      bodyHeight,
+      chartVisibleRows,
+      dateToX,
+      pxPerDay,
+      rowHeight,
+      schedule,
+      scrollX,
+      scrollY,
+      stickyLayout.draws,
+      stickyLayout.hiddenIndexes,
+      timelineWidth,
+      uiScale,
+    ],
+  );
+
+  const createSpeechBubbleForLinkContextMenu = useCallback(
+    (
+      fromId: ScheduleId,
+      toId: ScheduleId,
+      linkKind: "predecessor" | "connection",
+      clientX: number,
+      clientY: number,
+    ) => {
+      const overlay =
+        mainRef.current?.querySelector(".chart-bar-bubbles-overlay") ??
+        mainRef.current?.querySelector(".timeline-body");
+      if (!(overlay instanceof HTMLElement)) return;
+      const overlayRect = overlay.getBoundingClientRect();
+      const pointer = {
+        x: clientX - overlayRect.left,
+        y: clientY - overlayRect.top,
+      };
+      const polylines = linkPolylinesRef.current;
+      const link =
+        linkKind === "predecessor"
+          ? polylines.find(
+              (item) =>
+                (item.kind ?? "predecessor") === "predecessor" &&
+                item.fromId === fromId &&
+                item.toId === toId,
+            )
+          : polylines.find(
+              (item) =>
+                item.kind === "connection" &&
+                connectionPairKey(item.fromId, item.toId) ===
+                  connectionPairKey(fromId, toId),
+            );
+      if (link == null) return;
+      const offer = linkSpeechBubbleAddOffer(link, pointer);
+      if (offer == null) return;
+      schedule.createSpeechBubbleFromOffer(offer);
+    },
+    [schedule],
+  );
+
+  const createSpeechBubbleForBubbleContextMenu = useCallback(
+    (bubbleId: ScheduleId, clientX: number, clientY: number) => {
+      if (schedule.displayedCollapsedBubbleIdSet.has(bubbleId)) {
+        const offer = bubbleSpeechBubbleAddOffer({
+          bubbleId,
+          collapsed: true,
+          box: null,
+          pointer: null,
+        });
+        if (offer == null) return;
+        schedule.createSpeechBubbleFromOffer(offer);
+        return;
+      }
+      const element = document.querySelector(
+        `.sidebar-bubble[data-bubble-id="${bubbleId}"]`,
+      );
+      if (!(element instanceof HTMLElement)) return;
+      const elementRect = element.getBoundingClientRect();
+      const offsetParent = element.offsetParent;
+      const originRect =
+        offsetParent instanceof HTMLElement
+          ? offsetParent.getBoundingClientRect()
+          : elementRect;
+      const pointer = {
+        x: clientX - originRect.left,
+        y: clientY - originRect.top,
+      };
+      const box = {
+        left: elementRect.left - originRect.left,
+        top: elementRect.top - originRect.top,
+        width: elementRect.width,
+        height: elementRect.height,
+      };
+      const offer = bubbleSpeechBubbleAddOffer({
+        bubbleId,
+        collapsed: false,
+        box,
+        pointer,
+      });
+      if (offer == null) return;
+      schedule.createSpeechBubbleFromOffer(offer);
+    },
+    [schedule],
+  );
+
+  const createSpeechBubbleForMilestoneContextMenu = useCallback(
+    (milestoneId: ScheduleId, clientX: number, clientY: number) => {
+      const host = mainRef.current?.querySelector(
+        ".timeline-milestone-band-host",
+      );
+      if (!(host instanceof HTMLElement)) return;
+      const hostRect = host.getBoundingClientRect();
+      const pointer = {
+        x: clientX - hostRect.left,
+        y: clientY - hostRect.top,
+      };
+      const env = chartMilestoneBubbleLayoutEnvFromBand({
+        bandLayout: milestoneBandLayout,
+        milestones,
+        scrollX,
+        viewportWidth: Math.max(200, timelineWidth),
+        scale: uiScale,
+        pxPerDay,
+        dateToX,
+        diamondSize: milestoneDiamondSize,
+        collapsedBubbleIds: schedule.collapsedBubbleIdSet,
+        bubblesHidden: schedule.bubblesHidden,
+        bandVisible: milestoneBandHeight > 0,
+      });
+      const offer = milestoneSpeechBubbleAddOffer(env, milestoneId, pointer);
+      if (offer == null) return;
+      schedule.createSpeechBubbleFromOffer(offer);
+    },
+    [
+      dateToX,
+      milestoneBandHeight,
+      milestoneBandLayout,
+      milestoneDiamondSize,
+      milestones,
+      pxPerDay,
+      schedule,
+      scrollX,
+      timelineWidth,
+      uiScale,
+    ],
   );
 
   const openMilestoneContextMenu = useCallback(
@@ -5085,7 +5363,7 @@ function App() {
         );
       const taskId = row?.dataset.taskId ?? null;
       if (taskId == null) return;
-      openTaskContextMenu(taskId as ScheduleId, 520, 360);
+      openTaskContextMenu(taskId as ScheduleId, 520, 360, "sidebar");
     };
     (
       window as Window & {
@@ -5133,7 +5411,12 @@ function App() {
       showLineage,
       startConnectionLink,
       createSpeechBubbleForRow: schedule.createSpeechBubbleForRow,
+      createSpeechBubbleForTaskContextMenu,
+      createSpeechBubbleForLinkContextMenu,
+      createSpeechBubbleForMilestoneContextMenu,
+      createSpeechBubbleForBubbleContextMenu,
       deleteSpeechBubble: schedule.deleteSpeechBubble,
+      toggleSpeechBubbleCollapsed: schedule.toggleSpeechBubbleCollapsed,
       commitSpeechBubbleStyle: schedule.commitSpeechBubbleStyle,
     }),
     [
@@ -5160,15 +5443,43 @@ function App() {
       showLineage,
       startConnectionLink,
       schedule.createSpeechBubbleForRow,
+      createSpeechBubbleForTaskContextMenu,
+      createSpeechBubbleForLinkContextMenu,
+      createSpeechBubbleForMilestoneContextMenu,
+      createSpeechBubbleForBubbleContextMenu,
       schedule.deleteSpeechBubble,
+      schedule.toggleSpeechBubbleCollapsed,
       schedule.commitSpeechBubbleStyle,
     ],
   );
 
   const contextMenuItems = useMemo(() => {
     if (contextMenu == null) return [];
+    const speechBubbleCollapsed =
+      contextMenu.kind === "speechBubble" &&
+      schedule.displayedCollapsedBubbleIdSet.has(contextMenu.bubbleId);
     return buildContextMenuItems({
       target: contextMenuTarget(contextMenu),
+      taskContextMenu:
+        contextMenu.kind === "task"
+          ? {
+              surface: contextMenu.surface,
+              clientX: contextMenu.x,
+              clientY: contextMenu.y,
+            }
+          : undefined,
+      linkContextMenu:
+        contextMenu.kind === "link"
+          ? { clientX: contextMenu.x, clientY: contextMenu.y }
+          : undefined,
+      milestoneContextMenu:
+        contextMenu.kind === "milestone"
+          ? { clientX: contextMenu.x, clientY: contextMenu.y }
+          : undefined,
+      speechBubbleContextMenu:
+        contextMenu.kind === "speechBubble"
+          ? { clientX: contextMenu.x, clientY: contextMenu.y }
+          : undefined,
       categories,
       outline,
       levels,
@@ -5182,6 +5493,7 @@ function App() {
       canDeleteOutlineBranch,
       bubbles: schedule.bubbles,
       speechBubbleTextEditing: schedule.speechBubbleEditingId != null,
+      speechBubbleCollapsed,
       colorScheme: resolvedColorScheme,
       handlers: contextMenuItemHandlers,
     });
@@ -5195,6 +5507,7 @@ function App() {
     resolvedColorScheme,
     schedule.bubbles,
     schedule.speechBubbleEditingId,
+    schedule.displayedCollapsedBubbleIdSet,
     lineageTask?.id,
     milestones,
     outline,
@@ -5211,8 +5524,35 @@ function App() {
         ["--s" as string]: uiScale,
         ["--sidebar-w" as string]: sidebarWidth,
         ["--diff-panel-inset" as string]: diffPanelInset,
+        userSelect: "none",
       }}
     >
+      <style data-text-selection-lock>{`
+.app {
+  user-select: none;
+}
+.settings-app-version {
+  user-select: none;
+}
+textarea,
+input:not([type]),
+input[type="text"],
+input[type="search"],
+input[type="url"],
+input[type="tel"],
+input[type="password"],
+input[type="email"],
+input[type="number"],
+input[type="date"],
+input[type="datetime-local"],
+input[type="time"],
+input[type="month"],
+input[type="week"],
+[contenteditable="true"],
+[contenteditable=""] {
+  user-select: text;
+}
+`}</style>
       <p className="filter-panel-sr-only" role="status" aria-live="polite">
         {titleBlankNotice}
       </p>
@@ -5333,6 +5673,8 @@ function App() {
             ? () => handleCheckForUpdates(false)
             : undefined
         }
+        bubblesHidden={schedule.bubblesHidden}
+        onToggleSpeechBubblesHidden={() => schedule.toggleSpeechBubblesHidden()}
         onExportHtml={() => {
           flushTitleEdit();
           setExportOpen(true);
@@ -5434,7 +5776,7 @@ function App() {
           milestones={showScheduleBody ? schedule.milestones : []}
           onToggleCollapse={schedule.toggleCollapsed}
           onOpenTaskNote={schedule.openTaskNoteDialog}
-          onTaskContextMenu={openTaskContextMenu}
+          onTaskContextMenu={openTaskContextMenuFromSidebar}
           onHierarchyContextMenu={openHierarchyContextMenu}
           onMilestoneGroupContextMenu={openMilestoneGroupContextMenu}
           onToggleMilestoneGroupGuideLines={toggleMilestoneGroupGuideLines}
@@ -5507,11 +5849,12 @@ function App() {
               {schedule.explanationSessionActive ? (
                 <div className="explanation-banner" role="status">
                   <div className="explanation-banner-text">
-                    <div>説明を表示しています</div>
+                    <div style={{ userSelect: "none" }}>説明を表示しています</div>
                     {schedule.explanationOverlay?.summary?.trim() ? (
                       <div
                         className="explanation-banner-summary"
                         data-explanation-overlay=""
+                        style={{ userSelect: "none" }}
                       >
                         {schedule.explanationOverlay.summary}
                       </div>
@@ -5559,7 +5902,7 @@ function App() {
             links={links}
             connections={taskConnections}
             onOpenEdit={openTaskFromChart}
-            onTaskContextMenu={openTaskContextMenu}
+            onTaskContextMenu={openTaskContextMenuFromChart}
             onWheelBody={onWheelBody}
             onWheelHeader={onWheelHeader}
             onPan={panBy}
@@ -5587,7 +5930,9 @@ function App() {
             onAddMilestoneContextMenu={openAddMilestoneContextMenu}
             onChartPointer={(pointer) => {
               chartPointerRef.current = pointer;
-              setHoveredTaskId(pointer.hoverTaskId);
+              if (!isSpeechBubbleDragInteractionLocked()) {
+                setHoveredTaskId(pointer.hoverTaskId);
+              }
             }}
             sticky={stickyLayout}
             showLightningLine={showLightningLine}
@@ -5608,7 +5953,23 @@ function App() {
             onSpeechBubbleContextMenu={openSpeechBubbleContextMenu}
             speechBubbleAutoEditId={schedule.speechBubbleAutoEditId}
             onSpeechBubbleAutoEditConsumed={schedule.clearSpeechBubbleAutoEdit}
-            selectedBubbleId={schedule.selectedBubbleIds[0] ?? null}
+            selectedBubbleId={soleSelectedBubbleId(schedule.selectedBubbleIds)}
+            selectedBubbleIds={schedule.selectedBubbleIds}
+            selectedTaskIdsForBubbles={schedule.selectedTaskIds}
+            setSelectedBubbleIds={schedule.setSelectedBubbleIds}
+            clearTaskSelection={schedule.clearSelection}
+            restoreTaskSelection={(ids) => {
+              schedule.setTaskSelection(
+                ids.length === 0
+                  ? emptyTaskSelection()
+                  : {
+                      ids: [...ids],
+                      anchorId: ids[ids.length - 1]!,
+                      activeId: ids[ids.length - 1]!,
+                    },
+              );
+            }}
+            commandKey={commandKey}
             onSelectedBubbleIdChange={schedule.setSelectedBubbleId}
             speechBubbleRequestEditId={schedule.speechBubbleRequestEditId}
             onSpeechBubbleRequestEditConsumed={
@@ -5627,6 +5988,7 @@ function App() {
             collapsedBubbleIds={schedule.displayedCollapsedBubbleIdSet}
             onToggleSpeechBubbleCollapsed={schedule.toggleSpeechBubbleCollapsed}
             bubblesHidden={schedule.bubblesHidden}
+            bubbleBorderWidth={bubbleBorderWidth}
           />
         </div>
         {selectedDetailTask ? (
@@ -6214,6 +6576,8 @@ function App() {
           onColorSchemeChange={handleColorSchemeChange}
           rowDensity={rowDensity}
           onRowDensityChange={setRowDensity}
+          bubbleBorderWidth={bubbleBorderWidth}
+          onBubbleBorderWidthChange={setBubbleBorderWidth}
           showLightningLine={showLightningLine}
           onShowLightningLineChange={setShowLightningLine}
           sidebarColumns={sidebarColumns}

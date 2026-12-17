@@ -3,7 +3,11 @@
  * アプリの副作用なく、import 可能なデータだけを集める。
  */
 import { readFileSync } from "node:fs";
-import { HAMBURGER_MENU_TAIL_ROWS, SHARED_FILE_MENU_ROWS } from "../src/model/appMenuStructure.ts";
+import {
+  HAMBURGER_MENU_MID_ROWS,
+  HAMBURGER_MENU_TAIL_ROWS,
+  SHARED_FILE_MENU_ROWS,
+} from "../src/model/appMenuStructure.ts";
 import { buildCommandPaletteItems, type CommandPaletteContext } from "../src/model/commandPalette.ts";
 import { commandPaletteCommandShortcut } from "../src/model/commandPaletteShortcuts.ts";
 import type { CommandPaletteCommandId } from "../src/model/commandPalette.ts";
@@ -213,6 +217,8 @@ function collectContextMenuOutputs(): {
     { lineageActive: true },
     { lineageActive: false },
     { levelName: "段", childName: "子" },
+    { collapsedOnScreen: true },
+    { collapsedOnScreen: false },
   ];
   for (const id of ids) {
     for (const ctx of contexts) {
@@ -661,6 +667,7 @@ export function buildOperationEntryCatalog() {
     (row): row is Extract<typeof row, { kind: "action" }> => row.kind === "action",
   ).map((row) => row.label);
 
+  const hamburgerMidLabels = HAMBURGER_MENU_MID_ROWS.map((row) => row.label);
   const hamburgerTailLabels = HAMBURGER_MENU_TAIL_ROWS.map((row) => row.label);
 
   const shortcutRefMac = shortcutReferenceRows(true);
@@ -685,6 +692,7 @@ export function buildOperationEntryCatalog() {
     paletteConditionalCommands: palette.conditionalCommands,
     paletteCommandIds: [...PALETTE_TEMPLATE_IDS],
     sharedFileMenuLabels,
+    hamburgerMidLabels,
     hamburgerTailLabels,
     hamburgerExtraLabels: [OPERATION_FORMAL.clearRecentHistory],
     macosPredefinedMenuIds: parseMacOSPredefinedMenuIds(),

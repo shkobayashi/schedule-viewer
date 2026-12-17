@@ -49,11 +49,13 @@
 | 全体レビュー | [review-project](../.cursor/skills/review-project/SKILL.md) |
 | 計画実装のレビュー | [review-implementation](../.cursor/skills/review-implementation/SKILL.md) |
 | 挙動レビュー（読むだけ・名指し） | [review-behavior](../.cursor/agents/review-behavior.md)。親が `/review-behavior` で起動。手順の正本は [review-implementation](../.cursor/skills/review-implementation/SKILL.md) |
+| 承認済み計画の実装（ステップごと） | [builder](../.cursor/agents/builder.md)。親が [plan-then-build.mdc](../.cursor/rules/plan-then-build.mdc) に従い、1 ステップずつ渡す。手順の正本は [implement-change](../.cursor/skills/implement-change/SKILL.md) |
 | 計画からマージまでの段階 | [work-phases](../.cursor/skills/work-phases/SKILL.md) |
 | 起動中スケジュール相談 | [schedule-talk](../.cursor/skills/schedule-talk/SKILL.md) |
 | `/consult` 相談モード | [consult](../.cursor/skills/consult/SKILL.md) + [session.md](../.cursor/skills/consult/references/session.md) + [consult.mdc](../.cursor/rules/consult.mdc) |
 | 起動中の相談・試し計画（Issue #490 #344） | [schedule-talk/references/consultation-flow.md](../.cursor/skills/schedule-talk/references/consultation-flow.md) |
 | 日本語（チャット含む） | [japanese-prose.mdc](../.cursor/rules/japanese-prose.mdc) **J1–J5**、[japanese-prose-examples.md](japanese-prose-examples.md)、[分析](japanese-prose-principles-analysis.md) |
+| 吹き出しのスナップ錨と追加の offer | [speech-bubble-snap.mdc](../.cursor/rules/speech-bubble-snap.mdc) |
 | スケジュール JSON | write-schedule（他リポジトリ可） |
 | メンバー / カレンダー / 色 / workspace / 拡張項目 | write-members, write-calendar, write-colors, write-workspace, write-fields |
 | スケジュール schema | [update-schedule-schema](../.cursor/skills/update-schedule-schema/SKILL.md) |

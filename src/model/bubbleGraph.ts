@@ -1,5 +1,56 @@
 import type { ScheduleId, SpeechBubble } from "./types";
 
+export function isChartSpeechBubbleTarget(
+  target: SpeechBubble["target"],
+): boolean {
+  return (
+    target.kind === "bar" ||
+    target.kind === "milestone" ||
+    target.kind === "predecessor" ||
+    target.kind === "connection" ||
+    target.kind === "bubble"
+  );
+}
+
+export function rootChartSpeechBubbleTarget(
+  bubble: SpeechBubble,
+  byId: ReadonlyMap<ScheduleId, SpeechBubble>,
+): SpeechBubble["target"] | null {
+  let current: SpeechBubble = bubble;
+  const visited = new Set<ScheduleId>();
+  while (current.target.kind === "bubble") {
+    if (visited.has(current.id)) return null;
+    visited.add(current.id);
+    const parent = byId.get(current.target.id);
+    if (parent == null) return null;
+    current = parent;
+  }
+  if (!isChartSpeechBubbleTarget(current.target)) return null;
+  return current.target;
+}
+
+/** 根まで辿った `target.kind` が `acceptRootKind` を満たす吹き出しだけ残す。 */
+export function speechBubblesFollowingRoot(
+  bubbles: readonly SpeechBubble[] | undefined,
+  acceptRootKind: (kind: SpeechBubble["target"]["kind"]) => boolean,
+): SpeechBubble[] {
+  if (bubbles == null || bubbles.length === 0) return [];
+  const byId = speechBubblesById(bubbles);
+  const followsRoot = (bubble: SpeechBubble): boolean => {
+    let current: SpeechBubble = bubble;
+    const visited = new Set<ScheduleId>();
+    while (current.target.kind === "bubble") {
+      if (visited.has(current.id)) return false;
+      visited.add(current.id);
+      const parent = byId.get(current.target.id);
+      if (parent == null) return false;
+      current = parent;
+    }
+    return acceptRootKind(current.target.kind);
+  };
+  return bubbles.filter(followsRoot);
+}
+
 export function speechBubblesById(
   bubbles: readonly SpeechBubble[] | undefined,
 ): Map<ScheduleId, SpeechBubble> {

@@ -92,6 +92,288 @@ export function pressKey(target: EventTarget, init: KeyboardEventInit) {
   return event;
 }
 
+function ensureMeasurableRect(target: HTMLElement): DOMRect {
+  const rect = target.getBoundingClientRect();
+  if (rect.width > 0 && rect.height > 0) {
+    return rect;
+  }
+  const stub = new DOMRect(50, 50, 20, 20);
+  target.getBoundingClientRect = () => stub;
+  return stub;
+}
+
+function clientCenter(target: HTMLElement): { clientX: number; clientY: number } {
+  const rect = ensureMeasurableRect(target);
+  return {
+    clientX: rect.left + rect.width / 2,
+    clientY: rect.top + rect.height / 2,
+  };
+}
+
+function layoutSlotKey(seed: HTMLElement): string | null {
+  const host =
+    seed.closest(".sidebar-bubble-collapsed-marker") ??
+    seed.closest(".sidebar-bubble");
+  if (!(host instanceof HTMLElement)) {
+    return null;
+  }
+  const key = [
+    host.style.left,
+    host.style.top,
+    host.style.width,
+    host.style.height,
+  ].join("|");
+  if (key === "|||") {
+    return null;
+  }
+  return key;
+}
+
+function toggleButtonFromHit(el: HTMLElement): HTMLElement | null {
+  if (
+    el.matches("button.sidebar-bubble-toggle, button.sidebar-bubble-collapsed-marker")
+  ) {
+    return el;
+  }
+  const btn = el.closest(
+    "button.sidebar-bubble-toggle, button.sidebar-bubble-collapsed-marker",
+  );
+  return btn instanceof HTMLElement && btn.isConnected ? btn : null;
+}
+
+function toggleButtonFromSlotHost(host: HTMLElement): HTMLElement | null {
+  if (host.matches("button.sidebar-bubble-collapsed-marker")) {
+    return host;
+  }
+  const inner = host.querySelector("button.sidebar-bubble-toggle");
+  if (inner instanceof HTMLElement && inner.isConnected) {
+    return inner;
+  }
+  return null;
+}
+
+function resolveSecondClickTarget(
+  clientX: number,
+  clientY: number,
+  seed: HTMLElement,
+): HTMLElement {
+  if (seed.isConnected) {
+    return seed;
+  }
+  if (typeof document.elementFromPoint === "function") {
+    const fromPoint = document.elementFromPoint(clientX, clientY);
+    if (
+      fromPoint instanceof HTMLElement &&
+      fromPoint.isConnected &&
+      fromPoint !== document.documentElement &&
+      fromPoint !== document.body
+    ) {
+      return fromPoint;
+    }
+  }
+  return document.body;
+}
+
+function resolveDblclickTarget(
+  clientX: number,
+  clientY: number,
+  seed: HTMLElement,
+  slot: string | null,
+): HTMLElement {
+  if (seed.isConnected) {
+    return seed;
+  }
+  if (typeof document.elementFromPoint === "function") {
+    const fromPoint = document.elementFromPoint(clientX, clientY);
+    if (fromPoint instanceof HTMLElement && fromPoint.isConnected) {
+      const toggle = toggleButtonFromHit(fromPoint);
+      if (toggle) {
+        return toggle;
+      }
+    }
+  }
+  if (slot !== null) {
+    const hosts = document.querySelectorAll(
+      ".sidebar-bubble, .sidebar-bubble-collapsed-marker",
+    );
+    for (let i = 0; i < hosts.length; i += 1) {
+      const host = hosts[i];
+      if (!(host instanceof HTMLElement) || !host.isConnected) {
+        continue;
+      }
+      if (layoutSlotKey(host) !== slot) {
+        continue;
+      }
+      const toggle = toggleButtonFromSlotHost(host);
+      if (toggle) {
+        return toggle;
+      }
+    }
+  }
+  return document.body;
+}
+
+function patchDblclickStopPropagation(dblclick: MouseEvent): void {
+  const nativeStopPropagation = dblclick.stopPropagation.bind(dblclick);
+  dblclick.stopPropagation = () => {
+    nativeStopPropagation();
+    Object.defineProperty(dblclick, "cancelBubble", {
+      configurable: true,
+      value: dblclick.cancelBubble,
+    });
+  };
+}
+
+export function dispatchPrimaryPointerDrag(
+  target: Element,
+  options: {
+    pointerId?: number;
+    startClientX?: number;
+    startClientY?: number;
+    endClientX: number;
+    endClientY: number;
+    thresholdPx: number;
+    moveUpOnWindow?: boolean;
+  },
+): void {
+  const pointerId = options.pointerId ?? 1;
+  const startX = options.startClientX ?? 120;
+  const startY = options.startClientY ?? 120;
+  const thresholdX = startX + options.thresholdPx + 1;
+  const moveUpTarget = options.moveUpOnWindow ? window : target;
+  const pointerAt = (clientX: number, clientY: number, buttons?: number) => ({
+    bubbles: true,
+    button: 0,
+    buttons: buttons ?? 0,
+    pointerId,
+    clientX,
+    clientY,
+  });
+  act(() => {
+    fireEvent.pointerDown(target, pointerAt(startX, startY, 1));
+    fireEvent.pointerMove(moveUpTarget, pointerAt(thresholdX, startY, 1));
+    fireEvent.pointerMove(
+      moveUpTarget,
+      pointerAt(options.endClientX, options.endClientY, 1),
+    );
+    fireEvent.pointerUp(moveUpTarget, pointerAt(options.endClientX, options.endClientY));
+  });
+}
+
+export function realPrimaryClick(
+  target: Element,
+  init?: { clientX?: number; clientY?: number; shiftKey?: boolean },
+): void {
+  const center =
+    init?.clientX != null && init?.clientY != null
+      ? { clientX: init.clientX, clientY: init.clientY }
+      : clientCenter(target instanceof HTMLElement ? target : (target as HTMLElement));
+  dispatchPrimaryClick(
+    target,
+    1,
+    center.clientX,
+    center.clientY,
+    init?.shiftKey ?? false,
+  );
+}
+
+function dispatchPrimaryClick(
+  target: Element,
+  detail: number,
+  clientX: number,
+  clientY: number,
+  shiftKey = false,
+): void {
+  const modifier = shiftKey ? { shiftKey: true as const } : {};
+  const pointer = {
+    bubbles: true,
+    button: 0,
+    clientX,
+    clientY,
+    pointerId: 1,
+    pointerType: "mouse",
+    ...modifier,
+  };
+  const mouse = { bubbles: true, button: 0, clientX, clientY, detail, ...modifier };
+  act(() => {
+    fireEvent.pointerDown(target, pointer);
+    fireEvent.mouseDown(target, mouse);
+    fireEvent.pointerUp(target, pointer);
+    fireEvent.mouseUp(target, mouse);
+    fireEvent.click(target, mouse);
+  });
+}
+
+export type RealDoubleClickOptions = {
+  afterFirstClick?: () => void | Promise<void>;
+  shiftKey?: boolean;
+};
+
+export async function realDoubleClick(
+  target: HTMLElement,
+  options: RealDoubleClickOptions = {},
+): Promise<MouseEvent> {
+  const shiftKey = options.shiftKey ?? false;
+  const { clientX, clientY } = clientCenter(target);
+  const slot = layoutSlotKey(target);
+  dispatchPrimaryClick(target, 1, clientX, clientY, shiftKey);
+  await flushMicrotasks(5);
+  await options.afterFirstClick?.();
+  const secondTarget = resolveSecondClickTarget(clientX, clientY, target);
+  dispatchPrimaryClick(secondTarget, 2, clientX, clientY, shiftKey);
+  await flushMicrotasks(5);
+  const dblclickTarget = resolveDblclickTarget(clientX, clientY, target, slot);
+  const dblclick = new MouseEvent("dblclick", {
+    bubbles: true,
+    cancelable: true,
+    detail: 2,
+    button: 0,
+    clientX,
+    clientY,
+    ...(shiftKey ? { shiftKey: true } : {}),
+  });
+  patchDblclickStopPropagation(dblclick);
+  act(() => {
+    dblclickTarget.dispatchEvent(dblclick);
+  });
+  return dblclick;
+}
+
+export function realContextMenu(
+  target: HTMLElement,
+  clientX: number,
+  clientY: number,
+): void {
+  act(() => {
+    fireEvent.pointerDown(target, {
+      bubbles: true,
+      cancelable: true,
+      button: 2,
+      buttons: 2,
+      clientX,
+      clientY,
+      pointerId: 1,
+      pointerType: "mouse",
+    });
+    fireEvent.pointerUp(target, {
+      bubbles: true,
+      cancelable: true,
+      button: 2,
+      buttons: 0,
+      clientX,
+      clientY,
+      pointerId: 1,
+      pointerType: "mouse",
+    });
+    fireEvent.contextMenu(target, {
+      bubbles: true,
+      cancelable: true,
+      clientX,
+      clientY,
+    });
+  });
+}
+
 export async function mountApp(
   startup: {
     path: string;
@@ -99,11 +381,15 @@ export async function mountApp(
     contents: string;
   },
   invoke: ReturnType<typeof import("vitest").vi.fn<ScheduleFileTauriInvoke>>,
-  options: { onWorkspaceReload?: (workspacePath: string) => void } = {},
+  options: {
+    onWorkspaceReload?: (workspacePath: string) => void;
+    prepareFlow?: (flow: import("./appDomInvoke").AppDomInvoke) => void;
+  } = {},
 ) {
   const parsed = parseScheduleText(startup.contents);
   if (!parsed.ok) throw new Error(parsed.message);
   const flow = createAppDomInvoke(parsed.document);
+  options.prepareFlow?.(flow);
   if (options.onWorkspaceReload) {
     flow.setOnWorkspaceReload(options.onWorkspaceReload);
   }

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { SidebarBubbles } from "./SidebarBubbles";
@@ -12,6 +12,7 @@ import {
   layoutSidebarBubblePaint,
   layoutVisibleSidebarBubblePaints,
   sidebarBubbleLayoutEnvForVisibleRows,
+  visibleRowRetargetCandidates,
 } from "../model/bubbleLayout";
 import { categoryCollapseKey, computeVisibleRows } from "../model/rows";
 import type { StickyLayout } from "../model/stickyRows";
@@ -205,6 +206,16 @@ function renderBubbles(
     linkMode = false,
     onCommitBubbleRetarget = () => undefined,
   } = options;
+  const rowRetargetCandidates = visibleRowRetargetCandidates({
+    rows: renderRows,
+    scrollY: 0,
+    viewportHeight: 200,
+    rowHeight: 24,
+    hiddenIndexes: sticky.hiddenIndexes,
+    stickyDraws: sticky.draws,
+    sidebarWidth: 200,
+    scale: uiScale,
+  });
   return render(
     <>
       <SidebarBubbles
@@ -216,6 +227,7 @@ function renderBubbles(
         sticky={sticky}
         sidebarWidth={200}
         uiScale={uiScale}
+        rowRetargetCandidates={rowRetargetCandidates}
         canEditDocument
         onCommitBubbleText={() => undefined}
         onCommitBubbleMove={() => undefined}
@@ -330,6 +342,7 @@ async function beginRetargetDrag(pointerId = 7) {
   const handle = document.querySelector(".sidebar-bubble-retarget-handle");
   if (!(handle instanceof HTMLElement)) throw new Error("retarget handle missing");
   fireEvent.pointerDown(handle, {
+      buttons: 1,
     clientX: start.x,
     clientY: start.y,
     button: 0,
@@ -357,11 +370,12 @@ describe("SidebarBubbles chrome", () => {
       "[data-explanation-bubble-mark]",
     ) as HTMLElement;
     expect(shell.style.color).toBe("rgb(17, 34, 51)");
-    expect(body.style.backgroundColor).toBe("rgb(170, 187, 204)");
+    expect(shell.style.backgroundColor).toBe("rgb(170, 187, 204)");
+    expect(body.style.backgroundColor).toBe("");
     expect(screen.getByText("色付き")).toBeTruthy();
     expect(mark).toBeTruthy();
     expect(mark.style.outlineColor).toBe("var(--explanation-mark-change-ring)");
-    expect(mark.style.outlineColor).not.toBe(body.style.backgroundColor);
+    expect(mark.style.outlineColor).not.toBe(shell.style.backgroundColor);
   });
 
   it("speechBubbleChrome_editTextareaKeepsFillAndTextColor", async () => {
@@ -375,8 +389,10 @@ describe("SidebarBubbles chrome", () => {
     const textarea = document.querySelector(
       ".sidebar-bubble-textarea",
     ) as HTMLTextAreaElement;
-    expect(textarea.style.backgroundColor).toBe("rgb(170, 187, 204)");
+    expect(textarea.style.backgroundColor).toBe("");
     expect(textarea.style.color).toBe("rgb(17, 34, 51)");
+    const shell = textarea.closest(".sidebar-bubble") as HTMLElement;
+    expect(shell.style.backgroundColor).toBe("rgb(170, 187, 204)");
   });
 
   it("speechBubbleChrome_drawsNothingWhenBubblesHidden", () => {
@@ -391,6 +407,7 @@ describe("SidebarBubbles chrome", () => {
       bubblesHidden: true,
     });
     expect(document.querySelector(".sidebar-bubble-collapsed-marker")).toBeNull();
+    const stickyAfterShow = { hiddenIndexes: [], draws: [], clipTop: 0 };
     rerender(
       <>
         <SidebarBubbles
@@ -399,9 +416,19 @@ describe("SidebarBubbles chrome", () => {
           scrollY={0}
           viewportHeight={200}
           rowHeight={24}
-          sticky={{ hiddenIndexes: [], draws: [], clipTop: 0 }}
+          sticky={stickyAfterShow}
           sidebarWidth={200}
           uiScale={1}
+          rowRetargetCandidates={visibleRowRetargetCandidates({
+            rows,
+            scrollY: 0,
+            viewportHeight: 200,
+            rowHeight: 24,
+            hiddenIndexes: stickyAfterShow.hiddenIndexes,
+            stickyDraws: stickyAfterShow.draws,
+            sidebarWidth: 200,
+            scale: 1,
+          })}
           canEditDocument
           onCommitBubbleText={() => undefined}
           onCommitBubbleMove={() => undefined}
@@ -431,6 +458,53 @@ describe("SidebarBubbles chrome", () => {
     expect(marker.style.backgroundColor).toBe("rgb(170, 187, 204)");
     expect(marker.style.color).toBe("rgb(17, 34, 51)");
     expect(marker.textContent).toBe("+");
+  });
+
+  it("speechBubbleChrome_collapsedMarkerContextMenuOpensMenuWithoutSelecting", () => {
+    const onSelectedBubbleIdChange = vi.fn();
+    const onBubbleContextMenu = vi.fn();
+    const rowRetargetCandidates = visibleRowRetargetCandidates({
+      rows,
+      scrollY: 0,
+      viewportHeight: 200,
+      rowHeight: 24,
+      hiddenIndexes: [],
+      stickyDraws: [],
+      sidebarWidth: 200,
+      scale: 1,
+    });
+    render(
+      <SidebarBubbles
+        bubbles={[styledBubble]}
+        rows={rows}
+        scrollY={0}
+        viewportHeight={200}
+        rowHeight={24}
+        sticky={{ hiddenIndexes: [], draws: [], clipTop: 0 }}
+        sidebarWidth={200}
+        uiScale={1}
+        rowRetargetCandidates={rowRetargetCandidates}
+        canEditDocument
+        onCommitBubbleText={() => undefined}
+        onCommitBubbleMove={() => undefined}
+        onCommitBubbleRetarget={() => undefined}
+        onCommitBubbleWidth={() => undefined}
+        onDeleteBubble={() => undefined}
+        onBubbleContextMenu={onBubbleContextMenu}
+        selectedBubbleId={null}
+        onSelectedBubbleIdChange={onSelectedBubbleIdChange}
+        onWheel={vi.fn()}
+        collapsedBubbleIds={new Set([BUBBLE_A])}
+        onToggleSpeechBubbleCollapsed={() => undefined}
+      />,
+    );
+    const marker = document.querySelector(
+      ".sidebar-bubble-collapsed-marker",
+    ) as HTMLElement;
+    fireEvent.contextMenu(marker, { clientX: 40, clientY: 50 });
+    expect(onSelectedBubbleIdChange).not.toHaveBeenCalled();
+    expect(onBubbleContextMenu).toHaveBeenCalledTimes(1);
+    expect(onBubbleContextMenu).toHaveBeenCalledWith(BUBBLE_A, 40, 50);
   });
 
   it("speechBubbleChrome_appliesBoldAndFontSize", () => {
@@ -534,6 +608,12 @@ describe("SidebarBubbles chrome", () => {
       document.querySelector(".sidebar-bubble-retarget-handle"),
     ).not.toBeNull();
     expect(document.querySelector(".sidebar-bubble-body")).toBeNull();
+    expect(document.querySelector(".sidebar-bubble-tail-hit")).toBeNull();
+    const retargetHit = document.querySelector(
+      ".sidebar-bubble-retarget-hit",
+    ) as HTMLElement;
+    expect(Number.parseFloat(retargetHit.style.width)).toBe(24);
+    expect(Number.parseFloat(retargetHit.style.height)).toBe(24);
   });
 
   it("speechBubbleChrome_retargetChromeOmittedFromMcpPng", () => {
@@ -704,6 +784,82 @@ describe("SidebarBubbles chrome", () => {
       buttons: 0,
       pointerId: 12,
     });
+    expect(onCommitBubbleRetarget).not.toHaveBeenCalled();
+  });
+
+  it("speechBubbleChrome_retargetHitIs24AtScale1And48AtScale2", async () => {
+    const onCommitBubbleRetarget = vi.fn();
+    renderBubbles([styledBubble], { onCommitBubbleRetarget });
+    const hit = document.querySelector(
+      ".sidebar-bubble-retarget-hit",
+    ) as HTMLElement;
+    expect(hit).not.toBeNull();
+    expect(Number.parseFloat(hit.style.width)).toBe(24);
+    expect(Number.parseFloat(hit.style.height)).toBe(24);
+    const handle = document.querySelector(
+      ".sidebar-bubble-retarget-handle",
+    ) as HTMLElement;
+    expect(Number.parseFloat(handle.style.width)).toBe(10);
+    expect(Number.parseFloat(handle.style.height)).toBe(10);
+    const tailHit = document.querySelector(
+      ".sidebar-bubble-tail-hit",
+    ) as SVGElement;
+    expect(tailHit.getAttribute("stroke-width")).toBe("12");
+    fireEvent.pointerDown(tailHit, {
+      buttons: 1,
+      button: 0,
+      pointerId: 40,
+      clientX: 4,
+      clientY: 4,
+    });
+    fireEvent.pointerMove(document, {
+      pointerId: 40,
+      clientX: 4,
+      clientY: 4,
+      buttons: 1,
+    });
+    const preview = document.querySelector(
+      ".sidebar-bubble-tail-preview",
+    ) as SVGLineElement;
+    expect(preview.getAttribute("x1")).toBe("4");
+    expect(preview.getAttribute("y1")).toBe("4");
+    expect(onCommitBubbleRetarget).not.toHaveBeenCalled();
+
+    cleanup();
+    onCommitBubbleRetarget.mockClear();
+    renderBubbles([styledBubble], { uiScale: 2, onCommitBubbleRetarget });
+    const hit2 = document.querySelector(
+      ".sidebar-bubble-retarget-hit",
+    ) as HTMLElement;
+    expect(Number.parseFloat(hit2.style.width)).toBe(48);
+    expect(Number.parseFloat(hit2.style.height)).toBe(48);
+    const handle2 = document.querySelector(
+      ".sidebar-bubble-retarget-handle",
+    ) as HTMLElement;
+    expect(Number.parseFloat(handle2.style.width)).toBe(20);
+    expect(Number.parseFloat(handle2.style.height)).toBe(20);
+    const tailHit2 = document.querySelector(
+      ".sidebar-bubble-tail-hit",
+    ) as SVGElement;
+    expect(tailHit2.getAttribute("stroke-width")).toBe("24");
+    fireEvent.pointerDown(tailHit2, {
+      buttons: 1,
+      button: 0,
+      pointerId: 41,
+      clientX: 4,
+      clientY: 4,
+    });
+    fireEvent.pointerMove(document, {
+      pointerId: 41,
+      clientX: 4,
+      clientY: 4,
+      buttons: 1,
+    });
+    const preview2 = document.querySelector(
+      ".sidebar-bubble-tail-preview",
+    ) as SVGLineElement;
+    expect(preview2.getAttribute("x1")).toBe("4");
+    expect(preview2.getAttribute("y1")).toBe("4");
     expect(onCommitBubbleRetarget).not.toHaveBeenCalled();
   });
 
@@ -1058,5 +1214,55 @@ describe("SidebarBubbles chrome", () => {
         ).length,
       ).toBe(4);
     });
+  });
+
+  it("speechBubbleChrome_retargetDragClearsWindowSelection", async () => {
+    renderBubbles([styledBubble]);
+    const start = retargetHandleOverlayCenter();
+    const handle = document.querySelector(
+      ".sidebar-bubble-retarget-handle",
+    ) as HTMLElement;
+    fireEvent.pointerDown(handle, {
+      buttons: 1,
+      clientX: start.x,
+      clientY: start.y,
+      button: 0,
+      pointerId: 40,
+    });
+    await waitFor(() =>
+      expect(document.querySelector(".sidebar-bubble-retarget-candidate")).not.toBeNull(),
+    );
+    fireEvent.pointerMove(document, {
+      clientX: start.x + 20,
+      clientY: start.y + 10,
+      buttons: 1,
+      pointerId: 40,
+    });
+    fireEvent.pointerUp(document, {
+      clientX: start.x + 20,
+      clientY: start.y + 10,
+      button: 0,
+      pointerId: 40,
+    });
+    expect(window.getSelection()?.toString()).toBe("");
+    expect(window.getSelection()?.rangeCount).toBe(0);
+  });
+
+  it("speechBubbleChrome_editorKeepsTextSelection", async () => {
+    renderBubbles([styledBubble]);
+    fireEvent.doubleClick(screen.getByText("色付き"));
+    await waitFor(() => {
+      expect(document.querySelector(".sidebar-bubble-textarea")).toBeTruthy();
+    });
+    const textarea = document.querySelector(
+      ".sidebar-bubble-textarea",
+    ) as HTMLTextAreaElement;
+    textarea.focus();
+    textarea.setSelectionRange(0, 2);
+    expect(textarea.selectionStart).toBe(0);
+    expect(textarea.selectionEnd).toBe(2);
+    expect(
+      textarea.value.slice(textarea.selectionStart, textarea.selectionEnd),
+    ).toBe("色付");
   });
 });

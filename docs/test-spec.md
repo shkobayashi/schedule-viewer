@@ -145,6 +145,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `settings-diff.spec.ts` | scrolls only the list under the diff heading | TC-FILE-07q |
 | `settings-diff.spec.ts` | scrolls to the parent row and marks it when a deleted task row is pressed | TC-FILE-07w |
 | `settings-diff.spec.ts` | shows no difference after save and turns the empty column into a body when edited | TC-FILE-07c, TC-FILE-07m |
+| `chart-bar-bubble-menu.spec.ts` | adds a bar bubble from the task bar context menu at the right edge | EDIT-24 |
+| 同上 | adds a bar bubble from the task bar context menu at the top edge | EDIT-24 |
 | `sidebar-bubble-diff-strip.spec.ts` | shows the diff strip handle after adding a bubble to a saved file | FILE-07, EDIT-24 |
 | `sidebar-bubble-visible-after-add.spec.ts` | long schedule bubble is visible and hit-testable after context-menu add | EDIT-24 |
 | 同上 | smoke schedule add then keyboard edit commits multiline text | EDIT-24 |
@@ -163,7 +165,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `smoke-edit-drag.spec.ts` | drags one bar across a non-working day without showing 休 | VIEW-09 |
 | `smoke-edit-drag.spec.ts` | extends the selection with shift and arrow keys | EDIT-10 |
 | `smoke-edit-drag.spec.ts` | keeps the empty group 後半 when delete is cancelled | EDIT-12 |
-| `smoke-edit-drag.spec.ts` | keeps 設計 selected when the handle or its inside edge is right-clicked | EDIT-02 |
+| `smoke-edit-drag.spec.ts` | opens the bar menu and keeps 設計 selected when the left edge is right-clicked | EDIT-02 |
 | `smoke-edit-drag.spec.ts` | keeps 調査 when delete is cancelled | EDIT-10 |
 | `smoke-edit-drag.spec.ts` | selects by click, shift range, and ctrl or meta toggle | EDIT-10 |
 | `smoke-edit-drag.spec.ts` | shows month day chips mid drag without overlapping the bar (EDIT-02b) | TC-EDIT-02b |
@@ -370,6 +372,10 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scripts/format-check-record.test.mjs` | `shaIdentityStatus unit cases` | — |
 | `scripts/check-review-agent-frontmatter.test.mjs` | `review-behavior agent frontmatter name model readonly` | — |
 | `scripts/check-review-agent-frontmatter.test.mjs` | `review-behavior agent explicit invocation and review-implementation link` | — |
+| `scripts/check-speech-bubble-pointer-decision.test.mjs` | `check-speech-bubble-pointer-decision exits 0 on repository sources` | — |
+| 同上 | `missing speechBubbleCollapseToggleDecision in SpeechBubbleBox is a violation` | — |
+| 同上 | `missing distancePx in SpeechBubbleBox is a violation` | — |
+| 同上 | `stopCollapsedMarker string in scanned file is a violation` | — |
 | `scripts/check-agent-docs.test.mjs` | `stripFencedCodeBlocks removes fenced links` | — |
 | `scripts/check-agent-docs.test.mjs` | `resolveRelativeFileLink rejects broken relative link` | — |
 | `scripts/check-agent-docs.test.mjs` | `validateSkillFrontmatter rejects missing description` | — |
@@ -825,6 +831,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `layoutSidebarBubblePaint_defaultBubbleLeftGapFromChart_atScale2` | EDIT-24 |
 | 同上 | `layoutSidebarBubblePaint_scrollYMovesTopWithRow_notScrollX` | EDIT-24 |
 | 同上 | `layoutSidebarBubblePaint_returnsNullWhenRowCulled` | EDIT-24 |
+| `speechBubbleGesture.test.ts` | `resizeBubbleWidth clamps at 72 and adjusts dx on left edge` | EDIT-24 |
+| 同上 | `hitTest treats edge and corner hits with widthEdge or body` | EDIT-24 |
+| 同上 | `speechBubbleEdgeHitInlineStyle uses scale1 offsets` | EDIT-24 |
 | `Sidebar.bubbles.dom.test.tsx` | `creates, edits, drags, undoes, deletes, and hides culled bubbles` | EDIT-24 |
 | 同上 | `collapseMarker_replacesBubbleBodyUntilKeyboardExpands` | EDIT-24, NAV-08 |
 | 同上 | `collapseToggleButton_collapsesThenPlusExpands` | EDIT-24 |
@@ -1239,6 +1248,288 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `speechBubblesForExport_omitsChildHiddenWithParent` | EXPORT-01, EDIT-24 |
 | `explainOverlayLayout.test.ts` | `buildExplanationOverlayGeometry_omitsChildMarkWhenParentCollapsed` | VIEW-16, EDIT-24 |
 | `commandPalette.test.ts` | `toggleBubblesHidden_labelShowsCurrentState` | EDIT-24 |
+| `Sidebar.bubbles.dom.test.tsx` | `hamburgerMenu_hidesSpeechBubblesAndClearsExplanation` | EDIT-24 |
+| 同上 | `sidebarBubbleTextAlign_menuSetsCenterAndRightOnBodyAndInput` | EDIT-24 |
+| 同上 | `sidebarBubbleTextAlign_defaultOmitsFileKeyAndKeepsStart` | EDIT-24 |
+| 同上 | `sidebarBubbleTextAlign_undoRedoAndUnsavedMark` | EDIT-24 |
+| 同上 | `sidebarBubbleTextAlign_saveAndReopenKeepsCenter` | EDIT-24 |
+| 同上 | `sidebarBubbleTextAlign_collapsedPlusUnchanged` | EDIT-24 |
+| 同上 | `sidebarBubbleTextAlign_centerStaysDuringExplanation` | EDIT-24 |
+| 同上 | `sidebarBubbleTextAlign_centerBodyAlignUnchangedAtDisplayScale2` | EDIT-24, SET-01 |
+| 同上 | `sidebarBubbleTextAlign_editPlanSetsCenterOnBody` | EDIT-24, MCP-01 |
+| 同上 | `sidebarCollapsedPlus_keepsSelectionAndShowsNoTail` | EDIT-24 |
+| 同上 | `sidebarBubble_escapeDuringMoveRestoresDxDyAndSelection` | EDIT-24 |
+| 同上 | `sidebarBubble_escapeDuringMoveWithFirstRunCardRestoresDxDy` | EDIT-24 |
+| 同上 | `sidebarBubble_escapeDuringRetargetRestoresTargetAndSelection` | EDIT-24 |
+| 同上 | `sidebarBubble_escapeDuringWidthResizeRestoresWidth` | EDIT-24 |
+| 同上 | `sidebarBubble_escapeDuringWidthResizeBefore3pxRestoresWidth` | EDIT-24 |
+| 同上 | `sidebarBubble_escapeBefore3pxOnBodyStillSelects` | EDIT-24 |
+| 同上 | `sidebarBubble_escapeOnSelectedTailAtZeroPxRestoresTarget` | EDIT-24 |
+| 同上 | `sidebarBubble_dragBlocksOtherBubbleHoverAndPress` | EDIT-24 |
+| 同上 | `sidebarBubble_retargetCandidateActivatesWhileOtherBubbleDoesNot` | EDIT-24 |
+| `ChartBarBubbles.chrome.test.tsx` | `chartBarBubble_escapeDuringMoveRestoresDxDyAndSelection` | EDIT-24 |
+| 同上 | `chartBarBubble_escapeDuringRetargetRestoresTarget` | EDIT-24 |
+| 同上 | `chartBarBubble_escapeDuringWidthResizeRestoresWidth` | EDIT-24 |
+| 同上 | `chartBarBubble_dragBlocksOtherBubbleHoverAndPress` | EDIT-24 |
+| `ChartMilestoneBubbles.chrome.test.tsx` | `chartMilestoneBubble_escapeDuringMoveRestoresDxDyAndSelection` | EDIT-24 |
+| 同上 | `chartMilestoneBubble_escapeDuringRetargetRestoresTarget` | EDIT-24 |
+| 同上 | `chartMilestoneBubble_escapeDuringWidthResizeRestoresWidth` | EDIT-24 |
+| 同上 | `chartMilestoneBubble_dragBlocksRowHoverAndPress` | EDIT-24 |
+| `ChartLinkBubbles.chrome.test.tsx` | `chartPredecessorBubble_escapeDuringMoveRestoresDxDyAndSelection` | EDIT-24 |
+| 同上 | `chartPredecessorBubble_escapeDuringRetargetRestoresTarget` | EDIT-24 |
+| 同上 | `chartPredecessorBubble_escapeDuringWidthResizeRestoresWidth` | EDIT-24 |
+| 同上 | `chartPredecessorBubble_dragBlocksRowHoverAndPress` | EDIT-24 |
+| 同上 | `chartConnectionBubble_escapeDuringMoveRestoresDxDyAndSelection` | EDIT-24 |
+| `speechBubbleGesture.test.ts` | `speechBubbleDragIsActive separates move, width, retarget, and press` | EDIT-24 |
+| `Sidebar.bubbles.dom.test.tsx` | `sidebarBubble_editOutsidePressCommitsAndKeepsSelection`、`sidebarBubble_editEdgeDragDoesNotMove`、`sidebarBubble_editEdgeContextMenuDoesNotOpen`、`sidebarBubble_editTopEdgePressCommitsAndKeepsSelection`、`sidebarBubble_editEnterCommitsChangedText`、`sidebarBubble_editCtrlEnterCommitsChangedText`、`sidebarBubble_editMetaEnterCommitsChangedText`、`sidebarBubble_editEscapeRestoresOriginalText`、`sidebarBubble_editImeEnterKeepsEditing`、`sidebarBubble_editCornerPressCommitsAndKeepsSelection`、`sidebarBubble_editBottomEdgePressCommitsAndKeepsSelection`、`sidebarBubble_editShellPressCommitsAndKeepsSelection`、`sidebarBubble_editOtherBubbleTextPressCommitsAndKeepsSelection`、`sidebarBubble_editHidesHandleAndDoesNotMoveFocus`、`sidebarBubble_editOtherToggleKeepsEditingAndCollapses`、`sidebarBubble_editShiftEdgePressCommitsSingleSelection`、`sidebarBubble_editCtrlEdgePressCommitsSingleSelection`、`sidebarBubble_editMetaEdgePressCommitsSingleSelection`、`sidebarBubble_editReeditTextareaContextMenuNotPrevented` | EDIT-24 |
+| `ChartBarBubbles.chrome.test.tsx` | `chartBarBubble_editOutsidePressCommitsAndKeepsSelection`、`chartBarBubble_editEdgeDragDoesNotMove`、`chartBarBubble_editEdgeContextMenuDoesNotOpen`、`chartBarBubble_editTopEdgePressCommitsAndKeepsSelection`、`chartBarBubble_editCornerPressCommitsAndKeepsSelection`、`chartBarBubble_editBottomEdgePressCommitsAndKeepsSelection`、`chartBarBubble_editShellPressCommitsAndKeepsSelection`、`chartBarBubble_editOtherBubbleTextPressCommitsAndKeepsSelection`、`chartBarBubble_editHidesHandleAndDoesNotMoveFocus` | EDIT-24 |
+| `ChartMilestoneBubbles.chrome.test.tsx` | `chartMilestoneBubble_editOutsidePressCommitsAndKeepsSelection`、`chartMilestoneBubble_editEdgeDragDoesNotMove`、`chartMilestoneBubble_editEdgeContextMenuDoesNotOpen`、`chartMilestoneBubble_editTopEdgePressCommitsAndKeepsSelection`、`chartMilestoneBubble_editCornerPressCommitsAndKeepsSelection`、`chartMilestoneBubble_editBottomEdgePressCommitsAndKeepsSelection`、`chartMilestoneBubble_editShellPressCommitsAndKeepsSelection`、`chartMilestoneBubble_editOtherBubbleTextPressCommitsAndKeepsSelection` | EDIT-24 |
+| `ChartLinkBubbles.chrome.test.tsx` | `chartPredecessorBubble_editOutsidePressCommitsAndKeepsSelection`、`chartPredecessorBubble_editEdgeDragDoesNotMove`、`chartPredecessorBubble_editEdgeContextMenuDoesNotOpen`、`chartConnectionBubble_editOutsidePressCommitsAndKeepsSelection`、`chartConnectionBubble_editEdgeDragDoesNotMove`、`chartConnectionBubble_editEdgeContextMenuDoesNotOpen`、`chartPredecessorBubble_editTopEdgePressCommitsAndKeepsSelection`、`chartPredecessorBubble_editCornerPressCommitsAndKeepsSelection`、`chartPredecessorBubble_editBottomEdgePressCommitsAndKeepsSelection`、`chartPredecessorBubble_editShellPressCommitsAndKeepsSelection`、`chartPredecessorBubble_editOtherBubbleTextPressCommitsAndKeepsSelection`、`chartConnectionBubble_editTopEdgePressCommitsAndKeepsSelection`、`chartConnectionBubble_editCornerPressCommitsAndKeepsSelection`、`chartConnectionBubble_editBottomEdgePressCommitsAndKeepsSelection`、`chartConnectionBubble_editShellPressCommitsAndKeepsSelection`、`chartConnectionBubble_editOtherBubbleTextPressCommitsAndKeepsSelection` | EDIT-24 |
+| `SpeechBubbleEditChartHit.dom.test.tsx` | `chartMilestoneBubble_editDiamondPressCommitsAndKeepsSelection`、`chartPredecessorBubble_editLinePressCommitsAndKeepsSelection`、`chartConnectionBubble_editArcPressCommitsAndKeepsSelection` | EDIT-24 |
+| `SpeechBubbleEditPress.dom.test.tsx` | `editPress_sidebar_textareaContextMenuKeepsEditing`、`editPress_bar_textareaContextMenuKeepsEditing`、`editPress_milestone_textareaContextMenuKeepsEditing`、`editPress_predecessor_textareaContextMenuKeepsEditing`、`editPress_connection_textareaContextMenuKeepsEditing` | EDIT-24 |
+| `Sidebar.bubbles.dom.test.tsx` | `sidebarBubble_releaseOnBodySelectsUnselected`、`sidebarBubble_pointerDownOnBodyDoesNotSelect`、`sidebarBubble_textReleaseSelectsUnselected`、`sidebarBubble_shellReleaseSelectsUnselected`、`sidebarBubble_resizeHandleReleaseSelectsWithoutWidthCommit`、`sidebarBubble_resizeHandleReturnUnder3pxDoesNotCommitWidth`、`sidebarBubble_dragAt2pxStaysUnselectedUntilUp`、`sidebarBubble_dragAt3pxSelectsOnMove`、`sidebarBubble_nonLeftPointerDoesNotSelect`、`sidebarBubble_unselectedTailHitMatchesDrawnLine`、`sidebarBubble_unselectedTailReleaseSelects`、`sidebarBubble_unselectedTailReleaseClearsPendingRetarget`、`sidebarBubble_unselectedTailDragAt3pxSelectsAndStays`、`sidebarBubble_outsidePointerUpClearsOnRelease`、`sidebarBubble_outsidePointerUpOnTailClassKeepsSelection`、`sidebarBubble_dragReleaseOutsideKeepsSelection`、`sidebarUnselectedTail_staysDuringExplanationAndSelectDoesNotClearBand`、`sidebarUnselectedTail_hiddenWhenRowFiltered`、`sidebarUnselectedTail_hiddenWhenRowCollapsed`、`sidebarUnselectedTail_absentWhileCollapsed`、`sidebarUnselectedTail_absentWhenBubblesHidden`、`sidebarUnselectedTail_omittedFromExportHtml`、`sidebarUnselectedTail_strokeStays1_5AtScale2`、`sidebarUnselectedTail_excludedFromMcpPng` | EDIT-24 |
+| `ChartBarBubbles.chrome.test.tsx` | `chartBarBubble_releaseOnBodySelectsUnselected`、`chartBarBubble_pointerDownOnBodyDoesNotSelect`、`chartBarBubble_dragAt3pxSelectsOnMove`、`chartBarBubble_nonLeftPointerDoesNotSelect`、`chartBarBubble_unselectedTailHitStrokeIsDrawnWidth`、`chartBarBubble_unselectedTailReleaseSelects`、`chartBarBubble_linkModePointerUpDoesNotSelect` | EDIT-24 |
+| `ChartMilestoneBubbles.chrome.test.tsx` | `chartMilestoneBubble_releaseOnBodySelectsUnselected`、`chartMilestoneBubble_pointerDownOnBodyDoesNotSelect`、`chartMilestoneBubble_dragAt3pxSelectsOnMove`、`chartMilestoneBubble_nonLeftPointerDoesNotSelect`、`chartMilestoneBubble_unselectedTailHitStrokeIsDrawnWidth`、`chartMilestoneBubble_unselectedTailReleaseSelects`、`chartMilestoneUnselectedTail_staysWhenTaskRowCollapsed` | EDIT-24 |
+| `ChartLinkBubbles.chrome.test.tsx` | `chartConnectionBubble_releaseOnBodySelectsUnselected`、`chartPredecessorBubble_releaseOnBodySelectsUnselected`、`chartConnectionBubble_pointerDownOnBodyDoesNotSelect`、`chartPredecessorBubble_pointerDownOnBodyDoesNotSelect`、`chartConnectionBubble_dragAt3pxSelectsOnMove`、`chartPredecessorBubble_dragAt3pxSelectsOnMove`、`chartConnectionBubble_nonLeftPointerDoesNotSelect`、`chartPredecessorBubble_nonLeftPointerDoesNotSelect`、`chartConnectionBubble_unselectedTailHitStrokeIsDrawnWidth`、`chartPredecessorBubble_unselectedTailHitStrokeIsDrawnWidth`、`chartConnectionBubble_unselectedTailReleaseSelects`、`chartPredecessorBubble_unselectedTailReleaseSelects` | EDIT-24 |
+| `ChartMilestoneBubbles.chrome.test.tsx` | `chartMilestoneBubble_bodyDragAt3pxMovesBox`、`chartMilestoneBubble_bodyDragAt2pxDoesNotMove`、`chartMilestoneBubble_textDragPast3pxMovesBox`、`chartMilestoneBubble_shellDragPast3pxDoesNotMoveBox`、`chartMilestoneBubble_nonLeftDragDoesNotMove`、`chartMilestoneBubble_bodyDragCommitClearsExplanationAndUndoRestores` | EDIT-24 |
+| `ChartLinkBubbles.chrome.test.tsx` | `chartPredecessorBubble_bodyDragAt2pxDoesNotMove`、`chartPredecessorBubble_bodyDragAt3pxMovesBox`、`chartPredecessorBubble_textDragPast3pxMovesBox`、`chartPredecessorBubble_shellDragPast3pxDoesNotMoveBox`、`chartPredecessorBubble_nonLeftDragDoesNotMove`、`chartPredecessorBubble_bodyDragCommitClearsExplanationAndUndoRestores`、`chartConnectionBubble_bodyDragAt2pxDoesNotMove`、`chartConnectionBubble_bodyDragAt3pxMovesBox`、`chartConnectionBubble_textDragPast3pxMovesBox`、`chartConnectionBubble_shellDragPast3pxDoesNotMoveBox`、`chartConnectionBubble_nonLeftDragDoesNotMove`、`chartConnectionBubble_bodyDragCommitClearsExplanationAndUndoRestores` | EDIT-24 |
+| `ChartBarBubbles.chrome.test.tsx` | `chartBarAndSidebar_movePast3pxUnchanged` | EDIT-24 |
+| `Sidebar.bubbles.dom.test.tsx` | `sidebarBubble_selectedRightEdgeCommitClearsExplanationAndUndoRestoresWidth`、`sidebarBubbleEdge_hiddenWhenRowFiltered`、`sidebarBubbleEdge_hiddenWhenRowCollapsed`、`sidebarBubbleEdge_absentWhileCollapsed`、`sidebarBubbleEdge_absentWhenBubblesHidden`、`sidebarBubbleEdge_omittedFromExportHtml`、`sidebarBubbleEdge_excludedFromMcpPng`、`sidebarBubbleEdge_hitIs12pxAndCorner20pxAtScale2` | EDIT-24 |
+| `ChartBarBubbles.chrome.test.tsx` | `chartBarBubble_selectedRightEdgeCommitClearsExplanationAndUndoRestoresWidth`、`chartBarBubbleEdge_absentWhenTaskFiltered`、`chartBarBubbleEdge_absentWhenTaskRowCollapsed`、`chartBarBubbleEdge_absentWhileCollapsed`、`chartBarBubbleEdge_absentWhenBubblesHidden`、`chartBarBubbleEdge_excludedFromMcpPng`、`chartBarBubble_edgeHitIs12pxAtScale2` | EDIT-24 |
+| `ChartMilestoneBubbles.chrome.test.tsx` | `chartMilestoneBubble_selectedRightEdgeCommitClearsExplanationAndUndoRestoresWidth`、`chartMilestoneBubbleEdge_staysWhenTaskRowCollapsed`、`chartMilestoneBubbleEdge_absentWhileCollapsed`、`chartMilestoneBubbleEdge_absentWhenBubblesHidden`、`chartMilestoneBubbleEdge_excludedFromMcpPng`、`chartMilestoneBubble_edgeHitIs12pxAtScale2` | EDIT-24 |
+| `ChartLinkBubbles.chrome.test.tsx` | `chartPredecessorBubble_selectedRightEdgeCommitClearsExplanationAndUndoRestoresWidth`、`chartConnectionBubble_selectedRightEdgeCommitClearsExplanationAndUndoRestoresWidth`、`chartPredecessorBubbleEdge_absentWhenEndpointFiltered`、`chartPredecessorBubbleEdge_absentWhileCollapsed`、`chartPredecessorBubbleEdge_excludedFromMcpPng`、`chartPredecessorBubble_edgeHitIs12pxAtScale2`、`chartConnectionBubbleEdge_absentWhenEndpointFiltered`、`chartConnectionBubbleEdge_absentWhileCollapsed`、`chartConnectionBubbleEdge_excludedFromMcpPng`、`chartConnectionBubble_edgeHitIs12pxAtScale2` | EDIT-24 |
+| `ChartBarBubbles.chrome.test.tsx` | `chartBarBubbleTextAlign_menuSetsCenterAndRightOnBodyAndInput` | EDIT-24 |
+| `ChartMilestoneBubbles.chrome.test.tsx` | `chartMilestoneBubbleTextAlign_menuSetsCenterAndRightOnBodyAndInput` | EDIT-24 |
+| `ChartLinkBubbles.chrome.test.tsx` | `chartConnectionBubbleTextAlign_menuSetsCenterAndRightOnBodyAndInput` | EDIT-24 |
+| `ChartBarBubbles.chrome.test.tsx` | `chartBarBubble_edgeAndCornerHitsAtScale1` | EDIT-24 |
+| 同上 | `chartBarBubble_selectedRightEdgeDragWidensWidth` | EDIT-24 |
+| 同上 | `chartBarBubble_selectedLeftEdgeDragKeepsRightEdge` | EDIT-24 |
+| 同上 | `chartBarBubble_selectedTopEdgeDragMovesLikeBody` | EDIT-24 |
+| 同上 | `chartBarBubble_selectedBottomEdgeDragMovesLikeBody` | EDIT-24 |
+| 同上 | `chartBarBubble_selectedTopRightCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `chartBarBubble_selectedBottomRightCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `chartBarBubble_selectedTopLeftCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `chartBarBubble_selectedBottomLeftCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `chartBarBubble_nonLeftEdgeDragDoesNotResize` | EDIT-24 |
+| 同上 | `chartBarBubble_selectedLeftEdgeDragStopsAtWidth72` | EDIT-24 |
+| 同上 | `chartBarBubble_unselectedRightEdgeDragAt3pxMovesNotWidth` | EDIT-24 |
+| `ChartLinkBubbles.chrome.test.tsx` | `chartPredecessorBubble_edgeAndCornerHitsAtScale1` | EDIT-24 |
+| 同上 | `chartPredecessorBubble_selectedRightEdgeDragWidensWidth` | EDIT-24 |
+| 同上 | `chartPredecessorBubble_selectedLeftEdgeDragKeepsRightEdge` | EDIT-24 |
+| 同上 | `chartPredecessorBubble_selectedTopEdgeDragMovesLikeBody` | EDIT-24 |
+| 同上 | `chartPredecessorBubble_selectedBottomEdgeDragMovesLikeBody` | EDIT-24 |
+| 同上 | `chartPredecessorBubble_selectedTopRightCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `chartPredecessorBubble_selectedBottomRightCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `chartPredecessorBubble_selectedTopLeftCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `chartPredecessorBubble_selectedBottomLeftCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `chartPredecessorBubble_nonLeftEdgeDragDoesNotResize` | EDIT-24 |
+| 同上 | `chartPredecessorBubble_selectedLeftEdgeDragStopsAtWidth72` | EDIT-24 |
+| 同上 | `chartPredecessorBubble_unselectedRightEdgeDragAt3pxMovesNotWidth` | EDIT-24 |
+| 同上 | `chartConnectionBubble_edgeAndCornerHitsAtScale1` | EDIT-24 |
+| 同上 | `chartConnectionBubble_selectedRightEdgeDragWidensWidth` | EDIT-24 |
+| 同上 | `chartConnectionBubble_selectedLeftEdgeDragKeepsRightEdge` | EDIT-24 |
+| 同上 | `chartConnectionBubble_selectedTopEdgeDragMovesLikeBody` | EDIT-24 |
+| 同上 | `chartConnectionBubble_selectedBottomEdgeDragMovesLikeBody` | EDIT-24 |
+| 同上 | `chartConnectionBubble_selectedTopRightCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `chartConnectionBubble_selectedBottomRightCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `chartConnectionBubble_selectedTopLeftCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `chartConnectionBubble_selectedBottomLeftCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `chartConnectionBubble_nonLeftEdgeDragDoesNotResize` | EDIT-24 |
+| 同上 | `chartConnectionBubble_selectedLeftEdgeDragStopsAtWidth72` | EDIT-24 |
+| 同上 | `chartConnectionBubble_unselectedRightEdgeDragAt3pxMovesNotWidth` | EDIT-24 |
+| `ChartMilestoneBubbles.chrome.test.tsx` | `chartMilestoneBubble_edgeAndCornerHitsAtScale1` | EDIT-24 |
+| 同上 | `chartMilestoneBubble_selectedRightEdgeDragWidensWidth` | EDIT-24 |
+| 同上 | `chartMilestoneBubble_selectedLeftEdgeDragKeepsRightEdge` | EDIT-24 |
+| 同上 | `chartMilestoneBubble_selectedTopEdgeDragMovesLikeBody` | EDIT-24 |
+| 同上 | `chartMilestoneBubble_selectedBottomEdgeDragMovesLikeBody` | EDIT-24 |
+| 同上 | `chartMilestoneBubble_selectedTopRightCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `chartMilestoneBubble_selectedBottomRightCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `chartMilestoneBubble_selectedTopLeftCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `chartMilestoneBubble_selectedBottomLeftCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `chartMilestoneBubble_nonLeftEdgeDragDoesNotResize` | EDIT-24 |
+| 同上 | `chartMilestoneBubble_selectedLeftEdgeDragStopsAtWidth72` | EDIT-24 |
+| 同上 | `chartMilestoneBubble_unselectedRightEdgeDragAt3pxMovesNotWidth` | EDIT-24 |
+| `Sidebar.bubbles.dom.test.tsx` | `sidebarBubble_edgeAndCornerHitsAtScale1` | EDIT-24 |
+| 同上 | `sidebarBubble_selectedRightEdgeDragWidensWidth` | EDIT-24 |
+| 同上 | `sidebarBubble_selectedLeftEdgeDragKeepsRightEdge` | EDIT-24 |
+| 同上 | `sidebarBubble_selectedTopEdgeDragMovesLikeBody` | EDIT-24 |
+| 同上 | `sidebarBubble_selectedBottomEdgeDragMovesLikeBody` | EDIT-24 |
+| 同上 | `sidebarBubble_selectedTopRightCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `sidebarBubble_selectedBottomRightCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `sidebarBubble_selectedTopLeftCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `sidebarBubble_selectedBottomLeftCornerIgnoresVertical` | EDIT-24 |
+| 同上 | `sidebarBubble_nonLeftEdgeDragDoesNotResize` | EDIT-24 |
+| 同上 | `sidebarBubble_selectedLeftEdgeDragStopsAtWidth72` | EDIT-24 |
+| 同上 | `sidebarBubble_unselectedRightEdgeDragAt3pxMovesNotWidth` | EDIT-24 |
+| `SpeechBubbleInteraction.dom.test.tsx` | `interaction_sidebar_pointerDownMove` | EDIT-24 |
+| 同上 | `interaction_sidebar_pointerDownResize` | EDIT-24 |
+| 同上 | `interaction_sidebar_pointerDownCapture` | EDIT-24 |
+| 同上 | `interaction_bar_pointerDownMove` | EDIT-24 |
+| 同上 | `interaction_bar_pointerDownResize` | EDIT-24 |
+| 同上 | `interaction_bar_pointerDownCapture` | EDIT-24 |
+| 同上 | `interaction_milestone_pointerDownMove` | EDIT-24 |
+| 同上 | `interaction_milestone_pointerDownResize` | EDIT-24 |
+| 同上 | `interaction_milestone_pointerDownCapture` | EDIT-24 |
+| 同上 | `interaction_predecessor_pointerDownMove` | EDIT-24 |
+| 同上 | `interaction_predecessor_pointerDownResize` | EDIT-24 |
+| 同上 | `interaction_predecessor_pointerDownCapture` | EDIT-24 |
+| 同上 | `interaction_connection_pointerDownMove` | EDIT-24 |
+| 同上 | `interaction_connection_pointerDownResize` | EDIT-24 |
+| 同上 | `interaction_connection_pointerDownCapture` | EDIT-24 |
+| 同上 | `interaction_sidebar_clickSelects` | EDIT-24 |
+| 同上 | `interaction_sidebar_dblclickStartsEdit` | EDIT-24 |
+| 同上 | `interaction_sidebar_linkModeClickDoesNothing` | EDIT-24 |
+| 同上 | `interaction_bar_clickSelects` | EDIT-24 |
+| 同上 | `interaction_bar_dblclickStartsEdit` | EDIT-24 |
+| 同上 | `interaction_bar_linkModeClickDoesNothing` | EDIT-24 |
+| 同上 | `interaction_milestone_clickSelects` | EDIT-24 |
+| 同上 | `interaction_milestone_dblclickStartsEdit` | EDIT-24 |
+| 同上 | `interaction_milestone_linkModeClickDoesNothing` | EDIT-24 |
+| 同上 | `interaction_predecessor_clickSelects` | EDIT-24 |
+| 同上 | `interaction_predecessor_dblclickStartsEdit` | EDIT-24 |
+| 同上 | `interaction_predecessor_linkModeClickDoesNothing` | EDIT-24 |
+| 同上 | `interaction_connection_clickSelects` | EDIT-24 |
+| 同上 | `interaction_connection_dblclickStartsEdit` | EDIT-24 |
+| 同上 | `interaction_connection_linkModeClickDoesNothing` | EDIT-24 |
+| 同上 | `interaction_sidebar_toggleClickCollapses` | EDIT-24 |
+| 同上 | `interaction_bar_toggleClickCollapses` | EDIT-24 |
+| 同上 | `interaction_milestone_toggleClickCollapses` | EDIT-24 |
+| 同上 | `interaction_predecessor_toggleClickCollapses` | EDIT-24 |
+| 同上 | `interaction_connection_toggleClickCollapses` | EDIT-24 |
+| 同上 | `interaction_sidebar_explanationToggleDblclickTogglesTwice` | EDIT-24 |
+| 同上 | `interaction_sidebar_toggleDblclickDoesNothing` | EDIT-24 |
+| 同上 | `interaction_bar_toggleDblclickDoesNothing` | EDIT-24 |
+| 同上 | `interaction_milestone_toggleDblclickDoesNothing` | EDIT-24 |
+| 同上 | `interaction_predecessor_toggleDblclickDoesNothing` | EDIT-24 |
+| 同上 | `interaction_connection_toggleDblclickDoesNothing` | EDIT-24 |
+| 同上 | `interaction_sidebar_collapsedMarkerDblclickDoesNothing` | EDIT-24 |
+| 同上 | `interaction_bar_collapsedMarkerDblclickDoesNothing` | EDIT-24 |
+| 同上 | `interaction_milestone_collapsedMarkerDblclickDoesNothing` | EDIT-24 |
+| 同上 | `interaction_predecessor_collapsedMarkerDblclickDoesNothing` | EDIT-24 |
+| 同上 | `interaction_connection_collapsedMarkerDblclickDoesNothing` | EDIT-24 |
+| 同上 | `interaction_sidebar_toggleDragDoesNotToggle` | EDIT-24 |
+| 同上 | `interaction_bar_toggleDragDoesNotToggle` | EDIT-24 |
+| 同上 | `interaction_milestone_toggleDragDoesNotToggle` | EDIT-24 |
+| 同上 | `interaction_predecessor_toggleDragDoesNotToggle` | EDIT-24 |
+| 同上 | `interaction_connection_toggleDragDoesNotToggle` | EDIT-24 |
+| 同上 | `interaction_sidebar_collapsedMarkerMatchesSidebar` | EDIT-24 |
+| 同上 | `interaction_bar_collapsedMarkerMatchesSidebar` | EDIT-24 |
+| 同上 | `interaction_milestone_collapsedMarkerMatchesSidebar` | EDIT-24 |
+| 同上 | `interaction_predecessor_collapsedMarkerMatchesSidebar` | EDIT-24 |
+| 同上 | `interaction_connection_collapsedMarkerMatchesSidebar` | EDIT-24 |
+| 同上 | `interaction_sidebar_edgeDblclickSelectsOnly` | EDIT-24 |
+| 同上 | `interaction_bar_edgeDblclickSelectsOnly` | EDIT-24 |
+| 同上 | `interaction_milestone_edgeDblclickSelectsOnly` | EDIT-24 |
+| 同上 | `interaction_predecessor_edgeDblclickSelectsOnly` | EDIT-24 |
+| 同上 | `interaction_connection_edgeDblclickSelectsOnly` | EDIT-24 |
+| 同上 | `interaction_sidebar_editDoubleClickKeepsNative` | EDIT-24 |
+| 同上 | `interaction_bar_editDoubleClickKeepsNative` | EDIT-24 |
+| 同上 | `interaction_milestone_editDoubleClickKeepsNative` | EDIT-24 |
+| 同上 | `interaction_predecessor_editDoubleClickKeepsNative` | EDIT-24 |
+| 同上 | `interaction_connection_editDoubleClickKeepsNative` | EDIT-24 |
+| 同上 | `interaction_sidebar_tripleClickSelectsAll` | EDIT-24 |
+| 同上 | `interaction_bar_tripleClickSelectsAll` | EDIT-24 |
+| 同上 | `interaction_milestone_tripleClickSelectsAll` | EDIT-24 |
+| 同上 | `interaction_predecessor_tripleClickSelectsAll` | EDIT-24 |
+| 同上 | `interaction_connection_tripleClickSelectsAll` | EDIT-24 |
+| 同上 | `interaction_sidebar_contextMenuOpensBubbleMenu` | EDIT-24 |
+| 同上 | `interaction_bar_contextMenuOpensBubbleMenu` | EDIT-24 |
+| 同上 | `interaction_milestone_contextMenuOpensBubbleMenu` | EDIT-24 |
+| 同上 | `interaction_predecessor_contextMenuOpensBubbleMenu` | EDIT-24 |
+| 同上 | `interaction_connection_contextMenuOpensBubbleMenu` | EDIT-24 |
+| 同上 | `interaction_sidebar_expanded_unselected_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_sidebar_expanded_unselected_linkMode_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_sidebar_expanded_selected_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_sidebar_expanded_selected_linkMode_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_sidebar_collapsed_unselected_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_sidebar_collapsed_unselected_linkMode_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_sidebar_collapsed_selected_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_sidebar_collapsed_selected_linkMode_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_bar_expanded_unselected_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_bar_expanded_unselected_linkMode_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_bar_expanded_selected_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_bar_expanded_selected_linkMode_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_bar_collapsed_unselected_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_bar_collapsed_unselected_linkMode_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_bar_collapsed_selected_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_bar_collapsed_selected_linkMode_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_milestone_expanded_unselected_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_milestone_expanded_unselected_linkMode_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_milestone_expanded_selected_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_milestone_expanded_selected_linkMode_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_milestone_collapsed_unselected_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_milestone_collapsed_unselected_linkMode_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_milestone_collapsed_selected_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_milestone_collapsed_selected_linkMode_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_predecessor_expanded_unselected_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_predecessor_expanded_unselected_linkMode_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_predecessor_expanded_selected_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_predecessor_expanded_selected_linkMode_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_predecessor_collapsed_unselected_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_predecessor_collapsed_unselected_linkMode_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_predecessor_collapsed_selected_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_predecessor_collapsed_selected_linkMode_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_connection_expanded_unselected_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_connection_expanded_unselected_linkMode_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_connection_expanded_selected_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_connection_expanded_selected_linkMode_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_connection_collapsed_unselected_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_connection_collapsed_unselected_linkMode_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_connection_collapsed_selected_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_connection_collapsed_selected_linkMode_part4ContextMenu` | EDIT-24 |
+| `Sidebar.bubbles.dom.test.tsx` | `interaction_sidebar_editOtherPart4ContextMenuCommitsNoMenu` | EDIT-24 |
+| `Sidebar.bubbles.dom.test.tsx` | `interaction_sidebar_editOtherPart4Button0StillToggles` | EDIT-24 |
+| `ChartBarBubbles.chrome.test.tsx` | `interaction_bar_editOtherPart4ContextMenuCommitsNoMenu` | EDIT-24 |
+| 同上 | `sidebarBubbleMenu_collapseItemCollapses` | EDIT-24 |
+| 同上 | `sidebarBubbleMenu_expandItemExpands` | EDIT-24 |
+| 同上 | `chartBarBubbleMenu_collapseItemCollapses` | EDIT-24 |
+| 同上 | `sidebarBubbleMenu_collapseItemClearsExplanation` | EDIT-24 |
+| 同上 | `sidebarBubble_widthFloorKeepsFullText` | EDIT-24 |
+| `SpeechBubbleMultiSelect.dom.test.tsx` | `multiSelect_shiftAddsThenRemoves` | EDIT-24 |
+| 同上 | `multiSelect_macCtrlDoesNotToggle` | EDIT-24 |
+| 同上 | `multiSelect_plainClickClearsTheOtherKind` | EDIT-24 |
+| 同上 | `multiSelect_bubbleAndTaskStayTogether` | EDIT-24 |
+| 同上 | `multiSelect_blocksMoveResizeRetarget` | EDIT-24 |
+| 同上 | `multiSelect_blocksEnterF2AndKeyCollapse` | EDIT-24 |
+| 同上 | `multiSelect_clickAfterUpDoesNotChangeSelection` | EDIT-24 |
+| 同上 | `multiSelect_collapsedLinkModeAndEditingDoNotAdd` | EDIT-24 |
+| 同上 | `multiSelect_taskOnlyMultiSelectStillMoves` | EDIT-24 |
+| 同上 | `multiSelect_hoverEnterAndKeyCollapseWhenNothingSelected` | EDIT-24 |
+| 同上 | `multiSelect_enterUsesSharedHoverBeforeSelection` | EDIT-24 |
+| 同上 | `multiSelect_f2UsesSoleSelectionNotHover` | EDIT-24 |
+| 同上 | `multiSelect_outsideUpClearsAllBubbles` | EDIT-24 |
+| 同上 | `multiSelect_escRestoresPressSelection` | EDIT-24 |
+| 同上 | `multiSelect_unselectedBubbleDragStartsWhileTaskSelected` | EDIT-24 |
+| 同上 | `multiSelect_unselectedTaskBarDragAfterBubbleSelected` | EDIT-24 |
+| 同上 | `multiSelect_shiftClickEndsDoesNotSelectMiddle` | EDIT-24 |
+| 同上 | `editCommit_sidebarAddClearsTaskSoDragAndRetargetStart` | EDIT-24 |
+| 同上 | `editCommit_chartBarEditClearsTaskSoDragAndRetargetStart` | EDIT-24 |
+| `SpeechBubbleFill.dom.test.tsx` | `speechBubbleFill_shellHasFillAndBodyIsClearAtFivePlaces` | EDIT-24 |
+| 同上 | `speechBubbleFill_guardRejectsFillOnBody` | EDIT-24 |
+| `speechBubbleSelection.test.ts` | `speechBubbleSelectionAction_upUnder3pxShiftOnUnselected_adds` | EDIT-24 |
+| 同上 | `speechBubbleSelectionAction_upUnder3pxShiftOnSelected_removes` | EDIT-24 |
+| 同上 | `speechBubbleSelectionAction_upUnder3pxMetaOnMac_toggles` | EDIT-24 |
+| 同上 | `speechBubbleSelectionAction_upUnder3pxCtrlOnMac_selectSingleWithoutClearOther` | EDIT-24 |
+| 同上 | `speechBubbleSelectionAction_upUnder3pxCtrlOffMac_toggles` | EDIT-24 |
+| 同上 | `singleBubbleActionAllowed_falseWhenAnyTaskSelected` | EDIT-24 |
+| 同上 | `singleBubbleActionAllowed_trueForOneBubbleAndNoTasks` | EDIT-24 |
+| `speechBubbleContextMenu.test.tsx` | `speechBubbleMenu_hidesCollapseItemWhileTextEditing` | EDIT-24 |
+| `speechBubbleContextMenu.test.ts` | `speechBubbleContextMenuDecision_editingOtherToggleDoesNotSelect` | EDIT-24 |
+| `speechBubbleContextMenu.test.ts` | `speechBubbleContextMenuDecision_linkModeExpandedToggleDoesNotSelect` | EDIT-24 |
+| `speechBubbleContextMenu.test.ts` | `speechBubbleContextMenuDecision_edgeBodyTextTailSelect` | EDIT-24 |
+| `speechBubbleContextMenu.test.ts` | `speechBubbleContextMenuDecision_part4CollapsedMarkerDoesNotSelect` | EDIT-24 |
+| `speechBubbleContextMenu.test.ts` | `speechBubbleContextMenuDecision_part4ToggleDoesNotSelect` | EDIT-24 |
+| `speechBubbleEditPress.test.ts` | `speechBubbleEditPressDecision_part4Button2PointerDownCommits` | EDIT-24 |
+| `speechBubbleEditPress.test.ts` | `speechBubbleEditPressDecision_part4Button0PointerDownIgnores` | EDIT-24 |
+| `speechBubbleEditPress.test.ts` | `speechBubbleEditPressDecision_part4ContextMenuCommits` | EDIT-24 |
+| `speechBubbleContextMenu.test.tsx` | `speechBubbleMenu_showsExpandLabelWhenCollapsed` | EDIT-24 |
+| `speechBubbleContextMenu.test.tsx` | `speechBubbleMenu_showsCollapseLabelWhenExpanded` | EDIT-24 |
+| `Sidebar.bubbles.dom.test.tsx` | `sidebarBubble_textPointerDoesNotSelect`、`sidebarBubble_edgePointerDoesNotSelect`、`sidebarBubble_tailPointerDoesNotSelect`、`sidebarBubble_editorKeepsTextSelection`、`sidebarBubble_textDragStartDoesNotOpenDropError`、`searchInput_keepsTextSelection`、`searchInput_copyAndPasteKeepSelection`、`rowNameDialog_keepsNameSelection`、`explanationBanner_pointerDoesNotSelectText` | EDIT-24 |
+| `ChartBarBubbles.chrome.test.tsx` | `chartBarBubble_textPointerDoesNotSelect`、`chartBarBubble_edgePointerDoesNotSelect`、`chartBarBubble_tailPointerDoesNotSelect` | EDIT-24 |
+| `ChartMilestoneBubbles.chrome.test.tsx` | `chartMilestoneBubble_textPointerDoesNotSelect`、`chartMilestoneBubble_edgePointerDoesNotSelect`、`chartMilestoneBubble_tailPointerDoesNotSelect` | EDIT-24 |
+| `ChartLinkBubbles.chrome.test.tsx` | `chartPredecessorBubble_textPointerDoesNotSelect`、`chartPredecessorBubble_edgePointerDoesNotSelect`、`chartPredecessorBubble_tailPointerDoesNotSelect`、`chartConnectionBubble_textPointerDoesNotSelect`、`chartConnectionBubble_edgePointerDoesNotSelect`、`chartConnectionBubble_tailPointerDoesNotSelect` | EDIT-24 |
+| `settingsDesktopChrome.dom.test.tsx` | `settingsVersionLine_userSelectIsNone` | SET-07 |
+| `exportHtml.test.ts` | `exportSpeechBubble_textAlignLeavesHtmlSvgAndExcelUnchanged` | EDIT-24, EXPORT-01 |
 | `screenContext.test.ts` | `view_reportsBubblesHidden` | MCP-01, EDIT-24 |
 | `SidebarBubbles.chrome.test.tsx` | `speechBubbleChrome_drawsNothingWhenBubblesHidden` | EDIT-24, MCP-01 |
 | 同上 | `speechBubbleChrome_showsSavedCollapseAfterBubblesShownAgain` | EDIT-24 |
@@ -1252,6 +1543,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `speechBubbleChrome_retargetDrag_omitsCandidateForStickyHiddenRow` | EDIT-24 |
 | 同上 | `speechBubbleChrome_retargetDrag_placesCandidateAtEastEdgeMidpoint` | EDIT-24 |
 | 同上 | `speechBubbleChrome_retargetScalesHandleCandidateAndSnapRadiusAtUiScale2` | EDIT-24, SET-01 |
+| 同上 | `speechBubbleChrome_retargetHitIs24AtScale1And48AtScale2`（当たり24×24・取っ手10×10・線当たり `stroke-width` 12。倍率2は48×48・20×20・24。プレビュー `x1` `y1` 4・4） | EDIT-24, SET-01 |
+| 同上 | `speechBubbleChrome_retargetDragClearsWindowSelection`（取っ手の pointerdown から pointerup 後、`window.getSelection().toString()` が ``・`rangeCount` が 0） | EDIT-24 |
+| 同上 | `speechBubbleChrome_editorKeepsTextSelection`（本文欄で先頭2文字を選択し、`selectionStart` が 0・`selectionEnd` が 2・選択スライスが `色付`） | EDIT-24 |
 | 同上 | `speechBubbleChrome_retargetCandidatesOmittedFromMcpPngDuringDrag` | EDIT-24, MCP-01 |
 | 同上 | `speechBubbleChrome_collapsedRetargetHandleAlignsWithAttachPoint` | EDIT-24 |
 | 同上 | `speechBubbleChrome_hidesRetargetHandleWhileEditingText` | EDIT-24 |
@@ -1268,12 +1562,21 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `ChartBarBubbles.chrome.test.tsx` | `chartBarChrome_hiddenWhenTaskFilteredOut` | EDIT-24, FILTER |
 | 同上 | `chartBarChrome_hiddenWhenTaskRowCollapsed` | EDIT-24, NAV-04 |
 | 同上 | `chartBarChrome_childHiddenWhenParentCollapsed` | EDIT-24, NAV-04 |
+| 同上 | `chartBarChrome_childExpandRestoresOffset` | EDIT-24, NAV-04 |
+| 同上 | `chartBarChrome_childExpandKeepsDraggedOffset` | EDIT-24, NAV-04 |
 | 同上 | `chartBarChrome_hiddenWhenBubblesHidden` | EDIT-24 |
 | 同上 | `chartBarChrome_boxAtLiteralPixelsWhenUiScale2` | EDIT-24, SET-01 |
 | 同上 | `chartBarChrome_scrollXShiftsBoxLeftWithBar` | EDIT-24, NAV-01 |
 | 同上 | `chartBarChrome_pngIncludesBoxExcludesHandle` | EDIT-24, MCP-01 |
 | 同上 | `chartBarChrome_showsRetargetHandleWhenSelected` | EDIT-24 |
+| 同上 | `chartBarChrome_retargetPreview_followsPointerAtClient4`（プレビュー `x1` `y1` 4・4。本文「バー吹き出し」・`bubbles` 1件・箱 `left` 364・`top` 50） | EDIT-24 |
+| 同上 | `chartBarChrome_childRetargetDrag_showsFourBarCandidates` | EDIT-24 |
+| 同上 | `chartBarChrome_retargetDragClearsWindowSelection`（`.chart-bar-bubbles-overlay .sidebar-bubble-retarget-handle` の取っ手ドラッグ後、`window.getSelection().toString()` が ``・`rangeCount` が 0） | EDIT-24 |
+| 同上 | `chartBarRetarget_showsRowCandidateAndMissKeepsExplanation` | EDIT-24, VIEW-16 |
+| 同上 | `chartBarRetarget_dropOnRowEastMidpointCommitsRow` | EDIT-24, EDIT-10, VIEW-16 |
 | 同上 | `chartBarChrome_deleteTaskRemovesBubbleUndoRestores` | EDIT-24, EDIT-10 |
+| 同上 | `chartBarChrome_minusCollapsesClearsExplanation`（`.chart-bar-bubbles-overlay` の「吹き出しを畳む」1件・文字−。押下後0件・「吹き出しを展開」1件。`bubbles` 1件・本文「バー吹き出し」・取り消し無効。説明帯は押下前あり押下後なし） | EDIT-24, VIEW-16 |
+| 同上 | `chartBarCollapsedPlus_keepsSelectionAndShowsNoTail` | EDIT-24 |
 | `exportHtml.test.ts` | `buildScheduleHtml_chartBarIncludesVisibleChild` | EDIT-24, EXPORT-01 |
 | 同上 | `buildScheduleHtml_chartBarOmitsHiddenChildAndHandle` | EDIT-24, EXPORT-01 |
 | `exportExcel.test.ts` | `buildExcelExportPayload_chartBarOmitsHiddenChild` | EDIT-24, EXPORT-01 |
@@ -1289,6 +1592,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartMilestoneChrome_boxAtLiteralPixelsWhenUiScale2` | EDIT-24, SET-01 |
 | 同上 | `chartMilestoneChrome_pngIncludesBoxExcludesHandle` | EDIT-24, MCP-01 |
 | 同上 | `chartMilestoneChrome_showsRetargetHandleWhenSelected` | EDIT-24 |
+| 同上 | `chartMilestoneRetarget_rowCandidateAddsBodyOffset` | EDIT-24, VIEW-16 |
+| 同上 | `chartMilestoneChrome_minusCollapsesClearsExplanation`（`.chart-milestone-bubbles-overlay` の「吹き出しを畳む」1件・文字−。押下後0件・「吹き出しを展開」1件。`bubbles` 1件・本文「マイルストン吹き出し」・取り消し無効。説明帯は押下前あり押下後なし） | EDIT-24, VIEW-16 |
+| 同上 | `chartMilestoneCollapsedPlus_keepsSelectionAndShowsNoTail` | EDIT-24 |
 | `exportHtml.test.ts` | `buildScheduleHtml_chartMilestoneIncludesVisibleChild` | EDIT-24, EXPORT-01 |
 | 同上 | `buildScheduleHtml_chartMilestoneOmitsHiddenChildAndHandle` | EDIT-24, EXPORT-01 |
 | `exportExcel.test.ts` | `buildExcelExportPayload_chartMilestoneOmitsHiddenChild` | EDIT-24, EXPORT-01 |
@@ -1298,21 +1604,36 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartPredecessorChrome_hiddenWhenBubblesHidden` | EDIT-24 |
 | 同上 | `chartPredecessorChrome_scrollXShiftsBoxLeftWithLink` | EDIT-24, NAV-01 |
 | 同上 | `chartPredecessorChrome_boxAtLiteralPixelsWhenUiScale2` | EDIT-24, SET-01 |
+| 同上 | `chartPredecessorChrome_minusCollapsesClearsExplanation`（`.chart-link-bubbles-overlay` の「吹き出しを畳む」1件・文字−。押下後0件・「吹き出しを展開」1件。`bubbles` 1件・本文「前後線吹き出し」・取り消し無効。説明帯は押下前あり押下後なし） | EDIT-24, VIEW-16 |
 | 同上 | `chartPredecessorChrome_pngIncludesBoxExcludesHandle` | EDIT-24, MCP-01 |
 | 同上 | `chartConnectionChrome_hiddenWhenEndpointFilteredOut` | EDIT-24 |
 | 同上 | `chartConnectionChrome_hiddenWhenEndpointRowCollapsed` | EDIT-24, NAV-04 |
 | 同上 | `chartConnectionChrome_childHiddenWhenParentCollapsed` | EDIT-24, NAV-04 |
+| 同上 | `chartLinkCollapsedPlus_keepsSelectionAndShowsNoTail` | EDIT-24 |
 | 同上 | `chartConnectionChrome_hiddenWhenBubblesHidden` | EDIT-24 |
 | 同上 | `chartConnectionChrome_scrollXShiftsBoxLeftWithArc` | EDIT-24, NAV-01 |
 | 同上 | `chartConnectionChrome_boxAtLiteralPixelsWhenUiScale2` | EDIT-24, SET-01 |
 | 同上 | `chartConnectionChrome_pngIncludesBoxExcludesHandle` | EDIT-24, MCP-01 |
 | 同上 | `chartConnectionChrome_showsRetargetHandleAtLiteralPixels` | EDIT-24 |
-| 同上 | `chartConnectionChrome_retargetDrag_showsTwentyTwoCandidatesAtLiteralPixels`（ドラッグ中の `.sidebar-bubble-retarget-candidate` が22件。円弧 `ratio` 0.5 の候補は `left` 183・`top` 97・幅8・高さ8） | EDIT-24 |
+| 同上 | `chartConnectionChrome_retargetDrag_showsTwentyTwoCandidatesAtLiteralPixels`（ドラッグ中の `.sidebar-bubble-retarget-candidate` が27件（棒12・線10に、見えている行5件の東辺中央を足した数）。円弧 `ratio` 0.5 の候補は `left` 183・`top` 97・幅8・高さ8） | EDIT-24 |
+| 同上 | `chartConnectionChrome_retargetPreview_followsPointerAndSnapsToCandidateCenter`（プレビュー `x1` `y1` が client 4,4 で 4・4、193,101 で 187・101。箱 `left` 199・`top` 71。半径外離しで文書1件「繋がり吹き出し」） | EDIT-24 |
+| 同上 | `chartConnectionChrome_retargetPreview_dropOutsideKeepsExplanation` | EDIT-24, VIEW-16 |
+| 同上 | `chartConnectionChrome_retargetPreview_omittedFromMcpPng` | EDIT-24, MCP-01 |
 | 同上 | `chartConnectionChrome_retargetScalesHandleAtUiScale2` | EDIT-24, SET-01 |
 | 同上 | `chartConnectionChrome_deleteEndpointRemovesBubbleOneUndo` | EDIT-24, EDIT-10 |
 | 同上 | `chartPredecessorChrome_showsRetargetHandleWhenSelected` | EDIT-24 |
+| 同上 | `chartPredecessorRetarget_dropOnRowEastMidpointCommitsRow` | EDIT-24 |
+| 同上 | `chartConnectionRetarget_dropOnRowEastMidpointCommitsRow` | EDIT-24 |
 | 同上 | `chartPredecessorChrome_editPlanClearPredecessorsRemovesBubbleUndoRestores` | EDIT-24, EDIT-10, MCP-01 |
+| `AddSpeechBubbleTargets.dom.test.tsx` | `addSpeechBubble_sidebarRow_setsTargetAndOneUndo`、`addSpeechBubble_chartBar_setsTargetAndOneUndo`、`addSpeechBubble_milestone_setsTargetAndOneUndo`、`addSpeechBubble_predecessor_setsTargetAndOneUndo`、`addSpeechBubble_brokenPredecessor_setsTargetAndOneUndo`、`addSpeechBubble_connection_setsTargetAndOneUndo`、`addSpeechBubble_expandedBubble_setsTargetAndOneUndo`、`addSpeechBubble_collapsedBubble_setsTargetAndOneUndo`、`addSpeechBubble_sidebarRow_scrolledSetsLiteralAttach`、`addSpeechBubble_chartBar_scrolledSetsLiteralAttach`、`addSpeechBubble_milestone_scrolledSetsLiteralAttach`、`addSpeechBubble_predecessor_scrolledSetsLiteralAttach`、`addSpeechBubble_brokenPredecessor_scrolledSetsLiteralAttach`、`addSpeechBubble_connection_scrolledSetsLiteralAttach`、`addSpeechBubble_expandedBubble_scrolledSetsLiteralAttach`、`addSpeechBubble_collapsedBubble_scrolledSetsLiteralAttach`、`addSpeechBubble_sidebarRow_scrolledPaintsTailOnTarget`、`addSpeechBubble_chartBar_scrolledPaintsTailOnTarget`、`addSpeechBubble_milestone_scrolledPaintsTailOnTarget`、`addSpeechBubble_predecessor_scrolledPaintsTailOnTarget`、`addSpeechBubble_brokenPredecessor_scrolledPaintsTailOnTarget`、`addSpeechBubble_connection_scrolledPaintsTailOnTarget`、`addSpeechBubble_expandedBubble_scrolledPaintsTailOnTarget`、`addSpeechBubble_collapsedBubble_scrolledPaintsTailOnTarget`、`brokenPredecessorRetarget_showsSnapCandidatesAtLiteralPixels` | EDIT-24 |
 | `chartBubbleRetarget.test.ts` | `chartConnectionChrome_retargetDrag_showsTwentyTwoCandidatesAtLiteralPixels`（候補22件。棒12・線10） | EDIT-24 |
+| 同上 | `chartRetargetCommit_movedBubbleBox_usesNewBoxForDxDy` | EDIT-24 |
+| 同上 | `chartRetargetCommit_missingBubbleBox_returnsNull` | EDIT-24 |
+| 同上 | `chartRetargetCommit_chartRow_addsBandOffsetWithoutRowArray` | EDIT-24 |
+| 同上 | `chartRetargetCommit_sidebarRowGone_returnsNull` | EDIT-24 |
+| 同上 | `chartRetargetHighlight_exactTie_prefersBubbleOverBarAndRowOverLink` | EDIT-24 |
+| `bubbleSnapGeneric.guard.test.ts` | `bubbleSnapCode_doesNotBranchOnTargetKind` | EDIT-24 |
+| `bubbleSnapAnchor.test.ts` | `snapAnchorDistance_addsOffsetWithoutReadingTargetKind` | EDIT-24 |
 | `dependencies.test.ts` | `returns polyline midpoint at ratio half` | EDIT-24 |
 | `exportHtml.test.ts` | `buildScheduleHtml_chartPredecessorIncludesVisibleChild` | EDIT-24, EXPORT-01 |
 | 同上 | `buildScheduleHtml_chartPredecessorOmitsHiddenChildAndHandle` | EDIT-24, EXPORT-01 |
@@ -1336,8 +1657,13 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `retargetBubble_clearsExplanationWhenCommitSucceeds` | VIEW-16, EDIT-24 |
 | 同上 | `retargetBubble_keepsExplanationBandDuringDrag` | VIEW-16, EDIT-24 |
 | 同上 | `retargetBubble_dropOutsideRadiusKeepsExplanationBand` | VIEW-16, EDIT-24 |
+| 同上 | `sidebarChildRetarget_showsFourBarCandidates` | EDIT-24 |
+| 同上 | `sidebarChildRetarget_dropOnRightMidpointCommitsBar` | EDIT-10, EDIT-24 |
+| 同上 | `sidebarRowRetarget_showsFourBarCandidates` | EDIT-24 |
 | 同上 | `bubbleOnBubble_dropOnSelfReverts` | EDIT-24 |
 | 同上 | `bubbleOnBubble_collapseParent_hidesChildDom_keepsTwoBubblesInDocument` | EDIT-24, NAV-04 |
+| 同上 | `bubbleOnBubble_expandRestoresChildOffset` | EDIT-24, NAV-04 |
+| 同上 | `bubbleOnBubble_expandKeepsDraggedChildOffset` | EDIT-24, NAV-04 |
 | 同上 | `deleteBubble_withChildren_removesDescendantsWithoutDialog` | EDIT-10, EDIT-24 |
 | 同上 | `deleteBubble_withChildren_undoRestoresAllInOneStep` | EDIT-10, EDIT-24 |
 | `bubbleLayout.test.ts` | `bubbleOnBubble_childFollowsParent` | EDIT-24 |
@@ -1570,8 +1896,15 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `rejects a non-json file` | FILE-08, WIN-04 |
 | 同上 | `rejects json with an extra path` | FILE-08, WIN-04 |
 | 同上 | `rejects a folder path only` | FILE-08, WIN-04 |
+| 同上 | `noFiles when paths are empty or only blank strings` | FILE-08 |
 | `droppedScheduleExternalDispatch.test.ts` | `returns busy before invalid selection` | FILE-08, WIN-04 |
 | 同上 | `returns invalid for a folder path only` | FILE-08, WIN-04 |
+| 同上 | `returns ignore when paths are empty` | FILE-08 |
+| `scheduleWindowDrop.dom.test.tsx` | `scheduleDrop_textHasNoError` | FILE-08 |
+| 同上 | `scheduleDrop_linkHasNoError` | FILE-08 |
+| 同上 | `scheduleDrop_elementHasNoError` | FILE-08 |
+| 同上 | `scheduleDrop_oneJsonStillOpens` | FILE-08 |
+| 同上 | `scheduleDrop_twoFilesStillErrors` | FILE-08 |
 | `droppedScheduleOpenRoute.test.ts` | `focuses the newest window that already has the same path` | WIN-04 |
 | 同上 | `opens in the only pathless window` | WIN-04 |
 | 同上 | `opens a new window when every window already has a path` | WIN-04 |
@@ -1762,6 +2095,15 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `App.dom.test.tsx` | `TC-SET-10m: create editable extension updates the settings buttons and leaves app catalogs unchanged` | SET-10, FILE-10 |
 | `App.dom.test.tsx` | `TC-SET-10n: refuses a pinned plugin id and writes only the editable path` | SET-10, FILE-10 |
 | `App.dom.test.tsx` | `TC-SET-10o: cancel keeps the editable extension and confirm removes it from settings` | SET-10, FILE-10 |
+| `App.flows.dom.test.tsx` | `TC-SET-11: bubble border width offers 細い 標準 太い and 標準 is selected` | SET-01 |
+| `App.flows.dom.test.tsx` | `TC-SET-11h: bubble border width thick survives reopen from open-windows state` | SET-01, EDIT-24 |
+| `App.flows.dom.test.tsx` | `TC-SET-11i: standard border stays 1px and 1.5 at display scale 2 and thick becomes 5px` | SET-01, EDIT-24 |
+| `Sidebar.bubbles.dom.test.tsx` | `TC-SET-11b: sidebar bubble thick border matches the tail and the default stays 1px and 1.5` | SET-01, EDIT-24 |
+| `Sidebar.bubbles.dom.test.tsx` | `TC-SET-11g: collapsed plus and retarget candidate dots keep 1px borders when the bubble border is thick` | SET-01, EDIT-24 |
+| `ChartBarBubbles.chrome.test.tsx` | `TC-SET-11c: bar bubble thick border matches the tail and the default stays 1px and 1.5` | SET-01, EDIT-24 |
+| `ChartMilestoneBubbles.chrome.test.tsx` | `TC-SET-11d: milestone bubble thick border matches the tail and the default stays 1px and 1.5` | SET-01, EDIT-24 |
+| `ChartLinkBubbles.chrome.test.tsx` | `TC-SET-11e: connection bubble thick border matches the tail and the default stays 1px and 1.5` | SET-01, EDIT-24 |
+| `ChartLinkBubbles.chrome.test.tsx` | `TC-SET-11f: predecessor bubble thick border matches the tail and the default stays 1px and 1.5` | SET-01, EDIT-24 |
 | `App.dom.test.tsx` | `TC-FILE-07: copy from the diff strip writes the diff text` / `TC-FILE-07g: keep local then 未保存 opens the diff against the file` / `TC-FILE-07g: explicit 未保存 shows the fresh diff while the list is focused` / `TC-FILE-07g: auto diff keeps the prior body while focused and applies after blur` / `TC-FILE-07g: explicit 未保存 replaces a queued auto diff while focused and keeps it after blur` / `TC-FILE-07g: explicit reload with the same body clears a queued auto diff on blur` | FILE-07, SYNC-01 |
 | `diffStripVisibility.test.ts` | `defers auto body to body while focused` / `does not defer explicit body update while focused` | FILE-07 |
 | `App.flows.dom.test.tsx` | `runs 保存 from the command palette after an edit` / `opens JSON, shortcuts, and guide from the command palette` / `cancels タスク追加 without changing the row count` / `deletes a task after confirm and restores it with undo` / `shows bulk edit then one selection discards the bulk panel` / `stores compact row density and applies 26px task row height` / `opens the shortcuts dialog from the status bar` / `keeps the schedule date while redo is pressed with settings open` / `applies hierarchy rename and saves serialized outline keys` / `writes a tag edit into saved JSON from the detail panel` / `shows no-update UI when the updater returns null` / `opens the diff column from the command palette after an edit` / `toggles the filter panel from the toolbar` / `undoes an edit from the command palette` / `shows lineage for the selected task` / `switches the timeline tier from the toolbar` / `adds a milestone from the split add menu` / `duplicates the selected task from the command palette` / `increases display scale from settings` / `opens the HTML export dialog from the menu` / `opens JSON from the file menu` / `focuses the detail name field from the edit palette command` / `steps display scale in from the keyboard shortcut` / `adds a TODO line and persists it on save` / `opens the task note from the command palette` / `enters link mode from the command palette` / `steps display scale out from the keyboard shortcut` / `runs redo from the command palette after an edit` / `opens the add-connection dialog from the detail panel` / `filters tasks by a tag from the filter panel` / `stores dark color scheme from settings` / `opens the hierarchy dialog from the toolbar` / `warns in the toast when export workspace skips unselected catalogs` | FILE-02, FILE-06, EDIT-06, EDIT-09, EDIT-10, EDIT-21, EDIT-23, FILTER-01, HIER-01, NAV-02, SET-01, SET-06, VIEW-03, EXPORT-01, CMD-01, VIEW-04 |

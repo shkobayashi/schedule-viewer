@@ -48,7 +48,14 @@ import { useTimelineExplanationLayers } from "../hooks/useTimelineExplanationLay
 import { buildTimelineMilestoneBandExplanationProps } from "../model/timelineExplanationBandProps";
 import type { ExplanationOverlayState } from "../model/explainOverlay";
 import { isExplanationTrialVisibleRow } from "../model/explainOverlayPatterns";
-import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
+import { visibleRowRetargetCandidates } from "../model/bubbleLayout";
+import {
+  buildChartBubbleRetargetContext,
+  chartBarRetargetCandidates,
+  type BubbleSnapAnchor,
+} from "../model/chartBubbleRetarget";
+import { chartBarBubbleLayoutEnvFromTimeline } from "../model/chartBarBubbleLayout";
+import { SidebarChartBarRetargetOverlay } from "./SidebarChartBarRetargetOverlay";
 import { TimelineBodyExplanationBalloons } from "./timeline/TimelineBodyExplanationLayers";
 import { TimelineMilestoneExplanationBalloons } from "./timeline/TimelineMilestoneExplanationBalloons";
 import {
@@ -65,6 +72,7 @@ import { ChartBarBubbles } from "./ChartBarBubbles";
 import { ChartLinkBubbles } from "./ChartLinkBubbles";
 import { ChartMilestoneBubbles } from "./ChartMilestoneBubbles";
 import { SidebarBubbles } from "./SidebarBubbles";
+import type { BubbleBorderWidth } from "../model/viewPreferences";
 import type { SpeechBubble } from "../model/types";
 
 type TimelineProps = {
@@ -167,7 +175,11 @@ type TimelineProps = {
     dx: number,
     dy: number,
   ) => void;
-  onCommitSpeechBubbleWidth: (bubbleId: ScheduleId, width: number) => void;
+  onCommitSpeechBubbleWidth: (
+    bubbleId: ScheduleId,
+    width: number,
+    dx?: number,
+  ) => void;
   onDeleteSpeechBubble: (bubbleId: ScheduleId) => void;
   onSpeechBubbleContextMenu: (
     bubbleId: ScheduleId,
@@ -177,6 +189,12 @@ type TimelineProps = {
   speechBubbleAutoEditId?: ScheduleId | null;
   onSpeechBubbleAutoEditConsumed?: () => void;
   selectedBubbleId: ScheduleId | null;
+  selectedBubbleIds?: readonly ScheduleId[];
+  selectedTaskIdsForBubbles?: readonly ScheduleId[];
+  setSelectedBubbleIds?: (bubbleIds: ScheduleId[]) => void;
+  clearTaskSelection?: () => void;
+  restoreTaskSelection?: (ids: readonly ScheduleId[]) => void;
+  commandKey?: boolean;
   onSelectedBubbleIdChange: (bubbleId: ScheduleId | null) => void;
   speechBubbleRequestEditId?: ScheduleId | null;
   onSpeechBubbleRequestEditConsumed?: () => void;
@@ -197,6 +215,7 @@ type TimelineProps = {
   collapsedBubbleIds?: ReadonlySet<ScheduleId>;
   onToggleSpeechBubbleCollapsed?: (bubbleId: ScheduleId) => void;
   bubblesHidden?: boolean;
+  bubbleBorderWidth?: BubbleBorderWidth;
 };
 
 export function Timeline({
@@ -274,6 +293,12 @@ export function Timeline({
   speechBubbleAutoEditId = null,
   onSpeechBubbleAutoEditConsumed,
   selectedBubbleId,
+  selectedBubbleIds: selectedBubbleIdsProp,
+  selectedTaskIdsForBubbles = [],
+  setSelectedBubbleIds,
+  clearTaskSelection,
+  restoreTaskSelection,
+  commandKey = false,
   onSelectedBubbleIdChange,
   speechBubbleRequestEditId = null,
   onSpeechBubbleRequestEditConsumed,
@@ -290,8 +315,15 @@ export function Timeline({
   collapsedBubbleIds = new Set(),
   onToggleSpeechBubbleCollapsed,
   bubblesHidden = false,
+  bubbleBorderWidth = "standard",
 }: TimelineProps) {
   const linkMode = linkSourceId != null;
+  const selectedBubbleIds = useMemo(
+    () =>
+      selectedBubbleIdsProp ??
+      (selectedBubbleId != null ? [selectedBubbleId] : []),
+    [selectedBubbleId, selectedBubbleIdsProp],
+  );
   const chart = useMemo(
     () => paletteFor(colorScheme).chart,
     [colorScheme],
@@ -659,6 +691,79 @@ export function Timeline({
     [milestoneBandLayout],
   );
 
+  const [sidebarChartBarRetarget, setSidebarChartBarRetarget] = useState<{
+    active: boolean;
+    highlight: BubbleSnapAnchor | null;
+  }>({ active: false, highlight: null });
+
+  const onSidebarChartBarRetargetChange = useCallback(
+    (state: {
+      active: boolean;
+      highlight: BubbleSnapAnchor | null;
+    }) => {
+      setSidebarChartBarRetarget(state);
+    },
+    [],
+  );
+
+  const rowRetargetCandidates = useMemo(
+    () =>
+      visibleRowRetargetCandidates({
+        rows: visibleRows,
+        scrollY,
+        viewportHeight: bodyHeight,
+        rowHeight,
+        hiddenIndexes: sticky.hiddenIndexes,
+        stickyDraws: sticky.draws,
+        sidebarWidth,
+        scale: uiScale ?? 1,
+      }),
+    [
+      bodyHeight,
+      rowHeight,
+      scrollY,
+      sidebarWidth,
+      sticky.draws,
+      sticky.hiddenIndexes,
+      uiScale,
+      visibleRows,
+    ],
+  );
+
+  const sidebarChartBarRetargetCandidates = useMemo(() => {
+    const barEnv = chartBarBubbleLayoutEnvFromTimeline({
+      rows: visibleRows,
+      scrollX,
+      scrollY,
+      viewportWidth: width,
+      viewportHeight: bodyHeight,
+      rowHeight,
+      barHeight,
+      hiddenIndexes: sticky.hiddenIndexes,
+      stickyDraws: sticky.draws,
+      scale: uiScale ?? 1,
+      liveAnchors,
+      collapsedBubbleIds,
+      bubblesHidden: bubblesHidden ?? false,
+      measuredHeightFor: () => Math.max(24 * (uiScale ?? 1), 20 * (uiScale ?? 1)),
+    });
+    return chartBarRetargetCandidates(barEnv);
+  }, [
+    barHeight,
+    bodyHeight,
+    bubblesHidden,
+    collapsedBubbleIds,
+    liveAnchors,
+    rowHeight,
+    scrollX,
+    scrollY,
+    sticky.draws,
+    sticky.hiddenIndexes,
+    uiScale,
+    visibleRows,
+    width,
+  ]);
+
   const chartRetargetContext = useMemo(
     () =>
       buildChartBubbleRetargetContext({
@@ -764,6 +869,19 @@ export function Timeline({
     resizeHitAt,
   });
 
+  const timelineTaskAnchorsTestJson = useMemo(
+    () =>
+      JSON.stringify(
+        [...liveAnchors.entries()].map(([id, anchor]) => ({
+          id,
+          x: anchor.x,
+          y: anchor.y,
+          right: anchor.right,
+        })),
+      ),
+    [liveAnchors],
+  );
+
   return (
     <div className="timeline">
       <TimelineHeaderPanel
@@ -822,6 +940,12 @@ export function Timeline({
             dateToX={dateToX}
             diamondSize={milestoneDiamondSize}
             selectedBubbleId={selectedBubbleId}
+            selectedBubbleIds={selectedBubbleIds}
+            selectedTaskIds={selectedTaskIdsForBubbles}
+            setSelectedBubbleIds={setSelectedBubbleIds}
+            clearTaskSelection={clearTaskSelection}
+            restoreTaskSelection={restoreTaskSelection}
+            commandKey={commandKey}
             onSelectedBubbleIdChange={onSelectedBubbleIdChange}
             onBubbleContextMenu={onSpeechBubbleContextMenu}
             collapsedBubbleIds={collapsedBubbleIds}
@@ -832,7 +956,16 @@ export function Timeline({
             canEditDocument={canEditDocument}
             speechBubbleEditingId={speechBubbleEditingId}
             onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
+            onCommitSpeechBubbleMove={onCommitSpeechBubbleMove}
+            onCommitSpeechBubbleWidth={onCommitSpeechBubbleWidth}
             onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
+            rowRetargetCandidates={rowRetargetCandidates}
+            onCommitSpeechBubbleText={onCommitSpeechBubbleText}
+            requestEditBubbleId={speechBubbleRequestEditId}
+            onRequestEditBubbleConsumed={onSpeechBubbleRequestEditConsumed}
+            onEditingBubbleIdChange={onSpeechBubbleEditingIdChange}
+            bubbleBorderWidth={bubbleBorderWidth}
+            hoveredBubbleIdRef={hoveredBubbleIdRef}
           />
         </div>
       ) : null}
@@ -855,6 +988,8 @@ export function Timeline({
       <div
         className={`timeline-body${linkMode ? " linking" : ""}${panning ? " panning" : ""}`}
         ref={bodyRef}
+        data-timeline-clip-top={sticky.clipTop}
+        data-timeline-task-anchors={timelineTaskAnchorsTestJson}
       >
         <TimelineChartBodyStage
           width={width}
@@ -922,6 +1057,7 @@ export function Timeline({
           explanationOverlayGeometry={explanationOverlayGeometry}
           explanationTrialBars={explanationTrialBars}
           explanationTrialPredecessorArcs={explanationTrialPredecessorArcs}
+          selectedBubbleIds={selectedBubbleIds}
         />
         <SidebarBubbles
           bubbles={bubbles}
@@ -943,6 +1079,12 @@ export function Timeline({
           autoEditBubbleId={speechBubbleAutoEditId}
           onAutoEditBubbleConsumed={onSpeechBubbleAutoEditConsumed}
           selectedBubbleId={selectedBubbleId}
+          selectedBubbleIds={selectedBubbleIds}
+          selectedTaskIds={selectedTaskIdsForBubbles}
+          setSelectedBubbleIds={setSelectedBubbleIds}
+          clearTaskSelection={clearTaskSelection}
+          restoreTaskSelection={restoreTaskSelection}
+          commandKey={commandKey}
           onSelectedBubbleIdChange={onSelectedBubbleIdChange}
           requestEditBubbleId={speechBubbleRequestEditId}
           onRequestEditBubbleConsumed={onSpeechBubbleRequestEditConsumed}
@@ -957,6 +1099,16 @@ export function Timeline({
           collapsedBubbleIds={collapsedBubbleIds}
           onToggleSpeechBubbleCollapsed={onToggleSpeechBubbleCollapsed}
           bubblesHidden={bubblesHidden}
+          chartBarRetargetCandidates={sidebarChartBarRetargetCandidates}
+          rowRetargetCandidates={rowRetargetCandidates}
+          onSidebarChartBarRetargetChange={onSidebarChartBarRetargetChange}
+          bubbleBorderWidth={bubbleBorderWidth}
+        />
+        <SidebarChartBarRetargetOverlay
+          active={sidebarChartBarRetarget.active}
+          candidates={sidebarChartBarRetargetCandidates}
+          highlight={sidebarChartBarRetarget.highlight}
+          uiScale={uiScale ?? 1}
         />
         <ChartBarBubbles
           bubbles={bubbles}
@@ -971,6 +1123,12 @@ export function Timeline({
           uiScale={uiScale}
           liveAnchors={liveAnchors}
           selectedBubbleId={selectedBubbleId}
+          selectedBubbleIds={selectedBubbleIds}
+          selectedTaskIds={selectedTaskIdsForBubbles}
+          setSelectedBubbleIds={setSelectedBubbleIds}
+          clearTaskSelection={clearTaskSelection}
+          restoreTaskSelection={restoreTaskSelection}
+          commandKey={commandKey}
           onSelectedBubbleIdChange={onSelectedBubbleIdChange}
           onBubbleContextMenu={onSpeechBubbleContextMenu}
           collapsedBubbleIds={collapsedBubbleIds}
@@ -981,7 +1139,16 @@ export function Timeline({
           canEditDocument={canEditDocument}
           speechBubbleEditingId={speechBubbleEditingId}
           onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
+          onCommitSpeechBubbleMove={onCommitSpeechBubbleMove}
+          onCommitSpeechBubbleWidth={onCommitSpeechBubbleWidth}
           onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
+          rowRetargetCandidates={rowRetargetCandidates}
+          onCommitSpeechBubbleText={onCommitSpeechBubbleText}
+          requestEditBubbleId={speechBubbleRequestEditId}
+          onRequestEditBubbleConsumed={onSpeechBubbleRequestEditConsumed}
+          onEditingBubbleIdChange={onSpeechBubbleEditingIdChange}
+          bubbleBorderWidth={bubbleBorderWidth}
+          hoveredBubbleIdRef={hoveredBubbleIdRef}
         />
         <ChartLinkBubbles
           bubbles={bubbles}
@@ -991,6 +1158,12 @@ export function Timeline({
           viewportHeight={bodyHeight}
           uiScale={uiScale ?? 1}
           selectedBubbleId={selectedBubbleId}
+          selectedBubbleIds={selectedBubbleIds}
+          selectedTaskIds={selectedTaskIdsForBubbles}
+          setSelectedBubbleIds={setSelectedBubbleIds}
+          clearTaskSelection={clearTaskSelection}
+          restoreTaskSelection={restoreTaskSelection}
+          commandKey={commandKey}
           onSelectedBubbleIdChange={onSelectedBubbleIdChange}
           onBubbleContextMenu={onSpeechBubbleContextMenu}
           collapsedBubbleIds={collapsedBubbleIds}
@@ -1001,7 +1174,16 @@ export function Timeline({
           canEditDocument={canEditDocument}
           speechBubbleEditingId={speechBubbleEditingId}
           onCommitSpeechBubbleRetarget={onCommitSpeechBubbleRetarget}
+          onCommitSpeechBubbleMove={onCommitSpeechBubbleMove}
+          onCommitSpeechBubbleWidth={onCommitSpeechBubbleWidth}
           onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
+          rowRetargetCandidates={rowRetargetCandidates}
+          onCommitSpeechBubbleText={onCommitSpeechBubbleText}
+          requestEditBubbleId={speechBubbleRequestEditId}
+          onRequestEditBubbleConsumed={onSpeechBubbleRequestEditConsumed}
+          onEditingBubbleIdChange={onSpeechBubbleEditingIdChange}
+          bubbleBorderWidth={bubbleBorderWidth}
+          hoveredBubbleIdRef={hoveredBubbleIdRef}
         />
         <TimelineBodyExplanationBalloons
           active={explanationActive}

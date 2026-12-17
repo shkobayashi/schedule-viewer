@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { bubbleAttachPointOnBox } from "./bubbleLayout";
 import {
   chartMilestoneBubbleLayoutEnvFromBand,
+  chartMilestoneDiamondRectInBand,
   layoutChartMilestoneBubblePaint,
   layoutVisibleChartMilestoneBubblePaints,
+  milestoneSpeechBubbleAddOffer,
 } from "./chartMilestoneBubbleLayout";
 import { layoutMilestoneBand } from "./milestones";
 import type { Milestone, SpeechBubble } from "./types";
@@ -60,7 +63,7 @@ function testEnv(scrollX: number, mstones: Milestone[] = milestones) {
         Date.UTC(2026, 3, 1)) /
         86_400_000,
     );
-    return day * 22;
+    return day * 22 - scrollX;
   };
   return chartMilestoneBubbleLayoutEnvFromBand({
     bandLayout: layout,
@@ -90,19 +93,35 @@ describe("chartMilestoneBubbleLayout", () => {
   });
 
   it("layoutChartMilestoneBubblePaint_scrollXShiftsAnchorWithDiamond", () => {
+    const env0 = testEnv(0);
     const a = layoutChartMilestoneBubblePaint({
       bubble: msBubble(),
-      env: testEnv(0),
+      env: env0,
       measuredHeight: 40,
     });
+    const env4 = testEnv(4);
     const b = layoutChartMilestoneBubblePaint({
       bubble: msBubble(),
-      env: testEnv(4),
+      env: env4,
       measuredHeight: 40,
     });
     expect(a).not.toBeNull();
     expect(b).not.toBeNull();
+    const diamond0 = chartMilestoneDiamondRectInBand(env0, MS_ID);
+    expect(diamond0).not.toBeNull();
+    const rightMid0 = bubbleAttachPointOnBox(
+      {
+        left: diamond0!.x,
+        top: diamond0!.y,
+        width: diamond0!.width,
+        height: diamond0!.height,
+      },
+      { side: "right", ratio: 0.5 },
+    );
+    expect(a!.anchorPoint.x).toBe(rightMid0.x);
+    expect(a!.anchorPoint.y).toBe(rightMid0.y);
     expect(b!.anchorPoint.x).toBe(a!.anchorPoint.x - 4);
+    expect(b!.anchorPoint.x).not.toBe(a!.anchorPoint.x - 8);
   });
 
   it("layoutChartMilestoneBubblePaint_returnsNullWhenMilestoneNotInBand", () => {
@@ -127,5 +146,30 @@ describe("chartMilestoneBubbleLayout", () => {
 
   it("layoutMilestoneBand_exportsCenterYForMilestone", () => {
     expect(bandLayout.centerYById.get(MS_ID)).toBe(13);
+  });
+
+  it("milestoneSpeechBubbleAddOffer_usesNearestDiamondMidpoint", () => {
+    const env = testEnv(0);
+    const diamond = chartMilestoneDiamondRectInBand(env, MS_ID);
+    expect(diamond).not.toBeNull();
+    const box = {
+      left: diamond!.x,
+      top: diamond!.y,
+      width: diamond!.width,
+      height: diamond!.height,
+    };
+    const rightMid = bubbleAttachPointOnBox(box, { side: "right", ratio: 0.5 });
+    const offer = milestoneSpeechBubbleAddOffer(env, MS_ID, rightMid);
+    expect(offer).not.toEqual(null);
+    expect(offer!.attach.side).toBe("right");
+    expect(offer!.attach.ratio).toBe(0.5);
+    expect(offer!.target).toEqual({ kind: "milestone", id: MS_ID });
+    expect(
+      milestoneSpeechBubbleAddOffer(
+        env,
+        "00000000-0000-4000-8000-000000009999",
+        { x: 0, y: 0 },
+      ),
+    ).toBeNull();
   });
 });

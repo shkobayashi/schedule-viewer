@@ -1,39 +1,41 @@
 import {
   bubbleAttachPointOnBox,
   bubbleRetargetCandidatesNearExpandedBubbles,
-  bubbleRetargetMidpointCandidatesOnBox,
   bubbleRetargetSnapRadius,
-  nearestRetargetCandidate,
-  type BubbleBoxRect,
-  type BubbleRetargetCandidate,
+  retargetPreviewLineAnchor,
+  resolveRetargetSnapHighlight,
   type SidebarBubblePaintLayout,
 } from "./bubbleLayout";
-import { bubbleRetargetWouldCycle } from "./bubbleGraph";
 import {
-  chartBarBodyRectForTask,
+  chartBarSnapAnchors,
   chartBarBubbleLayoutEnvFromTimeline,
-  chartBarSpeechBubbles,
   layoutVisibleChartBarBubblePaints,
+  chartBarSpeechBubbles,
   type ChartBarBubbleLayoutEnv,
 } from "./chartBarBubbleLayout";
 import {
   chartLinkBubbleLayoutEnvFromTimeline,
   chartLinkSpeechBubbles,
+  connectionSnapAnchors,
   layoutVisibleChartLinkBubblePaints,
+  predecessorSnapAnchors,
 } from "./chartLinkBubbleLayout";
 import {
+  chartMilestoneSnapAnchors,
   chartMilestoneBubbleLayoutEnvFromBand,
   chartMilestoneSpeechBubbles,
   layoutVisibleChartMilestoneBubblePaints,
-} from "./chartMilestoneBubbleLayout";
-import type { StickyDraw } from "./stickyRows";
-import type { TimelineLiveAnchor } from "./timelineLiveAnchors";
-import {
-  chartMilestoneDiamondRectInBand,
   type ChartMilestoneBubbleLayoutEnv,
 } from "./chartMilestoneBubbleLayout";
-import { connectionPairKey } from "./connections";
-import { pointOnPolylineAtRatio } from "./dependencies";
+import {
+  isBubbleSnapAnchorUncommittable,
+  nearestSnapAnchor,
+  snapAnchorDistance,
+  type BubbleSnapAnchor,
+} from "./bubbleSnapAnchor";
+import { rootChartSpeechBubbleTarget, speechBubblesById } from "./bubbleGraph";
+import type { StickyDraw } from "./stickyRows";
+import type { TimelineLiveAnchor } from "./timelineLiveAnchors";
 import type { TimelineLinkPolyline } from "./timelineLinkPolylines";
 import type { MilestoneBandLayout } from "./milestones";
 import type {
@@ -44,278 +46,186 @@ import type {
   VisibleRow,
 } from "./types";
 
+export type { BubbleSnapAnchor } from "./bubbleSnapAnchor";
+
 export const CHART_BUBBLE_RETARGET_HANDLE_SIZE_BASE = 10;
 export const CHART_BUBBLE_RETARGET_CANDIDATE_SIZE_BASE = 8;
 
-export const CHART_LINK_RETARGET_RATIOS: readonly number[] = [
-  0, 0.25, 0.5, 0.75, 1,
-];
-
-const CHART_LINK_RETARGET_SIDE: BubbleAttach["side"] = "right";
-
-export type ChartBarRetargetCandidate = {
-  kind: "bar";
-  taskId: ScheduleId;
-  side: BubbleAttach["side"];
-  x: number;
-  y: number;
-};
-
-export type ChartMilestoneRetargetCandidate = {
-  kind: "milestone";
-  milestoneId: ScheduleId;
-  side: BubbleAttach["side"];
-  x: number;
-  y: number;
-};
-
-export type ChartLinkRetargetCandidate = {
-  kind: "link";
-  linkKind: "predecessor" | "connection";
-  fromId: ScheduleId;
-  toId: ScheduleId;
-  side: BubbleAttach["side"];
-  ratio: number;
-  x: number;
-  y: number;
-};
-
-export type ChartBubbleRetargetCandidate =
-  | ChartBarRetargetCandidate
-  | ChartMilestoneRetargetCandidate
-  | ChartLinkRetargetCandidate
-  | Extract<BubbleRetargetCandidate, { kind: "bubble" }>;
-
-export function isChartSpeechBubbleTarget(
-  target: SpeechBubble["target"],
-): boolean {
-  return (
-    target.kind === "bar" ||
-    target.kind === "milestone" ||
-    target.kind === "predecessor" ||
-    target.kind === "connection" ||
-    target.kind === "bubble"
-  );
-}
-
-function barRectToViewportBox(
-  bar: { x: number; y: number; width: number; height: number },
-  scrollX: number,
-): BubbleBoxRect {
-  return {
-    left: bar.x - scrollX,
-    top: bar.y,
-    width: bar.width,
-    height: bar.height,
-  };
-}
-
-function diamondRectToViewportBox(
-  diamond: { x: number; y: number; width: number; height: number },
-  scrollX: number,
-): BubbleBoxRect {
-  return {
-    left: diamond.x - scrollX,
-    top: diamond.y,
-    width: diamond.width,
-    height: diamond.height,
-  };
-}
-
 export function chartBarRetargetCandidates(
   env: ChartBarBubbleLayoutEnv,
-): ChartBarRetargetCandidate[] {
-  const out: ChartBarRetargetCandidate[] = [];
-  for (const row of env.rows) {
-    if (row.type !== "task") continue;
-    const bar = chartBarBodyRectForTask(env, row.task.id);
-    if (bar == null) continue;
-    const left = bar.x - env.scrollX;
-    const right = left + bar.width;
-    if (right <= 0 || left >= env.viewportWidth) continue;
-    const box = barRectToViewportBox(bar, env.scrollX);
-    for (const mid of bubbleRetargetMidpointCandidatesOnBox(row.task.id, box)) {
-      if (!("bubbleId" in mid)) continue;
-      out.push({
-        kind: "bar",
-        taskId: row.task.id,
-        side: mid.side,
-        x: mid.x,
-        y: mid.y,
-      });
-    }
-  }
-  return out;
+): BubbleSnapAnchor[] {
+  return chartBarSnapAnchors(env);
 }
 
 export function chartMilestoneRetargetCandidates(
   env: ChartMilestoneBubbleLayoutEnv,
   milestoneIds: readonly ScheduleId[],
-): ChartMilestoneRetargetCandidate[] {
-  const out: ChartMilestoneRetargetCandidate[] = [];
-  for (const milestoneId of milestoneIds) {
-    const diamond = chartMilestoneDiamondRectInBand(env, milestoneId);
-    if (diamond == null) continue;
-    const left = diamond.x - env.scrollX;
-    const right = left + diamond.width;
-    if (right <= 0 || left >= env.viewportWidth) continue;
-    const box = diamondRectToViewportBox(diamond, env.scrollX);
-    for (const mid of bubbleRetargetMidpointCandidatesOnBox(milestoneId, box)) {
-      if (!("bubbleId" in mid)) continue;
-      out.push({
-        kind: "milestone",
-        milestoneId,
-        side: mid.side,
-        x: mid.x,
-        y: mid.y,
-      });
-    }
-  }
-  return out;
+): BubbleSnapAnchor[] {
+  return chartMilestoneSnapAnchors(env, milestoneIds);
 }
 
 export function chartLinkRetargetCandidates(
   linkPolylines: readonly TimelineLinkPolyline[],
   scrollX: number,
   viewportWidth: number,
-): ChartLinkRetargetCandidate[] {
-  const out: ChartLinkRetargetCandidate[] = [];
+): BubbleSnapAnchor[] {
+  const out: BubbleSnapAnchor[] = [];
   for (const link of linkPolylines) {
-    if (link.broken) continue;
-    const linkCandidates: ChartLinkRetargetCandidate[] = [];
-    let anyVisible = false;
-    for (const ratio of CHART_LINK_RETARGET_RATIOS) {
-      const bodyPoint = pointOnPolylineAtRatio(link.points, ratio);
-      if (bodyPoint == null) continue;
-      const x = bodyPoint.x - scrollX;
-      if (x >= 0 && x <= viewportWidth) anyVisible = true;
-      linkCandidates.push({
-        kind: "link",
-        linkKind: link.kind ?? "predecessor",
-        fromId: link.fromId,
-        toId: link.toId,
-        side: CHART_LINK_RETARGET_SIDE,
-        ratio,
-        x,
-        y: bodyPoint.y,
-      });
-    }
-    if (anyVisible) out.push(...linkCandidates);
+    out.push(
+      ...predecessorSnapAnchors(link, scrollX, viewportWidth),
+      ...connectionSnapAnchors(link, scrollX, viewportWidth),
+    );
   }
   return out;
 }
 
-function chartCandidateDistance(
+/** ドラッグ中プレビュー線の吸着（確定可否とは別に、半径内の候補中心へ寄せる）。 */
+export function chartRetargetPreviewAnchor(
   pointer: { x: number; y: number },
-  candidate: ChartBubbleRetargetCandidate,
-): number {
-  return Math.hypot(pointer.x - candidate.x, pointer.y - candidate.y);
+  staticCandidates: readonly BubbleSnapAnchor[],
+  bubbleNear: readonly BubbleSnapAnchor[],
+  rowCandidates: readonly BubbleSnapAnchor[],
+  draggingBubble: SpeechBubble,
+  scale: number,
+  rowCandidateYOffset = 0,
+): { x: number; y: number } {
+  const radius = bubbleRetargetSnapRadius(scale);
+  let nearest: { x: number; y: number } | null = null;
+  let nearestDist = Infinity;
+  const tryPoint = (x: number, y: number) => {
+    const distance = Math.hypot(pointer.x - x, pointer.y - y);
+    if (distance > radius || distance >= nearestDist) return;
+    nearestDist = distance;
+    nearest = { x, y };
+  };
+  for (const candidate of rowCandidates) {
+    if (candidate.matches(draggingBubble)) continue;
+    tryPoint(candidate.x, candidate.y + rowCandidateYOffset);
+  }
+  for (const candidate of staticCandidates) {
+    tryPoint(candidate.x, candidate.y);
+  }
+  for (const candidate of bubbleNear) {
+    tryPoint(candidate.x, candidate.y);
+  }
+  return retargetPreviewLineAnchor(pointer, nearest);
 }
 
-function isSameChartTargetCommit(
-  bubble: SpeechBubble,
-  candidate: ChartBubbleRetargetCandidate,
-): boolean {
-  if (candidate.kind === "bar") {
-    return (
-      bubble.target.kind === "bar" &&
-      bubble.target.id === candidate.taskId &&
-      bubble.attach.side === candidate.side &&
-      bubble.attach.ratio === 0.5
-    );
-  }
-  if (candidate.kind === "milestone") {
-    return (
-      bubble.target.kind === "milestone" &&
-      bubble.target.id === candidate.milestoneId &&
-      bubble.attach.side === candidate.side &&
-      bubble.attach.ratio === 0.5
-    );
-  }
-  if (candidate.kind === "link") {
-    if (candidate.linkKind === "predecessor") {
-      return (
-        bubble.target.kind === "predecessor" &&
-        bubble.target.id === candidate.toId &&
-        bubble.target.peer === candidate.fromId &&
-        bubble.attach.ratio === candidate.ratio
-      );
-    }
-    const key = connectionPairKey(candidate.fromId, candidate.toId);
-    if (bubble.target.kind !== "connection") return false;
-    return (
-      connectionPairKey(bubble.target.id, bubble.target.peer) === key &&
-      bubble.attach.ratio === candidate.ratio
-    );
-  }
-  if (candidate.kind === "bubble") {
-    return (
-      bubble.target.kind === "bubble" &&
-      bubble.target.id === candidate.bubbleId &&
-      bubble.attach.side === candidate.side &&
-      bubble.attach.ratio === 0.5
-    );
-  }
-  return false;
-}
-
-/** 静的候補と展開吹き出し近傍からスナップ先を決める。自分自身・循環の吹き出しは確定しない。 */
 export function resolveChartRetargetSnapHighlight(
   pointer: { x: number; y: number },
-  staticCandidates: readonly ChartBubbleRetargetCandidate[],
-  bubbleNear: readonly BubbleRetargetCandidate[],
+  staticCandidates: readonly BubbleSnapAnchor[],
+  bubbleNear: readonly BubbleSnapAnchor[],
+  rowCandidates: readonly BubbleSnapAnchor[],
   draggingBubble: SpeechBubble,
   bubbles: readonly SpeechBubble[],
   scale: number,
-): ChartBubbleRetargetCandidate | null {
-  const validStatic = staticCandidates.filter((candidate) => {
-    if (isSameChartTargetCommit(draggingBubble, candidate)) return false;
-    if (candidate.kind !== "bubble") return true;
-    if (candidate.bubbleId === draggingBubble.id) return false;
-    return !bubbleRetargetWouldCycle(
-      bubbles,
-      draggingBubble.id,
-      candidate.bubbleId,
-    );
+  rowCandidateYOffset = 0,
+): BubbleSnapAnchor | null {
+  const radius = bubbleRetargetSnapRadius(scale);
+  const validStatic = staticCandidates.filter((anchor) => {
+    if (anchor.matches(draggingBubble)) return false;
+    return !isBubbleSnapAnchorUncommittable(anchor, draggingBubble, bubbles);
   });
-  const validBubbleSnaps = bubbleNear.filter((candidate) => {
-    if (!("bubbleId" in candidate)) return true;
-    if (candidate.bubbleId === draggingBubble.id) return false;
-    return !bubbleRetargetWouldCycle(
-      bubbles,
-      draggingBubble.id,
-      candidate.bubbleId,
-    );
-  });
-  const nearestBubble = nearestRetargetCandidate(
+  const validRows = rowCandidates.filter(
+    (anchor) => !anchor.matches(draggingBubble),
+  );
+  const validBubbles = bubbleNear.filter(
+    (anchor) =>
+      !isBubbleSnapAnchorUncommittable(anchor, draggingBubble, bubbles),
+  );
+  let best: BubbleSnapAnchor | null = null;
+  let bestDist = Infinity;
+  const consider = (
+    anchor: BubbleSnapAnchor,
+    yOffset: number,
+  ) => {
+    const distance = snapAnchorDistance(pointer, anchor, yOffset);
+    if (distance > radius) return;
+    if (distance < bestDist) {
+      best = anchor;
+      bestDist = distance;
+    }
+  };
+  for (const anchor of validBubbles) consider(anchor, 0);
+  for (const anchor of validRows) consider(anchor, rowCandidateYOffset);
+  for (const anchor of validStatic) consider(anchor, 0);
+  return best;
+}
+
+export function sidebarChartBarRetargetSnapHighlight(
+  pointer: { x: number; y: number },
+  barCandidates: readonly BubbleSnapAnchor[],
+  draggingBubble: SpeechBubble,
+  _bubbles: readonly SpeechBubble[],
+  scale: number,
+): BubbleSnapAnchor | null {
+  const valid = barCandidates.filter((anchor) => !anchor.matches(draggingBubble));
+  return nearestSnapAnchor(pointer, valid, bubbleRetargetSnapRadius(scale));
+}
+
+export type SidebarRetargetSnapHighlight = BubbleSnapAnchor;
+
+export function resolveSidebarRetargetSnapHighlight(
+  pointer: { x: number; y: number },
+  rowCandidates: readonly BubbleSnapAnchor[],
+  bubbleNear: readonly BubbleSnapAnchor[],
+  barCandidates: readonly BubbleSnapAnchor[],
+  draggingBubble: SpeechBubble,
+  bubbles: readonly SpeechBubble[],
+  scale: number,
+): SidebarRetargetSnapHighlight | null {
+  const sidebarSnap = resolveRetargetSnapHighlight(
     pointer,
-    validBubbleSnaps,
+    rowCandidates,
+    bubbleNear,
+    draggingBubble.id,
+    bubbles,
     scale,
   );
-  let nearestStatic: ChartBubbleRetargetCandidate | null = null;
-  let nearestStaticDist = Infinity;
+  const barSnap = sidebarChartBarRetargetSnapHighlight(
+    pointer,
+    barCandidates,
+    draggingBubble,
+    bubbles,
+    scale,
+  );
+  if (sidebarSnap == null) return barSnap;
+  if (barSnap == null) return sidebarSnap;
+  const sidebarDist = snapAnchorDistance(pointer, sidebarSnap);
+  const barDist = snapAnchorDistance(pointer, barSnap);
+  return barDist < sidebarDist ? barSnap : sidebarSnap;
+}
+
+/** 左一覧の付け替えプレビュー吸着（行・吹き出しに加え、見えている棒の四辺中点）。 */
+export function sidebarRetargetPreviewAnchorWithBars(
+  pointer: { x: number; y: number },
+  rowCandidates: readonly BubbleSnapAnchor[],
+  bubbleNear: readonly BubbleSnapAnchor[],
+  barCandidates: readonly BubbleSnapAnchor[],
+  draggingBubble: SpeechBubble,
+  scale: number,
+): { x: number; y: number } {
   const radius = bubbleRetargetSnapRadius(scale);
-  for (const candidate of validStatic) {
-    const distance = chartCandidateDistance(pointer, candidate);
-    if (distance > radius) continue;
-    if (distance < nearestStaticDist) {
-      nearestStatic = candidate;
-      nearestStaticDist = distance;
-    }
+  let nearest: { x: number; y: number } | null = null;
+  let nearestDist = Infinity;
+  const tryPoint = (x: number, y: number) => {
+    const distance = Math.hypot(pointer.x - x, pointer.y - y);
+    if (distance > radius || distance >= nearestDist) return;
+    nearestDist = distance;
+    nearest = { x, y };
+  };
+  for (const candidate of rowCandidates) {
+    if (candidate.matches(draggingBubble)) continue;
+    tryPoint(candidate.x, candidate.y);
   }
-  const nearestBubbleCandidate =
-    nearestBubble != null && "bubbleId" in nearestBubble ? nearestBubble : null;
-  if (nearestBubbleCandidate != null && nearestStatic != null) {
-    const bubbleDist = Math.hypot(
-      pointer.x - nearestBubbleCandidate.x,
-      pointer.y - nearestBubbleCandidate.y,
-    );
-    return bubbleDist <= nearestStaticDist
-      ? nearestBubbleCandidate
-      : nearestStatic;
+  for (const candidate of bubbleNear) {
+    tryPoint(candidate.x, candidate.y);
   }
-  if (nearestBubbleCandidate != null) return nearestBubbleCandidate;
-  return nearestStatic;
+  for (const candidate of barCandidates) {
+    if (candidate.matches(draggingBubble)) continue;
+    tryPoint(candidate.x, candidate.y);
+  }
+  return retargetPreviewLineAnchor(pointer, nearest);
 }
 
 export function chartBubbleNearRetargetCandidates(
@@ -324,7 +234,7 @@ export function chartBubbleNearRetargetCandidates(
   collapsedBubbleIds: ReadonlySet<ScheduleId>,
   draggingBubbleId: ScheduleId,
   scale: number,
-): BubbleRetargetCandidate[] {
+): BubbleSnapAnchor[] {
   return bubbleRetargetCandidatesNearExpandedBubbles(
     pointer,
     paints,
@@ -335,66 +245,31 @@ export function chartBubbleNearRetargetCandidates(
 }
 
 export function chartRetargetCommitFromCandidate(
-  candidate: ChartBubbleRetargetCandidate,
-): { target: SpeechBubble["target"]; attach: BubbleAttach } | null {
-  if (candidate.kind === "bar") {
-    return {
-      target: { kind: "bar", id: candidate.taskId },
-      attach: { side: candidate.side, ratio: 0.5 },
-    };
-  }
-  if (candidate.kind === "milestone") {
-    return {
-      target: { kind: "milestone", id: candidate.milestoneId },
-      attach: { side: candidate.side, ratio: 0.5 },
-    };
-  }
-  if (candidate.kind === "link") {
-    if (candidate.linkKind === "predecessor") {
-      return {
-        target: {
-          kind: "predecessor",
-          id: candidate.toId,
-          peer: candidate.fromId,
-        },
-        attach: { side: candidate.side, ratio: candidate.ratio },
-      };
-    }
-    const id =
-      candidate.fromId < candidate.toId
-        ? candidate.fromId
-        : candidate.toId;
-    const peer =
-      candidate.fromId < candidate.toId
-        ? candidate.toId
-        : candidate.fromId;
-    return {
-      target: { kind: "connection", id, peer },
-      attach: { side: candidate.side, ratio: candidate.ratio },
-    };
-  }
-  if (candidate.kind === "bubble") {
-    return {
-      target: { kind: "bubble", id: candidate.bubbleId },
-      attach: { side: candidate.side, ratio: 0.5 },
-    };
-  }
-  return null;
+  anchor: BubbleSnapAnchor,
+): { target: SpeechBubble["target"]; attach: BubbleAttach } {
+  return { target: anchor.target, attach: anchor.attach };
 }
 
 export function chartRetargetAnchorPointForCandidate(
-  candidate: ChartBubbleRetargetCandidate,
+  anchor: BubbleSnapAnchor,
   paints: ReadonlyMap<ScheduleId, SidebarBubblePaintLayout>,
+  rowCandidateYOffset = 0,
+  freshRowAnchors?: readonly BubbleSnapAnchor[],
 ): { x: number; y: number } | null {
-  if (candidate.kind === "bubble") {
-    const layout = paints.get(candidate.bubbleId);
+  if (anchor.cycleBubbleId != null) {
+    const layout = paints.get(anchor.target.id);
     if (layout == null) return null;
-    return bubbleAttachPointOnBox(layout.box, {
-      side: candidate.side,
-      ratio: 0.5,
-    });
+    return bubbleAttachPointOnBox(layout.box, anchor.attach);
   }
-  return { x: candidate.x, y: candidate.y };
+  if (anchor.dataset["data-retarget-row-id"] != null) {
+    if (freshRowAnchors === undefined) {
+      return { x: anchor.x, y: anchor.y + rowCandidateYOffset };
+    }
+    const freshRow = freshRowAnchors.find((item) => item.key === anchor.key);
+    if (freshRow == null) return null;
+    return { x: freshRow.x, y: freshRow.y + rowCandidateYOffset };
+  }
+  return { x: anchor.x, y: anchor.y };
 }
 
 export function chartRetargetHandleStyle(
@@ -434,27 +309,25 @@ export function mergeChartBubblePaintMaps(
   return merged;
 }
 
-export function rootChartSpeechBubbleTarget(
-  bubble: SpeechBubble,
-  byId: ReadonlyMap<ScheduleId, SpeechBubble>,
-): SpeechBubble["target"] | null {
-  let current: SpeechBubble = bubble;
-  const visited = new Set<ScheduleId>();
-  while (current.target.kind === "bubble") {
-    if (visited.has(current.id)) return null;
-    visited.add(current.id);
-    const parent = byId.get(current.target.id);
-    if (parent == null) return null;
-    current = parent;
-  }
-  if (!isChartSpeechBubbleTarget(current.target)) return null;
-  return current.target;
+export function chartRowRetargetCandidatesForDraggingBubble(
+  draggingBubble: SpeechBubble,
+  bubbles: readonly SpeechBubble[],
+  candidates: readonly BubbleSnapAnchor[],
+): readonly BubbleSnapAnchor[] {
+  const root = rootChartSpeechBubbleTarget(
+    draggingBubble,
+    speechBubblesById(bubbles),
+  );
+  if (root == null) return [];
+  return candidates;
 }
+
+export { isChartSpeechBubbleTarget, rootChartSpeechBubbleTarget } from "./bubbleGraph";
 
 export type ChartBubbleRetargetContext = {
   allChartPaints: Map<ScheduleId, SidebarBubblePaintLayout>;
-  bodyStaticCandidates: ChartBubbleRetargetCandidate[];
-  bandStaticCandidates: ChartBubbleRetargetCandidate[];
+  bodyStaticCandidates: BubbleSnapAnchor[];
+  bandStaticCandidates: BubbleSnapAnchor[];
 };
 
 export function buildChartBubbleRetargetContext(input: {
@@ -544,15 +417,18 @@ export function buildChartBubbleRetargetContext(input: {
     msPaints,
   ]);
 
-  const bodyStaticCandidates: ChartBubbleRetargetCandidate[] = [
-    ...chartBarRetargetCandidates(barEnv),
-    ...chartLinkRetargetCandidates(
-      input.linkPolylines,
-      input.scrollX,
-      input.viewportWidth,
-    ),
+  const bodyStaticCandidates: BubbleSnapAnchor[] = [
+    ...chartBarSnapAnchors(barEnv),
+    ...input.linkPolylines.flatMap((link) => [
+      ...predecessorSnapAnchors(
+        link,
+        input.scrollX,
+        input.viewportWidth,
+      ),
+      ...connectionSnapAnchors(link, input.scrollX, input.viewportWidth),
+    ]),
   ];
-  const bandStaticCandidates = chartMilestoneRetargetCandidates(
+  const bandStaticCandidates = chartMilestoneSnapAnchors(
     msEnv,
     input.milestones.map((item) => item.id),
   );

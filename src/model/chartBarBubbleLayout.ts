@@ -9,14 +9,20 @@ import {
   stickyDrawForRowIndex,
   type SidebarBubblePaintLayout,
 } from "./bubbleLayout";
+import type { BubbleSnapAnchor, SpeechBubbleAddOffer } from "./bubbleSnapAnchor";
 import type { StickyDraw } from "./stickyRows";
-import { speechBubblesById } from "./bubbleGraph";
+import { speechBubblesById, speechBubblesFollowingRoot } from "./bubbleGraph";
 import {
   buildTimelineTaskAnchors,
   type TimelineLiveAnchor,
 } from "./timelineLiveAnchors";
 import { taskBarRectInBody } from "./taskBarLayout";
 import { daysBetween } from "./dates";
+import { SPEECH_BUBBLE_DEFAULT_ATTACH } from "./bubbleAttach";
+import {
+  chartBubbleSpanVisibleInViewport,
+  chartBubbleViewportX,
+} from "./chartBubbleViewport";
 import type { BubbleAttach, ScheduleId, SpeechBubble, VisibleRow } from "./types";
 
 export type ChartBarBubbleLayoutEnv = {
@@ -31,6 +37,8 @@ export type ChartBarBubbleLayoutEnv = {
   stickyDraws: readonly StickyDraw[];
   scale: number;
   liveAnchors: ReadonlyMap<ScheduleId, TimelineLiveAnchor>;
+  /** `liveAnchors` の x/right がチャート表示座標（`dateToX` が scrollX を差し引いたあと）なら true。書き出しは false。 */
+  barXInViewportCoordinates: boolean;
   collapsedBubbleIds: ReadonlySet<ScheduleId>;
   bubblesHidden: boolean;
   measuredHeightFor: (bubble: SpeechBubble) => number;
@@ -40,10 +48,16 @@ export function bubbleAttachPointOnBarRect(
   bar: { x: number; y: number; width: number; height: number },
   attach: BubbleAttach,
   scrollX: number,
+  barXInViewportCoordinates: boolean,
 ): { x: number; y: number } {
   const [fracX, fracY] = bubbleAttachFraction(attach);
+  const space = barXInViewportCoordinates ? "viewport" : "content";
   return {
-    x: bar.x + fracX * bar.width - scrollX,
+    x: chartBubbleViewportX(
+      bar.x + fracX * bar.width,
+      scrollX,
+      space,
+    ),
     y: bar.y + fracY * bar.height,
   };
 }
@@ -86,10 +100,16 @@ function barVisibleInViewport(
   bar: { x: number; width: number },
   scrollX: number,
   viewportWidth: number,
+  barXInViewportCoordinates: boolean,
 ): boolean {
-  const left = bar.x;
-  const right = bar.x + bar.width;
-  return right > scrollX && left < scrollX + viewportWidth;
+  const space = barXInViewportCoordinates ? "viewport" : "content";
+  return chartBubbleSpanVisibleInViewport(
+    bar.x,
+    bar.x + bar.width,
+    viewportWidth,
+    scrollX,
+    space,
+  );
 }
 
 export function layoutChartBarBubblePaint(params: {
@@ -100,13 +120,21 @@ export function layoutChartBarBubblePaint(params: {
   const taskId = params.bubble.target.id;
   const bar = chartBarBodyRectForTask(params.env, taskId);
   if (bar == null) return null;
-  if (!barVisibleInViewport(bar, params.env.scrollX, params.env.viewportWidth)) {
+  if (
+    !barVisibleInViewport(
+      bar,
+      params.env.scrollX,
+      params.env.viewportWidth,
+      params.env.barXInViewportCoordinates,
+    )
+  ) {
     return null;
   }
   const anchorPoint = bubbleAttachPointOnBarRect(
     bar,
     params.bubble.attach,
     params.env.scrollX,
+    params.env.barXInViewportCoordinates,
   );
   const box = bubbleBoxInViewport({
     anchorPoint,
@@ -252,6 +280,7 @@ export function chartBarBubbleLayoutEnvForExport(input: {
     stickyDraws: [],
     scale: 1,
     liveAnchors,
+    barXInViewportCoordinates: false,
     collapsedBubbleIds: input.collapsedBubbleIds,
     bubblesHidden: input.bubblesHidden,
     measuredHeightFor: input.measuredHeightFor,
@@ -270,6 +299,7 @@ export function chartBarBubbleLayoutEnvFromTimeline(input: {
   stickyDraws: readonly StickyDraw[];
   scale: number;
   liveAnchors: ReadonlyMap<ScheduleId, TimelineLiveAnchor>;
+  barXInViewportCoordinates?: boolean;
   collapsedBubbleIds?: ReadonlySet<ScheduleId>;
   bubblesHidden?: boolean;
   measuredHeightFor?: (bubble: SpeechBubble) => number;
@@ -286,6 +316,7 @@ export function chartBarBubbleLayoutEnvFromTimeline(input: {
     stickyDraws: input.stickyDraws,
     scale: input.scale,
     liveAnchors: input.liveAnchors,
+    barXInViewportCoordinates: input.barXInViewportCoordinates ?? true,
     collapsedBubbleIds: input.collapsedBubbleIds ?? new Set(),
     bubblesHidden: input.bubblesHidden ?? false,
     measuredHeightFor:
@@ -295,23 +326,143 @@ export function chartBarBubbleLayoutEnvFromTimeline(input: {
   };
 }
 
+export function chartBarViewportRectForTask(
+  env: ChartBarBubbleLayoutEnv,
+  taskId: ScheduleId,
+): { left: number; top: number; width: number; height: number } | null {
+  const bar = chartBarBodyRectForTask(env, taskId);
+  if (bar == null) return null;
+  const space = env.barXInViewportCoordinates ? "viewport" : "content";
+  return {
+    left: chartBubbleViewportX(bar.x, env.scrollX, space),
+    top: bar.y,
+    width: bar.width,
+    height: bar.height,
+  };
+}
+
+export function bubbleAttachFromNearestBarMidpoint(
+  bar: { left: number; top: number; width: number; height: number },
+  pointer: { x: number; y: number },
+): BubbleAttach {
+  const box = {
+    left: bar.left,
+    top: bar.top,
+    width: bar.width,
+    height: bar.height,
+  };
+  const sides: readonly BubbleAttach["side"][] = [
+    "top",
+    "right",
+    "bottom",
+    "left",
+  ];
+  let bestSide: BubbleAttach["side"] = "right";
+  let bestDist = Infinity;
+  for (const side of sides) {
+    const point = bubbleAttachPointOnBox(box, { side, ratio: 0.5 });
+    const dist = Math.hypot(pointer.x - point.x, pointer.y - point.y);
+    if (dist < bestDist) {
+      bestDist = dist;
+      bestSide = side;
+    }
+  }
+  return { side: bestSide, ratio: 0.5 };
+}
+
+export function chartBarBubbleAttachForContextMenuClick(input: {
+  env: ChartBarBubbleLayoutEnv;
+  taskId: ScheduleId;
+  overlay: HTMLElement;
+  clientX: number;
+  clientY: number;
+}): BubbleAttach {
+  const bar = chartBarViewportRectForTask(input.env, input.taskId);
+  if (bar == null) return SPEECH_BUBBLE_DEFAULT_ATTACH;
+  const overlayRect = input.overlay.getBoundingClientRect();
+  const pointer = {
+    x: input.clientX - overlayRect.left,
+    y: input.clientY - overlayRect.top,
+  };
+  return bubbleAttachFromNearestBarMidpoint(bar, pointer);
+}
+
+export function barSpeechBubbleAddOffer(input: {
+  env: ChartBarBubbleLayoutEnv;
+  taskId: ScheduleId;
+  overlay: HTMLElement | null;
+  clientX: number;
+  clientY: number;
+}): SpeechBubbleAddOffer {
+  const attach =
+    input.overlay instanceof HTMLElement
+      ? chartBarBubbleAttachForContextMenuClick({
+          env: input.env,
+          taskId: input.taskId,
+          overlay: input.overlay,
+          clientX: input.clientX,
+          clientY: input.clientY,
+        })
+      : SPEECH_BUBBLE_DEFAULT_ATTACH;
+  return {
+    target: { kind: "bar", id: input.taskId },
+    attach,
+  };
+}
+
+const CHART_BAR_SNAP_SIDES: readonly BubbleAttach["side"][] = [
+  "top",
+  "right",
+  "bottom",
+  "left",
+];
+
+export function chartBarSnapAnchors(
+  env: ChartBarBubbleLayoutEnv,
+): BubbleSnapAnchor[] {
+  const out: BubbleSnapAnchor[] = [];
+  for (const row of env.rows) {
+    if (row.type !== "task") continue;
+    const taskId = row.task.id;
+    const bar = chartBarBodyRectForTask(env, taskId);
+    if (bar == null) continue;
+    const space = env.barXInViewportCoordinates ? "viewport" : "content";
+    const left = chartBubbleViewportX(bar.x, env.scrollX, space);
+    const right = left + bar.width;
+    if (right <= 0 || left >= env.viewportWidth) continue;
+    const box = {
+      left,
+      top: bar.y,
+      width: bar.width,
+      height: bar.height,
+    };
+    for (const side of CHART_BAR_SNAP_SIDES) {
+      const point = bubbleAttachPointOnBox(box, { side, ratio: 0.5 });
+      out.push({
+        key: `bar-${taskId}-${side}`,
+        x: point.x,
+        y: point.y,
+        target: { kind: "bar", id: taskId },
+        attach: { side, ratio: 0.5 },
+        dataset: {
+          "data-retarget-bar-id": taskId,
+          "data-retarget-side": side,
+        },
+        matches: (bubble) =>
+          bubble.target.kind === "bar" &&
+          bubble.target.id === taskId &&
+          bubble.attach.side === side &&
+          bubble.attach.ratio === 0.5,
+        cycleBubbleId: null,
+      });
+    }
+  }
+  return out;
+}
+
 /** チャート上の吹き出しだけ（`target.kind: bar` 根とその子）。 */
 export function chartBarSpeechBubbles(
   bubbles: readonly SpeechBubble[] | undefined,
 ): SpeechBubble[] {
-  if (bubbles == null || bubbles.length === 0) return [];
-  const byId = speechBubblesById(bubbles);
-  const isChartRoot = (bubble: SpeechBubble): boolean => {
-    let current: SpeechBubble = bubble;
-    const visited = new Set<ScheduleId>();
-    while (current.target.kind === "bubble") {
-      if (visited.has(current.id)) return false;
-      visited.add(current.id);
-      const parent = byId.get(current.target.id);
-      if (parent == null) return false;
-      current = parent;
-    }
-    return current.target.kind === "bar";
-  };
-  return bubbles.filter(isChartRoot);
+  return speechBubblesFollowingRoot(bubbles, (kind) => kind === "bar");
 }

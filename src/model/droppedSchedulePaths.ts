@@ -1,6 +1,7 @@
 export type DroppedPathClassification =
   | { kind: "singleJson"; path: string }
-  | { kind: "invalidSelection" };
+  | { kind: "invalidSelection" }
+  | { kind: "noFiles" };
 
 function isJsonExtension(path: string): boolean {
   const base = path.replace(/\\/g, "/").split("/").pop() ?? path;
@@ -13,6 +14,10 @@ function isJsonExtension(path: string): boolean {
 export function classifyDroppedSchedulePaths(
   paths: readonly string[],
 ): DroppedPathClassification {
+  const nonEmptyPaths = paths.filter((path) => path.length > 0);
+  if (nonEmptyPaths.length === 0) {
+    return { kind: "noFiles" };
+  }
   const jsonFiles = paths.filter((path) => path.length > 0 && isJsonExtension(path));
   if (jsonFiles.length === 1 && paths.length === 1) {
     return { kind: "singleJson", path: jsonFiles[0] };
