@@ -1625,6 +1625,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartPredecessorRetarget_dropOnRowEastMidpointCommitsRow` | EDIT-24 |
 | 同上 | `chartConnectionRetarget_dropOnRowEastMidpointCommitsRow` | EDIT-24 |
 | 同上 | `chartPredecessorChrome_editPlanClearPredecessorsRemovesBubbleUndoRestores` | EDIT-24, EDIT-10, MCP-01 |
+| `AddSpeechBubbleTargets.dom.test.tsx` | `addSpeechBubble_sidebarRow_setsTargetAndOneUndo`、`addSpeechBubble_chartBar_setsTargetAndOneUndo`、`addSpeechBubble_milestone_setsTargetAndOneUndo`、`addSpeechBubble_predecessor_setsTargetAndOneUndo`、`addSpeechBubble_brokenPredecessor_setsTargetAndOneUndo`、`addSpeechBubble_connection_setsTargetAndOneUndo`、`addSpeechBubble_expandedBubble_setsTargetAndOneUndo`、`addSpeechBubble_collapsedBubble_setsTargetAndOneUndo`、`brokenPredecessorRetarget_showsSnapCandidatesAtLiteralPixels` | EDIT-24 |
 | `chartBubbleRetarget.test.ts` | `chartConnectionChrome_retargetDrag_showsTwentyTwoCandidatesAtLiteralPixels`（候補22件。棒12・線10） | EDIT-24 |
 | 同上 | `chartRetargetCommit_movedBubbleBox_usesNewBoxForDxDy` | EDIT-24 |
 | 同上 | `chartRetargetCommit_missingBubbleBox_returnsNull` | EDIT-24 |

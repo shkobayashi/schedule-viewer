@@ -687,7 +687,7 @@ async function mountFresh(path: string, contents: string) {
 }
 
 async function prepareChartView() {
-  fireEvent.click(screen.getByRole("button", { name: "今日" }));
+  realPrimaryClick(screen.getByRole("button", { name: "今日" }));
   await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, { scrollX: 0, scrollY: 0 });
   await flushMicrotasks(40);
 }
@@ -935,7 +935,7 @@ function clientPointOnLinkAwayFromBars(
 function openFilterPanel() {
   const button = screen.getByRole("button", { name: /^絞り込み/ });
   if (button.getAttribute("aria-expanded") !== "true") {
-    fireEvent.click(button);
+    realPrimaryClick(button);
   }
 }
 
