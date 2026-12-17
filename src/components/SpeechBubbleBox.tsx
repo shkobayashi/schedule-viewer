@@ -56,7 +56,6 @@ type SpeechBubbleBoxProps = {
   commandKey?: boolean;
   editingBubbleId?: string | null;
   shellTypography?: CSSProperties;
-  hasCustomFill: boolean;
   shellColor?: string;
   onToggleCollapsed: (bubbleId: ScheduleId) => void;
   onSelect?: (bubbleId: ScheduleId) => void;
@@ -95,6 +94,15 @@ function markerDataset(
 ): Record<string, string> | undefined {
   if (marker == null) return undefined;
   return { [marker]: "" };
+}
+
+function speechBubbleShellFillStyle(
+  chromeStyle: CSSProperties,
+): CSSProperties {
+  if (chromeStyle.backgroundColor != null) {
+    return { backgroundColor: chromeStyle.backgroundColor };
+  }
+  return {};
 }
 
 function applySpeechBubbleCollapseToggle(
@@ -159,7 +167,6 @@ export function SpeechBubbleBox(props: SpeechBubbleBoxProps) {
     commandKey = false,
     editingBubbleId = null,
     shellTypography,
-    hasCustomFill,
     shellColor,
     onToggleCollapsed,
     onSelect,
@@ -487,9 +494,7 @@ export function SpeechBubbleBox(props: SpeechBubbleBoxProps) {
       data-bubble-id={bubbleId}
       {...markerAttrs}
       {...attachAttrs}
-      className={`sidebar-bubble${selected ? " selected" : ""}${
-        hasCustomFill ? " sidebar-bubble--custom-fill" : ""
-      }`}
+      className={`sidebar-bubble${selected ? " selected" : ""}`}
       style={{
         left: positionLeft,
         top: positionTop,
@@ -499,6 +504,7 @@ export function SpeechBubbleBox(props: SpeechBubbleBoxProps) {
           : {}),
         ...shellTypography,
         ...(shellColor != null ? { color: shellColor } : {}),
+        ...speechBubbleShellFillStyle(chromeStyle),
       }}
       onPointerDown={(event) => {
         if (expandedShellProps?.onPointerDown != null) {
@@ -623,7 +629,6 @@ export type SpeechBubbleTextProps = {
   editing: boolean;
   draftText: string;
   shellStyle: CSSProperties;
-  bodyFillStyle?: CSSProperties;
   textTypography: CSSProperties;
   uiScale: number;
   layoutWidth: number;
@@ -646,7 +651,6 @@ export function SpeechBubbleText(props: SpeechBubbleTextProps) {
     editing,
     draftText,
     shellStyle,
-    bodyFillStyle,
     textTypography,
     uiScale,
     layoutWidth,
@@ -675,7 +679,7 @@ export function SpeechBubbleText(props: SpeechBubbleTextProps) {
         value={draftText}
         autoFocus
         rows={1}
-        style={{ ...shellStyle, ...bodyFillStyle, userSelect: "text" }}
+        style={{ ...shellStyle, userSelect: "text" }}
         onChange={(event) => onDraftTextChange(event.target.value)}
         onBlur={() => onCommitEdit(bubbleId)}
         onKeyDown={(event) => onEditKeyDown(bubbleId, event)}
@@ -692,7 +696,7 @@ export function SpeechBubbleText(props: SpeechBubbleTextProps) {
     <div
       ref={bodyRef}
       className="sidebar-bubble-body"
-      style={{ ...textTypography, ...bodyFillStyle, userSelect: "none" }}
+      style={{ ...textTypography, userSelect: "none" }}
       aria-hidden
       onPointerDown={onBodyPointerDown}
     >

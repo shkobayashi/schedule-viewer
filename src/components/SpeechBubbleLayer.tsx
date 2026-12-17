@@ -792,10 +792,6 @@ export function SpeechBubbleLayer({
           ...(chrome.color != null ? { color: chrome.color } : {}),
           ...shellTypography,
         };
-        const bodyFillStyle =
-          chrome.backgroundColor != null
-            ? { backgroundColor: chrome.backgroundColor }
-            : undefined;
         return (
           <SpeechBubbleBox
             key={bubble.id}
@@ -819,7 +815,6 @@ export function SpeechBubbleLayer({
             linkMode={linkMode}
             editingBubbleId={effectiveEditingId}
             shellTypography={shellTypography}
-            hasCustomFill={chrome.backgroundColor != null}
             shellColor={chrome.color ?? undefined}
             onToggleCollapsed={(id) => onToggleSpeechBubbleCollapsed?.(id)}
             onSelect={selectBubble}
@@ -900,7 +895,6 @@ export function SpeechBubbleLayer({
               editing={editing}
               draftText={textEdit.draftText}
               shellStyle={shellStyle}
-              bodyFillStyle={bodyFillStyle}
               textTypography={shellTypography}
               uiScale={uiScale}
               layoutWidth={layout.box.width}
