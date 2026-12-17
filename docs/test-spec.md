@@ -233,6 +233,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `pointer trace keeps the opening pointerdown press and drag-start across a long unselected drag` | — |
 | `src/model/speechBubblePointerTraceExport.test.ts` | `pointer trace save and clipboard send app version os platform and uiScale` | — |
 | `src/components/SpeechBubblePointerTraceSettings.test.tsx` | `pointer trace settings checkbox starts off` | — |
+| `src/components/SpeechBubblePointerTracePlaces.dom.test.tsx` | `pointer trace records press then drag-start for every bubble place` | — |
 
 ### node:test
 

@@ -694,14 +694,12 @@ export function ChartBubbleRetargetChrome({
       !collapsedBubbleIds.has(bubbleId) &&
       singleBubbleActionAllowed(selectedBubbleIds, selectedTaskIds)
     ) {
-      if (onRetargetPointerDown == null) {
-        noteSpeechBubblePointerGesture(
-          "press",
-          event,
-          layout.bubble.id,
-          "tail",
-        );
-      }
+      noteSpeechBubblePointerGesture(
+        "press",
+        event,
+        layout.bubble.id,
+        "tail",
+      );
       beginRetargetFromPointer(event);
       return;
     }
