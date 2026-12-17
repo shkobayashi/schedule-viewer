@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { flushSync } from "react-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SPEECH_BUBBLE_DEFAULT_DX } from "../model/bubbles";
 import {
@@ -21,11 +22,13 @@ import {
   type McpScreenBridgeHarness,
 } from "../test/chartBarBubblesAppHarness";
 import {
+  CHART_LINK_CHILD,
   CHART_LINK_CONN_BUBBLE,
   CHART_LINK_PRED_BUBBLE,
   CHART_LINK_TASK_A,
   scheduleJsonFilteredConnectionBubble,
   scheduleJsonFilteredPredecessorBubble,
+  scheduleJsonPredecessorBubbleChain,
 } from "../test/chartLinkBubblesAppHarness";
 import {
   CHART_MS_BUBBLE,
@@ -376,6 +379,308 @@ function bodyHost(bubble: HTMLElement): HTMLElement {
   return body;
 }
 
+function textHost(bubble: HTMLElement): HTMLElement {
+  const text = bubble.querySelector(".sidebar-bubble-text");
+  if (!(text instanceof HTMLElement)) throw new Error("sidebar-bubble-text missing");
+  return text;
+}
+
+// jsdom は pointerup 中に window.event を置かず離散更新を flush しないため、本番の WebKit と違い
+// pointerup が先に drag を消してしまう。このラッパで event を載せて flushSync し、選択確定が
+// finishBoxDrag の登録解除より先に走る WebKit 相当の順序を再現する。
+function installWebKitPointerUpCheckpoint(): () => void {
+  const origAdd = window.addEventListener.bind(window);
+  const origRemove = window.removeEventListener.bind(window);
+  const wrapped = new Map<EventListener, EventListener>();
+  let inCheckpoint = false;
+  window.addEventListener = ((
+    type: string,
+    listener: EventListenerOrEventListenerObject,
+    options?: boolean | AddEventListenerOptions,
+  ) => {
+    if (type !== "pointerup" || typeof listener !== "function") {
+      origAdd(type, listener, options);
+      return;
+    }
+    const wrap: EventListener = (event) => {
+      const view = window as Window & { event?: Event };
+      const previous = view.event;
+      view.event = event;
+      try {
+        listener.call(window, event);
+        if (!inCheckpoint) {
+          inCheckpoint = true;
+          try {
+            flushSync(() => {});
+          } finally {
+            inCheckpoint = false;
+          }
+        }
+      } finally {
+        view.event = previous;
+      }
+    };
+    wrapped.set(listener, wrap);
+    origAdd(type, wrap, options);
+  }) as typeof window.addEventListener;
+  window.removeEventListener = ((
+    type: string,
+    listener: EventListenerOrEventListenerObject,
+    options?: boolean | EventListenerOptions,
+  ) => {
+    const wrap = typeof listener === "function" ? wrapped.get(listener) : undefined;
+    origRemove(type, wrap ?? listener, options);
+  }) as typeof window.removeEventListener;
+  return () => {
+    window.addEventListener = origAdd;
+    window.removeEventListener = origRemove;
+  };
+}
+
+type ClickThenButtons0MoveRow =
+  | "sidebar"
+  | "bar"
+  | "milestone"
+  | "predecessor"
+  | "connection"
+  | "bubble-attached";
+
+type DragGateRow =
+  | "sidebar-body"
+  | "bar-body"
+  | "milestone-body"
+  | "predecessor-body"
+  | "connection-body"
+  | "bubble-attached-body"
+  | "sidebar-tail"
+  | "bar-tail"
+  | "milestone-tail"
+  | "predecessor-tail"
+  | "connection-tail"
+  | "sidebar-edge-left"
+  | "sidebar-edge-right"
+  | "bar-edge-left"
+  | "bar-edge-right";
+
+function bubbleIdForClickThenMoveRow(row: ClickThenButtons0MoveRow): string {
+  switch (row) {
+    case "sidebar":
+      return PRELOADED_BUBBLE_ID;
+    case "bar":
+      return CHART_BAR_BUBBLE;
+    case "milestone":
+      return CHART_MS_BUBBLE;
+    case "predecessor":
+      return CHART_LINK_PRED_BUBBLE;
+    case "connection":
+      return CHART_LINK_CONN_BUBBLE;
+    case "bubble-attached":
+      return CHART_LINK_CHILD;
+    default:
+      throw new Error(`unknown row: ${row satisfies never}`);
+  }
+}
+
+async function mountForClickThenButtons0MoveRow(row: ClickThenButtons0MoveRow, jsonPath: string) {
+  if (row === "bubble-attached") {
+    await mountApp({ path: jsonPath, contents: scheduleJsonPredecessorBubbleChain() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await expandSidebarUntilTask("実装");
+    await ensureChartLinkVisible();
+    return;
+  }
+  await mountForSpeechBubblePlace(row, jsonPath);
+}
+
+async function bubbleHostForClickThenMoveRow(
+  row: ClickThenButtons0MoveRow,
+  bubbleId: string,
+): Promise<HTMLElement> {
+  if (row === "sidebar") {
+    return waitFor(() => bubbleByText("既存の吹き出し"));
+  }
+  return waitFor(() => {
+    const host = document.querySelector(`[data-bubble-id="${bubbleId}"]`) as HTMLElement | null;
+    if (host == null) {
+      throw new Error(`bubble host missing: ${bubbleId}`);
+    }
+    return host;
+  });
+}
+
+function mountKeyForDragGateRow(row: DragGateRow): ClickThenButtons0MoveRow {
+  if (row.startsWith("bubble-attached")) return "bubble-attached";
+  if (row.startsWith("sidebar")) return "sidebar";
+  if (row.startsWith("bar")) return "bar";
+  if (row.startsWith("milestone")) return "milestone";
+  if (row.startsWith("predecessor")) return "predecessor";
+  if (row.startsWith("connection")) return "connection";
+  throw new Error(`unknown drag gate row: ${row}`);
+}
+
+function tailOverlaySelectorForMountKey(mountKey: ClickThenButtons0MoveRow): string {
+  switch (mountKey) {
+    case "sidebar":
+      return ".sidebar-bubbles-overlay";
+    case "bar":
+      return ".chart-bar-bubbles-overlay";
+    case "milestone":
+      return ".chart-milestone-bubbles-overlay";
+    case "predecessor":
+    case "connection":
+    case "bubble-attached":
+      return ".chart-link-bubbles-overlay";
+    default:
+      throw new Error(`unknown mount key: ${mountKey satisfies never}`);
+  }
+}
+
+function isDragGateEdgeRow(row: DragGateRow): boolean {
+  return row.endsWith("-edge-left") || row.endsWith("-edge-right");
+}
+
+function isDragGateTailRow(row: DragGateRow): boolean {
+  return row.endsWith("-tail");
+}
+
+function gestureTargetForDragGateRow(
+  row: DragGateRow,
+  host: HTMLElement,
+  bubbleId: string,
+): Element {
+  if (row.endsWith("-body")) {
+    return textHost(host);
+  }
+  if (isDragGateTailRow(row)) {
+    const overlay = tailOverlaySelectorForMountKey(mountKeyForDragGateRow(row));
+    const tail = document.querySelector(
+      `${overlay} .sidebar-bubble-tail-hit[data-bubble-id="${bubbleId}"]`,
+    );
+    if (tail == null) {
+      throw new Error(`${row}: tail hit missing`);
+    }
+    return tail;
+  }
+  if (row.endsWith("-edge-left")) {
+    const edge = host.querySelector('.sidebar-bubble-edge-hit[data-bubble-edge="left"]');
+    if (!(edge instanceof HTMLElement)) {
+      throw new Error(`${row}: left edge missing`);
+    }
+    return edge;
+  }
+  if (row.endsWith("-edge-right")) {
+    const edge = host.querySelector('.sidebar-bubble-edge-hit[data-bubble-edge="right"]');
+    if (!(edge instanceof HTMLElement)) {
+      throw new Error(`${row}: right edge missing`);
+    }
+    return edge;
+  }
+  throw new Error(`unknown drag gate row: ${row}`);
+}
+
+function realPrimaryClickClientForDragGateTailGesture(
+  row: DragGateRow,
+  target: Element,
+): { clientX: number; clientY: number } {
+  if (row === "predecessor-tail") {
+    const rect = target.getBoundingClientRect();
+    return {
+      clientX: rect.right - 3,
+      clientY: rect.top + rect.height / 2,
+    };
+  }
+  return { clientX: 80, clientY: 80 };
+}
+
+function retargetRowCandidateCenterForDragGateTailRow(row: DragGateRow): {
+  clientX: number;
+  clientY: number;
+} {
+  const overlaySelector = tailOverlaySelectorForMountKey(mountKeyForDragGateRow(row));
+  const overlay = document.querySelector(overlaySelector);
+  if (!(overlay instanceof HTMLElement)) {
+    throw new Error(`${row}: tail overlay missing: ${overlaySelector}`);
+  }
+  const candidate = overlay.querySelector("[data-retarget-row-id]");
+  if (!(candidate instanceof HTMLElement)) {
+    throw new Error(`${row}: retarget row candidate missing after pointerdown`);
+  }
+  const left = Number.parseFloat(candidate.style.left);
+  const top = Number.parseFloat(candidate.style.top);
+  const width = Number.parseFloat(candidate.style.width);
+  const height = Number.parseFloat(candidate.style.height);
+  if (![left, top, width, height].every((n) => Number.isFinite(n))) {
+    throw new Error(
+      `${row}: retarget row candidate style not numeric: left=${candidate.style.left} top=${candidate.style.top} width=${candidate.style.width} height=${candidate.style.height}`,
+    );
+  }
+  const overlayRect = overlay.getBoundingClientRect();
+  return {
+    clientX: overlayRect.left + left + width / 2,
+    clientY: overlayRect.top + top + height / 2,
+  };
+}
+
+type DragGateSnapshot = {
+  left: string;
+  top: string;
+  width: string;
+  dx: number;
+  dy: number;
+  docWidth: number;
+  undoDisabled: boolean;
+  targetJson?: string;
+};
+
+async function recordDragGateSnapshot(
+  host: HTMLElement,
+  bubbleId: string,
+  row: DragGateRow,
+): Promise<DragGateSnapshot> {
+  const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+  const bubble = doc.bubbles?.find((item) => item.id === bubbleId);
+  if (bubble?.dx == null || bubble.dy == null || bubble.width == null) {
+    throw new Error(`${row}: bubble dx/dy/width missing`);
+  }
+  const snapshot: DragGateSnapshot = {
+    left: host.style.left,
+    top: host.style.top,
+    width: host.style.width,
+    dx: bubble.dx,
+    dy: bubble.dy,
+    docWidth: bubble.width,
+    undoDisabled: screen.getByRole("button", { name: "取り消し" }).hasAttribute("disabled"),
+  };
+  if (isDragGateTailRow(row)) {
+    snapshot.targetJson = JSON.stringify(bubble.target);
+  }
+  return snapshot;
+}
+
+function expectDragGateUnchanged(
+  row: DragGateRow,
+  hostAfter: HTMLElement,
+  bubbleAfter: { dx?: number; dy?: number; width?: number; target?: unknown } | undefined,
+  snapshot: DragGateSnapshot,
+) {
+  expect(hostAfter.style.left, `${row}: left`).toBe(snapshot.left);
+  expect(hostAfter.style.top, `${row}: top`).toBe(snapshot.top);
+  expect(hostAfter.style.width, `${row}: width`).toBe(snapshot.width);
+  expect(bubbleAfter?.dx, `${row}: dx`).toBe(snapshot.dx);
+  expect(bubbleAfter?.dy, `${row}: dy`).toBe(snapshot.dy);
+  expect(bubbleAfter?.width, `${row}: doc width`).toBe(snapshot.docWidth);
+  expect(
+    screen.getByRole("button", { name: "取り消し" }).hasAttribute("disabled"),
+    `${row}: undo`,
+  ).toBe(snapshot.undoDisabled);
+  if (isDragGateTailRow(row)) {
+    expect(JSON.stringify(bubbleAfter?.target), `${row}: target`).toBe(snapshot.targetJson);
+    expect(document.querySelectorAll(".sidebar-bubble-tail-preview"), `${row}: tail preview`).toHaveLength(0);
+  }
+}
+
 function leftEdgeHost(bubble: HTMLElement): HTMLElement {
   const edge = bubble.querySelector('[data-bubble-edge="left"]');
   if (!(edge instanceof HTMLElement)) throw new Error("left edge missing");
@@ -419,12 +724,15 @@ describe("SpeechBubbleInteraction", () => {
     const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
-    fireEvent.pointerDown(body, { clientX: 80, clientY: 80, button: 0, pointerId: 1, bubbles: true });
+    fireEvent.pointerDown(body, {
+      buttons: 1, clientX: 80, clientY: 80, button: 0, pointerId: 1, bubbles: true });
     fireEvent.pointerUp(body, { clientX: 80, clientY: 80, button: 0, pointerId: 1, bubbles: true });
     await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
     const edge = rightEdgeHost(bubble);
-    fireEvent.pointerDown(edge, { clientX: 100, clientY: 80, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerMove(edge, { clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerDown(edge, {
+      buttons: 1, clientX: 100, clientY: 80, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerMove(edge, {
+      buttons: 1, clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     fireEvent.pointerUp(edge, { clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     expect(bubble.style.left).toBe("12px");
     expect(bubble.style.width).toBe("170px");
@@ -441,8 +749,10 @@ describe("SpeechBubbleInteraction", () => {
     await expandSidebarUntilTask("設計");
     const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
     const body = bodyHost(bubble);
-    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerMove(body, { clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerDown(body, {
+      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerMove(body, {
+      buttons: 1, clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     fireEvent.pointerUp(body, { clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
     expect(bubble.style.left).toBe("15px");
@@ -459,7 +769,8 @@ describe("SpeechBubbleInteraction", () => {
     await dismissFirstRunIfPresent();
     await expandSidebarUntilTask("設計");
     const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
-    fireEvent.pointerDown(bubble, { clientX: 20, clientY: 80, button: 0, pointerId: 1, bubbles: true });
+    fireEvent.pointerDown(bubble, {
+      buttons: 1, clientX: 20, clientY: 80, button: 0, pointerId: 1, bubbles: true });
     await expectSelectedBubbleIds([]);
     expect(bubble.style.left).toBe("12px");
     expect(bubble.style.width).toBe("160px");
@@ -478,8 +789,10 @@ describe("SpeechBubbleInteraction", () => {
     const bubble = document.querySelector(`[data-bubble-id="${CHART_BAR_BUBBLE}"]`) as HTMLElement;
     await selectBody(bubble, CHART_BAR_BUBBLE);
     const edge = rightEdgeHost(bubble);
-    fireEvent.pointerDown(edge, { clientX: 100, clientY: 80, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerMove(edge, { clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerDown(edge, {
+      buttons: 1, clientX: 100, clientY: 80, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerMove(edge, {
+      buttons: 1, clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     fireEvent.pointerUp(edge, { clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     expect(bubble.style.left).toBe("364px");
     expect(bubble.style.width).toBe("150px");
@@ -498,8 +811,10 @@ describe("SpeechBubbleInteraction", () => {
     await ensureChartBarVisible();
     const bubble = document.querySelector(`[data-bubble-id="${CHART_BAR_BUBBLE}"]`) as HTMLElement;
     const body = bodyHost(bubble);
-    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerMove(body, { clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerDown(body, {
+      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerMove(body, {
+      buttons: 1, clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     fireEvent.pointerUp(body, { clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     await expectSelectedBubbleIds([CHART_BAR_BUBBLE]);
     expect(bubble.style.left).toBe("367px");
@@ -518,7 +833,8 @@ describe("SpeechBubbleInteraction", () => {
     await expandSidebarUntilTask("設計");
     await ensureChartBarVisible();
     const bubble = document.querySelector(`[data-bubble-id="${CHART_BAR_BUBBLE}"]`) as HTMLElement;
-    fireEvent.pointerDown(bubble, { clientX: 20, clientY: 80, button: 0, pointerId: 1, bubbles: true });
+    fireEvent.pointerDown(bubble, {
+      buttons: 1, clientX: 20, clientY: 80, button: 0, pointerId: 1, bubbles: true });
     await expectSelectedBubbleIds([]);
     expect(bubble.style.left).toBe("364px");
     expect(bubble.style.width).toBe("140px");
@@ -537,8 +853,10 @@ describe("SpeechBubbleInteraction", () => {
     const bubble = document.querySelector(`[data-bubble-id="${CHART_MS_BUBBLE}"]`) as HTMLElement;
     await selectBody(bubble, CHART_MS_BUBBLE);
     const edge = rightEdgeHost(bubble);
-    fireEvent.pointerDown(edge, { clientX: 100, clientY: 80, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerMove(edge, { clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerDown(edge, {
+      buttons: 1, clientX: 100, clientY: 80, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerMove(edge, {
+      buttons: 1, clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     fireEvent.pointerUp(edge, { clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     expect(bubble.style.left).toBe("149.5px");
     expect(bubble.style.width).toBe("150px");
@@ -557,8 +875,10 @@ describe("SpeechBubbleInteraction", () => {
     await ensureChartMilestoneVisible();
     const bubble = document.querySelector(`[data-bubble-id="${CHART_MS_BUBBLE}"]`) as HTMLElement;
     const body = bodyHost(bubble);
-    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerMove(body, { clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerDown(body, {
+      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerMove(body, {
+      buttons: 1, clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     fireEvent.pointerUp(body, { clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     await expectSelectedBubbleIds([CHART_MS_BUBBLE]);
     expect(bubble.style.left).toBe("152.5px");
@@ -577,7 +897,8 @@ describe("SpeechBubbleInteraction", () => {
     await expandSidebarUntilTask("設計");
     await ensureChartMilestoneVisible();
     const bubble = document.querySelector(`[data-bubble-id="${CHART_MS_BUBBLE}"]`) as HTMLElement;
-    fireEvent.pointerDown(bubble, { clientX: 20, clientY: 80, button: 0, pointerId: 1, bubbles: true });
+    fireEvent.pointerDown(bubble, {
+      buttons: 1, clientX: 20, clientY: 80, button: 0, pointerId: 1, bubbles: true });
     await expectSelectedBubbleIds([]);
     expect(bubble.style.left).toBe("149.5px");
     expect(bubble.style.width).toBe("140px");
@@ -597,8 +918,10 @@ describe("SpeechBubbleInteraction", () => {
     const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_PRED_BUBBLE}"]`) as HTMLElement;
     await selectBody(bubble, CHART_LINK_PRED_BUBBLE);
     const edge = rightEdgeHost(bubble);
-    fireEvent.pointerDown(edge, { clientX: 100, clientY: 80, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerMove(edge, { clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerDown(edge, {
+      buttons: 1, clientX: 100, clientY: 80, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerMove(edge, {
+      buttons: 1, clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     fireEvent.pointerUp(edge, { clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     expect(bubble.style.left).toBe("202px");
     expect(bubble.style.width).toBe("150px");
@@ -618,8 +941,10 @@ describe("SpeechBubbleInteraction", () => {
     await ensureChartLinkVisible();
     const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_PRED_BUBBLE}"]`) as HTMLElement;
     const body = bodyHost(bubble);
-    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerMove(body, { clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerDown(body, {
+      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerMove(body, {
+      buttons: 1, clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     fireEvent.pointerUp(body, { clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     await expectSelectedBubbleIds([CHART_LINK_PRED_BUBBLE]);
     expect(bubble.style.left).toBe("205px");
@@ -639,7 +964,8 @@ describe("SpeechBubbleInteraction", () => {
     await expandSidebarUntilTask("実装");
     await ensureChartLinkVisible();
     const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_PRED_BUBBLE}"]`) as HTMLElement;
-    fireEvent.pointerDown(bubble, { clientX: 20, clientY: 80, button: 0, pointerId: 1, bubbles: true });
+    fireEvent.pointerDown(bubble, {
+      buttons: 1, clientX: 20, clientY: 80, button: 0, pointerId: 1, bubbles: true });
     await expectSelectedBubbleIds([]);
     expect(bubble.style.left).toBe("202px");
     expect(bubble.style.width).toBe("140px");
@@ -659,8 +985,10 @@ describe("SpeechBubbleInteraction", () => {
     const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_CONN_BUBBLE}"]`) as HTMLElement;
     await selectBody(bubble, CHART_LINK_CONN_BUBBLE);
     const edge = rightEdgeHost(bubble);
-    fireEvent.pointerDown(edge, { clientX: 100, clientY: 80, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerMove(edge, { clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerDown(edge, {
+      buttons: 1, clientX: 100, clientY: 80, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerMove(edge, {
+      buttons: 1, clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     fireEvent.pointerUp(edge, { clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     expect(bubble.style.left).toBe("199px");
     expect(bubble.style.width).toBe("150px");
@@ -680,8 +1008,10 @@ describe("SpeechBubbleInteraction", () => {
     await ensureChartLinkVisible();
     const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_CONN_BUBBLE}"]`) as HTMLElement;
     const body = bodyHost(bubble);
-    fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerMove(body, { clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerDown(body, {
+      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 2, bubbles: true });
+    fireEvent.pointerMove(body, {
+      buttons: 1, clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     fireEvent.pointerUp(body, { clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     await expectSelectedBubbleIds([CHART_LINK_CONN_BUBBLE]);
     expect(bubble.style.left).toBe("202px");
@@ -701,7 +1031,8 @@ describe("SpeechBubbleInteraction", () => {
     await expandSidebarUntilTask("実装");
     await ensureChartLinkVisible();
     const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_CONN_BUBBLE}"]`) as HTMLElement;
-    fireEvent.pointerDown(bubble, { clientX: 20, clientY: 80, button: 0, pointerId: 1, bubbles: true });
+    fireEvent.pointerDown(bubble, {
+      buttons: 1, clientX: 20, clientY: 80, button: 0, pointerId: 1, bubbles: true });
     await expectSelectedBubbleIds([]);
     expect(bubble.style.left).toBe("199px");
     expect(bubble.style.width).toBe("140px");
@@ -1185,8 +1516,10 @@ describe("SpeechBubbleInteraction", () => {
     const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
     const toggle = within(bubble).getByRole("button", { name: "吹き出しを畳む" });
     const leftBefore = bubble.style.left;
-    fireEvent.pointerDown(toggle, { button: 0, pointerId: 1, bubbles: true, clientX: 40, clientY: 40 });
-    fireEvent.pointerMove(toggle, { button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
+    fireEvent.pointerDown(toggle, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 40, clientY: 40 });
+    fireEvent.pointerMove(toggle, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
     fireEvent.pointerUp(toggle, { button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
     fireEvent.click(toggle);
     expect(bubble.style.left).toBe(leftBefore);
@@ -1203,8 +1536,10 @@ describe("SpeechBubbleInteraction", () => {
     const bubble = document.querySelector(`[data-bubble-id="${CHART_BAR_BUBBLE}"]`) as HTMLElement;
     const toggle = within(bubble).getByRole("button", { name: "吹き出しを畳む" });
     const leftBefore = bubble.style.left;
-    fireEvent.pointerDown(toggle, { button: 0, pointerId: 1, bubbles: true, clientX: 40, clientY: 40 });
-    fireEvent.pointerMove(toggle, { button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
+    fireEvent.pointerDown(toggle, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 40, clientY: 40 });
+    fireEvent.pointerMove(toggle, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
     fireEvent.pointerUp(toggle, { button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
     fireEvent.click(toggle);
     expect(bubble.style.left).toBe(leftBefore);
@@ -1221,8 +1556,10 @@ describe("SpeechBubbleInteraction", () => {
     const bubble = document.querySelector(`[data-bubble-id="${CHART_MS_BUBBLE}"]`) as HTMLElement;
     const toggle = within(bubble).getByRole("button", { name: "吹き出しを畳む" });
     const leftBefore = bubble.style.left;
-    fireEvent.pointerDown(toggle, { button: 0, pointerId: 1, bubbles: true, clientX: 40, clientY: 40 });
-    fireEvent.pointerMove(toggle, { button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
+    fireEvent.pointerDown(toggle, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 40, clientY: 40 });
+    fireEvent.pointerMove(toggle, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
     fireEvent.pointerUp(toggle, { button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
     fireEvent.click(toggle);
     expect(bubble.style.left).toBe(leftBefore);
@@ -1240,8 +1577,10 @@ describe("SpeechBubbleInteraction", () => {
     const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_PRED_BUBBLE}"]`) as HTMLElement;
     const toggle = within(bubble).getByRole("button", { name: "吹き出しを畳む" });
     const leftBefore = bubble.style.left;
-    fireEvent.pointerDown(toggle, { button: 0, pointerId: 1, bubbles: true, clientX: 40, clientY: 40 });
-    fireEvent.pointerMove(toggle, { button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
+    fireEvent.pointerDown(toggle, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 40, clientY: 40 });
+    fireEvent.pointerMove(toggle, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
     fireEvent.pointerUp(toggle, { button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
     fireEvent.click(toggle);
     expect(bubble.style.left).toBe(leftBefore);
@@ -1259,8 +1598,10 @@ describe("SpeechBubbleInteraction", () => {
     const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_CONN_BUBBLE}"]`) as HTMLElement;
     const toggle = within(bubble).getByRole("button", { name: "吹き出しを畳む" });
     const leftBefore = bubble.style.left;
-    fireEvent.pointerDown(toggle, { button: 0, pointerId: 1, bubbles: true, clientX: 40, clientY: 40 });
-    fireEvent.pointerMove(toggle, { button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
+    fireEvent.pointerDown(toggle, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 40, clientY: 40 });
+    fireEvent.pointerMove(toggle, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
     fireEvent.pointerUp(toggle, { button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
     fireEvent.click(toggle);
     expect(bubble.style.left).toBe(leftBefore);
@@ -1286,8 +1627,10 @@ describe("SpeechBubbleInteraction", () => {
       `[data-bubble-id="${PRELOADED_BUBBLE_ID}"].sidebar-bubble-collapsed-marker`,
     ) as HTMLElement;
     const leftBefore = marker.style.left;
-    fireEvent.pointerDown(marker, { button: 0, pointerId: 1, bubbles: true, clientX: 10, clientY: 10 });
-    fireEvent.pointerMove(marker, { button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
+    fireEvent.pointerDown(marker, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 10, clientY: 10 });
+    fireEvent.pointerMove(marker, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
     fireEvent.pointerUp(marker, { button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
     fireEvent.click(marker);
     expect(marker).toHaveAccessibleName("吹き出しを展開");
@@ -1319,8 +1662,10 @@ describe("SpeechBubbleInteraction", () => {
       `[data-bubble-id="${CHART_BAR_BUBBLE}"].sidebar-bubble-collapsed-marker`,
     ) as HTMLElement;
     const leftBefore = marker.style.left;
-    fireEvent.pointerDown(marker, { button: 0, pointerId: 1, bubbles: true, clientX: 10, clientY: 10 });
-    fireEvent.pointerMove(marker, { button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
+    fireEvent.pointerDown(marker, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 10, clientY: 10 });
+    fireEvent.pointerMove(marker, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
     fireEvent.pointerUp(marker, { button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
     fireEvent.click(marker);
     expect(marker).toHaveAccessibleName("吹き出しを展開");
@@ -1352,8 +1697,10 @@ describe("SpeechBubbleInteraction", () => {
       `[data-bubble-id="${CHART_MS_BUBBLE}"].sidebar-bubble-collapsed-marker`,
     ) as HTMLElement;
     const leftBefore = marker.style.left;
-    fireEvent.pointerDown(marker, { button: 0, pointerId: 1, bubbles: true, clientX: 10, clientY: 10 });
-    fireEvent.pointerMove(marker, { button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
+    fireEvent.pointerDown(marker, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 10, clientY: 10 });
+    fireEvent.pointerMove(marker, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
     fireEvent.pointerUp(marker, { button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
     fireEvent.click(marker);
     expect(marker).toHaveAccessibleName("吹き出しを展開");
@@ -1386,8 +1733,10 @@ describe("SpeechBubbleInteraction", () => {
       `[data-bubble-id="${CHART_LINK_PRED_BUBBLE}"].sidebar-bubble-collapsed-marker`,
     ) as HTMLElement;
     const leftBefore = marker.style.left;
-    fireEvent.pointerDown(marker, { button: 0, pointerId: 1, bubbles: true, clientX: 10, clientY: 10 });
-    fireEvent.pointerMove(marker, { button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
+    fireEvent.pointerDown(marker, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 10, clientY: 10 });
+    fireEvent.pointerMove(marker, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
     fireEvent.pointerUp(marker, { button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
     fireEvent.click(marker);
     expect(marker).toHaveAccessibleName("吹き出しを展開");
@@ -1420,8 +1769,10 @@ describe("SpeechBubbleInteraction", () => {
       `[data-bubble-id="${CHART_LINK_CONN_BUBBLE}"].sidebar-bubble-collapsed-marker`,
     ) as HTMLElement;
     const leftBefore = marker.style.left;
-    fireEvent.pointerDown(marker, { button: 0, pointerId: 1, bubbles: true, clientX: 10, clientY: 10 });
-    fireEvent.pointerMove(marker, { button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
+    fireEvent.pointerDown(marker, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 10, clientY: 10 });
+    fireEvent.pointerMove(marker, {
+      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
     fireEvent.pointerUp(marker, { button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
     fireEvent.click(marker);
     expect(marker).toHaveAccessibleName("吹き出しを展開");
@@ -1890,4 +2241,411 @@ describe("SpeechBubbleInteraction", () => {
     },
     20000,
   );
+
+  const DRAG_GATE_ROWS: DragGateRow[] = [
+    "sidebar-body",
+    "bar-body",
+    "milestone-body",
+    "predecessor-body",
+    "connection-body",
+    "bubble-attached-body",
+    "sidebar-tail",
+    "bar-tail",
+    "milestone-tail",
+    "predecessor-tail",
+    "connection-tail",
+    "sidebar-edge-left",
+    "sidebar-edge-right",
+    "bar-edge-left",
+    "bar-edge-right",
+  ];
+
+  it("speechBubble_webkitFlushThenButtons1MoveDoesNotDrag", async () => {
+    for (const row of DRAG_GATE_ROWS) {
+      const mountKey = mountKeyForDragGateRow(row);
+      const bubbleId = bubbleIdForClickThenMoveRow(mountKey);
+      const jsonPath = `/tmp/sbi/webkit-flush-buttons1-move-${row}.json`;
+      const restoreCheckpoint = installWebKitPointerUpCheckpoint();
+      try {
+        await mountForClickThenButtons0MoveRow(mountKey, jsonPath);
+        const host = await bubbleHostForClickThenMoveRow(mountKey, bubbleId);
+        if (isDragGateEdgeRow(row) || isDragGateTailRow(row)) {
+          realPrimaryClick(bodyHost(host), { clientX: 80, clientY: 80 });
+          await expectSelectedBubbleIds([bubbleId]);
+        }
+        const snapshot = await recordDragGateSnapshot(host, bubbleId, row);
+        const target = gestureTargetForDragGateRow(row, host, bubbleId);
+
+        const tailGestureClick = isDragGateTailRow(row)
+          ? realPrimaryClickClientForDragGateTailGesture(row, target)
+          : { clientX: 80, clientY: 80 };
+        realPrimaryClick(target, tailGestureClick);
+        fireEvent.pointerMove(target, {
+          bubbles: true,
+          button: -1,
+          buttons: 1,
+          pointerId: 1,
+          pointerType: "mouse",
+          clientX: 110,
+          clientY: 96,
+        });
+
+        const hostAfter = document.querySelector(
+          `[data-bubble-id="${bubbleId}"]`,
+        ) as HTMLElement | null;
+        if (hostAfter == null) {
+          throw new Error(`${row}: bubble host missing after move`);
+        }
+        const docAfter = await readCurrentScheduleDocument(mcpBridge, invoke);
+        const bubbleAfter = docAfter.bubbles?.find((item) => item.id === bubbleId);
+        expectDragGateUnchanged(row, hostAfter, bubbleAfter, snapshot);
+      } finally {
+        cleanup();
+        restoreCheckpoint();
+      }
+    }
+  }, 180000);
+
+  it("speechBubble_pointerCancelAfterMoveDoesNotCommit", async () => {
+    for (const row of DRAG_GATE_ROWS) {
+      const mountKey = mountKeyForDragGateRow(row);
+      const bubbleId = bubbleIdForClickThenMoveRow(mountKey);
+      const jsonPath = `/tmp/sbi/pointer-cancel-after-move-${row}.json`;
+      try {
+        await mountForClickThenButtons0MoveRow(mountKey, jsonPath);
+        const host = await bubbleHostForClickThenMoveRow(mountKey, bubbleId);
+        if (isDragGateEdgeRow(row) || isDragGateTailRow(row)) {
+          realPrimaryClick(bodyHost(host), { clientX: 80, clientY: 80 });
+          await expectSelectedBubbleIds([bubbleId]);
+        }
+        const snapshot = await recordDragGateSnapshot(host, bubbleId, row);
+        const target = gestureTargetForDragGateRow(row, host, bubbleId);
+
+        fireEvent.pointerDown(target, {
+          bubbles: true,
+          button: 0,
+          buttons: 1,
+          pointerId: 1,
+          pointerType: "mouse",
+          clientX: 80,
+          clientY: 80,
+        });
+        const moveClient = isDragGateTailRow(row)
+          ? retargetRowCandidateCenterForDragGateTailRow(row)
+          : { clientX: 110, clientY: 96 };
+        fireEvent.pointerMove(target, {
+          bubbles: true,
+          button: 0,
+          buttons: 1,
+          pointerId: 1,
+          pointerType: "mouse",
+          clientX: moveClient.clientX,
+          clientY: moveClient.clientY,
+        });
+        fireEvent.pointerCancel(window, {
+          bubbles: true,
+          pointerId: 1,
+        });
+
+        const hostAfter = document.querySelector(
+          `[data-bubble-id="${bubbleId}"]`,
+        ) as HTMLElement | null;
+        if (hostAfter == null) {
+          throw new Error(`${row}: bubble host missing after cancel`);
+        }
+        const docAfter = await readCurrentScheduleDocument(mcpBridge, invoke);
+        const bubbleAfter = docAfter.bubbles?.find((item) => item.id === bubbleId);
+        expectDragGateUnchanged(row, hostAfter, bubbleAfter, snapshot);
+      } finally {
+        cleanup();
+      }
+    }
+  }, 180000);
+
+  it("speechBubble_lostPointerCaptureAfterMoveDoesNotCommit", async () => {
+    for (const row of DRAG_GATE_ROWS) {
+      const mountKey = mountKeyForDragGateRow(row);
+      const bubbleId = bubbleIdForClickThenMoveRow(mountKey);
+      const jsonPath = `/tmp/sbi/lost-pointer-capture-after-move-${row}.json`;
+      try {
+        await mountForClickThenButtons0MoveRow(mountKey, jsonPath);
+        const host = await bubbleHostForClickThenMoveRow(mountKey, bubbleId);
+        if (isDragGateEdgeRow(row) || isDragGateTailRow(row)) {
+          realPrimaryClick(bodyHost(host), { clientX: 80, clientY: 80 });
+          await expectSelectedBubbleIds([bubbleId]);
+        }
+        const snapshot = await recordDragGateSnapshot(host, bubbleId, row);
+        const target = gestureTargetForDragGateRow(row, host, bubbleId);
+
+        fireEvent.pointerDown(target, {
+          bubbles: true,
+          button: 0,
+          buttons: 1,
+          pointerId: 1,
+          pointerType: "mouse",
+          clientX: 80,
+          clientY: 80,
+        });
+        const moveClientLost = isDragGateTailRow(row)
+          ? retargetRowCandidateCenterForDragGateTailRow(row)
+          : { clientX: 110, clientY: 96 };
+        fireEvent.pointerMove(target, {
+          bubbles: true,
+          button: 0,
+          buttons: 1,
+          pointerId: 1,
+          pointerType: "mouse",
+          clientX: moveClientLost.clientX,
+          clientY: moveClientLost.clientY,
+        });
+        window.dispatchEvent(
+          new PointerEvent("lostpointercapture", {
+            bubbles: true,
+            pointerId: 1,
+            pointerType: "mouse",
+          }),
+        );
+
+        const hostAfter = document.querySelector(
+          `[data-bubble-id="${bubbleId}"]`,
+        ) as HTMLElement | null;
+        if (hostAfter == null) {
+          throw new Error(`${row}: bubble host missing after lost capture`);
+        }
+        const docAfter = await readCurrentScheduleDocument(mcpBridge, invoke);
+        const bubbleAfter = docAfter.bubbles?.find((item) => item.id === bubbleId);
+        expectDragGateUnchanged(row, hostAfter, bubbleAfter, snapshot);
+      } finally {
+        cleanup();
+      }
+    }
+  }, 180000);
+
+  it("speechBubble_buttons0MoveWithoutPointerUpDoesNotDrag", async () => {
+    for (const row of DRAG_GATE_ROWS) {
+      const mountKey = mountKeyForDragGateRow(row);
+      const bubbleId = bubbleIdForClickThenMoveRow(mountKey);
+      const jsonPath = `/tmp/sbi/buttons0-move-no-pointerup-${row}.json`;
+      try {
+        await mountForClickThenButtons0MoveRow(mountKey, jsonPath);
+        const host = await bubbleHostForClickThenMoveRow(mountKey, bubbleId);
+        if (isDragGateEdgeRow(row)) {
+          realPrimaryClick(bodyHost(host), { clientX: 80, clientY: 80 });
+          await expectSelectedBubbleIds([bubbleId]);
+        }
+        const snapshot = await recordDragGateSnapshot(host, bubbleId, row);
+        const target = gestureTargetForDragGateRow(row, host, bubbleId);
+
+        fireEvent.pointerDown(target, {
+          bubbles: true,
+          button: 0,
+          buttons: 1,
+          pointerId: 1,
+          pointerType: "mouse",
+          clientX: 80,
+          clientY: 80,
+        });
+        fireEvent.pointerMove(target, {
+          bubbles: true,
+          button: -1,
+          buttons: 0,
+          pointerId: 1,
+          pointerType: "mouse",
+          clientX: 110,
+          clientY: 96,
+        });
+
+        const hostAfter = document.querySelector(
+          `[data-bubble-id="${bubbleId}"]`,
+        ) as HTMLElement | null;
+        if (hostAfter == null) {
+          throw new Error(`${row}: bubble host missing after move`);
+        }
+        const docAfter = await readCurrentScheduleDocument(mcpBridge, invoke);
+        const bubbleAfter = docAfter.bubbles?.find((item) => item.id === bubbleId);
+        expectDragGateUnchanged(row, hostAfter, bubbleAfter, snapshot);
+      } finally {
+        cleanup();
+      }
+    }
+  }, 180000);
+
+  const PRESS_DRAG_RELEASE_UNDO_ROWS: DragGateRow[] = [
+    "sidebar-body",
+    "bar-body",
+    "sidebar-edge-right",
+    "bar-edge-right",
+  ];
+
+  it("speechBubble_pressDragReleaseCommitsOneUndo", async () => {
+    for (const row of PRESS_DRAG_RELEASE_UNDO_ROWS) {
+      const mountKey = mountKeyForDragGateRow(row);
+      const bubbleId = bubbleIdForClickThenMoveRow(mountKey);
+      const jsonPath = `/tmp/sbi/press-drag-release-commits-one-undo-${row}.json`;
+      try {
+        await mountForClickThenButtons0MoveRow(mountKey, jsonPath);
+        const host = await bubbleHostForClickThenMoveRow(mountKey, bubbleId);
+        if (isDragGateEdgeRow(row)) {
+          realPrimaryClick(bodyHost(host), { clientX: 80, clientY: 80 });
+          const undoBtn = screen.getByRole("button", { name: "取り消し" });
+          for (let attempt = 0; attempt < 3; attempt += 1) {
+            if (undoBtn.hasAttribute("disabled")) {
+              break;
+            }
+            realPrimaryClick(undoBtn);
+          }
+          if (!undoBtn.hasAttribute("disabled")) {
+            throw new Error(row);
+          }
+        }
+
+        const docBaseline = await readCurrentScheduleDocument(mcpBridge, invoke);
+        const bubbleBaseline = docBaseline.bubbles?.find((item) => item.id === bubbleId);
+        if (
+          bubbleBaseline?.dx == null ||
+          bubbleBaseline.dy == null ||
+          bubbleBaseline.width == null
+        ) {
+          throw new Error(`${row}: bubble dx/dy/width missing`);
+        }
+        const baseline = {
+          left: host.style.left,
+          top: host.style.top,
+          width: host.style.width,
+          dx: bubbleBaseline.dx,
+          dy: bubbleBaseline.dy,
+          docWidth: bubbleBaseline.width,
+          targetJson: JSON.stringify(bubbleBaseline.target),
+        };
+        const undoBeforePress = screen.getByRole("button", { name: "取り消し" });
+        if (!undoBeforePress.hasAttribute("disabled")) {
+          throw new Error(`${row}: undo enabled before press`);
+        }
+
+        const target = gestureTargetForDragGateRow(row, host, bubbleId);
+        fireEvent.pointerDown(target, {
+          bubbles: true,
+          button: 0,
+          buttons: 1,
+          pointerId: 4,
+          pointerType: "mouse",
+          clientX: 80,
+          clientY: 80,
+        });
+        fireEvent.pointerMove(target, {
+          bubbles: true,
+          button: 0,
+          buttons: 1,
+          pointerId: 4,
+          pointerType: "mouse",
+          clientX: 83,
+          clientY: 80,
+        });
+        fireEvent.pointerUp(target, {
+          bubbles: true,
+          button: 0,
+          pointerId: 4,
+          clientX: 83,
+          clientY: 80,
+        });
+
+        const hostAfterDrag = document.querySelector(
+          `[data-bubble-id="${bubbleId}"]`,
+        ) as HTMLElement | null;
+        if (hostAfterDrag == null) {
+          throw new Error(`${row}: bubble host missing after drag`);
+        }
+        const docAfterDrag = await readCurrentScheduleDocument(mcpBridge, invoke);
+        const bubbleAfterDrag = docAfterDrag.bubbles?.find((item) => item.id === bubbleId);
+        if (row === "sidebar-body" || row === "bar-body") {
+          const dxUnchanged = bubbleAfterDrag?.dx === baseline.dx;
+          const dyUnchanged = bubbleAfterDrag?.dy === baseline.dy;
+          expect(dxUnchanged && dyUnchanged, `${row}: dx/dy unchanged`).toBe(false);
+        }
+        if (row === "sidebar-edge-right" || row === "bar-edge-right") {
+          expect(bubbleAfterDrag?.width, `${row}: doc width`).not.toBe(baseline.docWidth);
+        }
+        expect(
+          screen.getByRole("button", { name: "取り消し" }).hasAttribute("disabled"),
+          `${row}: undo after drag`,
+        ).toBe(false);
+
+        realPrimaryClick(screen.getByRole("button", { name: "取り消し" }));
+        const hostAfterUndo = document.querySelector(
+          `[data-bubble-id="${bubbleId}"]`,
+        ) as HTMLElement | null;
+        if (hostAfterUndo == null) {
+          throw new Error(`${row}: bubble host missing after undo`);
+        }
+        expect(hostAfterUndo.style.left, `${row}: left after undo`).toBe(baseline.left);
+        expect(hostAfterUndo.style.top, `${row}: top after undo`).toBe(baseline.top);
+        expect(hostAfterUndo.style.width, `${row}: width after undo`).toBe(baseline.width);
+        const docAfterUndo = await readCurrentScheduleDocument(mcpBridge, invoke);
+        const bubbleAfterUndo = docAfterUndo.bubbles?.find((item) => item.id === bubbleId);
+        expect(bubbleAfterUndo?.dx, `${row}: dx after undo`).toBe(baseline.dx);
+        expect(bubbleAfterUndo?.dy, `${row}: dy after undo`).toBe(baseline.dy);
+        expect(bubbleAfterUndo?.width, `${row}: doc width after undo`).toBe(baseline.docWidth);
+        expect(JSON.stringify(bubbleAfterUndo?.target), `${row}: target after undo`).toBe(
+          baseline.targetJson,
+        );
+        expect(
+          screen.getByRole("button", { name: "取り消し" }).hasAttribute("disabled"),
+          `${row}: undo disabled after one undo`,
+        ).toBe(true);
+
+        const docSecondRead = await readCurrentScheduleDocument(mcpBridge, invoke);
+        const bubbleSecondRead = docSecondRead.bubbles?.find((item) => item.id === bubbleId);
+        expect(bubbleSecondRead?.dx, `${row}: dx second read`).toBe(baseline.dx);
+        expect(bubbleSecondRead?.dy, `${row}: dy second read`).toBe(baseline.dy);
+        expect(bubbleSecondRead?.width, `${row}: doc width second read`).toBe(baseline.docWidth);
+        expect(JSON.stringify(bubbleSecondRead?.target), `${row}: target second read`).toBe(
+          baseline.targetJson,
+        );
+        expect(hostAfterUndo.style.left, `${row}: left second read`).toBe(baseline.left);
+        expect(hostAfterUndo.style.top, `${row}: top second read`).toBe(baseline.top);
+        expect(hostAfterUndo.style.width, `${row}: width second read`).toBe(baseline.width);
+      } finally {
+        cleanup();
+      }
+    }
+  }, 180000);
+
+  it("speechBubble_pressDragReleaseStillMoves", async () => {
+    const jsonPath = "/tmp/sbi/press-drag-release-still-moves.json";
+    await mountForSpeechBubblePlace("predecessor", jsonPath);
+    const bubble = document.querySelector(
+      `[data-bubble-id="${CHART_LINK_PRED_BUBBLE}"]`,
+    ) as HTMLElement;
+    const body = bodyHost(bubble);
+    fireEvent.pointerDown(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      buttons: 1,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(body, {
+      clientX: 83,
+      clientY: 80,
+      button: 0,
+      buttons: 1,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(body, {
+      clientX: 83,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("205px");
+    expect(bubble.style.width).toBe("140px");
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === CHART_LINK_PRED_BUBBLE);
+    expect(moved?.dx).toBe(15);
+    expect(moved?.dy).toBe(-30);
+    expect(moved?.width).toBe(140);
+  }, 120000);
 });

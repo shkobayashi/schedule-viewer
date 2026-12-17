@@ -1415,6 +1415,7 @@ async function runEditPressCase(place: EditPlace, suffix: CaseSuffix) {
       await enterBubbleEdit(bubble, cfg.typedText);
       const undo = screen.getByRole("button", { name: "取り消し" });
       fireEvent.pointerDown(undo, {
+      buttons: 1,
         button: 0,
         bubbles: true,
         cancelable: true,
@@ -1475,6 +1476,7 @@ async function runEditPressCase(place: EditPlace, suffix: CaseSuffix) {
       }
       const today = screen.getByRole("button", { name: "今日" });
       fireEvent.pointerDown(today, {
+      buttons: 1,
         button: 0,
         bubbles: true,
         cancelable: true,
@@ -1528,6 +1530,7 @@ async function runEditPressCase(place: EditPlace, suffix: CaseSuffix) {
       });
       const diffHandle = screen.getByRole("button", { name: /^差分$/ });
       fireEvent.pointerDown(diffHandle, {
+      buttons: 1,
         button: 0,
         bubbles: true,
         cancelable: true,

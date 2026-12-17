@@ -66,6 +66,7 @@ import { speechBubblePointerDownDecision } from "../model/speechBubblePointerDow
 import {
   BUBBLE_MOVE_THRESHOLD_PX,
   hitTest,
+  pointerEventLacksPrimaryButton,
   resizeBubbleWidth,
   type SpeechBubbleWidthEdge,
 } from "../model/speechBubbleGesture";
@@ -571,6 +572,21 @@ export function SidebarBubbles({
     ) => void
   >(() => undefined);
 
+  const cancelDragWithoutCommit = useCallback(
+    (pointerId: number) => {
+      if (pendingRetargetRef.current?.pointerId === pointerId) {
+        pendingRetargetRef.current = null;
+      }
+      const drag = dragRef.current;
+      if (drag == null || drag.pointerId !== pointerId) return;
+      dragRef.current = null;
+      flushSync(() => {
+        clearDragLiveState();
+      });
+    },
+    [clearDragLiveState],
+  );
+
   const applyDragPointerMove = useCallback(
     (
       clientX: number,
@@ -579,8 +595,21 @@ export function SidebarBubbles({
       shiftKey: boolean,
       ctrlKey: boolean,
       metaKey: boolean,
+      buttons: number,
     ) => {
       try {
+      if (pointerEventLacksPrimaryButton(buttons)) {
+        cancelDragWithoutCommit(pointerId);
+        selectionGesture.applyMoveSelection(
+          clientX,
+          clientY,
+          pointerId,
+          shiftKey,
+          ctrlKey,
+          metaKey,
+        );
+        return;
+      }
       const selectedOnMove = selectionGesture.applyMoveSelection(
         clientX,
         clientY,
@@ -707,6 +736,7 @@ export function SidebarBubbles({
       }
     },
     [
+      cancelDragWithoutCommit,
       collapsedBubbleIds,
       list,
       paintLayoutMap,
@@ -827,57 +857,74 @@ export function SidebarBubbles({
     ],
   );
 
+  const applyDragPointerMoveRef = useRef(applyDragPointerMove);
+  applyDragPointerMoveRef.current = applyDragPointerMove;
+  const finishDragRef = useRef(finishDrag);
+  finishDragRef.current = finishDrag;
+  const cancelDragWithoutCommitRef = useRef(cancelDragWithoutCommit);
+  cancelDragWithoutCommitRef.current = cancelDragWithoutCommit;
+
   useEffect(() => {
+    const clearPendingForPointer = (pointerId: number) => {
+      if (pendingRetargetRef.current?.pointerId === pointerId) {
+        pendingRetargetRef.current = null;
+      }
+    };
+    const finishForPointer = (pointerId: number) => {
+      clearPendingForPointer(pointerId);
+      finishDragRef.current(pointerId);
+    };
     const onPointerMove = (event: PointerEvent) => {
-      applyDragPointerMove(
+      applyDragPointerMoveRef.current(
         event.clientX,
         event.clientY,
         event.pointerId,
         event.shiftKey,
         event.ctrlKey,
         event.metaKey,
+        event.buttons,
       );
     };
     const onMouseMove = (event: MouseEvent) => {
       const drag = dragRef.current;
-      if (drag == null || event.buttons === 0) return;
-      applyDragPointerMove(
+      if (drag == null) return;
+      applyDragPointerMoveRef.current(
         event.clientX,
         event.clientY,
         drag.pointerId,
         event.shiftKey,
         event.ctrlKey,
         event.metaKey,
+        event.buttons,
       );
     };
     const onPointerUp = (event: PointerEvent) => {
-      if (pendingRetargetRef.current?.pointerId === event.pointerId) {
-        pendingRetargetRef.current = null;
-      }
-      finishDrag(event.pointerId);
+      finishForPointer(event.pointerId);
     };
     const onMouseUp = () => {
-      finishDrag();
+      finishDragRef.current();
     };
     const onPointerCancel = (event: PointerEvent) => {
-      if (pendingRetargetRef.current?.pointerId === event.pointerId) {
-        pendingRetargetRef.current = null;
-      }
-      finishDrag(event.pointerId);
+      cancelDragWithoutCommitRef.current(event.pointerId);
+    };
+    const onLostPointerCapture = (event: PointerEvent) => {
+      cancelDragWithoutCommitRef.current(event.pointerId);
     };
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("mousemove", onMouseMove);
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("mouseup", onMouseUp);
     window.addEventListener("pointercancel", onPointerCancel);
+    window.addEventListener("lostpointercapture", onLostPointerCapture);
     return () => {
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("mousemove", onMouseMove);
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("mouseup", onMouseUp);
       window.removeEventListener("pointercancel", onPointerCancel);
+      window.removeEventListener("lostpointercapture", onLostPointerCapture);
     };
-  }, [applyDragPointerMove, finishDrag]);
+  }, []);
 
   useEffect(() => {
     if (selectedBubbleId == null || editingBubbleId != null) return;
