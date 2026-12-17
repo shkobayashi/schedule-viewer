@@ -5,7 +5,12 @@ import {
   buildChartBubbleRetargetContext,
   chartBarRetargetCandidates,
   chartLinkRetargetCandidates,
+  chartRetargetAnchorPointForCandidate,
 } from "./chartBubbleRetarget";
+import { speechBubbleDxDyPreservingBoxScreenPosition } from "./bubbleLayout";
+import type { BubbleSnapAnchor } from "./bubbleSnapAnchor";
+import type { SidebarBubblePaintLayout } from "./bubbleLayout";
+import type { SpeechBubble } from "./types";
 import { chartBarBubbleLayoutEnvFromTimeline } from "./chartBarBubbleLayout";
 import type { TimelineLinkPolyline } from "./timelineLinkPolylines";
 import {
@@ -153,5 +158,114 @@ describe("chartBubbleRetarget", () => {
     });
     expect(chartBarRetargetCandidates(barEnv).length).toBe(12);
     expect(chartLinkRetargetCandidates(polylines, 0, 800).length).toBe(10);
+  });
+
+  const rowAttach = { side: "right" as const, ratio: 0.5 };
+  const sharedBox = { left: 100, top: 40, width: 80, height: 40 };
+  const noopMatch = () => false;
+
+  function paintForParent(): Map<string, SidebarBubblePaintLayout> {
+    const bubble: SpeechBubble = {
+      id: "parent",
+      target: { kind: "bubble", id: "other" },
+      attach: rowAttach,
+      dx: 0,
+      dy: 0,
+      width: 120,
+      text: "",
+    };
+    return new Map([
+      [
+        "parent",
+        {
+          bubble,
+          box: sharedBox,
+          anchorPoint: { x: 180, y: 60 },
+          tailEnd: { x: 180, y: 60 },
+        },
+      ],
+    ]);
+  }
+
+  function bubbleRetargetAnchor(): BubbleSnapAnchor {
+    return {
+      key: "bubble-parent-right",
+      x: 10,
+      y: 20,
+      target: { kind: "bubble", id: "parent" },
+      attach: rowAttach,
+      dataset: {
+        "data-retarget-bubble-id": "parent",
+        "data-retarget-side": "right",
+      },
+      matches: noopMatch,
+      cycleBubbleId: "parent",
+    };
+  }
+
+  function rowRetargetAnchor(): BubbleSnapAnchor {
+    return {
+      key: "row-task-a",
+      x: 30,
+      y: 40,
+      target: { kind: "row", id: "task-a" },
+      attach: rowAttach,
+      dataset: { "data-retarget-row-id": "task-a" },
+      matches: noopMatch,
+      cycleBubbleId: null,
+    };
+  }
+
+  it("chartRetargetCommit_movedBubbleBox_usesNewBoxForDxDy", () => {
+    const point = chartRetargetAnchorPointForCandidate(
+      bubbleRetargetAnchor(),
+      paintForParent(),
+    );
+    expect(point).toEqual({ x: 180, y: 60 });
+    const { dx, dy } = speechBubbleDxDyPreservingBoxScreenPosition({
+      boxLeft: 200,
+      boxTop: 100,
+      newAnchorPoint: point!,
+      scale: 1,
+    });
+    expect(dx).toBe(20);
+    expect(dy).toBe(40);
+  });
+
+  it("chartRetargetCommit_missingBubbleBox_returnsNull", () => {
+    const point = chartRetargetAnchorPointForCandidate(
+      bubbleRetargetAnchor(),
+      new Map(),
+    );
+    expect(point).toBeNull();
+  });
+
+  it("chartRetargetCommit_chartRow_addsBandOffsetWithoutRowArray", () => {
+    const point = chartRetargetAnchorPointForCandidate(
+      rowRetargetAnchor(),
+      new Map(),
+      56,
+    );
+    expect(point).toEqual({ x: 30, y: 96 });
+  });
+
+  it("chartRetargetCommit_sidebarRowGone_returnsNull", () => {
+    const otherRow: BubbleSnapAnchor = {
+      key: "row-other",
+      x: 0,
+      y: 0,
+      target: { kind: "row", id: "other" },
+      attach: rowAttach,
+      dataset: { "data-retarget-row-id": "other" },
+      matches: noopMatch,
+      cycleBubbleId: null,
+    };
+    const point = chartRetargetAnchorPointForCandidate(
+      rowRetargetAnchor(),
+      new Map(),
+      0,
+      [otherRow],
+    );
+    expect(point).toBeNull();
   });
 });
