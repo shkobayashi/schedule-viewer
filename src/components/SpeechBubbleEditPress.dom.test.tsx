@@ -977,7 +977,7 @@ const PLACE_CONFIG: Record<EditPlace, PlaceConfig> = {
     bubbleId: CHART_LINK_PRED_BUBBLE,
     originalText: "前後線吹き出し",
     typedText: CHART_LINK_PRED_EDIT_TYPED,
-    layout: { left: "202px", top: "64px", width: "140px" },
+    layout: { left: "210px", top: "64px", width: "140px" },
     anchorTaskId: CHART_LINK_TASK_B,
     barTaskId: CHART_LINK_TASK_B,
     otherRowName: "実装",

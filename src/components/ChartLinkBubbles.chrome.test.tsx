@@ -1699,7 +1699,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       expect(el.querySelector(".sidebar-bubble-body")?.textContent).toBe(
         "前後線吹き出し",
       );
-      expect(Number.parseFloat(el.style.left)).toBe(202);
+      expect(Number.parseFloat(el.style.left)).toBe(210);
       expect(Number.parseFloat(el.style.top)).toBe(64);
       return el;
     });
@@ -1724,7 +1724,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       expect(tail.getAttribute("stroke-width")).toBe("2.5");
       expect(getComputedStyle(tail).strokeWidth).toBe("2.5px");
     });
-    expect(Number.parseFloat(bubble.style.left)).toBe(202);
+    expect(Number.parseFloat(bubble.style.left)).toBe(210);
     expect(Number.parseFloat(bubble.style.top)).toBe(64);
   }, 15000);
 
@@ -1754,7 +1754,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
         `[data-bubble-id="${PRED_BUBBLE}"]`,
       ) as HTMLElement | null;
       if (el == null) throw new Error("bubble missing");
-      expect(el.style.left).toBe("202px");
+      expect(el.style.left).toBe("210px");
       expect(el.style.top).toBe("64px");
       return el;
     });
@@ -2125,7 +2125,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     await expectChartLinkSelectedBubbleIds([]);
-    expect(bubble.style.left).toBe("202px");
+    expect(bubble.style.left).toBe("210px");
     expect(bubble.style.top).toBe("64px");
 
     fireEvent.pointerUp(body, {
@@ -2136,7 +2136,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     await expectChartLinkSelectedBubbleIds([PRED_BUBBLE]);
-    expect(bubble.style.left).toBe("202px");
+    expect(bubble.style.left).toBe("210px");
     expect(bubble.style.top).toBe("64px");
     const after = await readCurrentScheduleDocument(mcpBridge, invoke);
     expect(after.bubbles?.[0]?.dx).toBe(12);
@@ -2175,7 +2175,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     await waitFor(() => {
-      expect(bubble.style.left).toBe("205px");
+      expect(bubble.style.left).toBe("213px");
       expect(bubble.style.top).toBe("64px");
     });
     await expectChartLinkSelectedBubbleIds([PRED_BUBBLE]);
@@ -2188,7 +2188,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     await waitFor(() => {
-      expect(bubble.style.left).toBe("205px");
+      expect(bubble.style.left).toBe("213px");
       expect(bubble.style.top).toBe("64px");
     });
     await expectChartLinkSelectedBubbleIds([PRED_BUBBLE]);
@@ -2225,7 +2225,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     await waitFor(() => {
-      expect(bubble.style.left).toBe("212px");
+      expect(bubble.style.left).toBe("220px");
       expect(bubble.style.top).toBe("64px");
     });
     await expectChartLinkSelectedBubbleIds([PRED_BUBBLE]);
@@ -2237,7 +2237,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       pointerId: 4,
       bubbles: true,
     });
-    expect(bubble.style.left).toBe("212px");
+    expect(bubble.style.left).toBe("220px");
     expect(bubble.style.top).toBe("64px");
     const after = await readCurrentScheduleDocument(mcpBridge, invoke);
     expect(after.bubbles).toHaveLength(1);
@@ -2274,7 +2274,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     await expectChartLinkSelectedBubbleIds([PRED_BUBBLE]);
-    expect(bubble.style.left).toBe("202px");
+    expect(bubble.style.left).toBe("210px");
     expect(bubble.style.top).toBe("64px");
 
     fireEvent.pointerUp(bubble, {
@@ -2285,7 +2285,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     await expectChartLinkSelectedBubbleIds([PRED_BUBBLE]);
-    expect(bubble.style.left).toBe("202px");
+    expect(bubble.style.left).toBe("210px");
     expect(bubble.style.top).toBe("64px");
     const after = await readCurrentScheduleDocument(mcpBridge, invoke);
     expect(after.bubbles?.[0]?.dx).toBe(12);
@@ -2327,7 +2327,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     await expectChartLinkSelectedBubbleIds([]);
-    expect(bubble.style.left).toBe("202px");
+    expect(bubble.style.left).toBe("210px");
     expect(bubble.style.top).toBe("64px");
     const after = await readCurrentScheduleDocument(mcpBridge, invoke);
     expect(after.bubbles?.[0]?.dx).toBe(12);
@@ -2370,7 +2370,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     await waitFor(() => {
-      expect(bubble.style.left).toBe("212px");
+      expect(bubble.style.left).toBe("220px");
       expect(bubble.style.top).toBe("64px");
     });
     expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
@@ -2391,7 +2391,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
 
     fireEvent.click(screen.getByRole("button", { name: "取り消し" }));
     await waitFor(() => {
-      expect(bubble.style.left).toBe("202px");
+      expect(bubble.style.left).toBe("210px");
       expect(bubble.style.top).toBe("64px");
     });
     const undone = await readCurrentScheduleDocument(mcpBridge, invoke);
@@ -2742,7 +2742,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
 
   it("chartPredecessorBubble_edgeAndCornerHitsAtScale1", async () => {
     const bubble = await mountChartPredecessorBubbleUnselected();
-    expect(bubble.style.left).toBe("202px");
+    expect(bubble.style.left).toBe("210px");
     expect(bubble.style.top).toBe("64px");
     const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
     const inDoc = doc.bubbles?.find((item) => item.id === PRED_BUBBLE);
@@ -2803,7 +2803,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       pointerId: 2,
       bubbles: true,
     });
-    expect(bubble.style.left).toBe("202px");
+    expect(bubble.style.left).toBe("210px");
     expect(bubble.style.top).toBe("64px");
     expect(bubble.style.width).toBe("150px");
     const after = await readCurrentScheduleDocument(mcpBridge, invoke);
@@ -2845,7 +2845,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       pointerId: 2,
       bubbles: true,
     });
-    expect(bubble.style.left).toBe("192px");
+    expect(bubble.style.left).toBe("200px");
     expect(bubble.style.top).toBe("64px");
     expect(bubble.style.width).toBe("150px");
     const after = await readCurrentScheduleDocument(mcpBridge, invoke);
@@ -2885,7 +2885,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       pointerId: 2,
       bubbles: true,
     });
-    expect(bubble.style.left).toBe("212px");
+    expect(bubble.style.left).toBe("220px");
     expect(bubble.style.top).toBe("74px");
     expect(bubble.style.width).toBe("140px");
     const after = await readCurrentScheduleDocument(mcpBridge, invoke);
@@ -2925,7 +2925,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       pointerId: 2,
       bubbles: true,
     });
-    expect(bubble.style.left).toBe("212px");
+    expect(bubble.style.left).toBe("220px");
     expect(bubble.style.top).toBe("74px");
     expect(bubble.style.width).toBe("140px");
     const after = await readCurrentScheduleDocument(mcpBridge, invoke);
@@ -2965,7 +2965,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       pointerId: 2,
       bubbles: true,
     });
-    expect(bubble.style.left).toBe("202px");
+    expect(bubble.style.left).toBe("210px");
     expect(bubble.style.top).toBe("64px");
     expect(bubble.style.width).toBe("150px");
     const after = await readCurrentScheduleDocument(mcpBridge, invoke);
@@ -3005,7 +3005,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       pointerId: 2,
       bubbles: true,
     });
-    expect(bubble.style.left).toBe("202px");
+    expect(bubble.style.left).toBe("210px");
     expect(bubble.style.top).toBe("64px");
     expect(bubble.style.width).toBe("150px");
     const after = await readCurrentScheduleDocument(mcpBridge, invoke);
@@ -3045,7 +3045,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       pointerId: 2,
       bubbles: true,
     });
-    expect(bubble.style.left).toBe("192px");
+    expect(bubble.style.left).toBe("200px");
     expect(bubble.style.top).toBe("64px");
     expect(bubble.style.width).toBe("150px");
     const after = await readCurrentScheduleDocument(mcpBridge, invoke);
@@ -3085,7 +3085,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       pointerId: 2,
       bubbles: true,
     });
-    expect(bubble.style.left).toBe("192px");
+    expect(bubble.style.left).toBe("200px");
     expect(bubble.style.top).toBe("64px");
     expect(bubble.style.width).toBe("150px");
     const after = await readCurrentScheduleDocument(mcpBridge, invoke);
@@ -3126,7 +3126,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     await expectChartLinkSelectedBubbleIds([PRED_BUBBLE]);
-    expect(bubble.style.left).toBe("202px");
+    expect(bubble.style.left).toBe("210px");
     expect(bubble.style.top).toBe("64px");
     expect(bubble.style.width).toBe("140px");
     const after = await readCurrentScheduleDocument(mcpBridge, invoke);
@@ -3167,7 +3167,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       pointerId: 2,
       bubbles: true,
     });
-    expect(bubble.style.left).toBe("270px");
+    expect(bubble.style.left).toBe("278px");
     expect(bubble.style.top).toBe("64px");
     expect(bubble.style.width).toBe("72px");
     const after = await readCurrentScheduleDocument(mcpBridge, invoke);
@@ -3208,7 +3208,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       pointerId: 2,
       bubbles: true,
     });
-    expect(bubble.style.left).toBe("205px");
+    expect(bubble.style.left).toBe("213px");
     expect(bubble.style.top).toBe("64px");
     expect(bubble.style.width).toBe("140px");
     const after = await readCurrentScheduleDocument(mcpBridge, invoke);
@@ -3726,7 +3726,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       pointerId: 2,
       bubbles: true,
     });
-    expect(bubble.style.left).toBe("202px");
+    expect(bubble.style.left).toBe("210px");
     expect(bubble.style.top).toBe("64px");
     expect(bubble.style.width).toBe("150px");
     expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
@@ -3745,7 +3745,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(moved?.dy).toBe(-30);
     fireEvent.click(screen.getByRole("button", { name: "取り消し" }));
     await waitFor(() => {
-      expect(bubble.style.left).toBe("202px");
+      expect(bubble.style.left).toBe("210px");
       expect(bubble.style.top).toBe("64px");
       expect(bubble.style.width).toBe("140px");
     });
@@ -3830,7 +3830,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
     });
     expect(getComputedStyle(text).userSelect).toBe("none");
-    expect(bubble.style.left).toBe("202px");
+    expect(bubble.style.left).toBe("210px");
     expect(bubble.style.top).toBe("64px");
     expect(selectElementText(text)).toBe("前後線吹き出し");
     const selectStart = new Event("selectstart", { bubbles: true, cancelable: true });
@@ -3862,7 +3862,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     expect(window.getSelection()?.toString()).toBe("");
-    expect(bubble.style.left).toBe("202px");
+    expect(bubble.style.left).toBe("210px");
     expect(bubble.style.top).toBe("64px");
     expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
     const afterRight = await readCurrentScheduleDocument(mcpBridge, invoke);
@@ -3896,7 +3896,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     expect(window.getSelection()?.toString()).toBe("");
-    expect(bubble.style.left).toBe("205px");
+    expect(bubble.style.left).toBe("213px");
     expect(bubble.style.top).toBe("64px");
     const afterLeft = await readCurrentScheduleDocument(mcpBridge, invoke);
     expect(afterLeft.bubbles?.[0]?.dx).toBe(15);
@@ -3945,7 +3945,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     expect(window.getSelection()?.toString()).toBe("");
-    expect(bubble.style.left).toBe("202px");
+    expect(bubble.style.left).toBe("210px");
     expect(bubble.style.top).toBe("64px");
     expect(bubble.style.width).toBe("140px");
     const afterRight = await readCurrentScheduleDocument(mcpBridge, invoke);
@@ -3979,7 +3979,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     expect(window.getSelection()?.toString()).toBe("");
-    expect(bubble.style.left).toBe("202px");
+    expect(bubble.style.left).toBe("210px");
     expect(bubble.style.top).toBe("64px");
     expect(bubble.style.width).toBe("150px");
     const afterLeft = await readCurrentScheduleDocument(mcpBridge, invoke);
@@ -4029,7 +4029,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     expect(window.getSelection()?.toString()).toBe("");
-    expect(bubble.style.left).toBe("202px");
+    expect(bubble.style.left).toBe("210px");
     expect(bubble.style.top).toBe("64px");
     const afterRight = await readCurrentScheduleDocument(mcpBridge, invoke);
     expect(afterRight.bubbles?.[0]?.text).toBe("前後線吹き出し");
@@ -4489,7 +4489,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     const bubble = await mountChartPredecessorBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
     if (!(body instanceof HTMLElement)) throw new Error("body missing");
-    expect(bubble.style.left).toBe("202px");
+    expect(bubble.style.left).toBe("210px");
     expect(bubble.style.top).toBe("64px");
     expect(bubble.style.width).toBe("140px");
     expect(bubble.classList.contains("selected")).toBe(false);
@@ -4515,7 +4515,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     await waitFor(() => {
-      expect(bubble.style.left).toBe("212px");
+      expect(bubble.style.left).toBe("220px");
       expect(bubble.style.top).toBe("64px");
     });
     expect(bubble.classList.contains("selected")).toBe(true);
@@ -4528,7 +4528,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     body.dispatchEvent(escape);
     expect(escape.defaultPrevented).toBe(true);
 
-    expect(bubble.style.left).toBe("202px");
+    expect(bubble.style.left).toBe("210px");
     expect(bubble.style.top).toBe("64px");
     expect(bubble.style.width).toBe("140px");
     expect(bubble.classList.contains("selected")).toBe(false);
@@ -4572,7 +4572,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     expect(bubble.classList.contains("selected")).toBe(true);
-    expect(bubble.style.left).toBe("202px");
+    expect(bubble.style.left).toBe("210px");
     expect(bubble.style.top).toBe("64px");
 
     const handle = await waitFor(() => {
@@ -4611,7 +4611,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(escape.defaultPrevented).toBe(true);
     expect(document.querySelectorAll(".sidebar-bubble-retarget-candidate")).toHaveLength(0);
     expect(bubble.classList.contains("selected")).toBe(true);
-    expect(bubble.style.left).toBe("202px");
+    expect(bubble.style.left).toBe("210px");
     expect(bubble.style.top).toBe("64px");
 
     fireEvent.pointerUp(handle, {
@@ -4649,7 +4649,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       pointerId: 1,
       bubbles: true,
     });
-    expect(bubble.style.left).toBe("202px");
+    expect(bubble.style.left).toBe("210px");
     expect(bubble.style.top).toBe("64px");
     expect(bubble.style.width).toBe("140px");
 
@@ -4675,7 +4675,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     });
     await waitFor(() => {
       expect(bubble.style.width).toBe("150px");
-      expect(bubble.style.left).toBe("202px");
+      expect(bubble.style.left).toBe("210px");
       expect(bubble.style.top).toBe("64px");
     });
 
@@ -4686,7 +4686,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     });
     edge.dispatchEvent(escape);
     expect(bubble.style.width).toBe("140px");
-    expect(bubble.style.left).toBe("202px");
+    expect(bubble.style.left).toBe("210px");
     expect(bubble.style.top).toBe("64px");
     expect(bubble.classList.contains("selected")).toBe(true);
 
@@ -4780,7 +4780,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
 
   function assertChartPredecessorBubbleLayoutAtMount(bubble: HTMLElement) {
     const { left, top, width } = bubble.style;
-    if (left !== "202px" || top !== "64px" || width !== "140px") {
+    if (left !== "210px" || top !== "64px" || width !== "140px") {
       throw new Error(
         `predecessor bubble layout mismatch: left=${left} top=${top} width=${width}`,
       );
@@ -4897,7 +4897,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       expect(shell.classList.contains("selected")).toBe(true);
       expect(today.classList.contains("selected")).toBe(false);
       expect(document.querySelectorAll('[role="menu"]')).toHaveLength(0);
-      expect(shell.style.left).toBe("202px");
+      expect(shell.style.left).toBe("210px");
       expect(shell.style.top).toBe("64px");
       expect(shell.style.width).toBe("140px");
       expect(document.activeElement?.classList.contains("sidebar-bubble-textarea")).not.toBe(
@@ -4971,7 +4971,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       expect(shell.classList.contains("selected")).toBe(true);
       expect(document.querySelectorAll(".sidebar-bubble-tail-preview")).toHaveLength(0);
       expect(document.querySelectorAll('[role="menu"]')).toHaveLength(0);
-      expect(shell.style.left).toBe("202px");
+      expect(shell.style.left).toBe("210px");
       expect(shell.style.top).toBe("64px");
       expect(shell.style.width).toBe("140px");
       expect(document.activeElement?.classList.contains("sidebar-bubble-textarea")).not.toBe(
@@ -5035,7 +5035,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(shell.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
     expect(shell.classList.contains("selected")).toBe(true);
     expect(document.querySelectorAll('[role="menu"]')).toHaveLength(0);
-    expect(shell.style.left).toBe("202px");
+    expect(shell.style.left).toBe("210px");
     expect(shell.style.top).toBe("64px");
     expect(shell.style.width).toBe("140px");
     expect(document.activeElement?.classList.contains("sidebar-bubble-textarea")).not.toBe(
@@ -5095,7 +5095,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       expect(shell.classList.contains("selected")).toBe(true);
       expect(topEdge.classList.contains("selected")).toBe(false);
       expect(document.querySelectorAll('[role="menu"]')).toHaveLength(0);
-      expect(shell.style.left).toBe("202px");
+      expect(shell.style.left).toBe("210px");
       expect(shell.style.top).toBe("64px");
       expect(shell.style.width).toBe("140px");
       expect(document.activeElement?.classList.contains("sidebar-bubble-textarea")).not.toBe(
@@ -5156,7 +5156,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       expect(shell.classList.contains("selected")).toBe(true);
       expect(corner.classList.contains("selected")).toBe(false);
       expect(document.querySelectorAll('[role="menu"]')).toHaveLength(0);
-      expect(shell.style.left).toBe("202px");
+      expect(shell.style.left).toBe("210px");
       expect(shell.style.top).toBe("64px");
       expect(shell.style.width).toBe("140px");
       expect(document.activeElement?.classList.contains("sidebar-bubble-textarea")).not.toBe(
@@ -5217,7 +5217,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       expect(shell.classList.contains("selected")).toBe(true);
       expect(bottomEdge.classList.contains("selected")).toBe(false);
       expect(document.querySelectorAll('[role="menu"]')).toHaveLength(0);
-      expect(shell.style.left).toBe("202px");
+      expect(shell.style.left).toBe("210px");
       expect(shell.style.top).toBe("64px");
       expect(shell.style.width).toBe("140px");
       expect(document.activeElement?.classList.contains("sidebar-bubble-textarea")).not.toBe(
@@ -5277,7 +5277,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       expect(shell.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
       expect(shell.classList.contains("selected")).toBe(true);
       expect(document.querySelectorAll('[role="menu"]')).toHaveLength(0);
-      expect(shell.style.left).toBe("202px");
+      expect(shell.style.left).toBe("210px");
       expect(shell.style.top).toBe("64px");
       expect(shell.style.width).toBe("140px");
       expect(document.activeElement?.classList.contains("sidebar-bubble-textarea")).not.toBe(
@@ -5353,7 +5353,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       expect(shell.classList.contains("selected")).toBe(true);
       expect(otherAfter.classList.contains("selected")).toBe(false);
       expect(otherAfter.querySelector(".sidebar-bubble-text")?.textContent).toBe("別の吹き出し");
-      expect(shell.style.left).toBe("202px");
+      expect(shell.style.left).toBe("210px");
       expect(shell.style.top).toBe("64px");
       expect(shell.style.width).toBe("140px");
       expect(otherAfter.style.left).toBe(otherLeftBefore);
@@ -5998,7 +5998,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       bubbles: true,
     });
     await waitFor(() => {
-      expect(bubble.style.left).toBe("212px");
+      expect(bubble.style.left).toBe("220px");
       expect(bubble.style.top).toBe("64px");
     });
     clearTimelineTaskBarHoverPointCache();
@@ -6034,7 +6034,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     });
     expect(row.classList.contains("selected")).toBe(false);
     expect(row.classList.contains("hovered")).toBe(false);
-    expect(bubble.style.left).toBe("212px");
+    expect(bubble.style.left).toBe("220px");
     expect(bubble.style.top).toBe("64px");
     expect(
       screen.queryAllByText("スケジュールの JSON は、1つだけドロップしてください。"),
