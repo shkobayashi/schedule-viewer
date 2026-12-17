@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { flushSync } from "react-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SPEECH_BUBBLE_DEFAULT_DX } from "../model/bubbles";
 import {
@@ -21,11 +22,13 @@ import {
   type McpScreenBridgeHarness,
 } from "../test/chartBarBubblesAppHarness";
 import {
+  CHART_LINK_CHILD,
   CHART_LINK_CONN_BUBBLE,
   CHART_LINK_PRED_BUBBLE,
   CHART_LINK_TASK_A,
   scheduleJsonFilteredConnectionBubble,
   scheduleJsonFilteredPredecessorBubble,
+  scheduleJsonPredecessorBubbleChain,
 } from "../test/chartLinkBubblesAppHarness";
 import {
   CHART_MS_BUBBLE,
@@ -374,6 +377,120 @@ function bodyHost(bubble: HTMLElement): HTMLElement {
   const body = bubble.querySelector(".sidebar-bubble-body");
   if (!(body instanceof HTMLElement)) throw new Error("body missing");
   return body;
+}
+
+function textHost(bubble: HTMLElement): HTMLElement {
+  const text = bubble.querySelector(".sidebar-bubble-text");
+  if (!(text instanceof HTMLElement)) throw new Error("sidebar-bubble-text missing");
+  return text;
+}
+
+// jsdom は pointerup 中に window.event を置かず離散更新を flush しないため、本番の WebKit と違い
+// pointerup が先に drag を消してしまう。このラッパで event を載せて flushSync し、選択確定が
+// finishBoxDrag の登録解除より先に走る WebKit 相当の順序を再現する。
+function installWebKitPointerUpCheckpoint(): () => void {
+  const origAdd = window.addEventListener.bind(window);
+  const origRemove = window.removeEventListener.bind(window);
+  const wrapped = new Map<EventListener, EventListener>();
+  let inCheckpoint = false;
+  window.addEventListener = ((
+    type: string,
+    listener: EventListenerOrEventListenerObject,
+    options?: boolean | AddEventListenerOptions,
+  ) => {
+    if (type !== "pointerup" || typeof listener !== "function") {
+      origAdd(type, listener, options);
+      return;
+    }
+    const wrap: EventListener = (event) => {
+      const view = window as Window & { event?: Event };
+      const previous = view.event;
+      view.event = event;
+      try {
+        listener.call(window, event);
+        if (!inCheckpoint) {
+          inCheckpoint = true;
+          try {
+            flushSync(() => {});
+          } finally {
+            inCheckpoint = false;
+          }
+        }
+      } finally {
+        view.event = previous;
+      }
+    };
+    wrapped.set(listener, wrap);
+    origAdd(type, wrap, options);
+  }) as typeof window.addEventListener;
+  window.removeEventListener = ((
+    type: string,
+    listener: EventListenerOrEventListenerObject,
+    options?: boolean | EventListenerOptions,
+  ) => {
+    const wrap = typeof listener === "function" ? wrapped.get(listener) : undefined;
+    origRemove(type, wrap ?? listener, options);
+  }) as typeof window.removeEventListener;
+  return () => {
+    window.addEventListener = origAdd;
+    window.removeEventListener = origRemove;
+  };
+}
+
+type ClickThenButtons0MoveRow =
+  | "sidebar"
+  | "bar"
+  | "milestone"
+  | "predecessor"
+  | "connection"
+  | "bubble-attached";
+
+function bubbleIdForClickThenMoveRow(row: ClickThenButtons0MoveRow): string {
+  switch (row) {
+    case "sidebar":
+      return PRELOADED_BUBBLE_ID;
+    case "bar":
+      return CHART_BAR_BUBBLE;
+    case "milestone":
+      return CHART_MS_BUBBLE;
+    case "predecessor":
+      return CHART_LINK_PRED_BUBBLE;
+    case "connection":
+      return CHART_LINK_CONN_BUBBLE;
+    case "bubble-attached":
+      return CHART_LINK_CHILD;
+    default:
+      throw new Error(`unknown row: ${row satisfies never}`);
+  }
+}
+
+async function mountForClickThenButtons0MoveRow(row: ClickThenButtons0MoveRow, jsonPath: string) {
+  if (row === "bubble-attached") {
+    await mountApp({ path: jsonPath, contents: scheduleJsonPredecessorBubbleChain() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await expandSidebarUntilTask("実装");
+    await ensureChartLinkVisible();
+    return;
+  }
+  await mountForSpeechBubblePlace(row, jsonPath);
+}
+
+async function bubbleHostForClickThenMoveRow(
+  row: ClickThenButtons0MoveRow,
+  bubbleId: string,
+): Promise<HTMLElement> {
+  if (row === "sidebar") {
+    return waitFor(() => bubbleByText("既存の吹き出し"));
+  }
+  return waitFor(() => {
+    const host = document.querySelector(`[data-bubble-id="${bubbleId}"]`) as HTMLElement | null;
+    if (host == null) {
+      throw new Error(`bubble host missing: ${bubbleId}`);
+    }
+    return host;
+  });
 }
 
 function leftEdgeHost(bubble: HTMLElement): HTMLElement {
@@ -1890,4 +2007,104 @@ describe("SpeechBubbleInteraction", () => {
     },
     20000,
   );
+
+  it("speechBubble_clickThenButtons0MoveDoesNotDrag", async () => {
+    const rows: ClickThenButtons0MoveRow[] = [
+      "sidebar",
+      "bar",
+      "milestone",
+      "predecessor",
+      "connection",
+      "bubble-attached",
+    ];
+    for (const row of rows) {
+      const bubbleId = bubbleIdForClickThenMoveRow(row);
+      const jsonPath = `/tmp/sbi/click-then-buttons0-move-${row}.json`;
+      const restoreCheckpoint = installWebKitPointerUpCheckpoint();
+      try {
+        await mountForClickThenButtons0MoveRow(row, jsonPath);
+        const host = await bubbleHostForClickThenMoveRow(row, bubbleId);
+        const text = textHost(host);
+        const leftBefore = host.style.left;
+        const topBefore = host.style.top;
+        const docBefore = await readCurrentScheduleDocument(mcpBridge, invoke);
+        const bubbleBefore = docBefore.bubbles?.find((item) => item.id === bubbleId);
+        if (bubbleBefore?.dx == null || bubbleBefore.dy == null) {
+          throw new Error(`${row}: bubble dx/dy missing`);
+        }
+        const dxBefore = bubbleBefore.dx;
+        const dyBefore = bubbleBefore.dy;
+        const undoBefore = screen.getByRole("button", { name: "取り消し" }).disabled;
+
+        realPrimaryClick(text, { clientX: 80, clientY: 80 });
+        fireEvent.pointerMove(text, {
+          bubbles: true,
+          button: -1,
+          buttons: 0,
+          pointerId: 1,
+          pointerType: "mouse",
+          clientX: 110,
+          clientY: 96,
+        });
+
+        const hostAfter = document.querySelector(
+          `[data-bubble-id="${bubbleId}"]`,
+        ) as HTMLElement | null;
+        if (hostAfter == null) {
+          throw new Error(`${row}: bubble host missing after move`);
+        }
+        expect(hostAfter.style.left, `${row}: left`).toBe(leftBefore);
+        expect(hostAfter.style.top, `${row}: top`).toBe(topBefore);
+        const docAfter = await readCurrentScheduleDocument(mcpBridge, invoke);
+        const bubbleAfter = docAfter.bubbles?.find((item) => item.id === bubbleId);
+        expect(bubbleAfter?.dx, `${row}: dx`).toBe(dxBefore);
+        expect(bubbleAfter?.dy, `${row}: dy`).toBe(dyBefore);
+        expect(screen.getByRole("button", { name: "取り消し" }).disabled, `${row}: undo`).toBe(
+          undoBefore,
+        );
+      } finally {
+        cleanup();
+        restoreCheckpoint();
+      }
+    }
+  }, 120000);
+
+  it("speechBubble_pressDragReleaseStillMoves", async () => {
+    const jsonPath = "/tmp/sbi/press-drag-release-still-moves.json";
+    await mountForSpeechBubblePlace("predecessor", jsonPath);
+    const bubble = document.querySelector(
+      `[data-bubble-id="${CHART_LINK_PRED_BUBBLE}"]`,
+    ) as HTMLElement;
+    const body = bodyHost(bubble);
+    fireEvent.pointerDown(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      buttons: 1,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(body, {
+      clientX: 83,
+      clientY: 80,
+      button: 0,
+      buttons: 1,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(body, {
+      clientX: 83,
+      clientY: 80,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("205px");
+    expect(bubble.style.width).toBe("140px");
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === CHART_LINK_PRED_BUBBLE);
+    expect(moved?.dx).toBe(15);
+    expect(moved?.dy).toBe(-30);
+    expect(moved?.width).toBe(140);
+  }, 120000);
 });
