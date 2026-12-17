@@ -276,6 +276,7 @@ function linkSnapAnchorsForPolyline(
     matches: (bubble: SpeechBubble) => boolean;
   },
 ): BubbleSnapAnchor[] {
+  void scrollX;
   const linkAnchors: BubbleSnapAnchor[] = [];
   let anyVisible = false;
   for (const ratio of CHART_LINK_RETARGET_RATIOS) {

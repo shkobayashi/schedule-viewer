@@ -333,6 +333,46 @@ function mockTimelineBodyRect(): () => void {
   return () => spy.mockRestore();
 }
 
+function mockChartOverlayRect(): () => void {
+  const rect = new DOMRect(
+    TIMELINE_BODY_RECT.left,
+    TIMELINE_BODY_RECT.top,
+    TIMELINE_BODY_RECT.width,
+    TIMELINE_BODY_RECT.height,
+  );
+  const seen = new Set<HTMLElement>();
+  const restoreFns: Array<() => void> = [];
+  for (const selector of [
+    ".chart-bar-bubbles-overlay",
+    ".chart-link-bubbles-overlay",
+    ".timeline-body",
+  ]) {
+    const el = document.querySelector(selector);
+    if (!(el instanceof HTMLElement) || seen.has(el)) continue;
+    seen.add(el);
+    restoreFns.push(
+      vi.spyOn(el, "getBoundingClientRect").mockReturnValue(rect).mockRestore,
+    );
+  }
+  if (restoreFns.length === 0) throw new Error("chart overlay missing");
+  return () => {
+    for (const restore of restoreFns) restore();
+  };
+}
+
+async function addSpeechBubbleOnScrolledLink(
+  clientX: number,
+  clientY: number,
+): Promise<void> {
+  openTimelineBodyContextMenu(clientX, clientY);
+  const restoreOverlay = mockChartOverlayRect();
+  try {
+    await chooseAddSpeechBubbleFromMenu();
+  } finally {
+    restoreOverlay();
+  }
+}
+
 type AnchorDatum = { id: string; x: number; y: number; right: number };
 
 function readTimelineClipTop(): number {
@@ -710,7 +750,7 @@ function scrolledLinkContextPoint(
     if (correctRatio === buggyRatio) return;
     if (
       !LINK_ATTACH_DISTANCE_RATIOS.includes(
-        correctRatio as (typeof LINK_ATTACH_DISTANCE_RATIOS)[number],
+        attach.ratio as (typeof LINK_ATTACH_DISTANCE_RATIOS)[number],
       )
     ) {
       return;
@@ -1525,15 +1565,14 @@ describe("AddSpeechBubbleTargets", () => {
           CHART_LINK_TASK_B,
         );
         const pointHit = scrolledLinkContextPoint(scheduleDoc, link);
-        openTimelineBodyContextMenu(pointHit.clientX, pointHit.clientY);
-        await chooseAddSpeechBubbleFromMenu();
+        await addSpeechBubbleOnScrolledLink(pointHit.clientX, pointHit.clientY);
         await dismissAutoEditIfPresent();
         const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
         assertLatestBubble(
           doc,
           0,
           { kind: "predecessor", id: CHART_LINK_TASK_B, peer: CHART_LINK_TASK_A },
-          { side: "right", ratio: 1 },
+          pointHit.attach,
         );
       },
     },
@@ -1554,15 +1593,14 @@ describe("AddSpeechBubbleTargets", () => {
           CHART_LINK_TASK_B,
         );
         const pointHit = scrolledLinkContextPoint(scheduleDoc, link);
-        openTimelineBodyContextMenu(pointHit.clientX, pointHit.clientY);
-        await chooseAddSpeechBubbleFromMenu();
+        await addSpeechBubbleOnScrolledLink(pointHit.clientX, pointHit.clientY);
         await dismissAutoEditIfPresent();
         const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
         assertLatestBubble(
           doc,
           0,
           { kind: "predecessor", id: CHART_LINK_TASK_B, peer: CHART_LINK_TASK_A },
-          { side: "right", ratio: 0 },
+          pointHit.attach,
         );
       },
     },
@@ -1583,15 +1621,14 @@ describe("AddSpeechBubbleTargets", () => {
           CHART_LINK_TASK_C,
         );
         const pointHit = scrolledLinkContextPoint(scheduleDoc, link);
-        openTimelineBodyContextMenu(pointHit.clientX, pointHit.clientY);
-        await chooseAddSpeechBubbleFromMenu();
+        await addSpeechBubbleOnScrolledLink(pointHit.clientX, pointHit.clientY);
         await dismissAutoEditIfPresent();
         const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
         assertLatestBubble(
           doc,
           0,
           { kind: "connection", id, peer },
-          { side: "right", ratio: 0 },
+          pointHit.attach,
         );
       },
     },
@@ -1712,12 +1749,18 @@ describe("AddSpeechBubbleTargets", () => {
     });
     const handleRect = handle.getBoundingClientRect();
     fireEvent.pointerDown(handle, {
+      buttons: 1,
       button: 0,
       pointerId: 3,
       clientX: handleRect.left + handleRect.width / 2,
       clientY: handleRect.top + handleRect.height / 2,
     });
-    fireEvent.pointerMove(handle, { pointerId: 3, clientX: 4, clientY: 4 });
+    fireEvent.pointerMove(handle, {
+      buttons: 1,
+      pointerId: 3,
+      clientX: 4,
+      clientY: 4,
+    });
     await waitFor(() => {
       const candidates = document.querySelectorAll(
         '.sidebar-bubble-retarget-candidate[data-retarget-link-kind="predecessor"]',
