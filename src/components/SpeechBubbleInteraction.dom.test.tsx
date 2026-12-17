@@ -580,6 +580,49 @@ function gestureTargetForDragGateRow(
   throw new Error(`unknown drag gate row: ${row}`);
 }
 
+function realPrimaryClickClientForDragGateTailGesture(
+  row: DragGateRow,
+  target: Element,
+): { clientX: number; clientY: number } {
+  if (row === "predecessor-tail") {
+    const rect = target.getBoundingClientRect();
+    return {
+      clientX: rect.right - 3,
+      clientY: rect.top + rect.height / 2,
+    };
+  }
+  return { clientX: 80, clientY: 80 };
+}
+
+function retargetRowCandidateCenterForDragGateTailRow(row: DragGateRow): {
+  clientX: number;
+  clientY: number;
+} {
+  const overlaySelector = tailOverlaySelectorForMountKey(mountKeyForDragGateRow(row));
+  const overlay = document.querySelector(overlaySelector);
+  if (!(overlay instanceof HTMLElement)) {
+    throw new Error(`${row}: tail overlay missing: ${overlaySelector}`);
+  }
+  const candidate = overlay.querySelector("[data-retarget-row-id]");
+  if (!(candidate instanceof HTMLElement)) {
+    throw new Error(`${row}: retarget row candidate missing after pointerdown`);
+  }
+  const left = Number.parseFloat(candidate.style.left);
+  const top = Number.parseFloat(candidate.style.top);
+  const width = Number.parseFloat(candidate.style.width);
+  const height = Number.parseFloat(candidate.style.height);
+  if (![left, top, width, height].every((n) => Number.isFinite(n))) {
+    throw new Error(
+      `${row}: retarget row candidate style not numeric: left=${candidate.style.left} top=${candidate.style.top} width=${candidate.style.width} height=${candidate.style.height}`,
+    );
+  }
+  const overlayRect = overlay.getBoundingClientRect();
+  return {
+    clientX: overlayRect.left + left + width / 2,
+    clientY: overlayRect.top + top + height / 2,
+  };
+}
+
 type DragGateSnapshot = {
   left: string;
   top: string;
@@ -2226,14 +2269,17 @@ describe("SpeechBubbleInteraction", () => {
       try {
         await mountForClickThenButtons0MoveRow(mountKey, jsonPath);
         const host = await bubbleHostForClickThenMoveRow(mountKey, bubbleId);
-        if (isDragGateEdgeRow(row)) {
+        if (isDragGateEdgeRow(row) || isDragGateTailRow(row)) {
           realPrimaryClick(bodyHost(host), { clientX: 80, clientY: 80 });
           await expectSelectedBubbleIds([bubbleId]);
         }
         const snapshot = await recordDragGateSnapshot(host, bubbleId, row);
         const target = gestureTargetForDragGateRow(row, host, bubbleId);
 
-        realPrimaryClick(target, { clientX: 80, clientY: 80 });
+        const tailGestureClick = isDragGateTailRow(row)
+          ? realPrimaryClickClientForDragGateTailGesture(row, target)
+          : { clientX: 80, clientY: 80 };
+        realPrimaryClick(target, tailGestureClick);
         fireEvent.pointerMove(target, {
           bubbles: true,
           button: -1,
@@ -2268,7 +2314,7 @@ describe("SpeechBubbleInteraction", () => {
       try {
         await mountForClickThenButtons0MoveRow(mountKey, jsonPath);
         const host = await bubbleHostForClickThenMoveRow(mountKey, bubbleId);
-        if (isDragGateEdgeRow(row)) {
+        if (isDragGateEdgeRow(row) || isDragGateTailRow(row)) {
           realPrimaryClick(bodyHost(host), { clientX: 80, clientY: 80 });
           await expectSelectedBubbleIds([bubbleId]);
         }
@@ -2284,14 +2330,17 @@ describe("SpeechBubbleInteraction", () => {
           clientX: 80,
           clientY: 80,
         });
+        const moveClient = isDragGateTailRow(row)
+          ? retargetRowCandidateCenterForDragGateTailRow(row)
+          : { clientX: 110, clientY: 96 };
         fireEvent.pointerMove(target, {
           bubbles: true,
           button: 0,
           buttons: 1,
           pointerId: 1,
           pointerType: "mouse",
-          clientX: 110,
-          clientY: 96,
+          clientX: moveClient.clientX,
+          clientY: moveClient.clientY,
         });
         fireEvent.pointerCancel(window, {
           bubbles: true,
@@ -2321,7 +2370,7 @@ describe("SpeechBubbleInteraction", () => {
       try {
         await mountForClickThenButtons0MoveRow(mountKey, jsonPath);
         const host = await bubbleHostForClickThenMoveRow(mountKey, bubbleId);
-        if (isDragGateEdgeRow(row)) {
+        if (isDragGateEdgeRow(row) || isDragGateTailRow(row)) {
           realPrimaryClick(bodyHost(host), { clientX: 80, clientY: 80 });
           await expectSelectedBubbleIds([bubbleId]);
         }
@@ -2337,14 +2386,17 @@ describe("SpeechBubbleInteraction", () => {
           clientX: 80,
           clientY: 80,
         });
+        const moveClientLost = isDragGateTailRow(row)
+          ? retargetRowCandidateCenterForDragGateTailRow(row)
+          : { clientX: 110, clientY: 96 };
         fireEvent.pointerMove(target, {
           bubbles: true,
           button: 0,
           buttons: 1,
           pointerId: 1,
           pointerType: "mouse",
-          clientX: 110,
-          clientY: 96,
+          clientX: moveClientLost.clientX,
+          clientY: moveClientLost.clientY,
         });
         window.dispatchEvent(
           new PointerEvent("lostpointercapture", {
