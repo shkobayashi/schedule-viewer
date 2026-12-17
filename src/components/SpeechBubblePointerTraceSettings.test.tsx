@@ -33,7 +33,7 @@ describe("SpeechBubblePointerTraceSettings", () => {
   });
 
   it("pointer trace settings and recording stay off in production builds", async () => {
-    vi.stubEnv("DEV", "");
+    vi.stubEnv("DEV", false);
     vi.stubEnv("MODE", "production");
     vi.resetModules();
 
