@@ -445,6 +445,23 @@ type ClickThenButtons0MoveRow =
   | "connection"
   | "bubble-attached";
 
+type DragGateRow =
+  | "sidebar-body"
+  | "bar-body"
+  | "milestone-body"
+  | "predecessor-body"
+  | "connection-body"
+  | "bubble-attached-body"
+  | "sidebar-tail"
+  | "bar-tail"
+  | "milestone-tail"
+  | "predecessor-tail"
+  | "connection-tail"
+  | "sidebar-edge-left"
+  | "sidebar-edge-right"
+  | "bar-edge-left"
+  | "bar-edge-right";
+
 function bubbleIdForClickThenMoveRow(row: ClickThenButtons0MoveRow): string {
   switch (row) {
     case "sidebar":
@@ -491,6 +508,134 @@ async function bubbleHostForClickThenMoveRow(
     }
     return host;
   });
+}
+
+function mountKeyForDragGateRow(row: DragGateRow): ClickThenButtons0MoveRow {
+  if (row.startsWith("bubble-attached")) return "bubble-attached";
+  if (row.startsWith("sidebar")) return "sidebar";
+  if (row.startsWith("bar")) return "bar";
+  if (row.startsWith("milestone")) return "milestone";
+  if (row.startsWith("predecessor")) return "predecessor";
+  if (row.startsWith("connection")) return "connection";
+  throw new Error(`unknown drag gate row: ${row satisfies never}`);
+}
+
+function tailOverlaySelectorForMountKey(mountKey: ClickThenButtons0MoveRow): string {
+  switch (mountKey) {
+    case "sidebar":
+      return ".sidebar-bubbles-overlay";
+    case "bar":
+      return ".chart-bar-bubbles-overlay";
+    case "milestone":
+      return ".chart-milestone-bubbles-overlay";
+    case "predecessor":
+    case "connection":
+    case "bubble-attached":
+      return ".chart-link-bubbles-overlay";
+    default:
+      throw new Error(`unknown mount key: ${mountKey satisfies never}`);
+  }
+}
+
+function isDragGateEdgeRow(row: DragGateRow): boolean {
+  return row.endsWith("-edge-left") || row.endsWith("-edge-right");
+}
+
+function isDragGateTailRow(row: DragGateRow): boolean {
+  return row.endsWith("-tail");
+}
+
+function gestureTargetForDragGateRow(
+  row: DragGateRow,
+  host: HTMLElement,
+  bubbleId: string,
+): Element {
+  if (row.endsWith("-body")) {
+    return textHost(host);
+  }
+  if (isDragGateTailRow(row)) {
+    const overlay = tailOverlaySelectorForMountKey(mountKeyForDragGateRow(row));
+    const tail = document.querySelector(
+      `${overlay} .sidebar-bubble-tail-hit[data-bubble-id="${bubbleId}"]`,
+    );
+    if (tail == null) {
+      throw new Error(`${row}: tail hit missing`);
+    }
+    return tail;
+  }
+  if (row.endsWith("-edge-left")) {
+    const edge = host.querySelector('.sidebar-bubble-edge-hit[data-bubble-edge="left"]');
+    if (!(edge instanceof HTMLElement)) {
+      throw new Error(`${row}: left edge missing`);
+    }
+    return edge;
+  }
+  if (row.endsWith("-edge-right")) {
+    const edge = host.querySelector('.sidebar-bubble-edge-hit[data-bubble-edge="right"]');
+    if (!(edge instanceof HTMLElement)) {
+      throw new Error(`${row}: right edge missing`);
+    }
+    return edge;
+  }
+  throw new Error(`unknown drag gate row: ${row satisfies never}`);
+}
+
+type DragGateSnapshot = {
+  left: string;
+  top: string;
+  width: string;
+  dx: number;
+  dy: number;
+  docWidth: number;
+  undoDisabled: boolean;
+  targetJson?: string;
+};
+
+async function recordDragGateSnapshot(
+  host: HTMLElement,
+  bubbleId: string,
+  row: DragGateRow,
+): Promise<DragGateSnapshot> {
+  const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+  const bubble = doc.bubbles?.find((item) => item.id === bubbleId);
+  if (bubble?.dx == null || bubble.dy == null || bubble.width == null) {
+    throw new Error(`${row}: bubble dx/dy/width missing`);
+  }
+  const snapshot: DragGateSnapshot = {
+    left: host.style.left,
+    top: host.style.top,
+    width: host.style.width,
+    dx: bubble.dx,
+    dy: bubble.dy,
+    docWidth: bubble.width,
+    undoDisabled: screen.getByRole("button", { name: "取り消し" }).hasAttribute("disabled"),
+  };
+  if (isDragGateTailRow(row)) {
+    snapshot.targetJson = JSON.stringify(bubble.target);
+  }
+  return snapshot;
+}
+
+function expectDragGateUnchanged(
+  row: DragGateRow,
+  hostAfter: HTMLElement,
+  bubbleAfter: { dx?: number; dy?: number; width?: number; target?: unknown } | undefined,
+  snapshot: DragGateSnapshot,
+) {
+  expect(hostAfter.style.left, `${row}: left`).toBe(snapshot.left);
+  expect(hostAfter.style.top, `${row}: top`).toBe(snapshot.top);
+  expect(hostAfter.style.width, `${row}: width`).toBe(snapshot.width);
+  expect(bubbleAfter?.dx, `${row}: dx`).toBe(snapshot.dx);
+  expect(bubbleAfter?.dy, `${row}: dy`).toBe(snapshot.dy);
+  expect(bubbleAfter?.width, `${row}: doc width`).toBe(snapshot.docWidth);
+  expect(
+    screen.getByRole("button", { name: "取り消し" }).hasAttribute("disabled"),
+    `${row}: undo`,
+  ).toBe(snapshot.undoDisabled);
+  if (isDragGateTailRow(row)) {
+    expect(JSON.stringify(bubbleAfter?.target), `${row}: target`).toBe(snapshot.targetJson);
+    expect(document.querySelectorAll(".sidebar-bubble-tail-preview"), `${row}: tail preview`).toHaveLength(0);
+  }
 }
 
 function leftEdgeHost(bubble: HTMLElement): HTMLElement {
@@ -2054,39 +2199,42 @@ describe("SpeechBubbleInteraction", () => {
     20000,
   );
 
-  const CLICK_THEN_MOVE_ROWS: ClickThenButtons0MoveRow[] = [
-    "sidebar",
-    "bar",
-    "milestone",
-    "predecessor",
-    "connection",
-    "bubble-attached",
+  const DRAG_GATE_ROWS: DragGateRow[] = [
+    "sidebar-body",
+    "bar-body",
+    "milestone-body",
+    "predecessor-body",
+    "connection-body",
+    "bubble-attached-body",
+    "sidebar-tail",
+    "bar-tail",
+    "milestone-tail",
+    "predecessor-tail",
+    "connection-tail",
+    "sidebar-edge-left",
+    "sidebar-edge-right",
+    "bar-edge-left",
+    "bar-edge-right",
   ];
 
   it("speechBubble_webkitFlushThenButtons1MoveDoesNotDrag", async () => {
-    for (const row of CLICK_THEN_MOVE_ROWS) {
-      const bubbleId = bubbleIdForClickThenMoveRow(row);
+    for (const row of DRAG_GATE_ROWS) {
+      const mountKey = mountKeyForDragGateRow(row);
+      const bubbleId = bubbleIdForClickThenMoveRow(mountKey);
       const jsonPath = `/tmp/sbi/webkit-flush-buttons1-move-${row}.json`;
       const restoreCheckpoint = installWebKitPointerUpCheckpoint();
       try {
-        await mountForClickThenButtons0MoveRow(row, jsonPath);
-        const host = await bubbleHostForClickThenMoveRow(row, bubbleId);
-        const text = textHost(host);
-        const leftBefore = host.style.left;
-        const topBefore = host.style.top;
-        const docBefore = await readCurrentScheduleDocument(mcpBridge, invoke);
-        const bubbleBefore = docBefore.bubbles?.find((item) => item.id === bubbleId);
-        if (bubbleBefore?.dx == null || bubbleBefore.dy == null) {
-          throw new Error(`${row}: bubble dx/dy missing`);
+        await mountForClickThenButtons0MoveRow(mountKey, jsonPath);
+        const host = await bubbleHostForClickThenMoveRow(mountKey, bubbleId);
+        if (isDragGateEdgeRow(row)) {
+          realPrimaryClick(bodyHost(host), { clientX: 80, clientY: 80 });
+          await expectSelectedBubbleIds([bubbleId]);
         }
-        const dxBefore = bubbleBefore.dx;
-        const dyBefore = bubbleBefore.dy;
-        const undoBefore = screen
-          .getByRole("button", { name: "取り消し" })
-          .hasAttribute("disabled");
+        const snapshot = await recordDragGateSnapshot(host, bubbleId, row);
+        const target = gestureTargetForDragGateRow(row, host, bubbleId);
 
-        realPrimaryClick(text, { clientX: 80, clientY: 80 });
-        fireEvent.pointerMove(text, {
+        realPrimaryClick(target, { clientX: 80, clientY: 80 });
+        fireEvent.pointerMove(target, {
           bubbles: true,
           button: -1,
           buttons: 1,
@@ -2102,16 +2250,9 @@ describe("SpeechBubbleInteraction", () => {
         if (hostAfter == null) {
           throw new Error(`${row}: bubble host missing after move`);
         }
-        expect(hostAfter.style.left, `${row}: left`).toBe(leftBefore);
-        expect(hostAfter.style.top, `${row}: top`).toBe(topBefore);
         const docAfter = await readCurrentScheduleDocument(mcpBridge, invoke);
         const bubbleAfter = docAfter.bubbles?.find((item) => item.id === bubbleId);
-        expect(bubbleAfter?.dx, `${row}: dx`).toBe(dxBefore);
-        expect(bubbleAfter?.dy, `${row}: dy`).toBe(dyBefore);
-        expect(
-          screen.getByRole("button", { name: "取り消し" }).hasAttribute("disabled"),
-          `${row}: undo`,
-        ).toBe(undoBefore);
+        expectDragGateUnchanged(row, hostAfter, bubbleAfter, snapshot);
       } finally {
         cleanup();
         restoreCheckpoint();
@@ -2120,27 +2261,21 @@ describe("SpeechBubbleInteraction", () => {
   }, 180000);
 
   it("speechBubble_buttons0MoveWithoutPointerUpDoesNotDrag", async () => {
-    for (const row of CLICK_THEN_MOVE_ROWS) {
-      const bubbleId = bubbleIdForClickThenMoveRow(row);
+    for (const row of DRAG_GATE_ROWS) {
+      const mountKey = mountKeyForDragGateRow(row);
+      const bubbleId = bubbleIdForClickThenMoveRow(mountKey);
       const jsonPath = `/tmp/sbi/buttons0-move-no-pointerup-${row}.json`;
       try {
-        await mountForClickThenButtons0MoveRow(row, jsonPath);
-        const host = await bubbleHostForClickThenMoveRow(row, bubbleId);
-        const text = textHost(host);
-        const leftBefore = host.style.left;
-        const topBefore = host.style.top;
-        const docBefore = await readCurrentScheduleDocument(mcpBridge, invoke);
-        const bubbleBefore = docBefore.bubbles?.find((item) => item.id === bubbleId);
-        if (bubbleBefore?.dx == null || bubbleBefore.dy == null) {
-          throw new Error(`${row}: bubble dx/dy missing`);
+        await mountForClickThenButtons0MoveRow(mountKey, jsonPath);
+        const host = await bubbleHostForClickThenMoveRow(mountKey, bubbleId);
+        if (isDragGateEdgeRow(row)) {
+          realPrimaryClick(bodyHost(host), { clientX: 80, clientY: 80 });
+          await expectSelectedBubbleIds([bubbleId]);
         }
-        const dxBefore = bubbleBefore.dx;
-        const dyBefore = bubbleBefore.dy;
-        const undoBefore = screen
-          .getByRole("button", { name: "取り消し" })
-          .hasAttribute("disabled");
+        const snapshot = await recordDragGateSnapshot(host, bubbleId, row);
+        const target = gestureTargetForDragGateRow(row, host, bubbleId);
 
-        fireEvent.pointerDown(text, {
+        fireEvent.pointerDown(target, {
           bubbles: true,
           button: 0,
           buttons: 1,
@@ -2149,7 +2284,7 @@ describe("SpeechBubbleInteraction", () => {
           clientX: 80,
           clientY: 80,
         });
-        fireEvent.pointerMove(text, {
+        fireEvent.pointerMove(target, {
           bubbles: true,
           button: -1,
           buttons: 0,
@@ -2165,16 +2300,9 @@ describe("SpeechBubbleInteraction", () => {
         if (hostAfter == null) {
           throw new Error(`${row}: bubble host missing after move`);
         }
-        expect(hostAfter.style.left, `${row}: left`).toBe(leftBefore);
-        expect(hostAfter.style.top, `${row}: top`).toBe(topBefore);
         const docAfter = await readCurrentScheduleDocument(mcpBridge, invoke);
         const bubbleAfter = docAfter.bubbles?.find((item) => item.id === bubbleId);
-        expect(bubbleAfter?.dx, `${row}: dx`).toBe(dxBefore);
-        expect(bubbleAfter?.dy, `${row}: dy`).toBe(dyBefore);
-        expect(
-          screen.getByRole("button", { name: "取り消し" }).hasAttribute("disabled"),
-          `${row}: undo`,
-        ).toBe(undoBefore);
+        expectDragGateUnchanged(row, hostAfter, bubbleAfter, snapshot);
       } finally {
         cleanup();
       }
