@@ -154,6 +154,7 @@ export async function prepareTimelineTaskBarHoverPoint(
 export async function fireTimelineBodyMouseMoveOverTaskRow(
   taskRow: HTMLElement,
   scheduleDocument: ScheduleDocument,
+  options?: { buttons?: number; bubbles?: boolean },
 ) {
   void scheduleDocument;
   const taskId = taskRow.getAttribute("data-task-id");
@@ -165,7 +166,8 @@ export async function fireTimelineBodyMouseMoveOverTaskRow(
     fireEvent.mouseMove(timelineBody, {
       clientX: point.clientX,
       clientY: point.clientY,
-      bubbles: true,
+      buttons: options?.buttons ?? 0,
+      bubbles: options?.bubbles ?? true,
     });
     await flushTimelineBodyPointerFrame();
   } finally {

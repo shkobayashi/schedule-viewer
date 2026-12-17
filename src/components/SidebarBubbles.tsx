@@ -930,7 +930,7 @@ export function SidebarBubbles({
     };
     const onMouseMove = (event: MouseEvent) => {
       const drag = dragRef.current;
-      if (drag == null || event.buttons === 0) return;
+      if (drag == null) return;
       applyDragPointerMoveRef.current(
         event.clientX,
         event.clientY,

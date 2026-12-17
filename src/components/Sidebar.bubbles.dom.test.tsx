@@ -6675,7 +6675,9 @@ describe("Sidebar bubble retarget handle", () => {
       throw new Error("task row missing before timeline hover");
     }
     await prepareTimelineTaskBarHoverPoint(rowForTimelineHover, scheduleDocument);
-    await fireTimelineBodyMouseMoveOverTaskRow(rowForTimelineHover, scheduleDocument);
+    await fireTimelineBodyMouseMoveOverTaskRow(rowForTimelineHover, scheduleDocument, {
+      bubbles: false,
+    });
     await waitFor(() => {
       const rowAfterTimelineMove = document.querySelector(
         `[data-task-id="${rowTaskId}"]`,
