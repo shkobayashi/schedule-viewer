@@ -7,7 +7,7 @@ import {
   chartLinkSpeechBubbles,
   layoutVisibleChartLinkBubblePaints,
 } from "../model/chartLinkBubbleLayout";
-import type { RowRetargetCandidate } from "../model/bubbleLayout";
+import type { BubbleSnapAnchor } from "../model/bubbleSnapAnchor";
 import type { TimelineLinkPolyline } from "../model/timelineLinkPolylines";
 import type { BubbleBorderWidth } from "../model/viewPreferences";
 import type { ScheduleId, SpeechBubble } from "../model/types";
@@ -65,7 +65,7 @@ type ChartLinkBubblesProps = {
     dx?: number,
   ) => void;
   onSpeechBubbleDraggingChange?: (dragging: boolean) => void;
-  rowRetargetCandidates?: readonly RowRetargetCandidate[];
+  rowRetargetCandidates?: readonly BubbleSnapAnchor[];
   onCommitSpeechBubbleText?: (bubbleId: ScheduleId, text: string) => void;
   requestEditBubbleId?: ScheduleId | null;
   onRequestEditBubbleConsumed?: () => void;

@@ -9,6 +9,7 @@ import {
   stickyDrawForRowIndex,
   type SidebarBubblePaintLayout,
 } from "./bubbleLayout";
+import type { BubbleSnapAnchor } from "./bubbleSnapAnchor";
 import type { StickyDraw } from "./stickyRows";
 import { speechBubblesById, speechBubblesFollowingRoot } from "./bubbleGraph";
 import {
@@ -373,6 +374,55 @@ export function chartBarBubbleAttachForContextMenuClick(input: {
     y: input.clientY - overlayRect.top,
   };
   return bubbleAttachFromNearestBarMidpoint(bar, pointer);
+}
+
+const CHART_BAR_SNAP_SIDES: readonly BubbleAttach["side"][] = [
+  "top",
+  "right",
+  "bottom",
+  "left",
+];
+
+export function chartBarSnapAnchors(
+  env: ChartBarBubbleLayoutEnv,
+): BubbleSnapAnchor[] {
+  const out: BubbleSnapAnchor[] = [];
+  for (const row of env.rows) {
+    if (row.type !== "task") continue;
+    const taskId = row.task.id;
+    const bar = chartBarBodyRectForTask(env, taskId);
+    if (bar == null) continue;
+    const left = bar.x - env.scrollX;
+    const right = left + bar.width;
+    if (right <= 0 || left >= env.viewportWidth) continue;
+    const box = {
+      left,
+      top: bar.y,
+      width: bar.width,
+      height: bar.height,
+    };
+    for (const side of CHART_BAR_SNAP_SIDES) {
+      const point = bubbleAttachPointOnBox(box, { side, ratio: 0.5 });
+      out.push({
+        key: `bar-${taskId}-${side}`,
+        x: point.x,
+        y: point.y,
+        target: { kind: "bar", id: taskId },
+        attach: { side, ratio: 0.5 },
+        dataset: {
+          "data-retarget-bar-id": taskId,
+          "data-retarget-side": side,
+        },
+        matches: (bubble) =>
+          bubble.target.kind === "bar" &&
+          bubble.target.id === taskId &&
+          bubble.attach.side === side &&
+          bubble.attach.ratio === 0.5,
+        cycleBubbleId: null,
+      });
+    }
+  }
+  return out;
 }
 
 /** チャート上の吹き出しだけ（`target.kind: bar` 根とその子）。 */

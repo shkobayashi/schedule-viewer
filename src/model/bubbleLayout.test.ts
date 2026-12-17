@@ -364,7 +364,7 @@ describe("bubbleLayout", () => {
       sidebarWidth: 200,
       scale: 1,
     });
-    expect(candidates.map((item) => item.rowId)).toEqual(["visible"]);
+    expect(candidates.map((item) => item.target.id)).toEqual(["visible"]);
   });
 
   it("visibleRowRetargetCandidates_omitsRowsOutsideViewport", () => {
@@ -379,7 +379,7 @@ describe("bubbleLayout", () => {
       sidebarWidth: 200,
       scale: 1,
     });
-    expect(candidates.map((item) => item.rowId)).toEqual(["visible"]);
+    expect(candidates.map((item) => item.target.id)).toEqual(["visible"]);
   });
 });
 
