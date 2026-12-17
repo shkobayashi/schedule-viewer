@@ -923,7 +923,7 @@ describe("SpeechBubbleInteraction", () => {
     fireEvent.pointerMove(edge, {
       buttons: 1, clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     fireEvent.pointerUp(edge, { clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
-    expect(bubble.style.left).toBe("202px");
+    expect(bubble.style.left).toBe("210px");
     expect(bubble.style.width).toBe("150px");
     const after = await readCurrentScheduleDocument(mcpBridge, invoke);
     const moved = after.bubbles?.find((item) => item.id === CHART_LINK_PRED_BUBBLE);
@@ -947,7 +947,7 @@ describe("SpeechBubbleInteraction", () => {
       buttons: 1, clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     fireEvent.pointerUp(body, { clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
     await expectSelectedBubbleIds([CHART_LINK_PRED_BUBBLE]);
-    expect(bubble.style.left).toBe("205px");
+    expect(bubble.style.left).toBe("213px");
     expect(bubble.style.width).toBe("140px");
     const after = await readCurrentScheduleDocument(mcpBridge, invoke);
     const moved = after.bubbles?.find((item) => item.id === CHART_LINK_PRED_BUBBLE);
@@ -967,11 +967,11 @@ describe("SpeechBubbleInteraction", () => {
     fireEvent.pointerDown(bubble, {
       buttons: 1, clientX: 20, clientY: 80, button: 0, pointerId: 1, bubbles: true });
     await expectSelectedBubbleIds([]);
-    expect(bubble.style.left).toBe("202px");
+    expect(bubble.style.left).toBe("210px");
     expect(bubble.style.width).toBe("140px");
     fireEvent.pointerUp(bubble, { clientX: 20, clientY: 80, button: 0, pointerId: 1, bubbles: true });
     await expectSelectedBubbleIds([CHART_LINK_PRED_BUBBLE]);
-    expect(bubble.style.left).toBe("202px");
+    expect(bubble.style.left).toBe("210px");
     expect(bubble.style.width).toBe("140px");
   }, 15000);
 
@@ -2640,7 +2640,7 @@ describe("SpeechBubbleInteraction", () => {
       pointerId: 2,
       bubbles: true,
     });
-    expect(bubble.style.left).toBe("205px");
+    expect(bubble.style.left).toBe("213px");
     expect(bubble.style.width).toBe("140px");
     const after = await readCurrentScheduleDocument(mcpBridge, invoke);
     const moved = after.bubbles?.find((item) => item.id === CHART_LINK_PRED_BUBBLE);

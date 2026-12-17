@@ -19,6 +19,10 @@ import {
 import { taskBarRectInBody } from "./taskBarLayout";
 import { daysBetween } from "./dates";
 import { SPEECH_BUBBLE_DEFAULT_ATTACH } from "./bubbleAttach";
+import {
+  chartBubbleSpanVisibleInViewport,
+  chartBubbleViewportX,
+} from "./chartBubbleViewport";
 import type { BubbleAttach, ScheduleId, SpeechBubble, VisibleRow } from "./types";
 
 export type ChartBarBubbleLayoutEnv = {
@@ -47,9 +51,13 @@ export function bubbleAttachPointOnBarRect(
   barXInViewportCoordinates: boolean,
 ): { x: number; y: number } {
   const [fracX, fracY] = bubbleAttachFraction(attach);
-  const scrollAdjust = barXInViewportCoordinates ? 0 : scrollX;
+  const space = barXInViewportCoordinates ? "viewport" : "content";
   return {
-    x: bar.x + fracX * bar.width - scrollAdjust,
+    x: chartBubbleViewportX(
+      bar.x + fracX * bar.width,
+      scrollX,
+      space,
+    ),
     y: bar.y + fracY * bar.height,
   };
 }
@@ -94,12 +102,14 @@ function barVisibleInViewport(
   viewportWidth: number,
   barXInViewportCoordinates: boolean,
 ): boolean {
-  const left = bar.x;
-  const right = bar.x + bar.width;
-  if (barXInViewportCoordinates) {
-    return right > 0 && left < viewportWidth;
-  }
-  return right > scrollX && left < scrollX + viewportWidth;
+  const space = barXInViewportCoordinates ? "viewport" : "content";
+  return chartBubbleSpanVisibleInViewport(
+    bar.x,
+    bar.x + bar.width,
+    viewportWidth,
+    scrollX,
+    space,
+  );
 }
 
 export function layoutChartBarBubblePaint(params: {
@@ -322,8 +332,9 @@ export function chartBarViewportRectForTask(
 ): { left: number; top: number; width: number; height: number } | null {
   const bar = chartBarBodyRectForTask(env, taskId);
   if (bar == null) return null;
+  const space = env.barXInViewportCoordinates ? "viewport" : "content";
   return {
-    left: env.barXInViewportCoordinates ? bar.x : bar.x - env.scrollX,
+    left: chartBubbleViewportX(bar.x, env.scrollX, space),
     top: bar.y,
     width: bar.width,
     height: bar.height,
@@ -415,7 +426,8 @@ export function chartBarSnapAnchors(
     const taskId = row.task.id;
     const bar = chartBarBodyRectForTask(env, taskId);
     if (bar == null) continue;
-    const left = bar.x - env.scrollX;
+    const space = env.barXInViewportCoordinates ? "viewport" : "content";
+    const left = chartBubbleViewportX(bar.x, env.scrollX, space);
     const right = left + bar.width;
     if (right <= 0 || left >= env.viewportWidth) continue;
     const box = {

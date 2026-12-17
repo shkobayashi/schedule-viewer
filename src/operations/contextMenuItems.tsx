@@ -92,6 +92,23 @@ export type ContextMenuItemHandlers = {
     clientX: number,
     clientY: number,
   ) => void;
+  createSpeechBubbleForLinkContextMenu: (
+    fromId: ScheduleId,
+    toId: ScheduleId,
+    linkKind: "predecessor" | "connection",
+    clientX: number,
+    clientY: number,
+  ) => void;
+  createSpeechBubbleForMilestoneContextMenu: (
+    milestoneId: ScheduleId,
+    clientX: number,
+    clientY: number,
+  ) => void;
+  createSpeechBubbleForBubbleContextMenu: (
+    bubbleId: ScheduleId,
+    clientX: number,
+    clientY: number,
+  ) => void;
   deleteSpeechBubble: (bubbleId: ScheduleId) => void;
   toggleSpeechBubbleCollapsed: (bubbleId: ScheduleId) => void;
   commitSpeechBubbleStyle: (
@@ -129,6 +146,18 @@ export type BuildContextMenuItemsParams = {
     clientX: number;
     clientY: number;
   };
+  linkContextMenu?: {
+    clientX: number;
+    clientY: number;
+  };
+  milestoneContextMenu?: {
+    clientX: number;
+    clientY: number;
+  };
+  speechBubbleContextMenu?: {
+    clientX: number;
+    clientY: number;
+  };
 };
 
 export function buildContextMenuItems(
@@ -153,6 +182,9 @@ export function buildContextMenuItems(
     colorScheme,
     handlers,
     taskContextMenu,
+    linkContextMenu,
+    milestoneContextMenu,
+    speechBubbleContextMenu,
   } = params;
 
   if (target.kind === "speechBubble") {
@@ -275,6 +307,19 @@ export function buildContextMenuItems(
         onSelect: () => handlers.toggleSpeechBubbleCollapsed(bubbleId),
       });
     }
+    if (!speechBubbleTextEditing) {
+      items.push(
+        speechBubbleAddMenuItem(() => {
+          if (speechBubbleContextMenu != null) {
+            handlers.createSpeechBubbleForBubbleContextMenu(
+              bubbleId,
+              speechBubbleContextMenu.clientX,
+              speechBubbleContextMenu.clientY,
+            );
+          }
+        }),
+      );
+    }
     items.push({
       type: "item",
       id: OPERATION_ID.deleteSpeechBubble,
@@ -288,7 +333,16 @@ export function buildContextMenuItems(
   if (target.kind === "milestone") {
     const milestoneId = target.milestoneId;
     const milestone = milestones.find((item) => item.id === milestoneId);
-    return [
+    const milestoneItems: ContextMenuItem[] = [
+      speechBubbleAddMenuItem(() => {
+        if (milestoneContextMenu != null) {
+          handlers.createSpeechBubbleForMilestoneContextMenu(
+            milestoneId,
+            milestoneContextMenu.clientX,
+            milestoneContextMenu.clientY,
+          );
+        }
+      }),
       {
         type: "item",
         id: OPERATION_ID.hideMilestoneMark,
@@ -346,6 +400,7 @@ export function buildContextMenuItems(
         onSelect: () => handlers.setDeleteMilestoneId(milestoneId),
       },
     ];
+    return milestoneItems;
   }
   if (target.kind === "link") {
     const { fromId, toId, linkKind } = target;
@@ -354,6 +409,17 @@ export function buildContextMenuItems(
         ? OPERATION_ID.unlinkConnection
         : OPERATION_ID.unlinkPredecessor;
     return [
+      speechBubbleAddMenuItem(() => {
+        if (linkContextMenu != null) {
+          handlers.createSpeechBubbleForLinkContextMenu(
+            fromId,
+            toId,
+            linkKind,
+            linkContextMenu.clientX,
+            linkContextMenu.clientY,
+          );
+        }
+      }),
       {
         type: "item",
         id: unlinkOperationId,

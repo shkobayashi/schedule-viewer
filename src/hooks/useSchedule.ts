@@ -1,4 +1,5 @@
 import { rowSpeechBubbleAddOffer } from "../model/bubbleLayout";
+import type { SpeechBubbleAddOffer } from "../model/bubbleSnapAnchor";
 import { BUILTIN_STATUS_ITEMS, defaultStatusId, type StatusItem } from "../model/statusCatalog";
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { useToday } from "./useToday";
@@ -2367,8 +2368,8 @@ export function useSchedule(
     [applyPartialFilterViewState, commitDocument],
   );
 
-  const createSpeechBubbleForBar = useCallback(
-    (taskId: ScheduleId, attach: SpeechBubble["attach"]) => {
+  const createSpeechBubbleFromOffer = useCallback(
+    (offer: SpeechBubbleAddOffer) => {
       let createdId: ScheduleId | null = null;
       commitDocument((doc) => {
         const taken = collectScheduleIds(
@@ -2379,8 +2380,8 @@ export function useSchedule(
         for (const existing of doc.bubbles ?? []) taken.add(existing.id);
         const bubble: SpeechBubble = {
           id: uniqueScheduleId(taken),
-          target: { kind: "bar", id: taskId },
-          attach,
+          target: offer.target,
+          attach: offer.attach,
           dx: SPEECH_BUBBLE_DEFAULT_DX,
           dy: SPEECH_BUBBLE_DEFAULT_DY,
           width: SPEECH_BUBBLE_DEFAULT_WIDTH,
@@ -2396,6 +2397,16 @@ export function useSchedule(
       }
     },
     [applyPartialFilterViewState, commitDocument],
+  );
+
+  const createSpeechBubbleForBar = useCallback(
+    (taskId: ScheduleId, attach: SpeechBubble["attach"]) => {
+      createSpeechBubbleFromOffer({
+        target: { kind: "bar", id: taskId },
+        attach,
+      });
+    },
+    [createSpeechBubbleFromOffer],
   );
 
   const commitSpeechBubbleText = useCallback(
@@ -2842,6 +2853,7 @@ export function useSchedule(
     skipBubbleAutoSelectIdsRef,
     createSpeechBubbleForRow,
     createSpeechBubbleForBar,
+    createSpeechBubbleFromOffer,
     speechBubbleAutoEditId,
     clearSpeechBubbleAutoEdit,
     speechBubbleRequestEditId,
