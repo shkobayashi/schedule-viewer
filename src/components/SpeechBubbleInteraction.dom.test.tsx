@@ -517,7 +517,7 @@ function mountKeyForDragGateRow(row: DragGateRow): ClickThenButtons0MoveRow {
   if (row.startsWith("milestone")) return "milestone";
   if (row.startsWith("predecessor")) return "predecessor";
   if (row.startsWith("connection")) return "connection";
-  throw new Error(`unknown drag gate row: ${row satisfies never}`);
+  throw new Error(`unknown drag gate row: ${row}`);
 }
 
 function tailOverlaySelectorForMountKey(mountKey: ClickThenButtons0MoveRow): string {
@@ -577,7 +577,7 @@ function gestureTargetForDragGateRow(
     }
     return edge;
   }
-  throw new Error(`unknown drag gate row: ${row satisfies never}`);
+  throw new Error(`unknown drag gate row: ${row}`);
 }
 
 type DragGateSnapshot = {
