@@ -45,6 +45,7 @@ import {
   openCommandPalette,
   pressKey,
   realDoubleClick,
+  realPrimaryClick,
 } from "../test/appDomMount";
 import { seedRegressionCatalogs } from "../test/scheduleFileFlowTestEnv";
 import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
@@ -1405,6 +1406,54 @@ describe("SpeechBubbleMultiSelect", () => {
       cleanup();
     }
   }, 120000);
+
+  it("multiSelect_f2UsesSoleSelectionNotHover", async () => {
+    for (const place of PLACES) {
+      const { first, second } = bubbleIdsForPlace(place);
+
+      await mountForPlace(place);
+      const firstBubble = await bubbleElement(place, first);
+      realPrimaryClick(bodyHost(firstBubble));
+      await expectSelectedBubbleIds([first]);
+      const secondExpanded = await bubbleElement(place, second);
+      fireEvent.pointerEnter(secondExpanded);
+      pressKey(document.body, { key: "F2" });
+      await waitFor(() => {
+        const firstHost = document.querySelector(`[data-bubble-id="${first}"]`);
+        if (firstHost == null) throw new Error("first bubble host missing");
+        expect(firstHost.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(1);
+        const secondHost = document.querySelector(`[data-bubble-id="${second}"]`);
+        if (secondHost == null) throw new Error("second bubble host missing");
+        expect(secondHost.querySelector(".sidebar-bubble-textarea")).toBeNull();
+      });
+      await expectSelectedBubbleIds([first]);
+      cleanup();
+
+      await mountForPlace(place);
+      const firstBubbleAgain = await bubbleElement(place, first);
+      realPrimaryClick(bodyHost(firstBubbleAgain));
+      const firstToCollapse = await bubbleElement(place, first);
+      realClick(within(firstToCollapse).getByRole("button", { name: "吹き出しを畳む" }));
+      await waitFor(async () => {
+        await collapsedMarkerElement(first);
+      });
+      const secondExpandedAgain = await bubbleElement(place, second);
+      fireEvent.pointerEnter(secondExpandedAgain);
+      pressKey(document.body, { key: "F2" });
+      await waitFor(() => {
+        const firstHost = document.querySelector(`[data-bubble-id="${first}"]`);
+        if (firstHost == null) throw new Error("first bubble host missing");
+        expect(
+          within(firstHost as HTMLElement).getByRole("button", { name: "吹き出しを畳む" }),
+        ).toBeTruthy();
+        expect(firstHost.querySelector(".sidebar-bubble-textarea")).toBeNull();
+        const secondHost = document.querySelector(`[data-bubble-id="${second}"]`);
+        if (secondHost == null) throw new Error("second bubble host missing");
+        expect(secondHost.querySelector(".sidebar-bubble-textarea")).toBeNull();
+      });
+      cleanup();
+    }
+  }, 180000);
 
   it("multiSelect_outsideUpClearsAllBubbles", async () => {
     for (const place of PLACES) {

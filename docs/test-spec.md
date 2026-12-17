@@ -1496,6 +1496,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `multiSelect_taskOnlyMultiSelectStillMoves` | EDIT-24 |
 | 同上 | `multiSelect_hoverEnterAndKeyCollapseWhenNothingSelected` | EDIT-24 |
 | 同上 | `multiSelect_enterUsesSharedHoverBeforeSelection` | EDIT-24 |
+| 同上 | `multiSelect_f2UsesSoleSelectionNotHover` | EDIT-24 |
 | 同上 | `multiSelect_outsideUpClearsAllBubbles` | EDIT-24 |
 | 同上 | `multiSelect_escRestoresPressSelection` | EDIT-24 |
 | 同上 | `multiSelect_unselectedBubbleDragStartsWhileTaskSelected` | EDIT-24 |
