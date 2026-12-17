@@ -78,6 +78,7 @@ type UseAppKeyboardOptions = {
   onToggleFilterPanel: () => void;
   onToggleTaskConfidence: () => void;
   selectedBubbleId?: ScheduleId | null;
+  selectedBubbleIds?: readonly ScheduleId[];
   speechBubbleTextEditing?: boolean;
   visibleSpeechBubbleCount?: number;
   hoveredBubbleIdRef?: { current: ScheduleId | null };
@@ -151,6 +152,7 @@ export function useAppKeyboard({
   onToggleFilterPanel,
   onToggleTaskConfidence,
   selectedBubbleId = null,
+  selectedBubbleIds = [],
   hoveredBubbleIdRef,
   speechBubbleTextEditing = false,
   visibleSpeechBubbleCount = 0,
@@ -218,6 +220,8 @@ export function useAppKeyboard({
         diffStripListFocused,
         filterPanelOpen,
         selectedBubbleId,
+        selectedBubbleIds,
+        selectedTaskIds: selectedTaskIds,
         hoveredBubbleId: hoveredBubbleIdRef?.current ?? null,
         speechBubbleTextEditing,
         speechBubbleDragInteractionLocked: isSpeechBubbleDragInteractionLocked(),
@@ -272,7 +276,10 @@ export function useAppKeyboard({
       }
       if (action.type === "editSpeechBubble") {
         const bubbleId =
-          selectedBubbleId ?? hoveredBubbleIdRef?.current ?? undefined;
+          action.bubbleId ??
+          hoveredBubbleIdRef?.current ??
+          selectedBubbleId ??
+          undefined;
         onEditSpeechBubble?.(bubbleId);
         return;
       }
@@ -311,6 +318,7 @@ export function useAppKeyboard({
         return;
       }
       if (action.type === "shiftTaskDates") {
+        if (selectedBubbleIds.length > 0) return;
         if (selectedTaskIds.length > 1) {
           moveSelectedTasksByDays(selectedTaskIds, action.deltaDays);
         } else if (selectedTaskId != null) {
@@ -319,6 +327,7 @@ export function useAppKeyboard({
         return;
       }
       if (action.type === "shiftTaskEnd") {
+        if (selectedBubbleIds.length > 0) return;
         if (selectedTaskId != null) {
           shiftTaskEndByDays(selectedTaskId, action.deltaDays);
         }
@@ -435,6 +444,7 @@ export function useAppKeyboard({
     onToggleFilterPanel,
     onToggleTaskConfidence,
     selectedBubbleId,
+    selectedBubbleIds,
     hoveredBubbleIdRef,
     speechBubbleTextEditing,
     visibleSpeechBubbleCount,

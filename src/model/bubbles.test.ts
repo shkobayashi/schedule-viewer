@@ -5,6 +5,7 @@ import {
   collectDisappearingRowIdsForCategory,
   collectDisappearingRowIdsForOutlineBranch,
   mergeBubbleRemoval,
+  moveSpeechBubbleToEnd,
   removeBubblesForDeletedConnection,
   removeBubblesForDeletedMilestones,
   removeBubblesForDeletedPredecessorLink,
@@ -761,5 +762,46 @@ describe("visibleSpeechBubbleOrder", () => {
     expect(stepVisibleSpeechBubbleSelection(order, BUBBLE, "prev")).toBe(BUBBLE);
     expect(stepVisibleSpeechBubbleSelection(order, B2, "next")).toBe(B2);
     expect(stepVisibleSpeechBubbleSelection(order, BUBBLE, "next")).toBe(B2);
+  });
+});
+
+describe("moveSpeechBubbleToEnd", () => {
+  const PARENT = "a1000001-0000-4000-8000-000000000001";
+  const CHILD = "a1000002-0000-4000-8000-000000000002";
+  const OTHER = "a1000003-0000-4000-8000-000000000003";
+  const BAR = "e1000001-0000-4000-8000-000000000001";
+
+  function barBubble(id: string): SpeechBubble {
+    return bubble({ id, target: { kind: "bar", id: BAR } });
+  }
+
+  it("moveSpeechBubbleToEnd_keepsParentBeforeChild", () => {
+    const parentChild = [
+      barBubble(PARENT),
+      bubble({
+        id: CHILD,
+        target: { kind: "bubble", id: PARENT },
+      }),
+    ];
+    expect(moveSpeechBubbleToEnd(parentChild, PARENT)).toBe(parentChild);
+    expect(parentChild.map((b) => b.id)).toEqual([PARENT, CHILD]);
+
+    const parentOtherChild = [
+      barBubble(PARENT),
+      barBubble(OTHER),
+      bubble({
+        id: CHILD,
+        target: { kind: "bubble", id: PARENT },
+      }),
+    ];
+    expect(moveSpeechBubbleToEnd(parentOtherChild, PARENT).map((b) => b.id)).toEqual(
+      [OTHER, PARENT, CHILD],
+    );
+
+    const parentOther = [barBubble(PARENT), barBubble(OTHER)];
+    expect(moveSpeechBubbleToEnd(parentOther, PARENT).map((b) => b.id)).toEqual([
+      OTHER,
+      PARENT,
+    ]);
   });
 });

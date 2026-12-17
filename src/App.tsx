@@ -41,7 +41,7 @@ import {
   visibleSpeechBubbleCount,
   visibleSpeechBubbleIdSet,
 } from "./model/speechBubbleVisibility";
-import { visibleTaskIds } from "./model/taskSelection";
+import { emptyTaskSelection, visibleTaskIds } from "./model/taskSelection";
 import { TaskEditDialog } from "./components/TaskEditDialog";
 import { TaskNoteDialog } from "./components/TaskNoteDialog";
 import { Timeline } from "./components/Timeline";
@@ -3193,6 +3193,9 @@ function App() {
     ) => {
       clearDiffNavigationMark();
       captureBarVisibleSpanForPreserve(taskId);
+      if (!mod.shiftKey && !mod.ctrlKey && !mod.metaKey) {
+        schedule.setSelectedBubbleId(null);
+      }
       schedule.selectTaskWithClick(
         taskId,
         mod,
@@ -4602,13 +4605,25 @@ function App() {
         schedule.createSpeechBubbleForRow(rowId),
       onEditSpeechBubble: () => schedule.requestSpeechBubbleEdit(),
       onDeleteSpeechBubble: () => {
-        if (!singleBubbleActionAllowed(schedule.selectedBubbleIds)) return;
+        if (
+          !singleBubbleActionAllowed(
+            schedule.selectedBubbleIds,
+            schedule.selectedTaskIds,
+          )
+        )
+          return;
         const bubbleId = soleSelectedBubbleId(schedule.selectedBubbleIds);
         if (bubbleId == null) return;
         schedule.deleteSpeechBubble(bubbleId);
       },
       onToggleSpeechBubbleBold: () => {
-        if (!singleBubbleActionAllowed(schedule.selectedBubbleIds)) return;
+        if (
+          !singleBubbleActionAllowed(
+            schedule.selectedBubbleIds,
+            schedule.selectedTaskIds,
+          )
+        )
+          return;
         const bubbleId = soleSelectedBubbleId(schedule.selectedBubbleIds);
         if (bubbleId == null) return;
         const bubble = schedule.bubbles?.find((item) => item.id === bubbleId);
@@ -4617,19 +4632,37 @@ function App() {
         });
       },
       onSetSpeechBubbleFontSizeSm: () => {
-        if (!singleBubbleActionAllowed(schedule.selectedBubbleIds)) return;
+        if (
+          !singleBubbleActionAllowed(
+            schedule.selectedBubbleIds,
+            schedule.selectedTaskIds,
+          )
+        )
+          return;
         const bubbleId = soleSelectedBubbleId(schedule.selectedBubbleIds);
         if (bubbleId == null) return;
         schedule.commitSpeechBubbleStyle(bubbleId, { fontSize: "sm" });
       },
       onSetSpeechBubbleFontSizeMd: () => {
-        if (!singleBubbleActionAllowed(schedule.selectedBubbleIds)) return;
+        if (
+          !singleBubbleActionAllowed(
+            schedule.selectedBubbleIds,
+            schedule.selectedTaskIds,
+          )
+        )
+          return;
         const bubbleId = soleSelectedBubbleId(schedule.selectedBubbleIds);
         if (bubbleId == null) return;
         schedule.commitSpeechBubbleStyle(bubbleId, { fontSize: "md" });
       },
       onSetSpeechBubbleFontSizeLg: () => {
-        if (!singleBubbleActionAllowed(schedule.selectedBubbleIds)) return;
+        if (
+          !singleBubbleActionAllowed(
+            schedule.selectedBubbleIds,
+            schedule.selectedTaskIds,
+          )
+        )
+          return;
         const bubbleId = soleSelectedBubbleId(schedule.selectedBubbleIds);
         if (bubbleId == null) return;
         schedule.commitSpeechBubbleStyle(bubbleId, { fontSize: "lg" });
@@ -4775,6 +4808,7 @@ function App() {
       }
     },
     selectedBubbleId: speechBubblePaletteFields.selectedBubbleId,
+    selectedBubbleIds: schedule.selectedBubbleIds,
     hoveredBubbleIdRef,
     speechBubbleTextEditing: speechBubblePaletteFields.speechBubbleTextEditing,
     visibleSpeechBubbleCount:
@@ -5770,6 +5804,22 @@ input[type="week"],
             speechBubbleAutoEditId={schedule.speechBubbleAutoEditId}
             onSpeechBubbleAutoEditConsumed={schedule.clearSpeechBubbleAutoEdit}
             selectedBubbleId={soleSelectedBubbleId(schedule.selectedBubbleIds)}
+            selectedBubbleIds={schedule.selectedBubbleIds}
+            selectedTaskIdsForBubbles={schedule.selectedTaskIds}
+            setSelectedBubbleIds={schedule.setSelectedBubbleIds}
+            clearTaskSelection={schedule.clearSelection}
+            restoreTaskSelection={(ids) => {
+              schedule.setTaskSelection(
+                ids.length === 0
+                  ? emptyTaskSelection()
+                  : {
+                      ids: [...ids],
+                      anchorId: ids[ids.length - 1]!,
+                      activeId: ids[ids.length - 1]!,
+                    },
+              );
+            }}
+            commandKey={commandKey}
             onSelectedBubbleIdChange={schedule.setSelectedBubbleId}
             speechBubbleRequestEditId={schedule.speechBubbleRequestEditId}
             onSpeechBubbleRequestEditConsumed={

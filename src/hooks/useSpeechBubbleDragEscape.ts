@@ -1,6 +1,30 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { speechBubbleDragIsActive } from "../model/speechBubbleGesture";
 import type { ScheduleId } from "../model/types";
+
+export type SpeechBubbleSelectionAtPress = {
+  selectedBubbleIds: readonly ScheduleId[];
+  selectedTaskIds: readonly ScheduleId[];
+};
+
+export function captureSpeechBubbleSelectionAtPress(
+  selectedBubbleIds: readonly ScheduleId[],
+  selectedTaskIds: readonly ScheduleId[],
+): SpeechBubbleSelectionAtPress {
+  return {
+    selectedBubbleIds: [...selectedBubbleIds],
+    selectedTaskIds: [...selectedTaskIds],
+  };
+}
+
+export function restoreSpeechBubbleSelectionOnDragEscape(
+  selectionAtPress: SpeechBubbleSelectionAtPress,
+  setSelectedBubbleIds: (bubbleIds: ScheduleId[]) => void,
+  restoreTaskSelection: (ids: readonly ScheduleId[]) => void,
+): void {
+  setSelectedBubbleIds([...selectionAtPress.selectedBubbleIds]);
+  restoreTaskSelection(selectionAtPress.selectedTaskIds);
+}
 
 export type SpeechBubbleDragEscapeSnapshot =
   | {
@@ -8,21 +32,21 @@ export type SpeechBubbleDragEscapeSnapshot =
       bubbleId: ScheduleId;
       pointerId: number;
       distancePx: number;
-      wasSelectedAtDown: boolean;
+      selectionAtPress: SpeechBubbleSelectionAtPress;
     }
   | {
       kind: "width";
       bubbleId: ScheduleId;
       pointerId: number;
       widthDragMoved: boolean;
-      wasSelectedAtDown: boolean;
+      selectionAtPress: SpeechBubbleSelectionAtPress;
     }
   | {
       kind: "retarget";
       bubbleId: ScheduleId;
       pointerId: number;
       retargetActive: boolean;
-      wasSelectedAtDown: boolean;
+      selectionAtPress: SpeechBubbleSelectionAtPress;
     }
   | {
       kind: "press";
@@ -50,6 +74,16 @@ export function useSpeechBubbleDragEscape(options: {
     clearSelectionPending,
   } = options;
 
+  const editingBubbleIdRef = useRef(editingBubbleId);
+  const getSnapshotRef = useRef(getSnapshot);
+  const onCancelDragRef = useRef(onCancelDrag);
+  const clearSelectionPendingRef = useRef(clearSelectionPending);
+
+  editingBubbleIdRef.current = editingBubbleId;
+  getSnapshotRef.current = getSnapshot;
+  onCancelDragRef.current = onCancelDrag;
+  clearSelectionPendingRef.current = clearSelectionPending;
+
   useEffect(() => {
     if (!enabled) return;
 
@@ -58,9 +92,9 @@ export function useSpeechBubbleDragEscape(options: {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
         return;
       }
-      if (editingBubbleId != null) return;
+      if (editingBubbleIdRef.current != null) return;
 
-      const snapshot = getSnapshot();
+      const snapshot = getSnapshotRef.current();
       if (snapshot == null || snapshot.kind === "press") return;
 
       const gesture =
@@ -82,17 +116,11 @@ export function useSpeechBubbleDragEscape(options: {
 
       event.preventDefault();
       event.stopImmediatePropagation();
-      clearSelectionPending(snapshot.pointerId);
-      onCancelDrag(snapshot);
+      clearSelectionPendingRef.current(snapshot.pointerId);
+      onCancelDragRef.current(snapshot);
     };
 
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [
-    clearSelectionPending,
-    editingBubbleId,
-    enabled,
-    getSnapshot,
-    onCancelDrag,
-  ]);
+  }, [enabled]);
 }

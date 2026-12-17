@@ -23,6 +23,7 @@ import {
   mountApp,
   pressKey,
   realContextMenu,
+  realPrimaryClick,
   waitForAppReady,
 } from "../test/appDomMount";
 import {
@@ -269,8 +270,14 @@ function bubbleByText(text: string): HTMLElement {
   throw new Error(`bubble not found: ${text}`);
 }
 
+function realPrimaryClickBubbleBody(bubble: HTMLElement): void {
+  const body = bubble.querySelector(".sidebar-bubble-body");
+  if (!(body instanceof HTMLElement)) throw new Error("bubble body missing");
+  realPrimaryClick(body);
+}
+
 async function deleteSelectedBubbleAndUndo(bubble: HTMLElement) {
-  fireEvent.click(bubble);
+  realPrimaryClickBubbleBody(bubble);
   await waitFor(() => expect(bubble.classList.contains("selected")).toBe(true));
   pressKey(document.body, { key: "Delete" });
   await waitFor(() =>
@@ -635,7 +642,12 @@ describe("Sidebar speech bubbles", () => {
     );
     const middle = document.querySelectorAll(".sidebar-bubble")[1];
     if (!(middle instanceof HTMLElement)) throw new Error("middle bubble missing");
-    fireEvent.click(middle);
+    realPrimaryClickBubbleBody(middle);
+    await waitFor(() =>
+      expect(middle.classList.contains("selected")).toBe(true),
+    );
+    const middleBubbleId = middle.getAttribute("data-bubble-id");
+    if (middleBubbleId === null) throw new Error("middle bubble id missing");
     pressKey(document.body, { key: "Delete" });
     await waitFor(() =>
       expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(2),
@@ -644,7 +656,9 @@ describe("Sidebar speech bubbles", () => {
     await waitFor(() =>
       expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(3),
     );
-    const restoredMiddle = document.querySelectorAll(".sidebar-bubble")[1];
+    const restoredMiddle = document.querySelector(
+      `[data-bubble-id="${middleBubbleId}"]`,
+    );
     if (!(restoredMiddle instanceof HTMLElement)) {
       throw new Error("restored middle bubble missing");
     }
@@ -859,12 +873,11 @@ describe("Sidebar speech bubbles", () => {
     fireEvent.pointerEnter(bubble);
     expect(within(bubble).queryByRole("textbox", { hidden: true })).toBeNull();
 
-    const taskName = screen.getByLabelText("タスク名");
+    expect(screen.queryByLabelText("タスク名")).toBeNull();
     pressKey(document.body, { key: "Enter" });
     const textarea = await waitFor(() =>
       within(bubble).getByRole("textbox", { hidden: true }),
     );
-    expect(taskName).not.toHaveFocus();
     expect(textarea).toHaveFocus();
     pressKey(textarea, { key: "Delete" });
     expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(1);
@@ -883,7 +896,7 @@ describe("Sidebar speech bubbles", () => {
       if (!(el instanceof HTMLElement)) throw new Error("bubble missing");
       return el;
     });
-    fireEvent.click(bubble);
+    realPrimaryClickBubbleBody(bubble);
     expect(bubble.classList.contains("selected")).toBe(true);
     fireEvent.click(
       bubble.querySelector('button[aria-label="吹き出しを畳む"]') as HTMLElement,
@@ -1549,7 +1562,7 @@ describe("Sidebar speech bubbles", () => {
     await expandSidebarUntilTask("設計");
 
     const bubble = document.querySelector(".sidebar-bubble") as HTMLElement;
-    fireEvent.click(bubble);
+    realPrimaryClickBubbleBody(bubble);
     await waitFor(() => expect(bubble.classList.contains("selected")).toBe(true));
 
     await runMcpTool(MCP_TOOL_EDIT_PLAN, {
@@ -5904,7 +5917,7 @@ async function mountSmokeWithDesignBubble() {
   await dismissFirstRunIfPresent();
   await expandSidebarUntilTask("設計");
   const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
-  fireEvent.click(bubble);
+  realPrimaryClickBubbleBody(bubble);
   await waitFor(() =>
     expect(document.querySelector(".sidebar-bubble-retarget-handle")).not.toBeNull(),
   );
@@ -5996,7 +6009,7 @@ describe("Sidebar bubble retarget handle", () => {
       expect(screen.getByText("説明を表示しています")).toBeInTheDocument(),
     );
     const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
-    fireEvent.click(bubble);
+    realPrimaryClickBubbleBody(bubble);
     await waitFor(() =>
       expect(document.querySelector(".sidebar-bubble-retarget-handle")).not.toBeNull(),
     );
@@ -6025,7 +6038,7 @@ describe("Sidebar bubble retarget handle", () => {
       expect(screen.getByText("説明を表示しています")).toBeInTheDocument(),
     );
     const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
-    fireEvent.click(bubble);
+    realPrimaryClickBubbleBody(bubble);
     await waitFor(() =>
       expect(document.querySelector(".sidebar-bubble-retarget-handle")).not.toBeNull(),
     );
@@ -6082,7 +6095,7 @@ describe("Sidebar bubble retarget handle", () => {
       expect(screen.getByText("説明を表示しています")).toBeInTheDocument(),
     );
     const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
-    fireEvent.click(bubble);
+    realPrimaryClickBubbleBody(bubble);
     await waitFor(() =>
       expect(document.querySelector(".sidebar-bubble-retarget-handle")).not.toBeNull(),
     );
@@ -6241,7 +6254,7 @@ describe("Sidebar bubble retarget handle", () => {
   it("bubbleOnBubble_collapseParent_hidesChildDom_keepsTwoBubblesInDocument", async () => {
     const parent = await mountBubbleChainForDelete();
     expect(bubbleByText("子吹き出し")).toBeTruthy();
-    fireEvent.click(parent);
+    realPrimaryClickBubbleBody(parent);
     pressKey(document.body, {
       key: "ArrowLeft",
       ctrlKey: true,
@@ -6257,7 +6270,7 @@ describe("Sidebar bubble retarget handle", () => {
 
   it("deleteBubble_withChildren_removesDescendantsWithoutDialog", async () => {
     const parent = await mountBubbleChainForDelete();
-    fireEvent.click(parent);
+    realPrimaryClickBubbleBody(parent);
     pressKey(document.body, { key: "Delete" });
     expect(
       screen.queryByRole("dialog", { name: "吹き出しの削除" }),
@@ -6272,7 +6285,7 @@ describe("Sidebar bubble retarget handle", () => {
 
   it("deleteBubble_withChildren_undoRestoresAllInOneStep", async () => {
     const parent = await mountBubbleChainForDelete();
-    fireEvent.click(parent);
+    realPrimaryClickBubbleBody(parent);
     pressKey(document.body, { key: "Delete" });
     await waitFor(() =>
       expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(0),
@@ -6299,7 +6312,7 @@ describe("Sidebar bubble retarget handle", () => {
     await dismissFirstRunIfPresent();
     await expandSidebarUntilTask("設計");
     const parent = await waitFor(() => bubbleByText("親吹き出し"));
-    fireEvent.click(parent);
+    realPrimaryClickBubbleBody(parent);
     await waitFor(() =>
       expect(document.querySelector(".sidebar-bubble-retarget-handle")).not.toBeNull(),
     );
@@ -6355,7 +6368,7 @@ describe("Sidebar bubble retarget handle", () => {
       expect(el).toBeTruthy();
       return el as HTMLElement;
     });
-    fireEvent.click(child);
+    realPrimaryClickBubbleBody(child);
     const handle = await waitFor(() => {
       const el = document.querySelector(
         ".sidebar-bubble-retarget-handle",
@@ -6416,7 +6429,7 @@ describe("Sidebar bubble retarget handle", () => {
     fireEvent.click(screen.getByRole("button", { name: "今日" }));
     await runMcpTool(MCP_TOOL_SET_VIEW, { scrollX: 0, scrollY: 0 });
     const child = await waitFor(() => bubbleByText("子吹き出し"));
-    fireEvent.click(child);
+    realPrimaryClickBubbleBody(child);
     const handle = await waitFor(() => {
       const el = document.querySelector(
         ".sidebar-bubble-retarget-handle",
@@ -6722,7 +6735,7 @@ describe("Sidebar bubble retarget handle", () => {
       document.querySelectorAll("[data-retarget-bar-id]"),
     ).toHaveLength(0);
     const bubble = await waitFor(() => bubbleByText("設計吹き出し"));
-    fireEvent.click(bubble);
+    realPrimaryClickBubbleBody(bubble);
     const handle = await waitFor(() => {
       const el = document.querySelector(
         ".sidebar-bubble-retarget-handle",

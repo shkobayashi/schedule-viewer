@@ -8,6 +8,7 @@ import {
   type MutableRefObject,
 } from "react";
 import { isSpeechBubbleDragInteractionLocked } from "./useSpeechBubbleDragInteractionLock";
+import { singleBubbleActionAllowed } from "../model/speechBubbleSelection";
 import { speechBubbleEditPressDecision } from "../model/speechBubbleEditPress";
 import type { ScheduleId, SpeechBubble } from "../model/types";
 
@@ -19,6 +20,7 @@ export type UseSpeechBubbleTextEditOptions = {
   selectBubble: (bubbleId: ScheduleId) => void;
   selectedBubbleId: ScheduleId | null;
   hoveredBubbleId?: ScheduleId | null;
+  hoveredBubbleIdRef?: MutableRefObject<ScheduleId | null>;
   autoEditBubbleId?: ScheduleId | null;
   onAutoEditBubbleConsumed?: () => void;
   requestEditBubbleId?: ScheduleId | null;
@@ -26,6 +28,11 @@ export type UseSpeechBubbleTextEditOptions = {
   onEditingBubbleIdChange?: (bubbleId: ScheduleId | null) => void;
   onTextEditingChange?: (editing: boolean) => void;
   enableEnterShortcut?: boolean;
+  selectedBubbleIds?: readonly ScheduleId[];
+  selectedTaskIds?: readonly ScheduleId[];
+  clearTaskSelection?: () => void;
+  collapsedBubbleIds?: ReadonlySet<ScheduleId>;
+  onToggleSpeechBubbleCollapsed?: (bubbleId: ScheduleId) => void;
 };
 
 export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions) {
@@ -37,6 +44,7 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
     selectBubble,
     selectedBubbleId,
     hoveredBubbleId = null,
+    hoveredBubbleIdRef,
     autoEditBubbleId = null,
     onAutoEditBubbleConsumed,
     requestEditBubbleId = null,
@@ -44,6 +52,11 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
     onEditingBubbleIdChange,
     onTextEditingChange,
     enableEnterShortcut = false,
+    selectedBubbleIds: selectedBubbleIdsProp,
+    selectedTaskIds = [],
+    clearTaskSelection,
+    collapsedBubbleIds,
+    onToggleSpeechBubbleCollapsed,
   } = options;
 
   const [editingBubbleId, setEditingBubbleId] = useState<ScheduleId | null>(null);
@@ -126,12 +139,13 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
     (bubble: SpeechBubble) => {
       if (!canEditDocument) return;
       selectBubble(bubble.id);
+      clearTaskSelection?.();
       editSessionBubbleIdRef.current = bubble.id;
       setEditingBubbleId(bubble.id);
       setDraftText(bubble.text);
       escapeRestoreTextRef.current = bubble.text;
     },
-    [canEditDocument, selectBubble, setDraftText],
+    [canEditDocument, clearTaskSelection, selectBubble, setDraftText],
   );
 
   useEffect(() => {
@@ -155,10 +169,31 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
       }
       if (document.querySelector('[role="dialog"]') != null) return;
       if (isSpeechBubbleDragInteractionLocked()) return;
-      const bubbleId = hoveredBubbleId ?? selectedBubbleId;
+      const bubbleId =
+        hoveredBubbleIdRef?.current ?? hoveredBubbleId ?? selectedBubbleId;
       if (bubbleId == null) return;
+      const selectedBubbleIds =
+        selectedBubbleIdsProp ??
+        (selectedBubbleId != null ? [selectedBubbleId] : []);
+      const bothSelectionEmpty =
+        selectedBubbleIds.length === 0 && selectedTaskIds.length === 0;
+      if (
+        !singleBubbleActionAllowed(selectedBubbleIds, selectedTaskIds) &&
+        !(bothSelectionEmpty && bubbleId != null)
+      ) {
+        return;
+      }
       const bubble = findBubbleForEdit(bubbleId);
       if (bubble == null) return;
+      if (
+        collapsedBubbleIds?.has(bubbleId) &&
+        onToggleSpeechBubbleCollapsed != null
+      ) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        onToggleSpeechBubbleCollapsed(bubbleId);
+        return;
+      }
       event.preventDefault();
       event.stopImmediatePropagation();
       startEdit(bubble);
@@ -171,8 +206,13 @@ export function useSpeechBubbleTextEdit(options: UseSpeechBubbleTextEditOptions)
     enableEnterShortcut,
     findBubbleForEdit,
     hoveredBubbleId,
+    hoveredBubbleIdRef,
     selectedBubbleId,
+    selectedBubbleIdsProp,
+    selectedTaskIds,
     startEdit,
+    collapsedBubbleIds,
+    onToggleSpeechBubbleCollapsed,
   ]);
 
   useEffect(() => {

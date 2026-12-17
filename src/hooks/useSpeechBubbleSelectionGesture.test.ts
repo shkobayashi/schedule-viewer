@@ -4,6 +4,27 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as speechBubbleSelection from "../model/speechBubbleSelection";
 import { useSpeechBubbleSelectionGesture } from "./useSpeechBubbleSelectionGesture";
 
+function renderSelectionGesture() {
+  const setSelectedBubbleIds = vi.fn();
+  const clearTaskSelection = vi.fn();
+  const selectBubbleIds: string[] = [];
+  const { result } = renderHook(() =>
+    useSpeechBubbleSelectionGesture({
+      linkMode: false,
+      selectedBubbleIds: selectBubbleIds,
+      selectedTaskIds: [],
+      commandKey: false,
+      setSelectedBubbleIds: (ids) => {
+        setSelectedBubbleIds(ids);
+        selectBubbleIds.length = 0;
+        selectBubbleIds.push(...ids);
+      },
+      clearTaskSelection,
+    }),
+  );
+  return { result, setSelectedBubbleIds, clearTaskSelection };
+}
+
 describe("useSpeechBubbleSelectionGesture", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
@@ -14,10 +35,7 @@ describe("useSpeechBubbleSelectionGesture", () => {
       speechBubbleSelection,
       "speechBubbleSelectionAction",
     );
-    const selectBubble = vi.fn();
-    const { result } = renderHook(() =>
-      useSpeechBubbleSelectionGesture({ linkMode: false, selectBubble }),
-    );
+    const { result } = renderSelectionGesture();
 
     act(() => {
       result.current.captureOnPointerDown(
@@ -66,10 +84,7 @@ describe("useSpeechBubbleSelectionGesture", () => {
       speechBubbleSelection,
       "speechBubbleSelectionAction",
     );
-    const selectBubble = vi.fn();
-    const { result } = renderHook(() =>
-      useSpeechBubbleSelectionGesture({ linkMode: false, selectBubble }),
-    );
+    const { result } = renderSelectionGesture();
 
     act(() => {
       result.current.captureOnPointerDown(

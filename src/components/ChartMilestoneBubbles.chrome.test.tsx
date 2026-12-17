@@ -35,6 +35,7 @@ import {
   installMatchMedia,
   mountApp,
   pressKey,
+  realPrimaryClick,
 } from "../test/appDomMount";
 import {
   clearTimelineTaskBarHoverPointCache,
@@ -645,7 +646,11 @@ describe("ChartMilestoneBubbles chrome", () => {
       if (!(el instanceof HTMLElement)) throw new Error("bubble missing");
       return el;
     });
-    fireEvent.click(bubble);
+    const bubbleBody = bubble.querySelector(".sidebar-bubble-body");
+    if (!(bubbleBody instanceof HTMLElement)) {
+      throw new Error("bubble body missing");
+    }
+    realPrimaryClick(bubbleBody);
     expect(bubble.classList.contains("selected")).toBe(true);
     fireEvent.click(
       bubble.querySelector('button[aria-label="吹き出しを畳む"]') as HTMLElement,

@@ -38,11 +38,18 @@ import type {
 } from "../model/bubbleLayout";
 import { speechBubblesById } from "../model/bubbleGraph";
 import {
+  captureSpeechBubbleSelectionAtPress,
+  restoreSpeechBubbleSelectionOnDragEscape,
   useSpeechBubbleDragEscape,
   type SpeechBubbleDragEscapeCancelSnapshot,
+  type SpeechBubbleSelectionAtPress,
 } from "../hooks/useSpeechBubbleDragEscape";
 import { useSpeechBubbleDragInteractionLock } from "../hooks/useSpeechBubbleDragInteractionLock";
 import { useSpeechBubbleSelectionGesture } from "../hooks/useSpeechBubbleSelectionGesture";
+import {
+  singleBubbleActionAllowed,
+  soleSelectedBubbleId,
+} from "../model/speechBubbleSelection";
 import type { BubbleAttach, ScheduleId, SpeechBubble } from "../model/types";
 
 function chartRetargetCandidateStyleWithRound(
@@ -98,6 +105,12 @@ type ChartBubbleRetargetChromeProps = {
   rowRetargetCandidates: readonly RowRetargetCandidate[];
   bubbles: readonly SpeechBubble[] | undefined;
   selectedBubbleId: ScheduleId | null;
+  selectedBubbleIds?: readonly ScheduleId[];
+  selectedTaskIds?: readonly ScheduleId[];
+  setSelectedBubbleIds?: (bubbleIds: ScheduleId[]) => void;
+  clearTaskSelection?: () => void;
+  restoreTaskSelection?: (ids: readonly ScheduleId[]) => void;
+  commandKey?: boolean;
   collapsedBubbleIds: ReadonlySet<ScheduleId>;
   uiScale: number;
   tailPreviewStrokeWidth?: number;
@@ -128,6 +141,7 @@ type RetargetDrag = {
   boxTop: number;
   highlight: ChartBubbleRetargetCandidate | null;
   wasSelectedAtDown: boolean;
+  selectionAtPress: SpeechBubbleSelectionAtPress;
 };
 
 export function ChartBubbleRetargetChrome({
@@ -138,6 +152,12 @@ export function ChartBubbleRetargetChrome({
   rowRetargetCandidates,
   bubbles,
   selectedBubbleId,
+  selectedBubbleIds: selectedBubbleIdsProp,
+  selectedTaskIds = [],
+  setSelectedBubbleIds: setSelectedBubbleIdsProp,
+  clearTaskSelection = () => undefined,
+  restoreTaskSelection = () => undefined,
+  commandKey = false,
   collapsedBubbleIds,
   uiScale,
   tailPreviewStrokeWidth = 1.5,
@@ -156,17 +176,42 @@ export function ChartBubbleRetargetChrome({
     layout: SidebarBubblePaintLayout;
     collapsed: boolean;
     pointerId: number;
+    selectionAtPress: SpeechBubbleSelectionAtPress;
+    wasSelectedAtDown: boolean;
   } | null>(null);
+  const selectedBubbleIds = useMemo(
+    () =>
+      selectedBubbleIdsProp ??
+      (selectedBubbleId != null ? [selectedBubbleId] : []),
+    [selectedBubbleId, selectedBubbleIdsProp],
+  );
+  const setSelectedBubbleIds = useCallback(
+    (ids: ScheduleId[]) => {
+      if (setSelectedBubbleIdsProp != null) {
+        setSelectedBubbleIdsProp(ids);
+        return;
+      }
+      onSelectBubble?.(ids.length === 1 ? ids[0]! : null);
+    },
+    [onSelectBubble, setSelectedBubbleIdsProp],
+  );
   const selectionGesture = useSpeechBubbleSelectionGesture({
     linkMode,
-    selectBubble: (bubbleId) => onSelectBubble?.(bubbleId),
+    selectedBubbleIds,
+    selectedTaskIds,
+    commandKey,
+    setSelectedBubbleIds,
+    clearTaskSelection,
   });
+  const soleSelectedId = soleSelectedBubbleId(selectedBubbleIds);
 
   const beginRetargetRef = useRef<
     (
       layout: SidebarBubblePaintLayout,
       collapsed: boolean,
       event: ReactPointerEvent<Element>,
+      selectionAtPress: SpeechBubbleSelectionAtPress,
+      wasSelectedAtDown: boolean,
     ) => void
   >(() => undefined);
   const [retargetActive, setRetargetActive] = useState(false);
@@ -192,7 +237,15 @@ export function ChartBubbleRetargetChrome({
     setRowShown([]);
     setBubbleNearShown([]);
     onDraggingChange?.(false);
-  }, [onDraggingChange]);
+  }, [
+    onDraggingChange,
+    setBubbleNearShown,
+    setRetargetActive,
+    setRetargetHighlight,
+    setRetargetPreviewEnd,
+    setRowShown,
+    setStaticShown,
+  ]);
 
   const cancelActiveDragEscape = useCallback(
     (snapshot: SpeechBubbleDragEscapeCancelSnapshot) => {
@@ -200,12 +253,14 @@ export function ChartBubbleRetargetChrome({
       dragRef.current = null;
       flushSync(() => {
         clearRetargetDragLiveState();
-        onSelectBubble?.(
-          snapshot.wasSelectedAtDown ? snapshot.bubbleId : null,
+        restoreSpeechBubbleSelectionOnDragEscape(
+          snapshot.selectionAtPress,
+          setSelectedBubbleIds,
+          restoreTaskSelection,
         );
       });
     },
-    [clearRetargetDragLiveState, onSelectBubble],
+    [clearRetargetDragLiveState, restoreTaskSelection, setSelectedBubbleIds],
   );
 
   const getDragEscapeSnapshot = useCallback(() => {
@@ -216,7 +271,7 @@ export function ChartBubbleRetargetChrome({
         bubbleId: drag.bubbleId,
         pointerId: drag.pointerId,
         retargetActive,
-        wasSelectedAtDown: drag.wasSelectedAtDown,
+        selectionAtPress: drag.selectionAtPress,
       };
     }
     const pending = pendingChartRetargetRef.current;
@@ -255,16 +310,15 @@ export function ChartBubbleRetargetChrome({
   const list = useMemo(() => bubbles ?? [], [bubbles]);
 
   const selectedLayout =
-    selectedBubbleId != null
-      ? paintList.find((layout) => layout.bubble.id === selectedBubbleId) ??
-        null
+    soleSelectedId != null
+      ? paintList.find((layout) => layout.bubble.id === soleSelectedId) ?? null
       : null;
   const selectedBubble =
-    selectedBubbleId != null
-      ? list.find((item) => item.id === selectedBubbleId) ?? null
+    soleSelectedId != null
+      ? list.find((item) => item.id === soleSelectedId) ?? null
       : null;
   const selectedCollapsed =
-    selectedBubbleId != null && collapsedBubbleIds.has(selectedBubbleId);
+    soleSelectedId != null && collapsedBubbleIds.has(soleSelectedId);
 
   const selectedIsChartRoot = (() => {
     if (selectedBubble == null) return false;
@@ -281,7 +335,8 @@ export function ChartBubbleRetargetChrome({
     !bubblesHidden &&
     speechBubbleEditingId == null &&
     selectedLayout != null &&
-    selectedIsChartRoot;
+    selectedIsChartRoot &&
+    singleBubbleActionAllowed(selectedBubbleIds, selectedTaskIds);
 
   const pointerInOverlay = useCallback(
     (clientX: number, clientY: number) => {
@@ -358,6 +413,11 @@ export function ChartBubbleRetargetChrome({
       pointerInOverlay,
       rowCandidateYOffset,
       rowRetargetCandidates,
+      setBubbleNearShown,
+      setRetargetHighlight,
+      setRetargetPreviewEnd,
+      setRowShown,
+      setStaticShown,
       staticCandidates,
       uiScale,
     ],
@@ -404,6 +464,12 @@ export function ChartBubbleRetargetChrome({
       onCommitRetarget,
       onDraggingChange,
       rowCandidateYOffset,
+      setBubbleNearShown,
+      setRetargetActive,
+      setRetargetHighlight,
+      setRetargetPreviewEnd,
+      setRowShown,
+      setStaticShown,
       uiScale,
     ],
   );
@@ -444,6 +510,8 @@ export function ChartBubbleRetargetChrome({
           pending.layout,
           pending.collapsed,
           pseudoEvent,
+          pending.selectionAtPress,
+          pending.wasSelectedAtDown,
         );
       }
       applyDragMove(event.clientX, event.clientY, event.pointerId);
@@ -474,6 +542,8 @@ export function ChartBubbleRetargetChrome({
     layout: SidebarBubblePaintLayout,
     collapsed: boolean,
     event: ReactPointerEvent<Element>,
+    selectionAtPress: SpeechBubbleSelectionAtPress,
+    wasSelectedAtDown: boolean,
   ) => {
     if (event.button !== 0) return;
     if (!canEditDocument || linkMode || bubblesHidden || speechBubbleEditingId != null) {
@@ -514,7 +584,8 @@ export function ChartBubbleRetargetChrome({
       boxLeft: displayBox.left,
       boxTop: displayBox.top,
       highlight: initialSnap,
-      wasSelectedAtDown: selectedBubbleId === draggingBubble.id,
+      wasSelectedAtDown,
+      selectionAtPress,
     };
     setRetargetActive(true);
     setRetargetHighlight(initialSnap);
@@ -571,11 +642,17 @@ export function ChartBubbleRetargetChrome({
       return;
     }
     if (renderSelectedLayout == null) return;
-    beginRetarget(renderSelectedLayout, renderSelectedCollapsed, event);
+    beginRetarget(
+      renderSelectedLayout,
+      renderSelectedCollapsed,
+      event,
+      captureSpeechBubbleSelectionAtPress(selectedBubbleIds, selectedTaskIds),
+      selectedBubbleIds.includes(renderSelectedLayout.bubble.id),
+    );
   };
 
   const tailHitStrokeWidthForBubble = (bubbleId: ScheduleId) =>
-    bubbleId === selectedBubbleId &&
+    selectedBubbleIds.includes(bubbleId) &&
     (renderShowRetargetHandle || renderRetargetActive)
       ? bubbleRetargetTailHitStrokeWidth(uiScale)
       : tailPreviewStrokeWidth;
@@ -590,10 +667,13 @@ export function ChartBubbleRetargetChrome({
   event.preventDefault();
     window.getSelection()?.removeAllRanges();
     event.stopPropagation();
+    const bubbleId = layout.bubble.id;
+    const wasSelectedAtDown = selectedBubbleIds.includes(bubbleId);
     if (
-      layout.bubble.id === selectedBubbleId &&
+      wasSelectedAtDown &&
       renderShowRetargetHandle &&
-      !collapsedBubbleIds.has(layout.bubble.id)
+      !collapsedBubbleIds.has(bubbleId) &&
+      singleBubbleActionAllowed(selectedBubbleIds, selectedTaskIds)
     ) {
       beginRetargetFromPointer(event);
       return;
@@ -602,17 +682,27 @@ export function ChartBubbleRetargetChrome({
       onTailHitPointerDown(layout, event);
       return;
     }
-    if (onSelectBubble == null) return;
     selectionGesture.captureOnPointerDown(
       event,
-      layout.bubble.id,
+      bubbleId,
       "tail",
-      false,
+      wasSelectedAtDown,
     );
+    if (wasSelectedAtDown) {
+      if ("setPointerCapture" in event.currentTarget) {
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }
+      return;
+    }
     pendingChartRetargetRef.current = {
       layout,
       collapsed: collapsedBubbleIds.has(layout.bubble.id),
       pointerId: event.pointerId,
+      selectionAtPress: captureSpeechBubbleSelectionAtPress(
+        selectedBubbleIds,
+        selectedTaskIds,
+      ),
+      wasSelectedAtDown: false,
     };
     if ("setPointerCapture" in event.currentTarget) {
       event.currentTarget.setPointerCapture(event.pointerId);

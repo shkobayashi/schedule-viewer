@@ -224,12 +224,63 @@ function patchDblclickStopPropagation(dblclick: MouseEvent): void {
   };
 }
 
+export function dispatchPrimaryPointerDrag(
+  target: Element,
+  options: {
+    pointerId?: number;
+    startClientX?: number;
+    startClientY?: number;
+    endClientX: number;
+    endClientY: number;
+    thresholdPx: number;
+    moveUpOnWindow?: boolean;
+  },
+): void {
+  const pointerId = options.pointerId ?? 1;
+  const startX = options.startClientX ?? 120;
+  const startY = options.startClientY ?? 120;
+  const thresholdX = startX + options.thresholdPx + 1;
+  const moveUpTarget = options.moveUpOnWindow ? window : target;
+  const pointerAt = (clientX: number, clientY: number) => ({
+    bubbles: true,
+    button: 0,
+    pointerId,
+    clientX,
+    clientY,
+  });
+  act(() => {
+    fireEvent.pointerDown(target, pointerAt(startX, startY));
+    fireEvent.pointerMove(moveUpTarget, pointerAt(thresholdX, startY));
+    fireEvent.pointerMove(moveUpTarget, pointerAt(options.endClientX, options.endClientY));
+    fireEvent.pointerUp(moveUpTarget, pointerAt(options.endClientX, options.endClientY));
+  });
+}
+
+export function realPrimaryClick(
+  target: Element,
+  init?: { clientX?: number; clientY?: number; shiftKey?: boolean },
+): void {
+  const center =
+    init?.clientX != null && init?.clientY != null
+      ? { clientX: init.clientX, clientY: init.clientY }
+      : clientCenter(target instanceof HTMLElement ? target : (target as HTMLElement));
+  dispatchPrimaryClick(
+    target,
+    1,
+    center.clientX,
+    center.clientY,
+    init?.shiftKey ?? false,
+  );
+}
+
 function dispatchPrimaryClick(
   target: Element,
   detail: number,
   clientX: number,
   clientY: number,
+  shiftKey = false,
 ): void {
+  const modifier = shiftKey ? { shiftKey: true as const } : {};
   const pointer = {
     bubbles: true,
     button: 0,
@@ -237,8 +288,9 @@ function dispatchPrimaryClick(
     clientY,
     pointerId: 1,
     pointerType: "mouse",
+    ...modifier,
   };
-  const mouse = { bubbles: true, button: 0, clientX, clientY, detail };
+  const mouse = { bubbles: true, button: 0, clientX, clientY, detail, ...modifier };
   act(() => {
     fireEvent.pointerDown(target, pointer);
     fireEvent.mouseDown(target, mouse);
@@ -250,19 +302,21 @@ function dispatchPrimaryClick(
 
 export type RealDoubleClickOptions = {
   afterFirstClick?: () => void | Promise<void>;
+  shiftKey?: boolean;
 };
 
 export async function realDoubleClick(
   target: HTMLElement,
   options: RealDoubleClickOptions = {},
 ): Promise<MouseEvent> {
+  const shiftKey = options.shiftKey ?? false;
   const { clientX, clientY } = clientCenter(target);
   const slot = layoutSlotKey(target);
-  dispatchPrimaryClick(target, 1, clientX, clientY);
+  dispatchPrimaryClick(target, 1, clientX, clientY, shiftKey);
   await flushMicrotasks(5);
   await options.afterFirstClick?.();
   const secondTarget = resolveSecondClickTarget(clientX, clientY, target);
-  dispatchPrimaryClick(secondTarget, 2, clientX, clientY);
+  dispatchPrimaryClick(secondTarget, 2, clientX, clientY, shiftKey);
   await flushMicrotasks(5);
   const dblclickTarget = resolveDblclickTarget(clientX, clientY, target, slot);
   const dblclick = new MouseEvent("dblclick", {
@@ -272,6 +326,7 @@ export async function realDoubleClick(
     button: 0,
     clientX,
     clientY,
+    ...(shiftKey ? { shiftKey: true } : {}),
   });
   patchDblclickStopPropagation(dblclick);
   act(() => {

@@ -672,9 +672,34 @@ export function moveSpeechBubbleToEnd(
   bubbleId: ScheduleId,
 ): SpeechBubble[] {
   const index = bubbles.findIndex((bubble) => bubble.id === bubbleId);
-  if (index < 0 || index === bubbles.length - 1) return [...bubbles];
-  const item = bubbles[index]!;
-  return [...bubbles.slice(0, index), ...bubbles.slice(index + 1), item];
+  if (index < 0) return [...bubbles];
+
+  const descendants = collectDescendantBubbleIds(bubbles, bubbleId);
+  if (descendants.size === 0) {
+    if (index === bubbles.length - 1) return bubbles as SpeechBubble[];
+    const item = bubbles[index]!;
+    return [
+      ...bubbles.slice(0, index),
+      ...bubbles.slice(index + 1),
+      item,
+    ];
+  }
+
+  const groupIds = new Set<ScheduleId>([bubbleId, ...descendants]);
+  const group: SpeechBubble[] = [];
+  const rest: SpeechBubble[] = [];
+  for (const item of bubbles) {
+    if (groupIds.has(item.id)) group.push(item);
+    else rest.push(item);
+  }
+  const next = [...rest, ...group];
+  if (
+    next.length === bubbles.length &&
+    next.every((item, i) => item.id === bubbles[i]!.id)
+  ) {
+    return bubbles as SpeechBubble[];
+  }
+  return next;
 }
 
 export type SpeechBubbleFontSizePatch = SpeechBubbleFontSize | "md" | null;
