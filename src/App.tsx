@@ -65,11 +65,10 @@ import {
   type PaletteCommandDispatchHandlers,
 } from "./operations/dispatchPaletteCommand";
 import {
-  chartBarBubbleAttachForContextMenuClick,
+  barSpeechBubbleAddOffer,
   chartBarBubbleLayoutEnvFromTimeline,
 } from "./model/chartBarBubbleLayout";
 import { buildTimelineTaskAnchors } from "./model/timelineLiveAnchors";
-import { SPEECH_BUBBLE_DEFAULT_ATTACH } from "./model/bubbleAttach";
 import {
   contextMenuTarget,
   type ContextMenuState,
@@ -5063,16 +5062,13 @@ function App() {
         collapsedBubbleIds: schedule.collapsedBubbleIdSet,
         bubblesHidden: schedule.bubblesHidden,
       });
-      const attach =
-        overlay instanceof HTMLElement
-          ? chartBarBubbleAttachForContextMenuClick({
-              env,
-              taskId,
-              overlay,
-              clientX,
-              clientY,
-            })
-          : SPEECH_BUBBLE_DEFAULT_ATTACH;
+      const { attach } = barSpeechBubbleAddOffer({
+        env,
+        taskId,
+        overlay: overlay instanceof HTMLElement ? overlay : null,
+        clientX,
+        clientY,
+      });
       schedule.createSpeechBubbleForBar(taskId, attach);
     },
     [

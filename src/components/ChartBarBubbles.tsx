@@ -7,7 +7,7 @@ import {
   chartBarSpeechBubbles,
   layoutVisibleChartBarBubblePaints,
 } from "../model/chartBarBubbleLayout";
-import type { RowRetargetCandidate } from "../model/bubbleLayout";
+import type { BubbleSnapAnchor } from "../model/bubbleSnapAnchor";
 import type { TimelineLiveAnchor } from "../model/timelineLiveAnchors";
 import type { StickyLayout } from "../model/stickyRows";
 import type { BubbleBorderWidth } from "../model/viewPreferences";
@@ -71,7 +71,7 @@ type ChartBarBubblesProps = {
     dx?: number,
   ) => void;
   onSpeechBubbleDraggingChange?: (dragging: boolean) => void;
-  rowRetargetCandidates?: readonly RowRetargetCandidate[];
+  rowRetargetCandidates?: readonly BubbleSnapAnchor[];
   onCommitSpeechBubbleText?: (bubbleId: ScheduleId, text: string) => void;
   requestEditBubbleId?: ScheduleId | null;
   onRequestEditBubbleConsumed?: () => void;

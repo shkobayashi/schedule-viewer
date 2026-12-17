@@ -12,31 +12,25 @@ import { ChartBubbleRetargetChrome } from "./ChartBubbleRetargetChrome";
 import { SpeechBubbleBox, SpeechBubbleText } from "./SpeechBubbleBox";
 import { SpeechBubbleTails } from "./SpeechBubbleTails";
 import {
+  chartRetargetAnchorPointForCandidate,
   chartRetargetCommitFromCandidate,
   resolveSidebarRetargetSnapHighlight,
   sidebarRetargetPreviewAnchorWithBars,
-  type ChartBarRetargetCandidate,
+  type BubbleSnapAnchor,
   type SidebarRetargetSnapHighlight,
 } from "../model/chartBubbleRetarget";
 import {
-  bubbleAttachPointInViewport,
-  bubbleAttachPointOnBox,
   bubbleRetargetCandidatesNearExpandedBubbles,
-  bubbleRowViewportPlacement,
-  BUBBLE_RETARGET_ROW_ATTACH,
   layoutVisibleSidebarBubblePaints,
   pointerDeltaToUnscaled,
-  rowIndexForBubbleTarget,
   sidebarBubbleDisplayBox,
   sidebarBubbleLayoutEnvForVisibleRows,
   speechBubbleDxDyPreservingBoxScreenPosition,
   visibleRowId,
   visibleRowRetargetCandidates,
-  type BubbleRetargetCandidate,
   type SidebarBubblePaintLayout,
 } from "../model/bubbleLayout";
 import {
-  bubbleRetargetWouldCycle,
   speechBubbleChromeStyle,
   speechBubbleTextTypography,
 } from "../model/bubbles";
@@ -140,11 +134,11 @@ type SidebarBubblesProps = {
   onToggleSpeechBubbleCollapsed?: (bubbleId: ScheduleId) => void;
   bubblesHidden?: boolean;
   linkMode?: boolean;
-  chartBarRetargetCandidates?: readonly ChartBarRetargetCandidate[];
+  chartBarRetargetCandidates?: readonly BubbleSnapAnchor[];
   rowRetargetCandidates: ReturnType<typeof visibleRowRetargetCandidates>;
   onSidebarChartBarRetargetChange?: (state: {
     active: boolean;
-    highlight: ChartBarRetargetCandidate | null;
+    highlight: BubbleSnapAnchor | null;
   }) => void;
   bubbleBorderWidth?: BubbleBorderWidth;
 };
@@ -253,7 +247,7 @@ export function SidebarBubbles({
   const [retargetHighlight, setRetargetHighlight] =
     useState<SidebarRetargetSnapHighlight | null>(null);
   const [retargetBubbleCandidates, setRetargetBubbleCandidates] = useState<
-    BubbleRetargetCandidate[]
+    BubbleSnapAnchor[]
   >([]);
   const [retargetActive, setRetargetActive] = useState(false);
   const [retargetPreviewEnd, setRetargetPreviewEnd] = useState<{
@@ -726,8 +720,7 @@ export function SidebarBubbles({
   useEffect(() => {
     const barHighlight =
       retargetHighlight != null &&
-      "kind" in retargetHighlight &&
-      retargetHighlight.kind === "bar"
+      chartBarRetargetCandidates.some((item) => item.key === retargetHighlight.key)
         ? retargetHighlight
         : null;
     onSidebarChartBarRetargetChange?.({
@@ -735,6 +728,7 @@ export function SidebarBubbles({
       highlight: barHighlight,
     });
   }, [
+    chartBarRetargetCandidates,
     onSidebarChartBarRetargetChange,
     retargetActive,
     retargetHighlight,
@@ -757,65 +751,31 @@ export function SidebarBubbles({
         if (bubble == null) return;
         const snap = drag.highlight;
         if (snap == null) return;
-        if ("kind" in snap && snap.kind === "bar") {
-          const commit = chartRetargetCommitFromCandidate(snap);
-          if (commit == null) return;
-          const newAnchor = { x: snap.x, y: snap.y };
-          const { dx, dy } = speechBubbleDxDyPreservingBoxScreenPosition({
-            boxLeft: drag.boxLeft,
-            boxTop: drag.boxTop,
-            newAnchorPoint: newAnchor,
-            scale: uiScale,
-          });
-          onCommitBubbleRetarget(
-            bubble.id,
-            commit.target,
-            commit.attach,
-            dx,
-            dy,
-          );
-          return;
-        }
-        let target: SpeechBubble["target"];
-        let attach: BubbleAttach;
-        let newAnchor: { x: number; y: number };
-        if ("rowId" in snap) {
-          target = { kind: "row", id: snap.rowId };
-          attach = BUBBLE_RETARGET_ROW_ATTACH;
-          const rowIndex = rowIndexForBubbleTarget(rows, snap.rowId);
-          if (rowIndex == null) return;
-          const placement = bubbleRowViewportPlacement({
-            rows,
-            rowIndex,
-            scrollY,
-            viewportHeight,
-            rowHeight,
-            hiddenIndexes: sticky.hiddenIndexes,
-            stickyDraws: sticky.draws,
-          });
-          if (placement == null) return;
-          newAnchor = bubbleAttachPointInViewport({
-            rowViewportTop: placement.rowViewportTop,
-            rowHeight,
-            sidebarWidth,
-            scale: uiScale,
-            attach,
-          });
-        } else {
-          target = { kind: "bubble", id: snap.bubbleId };
-          attach = { side: snap.side, ratio: 0.5 };
-          if (bubbleRetargetWouldCycle(list, bubble.id, snap.bubbleId)) return;
-          const parentLayout = paintLayoutMap.get(snap.bubbleId);
-          if (parentLayout == null) return;
-          newAnchor = bubbleAttachPointOnBox(parentLayout.box, attach);
-        }
+        const commit = chartRetargetCommitFromCandidate(snap);
+        const newAnchor = chartBarRetargetCandidates.some(
+          (item) => item.key === snap.key,
+        )
+          ? { x: snap.x, y: snap.y }
+          : chartRetargetAnchorPointForCandidate(
+              snap,
+              paintLayoutMap,
+              0,
+              rowRetargetCandidates,
+            );
+        if (newAnchor == null) return;
         const { dx, dy } = speechBubbleDxDyPreservingBoxScreenPosition({
           boxLeft: drag.boxLeft,
           boxTop: drag.boxTop,
           newAnchorPoint: newAnchor,
           scale: uiScale,
         });
-        onCommitBubbleRetarget(bubble.id, target, attach, dx, dy);
+        onCommitBubbleRetarget(
+          bubble.id,
+          commit.target,
+          commit.attach,
+          dx,
+          dy,
+        );
         return;
       }
       if (drag.kind === "move") {
@@ -855,20 +815,15 @@ export function SidebarBubbles({
       }
     },
     [
+      chartBarRetargetCandidates,
       list,
       onCommitBubbleMove,
       onCommitBubbleRetarget,
       onCommitBubbleWidth,
       onDraggingChange,
       paintLayoutMap,
-      rowHeight,
-      rows,
-      scrollY,
-      sidebarWidth,
-      sticky.draws,
-      sticky.hiddenIndexes,
+      rowRetargetCandidates,
       uiScale,
-      viewportHeight,
     ],
   );
 

@@ -16,13 +16,12 @@ import {
 } from "./SpeechBubbleBox";
 import { SpeechBubbleTails } from "./SpeechBubbleTails";
 import type {
-  ChartBubbleRetargetCandidate,
+  BubbleSnapAnchor,
   ChartBubbleRetargetContext,
 } from "../model/chartBubbleRetarget";
 import {
   pointerDeltaToUnscaled,
   sidebarBubbleDisplayBox,
-  type RowRetargetCandidate,
   type SidebarBubblePaintLayout,
 } from "../model/bubbleLayout";
 import {
@@ -136,7 +135,7 @@ type SpeechBubbleLayerProps = {
   bubblesHidden?: boolean;
   linkMode?: boolean;
   chartRetargetContext?: ChartBubbleRetargetContext | null;
-  retargetStaticCandidates?: readonly ChartBubbleRetargetCandidate[];
+  retargetStaticCandidates?: readonly BubbleSnapAnchor[];
   canEditDocument?: boolean;
   speechBubbleEditingId?: ScheduleId | null;
   onCommitSpeechBubbleRetarget?: (
@@ -153,7 +152,7 @@ type SpeechBubbleLayerProps = {
     touchOrder: boolean,
   ) => void;
   onSpeechBubbleDraggingChange?: (dragging: boolean) => void;
-  rowRetargetCandidates?: readonly RowRetargetCandidate[];
+  rowRetargetCandidates?: readonly BubbleSnapAnchor[];
   tailKeyPrefix: string;
   layerVisible?: boolean;
   onCommitSpeechBubbleText?: (bubbleId: ScheduleId, text: string) => void;

@@ -40,6 +40,7 @@ import {
   contextMenuLabel,
 } from "./operationLabelLink";
 import { OPERATION_ID } from "./operationIds";
+import { speechBubbleAddMenuItem } from "./speechBubbleAddMenu";
 import type {
   ContextMenuItem,
   ContextMenuTarget,
@@ -422,12 +423,7 @@ export function buildContextMenuItems(
         label: contextMenuLabel(OPERATION_ID.addGroupToCategory),
         onSelect: () => handlers.openAddGroupToCategory(id),
       },
-      {
-        type: "item",
-        id: OPERATION_ID.addSpeechBubble,
-        label: contextMenuLabel(OPERATION_ID.addSpeechBubble),
-        onSelect: () => handlers.createSpeechBubbleForRow(id),
-      },
+      speechBubbleAddMenuItem(() => handlers.createSpeechBubbleForRow(id)),
     ];
     if (canDeleteCategory([...categories], id)) {
       items.push(
@@ -459,12 +455,7 @@ export function buildContextMenuItems(
         label: contextMenuLabel(OPERATION_ID.addGroupBelow),
         onSelect: () => handlers.openAddGroupAfter(id),
       },
-      {
-        type: "item",
-        id: OPERATION_ID.addSpeechBubble,
-        label: contextMenuLabel(OPERATION_ID.addSpeechBubble),
-        onSelect: () => handlers.createSpeechBubbleForRow(id),
-      },
+      speechBubbleAddMenuItem(() => handlers.createSpeechBubbleForRow(id)),
     ];
     if (canDeleteGroup([...categories], id)) {
       items.push(
@@ -512,12 +503,7 @@ export function buildContextMenuItems(
         onSelect: () => handlers.openAddOutlineChild(id),
       });
     }
-    items.push({
-      type: "item",
-      id: OPERATION_ID.addSpeechBubble,
-      label: contextMenuLabel(OPERATION_ID.addSpeechBubble),
-      onSelect: () => handlers.createSpeechBubbleForRow(id),
-    });
+    items.push(speechBubbleAddMenuItem(() => handlers.createSpeechBubbleForRow(id)));
     if (canDeleteOutlineBranch(id)) {
       items.push(
         { type: "separator", id: "hierarchy-sep" },
@@ -599,23 +585,18 @@ export function buildContextMenuItems(
       shortcut: noteShortcutHint(commandKey),
       onSelect: () => handlers.openTaskNoteDialog(taskId),
     },
-    {
-      type: "item",
-      id: OPERATION_ID.addSpeechBubble,
-      label: contextMenuLabel(OPERATION_ID.addSpeechBubble),
-      onSelect: () => {
-        if (taskContextMenu != null) {
-          handlers.createSpeechBubbleForTaskContextMenu(
-            taskId,
-            taskContextMenu.surface,
-            taskContextMenu.clientX,
-            taskContextMenu.clientY,
-          );
-        } else {
-          handlers.createSpeechBubbleForRow(taskId);
-        }
-      },
-    },
+    speechBubbleAddMenuItem(() => {
+      if (taskContextMenu != null) {
+        handlers.createSpeechBubbleForTaskContextMenu(
+          taskId,
+          taskContextMenu.surface,
+          taskContextMenu.clientX,
+          taskContextMenu.clientY,
+        );
+      } else {
+        handlers.createSpeechBubbleForRow(taskId);
+      }
+    }),
     { type: "separator", id: "task-sep-2" },
     {
       type: "item",

@@ -6,16 +6,25 @@ import {
   nearestPointOnRectToPoint,
   type SidebarBubblePaintLayout,
 } from "./bubbleLayout";
+import type { BubbleSnapAnchor } from "./bubbleSnapAnchor";
 import { speechBubblesById, speechBubblesFollowingRoot } from "./bubbleGraph";
 import type { MilestoneBandLayout } from "./milestones";
 import { daysBetween } from "./dates";
 import { milestoneDiamondRectInBand } from "./taskBarLayout";
 import type {
+  BubbleAttach,
   Milestone,
   ScheduleId,
   SpeechBubble,
   VisibleRow,
 } from "./types";
+
+const CHART_MILESTONE_SNAP_SIDES: readonly BubbleAttach["side"][] = [
+  "top",
+  "right",
+  "bottom",
+  "left",
+];
 
 export type ChartMilestoneBubbleLayoutEnv = {
   bandLayout: MilestoneBandLayout;
@@ -253,6 +262,47 @@ export function chartMilestoneBubbleLayoutEnvFromBand(input: {
       ((bubble) =>
         estimateSidebarBubbleMeasuredHeight(bubble.text, bubble.width, input.scale)),
   };
+}
+
+export function chartMilestoneSnapAnchors(
+  env: ChartMilestoneBubbleLayoutEnv,
+  milestoneIds: readonly ScheduleId[],
+): BubbleSnapAnchor[] {
+  const out: BubbleSnapAnchor[] = [];
+  for (const milestoneId of milestoneIds) {
+    const diamond = chartMilestoneDiamondRectInBand(env, milestoneId);
+    if (diamond == null) continue;
+    const left = diamond.x - env.scrollX;
+    const right = left + diamond.width;
+    if (right <= 0 || left >= env.viewportWidth) continue;
+    const box = {
+      left,
+      top: diamond.y,
+      width: diamond.width,
+      height: diamond.height,
+    };
+    for (const side of CHART_MILESTONE_SNAP_SIDES) {
+      const point = bubbleAttachPointOnBox(box, { side, ratio: 0.5 });
+      out.push({
+        key: `ms-${milestoneId}-${side}`,
+        x: point.x,
+        y: point.y,
+        target: { kind: "milestone", id: milestoneId },
+        attach: { side, ratio: 0.5 },
+        dataset: {
+          "data-retarget-milestone-id": milestoneId,
+          "data-retarget-side": side,
+        },
+        matches: (bubble) =>
+          bubble.target.kind === "milestone" &&
+          bubble.target.id === milestoneId &&
+          bubble.attach.side === side &&
+          bubble.attach.ratio === 0.5,
+        cycleBubbleId: null,
+      });
+    }
+  }
+  return out;
 }
 
 /** マイルストン帯の吹き出しだけ（`target.kind: milestone` 根とその子）。 */

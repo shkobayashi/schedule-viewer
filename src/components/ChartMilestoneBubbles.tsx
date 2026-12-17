@@ -7,7 +7,7 @@ import {
   chartMilestoneSpeechBubbles,
   layoutVisibleChartMilestoneBubblePaints,
 } from "../model/chartMilestoneBubbleLayout";
-import type { RowRetargetCandidate } from "../model/bubbleLayout";
+import type { BubbleSnapAnchor } from "../model/bubbleSnapAnchor";
 import type { MilestoneBandLayout } from "../model/milestones";
 import type { BubbleBorderWidth } from "../model/viewPreferences";
 import type { Milestone, ScheduleId, SpeechBubble } from "../model/types";
@@ -69,7 +69,7 @@ type ChartMilestoneBubblesProps = {
     dx?: number,
   ) => void;
   onSpeechBubbleDraggingChange?: (dragging: boolean) => void;
-  rowRetargetCandidates?: readonly RowRetargetCandidate[];
+  rowRetargetCandidates?: readonly BubbleSnapAnchor[];
   onCommitSpeechBubbleText?: (bubbleId: ScheduleId, text: string) => void;
   requestEditBubbleId?: ScheduleId | null;
   onRequestEditBubbleConsumed?: () => void;
