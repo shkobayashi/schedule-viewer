@@ -1,9 +1,11 @@
 ---
-description: 吹き出しのポインター診断は、オンのときだけ記録し、スケジュールは変えない
-globs: src/model/speechBubblePointerTrace.ts,src/model/speechBubblePointerTraceExport.ts,src/hooks/useSpeechBubblePointerTrace.ts,src/hooks/useSpeechBubbleSelectionGesture.ts,src/components/SidebarBubbles.tsx,src/components/SpeechBubbleLayer.tsx,src/components/ChartBubbleRetargetChrome.tsx,src/components/SpeechBubblePointerTraceSettings.tsx
+description: 吹き出しのポインター診断は開発ビルドだけで、オンのときだけ記録し、スケジュールは変えない
+globs: src/model/speechBubblePointerTrace.ts,src/model/speechBubblePointerTraceExport.ts,src/hooks/useSpeechBubblePointerTrace.ts,src/components/SpeechBubblePointerTraceSettings.tsx
 alwaysApply: false
 ---
 
 # 吹き出しのポインター診断
 
-診断の記録は、利用者が設定でオンにしたときだけ残します。オフのときはリスナーを足さず、項目も増やしません。記録は読み取り専用です。スケジュールの JSON、取り消し履歴、スキーマには書きません。
+この記録は、製品の機能ではなく、開発中に原因を見るためのものです。出せるのは `import.meta.env.DEV` が真の開発ビルドと、`import.meta.env.MODE` が `manual-screenshot` のときだけです。本番ビルドでは、設定の「ポインター操作を記録する」と保存・コピーを出さず、リスナーも記録も足しません。
+
+開発ビルドで、利用者が設定でオンにしたときだけ残します。オフのときはリスナーを足さず、項目も増やしません。記録は読み取り専用です。スケジュールの JSON、取り消し履歴、スキーマには書きません。

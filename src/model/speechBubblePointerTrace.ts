@@ -51,6 +51,10 @@ type GestureTransitionInput = {
   metaKey: boolean;
 };
 
+export function isSpeechBubblePointerTraceDevBuild(): boolean {
+  return import.meta.env.DEV || import.meta.env.MODE === "manual-screenshot";
+}
+
 let enabled = false;
 let listening = false;
 let gesturePhase: SpeechBubblePointerTraceGesturePhase = "idle";
@@ -88,10 +92,16 @@ export function speechBubblePointerTraceHitPart(
 }
 
 export function getSpeechBubblePointerTraceEnabled(): boolean {
+  if (!isSpeechBubblePointerTraceDevBuild()) {
+    return false;
+  }
   return enabled;
 }
 
 export function setSpeechBubblePointerTraceEnabled(next: boolean): void {
+  if (!isSpeechBubblePointerTraceDevBuild()) {
+    return;
+  }
   const wasEnabled = enabled;
   enabled = next;
   if (!wasEnabled && next) {
@@ -128,6 +138,9 @@ export function getSpeechBubblePointerTraceEntries(): readonly SpeechBubblePoint
 export function appendSpeechBubblePointerTraceEntry(
   entry: SpeechBubblePointerTraceEntry,
 ): void {
+  if (!isSpeechBubblePointerTraceDevBuild()) {
+    return;
+  }
   if (!enabled) {
     return;
   }
@@ -140,6 +153,9 @@ export function appendSpeechBubblePointerTraceEntry(
 export function noteSpeechBubbleGestureTransition(
   input: GestureTransitionInput,
 ): void {
+  if (!isSpeechBubblePointerTraceDevBuild()) {
+    return;
+  }
   if (!enabled) {
     return;
   }
@@ -214,6 +230,9 @@ export function noteSpeechBubblePointerGesture(
   bubbleId: string | null,
   hitPart: SpeechBubblePointerTraceHitPart | null,
 ): void {
+  if (!isSpeechBubblePointerTraceDevBuild()) {
+    return;
+  }
   if (!enabled) {
     return;
   }

@@ -6,6 +6,7 @@ import {
 } from "../model/speechBubblePointerTraceExport";
 import {
   getSpeechBubblePointerTraceEnabled,
+  isSpeechBubblePointerTraceDevBuild,
   setSpeechBubblePointerTraceEnabled,
   subscribeSpeechBubblePointerTrace,
 } from "../model/speechBubblePointerTrace";
@@ -17,6 +18,10 @@ export function SpeechBubblePointerTraceSettings() {
     getSpeechBubblePointerTraceEnabled,
   );
   const [statusText, setStatusText] = useState("");
+
+  if (!isSpeechBubblePointerTraceDevBuild()) {
+    return null;
+  }
 
   const handleSave = () => {
     void (async () => {
