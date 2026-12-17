@@ -20,10 +20,7 @@ import {
   buildTimelineLinkPolylines,
   type TimelineLinkPolyline,
 } from "./timelineLinkPolylines";
-import {
-  chartBubbleSpanVisibleInViewport,
-  chartBubbleViewportX,
-} from "./chartBubbleViewport";
+import { chartBubbleViewportX } from "./chartBubbleViewport";
 import type {
   BubbleAttach,
   ScheduleId,
@@ -88,15 +85,7 @@ export function layoutChartLinkBubblePaint(params: {
     x: chartBubbleViewportX(bodyPoint.x, params.env.scrollX, "viewport"),
     y: bodyPoint.y,
   };
-  if (
-    !chartBubbleSpanVisibleInViewport(
-      bodyPoint.x,
-      bodyPoint.x,
-      params.env.viewportWidth,
-      params.env.scrollX,
-      "viewport",
-    )
-  ) {
+  if (anchorPoint.x < 0 || anchorPoint.x > params.env.viewportWidth) {
     return null;
   }
   const box = bubbleBoxInViewport({

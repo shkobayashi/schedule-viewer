@@ -153,6 +153,35 @@ describe("chartLinkBubbleLayout", () => {
     expect(paint).toBeNull();
   });
 
+  it("layoutChartLinkBubblePaint_keepsAnchorAtViewportOrigin", () => {
+    const env = chartLinkBubbleLayoutEnvFromTimeline({
+      linkPolylines: [
+        {
+          fromId: FROM,
+          toId: TO,
+          kind: "predecessor",
+          broken: false,
+          points: [0, 20, 100, 20],
+        },
+      ],
+      scrollX: 0,
+      viewportWidth: 400,
+      viewportHeight: 300,
+      scale: 1,
+      measuredHeightFor: () => 40,
+    });
+    const paint = layoutChartLinkBubblePaint({
+      bubble: {
+        ...linkBubble(),
+        attach: { side: "right", ratio: 0 },
+      },
+      env,
+      measuredHeight: 40,
+    });
+    expect(paint).not.toBeNull();
+    expect(paint!.anchorPoint.x).toBe(0);
+  });
+
   it("linkSpeechBubbleAddOffer_brokenPredecessorUsesNearestRatio", () => {
     const offer = linkSpeechBubbleAddOffer(
       {
