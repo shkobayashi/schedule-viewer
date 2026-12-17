@@ -6,6 +6,8 @@ import {
   chartBarRetargetCandidates,
   chartLinkRetargetCandidates,
   chartRetargetAnchorPointForCandidate,
+  chartRetargetCommitFromCandidate,
+  resolveChartRetargetSnapHighlight,
 } from "./chartBubbleRetarget";
 import { speechBubbleDxDyPreservingBoxScreenPosition } from "./bubbleLayout";
 import type { BubbleSnapAnchor } from "./bubbleSnapAnchor";
@@ -247,6 +249,119 @@ describe("chartBubbleRetarget", () => {
       56,
     );
     expect(point).toEqual({ x: 30, y: 96 });
+  });
+
+  it("chartRetargetHighlight_exactTie_prefersBubbleOverBarAndRowOverLink", () => {
+    const dragging: SpeechBubble = {
+      id: "drag",
+      target: { kind: "bar", id: "task-other" },
+      attach: { side: "left", ratio: 0.5 },
+      dx: 0,
+      dy: 0,
+      width: 120,
+      text: "ドラッグ",
+    };
+    const bubbles: SpeechBubble[] = [dragging];
+    const bubbleAttach = { side: "right" as const, ratio: 0.5 };
+    const barAttach = { side: "right" as const, ratio: 0.5 };
+    const rowAttachBubbleOverBar = { side: "right" as const, ratio: 0.5 };
+
+    const bubbleCandidate: BubbleSnapAnchor = {
+      key: "bubble-parent-right",
+      x: 100,
+      y: 100,
+      target: { kind: "bubble", id: "parent" },
+      attach: bubbleAttach,
+      dataset: {
+        "data-retarget-bubble-id": "parent",
+        "data-retarget-side": "right",
+      },
+      matches: (bubble) =>
+        bubble.target.kind === "bubble" &&
+        bubble.target.id === "parent" &&
+        bubble.attach.side === "right" &&
+        bubble.attach.ratio === 0.5,
+      cycleBubbleId: "parent",
+    };
+    const barCandidate: BubbleSnapAnchor = {
+      key: "bar-task-b-right",
+      x: 100,
+      y: 100,
+      target: { kind: "bar", id: "task-b" },
+      attach: barAttach,
+      dataset: {
+        "data-retarget-task-id": "task-b",
+        "data-retarget-side": "right",
+      },
+      matches: (bubble) =>
+        bubble.target.kind === "bar" &&
+        bubble.target.id === "task-b" &&
+        bubble.attach.side === "right" &&
+        bubble.attach.ratio === 0.5,
+      cycleBubbleId: null,
+    };
+    const snapBubbleOverBar = resolveChartRetargetSnapHighlight(
+      { x: 100, y: 100 },
+      [barCandidate],
+      [bubbleCandidate],
+      [],
+      dragging,
+      bubbles,
+      1,
+      0,
+    );
+    expect(snapBubbleOverBar?.key).toBe("bubble-parent-right");
+    const commitBubbleOverBar =
+      chartRetargetCommitFromCandidate(snapBubbleOverBar!);
+    expect(commitBubbleOverBar).toEqual({
+      target: { kind: "bubble", id: "parent" },
+      attach: bubbleAttach,
+    });
+
+    const rowCandidate: BubbleSnapAnchor = {
+      key: "row-task-a",
+      x: 40,
+      y: 50,
+      target: { kind: "row", id: "task-a" },
+      attach: rowAttachBubbleOverBar,
+      dataset: { "data-retarget-row-id": "task-a" },
+      matches: (bubble) =>
+        bubble.target.kind === "row" &&
+        bubble.target.id === "task-a" &&
+        bubble.attach.side === "right" &&
+        bubble.attach.ratio === 0.5,
+      cycleBubbleId: null,
+    };
+    const linkCandidate: BubbleSnapAnchor = {
+      key: "link-predecessor-a-b-0.5",
+      x: 40,
+      y: 50,
+      target: { kind: "predecessor", id: "b", peer: "a" },
+      attach: rowAttachBubbleOverBar,
+      dataset: {},
+      matches: (bubble) =>
+        bubble.target.kind === "predecessor" &&
+        bubble.target.id === "b" &&
+        bubble.target.peer === "a" &&
+        bubble.attach.ratio === 0.5,
+      cycleBubbleId: null,
+    };
+    const snapRowOverLink = resolveChartRetargetSnapHighlight(
+      { x: 40, y: 50 },
+      [linkCandidate],
+      [],
+      [rowCandidate],
+      dragging,
+      bubbles,
+      1,
+      0,
+    );
+    expect(snapRowOverLink?.key).toBe("row-task-a");
+    const commitRowOverLink = chartRetargetCommitFromCandidate(snapRowOverLink!);
+    expect(commitRowOverLink).toEqual({
+      target: { kind: "row", id: "task-a" },
+      attach: rowAttachBubbleOverBar,
+    });
   });
 
   it("chartRetargetCommit_sidebarRowGone_returnsNull", () => {

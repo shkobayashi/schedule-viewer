@@ -146,9 +146,9 @@ export function resolveChartRetargetSnapHighlight(
       bestDist = distance;
     }
   };
-  for (const anchor of validStatic) consider(anchor, 0);
-  for (const anchor of validRows) consider(anchor, rowCandidateYOffset);
   for (const anchor of validBubbles) consider(anchor, 0);
+  for (const anchor of validRows) consider(anchor, rowCandidateYOffset);
+  for (const anchor of validStatic) consider(anchor, 0);
   return best;
 }
 
