@@ -515,9 +515,6 @@ export function resolveRetargetSnapHighlight(
       bubbleRetargetSnapRadius(scale),
     );
   }
-  const validRowSnaps = rowCandidates.filter(
-    (candidate) => !candidate.matches(draggingBubble),
-  );
   const validBubbleSnaps = bubbleNear.filter(
     (candidate) =>
       !isBubbleSnapAnchorUncommittable(candidate, draggingBubble, bubbles),
@@ -525,7 +522,7 @@ export function resolveRetargetSnapHighlight(
   const radius = bubbleRetargetSnapRadius(scale);
   const snap = nearestSnapAnchor(
     pointer,
-    [...validRowSnaps, ...validBubbleSnaps],
+    [...rowCandidates, ...validBubbleSnaps],
     radius,
   );
   const invalidBubbleSnaps = bubbleNear.filter((candidate) =>
