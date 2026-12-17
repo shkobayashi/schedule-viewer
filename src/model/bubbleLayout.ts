@@ -14,7 +14,9 @@ import {
   nearestSnapAnchor,
   snapAnchorDistance,
   type BubbleSnapAnchor,
+  type SpeechBubbleAddOffer,
 } from "./bubbleSnapAnchor";
+import { SPEECH_BUBBLE_DEFAULT_ATTACH } from "./bubbleAttach";
 
 export function bubbleAttachFraction(
   attach: BubbleAttach,
@@ -748,4 +750,11 @@ export function bubbleAnchorPointForTarget(params: {
     scale: params.env.scale,
     attach: params.attach,
   });
+}
+
+export function rowSpeechBubbleAddOffer(rowId: ScheduleId): SpeechBubbleAddOffer {
+  return {
+    target: { kind: "row", id: rowId },
+    attach: SPEECH_BUBBLE_DEFAULT_ATTACH,
+  };
 }

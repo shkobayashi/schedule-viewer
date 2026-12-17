@@ -9,7 +9,7 @@ import {
   stickyDrawForRowIndex,
   type SidebarBubblePaintLayout,
 } from "./bubbleLayout";
-import type { BubbleSnapAnchor } from "./bubbleSnapAnchor";
+import type { BubbleSnapAnchor, SpeechBubbleAddOffer } from "./bubbleSnapAnchor";
 import type { StickyDraw } from "./stickyRows";
 import { speechBubblesById, speechBubblesFollowingRoot } from "./bubbleGraph";
 import {
@@ -374,6 +374,29 @@ export function chartBarBubbleAttachForContextMenuClick(input: {
     y: input.clientY - overlayRect.top,
   };
   return bubbleAttachFromNearestBarMidpoint(bar, pointer);
+}
+
+export function barSpeechBubbleAddOffer(input: {
+  env: ChartBarBubbleLayoutEnv;
+  taskId: ScheduleId;
+  overlay: HTMLElement | null;
+  clientX: number;
+  clientY: number;
+}): SpeechBubbleAddOffer {
+  const attach =
+    input.overlay instanceof HTMLElement
+      ? chartBarBubbleAttachForContextMenuClick({
+          env: input.env,
+          taskId: input.taskId,
+          overlay: input.overlay,
+          clientX: input.clientX,
+          clientY: input.clientY,
+        })
+      : SPEECH_BUBBLE_DEFAULT_ATTACH;
+  return {
+    target: { kind: "bar", id: input.taskId },
+    attach,
+  };
 }
 
 const CHART_BAR_SNAP_SIDES: readonly BubbleAttach["side"][] = [

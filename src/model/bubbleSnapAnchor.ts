@@ -17,6 +17,11 @@ export type BubbleSnapAnchor = {
   cycleBubbleId: ScheduleId | null;
 };
 
+export type SpeechBubbleAddOffer = {
+  target: SpeechBubbleTarget;
+  attach: BubbleAttach;
+};
+
 export function snapAnchorDistance(
   pointer: { x: number; y: number },
   anchor: BubbleSnapAnchor,
