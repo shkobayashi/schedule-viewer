@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "node scripts/compile-validators.mjs && vite",
-    "build": "node scripts/compile-validators.mjs && tsc && vite build",
+    "build": "node scripts/compile-validators.mjs && tsc && vite build && node scripts/check-no-dev-trace-in-dist.mjs",
     "typecheck": "npx tsc --noEmit",
     "preview": "vite preview",
     "dev:manual-screenshot": "node scripts/compile-validators.mjs && vite --mode manual-screenshot",
