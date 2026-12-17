@@ -1270,10 +1270,6 @@ export function SidebarBubbles({
             ? { textAlign: textTypography.textAlign }
             : {}),
         };
-        const bodyFillStyle =
-          chrome.backgroundColor != null
-            ? { backgroundColor: chrome.backgroundColor }
-            : undefined;
         return (
           <SpeechBubbleBox
             key={bubble.id}
@@ -1293,7 +1289,6 @@ export function SidebarBubbles({
             linkMode={linkMode}
             editingBubbleId={editingBubbleId}
             shellTypography={shellStyle}
-            hasCustomFill={chrome.backgroundColor != null}
             shellColor={chrome.color ?? undefined}
             onToggleCollapsed={collapseBubbleFromToggle}
             onSelect={selectBubble}
@@ -1339,7 +1334,6 @@ export function SidebarBubbles({
               editing={editing}
               draftText={textEdit.draftText}
               shellStyle={shellStyle}
-              bodyFillStyle={bodyFillStyle}
               textTypography={{
                 fontSize: textTypography.fontSize,
                 fontWeight: textTypography.fontWeight,
