@@ -1,3 +1,4 @@
+import { rowSpeechBubbleAddOffer } from "../model/bubbleLayout";
 import { BUILTIN_STATUS_ITEMS, defaultStatusId, type StatusItem } from "../model/statusCatalog";
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { useToday } from "./useToday";
@@ -35,7 +36,6 @@ import {
   removeSpeechBubbleAndDescendants,
   replaceSpeechBubble,
   type SpeechBubblePatch,
-  SPEECH_BUBBLE_DEFAULT_ATTACH,
   SPEECH_BUBBLE_DEFAULT_DX,
   SPEECH_BUBBLE_DEFAULT_DY,
   SPEECH_BUBBLE_DEFAULT_TEXT,
@@ -2345,10 +2345,11 @@ export function useSchedule(
           doc.milestones,
         );
         for (const existing of doc.bubbles ?? []) taken.add(existing.id);
+        const offer = rowSpeechBubbleAddOffer(rowId);
         const bubble: SpeechBubble = {
           id: uniqueScheduleId(taken),
-          target: { kind: "row", id: rowId },
-          attach: SPEECH_BUBBLE_DEFAULT_ATTACH,
+          target: offer.target,
+          attach: offer.attach,
           dx: SPEECH_BUBBLE_DEFAULT_DX,
           dy: SPEECH_BUBBLE_DEFAULT_DY,
           width: SPEECH_BUBBLE_DEFAULT_WIDTH,

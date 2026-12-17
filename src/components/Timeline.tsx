@@ -52,7 +52,7 @@ import { visibleRowRetargetCandidates } from "../model/bubbleLayout";
 import {
   buildChartBubbleRetargetContext,
   chartBarRetargetCandidates,
-  type ChartBarRetargetCandidate,
+  type BubbleSnapAnchor,
 } from "../model/chartBubbleRetarget";
 import { chartBarBubbleLayoutEnvFromTimeline } from "../model/chartBarBubbleLayout";
 import { SidebarChartBarRetargetOverlay } from "./SidebarChartBarRetargetOverlay";
@@ -693,13 +693,13 @@ export function Timeline({
 
   const [sidebarChartBarRetarget, setSidebarChartBarRetarget] = useState<{
     active: boolean;
-    highlight: ChartBarRetargetCandidate | null;
+    highlight: BubbleSnapAnchor | null;
   }>({ active: false, highlight: null });
 
   const onSidebarChartBarRetargetChange = useCallback(
     (state: {
       active: boolean;
-      highlight: ChartBarRetargetCandidate | null;
+      highlight: BubbleSnapAnchor | null;
     }) => {
       setSidebarChartBarRetarget(state);
     },
