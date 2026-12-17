@@ -66,7 +66,7 @@ describe("chartLinkBubbleLayout", () => {
       measuredHeight: 40,
     });
     expect(paint50).not.toBeNull();
-    expect(paint50!.anchorPoint.x).toBeCloseTo(anchor0 - 50, 5);
+    expect(paint50!.anchorPoint.x).toBe(anchor0);
   });
 
   it("layoutChartLinkBubblePaint_visibleForPlaygroundPredecessorLink", () => {

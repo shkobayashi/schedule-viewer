@@ -20,6 +20,10 @@ import {
   buildTimelineLinkPolylines,
   type TimelineLinkPolyline,
 } from "./timelineLinkPolylines";
+import {
+  chartBubbleSpanVisibleInViewport,
+  chartBubbleViewportX,
+} from "./chartBubbleViewport";
 import type {
   BubbleAttach,
   ScheduleId,
@@ -81,10 +85,18 @@ export function layoutChartLinkBubblePaint(params: {
   );
   if (bodyPoint == null) return null;
   const anchorPoint = {
-    x: bodyPoint.x - params.env.scrollX,
+    x: chartBubbleViewportX(bodyPoint.x, params.env.scrollX, "viewport"),
     y: bodyPoint.y,
   };
-  if (anchorPoint.x < 0 || anchorPoint.x > params.env.viewportWidth) {
+  if (
+    !chartBubbleSpanVisibleInViewport(
+      bodyPoint.x,
+      bodyPoint.x,
+      params.env.viewportWidth,
+      params.env.scrollX,
+      "viewport",
+    )
+  ) {
     return null;
   }
   const box = bubbleBoxInViewport({
@@ -276,13 +288,12 @@ function linkSnapAnchorsForPolyline(
     matches: (bubble: SpeechBubble) => boolean;
   },
 ): BubbleSnapAnchor[] {
-  void scrollX;
   const linkAnchors: BubbleSnapAnchor[] = [];
   let anyVisible = false;
   for (const ratio of CHART_LINK_RETARGET_RATIOS) {
     const bodyPoint = pointOnPolylineAtRatio(link.points, ratio);
     if (bodyPoint == null) continue;
-    const x = bodyPoint.x;
+    const x = chartBubbleViewportX(bodyPoint.x, scrollX, "viewport");
     if (x >= 0 && x <= viewportWidth) anyVisible = true;
     const built = buildTarget(link.fromId, link.toId, ratio);
     linkAnchors.push({
@@ -387,7 +398,7 @@ export function linkSpeechBubbleAddOffer(
   for (const ratio of CHART_LINK_RETARGET_RATIOS) {
     const bodyPoint = pointOnPolylineAtRatio(link.points, ratio);
     if (bodyPoint == null) continue;
-    const x = bodyPoint.x;
+    const x = chartBubbleViewportX(bodyPoint.x, 0, "viewport");
     const y = bodyPoint.y;
     const dist = Math.hypot(pointer.x - x, pointer.y - y);
     if (dist < bestDist) {
@@ -410,7 +421,10 @@ export function linkBubbleAttachPointFromPolyline(
   void attach.side;
   const bodyPoint = pointOnPolylineAtRatio(points, attach.ratio);
   if (bodyPoint == null) return null;
-  return { x: bodyPoint.x - scrollX, y: bodyPoint.y };
+  return {
+    x: chartBubbleViewportX(bodyPoint.x, scrollX, "viewport"),
+    y: bodyPoint.y,
+  };
 }
 
 /** 書き出し SVG／HTML 用の折れ線（チャート原点・scroll 0）。 */

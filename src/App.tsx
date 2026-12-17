@@ -5200,7 +5200,7 @@ function App() {
         viewportWidth: Math.max(200, timelineWidth),
         scale: uiScale,
         pxPerDay,
-        dateToX: (d) => dateToX(d) + scrollX,
+        dateToX,
         diamondSize: milestoneDiamondSize,
         collapsedBubbleIds: schedule.collapsedBubbleIdSet,
         bubblesHidden: schedule.bubblesHidden,

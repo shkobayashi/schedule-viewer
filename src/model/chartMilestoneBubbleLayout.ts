@@ -1,5 +1,9 @@
 import { bubbleAttachPointOnBarRect } from "./chartBarBubbleLayout";
 import {
+  chartBubbleSpanVisibleInViewport,
+  chartBubbleViewportX,
+} from "./chartBubbleViewport";
+import {
   bubbleAttachPointOnBox,
   bubbleBoxInViewport,
   estimateSidebarBubbleMeasuredHeight,
@@ -65,9 +69,13 @@ function diamondVisibleInViewport(
   scrollX: number,
   viewportWidth: number,
 ): boolean {
-  const left = diamond.x;
-  const right = diamond.x + diamond.width;
-  return right > scrollX && left < scrollX + viewportWidth;
+  return chartBubbleSpanVisibleInViewport(
+    diamond.x,
+    diamond.x + diamond.width,
+    viewportWidth,
+    scrollX,
+    "viewport",
+  );
 }
 
 export function layoutChartMilestoneBubblePaint(params: {
@@ -91,7 +99,7 @@ export function layoutChartMilestoneBubblePaint(params: {
     diamond,
     params.bubble.attach,
     params.env.scrollX,
-    false,
+    true,
   );
   const box = bubbleBoxInViewport({
     anchorPoint,
@@ -275,7 +283,7 @@ export function milestoneSpeechBubbleAddOffer(
   const diamond = chartMilestoneDiamondRectInBand(env, milestoneId);
   if (diamond == null) return null;
   const box = {
-    left: diamond.x - env.scrollX,
+    left: chartBubbleViewportX(diamond.x, env.scrollX, "viewport"),
     top: diamond.y,
     width: diamond.width,
     height: diamond.height,
@@ -304,7 +312,7 @@ export function chartMilestoneSnapAnchors(
   for (const milestoneId of milestoneIds) {
     const diamond = chartMilestoneDiamondRectInBand(env, milestoneId);
     if (diamond == null) continue;
-    const left = diamond.x - env.scrollX;
+    const left = chartBubbleViewportX(diamond.x, env.scrollX, "viewport");
     const right = left + diamond.width;
     if (right <= 0 || left >= env.viewportWidth) continue;
     const box = {
