@@ -221,6 +221,18 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 
 ## 自動テスト一覧
 
+### 吹き出しのポインター診断
+
+| ファイル | ケース | 機能 ID |
+| --- | --- | --- |
+| `src/model/speechBubblePointerTrace.test.ts` | `pointer trace ring keeps the newest 500 entries` | — |
+| 同上 | `pointer trace export includes app version os platform and uiScale` | — |
+| `src/hooks/useSpeechBubblePointerTrace.test.tsx` | `pointer trace stays empty and adds no listeners while off` | — |
+| 同上 | `pointer trace records a mounted pointer sequence in order while on` | — |
+| 同上 | `pointer trace records press and selection apply in order` | — |
+| `src/model/speechBubblePointerTraceExport.test.ts` | `pointer trace save and clipboard send app version os platform and uiScale` | — |
+| `src/components/SpeechBubblePointerTraceSettings.test.tsx` | `pointer trace settings checkbox starts off` | — |
+
 ### node:test
 
 | ファイル | ケース | 機能 ID |
