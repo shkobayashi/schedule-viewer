@@ -10,6 +10,7 @@ import {
   bubbleAttachPointInViewport,
   bubbleRowViewportPlacement,
   layoutSidebarBubblePaint,
+  bubbleSpeechBubbleAddOffer,
   layoutVisibleSidebarBubblePaints,
   pointerDeltaToUnscaled,
   sidebarBubbleCollapsedMarkerBox,
@@ -364,7 +365,7 @@ describe("bubbleLayout", () => {
       sidebarWidth: 200,
       scale: 1,
     });
-    expect(candidates.map((item) => item.rowId)).toEqual(["visible"]);
+    expect(candidates.map((item) => item.target.id)).toEqual(["visible"]);
   });
 
   it("visibleRowRetargetCandidates_omitsRowsOutsideViewport", () => {
@@ -379,7 +380,7 @@ describe("bubbleLayout", () => {
       sidebarWidth: 200,
       scale: 1,
     });
-    expect(candidates.map((item) => item.rowId)).toEqual(["visible"]);
+    expect(candidates.map((item) => item.target.id)).toEqual(["visible"]);
   });
 });
 
@@ -610,5 +611,38 @@ describe("bubbleOnBubble layout", () => {
     const paints = layoutVisibleSidebarBubblePaints(bubbles, env);
     expect(paints.size).toBe(0);
     expect(bubbles).toHaveLength(2);
+  });
+
+  it("bubbleSpeechBubbleAddOffer_collapsedIsRightHalf", () => {
+    const bubbleId = "b1000001-0000-4000-8000-000000000001";
+    const offer = bubbleSpeechBubbleAddOffer({
+      bubbleId,
+      collapsed: true,
+      box: null,
+      pointer: { x: 0, y: 0 },
+    });
+    expect(offer).not.toBeNull();
+    if (offer == null) return;
+    expect(offer.attach).toEqual({ side: "right", ratio: 0.5 });
+    expect(offer.target).toEqual({ kind: "bubble", id: bubbleId });
+  });
+
+  it("bubbleSpeechBubbleAddOffer_expandedUsesNearestMidpoint", () => {
+    const bubbleId = "b1000001-0000-4000-8000-000000000002";
+    const box = { left: 0, top: 0, width: 100, height: 40 };
+    const rightOffer = bubbleSpeechBubbleAddOffer({
+      bubbleId,
+      collapsed: false,
+      box,
+      pointer: { x: 100, y: 20 },
+    });
+    expect(rightOffer?.attach).toEqual({ side: "right", ratio: 0.5 });
+    const topOffer = bubbleSpeechBubbleAddOffer({
+      bubbleId,
+      collapsed: false,
+      box,
+      pointer: { x: 50, y: 0 },
+    });
+    expect(topOffer?.attach).toEqual({ side: "top", ratio: 0.5 });
   });
 });

@@ -1520,6 +1520,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `multiSelect_shiftClickEndsDoesNotSelectMiddle` | EDIT-24 |
 | 同上 | `editCommit_sidebarAddClearsTaskSoDragAndRetargetStart` | EDIT-24 |
 | 同上 | `editCommit_chartBarEditClearsTaskSoDragAndRetargetStart` | EDIT-24 |
+| `SpeechBubbleFill.dom.test.tsx` | `speechBubbleFill_shellHasFillAndBodyIsClearAtFivePlaces` | EDIT-24 |
+| 同上 | `speechBubbleFill_guardRejectsFillOnBody` | EDIT-24 |
 | `speechBubbleSelection.test.ts` | `speechBubbleSelectionAction_upUnder3pxShiftOnUnselected_adds` | EDIT-24 |
 | 同上 | `speechBubbleSelectionAction_upUnder3pxShiftOnSelected_removes` | EDIT-24 |
 | 同上 | `speechBubbleSelectionAction_upUnder3pxMetaOnMac_toggles` | EDIT-24 |
@@ -1639,7 +1641,15 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartPredecessorRetarget_dropOnRowEastMidpointCommitsRow` | EDIT-24 |
 | 同上 | `chartConnectionRetarget_dropOnRowEastMidpointCommitsRow` | EDIT-24 |
 | 同上 | `chartPredecessorChrome_editPlanClearPredecessorsRemovesBubbleUndoRestores` | EDIT-24, EDIT-10, MCP-01 |
+| `AddSpeechBubbleTargets.dom.test.tsx` | `addSpeechBubble_sidebarRow_setsTargetAndOneUndo`、`addSpeechBubble_chartBar_setsTargetAndOneUndo`、`addSpeechBubble_milestone_setsTargetAndOneUndo`、`addSpeechBubble_predecessor_setsTargetAndOneUndo`、`addSpeechBubble_brokenPredecessor_setsTargetAndOneUndo`、`addSpeechBubble_connection_setsTargetAndOneUndo`、`addSpeechBubble_expandedBubble_setsTargetAndOneUndo`、`addSpeechBubble_collapsedBubble_setsTargetAndOneUndo`、`addSpeechBubble_sidebarRow_scrolledSetsLiteralAttach`、`addSpeechBubble_chartBar_scrolledSetsLiteralAttach`、`addSpeechBubble_milestone_scrolledSetsLiteralAttach`、`addSpeechBubble_predecessor_scrolledSetsLiteralAttach`、`addSpeechBubble_brokenPredecessor_scrolledSetsLiteralAttach`、`addSpeechBubble_connection_scrolledSetsLiteralAttach`、`addSpeechBubble_expandedBubble_scrolledSetsLiteralAttach`、`addSpeechBubble_collapsedBubble_scrolledSetsLiteralAttach`、`addSpeechBubble_sidebarRow_scrolledPaintsTailOnTarget`、`addSpeechBubble_chartBar_scrolledPaintsTailOnTarget`、`addSpeechBubble_milestone_scrolledPaintsTailOnTarget`、`addSpeechBubble_predecessor_scrolledPaintsTailOnTarget`、`addSpeechBubble_brokenPredecessor_scrolledPaintsTailOnTarget`、`addSpeechBubble_connection_scrolledPaintsTailOnTarget`、`addSpeechBubble_expandedBubble_scrolledPaintsTailOnTarget`、`addSpeechBubble_collapsedBubble_scrolledPaintsTailOnTarget`、`brokenPredecessorRetarget_showsSnapCandidatesAtLiteralPixels` | EDIT-24 |
 | `chartBubbleRetarget.test.ts` | `chartConnectionChrome_retargetDrag_showsTwentyTwoCandidatesAtLiteralPixels`（候補22件。棒12・線10） | EDIT-24 |
+| 同上 | `chartRetargetCommit_movedBubbleBox_usesNewBoxForDxDy` | EDIT-24 |
+| 同上 | `chartRetargetCommit_missingBubbleBox_returnsNull` | EDIT-24 |
+| 同上 | `chartRetargetCommit_chartRow_addsBandOffsetWithoutRowArray` | EDIT-24 |
+| 同上 | `chartRetargetCommit_sidebarRowGone_returnsNull` | EDIT-24 |
+| 同上 | `chartRetargetHighlight_exactTie_prefersBubbleOverBarAndRowOverLink` | EDIT-24 |
+| `bubbleSnapGeneric.guard.test.ts` | `bubbleSnapCode_doesNotBranchOnTargetKind` | EDIT-24 |
+| `bubbleSnapAnchor.test.ts` | `snapAnchorDistance_addsOffsetWithoutReadingTargetKind` | EDIT-24 |
 | `dependencies.test.ts` | `returns polyline midpoint at ratio half` | EDIT-24 |
 | `exportHtml.test.ts` | `buildScheduleHtml_chartPredecessorIncludesVisibleChild` | EDIT-24, EXPORT-01 |
 | 同上 | `buildScheduleHtml_chartPredecessorOmitsHiddenChildAndHandle` | EDIT-24, EXPORT-01 |

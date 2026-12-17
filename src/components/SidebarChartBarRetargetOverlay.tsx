@@ -1,13 +1,11 @@
 import { EXPLANATION_OVERLAY_CAPTURE_ATTR } from "../model/captureMainForMcp";
-import {
-  chartRetargetCandidateStyle,
-  type ChartBarRetargetCandidate,
-} from "../model/chartBubbleRetarget";
+import { chartRetargetCandidateStyle } from "../model/chartBubbleRetarget";
+import type { BubbleSnapAnchor } from "../model/bubbleSnapAnchor";
 
 type SidebarChartBarRetargetOverlayProps = {
   active: boolean;
-  candidates: readonly ChartBarRetargetCandidate[];
-  highlight: ChartBarRetargetCandidate | null;
+  candidates: readonly BubbleSnapAnchor[];
+  highlight: BubbleSnapAnchor | null;
   uiScale: number;
 };
 
@@ -24,25 +22,17 @@ export function SidebarChartBarRetargetOverlay({
       className="sidebar-chart-bar-retarget-overlay"
       aria-hidden
     >
-      {candidates.map((candidate) => {
-        const key = `bar-${candidate.taskId}-${candidate.side}`;
+      {candidates.map((anchor) => {
         const isActive =
-          highlight != null &&
-          highlight.taskId === candidate.taskId &&
-          highlight.side === candidate.side;
-        const pos = chartRetargetCandidateStyle(
-          candidate.x,
-          candidate.y,
-          uiScale,
-        );
+          highlight != null && highlight.key === anchor.key;
+        const pos = chartRetargetCandidateStyle(anchor.x, anchor.y, uiScale);
         return (
           <div
-            key={key}
+            key={anchor.key}
             className={`sidebar-bubble-retarget-candidate${
               isActive ? " active" : ""
             }`}
-            data-retarget-bar-id={candidate.taskId}
-            data-retarget-side={candidate.side}
+            {...anchor.dataset}
             {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
             style={pos}
           />

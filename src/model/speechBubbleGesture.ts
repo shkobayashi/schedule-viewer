@@ -5,6 +5,10 @@ import type { ScheduleId } from "./types";
 /** 吹き出し本体移動を始めるポインタの移動量（仕様 R1）。 */
 export const BUBBLE_MOVE_THRESHOLD_PX = 3;
 
+export function pointerEventLacksPrimaryButton(buttons: number): boolean {
+  return (buttons & 1) === 0;
+}
+
 export const BUBBLE_MIN_WIDTH = 72;
 
 export type SpeechBubbleWidthEdge = "left" | "right";

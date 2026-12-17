@@ -16,13 +16,12 @@ import {
 } from "./SpeechBubbleBox";
 import { SpeechBubbleTails } from "./SpeechBubbleTails";
 import type {
-  ChartBubbleRetargetCandidate,
+  BubbleSnapAnchor,
   ChartBubbleRetargetContext,
 } from "../model/chartBubbleRetarget";
 import {
   pointerDeltaToUnscaled,
   sidebarBubbleDisplayBox,
-  type RowRetargetCandidate,
   type SidebarBubblePaintLayout,
 } from "../model/bubbleLayout";
 import {
@@ -54,6 +53,7 @@ import { speechBubblePointerDownDecision } from "../model/speechBubblePointerDow
 import {
   BUBBLE_MOVE_THRESHOLD_PX,
   hitTest,
+  pointerEventLacksPrimaryButton,
   resizeBubbleWidth,
   type SpeechBubbleWidthEdge,
 } from "../model/speechBubbleGesture";
@@ -137,7 +137,7 @@ type SpeechBubbleLayerProps = {
   bubblesHidden?: boolean;
   linkMode?: boolean;
   chartRetargetContext?: ChartBubbleRetargetContext | null;
-  retargetStaticCandidates?: readonly ChartBubbleRetargetCandidate[];
+  retargetStaticCandidates?: readonly BubbleSnapAnchor[];
   canEditDocument?: boolean;
   speechBubbleEditingId?: ScheduleId | null;
   onCommitSpeechBubbleRetarget?: (
@@ -154,7 +154,7 @@ type SpeechBubbleLayerProps = {
     touchOrder: boolean,
   ) => void;
   onSpeechBubbleDraggingChange?: (dragging: boolean) => void;
-  rowRetargetCandidates?: readonly RowRetargetCandidate[];
+  rowRetargetCandidates?: readonly BubbleSnapAnchor[];
   tailKeyPrefix: string;
   layerVisible?: boolean;
   onCommitSpeechBubbleText?: (bubbleId: ScheduleId, text: string) => void;
@@ -510,6 +510,20 @@ export function SpeechBubbleLayer({
     ],
   );
 
+  const cancelBoxDragWithoutCommit = useCallback(
+    (pointerId: number) => {
+      const drag = boxDragRef.current;
+      if (drag == null || drag.pointerId !== pointerId) return;
+      boxDragRef.current = null;
+      flushSync(() => {
+        setLiveDxDy(null);
+        setLiveWidth(null);
+        onSpeechBubbleDraggingChange?.(false);
+      });
+    },
+    [onSpeechBubbleDraggingChange],
+  );
+
   const applyBoxPointer = useCallback(
     (
       clientX: number,
@@ -518,8 +532,21 @@ export function SpeechBubbleLayer({
       shiftKey: boolean,
       ctrlKey: boolean,
       metaKey: boolean,
+      buttons: number,
     ) => {
       try {
+      if (pointerEventLacksPrimaryButton(buttons)) {
+        cancelBoxDragWithoutCommit(pointerId);
+        selectionGesture.applyMoveSelection(
+          clientX,
+          clientY,
+          pointerId,
+          shiftKey,
+          ctrlKey,
+          metaKey,
+        );
+        return;
+      }
       selectionGesture.applyMoveSelection(
         clientX,
         clientY,
@@ -607,8 +634,20 @@ export function SpeechBubbleLayer({
         refreshSpeechBubbleDragInteractionLock();
       }
     },
-    [host.allowMove, selectionGesture, uiScale],
+    [
+      cancelBoxDragWithoutCommit,
+      host.allowMove,
+      selectionGesture,
+      uiScale,
+    ],
   );
+
+  const applyBoxPointerRef = useRef(applyBoxPointer);
+  applyBoxPointerRef.current = applyBoxPointer;
+  const finishBoxDragRef = useRef(finishBoxDrag);
+  finishBoxDragRef.current = finishBoxDrag;
+  const cancelBoxDragWithoutCommitRef = useRef(cancelBoxDragWithoutCommit);
+  cancelBoxDragWithoutCommitRef.current = cancelBoxDragWithoutCommit;
 
   const beginMove = useCallback(
     (bubble: SpeechBubble, event: ReactPointerEvent<HTMLElement>) => {
@@ -771,31 +810,40 @@ export function SpeechBubbleLayer({
   );
 
   useEffect(() => {
+    const finishForPointer = (pointerId: number) => {
+      finishBoxDragRef.current(pointerId);
+    };
     const onPointerMove = (event: PointerEvent) => {
-      applyBoxPointer(
+      applyBoxPointerRef.current(
         event.clientX,
         event.clientY,
         event.pointerId,
         event.shiftKey,
         event.ctrlKey,
         event.metaKey,
+        event.buttons,
       );
     };
     const onPointerUp = (event: PointerEvent) => {
-      finishBoxDrag(event.pointerId);
+      finishForPointer(event.pointerId);
     };
     const onPointerCancel = (event: PointerEvent) => {
-      finishBoxDrag(event.pointerId);
+      cancelBoxDragWithoutCommitRef.current(event.pointerId);
+    };
+    const onLostPointerCapture = (event: PointerEvent) => {
+      cancelBoxDragWithoutCommitRef.current(event.pointerId);
     };
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", onPointerCancel);
+    window.addEventListener("lostpointercapture", onLostPointerCapture);
     return () => {
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("pointercancel", onPointerCancel);
+      window.removeEventListener("lostpointercapture", onLostPointerCapture);
     };
-  }, [applyBoxPointer, finishBoxDrag]);
+  }, []);
 
   if (
     !layerVisible ||
@@ -837,10 +885,6 @@ export function SpeechBubbleLayer({
           ...(chrome.color != null ? { color: chrome.color } : {}),
           ...shellTypography,
         };
-        const bodyFillStyle =
-          chrome.backgroundColor != null
-            ? { backgroundColor: chrome.backgroundColor }
-            : undefined;
         return (
           <SpeechBubbleBox
             key={bubble.id}
@@ -864,7 +908,6 @@ export function SpeechBubbleLayer({
             linkMode={linkMode}
             editingBubbleId={effectiveEditingId}
             shellTypography={shellTypography}
-            hasCustomFill={chrome.backgroundColor != null}
             shellColor={chrome.color ?? undefined}
             onToggleCollapsed={(id) => onToggleSpeechBubbleCollapsed?.(id)}
             onSelect={selectBubble}
@@ -945,7 +988,6 @@ export function SpeechBubbleLayer({
               editing={editing}
               draftText={textEdit.draftText}
               shellStyle={shellStyle}
-              bodyFillStyle={bodyFillStyle}
               textTypography={shellTypography}
               uiScale={uiScale}
               layoutWidth={layout.box.width}

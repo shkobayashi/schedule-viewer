@@ -3,6 +3,7 @@ import {
   buildExportLinkPolylines,
   chartLinkBubbleLayoutEnvFromTimeline,
   layoutChartLinkBubblePaint,
+  linkSpeechBubbleAddOffer,
 } from "./chartLinkBubbleLayout";
 import { parseDate } from "./dates";
 import type { SpeechBubble } from "./types";
@@ -65,7 +66,7 @@ describe("chartLinkBubbleLayout", () => {
       measuredHeight: 40,
     });
     expect(paint50).not.toBeNull();
-    expect(paint50!.anchorPoint.x).toBeCloseTo(anchor0 - 50, 5);
+    expect(paint50!.anchorPoint.x).toBe(anchor0);
   });
 
   it("layoutChartLinkBubblePaint_visibleForPlaygroundPredecessorLink", () => {
@@ -150,5 +151,75 @@ describe("chartLinkBubbleLayout", () => {
       measuredHeight: 40,
     });
     expect(paint).toBeNull();
+  });
+
+  it("layoutChartLinkBubblePaint_keepsAnchorAtViewportOrigin", () => {
+    const env = chartLinkBubbleLayoutEnvFromTimeline({
+      linkPolylines: [
+        {
+          fromId: FROM,
+          toId: TO,
+          kind: "predecessor",
+          broken: false,
+          points: [0, 20, 100, 20],
+        },
+      ],
+      scrollX: 0,
+      viewportWidth: 400,
+      viewportHeight: 300,
+      scale: 1,
+      measuredHeightFor: () => 40,
+    });
+    const paint = layoutChartLinkBubblePaint({
+      bubble: {
+        ...linkBubble(),
+        attach: { side: "right", ratio: 0 },
+      },
+      env,
+      measuredHeight: 40,
+    });
+    expect(paint).not.toBeNull();
+    expect(paint!.anchorPoint.x).toBe(0);
+  });
+
+  it("linkSpeechBubbleAddOffer_brokenPredecessorUsesNearestRatio", () => {
+    const offer = linkSpeechBubbleAddOffer(
+      {
+        fromId: FROM,
+        toId: TO,
+        kind: "predecessor",
+        broken: true,
+        points: [0, 0, 100, 0],
+      },
+      { x: 62.5, y: 0 },
+    );
+    expect(offer).not.toBeNull();
+    expect(offer!.attach.ratio).toBe(0.5);
+    expect(offer!.attach.side).toBe("right");
+    expect(offer!.target).toEqual({
+      kind: "predecessor",
+      id: TO,
+      peer: FROM,
+    });
+  });
+
+  it("linkSpeechBubbleAddOffer_connectionUsesLexicographicPair", () => {
+    const offer = linkSpeechBubbleAddOffer(
+      {
+        fromId: "b",
+        toId: "a",
+        kind: "connection",
+        broken: false,
+        points: [0, 0, 100, 0],
+      },
+      { x: 100, y: 0 },
+    );
+    expect(offer).not.toBeNull();
+    expect(offer!.attach.ratio).toBe(1);
+    expect(offer!.target).toEqual({
+      kind: "connection",
+      id: "a",
+      peer: "b",
+    });
   });
 });

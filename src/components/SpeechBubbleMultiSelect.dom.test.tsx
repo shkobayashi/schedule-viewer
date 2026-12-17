@@ -616,6 +616,7 @@ function dragBubbleBodyByPx(bubble: HTMLElement, deltaX: number, deltaY: number,
   const startX = 80;
   const startY = 80;
   fireEvent.pointerDown(body, {
+      buttons: 1,
     button: 0,
     pointerId,
     bubbles: true,
@@ -623,6 +624,7 @@ function dragBubbleBodyByPx(bubble: HTMLElement, deltaX: number, deltaY: number,
     clientY: startY,
   });
   fireEvent.pointerMove(body, {
+      buttons: 1,
     button: 0,
     pointerId,
     bubbles: true,
@@ -952,6 +954,7 @@ function dragHostMoveEscapeUp(
   const startX = 80;
   const startY = 80;
   fireEvent.pointerDown(host, {
+      buttons: 1,
     button: 0,
     pointerId,
     bubbles: true,
@@ -959,6 +962,7 @@ function dragHostMoveEscapeUp(
     clientY: startY,
   });
   fireEvent.pointerMove(host, {
+      buttons: 1,
     button: 0,
     pointerId,
     bubbles: true,
@@ -1108,19 +1112,25 @@ describe("SpeechBubbleMultiSelect", () => {
       const otherLeftBefore = other.style.left;
       const otherTopBefore = other.style.top;
       const body = bodyHost(bubble);
-      fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 2, bubbles: true });
-      fireEvent.pointerMove(body, { clientX: 90, clientY: 80, button: 0, pointerId: 2, bubbles: true });
+      fireEvent.pointerDown(body, {
+      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 2, bubbles: true });
+      fireEvent.pointerMove(body, {
+      buttons: 1, clientX: 90, clientY: 80, button: 0, pointerId: 2, bubbles: true });
       fireEvent.pointerUp(body, { clientX: 90, clientY: 80, button: 0, pointerId: 2, bubbles: true });
       expect(bubble.style.left).toBe(leftBefore);
       expect(bubble.style.top).toBe(topBefore);
       const edge = rightEdgeHost(bubble);
-      fireEvent.pointerDown(edge, { clientX: 100, clientY: 80, button: 0, pointerId: 3, bubbles: true });
-      fireEvent.pointerMove(edge, { clientX: 110, clientY: 80, button: 0, pointerId: 3, bubbles: true });
+      fireEvent.pointerDown(edge, {
+      buttons: 1, clientX: 100, clientY: 80, button: 0, pointerId: 3, bubbles: true });
+      fireEvent.pointerMove(edge, {
+      buttons: 1, clientX: 110, clientY: 80, button: 0, pointerId: 3, bubbles: true });
       fireEvent.pointerUp(edge, { clientX: 110, clientY: 80, button: 0, pointerId: 3, bubbles: true });
       expect(bubble.style.width).toBe(`${widthBefore}px`);
       const tail = await tailHit(first);
-      fireEvent.pointerDown(tail, { clientX: 80, clientY: 80, button: 0, pointerId: 4, bubbles: true });
-      fireEvent.pointerMove(tail, { clientX: 90, clientY: 80, button: 0, pointerId: 4, bubbles: true });
+      fireEvent.pointerDown(tail, {
+      buttons: 1, clientX: 80, clientY: 80, button: 0, pointerId: 4, bubbles: true });
+      fireEvent.pointerMove(tail, {
+      buttons: 1, clientX: 90, clientY: 80, button: 0, pointerId: 4, bubbles: true });
       fireEvent.pointerUp(tail, { clientX: 90, clientY: 80, button: 0, pointerId: 4, bubbles: true });
       const afterDoc = await readCurrentScheduleDocument(mcpBridge, invoke);
       const afterFirst = afterDoc.bubbles?.find((item) => item.id === first);
@@ -1171,7 +1181,8 @@ describe("SpeechBubbleMultiSelect", () => {
       await selectSingleBubble(place, first);
       const secondBubble = await bubbleElement(place, second);
       const body = bodyHost(secondBubble);
-      fireEvent.pointerDown(body, { ...CHART_BODY_XY, button: 0, pointerId: 5, bubbles: true, shiftKey: true });
+      fireEvent.pointerDown(body, {
+      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 5, bubbles: true, shiftKey: true });
       fireEvent.pointerUp(body, { ...CHART_BODY_XY, button: 0, pointerId: 5, bubbles: true, shiftKey: true });
       await expectSelectedBubbleIds([first, second]);
       fireEvent.click(body, {

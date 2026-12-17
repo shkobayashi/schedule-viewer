@@ -2813,10 +2813,6 @@ button:focus-visible,
   line-height: 1.35;
 }
 
-.sidebar-bubble.sidebar-bubble--custom-fill {
-  background: transparent;
-}
-
 .sidebar-bubble.selected {
   outline: 1px solid var(--accent);
   outline-offset: 1px;
@@ -2871,8 +2867,9 @@ button:focus-visible,
 
 .sidebar-bubble-body {
   box-sizing: border-box;
-  width: calc(100% - 8px * var(--s, 1));
+  width: 100%;
   padding: calc(4px * var(--s, 1)) calc(6px * var(--s, 1));
+  background: transparent;
   white-space: pre-wrap;
   word-break: break-word;
   cursor: grab;

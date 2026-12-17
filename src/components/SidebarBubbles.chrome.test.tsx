@@ -342,6 +342,7 @@ async function beginRetargetDrag(pointerId = 7) {
   const handle = document.querySelector(".sidebar-bubble-retarget-handle");
   if (!(handle instanceof HTMLElement)) throw new Error("retarget handle missing");
   fireEvent.pointerDown(handle, {
+      buttons: 1,
     clientX: start.x,
     clientY: start.y,
     button: 0,
@@ -369,11 +370,12 @@ describe("SidebarBubbles chrome", () => {
       "[data-explanation-bubble-mark]",
     ) as HTMLElement;
     expect(shell.style.color).toBe("rgb(17, 34, 51)");
-    expect(body.style.backgroundColor).toBe("rgb(170, 187, 204)");
+    expect(shell.style.backgroundColor).toBe("rgb(170, 187, 204)");
+    expect(body.style.backgroundColor).toBe("");
     expect(screen.getByText("色付き")).toBeTruthy();
     expect(mark).toBeTruthy();
     expect(mark.style.outlineColor).toBe("var(--explanation-mark-change-ring)");
-    expect(mark.style.outlineColor).not.toBe(body.style.backgroundColor);
+    expect(mark.style.outlineColor).not.toBe(shell.style.backgroundColor);
   });
 
   it("speechBubbleChrome_editTextareaKeepsFillAndTextColor", async () => {
@@ -387,8 +389,10 @@ describe("SidebarBubbles chrome", () => {
     const textarea = document.querySelector(
       ".sidebar-bubble-textarea",
     ) as HTMLTextAreaElement;
-    expect(textarea.style.backgroundColor).toBe("rgb(170, 187, 204)");
+    expect(textarea.style.backgroundColor).toBe("");
     expect(textarea.style.color).toBe("rgb(17, 34, 51)");
+    const shell = textarea.closest(".sidebar-bubble") as HTMLElement;
+    expect(shell.style.backgroundColor).toBe("rgb(170, 187, 204)");
   });
 
   it("speechBubbleChrome_drawsNothingWhenBubblesHidden", () => {
@@ -802,6 +806,7 @@ describe("SidebarBubbles chrome", () => {
     ) as SVGElement;
     expect(tailHit.getAttribute("stroke-width")).toBe("12");
     fireEvent.pointerDown(tailHit, {
+      buttons: 1,
       button: 0,
       pointerId: 40,
       clientX: 4,
@@ -838,6 +843,7 @@ describe("SidebarBubbles chrome", () => {
     ) as SVGElement;
     expect(tailHit2.getAttribute("stroke-width")).toBe("24");
     fireEvent.pointerDown(tailHit2, {
+      buttons: 1,
       button: 0,
       pointerId: 41,
       clientX: 4,
@@ -1217,6 +1223,7 @@ describe("SidebarBubbles chrome", () => {
       ".sidebar-bubble-retarget-handle",
     ) as HTMLElement;
     fireEvent.pointerDown(handle, {
+      buttons: 1,
       clientX: start.x,
       clientY: start.y,
       button: 0,

@@ -29,13 +29,9 @@ import {
   isChartSpeechBubbleTarget,
   rootChartSpeechBubbleTarget,
   resolveChartRetargetSnapHighlight,
-  type ChartBubbleRetargetCandidate,
+  type BubbleSnapAnchor,
   type SidebarRetargetSnapHighlight,
 } from "../model/chartBubbleRetarget";
-import type {
-  BubbleRetargetCandidate,
-  RowRetargetCandidate,
-} from "../model/bubbleLayout";
 import { speechBubblesById } from "../model/bubbleGraph";
 import {
   captureSpeechBubbleSelectionAtPress,
@@ -46,6 +42,7 @@ import {
 } from "../hooks/useSpeechBubbleDragEscape";
 import { useSpeechBubbleDragInteractionLock } from "../hooks/useSpeechBubbleDragInteractionLock";
 import { useSpeechBubbleSelectionGesture } from "../hooks/useSpeechBubbleSelectionGesture";
+import { pointerEventLacksPrimaryButton } from "../model/speechBubbleGesture";
 import {
   singleBubbleActionAllowed,
   soleSelectedBubbleId,
@@ -91,8 +88,8 @@ export type SidebarControlledBubbleRetarget = {
   retargetActive: boolean;
   retargetHighlight: SidebarRetargetSnapHighlight | null;
   retargetPreviewEnd: { x: number; y: number } | null;
-  rowCandidates: readonly RowRetargetCandidate[];
-  bubbleCandidates: readonly BubbleRetargetCandidate[];
+  rowCandidates: readonly BubbleSnapAnchor[];
+  bubbleCandidates: readonly BubbleSnapAnchor[];
   selectedLayout: SidebarBubblePaintLayout | null;
   selectedCollapsed: boolean;
   onBeginRetarget: (event: ReactPointerEvent<Element>) => void;
@@ -102,8 +99,8 @@ type ChartBubbleRetargetChromeProps = {
   overlayRef: RefObject<HTMLDivElement | null>;
   paints: readonly SidebarBubblePaintLayout[];
   allChartPaints: ReadonlyMap<ScheduleId, SidebarBubblePaintLayout>;
-  staticCandidates: readonly ChartBubbleRetargetCandidate[];
-  rowRetargetCandidates: readonly RowRetargetCandidate[];
+  staticCandidates: readonly BubbleSnapAnchor[];
+  rowRetargetCandidates: readonly BubbleSnapAnchor[];
   bubbles: readonly SpeechBubble[] | undefined;
   selectedBubbleId: ScheduleId | null;
   selectedBubbleIds?: readonly ScheduleId[];
@@ -140,7 +137,7 @@ type RetargetDrag = {
   pointerId: number;
   boxLeft: number;
   boxTop: number;
-  highlight: ChartBubbleRetargetCandidate | null;
+  highlight: BubbleSnapAnchor | null;
   wasSelectedAtDown: boolean;
   selectionAtPress: SpeechBubbleSelectionAtPress;
 };
@@ -217,13 +214,13 @@ export function ChartBubbleRetargetChrome({
   >(() => undefined);
   const [retargetActive, setRetargetActive] = useState(false);
   const [retargetHighlight, setRetargetHighlight] =
-    useState<ChartBubbleRetargetCandidate | null>(null);
-  const [staticShown, setStaticShown] = useState<
-    readonly ChartBubbleRetargetCandidate[]
-  >([]);
-  const [rowShown, setRowShown] = useState<readonly RowRetargetCandidate[]>([]);
+    useState<BubbleSnapAnchor | null>(null);
+  const [staticShown, setStaticShown] = useState<readonly BubbleSnapAnchor[]>(
+    [],
+  );
+  const [rowShown, setRowShown] = useState<readonly BubbleSnapAnchor[]>([]);
   const [bubbleNearShown, setBubbleNearShown] = useState<
-    readonly BubbleRetargetCandidate[]
+    readonly BubbleSnapAnchor[]
   >([]);
   const [retargetPreviewEnd, setRetargetPreviewEnd] = useState<{
     x: number;
@@ -432,6 +429,85 @@ export function ChartBubbleRetargetChrome({
 
   const renderRowCandidateYOffset = rowCandidateYOffset();
 
+  const cancelRetargetDragWithoutCommit = useCallback(
+    (pointerId: number) => {
+      if (pendingChartRetargetRef.current?.pointerId === pointerId) {
+        pendingChartRetargetRef.current = null;
+      }
+      const drag = dragRef.current;
+      if (drag == null || drag.pointerId !== pointerId) return;
+      dragRef.current = null;
+      flushSync(() => {
+        clearRetargetDragLiveState();
+      });
+    },
+    [clearRetargetDragLiveState],
+  );
+
+  const applyChartPointerMove = useCallback(
+    (
+      clientX: number,
+      clientY: number,
+      pointerId: number,
+      shiftKey: boolean,
+      ctrlKey: boolean,
+      metaKey: boolean,
+      buttons: number,
+    ) => {
+      if (pointerEventLacksPrimaryButton(buttons)) {
+        cancelRetargetDragWithoutCommit(pointerId);
+        selectionGesture.applyMoveSelection(
+          clientX,
+          clientY,
+          pointerId,
+          shiftKey,
+          ctrlKey,
+          metaKey,
+        );
+        return;
+      }
+      const selectedOnMove = selectionGesture.applyMoveSelection(
+        clientX,
+        clientY,
+        pointerId,
+        shiftKey,
+        ctrlKey,
+        metaKey,
+      );
+      const pending = pendingChartRetargetRef.current;
+      if (
+        selectedOnMove &&
+        pending != null &&
+        pending.pointerId === pointerId &&
+        dragRef.current == null
+      ) {
+        pendingChartRetargetRef.current = null;
+        const captureTarget = document.querySelector(
+          `.sidebar-bubble-tail-hit[data-bubble-id="${pending.layout.bubble.id}"]`,
+        );
+        const pseudoEvent = {
+          button: 0,
+          pointerId,
+          clientX,
+          clientY,
+          preventDefault: () => undefined,
+          stopPropagation: () => undefined,
+          currentTarget: captureTarget ?? document.body,
+          setPointerCapture: () => undefined,
+        } as unknown as ReactPointerEvent<Element>;
+        beginRetargetRef.current(
+          pending.layout,
+          pending.collapsed,
+          pseudoEvent,
+          pending.selectionAtPress,
+          pending.wasSelectedAtDown,
+        );
+      }
+      applyDragMove(clientX, clientY, pointerId);
+    },
+    [applyDragMove, cancelRetargetDragWithoutCommit, selectionGesture],
+  );
+
   const finishDrag = useCallback(
     (pointerId?: number) => {
       const drag = dragRef.current;
@@ -487,69 +563,55 @@ export function ChartBubbleRetargetChrome({
     ],
   );
 
+  const applyChartPointerMoveRef = useRef(applyChartPointerMove);
+  applyChartPointerMoveRef.current = applyChartPointerMove;
+  const finishDragRef = useRef(finishDrag);
+  finishDragRef.current = finishDrag;
+  const cancelRetargetDragWithoutCommitRef = useRef(cancelRetargetDragWithoutCommit);
+  cancelRetargetDragWithoutCommitRef.current = cancelRetargetDragWithoutCommit;
+
   useEffect(() => {
     if (sidebarControlled != null) return;
+    const clearPendingForPointer = (pointerId: number) => {
+      if (pendingChartRetargetRef.current?.pointerId === pointerId) {
+        pendingChartRetargetRef.current = null;
+      }
+    };
+    const finishForPointer = (pointerId: number) => {
+      clearPendingForPointer(pointerId);
+      finishDragRef.current(pointerId);
+    };
     const onPointerMove = (event: PointerEvent) => {
-      const selectedOnMove = selectionGesture.applyMoveSelection(
+      applyChartPointerMoveRef.current(
         event.clientX,
         event.clientY,
         event.pointerId,
         event.shiftKey,
         event.ctrlKey,
         event.metaKey,
+        event.buttons,
       );
-      const pending = pendingChartRetargetRef.current;
-      if (
-        selectedOnMove &&
-        pending != null &&
-        pending.pointerId === event.pointerId &&
-        dragRef.current == null
-      ) {
-        pendingChartRetargetRef.current = null;
-        const captureTarget = document.querySelector(
-          `.sidebar-bubble-tail-hit[data-bubble-id="${pending.layout.bubble.id}"]`,
-        );
-        const pseudoEvent = {
-          button: 0,
-          pointerId: event.pointerId,
-          clientX: event.clientX,
-          clientY: event.clientY,
-          preventDefault: () => undefined,
-          stopPropagation: () => undefined,
-          currentTarget: captureTarget ?? document.body,
-          setPointerCapture: () => undefined,
-        } as unknown as ReactPointerEvent<Element>;
-        beginRetargetRef.current(
-          pending.layout,
-          pending.collapsed,
-          pseudoEvent,
-          pending.selectionAtPress,
-          pending.wasSelectedAtDown,
-        );
-      }
-      applyDragMove(event.clientX, event.clientY, event.pointerId);
     };
     const onPointerUp = (event: PointerEvent) => {
-      if (pendingChartRetargetRef.current?.pointerId === event.pointerId) {
-        pendingChartRetargetRef.current = null;
-      }
-      finishDrag(event.pointerId);
+      finishForPointer(event.pointerId);
     };
     const onPointerCancel = (event: PointerEvent) => {
-      if (pendingChartRetargetRef.current?.pointerId === event.pointerId) {
-        pendingChartRetargetRef.current = null;
-      }
-      finishDrag(event.pointerId);
+      cancelRetargetDragWithoutCommitRef.current(event.pointerId);
+    };
+    const onLostPointerCapture = (event: PointerEvent) => {
+      cancelRetargetDragWithoutCommitRef.current(event.pointerId);
     };
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", onPointerCancel);
+    window.addEventListener("lostpointercapture", onLostPointerCapture);
     return () => {
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("pointercancel", onPointerCancel);
+      window.removeEventListener("lostpointercapture", onLostPointerCapture);
     };
-  }, [applyDragMove, finishDrag, selectionGesture, sidebarControlled]);
+  }, [sidebarControlled]);
 
   const beginRetarget = (
     layout: SidebarBubblePaintLayout,
@@ -760,22 +822,21 @@ export function ChartBubbleRetargetChrome({
         </svg>
       ) : null}
       {sidebarControlled != null && renderRetargetActive
-        ? sidebarControlled.rowCandidates.map((candidate) => {
+        ? sidebarControlled.rowCandidates.map((anchor) => {
             const active =
               renderRetargetHighlight != null &&
-              "rowId" in renderRetargetHighlight &&
-              renderRetargetHighlight.rowId === candidate.rowId;
+              renderRetargetHighlight.key === anchor.key;
             return (
               <div
-                key={`retarget-candidate-${candidate.rowId}`}
-                data-retarget-row-id={candidate.rowId}
+                key={anchor.key}
                 className={`sidebar-bubble-retarget-candidate${
                   active ? " active" : ""
                 }`}
+                {...anchor.dataset}
                 {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
                 style={chartRetargetCandidateStyleWithRound(
-                  candidate.x,
-                  candidate.y,
+                  anchor.x,
+                  anchor.y,
                   uiScale,
                   false,
                 )}
@@ -784,49 +845,42 @@ export function ChartBubbleRetargetChrome({
           })
         : null}
       {sidebarControlled != null && renderRetargetActive
-        ? sidebarControlled.bubbleCandidates.map((candidate) =>
-            "bubbleId" in candidate ? (
-              <div
-                key={`retarget-bubble-${candidate.bubbleId}-${candidate.side}`}
-                data-retarget-bubble-id={candidate.bubbleId}
-                data-retarget-side={candidate.side}
-                className={`sidebar-bubble-retarget-candidate${
-                  renderRetargetHighlight != null &&
-                  "bubbleId" in renderRetargetHighlight &&
-                  renderRetargetHighlight.bubbleId === candidate.bubbleId &&
-                  renderRetargetHighlight.side === candidate.side
-                    ? " active"
-                    : ""
-                }`}
-                {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
-                style={chartRetargetCandidateStyleWithRound(
-                  candidate.x,
-                  candidate.y,
-                  uiScale,
-                  false,
-                )}
-              />
-            ) : null,
-          )
+        ? sidebarControlled.bubbleCandidates.map((anchor) => (
+            <div
+              key={anchor.key}
+              className={`sidebar-bubble-retarget-candidate${
+                renderRetargetHighlight != null &&
+                renderRetargetHighlight.key === anchor.key
+                  ? " active"
+                  : ""
+              }`}
+              {...anchor.dataset}
+              {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
+              style={chartRetargetCandidateStyleWithRound(
+                anchor.x,
+                anchor.y,
+                uiScale,
+                false,
+              )}
+            />
+          ))
         : null}
       {sidebarControlled == null && renderRetargetActive
-        ? rowShown.map((candidate) => {
+        ? rowShown.map((anchor) => {
             const active =
-              retargetHighlight != null &&
-              retargetHighlight.kind === "row" &&
-              retargetHighlight.rowId === candidate.rowId;
+              retargetHighlight != null && retargetHighlight.key === anchor.key;
             const pos = chartRetargetCandidateStyle(
-              candidate.x,
-              candidate.y + renderRowCandidateYOffset,
+              anchor.x,
+              anchor.y + renderRowCandidateYOffset,
               uiScale,
             );
             return (
               <div
-                key={`retarget-row-${candidate.rowId}`}
-                data-retarget-row-id={candidate.rowId}
+                key={anchor.key}
                 className={`sidebar-bubble-retarget-candidate${
                   active ? " active" : ""
                 }`}
+                {...anchor.dataset}
                 {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
                 style={pos}
               />
@@ -834,87 +888,41 @@ export function ChartBubbleRetargetChrome({
           })
         : null}
       {sidebarControlled == null && renderRetargetActive
-        ? staticShown.map((candidate) => {
-            if (candidate.kind === "row") return null;
-            const key =
-              candidate.kind === "bar"
-                ? `bar-${candidate.taskId}-${candidate.side}`
-                : candidate.kind === "milestone"
-                  ? `ms-${candidate.milestoneId}-${candidate.side}`
-                  : candidate.kind === "link"
-                    ? `link-${candidate.linkKind}-${candidate.fromId}-${candidate.toId}-${candidate.ratio}`
-                    : `bubble-${candidate.bubbleId}-${candidate.side}`;
+        ? staticShown.map((anchor) => {
             const active =
-              retargetHighlight != null &&
-              candidate.kind === retargetHighlight.kind &&
-              (candidate.kind === "bar" && retargetHighlight.kind === "bar"
-                ? candidate.taskId === retargetHighlight.taskId &&
-                  candidate.side === retargetHighlight.side
-                : candidate.kind === "milestone" &&
-                    retargetHighlight.kind === "milestone"
-                  ? candidate.milestoneId === retargetHighlight.milestoneId &&
-                    candidate.side === retargetHighlight.side
-                  : candidate.kind === "link" &&
-                      retargetHighlight.kind === "link"
-                    ? candidate.fromId === retargetHighlight.fromId &&
-                      candidate.toId === retargetHighlight.toId &&
-                      candidate.ratio === retargetHighlight.ratio
-                    : candidate.kind === "bubble" &&
-                        retargetHighlight.kind === "bubble"
-                      ? candidate.bubbleId === retargetHighlight.bubbleId &&
-                        candidate.side === retargetHighlight.side
-                      : false);
-            const pos = chartRetargetCandidateStyle(
-              candidate.x,
-              candidate.y,
-              uiScale,
-            );
-            const dataAttrs: Record<string, string> = {};
-            if (candidate.kind === "bar") {
-              dataAttrs["data-retarget-bar-id"] = candidate.taskId;
-              dataAttrs["data-retarget-side"] = candidate.side;
-            } else if (candidate.kind === "milestone") {
-              dataAttrs["data-retarget-milestone-id"] = candidate.milestoneId;
-              dataAttrs["data-retarget-side"] = candidate.side;
-            } else if (candidate.kind === "link") {
-              dataAttrs["data-retarget-link-kind"] = candidate.linkKind;
-              dataAttrs["data-retarget-from-id"] = candidate.fromId;
-              dataAttrs["data-retarget-to-id"] = candidate.toId;
-              dataAttrs["data-retarget-ratio"] = String(candidate.ratio);
-            }
+              retargetHighlight != null && retargetHighlight.key === anchor.key;
             return (
               <div
-                key={key}
+                key={anchor.key}
                 className={`sidebar-bubble-retarget-candidate${
                   active ? " active" : ""
                 }`}
-                {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
-                {...dataAttrs}
-                style={pos}
-              />
-            );
-          })
-        : null}
-      {sidebarControlled == null && renderRetargetActive
-        ? bubbleNearShown.map((candidate) => {
-            if (!("bubbleId" in candidate)) return null;
-            const active =
-              retargetHighlight != null &&
-              retargetHighlight.kind === "bubble" &&
-              retargetHighlight.bubbleId === candidate.bubbleId &&
-              retargetHighlight.side === candidate.side;
-            return (
-              <div
-                key={`retarget-bubble-${candidate.bubbleId}-${candidate.side}`}
-                data-retarget-bubble-id={candidate.bubbleId}
-                data-retarget-side={candidate.side}
-                className={`sidebar-bubble-retarget-candidate${
-                  active ? " active" : ""
-                }`}
+                {...anchor.dataset}
                 {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
                 style={chartRetargetCandidateStyle(
-                  candidate.x,
-                  candidate.y,
+                  anchor.x,
+                  anchor.y,
+                  uiScale,
+                )}
+              />
+            );
+          })
+        : null}
+      {sidebarControlled == null && renderRetargetActive
+        ? bubbleNearShown.map((anchor) => {
+            const active =
+              retargetHighlight != null && retargetHighlight.key === anchor.key;
+            return (
+              <div
+                key={anchor.key}
+                className={`sidebar-bubble-retarget-candidate${
+                  active ? " active" : ""
+                }`}
+                {...anchor.dataset}
+                {...{ [EXPLANATION_OVERLAY_CAPTURE_ATTR]: "" }}
+                style={chartRetargetCandidateStyle(
+                  anchor.x,
+                  anchor.y,
                   uiScale,
                 )}
               />
