@@ -2260,6 +2260,115 @@ describe("SpeechBubbleInteraction", () => {
     }
   }, 180000);
 
+  it("speechBubble_pointerCancelAfterMoveDoesNotCommit", async () => {
+    for (const row of DRAG_GATE_ROWS) {
+      const mountKey = mountKeyForDragGateRow(row);
+      const bubbleId = bubbleIdForClickThenMoveRow(mountKey);
+      const jsonPath = `/tmp/sbi/pointer-cancel-after-move-${row}.json`;
+      try {
+        await mountForClickThenButtons0MoveRow(mountKey, jsonPath);
+        const host = await bubbleHostForClickThenMoveRow(mountKey, bubbleId);
+        if (isDragGateEdgeRow(row)) {
+          realPrimaryClick(bodyHost(host), { clientX: 80, clientY: 80 });
+          await expectSelectedBubbleIds([bubbleId]);
+        }
+        const snapshot = await recordDragGateSnapshot(host, bubbleId, row);
+        const target = gestureTargetForDragGateRow(row, host, bubbleId);
+
+        fireEvent.pointerDown(target, {
+          bubbles: true,
+          button: 0,
+          buttons: 1,
+          pointerId: 1,
+          pointerType: "mouse",
+          clientX: 80,
+          clientY: 80,
+        });
+        fireEvent.pointerMove(target, {
+          bubbles: true,
+          button: 0,
+          buttons: 1,
+          pointerId: 1,
+          pointerType: "mouse",
+          clientX: 110,
+          clientY: 96,
+        });
+        fireEvent.pointerCancel(window, {
+          bubbles: true,
+          pointerId: 1,
+        });
+
+        const hostAfter = document.querySelector(
+          `[data-bubble-id="${bubbleId}"]`,
+        ) as HTMLElement | null;
+        if (hostAfter == null) {
+          throw new Error(`${row}: bubble host missing after cancel`);
+        }
+        const docAfter = await readCurrentScheduleDocument(mcpBridge, invoke);
+        const bubbleAfter = docAfter.bubbles?.find((item) => item.id === bubbleId);
+        expectDragGateUnchanged(row, hostAfter, bubbleAfter, snapshot);
+      } finally {
+        cleanup();
+      }
+    }
+  }, 180000);
+
+  it("speechBubble_lostPointerCaptureAfterMoveDoesNotCommit", async () => {
+    for (const row of DRAG_GATE_ROWS) {
+      const mountKey = mountKeyForDragGateRow(row);
+      const bubbleId = bubbleIdForClickThenMoveRow(mountKey);
+      const jsonPath = `/tmp/sbi/lost-pointer-capture-after-move-${row}.json`;
+      try {
+        await mountForClickThenButtons0MoveRow(mountKey, jsonPath);
+        const host = await bubbleHostForClickThenMoveRow(mountKey, bubbleId);
+        if (isDragGateEdgeRow(row)) {
+          realPrimaryClick(bodyHost(host), { clientX: 80, clientY: 80 });
+          await expectSelectedBubbleIds([bubbleId]);
+        }
+        const snapshot = await recordDragGateSnapshot(host, bubbleId, row);
+        const target = gestureTargetForDragGateRow(row, host, bubbleId);
+
+        fireEvent.pointerDown(target, {
+          bubbles: true,
+          button: 0,
+          buttons: 1,
+          pointerId: 1,
+          pointerType: "mouse",
+          clientX: 80,
+          clientY: 80,
+        });
+        fireEvent.pointerMove(target, {
+          bubbles: true,
+          button: 0,
+          buttons: 1,
+          pointerId: 1,
+          pointerType: "mouse",
+          clientX: 110,
+          clientY: 96,
+        });
+        window.dispatchEvent(
+          new PointerEvent("lostpointercapture", {
+            bubbles: true,
+            pointerId: 1,
+            pointerType: "mouse",
+          }),
+        );
+
+        const hostAfter = document.querySelector(
+          `[data-bubble-id="${bubbleId}"]`,
+        ) as HTMLElement | null;
+        if (hostAfter == null) {
+          throw new Error(`${row}: bubble host missing after lost capture`);
+        }
+        const docAfter = await readCurrentScheduleDocument(mcpBridge, invoke);
+        const bubbleAfter = docAfter.bubbles?.find((item) => item.id === bubbleId);
+        expectDragGateUnchanged(row, hostAfter, bubbleAfter, snapshot);
+      } finally {
+        cleanup();
+      }
+    }
+  }, 180000);
+
   it("speechBubble_buttons0MoveWithoutPointerUpDoesNotDrag", async () => {
     for (const row of DRAG_GATE_ROWS) {
       const mountKey = mountKeyForDragGateRow(row);

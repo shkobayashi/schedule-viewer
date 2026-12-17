@@ -558,6 +558,8 @@ export function ChartBubbleRetargetChrome({
   applyChartPointerMoveRef.current = applyChartPointerMove;
   const finishDragRef = useRef(finishDrag);
   finishDragRef.current = finishDrag;
+  const cancelRetargetDragWithoutCommitRef = useRef(cancelRetargetDragWithoutCommit);
+  cancelRetargetDragWithoutCommitRef.current = cancelRetargetDragWithoutCommit;
 
   useEffect(() => {
     if (sidebarControlled != null) return;
@@ -585,10 +587,10 @@ export function ChartBubbleRetargetChrome({
       finishForPointer(event.pointerId);
     };
     const onPointerCancel = (event: PointerEvent) => {
-      finishForPointer(event.pointerId);
+      cancelRetargetDragWithoutCommitRef.current(event.pointerId);
     };
     const onLostPointerCapture = (event: PointerEvent) => {
-      finishForPointer(event.pointerId);
+      cancelRetargetDragWithoutCommitRef.current(event.pointerId);
     };
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", onPointerUp);

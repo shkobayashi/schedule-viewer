@@ -906,6 +906,8 @@ export function SidebarBubbles({
   applyDragPointerMoveRef.current = applyDragPointerMove;
   const finishDragRef = useRef(finishDrag);
   finishDragRef.current = finishDrag;
+  const cancelDragWithoutCommitRef = useRef(cancelDragWithoutCommit);
+  cancelDragWithoutCommitRef.current = cancelDragWithoutCommit;
 
   useEffect(() => {
     const clearPendingForPointer = (pointerId: number) => {
@@ -948,10 +950,10 @@ export function SidebarBubbles({
       finishDragRef.current();
     };
     const onPointerCancel = (event: PointerEvent) => {
-      finishForPointer(event.pointerId);
+      cancelDragWithoutCommitRef.current(event.pointerId);
     };
     const onLostPointerCapture = (event: PointerEvent) => {
-      finishForPointer(event.pointerId);
+      cancelDragWithoutCommitRef.current(event.pointerId);
     };
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("mousemove", onMouseMove);

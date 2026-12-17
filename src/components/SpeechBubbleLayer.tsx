@@ -602,6 +602,8 @@ export function SpeechBubbleLayer({
   applyBoxPointerRef.current = applyBoxPointer;
   const finishBoxDragRef = useRef(finishBoxDrag);
   finishBoxDragRef.current = finishBoxDrag;
+  const cancelBoxDragWithoutCommitRef = useRef(cancelBoxDragWithoutCommit);
+  cancelBoxDragWithoutCommitRef.current = cancelBoxDragWithoutCommit;
 
   const beginMove = useCallback(
     (bubble: SpeechBubble, event: ReactPointerEvent<HTMLElement>) => {
@@ -782,10 +784,10 @@ export function SpeechBubbleLayer({
       finishForPointer(event.pointerId);
     };
     const onPointerCancel = (event: PointerEvent) => {
-      finishForPointer(event.pointerId);
+      cancelBoxDragWithoutCommitRef.current(event.pointerId);
     };
     const onLostPointerCapture = (event: PointerEvent) => {
-      finishForPointer(event.pointerId);
+      cancelBoxDragWithoutCommitRef.current(event.pointerId);
     };
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", onPointerUp);
