@@ -760,7 +760,7 @@ export function SidebarBubbles({
               snap,
               paintLayoutMap,
               0,
-              drag.rowCandidates,
+              rowRetargetCandidates,
             );
         if (newAnchor == null) return;
         const { dx, dy } = speechBubbleDxDyPreservingBoxScreenPosition({
@@ -822,6 +822,7 @@ export function SidebarBubbles({
       onCommitBubbleWidth,
       onDraggingChange,
       paintLayoutMap,
+      rowRetargetCandidates,
       uiScale,
     ],
   );

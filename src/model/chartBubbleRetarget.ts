@@ -146,9 +146,9 @@ export function resolveChartRetargetSnapHighlight(
       bestDist = distance;
     }
   };
-  for (const anchor of validStatic) consider(anchor, 0);
-  for (const anchor of validRows) consider(anchor, rowCandidateYOffset);
   for (const anchor of validBubbles) consider(anchor, 0);
+  for (const anchor of validRows) consider(anchor, rowCandidateYOffset);
+  for (const anchor of validStatic) consider(anchor, 0);
   return best;
 }
 
@@ -254,20 +254,24 @@ export function chartRetargetAnchorPointForCandidate(
   anchor: BubbleSnapAnchor,
   paints: ReadonlyMap<ScheduleId, SidebarBubblePaintLayout>,
   rowCandidateYOffset = 0,
-  freshRowAnchors: readonly BubbleSnapAnchor[] = [],
-  freshBubbleAnchors: readonly BubbleSnapAnchor[] = [],
+  freshRowAnchors?: readonly BubbleSnapAnchor[],
 ): { x: number; y: number } | null {
-  const freshBubble = freshBubbleAnchors.find((item) => item.key === anchor.key);
-  if (freshBubble != null) {
+  if (anchor.cycleBubbleId != null) {
     const layout = paints.get(anchor.target.id);
-    if (layout != null) {
-      return bubbleAttachPointOnBox(layout.box, anchor.attach);
-    }
-    return { x: freshBubble.x, y: freshBubble.y };
+    if (layout == null) return null;
+    return bubbleAttachPointOnBox(layout.box, anchor.attach);
   }
-  const freshRow = freshRowAnchors.find((item) => item.key === anchor.key);
-  if (freshRow != null) {
-    return { x: freshRow.x, y: freshRow.y + rowCandidateYOffset };
+  const isRowAnchor = anchor.dataset["data-retarget-row-id"] != null;
+  if (freshRowAnchors !== undefined) {
+    if (isRowAnchor) {
+      const freshRow = freshRowAnchors.find((item) => item.key === anchor.key);
+      if (freshRow == null) return null;
+      return { x: freshRow.x, y: freshRow.y };
+    }
+    return { x: anchor.x, y: anchor.y };
+  }
+  if (isRowAnchor) {
+    return { x: anchor.x, y: anchor.y + rowCandidateYOffset };
   }
   return { x: anchor.x, y: anchor.y };
 }

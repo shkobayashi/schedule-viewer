@@ -27,10 +27,7 @@ export function snapAnchorDistance(
   anchor: BubbleSnapAnchor,
   rowCandidateYOffset = 0,
 ): number {
-  const y =
-    anchor.target.kind === "row"
-      ? anchor.y + rowCandidateYOffset
-      : anchor.y;
+  const y = anchor.y + rowCandidateYOffset;
   return Math.hypot(pointer.x - anchor.x, pointer.y - y);
 }
 

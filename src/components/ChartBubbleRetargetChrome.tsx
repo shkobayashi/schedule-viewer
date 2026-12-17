@@ -440,16 +440,10 @@ export function ChartBubbleRetargetChrome({
       if (snap == null) return;
       const commit = chartRetargetCommitFromCandidate(snap);
       if (commit == null) return;
-      const rowCandidates = chartRowRetargetCandidatesForDraggingBubble(
-        bubble,
-        list,
-        rowRetargetCandidates,
-      );
       const newAnchor = chartRetargetAnchorPointForCandidate(
         snap,
         allChartPaints,
         rowCandidateYOffset(),
-        rowCandidates,
       );
       if (newAnchor == null) return;
       const { dx, dy } = speechBubbleDxDyPreservingBoxScreenPosition({
@@ -463,7 +457,6 @@ export function ChartBubbleRetargetChrome({
     [
       allChartPaints,
       list,
-      rowRetargetCandidates,
       onCommitRetarget,
       onDraggingChange,
       rowCandidateYOffset,
