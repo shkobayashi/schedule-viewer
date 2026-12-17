@@ -32,6 +32,7 @@
 - [編集する](features.md#編集する)
 - [選択と移動](features.md#選択と移動)
 - [詳細パネルと線](features.md#詳細パネルと線)
+- [吹き出し](features.md#吹き出し)
 - [タスクへの色](features.md#タスクへの色)
 - [右クリックと複製](features.md#右クリックと複製)
 - [ノートと名前](features.md#ノートと名前)
