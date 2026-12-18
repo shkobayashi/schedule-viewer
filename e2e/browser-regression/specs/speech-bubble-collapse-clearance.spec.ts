@@ -116,9 +116,10 @@ async function assertTextDoesNotOverlapCollapseButton(
     throw new Error(probe.error);
   }
   expect(probe.meeting.length).toBeGreaterThan(0);
+  const { buttonBox, contentRight, fontPx } = probe;
   for (const rect of probe.meeting) {
-    expect(rect.right).toBeLessThan(probe.buttonBox.left);
-    expect(rect.right).toBeGreaterThan(probe.contentRight - probe.fontPx);
+    expect(rect.right).toBeLessThan(buttonBox.left);
+    expect(rect.right).toBeGreaterThan(contentRight - fontPx);
   }
   expect(probe.overlapCount).toBe(0);
 }
