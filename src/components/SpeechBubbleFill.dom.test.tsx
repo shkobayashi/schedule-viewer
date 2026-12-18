@@ -246,10 +246,10 @@ function shellContentWidth(shell: HTMLElement): number {
   return shellPx - borderLeft - borderRight;
 }
 
-function assertBodyPaddingSymmetricNonZero(body: HTMLElement) {
+function assertBodyPaddingReservesCollapseToggle(body: HTMLElement) {
   const computed = getComputedStyle(body);
-  expect(computed.paddingLeft).toBe(computed.paddingRight);
-  expect(computed.paddingLeft).not.toBe("0px");
+  expect(computed.paddingLeft).toBe("6px");
+  expect(computed.paddingRight).toBe("24px");
 }
 
 function assertBodyWidthMatchesContent(shell: HTMLElement, body: HTMLElement) {
@@ -370,7 +370,7 @@ function assertFilledExpanded(shell: HTMLElement) {
   expect(body.style.backgroundColor).toBe("");
   expect(isTransparentComputedBackground(getComputedStyle(body).backgroundColor)).toBe(true);
   assertBodyWidthMatchesContent(shell, body);
-  assertBodyPaddingSymmetricNonZero(body);
+  assertBodyPaddingReservesCollapseToggle(body);
 }
 
 function assertUnfilledExpanded(shell: HTMLElement) {
@@ -380,7 +380,7 @@ function assertUnfilledExpanded(shell: HTMLElement) {
   expect(body.style.backgroundColor).toBe("");
   expect(isTransparentComputedBackground(getComputedStyle(body).backgroundColor)).toBe(true);
   assertBodyWidthMatchesContent(shell, body);
-  assertBodyPaddingSymmetricNonZero(body);
+  assertBodyPaddingReservesCollapseToggle(body);
 }
 
 describe("SpeechBubbleFill", () => {
