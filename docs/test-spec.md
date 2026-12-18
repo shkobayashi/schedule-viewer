@@ -152,6 +152,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | smoke schedule add then keyboard edit commits multiline text | EDIT-24 |
 | 同上 | smoke schedule bubble is visible and hit-testable after context-menu add | EDIT-24 |
 | 同上 | smoke schedule bubble stays hit-testable at display scale 2 | EDIT-24 |
+| `speech-bubble-collapse-clearance.spec.ts` | speech bubble body text does not overlap the collapse button | EDIT-24 |
 | `sidebar-bubbles.spec.ts` | adds, edits, drags, widens, deletes, and undoes a sidebar bubble | EDIT-24 |
 | `sidebar-bubbles.spec.ts` | explain overlay bubble mark highlights bubble not task bar | VIEW-16, EDIT-24 |
 | `sidebar-bubbles.spec.ts` | retargets a sidebar bubble by dragging the attach handle to another row | EDIT-24 |
