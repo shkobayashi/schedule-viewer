@@ -831,6 +831,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `layoutSidebarBubblePaint_defaultBubbleLeftGapFromChart_atScale2` | EDIT-24 |
 | 同上 | `layoutSidebarBubblePaint_scrollYMovesTopWithRow_notScrollX` | EDIT-24 |
 | 同上 | `layoutSidebarBubblePaint_returnsNullWhenRowCulled` | EDIT-24 |
+| `bubbleLayout.test.ts` | `estimateSidebarBubbleMeasuredHeight_wrapsUsingToggleReservePad` | EDIT-24 |
 | `speechBubbleGesture.test.ts` | `resizeBubbleWidth clamps at 72 and adjusts dx on left edge` | EDIT-24 |
 | 同上 | `hitTest treats edge and corner hits with widthEdge or body` | EDIT-24 |
 | 同上 | `speechBubbleEdgeHitInlineStyle uses scale1 offsets` | EDIT-24 |
@@ -1506,6 +1507,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `editCommit_chartBarEditClearsTaskSoDragAndRetargetStart` | EDIT-24 |
 | `SpeechBubbleFill.dom.test.tsx` | `speechBubbleFill_shellHasFillAndBodyIsClearAtFivePlaces` | EDIT-24 |
 | 同上 | `speechBubbleFill_guardRejectsFillOnBody` | EDIT-24 |
+| `SpeechBubbleCollapseClearance.dom.test.tsx` | `speechBubbleCollapseClearance_bodyAndTextareaReserveToggleAtFivePlaces` | EDIT-24 |
+| 同上 | `speechBubbleCollapseClearance_paddingScalesAtUiScale2` | EDIT-24 |
+| 同上 | `speechBubbleCollapseClearance_cssRightPadClearsToggle` | EDIT-24 |
 | `speechBubbleSelection.test.ts` | `speechBubbleSelectionAction_upUnder3pxShiftOnUnselected_adds` | EDIT-24 |
 | 同上 | `speechBubbleSelectionAction_upUnder3pxShiftOnSelected_removes` | EDIT-24 |
 | 同上 | `speechBubbleSelectionAction_upUnder3pxMetaOnMac_toggles` | EDIT-24 |
