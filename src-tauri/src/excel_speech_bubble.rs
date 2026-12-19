@@ -210,24 +210,128 @@ fn speech_bubble_box_anchors(placement: &SpeechBubbleBoxPlacement) -> (String, S
 }
 
 /// リーダー端点を日付列・行に独立して変換する。
-fn speech_bubble_point_anchor(
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct SpeechBubblePointCorner {
+    col: u32,
+    row: u32,
+    col_off: u64,
+    row_off: u64,
+}
+
+fn corner_to_anchor_xml(corner: SpeechBubblePointCorner) -> String {
+    anchor_corner_xml(corner.col, corner.row, corner.col_off, corner.row_off)
+}
+
+fn corner_horizontal_x(corner: SpeechBubblePointCorner, date_col_width_emu: u64) -> u64 {
+    corner.col as u64 * date_col_width_emu + corner.col_off
+}
+
+fn speech_bubble_absolute_y(corner: SpeechBubblePointCorner, row_layout: SpeechBubbleRowLayout) -> u64 {
+    let mut y = 0u64;
+    for r in 0..corner.row {
+        y += u64::from(row_layout.row_height_px(r)) * EMU_PER_PX;
+    }
+    y + corner.row_off
+}
+
+fn y_to_speech_row_off(y: u64, row_layout: SpeechBubbleRowLayout) -> (u32, u64) {
+    let mut row = 0u32;
+    let mut rem = y;
+    loop {
+        let h = u64::from(row_layout.row_height_px(row)) * EMU_PER_PX;
+        if rem < h {
+            return (row, rem);
+        }
+        rem -= h;
+        row += 1;
+    }
+}
+
+fn extend_corner_col_by_emu(
+    corner: &mut SpeechBubblePointCorner,
+    delta_emu: u64,
+    date_column_width_px: u32,
+) {
+    let col_w = u64::from(date_column_width_px.max(1)) * EMU_PER_PX;
+    let mut col = corner.col;
+    let mut off = corner.col_off + delta_emu;
+    while off >= col_w {
+        off -= col_w;
+        col += 1;
+    }
+    corner.col = col;
+    corner.col_off = off;
+}
+
+fn extend_corner_row_by_emu(corner: &mut SpeechBubblePointCorner, delta_emu: u64, row_layout: SpeechBubbleRowLayout) {
+    let y = speech_bubble_absolute_y(*corner, row_layout) + delta_emu;
+    let (row, off) = y_to_speech_row_off(y, row_layout);
+    corner.row = row;
+    corner.row_off = off;
+}
+
+fn speech_bubble_point_corner(
     anchor_col: u32,
     x_offset_px: u32,
     row: u32,
     y_offset_px: i32,
     date_column_width_px: u32,
     row_layout: SpeechBubbleRowLayout,
-) -> String {
+) -> SpeechBubblePointCorner {
     let (col, col_off_px) =
         normalize_col_offset_px(anchor_col, x_offset_px, date_column_width_px);
     let (anchor_row, row_off_px) =
         anchor_row_off_from_signed_px(row, y_offset_px, row_layout);
-    anchor_corner_xml(
+    SpeechBubblePointCorner {
         col,
-        anchor_row,
-        u64::from(col_off_px) * EMU_PER_PX,
-        u64::from(row_off_px) * EMU_PER_PX,
-    )
+        row: anchor_row,
+        col_off: u64::from(col_off_px) * EMU_PER_PX,
+        row_off: u64::from(row_off_px) * EMU_PER_PX,
+    }
+}
+
+/// 論理端点の top-left / bottom-right と flip を、可変行高のレイアウトで求める。
+fn speech_bubble_leader_bounds(
+    start: SpeechBubblePointCorner,
+    end: SpeechBubblePointCorner,
+    date_column_width_px: u32,
+    row_layout: SpeechBubbleRowLayout,
+) -> (SpeechBubblePointCorner, SpeechBubblePointCorner, bool, bool) {
+    let date_col_w_emu = u64::from(date_column_width_px.max(1)) * EMU_PER_PX;
+    let flip_h = corner_horizontal_x(start, date_col_w_emu) > corner_horizontal_x(end, date_col_w_emu);
+    let flip_v = speech_bubble_absolute_y(start, row_layout) > speech_bubble_absolute_y(end, row_layout);
+
+    let (left_col, left_off, right_col, right_off) =
+        if corner_horizontal_x(start, date_col_w_emu) <= corner_horizontal_x(end, date_col_w_emu) {
+            (start.col, start.col_off, end.col, end.col_off)
+        } else {
+            (end.col, end.col_off, start.col, start.col_off)
+        };
+    let sy = speech_bubble_absolute_y(start, row_layout);
+    let ey = speech_bubble_absolute_y(end, row_layout);
+    let (top_y, bottom_y) = if sy <= ey { (sy, ey) } else { (ey, sy) };
+    let (top_row, top_off) = y_to_speech_row_off(top_y, row_layout);
+    let (bottom_row, bottom_off) = y_to_speech_row_off(bottom_y, row_layout);
+
+    let from = SpeechBubblePointCorner {
+        col: left_col,
+        col_off: left_off,
+        row: top_row,
+        row_off: top_off,
+    };
+    let mut to = SpeechBubblePointCorner {
+        col: right_col,
+        col_off: right_off,
+        row: bottom_row,
+        row_off: bottom_off,
+    };
+    if from.col == to.col && from.col_off == to.col_off {
+        extend_corner_col_by_emu(&mut to, EMU_PER_PX, date_column_width_px);
+    }
+    if from.row == to.row && from.row_off == to.row_off {
+        extend_corner_row_by_emu(&mut to, EMU_PER_PX, row_layout);
+    }
+    (from, to, flip_h, flip_v)
 }
 
 pub(crate) fn build_speech_bubble_leader_anchor(
@@ -237,7 +341,7 @@ pub(crate) fn build_speech_bubble_leader_anchor(
     row_layout: SpeechBubbleRowLayout,
 ) -> String {
     let config = SpeechBubbleDrawConfig::default();
-    let from_anchor = speech_bubble_point_anchor(
+    let start = speech_bubble_point_corner(
         leader.from_anchor_col,
         leader.from_x_offset_px,
         leader.from_row,
@@ -245,7 +349,7 @@ pub(crate) fn build_speech_bubble_leader_anchor(
         date_column_width_px,
         row_layout,
     );
-    let to_anchor = speech_bubble_point_anchor(
+    let end = speech_bubble_point_corner(
         leader.to_anchor_col,
         leader.to_x_offset_px,
         leader.to_row,
@@ -253,12 +357,20 @@ pub(crate) fn build_speech_bubble_leader_anchor(
         date_column_width_px,
         row_layout,
     );
+    let (from_corner, to_corner, flip_h, flip_v) =
+        speech_bubble_leader_bounds(start, end, date_column_width_px, row_layout);
+    let from_anchor = corner_to_anchor_xml(from_corner);
+    let to_anchor = corner_to_anchor_xml(to_corner);
+    let flip_h_attr = if flip_h { "1" } else { "0" };
+    let flip_v_attr = if flip_v { "1" } else { "0" };
     let cnv_id = drawing_index + 1;
     let rgb = leader.stroke_rgb.trim_start_matches('#');
     format!(
-        r#"<xdr:twoCellAnchor><xdr:from>{from_anchor}</xdr:from><xdr:to>{to_anchor}</xdr:to><xdr:sp macro="" textlink=""><xdr:nvSpPr><xdr:cNvPr id="{cnv_id}" name="Speech bubble leader {drawing_index}"/><xdr:cNvSpPr/></xdr:nvSpPr><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></a:xfrm><a:prstGeom prst="line"><a:avLst/></a:prstGeom><a:ln w="{leader_w}"><a:solidFill><a:srgbClr val="{rgb}"/></a:solidFill></a:ln><a:noFill/></xdr:spPr><xdr:txBody><a:bodyPr rtlCol="0" anchor="ctr"/><a:lstStyle/><a:p><a:endParaRPr lang="en-US"/></a:p></xdr:txBody></xdr:sp><xdr:clientData/></xdr:twoCellAnchor>"#,
+        r#"<xdr:twoCellAnchor><xdr:from>{from_anchor}</xdr:from><xdr:to>{to_anchor}</xdr:to><xdr:sp macro="" textlink=""><xdr:nvSpPr><xdr:cNvPr id="{cnv_id}" name="Speech bubble leader {drawing_index}"/><xdr:cNvSpPr/></xdr:nvSpPr><xdr:spPr><a:xfrm flipH="{flip_h_attr}" flipV="{flip_v_attr}"><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></a:xfrm><a:prstGeom prst="line"><a:avLst/></a:prstGeom><a:ln w="{leader_w}"><a:solidFill><a:srgbClr val="{rgb}"/></a:solidFill></a:ln><a:noFill/></xdr:spPr><xdr:txBody><a:bodyPr rtlCol="0" anchor="ctr"/><a:lstStyle/><a:p><a:endParaRPr lang="en-US"/></a:p></xdr:txBody></xdr:sp><xdr:clientData/></xdr:twoCellAnchor>"#,
         from_anchor = from_anchor,
         to_anchor = to_anchor,
+        flip_h_attr = flip_h_attr,
+        flip_v_attr = flip_v_attr,
         cnv_id = cnv_id,
         leader_w = config.leader_line_width_emu,
         rgb = rgb,
@@ -348,6 +460,45 @@ mod tests {
         &xml[start..end]
     }
 
+    fn parse_flip_h_v(xml: &str) -> (bool, bool) {
+        let xfrm_start = xml.find("<a:xfrm").unwrap();
+        let xfrm_end = xml[xfrm_start..].find('>').unwrap() + xfrm_start;
+        let xfrm = &xml[xfrm_start..xfrm_end];
+        let flip_h = xfrm.contains(r#"flipH="1""#);
+        let flip_v = xfrm.contains(r#"flipV="1""#);
+        (flip_h, flip_v)
+    }
+
+    #[derive(Copy, Clone)]
+    struct LeaderAnchorExpect {
+        from_col: u32,
+        from_col_off: u64,
+        from_row: u32,
+        from_row_off: u64,
+        to_col: u32,
+        to_col_off: u64,
+        to_row: u32,
+        to_row_off: u64,
+        flip_h: bool,
+        flip_v: bool,
+    }
+
+    fn assert_leader_anchor(xml: &str, expect: LeaderAnchorExpect) {
+        let from = anchor_from_block(xml);
+        let to = anchor_to_block(xml);
+        assert_eq!(parse_u32_tag(from, "xdr:col").unwrap(), expect.from_col);
+        assert_eq!(parse_u64_tag(from, "xdr:colOff").unwrap(), expect.from_col_off);
+        assert_eq!(parse_u32_tag(from, "xdr:row").unwrap(), expect.from_row);
+        assert_eq!(parse_u64_tag(from, "xdr:rowOff").unwrap(), expect.from_row_off);
+        assert_eq!(parse_u32_tag(to, "xdr:col").unwrap(), expect.to_col);
+        assert_eq!(parse_u64_tag(to, "xdr:colOff").unwrap(), expect.to_col_off);
+        assert_eq!(parse_u32_tag(to, "xdr:row").unwrap(), expect.to_row);
+        assert_eq!(parse_u64_tag(to, "xdr:rowOff").unwrap(), expect.to_row_off);
+        let (flip_h, flip_v) = parse_flip_h_v(xml);
+        assert_eq!(flip_h, expect.flip_h);
+        assert_eq!(flip_v, expect.flip_v);
+    }
+
     fn col_width_emu(date_column_width_px: u32) -> u64 {
         u64::from(date_column_width_px.max(1)) * EMU_PER_PX
     }
@@ -383,6 +534,21 @@ mod tests {
         assert!(leader_xml.contains("prst=\"line\""));
         assert!(!leader_xml.contains("prst=\"straightConnector1\""));
         assert!(!leader_xml.contains("<a:tailEnd"));
+        assert_leader_anchor(
+            &leader_xml,
+            LeaderAnchorExpect {
+                from_col: 4,
+                from_col_off: 0,
+                from_row: 3,
+                from_row_off: 4 * EMU_PER_PX,
+                to_col: 4,
+                to_col_off: 24 * EMU_PER_PX,
+                to_row: 3,
+                to_row_off: 11 * EMU_PER_PX,
+                flip_h: false,
+                flip_v: true,
+            },
+        );
 
         let wide_leader = ExcelExportSpeechBubbleLeader {
             from_row: 3,
@@ -410,6 +576,11 @@ mod tests {
         );
         assert!(from_off < col_w_emu);
         assert!(to_off < col_w_emu);
+        let (flip_h, flip_v) = parse_flip_h_v(&wide_leader_xml);
+        assert!(!flip_h);
+        assert!(flip_v);
+        assert_eq!(parse_u64_tag(lf, "xdr:rowOff").unwrap(), 4 * EMU_PER_PX);
+        assert_eq!(parse_u64_tag(lt, "xdr:rowOff").unwrap(), 11 * EMU_PER_PX);
 
         let shape = ExcelExportSpeechBubbleShape {
             row: 3,
@@ -552,6 +723,14 @@ mod tests {
         assert!(
             l_to_col > l_from_col || l_to_off > l_from_off,
             "leader from 160px to 172px must not use one cell with overflow colOff"
+        );
+        let l_from_row_off = parse_u64_tag(lf, "xdr:rowOff").unwrap();
+        let l_to_row_off = parse_u64_tag(lt, "xdr:rowOff").unwrap();
+        assert_eq!(l_from_row_off, 20 * EMU_PER_PX);
+        assert_eq!(l_to_row_off, 21 * EMU_PER_PX);
+        assert!(
+            l_to_row_off > l_from_row_off,
+            "horizontal leader bbox must have non-zero height"
         );
     }
 
@@ -696,7 +875,11 @@ mod tests {
         assert_eq!(parse_u32_tag(lf, "xdr:row").unwrap(), 7);
         assert_eq!(parse_u64_tag(lf, "xdr:rowOff").unwrap(), 16 * EMU);
         assert_eq!(parse_u32_tag(lt, "xdr:row").unwrap(), 7);
-        assert_eq!(parse_u64_tag(lt, "xdr:rowOff").unwrap(), 16 * EMU);
+        assert_eq!(
+            parse_u64_tag(lt, "xdr:rowOff").unwrap(),
+            16 * EMU + EMU_PER_PX,
+            "horizontal leader box needs non-zero height"
+        );
     }
 
     #[test]
@@ -807,7 +990,7 @@ mod tests {
         assert_eq!(parse_u32_tag(conn_lf, "xdr:row").unwrap(), 8);
         assert_eq!(conn_lf_row_off, 5 * EMU);
         assert_eq!(parse_u32_tag(conn_lt, "xdr:row").unwrap(), 8);
-        assert_eq!(conn_lt_row_off, 5 * EMU);
+        assert_eq!(conn_lt_row_off, 5 * EMU + EMU_PER_PX);
         assert!(conn_lf_row_off < u64::from(BODY_ROW_H) * EMU);
         assert!(conn_lt_row_off < u64::from(BODY_ROW_H) * EMU);
 
@@ -872,5 +1055,210 @@ mod tests {
         assert_eq!(parse_u32_tag(to, "xdr:row").unwrap(), 4);
         assert_eq!(parse_u64_tag(to, "xdr:rowOff").unwrap(), 5 * EMU);
         assert_ne!(parse_u64_tag(to, "xdr:rowOff").unwrap(), 11 * EMU);
+    }
+
+    #[test]
+    fn speech_bubble_leader_bbox_and_flip_all_quadrants_and_axes() {
+        const DATE_COL_W: u32 = 48;
+        const BODY_ROW_H: u32 = 22;
+        const EMU: u64 = EMU_PER_PX;
+        let row_layout = test_row_layout(BODY_ROW_H);
+        let row = 5u32;
+        let anchor_col = 4u32;
+
+        struct Case {
+            name: &'static str,
+            from_x: u32,
+            from_y: i32,
+            to_x: u32,
+            to_y: i32,
+            expect: LeaderAnchorExpect,
+        }
+
+        let cases = [
+            Case {
+                name: "down_right",
+                from_x: 10,
+                from_y: 10,
+                to_x: 40,
+                to_y: 18,
+                expect: LeaderAnchorExpect {
+                    from_col: 4,
+                    from_col_off: 10 * EMU,
+                    from_row: 5,
+                    from_row_off: 10 * EMU,
+                    to_col: 4,
+                    to_col_off: 40 * EMU,
+                    to_row: 5,
+                    to_row_off: 18 * EMU,
+                    flip_h: false,
+                    flip_v: false,
+                },
+            },
+            Case {
+                name: "up_right",
+                from_x: 10,
+                from_y: 18,
+                to_x: 40,
+                to_y: 10,
+                expect: LeaderAnchorExpect {
+                    from_col: 4,
+                    from_col_off: 10 * EMU,
+                    from_row: 5,
+                    from_row_off: 10 * EMU,
+                    to_col: 4,
+                    to_col_off: 40 * EMU,
+                    to_row: 5,
+                    to_row_off: 18 * EMU,
+                    flip_h: false,
+                    flip_v: true,
+                },
+            },
+            Case {
+                name: "down_left",
+                from_x: 40,
+                from_y: 10,
+                to_x: 10,
+                to_y: 18,
+                expect: LeaderAnchorExpect {
+                    from_col: 4,
+                    from_col_off: 10 * EMU,
+                    from_row: 5,
+                    from_row_off: 10 * EMU,
+                    to_col: 4,
+                    to_col_off: 40 * EMU,
+                    to_row: 5,
+                    to_row_off: 18 * EMU,
+                    flip_h: true,
+                    flip_v: false,
+                },
+            },
+            Case {
+                name: "up_left",
+                from_x: 40,
+                from_y: 18,
+                to_x: 10,
+                to_y: 10,
+                expect: LeaderAnchorExpect {
+                    from_col: 4,
+                    from_col_off: 10 * EMU,
+                    from_row: 5,
+                    from_row_off: 10 * EMU,
+                    to_col: 4,
+                    to_col_off: 40 * EMU,
+                    to_row: 5,
+                    to_row_off: 18 * EMU,
+                    flip_h: true,
+                    flip_v: true,
+                },
+            },
+            Case {
+                name: "horizontal_ltr",
+                from_x: 10,
+                from_y: 12,
+                to_x: 42,
+                to_y: 12,
+                expect: LeaderAnchorExpect {
+                    from_col: 4,
+                    from_col_off: 10 * EMU,
+                    from_row: 5,
+                    from_row_off: 12 * EMU,
+                    to_col: 4,
+                    to_col_off: 42 * EMU,
+                    to_row: 5,
+                    to_row_off: 13 * EMU,
+                    flip_h: false,
+                    flip_v: false,
+                },
+            },
+            Case {
+                name: "horizontal_rtl",
+                from_x: 42,
+                from_y: 12,
+                to_x: 10,
+                to_y: 12,
+                expect: LeaderAnchorExpect {
+                    from_col: 4,
+                    from_col_off: 10 * EMU,
+                    from_row: 5,
+                    from_row_off: 12 * EMU,
+                    to_col: 4,
+                    to_col_off: 42 * EMU,
+                    to_row: 5,
+                    to_row_off: 13 * EMU,
+                    flip_h: true,
+                    flip_v: false,
+                },
+            },
+            Case {
+                name: "vertical_down",
+                from_x: 20,
+                from_y: 8,
+                to_x: 20,
+                to_y: 20,
+                expect: LeaderAnchorExpect {
+                    from_col: 4,
+                    from_col_off: 20 * EMU,
+                    from_row: 5,
+                    from_row_off: 8 * EMU,
+                    to_col: 4,
+                    to_col_off: 21 * EMU,
+                    to_row: 5,
+                    to_row_off: 20 * EMU,
+                    flip_h: false,
+                    flip_v: false,
+                },
+            },
+            Case {
+                name: "vertical_up",
+                from_x: 20,
+                from_y: 20,
+                to_x: 20,
+                to_y: 8,
+                expect: LeaderAnchorExpect {
+                    from_col: 4,
+                    from_col_off: 20 * EMU,
+                    from_row: 5,
+                    from_row_off: 8 * EMU,
+                    to_col: 4,
+                    to_col_off: 21 * EMU,
+                    to_row: 5,
+                    to_row_off: 20 * EMU,
+                    flip_h: false,
+                    flip_v: true,
+                },
+            },
+        ];
+
+        for (i, case) in cases.iter().enumerate() {
+            let leader = ExcelExportSpeechBubbleLeader {
+                from_row: row,
+                from_anchor_col: anchor_col,
+                from_x_offset_px: case.from_x,
+                from_y_offset_px: case.from_y,
+                to_row: row,
+                to_anchor_col: anchor_col,
+                to_x_offset_px: case.to_x,
+                to_y_offset_px: case.to_y,
+                stroke_rgb: "000000".into(),
+            };
+            let xml =
+                build_speech_bubble_leader_anchor(&leader, i as u32, DATE_COL_W, row_layout);
+            assert_leader_anchor(&xml, case.expect);
+            let from = anchor_from_block(&xml);
+            let to = anchor_to_block(&xml);
+            assert!(
+                parse_u64_tag(to, "xdr:colOff").unwrap() > parse_u64_tag(from, "xdr:colOff").unwrap()
+                    || parse_u32_tag(to, "xdr:col").unwrap() > parse_u32_tag(from, "xdr:col").unwrap(),
+                "{} must have non-zero width",
+                case.name
+            );
+            assert!(
+                parse_u64_tag(to, "xdr:rowOff").unwrap() > parse_u64_tag(from, "xdr:rowOff").unwrap()
+                    || parse_u32_tag(to, "xdr:row").unwrap() > parse_u32_tag(from, "xdr:row").unwrap(),
+                "{} must have non-zero height",
+                case.name
+            );
+        }
     }
 }

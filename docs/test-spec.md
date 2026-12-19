@@ -659,9 +659,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `baselineMergeReview.test.ts` | `orders extension fields by definition in change blocks`、`orders extension fields by definition under conflict headlines` | SYNC-01, FILE-07 |
 | `exportHtml.test.ts` | `puts the active filter into HTML and SVG`、`omits fieldValues from HTML and SVG export` | EXPORT-01, EXPORT-02 |
 | `exportHtml.test.ts` | `buildScheduleHtml_drawsBubbleTextFillAndLeader`、`buildScheduleSvg_drawsTheSameBubble`、`buildScheduleHtml_omitsBubbleWhenRowIsNotVisible`、`buildScheduleHtml_omitsSpeechBubblesWhenHidden`、`buildScheduleSvg_omitsSpeechBubblesWhenHidden`、`buildScheduleHtml_collapsedBubbleIsPlusWithoutLeader`、`buildScheduleHtml_bubbleFontIgnoresLabelScale`、`buildScheduleHtml_bubbleLeaderStartsAtAttachRatio` | EXPORT-01, EDIT-24 |
-| `exportExcel.test.ts` | `buildExcelExportPayload_omitsSpeechBubblesWhenHidden`、`buildExcelExportPayload_bubbleIsRoundedRectAtSavedOffset`、`buildExcelExportPayload_exportsBubbleWithNegativeDy`、`buildExcelExportPayload_chartBarBubbleUsesExcelDateColumnPixels`、`buildExcelExportPayload_chartBarBubbleChildKeepsDxAfterRemap`、`buildExcelExportPayload_exportsSpeechBubblesFromAllFivePlaces`、`buildExcelExportPayload_secondMilestoneBubbleYExceedsBodyRowAndKeepsLeaderX`、`buildExcelExportPayload_weekAndMonthChartBubblesUseExcelDateColumnPixels` | EXPORT-01, EDIT-24 |
+| `exportExcel.test.ts` | `buildExcelExportPayload_omitsSpeechBubblesWhenHidden`、`buildExcelExportPayload_bubbleIsRoundedRectAtSavedOffset`、`buildExcelExportPayload_exportsBubbleWithNegativeDy`、`buildExcelExportPayload_chartBarBubbleUsesExcelDateColumnPixels`、`buildExcelExportPayload_chartBarBubbleChildKeepsDxAfterRemap`、`buildExcelExportPayload_exportsSpeechBubblesFromAllFivePlaces`、`buildExcelExportPayload_secondMilestoneBubbleYExceedsBodyRowAndKeepsLeaderX`、`buildExcelExportPayload_weekAndMonthChartBubblesUseExcelDateColumnPixels`、`buildExcelExportPayload_sidebarLeaderGoesUpRightFromDateAreaLeft`、`buildExcelExportPayload_chartLeadersKeepUpRightOrderAfterRemap` | EXPORT-01, EDIT-24 |
 | `excelBar.test.ts` | `mapChartDateXToExcelDateAreaX_dayViewScalesByDateColumnWidth`、`mapChartDateXToExcelDateAreaX_weekViewMatchesDateAreaLeftPx`、`mapChartDateXToExcelDateAreaX_monthViewMatchesDateAreaLeftPx` | EXPORT-01, EDIT-24 |
-| `excel_speech_bubble.rs` | `speech_bubble_drawing_is_round_rect_and_plain_line`、`speech_bubble_160px_box_and_leader_span_date_columns`、`speech_bubble_wide_shapes_span_columns_with_srgb_text`、`speech_bubble_line_widths_are_12700_and_14288`、`speech_bubble_positive_y_overflow_advances_body_rows`、`speech_bubble_predecessor_connection_and_second_milestone_y_span_rows`、`speech_bubble_month_header_height_used_when_crossing_header` | EXPORT-01, EDIT-24 |
+| `excel_speech_bubble.rs` | `speech_bubble_drawing_is_round_rect_and_plain_line`、`speech_bubble_160px_box_and_leader_span_date_columns`、`speech_bubble_wide_shapes_span_columns_with_srgb_text`、`speech_bubble_line_widths_are_12700_and_14288`、`speech_bubble_positive_y_overflow_advances_body_rows`、`speech_bubble_predecessor_connection_and_second_milestone_y_span_rows`、`speech_bubble_month_header_height_used_when_crossing_header`、`speech_bubble_leader_bbox_and_flip_all_quadrants_and_axes` | EXPORT-01, EDIT-24 |
 | 同上 | `escapes font-family in SVG attributes but not in HTML CSS` | EXPORT-01 |
 | 同上 | `omits overlapping month header labels in month export but keeps grid lines` | NAV-02, EXPORT-02 |
 | 同上 | `hatches tentative bars and labels them, and leaves committed bars solid` | VIEW-12, EXPORT-01 |
@@ -1688,7 +1688,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `buildScheduleSvg_darkBubbleBorderUsesSpeechBubbleBorder` | EXPORT-01, EDIT-24 |
 | `exportExcel.test.ts` | `buildExcelExportPayload_bubbleOnBubbleChildVisibleInExport` | EXPORT-01, EDIT-24 |
 | 同上 | `buildExcelExportPayload_omitsChildBubbleWhenParentCollapsed` | EXPORT-01, EDIT-24 |
-| 同上 | `buildExcelExportPayload_darkBubbleBorderUsesSpeechBubbleBorder` | EXPORT-01, EDIT-24 |
+| 同上 | `buildExcelExportPayload_darkSchemeStillUsesLightBubbleBorder` | EXPORT-01, EDIT-24 |
+| 同上 | `buildExcelExportPayload_darkSchemeThemeDefaultBubbleUsesLightFillAndText` | EXPORT-01, EDIT-24 |
+| 同上 | `buildExcelExportPayload_darkSchemeKeepsStoredBubbleFillAndText` | EXPORT-01, EDIT-24 |
 | `screenContext.test.ts` | `selectedBubbles_childBubbleTargetReportsBubbleKind` | MCP-01, EDIT-24 |
 | 同上 | `visibleRowRetargetCandidates_omitsRowsHiddenByStickyIndexes` | EDIT-24 |
 | 同上 | `visibleRowRetargetCandidates_omitsRowsOutsideViewport` | EDIT-24 |
@@ -2396,6 +2398,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `stroke_color_change_updates_connector_rgb_only` | 色だけ違う二つのブックでコネクタの `srgbClr` だけが変わる | EXPORT-05 |
 | 同上 | `summary_gap_line_spans_date_columns` | 親バーの点線が列をまたぎ、角が `rtTriangle` で、追加図形の id がバーと重ならない | EXPORT-05 |
 | `excel_drawing_patch` | `connector_anchors_use_edge_centers_same_row` など | 辺の中央へのスナップと `flipH` / `flipV` | EXPORT-05 |
+| 同上 | `patch_excel_drawings_speech_bubble_only_workbook_has_leader_bbox_and_flip` | 吹き出しだけのブックでも drawing をパッチし、引出し線に外接矩形と反転がある | EXPORT-01, EDIT-24 |
 | 同上 | `connection_curve_uses_top_sites_and_default_curve` | 上端の接続点 0、`curvedConnector3`、矢印なし、ライトの色 | EXPORT-05 |
 | 同上 | `connection_curve_label_is_a_separate_textbox` | 8pt、言葉の文字列、ライトの文字色、曲線とは別の文字図形 | EXPORT-05 |
 | 同上 | `horizontal_span_end_advances_columns_by_width` | 日付列幅で終端列と列内オフセットを進める | EXPORT-05 |

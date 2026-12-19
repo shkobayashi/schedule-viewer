@@ -507,7 +507,7 @@ export function buildExcelSpeechBubbleExportParts(
       const row = input.visibleRows[rowIndex]!;
       rowTop = bodyTop + row.y;
     }
-    const colors = bubbleColors(paint.bubble, input.colorScheme);
+    const colors = bubbleColors(paint.bubble, "light");
     const displayBox = paint.displayBox;
     const root = speechBubbleRootTarget(paint.bubble, byId);
     const rootBubble = speechBubbleRootBubble(paint.bubble, byId);

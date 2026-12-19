@@ -811,7 +811,9 @@ fn rewrite_zip(
             || !payload.connection_curves.is_empty()
             || payload.today_line.is_some()
             || !payload.summary_gap_lines.is_empty()
-            || !payload.summary_caps.is_empty())
+            || !payload.summary_caps.is_empty()
+            || !payload.speech_bubble_shapes.is_empty()
+            || !payload.speech_bubble_leaders.is_empty())
     {
         files.insert(
             "xl/drawings/_rels/drawing1.xml.rels".to_string(),
@@ -862,6 +864,8 @@ pub fn patch_excel_drawings(bytes: Vec<u8>, payload: &ExcelExportPayload) -> Res
         && payload.today_line.is_none()
         && payload.summary_gap_lines.is_empty()
         && payload.summary_caps.is_empty()
+        && payload.speech_bubble_shapes.is_empty()
+        && payload.speech_bubble_leaders.is_empty()
     {
         return Ok(bytes);
     }
@@ -1167,6 +1171,106 @@ mod tests {
         assert!(block.contains("<xdr:sp macro=\"\""));
         assert!(!block.contains("<xdr:cxnSp"));
         assert!(block.contains("<a:noFill/>"));
+    }
+
+    #[test]
+    fn patch_excel_drawings_speech_bubble_only_workbook_has_leader_bbox_and_flip() {
+        use crate::excel_book::{drawing_xml, read_zip_entry};
+        use crate::export_xlsx::{
+            write_excel_bytes, ExcelExportPayload, ExcelExportRow, ExcelExportSpeechBubbleLeader,
+            ExcelExportSpeechBubbleShape, ExcelTimeColumn,
+        };
+
+        let payload = ExcelExportPayload {
+            sheet_title: "Bubbles".to_string(),
+            preamble: "preamble".to_string(),
+            freeze_row: 2,
+            freeze_col: 4,
+            left_headers: vec![
+                "名前".into(),
+                "開始".into(),
+                "終了".into(),
+                "ノート".into(),
+            ],
+            date_columns: vec![ExcelTimeColumn {
+                start_iso: "2026-01-01".into(),
+                end_exclusive_iso: "2026-01-02".into(),
+                header_label: "1/1".into(),
+                non_working: false,
+                left_border_rgb: "D8DCE3".into(),
+            }],
+            milestone_rows: vec![],
+            rows: vec![ExcelExportRow {
+                kind: "task".into(),
+                cells: vec![
+                    "Task".into(),
+                    "2026-01-01".into(),
+                    "2026-01-02".into(),
+                    "".into(),
+                ],
+                name_overdue: false,
+                name_indent: 0,
+                name_bold: false,
+                name_text_rgb: "1F2937".into(),
+                row_fill_rgb: None,
+            }],
+            connectors: vec![],
+            connection_curves: vec![],
+            today_line: None,
+            shapes: vec![],
+            milestone_marks: vec![],
+            header_gray_rgb: "F4F5F8".into(),
+            non_working_fill_rgb: "F4F5F8".into(),
+            category_heading_fill_rgb: "F8F9FB".into(),
+            table_border_rgb: "E3E6EB".into(),
+            summary_gap_lines: vec![],
+            summary_caps: vec![],
+            overdue_name_rgb: "C4351A".into(),
+            gray_header_only: true,
+            note_wrap_column_index: Some(3),
+            todos_wrap_column_index: None,
+            date_column_width_px: 48,
+            body_row_height_px: 22,
+            header_row_height_px: 22,
+            date_column_indices: vec![1, 2],
+            date_left_column_width: 13.0,
+            speech_bubble_shapes: vec![ExcelExportSpeechBubbleShape {
+                row: 2,
+                anchor_col: 4,
+                x_offset_px: 12,
+                y_offset_px: 2,
+                width_px: 80,
+                height_px: 36,
+                fill_rgb: "F8F9FB".into(),
+                text_rgb: "1F2937".into(),
+                border_rgb: "E3E6EB".into(),
+                text: "memo".into(),
+                font_size_pt: 11,
+                bold: false,
+                collapsed_marker: false,
+            }],
+            speech_bubble_leaders: vec![ExcelExportSpeechBubbleLeader {
+                from_row: 2,
+                from_anchor_col: 4,
+                from_x_offset_px: 0,
+                from_y_offset_px: 11,
+                to_row: 2,
+                to_anchor_col: 4,
+                to_x_offset_px: 24,
+                to_y_offset_px: 4,
+                stroke_rgb: "E3E6EB".into(),
+            }],
+        };
+
+        let bytes = write_excel_bytes(&payload).expect("write");
+        assert!(read_zip_entry(&bytes, "xl/drawings/drawing1.xml").is_some());
+        let drawing = drawing_xml(&bytes);
+        assert!(drawing.contains("Speech bubble leader"));
+        assert!(drawing.contains("prst=\"line\""));
+        assert!(drawing.contains("flipH=\"0\""));
+        assert!(drawing.contains("flipV=\"1\""));
+        assert!(drawing.contains(&format!("<xdr:rowOff>{}</xdr:rowOff>", 4 * EMU_PER_PX)));
+        assert!(drawing.contains(&format!("<xdr:rowOff>{}</xdr:rowOff>", 11 * EMU_PER_PX)));
     }
 
 }
