@@ -1166,6 +1166,29 @@ describe("exportExcel", () => {
     expect(expanded.speechBubbleLeaders[0]?.fromXOffsetPx).toBe(0);
   });
 
+  it("buildExcelExportPayload_darkBubbleBorderUsesSpeechBubbleBorder", () => {
+    const bubble = excelBubble();
+    const lightPayload = buildExcelExportPayload({
+      ...baseInput(),
+      bubbles: [bubble],
+    });
+    expect(lightPayload.speechBubbleShapes).toHaveLength(1);
+    expect(lightPayload.speechBubbleLeaders).toHaveLength(1);
+    expect(lightPayload.speechBubbleShapes[0]!.borderRgb).toBe("3f3f46");
+    expect(lightPayload.speechBubbleLeaders[0]!.strokeRgb).toBe("3f3f46");
+
+    const darkPayload = buildExcelExportPayload({
+      ...baseInput(),
+      colorScheme: "dark",
+      bubbles: [bubble],
+    });
+    expect(darkPayload.speechBubbleShapes).toHaveLength(1);
+    expect(darkPayload.speechBubbleLeaders).toHaveLength(1);
+    expect(darkPayload.speechBubbleShapes[0]!.borderRgb).toBe("8a94a6");
+    expect(darkPayload.speechBubbleLeaders[0]!.strokeRgb).toBe("8a94a6");
+    expect(paletteFor("dark").css.speechBubbleBorder).toBe("#8a94a6");
+  });
+
   it("buildExcelExportPayload_exportsBubbleWithNegativeDy", () => {
     const bubble: SpeechBubble = {
       ...excelBubble(),

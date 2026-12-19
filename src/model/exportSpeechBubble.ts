@@ -256,7 +256,7 @@ function bubbleColors(
   return {
     fill: speechBubblePickerColor(bubble, "fill", colorScheme),
     text: speechBubblePickerColor(bubble, "textColor", colorScheme),
-    border: css.border,
+    border: css.speechBubbleBorder,
   };
 }
 

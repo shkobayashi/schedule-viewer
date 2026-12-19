@@ -1508,6 +1508,10 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `editCommit_chartBarEditClearsTaskSoDragAndRetargetStart` | EDIT-24 |
 | `SpeechBubbleFill.dom.test.tsx` | `speechBubbleFill_shellHasFillAndBodyIsClearAtFivePlaces` | EDIT-24 |
 | 同上 | `speechBubbleFill_guardRejectsFillOnBody` | EDIT-24 |
+| `SpeechBubbleBorderContrast.dom.test.tsx` | `speechBubbleBorderContrast_darkBorderAndTailMeetContrastAtFivePlaces` | EDIT-24 |
+| 同上 | `speechBubbleBorderContrast_darkCollapsedSelectedEditingAndFillKeepStrokeAtFivePlaces` | EDIT-24 |
+| 同上 | `speechBubbleBorderContrast_lightBorderAndTailUnchangedAtFivePlaces` | EDIT-24 |
+| 同上 | `speechBubbleBorderContrast_oldDarkBorderWouldFailContrast` | EDIT-24 |
 | `SpeechBubbleCollapseClearance.dom.test.tsx` | `speechBubbleCollapseClearance_bodyAndTextareaReserveToggleAtFivePlaces` | EDIT-24 |
 | 同上 | `speechBubbleCollapseClearance_paddingScalesAtUiScale2` | EDIT-24 |
 | 同上 | `speechBubbleCollapseClearance_cssRightPadClearsToggle` | EDIT-24 |
@@ -1679,8 +1683,11 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `bubbleOnBubble_bubblesHiddenOmitsChildPaint` | EDIT-24 |
 | `exportHtml.test.ts` | `buildScheduleHtml_bubbleOnBubbleChildVisibleInExport` | EXPORT-01, EDIT-24 |
 | 同上 | `buildScheduleHtml_omitsChildBubbleWhenParentCollapsed` | EXPORT-01, EDIT-24 |
+| 同上 | `buildScheduleHtml_darkBubbleBorderUsesSpeechBubbleBorder` | EXPORT-01, EDIT-24 |
+| 同上 | `buildScheduleSvg_darkBubbleBorderUsesSpeechBubbleBorder` | EXPORT-01, EDIT-24 |
 | `exportExcel.test.ts` | `buildExcelExportPayload_bubbleOnBubbleChildVisibleInExport` | EXPORT-01, EDIT-24 |
 | 同上 | `buildExcelExportPayload_omitsChildBubbleWhenParentCollapsed` | EXPORT-01, EDIT-24 |
+| 同上 | `buildExcelExportPayload_darkBubbleBorderUsesSpeechBubbleBorder` | EXPORT-01, EDIT-24 |
 | `screenContext.test.ts` | `selectedBubbles_childBubbleTargetReportsBubbleKind` | MCP-01, EDIT-24 |
 | 同上 | `visibleRowRetargetCandidates_omitsRowsHiddenByStickyIndexes` | EDIT-24 |
 | 同上 | `visibleRowRetargetCandidates_omitsRowsOutsideViewport` | EDIT-24 |
@@ -2256,6 +2263,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `includes prefix days before the data range when fitting` | NAV-01, VIEW-04 |
 | `contrast.test.ts` | `meets text contrast for bar labels` | VIEW-02 |
 | 同上 | `meets contrast for connection arcs` | VIEW-15 |
+| 同上 | `meets non-text contrast for speech bubble borders` | EDIT-24 |
 | 同上 | `steps a fixed ratio and stays put at the ends` | SET-01 |
 | 同上 | `leaves auto for the neighboring fixed step` | SET-01 |
 | 同上 | `compares auto scale at two decimal places` | SET-01 |
