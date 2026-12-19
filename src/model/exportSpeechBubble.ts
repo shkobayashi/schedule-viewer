@@ -397,6 +397,22 @@ export function exportSpeechBubbleFontSizePt(
 
 export { SIDEBAR_BUBBLE_COLLAPSED_MARKER_SIZE };
 
+function speechBubbleRootBubble(
+  bubble: SpeechBubble,
+  byId: ReadonlyMap<ScheduleId, SpeechBubble>,
+): SpeechBubble {
+  let current: SpeechBubble = bubble;
+  const visited = new Set<ScheduleId>();
+  while (current.target.kind === "bubble") {
+    if (visited.has(current.id)) return bubble;
+    visited.add(current.id);
+    const parent = byId.get(current.target.id);
+    if (parent == null) return bubble;
+    current = parent;
+  }
+  return current;
+}
+
 function speechBubbleRootTarget(
   bubble: SpeechBubble,
   byId: ReadonlyMap<ScheduleId, SpeechBubble>,
@@ -460,6 +476,9 @@ export function buildExcelSpeechBubbleExportParts(
   speechBubbleLeaders: ExcelExportSpeechBubbleLeader[];
 } {
   const layouts = collectExportSpeechBubbleLayouts(input, labelWidth);
+  const layoutByBubbleId = new Map(
+    layouts.map((layout) => [layout.bubble.id, layout]),
+  );
   const bodyTop = input.headerHeight + input.milestoneBandHeight;
   const speechBubbleShapes: ExcelExportSpeechBubbleShape[] = [];
   const speechBubbleLeaders: ExcelExportSpeechBubbleLeader[] = [];
@@ -491,6 +510,9 @@ export function buildExcelSpeechBubbleExportParts(
     const colors = bubbleColors(paint.bubble, input.colorScheme);
     const displayBox = paint.displayBox;
     const root = speechBubbleRootTarget(paint.bubble, byId);
+    const rootBubble = speechBubbleRootBubble(paint.bubble, byId);
+    const rootLayout = layoutByBubbleId.get(rootBubble.id);
+    const anchorChartX = rootLayout?.anchorPoint.x ?? paint.anchorPoint.x;
     const remap =
       root != null &&
       excelBubbleChartXRemap != null &&
@@ -501,7 +523,7 @@ export function buildExcelSpeechBubbleExportParts(
             remapChart: (chartX: number) =>
               excelDateAreaXFromChartX(
                 chartX,
-                paint.anchorPoint.x,
+                anchorChartX,
                 root,
                 excelBubbleChartXRemap,
               ),
@@ -512,9 +534,6 @@ export function buildExcelSpeechBubbleExportParts(
       remap != null ? remap.remapChart(chartX) : chartX;
 
     const xOffsetPx = Math.round(chartLeftX(displayBox.left));
-    if (xOffsetPx < 0) {
-      // #848: negative Mac export clipping is handled separately.
-    }
     speechBubbleShapes.push({
       row: bodyRow,
       anchorCol: leftColCount,

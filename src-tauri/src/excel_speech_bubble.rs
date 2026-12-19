@@ -484,4 +484,54 @@ mod tests {
             "leader from 160px to 172px must not use one cell with overflow colOff"
         );
     }
+
+    #[test]
+    fn speech_bubble_wide_shapes_span_columns_with_srgb_text() {
+        const DATE_COL_W: u32 = 48;
+        const BODY_ROW_H: u32 = 22;
+        let col_w_emu = col_width_emu(DATE_COL_W);
+        let cases: &[(u32, u32, u32)] = &[
+            (0, 160, 2),
+            (12, 160, 3),
+            (40, 100, 4),
+            (80, 160, 5),
+        ];
+        for &(x_offset, width, shape_index) in cases {
+            let shape = ExcelExportSpeechBubbleShape {
+                row: 3,
+                anchor_col: 4,
+                x_offset_px: x_offset,
+                y_offset_px: 0,
+                width_px: width,
+                height_px: 24,
+                fill_rgb: "FFFFFF".into(),
+                text_rgb: "111827".into(),
+                border_rgb: "3F3F46".into(),
+                text: "span".into(),
+                font_size_pt: 11,
+                bold: false,
+                collapsed_marker: false,
+            };
+            let xml = build_speech_bubble_shape_anchor(
+                &shape,
+                shape_index,
+                BODY_ROW_H,
+                DATE_COL_W,
+            );
+            assert!(xml.contains("val=\"111827\""));
+            assert!(!xml.contains("schemeClr val=\"lt1\""));
+            let from = anchor_from_block(&xml);
+            let to = anchor_to_block(&xml);
+            let from_col = parse_u32_tag(from, "xdr:col").unwrap();
+            let to_col = parse_u32_tag(to, "xdr:col").unwrap();
+            let to_col_off = parse_u64_tag(to, "xdr:colOff").unwrap();
+            if u64::from(x_offset) + u64::from(width) > u64::from(DATE_COL_W) {
+                assert!(
+                    to_col > from_col,
+                    "x={x_offset} width={width} must advance columns"
+                );
+            }
+            assert!(to_col_off < col_w_emu);
+        }
+    }
 }

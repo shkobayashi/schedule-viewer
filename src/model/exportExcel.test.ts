@@ -12,7 +12,9 @@ import {
   excelDateColumnWidthPx,
   type ScheduleExcelInput,
 } from "./exportExcel";
-import { dateAreaRightPx } from "./excelBar";
+import { dateAreaRightPx, mapChartDateXToExcelDateAreaX } from "./excelBar";
+import { collectExportSpeechBubbleLayouts } from "./exportSpeechBubble";
+import { exportLabelWidthForBubbles } from "./exportHtml";
 import { DEFAULT_EXCEL_EXPORT_COLUMNS } from "./excelExportColumns";
 import {
   EXCEL_SHEET_BORDER_RGB,
@@ -1185,6 +1187,301 @@ describe("exportExcel", () => {
     expect(barShape?.xOffsetPx).toBe(expectedBarBubbleX);
     expect(barShape?.xOffsetPx).not.toBe(chartBarBubbleX);
     expect(chartBarBubbleX).toBe(212);
+  });
+
+  it("buildExcelExportPayload_chartBarBubbleChildKeepsDxAfterRemap", () => {
+    const chartPxPerDay = 40;
+    const timelineStart = parseDate("2026-01-06");
+    const timelineEnd = parseDate("2026-01-10");
+    const columns = buildExcelTimeColumns(
+      timelineStart,
+      timelineEnd,
+      "day",
+      null,
+    );
+    const parent: SpeechBubble = {
+      id: "bubble-child-remap-parent",
+      target: { kind: "bar", id: "t1" },
+      attach: { side: "right", ratio: 0.5 },
+      dx: 18,
+      dy: -12,
+      width: 120,
+      text: "親棒",
+    };
+    const child: SpeechBubble = {
+      id: "bubble-child-remap-child",
+      target: { kind: "bubble", id: parent.id },
+      attach: { side: "top", ratio: 0.5 },
+      dx: 25,
+      dy: -8,
+      width: 140,
+      text: "子棒",
+    };
+    const input: ScheduleExcelInput = {
+      ...baseInput(),
+      timelineStart,
+      timelineEnd,
+      pxPerDay: chartPxPerDay,
+      bubbles: [parent, child],
+    };
+    const payload = buildExcelExportPayload(input);
+    const labelWidth = exportLabelWidthForBubbles(input);
+    const layouts = collectExportSpeechBubbleLayouts(input, labelWidth);
+    const parentLayout = layouts.find((layout) => layout.bubble.id === parent.id);
+    const childLayout = layouts.find((layout) => layout.bubble.id === child.id);
+    expect(parentLayout).toBeDefined();
+    expect(childLayout).toBeDefined();
+    const rootAnchorX = parentLayout!.anchorPoint.x;
+    const childChartLeft = childLayout!.displayBox.left;
+    const excelAnchor = mapChartDateXToExcelDateAreaX(
+      rootAnchorX,
+      timelineStart,
+      chartPxPerDay,
+      columns,
+      "day",
+      EXCEL_DATE_COLUMN_WIDTH_PX,
+    );
+    const childShape = payload.speechBubbleShapes.find(
+      (shape) => shape.text === "子棒",
+    );
+    expect(childShape).toBeDefined();
+    const expectedChildX = Math.round(
+      excelAnchor + (childChartLeft - rootAnchorX),
+    );
+    expect(childShape!.xOffsetPx).toBe(expectedChildX);
+
+    const wrongAnchorX = childLayout!.anchorPoint.x;
+    expect(wrongAnchorX).not.toBe(rootAnchorX);
+    const wrongChildX = Math.round(
+      mapChartDateXToExcelDateAreaX(
+        wrongAnchorX,
+        timelineStart,
+        chartPxPerDay,
+        columns,
+        "day",
+        EXCEL_DATE_COLUMN_WIDTH_PX,
+      ) + (childChartLeft - wrongAnchorX),
+    );
+    expect(childShape!.xOffsetPx).not.toBe(wrongChildX);
+  });
+
+  it("buildExcelExportPayload_exportsSpeechBubblesFromAllFivePlaces", () => {
+    const chartPxPerDay = 40;
+    const timelineStart = parseDate("2026-01-06");
+    const timelineEnd = parseDate("2026-01-10");
+    const columns = buildExcelTimeColumns(
+      timelineStart,
+      timelineEnd,
+      "day",
+      null,
+    );
+    const MS_GROUP = "c2000001-0000-4000-8000-000000000002";
+    const MS_ID = "f2000001-0000-4000-8000-000000000002";
+    const FROM = "t-five-pred-from";
+    const TO = "t-five-pred-to";
+    const TASK_A = "t-five-conn-a";
+    const TASK_B = "t-five-conn-b";
+    const connId = TASK_A < TASK_B ? TASK_A : TASK_B;
+    const connPeer = TASK_A < TASK_B ? TASK_B : TASK_A;
+    const taskId = "t1";
+    const taskRow = baseInput().visibleRows[0]!;
+    const predFrom = {
+      id: FROM,
+      name: "先行",
+      start: "2026-01-07",
+      end: "2026-01-08",
+      assigneeIds: [] as string[],
+      status: "in-progress" as const,
+      progress: 30,
+      confidence: "committed" as const,
+      predecessors: [] as string[],
+      milestoneId: null,
+    };
+    const predTo = {
+      ...predFrom,
+      id: TO,
+      name: "後続",
+      start: "2026-01-09",
+      end: "2026-01-10",
+      predecessors: [FROM],
+    };
+    const taskA = { ...predFrom, id: TASK_A, name: "左" };
+    const taskB = {
+      ...predFrom,
+      id: TASK_B,
+      name: "右",
+      start: "2026-01-09",
+      end: "2026-01-10",
+    };
+    const bubbleCases = [
+      {
+        place: "sidebar/row",
+        bubble: {
+          id: "bubble-five-row",
+          target: { kind: "row" as const, id: taskId },
+          attach: { side: "right" as const, ratio: 0.5 },
+          dx: 12,
+          dy: 4,
+          width: 160,
+          text: "吹出・行",
+        },
+      },
+      {
+        place: "bar",
+        bubble: {
+          id: "bubble-five-bar",
+          target: { kind: "bar" as const, id: taskId },
+          attach: { side: "right" as const, ratio: 0.5 },
+          dx: 30,
+          dy: -6,
+          width: 160,
+          text: "吹出・棒",
+        },
+      },
+      {
+        place: "milestone",
+        bubble: {
+          id: "bubble-five-ms",
+          target: { kind: "milestone" as const, id: MS_ID },
+          attach: { side: "right" as const, ratio: 0.5 },
+          dx: 24,
+          dy: -8,
+          width: 160,
+          text: "吹出・菱形",
+        },
+      },
+      {
+        place: "predecessor",
+        bubble: {
+          id: "bubble-five-pred",
+          target: { kind: "predecessor" as const, id: TO, peer: FROM },
+          attach: { side: "right" as const, ratio: 0.5 },
+          dx: 28,
+          dy: -10,
+          width: 160,
+          text: "吹出・前後",
+        },
+      },
+      {
+        place: "connection",
+        bubble: {
+          id: "bubble-five-conn",
+          target: { kind: "connection" as const, id: connId, peer: connPeer },
+          attach: { side: "right" as const, ratio: 0.5 },
+          dx: 32,
+          dy: -12,
+          width: 160,
+          text: "吹出・繋がり",
+        },
+      },
+    ] as const;
+    const input: ScheduleExcelInput = {
+      ...baseInput(),
+      timelineStart,
+      timelineEnd,
+      pxPerDay: chartPxPerDay,
+      visibleRows: [
+        taskRow,
+        { type: "task", y: 28, task: predFrom },
+        { type: "task", y: 56, task: predTo },
+        { type: "task", y: 84, task: taskA },
+        { type: "task", y: 112, task: taskB },
+      ],
+      taskNames: new Map([
+        [taskId, "設計"],
+        [FROM, "先行"],
+        [TO, "後続"],
+        [TASK_A, "左"],
+        [TASK_B, "右"],
+      ]),
+      milestoneGroups: [{ id: MS_GROUP, name: "帯" }],
+      exportMilestones: [
+        {
+          id: MS_ID,
+          name: "星",
+          date: "2026-01-07",
+          confidence: "committed",
+          groupId: MS_GROUP,
+        },
+      ],
+      milestoneBandLayout: {
+        blocks: [
+          {
+            group: { id: MS_GROUP, name: "帯" },
+            offsetY: 0,
+            height: 26,
+            milestones: [
+              {
+                id: MS_ID,
+                name: "星",
+                date: "2026-01-07",
+                confidence: "committed",
+                groupId: MS_GROUP,
+              },
+            ],
+            lanes: new Map([[MS_ID, 0]]),
+            displayLabels: new Map([[MS_ID, "星"]]),
+            centerYById: new Map([[MS_ID, 13]]),
+          },
+        ],
+        totalHeight: 26,
+        centerYById: new Map([[MS_ID, 13]]),
+        displayLabels: new Map([[MS_ID, "星"]]),
+      },
+      milestoneBandHeight: 26,
+      milestones: [
+        {
+          id: MS_ID,
+          name: "星",
+          date: "2026-01-07",
+          confidence: "committed",
+          groupId: MS_GROUP,
+        },
+      ],
+      links: [{ fromId: FROM, toId: TO, broken: false }],
+      connections: [{ label: "関係", taskIds: [TASK_A, TASK_B] }],
+      bubbles: bubbleCases.map((row) => row.bubble),
+    };
+    const payload = buildExcelExportPayload(input);
+    const labelWidth = exportLabelWidthForBubbles(input);
+    const layouts = collectExportSpeechBubbleLayouts(input, labelWidth);
+    const layoutByText = new Map(
+      layouts.map((layout) => [layout.bubble.text, layout]),
+    );
+
+    for (const { place, bubble } of bubbleCases) {
+      const shape = payload.speechBubbleShapes.find(
+        (item) => item.text === bubble.text,
+      );
+      expect(shape, place).toBeDefined();
+      expect(shape!.widthPx, place).toBe(160);
+      expect(shape!.heightPx, place).toBeGreaterThanOrEqual(24);
+      expect(shape!.textRgb, place).toBe("111827");
+      expect(shape!.fillRgb, place).toBe("ffffff");
+      expect(shape!.borderRgb, place).toBe("3f3f46");
+      const layout = layoutByText.get(bubble.text);
+      expect(layout, place).toBeDefined();
+      const rawChartLeft = Math.round(layout!.displayBox.left);
+      if (place === "sidebar/row") {
+        expect(shape!.xOffsetPx, place).toBe(12);
+        expect(shape!.xOffsetPx, place).toBe(rawChartLeft);
+      } else {
+        expect(shape!.xOffsetPx, place).not.toBe(rawChartLeft);
+        const anchorChartX = layout!.anchorPoint.x;
+        const expectedX = Math.round(
+          mapChartDateXToExcelDateAreaX(
+            anchorChartX,
+            timelineStart,
+            chartPxPerDay,
+            columns,
+            "day",
+            EXCEL_DATE_COLUMN_WIDTH_PX,
+          ) + (layout!.displayBox.left - anchorChartX),
+        );
+        expect(shape!.xOffsetPx, place).toBe(expectedX);
+      }
+    }
+    expect(payload.speechBubbleLeaders).toHaveLength(bubbleCases.length);
   });
 
   it("buildExcelExportPayload_bubbleIsRoundedRectAtSavedOffset", () => {

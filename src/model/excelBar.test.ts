@@ -4,6 +4,7 @@ import {
   excelBarShapePlacement,
   excelBarYOffsetPx,
   excelTaskBarFillStyle,
+  mapChartDateXToExcelDateAreaX,
 } from "./excelBar";
 import { buildExcelTimeColumns } from "./excelTimeColumns";
 import { parseDate } from "./dates";
@@ -137,6 +138,30 @@ describe("excelBar", () => {
       "2026-01-07",
     );
     expect(a).toEqual(b);
+  });
+
+  it("mapChartDateXToExcelDateAreaX_dayViewScalesByDateColumnWidth", () => {
+    const timelineStart = parseDate("2026-01-06");
+    expect(
+      mapChartDateXToExcelDateAreaX(
+        0,
+        timelineStart,
+        40,
+        columns,
+        "day",
+        48,
+      ),
+    ).toBe(0);
+    expect(
+      mapChartDateXToExcelDateAreaX(
+        40,
+        timelineStart,
+        40,
+        columns,
+        "day",
+        48,
+      ),
+    ).toBe(48);
   });
 
   it("places shape from bar pixels and left column count", () => {
