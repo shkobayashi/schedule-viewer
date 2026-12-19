@@ -1640,9 +1640,10 @@ describe("exportExcel", () => {
       (item) => item.text === "二段目菱形",
     );
     expect(shape).toBeDefined();
-    expect(shape!.yOffsetPx).toBeGreaterThan(22);
+    expect(shape!.yOffsetPx).toBe(43);
     expect(payload.speechBubbleLeaders).toHaveLength(1);
     const leader = payload.speechBubbleLeaders[0]!;
+    expect(leader.fromYOffsetPx).toBe(39);
     const anchorChartX = layout!.anchorPoint.x;
     const rawLeaderFromX = Math.round(layout!.anchorPoint.x);
     const expectedFromX = Math.round(

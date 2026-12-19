@@ -782,6 +782,62 @@ mod tests {
         assert_eq!(parse_u64_tag(ms_to, "xdr:rowOff").unwrap(), 11 * EMU);
         assert!(parse_u64_tag(ms_from, "xdr:rowOff").unwrap() < u64::from(BODY_ROW_H) * EMU);
         assert!(parse_u64_tag(ms_to, "xdr:rowOff").unwrap() < u64::from(BODY_ROW_H) * EMU);
+
+        let conn_leader = ExcelExportSpeechBubbleLeader {
+            from_row: 6,
+            from_anchor_col: 4,
+            from_x_offset_px: 0,
+            from_y_offset_px: 49,
+            to_row: 6,
+            to_anchor_col: 4,
+            to_x_offset_px: 40,
+            to_y_offset_px: 49,
+            stroke_rgb: "CCCCCC".into(),
+        };
+        let conn_leader_xml = build_speech_bubble_leader_anchor(
+            &conn_leader,
+            4,
+            DATE_COL_W,
+            single_band_layout,
+        );
+        let conn_lf = anchor_from_block(&conn_leader_xml);
+        let conn_lt = anchor_to_block(&conn_leader_xml);
+        let conn_lf_row_off = parse_u64_tag(conn_lf, "xdr:rowOff").unwrap();
+        let conn_lt_row_off = parse_u64_tag(conn_lt, "xdr:rowOff").unwrap();
+        assert_eq!(parse_u32_tag(conn_lf, "xdr:row").unwrap(), 8);
+        assert_eq!(conn_lf_row_off, 5 * EMU);
+        assert_eq!(parse_u32_tag(conn_lt, "xdr:row").unwrap(), 8);
+        assert_eq!(conn_lt_row_off, 5 * EMU);
+        assert!(conn_lf_row_off < u64::from(BODY_ROW_H) * EMU);
+        assert!(conn_lt_row_off < u64::from(BODY_ROW_H) * EMU);
+
+        let ms43_shape = ExcelExportSpeechBubbleShape {
+            row: 2,
+            anchor_col: 4,
+            x_offset_px: 0,
+            y_offset_px: 43,
+            width_px: 80,
+            height_px: 24,
+            fill_rgb: "FFFFFF".into(),
+            text_rgb: "000000".into(),
+            border_rgb: "CCCCCC".into(),
+            text: "ms43".into(),
+            font_size_pt: 11,
+            bold: false,
+            collapsed_marker: false,
+        };
+        let ms43_xml = build_speech_bubble_shape_anchor(
+            &ms43_shape,
+            4,
+            DATE_COL_W,
+            milestone_row_layout,
+        );
+        let ms43_from = anchor_from_block(&ms43_xml);
+        let ms43_to = anchor_to_block(&ms43_xml);
+        assert_eq!(parse_u32_tag(ms43_from, "xdr:row").unwrap(), 3);
+        assert_eq!(parse_u64_tag(ms43_from, "xdr:rowOff").unwrap(), 21 * EMU);
+        assert_eq!(parse_u32_tag(ms43_to, "xdr:row").unwrap(), 5);
+        assert_eq!(parse_u64_tag(ms43_to, "xdr:rowOff").unwrap(), 1 * EMU);
     }
 
     #[test]
