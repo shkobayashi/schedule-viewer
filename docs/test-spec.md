@@ -152,6 +152,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | smoke schedule add then keyboard edit commits multiline text | EDIT-24 |
 | 同上 | smoke schedule bubble is visible and hit-testable after context-menu add | EDIT-24 |
 | 同上 | smoke schedule bubble stays hit-testable at display scale 2 | EDIT-24 |
+| `speech-bubble-collapse-clearance.spec.ts` | speech bubble body text does not overlap the collapse button | EDIT-24 |
 | `sidebar-bubbles.spec.ts` | adds, edits, drags, widens, deletes, and undoes a sidebar bubble | EDIT-24 |
 | `sidebar-bubbles.spec.ts` | explain overlay bubble mark highlights bubble not task bar | VIEW-16, EDIT-24 |
 | `sidebar-bubbles.spec.ts` | retargets a sidebar bubble by dragging the attach handle to another row | EDIT-24 |
@@ -831,6 +832,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `layoutSidebarBubblePaint_defaultBubbleLeftGapFromChart_atScale2` | EDIT-24 |
 | 同上 | `layoutSidebarBubblePaint_scrollYMovesTopWithRow_notScrollX` | EDIT-24 |
 | 同上 | `layoutSidebarBubblePaint_returnsNullWhenRowCulled` | EDIT-24 |
+| `bubbleLayout.test.ts` | `estimateSidebarBubbleMeasuredHeight_wrapsUsingToggleReservePad` | EDIT-24 |
 | `speechBubbleGesture.test.ts` | `resizeBubbleWidth clamps at 72 and adjusts dx on left edge` | EDIT-24 |
 | 同上 | `hitTest treats edge and corner hits with widthEdge or body` | EDIT-24 |
 | 同上 | `speechBubbleEdgeHitInlineStyle uses scale1 offsets` | EDIT-24 |
@@ -1506,6 +1508,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `editCommit_chartBarEditClearsTaskSoDragAndRetargetStart` | EDIT-24 |
 | `SpeechBubbleFill.dom.test.tsx` | `speechBubbleFill_shellHasFillAndBodyIsClearAtFivePlaces` | EDIT-24 |
 | 同上 | `speechBubbleFill_guardRejectsFillOnBody` | EDIT-24 |
+| `SpeechBubbleCollapseClearance.dom.test.tsx` | `speechBubbleCollapseClearance_bodyAndTextareaReserveToggleAtFivePlaces` | EDIT-24 |
+| 同上 | `speechBubbleCollapseClearance_paddingScalesAtUiScale2` | EDIT-24 |
+| 同上 | `speechBubbleCollapseClearance_cssRightPadClearsToggle` | EDIT-24 |
 | `speechBubbleSelection.test.ts` | `speechBubbleSelectionAction_upUnder3pxShiftOnUnselected_adds` | EDIT-24 |
 | 同上 | `speechBubbleSelectionAction_upUnder3pxShiftOnSelected_removes` | EDIT-24 |
 | 同上 | `speechBubbleSelectionAction_upUnder3pxMetaOnMac_toggles` | EDIT-24 |

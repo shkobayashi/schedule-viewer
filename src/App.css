@@ -2868,7 +2868,8 @@ button:focus-visible,
 .sidebar-bubble-body {
   box-sizing: border-box;
   width: 100%;
-  padding: calc(4px * var(--s, 1)) calc(6px * var(--s, 1));
+  padding: calc(4px * var(--s, 1)) calc(24px * var(--s, 1))
+    calc(4px * var(--s, 1)) calc(6px * var(--s, 1));
   background: transparent;
   white-space: pre-wrap;
   word-break: break-word;
@@ -2881,7 +2882,8 @@ button:focus-visible,
   box-sizing: border-box;
   width: 100%;
   margin: 0;
-  padding: calc(4px * var(--s, 1)) calc(6px * var(--s, 1));
+  padding: calc(4px * var(--s, 1)) calc(24px * var(--s, 1))
+    calc(4px * var(--s, 1)) calc(6px * var(--s, 1));
   border: 0;
   border-radius: calc(4px * var(--s, 1));
   background: transparent;
