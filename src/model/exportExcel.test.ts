@@ -1449,7 +1449,12 @@ describe("exportExcel", () => {
       layouts.map((layout) => [layout.bubble.text, layout]),
     );
 
-    for (const { place, bubble } of bubbleCases) {
+    const expandedLayouts = layouts.filter((layout) => !layout.collapsed);
+    expect(expandedLayouts).toHaveLength(bubbleCases.length);
+    expect(payload.speechBubbleLeaders).toHaveLength(bubbleCases.length);
+
+    for (let i = 0; i < bubbleCases.length; i++) {
+      const { place, bubble } = bubbleCases[i]!;
       const shape = payload.speechBubbleShapes.find(
         (item) => item.text === bubble.text,
       );
@@ -1461,13 +1466,18 @@ describe("exportExcel", () => {
       expect(shape!.borderRgb, place).toBe("3f3f46");
       const layout = layoutByText.get(bubble.text);
       expect(layout, place).toBeDefined();
+      const leader = payload.speechBubbleLeaders[i]!;
       const rawChartLeft = Math.round(layout!.displayBox.left);
+      const rawLeaderFromX = Math.round(layout!.anchorPoint.x);
+      const rawLeaderToX = Math.round(layout!.tailEnd.x);
+      const anchorChartX = layout!.anchorPoint.x;
       if (place === "sidebar/row") {
         expect(shape!.xOffsetPx, place).toBe(12);
         expect(shape!.xOffsetPx, place).toBe(rawChartLeft);
+        expect(leader.fromXOffsetPx, place).toBe(rawLeaderFromX);
+        expect(leader.toXOffsetPx, place).toBe(rawLeaderToX);
       } else {
         expect(shape!.xOffsetPx, place).not.toBe(rawChartLeft);
-        const anchorChartX = layout!.anchorPoint.x;
         const expectedX = Math.round(
           mapChartDateXToExcelDateAreaX(
             anchorChartX,
@@ -1479,9 +1489,266 @@ describe("exportExcel", () => {
           ) + (layout!.displayBox.left - anchorChartX),
         );
         expect(shape!.xOffsetPx, place).toBe(expectedX);
+        expect(leader.fromXOffsetPx, place).not.toBe(rawLeaderFromX);
+        expect(leader.toXOffsetPx, place).not.toBe(rawLeaderToX);
+        const expectedFromX = Math.round(
+          mapChartDateXToExcelDateAreaX(
+            anchorChartX,
+            timelineStart,
+            chartPxPerDay,
+            columns,
+            "day",
+            EXCEL_DATE_COLUMN_WIDTH_PX,
+          ) + (layout!.anchorPoint.x - anchorChartX),
+        );
+        const expectedToX = Math.round(
+          mapChartDateXToExcelDateAreaX(
+            anchorChartX,
+            timelineStart,
+            chartPxPerDay,
+            columns,
+            "day",
+            EXCEL_DATE_COLUMN_WIDTH_PX,
+          ) + (layout!.tailEnd.x - anchorChartX),
+        );
+        expect(leader.fromXOffsetPx, place).toBe(expectedFromX);
+        expect(leader.toXOffsetPx, place).toBe(expectedToX);
       }
     }
-    expect(payload.speechBubbleLeaders).toHaveLength(bubbleCases.length);
+  });
+
+  it("buildExcelExportPayload_secondMilestoneBubbleYExceedsBodyRowAndKeepsLeaderX", () => {
+    const chartPxPerDay = 40;
+    const timelineStart = parseDate("2026-01-06");
+    const timelineEnd = parseDate("2026-01-10");
+    const columns = buildExcelTimeColumns(
+      timelineStart,
+      timelineEnd,
+      "day",
+      null,
+    );
+    const MS_GROUP1 = "c2000001-0000-4000-8000-000000000001";
+    const MS_GROUP2 = "c2000001-0000-4000-8000-000000000002";
+    const MS_ROW1 = "f2000001-0000-4000-8000-000000000001";
+    const MS_ROW2 = "f2000001-0000-4000-8000-000000000002";
+    const bubble: SpeechBubble = {
+      id: "bubble-second-milestone-row",
+      target: { kind: "milestone", id: MS_ROW2 },
+      attach: { side: "right", ratio: 0.5 },
+      dx: 20,
+      dy: 4,
+      width: 160,
+      text: "二段目菱形",
+    };
+    const input: ScheduleExcelInput = {
+      ...baseInput(),
+      timelineStart,
+      timelineEnd,
+      pxPerDay: chartPxPerDay,
+      milestoneGroups: [
+        { id: MS_GROUP1, name: "上帯" },
+        { id: MS_GROUP2, name: "下帯" },
+      ],
+      exportMilestones: [
+        {
+          id: MS_ROW1,
+          name: "上",
+          date: "2026-01-07",
+          confidence: "committed",
+          groupId: MS_GROUP1,
+        },
+        {
+          id: MS_ROW2,
+          name: "下",
+          date: "2026-01-08",
+          confidence: "committed",
+          groupId: MS_GROUP2,
+        },
+      ],
+      milestones: [
+        {
+          id: MS_ROW1,
+          name: "上",
+          date: "2026-01-07",
+          confidence: "committed",
+          groupId: MS_GROUP1,
+        },
+        {
+          id: MS_ROW2,
+          name: "下",
+          date: "2026-01-08",
+          confidence: "committed",
+          groupId: MS_GROUP2,
+        },
+      ],
+      milestoneBandLayout: {
+        blocks: [
+          {
+            group: { id: MS_GROUP1, name: "上帯" },
+            offsetY: 0,
+            height: 26,
+            milestones: [
+              {
+                id: MS_ROW1,
+                name: "上",
+                date: "2026-01-07",
+                confidence: "committed",
+                groupId: MS_GROUP1,
+              },
+            ],
+            lanes: new Map([[MS_ROW1, 0]]),
+            displayLabels: new Map([[MS_ROW1, "上"]]),
+            centerYById: new Map([[MS_ROW1, 13]]),
+          },
+          {
+            group: { id: MS_GROUP2, name: "下帯" },
+            offsetY: 26,
+            height: 26,
+            milestones: [
+              {
+                id: MS_ROW2,
+                name: "下",
+                date: "2026-01-08",
+                confidence: "committed",
+                groupId: MS_GROUP2,
+              },
+            ],
+            lanes: new Map([[MS_ROW2, 0]]),
+            displayLabels: new Map([[MS_ROW2, "下"]]),
+            centerYById: new Map([[MS_ROW2, 13]]),
+          },
+        ],
+        totalHeight: 52,
+        centerYById: new Map([
+          [MS_ROW1, 13],
+          [MS_ROW2, 39],
+        ]),
+        displayLabels: new Map([
+          [MS_ROW1, "上"],
+          [MS_ROW2, "下"],
+        ]),
+      },
+      milestoneBandHeight: 52,
+      bubbles: [bubble],
+    };
+    const payload = buildExcelExportPayload(input);
+    const labelWidth = exportLabelWidthForBubbles(input);
+    const layouts = collectExportSpeechBubbleLayouts(input, labelWidth);
+    const layout = layouts.find((item) => item.bubble.id === bubble.id);
+    expect(layout).toBeDefined();
+    const shape = payload.speechBubbleShapes.find(
+      (item) => item.text === "二段目菱形",
+    );
+    expect(shape).toBeDefined();
+    expect(shape!.yOffsetPx).toBeGreaterThan(22);
+    expect(payload.speechBubbleLeaders).toHaveLength(1);
+    const leader = payload.speechBubbleLeaders[0]!;
+    const anchorChartX = layout!.anchorPoint.x;
+    const rawLeaderFromX = Math.round(layout!.anchorPoint.x);
+    const expectedFromX = Math.round(
+      mapChartDateXToExcelDateAreaX(
+        anchorChartX,
+        timelineStart,
+        chartPxPerDay,
+        columns,
+        "day",
+        EXCEL_DATE_COLUMN_WIDTH_PX,
+      ) + (layout!.anchorPoint.x - anchorChartX),
+    );
+    expect(leader.fromXOffsetPx).not.toBe(rawLeaderFromX);
+    expect(leader.fromXOffsetPx).toBe(expectedFromX);
+  });
+
+  it("buildExcelExportPayload_weekAndMonthChartBubblesUseExcelDateColumnPixels", () => {
+    const chartPxPerDay = 40;
+    const taskId = "t-tier-bar";
+    const taskRow: VisibleRow = {
+      type: "task",
+      y: 0,
+      task: {
+        id: taskId,
+        name: "期間",
+        start: "2026-01-08",
+        end: "2026-01-10",
+        assigneeIds: [],
+        status: "in-progress",
+        progress: 30,
+        confidence: "committed",
+        predecessors: [],
+        milestoneId: null,
+      },
+    };
+    const barBubbleDx = 36;
+    const barBubble: SpeechBubble = {
+      id: "bubble-week-month-bar",
+      target: { kind: "bar", id: taskId },
+      attach: { side: "right", ratio: 0.5 },
+      dx: barBubbleDx,
+      dy: -4,
+      width: 160,
+      text: "週月棒",
+    };
+
+    const weekStart = parseDate("2026-01-06");
+    const weekEnd = parseDate("2026-02-10");
+    const weekColumns = buildExcelTimeColumns(weekStart, weekEnd, "week", null);
+    const weekWidth = EXCEL_DATE_COLUMN_WIDTH_PX;
+    const weekBarRight = dateAreaRightPx(
+      "2026-01-08",
+      "2026-01-11",
+      weekColumns,
+      "week",
+      weekWidth,
+    );
+    const weekPayload = buildExcelExportPayload({
+      ...baseInput(),
+      tier: "week",
+      timelineStart: weekStart,
+      timelineEnd: weekEnd,
+      pxPerDay: chartPxPerDay,
+      visibleRows: [taskRow],
+      taskNames: new Map([[taskId, "期間"]]),
+      bubbles: [barBubble],
+    });
+    const weekShape = weekPayload.speechBubbleShapes.find(
+      (shape) => shape.text === "週月棒",
+    );
+    expect(weekShape?.xOffsetPx).toBe(weekBarRight + barBubbleDx);
+    const weekLeader = weekPayload.speechBubbleLeaders[0]!;
+    expect(weekLeader.fromXOffsetPx).toBe(weekBarRight);
+
+    const monthStart = parseDate("2026-01-06");
+    const monthEnd = parseDate("2026-03-01");
+    const monthColumns = buildExcelTimeColumns(
+      monthStart,
+      monthEnd,
+      "month",
+      null,
+    );
+    const monthWidth = EXCEL_DATE_COLUMN_WIDTH_MONTH_PX;
+    const monthBarRight = dateAreaRightPx(
+      "2026-01-08",
+      "2026-01-11",
+      monthColumns,
+      "month",
+      monthWidth,
+    );
+    const monthPayload = buildExcelExportPayload({
+      ...baseInput(),
+      tier: "month",
+      timelineStart: monthStart,
+      timelineEnd: monthEnd,
+      pxPerDay: chartPxPerDay,
+      visibleRows: [taskRow],
+      taskNames: new Map([[taskId, "期間"]]),
+      bubbles: [barBubble],
+    });
+    const monthShape = monthPayload.speechBubbleShapes.find(
+      (shape) => shape.text === "週月棒",
+    );
+    expect(monthShape?.xOffsetPx).toBe(monthBarRight + barBubbleDx);
+    const monthLeader = monthPayload.speechBubbleLeaders[0]!;
+    expect(monthLeader.fromXOffsetPx).toBe(monthBarRight);
   });
 
   it("buildExcelExportPayload_bubbleIsRoundedRectAtSavedOffset", () => {

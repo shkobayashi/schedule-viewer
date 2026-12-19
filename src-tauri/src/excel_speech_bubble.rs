@@ -605,4 +605,216 @@ mod tests {
             assert!(to_col_off < col_w_emu);
         }
     }
+
+    #[test]
+    fn speech_bubble_line_widths_are_12700_and_14288() {
+        const DATE_COL_W: u32 = 48;
+        let row_layout = test_row_layout(22);
+        let shape = ExcelExportSpeechBubbleShape {
+            row: 3,
+            anchor_col: 4,
+            x_offset_px: 0,
+            y_offset_px: 0,
+            width_px: 80,
+            height_px: 24,
+            fill_rgb: "FFFFFF".into(),
+            text_rgb: "000000".into(),
+            border_rgb: "CCCCCC".into(),
+            text: "w".into(),
+            font_size_pt: 11,
+            bold: false,
+            collapsed_marker: false,
+        };
+        let shape_xml = build_speech_bubble_shape_anchor(&shape, 1, DATE_COL_W, row_layout);
+        assert!(shape_xml.contains(r#"w="12700""#));
+        assert!(!shape_xml.contains(r#"w="9525""#));
+
+        let leader = ExcelExportSpeechBubbleLeader {
+            from_row: 3,
+            from_anchor_col: 4,
+            from_x_offset_px: 0,
+            from_y_offset_px: 10,
+            to_row: 3,
+            to_anchor_col: 4,
+            to_x_offset_px: 40,
+            to_y_offset_px: 10,
+            stroke_rgb: "CCCCCC".into(),
+        };
+        let leader_xml =
+            build_speech_bubble_leader_anchor(&leader, 2, DATE_COL_W, row_layout);
+        assert!(leader_xml.contains(r#"w="14288""#));
+    }
+
+    #[test]
+    fn speech_bubble_positive_y_overflow_advances_body_rows() {
+        const DATE_COL_W: u32 = 48;
+        const EMU: u64 = 9525;
+        let row_layout = SpeechBubbleRowLayout {
+            milestone_row_count: 0,
+            body_row_height_px: 22,
+            header_row_height_px: 22,
+        };
+
+        let shape = ExcelExportSpeechBubbleShape {
+            row: 6,
+            anchor_col: 4,
+            x_offset_px: 0,
+            y_offset_px: 28,
+            width_px: 80,
+            height_px: 24,
+            fill_rgb: "FFFFFF".into(),
+            text_rgb: "000000".into(),
+            border_rgb: "CCCCCC".into(),
+            text: "y".into(),
+            font_size_pt: 11,
+            bold: false,
+            collapsed_marker: false,
+        };
+        let shape_xml = build_speech_bubble_shape_anchor(&shape, 1, DATE_COL_W, row_layout);
+        let from = anchor_from_block(&shape_xml);
+        let to = anchor_to_block(&shape_xml);
+        assert_eq!(parse_u32_tag(from, "xdr:row").unwrap(), 7);
+        assert_eq!(parse_u64_tag(from, "xdr:rowOff").unwrap(), 6 * EMU);
+        assert_eq!(parse_u32_tag(to, "xdr:row").unwrap(), 8);
+        assert_eq!(parse_u64_tag(to, "xdr:rowOff").unwrap(), 8 * EMU);
+
+        let leader = ExcelExportSpeechBubbleLeader {
+            from_row: 6,
+            from_anchor_col: 4,
+            from_x_offset_px: 0,
+            from_y_offset_px: 38,
+            to_row: 6,
+            to_anchor_col: 4,
+            to_x_offset_px: 40,
+            to_y_offset_px: 38,
+            stroke_rgb: "CCCCCC".into(),
+        };
+        let leader_xml =
+            build_speech_bubble_leader_anchor(&leader, 2, DATE_COL_W, row_layout);
+        let lf = anchor_from_block(&leader_xml);
+        let lt = anchor_to_block(&leader_xml);
+        assert_eq!(parse_u32_tag(lf, "xdr:row").unwrap(), 7);
+        assert_eq!(parse_u64_tag(lf, "xdr:rowOff").unwrap(), 16 * EMU);
+        assert_eq!(parse_u32_tag(lt, "xdr:row").unwrap(), 7);
+        assert_eq!(parse_u64_tag(lt, "xdr:rowOff").unwrap(), 16 * EMU);
+    }
+
+    #[test]
+    fn speech_bubble_predecessor_connection_and_second_milestone_y_span_rows() {
+        const DATE_COL_W: u32 = 48;
+        const EMU: u64 = 9525;
+        const BODY_ROW_H: u32 = 22;
+        let single_band_layout = test_row_layout(BODY_ROW_H);
+
+        let pred_shape = ExcelExportSpeechBubbleShape {
+            row: 6,
+            anchor_col: 4,
+            x_offset_px: 0,
+            y_offset_px: 28,
+            width_px: 80,
+            height_px: 24,
+            fill_rgb: "FFFFFF".into(),
+            text_rgb: "000000".into(),
+            border_rgb: "CCCCCC".into(),
+            text: "pred".into(),
+            font_size_pt: 11,
+            bold: false,
+            collapsed_marker: false,
+        };
+        let pred_xml =
+            build_speech_bubble_shape_anchor(&pred_shape, 1, DATE_COL_W, single_band_layout);
+        let pred_from = anchor_from_block(&pred_xml);
+        let pred_from_row = parse_u32_tag(pred_from, "xdr:row").unwrap();
+        let pred_from_off = parse_u64_tag(pred_from, "xdr:rowOff").unwrap();
+        assert!(pred_from_row > pred_shape.row);
+        assert!(pred_from_off < u64::from(BODY_ROW_H) * EMU);
+
+        let conn_shape = ExcelExportSpeechBubbleShape {
+            row: 7,
+            anchor_col: 4,
+            x_offset_px: 0,
+            y_offset_px: 37,
+            width_px: 80,
+            height_px: 24,
+            fill_rgb: "FFFFFF".into(),
+            text_rgb: "000000".into(),
+            border_rgb: "CCCCCC".into(),
+            text: "conn".into(),
+            font_size_pt: 11,
+            bold: false,
+            collapsed_marker: false,
+        };
+        let conn_xml =
+            build_speech_bubble_shape_anchor(&conn_shape, 2, DATE_COL_W, single_band_layout);
+        let conn_from = anchor_from_block(&conn_xml);
+        let conn_from_row = parse_u32_tag(conn_from, "xdr:row").unwrap();
+        let conn_from_off = parse_u64_tag(conn_from, "xdr:rowOff").unwrap();
+        assert!(conn_from_row > conn_shape.row);
+        assert!(conn_from_off < u64::from(BODY_ROW_H) * EMU);
+
+        let milestone_row_layout = SpeechBubbleRowLayout {
+            milestone_row_count: 2,
+            body_row_height_px: BODY_ROW_H,
+            header_row_height_px: BODY_ROW_H,
+        };
+        let ms_shape = ExcelExportSpeechBubbleShape {
+            row: 2,
+            anchor_col: 4,
+            x_offset_px: 0,
+            y_offset_px: 31,
+            width_px: 80,
+            height_px: 24,
+            fill_rgb: "FFFFFF".into(),
+            text_rgb: "000000".into(),
+            border_rgb: "CCCCCC".into(),
+            text: "ms".into(),
+            font_size_pt: 11,
+            bold: false,
+            collapsed_marker: false,
+        };
+        let ms_xml =
+            build_speech_bubble_shape_anchor(&ms_shape, 3, DATE_COL_W, milestone_row_layout);
+        let ms_from = anchor_from_block(&ms_xml);
+        let ms_to = anchor_to_block(&ms_xml);
+        assert_eq!(parse_u32_tag(ms_from, "xdr:row").unwrap(), 3);
+        assert_eq!(parse_u64_tag(ms_from, "xdr:rowOff").unwrap(), 9 * EMU);
+        assert_eq!(parse_u32_tag(ms_to, "xdr:row").unwrap(), 4);
+        assert_eq!(parse_u64_tag(ms_to, "xdr:rowOff").unwrap(), 11 * EMU);
+        assert!(parse_u64_tag(ms_from, "xdr:rowOff").unwrap() < u64::from(BODY_ROW_H) * EMU);
+        assert!(parse_u64_tag(ms_to, "xdr:rowOff").unwrap() < u64::from(BODY_ROW_H) * EMU);
+    }
+
+    #[test]
+    fn speech_bubble_month_header_height_used_when_crossing_header() {
+        const DATE_COL_W: u32 = 48;
+        const EMU: u64 = 9525;
+        let row_layout = SpeechBubbleRowLayout {
+            milestone_row_count: 2,
+            body_row_height_px: 22,
+            header_row_height_px: 28,
+        };
+        let shape = ExcelExportSpeechBubbleShape {
+            row: 2,
+            anchor_col: 4,
+            x_offset_px: 0,
+            y_offset_px: 31,
+            width_px: 80,
+            height_px: 24,
+            fill_rgb: "FFFFFF".into(),
+            text_rgb: "000000".into(),
+            border_rgb: "CCCCCC".into(),
+            text: "hdr".into(),
+            font_size_pt: 11,
+            bold: false,
+            collapsed_marker: false,
+        };
+        let xml = build_speech_bubble_shape_anchor(&shape, 1, DATE_COL_W, row_layout);
+        let from = anchor_from_block(&xml);
+        let to = anchor_to_block(&xml);
+        assert_eq!(parse_u32_tag(from, "xdr:row").unwrap(), 3);
+        assert_eq!(parse_u64_tag(from, "xdr:rowOff").unwrap(), 9 * EMU);
+        assert_eq!(parse_u32_tag(to, "xdr:row").unwrap(), 4);
+        assert_eq!(parse_u64_tag(to, "xdr:rowOff").unwrap(), 5 * EMU);
+        assert_ne!(parse_u64_tag(to, "xdr:rowOff").unwrap(), 11 * EMU);
+    }
 }

@@ -163,7 +163,7 @@ export function mapChartDateXToExcelDateAreaX(
     return totalMs;
   };
   const chartWidth = columns.length * dateColumnWidthPx;
-  return (posMs(instant) / (totalMs || 1)) * chartWidth;
+  return Math.round((posMs(instant) / (totalMs || 1)) * chartWidth);
 }
 
 export function excelBarYOffsetPx(bodyRowHeightPx: number): number {

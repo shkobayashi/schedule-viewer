@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
   barPixelsInDateColumns,
+  dateAreaLeftPx,
   excelBarShapePlacement,
   excelBarYOffsetPx,
   excelTaskBarFillStyle,
   mapChartDateXToExcelDateAreaX,
 } from "./excelBar";
+import {
+  EXCEL_DATE_COLUMN_WIDTH_MONTH_PX,
+  EXCEL_DATE_COLUMN_WIDTH_PX,
+} from "./exportExcel";
 import { buildExcelTimeColumns } from "./excelTimeColumns";
 import { parseDate } from "./dates";
 
@@ -138,6 +143,54 @@ describe("excelBar", () => {
       "2026-01-07",
     );
     expect(a).toEqual(b);
+  });
+
+  it("mapChartDateXToExcelDateAreaX_weekViewMatchesDateAreaLeftPx", () => {
+    const timelineStart = parseDate("2026-01-06");
+    const columns = buildExcelTimeColumns(
+      timelineStart,
+      parseDate("2026-02-10"),
+      "week",
+      null,
+    );
+    const iso = "2026-01-20";
+    const days = (parseDate(iso).getTime() - timelineStart.getTime()) / 86_400_000;
+    const chartX = days * 40;
+    const width = EXCEL_DATE_COLUMN_WIDTH_PX;
+    expect(
+      mapChartDateXToExcelDateAreaX(
+        chartX,
+        timelineStart,
+        40,
+        columns,
+        "week",
+        width,
+      ),
+    ).toBe(Math.round(dateAreaLeftPx(iso, columns, "week", width)));
+  });
+
+  it("mapChartDateXToExcelDateAreaX_monthViewMatchesDateAreaLeftPx", () => {
+    const timelineStart = parseDate("2026-01-06");
+    const columns = buildExcelTimeColumns(
+      timelineStart,
+      parseDate("2026-03-01"),
+      "month",
+      null,
+    );
+    const iso = "2026-01-20";
+    const days = (parseDate(iso).getTime() - timelineStart.getTime()) / 86_400_000;
+    const chartX = days * 40;
+    const width = EXCEL_DATE_COLUMN_WIDTH_MONTH_PX;
+    expect(
+      mapChartDateXToExcelDateAreaX(
+        chartX,
+        timelineStart,
+        40,
+        columns,
+        "month",
+        width,
+      ),
+    ).toBe(Math.round(dateAreaLeftPx(iso, columns, "month", width)));
   });
 
   it("mapChartDateXToExcelDateAreaX_dayViewScalesByDateColumnWidth", () => {
