@@ -33,7 +33,7 @@ alwaysApply: false
 8. 入力欄以外で文字を反転できない処理は、モデルの `isTextEntryElement` と、App が一度だけ呼ぶフックに置く。棒、菱形、繋がり線、左一覧のホストには書かない。
 9. 編集中に縁、棒、別の吹き出し、外を押した確定は、モデルの `speechBubbleEditPointerAction` と、既存の `useSpeechBubbleTextEdit` の一つに置く。左一覧とチャートの層は、今どおりこのフックを使う。棒、菱形、前後、繋がりのホストと `SpeechBubbleBox` には書かない。
 
-10. 地の色は `SpeechBubbleBox` だけが塗る。展開中は外枠 `.sidebar-bubble` の背景に塗り、枠の内側の角丸まで覆う。本文 `.sidebar-bubble-body` と編集欄 `.sidebar-bubble-textarea` には塗らない。畳んだ印は、その印自身の背景に塗る。本文の幅は外枠の内容幅と同じ（`width: 100%`）にし、右だけ `8px * var(--s)` 縮めない。− のボタンは絶対配置のまま、空きを箱の幅で作らない。左右の内側の空きは、本文の左右の padding を同じ値にして揃える。
+10. 地の色は `SpeechBubbleBox` だけが塗る。展開中は外枠 `.sidebar-bubble` の背景に塗り、枠の内側の角丸まで覆う。本文 `.sidebar-bubble-body` と編集欄 `.sidebar-bubble-textarea` には塗らない。畳んだ印は、その印自身の背景に塗る。本文の幅は外枠の内容幅と同じ（`width: 100%`）にし、幅を `8px` だけ縮めない。− のボタンは絶対配置のまま、本文の右 padding で空きを作る。左の内側の空きは `6px * var(--s)`、右は `24px * var(--s)` とし、本文が − ボタンと重ならないようにする。編集中で − ボタンを出さないときも、textarea は同じ padding のままにし、折り返しが変わらないようにする。
 
 吹き出しの pointerdown で、移動、幅の変更、箱自身の選択の記録を決めるのは `src/model/speechBubblePointerDown.ts` だけである。左一覧、`SpeechBubbleLayer`、`SpeechBubbleBox`、棒、菱形、前後、繋がりのホストには、この分類を書かない。
 
