@@ -1,6 +1,10 @@
 use crate::export_xlsx::{ExcelExportSpeechBubbleLeader, ExcelExportSpeechBubbleShape};
 
 const EMU_PER_PX: u64 = 9525;
+/// Excel 吹き出し箱の枠線幅（origin/develop と同じ 12700 EMU）。
+const BOX_LINE_WIDTH_EMU: u64 = 12700;
+/// Excel 吹き出しリーダー線幅（origin/develop と同じ 14288 EMU）。
+const LEADER_LINE_WIDTH_EMU: u64 = 14288;
 
 /// 吹き出し・リーダー線の幾何と既定の線幅（色・フォントはペイロード側）。
 #[derive(Clone, Copy, Debug)]
@@ -14,8 +18,8 @@ impl Default for SpeechBubbleDrawConfig {
     fn default() -> Self {
         Self {
             box_geom: "roundRect",
-            box_line_width_emu: EMU_PER_PX,
-            leader_line_width_emu: (1.5 * EMU_PER_PX as f64).round() as u64,
+            box_line_width_emu: BOX_LINE_WIDTH_EMU,
+            leader_line_width_emu: LEADER_LINE_WIDTH_EMU,
         }
     }
 }
