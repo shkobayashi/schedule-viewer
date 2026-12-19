@@ -11,6 +11,18 @@ const manualScreenshotDir = fileURLToPath(
 const tauriApiCore = fileURLToPath(
   new URL("./node_modules/@tauri-apps/api/core.js", import.meta.url),
 );
+const pointerTraceExportStub = fileURLToPath(
+  new URL("./src/prod-stubs/pointer-trace-export.ts", import.meta.url),
+);
+const pointerTraceModelStub = fileURLToPath(
+  new URL("./src/prod-stubs/pointer-trace-model.ts", import.meta.url),
+);
+const pointerTraceHookStub = fileURLToPath(
+  new URL("./src/prod-stubs/pointer-trace-hook.ts", import.meta.url),
+);
+const pointerTraceSettingsStub = fileURLToPath(
+  new URL("./src/prod-stubs/pointer-trace-settings.ts", import.meta.url),
+);
 
 const host = process.env.TAURI_DEV_HOST;
 // `tauri dev` は beforeDevCommand の `npm run dev` に TAURI_ENV_PLATFORM を渡す。
@@ -39,7 +51,28 @@ export default defineConfig(({ mode }) => ({
             "@tauri-apps/api/menu": `${manualScreenshotDir}/tauri-menu-shim.ts`,
           },
         }
-      : undefined,
+      : mode === "production"
+        ? {
+            alias: [
+              {
+                find: /^(?:.*\/)?speechBubblePointerTraceExport(?:\.tsx?)?(?:\?.*)?$/,
+                replacement: pointerTraceExportStub,
+              },
+              {
+                find: /^(?:.*\/)?speechBubblePointerTrace(?:\.tsx?)?(?:\?.*)?$/,
+                replacement: pointerTraceModelStub,
+              },
+              {
+                find: /^(?:.*\/)?useSpeechBubblePointerTrace(?:\.tsx?)?(?:\?.*)?$/,
+                replacement: pointerTraceHookStub,
+              },
+              {
+                find: /^(?:.*\/)?SpeechBubblePointerTraceSettings(?:\.tsx?)?(?:\?.*)?$/,
+                replacement: pointerTraceSettingsStub,
+              },
+            ],
+          }
+        : undefined,
   // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
   //
   // 1. prevent Vite from obscuring rust errors
