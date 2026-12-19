@@ -76,7 +76,7 @@ pub struct ExcelExportTodayLine {
 pub struct ExcelExportSpeechBubbleShape {
     pub row: u32,
     pub anchor_col: u32,
-    pub x_offset_px: u32,
+    pub x_offset_px: i32,
     pub y_offset_px: i32,
     pub width_px: u32,
     pub height_px: u32,
@@ -94,11 +94,11 @@ pub struct ExcelExportSpeechBubbleShape {
 pub struct ExcelExportSpeechBubbleLeader {
     pub from_row: u32,
     pub from_anchor_col: u32,
-    pub from_x_offset_px: u32,
+    pub from_x_offset_px: i32,
     pub from_y_offset_px: i32,
     pub to_row: u32,
     pub to_anchor_col: u32,
-    pub to_x_offset_px: u32,
+    pub to_x_offset_px: i32,
     pub to_y_offset_px: i32,
     pub stroke_rgb: String,
 }
@@ -1277,6 +1277,134 @@ mod tests {
         assert!(xml.contains("id=\"3\""));
         assert!(xml.contains("id=\"4\""));
         assert!(!xml.contains("id=\"2\" name=\"Summary"));
+    }
+
+    #[test]
+    fn excel_speech_bubble_payload_deserializes_negative_x_offsets() {
+        let json = r#"{
+            "sheetTitle": "t",
+            "preamble": "p",
+            "freezeRow": 2,
+            "freezeCol": 4,
+            "leftHeaders": ["名前","開始","終了","ノート"],
+            "dateColumns": [{
+                "startIso": "2026-01-01",
+                "endExclusiveIso": "2026-01-02",
+                "headerLabel": "1/1",
+                "nonWorking": false,
+                "leftBorderRgb": "D8DCE3"
+            }],
+            "milestoneRows": [],
+            "rows": [{
+                "kind": "task",
+                "cells": ["Task","2026-01-01","2026-01-02",""],
+                "nameOverdue": false,
+                "nameIndent": 0,
+                "nameBold": false,
+                "nameTextRgb": "1F2937"
+            }],
+            "shapes": [],
+            "connectors": [],
+            "milestoneMarks": [],
+            "headerGrayRgb": "F4F5F8",
+            "nonWorkingFillRgb": "F4F5F8",
+            "categoryHeadingFillRgb": "F8F9FB",
+            "tableBorderRgb": "E3E6EB",
+            "summaryGapLines": [],
+            "summaryCaps": [],
+            "overdueNameRgb": "C4351A",
+            "grayHeaderOnly": true,
+            "dateColumnWidthPx": 48,
+            "bodyRowHeightPx": 22,
+            "headerRowHeightPx": 22,
+            "speechBubbleShapes": [{
+                "row": 3,
+                "anchorCol": 4,
+                "xOffsetPx": -132,
+                "yOffsetPx": 2,
+                "widthPx": 80,
+                "heightPx": 36,
+                "fillRgb": "F8F9FB",
+                "textRgb": "1F2937",
+                "borderRgb": "E3E6EB",
+                "text": "x",
+                "fontSizePt": 11,
+                "bold": false,
+                "collapsedMarker": false
+            }],
+            "speechBubbleLeaders": [{
+                "fromRow": 3,
+                "fromAnchorCol": 4,
+                "fromXOffsetPx": -146,
+                "fromYOffsetPx": 11,
+                "toRow": 3,
+                "toAnchorCol": 4,
+                "toXOffsetPx": -20,
+                "toYOffsetPx": 4,
+                "strokeRgb": "E3E6EB"
+            }]
+        }"#;
+        let payload: ExcelExportPayload =
+            serde_json::from_str(json).expect("negative X speech bubble JSON must deserialize");
+        assert_eq!(payload.speech_bubble_shapes[0].x_offset_px, -132);
+        assert_eq!(payload.speech_bubble_leaders[0].from_x_offset_px, -146);
+        assert_eq!(payload.speech_bubble_leaders[0].to_x_offset_px, -20);
+
+        let neg_y_json = r#"{
+            "sheetTitle": "t",
+            "preamble": "p",
+            "freezeRow": 2,
+            "freezeCol": 4,
+            "leftHeaders": ["名前"],
+            "dateColumns": [{
+                "startIso": "2026-01-01",
+                "endExclusiveIso": "2026-01-02",
+                "headerLabel": "1/1",
+                "nonWorking": false,
+                "leftBorderRgb": "D8DCE3"
+            }],
+            "milestoneRows": [],
+            "rows": [{
+                "kind": "task",
+                "cells": ["Task"],
+                "nameOverdue": false,
+                "nameIndent": 0,
+                "nameBold": false,
+                "nameTextRgb": "1F2937"
+            }],
+            "shapes": [],
+            "connectors": [],
+            "milestoneMarks": [],
+            "headerGrayRgb": "F4F5F8",
+            "nonWorkingFillRgb": "F4F5F8",
+            "categoryHeadingFillRgb": "F8F9FB",
+            "tableBorderRgb": "E3E6EB",
+            "summaryGapLines": [],
+            "summaryCaps": [],
+            "overdueNameRgb": "C4351A",
+            "grayHeaderOnly": true,
+            "dateColumnWidthPx": 48,
+            "bodyRowHeightPx": 22,
+            "headerRowHeightPx": 22,
+            "speechBubbleShapes": [{
+                "row": 3,
+                "anchorCol": 4,
+                "xOffsetPx": 0,
+                "yOffsetPx": -10,
+                "widthPx": 80,
+                "heightPx": 24,
+                "fillRgb": "FFFFFF",
+                "textRgb": "000000",
+                "borderRgb": "CCCCCC",
+                "text": "y",
+                "fontSizePt": 11,
+                "bold": false,
+                "collapsedMarker": false
+            }]
+        }"#;
+        let neg_y: ExcelExportPayload =
+            serde_json::from_str(neg_y_json).expect("negative Y speech bubble JSON");
+        assert_eq!(neg_y.speech_bubble_shapes[0].y_offset_px, -10);
     }
 
     #[test]
