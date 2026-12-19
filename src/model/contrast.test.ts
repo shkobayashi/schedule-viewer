@@ -76,7 +76,7 @@ describe("palette contrast", () => {
     expect(contrastRatio(dark.speechBubbleBorder, dark.bg)).toBeGreaterThanOrEqual(3);
     expect(contrastRatio(dark.speechBubbleBorder, dark.panel)).toBeGreaterThanOrEqual(3);
     expect(contrastRatio(dark.speechBubbleBorder, darkChart.exportBg)).toBeGreaterThanOrEqual(3);
-    expect(contrastRatio(dark.speechBubbleBorder, darkChart.milestoneBand)).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(dark.speechBubbleBorder, dark.milestoneBand)).toBeGreaterThanOrEqual(3);
     expect(contrastRatio(dark.speechBubbleBorder, darkChart.groupRow)).toBeGreaterThanOrEqual(3);
     expect(contrastRatio(light.speechBubbleBorder, light.surface)).toBeGreaterThanOrEqual(3);
     expect(contrastRatio(light.speechBubbleBorder, light.bg)).toBeGreaterThanOrEqual(3);

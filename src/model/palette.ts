@@ -38,7 +38,6 @@ export type ChartPalette = {
   milestoneDiamond: string;
   milestoneDiamondStroke: string;
   milestoneGuideLine: string;
-  milestoneBand: string;
   milestoneBandBorder: string;
   unassignedStroke: string;
   unknownStroke: string;
@@ -179,7 +178,6 @@ const LIGHT: AppPalette = {
     milestoneDiamond: "#111827",
     milestoneDiamondStroke: "#FFFFFF",
     milestoneGuideLine: "#697586",
-    milestoneBand: "#fbf9f4",
     milestoneBandBorder: "#E3E6EB",
     unassignedStroke: "#C48A1A",
     unknownStroke: "#7B5EA7",
@@ -272,7 +270,6 @@ const DARK: AppPalette = {
     milestoneDiamond: "#e6e8ee",
     milestoneDiamondStroke: "#1c1f26",
     milestoneGuideLine: "#a8b0bf",
-    milestoneBand: "#252830",
     milestoneBandBorder: "#3a4050",
     unassignedStroke: "#e8c060",
     unknownStroke: "#a888d8",
