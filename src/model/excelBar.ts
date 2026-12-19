@@ -6,6 +6,8 @@ import type { GridTier } from "./timeline";
 import type { ExcelTimeColumn } from "./excelTimeColumns";
 import { columnIndexForDate } from "./excelTimeColumns";
 
+const DAY_MS = 86400000;
+
 export const EXCEL_BAR_HEIGHT_PX = 14;
 
 export type BarPixelsInColumns = {
@@ -117,6 +119,51 @@ export function dateAreaRightPx(
   return (
     bar.anchorColIndex * dateColumnWidthPx + bar.xOffsetPx + bar.widthPx
   );
+}
+
+/** チャート日付エリアの横座標（export の pxPerDay 空間）を Excel 日付列内ピクセルへ変換する。 */
+export function mapChartDateXToExcelDateAreaX(
+  chartX: number,
+  timelineStart: Date,
+  pxPerDay: number,
+  columns: readonly ExcelTimeColumn[],
+  tier: GridTier,
+  dateColumnWidthPx: number,
+): number {
+  if (columns.length === 0 || pxPerDay <= 0) return chartX;
+  const instantMs =
+    timelineStart.getTime() + (chartX / pxPerDay) * DAY_MS;
+  const instant = new Date(instantMs);
+
+  if (tier === "day") {
+    const colStartMs = parseDate(columns[0]!.startIso).getTime();
+    const daysFromColStart = (instantMs - colStartMs) / DAY_MS;
+    return daysFromColStart * dateColumnWidthPx;
+  }
+
+  const totalMs = columns.reduce(
+    (sum, col) =>
+      sum +
+      parseDate(col.endExclusiveIso).getTime() -
+      parseDate(col.startIso).getTime(),
+    0,
+  );
+  const posMs = (date: Date) => {
+    let offset = 0;
+    for (const col of columns) {
+      const colStart = parseDate(col.startIso);
+      const colEnd = parseDate(col.endExclusiveIso);
+      if (date <= colStart) return offset;
+      if (date >= colEnd) {
+        offset += colEnd.getTime() - colStart.getTime();
+        continue;
+      }
+      return offset + (date.getTime() - colStart.getTime());
+    }
+    return totalMs;
+  };
+  const chartWidth = columns.length * dateColumnWidthPx;
+  return Math.round((posMs(instant) / (totalMs || 1)) * chartWidth);
 }
 
 export function excelBarYOffsetPx(bodyRowHeightPx: number): number {

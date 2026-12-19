@@ -1,5 +1,6 @@
 mod beta_installer;
 mod excel_drawing_patch;
+mod excel_speech_bubble;
 mod export_xlsx;
 #[cfg(test)]
 mod excel_book;

@@ -592,6 +592,13 @@ export function buildExcelExportPayload(
       leftColCount,
       rowToBodyRow,
       milestoneExcelRowByMilestoneId,
+      {
+        timelineStart: input.timelineStart,
+        pxPerDay: input.pxPerDay,
+        columns,
+        tier: input.tier,
+        dateColumnWidthPx,
+      },
     );
 
   const todayLine = excelTodayLineDescriptor(
