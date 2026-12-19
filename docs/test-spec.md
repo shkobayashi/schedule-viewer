@@ -1250,7 +1250,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `speechBubblesForExport_omitsChildHiddenWithParent` | EXPORT-01, EDIT-24 |
 | `explainOverlayLayout.test.ts` | `buildExplanationOverlayGeometry_omitsChildMarkWhenParentCollapsed` | VIEW-16, EDIT-24 |
 | `commandPalette.test.ts` | `toggleBubblesHidden_labelShowsCurrentState` | EDIT-24 |
-| `Sidebar.bubbles.dom.test.tsx` | `hamburgerMenu_hidesSpeechBubblesAndClearsExplanation` | EDIT-24 |
+| `Sidebar.bubbles.dom.test.tsx` | `toolbarToggle_hidesSpeechBubblesAndClearsExplanation` | EDIT-24 |
 | 同上 | `sidebarBubbleTextAlign_menuSetsCenterAndRightOnBodyAndInput` | EDIT-24 |
 | 同上 | `sidebarBubbleTextAlign_defaultOmitsFileKeyAndKeepsStart` | EDIT-24 |
 | 同上 | `sidebarBubbleTextAlign_undoRedoAndUnsavedMark` | EDIT-24 |

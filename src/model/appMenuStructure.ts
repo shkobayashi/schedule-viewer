@@ -152,22 +152,12 @@ export const SHARED_FILE_MENU_ROWS: readonly SharedFileMenuRow[] = [
   },
 ];
 
-/** ☰ のファイル操作と案内のあいだ（macOS では表示メニューと同じ項目）。 */
-export type HamburgerMidActionId = "toggleSpeechBubbles";
-
-export type HamburgerMidRow = {
+/** ☰ のファイル操作と案内のあいだ（macOS では表示メニューに載せる項目のうち、☰ にだけ出すもの）。 */
+export const HAMBURGER_MENU_MID_ROWS: readonly {
   kind: "action";
-  id: HamburgerMidActionId;
+  id: string;
   label: string;
-};
-
-export const HAMBURGER_MENU_MID_ROWS: readonly HamburgerMidRow[] = [
-  {
-    kind: "action",
-    id: "toggleSpeechBubbles",
-    label: OPERATION_FORMAL.showSpeechBubbles,
-  },
-];
+}[] = [];
 
 /** ☰ メニュー末尾（macOS では表示メニューとアプリメニューに分ける）。 */
 export type HamburgerTailActionId =

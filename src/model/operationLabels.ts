@@ -66,6 +66,7 @@ export const TOOLBAR_SHORT = {
   tierWeek: "週",
   tierMonth: "月",
   addTask: "追加",
+  speechBubbles: "吹き出し",
 } as const;
 
 export function lineagePaletteLabel(active: boolean): string {
