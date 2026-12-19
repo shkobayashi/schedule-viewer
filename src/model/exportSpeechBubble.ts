@@ -30,6 +30,9 @@ import type {
   ExcelExportSpeechBubbleLeader,
   ExcelExportSpeechBubbleShape,
 } from "./excelExportTypes";
+import type { ExcelTimeColumn } from "./excelTimeColumns";
+import { mapChartDateXToExcelDateAreaX } from "./excelBar";
+import type { GridTier } from "./timeline";
 import { paletteFor, type ResolvedColorScheme } from "./palette";
 import type { DependencyLink } from "./dependencies";
 import type {
@@ -394,12 +397,64 @@ export function exportSpeechBubbleFontSizePt(
 
 export { SIDEBAR_BUBBLE_COLLAPSED_MARKER_SIZE };
 
+function speechBubbleRootTarget(
+  bubble: SpeechBubble,
+  byId: ReadonlyMap<ScheduleId, SpeechBubble>,
+): SpeechBubble["target"] | null {
+  let current: SpeechBubble = bubble;
+  const visited = new Set<ScheduleId>();
+  while (current.target.kind === "bubble") {
+    if (visited.has(current.id)) return null;
+    visited.add(current.id);
+    const parent = byId.get(current.target.id);
+    if (parent == null) return null;
+    current = parent;
+  }
+  return current.target;
+}
+
+function isChartDateBubbleRoot(target: SpeechBubble["target"]): boolean {
+  return (
+    target.kind === "bar" ||
+    target.kind === "milestone" ||
+    target.kind === "predecessor" ||
+    target.kind === "connection"
+  );
+}
+
+type ExcelBubbleChartXRemap = {
+  timelineStart: Date;
+  pxPerDay: number;
+  columns: readonly ExcelTimeColumn[];
+  tier: GridTier;
+  dateColumnWidthPx: number;
+};
+
+function excelDateAreaXFromChartX(
+  chartX: number,
+  anchorChartX: number,
+  root: SpeechBubble["target"],
+  remap: ExcelBubbleChartXRemap,
+): number {
+  if (!isChartDateBubbleRoot(root)) return chartX;
+  const excelAnchorX = mapChartDateXToExcelDateAreaX(
+    anchorChartX,
+    remap.timelineStart,
+    remap.pxPerDay,
+    remap.columns,
+    remap.tier,
+    remap.dateColumnWidthPx,
+  );
+  return excelAnchorX + (chartX - anchorChartX);
+}
+
 export function buildExcelSpeechBubbleExportParts(
   input: SpeechBubbleExportInput,
   labelWidth: number,
   leftColCount: number,
   rowToBodyRow: ReadonlyMap<ScheduleId, number>,
-  milestoneExcelRowByMilestoneId?: ReadonlyMap<ScheduleId, number>,
+  milestoneExcelRowByMilestoneId: ReadonlyMap<ScheduleId, number> | undefined,
+  excelBubbleChartXRemap: ExcelBubbleChartXRemap | undefined,
 ): {
   speechBubbleShapes: ExcelExportSpeechBubbleShape[];
   speechBubbleLeaders: ExcelExportSpeechBubbleLeader[];
@@ -435,10 +490,35 @@ export function buildExcelSpeechBubbleExportParts(
     }
     const colors = bubbleColors(paint.bubble, input.colorScheme);
     const displayBox = paint.displayBox;
+    const root = speechBubbleRootTarget(paint.bubble, byId);
+    const remap =
+      root != null &&
+      excelBubbleChartXRemap != null &&
+      input.timelineStart != null &&
+      input.pxPerDay != null
+        ? {
+            ...excelBubbleChartXRemap,
+            remapChart: (chartX: number) =>
+              excelDateAreaXFromChartX(
+                chartX,
+                paint.anchorPoint.x,
+                root,
+                excelBubbleChartXRemap,
+              ),
+          }
+        : null;
+
+    const chartLeftX = (chartX: number) =>
+      remap != null ? remap.remapChart(chartX) : chartX;
+
+    const xOffsetPx = Math.round(chartLeftX(displayBox.left));
+    if (xOffsetPx < 0) {
+      // #848: negative Mac export clipping is handled separately.
+    }
     speechBubbleShapes.push({
       row: bodyRow,
       anchorCol: leftColCount,
-      xOffsetPx: Math.round(displayBox.left),
+      xOffsetPx,
       yOffsetPx: Math.round(displayBox.top - rowTop),
       widthPx: Math.max(5, Math.round(displayBox.width)),
       heightPx: Math.max(5, Math.round(displayBox.height)),
@@ -455,11 +535,11 @@ export function buildExcelSpeechBubbleExportParts(
     speechBubbleLeaders.push({
       fromRow: bodyRow,
       fromAnchorCol: leftColCount,
-      fromXOffsetPx: Math.round(paint.anchorPoint.x),
+      fromXOffsetPx: Math.round(chartLeftX(paint.anchorPoint.x)),
       fromYOffsetPx: yOffset(paint.anchorPoint.y),
       toRow: bodyRow,
       toAnchorCol: leftColCount,
-      toXOffsetPx: Math.round(paint.tailEnd.x),
+      toXOffsetPx: Math.round(chartLeftX(paint.tailEnd.x)),
       toYOffsetPx: yOffset(paint.tailEnd.y),
       strokeRgb: colors.border.replace("#", ""),
     });

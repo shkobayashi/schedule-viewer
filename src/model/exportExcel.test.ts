@@ -12,6 +12,7 @@ import {
   excelDateColumnWidthPx,
   type ScheduleExcelInput,
 } from "./exportExcel";
+import { dateAreaRightPx } from "./excelBar";
 import { DEFAULT_EXCEL_EXPORT_COLUMNS } from "./excelExportColumns";
 import {
   EXCEL_SHEET_BORDER_RGB,
@@ -1097,6 +1098,93 @@ describe("exportExcel", () => {
     });
     expect(payload.speechBubbleShapes).toEqual([]);
     expect(payload.speechBubbleLeaders).toEqual([]);
+  });
+
+  it("buildExcelExportPayload_chartBarBubbleUsesExcelDateColumnPixels", () => {
+    const timelineStart = parseDate("2026-01-06");
+    const timelineEnd = parseDate("2026-01-10");
+    const taskId = "t-merge";
+    const taskRow: VisibleRow = {
+      type: "task",
+      y: 0,
+      task: {
+        id: taskId,
+        name: "結合テスト",
+        start: "2026-01-08",
+        end: "2026-01-09",
+        assigneeIds: [],
+        status: "in-progress",
+        progress: 30,
+        confidence: "committed",
+        predecessors: [],
+        milestoneId: null,
+      },
+    };
+    const columns = buildExcelTimeColumns(
+      timelineStart,
+      timelineEnd,
+      "day",
+      null,
+    );
+    const barRightExcelPx = dateAreaRightPx(
+      "2026-01-08",
+      "2026-01-10",
+      columns,
+      "day",
+      EXCEL_DATE_COLUMN_WIDTH_PX,
+    );
+    const barBubbleDx = 52;
+    const expectedBarBubbleX = barRightExcelPx + barBubbleDx;
+    const chartPxPerDay = 40;
+    const daysToTaskStart = 2;
+    const chartBarWidthPx = chartPxPerDay * 2;
+    const chartBarRightPx = daysToTaskStart * chartPxPerDay + chartBarWidthPx;
+    const chartBarBubbleX = chartBarRightPx + barBubbleDx;
+
+    const sidebarBubble: SpeechBubble = {
+      id: "bubble-sidebar-migrate",
+      target: { kind: "row", id: taskId },
+      attach: { side: "right", ratio: 0.5 },
+      dx: 12,
+      dy: 4,
+      width: 160,
+      text: "データ移行",
+    };
+    const barBubble: SpeechBubble = {
+      id: "bubble-bar-merge",
+      target: { kind: "bar", id: taskId },
+      attach: { side: "right", ratio: 0.5 },
+      dx: barBubbleDx,
+      dy: -8,
+      width: 160,
+      text: "結合テスト",
+    };
+
+    const payload = buildExcelExportPayload({
+      ...baseInput(),
+      timelineStart,
+      timelineEnd,
+      totalDays: 4,
+      pxPerDay: chartPxPerDay,
+      visibleRows: [taskRow],
+      taskNames: new Map([[taskId, "結合テスト"]]),
+      bubbles: [sidebarBubble, barBubble],
+    });
+
+    const texts = payload.speechBubbleShapes.map((shape) => shape.text);
+    expect(texts).toContain("データ移行");
+    expect(texts).toContain("結合テスト");
+
+    const sidebarShape = payload.speechBubbleShapes.find(
+      (shape) => shape.text === "データ移行",
+    );
+    const barShape = payload.speechBubbleShapes.find(
+      (shape) => shape.text === "結合テスト",
+    );
+    expect(sidebarShape?.xOffsetPx).toBe(12);
+    expect(barShape?.xOffsetPx).toBe(expectedBarBubbleX);
+    expect(barShape?.xOffsetPx).not.toBe(chartBarBubbleX);
+    expect(chartBarBubbleX).toBe(212);
   });
 
   it("buildExcelExportPayload_bubbleIsRoundedRectAtSavedOffset", () => {
