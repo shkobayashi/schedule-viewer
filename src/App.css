@@ -2761,7 +2761,7 @@ button:focus-visible,
 }
 
 .sidebar-bubble-tail {
-  stroke: var(--border);
+  stroke: var(--speech-bubble-border);
   stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
   pointer-events: none;
@@ -2793,7 +2793,7 @@ button:focus-visible,
 }
 
 .sidebar-bubble-tail-preview {
-  stroke: var(--border);
+  stroke: var(--speech-bubble-border);
   stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
   pointer-events: none;
@@ -2804,7 +2804,7 @@ button:focus-visible,
   z-index: 4;
   box-sizing: border-box;
   pointer-events: auto;
-  border: 1px solid var(--border);
+  border: 1px solid var(--speech-bubble-border);
   border-radius: calc(4px * var(--s, 1));
   background: var(--surface);
   color: var(--text);
@@ -2826,7 +2826,7 @@ button:focus-visible,
   box-sizing: border-box;
   pointer-events: auto;
   padding: 0;
-  border: 1px solid var(--border);
+  border: 1px solid var(--speech-bubble-border);
   border-radius: calc(4px * var(--s, 1));
   background: var(--surface);
   color: var(--text);
@@ -2850,7 +2850,7 @@ button:focus-visible,
   height: calc(18px * var(--s, 1));
   margin: 0;
   padding: 0;
-  border: 1px solid var(--border);
+  border: 1px solid var(--speech-bubble-border);
   border-radius: calc(4px * var(--s, 1));
   background: var(--surface);
   color: var(--text);

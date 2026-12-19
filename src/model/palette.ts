@@ -60,6 +60,7 @@ export type CssPalette = {
   bg: string;
   panel: string;
   border: string;
+  speechBubbleBorder: string;
   text: string;
   textSecondary: string;
   accent: string;
@@ -109,6 +110,7 @@ const LIGHT: AppPalette = {
     bg: "#e8e8ed",
     panel: "#ffffff",
     border: "#3f3f46",
+    speechBubbleBorder: "#3f3f46",
     text: "#111827",
     textSecondary: "#6b7280",
     accent: "#ff6363",
@@ -200,6 +202,7 @@ const DARK: AppPalette = {
     bg: "#0f1014",
     panel: "#1a1b22",
     border: "#3d4049",
+    speechBubbleBorder: "#8a94a6",
     text: "#ececf1",
     textSecondary: "#9ca0ab",
     accent: "#ff7b7b",
@@ -303,6 +306,7 @@ export function applyCssPalette(palette: AppPalette, scheme: ResolvedColorScheme
   root.style.setProperty("--bg", c.bg);
   root.style.setProperty("--panel", c.panel);
   root.style.setProperty("--border", c.border);
+  root.style.setProperty("--speech-bubble-border", c.speechBubbleBorder);
   root.style.setProperty("--text", c.text);
   root.style.setProperty("--text-secondary", c.textSecondary);
   root.style.setProperty("--accent", c.accent);
