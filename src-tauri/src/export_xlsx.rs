@@ -1349,6 +1349,21 @@ mod tests {
             .unwrap_or_else(|| panic!("drawing XML must contain {name}"))
     }
 
+    fn two_cell_anchor_with_cnv_name(xml: &str, name: &str) -> String {
+        let needle = format!("name=\"{name}\"");
+        let name_pos = xml
+            .find(&needle)
+            .unwrap_or_else(|| panic!("drawing XML must contain {needle}"));
+        let start = xml[..name_pos]
+            .rfind("<xdr:twoCellAnchor>")
+            .unwrap_or_else(|| panic!("missing twoCellAnchor before {needle}"));
+        let end_rel = xml[name_pos..]
+            .find("</xdr:twoCellAnchor>")
+            .unwrap_or_else(|| panic!("missing twoCellAnchor end after {needle}"));
+        let end = name_pos + end_rel + "</xdr:twoCellAnchor>".len();
+        xml[start..end].to_string()
+    }
+
     fn parse_tag_i64(inner: &str, tag: &str) -> i64 {
         let open = format!("<{tag}>");
         let close = format!("</{tag}>");
@@ -1402,8 +1417,14 @@ mod tests {
         let xml = drawing_xml(&bytes);
         assert!(xml.contains("Speech bubble"));
         let max_col_off = u64::from(payload.date_column_width_px) * emu(1);
-        for block_name in ["Speech bubble ", "Speech bubble leader "] {
-            let chunk = drawing_block_after_name(&xml, block_name);
+        let base_index = payload.shapes.len() as u32 + 1;
+        let leader_index = base_index;
+        let box_index = base_index + payload.speech_bubble_leaders.len() as u32;
+        let leader_chunk =
+            two_cell_anchor_with_cnv_name(&xml, &format!("Speech bubble leader {leader_index}"));
+        let box_chunk =
+            two_cell_anchor_with_cnv_name(&xml, &format!("Speech bubble {box_index}"));
+        for chunk in [&leader_chunk, &box_chunk] {
             let from = anchor_from_inner(chunk).expect("from anchor");
             let to = anchor_to_inner(chunk).expect("to anchor");
             assert_anchor_tags_non_negative(&from);
@@ -1418,6 +1439,12 @@ mod tests {
                 "to colOff must fit date column width"
             );
         }
+        let box_from = anchor_from_inner(&box_chunk).expect("box from anchor");
+        let box_to = anchor_to_inner(&box_chunk).expect("box to anchor");
+        assert_eq!(parse_tag_i64(&box_from, "xdr:col"), 4);
+        assert_eq!(parse_tag_i64(&box_from, "xdr:colOff"), 0);
+        assert_eq!(parse_tag_i64(&box_to, "xdr:col"), 7);
+        assert_eq!(parse_tag_i64(&box_to, "xdr:colOff"), 16 * 9525);
     }
 
     #[test]
