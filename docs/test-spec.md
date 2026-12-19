@@ -659,9 +659,11 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `baselineMergeReview.test.ts` | `orders extension fields by definition in change blocks`、`orders extension fields by definition under conflict headlines` | SYNC-01, FILE-07 |
 | `exportHtml.test.ts` | `puts the active filter into HTML and SVG`、`omits fieldValues from HTML and SVG export` | EXPORT-01, EXPORT-02 |
 | `exportHtml.test.ts` | `buildScheduleHtml_drawsBubbleTextFillAndLeader`、`buildScheduleSvg_drawsTheSameBubble`、`buildScheduleHtml_omitsBubbleWhenRowIsNotVisible`、`buildScheduleHtml_omitsSpeechBubblesWhenHidden`、`buildScheduleSvg_omitsSpeechBubblesWhenHidden`、`buildScheduleHtml_collapsedBubbleIsPlusWithoutLeader`、`buildScheduleHtml_bubbleFontIgnoresLabelScale`、`buildScheduleHtml_bubbleLeaderStartsAtAttachRatio` | EXPORT-01, EDIT-24 |
-| `exportExcel.test.ts` | `buildExcelExportPayload_omitsSpeechBubblesWhenHidden`、`buildExcelExportPayload_bubbleIsRoundedRectAtSavedOffset`、`buildExcelExportPayload_exportsBubbleWithNegativeDy`、`buildExcelExportPayload_chartBarBubbleUsesExcelDateColumnPixels`、`buildExcelExportPayload_chartBarBubbleChildKeepsDxAfterRemap`、`buildExcelExportPayload_exportsSpeechBubblesFromAllFivePlaces`、`buildExcelExportPayload_secondMilestoneBubbleYExceedsBodyRowAndKeepsLeaderX`、`buildExcelExportPayload_weekAndMonthChartBubblesUseExcelDateColumnPixels` | EXPORT-01, EDIT-24 |
+| `exportExcel.test.ts` | `buildExcelExportPayload_omitsSpeechBubblesWhenHidden`、`buildExcelExportPayload_bubbleIsRoundedRectAtSavedOffset`、`buildExcelExportPayload_exportsBubbleWithNegativeDy`、`buildExcelExportPayload_chartBarBubbleUsesExcelDateColumnPixels`、`buildExcelExportPayload_chartBarBubbleChildKeepsDxAfterRemap`、`buildExcelExportPayload_exportsSpeechBubblesFromAllFivePlaces`、`buildExcelExportPayload_secondMilestoneBubbleYExceedsBodyRowAndKeepsLeaderX`、`buildExcelExportPayload_weekAndMonthChartBubblesUseExcelDateColumnPixels`、`buildExcelExportPayload_leftClippedBubblesKeepNegativeXAtFivePlaces`、`buildExcelExportPayload_negativeYAndFarRightOffsetsStayFiniteAtFivePlaces`、`buildExcelExportPayload_collapsedLeftClippedBubbleKeepsNegativeXWithoutLeader`、`buildExcelExportPayload_nonFiniteBubbleOffsetsBecomeZero` | EXPORT-01, EDIT-24 |
+| `exportSpeechBubble.test.ts` | `finiteExcelPx_nonFiniteBecomesZero` | EXPORT-01, EDIT-24 |
+| `errors.test.ts` | `errorMessage_returnsStringInvokeRejection`、`errorMessage_unknownObjectUsesFallback` | EXPORT-01 |
 | `excelBar.test.ts` | `mapChartDateXToExcelDateAreaX_dayViewScalesByDateColumnWidth`、`mapChartDateXToExcelDateAreaX_weekViewMatchesDateAreaLeftPx`、`mapChartDateXToExcelDateAreaX_monthViewMatchesDateAreaLeftPx` | EXPORT-01, EDIT-24 |
-| `excel_speech_bubble.rs` | `speech_bubble_drawing_is_round_rect_and_plain_line`、`speech_bubble_160px_box_and_leader_span_date_columns`、`speech_bubble_wide_shapes_span_columns_with_srgb_text`、`speech_bubble_line_widths_are_12700_and_14288`、`speech_bubble_positive_y_overflow_advances_body_rows`、`speech_bubble_predecessor_connection_and_second_milestone_y_span_rows`、`speech_bubble_month_header_height_used_when_crossing_header` | EXPORT-01, EDIT-24 |
+| `excel_speech_bubble.rs` | `speech_bubble_drawing_is_round_rect_and_plain_line`、`speech_bubble_160px_box_and_leader_span_date_columns`、`speech_bubble_wide_shapes_span_columns_with_srgb_text`、`speech_bubble_line_widths_are_12700_and_14288`、`speech_bubble_positive_y_overflow_advances_body_rows`、`speech_bubble_predecessor_connection_and_second_milestone_y_span_rows`、`speech_bubble_month_header_height_used_when_crossing_header`、`speech_bubble_negative_x_box_and_leader_clamp_to_date_origin`、`speech_bubble_negative_x_clamps_for_all_five_places`、`speech_bubble_out_of_bounds_right_and_bottom_still_builds_valid_anchors`、`speech_bubble_negative_y_still_walks_to_previous_row` | EXPORT-01, EDIT-24 |
 | 同上 | `escapes font-family in SVG attributes but not in HTML CSS` | EXPORT-01 |
 | 同上 | `omits overlapping month header labels in month export but keeps grid lines` | NAV-02, EXPORT-02 |
 | 同上 | `hatches tentative bars and labels them, and leaves committed bars solid` | VIEW-12, EXPORT-01 |
@@ -2395,6 +2397,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `row_height_change_moves_vertical_offsets_only` | 行高だけ違う二つのブックで縦位置と今日の線の高さだけが変わる | EXPORT-05 |
 | 同上 | `stroke_color_change_updates_connector_rgb_only` | 色だけ違う二つのブックでコネクタの `srgbClr` だけが変わる | EXPORT-05 |
 | 同上 | `summary_gap_line_spans_date_columns` | 親バーの点線が列をまたぎ、角が `rtTriangle` で、追加図形の id がバーと重ならない | EXPORT-05 |
+| 同上 | `write_excel_bytes_includes_speech_bubbles_without_other_drawings` | 吹き出しだけの payload でも drawing に吹き出しが載る | EXPORT-01, EDIT-24 |
+| 同上 | `write_excel_bytes_clamps_negative_x_speech_bubble_and_succeeds` | 横オフセットが負の吹き出しでもブックが書ける | EXPORT-01, EDIT-24 |
+| 同上 | `excel_speech_bubble_payload_deserializes_negative_x_offsets` | 負の横オフセット付き吹き出し payload がデシリアライズできる | EXPORT-01, EDIT-24 |
 | `excel_drawing_patch` | `connector_anchors_use_edge_centers_same_row` など | 辺の中央へのスナップと `flipH` / `flipV` | EXPORT-05 |
 | 同上 | `connection_curve_uses_top_sites_and_default_curve` | 上端の接続点 0、`curvedConnector3`、矢印なし、ライトの色 | EXPORT-05 |
 | 同上 | `connection_curve_label_is_a_separate_textbox` | 8pt、言葉の文字列、ライトの文字色、曲線とは別の文字図形 | EXPORT-05 |
@@ -2574,7 +2579,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scheduleFile.ts` | Tauri とブラウザの I/O は未テスト |
 | `tasks.ts` | 末尾への追加と削除は未テスト。複製の直後挿入と先行の写しはテストしている |
 | `validationMessages.ts` | 文言の組み立ては未テスト |
-| `errors.ts` | 未テスト |
+| `errors.ts` | `errors.test.ts` が `errorMessage` をテストする |
 | `timelineVisibleDays.ts` | 未テスト |
 | `layoutSizes.ts` | 未テスト |
 | `src/components/`、`src/hooks/`、`App.tsx` | 検索、絞り込み、エラー表示、メニュー、パレット、ショートカットの DOM は `searchErrorKeys.dom.test.tsx` がテストしている。設定、階層、差分列の DOM は `settingsHierarchyDiff.dom.test.tsx` と `settingsDesktopChrome.dom.test.tsx` がテストしている。Issue #548 の `App.dom.test.tsx` は `App.tsx` 配線上で workspace 操作と外部反映を mock の Tauri・ディスクで見る。`App.flows.dom.test.tsx` は同じ条件でパレット、保存、取り消し、設定、書き出しなどの配線を追加で見る。`settingsHierarchyDiff.dom.test.tsx` はハーネス上の部品を見ており、`App.tsx` への配線までは見ない。Konva の描画、Tauri のダイアログ、ファイルの監視は手で確かめる。キーの判断、チャートの当たり、保存の直列化、起動の世代、監視の停止は純粋関数としてもテストしている |
