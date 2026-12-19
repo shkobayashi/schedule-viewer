@@ -622,6 +622,29 @@ mod tests {
         let to_row_off = parse_u64_tag(st, "xdr:rowOff").unwrap();
         assert!(from_row_off < max_row_off);
         assert!(to_row_off < max_row_off);
+
+        let leader = ExcelExportSpeechBubbleLeader {
+            from_row: 3,
+            from_anchor_col: 4,
+            from_x_offset_px: 4144,
+            from_y_offset_px: 400,
+            to_row: 3,
+            to_anchor_col: 4,
+            to_x_offset_px: 4304,
+            to_y_offset_px: 424,
+            stroke_rgb: "CCCCCC".into(),
+        };
+        let leader_xml =
+            build_speech_bubble_leader_anchor(&leader, 2, DATE_COL_W, row_layout);
+        assert_anchor_tags_non_negative(&leader_xml);
+        let lf = anchor_from_block(&leader_xml);
+        let lt = anchor_to_block(&leader_xml);
+        assert!(parse_u64_tag(lf, "xdr:colOff").unwrap() < col_w_emu);
+        assert!(parse_u64_tag(lt, "xdr:colOff").unwrap() < col_w_emu);
+        let leader_from_row_off = parse_u64_tag(lf, "xdr:rowOff").unwrap();
+        let leader_to_row_off = parse_u64_tag(lt, "xdr:rowOff").unwrap();
+        assert!(leader_from_row_off < max_row_off);
+        assert!(leader_to_row_off < max_row_off);
     }
 
     #[test]
@@ -646,6 +669,24 @@ mod tests {
         let xml = build_speech_bubble_shape_anchor(&shape, 1, DATE_COL_W, row_layout);
         let from = anchor_from_block(&xml);
         assert_eq!(parse_u32_tag(from, "xdr:row").unwrap(), 2);
+
+        let leader = ExcelExportSpeechBubbleLeader {
+            from_row: 3,
+            from_anchor_col: 4,
+            from_x_offset_px: 0,
+            from_y_offset_px: -10,
+            to_row: 3,
+            to_anchor_col: 4,
+            to_x_offset_px: 24,
+            to_y_offset_px: -5,
+            stroke_rgb: "CCCCCC".into(),
+        };
+        let leader_xml =
+            build_speech_bubble_leader_anchor(&leader, 3, DATE_COL_W, row_layout);
+        let leader_from = anchor_from_block(&leader_xml);
+        let leader_to = anchor_to_block(&leader_xml);
+        assert_eq!(parse_u32_tag(leader_from, "xdr:row").unwrap(), 2);
+        assert_eq!(parse_u32_tag(leader_to, "xdr:row").unwrap(), 2);
     }
 
     #[test]

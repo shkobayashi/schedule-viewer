@@ -2107,7 +2107,7 @@ describe("exportExcel", () => {
       weekStart,
       weekEnd,
       (place) => {
-        if (place !== "bar" && place !== "milestone") {
+        if (place === "sidebar/row") {
           return leftClipBubble(place, ids, -1, `週スキップ・${place}`);
         }
         return leftClipBubble(
@@ -2130,7 +2130,7 @@ describe("exportExcel", () => {
       monthStart,
       monthEnd,
       (place) => {
-        if (place !== "bar" && place !== "milestone") {
+        if (place === "sidebar/row") {
           return leftClipBubble(place, ids, -1, `月スキップ・${place}`);
         }
         return leftClipBubble(
@@ -2231,7 +2231,7 @@ describe("exportExcel", () => {
     }
   });
 
-  it("buildExcelExportPayload_collapsedLeftClippedBubbleKeepsNegativeXWithoutLeader", () => {
+  it("buildExcelExportPayload_collapsedLeftClippedBubbleWithoutLeaderKeepsIntegerX", () => {
     const ids = fivePlaceConstants();
     const dayStart = parseDate("2026-01-06");
     const dayEnd = parseDate("2026-01-10");
@@ -2255,7 +2255,14 @@ describe("exportExcel", () => {
       expect(payload.speechBubbleLeaders).toHaveLength(0);
       const shape = payload.speechBubbleShapes[0]!;
       expect(shape.collapsedMarker).toBe(true);
+      expect(shape.text).toBe("+");
       expect(Number.isInteger(shape.xOffsetPx)).toBe(true);
+      if (place === "sidebar/row") {
+        expect(shape.xOffsetPx).toBeLessThan(0);
+        expect(shape.xOffsetPx).toBe(-146);
+      } else {
+        expect(shape.xOffsetPx).toBe(48);
+      }
     }
   });
 
