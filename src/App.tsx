@@ -88,6 +88,7 @@ import {
 } from "./model/shortcuts";
 import { useAppKeyboard } from "./hooks/useAppKeyboard";
 import { useTextSelectionLock } from "./hooks/useTextSelectionLock";
+import { useSpeechBubblePointerTrace } from "./hooks/useSpeechBubblePointerTrace";
 import { isSpeechBubbleDragInteractionLocked } from "./hooks/useSpeechBubbleDragInteractionLock";
 import { useMacOSAppMenu } from "./hooks/useMacOSAppMenu";
 import { useRecentFiles } from "./hooks/useRecentFiles";
@@ -487,6 +488,7 @@ function App() {
   const [uiScale, setUiScale] = useState(readUiScale);
   const uiScaleRef = useRef(uiScale);
   uiScaleRef.current = uiScale;
+  useSpeechBubblePointerTrace(uiScale);
   const statusEditorOverlayRef = useRef<
     ReturnType<typeof useStatusCatalogEditorOverlay> | null
   >(null);

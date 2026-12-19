@@ -29,6 +29,7 @@ import {
   speechBubbleTextTypography,
 } from "../model/bubbles";
 import { singleBubbleActionAllowed } from "../model/speechBubbleSelection";
+import { noteSpeechBubblePointerGesture } from "../model/speechBubblePointerTrace";
 import { useSpeechBubblePointer } from "../hooks/useSpeechBubblePointer";
 import {
   isSelectableBubbleRegion,
@@ -363,6 +364,12 @@ export function SpeechBubbleLayer({
 
   const cancelActiveDragEscape = useCallback(
     (snapshot: SpeechBubbleDragEscapeCancelSnapshot) => {
+      noteSpeechBubblePointerGesture(
+        "cancel",
+        { pointerId: snapshot.pointerId },
+        snapshot.bubbleId,
+        null,
+      );
       boxDragRef.current = null;
       flushSync(() => {
         setLiveDxDy(null);
@@ -440,6 +447,16 @@ export function SpeechBubbleLayer({
       const drag = boxDragRef.current;
       if (drag == null) return;
       if (pointerId != null && drag.pointerId !== pointerId) return;
+      if (
+        (drag.kind === "move" || drag.kind === "width") && drag.moved
+      ) {
+        noteSpeechBubblePointerGesture(
+          "drag-end",
+          { pointerId: drag.pointerId },
+          drag.bubbleId,
+          null,
+        );
+      }
       boxDragRef.current = null;
       onSpeechBubbleDraggingChange?.(false);
       if (drag.kind === "move") {
@@ -549,6 +566,19 @@ export function SpeechBubbleLayer({
           Math.hypot(deltaX, deltaY) >= BUBBLE_MOVE_THRESHOLD_PX
         ) {
           drag.moved = true;
+          noteSpeechBubblePointerGesture(
+            "drag-start",
+            {
+              pointerId,
+              clientX,
+              clientY,
+              shiftKey,
+              ctrlKey,
+              metaKey,
+            },
+            drag.bubbleId,
+            null,
+          );
         }
         const nextDx =
           drag.startDx + pointerDeltaToUnscaled(deltaX, uiScale);
@@ -566,6 +596,21 @@ export function SpeechBubbleLayer({
         uiScale,
       );
       if (Math.abs(deltaUnscaled) >= 1 / uiScale) {
+        if (!drag.moved) {
+          noteSpeechBubblePointerGesture(
+            "drag-start",
+            {
+              pointerId,
+              clientX,
+              clientY,
+              shiftKey,
+              ctrlKey,
+              metaKey,
+            },
+            drag.bubbleId,
+            null,
+          );
+        }
         drag.moved = true;
       }
       const { width, dx } = resizeBubbleWidth({

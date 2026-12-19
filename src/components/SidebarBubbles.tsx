@@ -63,6 +63,7 @@ import {
 } from "../hooks/useSpeechBubbleDragInteractionLock";
 import { useSpeechBubbleTextEdit } from "../hooks/useSpeechBubbleTextEdit";
 import { speechBubblePointerDownDecision } from "../model/speechBubblePointerDown";
+import { noteSpeechBubblePointerGesture } from "../model/speechBubblePointerTrace";
 import {
   BUBBLE_MOVE_THRESHOLD_PX,
   hitTest,
@@ -316,6 +317,12 @@ export function SidebarBubbles({
 
   const cancelActiveDragEscape = useCallback(
     (snapshot: SpeechBubbleDragEscapeCancelSnapshot) => {
+      noteSpeechBubblePointerGesture(
+        "cancel",
+        { pointerId: snapshot.pointerId },
+        snapshot.bubbleId,
+        null,
+      );
       pendingRetargetRef.current = null;
       dragRef.current = null;
       flushSync(() => {
@@ -693,6 +700,19 @@ export function SidebarBubbles({
           Math.hypot(deltaX, deltaY) >= BUBBLE_MOVE_THRESHOLD_PX
         ) {
           drag.moved = true;
+          noteSpeechBubblePointerGesture(
+            "drag-start",
+            {
+              pointerId,
+              clientX,
+              clientY,
+              shiftKey,
+              ctrlKey,
+              metaKey,
+            },
+            drag.bubbleId,
+            null,
+          );
         }
         const nextDx =
           drag.startDx + pointerDeltaToUnscaled(deltaX, uiScale);
@@ -712,6 +732,21 @@ export function SidebarBubbles({
         uiScale,
       );
       if (Math.abs(deltaUnscaled) >= 1 / uiScale) {
+        if (!drag.moved) {
+          noteSpeechBubblePointerGesture(
+            "drag-start",
+            {
+              pointerId,
+              clientX,
+              clientY,
+              shiftKey,
+              ctrlKey,
+              metaKey,
+            },
+            drag.bubbleId,
+            null,
+          );
+        }
         drag.moved = true;
       }
       const { width, dx } = resizeBubbleWidth({
@@ -769,6 +804,17 @@ export function SidebarBubbles({
       const drag = dragRef.current;
       if (drag == null) return;
       if (pointerId != null && drag.pointerId !== pointerId) return;
+      if (
+        drag.kind === "retarget" ||
+        ((drag.kind === "move" || drag.kind === "width") && drag.moved)
+      ) {
+        noteSpeechBubblePointerGesture(
+          "drag-end",
+          { pointerId: drag.pointerId },
+          drag.bubbleId,
+          null,
+        );
+      }
       dragRef.current = null;
       onDraggingChange?.(false);
       refreshSpeechBubbleDragInteractionLock();
@@ -1058,6 +1104,12 @@ export function SidebarBubbles({
       wasSelectedAtDown,
       selectionAtPress,
     };
+    noteSpeechBubblePointerGesture(
+      "drag-start",
+      event,
+      bubble.id,
+      "tail",
+    );
     setRetargetActive(true);
     setRetargetHighlight(initialSnap);
     setRetargetPreviewEnd(

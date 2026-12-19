@@ -6,6 +6,7 @@ import {
   speechBubbleSelectionAction,
   type SpeechBubbleSelectionAction,
 } from "../model/speechBubbleSelection";
+import { noteSpeechBubblePointerGesture } from "../model/speechBubblePointerTrace";
 import type { ScheduleId } from "../model/types";
 
 export type SpeechBubbleSelectionGestureRegion =
@@ -78,7 +79,28 @@ export function useSpeechBubbleSelectionGesture(options: {
   const pendingRef = useRef<PendingGesture | null>(null);
 
   const applyAction = useCallback(
-    (action: SpeechBubbleSelectionAction, bubbleId: ScheduleId) => {
+    (
+      action: SpeechBubbleSelectionAction,
+      bubbleId: ScheduleId,
+      traceEvent?: {
+        pointerId: number;
+        clientX: number;
+        clientY: number;
+        shiftKey: boolean;
+        ctrlKey: boolean;
+        metaKey: boolean;
+        button: 0;
+      },
+    ) => {
+      const pending = pendingRef.current;
+      if (action.kind !== "none" && pending != null && traceEvent != null) {
+        noteSpeechBubblePointerGesture(
+          "selection-apply",
+          traceEvent,
+          pending.bubbleId,
+          pending.region,
+        );
+      }
       const currentBubbleIds = selectedBubbleIdsRef.current;
       switch (action.kind) {
         case "none":
@@ -124,6 +146,10 @@ export function useSpeechBubbleSelectionGesture(options: {
         shiftKey: boolean;
         ctrlKey: boolean;
         metaKey: boolean;
+        buttons?: number;
+        pointerType?: string;
+        altKey?: boolean;
+        currentTarget?: EventTarget | null;
       },
       bubbleId: ScheduleId,
       region: SpeechBubbleSelectionGestureRegion,
@@ -138,6 +164,7 @@ export function useSpeechBubbleSelectionGesture(options: {
         startY: event.clientY,
         wasSelectedAtDown,
       };
+      noteSpeechBubblePointerGesture("press", event, bubbleId, region);
     },
     [linkMode],
   );
@@ -171,7 +198,15 @@ export function useSpeechBubbleSelectionGesture(options: {
         }),
         commandKey,
       });
-      applyAction(action, pending.bubbleId);
+      applyAction(action, pending.bubbleId, {
+        pointerId,
+        clientX,
+        clientY,
+        shiftKey,
+        ctrlKey,
+        metaKey,
+        button: 0,
+      });
       const resultingBubbleIds = nextBubbleIdsAfterAction(
         action,
         pending.bubbleId,
@@ -218,7 +253,15 @@ export function useSpeechBubbleSelectionGesture(options: {
         }),
         commandKey,
       });
-      applyAction(action, pending.bubbleId);
+      applyAction(action, pending.bubbleId, {
+        pointerId,
+        clientX,
+        clientY,
+        shiftKey,
+        ctrlKey,
+        metaKey,
+        button: 0,
+      });
       clearPending(pointerId);
       return action.kind === "select-single";
     },
