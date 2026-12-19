@@ -9,6 +9,7 @@ import {
   bubbleAnchorPointInViewport,
   bubbleAttachPointInViewport,
   bubbleRowViewportPlacement,
+  estimateSidebarBubbleMeasuredHeight,
   layoutSidebarBubblePaint,
   bubbleSpeechBubbleAddOffer,
   layoutVisibleSidebarBubblePaints,
@@ -644,5 +645,12 @@ describe("bubbleOnBubble layout", () => {
       pointer: { x: 50, y: 0 },
     });
     expect(topOffer?.attach).toEqual({ side: "top", ratio: 0.5 });
+  });
+
+  it("estimateSidebarBubbleMeasuredHeight_wrapsUsingToggleReservePad", () => {
+    const wrapped = estimateSidebarBubbleMeasuredHeight("あ".repeat(11), 160, 1);
+    expect(wrapped).toBe(8 + 2 * 12 * 1.35);
+    const oneLine = estimateSidebarBubbleMeasuredHeight("吹き出し", 160, 1);
+    expect(oneLine).toBe(Math.max(24, 8 + 12 * 1.35));
   });
 });

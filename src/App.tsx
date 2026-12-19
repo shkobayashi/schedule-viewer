@@ -3500,9 +3500,7 @@ function App() {
           setExportError(error.message);
           return;
         }
-        setExportError(
-          error instanceof Error ? error.message : "書き出せませんでした。",
-        );
+        setExportError(errorMessage(error, "書き出せませんでした。"));
       };
       if (format === "xlsx") {
         const exportTasks = collectTasksFromDocument({

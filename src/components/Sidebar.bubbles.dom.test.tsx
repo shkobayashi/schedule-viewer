@@ -41,6 +41,10 @@ import {
 import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
 import { readRegressionText } from "../test/searchErrorKeysFixtures";
 import {
+  CHART_BAR_TASK_A,
+  scheduleJsonFilteredBarBubble,
+} from "../test/chartBarBubblesAppHarness";
+import {
   MCP_TOOL_CURRENT_SCHEDULE,
   MCP_TOOL_EDIT_PLAN,
   MCP_TOOL_REPLACE_SCHEDULE,
@@ -161,6 +165,50 @@ const TASK_SURVEY = "e1000001-0000-4000-8000-000000000001";
 const TASK_DESIGN = "e1000001-0000-4000-8000-000000000002";
 const PRELOADED_BUBBLE_ID = "f1000001-0000-4000-8000-000000000099";
 const CHAIN_CHILD_BUBBLE_ID = "f1000001-0000-4000-8000-0000000000c1";
+
+function speechBubblesToolbarButton(): HTMLButtonElement {
+  const btn = screen.getByRole("button", { name: "吹き出し" });
+  if (!(btn instanceof HTMLButtonElement)) {
+    throw new Error("speech bubbles toolbar button missing");
+  }
+  return btn;
+}
+
+function expectSpeechBubblesToolbarShown(button: HTMLButtonElement): void {
+  expect(button.classList.contains("lineage-btn")).toBe(true);
+  expect(button.classList.contains("active")).toBe(true);
+  expect(button).toHaveAttribute("title", "吹き出しを表示中。クリックで隠す");
+}
+
+function expectSpeechBubblesToolbarHidden(button: HTMLButtonElement): void {
+  expect(button.classList.contains("lineage-btn")).toBe(true);
+  expect(button.classList.contains("active")).toBe(false);
+  expect(button).toHaveAttribute("title", "吹き出しを表示");
+}
+
+async function expectSelectedBubbleIdsFromMcp(expected: string[]): Promise<void> {
+  await runMcpTool(MCP_TOOL_SELECTED_BUBBLES, {});
+  const parsed = JSON.parse(lastMcpReplyText()) as {
+    bubbles: Array<{ id: string }>;
+  };
+  expect(parsed.bubbles.map((item) => item.id)).toEqual(expected);
+}
+
+function chartBubbleNodes(): NodeListOf<Element> {
+  return document.querySelectorAll(
+    ".chart-bar-bubbles-overlay [data-bubble-id], .chart-milestone-bubbles-overlay [data-bubble-id], .chart-link-bubbles-overlay [data-bubble-id]",
+  );
+}
+
+async function ensureChartBarBubbleVisible(): Promise<void> {
+  fireEvent.click(screen.getByRole("button", { name: "今日" }));
+  await runMcpTool(MCP_TOOL_SET_VIEW, { scrollX: 0, scrollY: 0 });
+  await waitFor(() => {
+    expect(
+      document.querySelector(".chart-bar-bubbles-overlay [data-bubble-id]"),
+    ).not.toBeNull();
+  });
+}
 
 async function flushMcpHandler() {
   await act(async () => {
@@ -304,6 +352,25 @@ function smokeScheduleJsonWithExistingBubble(): string {
     },
   ];
   return JSON.stringify(doc);
+}
+
+function toolbarToggleScheduleJson(): string {
+  const parsed = parseScheduleText(scheduleJsonFilteredBarBubble());
+  if (!parsed.ok) throw new Error(parsed.message);
+  const doc = parsed.document;
+  doc.bubbles = [
+    ...(doc.bubbles ?? []),
+    {
+      id: PRELOADED_BUBBLE_ID,
+      target: { kind: "row", id: CHART_BAR_TASK_A },
+      attach: { side: "right" as const, ratio: 0.5 },
+      dx: SPEECH_BUBBLE_DEFAULT_DX,
+      dy: -40,
+      width: 160,
+      text: "既存の吹き出し",
+    },
+  ];
+  return documentToJsonString(doc);
 }
 
 function scheduleJsonOneTaskWithChildBubble(): string {
@@ -1241,51 +1308,103 @@ describe("Sidebar speech bubbles", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("hamburgerMenu_hidesSpeechBubblesAndClearsExplanation", async () => {
-    const path = "/tmp/sidebar-bubbles/menu-hide.json";
-    await mountApp(
-      { path, contents: smokeScheduleJsonWithExistingBubble() },
-      invoke,
-    );
+  it("toolbarToggle_hidesSpeechBubblesAndClearsExplanation", async () => {
+    const path = "/tmp/sidebar-bubbles/toolbar-hide.json";
+    await mountApp({ path, contents: toolbarToggleScheduleJson() }, invoke);
     await waitForMcpScreenBridgeReady();
     await dismissFirstRunIfPresent();
     await expandSidebarUntilTask("設計");
-    await waitFor(() => expect(bubbleByText("既存の吹き出し")).toBeTruthy());
+    const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
     expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(1);
+    realPrimaryClickBubbleBody(bubble);
+    await waitFor(() => expect(bubble.classList.contains("selected")).toBe(true));
+    await expectSelectedBubbleIdsFromMcp([PRELOADED_BUBBLE_ID]);
+    fireEvent.click(
+      within(bubble).getByRole("button", { name: "吹き出しを畳む" }),
+    );
+    await waitFor(() =>
+      expect(
+        within(document.body).getByRole("button", { name: "吹き出しを展開" }),
+      ).toBeInTheDocument(),
+    );
+    await ensureChartBarBubbleVisible();
+    expect(chartBubbleNodes().length).toBeGreaterThan(0);
+
+    const toggle = speechBubblesToolbarButton();
+    expectSpeechBubblesToolbarShown(toggle);
+
     await runMcpTool("explain_overlay", {
       translucent: true,
-      summary: "メニューで消える",
+      summary: "ツールバーで消える",
     });
     await waitFor(() =>
       expect(screen.getByText("説明を表示しています")).toBeInTheDocument(),
     );
-    fireEvent.click(screen.getByRole("button", { name: "メニュー" }));
-    const item = screen.getByRole("menuitemcheckbox", { name: "吹き出しを表示" });
-    expect(item).toHaveAttribute("aria-checked", "true");
-    expect(item.textContent).toContain("✓");
-    fireEvent.click(item);
+
+    await runMcpTool(MCP_TOOL_SET_VIEW, { bubblesHidden: true });
+    await waitFor(() =>
+      expectSpeechBubblesToolbarHidden(speechBubblesToolbarButton()),
+    );
     await waitFor(() => {
       expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(0);
       expect(screen.queryByText("既存の吹き出し")).not.toBeInTheDocument();
+      expect(screen.queryByText("バー吹き出し")).not.toBeInTheDocument();
+      expect(chartBubbleNodes()).toHaveLength(0);
       expect(screen.queryByText("説明を表示しています")).not.toBeInTheDocument();
     });
+    await expectSelectedBubbleIdsFromMcp([]);
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
-    const hidden = await readCurrentScheduleDocument();
-    expect(hidden.bubbles).toHaveLength(1);
-    expect(hidden.bubbles?.[0]?.text).toBe("既存の吹き出し");
-    fireEvent.click(screen.getByRole("button", { name: "メニュー" }));
-    const again = screen.getByRole("menuitemcheckbox", {
-      name: "吹き出しを表示",
-    });
-    expect(again).toHaveAttribute("aria-checked", "false");
-    expect(again.textContent).not.toContain("✓");
-    fireEvent.click(again);
+    const hiddenDoc = await readCurrentScheduleDocument();
+    expect(hiddenDoc.bubbles?.some((item) => item.text === "既存の吹き出し")).toBe(
+      true,
+    );
+    expect(hiddenDoc.bubbles?.some((item) => item.text === "バー吹き出し")).toBe(
+      true,
+    );
+
+    await runMcpTool(MCP_TOOL_SET_VIEW, { bubblesHidden: false });
+    await waitFor(() =>
+      expectSpeechBubblesToolbarShown(speechBubblesToolbarButton()),
+    );
     await waitFor(() => {
-      expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(1);
-      expect(screen.getByText("既存の吹き出し")).toBeInTheDocument();
+      expect(
+        within(document.body).getByRole("button", { name: "吹き出しを展開" }),
+      ).toBeInTheDocument();
+      expect(screen.queryByText("既存の吹き出し")).not.toBeInTheDocument();
+      expect(chartBubbleNodes().length).toBeGreaterThan(0);
+    });
+
+    realPrimaryClick(speechBubblesToolbarButton());
+    await waitFor(() => {
+      expectSpeechBubblesToolbarHidden(speechBubblesToolbarButton());
+      expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(0);
+      expect(chartBubbleNodes()).toHaveLength(0);
+      expect(screen.queryByText("説明を表示しています")).not.toBeInTheDocument();
+    });
+    await expectSelectedBubbleIdsFromMcp([]);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    const afterToolbarHide = await readCurrentScheduleDocument();
+    expect(afterToolbarHide.bubbles?.some((item) => item.text === "既存の吹き出し")).toBe(
+      true,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "メニュー" }));
+    expect(
+      screen.queryByRole("menuitemcheckbox", { name: "吹き出しを表示" }),
+    ).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: "吹き出しを表示" })).toBeNull();
+    fireEvent.keyDown(document.body, { key: "Escape" });
+
+    realPrimaryClick(speechBubblesToolbarButton());
+    await waitFor(() => {
+      expectSpeechBubblesToolbarShown(speechBubblesToolbarButton());
+      expect(
+        within(document.body).getByRole("button", { name: "吹き出しを展開" }),
+      ).toBeInTheDocument();
+      expect(chartBubbleNodes().length).toBeGreaterThan(0);
     });
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
-  }, 15000);
+  }, 20000);
 
   it("sidebarBubbleTextAlign_menuSetsCenterAndRightOnBodyAndInput", async () => {
     const path = "/tmp/sidebar-bubbles/align.json";

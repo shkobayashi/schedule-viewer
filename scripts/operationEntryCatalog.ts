@@ -492,6 +492,9 @@ function buildToolbarByOperation(
       backtickStatic: [ui.explanationDismissLabel],
       noteMetadata: ["バナー"],
     },
+    "吹き出しを隠す／表示": {
+      toolbarShortKeys: ["speechBubbles"],
+    },
   };
 }
 

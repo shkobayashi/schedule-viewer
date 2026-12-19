@@ -214,7 +214,7 @@ export function estimateSidebarBubbleMeasuredHeight(
 ): number {
   const fontPx = 12 * scale;
   const padY = 4 * scale * 2;
-  const horizontalPad = 8 * scale;
+  const horizontalPad = 30 * scale;
   const contentWidth = Math.max(1, width * scale - horizontalPad);
   const textWidth = estimateChartTextWidth(text, fontPx);
   const lines = Math.max(1, Math.ceil(textWidth / contentWidth));

@@ -76,7 +76,7 @@ pub struct ExcelExportTodayLine {
 pub struct ExcelExportSpeechBubbleShape {
     pub row: u32,
     pub anchor_col: u32,
-    pub x_offset_px: u32,
+    pub x_offset_px: i32,
     pub y_offset_px: i32,
     pub width_px: u32,
     pub height_px: u32,
@@ -94,11 +94,11 @@ pub struct ExcelExportSpeechBubbleShape {
 pub struct ExcelExportSpeechBubbleLeader {
     pub from_row: u32,
     pub from_anchor_col: u32,
-    pub from_x_offset_px: u32,
+    pub from_x_offset_px: i32,
     pub from_y_offset_px: i32,
     pub to_row: u32,
     pub to_anchor_col: u32,
-    pub to_x_offset_px: u32,
+    pub to_x_offset_px: i32,
     pub to_y_offset_px: i32,
     pub stroke_rgb: String,
 }
@@ -356,6 +356,9 @@ pub fn write_excel_bytes(payload: &ExcelExportPayload) -> Result<Vec<u8>, String
     let mut row = 1u32;
     let milestone_format = Format::new();
     for milestone in &payload.milestone_rows {
+        worksheet
+            .set_row_height_pixels(row, payload.body_row_height_px)
+            .map_err(|e| e.to_string())?;
         if left_count > 1 {
             worksheet
                 .merge_range(
@@ -1274,6 +1277,302 @@ mod tests {
         assert!(xml.contains("id=\"3\""));
         assert!(xml.contains("id=\"4\""));
         assert!(!xml.contains("id=\"2\" name=\"Summary"));
+    }
+
+    fn speech_bubble_in_bounds_fixtures() -> (ExcelExportSpeechBubbleShape, ExcelExportSpeechBubbleLeader)
+    {
+        (
+            ExcelExportSpeechBubbleShape {
+                row: 2,
+                anchor_col: 4,
+                x_offset_px: 12,
+                y_offset_px: 2,
+                width_px: 80,
+                height_px: 36,
+                fill_rgb: "F8F9FB".into(),
+                text_rgb: "1F2937".into(),
+                border_rgb: "E3E6EB".into(),
+                text: "note".into(),
+                font_size_pt: 11,
+                bold: false,
+                collapsed_marker: false,
+            },
+            ExcelExportSpeechBubbleLeader {
+                from_row: 2,
+                from_anchor_col: 4,
+                from_x_offset_px: 40,
+                from_y_offset_px: 11,
+                to_row: 2,
+                to_anchor_col: 4,
+                to_x_offset_px: 52,
+                to_y_offset_px: 4,
+                stroke_rgb: "E3E6EB".into(),
+            },
+        )
+    }
+
+    fn speech_bubble_negative_x_fixtures() -> (ExcelExportSpeechBubbleShape, ExcelExportSpeechBubbleLeader)
+    {
+        (
+            ExcelExportSpeechBubbleShape {
+                row: 2,
+                anchor_col: 4,
+                x_offset_px: -132,
+                y_offset_px: 2,
+                width_px: 160,
+                height_px: 36,
+                fill_rgb: "F8F9FB".into(),
+                text_rgb: "1F2937".into(),
+                border_rgb: "E3E6EB".into(),
+                text: "clip".into(),
+                font_size_pt: 11,
+                bold: false,
+                collapsed_marker: false,
+            },
+            ExcelExportSpeechBubbleLeader {
+                from_row: 2,
+                from_anchor_col: 4,
+                from_x_offset_px: -146,
+                from_y_offset_px: 11,
+                to_row: 2,
+                to_anchor_col: 4,
+                to_x_offset_px: -20,
+                to_y_offset_px: 4,
+                stroke_rgb: "E3E6EB".into(),
+            },
+        )
+    }
+
+    fn drawing_block_after_name<'a>(xml: &'a str, name: &str) -> &'a str {
+        xml.split(name)
+            .nth(1)
+            .unwrap_or_else(|| panic!("drawing XML must contain {name}"))
+    }
+
+    fn two_cell_anchor_with_cnv_name(xml: &str, name: &str) -> String {
+        let needle = format!("name=\"{name}\"");
+        let name_pos = xml
+            .find(&needle)
+            .unwrap_or_else(|| panic!("drawing XML must contain {needle}"));
+        let start = xml[..name_pos]
+            .rfind("<xdr:twoCellAnchor>")
+            .unwrap_or_else(|| panic!("missing twoCellAnchor before {needle}"));
+        let end_rel = xml[name_pos..]
+            .find("</xdr:twoCellAnchor>")
+            .unwrap_or_else(|| panic!("missing twoCellAnchor end after {needle}"));
+        let end = name_pos + end_rel + "</xdr:twoCellAnchor>".len();
+        xml[start..end].to_string()
+    }
+
+    fn parse_tag_i64(inner: &str, tag: &str) -> i64 {
+        let open = format!("<{tag}>");
+        let close = format!("</{tag}>");
+        let start = inner
+            .find(&open)
+            .unwrap_or_else(|| panic!("missing {tag} in {inner}"));
+        let start = start + open.len();
+        let end = inner[start..]
+            .find(&close)
+            .unwrap_or_else(|| panic!("missing {tag} close"));
+        let value = inner[start..start + end].trim();
+        value
+            .parse()
+            .unwrap_or_else(|_| panic!("{tag} not numeric: {value}"))
+    }
+
+    fn assert_anchor_tags_non_negative(inner: &str) {
+        for tag in ["xdr:col", "xdr:row", "xdr:colOff", "xdr:rowOff"] {
+            let v = parse_tag_i64(inner, tag);
+            assert!(v >= 0, "{tag} must be non-negative, got {v} in {inner}");
+        }
+    }
+
+    #[test]
+    fn write_excel_bytes_includes_speech_bubbles_without_other_drawings() {
+        let mut payload = minimal_payload();
+        assert!(payload.connectors.is_empty());
+        assert!(payload.connection_curves.is_empty());
+        assert!(payload.today_line.is_none());
+        assert!(payload.summary_gap_lines.is_empty());
+        assert!(payload.summary_caps.is_empty());
+        let (shape, leader) = speech_bubble_in_bounds_fixtures();
+        payload.speech_bubble_shapes.push(shape);
+        payload.speech_bubble_leaders.push(leader);
+        let bytes = write_excel_bytes(&payload).expect("write with speech bubbles only");
+        let xml = drawing_xml(&bytes);
+        assert!(xml.contains("Speech bubble"));
+        assert!(xml.contains("Speech bubble leader"));
+        let leader_chunk = drawing_block_after_name(&xml, "Speech bubble leader ");
+        assert!(leader_chunk.contains("prst=\"line\""));
+        assert!(xml.contains("prst=\"roundRect\""));
+    }
+
+    #[test]
+    fn write_excel_bytes_clamps_negative_x_speech_bubble_and_succeeds() {
+        let mut payload = minimal_payload();
+        let (shape, leader) = speech_bubble_negative_x_fixtures();
+        payload.speech_bubble_shapes.push(shape);
+        payload.speech_bubble_leaders.push(leader);
+        let bytes = write_excel_bytes(&payload).expect("write with negative X speech bubble");
+        let xml = drawing_xml(&bytes);
+        assert!(xml.contains("Speech bubble"));
+        let max_col_off = u64::from(payload.date_column_width_px) * emu(1);
+        let base_index = payload.shapes.len() as u32 + 1;
+        let leader_index = base_index;
+        let box_index = base_index + payload.speech_bubble_leaders.len() as u32;
+        let leader_chunk =
+            two_cell_anchor_with_cnv_name(&xml, &format!("Speech bubble leader {leader_index}"));
+        let box_chunk =
+            two_cell_anchor_with_cnv_name(&xml, &format!("Speech bubble {box_index}"));
+        for chunk in [&leader_chunk, &box_chunk] {
+            let from = anchor_from_inner(chunk).expect("from anchor");
+            let to = anchor_to_inner(chunk).expect("to anchor");
+            assert_anchor_tags_non_negative(&from);
+            assert_anchor_tags_non_negative(&to);
+            assert_eq!(parse_tag_i64(&from, "xdr:colOff"), 0);
+            assert!(
+                (parse_tag_i64(&from, "xdr:colOff") as u64) < max_col_off,
+                "from colOff must fit date column width"
+            );
+            assert!(
+                (parse_tag_i64(&to, "xdr:colOff") as u64) < max_col_off,
+                "to colOff must fit date column width"
+            );
+        }
+        let box_from = anchor_from_inner(&box_chunk).expect("box from anchor");
+        let box_to = anchor_to_inner(&box_chunk).expect("box to anchor");
+        assert_eq!(parse_tag_i64(&box_from, "xdr:col"), 4);
+        assert_eq!(parse_tag_i64(&box_from, "xdr:colOff"), 0);
+        assert_eq!(parse_tag_i64(&box_to, "xdr:col"), 7);
+        assert_eq!(parse_tag_i64(&box_to, "xdr:colOff"), 16 * 9525);
+    }
+
+    #[test]
+    fn excel_speech_bubble_payload_deserializes_negative_x_offsets() {
+        let json = r#"{
+            "sheetTitle": "t",
+            "preamble": "p",
+            "freezeRow": 2,
+            "freezeCol": 4,
+            "leftHeaders": ["名前","開始","終了","ノート"],
+            "dateColumns": [{
+                "startIso": "2026-01-01",
+                "endExclusiveIso": "2026-01-02",
+                "headerLabel": "1/1",
+                "nonWorking": false,
+                "leftBorderRgb": "D8DCE3"
+            }],
+            "milestoneRows": [],
+            "rows": [{
+                "kind": "task",
+                "cells": ["Task","2026-01-01","2026-01-02",""],
+                "nameOverdue": false,
+                "nameIndent": 0,
+                "nameBold": false,
+                "nameTextRgb": "1F2937"
+            }],
+            "shapes": [],
+            "connectors": [],
+            "milestoneMarks": [],
+            "headerGrayRgb": "F4F5F8",
+            "nonWorkingFillRgb": "F4F5F8",
+            "categoryHeadingFillRgb": "F8F9FB",
+            "tableBorderRgb": "E3E6EB",
+            "summaryGapLines": [],
+            "summaryCaps": [],
+            "overdueNameRgb": "C4351A",
+            "grayHeaderOnly": true,
+            "dateColumnWidthPx": 48,
+            "bodyRowHeightPx": 22,
+            "headerRowHeightPx": 22,
+            "speechBubbleShapes": [{
+                "row": 3,
+                "anchorCol": 4,
+                "xOffsetPx": -132,
+                "yOffsetPx": 2,
+                "widthPx": 80,
+                "heightPx": 36,
+                "fillRgb": "F8F9FB",
+                "textRgb": "1F2937",
+                "borderRgb": "E3E6EB",
+                "text": "x",
+                "fontSizePt": 11,
+                "bold": false,
+                "collapsedMarker": false
+            }],
+            "speechBubbleLeaders": [{
+                "fromRow": 3,
+                "fromAnchorCol": 4,
+                "fromXOffsetPx": -146,
+                "fromYOffsetPx": 11,
+                "toRow": 3,
+                "toAnchorCol": 4,
+                "toXOffsetPx": -20,
+                "toYOffsetPx": 4,
+                "strokeRgb": "E3E6EB"
+            }]
+        }"#;
+        let payload: ExcelExportPayload =
+            serde_json::from_str(json).expect("negative X speech bubble JSON must deserialize");
+        assert_eq!(payload.speech_bubble_shapes[0].x_offset_px, -132);
+        assert_eq!(payload.speech_bubble_leaders[0].from_x_offset_px, -146);
+        assert_eq!(payload.speech_bubble_leaders[0].to_x_offset_px, -20);
+
+        let neg_y_json = r#"{
+            "sheetTitle": "t",
+            "preamble": "p",
+            "freezeRow": 2,
+            "freezeCol": 4,
+            "leftHeaders": ["名前"],
+            "dateColumns": [{
+                "startIso": "2026-01-01",
+                "endExclusiveIso": "2026-01-02",
+                "headerLabel": "1/1",
+                "nonWorking": false,
+                "leftBorderRgb": "D8DCE3"
+            }],
+            "milestoneRows": [],
+            "rows": [{
+                "kind": "task",
+                "cells": ["Task"],
+                "nameOverdue": false,
+                "nameIndent": 0,
+                "nameBold": false,
+                "nameTextRgb": "1F2937"
+            }],
+            "shapes": [],
+            "connectors": [],
+            "milestoneMarks": [],
+            "headerGrayRgb": "F4F5F8",
+            "nonWorkingFillRgb": "F4F5F8",
+            "categoryHeadingFillRgb": "F8F9FB",
+            "tableBorderRgb": "E3E6EB",
+            "summaryGapLines": [],
+            "summaryCaps": [],
+            "overdueNameRgb": "C4351A",
+            "grayHeaderOnly": true,
+            "dateColumnWidthPx": 48,
+            "bodyRowHeightPx": 22,
+            "headerRowHeightPx": 22,
+            "speechBubbleShapes": [{
+                "row": 3,
+                "anchorCol": 4,
+                "xOffsetPx": 0,
+                "yOffsetPx": -10,
+                "widthPx": 80,
+                "heightPx": 24,
+                "fillRgb": "FFFFFF",
+                "textRgb": "000000",
+                "borderRgb": "CCCCCC",
+                "text": "y",
+                "fontSizePt": 11,
+                "bold": false,
+                "collapsedMarker": false
+            }]
+        }"#;
+        let neg_y: ExcelExportPayload =
+            serde_json::from_str(neg_y_json).expect("negative Y speech bubble JSON");
+        assert_eq!(neg_y.speech_bubble_shapes[0].y_offset_px, -10);
     }
 
     #[test]
