@@ -3,9 +3,11 @@ import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { requestApplicationQuitViaTauri } from "../model/windowSession";
 import { decideAppKey, type AppKeyTarget } from "./appKeyboard";
+import { isSpeechBubbleDragInteractionLocked } from "./useSpeechBubbleDragInteractionLock";
 import type { ChartPointer } from "../model/chartHitTest";
 import { canReorderTaskInGroup, taskIndexInGroup } from "../model/taskOrder";
 import { findTaskOwner } from "../model/tasks";
+import type { ChartLinkKind } from "../model/chartLinkMode";
 import type { Category, ScheduleId, VisibleRow } from "../model/types";
 import {
   resolveUiScale,
@@ -25,8 +27,10 @@ type UseAppKeyboardOptions = {
   selectedTaskId: ScheduleId | null;
   selectedTaskIds: readonly ScheduleId[];
   linkSourceId: ScheduleId | null;
+  linkKind: ChartLinkKind | null;
   startupSettled: boolean;
   toggleLinkMode: () => void;
+  toggleConnectionLinkMode: () => void;
   openTaskNote: (taskId: ScheduleId) => void;
   clearLinkMode: () => void;
   removePredecessorLink: (fromId: ScheduleId, toId: ScheduleId) => void;
@@ -73,6 +77,17 @@ type UseAppKeyboardOptions = {
   onToggleLineage: () => void;
   onToggleFilterPanel: () => void;
   onToggleTaskConfidence: () => void;
+  selectedBubbleId?: ScheduleId | null;
+  selectedBubbleIds?: readonly ScheduleId[];
+  speechBubbleTextEditing?: boolean;
+  visibleSpeechBubbleCount?: number;
+  hoveredBubbleIdRef?: { current: ScheduleId | null };
+  onEditSpeechBubble?: (bubbleId?: ScheduleId) => void;
+  onSelectSpeechBubblePrev?: () => void;
+  onSelectSpeechBubbleNext?: () => void;
+  isSpeechBubbleCollapsed?: (bubbleId: ScheduleId) => boolean;
+  onToggleSpeechBubbleCollapse?: () => void;
+  onExpandSpeechBubble?: (bubbleId: ScheduleId) => void;
 };
 
 function groupTaskCount(categories: Category[], groupId: ScheduleId): number {
@@ -95,8 +110,10 @@ export function useAppKeyboard({
   selectedTaskId,
   selectedTaskIds,
   linkSourceId,
+  linkKind,
   startupSettled,
   toggleLinkMode,
+  toggleConnectionLinkMode,
   openTaskNote,
   clearLinkMode,
   removePredecessorLink,
@@ -134,6 +151,17 @@ export function useAppKeyboard({
   onToggleLineage,
   onToggleFilterPanel,
   onToggleTaskConfidence,
+  selectedBubbleId = null,
+  selectedBubbleIds = [],
+  hoveredBubbleIdRef,
+  speechBubbleTextEditing = false,
+  visibleSpeechBubbleCount = 0,
+  onEditSpeechBubble = () => {},
+  onSelectSpeechBubblePrev = () => {},
+  onSelectSpeechBubbleNext = () => {},
+  isSpeechBubbleCollapsed = () => false,
+  onToggleSpeechBubbleCollapse = () => {},
+  onExpandSpeechBubble = () => {},
 }: UseAppKeyboardOptions) {
   useEffect(() => {
     const macAppQuit =
@@ -179,6 +207,7 @@ export function useAppKeyboard({
         menuOpen: document.querySelector('[role="menu"]') != null,
         target,
         linkSourceId,
+        linkKind,
         fileBusy,
         pointer: chartPointerRef.current,
         selectedTaskId,
@@ -190,6 +219,14 @@ export function useAppKeyboard({
         groupTaskCount: groupCount,
         diffStripListFocused,
         filterPanelOpen,
+        selectedBubbleId,
+        selectedBubbleIds,
+        selectedTaskIds: selectedTaskIds,
+        hoveredBubbleId: hoveredBubbleIdRef?.current ?? null,
+        speechBubbleTextEditing,
+        speechBubbleDragInteractionLocked: isSpeechBubbleDragInteractionLocked(),
+        visibleSpeechBubbleCount,
+        isSpeechBubbleCollapsed,
       });
       if (decision.preventDefault) event.preventDefault();
       if (decision.closeMenu) closeFloatingMenus();
@@ -224,6 +261,10 @@ export function useAppKeyboard({
         toggleLinkMode();
         return;
       }
+      if (action.type === "toggleConnectionLink") {
+        toggleConnectionLinkMode();
+        return;
+      }
       if (action.type === "note") {
         if (selectedTaskId != null) openTaskNote(selectedTaskId);
         return;
@@ -231,6 +272,31 @@ export function useAppKeyboard({
       if (action.type === "focusDetailName") {
         if (selectedTaskId == null) return;
         focusDetailName();
+        return;
+      }
+      if (action.type === "editSpeechBubble") {
+        const bubbleId =
+          action.bubbleId ??
+          hoveredBubbleIdRef?.current ??
+          selectedBubbleId ??
+          undefined;
+        onEditSpeechBubble?.(bubbleId);
+        return;
+      }
+      if (action.type === "selectSpeechBubblePrev") {
+        onSelectSpeechBubblePrev();
+        return;
+      }
+      if (action.type === "selectSpeechBubbleNext") {
+        onSelectSpeechBubbleNext();
+        return;
+      }
+      if (action.type === "toggleSpeechBubbleCollapse") {
+        onToggleSpeechBubbleCollapse();
+        return;
+      }
+      if (action.type === "expandSpeechBubble") {
+        onExpandSpeechBubble(action.bubbleId);
         return;
       }
       if (action.type === "selectTaskPrev" || action.type === "selectTaskNext") {
@@ -252,6 +318,7 @@ export function useAppKeyboard({
         return;
       }
       if (action.type === "shiftTaskDates") {
+        if (selectedBubbleIds.length > 0) return;
         if (selectedTaskIds.length > 1) {
           moveSelectedTasksByDays(selectedTaskIds, action.deltaDays);
         } else if (selectedTaskId != null) {
@@ -260,6 +327,7 @@ export function useAppKeyboard({
         return;
       }
       if (action.type === "shiftTaskEnd") {
+        if (selectedBubbleIds.length > 0) return;
         if (selectedTaskId != null) {
           shiftTaskEndByDays(selectedTaskId, action.deltaDays);
         }
@@ -330,6 +398,7 @@ export function useAppKeyboard({
     closeFloatingMenus,
     commitTaskReorder,
     fileBusy,
+    linkKind,
     linkSourceId,
     onAddMilestone,
     onAddTask,
@@ -349,6 +418,7 @@ export function useAppKeyboard({
     taskSearchRef,
     openTaskNote,
     toggleLinkMode,
+    toggleConnectionLinkMode,
     undo,
     displayScalePreferenceRef,
     uiScaleRef,
@@ -373,5 +443,16 @@ export function useAppKeyboard({
     onToggleLineage,
     onToggleFilterPanel,
     onToggleTaskConfidence,
+    selectedBubbleId,
+    selectedBubbleIds,
+    hoveredBubbleIdRef,
+    speechBubbleTextEditing,
+    visibleSpeechBubbleCount,
+    onEditSpeechBubble,
+    onSelectSpeechBubblePrev,
+    onSelectSpeechBubbleNext,
+    isSpeechBubbleCollapsed,
+    onToggleSpeechBubbleCollapse,
+    onExpandSpeechBubble,
   ]);
 }

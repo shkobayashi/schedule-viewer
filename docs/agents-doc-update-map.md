@@ -10,7 +10,7 @@ implement-change・cut-release・publish-user-manual は、**この表に従う*
 | 機能 ID・チェックリスト行 | [feature-checklist.md](feature-checklist.md) |
 | JSON・schemaVersion | [data-format.md](data-format.md)、`docs/*.schema.json`。[update-schedule-schema](../.cursor/skills/update-schedule-schema/SKILL.md)。カレンダー・メンバー・色・workspace は各 write-* スキルと検証を同じ変更で |
 | モジュール・状態・Tauri・描画 | [internal-spec.md](internal-spec.md) |
-| テスト | [test-spec.md](test-spec.md) |
+| テスト | [test-spec.md](test-spec.md)。手動の回帰行を足すときは [regression-tc.md](regression-tc.md) と [regression-tc-ids.txt](regression-tc-ids.txt) も同じ変更で |
 | 起動・CI・リリース・Pages | [development.md](development.md)。導入 [README.md](../README.md)、[getting-started](user-manual/getting-started.md)。LLM [tutorial](user-manual/tutorial.md)。公開 URL [user-manual.md](user-manual.md) |
 | 方針・ロードマップ | [PLANNING.md](PLANNING.md) |
 | 段階の手順と記録 | [.cursor/skills/work-phases/SKILL.md](../.cursor/skills/work-phases/SKILL.md) と [agents-phase-log.md](agents-phase-log.md) を同じ変更で揃える |

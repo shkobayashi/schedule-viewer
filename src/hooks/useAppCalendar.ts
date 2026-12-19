@@ -1,29 +1,72 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  catalogSelectionClearedMessage,
+  CALENDAR_CATALOG_LOAD_FAILURE_STATUS_LABEL,
+  wasCatalogSelectionCleared,
+} from "../model/catalogSelectionCleared";
 import type { CalendarDocument } from "../model/calendarTypes";
 import {
-  deleteAppCalendar,
-  importAppCalendar,
-  loadResolvedAppCalendar,
+  deleteCalendarCatalog,
+  importCalendarCatalog,
+  loadAppCalendarSettings,
+  readCalendarCatalog,
+  setSelectedCalendarCatalog,
+  type AppCalendarSettings,
 } from "../model/calendarAppData";
 import { bumpSharedSettingsRevision } from "../model/sharedSettingsRevision";
 
+/** 選んだ稼働日カレンダー。未選択のときは null（土日のみ）。 */
 export function useAppCalendar() {
-  const [label, setLabel] = useState<string | null>(null);
+  const [settings, setSettings] = useState<AppCalendarSettings>({
+    selectedCatalogId: null,
+    catalogs: [],
+  });
   const [calendar, setCalendar] = useState<CalendarDocument | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const priorSelectedRef = useRef<string | null>(null);
+  const clearedNoticeRef = useRef<string | null>(null);
 
   const refresh = useCallback(async () => {
     setLoading(true);
-    setError(null);
     try {
-      const loaded = await loadResolvedAppCalendar();
-      setLabel(loaded.label);
-      setCalendar(loaded.document);
-      setError(loaded.error);
+      const next = await loadAppCalendarSettings();
+      const catalogIds = next.catalogs.map((c) => c.id);
+      if (
+        wasCatalogSelectionCleared(
+          priorSelectedRef.current,
+          next.selectedCatalogId,
+          catalogIds,
+        )
+      ) {
+        clearedNoticeRef.current = catalogSelectionClearedMessage("calendars");
+      }
+      priorSelectedRef.current = next.selectedCatalogId;
+      setSettings(next);
+      if (next.selectedCatalogId) {
+        try {
+          const doc = await readCalendarCatalog(next.selectedCatalogId);
+          setCalendar(doc);
+          setError(clearedNoticeRef.current);
+        } catch (err) {
+          clearedNoticeRef.current = null;
+          setCalendar(null);
+          setError(
+            err instanceof Error
+              ? err.message
+              : CALENDAR_CATALOG_LOAD_FAILURE_STATUS_LABEL,
+          );
+        }
+      } else {
+        setCalendar(null);
+        setError(clearedNoticeRef.current);
+      }
     } catch (err) {
+      clearedNoticeRef.current = null;
       setError(
-        err instanceof Error ? err.message : "カレンダー設定を読み込めませんでした。",
+        err instanceof Error
+          ? err.message
+          : CALENDAR_CATALOG_LOAD_FAILURE_STATUS_LABEL,
       );
       setCalendar(null);
     } finally {
@@ -35,28 +78,62 @@ export function useAppCalendar() {
     void refresh();
   }, [refresh]);
 
-  const importCalendar = useCallback(
-    async (fileLabel: string, contents: string) => {
-      await importAppCalendar(fileLabel, contents);
+  const selectCatalog = useCallback(
+    async (catalogId: string | null) => {
+      clearedNoticeRef.current = null;
+      await setSelectedCalendarCatalog(catalogId);
+      await refresh();
+    },
+    [refresh],
+  );
+
+  const importCatalog = useCallback(
+    async (catalogId: string, contents: string, overwrite: boolean) => {
+      await importCalendarCatalog(catalogId, contents, overwrite);
+      await setSelectedCalendarCatalog(catalogId);
       await refresh();
       bumpSharedSettingsRevision();
     },
     [refresh],
   );
 
-  const removeCalendar = useCallback(async () => {
-    await deleteAppCalendar();
-    await refresh();
-    bumpSharedSettingsRevision();
-  }, [refresh]);
+  const saveCatalog = useCallback(
+    async (catalogId: string, contents: string, overwrite: boolean) => {
+      await importCalendarCatalog(catalogId, contents, overwrite);
+      await refresh();
+      bumpSharedSettingsRevision();
+    },
+    [refresh],
+  );
+
+  const removeCatalog = useCallback(
+    async (catalogId: string) => {
+      await deleteCalendarCatalog(catalogId);
+      await refresh();
+      bumpSharedSettingsRevision();
+    },
+    [refresh],
+  );
+
+  const selectedCatalogLabel = useMemo(() => {
+    if (!settings.selectedCatalogId) return null;
+    return (
+      settings.catalogs.find((c) => c.id === settings.selectedCatalogId)?.label ??
+      settings.selectedCatalogId
+    );
+  }, [settings]);
 
   return {
-    label,
+    settings,
     calendar,
+    label: selectedCatalogLabel,
+    selectedCatalogLabel,
     loading,
     error,
     refresh,
-    importCalendar,
-    removeCalendar,
+    selectCatalog,
+    importCatalog,
+    saveCatalog,
+    removeCatalog,
   };
 }

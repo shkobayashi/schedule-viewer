@@ -12,14 +12,14 @@
 | メンバー JSON | 利用者が用意し、設定の「メンバー」から取り込む | 取り込み後はアプリデータ。スケジュール JSON には含めない |
 | ステータス一覧 JSON | 利用者が用意し、設定の「ステータス」から取り込む | 取り込み後はアプリデータ。スケジュール JSON には含めない |
 | 色の一覧 JSON | 利用者が用意し、設定の「色」から取り込む | 取り込み後はアプリデータ。スケジュール JSON には含めない |
-| 稼働日カレンダー JSON | 利用者が用意し、設定の「稼働日」から取り込む | 取り込み後はアプリデータに1件。スケジュール JSON には含めない |
+| 稼働日カレンダー JSON | 利用者が用意し、設定の「稼働日」から取り込む | 取り込み後はアプリデータの `calendars/`（ID ごとに1ファイル）。スケジュール JSON には含めない |
 | 拡張項目 JSON | 利用者が用意し、設定の「拡張項目」から取り込む | 取り込み後はアプリデータ。スケジュール JSON には定義を写さない。値は `fieldValues` に `プラグインID_項目ID` で書く |
 | HTML / SVG | アプリの「書き出し」 | 利用者が選んだパス、またはブラウザのダウンロード |
 | アプリデータ | アプリだけ | 下の「アプリデータ」 |
 
 画面の絞り込み、折りたたみ、ズーム、系統、選択、取り消し履歴は、どの JSON にも書かない。
 
-## スケジュール JSON（schemaVersion 8）
+## スケジュール JSON（schemaVersion 9）
 
 正本は [schedule.schema.json](schedule.schema.json)。追加の意味規則は [src/model/scheduleSemantics.ts](../src/model/scheduleSemantics.ts) にある。
 
@@ -27,7 +27,7 @@
 
 ```json
 {
-  "schemaVersion": 8,
+  "schemaVersion": 9,
   "title": "プロジェクト名",
   "milestoneGroups": [{ "id": "<uuid>", "name": "マイルストン" }],
   "milestones": [{ "id": "<uuid>", "name": "要件確定", "date": "2026-04-01", "confidence": "committed", "groupId": "<milestone-group-uuid>" }],
@@ -56,7 +56,7 @@
 
 | フィールド | 内容 |
 | --- | --- |
-| `schemaVersion` | `8` 固定 |
+| `schemaVersion` | `9` 固定 |
 | `title` | 1文字以上。空白だけは不可 |
 | `milestoneGroups` | マイルストン帯の行。空でもよい。タスクのカテゴリ・グループとは別 |
 | `milestones` | マイルストンの配列。空でもよい |
@@ -75,6 +75,7 @@
 | `confidence` | タスクとマイルストンの確度。`tentative`（未確定）か `committed`（確定）。日付を合意したかどうかで、着手や進捗とは独立 |
 | `predecessors` | 先行タスクの `id`。重複しない。自分自身は指定できない。存在しない ID は不可。循環も不可。後続は各タスクの `predecessors` から導く |
 | `connections` | 任意。1件以上あるときだけ書く。終わってから始まる前後とは別の、2タスク間の繋がり。各要素は `taskIds`（実在タスクの UUID がちょうど2つ。同じ id は不可。並びは方向ではない）と `label`（1文字以上）。同じ2タスクの組は1回だけ。日の前後は見ない。色・太さ・ふくらみは JSON に書かない |
+| `bubbles` | 任意。1件以上あるときだけ書く。行に付く吹き出し。各要素は `id`（UUID）、`target`（`kind` は `row` または将来の `bubble`、`id` は実在 id）、`attach`（`side` は `top` `right` `bottom` `left`、`ratio` は 0 以上 1 以下の有限数。上辺と下辺は左から右、左辺と右辺は上から下）、有限の `dx` と `dy`、`width`（72 以上）、`text`（1文字以上。改行可。空白だけは拒否する）。読み込み時だけ、移行のため省略形の `anchor`（8方位）を受け付ける。`attach` と `anchor` が両方あるときは `attach` を使う。どちらも無い、または `ratio` が範囲外なら拒否する。保存時は `attach` だけを書き、`anchor` は書かない。任意で `fill` と `textColor`（それぞれ `#rgb` または `#rrggbb`。保存時は小文字の `#rrggbb` に正規化する。省略したキーはテーマの地・文字色のまま）、`bold`（`true` のみ。省略時は通常の太さ）、`fontSize`（`sm` または `lg`。省略時は中＝12px）、`textAlign`（`center` または `right`。省略時は左＝CSS の `start`）。`dx`、`dy`、`width` はスケール前の px である。吹き出し id は文書内で他 id と重複しない |
 | `milestoneId` | 対応するマイルストンの `id`。未設定は `null`。存在しない ID は不可 |
 | `tags` | 任意。説明用の文字列の配列。各要素は1文字以上。前後の空白だけは不可。同一タスク内で、空白を除いた文字列が重複したら拒否する。大文字小文字は区別する。0件のときはプロパティを書かない |
 | `fieldValues` | 任意。追加項目の値。プロパティ名は使用中の拡張項目の合成キー `プラグインID_項目ID` である。1件以上あるときだけ書く。`text` は1文字以上の文字列（改行不可）。`number` は有限の数値。`date` は実在する `YYYY-MM-DD`。`choice` は `choices` のいずれか。定義に無いキーは開ける。値の型だけ検査し、保存しても消さない。型と必須の検査は、使用中の拡張に一致したキーだけを見る |
@@ -84,16 +85,17 @@
 
 ### 以前の schemaVersion
 
-開けるのは schemaVersion 3、4、5、6、7、8 である。
+開けるのは schemaVersion 3、4、5、6、7、8、9 である。
 
 - schemaVersion 1 の終了日は、その日を含まない書き方（最終日の翌日）だった。読み込むと終了日を1日戻して schemaVersion 2 にする（[src/model/scheduleMigrate.ts](../src/model/scheduleMigrate.ts)）。そのあと schemaVersion 2 として拒否するので、結果として開けない
-- schemaVersion 2 は、担当が名前（`assignee`）の形式なので拒否する。メッセージは、`assigneeId` と `confidence` を使う schemaVersion 8 へ更新するよう求める
-- schemaVersion 3 は開ける。確度が無いタスクは `committed` として読み、schemaVersion 4 にしたうえで、次と同じく schemaVersion 8 にする。既に `confidence` があるタスクはその値のまま検証する
-- schemaVersion 4 は開ける。カテゴリとグループに `id` が無いので、名前から決まる UUID を付けて schemaVersion 5 にし、続けて schemaVersion 8 にする。同じファイルを開き直しても、その ID は変わらない。タスクやマイルストンの ID とぶつかったときだけ、別の ID にする
-- schemaVersion 5 は開ける。マイルストンが1件以上あるときは、名前「マイルストン」の `milestoneGroups` を1つ足し、全部のマイルストンにその `groupId` を付けて schemaVersion 8 にする。そのグループの ID は名前から決まり、カテゴリ、グループ、タスク、マイルストンの ID とぶつかったときだけ別にする。マイルストンが0件なら `milestoneGroups` は空のままである
-- schemaVersion 6 は開ける。タグは無いまま schemaVersion 7 にし、続けて schemaVersion 8 にする
-- schemaVersion 7 は開ける。`status` の値は変えず、schemaVersion 8 にする
-- 未保存の比較元は、3〜7 を 8 にしたあとの保存形式である。ディスク上の文字列とそのまま比べない。開いただけでは未保存にならない。保存すると schemaVersion 8 になる
+- schemaVersion 2 は、担当が名前（`assignee`）の形式なので拒否する。メッセージは、`assigneeId` と `confidence` を使う schemaVersion 9 へ更新するよう求める
+- schemaVersion 3 は開ける。確度が無いタスクは `committed` として読み、schemaVersion 4 にしたうえで、次と同じく schemaVersion 9 にする。既に `confidence` があるタスクはその値のまま検証する
+- schemaVersion 4 は開ける。カテゴリとグループに `id` が無いので、名前から決まる UUID を付けて schemaVersion 5 にし、続けて schemaVersion 9 にする。同じファイルを開き直しても、その ID は変わらない。タスクやマイルストンの ID とぶつかったときだけ、別の ID にする
+- schemaVersion 5 は開ける。マイルストンが1件以上あるときは、名前「マイルストン」の `milestoneGroups` を1つ足し、全部のマイルストンにその `groupId` を付けて schemaVersion 9 にする。そのグループの ID は名前から決まり、カテゴリ、グループ、タスク、マイルストンの ID とぶつかったときだけ別にする。マイルストンが0件なら `milestoneGroups` は空のままである
+- schemaVersion 6 は開ける。タグは無いまま schemaVersion 7 にし、続けて schemaVersion 9 にする
+- schemaVersion 7 は開ける。`status` の値は変えず、schemaVersion 8 にし、続けて schemaVersion 9 にする
+- schemaVersion 8 は開ける。中身は変えず、schemaVersion 9 にする
+- 未保存の比較元は、3〜8 を 9 にしたあとの保存形式である。ディスク上の文字列とそのまま比べない。開いただけでは未保存にならない。保存すると schemaVersion 9 になる
 - マイルストンに `confidence` が無い 3、4、5 は、そのマイルストンを `committed` として読む。既にある値はそのまま残す。schemaVersion 5 の読み込みでは、そのあと 8 に上げる
 
 ## 設定ファイル（workspace、schemaVersion 1）
@@ -255,7 +257,7 @@
 
 アプリが書くスケジュール JSON は [src/model/serialize.ts](../src/model/serialize.ts) のキー順で、2スペースのインデントである（[src/model/scheduleFile.ts](../src/model/scheduleFile.ts) の `serializeScheduleDocument`）。
 
-キーの順は `schemaVersion`、`title`、`milestoneGroups`、`milestones` のあと、繋がりがあるときだけ `connections` を置き、階層の定義が無いときは `categories`、あるときは `levels` と `outline` である。マイルストングループは `id`、`name`。マイルストンは `id`、`name`、`date`、`confidence`、`groupId` の順である。カテゴリは `id`、`name`、`groups`、グループは `id`、`name`、`tasks` の順である。タスクは `id`、`name`、`start`、`end`、`assigneeId`、`status`、`progress`、`confidence`、`predecessors`、`milestoneId` の順で、項目があるときだけ `todos` を付け、タグがあるときだけ `tags` を付け、値があるときだけ `fieldValues` を付け、ノートがあるときだけ最後に `note` を付ける。`fieldValues` のキー順は、使用中の拡張項目の定義の並びに合わせる。空白だけのノートは書かない。保存時は各タグの前後の空白を除き、空は捨て、重複は先のものを残す。
+キーの順は `schemaVersion`、`title`、`milestoneGroups`、`milestones` のあと、繋がりがあるときだけ `connections` を置き、吹き出しがあるときだけ `bubbles` を置き、階層の定義が無いときは `categories`、あるときは `levels` と `outline` である。吹き出しの各要素は `id`、`target`、`attach`、`dx`、`dy`、`width`、`text` の順で、地や文字色・太字・サイズ・寄せがあるときだけ `fill`、`textColor`、`bold`、`fontSize`、`textAlign` を `text` の直後に付ける（キー順は `fill`、`textColor`、`bold`、`fontSize`、`textAlign`）。マイルストングループは `id`、`name`。マイルストンは `id`、`name`、`date`、`confidence`、`groupId` の順である。カテゴリは `id`、`name`、`groups`、グループは `id`、`name`、`tasks` の順である。タスクは `id`、`name`、`start`、`end`、`assigneeId`、`status`、`progress`、`confidence`、`predecessors`、`milestoneId` の順で、項目があるときだけ `todos` を付け、タグがあるときだけ `tags` を付け、値があるときだけ `fieldValues` を付け、ノートがあるときだけ最後に `note` を付ける。`fieldValues` のキー順は、使用中の拡張項目の定義の並びに合わせる。空白だけのノートは書かない。保存時は各タグの前後の空白を除き、空は捨て、重複は先のものを残す。
 
 未保存かどうかは、この形にした文字列と、最後に開いた・保存した・読み直したときの文字列を比べて決める。インデントやキー順だけが違うファイルは、同じ内容として扱う。
 
@@ -288,18 +290,18 @@
 
 | パス | 内容 | 上限 |
 | --- | --- | --- |
-| `settings.json` | `selectedMembersCatalogId`、`selectedStatusesCatalogId`、`selectedColorsCatalogId`、`selectedFieldExtensionCatalogIds`、`calendarLabel`。どれも無くてよい | — |
+| `settings.json` | `selectedMembersCatalogId` などのカタログ ID は、古いインストール向けの fallback。運用中の使用中は `open-windows.json` に書く | — |
 | `members/<catalogId>.json` | 取り込んだメンバー JSON の本文 | 2MB |
 | `field-extensions/<catalogId>.json` | 取り込んだ拡張項目 JSON の本文 | 2MB |
 | `statuses/<catalogId>.json` | 取り込んだステータス一覧 JSON の本文 | 2MB |
 | `colors/<catalogId>.json` | 取り込んだ色の一覧 JSON の本文 | 2MB |
-| `calendar.json` | 取り込んだカレンダー JSON の本文 | 2MB |
-| `schedule-recovery/<ハッシュ>.json` | 未保存の控え。パスごとに1ファイル。`path`、`baselineJson`、`documentJson` | 10MB |
-| `schedule-filters/<ハッシュ>.json` | パスごとの絞り込みと折りたたみ。`version`（1 または 2）、`path`、絞り込みの各値（`filters` の中に `fieldFilters` を含む。`version` 1 のファイルは追加項目の条件を持たず、読み込み時は空にする。`version` 2 では `fieldFilters` がオブジェクトでないときは記録全体を初期値にする。オブジェクトのときは、型が合わないキーだけ外し、ほかの条件は戻す）、検索欄の対象（`name` または `note`）、帯の線をオフにしたマイルストングループの id の配列、帯の印をオフにしたマイルストンの id の配列、折りたたんだカテゴリ id の配列、折りたたんだグループ id の配列。`hiddenMilestoneIds` と折りたたみの配列が無い古いファイルは、それぞれ空として読む | 64KB |
-| `open-windows.json` | 開いていたウィンドウの順、`focusedLabel`、各ウィンドウの `label` と `path` またはサンプル。設定ファイルで開いたウィンドウは任意の `workspacePath` を含む | — |
+| `calendars/<catalogId>.json` | 取り込んだカレンダー JSON の本文（旧 `calendar.json` は初回起動時にここへ移す） | 各2MB |
+| `schedule-recovery/<ハッシュ>/<ラベル>.json` | 未保存の控え。ウィンドウラベルごとに1ファイル。`path`、`baselineJson`、`documentJson` | 10MB（1ファイルあたり） |
+| `schedule-filters/<ハッシュ>.json` | 旧形式（移行元）。`version`、`path`、絞り込み、検索欄の対象、帯の線・印、折りたたみ。初回に `open-windows.json` 各ウィンドウの `view` へ写したあと削除する | 64KB |
+| `open-windows.json` | 開いていたウィンドウの順、`focusedLabel`、任意の `displayMigrated`（表示設定の初回移行が終わった印）、各ウィンドウの `label` と `path` またはサンプル、`memberCatalogId`、`statusCatalogId`、`colorCatalogId`、`fieldExtensionCatalogIds`、`calendarCatalogId`、任意の `view`（絞り込みと折りたたみなど）、任意の `pxPerDay`（日・週・月）、任意の `scrollX` / `scrollY`、任意の `selectedTaskIds` / `lineageTaskId`、任意の `displayScale`（`auto` または固定倍率の文字列）、`rowDensity`（`comfortable` または `compact`）、`bubbleBorderWidth`（`thin`、`standard`、または `thick`）、`showLightning`（`true` または `false` のほか、移行前の localStorage 互換で `"1"` / `"0"`）、`sidebarColumns`（開始・終了・日数・進捗・ステータスのオンオフ）、`sidebarWidth`（表示倍率 1 のときの希望幅 px）、`excelColumns` と `excelFieldColumns`（書き出しの左の列の選び方）。設定ファイルで開いたウィンドウは任意の `workspacePath` を含む。閉じ終わったときにそのウィンドウの行を外す。強制破棄でそのラベルの控えが残っているときは行を残す。終了と更新の入れ直しのときだけ、開いていた記録を残す | — |
 | `recent-files.json` | `schedules` と `workspaces` の二つの配列。それぞれ最近開いたスケジュールと設定ファイルの絶対パス。新しいものが先頭、各最大 5 件。旧形式の単一配列は `schedules` だけとして読む | 64KB |
 
-控えの `path` は開いているスケジュールの絶対パスである。`baselineJson` は最後に開いた・保存した・読み直したときの内容、`documentJson` は画面の内容で、この2つはどちらも上の保存形式の文字列である。絞り込みの `path` も同じ絶対パスである。ハッシュは控えと同じ。初期値のときは絞り込みのファイルを置かない。サンプル（パスが無い）では控えも絞り込みも作らない。同じパスを複数のウィンドウで開いているとき、控えと絞り込みを書くのはそのパスを開いているウィンドウのうち前面のものだけである。`open-windows.json` は、ほかのウィンドウが残っているときに1枚閉じると、そのウィンドウだけ外す。最後の1枚を閉じるときと、アプリの終了時は、開いていた記録を残す。古い `last-schedule.json` と `schedule-recovery.json` は、初回起動時に上の形へ移してから消す。読めなかった古い控えは消さず、次回の起動で移し直す。ブラウザ版は控えもウィンドウ一覧も作らない。
+控えの `path` は開いているスケジュールの絶対パスである。`baselineJson` は最後に開いた・保存した・読み直したときの内容、`documentJson` は画面の内容で、この2つはどちらも上の保存形式の文字列である。ラベルは JSON には書かず、ファイル名がウィンドウラベルである。絞り込みの `path` も同じ絶対パスである。ハッシュはパス文字列の SHA-256 である。初期値のときは絞り込みのファイルを置かない。サンプル（パスが無い）では控えも絞り込みも作らない。同じパスを複数のウィンドウで開いているとき、未保存の控えはウィンドウごとに別ファイルである。絞り込みはウィンドウごとの `view` に書く。`open-windows.json` は、閉じ終わったときにそのウィンドウの行を外す。強制破棄でそのラベルの控えが残っているときは行を残す。終了するときだけ、開いていた記録を残す。起動時に、読める行の無い控えから行を足すが、ラベルファイルを掃除しては消さない。古い `last-schedule.json` と `schedule-recovery.json` は、初回起動時に上の形へ移してから消す。読めなかった古い控えは消さず、次回の起動で移し直す。ブラウザ版は控えもウィンドウ一覧も作らない。
 
 ブラウザ版は localStorage を使う。キーは次のとおりである。
 
@@ -313,16 +315,19 @@
 | `schedule-viewer/statuses/builtin-seeded` | 組み込みの三件を入れたかどうかの記録 |
 | `schedule-viewer/colors/catalogs` | 色の一覧のカタログ ID から本文への対応 |
 | `schedule-viewer/colors/selected` | 使用中の色の一覧のカタログ ID |
-| `schedule-viewer/calendar/body` | カレンダー JSON の本文 |
-| `schedule-viewer/calendar/label` | カレンダーの表示名 |
+| `schedule-viewer/calendars/catalogs` | カレンダー ID から本文への対応 |
+| `schedule-viewer/calendars/selected` | 使用中のカレンダー ID |
 | `schedule-viewer/display-scale` | 表示サイズ。`auto`、`0.5`、`0.75`、`1`、`1.25`、`1.5`、`2` のいずれか |
+| `schedule-viewer/row-density` | 行の密度。`comfortable`（画面では「標準」）または `compact` |
+| `schedule-viewer/show-lightning` | イナズマ線。`"1"` のとき表示、`"0"` のとき非表示（移行前の形式） |
+| `schedule-viewer/sidebar-columns` | 左一覧の追加列のオンオフ |
 | `schedule-viewer/color-scheme` | 配色。`light` または `dark`。システム設定に合わせるときはキーを消す |
-| `schedule-viewer/sidebar-width` | 左一覧の基準幅。表示倍率 1 のときの px。既定の 190 のときはキーを消す |
+| `schedule-viewer/sidebar-width` | 左一覧の基準幅。表示倍率 1 のときの px。既定の 260 のときはキーを消す |
 | `schedule-viewer/auto-update` | 自動更新。`on` のときだけ起動時に確認する。オフのときはキーを消す |
 | `schedule-viewer/excel-export-columns` | Excel 書き出しの左の列。担当、開始、終了、ステータス、先行、進捗、TODO、ノートのオンオフ。名前は常に含む |
 | `schedule-viewer/excel-export-field-columns` | Excel 書き出しの追加項目の列。使用中の定義の合成キーごとのオンオフ。初期はすべてオフ |
 
-表示サイズ、配色、左一覧の幅、自動更新のオンオフはデスクトップ版でも localStorage に置く。メンバー、ステータス一覧、色の一覧、カレンダーは、デスクトップ版ではアプリデータだけに置く。
+配色と自動更新のオンオフは、デスクトップ版でも localStorage（と `settings.json` の更新フラグ）に置く。表示サイズ、行の密度、イナズマ線、左一覧の列と幅、Excel 書き出しの列の選び方は、ブラウザ版だけ localStorage を読む。デスクトップ版は `open-windows.json` の各ウィンドウに置き、`displayMigrated` が付いたあとは localStorage の同名キーは読まない（キー自体は残してよい）。メンバー、ステータス一覧、色の一覧、カレンダーは、デスクトップ版ではアプリデータだけに置く。
 
 ## 検証のしかた
 

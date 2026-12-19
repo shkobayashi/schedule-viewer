@@ -22,7 +22,11 @@ import {
   serializeScheduleFilterPersistence,
 } from "../../model/scheduleFilterPersistence";
 import { loadRegressionSchedule, readRegressionText } from "../../test/searchErrorKeysFixtures";
-import type { ScheduleFileTauriInvoke } from "../../test/scheduleFileFlowInvoke";
+import {
+  createScheduleFileFlowInvoke,
+  FLOW_SCHEDULE_PATH as STARTUP_FLOW_PATH,
+  type ScheduleFileTauriInvoke,
+} from "../../test/scheduleFileFlowInvoke";
 
 const invoke = vi.hoisted(() => vi.fn<ScheduleFileTauriInvoke>());
 
@@ -318,5 +322,45 @@ describe("startup recovery flow", () => {
       expect(screen.getByTestId("filter-tags")).toHaveTextContent("回帰");
     });
     expect(screen.queryByText("未保存")).toBeNull();
+  });
+
+  it("clears last schedule path when pending open workspace binding fails", async () => {
+    const doc = loadRegressionSchedule("smoke.schedule.json");
+    const canonical = documentToJsonString(doc);
+    const flow = createScheduleFileFlowInvoke(doc);
+    const missingWorkspace = "/missing/bad-workspace.json";
+    flow.setReadJsonFileMissing([missingWorkspace]);
+    flow.setPendingScheduleOpen({
+      label: "main",
+      path: STARTUP_FLOW_PATH,
+      contents: canonical,
+      workspacePath: missingWorkspace,
+    });
+    invoke.mockImplementation(flow.invoke);
+    render(<ScheduleFileFlowHarness initialDocument={doc} />);
+    await waitFor(() => {
+      expect(screen.getByTestId("startup-settled")).toHaveTextContent("yes");
+    });
+    expect(flow.clearLastSchedulePathCalls).toBe(1);
+  });
+
+  it("keeps last schedule path when persisted startup workspace binding fails", async () => {
+    const doc = loadRegressionSchedule("smoke.schedule.json");
+    const canonical = documentToJsonString(doc);
+    const flow = createScheduleFileFlowInvoke(doc);
+    const missingWorkspace = "/missing/persisted-workspace.json";
+    flow.setReadJsonFileMissing([missingWorkspace]);
+    flow.resolveStartup({
+      path: STARTUP_FLOW_PATH,
+      workspacePath: missingWorkspace,
+      sample: false,
+      contents: canonical,
+    });
+    invoke.mockImplementation(flow.invoke);
+    render(<ScheduleFileFlowHarness initialDocument={doc} />);
+    await waitFor(() => {
+      expect(screen.getByTestId("startup-settled")).toHaveTextContent("yes");
+    });
+    expect(flow.clearLastSchedulePathCalls).toBe(0);
   });
 });

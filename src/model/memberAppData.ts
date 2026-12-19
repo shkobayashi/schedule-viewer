@@ -38,7 +38,7 @@ const memberCatalogAccess = createCatalogAppDataAccess({
   defaultIdFromFilename: "members",
 });
 
-const sampleSeedInFlight: { current: Promise<void> | null } = { current: null };
+const sampleSeedInFlight: { current: Promise<boolean> | null } = { current: null };
 
 export async function loadAppMembersSettings(): Promise<AppMembersSettings> {
   return memberCatalogAccess.loadAppSettings() as Promise<AppMembersSettings>;
@@ -82,6 +82,14 @@ export async function setSelectedMemberCatalog(
   catalogId: string | null,
 ): Promise<void> {
   return memberCatalogAccess.setSelectedCatalog(catalogId);
+}
+
+/** 設定ファイルなしで未選択の窓だけ、起動時にサンプル一覧 ID を open-windows に書く。 */
+export async function adoptMemberCatalogIfPlainUnset(
+  catalogId: string,
+): Promise<void> {
+  if (!isTauri()) return;
+  await invoke("adopt_member_catalog_if_plain_unset", { catalogId });
 }
 
 export type ClaimMemberCatalogEditResult = {

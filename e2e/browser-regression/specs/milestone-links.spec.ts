@@ -10,6 +10,7 @@ import {
   bootNormalPage,
   manualColorsSchedulePath,
   membersRegressionPath,
+  chartMilestoneBubbleSchedulePath,
   openScheduleFile,
   openSmokeSchedule,
   waitForTitle,
@@ -228,6 +229,30 @@ test("opens the note from the icon and from the menu", async ({ page }) => {
     has: page.locator(".context-menu-label", { hasText: "ノート" }),
   });
   await note.click();
+});
+
+test("deletes a milestone and its bubble in one undo", async ({ page }) => {
+  await openScheduleFile(page, chartMilestoneBubbleSchedulePath);
+  await waitForTitle(page, "ms-bubble");
+  await page.locator(".timeline-body").waitFor({ state: "visible" });
+  await page.getByRole("button", { name: "全体", exact: true }).click();
+  await expect(page.getByText("マイルストン吹き出し")).toBeVisible();
+  requireKonva();
+  const pt = await pointerOnMilestoneDiamond(page, "リリース");
+  if (!pt) throw new Error("milestone missing");
+  await page.mouse.click(pt.x, pt.y, { button: "right" });
+  await page
+    .locator(".context-menu [role='menuitem']", {
+      has: page.locator(".context-menu-label", { hasText: "削除" }),
+    })
+    .click();
+  const deleteDialog = page.getByRole("dialog", { name: "マイルストン削除" });
+  await expect(deleteDialog).toBeVisible();
+  await expect(deleteDialog.getByRole("button", { name: "残す" })).toHaveCount(0);
+  await confirmDelete(page);
+  await expect(page.getByText("マイルストン吹き出し")).toHaveCount(0);
+  await clickUndoOnce(page);
+  await expect(page.getByText("マイルストン吹き出し")).toBeVisible();
 });
 
 test("deletes a milestone used as a filter and leaves the selection", async ({ page }) => {

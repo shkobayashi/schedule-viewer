@@ -8,8 +8,8 @@
   "properties": {
     "schemaVersion": {
       "type": "integer",
-      "const": 8,
-      "description": "8: タスクの status を、ステータス一覧の id を書く文字列にする。任意の levels と outline で階層の段数を定義できる。7 以前は読み込み時に 8 へ移行し、status の値は変えない。7 はタスクに任意の tags（文字列配列）を足せる。マイルストンは milestoneGroups の groupId で帯の行に分ける。カテゴリとグループは id を持つ。タスクとマイルストンの confidence は tentative か committed。タスクの担当は assigneeId（未割当は null、一人は id の文字列、二人以上は入れた順の id 配列。マイルストンには付けない）。終了日はその日を含む。"
+      "const": 9,
+      "description": "9: ルートに任意の bubbles（行に付く吹き出し）を足せる。8 以前は読み込み時に 9 へ移行する。8: タスクの status を、ステータス一覧の id を書く文字列にする。任意の levels と outline で階層の段数を定義できる。7 はタスクに任意の tags（文字列配列）を足せる。マイルストンは milestoneGroups の groupId で帯の行に分ける。カテゴリとグループは id を持つ。タスクとマイルストンの confidence は tentative か committed。タスクの担当は assigneeId（未割当は null、一人は id の文字列、二人以上は入れた順の id 配列。マイルストンには付けない）。終了日はその日を含む。"
     },
     "title": {
       "type": "string",
@@ -28,6 +28,12 @@
       "minItems": 1,
       "items": { "$ref": "#/$defs/connection" },
       "description": "前後ではない繋がり。1件以上あるときだけ書く。"
+    },
+    "bubbles": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/bubble" },
+      "description": "行に付く吹き出し。1件以上あるときだけ書く。"
     },
     "levels": {
       "type": "array",
@@ -98,6 +104,93 @@
       "properties": {
         "text": { "type": "string", "minLength": 1 },
         "done": { "type": "boolean" }
+      }
+    },
+    "bubbleHexColor": {
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+      "description": "#rgb または #rrggbb。保存時は小文字の #rrggbb に正規化する。"
+    },
+    "bubbleAnchor": {
+      "type": "string",
+      "enum": ["n", "ne", "e", "se", "s", "sw", "w", "nw"],
+      "description": "読み込み時のみ。attach へ移行する。保存時は書かない。"
+    },
+    "bubbleAttachSide": {
+      "type": "string",
+      "enum": ["top", "right", "bottom", "left"]
+    },
+    "bubbleAttach": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["side", "ratio"],
+      "properties": {
+        "side": { "$ref": "#/$defs/bubbleAttachSide" },
+        "ratio": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "bubbleTarget": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "id"],
+          "properties": {
+            "kind": { "enum": ["row", "bar", "milestone", "bubble"] },
+            "id": { "$ref": "#/$defs/scheduleId" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "id", "peer"],
+          "properties": {
+            "kind": { "enum": ["predecessor", "connection"] },
+            "id": { "$ref": "#/$defs/scheduleId" },
+            "peer": { "$ref": "#/$defs/scheduleId" }
+          }
+        }
+      ]
+    },
+    "bubble": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "target", "dx", "dy", "width", "text"],
+      "properties": {
+        "id": { "$ref": "#/$defs/scheduleId" },
+        "target": { "$ref": "#/$defs/bubbleTarget" },
+        "attach": { "$ref": "#/$defs/bubbleAttach" },
+        "anchor": { "$ref": "#/$defs/bubbleAnchor" },
+        "dx": { "type": "number" },
+        "dy": { "type": "number" },
+        "width": { "type": "number", "minimum": 72 },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "1文字以上。改行を含めてよい。"
+        },
+        "fill": {
+          "$ref": "#/$defs/bubbleHexColor",
+          "description": "吹き出し本体の地。省略時はテーマの地。"
+        },
+        "textColor": {
+          "$ref": "#/$defs/bubbleHexColor",
+          "description": "吹き出し本文の色。省略時はテーマの文字色。"
+        },
+        "bold": {
+          "const": true,
+          "description": "太字。省略時は通常の太さ。"
+        },
+        "fontSize": {
+          "type": "string",
+          "enum": ["sm", "lg"],
+          "description": "本文のサイズ。sm は 10px、省略時は中（12px）、lg は 16px。"
+        },
+        "textAlign": {
+          "type": "string",
+          "enum": ["center", "right"],
+          "description": "本文の横方向の寄せ。省略時は左（CSS の start）。"
+        }
       }
     },
     "connection": {

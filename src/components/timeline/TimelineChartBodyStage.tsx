@@ -123,6 +123,7 @@ export type TimelineChartBodyStageProps = {
   explanationOverlayGeometry: ExplanationOverlayGeometry | null;
   explanationTrialBars: ExplanationTrialBarLayout[];
   explanationTrialPredecessorArcs: ExplanationTrialPredecessorArc[];
+  selectedBubbleIds?: readonly ScheduleId[];
   onSelectTask: (
     id: ScheduleId,
     mod: { shiftKey: boolean; metaKey: boolean; ctrlKey: boolean },
@@ -195,6 +196,7 @@ export function TimelineChartBodyStage({
   explanationOverlayGeometry,
   explanationTrialBars,
   explanationTrialPredecessorArcs,
+  selectedBubbleIds = [],
 }: TimelineChartBodyStageProps) {
   return (
 <Stage
@@ -358,6 +360,7 @@ export function TimelineChartBodyStage({
           exceeded={milestonesExceededBy(row.task, milestones)}
           selected={selectedTaskIds.has(row.task.id)}
           selectedTaskIds={selectedTaskIds}
+          selectedBubbleIds={selectedBubbleIds}
           allowResizeEdges={
             !selectedTaskIds.has(row.task.id) ||
             selectedTaskIds.size <= 1
@@ -549,6 +552,9 @@ export function TimelineChartBodyStage({
         onDragGeometry={onDragGeometry}
         registerDragCancel={registerDragCancel}
         chart={chart}
+        onTaskContextMenu={(clientX, clientY) =>
+          onTaskContextMenu(selectedRow.task.id, clientX, clientY)
+        }
       />
     ) : null}
     {dragPreviews?.map((preview) => (

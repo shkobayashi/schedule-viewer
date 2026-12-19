@@ -15,6 +15,7 @@ import {
   type DocumentHistory,
   type DocumentSnapshot,
 } from "../../model/history";
+import { speechBubblesOrEmpty } from "../../model/bubbles";
 import { coerceOutlineStorageDocument } from "../../model/mcpEditPlan";
 import {
   REPLACE_SCHEDULE_REJECT_REASON,
@@ -55,6 +56,7 @@ export type ScheduleDocumentCommitBridge = {
   setLevels: (levels: DocumentSnapshot["levels"]) => void;
   setOutline: (outline: DocumentSnapshot["outline"]) => void;
   setConnections: (connections: DocumentSnapshot["connections"]) => void;
+  setBubbles: (bubbles: DocumentSnapshot["bubbles"]) => void;
   setHiddenMilestoneGroupIds: Dispatch<SetStateAction<ScheduleId[]>>;
   setHiddenMilestoneIds: Dispatch<SetStateAction<ScheduleId[]>>;
   setTaskSelection: Dispatch<SetStateAction<TaskSelectionState>>;
@@ -73,6 +75,8 @@ export type ScheduleDocumentCommitBridge = {
   setDiskEpoch: Dispatch<SetStateAction<number>>;
   setReorderPreview: (value: unknown) => void;
   pruneUiForDocument: (snapshot: DocumentSnapshot) => void;
+  skipBubbleAutoSelectIdsRef: MutableRefObject<ReadonlySet<ScheduleId>>;
+  applyPartialFilterViewState: (update: { bubblesHidden?: boolean }) => void;
   clearExplanationSession: () => void;
   explanationViewRef: MutableRefObject<ExplanationViewState | null>;
   explanationOverlayRef: MutableRefObject<ExplanationOverlayState | null>;
@@ -102,6 +106,7 @@ function applySnapshotFields(
   bridge.setLevels(snapshot.levels);
   bridge.setOutline(snapshot.outline);
   bridge.setConnections(snapshot.connections);
+  bridge.setBubbles(snapshot.bubbles);
   bridge.setReorderPreview(null);
   bridge.pruneUiForDocument(snapshot);
   if (
@@ -141,6 +146,7 @@ export function useScheduleDocumentCommit({
         snap.outline,
         effectiveFieldDefs.length > 0 ? [...effectiveFieldDefs] : undefined,
         snap.connections,
+        snap.bubbles,
       ),
     [effectiveFieldDefs],
   );
@@ -169,6 +175,7 @@ export function useScheduleDocumentCommit({
       bridge.setLevels(pushed.applied.levels);
       bridge.setOutline(pushed.applied.outline);
       bridge.setConnections(pushed.applied.connections);
+      bridge.setBubbles(pushed.applied.bubbles);
     },
     [blockDocumentEditsRef, bridgeRef, syncHistoryUi],
   );
@@ -218,6 +225,9 @@ export function useScheduleDocumentCommit({
           reason: REPLACE_SCHEDULE_REJECT_REASON.startupRecovery,
         };
       }
+      const beforeBubbleIds = new Set(
+        speechBubblesOrEmpty(current.bubbles).map((bubble) => bubble.id),
+      );
       const next = snapshotFromDocument(coerceOutlineStorageDocument(document));
       const pushed = pushDocumentHistory(historyRef.current, current, next);
       if (!pushed) {
@@ -228,6 +238,15 @@ export function useScheduleDocumentCommit({
       if (!pushed.applied) {
         return { outcome: "unchanged", screenJson: currentJson };
       }
+      const addedBubbleIds = speechBubblesOrEmpty(pushed.applied.bubbles)
+        .map((bubble) => bubble.id)
+        .filter((id) => !beforeBubbleIds.has(id));
+      if (addedBubbleIds.length > 0) {
+        const skip = new Set(bridge.skipBubbleAutoSelectIdsRef.current);
+        for (const id of addedBubbleIds) skip.add(id);
+        bridge.skipBubbleAutoSelectIdsRef.current = skip;
+        bridge.applyPartialFilterViewState({ bubblesHidden: false });
+      }
       documentRef.current = pushed.applied;
       bridge.setTitle(pushed.applied.title);
       bridge.setCategories(pushed.applied.categories);
@@ -236,6 +255,7 @@ export function useScheduleDocumentCommit({
       bridge.setLevels(pushed.applied.levels);
       bridge.setOutline(pushed.applied.outline);
       bridge.setConnections(pushed.applied.connections);
+      bridge.setBubbles(pushed.applied.bubbles);
       bridge.pruneUiForDocument(pushed.applied);
       if (
         bridge.explanationViewRef.current != null ||
@@ -279,6 +299,7 @@ export function useScheduleDocumentCommit({
       bridge.setLevels(pushed.applied.levels);
       bridge.setOutline(pushed.applied.outline);
       bridge.setConnections(pushed.applied.connections);
+      bridge.setBubbles(pushed.applied.bubbles);
       bridge.setTaskSelection((current) =>
         pruneTaskSelection(
           pushed.applied!.categories,
@@ -306,7 +327,11 @@ export function useScheduleDocumentCommit({
   );
 
   const replaceDocument = useCallback(
-    (document: ScheduleDocument) => {
+    (
+      document: ScheduleDocument,
+      options?: { resetFileBoundView?: boolean },
+    ) => {
+      const resetFileBoundView = options?.resetFileBoundView ?? true;
       const bridge = bridgeRef.current;
       historyRef.current = createDocumentHistory();
       const snapshot = snapshotFromDocument(document);
@@ -318,21 +343,24 @@ export function useScheduleDocumentCommit({
       bridge.setLevels(snapshot.levels);
       bridge.setOutline(snapshot.outline);
       bridge.setConnections(snapshot.connections);
-      bridge.setHiddenMilestoneGroupIds([]);
-      bridge.setHiddenMilestoneIds([]);
-      bridge.setTaskSelection(emptyTaskSelection());
-      bridge.setLineageTaskId(null);
-      bridge.setDuplicatingTaskId(null);
-      bridge.setEditingNoteTaskId(null);
-      bridge.setEditingMilestoneId(null);
-      bridge.setCollapsed(new Set());
-      const defaultView = defaultScheduleFilterViewState();
-      bridge.setFilters(defaultView.filters);
-      bridge.setSearchField(defaultView.searchField);
-      bridge.setHiddenMilestoneGroupIds(defaultView.hiddenMilestoneGroupIds);
-      bridge.setHiddenMilestoneIds(defaultView.hiddenMilestoneIds);
-      bridge.setExplanationView(null);
-      bridge.setExplanationOverlay(null);
+      bridge.setBubbles(snapshot.bubbles);
+      if (resetFileBoundView) {
+        bridge.setHiddenMilestoneGroupIds([]);
+        bridge.setHiddenMilestoneIds([]);
+        bridge.setTaskSelection(emptyTaskSelection());
+        bridge.setLineageTaskId(null);
+        bridge.setDuplicatingTaskId(null);
+        bridge.setEditingNoteTaskId(null);
+        bridge.setEditingMilestoneId(null);
+        bridge.setCollapsed(new Set());
+        const defaultView = defaultScheduleFilterViewState();
+        bridge.setFilters(defaultView.filters);
+        bridge.setSearchField(defaultView.searchField);
+        bridge.setHiddenMilestoneGroupIds(defaultView.hiddenMilestoneGroupIds);
+        bridge.setHiddenMilestoneIds(defaultView.hiddenMilestoneIds);
+        bridge.setExplanationView(null);
+        bridge.setExplanationOverlay(null);
+      }
       bridge.setReorderPreview(null);
       syncHistoryUi();
     },
@@ -352,6 +380,7 @@ export function useScheduleDocumentCommit({
       bridge.setLevels(snapshot.levels);
       bridge.setOutline(snapshot.outline);
       bridge.setConnections(snapshot.connections);
+      bridge.setBubbles(snapshot.bubbles);
       bridge.setHiddenMilestoneGroupIds((hidden) =>
         pruneHiddenMilestoneGroupIds(hidden, snapshot.milestoneGroups),
       );

@@ -39,6 +39,10 @@ export const connectionsSchedulePath = path.join(
   repoRoot,
   "examples/connections/schedule.json",
 );
+export const chartMilestoneBubbleSchedulePath = path.join(
+  helperDir,
+  "../fixtures/chart-milestone-bubble.schedule.json",
+);
 export const manualColorsSchedulePath = path.join(
   repoRoot,
   "examples/manual-colors.schedule.json",

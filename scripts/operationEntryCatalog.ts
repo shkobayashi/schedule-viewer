@@ -3,7 +3,11 @@
  * アプリの副作用なく、import 可能なデータだけを集める。
  */
 import { readFileSync } from "node:fs";
-import { HAMBURGER_MENU_TAIL_ROWS, SHARED_FILE_MENU_ROWS } from "../src/model/appMenuStructure.ts";
+import {
+  HAMBURGER_MENU_MID_ROWS,
+  HAMBURGER_MENU_TAIL_ROWS,
+  SHARED_FILE_MENU_ROWS,
+} from "../src/model/appMenuStructure.ts";
 import { buildCommandPaletteItems, type CommandPaletteContext } from "../src/model/commandPalette.ts";
 import { commandPaletteCommandShortcut } from "../src/model/commandPaletteShortcuts.ts";
 import type { CommandPaletteCommandId } from "../src/model/commandPalette.ts";
@@ -100,6 +104,16 @@ const PALETTE_TEMPLATE_IDS = [
   "addTask",
   "addMilestone",
   "duplicateTask",
+  "addSpeechBubble",
+  "editSpeechBubble",
+  "deleteSpeechBubble",
+  "toggleSpeechBubbleBold",
+  "setSpeechBubbleFontSizeSm",
+  "setSpeechBubbleFontSizeMd",
+  "setSpeechBubbleFontSizeLg",
+  "selectNextSpeechBubble",
+  "selectPreviousSpeechBubble",
+  "toggleBubblesHidden",
 ] as const satisfies readonly CommandPaletteCommandId[];
 
 function defaultPaletteContext(
@@ -118,7 +132,15 @@ function defaultPaletteContext(
     selectedTaskId: "t1",
     selectedTaskCount: 1,
     linkSourceId: null,
+    linkKind: null,
     lineageActive: false,
+    selectedBubbleId: null,
+    speechBubbleTextEditing: false,
+    speechBubbleTargetRowId: null,
+    speechBubbleTargetRowKind: null,
+    visibleSpeechBubbleCount: 0,
+    bubblesHidden: false,
+    filterPanelOpen: false,
     ...overrides,
   };
 }
@@ -145,6 +167,7 @@ function collectPaletteLabels(): {
     defaultPaletteContext({ fileBusy: true }),
     defaultPaletteContext({ selectedTaskId: null, selectedTaskCount: 0 }),
     defaultPaletteContext({ linkSourceId: "t1", selectedTaskId: null }),
+    defaultPaletteContext({ bubblesHidden: true }),
   ];
 
   for (const ctx of contexts) {
@@ -194,6 +217,8 @@ function collectContextMenuOutputs(): {
     { lineageActive: true },
     { lineageActive: false },
     { levelName: "段", childName: "子" },
+    { collapsedOnScreen: true },
+    { collapsedOnScreen: false },
   ];
   for (const id of ids) {
     for (const ctx of contexts) {
@@ -330,8 +355,12 @@ export function parseToolbarUiSourceFromText(
     "App.tsx explanation-banner-dismiss",
   );
   const linkNamedTemplate = requireExtracted(
-    toolbar.match(/linkSourceName \? `([^`]+)` : OPERATION_FORMAL\.link/)?.[1],
-    "Toolbar.tsx linkSourceName template",
+    toolbar.match(/: linkSourceName\s*\n\s*\? `([^`]+)`/)?.[1],
+    "Toolbar.tsx link predecessor named label",
+  );
+  const linkConnectionNamedTemplate = requireExtracted(
+    toolbar.match(/&& linkSourceName\s*\n\s*\? `([^`]+)`/)?.[1],
+    "Toolbar.tsx link connection named label",
   );
 
   return {
@@ -354,6 +383,7 @@ export function parseToolbarUiSourceFromText(
     externalReloadLabel,
     explanationDismissLabel,
     linkNamedTemplate,
+    linkConnectionNamedTemplate,
   };
 }
 
@@ -433,8 +463,15 @@ function buildToolbarByOperation(
       noteMetadata: ["系統 split メニュー"],
     },
     "線を引くモード": {
-      backtickStatic: [f.link, ui.linkNamedTemplate],
-      structuralText: ["または"],
+      backtickStatic: [f.link, ui.linkNamedTemplate, "前後の線"],
+      structuralText: ["または", "／"],
+      cellKeywords: ["split", "メニュー"],
+      dynamicUnverified: ["linkSourceName"],
+      noteMetadata: ["split 主ボタンで前後の線", "split メニュー"],
+    },
+    "繋がりを足す": {
+      backtickStatic: [f.addConnection, ui.linkConnectionNamedTemplate],
+      structuralText: ["または", "split メニュー"],
       dynamicUnverified: ["linkSourceName"],
     },
     "取り消し": { ownerFormal: "undo" },
@@ -454,6 +491,9 @@ function buildToolbarByOperation(
     "説明を消す": {
       backtickStatic: [ui.explanationDismissLabel],
       noteMetadata: ["バナー"],
+    },
+    "吹き出しを隠す／表示": {
+      toolbarShortKeys: ["speechBubbles"],
     },
   };
 }
@@ -630,6 +670,7 @@ export function buildOperationEntryCatalog() {
     (row): row is Extract<typeof row, { kind: "action" }> => row.kind === "action",
   ).map((row) => row.label);
 
+  const hamburgerMidLabels = HAMBURGER_MENU_MID_ROWS.map((row) => row.label);
   const hamburgerTailLabels = HAMBURGER_MENU_TAIL_ROWS.map((row) => row.label);
 
   const shortcutRefMac = shortcutReferenceRows(true);
@@ -654,6 +695,7 @@ export function buildOperationEntryCatalog() {
     paletteConditionalCommands: palette.conditionalCommands,
     paletteCommandIds: [...PALETTE_TEMPLATE_IDS],
     sharedFileMenuLabels,
+    hamburgerMidLabels,
     hamburgerTailLabels,
     hamburgerExtraLabels: [OPERATION_FORMAL.clearRecentHistory],
     macosPredefinedMenuIds: parseMacOSPredefinedMenuIds(),

@@ -18,15 +18,23 @@ import {
   matchGoToday,
   matchOpenSettings,
   matchRenameF2,
+  matchSpeechBubbleCollapseShortcut,
+  matchSpeechBubbleStepShortcut,
   matchToggleConfidence,
   matchToggleFilterPanel,
   matchToggleLineage,
+  matchConnectionLinkShortcut,
   matchViewTier,
   type DisplayScaleDirection,
   type ReorderTaskDirection,
   type ShortcutKeyEvent,
   type ViewTierShortcut,
 } from "../model/shortcuts";
+import type { ChartLinkKind } from "../model/chartLinkMode";
+import {
+  singleBubbleActionAllowed,
+  soleSelectedBubbleId,
+} from "../model/speechBubbleSelection";
 import type { ScheduleId } from "../model/types";
 
 export type AppKeyTarget = {
@@ -38,6 +46,7 @@ export type AppKeyAction =
   | { type: "scroll"; x: number; y: number }
   | { type: "clearLink" }
   | { type: "toggleLink" }
+  | { type: "toggleConnectionLink" }
   | { type: "note" }
   | { type: "edit" }
   | { type: "focusDetailName" }
@@ -73,6 +82,11 @@ export type AppKeyAction =
   | { type: "toggleLineage" }
   | { type: "toggleFilterPanel" }
   | { type: "toggleTaskConfidence" }
+  | { type: "editSpeechBubble"; bubbleId?: ScheduleId }
+  | { type: "selectSpeechBubblePrev" }
+  | { type: "selectSpeechBubbleNext" }
+  | { type: "toggleSpeechBubbleCollapse" }
+  | { type: "expandSpeechBubble"; bubbleId: ScheduleId }
   | { type: "none" };
 
 export type AppKeyDecision = {
@@ -80,6 +94,15 @@ export type AppKeyDecision = {
   closeMenu: boolean;
   action: AppKeyAction;
 };
+
+function speechBubbleEditTarget(input: {
+  selectedBubbleId: ScheduleId | null;
+  hoveredBubbleId: ScheduleId | null;
+  speechBubbleTextEditing: boolean;
+}): ScheduleId | null {
+  if (input.speechBubbleTextEditing) return null;
+  return input.hoveredBubbleId ?? input.selectedBubbleId;
+}
 
 export function allowsDocumentUndo(input: {
   dialogOpen: boolean;
@@ -102,6 +125,7 @@ export function decideAppKey(input: {
   menuOpen: boolean;
   target: AppKeyTarget;
   linkSourceId: ScheduleId | null;
+  linkKind: ChartLinkKind | null;
   fileBusy: boolean;
   pointer: ChartPointer;
   selectedTaskId: ScheduleId | null;
@@ -113,7 +137,27 @@ export function decideAppKey(input: {
   groupTaskCount: number;
   diffStripListFocused: boolean;
   filterPanelOpen: boolean;
+  selectedBubbleId: ScheduleId | null;
+  selectedBubbleIds?: readonly ScheduleId[];
+  selectedTaskIds?: readonly ScheduleId[];
+  hoveredBubbleId?: ScheduleId | null;
+  speechBubbleTextEditing: boolean;
+  speechBubbleDragInteractionLocked?: boolean;
+  visibleSpeechBubbleCount: number;
+  isSpeechBubbleCollapsed?: (bubbleId: ScheduleId) => boolean;
 }): AppKeyDecision {
+  const hoveredBubbleId = input.hoveredBubbleId ?? null;
+  const selectedBubbleIds =
+    input.selectedBubbleIds ??
+    (input.selectedBubbleId != null ? [input.selectedBubbleId] : []);
+  const selectedTaskIds = input.selectedTaskIds ?? [];
+  const soleSelectedBubble = soleSelectedBubbleId(selectedBubbleIds);
+  const bubbleSingleActionAllowed = singleBubbleActionAllowed(
+    selectedBubbleIds,
+    selectedTaskIds,
+  );
+  const bothSelectionEmpty =
+    selectedBubbleIds.length === 0 && selectedTaskIds.length === 0;
   const { event } = input;
   const targetFields = input.target ?? {
     tagName: "",
@@ -303,13 +347,75 @@ export function decideAppKey(input: {
     dialogOpen: input.dialogOpen,
     blocksEditKeys,
     selectedTaskCount: input.selectedTaskCount,
+    selectedBubbleCount: selectedBubbleIds.length,
     commandPaletteOpen: input.commandPaletteOpen,
   };
+  const speechBubbleNavCtx = {
+    dialogOpen: input.dialogOpen,
+    blocksEditKeys,
+    filterPanelOpen: input.filterPanelOpen,
+    linkSourceId: input.linkSourceId,
+    speechBubbleTextEditing: input.speechBubbleTextEditing,
+    visibleSpeechBubbleCount: input.visibleSpeechBubbleCount,
+  };
+  const speechBubbleStep = matchSpeechBubbleStepShortcut(
+    event,
+    speechBubbleNavCtx,
+  );
+  if (speechBubbleStep != null) {
+    return {
+      preventDefault: true,
+      closeMenu: true,
+      action: {
+        type:
+          speechBubbleStep === "prev"
+            ? "selectSpeechBubblePrev"
+            : "selectSpeechBubbleNext",
+      },
+    };
+  }
+  let collapseTargetId: ScheduleId | null = null;
+  if (bubbleSingleActionAllowed && soleSelectedBubble != null) {
+    collapseTargetId = soleSelectedBubble;
+  } else if (bothSelectionEmpty && hoveredBubbleId != null) {
+    collapseTargetId = hoveredBubbleId;
+  }
+  if (
+    collapseTargetId != null &&
+    matchSpeechBubbleCollapseShortcut(event, {
+      ...speechBubbleNavCtx,
+      selectedBubbleId: collapseTargetId,
+    })
+  ) {
+    return {
+      preventDefault: true,
+      closeMenu: true,
+      action: { type: "toggleSpeechBubbleCollapse" },
+    };
+  }
   if (matchGoToday(event, navEditCtx)) {
     return {
       preventDefault: true,
       closeMenu: true,
       action: { type: "goToday" },
+    };
+  }
+  if (
+    event.key === "F2" &&
+    !input.dialogOpen &&
+    !blocksEditKeys &&
+    bubbleSingleActionAllowed &&
+    soleSelectedBubble != null &&
+    !input.speechBubbleTextEditing
+  ) {
+    const bubbleId = soleSelectedBubble;
+    const collapsed = input.isSpeechBubbleCollapsed?.(bubbleId) ?? false;
+    return {
+      preventDefault: true,
+      closeMenu: true,
+      action: collapsed
+        ? { type: "expandSpeechBubble", bubbleId }
+        : { type: "editSpeechBubble", bubbleId },
     };
   }
   if (matchRenameF2(event, navEditCtx)) {
@@ -443,7 +549,7 @@ export function decideAppKey(input: {
     if (input.menuOpen) {
       return { preventDefault, closeMenu: false, action: { type: "none" } };
     }
-    if (input.linkSourceId != null) {
+    if (input.linkSourceId != null || input.linkKind != null) {
       return {
         preventDefault: true,
         closeMenu: false,
@@ -451,6 +557,27 @@ export function decideAppKey(input: {
       };
     }
     return { preventDefault, closeMenu: false, action: { type: "none" } };
+  }
+
+  if (
+    matchConnectionLinkShortcut(event, {
+      dialogOpen: input.dialogOpen,
+      blocksLinkKeys,
+    })
+  ) {
+    const preventConnectionLink = true;
+    if (event.repeat) {
+      return {
+        preventDefault: preventConnectionLink,
+        closeMenu: true,
+        action: { type: "none" },
+      };
+    }
+    return {
+      preventDefault: preventConnectionLink,
+      closeMenu: true,
+      action: { type: "toggleConnectionLink" },
+    };
   }
 
   const shortcut = matchAppShortcut(event, {
@@ -473,8 +600,33 @@ export function decideAppKey(input: {
       return { preventDefault, closeMenu: true, action: { type: "toggleLink" } };
     }
     if (shortcut === "edit") {
+      if (input.speechBubbleDragInteractionLocked) {
+        return { preventDefault, closeMenu: true, action: { type: "none" } };
+      }
       if (input.linkSourceId != null) {
         return { preventDefault, closeMenu: true, action: { type: "none" } };
+      }
+      const bubbleEditId = speechBubbleEditTarget({
+        selectedBubbleId: soleSelectedBubble,
+        hoveredBubbleId,
+        speechBubbleTextEditing: input.speechBubbleTextEditing,
+      });
+      if (bubbleEditId != null) {
+        if (
+          !singleBubbleActionAllowed(selectedBubbleIds, selectedTaskIds) &&
+          !(bothSelectionEmpty && hoveredBubbleId != null)
+        ) {
+          return { preventDefault, closeMenu: true, action: { type: "none" } };
+        }
+        const collapsed =
+          input.isSpeechBubbleCollapsed?.(bubbleEditId) ?? false;
+        return {
+          preventDefault,
+          closeMenu: true,
+          action: collapsed
+            ? { type: "expandSpeechBubble", bubbleId: bubbleEditId }
+            : { type: "editSpeechBubble" },
+        };
       }
       return {
         preventDefault,
@@ -495,6 +647,12 @@ export function decideAppKey(input: {
             kind: hovered.kind,
           },
         };
+      }
+      if (
+        input.selectedBubbleId != null &&
+        !input.speechBubbleTextEditing
+      ) {
+        return { preventDefault, closeMenu: true, action: { type: "none" } };
       }
       if (input.selectedTaskCount > 0) {
         return { preventDefault, closeMenu: true, action: { type: "deleteTask" } };

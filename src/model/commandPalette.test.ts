@@ -15,7 +15,15 @@ const idle = {
   selectedTaskId: "t1",
   selectedTaskCount: 1,
   linkSourceId: null,
+  linkKind: null,
   lineageActive: false,
+  selectedBubbleId: null,
+  speechBubbleTextEditing: false,
+  speechBubbleTargetRowId: null,
+  speechBubbleTargetRowKind: null,
+  visibleSpeechBubbleCount: 0,
+  bubblesHidden: false,
+  filterPanelOpen: false,
 };
 
 describe("filterCommandPaletteItems", () => {
@@ -97,6 +105,37 @@ describe("buildCommandPaletteItems", () => {
     ).toBe("複製");
   });
 
+  it("includes add connection command with shortcut hint via shortcuts module", () => {
+    const items = buildCommandPaletteItems(idle);
+    const addConnection = items.find(
+      (item) => item.kind === "command" && item.id === "addConnection",
+    );
+    expect(addConnection?.label).toBe("繋がり");
+    expect(addConnection?.enabled).toBe(true);
+    const connectionMode = buildCommandPaletteItems({
+      ...idle,
+      selectedTaskId: null,
+      selectedTaskCount: 0,
+      linkSourceId: "t1",
+      linkKind: "connection",
+    });
+    expect(
+      connectionMode.find(
+        (item) => item.kind === "command" && item.id === "addConnection",
+      )?.enabled,
+    ).toBe(true);
+    const idleNoSelection = buildCommandPaletteItems({
+      ...idle,
+      selectedTaskId: null,
+      selectedTaskCount: 0,
+    });
+    expect(
+      idleNoSelection.find(
+        (item) => item.kind === "command" && item.id === "addConnection",
+      )?.enabled,
+    ).toBe(false);
+  });
+
   it("includes edit title command", () => {
     const items = buildCommandPaletteItems(idle);
     expect(
@@ -171,6 +210,90 @@ describe("buildCommandPaletteItems", () => {
         (item) => item.kind === "command" && item.id === "clearRecentHistory",
       )?.enabled,
     ).toBe(true);
+  });
+
+  it("enables speech bubble commands from task row and bubble selection", () => {
+    const withTask = buildCommandPaletteItems({
+      ...idle,
+      speechBubbleTargetRowId: "t1",
+      speechBubbleTargetRowKind: "task",
+    });
+    expect(
+      withTask.find(
+        (item) => item.kind === "command" && item.id === "addSpeechBubble",
+      )?.enabled,
+    ).toBe(true);
+  });
+
+  it("disables speech bubble add in link mode and enables edit when a bubble is selected", () => {
+    const linked = buildCommandPaletteItems({ ...idle, linkSourceId: "t1" });
+    expect(
+      linked.find(
+        (item) => item.kind === "command" && item.id === "addSpeechBubble",
+      )?.enabled,
+    ).toBe(false);
+    const withBubble = buildCommandPaletteItems({
+      ...idle,
+      selectedBubbleId: "b1",
+      visibleSpeechBubbleCount: 2,
+    });
+    expect(
+      withBubble.find(
+        (item) => item.kind === "command" && item.id === "editSpeechBubble",
+      )?.enabled,
+    ).toBe(true);
+    expect(
+      withBubble.find(
+        (item) =>
+          item.kind === "command" && item.id === "deleteSpeechBubble",
+      )?.enabled,
+    ).toBe(true);
+    expect(
+      buildCommandPaletteItems({
+        ...idle,
+        selectedBubbleId: "b1",
+        visibleSpeechBubbleCount: 2,
+        speechBubbleTextEditing: true,
+      }).find(
+        (item) => item.kind === "command" && item.id === "editSpeechBubble",
+      )?.enabled,
+    ).toBe(false);
+  });
+
+  it("toggleBubblesHidden_labelShowsCurrentState", () => {
+    const shown = buildCommandPaletteItems({ ...idle, bubblesHidden: false });
+    const hidden = buildCommandPaletteItems({ ...idle, bubblesHidden: true });
+    const pick = (items: ReturnType<typeof buildCommandPaletteItems>) =>
+      items.find(
+        (item) => item.kind === "command" && item.id === "toggleBubblesHidden",
+      );
+    expect(pick(shown)?.label).toBe("吹き出しを隠す");
+    expect(pick(hidden)?.label).toBe("吹き出しを表示");
+  });
+
+  it("palette_togglesBoldOnSelectedBubble", () => {
+    const withBubble = buildCommandPaletteItems({
+      ...idle,
+      selectedBubbleId: "b1",
+      visibleSpeechBubbleCount: 1,
+    });
+    expect(
+      withBubble.find(
+        (item) =>
+          item.kind === "command" && item.id === "toggleSpeechBubbleBold",
+      )?.enabled,
+    ).toBe(true);
+    expect(
+      buildCommandPaletteItems({
+        ...idle,
+        selectedBubbleId: "b1",
+        visibleSpeechBubbleCount: 1,
+        speechBubbleTextEditing: true,
+      }).find(
+        (item) =>
+          item.kind === "command" && item.id === "toggleSpeechBubbleBold",
+      )?.enabled,
+    ).toBe(false);
   });
 
   it("omits recent entries when empty or not desktop", () => {

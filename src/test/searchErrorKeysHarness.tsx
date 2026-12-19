@@ -369,10 +369,12 @@ export const SearchErrorKeysChrome = forwardRef<
     selectedTaskId: selection.activeId,
     selectedTaskIds: selection.ids,
     linkSourceId,
+    linkKind: linkSourceId == null ? null : "predecessor",
     startupSettled: true,
     toggleLinkMode: () => {
       setLinkSourceId((current) => (current != null ? null : selection.activeId));
     },
+    toggleConnectionLinkMode: () => {},
     openTaskNote: setNoteTaskId,
     clearLinkMode: () => setLinkSourceId(null),
     removePredecessorLink: noop,
@@ -510,6 +512,15 @@ export const SearchErrorKeysChrome = forwardRef<
       setLineageTaskId(taskId);
       setLineageIncludesConnections(false);
     },
+    startConnectionLink: noop,
+    createSpeechBubbleForRow: noop,
+    createSpeechBubbleForTaskContextMenu: noop,
+    createSpeechBubbleForLinkContextMenu: noop,
+    createSpeechBubbleForMilestoneContextMenu: noop,
+    createSpeechBubbleForBubbleContextMenu: noop,
+    deleteSpeechBubble: noop,
+    toggleSpeechBubbleCollapsed: noop,
+    commitSpeechBubbleStyle: noop,
   };
   const menuItems =
     menu == null
@@ -531,6 +542,10 @@ export const SearchErrorKeysChrome = forwardRef<
           lineageTaskId,
           commandKey: false,
           canDeleteOutlineBranch: () => false,
+          bubbles: doc.bubbles,
+          speechBubbleTextEditing: false,
+          speechBubbleCollapsed: false,
+          colorScheme: "light",
           handlers: menuHandlers,
         });
   const noteTask = noteTaskId == null ? null : findTask(doc.categories, noteTaskId);
@@ -595,10 +610,12 @@ export const SearchErrorKeysChrome = forwardRef<
           setLineageIncludesConnections(true);
         }}
         linkSourceName={linkSourceId == null ? null : "線"}
+        linkKind={linkSourceId == null ? null : "predecessor"}
         canStartLink={selection.activeId != null || linkSourceId != null}
-        onToggleLink={() =>
+        onLinkMainButton={() =>
           setLinkSourceId((current) => (current != null ? null : selection.activeId))
         }
+        onRequestChartLink={() => {}}
         onFiltersChange={updateFilters}
         onPatchFieldFilter={(def, patch) => {
           setFilters((prev) => {
@@ -856,7 +873,7 @@ export const SearchErrorKeysChrome = forwardRef<
         saveStatusClickable={false}
         onSaveStatusClick={noop}
         membersCatalogLabel={members == null ? null : "回帰メンバー"}
-        membersCatalogError="メンバーの確認"
+        membersCatalogError="スキーマバージョン: 1 である必要があります"
         calendarError={calendarError}
         colorsCatalogError={null}
         tier="day"
@@ -883,7 +900,15 @@ export const SearchErrorKeysChrome = forwardRef<
           selectedTaskId: selection.activeId,
           selectedTaskCount: selection.ids.length,
           linkSourceId,
+          linkKind: linkSourceId == null ? null : "predecessor",
           lineageActive: lineageTaskId != null,
+          selectedBubbleId: null,
+          speechBubbleTextEditing: false,
+          speechBubbleTargetRowId: null,
+          speechBubbleTargetRowKind: null,
+          visibleSpeechBubbleCount: 0,
+          bubblesHidden: false,
+          filterPanelOpen: false,
         }}
         onClose={() => setPaletteOpen(false)}
         onRun={(target) => {

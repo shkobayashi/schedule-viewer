@@ -9,7 +9,20 @@ export type ContextMenuItem =
       shortcut?: string;
       icon?: ReactNode;
       danger?: boolean;
+      checked?: boolean;
       onSelect: () => void;
+    }
+  | {
+      type: "label";
+      id: string;
+      label: string;
+    }
+  | {
+      type: "color";
+      id: string;
+      label: string;
+      value: string;
+      onChange: (value: string) => void;
     }
   | { type: "separator"; id: string };
 
@@ -30,9 +43,21 @@ export type ContextMenuTarget =
       date: string;
       groupId: ScheduleId | null;
     }
-  | { kind: "milestoneGroup"; groupId: ScheduleId };
+  | { kind: "milestoneGroup"; groupId: ScheduleId }
+  | { kind: "speechBubble"; bubbleId: ScheduleId };
 
-export type ContextMenuState = ContextMenuTarget & { x: number; y: number };
+export type ContextMenuTaskSurface = "chart" | "sidebar";
+
+export type ContextMenuState =
+  | (Extract<ContextMenuTarget, { kind: "task" }> & {
+      x: number;
+      y: number;
+      surface: ContextMenuTaskSurface;
+    })
+  | (Exclude<ContextMenuTarget, { kind: "task" }> & {
+      x: number;
+      y: number;
+    });
 
 export function contextMenuTarget(state: ContextMenuState): ContextMenuTarget {
   switch (state.kind) {
@@ -61,5 +86,7 @@ export function contextMenuTarget(state: ContextMenuState): ContextMenuTarget {
       };
     case "milestoneGroup":
       return { kind: "milestoneGroup", groupId: state.groupId };
+    case "speechBubble":
+      return { kind: "speechBubble", bubbleId: state.bubbleId };
   }
 }

@@ -1040,6 +1040,9 @@ export function FilterPanel({
         }}
       >
         <div className="filter-panel-scroll" ref={scrollRef}>
+          <p className="settings-note filter-panel-scope-note">
+            このウィンドウだけの絞り込みです。
+          </p>
           <div className="filter-panel-grid" ref={gridRef}>
         <label className="filter-panel-field">
           <span>担当者</span>

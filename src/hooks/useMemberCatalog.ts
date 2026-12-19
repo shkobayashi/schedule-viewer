@@ -1,4 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  catalogSelectionClearedMessage,
+  MEMBER_CATALOG_LOAD_FAILURE_STATUS_LABEL,
+  wasCatalogSelectionCleared,
+} from "../model/catalogSelectionCleared";
 import type { Member } from "../model/memberTypes";
 import {
   deleteMemberCatalog,
@@ -19,12 +24,24 @@ export function useMemberCatalog() {
   const [members, setMembers] = useState<Member[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const priorSelectedRef = useRef<string | null>(null);
+  const clearedNoticeRef = useRef<string | null>(null);
 
   const refresh = useCallback(async () => {
     setLoading(true);
-    setError(null);
     try {
       const nextSettings = await loadAppMembersSettings();
+      const catalogIds = nextSettings.catalogs.map((c) => c.id);
+      if (
+        wasCatalogSelectionCleared(
+          priorSelectedRef.current,
+          nextSettings.selectedCatalogId,
+          catalogIds,
+        )
+      ) {
+        clearedNoticeRef.current = catalogSelectionClearedMessage("members");
+      }
+      priorSelectedRef.current = nextSettings.selectedCatalogId;
       setSettings(nextSettings);
       if (nextSettings.selectedCatalogId) {
         const doc = await readMemberCatalog(nextSettings.selectedCatalogId);
@@ -32,9 +49,15 @@ export function useMemberCatalog() {
       } else {
         setMembers(null);
       }
+      setError(clearedNoticeRef.current);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "メンバー設定を読み込めませんでした。");
+      clearedNoticeRef.current = null;
       setMembers(null);
+      setError(
+        err instanceof Error
+          ? err.message
+          : MEMBER_CATALOG_LOAD_FAILURE_STATUS_LABEL,
+      );
     } finally {
       setLoading(false);
     }
@@ -46,9 +69,9 @@ export function useMemberCatalog() {
 
   const selectCatalog = useCallback(
     async (catalogId: string | null) => {
+      clearedNoticeRef.current = null;
       await setSelectedMemberCatalog(catalogId);
       await refresh();
-      bumpSharedSettingsRevision();
     },
     [refresh],
   );

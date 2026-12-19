@@ -727,10 +727,10 @@ function validateToolbarOperationSpec(row, cell, spec, catalog, errors, unverifi
         continue;
       }
       if (lit.includes("${linkSourceName}")) {
-        const expectedPrefix = catalog.toolbarUiSource.linkNamedTemplate.replace(
-          "${linkSourceName}",
-          "",
-        );
+        const namedTemplate = lit.includes("繋がり:")
+          ? catalog.toolbarUiSource.linkConnectionNamedTemplate
+          : catalog.toolbarUiSource.linkNamedTemplate;
+        const expectedPrefix = namedTemplate.replace("${linkSourceName}", "");
         const match = cell.match(/`([^`]*\$\{linkSourceName\}[^`]*)`/);
         if (!match) {
           report(
@@ -750,11 +750,15 @@ function validateToolbarOperationSpec(row, cell, spec, catalog, errors, unverifi
             );
           }
         }
-        if (!cell.includes("`" + catalog.operationFormal.link + "`")) {
+        const ownerFormal =
+          expectedPrefix === "繋がり: "
+            ? catalog.operationFormal.addConnection
+            : catalog.operationFormal.link;
+        if (!cell.includes("`" + ownerFormal + "`")) {
           report(
             row,
             "ツールバー",
-            `線を引くモード行に静的ラベル「${catalog.operationFormal.link}」の引用が無い`,
+            `線を引くモード行に静的ラベル「${ownerFormal}」の引用が無い`,
             errors,
           );
         }
@@ -1030,6 +1034,7 @@ function validateSharedMenus(row, catalog, errors) {
       if (
         core &&
         !catalog.sharedFileMenuLabels.includes(core) &&
+        !(catalog.hamburgerMidLabels ?? []).includes(core) &&
         !catalog.hamburgerTailLabels.includes(core) &&
         !(catalog.hamburgerExtraLabels ?? []).includes(core) &&
         !/^設定（/.test(hamburger)
@@ -1352,6 +1357,38 @@ function validateShortcut(row, catalog, errors, unverified, shortcutActionsMatch
     }
     if (!errors.some((e) => e.includes("addTaskShortcutHint"))) {
       shortcutActionsMatched.add("タスクを追加");
+    }
+    return;
+  }
+
+  if (commandId === "editSpeechBubble") {
+    const hint = expected.mac ?? expected.win ?? "";
+    if (
+      hint &&
+      !shortcutHintMatchesCell(cell.replace(/（[^）]*）/g, ""), hint)
+    ) {
+      report(
+        row,
+        "ショートカット",
+        `「${cell}」が commandPaletteCommandShortcut(editSpeechBubble) の「${hint}」と一致しない`,
+        errors,
+      );
+    }
+    return;
+  }
+
+  if (commandId === "deleteSpeechBubble") {
+    const cleaned = cell.replace(/（[^）]*）/g, "");
+    if (
+      expected.win &&
+      !shortcutHintMatchesCell(cleaned, expected.win)
+    ) {
+      report(
+        row,
+        "ショートカット",
+        `「${cell}」が commandPaletteCommandShortcut(deleteSpeechBubble) の「${expected.win}」と一致しない`,
+        errors,
+      );
     }
     return;
   }

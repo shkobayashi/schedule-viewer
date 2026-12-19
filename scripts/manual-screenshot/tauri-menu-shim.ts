@@ -11,6 +11,10 @@ export const MenuItem = {
   new: async () => noopItem(),
 };
 
+export const CheckMenuItem = {
+  new: async () => noopItem(),
+};
+
 export const Submenu = {
   new: async () => ({}),
 };

@@ -22,7 +22,7 @@ export type HierarchyRowKind = "top" | "middle" | "taskParent";
 
 export type ScheduleId = string;
 
-export const SCHEDULE_SCHEMA_VERSION = 8;
+export const SCHEDULE_SCHEMA_VERSION = 9;
 
 /** マイルストン帯の行。タスクのカテゴリ・グループとは別。 */
 export type MilestoneGroup = {
@@ -99,6 +99,47 @@ export type TaskConnection = {
   label: string;
 };
 
+export type BubbleAnchor = "n" | "ne" | "e" | "se" | "s" | "sw" | "w" | "nw";
+
+export type BubbleAttachSide = "top" | "right" | "bottom" | "left";
+
+export type BubbleAttach = {
+  side: BubbleAttachSide;
+  ratio: number;
+};
+
+export type SpeechBubbleTarget =
+  | { kind: "row"; id: ScheduleId }
+  | { kind: "bar"; id: ScheduleId }
+  | { kind: "milestone"; id: ScheduleId }
+  | { kind: "predecessor"; id: ScheduleId; peer: ScheduleId }
+  | { kind: "connection"; id: ScheduleId; peer: ScheduleId }
+  | { kind: "bubble"; id: ScheduleId };
+
+/** 吹き出し本文のサイズ。`md`（12px）は省略する。 */
+export type SpeechBubbleFontSize = "sm" | "lg";
+
+/** 行に付く吹き出し。 */
+export type SpeechBubble = {
+  id: ScheduleId;
+  target: SpeechBubbleTarget;
+  attach: BubbleAttach;
+  dx: number;
+  dy: number;
+  width: number;
+  text: string;
+  /** 吹き出し本体の地。小文字 `#rrggbb` で保存する。 */
+  fill?: string;
+  /** 吹き出し本文の色。省略時はテーマの文字色。 */
+  textColor?: string;
+  /** 太字。`true` のときだけ JSON に書く。 */
+  bold?: true;
+  /** 本文のサイズ。省略時は中（12px）。 */
+  fontSize?: SpeechBubbleFontSize;
+  /** 本文の横方向の寄せ。省略時は左（CSS の start）。 */
+  textAlign?: "center" | "right";
+};
+
 export type ScheduleDocument = {
   schemaVersion: typeof SCHEDULE_SCHEMA_VERSION;
   title: string;
@@ -106,6 +147,8 @@ export type ScheduleDocument = {
   milestones: Milestone[];
   /** 1件以上あるときだけ JSON に含める。 */
   connections?: TaskConnection[];
+  /** 1件以上あるときだけ JSON に含める。 */
+  bubbles?: SpeechBubble[];
   categories: Category[];
   levels?: ScheduleLevelDef[];
   outline?: OutlineRoot;

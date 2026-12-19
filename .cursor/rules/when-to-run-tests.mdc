@@ -13,9 +13,23 @@ alwaysApply: true
 | 子 Issue の PR（feature ブランチ向け） | 作業中は、触ったテストと `npm run check:regression-coverage`。PR を出す前に 1 回だけ「PR 前の一回」 |
 | `e2e/browser-regression/` を触る Issue の作業中 | 触った spec だけ `npx playwright test -c e2e/browser-regression/playwright.config.ts <spec>`。全 spec を繰り返し回さない |
 | develop へのマージ前 | `.github/workflows/browser-regression.yml` が、base が `develop` の pull request の `opened` と `synchronize` で `npm run test:browser-regression` を 1 回回す。手元では同じコミットで繰り返さない |
-| 夜間 | 同じワークフローが、既定ブランチ `develop` の `schedule`（cron `0 16 * * *`、UTC、日本時間 1:00）で回す。`mcp-running-app` は `develop` と調査ブランチ `diag/mcp-running-app`、Ubuntu と Windows の 4 本。通常の `cargo test --test mcp_running_app` は失敗でジョブを止め、`--ignored` は別ステップで回すが失敗では止めない（#570 の既知 ignore。Issue #672）。このファイルが `develop` に入るまでは動かない |
+| 夜間 | 同じワークフローが、既定ブランチ `develop` の `schedule`（cron `0 16 * * *`、UTC、日本時間 1:00）で回す。`mcp_running_app` は checkout `diag/mcp-running-app` の Ubuntu と Windows で、通常のあと `--ignored` も回す（夜間に動くハーネスと `wait_until` 失敗時の採取は調査ブランチ側のコード）。`develop` 向けの同スイートは Release と手動 `workflow_dispatch`（`gui_ref`）。`mcp-running-app-repeat` は `schedule` または解決 ref が `diag/mcp-running-app` の `workflow_dispatch` のときだけ回す |
 | リリース前 | 「リリース前に回す検査」の自動を全部回す。手動の回帰も行う。緊急のリリースは手動の回帰だけ飛ばしてよい |
 
 `src-tauri/` を変えた作業の途中は、手元の OS で `cd src-tauri && cargo clippy --lib -- -D warnings && cargo test --lib --locked` を足す。pull request の CI では `cargo test --locked --lib --test mcp_stdio_client` のみ（`mcp_running_app` は含めない。Issue #672）。`tests/mcp_running_app.rs` の通過が期待できる試験は Release ワークフローとリリース前の手順で回す。夜間の Browser regression では `mcp_running_app` を通常分と `--ignored` の 2 ステップに分ける（通常だけがジョブの成否。`--ignored` の 8 本は夜間だけで回す）。
 
 差分が文書だけのときは、作業中も「PR 前の一回」も、フロントエンド向けの検査を理由なく求めない。該当する文書用の checker とリンク検査は、差分に合わせて回す。PR 本文では省略した「PR 前の一回」の項目を not-run と書く。
+
+## 回帰 ID（MX-O-* / TC-*）
+
+[docs/regression-matrix.md](../../docs/regression-matrix.md) の `MX-O-*` と [docs/regression-tc.md](../../docs/regression-tc.md) の `TC-*` を足すときは、マージ先ベースブランチの最新版でいま一番大きい番号を確認し、その次の番号を振る。ほかの開いている pull request と番号がかぶったら、後からマージする側が振り直す。
+
+## manual-screenshot 向け Tauri 差し替え
+
+`@tauri-apps/*` から新しく import するときは、同じ pull request でブラウザ回帰（ポート 5174 の `npm run dev:manual-screenshot`）と手順書スクリーンショット（`npm run capture:manual-screenshots`）が使う差し替えにも同じモジュール名を足す。足さないと 5174 のページが真っ白になる。
+
+差し替えの場所は次のとおりである。
+
+- [vite.config.ts](../../vite.config.ts) の `mode === "manual-screenshot"` の `resolve.alias`（現状は `@tauri-apps/api/core` → [scripts/manual-screenshot/tauri-core-shim.ts](../../scripts/manual-screenshot/tauri-core-shim.ts)、`@tauri-apps/api/window` → [scripts/manual-screenshot/tauri-window-shim.ts](../../scripts/manual-screenshot/tauri-window-shim.ts)、`@tauri-apps/api/event` → [scripts/manual-screenshot/tauri-event-shim.ts](../../scripts/manual-screenshot/tauri-event-shim.ts)、`@tauri-apps/api/app` → [scripts/manual-screenshot/tauri-app-shim.ts](../../scripts/manual-screenshot/tauri-app-shim.ts)、`@tauri-apps/api/menu` → [scripts/manual-screenshot/tauri-menu-shim.ts](../../scripts/manual-screenshot/tauri-menu-shim.ts)）
+- 新しい API や `invoke` 命令なら [scripts/manual-screenshot/](../../scripts/manual-screenshot/) の該当 shim と [scripts/manual-screenshot/tauri-invoke.ts](../../scripts/manual-screenshot/tauri-invoke.ts)
+- [scripts/viteOptimizeDeps.mjs](../../scripts/viteOptimizeDeps.mjs) の `include` 一覧（`@tauri-apps/*` のエントリ）

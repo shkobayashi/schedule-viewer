@@ -139,16 +139,32 @@ test("drags the sidebar boundary, restores it on double click, and shrinks only 
   await boundary.dblclick();
   const restored = await page.locator(".sidebar").boundingBox();
   expect(Math.abs((restored?.width ?? 0) - before.width)).toBeLessThan(8);
+  const restoredPreferred = Number.parseInt(
+    (await boundary.getAttribute("aria-valuenow")) ?? "0",
+    10,
+  );
   await page.mouse.move(bBox.x + bBox.width / 2, bBox.y + 40);
   await page.mouse.down();
   await page.mouse.move(bBox.x + 120, bBox.y + 40, { steps: 8 });
   await page.mouse.up();
+  await expect
+    .poll(async () => Number.parseInt((await boundary.getAttribute("aria-valuenow")) ?? "0", 10), {
+      timeout: 10_000,
+    })
+    .toBeGreaterThan(restoredPreferred);
+  const preferredWidth = Number.parseInt(
+    (await boundary.getAttribute("aria-valuenow")) ?? "0",
+    10,
+  );
   const wideSidebar = await page.locator(".sidebar").boundingBox();
   if (!wideSidebar) throw new Error("sidebar missing");
   await page.setViewportSize({ width: 400, height: 700 });
   const narrowedSidebar = await page.locator(".sidebar").boundingBox();
   if (!narrowedSidebar) throw new Error("sidebar missing");
   expect(narrowedSidebar.width).toBeLessThan(wideSidebar.width - 4);
+  await expect
+    .poll(async () => readSidebarAppliedWidth(page), { timeout: 10_000 })
+    .toBeLessThan(preferredWidth);
   const narrowApplied = await readSidebarAppliedWidth(page);
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.locator(".timeline-body").waitFor({ state: "visible" });

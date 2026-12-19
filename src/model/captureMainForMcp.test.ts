@@ -21,6 +21,14 @@ import { hideExplanationKonvaLayersForCapture } from "./explanationKonvaCapture"
 import { domToPng } from "modern-screenshot";
 
 describe("shouldCaptureNodeForMcp", () => {
+  it("shouldCaptureNodeForMcp_keepsNonExplanationNodesForPng", () => {
+    expect(
+      shouldCaptureNodeForMcp({
+        hasAttribute: () => false,
+      }),
+    ).toBe(true);
+  });
+
   it("omitExplanationOverlayFromCapture skips overlay nodes", () => {
     const overlay = {
       hasAttribute: (name: string) => name === EXPLANATION_OVERLAY_CAPTURE_ATTR,

@@ -1,7 +1,9 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { SettingsDialog } from "./SettingsDialog";
+import { useTextSelectionLock } from "../hooks/useTextSelectionLock";
 import { DEFAULT_SIDEBAR_COLUMNS } from "../model/viewPreferences";
+import { SettingsDialog } from "./SettingsDialog";
 
 const invoke = vi.hoisted(() =>
   vi.fn(async (command: string, args?: { params?: Record<string, unknown> }) => {
@@ -54,6 +56,24 @@ const catalog = {
   onOpenEditor: vi.fn(),
 };
 
+function selectElementText(el: HTMLElement): string {
+  const node = el.firstChild;
+  if (!(node instanceof Text)) throw new Error("text node missing");
+  const range = document.createRange();
+  range.setStart(node, 0);
+  range.setEnd(node, node.length);
+  const selection = window.getSelection();
+  if (selection == null) throw new Error("selection missing");
+  selection.removeAllRanges();
+  selection.addRange(range);
+  return selection.toString();
+}
+
+function SettingsWithTextSelectionLock(props: ComponentProps<typeof SettingsDialog>) {
+  useTextSelectionLock();
+  return <SettingsDialog {...props} />;
+}
+
 function renderSettings() {
   return render(
     <SettingsDialog
@@ -61,20 +81,30 @@ function renderSettings() {
       memberCatalog={catalog}
       statusCatalog={catalog}
       colorCatalog={catalog}
-      calendarLabel={null}
+      calendarCatalog={{
+        settings: { selectedCatalogId: null, catalogs: [] },
+        selectedCatalogLabel: null,
+        loadError: null,
+        onImport: async () => {},
+        onSelectCatalog: async () => {},
+        onDeleteCatalog: async () => {},
+        onCreateBlank: async () => {},
+        onCopySelected: async () => {},
+        readSelectedBody: async () => null,
+      }}
       displayScalePreference="auto"
       onDisplayScaleChange={vi.fn()}
       colorSchemePreference="system"
       onColorSchemeChange={vi.fn()}
       rowDensity="comfortable"
       onRowDensityChange={vi.fn()}
+      bubbleBorderWidth="standard"
+      onBubbleBorderWidthChange={vi.fn()}
       showLightningLine={false}
       onShowLightningLineChange={vi.fn()}
       sidebarColumns={DEFAULT_SIDEBAR_COLUMNS}
       onSidebarColumnsChange={vi.fn()}
       onClose={vi.fn()}
-      onImportCalendar={async () => {}}
-      onDeleteCalendar={async () => {}}
     />,
   );
 }
@@ -237,5 +267,95 @@ describe("desktop settings chrome", () => {
     }
     expect(within(dialog).getByRole("button", { name: "置く" })).toBeDisabled();
     expect(within(dialog).getByRole("button", { name: "外す" })).toBeDisabled();
+  });
+
+  it("settingsVersionLine_userSelectIsNone", async () => {
+    render(
+      <SettingsWithTextSelectionLock
+        open
+        memberCatalog={catalog}
+        statusCatalog={catalog}
+        colorCatalog={catalog}
+        calendarCatalog={{
+          settings: { selectedCatalogId: null, catalogs: [] },
+          selectedCatalogLabel: null,
+          loadError: null,
+          onImport: async () => {},
+          onSelectCatalog: async () => {},
+          onDeleteCatalog: async () => {},
+          onCreateBlank: async () => {},
+          onCopySelected: async () => {},
+          readSelectedBody: async () => null,
+        }}
+        displayScalePreference="auto"
+        onDisplayScaleChange={vi.fn()}
+        colorSchemePreference="system"
+        onColorSchemeChange={vi.fn()}
+        rowDensity="comfortable"
+        onRowDensityChange={vi.fn()}
+        bubbleBorderWidth="standard"
+        onBubbleBorderWidthChange={vi.fn()}
+        showLightningLine={false}
+        onShowLightningLineChange={vi.fn()}
+        sidebarColumns={DEFAULT_SIDEBAR_COLUMNS}
+        onSidebarColumnsChange={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+    const dialog = screen.getByRole("dialog", { name: "設定" });
+    const versionLine = await within(dialog).findByText("バージョン 9.9.9");
+    expect(getComputedStyle(versionLine).userSelect).toBe("none");
+    expect(selectElementText(versionLine)).toBe("バージョン 9.9.9");
+    const selectStart = new Event("selectstart", { bubbles: true, cancelable: true });
+    versionLine.dispatchEvent(selectStart);
+    expect(selectStart.defaultPrevented).toBe(true);
+
+    fireEvent.pointerDown(versionLine, {
+      clientX: 20,
+      clientY: 20,
+      button: 2,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(versionLine, {
+      clientX: 20,
+      clientY: 20,
+      button: 2,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(versionLine, {
+      clientX: 20,
+      clientY: 20,
+      button: 2,
+      pointerId: 1,
+      bubbles: true,
+    });
+    expect(window.getSelection()?.toString()).toBe("");
+
+    expect(selectElementText(versionLine)).toBe("バージョン 9.9.9");
+    fireEvent.pointerDown(versionLine, {
+      clientX: 20,
+      clientY: 20,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(versionLine, {
+      clientX: 20,
+      clientY: 20,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(versionLine, {
+      clientX: 20,
+      clientY: 20,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    expect(window.getSelection()?.toString()).toBe("");
+    expect(screen.getByRole("dialog", { name: "設定" })).toBe(dialog);
   });
 });

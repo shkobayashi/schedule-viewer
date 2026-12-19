@@ -6,6 +6,7 @@ import {
   lineageTaskIdsFromTasksWithConnections,
   linkPoints,
   nearestLinkHit,
+  pointOnPolylineAtRatio,
   tryAddPredecessorLink,
   visibleLinksFromTasks,
   type LinkPolyline,
@@ -203,6 +204,16 @@ describe("dropPredecessorLink", () => {
       TASK_A,
       TASK_B,
     ]);
+  });
+});
+
+describe("pointOnPolylineAtRatio", () => {
+  it("returns polyline midpoint at ratio half", () => {
+    const points = [0, 0, 100, 0, 100, 100];
+    const mid = pointOnPolylineAtRatio(points, 0.5);
+    expect(mid).toEqual({ x: 100, y: 0 });
+    const bend = pointOnPolylineAtRatio(points, 0.75);
+    expect(bend).toEqual({ x: 100, y: 50 });
   });
 });
 

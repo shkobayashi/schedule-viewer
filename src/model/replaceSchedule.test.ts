@@ -72,6 +72,8 @@ describe("assessMcpReplaceUiBlocking", () => {
     reorderDragging: false,
     sidebarReorderDragging: false,
     chartBarDragging: false,
+    speechBubbleTextEditing: false,
+    speechBubbleDragging: false,
     modalDialogOpen: false,
     externalReloadConflictDialogOpen: false,
   };

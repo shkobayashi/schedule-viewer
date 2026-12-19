@@ -15,6 +15,10 @@ import {
   type ScheduleDiffEntry,
 } from "./scheduleDiffEntry";
 import {
+  appendBubbleScheduleDiff,
+  deletedRowIdsFromTaskDiff,
+} from "./bubbleScheduleDiff";
+import {
   appendConnectionScheduleDiff,
   deletedTaskIdsFromDiff,
 } from "./connectionScheduleDiff";
@@ -299,6 +303,9 @@ function diffBlocks(
     fileTaskNames,
     deletedTaskIds,
   );
+
+  const deletedRowIds = deletedRowIdsFromTaskDiff(screen, file);
+  appendBubbleScheduleDiff(push, screen, file, deletedRowIds);
 
   return blocks;
 }

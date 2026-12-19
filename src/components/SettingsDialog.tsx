@@ -16,14 +16,8 @@ import { isTauri } from "@tauri-apps/api/core";
 import { isDesktopFirstRunRuntime } from "../model/firstRunGuidance";
 import { SettingsDesktopSectionButtons } from "./SettingsDesktopSectionButtons";
 import packageJson from "../../package.json";
-import {
-  calendarLabelFromFilename,
-  pickCalendarJsonFile,
-} from "../model/calendarAppData";
-import {
-  formatCalendarValidationErrors,
-  validateCalendar,
-} from "../model/validateCalendar";
+import { SettingsCalendarSection } from "./SettingsCalendarSection";
+import type { SettingsCalendarSectionProps } from "./SettingsCalendarSection";
 import { errorMessage } from "../model/errors";
 
 import { usesCommandKey } from "../model/shortcuts";
@@ -43,9 +37,11 @@ import {
 } from "../model/uiScale";
 import {
   SIDEBAR_COLUMN_LABELS,
+  type BubbleBorderWidth,
   type RowDensity,
   type SidebarColumnId,
   type SidebarColumnsPreference,
+  writeBubbleBorderWidth,
   writeRowDensity,
   writeShowLightning,
   writeSidebarColumns,
@@ -120,14 +116,15 @@ function fetchAppVersionLineIfNeeded(): Promise<void> {
 
 type SettingsDialogProps = {
   open: boolean;
-  calendarLabel: string | null;
-  calendarError?: string | null;
+  calendarCatalog: SettingsCalendarSectionProps;
   displayScalePreference: DisplayScalePreference;
   onDisplayScaleChange: (preference: DisplayScalePreference) => void;
   colorSchemePreference: ColorSchemePreference;
   onColorSchemeChange: (preference: ColorSchemePreference) => void;
   rowDensity: RowDensity;
   onRowDensityChange: (value: RowDensity) => void;
+  bubbleBorderWidth: BubbleBorderWidth;
+  onBubbleBorderWidthChange: (value: BubbleBorderWidth) => void;
   showLightningLine: boolean;
   onShowLightningLineChange: (value: boolean) => void;
   sidebarColumns: SidebarColumnsPreference;
@@ -137,8 +134,6 @@ type SettingsDialogProps = {
   statusCatalog: SettingsStatusesSectionProps;
   colorCatalog: SettingsColorsSectionProps;
   onClose: () => void;
-  onImportCalendar: (label: string, contents: string) => Promise<void>;
-  onDeleteCalendar: () => Promise<void>;
   autoUpdateEnabled?: boolean;
   onAutoUpdateChange?: (enabled: boolean) => void;
   onCheckForUpdates?: () => void;
@@ -206,22 +201,21 @@ export function SettingsDialog({
   memberCatalog,
   statusCatalog,
   colorCatalog,
-  calendarLabel,
-  calendarError = null,
+  calendarCatalog,
   displayScalePreference,
   onDisplayScaleChange,
   colorSchemePreference,
   onColorSchemeChange,
   rowDensity,
   onRowDensityChange,
+  bubbleBorderWidth,
+  onBubbleBorderWidthChange,
   showLightningLine,
   onShowLightningLineChange,
   sidebarColumns,
   onSidebarColumnsChange,
   initialSection = "display",
   onClose,
-  onImportCalendar,
-  onDeleteCalendar,
   autoUpdateEnabled = false,
   onAutoUpdateChange,
   onCheckForUpdates,
@@ -328,11 +322,6 @@ export function SettingsDialog({
     useState<string | null>(null);
   const [pendingFieldExtensionImport, setPendingFieldExtensionImport] =
     useState<string | null>(null);
-  const [confirmCalendarOverwrite, setConfirmCalendarOverwrite] = useState(false);
-  const [pendingCalendarImport, setPendingCalendarImport] = useState<{
-    label: string;
-    contents: string;
-  } | null>(null);
   const [jsonSkillTools, setJsonSkillTools] = useState<JsonSkillToolSelection>(
     () => ({ cursor: true, claude: true, copilot: true }),
   );
@@ -493,55 +482,6 @@ export function SettingsDialog({
       return;
     }
     await runFieldExtensionImport(pick.contents, false);
-  };
-
-  const runCalendarImport = async (label: string, contents: string) => {
-    setBusy(true);
-    setMessage(null);
-    try {
-      await onImportCalendar(label, contents);
-      setMessage(`「${label}」を取り込みました。`);
-      setConfirmCalendarOverwrite(false);
-      setPendingCalendarImport(null);
-    } catch (error) {
-      setMessage(
-        error instanceof Error ? error.message : "取り込みに失敗しました。",
-      );
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleCalendarImportClick = async () => {
-    let pick: Awaited<ReturnType<typeof pickCalendarJsonFile>>;
-    try {
-      pick = await pickCalendarJsonFile();
-    } catch (error) {
-      setMessage(
-        error instanceof Error ? error.message : "取り込みに失敗しました。",
-      );
-      return;
-    }
-    if (!pick) return;
-    let data: unknown;
-    try {
-      data = JSON.parse(pick.contents.replace(/^\uFEFF/, ""));
-    } catch {
-      setMessage("JSON の形式が正しくありません。");
-      return;
-    }
-    const parsed = validateCalendar(data);
-    if (!parsed.ok) {
-      setMessage(formatCalendarValidationErrors(parsed.errors));
-      return;
-    }
-    const label = calendarLabelFromFilename(pick.name);
-    if (calendarLabel != null) {
-      setPendingCalendarImport({ label, contents: pick.contents });
-      setConfirmCalendarOverwrite(true);
-      return;
-    }
-    await runCalendarImport(label, pick.contents);
   };
 
   const runJsonSkillInstall = async (replace: boolean) => {
@@ -804,6 +744,7 @@ export function SettingsDialog({
                 <p className="settings-note">
                   文字・行・ボタンの大きさと配色。期間のズーム（日表示・週表示・月表示）とは別です。
                   {displayScaleShortcut} で表示サイズを一段変えます。
+                  配色はすべてのウィンドウに効きます。表示サイズ、行の密度、吹き出しの枠線の太さ、イナズマ線、左一覧の列と幅は、このウィンドウだけです。
                 </p>
                 <label className="settings-field">
                   <span>表示サイズ</span>
@@ -863,6 +804,29 @@ export function SettingsDialog({
                     <option value="compact">詰める</option>
                   </select>
                 </label>
+                <fieldset className="settings-field">
+                  <legend>吹き出し</legend>
+                  <label className="settings-field">
+                    <span>枠線の太さ</span>
+                    <select
+                      value={bubbleBorderWidth}
+                      disabled={busy}
+                      aria-label="枠線の太さ"
+                      onChange={(e) => {
+                        const value =
+                          e.target.value === "thin" || e.target.value === "thick"
+                            ? e.target.value
+                            : "standard";
+                        writeBubbleBorderWidth(value);
+                        onBubbleBorderWidthChange(value);
+                      }}
+                    >
+                      <option value="thin">細い</option>
+                      <option value="standard">標準</option>
+                      <option value="thick">太い</option>
+                    </select>
+                  </label>
+                </fieldset>
                 <label className="settings-field settings-field-check">
                   <input
                     type="checkbox"
@@ -1062,7 +1026,7 @@ export function SettingsDialog({
                 <>
                   <p className="settings-note">
                     拡張項目 JSON を取り込み、使う定義を複数選べます。値のキーは
-                    プラグイン ID と項目 ID を _ でつなぎます。「項目を編集…」で定義を直せます。
+                    プラグイン ID と項目 ID を _ でつなぎます。「項目を編集…」で定義を直せます。取り込んだ定義はこのパソコンに残り、どれを使うかは、このウィンドウだけです。
                   </p>
                   {fieldExtensionSelectedLabels.length > 0 ? (
                     <p className="settings-current">
@@ -1262,7 +1226,7 @@ export function SettingsDialog({
                     >
                       {workspaceCalendarError(workspaceBinding.calendar)
                         ? `このウィンドウは設定ファイル ${workspaceFileDisplayLabel(workspaceBinding.workspacePath)} で開いています。稼働日はここでは変更できません。`
-                        : `このウィンドウは設定ファイル ${workspaceFileDisplayLabel(workspaceBinding.workspacePath)} で開いています。稼働日は設定ファイルの指定どおり表示します。ここでは変更できません。`}
+                        : `このウィンドウは設定ファイル ${workspaceFileDisplayLabel(workspaceBinding.workspacePath)} で開いています。稼働日は設定ファイルの指定どおり表示します。ここでは変更できません。同じ設定ファイルを開いているウィンドウは、同じカレンダーを使います。`}
                     </p>
                     <p
                       className="settings-current"
@@ -1280,49 +1244,7 @@ export function SettingsDialog({
                     ) : null}
                   </>
                 ) : (
-                  <>
-                <p className="settings-note">
-                  稼働日カレンダー JSON を1件だけ取り込み、非稼働日をタイムラインに薄く表示します。タスクの移動・期間は暦日のままです。スケジュール
-                  JSON には含めません。
-                </p>
-                {calendarLabel ? (
-                  <p className="settings-current">使用中: {calendarLabel}</p>
-                ) : (
-                  <p className="settings-current">
-                    使用中: 未設定（土日を塗る）
-                  </p>
-                )}
-                {calendarError ? (
-                  <p className="settings-message">
-                    {calendarError} 表示は土日のみに戻しています。
-                  </p>
-                ) : null}
-                <div className="settings-actions">
-                  <button
-                    type="button"
-                    className="toolbar-btn"
-                    disabled={busy}
-                    onClick={() => void handleCalendarImportClick()}
-                  >
-                    取り込み…
-                  </button>
-                  {calendarLabel ? (
-                    <button
-                      type="button"
-                      className="toolbar-btn"
-                      disabled={busy}
-                      onClick={() =>
-                        void runAction(
-                          () => onDeleteCalendar(),
-                          "カレンダーを外せませんでした。",
-                        )
-                      }
-                    >
-                      外す
-                    </button>
-                  ) : null}
-                </div>
-                  </>
+                  <SettingsCalendarSection {...calendarCatalog} />
                 )}
               </>
             ) : null}
@@ -1465,7 +1387,7 @@ export function SettingsDialog({
               <>
                 <p className="settings-note">
                   オンにすると、次回の起動から GitHub Releases
-                  の新しい版を確認します。新しい版があれば、入れ直すかを聞きます。初回はオフです。オンにした直後は確認しません。
+                  の新しい版を確認します。新しい版があれば、入れ直すかを聞きます。初回はオフです。オンにした直後は確認しません。起動時の更新確認は、すべてのウィンドウで同じです。
                 </p>
                 <label className="settings-field settings-field-check">
                   <input
@@ -1728,37 +1650,6 @@ export function SettingsDialog({
             </div>
           </div>
         ) : null}
-        {confirmCalendarOverwrite && pendingCalendarImport ? (
-          <div className="settings-confirm">
-            <p>既にカレンダーがあります。上書きしますか？</p>
-            <div className="modal-actions">
-              <button
-                type="button"
-                className="toolbar-btn"
-                disabled={busy}
-                onClick={() =>
-                  void runCalendarImport(
-                    pendingCalendarImport.label,
-                    pendingCalendarImport.contents,
-                  )
-                }
-              >
-                上書き
-              </button>
-              <button
-                type="button"
-                className="toolbar-btn"
-                disabled={busy}
-                onClick={() => {
-                  setConfirmCalendarOverwrite(false);
-                  setPendingCalendarImport(null);
-                }}
-              >
-                キャンセル
-              </button>
-            </div>
-          </div>
-        ) : null}
         {section === "jsonSkills" &&
         confirmJsonSkillReplace &&
         pendingJsonSkillExisting ? (
@@ -1880,7 +1771,9 @@ export function SettingsDialog({
           </div>
         ) : null}
         {appVersionLine ? (
-          <p className="settings-app-version">{appVersionLine}</p>
+          <p className="settings-app-version" style={{ userSelect: "none" }}>
+            {appVersionLine}
+          </p>
         ) : null}
     </ModalDialog>
   );

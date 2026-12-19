@@ -6,6 +6,12 @@ import { DEFAULT_FILTERS } from "../model/filterChips";
 import { loadRegressionSchedule } from "../test/searchErrorKeysFixtures";
 import { documentToJsonString } from "../model/serialize";
 import type { ScheduleDocument } from "../model/types";
+import {
+  finishWindowDestroyAfterMcpReply,
+  resetMcpWindowCloseCoordinationForTest,
+  resolveMcpWindowCloseUnregisterWait,
+  setMcpWindowCloseFinishDestroy,
+} from "./useWindowSession";
 
 const closeMock = vi.hoisted(() => vi.fn(async () => {}));
 const invokeMock = vi.hoisted(() =>
@@ -82,17 +88,60 @@ function baseInput(
 }
 
 describe("useMcpActionExecutor runCloseWindow", () => {
-  it("does not unregister before window.close; the close handler flushes recovery", async () => {
+  it("returns only after unregister completes; destroying close runs after the MCP reply", async () => {
+    resetMcpWindowCloseCoordinationForTest();
     closeMock.mockClear();
     invokeMock.mockClear();
+    setMcpWindowCloseFinishDestroy(async () => {
+      await closeMock();
+    });
+
+    let releaseUnregister!: () => void;
+    const unregisterBlocked = new Promise<void>((resolve) => {
+      releaseUnregister = resolve;
+    });
+    invokeMock.mockImplementation(async (command) => {
+      if (command === "unregister_window_session") {
+        await unregisterBlocked;
+      }
+    });
+    closeMock.mockImplementation(async () => {
+      queueMicrotask(() => {
+        void (async () => {
+          await invokeMock("unregister_window_session");
+          resolveMcpWindowCloseUnregisterWait();
+        })();
+      });
+    });
+
     const { result } = renderHook(() => useMcpActionExecutor(baseInput()));
-    const out = await result.current.runCloseWindow(
-      null,
-      { discardUnsaved: true },
+    const closePromise = Promise.resolve(
+      result.current.runCloseWindow(null, { discardUnsaved: true }),
     );
-    expect(out.ok).toBe(true);
+
+    await vi.waitFor(() => {
+      expect(invokeMock).toHaveBeenCalledWith("unregister_window_session");
+    });
+
+    let settled = false;
+    void closePromise.then(() => {
+      settled = true;
+    });
+    await new Promise<void>((resolve) => {
+      queueMicrotask(() => resolve());
+    });
+    expect(settled).toBe(false);
+
+    releaseUnregister();
+    await expect(closePromise).resolves.toEqual({
+      ok: true,
+      text: "閉じました。",
+    });
     expect(closeMock).toHaveBeenCalledTimes(1);
-    expect(invokeMock).not.toHaveBeenCalledWith("unregister_window_session");
-    expect(invokeMock).not.toHaveBeenCalledWith("write_schedule_recovery");
+
+    await finishWindowDestroyAfterMcpReply();
+    expect(closeMock).toHaveBeenCalledTimes(2);
+
+    resetMcpWindowCloseCoordinationForTest();
   });
 });

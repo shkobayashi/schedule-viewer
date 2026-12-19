@@ -1,3 +1,4 @@
+import { cloneBubbles } from "../../model/bubbles";
 import { cloneCategories } from "../../model/tasks";
 import { cloneConnections } from "../../model/connections";
 import { cloneOutlineRoot } from "../../model/hierarchy";
@@ -17,6 +18,7 @@ export function snapshotFromDocument(doc: ScheduleDocument): DocumentSnapshot {
     milestoneGroups: doc.milestoneGroups.map((group) => ({ ...group })),
     milestones: doc.milestones.map((milestone) => ({ ...milestone })),
     connections: cloneConnections(doc.connections),
+    bubbles: cloneBubbles(doc.bubbles),
     levels: doc.levels?.map((level) => ({ ...level })),
     outline:
       doc.outline != null ? cloneOutlineRoot(doc.outline) : undefined,

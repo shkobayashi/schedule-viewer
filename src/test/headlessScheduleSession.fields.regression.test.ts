@@ -54,7 +54,7 @@ describe("headlessScheduleSession fields regression", () => {
     const saved = await session.run({ tool: "save" });
     expect(saved.ok).toBe(true);
     expect(saved.savedJson).toContain('"sample_score": 42');
-    expect(saved.savedJson).toContain('"schemaVersion": 8');
+    expect(saved.savedJson).toContain('"schemaVersion": 9');
     expect(saved.savedJson).not.toMatch(/"sample_score": 80/);
     expect(saved.savedJson).toContain('"sample_memo": "レビュー前"');
     const savedDocument = JSON.parse(saved.savedJson) as {

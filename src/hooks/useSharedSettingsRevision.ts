@@ -1,23 +1,18 @@
 import { useEffect } from "react";
+import { listen } from "@tauri-apps/api/event";
+import { isTauri } from "@tauri-apps/api/core";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { AUTO_UPDATE_LS_KEY } from "../model/autoUpdate";
 import { COLOR_SCHEME_LS_KEY } from "../model/colorScheme";
-import { SETTINGS_REVISION_KEY } from "../model/sharedSettingsRevision";
-import { SIDEBAR_WIDTH_LS_KEY } from "../model/sidebarWidth";
-import { DISPLAY_SCALE_LS_KEY } from "../model/uiScale";
 import {
-  ROW_DENSITY_LS_KEY,
-  SHOW_LIGHTNING_LS_KEY,
-  SIDEBAR_COLUMNS_LS_KEY,
-} from "../model/viewPreferences";
-
-const SHARED_STORAGE_KEYS = new Set([
   SETTINGS_REVISION_KEY,
-  DISPLAY_SCALE_LS_KEY,
+  SHARED_SETTINGS_REVISION_EVENT,
+  type SharedSettingsRevisionPayload,
+} from "../model/sharedSettingsRevision";
+
+export const SHARED_STORAGE_KEYS = new Set([
+  SETTINGS_REVISION_KEY,
   COLOR_SCHEME_LS_KEY,
-  SIDEBAR_WIDTH_LS_KEY,
-  ROW_DENSITY_LS_KEY,
-  SHOW_LIGHTNING_LS_KEY,
-  SIDEBAR_COLUMNS_LS_KEY,
   AUTO_UPDATE_LS_KEY,
 ]);
 
@@ -31,6 +26,32 @@ export function useSharedSettingsRevision(
       }
     };
     window.addEventListener("storage", handler);
-    return () => window.removeEventListener("storage", handler);
+
+    let unlisten: (() => void) | undefined;
+    let cancelled = false;
+    if (isTauri()) {
+      const selfLabel = getCurrentWindow().label;
+      void listen<SharedSettingsRevisionPayload>(
+        SHARED_SETTINGS_REVISION_EVENT,
+        (event) => {
+          if (event.payload.sourceLabel === selfLabel) {
+            return;
+          }
+          onRevision(event.payload.key);
+        },
+      ).then((fn) => {
+        if (cancelled) {
+          fn();
+          return;
+        }
+        unlisten = fn;
+      });
+    }
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("storage", handler);
+      unlisten?.();
+    };
   }, [onRevision]);
 }

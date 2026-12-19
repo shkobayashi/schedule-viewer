@@ -5,11 +5,13 @@ import {
   deleteShortcutHint,
   diffCopyShortcutHint,
   editShortcutHint,
+  speechBubbleEditShortcutHint,
   fileShortcutHint,
   filterPanelShortcutHint,
   findShortcutHint,
   goTodayShortcutHint,
   lineageToggleShortcutHint,
+  connectionLinkShortcutHint,
   linkShortcutHint,
   noteShortcutHint,
   redoShortcutHint,
@@ -58,6 +60,8 @@ export function commandPaletteCommandShortcut(
       return redoShortcutHint(commandKey);
     case "link":
       return linkShortcutHint(commandKey);
+    case "addConnection":
+      return connectionLinkShortcutHint(commandKey);
     case "note":
       return noteShortcutHint(commandKey);
     case "editTask":
@@ -68,6 +72,14 @@ export function commandPaletteCommandShortcut(
       return addTaskShortcutHint(commandKey);
     case "addMilestone":
       return addMilestoneShortcutHint(commandKey);
+    case "editSpeechBubble":
+      return speechBubbleEditShortcutHint();
+    case "deleteSpeechBubble":
+      return deleteShortcutHint();
+    case "selectPreviousSpeechBubble":
+      return commandKey ? "⌘⌥↑" : "Ctrl+Alt+↑";
+    case "selectNextSpeechBubble":
+      return commandKey ? "⌘⌥↓" : "Ctrl+Alt+↓";
     default:
       return null;
   }

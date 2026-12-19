@@ -12,12 +12,15 @@ import {
   matchReorderTaskShortcut,
   noteShortcutHint,
   matchAppShortcut,
+  matchConnectionLinkShortcut,
   matchChartScroll,
   matchDisplayScale,
   matchGoToday,
   matchOpenSettings,
   matchOpenShortcutsHelp,
   matchRenameF2,
+  matchSpeechBubbleCollapseShortcut,
+  matchSpeechBubbleStepShortcut,
   matchToggleConfidence,
   matchToggleFilterPanel,
   matchToggleLineage,
@@ -106,6 +109,51 @@ describe("matchAppShortcut", () => {
     expect(matchAppShortcut(key("Enter"), typing)).toBeNull();
     expect(matchAppShortcut(key("Delete"), typing)).toBeNull();
     expect(matchAppShortcut(key("Backspace"), dialog)).toBeNull();
+  });
+
+  it("maps Ctrl+Alt+L for chart connection link unless a field or dialog has focus", () => {
+    expect(
+      matchConnectionLinkShortcut(key("l", { ctrlKey: true, altKey: true }), {
+        dialogOpen: false,
+        blocksLinkKeys: false,
+      }),
+    ).toBe(true);
+    expect(
+      matchConnectionLinkShortcut(key("l", { metaKey: true, altKey: true }), {
+        dialogOpen: false,
+        blocksLinkKeys: false,
+      }),
+    ).toBe(true);
+    expect(
+      matchConnectionLinkShortcut(key("l", { ctrlKey: true, altKey: true }), {
+        dialogOpen: true,
+        blocksLinkKeys: false,
+      }),
+    ).toBe(false);
+    expect(
+      matchConnectionLinkShortcut(key("l", { ctrlKey: true, altKey: true }), {
+        dialogOpen: false,
+        blocksLinkKeys: true,
+      }),
+    ).toBe(false);
+    expect(
+      matchConnectionLinkShortcut(key("l", { ctrlKey: true, shiftKey: true }), {
+        dialogOpen: false,
+        blocksLinkKeys: false,
+      }),
+    ).toBe(false);
+    expect(
+      matchConnectionLinkShortcut(key("l", { ctrlKey: true, altKey: true }), {
+        dialogOpen: false,
+        blocksLinkKeys: false,
+      }),
+    ).toBe(true);
+    expect(
+      matchConnectionLinkShortcut(key("l", { ctrlKey: true }), {
+        dialogOpen: false,
+        blocksLinkKeys: false,
+      }),
+    ).toBe(false);
   });
 
   it("maps command L for drawing a link unless a field or dialog has focus", () => {
@@ -374,13 +422,98 @@ describe("frequent operation shortcuts", () => {
     );
   });
 
-  it("renames with F2 for a single selection", () => {
+  it("renames with F2 for a single selection without a bubble selected", () => {
     expect(matchRenameF2(key("F2"), editNav)).toBe(true);
     expect(matchRenameF2(key("F2"), { ...editNav, selectedTaskCount: 2 })).toBe(false);
+    expect(
+      matchRenameF2(key("F2"), { ...editNav, selectedBubbleCount: 1 }),
+    ).toBe(false);
+  });
+
+  it("does not step speech bubbles when visible count is zero including hidden bubbles", () => {
+    const ctx = {
+      dialogOpen: false,
+      blocksEditKeys: false,
+      filterPanelOpen: false,
+      linkSourceId: null,
+      speechBubbleTextEditing: false,
+      visibleSpeechBubbleCount: 0,
+    };
+    expect(
+      matchSpeechBubbleStepShortcut(
+        key("ArrowDown", { ctrlKey: true, altKey: true }),
+        ctx,
+      ),
+    ).toBeNull();
+    expect(
+      matchSpeechBubbleCollapseShortcut(
+        key("ArrowLeft", { ctrlKey: true, altKey: true }),
+        ctx,
+      ),
+    ).toBe(false);
+  });
+
+  it("steps speech bubbles with Ctrl+Alt+Up and Down", () => {
+    const ctx = {
+      dialogOpen: false,
+      blocksEditKeys: false,
+      filterPanelOpen: false,
+      linkSourceId: null,
+      speechBubbleTextEditing: false,
+      visibleSpeechBubbleCount: 2,
+    };
+    expect(
+      matchSpeechBubbleStepShortcut(key("ArrowUp", { ctrlKey: true, altKey: true }), ctx),
+    ).toBe("prev");
+    expect(
+      matchSpeechBubbleStepShortcut(
+        key("ArrowDown", { ctrlKey: true, altKey: true }),
+        ctx,
+      ),
+    ).toBe("next");
+    expect(
+      matchSpeechBubbleStepShortcut(
+        key("ArrowDown", { ctrlKey: true, altKey: true }),
+        { ...ctx, filterPanelOpen: true },
+      ),
+    ).toBeNull();
+  });
+
+  it("matchSpeechBubbleCollapseShortcut_matchesCtrlAltLeft", () => {
+    const ctx = {
+      dialogOpen: false,
+      blocksEditKeys: false,
+      filterPanelOpen: false,
+      linkSourceId: null,
+      speechBubbleTextEditing: false,
+      visibleSpeechBubbleCount: 1,
+    };
+    expect(
+      matchSpeechBubbleCollapseShortcut(
+        key("ArrowLeft", { ctrlKey: true, altKey: true }),
+        ctx,
+      ),
+    ).toBe(true);
+    expect(
+      matchSpeechBubbleCollapseShortcut(
+        key("ArrowRight", { ctrlKey: true, altKey: true }),
+        ctx,
+      ),
+    ).toBe(false);
   });
 });
 
 describe("shortcutReferenceColumnGroups", () => {
+  it("lists speech bubble edit and step shortcuts under 編集", () => {
+    const edit = shortcutReferenceColumnGroups(false).end.find(
+      (g) => g.title === "編集",
+    );
+    expect(edit?.rows.some((row) => row.action === "吹き出しを編集")).toBe(true);
+    expect(edit?.rows.some((row) => row.action.includes("前の吹き出し"))).toBe(
+      true,
+    );
+  });
+
   it("keeps zoom keys short and moves the sidebar note under the action", () => {
     const nav = shortcutReferenceColumnGroups(false).start.find(
       (g) => g.title === "表示とナビゲーション",

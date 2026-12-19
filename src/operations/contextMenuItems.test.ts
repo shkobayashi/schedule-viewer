@@ -72,6 +72,15 @@ function handlers(): ContextMenuItemHandlers {
     openTaskNoteDialog: vi.fn(),
     clearLineage: vi.fn(),
     showLineage: vi.fn(),
+    startConnectionLink: vi.fn(),
+    createSpeechBubbleForRow: vi.fn(),
+    createSpeechBubbleForTaskContextMenu: vi.fn(),
+    createSpeechBubbleForLinkContextMenu: vi.fn(),
+    createSpeechBubbleForMilestoneContextMenu: vi.fn(),
+    createSpeechBubbleForBubbleContextMenu: vi.fn(),
+    deleteSpeechBubble: vi.fn(),
+    toggleSpeechBubbleCollapsed: vi.fn(),
+    commitSpeechBubbleStyle: vi.fn(),
   };
 }
 
@@ -93,6 +102,10 @@ function itemsFor(
     lineageTaskId: null,
     commandKey: false,
     canDeleteOutlineBranch: () => false,
+    bubbles: undefined,
+    speechBubbleTextEditing: false,
+    speechBubbleCollapsed: false,
+    colorScheme: "light",
     handlers: calls,
     ...overrides,
   });
@@ -141,9 +154,15 @@ describe("buildContextMenuItems", () => {
       OPERATION_ID.duplicateTask,
       OPERATION_ID.toggleTaskConfidence,
       OPERATION_ID.note,
+      OPERATION_ID.addSpeechBubble,
       OPERATION_ID.toggleLineage,
+      OPERATION_ID.addConnection,
       OPERATION_ID.deleteTask,
     ]);
+    expect(labelOf(items, OPERATION_ID.addConnection)).toBe("繋がり");
+    expect(shortcutOf(items, OPERATION_ID.addConnection)).toBe("Ctrl+Alt+L");
+    select(items, OPERATION_ID.addConnection);
+    expect(calls.startConnectionLink).toHaveBeenCalledWith("task-1");
     expect(labelOf(items, OPERATION_ID.note)).toBe("ノート");
     expect(shortcutOf(items, OPERATION_ID.note)).toBe("Ctrl+N");
     expect(labelOf(items, OPERATION_ID.duplicateTask)).toBe("複製");
@@ -236,6 +255,7 @@ describe("buildContextMenuItems", () => {
     );
     expect(itemIds(items)).not.toContain(OPERATION_ID.showOnlyMilestoneMark);
     expect(itemIds(items)).toEqual([
+      OPERATION_ID.addSpeechBubble,
       OPERATION_ID.hideMilestoneMark,
       OPERATION_ID.editMilestone,
       OPERATION_ID.toggleMilestoneConfidence,
@@ -245,28 +265,60 @@ describe("buildContextMenuItems", () => {
   });
 
   it("lists only unlink for a connection", () => {
-    const { items, calls } = itemsFor({
-      kind: "link",
-      fromId: "task-1",
-      toId: "task-2",
-      linkKind: "connection",
-    });
-    expect(itemIds(items)).toEqual([OPERATION_ID.unlinkConnection]);
+    const { items, calls } = itemsFor(
+      {
+        kind: "link",
+        fromId: "task-1",
+        toId: "task-2",
+        linkKind: "connection",
+      },
+      {
+        linkContextMenu: { clientX: 120, clientY: 80 },
+      },
+    );
+    expect(itemIds(items)).toEqual([
+      OPERATION_ID.addSpeechBubble,
+      OPERATION_ID.unlinkConnection,
+    ]);
     expect(labelOf(items, OPERATION_ID.unlinkConnection)).toBe("繋がりを外す");
+    select(items, OPERATION_ID.addSpeechBubble);
+    expect(calls.createSpeechBubbleForLinkContextMenu).toHaveBeenCalledWith(
+      "task-1",
+      "task-2",
+      "connection",
+      120,
+      80,
+    );
     select(items, OPERATION_ID.unlinkConnection);
     expect(calls.removeTaskConnection).toHaveBeenCalledWith("task-1", "task-2");
     expect(calls.removePredecessorLink).not.toHaveBeenCalled();
   });
 
   it("lists only unlink for a predecessor", () => {
-    const { items, calls } = itemsFor({
-      kind: "link",
-      fromId: "task-1",
-      toId: "task-2",
-      linkKind: "predecessor",
-    });
-    expect(itemIds(items)).toEqual([OPERATION_ID.unlinkPredecessor]);
+    const { items, calls } = itemsFor(
+      {
+        kind: "link",
+        fromId: "task-1",
+        toId: "task-2",
+        linkKind: "predecessor",
+      },
+      {
+        linkContextMenu: { clientX: 44, clientY: 99 },
+      },
+    );
+    expect(itemIds(items)).toEqual([
+      OPERATION_ID.addSpeechBubble,
+      OPERATION_ID.unlinkPredecessor,
+    ]);
     expect(labelOf(items, OPERATION_ID.unlinkPredecessor)).toBe("線を外す");
+    select(items, OPERATION_ID.addSpeechBubble);
+    expect(calls.createSpeechBubbleForLinkContextMenu).toHaveBeenCalledWith(
+      "task-1",
+      "task-2",
+      "predecessor",
+      44,
+      99,
+    );
     select(items, OPERATION_ID.unlinkPredecessor);
     expect(calls.removePredecessorLink).toHaveBeenCalledWith("task-1", "task-2");
     expect(calls.removeTaskConnection).not.toHaveBeenCalled();
@@ -282,6 +334,7 @@ describe("buildContextMenuItems", () => {
       OPERATION_ID.renameHierarchy,
       OPERATION_ID.addCategoryBelow,
       OPERATION_ID.addGroupToCategory,
+      OPERATION_ID.addSpeechBubble,
     ]);
     expect(labelOf(items, OPERATION_ID.addCategoryBelow)).toBe(
       "下にカテゴリを追加",
@@ -342,6 +395,7 @@ describe("buildContextMenuItems", () => {
     expect(itemIds(items)).toEqual([
       OPERATION_ID.renameHierarchy,
       OPERATION_ID.addGroupBelow,
+      OPERATION_ID.addSpeechBubble,
     ]);
     expect(labelOf(items, OPERATION_ID.renameHierarchy)).toBe("名前を変更");
     expect(labelOf(items, OPERATION_ID.addGroupBelow)).toBe("下にグループを追加");
@@ -408,6 +462,7 @@ describe("buildContextMenuItems", () => {
       OPERATION_ID.renameHierarchy,
       OPERATION_ID.addOutlineSibling,
       OPERATION_ID.addOutlineChild,
+      OPERATION_ID.addSpeechBubble,
     ]);
     expect(labelOf(items, OPERATION_ID.addOutlineSibling)).toBe("下に事業を追加");
     expect(labelOf(items, OPERATION_ID.addOutlineChild)).toBe("工程を追加");

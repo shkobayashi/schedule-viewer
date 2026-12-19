@@ -36,6 +36,7 @@ import {
   MCP_TOOL_EXPLAIN_VIEW,
   MCP_TOOL_HISTORY,
 } from "../model/mcpToolNames";
+import { removeBubblesForDeletedRows } from "../model/bubbles";
 import { removeConnectionsForDeletedTasks } from "../model/connections";
 import { computeVisibleRows } from "../model/rows";
 import { parseScheduleText } from "../model/scheduleFile";
@@ -137,6 +138,7 @@ function snapshotOf(document: ScheduleDocument): DocumentSnapshot {
     milestoneGroups: document.milestoneGroups,
     milestones: document.milestones,
     connections: document.connections,
+    bubbles: document.bubbles,
     levels: document.levels,
     outline: document.outline,
   };
@@ -153,6 +155,7 @@ function documentFromSnapshot(
     milestoneGroups: snapshot.milestoneGroups,
     milestones: snapshot.milestones,
     connections: snapshot.connections,
+    bubbles: snapshot.bubbles,
     levels: snapshot.levels,
     outline: snapshot.outline,
   };
@@ -184,6 +187,8 @@ export class HeadlessSchedule {
     reorderDragging: false,
     sidebarReorderDragging: false,
     chartBarDragging: false,
+    speechBubbleTextEditing: false,
+    speechBubbleDragging: false,
     modalDialogOpen: false,
     externalReloadConflictDialogOpen: false,
   };
@@ -382,6 +387,7 @@ export class HeadlessSchedule {
         milestoneGroups: this.document.milestoneGroups,
         milestones: this.document.milestones,
         hiddenMilestoneGroupIds: [],
+        bubbles: this.document.bubbles,
       },
       this.explainView,
     );
@@ -408,6 +414,7 @@ export class HeadlessSchedule {
       explanationView: this.explainView,
       collapsed: new Set(),
       visibleRows: this.visibleRows(),
+      bubbles: this.document.bubbles,
     });
     if (!parsed.ok) return parsed;
     if (parsed.kind === "hide") {
@@ -524,6 +531,7 @@ export class HeadlessSchedule {
         this.document.connections ?? [],
         deleted,
       ),
+      bubbles: removeBubblesForDeletedRows(this.document.bubbles, deleted),
     });
   }
 

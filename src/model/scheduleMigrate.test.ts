@@ -117,16 +117,16 @@ describe("validateSchedule v4", () => {
     expect(result.ok).toBe(true);
   });
 
-  it("reads a v3 task without confidence as committed and canonicalizes to v8", () => {
+  it("reads a v3 task without confidence as committed and canonicalizes to v9", () => {
     const raw = JSON.stringify(document(3, [task()]));
     const parsed = parseScheduleText(raw);
     expect(parsed.ok).toBe(true);
     if (!parsed.ok) return;
-    expect(parsed.document.schemaVersion).toBe(8);
+    expect(parsed.document.schemaVersion).toBe(9);
     expect(parsed.document.categories[0]?.groups[0]?.tasks[0]?.confidence).toBe(
       "committed",
     );
-    expect(parsed.canonicalJson).toContain('"schemaVersion": 8');
+    expect(parsed.canonicalJson).toContain('"schemaVersion": 9');
     expect(parsed.canonicalJson).toContain('"confidence": "committed"');
     const again = parseScheduleText(parsed.canonicalJson);
     expect(again.ok).toBe(true);
@@ -357,7 +357,7 @@ describe("migrateScheduleV5ToV6", () => {
     );
     expect(parsed.ok).toBe(true);
     if (!parsed.ok) return;
-    expect(parsed.document.schemaVersion).toBe(8);
+    expect(parsed.document.schemaVersion).toBe(9);
     expect(parsed.document.milestoneGroups).toEqual([]);
     const again = parseScheduleText(parsed.canonicalJson);
     expect(again.ok).toBe(true);

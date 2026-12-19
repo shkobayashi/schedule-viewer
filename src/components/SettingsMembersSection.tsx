@@ -28,7 +28,7 @@ export function SettingsMembersSection(props: SettingsMembersSectionProps) {
       note={
         <>
           メンバー JSON をアプリデータへ取り込み、表示に使うカタログを選びます。スケジュール
-          JSON には含めません。
+          JSON には含めません。取り込んだカタログはこのパソコンに残り、どのカタログを使うかは、このウィンドウだけです。
         </>
       }
       pickFile={pickMembersJsonFile}

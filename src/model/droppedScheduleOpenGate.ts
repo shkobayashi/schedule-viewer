@@ -1,5 +1,10 @@
 import { DROP_SCHEDULE_UI_BUSY } from "./droppedScheduleMessages";
 
+export function domModalDialogBlocksScheduleDrop(): boolean {
+  if (typeof document === "undefined") return false;
+  return document.querySelector('[role="dialog"][aria-modal="true"]') != null;
+}
+
 export type ScheduleDropGateInput = {
   startupSettled: boolean;
   startupRecoveryDialogOpen: boolean;

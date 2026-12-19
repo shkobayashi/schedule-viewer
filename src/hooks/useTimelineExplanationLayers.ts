@@ -21,11 +21,13 @@ import { assignExplainOverlayLiveAnchorsRef } from "../model/timelineExplainLive
 import type { TimelineLiveAnchor } from "../model/timelineLiveAnchors";
 import { milestoneIdsWithTrialMoveFromLayouts } from "../model/timelineExplanationTrialIds";
 import type { Member, MemberId } from "../model/memberTypes";
+import type { StickyLayout } from "../model/stickyRows";
 import type {
   Category,
   Milestone,
   OutlineRoot,
   ScheduleId,
+  SpeechBubble,
   VisibleRow,
 } from "../model/types";
 
@@ -52,6 +54,12 @@ type UseTimelineExplanationLayersOptions = {
   tier: "day" | "week" | "month";
   memberCatalog: Map<MemberId, Member> | null;
   uiScale?: number;
+  bubbles?: readonly SpeechBubble[];
+  sidebarWidth?: number;
+  sticky?: StickyLayout;
+  bubbleMeasuredHeights?: ReadonlyMap<ScheduleId, number>;
+  collapsedBubbleIds?: ReadonlySet<ScheduleId>;
+  bubblesHidden?: boolean;
 };
 
 export function useTimelineExplanationLayers({
@@ -75,6 +83,12 @@ export function useTimelineExplanationLayers({
   tier,
   memberCatalog,
   uiScale = 1,
+  bubbles = [],
+  sidebarWidth = 0,
+  sticky,
+  bubbleMeasuredHeights,
+  collapsedBubbleIds = new Set(),
+  bubblesHidden = false,
 }: UseTimelineExplanationLayersOptions): {
   explanationActive: boolean;
   explanationOverlayGeometry: ExplanationOverlayGeometry | null;
@@ -115,6 +129,13 @@ export function useTimelineExplanationLayers({
       memberCatalog,
       assigneeDuplicateNames: duplicateMemberNamesFromCatalog(memberCatalog),
       displayScale: uiScale,
+      bubbles,
+      sidebarWidth,
+      stickyHiddenIndexes: sticky?.hiddenIndexes ?? [],
+      stickyDraws: sticky?.draws ?? [],
+      bubbleMeasuredHeights,
+      collapsedBubbleIds,
+      bubblesHidden,
     });
   }, [
     barHeight,
@@ -134,6 +155,13 @@ export function useTimelineExplanationLayers({
     scrollY,
     tier,
     uiScale,
+    bubbles,
+    bubbleMeasuredHeights,
+    collapsedBubbleIds,
+    bubblesHidden,
+    sidebarWidth,
+    sticky?.draws,
+    sticky?.hiddenIndexes,
     visibleRows,
     width,
   ]);

@@ -78,7 +78,7 @@ describe("taskFields", () => {
     if (!result.ok) return;
     const json = documentToJsonString(result.document);
     const parsed = JSON.parse(json) as Record<string, unknown>;
-    expect(parsed.schemaVersion).toBe(8);
+    expect(parsed.schemaVersion).toBe(9);
     expect(parsed.fields).toBeUndefined();
     const firstTask = (
       (parsed.categories as { groups: { tasks: Record<string, unknown>[] }[] }[])[0]

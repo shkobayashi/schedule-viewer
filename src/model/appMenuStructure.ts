@@ -152,6 +152,13 @@ export const SHARED_FILE_MENU_ROWS: readonly SharedFileMenuRow[] = [
   },
 ];
 
+/** ☰ のファイル操作と案内のあいだ（macOS では表示メニューに載せる項目のうち、☰ にだけ出すもの）。 */
+export const HAMBURGER_MENU_MID_ROWS: readonly {
+  kind: "action";
+  id: string;
+  label: string;
+}[] = [];
+
 /** ☰ メニュー末尾（macOS では表示メニューとアプリメニューに分ける）。 */
 export type HamburgerTailActionId =
   | "guide"

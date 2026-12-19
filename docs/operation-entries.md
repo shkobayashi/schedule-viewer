@@ -91,7 +91,7 @@
 | 絞り込みをすべて解除 | `すべて解除`（`ActiveFilterBar.tsx`） | | | | | | | `set_view` | `--screen set_view` | `FILTER-01` |
 | 系統を表示／解除 | `系統` または `系統: ${lineageName}`（title に ⌘⇧L / Ctrl+Shift+L） | | `系統を表示` / `系統を解除` | ⌘⇧L / Ctrl+Shift+L | | | タスクを選んで「系統」を押すと… | `set_view` | `--screen set_view` | `FILTER-08` |
 | 系統（繋がりも辿る） | `繋がりも辿る`（系統 split メニュー） | | | | | | | `set_view` | `--screen set_view` | `FILTER-08` |
-| 線を引くモード | `線を引く` または `線を引く: ${linkSourceName}` | | 線を引く | ⌘L / Ctrl+L | | | | | | `EDIT-05` |
+| 線を引くモード | `線を引く`（split 主ボタンで前後の線）または `線を引く: ${linkSourceName}`／split メニュー `前後の線` | | 線を引く | ⌘L / Ctrl+L | | | | | | `EDIT-05` |
 | マイルストン帯の印を非表示 | | 非表示 | | | | | | `set_view` | `--screen set_view` | `FILTER-13` |
 | このマイルストンだけ表示 | | このマイルストンだけ表示 | | | | | | `set_view` | `--screen set_view` | `FILTER-13` |
 | マイルストン帯の行を非表示 | | 非表示 | | | | | | `set_view` | `--screen set_view` | `FILTER-06` |
@@ -119,7 +119,29 @@
 | マイルストンを編集 | | 編集 | | | | | | `edit_plan` | `--screen edit_plan` | `EDIT-07` |
 | マイルストンを削除 | | 削除 | | | | | | `edit_plan` | `--screen edit_plan` | `EDIT-07` |
 | 前後の線を外す | | `線を外す` | | | | | | `edit_plan` | `--screen edit_plan` | `EDIT-12` |
+| 繋がりを足す | split メニュー `繋がり` または `繋がり: ${linkSourceName}` | 繋がり | 繋がり | ⌘⌥L / Ctrl+Alt+L | | | | | | `EDIT-23` |
 | 繋がりを外す | | 繋がりを外す | | | | | | `edit_plan` | `--screen edit_plan` | `EDIT-23` |
+| 吹き出しを追加 | | 吹き出しを追加（一覧の行は行の東辺中央へ付く。チャートのタスク棒とマイルストンの菱形は、右クリック位置に最も近い辺の中点へ付く。前後関係の線と繋がりの線は、右クリック位置に最も近い 0、0.25、0.5、0.75、1 へ付く。編集していない吹き出しは、展開中なら最も近い辺の中点、畳みなら東辺中央へ付く） | 吹き出しを追加 | | | | | | | `EDIT-24` |
+| 吹き出しを編集 | | | 吹き出しを編集 | F2 / Enter | | | | | | `EDIT-24` |
+| 吹き出しの地の色 | | 地の色 | | | | | 吹き出しを右クリックしたメニュー内の色選択 | | | `EDIT-24` |
+| 吹き出しの文字色 | | 文字色 | | | | | 同上 | | | `EDIT-24` |
+| 吹き出しの地の色を既定に戻す | | 地の色を既定に戻す | | | | | 地の色を変えているときだけ右クリックに出る | | | `EDIT-24` |
+| 吹き出しの文字色を既定に戻す | | 文字色を既定に戻す | | | | | 文字色を変えているときだけ右クリックに出る | | | `EDIT-24` |
+| 吹き出しの太字 | | 太字 | | | | | 吹き出しを右クリックしたメニュー（トグル。チェック表示） | | | `EDIT-24` |
+| 吹き出しの文字を小に | | 小 | 文字を小に | | | | 「文字の大きさ」の下。吹き出しを右クリックしたメニュー（現在のサイズにチェック） | | | `EDIT-24` |
+| 吹き出しの文字を中に | | 中 | 文字を中に | | | | 同上 | | | `EDIT-24` |
+| 吹き出しの文字を大に | | 大 | 文字を大に | | | | 同上 | | | `EDIT-24` |
+| 吹き出しの文字の寄せ（左） | | 左 | | | | | 「文字の寄せ」の下。吹き出しを右クリックしたメニュー（現在の寄せにチェック） | | | `EDIT-24` |
+| 吹き出しの文字の寄せ（中央） | | 中央 | | | | | 同上 | | | `EDIT-24` |
+| 吹き出しの文字の寄せ（右） | | 右 | | | | | 同上 | | | `EDIT-24` |
+| 吹き出しの太字の切り替え | | | 太字の切り替え | | | | 吹き出し1件選択時。本文編集中は無効 | | | `EDIT-24` |
+| 吹き出しを削除 | | 削除 | 吹き出しを削除 | Delete（吹き出し選択時は Backspace も可） | | | 直接の子があるときも確認なしでその吹き出しと子孫をまとめて削除（取り消し1段） | `edit_plan`（deleteBubble） | `--screen edit_plan` | `EDIT-24` |
+| 前の吹き出し | | | 前の吹き出し | ⌘⌥↑ / Ctrl+Alt+↑ | | | | | | `EDIT-24` |
+| 次の吹き出し | | | 次の吹き出し | ⌘⌥↓ / Ctrl+Alt+↓ | | | | | | `EDIT-24` |
+| 吹き出しを畳む／展開 | | 畳む / 広げる | | ⌘⌥← / Ctrl+Alt+← | | | 展開中は吹き出し右上の「−」、畳んだあとは行の東辺の「+」でも切り替えられる。右クリックの「畳む」または「広げる」でも同じ。 | `set_view`（collapsedBubbleIds） | `--screen set_view` | `EDIT-24` |
+| 吹き出しの行への付け替え | | | | | | | 吹き出し1件を選び、引出し線の取付点付近の取っ手・引出し線の当たり・透明の当たりを別の見えている行の東辺中央候補へドラッグ（本文編集中・線を引くモード・全体非表示では出ない） | `edit_plan`（updateBubble） | `--screen edit_plan` | `EDIT-24` |
+| 吹き出しの吹き出しへの付け替え | | | | | | | 同上の取っ手を、見えている展開中の別吹き出しの四辺中点候補へドラッグ（自分自身・循環は確定しない） | `edit_plan`（updateBubble） | `--screen edit_plan` | `EDIT-24` |
+| 吹き出しを隠す／表示 | `吹き出し`（`TOOLBAR_SHORT.speechBubbles`） | | 吹き出しを隠す / 吹き出しを表示 | | 吹き出しを表示（表示中だけチェック） | | | `set_view`（bubblesHidden） | `--screen set_view` | `EDIT-24` |
 | カテゴリ名を変更 | | 名前を変更 | | | | | | `edit_plan` | `--screen edit_plan` | `EDIT-13` |
 | 下にカテゴリを追加 | | 下にカテゴリを追加 | | | | | | `edit_plan` | `--screen edit_plan` | `EDIT-18` |
 | グループを追加（カテゴリ下） | | グループを追加 | | | | | | `edit_plan` | `--screen edit_plan` | `EDIT-18` |
@@ -131,12 +153,14 @@
 | カテゴリ／グループ／階層を削除 | | 削除 | | | | | | `edit_plan` | `--screen edit_plan` | `EDIT-19` |
 | タスクバーをドラッグして期間変更 | （ドラッグ。固定ラベルなし） | | | | | | チャートのバーを横にドラッグすると、期間が動く | `edit_plan` | `--screen edit_plan` | `EDIT-02`、`EDIT-03` |
 | タスクを追加選択 | | | | ⌘+クリック / Ctrl+クリック | | | | | | `EDIT-01` |
+| 吹き出しを追加選択 | | | | Shift+クリック、または ⌘+クリック（Mac）。Mac 以外は Ctrl+クリックもトグル。Mac の Ctrl+クリックはトグルにしない。 | | | | | | `EDIT-24` |
 | タスクを範囲選択 | | | | Shift+クリック | | | | | | `EDIT-01` |
 | 選択を伸ばす | | | | Shift+↑↓ | | | | | | `EDIT-01` |
 | 説明を消す | `説明を消す`（バナー） | | | | | | 「説明を消す」で元の見え方に戻る | | | `VIEW-16` |
 | 前面スケジュールを置き換え | | | | | | | | `replace_schedule` | `--screen replace_schedule` | `MCP-01` |
 | 選択中タスクを1件読む | | | | | | | | `selected_task` | `--screen selected_task --window <label>` | `MCP-01` |
 | 選択中タスクを読む（複数） | | | | | | | | `selected_tasks` | `--screen selected_tasks --window <label>` | `MCP-01` |
+| 選択中の吹き出しを読む | | | | | | | | `selected_bubbles` | `--screen selected_bubbles --window <label>` | `MCP-01` |
 | 画面のスケジュール JSON を読む | | | | | | | | `current_schedule` | `--screen current_schedule --window <label>` | `MCP-01` |
 | 差分テキストを読む | | | | | | | | `schedule_diff` | `--screen schedule_diff --window <label>` | `MCP-01` |
 | 起点・画面・ファイルの分類を読む | | | | | | | | `baseline_diffs` | `--screen baseline_diffs --window <label>` | `MCP-01` |
@@ -163,6 +187,8 @@
 | --- | --- |
 | 系統・繋がりも辿る（`FILTER-08`） | `lineage`: `{ "taskId", "includesConnections" }`。解除は `{ "taskId": null }`（`lineage: null` は不可） |
 | 帯の印の非表示（`FILTER-13` の印） | `hiddenMilestoneIds`: 非表示にする印 id の配列（丸ごと置き換え） |
+| 吹き出しの畳み（`EDIT-24`） | `collapsedBubbleIds`: 畳んでいる吹き出し id の配列（丸ごと置き換え。空配列はすべて展開） |
+| 吹き出しの全体非表示（`EDIT-24`） | `bubblesHidden`: 真偽。`true` で全体を隠し、`false` で表示。省略は現状維持。キーがあるときは説明を先に消す |
 
 ### `file_action` 書き出し（Excel）の列（#475）
 

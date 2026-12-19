@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { displayedCollapsedBubbleSet } from "../model/explainView";
 import {
   APPLY_EXPLANATION_PATTERN_NO_OVERLAY,
   APPLY_EXPLANATION_PATTERN_UNKNOWN,
   EXPLAIN_OVERLAY_PATTERNS_REJECT,
 } from "../model/explainOverlayPatterns";
+import type { ScheduleId } from "../model/types";
 import { openHeadlessSchedule, type HeadlessSchedule, type HeadlessStep } from "./headlessScheduleSession";
 import { readRegressionText } from "./searchErrorKeysFixtures";
 
@@ -34,6 +36,45 @@ describe("headlessScheduleSession explain regression", () => {
     });
     expect(hidden.ok).toBe(true);
     expect(hidden.explainOverlay).toBeNull();
+  });
+
+  it("explain_view_collapsedBubbleIds_clearRemovesOverride", async () => {
+    const session = openSmoke();
+    const userCollapsed = new Set<ScheduleId>([
+      "f1000001-0000-4000-8000-000000000099",
+    ]);
+    const applied = await session.run({
+      tool: "explain_view",
+      envelope: { collapsedBubbleIds: [] },
+    });
+    expect(applied.ok).toBe(true);
+    expect(applied.explainView?.collapsedBubbleOverride?.size).toBe(0);
+    expect(displayedCollapsedBubbleSet(userCollapsed, applied.explainView).size).toBe(0);
+    const cleared = await session.run({
+      tool: "explain_view",
+      envelope: { clear: true },
+    });
+    expect(cleared.ok).toBe(true);
+    expect(cleared.explainView).toBeNull();
+    expect(displayedCollapsedBubbleSet(userCollapsed, cleared.explainView)).toEqual(
+      userCollapsed,
+    );
+  });
+
+  it("explain_view_rejectsUnknownCollapsedBubbleId_withoutChangingState", async () => {
+    const session = openSmoke();
+    await session.run({
+      tool: "explain_view",
+      envelope: { collapsedCategoryIds: ["c1000001-0000-4000-8000-000000000001"] },
+    });
+    const rejected = await session.run({
+      tool: "explain_view",
+      envelope: { collapsedBubbleIds: ["missing-bubble"] },
+    });
+    expect(rejected.ok).toBe(false);
+    expect(rejected.message).toBe("吹き出しが見つかりません。");
+    expect(rejected.explainView?.collapseOverride?.size).toBeGreaterThan(0);
+    expect(rejected.explainView?.collapsedBubbleOverride).toBeNull();
   });
 
   it("explain_view apply and clear", async () => {

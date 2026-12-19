@@ -201,7 +201,15 @@ describe("browser menu and settings", () => {
           selectedTaskId: null,
           selectedTaskCount: 0,
           linkSourceId: null,
+          linkKind: null,
           lineageActive: false,
+          selectedBubbleId: null,
+          speechBubbleTextEditing: false,
+          speechBubbleTargetRowId: null,
+          speechBubbleTargetRowKind: null,
+          visibleSpeechBubbleCount: 0,
+          bubblesHidden: false,
+          filterPanelOpen: false,
         }}
       />,
     );
@@ -226,20 +234,30 @@ describe("browser menu and settings", () => {
         memberCatalog={settingsCatalog}
         statusCatalog={settingsCatalog}
         colorCatalog={settingsCatalog}
-        calendarLabel={null}
+        calendarCatalog={{
+          settings: { selectedCatalogId: null, catalogs: [] },
+          selectedCatalogLabel: null,
+          loadError: null,
+          onImport: async () => {},
+          onSelectCatalog: async () => {},
+          onDeleteCatalog: async () => {},
+          onCreateBlank: async () => {},
+          onCopySelected: async () => {},
+          readSelectedBody: async () => null,
+        }}
         displayScalePreference="auto"
         onDisplayScaleChange={vi.fn()}
         colorSchemePreference="system"
         onColorSchemeChange={vi.fn()}
         rowDensity="comfortable"
         onRowDensityChange={vi.fn()}
+        bubbleBorderWidth="standard"
+        onBubbleBorderWidthChange={vi.fn()}
         showLightningLine={false}
         onShowLightningLineChange={vi.fn()}
         sidebarColumns={DEFAULT_SIDEBAR_COLUMNS}
         onSidebarColumnsChange={vi.fn()}
         onClose={vi.fn()}
-        onImportCalendar={async () => {}}
-        onDeleteCalendar={async () => {}}
       />,
     );
   }
@@ -258,20 +276,30 @@ describe("browser menu and settings", () => {
         memberCatalog={settingsCatalog}
         statusCatalog={settingsCatalog}
         colorCatalog={settingsCatalog}
-        calendarLabel={null}
+        calendarCatalog={{
+          settings: { selectedCatalogId: null, catalogs: [] },
+          selectedCatalogLabel: null,
+          loadError: null,
+          onImport: async () => {},
+          onSelectCatalog: async () => {},
+          onDeleteCatalog: async () => {},
+          onCreateBlank: async () => {},
+          onCopySelected: async () => {},
+          readSelectedBody: async () => null,
+        }}
         displayScalePreference="auto"
         onDisplayScaleChange={vi.fn()}
         colorSchemePreference="system"
         onColorSchemeChange={vi.fn()}
         rowDensity="comfortable"
         onRowDensityChange={vi.fn()}
+        bubbleBorderWidth="standard"
+        onBubbleBorderWidthChange={vi.fn()}
         showLightningLine={false}
         onShowLightningLineChange={vi.fn()}
         sidebarColumns={DEFAULT_SIDEBAR_COLUMNS}
         onSidebarColumnsChange={vi.fn()}
         onClose={vi.fn()}
-        onImportCalendar={async () => {}}
-        onDeleteCalendar={async () => {}}
       />,
     );
     expect(
@@ -321,7 +349,15 @@ describe("FILE-12 save workspace menu", () => {
           selectedTaskId: null,
           selectedTaskCount: 0,
           linkSourceId: null,
+          linkKind: null,
           lineageActive: false,
+          selectedBubbleId: null,
+          speechBubbleTextEditing: false,
+          speechBubbleTargetRowId: null,
+          speechBubbleTargetRowKind: null,
+          visibleSpeechBubbleCount: 0,
+          bubblesHidden: false,
+          filterPanelOpen: false,
         }}
       />,
     );

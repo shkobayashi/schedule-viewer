@@ -7,11 +7,13 @@ use std::fs;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, LazyLock, Mutex};
 use std::time::{Duration, Instant};
 
 const EXECUTABLE: &str = env!("CARGO_BIN_EXE_schedule-viewer");
 const LONG_SLEEP_HELPER: &str = env!("CARGO_BIN_EXE_mcp_test_long_sleep");
+const STDIO_FLOOD_HELPER: &str = env!("CARGO_BIN_EXE_mcp_test_stdio_flood");
 const REPO_ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/..");
 const SCHEDULE_VIEWER_IMAGE_NAME_UNIX: &str = "schedule-viewer";
 const SCHEDULE_VIEWER_IMAGE_NAME_WINDOWS: &str = "schedule-viewer.exe";
@@ -38,6 +40,10 @@ const NO_OVERLAY_PLAN: &str = "試しの計画がありません。";
 static VITE_MUTEX: LazyLock<Mutex<()>> = LazyLock::new(|| Mutex::new(()));
 static GUI_MUTEX: LazyLock<Mutex<()>> = LazyLock::new(|| Mutex::new(()));
 static VITE_CHILD: LazyLock<Mutex<Option<Child>>> = LazyLock::new(|| Mutex::new(None));
+static VITE_STDIO_CAPTURE: LazyLock<Mutex<Option<ViteStdioCapture>>> =
+    LazyLock::new(|| Mutex::new(None));
+
+const VITE_STDIO_RING_CAP: usize = 256 * 1024;
 
 static LAST_DROP_TEST_NAME: LazyLock<Mutex<String>> =
     LazyLock::new(|| Mutex::new("(none)".to_string()));
@@ -47,6 +53,9 @@ thread_local! {
     static CHILD_WAIT_GUI_PID: Cell<Option<u32>> = const { Cell::new(None) };
     static CHILD_WAIT_TEST_LABEL: RefCell<Option<String>> = const { RefCell::new(None) };
 }
+
+const MCP_RUNNING_APP_DIAG_ROOT: &str = "target/mcp-running-app-diag";
+const WAIT_UNTIL_MAX_PROBE_LOGS: u32 = 30;
 
 fn harness_caller_label(loc: &'static std::panic::Location<'_>) -> String {
     format!("{}:{}", loc.file(), loc.line())
@@ -129,6 +138,73 @@ struct McpCallResult {
     text: String,
 }
 
+struct HarnessHome {
+    _home: tempfile::TempDir,
+    home: PathBuf,
+    work: PathBuf,
+    main_path: PathBuf,
+    schedule2_path: PathBuf,
+    schedule3_path: PathBuf,
+    members_path: PathBuf,
+    workspace_path: PathBuf,
+}
+
+impl HarnessHome {
+    fn new() -> Result<Self, String> {
+        let home = tempfile::tempdir().map_err(|e| e.to_string())?;
+        let home_path = home.path().to_path_buf();
+        let work = home_path.join("work");
+        fs::create_dir_all(&work).map_err(|e| e.to_string())?;
+        let main_path = copy_regression_workspace(&work);
+        let schedule2_path = work.join("schedule-2.schedule.json");
+        let schedule3_path = work.join("schedule-3.schedule.json");
+        let members_path = work.join("members.json");
+        let workspace_path = work.join("workspace.json");
+        Ok(Self {
+            _home: home,
+            home: home_path,
+            work,
+            main_path,
+            schedule2_path,
+            schedule3_path,
+            members_path,
+            workspace_path,
+        })
+    }
+
+    fn app_data_dir(&self) -> PathBuf {
+        harness_app_data_dir(&self.home)
+    }
+}
+
+/// `schedulePathKey`（`src/model/schedulePathKey.ts`）と同じ突き合わせ。
+fn schedule_path_key(path: &str) -> String {
+    let normalized = path.replace('\\', "/");
+    let mut segments: Vec<String> = normalized.split('/').map(str::to_string).collect();
+    if let Some(last) = segments.last_mut() {
+        *last = last.to_lowercase();
+    }
+    segments.join("/")
+}
+
+fn assert_spawn_schedule_path_matches_disk_rows(h: &RunningHarness, second_label: &str) {
+    let spawn_key = schedule_path_key(&h.main_path.to_string_lossy());
+    for label in ["main", second_label] {
+        let row = open_windows_disk_row(h, label).unwrap_or_else(|| {
+            panic!("open-windows.json has no row for {label}");
+        });
+        let stored = row
+            .get("path")
+            .and_then(|v| v.as_str())
+            .unwrap_or_else(|| panic!("open-windows row {label} has no path"));
+        assert_eq!(
+            schedule_path_key(stored),
+            spawn_key,
+            "second-instance spawn path must match disk path for {label}"
+        );
+    }
+}
+
 struct RunningHarness {
     _home: tempfile::TempDir,
     home: PathBuf,
@@ -140,6 +216,9 @@ struct RunningHarness {
     gui: Child,
     gui_pid: u32,
     diag_test_label: String,
+    dbus_session_bus_address: Option<String>,
+    #[cfg(target_os = "linux")]
+    _session_dbus: Option<TestSessionDbus>,
     _gui_output_drains: Vec<std::thread::JoinHandle<Vec<u8>>>,
     stderr_log: Arc<Mutex<Vec<u8>>>,
 }
@@ -149,12 +228,20 @@ struct OpenWindowsSnapshot {
     folders: Vec<(String, String)>,
 }
 
+thread_local! {
+    static WAIT_UNTIL_HARNESS: Cell<*const RunningHarness> = const { Cell::new(std::ptr::null()) };
+    static WAIT_UNTIL_DIAG_CAPTURED: Cell<bool> = const { Cell::new(false) };
+}
+
 fn gui_stderr_line_matches_harness_trace(line: &str) -> bool {
     line.contains("[mcp-harness]")
         && (line.contains("h5_")
             || line.contains("h6_")
             || line.contains("h605_")
-            || line.contains("h4_startup"))
+            || line.contains("h4_startup")
+            || line.contains("h4_single_instance")
+            || line.contains("h4_second_instance_enqueue")
+            || line.contains("h4_external_drop_dispatch"))
 }
 
 fn flush_gui_harness_stderr_to_test_output(
@@ -225,6 +312,7 @@ impl Drop for RunningHarness {
     fn drop(&mut self) {
         let test_label = self.diag_test_label.clone();
         if std::thread::panicking() {
+            capture_mcp_running_app_failure_diag(self, "drop_panic");
             flush_gui_harness_stderr_to_test_output(&self.stderr_log, &test_label, "drop_panic");
         }
         if let Ok(mut last) = LAST_DROP_TEST_NAME.lock() {
@@ -376,6 +464,59 @@ fn apply_isolated_home(cmd: &mut Command, home: &Path) {
         cmd.env("APPDATA", roaming.as_os_str());
         cmd.env("LOCALAPPDATA", local.as_os_str());
     }
+}
+
+#[cfg(target_os = "linux")]
+struct TestSessionDbus {
+    address: String,
+    daemon: Child,
+}
+
+#[cfg(target_os = "linux")]
+impl Drop for TestSessionDbus {
+    fn drop(&mut self) {
+        kill_child_fast(&mut self.daemon);
+        let _ = self.daemon.wait();
+    }
+}
+
+/// xvfb などで ``DBUS_SESSION_BUS_ADDRESS`` が無いとき、テストごとに専用セッションバスを立てる。
+#[cfg(target_os = "linux")]
+fn start_private_session_dbus_if_needed(home: &Path) -> Result<Option<TestSessionDbus>, String> {
+    if !std::env::var("DBUS_SESSION_BUS_ADDRESS")
+        .unwrap_or_default()
+        .is_empty()
+    {
+        return Ok(None);
+    }
+    let socket = home.join("dbus-session");
+    let _ = fs::remove_file(&socket);
+    let address = format!("unix:path={}", socket.display());
+    let mut daemon = Command::new("dbus-daemon")
+        .arg("--session")
+        .arg("--nofork")
+        .arg(format!("--address={address}"))
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|e| format!("spawn dbus-daemon: {e}"))?;
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while Instant::now() < deadline {
+        if socket.exists() {
+            return Ok(Some(TestSessionDbus { address, daemon }));
+        }
+        if let Some(status) = daemon.try_wait().map_err(|e| e.to_string())? {
+            let mut err = String::new();
+            if let Some(mut stderr) = daemon.stderr.take() {
+                let _ = stderr.read_to_string(&mut err);
+            }
+            return Err(format!("dbus-daemon exited early: {status:?} {err}"));
+        }
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    kill_child_fast(&mut daemon);
+    let _ = daemon.wait();
+    Err("dbus-daemon socket did not appear within 5s".to_string())
 }
 
 #[cfg(windows)]
@@ -663,11 +804,16 @@ fn unix_proc_owner_uid(pid: u32) -> Result<Option<u32>, String> {
 }
 
 #[cfg(target_os = "linux")]
+fn linux_proc_entry_gone(err: &std::io::Error) -> bool {
+    err.kind() == std::io::ErrorKind::NotFound || err.raw_os_error() == Some(libc::ESRCH)
+}
+
+#[cfg(target_os = "linux")]
 fn linux_proc_status_uid(pid: u32) -> Result<Option<u32>, String> {
     let path = format!("/proc/{pid}/status");
     let status = match fs::read_to_string(&path) {
         Ok(s) => s,
-        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(err) if linux_proc_entry_gone(&err) => return Ok(None),
         Err(err) => return Err(format!("read {path}: {err}")),
     };
     for line in status.lines() {
@@ -704,16 +850,20 @@ fn is_schedule_viewer_comm(comm: &str) -> bool {
 #[cfg(target_os = "linux")]
 fn linux_image_hint_from_proc(pid: u32) -> Result<Option<PathBuf>, String> {
     let comm_path = format!("/proc/{pid}/comm");
-    if let Ok(comm) = fs::read_to_string(&comm_path) {
-        let comm = comm.trim();
-        if is_schedule_viewer_comm(comm) {
-            return Ok(Some(PathBuf::from(SCHEDULE_VIEWER_IMAGE_NAME_UNIX)));
+    match fs::read_to_string(&comm_path) {
+        Ok(comm) => {
+            let comm = comm.trim();
+            if is_schedule_viewer_comm(comm) {
+                return Ok(Some(PathBuf::from(SCHEDULE_VIEWER_IMAGE_NAME_UNIX)));
+            }
         }
+        Err(err) if linux_proc_entry_gone(&err) => return Ok(None),
+        Err(err) => return Err(format!("read {comm_path}: {err}")),
     }
     let cmdline_path = format!("/proc/{pid}/cmdline");
     let bytes = match fs::read(&cmdline_path) {
         Ok(b) => b,
-        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(err) if linux_proc_entry_gone(&err) => return Ok(None),
         Err(err) => return Err(format!("read {cmdline_path}: {err}")),
     };
     let end = bytes.iter().position(|&b| b == 0).unwrap_or(bytes.len());
@@ -1441,17 +1591,333 @@ fn wait_for_foreign_schedule_viewer_pid(pid: u32, spawn_image: &Path) {
     );
 }
 
+fn integration_test_short_name() -> String {
+    let name = std::thread::current()
+        .name()
+        .filter(|n| !n.is_empty())
+        .unwrap_or("(unknown)")
+        .to_string();
+    name.strip_prefix("mcp_running_app::")
+        .unwrap_or(&name)
+        .to_string()
+}
+
+struct WaitUntilHarnessGuard;
+
+fn wait_until_harness_guard(h: &RunningHarness) -> WaitUntilHarnessGuard {
+    WAIT_UNTIL_HARNESS.with(|cell| cell.set(h as *const RunningHarness));
+    WaitUntilHarnessGuard
+}
+
+impl Drop for WaitUntilHarnessGuard {
+    fn drop(&mut self) {
+        WAIT_UNTIL_HARNESS.with(|cell| cell.set(std::ptr::null()));
+    }
+}
+
+fn wait_until_active_harness() -> Option<&'static RunningHarness> {
+    WAIT_UNTIL_HARNESS.with(|cell| {
+        let ptr = cell.get();
+        if ptr.is_null() {
+            None
+        } else {
+            // 試験スレッドが RunningHarness を持つ間だけ有効。
+            Some(unsafe { &*ptr })
+        }
+    })
+}
+
+fn mcp_running_app_diag_dir_for_test(test_short_name: &str) -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join(MCP_RUNNING_APP_DIAG_ROOT).join(test_short_name)
+}
+
+fn copy_file_if_exists(from: &Path, dest_dir: &Path, dest_name: &str) {
+    if !from.is_file() {
+        return;
+    }
+    let _ = fs::create_dir_all(dest_dir);
+    let _ = fs::copy(from, dest_dir.join(dest_name));
+}
+
+fn write_text_diag_file(dest_dir: &Path, name: &str, body: &str) {
+    let _ = fs::create_dir_all(dest_dir);
+    let _ = fs::write(dest_dir.join(name), body);
+}
+
+fn write_schedule_filters_listing(app_data: &Path, dest_dir: &Path) {
+    let filters_dir = app_data.join("schedule-filters");
+    let mut lines = vec![format!("schedule-filters dir: {}", filters_dir.display())];
+    match fs::read_dir(&filters_dir) {
+        Ok(entries) => {
+            for entry in entries.flatten() {
+                let path = entry.path();
+                let meta = entry.metadata().ok();
+                let size = meta.map(|m| m.len()).unwrap_or(0);
+                lines.push(format!(
+                    "  {} ({size} bytes)",
+                    path.file_name()
+                        .and_then(|n| n.to_str())
+                        .unwrap_or("?")
+                ));
+            }
+        }
+        Err(err) => lines.push(format!("  (read_dir failed: {err})")),
+    }
+    write_text_diag_file(dest_dir, "schedule-filters-listing.txt", &lines.join("\n"));
+}
+
+#[cfg(unix)]
+fn capture_root_screenshot_png(dest: &Path) -> Result<(), String> {
+    let display = std::env::var("DISPLAY").map_err(|_| "DISPLAY unset".to_string())?;
+    let xwd_path = dest.with_extension("xwd");
+    let xwd_status = Command::new("xwd")
+        .args([
+            "-root",
+            "-display",
+            &display,
+            "-silent",
+            "-out",
+        ])
+        .arg(&xwd_path)
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .map_err(|e| format!("xwd spawn: {e}"))?;
+    if !xwd_status.success() {
+        return Err(format!("xwd exit {xwd_status}"));
+    }
+    let convert_status = Command::new("convert")
+        .arg(&xwd_path)
+        .arg(dest)
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .map_err(|e| format!("convert spawn: {e}"))?;
+    let _ = fs::remove_file(&xwd_path);
+    if !convert_status.success() {
+        return Err(format!("convert exit {convert_status}"));
+    }
+    Ok(())
+}
+
+#[cfg(windows)]
+fn capture_root_screenshot_png(dest: &Path) -> Result<(), String> {
+    let dest_str = dest.to_string_lossy().replace('\'', "''");
+    let script = format!(
+        "Add-Type -AssemblyName System.Windows.Forms,System.Drawing; \
+         $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; \
+         $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height; \
+         $g = [System.Drawing.Graphics]::FromImage($bmp); \
+         $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size); \
+         $bmp.Save('{dest_str}'); $g.Dispose(); $bmp.Dispose()"
+    );
+    let status = Command::new("powershell")
+        .args(["-NoProfile", "-NonInteractive", "-Command", &script])
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .map_err(|e| format!("powershell: {e}"))?;
+    if !status.success() {
+        return Err(format!("powershell exit {status}"));
+    }
+    Ok(())
+}
+
+#[cfg(not(any(unix, windows)))]
+fn capture_root_screenshot_png(_dest: &Path) -> Result<(), String> {
+    Err("screenshot unsupported on this OS".to_string())
+}
+
+#[cfg(unix)]
+fn capture_process_list_text() -> String {
+    Command::new("ps")
+        .args(["-eo", "pid,ppid,stat,cmd"])
+        .output()
+        .map(|out| String::from_utf8_lossy(&out.stdout).to_string())
+        .unwrap_or_else(|e| format!("ps failed: {e}"))
+}
+
+#[cfg(windows)]
+fn capture_process_list_text() -> String {
+    let script = r#"Get-CimInstance Win32_Process | ForEach-Object {
+  "{0}`t{1}`t{2}`t{3}" -f $_.ProcessId,$_.ParentProcessId,$_.Name,($_.CommandLine -replace "`t"," ")
+}"#;
+    Command::new("powershell")
+        .args(["-NoProfile", "-NonInteractive", "-Command", script])
+        .output()
+        .map(|out| String::from_utf8_lossy(&out.stdout).to_string())
+        .unwrap_or_else(|e| format!("Get-CimInstance failed: {e}"))
+}
+
+#[cfg(not(any(unix, windows)))]
+fn capture_process_list_text() -> String {
+    "(process list unsupported)".to_string()
+}
+
+fn capture_mcp_running_app_failure_diag(h: &RunningHarness, reason: &str) {
+    if WAIT_UNTIL_DIAG_CAPTURED.with(|c| c.replace(true)) {
+        return;
+    }
+    let test_short = integration_test_short_name();
+    let dest_dir = mcp_running_app_diag_dir_for_test(&test_short);
+    mcp_harness_log(
+        &h.diag_test_label,
+        &format!("failure_diag: begin reason={reason} dir={}", dest_dir.display()),
+    );
+    flush_gui_harness_stderr_to_test_output(&h.stderr_log, &h.diag_test_label, "failure_diag");
+
+    let screenshot = dest_dir.join("screenshot.png");
+    match capture_root_screenshot_png(&screenshot) {
+        Ok(()) => mcp_harness_log(&h.diag_test_label, "failure_diag: screenshot ok"),
+        Err(err) => {
+            write_text_diag_file(&dest_dir, "screenshot-error.txt", &err);
+            mcp_harness_log(&h.diag_test_label, &format!("failure_diag: screenshot failed {err}"));
+        }
+    }
+
+    write_text_diag_file(
+        &dest_dir,
+        "process-list.txt",
+        &capture_process_list_text(),
+    );
+
+    let app_data = h.app_data_dir();
+    for name in [
+        "open-windows.json",
+        "recent-files.json",
+        "pending-startup-stages.jsonl",
+    ] {
+        copy_file_if_exists(&app_data.join(name), &dest_dir, name);
+    }
+    write_schedule_filters_listing(&app_data, &dest_dir);
+
+    copy_file_if_exists(&h.main_path, &dest_dir, "main.schedule.json");
+    copy_file_if_exists(&h.members_path, &dest_dir, "work-members.json");
+    let sample_team = app_data.join("members").join("sample-team.json");
+    copy_file_if_exists(&sample_team, &dest_dir, "sample-team.json");
+
+    if let Ok(mut listing) = fs::read_dir(&app_data) {
+        let mut names = Vec::new();
+        for entry in listing.flatten() {
+            names.push(entry.file_name().to_string_lossy().to_string());
+        }
+        names.sort();
+        write_text_diag_file(
+            &dest_dir,
+            "app-data-listing.txt",
+            &names.join("\n"),
+        );
+    }
+
+    mcp_harness_log(&h.diag_test_label, "failure_diag: end");
+}
+
 fn wait_until(timeout: Duration, mut probe: impl FnMut() -> bool) {
+    wait_until_observed(timeout, |_| {
+        let ok = probe();
+        (ok, None)
+    });
+}
+
+fn wait_until_observed(
+    timeout: Duration,
+    mut probe: impl FnMut(u32) -> (bool, Option<String>),
+) {
+    let test_short = integration_test_short_name();
+    let log_label = format!("wait_until:{test_short}");
     let deadline = Instant::now() + timeout;
+    let mut probe_index = 0u32;
     loop {
-        if probe() {
+        probe_index += 1;
+        let (ok, observe) = probe(probe_index);
+        if let Some(obs) = observe {
+            let should_log = probe_index <= WAIT_UNTIL_MAX_PROBE_LOGS
+                || probe_index % 10 == 0
+                || ok;
+            if should_log {
+                mcp_harness_log(
+                    &log_label,
+                    &format!("probe #{probe_index} observe={obs} ok={ok}"),
+                );
+            }
+        }
+        if ok {
             return;
         }
         if Instant::now() >= deadline {
+            if let Some(h) = wait_until_active_harness() {
+                capture_mcp_running_app_failure_diag(h, "wait_until_timeout");
+            }
             panic!("timed out after {timeout:?}");
         }
         std::thread::sleep(Duration::from_millis(200));
     }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum OpenWindowsRowGrowthStep {
+    Continue,
+    RowAppeared,
+    DeadlineExceeded,
+}
+
+fn open_windows_row_growth_step(
+    before_count: usize,
+    window_count: usize,
+    _child_exited: bool,
+    deadline_passed: bool,
+) -> OpenWindowsRowGrowthStep {
+    if window_count > before_count {
+        OpenWindowsRowGrowthStep::RowAppeared
+    } else if deadline_passed {
+        OpenWindowsRowGrowthStep::DeadlineExceeded
+    } else {
+        OpenWindowsRowGrowthStep::Continue
+    }
+}
+
+#[test]
+fn open_windows_row_growth_step_accepts_a_row_that_appears_while_child_still_runs() {
+    let before = 2;
+    assert_eq!(
+        open_windows_row_growth_step(before, 2, false, false),
+        OpenWindowsRowGrowthStep::Continue
+    );
+    assert_eq!(
+        open_windows_row_growth_step(before, 3, false, false),
+        OpenWindowsRowGrowthStep::RowAppeared
+    );
+}
+
+#[test]
+fn open_windows_row_growth_step_keeps_polling_after_child_exit_until_deadline() {
+    let before = 2;
+    assert_eq!(
+        open_windows_row_growth_step(before, 2, true, false),
+        OpenWindowsRowGrowthStep::Continue
+    );
+    assert_eq!(
+        open_windows_row_growth_step(before, 2, true, true),
+        OpenWindowsRowGrowthStep::DeadlineExceeded
+    );
+    assert_eq!(
+        open_windows_row_growth_step(before, 3, true, false),
+        OpenWindowsRowGrowthStep::RowAppeared
+    );
+}
+
+#[test]
+fn spawn_second_instance_kill_at_twenty_seconds_misses_late_row() {
+    let before = 2;
+    let child_killed_at_20s = true;
+    assert_eq!(
+        open_windows_row_growth_step(before, 2, child_killed_at_20s, false),
+        OpenWindowsRowGrowthStep::Continue
+    );
+    assert_eq!(
+        open_windows_row_growth_step(before, 3, false, false),
+        OpenWindowsRowGrowthStep::RowAppeared
+    );
 }
 
 fn assert_only_front_label(h: &RunningHarness, label: &str) {
@@ -1638,6 +2104,7 @@ fn kill_listeners_on_vite_port() {
 }
 
 fn kill_shared_vite_child() {
+    let _ = VITE_STDIO_CAPTURE.lock().expect("vite stdio").take();
     let mut slot = VITE_CHILD.lock().expect("vite child");
     if let Some(mut child) = slot.take() {
         let pid = child.id();
@@ -1824,7 +2291,10 @@ fn format_decoy_pid_probe_row(pid: u32, marker: &str) -> String {
     {
         let me = current_euid();
         let owner = unix_proc_owner_uid(pid).ok().flatten();
+        #[cfg(target_os = "linux")]
         let ppid = linux_proc_ppid(pid);
+        #[cfg(not(target_os = "linux"))]
+        let ppid: Option<u32> = None;
         let alive = unix_pid_alive(pid);
         let listed = schedule_viewer_pids()
             .map(|pids| pids.contains(&pid))
@@ -2110,6 +2580,262 @@ fn json_body_matches(lhs: &str, rhs: &str) {
     assert_eq!(left, right);
 }
 
+struct ViteStdioRing {
+    bytes: Vec<u8>,
+    stdout_total: u64,
+    stderr_total: u64,
+}
+
+impl ViteStdioRing {
+    fn append_chunk(&mut self, stream: &'static str, data: &[u8]) {
+        match stream {
+            "stdout" => self.stdout_total += data.len() as u64,
+            "stderr" => self.stderr_total += data.len() as u64,
+            _ => {}
+        }
+        let ts_ms = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_millis())
+            .unwrap_or(0);
+        let header = format!("[{ts_ms}] {stream}|");
+        Self::push_cap(&mut self.bytes, header.as_bytes());
+        Self::push_cap(&mut self.bytes, data);
+    }
+
+    fn push_cap(ring: &mut Vec<u8>, data: &[u8]) {
+        ring.extend_from_slice(data);
+        if ring.len() > VITE_STDIO_RING_CAP {
+            let excess = ring.len() - VITE_STDIO_RING_CAP;
+            ring.drain(..excess);
+        }
+    }
+
+    fn text_lossy(&self) -> String {
+        String::from_utf8_lossy(&self.bytes).into_owned()
+    }
+}
+
+struct ViteStdioCapture {
+    ring: Arc<Mutex<ViteStdioRing>>,
+    /// Set by the stdout drain when `READY` is read; not cleared when the ring evicts old bytes.
+    ready_seen: Arc<AtomicBool>,
+    _drains: Vec<std::thread::JoinHandle<()>>,
+}
+
+fn vite_stdio_byte_counts() -> (u64, u64) {
+    VITE_STDIO_CAPTURE
+        .lock()
+        .ok()
+        .and_then(|slot| slot.as_ref().map(|c| Arc::clone(&c.ring)))
+        .and_then(|ring| ring.lock().ok().map(|r| (r.stdout_total, r.stderr_total)))
+        .unwrap_or((0, 0))
+}
+
+fn vite_stdio_ring_text() -> String {
+    VITE_STDIO_CAPTURE
+        .lock()
+        .ok()
+        .and_then(|slot| slot.as_ref().map(|c| Arc::clone(&c.ring)))
+        .and_then(|ring| ring.lock().ok().map(|r| r.text_lossy()))
+        .unwrap_or_default()
+}
+
+fn drain_vite_child_stream(
+    mut reader: impl Read + Send + 'static,
+    stream: &'static str,
+    ring: Arc<Mutex<ViteStdioRing>>,
+    ready_seen: Option<Arc<AtomicBool>>,
+) {
+    const READY_MARKER: &[u8] = b"READY";
+    let mut chunk = [0u8; 4096];
+    let mut stdout_scan_tail: Vec<u8> = Vec::new();
+    loop {
+        match reader.read(&mut chunk) {
+            Ok(0) => break,
+            Ok(n) => {
+                if stream == "stdout" {
+                    if let Some(flag) = ready_seen.as_ref() {
+                        let mut scan = stdout_scan_tail.clone();
+                        scan.extend_from_slice(&chunk[..n]);
+                        if scan
+                            .windows(READY_MARKER.len())
+                            .any(|window| window == READY_MARKER)
+                        {
+                            flag.store(true, Ordering::Relaxed);
+                        }
+                        let keep = READY_MARKER.len().saturating_sub(1);
+                        if scan.len() > keep {
+                            stdout_scan_tail = scan[scan.len() - keep..].to_vec();
+                        } else {
+                            stdout_scan_tail = scan;
+                        }
+                    }
+                }
+                if let Ok(mut slot) = ring.lock() {
+                    slot.append_chunk(stream, &chunk[..n]);
+                }
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+            Err(_) => break,
+        }
+    }
+}
+
+fn spawn_vite_child_stdio_drains(
+    stdout: impl Read + Send + 'static,
+    stderr: impl Read + Send + 'static,
+    ring: Arc<Mutex<ViteStdioRing>>,
+    ready_seen: Arc<AtomicBool>,
+) -> Vec<std::thread::JoinHandle<()>> {
+    let ring_out = Arc::clone(&ring);
+    let ring_err = Arc::clone(&ring);
+    vec![
+        std::thread::spawn(move || {
+            drain_vite_child_stream(stdout, "stdout", ring_out, Some(ready_seen))
+        }),
+        std::thread::spawn(move || {
+            drain_vite_child_stream(stderr, "stderr", ring_err, None)
+        }),
+    ]
+}
+
+fn attach_vite_stdio_drains(child: &mut Child) -> ViteStdioCapture {
+    let ring = Arc::new(Mutex::new(ViteStdioRing {
+        bytes: Vec::new(),
+        stdout_total: 0,
+        stderr_total: 0,
+    }));
+    let ready_seen = Arc::new(AtomicBool::new(false));
+    let stdout = child.stdout.take().expect("vite stdout pipe");
+    let stderr = child.stderr.take().expect("vite stderr pipe");
+    let drains = spawn_vite_child_stdio_drains(
+        stdout,
+        stderr,
+        Arc::clone(&ring),
+        Arc::clone(&ready_seen),
+    );
+    ViteStdioCapture {
+        ring,
+        ready_seen,
+        _drains: drains,
+    }
+}
+
+const VITE_CHILD_STDERR_FLOOD_TARGET_BYTES: u64 = 1024 * 1024;
+
+impl ViteStdioCapture {
+    fn byte_totals(&self) -> (u64, u64) {
+        self.ring
+            .lock()
+            .map(|r| (r.stdout_total, r.stderr_total))
+            .unwrap_or((0, 0))
+    }
+
+    /// Block until the child's stdout drain shows `READY` after the 1 MiB stderr write.
+    /// `READY` is recorded in `ready_seen` when the stdout drain reads it (not from the ring).
+    /// Fails if no stderr byte is observed within 40 polls (50 ms each), if stderr stops growing
+    /// below 1 MiB while `READY` is still absent (undrained pipe),
+    /// if 1 MiB is drained but `READY` does not appear within 40 polls (50 ms each), or if
+    /// `READY` appears before 1 MiB stderr is drained but the byte count does not catch up within
+    /// the same 40×50 ms budget.
+    fn wait_stderr_flood_ready(&self, child: &mut Child) {
+        use std::io::ErrorKind;
+        const POLL: Duration = Duration::from_millis(50);
+        const FLAT_POLLS_BEFORE_STALL: u32 = 40;
+        let mut last_stderr = 0u64;
+        let mut flat_stderr_polls = 0u32;
+        let mut zero_stderr_polls = 0u32;
+        let mut missing_ready_after_flood_polls = 0u32;
+        let mut ready_catch_up_polls = 0u32;
+        loop {
+            let ready = self.ready_seen.load(Ordering::Relaxed);
+            let (stdout_bytes, stderr_bytes) = self.byte_totals();
+            if ready && stderr_bytes >= VITE_CHILD_STDERR_FLOOD_TARGET_BYTES {
+                assert_eq!(
+                    stderr_bytes, VITE_CHILD_STDERR_FLOOD_TARGET_BYTES,
+                    "stderr flood byte count must be exactly 1 MiB: stderr_bytes={stderr_bytes}"
+                );
+                return;
+            }
+            if ready && stderr_bytes < VITE_CHILD_STDERR_FLOOD_TARGET_BYTES {
+                missing_ready_after_flood_polls = 0;
+                flat_stderr_polls = 0;
+                zero_stderr_polls = 0;
+                if stderr_bytes == last_stderr {
+                    ready_catch_up_polls += 1;
+                    if ready_catch_up_polls >= FLAT_POLLS_BEFORE_STALL {
+                        let child_status = child.try_wait().expect("try_wait");
+                        panic!(
+                            "READY seen but stderr did not reach 1 MiB within 40 polls (50 ms): \
+                             try_wait={child_status:?} stdout_bytes={stdout_bytes} \
+                             stderr_bytes={stderr_bytes}"
+                        );
+                    }
+                } else {
+                    ready_catch_up_polls = 0;
+                    last_stderr = stderr_bytes;
+                }
+            } else if !ready {
+                ready_catch_up_polls = 0;
+                if stderr_bytes < VITE_CHILD_STDERR_FLOOD_TARGET_BYTES {
+                    missing_ready_after_flood_polls = 0;
+                    if stderr_bytes == 0 {
+                        flat_stderr_polls = 0;
+                        zero_stderr_polls += 1;
+                        if zero_stderr_polls >= FLAT_POLLS_BEFORE_STALL {
+                            let child_status = child.try_wait().expect("try_wait");
+                            panic!(
+                                "child wrote no stderr bytes within 40 polls (50 ms): \
+                                 try_wait={child_status:?} stdout_bytes={stdout_bytes} \
+                                 stderr_bytes={stderr_bytes}"
+                            );
+                        }
+                    } else if stderr_bytes == last_stderr {
+                        zero_stderr_polls = 0;
+                        flat_stderr_polls += 1;
+                        if flat_stderr_polls >= FLAT_POLLS_BEFORE_STALL {
+                            let child_status = child.try_wait().expect("try_wait");
+                            panic!(
+                                "stderr drain stalled before 1 MiB and READY: try_wait={child_status:?} \
+                                 stdout_bytes={stdout_bytes} stderr_bytes={stderr_bytes}"
+                            );
+                        }
+                    } else {
+                        zero_stderr_polls = 0;
+                        flat_stderr_polls = 0;
+                        last_stderr = stderr_bytes;
+                    }
+                } else {
+                    flat_stderr_polls = 0;
+                    zero_stderr_polls = 0;
+                    missing_ready_after_flood_polls += 1;
+                    if missing_ready_after_flood_polls >= FLAT_POLLS_BEFORE_STALL {
+                        let child_status = child.try_wait().expect("try_wait");
+                        panic!(
+                            "READY not seen within 40 polls (50 ms) after stderr reached 1 MiB: \
+                             try_wait={child_status:?} stdout_bytes={stdout_bytes} \
+                             stderr_bytes={stderr_bytes}"
+                        );
+                    }
+                }
+            }
+            match child.try_wait() {
+                Ok(Some(status)) => {
+                    let (stdout_bytes, stderr_bytes) = self.byte_totals();
+                    panic!(
+                        "child exited before READY: status={status:?} stdout_bytes={stdout_bytes} \
+                         stderr_bytes={stderr_bytes}"
+                    );
+                }
+                Ok(None) => {}
+                Err(e) if e.kind() == ErrorKind::Interrupted => {}
+                Err(e) => panic!("try_wait: {e}"),
+            }
+            std::thread::sleep(POLL);
+        }
+    }
+}
+
 /// Rust の `Command::new("npm")` は Windows では PATH 解決されないことがある（CI で `program not found`）。
 fn command_npm<I, S>(args: I) -> Command
 where
@@ -2155,7 +2881,7 @@ fn ensure_vite() {
     let mut cmd = command_npm(["run", "dev"]);
     cmd.current_dir(REPO_ROOT);
     cmd.env("TAURI_ENV_PLATFORM", platform);
-    cmd.stdout(Stdio::null());
+    cmd.stdout(Stdio::piped());
     cmd.stderr(Stdio::piped());
     #[cfg(unix)]
     {
@@ -2168,6 +2894,10 @@ fn ensure_vite() {
         }
     }
     let mut child = cmd.spawn().expect("spawn vite");
+    let stdio_capture = attach_vite_stdio_drains(&mut child);
+    *VITE_STDIO_CAPTURE
+        .lock()
+        .expect("vite stdio") = Some(stdio_capture);
     let deadline = Instant::now() + VITE_READY_TIMEOUT;
     let client = reqwest::blocking::Client::builder()
         .timeout(Duration::from_secs(2))
@@ -2182,12 +2912,10 @@ fn ensure_vite() {
             break;
         }
         if Instant::now() >= deadline {
-            let mut err = String::new();
-            if let Some(mut pipe) = child.stderr.take() {
-                let _ = pipe.read_to_string(&mut err);
-            }
+            let err = vite_stdio_ring_text();
             kill_child_fast(&mut child);
             let _ = child.wait();
+            let _ = VITE_STDIO_CAPTURE.lock().expect("vite stdio").take();
             panic!("vite did not respond on 1420: {err}");
         }
         if child.try_wait().expect("vite wait").is_some() {
@@ -2211,6 +2939,25 @@ fn vite_guard() -> ViteGuard {
     }
 }
 
+struct BuiltFrontendGuard;
+
+#[cfg(dev)]
+fn frontend_guard() -> ViteGuard {
+    vite_guard()
+}
+
+#[cfg(not(dev))]
+fn frontend_guard() -> BuiltFrontendGuard {
+    let dist_index = Path::new(REPO_ROOT).join("dist/index.html");
+    if !dist_index.is_file() {
+        panic!(
+            "built frontend mode requires dist/index.html at {}",
+            dist_index.display()
+        );
+    }
+    BuiltFrontendGuard
+}
+
 struct GuiGuard {
     _lock: std::sync::MutexGuard<'static, ()>,
 }
@@ -2230,7 +2977,7 @@ fn with_gui_seeded<F, R>(seed: OpenWindowsSeed, f: F) -> R
 where
     F: FnOnce(&mut RunningHarness) -> R,
 {
-    let _vite = vite_guard();
+    let _frontend = frontend_guard();
     let _gui = GuiGuard {
         _lock: lock_ignore_poison(&GUI_MUTEX),
     };
@@ -2239,8 +2986,10 @@ where
             *c.borrow_mut() = Some(harness_caller_label(std::panic::Location::caller()));
         }
     });
+    WAIT_UNTIL_DIAG_CAPTURED.with(|c| c.set(false));
     let mut harness = RunningHarness::start_seeded(seed).expect("start gui");
     HARNESS_TEST_LABEL_OVERRIDE.with(|c| *c.borrow_mut() = None);
+    let _wait_guard = wait_until_harness_guard(&harness);
     f(&mut harness)
 }
 
@@ -2330,6 +3079,13 @@ fn write_open_windows(app_data: &Path, main_path: &Path, schedule2_path: &Path, 
 }
 
 impl RunningHarness {
+    fn apply_process_env(&self, cmd: &mut Command) {
+        apply_isolated_home(cmd, &self.home);
+        if let Some(addr) = &self.dbus_session_bus_address {
+            cmd.env("DBUS_SESSION_BUS_ADDRESS", addr);
+        }
+    }
+
     fn start() -> Result<Self, String> {
         Self::start_seeded(OpenWindowsSeed::Default)
     }
@@ -2340,24 +3096,34 @@ impl RunningHarness {
 
     #[track_caller]
     fn start_with(seed: OpenWindowsSeed, launch_args: &[&str]) -> Result<Self, String> {
+        Self::start_in_home(HarnessHome::new()?, seed, launch_args)
+    }
+
+    #[track_caller]
+    fn start_in_home(
+        layout: HarnessHome,
+        seed: OpenWindowsSeed,
+        launch_args: &[&str],
+    ) -> Result<Self, String> {
         let diag_test_label = HARNESS_TEST_LABEL_OVERRIDE
             .with(|c| c.borrow_mut().take())
             .unwrap_or_else(|| harness_caller_label(std::panic::Location::caller()));
         assert_linux_display();
         assert_no_foreign_schedule_viewer_processes(&[]);
 
-        let home = tempfile::tempdir().map_err(|e| e.to_string())?;
-        let home_path = home.path().to_path_buf();
-        let work = home_path.join("work");
-        fs::create_dir_all(&work).map_err(|e| e.to_string())?;
+        let HarnessHome {
+            _home: home,
+            home: home_path,
+            work,
+            main_path,
+            schedule2_path,
+            schedule3_path,
+            members_path,
+            workspace_path,
+        } = layout;
         let app_data = harness_app_data_dir(&home_path);
         fs::create_dir_all(&app_data).map_err(|e| e.to_string())?;
 
-        let main_path = copy_regression_workspace(&work);
-        let schedule2_path = work.join("schedule-2.schedule.json");
-        let schedule3_path = work.join("schedule-3.schedule.json");
-        let members_path = work.join("members.json");
-        let workspace_path = work.join("workspace.json");
         let seeded_open_windows = !matches!(seed, OpenWindowsSeed::Absent);
         match seed {
             OpenWindowsSeed::Default => {
@@ -2370,8 +3136,24 @@ impl RunningHarness {
             log_h4_setup_after_seed(&diag_test_label, &app_data, "after_files_passed");
         }
 
+        #[cfg(target_os = "linux")]
+        let session_dbus = start_private_session_dbus_if_needed(&home_path)?;
+        let dbus_session_bus_address = {
+            #[cfg(target_os = "linux")]
+            {
+                session_dbus.as_ref().map(|bus| bus.address.clone())
+            }
+            #[cfg(not(target_os = "linux"))]
+            {
+                None
+            }
+        };
+
         let mut cmd = Command::new(EXECUTABLE);
         apply_isolated_home(&mut cmd, &home_path);
+        if let Some(addr) = &dbus_session_bus_address {
+            cmd.env("DBUS_SESSION_BUS_ADDRESS", addr);
+        }
         cmd.args(launch_args);
         cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
         let mut gui = cmd.spawn().map_err(|e| e.to_string())?;
@@ -2401,6 +3183,9 @@ impl RunningHarness {
             gui,
             gui_pid,
             diag_test_label,
+            dbus_session_bus_address,
+            #[cfg(target_os = "linux")]
+            _session_dbus: session_dbus,
             _gui_output_drains: drains,
             stderr_log,
         };
@@ -2436,7 +3221,7 @@ impl RunningHarness {
 
     fn respawn_gui(&mut self) -> Result<(), String> {
         let mut cmd = Command::new(EXECUTABLE);
-        apply_isolated_home(&mut cmd, &self.home);
+        self.apply_process_env(&mut cmd);
         cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
         let mut gui = cmd.spawn().map_err(|e| e.to_string())?;
         self.gui_pid = gui.id();
@@ -2607,6 +3392,51 @@ impl RunningHarness {
         Ok(())
     }
 
+    /// 1 枚のウィンドウが MCP 起動ゲートを通るまで待つ（`scan_from` より後の GUI トレース）。
+    fn wait_label_startup_settled(
+        &self,
+        label: &str,
+        scan_from: usize,
+        deadline: Instant,
+    ) -> Result<(), String> {
+        let test_label = &self.diag_test_label;
+        let receive_marker = format!("{GUI_TRACE_RECEIVE_PREFIX}{label} id=");
+        let started = Instant::now();
+        let mut probes = 0u32;
+        loop {
+            let (settled, first_seen_unsettled, last_receive) =
+                scan_startup_settled_trace(&self.stderr_log, scan_from, &receive_marker);
+            if settled {
+                mcp_harness_log(
+                    test_label,
+                    &format!(
+                        "startup_settled_wait: label={label} settled=true waited={:?} probes={probes} first_seen_unsettled={first_seen_unsettled}",
+                        started.elapsed()
+                    ),
+                );
+                return Ok(());
+            }
+            if Instant::now() >= deadline {
+                mcp_harness_log(
+                    test_label,
+                    &format!(
+                        "startup_settled_wait: label={label} settled=false waited={:?} probes={probes} first_seen_unsettled={first_seen_unsettled} last_receive={last_receive:?}",
+                        started.elapsed()
+                    ),
+                );
+                flush_gui_harness_stderr_to_test_output(
+                    &self.stderr_log,
+                    test_label,
+                    "startup_settled_timeout",
+                );
+                return Err(format!("window startup not settled: {label}"));
+            }
+            let _ = self.run_screen(&["--screen", "current_schedule"], Some(label), None);
+            probes += 1;
+            std::thread::sleep(Duration::from_millis(300));
+        }
+    }
+
     fn run_screen(
         &self,
         args: &[&str],
@@ -2739,7 +3569,7 @@ impl RunningHarness {
     fn spawn_second_instance(&self, args: &[&str]) -> ProcessOutput {
         assert_no_foreign_schedule_viewer_processes(&[self.gui_pid]);
         let mut cmd = Command::new(EXECUTABLE);
-        apply_isolated_home(&mut cmd, &self.home);
+        self.apply_process_env(&mut cmd);
         cmd.args(args);
         cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
         let mut child = cmd.spawn().expect("spawn second instance");
@@ -2789,9 +3619,126 @@ impl RunningHarness {
         output
     }
 
+    /// Spawns a second instance and polls ``open_windows`` on the main GUI until the row count
+    /// exceeds ``before_count``. Unlike ``spawn_second_instance``, does not kill the child at 20s
+    /// while the single-instance drop is still being dispatched.
+    fn spawn_second_instance_until_open_windows_grow(
+        &self,
+        args: &[&str],
+        before_count: usize,
+    ) -> ProcessOutput {
+        assert_no_foreign_schedule_viewer_processes(&[self.gui_pid]);
+        let mut cmd = Command::new(EXECUTABLE);
+        self.apply_process_env(&mut cmd);
+        cmd.args(args);
+        cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
+        let mut child = cmd.spawn().expect("spawn second instance");
+        assert_no_foreign_schedule_viewer_processes(&[self.gui_pid, child.id()]);
+        let stdout_reader = child.stdout.take().map(|mut out| {
+            std::thread::spawn(move || {
+                let mut buf = Vec::new();
+                let _ = out.read_to_end(&mut buf);
+                buf
+            })
+        });
+        let stderr_reader = child.stderr.take().map(|mut err| {
+            std::thread::spawn(move || {
+                let mut buf = Vec::new();
+                let _ = err.read_to_end(&mut buf);
+                buf
+            })
+        });
+        let started = Instant::now();
+        let timeout = Duration::from_secs(65);
+        let deadline = started + timeout;
+        let log_label = format!(
+            "spawn_second_until_window_grow:{}",
+            integration_test_short_name()
+        );
+        let mut probe_index = 0u32;
+        let mut last_observe = String::new();
+        let mut child_exit_logged = false;
+        let status = loop {
+            probe_index += 1;
+            let count = self.open_windows_rows().len();
+            last_observe = format!("window_count={count} before={before_count}");
+            let child_exited = child.try_wait().expect("try_wait").is_some();
+            if child_exited && !child_exit_logged {
+                child_exit_logged = true;
+                mcp_harness_log(
+                    &log_label,
+                    &format!("child_exited observe={last_observe} continuing_until_deadline"),
+                );
+            }
+            let deadline_passed = Instant::now() >= deadline;
+            let grew = matches!(
+                open_windows_row_growth_step(before_count, count, child_exited, deadline_passed),
+                OpenWindowsRowGrowthStep::RowAppeared
+            );
+            if probe_index <= WAIT_UNTIL_MAX_PROBE_LOGS || probe_index % 10 == 0 || grew {
+                mcp_harness_log(
+                    &log_label,
+                    &format!("probe #{probe_index} observe={last_observe} ok={grew}"),
+                );
+            }
+            match open_windows_row_growth_step(
+                before_count,
+                count,
+                child_exited,
+                deadline_passed,
+            ) {
+                OpenWindowsRowGrowthStep::RowAppeared => {
+                    if child.try_wait().expect("try_wait").is_none() {
+                        kill_child_fast(&mut child);
+                    }
+                    break child.wait().expect("wait after window grew");
+                }
+                OpenWindowsRowGrowthStep::DeadlineExceeded => {
+                    kill_child_fast(&mut child);
+                    let _ = child.wait();
+                    capture_mcp_running_app_failure_diag(
+                        self,
+                        "spawn_second_until_window_grow_timeout",
+                    );
+                    panic!("timed out after {timeout:?} waiting for open_windows to grow: {last_observe}");
+                }
+                OpenWindowsRowGrowthStep::Continue => {}
+            }
+            if started.elapsed() < Duration::from_secs(5) {
+                std::thread::sleep(Duration::from_millis(100));
+            } else {
+                std::thread::sleep(Duration::from_millis(200));
+            }
+        };
+        let stdout_bytes = stdout_reader
+            .map(|handle| handle.join().unwrap_or_default())
+            .unwrap_or_default();
+        let stderr_bytes = stderr_reader
+            .map(|handle| handle.join().unwrap_or_default())
+            .unwrap_or_default();
+        let output = ProcessOutput {
+            code: status.code().unwrap_or(-1),
+            stdout: normalize_text(&String::from_utf8_lossy(&stdout_bytes)),
+            stderr: normalize_text(&String::from_utf8_lossy(&stderr_bytes)),
+        };
+        cleanup_owned_extra_schedule_viewer_instances(self.gui_pid, &self.diag_test_label);
+        output
+    }
+
     fn stop_gui_and_respawn(&mut self) -> Result<(), String> {
         graceful_stop_gui(&mut self.gui);
         let _ = self.gui.wait();
+        self.respawn_gui()
+    }
+
+    /// Stops the GUI, runs `inspect` on the harness home while the process is down, then respawns.
+    fn stop_gui_inspect_home_then_respawn<F>(&mut self, inspect: F) -> Result<(), String>
+    where
+        F: FnOnce(&Self),
+    {
+        graceful_stop_gui(&mut self.gui);
+        let _ = self.gui.wait();
+        inspect(self);
         self.respawn_gui()
     }
 
@@ -2806,28 +3753,36 @@ impl RunningHarness {
 const SAMPLE_MEMBERS_CATALOG_ID: &str = "sample-team";
 
 fn wait_workspace_members_on_main(h: &RunningHarness) {
-    wait_until(Duration::from_secs(30), || {
-        member_name_by_id(&h.filtered_tasks_json(Some("main")), "tanaka").is_some()
-            && h
-                .filtered_tasks_json(Some("main"))
-                .get("members")
-                .and_then(|v| v.as_array())
-                .and_then(|list| {
-                    list.iter()
-                        .find(|m| m.get("id").and_then(|v| v.as_str()) == Some("tanaka"))
-                })
-                .and_then(|m| m.get("description").and_then(|v| v.as_str()))
-                == Some("担当リーダー")
+    wait_until_observed(Duration::from_secs(30), |_| {
+        let payload = h.filtered_tasks_json(Some("main"));
+        let name = member_name_by_id(&payload, "tanaka");
+        let desc = payload
+            .get("members")
+            .and_then(|v| v.as_array())
+            .and_then(|list| {
+                list.iter()
+                    .find(|m| m.get("id").and_then(|v| v.as_str()) == Some("tanaka"))
+            })
+            .and_then(|m| m.get("description").and_then(|v| v.as_str()));
+        let ok = name.is_some() && desc == Some("担当リーダー");
+        (
+            ok,
+            Some(format!(
+                "member_tanaka_name={name:?} description={desc:?}"
+            )),
+        )
     });
 }
 
 fn wait_app_member_catalog_ready(h: &RunningHarness) {
-    wait_until(Duration::from_secs(30), || {
-        h.filtered_tasks_json(Some("main"))
+    wait_until_observed(Duration::from_secs(30), |_| {
+        let len = h
+            .filtered_tasks_json(Some("main"))
             .get("members")
             .and_then(|v| v.as_array())
-            .map(|list| !list.is_empty())
-            .unwrap_or(false)
+            .map(|list| list.len())
+            .unwrap_or(0);
+        (len > 0, Some(format!("members_len={len}")))
     });
 }
 
@@ -2836,17 +3791,15 @@ fn with_two_windows_same_path<F, R>(f: F) -> R
 where
     F: FnOnce(&mut RunningHarness, &str) -> R,
 {
-    let _vite = vite_guard();
+    let _frontend = frontend_guard();
     let _gui = GuiGuard {
         _lock: lock_ignore_poison(&GUI_MUTEX),
     };
     let test_label = harness_caller_label(std::panic::Location::caller());
     HARNESS_TEST_LABEL_OVERRIDE.with(|c| *c.borrow_mut() = Some(test_label));
-    let home = tempfile::tempdir().expect("home");
-    let work = home.path().join("work");
-    fs::create_dir_all(&work).expect("work");
-    let main = copy_regression_workspace(&work);
-    let workspace = work.join("workspace.json");
+    let layout = HarnessHome::new().expect("harness home");
+    let main = layout.main_path.clone();
+    let workspace = layout.workspace_path.clone();
     let body = json!({
         "focusedLabel": "main",
         "windows": [{
@@ -2855,11 +3808,12 @@ where
             "workspacePath": workspace.to_string_lossy(),
         }],
     });
-    let mut h = RunningHarness::start_with(OpenWindowsSeed::Custom(body), &[])
+    let mut h = RunningHarness::start_in_home(layout, OpenWindowsSeed::Custom(body), &[])
         .expect("start two-window same-path harness");
     HARNESS_TEST_LABEL_OVERRIDE.with(|c| *c.borrow_mut() = None);
     let before_labels = window_labels(&h);
     let expected_len = before_labels.len() + 1;
+    let scan_from_before_second_window = h.stderr_log.lock().map(|buf| buf.len()).unwrap_or(0);
     let r = h.mcp_call(
         "open_new_window",
         json!({
@@ -2881,6 +3835,9 @@ where
         .and_then(|n| n.to_str())
         .expect("main file name");
     wait_open_windows_row_file(&h, &new_label, main_file);
+    let startup_deadline = Instant::now() + Duration::from_secs(90);
+    h.wait_label_startup_settled(&new_label, scan_from_before_second_window, startup_deadline)
+        .expect("second window startup settled before harness returns");
     log_front_setup_h4(&h, "after_schedule_2_opened");
     let rows = h.open_windows_rows();
     assert_eq!(
@@ -2896,6 +3853,9 @@ where
         .next_back()
         .and_then(|w| w.get("label").and_then(|v| v.as_str()))
         .expect("second window label for the same schedule file");
+    assert_spawn_schedule_path_matches_disk_rows(&h, second);
+    WAIT_UNTIL_DIAG_CAPTURED.with(|c| c.set(false));
+    let _wait_guard = wait_until_harness_guard(&h);
     f(&mut h, second)
 }
 
@@ -3924,6 +4884,7 @@ fn screen_seven_reads_and_replace_schedule_exit_0_and_write_the_tool_text_to_std
             "baseline_diffs",
             "selected_task",
             "selected_tasks",
+            "selected_bubbles",
             "filtered_tasks",
             "current_schedule",
         ];
@@ -4017,8 +4978,25 @@ fn open_windows_only_schedule_2_body(schedule2: &Path, workspace: &Path) -> Valu
     })
 }
 
+fn main_recovery_draft_task_start(h: &RunningHarness) -> Option<String> {
+    let recovery_dir = h.app_data_dir().join("schedule-recovery");
+    let entries = fs::read_dir(&recovery_dir).ok()?;
+    for hash_dir in entries.flatten() {
+        let path = hash_dir.path().join("main.json");
+        if !path.is_file() {
+            continue;
+        }
+        let bytes = fs::read(&path).ok()?;
+        let envelope: Value = serde_json::from_slice(&bytes).ok()?;
+        let document = envelope.get("documentJson")?.as_str()?;
+        let doc: Value = serde_json::from_str(document).ok()?;
+        return task_start(&doc, SEEDED_TASK_ID);
+    }
+    None
+}
+
 #[test]
-#[ignore = "ディスクの開始日変更が 10 秒以内に前面窓の current_schedule に載らない。別報告（PR #570）。"]
+#[ignore = "graceful_stop 後・再起動前に main の recovery 控えと再起動後の 10 秒 wait_until が xvfb で安定しないことがある。別報告（PR #570）。"]
 fn two_windows_external_date_appears_and_restart_restores_unsaved_date() {
     with_gui(|h| {
         assert_eq!(h.open_windows_rows().len(), 2);
@@ -4026,13 +5004,16 @@ fn two_windows_external_date_appears_and_restart_restores_unsaved_date() {
         let disk_before = h.file_bytes(&h.main_path);
         let mut on_disk: Value = serde_json::from_slice(&disk_before).expect("schedule");
         on_disk["categories"][0]["groups"][0]["tasks"][0]["start"] = json!("2026-04-10");
+        on_disk["categories"][0]["groups"][0]["tasks"][0]["end"] = json!("2026-04-10");
         fs::write(
             &h.main_path,
             serde_json::to_vec_pretty(&on_disk).expect("pretty"),
         )
         .expect("write disk");
-        wait_until(Duration::from_secs(10), || {
-            task_start(&h.current_schedule_json(None), SEEDED_TASK_ID).as_deref() == Some("2026-04-10")
+        wait_until_observed(Duration::from_secs(10), |_| {
+            let start = task_start(&h.current_schedule_json(None), SEEDED_TASK_ID);
+            let ok = start.as_deref() == Some("2026-04-10");
+            (ok, Some(format!("task_start={start:?}")))
         });
         let unsaved_date = "2026-04-11";
         assert!(!h
@@ -4051,10 +5032,18 @@ fn two_windows_external_date_appears_and_restart_restores_unsaved_date() {
         let unsaved_start =
             task_start(&h.current_schedule_json(None), SEEDED_TASK_ID).expect("unsaved start");
         assert_eq!(unsaved_start, unsaved_date);
-        h.stop_gui_and_respawn().expect("respawn");
-        wait_until(Duration::from_secs(10), || {
-            task_start(&h.current_schedule_json(None), SEEDED_TASK_ID).as_deref()
-                == Some(unsaved_date)
+        h.stop_gui_inspect_home_then_respawn(|h| {
+            assert_eq!(
+                main_recovery_draft_task_start(h).as_deref(),
+                Some(unsaved_date),
+                "main recovery draft before respawn",
+            );
+        })
+        .expect("respawn");
+        wait_until_observed(Duration::from_secs(10), |_| {
+            let start = task_start(&h.current_schedule_json(None), SEEDED_TASK_ID);
+            let ok = start.as_deref() == Some(unsaved_date);
+            (ok, Some(format!("task_start={start:?}")))
         });
         let after = h.current_schedule_json(None);
         assert_eq!(
@@ -4077,6 +5066,7 @@ fn six_reads_leave_open_windows_front_on_main() {
             "baseline_diffs",
             "selected_task",
             "selected_tasks",
+            "selected_bubbles",
             "filtered_tasks",
             "current_schedule",
         ] {
@@ -4099,11 +5089,16 @@ fn focus_window_and_same_path_second_process_both_set_front_to_main() {
         assert_only_front_label(h, "main");
         let arg = h.main_path.to_string_lossy().to_string();
         h.spawn_second_instance(&[&arg]);
-        wait_until(Duration::from_secs(10), || {
-            h.open_windows_rows().iter().any(|w| {
+        wait_until_observed(Duration::from_secs(10), |_| {
+            let rows = h.open_windows_rows();
+            let front_main = rows.iter().any(|w| {
                 w.get("front").and_then(|v| v.as_bool()) == Some(true)
                     && w.get("label").and_then(|v| v.as_str()) == Some("main")
-            })
+            });
+            (
+                front_main,
+                Some(format!("window_count={} front_is_main={front_main}", rows.len())),
+            )
         });
         assert_only_front_label(h, "main");
     });
@@ -4383,37 +5378,42 @@ fn open_new_window_workspace_persists_workspace_path_and_restart() {
             row.get("sample").and_then(|v| v.as_bool()) != Some(true),
             "opened row should not stay sample"
         );
-        let recent = read_recent_files_store(h);
-        let workspaces: Vec<&str> = recent
-            .get("workspaces")
-            .and_then(|v| v.as_array())
-            .map(|rows| {
-                rows.iter()
-                    .filter_map(|p| p.as_str())
-                    .collect::<Vec<_>>()
-            })
-            .unwrap_or_default();
-        let schedules: Vec<&str> = recent
-            .get("schedules")
-            .and_then(|v| v.as_array())
-            .map(|rows| {
-                rows.iter()
-                    .filter_map(|p| p.as_str())
-                    .collect::<Vec<_>>()
-            })
-            .unwrap_or_default();
-        assert!(
-            workspaces
+        let workspace_path = workspace.to_string_lossy();
+        let schedule3_path = schedule3.to_string_lossy();
+        wait_until_observed(Duration::from_secs(30), |_| {
+            let recent = read_recent_files_store(h);
+            let workspaces: Vec<&str> = recent
+                .get("workspaces")
+                .and_then(|v| v.as_array())
+                .map(|rows| {
+                    rows.iter()
+                        .filter_map(|p| p.as_str())
+                        .collect::<Vec<_>>()
+                })
+                .unwrap_or_default();
+            let schedules: Vec<&str> = recent
+                .get("schedules")
+                .and_then(|v| v.as_array())
+                .map(|rows| {
+                    rows.iter()
+                        .filter_map(|p| p.as_str())
+                        .collect::<Vec<_>>()
+                })
+                .unwrap_or_default();
+            let workspace_ok = workspaces
                 .iter()
-                .any(|p| p == &workspace.to_string_lossy().as_ref()),
-            "recent workspaces should list workspace, got {workspaces:?}"
-        );
-        assert!(
-            !schedules
+                .any(|p| *p == workspace_path.as_ref());
+            let schedule_absent = !schedules
                 .iter()
-                .any(|p| p == &schedule3.to_string_lossy().as_ref()),
-            "recent schedules should not list the opened schedule path, got {schedules:?}"
-        );
+                .any(|p| *p == schedule3_path.as_ref());
+            let ok = workspace_ok && schedule_absent;
+            (
+                ok,
+                Some(format!(
+                    "workspaces={workspaces:?} schedules={schedules:?}"
+                )),
+            )
+        });
         h.stop_gui_and_respawn().expect("respawn");
         wait_open_windows_disk_workspace_path(h, &new_label, &workspace);
     });
@@ -4674,7 +5674,7 @@ fn close_window_on_main_then_restart_opens_only_schedule_2() {
 
 #[test]
 fn startup_without_main_in_open_windows_opens_only_schedule_2() {
-    let _vite = vite_guard();
+    let _frontend = frontend_guard();
     let _gui = GuiGuard {
         _lock: lock_ignore_poison(&GUI_MUTEX),
     };
@@ -4711,7 +5711,7 @@ fn close_window_schedule_2_leaves_only_main_still_answering_current_schedule() {
 }
 
 #[test]
-#[ignore = "schedule-filters ディレクトリへの書き込み完了を xvfb 上で 60 秒待っても観測できない。別に報告（PR #570）。"]
+#[ignore = "open-windows.json の view への絞り込み永続化完了を xvfb 上で 60 秒待っても観測できない。別に報告（PR #570）。"]
 fn restart_restores_the_front_status_filter_for_the_shared_path() {
     with_two_windows_same_path(|h, second| {
         let focus = h.mcp_call("focus_window", json!({ "window": second }));
@@ -4719,7 +5719,24 @@ fn restart_restores_the_front_status_filter_for_the_shared_path() {
         let mut filters = default_filters();
         filters["status"] = json!("in-progress");
         assert!(!h.mcp_call("set_view", json!({ "filters": filters })).is_error);
-        wait_until(Duration::from_secs(60), || h.schedule_filter_dir_has_entries());
+        wait_until_observed(Duration::from_secs(60), |_| {
+            let row = open_windows_disk_row(h, second);
+            let status = row
+                .as_ref()
+                .and_then(|w| w.get("view"))
+                .and_then(|v| v.get("filters"))
+                .and_then(|f| f.get("status"))
+                .and_then(|v| v.as_str());
+            let dir = h.app_data_dir().join("schedule-filters");
+            let count = fs::read_dir(&dir).map(|mut rd| rd.count()).unwrap_or(0);
+            let ok = status == Some("in-progress");
+            (
+                ok,
+                Some(format!(
+                    "view_status={status:?} schedule_filters_entries={count}"
+                )),
+            )
+        });
         h.stop_gui_and_respawn().expect("respawn");
         let names = task_names(&h.filtered_tasks_json(None));
         assert_eq!(names, vec![TASK_B_NAME.to_string()]);
@@ -4778,8 +5795,7 @@ fn second_process_other_json_adds_a_window_and_keeps_main_edited_date() {
             .is_error);
         let before = h.open_windows_rows().len();
         let arg = h.schedule3_path.to_string_lossy().to_string();
-        h.spawn_second_instance(&[&arg]);
-        wait_until(Duration::from_secs(45), || h.open_windows_rows().len() > before);
+        h.spawn_second_instance_until_open_windows_grow(&[&arg], before);
         assert_eq!(h.open_windows_rows().len(), before + 1);
         assert_eq!(
             task_start(&h.current_schedule_json(Some("main")), SEEDED_TASK_ID).as_deref(),
@@ -4816,7 +5832,7 @@ fn second_process_folder_does_not_add_a_window_or_change_current_schedule() {
 
 #[test]
 fn workspace_window_catalogs_differ_from_the_plain_window() {
-    let _vite = vite_guard();
+    let _frontend = frontend_guard();
     let _gui = GuiGuard {
         _lock: lock_ignore_poison(&GUI_MUTEX),
     };
@@ -4881,7 +5897,7 @@ fn workspace_window_catalogs_differ_from_the_plain_window() {
 #[test]
 #[ignore = "設定ファイル由来カタログのディスク差分が xvfb 上で focus だけでは 60 秒以内に反映されない。別に報告（PR #570）。"]
 fn focus_rereads_members_statuses_and_calendar_and_leaves_field_names() {
-    let _vite = vite_guard();
+    let _frontend = frontend_guard();
     let _gui = GuiGuard {
         _lock: lock_ignore_poison(&GUI_MUTEX),
     };
@@ -4894,6 +5910,8 @@ fn focus_rereads_members_statuses_and_calendar_and_leaves_field_names() {
     let workspace = work.join("workspace.json");
     let body = open_windows_workspace_main_only_body(&main, &schedule2, &workspace);
     let h = RunningHarness::start_with(OpenWindowsSeed::Custom(body), &[]).expect("start");
+    WAIT_UNTIL_DIAG_CAPTURED.with(|c| c.set(false));
+    let _wait_guard = wait_until_harness_guard(&h);
     wait_workspace_members_on_main(&h);
     let before_fields = field_names_set(&h.filtered_tasks_json(Some("main")));
     let new_member = "再読込メンバー";
@@ -4929,8 +5947,10 @@ fn focus_rereads_members_statuses_and_calendar_and_leaves_field_names() {
         .is_error);
     let focus_main = h.mcp_call("focus_window", json!({ "window": "main" }));
     assert!(!focus_main.is_error, "{}", focus_main.text);
-    wait_until(Duration::from_secs(60), || {
-        member_name_by_id(&h.filtered_tasks_json(Some("main")), "tanaka").as_deref() == Some(new_member)
+    wait_until_observed(Duration::from_secs(60), |_| {
+        let name = member_name_by_id(&h.filtered_tasks_json(Some("main")), "tanaka");
+        let ok = name.as_deref() == Some(new_member);
+        (ok, Some(format!("member_tanaka_name={name:?}")))
     });
     let main_payload = h.filtered_tasks_json(Some("main"));
     assert_eq!(
@@ -4958,7 +5978,7 @@ fn focus_rereads_members_statuses_and_calendar_and_leaves_field_names() {
 #[test]
 #[ignore = "再起動後の fieldExtensions が xvfb 上で 60 秒以内に filtered_tasks へ載らない。別に報告（PR #570）。"]
 fn save_then_restart_keeps_workspace_path_and_field_name() {
-    let _vite = vite_guard();
+    let _frontend = frontend_guard();
     let _gui = GuiGuard {
         _lock: lock_ignore_poison(&GUI_MUTEX),
     };
@@ -4971,6 +5991,8 @@ fn save_then_restart_keeps_workspace_path_and_field_name() {
     let workspace = work.join("workspace.json");
     let body = open_windows_workspace_main_only_body(&main, &schedule2, &workspace);
     let mut h = RunningHarness::start_with(OpenWindowsSeed::Custom(body), &[]).expect("start");
+    WAIT_UNTIL_DIAG_CAPTURED.with(|c| c.set(false));
+    let _wait_guard = wait_until_harness_guard(&h);
     let before_fields = field_names_set(&h.filtered_tasks_json(Some("main")));
     assert!(!h
         .mcp_call(
@@ -4987,8 +6009,10 @@ fn save_then_restart_keeps_workspace_path_and_field_name() {
         .is_error);
     assert!(!h.mcp_call("file_action", json!({ "action": "save" })).is_error);
     h.stop_gui_and_respawn().expect("respawn");
-    wait_until(Duration::from_secs(60), || {
-        !field_names_set(&h.filtered_tasks_json(Some("main"))).is_empty()
+    wait_until_observed(Duration::from_secs(60), |_| {
+        let fields = field_names_set(&h.filtered_tasks_json(Some("main")));
+        let ok = !fields.is_empty();
+        (ok, Some(format!("field_names_count={}", fields.len())))
     });
     let row = h
         .open_windows_rows()
@@ -5008,7 +6032,7 @@ fn save_then_restart_keeps_workspace_path_and_field_name() {
 #[test]
 #[ignore = "catalog_action save:true は xvfb 上で MCP が「一覧を保存できませんでした。」を返す。別に報告（PR #570）。"]
 fn catalog_action_save_changes_workspace_member_name_and_leaves_app_members_dir() {
-    let _vite = vite_guard();
+    let _frontend = frontend_guard();
     let _gui = GuiGuard {
         _lock: lock_ignore_poison(&GUI_MUTEX),
     };
@@ -5020,6 +6044,8 @@ fn catalog_action_save_changes_workspace_member_name_and_leaves_app_members_dir(
     let workspace = work.join("workspace.json");
     let body = open_windows_workspace_main_only_body(&main, &schedule2, &workspace);
     let h = RunningHarness::start_with(OpenWindowsSeed::Custom(body), &[]).expect("start");
+    WAIT_UNTIL_DIAG_CAPTURED.with(|c| c.set(false));
+    let _wait_guard = wait_until_harness_guard(&h);
     wait_workspace_members_on_main(&h);
     let app_members_dir = h.app_data_dir().join("members");
     let app_members_before = fs::read_dir(&app_members_dir)
@@ -5064,7 +6090,7 @@ fn catalog_action_save_changes_workspace_member_name_and_leaves_app_members_dir(
 #[test]
 #[ignore = "catalog_action save:true は xvfb 上で MCP が「一覧を保存できませんでした。」を返す。別に報告（PR #570）。"]
 fn catalog_action_save_changes_workspace_status_color_and_leaves_app_statuses_dir() {
-    let _vite = vite_guard();
+    let _frontend = frontend_guard();
     let _gui = GuiGuard {
         _lock: lock_ignore_poison(&GUI_MUTEX),
     };
@@ -5076,6 +6102,8 @@ fn catalog_action_save_changes_workspace_status_color_and_leaves_app_statuses_di
     let workspace = work.join("workspace.json");
     let body = open_windows_workspace_main_only_body(&main, &schedule2, &workspace);
     let h = RunningHarness::start_with(OpenWindowsSeed::Custom(body), &[]).expect("start");
+    WAIT_UNTIL_DIAG_CAPTURED.with(|c| c.set(false));
+    let _wait_guard = wait_until_harness_guard(&h);
     wait_workspace_members_on_main(&h);
     let app_statuses = h.app_data_dir().join("statuses");
     let before = fs::read_dir(&app_statuses)
@@ -5118,7 +6146,7 @@ fn catalog_action_save_changes_workspace_status_color_and_leaves_app_statuses_di
 #[test]
 #[ignore = "catalog_action save:true は xvfb 上で MCP が「一覧を保存できませんでした。」を返す。別に報告（PR #570）。"]
 fn catalog_action_save_on_app_catalog_updates_member_name_on_both_plain_windows() {
-    let _vite = vite_guard();
+    let _frontend = frontend_guard();
     let _gui = GuiGuard {
         _lock: lock_ignore_poison(&GUI_MUTEX),
     };
@@ -5129,6 +6157,8 @@ fn catalog_action_save_on_app_catalog_updates_member_name_on_both_plain_windows(
     let schedule2 = work.join("schedule-2.schedule.json");
     let body = open_windows_plain_two_body(&main, &schedule2);
     let h = RunningHarness::start_with(OpenWindowsSeed::Custom(body), &[]).expect("start");
+    WAIT_UNTIL_DIAG_CAPTURED.with(|c| c.set(false));
+    let _wait_guard = wait_until_harness_guard(&h);
     wait_app_member_catalog_ready(&h);
     let saved_name = "プレーン両窓";
     let mut catalog: Value =
@@ -5145,9 +6175,10 @@ fn catalog_action_save_on_app_catalog_updates_member_name_on_both_plain_windows(
         }),
     );
     assert!(!save_members.is_error, "{}", save_members.text);
-    wait_until(Duration::from_secs(5), || {
-        member_name_by_id(&h.filtered_tasks_json(Some("schedule-2")), "tanaka").as_deref()
-            == Some(saved_name)
+    wait_until_observed(Duration::from_secs(5), |_| {
+        let name = member_name_by_id(&h.filtered_tasks_json(Some("schedule-2")), "tanaka");
+        let ok = name.as_deref() == Some(saved_name);
+        (ok, Some(format!("member_tanaka_name={name:?}")))
     });
     assert_eq!(
         member_name_by_id(&h.filtered_tasks_json(Some("main")), "tanaka").as_deref(),
@@ -5209,4 +6240,248 @@ fn foreign_schedule_viewer_process_fails_without_sending_tools() {
     kill_child_fast(&mut guard.child);
     let _ = guard.child.wait().expect("wait decoy after kill");
     drop(guard);
+}
+
+#[test]
+fn vite_child_stdio_drain_unblocks_after_one_mib_stderr() {
+    use std::io::Read as _;
+    use std::net::TcpListener;
+    use std::sync::mpsc::{self, RecvTimeoutError};
+
+    let listener = TcpListener::bind("127.0.0.1:0").expect("bind listener");
+    let port = listener.local_addr().expect("listener addr").port();
+    let mut child = Command::new(STDIO_FLOOD_HELPER)
+        .arg(port.to_string())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("spawn stdio flood helper");
+    let stdio_capture = attach_vite_stdio_drains(&mut child);
+    stdio_capture.wait_stderr_flood_ready(&mut child);
+    let (accept_tx, accept_rx) = mpsc::channel();
+    std::thread::spawn(move || {
+        if let Ok((stream, _addr)) = listener.accept() {
+            let _ = accept_tx.send(stream);
+        }
+    });
+    let mut stream = match accept_rx.recv_timeout(Duration::from_secs(2)) {
+        Ok(stream) => stream,
+        Err(RecvTimeoutError::Timeout) => {
+            let (stdout_bytes, stderr_bytes) = stdio_capture.byte_totals();
+            let child_status = child.try_wait().expect("try_wait");
+            panic!(
+                "child should connect within 2s after READY when stderr is drained: \
+                 try_wait={child_status:?} stdout_bytes={stdout_bytes} stderr_bytes={stderr_bytes}"
+            );
+        }
+        Err(RecvTimeoutError::Disconnected) => {
+            panic!("accept thread exited before delivering a stream");
+        }
+    };
+    stream
+        .set_read_timeout(Some(Duration::from_secs(2)))
+        .expect("read timeout");
+    #[cfg(windows)]
+    stream
+        .set_nonblocking(true)
+        .expect("nonblocking accepted stream for handshake retries");
+    let handshake_deadline = Instant::now() + Duration::from_secs(2);
+    let mut buf = [0u8; 2];
+    let mut filled = 0usize;
+    while filled < buf.len() {
+        match stream.read(&mut buf[filled..]) {
+            Ok(0) => panic!("child closed socket before sending ok"),
+            Ok(n) => filled += n,
+            Err(e)
+                if e.kind() == std::io::ErrorKind::WouldBlock
+                    || e.kind() == std::io::ErrorKind::TimedOut =>
+            {
+                if Instant::now() >= handshake_deadline {
+                    panic!(
+                        "read handshake from child: timed out after READY with {} byte(s) of 2",
+                        filled
+                    );
+                }
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            Err(e) => panic!("read handshake from child: {e}"),
+        }
+    }
+    assert_eq!(&buf, b"ok");
+    let _ = child.wait();
+}
+
+const PARTIAL_STDERR_DRAIN_BYTES: u64 = 64 * 1024;
+
+/// Without draining stderr to 1 MiB, the child must stay blocked and must not emit `READY`.
+#[test]
+fn vite_child_stdio_drain_blocks_when_stderr_not_fully_drained() {
+    use std::io::ErrorKind;
+    use std::io::Read as _;
+    use std::net::TcpListener;
+    use std::sync::mpsc;
+
+    let _listener = TcpListener::bind("127.0.0.1:0").expect("bind listener");
+    let port = _listener.local_addr().expect("listener addr").port();
+    let mut child = Command::new(STDIO_FLOOD_HELPER)
+        .arg(port.to_string())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("spawn stdio flood helper");
+    let ring = Arc::new(Mutex::new(ViteStdioRing {
+        bytes: Vec::new(),
+        stdout_total: 0,
+        stderr_total: 0,
+    }));
+    let ready_seen = Arc::new(AtomicBool::new(false));
+    let stdout = child.stdout.take().expect("stdout pipe");
+    let stderr = child.stderr.take().expect("stderr pipe");
+    let ring_out = Arc::clone(&ring);
+    let ready_flag = Arc::clone(&ready_seen);
+    let _stdout_drain = std::thread::spawn(move || {
+        drain_vite_child_stream(stdout, "stdout", ring_out, Some(ready_flag))
+    });
+
+    const POLL: Duration = Duration::from_millis(50);
+    const FLAT_POLLS_BEFORE_STALL: u32 = 40;
+    let (stderr_tx, stderr_rx) = mpsc::channel();
+    let ring_partial = Arc::clone(&ring);
+    std::thread::spawn(move || {
+        let mut stderr = stderr;
+        let mut chunk = [0u8; 4096];
+        loop {
+            let total = ring_partial.lock().map(|r| r.stderr_total).unwrap_or(0);
+            if total >= PARTIAL_STDERR_DRAIN_BYTES {
+                break;
+            }
+            match stderr.read(&mut chunk) {
+                Ok(0) => panic!("stderr closed before partial drain target"),
+                Ok(n) => {
+                    if let Ok(mut slot) = ring_partial.lock() {
+                        slot.append_chunk("stderr", &chunk[..n]);
+                    }
+                }
+                Err(e) if e.kind() == ErrorKind::Interrupted => continue,
+                Err(e) => panic!("read stderr during partial drain: {e}"),
+            }
+        }
+        let _ = stderr_tx.send(stderr);
+    });
+
+    let mut last_stderr = 0u64;
+    let mut flat_stderr_polls = 0u32;
+    let mut zero_stderr_polls = 0u32;
+    let mut thread_return_polls = 0u32;
+    let stderr = loop {
+        match stderr_rx.try_recv() {
+            Ok(stderr_pipe) => break stderr_pipe,
+            Err(mpsc::TryRecvError::Empty) => {}
+            Err(mpsc::TryRecvError::Disconnected) => {
+                panic!("partial stderr drain thread exited without returning stderr pipe");
+            }
+        }
+        let (stdout_bytes, drained_stderr) = ring
+            .lock()
+            .map(|r| (r.stdout_total, r.stderr_total))
+            .unwrap_or((0, 0));
+        match child.try_wait() {
+            Ok(Some(status)) => panic!(
+                "child exited during partial stderr drain: status={status:?} \
+                 stdout_bytes={stdout_bytes} stderr_bytes={drained_stderr}"
+            ),
+            Ok(None) => {}
+            Err(e) if e.kind() == ErrorKind::Interrupted => {}
+            Err(e) => panic!("try_wait during partial stderr drain: {e}"),
+        }
+        if drained_stderr >= PARTIAL_STDERR_DRAIN_BYTES {
+            thread_return_polls += 1;
+            if thread_return_polls >= FLAT_POLLS_BEFORE_STALL {
+                let child_status = child.try_wait().expect("try_wait");
+                panic!(
+                    "partial stderr drain thread did not return stderr within 40 polls (50 ms): \
+                     try_wait={child_status:?} stdout_bytes={stdout_bytes} \
+                     stderr_bytes={drained_stderr}"
+                );
+            }
+            zero_stderr_polls = 0;
+            flat_stderr_polls = 0;
+        } else if drained_stderr == 0 {
+            flat_stderr_polls = 0;
+            zero_stderr_polls += 1;
+            if zero_stderr_polls >= FLAT_POLLS_BEFORE_STALL {
+                let child_status = child.try_wait().expect("try_wait");
+                panic!(
+                    "child wrote no stderr bytes within 40 polls (50 ms): \
+                     try_wait={child_status:?} stdout_bytes={stdout_bytes} \
+                     stderr_bytes={drained_stderr}"
+                );
+            }
+        } else if drained_stderr == last_stderr {
+            zero_stderr_polls = 0;
+            flat_stderr_polls += 1;
+            if flat_stderr_polls >= FLAT_POLLS_BEFORE_STALL {
+                let child_status = child.try_wait().expect("try_wait");
+                panic!(
+                    "stderr partial drain stalled before 64 KiB: try_wait={child_status:?} \
+                     stdout_bytes={stdout_bytes} stderr_bytes={drained_stderr}"
+                );
+            }
+        } else {
+            zero_stderr_polls = 0;
+            flat_stderr_polls = 0;
+            last_stderr = drained_stderr;
+        }
+        std::thread::sleep(POLL);
+    };
+    let (_, drained_stderr) = ring
+        .lock()
+        .map(|r| (r.stdout_total, r.stderr_total))
+        .unwrap_or((0, 0));
+    assert!(
+        drained_stderr > 0,
+        "must observe stderr bytes before stopping drain"
+    );
+    assert!(
+        drained_stderr < VITE_CHILD_STDERR_FLOOD_TARGET_BYTES,
+        "partial drain must stop below 1 MiB: stderr_bytes={drained_stderr}"
+    );
+
+    let mut last_stderr = drained_stderr;
+    let mut flat_stderr_polls = 0u32;
+    loop {
+        let ready = ready_seen.load(Ordering::Relaxed);
+        assert!(
+            !ready,
+            "READY must not appear when stderr pipe is not fully drained"
+        );
+        let (_, stderr_bytes) = ring
+            .lock()
+            .map(|r| (r.stdout_total, r.stderr_total))
+            .unwrap_or((0, 0));
+        assert!(
+            stderr_bytes < VITE_CHILD_STDERR_FLOOD_TARGET_BYTES,
+            "stderr must remain below 1 MiB: stderr_bytes={stderr_bytes}"
+        );
+        match child.try_wait() {
+            Ok(Some(status)) => panic!("child exited while stderr blocked: status={status:?}"),
+            Ok(None) => {}
+            Err(e) if e.kind() == ErrorKind::Interrupted => {}
+            Err(e) => panic!("try_wait: {e}"),
+        }
+        if stderr_bytes == last_stderr {
+            flat_stderr_polls += 1;
+            if flat_stderr_polls >= FLAT_POLLS_BEFORE_STALL {
+                break;
+            }
+        } else {
+            flat_stderr_polls = 0;
+            last_stderr = stderr_bytes;
+        }
+        std::thread::sleep(POLL);
+    }
+
+    let _stderr_keepalive = stderr;
+    kill_child_fast(&mut child);
+    let _ = child.wait().expect("wait child after kill");
 }

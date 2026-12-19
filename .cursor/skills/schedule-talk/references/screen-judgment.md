@@ -49,4 +49,4 @@ read-screen または MCP で画面を触る前に、この reference と read-s
 
 ## MCP が使えるとき
 
-クライアントが MCP を使えるときは、読み取り 7 ツール（`open_windows` を含む）と `replace_schedule` を呼びます。`baseline_diffs` も省きません。ウィンドウの当て方は、この reference の「どのウィンドウを読むか」と同じです。read-screen のコマンドは使いません。
+クライアントが MCP を使えるときは、読み取り 8 ツール（`open_windows` を含む）と `replace_schedule` を呼びます。`baseline_diffs` も省きません。ウィンドウの当て方は、この reference の「どのウィンドウを読むか」と同じです。read-screen のコマンドは使いません。

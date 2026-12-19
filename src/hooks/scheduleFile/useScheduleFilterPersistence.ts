@@ -19,12 +19,12 @@ import {
 } from "../../model/scheduleFilterPersistence";
 import type { ScheduleDocument } from "../../model/types";
 import { isTauri } from "../../model/scheduleFile";
-import { recoveryCloseActionViaTauri, recoveryLiveActionViaTauri } from "../../model/windowSession";
 import { scheduleFilterWrite } from "./browserFileBridge";
 import { RECOVERY_DEBOUNCE_MS } from "./constants";
 
 type UseScheduleFilterPersistenceOptions = {
   filePath: string | null;
+  filterViewSnapshot: string;
   startupSettled: boolean;
   memberCatalogSettled: boolean;
   fieldExtensionCatalogSettled: boolean;
@@ -38,6 +38,7 @@ type UseScheduleFilterPersistenceOptions = {
 
 export function useScheduleFilterPersistence({
   filePath,
+  filterViewSnapshot,
   startupSettled,
   memberCatalogSettled,
   fieldExtensionCatalogSettled,
@@ -51,6 +52,7 @@ export function useScheduleFilterPersistence({
   const filterQueueRef = useRef(Promise.resolve());
   const filterEpochRef = useRef(0);
   const filterViewSnapshotRef = useRef("");
+  const suppressBaselineSnapshotRef = useRef("");
 
   const enqueueFilterIo = useCallback((task: () => Promise<void>) => {
     const run = filterQueueRef.current.then(task, task);
@@ -104,9 +106,8 @@ export function useScheduleFilterPersistence({
     if (!isTauri() || !filePathRef.current) return;
     const view = viewOverride ?? getFilterViewState();
     const nonDefault = !isDefaultScheduleFilterViewState(view, pruneContext.fields);
-    const action = await recoveryLiveActionViaTauri(nonDefault);
-    if (action === "write") await writeFilterNow(view);
-    else if (action === "delete") await clearFilterFile();
+    if (nonDefault) await writeFilterNow(view);
+    else await clearFilterFile();
   }, [
     clearFilterFile,
     filePathRef,
@@ -120,13 +121,19 @@ export function useScheduleFilterPersistence({
 
   const beginPersistSuppress = useCallback(() => {
     persistSuppressedRef.current = true;
+    suppressBaselineSnapshotRef.current = filterViewSnapshotRef.current;
     filterEpochRef.current += 1;
   }, [persistSuppressedRef]);
 
   const endPersistSuppress = useCallback(
     (restoredView?: ScheduleFilterViewState) => {
       persistSuppressedRef.current = false;
-      void syncLiveFilterRef.current(restoredView).catch((error) => {
+      const snapshotMovedDuringSuppress =
+        filterViewSnapshotRef.current !== suppressBaselineSnapshotRef.current;
+      const viewForSync = snapshotMovedDuringSuppress
+        ? undefined
+        : restoredView;
+      void syncLiveFilterRef.current(viewForSync).catch((error) => {
         setErrorMessageText(
           errorMessage(error, "絞り込みの記録を保存できませんでした。"),
         );
@@ -183,12 +190,11 @@ export function useScheduleFilterPersistence({
 
   useEffect(() => {
     if (!startupSettled || !filePath) return;
-    const snapshot = JSON.stringify(getFilterViewState());
-    if (snapshot === filterViewSnapshotRef.current) return;
-    filterViewSnapshotRef.current = snapshot;
+    if (filterViewSnapshot === filterViewSnapshotRef.current) return;
+    filterViewSnapshotRef.current = filterViewSnapshot;
     if (persistSuppressedRef.current) return;
     return scheduleFilterWrite(isTauri(), filePath, () => {
-      void syncLiveFilter().catch((error) => {
+      void syncLiveFilterRef.current().catch((error) => {
         setErrorMessageText(
           errorMessage(error, "絞り込みの記録を保存できませんでした。"),
         );
@@ -196,11 +202,10 @@ export function useScheduleFilterPersistence({
     }, RECOVERY_DEBOUNCE_MS);
   }, [
     filePath,
-    getFilterViewState,
+    filterViewSnapshot,
     persistSuppressedRef,
     setErrorMessageText,
     startupSettled,
-    syncLiveFilter,
   ]);
 
   useEffect(() => {
@@ -257,9 +262,8 @@ export function useScheduleFilterPersistence({
     if (!isTauri() || !filePathRef.current) return;
     const view = getFilterViewState();
     const nonDefault = !isDefaultScheduleFilterViewState(view, pruneContext.fields);
-    const action = await recoveryCloseActionViaTauri(nonDefault);
-    if (action === "write") await writeFilterNow();
-    else if (action === "delete") await clearFilterFile();
+    if (nonDefault) await writeFilterNow();
+    else await clearFilterFile();
   }, [
     clearFilterFile,
     filePathRef,

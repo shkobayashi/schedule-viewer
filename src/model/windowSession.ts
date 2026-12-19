@@ -185,6 +185,10 @@ export async function completeApplicationUpdateRecoveryViaTauri(): Promise<void>
   await invoke("complete_application_update_recovery");
 }
 
+export async function completeApplicationExitRecoveryFlushViaTauri(): Promise<void> {
+  await invoke("complete_application_exit_recovery_flush");
+}
+
 export async function cancelApplicationUpdateViaTauri(): Promise<void> {
   await invoke("cancel_application_update");
 }
@@ -237,6 +241,10 @@ export async function recoveryCloseActionViaTauri(
   dirty: boolean,
 ): Promise<RecoveryPersistAction> {
   return invoke<RecoveryPersistAction>("recovery_close_action", { dirty });
+}
+
+export async function windowCloseQuitEquivalentViaTauri(): Promise<boolean> {
+  return invoke<boolean>("window_close_quit_equivalent");
 }
 
 export async function releaseScheduleRecoveryViaTauri(path: string): Promise<void> {

@@ -31,7 +31,20 @@ import {
   TaskDetailPanel,
   type TaskDetailPanelHandle,
 } from "./components/TaskDetailPanel";
-import { visibleTaskIds } from "./model/taskSelection";
+import { speechBubblePaletteTargetRow } from "./model/bubbles";
+import {
+  bubbleSpeechBubbleAddOffer,
+  sidebarBubbleLayoutEnvForVisibleRows,
+} from "./model/bubbleLayout";
+import {
+  singleBubbleActionAllowed,
+  soleSelectedBubbleId,
+} from "./model/speechBubbleSelection";
+import {
+  visibleSpeechBubbleCount,
+  visibleSpeechBubbleIdSet,
+} from "./model/speechBubbleVisibility";
+import { emptyTaskSelection, visibleTaskIds } from "./model/taskSelection";
 import { TaskEditDialog } from "./components/TaskEditDialog";
 import { TaskNoteDialog } from "./components/TaskNoteDialog";
 import { Timeline } from "./components/Timeline";
@@ -55,13 +68,27 @@ import {
   type PaletteCommandDispatchHandlers,
 } from "./operations/dispatchPaletteCommand";
 import {
+  barSpeechBubbleAddOffer,
+  chartBarBubbleLayoutEnvFromTimeline,
+} from "./model/chartBarBubbleLayout";
+import {
+  chartMilestoneBubbleLayoutEnvFromBand,
+  milestoneSpeechBubbleAddOffer,
+} from "./model/chartMilestoneBubbleLayout";
+import { linkSpeechBubbleAddOffer } from "./model/chartLinkBubbleLayout";
+import { connectionPairKey } from "./model/connections";
+import { buildTimelineTaskAnchors } from "./model/timelineLiveAnchors";
+import {
   contextMenuTarget,
   type ContextMenuState,
+  type ContextMenuTaskSurface,
 } from "./operations/contextMenuTypes";
 import {
   usesCommandKey,
 } from "./model/shortcuts";
 import { useAppKeyboard } from "./hooks/useAppKeyboard";
+import { useTextSelectionLock } from "./hooks/useTextSelectionLock";
+import { isSpeechBubbleDragInteractionLocked } from "./hooks/useSpeechBubbleDragInteractionLock";
 import { useMacOSAppMenu } from "./hooks/useMacOSAppMenu";
 import { useRecentFiles } from "./hooks/useRecentFiles";
 import { useWindowTitle } from "./hooks/useWindowTitle";
@@ -100,8 +127,10 @@ import { useAppCalendar } from "./hooks/useAppCalendar";
 import { useWorkspaceBinding } from "./hooks/useWorkspaceBinding";
 import { listen } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { exportWorkspaceBundleViaTauri } from "./model/workspaceExport";
 import { collectWorkspaceSaveSlots } from "./model/collectWorkspaceSaveSlots";
+import { executeMcpCalendarAction } from "./model/mcpCalendarAction";
 import {
   assessWorkspaceSaveReady,
   planWorkspaceSave,
@@ -197,13 +226,21 @@ import {
   parseFieldExtensionCatalogText,
   readFieldExtensionDocumentsForIds,
 } from "./model/fieldExtensionAppData";
+import {
+  chartCalendarForDisplay,
+  chartMembersForDisplay,
+} from "./model/chartCatalogDisplay";
 import { BUILTIN_STATUS_ITEMS } from "./model/statusCatalog";
 import {
+  fileBoundWindowUiRestores,
+  scrollAfterWindowUiRestore,
+  shouldBumpTimelinePathEpochOnOpen,
+  type SchedulePathOpenContext,
+} from "./model/windowUiStateApply";
+import {
   workspaceCalendarError,
-  workspaceCalendarForDisplay,
   workspaceMemberCatalogLabel,
   workspaceMemberError,
-  workspaceMembersForDisplay,
   workspaceStatusesForDisplay,
   workspaceColorsForDisplay,
   workspaceColorsError,
@@ -242,6 +279,12 @@ import {
   HIERARCHY_MISMATCH_MESSAGE,
 } from "./model/hierarchy";
 import { useSharedSettingsRevision } from "./hooks/useSharedSettingsRevision";
+import { useWindowDisplayPersistence } from "./hooks/useWindowDisplayPersistence";
+import {
+  getDesktopWindowDisplayCache,
+  registerWindowDisplayPersistListener,
+  type WindowDisplayState,
+} from "./model/windowDisplayState";
 import { useTimelineView } from "./hooks/useTimelineView";
 import { NO_OPEN_SCHEDULE_FILE_MESSAGE } from "./model/scheduleDiff";
 import { loadScheduleDiffText as loadScheduleDiffTextCore } from "./model/scheduleDiffLoad";
@@ -254,6 +297,7 @@ import {
 import type { ScheduleDiffEntry } from "./model/scheduleDiffEntry";
 import {
   collapsedSetFromIds,
+  defaultScheduleFilterViewState,
 } from "./model/scheduleFilterPersistence";
 import type { TaskBarAnchor } from "./model/connections";
 import {
@@ -279,7 +323,18 @@ import {
   successorIdsFromTasks,
   visibleLinksFromTasks,
 } from "./model/dependencies";
-import { visibleConnectionsFromTasks, connectionsForTask } from "./model/connections";
+import {
+  connectionAddCandidatesForAnchor,
+  connectionPairRejection,
+  visibleConnectionsFromTasks,
+  connectionsForTask,
+} from "./model/connections";
+import {
+  chartLinkChartStateAfterSelectionChange,
+  requestChartLink,
+  type ChartLinkKind,
+} from "./model/chartLinkMode";
+import { AddConnectionDialog } from "./components/AddConnectionDialog";
 import { milestoneLinkedByAnyTask } from "./model/milestones";
 import {
   exportSchedule,
@@ -348,7 +403,6 @@ import {
 } from "./model/colorScheme";
 import type { ResolvedColorScheme } from "./model/palette";
 import {
-  DISPLAY_SCALE_LS_KEY,
   readDisplayScalePreference,
   readUiScale,
   resolveUiScale,
@@ -364,21 +418,22 @@ import {
   appliedSidebarWidth,
   nudgeSidebarWidth,
   readSidebarWidth,
-  SIDEBAR_WIDTH_LS_KEY,
   writeSidebarWidth,
 } from "./model/sidebarWidth";
 import {
+  readBubbleBorderWidth,
   readRowDensity,
   readShowLightning,
   readSidebarColumns,
-  ROW_DENSITY_LS_KEY,
-  SHOW_LIGHTNING_LS_KEY,
-  SIDEBAR_COLUMNS_LS_KEY,
+  type BubbleBorderWidth,
   type RowDensity,
   type SidebarColumnsPreference,
 } from "./model/viewPreferences";
 import { SETTINGS_REVISION_KEY } from "./model/sharedSettingsRevision";
-import { seedSampleMemberCatalogOnce } from "./model/memberAppData";
+import {
+  adoptMemberCatalogIfPlainUnset,
+  seedSampleMemberCatalogOnce,
+} from "./model/memberAppData";
 import {
   SAMPLE_MEMBERS_CATALOG_ID,
 } from "./sample/ids";
@@ -470,10 +525,20 @@ function App() {
     readAutoUpdateEnabled,
   );
   const [rowDensity, setRowDensity] = useState<RowDensity>(readRowDensity);
+  const rowDensityRef = useRef(rowDensity);
+  rowDensityRef.current = rowDensity;
+  const [bubbleBorderWidth, setBubbleBorderWidth] =
+    useState<BubbleBorderWidth>(readBubbleBorderWidth);
+  const bubbleBorderWidthRef = useRef(bubbleBorderWidth);
+  bubbleBorderWidthRef.current = bubbleBorderWidth;
   const [showLightningLine, setShowLightningLine] = useState(readShowLightning);
+  const showLightningLineRef = useRef(showLightningLine);
+  showLightningLineRef.current = showLightningLine;
   const [sidebarColumns, setSidebarColumns] = useState<SidebarColumnsPreference>(
     readSidebarColumns,
   );
+  const sidebarColumnsRef = useRef(sidebarColumns);
+  sidebarColumnsRef.current = sidebarColumns;
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [updateOfferHeight, setUpdateOfferHeight] = useState(0);
   const [betaInstallerStatusLine, setBetaInstallerStatusLine] = useState<
@@ -562,6 +627,9 @@ function App() {
   const [exportOpen, setExportOpen] = useState(false);
   const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
   const [linkSourceId, setLinkSourceId] = useState<ScheduleId | null>(null);
+  const [linkKind, setLinkKind] = useState<ChartLinkKind | null>(null);
+  const [chartConnectionOtherId, setChartConnectionOtherId] =
+    useState<ScheduleId | null>(null);
   const [milestoneGuideLineIds, setMilestoneGuideLineIds] = useState<
     ReadonlySet<ScheduleId>
   >(() => new Set());
@@ -576,6 +644,7 @@ function App() {
   const [linkError, setLinkError] = useState<string | null>(null);
   const chartTopBannersRef = useRef<HTMLDivElement>(null);
   const [chartTopBannerHeight, setChartTopBannerHeight] = useState(0);
+  const hoveredBubbleIdRef = useRef<ScheduleId | null>(null);
   const chartPointerRef = useRef<ChartPointer>({
     overTask: false,
     overMilestone: false,
@@ -754,31 +823,27 @@ function App() {
   const {
     workspaceBinding,
     setWorkspaceBinding,
+    applyWorkspaceFile,
     clearWorkspaceBinding,
     reloadWorkspaceBinding,
   } = useWorkspaceBinding();
   const workspaceBindingRef = useRef(workspaceBinding);
   workspaceBindingRef.current = workspaceBinding;
 
-  const displayMembers = useMemo(() => {
-    if (workspaceBinding) {
-      return workspaceMembersForDisplay(workspaceBinding.members);
-    }
-    return memberCatalogState.members;
-  }, [workspaceBinding, memberCatalogState.members]);
+  const displayMembers = useMemo(
+    () => chartMembersForDisplay(workspaceBinding, memberCatalogState.members),
+    [workspaceBinding, memberCatalogState.members],
+  );
 
   const displayMemberMap = useMemo(
     () => memberMapFromList(displayMembers),
     [displayMembers],
   );
 
-  const displayCalendar = useMemo(() => {
-    if (workspaceBinding) {
-      const fromWorkspace = workspaceCalendarForDisplay(workspaceBinding.calendar);
-      if (fromWorkspace != null) return fromWorkspace;
-    }
-    return appCalendarState.calendar;
-  }, [workspaceBinding, appCalendarState.calendar]);
+  const displayCalendar = useMemo(
+    () => chartCalendarForDisplay(workspaceBinding, appCalendarState.calendar),
+    [workspaceBinding, appCalendarState.calendar],
+  );
 
   const membersCatalogLabel = workspaceBinding
     ? workspaceMemberCatalogLabel(workspaceBinding.members)
@@ -946,27 +1011,10 @@ function App() {
       void refreshAppCalendar();
       void fieldExtensionCatalogState.refresh();
     }
-    if (all || key === DISPLAY_SCALE_LS_KEY || key === SETTINGS_REVISION_KEY) {
-      setDisplayScalePreference(readDisplayScalePreference());
-    }
     if (all || key === COLOR_SCHEME_LS_KEY) {
       const preference = readColorSchemePreference();
       setColorSchemePreference(preference);
       setResolvedColorScheme(resolveColorScheme(preference));
-    }
-    if (all || key === SIDEBAR_WIDTH_LS_KEY) {
-      const next = readSidebarWidth();
-      preferredSidebarWidthRef.current = next;
-      setPreferredSidebarWidth(next);
-    }
-    if (all || key === ROW_DENSITY_LS_KEY) {
-      setRowDensity(readRowDensity());
-    }
-    if (all || key === SHOW_LIGHTNING_LS_KEY) {
-      setShowLightningLine(readShowLightning());
-    }
-    if (all || key === SIDEBAR_COLUMNS_LS_KEY) {
-      setSidebarColumns(readSidebarColumns());
     }
     if (all || key === AUTO_UPDATE_LS_KEY) {
       setAutoUpdateEnabled(readAutoUpdateEnabled());
@@ -983,10 +1031,28 @@ function App() {
 
   useEffect(() => {
     void (async () => {
-      await seedSampleMemberCatalogOnce(
-        SAMPLE_MEMBERS_CATALOG_ID,
-        sampleMembersJson(),
-      );
+      try {
+        await seedSampleMemberCatalogOnce(
+          SAMPLE_MEMBERS_CATALOG_ID,
+          sampleMembersJson(),
+        );
+      } catch (error) {
+        console.warn("サンプルメンバー一覧の初期投入に失敗しました。", error);
+        if (isTauri()) {
+          void (async () => {
+            try {
+              await invoke("mcp_harness_gui_trace", {
+                label: getCurrentWindow().label,
+                phase: "member_seed",
+                detail: `err=${error instanceof Error ? error.message : String(error)}`,
+              });
+            } catch {
+              // 診断行の失敗は起動処理に影響させない
+            }
+          })();
+        }
+      }
+      await adoptMemberCatalogIfPlainUnset(SAMPLE_MEMBERS_CATALOG_ID);
       await memberCatalogState.refresh();
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 初回のみサンプルカタログを用意
@@ -1013,6 +1079,10 @@ function App() {
   const explainOverlayLiveAnchorsRef = useRef<
     Map<ScheduleId, TaskBarAnchor>
   >(new Map());
+  const bubbleMeasuredHeightsRef = useRef<Map<ScheduleId, number>>(new Map());
+  const linkPolylinesRef = useRef<
+    readonly import("./model/timelineLinkPolylines").TimelineLinkPolyline[]
+  >([]);
   const schedule = useSchedule(
     SAMPLE_PROJECT_TITLE,
     initialSample.categories,
@@ -1257,7 +1327,7 @@ function App() {
     ],
   );
 
-  const [timelineEpoch, setTimelineEpoch] = useState(0);
+  const [timelinePathEpoch, setTimelinePathEpoch] = useState(0);
   const view = useTimelineView(
     {
       timelineStart: range.timelineStart,
@@ -1286,7 +1356,7 @@ function App() {
       return Math.max(0, contentHeight - body);
     },
     schedule.today,
-    timelineEpoch,
+    timelinePathEpoch,
     schedule.diskEpoch,
     extraDaysForPxPerDay,
   );
@@ -1378,6 +1448,28 @@ function App() {
     };
   }, [scrollToToday]);
 
+  const runExplainOverlayActionRef = useRef(schedule.runExplainOverlayAction);
+  runExplainOverlayActionRef.current = schedule.runExplainOverlayAction;
+
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    (
+      window as Window & {
+        __browserRegressionRunExplainOverlay?: (
+          envelope: Record<string, unknown>,
+        ) => { ok: true; text: string } | { ok: false; message: string };
+      }
+    ).__browserRegressionRunExplainOverlay = (envelope) =>
+      runExplainOverlayActionRef.current(envelope);
+    return () => {
+      delete (
+        window as Window & {
+          __browserRegressionRunExplainOverlay?: unknown;
+        }
+      ).__browserRegressionRunExplainOverlay;
+    };
+  }, []);
+
   explainOverlayRuntimeRef.current = {
     getPlanInput: () => ({
       marks: [],
@@ -1393,6 +1485,7 @@ function App() {
       timelineStart: viewStart,
       totalDays: viewTotalDays,
       liveAnchors: explainOverlayLiveAnchorsRef.current,
+      bubbles: schedule.bubbles,
     }),
     applyScroll: (plan) =>
       applyScrollPosition(plan.scrollX, plan.scrollY),
@@ -1406,9 +1499,67 @@ function App() {
     [schedule.assigneeFilterOptions, schedule.filters.assignee],
   );
 
-  const onAfterOpenFile = useCallback(() => {
-    setTimelineEpoch((epoch) => epoch + 1);
+  const bumpWindowDisplayEpochRef = useRef(async () => {});
+  const onSchedulePathOpened = useCallback((ctx: SchedulePathOpenContext) => {
+    if (shouldBumpTimelinePathEpochOnOpen(ctx)) {
+      setTimelinePathEpoch((epoch) => epoch + 1);
+    }
+    void bumpWindowDisplayEpochRef.current();
   }, []);
+
+  const getWindowUiSnapshot = useCallback(
+    () => ({
+      pxPerDay: view.pxPerDay,
+      scrollX: view.scrollX,
+      scrollY: view.scrollY,
+      selectedTaskIds: [...schedule.selectedTaskIds],
+      lineageTaskId: schedule.lineageTaskId,
+    }),
+    [
+      schedule.lineageTaskId,
+      schedule.selectedTaskIds,
+      view.pxPerDay,
+      view.scrollX,
+      view.scrollY,
+    ],
+  );
+
+  const applyWindowUiState = useCallback(
+    (
+      state: import("./model/windowUiState").WindowUiStateRead,
+      ctx: { previousPath: string | null; nextPath: string | null },
+    ) => {
+      const restores = fileBoundWindowUiRestores(ctx);
+      const scroll = scrollAfterWindowUiRestore(
+        { scrollX: state.scrollX ?? 0, scrollY: state.scrollY ?? 0 },
+        ctx,
+      );
+      view.applyPersistedTimeline({
+        pxPerDay: state.pxPerDay,
+        scrollX: scroll.scrollX,
+        scrollY: scroll.scrollY,
+      });
+      if (!restores) return;
+      if (state.selectedTaskIds.length === 0) {
+        schedule.clearSelection();
+      } else {
+        const anchor = state.selectedTaskIds[0]!;
+        schedule.setTaskSelection({
+          ids: state.selectedTaskIds,
+          anchorId: anchor,
+          activeId: anchor,
+        });
+      }
+      schedule.setLineageTaskId(state.lineageTaskId);
+    },
+    [schedule, view],
+  );
+
+  const resetFileBoundView = useCallback(() => {
+    schedule.setFilterViewState(defaultScheduleFilterViewState());
+    schedule.clearSelection();
+    schedule.clearLineage();
+  }, [schedule.clearLineage, schedule.clearSelection, schedule.setFilterViewState]);
 
   const flushTitleEdit = useCallback(() => {
     titleEditHandleRef.current?.commitIfEditing();
@@ -1431,6 +1582,49 @@ function App() {
     markSaveHintCompleted();
   }, [markSaveHintCompleted, schedule.clearExplanationView]);
 
+  const windowAliveRef = useRef(true);
+  const flushWindowDisplayOnQuitRef = useRef(async () => {});
+  const cancelWindowDisplayPendingRef = useRef(async () => {});
+
+  const getWindowDisplaySnapshot = useCallback((): WindowDisplayState => {
+    const cache = getDesktopWindowDisplayCache();
+    return {
+      displayScale: displayScalePreferenceRef.current,
+      rowDensity: rowDensityRef.current,
+      bubbleBorderWidth: bubbleBorderWidthRef.current,
+      showLightning: showLightningLineRef.current,
+      sidebarColumns: sidebarColumnsRef.current,
+      sidebarWidth: preferredSidebarWidthRef.current,
+      excelColumns: cache?.excelColumns ?? readExcelExportColumns(),
+      excelFieldColumns: cache?.excelFieldColumns ?? {},
+    };
+  }, []);
+
+  const applyWindowDisplaySnapshot = useCallback(
+    (state: WindowDisplayState) => {
+      displayScalePreferenceRef.current = state.displayScale;
+      setDisplayScalePreference(state.displayScale);
+      setUiScale(
+        resolveUiScale(
+          window.innerWidth,
+          window.innerHeight,
+          state.displayScale,
+        ),
+      );
+      rowDensityRef.current = state.rowDensity;
+      setRowDensity(state.rowDensity);
+      bubbleBorderWidthRef.current = state.bubbleBorderWidth;
+      setBubbleBorderWidth(state.bubbleBorderWidth);
+      showLightningLineRef.current = state.showLightning;
+      setShowLightningLine(state.showLightning);
+      sidebarColumnsRef.current = state.sidebarColumns;
+      setSidebarColumns(state.sidebarColumns);
+      preferredSidebarWidthRef.current = state.sidebarWidth;
+      setPreferredSidebarWidth(state.sidebarWidth);
+    },
+    [],
+  );
+
   const reportFileErrorRef = useRef<(message: string) => void>(() => {});
   const {
     recentFilesStore,
@@ -1447,15 +1641,19 @@ function App() {
     levels: schedule.levels,
     outline: schedule.outline,
     connections: schedule.connections,
+    bubbles: schedule.bubbles,
     replaceDocument: schedule.replaceDocument,
     applyMergedDocument: (document) => applyMergedDocumentRef.current(document),
     reloadDocumentFromDisk: schedule.reloadDocumentFromDisk,
-    onAfterOpen: onAfterOpenFile,
+    onSchedulePathOpened,
+    getWindowUiSnapshot,
+    applyWindowUiState,
     initialBaselineJson: INITIAL_BASELINE_JSON,
     hasOpenEditDialog:
       titleEditing ||
       detailPanelEditing ||
       connectionAddDialogOpen ||
+      chartConnectionOtherId != null ||
       hierarchyLevelsOpen ||
       fieldExtensionEditorOverlay.open ||
       (statusEditorOverlayRef.current?.open ?? false) ||
@@ -1482,8 +1680,45 @@ function App() {
       if (binding) setWorkspaceBinding(binding);
       else clearWorkspaceBinding();
     },
+    getWorkspacePath: () => workspaceBindingRef.current?.workspacePath ?? null,
     onScheduleSaved: handleScheduleSaved,
+    resetFileBoundView,
+    onWindowCloseDisplayPersist: async ({ quitting }) => {
+      if (quitting) {
+        windowAliveRef.current = true;
+        await flushWindowDisplayOnQuitRef.current();
+      } else {
+        windowAliveRef.current = false;
+        await cancelWindowDisplayPendingRef.current();
+      }
+    },
   });
+
+  const windowDisplayPersistence = useWindowDisplayPersistence({
+    getSnapshot: getWindowDisplaySnapshot,
+    applySnapshot: applyWindowDisplaySnapshot,
+    setErrorMessageText: (message) => {
+      if (message) scheduleFile.showError(message);
+    },
+    windowAliveRef,
+  });
+  flushWindowDisplayOnQuitRef.current = windowDisplayPersistence.flushOnQuit;
+  cancelWindowDisplayPendingRef.current =
+    windowDisplayPersistence.cancelPending;
+  bumpWindowDisplayEpochRef.current =
+    windowDisplayPersistence.invalidatePendingWrites;
+  const scheduleWindowDisplayPersistRef = useRef(
+    windowDisplayPersistence.schedulePersist,
+  );
+  scheduleWindowDisplayPersistRef.current =
+    windowDisplayPersistence.schedulePersist;
+
+  useEffect(() => {
+    registerWindowDisplayPersistListener(() => {
+      scheduleWindowDisplayPersistRef.current();
+    });
+    return () => registerWindowDisplayPersistListener(null);
+  }, []);
   reportFileErrorRef.current = scheduleFile.showError;
   externalReloadHistoryUndoRef.current = scheduleFile.onHistoryUndoApplied;
   externalReloadHistoryRedoRef.current = scheduleFile.onHistoryRedoApplied;
@@ -1882,13 +2117,18 @@ function App() {
     }
     let calendarContents: string | null = null;
     let calendarFileName: string | null = null;
-    if (appCalendarState.label) {
-      const text = await invoke<string | null>("read_app_calendar");
+    const selectedCalendarId = appCalendarState.settings.selectedCatalogId;
+    if (selectedCalendarId) {
+      const text = await invoke<string | null>("read_calendar_catalog", {
+        catalogId: selectedCalendarId,
+      });
       if (text) {
         calendarContents = text.endsWith("\n") ? text : `${text}\n`;
-        calendarFileName = appCalendarState.label.endsWith(".json")
-          ? appCalendarState.label
-          : `${appCalendarState.label}.calendar.json`;
+        const label =
+          appCalendarState.selectedCatalogLabel ?? selectedCalendarId;
+        calendarFileName = label.endsWith(".json")
+          ? label
+          : `${label}.calendar.json`;
       }
     }
     let statusesContents: string | null = null;
@@ -1954,7 +2194,8 @@ function App() {
       fieldExtensions,
     };
   }, [
-    appCalendarState.label,
+    appCalendarState.settings.selectedCatalogId,
+    appCalendarState.selectedCatalogLabel,
     colorCatalogState.selectedCatalogLabel,
     colorCatalogState.settings.selectedCatalogId,
     fieldExtensionCatalogState.settings.selectedCatalogIds,
@@ -2073,7 +2314,8 @@ function App() {
           selectedStatusCatalogId:
             statusCatalogState.settings.selectedCatalogId,
           selectedColorCatalogId: colorCatalogState.settings.selectedCatalogId,
-          hasAppCalendar: appCalendarState.label != null,
+          selectedCalendarCatalogId:
+            appCalendarState.settings.selectedCatalogId,
           selectedFieldExtensionIds:
             fieldExtensionCatalogState.settings.selectedCatalogIds,
         });
@@ -2159,7 +2401,8 @@ function App() {
       }
     },
     [
-      appCalendarState.label,
+      appCalendarState.settings.selectedCatalogId,
+    appCalendarState.selectedCatalogLabel,
       catalogDraftBlocksWorkspaceSave,
       colorCatalogState.settings.selectedCatalogId,
       fieldExtensionCatalogState.settings.selectedCatalogIds,
@@ -2194,6 +2437,9 @@ function App() {
     scheduleFile.completeReplaceDuringConflictReload;
 
   const [chartBarDragging, setChartBarDragging] = useState(false);
+  const [speechBubbleTextEditing, setSpeechBubbleTextEditing] = useState(false);
+  const [speechBubbleDragging, setSpeechBubbleDragging] = useState(false);
+  const speechBubbleDiscardInProgressRef = useRef<(() => void) | null>(null);
 
   const mcpUiBlocking = useCallback(() => {
     const assessment = scheduleFile.externalReloadAssessment;
@@ -2215,12 +2461,15 @@ function App() {
       reorderDragging: schedule.reorderPreview != null,
       sidebarReorderDragging,
       chartBarDragging,
+      speechBubbleTextEditing,
+      speechBubbleDragging,
       modalDialogOpen:
         settingsOpen ||
         exportOpen ||
         guideOpen ||
         shortcutsOpen ||
         connectionAddDialogOpen ||
+        chartConnectionOtherId != null ||
         hierarchyLevelsOpen ||
         commandPaletteOpen ||
         fieldExtensionEditorOverlay.open ||
@@ -2245,6 +2494,8 @@ function App() {
     scheduleFile.fileBusy,
     sidebarReorderDragging,
     chartBarDragging,
+    speechBubbleDragging,
+    speechBubbleTextEditing,
   ]);
 
   const mcpReplaceUiBlocking = useCallback(() => {
@@ -2267,12 +2518,15 @@ function App() {
       reorderDragging: schedule.reorderPreview != null,
       sidebarReorderDragging,
       chartBarDragging,
+      speechBubbleTextEditing,
+      speechBubbleDragging,
       modalDialogOpen:
         settingsOpen ||
         exportOpen ||
         guideOpen ||
         shortcutsOpen ||
         connectionAddDialogOpen ||
+        chartConnectionOtherId != null ||
         hierarchyLevelsOpen ||
         commandPaletteOpen ||
         fieldExtensionEditorOverlay.open ||
@@ -2297,6 +2551,8 @@ function App() {
     scheduleFile.fileBusy,
     sidebarReorderDragging,
     chartBarDragging,
+    speechBubbleDragging,
+    speechBubbleTextEditing,
   ]);
 
   const onReplaceScheduleApplied = useCallback(
@@ -2575,23 +2831,72 @@ function App() {
   );
 
   useEffect(() => {
-    if (linkSourceId == null) return;
-    if (selectedTaskId !== linkSourceId) {
-      setLinkSourceId(null);
-      setLinkError(null);
+    const next = chartLinkChartStateAfterSelectionChange(
+      {
+        linkSourceId,
+        linkKind,
+        linkError,
+        chartConnectionOtherId,
+      },
+      selectedTaskId,
+    );
+    if (next.linkSourceId !== linkSourceId) setLinkSourceId(next.linkSourceId);
+    if (next.linkKind !== linkKind) setLinkKind(next.linkKind);
+    if (next.linkError !== linkError) setLinkError(next.linkError);
+    if (next.chartConnectionOtherId !== chartConnectionOtherId) {
+      setChartConnectionOtherId(next.chartConnectionOtherId);
     }
-  }, [linkSourceId, selectedTaskId]);
+  }, [
+    chartConnectionOtherId,
+    linkError,
+    linkKind,
+    linkSourceId,
+    selectedTaskId,
+  ]);
 
+  const applyChartLinkRequest = useCallback(
+    (requestedKind: ChartLinkKind, sourceTaskId?: ScheduleId | null) => {
+      const next = requestChartLink(
+        { linkSourceId, linkKind },
+        requestedKind,
+        sourceTaskId ?? schedule.selectedTaskId,
+      );
+      setLinkSourceId(next.linkSourceId);
+      setLinkKind(next.linkKind);
+      setLinkError(next.linkError);
+      if (next.linkKind !== "connection") {
+        setChartConnectionOtherId(null);
+      }
+    },
+    [linkKind, linkSourceId, schedule.selectedTaskId],
+  );
   const toggleLinkMode = useCallback(() => {
-    setLinkError(null);
-    setLinkSourceId((current) => {
-      if (current != null) return null;
-      return selectedTaskId;
-    });
-  }, [selectedTaskId]);
+    applyChartLinkRequest("predecessor");
+  }, [applyChartLinkRequest]);
+  const toggleConnectionLinkMode = useCallback(() => {
+    applyChartLinkRequest("connection");
+  }, [applyChartLinkRequest]);
+  const onLinkMainButton = useCallback(() => {
+    if (linkKind === "connection" && linkSourceId != null) {
+      setLinkSourceId(null);
+      setLinkKind(null);
+      setLinkError(null);
+      setChartConnectionOtherId(null);
+      return;
+    }
+    applyChartLinkRequest("predecessor");
+  }, [applyChartLinkRequest, linkKind, linkSourceId]);
+  const startConnectionLink = useCallback(
+    (taskId: ScheduleId) => {
+      applyChartLinkRequest("connection", taskId);
+    },
+    [applyChartLinkRequest],
+  );
   const clearLinkMode = useCallback(() => {
     setLinkSourceId(null);
+    setLinkKind(null);
     setLinkError(null);
+    setChartConnectionOtherId(null);
   }, []);
   const closeContextMenu = useCallback(() => {
     setContextMenu(null);
@@ -2793,6 +3098,13 @@ function App() {
     [handleWheel, timelineWidth],
   );
 
+  const onWheelBodyDom = useCallback(
+    (evt: WheelEvent) => {
+      handleWheel(evt, timelineWidth / 2, "body");
+    },
+    [handleWheel, timelineWidth],
+  );
+
   const onWheelHeader = useCallback(
     (e: Konva.KonvaEventObject<WheelEvent>) => {
       const pointerX =
@@ -2889,6 +3201,9 @@ function App() {
     ) => {
       clearDiffNavigationMark();
       captureBarVisibleSpanForPreserve(taskId);
+      if (!mod.shiftKey && !mod.ctrlKey && !mod.metaKey) {
+        schedule.setSelectedBubbleId(null);
+      }
       schedule.selectTaskWithClick(
         taskId,
         mod,
@@ -3009,6 +3324,38 @@ function App() {
   const stickyLayout = useMemo(
     () => layoutStickyHeaders(chartVisibleRows, scrollY, rowHeight, bodyHeight),
     [bodyHeight, rowHeight, scrollY, chartVisibleRows],
+  );
+
+  const sidebarBubbleLayoutEnv = useMemo(
+    () =>
+      sidebarBubbleLayoutEnvForVisibleRows(chartVisibleRows, {
+        collapsedBubbleIds: schedule.displayedCollapsedBubbleIdSet,
+        bubblesHidden: schedule.bubblesHidden,
+        scrollY,
+        viewportHeight: bodyHeight,
+        rowHeight,
+        hiddenIndexes: stickyLayout.hiddenIndexes,
+        stickyDraws: stickyLayout.draws,
+        sidebarWidth,
+        scale: uiScale,
+      }),
+    [
+      bodyHeight,
+      chartVisibleRows,
+      rowHeight,
+      schedule.bubblesHidden,
+      schedule.displayedCollapsedBubbleIdSet,
+      scrollY,
+      sidebarWidth,
+      stickyLayout.draws,
+      stickyLayout.hiddenIndexes,
+      uiScale,
+    ],
+  );
+
+  const visibleSpeechBubbleIds = useMemo(
+    () => visibleSpeechBubbleIdSet(schedule.bubbles, sidebarBubbleLayoutEnv),
+    [schedule.bubbles, sidebarBubbleLayoutEnv],
   );
 
   useLayoutEffect(() => {
@@ -3144,15 +3491,16 @@ function App() {
         colors: displayColors,
         showLightningLine,
         milestoneGuideLineIds,
+        bubbles: schedule.bubbles,
+        bubblesHidden: schedule.bubblesHidden,
+        collapsedBubbleIds: schedule.collapsedBubbleIdSet,
       };
       const onExportError = (error: unknown) => {
         if (error instanceof ScheduleExportTooLargeError) {
           setExportError(error.message);
           return;
         }
-        setExportError(
-          error instanceof Error ? error.message : "書き出せませんでした。",
-        );
+        setExportError(errorMessage(error, "書き出せませんでした。"));
       };
       if (format === "xlsx") {
         const exportTasks = collectTasksFromDocument({
@@ -3262,6 +3610,7 @@ function App() {
     schedule.closeHierarchyEdit();
     schedule.closeAddingHierarchy();
     schedule.closeDeleteHierarchy();
+    speechBubbleDiscardInProgressRef.current?.();
   }, [
     colorEditorOverlay,
     fieldExtensionEditorOverlay,
@@ -3422,6 +3771,7 @@ function App() {
         levels: schedule.levels,
         outline: schedule.outline,
         connections: schedule.connections,
+        bubbles: schedule.bubbles,
       });
     },
     replaceScheduleDocument: (document) =>
@@ -3466,8 +3816,9 @@ function App() {
     clearExplanationOnSetView: schedule.clearExplanationView,
     runExplainViewAction: schedule.runExplainViewAction,
     runExplainOverlayAction: schedule.runExplainOverlayAction,
-    getExplanationOverlay: () => schedule.explanationOverlay,
+    getExplanationOverlay: () => schedule.explanationOverlayRef.current,
     applyPartialFilterViewState: schedule.applyPartialFilterViewState,
+    clearSpeechBubbleSelection: () => schedule.setSelectedBubbleId(null),
     applyMcpSetViewLineage: (lineage) => {
       if (lineage.taskId === null) {
         schedule.clearLineage();
@@ -3516,28 +3867,54 @@ function App() {
         view.scrollBy(0, patch.scrollY - view.scrollY);
       }
     },
-    applyCalendarAction: async (action) => {
-      if (action.kind === "clear") {
-        await appCalendarState.removeCalendar();
-        return { ok: true, text: "稼働日を外しました。" };
-      }
-      if (action.kind === "removeBinding") {
-        await appCalendarState.removeCalendar();
-        return { ok: true, text: "稼働日を外しました。" };
-      }
-      try {
-        const contents = await readDroppedScheduleFileViaTauri(action.path);
-        const label = action.path.split(/[/\\]/).pop() ?? action.path;
-        await appCalendarState.importCalendar(label, contents);
-        return { ok: true, text: action.path };
-      } catch (error) {
-        return {
-          ok: false,
-          message:
-            error instanceof Error ? error.message : "稼働日を取り込めませんでした。",
-        };
-      }
-    },
+    applyCalendarAction: async (action) =>
+      executeMcpCalendarAction(
+        {
+          workspaceBinding,
+          scheduleFilePath: scheduleFile.filePath,
+          catalogSelection: {
+            selectedMemberCatalogId:
+              memberCatalogState.settings.selectedCatalogId,
+            selectedStatusCatalogId:
+              statusCatalogState.settings.selectedCatalogId,
+            selectedColorCatalogId:
+              colorCatalogState.settings.selectedCatalogId,
+            selectedCalendarCatalogId:
+              appCalendarState.settings.selectedCatalogId,
+            selectedFieldExtensionIds:
+              fieldExtensionCatalogState.settings.selectedCatalogIds,
+          },
+          selectCatalog: appCalendarState.selectCatalog,
+          importCatalog: appCalendarState.importCatalog,
+          readDroppedCalendarFile: readDroppedScheduleFileViaTauri,
+          readFileText: async (path: string) => {
+            try {
+              return await readJsonFileLimitedViaTauri(path, MAX_SCHEDULE_BYTES);
+            } catch (error) {
+              if (errorMessage(error, "") === SCHEDULE_FILE_NOT_FOUND) {
+                return null;
+              }
+              throw error;
+            }
+          },
+          saveWorkspace: async (input) => {
+            await saveWorkspaceAtPathViaTauri({
+              workspacePath: input.workspacePath,
+              workspaceText: input.workspaceText,
+              schedulePath: input.schedulePath,
+              copies: input.copies,
+              wasBound: true,
+            });
+          },
+          applyWorkspaceFile: async (workspacePath, workspaceText) => {
+            const applied = await applyWorkspaceFile(workspacePath, workspaceText);
+            return applied.ok
+              ? { ok: true as const, text: "" }
+              : { ok: false as const, message: applied.message };
+          },
+        },
+        action,
+      ),
     runExport: async (format, path, excelColumns, excelFieldColumns) => {
       try {
         await runScheduleExport(
@@ -3602,6 +3979,8 @@ function App() {
     hiddenMilestoneIds: schedule.hiddenMilestoneIds,
     selectedTaskId: schedule.selectedTaskId,
     selectedTaskIds: schedule.selectedTaskIds,
+    selectedBubbleIds: schedule.selectedBubbleIds,
+    bubbles: schedule.bubbles,
     today: schedule.today,
     memberMap: displayMemberMap,
     mcpMembers,
@@ -3654,9 +4033,20 @@ function App() {
     dateToX,
     headerHeight: headerHeight,
     milestoneBandHeight,
+    milestoneBandLayout,
+    bandMilestones: schedule.milestonesForBandLayout,
+    milestoneDiamondSize,
     barHeight,
+    sidebarWidth,
+    stickyHiddenIndexes: stickyLayout.hiddenIndexes,
+    stickyDraws: stickyLayout.draws,
     mainElement: mainRef.current,
     explainOverlayLiveAnchorsRef,
+    bubbleMeasuredHeightsRef,
+    linkPolylinesRef,
+    collapsedBubbleIds: schedule.getDisplayedCollapsedBubbleIdsForMcp(),
+    userCollapsedBubbleIds: schedule.getCollapsedBubbleIdsForMcp(),
+    bubblesHidden: schedule.bubblesHidden,
   });
 
   const announceDiffStrip = useCallback((kind: DiffStripContentKind, text: string) => {
@@ -4062,6 +4452,34 @@ function App() {
     });
   }, []);
 
+  const speechBubblePaletteFields = useMemo(() => {
+    const snapshot = schedule.getDocumentSnapshot();
+    const doc: ScheduleDocument = {
+      schemaVersion: SCHEDULE_SCHEMA_VERSION,
+      ...snapshot,
+    };
+    const selectedBubbleId = soleSelectedBubbleId(schedule.selectedBubbleIds);
+    const target = speechBubblePaletteTargetRow({
+      doc,
+      selectedTaskId: schedule.selectedTaskId,
+      selectedTaskCount: schedule.selectedTaskIds.length,
+      selectedBubbleId,
+      bubbles: schedule.bubbles,
+    });
+    return {
+      selectedBubbleId,
+      speechBubbleTextEditing: schedule.speechBubbleEditingId != null,
+      speechBubbleTargetRowId: target?.rowId ?? null,
+      speechBubbleTargetRowKind: target?.kind ?? null,
+      visibleSpeechBubbleCount: visibleSpeechBubbleCount(
+        schedule.bubbles,
+        sidebarBubbleLayoutEnv,
+        chartVisibleRows,
+      ),
+      bubblesHidden: schedule.bubblesHidden,
+    };
+  }, [chartVisibleRows, schedule, sidebarBubbleLayoutEnv]);
+
   const commandPaletteContext = useMemo(
     () => ({
       fileBusy: scheduleFile.fileBusy || !scheduleFile.startupSettled,
@@ -4074,11 +4492,16 @@ function App() {
       selectedTaskId: schedule.selectedTaskId,
       selectedTaskCount: schedule.selectedTaskIds.length,
       linkSourceId,
+      linkKind,
       lineageActive:
         schedule.lineageTask?.id != null &&
         schedule.lineageTask.id === schedule.selectedTaskId,
+      ...speechBubblePaletteFields,
+      filterPanelOpen,
     }),
     [
+      filterPanelOpen,
+      linkKind,
       linkSourceId,
       schedule.canRedo,
       schedule.canUndo,
@@ -4089,6 +4512,7 @@ function App() {
       scheduleFile.startupSettled,
       recentFilesStore,
       refreshRecentFiles,
+      speechBubblePaletteFields,
       storeDistribution,
     ],
   );
@@ -4172,6 +4596,7 @@ function App() {
       onFocusEditTask: focusDetailName,
       onDeleteTask: requestDeleteTask,
       onToggleLinkMode: toggleLinkMode,
+      onToggleConnectionLinkMode: toggleConnectionLinkMode,
       onOpenTaskNote: (taskId) => schedule.openTaskNoteDialog(taskId),
       onToggleLineage: () => schedule.toggleLineage(),
       onAddTask: () => setAddOpen(true),
@@ -4182,8 +4607,90 @@ function App() {
       },
       onDuplicateTask: (taskId) => openDuplicateDialog(taskId),
       selectedTaskId: schedule.selectedTaskId,
+      onCreateSpeechBubbleForRow: (rowId) =>
+        schedule.createSpeechBubbleForRow(rowId),
+      onEditSpeechBubble: () => schedule.requestSpeechBubbleEdit(),
+      onDeleteSpeechBubble: () => {
+        if (
+          !singleBubbleActionAllowed(
+            schedule.selectedBubbleIds,
+            schedule.selectedTaskIds,
+          )
+        )
+          return;
+        const bubbleId = soleSelectedBubbleId(schedule.selectedBubbleIds);
+        if (bubbleId == null) return;
+        schedule.deleteSpeechBubble(bubbleId);
+      },
+      onToggleSpeechBubbleBold: () => {
+        if (
+          !singleBubbleActionAllowed(
+            schedule.selectedBubbleIds,
+            schedule.selectedTaskIds,
+          )
+        )
+          return;
+        const bubbleId = soleSelectedBubbleId(schedule.selectedBubbleIds);
+        if (bubbleId == null) return;
+        const bubble = schedule.bubbles?.find((item) => item.id === bubbleId);
+        schedule.commitSpeechBubbleStyle(bubbleId, {
+          bold: bubble?.bold === true ? false : true,
+        });
+      },
+      onSetSpeechBubbleFontSizeSm: () => {
+        if (
+          !singleBubbleActionAllowed(
+            schedule.selectedBubbleIds,
+            schedule.selectedTaskIds,
+          )
+        )
+          return;
+        const bubbleId = soleSelectedBubbleId(schedule.selectedBubbleIds);
+        if (bubbleId == null) return;
+        schedule.commitSpeechBubbleStyle(bubbleId, { fontSize: "sm" });
+      },
+      onSetSpeechBubbleFontSizeMd: () => {
+        if (
+          !singleBubbleActionAllowed(
+            schedule.selectedBubbleIds,
+            schedule.selectedTaskIds,
+          )
+        )
+          return;
+        const bubbleId = soleSelectedBubbleId(schedule.selectedBubbleIds);
+        if (bubbleId == null) return;
+        schedule.commitSpeechBubbleStyle(bubbleId, { fontSize: "md" });
+      },
+      onSetSpeechBubbleFontSizeLg: () => {
+        if (
+          !singleBubbleActionAllowed(
+            schedule.selectedBubbleIds,
+            schedule.selectedTaskIds,
+          )
+        )
+          return;
+        const bubbleId = soleSelectedBubbleId(schedule.selectedBubbleIds);
+        if (bubbleId == null) return;
+        schedule.commitSpeechBubbleStyle(bubbleId, { fontSize: "lg" });
+      },
+      onSelectPreviousSpeechBubble: () =>
+        schedule.stepSpeechBubbleSelection(
+          chartVisibleRows,
+          visibleSpeechBubbleIds,
+          "prev",
+        ),
+      onSelectNextSpeechBubble: () =>
+        schedule.stepSpeechBubbleSelection(
+          chartVisibleRows,
+          visibleSpeechBubbleIds,
+          "next",
+        ),
+      onToggleBubblesHidden: () => schedule.toggleSpeechBubblesHidden(),
+      speechBubbleAddRowId: speechBubblePaletteFields.speechBubbleTargetRowId,
+      selectedBubbleId: speechBubblePaletteFields.selectedBubbleId,
     }),
     [
+      chartVisibleRows,
       copyScheduleDiff,
       fitToWidth,
       flushTitleEdit,
@@ -4204,7 +4711,11 @@ function App() {
       scrollToToday,
       setTierZoom,
       showScheduleDiff,
+      speechBubblePaletteFields.selectedBubbleId,
+      speechBubblePaletteFields.speechBubbleTargetRowId,
+      visibleSpeechBubbleIds,
       storeDistribution,
+      toggleConnectionLinkMode,
       toggleLinkMode,
       undo,
       workspaceBinding,
@@ -4218,6 +4729,8 @@ function App() {
     [paletteCommandDispatchHandlers],
   );
 
+  useTextSelectionLock();
+
   useAppKeyboard({
     rowHeight,
     scrollBy,
@@ -4228,8 +4741,10 @@ function App() {
     categories,
     selectedTaskId,
     linkSourceId,
+    linkKind,
     startupSettled: scheduleFile.startupSettled,
     toggleLinkMode,
+    toggleConnectionLinkMode,
     openTaskNote: schedule.openTaskNoteDialog,
     clearLinkMode,
     removePredecessorLink,
@@ -4298,6 +4813,35 @@ function App() {
         );
       }
     },
+    selectedBubbleId: speechBubblePaletteFields.selectedBubbleId,
+    selectedBubbleIds: schedule.selectedBubbleIds,
+    hoveredBubbleIdRef,
+    speechBubbleTextEditing: speechBubblePaletteFields.speechBubbleTextEditing,
+    visibleSpeechBubbleCount:
+      speechBubblePaletteFields.visibleSpeechBubbleCount,
+    onEditSpeechBubble: (bubbleId) =>
+      schedule.requestSpeechBubbleEdit(bubbleId),
+    onSelectSpeechBubblePrev: () =>
+      schedule.stepSpeechBubbleSelection(
+        chartVisibleRows,
+        visibleSpeechBubbleIds,
+        "prev",
+      ),
+    onSelectSpeechBubbleNext: () =>
+      schedule.stepSpeechBubbleSelection(
+        chartVisibleRows,
+        visibleSpeechBubbleIds,
+        "next",
+      ),
+    isSpeechBubbleCollapsed: (bubbleId) =>
+      schedule.collapsedBubbleIdSet.has(bubbleId),
+    onToggleSpeechBubbleCollapse: () => {
+      const bubbleId =
+        speechBubblePaletteFields.selectedBubbleId ??
+        hoveredBubbleIdRef.current;
+      if (bubbleId != null) schedule.toggleSpeechBubbleCollapsed(bubbleId);
+    },
+    onExpandSpeechBubble: (bubbleId) => schedule.expandSpeechBubble(bubbleId),
   });
 
   useMacOSAppMenu(
@@ -4439,8 +4983,10 @@ function App() {
       }
       redo();
     },
-  },
+    onToggleSpeechBubblesHidden: () => schedule.toggleSpeechBubblesHidden(),
+    },
     recentFilesStore,
+    schedule.bubblesHidden,
   );
 
   useEffect(() => {
@@ -4457,14 +5003,223 @@ function App() {
   }, [contextMenu]);
 
   const openTaskContextMenu = useCallback(
-    (taskId: ScheduleId, x: number, y: number) => {
+    (
+      taskId: ScheduleId,
+      x: number,
+      y: number,
+      surface: ContextMenuTaskSurface,
+    ) => {
       if (linkSourceId != null) return;
       captureBarVisibleSpanForPreserve(taskId);
       schedule.selectTaskFromContextMenu(taskId);
       revealTaskRow(taskId);
-      setContextMenu({ kind: "task", taskId, x, y });
+      setContextMenu({ kind: "task", taskId, x, y, surface });
     },
     [captureBarVisibleSpanForPreserve, linkSourceId, revealTaskRow, schedule],
+  );
+
+  const openTaskContextMenuFromSidebar = useCallback(
+    (taskId: ScheduleId, x: number, y: number) => {
+      openTaskContextMenu(taskId, x, y, "sidebar");
+    },
+    [openTaskContextMenu],
+  );
+
+  const openTaskContextMenuFromChart = useCallback(
+    (taskId: ScheduleId, x: number, y: number) => {
+      openTaskContextMenu(taskId, x, y, "chart");
+    },
+    [openTaskContextMenu],
+  );
+
+  const createSpeechBubbleForTaskContextMenu = useCallback(
+    (
+      taskId: ScheduleId,
+      surface: ContextMenuTaskSurface,
+      clientX: number,
+      clientY: number,
+    ) => {
+      if (surface === "sidebar") {
+        schedule.createSpeechBubbleForRow(taskId);
+        return;
+      }
+      const overlay =
+        mainRef.current?.querySelector(".chart-bar-bubbles-overlay") ??
+        mainRef.current?.querySelector(".timeline-body");
+      const liveAnchors = buildTimelineTaskAnchors({
+        visibleRows: chartVisibleRows,
+        scrollY,
+        rowHeight,
+        barHeight,
+        pxPerDay,
+        dateToX,
+      });
+      const env = chartBarBubbleLayoutEnvFromTimeline({
+        rows: chartVisibleRows,
+        scrollX,
+        scrollY,
+        viewportWidth: Math.max(200, timelineWidth),
+        viewportHeight: bodyHeight,
+        rowHeight,
+        barHeight,
+        hiddenIndexes: stickyLayout.hiddenIndexes,
+        stickyDraws: stickyLayout.draws,
+        scale: uiScale,
+        liveAnchors,
+        collapsedBubbleIds: schedule.collapsedBubbleIdSet,
+        bubblesHidden: schedule.bubblesHidden,
+      });
+      const { attach } = barSpeechBubbleAddOffer({
+        env,
+        taskId,
+        overlay: overlay instanceof HTMLElement ? overlay : null,
+        clientX,
+        clientY,
+      });
+      schedule.createSpeechBubbleForBar(taskId, attach);
+    },
+    [
+      barHeight,
+      bodyHeight,
+      chartVisibleRows,
+      dateToX,
+      pxPerDay,
+      rowHeight,
+      schedule,
+      scrollX,
+      scrollY,
+      stickyLayout.draws,
+      stickyLayout.hiddenIndexes,
+      timelineWidth,
+      uiScale,
+    ],
+  );
+
+  const createSpeechBubbleForLinkContextMenu = useCallback(
+    (
+      fromId: ScheduleId,
+      toId: ScheduleId,
+      linkKind: "predecessor" | "connection",
+      clientX: number,
+      clientY: number,
+    ) => {
+      const overlay =
+        mainRef.current?.querySelector(".chart-bar-bubbles-overlay") ??
+        mainRef.current?.querySelector(".timeline-body");
+      if (!(overlay instanceof HTMLElement)) return;
+      const overlayRect = overlay.getBoundingClientRect();
+      const pointer = {
+        x: clientX - overlayRect.left,
+        y: clientY - overlayRect.top,
+      };
+      const polylines = linkPolylinesRef.current;
+      const link =
+        linkKind === "predecessor"
+          ? polylines.find(
+              (item) =>
+                (item.kind ?? "predecessor") === "predecessor" &&
+                item.fromId === fromId &&
+                item.toId === toId,
+            )
+          : polylines.find(
+              (item) =>
+                item.kind === "connection" &&
+                connectionPairKey(item.fromId, item.toId) ===
+                  connectionPairKey(fromId, toId),
+            );
+      if (link == null) return;
+      const offer = linkSpeechBubbleAddOffer(link, pointer);
+      if (offer == null) return;
+      schedule.createSpeechBubbleFromOffer(offer);
+    },
+    [schedule],
+  );
+
+  const createSpeechBubbleForBubbleContextMenu = useCallback(
+    (bubbleId: ScheduleId, clientX: number, clientY: number) => {
+      if (schedule.displayedCollapsedBubbleIdSet.has(bubbleId)) {
+        const offer = bubbleSpeechBubbleAddOffer({
+          bubbleId,
+          collapsed: true,
+          box: null,
+          pointer: null,
+        });
+        if (offer == null) return;
+        schedule.createSpeechBubbleFromOffer(offer);
+        return;
+      }
+      const element = document.querySelector(
+        `.sidebar-bubble[data-bubble-id="${bubbleId}"]`,
+      );
+      if (!(element instanceof HTMLElement)) return;
+      const elementRect = element.getBoundingClientRect();
+      const offsetParent = element.offsetParent;
+      const originRect =
+        offsetParent instanceof HTMLElement
+          ? offsetParent.getBoundingClientRect()
+          : elementRect;
+      const pointer = {
+        x: clientX - originRect.left,
+        y: clientY - originRect.top,
+      };
+      const box = {
+        left: elementRect.left - originRect.left,
+        top: elementRect.top - originRect.top,
+        width: elementRect.width,
+        height: elementRect.height,
+      };
+      const offer = bubbleSpeechBubbleAddOffer({
+        bubbleId,
+        collapsed: false,
+        box,
+        pointer,
+      });
+      if (offer == null) return;
+      schedule.createSpeechBubbleFromOffer(offer);
+    },
+    [schedule],
+  );
+
+  const createSpeechBubbleForMilestoneContextMenu = useCallback(
+    (milestoneId: ScheduleId, clientX: number, clientY: number) => {
+      const host = mainRef.current?.querySelector(
+        ".timeline-milestone-band-host",
+      );
+      if (!(host instanceof HTMLElement)) return;
+      const hostRect = host.getBoundingClientRect();
+      const pointer = {
+        x: clientX - hostRect.left,
+        y: clientY - hostRect.top,
+      };
+      const env = chartMilestoneBubbleLayoutEnvFromBand({
+        bandLayout: milestoneBandLayout,
+        milestones,
+        scrollX,
+        viewportWidth: Math.max(200, timelineWidth),
+        scale: uiScale,
+        pxPerDay,
+        dateToX,
+        diamondSize: milestoneDiamondSize,
+        collapsedBubbleIds: schedule.collapsedBubbleIdSet,
+        bubblesHidden: schedule.bubblesHidden,
+        bandVisible: milestoneBandHeight > 0,
+      });
+      const offer = milestoneSpeechBubbleAddOffer(env, milestoneId, pointer);
+      if (offer == null) return;
+      schedule.createSpeechBubbleFromOffer(offer);
+    },
+    [
+      dateToX,
+      milestoneBandHeight,
+      milestoneBandLayout,
+      milestoneDiamondSize,
+      milestones,
+      pxPerDay,
+      schedule,
+      scrollX,
+      timelineWidth,
+      uiScale,
+    ],
   );
 
   const openMilestoneContextMenu = useCallback(
@@ -4479,6 +5234,14 @@ function App() {
     (groupId: ScheduleId, x: number, y: number) => {
       if (linkSourceId != null) return;
       setContextMenu({ kind: "milestoneGroup", groupId, x, y });
+    },
+    [linkSourceId],
+  );
+
+  const openSpeechBubbleContextMenu = useCallback(
+    (bubbleId: ScheduleId, x: number, y: number) => {
+      if (linkSourceId != null) return;
+      setContextMenu({ kind: "speechBubble", bubbleId, x, y });
     },
     [linkSourceId],
   );
@@ -4556,15 +5319,34 @@ function App() {
 
   const onLinkTargetClick = useCallback(
     (taskId: ScheduleId) => {
-      if (linkSourceId == null) return;
+      if (linkSourceId == null || linkKind == null) return;
       if (taskId === linkSourceId) {
-        setLinkSourceId(null);
-        setLinkError(null);
+        clearLinkMode();
         return;
       }
-      setLinkError(addPredecessorLink(linkSourceId, taskId));
+      if (linkKind === "predecessor") {
+        setLinkError(addPredecessorLink(linkSourceId, taskId));
+        return;
+      }
+      const rejection = connectionPairRejection(
+        schedule.connections,
+        linkSourceId,
+        taskId,
+      );
+      if (rejection != null) {
+        setLinkError(rejection);
+        return;
+      }
+      setLinkError(null);
+      setChartConnectionOtherId(taskId);
     },
-    [addPredecessorLink, linkSourceId],
+    [
+      addPredecessorLink,
+      clearLinkMode,
+      linkKind,
+      linkSourceId,
+      schedule.connections,
+    ],
   );
 
   useEffect(() => {
@@ -4579,7 +5361,7 @@ function App() {
         );
       const taskId = row?.dataset.taskId ?? null;
       if (taskId == null) return;
-      openTaskContextMenu(taskId as ScheduleId, 520, 360);
+      openTaskContextMenu(taskId as ScheduleId, 520, 360, "sidebar");
     };
     (
       window as Window & {
@@ -4625,6 +5407,15 @@ function App() {
       openTaskNoteDialog,
       clearLineage,
       showLineage,
+      startConnectionLink,
+      createSpeechBubbleForRow: schedule.createSpeechBubbleForRow,
+      createSpeechBubbleForTaskContextMenu,
+      createSpeechBubbleForLinkContextMenu,
+      createSpeechBubbleForMilestoneContextMenu,
+      createSpeechBubbleForBubbleContextMenu,
+      deleteSpeechBubble: schedule.deleteSpeechBubble,
+      toggleSpeechBubbleCollapsed: schedule.toggleSpeechBubbleCollapsed,
+      commitSpeechBubbleStyle: schedule.commitSpeechBubbleStyle,
     }),
     [
       setMilestoneMarkVisible,
@@ -4648,13 +5439,45 @@ function App() {
       openTaskNoteDialog,
       clearLineage,
       showLineage,
+      startConnectionLink,
+      schedule.createSpeechBubbleForRow,
+      createSpeechBubbleForTaskContextMenu,
+      createSpeechBubbleForLinkContextMenu,
+      createSpeechBubbleForMilestoneContextMenu,
+      createSpeechBubbleForBubbleContextMenu,
+      schedule.deleteSpeechBubble,
+      schedule.toggleSpeechBubbleCollapsed,
+      schedule.commitSpeechBubbleStyle,
     ],
   );
 
   const contextMenuItems = useMemo(() => {
     if (contextMenu == null) return [];
+    const speechBubbleCollapsed =
+      contextMenu.kind === "speechBubble" &&
+      schedule.displayedCollapsedBubbleIdSet.has(contextMenu.bubbleId);
     return buildContextMenuItems({
       target: contextMenuTarget(contextMenu),
+      taskContextMenu:
+        contextMenu.kind === "task"
+          ? {
+              surface: contextMenu.surface,
+              clientX: contextMenu.x,
+              clientY: contextMenu.y,
+            }
+          : undefined,
+      linkContextMenu:
+        contextMenu.kind === "link"
+          ? { clientX: contextMenu.x, clientY: contextMenu.y }
+          : undefined,
+      milestoneContextMenu:
+        contextMenu.kind === "milestone"
+          ? { clientX: contextMenu.x, clientY: contextMenu.y }
+          : undefined,
+      speechBubbleContextMenu:
+        contextMenu.kind === "speechBubble"
+          ? { clientX: contextMenu.x, clientY: contextMenu.y }
+          : undefined,
       categories,
       outline,
       levels,
@@ -4666,6 +5489,10 @@ function App() {
       lineageTaskId: lineageTask?.id,
       commandKey: usesCommandKey(navigator.platform || navigator.userAgent),
       canDeleteOutlineBranch,
+      bubbles: schedule.bubbles,
+      speechBubbleTextEditing: schedule.speechBubbleEditingId != null,
+      speechBubbleCollapsed,
+      colorScheme: resolvedColorScheme,
       handlers: contextMenuItemHandlers,
     });
   }, [
@@ -4675,6 +5502,10 @@ function App() {
     hierarchyLayout.aligned,
     hiddenMilestoneIdSet,
     levels,
+    resolvedColorScheme,
+    schedule.bubbles,
+    schedule.speechBubbleEditingId,
+    schedule.displayedCollapsedBubbleIdSet,
     lineageTask?.id,
     milestones,
     outline,
@@ -4691,8 +5522,35 @@ function App() {
         ["--s" as string]: uiScale,
         ["--sidebar-w" as string]: sidebarWidth,
         ["--diff-panel-inset" as string]: diffPanelInset,
+        userSelect: "none",
       }}
     >
+      <style data-text-selection-lock>{`
+.app {
+  user-select: none;
+}
+.settings-app-version {
+  user-select: none;
+}
+textarea,
+input:not([type]),
+input[type="text"],
+input[type="search"],
+input[type="url"],
+input[type="tel"],
+input[type="password"],
+input[type="email"],
+input[type="number"],
+input[type="date"],
+input[type="datetime-local"],
+input[type="time"],
+input[type="month"],
+input[type="week"],
+[contenteditable="true"],
+[contenteditable=""] {
+  user-select: text;
+}
+`}</style>
       <p className="filter-panel-sr-only" role="status" aria-live="polite">
         {titleBlankNotice}
       </p>
@@ -4743,8 +5601,10 @@ function App() {
                 linkSourceId,
               )?.name ?? null)
         }
-        canStartLink={schedule.selectedTaskId != null}
-        onToggleLink={toggleLinkMode}
+        linkKind={linkKind}
+        canStartLink={schedule.selectedTaskId != null || linkSourceId != null}
+        onLinkMainButton={onLinkMainButton}
+        onRequestChartLink={applyChartLinkRequest}
         onFiltersChange={schedule.updateFilters}
         onPatchFieldFilter={schedule.patchFieldFilter}
         onUpdateFieldFilters={schedule.updateFieldFilters}
@@ -4811,6 +5671,8 @@ function App() {
             ? () => handleCheckForUpdates(false)
             : undefined
         }
+        bubblesHidden={schedule.bubblesHidden}
+        onToggleSpeechBubblesHidden={() => schedule.toggleSpeechBubblesHidden()}
         onExportHtml={() => {
           flushTitleEdit();
           setExportOpen(true);
@@ -4912,11 +5774,12 @@ function App() {
           milestones={showScheduleBody ? schedule.milestones : []}
           onToggleCollapse={schedule.toggleCollapsed}
           onOpenTaskNote={schedule.openTaskNoteDialog}
-          onTaskContextMenu={openTaskContextMenu}
+          onTaskContextMenu={openTaskContextMenuFromSidebar}
           onHierarchyContextMenu={openHierarchyContextMenu}
           onMilestoneGroupContextMenu={openMilestoneGroupContextMenu}
           onToggleMilestoneGroupGuideLines={toggleMilestoneGroupGuideLines}
-          linkMode={linkSourceId != null}
+          chartLinkKind={linkKind}
+          onChartLinkTargetClick={onLinkTargetClick}
           onHierarchyDoubleClick={openHierarchyEdit}
           today={schedule.today}
           memberCatalog={displayMemberMap}
@@ -4971,7 +5834,11 @@ function App() {
               ) : null}
               {linkSourceId != null ? (
                 <div className="link-banner" role="status">
-                  <div>次にクリックしたタスクを後続にします。Esc で中止</div>
+                  <div>
+                    {linkKind === "connection"
+                      ? "次にクリックしたタスクと繋がりを足します。Esc で中止"
+                      : "次にクリックしたタスクを後続にします。Esc で中止"}
+                  </div>
                   {linkError ? (
                     <div className="hint-error">{linkError}</div>
                   ) : null}
@@ -4980,11 +5847,12 @@ function App() {
               {schedule.explanationSessionActive ? (
                 <div className="explanation-banner" role="status">
                   <div className="explanation-banner-text">
-                    <div>説明を表示しています</div>
+                    <div style={{ userSelect: "none" }}>説明を表示しています</div>
                     {schedule.explanationOverlay?.summary?.trim() ? (
                       <div
                         className="explanation-banner-summary"
                         data-explanation-overlay=""
+                        style={{ userSelect: "none" }}
                       >
                         {schedule.explanationOverlay.summary}
                       </div>
@@ -5032,7 +5900,7 @@ function App() {
             links={links}
             connections={taskConnections}
             onOpenEdit={openTaskFromChart}
-            onTaskContextMenu={openTaskContextMenu}
+            onTaskContextMenu={openTaskContextMenuFromChart}
             onWheelBody={onWheelBody}
             onWheelHeader={onWheelHeader}
             onPan={panBy}
@@ -5054,12 +5922,15 @@ function App() {
             calendar={displayCalendar}
             colorScheme={resolvedColorScheme}
             linkSourceId={linkSourceId}
+            chartLinkKind={linkKind}
             onLinkTargetClick={onLinkTargetClick}
             onLinkContextMenu={openLinkContextMenu}
             onAddMilestoneContextMenu={openAddMilestoneContextMenu}
             onChartPointer={(pointer) => {
               chartPointerRef.current = pointer;
-              setHoveredTaskId(pointer.hoverTaskId);
+              if (!isSpeechBubbleDragInteractionLocked()) {
+                setHoveredTaskId(pointer.hoverTaskId);
+              }
             }}
             sticky={stickyLayout}
             showLightningLine={showLightningLine}
@@ -5069,6 +5940,53 @@ function App() {
             explainOverlayOutline={schedule.outline}
             explainOverlayLiveAnchorsRef={explainOverlayLiveAnchorsRef}
             uiScale={uiScale}
+            sidebarWidth={sidebarWidth}
+            canEditDocument={scheduleFile.startupSettled}
+            bubbles={schedule.bubbles}
+            onCommitSpeechBubbleText={schedule.commitSpeechBubbleText}
+            onCommitSpeechBubbleMove={schedule.commitSpeechBubbleMove}
+            onCommitSpeechBubbleRetarget={schedule.commitSpeechBubbleRetarget}
+            onCommitSpeechBubbleWidth={schedule.commitSpeechBubbleWidth}
+            onDeleteSpeechBubble={schedule.deleteSpeechBubble}
+            onSpeechBubbleContextMenu={openSpeechBubbleContextMenu}
+            speechBubbleAutoEditId={schedule.speechBubbleAutoEditId}
+            onSpeechBubbleAutoEditConsumed={schedule.clearSpeechBubbleAutoEdit}
+            selectedBubbleId={soleSelectedBubbleId(schedule.selectedBubbleIds)}
+            selectedBubbleIds={schedule.selectedBubbleIds}
+            selectedTaskIdsForBubbles={schedule.selectedTaskIds}
+            setSelectedBubbleIds={schedule.setSelectedBubbleIds}
+            clearTaskSelection={schedule.clearSelection}
+            restoreTaskSelection={(ids) => {
+              schedule.setTaskSelection(
+                ids.length === 0
+                  ? emptyTaskSelection()
+                  : {
+                      ids: [...ids],
+                      anchorId: ids[ids.length - 1]!,
+                      activeId: ids[ids.length - 1]!,
+                    },
+              );
+            }}
+            commandKey={commandKey}
+            onSelectedBubbleIdChange={schedule.setSelectedBubbleId}
+            speechBubbleRequestEditId={schedule.speechBubbleRequestEditId}
+            onSpeechBubbleRequestEditConsumed={
+              schedule.clearSpeechBubbleRequestEdit
+            }
+            speechBubbleEditingId={schedule.speechBubbleEditingId}
+            onSpeechBubbleEditingIdChange={schedule.setSpeechBubbleEditingId}
+            hoveredBubbleIdRef={hoveredBubbleIdRef}
+            onWheelBodyDom={onWheelBodyDom}
+            onSpeechBubbleTextEditingChange={setSpeechBubbleTextEditing}
+            onSpeechBubbleDraggingChange={setSpeechBubbleDragging}
+            speechBubbleDiscardInProgressRef={speechBubbleDiscardInProgressRef}
+            skipBubbleAutoSelectIdsRef={schedule.skipBubbleAutoSelectIdsRef}
+            bubbleMeasuredHeightsRef={bubbleMeasuredHeightsRef}
+            linkPolylinesRef={linkPolylinesRef}
+            collapsedBubbleIds={schedule.displayedCollapsedBubbleIdSet}
+            onToggleSpeechBubbleCollapsed={schedule.toggleSpeechBubbleCollapsed}
+            bubblesHidden={schedule.bubblesHidden}
+            bubbleBorderWidth={bubbleBorderWidth}
           />
         </div>
         {selectedDetailTask ? (
@@ -5286,6 +6204,12 @@ function App() {
         onSaveStatusClick={showScheduleDiff}
         membersCatalogLabel={membersCatalogLabel}
         membersCatalogError={membersCatalogError}
+        statusesCatalogError={
+          workspaceBinding ? null : statusCatalogState.error
+        }
+        fieldExtensionsCatalogError={
+          workspaceBinding ? null : fieldExtensionsCatalogError
+        }
         calendarError={calendarDisplayError}
         colorsCatalogError={colorsCatalogError}
         tier={tier}
@@ -5545,6 +6469,39 @@ function App() {
           }}
         />
       ) : null}
+      {chartConnectionOtherId != null &&
+      linkSourceId != null &&
+      findTaskInDocument(
+        schedule.categories,
+        schedule.outline,
+        linkSourceId,
+      ) != null ? (
+        <AddConnectionDialog
+          key={`${linkSourceId}:${chartConnectionOtherId}`}
+          anchorTaskId={linkSourceId}
+          anchorTaskName={
+            findTaskInDocument(
+              schedule.categories,
+              schedule.outline,
+              linkSourceId,
+            )!.name
+          }
+          initialOtherTaskId={chartConnectionOtherId}
+          candidates={connectionAddCandidatesForAnchor(
+            taskRefs,
+            linkSourceId,
+            schedule.connections,
+          )}
+          tasks={taskRefs}
+          onConfirm={(otherTaskId, label) => {
+            const error = addTaskConnection(linkSourceId, otherTaskId, label);
+            if (error) return error;
+            clearLinkMode();
+            return null;
+          }}
+          onClose={clearLinkMode}
+        />
+      ) : null}
       {deleteOpen && schedule.selectedTaskIds.length > 0 ? (
         <DeleteTaskDialog
           taskName={
@@ -5617,16 +6574,33 @@ function App() {
           onColorSchemeChange={handleColorSchemeChange}
           rowDensity={rowDensity}
           onRowDensityChange={setRowDensity}
+          bubbleBorderWidth={bubbleBorderWidth}
+          onBubbleBorderWidthChange={setBubbleBorderWidth}
           showLightningLine={showLightningLine}
           onShowLightningLineChange={setShowLightningLine}
           sidebarColumns={sidebarColumns}
           onSidebarColumnsChange={setSidebarColumns}
           initialSection={settingsSection}
           onClose={handleSettingsClose}
-          calendarLabel={appCalendarState.label}
-          calendarError={appCalendarState.error}
-          onImportCalendar={appCalendarState.importCalendar}
-          onDeleteCalendar={appCalendarState.removeCalendar}
+          calendarCatalog={{
+            settings: appCalendarState.settings,
+            selectedCatalogLabel: appCalendarState.selectedCatalogLabel,
+            loadError: appCalendarState.error,
+            onImport: appCalendarState.importCatalog,
+            onSelectCatalog: appCalendarState.selectCatalog,
+            onDeleteCatalog: appCalendarState.removeCatalog,
+            onCreateBlank: (catalogId, contents) =>
+              appCalendarState.saveCatalog(catalogId, contents, false),
+            onCopySelected: (catalogId, contents) =>
+              appCalendarState.saveCatalog(catalogId, contents, false),
+            readSelectedBody: async () => {
+              const id = appCalendarState.settings.selectedCatalogId;
+              if (!id) return null;
+              return invoke<string | null>("read_calendar_catalog", {
+                catalogId: id,
+              });
+            },
+          }}
           workspaceBinding={workspaceBinding}
           workspaceStatusEditor={
             workspaceStatusEditTarget
@@ -5858,6 +6832,7 @@ function App() {
             titleEditing ||
             detailPanelEditing ||
             connectionAddDialogOpen ||
+            chartConnectionOtherId != null ||
             hierarchyLevelsOpen ||
             fieldExtensionEditorOverlay.open ||
             statusEditorOverlay.open ||

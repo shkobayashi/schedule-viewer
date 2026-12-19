@@ -1,4 +1,4 @@
-import type { Page } from "playwright/test";
+import { expect, type Page } from "playwright/test";
 import { isOverdue, lightningDate } from "../../../src/model/timeline.ts";
 import { paletteFor } from "../../../src/model/palette.ts";
 import { BUILTIN_STATUS_ITEMS } from "../../../src/model/statusCatalog.ts";
@@ -96,6 +96,112 @@ export async function readBarCenterForTask(
   const row = page.locator(".sidebar-row.task", { hasText: taskName }).first();
   const taskId = await row.getAttribute("data-task-id");
   return readBarCenterForTaskRow(page, taskName, taskId);
+}
+
+export async function readBarBoxForTask(
+  page: Page,
+  taskName: string,
+): Promise<{
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+  centerX: number;
+  centerY: number;
+}> {
+  await selectTaskByName(page, taskName);
+  const row = page.locator(".sidebar-row.task", { hasText: taskName }).first();
+  const taskId = await row.getAttribute("data-task-id");
+  const box = await page.evaluate(
+    ({ name, id, collector }) => {
+      const rowEl = id
+        ? document.querySelector(`[data-task-id="${id}"]`)
+        : [...document.querySelectorAll(".sidebar-row.task")].find((el) =>
+            el.textContent?.includes(name),
+          );
+      if (!rowEl) return null;
+      const rowRect = rowEl.getBoundingClientRect();
+      const targetY = rowRect.top + rowRect.height / 2;
+      const stages = eval(collector) as Array<{
+        container?: () => HTMLElement | null;
+        find: (selector: string) => Array<{
+          width?: () => number;
+          height?: () => number;
+          getAbsoluteTransform?: () => {
+            point: (pt: { x: number; y: number }) => { x: number; y: number };
+          };
+        }>;
+      }>;
+      for (const stage of stages) {
+        const container = stage.container?.();
+        if (!(container instanceof HTMLElement)) continue;
+        if (!container.closest(".timeline-body")) continue;
+        const stageRect = container.getBoundingClientRect();
+        let best: {
+          dist: number;
+          width: number;
+          left: number;
+          top: number;
+          right: number;
+          bottom: number;
+          centerX: number;
+          centerY: number;
+        } | null = null;
+        for (const rect of stage.find("Rect")) {
+          const w = rect.width?.() ?? 0;
+          const h = rect.height?.() ?? 0;
+          if (w < 12 || h < 4 || h > 28) continue;
+          const transform = rect.getAbsoluteTransform?.();
+          const mid = transform?.point({ x: w / 2, y: h / 2 }) ?? {
+            x: w / 2,
+            y: h / 2,
+          };
+          const clientY = stageRect.top + mid.y;
+          const dist = Math.abs(clientY - targetY);
+          if (dist > 14) continue;
+          const topLeft = transform?.point({ x: 0, y: 0 }) ?? { x: 0, y: 0 };
+          const bottomRight = transform?.point({ x: w, y: h }) ?? { x: w, y: h };
+          const left = stageRect.left + Math.min(topLeft.x, bottomRight.x);
+          const right = stageRect.left + Math.max(topLeft.x, bottomRight.x);
+          const top = stageRect.top + Math.min(topLeft.y, bottomRight.y);
+          const bottom = stageRect.top + Math.max(topLeft.y, bottomRight.y);
+          const candidate = {
+            dist,
+            width: w,
+            left,
+            top,
+            right,
+            bottom,
+            centerX: stageRect.left + mid.x,
+            centerY: clientY,
+          };
+          if (
+            !best ||
+            candidate.width > best.width ||
+            (candidate.width === best.width && candidate.dist < best.dist)
+          ) {
+            best = candidate;
+          }
+        }
+        if (best) {
+          return {
+            left: best.left,
+            top: best.top,
+            right: best.right,
+            bottom: best.bottom,
+            centerX: best.centerX,
+            centerY: best.centerY,
+          };
+        }
+      }
+      return null;
+    },
+    { name: taskName, id: taskId, collector: collectKonvaStagesSource },
+  );
+  if (box == null) {
+    throw new Error(`Konva bar not found for ${taskName}`);
+  }
+  return box;
 }
 
 export async function readMidDragDateTexts(page: Page): Promise<string[]> {
@@ -526,6 +632,31 @@ export function strokeMatches(color: string, expected: string): boolean {
   return cssColorToHex(color) === cssColorToHex(expected);
 }
 
+function linkKindForKonvaStrokeClass(
+  className: string,
+): "predecessor" | "connection" | null {
+  if (className === "Arrow") return "predecessor";
+  if (className === "Line") return "connection";
+  return null;
+}
+
+async function waitForTimelineHoverLink(
+  page: Page,
+  expectedKind: "predecessor" | "connection",
+): Promise<void> {
+  await expect
+    .poll(
+      async () => {
+        const value = await page.locator(".timeline-body").getAttribute("data-hover-link");
+        if (!value) return "";
+        const kind = value.split(":").at(-1);
+        return kind === expectedKind ? value : "";
+      },
+      { timeout: 3_000 },
+    )
+    .not.toBe("");
+}
+
 export async function probeDeleteWithHover(
   page: Page,
   predicate: (stroke: KonvaStrokeInfo) => boolean,
@@ -557,7 +688,11 @@ export async function probeDeleteWithHover(
             if (pts.length < 4) continue;
             const transform = node.getAbsoluteTransform?.();
             for (let index = 0; index + 1 < pts.length / 2; index += 1) {
-              const local = { x: pts[index * 2] ?? 0, y: pts[index * 2 + 1] ?? 0 };
+              const x0 = pts[index * 2] ?? 0;
+              const y0 = pts[index * 2 + 1] ?? 0;
+              const x1 = pts[(index + 1) * 2] ?? 0;
+              const y1 = pts[(index + 1) * 2 + 1] ?? 0;
+              const local = { x: (x0 + x1) / 2, y: (y0 + y1) / 2 };
               const transformed = transform?.point(local) ?? local;
               mids.push({
                 kind,
@@ -573,14 +708,20 @@ export async function probeDeleteWithHover(
     },
     { collector: collectKonvaStagesSource, minY: 0, maxY: 0 },
   );
-  const undo = page.getByRole("button", { name: "取り消し" });
   for (const point of points) {
     if (!predicate({ className: point.kind, stroke: point.stroke, strokeWidth: 0, points: [] })) {
       continue;
     }
+    const expectedKind = linkKindForKonvaStrokeClass(point.kind);
+    if (!expectedKind) continue;
     await page.mouse.move(point.x, point.y);
+    try {
+      await waitForTimelineHoverLink(page, expectedKind);
+    } catch {
+      continue;
+    }
     await page.keyboard.press("Delete");
-    if (await undo.isEnabled()) return;
+    return;
   }
   throw new Error("Delete hover did not remove a matching link");
 }

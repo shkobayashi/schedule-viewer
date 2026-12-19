@@ -423,6 +423,30 @@ export function connectionsForTask(
   return connections.filter((connection) => connectionIncludesTask(connection, taskId));
 }
 
+function otherTaskIdInConnection(
+  connection: TaskConnection,
+  anchorTaskId: ScheduleId,
+): ScheduleId {
+  return connection.taskIds[0] === anchorTaskId
+    ? connection.taskIds[1]
+    : connection.taskIds[0];
+}
+
+/** 詳細パネルとチャートの「繋がりを足す」で選べる相手一覧。 */
+export function connectionAddCandidatesForAnchor<T extends { id: ScheduleId }>(
+  tasks: readonly T[],
+  anchorTaskId: ScheduleId,
+  connections: readonly TaskConnection[] | undefined,
+): T[] {
+  const linked = new Set<ScheduleId>();
+  for (const row of connectionsForTask(connections, anchorTaskId)) {
+    linked.add(otherTaskIdInConnection(row, anchorTaskId));
+  }
+  return tasks.filter(
+    (task) => task.id !== anchorTaskId && !linked.has(task.id),
+  );
+}
+
 export function findConnectionIndexByPair(
   connections: readonly TaskConnection[] | undefined,
   a: ScheduleId,
@@ -448,21 +472,37 @@ function appendConnection(
     : [entry];
 }
 
+export function connectionPairRejection(
+  connections: readonly TaskConnection[] | undefined,
+  anchorTaskId: ScheduleId,
+  otherTaskId: ScheduleId,
+): string | null {
+  if (anchorTaskId === otherTaskId) {
+    return "同じタスク同士は指定できません。";
+  }
+  if (findConnectionIndexByPair(connections, anchorTaskId, otherTaskId) >= 0) {
+    return "同じ2つのタスクの繋がりが既にあります。";
+  }
+  return null;
+}
+
 export function tryAddConnection(
   connections: readonly TaskConnection[] | undefined,
   anchorTaskId: ScheduleId,
   otherTaskId: ScheduleId,
   rawLabel: string,
 ): ConnectionEditResult {
-  if (anchorTaskId === otherTaskId) {
-    return { ok: false, message: "同じタスク同士は指定できません。" };
+  const pairRejection = connectionPairRejection(
+    connections,
+    anchorTaskId,
+    otherTaskId,
+  );
+  if (pairRejection != null) {
+    return { ok: false, message: pairRejection };
   }
   const label = normalizeConnectionLabel(rawLabel);
   if (label.length === 0) {
     return { ok: false, message: "繋がりの言葉を入力してください。" };
-  }
-  if (findConnectionIndexByPair(connections, anchorTaskId, otherTaskId) >= 0) {
-    return { ok: false, message: "同じ2つのタスクの繋がりが既にあります。" };
   }
   const entry: TaskConnection = {
     taskIds: connectionTaskIdsForAnchor(anchorTaskId, otherTaskId),

@@ -2,12 +2,13 @@
 
 use schedule_viewer_lib::screen_cli::MAX_SCHEDULE_BYTES;
 
-const SCREEN_TOOL_NAMES: [&str; 21] = [
+const SCREEN_TOOL_NAMES: [&str; 22] = [
     "open_windows",
     "schedule_diff",
     "baseline_diffs",
     "selected_task",
     "selected_tasks",
+    "selected_bubbles",
     "filtered_tasks",
     "current_schedule",
     "replace_schedule",
@@ -60,15 +61,16 @@ use std::time::Duration;
 
 /// `MCP_PIPE_CONNECT_TIMEOUT`（5 秒）より長い上限。
 const CHILD_WAIT_TIMEOUT: Duration = Duration::from_secs(10);
-const USAGE_LINE: &str = "使えるのは --screen schedule_diff、--screen baseline_diffs、--screen selected_task、--screen selected_tasks、--screen filtered_tasks、--screen current_schedule、--screen open_windows、--screen replace_schedule、または読み取り 6 つに --window <label> を付ける形だけです。";
+const USAGE_LINE: &str = "使えるのは --screen schedule_diff、--screen baseline_diffs、--screen selected_task、--screen selected_tasks、--screen selected_bubbles、--screen filtered_tasks、--screen current_schedule、--screen open_windows、--screen replace_schedule、または読み取り 7 つに --window <label> を付ける形だけです。";
 
 const NO_WINDOW_STDERR: &str = "スケジュールのウィンドウが開いていないので、渡せません。";
 
-const READ_SIX: [&str; 6] = [
+const READ_SEVEN: [&str; 7] = [
     "schedule_diff",
     "baseline_diffs",
     "selected_task",
     "selected_tasks",
+    "selected_bubbles",
     "filtered_tasks",
     "current_schedule",
 ];
@@ -218,7 +220,7 @@ fn tools_list_returns_twenty_one_tools_with_each_input_schema() {
     let lines = parse_stdout_lines(&out.stdout);
     let result = lines[0].get("result").expect("result");
     let tools = result.get("tools").and_then(|v| v.as_array()).expect("tools");
-    assert_eq!(tools.len(), 21);
+    assert_eq!(tools.len(), 22);
     let names: Vec<&str> = tools
         .iter()
         .map(|t| t.get("name").and_then(|n| n.as_str()).expect("tool name"))
@@ -237,7 +239,7 @@ fn tools_list_returns_twenty_one_tools_with_each_input_schema() {
                 Some(false)
             );
             assert!(schema.get("properties").and_then(|p| p.get("window")).is_none());
-        } else if READ_SIX.contains(&name)
+        } else if READ_SEVEN.contains(&name)
             || ["focus_window", "close_window", "minimize_window"].contains(&name)
         {
             let window = schema

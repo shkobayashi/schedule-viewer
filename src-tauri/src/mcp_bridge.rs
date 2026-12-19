@@ -657,6 +657,7 @@ fn dispatch_tool_request(
             &read_open_windows(&state.app_data).unwrap_or_else(|_| {
                 crate::window_session::OpenWindowsFile {
                     focused_label: recorded_focused.clone(),
+                    display_migrated: None,
                     windows: vec![],
                 }
             }),

@@ -353,6 +353,10 @@ export function SettingsHierarchyDiffHarness({
           lineageTaskId: null,
           commandKey: false,
           canDeleteOutlineBranch: () => false,
+          bubbles: doc.bubbles,
+          speechBubbleTextEditing: false,
+          speechBubbleCollapsed: false,
+          colorScheme: "light",
           handlers: menuHandlers(doc, setSibling),
         });
 
@@ -381,8 +385,10 @@ export function SettingsHierarchyDiffHarness({
         onToggleLineage={noop}
         onShowLineageWithConnections={noop}
         linkSourceName={null}
+        linkKind={null}
         canStartLink={false}
-        onToggleLink={noop}
+        onLinkMainButton={noop}
+        onRequestChartLink={noop}
         onFiltersChange={noop}
         onPatchFieldFilter={noop}
         onUpdateFieldFilters={noop}
@@ -659,20 +665,30 @@ export function SettingsHierarchyDiffHarness({
               colorEditor.openEditor();
             },
           }}
-          calendarLabel={null}
+          calendarCatalog={{
+            settings: { selectedCatalogId: null, catalogs: [] },
+            selectedCatalogLabel: null,
+            loadError: null,
+            onImport: async () => {},
+            onSelectCatalog: async () => {},
+            onDeleteCatalog: async () => {},
+            onCreateBlank: async () => {},
+            onCopySelected: async () => {},
+            readSelectedBody: async () => null,
+          }}
           displayScalePreference={displayScale}
           onDisplayScaleChange={applyDisplayScale}
           colorSchemePreference={colorScheme}
           onColorSchemeChange={applyColorScheme}
           rowDensity="comfortable"
           onRowDensityChange={noop}
+          bubbleBorderWidth="standard"
+          onBubbleBorderWidthChange={noop}
           showLightningLine={false}
           onShowLightningLineChange={noop}
           sidebarColumns={DEFAULT_SIDEBAR_COLUMNS}
           onSidebarColumnsChange={noop}
           onClose={() => setSettingsOpen(false)}
-          onImportCalendar={async () => {}}
-          onDeleteCalendar={async () => {}}
           workspaceBinding={workspaceBinding}
           workspaceMemberEditor={
             workspaceMemberTarget
@@ -1012,5 +1028,14 @@ function menuHandlers(
     openTaskNoteDialog: noop,
     clearLineage: noop,
     showLineage: noop,
+    startConnectionLink: noop,
+    createSpeechBubbleForRow: noop,
+    createSpeechBubbleForTaskContextMenu: noop,
+    createSpeechBubbleForLinkContextMenu: noop,
+    createSpeechBubbleForMilestoneContextMenu: noop,
+    createSpeechBubbleForBubbleContextMenu: noop,
+    deleteSpeechBubble: noop,
+    toggleSpeechBubbleCollapsed: noop,
+    commitSpeechBubbleStyle: noop,
   };
 }

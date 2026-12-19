@@ -20,12 +20,26 @@ describe("assessMcpUiBlocking", () => {
     reorderDragging: false,
     sidebarReorderDragging: false,
     chartBarDragging: false,
+    speechBubbleTextEditing: false,
+    speechBubbleDragging: false,
     modalDialogOpen: false,
     externalReloadConflictDialogOpen: false,
   };
 
   it("blocks when chart bar is dragging", () => {
     expect(assessMcpUiBlocking({ ...idle, chartBarDragging: true })).toBe(true);
+  });
+
+  it("blocks when speech bubble text is editing", () => {
+    expect(
+      assessMcpUiBlocking({ ...idle, speechBubbleTextEditing: true }),
+    ).toBe(true);
+  });
+
+  it("blocks when speech bubble is dragging", () => {
+    expect(assessMcpUiBlocking({ ...idle, speechBubbleDragging: true })).toBe(
+      true,
+    );
   });
 
   it("does not block replace when only external reload conflict dialog is open", () => {

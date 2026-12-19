@@ -20,7 +20,3 @@ export async function deleteScheduleFilterViaTauri(path: string): Promise<void> 
   await invoke("delete_schedule_filter", { path });
 }
 
-export async function releaseScheduleFilterViaTauri(path: string): Promise<void> {
-  if (!isTauri()) return;
-  await invoke("release_schedule_filter", { path });
-}

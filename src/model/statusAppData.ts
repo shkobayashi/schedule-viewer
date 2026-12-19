@@ -35,7 +35,7 @@ const statusCatalogAccess = createCatalogAppDataAccess({
   defaultIdFromFilename: "statuses",
 });
 
-const builtinSeedInFlight: { current: Promise<void> | null } = { current: null };
+const builtinSeedInFlight: { current: Promise<boolean> | null } = { current: null };
 
 export async function loadAppStatusesSettings(): Promise<AppStatusesSettings> {
   return statusCatalogAccess.loadAppSettings() as Promise<AppStatusesSettings>;

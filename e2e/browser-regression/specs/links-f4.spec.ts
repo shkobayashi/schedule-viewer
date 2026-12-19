@@ -108,6 +108,7 @@ test.describe("smoke schedule links", () => {
   test("shows a filled approval diamond and a hollow tentative diamond", async ({ page }) => {
     requireKonva();
     await openScheduleFile(page, manualColorsSchedulePath);
+    await waitForTitle(page, "操作マニュアル用の見本");
     await page.getByRole("button", { name: "全体", exact: true }).click();
     await page
       .getByRole("group", { name: "表示の切り替え" })

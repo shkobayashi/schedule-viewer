@@ -14,10 +14,37 @@ import type {
   ScheduleDocument,
   ScheduleFieldDef,
   ScheduleLevelDef,
+  SpeechBubble,
   Task,
   TaskConnection,
 } from "./types";
 import { SCHEDULE_SCHEMA_VERSION } from "./types";
+
+function orderBubbleJsonFields(bubble: SpeechBubble): Record<string, unknown> {
+  const target =
+    bubble.target.kind === "predecessor" || bubble.target.kind === "connection"
+      ? {
+          kind: bubble.target.kind,
+          id: bubble.target.id,
+          peer: bubble.target.peer,
+        }
+      : { kind: bubble.target.kind, id: bubble.target.id };
+  const ordered: Record<string, unknown> = {
+    id: bubble.id,
+    target,
+    attach: { side: bubble.attach.side, ratio: bubble.attach.ratio },
+    dx: bubble.dx,
+    dy: bubble.dy,
+    width: bubble.width,
+    text: bubble.text,
+  };
+  if (bubble.fill !== undefined) ordered.fill = bubble.fill;
+  if (bubble.textColor !== undefined) ordered.textColor = bubble.textColor;
+  if (bubble.bold === true) ordered.bold = true;
+  if (bubble.fontSize !== undefined) ordered.fontSize = bubble.fontSize;
+  if (bubble.textAlign !== undefined) ordered.textAlign = bubble.textAlign;
+  return ordered;
+}
 
 function taskToJson(
   task: Task,
@@ -74,6 +101,7 @@ export function scheduleToJson(
   outline?: OutlineRoot | null,
   fieldDefsForValues?: ScheduleFieldDef[] | null,
   connections?: TaskConnection[] | null,
+  bubbles?: SpeechBubble[] | null,
 ): ScheduleDocument {
   const valueFieldDefs =
     fieldDefsForValues != null && fieldDefsForValues.length > 0
@@ -89,8 +117,20 @@ export function scheduleToJson(
           label: connection.label,
         }))
       : undefined;
-  const withConnections = <T extends ScheduleDocument>(doc: T): T =>
-    connectionJson != null ? { ...doc, connections: connectionJson } : doc;
+  const bubbleJson =
+    bubbles != null && bubbles.length > 0
+      ? bubbles.map((bubble) => orderBubbleJsonFields(bubble))
+      : undefined;
+  const withRootArrays = <T extends ScheduleDocument>(doc: T): T => {
+    let next = doc;
+    if (connectionJson != null) {
+      next = { ...next, connections: connectionJson };
+    }
+    if (bubbleJson != null) {
+      next = { ...next, bubbles: bubbleJson };
+    }
+    return next;
+  };
   const base: ScheduleDocument = {
     schemaVersion: SCHEDULE_SCHEMA_VERSION,
     title,
@@ -114,7 +154,7 @@ export function scheduleToJson(
     const levelDefs = hasLevels
       ? levels.map((level) => normalizeLevelDefinition(level))
       : undefined;
-    return withConnections({
+    return withRootArrays({
       ...base,
       ...(levelDefs != null ? { levels: levelDefs } : {}),
       outline: outlineToJson(outline, valueFieldDefs),
@@ -122,7 +162,7 @@ export function scheduleToJson(
   }
 
   if (!hasLevels) {
-    return withConnections({
+    return withRootArrays({
       ...base,
       categories: categories.map((category) => ({
         id: category.id,
@@ -138,7 +178,7 @@ export function scheduleToJson(
 
   const levelDefs = levels.map((level) => normalizeLevelDefinition(level));
 
-  return withConnections({
+  return withRootArrays({
     ...base,
     levels: levelDefs,
   });
@@ -156,6 +196,7 @@ export function documentToJson(
     doc.outline,
     undefined,
     doc.connections,
+    doc.bubbles,
   );
 }
 
@@ -256,6 +297,9 @@ function orderScheduleKeys(
       taskIds: [...connection.taskIds],
       label: connection.label,
     }));
+  }
+  if (doc.bubbles != null && doc.bubbles.length > 0) {
+    result.bubbles = doc.bubbles.map((bubble) => orderBubbleJsonFields(bubble));
   }
   if (documentHasLevels(doc)) {
     result.levels = doc.levels;
