@@ -766,6 +766,16 @@ fn ensure_sheet_drawing(
     (sheet, rels, true)
 }
 
+fn payload_has_extra_drawings(payload: &ExcelExportPayload) -> bool {
+    !payload.connectors.is_empty()
+        || !payload.connection_curves.is_empty()
+        || payload.today_line.is_some()
+        || !payload.summary_gap_lines.is_empty()
+        || !payload.summary_caps.is_empty()
+        || !payload.speech_bubble_shapes.is_empty()
+        || !payload.speech_bubble_leaders.is_empty()
+}
+
 fn ensure_content_types(content_types: &str) -> String {
     if content_types.contains("/drawings") {
         return content_types.to_string();
@@ -806,15 +816,7 @@ fn rewrite_zip(
     let patched = patch_drawing_xml(&drawing_xml, payload);
     files.insert(drawing_key.to_string(), patched.into_bytes());
 
-    if !had_drawing
-        && (!payload.connectors.is_empty()
-            || !payload.connection_curves.is_empty()
-            || payload.today_line.is_some()
-            || !payload.summary_gap_lines.is_empty()
-            || !payload.summary_caps.is_empty()
-            || !payload.speech_bubble_shapes.is_empty()
-            || !payload.speech_bubble_leaders.is_empty())
-    {
+    if !had_drawing && payload_has_extra_drawings(payload) {
         files.insert(
             "xl/drawings/_rels/drawing1.xml.rels".to_string(),
             br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>"#
@@ -859,14 +861,7 @@ fn rewrite_zip(
 }
 
 pub fn patch_excel_drawings(bytes: Vec<u8>, payload: &ExcelExportPayload) -> Result<Vec<u8>, String> {
-    if payload.connectors.is_empty()
-        && payload.connection_curves.is_empty()
-        && payload.today_line.is_none()
-        && payload.summary_gap_lines.is_empty()
-        && payload.summary_caps.is_empty()
-        && payload.speech_bubble_shapes.is_empty()
-        && payload.speech_bubble_leaders.is_empty()
-    {
+    if !payload_has_extra_drawings(payload) {
         return Ok(bytes);
     }
     rewrite_zip(&bytes, payload)

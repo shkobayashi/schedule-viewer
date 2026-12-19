@@ -397,6 +397,16 @@ export function exportSpeechBubbleFontSizePt(
 
 export { SIDEBAR_BUBBLE_COLLAPSED_MARKER_SIZE };
 
+/** Excel 書き出し用の px（非有限は 0 に落とす）。 */
+export function finiteExcelPx(value: number): number {
+  const rounded = Math.round(value);
+  return Number.isFinite(rounded) ? rounded : 0;
+}
+
+function finiteExcelSizePx(value: number): number {
+  return Math.max(5, finiteExcelPx(value));
+}
+
 function speechBubbleRootBubble(
   bubble: SpeechBubble,
   byId: ReadonlyMap<ScheduleId, SpeechBubble>,
@@ -533,14 +543,14 @@ export function buildExcelSpeechBubbleExportParts(
     const chartLeftX = (chartX: number) =>
       remap != null ? remap.remapChart(chartX) : chartX;
 
-    const xOffsetPx = Math.round(chartLeftX(displayBox.left));
+    const xOffsetPx = finiteExcelPx(chartLeftX(displayBox.left));
     speechBubbleShapes.push({
       row: bodyRow,
       anchorCol: leftColCount,
       xOffsetPx,
-      yOffsetPx: Math.round(displayBox.top - rowTop),
-      widthPx: Math.max(5, Math.round(displayBox.width)),
-      heightPx: Math.max(5, Math.round(displayBox.height)),
+      yOffsetPx: finiteExcelPx(displayBox.top - rowTop),
+      widthPx: finiteExcelSizePx(displayBox.width),
+      heightPx: finiteExcelSizePx(displayBox.height),
       fillRgb: colors.fill.replace("#", ""),
       textRgb: colors.text.replace("#", ""),
       borderRgb: colors.border.replace("#", ""),
@@ -550,15 +560,15 @@ export function buildExcelSpeechBubbleExportParts(
       collapsedMarker: paint.collapsed,
     });
     if (paint.collapsed) continue;
-    const yOffset = (y: number) => Math.round(y - rowTop);
+    const yOffset = (y: number) => finiteExcelPx(y - rowTop);
     speechBubbleLeaders.push({
       fromRow: bodyRow,
       fromAnchorCol: leftColCount,
-      fromXOffsetPx: Math.round(chartLeftX(paint.anchorPoint.x)),
+      fromXOffsetPx: finiteExcelPx(chartLeftX(paint.anchorPoint.x)),
       fromYOffsetPx: yOffset(paint.anchorPoint.y),
       toRow: bodyRow,
       toAnchorCol: leftColCount,
-      toXOffsetPx: Math.round(chartLeftX(paint.tailEnd.x)),
+      toXOffsetPx: finiteExcelPx(chartLeftX(paint.tailEnd.x)),
       toYOffsetPx: yOffset(paint.tailEnd.y),
       strokeRgb: colors.border.replace("#", ""),
     });
