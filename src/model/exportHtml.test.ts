@@ -538,7 +538,7 @@ describe("schedule export documents", () => {
       bubbles: [bubble],
     });
     const labelWidth = exportLabelWidthForBubbles(exp);
-    const border = paletteFor("light").css.border;
+    const border = paletteFor("light").css.speechBubbleBorder;
     expect(html).toContain("書き出しメモ");
     expect(html).toContain("#ffe0e0");
     expect(html).toContain("#112233");
@@ -612,7 +612,7 @@ describe("schedule export documents", () => {
       bubbles: [bubble],
     });
     const labelWidth = exportLabelWidthForBubbles(exp);
-    const border = paletteFor("light").css.border;
+    const border = paletteFor("light").css.speechBubbleBorder;
     expect(svg).toContain("書き出しメモ");
     expect(svg).toContain('fill="#ffe0e0"');
     expect(svg).toContain('fill="#112233"');
@@ -633,6 +633,36 @@ describe("schedule export documents", () => {
     const bubbleIndex = svg.indexOf('class="export-speech-bubbles"');
     expect(chartBgIndex).toBeGreaterThanOrEqual(0);
     expect(bubbleIndex).toBeGreaterThan(chartBgIndex);
+  });
+
+  it("buildScheduleHtml_darkBubbleBorderUsesSpeechBubbleBorder", () => {
+    const exp = input();
+    const bubble = exportBubble();
+    const html = buildScheduleHtml({
+      ...exp,
+      colorScheme: "dark",
+      bubbles: [bubble],
+    });
+    const darkBorder = paletteFor("dark").css.speechBubbleBorder;
+    expect(darkBorder).toBe("#8a94a6");
+    expect(html).toContain(`stroke="${darkBorder}"`);
+    expect(html).toContain(`border:1px solid ${darkBorder}`);
+    expect(html).not.toContain('stroke="#3d4049"');
+    expect(html).not.toContain("border:1px solid #3d4049");
+  });
+
+  it("buildScheduleSvg_darkBubbleBorderUsesSpeechBubbleBorder", () => {
+    const exp = input();
+    const bubble = exportBubble();
+    const svg = buildScheduleSvg({
+      ...exp,
+      colorScheme: "dark",
+      bubbles: [bubble],
+    });
+    const darkBorder = paletteFor("dark").css.speechBubbleBorder;
+    expect(darkBorder).toBe("#8a94a6");
+    expect(svg).toContain(`stroke="${darkBorder}"`);
+    expect(svg).not.toContain('stroke="#3d4049"');
   });
 
   it("buildScheduleHtml_omitsBubbleWhenRowIsNotVisible", () => {

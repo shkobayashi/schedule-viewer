@@ -63,4 +63,24 @@ describe("palette contrast", () => {
     expect(contrastRatio(dark.connectionArcLabel, dark.exportBg)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(dark.connectionArcHalo, dark.statusDone.bg)).toBeGreaterThanOrEqual(3);
   });
+
+  it("meets non-text contrast for speech bubble borders", () => {
+    const light = paletteFor("light").css;
+    const dark = paletteFor("dark").css;
+    const darkChart = paletteFor("dark").chart;
+    expect(light.speechBubbleBorder).toBe("#3f3f46");
+    expect(dark.speechBubbleBorder).toBe("#8a94a6");
+    expect(light.border).toBe("#3f3f46");
+    expect(dark.border).toBe("#3d4049");
+    expect(contrastRatio(dark.speechBubbleBorder, dark.surface)).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(dark.speechBubbleBorder, dark.bg)).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(dark.speechBubbleBorder, dark.panel)).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(dark.speechBubbleBorder, darkChart.exportBg)).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(dark.speechBubbleBorder, dark.milestoneBand)).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(dark.speechBubbleBorder, darkChart.groupRow)).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(light.speechBubbleBorder, light.surface)).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(light.speechBubbleBorder, light.bg)).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio("#3d4049", dark.surface)).toBeLessThan(3);
+    expect(contrastRatio("#3d4049", paletteFor("dark").css.surface)).toBeLessThan(3);
+  });
 });

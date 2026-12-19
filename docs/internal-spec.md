@@ -181,7 +181,7 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | 最近開いたファイルの一覧とメニュー文言 | `recentFiles.ts` |
 | アプリデータ | `catalogAppDataLoader.ts`（メンバー・ステータス・色の一覧の共通 loader。`memberAppData.ts`・`statusAppData.ts`・`colorAppData.ts` は parse・validate・claim/release と種別ごとの Tauri 呼び出し）、`catalogEditorCopy.ts`・`catalogEditorUi.ts`（カタログ編集覆いと Panel フッターの文言と UI 判定。C3）、`settingsCatalogSectionCopy.ts`（設定の色・メンバー・ステータス節の文言と UI フラグ。C4）、`memberAppData.ts`、`statusAppData.ts`、`colorAppData.ts`、`calendarAppData.ts` |
 | 書き出し | `exportHtml.ts`、`exportExcel.ts`、`exportView.ts`、`exportFilename.ts` |
-| 見た目の寸法と配色 | `layoutSizes.ts`、`uiScale.ts`、`sidebarWidth.ts`、`colorScheme.ts`、`palette.ts`（UI 色と `applyCssPalette`）、`design/uiTokens.ts`（半径・余白・タイポ・影・モーション）、`design/appChrome.css`（Raycast シェル） |
+| 見た目の寸法と配色 | `layoutSizes.ts`、`uiScale.ts`、`sidebarWidth.ts`、`colorScheme.ts`、`palette.ts`（UI 色と `applyCssPalette`；吹き出しの枠と尾線は `speechBubbleBorder`（CSS は `--speech-bubble-border`）で、全体の `--border` とは別）、`design/uiTokens.ts`（半径・余白・タイポ・影・モーション）、`design/appChrome.css`（Raycast シェル） |
 | キーボードショートカット | `shortcuts.ts` |
 | 操作の正式名とツールバー略称 | `operationLabels.ts`（`OPERATION_FORMAL`、`TOOLBAR_SHORT`） |
 | ☰ と macOS ファイルメニューの共通行 | `appMenuStructure.ts`（`SHARED_FILE_MENU_ROWS`、`macMenuAccelerator`） |
