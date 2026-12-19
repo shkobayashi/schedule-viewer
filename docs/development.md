@@ -284,7 +284,7 @@ Cloud Agent は書き込み可能な環境になってからプロジェクト�
 | スクリプト | 内容 |
 | --- | --- |
 | `npm run dev` | 検証器を生成してから Vite でフロントを起動する（ポート 5173）。`tauri dev` から呼ばれたときはポート 1420 |
-| `npm run build` | 検証器の生成、`tsc`、Vite の本番ビルド |
+| `npm run build` | 検証器の生成、`tsc`、Vite の本番ビルド、続けて [check-no-dev-trace-in-dist.mjs](../scripts/check-no-dev-trace-in-dist.mjs)（本番の成果物に吹き出しのポインター診断が無いこと） |
 | `npm run preview` | 本番ビルドのプレビュー |
 | `npm run dev:manual-screenshot` | 操作マニュアル用の画面ショット撮影向けに、Tauri をモックした Vite を起動する |
 | `npm run capture:manual-screenshots` | [操作マニュアル](user-manual.md) 用の PNG を `docs/user-manual/images/` に生成する。Chrome が入っていること。色の見本は `examples/manual-colors.schedule.json`。撮る前に、その JSON の日付を撮影日（`manualScreenshotTodayIso`）基準へ平行移動する |

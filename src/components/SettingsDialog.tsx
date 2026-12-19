@@ -22,6 +22,7 @@ import { errorMessage } from "../model/errors";
 
 import { usesCommandKey } from "../model/shortcuts";
 import { ModalDialog } from "./ModalDialog";
+import { SpeechBubblePointerTraceSettings } from "./SpeechBubblePointerTraceSettings";
 import { SettingsChangelogHistory } from "./SettingsChangelogHistory";
 import {
   COLOR_SCHEME_OPTIONS,
@@ -826,6 +827,7 @@ export function SettingsDialog({
                       <option value="thick">太い</option>
                     </select>
                   </label>
+                  <SpeechBubblePointerTraceSettings />
                 </fieldset>
                 <label className="settings-field settings-field-check">
                   <input

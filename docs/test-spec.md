@@ -222,6 +222,23 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 
 ## 自動テスト一覧
 
+### 吹き出しのポインター診断
+
+| ファイル | ケース | 機能 ID |
+| --- | --- | --- |
+| `src/model/speechBubblePointerTrace.test.ts` | `pointer trace ring keeps the newest 500 entries` | — |
+| 同上 | `pointer trace export includes app version os platform and uiScale` | — |
+| `src/hooks/useSpeechBubblePointerTrace.test.tsx` | `pointer trace stays empty and adds no listeners while off` | — |
+| 同上 | `pointer trace records a mounted pointer sequence in order while on` | — |
+| 同上 | `pointer trace records press and selection apply in order` | — |
+| 同上 | `pointer trace keeps the opening pointerdown press and drag-start across a long unselected drag` | — |
+| `src/model/speechBubblePointerTraceExport.test.ts` | `pointer trace save and clipboard send app version os platform and uiScale` | — |
+| `src/components/SpeechBubblePointerTraceSettings.test.tsx` | `pointer trace settings checkbox starts off` | — |
+| 同上 | `pointer trace settings and recording stay off in production builds` | — |
+| `src/components/SpeechBubblePointerTracePlaces.dom.test.tsx` | `pointer trace records press then drag-start for every bubble place` | — |
+| 同上 | `pointer trace records press then drag-start once from the retarget handle at every bubble place` | — |
+| 同上 | `pointer trace records press then drag-start once from the retarget hit at every bubble place` | — |
+
 ### node:test
 
 | ファイル | ケース | 機能 ID |
@@ -374,6 +391,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scripts/check-review-agent-frontmatter.test.mjs` | `review-behavior agent frontmatter name model readonly` | — |
 | `scripts/check-review-agent-frontmatter.test.mjs` | `review-behavior agent explicit invocation and review-implementation link` | — |
 | `scripts/check-speech-bubble-pointer-decision.test.mjs` | `check-speech-bubble-pointer-decision exits 0 on repository sources` | — |
+| `scripts/check-no-dev-trace-in-dist.test.mjs` | `dev trace markers are found and clean text is not` | — |
 | 同上 | `missing speechBubbleCollapseToggleDecision in SpeechBubbleBox is a violation` | — |
 | 同上 | `missing distancePx in SpeechBubbleBox is a violation` | — |
 | 同上 | `stopCollapsedMarker string in scanned file is a violation` | — |
