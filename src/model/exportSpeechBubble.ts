@@ -543,8 +543,7 @@ export function buildExcelSpeechBubbleExportParts(
     const chartLeftX = (chartX: number) =>
       remap != null ? remap.remapChart(chartX) : chartX;
 
-    const layoutLeftX = paint.collapsed ? paint.box.left : displayBox.left;
-    const xOffsetPx = finiteExcelPx(chartLeftX(layoutLeftX));
+    const xOffsetPx = finiteExcelPx(chartLeftX(displayBox.left));
     speechBubbleShapes.push({
       row: bodyRow,
       anchorCol: leftColCount,

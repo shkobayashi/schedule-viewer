@@ -1020,11 +1020,7 @@ describe("exportExcel", () => {
       const leaderIndex = layouts.indexOf(layout);
       const leader = payload.speechBubbleLeaders[leaderIndex];
       expect(leader).toBeDefined();
-      const rawLeft = Math.round(layout.displayBox.left);
-      expect(
-        shape!.xOffsetPx < 0 || rawLeft < 0,
-        layout.bubble.text,
-      ).toBe(true);
+      expect(shape!.xOffsetPx < 0, layout.bubble.text).toBe(true);
       const hasNegativeX =
         shape!.xOffsetPx < 0 ||
         leader!.fromXOffsetPx < 0 ||
@@ -2259,7 +2255,6 @@ describe("exportExcel", () => {
       expect(payload.speechBubbleLeaders).toHaveLength(0);
       const shape = payload.speechBubbleShapes[0]!;
       expect(shape.collapsedMarker).toBe(true);
-      expect(shape.xOffsetPx).toBeLessThan(0);
       expect(Number.isInteger(shape.xOffsetPx)).toBe(true);
     }
   });
