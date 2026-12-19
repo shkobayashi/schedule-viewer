@@ -568,16 +568,52 @@ mod tests {
         );
     }
 
-    fn assert_anchor_col_corner(
-        block: &str,
-        col: u32,
-        col_off_px: u32,
+    /// 同一行のリーダーについて、X クランプ後の bbox と flip の期待値（px）を返す。
+    fn expected_single_row_leader_bbox_px(
+        leader: &ExcelExportSpeechBubbleLeader,
+    ) -> (u32, u32, u32, u32, bool, bool) {
+        let start_x = i64::from(leader.from_x_offset_px).max(0) as u32;
+        let end_x = i64::from(leader.to_x_offset_px).max(0) as u32;
+        let (left_x, right_x) = if start_x <= end_x {
+            (start_x, end_x)
+        } else {
+            (end_x, start_x)
+        };
+        let from_y = leader.from_y_offset_px;
+        let to_y = leader.to_y_offset_px;
+        let (top_y, bottom_y) = if from_y <= to_y {
+            (from_y, to_y)
+        } else {
+            (to_y, from_y)
+        };
+        let mut to_col_off = right_x;
+        let mut to_row_off = bottom_y;
+        if left_x == right_x {
+            to_col_off = left_x + 1;
+        }
+        if top_y == bottom_y {
+            to_row_off = bottom_y + 1;
+        }
+        let flip_h = start_x > end_x;
+        let flip_v = from_y > to_y;
+        (left_x, top_y as u32, to_col_off, to_row_off as u32, flip_h, flip_v)
+    }
+
+    fn assert_single_row_leader_bbox_and_flip(
+        leader_xml: &str,
+        anchor_col: u32,
+        row: u32,
+        leader: &ExcelExportSpeechBubbleLeader,
     ) {
-        assert_eq!(parse_u32_tag(block, "xdr:col").unwrap(), col);
-        assert_eq!(
-            parse_u64_tag(block, "xdr:colOff").unwrap(),
-            u64::from(col_off_px) * EMU_PER_PX
-        );
+        let (from_x, from_y, to_x, to_y, flip_h, flip_v) =
+            expected_single_row_leader_bbox_px(leader);
+        let lf = anchor_from_block(leader_xml);
+        let lt = anchor_to_block(leader_xml);
+        assert_anchor_corner(lf, anchor_col, from_x, row, from_y);
+        assert_anchor_corner(lt, anchor_col, to_x, row, to_y);
+        let (fh, fv) = parse_flip_h_v(leader_xml);
+        assert_eq!(fh, flip_h);
+        assert_eq!(fv, flip_v);
     }
 
     #[test]
@@ -627,12 +663,28 @@ mod tests {
         let leader_xml =
             build_speech_bubble_leader_anchor(&leader, 2, DATE_COL_W, row_layout);
         assert_anchor_tags_non_negative(&leader_xml);
-        let lf = anchor_from_block(&leader_xml);
-        let lt = anchor_to_block(&leader_xml);
-        assert_eq!(parse_u32_tag(lf, "xdr:col").unwrap(), 4);
-        assert_eq!(parse_u64_tag(lf, "xdr:colOff").unwrap(), 0);
-        assert_eq!(parse_u32_tag(lt, "xdr:col").unwrap(), 4);
-        assert_eq!(parse_u64_tag(lt, "xdr:colOff").unwrap(), 0);
+        assert_single_row_leader_bbox_and_flip(&leader_xml, 4, 3, &leader);
+    }
+
+    #[test]
+    fn speech_bubble_negative_x_diagonal_leader_clamps_then_bbox_and_flip() {
+        const DATE_COL_W: u32 = 48;
+        let row_layout = test_row_layout(22);
+        let leader = ExcelExportSpeechBubbleLeader {
+            from_row: 2,
+            from_anchor_col: 4,
+            from_x_offset_px: -146,
+            from_y_offset_px: 11,
+            to_row: 2,
+            to_anchor_col: 4,
+            to_x_offset_px: -20,
+            to_y_offset_px: 4,
+            stroke_rgb: "E3E6EB".into(),
+        };
+        let leader_xml =
+            build_speech_bubble_leader_anchor(&leader, 1, DATE_COL_W, row_layout);
+        assert_anchor_tags_non_negative(&leader_xml);
+        assert_single_row_leader_bbox_and_flip(&leader_xml, 4, 2, &leader);
     }
 
     #[test]
@@ -778,20 +830,14 @@ mod tests {
                 case.layout,
             );
             assert_anchor_tags_non_negative(&leader_xml);
-            let leader_from = anchor_from_block(&leader_xml);
-            let leader_to = anchor_to_block(&leader_xml);
-            assert_anchor_col_corner(leader_from, ANCHOR_COL, 0);
-            if case.leader.to_x_offset_px >= 0 {
-                assert_anchor_col_corner(
-                    leader_to,
-                    ANCHOR_COL,
-                    case.leader.to_x_offset_px as u32,
-                );
-            } else {
-                assert_anchor_col_corner(leader_to, case.leader.to_anchor_col, 0);
-            }
-            assert_col_off_within_date_column(leader_from, DATE_COL_W);
-            assert_col_off_within_date_column(leader_to, DATE_COL_W);
+            assert_single_row_leader_bbox_and_flip(
+                &leader_xml,
+                ANCHOR_COL,
+                case.leader.from_row,
+                &case.leader,
+            );
+            assert_col_off_within_date_column(anchor_from_block(&leader_xml), DATE_COL_W);
+            assert_col_off_within_date_column(anchor_to_block(&leader_xml), DATE_COL_W);
         }
 
         let collapsed = ExcelExportSpeechBubbleShape {
@@ -1476,9 +1522,9 @@ mod tests {
 
         struct Case {
             name: &'static str,
-            from_x: u32,
+            from_x: i32,
             from_y: i32,
-            to_x: u32,
+            to_x: i32,
             to_y: i32,
             expect: LeaderAnchorExpect,
         }
