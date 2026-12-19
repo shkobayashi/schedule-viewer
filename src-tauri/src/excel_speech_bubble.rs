@@ -1715,4 +1715,81 @@ mod tests {
             );
         }
     }
+
+    #[test]
+    fn speech_bubble_cross_row_up_right_leader_bbox_and_flip_v() {
+        const DATE_COL_W: u32 = 48;
+        const BODY_ROW_H: u32 = 22;
+        let row_layout = SpeechBubbleRowLayout {
+            milestone_row_count: 0,
+            body_row_height_px: BODY_ROW_H,
+            header_row_height_px: BODY_ROW_H,
+        };
+        let leader = ExcelExportSpeechBubbleLeader {
+            from_row: 3,
+            from_anchor_col: 4,
+            from_x_offset_px: 10,
+            from_y_offset_px: 14,
+            to_row: 3,
+            to_anchor_col: 4,
+            to_x_offset_px: 40,
+            to_y_offset_px: -20,
+            stroke_rgb: "E3E6EB".into(),
+        };
+        let xml =
+            build_speech_bubble_leader_anchor(&leader, 1, DATE_COL_W, row_layout);
+        assert_leader_anchor(
+            &xml,
+            LeaderAnchorExpect {
+                from_col: 4,
+                from_col_off: 10 * EMU_PER_PX,
+                from_row: 2,
+                from_row_off: 2 * EMU_PER_PX,
+                to_col: 4,
+                to_col_off: 40 * EMU_PER_PX,
+                to_row: 3,
+                to_row_off: 14 * EMU_PER_PX,
+                flip_h: false,
+                flip_v: true,
+            },
+        );
+    }
+
+    #[test]
+    fn speech_bubble_header_row_height_used_for_cross_row_up_right_leader() {
+        const DATE_COL_W: u32 = 48;
+        let row_layout = SpeechBubbleRowLayout {
+            milestone_row_count: 2,
+            body_row_height_px: 22,
+            header_row_height_px: 28,
+        };
+        let leader = ExcelExportSpeechBubbleLeader {
+            from_row: 3,
+            from_anchor_col: 4,
+            from_x_offset_px: 10,
+            from_y_offset_px: 24,
+            to_row: 3,
+            to_anchor_col: 4,
+            to_x_offset_px: 40,
+            to_y_offset_px: -10,
+            stroke_rgb: "E3E6EB".into(),
+        };
+        let xml =
+            build_speech_bubble_leader_anchor(&leader, 1, DATE_COL_W, row_layout);
+        assert_leader_anchor(
+            &xml,
+            LeaderAnchorExpect {
+                from_col: 4,
+                from_col_off: 10 * EMU_PER_PX,
+                from_row: 2,
+                from_row_off: 12 * EMU_PER_PX,
+                to_col: 4,
+                to_col_off: 40 * EMU_PER_PX,
+                to_row: 3,
+                to_row_off: 24 * EMU_PER_PX,
+                flip_h: false,
+                flip_v: true,
+            },
+        );
+    }
 }
