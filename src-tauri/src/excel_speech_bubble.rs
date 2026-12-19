@@ -1,6 +1,8 @@
 use crate::export_xlsx::{ExcelExportSpeechBubbleLeader, ExcelExportSpeechBubbleShape};
 
 const EMU_PER_PX: u64 = 9525;
+/// 先頭文行（row 0）の高さ（36pt = 48px）。
+const TITLE_ROW_HEIGHT_PX: u32 = 48;
 /// Excel 吹き出し箱の枠線幅（origin/develop と同じ 12700 EMU）。
 const BOX_LINE_WIDTH_EMU: u64 = 12700;
 /// Excel 吹き出しリーダー線幅（origin/develop と同じ 14288 EMU）。
@@ -21,6 +23,33 @@ impl Default for SpeechBubbleDrawConfig {
             box_line_width_emu: BOX_LINE_WIDTH_EMU,
             leader_line_width_emu: LEADER_LINE_WIDTH_EMU,
         }
+    }
+}
+
+/// Excel シート上の行番号ごとの高さ（吹き出しの縦アンカー用）。
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct SpeechBubbleRowLayout {
+    pub milestone_row_count: u32,
+    pub body_row_height_px: u32,
+    pub header_row_height_px: u32,
+}
+
+impl SpeechBubbleRowLayout {
+    fn header_row_index(self) -> u32 {
+        1 + self.milestone_row_count
+    }
+
+    fn row_height_px(self, row: u32) -> u32 {
+        if row == 0 {
+            TITLE_ROW_HEIGHT_PX
+        } else if row < self.header_row_index() {
+            self.body_row_height_px
+        } else if row == self.header_row_index() {
+            self.header_row_height_px
+        } else {
+            self.body_row_height_px
+        }
+        .max(1)
     }
 }
 
@@ -61,20 +90,47 @@ fn vertical_span_end_px(
     start_row: u32,
     start_row_off_px: u32,
     span_height_px: u32,
-    body_row_height_px: u32,
+    row_layout: SpeechBubbleRowLayout,
 ) -> (u32, u32) {
-    let row_h = u64::from(body_row_height_px.max(1));
     let mut row = start_row;
     let mut y2 = u64::from(start_row_off_px) + u64::from(span_height_px.max(1));
-    while y2 >= row_h {
+    loop {
+        let row_h = u64::from(row_layout.row_height_px(row));
+        if y2 < row_h {
+            break;
+        }
         y2 -= row_h;
         row += 1;
     }
     (row, y2 as u32)
 }
 
-fn anchor_row_off_from_signed_px(row: u32, offset_px: i32, body_row_height_px: u32) -> (u32, u32) {
-    let row_height = i64::from(body_row_height_px.max(1));
+/// 行内オフセットがその行の高さを超えた分を次の行へ繰り上げる（列の `normalize_col_offset_px` と同型）。
+fn normalize_row_offset_px(
+    anchor_row: u32,
+    y_offset_px: u32,
+    row_layout: SpeechBubbleRowLayout,
+) -> (u32, u32) {
+    let mut row = anchor_row;
+    let mut off = u64::from(y_offset_px);
+    loop {
+        let row_h = u64::from(row_layout.row_height_px(row));
+        if off < row_h {
+            break;
+        }
+        off -= row_h;
+        row += 1;
+    }
+    (row, off as u32)
+}
+
+/// 負のオフセットは従来どおり `body_row_height_px` で繰り上げ、正は `normalize_row_offset_px` で次行へ進める。
+fn anchor_row_off_from_signed_px(
+    row: u32,
+    offset_px: i32,
+    row_layout: SpeechBubbleRowLayout,
+) -> (u32, u32) {
+    let body_row_height = i64::from(row_layout.body_row_height_px.max(1));
     let mut anchor_row = i64::from(row);
     let mut offset = i64::from(offset_px);
     while offset < 0 {
@@ -83,9 +139,9 @@ fn anchor_row_off_from_signed_px(row: u32, offset_px: i32, body_row_height_px: u
             break;
         }
         anchor_row -= 1;
-        offset += row_height;
+        offset += body_row_height;
     }
-    (anchor_row as u32, offset as u32)
+    normalize_row_offset_px(anchor_row as u32, offset as u32, row_layout)
 }
 
 fn anchor_corner_xml(col: u32, row: u32, col_off: u64, row_off: u64) -> String {
@@ -108,7 +164,7 @@ struct SpeechBubbleBoxPlacement {
     width_px: u32,
     height_px: u32,
     date_column_width_px: u32,
-    body_row_height_px: u32,
+    row_layout: SpeechBubbleRowLayout,
 }
 
 /// 日付エリア内の矩形を twoCellAnchor の from / to に変換する。
@@ -129,13 +185,13 @@ fn speech_bubble_box_anchors(placement: &SpeechBubbleBoxPlacement) -> (String, S
     let (from_row, from_row_off_px) = anchor_row_off_from_signed_px(
         placement.row,
         placement.y_offset_px,
-        placement.body_row_height_px,
+        placement.row_layout,
     );
     let (to_row, to_row_off_px) = vertical_span_end_px(
         from_row,
         from_row_off_px,
         height_px,
-        placement.body_row_height_px,
+        placement.row_layout,
     );
 
     let from_anchor = anchor_corner_xml(
@@ -160,12 +216,12 @@ fn speech_bubble_point_anchor(
     row: u32,
     y_offset_px: i32,
     date_column_width_px: u32,
-    body_row_height_px: u32,
+    row_layout: SpeechBubbleRowLayout,
 ) -> String {
     let (col, col_off_px) =
         normalize_col_offset_px(anchor_col, x_offset_px, date_column_width_px);
     let (anchor_row, row_off_px) =
-        anchor_row_off_from_signed_px(row, y_offset_px, body_row_height_px);
+        anchor_row_off_from_signed_px(row, y_offset_px, row_layout);
     anchor_corner_xml(
         col,
         anchor_row,
@@ -177,8 +233,8 @@ fn speech_bubble_point_anchor(
 pub(crate) fn build_speech_bubble_leader_anchor(
     leader: &ExcelExportSpeechBubbleLeader,
     drawing_index: u32,
-    body_row_height_px: u32,
     date_column_width_px: u32,
+    row_layout: SpeechBubbleRowLayout,
 ) -> String {
     let config = SpeechBubbleDrawConfig::default();
     let from_anchor = speech_bubble_point_anchor(
@@ -187,7 +243,7 @@ pub(crate) fn build_speech_bubble_leader_anchor(
         leader.from_row,
         leader.from_y_offset_px,
         date_column_width_px,
-        body_row_height_px,
+        row_layout,
     );
     let to_anchor = speech_bubble_point_anchor(
         leader.to_anchor_col,
@@ -195,7 +251,7 @@ pub(crate) fn build_speech_bubble_leader_anchor(
         leader.to_row,
         leader.to_y_offset_px,
         date_column_width_px,
-        body_row_height_px,
+        row_layout,
     );
     let cnv_id = drawing_index + 1;
     let rgb = leader.stroke_rgb.trim_start_matches('#');
@@ -213,8 +269,8 @@ pub(crate) fn build_speech_bubble_leader_anchor(
 pub(crate) fn build_speech_bubble_shape_anchor(
     shape: &ExcelExportSpeechBubbleShape,
     drawing_index: u32,
-    body_row_height_px: u32,
     date_column_width_px: u32,
+    row_layout: SpeechBubbleRowLayout,
 ) -> String {
     let config = SpeechBubbleDrawConfig::default();
     let width_px = shape.width_px.max(5);
@@ -227,7 +283,7 @@ pub(crate) fn build_speech_bubble_shape_anchor(
         width_px,
         height_px,
         date_column_width_px,
-        body_row_height_px,
+        row_layout,
     };
     let (from_anchor, to_anchor) = speech_bubble_box_anchors(&placement);
     let width = u64::from(width_px) * EMU_PER_PX;
@@ -296,10 +352,19 @@ mod tests {
         u64::from(date_column_width_px.max(1)) * EMU_PER_PX
     }
 
+    fn test_row_layout(body_row_h: u32) -> SpeechBubbleRowLayout {
+        SpeechBubbleRowLayout {
+            milestone_row_count: 0,
+            body_row_height_px: body_row_h,
+            header_row_height_px: body_row_h,
+        }
+    }
+
     #[test]
     fn speech_bubble_drawing_is_round_rect_and_plain_line() {
         const DATE_COL_W: u32 = 48;
         const BODY_ROW_H: u32 = 22;
+        let row_layout = test_row_layout(BODY_ROW_H);
         let col_w_emu = col_width_emu(DATE_COL_W);
 
         let leader = ExcelExportSpeechBubbleLeader {
@@ -314,7 +379,7 @@ mod tests {
             stroke_rgb: "E3E6EB".into(),
         };
         let leader_xml =
-            build_speech_bubble_leader_anchor(&leader, 10, BODY_ROW_H, DATE_COL_W);
+            build_speech_bubble_leader_anchor(&leader, 10, DATE_COL_W, row_layout);
         assert!(leader_xml.contains("prst=\"line\""));
         assert!(!leader_xml.contains("prst=\"straightConnector1\""));
         assert!(!leader_xml.contains("<a:tailEnd"));
@@ -331,7 +396,7 @@ mod tests {
             stroke_rgb: "E3E6EB".into(),
         };
         let wide_leader_xml =
-            build_speech_bubble_leader_anchor(&wide_leader, 20, BODY_ROW_H, DATE_COL_W);
+            build_speech_bubble_leader_anchor(&wide_leader, 20, DATE_COL_W, row_layout);
         let lf = anchor_from_block(&wide_leader_xml);
         let lt = anchor_to_block(&wide_leader_xml);
         let from_col = parse_u32_tag(lf, "xdr:col").unwrap();
@@ -361,7 +426,7 @@ mod tests {
             bold: false,
             collapsed_marker: false,
         };
-        let shape_xml = build_speech_bubble_shape_anchor(&shape, 11, BODY_ROW_H, DATE_COL_W);
+        let shape_xml = build_speech_bubble_shape_anchor(&shape, 11, DATE_COL_W, row_layout);
         assert!(shape_xml.contains("prst=\"roundRect\""));
         assert!(shape_xml.contains("<a:t>メモ</a:t>"));
         assert!(shape_xml.contains("sz=\"1100\""));
@@ -377,7 +442,7 @@ mod tests {
             ..shape.clone()
         };
         let wide_shape_xml =
-            build_speech_bubble_shape_anchor(&wide_shape, 21, BODY_ROW_H, DATE_COL_W);
+            build_speech_bubble_shape_anchor(&wide_shape, 21, DATE_COL_W, row_layout);
         let sf = anchor_from_block(&wide_shape_xml);
         let st = anchor_to_block(&wide_shape_xml);
         let shape_from_col = parse_u32_tag(sf, "xdr:col").unwrap();
@@ -393,7 +458,7 @@ mod tests {
             font_size_pt: 9,
             ..shape.clone()
         };
-        let sm_xml = build_speech_bubble_shape_anchor(&sm, 12, BODY_ROW_H, DATE_COL_W);
+        let sm_xml = build_speech_bubble_shape_anchor(&sm, 12, DATE_COL_W, row_layout);
         assert!(sm_xml.contains("sz=\"900\""));
         assert!(sm_xml.contains("b=\"0\""));
 
@@ -403,7 +468,7 @@ mod tests {
             text: "大きい".into(),
             ..shape.clone()
         };
-        let lg_xml = build_speech_bubble_shape_anchor(&lg_bold, 13, BODY_ROW_H, DATE_COL_W);
+        let lg_xml = build_speech_bubble_shape_anchor(&lg_bold, 13, DATE_COL_W, row_layout);
         assert!(lg_xml.contains("sz=\"1400\""));
         assert!(lg_xml.contains("b=\"1\""));
 
@@ -415,7 +480,7 @@ mod tests {
             ..shape
         };
         let collapsed_xml =
-            build_speech_bubble_shape_anchor(&collapsed, 14, BODY_ROW_H, DATE_COL_W);
+            build_speech_bubble_shape_anchor(&collapsed, 14, DATE_COL_W, row_layout);
         assert!(collapsed_xml.contains("<a:t>+</a:t>"));
         assert!(collapsed_xml.contains("sz=\"1100\""));
         assert!(collapsed_xml.contains("b=\"0\""));
@@ -426,7 +491,7 @@ mod tests {
             height_px: 24,
             ..sm
         };
-        let neg_xml = build_speech_bubble_shape_anchor(&negative_y, 15, BODY_ROW_H, DATE_COL_W);
+        let neg_xml = build_speech_bubble_shape_anchor(&negative_y, 15, DATE_COL_W, row_layout);
         assert!(neg_xml.contains("<xdr:row>2</xdr:row>"));
     }
 
@@ -434,6 +499,7 @@ mod tests {
     fn speech_bubble_160px_box_and_leader_span_date_columns() {
         const DATE_COL_W: u32 = 48;
         const BODY_ROW_H: u32 = 22;
+        let row_layout = test_row_layout(BODY_ROW_H);
         let col_w_emu = col_width_emu(DATE_COL_W);
 
         let shape = ExcelExportSpeechBubbleShape {
@@ -451,7 +517,7 @@ mod tests {
             bold: false,
             collapsed_marker: false,
         };
-        let xml = build_speech_bubble_shape_anchor(&shape, 1, BODY_ROW_H, DATE_COL_W);
+        let xml = build_speech_bubble_shape_anchor(&shape, 1, DATE_COL_W, row_layout);
         let from = anchor_from_block(&xml);
         let to = anchor_to_block(&xml);
         let from_col = parse_u32_tag(from, "xdr:col").unwrap();
@@ -472,7 +538,7 @@ mod tests {
             to_y_offset_px: 20,
             stroke_rgb: "333333".into(),
         };
-        let leader_xml = build_speech_bubble_leader_anchor(&leader, 2, BODY_ROW_H, DATE_COL_W);
+        let leader_xml = build_speech_bubble_leader_anchor(&leader, 2, DATE_COL_W, row_layout);
         let lf = anchor_from_block(&leader_xml);
         let lt = anchor_to_block(&leader_xml);
         let l_from_col = parse_u32_tag(lf, "xdr:col").unwrap();
@@ -493,6 +559,7 @@ mod tests {
     fn speech_bubble_wide_shapes_span_columns_with_srgb_text() {
         const DATE_COL_W: u32 = 48;
         const BODY_ROW_H: u32 = 22;
+        let row_layout = test_row_layout(BODY_ROW_H);
         let col_w_emu = col_width_emu(DATE_COL_W);
         let cases: &[(u32, u32, u32)] = &[
             (0, 160, 2),
@@ -519,8 +586,8 @@ mod tests {
             let xml = build_speech_bubble_shape_anchor(
                 &shape,
                 shape_index,
-                BODY_ROW_H,
                 DATE_COL_W,
+                row_layout,
             );
             assert!(xml.contains("val=\"111827\""));
             assert!(!xml.contains("schemeClr val=\"lt1\""));

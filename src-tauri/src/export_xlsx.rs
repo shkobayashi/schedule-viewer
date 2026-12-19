@@ -356,6 +356,9 @@ pub fn write_excel_bytes(payload: &ExcelExportPayload) -> Result<Vec<u8>, String
     let mut row = 1u32;
     let milestone_format = Format::new();
     for milestone in &payload.milestone_rows {
+        worksheet
+            .set_row_height_pixels(row, payload.body_row_height_px)
+            .map_err(|e| e.to_string())?;
         if left_count > 1 {
             worksheet
                 .merge_range(

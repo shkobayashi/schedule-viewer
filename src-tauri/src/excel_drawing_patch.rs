@@ -7,6 +7,7 @@ use zip::ZipWriter;
 
 use crate::excel_speech_bubble::{
     build_speech_bubble_leader_anchor, build_speech_bubble_shape_anchor,
+    SpeechBubbleRowLayout,
 };
 use crate::export_xlsx::{
     ExcelExportConnectionCurve, ExcelExportConnector, ExcelExportPayload,
@@ -701,12 +702,17 @@ fn patch_drawing_xml(drawing_xml: &str, payload: &ExcelExportPayload) -> String 
         ));
     }
     next_index += payload.summary_caps.len() as u32;
+    let speech_bubble_row_layout = SpeechBubbleRowLayout {
+        milestone_row_count: payload.milestone_rows.len() as u32,
+        body_row_height_px,
+        header_row_height_px: payload.header_row_height_px,
+    };
     for (i, leader) in payload.speech_bubble_leaders.iter().enumerate() {
         extra.push_str(&build_speech_bubble_leader_anchor(
             leader,
             next_index + i as u32,
-            body_row_height_px,
             date_col_width_px,
+            speech_bubble_row_layout,
         ));
     }
     next_index += payload.speech_bubble_leaders.len() as u32;
@@ -714,8 +720,8 @@ fn patch_drawing_xml(drawing_xml: &str, payload: &ExcelExportPayload) -> String 
         extra.push_str(&build_speech_bubble_shape_anchor(
             bubble,
             next_index + i as u32,
-            body_row_height_px,
             date_col_width_px,
+            speech_bubble_row_layout,
         ));
     }
     if extra.is_empty() {
