@@ -424,8 +424,6 @@ export function Toolbar({
         onOpenGuide={onOpenGuide}
         onOpenShortcuts={onOpenShortcuts}
         onCheckForUpdates={onCheckForUpdates}
-        bubblesHidden={bubblesHidden}
-        onToggleSpeechBubblesHidden={onToggleSpeechBubblesHidden}
         recentFilesEmptyHint={recentFilesEmptyHint}
       />
       <ScheduleToolbarTitle
@@ -554,6 +552,18 @@ export function Toolbar({
       </div>
       </div>
       <div className="toolbar-row toolbar-row-actions">
+      <button
+        type="button"
+        className={`lineage-btn${bubblesHidden ? "" : " active"}`}
+        title={
+          bubblesHidden
+            ? OPERATION_FORMAL.showSpeechBubbles
+            : "吹き出しを表示中。クリックで隠す"
+        }
+        onClick={() => onToggleSpeechBubblesHidden?.()}
+      >
+        {TOOLBAR_SHORT.speechBubbles}
+      </button>
       {showSelectionActions ? (
         <>
       <div className="add-split lineage-split" ref={lineageButtonRef}>

@@ -2,7 +2,6 @@ import { isTauri } from "@tauri-apps/api/core";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
-  HAMBURGER_MENU_MID_ROWS,
   HAMBURGER_MENU_TAIL_ROWS,
   SHARED_FILE_MENU_ROWS,
   sharedMenuShortcutHint,
@@ -48,8 +47,6 @@ type AppMenuProps = {
   onOpenGuide: () => void;
   onOpenShortcuts: () => void;
   onCheckForUpdates?: () => void;
-  bubblesHidden?: boolean;
-  onToggleSpeechBubblesHidden?: () => void;
   /** 履歴が空のとき、無効な「最近開いたファイル」行の補足 */
   recentFilesEmptyHint?: string | null;
 };
@@ -75,8 +72,6 @@ export function AppMenu({
   onOpenGuide,
   onOpenShortcuts,
   onCheckForUpdates,
-  bubblesHidden = false,
-  onToggleSpeechBubblesHidden,
   recentFilesEmptyHint = null,
 }: AppMenuProps) {
   const [open, setOpen] = useState(false);
@@ -465,26 +460,6 @@ export function AppMenu({
         }
         return renderFileAction(row.id, row.label, row);
       })}
-      {onToggleSpeechBubblesHidden
-        ? HAMBURGER_MENU_MID_ROWS.map((row) => (
-            <div key={row.id}>
-              <hr />
-              <button
-                type="button"
-                role="menuitemcheckbox"
-                aria-checked={!bubblesHidden}
-                onClick={() => run(onToggleSpeechBubblesHidden)}
-              >
-                <span className="context-menu-label">
-                  <span className="context-menu-check" aria-hidden="true">
-                    {!bubblesHidden ? "✓" : ""}
-                  </span>
-                  <span>{row.label}</span>
-                </span>
-              </button>
-            </div>
-          ))
-        : null}
       <hr />
       {HAMBURGER_MENU_TAIL_ROWS.map((row) => {
         if (row.id === "checkForUpdates" && !onCheckForUpdates) return null;

@@ -27,7 +27,9 @@ test("adds a bar bubble from the task bar context menu at the right edge", async
   await page.locator(".context-menu [role='menuitem']", { hasText: "吹き出しを追加" }).click();
   await expect(page.locator(".chart-bar-bubbles-overlay .sidebar-bubble")).toHaveCount(1);
   await expect(page.locator(".sidebar-bubbles-overlay .sidebar-bubble")).toHaveCount(0);
-  await expect(page.getByText("吹き出し", { exact: true })).toHaveCount(1);
+  await expect(
+    page.locator(".chart-bar-bubbles-overlay .sidebar-bubble").getByText("吹き出し", { exact: true }),
+  ).toHaveCount(1);
   const bubble = page.locator(".chart-bar-bubbles-overlay .sidebar-bubble");
   await expect(bubble).toHaveAttribute("data-attach-side", "right");
   await expect(bubble).toHaveAttribute("data-attach-ratio", "0.5");
@@ -36,7 +38,9 @@ test("adds a bar bubble from the task bar context menu at the right edge", async
   await expect(tail).toHaveAttribute("y1", "112");
   await clickUndoOnce(page);
   await expect(page.locator(".chart-bar-bubbles-overlay .sidebar-bubble")).toHaveCount(0);
-  await expect(page.getByText("吹き出し", { exact: true })).toHaveCount(0);
+  await expect(
+    page.locator(".chart-bar-bubbles-overlay").getByText("吹き出し", { exact: true }),
+  ).toHaveCount(0);
 });
 
 test("adds a bar bubble from the task bar context menu at the left edge", async ({
@@ -51,7 +55,9 @@ test("adds a bar bubble from the task bar context menu at the left edge", async 
   await page.locator(".context-menu [role='menuitem']", { hasText: "吹き出しを追加" }).click();
   await expect(page.locator(".chart-bar-bubbles-overlay .sidebar-bubble")).toHaveCount(1);
   await expect(page.locator(".sidebar-bubbles-overlay .sidebar-bubble")).toHaveCount(0);
-  await expect(page.getByText("吹き出し", { exact: true })).toHaveCount(1);
+  await expect(
+    page.locator(".chart-bar-bubbles-overlay .sidebar-bubble").getByText("吹き出し", { exact: true }),
+  ).toHaveCount(1);
   const bubble = page.locator(".chart-bar-bubbles-overlay .sidebar-bubble");
   await expect(bubble).toHaveAttribute("data-attach-side", "left");
   await expect(bubble).toHaveAttribute("data-attach-ratio", "0.5");
@@ -69,7 +75,9 @@ test("adds a bar bubble from the task bar context menu at the top edge", async (
   await page.locator(".context-menu [role='menuitem']", { hasText: "吹き出しを追加" }).click();
   await expect(page.locator(".chart-bar-bubbles-overlay .sidebar-bubble")).toHaveCount(1);
   await expect(page.locator(".sidebar-bubbles-overlay .sidebar-bubble")).toHaveCount(0);
-  await expect(page.getByText("吹き出し", { exact: true })).toHaveCount(1);
+  await expect(
+    page.locator(".chart-bar-bubbles-overlay .sidebar-bubble").getByText("吹き出し", { exact: true }),
+  ).toHaveCount(1);
   const bubble = page.locator(".chart-bar-bubbles-overlay .sidebar-bubble");
   await expect(bubble).toHaveAttribute("data-attach-side", "top");
   await expect(bubble).toHaveAttribute("data-attach-ratio", "0.5");
