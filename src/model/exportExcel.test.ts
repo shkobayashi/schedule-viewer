@@ -1002,42 +1002,229 @@ describe("exportExcel", () => {
     };
   }
 
-  function assertLeftClippedPayload(
-    input: ScheduleExcelInput,
-    tier: GridTier,
+  type BubbleLeaderExpect = {
+    boxX: number;
+    boxY?: number;
+    fromX: number;
+    toX: number;
+    fromY?: number;
+    toY?: number;
+    widthPx?: number;
+    heightPx?: number;
+  };
+
+  function speechBubbleLeaderForText(
+    payload: ReturnType<typeof buildExcelExportPayload>,
+    text: string,
+  ) {
+    const shape = payload.speechBubbleShapes.find((item) => item.text === text);
+    expect(shape, text).toBeDefined();
+    const shapeIndex = payload.speechBubbleShapes.indexOf(shape!);
+    const leader = payload.speechBubbleLeaders[shapeIndex];
+    expect(leader, text).toBeDefined();
+    return { shape: shape!, leader: leader! };
+  }
+
+  function expectBubbleLeaderOffsets(
+    payload: ReturnType<typeof buildExcelExportPayload>,
+    text: string,
+    expected: BubbleLeaderExpect,
   ): void {
-    const payload = buildExcelExportPayload(input);
-    const labelWidth = exportLabelWidthForBubbles(input);
-    const layouts = collectExportSpeechBubbleLayouts(input, labelWidth).filter(
-      (layout) => !layout.collapsed,
-    );
-    expect(layouts.length).toBeGreaterThan(0);
-    for (const layout of layouts) {
-      const shape = payload.speechBubbleShapes.find(
-        (item) => item.text === layout.bubble.text,
-      );
-      expect(shape).toBeDefined();
-      const leaderIndex = layouts.indexOf(layout);
-      const leader = payload.speechBubbleLeaders[leaderIndex];
-      expect(leader).toBeDefined();
-      expect(shape!.xOffsetPx < 0, layout.bubble.text).toBe(true);
-      const hasNegativeX =
-        shape!.xOffsetPx < 0 ||
-        leader!.fromXOffsetPx < 0 ||
-        leader!.toXOffsetPx < 0;
-      expect(hasNegativeX, layout.bubble.text).toBe(true);
-      expect(Number.isInteger(shape!.xOffsetPx), layout.bubble.text).toBe(
-        true,
-      );
-      expect(Number.isInteger(leader!.fromXOffsetPx), layout.bubble.text).toBe(
-        true,
-      );
-      expect(Number.isInteger(leader!.toXOffsetPx), layout.bubble.text).toBe(
-        true,
-      );
-      void tier;
+    const { shape, leader } = speechBubbleLeaderForText(payload, text);
+    expect(shape.xOffsetPx, text).toBe(expected.boxX);
+    if (expected.boxY !== undefined) {
+      expect(shape.yOffsetPx, text).toBe(expected.boxY);
+    }
+    if (expected.widthPx !== undefined) {
+      expect(shape.widthPx, text).toBe(expected.widthPx);
+    }
+    if (expected.heightPx !== undefined) {
+      expect(shape.heightPx, text).toBe(expected.heightPx);
+    }
+    expect(leader.fromXOffsetPx, text).toBe(expected.fromX);
+    expect(leader.toXOffsetPx, text).toBe(expected.toX);
+    if (expected.fromY !== undefined) {
+      expect(leader.fromYOffsetPx, text).toBe(expected.fromY);
+    }
+    if (expected.toY !== undefined) {
+      expect(leader.toYOffsetPx, text).toBe(expected.toY);
     }
   }
+
+  const FIVE_PLACES: FivePlaceKey[] = [
+    "sidebar/row",
+    "bar",
+    "milestone",
+    "predecessor",
+    "connection",
+  ];
+
+  const LEFT_CLIP_OFFSETS: Record<
+    "day" | "week" | "month",
+    Record<FivePlaceKey, { boxX: number; fromX: number; toX: number }>
+  > = {
+    day: {
+      "sidebar/row": { boxX: -226, fromX: -146, toX: -146 },
+      bar: { boxX: -132, fromX: 48, toX: 28 },
+      milestone: { boxX: -138, fromX: 42, toX: 22 },
+      predecessor: { boxX: -41, fromX: 139, toX: 119 },
+      connection: { boxX: -32, fromX: 148, toX: 128 },
+    },
+    week: {
+      "sidebar/row": { boxX: -226, fromX: -146, toX: -146 },
+      bar: { boxX: -172, fromX: 8, toX: -12 },
+      milestone: { boxX: -173, fromX: 7, toX: -13 },
+      predecessor: { boxX: -156, fromX: 24, toX: 4 },
+      connection: { boxX: -155, fromX: 25, toX: 5 },
+    },
+    month: {
+      "sidebar/row": { boxX: -226, fromX: -146, toX: -146 },
+      bar: { boxX: -176, fromX: 4, toX: -16 },
+      milestone: { boxX: -177, fromX: 3, toX: -17 },
+      predecessor: { boxX: -170, fromX: 10, toX: -10 },
+      connection: { boxX: -169, fromX: 11, toX: -9 },
+    },
+  };
+
+  const LEFT_CLIP_BOTTOM_OVERFLOW: Record<
+    FivePlaceKey,
+    BubbleLeaderExpect
+  > = {
+    "sidebar/row": {
+      boxX: -226,
+      boxY: 414,
+      fromX: -146,
+      toX: -146,
+      fromY: 14,
+      toY: 414,
+    },
+    bar: {
+      boxX: -132,
+      boxY: 414,
+      fromX: 48,
+      toX: 28,
+      fromY: 14,
+      toY: 414,
+    },
+    milestone: {
+      boxX: -138,
+      boxY: 413,
+      fromX: 42,
+      toX: 22,
+      fromY: 13,
+      toY: 413,
+    },
+    predecessor: {
+      boxX: -41,
+      boxY: 438,
+      fromX: 139,
+      toX: 119,
+      fromY: 38,
+      toY: 438,
+    },
+    connection: {
+      boxX: -32,
+      boxY: 449,
+      fromX: 148,
+      toX: 128,
+      fromY: 49,
+      toY: 449,
+    },
+  };
+
+  const NEGATIVE_Y_OFFSETS: Record<FivePlaceKey, BubbleLeaderExpect> = {
+    "sidebar/row": {
+      boxX: 12,
+      boxY: -106,
+      fromX: 0,
+      toX: 12,
+      fromY: 14,
+      toY: -82,
+    },
+    bar: {
+      boxX: 156,
+      boxY: -106,
+      fromX: 144,
+      toX: 156,
+      fromY: 14,
+      toY: -82,
+    },
+    milestone: {
+      boxX: 66,
+      boxY: -107,
+      fromX: 54,
+      toX: 66,
+      fromY: 13,
+      toY: -83,
+    },
+    predecessor: {
+      boxX: 151,
+      boxY: -82,
+      fromX: 139,
+      toX: 151,
+      fromY: 38,
+      toY: -58,
+    },
+    connection: {
+      boxX: 160,
+      boxY: -71,
+      fromX: 148,
+      toX: 160,
+      fromY: 49,
+      toY: -46,
+    },
+  };
+
+  const FAR_RIGHT_OFFSETS: Record<FivePlaceKey, BubbleLeaderExpect> = {
+    "sidebar/row": {
+      boxX: 1400,
+      boxY: 18,
+      fromX: 0,
+      toX: 1400,
+      fromY: 14,
+      toY: 18,
+    },
+    bar: {
+      boxX: 1544,
+      boxY: 18,
+      fromX: 144,
+      toX: 1544,
+      fromY: 14,
+      toY: 18,
+    },
+    milestone: {
+      boxX: 1454,
+      boxY: 17,
+      fromX: 54,
+      toX: 1454,
+      fromY: 13,
+      toY: 17,
+    },
+    predecessor: {
+      boxX: 1539,
+      boxY: 42,
+      fromX: 139,
+      toX: 1539,
+      fromY: 38,
+      toY: 42,
+    },
+    connection: {
+      boxX: 1548,
+      boxY: 53,
+      fromX: 148,
+      toX: 1548,
+      fromY: 49,
+      toY: 53,
+    },
+  };
+
+  const COLLAPSED_LEFT_CLIP_BOX_X: Record<FivePlaceKey, number> = {
+    "sidebar/row": -146,
+    bar: 48,
+    milestone: 42,
+    predecessor: 139,
+    connection: 148,
+  };
 
   it("buildExcelExportPayload_bubbleOnBubbleChildVisibleInExport", () => {
     const parent = excelBubble();
@@ -2080,95 +2267,83 @@ describe("exportExcel", () => {
     const ids = fivePlaceConstants();
     const dxForPlace = (place: FivePlaceKey) =>
       place === "sidebar/row" ? -80 : -180;
+    const tierSpans = [
+      {
+        tier: "day" as const,
+        start: parseDate("2026-01-06"),
+        end: parseDate("2026-01-10"),
+      },
+      {
+        tier: "week" as const,
+        start: parseDate("2026-01-06"),
+        end: parseDate("2026-02-10"),
+      },
+      {
+        tier: "month" as const,
+        start: parseDate("2026-01-06"),
+        end: parseDate("2026-03-01"),
+      },
+    ];
+    for (const { tier, start, end } of tierSpans) {
+      const input = buildFivePlaceExcelInput(
+        tier,
+        start,
+        end,
+        (place) =>
+          leftClipBubble(
+            place,
+            ids,
+            dxForPlace(place),
+            `左クリップ・${place}`,
+          ),
+      );
+      const payload = buildExcelExportPayload(input);
+      expect(payload.speechBubbleShapes).toHaveLength(FIVE_PLACES.length);
+      expect(payload.speechBubbleLeaders).toHaveLength(FIVE_PLACES.length);
+      for (const place of FIVE_PLACES) {
+        const text = `左クリップ・${place}`;
+        const offsets = LEFT_CLIP_OFFSETS[tier][place];
+        expectBubbleLeaderOffsets(payload, text, offsets);
+      }
+    }
+
     const dayStart = parseDate("2026-01-06");
     const dayEnd = parseDate("2026-01-10");
-    const dayInput = buildFivePlaceExcelInput(
+    const bottomInput = buildFivePlaceExcelInput(
       "day",
       dayStart,
       dayEnd,
-      (place) =>
-        leftClipBubble(
+      (place) => {
+        const bubble = leftClipBubble(
           place,
           ids,
           dxForPlace(place),
-          `左クリップ・${place}`,
-        ),
-    );
-    assertLeftClippedPayload(dayInput, "day");
-    const barDayShape = buildExcelExportPayload(dayInput).speechBubbleShapes.find(
-      (shape) => shape.text === "左クリップ・bar",
-    );
-    expect(barDayShape?.xOffsetPx).toBe(-132);
-
-    const weekStart = parseDate("2026-01-06");
-    const weekEnd = parseDate("2026-02-10");
-    const weekInput = buildFivePlaceExcelInput(
-      "week",
-      weekStart,
-      weekEnd,
-      (place) => {
-        if (place === "sidebar/row") {
-          return leftClipBubble(place, ids, -1, `週スキップ・${place}`);
-        }
-        return leftClipBubble(
-          place,
-          ids,
-          -180,
-          `左クリップ週・${place}`,
+          `下はみ・${place}`,
         );
+        bubble.dy = 400;
+        return bubble;
       },
     );
-    weekInput.bubbles = weekInput.bubbles!.filter((bubble) =>
-      bubble.text.startsWith("左クリップ週"),
-    );
-    assertLeftClippedPayload(weekInput, "week");
-
-    const monthStart = parseDate("2026-01-06");
-    const monthEnd = parseDate("2026-03-01");
-    const monthInput = buildFivePlaceExcelInput(
-      "month",
-      monthStart,
-      monthEnd,
-      (place) => {
-        if (place === "sidebar/row") {
-          return leftClipBubble(place, ids, -1, `月スキップ・${place}`);
-        }
-        return leftClipBubble(
-          place,
-          ids,
-          -180,
-          `左クリップ月・${place}`,
-        );
-      },
-    );
-    monthInput.bubbles = monthInput.bubbles!.filter((bubble) =>
-      bubble.text.startsWith("左クリップ月"),
-    );
-    assertLeftClippedPayload(monthInput, "month");
+    const bottomPayload = buildExcelExportPayload(bottomInput);
+    expect(bottomPayload.speechBubbleShapes).toHaveLength(FIVE_PLACES.length);
+    expect(bottomPayload.speechBubbleLeaders).toHaveLength(FIVE_PLACES.length);
+    for (const place of FIVE_PLACES) {
+      expectBubbleLeaderOffsets(
+        bottomPayload,
+        `下はみ・${place}`,
+        LEFT_CLIP_BOTTOM_OVERFLOW[place],
+      );
+    }
   });
 
   it("buildExcelExportPayload_negativeYAndFarRightOffsetsStayFiniteAtFivePlaces", () => {
     const ids = fivePlaceConstants();
     const dayStart = parseDate("2026-01-06");
     const dayEnd = parseDate("2026-01-10");
-    const cases: FivePlaceKey[] = [
-      "sidebar/row",
-      "bar",
-      "milestone",
-      "predecessor",
-      "connection",
-    ];
-    for (const place of cases) {
+    for (const place of FIVE_PLACES) {
       const lowDyBubble = leftClipBubble(place, ids, 12, `低Y・${place}`);
       lowDyBubble.dy = -120;
       lowDyBubble.attach = { side: "right", ratio: 0.5 };
-      const farRightBubble = leftClipBubble(
-        place,
-        ids,
-        1400,
-        `右遠・${place}`,
-      );
-      farRightBubble.attach = { side: "right", ratio: 0.5 };
       const lowInput = buildFivePlaceExcelInput(
         "day",
         dayStart,
@@ -2177,28 +2352,19 @@ describe("exportExcel", () => {
       );
       lowInput.bubbles = [lowDyBubble];
       const payload = buildExcelExportPayload(lowInput);
-      const lowShape = payload.speechBubbleShapes[0]!;
-      expect(lowShape.yOffsetPx).toBeLessThan(0);
-      for (const field of [
-        lowShape.xOffsetPx,
-        lowShape.yOffsetPx,
-        lowShape.widthPx,
-        lowShape.heightPx,
-      ]) {
-        expect(Number.isFinite(field), place).toBe(true);
-        expect(Number.isInteger(field), place).toBe(true);
-      }
-      const leader = payload.speechBubbleLeaders[0]!;
-      for (const field of [
-        leader.fromXOffsetPx,
-        leader.fromYOffsetPx,
-        leader.toXOffsetPx,
-        leader.toYOffsetPx,
-      ]) {
-        expect(Number.isFinite(field), place).toBe(true);
-        expect(Number.isInteger(field), place).toBe(true);
-      }
+      expectBubbleLeaderOffsets(
+        payload,
+        `低Y・${place}`,
+        NEGATIVE_Y_OFFSETS[place],
+      );
 
+      const farRightBubble = leftClipBubble(
+        place,
+        ids,
+        1400,
+        `右遠・${place}`,
+      );
+      farRightBubble.attach = { side: "right", ratio: 0.5 };
       const farInput = buildFivePlaceExcelInput(
         "day",
         dayStart,
@@ -2207,27 +2373,11 @@ describe("exportExcel", () => {
       );
       farInput.bubbles = [farRightBubble];
       const farPayload = buildExcelExportPayload(farInput);
-      const farShape = farPayload.speechBubbleShapes[0]!;
-      expect(farShape.xOffsetPx).toBeGreaterThan(1000);
-      for (const field of [
-        farShape.xOffsetPx,
-        farShape.yOffsetPx,
-        farShape.widthPx,
-        farShape.heightPx,
-      ]) {
-        expect(Number.isFinite(field), `${place} far`).toBe(true);
-        expect(Number.isInteger(field), `${place} far`).toBe(true);
-      }
-      const farLeader = farPayload.speechBubbleLeaders[0]!;
-      for (const field of [
-        farLeader.fromXOffsetPx,
-        farLeader.fromYOffsetPx,
-        farLeader.toXOffsetPx,
-        farLeader.toYOffsetPx,
-      ]) {
-        expect(Number.isFinite(field), `${place} far`).toBe(true);
-        expect(Number.isInteger(field), `${place} far`).toBe(true);
-      }
+      expectBubbleLeaderOffsets(
+        farPayload,
+        `右遠・${place}`,
+        FAR_RIGHT_OFFSETS[place],
+      );
     }
   });
 
@@ -2235,11 +2385,13 @@ describe("exportExcel", () => {
     const ids = fivePlaceConstants();
     const dayStart = parseDate("2026-01-06");
     const dayEnd = parseDate("2026-01-10");
-    for (const place of ["bar", "sidebar/row"] as const) {
+    const dxForPlace = (place: FivePlaceKey) =>
+      place === "sidebar/row" ? -80 : -180;
+    for (const place of FIVE_PLACES) {
       const bubble = leftClipBubble(
         place,
         ids,
-        place === "sidebar/row" ? -80 : -180,
+        dxForPlace(place),
         `畳み左・${place}`,
       );
       const input = buildFivePlaceExcelInput(
@@ -2256,13 +2408,9 @@ describe("exportExcel", () => {
       const shape = payload.speechBubbleShapes[0]!;
       expect(shape.collapsedMarker).toBe(true);
       expect(shape.text).toBe("+");
-      expect(Number.isInteger(shape.xOffsetPx)).toBe(true);
-      if (place === "sidebar/row") {
-        expect(shape.xOffsetPx).toBeLessThan(0);
-        expect(shape.xOffsetPx).toBe(-146);
-      } else {
-        expect(shape.xOffsetPx).toBe(48);
-      }
+      expect(shape.xOffsetPx).toBe(COLLAPSED_LEFT_CLIP_BOX_X[place]);
+      expect(shape.widthPx).toBe(18);
+      expect(shape.heightPx).toBe(18);
     }
   });
 

@@ -398,6 +398,37 @@ mod tests {
         }
     }
 
+    fn assert_anchor_corner(
+        block: &str,
+        col: u32,
+        col_off_px: u32,
+        row: u32,
+        row_off_px: u32,
+    ) {
+        assert_eq!(parse_u32_tag(block, "xdr:col").unwrap(), col);
+        assert_eq!(
+            parse_u64_tag(block, "xdr:colOff").unwrap(),
+            u64::from(col_off_px) * EMU_PER_PX
+        );
+        assert_eq!(parse_u32_tag(block, "xdr:row").unwrap(), row);
+        assert_eq!(
+            parse_u64_tag(block, "xdr:rowOff").unwrap(),
+            u64::from(row_off_px) * EMU_PER_PX
+        );
+    }
+
+    fn assert_anchor_col_corner(
+        block: &str,
+        col: u32,
+        col_off_px: u32,
+    ) {
+        assert_eq!(parse_u32_tag(block, "xdr:col").unwrap(), col);
+        assert_eq!(
+            parse_u64_tag(block, "xdr:colOff").unwrap(),
+            u64::from(col_off_px) * EMU_PER_PX
+        );
+    }
+
     #[test]
     fn speech_bubble_negative_x_box_and_leader_clamp_to_date_origin() {
         const DATE_COL_W: u32 = 48;
@@ -565,6 +596,10 @@ mod tests {
             },
         ];
 
+        const ANCHOR_COL: u32 = 4;
+        const BOX_TO_COL: u32 = 5;
+        const BOX_TO_COL_OFF_PX: u32 = 32;
+
         for (idx, case) in cases.iter().enumerate() {
             let shape_xml = build_speech_bubble_shape_anchor(
                 &case.shape,
@@ -573,8 +608,17 @@ mod tests {
                 case.layout,
             );
             assert_anchor_tags_non_negative(&shape_xml);
-            assert_col_off_within_date_column(anchor_from_block(&shape_xml), DATE_COL_W);
-            assert_col_off_within_date_column(anchor_to_block(&shape_xml), DATE_COL_W);
+            let shape_from = anchor_from_block(&shape_xml);
+            let shape_to = anchor_to_block(&shape_xml);
+            assert_eq!(parse_u32_tag(shape_from, "xdr:col").unwrap(), ANCHOR_COL);
+            assert_eq!(parse_u64_tag(shape_from, "xdr:colOff").unwrap(), 0);
+            assert_eq!(parse_u32_tag(shape_to, "xdr:col").unwrap(), BOX_TO_COL);
+            assert_eq!(
+                parse_u64_tag(shape_to, "xdr:colOff").unwrap(),
+                u64::from(BOX_TO_COL_OFF_PX) * EMU_PER_PX
+            );
+            assert_col_off_within_date_column(shape_from, DATE_COL_W);
+            assert_col_off_within_date_column(shape_to, DATE_COL_W);
 
             let leader_xml = build_speech_bubble_leader_anchor(
                 &case.leader,
@@ -583,19 +627,59 @@ mod tests {
                 case.layout,
             );
             assert_anchor_tags_non_negative(&leader_xml);
-            assert_col_off_within_date_column(anchor_from_block(&leader_xml), DATE_COL_W);
-            assert_col_off_within_date_column(anchor_to_block(&leader_xml), DATE_COL_W);
+            let leader_from = anchor_from_block(&leader_xml);
+            let leader_to = anchor_to_block(&leader_xml);
+            assert_anchor_col_corner(leader_from, ANCHOR_COL, 0);
+            if case.leader.to_x_offset_px >= 0 {
+                assert_anchor_col_corner(
+                    leader_to,
+                    ANCHOR_COL,
+                    case.leader.to_x_offset_px as u32,
+                );
+            } else {
+                assert_anchor_col_corner(leader_to, case.leader.to_anchor_col, 0);
+            }
+            assert_col_off_within_date_column(leader_from, DATE_COL_W);
+            assert_col_off_within_date_column(leader_to, DATE_COL_W);
         }
+
+        let collapsed = ExcelExportSpeechBubbleShape {
+            row: 3,
+            anchor_col: ANCHOR_COL,
+            x_offset_px: -146,
+            y_offset_px: 0,
+            width_px: 18,
+            height_px: 24,
+            fill_rgb: "FFFFFF".into(),
+            text_rgb: "000000".into(),
+            border_rgb: "CCCCCC".into(),
+            text: "+".into(),
+            font_size_pt: 11,
+            bold: false,
+            collapsed_marker: true,
+        };
+        let collapsed_xml =
+            build_speech_bubble_shape_anchor(&collapsed, 99, DATE_COL_W, row_layout);
+        assert_anchor_tags_non_negative(&collapsed_xml);
+        let collapsed_from = anchor_from_block(&collapsed_xml);
+        let collapsed_to = anchor_to_block(&collapsed_xml);
+        assert_eq!(
+            parse_u32_tag(collapsed_from, "xdr:col").unwrap(),
+            ANCHOR_COL
+        );
+        assert_eq!(parse_u64_tag(collapsed_from, "xdr:colOff").unwrap(), 0);
+        assert_eq!(parse_u32_tag(collapsed_to, "xdr:col").unwrap(), ANCHOR_COL);
+        assert_eq!(
+            parse_u64_tag(collapsed_to, "xdr:colOff").unwrap(),
+            18 * EMU_PER_PX
+        );
     }
 
     #[test]
     fn speech_bubble_out_of_bounds_right_and_bottom_still_builds_valid_anchors() {
         const DATE_COL_W: u32 = 48;
         const BODY_ROW_H: u32 = 22;
-        const EMU: u64 = 9525;
         let row_layout = test_row_layout(BODY_ROW_H);
-        let col_w_emu = col_width_emu(DATE_COL_W);
-        let max_row_off = u64::from(BODY_ROW_H) * EMU;
 
         let shape = ExcelExportSpeechBubbleShape {
             row: 3,
@@ -616,12 +700,8 @@ mod tests {
         assert_anchor_tags_non_negative(&shape_xml);
         let sf = anchor_from_block(&shape_xml);
         let st = anchor_to_block(&shape_xml);
-        assert!(parse_u64_tag(sf, "xdr:colOff").unwrap() < col_w_emu);
-        assert!(parse_u64_tag(st, "xdr:colOff").unwrap() < col_w_emu);
-        let from_row_off = parse_u64_tag(sf, "xdr:rowOff").unwrap();
-        let to_row_off = parse_u64_tag(st, "xdr:rowOff").unwrap();
-        assert!(from_row_off < max_row_off);
-        assert!(to_row_off < max_row_off);
+        assert_anchor_corner(sf, 90, 16, 21, 4);
+        assert_anchor_corner(st, 93, 32, 22, 6);
 
         let leader = ExcelExportSpeechBubbleLeader {
             from_row: 3,
@@ -639,18 +719,15 @@ mod tests {
         assert_anchor_tags_non_negative(&leader_xml);
         let lf = anchor_from_block(&leader_xml);
         let lt = anchor_to_block(&leader_xml);
-        assert!(parse_u64_tag(lf, "xdr:colOff").unwrap() < col_w_emu);
-        assert!(parse_u64_tag(lt, "xdr:colOff").unwrap() < col_w_emu);
-        let leader_from_row_off = parse_u64_tag(lf, "xdr:rowOff").unwrap();
-        let leader_to_row_off = parse_u64_tag(lt, "xdr:rowOff").unwrap();
-        assert!(leader_from_row_off < max_row_off);
-        assert!(leader_to_row_off < max_row_off);
+        assert_anchor_corner(lf, 90, 16, 21, 4);
+        assert_anchor_corner(lt, 93, 32, 22, 6);
     }
 
     #[test]
     fn speech_bubble_negative_y_still_walks_to_previous_row() {
         const DATE_COL_W: u32 = 48;
-        let row_layout = test_row_layout(22);
+        const BODY_ROW_H: u32 = 22;
+        let row_layout = test_row_layout(BODY_ROW_H);
         let shape = ExcelExportSpeechBubbleShape {
             row: 3,
             anchor_col: 4,
@@ -668,7 +745,9 @@ mod tests {
         };
         let xml = build_speech_bubble_shape_anchor(&shape, 1, DATE_COL_W, row_layout);
         let from = anchor_from_block(&xml);
-        assert_eq!(parse_u32_tag(from, "xdr:row").unwrap(), 2);
+        let to = anchor_to_block(&xml);
+        assert_anchor_corner(from, 4, 0, 2, BODY_ROW_H - 10);
+        assert_anchor_corner(to, 5, 32, 3, 14);
 
         let leader = ExcelExportSpeechBubbleLeader {
             from_row: 3,
@@ -685,8 +764,8 @@ mod tests {
             build_speech_bubble_leader_anchor(&leader, 3, DATE_COL_W, row_layout);
         let leader_from = anchor_from_block(&leader_xml);
         let leader_to = anchor_to_block(&leader_xml);
-        assert_eq!(parse_u32_tag(leader_from, "xdr:row").unwrap(), 2);
-        assert_eq!(parse_u32_tag(leader_to, "xdr:row").unwrap(), 2);
+        assert_anchor_corner(leader_from, 4, 0, 2, BODY_ROW_H - 10);
+        assert_anchor_corner(leader_to, 4, 24, 2, BODY_ROW_H - 5);
     }
 
     #[test]
