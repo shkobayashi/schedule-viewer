@@ -27,6 +27,17 @@ const REGRESSION_PLANNED_ISSUES = new Set(["541"]);
 const errors: string[] = [];
 const fileCache = new Map<string, string>();
 
+type JsAnalysisEntry = {
+  testOccurrences: Array<{ name: string; skipped: boolean }>;
+  eachTitleOccurrences: Array<{ title: string; skipped: boolean }>;
+};
+
+/** 解決済み絶対パスごとに JS/TS を一度だけ AST 解析する。 */
+const jsAnalysisCache = new Map<string, JsAnalysisEntry>();
+
+/** 解決済み絶対パスごとに Rust のコメント除去済み行を保持する。 */
+const rustLinesCache = new Map<string, string[]>();
+
 const features = readRepo("docs/user-manual/features.md");
 const intent = readRepo("docs/user-manual/find-by-intent.md");
 const operations = readRepo("docs/operation-entries.md");
@@ -301,7 +312,7 @@ function assertAutoRefNotSkipped(ref: { file: string; name: string }, label: str
     return;
   }
   if (ref.file.endsWith(".rs")) {
-    if (isRustTestIgnored(content, ref.name)) {
+    if (isRustTestIgnored(absolute, content, ref.name)) {
       errors.push(`${label} の自動参照が #[ignore] 付き: ${ref.file}#${ref.name}`);
     }
     return;
@@ -352,12 +363,33 @@ function collectDescribeSkipBodies(sf: ts.SourceFile): Array<{ start: number; en
   return ranges;
 }
 
-function jsTestOccurrences(content: string, file: string, testName: string): Array<{ skipped: boolean }> {
+function getJsAnalysis(absolute: string, file: string): JsAnalysisEntry {
+  const cached = jsAnalysisCache.get(absolute);
+  if (cached != null) return cached;
+  const content = readCached(absolute);
   const sf = ts.createSourceFile(file, content, ts.ScriptTarget.Latest, true, scriptKindForTestFile(file));
   const skipRanges = collectDescribeSkipBodies(sf);
-  const out: Array<{ skipped: boolean }> = [];
+  const testOccurrences: JsAnalysisEntry["testOccurrences"] = [];
+  const eachTitleOccurrences: JsAnalysisEntry["eachTitleOccurrences"] = [];
   const visit = (node: ts.Node): void => {
     if (!ts.isCallExpression(node)) {
+      ts.forEachChild(node, visit);
+      return;
+    }
+    const each = parseEachCall(node.expression);
+    if (each) {
+      const tableArg = node.arguments[0];
+      if (tableArg != null) {
+        const table = arrayLiteralForEachTable(tableArg, sf);
+        if (table != null) {
+          const pos = node.getStart(sf);
+          const inDescribeSkip = skipRanges.some((range) => pos >= range.start && pos <= range.end);
+          const skipped = each.skipped || inDescribeSkip;
+          for (const title of titlesFromEachTable(table)) {
+            eachTitleOccurrences.push({ title, skipped });
+          }
+        }
+      }
       ts.forEachChild(node, visit);
       return;
     }
@@ -367,17 +399,24 @@ function jsTestOccurrences(content: string, file: string, testName: string): Arr
       return;
     }
     const arg0 = node.arguments[0];
-    if (!arg0 || !ts.isStringLiteralLike(arg0) || !vitestNameMatches(testName, arg0.text)) {
-      ts.forEachChild(node, visit);
-      return;
+    if (arg0 && ts.isStringLiteralLike(arg0)) {
+      const pos = node.getStart(sf);
+      const inDescribeSkip = skipRanges.some((range) => pos >= range.start && pos <= range.end);
+      testOccurrences.push({ name: arg0.text, skipped: kind.skipped || inDescribeSkip });
     }
-    const pos = node.getStart(sf);
-    const inDescribeSkip = skipRanges.some((range) => pos >= range.start && pos <= range.end);
-    out.push({ skipped: kind.skipped || inDescribeSkip });
     ts.forEachChild(node, visit);
   };
   visit(sf);
-  return out;
+  const entry: JsAnalysisEntry = { testOccurrences, eachTitleOccurrences };
+  jsAnalysisCache.set(absolute, entry);
+  return entry;
+}
+
+function jsTestOccurrences(content: string, file: string, testName: string): Array<{ skipped: boolean }> {
+  const absolute = resolveTestFile(file);
+  return getJsAnalysis(absolute, file)
+    .testOccurrences.filter((item) => vitestNameMatches(testName, item.name))
+    .map((item) => ({ skipped: item.skipped }));
 }
 
 function stripRustComments(source: string): string {
@@ -426,12 +465,16 @@ function stripRustComments(source: string): string {
   return out;
 }
 
-function rustStrippedLines(content: string): string[] {
-  return stripRustComments(content).split("\n");
+function rustLinesFor(absolute: string, content: string): string[] {
+  const cached = rustLinesCache.get(absolute);
+  if (cached != null) return cached;
+  const lines = stripRustComments(content).split("\n");
+  rustLinesCache.set(absolute, lines);
+  return lines;
 }
 
-function rustFnDefinitionLines(content: string, testName: string): number[] {
-  const lines = rustStrippedLines(content);
+function rustFnDefinitionLines(absolute: string, content: string, testName: string): number[] {
+  const lines = rustLinesFor(absolute, content);
   const fnPattern = new RegExp(`^\\s*fn\\s+${escapeRegExp(testName)}\\s*\\(`);
   const fnLines: number[] = [];
   for (let i = 0; i < lines.length; i++) {
@@ -536,57 +579,29 @@ function jsEachTitleOccurrences(
   content: string,
   file: string,
 ): Array<{ title: string; skipped: boolean }> {
-  const sf = ts.createSourceFile(file, content, ts.ScriptTarget.Latest, true, scriptKindForTestFile(file));
-  const skipRanges = collectDescribeSkipBodies(sf);
-  const out: Array<{ title: string; skipped: boolean }> = [];
-  const visit = (node: ts.Node): void => {
-    if (!ts.isCallExpression(node)) {
-      ts.forEachChild(node, visit);
-      return;
-    }
-    const each = parseEachCall(node.expression);
-    if (!each) {
-      ts.forEachChild(node, visit);
-      return;
-    }
-    const tableArg = node.arguments[0];
-    if (tableArg == null) {
-      ts.forEachChild(node, visit);
-      return;
-    }
-    const table = arrayLiteralForEachTable(tableArg, sf);
-    if (table == null) {
-      ts.forEachChild(node, visit);
-      return;
-    }
-    const pos = node.getStart(sf);
-    const inDescribeSkip = skipRanges.some((range) => pos >= range.start && pos <= range.end);
-    const skipped = each.skipped || inDescribeSkip;
-    for (const title of titlesFromEachTable(table)) {
-      out.push({ title, skipped });
-    }
-    ts.forEachChild(node, visit);
-  };
-  visit(sf);
-  return out;
+  const absolute = resolveTestFile(file);
+  return getJsAnalysis(absolute, file).eachTitleOccurrences;
 }
 
 function jsEachTitlesMatch(content: string, file: string, testName: string): boolean {
   return jsEachTitleOccurrences(content, file).some((item) => vitestNameMatches(testName, item.title));
 }
 
-function rustTestRefExists(content: string, testName: string): boolean {
-  return rustFnDefinitionLines(content, testName).length > 0;
+function rustTestRefExists(absolute: string, content: string, testName: string): boolean {
+  return rustFnDefinitionLines(absolute, content, testName).length > 0;
 }
 
 function testRefExists(content: string, file: string, testName: string): boolean {
-  if (file.endsWith(".rs")) return rustTestRefExists(content, testName);
+  if (file.endsWith(".rs")) {
+    const absolute = resolveTestFile(file);
+    return rustTestRefExists(absolute, content, testName);
+  }
   if (jsTestOccurrences(content, file, testName).length > 0) return true;
   return jsEachTitlesMatch(content, file, testName);
 }
 
-function isRustTestIgnored(content: string, testName: string): boolean {
-  const lines = rustStrippedLines(content);
+function isRustTestIgnored(absolute: string, content: string, testName: string): boolean {
+  const lines = rustLinesFor(absolute, content);
   const fnPattern = new RegExp(`^\\s*fn\\s+${escapeRegExp(testName)}\\s*\\(`);
   const fnLines: number[] = [];
   for (let i = 0; i < lines.length; i++) {
