@@ -19,8 +19,8 @@ import {
   SIDEBAR_BUBBLE_COLLAPSED_MARKER_SIZE,
   visibleRowRetargetCandidates,
 } from "./bubbleLayout";
-import { categoryCollapseKey, computeVisibleRows } from "./rows";
-import type { Category, ScheduleFilters, SpeechBubble, VisibleRow } from "./types";
+import { categoryCollapseKey, computeVisibleRows } from "../../../model/rows";
+import type { Category, ScheduleFilters, SpeechBubble, VisibleRow } from "../../../model/types";
 
 const taskRow = (id: string, y: number): VisibleRow => ({
   type: "task",

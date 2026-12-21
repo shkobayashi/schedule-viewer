@@ -1,6 +1,6 @@
 import { BUBBLE_MOVE_THRESHOLD_PX } from "./speechBubbleGesture";
-import { isSelectionToggleModifier } from "./taskSelection";
-import type { ScheduleId } from "./types";
+import { isSelectionToggleModifier } from "../../../model/taskSelection";
+import type { ScheduleId } from "../../../model/types";
 
 export function soleSelectedBubbleId(
   selectedBubbleIds: readonly ScheduleId[],

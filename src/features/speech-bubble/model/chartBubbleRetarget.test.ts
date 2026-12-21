@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildTimelineTaskAnchors } from "./timelineLiveAnchors";
-import { parseDate } from "./dates";
+import { buildTimelineTaskAnchors } from "../../../model/timelineLiveAnchors";
+import { parseDate } from "../../../model/dates";
 import {
   buildChartBubbleRetargetContext,
   chartBarRetargetCandidates,
@@ -12,15 +12,15 @@ import {
 import { speechBubbleDxDyPreservingBoxScreenPosition } from "./bubbleLayout";
 import type { BubbleSnapAnchor } from "./bubbleSnapAnchor";
 import type { SidebarBubblePaintLayout } from "./bubbleLayout";
-import type { SpeechBubble } from "./types";
+import type { SpeechBubble } from "../../../model/types";
 import { chartBarBubbleLayoutEnvFromTimeline } from "./chartBarBubbleLayout";
 import { predecessorSnapAnchors } from "./chartLinkBubbleLayout";
-import type { TimelineLinkPolyline } from "./timelineLinkPolylines";
+import type { TimelineLinkPolyline } from "../../../model/timelineLinkPolylines";
 import {
   CHART_LINK_TASK_A,
   CHART_LINK_TASK_B,
   CHART_LINK_TASK_C,
-} from "../test/chartLinkBubblesAppHarness";
+} from "../../../test/chartLinkBubblesAppHarness";
 
 const TASK_A = CHART_LINK_TASK_A;
 const TASK_B = CHART_LINK_TASK_B;

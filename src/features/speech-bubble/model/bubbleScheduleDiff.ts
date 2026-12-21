@@ -1,12 +1,12 @@
 import { bubblesEqual, rowNameMap } from "./bubbles";
-import { isOutlineBranch } from "./hierarchy";
-import type { DiffNavTarget } from "./scheduleDiffEntry";
+import { isOutlineBranch } from "../../../model/hierarchy";
+import type { DiffNavTarget } from "../../../model/scheduleDiffEntry";
 import type {
   OutlineChild,
   ScheduleDocument,
   ScheduleId,
   SpeechBubble,
-} from "./types";
+} from "../../../model/types";
 
 function outlineRowNavKind(
   nodes: OutlineChild[],

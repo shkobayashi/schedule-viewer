@@ -5,8 +5,8 @@ import {
   pushDocumentHistory,
   undoDocumentHistory,
   type DocumentSnapshot,
-} from "./history";
-import type { SpeechBubble } from "./types";
+} from "../../../model/history";
+import type { SpeechBubble } from "../../../model/types";
 
 const BUBBLE_ID = "a1000001-0000-4000-8000-000000000001";
 const ROW_ID = "e1000001-0000-4000-8000-000000000001";

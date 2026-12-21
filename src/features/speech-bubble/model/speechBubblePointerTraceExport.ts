@@ -3,7 +3,7 @@
 
 import { getVersion } from "@tauri-apps/api/app";
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import packageJson from "../../package.json";
+import packageJson from "../../../../package.json";
 import {
   buildSpeechBubblePointerTraceExport,
   getSpeechBubblePointerTraceEntries,

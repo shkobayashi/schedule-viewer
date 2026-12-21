@@ -10,20 +10,20 @@ import {
   type SidebarBubblePaintLayout,
 } from "./bubbleLayout";
 import type { BubbleSnapAnchor, SpeechBubbleAddOffer } from "./bubbleSnapAnchor";
-import type { StickyDraw } from "./stickyRows";
+import type { StickyDraw } from "../../../model/stickyRows";
 import { speechBubblesById, speechBubblesFollowingRoot } from "./bubbleGraph";
 import {
   buildTimelineTaskAnchors,
   type TimelineLiveAnchor,
-} from "./timelineLiveAnchors";
-import { taskBarRectInBody } from "./taskBarLayout";
-import { daysBetween } from "./dates";
+} from "../../../model/timelineLiveAnchors";
+import { taskBarRectInBody } from "../../../model/taskBarLayout";
+import { daysBetween } from "../../../model/dates";
 import { SPEECH_BUBBLE_DEFAULT_ATTACH } from "./bubbleAttach";
 import {
   chartBubbleSpanVisibleInViewport,
   chartBubbleViewportX,
 } from "./chartBubbleViewport";
-import type { BubbleAttach, ScheduleId, SpeechBubble, VisibleRow } from "./types";
+import type { BubbleAttach, ScheduleId, SpeechBubble, VisibleRow } from "../../../model/types";
 
 export type ChartBarBubbleLayoutEnv = {
   rows: readonly VisibleRow[];

@@ -1,5 +1,5 @@
 import { hitTest } from "./speechBubbleGesture";
-import type { ScheduleId } from "./types";
+import type { ScheduleId } from "../../../model/types";
 import type { SpeechBubbleWidthEdge } from "./speechBubbleGesture";
 
 export type SpeechBubblePointerDownDecision =

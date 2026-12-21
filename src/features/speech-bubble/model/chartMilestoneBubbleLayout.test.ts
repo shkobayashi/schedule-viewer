@@ -7,8 +7,8 @@ import {
   layoutVisibleChartMilestoneBubblePaints,
   milestoneSpeechBubbleAddOffer,
 } from "./chartMilestoneBubbleLayout";
-import { layoutMilestoneBand } from "./milestones";
-import type { Milestone, SpeechBubble } from "./types";
+import { layoutMilestoneBand } from "../../../model/milestones";
+import type { Milestone, SpeechBubble } from "../../../model/types";
 
 const MS_GROUP = "c2000001-0000-4000-8000-000000000001";
 const MS_ID = "f2000001-0000-4000-8000-000000000001";

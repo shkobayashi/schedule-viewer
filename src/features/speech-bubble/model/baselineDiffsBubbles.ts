@@ -1,6 +1,6 @@
 import { bubblesEqual, collectRowTargetIds, rowNameMap } from "./bubbles";
-import type { BaselineDiffClassification } from "./baselineDiffsClassification";
-import type { ScheduleDocument, ScheduleId, SpeechBubble } from "./types";
+import type { BaselineDiffClassification } from "../../../model/baselineDiffsClassification";
+import type { ScheduleDocument, ScheduleId, SpeechBubble } from "../../../model/types";
 
 function indexBubbles(
   list: readonly SpeechBubble[] | undefined,

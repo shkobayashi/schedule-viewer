@@ -5,9 +5,9 @@ import {
   layoutChartLinkBubblePaint,
   linkSpeechBubbleAddOffer,
 } from "./chartLinkBubbleLayout";
-import { parseDate } from "./dates";
-import type { SpeechBubble } from "./types";
-import type { TimelineLinkPolyline } from "./timelineLinkPolylines";
+import { parseDate } from "../../../model/dates";
+import type { SpeechBubble } from "../../../model/types";
+import type { TimelineLinkPolyline } from "../../../model/timelineLinkPolylines";
 
 const FROM = "00000000-0000-4000-8000-000000000001";
 const TO = "00000000-0000-4000-8000-000000000002";

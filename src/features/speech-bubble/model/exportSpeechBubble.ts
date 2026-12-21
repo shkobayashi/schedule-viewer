@@ -25,23 +25,23 @@ import {
   speechBubblePickerColor,
   visibleSpeechBubbleOrder,
 } from "./bubbles";
-import { estimateChartTextWidth } from "./connections";
+import { estimateChartTextWidth } from "../../../model/connections";
 import type {
   ExcelExportSpeechBubbleLeader,
   ExcelExportSpeechBubbleShape,
-} from "./excelExportTypes";
-import type { ExcelTimeColumn } from "./excelTimeColumns";
-import { mapChartDateXToExcelDateAreaX } from "./excelBar";
-import type { GridTier } from "./timeline";
-import { paletteFor, type ResolvedColorScheme } from "./palette";
-import type { DependencyLink } from "./dependencies";
+} from "../../../model/excelExportTypes";
+import type { ExcelTimeColumn } from "../../../model/excelTimeColumns";
+import { mapChartDateXToExcelDateAreaX } from "../../../model/excelBar";
+import type { GridTier } from "../../../model/timeline";
+import { paletteFor, type ResolvedColorScheme } from "../../../model/palette";
+import type { DependencyLink } from "../../../model/dependencies";
 import type {
   Milestone,
   ScheduleId,
   SpeechBubble,
   TaskConnection,
   VisibleRow,
-} from "./types";
+} from "../../../model/types";
 
 /** `ScheduleExportInput` のうち吹き出し描画に使う欄（exportHtml への依存を避ける）。 */
 export type SpeechBubbleExportInput = {

@@ -1,5 +1,5 @@
-import { estimateChartTextWidth } from "./connections";
-import type { StickyDraw } from "./stickyRows";
+import { estimateChartTextWidth } from "../../../model/connections";
+import type { StickyDraw } from "../../../model/stickyRows";
 import type {
   BubbleAnchor,
   BubbleAttach,
@@ -7,7 +7,7 @@ import type {
   SpeechBubble,
   SpeechBubbleTarget,
   VisibleRow,
-} from "./types";
+} from "../../../model/types";
 import { anchorToAttach } from "./bubbleAttach";
 import {
   isBubbleSnapAnchorUncommittable,

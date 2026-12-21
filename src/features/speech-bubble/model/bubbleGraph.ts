@@ -1,4 +1,4 @@
-import type { ScheduleId, SpeechBubble } from "./types";
+import type { ScheduleId, SpeechBubble } from "../../../model/types";
 
 export function isChartSpeechBubbleTarget(
   target: SpeechBubble["target"],

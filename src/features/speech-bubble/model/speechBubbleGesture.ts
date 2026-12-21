@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { speechBubbleEditPressDecision } from "./speechBubbleEditPress";
-import type { ScheduleId } from "./types";
+import type { ScheduleId } from "../../../model/types";
 
 /** 吹き出し本体移動を始めるポインタの移動量（仕様 R1）。 */
 export const BUBBLE_MOVE_THRESHOLD_PX = 3;

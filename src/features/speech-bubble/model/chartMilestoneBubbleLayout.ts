@@ -15,16 +15,16 @@ import type {
   SpeechBubbleAddOffer,
 } from "./bubbleSnapAnchor";
 import { speechBubblesById, speechBubblesFollowingRoot } from "./bubbleGraph";
-import type { MilestoneBandLayout } from "./milestones";
-import { daysBetween } from "./dates";
-import { milestoneDiamondRectInBand } from "./taskBarLayout";
+import type { MilestoneBandLayout } from "../../../model/milestones";
+import { daysBetween } from "../../../model/dates";
+import { milestoneDiamondRectInBand } from "../../../model/taskBarLayout";
 import type {
   BubbleAttach,
   Milestone,
   ScheduleId,
   SpeechBubble,
   VisibleRow,
-} from "./types";
+} from "../../../model/types";
 
 const CHART_MILESTONE_SNAP_SIDES: readonly BubbleAttach["side"][] = [
   "top",

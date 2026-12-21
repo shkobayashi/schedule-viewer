@@ -10,16 +10,16 @@ import type {
   SpeechBubbleAddOffer,
 } from "./bubbleSnapAnchor";
 import { speechBubblesById, speechBubblesFollowingRoot } from "./bubbleGraph";
-import { connectionPairKey } from "./connections";
-import { pointOnPolylineAtRatio } from "./dependencies";
-import type { DependencyLink } from "./dependencies";
-import { daysBetween } from "./dates";
-import { prepareTimelineConnectionArcs } from "./timelinePreparedConnectionArcs";
-import { buildTimelineTaskAnchors } from "./timelineLiveAnchors";
+import { connectionPairKey } from "../../../model/connections";
+import { pointOnPolylineAtRatio } from "../../../model/dependencies";
+import type { DependencyLink } from "../../../model/dependencies";
+import { daysBetween } from "../../../model/dates";
+import { prepareTimelineConnectionArcs } from "../../../model/timelinePreparedConnectionArcs";
+import { buildTimelineTaskAnchors } from "../../../model/timelineLiveAnchors";
 import {
   buildTimelineLinkPolylines,
   type TimelineLinkPolyline,
-} from "./timelineLinkPolylines";
+} from "../../../model/timelineLinkPolylines";
 import { chartBubbleViewportX } from "./chartBubbleViewport";
 import type {
   BubbleAttach,
@@ -27,7 +27,7 @@ import type {
   SpeechBubble,
   TaskConnection,
   VisibleRow,
-} from "./types";
+} from "../../../model/types";
 
 export type ChartLinkBubbleLayoutEnv = {
   linkPolylines: readonly TimelineLinkPolyline[];

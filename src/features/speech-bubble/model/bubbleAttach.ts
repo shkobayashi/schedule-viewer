@@ -4,7 +4,7 @@ import type {
   BubbleAttachSide,
   ScheduleDocument,
   SpeechBubble,
-} from "./types";
+} from "../../../model/types";
 
 export const SPEECH_BUBBLE_DEFAULT_ATTACH: BubbleAttach = {
   side: "right",

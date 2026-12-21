@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateSchedule } from "./validateSchedule";
+import { validateSchedule } from "../../../model/validateSchedule";
 import { anchorToAttach } from "./bubbleAttach";
 import {
   collectDisappearingRowIdsForCategory,
@@ -21,15 +21,15 @@ import {
   bubbleAttachFraction,
   sidebarBubbleLayoutEnvForVisibleRows,
 } from "./bubbleLayout";
-import { removeCategory } from "./tasks";
-import { removeOutlineBranch } from "./outlineCrud";
-import { migrateScheduleV8ToV9 } from "./scheduleMigrate";
-import { parseScheduleText } from "./scheduleFile";
+import { removeCategory } from "../../../model/tasks";
+import { removeOutlineBranch } from "../../../model/outlineCrud";
+import { migrateScheduleV8ToV9 } from "../../../model/scheduleMigrate";
+import { parseScheduleText } from "../../../model/scheduleFile";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type ScheduleDocument,
   type SpeechBubble,
-} from "./types";
+} from "../../../model/types";
 
 const TASK = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const TASK_B = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaab";

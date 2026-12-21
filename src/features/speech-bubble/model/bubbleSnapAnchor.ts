@@ -4,7 +4,7 @@ import type {
   ScheduleId,
   SpeechBubble,
   SpeechBubbleTarget,
-} from "./types";
+} from "../../../model/types";
 
 export type BubbleSnapAnchor = {
   key: string;

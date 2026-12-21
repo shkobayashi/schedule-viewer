@@ -2,7 +2,7 @@ import {
   connectionLinkExistsInDocument,
   predecessorLinkExistsInDocument,
 } from "./bubbleLinkTarget";
-import { connectionPairKey } from "./connections";
+import { connectionPairKey } from "../../../model/connections";
 import { visibleRowId } from "./bubbleLayout";
 import {
   collectDescendantBubbleIds,
@@ -12,11 +12,11 @@ import {
   speechBubblesById,
   bubbleRetargetWouldCycle,
 } from "./bubbleGraph";
-import { isOutlineBranch } from "./hierarchy";
-import { parseExplanationMarkColor } from "./explanationMarkColor";
-import { paletteFor } from "./palette";
-import type { ResolvedColorScheme } from "./resolvedColorScheme";
-import type { ValidationIssue } from "./scheduleSemantics";
+import { isOutlineBranch } from "../../../model/hierarchy";
+import { parseExplanationMarkColor } from "../../../model/explanationMarkColor";
+import { paletteFor } from "../../../model/palette";
+import type { ResolvedColorScheme } from "../../../model/resolvedColorScheme";
+import type { ValidationIssue } from "../../../model/scheduleSemantics";
 import {
   anchorToAttach,
   normalizeSpeechBubblesAttachInDocument,
@@ -44,7 +44,7 @@ import type {
   SpeechBubble,
   SpeechBubbleFontSize,
   VisibleRow,
-} from "./types";
+} from "../../../model/types";
 
 export const SPEECH_BUBBLE_FONT_SIZE_SM_PX = 10;
 export const SPEECH_BUBBLE_FONT_SIZE_MD_PX = 12;

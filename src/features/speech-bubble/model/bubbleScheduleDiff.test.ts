@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { appendBubbleScheduleDiff } from "./bubbleScheduleDiff";
-import type { DiffNavTarget } from "./scheduleDiffEntry";
-import { SCHEDULE_SCHEMA_VERSION, type ScheduleDocument, type SpeechBubble } from "./types";
+import type { DiffNavTarget } from "../../../model/scheduleDiffEntry";
+import { SCHEDULE_SCHEMA_VERSION, type ScheduleDocument, type SpeechBubble } from "../../../model/types";
 
 const TASK = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const BUBBLE = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
