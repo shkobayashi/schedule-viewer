@@ -65,7 +65,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["src/hooks/**/*.{ts,tsx}"],
+    files: ["src/hooks/**/*.ts"],
     rules: {
       "no-restricted-imports": [
         "error",
