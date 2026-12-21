@@ -20,7 +20,7 @@ import {
   CHART_LINK_TASK_A,
   CHART_LINK_TASK_B,
   CHART_LINK_TASK_C,
-} from "../../../test/chartLinkBubblesAppHarness";
+} from "../test/chartLinkBubblesAppHarness";
 
 const TASK_A = CHART_LINK_TASK_A;
 const TASK_B = CHART_LINK_TASK_B;
