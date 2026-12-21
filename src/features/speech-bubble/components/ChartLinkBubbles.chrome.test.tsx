@@ -9,20 +9,20 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ChartLinkBubbles } from "./ChartLinkBubbles";
-import { shouldCaptureNodeForMcp } from "../model/captureMainForMcp";
+import { shouldCaptureNodeForMcp } from "../../../model/captureMainForMcp";
 import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
-import { connectionArcGeometry } from "../model/connections";
+import { connectionArcGeometry } from "../../../model/connections";
 import {
   MCP_TOOL_EDIT_PLAN,
   MCP_TOOL_EXPLAIN_OVERLAY,
   MCP_TOOL_SELECTED_BUBBLES,
   MCP_TOOL_SET_VIEW,
-} from "../model/mcpToolNames";
-import { DISPLAY_SCALE_LS_KEY } from "../model/uiScale";
-import { parseScheduleText } from "../model/scheduleFile";
-import { documentToJsonString } from "../model/serialize";
-import type { ScheduleDocument, SpeechBubble } from "../model/types";
-import type { TimelineLinkPolyline } from "../model/timelineLinkPolylines";
+} from "../../../model/mcpToolNames";
+import { DISPLAY_SCALE_LS_KEY } from "../../../model/uiScale";
+import { parseScheduleText } from "../../../model/scheduleFile";
+import { documentToJsonString } from "../../../model/serialize";
+import type { ScheduleDocument, SpeechBubble } from "../../../model/types";
+import type { TimelineLinkPolyline } from "../../../model/timelineLinkPolylines";
 import {
   dismissFirstRunIfPresent,
   expandSidebarUntilTask,
@@ -31,12 +31,12 @@ import {
   mountApp,
   pressKey,
   realPrimaryClick,
-} from "../test/appDomMount";
+} from "../../../test/appDomMount";
 import {
   clearTimelineTaskBarHoverPointCache,
   fireTimelineBodyMouseMoveOverTaskRow,
   prepareTimelineTaskBarHoverPoint,
-} from "../test/timelineBodyPointerDom";
+} from "../../../test/timelineBodyPointerDom";
 import { expectExpandedBubbleBorderWidths } from "../test/expectExpandedBubbleBorderWidths";
 import {
   CHART_LINK_CAT_COLLAPSED,
@@ -60,10 +60,10 @@ import {
   waitForMcpScreenBridgeReady,
   type McpScreenBridgeHarness,
 } from "../test/chartLinkBubblesAppHarness";
-import { seedRegressionCatalogs } from "../test/scheduleFileFlowTestEnv";
-import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
-import { readRegressionText } from "../test/searchErrorKeysFixtures";
-import type { McpScreenRequest } from "../model/mcpScreenBridgeSnap";
+import { seedRegressionCatalogs } from "../../../test/scheduleFileFlowTestEnv";
+import type { ScheduleFileTauriInvoke } from "../../../test/scheduleFileFlowInvoke";
+import { readRegressionText } from "../../../test/searchErrorKeysFixtures";
+import type { McpScreenRequest } from "../../../model/mcpScreenBridgeSnap";
 
 const TASK_A = CHART_LINK_TASK_A;
 const TASK_B = CHART_LINK_TASK_B;

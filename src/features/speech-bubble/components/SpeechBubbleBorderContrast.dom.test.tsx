@@ -1,12 +1,18 @@
 // @vitest-environment jsdom
-import "../App.css";
+import "../../../App.css";
 import { readFileSync } from "node:fs";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SPEECH_BUBBLE_DEFAULT_DX } from "../model/bubbles";
-import { MCP_TOOL_SET_VIEW } from "../model/mcpToolNames";
-import { parseScheduleText } from "../model/scheduleFile";
-import type { ScheduleDocument } from "../model/types";
+import {
+  applyResolvedColorScheme,
+  COLOR_SCHEME_LS_KEY,
+} from "../../../model/colorScheme";
+import { contrastRatio } from "../../../model/contrast";
+import { MCP_TOOL_SET_VIEW } from "../../../model/mcpToolNames";
+import { paletteFor } from "../../../model/palette";
+import { parseScheduleText } from "../../../model/scheduleFile";
+import type { ScheduleDocument } from "../../../model/types";
 import {
   CHART_BAR_BUBBLE,
   runMcpTool,
@@ -31,11 +37,13 @@ import {
   installMatchMedia,
   mountApp,
   realDoubleClick,
-} from "../test/appDomMount";
-import { seedRegressionCatalogs } from "../test/scheduleFileFlowTestEnv";
-import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
-import { readRegressionText } from "../test/searchErrorKeysFixtures";
-import type { McpScreenRequest } from "../model/mcpScreenBridgeSnap";
+  realPrimaryClick,
+} from "../../../test/appDomMount";
+import { seedRegressionCatalogs } from "../../../test/scheduleFileFlowTestEnv";
+import type { ScheduleFileTauriInvoke } from "../../../test/scheduleFileFlowInvoke";
+import { readRegressionText } from "../../../test/searchErrorKeysFixtures";
+import type { McpScreenRequest } from "../../../model/mcpScreenBridgeSnap";
+import type { ResolvedColorScheme } from "../../../model/palette";
 
 const invoke = vi.hoisted(() => vi.fn<ScheduleFileTauriInvoke>());
 const mcpScreenRequestHandler = vi.hoisted(() => ({
@@ -50,7 +58,14 @@ const mcpBridge = vi.hoisted(
 
 const PRELOADED_BUBBLE_ID = "f1000001-0000-4000-8000-000000000099";
 const TASK_DESIGN = "e1000001-0000-4000-8000-000000000002";
-const APP_CSS_STYLE_ID = "speech-bubble-fill-app-css";
+const APP_CSS_STYLE_ID = "speech-bubble-border-contrast-app-css";
+
+const DARK_BUBBLE_BORDER = "#8a94a6";
+const LIGHT_BUBBLE_BORDER = "#3f3f46";
+const OLD_DARK_GLOBAL_BORDER = "#3d4049";
+const DARK_SURFACE = "#23242c";
+const DARK_CHART_EXPORT_BG = "#1c1f26";
+const LIGHT_SURFACE = "#ffffff";
 
 function ensureAppCssInDocument() {
   if (document.getElementById(APP_CSS_STYLE_ID) != null) return;
@@ -217,47 +232,86 @@ function bubbleByText(text: string): HTMLElement {
   throw new Error(`bubble not found: ${text}`);
 }
 
-function isTransparentComputedBackground(computed: string): boolean {
-  return computed === "transparent" || computed === "rgba(0, 0, 0, 0)";
+function overlaySelectorForPlace(place: SpeechBubblePlace): string {
+  switch (place) {
+    case "sidebar":
+      return ".sidebar-bubbles-overlay";
+    case "bar":
+      return ".chart-bar-bubbles-overlay";
+    case "milestone":
+      return ".chart-milestone-bubbles-overlay";
+    case "predecessor":
+    case "connection":
+      return ".chart-link-bubbles-overlay";
+    default:
+      throw new Error(`unknown place: ${place satisfies never}`);
+  }
 }
 
-function shellPaintedBackground(computed: string): boolean {
-  if (computed === "var(--surface)") return true;
-  return !isTransparentComputedBackground(computed);
+function computedColorToHex(color: string): string {
+  const trimmed = color.trim();
+  if (trimmed.length === 0) {
+    throw new Error("empty computed color");
+  }
+  if (trimmed.startsWith("var(")) {
+    const match = trimmed.match(/var\(\s*(--[^,)]+)/);
+    if (match?.[1] == null) throw new Error(`cannot parse var(): ${color}`);
+    const resolved = getComputedStyle(document.documentElement)
+      .getPropertyValue(match[1])
+      .trim();
+    return computedColorToHex(resolved);
+  }
+  if (trimmed.startsWith("#")) {
+    if (trimmed.length === 4) {
+      const r = trimmed[1]!;
+      const g = trimmed[2]!;
+      const b = trimmed[3]!;
+      return `#${r}${r}${g}${g}${b}${b}`.toLowerCase();
+    }
+    return trimmed.toLowerCase();
+  }
+  const rgb = trimmed.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+  if (rgb) {
+    const toHex = (n: string) => Number(n).toString(16).padStart(2, "0");
+    return `#${toHex(rgb[1]!)}${toHex(rgb[2]!)}${toHex(rgb[3]!)}`;
+  }
+  throw new Error(`cannot parse color: ${color}`);
 }
 
-function resolveWidthFromSpecified(specified: string, contentWidth: number): number {
-  if (specified === "100%") return contentWidth;
-  if (/^\d+(\.\d+)?px$/.test(specified)) return Number.parseFloat(specified);
-  throw new Error(`unexpected width specified: ${specified}`);
+function elementBorderHex(el: HTMLElement): string {
+  const computed = getComputedStyle(el).borderTopColor;
+  return computedColorToHex(computed);
 }
 
-function shellContentWidth(shell: HTMLElement): number {
-  const shellPx = Number.parseFloat(shell.style.width);
-  expect(shell.style.width.endsWith("px")).toBe(true);
-  expect(Number.isFinite(shellPx)).toBe(true);
-  expect(shellPx).toBeGreaterThan(0);
-  const borderLeft = Number.parseFloat(shell.style.borderLeftWidth);
-  const borderRight = Number.parseFloat(shell.style.borderRightWidth);
-  expect(Number.isFinite(borderLeft)).toBe(true);
-  expect(borderLeft).toBeGreaterThan(0);
-  expect(Number.isFinite(borderRight)).toBe(true);
-  expect(borderRight).toBeGreaterThan(0);
-  return shellPx - borderLeft - borderRight;
+function svgStrokeHex(line: Element): string {
+  const computed = getComputedStyle(line).stroke;
+  return computedColorToHex(computed);
 }
 
-function assertBodyPaddingReservesCollapseToggle(body: HTMLElement) {
-  const computed = getComputedStyle(body);
-  expect(computed.paddingLeft).toBe("6px");
-  expect(computed.paddingRight).toBe("24px");
+function rootCssVarHex(varName: string): string {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+  expect(raw.length).toBeGreaterThan(0);
+  return computedColorToHex(raw);
 }
 
-function assertBodyWidthMatchesContent(shell: HTMLElement, body: HTMLElement) {
-  const contentWidth = shellContentWidth(shell);
-  const specified = getComputedStyle(body).width;
-  expect(specified).not.toContain("8px");
-  const resolved = resolveWidthFromSpecified(specified, contentWidth);
-  expect(resolved).toBe(contentWidth);
+function bodyHost(shell: HTMLElement): HTMLElement {
+  const body = shell.querySelector(".sidebar-bubble-body");
+  if (!(body instanceof HTMLElement)) throw new Error("bubble body missing");
+  return body;
+}
+
+function findDrawnTail(place: SpeechBubblePlace): Element {
+  const overlay = document.querySelector(overlaySelectorForPlace(place));
+  if (overlay == null) throw new Error(`overlay missing: ${place}`);
+  const tail = overlay.querySelector(".sidebar-bubble-tail");
+  if (!(tail instanceof Element) || tail.tagName.toLowerCase() !== "line") {
+    throw new Error(`tail missing: ${place}`);
+  }
+  return tail;
+}
+
+function applyColorSchemeAfterMount(scheme: ResolvedColorScheme) {
+  applyResolvedColorScheme(scheme);
 }
 
 async function ensureChartBarVisible() {
@@ -293,12 +347,15 @@ async function mountForSpeechBubblePlace(
   place: SpeechBubblePlace,
   jsonPath: string,
   contents: string,
+  scheme: ResolvedColorScheme,
 ) {
+  localStorage.setItem(COLOR_SCHEME_LS_KEY, scheme);
   if (place === "sidebar") {
     await mountApp({ path: jsonPath, contents }, invoke);
     await waitForMcpScreenBridgeReady(invoke, mcpBridge);
     await dismissFirstRunIfPresent();
     await expandSidebarUntilTask("設計");
+    applyColorSchemeAfterMount(scheme);
     return;
   }
   if (place === "bar") {
@@ -307,6 +364,7 @@ async function mountForSpeechBubblePlace(
     await dismissFirstRunIfPresent();
     await expandSidebarUntilTask("設計");
     await ensureChartBarVisible();
+    applyColorSchemeAfterMount(scheme);
     return;
   }
   if (place === "milestone") {
@@ -315,6 +373,7 @@ async function mountForSpeechBubblePlace(
     await dismissFirstRunIfPresent();
     await expandSidebarUntilTask("設計");
     await ensureChartMilestoneVisible();
+    applyColorSchemeAfterMount(scheme);
     return;
   }
   if (place === "predecessor") {
@@ -324,6 +383,7 @@ async function mountForSpeechBubblePlace(
     await expandSidebarUntilTask("設計");
     await expandSidebarUntilTask("実装");
     await ensureChartLinkVisible();
+    applyColorSchemeAfterMount(scheme);
     return;
   }
   if (place === "connection") {
@@ -333,6 +393,7 @@ async function mountForSpeechBubblePlace(
     await expandSidebarUntilTask("設計");
     await expandSidebarUntilTask("実装");
     await ensureChartLinkVisible();
+    applyColorSchemeAfterMount(scheme);
     return;
   }
   throw new Error(`unknown place: ${place satisfies never}`);
@@ -364,26 +425,7 @@ async function waitForExpandedShell(
   });
 }
 
-function assertFilledExpanded(shell: HTMLElement) {
-  const body = shell.querySelector(".sidebar-bubble-body") as HTMLElement;
-  expect(shell.style.backgroundColor).toBe("rgb(170, 187, 204)");
-  expect(body.style.backgroundColor).toBe("");
-  expect(isTransparentComputedBackground(getComputedStyle(body).backgroundColor)).toBe(true);
-  assertBodyWidthMatchesContent(shell, body);
-  assertBodyPaddingReservesCollapseToggle(body);
-}
-
-function assertUnfilledExpanded(shell: HTMLElement) {
-  const body = shell.querySelector(".sidebar-bubble-body") as HTMLElement;
-  expect(shell.style.backgroundColor).toBe("");
-  expect(shellPaintedBackground(getComputedStyle(shell).backgroundColor)).toBe(true);
-  expect(body.style.backgroundColor).toBe("");
-  expect(isTransparentComputedBackground(getComputedStyle(body).backgroundColor)).toBe(true);
-  assertBodyWidthMatchesContent(shell, body);
-  assertBodyPaddingReservesCollapseToggle(body);
-}
-
-describe("SpeechBubbleFill", () => {
+describe("SpeechBubbleBorderContrast", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(2026, 3, 15, 12, 0, 0));
@@ -403,7 +445,35 @@ describe("SpeechBubbleFill", () => {
   });
 
   it(
-    "speechBubbleFill_shellHasFillAndBodyIsClearAtFivePlaces",
+    "speechBubbleBorderContrast_darkBorderAndTailMeetContrastAtFivePlaces",
+    async () => {
+      for (const place of PLACES) {
+        cleanup();
+        const bubbleId = bubbleIdForPlace(place);
+        const bubbleText = bubbleTextForPlace(place);
+        await mountForSpeechBubblePlace(
+          place,
+          `/tmp/sbbc/${place}-dark-border.json`,
+          scheduleContentsForPlace(place, false),
+          "dark",
+        );
+        const shell = await waitForExpandedShell(place, bubbleId, bubbleText);
+        const tail = findDrawnTail(place);
+        const borderHex = elementBorderHex(shell);
+        const tailHex = svgStrokeHex(tail);
+        expect(borderHex).toBe(DARK_BUBBLE_BORDER);
+        expect(tailHex).toBe(DARK_BUBBLE_BORDER);
+        expect(contrastRatio(borderHex, DARK_SURFACE)).toBeGreaterThanOrEqual(3);
+        expect(contrastRatio(tailHex, DARK_CHART_EXPORT_BG)).toBeGreaterThanOrEqual(3);
+        expect(rootCssVarHex("--speech-bubble-border")).toBe(DARK_BUBBLE_BORDER);
+        expect(rootCssVarHex("--border")).toBe(OLD_DARK_GLOBAL_BORDER);
+      }
+    },
+    180000,
+  );
+
+  it(
+    "speechBubbleBorderContrast_darkCollapsedSelectedEditingAndFillKeepStrokeAtFivePlaces",
     async () => {
       for (const place of PLACES) {
         const bubbleId = bubbleIdForPlace(place);
@@ -412,49 +482,44 @@ describe("SpeechBubbleFill", () => {
         cleanup();
         await mountForSpeechBubblePlace(
           place,
-          `/tmp/sbf/${place}-filled-expanded.json`,
+          `/tmp/sbbc/${place}-dark-fill-toggle-select.json`,
           scheduleContentsForPlace(place, true),
+          "dark",
         );
-        const shellExpanded = await waitForExpandedShell(place, bubbleId, bubbleText);
-        assertFilledExpanded(shellExpanded);
+        let shell = await waitForExpandedShell(place, bubbleId, bubbleText);
+        expect(elementBorderHex(shell)).toBe(DARK_BUBBLE_BORDER);
+        const toggle = within(shell).getByRole("button", { name: "吹き出しを畳む" });
+        expect(elementBorderHex(toggle)).toBe(DARK_BUBBLE_BORDER);
+        realPrimaryClick(bodyHost(shell));
+        await waitFor(() => {
+          expect(shell.classList.contains("selected")).toBe(true);
+        });
+        expect(elementBorderHex(shell)).toBe(DARK_BUBBLE_BORDER);
 
         cleanup();
         await mountForSpeechBubblePlace(
           place,
-          `/tmp/sbf/${place}-filled-edit.json`,
+          `/tmp/sbbc/${place}-dark-edit.json`,
           scheduleContentsForPlace(place, true),
+          "dark",
         );
-        const shellEdit = await waitForExpandedShell(place, bubbleId, bubbleText);
-        const textNode = within(shellEdit).getByText(bubbleText);
+        shell = await waitForExpandedShell(place, bubbleId, bubbleText);
+        const textNode = within(shell).getByText(bubbleText);
         realDoubleClick(textNode);
         await waitFor(() => {
-          expect(document.querySelector(".sidebar-bubble-textarea")).not.toBeNull();
+          expect(shell.querySelector(".sidebar-bubble-textarea")).not.toBeNull();
         });
-        const textarea = document.querySelector(
-          ".sidebar-bubble-textarea",
-        ) as HTMLTextAreaElement;
-        const shellWithTextarea = textarea.closest(".sidebar-bubble") as HTMLElement;
-        expect(textarea.style.backgroundColor).toBe("");
-        expect(isTransparentComputedBackground(getComputedStyle(textarea).backgroundColor)).toBe(
-          true,
-        );
-        expect(shellWithTextarea.style.backgroundColor).toBe("rgb(170, 187, 204)");
-        const contentWidth = shellContentWidth(shellWithTextarea);
-        const textareaSpecified = getComputedStyle(textarea).width;
-        expect(textareaSpecified).not.toContain("8px");
-        const textareaResolved = resolveWidthFromSpecified(textareaSpecified, contentWidth);
-        expect(textareaResolved).toBe(contentWidth);
+        expect(elementBorderHex(shell)).toBe(DARK_BUBBLE_BORDER);
 
         cleanup();
         await mountForSpeechBubblePlace(
           place,
-          `/tmp/sbf/${place}-filled-collapse.json`,
+          `/tmp/sbbc/${place}-dark-collapse.json`,
           scheduleContentsForPlace(place, true),
+          "dark",
         );
-        const shellCollapse = await waitForExpandedShell(place, bubbleId, bubbleText);
-        fireEvent.click(
-          within(shellCollapse).getByRole("button", { name: "吹き出しを畳む" }),
-        );
+        shell = await waitForExpandedShell(place, bubbleId, bubbleText);
+        fireEvent.click(within(shell).getByRole("button", { name: "吹き出しを畳む" }));
         await waitFor(() => {
           expect(
             document.querySelector(
@@ -465,45 +530,57 @@ describe("SpeechBubbleFill", () => {
         const marker = document.querySelector(
           `[data-bubble-id="${bubbleId}"].sidebar-bubble-collapsed-marker`,
         ) as HTMLElement;
-        expect(marker.style.backgroundColor).toBe("rgb(170, 187, 204)");
-        expect(marker.querySelector(".sidebar-bubble-body")).toBeNull();
-
-        cleanup();
-        await mountForSpeechBubblePlace(
-          place,
-          `/tmp/sbf/${place}-unfilled-expanded.json`,
-          scheduleContentsForPlace(place, false),
-        );
-        const shellUnfilled = await waitForExpandedShell(place, bubbleId, bubbleText);
-        assertUnfilledExpanded(shellUnfilled);
+        expect(elementBorderHex(marker)).toBe(DARK_BUBBLE_BORDER);
       }
     },
     180000,
   );
 
-  it("speechBubbleFill_guardRejectsFillOnBody", () => {
-    const boxSrc = readFileSync("src/components/SpeechBubbleBox.tsx", "utf8");
-    const speechBubbleTextStart = boxSrc.indexOf("export function SpeechBubbleText");
-    expect(speechBubbleTextStart).toBeGreaterThanOrEqual(0);
-    const fromSpeechBubbleText = boxSrc.slice(speechBubbleTextStart);
-    expect(fromSpeechBubbleText.includes("backgroundColor")).toBe(false);
-    expect(fromSpeechBubbleText.includes("bodyFillStyle")).toBe(false);
-    expect(fromSpeechBubbleText.includes("background")).toBe(false);
+  it(
+    "speechBubbleBorderContrast_lightBorderAndTailUnchangedAtFivePlaces",
+    async () => {
+      for (const place of PLACES) {
+        cleanup();
+        const bubbleId = bubbleIdForPlace(place);
+        const bubbleText = bubbleTextForPlace(place);
+        await mountForSpeechBubblePlace(
+          place,
+          `/tmp/sbbc/${place}-light-border.json`,
+          scheduleContentsForPlace(place, false),
+          "light",
+        );
+        const shell = await waitForExpandedShell(place, bubbleId, bubbleText);
+        const tail = findDrawnTail(place);
+        const borderHex = elementBorderHex(shell);
+        const tailHex = svgStrokeHex(tail);
+        expect(borderHex).toBe(LIGHT_BUBBLE_BORDER);
+        expect(tailHex).toBe(LIGHT_BUBBLE_BORDER);
+        expect(contrastRatio(borderHex, LIGHT_SURFACE)).toBeGreaterThanOrEqual(3);
+        expect(rootCssVarHex("--border")).toBe(LIGHT_BUBBLE_BORDER);
+      }
+    },
+    180000,
+  );
 
-    const appCss = readFileSync("src/App.css", "utf8");
-    expect(appCss.includes("sidebar-bubble--custom-fill")).toBe(false);
-    const bodyRuleStart = appCss.indexOf(".sidebar-bubble-body {");
-    expect(bodyRuleStart).toBeGreaterThanOrEqual(0);
-    const bodyRuleEnd = appCss.indexOf("}", bodyRuleStart);
-    expect(bodyRuleEnd).toBeGreaterThan(bodyRuleStart);
-    const bodyRule = appCss.slice(bodyRuleStart, bodyRuleEnd + 1);
-    expect(bodyRule.includes("width: 100%")).toBe(true);
-    expect(bodyRule.includes("background: transparent")).toBe(true);
-    expect(bodyRule.includes("8px")).toBe(false);
+  it("speechBubbleBorderContrast_oldDarkBorderWouldFailContrast", async () => {
+    const darkBorder = paletteFor("dark").css.speechBubbleBorder;
+    expect(darkBorder).toBe(DARK_BUBBLE_BORDER);
+    expect(contrastRatio(darkBorder, DARK_SURFACE)).toBeGreaterThanOrEqual(3);
 
-    const sidebarBubblesSrc = readFileSync("src/components/SidebarBubbles.tsx", "utf8");
-    expect(sidebarBubblesSrc.includes("bodyFillStyle")).toBe(false);
-    const layerSrc = readFileSync("src/components/SpeechBubbleLayer.tsx", "utf8");
-    expect(layerSrc.includes("bodyFillStyle")).toBe(false);
+    cleanup();
+    await mountForSpeechBubblePlace(
+      "sidebar",
+      "/tmp/sbbc/old-dark-border-sidebar.json",
+      scheduleContentsForPlace("sidebar", false),
+      "dark",
+    );
+    const shell = await waitForExpandedShell(
+      "sidebar",
+      PRELOADED_BUBBLE_ID,
+      "既存の吹き出し",
+    );
+    const borderHex = elementBorderHex(shell);
+    expect(borderHex).not.toBe(OLD_DARK_GLOBAL_BORDER);
+    expect(borderHex).toBe(DARK_BUBBLE_BORDER);
   });
 });

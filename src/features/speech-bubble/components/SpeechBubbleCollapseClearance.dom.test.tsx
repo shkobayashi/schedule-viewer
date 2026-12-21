@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
-import "../App.css";
+import "../../../App.css";
 import { readFileSync } from "node:fs";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SidebarBubbles } from "./SidebarBubbles";
 import { SPEECH_BUBBLE_DEFAULT_DX } from "../model/bubbles";
 import { visibleRowRetargetCandidates } from "../model/bubbleLayout";
-import { MCP_TOOL_SET_VIEW } from "../model/mcpToolNames";
-import { parseScheduleText } from "../model/scheduleFile";
-import type { ScheduleDocument, SpeechBubble, VisibleRow } from "../model/types";
+import { MCP_TOOL_SET_VIEW } from "../../../model/mcpToolNames";
+import { parseScheduleText } from "../../../model/scheduleFile";
+import type { ScheduleDocument, SpeechBubble, VisibleRow } from "../../../model/types";
 import {
   CHART_BAR_BUBBLE,
   runMcpTool,
@@ -33,11 +33,11 @@ import {
   installMatchMedia,
   mountApp,
   realDoubleClick,
-} from "../test/appDomMount";
-import { seedRegressionCatalogs } from "../test/scheduleFileFlowTestEnv";
-import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
-import { readRegressionText } from "../test/searchErrorKeysFixtures";
-import type { McpScreenRequest } from "../model/mcpScreenBridgeSnap";
+} from "../../../test/appDomMount";
+import { seedRegressionCatalogs } from "../../../test/scheduleFileFlowTestEnv";
+import type { ScheduleFileTauriInvoke } from "../../../test/scheduleFileFlowInvoke";
+import { readRegressionText } from "../../../test/searchErrorKeysFixtures";
+import type { McpScreenRequest } from "../../../model/mcpScreenBridgeSnap";
 
 const invoke = vi.hoisted(() => vi.fn<ScheduleFileTauriInvoke>());
 const mcpScreenRequestHandler = vi.hoisted(() => ({

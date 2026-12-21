@@ -1,21 +1,21 @@
 import { useMemo, type MutableRefObject } from "react";
 import { SpeechBubbleLayer, type SpeechBubbleKindResolver } from "./SpeechBubbleLayer";
 import type { ChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
-import type { BubbleAttach } from "../model/types";
+import type { BubbleAttach } from "../../../model/types";
 import {
-  chartMilestoneBubbleLayoutEnvFromBand,
-  chartMilestoneSpeechBubbles,
-  layoutVisibleChartMilestoneBubblePaints,
-} from "../model/chartMilestoneBubbleLayout";
+  chartLinkBubbleLayoutEnvFromTimeline,
+  chartLinkSpeechBubbles,
+  layoutVisibleChartLinkBubblePaints,
+} from "../model/chartLinkBubbleLayout";
 import type { BubbleSnapAnchor } from "../model/bubbleSnapAnchor";
-import type { MilestoneBandLayout } from "../model/milestones";
-import type { BubbleBorderWidth } from "../model/viewPreferences";
-import type { Milestone, ScheduleId, SpeechBubble } from "../model/types";
+import type { TimelineLinkPolyline } from "../../../model/timelineLinkPolylines";
+import type { BubbleBorderWidth } from "../../../model/viewPreferences";
+import type { ScheduleId, SpeechBubble } from "../../../model/types";
 
-const CHART_MILESTONE_BUBBLE_HOST = {
-  overlayClassName: "chart-milestone-bubbles-overlay",
-  marker: "data-chart-milestone-bubble" as const,
-  roundBoxOrigin: false,
+const CHART_LINK_BUBBLE_HOST = {
+  overlayClassName: "chart-link-bubbles-overlay",
+  marker: "data-chart-link-bubble" as const,
+  roundBoxOrigin: true,
   collapsedHasSidebarBubbleClass: false,
   emitAttachDataset: false,
   allowMove: true,
@@ -23,17 +23,13 @@ const CHART_MILESTONE_BUBBLE_HOST = {
   allowTextEdit: true,
 };
 
-type ChartMilestoneBubblesProps = {
+type ChartLinkBubblesProps = {
   bubbles: readonly SpeechBubble[] | undefined;
-  bandLayout: MilestoneBandLayout;
-  milestones: readonly Milestone[];
-  bandHeight: number;
+  linkPolylines: readonly TimelineLinkPolyline[];
   scrollX: number;
   viewportWidth: number;
+  viewportHeight: number;
   uiScale: number;
-  pxPerDay: number;
-  dateToX: (d: Date) => number;
-  diamondSize: number;
   selectedBubbleId: ScheduleId | null;
   selectedBubbleIds?: readonly ScheduleId[];
   selectedTaskIds?: readonly ScheduleId[];
@@ -78,17 +74,13 @@ type ChartMilestoneBubblesProps = {
   bubbleBorderWidth?: BubbleBorderWidth;
 };
 
-export function ChartMilestoneBubbles({
+export function ChartLinkBubbles({
   bubbles,
-  bandLayout,
-  milestones,
-  bandHeight,
+  linkPolylines,
   scrollX,
   viewportWidth,
+  viewportHeight,
   uiScale,
-  pxPerDay,
-  dateToX,
-  diamondSize,
   selectedBubbleId,
   selectedBubbleIds,
   selectedTaskIds,
@@ -116,47 +108,39 @@ export function ChartMilestoneBubbles({
   onEditingBubbleIdChange,
   hoveredBubbleIdRef,
   bubbleBorderWidth = "standard",
-}: ChartMilestoneBubblesProps) {
+}: ChartLinkBubblesProps) {
   const layoutEnv = useMemo(
     () =>
-      chartMilestoneBubbleLayoutEnvFromBand({
-        bandLayout,
-        milestones,
+      chartLinkBubbleLayoutEnvFromTimeline({
+        linkPolylines,
         scrollX,
         viewportWidth,
+        viewportHeight,
         scale: uiScale,
-        pxPerDay,
-        dateToX,
-        diamondSize,
         collapsedBubbleIds,
         bubblesHidden,
-        bandVisible: bandHeight > 0,
         measuredHeightFor: () => Math.max(24 * uiScale, 20 * uiScale),
       }),
     [
-      bandHeight,
-      bandLayout,
       bubblesHidden,
       collapsedBubbleIds,
-      dateToX,
-      diamondSize,
-      milestones,
-      pxPerDay,
+      linkPolylines,
       scrollX,
       uiScale,
+      viewportHeight,
       viewportWidth,
     ],
   );
 
   const resolver = useMemo((): SpeechBubbleKindResolver => {
     return {
-      select: chartMilestoneSpeechBubbles,
+      select: chartLinkSpeechBubbles,
       layout: (bubbleList, measuredHeightFor) => {
         const env = {
           ...layoutEnv,
           measuredHeightFor,
         };
-        const map = layoutVisibleChartMilestoneBubblePaints(bubbleList, env);
+        const map = layoutVisibleChartLinkBubblePaints(bubbleList, env);
         return [...map.values()];
       },
     };
@@ -164,7 +148,7 @@ export function ChartMilestoneBubbles({
 
   return (
     <SpeechBubbleLayer
-      host={CHART_MILESTONE_BUBBLE_HOST}
+      host={CHART_LINK_BUBBLE_HOST}
       resolver={resolver}
       bubbles={bubbles}
       uiScale={uiScale}
@@ -183,7 +167,7 @@ export function ChartMilestoneBubbles({
       linkMode={linkMode}
       chartRetargetContext={chartRetargetContext}
       retargetStaticCandidates={
-        chartRetargetContext?.bandStaticCandidates ?? []
+        chartRetargetContext?.bodyStaticCandidates ?? []
       }
       canEditDocument={canEditDocument}
       speechBubbleEditingId={speechBubbleEditingId}
@@ -192,8 +176,7 @@ export function ChartMilestoneBubbles({
       onCommitSpeechBubbleWidth={onCommitSpeechBubbleWidth}
       onSpeechBubbleDraggingChange={onSpeechBubbleDraggingChange}
       rowRetargetCandidates={rowRetargetCandidates}
-      tailKeyPrefix="chart-ms-tail-"
-      layerVisible={bandHeight > 0}
+      tailKeyPrefix="chart-link-tail-"
       onCommitSpeechBubbleText={onCommitSpeechBubbleText}
       requestEditBubbleId={requestEditBubbleId}
       onRequestEditBubbleConsumed={onRequestEditBubbleConsumed}

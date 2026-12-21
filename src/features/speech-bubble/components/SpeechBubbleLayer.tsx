@@ -57,12 +57,12 @@ import {
   resizeBubbleWidth,
   type SpeechBubbleWidthEdge,
 } from "../model/speechBubbleGesture";
-import type { BubbleBorderWidth } from "../model/viewPreferences";
+import type { BubbleBorderWidth } from "../../../model/viewPreferences";
 import {
   speechBubbleBorderPx,
   type SpeechBubbleBorderWidthLevel,
 } from "../model/speechBubbleBorderWidth";
-import type { BubbleAttach, ScheduleId, SpeechBubble } from "../model/types";
+import type { BubbleAttach, ScheduleId, SpeechBubble } from "../../../model/types";
 
 
 type MoveDrag = {

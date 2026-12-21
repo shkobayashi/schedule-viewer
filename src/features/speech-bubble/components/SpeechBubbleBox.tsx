@@ -8,7 +8,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
-import { EXPLANATION_OVERLAY_CAPTURE_ATTR } from "../model/captureMainForMcp";
+import { EXPLANATION_OVERLAY_CAPTURE_ATTR } from "../../../model/captureMainForMcp";
 import {
   BUBBLE_MOVE_THRESHOLD_PX,
   hitTest,
@@ -28,7 +28,7 @@ import {
   speechBubblePointerModifiers,
   speechBubbleSelectionAction,
 } from "../model/speechBubbleSelection";
-import type { ScheduleId } from "../model/types";
+import type { ScheduleId } from "../../../model/types";
 
 export type SpeechBubbleBoxMarker =
   | "data-chart-bar-bubble"

@@ -1,4 +1,4 @@
-import { EXPLANATION_OVERLAY_CAPTURE_ATTR } from "../model/captureMainForMcp";
+import { EXPLANATION_OVERLAY_CAPTURE_ATTR } from "../../../model/captureMainForMcp";
 import { chartRetargetCandidateStyle } from "../model/chartBubbleRetarget";
 import type { BubbleSnapAnchor } from "../model/bubbleSnapAnchor";
 

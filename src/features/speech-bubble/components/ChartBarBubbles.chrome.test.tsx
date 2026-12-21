@@ -9,19 +9,19 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ChartBarBubbles } from "./ChartBarBubbles";
-import { shouldCaptureNodeForMcp } from "../model/captureMainForMcp";
+import { shouldCaptureNodeForMcp } from "../../../model/captureMainForMcp";
 import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
-import { categoryCollapseKey, computeVisibleRows } from "../model/rows";
-import { buildTimelineTaskAnchors } from "../model/timelineLiveAnchors";
+import { categoryCollapseKey, computeVisibleRows } from "../../../model/rows";
+import { buildTimelineTaskAnchors } from "../../../model/timelineLiveAnchors";
 import {
   MCP_TOOL_EXPLAIN_OVERLAY,
   MCP_TOOL_SELECTED_BUBBLES,
   MCP_TOOL_SET_VIEW,
-} from "../model/mcpToolNames";
-import { parseScheduleText } from "../model/scheduleFile";
-import { documentToJsonString } from "../model/serialize";
-import { DISPLAY_SCALE_LS_KEY } from "../model/uiScale";
-import { SCHEDULE_SCHEMA_VERSION } from "../model/types";
+} from "../../../model/mcpToolNames";
+import { parseScheduleText } from "../../../model/scheduleFile";
+import { documentToJsonString } from "../../../model/serialize";
+import { DISPLAY_SCALE_LS_KEY } from "../../../model/uiScale";
+import { SCHEDULE_SCHEMA_VERSION } from "../../../model/types";
 import type {
   Category,
   ScheduleDocument,
@@ -29,7 +29,7 @@ import type {
   ScheduleId,
   SpeechBubble,
   VisibleRow,
-} from "../model/types";
+} from "../../../model/types";
 import {
   dismissFirstRunIfPresent,
   expandSidebarUntilTask,
@@ -40,12 +40,12 @@ import {
   pressKey,
   realContextMenu,
   realPrimaryClick,
-} from "../test/appDomMount";
+} from "../../../test/appDomMount";
 import {
   clearTimelineTaskBarHoverPointCache,
   fireTimelineBodyMouseMoveOverTaskRow,
   prepareTimelineTaskBarHoverPoint,
-} from "../test/timelineBodyPointerDom";
+} from "../../../test/timelineBodyPointerDom";
 import { expectExpandedBubbleBorderWidths } from "../test/expectExpandedBubbleBorderWidths";
 import {
   CHART_BAR_BUBBLE,
@@ -62,10 +62,10 @@ import {
   waitForMcpScreenBridgeReady,
   type McpScreenBridgeHarness,
 } from "../test/chartBarBubblesAppHarness";
-import { seedRegressionCatalogs } from "../test/scheduleFileFlowTestEnv";
-import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
-import { readRegressionText } from "../test/searchErrorKeysFixtures";
-import type { McpScreenRequest } from "../model/mcpScreenBridgeSnap";
+import { seedRegressionCatalogs } from "../../../test/scheduleFileFlowTestEnv";
+import type { ScheduleFileTauriInvoke } from "../../../test/scheduleFileFlowInvoke";
+import { readRegressionText } from "../../../test/searchErrorKeysFixtures";
+import type { McpScreenRequest } from "../../../model/mcpScreenBridgeSnap";
 
 const TASK_A = CHART_BAR_TASK_A;
 const TASK_B = CHART_BAR_TASK_B;

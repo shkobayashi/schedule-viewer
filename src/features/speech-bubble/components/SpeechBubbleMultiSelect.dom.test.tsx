@@ -3,16 +3,16 @@ import React, { forwardRef, useEffect, useImperativeHandle, useRef } from "react
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SPEECH_BUBBLE_DEFAULT_DX } from "../model/bubbles";
-import { TASK_DRAG_THRESHOLD_PX } from "../model/chartHitTest";
+import { TASK_DRAG_THRESHOLD_PX } from "../../../model/chartHitTest";
 import {
   MCP_TOOL_SELECTED_BUBBLES,
   MCP_TOOL_SELECTED_TASKS,
   MCP_TOOL_SET_VIEW,
-} from "../model/mcpToolNames";
-import { parseScheduleText } from "../model/scheduleFile";
-import { documentToJsonString } from "../model/serialize";
-import type { ScheduleDocument, ScheduleId, SpeechBubble, Task } from "../model/types";
-import { SCHEDULE_SCHEMA_VERSION } from "../model/types";
+} from "../../../model/mcpToolNames";
+import { parseScheduleText } from "../../../model/scheduleFile";
+import { documentToJsonString } from "../../../model/serialize";
+import type { ScheduleDocument, ScheduleId, SpeechBubble, Task } from "../../../model/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../../../model/types";
 import {
   CHART_BAR_BUBBLE,
   CHART_BAR_TASK_A,
@@ -46,11 +46,11 @@ import {
   pressKey,
   realDoubleClick,
   realPrimaryClick,
-} from "../test/appDomMount";
-import { seedRegressionCatalogs } from "../test/scheduleFileFlowTestEnv";
-import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
-import { readRegressionText } from "../test/searchErrorKeysFixtures";
-import type { McpScreenRequest } from "../model/mcpScreenBridgeSnap";
+} from "../../../test/appDomMount";
+import { seedRegressionCatalogs } from "../../../test/scheduleFileFlowTestEnv";
+import type { ScheduleFileTauriInvoke } from "../../../test/scheduleFileFlowInvoke";
+import { readRegressionText } from "../../../test/searchErrorKeysFixtures";
+import type { McpScreenRequest } from "../../../model/mcpScreenBridgeSnap";
 
 const invoke = vi.hoisted(() => vi.fn<ScheduleFileTauriInvoke>());
 const mcpScreenRequestHandler = vi.hoisted(() => ({

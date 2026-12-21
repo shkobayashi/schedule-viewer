@@ -11,7 +11,7 @@ const layoutFilesToScan = [
   path.join(modelDir, "chartMilestoneBubbleLayout.ts"),
   path.join(modelDir, "chartBarBubbleLayout.ts"),
   path.join(modelDir, "chartBubbleRetarget.ts"),
-  path.join(srcRoot, "components/ChartMilestoneBubbles.tsx"),
+  path.join(srcRoot, "features/speech-bubble/components/ChartMilestoneBubbles.tsx"),
 ] as const;
 
 const scrollXMathPattern = /(?:scrollX\s*[+-]|[+-]\s*scrollX)/;

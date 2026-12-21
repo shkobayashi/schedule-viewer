@@ -9,8 +9,8 @@ const srcRoot = path.join(modelDir, "../../..");
 const filesToScan = [
   path.join(modelDir, "bubbleSnapAnchor.ts"),
   path.join(modelDir, "chartBubbleRetarget.ts"),
-  path.join(srcRoot, "components/ChartBubbleRetargetChrome.tsx"),
-  path.join(srcRoot, "components/SidebarBubbles.tsx"),
+  path.join(srcRoot, "features/speech-bubble/components/ChartBubbleRetargetChrome.tsx"),
+  path.join(srcRoot, "features/speech-bubble/components/SidebarBubbles.tsx"),
   path.join(srcRoot, "features/speech-bubble/operations/speechBubbleAddMenu.ts"),
 ] as const;
 

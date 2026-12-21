@@ -7,15 +7,15 @@ import {
   undoDocumentHistory,
   type DocumentHistory,
   type DocumentSnapshot,
-} from "../model/history";
-import type { SpeechBubble } from "../model/types";
+} from "../../../model/history";
+import type { SpeechBubble } from "../../../model/types";
 import {
   buildContextMenuItems,
   type ContextMenuItemHandlers,
-} from "../operations/contextMenuItems";
-import type { ContextMenuItem } from "../operations/contextMenuTypes";
-import { OPERATION_ID } from "../operations/operationIds";
-import { ContextMenu } from "./ContextMenu";
+} from "../../../operations/contextMenuItems";
+import type { ContextMenuItem } from "../../../operations/contextMenuTypes";
+import { OPERATION_ID } from "../../../operations/operationIds";
+import { ContextMenu } from "../../../components/ContextMenu";
 
 const BUBBLE_ID = "a1000001-0000-4000-8000-000000000001";
 

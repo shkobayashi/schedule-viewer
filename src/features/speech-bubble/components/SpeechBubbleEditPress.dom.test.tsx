@@ -9,18 +9,18 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SPEECH_BUBBLE_DEFAULT_DX } from "../model/bubbles";
-import { MCP_TOOL_SET_VIEW } from "../model/mcpToolNames";
-import { parseScheduleText } from "../model/scheduleFile";
-import { documentToJsonString } from "../model/serialize";
-import type { ScheduleDocument } from "../model/types";
-import { SCHEDULE_SCHEMA_VERSION } from "../model/types";
+import { MCP_TOOL_SET_VIEW } from "../../../model/mcpToolNames";
+import { parseScheduleText } from "../../../model/scheduleFile";
+import { documentToJsonString } from "../../../model/serialize";
+import type { ScheduleDocument } from "../../../model/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../../../model/types";
 import {
   dismissFirstRunIfPresent,
   expandSidebarUntilTask,
   flushMicrotasks,
   installMatchMedia,
   mountApp,
-} from "../test/appDomMount";
+} from "../../../test/appDomMount";
 import {
   CHART_BAR_BUBBLE,
   CHART_BAR_TASK_A,
@@ -42,10 +42,10 @@ import {
   CHART_MS_TASK,
   scheduleJsonMilestoneBubble,
 } from "../test/chartMilestoneBubblesAppHarness";
-import { seedRegressionCatalogs } from "../test/scheduleFileFlowTestEnv";
-import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
-import { readRegressionText } from "../test/searchErrorKeysFixtures";
-import type { McpScreenRequest } from "../model/mcpScreenBridgeSnap";
+import { seedRegressionCatalogs } from "../../../test/scheduleFileFlowTestEnv";
+import type { ScheduleFileTauriInvoke } from "../../../test/scheduleFileFlowInvoke";
+import { readRegressionText } from "../../../test/searchErrorKeysFixtures";
+import type { McpScreenRequest } from "../../../model/mcpScreenBridgeSnap";
 
 const PRELOADED_BUBBLE_ID = "f1000001-0000-4000-8000-000000000099";
 const TASK_DESIGN = "e1000001-0000-4000-8000-000000000002";

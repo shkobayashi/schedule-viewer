@@ -2,11 +2,11 @@
 import React, { useRef } from "react";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { MCP_TOOL_SET_VIEW } from "../model/mcpToolNames";
+import { MCP_TOOL_SET_VIEW } from "../../../model/mcpToolNames";
 import { linkSpeechBubbleAddOffer } from "../model/chartLinkBubbleLayout";
 import { bubbleAttachPointOnBox } from "../model/bubbleLayout";
-import { parseScheduleText } from "../model/scheduleFile";
-import { documentToJsonString } from "../model/serialize";
+import { parseScheduleText } from "../../../model/scheduleFile";
+import { documentToJsonString } from "../../../model/serialize";
 import type {
   BubbleAttach,
   ScheduleDocument,
@@ -14,26 +14,26 @@ import type {
   SpeechBubbleTarget,
   Task,
   TaskConnection,
-} from "../model/types";
-import { SCHEDULE_SCHEMA_VERSION } from "../model/types";
+} from "../../../model/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../../../model/types";
 import {
   hitTaskAnchor,
   hitTaskResizeEdge,
   taskBarContainsPoint,
   TASK_HANDLE_WIDTH,
-} from "../model/chartHitTest";
+} from "../../../model/chartHitTest";
 import {
   isBrokenLink,
   nearestLinkHit,
   pointOnPolylineAtRatio,
-} from "../model/dependencies";
-import { LAYOUT_BAR_HEIGHT, LAYOUT_ROW_HEIGHT } from "../model/layoutSizes";
+} from "../../../model/dependencies";
+import { LAYOUT_BAR_HEIGHT, LAYOUT_ROW_HEIGHT } from "../../../model/layoutSizes";
 import {
   buildTimelineLinkPolylines,
   type TimelineLinkPolyline,
-} from "../model/timelineLinkPolylines";
-import { prepareTimelineConnectionArcs } from "../model/timelinePreparedConnectionArcs";
-import type { TimelineLiveAnchor } from "../model/timelineLiveAnchors";
+} from "../../../model/timelineLinkPolylines";
+import { prepareTimelineConnectionArcs } from "../../../model/timelinePreparedConnectionArcs";
+import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
 import {
   dismissFirstRunIfPresent,
   expandSidebarUntilTask,
@@ -43,7 +43,7 @@ import {
   pressKey,
   realContextMenu,
   realPrimaryClick,
-} from "../test/appDomMount";
+} from "../../../test/appDomMount";
 import {
   CHART_BAR_TASK_A,
   readCurrentScheduleDocument,
@@ -64,10 +64,10 @@ import {
   CHART_MS_ID,
   CHART_MS_TASK,
 } from "../test/chartMilestoneBubblesAppHarness";
-import { seedRegressionCatalogs } from "../test/scheduleFileFlowTestEnv";
-import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
-import { readRegressionText } from "../test/searchErrorKeysFixtures";
-import type { McpScreenRequest } from "../model/mcpScreenBridgeSnap";
+import { seedRegressionCatalogs } from "../../../test/scheduleFileFlowTestEnv";
+import type { ScheduleFileTauriInvoke } from "../../../test/scheduleFileFlowInvoke";
+import { readRegressionText } from "../../../test/searchErrorKeysFixtures";
+import type { McpScreenRequest } from "../../../model/mcpScreenBridgeSnap";
 
 type KonvaHandler = (e: {
   cancelBubble: boolean;

@@ -38,7 +38,7 @@ import {
   speechBubbleBorderPx,
   type SpeechBubbleBorderWidthLevel,
 } from "../model/speechBubbleBorderWidth";
-import type { StickyLayout } from "../model/stickyRows";
+import type { StickyLayout } from "../../../model/stickyRows";
 import { useSpeechBubblePointer } from "../hooks/useSpeechBubblePointer";
 import {
   isSelectableBubbleRegion,
@@ -71,13 +71,13 @@ import {
   resizeBubbleWidth,
   type SpeechBubbleWidthEdge,
 } from "../model/speechBubbleGesture";
-import type { BubbleBorderWidth } from "../model/viewPreferences";
+import type { BubbleBorderWidth } from "../../../model/viewPreferences";
 import type {
   BubbleAttach,
   ScheduleId,
   SpeechBubble,
   VisibleRow,
-} from "../model/types";
+} from "../../../model/types";
 
 const EMPTY_BUBBLES: readonly SpeechBubble[] = [];
 

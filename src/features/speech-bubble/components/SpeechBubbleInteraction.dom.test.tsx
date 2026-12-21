@@ -8,9 +8,9 @@ import {
   MCP_TOOL_SELECTED_BUBBLES,
   MCP_TOOL_SELECTED_TASKS,
   MCP_TOOL_SET_VIEW,
-} from "../model/mcpToolNames";
-import { parseScheduleText } from "../model/scheduleFile";
-import type { ScheduleDocument } from "../model/types";
+} from "../../../model/mcpToolNames";
+import { parseScheduleText } from "../../../model/scheduleFile";
+import type { ScheduleDocument } from "../../../model/types";
 import {
   CHART_BAR_BUBBLE,
   CHART_BAR_TASK_A,
@@ -46,11 +46,11 @@ import {
   realContextMenu,
   realDoubleClick,
   realPrimaryClick,
-} from "../test/appDomMount";
-import { seedRegressionCatalogs } from "../test/scheduleFileFlowTestEnv";
-import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
-import { readRegressionText } from "../test/searchErrorKeysFixtures";
-import type { McpScreenRequest } from "../model/mcpScreenBridgeSnap";
+} from "../../../test/appDomMount";
+import { seedRegressionCatalogs } from "../../../test/scheduleFileFlowTestEnv";
+import type { ScheduleFileTauriInvoke } from "../../../test/scheduleFileFlowInvoke";
+import { readRegressionText } from "../../../test/searchErrorKeysFixtures";
+import type { McpScreenRequest } from "../../../model/mcpScreenBridgeSnap";
 
 const invoke = vi.hoisted(() => vi.fn<ScheduleFileTauriInvoke>());
 const mcpScreenRequestHandler = vi.hoisted(() => ({

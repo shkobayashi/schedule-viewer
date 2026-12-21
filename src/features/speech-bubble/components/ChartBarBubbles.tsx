@@ -1,17 +1,17 @@
 import { useMemo, type MutableRefObject } from "react";
 import { SpeechBubbleLayer, type SpeechBubbleKindResolver } from "./SpeechBubbleLayer";
 import type { ChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
-import type { BubbleAttach } from "../model/types";
+import type { BubbleAttach } from "../../../model/types";
 import {
   chartBarBubbleLayoutEnvFromTimeline,
   chartBarSpeechBubbles,
   layoutVisibleChartBarBubblePaints,
 } from "../model/chartBarBubbleLayout";
 import type { BubbleSnapAnchor } from "../model/bubbleSnapAnchor";
-import type { TimelineLiveAnchor } from "../model/timelineLiveAnchors";
-import type { StickyLayout } from "../model/stickyRows";
-import type { BubbleBorderWidth } from "../model/viewPreferences";
-import type { ScheduleId, SpeechBubble, VisibleRow } from "../model/types";
+import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
+import type { StickyLayout } from "../../../model/stickyRows";
+import type { BubbleBorderWidth } from "../../../model/viewPreferences";
+import type { ScheduleId, SpeechBubble, VisibleRow } from "../../../model/types";
 
 const CHART_BAR_BUBBLE_HOST = {
   overlayClassName: "chart-bar-bubbles-overlay",

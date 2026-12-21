@@ -5,16 +5,16 @@ import { SPEECH_BUBBLE_DEFAULT_DX } from "../model/bubbles";
 import {
   MCP_TOOL_SELECTED_BUBBLES,
   MCP_TOOL_SET_VIEW,
-} from "../model/mcpToolNames";
-import { parseScheduleText } from "../model/scheduleFile";
+} from "../../../model/mcpToolNames";
+import { parseScheduleText } from "../../../model/scheduleFile";
 import {
   getSpeechBubblePointerTraceEntries,
   isSpeechBubblePointerTraceListening,
   resetSpeechBubblePointerTraceForTests,
   setSpeechBubblePointerTraceEnabled,
 } from "../model/speechBubblePointerTrace";
-import type { ScheduleDocument } from "../model/types";
-import type { McpScreenRequest } from "../model/mcpScreenBridgeSnap";
+import type { ScheduleDocument } from "../../../model/types";
+import type { McpScreenRequest } from "../../../model/mcpScreenBridgeSnap";
 import {
   CHART_BAR_BUBBLE,
   lastMcpReplyText,
@@ -43,14 +43,14 @@ import {
   installMatchMedia,
   mountApp,
   realPrimaryClick,
-} from "../test/appDomMount";
+} from "../../../test/appDomMount";
 import {
   installDomFlowPrereqs,
   seedRegressionCatalogs,
   TASK_DESIGN,
-} from "../test/scheduleFileFlowTestEnv";
-import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
-import { readRegressionText } from "../test/searchErrorKeysFixtures";
+} from "../../../test/scheduleFileFlowTestEnv";
+import type { ScheduleFileTauriInvoke } from "../../../test/scheduleFileFlowInvoke";
+import { readRegressionText } from "../../../test/searchErrorKeysFixtures";
 
 const invoke = vi.hoisted(() => vi.fn<ScheduleFileTauriInvoke>());
 const mcpScreenRequestHandler = vi.hoisted(() => ({

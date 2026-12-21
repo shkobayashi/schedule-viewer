@@ -1,11 +1,11 @@
 import { act } from "@testing-library/react";
 import { expect } from "vitest";
-import { parseScheduleText } from "../model/scheduleFile";
-import { documentToJsonString } from "../model/serialize";
-import { MCP_TOOL_CURRENT_SCHEDULE } from "../model/mcpToolNames";
-import type { McpScreenRequest } from "../model/mcpScreenBridgeSnap";
-import type { ScheduleDocument, SpeechBubble, Task } from "../model/types";
-import { SCHEDULE_SCHEMA_VERSION } from "../model/types";
+import { parseScheduleText } from "../../../model/scheduleFile";
+import { documentToJsonString } from "../../../model/serialize";
+import { MCP_TOOL_CURRENT_SCHEDULE } from "../../../model/mcpToolNames";
+import type { McpScreenRequest } from "../../../model/mcpScreenBridgeSnap";
+import type { ScheduleDocument, SpeechBubble, Task } from "../../../model/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../../../model/types";
 
 export const CHART_MS_GROUP = "c2000001-0000-4000-8000-000000000001";
 export const CHART_MS_ID = "f2000001-0000-4000-8000-000000000001";

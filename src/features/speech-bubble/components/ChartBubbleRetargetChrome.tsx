@@ -8,7 +8,7 @@ import {
   type RefObject,
 } from "react";
 import { flushSync } from "react-dom";
-import { EXPLANATION_OVERLAY_CAPTURE_ATTR } from "../model/captureMainForMcp";
+import { EXPLANATION_OVERLAY_CAPTURE_ATTR } from "../../../model/captureMainForMcp";
 import {
   bubbleRetargetHitSize,
   bubbleRetargetTailHitStrokeWidth,
@@ -48,7 +48,7 @@ import {
   soleSelectedBubbleId,
 } from "../model/speechBubbleSelection";
 import { noteSpeechBubblePointerGesture } from "../model/speechBubblePointerTrace";
-import type { BubbleAttach, ScheduleId, SpeechBubble } from "../model/types";
+import type { BubbleAttach, ScheduleId, SpeechBubble } from "../../../model/types";
 
 function chartRetargetCandidateStyleWithRound(
   x: number,

@@ -10,25 +10,25 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ChartMilestoneBubbles } from "./ChartMilestoneBubbles";
 import { visibleRowRetargetCandidates } from "../model/bubbleLayout";
-import { shouldCaptureNodeForMcp } from "../model/captureMainForMcp";
-import { parseScheduleText } from "../model/scheduleFile";
-import { documentToJsonString } from "../model/serialize";
+import { shouldCaptureNodeForMcp } from "../../../model/captureMainForMcp";
+import { parseScheduleText } from "../../../model/scheduleFile";
+import { documentToJsonString } from "../../../model/serialize";
 import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
-import { categoryCollapseKey, computeVisibleRows } from "../model/rows";
-import { layoutMilestoneBand } from "../model/milestones";
+import { categoryCollapseKey, computeVisibleRows } from "../../../model/rows";
+import { layoutMilestoneBand } from "../../../model/milestones";
 import {
   MCP_TOOL_EXPLAIN_OVERLAY,
   MCP_TOOL_SELECTED_BUBBLES,
   MCP_TOOL_SET_VIEW,
-} from "../model/mcpToolNames";
-import { DISPLAY_SCALE_LS_KEY } from "../model/uiScale";
+} from "../../../model/mcpToolNames";
+import { DISPLAY_SCALE_LS_KEY } from "../../../model/uiScale";
 import type {
   Category,
   Milestone,
   MilestoneGroup,
   ScheduleDocument,
   SpeechBubble,
-} from "../model/types";
+} from "../../../model/types";
 import {
   dismissFirstRunIfPresent,
   expandSidebarUntilTask,
@@ -36,12 +36,12 @@ import {
   mountApp,
   pressKey,
   realPrimaryClick,
-} from "../test/appDomMount";
+} from "../../../test/appDomMount";
 import {
   clearTimelineTaskBarHoverPointCache,
   fireTimelineBodyMouseMoveOverTaskRow,
   prepareTimelineTaskBarHoverPoint,
-} from "../test/timelineBodyPointerDom";
+} from "../../../test/timelineBodyPointerDom";
 import { expectExpandedBubbleBorderWidths } from "../test/expectExpandedBubbleBorderWidths";
 import {
   CHART_MS_BUBBLE,
@@ -59,10 +59,10 @@ import {
   waitForMcpScreenBridgeReady,
   type McpScreenBridgeHarness,
 } from "../test/chartMilestoneBubblesAppHarness";
-import { seedRegressionCatalogs } from "../test/scheduleFileFlowTestEnv";
-import { readRegressionText } from "../test/searchErrorKeysFixtures";
-import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
-import type { McpScreenRequest } from "../model/mcpScreenBridgeSnap";
+import { seedRegressionCatalogs } from "../../../test/scheduleFileFlowTestEnv";
+import { readRegressionText } from "../../../test/searchErrorKeysFixtures";
+import type { ScheduleFileTauriInvoke } from "../../../test/scheduleFileFlowInvoke";
+import type { McpScreenRequest } from "../../../model/mcpScreenBridgeSnap";
 
 const MS_GROUP = CHART_MS_GROUP;
 const MS_ID = CHART_MS_ID;

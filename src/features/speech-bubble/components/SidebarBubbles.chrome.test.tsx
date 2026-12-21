@@ -3,10 +3,10 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { SidebarBubbles } from "./SidebarBubbles";
-import { TimelineExplanationBalloons } from "./TimelineExplanationBalloons";
-import { shouldCaptureNodeForMcp } from "../model/captureMainForMcp";
-import { buildExplanationOverlayGeometry } from "../model/explainOverlayLayout";
-import { parseDate } from "../model/dates";
+import { TimelineExplanationBalloons } from "../../../components/TimelineExplanationBalloons";
+import { shouldCaptureNodeForMcp } from "../../../model/captureMainForMcp";
+import { buildExplanationOverlayGeometry } from "../../../model/explainOverlayLayout";
+import { parseDate } from "../../../model/dates";
 import {
   bubbleRetargetSnapRadius,
   layoutSidebarBubblePaint,
@@ -14,15 +14,15 @@ import {
   sidebarBubbleLayoutEnvForVisibleRows,
   visibleRowRetargetCandidates,
 } from "../model/bubbleLayout";
-import { categoryCollapseKey, computeVisibleRows } from "../model/rows";
-import type { StickyLayout } from "../model/stickyRows";
+import { categoryCollapseKey, computeVisibleRows } from "../../../model/rows";
+import type { StickyLayout } from "../../../model/stickyRows";
 import type {
   Category,
   ScheduleFilters,
   SpeechBubble,
   Task,
   VisibleRow,
-} from "../model/types";
+} from "../../../model/types";
 
 const TASK_A = "e1000001-0000-4000-8000-000000000001";
 const TASK_B = "e1000001-0000-4000-8000-000000000002";

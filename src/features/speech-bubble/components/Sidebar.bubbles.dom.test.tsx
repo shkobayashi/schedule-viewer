@@ -10,11 +10,11 @@ import {
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SPEECH_BUBBLE_DEFAULT_DX } from "../model/bubbles";
-import { parseScheduleText } from "../model/scheduleFile";
-import { documentToJsonString } from "../model/serialize";
-import type { ScheduleDocument } from "../model/types";
-import { SCHEDULE_SCHEMA_VERSION } from "../model/types";
-import App from "../App";
+import { parseScheduleText } from "../../../model/scheduleFile";
+import { documentToJsonString } from "../../../model/serialize";
+import type { ScheduleDocument } from "../../../model/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../../../model/types";
+import App from "../../../App";
 import {
   dismissFirstRunIfPresent,
   expandSidebarUntilTask,
@@ -25,21 +25,21 @@ import {
   realContextMenu,
   realPrimaryClick,
   waitForAppReady,
-} from "../test/appDomMount";
+} from "../../../test/appDomMount";
 import {
   clearTimelineTaskBarHoverPointCache,
   fireTimelineBodyMouseMoveOverTaskRow,
   prepareTimelineTaskBarHoverPoint,
   timelineSetViewScrollXForTaskBar,
-} from "../test/timelineBodyPointerDom";
+} from "../../../test/timelineBodyPointerDom";
 import { expectExpandedBubbleBorderWidths } from "../test/expectExpandedBubbleBorderWidths";
-import { createAppDomInvoke } from "../test/appDomInvoke";
+import { createAppDomInvoke } from "../../../test/appDomInvoke";
 import {
   installDomFlowPrereqs,
   seedRegressionCatalogs,
-} from "../test/scheduleFileFlowTestEnv";
-import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
-import { readRegressionText } from "../test/searchErrorKeysFixtures";
+} from "../../../test/scheduleFileFlowTestEnv";
+import type { ScheduleFileTauriInvoke } from "../../../test/scheduleFileFlowInvoke";
+import { readRegressionText } from "../../../test/searchErrorKeysFixtures";
 import {
   CHART_BAR_TASK_A,
   scheduleJsonFilteredBarBubble,
@@ -50,12 +50,12 @@ import {
   MCP_TOOL_REPLACE_SCHEDULE,
   MCP_TOOL_SELECTED_BUBBLES,
   MCP_TOOL_SET_VIEW,
-} from "../model/mcpToolNames";
-import type { McpScreenRequest } from "../model/mcpScreenBridgeSnap";
-import { buildScheduleHtml } from "../model/exportHtml";
-import { layoutMilestoneBand } from "../model/milestones";
-import { DISPLAY_SCALE_LS_KEY } from "../model/uiScale";
-import { shouldCaptureNodeForMcp } from "../model/captureMainForMcp";
+} from "../../../model/mcpToolNames";
+import type { McpScreenRequest } from "../../../model/mcpScreenBridgeSnap";
+import { buildScheduleHtml } from "../../../model/exportHtml";
+import { layoutMilestoneBand } from "../../../model/milestones";
+import { DISPLAY_SCALE_LS_KEY } from "../../../model/uiScale";
+import { shouldCaptureNodeForMcp } from "../../../model/captureMainForMcp";
 
 const mcpScreenRequestHandler = vi.hoisted(() => ({
   current: null as null | ((event: { payload: McpScreenRequest }) => void),

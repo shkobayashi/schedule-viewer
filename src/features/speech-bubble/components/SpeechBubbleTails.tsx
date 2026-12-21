@@ -1,4 +1,4 @@
-import type { ScheduleId } from "../model/types";
+import type { ScheduleId } from "../../../model/types";
 
 export type SpeechBubbleTailPaint = {
   bubble: { id: ScheduleId };
