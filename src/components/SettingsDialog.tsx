@@ -22,7 +22,7 @@ import { errorMessage } from "../model/errors";
 
 import { usesCommandKey } from "../model/shortcuts";
 import { ModalDialog } from "./ModalDialog";
-import { SpeechBubblePointerTraceSettings } from "./SpeechBubblePointerTraceSettings";
+import { SpeechBubblePointerTraceSettings } from "../features/speech-bubble/components/SpeechBubblePointerTraceSettings";
 import { SettingsChangelogHistory } from "./SettingsChangelogHistory";
 import {
   COLOR_SCHEME_OPTIONS,

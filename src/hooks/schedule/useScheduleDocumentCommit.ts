@@ -15,7 +15,7 @@ import {
   type DocumentHistory,
   type DocumentSnapshot,
 } from "../../model/history";
-import { speechBubblesOrEmpty } from "../../model/bubbles";
+import { speechBubblesOrEmpty } from "../../features/speech-bubble/model/bubbles";
 import { coerceOutlineStorageDocument } from "../../model/mcpEditPlan";
 import {
   REPLACE_SCHEDULE_REJECT_REASON,

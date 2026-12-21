@@ -1,5 +1,5 @@
 import { assigneeIdsEqual, normalizeTaskAssignees, taskAssigneeIds } from "./assigneeIds";
-import { mergeBaselineBubbles } from "./baselineDiffsBubbles";
+import { mergeBaselineBubbles } from "../features/speech-bubble/model/baselineDiffsBubbles";
 import { mergeBaselineConnections } from "./baselineDiffsConnections";
 import {
   documentHasLevels,

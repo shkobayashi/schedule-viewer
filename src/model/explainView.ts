@@ -8,7 +8,7 @@ import {
   groupCollapseKey,
   hierarchyCollapseKey,
 } from "./rows";
-import { speechBubblesOrEmpty } from "./bubbles";
+import { speechBubblesOrEmpty } from "../features/speech-bubble/model/bubbles";
 import type {
   Category,
   Milestone,

@@ -2,7 +2,7 @@ import { assigneeIdsEqual, taskAssigneeIds } from "./assigneeIds";
 import {
   appendBubbleBaselineClassification,
   mergeBaselineBubbles,
-} from "./baselineDiffsBubbles";
+} from "../features/speech-bubble/model/baselineDiffsBubbles";
 import {
   appendConnectionBaselineClassification,
   mergeBaselineConnections,

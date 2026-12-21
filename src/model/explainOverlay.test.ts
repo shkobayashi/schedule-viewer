@@ -10,7 +10,7 @@ import {
 import {
   estimateSidebarBubbleMeasuredHeight,
   layoutSidebarBubblePaint,
-} from "./bubbleLayout";
+} from "../features/speech-bubble/model/bubbleLayout";
 import { explanationMarkVisibleInViewport } from "./explainOverlayLayout";
 import { parseDate } from "./dates";
 import type { Category, Milestone, VisibleRow } from "./types";

@@ -13,7 +13,7 @@ import {
   type ScheduleExcelInput,
 } from "./exportExcel";
 import { dateAreaRightPx, mapChartDateXToExcelDateAreaX } from "./excelBar";
-import { collectExportSpeechBubbleLayouts } from "./exportSpeechBubble";
+import { collectExportSpeechBubbleLayouts } from "../features/speech-bubble/model/exportSpeechBubble";
 import type { GridTier } from "./timeline";
 import { exportLabelWidthForBubbles } from "./exportHtml";
 import { DEFAULT_EXCEL_EXPORT_COLUMNS } from "./excelExportColumns";

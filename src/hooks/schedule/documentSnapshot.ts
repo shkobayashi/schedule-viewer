@@ -1,4 +1,4 @@
-import { cloneBubbles } from "../../model/bubbles";
+import { cloneBubbles } from "../../features/speech-bubble/model/bubbles";
 import { cloneCategories } from "../../model/tasks";
 import { cloneConnections } from "../../model/connections";
 import { cloneOutlineRoot } from "../../model/hierarchy";
