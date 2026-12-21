@@ -1,6 +1,6 @@
-import { contextMenuLabel } from "./operationLabelLink";
-import { OPERATION_ID } from "./operationIds";
-import type { ContextMenuItem } from "./contextMenuTypes";
+import { contextMenuLabel } from "../../../operations/operationLabelLink";
+import { OPERATION_ID } from "../../../operations/operationIds";
+import type { ContextMenuItem } from "../../../operations/contextMenuTypes";
 
 export function speechBubbleAddMenuItem(
   onSelect: () => void,

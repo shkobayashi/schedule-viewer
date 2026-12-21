@@ -10,7 +10,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SPEECH_BUBBLE_DEFAULT_DX } from "../model/bubbles";
-import { parseScheduleText } from "../model/scheduleFile";
+import { parseScheduleText } from "../../../model/scheduleFile";
 import { BUBBLE_MOVE_THRESHOLD_PX } from "../model/speechBubbleGesture";
 import {
   getSpeechBubblePointerTraceEntries,
@@ -18,20 +18,20 @@ import {
   resetSpeechBubblePointerTraceForTests,
   setSpeechBubblePointerTraceEnabled,
 } from "../model/speechBubblePointerTrace";
-import type { ScheduleDocument } from "../model/types";
+import type { ScheduleDocument } from "../../../model/types";
 import {
   dismissFirstRunIfPresent,
   expandSidebarUntilTask,
   installMatchMedia,
   mountApp,
-} from "../test/appDomMount";
+} from "../../../test/appDomMount";
 import {
   installDomFlowPrereqs,
   seedRegressionCatalogs,
   TASK_DESIGN,
-} from "../test/scheduleFileFlowTestEnv";
-import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
-import { readRegressionText } from "../test/searchErrorKeysFixtures";
+} from "../../../test/scheduleFileFlowTestEnv";
+import type { ScheduleFileTauriInvoke } from "../../../test/scheduleFileFlowInvoke";
+import { readRegressionText } from "../../../test/searchErrorKeysFixtures";
 import { useSpeechBubbleSelectionGesture } from "./useSpeechBubbleSelectionGesture";
 import { useSpeechBubblePointerTrace } from "./useSpeechBubblePointerTrace";
 

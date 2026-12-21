@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { speechBubbleDragIsActive } from "../model/speechBubbleGesture";
-import type { ScheduleId } from "../model/types";
+import type { ScheduleId } from "../../../model/types";
 
 export type SpeechBubbleSelectionAtPress = {
   selectedBubbleIds: readonly ScheduleId[];

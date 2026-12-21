@@ -11,7 +11,7 @@ const filesToScan = [
   path.join(modelDir, "chartBubbleRetarget.ts"),
   path.join(srcRoot, "components/ChartBubbleRetargetChrome.tsx"),
   path.join(srcRoot, "components/SidebarBubbles.tsx"),
-  path.join(srcRoot, "operations/speechBubbleAddMenu.ts"),
+  path.join(srcRoot, "features/speech-bubble/operations/speechBubbleAddMenu.ts"),
 ] as const;
 
 const forbiddenTerms = ["target.kind", "candidate.kind", "linkKind"] as const;
