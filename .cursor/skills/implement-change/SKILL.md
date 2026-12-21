@@ -40,7 +40,7 @@ description: >-
 | --- | --- | --- |
 | 着手前 | 入口 [SKILL.md](SKILL.md)（本ファイル） | 実装を始める前（計画の指定に関係なく常に） |
 | 画面と操作（旧は見出しなし、条項 1–57） | [references/screen.md](references/screen.md) | 画面・操作・表示・Konva・入口ラベルなど UI を変えるとき |
-| 状態・モデル・描画・Tauri | [references/state.md](references/state.md) | `src/model/`、hooks、描画、Tauri、MCP 橋を変えるとき |
+| 状態・モデル・描画・Tauri | [references/state.md](references/state.md) | `src/model/` または `src/features/speech-bubble/model/`、hooks、描画、Tauri、MCP 橋を変えるとき |
 | 文書 | [references/docs.md](references/docs.md) | 仕様・マニュアル・CHANGELOG・更新表に触れるとき |
 | テストと確認 | [references/tests.md](references/tests.md) | テスト・回帰表・検査の回し方を変えるとき |
 | 完了条件 | 入口 [SKILL.md](SKILL.md)（本ファイル） | 完了宣言の直前（必須） |

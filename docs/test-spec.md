@@ -1,10 +1,10 @@
 # テスト仕様
 
-何を自動で確かめ、何を手で確かめるかを定める。機能 ID は [外部仕様](external-spec.md#機能) のものである。Vitest の Node 側のテスト名は、各 `src/model/*.test.ts` の `it` と、`src-tauri/src/lib.rs`、`src-tauri/src/recent_files.rs`、`src-tauri/src/json_skills.rs`、`src-tauri/src/mcp_app_data.rs`、`src-tauri/src/mcp_stdio.rs`、`src-tauri/src/schedule_drop.rs`、および Windows では `src-tauri/src/mcp_bridge_windows.rs` の `#[test]` の名前である。Rust の統合試験は `src-tauri/tests/mcp_stdio_client.rs` と `src-tauri/tests/mcp_running_app.rs` の `#[test]` 名を [Rust 表](#rust) に書く。jsdom 側は `src/**/*.test.tsx` の `it` 名を [自動テスト一覧](#自動テスト一覧) の Vitest 表に書く。
+何を自動で確かめ、何を手で確かめるかを定める。機能 ID は [外部仕様](external-spec.md#機能) のものである。Vitest の Node 側のテスト名は、各 `src/model/*.test.ts` と `src/features/speech-bubble/**/*.test.ts` の `it` と、`src-tauri/src/lib.rs`、`src-tauri/src/recent_files.rs`、`src-tauri/src/json_skills.rs`、`src-tauri/src/mcp_app_data.rs`、`src-tauri/src/mcp_stdio.rs`、`src-tauri/src/schedule_drop.rs`、および Windows では `src-tauri/src/mcp_bridge_windows.rs` の `#[test]` の名前である。Rust の統合試験は `src-tauri/tests/mcp_stdio_client.rs` と `src-tauri/tests/mcp_running_app.rs` の `#[test]` 名を [Rust 表](#rust) に書く。jsdom 側は `src/**/*.test.tsx` の `it` 名を [自動テスト一覧](#自動テスト一覧) の Vitest 表に書く。
 
 ## 方針
 
-自動テストの対象は、`src/model/` の純粋関数、Rust 側のパス検査、および `src/**/*.test.tsx`（jsdom）で描くコンポーネントの DOM 特性である。Konva の描画、Tauri のダイアログ、ファイルの監視、配布物は、手で確かめる。
+自動テストの対象は、共有 `src/model/` と `src/features/speech-bubble/model/` の純粋関数、Rust 側のパス検査、および `src/**/*.test.tsx`（jsdom）で描くコンポーネントの DOM 特性である。Konva の描画、Tauri のダイアログ、ファイルの監視、配布物は、手で確かめる。
 
 どの機能 ID も、自動テストか下の手動テストケースの少なくとも一方に対応づける。
 
@@ -18,7 +18,7 @@
 | Vitest（Node） | `npm test` | `src/**/*.test.ts`。環境は Node。先に検証器を生成する |
 | Vitest（jsdom） | `npm test` | `src/**/*.test.tsx`。jsdom と Testing Library。React コンポーネントの DOM 特性（Issue #490、C3 のあと） |
 | Rust | pull request の CI では `cargo test --locked --lib --test mcp_stdio_client`（`src-tauri`。Linux は xvfb 不要）。`tests/mcp_running_app.rs` の通過が期待できる試験は Release ワークフローで `cargo test --test mcp_running_app`（Issue #672）。`#[ignore]` 8 本は夜間の Browser regression ワークフローで `--ignored` を付けて回す。手元の Linux で当該ファイルを回すときは `xvfb-run -a` | `lib.rs`、`json_skills.rs`、MCP 関連のパスとフレーム検査、`tests/mcp_stdio_client.rs` の標準入出力と `--screen` CLI（GUI 不要）、`tests/mcp_running_app.rs` の起動中 GUI 向け MCP 統合試験（Linux は試験用 Vite がポート 1420 で応答することと `DISPLAY` を要する。Windows の Release・夜間ジョブは `npm run build` のあと dev プロファイルで `cargo test --test mcp_running_app --features tauri/custom-protocol` とし、埋め込み `dist/` を読む。起動待ちは、前面の `current_schedule` にシードタスクが載り、開いている全窓が起動復旧を終える（`startupSettled=true`）まで） |
-| ESLint | `npm run lint` | `src` と `scripts` の TypeScript。`dist`、`src-tauri`、`mockup`、`.cursor` は対象外。`src/model/**` と `src/hooks/**` には import 境界（Issue #490 PR 1）。警告の上限を超えると失敗する。上限は [package.json](../package.json) の `lint`（`--max-warnings`） |
+| ESLint | `npm run lint` | `src` と `scripts` の TypeScript。`dist`、`src-tauri`、`mockup`、`.cursor` は対象外。共有 `src/model/**` は hooks / components / operations を import しない。共有 `src/hooks/**` は components を import しない。共有 `src/operations/**` は hooks / components を import しない（機能の hooks / components を含む）。`src/features/speech-bubble/model/**` は機能と共有の hooks / components / operations を import しない。`src/features/speech-bubble/hooks/**` は機能・共有の components を import しない。`src/features/speech-bubble/operations/**` は hooks / components を import しない。警告の上限を超えると失敗する。上限は [package.json](../package.json) の `lint`（`--max-warnings`） |
 | MCP ツール名 | `npm run check:mcp-tool-names` | `mcpToolNames.ts` と `mcp_tool_names.rs` の集合が一致すること |
 | 操作の入口表（段階2） | `npm run check:operation-entries` | `operation-entries.md` 主表の各列とソースカタログ（`operationEntryCatalog.ts`）の機械照合。操作 ID のすべてに右クリック用ラベルがあること（P-CI-06） |
 | エージェント向け文書 | `npm run check:agent-docs` | 根の `AGENTS.md`、`docs/agents-*.md`、`.cursor/rules/*.mdc`、各スキルの `SKILL.md` と `references/*.md`、`src/features/*/AGENTS.md` と `src/features/*/docs/*.md` の相対リンク（ファイルまたは既存ディレクトリ。`#` アンカーは見ない）。コードフェンス内とインラインの `` `...` `` 内は無視。`[text][ref]` 形式と HTML の `href` は見ない。`SKILL.md` の frontmatter に空でない `name` と `description`。`docs/agents-implement-change-51-split.md` の旧→新番号対応表（必須 `52→55`、`53→56`、`54→57`。重複と不正行は拒否。先頭の空白インデントは無視）。`.cursor/skills/implement-change/references/screen.md` の条項 51–57 が各1回（番号のみ。本文の言い換えは可）。`alwaysApply` ルールと根の `AGENTS.md` のバイト数を標準出力へ出す |
