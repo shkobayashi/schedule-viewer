@@ -58,7 +58,7 @@ export type SpeechBubbleExportInput = {
   pxPerDay?: number;
   barHeight?: number;
   timelineStart?: Date;
-  milestoneBandLayout?: import("./milestones").MilestoneBandLayout;
+  milestoneBandLayout?: import("../../../model/milestones").MilestoneBandLayout;
   milestones?: readonly Milestone[];
   milestoneDiamondSize?: number;
   links?: readonly DependencyLink[];

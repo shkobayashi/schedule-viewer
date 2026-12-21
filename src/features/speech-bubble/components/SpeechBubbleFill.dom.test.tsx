@@ -482,7 +482,7 @@ describe("SpeechBubbleFill", () => {
   );
 
   it("speechBubbleFill_guardRejectsFillOnBody", () => {
-    const boxSrc = readFileSync("src/components/SpeechBubbleBox.tsx", "utf8");
+    const boxSrc = readFileSync("src/features/speech-bubble/components/SpeechBubbleBox.tsx", "utf8");
     const speechBubbleTextStart = boxSrc.indexOf("export function SpeechBubbleText");
     expect(speechBubbleTextStart).toBeGreaterThanOrEqual(0);
     const fromSpeechBubbleText = boxSrc.slice(speechBubbleTextStart);
@@ -501,9 +501,9 @@ describe("SpeechBubbleFill", () => {
     expect(bodyRule.includes("background: transparent")).toBe(true);
     expect(bodyRule.includes("8px")).toBe(false);
 
-    const sidebarBubblesSrc = readFileSync("src/components/SidebarBubbles.tsx", "utf8");
+    const sidebarBubblesSrc = readFileSync("src/features/speech-bubble/components/SidebarBubbles.tsx", "utf8");
     expect(sidebarBubblesSrc.includes("bodyFillStyle")).toBe(false);
-    const layerSrc = readFileSync("src/components/SpeechBubbleLayer.tsx", "utf8");
+    const layerSrc = readFileSync("src/features/speech-bubble/components/SpeechBubbleLayer.tsx", "utf8");
     expect(layerSrc.includes("bodyFillStyle")).toBe(false);
   });
 });
