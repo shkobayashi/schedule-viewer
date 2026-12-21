@@ -43,6 +43,12 @@ export default tseslint.config(
                 "../components/**",
                 "../operations",
                 "../operations/**",
+                "../features/speech-bubble/hooks",
+                "../features/speech-bubble/hooks/**",
+                "../features/speech-bubble/components",
+                "../features/speech-bubble/components/**",
+                "../features/speech-bubble/operations",
+                "../features/speech-bubble/operations/**",
               ],
               message:
                 "model は hooks / components / operations を import しない（internal-spec「段 8 の自動検査」）",
@@ -60,7 +66,12 @@ export default tseslint.config(
         {
           patterns: [
             {
-              group: ["../components", "../components/**"],
+              group: [
+                "../components",
+                "../components/**",
+                "../features/speech-bubble/components",
+                "../features/speech-bubble/components/**",
+              ],
               message:
                 "hooks は components を import しない（internal-spec「段 8 の自動検査」）",
             },
@@ -80,6 +91,79 @@ export default tseslint.config(
               group: ["../hooks", "../hooks/**", "../components", "../components/**"],
               message:
                 "operations は hooks / components を import しない（internal-spec「コードの境界」）",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/features/speech-bubble/model/**/*.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "../hooks",
+                "../hooks/**",
+                "../components",
+                "../components/**",
+                "../operations",
+                "../operations/**",
+                "../../../hooks",
+                "../../../hooks/**",
+                "../../../components",
+                "../../../components/**",
+                "../../../operations",
+                "../../../operations/**",
+              ],
+              message:
+                "機能 model は hooks / components / operations（機能・共有）を import しない（internal-spec「段 8 の自動検査」）",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/features/speech-bubble/hooks/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["../components", "../components/**"],
+              message:
+                "機能 hooks は components を import しない（internal-spec「段 8 の自動検査」）",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/features/speech-bubble/operations/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "../hooks",
+                "../hooks/**",
+                "../components",
+                "../components/**",
+                "../../../hooks",
+                "../../../hooks/**",
+                "../../../components",
+                "../../../components/**",
+              ],
+              message:
+                "機能 operations は hooks / components（機能・共有）を import しない（internal-spec「コードの境界」）",
             },
           ],
         },
