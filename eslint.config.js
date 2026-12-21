@@ -49,6 +49,12 @@ export default tseslint.config(
                 "../features/speech-bubble/components/**",
                 "../features/speech-bubble/operations",
                 "../features/speech-bubble/operations/**",
+                "../../features/speech-bubble/hooks",
+                "../../features/speech-bubble/hooks/**",
+                "../../features/speech-bubble/components",
+                "../../features/speech-bubble/components/**",
+                "../../features/speech-bubble/operations",
+                "../../features/speech-bubble/operations/**",
               ],
               message:
                 "model は hooks / components / operations を import しない（internal-spec「段 8 の自動検査」）",
@@ -59,7 +65,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["src/hooks/**/*.ts"],
+    files: ["src/hooks/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [
         "error",
@@ -71,6 +77,8 @@ export default tseslint.config(
                 "../components/**",
                 "../features/speech-bubble/components",
                 "../features/speech-bubble/components/**",
+                "../../features/speech-bubble/components",
+                "../../features/speech-bubble/components/**",
               ],
               message:
                 "hooks は components を import しない（internal-spec「段 8 の自動検査」）",
