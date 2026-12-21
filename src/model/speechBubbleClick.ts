@@ -40,7 +40,10 @@ export function speechBubbleClickDecision(input: {
     }
     if (input.clickCount === 2) {
       const hit = hitTest({ target: input.target });
-      if (hit.kind === "hit" && hit.region === "edge") {
+      if (
+        hit.kind === "outside" ||
+        (hit.kind === "hit" && (hit.region === "edge" || hit.region === "tail"))
+      ) {
         return input.linkMode ? "none" : "select";
       }
       return "start-edit";

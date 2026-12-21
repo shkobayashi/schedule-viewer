@@ -16,6 +16,77 @@ describe("speechBubbleClickDecision", () => {
     ).toBe("select");
   });
 
+  it("speechBubbleClickDecision_doubleClickOnTailSelectsLikeClick", () => {
+    const tail = document.createElement("div");
+    tail.className = "sidebar-bubble-tail-hit";
+    tail.setAttribute("data-bubble-id", "b1");
+    expect(
+      speechBubbleClickDecision({
+        target: tail,
+        clickCount: 2,
+        linkMode: false,
+      }),
+    ).toBe("select");
+    expect(
+      speechBubbleClickDecision({
+        target: tail,
+        clickCount: 2,
+        linkMode: true,
+      }),
+    ).toBe("none");
+  });
+
+  it("speechBubbleClickDecision_doubleClickOnRetargetHandleSelectsLikeClick", () => {
+    const handle = document.createElement("div");
+    handle.className = "sidebar-bubble-retarget-handle";
+    handle.setAttribute("data-bubble-id", "b1");
+    expect(
+      speechBubbleClickDecision({
+        target: handle,
+        clickCount: 2,
+        linkMode: false,
+      }),
+    ).toBe("select");
+    expect(
+      speechBubbleClickDecision({
+        target: handle,
+        clickCount: 2,
+        linkMode: true,
+      }),
+    ).toBe("none");
+  });
+
+  it("speechBubbleClickDecision_doubleClickOutsideSelectsLikeClick", () => {
+    const outside = document.createElement("div");
+    expect(
+      speechBubbleClickDecision({
+        target: outside,
+        clickCount: 2,
+        linkMode: false,
+      }),
+    ).toBe("select");
+    expect(
+      speechBubbleClickDecision({
+        target: outside,
+        clickCount: 2,
+        linkMode: true,
+      }),
+    ).toBe("none");
+  });
+
+  it("speechBubbleClickDecision_quadrupleClickOnTailStartsEdit", () => {
+    const tail = document.createElement("div");
+    tail.className = "sidebar-bubble-tail-hit";
+    tail.setAttribute("data-bubble-id", "b1");
+    expect(
+      speechBubbleClickDecision({
+        target: tail,
+        clickCount: 4,
+        linkMode: false,
+      }),
+    ).toBe("start-edit");
+  });
+
   it("speechBubbleClickDecision_doubleClickOnEdgeSelectsLikeClick", () => {
     const edge = document.createElement("div");
     edge.className = "sidebar-bubble-edge-hit";
@@ -138,6 +209,7 @@ describe("speechBubbleClickDecision", () => {
   it("speechBubbleClickDecision_textSpanDoubleClickStartsEdit", () => {
     const textSpan = document.createElement("span");
     textSpan.className = "sidebar-bubble-text";
+    textSpan.setAttribute("data-bubble-id", "b1");
     const textNode = document.createTextNode("hello");
     textSpan.appendChild(textNode);
     expect(
