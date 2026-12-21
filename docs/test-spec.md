@@ -226,16 +226,16 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 
 | ファイル | ケース | 機能 ID |
 | --- | --- | --- |
-| `src/model/speechBubblePointerTrace.test.ts` | `pointer trace ring keeps the newest 500 entries` | — |
+| `src/features/speech-bubble/model/speechBubblePointerTrace.test.ts` | `pointer trace ring keeps the newest 500 entries` | — |
 | 同上 | `pointer trace export includes app version os platform and uiScale` | — |
-| `src/hooks/useSpeechBubblePointerTrace.test.tsx` | `pointer trace stays empty and adds no listeners while off` | — |
+| `src/features/speech-bubble/hooks/useSpeechBubblePointerTrace.test.tsx` | `pointer trace stays empty and adds no listeners while off` | — |
 | 同上 | `pointer trace records a mounted pointer sequence in order while on` | — |
 | 同上 | `pointer trace records press and selection apply in order` | — |
 | 同上 | `pointer trace keeps the opening pointerdown press and drag-start across a long unselected drag` | — |
-| `src/model/speechBubblePointerTraceExport.test.ts` | `pointer trace save and clipboard send app version os platform and uiScale` | — |
-| `src/components/SpeechBubblePointerTraceSettings.test.tsx` | `pointer trace settings checkbox starts off` | — |
+| `src/features/speech-bubble/model/speechBubblePointerTraceExport.test.ts` | `pointer trace save and clipboard send app version os platform and uiScale` | — |
+| `src/features/speech-bubble/components/SpeechBubblePointerTraceSettings.test.tsx` | `pointer trace settings checkbox starts off` | — |
 | 同上 | `pointer trace settings and recording stay off in production builds` | — |
-| `src/components/SpeechBubblePointerTracePlaces.dom.test.tsx` | `pointer trace records press then drag-start for every bubble place` | — |
+| `src/features/speech-bubble/components/SpeechBubblePointerTracePlaces.dom.test.tsx` | `pointer trace records press then drag-start for every bubble place` | — |
 | 同上 | `pointer trace records press then drag-start once from the retarget handle at every bubble place` | — |
 | 同上 | `pointer trace records press then drag-start once from the retarget hit at every bubble place` | — |
 
