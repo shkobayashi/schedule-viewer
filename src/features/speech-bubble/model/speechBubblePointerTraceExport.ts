@@ -1,5 +1,4 @@
-// 色一覧ではなく、吹き出しのポインター診断 JSON を書き出す。
-// スケジュール JSON や open-windows には書かない。
+// 責務: 吹き出しのポインター診断を JSON として保存またはコピーする。
 
 import { getVersion } from "@tauri-apps/api/app";
 import { invoke, isTauri } from "@tauri-apps/api/core";

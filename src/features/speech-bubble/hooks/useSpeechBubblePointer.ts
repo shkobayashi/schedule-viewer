@@ -1,3 +1,5 @@
+// 責務: 吹き出し選択中に、外側で離したら選択を外す。
+
 import { useEffect, useRef } from "react";
 import { clearsSpeechBubbleSelectionOnOutsidePointerDown } from "../model/speechBubbleGesture";
 

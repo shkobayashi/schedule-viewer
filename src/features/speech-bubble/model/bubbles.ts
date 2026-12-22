@@ -1,3 +1,5 @@
+// 責務: 吹き出しの検証、保存、見た目の値、表示順など、文書上の吹き出し操作をまとめる。
+
 import {
   connectionLinkExistsInDocument,
   predecessorLinkExistsInDocument,

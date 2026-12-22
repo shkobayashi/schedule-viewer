@@ -1,3 +1,5 @@
+// 責務: 吹き出し本文の編集開始、確定、空文、フォーカスを扱う。
+
 import {
   useCallback,
   useEffect,

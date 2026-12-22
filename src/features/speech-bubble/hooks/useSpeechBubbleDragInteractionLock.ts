@@ -1,3 +1,5 @@
+// 責務: ドラッグ中に、対象以外のポインター操作を止める。
+
 import { useEffect, useRef } from "react";
 import {
   speechBubbleDragLockAllowsPointerTarget,

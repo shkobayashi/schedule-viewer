@@ -1,3 +1,5 @@
+// 責務: マイルストンに付く吹き出しの配置とスナップ候補を計算する。
+
 import { bubbleAttachPointOnBarRect } from "./chartBarBubbleLayout";
 import {
   chartBubbleSpanVisibleInViewport,

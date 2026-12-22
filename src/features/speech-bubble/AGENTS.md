@@ -49,8 +49,66 @@ model・hooks・components・operations・test・docs の分担と依存の向�
 
 吹き出し非表示と説明・保存・MCP の試験は共有フック側に残る。機能内の DOM 試験・モデル試験は、触ったファイルの隣または `test/` ハーネスに置く。操作仕様を根拠にする試験は [docs/testing.md](docs/testing.md) に従う。
 
+## ファイル索引
+
+対象は、このディレクトリの本番 `.ts` / `.tsx` と `test/` の補助ファイルである。`*.test.ts`、`*.test.tsx`、`*.dom.test.tsx`、`*.chrome.test.tsx`、`*.guard.test.ts` と `docs/*.md` は含めない。各対象ファイルの先頭に `// 責務: ` で始まる日本語1文を置く。表はそこから自動生成する。手で直さない。更新は `npm run generate:feature-file-index`。検査は `npm run check:agent-docs` に含まれる。
+
+<!-- feature-file-index:start -->
+| ファイル | 責務 |
+| --- | --- |
+| [components/ChartBarBubbles.tsx](components/ChartBarBubbles.tsx) | 棒チャート上の吹き出しについて、棒専用の位置計算とデータを共通層へ渡す。 |
+| [components/ChartBubbleRetargetChrome.tsx](components/ChartBubbleRetargetChrome.tsx) | 尾の付け替え当たりと候補を描き、ドラッグして離した位置で付け替えを確定する。 |
+| [components/ChartLinkBubbles.tsx](components/ChartLinkBubbles.tsx) | 前後線と繋がり線の吹き出しについて、線専用の位置計算とデータを共通層へ渡す。 |
+| [components/ChartMilestoneBubbles.tsx](components/ChartMilestoneBubbles.tsx) | マイルストン菱形の吹き出しについて、菱形専用の位置計算とデータを共通層へ渡す。 |
+| [components/chartSpeechBubbleHostProps.tsx](components/chartSpeechBubbleHostProps.tsx) | 棒・菱形・繋がりのホストが共通で使う操作 props を層へ渡す。 |
+| [components/SidebarBubbles.tsx](components/SidebarBubbles.tsx) | 左一覧の吹き出しの並び、位置、付け替え、削除、自動選択、破棄、ホイール、Enter を受け持つ。 |
+| [components/SidebarChartBarRetargetOverlay.tsx](components/SidebarChartBarRetargetOverlay.tsx) | 左一覧から棒へ付け替えるときの候補表示を重ねる。 |
+| [components/SpeechBubbleBox.tsx](components/SpeechBubbleBox.tsx) | 吹き出し1つの本文、畳み、装飾、辺と角の当たりを描く。 |
+| [components/SpeechBubbleLayer.tsx](components/SpeechBubbleLayer.tsx) | チャート上の吹き出し層として、選択・移動・編集の共通操作をまとめる。 |
+| [components/SpeechBubblePaintedBoxes.tsx](components/SpeechBubblePaintedBoxes.tsx) | 計算済みの配置から、箱と本文をまとめて描く。 |
+| [components/SpeechBubblePointerTraceSettings.tsx](components/SpeechBubblePointerTraceSettings.tsx) | 開発用のポインター診断について、記録の切り替えと保存とコピーを出す。 |
+| [components/SpeechBubbleTails.tsx](components/SpeechBubbleTails.tsx) | 吹き出しの尾の線を描く。 |
+| [hooks/useSpeechBubbleBoxInteraction.ts](hooks/useSpeechBubbleBoxInteraction.ts) | 箱の移動、幅変更、押下時の選択記録、ウィンドウの pointer を扱う。 |
+| [hooks/useSpeechBubbleDragEscape.ts](hooks/useSpeechBubbleDragEscape.ts) | ドラッグ中の Esc で、押下時点の選択へ戻す。 |
+| [hooks/useSpeechBubbleDragInteractionLock.ts](hooks/useSpeechBubbleDragInteractionLock.ts) | ドラッグ中に、対象以外のポインター操作を止める。 |
+| [hooks/useSpeechBubblePointer.ts](hooks/useSpeechBubblePointer.ts) | 吹き出し選択中に、外側で離したら選択を外す。 |
+| [hooks/useSpeechBubblePointerTrace.ts](hooks/useSpeechBubblePointerTrace.ts) | 開発用に、吹き出し上のポインター軌跡を記録する。 |
+| [hooks/useSpeechBubbleSelectionGesture.ts](hooks/useSpeechBubbleSelectionGesture.ts) | 部位へのポインター操作から、吹き出しの選択ジェスチャを決める。 |
+| [hooks/useSpeechBubbleTextEdit.ts](hooks/useSpeechBubbleTextEdit.ts) | 吹き出し本文の編集開始、確定、空文、フォーカスを扱う。 |
+| [model/baselineDiffsBubbles.ts](model/baselineDiffsBubbles.ts) | 基準スケジュールとの吹き出し差分を分類し、表示用にまとめる。 |
+| [model/bubbleAttach.ts](model/bubbleAttach.ts) | 吹き出しの付け位置（辺と比率）を読み書きし、既定値へ揃える。 |
+| [model/bubbleGraph.ts](model/bubbleGraph.ts) | 吹き出しの親子関係を辿り、付け替えや循環を判定する。 |
+| [model/bubbleLayout.ts](model/bubbleLayout.ts) | 行やチャート上の吹き出し位置、当たり、スナップの共通計算をする。 |
+| [model/bubbleLinkTarget.ts](model/bubbleLinkTarget.ts) | 前後関係と繋がりの線に、吹き出しを付けられるかを判定する。 |
+| [model/bubbles.ts](model/bubbles.ts) | 吹き出しの検証、保存、見た目の値、表示順など、文書上の吹き出し操作をまとめる。 |
+| [model/bubbleScheduleDiff.ts](model/bubbleScheduleDiff.ts) | 画面とファイルの吹き出し差分行を作る。 |
+| [model/bubbleSnapAnchor.ts](model/bubbleSnapAnchor.ts) | 付け替え先の候補から、最も近いスナップ錨を選ぶ。 |
+| [model/chartBarBubbleLayout.ts](model/chartBarBubbleLayout.ts) | 棒に付く吹き出しの配置、追加位置、スナップ候補を計算する。 |
+| [model/chartBubbleRetarget.ts](model/chartBubbleRetarget.ts) | チャート上の付け替え候補と、ドラッグ中の吸着位置を決める。 |
+| [model/chartBubbleViewport.ts](model/chartBubbleViewport.ts) | チャート吹き出しの横座標を、表示座標と内容座標のあいだで揃える。 |
+| [model/chartLinkBubbleLayout.ts](model/chartLinkBubbleLayout.ts) | 前後線と繋がり線に付く吹き出しの配置とスナップ候補を計算する。 |
+| [model/chartMilestoneBubbleLayout.ts](model/chartMilestoneBubbleLayout.ts) | マイルストンに付く吹き出しの配置とスナップ候補を計算する。 |
+| [model/exportSpeechBubble.ts](model/exportSpeechBubble.ts) | HTML・SVG・Excel 書き出し用に、吹き出しの図形と文字を組み立てる。 |
+| [model/speechBubbleBorderWidth.ts](model/speechBubbleBorderWidth.ts) | 吹き出し枠の太さ段階を、描画用のピクセル幅へ変換する。 |
+| [model/speechBubbleClick.ts](model/speechBubbleClick.ts) | クリック回数に応じて、選択・編集開始・文字範囲のどれにするかを決める。 |
+| [model/speechBubbleCollapseToggle.ts](model/speechBubbleCollapseToggle.ts) | 畳む操作と展開操作のどちらを行うかを決める。 |
+| [model/speechBubbleContextMenu.ts](model/speechBubbleContextMenu.ts) | 右クリックでメニューを出すか、編集中の確定にするかを決める。 |
+| [model/speechBubbleEditPress.ts](model/speechBubbleEditPress.ts) | 編集中の押下が、確定・継続・無視のどれかを決める。 |
+| [model/speechBubbleGesture.ts](model/speechBubbleGesture.ts) | 当たり部位、移動開始、幅変更、ドラッグ状態など、ポインター操作の意味を決める。 |
+| [model/speechBubblePointerDown.ts](model/speechBubblePointerDown.ts) | 押した瞬間に、選択・移動準備・幅変更のどれを始めるかを決める。 |
+| [model/speechBubblePointerTrace.ts](model/speechBubblePointerTrace.ts) | 開発用ポインター診断の記録内容と、有効・無効の状態を持つ。 |
+| [model/speechBubblePointerTraceExport.ts](model/speechBubblePointerTraceExport.ts) | 吹き出しのポインター診断を JSON として保存またはコピーする。 |
+| [model/speechBubbleSelection.ts](model/speechBubbleSelection.ts) | 修飾キーと選択状態から、単一選択・追加選択・操作可否を決める。 |
+| [model/speechBubbleVisibility.ts](model/speechBubbleVisibility.ts) | いま画面に出ている吹き出しと、書き出し対象の吹き出しを選ぶ。 |
+| [operations/speechBubbleAddMenu.ts](operations/speechBubbleAddMenu.ts) | 右クリックメニューの「吹き出しを追加」項目を組み立てる。 |
+| [test/chartBarBubblesAppHarness.ts](test/chartBarBubblesAppHarness.ts) | 棒吹き出しのアプリ試験用に、マウントと操作の補助を置く。 |
+| [test/chartLinkBubblesAppHarness.ts](test/chartLinkBubblesAppHarness.ts) | 線の吹き出しのアプリ試験用に、マウントと操作の補助を置く。 |
+| [test/chartMilestoneBubblesAppHarness.ts](test/chartMilestoneBubblesAppHarness.ts) | マイルストン吹き出しのアプリ試験用に、マウントと操作の補助を置く。 |
+| [test/expectExpandedBubbleBorderWidths.ts](test/expectExpandedBubbleBorderWidths.ts) | 展開中の吹き出し枠の太さを、試験で同じ見方で確かめる。 |
+<!-- feature-file-index:end -->
+
 ## 作業の進め方
 
-1. 変更の種類に合わせ、上表の `docs/*.md` を必要な分だけ開く。
+1. 変更の種類に合わせ、詳細文書の表の `docs/*.md` を必要な分だけ開く。
 2. 判定を足すなら `model/` に関数を足し、各ホストへ同じ戻りの実行を配る。
 3. 外の接点を変えたら、接続側を同じ変更で読み直す。

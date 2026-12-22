@@ -1,3 +1,5 @@
+// 責務: 左一覧から棒へ付け替えるときの候補表示を重ねる。
+
 import { EXPLANATION_OVERLAY_CAPTURE_ATTR } from "../../../model/captureMainForMcp";
 import { chartRetargetCandidateStyle } from "../model/chartBubbleRetarget";
 import type { BubbleSnapAnchor } from "../model/bubbleSnapAnchor";

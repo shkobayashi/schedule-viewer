@@ -1,3 +1,5 @@
+// 責務: 棒チャート上の吹き出しについて、棒専用の位置計算とデータを共通層へ渡す。
+
 import { useMemo } from "react";
 import type { SpeechBubbleKindResolver } from "./SpeechBubbleLayer";
 import {

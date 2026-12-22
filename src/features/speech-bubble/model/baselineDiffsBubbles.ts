@@ -1,3 +1,5 @@
+// 責務: 基準スケジュールとの吹き出し差分を分類し、表示用にまとめる。
+
 import { bubblesEqual, collectRowTargetIds, rowNameMap } from "./bubbles";
 import type { BaselineDiffClassification } from "../../../model/baselineDiffsClassification";
 import type { ScheduleDocument, ScheduleId, SpeechBubble } from "../../../model/types";

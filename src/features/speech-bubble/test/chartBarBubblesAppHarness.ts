@@ -1,3 +1,5 @@
+// 責務: 棒吹き出しのアプリ試験用に、マウントと操作の補助を置く。
+
 import { act } from "@testing-library/react";
 import { expect } from "vitest";
 import { parseScheduleText } from "../../../model/scheduleFile";

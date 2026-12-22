@@ -1,3 +1,5 @@
+// 責務: クリック回数に応じて、選択・編集開始・文字範囲のどれにするかを決める。
+
 import { hitTest } from "./speechBubbleGesture";
 
 export type SpeechBubbleClickDecision =

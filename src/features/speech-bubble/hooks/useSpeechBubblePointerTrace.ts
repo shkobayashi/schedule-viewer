@@ -1,3 +1,5 @@
+// 責務: 開発用に、吹き出し上のポインター軌跡を記録する。
+
 import { useEffect, useSyncExternalStore } from "react";
 import { hitTest } from "../model/speechBubbleGesture";
 import {

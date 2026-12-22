@@ -7,6 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { collectFeatureFileIndexErrors } from "./feature-file-index.mjs";
 
 const defaultRepoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -480,6 +481,7 @@ export function runCheckAgentDocs(root = defaultRepoRoot) {
   const errors = [
     ...collectLinkErrors(root),
     ...collectClauseMoveErrors(root),
+    ...collectFeatureFileIndexErrors(root),
   ];
   if (errors.length > 0) {
     console.error("check-agent-docs failed:");
@@ -489,7 +491,7 @@ export function runCheckAgentDocs(root = defaultRepoRoot) {
     process.exit(1);
   }
   console.log(
-    `check-agent-docs ok (${collectAgentDocRelPaths(root).length} agent-doc files; links, frontmatter, clause move table)`,
+    `check-agent-docs ok (${collectAgentDocRelPaths(root).length} agent-doc files; links, frontmatter, clause move table, feature file index)`,
   );
 }
 

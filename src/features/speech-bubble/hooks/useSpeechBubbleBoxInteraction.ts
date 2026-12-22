@@ -1,3 +1,5 @@
+// 責務: 箱の移動、幅変更、押下時の選択記録、ウィンドウの pointer を扱う。
+
 import {
   useCallback,
   useEffect,

@@ -1,3 +1,5 @@
+// 責務: 左一覧の吹き出しの並び、位置、付け替え、削除、自動選択、破棄、ホイール、Enter を受け持つ。
+
 import {
   useCallback,
   useEffect,
