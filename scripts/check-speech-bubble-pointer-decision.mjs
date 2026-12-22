@@ -14,6 +14,7 @@ const files = [
   "src/features/speech-bubble/components/ChartLinkBubbles.tsx",
   "src/features/speech-bubble/components/ChartBubbleRetargetChrome.tsx",
   "src/features/speech-bubble/hooks/useSpeechBubbleSelectionGesture.ts",
+  "src/features/speech-bubble/hooks/useSpeechBubbleBoxInteraction.ts",
 ];
 
 const patterns = [
