@@ -47,7 +47,7 @@ model・hooks・components・operations・test・docs の分担と依存の向�
 
 ## 試験の置き場
 
-吹き出し非表示と説明・保存・MCP の試験は共有フック側に残る。機能内の DOM 試験・モデル試験は、触ったファイルの隣または `test/` ハーネスに置く。操作仕様を根拠にする試験は [docs/testing.md](docs/testing.md) に従う。
+吹き出し非表示と説明・保存・MCP の試験は共有フック側に残る。単体試験は触った本番ファイルの隣に置く。機能シナリオ試験は `feature-tests/` に置く。構造ガード試験は `guards/` に置く。試験ハーネスは `test/` に置く。操作仕様を根拠にする試験は [docs/testing.md](docs/testing.md) に従う。
 
 ## ファイル索引
 

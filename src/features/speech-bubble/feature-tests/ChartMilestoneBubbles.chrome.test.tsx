@@ -8,7 +8,7 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ChartMilestoneBubbles } from "./ChartMilestoneBubbles";
+import { ChartMilestoneBubbles } from "../components/ChartMilestoneBubbles";
 import { visibleRowRetargetCandidates } from "../model/bubbleLayout";
 import { shouldCaptureNodeForMcp } from "../../../model/captureMainForMcp";
 import { parseScheduleText } from "../../../model/scheduleFile";
