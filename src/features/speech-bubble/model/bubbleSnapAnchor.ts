@@ -1,3 +1,5 @@
+// 責務: 付け替え先の候補から、最も近いスナップ錨を選ぶ。
+
 import { bubbleRetargetWouldCycle } from "./bubbleGraph";
 import type {
   BubbleAttach,

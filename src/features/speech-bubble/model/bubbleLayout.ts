@@ -1,3 +1,5 @@
+// 責務: 行やチャート上の吹き出し位置、当たり、スナップの共通計算をする。
+
 import { estimateChartTextWidth } from "../../../model/connections";
 import type { StickyDraw } from "../../../model/stickyRows";
 import type {

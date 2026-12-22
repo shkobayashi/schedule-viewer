@@ -1,3 +1,5 @@
+// 責務: チャート上の付け替え候補と、ドラッグ中の吸着位置を決める。
+
 import {
   bubbleAttachPointOnBox,
   bubbleRetargetCandidatesNearExpandedBubbles,

@@ -1,3 +1,5 @@
+// 責務: 前後線と繋がり線に付く吹き出しの配置とスナップ候補を計算する。
+
 import {
   bubbleAttachPointOnBox,
   bubbleBoxInViewport,

@@ -1,3 +1,5 @@
+// 責務: 画面とファイルの吹き出し差分行を作る。
+
 import { bubblesEqual, rowNameMap } from "./bubbles";
 import { isOutlineBranch } from "../../../model/hierarchy";
 import type { DiffNavTarget } from "../../../model/scheduleDiffEntry";

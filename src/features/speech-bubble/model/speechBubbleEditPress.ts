@@ -1,3 +1,5 @@
+// 責務: 編集中の押下が、確定・継続・無視のどれかを決める。
+
 export type SpeechBubbleEditPressEventType =
   | "pointerdown"
   | "click"

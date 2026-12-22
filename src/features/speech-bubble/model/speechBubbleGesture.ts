@@ -1,3 +1,5 @@
+// 責務: 当たり部位、移動開始、幅変更、ドラッグ状態など、ポインター操作の意味を決める。
+
 import type { CSSProperties } from "react";
 import { speechBubbleEditPressDecision } from "./speechBubbleEditPress";
 import type { ScheduleId } from "../../../model/types";

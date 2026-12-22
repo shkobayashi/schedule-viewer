@@ -1,3 +1,5 @@
+// 責務: 吹き出しの付け位置（辺と比率）を読み書きし、既定値へ揃える。
+
 import type {
   BubbleAnchor,
   BubbleAttach,
