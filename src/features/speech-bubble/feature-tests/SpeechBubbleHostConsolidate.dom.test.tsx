@@ -32,6 +32,7 @@ import {
   mountApp,
   openCommandPalette,
   realDoubleClick,
+  realPrimaryClick,
 } from "../../../test/appDomMount";
 import { seedRegressionCatalogs } from "../../../test/scheduleFileFlowTestEnv";
 import type { ScheduleFileTauriInvoke } from "../../../test/scheduleFileFlowInvoke";
@@ -280,6 +281,11 @@ function bodyHost(bubble: HTMLElement): HTMLElement {
   return body;
 }
 
+async function selectBody(bubble: HTMLElement, bubbleId: string, shiftKey = false) {
+  realPrimaryClick(bodyHost(bubble), { ...CHART_BODY_XY, shiftKey });
+  await expectSelectedBubbleIds([bubbleId]);
+}
+
 async function enterLinkMode() {
   fireEvent.click(screen.getByText("設計"));
   await openCommandPalette();
@@ -304,6 +310,14 @@ const POINTER_DOWN_ON_BODY_CASES = FIVE_PLACES.map(
   (place) =>
     [`hostConsolidate_${place}_pointerDownOnBodyDoesNotSelect`, place] as const,
 );
+
+const SELECTED_BODY_DRAG_CASES: Array<readonly [string, SpeechBubblePlace, string]> = [
+  ["hostConsolidate_sidebar_selectedBodyDragAt3pxMoves", "sidebar", "15px"],
+  ["hostConsolidate_bar_selectedBodyDragAt3pxMoves", "bar", "367px"],
+  ["hostConsolidate_milestone_selectedBodyDragAt3pxMoves", "milestone", "152.5px"],
+  ["hostConsolidate_predecessor_selectedBodyDragAt3pxMoves", "predecessor", "213px"],
+  ["hostConsolidate_connection_selectedBodyDragAt3pxMoves", "connection", "202px"],
+];
 
 const BODY_DOUBLE_CLICK_CASES = FIVE_PLACES.map(
   (place) => [`hostConsolidate_${place}_bodyDoubleClickStartsEdit`, place] as const,
@@ -343,6 +357,43 @@ describe("SpeechBubbleHostConsolidate", () => {
       });
       await expectSelectedBubbleIds([]);
       expect(bubble.classList.contains("selected")).toBe(false);
+    },
+    20000,
+  );
+
+  it.each(SELECTED_BODY_DRAG_CASES)(
+    "%s",
+    async (_testName, place, expectedLeft) => {
+      const bubbleId = bubbleIdForPlace(place);
+      const jsonPath = `/tmp/sbhc/${_testName}.json`;
+      await mountForSpeechBubblePlace(place, jsonPath);
+      const bubble = await bubbleHostForPlace(place, bubbleId);
+      await selectBody(bubble, bubbleId);
+      const body = bodyHost(bubble);
+      fireEvent.pointerDown(body, {
+        bubbles: true,
+        buttons: 1,
+        ...CHART_BODY_XY,
+        button: 0,
+        pointerId: 2,
+      });
+      fireEvent.pointerMove(body, {
+        bubbles: true,
+        buttons: 1,
+        clientX: 83,
+        clientY: 80,
+        button: 0,
+        pointerId: 2,
+      });
+      fireEvent.pointerUp(body, {
+        bubbles: true,
+        clientX: 83,
+        clientY: 80,
+        button: 0,
+        pointerId: 2,
+      });
+      expect(bubble.style.left).toBe(expectedLeft);
+      await expectSelectedBubbleIds([bubbleId]);
     },
     20000,
   );

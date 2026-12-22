@@ -1567,6 +1567,11 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `hostConsolidate_milestone_pointerDownOnBodyDoesNotSelect` | EDIT-24 |
 | 同上 | `hostConsolidate_predecessor_pointerDownOnBodyDoesNotSelect` | EDIT-24 |
 | 同上 | `hostConsolidate_connection_pointerDownOnBodyDoesNotSelect` | EDIT-24 |
+| 同上 | `hostConsolidate_sidebar_selectedBodyDragAt3pxMoves` | EDIT-24 |
+| 同上 | `hostConsolidate_bar_selectedBodyDragAt3pxMoves` | EDIT-24 |
+| 同上 | `hostConsolidate_milestone_selectedBodyDragAt3pxMoves` | EDIT-24 |
+| 同上 | `hostConsolidate_predecessor_selectedBodyDragAt3pxMoves` | EDIT-24 |
+| 同上 | `hostConsolidate_connection_selectedBodyDragAt3pxMoves` | EDIT-24 |
 | 同上 | `hostConsolidate_sidebar_bodyDoubleClickStartsEdit` | EDIT-24 |
 | 同上 | `hostConsolidate_bar_bodyDoubleClickStartsEdit` | EDIT-24 |
 | 同上 | `hostConsolidate_milestone_bodyDoubleClickStartsEdit` | EDIT-24 |

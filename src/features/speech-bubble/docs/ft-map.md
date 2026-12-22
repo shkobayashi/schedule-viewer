@@ -568,11 +568,16 @@ EDIT-24（左一覧の吹き出し）および吹き出し表示・保存・書�
 ### src/features/speech-bubble/feature-tests/SpeechBubbleHostConsolidate.dom.test.tsx
 
 - `src/features/speech-bubble/feature-tests/SpeechBubbleHostConsolidate.dom.test.tsx` の `hostConsolidate_bar_pointerDownOnBodyDoesNotSelect`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleHostConsolidate.dom.test.tsx` の `hostConsolidate_bar_selectedBodyDragAt3pxMoves`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleHostConsolidate.dom.test.tsx` の `hostConsolidate_connection_pointerDownOnBodyDoesNotSelect`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleHostConsolidate.dom.test.tsx` の `hostConsolidate_connection_selectedBodyDragAt3pxMoves`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleHostConsolidate.dom.test.tsx` の `hostConsolidate_linkModeChartOverlaysAriaHidden`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleHostConsolidate.dom.test.tsx` の `hostConsolidate_milestone_pointerDownOnBodyDoesNotSelect`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleHostConsolidate.dom.test.tsx` の `hostConsolidate_milestone_selectedBodyDragAt3pxMoves`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleHostConsolidate.dom.test.tsx` の `hostConsolidate_predecessor_pointerDownOnBodyDoesNotSelect`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleHostConsolidate.dom.test.tsx` の `hostConsolidate_predecessor_selectedBodyDragAt3pxMoves`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleHostConsolidate.dom.test.tsx` の `hostConsolidate_sidebar_pointerDownOnBodyDoesNotSelect`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleHostConsolidate.dom.test.tsx` の `hostConsolidate_sidebar_selectedBodyDragAt3pxMoves`
 
 ### src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx
 
