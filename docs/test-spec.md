@@ -4,7 +4,7 @@
 
 ## 方針
 
-自動テストの対象は、共有 `src/model/` と `src/features/speech-bubble/model/` の純粋関数、Rust 側のパス検査、および `src/**/*.test.tsx`（jsdom）で描くコンポーネントの DOM 特性である。Konva の描画、Tauri のダイアログ、ファイルの監視、配布物は、手で確かめる。
+自動テストの対象は、共有 `src/model/` と `src/features/speech-bubble/model/` の純粋関数、Rust 側のパス検査、および `src/**/*.test.tsx`（jsdom）で描くコンポーネントの DOM 特性である。吹き出しの機能シナリオ試験は `src/features/speech-bubble/feature-tests/`、構造ガード試験は `src/features/speech-bubble/guards/` に置く。Konva の描画、Tauri のダイアログ、ファイルの監視、配布物は、手で確かめる。
 
 どの機能 ID も、自動テストか下の手動テストケースの少なくとも一方に対応づける。
 
@@ -235,7 +235,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `src/features/speech-bubble/model/speechBubblePointerTraceExport.test.ts` | `pointer trace save and clipboard send app version os platform and uiScale` | — |
 | `src/features/speech-bubble/components/SpeechBubblePointerTraceSettings.test.tsx` | `pointer trace settings checkbox starts off` | — |
 | 同上 | `pointer trace settings and recording stay off in production builds` | — |
-| `src/features/speech-bubble/components/SpeechBubblePointerTracePlaces.dom.test.tsx` | `pointer trace records press then drag-start for every bubble place` | — |
+| `src/features/speech-bubble/feature-tests/SpeechBubblePointerTracePlaces.dom.test.tsx` | `pointer trace records press then drag-start for every bubble place` | — |
 | 同上 | `pointer trace records press then drag-start once from the retarget handle at every bubble place` | — |
 | 同上 | `pointer trace records press then drag-start once from the retarget hit at every bubble place` | — |
 
