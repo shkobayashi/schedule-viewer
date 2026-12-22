@@ -6,8 +6,8 @@
  * リポジトリ相対フルパスと試験名が、ソースの it / test / it.each の
  * 先頭列表題と一字違わず対応すること。振る舞いの正しさは保証しない。
  */
-import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
@@ -16,6 +16,7 @@ const root = process.argv[2] ?? repoRoot;
 
 const FT_MAP_PATH = "src/features/speech-bubble/docs/ft-map.md";
 const FEATURE_TESTS_DIR = "src/features/speech-bubble/feature-tests";
+const FEATURE_TEST_FILE_PATTERN = /\.(test|dom\.test|chrome\.test)\.(tsx?)$/;
 
 const errors: string[] = [];
 const fileCache = new Map<string, string>();
@@ -30,15 +31,23 @@ type JsAnalysisEntry = {
 
 const jsAnalysisCache = new Map<string, JsAnalysisEntry>();
 
+const ORPHAN_MARKER = "## 主表に載せていない feature-tests の試験";
+const REGRESSION_PIN_MARKER = "## 回帰ピンの試験";
+const PIN_LIST_MARKER = "## 回帰ピン候補の一覧";
+
 const ftMapText = readRepo(FT_MAP_PATH);
-const ftMapBody = ftMapText.split("## 主表に載せていない feature-tests の試験")[0] ?? ftMapText;
-const orphanSection = ftMapText.includes("## 主表に載せていない feature-tests の試験")
-  ? ftMapText.split("## 主表に載せていない feature-tests の試験").slice(1).join("## 主表に載せていない feature-tests の試験")
+const ftMapBody = ftMapText.split(ORPHAN_MARKER)[0] ?? ftMapText;
+const afterOrphan = ftMapText.includes(ORPHAN_MARKER)
+  ? (ftMapText.split(ORPHAN_MARKER).slice(1).join(ORPHAN_MARKER) ?? "")
   : "";
+const orphanSection = sliceBeforeMarker(afterOrphan, REGRESSION_PIN_MARKER);
+const regressionPinSection = sliceBetweenMarkers(afterOrphan, REGRESSION_PIN_MARKER, PIN_LIST_MARKER);
 
 const unitRows = parseUnitRows(ftMapBody);
 const metrics = parseMetricsTable(ftMapBody);
 const pinListIds = parsePinList(ftMapText);
+
+assertFeatureTestsLayout();
 
 const mainFtRefs = new Set<string>();
 const allMappedFtRefs = new Set<string>();
@@ -53,6 +62,10 @@ for (const row of unitRows) {
     }
   } else {
     for (const ref of refs) {
+      if (ref.file.includes("/feature-tests/regression/")) {
+        errors.push(`主 FT が feature-tests/regression を指している: ${ref.file}`);
+        continue;
+      }
       assertFtRefValid(ref, row.id);
       mainFtRefs.add(refKey(ref));
       allMappedFtRefs.add(refKey(ref));
@@ -60,40 +73,76 @@ for (const row of unitRows) {
   }
 }
 
+const orphanFtRefs = new Set<string>();
 for (const ref of parseFtRefs(orphanSection)) {
   if (!ref.file.startsWith(`${FEATURE_TESTS_DIR}/`)) {
     errors.push(`未掲載一覧のパスが feature-tests 外: ${ref.file}`);
+    continue;
+  }
+  if (isRegressionFeatureTestRel(ref.file)) {
+    errors.push(`未掲載一覧のパスが feature-tests/regression: ${ref.file}`);
     continue;
   }
   assertFtRefValid(ref, "未掲載一覧");
   if (mainFtRefs.has(refKey(ref))) {
     errors.push(`未掲載一覧に主表と重複: ${ref.file}#${ref.name}`);
   }
+  orphanFtRefs.add(refKey(ref));
   allMappedFtRefs.add(refKey(ref));
 }
 
-for (const file of listFeatureTestFiles()) {
+const regressionPinRefs = new Set<string>();
+for (const ref of parseFtRefs(regressionPinSection)) {
+  if (!ref.file.startsWith(`${FEATURE_TESTS_DIR}/regression/`)) {
+    errors.push(`回帰ピンの試験一覧のパスが feature-tests/regression 外: ${ref.file}`);
+    continue;
+  }
+  assertFtRefValid(ref, "回帰ピンの試験一覧");
+  const key = refKey(ref);
+  if (mainFtRefs.has(key) || orphanFtRefs.has(key)) {
+    errors.push(`回帰ピンの試験が主表または未掲載一覧と重複: ${ref.file}#${ref.name}`);
+  }
+  regressionPinRefs.add(key);
+}
+
+for (const file of listTopLevelFeatureTestFiles()) {
   const rel = `${FEATURE_TESTS_DIR}/${file}`;
+  collectUnmappedTopLevelTests(rel, file);
+}
+
+let regressionTestCount = 0;
+for (const file of listRegressionFeatureTestFiles()) {
+  const rel = `${FEATURE_TESTS_DIR}/regression/${file}`;
   const analysis = getJsAnalysis(join(root, rel), file);
   for (const item of analysis.testOccurrences) {
+    regressionTestCount += 1;
     const key = refKey({ file: rel, name: item.name });
-    if (!allMappedFtRefs.has(key)) {
-      errors.push(`feature-tests の試験が対応表に無い: ${rel}#${item.name}`);
+    if (!regressionPinRefs.has(key)) {
+      errors.push(`regression の試験が回帰ピンの試験一覧に無い: ${rel}#${item.name}`);
+    }
+    if (mainFtRefs.has(key) || orphanFtRefs.has(key)) {
+      errors.push(`regression の試験が主表または未掲載一覧に載っている: ${rel}#${item.name}`);
     }
   }
   for (const item of analysis.eachTitleOccurrences) {
+    regressionTestCount += 1;
     const key = refKey({ file: rel, name: item.title });
-    if (!allMappedFtRefs.has(key)) {
-      errors.push(`feature-tests の試験が対応表に無い: ${rel}#${item.title}`);
+    if (!regressionPinRefs.has(key)) {
+      errors.push(`regression の試験が回帰ピンの試験一覧に無い: ${rel}#${item.title}`);
+    }
+    if (mainFtRefs.has(key) || orphanFtRefs.has(key)) {
+      errors.push(`regression の試験が主表または未掲載一覧に載っている: ${rel}#${item.title}`);
     }
   }
   for (const item of analysis.unreadableEachCalls) {
-    errors.push(`feature-tests の it.each の試験名を読めない: ${rel} (${item})`);
+    errors.push(`feature-tests/regression の it.each の試験名を読めない: ${rel} (${item})`);
   }
 }
 
 const counted = countFromRows(unitRows);
-if (metrics) {
+if (metrics == null) {
+  errors.push("定量表を読めない");
+} else {
   if (metrics.totalUnits !== counted.totalUnits) {
     errors.push(`仕様単位の件数が表 ${metrics.totalUnits} と実数 ${counted.totalUnits} で違う`);
   }
@@ -105,6 +154,11 @@ if (metrics) {
   }
   if (metrics.requiredFive !== counted.requiredFive) {
     errors.push(`5か所要否 required の件数が表 ${metrics.requiredFive} と実数 ${counted.requiredFive} で違う`);
+  }
+  if (metrics.regressionTestCount !== regressionTestCount) {
+    errors.push(
+      `feature-tests/regression/ の試験本数が表 ${metrics.regressionTestCount} と実数 ${regressionTestCount} で違う`,
+    );
   }
 }
 
@@ -125,7 +179,7 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `speech-bubble ft-map OK (units ${counted.totalUnits}, main FT ${counted.withMainFt}, pins ${counted.pinCandidates}, required ${counted.requiredFive}, mapped feature-tests ${allMappedFtRefs.size})`,
+  `speech-bubble ft-map OK (units ${counted.totalUnits}, main FT ${counted.withMainFt}, pins ${counted.pinCandidates}, required ${counted.requiredFive}, regression tests ${regressionTestCount}, mapped feature-tests ${allMappedFtRefs.size})`,
 );
 
 function readRepo(path: string): string {
@@ -167,17 +221,20 @@ function parseMetricsTable(text: string): {
   withMainFt: number;
   pinCandidates: number;
   requiredFive: number;
+  regressionTestCount: number;
 } | null {
   const mTotal = text.match(/\| 仕様単位の件数 \| (\d+) \|/);
   const mMain = text.match(/\| 主 FT がある件数 \| (\d+) \|/);
   const mPin = text.match(/\| 回帰ピン候補の件数 \| (\d+) \|/);
   const mReq = text.match(/\| 5か所要否が `required` の件数 \| (\d+) \|/);
-  if (!mTotal || !mMain || !mPin || !mReq) return null;
+  const mRegression = text.match(/\| `?feature-tests\/regression\/`? の試験本数 \| (\d+) \|/);
+  if (!mTotal || !mMain || !mPin || !mReq || !mRegression) return null;
   return {
     totalUnits: Number(mTotal[1]),
     withMainFt: Number(mMain[1]),
     pinCandidates: Number(mPin[1]),
     requiredFive: Number(mReq[1]),
+    regressionTestCount: Number(mRegression[1]),
   };
 }
 
@@ -240,15 +297,93 @@ function assertFtRefValid(ref: FtRef, label: string): void {
   }
   const content = readCached(absolute);
   if (!testRefExistsExact(content, ref.file, ref.name)) {
-    errors.push(`${label} の試験名が ${ref.file} に無い: ${ref.name}`);
+    const message =
+      label === "回帰ピンの試験一覧"
+        ? `回帰ピンの試験一覧の試験名が ${ref.file} に無い: ${ref.name}`
+        : `${label} の試験名が ${ref.file} に無い: ${ref.name}`;
+    errors.push(message);
   }
 }
 
-function listFeatureTestFiles(): string[] {
+function sliceBeforeMarker(text: string, marker: string): string {
+  const idx = text.indexOf(marker);
+  if (idx < 0) return text;
+  return text.slice(0, idx);
+}
+
+function sliceBetweenMarkers(text: string, startMarker: string, endMarker: string): string {
+  const start = text.indexOf(startMarker);
+  if (start < 0) return "";
+  const afterStart = text.slice(start + startMarker.length);
+  const end = afterStart.indexOf(endMarker);
+  return end < 0 ? afterStart : afterStart.slice(0, end);
+}
+
+function isRegressionFeatureTestRel(rel: string): boolean {
+  return rel.startsWith(`${FEATURE_TESTS_DIR}/regression/`);
+}
+
+function assertFeatureTestsLayout(): void {
   const dir = join(root, FEATURE_TESTS_DIR);
+  if (!existsSync(dir)) return;
+  for (const name of readdirSync(dir)) {
+    const absolute = join(dir, name);
+    if (statSync(absolute).isDirectory() && name !== "regression") {
+      errors.push(`feature-tests に regression 以外のサブディレクトリがある: ${name}`);
+    }
+  }
+}
+
+function collectUnmappedTopLevelTests(rel: string, file: string): void {
+  const analysis = getJsAnalysis(join(root, rel), file);
+  for (const item of analysis.testOccurrences) {
+    const key = refKey({ file: rel, name: item.name });
+    if (!allMappedFtRefs.has(key)) {
+      errors.push(`feature-tests の試験が対応表に無い: ${rel}#${item.name}`);
+    }
+  }
+  for (const item of analysis.eachTitleOccurrences) {
+    const key = refKey({ file: rel, name: item.title });
+    if (!allMappedFtRefs.has(key)) {
+      errors.push(`feature-tests の試験が対応表に無い: ${rel}#${item.title}`);
+    }
+  }
+  for (const item of analysis.unreadableEachCalls) {
+    errors.push(`feature-tests の it.each の試験名を読めない: ${rel} (${item})`);
+  }
+}
+
+function listTopLevelFeatureTestFiles(): string[] {
+  const dir = join(root, FEATURE_TESTS_DIR);
+  if (!existsSync(dir)) return [];
   return readdirSync(dir)
     .filter((name) => /\.(test|dom\.test|chrome\.test)\.(tsx?)$/.test(name))
     .sort();
+}
+
+function listRegressionFeatureTestFiles(): string[] {
+  const regressionRoot = join(root, FEATURE_TESTS_DIR, "regression");
+  if (!existsSync(regressionRoot)) return [];
+  const files: string[] = [];
+  walkRegressionFeatureTestFiles(regressionRoot, regressionRoot, files);
+  return files.sort();
+}
+
+function walkRegressionFeatureTestFiles(
+  regressionRoot: string,
+  currentDir: string,
+  files: string[],
+): void {
+  for (const name of readdirSync(currentDir)) {
+    const absolute = join(currentDir, name);
+    if (statSync(absolute).isDirectory()) {
+      walkRegressionFeatureTestFiles(regressionRoot, absolute, files);
+      continue;
+    }
+    if (FEATURE_TEST_FILE_PATTERN.test(name)) {
+      files.push(relative(regressionRoot, absolute));
+    }
+  }
 }
 
 function readCached(absolute: string): string {
