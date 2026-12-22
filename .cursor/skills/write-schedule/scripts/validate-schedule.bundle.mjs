@@ -3507,229 +3507,33 @@ function migrateScheduleV5ToV6(data2) {
   };
 }
 
-// src/model/hierarchy.ts
-var LEGACY_THREE_LEVEL_DEFS = [
-  { name: "\u30AB\u30C6\u30B4\u30EA", meaning: "\u6700\u4E0A\u6BB5\u306E\u898B\u51FA\u3057\u3002" },
-  { name: "\u30B0\u30EB\u30FC\u30D7", meaning: "\u30BF\u30B9\u30AF\u306E\u4E00\u3064\u4E0A\u306E\u898B\u51FA\u3057\u3002" },
-  { name: "\u30BF\u30B9\u30AF", meaning: "\u6700\u4E0B\u6BB5\u3002" }
-];
-var LEGACY_THREE_LEVEL_COUNT = LEGACY_THREE_LEVEL_DEFS.length;
-function isOutlineBranch(node) {
-  return "children" in node && Array.isArray(node.children);
+// src/features/speech-bubble/model/bubbleGraph.ts
+function speechBubblesById(bubbles) {
+  const map = /* @__PURE__ */ new Map();
+  if (bubbles == null) return map;
+  for (const bubble of bubbles) map.set(bubble.id, bubble);
+  return map;
 }
-function isTaskNode(node) {
-  return "start" in node && "end" in node;
-}
-function documentUsesOutlineStorage(doc) {
-  return doc.outline != null && doc.outline.length > 0;
-}
-function collectTasksFromDocument(doc) {
-  const tasks = [];
-  if (documentUsesOutlineStorage(doc) && doc.outline != null) {
-    walkOutlineTasks(doc.outline, tasks);
-    return tasks;
-  }
-  for (const category of doc.categories) {
-    for (const group of category.groups) {
-      tasks.push(...group.tasks);
-    }
-  }
-  return tasks;
-}
-function walkOutlineTasks(nodes, out) {
-  for (const node of nodes) {
-    if (isTaskNode(node)) {
-      out.push(node);
-    } else {
-      walkOutlineTasks(node.children, out);
-    }
-  }
-}
-function findTaskInDocument(categories, outline, id) {
-  if (id == null) return null;
-  for (const category of categories) {
-    for (const group of category.groups) {
-      for (const task of group.tasks) {
-        if (task.id === id) return task;
+function findBubbleTargetCycles(bubbles) {
+  if (bubbles == null) return null;
+  const byId = speechBubblesById(bubbles);
+  for (const bubble of bubbles) {
+    const visited = /* @__PURE__ */ new Set();
+    let current = bubble;
+    while (current.target.kind === "bubble") {
+      if (visited.has(current.id)) {
+        return {
+          bubbleId: bubble.id,
+          message: "\u5439\u304D\u51FA\u3057\u540C\u58EB\u306E\u53D6\u4ED8\u306B\u5FAA\u74B0\u304C\u3042\u308A\u307E\u3059"
+        };
       }
+      visited.add(current.id);
+      const parent = byId.get(current.target.id);
+      if (parent == null) break;
+      current = parent;
     }
-  }
-  if (outline == null) return null;
-  for (const node of outline) {
-    const found = findTaskInOutlineNode(node, id);
-    if (found) return found;
   }
   return null;
-}
-function findTaskInOutlineNode(node, id) {
-  if (isTaskNode(node)) return node.id === id ? node : null;
-  for (const child of node.children) {
-    const found = findTaskInOutlineNode(child, id);
-    if (found) return found;
-  }
-  return null;
-}
-
-// src/design/uiTokens.ts
-var LIGHT_CHROME = {
-  radiusSm: "8px",
-  radiusMd: "12px",
-  radiusLg: "16px",
-  radiusPill: "999px",
-  radiusCard: "calc(14px * var(--s))",
-  radiusDialog: "calc(18px * var(--s))",
-  spaceXs: "calc(4px * var(--s))",
-  spaceSm: "calc(8px * var(--s))",
-  spaceMd: "calc(10px * var(--s))",
-  spaceLg: "calc(14px * var(--s))",
-  spaceMainGap: "calc(10px * var(--s))",
-  fontFamilyUi: 'ui-rounded, "SF Pro Display", system-ui, -apple-system, "Segoe UI", sans-serif',
-  fontSizeCaption: "calc(10px * var(--s))",
-  fontSizeBody: "calc(12px * var(--s))",
-  fontSizeTitle: "calc(13px * var(--s))",
-  fontWeightNormal: "400",
-  fontWeightSemibold: "600",
-  fontWeightBold: "700",
-  lineHeightTight: "1.25",
-  lineHeightBody: "1.45",
-  motionDurationFast: "120ms",
-  motionDurationNormal: "200ms",
-  motionEaseStandard: "cubic-bezier(0.4, 0, 0.2, 1)",
-  borderWidthHairline: "1px",
-  borderWidthFocus: "2px",
-  elevationToolbar: "0 8px 32px rgba(0, 0, 0, 0.25)",
-  elevationCard: "0 4px 24px rgba(0, 0, 0, 0.12)",
-  elevationModal: "0 24px 64px rgba(0, 0, 0, 0.2)",
-  elevationMenu: "",
-  toolbarBg: "#1a1a1a",
-  toolbarFg: "#f5f5f5",
-  toolbarBtnBg: "#333333",
-  toolbarBtnFg: "#f0f0f0",
-  toolbarBtnHoverBg: "#444444",
-  timelineSurfaceBg: "#ffffff",
-  timelineHeaderBorder: "#e5e7eb",
-  settingsNavBg: "#f5f5f7",
-  rowStripe: "rgba(0, 0, 0, 0.025)"
-};
-var DARK_CHROME = {
-  ...LIGHT_CHROME,
-  elevationToolbar: "0 8px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.04)",
-  elevationCard: "0 8px 28px rgba(0, 0, 0, 0.45)",
-  elevationModal: "0 24px 64px rgba(0, 0, 0, 0.55)",
-  toolbarBg: "#2a2b33",
-  toolbarBtnBg: "#3a3b44",
-  toolbarBtnHoverBg: "#454652",
-  timelineSurfaceBg: "var(--surface)",
-  timelineHeaderBorder: "var(--border)",
-  settingsNavBg: "var(--panel)",
-  rowStripe: "rgba(255, 255, 255, 0.03)"
-};
-
-// src/model/statusCatalog.ts
-var STATUSES_SCHEMA_VERSION = 2;
-var BUILTIN_STATUS_ITEMS = [
-  {
-    id: "not-started",
-    name: "\u672A\u7740\u624B",
-    color: {
-      light: { bg: "#E2E6ED", border: "#7d8799" },
-      dark: { bg: "#454b5c", border: "#8a94a6" }
-    },
-    role: "not-started",
-    description: "\u958B\u59CB\u65E5\u304C\u6765\u3066\u3044\u3066\u3082\u3001\u624B\u3092\u4ED8\u3051\u3066\u3044\u306A\u3051\u308C\u3070\u3053\u308C\u306B\u3059\u308B\u3002"
-  },
-  {
-    id: "in-progress",
-    name: "\u9032\u884C\u4E2D",
-    color: {
-      light: { bg: "#DEE3FB", border: "#4C5FD5" },
-      dark: { bg: "#2e3344", border: "#7b8cff" }
-    },
-    role: "started",
-    description: "\u624B\u3092\u4ED8\u3051\u3066\u3044\u3066\u3001\u4F5C\u696D\u304C\u6B8B\u3063\u3066\u3044\u308B\u3002"
-  },
-  {
-    id: "done",
-    name: "\u5B8C\u4E86",
-    color: {
-      light: { bg: "#247A55", border: "#1F6B4A" },
-      dark: { bg: "#3d9a72", border: "#4cb088" }
-    },
-    role: "done",
-    description: "\u4F5C\u696D\u306F\u7D42\u308F\u308A\u3001\u518D\u958B\u3082\u78BA\u8A8D\u3082\u6B8B\u3063\u3066\u3044\u306A\u3044\u3002"
-  }
-];
-var BUILTIN_STATUSES = {
-  schemaVersion: STATUSES_SCHEMA_VERSION,
-  statuses: [...BUILTIN_STATUS_ITEMS]
-};
-
-// src/model/connections.ts
-function connectionPairKey(a, b) {
-  return a < b ? `${a}\0${b}` : `${b}\0${a}`;
-}
-function validateConnections(doc) {
-  const connections = doc.connections;
-  if (connections == null || connections.length === 0) return [];
-  const taskIds = new Set(
-    collectTasksFromDocument(doc).map((task) => task.id)
-  );
-  const issues = [];
-  const seenPairs = /* @__PURE__ */ new Set();
-  for (let i = 0; i < connections.length; i += 1) {
-    const connection = connections[i];
-    const base = `/connections/${i}`;
-    const [a, b] = connection.taskIds;
-    if (a === b) {
-      issues.push({
-        path: `${base}/taskIds`,
-        message: "\u540C\u3058\u30BF\u30B9\u30AF\u540C\u58EB\u306F\u6307\u5B9A\u3067\u304D\u307E\u305B\u3093"
-      });
-      continue;
-    }
-    if (!taskIds.has(a)) {
-      issues.push({
-        path: `${base}/taskIds/0`,
-        message: "\u5B58\u5728\u3057\u306A\u3044\u30BF\u30B9\u30AF ID \u3067\u3059"
-      });
-    }
-    if (!taskIds.has(b)) {
-      issues.push({
-        path: `${base}/taskIds/1`,
-        message: "\u5B58\u5728\u3057\u306A\u3044\u30BF\u30B9\u30AF ID \u3067\u3059"
-      });
-    }
-    const pair = connectionPairKey(a, b);
-    if (seenPairs.has(pair)) {
-      issues.push({
-        path: base,
-        message: "\u540C\u30582\u3064\u306E\u30BF\u30B9\u30AF\u306E\u7E4B\u304C\u308A\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059"
-      });
-    } else {
-      seenPairs.add(pair);
-    }
-    if (connection.label.trim().length === 0) {
-      issues.push({
-        path: `${base}/label`,
-        message: "label \u306F\u7A7A\u767D\u306B\u3067\u304D\u307E\u305B\u3093"
-      });
-    }
-  }
-  return issues;
-}
-
-// src/features/speech-bubble/model/bubbleLinkTarget.ts
-function predecessorLinkExistsInDocument(doc, peerId, successorId) {
-  const toTask = findTaskInDocument(doc.categories, doc.outline, successorId);
-  return toTask?.predecessors.includes(peerId) ?? false;
-}
-function connectionLinkExistsInDocument(doc, id, peer) {
-  const connections = doc.connections;
-  if (connections == null) return false;
-  const key = connectionPairKey(id, peer);
-  return connections.some(
-    (item) => connectionPairKey(item.taskIds[0], item.taskIds[1]) === key
-  );
 }
 
 // src/features/speech-bubble/model/bubbleAttach.ts
@@ -3841,35 +3645,6 @@ function normalizeSpeechBubblesAttachInDocument(doc) {
   return anyChanged ? { ...doc, bubbles } : doc;
 }
 
-// src/features/speech-bubble/model/bubbleGraph.ts
-function speechBubblesById(bubbles) {
-  const map = /* @__PURE__ */ new Map();
-  if (bubbles == null) return map;
-  for (const bubble of bubbles) map.set(bubble.id, bubble);
-  return map;
-}
-function findBubbleTargetCycles(bubbles) {
-  if (bubbles == null) return null;
-  const byId = speechBubblesById(bubbles);
-  for (const bubble of bubbles) {
-    const visited = /* @__PURE__ */ new Set();
-    let current = bubble;
-    while (current.target.kind === "bubble") {
-      if (visited.has(current.id)) {
-        return {
-          bubbleId: bubble.id,
-          message: "\u5439\u304D\u51FA\u3057\u540C\u58EB\u306E\u53D6\u4ED8\u306B\u5FAA\u74B0\u304C\u3042\u308A\u307E\u3059"
-        };
-      }
-      visited.add(current.id);
-      const parent = byId.get(current.target.id);
-      if (parent == null) break;
-      current = parent;
-    }
-  }
-  return null;
-}
-
 // src/model/explanationMarkColor.ts
 var HEX_MARK_COLOR = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 function parseExplanationMarkColor(value) {
@@ -3884,11 +3659,238 @@ function parseExplanationMarkColor(value) {
   return `#${body.toLowerCase()}`;
 }
 
-// src/features/speech-bubble/model/bubbles.ts
+// src/design/uiTokens.ts
+var LIGHT_CHROME = {
+  radiusSm: "8px",
+  radiusMd: "12px",
+  radiusLg: "16px",
+  radiusPill: "999px",
+  radiusCard: "calc(14px * var(--s))",
+  radiusDialog: "calc(18px * var(--s))",
+  spaceXs: "calc(4px * var(--s))",
+  spaceSm: "calc(8px * var(--s))",
+  spaceMd: "calc(10px * var(--s))",
+  spaceLg: "calc(14px * var(--s))",
+  spaceMainGap: "calc(10px * var(--s))",
+  fontFamilyUi: 'ui-rounded, "SF Pro Display", system-ui, -apple-system, "Segoe UI", sans-serif',
+  fontSizeCaption: "calc(10px * var(--s))",
+  fontSizeBody: "calc(12px * var(--s))",
+  fontSizeTitle: "calc(13px * var(--s))",
+  fontWeightNormal: "400",
+  fontWeightSemibold: "600",
+  fontWeightBold: "700",
+  lineHeightTight: "1.25",
+  lineHeightBody: "1.45",
+  motionDurationFast: "120ms",
+  motionDurationNormal: "200ms",
+  motionEaseStandard: "cubic-bezier(0.4, 0, 0.2, 1)",
+  borderWidthHairline: "1px",
+  borderWidthFocus: "2px",
+  elevationToolbar: "0 8px 32px rgba(0, 0, 0, 0.25)",
+  elevationCard: "0 4px 24px rgba(0, 0, 0, 0.12)",
+  elevationModal: "0 24px 64px rgba(0, 0, 0, 0.2)",
+  elevationMenu: "",
+  toolbarBg: "#1a1a1a",
+  toolbarFg: "#f5f5f5",
+  toolbarBtnBg: "#333333",
+  toolbarBtnFg: "#f0f0f0",
+  toolbarBtnHoverBg: "#444444",
+  timelineSurfaceBg: "#ffffff",
+  timelineHeaderBorder: "#e5e7eb",
+  settingsNavBg: "#f5f5f7",
+  rowStripe: "rgba(0, 0, 0, 0.025)"
+};
+var DARK_CHROME = {
+  ...LIGHT_CHROME,
+  elevationToolbar: "0 8px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.04)",
+  elevationCard: "0 8px 28px rgba(0, 0, 0, 0.45)",
+  elevationModal: "0 24px 64px rgba(0, 0, 0, 0.55)",
+  toolbarBg: "#2a2b33",
+  toolbarBtnBg: "#3a3b44",
+  toolbarBtnHoverBg: "#454652",
+  timelineSurfaceBg: "var(--surface)",
+  timelineHeaderBorder: "var(--border)",
+  settingsNavBg: "var(--panel)",
+  rowStripe: "rgba(255, 255, 255, 0.03)"
+};
+
+// src/features/speech-bubble/model/speechBubbleAppearance.ts
 var SPEECH_BUBBLE_FONT_SIZES = /* @__PURE__ */ new Set(["sm", "lg"]);
 function parseSpeechBubbleColor(value) {
   return parseExplanationMarkColor(value);
 }
+
+// src/model/hierarchy.ts
+var LEGACY_THREE_LEVEL_DEFS = [
+  { name: "\u30AB\u30C6\u30B4\u30EA", meaning: "\u6700\u4E0A\u6BB5\u306E\u898B\u51FA\u3057\u3002" },
+  { name: "\u30B0\u30EB\u30FC\u30D7", meaning: "\u30BF\u30B9\u30AF\u306E\u4E00\u3064\u4E0A\u306E\u898B\u51FA\u3057\u3002" },
+  { name: "\u30BF\u30B9\u30AF", meaning: "\u6700\u4E0B\u6BB5\u3002" }
+];
+var LEGACY_THREE_LEVEL_COUNT = LEGACY_THREE_LEVEL_DEFS.length;
+function isOutlineBranch(node) {
+  return "children" in node && Array.isArray(node.children);
+}
+function isTaskNode(node) {
+  return "start" in node && "end" in node;
+}
+function documentUsesOutlineStorage(doc) {
+  return doc.outline != null && doc.outline.length > 0;
+}
+function collectTasksFromDocument(doc) {
+  const tasks = [];
+  if (documentUsesOutlineStorage(doc) && doc.outline != null) {
+    walkOutlineTasks(doc.outline, tasks);
+    return tasks;
+  }
+  for (const category of doc.categories) {
+    for (const group of category.groups) {
+      tasks.push(...group.tasks);
+    }
+  }
+  return tasks;
+}
+function walkOutlineTasks(nodes, out) {
+  for (const node of nodes) {
+    if (isTaskNode(node)) {
+      out.push(node);
+    } else {
+      walkOutlineTasks(node.children, out);
+    }
+  }
+}
+function findTaskInDocument(categories, outline, id) {
+  if (id == null) return null;
+  for (const category of categories) {
+    for (const group of category.groups) {
+      for (const task of group.tasks) {
+        if (task.id === id) return task;
+      }
+    }
+  }
+  if (outline == null) return null;
+  for (const node of outline) {
+    const found = findTaskInOutlineNode(node, id);
+    if (found) return found;
+  }
+  return null;
+}
+function findTaskInOutlineNode(node, id) {
+  if (isTaskNode(node)) return node.id === id ? node : null;
+  for (const child of node.children) {
+    const found = findTaskInOutlineNode(child, id);
+    if (found) return found;
+  }
+  return null;
+}
+
+// src/model/statusCatalog.ts
+var STATUSES_SCHEMA_VERSION = 2;
+var BUILTIN_STATUS_ITEMS = [
+  {
+    id: "not-started",
+    name: "\u672A\u7740\u624B",
+    color: {
+      light: { bg: "#E2E6ED", border: "#7d8799" },
+      dark: { bg: "#454b5c", border: "#8a94a6" }
+    },
+    role: "not-started",
+    description: "\u958B\u59CB\u65E5\u304C\u6765\u3066\u3044\u3066\u3082\u3001\u624B\u3092\u4ED8\u3051\u3066\u3044\u306A\u3051\u308C\u3070\u3053\u308C\u306B\u3059\u308B\u3002"
+  },
+  {
+    id: "in-progress",
+    name: "\u9032\u884C\u4E2D",
+    color: {
+      light: { bg: "#DEE3FB", border: "#4C5FD5" },
+      dark: { bg: "#2e3344", border: "#7b8cff" }
+    },
+    role: "started",
+    description: "\u624B\u3092\u4ED8\u3051\u3066\u3044\u3066\u3001\u4F5C\u696D\u304C\u6B8B\u3063\u3066\u3044\u308B\u3002"
+  },
+  {
+    id: "done",
+    name: "\u5B8C\u4E86",
+    color: {
+      light: { bg: "#247A55", border: "#1F6B4A" },
+      dark: { bg: "#3d9a72", border: "#4cb088" }
+    },
+    role: "done",
+    description: "\u4F5C\u696D\u306F\u7D42\u308F\u308A\u3001\u518D\u958B\u3082\u78BA\u8A8D\u3082\u6B8B\u3063\u3066\u3044\u306A\u3044\u3002"
+  }
+];
+var BUILTIN_STATUSES = {
+  schemaVersion: STATUSES_SCHEMA_VERSION,
+  statuses: [...BUILTIN_STATUS_ITEMS]
+};
+
+// src/model/connections.ts
+function connectionPairKey(a, b) {
+  return a < b ? `${a}\0${b}` : `${b}\0${a}`;
+}
+function validateConnections(doc) {
+  const connections = doc.connections;
+  if (connections == null || connections.length === 0) return [];
+  const taskIds = new Set(
+    collectTasksFromDocument(doc).map((task) => task.id)
+  );
+  const issues = [];
+  const seenPairs = /* @__PURE__ */ new Set();
+  for (let i = 0; i < connections.length; i += 1) {
+    const connection = connections[i];
+    const base = `/connections/${i}`;
+    const [a, b] = connection.taskIds;
+    if (a === b) {
+      issues.push({
+        path: `${base}/taskIds`,
+        message: "\u540C\u3058\u30BF\u30B9\u30AF\u540C\u58EB\u306F\u6307\u5B9A\u3067\u304D\u307E\u305B\u3093"
+      });
+      continue;
+    }
+    if (!taskIds.has(a)) {
+      issues.push({
+        path: `${base}/taskIds/0`,
+        message: "\u5B58\u5728\u3057\u306A\u3044\u30BF\u30B9\u30AF ID \u3067\u3059"
+      });
+    }
+    if (!taskIds.has(b)) {
+      issues.push({
+        path: `${base}/taskIds/1`,
+        message: "\u5B58\u5728\u3057\u306A\u3044\u30BF\u30B9\u30AF ID \u3067\u3059"
+      });
+    }
+    const pair = connectionPairKey(a, b);
+    if (seenPairs.has(pair)) {
+      issues.push({
+        path: base,
+        message: "\u540C\u30582\u3064\u306E\u30BF\u30B9\u30AF\u306E\u7E4B\u304C\u308A\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059"
+      });
+    } else {
+      seenPairs.add(pair);
+    }
+    if (connection.label.trim().length === 0) {
+      issues.push({
+        path: `${base}/label`,
+        message: "label \u306F\u7A7A\u767D\u306B\u3067\u304D\u307E\u305B\u3093"
+      });
+    }
+  }
+  return issues;
+}
+
+// src/features/speech-bubble/model/bubbleLinkTarget.ts
+function predecessorLinkExistsInDocument(doc, peerId, successorId) {
+  const toTask = findTaskInDocument(doc.categories, doc.outline, successorId);
+  return toTask?.predecessors.includes(peerId) ?? false;
+}
+function connectionLinkExistsInDocument(doc, id, peer) {
+  const connections = doc.connections;
+  if (connections == null) return false;
+  const key = connectionPairKey(id, peer);
+  return connections.some(
+    (item) => connectionPairKey(item.taskIds[0], item.taskIds[1]) === key
+  );
+}
+
+// src/features/speech-bubble/model/speechBubbleValidate.ts
 function collectTaskTargetIds(doc) {
   const ids = /* @__PURE__ */ new Set();
   for (const category of doc.categories) {
@@ -4137,6 +4139,8 @@ function validateBubbles(doc) {
   }
   return issues;
 }
+
+// src/features/speech-bubble/model/bubbles.ts
 function normalizeSpeechBubblesInDocument(doc) {
   const withAttach = normalizeSpeechBubblesAttachInDocument(doc);
   if (withAttach.bubbles == null || withAttach.bubbles.length === 0) {
