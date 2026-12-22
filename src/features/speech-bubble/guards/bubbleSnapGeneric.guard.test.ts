@@ -3,8 +3,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-const modelDir = path.dirname(fileURLToPath(import.meta.url));
-const srcRoot = path.join(modelDir, "../../..");
+const guardDir = path.dirname(fileURLToPath(import.meta.url));
+const modelDir = path.join(guardDir, "../model");
+const srcRoot = path.join(guardDir, "../../..");
 
 const filesToScan = [
   path.join(modelDir, "bubbleSnapAnchor.ts"),
