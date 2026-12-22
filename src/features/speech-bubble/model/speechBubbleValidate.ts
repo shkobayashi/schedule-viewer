@@ -1,4 +1,4 @@
-// 責務: 吹き出し文書の検証と、検証に使う行・タスク・実体の id を集める。
+// 責務: 吹き出し文書の検証と、検証用の id、削除で消える行の id を集める。
 
 import { resolveSpeechBubbleAttachFromFields } from "./bubbleAttach";
 import { findBubbleTargetCycles } from "./bubbleGraph";

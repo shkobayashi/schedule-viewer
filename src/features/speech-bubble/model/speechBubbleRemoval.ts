@@ -1,4 +1,4 @@
-// 責務: 行や棒などの削除に合わせて、付いている吹き出しを外す。
+// 責務: 行・棒・吹き出しの削除に合わせて、対象とその子孫の吹き出しを外す。
 
 import { connectionPairKey } from "../../../model/connections";
 import type { ScheduleId, SpeechBubble } from "../../../model/types";

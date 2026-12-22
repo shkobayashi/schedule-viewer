@@ -16,7 +16,7 @@
 | チャートの吹き出しの層 | `SpeechBubbleLayer.tsx` | チャート上専用の層。チャートの付け替え chrome の配線、`linkMode` での中身 capture の省略、`aria-hidden`。共有フックと `SpeechBubblePaintedBoxes` を使う |
 | チャートホストの操作 props | `chartSpeechBubbleHostProps.tsx` | 棒・菱形・繋がりの3ホストが共通で受け取る操作系 props と `SpeechBubbleLayer` への受け渡し |
 | チャートの各ホスト | `ChartBarBubbles.tsx`、`ChartMilestoneBubbles.tsx`、`ChartLinkBubbles.tsx` | その種類だけの位置計算とデータの受け渡し（`SpeechBubbleKindResolver`）と、上記の共通 props |
-| 左一覧のホスト | `SidebarBubbles.tsx` | 左一覧の並び・削除・自動選択・破棄・ホイール・Enter。共有フックと `SpeechBubblePaintedBoxes` を使う。左一覧の移動の持ち主はここ。付け替えのドラッグ状態は `hooks/useSidebarBubbleRetarget.ts` が持つ |
+| 左一覧のホスト | `SidebarBubbles.tsx` | 左一覧の並び・位置・削除・自動選択・破棄・ホイール・Enter。共有フックと `SpeechBubblePaintedBoxes` を使う。左一覧の移動の持ち主はここ。付け替えのドラッグ状態は `hooks/useSidebarBubbleRetarget.ts` が持つ |
 | 左一覧の付け替え | `hooks/useSidebarBubbleRetarget.ts` | 左一覧の付け替えドラッグの開始、吸着、確定、取り消し。hooks は components を import しない |
 
 ## 決まり
