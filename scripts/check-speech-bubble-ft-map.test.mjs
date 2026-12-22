@@ -44,14 +44,12 @@ test("an unmapped it.each title built by identifier map fails", () => {
 });
 
 test("a mapped hostConsolidate each title missing from the map fails", () => {
+  const title = "hostConsolidate_sidebar_pointerDownOnBodyDoesNotSelect";
+  const relFile =
+    "src/features/speech-bubble/feature-tests/SpeechBubbleHostConsolidate.dom.test.tsx";
   withCopy((root) => {
-    replace(
-      root,
-      ftMap,
-      "hostConsolidate_sidebar_pointerDownOnBodyDoesNotSelect",
-      "hostConsolidate_sidebar_pointerDownOnBodyDoesNotSelect_removed",
-    );
-    assert.failWith(run(root), "hostConsolidate_sidebar_pointerDownOnBodyDoesNotSelect");
+    removeMappedTitle(root, title);
+    assertUnmappedFeatureTest(run(root), relFile, title);
   });
 });
 
@@ -79,6 +77,21 @@ function replace(root, file, from, to) {
   const text = readFileSync(path, "utf8");
   assert.equal(text.includes(from), true, from);
   writeFileSync(path, text.replace(from, to));
+}
+
+function removeMappedTitle(root, title) {
+  const path = join(root, ftMap);
+  const lines = readFileSync(path, "utf8").split("\n");
+  const kept = lines.filter((line) => !line.includes(`\`${title}\``));
+  assert.equal(kept.length < lines.length, true, title);
+  writeFileSync(path, kept.join("\n"));
+}
+
+function assertUnmappedFeatureTest(result, relFile, title) {
+  assert.notEqual(result.status, 0);
+  const expected = `feature-tests の試験が対応表に無い: ${relFile}#${title}`;
+  const output = result.stderr || result.stdout || "";
+  assert.equal(output.includes(expected), true, output);
 }
 
 assert.failWith = (result, text) => {
