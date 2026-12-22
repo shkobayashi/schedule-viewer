@@ -1861,9 +1861,9 @@ describe("SpeechBubbleInteraction", () => {
     const dragGateTail: DragGateRow = "sidebar-tail";
     await mountForSpeechBubblePlace(place, "/tmp/sbi/sidebar-tail-dbl.json");
     const bubble = await bubbleHostForPlace(place, bubbleId);
-    await selectBody(bubble, bubbleId);
-    await recordDragGateSnapshot(bubble, bubbleId, dragGateTail);
-    const tail = gestureTargetForDragGateRow(dragGateTail, bubble, bubbleId);
+    const tail = await waitFor(() =>
+      gestureTargetForDragGateRow(dragGateTail, bubble, bubbleId),
+    );
     const { clientX, clientY } = realPrimaryClickClientForDragGateTailGesture(dragGateTail, tail);
     await realDoubleClick(tail, { clientX, clientY });
     expect(within(bubble).queryByRole("textbox")).toBeNull();
@@ -1876,9 +1876,9 @@ describe("SpeechBubbleInteraction", () => {
     const dragGateTail: DragGateRow = "bar-tail";
     await mountForSpeechBubblePlace(place, "/tmp/sbi/bar-tail-dbl.json");
     const bubble = await bubbleHostForPlace(place, bubbleId);
-    await selectBody(bubble, bubbleId);
-    await recordDragGateSnapshot(bubble, bubbleId, dragGateTail);
-    const tail = gestureTargetForDragGateRow(dragGateTail, bubble, bubbleId);
+    const tail = await waitFor(() =>
+      gestureTargetForDragGateRow(dragGateTail, bubble, bubbleId),
+    );
     const { clientX, clientY } = realPrimaryClickClientForDragGateTailGesture(dragGateTail, tail);
     await realDoubleClick(tail, { clientX, clientY });
     expect(within(bubble).queryByRole("textbox")).toBeNull();
@@ -1891,9 +1891,9 @@ describe("SpeechBubbleInteraction", () => {
     const dragGateTail: DragGateRow = "milestone-tail";
     await mountForSpeechBubblePlace(place, "/tmp/sbi/ms-tail-dbl.json");
     const bubble = await bubbleHostForPlace(place, bubbleId);
-    await selectBody(bubble, bubbleId);
-    await recordDragGateSnapshot(bubble, bubbleId, dragGateTail);
-    const tail = gestureTargetForDragGateRow(dragGateTail, bubble, bubbleId);
+    const tail = await waitFor(() =>
+      gestureTargetForDragGateRow(dragGateTail, bubble, bubbleId),
+    );
     const { clientX, clientY } = realPrimaryClickClientForDragGateTailGesture(dragGateTail, tail);
     await realDoubleClick(tail, { clientX, clientY });
     expect(within(bubble).queryByRole("textbox")).toBeNull();
@@ -1906,9 +1906,9 @@ describe("SpeechBubbleInteraction", () => {
     const dragGateTail: DragGateRow = "predecessor-tail";
     await mountForSpeechBubblePlace(place, "/tmp/sbi/pred-tail-dbl.json");
     const bubble = await bubbleHostForPlace(place, bubbleId);
-    await selectBody(bubble, bubbleId);
-    await recordDragGateSnapshot(bubble, bubbleId, dragGateTail);
-    const tail = gestureTargetForDragGateRow(dragGateTail, bubble, bubbleId);
+    const tail = await waitFor(() =>
+      gestureTargetForDragGateRow(dragGateTail, bubble, bubbleId),
+    );
     const { clientX, clientY } = realPrimaryClickClientForDragGateTailGesture(dragGateTail, tail);
     await realDoubleClick(tail, { clientX, clientY });
     expect(within(bubble).queryByRole("textbox")).toBeNull();
@@ -1921,9 +1921,9 @@ describe("SpeechBubbleInteraction", () => {
     const dragGateTail: DragGateRow = "connection-tail";
     await mountForSpeechBubblePlace(place, "/tmp/sbi/conn-tail-dbl.json");
     const bubble = await bubbleHostForPlace(place, bubbleId);
-    await selectBody(bubble, bubbleId);
-    await recordDragGateSnapshot(bubble, bubbleId, dragGateTail);
-    const tail = gestureTargetForDragGateRow(dragGateTail, bubble, bubbleId);
+    const tail = await waitFor(() =>
+      gestureTargetForDragGateRow(dragGateTail, bubble, bubbleId),
+    );
     const { clientX, clientY } = realPrimaryClickClientForDragGateTailGesture(dragGateTail, tail);
     await realDoubleClick(tail, { clientX, clientY });
     expect(within(bubble).queryByRole("textbox")).toBeNull();
