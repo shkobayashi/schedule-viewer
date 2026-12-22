@@ -6,19 +6,6 @@ alwaysApply: false
 
 # 吹き出しの部品の置き場所
 
-機能内の地図は [src/features/speech-bubble/AGENTS.md](../../src/features/speech-bubble/AGENTS.md) を先に開く。層分担・公開入口・外との接点の一覧はそこにある。
+`src/features/speech-bubble/` 以下の配置や層の分担を触るときに当たる。
 
-細部（表付きの層一覧、決まり 1〜10、判定モジュールの名指し）は [src/features/speech-bubble/docs/architecture.md](../../src/features/speech-bubble/docs/architecture.md) を読む。この `.mdc` には同じ段落を写さない。
-
-## 自動で守る短い規則
-
-1. 変更は、その仕事を受け持つ層に一度だけ入れる。棒・菱形・繋がりの各ホストに同じ見た目や操作を3回書かない（共通は `SpeechBubbleBox` か `SpeechBubbleLayer`）。
-2. 左一覧とチャートの両方に効く処理は、共通の部品かフックにし、同じ PR で使うべきホストをすべて繋ぐ。どこからも使われない export を残さない。
-3. ホストにだけ置くのは、その種類だけの事情があるときに限り、理由をコメントか計画に書く。
-4. 本体移動の開始は `SpeechBubbleLayer` の一つ。チャート各ホストは `allowMove` と `onCommitSpeechBubbleMove` を渡す。左一覧は `SidebarBubbles` の移動のまま、箱自身の縁からは移動を始めない。
-5. 辺と角の当たりは `SpeechBubbleBox` が一つ描き、左一覧とチャートは同じ当たりを使う。尾の当たり線は `ChartBubbleRetargetChrome.tsx` が共通化する。
-6. 入力欄以外の文字反転は model の `isTextEntryElement` と App が一度だけ呼ぶフックに置く。編集中の外押し確定は `speechBubbleEditPress` と `useSpeechBubbleTextEdit` に置く。各ホストと `SpeechBubbleBox` には書かない。
-7. 地の色は `SpeechBubbleBox` だけが塗る（詳細は architecture.md の決まり 10）。
-8. pointerdown・click・④・右クリック・選択の**意味**は [speech-bubble-interaction.mdc](speech-bubble-interaction.mdc) と model の decision 関数に従う。このファイルは**置き場所**だけを決める。
-
-スナップ・付け替え・「吹き出しを追加」の計算は [speech-bubble-snap.mdc](speech-bubble-snap.mdc) の対象ファイル側である。
+[src/features/speech-bubble/AGENTS.md](../../src/features/speech-bubble/AGENTS.md) を開き、「詳細文書」の表から [docs/architecture.md](../../src/features/speech-bubble/docs/architecture.md) を読む。表のほかの行は、今の作業の話題に合うものだけ開く。
