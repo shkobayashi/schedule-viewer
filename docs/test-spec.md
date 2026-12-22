@@ -589,6 +589,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `bubbles.test.ts` | `migrateScheduleV8ToV9`（v8→v9 の版上げ） | FILE-01, FILE-04 |
 | `bubbles.test.ts` | `replaceSpeechBubble_canClearFillWithNull` | EDIT-24 |
 | `bubbles.test.ts` | `replaceSpeechBubble_canClearTextColorWithNull` | EDIT-24 |
+| `bubbles.test.ts` | `speechBubbleStyle_undoRestoresOmittedFill` | EDIT-24 |
+| `bubbles.test.ts` | `speechBubbleStyle_undoRestoresBoldAndSizeInOneStep` | EDIT-24 |
 | `bubbles.test.ts` | `cloneBubbles_copiesAttachAndOmitsUndefined` | EDIT-24 |
 | `bubbles.test.ts` | `bubblesEqual_falseWhenPeerDiffers` | EDIT-24 |
 | `bubbles.test.ts` | `normalizeSpeechBubblesInDocument_lowercasesFill` | EDIT-24 |

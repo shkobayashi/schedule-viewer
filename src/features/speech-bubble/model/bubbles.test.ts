@@ -10,6 +10,12 @@ import {
 import { migrateScheduleV8ToV9 } from "../../../model/scheduleMigrate";
 import { parseScheduleText } from "../../../model/scheduleFile";
 import {
+  createDocumentHistory,
+  pushDocumentHistory,
+  undoDocumentHistory,
+  type DocumentSnapshot,
+} from "../../../model/history";
+import {
   SCHEDULE_SCHEMA_VERSION,
   type ScheduleDocument,
   type SpeechBubble,
@@ -81,6 +87,16 @@ const baseBubbleForReplace: SpeechBubble = {
   text: "文",
 };
 
+function documentSnapshot(bubbles?: SpeechBubble[]): DocumentSnapshot {
+  return {
+    title: "t",
+    categories: [],
+    milestoneGroups: [],
+    milestones: [],
+    bubbles,
+  };
+}
+
 describe("migrateScheduleV8ToV9", () => {
   it("only bumps schemaVersion", () => {
     const raw = { schemaVersion: 8, title: "x", milestoneGroups: [], milestones: [], categories: [] };
@@ -107,6 +123,40 @@ describe("validateSchedule v8 files", () => {
     expect(again.ok).toBe(true);
     if (!again.ok) return;
     expect(again.canonicalJson).toBe(parsed.canonicalJson);
+  });
+});
+
+describe("speechBubbleStyle", () => {
+  it("speechBubbleStyle_undoRestoresOmittedFill", () => {
+    const current = documentSnapshot([baseBubbleForReplace]);
+    const withFill = documentSnapshot([
+      { ...baseBubbleForReplace, fill: "#aabbcc", textColor: "#112233" },
+    ]);
+    const pushed = pushDocumentHistory(
+      createDocumentHistory(),
+      current,
+      withFill,
+    );
+    expect(pushed?.applied?.bubbles?.[0]?.fill).toBe("#aabbcc");
+    const undone = undoDocumentHistory(pushed!.history, pushed!.applied!);
+    expect(undone?.snapshot.bubbles?.[0]?.fill).toBeUndefined();
+    expect(undone?.snapshot.bubbles?.[0]?.textColor).toBeUndefined();
+  });
+
+  it("speechBubbleStyle_undoRestoresBoldAndSizeInOneStep", () => {
+    const current = documentSnapshot([baseBubbleForReplace]);
+    const list = [baseBubbleForReplace];
+    const nextList = replaceSpeechBubble(list, REPLACE_BUBBLE_ID, {
+      bold: true,
+      fontSize: "lg",
+    });
+    const styled = documentSnapshot(nextList ?? list);
+    const pushed = pushDocumentHistory(createDocumentHistory(), current, styled);
+    expect(pushed?.applied?.bubbles?.[0]?.bold).toBe(true);
+    expect(pushed?.applied?.bubbles?.[0]?.fontSize).toBe("lg");
+    const undone = undoDocumentHistory(pushed!.history, pushed!.applied!);
+    expect(undone?.snapshot.bubbles?.[0]?.bold).toBeUndefined();
+    expect(undone?.snapshot.bubbles?.[0]?.fontSize).toBeUndefined();
   });
 });
 
