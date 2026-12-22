@@ -1,6 +1,6 @@
 # 仕様単位と機能試験（FT）の対応
 
-EDIT-24（左一覧の吹き出し）および吹き出し表示・保存・書き出しに関わる周辺仕様（VIEW-02 / VIEW-04 / VIEW-08 / VIEW-15、VIEW-16、SET-01、EXPORT-01）を、利用者が区別できる単位に分解し、いま存在するマウント試験への対応を記す。操作の送り方と試験名の書き方は [testing.md](testing.md) に従う。外部仕様の全文は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
+EDIT-24（左一覧の吹き出し）および吹き出し表示・保存・書き出しに関わる周辺仕様（VIEW-02 / VIEW-04 / VIEW-08 / VIEW-15、VIEW-16、SET-01、EXPORT-01）を、利用者が区別できる単位に分解し、いま存在するマウント試験への対応を記す。操作の送り方と試験名の書き方は [testing.md](testing.md) に従う。外部仕様の全文は [docs/external-spec.md](../../../../docs/external-spec.md) を正とする。
 
 ## この文書の役割
 
