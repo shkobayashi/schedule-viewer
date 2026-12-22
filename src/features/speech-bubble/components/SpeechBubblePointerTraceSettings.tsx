@@ -1,4 +1,4 @@
-// 責務: 開発用のポインター診断の表示切り替えを出す。
+// 責務: 開発用のポインター診断について、記録の切り替えと保存とコピーを出す。
 
 import { useSyncExternalStore, useState } from "react";
 import { isTauri } from "@tauri-apps/api/core";
