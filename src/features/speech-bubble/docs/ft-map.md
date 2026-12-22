@@ -559,7 +559,6 @@ EDIT-24（左一覧の吹き出し）および吹き出し表示・保存・書�
 ### src/features/speech-bubble/feature-tests/SpeechBubbleCollapseClearance.dom.test.tsx
 
 - `src/features/speech-bubble/feature-tests/SpeechBubbleCollapseClearance.dom.test.tsx` の `speechBubbleCollapseClearance_bodyAndTextareaReserveToggleAtFivePlaces`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleCollapseClearance.dom.test.tsx` の `speechBubbleCollapseClearance_cssRightPadClearsToggle`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleCollapseClearance.dom.test.tsx` の `speechBubbleCollapseClearance_paddingScalesAtUiScale2`
 
 ### src/features/speech-bubble/feature-tests/SpeechBubbleEditChartHit.dom.test.tsx
@@ -617,7 +616,6 @@ EDIT-24（左一覧の吹き出し）および吹き出し表示・保存・書�
 
 ### src/features/speech-bubble/feature-tests/SpeechBubbleFill.dom.test.tsx
 
-- `src/features/speech-bubble/feature-tests/SpeechBubbleFill.dom.test.tsx` の `speechBubbleFill_guardRejectsFillOnBody`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleFill.dom.test.tsx` の `speechBubbleFill_shellHasFillAndBodyIsClearAtFivePlaces`
 
 ### src/features/speech-bubble/feature-tests/SpeechBubbleHostConsolidate.dom.test.tsx

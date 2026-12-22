@@ -1607,14 +1607,14 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `editCommit_sidebarAddClearsTaskSoDragAndRetargetStart` | EDIT-24 |
 | 同上 | `editCommit_chartBarEditClearsTaskSoDragAndRetargetStart` | EDIT-24 |
 | `SpeechBubbleFill.dom.test.tsx` | `speechBubbleFill_shellHasFillAndBodyIsClearAtFivePlaces` | EDIT-24 |
-| 同上 | `speechBubbleFill_guardRejectsFillOnBody` | EDIT-24 |
+| `speechBubbleFill.guard.test.ts` | `speechBubbleFill_guardRejectsFillOnBody` | EDIT-24 |
 | `SpeechBubbleBorderContrast.dom.test.tsx` | `speechBubbleBorderContrast_darkBorderAndTailMeetContrastAtFivePlaces` | EDIT-24 |
 | 同上 | `speechBubbleBorderContrast_darkCollapsedSelectedEditingAndFillKeepStrokeAtFivePlaces` | EDIT-24 |
 | 同上 | `speechBubbleBorderContrast_lightBorderAndTailUnchangedAtFivePlaces` | EDIT-24 |
 | 同上 | `speechBubbleBorderContrast_oldDarkBorderWouldFailContrast` | EDIT-24 |
 | `SpeechBubbleCollapseClearance.dom.test.tsx` | `speechBubbleCollapseClearance_bodyAndTextareaReserveToggleAtFivePlaces` | EDIT-24 |
 | 同上 | `speechBubbleCollapseClearance_paddingScalesAtUiScale2` | EDIT-24 |
-| 同上 | `speechBubbleCollapseClearance_cssRightPadClearsToggle` | EDIT-24 |
+| `speechBubbleCollapseClearance.guard.test.ts` | `speechBubbleCollapseClearance_cssRightPadClearsToggle` | EDIT-24 |
 | `speechBubbleSelection.test.ts` | `speechBubblePointerModifiers_mapsEachKey` | EDIT-24 |
 | 同上 | `speechBubbleSelectionAction_moveAt3pxWithCtrlOrMeta_selectSingle` | EDIT-24 |
 | `speechBubbleSelection.test.ts` | `speechBubbleSelectionAction_upUnder3pxShiftOnUnselected_adds` | EDIT-24 |
