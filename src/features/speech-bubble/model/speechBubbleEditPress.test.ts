@@ -195,7 +195,7 @@ describe("speechBubbleEditPressDecision", () => {
     }
   });
 
-  it("speechBubbleEditPressDecision_part4Button2PointerDownCommits", () => {
+  it("speechBubbleEditPressDecision_collapseToggleButton2PointerDownCommits", () => {
     const toggle = document.createElement("button");
     toggle.className = "sidebar-bubble-toggle";
     toggle.setAttribute("data-bubble-id", otherId);
@@ -220,7 +220,7 @@ describe("speechBubbleEditPressDecision", () => {
     }
   });
 
-  it("speechBubbleEditPressDecision_part4Button0PointerDownIgnores", () => {
+  it("speechBubbleEditPressDecision_collapseToggleButton0PointerDownIgnores", () => {
     const toggle = document.createElement("button");
     toggle.className = "sidebar-bubble-toggle";
     toggle.setAttribute("data-bubble-id", otherId);
@@ -245,7 +245,7 @@ describe("speechBubbleEditPressDecision", () => {
     }
   });
 
-  it("speechBubbleEditPressDecision_part4ContextMenuCommits", () => {
+  it("speechBubbleEditPressDecision_collapseToggleContextMenuCommits", () => {
     const toggle = document.createElement("button");
     toggle.className = "sidebar-bubble-toggle";
     toggle.setAttribute("data-bubble-id", otherId);

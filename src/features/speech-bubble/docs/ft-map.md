@@ -112,7 +112,7 @@ EDIT-24（左一覧の吹き出し）および吹き出し表示・保存・書�
 | 単位 ID | 仕様の要約 | 5か所要否 | 主 FT | 単体試験へ任せる内部条件 | 回帰ピン候補 |
 | --- | --- | --- | --- | --- | --- |
 | EDIT-24-MENU-STYLE | 右クリックで地・文字色、太字、文字サイズ、寄せ、削除などが出る。編集中は色・太字・サイズ・畳むは出ず削除だけ。 | representative | `src/features/speech-bubble/feature-tests/speechBubbleContextMenu.test.tsx` の `speechBubbleMenu_offersFillAndTextColorInputs`；`src/features/speech-bubble/feature-tests/speechBubbleContextMenu.test.tsx` の `speechBubbleMenu_hidesBoldAndSizeWhileTextEditing` | `speechBubbleContextMenuDecision` | いいえ |
-| EDIT-24-MENU-TOGGLE-NO-SELECT | 「−」「+」の右クリックはメニューを出すが選択は変えない。 | required | `src/features/speech-bubble/feature-tests/SidebarBubbles.chrome.test.tsx` の `speechBubbleChrome_collapsedMarkerContextMenuOpensMenuWithoutSelecting`；`src/features/speech-bubble/model/speechBubbleContextMenu.test.ts` の `speechBubbleContextMenuDecision_part4ToggleDoesNotSelect` | `src/features/speech-bubble/model/speechBubbleContextMenu.test.ts` の `speechBubbleContextMenuDecision_part4ToggleDoesNotSelect` | いいえ |
+| EDIT-24-MENU-TOGGLE-NO-SELECT | 「−」「+」の右クリックはメニューを出すが選択は変えない。 | required | `src/features/speech-bubble/feature-tests/SidebarBubbles.chrome.test.tsx` の `speechBubbleChrome_collapsedMarkerContextMenuOpensMenuWithoutSelecting`；`src/features/speech-bubble/model/speechBubbleContextMenu.test.ts` の `speechBubbleContextMenuDecision_collapseToggleDoesNotSelect` | `src/features/speech-bubble/model/speechBubbleContextMenu.test.ts` の `speechBubbleContextMenuDecision_collapseToggleDoesNotSelect` | いいえ |
 | EDIT-24-MENU-LINK-MODE | 線を引くモードでは吹き出しの右クリックメニューは開かない。 | representative | `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_linkModeClickDoesNothing`；`src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_linkModeClickDoesNothing`；`src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_linkModeClickDoesNothing`；`src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_linkModeClickDoesNothing`；`src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_linkModeClickDoesNothing` | — | いいえ |
 | EDIT-24-STYLE-CHROME | 任意の地・文字色・太字・サイズが展開箱と編集欄に効き、畳んだ「+」には太字・サイズ・寄せは効かない。 | representative | `src/features/speech-bubble/feature-tests/SidebarBubbles.chrome.test.tsx` の `speechBubbleChrome_appliesFillAndTextColor`；`src/features/speech-bubble/feature-tests/SidebarBubbles.chrome.test.tsx` の `speechBubbleChrome_collapsedMarkerIgnoresBoldAndSize` | `speechBubbleAppearance` | いいえ |
 | EDIT-24-DEL-WITH-DESCENDANTS | 吹き出しを削除するとき、子孫がいれば確認なしでまとめて消え、取り消し1段で戻る。 | n/a | `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `deleteBubble_withChildren_removesDescendantsWithoutDialog`；`src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `deleteBubble_withChildren_undoRestoresAllInOneStep` | `speechBubbleRemoval` | いいえ |
@@ -235,7 +235,7 @@ EDIT-24（左一覧の吹き出し）および吹き出し表示・保存・書�
 - `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarChrome_pointerDownDoesNotSelectInLinkMode`
 - `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarChrome_retargetDragClearsWindowSelection`
 - `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarChrome_showsRetargetHandleWhenSelected`
-- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `interaction_bar_editOtherPart4ContextMenuCommitsNoMenu`
+- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `interaction_bar_editOtherCollapseToggleContextMenuCommitsNoMenu`
 
 ### src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx
 
@@ -422,8 +422,8 @@ EDIT-24（左一覧の吹き出し）および吹き出し表示・保存・書�
 - `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `does not auto-select or open text editor after MCP addBubble`
 - `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `explanationBanner_pointerDoesNotSelectText`
 - `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `hover alone does not edit; Delete while editing does not delete bubble`
-- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `interaction_sidebar_editOtherPart4Button0StillToggles`
-- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `interaction_sidebar_editOtherPart4ContextMenuCommitsNoMenu`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `interaction_sidebar_editOtherCollapseToggleButton0StillToggles`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `interaction_sidebar_editOtherCollapseToggleContextMenuCommitsNoMenu`
 - `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `reselects bubble after undo when MCP addBubble and deleteBubble run together`
 - `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `reselects bubble after undo when replace_schedule added it with row order change`
 - `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `reselects bubble after undo when replace_schedule document adds a new bubble`
@@ -631,77 +631,77 @@ EDIT-24（左一覧の吹き出し）および吹き出し表示・保存・書�
 ### src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx
 
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_collapsedMarkerDblclickDoesNothing`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_collapsed_selected_linkMode_part4ContextMenu`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_collapsed_selected_part4ContextMenu`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_collapsed_unselected_linkMode_part4ContextMenu`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_collapsed_unselected_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_collapsed_selected_linkMode_collapseToggleContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_collapsed_selected_collapseToggleContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_collapsed_unselected_linkMode_collapseToggleContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_collapsed_unselected_collapseToggleContextMenu`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_contextMenuOpensBubbleMenu`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_editDoubleClickKeepsNative`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_expanded_selected_linkMode_part4ContextMenu`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_expanded_selected_part4ContextMenu`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_expanded_unselected_linkMode_part4ContextMenu`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_expanded_unselected_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_expanded_selected_linkMode_collapseToggleContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_expanded_selected_collapseToggleContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_expanded_unselected_linkMode_collapseToggleContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_expanded_unselected_collapseToggleContextMenu`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_outsideDblclickDoesNotStartEdit`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_pointerDownCapture`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_tailDblclickSelectsOnly`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_toggleDblclickDoesNothing`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_tripleClickSelectsAll`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_collapsedMarkerDblclickDoesNothing`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_collapsed_selected_linkMode_part4ContextMenu`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_collapsed_selected_part4ContextMenu`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_collapsed_unselected_linkMode_part4ContextMenu`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_collapsed_unselected_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_collapsed_selected_linkMode_collapseToggleContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_collapsed_selected_collapseToggleContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_collapsed_unselected_linkMode_collapseToggleContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_collapsed_unselected_collapseToggleContextMenu`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_contextMenuOpensBubbleMenu`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_editDoubleClickKeepsNative`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_expanded_selected_linkMode_part4ContextMenu`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_expanded_selected_part4ContextMenu`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_expanded_unselected_linkMode_part4ContextMenu`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_expanded_unselected_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_expanded_selected_linkMode_collapseToggleContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_expanded_selected_collapseToggleContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_expanded_unselected_linkMode_collapseToggleContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_expanded_unselected_collapseToggleContextMenu`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_pointerDownCapture`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_tailDblclickSelectsOnly`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_toggleDblclickDoesNothing`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_tripleClickSelectsAll`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_collapsedMarkerDblclickDoesNothing`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_collapsed_selected_linkMode_part4ContextMenu`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_collapsed_selected_part4ContextMenu`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_collapsed_unselected_linkMode_part4ContextMenu`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_collapsed_unselected_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_collapsed_selected_linkMode_collapseToggleContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_collapsed_selected_collapseToggleContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_collapsed_unselected_linkMode_collapseToggleContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_collapsed_unselected_collapseToggleContextMenu`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_contextMenuOpensBubbleMenu`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_editDoubleClickKeepsNative`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_expanded_selected_linkMode_part4ContextMenu`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_expanded_selected_part4ContextMenu`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_expanded_unselected_linkMode_part4ContextMenu`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_expanded_unselected_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_expanded_selected_linkMode_collapseToggleContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_expanded_selected_collapseToggleContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_expanded_unselected_linkMode_collapseToggleContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_expanded_unselected_collapseToggleContextMenu`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_pointerDownCapture`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_tailDblclickSelectsOnly`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_toggleDblclickDoesNothing`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_tripleClickSelectsAll`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_collapsedMarkerDblclickDoesNothing`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_collapsed_selected_linkMode_part4ContextMenu`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_collapsed_selected_part4ContextMenu`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_collapsed_unselected_linkMode_part4ContextMenu`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_collapsed_unselected_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_collapsed_selected_linkMode_collapseToggleContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_collapsed_selected_collapseToggleContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_collapsed_unselected_linkMode_collapseToggleContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_collapsed_unselected_collapseToggleContextMenu`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_contextMenuOpensBubbleMenu`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_editDoubleClickKeepsNative`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_expanded_selected_linkMode_part4ContextMenu`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_expanded_selected_part4ContextMenu`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_expanded_unselected_linkMode_part4ContextMenu`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_expanded_unselected_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_expanded_selected_linkMode_collapseToggleContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_expanded_selected_collapseToggleContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_expanded_unselected_linkMode_collapseToggleContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_expanded_unselected_collapseToggleContextMenu`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_pointerDownCapture`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_tailDblclickSelectsOnly`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_toggleDblclickDoesNothing`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_tripleClickSelectsAll`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_collapsedMarkerDblclickDoesNothing`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_collapsed_selected_linkMode_part4ContextMenu`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_collapsed_selected_part4ContextMenu`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_collapsed_unselected_linkMode_part4ContextMenu`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_collapsed_unselected_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_collapsed_selected_linkMode_collapseToggleContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_collapsed_selected_collapseToggleContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_collapsed_unselected_linkMode_collapseToggleContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_collapsed_unselected_collapseToggleContextMenu`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_contextMenuOpensBubbleMenu`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_editDoubleClickKeepsNative`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_expanded_selected_linkMode_part4ContextMenu`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_expanded_selected_part4ContextMenu`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_expanded_unselected_linkMode_part4ContextMenu`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_expanded_unselected_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_expanded_selected_linkMode_collapseToggleContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_expanded_selected_collapseToggleContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_expanded_unselected_linkMode_collapseToggleContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_expanded_unselected_collapseToggleContextMenu`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_outsideDblclickDoesNotStartEdit`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_pointerDownCapture`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_tailDblclickSelectsOnly`
