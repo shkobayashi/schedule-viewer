@@ -107,6 +107,10 @@ for (const line of testSpec.split("\n")) {
 const caseRows = cases.split("\n").filter((line) => line.startsWith("| TC-"));
 const seen = new Map<string, number>();
 for (const line of caseRows) {
+  if (!line.trimEnd().endsWith("|")) {
+    errors.push(`付録の行が | で閉じていない: ${line.slice(0, 40)}`);
+    continue;
+  }
   const cells = line.split("|").slice(1, -1).map((cell) => cell.trim());
   if (cells.length < 7) {
     errors.push(`付録の列が足りない: ${line.slice(0, 40)}`);
@@ -174,6 +178,10 @@ function matrixRowsFrom(text: string): { id: string; item: string; kind: string;
   const rows: { id: string; item: string; kind: string; dest: string }[] = [];
   for (const line of text.split("\n")) {
     if (!line.startsWith("| MX-")) continue;
+    if (!line.trimEnd().endsWith("|")) {
+      errors.push(`対応表の行が | で閉じていない: ${line.slice(0, 60)}`);
+      continue;
+    }
     const cells = line.split("|").slice(1, -1).map((cell) => cell.trim());
     if (cells.length !== 5) {
       errors.push(`対応表の列が足りない: ${line.slice(0, 60)}`);

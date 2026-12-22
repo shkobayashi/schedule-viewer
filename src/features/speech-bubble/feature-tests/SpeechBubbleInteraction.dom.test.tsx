@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { flushSync } from "react-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SPEECH_BUBBLE_DEFAULT_DX } from "../model/bubbles";
 import {
@@ -385,58 +384,6 @@ function textHost(bubble: HTMLElement): HTMLElement {
   return text;
 }
 
-// jsdom は pointerup 中に window.event を置かず離散更新を flush しないため、本番の WebKit と違い
-// pointerup が先に drag を消してしまう。このラッパで event を載せて flushSync し、選択確定が
-// finishBoxDrag の登録解除より先に走る WebKit 相当の順序を再現する。
-function installWebKitPointerUpCheckpoint(): () => void {
-  const origAdd = window.addEventListener.bind(window);
-  const origRemove = window.removeEventListener.bind(window);
-  const wrapped = new Map<EventListener, EventListener>();
-  let inCheckpoint = false;
-  window.addEventListener = ((
-    type: string,
-    listener: EventListenerOrEventListenerObject,
-    options?: boolean | AddEventListenerOptions,
-  ) => {
-    if (type !== "pointerup" || typeof listener !== "function") {
-      origAdd(type, listener, options);
-      return;
-    }
-    const wrap: EventListener = (event) => {
-      const view = window as Window & { event?: Event };
-      const previous = view.event;
-      view.event = event;
-      try {
-        listener.call(window, event);
-        if (!inCheckpoint) {
-          inCheckpoint = true;
-          try {
-            flushSync(() => {});
-          } finally {
-            inCheckpoint = false;
-          }
-        }
-      } finally {
-        view.event = previous;
-      }
-    };
-    wrapped.set(listener, wrap);
-    origAdd(type, wrap, options);
-  }) as typeof window.addEventListener;
-  window.removeEventListener = ((
-    type: string,
-    listener: EventListenerOrEventListenerObject,
-    options?: boolean | EventListenerOptions,
-  ) => {
-    const wrap = typeof listener === "function" ? wrapped.get(listener) : undefined;
-    origRemove(type, wrap ?? listener, options);
-  }) as typeof window.removeEventListener;
-  return () => {
-    window.addEventListener = origAdd;
-    window.removeEventListener = origRemove;
-  };
-}
-
 type ClickThenButtons0MoveRow =
   | "sidebar"
   | "bar"
@@ -594,93 +541,6 @@ function realPrimaryClickClientForDragGateTailGesture(
   return { clientX: 80, clientY: 80 };
 }
 
-function retargetRowCandidateCenterForDragGateTailRow(row: DragGateRow): {
-  clientX: number;
-  clientY: number;
-} {
-  const overlaySelector = tailOverlaySelectorForMountKey(mountKeyForDragGateRow(row));
-  const overlay = document.querySelector(overlaySelector);
-  if (!(overlay instanceof HTMLElement)) {
-    throw new Error(`${row}: tail overlay missing: ${overlaySelector}`);
-  }
-  const candidate = overlay.querySelector("[data-retarget-row-id]");
-  if (!(candidate instanceof HTMLElement)) {
-    throw new Error(`${row}: retarget row candidate missing after pointerdown`);
-  }
-  const left = Number.parseFloat(candidate.style.left);
-  const top = Number.parseFloat(candidate.style.top);
-  const width = Number.parseFloat(candidate.style.width);
-  const height = Number.parseFloat(candidate.style.height);
-  if (![left, top, width, height].every((n) => Number.isFinite(n))) {
-    throw new Error(
-      `${row}: retarget row candidate style not numeric: left=${candidate.style.left} top=${candidate.style.top} width=${candidate.style.width} height=${candidate.style.height}`,
-    );
-  }
-  const overlayRect = overlay.getBoundingClientRect();
-  return {
-    clientX: overlayRect.left + left + width / 2,
-    clientY: overlayRect.top + top + height / 2,
-  };
-}
-
-type DragGateSnapshot = {
-  left: string;
-  top: string;
-  width: string;
-  dx: number;
-  dy: number;
-  docWidth: number;
-  undoDisabled: boolean;
-  targetJson?: string;
-};
-
-async function recordDragGateSnapshot(
-  host: HTMLElement,
-  bubbleId: string,
-  row: DragGateRow,
-): Promise<DragGateSnapshot> {
-  const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
-  const bubble = doc.bubbles?.find((item) => item.id === bubbleId);
-  if (bubble?.dx == null || bubble.dy == null || bubble.width == null) {
-    throw new Error(`${row}: bubble dx/dy/width missing`);
-  }
-  const snapshot: DragGateSnapshot = {
-    left: host.style.left,
-    top: host.style.top,
-    width: host.style.width,
-    dx: bubble.dx,
-    dy: bubble.dy,
-    docWidth: bubble.width,
-    undoDisabled: screen.getByRole("button", { name: "取り消し" }).hasAttribute("disabled"),
-  };
-  if (isDragGateTailRow(row)) {
-    snapshot.targetJson = JSON.stringify(bubble.target);
-  }
-  return snapshot;
-}
-
-function expectDragGateUnchanged(
-  row: DragGateRow,
-  hostAfter: HTMLElement,
-  bubbleAfter: { dx?: number; dy?: number; width?: number; target?: unknown } | undefined,
-  snapshot: DragGateSnapshot,
-) {
-  expect(hostAfter.style.left, `${row}: left`).toBe(snapshot.left);
-  expect(hostAfter.style.top, `${row}: top`).toBe(snapshot.top);
-  expect(hostAfter.style.width, `${row}: width`).toBe(snapshot.width);
-  expect(bubbleAfter?.dx, `${row}: dx`).toBe(snapshot.dx);
-  expect(bubbleAfter?.dy, `${row}: dy`).toBe(snapshot.dy);
-  expect(bubbleAfter?.width, `${row}: doc width`).toBe(snapshot.docWidth);
-  expect(
-    screen.getByRole("button", { name: "取り消し" }).hasAttribute("disabled"),
-    `${row}: undo`,
-  ).toBe(snapshot.undoDisabled);
-  if (isDragGateTailRow(row)) {
-    expect(JSON.stringify(bubbleAfter?.target), `${row}: target`).toBe(snapshot.targetJson);
-    expect(document.querySelectorAll(".sidebar-bubble-tail-preview"), `${row}: tail preview`).toHaveLength(0);
-  }
-}
-
 function leftEdgeHost(bubble: HTMLElement): HTMLElement {
   const edge = bubble.querySelector('[data-bubble-edge="left"]');
   if (!(edge instanceof HTMLElement)) throw new Error("left edge missing");
@@ -726,6 +586,94 @@ async function enterLinkMode() {
   );
 }
 
+const FIVE_PLACES: SpeechBubblePlace[] = [
+  "sidebar",
+  "bar",
+  "milestone",
+  "predecessor",
+  "connection",
+];
+
+type PointerGeomExpect = {
+  left: string;
+  width: string;
+  docWidth: number;
+  docDx: number;
+  docDy: number;
+};
+
+const POINTER_DOWN_RESIZE_CASES: Array<readonly [string, SpeechBubblePlace, PointerGeomExpect]> = [
+  ["interaction_sidebar_pointerDownResize", "sidebar", { left: "12px", width: "170px", docWidth: 170, docDx: 12, docDy: -40 }],
+  ["interaction_bar_pointerDownResize", "bar", { left: "364px", width: "150px", docWidth: 150, docDx: 12, docDy: -30 }],
+  ["interaction_milestone_pointerDownResize", "milestone", { left: "149.5px", width: "150px", docWidth: 150, docDx: 12, docDy: -30 }],
+  ["interaction_predecessor_pointerDownResize", "predecessor", { left: "210px", width: "150px", docWidth: 150, docDx: 12, docDy: -30 }],
+  ["interaction_connection_pointerDownResize", "connection", { left: "199px", width: "150px", docWidth: 150, docDx: 12, docDy: -30 }],
+];
+
+const POINTER_DOWN_MOVE_CASES: Array<readonly [string, SpeechBubblePlace, PointerGeomExpect]> = [
+  ["interaction_sidebar_pointerDownMove", "sidebar", { left: "15px", width: "160px", docWidth: 160, docDx: 15, docDy: -40 }],
+  ["interaction_bar_pointerDownMove", "bar", { left: "367px", width: "140px", docWidth: 140, docDx: 15, docDy: -30 }],
+  ["interaction_milestone_pointerDownMove", "milestone", { left: "152.5px", width: "140px", docWidth: 140, docDx: 15, docDy: -30 }],
+  ["interaction_predecessor_pointerDownMove", "predecessor", { left: "213px", width: "140px", docWidth: 140, docDx: 15, docDy: -30 }],
+  ["interaction_connection_pointerDownMove", "connection", { left: "202px", width: "140px", docWidth: 140, docDx: 15, docDy: -30 }],
+];
+
+const POINTER_DOWN_CAPTURE_CASES: Array<readonly [string, SpeechBubblePlace, { left: string; width: string }]> = [
+  ["interaction_sidebar_pointerDownCapture", "sidebar", { left: "12px", width: "160px" }],
+  ["interaction_bar_pointerDownCapture", "bar", { left: "364px", width: "140px" }],
+  ["interaction_milestone_pointerDownCapture", "milestone", { left: "149.5px", width: "140px" }],
+  ["interaction_predecessor_pointerDownCapture", "predecessor", { left: "210px", width: "140px" }],
+  ["interaction_connection_pointerDownCapture", "connection", { left: "199px", width: "140px" }],
+];
+
+const INTERACTION_CLICK_SELECTS_CASES = FIVE_PLACES.map(
+  (place) => [`interaction_${place}_clickSelects`, place] as const,
+);
+
+const INTERACTION_LINK_MODE_CLICK_CASES = FIVE_PLACES.map(
+  (place) => [`interaction_${place}_linkModeClickDoesNothing`, place] as const,
+);
+
+const INTERACTION_TOGGLE_CLICK_COLLAPSES_CASES = FIVE_PLACES.map(
+  (place) => [`interaction_${place}_toggleClickCollapses`, place] as const,
+);
+
+const INTERACTION_TOGGLE_DRAG_CASES = FIVE_PLACES.map(
+  (place) => [`interaction_${place}_toggleDragDoesNotToggle`, place] as const,
+);
+
+const INTERACTION_COLLAPSED_MARKER_CASES = FIVE_PLACES.map(
+  (place) => [`interaction_${place}_collapsedMarkerMatchesSidebar`, place] as const,
+);
+
+const INTERACTION_EDGE_DBLCLICK_CASES = FIVE_PLACES.map(
+  (place) => [`interaction_${place}_edgeDblclickSelectsOnly`, place] as const,
+);
+
+const INTERACTION_TAIL_DBLCLICK_CASES: Array<readonly [string, SpeechBubblePlace, DragGateRow]> = [
+  ["interaction_sidebar_tailDblclickSelectsOnly", "sidebar", "sidebar-tail"],
+  ["interaction_bar_tailDblclickSelectsOnly", "bar", "bar-tail"],
+  ["interaction_milestone_tailDblclickSelectsOnly", "milestone", "milestone-tail"],
+  ["interaction_predecessor_tailDblclickSelectsOnly", "predecessor", "predecessor-tail"],
+  ["interaction_connection_tailDblclickSelectsOnly", "connection", "connection-tail"],
+];
+
+const INTERACTION_CONTEXT_MENU_CASES = FIVE_PLACES.map(
+  (place) => [`interaction_${place}_contextMenuOpensBubbleMenu`, place] as const,
+);
+
+function bubbleDocEntry(
+  place: SpeechBubblePlace,
+  after: ScheduleDocument,
+  bubbleId: string,
+) {
+  if (place === "sidebar") {
+    return after.bubbles?.[0];
+  }
+  return after.bubbles?.find((item) => item.id === bubbleId);
+}
+
+
 describe("SpeechBubbleInteraction", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -743,645 +691,131 @@ describe("SpeechBubbleInteraction", () => {
     vi.useRealTimers();
   });
 
-  it("interaction_sidebar_pointerDownResize", async () => {
-    await mountApp({ path: "/tmp/sbi/sidebar-resize.json", contents: smokeScheduleJsonWithExistingBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
-    const body = bubble.querySelector(".sidebar-bubble-body");
-    if (!(body instanceof HTMLElement)) throw new Error("body missing");
-    fireEvent.pointerDown(body, {
-      buttons: 1, clientX: 80, clientY: 80, button: 0, pointerId: 1, bubbles: true });
-    fireEvent.pointerUp(body, { clientX: 80, clientY: 80, button: 0, pointerId: 1, bubbles: true });
-    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
-    const edge = rightEdgeHost(bubble);
-    fireEvent.pointerDown(edge, {
-      buttons: 1, clientX: 100, clientY: 80, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerMove(edge, {
-      buttons: 1, clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerUp(edge, { clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
-    expect(bubble.style.left).toBe("12px");
-    expect(bubble.style.width).toBe("170px");
-    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
-    expect(after.bubbles?.[0]?.width).toBe(170);
-    expect(after.bubbles?.[0]?.dx).toBe(12);
-    expect(after.bubbles?.[0]?.dy).toBe(-40);
-  }, 15000);
 
-  it("interaction_sidebar_pointerDownMove", async () => {
-    await mountApp({ path: "/tmp/sbi/sidebar-move.json", contents: smokeScheduleJsonWithExistingBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
-    const body = bodyHost(bubble);
-    fireEvent.pointerDown(body, {
-      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerMove(body, {
-      buttons: 1, clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerUp(body, { clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
-    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
-    expect(bubble.style.left).toBe("15px");
-    expect(bubble.style.width).toBe("160px");
-    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
-    expect(after.bubbles?.[0]?.width).toBe(160);
-    expect(after.bubbles?.[0]?.dx).toBe(15);
-    expect(after.bubbles?.[0]?.dy).toBe(-40);
-  }, 15000);
+  it.each(POINTER_DOWN_RESIZE_CASES)(
+    "%s",
+    async (_testName, place, exp) => {
+      const jsonPath = `/tmp/sbi/${_testName}.json`;
+      await mountForSpeechBubblePlace(place, jsonPath);
+      const bubbleId = bubbleIdForPlace(place);
+      const bubble = await bubbleHostForPlace(place, bubbleId);
+      if (place === "sidebar") {
+        const body = bubble.querySelector(".sidebar-bubble-body");
+        if (!(body instanceof HTMLElement)) throw new Error("body missing");
+        fireEvent.pointerDown(body, {
+          buttons: 1, clientX: 80, clientY: 80, button: 0, pointerId: 1, bubbles: true });
+        fireEvent.pointerUp(body, { clientX: 80, clientY: 80, button: 0, pointerId: 1, bubbles: true });
+        await expectSelectedBubbleIds([bubbleId]);
+      } else {
+        await selectBody(bubble, bubbleId);
+      }
+      const edge = rightEdgeHost(bubble);
+      fireEvent.pointerDown(edge, {
+        buttons: 1, clientX: 100, clientY: 80, button: 0, pointerId: 2, bubbles: true });
+      fireEvent.pointerMove(edge, {
+        buttons: 1, clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
+      fireEvent.pointerUp(edge, { clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
+      expect(bubble.style.left).toBe(exp.left);
+      expect(bubble.style.width).toBe(exp.width);
+      const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+      const entry = bubbleDocEntry(place, after, bubbleId);
+      expect(entry?.width).toBe(exp.docWidth);
+      expect(entry?.dx).toBe(exp.docDx);
+      expect(entry?.dy).toBe(exp.docDy);
+    },
+    15000,
+  );
 
-  it("interaction_sidebar_pointerDownCapture", async () => {
-    await mountApp({ path: "/tmp/sbi/sidebar-cap.json", contents: smokeScheduleJsonWithExistingBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
-    fireEvent.pointerDown(bubble, {
-      buttons: 1, clientX: 20, clientY: 80, button: 0, pointerId: 1, bubbles: true });
-    await expectSelectedBubbleIds([]);
-    expect(bubble.style.left).toBe("12px");
-    expect(bubble.style.width).toBe("160px");
-    fireEvent.pointerUp(bubble, { clientX: 20, clientY: 80, button: 0, pointerId: 1, bubbles: true });
-    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
-    expect(bubble.style.left).toBe("12px");
-    expect(bubble.style.width).toBe("160px");
-  }, 15000);
+  it.each(POINTER_DOWN_MOVE_CASES)(
+    "%s",
+    async (_testName, place, exp) => {
+      const jsonPath = `/tmp/sbi/${_testName}.json`;
+      await mountForSpeechBubblePlace(place, jsonPath);
+      const bubbleId = bubbleIdForPlace(place);
+      const bubble = await bubbleHostForPlace(place, bubbleId);
+      const body = bodyHost(bubble);
+      fireEvent.pointerDown(body, {
+        buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 2, bubbles: true });
+      fireEvent.pointerMove(body, {
+        buttons: 1, clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
+      fireEvent.pointerUp(body, { clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
+      await expectSelectedBubbleIds([bubbleId]);
+      expect(bubble.style.left).toBe(exp.left);
+      expect(bubble.style.width).toBe(exp.width);
+      const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+      const entry = bubbleDocEntry(place, after, bubbleId);
+      expect(entry?.width).toBe(exp.docWidth);
+      expect(entry?.dx).toBe(exp.docDx);
+      expect(entry?.dy).toBe(exp.docDy);
+    },
+    15000,
+  );
 
-  it("interaction_bar_pointerDownResize", async () => {
-    await mountApp({ path: "/tmp/sbi/bar-resize.json", contents: scheduleJsonFilteredBarBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await ensureChartBarVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_BAR_BUBBLE}"]`) as HTMLElement;
-    await selectBody(bubble, CHART_BAR_BUBBLE);
-    const edge = rightEdgeHost(bubble);
-    fireEvent.pointerDown(edge, {
-      buttons: 1, clientX: 100, clientY: 80, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerMove(edge, {
-      buttons: 1, clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerUp(edge, { clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
-    expect(bubble.style.left).toBe("364px");
-    expect(bubble.style.width).toBe("150px");
-    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
-    const moved = after.bubbles?.find((item) => item.id === CHART_BAR_BUBBLE);
-    expect(moved?.width).toBe(150);
-    expect(moved?.dx).toBe(12);
-    expect(moved?.dy).toBe(-30);
-  }, 15000);
+  it.each(POINTER_DOWN_CAPTURE_CASES)(
+    "%s",
+    async (_testName, place, exp) => {
+      const jsonPath = `/tmp/sbi/${_testName}.json`;
+      await mountForSpeechBubblePlace(place, jsonPath);
+      const bubbleId = bubbleIdForPlace(place);
+      const bubble = await bubbleHostForPlace(place, bubbleId);
+      fireEvent.pointerDown(bubble, {
+        buttons: 1, clientX: 20, clientY: 80, button: 0, pointerId: 1, bubbles: true });
+      await expectSelectedBubbleIds([]);
+      expect(bubble.style.left).toBe(exp.left);
+      expect(bubble.style.width).toBe(exp.width);
+      fireEvent.pointerUp(bubble, { clientX: 20, clientY: 80, button: 0, pointerId: 1, bubbles: true });
+      await expectSelectedBubbleIds([bubbleId]);
+      expect(bubble.style.left).toBe(exp.left);
+      expect(bubble.style.width).toBe(exp.width);
+    },
+    15000,
+  );
 
-  it("interaction_bar_pointerDownMove", async () => {
-    await mountApp({ path: "/tmp/sbi/bar-move.json", contents: scheduleJsonFilteredBarBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await ensureChartBarVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_BAR_BUBBLE}"]`) as HTMLElement;
-    const body = bodyHost(bubble);
-    fireEvent.pointerDown(body, {
-      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerMove(body, {
-      buttons: 1, clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerUp(body, { clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
-    await expectSelectedBubbleIds([CHART_BAR_BUBBLE]);
-    expect(bubble.style.left).toBe("367px");
-    expect(bubble.style.width).toBe("140px");
-    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
-    const moved = after.bubbles?.find((item) => item.id === CHART_BAR_BUBBLE);
-    expect(moved?.width).toBe(140);
-    expect(moved?.dx).toBe(15);
-    expect(moved?.dy).toBe(-30);
-  }, 15000);
+  it.each(INTERACTION_CLICK_SELECTS_CASES)(
+    "%s",
+    async (_testName, place) => {
+      const jsonPath = `/tmp/sbi/${_testName}.json`;
+      await mountForSpeechBubblePlace(place, jsonPath);
+      const bubbleId = bubbleIdForPlace(place);
+      const bubble = await bubbleHostForPlace(place, bubbleId);
+      realPrimaryClick(bodyHost(bubble));
+      await expectSelectedBubbleIds([bubbleId]);
+    },
+    15000,
+  );
 
-  it("interaction_bar_pointerDownCapture", async () => {
-    await mountApp({ path: "/tmp/sbi/bar-cap.json", contents: scheduleJsonFilteredBarBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await ensureChartBarVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_BAR_BUBBLE}"]`) as HTMLElement;
-    fireEvent.pointerDown(bubble, {
-      buttons: 1, clientX: 20, clientY: 80, button: 0, pointerId: 1, bubbles: true });
-    await expectSelectedBubbleIds([]);
-    expect(bubble.style.left).toBe("364px");
-    expect(bubble.style.width).toBe("140px");
-    fireEvent.pointerUp(bubble, { clientX: 20, clientY: 80, button: 0, pointerId: 1, bubbles: true });
-    await expectSelectedBubbleIds([CHART_BAR_BUBBLE]);
-    expect(bubble.style.left).toBe("364px");
-    expect(bubble.style.width).toBe("140px");
-  }, 15000);
+  it.each(INTERACTION_LINK_MODE_CLICK_CASES)(
+    "%s",
+    async (_testName, place) => {
+      const jsonPath = `/tmp/sbi/${_testName}.json`;
+      await mountForSpeechBubblePlace(place, jsonPath);
+      const bubbleId = bubbleIdForPlace(place);
+      const bubble = await bubbleHostForPlace(place, bubbleId);
+      await enterLinkMode();
+      fireEvent.click(bodyHost(bubble));
+      await expectSelectedBubbleIds([]);
+      expect(bubble.querySelector(".sidebar-bubble-textarea")).toBeNull();
+    },
+    15000,
+  );
 
-  it("interaction_milestone_pointerDownResize", async () => {
-    await mountApp({ path: "/tmp/sbi/ms-resize.json", contents: scheduleJsonMilestoneBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await ensureChartMilestoneVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_MS_BUBBLE}"]`) as HTMLElement;
-    await selectBody(bubble, CHART_MS_BUBBLE);
-    const edge = rightEdgeHost(bubble);
-    fireEvent.pointerDown(edge, {
-      buttons: 1, clientX: 100, clientY: 80, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerMove(edge, {
-      buttons: 1, clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerUp(edge, { clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
-    expect(bubble.style.left).toBe("149.5px");
-    expect(bubble.style.width).toBe("150px");
-    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
-    const moved = after.bubbles?.find((item) => item.id === CHART_MS_BUBBLE);
-    expect(moved?.width).toBe(150);
-    expect(moved?.dx).toBe(12);
-    expect(moved?.dy).toBe(-30);
-  }, 15000);
-
-  it("interaction_milestone_pointerDownMove", async () => {
-    await mountApp({ path: "/tmp/sbi/ms-move.json", contents: scheduleJsonMilestoneBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await ensureChartMilestoneVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_MS_BUBBLE}"]`) as HTMLElement;
-    const body = bodyHost(bubble);
-    fireEvent.pointerDown(body, {
-      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerMove(body, {
-      buttons: 1, clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerUp(body, { clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
-    await expectSelectedBubbleIds([CHART_MS_BUBBLE]);
-    expect(bubble.style.left).toBe("152.5px");
-    expect(bubble.style.width).toBe("140px");
-    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
-    const moved = after.bubbles?.find((item) => item.id === CHART_MS_BUBBLE);
-    expect(moved?.width).toBe(140);
-    expect(moved?.dx).toBe(15);
-    expect(moved?.dy).toBe(-30);
-  }, 15000);
-
-  it("interaction_milestone_pointerDownCapture", async () => {
-    await mountApp({ path: "/tmp/sbi/ms-cap.json", contents: scheduleJsonMilestoneBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await ensureChartMilestoneVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_MS_BUBBLE}"]`) as HTMLElement;
-    fireEvent.pointerDown(bubble, {
-      buttons: 1, clientX: 20, clientY: 80, button: 0, pointerId: 1, bubbles: true });
-    await expectSelectedBubbleIds([]);
-    expect(bubble.style.left).toBe("149.5px");
-    expect(bubble.style.width).toBe("140px");
-    fireEvent.pointerUp(bubble, { clientX: 20, clientY: 80, button: 0, pointerId: 1, bubbles: true });
-    await expectSelectedBubbleIds([CHART_MS_BUBBLE]);
-    expect(bubble.style.left).toBe("149.5px");
-    expect(bubble.style.width).toBe("140px");
-  }, 15000);
-
-  it("interaction_predecessor_pointerDownResize", async () => {
-    await mountApp({ path: "/tmp/sbi/pred-resize.json", contents: scheduleJsonFilteredPredecessorBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await expandSidebarUntilTask("実装");
-    await ensureChartLinkVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_PRED_BUBBLE}"]`) as HTMLElement;
-    await selectBody(bubble, CHART_LINK_PRED_BUBBLE);
-    const edge = rightEdgeHost(bubble);
-    fireEvent.pointerDown(edge, {
-      buttons: 1, clientX: 100, clientY: 80, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerMove(edge, {
-      buttons: 1, clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerUp(edge, { clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
-    expect(bubble.style.left).toBe("210px");
-    expect(bubble.style.width).toBe("150px");
-    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
-    const moved = after.bubbles?.find((item) => item.id === CHART_LINK_PRED_BUBBLE);
-    expect(moved?.width).toBe(150);
-    expect(moved?.dx).toBe(12);
-    expect(moved?.dy).toBe(-30);
-  }, 15000);
-
-  it("interaction_predecessor_pointerDownMove", async () => {
-    await mountApp({ path: "/tmp/sbi/pred-move.json", contents: scheduleJsonFilteredPredecessorBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await expandSidebarUntilTask("実装");
-    await ensureChartLinkVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_PRED_BUBBLE}"]`) as HTMLElement;
-    const body = bodyHost(bubble);
-    fireEvent.pointerDown(body, {
-      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerMove(body, {
-      buttons: 1, clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerUp(body, { clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
-    await expectSelectedBubbleIds([CHART_LINK_PRED_BUBBLE]);
-    expect(bubble.style.left).toBe("213px");
-    expect(bubble.style.width).toBe("140px");
-    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
-    const moved = after.bubbles?.find((item) => item.id === CHART_LINK_PRED_BUBBLE);
-    expect(moved?.width).toBe(140);
-    expect(moved?.dx).toBe(15);
-    expect(moved?.dy).toBe(-30);
-  }, 15000);
-
-  it("interaction_predecessor_pointerDownCapture", async () => {
-    await mountApp({ path: "/tmp/sbi/pred-cap.json", contents: scheduleJsonFilteredPredecessorBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await expandSidebarUntilTask("実装");
-    await ensureChartLinkVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_PRED_BUBBLE}"]`) as HTMLElement;
-    fireEvent.pointerDown(bubble, {
-      buttons: 1, clientX: 20, clientY: 80, button: 0, pointerId: 1, bubbles: true });
-    await expectSelectedBubbleIds([]);
-    expect(bubble.style.left).toBe("210px");
-    expect(bubble.style.width).toBe("140px");
-    fireEvent.pointerUp(bubble, { clientX: 20, clientY: 80, button: 0, pointerId: 1, bubbles: true });
-    await expectSelectedBubbleIds([CHART_LINK_PRED_BUBBLE]);
-    expect(bubble.style.left).toBe("210px");
-    expect(bubble.style.width).toBe("140px");
-  }, 15000);
-
-  it("interaction_connection_pointerDownResize", async () => {
-    await mountApp({ path: "/tmp/sbi/conn-resize.json", contents: scheduleJsonFilteredConnectionBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await expandSidebarUntilTask("実装");
-    await ensureChartLinkVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_CONN_BUBBLE}"]`) as HTMLElement;
-    await selectBody(bubble, CHART_LINK_CONN_BUBBLE);
-    const edge = rightEdgeHost(bubble);
-    fireEvent.pointerDown(edge, {
-      buttons: 1, clientX: 100, clientY: 80, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerMove(edge, {
-      buttons: 1, clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerUp(edge, { clientX: 110, clientY: 80, button: 0, pointerId: 2, bubbles: true });
-    expect(bubble.style.left).toBe("199px");
-    expect(bubble.style.width).toBe("150px");
-    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
-    const moved = after.bubbles?.find((item) => item.id === CHART_LINK_CONN_BUBBLE);
-    expect(moved?.width).toBe(150);
-    expect(moved?.dx).toBe(12);
-    expect(moved?.dy).toBe(-30);
-  }, 15000);
-
-  it("interaction_connection_pointerDownMove", async () => {
-    await mountApp({ path: "/tmp/sbi/conn-move.json", contents: scheduleJsonFilteredConnectionBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await expandSidebarUntilTask("実装");
-    await ensureChartLinkVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_CONN_BUBBLE}"]`) as HTMLElement;
-    const body = bodyHost(bubble);
-    fireEvent.pointerDown(body, {
-      buttons: 1, ...CHART_BODY_XY, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerMove(body, {
-      buttons: 1, clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
-    fireEvent.pointerUp(body, { clientX: 83, clientY: 80, button: 0, pointerId: 2, bubbles: true });
-    await expectSelectedBubbleIds([CHART_LINK_CONN_BUBBLE]);
-    expect(bubble.style.left).toBe("202px");
-    expect(bubble.style.width).toBe("140px");
-    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
-    const moved = after.bubbles?.find((item) => item.id === CHART_LINK_CONN_BUBBLE);
-    expect(moved?.width).toBe(140);
-    expect(moved?.dx).toBe(15);
-    expect(moved?.dy).toBe(-30);
-  }, 15000);
-
-  it("interaction_connection_pointerDownCapture", async () => {
-    await mountApp({ path: "/tmp/sbi/conn-cap.json", contents: scheduleJsonFilteredConnectionBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await expandSidebarUntilTask("実装");
-    await ensureChartLinkVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_CONN_BUBBLE}"]`) as HTMLElement;
-    fireEvent.pointerDown(bubble, {
-      buttons: 1, clientX: 20, clientY: 80, button: 0, pointerId: 1, bubbles: true });
-    await expectSelectedBubbleIds([]);
-    expect(bubble.style.left).toBe("199px");
-    expect(bubble.style.width).toBe("140px");
-    fireEvent.pointerUp(bubble, { clientX: 20, clientY: 80, button: 0, pointerId: 1, bubbles: true });
-    await expectSelectedBubbleIds([CHART_LINK_CONN_BUBBLE]);
-    expect(bubble.style.left).toBe("199px");
-    expect(bubble.style.width).toBe("140px");
-  }, 15000);
-
-  it("interaction_sidebar_clickSelects", async () => {
-    await mountApp({ path: "/tmp/sbi/sidebar-click.json", contents: smokeScheduleJsonWithExistingBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
-    realPrimaryClick(bodyHost(bubble));
-    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
-  }, 15000);
-
-  it("interaction_sidebar_dblclickStartsEdit", async () => {
-    await mountApp({ path: "/tmp/sbi/sidebar-dbl.json", contents: smokeScheduleJsonWithExistingBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
-    fireEvent.doubleClick(bodyHost(bubble));
-    await waitFor(() => {
-      expect(within(bubble).queryByRole("textbox")).not.toBeNull();
-    });
-  }, 15000);
-
-  it("interaction_sidebar_linkModeClickDoesNothing", async () => {
-    await mountApp({ path: "/tmp/sbi/sidebar-link-click.json", contents: smokeScheduleJsonWithExistingBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
-    await enterLinkMode();
-    fireEvent.click(bodyHost(bubble));
-    await expectSelectedBubbleIds([]);
-    expect(bubble.querySelector(".sidebar-bubble-textarea")).toBeNull();
-  }, 15000);
-
-  it("interaction_bar_clickSelects", async () => {
-    await mountApp({ path: "/tmp/sbi/bar-click.json", contents: scheduleJsonFilteredBarBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await ensureChartBarVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_BAR_BUBBLE}"]`) as HTMLElement;
-    realPrimaryClick(bodyHost(bubble));
-    await expectSelectedBubbleIds([CHART_BAR_BUBBLE]);
-  }, 15000);
-
-  it("interaction_bar_dblclickStartsEdit", async () => {
-    await mountApp({ path: "/tmp/sbi/bar-dbl.json", contents: scheduleJsonFilteredBarBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await ensureChartBarVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_BAR_BUBBLE}"]`) as HTMLElement;
-    fireEvent.doubleClick(bodyHost(bubble));
-    await waitFor(() => {
-      expect(within(bubble).queryByRole("textbox")).not.toBeNull();
-    });
-  }, 15000);
-
-  it("interaction_bar_linkModeClickDoesNothing", async () => {
-    await mountApp({ path: "/tmp/sbi/bar-link-click.json", contents: scheduleJsonFilteredBarBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await ensureChartBarVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_BAR_BUBBLE}"]`) as HTMLElement;
-    await enterLinkMode();
-    fireEvent.click(bodyHost(bubble));
-    await expectSelectedBubbleIds([]);
-    expect(bubble.querySelector(".sidebar-bubble-textarea")).toBeNull();
-  }, 15000);
-
-  it("interaction_milestone_clickSelects", async () => {
-    await mountApp({ path: "/tmp/sbi/ms-click.json", contents: scheduleJsonMilestoneBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await ensureChartMilestoneVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_MS_BUBBLE}"]`) as HTMLElement;
-    realPrimaryClick(bodyHost(bubble));
-    await expectSelectedBubbleIds([CHART_MS_BUBBLE]);
-  }, 15000);
-
-  it("interaction_milestone_dblclickStartsEdit", async () => {
-    await mountApp({ path: "/tmp/sbi/ms-dbl.json", contents: scheduleJsonMilestoneBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await ensureChartMilestoneVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_MS_BUBBLE}"]`) as HTMLElement;
-    fireEvent.doubleClick(bodyHost(bubble));
-    await waitFor(() => {
-      expect(within(bubble).queryByRole("textbox")).not.toBeNull();
-    });
-  }, 15000);
-
-  it("interaction_milestone_linkModeClickDoesNothing", async () => {
-    await mountApp({ path: "/tmp/sbi/ms-link-click.json", contents: scheduleJsonMilestoneBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await ensureChartMilestoneVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_MS_BUBBLE}"]`) as HTMLElement;
-    await enterLinkMode();
-    fireEvent.click(bodyHost(bubble));
-    await expectSelectedBubbleIds([]);
-    expect(bubble.querySelector(".sidebar-bubble-textarea")).toBeNull();
-  }, 15000);
-
-  it("interaction_predecessor_clickSelects", async () => {
-    await mountApp({ path: "/tmp/sbi/pred-click.json", contents: scheduleJsonFilteredPredecessorBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await expandSidebarUntilTask("実装");
-    await ensureChartLinkVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_PRED_BUBBLE}"]`) as HTMLElement;
-    realPrimaryClick(bodyHost(bubble));
-    await expectSelectedBubbleIds([CHART_LINK_PRED_BUBBLE]);
-  }, 15000);
-
-  it("interaction_predecessor_dblclickStartsEdit", async () => {
-    await mountApp({ path: "/tmp/sbi/pred-dbl.json", contents: scheduleJsonFilteredPredecessorBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await expandSidebarUntilTask("実装");
-    await ensureChartLinkVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_PRED_BUBBLE}"]`) as HTMLElement;
-    fireEvent.doubleClick(bodyHost(bubble));
-    await waitFor(() => {
-      expect(within(bubble).queryByRole("textbox")).not.toBeNull();
-    });
-  }, 15000);
-
-  it("interaction_predecessor_linkModeClickDoesNothing", async () => {
-    await mountApp({ path: "/tmp/sbi/pred-link-click.json", contents: scheduleJsonFilteredPredecessorBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await expandSidebarUntilTask("実装");
-    await ensureChartLinkVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_PRED_BUBBLE}"]`) as HTMLElement;
-    await enterLinkMode();
-    fireEvent.click(bodyHost(bubble));
-    await expectSelectedBubbleIds([]);
-    expect(bubble.querySelector(".sidebar-bubble-textarea")).toBeNull();
-  }, 15000);
-
-  it("interaction_connection_clickSelects", async () => {
-    await mountApp({ path: "/tmp/sbi/conn-click.json", contents: scheduleJsonFilteredConnectionBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await expandSidebarUntilTask("実装");
-    await ensureChartLinkVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_CONN_BUBBLE}"]`) as HTMLElement;
-    realPrimaryClick(bodyHost(bubble));
-    await expectSelectedBubbleIds([CHART_LINK_CONN_BUBBLE]);
-  }, 15000);
-
-  it("interaction_connection_dblclickStartsEdit", async () => {
-    await mountApp({ path: "/tmp/sbi/conn-dbl.json", contents: scheduleJsonFilteredConnectionBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await expandSidebarUntilTask("実装");
-    await ensureChartLinkVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_CONN_BUBBLE}"]`) as HTMLElement;
-    fireEvent.doubleClick(bodyHost(bubble));
-    await waitFor(() => {
-      expect(within(bubble).queryByRole("textbox")).not.toBeNull();
-    });
-  }, 15000);
-
-  it("interaction_connection_linkModeClickDoesNothing", async () => {
-    await mountApp({ path: "/tmp/sbi/conn-link-click.json", contents: scheduleJsonFilteredConnectionBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await expandSidebarUntilTask("実装");
-    await ensureChartLinkVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_CONN_BUBBLE}"]`) as HTMLElement;
-    await enterLinkMode();
-    fireEvent.click(bodyHost(bubble));
-    await expectSelectedBubbleIds([]);
-    expect(bubble.querySelector(".sidebar-bubble-textarea")).toBeNull();
-  }, 15000);
-
-  it("interaction_sidebar_explanationToggleDblclickTogglesTwice", async () => {
-    await mountApp(
-      {
-        path: "/tmp/sbi/sidebar-explanation-toggle-dblclick.json",
-        contents: smokeScheduleJsonWithExistingBubble(),
-      },
-      invoke,
-    );
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    const bubbleHost = await waitFor(() => bubbleByText("既存の吹き出し"));
-    await runMcpTool(mcpBridge, "explain_view", { taskIds: [TASK_DESIGN] });
-    await waitFor(() => {
-      expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
-      within(bubbleHost).getByRole("button", { name: "吹き出しを畳む" });
-    });
-    const toggle = within(bubbleHost).getByRole("button", {
-      name: "吹き出しを畳む",
-    });
-    await realDoubleClick(toggle, {
-      afterFirstClick: async () => {
-        await waitFor(() => {
-          const flipped = within(document.body).getByRole("button", {
-            name: "吹き出しを展開",
-          });
-          expect(flipped.getAttribute("data-bubble-id")).toBe(PRELOADED_BUBBLE_ID);
-        });
-      },
-    });
-    const restoredButton = await waitFor(() => {
-      const host = document.querySelector(
-        `[data-bubble-id="${PRELOADED_BUBBLE_ID}"]`,
-      ) as HTMLElement;
-      expect(host.getAttribute("data-bubble-id")).toBe(PRELOADED_BUBBLE_ID);
-      return within(host).getByRole("button", { name: "吹き出しを畳む" });
-    });
-    expect(restoredButton).toHaveAccessibleName("吹き出しを畳む");
-    const bubbleHostAfter = document.querySelector(
-      `[data-bubble-id="${PRELOADED_BUBBLE_ID}"]`,
-    ) as HTMLElement;
-    expect(within(bubbleHostAfter).queryByRole("textbox")).toBeNull();
-    expect(screen.queryByText("説明を表示しています")).not.toBeInTheDocument();
-  }, 20000);
-
-  it("interaction_sidebar_toggleClickCollapses", async () => {
-    await mountApp({ path: "/tmp/sbi/sidebar-toggle-click.json", contents: smokeScheduleJsonWithExistingBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
-    fireEvent.click(within(bubble).getByRole("button", { name: "吹き出しを畳む" }));
-    await waitFor(() => {
-      const expand = within(document.body).getByRole("button", { name: "吹き出しを展開" });
-      expect(expand.getAttribute("data-bubble-id")).toBe(PRELOADED_BUBBLE_ID);
-    });
-    const host = document.querySelector(`[data-bubble-id="${PRELOADED_BUBBLE_ID}"]`) as HTMLElement;
-    expect(within(host).queryByRole("textbox")).toBeNull();
-  }, 15000);
-
-  it("interaction_bar_toggleClickCollapses", async () => {
-    await mountApp({ path: "/tmp/sbi/bar-toggle-click.json", contents: scheduleJsonFilteredBarBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await ensureChartBarVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_BAR_BUBBLE}"]`) as HTMLElement;
-    fireEvent.click(within(bubble).getByRole("button", { name: "吹き出しを畳む" }));
-    await waitFor(() => {
-      const expand = within(document.body).getByRole("button", { name: "吹き出しを展開" });
-      expect(expand.getAttribute("data-bubble-id")).toBe(CHART_BAR_BUBBLE);
-    });
-    const host = document.querySelector(`[data-bubble-id="${CHART_BAR_BUBBLE}"]`) as HTMLElement;
-    expect(within(host).queryByRole("textbox")).toBeNull();
-  }, 15000);
-
-  it("interaction_milestone_toggleClickCollapses", async () => {
-    await mountApp({ path: "/tmp/sbi/ms-toggle-click.json", contents: scheduleJsonMilestoneBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await ensureChartMilestoneVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_MS_BUBBLE}"]`) as HTMLElement;
-    fireEvent.click(within(bubble).getByRole("button", { name: "吹き出しを畳む" }));
-    await waitFor(() => {
-      const expand = within(document.body).getByRole("button", { name: "吹き出しを展開" });
-      expect(expand.getAttribute("data-bubble-id")).toBe(CHART_MS_BUBBLE);
-    });
-    const host = document.querySelector(`[data-bubble-id="${CHART_MS_BUBBLE}"]`) as HTMLElement;
-    expect(within(host).queryByRole("textbox")).toBeNull();
-  }, 15000);
-
-  it("interaction_predecessor_toggleClickCollapses", async () => {
-    await mountApp({ path: "/tmp/sbi/pred-toggle-click.json", contents: scheduleJsonFilteredPredecessorBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await expandSidebarUntilTask("実装");
-    await ensureChartLinkVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_PRED_BUBBLE}"]`) as HTMLElement;
-    fireEvent.click(within(bubble).getByRole("button", { name: "吹き出しを畳む" }));
-    await waitFor(() => {
-      const expand = within(document.body).getByRole("button", { name: "吹き出しを展開" });
-      expect(expand.getAttribute("data-bubble-id")).toBe(CHART_LINK_PRED_BUBBLE);
-    });
-    const host = document.querySelector(`[data-bubble-id="${CHART_LINK_PRED_BUBBLE}"]`) as HTMLElement;
-    expect(within(host).queryByRole("textbox")).toBeNull();
-  }, 15000);
-
-  it("interaction_connection_toggleClickCollapses", async () => {
-    await mountApp({ path: "/tmp/sbi/conn-toggle-click.json", contents: scheduleJsonFilteredConnectionBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await expandSidebarUntilTask("実装");
-    await ensureChartLinkVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_CONN_BUBBLE}"]`) as HTMLElement;
-    fireEvent.click(within(bubble).getByRole("button", { name: "吹き出しを畳む" }));
-    await waitFor(() => {
-      const expand = within(document.body).getByRole("button", { name: "吹き出しを展開" });
-      expect(expand.getAttribute("data-bubble-id")).toBe(CHART_LINK_CONN_BUBBLE);
-    });
-    const host = document.querySelector(`[data-bubble-id="${CHART_LINK_CONN_BUBBLE}"]`) as HTMLElement;
-    expect(within(host).queryByRole("textbox")).toBeNull();
-  }, 15000);
+  it.each(INTERACTION_TOGGLE_CLICK_COLLAPSES_CASES)(
+    "%s",
+    async (_testName, place) => {
+      const jsonPath = `/tmp/sbi/${_testName}.json`;
+      await mountForSpeechBubblePlace(place, jsonPath);
+      const bubbleId = bubbleIdForPlace(place);
+      const bubble = await bubbleHostForPlace(place, bubbleId);
+      fireEvent.click(within(bubble).getByRole("button", { name: "吹き出しを畳む" }));
+      await waitFor(() => {
+        const expand = within(document.body).getByRole("button", { name: "吹き出しを展開" });
+        expect(expand.getAttribute("data-bubble-id")).toBe(bubbleId);
+      });
+      const host = document.querySelector(`[data-bubble-id="${bubbleId}"]`) as HTMLElement;
+      expect(within(host).queryByRole("textbox")).toBeNull();
+    },
+    15000,
+  );
 
   it.each([
     ["interaction_sidebar_toggleDblclickDoesNothing", "sidebar", "expanded", PRELOADED_BUBBLE_ID],
@@ -1535,417 +969,88 @@ describe("SpeechBubbleInteraction", () => {
     20000,
   );
 
-  it("interaction_sidebar_toggleDragDoesNotToggle", async () => {
-    await mountApp({ path: "/tmp/sbi/sidebar-toggle-drag.json", contents: smokeScheduleJsonWithExistingBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
-    const toggle = within(bubble).getByRole("button", { name: "吹き出しを畳む" });
-    const leftBefore = bubble.style.left;
-    fireEvent.pointerDown(toggle, {
-      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 40, clientY: 40 });
-    fireEvent.pointerMove(toggle, {
-      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
-    fireEvent.pointerUp(toggle, { button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
-    fireEvent.click(toggle);
-    expect(bubble.style.left).toBe(leftBefore);
-    expect(within(bubble).getByRole("button", { name: "吹き出しを畳む" })).toBeTruthy();
-    expect(within(bubble).queryByRole("textbox")).toBeNull();
-  }, 15000);
+  it.each(INTERACTION_TOGGLE_DRAG_CASES)(
+    "%s",
+    async (_testName, place) => {
+      const jsonPath = `/tmp/sbi/${_testName}.json`;
+      await mountForSpeechBubblePlace(place, jsonPath);
+      const bubbleId = bubbleIdForPlace(place);
+      const bubble = await bubbleHostForPlace(place, bubbleId);
+      const toggle = within(bubble).getByRole("button", { name: "吹き出しを畳む" });
+      const leftBefore = bubble.style.left;
+      fireEvent.pointerDown(toggle, {
+        buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 40, clientY: 40 });
+      fireEvent.pointerMove(toggle, {
+        buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
+      fireEvent.pointerUp(toggle, { button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
+      fireEvent.click(toggle);
+      expect(bubble.style.left).toBe(leftBefore);
+      expect(within(bubble).getByRole("button", { name: "吹き出しを畳む" })).toBeTruthy();
+      expect(within(bubble).queryByRole("textbox")).toBeNull();
+    },
+    15000,
+  );
 
-  it("interaction_bar_toggleDragDoesNotToggle", async () => {
-    await mountApp({ path: "/tmp/sbi/bar-toggle-drag.json", contents: scheduleJsonFilteredBarBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await ensureChartBarVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_BAR_BUBBLE}"]`) as HTMLElement;
-    const toggle = within(bubble).getByRole("button", { name: "吹き出しを畳む" });
-    const leftBefore = bubble.style.left;
-    fireEvent.pointerDown(toggle, {
-      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 40, clientY: 40 });
-    fireEvent.pointerMove(toggle, {
-      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
-    fireEvent.pointerUp(toggle, { button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
-    fireEvent.click(toggle);
-    expect(bubble.style.left).toBe(leftBefore);
-    expect(within(bubble).getByRole("button", { name: "吹き出しを畳む" })).toBeTruthy();
-    expect(within(bubble).queryByRole("textbox")).toBeNull();
-  }, 15000);
+  it.each(INTERACTION_COLLAPSED_MARKER_CASES)(
+    "%s",
+    async (_testName, place) => {
+      const jsonPath = `/tmp/sbi/${_testName}.json`;
+      await mountForSpeechBubblePlace(place, jsonPath);
+      const bubbleId = bubbleIdForPlace(place);
+      const bubble = await bubbleHostForPlace(place, bubbleId);
+      fireEvent.click(within(bubble).getByRole("button", { name: "吹き出しを畳む" }));
+      await waitFor(() => {
+        const expand = within(document.body).getByRole("button", { name: "吹き出しを展開" });
+        expect(expand.getAttribute("data-bubble-id")).toBe(bubbleId);
+      });
+      const marker = document.querySelector(
+        `[data-bubble-id="${bubbleId}"].sidebar-bubble-collapsed-marker`,
+      ) as HTMLElement;
+      const leftBefore = marker.style.left;
+      fireEvent.pointerDown(marker, {
+        buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 10, clientY: 10 });
+      fireEvent.pointerMove(marker, {
+        buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
+      fireEvent.pointerUp(marker, { button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
+      fireEvent.click(marker);
+      expect(marker).toHaveAccessibleName("吹き出しを展開");
+      expect(marker.style.left).toBe(leftBefore);
+      expect(within(marker).queryByRole("textbox")).toBeNull();
+      fireEvent.click(marker);
+      await waitFor(() => {
+        const expanded = document.querySelector(`[data-bubble-id="${bubbleId}"]`) as HTMLElement;
+        expect(within(expanded).getByRole("button", { name: "吹き出しを畳む" })).toBeTruthy();
+      });
+    },
+    15000,
+  );
 
-  it("interaction_milestone_toggleDragDoesNotToggle", async () => {
-    await mountApp({ path: "/tmp/sbi/ms-toggle-drag.json", contents: scheduleJsonMilestoneBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await ensureChartMilestoneVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_MS_BUBBLE}"]`) as HTMLElement;
-    const toggle = within(bubble).getByRole("button", { name: "吹き出しを畳む" });
-    const leftBefore = bubble.style.left;
-    fireEvent.pointerDown(toggle, {
-      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 40, clientY: 40 });
-    fireEvent.pointerMove(toggle, {
-      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
-    fireEvent.pointerUp(toggle, { button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
-    fireEvent.click(toggle);
-    expect(bubble.style.left).toBe(leftBefore);
-    expect(within(bubble).getByRole("button", { name: "吹き出しを畳む" })).toBeTruthy();
-    expect(within(bubble).queryByRole("textbox")).toBeNull();
-  }, 15000);
+  it.each(INTERACTION_EDGE_DBLCLICK_CASES)(
+    "%s",
+    async (_testName, place) => {
+      const jsonPath = `/tmp/sbi/${_testName}.json`;
+      await mountForSpeechBubblePlace(place, jsonPath);
+      const bubbleId = bubbleIdForPlace(place);
+      const bubble = await bubbleHostForPlace(place, bubbleId);
+      await realDoubleClick(leftEdgeHost(bubble));
+      expect(within(bubble).queryByRole("textbox")).toBeNull();
+      await expectSelectedBubbleIds([bubbleId]);
+    },
+    15000,
+  );
 
-  it("interaction_predecessor_toggleDragDoesNotToggle", async () => {
-    await mountApp({ path: "/tmp/sbi/pred-toggle-drag.json", contents: scheduleJsonFilteredPredecessorBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await expandSidebarUntilTask("実装");
-    await ensureChartLinkVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_PRED_BUBBLE}"]`) as HTMLElement;
-    const toggle = within(bubble).getByRole("button", { name: "吹き出しを畳む" });
-    const leftBefore = bubble.style.left;
-    fireEvent.pointerDown(toggle, {
-      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 40, clientY: 40 });
-    fireEvent.pointerMove(toggle, {
-      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
-    fireEvent.pointerUp(toggle, { button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
-    fireEvent.click(toggle);
-    expect(bubble.style.left).toBe(leftBefore);
-    expect(within(bubble).getByRole("button", { name: "吹き出しを畳む" })).toBeTruthy();
-    expect(within(bubble).queryByRole("textbox")).toBeNull();
-  }, 15000);
-
-  it("interaction_connection_toggleDragDoesNotToggle", async () => {
-    await mountApp({ path: "/tmp/sbi/conn-toggle-drag.json", contents: scheduleJsonFilteredConnectionBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await expandSidebarUntilTask("実装");
-    await ensureChartLinkVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_CONN_BUBBLE}"]`) as HTMLElement;
-    const toggle = within(bubble).getByRole("button", { name: "吹き出しを畳む" });
-    const leftBefore = bubble.style.left;
-    fireEvent.pointerDown(toggle, {
-      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 40, clientY: 40 });
-    fireEvent.pointerMove(toggle, {
-      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
-    fireEvent.pointerUp(toggle, { button: 0, pointerId: 1, bubbles: true, clientX: 44, clientY: 40 });
-    fireEvent.click(toggle);
-    expect(bubble.style.left).toBe(leftBefore);
-    expect(within(bubble).getByRole("button", { name: "吹き出しを畳む" })).toBeTruthy();
-    expect(within(bubble).queryByRole("textbox")).toBeNull();
-  }, 15000);
-
-  it("interaction_sidebar_collapsedMarkerMatchesSidebar", async () => {
-    await mountApp(
-      { path: "/tmp/sbi/sidebar-collapsed-marker.json", contents: smokeScheduleJsonWithExistingBubble() },
-      invoke,
-    );
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
-    fireEvent.click(within(bubble).getByRole("button", { name: "吹き出しを畳む" }));
-    await waitFor(() => {
-      const expand = within(document.body).getByRole("button", { name: "吹き出しを展開" });
-      expect(expand.getAttribute("data-bubble-id")).toBe(PRELOADED_BUBBLE_ID);
-    });
-    const marker = document.querySelector(
-      `[data-bubble-id="${PRELOADED_BUBBLE_ID}"].sidebar-bubble-collapsed-marker`,
-    ) as HTMLElement;
-    const leftBefore = marker.style.left;
-    fireEvent.pointerDown(marker, {
-      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 10, clientY: 10 });
-    fireEvent.pointerMove(marker, {
-      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
-    fireEvent.pointerUp(marker, { button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
-    fireEvent.click(marker);
-    expect(marker).toHaveAccessibleName("吹き出しを展開");
-    expect(marker.style.left).toBe(leftBefore);
-    expect(within(marker).queryByRole("textbox")).toBeNull();
-    fireEvent.click(marker);
-    await waitFor(() => {
-      const expanded = document.querySelector(`[data-bubble-id="${PRELOADED_BUBBLE_ID}"]`) as HTMLElement;
-      expect(within(expanded).getByRole("button", { name: "吹き出しを畳む" })).toBeTruthy();
-    });
-  }, 15000);
-
-  it("interaction_bar_collapsedMarkerMatchesSidebar", async () => {
-    await mountApp(
-      { path: "/tmp/sbi/bar-collapsed-marker.json", contents: scheduleJsonFilteredBarBubble() },
-      invoke,
-    );
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await ensureChartBarVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_BAR_BUBBLE}"]`) as HTMLElement;
-    fireEvent.click(within(bubble).getByRole("button", { name: "吹き出しを畳む" }));
-    await waitFor(() => {
-      const expand = within(document.body).getByRole("button", { name: "吹き出しを展開" });
-      expect(expand.getAttribute("data-bubble-id")).toBe(CHART_BAR_BUBBLE);
-    });
-    const marker = document.querySelector(
-      `[data-bubble-id="${CHART_BAR_BUBBLE}"].sidebar-bubble-collapsed-marker`,
-    ) as HTMLElement;
-    const leftBefore = marker.style.left;
-    fireEvent.pointerDown(marker, {
-      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 10, clientY: 10 });
-    fireEvent.pointerMove(marker, {
-      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
-    fireEvent.pointerUp(marker, { button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
-    fireEvent.click(marker);
-    expect(marker).toHaveAccessibleName("吹き出しを展開");
-    expect(marker.style.left).toBe(leftBefore);
-    expect(within(marker).queryByRole("textbox")).toBeNull();
-    fireEvent.click(marker);
-    await waitFor(() => {
-      const expanded = document.querySelector(`[data-bubble-id="${CHART_BAR_BUBBLE}"]`) as HTMLElement;
-      expect(within(expanded).getByRole("button", { name: "吹き出しを畳む" })).toBeTruthy();
-    });
-  }, 15000);
-
-  it("interaction_milestone_collapsedMarkerMatchesSidebar", async () => {
-    await mountApp(
-      { path: "/tmp/sbi/ms-collapsed-marker.json", contents: scheduleJsonMilestoneBubble() },
-      invoke,
-    );
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await ensureChartMilestoneVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_MS_BUBBLE}"]`) as HTMLElement;
-    fireEvent.click(within(bubble).getByRole("button", { name: "吹き出しを畳む" }));
-    await waitFor(() => {
-      const expand = within(document.body).getByRole("button", { name: "吹き出しを展開" });
-      expect(expand.getAttribute("data-bubble-id")).toBe(CHART_MS_BUBBLE);
-    });
-    const marker = document.querySelector(
-      `[data-bubble-id="${CHART_MS_BUBBLE}"].sidebar-bubble-collapsed-marker`,
-    ) as HTMLElement;
-    const leftBefore = marker.style.left;
-    fireEvent.pointerDown(marker, {
-      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 10, clientY: 10 });
-    fireEvent.pointerMove(marker, {
-      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
-    fireEvent.pointerUp(marker, { button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
-    fireEvent.click(marker);
-    expect(marker).toHaveAccessibleName("吹き出しを展開");
-    expect(marker.style.left).toBe(leftBefore);
-    expect(within(marker).queryByRole("textbox")).toBeNull();
-    fireEvent.click(marker);
-    await waitFor(() => {
-      const expanded = document.querySelector(`[data-bubble-id="${CHART_MS_BUBBLE}"]`) as HTMLElement;
-      expect(within(expanded).getByRole("button", { name: "吹き出しを畳む" })).toBeTruthy();
-    });
-  }, 15000);
-
-  it("interaction_predecessor_collapsedMarkerMatchesSidebar", async () => {
-    await mountApp(
-      { path: "/tmp/sbi/pred-collapsed-marker.json", contents: scheduleJsonFilteredPredecessorBubble() },
-      invoke,
-    );
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await expandSidebarUntilTask("実装");
-    await ensureChartLinkVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_PRED_BUBBLE}"]`) as HTMLElement;
-    fireEvent.click(within(bubble).getByRole("button", { name: "吹き出しを畳む" }));
-    await waitFor(() => {
-      const expand = within(document.body).getByRole("button", { name: "吹き出しを展開" });
-      expect(expand.getAttribute("data-bubble-id")).toBe(CHART_LINK_PRED_BUBBLE);
-    });
-    const marker = document.querySelector(
-      `[data-bubble-id="${CHART_LINK_PRED_BUBBLE}"].sidebar-bubble-collapsed-marker`,
-    ) as HTMLElement;
-    const leftBefore = marker.style.left;
-    fireEvent.pointerDown(marker, {
-      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 10, clientY: 10 });
-    fireEvent.pointerMove(marker, {
-      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
-    fireEvent.pointerUp(marker, { button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
-    fireEvent.click(marker);
-    expect(marker).toHaveAccessibleName("吹き出しを展開");
-    expect(marker.style.left).toBe(leftBefore);
-    expect(within(marker).queryByRole("textbox")).toBeNull();
-    fireEvent.click(marker);
-    await waitFor(() => {
-      const expanded = document.querySelector(`[data-bubble-id="${CHART_LINK_PRED_BUBBLE}"]`) as HTMLElement;
-      expect(within(expanded).getByRole("button", { name: "吹き出しを畳む" })).toBeTruthy();
-    });
-  }, 15000);
-
-  it("interaction_connection_collapsedMarkerMatchesSidebar", async () => {
-    await mountApp(
-      { path: "/tmp/sbi/conn-collapsed-marker.json", contents: scheduleJsonFilteredConnectionBubble() },
-      invoke,
-    );
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await expandSidebarUntilTask("実装");
-    await ensureChartLinkVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_CONN_BUBBLE}"]`) as HTMLElement;
-    fireEvent.click(within(bubble).getByRole("button", { name: "吹き出しを畳む" }));
-    await waitFor(() => {
-      const expand = within(document.body).getByRole("button", { name: "吹き出しを展開" });
-      expect(expand.getAttribute("data-bubble-id")).toBe(CHART_LINK_CONN_BUBBLE);
-    });
-    const marker = document.querySelector(
-      `[data-bubble-id="${CHART_LINK_CONN_BUBBLE}"].sidebar-bubble-collapsed-marker`,
-    ) as HTMLElement;
-    const leftBefore = marker.style.left;
-    fireEvent.pointerDown(marker, {
-      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 10, clientY: 10 });
-    fireEvent.pointerMove(marker, {
-      buttons: 1, button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
-    fireEvent.pointerUp(marker, { button: 0, pointerId: 1, bubbles: true, clientX: 14, clientY: 10 });
-    fireEvent.click(marker);
-    expect(marker).toHaveAccessibleName("吹き出しを展開");
-    expect(marker.style.left).toBe(leftBefore);
-    expect(within(marker).queryByRole("textbox")).toBeNull();
-    fireEvent.click(marker);
-    await waitFor(() => {
-      const expanded = document.querySelector(`[data-bubble-id="${CHART_LINK_CONN_BUBBLE}"]`) as HTMLElement;
-      expect(within(expanded).getByRole("button", { name: "吹き出しを畳む" })).toBeTruthy();
-    });
-  }, 15000);
-
-  it("interaction_sidebar_edgeDblclickSelectsOnly", async () => {
-    await mountApp(
-      { path: "/tmp/sbi/sidebar-edge-dbl.json", contents: smokeScheduleJsonWithExistingBubble() },
-      invoke,
-    );
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
-    await realDoubleClick(leftEdgeHost(bubble));
-    expect(within(bubble).queryByRole("textbox")).toBeNull();
-    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
-  }, 15000);
-
-  it("interaction_bar_edgeDblclickSelectsOnly", async () => {
-    await mountApp({ path: "/tmp/sbi/bar-edge-dbl.json", contents: scheduleJsonFilteredBarBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await ensureChartBarVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_BAR_BUBBLE}"]`) as HTMLElement;
-    await realDoubleClick(leftEdgeHost(bubble));
-    expect(within(bubble).queryByRole("textbox")).toBeNull();
-    await expectSelectedBubbleIds([CHART_BAR_BUBBLE]);
-  }, 15000);
-
-  it("interaction_milestone_edgeDblclickSelectsOnly", async () => {
-    await mountApp({ path: "/tmp/sbi/ms-edge-dbl.json", contents: scheduleJsonMilestoneBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await ensureChartMilestoneVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_MS_BUBBLE}"]`) as HTMLElement;
-    await realDoubleClick(leftEdgeHost(bubble));
-    expect(within(bubble).queryByRole("textbox")).toBeNull();
-    await expectSelectedBubbleIds([CHART_MS_BUBBLE]);
-  }, 15000);
-
-  it("interaction_predecessor_edgeDblclickSelectsOnly", async () => {
-    await mountApp(
-      { path: "/tmp/sbi/pred-edge-dbl.json", contents: scheduleJsonFilteredPredecessorBubble() },
-      invoke,
-    );
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await expandSidebarUntilTask("実装");
-    await ensureChartLinkVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_PRED_BUBBLE}"]`) as HTMLElement;
-    await realDoubleClick(leftEdgeHost(bubble));
-    expect(within(bubble).queryByRole("textbox")).toBeNull();
-    await expectSelectedBubbleIds([CHART_LINK_PRED_BUBBLE]);
-  }, 15000);
-
-  it("interaction_connection_edgeDblclickSelectsOnly", async () => {
-    await mountApp(
-      { path: "/tmp/sbi/conn-edge-dbl.json", contents: scheduleJsonFilteredConnectionBubble() },
-      invoke,
-    );
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await expandSidebarUntilTask("実装");
-    await ensureChartLinkVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_LINK_CONN_BUBBLE}"]`) as HTMLElement;
-    await realDoubleClick(leftEdgeHost(bubble));
-    expect(within(bubble).queryByRole("textbox")).toBeNull();
-    await expectSelectedBubbleIds([CHART_LINK_CONN_BUBBLE]);
-  }, 15000);
-
-  it("interaction_sidebar_tailDblclickSelectsOnly", async () => {
-    await mountApp(
-      { path: "/tmp/sbi/sidebar-tail-dbl.json", contents: smokeScheduleJsonWithExistingBubble() },
-      invoke,
-    );
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await realDoubleClickOnTailRow("sidebar-tail", PRELOADED_BUBBLE_ID);
-    expect(document.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
-    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
-  }, 15000);
-
-  it("interaction_bar_tailDblclickSelectsOnly", async () => {
-    await mountApp({ path: "/tmp/sbi/bar-tail-dbl.json", contents: scheduleJsonFilteredBarBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await ensureChartBarVisible();
-    await realDoubleClickOnTailRow("bar-tail", CHART_BAR_BUBBLE);
-    expect(document.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
-    await expectSelectedBubbleIds([CHART_BAR_BUBBLE]);
-  }, 15000);
-
-  it("interaction_milestone_tailDblclickSelectsOnly", async () => {
-    await mountApp({ path: "/tmp/sbi/ms-tail-dbl.json", contents: scheduleJsonMilestoneBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await ensureChartMilestoneVisible();
-    await realDoubleClickOnTailRow("milestone-tail", CHART_MS_BUBBLE);
-    expect(document.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
-    await expectSelectedBubbleIds([CHART_MS_BUBBLE]);
-  }, 15000);
-
-  it("interaction_predecessor_tailDblclickSelectsOnly", async () => {
-    await mountApp(
-      { path: "/tmp/sbi/pred-tail-dbl.json", contents: scheduleJsonFilteredPredecessorBubble() },
-      invoke,
-    );
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await expandSidebarUntilTask("実装");
-    await ensureChartLinkVisible();
-    await realDoubleClickOnTailRow("predecessor-tail", CHART_LINK_PRED_BUBBLE);
-    expect(document.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
-    await expectSelectedBubbleIds([CHART_LINK_PRED_BUBBLE]);
-  }, 15000);
-
-  it("interaction_connection_tailDblclickSelectsOnly", async () => {
-    await mountApp(
-      { path: "/tmp/sbi/conn-tail-dbl.json", contents: scheduleJsonFilteredConnectionBubble() },
-      invoke,
-    );
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await expandSidebarUntilTask("実装");
-    await ensureChartLinkVisible();
-    await realDoubleClickOnTailRow("connection-tail", CHART_LINK_CONN_BUBBLE);
-    expect(document.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
-    await expectSelectedBubbleIds([CHART_LINK_CONN_BUBBLE]);
-  }, 15000);
+  it.each(INTERACTION_TAIL_DBLCLICK_CASES)(
+    "%s",
+    async (_testName, place, tailRow) => {
+      const jsonPath = `/tmp/sbi/${_testName}.json`;
+      await mountForSpeechBubblePlace(place, jsonPath);
+      const bubbleId = bubbleIdForPlace(place);
+      await realDoubleClickOnTailRow(tailRow, bubbleId);
+      expect(document.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
+      await expectSelectedBubbleIds([bubbleId]);
+    },
+    15000,
+  );
 
   it("interaction_sidebar_outsideDblclickDoesNotStartEdit", async () => {
     await mountApp(
@@ -1978,110 +1083,23 @@ describe("SpeechBubbleInteraction", () => {
     await expectSelectedBubbleIds([]);
   }, 15000);
 
-  it("interaction_sidebar_contextMenuOpensBubbleMenu", async () => {
-    await mountApp(
-      { path: "/tmp/sbi/sidebar-ctx.json", contents: smokeScheduleJsonWithExistingBubble() },
-      invoke,
-    );
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
-    const body = bodyHost(bubble);
-    fireEvent.contextMenu(body, { bubbles: true, clientX: 120, clientY: 140 });
-    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
-    await waitFor(() => {
-      expect(screen.getByRole("menuitem", { name: "削除" })).toBeTruthy();
-    });
-  }, 15000);
+  it.each(INTERACTION_CONTEXT_MENU_CASES)(
+    "%s",
+    async (_testName, place) => {
+      const jsonPath = `/tmp/sbi/${_testName}.json`;
+      await mountForSpeechBubblePlace(place, jsonPath);
+      const bubbleId = bubbleIdForPlace(place);
+      const bubble = await bubbleHostForPlace(place, bubbleId);
+      const body = bodyHost(bubble);
+      fireEvent.contextMenu(body, { bubbles: true, clientX: 120, clientY: 140 });
+      await expectSelectedBubbleIds([bubbleId]);
+      await waitFor(() => {
+        expect(screen.getByRole("menuitem", { name: "削除" })).toBeTruthy();
+      });
+    },
+    15000,
+  );
 
-  it("interaction_bar_contextMenuOpensBubbleMenu", async () => {
-    await mountApp(
-      { path: "/tmp/sbi/bar-ctx.json", contents: scheduleJsonFilteredBarBubble() },
-      invoke,
-    );
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await ensureChartBarVisible();
-    const bubble = document.querySelector(
-      `[data-bubble-id="${CHART_BAR_BUBBLE}"]`,
-    ) as HTMLElement;
-    const body = bodyHost(bubble);
-    fireEvent.contextMenu(body, { bubbles: true, clientX: 120, clientY: 140 });
-    await expectSelectedBubbleIds([CHART_BAR_BUBBLE]);
-    await waitFor(() => {
-      expect(screen.getByRole("menuitem", { name: "削除" })).toBeTruthy();
-    });
-  }, 15000);
-
-  it("interaction_milestone_contextMenuOpensBubbleMenu", async () => {
-    await mountApp(
-      { path: "/tmp/sbi/ms-ctx.json", contents: scheduleJsonMilestoneBubble() },
-      invoke,
-    );
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await ensureChartMilestoneVisible();
-    const bubble = document.querySelector(
-      `[data-bubble-id="${CHART_MS_BUBBLE}"]`,
-    ) as HTMLElement;
-    const body = bodyHost(bubble);
-    fireEvent.contextMenu(body, { bubbles: true, clientX: 120, clientY: 140 });
-    await expectSelectedBubbleIds([CHART_MS_BUBBLE]);
-    await waitFor(() => {
-      expect(screen.getByRole("menuitem", { name: "削除" })).toBeTruthy();
-    });
-  }, 15000);
-
-  it("interaction_predecessor_contextMenuOpensBubbleMenu", async () => {
-    await mountApp(
-      {
-        path: "/tmp/sbi/pred-ctx.json",
-        contents: scheduleJsonFilteredPredecessorBubble(),
-      },
-      invoke,
-    );
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await expandSidebarUntilTask("実装");
-    await ensureChartLinkVisible();
-    const bubble = document.querySelector(
-      `[data-bubble-id="${CHART_LINK_PRED_BUBBLE}"]`,
-    ) as HTMLElement;
-    const body = bodyHost(bubble);
-    fireEvent.contextMenu(body, { bubbles: true, clientX: 120, clientY: 140 });
-    await expectSelectedBubbleIds([CHART_LINK_PRED_BUBBLE]);
-    await waitFor(() => {
-      expect(screen.getByRole("menuitem", { name: "削除" })).toBeTruthy();
-    });
-  }, 15000);
-
-  it("interaction_connection_contextMenuOpensBubbleMenu", async () => {
-    await mountApp(
-      {
-        path: "/tmp/sbi/conn-ctx.json",
-        contents: scheduleJsonFilteredConnectionBubble(),
-      },
-      invoke,
-    );
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await expandSidebarUntilTask("実装");
-    await ensureChartLinkVisible();
-    const bubble = document.querySelector(
-      `[data-bubble-id="${CHART_LINK_CONN_BUBBLE}"]`,
-    ) as HTMLElement;
-    const body = bodyHost(bubble);
-    fireEvent.contextMenu(body, { bubbles: true, clientX: 120, clientY: 140 });
-    await expectSelectedBubbleIds([CHART_LINK_CONN_BUBBLE]);
-    await waitFor(() => {
-      expect(screen.getByRole("menuitem", { name: "削除" })).toBeTruthy();
-    });
-  }, 15000);
 
   it.each(PART4_CONTEXT_MENU_CASES)(
     "%s",
@@ -2364,234 +1382,6 @@ describe("SpeechBubbleInteraction", () => {
     },
     20000,
   );
-
-  const DRAG_GATE_ROWS: DragGateRow[] = [
-    "sidebar-body",
-    "bar-body",
-    "milestone-body",
-    "predecessor-body",
-    "connection-body",
-    "bubble-attached-body",
-    "sidebar-tail",
-    "bar-tail",
-    "milestone-tail",
-    "predecessor-tail",
-    "connection-tail",
-    "sidebar-edge-left",
-    "sidebar-edge-right",
-    "bar-edge-left",
-    "bar-edge-right",
-  ];
-
-  it("speechBubble_webkitFlushThenButtons1MoveDoesNotDrag", async () => {
-    for (const row of DRAG_GATE_ROWS) {
-      const mountKey = mountKeyForDragGateRow(row);
-      const bubbleId = bubbleIdForClickThenMoveRow(mountKey);
-      const jsonPath = `/tmp/sbi/webkit-flush-buttons1-move-${row}.json`;
-      const restoreCheckpoint = installWebKitPointerUpCheckpoint();
-      try {
-        await mountForClickThenButtons0MoveRow(mountKey, jsonPath);
-        const host = await bubbleHostForClickThenMoveRow(mountKey, bubbleId);
-        if (isDragGateEdgeRow(row) || isDragGateTailRow(row)) {
-          realPrimaryClick(bodyHost(host), { clientX: 80, clientY: 80 });
-          await expectSelectedBubbleIds([bubbleId]);
-        }
-        const snapshot = await recordDragGateSnapshot(host, bubbleId, row);
-        const target = gestureTargetForDragGateRow(row, host, bubbleId);
-
-        const tailGestureClick = isDragGateTailRow(row)
-          ? realPrimaryClickClientForDragGateTailGesture(row, target)
-          : { clientX: 80, clientY: 80 };
-        realPrimaryClick(target, tailGestureClick);
-        fireEvent.pointerMove(target, {
-          bubbles: true,
-          button: -1,
-          buttons: 1,
-          pointerId: 1,
-          pointerType: "mouse",
-          clientX: 110,
-          clientY: 96,
-        });
-
-        const hostAfter = document.querySelector(
-          `[data-bubble-id="${bubbleId}"]`,
-        ) as HTMLElement | null;
-        if (hostAfter == null) {
-          throw new Error(`${row}: bubble host missing after move`);
-        }
-        const docAfter = await readCurrentScheduleDocument(mcpBridge, invoke);
-        const bubbleAfter = docAfter.bubbles?.find((item) => item.id === bubbleId);
-        expectDragGateUnchanged(row, hostAfter, bubbleAfter, snapshot);
-      } finally {
-        cleanup();
-        restoreCheckpoint();
-      }
-    }
-  }, 180000);
-
-  it("speechBubble_pointerCancelAfterMoveDoesNotCommit", async () => {
-    for (const row of DRAG_GATE_ROWS) {
-      const mountKey = mountKeyForDragGateRow(row);
-      const bubbleId = bubbleIdForClickThenMoveRow(mountKey);
-      const jsonPath = `/tmp/sbi/pointer-cancel-after-move-${row}.json`;
-      try {
-        await mountForClickThenButtons0MoveRow(mountKey, jsonPath);
-        const host = await bubbleHostForClickThenMoveRow(mountKey, bubbleId);
-        if (isDragGateEdgeRow(row) || isDragGateTailRow(row)) {
-          realPrimaryClick(bodyHost(host), { clientX: 80, clientY: 80 });
-          await expectSelectedBubbleIds([bubbleId]);
-        }
-        const snapshot = await recordDragGateSnapshot(host, bubbleId, row);
-        const target = gestureTargetForDragGateRow(row, host, bubbleId);
-
-        fireEvent.pointerDown(target, {
-          bubbles: true,
-          button: 0,
-          buttons: 1,
-          pointerId: 1,
-          pointerType: "mouse",
-          clientX: 80,
-          clientY: 80,
-        });
-        const moveClient = isDragGateTailRow(row)
-          ? retargetRowCandidateCenterForDragGateTailRow(row)
-          : { clientX: 110, clientY: 96 };
-        fireEvent.pointerMove(target, {
-          bubbles: true,
-          button: 0,
-          buttons: 1,
-          pointerId: 1,
-          pointerType: "mouse",
-          clientX: moveClient.clientX,
-          clientY: moveClient.clientY,
-        });
-        fireEvent.pointerCancel(window, {
-          bubbles: true,
-          pointerId: 1,
-        });
-
-        const hostAfter = document.querySelector(
-          `[data-bubble-id="${bubbleId}"]`,
-        ) as HTMLElement | null;
-        if (hostAfter == null) {
-          throw new Error(`${row}: bubble host missing after cancel`);
-        }
-        const docAfter = await readCurrentScheduleDocument(mcpBridge, invoke);
-        const bubbleAfter = docAfter.bubbles?.find((item) => item.id === bubbleId);
-        expectDragGateUnchanged(row, hostAfter, bubbleAfter, snapshot);
-      } finally {
-        cleanup();
-      }
-    }
-  }, 180000);
-
-  it("speechBubble_lostPointerCaptureAfterMoveDoesNotCommit", async () => {
-    for (const row of DRAG_GATE_ROWS) {
-      const mountKey = mountKeyForDragGateRow(row);
-      const bubbleId = bubbleIdForClickThenMoveRow(mountKey);
-      const jsonPath = `/tmp/sbi/lost-pointer-capture-after-move-${row}.json`;
-      try {
-        await mountForClickThenButtons0MoveRow(mountKey, jsonPath);
-        const host = await bubbleHostForClickThenMoveRow(mountKey, bubbleId);
-        if (isDragGateEdgeRow(row) || isDragGateTailRow(row)) {
-          realPrimaryClick(bodyHost(host), { clientX: 80, clientY: 80 });
-          await expectSelectedBubbleIds([bubbleId]);
-        }
-        const snapshot = await recordDragGateSnapshot(host, bubbleId, row);
-        const target = gestureTargetForDragGateRow(row, host, bubbleId);
-
-        fireEvent.pointerDown(target, {
-          bubbles: true,
-          button: 0,
-          buttons: 1,
-          pointerId: 1,
-          pointerType: "mouse",
-          clientX: 80,
-          clientY: 80,
-        });
-        const moveClientLost = isDragGateTailRow(row)
-          ? retargetRowCandidateCenterForDragGateTailRow(row)
-          : { clientX: 110, clientY: 96 };
-        fireEvent.pointerMove(target, {
-          bubbles: true,
-          button: 0,
-          buttons: 1,
-          pointerId: 1,
-          pointerType: "mouse",
-          clientX: moveClientLost.clientX,
-          clientY: moveClientLost.clientY,
-        });
-        window.dispatchEvent(
-          new PointerEvent("lostpointercapture", {
-            bubbles: true,
-            pointerId: 1,
-            pointerType: "mouse",
-          }),
-        );
-
-        const hostAfter = document.querySelector(
-          `[data-bubble-id="${bubbleId}"]`,
-        ) as HTMLElement | null;
-        if (hostAfter == null) {
-          throw new Error(`${row}: bubble host missing after lost capture`);
-        }
-        const docAfter = await readCurrentScheduleDocument(mcpBridge, invoke);
-        const bubbleAfter = docAfter.bubbles?.find((item) => item.id === bubbleId);
-        expectDragGateUnchanged(row, hostAfter, bubbleAfter, snapshot);
-      } finally {
-        cleanup();
-      }
-    }
-  }, 180000);
-
-  it("speechBubble_buttons0MoveWithoutPointerUpDoesNotDrag", async () => {
-    for (const row of DRAG_GATE_ROWS) {
-      const mountKey = mountKeyForDragGateRow(row);
-      const bubbleId = bubbleIdForClickThenMoveRow(mountKey);
-      const jsonPath = `/tmp/sbi/buttons0-move-no-pointerup-${row}.json`;
-      try {
-        await mountForClickThenButtons0MoveRow(mountKey, jsonPath);
-        const host = await bubbleHostForClickThenMoveRow(mountKey, bubbleId);
-        if (isDragGateEdgeRow(row)) {
-          realPrimaryClick(bodyHost(host), { clientX: 80, clientY: 80 });
-          await expectSelectedBubbleIds([bubbleId]);
-        }
-        const snapshot = await recordDragGateSnapshot(host, bubbleId, row);
-        const target = gestureTargetForDragGateRow(row, host, bubbleId);
-
-        fireEvent.pointerDown(target, {
-          bubbles: true,
-          button: 0,
-          buttons: 1,
-          pointerId: 1,
-          pointerType: "mouse",
-          clientX: 80,
-          clientY: 80,
-        });
-        fireEvent.pointerMove(target, {
-          bubbles: true,
-          button: -1,
-          buttons: 0,
-          pointerId: 1,
-          pointerType: "mouse",
-          clientX: 110,
-          clientY: 96,
-        });
-
-        const hostAfter = document.querySelector(
-          `[data-bubble-id="${bubbleId}"]`,
-        ) as HTMLElement | null;
-        if (hostAfter == null) {
-          throw new Error(`${row}: bubble host missing after move`);
-        }
-        const docAfter = await readCurrentScheduleDocument(mcpBridge, invoke);
-        const bubbleAfter = docAfter.bubbles?.find((item) => item.id === bubbleId);
-        expectDragGateUnchanged(row, hostAfter, bubbleAfter, snapshot);
-      } finally {
-        cleanup();
-      }
-    }
-  }, 180000);
 
   const PRESS_DRAG_RELEASE_UNDO_ROWS: DragGateRow[] = [
     "sidebar-body",

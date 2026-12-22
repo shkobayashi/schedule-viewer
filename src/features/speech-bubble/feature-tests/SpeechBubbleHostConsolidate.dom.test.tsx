@@ -2,18 +2,13 @@
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SPEECH_BUBBLE_DEFAULT_DX } from "../model/bubbles";
-import {
-  MCP_TOOL_SELECTED_BUBBLES,
-  MCP_TOOL_SELECTED_TASKS,
-  MCP_TOOL_SET_VIEW,
-} from "../../../model/mcpToolNames";
+import { MCP_TOOL_SELECTED_BUBBLES, MCP_TOOL_SET_VIEW } from "../../../model/mcpToolNames";
 import { parseScheduleText } from "../../../model/scheduleFile";
 import type { ScheduleDocument } from "../../../model/types";
 import {
   CHART_BAR_BUBBLE,
   CHART_BAR_TASK_A,
   lastMcpReplyText,
-  readCurrentScheduleDocument,
   runMcpTool,
   scheduleJsonFilteredBarBubble,
   waitForMcpScreenBridgeReady,
@@ -22,13 +17,11 @@ import {
 import {
   CHART_LINK_CONN_BUBBLE,
   CHART_LINK_PRED_BUBBLE,
-  CHART_LINK_TASK_A,
   scheduleJsonFilteredConnectionBubble,
   scheduleJsonFilteredPredecessorBubble,
 } from "../test/chartLinkBubblesAppHarness";
 import {
   CHART_MS_BUBBLE,
-  CHART_MS_TASK,
   scheduleJsonMilestoneBubble,
 } from "../test/chartMilestoneBubblesAppHarness";
 import {
@@ -38,7 +31,6 @@ import {
   installMatchMedia,
   mountApp,
   openCommandPalette,
-  realContextMenu,
   realDoubleClick,
   realPrimaryClick,
 } from "../../../test/appDomMount";
@@ -60,7 +52,6 @@ const mcpBridge = vi.hoisted(
 
 const PRELOADED_BUBBLE_ID = "f1000001-0000-4000-8000-000000000099";
 const TASK_ROW_ID = "e1000001-0000-4000-8000-000000000002";
-const CATEGORY_ID = "c1000001-0000-4000-8000-000000000001";
 const CHART_BODY_XY = { clientX: 80, clientY: 80 };
 
 vi.mock("react-konva", () => {
@@ -172,14 +163,6 @@ async function expectSelectedBubbleIds(expected: string[]) {
   expect(parsed.bubbles.map((item) => item.id)).toEqual(expected);
 }
 
-async function expectSelectedTaskIds(expected: string[]) {
-  await runMcpTool(mcpBridge, MCP_TOOL_SELECTED_TASKS, {});
-  const parsed = JSON.parse(lastMcpReplyText(invoke)) as {
-    selectedTasks: Array<{ id: string }>;
-  };
-  expect(parsed.selectedTasks.map((item) => item.id)).toEqual(expected);
-}
-
 type SpeechBubblePlace = "sidebar" | "bar" | "milestone" | "predecessor" | "connection";
 
 function bubbleIdForPlace(place: SpeechBubblePlace): string {
@@ -194,22 +177,6 @@ function bubbleIdForPlace(place: SpeechBubblePlace): string {
       return CHART_LINK_PRED_BUBBLE;
     case "connection":
       return CHART_LINK_CONN_BUBBLE;
-    default:
-      throw new Error(`unknown place: ${place satisfies never}`);
-  }
-}
-
-function taskIdForPlace(place: SpeechBubblePlace): string {
-  switch (place) {
-    case "sidebar":
-      return TASK_ROW_ID;
-    case "bar":
-      return CHART_BAR_TASK_A;
-    case "milestone":
-      return CHART_MS_TASK;
-    case "predecessor":
-    case "connection":
-      return CHART_LINK_TASK_A;
     default:
       throw new Error(`unknown place: ${place satisfies never}`);
   }
@@ -308,34 +275,15 @@ async function ensureChartLinkVisible() {
   }, { timeout: 8000 });
 }
 
-async function selectBody(bubble: HTMLElement, bubbleId: string, shiftKey = false) {
-  realPrimaryClick(bodyHost(bubble), { ...CHART_BODY_XY, shiftKey });
-  await expectSelectedBubbleIds([bubbleId]);
-}
-
 function bodyHost(bubble: HTMLElement): HTMLElement {
   const body = bubble.querySelector(".sidebar-bubble-body");
   if (!(body instanceof HTMLElement)) throw new Error("body missing");
   return body;
 }
 
-function retargetCandidateClientCenter(rowId: string): { x: number; y: number } {
-  const node = document.querySelector(
-    `.sidebar-bubble-retarget-candidate[data-retarget-row-id="${rowId}"]`,
-  );
-  const overlay = document.querySelector(".sidebar-bubbles-overlay");
-  if (!(node instanceof HTMLElement) || !(overlay instanceof HTMLElement)) {
-    throw new Error(`retarget candidate missing: ${rowId}`);
-  }
-  const overlayRect = overlay.getBoundingClientRect();
-  const left = Number.parseFloat(node.style.left);
-  const top = Number.parseFloat(node.style.top);
-  const width = Number.parseFloat(node.style.width);
-  const height = Number.parseFloat(node.style.height);
-  return {
-    x: overlayRect.left + left + width / 2,
-    y: overlayRect.top + top + height / 2,
-  };
+async function selectBody(bubble: HTMLElement, bubbleId: string, shiftKey = false) {
+  realPrimaryClick(bodyHost(bubble), { ...CHART_BODY_XY, shiftKey });
+  await expectSelectedBubbleIds([bubbleId]);
 }
 
 async function enterLinkMode() {
@@ -373,10 +321,6 @@ const SELECTED_BODY_DRAG_CASES: Array<readonly [string, SpeechBubblePlace, strin
 
 const BODY_DOUBLE_CLICK_CASES = FIVE_PLACES.map(
   (place) => [`hostConsolidate_${place}_bodyDoubleClickStartsEdit`, place] as const,
-);
-
-const PART4_CONTEXT_MENU_CASES = FIVE_PLACES.map(
-  (place) => [`hostConsolidate_${place}_collapseToggleContextMenuKeepsSelection`, place] as const,
 );
 
 describe("SpeechBubbleHostConsolidate", () => {
@@ -425,6 +369,8 @@ describe("SpeechBubbleHostConsolidate", () => {
       await mountForSpeechBubblePlace(place, jsonPath);
       const bubble = await bubbleHostForPlace(place, bubbleId);
       await selectBody(bubble, bubbleId);
+      await expectSelectedBubbleIds([bubbleId]);
+      expect(bubble.classList.contains("selected")).toBe(true);
       const body = bodyHost(bubble);
       fireEvent.pointerDown(body, {
         bubbles: true,
@@ -433,6 +379,7 @@ describe("SpeechBubbleHostConsolidate", () => {
         button: 0,
         pointerId: 2,
       });
+      await expectSelectedBubbleIds([bubbleId]);
       fireEvent.pointerMove(body, {
         bubbles: true,
         buttons: 1,
@@ -469,29 +416,6 @@ describe("SpeechBubbleHostConsolidate", () => {
     20000,
   );
 
-  it.each(PART4_CONTEXT_MENU_CASES)(
-    "%s",
-    async (_testName, place) => {
-      const bubbleId = bubbleIdForPlace(place);
-      const taskId = taskIdForPlace(place);
-      const jsonPath = `/tmp/sbhc/${_testName}.json`;
-      await mountForSpeechBubblePlace(place, jsonPath);
-      fireEvent.click(screen.getByText("設計"));
-      const bubbleHost = await bubbleHostForPlace(place, bubbleId);
-      await selectBody(bubbleHost, bubbleId, true);
-      await expectSelectedTaskIds([taskId]);
-      const toggle = within(bubbleHost).getByRole("button", { name: "吹き出しを畳む" });
-      realContextMenu(toggle, 120, 140);
-      await waitFor(() => {
-        expect(screen.getByRole("menuitem", { name: "畳む" })).toBeTruthy();
-        expect(screen.getByRole("menuitem", { name: "削除" })).toBeTruthy();
-      });
-      await expectSelectedBubbleIds([bubbleId]);
-      await expectSelectedTaskIds([taskId]);
-    },
-    20000,
-  );
-
   it("hostConsolidate_linkModeChartOverlaysAriaHidden", async () => {
     const jsonPath = "/tmp/sbhc/hostConsolidate_linkModeChartOverlaysAriaHidden.json";
     await mountApp({ path: jsonPath, contents: scheduleJsonSidebarAndBarBubbles() }, invoke);
@@ -510,65 +434,4 @@ describe("SpeechBubbleHostConsolidate", () => {
     expect(sidebar?.getAttribute("aria-hidden")).not.toBe("true");
   }, 20000);
 
-  it("hostConsolidate_sidebar_buttons0MoveCancelsRetarget", async () => {
-    const jsonPath = "/tmp/sbhc/hostConsolidate_sidebar_buttons0MoveCancelsRetarget.json";
-    await mountForSpeechBubblePlace("sidebar", jsonPath);
-    const bubble = await bubbleHostForPlace("sidebar", PRELOADED_BUBBLE_ID);
-    await selectBody(bubble, PRELOADED_BUBBLE_ID);
-    const tail = document.querySelector(
-      `.sidebar-bubble-tail-hit[data-bubble-id="${PRELOADED_BUBBLE_ID}"]`,
-    );
-    if (!(tail instanceof Element)) throw new Error("tail missing");
-    fireEvent.pointerDown(tail, {
-      bubbles: true,
-      button: 0,
-      buttons: 1,
-      pointerId: 2,
-      clientX: 40,
-      clientY: 40,
-    });
-    await waitFor(() => {
-      expect(
-        document.querySelectorAll(".sidebar-bubble-retarget-candidate").length,
-      ).toBeGreaterThan(0);
-    });
-    const target = retargetCandidateClientCenter(CATEGORY_ID);
-    fireEvent.pointerMove(tail, {
-      bubbles: true,
-      button: 0,
-      buttons: 1,
-      pointerId: 2,
-      clientX: target.x,
-      clientY: target.y,
-    });
-    await waitFor(() => {
-      expect(
-        document.querySelectorAll(".sidebar-bubble-retarget-candidate").length,
-      ).toBeGreaterThan(0);
-      expect(document.querySelector(".sidebar-bubble-tail-preview")).not.toBeNull();
-    });
-    fireEvent.pointerMove(tail, {
-      bubbles: true,
-      button: -1,
-      buttons: 0,
-      pointerId: 2,
-      clientX: target.x,
-      clientY: target.y,
-    });
-    expect(document.querySelectorAll(".sidebar-bubble-retarget-candidate")).toHaveLength(0);
-    expect(document.querySelector(".sidebar-bubble-tail-preview")).toBeNull();
-    fireEvent.pointerUp(tail, {
-      bubbles: true,
-      button: 0,
-      pointerId: 2,
-      clientX: target.x,
-      clientY: target.y,
-    });
-    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
-    const moved = after.bubbles?.find((item) => item.id === PRELOADED_BUBBLE_ID);
-    expect(moved?.target).toEqual({ kind: "row", id: TASK_ROW_ID });
-    expect(moved?.dx).toBe(SPEECH_BUBBLE_DEFAULT_DX);
-    expect(moved?.dy).toBe(-40);
-    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
-  }, 20000);
 });

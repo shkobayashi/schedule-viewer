@@ -53,6 +53,34 @@ test("an operation is not covered by a longer name that merely contains it", () 
   });
 });
 
+test("a matrix row that continues after the closing pipe fails", () => {
+  withCopy((root) => {
+    const path = join(root, "docs/regression-matrix.md");
+    const text = readFileSync(path, "utf8");
+    const next = text.replace(
+      /(\| MX-O-179 \|[^\n]*\|)\n/,
+      "$1。自動:src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx#editPress_sidebar_topEdgePressCommitsAndKeepsSelection\n",
+    );
+    assert.notEqual(next, text);
+    writeFileSync(path, next);
+    assert.failWith(run(root), "対応表の行が | で閉じていない");
+  });
+});
+
+test("a manual-case row that continues after the closing pipe fails", () => {
+  withCopy((root) => {
+    const path = join(root, "docs/regression-tc.md");
+    const text = readFileSync(path, "utf8");
+    const next = text.replace(
+      /(\| TC-EDIT-24l \|[^\n]*\|)\n/,
+      "$1。自動:src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx#editPress_sidebar_topEdgePressCommitsAndKeepsSelection\n",
+    );
+    assert.notEqual(next, text);
+    writeFileSync(path, next);
+    assert.failWith(run(root), "付録の行が | で閉じていない");
+  });
+});
+
 test("a missing test file fails", () => {
   withCopy((root) => {
     replace(
