@@ -1,4 +1,4 @@
-// 責務: MCP の行種別、パレットの追加先、画面上の表示順を返す。
+// 責務: MCP の行種別、行名、パレットの追加先、画面上の表示順を返す。
 
 import { visibleRowId } from "./bubbleLayout";
 import {
