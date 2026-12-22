@@ -77,7 +77,7 @@ describe("speechBubbleContextMenuDecision", () => {
     ).toEqual({ kind: "bubble-menu", select: true });
   });
 
-  it("speechBubbleContextMenuDecision_part4ToggleDoesNotSelect", () => {
+  it("speechBubbleContextMenuDecision_collapseToggleDoesNotSelect", () => {
     const toggle = document.createElement("button");
     toggle.className = "sidebar-bubble-toggle";
     expect(
@@ -90,7 +90,7 @@ describe("speechBubbleContextMenuDecision", () => {
     ).toEqual({ kind: "bubble-menu", select: false });
   });
 
-  it("speechBubbleContextMenuDecision_part4CollapsedMarkerDoesNotSelect", () => {
+  it("speechBubbleContextMenuDecision_collapseToggleCollapsedMarkerDoesNotSelect", () => {
     const marker = document.createElement("button");
     marker.className = "sidebar-bubble-toggle sidebar-bubble-collapsed-marker";
     expect(

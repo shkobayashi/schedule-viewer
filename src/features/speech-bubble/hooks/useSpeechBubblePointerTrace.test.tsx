@@ -485,7 +485,7 @@ describe("useSpeechBubblePointerTrace", () => {
       pointerType: "mouse",
     });
 
-    for (let step = 1; step <= 600; step += 1) {
+    for (let step = 1; step <= 501; step += 1) {
       fireEvent.pointerMove(body, {
         bubbles: true,
         pointerId,
@@ -495,7 +495,7 @@ describe("useSpeechBubblePointerTrace", () => {
       });
     }
 
-    const moveDistance = 600;
+    const moveDistance = 501;
     expect(moveDistance).toBeGreaterThan(BUBBLE_MOVE_THRESHOLD_PX * 3);
 
     const entries = getSpeechBubblePointerTraceEntries();

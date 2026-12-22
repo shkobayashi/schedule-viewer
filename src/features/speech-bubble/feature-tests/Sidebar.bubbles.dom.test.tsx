@@ -5162,7 +5162,7 @@ describe("Sidebar bubble select on release", () => {
     ).toBeNull();
   });
 
-  it("interaction_sidebar_editOtherPart4ContextMenuCommitsNoMenu", async () => {
+  it("interaction_sidebar_editOtherCollapseToggleContextMenuCommitsNoMenu", async () => {
     const typed = "既存の吹き出し追記";
     cleanup();
     localStorage.clear();
@@ -5208,7 +5208,7 @@ describe("Sidebar bubble select on release", () => {
     expect(screen.getByRole("button", { name: "取り消し" })).toBeEnabled();
   });
 
-  it("interaction_sidebar_editOtherPart4Button0StillToggles", async () => {
+  it("interaction_sidebar_editOtherCollapseToggleButton0StillToggles", async () => {
     const typed = "既存の吹き出し追記";
     cleanup();
     localStorage.clear();

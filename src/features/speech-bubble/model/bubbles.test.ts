@@ -7,8 +7,6 @@ import {
   removeSpeechBubble,
   replaceSpeechBubble,
 } from "./bubbles";
-import { migrateScheduleV8ToV9 } from "../../../model/scheduleMigrate";
-import { parseScheduleText } from "../../../model/scheduleFile";
 import {
   createDocumentHistory,
   pushDocumentHistory,
@@ -96,35 +94,6 @@ function documentSnapshot(bubbles?: SpeechBubble[]): DocumentSnapshot {
     bubbles,
   };
 }
-
-describe("migrateScheduleV8ToV9", () => {
-  it("only bumps schemaVersion", () => {
-    const raw = { schemaVersion: 8, title: "x", milestoneGroups: [], milestones: [], categories: [] };
-    expect(migrateScheduleV8ToV9(raw)).toEqual({ ...raw, schemaVersion: 9 });
-    expect(migrateScheduleV8ToV9({ schemaVersion: 9 })).toEqual({ schemaVersion: 9 });
-  });
-});
-
-describe("validateSchedule v8 files", () => {
-  it("canonicalizes to v9 without content change besides version", () => {
-    const raw = JSON.stringify({
-      schemaVersion: 8,
-      title: "t",
-      milestoneGroups: [],
-      milestones: [],
-      categories: taskDoc().categories,
-    });
-    const parsed = parseScheduleText(raw);
-    expect(parsed.ok).toBe(true);
-    if (!parsed.ok) return;
-    expect(parsed.document.schemaVersion).toBe(9);
-    expect(parsed.canonicalJson).toContain('"schemaVersion": 9');
-    const again = parseScheduleText(parsed.canonicalJson);
-    expect(again.ok).toBe(true);
-    if (!again.ok) return;
-    expect(again.canonicalJson).toBe(parsed.canonicalJson);
-  });
-});
 
 describe("speechBubbleStyle", () => {
   it("speechBubbleStyle_undoRestoresOmittedFill", () => {

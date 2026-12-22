@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { migrateScheduleV7ToV8 } from "./scheduleMigrate";
+import { migrateScheduleV7ToV8, migrateScheduleV8ToV9 } from "./scheduleMigrate";
 import { parseScheduleText } from "./scheduleFile";
 import { validateSchedule } from "./validateSchedule";
 import { HIERARCHY_ID_NAMESPACE, uuidV5 } from "./uuidV5";
@@ -435,6 +435,66 @@ describe("migrateScheduleV5ToV6", () => {
         (issue) => issue.message === "マイルストングループ名が重複しています",
       ),
     ).toBe(true);
+  });
+});
+
+const V8_CATEGORY_ID = "c1000001-0000-4000-8000-000000000001";
+const V8_GROUP_ID = "d1000001-0000-4000-8000-000000000001";
+const V8_TASK_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+
+const v8Categories = [
+  {
+    id: V8_CATEGORY_ID,
+    name: "C",
+    groups: [
+      {
+        id: V8_GROUP_ID,
+        name: "G",
+        tasks: [
+          {
+            id: V8_TASK_ID,
+            name: "Alpha",
+            start: "2026-01-01",
+            end: "2026-01-02",
+            assigneeIds: [],
+            status: "not-started",
+            progress: 0,
+            confidence: "committed",
+            predecessors: [],
+            milestoneId: null,
+          },
+        ],
+      },
+    ],
+  },
+];
+
+describe("migrateScheduleV8ToV9", () => {
+  it("only bumps schemaVersion", () => {
+    const raw = { schemaVersion: 8, title: "x", milestoneGroups: [], milestones: [], categories: [] };
+    expect(migrateScheduleV8ToV9(raw)).toEqual({ ...raw, schemaVersion: 9 });
+    expect(migrateScheduleV8ToV9({ schemaVersion: 9 })).toEqual({ schemaVersion: 9 });
+  });
+});
+
+describe("validateSchedule v8 files", () => {
+  it("canonicalizes to v9 without content change besides version", () => {
+    const raw = JSON.stringify({
+      schemaVersion: 8,
+      title: "t",
+      milestoneGroups: [],
+      milestones: [],
+      categories: v8Categories,
+    });
+    const parsed = parseScheduleText(raw);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.document.schemaVersion).toBe(9);
+    expect(parsed.canonicalJson).toContain('"schemaVersion": 9');
+    const again = parseScheduleText(parsed.canonicalJson);
+    expect(again.ok).toBe(true);
+    if (!again.ok) return;
+    expect(again.canonicalJson).toBe(parsed.canonicalJson);
   });
 });
 

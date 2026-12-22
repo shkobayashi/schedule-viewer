@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { SidebarBubbles } from "./SidebarBubbles";
+import { SidebarBubbles } from "../components/SidebarBubbles";
 import { TimelineExplanationBalloons } from "../../../components/TimelineExplanationBalloons";
 import { shouldCaptureNodeForMcp } from "../../../model/captureMainForMcp";
 import { buildExplanationOverlayGeometry } from "../../../model/explainOverlayLayout";

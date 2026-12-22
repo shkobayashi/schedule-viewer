@@ -23,6 +23,7 @@
 | 操作の入口表（段階2） | `npm run check:operation-entries` | `operation-entries.md` 主表の各列とソースカタログ（`operationEntryCatalog.ts`）の機械照合。操作 ID のすべてに右クリック用ラベルがあること（P-CI-06） |
 | エージェント向け文書 | `npm run check:agent-docs` | 根の `AGENTS.md`、`docs/agents-*.md`、`.cursor/rules/*.mdc`、各スキルの `SKILL.md` と `references/*.md`、`src/features/*/AGENTS.md` と `src/features/*/docs/*.md` の相対リンク（ファイルまたは既存ディレクトリ。`#` アンカーは見ない）。コードフェンス内とインラインの `` `...` `` 内は無視。`[text][ref]` 形式と HTML の `href` は見ない。`SKILL.md` の frontmatter に空でない `name` と `description`。`docs/agents-implement-change-51-split.md` の旧→新番号対応表（必須 `52→55`、`53→56`、`54→57`。重複と不正行は拒否。先頭の空白インデントは無視）。`.cursor/skills/implement-change/references/screen.md` の条項 51–57 が各1回（番号のみ。本文の言い換えは可）。吹き出しの索引対象ファイルは先頭に `// 責務:` 行が要り、`src/features/speech-bubble/AGENTS.md` のマーカー囲み「ファイル索引」がそれと一致すること。`alwaysApply` ルールと根の `AGENTS.md` のバイト数を標準出力へ出す |
 | 回帰の対応 | `npm run check:regression-coverage` | 全機能の見出し、操作名、MCP ツール名、既存の手動ケースが [regression-matrix.md](regression-matrix.md) と [regression-tc.md](regression-tc.md) の項目と一致すること。注記の一部分では通さない。自動済みのテスト名と、番号付き手順の操作と期待が実在すること。付録 ID の追加と削除は、検査スクリプトの承認済みハッシュを変える。一部自動は計算だけが既存のテストで、残りは自動化予定か手動のままである。自動化予定と手動のままは合格にしない。振る舞いの正しさは保証しない |
+| 吹き出し FT 対応表 | `npm run check:speech-bubble-ft-map` | [src/features/speech-bubble/docs/ft-map.md](../src/features/speech-bubble/docs/ft-map.md) の主 FT と未掲載一覧が、参照先の試験ファイルと試験名（`it` / `test` / `it.each` 先頭列）と一字違わず対応すること。`feature-tests/` の試験は主表または未掲載一覧のどちらかに載ること。`it.each` の表が配列リテラルでも、識別子でも、識別子経由の `.map` でも、先頭列の試験名を読むこと。読めない `it.each` は失敗すること。定量表と回帰ピン候補一覧の件数・ID が表の行と一致すること。振る舞いの正しさは保証しない |
 | 循環 import | `npm run check:madge-circular-baseline` | madge とベースライン JSON の一致。**CI frontend で失敗扱い** |
 | 重複（警告） | `npm run check:architecture-warn` | jscpd のみ。重複率の上限を超えても CI では失敗にしない。上限は [scripts/check-architecture-warn.mjs](../scripts/check-architecture-warn.mjs) の `--threshold` |
 | カバレッジ | `npm run test:coverage` | Vitest coverage。閾値を下回ると CI で失敗する。数値は [vitest.config.ts](../vitest.config.ts) の `coverage.thresholds`。上げ方と緩和時の記載は [開発ガイド](development.md) |
@@ -261,6 +262,10 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scripts/how-to-citations.test.mjs` | `unknown file bogus.md#foo is rejected` | SET-05 |
 | `scripts/how-to-citations.test.mjs` | `extractFileHeadingCitations finds citations in markdown` | SET-05 |
 | `scripts/check-madge-circular-baseline.test.mjs` | `check-madge-circular-baseline matches madge-circular-baseline.json` | — |
+| `scripts/check-speech-bubble-ft-map.test.mjs` | `check-speech-bubble-ft-map passes on the repository` | EDIT-24 |
+| 同上 | `a test name that is not in the file fails` | EDIT-24 |
+| 同上 | `an unmapped it.each title built by identifier map fails` | EDIT-24 |
+| 同上 | `a mapped hostConsolidate each title missing from the map fails` | EDIT-24 |
 | `scripts/check-operation-entries.test.mjs` | `check-operation-entries matches labels and MCP names in operation-entries.md` | — |
 | 同上 | `wrong TOOLBAR_SHORT key in toolbar column fails validation` | — |
 | 同上 | `removed context menu label token fails validation` | — |
@@ -586,7 +591,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `deletes when multiple tasks are selected` | EDIT-01, EDIT-09 |
 | `baselineDiffsConnections.test.ts` | `classifies screen-only removal as 画面のみ` / `mergeBaselineConnections` の片側削除と両側追加 | SYNC-01, FILE-07 |
 | `baselineDiffsBubbles.test.ts` | `mergeBaselineBubbles` の両側削除・画面のみ追加・衝突 | SYNC-01, FILE-07 |
-| `bubbles.test.ts` | `migrateScheduleV8ToV9`（v8→v9 の版上げ） | FILE-01, FILE-04 |
+| `scheduleMigrate.test.ts` | `only bumps schemaVersion` | FILE-01, FILE-04 |
+| 同上 | `canonicalizes to v9 without content change besides version` | FILE-01, FILE-04 |
 | `bubbles.test.ts` | `replaceSpeechBubble_canClearFillWithNull` | EDIT-24 |
 | `bubbles.test.ts` | `replaceSpeechBubble_canClearTextColorWithNull` | EDIT-24 |
 | `bubbles.test.ts` | `speechBubbleStyle_undoRestoresOmittedFill` | EDIT-24 |
@@ -1514,46 +1520,46 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `interaction_milestone_contextMenuOpensBubbleMenu` | EDIT-24 |
 | 同上 | `interaction_predecessor_contextMenuOpensBubbleMenu` | EDIT-24 |
 | 同上 | `interaction_connection_contextMenuOpensBubbleMenu` | EDIT-24 |
-| 同上 | `interaction_sidebar_expanded_unselected_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_sidebar_expanded_unselected_linkMode_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_sidebar_expanded_selected_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_sidebar_expanded_selected_linkMode_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_sidebar_collapsed_unselected_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_sidebar_collapsed_unselected_linkMode_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_sidebar_collapsed_selected_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_sidebar_collapsed_selected_linkMode_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_bar_expanded_unselected_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_bar_expanded_unselected_linkMode_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_bar_expanded_selected_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_bar_expanded_selected_linkMode_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_bar_collapsed_unselected_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_bar_collapsed_unselected_linkMode_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_bar_collapsed_selected_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_bar_collapsed_selected_linkMode_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_milestone_expanded_unselected_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_milestone_expanded_unselected_linkMode_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_milestone_expanded_selected_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_milestone_expanded_selected_linkMode_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_milestone_collapsed_unselected_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_milestone_collapsed_unselected_linkMode_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_milestone_collapsed_selected_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_milestone_collapsed_selected_linkMode_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_predecessor_expanded_unselected_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_predecessor_expanded_unselected_linkMode_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_predecessor_expanded_selected_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_predecessor_expanded_selected_linkMode_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_predecessor_collapsed_unselected_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_predecessor_collapsed_unselected_linkMode_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_predecessor_collapsed_selected_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_predecessor_collapsed_selected_linkMode_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_connection_expanded_unselected_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_connection_expanded_unselected_linkMode_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_connection_expanded_selected_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_connection_expanded_selected_linkMode_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_connection_collapsed_unselected_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_connection_collapsed_unselected_linkMode_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_connection_collapsed_selected_part4ContextMenu` | EDIT-24 |
-| 同上 | `interaction_connection_collapsed_selected_linkMode_part4ContextMenu` | EDIT-24 |
+| 同上 | `interaction_sidebar_expanded_unselected_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_sidebar_expanded_unselected_linkMode_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_sidebar_expanded_selected_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_sidebar_expanded_selected_linkMode_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_sidebar_collapsed_unselected_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_sidebar_collapsed_unselected_linkMode_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_sidebar_collapsed_selected_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_sidebar_collapsed_selected_linkMode_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_bar_expanded_unselected_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_bar_expanded_unselected_linkMode_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_bar_expanded_selected_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_bar_expanded_selected_linkMode_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_bar_collapsed_unselected_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_bar_collapsed_unselected_linkMode_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_bar_collapsed_selected_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_bar_collapsed_selected_linkMode_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_milestone_expanded_unselected_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_milestone_expanded_unselected_linkMode_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_milestone_expanded_selected_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_milestone_expanded_selected_linkMode_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_milestone_collapsed_unselected_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_milestone_collapsed_unselected_linkMode_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_milestone_collapsed_selected_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_milestone_collapsed_selected_linkMode_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_predecessor_expanded_unselected_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_predecessor_expanded_unselected_linkMode_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_predecessor_expanded_selected_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_predecessor_expanded_selected_linkMode_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_predecessor_collapsed_unselected_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_predecessor_collapsed_unselected_linkMode_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_predecessor_collapsed_selected_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_predecessor_collapsed_selected_linkMode_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_connection_expanded_unselected_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_connection_expanded_unselected_linkMode_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_connection_expanded_selected_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_connection_expanded_selected_linkMode_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_connection_collapsed_unselected_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_connection_collapsed_unselected_linkMode_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_connection_collapsed_selected_collapseToggleContextMenu` | EDIT-24 |
+| 同上 | `interaction_connection_collapsed_selected_linkMode_collapseToggleContextMenu` | EDIT-24 |
 | `SpeechBubbleHostConsolidate.dom.test.tsx` | `hostConsolidate_sidebar_pointerDownOnBodyDoesNotSelect` | EDIT-24 |
 | 同上 | `hostConsolidate_bar_pointerDownOnBodyDoesNotSelect` | EDIT-24 |
 | 同上 | `hostConsolidate_milestone_pointerDownOnBodyDoesNotSelect` | EDIT-24 |
@@ -1569,16 +1575,16 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `hostConsolidate_milestone_bodyDoubleClickStartsEdit` | EDIT-24 |
 | 同上 | `hostConsolidate_predecessor_bodyDoubleClickStartsEdit` | EDIT-24 |
 | 同上 | `hostConsolidate_connection_bodyDoubleClickStartsEdit` | EDIT-24 |
-| 同上 | `hostConsolidate_sidebar_part4ContextMenuKeepsSelection` | EDIT-24 |
-| 同上 | `hostConsolidate_bar_part4ContextMenuKeepsSelection` | EDIT-24 |
-| 同上 | `hostConsolidate_milestone_part4ContextMenuKeepsSelection` | EDIT-24 |
-| 同上 | `hostConsolidate_predecessor_part4ContextMenuKeepsSelection` | EDIT-24 |
-| 同上 | `hostConsolidate_connection_part4ContextMenuKeepsSelection` | EDIT-24 |
+| 同上 | `hostConsolidate_sidebar_collapseToggleContextMenuKeepsSelection` | EDIT-24 |
+| 同上 | `hostConsolidate_bar_collapseToggleContextMenuKeepsSelection` | EDIT-24 |
+| 同上 | `hostConsolidate_milestone_collapseToggleContextMenuKeepsSelection` | EDIT-24 |
+| 同上 | `hostConsolidate_predecessor_collapseToggleContextMenuKeepsSelection` | EDIT-24 |
+| 同上 | `hostConsolidate_connection_collapseToggleContextMenuKeepsSelection` | EDIT-24 |
 | 同上 | `hostConsolidate_linkModeChartOverlaysAriaHidden` | EDIT-24 |
 | 同上 | `hostConsolidate_sidebar_buttons0MoveCancelsRetarget` | EDIT-24 |
-| `Sidebar.bubbles.dom.test.tsx` | `interaction_sidebar_editOtherPart4ContextMenuCommitsNoMenu` | EDIT-24 |
-| `Sidebar.bubbles.dom.test.tsx` | `interaction_sidebar_editOtherPart4Button0StillToggles` | EDIT-24 |
-| `ChartBarBubbles.chrome.test.tsx` | `interaction_bar_editOtherPart4ContextMenuCommitsNoMenu` | EDIT-24 |
+| `Sidebar.bubbles.dom.test.tsx` | `interaction_sidebar_editOtherCollapseToggleContextMenuCommitsNoMenu` | EDIT-24 |
+| `Sidebar.bubbles.dom.test.tsx` | `interaction_sidebar_editOtherCollapseToggleButton0StillToggles` | EDIT-24 |
+| `ChartBarBubbles.chrome.test.tsx` | `interaction_bar_editOtherCollapseToggleContextMenuCommitsNoMenu` | EDIT-24 |
 | 同上 | `sidebarBubbleMenu_collapseItemCollapses` | EDIT-24 |
 | 同上 | `sidebarBubbleMenu_expandItemExpands` | EDIT-24 |
 | 同上 | `chartBarBubbleMenu_collapseItemCollapses` | EDIT-24 |
@@ -1604,14 +1610,14 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `editCommit_sidebarAddClearsTaskSoDragAndRetargetStart` | EDIT-24 |
 | 同上 | `editCommit_chartBarEditClearsTaskSoDragAndRetargetStart` | EDIT-24 |
 | `SpeechBubbleFill.dom.test.tsx` | `speechBubbleFill_shellHasFillAndBodyIsClearAtFivePlaces` | EDIT-24 |
-| 同上 | `speechBubbleFill_guardRejectsFillOnBody` | EDIT-24 |
+| `speechBubbleFill.guard.test.ts` | `speechBubbleFill_guardRejectsFillOnBody` | EDIT-24 |
 | `SpeechBubbleBorderContrast.dom.test.tsx` | `speechBubbleBorderContrast_darkBorderAndTailMeetContrastAtFivePlaces` | EDIT-24 |
 | 同上 | `speechBubbleBorderContrast_darkCollapsedSelectedEditingAndFillKeepStrokeAtFivePlaces` | EDIT-24 |
 | 同上 | `speechBubbleBorderContrast_lightBorderAndTailUnchangedAtFivePlaces` | EDIT-24 |
 | 同上 | `speechBubbleBorderContrast_oldDarkBorderWouldFailContrast` | EDIT-24 |
 | `SpeechBubbleCollapseClearance.dom.test.tsx` | `speechBubbleCollapseClearance_bodyAndTextareaReserveToggleAtFivePlaces` | EDIT-24 |
 | 同上 | `speechBubbleCollapseClearance_paddingScalesAtUiScale2` | EDIT-24 |
-| 同上 | `speechBubbleCollapseClearance_cssRightPadClearsToggle` | EDIT-24 |
+| `speechBubbleCollapseClearance.guard.test.ts` | `speechBubbleCollapseClearance_cssRightPadClearsToggle` | EDIT-24 |
 | `speechBubbleSelection.test.ts` | `speechBubblePointerModifiers_mapsEachKey` | EDIT-24 |
 | 同上 | `speechBubbleSelectionAction_moveAt3pxWithCtrlOrMeta_selectSingle` | EDIT-24 |
 | `speechBubbleSelection.test.ts` | `speechBubbleSelectionAction_upUnder3pxShiftOnUnselected_adds` | EDIT-24 |
@@ -1625,11 +1631,11 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `speechBubbleContextMenu.test.ts` | `speechBubbleContextMenuDecision_editingOtherToggleDoesNotSelect` | EDIT-24 |
 | `speechBubbleContextMenu.test.ts` | `speechBubbleContextMenuDecision_linkModeExpandedToggleDoesNotSelect` | EDIT-24 |
 | `speechBubbleContextMenu.test.ts` | `speechBubbleContextMenuDecision_edgeBodyTextTailSelect` | EDIT-24 |
-| `speechBubbleContextMenu.test.ts` | `speechBubbleContextMenuDecision_part4CollapsedMarkerDoesNotSelect` | EDIT-24 |
-| `speechBubbleContextMenu.test.ts` | `speechBubbleContextMenuDecision_part4ToggleDoesNotSelect` | EDIT-24 |
-| `speechBubbleEditPress.test.ts` | `speechBubbleEditPressDecision_part4Button2PointerDownCommits` | EDIT-24 |
-| `speechBubbleEditPress.test.ts` | `speechBubbleEditPressDecision_part4Button0PointerDownIgnores` | EDIT-24 |
-| `speechBubbleEditPress.test.ts` | `speechBubbleEditPressDecision_part4ContextMenuCommits` | EDIT-24 |
+| `speechBubbleContextMenu.test.ts` | `speechBubbleContextMenuDecision_collapseToggleCollapsedMarkerDoesNotSelect` | EDIT-24 |
+| `speechBubbleContextMenu.test.ts` | `speechBubbleContextMenuDecision_collapseToggleDoesNotSelect` | EDIT-24 |
+| `speechBubbleEditPress.test.ts` | `speechBubbleEditPressDecision_collapseToggleButton2PointerDownCommits` | EDIT-24 |
+| `speechBubbleEditPress.test.ts` | `speechBubbleEditPressDecision_collapseToggleButton0PointerDownIgnores` | EDIT-24 |
+| `speechBubbleEditPress.test.ts` | `speechBubbleEditPressDecision_collapseToggleContextMenuCommits` | EDIT-24 |
 | `speechBubbleContextMenu.test.tsx` | `speechBubbleMenu_showsExpandLabelWhenCollapsed` | EDIT-24 |
 | `speechBubbleContextMenu.test.tsx` | `speechBubbleMenu_showsCollapseLabelWhenExpanded` | EDIT-24 |
 | `Sidebar.bubbles.dom.test.tsx` | `sidebarBubble_textPointerDoesNotSelect`、`sidebarBubble_edgePointerDoesNotSelect`、`sidebarBubble_tailPointerDoesNotSelect`、`sidebarBubble_editorKeepsTextSelection`、`sidebarBubble_textDragStartDoesNotOpenDropError`、`searchInput_keepsTextSelection`、`searchInput_copyAndPasteKeepSelection`、`rowNameDialog_keepsNameSelection`、`explanationBanner_pointerDoesNotSelectText` | EDIT-24 |
@@ -1667,6 +1673,15 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `speechBubbleChrome_childHiddenWhenParentRowFilteredOut` | EDIT-24, FILTER |
 | 同上 | `speechBubbleChrome_childBoxMatchesLayoutAtUiScale2` | EDIT-24, SET-01 |
 | 同上 | `speechBubbleChrome_childBubbleBodyIncludedForMcpPng` | EDIT-24, MCP-01 |
+| 同上 | `speechBubbleChrome_appliesFillAndTextColor`（箱の地色・文字色・**VIEW-16** の `bubbleId` 説明印が `outline-color` で枠のみ付く） | EDIT-24, VIEW-16 |
+| 同上 | `speechBubbleChrome_editTextareaKeepsFillAndTextColor`（二重クリック後、本文欄の `color` が箱と同じ・欄の `backgroundColor` が空・箱の地色は維持） | EDIT-24 |
+| 同上 | `speechBubbleChrome_collapsedMarkerUsesFillAndTextColor`（畳み「+」の `backgroundColor` と `color` が保存色） | EDIT-24 |
+| 同上 | `speechBubbleChrome_collapsedMarkerContextMenuOpensMenuWithoutSelecting`（畳み「+」の右クリックで `onBubbleContextMenu` のみ・選択は変えない） | EDIT-24 |
+| 同上 | `speechBubbleChrome_appliesBoldAndFontSize`（展開本文の `fontWeight` 700・`fontSize` `calc(16px)`） | EDIT-24 |
+| 同上 | `speechBubbleChrome_appliesBoldAndFontSizeDuringExplanation`（**VIEW-16** 説明印ありでも展開本文の太字・`calc(16px)` が維持） | EDIT-24, VIEW-16 |
+| 同上 | `speechBubbleChrome_scalesFontSizeWithUiScale`（`uiScale` 2 で `fontSize` が `calc(32px)`） | EDIT-24, SET-01 |
+| 同上 | `speechBubbleChrome_editTextareaKeepsBoldAndFontSize`（編集欄の `fontWeight` 700・`fontSize` `calc(10px)`） | EDIT-24 |
+| 同上 | `speechBubbleChrome_collapsedMarkerIgnoresBoldAndSize`（畳み「+」に太字・拡大サイズを掛けない） | EDIT-24 |
 | `ChartBarBubbles.chrome.test.tsx` | `chartBarChrome_hiddenWhenTaskFilteredOut` | EDIT-24, FILTER |
 | 同上 | `chartBarChrome_hiddenWhenTaskRowCollapsed` | EDIT-24, NAV-04 |
 | 同上 | `chartBarChrome_childHiddenWhenParentCollapsed` | EDIT-24, NAV-04 |

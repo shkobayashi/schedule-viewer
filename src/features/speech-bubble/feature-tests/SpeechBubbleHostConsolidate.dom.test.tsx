@@ -376,7 +376,7 @@ const BODY_DOUBLE_CLICK_CASES = FIVE_PLACES.map(
 );
 
 const PART4_CONTEXT_MENU_CASES = FIVE_PLACES.map(
-  (place) => [`hostConsolidate_${place}_part4ContextMenuKeepsSelection`, place] as const,
+  (place) => [`hostConsolidate_${place}_collapseToggleContextMenuKeepsSelection`, place] as const,
 );
 
 describe("SpeechBubbleHostConsolidate", () => {
