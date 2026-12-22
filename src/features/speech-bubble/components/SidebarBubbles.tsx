@@ -918,7 +918,6 @@ export function SidebarBubbles({
         allowMove={true}
         allowResize={true}
         borderPxBox={borderPx.box}
-        // showResizeHits={canEditDocument && !linkMode}
         resolveShowResizeHits={() => canEditDocument && !linkMode}
         onBodyCapture={(event, bubble, region) => {
           captureRegionFromTarget(
