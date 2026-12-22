@@ -363,9 +363,23 @@ function listTopLevelFeatureTestFiles(): string[] {
 function listRegressionFeatureTestFiles(): string[] {
   const dir = join(root, FEATURE_TESTS_DIR, "regression");
   if (!existsSync(dir)) return [];
-  return readdirSync(dir)
-    .filter((name) => /\.(test|dom\.test|chrome\.test)\.(tsx?)$/.test(name))
-    .sort();
+  const files: string[] = [];
+  const walk = (relDir: string) => {
+    const absoluteDir = relDir === "" ? dir : join(dir, relDir);
+    for (const name of readdirSync(absoluteDir)) {
+      const rel = relDir === "" ? name : `${relDir}/${name}`;
+      const absolute = join(dir, rel);
+      if (statSync(absolute).isDirectory()) {
+        walk(rel);
+        continue;
+      }
+      if (/\.(test|dom\.test|chrome\.test)\.(tsx?)$/.test(name)) {
+        files.push(rel);
+      }
+    }
+  };
+  walk("");
+  return files.sort();
 }
 
 function readCached(absolute: string): string {

@@ -613,9 +613,21 @@ async function mountSidebarBubbleUnselected(): Promise<HTMLElement> {
   return bubble;
 }
 
+function otherBubbleParts(otherBubble: HTMLElement): {
+  otherBody: HTMLElement;
+  otherText: HTMLElement;
+} {
+  const otherBody = otherBubble.querySelector(".sidebar-bubble-body");
+  if (!(otherBody instanceof HTMLElement)) throw new Error("other body missing");
+  const otherText = otherBubble.querySelector(".sidebar-bubble-text");
+  if (!(otherText instanceof HTMLElement)) throw new Error("other text missing");
+  return { otherBody, otherText };
+}
+
 async function mountSidebarWithOtherBubble(): Promise<{
   bubble: HTMLElement;
   otherBody: HTMLElement;
+  otherText: HTMLElement;
 }> {
   const path = "/tmp/speech-bubble-edit-press/sidebar-other.json";
   const doc: ScheduleDocument = JSON.parse(scheduleJsonWithRowBubble("既存の吹き出し"));
@@ -645,9 +657,7 @@ async function mountSidebarWithOtherBubble(): Promise<{
     if (!(el instanceof HTMLElement)) throw new Error("other missing");
     return el;
   });
-  const otherBody = otherBubble.querySelector(".sidebar-bubble-body");
-  if (!(otherBody instanceof HTMLElement)) throw new Error("other body missing");
-  return { bubble, otherBody };
+  return { bubble, ...otherBubbleParts(otherBubble) };
 }
 
 async function mountChartBarBubbleUnselected(): Promise<HTMLElement> {
@@ -719,6 +729,7 @@ async function mountConnectionBubbleUnselected(): Promise<HTMLElement> {
 async function mountChartBarWithOtherBubble(): Promise<{
   bubble: HTMLElement;
   otherBody: HTMLElement;
+  otherText: HTMLElement;
 }> {
   const path = "/tmp/speech-bubble-edit-press/bar-other.json";
   const doc: ScheduleDocument = JSON.parse(scheduleJsonFilteredBarBubble());
@@ -751,14 +762,13 @@ async function mountChartBarWithOtherBubble(): Promise<{
     if (!(el instanceof HTMLElement)) throw new Error("other missing");
     return el;
   });
-  const otherBody = otherBubble.querySelector(".sidebar-bubble-body");
-  if (!(otherBody instanceof HTMLElement)) throw new Error("other body missing");
-  return { bubble, otherBody };
+  return { bubble, ...otherBubbleParts(otherBubble) };
 }
 
 async function mountMilestoneWithOtherBubble(): Promise<{
   bubble: HTMLElement;
   otherBody: HTMLElement;
+  otherText: HTMLElement;
 }> {
   const path = "/tmp/speech-bubble-edit-press/ms-other.json";
   const doc: ScheduleDocument = JSON.parse(scheduleJsonMilestoneBubble());
@@ -791,14 +801,13 @@ async function mountMilestoneWithOtherBubble(): Promise<{
     if (!(el instanceof HTMLElement)) throw new Error("other missing");
     return el;
   });
-  const otherBody = otherBubble.querySelector(".sidebar-bubble-body");
-  if (!(otherBody instanceof HTMLElement)) throw new Error("other body missing");
-  return { bubble, otherBody };
+  return { bubble, ...otherBubbleParts(otherBubble) };
 }
 
 async function mountPredecessorWithOtherBubble(): Promise<{
   bubble: HTMLElement;
   otherBody: HTMLElement;
+  otherText: HTMLElement;
 }> {
   const path = "/tmp/speech-bubble-edit-press/pred-other.json";
   const doc: ScheduleDocument = JSON.parse(scheduleJsonFilteredPredecessorBubble());
@@ -832,14 +841,13 @@ async function mountPredecessorWithOtherBubble(): Promise<{
     if (!(el instanceof HTMLElement)) throw new Error("other missing");
     return el;
   });
-  const otherBody = otherBubble.querySelector(".sidebar-bubble-body");
-  if (!(otherBody instanceof HTMLElement)) throw new Error("other body missing");
-  return { bubble, otherBody };
+  return { bubble, ...otherBubbleParts(otherBubble) };
 }
 
 async function mountConnectionWithOtherBubble(): Promise<{
   bubble: HTMLElement;
   otherBody: HTMLElement;
+  otherText: HTMLElement;
 }> {
   const path = "/tmp/speech-bubble-edit-press/conn-other.json";
   const doc: ScheduleDocument = JSON.parse(scheduleJsonFilteredConnectionBubble());
@@ -873,9 +881,7 @@ async function mountConnectionWithOtherBubble(): Promise<{
     if (!(el instanceof HTMLElement)) throw new Error("other missing");
     return el;
   });
-  const otherBody = otherBubble.querySelector(".sidebar-bubble-body");
-  if (!(otherBody instanceof HTMLElement)) throw new Error("other body missing");
-  return { bubble, otherBody };
+  return { bubble, ...otherBubbleParts(otherBubble) };
 }
 
 type EditPlace = "sidebar" | "bar" | "milestone" | "predecessor" | "connection";
@@ -889,7 +895,11 @@ type PlaceConfig = {
   barTaskId: string;
   otherRowName: string;
   mount: () => Promise<HTMLElement>;
-  mountWithOther: () => Promise<{ bubble: HTMLElement; otherBody: HTMLElement }>;
+  mountWithOther: () => Promise<{
+    bubble: HTMLElement;
+    otherBody: HTMLElement;
+    otherText: HTMLElement;
+  }>;
   mountForDiff: () => Promise<HTMLElement>;
 };
 
@@ -1039,16 +1049,9 @@ async function ensurePlaceChartVisible(place: EditPlace) {
   }
 }
 
-function pressChromeEdge(
-  bubble: HTMLElement,
-  button: 0 | 2,
-) {
-  const edge = bubble.querySelector(
-    '.sidebar-bubble-edge-hit[data-bubble-edge="right"]',
-  );
-  if (!(edge instanceof HTMLElement)) throw new Error("edge missing");
+function pressPointerTarget(target: HTMLElement, button: 0 | 2) {
   const buttons = button === 0 ? 1 : 2;
-  fireEvent.pointerDown(edge, {
+  fireEvent.pointerDown(target, {
     clientX: 80,
     clientY: 80,
     button,
@@ -1057,7 +1060,7 @@ function pressChromeEdge(
     bubbles: true,
     cancelable: true,
   });
-  fireEvent.pointerUp(edge, {
+  fireEvent.pointerUp(target, {
     clientX: 80,
     clientY: 80,
     button,
@@ -1066,7 +1069,23 @@ function pressChromeEdge(
     bubbles: true,
     cancelable: true,
   });
-  fireEvent.click(edge, { button, bubbles: true, clientX: 80, clientY: 80 });
+  fireEvent.click(target, { button, bubbles: true, clientX: 80, clientY: 80 });
+}
+
+function chromeCommitTargets(bubble: HTMLElement): HTMLElement[] {
+  const selectors = [
+    '.sidebar-bubble-edge-hit[data-bubble-edge="right"]',
+    '.sidebar-bubble-edge-hit[data-bubble-edge="top"]',
+    '.sidebar-bubble-edge-hit[data-bubble-edge="bottom"]',
+    '.sidebar-bubble-corner-hit[data-bubble-corner="top-right"]',
+  ];
+  const targets = selectors.map((selector) => {
+    const el = bubble.querySelector(selector);
+    if (!(el instanceof HTMLElement)) throw new Error(`chrome target missing: ${selector}`);
+    return el;
+  });
+  targets.push(bubble);
+  return targets;
 }
 
 async function pressChromeTail(bubbleId: string, button: 0 | 2) {
@@ -1240,13 +1259,17 @@ async function runEditPressCase(place: EditPlace, suffix: CaseSuffix) {
     }
     case "edgePressCommitsAndKeepsSelection": {
       for (const button of [0, 2] as const) {
-        cleanup();
-        localStorage.clear();
-        resetKonvaTestState();
-        const bubble = await cfg.mount();
-        await enterBubbleEdit(bubble, cfg.typedText);
-        pressChromeEdge(bubble, button);
-        await expectCommittedBubble(cfg.bubbleId, cfg.typedText, cfg.layout);
+        for (let index = 0; index < 5; index += 1) {
+          cleanup();
+          localStorage.clear();
+          resetKonvaTestState();
+          const bubble = await cfg.mount();
+          await enterBubbleEdit(bubble, cfg.typedText);
+          const target = chromeCommitTargets(bubble)[index];
+          if (target == null) throw new Error("chrome target missing");
+          pressPointerTarget(target, button);
+          await expectCommittedBubble(cfg.bubbleId, cfg.typedText, cfg.layout);
+        }
       }
       break;
     }
@@ -1267,37 +1290,24 @@ async function runEditPressCase(place: EditPlace, suffix: CaseSuffix) {
     }
     case "otherBubblePressCommitsAndKeepsSelection": {
       for (const button of [0, 2] as const) {
-        cleanup();
-        localStorage.clear();
-        resetKonvaTestState();
-        const { bubble, otherBody } = await cfg.mountWithOther();
-        await enterBubbleEdit(bubble, cfg.typedText);
-        const buttons = button === 0 ? 1 : 2;
-        fireEvent.pointerDown(otherBody, {
-          clientX: 80,
-          clientY: 80,
-          button,
-          buttons,
-          pointerId: 1,
-          bubbles: true,
-          cancelable: true,
-        });
-        fireEvent.pointerUp(otherBody, {
-          clientX: 80,
-          clientY: 80,
-          button,
-          buttons: 0,
-          pointerId: 1,
-          bubbles: true,
-          cancelable: true,
-        });
-        fireEvent.click(otherBody, {
-          button,
-          bubbles: true,
-          clientX: 80,
-          clientY: 80,
-        });
-        await expectCommittedBubble(cfg.bubbleId, cfg.typedText, cfg.layout);
+        for (const part of ["body", "text"] as const) {
+          cleanup();
+          localStorage.clear();
+          resetKonvaTestState();
+          const mounted = await cfg.mountWithOther();
+          await enterBubbleEdit(mounted.bubble, cfg.typedText);
+          const otherBubble = mounted.otherBody.closest(".sidebar-bubble");
+          if (!(otherBubble instanceof HTMLElement)) throw new Error("other shell missing");
+          const otherLeft = otherBubble.style.left;
+          const otherTop = otherBubble.style.top;
+          const otherWidth = otherBubble.style.width;
+          pressPointerTarget(part === "body" ? mounted.otherBody : mounted.otherText, button);
+          await expectCommittedBubble(cfg.bubbleId, cfg.typedText, cfg.layout);
+          expect(otherBubble.classList.contains("selected")).toBe(false);
+          expect(otherBubble.style.left).toBe(otherLeft);
+          expect(otherBubble.style.top).toBe(otherTop);
+          expect(otherBubble.style.width).toBe(otherWidth);
+        }
       }
       break;
     }
@@ -1782,6 +1792,7 @@ describe("SpeechBubbleEditPress", () => {
     async (_testName, place) => {
       await runEditPressCase(place, "edgePressCommitsAndKeepsSelection");
     },
+    30000,
   );
 
   it.each(EDIT_PRESS_TAIL_PRESS_CASES)(
@@ -1796,6 +1807,7 @@ describe("SpeechBubbleEditPress", () => {
     async (_testName, place) => {
       await runEditPressCase(place, "otherBubblePressCommitsAndKeepsSelection");
     },
+    30000,
   );
 
   it.each(EDIT_PRESS_OTHER_ROW_PRESS_CASES)(

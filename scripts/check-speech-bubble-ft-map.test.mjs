@@ -110,6 +110,19 @@ test("a partial regression pin title in ft-map fails exact match", () => {
   });
 });
 
+test("an unmapped nested regression feature test fails", () => {
+  withCopy((root) => {
+    const nested = join(root, regressionRel, "nested");
+    mkdirSync(nested, { recursive: true });
+    writeFileSync(
+      join(nested, "ProbeNested.dom.test.tsx"),
+      'it("probe_nested_unmappedTitle", () => {});\n',
+    );
+    assert.failWith(run(root), "regression の試験が回帰ピンの試験一覧に無い");
+    assert.failWith(run(root), "probe_nested_unmappedTitle");
+  });
+});
+
 test("a subdirectory other than regression under feature-tests fails", () => {
   withCopy((root) => {
     mkdirSync(join(root, featureTests, "other"), { recursive: true });
