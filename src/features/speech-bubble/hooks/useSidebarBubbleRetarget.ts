@@ -57,8 +57,6 @@ export function useSidebarBubbleRetarget(options: {
   collapsedBubbleIds: ReadonlySet<ScheduleId>;
   rowRetargetCandidates: ReturnType<typeof visibleRowRetargetCandidates>;
   chartBarRetargetCandidates: readonly BubbleSnapAnchor[];
-  selectedBubbleIds: readonly ScheduleId[];
-  selectedTaskIds: readonly ScheduleId[];
   setSelectedBubbleIds: (bubbleIds: ScheduleId[]) => void;
   restoreTaskSelection: (ids: readonly ScheduleId[]) => void;
   onCommitBubbleRetarget: (
@@ -91,8 +89,6 @@ export function useSidebarBubbleRetarget(options: {
     onDraggingChange,
     onSidebarChartBarRetargetChange,
   } = options;
-  void options.selectedBubbleIds;
-  void options.selectedTaskIds;
 
   const dragRef = useRef<RetargetDrag | null>(null);
   const [retargetHighlight, setRetargetHighlight] =

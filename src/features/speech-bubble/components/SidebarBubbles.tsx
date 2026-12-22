@@ -307,8 +307,6 @@ export function SidebarBubbles({
     collapsedBubbleIds,
     rowRetargetCandidates,
     chartBarRetargetCandidates,
-    selectedBubbleIds,
-    selectedTaskIds,
     setSelectedBubbleIds,
     restoreTaskSelection,
     onCommitBubbleRetarget,
@@ -384,7 +382,7 @@ export function SidebarBubbles({
       clearRetargetLiveState();
       onDraggingChange?.(false);
     }
-  }, [clearRetargetLiveState, onDraggingChange]);
+  }, [clearRetargetLiveState, dragRef, onDraggingChange]);
 
   useEffect(() => {
     if (discardInProgressRef == null) return;
