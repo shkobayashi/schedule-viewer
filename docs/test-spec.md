@@ -273,6 +273,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `a subdirectory other than regression under feature-tests fails` | EDIT-24 |
 | 同上 | `an unmapped regression it.each title built by identifier map fails` | EDIT-24 |
 | 同上 | `a wrong feature-tests/regression test count in ft-map fails` | EDIT-24 |
+| 同上 | `an unmapped nested regression feature test fails` | EDIT-24 |
 | `scripts/check-operation-entries.test.mjs` | `check-operation-entries matches labels and MCP names in operation-entries.md` | — |
 | 同上 | `wrong TOOLBAR_SHORT key in toolbar column fails validation` | — |
 | 同上 | `removed context menu label token fails validation` | — |

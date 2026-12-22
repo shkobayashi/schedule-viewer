@@ -7,7 +7,7 @@
  * 先頭列表題と一字違わず対応すること。振る舞いの正しさは保証しない。
  */
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
@@ -16,6 +16,7 @@ const root = process.argv[2] ?? repoRoot;
 
 const FT_MAP_PATH = "src/features/speech-bubble/docs/ft-map.md";
 const FEATURE_TESTS_DIR = "src/features/speech-bubble/feature-tests";
+const FEATURE_TEST_FILE_PATTERN = /\.(test|dom\.test|chrome\.test)\.(tsx?)$/;
 
 const errors: string[] = [];
 const fileCache = new Map<string, string>();
@@ -361,11 +362,28 @@ function listTopLevelFeatureTestFiles(): string[] {
 }
 
 function listRegressionFeatureTestFiles(): string[] {
-  const dir = join(root, FEATURE_TESTS_DIR, "regression");
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir)
-    .filter((name) => /\.(test|dom\.test|chrome\.test)\.(tsx?)$/.test(name))
-    .sort();
+  const regressionRoot = join(root, FEATURE_TESTS_DIR, "regression");
+  if (!existsSync(regressionRoot)) return [];
+  const files: string[] = [];
+  walkRegressionFeatureTestFiles(regressionRoot, regressionRoot, files);
+  return files.sort();
+}
+
+function walkRegressionFeatureTestFiles(
+  regressionRoot: string,
+  currentDir: string,
+  files: string[],
+): void {
+  for (const name of readdirSync(currentDir)) {
+    const absolute = join(currentDir, name);
+    if (statSync(absolute).isDirectory()) {
+      walkRegressionFeatureTestFiles(regressionRoot, absolute, files);
+      continue;
+    }
+    if (FEATURE_TEST_FILE_PATTERN.test(name)) {
+      files.push(relative(regressionRoot, absolute));
+    }
+  }
 }
 
 function readCached(absolute: string): string {

@@ -64,6 +64,17 @@ test("an unmapped regression feature test fails with regression pin list message
   });
 });
 
+test("an unmapped nested regression feature test fails", () => {
+  withCopy((root) => {
+    const rel = `${regressionRel}/nested/ProbeNested.dom.test.tsx`;
+    mkdirSync(join(root, regressionRel, "nested"), { recursive: true });
+    writeFileSync(join(root, rel), 'it("probe_nested_regression_title", () => {});\n');
+    const result = run(root);
+    assert.failWith(result, "regression の試験が回帰ピンの試験一覧に無い");
+    assert.failWith(result, "probe_nested_regression_title");
+  });
+});
+
 test("a main FT path under feature-tests/regression fails", () => {
   withCopy((root) => {
     const rel = `${regressionRel}/PinnedByMain.dom.test.tsx`;
