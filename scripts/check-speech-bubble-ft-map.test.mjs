@@ -118,6 +118,18 @@ test("a subdirectory other than regression under feature-tests fails", () => {
   });
 });
 
+test("a wrong feature-tests/regression test count in ft-map fails", () => {
+  withCopy((root) => {
+    replace(
+      root,
+      ftMap,
+      "| `feature-tests/regression/` の試験本数 | 0 |",
+      "| `feature-tests/regression/` の試験本数 | 99 |",
+    );
+    assert.failWith(run(root), "feature-tests/regression/ の試験本数が表");
+  });
+});
+
 test("an unmapped regression it.each title built by identifier map fails", () => {
   withCopy((root) => {
     mkdirSync(join(root, regressionRel), { recursive: true });

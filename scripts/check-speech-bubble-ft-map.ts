@@ -139,7 +139,9 @@ for (const file of listRegressionFeatureTestFiles()) {
 }
 
 const counted = countFromRows(unitRows);
-if (metrics) {
+if (metrics == null) {
+  errors.push("定量表を読めない");
+} else {
   if (metrics.totalUnits !== counted.totalUnits) {
     errors.push(`仕様単位の件数が表 ${metrics.totalUnits} と実数 ${counted.totalUnits} で違う`);
   }
@@ -224,7 +226,7 @@ function parseMetricsTable(text: string): {
   const mMain = text.match(/\| 主 FT がある件数 \| (\d+) \|/);
   const mPin = text.match(/\| 回帰ピン候補の件数 \| (\d+) \|/);
   const mReq = text.match(/\| 5か所要否が `required` の件数 \| (\d+) \|/);
-  const mRegression = text.match(/\| feature-tests\/regression\/ の試験本数 \| (\d+) \|/);
+  const mRegression = text.match(/\| `?feature-tests\/regression\/`? の試験本数 \| (\d+) \|/);
   if (!mTotal || !mMain || !mPin || !mReq || !mRegression) return null;
   return {
     totalUnits: Number(mTotal[1]),
