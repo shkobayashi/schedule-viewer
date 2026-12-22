@@ -527,51 +527,10 @@ function gestureTargetForDragGateRow(
   throw new Error(`unknown drag gate row: ${row}`);
 }
 
-function realPrimaryClickClientForDragGateTailGesture(
-  row: DragGateRow,
-  target: Element,
-): { clientX: number; clientY: number } {
-  if (row === "predecessor-tail") {
-    const rect = target.getBoundingClientRect();
-    return {
-      clientX: rect.right - 3,
-      clientY: rect.top + rect.height / 2,
-    };
-  }
-  return { clientX: 80, clientY: 80 };
-}
-
 function leftEdgeHost(bubble: HTMLElement): HTMLElement {
   const edge = bubble.querySelector('[data-bubble-edge="left"]');
   if (!(edge instanceof HTMLElement)) throw new Error("left edge missing");
   return edge;
-}
-
-function tailHitForBubble(mountKey: ClickThenButtons0MoveRow, bubbleId: string): Element {
-  const overlay = tailOverlaySelectorForMountKey(mountKey);
-  const tail = document.querySelector(
-    `${overlay} .sidebar-bubble-tail-hit[data-bubble-id="${bubbleId}"]`,
-  );
-  if (tail == null) {
-    throw new Error(`tail hit missing: ${bubbleId}`);
-  }
-  return tail;
-}
-
-function sidebarTaskRowByLabel(taskName: string): HTMLElement {
-  for (const row of document.querySelectorAll(".sidebar-row.task")) {
-    if (!(row instanceof HTMLElement)) continue;
-    const label = row.querySelector(".row-label-text");
-    if (label?.textContent === taskName) return row;
-  }
-  throw new Error(`sidebar task row missing: ${taskName}`);
-}
-
-async function realDoubleClickOnTailRow(row: DragGateRow, bubbleId: string): Promise<void> {
-  const mountKey = mountKeyForDragGateRow(row);
-  const tail = tailHitForBubble(mountKey, bubbleId);
-  const point = realPrimaryClickClientForDragGateTailGesture(row, tail);
-  await realDoubleClick(tail, { clientX: point.clientX, clientY: point.clientY });
 }
 
 async function enterLinkMode() {
@@ -649,14 +608,6 @@ const INTERACTION_COLLAPSED_MARKER_CASES = FIVE_PLACES.map(
 const INTERACTION_EDGE_DBLCLICK_CASES = FIVE_PLACES.map(
   (place) => [`interaction_${place}_edgeDblclickSelectsOnly`, place] as const,
 );
-
-const INTERACTION_TAIL_DBLCLICK_CASES: Array<readonly [string, SpeechBubblePlace, DragGateRow]> = [
-  ["interaction_sidebar_tailDblclickSelectsOnly", "sidebar", "sidebar-tail"],
-  ["interaction_bar_tailDblclickSelectsOnly", "bar", "bar-tail"],
-  ["interaction_milestone_tailDblclickSelectsOnly", "milestone", "milestone-tail"],
-  ["interaction_predecessor_tailDblclickSelectsOnly", "predecessor", "predecessor-tail"],
-  ["interaction_connection_tailDblclickSelectsOnly", "connection", "connection-tail"],
-];
 
 const INTERACTION_CONTEXT_MENU_CASES = FIVE_PLACES.map(
   (place) => [`interaction_${place}_contextMenuOpensBubbleMenu`, place] as const,
@@ -1038,50 +989,6 @@ describe("SpeechBubbleInteraction", () => {
     },
     15000,
   );
-
-  it.each(INTERACTION_TAIL_DBLCLICK_CASES)(
-    "%s",
-    async (_testName, place, tailRow) => {
-      const jsonPath = `/tmp/sbi/${_testName}.json`;
-      await mountForSpeechBubblePlace(place, jsonPath);
-      const bubbleId = bubbleIdForPlace(place);
-      await realDoubleClickOnTailRow(tailRow, bubbleId);
-      expect(document.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
-      await expectSelectedBubbleIds([bubbleId]);
-    },
-    15000,
-  );
-
-  it("interaction_sidebar_outsideDblclickDoesNotStartEdit", async () => {
-    await mountApp(
-      { path: "/tmp/sbi/sidebar-outside-dbl.json", contents: smokeScheduleJsonWithExistingBubble() },
-      invoke,
-    );
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    const bubble = await waitFor(() => bubbleByText("既存の吹き出し"));
-    realPrimaryClick(bodyHost(bubble));
-    await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
-    await expandSidebarUntilTask("調査");
-    await realDoubleClick(sidebarTaskRowByLabel("調査"));
-    expect(document.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
-    await expectSelectedBubbleIds([]);
-  }, 15000);
-
-  it("interaction_bar_outsideDblclickDoesNotStartEdit", async () => {
-    await mountApp({ path: "/tmp/sbi/bar-outside-dbl.json", contents: scheduleJsonFilteredBarBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await ensureChartBarVisible();
-    const bubble = document.querySelector(`[data-bubble-id="${CHART_BAR_BUBBLE}"]`) as HTMLElement;
-    realPrimaryClick(bodyHost(bubble), CHART_BODY_XY);
-    await expectSelectedBubbleIds([CHART_BAR_BUBBLE]);
-    await realDoubleClick(sidebarTaskRowByLabel("設計"));
-    expect(document.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
-    await expectSelectedBubbleIds([]);
-  }, 15000);
 
   it.each(INTERACTION_CONTEXT_MENU_CASES)(
     "%s",

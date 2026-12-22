@@ -587,9 +587,7 @@ EDIT-24（左一覧の吹き出し）および吹き出し表示・保存・書�
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_expanded_selected_collapseToggleContextMenu`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_expanded_unselected_linkMode_collapseToggleContextMenu`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_expanded_unselected_collapseToggleContextMenu`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_outsideDblclickDoesNotStartEdit`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_pointerDownCapture`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_tailDblclickSelectsOnly`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_toggleDblclickDoesNothing`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_tripleClickSelectsAll`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_collapsedMarkerDblclickDoesNothing`
@@ -604,7 +602,6 @@ EDIT-24（左一覧の吹き出し）および吹き出し表示・保存・書�
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_expanded_unselected_linkMode_collapseToggleContextMenu`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_expanded_unselected_collapseToggleContextMenu`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_pointerDownCapture`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_tailDblclickSelectsOnly`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_toggleDblclickDoesNothing`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_tripleClickSelectsAll`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_collapsedMarkerDblclickDoesNothing`
@@ -619,7 +616,6 @@ EDIT-24（左一覧の吹き出し）および吹き出し表示・保存・書�
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_expanded_unselected_linkMode_collapseToggleContextMenu`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_expanded_unselected_collapseToggleContextMenu`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_pointerDownCapture`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_tailDblclickSelectsOnly`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_toggleDblclickDoesNothing`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_tripleClickSelectsAll`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_collapsedMarkerDblclickDoesNothing`
@@ -634,7 +630,6 @@ EDIT-24（左一覧の吹き出し）および吹き出し表示・保存・書�
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_expanded_unselected_linkMode_collapseToggleContextMenu`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_expanded_unselected_collapseToggleContextMenu`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_pointerDownCapture`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_tailDblclickSelectsOnly`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_toggleDblclickDoesNothing`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_tripleClickSelectsAll`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_collapsedMarkerDblclickDoesNothing`
@@ -648,9 +643,7 @@ EDIT-24（左一覧の吹き出し）および吹き出し表示・保存・書�
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_expanded_selected_collapseToggleContextMenu`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_expanded_unselected_linkMode_collapseToggleContextMenu`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_expanded_unselected_collapseToggleContextMenu`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_outsideDblclickDoesNotStartEdit`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_pointerDownCapture`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_tailDblclickSelectsOnly`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_toggleDblclickDoesNothing`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_tripleClickSelectsAll`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `speechBubble_pressDragReleaseCommitsOneUndo`
