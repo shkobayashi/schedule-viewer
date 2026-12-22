@@ -6,7 +6,7 @@
 
 ### 主 FT
 
-主 FT は `src/features/speech-bubble/feature-tests/` 直下に置く。部品マウントの `*.chrome.test.tsx` も主 FT として `feature-tests/` 直下に置く（`SidebarBubbles.chrome.test.tsx` は部品マウントのまま `feature-tests/` にある）。仕様単位と主 FT の対応の正本は [ft-map.md](ft-map.md) である。対応の検査は `npm run check:speech-bubble-ft-map` である。`ft-map.md` の「5か所要否」は、仕様が5か所同じと書いた操作について、5か所分の主 FT が要るか、代表1か所で足りるかを示す。5か所の重複試験を1本へまとめる作業は、この節が指す今の置き場の話ではない。
+主 FT は `src/features/speech-bubble/feature-tests/` 直下に置く。部品マウントの `*.chrome.test.tsx` も主 FT として `feature-tests/` 直下に置く（`SidebarBubbles.chrome.test.tsx` は部品マウントのまま `feature-tests/` にある）。仕様単位と主 FT の対応の正本は [ft-map.md](ft-map.md) である。対応の検査は `npm run check:speech-bubble-ft-map` である。`ft-map.md` の「5か所要否」は、仕様が5か所同じと書いた操作について、5か所分の主 FT が要るか、代表1か所で足りるかを示す。5か所で同じ操作を証明する重複は、`SpeechBubbleInteraction.dom.test.tsx` や `SpeechBubbleHostConsolidate.dom.test.tsx` の it.each にまとめてあり、いずれもこの節どおり `feature-tests/` 直下に置く。
 
 ### 回帰ピン
 

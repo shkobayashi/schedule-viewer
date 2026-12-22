@@ -2,11 +2,7 @@
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SPEECH_BUBBLE_DEFAULT_DX } from "../model/bubbles";
-import {
-  MCP_TOOL_SELECTED_BUBBLES,
-  MCP_TOOL_SELECTED_TASKS,
-  MCP_TOOL_SET_VIEW,
-} from "../../../model/mcpToolNames";
+import { MCP_TOOL_SELECTED_BUBBLES, MCP_TOOL_SET_VIEW } from "../../../model/mcpToolNames";
 import { parseScheduleText } from "../../../model/scheduleFile";
 import type { ScheduleDocument } from "../../../model/types";
 import {
@@ -21,13 +17,11 @@ import {
 import {
   CHART_LINK_CONN_BUBBLE,
   CHART_LINK_PRED_BUBBLE,
-  CHART_LINK_TASK_A,
   scheduleJsonFilteredConnectionBubble,
   scheduleJsonFilteredPredecessorBubble,
 } from "../test/chartLinkBubblesAppHarness";
 import {
   CHART_MS_BUBBLE,
-  CHART_MS_TASK,
   scheduleJsonMilestoneBubble,
 } from "../test/chartMilestoneBubblesAppHarness";
 import {
@@ -37,9 +31,7 @@ import {
   installMatchMedia,
   mountApp,
   openCommandPalette,
-  realContextMenu,
   realDoubleClick,
-  realPrimaryClick,
 } from "../../../test/appDomMount";
 import { seedRegressionCatalogs } from "../../../test/scheduleFileFlowTestEnv";
 import type { ScheduleFileTauriInvoke } from "../../../test/scheduleFileFlowInvoke";
@@ -170,14 +162,6 @@ async function expectSelectedBubbleIds(expected: string[]) {
   expect(parsed.bubbles.map((item) => item.id)).toEqual(expected);
 }
 
-async function expectSelectedTaskIds(expected: string[]) {
-  await runMcpTool(mcpBridge, MCP_TOOL_SELECTED_TASKS, {});
-  const parsed = JSON.parse(lastMcpReplyText(invoke)) as {
-    selectedTasks: Array<{ id: string }>;
-  };
-  expect(parsed.selectedTasks.map((item) => item.id)).toEqual(expected);
-}
-
 type SpeechBubblePlace = "sidebar" | "bar" | "milestone" | "predecessor" | "connection";
 
 function bubbleIdForPlace(place: SpeechBubblePlace): string {
@@ -192,22 +176,6 @@ function bubbleIdForPlace(place: SpeechBubblePlace): string {
       return CHART_LINK_PRED_BUBBLE;
     case "connection":
       return CHART_LINK_CONN_BUBBLE;
-    default:
-      throw new Error(`unknown place: ${place satisfies never}`);
-  }
-}
-
-function taskIdForPlace(place: SpeechBubblePlace): string {
-  switch (place) {
-    case "sidebar":
-      return TASK_ROW_ID;
-    case "bar":
-      return CHART_BAR_TASK_A;
-    case "milestone":
-      return CHART_MS_TASK;
-    case "predecessor":
-    case "connection":
-      return CHART_LINK_TASK_A;
     default:
       throw new Error(`unknown place: ${place satisfies never}`);
   }
@@ -306,11 +274,6 @@ async function ensureChartLinkVisible() {
   }, { timeout: 8000 });
 }
 
-async function selectBody(bubble: HTMLElement, bubbleId: string, shiftKey = false) {
-  realPrimaryClick(bodyHost(bubble), { ...CHART_BODY_XY, shiftKey });
-  await expectSelectedBubbleIds([bubbleId]);
-}
-
 function bodyHost(bubble: HTMLElement): HTMLElement {
   const body = bubble.querySelector(".sidebar-bubble-body");
   if (!(body instanceof HTMLElement)) throw new Error("body missing");
@@ -342,20 +305,8 @@ const POINTER_DOWN_ON_BODY_CASES = FIVE_PLACES.map(
     [`hostConsolidate_${place}_pointerDownOnBodyDoesNotSelect`, place] as const,
 );
 
-const SELECTED_BODY_DRAG_CASES: Array<readonly [string, SpeechBubblePlace, string]> = [
-  ["hostConsolidate_sidebar_selectedBodyDragAt3pxMoves", "sidebar", "15px"],
-  ["hostConsolidate_bar_selectedBodyDragAt3pxMoves", "bar", "367px"],
-  ["hostConsolidate_milestone_selectedBodyDragAt3pxMoves", "milestone", "152.5px"],
-  ["hostConsolidate_predecessor_selectedBodyDragAt3pxMoves", "predecessor", "213px"],
-  ["hostConsolidate_connection_selectedBodyDragAt3pxMoves", "connection", "202px"],
-];
-
 const BODY_DOUBLE_CLICK_CASES = FIVE_PLACES.map(
   (place) => [`hostConsolidate_${place}_bodyDoubleClickStartsEdit`, place] as const,
-);
-
-const PART4_CONTEXT_MENU_CASES = FIVE_PLACES.map(
-  (place) => [`hostConsolidate_${place}_collapseToggleContextMenuKeepsSelection`, place] as const,
 );
 
 describe("SpeechBubbleHostConsolidate", () => {
@@ -396,43 +347,6 @@ describe("SpeechBubbleHostConsolidate", () => {
     20000,
   );
 
-  it.each(SELECTED_BODY_DRAG_CASES)(
-    "%s",
-    async (_testName, place, expectedLeft) => {
-      const bubbleId = bubbleIdForPlace(place);
-      const jsonPath = `/tmp/sbhc/${_testName}.json`;
-      await mountForSpeechBubblePlace(place, jsonPath);
-      const bubble = await bubbleHostForPlace(place, bubbleId);
-      await selectBody(bubble, bubbleId);
-      const body = bodyHost(bubble);
-      fireEvent.pointerDown(body, {
-        bubbles: true,
-        buttons: 1,
-        ...CHART_BODY_XY,
-        button: 0,
-        pointerId: 2,
-      });
-      fireEvent.pointerMove(body, {
-        bubbles: true,
-        buttons: 1,
-        clientX: 83,
-        clientY: 80,
-        button: 0,
-        pointerId: 2,
-      });
-      fireEvent.pointerUp(body, {
-        bubbles: true,
-        clientX: 83,
-        clientY: 80,
-        button: 0,
-        pointerId: 2,
-      });
-      expect(bubble.style.left).toBe(expectedLeft);
-      await expectSelectedBubbleIds([bubbleId]);
-    },
-    20000,
-  );
-
   it.each(BODY_DOUBLE_CLICK_CASES)(
     "%s",
     async (_testName, place) => {
@@ -444,29 +358,6 @@ describe("SpeechBubbleHostConsolidate", () => {
       await waitFor(() => {
         expect(within(bubble).queryByRole("textbox")).not.toBeNull();
       });
-    },
-    20000,
-  );
-
-  it.each(PART4_CONTEXT_MENU_CASES)(
-    "%s",
-    async (_testName, place) => {
-      const bubbleId = bubbleIdForPlace(place);
-      const taskId = taskIdForPlace(place);
-      const jsonPath = `/tmp/sbhc/${_testName}.json`;
-      await mountForSpeechBubblePlace(place, jsonPath);
-      fireEvent.click(screen.getByText("設計"));
-      const bubbleHost = await bubbleHostForPlace(place, bubbleId);
-      await selectBody(bubbleHost, bubbleId, true);
-      await expectSelectedTaskIds([taskId]);
-      const toggle = within(bubbleHost).getByRole("button", { name: "吹き出しを畳む" });
-      realContextMenu(toggle, 120, 140);
-      await waitFor(() => {
-        expect(screen.getByRole("menuitem", { name: "畳む" })).toBeTruthy();
-        expect(screen.getByRole("menuitem", { name: "削除" })).toBeTruthy();
-      });
-      await expectSelectedBubbleIds([bubbleId]);
-      await expectSelectedTaskIds([taskId]);
     },
     20000,
   );

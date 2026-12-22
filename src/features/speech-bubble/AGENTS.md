@@ -50,7 +50,7 @@ model・hooks・components・operations・test・docs の分担と依存の向�
 
 吹き出し非表示と説明・保存・MCP の試験は共有フック側に残る。単体試験は触った本番ファイルの隣に置く。単体試験ファイルは、同じ basename の本番ファイルと 1 対 1 で並べる（`foo.ts` と `foo.test.ts`）。試験ハーネスは `test/` に置く。診断の長い移動試験は `hooks/useSpeechBubblePointerTrace.test.tsx` に残る。`components/SidebarBubbles.discard.test.tsx` は `components/` に残る。操作仕様を根拠にする試験は [docs/testing.md](docs/testing.md) に従う。
 
-主 FT は `src/features/speech-bubble/feature-tests/` 直下に置く。部品マウントの `*.chrome.test.tsx` も主 FT として `feature-tests/` 直下に置く（`SidebarBubbles.chrome.test.tsx` は部品マウントのまま `feature-tests/` にある）。仕様単位と主 FT の対応の正本は [ft-map.md](docs/ft-map.md) である。対応の検査は `npm run check:speech-bubble-ft-map` である。`ft-map.md` の「5か所要否」は、仕様が5か所同じと書いた操作について、5か所分の主 FT が要るか、代表1か所で足りるかを示す。5か所の重複試験を1本へまとめる作業は、この節が指す今の置き場の話ではない。
+主 FT は `src/features/speech-bubble/feature-tests/` 直下に置く。部品マウントの `*.chrome.test.tsx` も主 FT として `feature-tests/` 直下に置く（`SidebarBubbles.chrome.test.tsx` は部品マウントのまま `feature-tests/` にある）。仕様単位と主 FT の対応の正本は [ft-map.md](docs/ft-map.md) である。対応の検査は `npm run check:speech-bubble-ft-map` である。`ft-map.md` の「5か所要否」は、仕様が5か所同じと書いた操作について、5か所分の主 FT が要るか、代表1か所で足りるかを示す。5か所で同じ操作を証明する重複は、`SpeechBubbleInteraction.dom.test.tsx` や `SpeechBubbleHostConsolidate.dom.test.tsx` の it.each にまとめてあり、いずれもこの節どおり `feature-tests/` 直下に置く。
 
 回帰ピン用の試験は `src/features/speech-bubble/feature-tests/regression/` に置く。一覧の正本は [docs/ft-map.md](docs/ft-map.md) の「回帰ピンの試験」である。回帰ピン候補の単位 ID 一覧は同文書の「回帰ピン候補の一覧」にあり、定量表の回帰ピン候補の件数と一致する（いま 11）。試験本数は定量表の `feature-tests/regression/` の試験本数と一致する。単位 ID の 11 件と試験本数は別に数える。候補は主表の主 FT 件数に入れない。
 
