@@ -41,6 +41,35 @@ describe("speechBubbleClickDecision", () => {
         }),
       ).toBe(linkMode ? "none" : "select");
     }
+    const edge = document.createElement("div");
+    edge.className = "sidebar-bubble-edge-hit";
+    edge.setAttribute("data-bubble-edge", "left");
+    edge.setAttribute("data-bubble-id", "b1");
+    expect(
+      speechBubbleClickDecision({
+        target: edge,
+        clickCount: 2,
+        linkMode: false,
+      }),
+    ).toBe("select");
+    expect(
+      speechBubbleClickDecision({
+        target: edge,
+        clickCount: 2,
+        linkMode: true,
+      }),
+    ).toBe("none");
+    const corner = document.createElement("div");
+    corner.className = "sidebar-bubble-corner-hit";
+    corner.setAttribute("data-bubble-corner", "top-right");
+    corner.setAttribute("data-bubble-id", "b1");
+    expect(
+      speechBubbleClickDecision({
+        target: corner,
+        clickCount: 2,
+        linkMode: false,
+      }),
+    ).toBe("select");
   });
 
   it("speechBubbleClickDecision_doubleClickOutsideSelectsLikeClick", () => {
@@ -72,41 +101,6 @@ describe("speechBubbleClickDecision", () => {
         linkMode: false,
       }),
     ).toBe("start-edit");
-  });
-
-  it("speechBubbleClickDecision_doubleClickOnEdgeSelectsLikeClick", () => {
-    const edge = document.createElement("div");
-    edge.className = "sidebar-bubble-edge-hit";
-    edge.setAttribute("data-bubble-edge", "left");
-    edge.setAttribute("data-bubble-id", "b1");
-    expect(
-      speechBubbleClickDecision({
-        target: edge,
-        clickCount: 2,
-        linkMode: false,
-      }),
-    ).toBe("select");
-    expect(
-      speechBubbleClickDecision({
-        target: edge,
-        clickCount: 2,
-        linkMode: true,
-      }),
-    ).toBe("none");
-  });
-
-  it("speechBubbleClickDecision_doubleClickOnCornerSelectsLikeClick", () => {
-    const corner = document.createElement("div");
-    corner.className = "sidebar-bubble-corner-hit";
-    corner.setAttribute("data-bubble-corner", "top-right");
-    corner.setAttribute("data-bubble-id", "b1");
-    expect(
-      speechBubbleClickDecision({
-        target: corner,
-        clickCount: 2,
-        linkMode: false,
-      }),
-    ).toBe("select");
   });
 
   it("speechBubbleClickDecision_doubleClickOnTopEdgeStartsEdit", () => {

@@ -1,6 +1,6 @@
 # 操作仕様のテストと実装順
 
-吹き出し操作をマウントしたアプリでどう検証するか、および既存実装を規則に揃える PR の進め方を読む文書である。部位の定義は [hit-regions.md](hit-regions.md) を参照する。機能シナリオ試験は `src/features/speech-bubble/feature-tests/`、単体試験は本番ファイルの隣、構造ガード試験は `guards/`、試験ハーネスは `test/` に置く。
+吹き出し操作をマウントしたアプリでどう検証するか、および既存実装を規則に揃える PR の進め方を読む文書である。部位の定義は [hit-regions.md](hit-regions.md) を参照する。機能シナリオ試験は `src/features/speech-bubble/feature-tests/`、単体試験は本番ファイルの隣、構造ガード試験は `guards/`、試験ハーネスは `test/` に置く。単体試験ファイルは、同じ basename の本番ファイルと 1 対 1 で並べる（`foo.ts` と `foo.test.ts`）。
 
 ## テスト
 
