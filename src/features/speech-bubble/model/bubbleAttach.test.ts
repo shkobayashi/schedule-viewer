@@ -57,7 +57,7 @@ function taskDoc(extra?: Partial<ScheduleDocument>): ScheduleDocument {
   };
 }
 
-describe("bubble attach migration", () => {
+describe("bubbleAttach", () => {
   it("bubbleAttach_migratesAnchorEToRightHalf", () => {
     const raw = JSON.stringify({
       schemaVersion: 9,

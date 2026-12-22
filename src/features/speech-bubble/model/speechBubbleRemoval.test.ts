@@ -162,26 +162,26 @@ describe("removeBubblesForDeletedRows", () => {
   });
 });
 
-describe("collectBubblesToRemoveWithDescendants", () => {
-  const BAR_BUBBLE = "b1000001-0000-4000-8000-000000000001";
-  const BAR_CHILD = "b1000001-0000-4000-8000-000000000002";
-  const MS_BUBBLE = "b1000001-0000-4000-8000-000000000003";
-  const MS_CHILD = "b1000001-0000-4000-8000-000000000004";
-  const PRED_BUBBLE = "b1000001-0000-4000-8000-000000000005";
-  const PRED_CHILD = "b1000001-0000-4000-8000-000000000006";
-  const CONN_BUBBLE = "b1000001-0000-4000-8000-000000000007";
-  const CONN_CHILD = "b1000001-0000-4000-8000-000000000008";
-  const UNRELATED = "b1000001-0000-4000-8000-000000000009";
-  const MILESTONE = "f1000001-0000-4000-8000-000000000001";
+const BAR_BUBBLE = "b1000001-0000-4000-8000-000000000001";
+const BAR_CHILD = "b1000001-0000-4000-8000-000000000002";
+const MS_BUBBLE = "b1000001-0000-4000-8000-000000000003";
+const MS_CHILD = "b1000001-0000-4000-8000-000000000004";
+const PRED_BUBBLE = "b1000001-0000-4000-8000-000000000005";
+const PRED_CHILD = "b1000001-0000-4000-8000-000000000006";
+const CONN_BUBBLE = "b1000001-0000-4000-8000-000000000007";
+const CONN_CHILD = "b1000001-0000-4000-8000-000000000008";
+const UNRELATED = "b1000001-0000-4000-8000-000000000009";
+const MILESTONE = "f1000001-0000-4000-8000-000000000001";
 
-  function childBubble(id: string, parentId: string): SpeechBubble {
-    return bubble({
-      id,
-      target: { kind: "bubble", id: parentId },
-      text: "子",
-    });
-  }
+function childBubble(id: string, parentId: string): SpeechBubble {
+  return bubble({
+    id,
+    target: { kind: "bubble", id: parentId },
+    text: "子",
+  });
+}
 
+describe("removeBubblesForDeletedTasks", () => {
   it("collectBubblesToRemoveWithDescendants_removesBarTargetBubbleAndChild", () => {
     const bubbles = [
       bubble({ id: BAR_BUBBLE, target: { kind: "bar", id: TASK } }),
@@ -199,7 +199,9 @@ describe("collectBubblesToRemoveWithDescendants", () => {
         .sort(),
     ).toEqual([BAR_BUBBLE, BAR_CHILD].sort());
   });
+});
 
+describe("removeBubblesForDeletedMilestones", () => {
   it("collectBubblesToRemoveWithDescendants_removesMilestoneTargetBubbleAndChild", () => {
     const bubbles = [
       bubble({ id: MS_BUBBLE, target: { kind: "milestone", id: MILESTONE } }),
@@ -220,7 +222,9 @@ describe("collectBubblesToRemoveWithDescendants", () => {
         .sort(),
     ).toEqual([MS_BUBBLE, MS_CHILD].sort());
   });
+});
 
+describe("removeBubblesForDeletedPredecessorLink", () => {
   it("collectBubblesToRemoveWithDescendants_removesPredecessorTargetBubbleAndChild", () => {
     const bubbles = [
       bubble({
@@ -241,7 +245,9 @@ describe("collectBubblesToRemoveWithDescendants", () => {
         .sort(),
     ).toEqual([PRED_BUBBLE, PRED_CHILD].sort());
   });
+});
 
+describe("removeBubblesForDeletedConnection", () => {
   it("collectBubblesToRemoveWithDescendants_removesConnectionTargetBubbleAndChild", () => {
     const bubbles = [
       bubble({

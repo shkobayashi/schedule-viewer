@@ -18,7 +18,7 @@ function editingShellWithTextarea(): {
   return { shell, textarea };
 }
 
-describe("speechBubbleEditPress", () => {
+describe("speechBubbleEditPressDecision", () => {
   it("speechBubbleEditPressDecision keeps the editing textarea for pointerdown click and contextmenu", () => {
     const { shell, textarea } = editingShellWithTextarea();
     document.body.appendChild(shell);
