@@ -4,7 +4,7 @@ EDIT-24（左一覧の吹き出し）および吹き出し表示・保存・書�
 
 ## この文書の役割
 
-吹き出し機能の変更や回帰整理のとき、どの仕様文をどの試験で証明するかを一覧する地図である。単体試験（`model/*.test.ts` など）の網羅は載せないが、画面仕様の内部条件だけを単体で見る場合は「単体試験へ任せる内部条件」に短く書く。主 FT はマウントしたアプリの `feature-tests/`（部品マウントの `*.chrome.test.tsx` を含む）を優先し、書き出しだけは EXPORT-01 の組み立て試験を載せる。
+吹き出し機能の変更や回帰整理のとき、どの仕様文をどの試験で証明するかを一覧する地図である。単体試験（`model/*.test.ts` など）の網羅は載せないが、画面仕様の内部条件だけを単体で見る場合は「単体試験へ任せる内部条件」に短く書く。主 FT は `feature-tests/` 直下のマウント試験（部品マウントの `*.chrome.test.tsx` を含む）を指し、回帰ピン用の試験は `feature-tests/regression/` に置き、[回帰ピンの試験](#回帰ピンの試験) に列挙する。書き出しだけは EXPORT-01 の組み立て試験を主 FT に載せる。
 
 ## 5か所の意味（sidebar / bar / milestone / predecessor / connection）
 
@@ -27,6 +27,7 @@ EDIT-24（左一覧の吹き出し）および吹き出し表示・保存・書�
 | 仕様単位の件数 | 68 |
 | 主 FT がある件数 | 67 |
 | 回帰ピン候補の件数 | 11 |
+| `feature-tests/regression/` の試験本数 | 0 |
 | 5か所要否が `required` の件数 | 14 |
 
 ---
@@ -178,7 +179,7 @@ EDIT-24（左一覧の吹き出し）および吹き出し表示・保存・書�
 
 ## 主表に載せていない feature-tests の試験
 
-主表の主 FT 列に載せていない `feature-tests/` の試験である。パスと試験名はソースの `it` / `test` / `it.each` 先頭列と一字違わず対応する。
+主表の主 FT 列に載せていない、`feature-tests/` 直下の試験である（`feature-tests/regression/` は含めない）。パスと試験名はソースの `it` / `test` / `it.each` 先頭列と一字違わず対応する。
 
 ### src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx
 
@@ -775,8 +776,16 @@ EDIT-24（左一覧の吹き出し）および吹き出し表示・保存・書�
 
 ---
 
-## 回帰ピン候補の一覧（このステップでは試験ファイルは移さない）
+## 回帰ピンの試験
 
-次の単位 ID は、EDIT-24 主文の一行試験より、組み合わせや辺条件を固定しておく候補である（件数は定量表と一致）。
+`feature-tests/regression/` に置く回帰ピン試験と、ソースの試験名（`it` / `test` / `it.each` 先頭列）の対応である。主表の主 FT 列にも「主表に載せていない feature-tests の試験」にも載せない。
+
+いま `feature-tests/regression/` の試験は 0 本である（移行後にここへ列挙する）。
+
+---
+
+## 回帰ピン候補の一覧
+
+次の単位 ID は、EDIT-24 主文の一行試験より、組み合わせや辺条件を固定しておく候補である（件数は定量表の回帰ピン候補の件数と一致する。試験本数とは別である）。
 
 `EDIT-24-ADD-PREDECESSOR-BROKEN`、`EDIT-24-COL-EXPLAIN-SYNC`、`EDIT-24-RET-CHART-TARGETS`、`EDIT-24-RET-HIDDEN-ROW`、`EDIT-24-RET-BROKEN-PRED`、`EDIT-24-CHILD-FOLLOW-LIVE`、`VIEW-16-COLLAPSE-OVERRIDE`、`VIEW-16-OVERLAY-BUBBLE-MARK`、`SET-01-BORDER-NO-EXTRA`、`EXPORT-01-EXCEL-DARK-BORDER`、`EXPORT-01-EXCEL-CLIP`
