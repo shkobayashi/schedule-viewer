@@ -91,10 +91,12 @@ describe("validateBubbles", () => {
   });
 
   it("rejects empty text and width below 72 at schema layer", () => {
-    const empty = validateSchedule(
+    const blankIssues = validateBubbles(
       taskDoc({ bubbles: [bubble({ text: "   " })] }),
     );
-    expect(empty.ok).toBe(false);
+    expect(
+      blankIssues.some((issue) => issue.message === "text は空白にできません"),
+    ).toBe(true);
 
     const narrow = validateSchedule(
       taskDoc({ bubbles: [bubble({ width: 71 })] }),

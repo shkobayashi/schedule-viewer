@@ -1588,6 +1588,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `SpeechBubbleCollapseClearance.dom.test.tsx` | `speechBubbleCollapseClearance_bodyAndTextareaReserveToggleAtFivePlaces` | EDIT-24 |
 | 同上 | `speechBubbleCollapseClearance_paddingScalesAtUiScale2` | EDIT-24 |
 | 同上 | `speechBubbleCollapseClearance_cssRightPadClearsToggle` | EDIT-24 |
+| `speechBubbleSelection.test.ts` | `speechBubblePointerModifiers_mapsEachKey` | EDIT-24 |
+| 同上 | `speechBubbleSelectionAction_moveAt3pxWithCtrlOrMeta_selectSingle` | EDIT-24 |
 | `speechBubbleSelection.test.ts` | `speechBubbleSelectionAction_upUnder3pxShiftOnUnselected_adds` | EDIT-24 |
 | 同上 | `speechBubbleSelectionAction_upUnder3pxShiftOnSelected_removes` | EDIT-24 |
 | 同上 | `speechBubbleSelectionAction_upUnder3pxMetaOnMac_toggles` | EDIT-24 |
