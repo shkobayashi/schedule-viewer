@@ -1535,6 +1535,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `hostConsolidate_predecessor_part4ContextMenuKeepsSelection` | EDIT-24 |
 | 同上 | `hostConsolidate_connection_part4ContextMenuKeepsSelection` | EDIT-24 |
 | 同上 | `hostConsolidate_linkModeChartOverlaysAriaHidden` | EDIT-24 |
+| 同上 | `hostConsolidate_sidebar_buttons0MoveCancelsRetarget` | EDIT-24 |
 | `Sidebar.bubbles.dom.test.tsx` | `interaction_sidebar_editOtherPart4ContextMenuCommitsNoMenu` | EDIT-24 |
 | `Sidebar.bubbles.dom.test.tsx` | `interaction_sidebar_editOtherPart4Button0StillToggles` | EDIT-24 |
 | `ChartBarBubbles.chrome.test.tsx` | `interaction_bar_editOtherPart4ContextMenuCommitsNoMenu` | EDIT-24 |

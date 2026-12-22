@@ -398,6 +398,7 @@ export function useSpeechBubbleBoxInteraction(options: {
       try {
       if (pointerEventLacksPrimaryButton(buttons)) {
         cancelBoxDragWithoutCommit(pointerId);
+        onPointerCancelExtraRef.current?.(pointerId);
         selectionGesture.applyMoveSelection(
           clientX,
           clientY,

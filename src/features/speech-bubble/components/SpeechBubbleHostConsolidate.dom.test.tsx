@@ -13,6 +13,7 @@ import {
   CHART_BAR_BUBBLE,
   CHART_BAR_TASK_A,
   lastMcpReplyText,
+  readCurrentScheduleDocument,
   runMcpTool,
   scheduleJsonFilteredBarBubble,
   waitForMcpScreenBridgeReady,
@@ -59,6 +60,7 @@ const mcpBridge = vi.hoisted(
 
 const PRELOADED_BUBBLE_ID = "f1000001-0000-4000-8000-000000000099";
 const TASK_ROW_ID = "e1000001-0000-4000-8000-000000000002";
+const CATEGORY_ID = "c1000001-0000-4000-8000-000000000001";
 const CHART_BODY_XY = { clientX: 80, clientY: 80 };
 
 vi.mock("react-konva", () => {
@@ -317,6 +319,25 @@ function bodyHost(bubble: HTMLElement): HTMLElement {
   return body;
 }
 
+function retargetCandidateClientCenter(rowId: string): { x: number; y: number } {
+  const node = document.querySelector(
+    `.sidebar-bubble-retarget-candidate[data-retarget-row-id="${rowId}"]`,
+  );
+  const overlay = document.querySelector(".sidebar-bubbles-overlay");
+  if (!(node instanceof HTMLElement) || !(overlay instanceof HTMLElement)) {
+    throw new Error(`retarget candidate missing: ${rowId}`);
+  }
+  const overlayRect = overlay.getBoundingClientRect();
+  const left = Number.parseFloat(node.style.left);
+  const top = Number.parseFloat(node.style.top);
+  const width = Number.parseFloat(node.style.width);
+  const height = Number.parseFloat(node.style.height);
+  return {
+    x: overlayRect.left + left + width / 2,
+    y: overlayRect.top + top + height / 2,
+  };
+}
+
 async function enterLinkMode() {
   fireEvent.click(screen.getByText("設計"));
   await openCommandPalette();
@@ -487,5 +508,67 @@ describe("SpeechBubbleHostConsolidate", () => {
     const sidebar = document.querySelector(".sidebar-bubbles-overlay");
     expect(sidebar).not.toBeNull();
     expect(sidebar?.getAttribute("aria-hidden")).not.toBe("true");
+  }, 20000);
+
+  it("hostConsolidate_sidebar_buttons0MoveCancelsRetarget", async () => {
+    const jsonPath = "/tmp/sbhc/hostConsolidate_sidebar_buttons0MoveCancelsRetarget.json";
+    await mountForSpeechBubblePlace("sidebar", jsonPath);
+    const bubble = await bubbleHostForPlace("sidebar", PRELOADED_BUBBLE_ID);
+    await selectBody(bubble, PRELOADED_BUBBLE_ID);
+    const tail = document.querySelector(
+      `.sidebar-bubble-tail-hit[data-bubble-id="${PRELOADED_BUBBLE_ID}"]`,
+    );
+    if (!(tail instanceof Element)) throw new Error("tail missing");
+    fireEvent.pointerDown(tail, {
+      bubbles: true,
+      button: 0,
+      buttons: 1,
+      pointerId: 2,
+      clientX: 40,
+      clientY: 40,
+    });
+    await waitFor(() => {
+      expect(
+        document.querySelectorAll(".sidebar-bubble-retarget-candidate").length,
+      ).toBeGreaterThan(0);
+    });
+    const target = retargetCandidateClientCenter(CATEGORY_ID);
+    fireEvent.pointerMove(tail, {
+      bubbles: true,
+      button: 0,
+      buttons: 1,
+      pointerId: 2,
+      clientX: target.x,
+      clientY: target.y,
+    });
+    await waitFor(() => {
+      expect(
+        document.querySelectorAll(".sidebar-bubble-retarget-candidate").length,
+      ).toBeGreaterThan(0);
+      expect(document.querySelector(".sidebar-bubble-tail-preview")).not.toBeNull();
+    });
+    fireEvent.pointerMove(tail, {
+      bubbles: true,
+      button: -1,
+      buttons: 0,
+      pointerId: 2,
+      clientX: target.x,
+      clientY: target.y,
+    });
+    expect(document.querySelectorAll(".sidebar-bubble-retarget-candidate")).toHaveLength(0);
+    expect(document.querySelector(".sidebar-bubble-tail-preview")).toBeNull();
+    fireEvent.pointerUp(tail, {
+      bubbles: true,
+      button: 0,
+      pointerId: 2,
+      clientX: target.x,
+      clientY: target.y,
+    });
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === PRELOADED_BUBBLE_ID);
+    expect(moved?.target).toEqual({ kind: "row", id: TASK_ROW_ID });
+    expect(moved?.dx).toBe(SPEECH_BUBBLE_DEFAULT_DX);
+    expect(moved?.dy).toBe(-40);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   }, 20000);
 });
