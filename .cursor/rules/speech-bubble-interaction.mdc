@@ -6,7 +6,7 @@ alwaysApply: false
 
 # 吹き出しの操作
 
-置き場所は [speech-bubble-architecture.mdc](speech-bubble-architecture.mdc) に従う。押したときに何が起きるかの全文は [src/features/speech-bubble/docs/interaction.md](../../src/features/speech-bubble/docs/interaction.md) を開く。同じ節をここに写さない。
+置き場所は [speech-bubble-architecture.mdc](speech-bubble-architecture.mdc) に従う。押したときに何が起きるかの全文は [src/features/speech-bubble/AGENTS.md](../../src/features/speech-bubble/AGENTS.md) の表から話題別 `docs/` を開く。同じ節をここに写さない。
 
 ## 自動で守る短い規則
 
@@ -20,11 +20,11 @@ alwaysApply: false
    - `speechBubbleSelectionAction` / `soleSelectedBubbleId` / `singleBubbleActionAllowed` / `speechBubblePointerModifiers` — 選択と単一 id
 3. **選択は離したとき** — ボタン 0 だけ。3px しきい値は `BUBBLE_MOVE_THRESHOLD_PX`（3）。`selectedBubbleIds[0]` を単一 id に使わない。タスク選択は `selectTaskClick` だけが決める。
 4. **一操作一結果** — 同じ操作で確定と別物の選択を同時にしない。編集中のドラッグは確定して選択済みに戻すだけ（拡大縮小・付け替え・本体移動は始めない）。
-5. **領域** — ①縁 ②中身の空き ③文字 ④畳む／展開 ⑤尾。重なり優先は ④→⑤→①→③→②。詳細の px とクラス名は interaction.md の「領域」。
+5. **領域** — ①縁 ②中身の空き ③文字 ④畳む／展開 ⑤尾。重なり優先は ④→⑤→①→③→②。詳細の px とクラス名は [docs/hit-regions.md](../../src/features/speech-bubble/docs/hit-regions.md) を参照する。
 6. **スナップ・layout** — 錨・付け替え・layout 計算はこのルールの対象外である。[speech-bubble-snap.mdc](speech-bubble-snap.mdc) のファイルを触るときはそちらを読む。
 
 ## テスト（触ったときだけ）
 
-操作仕様の根拠はマウントした部位へ `pointerdown` → `pointermove` → `pointerup` を `bubbles: true` で送る。`fireEvent.click` だけでは離したときの選択を証明しない。クリック系は `src/test/appDomMount.tsx` の `realDoubleClick` / `realContextMenu` を使う。期待 px は `149.5px` のように文字列で比べ、`toBeCloseTo` は使わない。手順と名前の一字一致は interaction.md の「テスト」。
+操作仕様の根拠はマウントした部位へ `pointerdown` → `pointermove` → `pointerup` を `bubbles: true` で送る。`fireEvent.click` だけでは離したときの選択を証明しない。クリック系は `src/test/appDomMount.tsx` の `realDoubleClick` / `realContextMenu` を使う。期待 px は `149.5px` のように文字列で比べ、`toBeCloseTo` は使わない。手順と名前の一字一致は [docs/testing.md](../../src/features/speech-bubble/docs/testing.md) を参照する。
 
 既存が規則と違う箇所は、その操作を受け持つ PR がまとめて直す。箇所ごとの特例を足さない。
