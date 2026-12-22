@@ -89,6 +89,7 @@ model・hooks・components・operations・test・docs の分担と依存の向�
 | [model/chartLinkBubbleLayout.ts](model/chartLinkBubbleLayout.ts) | 前後線と繋がり線に付く吹き出しの配置とスナップ候補を計算する。 |
 | [model/chartMilestoneBubbleLayout.ts](model/chartMilestoneBubbleLayout.ts) | マイルストンに付く吹き出しの配置とスナップ候補を計算する。 |
 | [model/exportSpeechBubble.ts](model/exportSpeechBubble.ts) | HTML・SVG・Excel 書き出し用に、吹き出しの図形と文字を組み立てる。 |
+| [model/speechBubbleAppearance.ts](model/speechBubbleAppearance.ts) | 吹き出しの文字サイズ、色、枠の見た目の値を返す。 |
 | [model/speechBubbleBorderWidth.ts](model/speechBubbleBorderWidth.ts) | 吹き出し枠の太さ段階を、描画用のピクセル幅へ変換する。 |
 | [model/speechBubbleClick.ts](model/speechBubbleClick.ts) | クリック回数に応じて、選択・編集開始・文字範囲のどれにするかを決める。 |
 | [model/speechBubbleCollapseToggle.ts](model/speechBubbleCollapseToggle.ts) | 畳む操作と展開操作のどちらを行うかを決める。 |
