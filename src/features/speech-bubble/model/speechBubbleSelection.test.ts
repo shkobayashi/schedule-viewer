@@ -15,7 +15,7 @@ const selectionActionBase = {
 };
 
 describe("speechBubblePointerModifiers", () => {
-  it("speechBubblePointerModifiers maps shift only", () => {
+  it("speechBubblePointerModifiers_mapsEachKey", () => {
     expect(
       speechBubblePointerModifiers({
         shiftKey: true,
@@ -23,9 +23,6 @@ describe("speechBubblePointerModifiers", () => {
         metaKey: false,
       }),
     ).toEqual({ shift: true, ctrl: false, meta: false });
-  });
-
-  it("speechBubblePointerModifiers maps ctrl only", () => {
     expect(
       speechBubblePointerModifiers({
         shiftKey: false,
@@ -33,9 +30,6 @@ describe("speechBubblePointerModifiers", () => {
         metaKey: false,
       }),
     ).toEqual({ shift: false, ctrl: true, meta: false });
-  });
-
-  it("speechBubblePointerModifiers maps meta only", () => {
     expect(
       speechBubblePointerModifiers({
         shiftKey: false,
@@ -190,10 +184,8 @@ describe("speechBubbleSelectionAction", () => {
       }),
     ).toEqual({ kind: "none" });
   });
-});
 
-describe("speechBubbleSelectionAction modifiers on move", () => {
-  it("speechBubbleSelectionAction move at 3px with ctrl still select-single", () => {
+  it("speechBubbleSelectionAction_moveAt3pxWithCtrlOrMeta_selectSingle", () => {
     expect(
       speechBubbleSelectionAction({
         ...selectionActionBase,
@@ -202,9 +194,6 @@ describe("speechBubbleSelectionAction modifiers on move", () => {
         modifiers: { shift: false, ctrl: true, meta: false },
       }),
     ).toEqual({ kind: "select-single", clearOther: false });
-  });
-
-  it("speechBubbleSelectionAction move at 3px with meta still select-single", () => {
     expect(
       speechBubbleSelectionAction({
         ...selectionActionBase,

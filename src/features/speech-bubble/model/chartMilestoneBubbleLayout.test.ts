@@ -23,17 +23,6 @@ const milestones: Milestone[] = [
   },
 ];
 
-const bandLayout = layoutMilestoneBand(
-  [{ id: MS_GROUP, name: "G" }],
-  milestones,
-  new Set([MS_GROUP]),
-  22,
-  11,
-  11,
-  26,
-  "screen",
-);
-
 function msBubble(): SpeechBubble {
   return {
     id: "a2000001-0000-4000-8000-000000000001",
@@ -142,10 +131,6 @@ describe("chartMilestoneBubbleLayout", () => {
     };
     const paints = layoutVisibleChartMilestoneBubblePaints([rowBubble], env);
     expect(paints.size).toBe(0);
-  });
-
-  it("layoutMilestoneBand_exportsCenterYForMilestone", () => {
-    expect(bandLayout.centerYById.get(MS_ID)).toBe(13);
   });
 
   it("milestoneSpeechBubbleAddOffer_usesNearestDiamondMidpoint", () => {

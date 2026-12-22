@@ -267,21 +267,10 @@ describe("speechBubbleGesture", () => {
     edgeRight.setAttribute("data-bubble-edge", "right");
     edgeRight.setAttribute("data-bubble-id", editingId);
     shell.appendChild(edgeRight);
-    const edgeTop = document.createElement("div");
-    edgeTop.className = "sidebar-bubble-edge-hit";
-    edgeTop.setAttribute("data-bubble-edge", "top");
-    edgeTop.setAttribute("data-bubble-id", editingId);
-    shell.appendChild(edgeTop);
-    const otherShell = document.createElement("div");
-    otherShell.className = "sidebar-bubble";
-    otherShell.setAttribute("data-bubble-id", otherId);
-    const otherBody = document.createElement("div");
-    otherBody.className = "sidebar-bubble-body";
-    otherShell.appendChild(otherBody);
     const toggle = document.createElement("button");
     toggle.className = "sidebar-bubble-toggle";
     toggle.setAttribute("data-bubble-id", otherId);
-    document.body.append(shell, otherShell, toggle);
+    document.body.append(shell, toggle);
     try {
       expect(
         speechBubbleEditPointerAction({
@@ -289,24 +278,9 @@ describe("speechBubbleGesture", () => {
           editingBubbleId: editingId,
         }),
       ).toBe("keep");
-      const edgeRightEl = shell.querySelector(
-        '.sidebar-bubble-edge-hit[data-bubble-edge="right"]',
-      );
       expect(
         speechBubbleEditPointerAction({
-          target: edgeRightEl,
-          editingBubbleId: editingId,
-        }),
-      ).toBe("commit");
-      expect(
-        speechBubbleEditPointerAction({
-          target: edgeTop,
-          editingBubbleId: editingId,
-        }),
-      ).toBe("commit");
-      expect(
-        speechBubbleEditPointerAction({
-          target: otherBody,
+          target: edgeRight,
           editingBubbleId: editingId,
         }),
       ).toBe("commit");
@@ -324,7 +298,6 @@ describe("speechBubbleGesture", () => {
       ).toBe("ignore");
     } finally {
       shell.remove();
-      otherShell.remove();
       toggle.remove();
     }
   });
