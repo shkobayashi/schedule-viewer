@@ -123,7 +123,7 @@ test("a wrong feature-tests/regression test count in ft-map fails", () => {
     replace(
       root,
       ftMap,
-      "| `feature-tests/regression/` の試験本数 | 0 |",
+      "| `feature-tests/regression/` の試験本数 | 36 |",
       "| `feature-tests/regression/` の試験本数 | 99 |",
     );
     assert.failWith(run(root), "feature-tests/regression/ の試験本数が表");

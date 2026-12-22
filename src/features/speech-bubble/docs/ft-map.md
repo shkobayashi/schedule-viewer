@@ -25,9 +25,9 @@ EDIT-24（左一覧の吹き出し）および吹き出し表示・保存・書�
 | 指標 | 件数 |
 | --- | ---: |
 | 仕様単位の件数 | 68 |
-| 主 FT がある件数 | 67 |
+| 主 FT がある件数 | 64 |
 | 回帰ピン候補の件数 | 11 |
-| `feature-tests/regression/` の試験本数 | 0 |
+| `feature-tests/regression/` の試験本数 | 36 |
 | 5か所要否が `required` の件数 | 14 |
 
 ---
@@ -72,7 +72,7 @@ EDIT-24（左一覧の吹き出し）および吹き出し表示・保存・書�
 | EDIT-24-COL-TOGGLE-UI | 展開中の「−」と畳んだ「+」、⌘⌥← / Ctrl+Alt+←、右クリックの「畳む」「広げる」で畳みが切り替わる。 | required | `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_toggleClickCollapses`；`src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_toggleClickCollapses`；`src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_toggleClickCollapses`；`src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_toggleClickCollapses`；`src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_toggleClickCollapses`；`src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `sidebarBubbleMenu_collapseItemCollapses`；`src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `sidebarBubbleMenu_expandItemExpands`；`src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `chartBarBubbleMenu_collapseItemCollapses` | `speechBubbleCollapseToggleDecision` | いいえ |
 | EDIT-24-COL-MARKER-ALIGN | 畳んだ「+」は行の東辺を正方形の左端に置き、チャート側に全体が見える。左一覧とチャートの印は同じである。 | required | `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_collapsedMarkerMatchesSidebar`；`src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_collapsedMarkerMatchesSidebar`；`src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_collapsedMarkerMatchesSidebar`；`src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_collapsedMarkerMatchesSidebar`；`src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_collapsedMarkerMatchesSidebar` | — | いいえ |
 | EDIT-24-COL-TOGGLE-NO-DRAG | 「−」「+」を 3px 以上ドラッグしても吹き出しは動かず、畳む／展開だけが起きる。 | required | `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_toggleDragDoesNotToggle`；`src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_toggleDragDoesNotToggle`；`src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_toggleDragDoesNotToggle`；`src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_toggleDragDoesNotToggle`；`src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_toggleDragDoesNotToggle` | — | いいえ |
-| EDIT-24-COL-EXPLAIN-SYNC | 説明のための見え方（VIEW-16）が掛かっているときに畳みを変えると、説明を先に消し、画面上の畳みに合わせて人の `collapsedBubbleIds` を切り替える。 | representative | `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_explanationToggleDblclickTogglesTwice`；`src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `sidebarBubbleMenu_collapseItemClearsExplanation` | `useScheduleFilters.explainBubbleCollapse` | はい（説明と人の畳みの同期） |
+| EDIT-24-COL-EXPLAIN-SYNC | 説明のための見え方（VIEW-16）が掛かっているときに畳みを変えると、説明を先に消し、画面上の畳みに合わせて人の `collapsedBubbleIds` を切り替える。 | representative | `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `sidebarBubbleMenu_collapseItemClearsExplanation` | `useScheduleFilters.explainBubbleCollapse` | はい（説明と人の畳みの同期） |
 | EDIT-24-COL-COLLAPSED-NO-TAIL | 畳んだあとは引出し線を描かず、18px の「+」だけを地と文字色付きで出す。 | representative | `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarCollapsedPlus_keepsSelectionAndShowsNoTail`；`src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartLinkCollapsedPlus_keepsSelectionAndShowsNoTail` | — | いいえ |
 | EDIT-24-COL-ENTER-F2 | 畳んだあとは Enter または F2 で展開するだけで、もう一度で本文編集に入る。 | n/a | `src/hooks/appKeyboard.test.ts` の `expandSpeechBubble_onF2WhenCollapsed`；`src/hooks/appKeyboard.test.ts` の `expandSpeechBubble_onEnterWhenCollapsed` | `speechBubbleScreen` の順序 | いいえ |
 
@@ -102,10 +102,10 @@ EDIT-24（左一覧の吹き出し）および吹き出し表示・保存・書�
 | EDIT-24-RET-HANDLE-PREVIEW | 1件選び、編集・線引きモードでないとき、取っ手・引出し線・透明当たりをドラッグすると端が追従し、吸着半径内で候補中心に吸着する。 | representative | `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarChrome_retargetPreview_followsPointerAtClient4` | `chartBubbleRetarget` | いいえ |
 | EDIT-24-RET-ROW-EAST | 左一覧の行側取っ手から、見えている別行の東辺中央へ離すと `attach` が `side: right`・比率 0.5 の行付けに変わる。 | n/a | `src/features/speech-bubble/feature-tests/SidebarBubbles.chrome.test.tsx` の `speechBubbleChrome_retargetDrag_placesCandidateAtEastEdgeMidpoint` | — | いいえ |
 | EDIT-24-RET-BUBBLE-TARGET | 展開中の別吹き出しの四辺中点へ離すと `target.kind` が `bubble` に変わり、箱の画面上位置は保つ。 | representative | `src/features/speech-bubble/feature-tests/SidebarBubbles.chrome.test.tsx` の `speechBubbleChrome_retargetDropOnBubbleMidpointCommitsRatioHalf` | `chartRetargetCommit` | いいえ |
-| EDIT-24-RET-CHART-TARGETS | 棒・菱形・前後・繋がりに付いた吹き出しから、行東辺・棒／菱形中点・線上5比率へ付け替えできる。 | representative | `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarRetarget_dropOnRowEastMidpointCommitsRow`；`src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarChrome_childRetargetDrag_showsFourBarCandidates`；`src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorRetarget_dropOnRowEastMidpointCommitsRow`；`src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionRetarget_dropOnRowEastMidpointCommitsRow`；`src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneRetarget_rowCandidateAddsBodyOffset`；`src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionChrome_retargetDrag_showsTwentyTwoCandidatesAtLiteralPixels` | 距離同点時の優先順（吹き出し＞行＞棒・線）は `chartRetargetHighlight` | はい（候補数・優先順） |
+| EDIT-24-RET-CHART-TARGETS | 棒・菱形・前後・繋がりに付いた吹き出しから、行東辺・棒／菱形中点・線上5比率へ付け替えできる。 | representative | `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarRetarget_dropOnRowEastMidpointCommitsRow`；`src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarChrome_childRetargetDrag_showsFourBarCandidates`；`src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorRetarget_dropOnRowEastMidpointCommitsRow`；`src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionRetarget_dropOnRowEastMidpointCommitsRow`；`src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneRetarget_rowCandidateAddsBodyOffset` | 距離同点時の優先順（吹き出し＞行＞棒・線）は `chartRetargetHighlight` | はい（候補数・優先順） |
 | EDIT-24-RET-MISS | 半径外で離したときは文書を変えない。自分自身または循環になる吹き出しへは確定しない。 | representative | `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarRetarget_showsRowCandidateAndMissKeepsExplanation`；`src/features/speech-bubble/model/chartBubbleRetarget.test.ts` の `chartRetargetCommit_sidebarRowGone_returnsNull` | `isBubbleSnapAnchorUncommittable` | いいえ |
-| EDIT-24-RET-HIDDEN-ROW | 絞り込み・折りたたみ・行頭固定で見えない行には候補を出さない。 | n/a | `src/features/speech-bubble/feature-tests/SidebarBubbles.chrome.test.tsx` の `speechBubbleChrome_retargetDrag_omitsCandidateForFilteredRow`；`src/features/speech-bubble/feature-tests/SidebarBubbles.chrome.test.tsx` の `speechBubbleChrome_retargetDrag_omitsCandidateForCollapsedRow`；`src/features/speech-bubble/feature-tests/SidebarBubbles.chrome.test.tsx` の `speechBubbleChrome_retargetDrag_omitsCandidateForStickyHiddenRow` | — | はい（固定行・絞り込みと候補） |
-| EDIT-24-RET-BROKEN-PRED | 破綻した前後線でも付け替え候補は同じ5比率である。「前後: 破綻のみ」の赤線でも候補が出る。 | n/a | `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `brokenPredecessorRetarget_showsSnapCandidatesAtLiteralPixels` | `predecessorSnapAnchors_includesBrokenLine` | はい（破綻のみフィルタと赤線） |
+| EDIT-24-RET-HIDDEN-ROW | 絞り込み・折りたたみ・行頭固定で見えない行には候補を出さない。 | n/a | なし。理由は、回帰ピンへ移した。 | — | はい（固定行・絞り込みと候補） |
+| EDIT-24-RET-BROKEN-PRED | 破綻した前後線でも付け替え候補は同じ5比率である。「前後: 破綻のみ」の赤線でも候補が出る。 | n/a | なし。理由は、回帰ピンへ移した。 | `predecessorSnapAnchors_includesBrokenLine` | はい（破綻のみフィルタと赤線） |
 | EDIT-24-RET-PNG-OMIT | 取っ手・候補・付け替え中プレビューは読み取り PNG と書き出しに載せない。 | representative | `src/features/speech-bubble/feature-tests/SidebarBubbles.chrome.test.tsx` の `speechBubbleChrome_retargetChromeOmittedFromMcpPng`；`src/features/speech-bubble/feature-tests/SidebarBubbles.chrome.test.tsx` の `speechBubbleChrome_retargetCandidatesOmittedFromMcpPngDuringDrag`；`src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarChrome_pngIncludesBoxExcludesHandle` | — | いいえ |
 
 ## EDIT-24 — 右クリックメニュー・見た目・削除
@@ -137,7 +137,7 @@ EDIT-24（左一覧の吹き出し）および吹き出し表示・保存・書�
 | VIEW-04-MS-BUBBLE-FOLLOW | 菱形付き吹き出しは菱形に付き、マイルストン表示を切ると描かない。横スクロールでは菱形と一緒に動く。 | n/a | `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneChrome_scrollXShiftsBoxLeftWithDiamond`；`src/features/speech-bubble/model/chartMilestoneBubbleLayout.test.ts` の `layoutChartMilestoneBubblePaint_returnsNullWhenMilestoneNotInBand` | — | いいえ |
 | VIEW-08-PRED-BUBBLE-FOLLOW | 前後線付き吹き出しは見える折れ線に付き、端のタスクが隠れると描かない。横スクロールで線と一緒に動く。 | n/a | `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorChrome_scrollXShiftsBoxLeftWithLink`；`src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorChrome_hiddenWhenEndpointRowCollapsed` | — | いいえ |
 | VIEW-15-CONN-BUBBLE-FOLLOW | 繋がり付き吹き出しは円弧の `attach.ratio` 点に付き、端タスクが隠れると描かない。横スクロールで円弧と一緒に動く。 | n/a | `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionChrome_scrollXShiftsBoxLeftWithArc`；`src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionChrome_hiddenWhenEndpointRowCollapsed` | `layoutChartLinkBubblePaint` | いいえ |
-| VIEW-02-BAR-RETARGET-SPEC | 棒・菱形・前後・繋がりの取っ手付け替えは EDIT-24 と同じ候補規則である（VIEW-02 本文の参照）。 | representative | `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarRetarget_dropOnRowEastMidpointCommitsRow`；`src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarChrome_childRetargetDrag_showsFourBarCandidates`；`src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorRetarget_dropOnRowEastMidpointCommitsRow`；`src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionRetarget_dropOnRowEastMidpointCommitsRow`；`src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneRetarget_rowCandidateAddsBodyOffset`；`src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionChrome_retargetDrag_showsTwentyTwoCandidatesAtLiteralPixels` | — | いいえ |
+| VIEW-02-BAR-RETARGET-SPEC | 棒・菱形・前後・繋がりの取っ手付け替えは EDIT-24 と同じ候補規則である（VIEW-02 本文の参照）。 | representative | `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarRetarget_dropOnRowEastMidpointCommitsRow`；`src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarChrome_childRetargetDrag_showsFourBarCandidates`；`src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorRetarget_dropOnRowEastMidpointCommitsRow`；`src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionRetarget_dropOnRowEastMidpointCommitsRow`；`src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneRetarget_rowCandidateAddsBodyOffset` | — | いいえ |
 
 ---
 
@@ -145,7 +145,7 @@ EDIT-24（左一覧の吹き出し）および吹き出し表示・保存・書�
 
 | 単位 ID | 仕様の要約 | 5か所要否 | 主 FT | 単体試験へ任せる内部条件 | 回帰ピン候補 |
 | --- | --- | --- | --- | --- | --- |
-| VIEW-16-COLLAPSE-OVERRIDE | 説明の `collapsedBubbleIds` で画面上の畳みだけを一時置換し、人が畳みを変えると説明を消してから人の集合を画面上の実効に合わせる。 | representative | `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_explanationToggleDblclickTogglesTwice`；`src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `sidebarBubbleMenu_collapseItemClearsExplanation`；`src/hooks/schedule/useScheduleFilters.explainBubbleCollapse.test.ts` の `duringExplanation_whenOverrideShowsCollapsed_toggleClearsExplanationAndExpandsPersonSet`；`src/hooks/schedule/useScheduleFilters.explainBubbleCollapse.test.ts` の `duringExplanation_whenOverrideShowsExpanded_toggleClearsExplanationAndCollapsesPersonSet`；`src/hooks/schedule/useScheduleFilters.explainBubbleCollapse.test.ts` の `keyboardShortcutDuringExplanation_whenOnScreenExpanded_toggleClearsExplanationAndCollapsesPersonSet`；`src/hooks/schedule/useScheduleFilters.explainBubbleCollapse.test.ts` の `withoutExplanation_togglePersonCollapsedSetOnly` | `src/test/headlessScheduleSession.explain.regression.test.ts` の `explain_view_collapsedBubbleIds_clearRemovesOverride`；`src/test/headlessScheduleSession.explain.regression.test.ts` の `explain_view_rejectsUnknownCollapsedBubbleId_withoutChangingState`；`src/test/headlessScheduleSession.explain.regression.test.ts` の `explain_view apply and clear` | はい（一時畳みと人の畳み） |
+| VIEW-16-COLLAPSE-OVERRIDE | 説明の `collapsedBubbleIds` で画面上の畳みだけを一時置換し、人が畳みを変えると説明を消してから人の集合を画面上の実効に合わせる。 | representative | `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `sidebarBubbleMenu_collapseItemClearsExplanation`；`src/hooks/schedule/useScheduleFilters.explainBubbleCollapse.test.ts` の `duringExplanation_whenOverrideShowsCollapsed_toggleClearsExplanationAndExpandsPersonSet`；`src/hooks/schedule/useScheduleFilters.explainBubbleCollapse.test.ts` の `duringExplanation_whenOverrideShowsExpanded_toggleClearsExplanationAndCollapsesPersonSet`；`src/hooks/schedule/useScheduleFilters.explainBubbleCollapse.test.ts` の `keyboardShortcutDuringExplanation_whenOnScreenExpanded_toggleClearsExplanationAndCollapsesPersonSet`；`src/hooks/schedule/useScheduleFilters.explainBubbleCollapse.test.ts` の `withoutExplanation_togglePersonCollapsedSetOnly` | `src/test/headlessScheduleSession.explain.regression.test.ts` の `explain_view_collapsedBubbleIds_clearRemovesOverride`；`src/test/headlessScheduleSession.explain.regression.test.ts` の `explain_view_rejectsUnknownCollapsedBubbleId_withoutChangingState`；`src/test/headlessScheduleSession.explain.regression.test.ts` の `explain_view apply and clear` | はい（一時畳みと人の畳み） |
 | VIEW-16-OVERLAY-BUBBLE-MARK | `explain_overlay` の `marks` に `bubbleId` を渡すと、保存吹き出しの周りに説明枠と短い吹き出しを付ける（棒の抜きや左行枠にはしない）。 | n/a | `src/features/speech-bubble/feature-tests/SidebarBubbles.chrome.test.tsx` の `speechBubbleChrome_appliesFillAndTextColor` | `src/model/explainOverlayLayout.test.ts` の `buildExplanationOverlayGeometry_bubbleMarkUsesDomFrameNotBodyHole`；`src/model/explainOverlayLayout.test.ts` の `buildExplanationOverlayGeometry_bubbleMarkMatchesLayoutSidebarBubblePaint_atScale2`；`src/model/explainOverlayLayout.test.ts` の `buildExplanationOverlayGeometry_bubbleMarkUsesCollapsedMarkerBox` | はい（説明印と保存吹き出し） |
 | VIEW-16-STYLE-DURING-EXPLAIN | 説明表示中も太字・サイズなど吹き出しの地色は通常どおり効く（説明の短い文吹き出しとは別）。 | representative | `src/features/speech-bubble/feature-tests/SidebarBubbles.chrome.test.tsx` の `speechBubbleChrome_appliesBoldAndFontSizeDuringExplanation` | — | いいえ |
 
@@ -156,7 +156,7 @@ EDIT-24（左一覧の吹き出し）および吹き出し表示・保存・書�
 | 単位 ID | 仕様の要約 | 5か所要否 | 主 FT | 単体試験へ任せる内部条件 | 回帰ピン候補 |
 | --- | --- | --- | --- | --- | --- |
 | SET-01-BORDER-BOX-LEADER | 設定の「細い」「標準」「太い」は展開箱と引出し線の枠太さだけに効く。標準は箱 1px・線 1.5px（`--s` を掛けない）。細い／太いは `--s` 比例。 | required | `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `TC-SET-11b: sidebar bubble thick border matches the tail and the default stays 1px and 1.5`；`src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `TC-SET-11c: bar bubble thick border matches the tail and the default stays 1px and 1.5`；`src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `TC-SET-11d: milestone bubble thick border matches the tail and the default stays 1px and 1.5`；`src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `TC-SET-11e: connection bubble thick border matches the tail and the default stays 1px and 1.5`；`src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `TC-SET-11f: predecessor bubble thick border matches the tail and the default stays 1px and 1.5` | `src/features/speech-bubble/model/speechBubbleBorderWidth.test.ts` | いいえ |
-| SET-01-BORDER-NO-EXTRA | 畳んだ「+」、付け替え候補、透明当たり、選択枠、説明印には枠太さ設定は効かない。 | n/a | `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `TC-SET-11g: collapsed plus and retarget candidate dots keep 1px borders when the bubble border is thick` | — | はい（太い設定と候補点） |
+| SET-01-BORDER-NO-EXTRA | 畳んだ「+」、付け替え候補、透明当たり、選択枠、説明印には枠太さ設定は効かない。 | n/a | なし。理由は、回帰ピンへ移した。 | — | はい（太い設定と候補点） |
 | SET-01-BORDER-CONTRAST | 吹き出し専用線色はダークでも `#8a94a6` などコントラストを満たす（テーマ境界色と切り離す）。 | required | `src/features/speech-bubble/feature-tests/SpeechBubbleBorderContrast.dom.test.tsx` の `speechBubbleBorderContrast_darkBorderAndTailMeetContrastAtFivePlaces`；`src/features/speech-bubble/feature-tests/SpeechBubbleBorderContrast.dom.test.tsx` の `speechBubbleBorderContrast_darkCollapsedSelectedEditingAndFillKeepStrokeAtFivePlaces`；`src/features/speech-bubble/feature-tests/SpeechBubbleBorderContrast.dom.test.tsx` の `speechBubbleBorderContrast_lightBorderAndTailUnchangedAtFivePlaces` | `src/model/contrast.test.ts` | いいえ |
 
 ---
@@ -183,22 +183,6 @@ EDIT-24（左一覧の吹き出し）および吹き出し表示・保存・書�
 
 ### src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx
 
-- `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_brokenPredecessor_scrolledPaintsTailOnTarget`
-- `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_brokenPredecessor_scrolledSetsLiteralAttach`
-- `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_chartBar_scrolledPaintsTailOnTarget`
-- `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_chartBar_scrolledSetsLiteralAttach`
-- `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_collapsedBubble_scrolledPaintsTailOnTarget`
-- `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_collapsedBubble_scrolledSetsLiteralAttach`
-- `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_connection_scrolledPaintsTailOnTarget`
-- `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_connection_scrolledSetsLiteralAttach`
-- `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_expandedBubble_scrolledPaintsTailOnTarget`
-- `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_expandedBubble_scrolledSetsLiteralAttach`
-- `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_milestone_scrolledPaintsTailOnTarget`
-- `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_milestone_scrolledSetsLiteralAttach`
-- `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_predecessor_scrolledPaintsTailOnTarget`
-- `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_predecessor_scrolledSetsLiteralAttach`
-- `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_sidebarRow_scrolledPaintsTailOnTarget`
-- `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_sidebarRow_scrolledSetsLiteralAttach`
 
 ### src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx
 
@@ -232,7 +216,6 @@ EDIT-24（左一覧の吹き出し）および吹き出し表示・保存・書�
 - `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarChrome_childHiddenWhenParentCollapsed`
 - `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarChrome_deleteTaskRemovesBubbleUndoRestores`
 - `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarChrome_hiddenWhenTaskFilteredOut`
-- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarChrome_minusCollapsesClearsExplanation`
 - `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarChrome_pointerDownDoesNotSelectInLinkMode`
 - `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarChrome_retargetDragClearsWindowSelection`
 - `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarChrome_showsRetargetHandleWhenSelected`
@@ -342,7 +325,6 @@ EDIT-24（左一覧の吹き出し）および吹き出し表示・保存・書�
 - `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorChrome_editPlanClearPredecessorsRemovesBubbleUndoRestores`
 - `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorChrome_hiddenWhenBubblesHidden`
 - `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorChrome_hiddenWhenEndpointFilteredOut`
-- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorChrome_minusCollapsesClearsExplanation`
 - `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorChrome_pngIncludesBoxExcludesHandle`
 - `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorChrome_showsRetargetHandleWhenSelected`
 
@@ -398,7 +380,6 @@ EDIT-24（左一覧の吹き出し）および吹き出し表示・保存・書�
 - `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneChrome_childHiddenWhenParentCollapsed`
 - `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneChrome_hiddenWhenBubblesHidden`
 - `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneChrome_hiddenWhenMilestoneDisplayOff`
-- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneChrome_minusCollapsesClearsExplanation`
 - `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneChrome_pngIncludesBoxExcludesHandle`
 - `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneChrome_showsRetargetHandleWhenSelected`
 - `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneChrome_staysWhenTaskRowCollapsed`
@@ -418,17 +399,12 @@ EDIT-24（左一覧の吹き出し）および吹き出し表示・保存・書�
 - `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `collapseToggleButton_collapsesThenPlusExpands`
 - `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `creates, edits, drags, undoes, deletes, and hides culled bubbles`
 - `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `deletes only the selected bubble with Delete and restores task delete after deselect`
-- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `does not auto-select a preloaded bubble after pending window startup when rows appear`
 - `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `does not auto-select bubbles on load and Delete removes nothing`
 - `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `does not auto-select or open text editor after MCP addBubble`
 - `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `explanationBanner_pointerDoesNotSelectText`
 - `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `hover alone does not edit; Delete while editing does not delete bubble`
 - `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `interaction_sidebar_editOtherCollapseToggleButton0StillToggles`
 - `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `interaction_sidebar_editOtherCollapseToggleContextMenuCommitsNoMenu`
-- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `reselects bubble after undo when MCP addBubble and deleteBubble run together`
-- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `reselects bubble after undo when replace_schedule added it with row order change`
-- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `reselects bubble after undo when replace_schedule document adds a new bubble`
-- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `reselects bubble after undo when two MCP addBubble ops ran at once`
 - `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `reselects restored middle bubble after undo so Delete removes it only`
 - `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `retargetBubble_clearsExplanationWhenCommitSucceeds`
 - `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `retargetBubble_dropElsewhereLeavesDocumentUnchanged`
@@ -639,7 +615,6 @@ EDIT-24（左一覧の吹き出し）および吹き出し表示・保存・書�
 - `src/features/speech-bubble/feature-tests/SpeechBubbleHostConsolidate.dom.test.tsx` の `hostConsolidate_predecessor_pointerDownOnBodyDoesNotSelect`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleHostConsolidate.dom.test.tsx` の `hostConsolidate_predecessor_selectedBodyDragAt3pxMoves`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleHostConsolidate.dom.test.tsx` の `hostConsolidate_sidebar_bodyDoubleClickStartsEdit`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleHostConsolidate.dom.test.tsx` の `hostConsolidate_sidebar_buttons0MoveCancelsRetarget`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleHostConsolidate.dom.test.tsx` の `hostConsolidate_sidebar_collapseToggleContextMenuKeepsSelection`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleHostConsolidate.dom.test.tsx` の `hostConsolidate_sidebar_pointerDownOnBodyDoesNotSelect`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleHostConsolidate.dom.test.tsx` の `hostConsolidate_sidebar_selectedBodyDragAt3pxMoves`
@@ -723,12 +698,8 @@ EDIT-24（左一覧の吹き出し）および吹き出し表示・保存・書�
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_tailDblclickSelectsOnly`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_toggleDblclickDoesNothing`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_tripleClickSelectsAll`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `speechBubble_buttons0MoveWithoutPointerUpDoesNotDrag`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `speechBubble_lostPointerCaptureAfterMoveDoesNotCommit`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `speechBubble_pointerCancelAfterMoveDoesNotCommit`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `speechBubble_pressDragReleaseCommitsOneUndo`
 - `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `speechBubble_pressDragReleaseStillMoves`
-- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `speechBubble_webkitFlushThenButtons1MoveDoesNotDrag`
 
 ### src/features/speech-bubble/feature-tests/SpeechBubbleMultiSelect.dom.test.tsx
 
@@ -780,7 +751,42 @@ EDIT-24（左一覧の吹き出し）および吹き出し表示・保存・書�
 
 `feature-tests/regression/` に置く回帰ピン試験と、ソースの試験名（`it` / `test` / `it.each` 先頭列）の対応である。主表の主 FT 列にも「主表に載せていない feature-tests の試験」にも載せない。
 
-いま `feature-tests/regression/` の試験は 0 本である（移行後にここへ列挙する）。
+- `src/features/speech-bubble/feature-tests/regression/SpeechBubbleDragGate.dom.test.tsx` の `speechBubble_webkitFlushThenButtons1MoveDoesNotDrag`
+- `src/features/speech-bubble/feature-tests/regression/SpeechBubbleDragGate.dom.test.tsx` の `speechBubble_pointerCancelAfterMoveDoesNotCommit`
+- `src/features/speech-bubble/feature-tests/regression/SpeechBubbleDragGate.dom.test.tsx` の `speechBubble_lostPointerCaptureAfterMoveDoesNotCommit`
+- `src/features/speech-bubble/feature-tests/regression/SpeechBubbleDragGate.dom.test.tsx` の `speechBubble_buttons0MoveWithoutPointerUpDoesNotDrag`
+- `src/features/speech-bubble/feature-tests/regression/AddSpeechBubbleTargetsScrolled.dom.test.tsx` の `addSpeechBubble_sidebarRow_scrolledSetsLiteralAttach`
+- `src/features/speech-bubble/feature-tests/regression/AddSpeechBubbleTargetsScrolled.dom.test.tsx` の `addSpeechBubble_chartBar_scrolledSetsLiteralAttach`
+- `src/features/speech-bubble/feature-tests/regression/AddSpeechBubbleTargetsScrolled.dom.test.tsx` の `addSpeechBubble_milestone_scrolledSetsLiteralAttach`
+- `src/features/speech-bubble/feature-tests/regression/AddSpeechBubbleTargetsScrolled.dom.test.tsx` の `addSpeechBubble_predecessor_scrolledSetsLiteralAttach`
+- `src/features/speech-bubble/feature-tests/regression/AddSpeechBubbleTargetsScrolled.dom.test.tsx` の `addSpeechBubble_brokenPredecessor_scrolledSetsLiteralAttach`
+- `src/features/speech-bubble/feature-tests/regression/AddSpeechBubbleTargetsScrolled.dom.test.tsx` の `addSpeechBubble_connection_scrolledSetsLiteralAttach`
+- `src/features/speech-bubble/feature-tests/regression/AddSpeechBubbleTargetsScrolled.dom.test.tsx` の `addSpeechBubble_expandedBubble_scrolledSetsLiteralAttach`
+- `src/features/speech-bubble/feature-tests/regression/AddSpeechBubbleTargetsScrolled.dom.test.tsx` の `addSpeechBubble_collapsedBubble_scrolledSetsLiteralAttach`
+- `src/features/speech-bubble/feature-tests/regression/AddSpeechBubbleTargetsScrolled.dom.test.tsx` の `addSpeechBubble_sidebarRow_scrolledPaintsTailOnTarget`
+- `src/features/speech-bubble/feature-tests/regression/AddSpeechBubbleTargetsScrolled.dom.test.tsx` の `addSpeechBubble_chartBar_scrolledPaintsTailOnTarget`
+- `src/features/speech-bubble/feature-tests/regression/AddSpeechBubbleTargetsScrolled.dom.test.tsx` の `addSpeechBubble_milestone_scrolledPaintsTailOnTarget`
+- `src/features/speech-bubble/feature-tests/regression/AddSpeechBubbleTargetsScrolled.dom.test.tsx` の `addSpeechBubble_predecessor_scrolledPaintsTailOnTarget`
+- `src/features/speech-bubble/feature-tests/regression/AddSpeechBubbleTargetsScrolled.dom.test.tsx` の `addSpeechBubble_brokenPredecessor_scrolledPaintsTailOnTarget`
+- `src/features/speech-bubble/feature-tests/regression/AddSpeechBubbleTargetsScrolled.dom.test.tsx` の `addSpeechBubble_connection_scrolledPaintsTailOnTarget`
+- `src/features/speech-bubble/feature-tests/regression/AddSpeechBubbleTargetsScrolled.dom.test.tsx` の `addSpeechBubble_expandedBubble_scrolledPaintsTailOnTarget`
+- `src/features/speech-bubble/feature-tests/regression/AddSpeechBubbleTargetsScrolled.dom.test.tsx` の `addSpeechBubble_collapsedBubble_scrolledPaintsTailOnTarget`
+- `src/features/speech-bubble/feature-tests/regression/SidebarBubbles.chrome.test.tsx` の `speechBubbleChrome_retargetDrag_omitsCandidateForFilteredRow`
+- `src/features/speech-bubble/feature-tests/regression/SidebarBubbles.chrome.test.tsx` の `speechBubbleChrome_retargetDrag_omitsCandidateForCollapsedRow`
+- `src/features/speech-bubble/feature-tests/regression/SidebarBubbles.chrome.test.tsx` の `speechBubbleChrome_retargetDrag_omitsCandidateForStickyHiddenRow`
+- `src/features/speech-bubble/feature-tests/regression/AddSpeechBubbleTargets.dom.test.tsx` の `brokenPredecessorRetarget_showsSnapCandidatesAtLiteralPixels`
+- `src/features/speech-bubble/feature-tests/regression/Sidebar.bubbles.dom.test.tsx` の `TC-SET-11g: collapsed plus and retarget candidate dots keep 1px borders when the bubble border is thick`
+- `src/features/speech-bubble/feature-tests/regression/Sidebar.bubbles.dom.test.tsx` の `reselects bubble after undo when replace_schedule added it with row order change`
+- `src/features/speech-bubble/feature-tests/regression/Sidebar.bubbles.dom.test.tsx` の `reselects bubble after undo when two MCP addBubble ops ran at once`
+- `src/features/speech-bubble/feature-tests/regression/Sidebar.bubbles.dom.test.tsx` の `reselects bubble after undo when MCP addBubble and deleteBubble run together`
+- `src/features/speech-bubble/feature-tests/regression/Sidebar.bubbles.dom.test.tsx` の `reselects bubble after undo when replace_schedule document adds a new bubble`
+- `src/features/speech-bubble/feature-tests/regression/Sidebar.bubbles.dom.test.tsx` の `does not auto-select a preloaded bubble after pending window startup when rows appear`
+- `src/features/speech-bubble/feature-tests/regression/SpeechBubbleHostConsolidate.dom.test.tsx` の `hostConsolidate_sidebar_buttons0MoveCancelsRetarget`
+- `src/features/speech-bubble/feature-tests/regression/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_explanationToggleDblclickTogglesTwice`
+- `src/features/speech-bubble/feature-tests/regression/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionChrome_retargetDrag_showsTwentyTwoCandidatesAtLiteralPixels`
+- `src/features/speech-bubble/feature-tests/regression/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorChrome_minusCollapsesClearsExplanation`
+- `src/features/speech-bubble/feature-tests/regression/ChartBarBubbles.chrome.test.tsx` の `chartBarChrome_minusCollapsesClearsExplanation`
+- `src/features/speech-bubble/feature-tests/regression/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneChrome_minusCollapsesClearsExplanation`
 
 ---
 

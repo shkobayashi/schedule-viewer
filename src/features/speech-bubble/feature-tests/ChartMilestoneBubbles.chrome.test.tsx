@@ -707,48 +707,6 @@ describe("ChartMilestoneBubbles chrome", () => {
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   }, 15000);
 
-  it("chartMilestoneChrome_minusCollapsesClearsExplanation", async () => {
-    const path = "/tmp/chart-milestone-bubbles/minus-collapse-ms.json";
-    await mountApp({ path, contents: scheduleJsonMilestoneBubble() }, invoke);
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await ensureAppChartMilestoneBubblesVisible();
-    await waitFor(() => {
-      expect(appMilestoneBubbleElements()).toHaveLength(1);
-    });
-    await runMcpTool(mcpBridge, MCP_TOOL_EXPLAIN_OVERLAY, {
-      translucent: true,
-      summary: "菱形吹き出し畳み",
-    });
-    await waitFor(() => {
-      expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
-    });
-    const overlay = document.querySelector(
-      ".chart-milestone-bubbles-overlay",
-    ) as HTMLElement;
-    expect(
-      within(overlay).getAllByRole("button", { name: "吹き出しを畳む" }),
-    ).toHaveLength(1);
-    const collapseBtn = within(overlay).getByRole("button", {
-      name: "吹き出しを畳む",
-    });
-    expect(collapseBtn.textContent).toBe("\u2212");
-    fireEvent.click(collapseBtn);
-    await waitFor(() => {
-      expect(
-        within(overlay).queryAllByRole("button", { name: "吹き出しを畳む" }),
-      ).toHaveLength(0);
-      expect(
-        within(overlay).getAllByRole("button", { name: "吹き出しを展開" }),
-      ).toHaveLength(1);
-    });
-    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
-    expect(doc.bubbles).toHaveLength(1);
-    expect(doc.bubbles?.[0]?.text).toBe("マイルストン吹き出し");
-    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
-    expect(screen.queryByText("説明を表示しています")).not.toBeInTheDocument();
-  }, 15000);
 
   it("chartMilestoneChrome_showsRetargetHandleWhenSelected", () => {
     const unselected = renderMilestoneChart([msBubble()]);

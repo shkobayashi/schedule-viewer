@@ -612,52 +612,6 @@ describe("ChartLinkBubbles chrome", () => {
     expect(doc.bubbles?.some((item) => item.text === "前後線吹き出し")).toBe(true);
   }, 15000);
 
-  it("chartPredecessorChrome_minusCollapsesClearsExplanation", async () => {
-    const path = "/tmp/chart-link-bubbles/minus-collapse-pred.json";
-    await mountApp(
-      { path, contents: scheduleJsonFilteredPredecessorBubble() },
-      invoke,
-    );
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await expandSidebarUntilTask("実装");
-    await ensureAppChartLinkBubblesVisible();
-    await waitFor(() => {
-      expect(appChartLinkBubbleElements()).toHaveLength(1);
-    });
-    await runMcpTool(mcpBridge, MCP_TOOL_EXPLAIN_OVERLAY, {
-      translucent: true,
-      summary: "前後線吹き出し畳み",
-    });
-    await waitFor(() => {
-      expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
-    });
-    const overlay = document.querySelector(
-      ".chart-link-bubbles-overlay",
-    ) as HTMLElement;
-    expect(
-      within(overlay).getAllByRole("button", { name: "吹き出しを畳む" }),
-    ).toHaveLength(1);
-    const collapseBtn = within(overlay).getByRole("button", {
-      name: "吹き出しを畳む",
-    });
-    expect(collapseBtn.textContent).toBe("\u2212");
-    fireEvent.click(collapseBtn);
-    await waitFor(() => {
-      expect(
-        within(overlay).queryAllByRole("button", { name: "吹き出しを畳む" }),
-      ).toHaveLength(0);
-      expect(
-        within(overlay).getAllByRole("button", { name: "吹き出しを展開" }),
-      ).toHaveLength(1);
-    });
-    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
-    expect(doc.bubbles).toHaveLength(1);
-    expect(doc.bubbles?.[0]?.text).toBe("前後線吹き出し");
-    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
-    expect(screen.queryByText("説明を表示しています")).not.toBeInTheDocument();
-  }, 15000);
 
   it("chartPredecessorChrome_pngIncludesBoxExcludesHandle", () => {
     const container = renderChartLink([predBubble()], { selected: true });
@@ -1015,70 +969,6 @@ describe("ChartLinkBubbles chrome", () => {
     expect(doc.bubbles?.[0]?.text).toBe("繋がり吹き出し");
   }, 15000);
 
-  it("chartConnectionChrome_retargetDrag_showsTwentyTwoCandidatesAtLiteralPixels", async () => {
-    widenTimelineSlotForRetarget.current = true;
-    const path = "/tmp/chart-link-bubbles/retarget-candidates-conn.json";
-    await mountApp(
-      { path, contents: scheduleJsonFilteredConnectionBubble() },
-      invoke,
-    );
-    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
-    await dismissFirstRunIfPresent();
-    await expandSidebarUntilTask("設計");
-    await expandSidebarUntilTask("実装");
-    await expandSidebarUntilTask("検証");
-    fireEvent.click(screen.getByRole("button", { name: "今日" }));
-    await flushMicrotasks(60);
-    await runMcpTool(mcpBridge, MCP_TOOL_SET_VIEW, { scrollX: 0, scrollY: 0 });
-    await flushMicrotasks(40);
-    await waitFor(() => {
-      expect(appChartLinkBubbleElements()).toHaveLength(1);
-    });
-    const bubble = document.querySelector(
-      `[data-bubble-id="${CONN_BUBBLE}"]`,
-    ) as HTMLElement;
-    const bubbleBodyCandidates = bubble.querySelector(".sidebar-bubble-body");
-    if (!(bubbleBodyCandidates instanceof HTMLElement)) {
-      throw new Error("bubble body missing");
-    }
-    realPrimaryClick(bubbleBodyCandidates);
-    const handle = await waitFor(() => {
-      const el = document.querySelector(
-        ".sidebar-bubble-retarget-handle",
-      ) as HTMLElement;
-      expect(el).not.toBeNull();
-      return el;
-    });
-    const rect = handle.getBoundingClientRect();
-    fireEvent.pointerDown(handle, {
-      buttons: 1,
-      button: 0,
-      pointerId: 3,
-      clientX: rect.left + rect.width / 2,
-      clientY: rect.top + rect.height / 2,
-    });
-    fireEvent.pointerMove(handle, {
-      buttons: 1, pointerId: 3, clientX: 4, clientY: 4 });
-    await waitFor(() => {
-      expect(
-        document.querySelectorAll(".sidebar-bubble-retarget-candidate"),
-      ).toHaveLength(27);
-    });
-    const arcCandidate = document.querySelector(
-      '.sidebar-bubble-retarget-candidate[data-retarget-link-kind="connection"][data-retarget-ratio="0.5"]',
-    ) as HTMLElement;
-    expect(Number.parseFloat(arcCandidate.style.left)).toBe(183);
-    expect(Number.parseFloat(arcCandidate.style.top)).toBe(97);
-    expect(Number.parseFloat(arcCandidate.style.width)).toBe(8);
-    expect(Number.parseFloat(arcCandidate.style.height)).toBe(8);
-    const box = document.querySelector(
-      `[data-bubble-id="${CONN_BUBBLE}"]`,
-    ) as HTMLElement;
-    expect(Number.parseFloat(box.style.left)).toBe(199);
-    expect(Number.parseFloat(box.style.top)).toBe(71);
-    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
-    widenTimelineSlotForRetarget.current = false;
-  }, 15000);
 
   it("chartConnectionChrome_retargetPreview_followsPointerAndSnapsToCandidateCenter", async () => {
     widenTimelineSlotForRetarget.current = true;

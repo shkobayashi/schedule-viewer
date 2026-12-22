@@ -637,65 +637,6 @@ describe("SidebarBubbles chrome", () => {
     expect(marker.style.fontSize).not.toBe("calc(16px)");
   });
 
-  it("speechBubbleChrome_retargetDrag_omitsCandidateForFilteredRow", async () => {
-    const visibleRows = [makeTaskRow(TASK_A, 0), makeTaskRow(TASK_C, 48)];
-    renderBubbles([styledBubble], { rows: visibleRows });
-    await beginRetargetDrag();
-    expect(
-      document.querySelector(
-        `.sidebar-bubble-retarget-candidate[data-retarget-row-id="${TASK_B}"]`,
-      ),
-    ).toBeNull();
-    expect(
-      document.querySelector(
-        `.sidebar-bubble-retarget-candidate[data-retarget-row-id="${TASK_C}"]`,
-      ),
-    ).not.toBeNull();
-  });
-
-  it("speechBubbleChrome_retargetDrag_omitsCandidateForCollapsedRow", async () => {
-    const visibleRows = visibleRowsWithCollapsedMiddleCategory();
-    const visibleTaskIds = taskIdsInVisibleRows(visibleRows);
-    expect(visibleTaskIds).toContain(TASK_A);
-    expect(visibleTaskIds).toContain(TASK_C);
-    expect(visibleTaskIds).not.toContain(TASK_B);
-    const visibleTaskRowId = visibleTaskIds.find((id) => id !== TASK_A)!;
-    renderBubbles([styledBubble], { rows: visibleRows });
-    await beginRetargetDrag();
-    expect(
-      document.querySelector(
-        `.sidebar-bubble-retarget-candidate[data-retarget-row-id="${TASK_B}"]`,
-      ),
-    ).toBeNull();
-    expect(
-      document.querySelector(
-        `.sidebar-bubble-retarget-candidate[data-retarget-row-id="${visibleTaskRowId}"]`,
-      ),
-    ).not.toBeNull();
-  });
-
-  it("speechBubbleChrome_retargetDrag_omitsCandidateForStickyHiddenRow", async () => {
-    const visibleRows = [
-      makeTaskRow(TASK_A, 0),
-      makeTaskRow(TASK_B, 48),
-      makeTaskRow(TASK_C, 96),
-    ];
-    renderBubbles([styledBubble], {
-      rows: visibleRows,
-      sticky: { hiddenIndexes: [1], draws: [], clipTop: 0 },
-    });
-    await beginRetargetDrag();
-    expect(
-      document.querySelector(
-        `.sidebar-bubble-retarget-candidate[data-retarget-row-id="${TASK_B}"]`,
-      ),
-    ).toBeNull();
-    expect(
-      document.querySelector(
-        `.sidebar-bubble-retarget-candidate[data-retarget-row-id="${TASK_C}"]`,
-      ),
-    ).not.toBeNull();
-  });
 
   it("speechBubbleChrome_retargetDrag_placesCandidateAtEastEdgeMidpoint", async () => {
     const rowViewportTop = 48;
