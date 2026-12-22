@@ -4,7 +4,7 @@
 
 ## 方針
 
-自動テストの対象は、共有 `src/model/` と `src/features/speech-bubble/model/` の純粋関数、Rust 側のパス検査、および `src/**/*.test.tsx`（jsdom）で描くコンポーネントの DOM 特性である。吹き出しの機能シナリオ試験は `src/features/speech-bubble/feature-tests/`、構造ガード試験は `src/features/speech-bubble/guards/` に置く。Konva の描画、Tauri のダイアログ、ファイルの監視、配布物は、手で確かめる。
+自動テストの対象は、共有 `src/model/` と `src/features/speech-bubble/model/` の純粋関数、Rust 側のパス検査、および `src/**/*.test.tsx`（jsdom）で描くコンポーネントの DOM 特性である。吹き出しの機能シナリオ試験は `src/features/speech-bubble/feature-tests/` と回帰ピン用の `src/features/speech-bubble/feature-tests/regression/`、構造ガード試験は `src/features/speech-bubble/guards/` に置く。Konva の描画、Tauri のダイアログ、ファイルの監視、配布物は、手で確かめる。
 
 どの機能 ID も、自動テストか下の手動テストケースの少なくとも一方に対応づける。
 
@@ -924,12 +924,12 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `reselects restored middle bubble after undo so Delete removes it only` | EDIT-24 |
 | 同上 | `clears bubble selection when clicking a row outside the bubble` | EDIT-24 |
 | 同上 | `does not auto-select bubbles on load and Delete removes nothing` | EDIT-24 |
-| 同上 | `does not auto-select a preloaded bubble after pending window startup when rows appear` | EDIT-24 |
+| `regression/Sidebar.bubbles.dom.test.tsx` | `does not auto-select a preloaded bubble after pending window startup when rows appear` | EDIT-24 |
 | 同上 | `add then Enter commits; Shift+Enter keeps edit mode open` | EDIT-24 |
 | 同上 | `Escape restores edit text; composing Enter does not commit` | EDIT-24 |
 | 同上 | `hover alone does not edit; Delete while editing does not delete bubble` | EDIT-24 |
 | 同上 | `does not auto-select or open text editor after MCP addBubble` | MCP-01 |
-| 同上 | `reselects bubble after undo when replace_schedule added it with row order change` | MCP-01 |
+| `regression/Sidebar.bubbles.dom.test.tsx` | `reselects bubble after undo when replace_schedule added it with row order change` | MCP-01 |
 | 同上 | `reselects bubble after undo when two MCP addBubble ops ran at once` | MCP-01 |
 | 同上 | `reselects bubble after undo when MCP addBubble and deleteBubble run together` | MCP-01 |
 | 同上 | `reselects bubble after undo when replace_schedule document adds a new bubble` | MCP-01 |
@@ -1479,7 +1479,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `interaction_milestone_toggleClickCollapses` | EDIT-24 |
 | 同上 | `interaction_predecessor_toggleClickCollapses` | EDIT-24 |
 | 同上 | `interaction_connection_toggleClickCollapses` | EDIT-24 |
-| 同上 | `interaction_sidebar_explanationToggleDblclickTogglesTwice` | EDIT-24 |
+| `regression/SpeechBubbleInteraction.dom.test.tsx` | `interaction_sidebar_explanationToggleDblclickTogglesTwice` | EDIT-24 |
 | 同上 | `interaction_sidebar_toggleDblclickDoesNothing` | EDIT-24 |
 | 同上 | `interaction_bar_toggleDblclickDoesNothing` | EDIT-24 |
 | 同上 | `interaction_milestone_toggleDblclickDoesNothing` | EDIT-24 |
@@ -1588,7 +1588,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `hostConsolidate_predecessor_collapseToggleContextMenuKeepsSelection` | EDIT-24 |
 | 同上 | `hostConsolidate_connection_collapseToggleContextMenuKeepsSelection` | EDIT-24 |
 | 同上 | `hostConsolidate_linkModeChartOverlaysAriaHidden` | EDIT-24 |
-| 同上 | `hostConsolidate_sidebar_buttons0MoveCancelsRetarget` | EDIT-24 |
+| `regression/SpeechBubbleHostConsolidate.dom.test.tsx` | `hostConsolidate_sidebar_buttons0MoveCancelsRetarget` | EDIT-24 |
 | `Sidebar.bubbles.dom.test.tsx` | `interaction_sidebar_editOtherCollapseToggleContextMenuCommitsNoMenu` | EDIT-24 |
 | `Sidebar.bubbles.dom.test.tsx` | `interaction_sidebar_editOtherCollapseToggleButton0StillToggles` | EDIT-24 |
 | `ChartBarBubbles.chrome.test.tsx` | `interaction_bar_editOtherCollapseToggleContextMenuCommitsNoMenu` | EDIT-24 |
@@ -1659,10 +1659,10 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `speechBubbleChrome_handleScalesWithUiScale` | EDIT-24, SET-01 |
 | 同上 | `speechBubbleChrome_showsRetargetHandleOnCollapsedMarker` | EDIT-24 |
 | 同上 | `speechBubbleChrome_retargetChromeOmittedFromMcpPng` | EDIT-24, MCP-01 |
-| 同上 | `speechBubbleChrome_retargetDrag_omitsCandidateForFilteredRow` | EDIT-24, FILTER |
+| `regression/SidebarBubbles.chrome.test.tsx` | `speechBubbleChrome_retargetDrag_omitsCandidateForFilteredRow` | EDIT-24, FILTER |
 | 同上 | `speechBubbleChrome_retargetDrag_omitsCandidateForCollapsedRow` | EDIT-24, NAV-04 |
 | 同上 | `speechBubbleChrome_retargetDrag_omitsCandidateForStickyHiddenRow` | EDIT-24 |
-| 同上 | `speechBubbleChrome_retargetDrag_placesCandidateAtEastEdgeMidpoint` | EDIT-24 |
+| `SidebarBubbles.chrome.test.tsx` | `speechBubbleChrome_retargetDrag_placesCandidateAtEastEdgeMidpoint` | EDIT-24 |
 | 同上 | `speechBubbleChrome_retargetScalesHandleCandidateAndSnapRadiusAtUiScale2` | EDIT-24, SET-01 |
 | 同上 | `speechBubbleChrome_retargetHitIs24AtScale1And48AtScale2`（当たり24×24・取っ手10×10・線当たり `stroke-width` 12。倍率2は48×48・20×20・24。プレビュー `x1` `y1` 4・4） | EDIT-24, SET-01 |
 | 同上 | `speechBubbleChrome_retargetDragClearsWindowSelection`（取っ手の pointerdown から pointerup 後、`window.getSelection().toString()` が ``・`rangeCount` が 0） | EDIT-24 |
@@ -1705,8 +1705,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartBarRetarget_showsRowCandidateAndMissKeepsExplanation` | EDIT-24, VIEW-16 |
 | 同上 | `chartBarRetarget_dropOnRowEastMidpointCommitsRow` | EDIT-24, EDIT-10, VIEW-16 |
 | 同上 | `chartBarChrome_deleteTaskRemovesBubbleUndoRestores` | EDIT-24, EDIT-10 |
-| 同上 | `chartBarChrome_minusCollapsesClearsExplanation`（`.chart-bar-bubbles-overlay` の「吹き出しを畳む」1件・文字−。押下後0件・「吹き出しを展開」1件。`bubbles` 1件・本文「バー吹き出し」・取り消し無効。説明帯は押下前あり押下後なし） | EDIT-24, VIEW-16 |
-| 同上 | `chartBarCollapsedPlus_keepsSelectionAndShowsNoTail` | EDIT-24 |
+| `regression/ChartBarBubbles.chrome.test.tsx` | `chartBarChrome_minusCollapsesClearsExplanation`（`.chart-bar-bubbles-overlay` の「吹き出しを畳む」1件・文字−。押下後0件・「吹き出しを展開」1件。`bubbles` 1件・本文「バー吹き出し」・取り消し無効。説明帯は押下前あり押下後なし） | EDIT-24, VIEW-16 |
+| `ChartBarBubbles.chrome.test.tsx` | `chartBarCollapsedPlus_keepsSelectionAndShowsNoTail` | EDIT-24 |
 | `exportHtml.test.ts` | `buildScheduleHtml_chartBarIncludesVisibleChild` | EDIT-24, EXPORT-01 |
 | 同上 | `buildScheduleHtml_chartBarOmitsHiddenChildAndHandle` | EDIT-24, EXPORT-01 |
 | `exportExcel.test.ts` | `buildExcelExportPayload_chartBarOmitsHiddenChild` | EDIT-24, EXPORT-01 |
@@ -1723,8 +1723,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartMilestoneChrome_pngIncludesBoxExcludesHandle` | EDIT-24, MCP-01 |
 | 同上 | `chartMilestoneChrome_showsRetargetHandleWhenSelected` | EDIT-24 |
 | 同上 | `chartMilestoneRetarget_rowCandidateAddsBodyOffset` | EDIT-24, VIEW-16 |
-| 同上 | `chartMilestoneChrome_minusCollapsesClearsExplanation`（`.chart-milestone-bubbles-overlay` の「吹き出しを畳む」1件・文字−。押下後0件・「吹き出しを展開」1件。`bubbles` 1件・本文「マイルストン吹き出し」・取り消し無効。説明帯は押下前あり押下後なし） | EDIT-24, VIEW-16 |
-| 同上 | `chartMilestoneCollapsedPlus_keepsSelectionAndShowsNoTail` | EDIT-24 |
+| `regression/ChartMilestoneBubbles.chrome.test.tsx` | `chartMilestoneChrome_minusCollapsesClearsExplanation`（`.chart-milestone-bubbles-overlay` の「吹き出しを畳む」1件・文字−。押下後0件・「吹き出しを展開」1件。`bubbles` 1件・本文「マイルストン吹き出し」・取り消し無効。説明帯は押下前あり押下後なし） | EDIT-24, VIEW-16 |
+| `ChartMilestoneBubbles.chrome.test.tsx` | `chartMilestoneCollapsedPlus_keepsSelectionAndShowsNoTail` | EDIT-24 |
 | `exportHtml.test.ts` | `buildScheduleHtml_chartMilestoneIncludesVisibleChild` | EDIT-24, EXPORT-01 |
 | 同上 | `buildScheduleHtml_chartMilestoneOmitsHiddenChildAndHandle` | EDIT-24, EXPORT-01 |
 | `exportExcel.test.ts` | `buildExcelExportPayload_chartMilestoneOmitsHiddenChild` | EDIT-24, EXPORT-01 |
@@ -1734,8 +1734,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartPredecessorChrome_hiddenWhenBubblesHidden` | EDIT-24 |
 | 同上 | `chartPredecessorChrome_scrollXShiftsBoxLeftWithLink` | EDIT-24, NAV-01 |
 | 同上 | `chartPredecessorChrome_boxAtLiteralPixelsWhenUiScale2` | EDIT-24, SET-01 |
-| 同上 | `chartPredecessorChrome_minusCollapsesClearsExplanation`（`.chart-link-bubbles-overlay` の「吹き出しを畳む」1件・文字−。押下後0件・「吹き出しを展開」1件。`bubbles` 1件・本文「前後線吹き出し」・取り消し無効。説明帯は押下前あり押下後なし） | EDIT-24, VIEW-16 |
-| 同上 | `chartPredecessorChrome_pngIncludesBoxExcludesHandle` | EDIT-24, MCP-01 |
+| `regression/ChartLinkBubbles.chrome.test.tsx` | `chartPredecessorChrome_minusCollapsesClearsExplanation`（`.chart-link-bubbles-overlay` の「吹き出しを畳む」1件・文字−。押下後0件・「吹き出しを展開」1件。`bubbles` 1件・本文「前後線吹き出し」・取り消し無効。説明帯は押下前あり押下後なし） | EDIT-24, VIEW-16 |
+| `ChartLinkBubbles.chrome.test.tsx` | `chartPredecessorChrome_pngIncludesBoxExcludesHandle` | EDIT-24, MCP-01 |
 | 同上 | `chartConnectionChrome_hiddenWhenEndpointFilteredOut` | EDIT-24 |
 | 同上 | `chartConnectionChrome_hiddenWhenEndpointRowCollapsed` | EDIT-24, NAV-04 |
 | 同上 | `chartConnectionChrome_childHiddenWhenParentCollapsed` | EDIT-24, NAV-04 |
@@ -1745,8 +1745,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartConnectionChrome_boxAtLiteralPixelsWhenUiScale2` | EDIT-24, SET-01 |
 | 同上 | `chartConnectionChrome_pngIncludesBoxExcludesHandle` | EDIT-24, MCP-01 |
 | 同上 | `chartConnectionChrome_showsRetargetHandleAtLiteralPixels` | EDIT-24 |
-| 同上 | `chartConnectionChrome_retargetDrag_showsTwentyTwoCandidatesAtLiteralPixels`（ドラッグ中の `.sidebar-bubble-retarget-candidate` が27件（棒12・線10に、見えている行5件の東辺中央を足した数）。円弧 `ratio` 0.5 の候補は `left` 183・`top` 97・幅8・高さ8） | EDIT-24 |
-| 同上 | `chartConnectionChrome_retargetPreview_followsPointerAndSnapsToCandidateCenter`（プレビュー `x1` `y1` が client 4,4 で 4・4、193,101 で 187・101。箱 `left` 199・`top` 71。半径外離しで文書1件「繋がり吹き出し」） | EDIT-24 |
+| `regression/ChartLinkBubbles.chrome.test.tsx` | `chartConnectionChrome_retargetDrag_showsTwentyTwoCandidatesAtLiteralPixels`（ドラッグ中の `.sidebar-bubble-retarget-candidate` が27件（棒12・線10に、見えている行5件の東辺中央を足した数）。円弧 `ratio` 0.5 の候補は `left` 183・`top` 97・幅8・高さ8） | EDIT-24 |
+| `ChartLinkBubbles.chrome.test.tsx` | `chartConnectionChrome_retargetPreview_followsPointerAndSnapsToCandidateCenter`（プレビュー `x1` `y1` が client 4,4 で 4・4、193,101 で 187・101。箱 `left` 199・`top` 71。半径外離しで文書1件「繋がり吹き出し」） | EDIT-24 |
 | 同上 | `chartConnectionChrome_retargetPreview_dropOutsideKeepsExplanation` | EDIT-24, VIEW-16 |
 | 同上 | `chartConnectionChrome_retargetPreview_omittedFromMcpPng` | EDIT-24, MCP-01 |
 | 同上 | `chartConnectionChrome_retargetScalesHandleAtUiScale2` | EDIT-24, SET-01 |
@@ -1756,7 +1756,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartConnectionRetarget_dropOnRowEastMidpointCommitsRow` | EDIT-24 |
 | 同上 | `chartPredecessorChrome_editPlanClearPredecessorsRemovesBubbleUndoRestores` | EDIT-24, EDIT-10, MCP-01 |
 | `regression/AddSpeechBubbleTargetsScrolled.dom.test.tsx` | `addSpeechBubble_sidebarRow_scrolledSetsLiteralAttach`、`addSpeechBubble_chartBar_scrolledSetsLiteralAttach`、`addSpeechBubble_milestone_scrolledSetsLiteralAttach`、`addSpeechBubble_predecessor_scrolledSetsLiteralAttach`、`addSpeechBubble_brokenPredecessor_scrolledSetsLiteralAttach`、`addSpeechBubble_connection_scrolledSetsLiteralAttach`、`addSpeechBubble_expandedBubble_scrolledSetsLiteralAttach`、`addSpeechBubble_collapsedBubble_scrolledSetsLiteralAttach`、`addSpeechBubble_sidebarRow_scrolledPaintsTailOnTarget`、`addSpeechBubble_chartBar_scrolledPaintsTailOnTarget`、`addSpeechBubble_milestone_scrolledPaintsTailOnTarget`、`addSpeechBubble_predecessor_scrolledPaintsTailOnTarget`、`addSpeechBubble_brokenPredecessor_scrolledPaintsTailOnTarget`、`addSpeechBubble_connection_scrolledPaintsTailOnTarget`、`addSpeechBubble_expandedBubble_scrolledPaintsTailOnTarget`、`addSpeechBubble_collapsedBubble_scrolledPaintsTailOnTarget` | EDIT-24 |
-| `AddSpeechBubbleTargets.dom.test.tsx` | `addSpeechBubble_sidebarRow_setsTargetAndOneUndo`、`addSpeechBubble_chartBar_setsTargetAndOneUndo`、`addSpeechBubble_milestone_setsTargetAndOneUndo`、`addSpeechBubble_predecessor_setsTargetAndOneUndo`、`addSpeechBubble_brokenPredecessor_setsTargetAndOneUndo`、`addSpeechBubble_connection_setsTargetAndOneUndo`、`addSpeechBubble_expandedBubble_setsTargetAndOneUndo`、`addSpeechBubble_collapsedBubble_setsTargetAndOneUndo`、`brokenPredecessorRetarget_showsSnapCandidatesAtLiteralPixels` | EDIT-24 |
+| `AddSpeechBubbleTargets.dom.test.tsx` | `addSpeechBubble_sidebarRow_setsTargetAndOneUndo`、`addSpeechBubble_chartBar_setsTargetAndOneUndo`、`addSpeechBubble_milestone_setsTargetAndOneUndo`、`addSpeechBubble_predecessor_setsTargetAndOneUndo`、`addSpeechBubble_brokenPredecessor_setsTargetAndOneUndo`、`addSpeechBubble_connection_setsTargetAndOneUndo`、`addSpeechBubble_expandedBubble_setsTargetAndOneUndo`、`addSpeechBubble_collapsedBubble_setsTargetAndOneUndo` | EDIT-24 |
+| `regression/AddSpeechBubbleTargets.dom.test.tsx` | `brokenPredecessorRetarget_showsSnapCandidatesAtLiteralPixels` | EDIT-24 |
 | `chartBubbleRetarget.test.ts` | `chartConnectionChrome_retargetDrag_showsTwentyTwoCandidatesAtLiteralPixels`（候補22件。棒12・線10） | EDIT-24 |
 | 同上 | `chartRetargetCommit_movedBubbleBox_usesNewBoxForDxDy` | EDIT-24 |
 | 同上 | `chartRetargetCommit_missingBubbleBox_returnsNull` | EDIT-24 |
@@ -2242,7 +2243,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `App.flows.dom.test.tsx` | `TC-SET-11h: bubble border width thick survives reopen from open-windows state` | SET-01, EDIT-24 |
 | `App.flows.dom.test.tsx` | `TC-SET-11i: standard border stays 1px and 1.5 at display scale 2 and thick becomes 5px` | SET-01, EDIT-24 |
 | `Sidebar.bubbles.dom.test.tsx` | `TC-SET-11b: sidebar bubble thick border matches the tail and the default stays 1px and 1.5` | SET-01, EDIT-24 |
-| `Sidebar.bubbles.dom.test.tsx` | `TC-SET-11g: collapsed plus and retarget candidate dots keep 1px borders when the bubble border is thick` | SET-01, EDIT-24 |
+| `regression/Sidebar.bubbles.dom.test.tsx` | `TC-SET-11g: collapsed plus and retarget candidate dots keep 1px borders when the bubble border is thick` | SET-01, EDIT-24 |
 | `ChartBarBubbles.chrome.test.tsx` | `TC-SET-11c: bar bubble thick border matches the tail and the default stays 1px and 1.5` | SET-01, EDIT-24 |
 | `ChartMilestoneBubbles.chrome.test.tsx` | `TC-SET-11d: milestone bubble thick border matches the tail and the default stays 1px and 1.5` | SET-01, EDIT-24 |
 | `ChartLinkBubbles.chrome.test.tsx` | `TC-SET-11e: connection bubble thick border matches the tail and the default stays 1px and 1.5` | SET-01, EDIT-24 |

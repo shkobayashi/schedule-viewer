@@ -384,9 +384,6 @@ function textHost(bubble: HTMLElement): HTMLElement {
   return text;
 }
 
-// jsdom は pointerup 中に window.event を置かず離散更新を flush しないため、本番の WebKit と違い
-// pointerup が先に drag を消してしまう。このラッパで event を載せて flushSync し、選択確定が
-// finishBoxDrag の登録解除より先に走る WebKit 相当の順序を再現する。
 type ClickThenButtons0MoveRow =
   | "sidebar"
   | "bar"
