@@ -9,7 +9,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { ChartBubbleRetargetChrome } from "./ChartBubbleRetargetChrome";
-import { SpeechBubbleBox, SpeechBubbleText } from "./SpeechBubbleBox";
+import { SpeechBubblePaintedBoxes } from "./SpeechBubblePaintedBoxes";
 import { SpeechBubbleTails } from "./SpeechBubbleTails";
 import {
   chartRetargetAnchorPointForCandidate,
@@ -29,10 +29,6 @@ import {
   visibleRowRetargetCandidates,
   type SidebarBubblePaintLayout,
 } from "../model/bubbleLayout";
-import {
-  speechBubbleChromeStyle,
-  speechBubbleTextTypography,
-} from "../model/bubbles";
 import {
   speechBubbleBorderPx,
   type SpeechBubbleBorderWidthLevel,
@@ -904,135 +900,75 @@ export function SidebarBubbles({
         keyPrefix="tail-"
         tailStrokeWidth={borderPx.tail}
       />
-      {paintLayouts.map((layout) => {
-        const bubble = layout.bubble;
-        const collapsed = collapsedBubbleIds.has(bubble.id);
-        const displayBox = sidebarBubbleDisplayBox(layout, collapsed, uiScale);
-        const editing = editingBubbleId === bubble.id;
-        const selected = selectedBubbleIds.includes(bubble.id);
-        const chrome = speechBubbleChromeStyle(bubble);
-        const textTypography = speechBubbleTextTypography(bubble, uiScale);
-        const shellStyle = {
-          ...(chrome.color != null ? { color: chrome.color } : {}),
-          fontSize: textTypography.fontSize,
-          fontWeight: textTypography.fontWeight,
-          lineHeight: textTypography.lineHeight,
-          ...(textTypography.textAlign != null
-            ? { textAlign: textTypography.textAlign }
-            : {}),
-        };
-        return (
-          <SpeechBubbleBox
-            key={bubble.id}
-            bubbleId={bubble.id}
-            bubbleText={bubble.text}
-            collapsed={collapsed}
-            selected={selected}
-            boxLeft={displayBox.left}
-            boxTop={displayBox.top}
-            boxWidth={displayBox.width}
-            boxHeight={displayBox.height}
-            chromeStyle={chrome}
-            marker={null}
-            roundBoxOrigin={false}
-            collapsedHasSidebarBubbleClass={true}
-            emitAttachDataset={false}
-            linkMode={linkMode}
-            editingBubbleId={editingBubbleId}
-            shellTypography={shellStyle}
-            shellColor={chrome.color ?? undefined}
-            onToggleCollapsed={collapseBubbleFromToggle}
-            onSelect={selectBubble}
-            onStartEdit={() => startEdit(bubble)}
-            onBubbleContextMenu={onBubbleContextMenu}
-            showCollapseToggle={!editing}
-            expandedBorderTopWidthPx={borderPx.box}
-            showResizeHits={canEditDocument && !linkMode}
-            uiScale={uiScale}
-            resizeHitBorderBoxPx={borderPx.box}
-            onResizeHitPointerDown={(event) => beginResizeHit(bubble, event)}
-            collapsedMarkerProps={{
-              onPointerEnter: () => setHoveredBubbleIdUnlessLocked(bubble.id),
-              onPointerLeave: () => clearHoveredBubbleIdOnLeave(bubble.id),
-            }}
-            expandedShellProps={{
-              onPointerDown: (event) => {
-                event.stopPropagation();
-                const decision = speechBubblePointerDownDecision({
-                  target: event.target,
-                  button: event.button,
-                  bubbleId: bubble.id,
-                  editingBubbleId,
-                  linkMode,
-                  canEditDocument,
-                  bubbleCollapsed: collapsed,
-                  bubbleSelected: selected,
-                  allowMove: true,
-                  allowResize: true,
-                  listener: "shell",
-                });
-                if (decision.kind === "capture") {
-                  captureRegionFromTarget(event, bubble.id, decision.region);
-                }
-              },
-              onPointerEnter: () => setHoveredBubbleIdUnlessLocked(bubble.id),
-              onPointerLeave: () => clearHoveredBubbleIdOnLeave(bubble.id),
-            }}
-          >
-            <SpeechBubbleText
-              bubbleId={bubble.id}
-              text={bubble.text}
-              editing={editing}
-              draftText={textEdit.draftText}
-              shellStyle={shellStyle}
-              textTypography={{
-                fontSize: textTypography.fontSize,
-                fontWeight: textTypography.fontWeight,
-                lineHeight: textTypography.lineHeight,
-                ...(textTypography.textAlign != null
-                  ? { textAlign: textTypography.textAlign }
-                  : {}),
-              }}
-              uiScale={uiScale}
-              layoutWidth={layout.box.width}
-              editTextareaRef={textEdit.editTextareaRef}
-              onDraftTextChange={textEdit.setDraftText}
-              onCommitEdit={textEdit.commitEdit}
-              onEditKeyDown={textEdit.onEditKeyDown}
-              onTextareaPointerDown={textEdit.bindTextareaPointerDown}
-              onMeasure={(height) => remeasureBubble(bubble.id, height)}
-              onBodyPointerDown={(event) => {
-                const decision = speechBubblePointerDownDecision({
-                  target: event.target,
-                  button: event.button,
-                  bubbleId: bubble.id,
-                  editingBubbleId,
-                  linkMode,
-                  canEditDocument,
-                  bubbleCollapsed: collapsed,
-                  bubbleSelected: selected,
-                  allowMove: true,
-                  allowResize: true,
-                  listener: "body",
-                });
-                if (decision.kind === "ignore") {
-                  if (decision.stopPropagation) {
-                    event.stopPropagation();
-                  }
-                  return;
-                }
-                if (decision.kind === "move") {
-                  beginMove(bubble, event);
-                  return;
-                }
-                if (decision.kind === "capture") {
-                  captureRegionFromTarget(event, bubble.id, decision.region);
-                }
-              }}
-            />
-          </SpeechBubbleBox>
-        );
-      })}
+      <SpeechBubblePaintedBoxes
+        paintLayouts={paintLayouts}
+        resolveDisplayBox={(layout, collapsed) =>
+          sidebarBubbleDisplayBox(layout, collapsed, uiScale)
+        }
+        collapsedBubbleIds={collapsedBubbleIds}
+        uiScale={uiScale}
+        selectedBubbleIds={selectedBubbleIds}
+        marker={null}
+        roundBoxOrigin={false}
+        collapsedHasSidebarBubbleClass={true}
+        emitAttachDataset={false}
+        linkMode={linkMode}
+        editingBubbleIdForBox={editingBubbleId}
+        canEditDocument={canEditDocument}
+        allowMove={true}
+        allowResize={true}
+        borderPxBox={borderPx.box}
+        // showResizeHits={canEditDocument && !linkMode}
+        resolveShowResizeHits={() => canEditDocument && !linkMode}
+        onBodyCapture={(event, bubble, region) => {
+          captureRegionFromTarget(
+            event as ReactPointerEvent<HTMLElement>,
+            bubble.id,
+            region,
+          );
+        }}
+        showCollapseToggle={(editing) => !editing}
+        onToggleCollapsed={collapseBubbleFromToggle}
+        onSelect={selectBubble}
+        onStartEdit={(bubble) => startEdit(bubble)}
+        onBubbleContextMenu={onBubbleContextMenu}
+        onResizeHitPointerDown={(bubble, event) =>
+          beginResizeHit(bubble, event as ReactPointerEvent<HTMLElement>)
+        }
+        beginMove={(bubble, event) =>
+          beginMove(bubble, event as ReactPointerEvent<HTMLElement>)
+        }
+        collapsedMarkerProps={(bubbleId) => ({
+          onPointerEnter: () => setHoveredBubbleIdUnlessLocked(bubbleId),
+          onPointerLeave: () => clearHoveredBubbleIdOnLeave(bubbleId),
+        })}
+        expandedShellProps={(bubble, collapsed, selected) => ({
+          onPointerDown: (event) => {
+            event.stopPropagation();
+            const decision = speechBubblePointerDownDecision({
+              target: event.target,
+              button: event.button,
+              bubbleId: bubble.id,
+              editingBubbleId,
+              linkMode,
+              canEditDocument,
+              bubbleCollapsed: collapsed,
+              bubbleSelected: selected,
+              allowMove: true,
+              allowResize: true,
+              listener: "shell",
+            });
+            if (decision.kind === "capture") {
+              captureRegionFromTarget(event, bubble.id, decision.region);
+            }
+          },
+          onPointerEnter: () => setHoveredBubbleIdUnlessLocked(bubble.id),
+          onPointerLeave: () => clearHoveredBubbleIdOnLeave(bubble.id),
+        })}
+        textEdit={textEdit}
+        isBubbleEditing={(bubbleId) => editingBubbleId === bubbleId}
+        onMeasureHeight={remeasureBubble}
+      />
       <ChartBubbleRetargetChrome
         overlayRef={overlayRef}
         paints={paintLayouts}

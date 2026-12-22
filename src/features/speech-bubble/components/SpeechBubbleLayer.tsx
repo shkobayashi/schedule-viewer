@@ -4,13 +4,11 @@ import {
   useRef,
   useState,
   type MutableRefObject,
+  type PointerEvent as ReactPointerEvent,
 } from "react";
 import { ChartBubbleRetargetChrome } from "./ChartBubbleRetargetChrome";
-import {
-  SpeechBubbleBox,
-  SpeechBubbleText,
-  type SpeechBubbleBoxMarker,
-} from "./SpeechBubbleBox";
+import type { SpeechBubbleBoxMarker } from "./SpeechBubbleBox";
+import { SpeechBubblePaintedBoxes } from "./SpeechBubblePaintedBoxes";
 import { SpeechBubbleTails } from "./SpeechBubbleTails";
 import type {
   BubbleSnapAnchor,
@@ -20,10 +18,6 @@ import {
   sidebarBubbleDisplayBox,
   type SidebarBubblePaintLayout,
 } from "../model/bubbleLayout";
-import {
-  speechBubbleChromeStyle,
-  speechBubbleTextTypography,
-} from "../model/bubbles";
 import { useSpeechBubblePointer } from "../hooks/useSpeechBubblePointer";
 import { useSpeechBubbleSelectionGesture } from "../hooks/useSpeechBubbleSelectionGesture";
 import {
@@ -320,177 +314,117 @@ export function SpeechBubbleLayer({
         keyPrefix={tailKeyPrefix}
         tailStrokeWidth={borderPx.tail}
       />
-      {paintLayouts.map((layout) => {
-        const bubble = layout.bubble;
-        const collapsed = collapsedBubbleIds.has(bubble.id);
-        const displayBox = sidebarBubbleDisplayBox(layout, collapsed, uiScale);
-        const chrome = speechBubbleChromeStyle(bubble);
-        const textTypography = speechBubbleTextTypography(bubble, uiScale);
-        const editing =
-          host.allowTextEdit && textEdit.editingBubbleId === bubble.id;
-        const shellTypography = {
-          fontSize: textTypography.fontSize,
-          fontWeight: textTypography.fontWeight,
-          lineHeight: textTypography.lineHeight,
-          ...(textTypography.textAlign != null
-            ? { textAlign: textTypography.textAlign }
-            : {}),
-        };
-        const shellStyle = {
-          ...(chrome.color != null ? { color: chrome.color } : {}),
-          ...shellTypography,
-        };
-        return (
-          <SpeechBubbleBox
-            key={bubble.id}
-            bubbleId={bubble.id}
-            bubbleText={bubble.text}
-            collapsed={collapsed}
-            selected={selectedBubbleIds.includes(bubble.id)}
-            boxLeft={displayBox.left}
-            boxTop={displayBox.top}
-            boxWidth={displayBox.width}
-            boxHeight={displayBox.height}
-            chromeStyle={chrome}
-            marker={host.marker}
-            roundBoxOrigin={host.roundBoxOrigin}
-            collapsedHasSidebarBubbleClass={host.collapsedHasSidebarBubbleClass}
-            emitAttachDataset={host.emitAttachDataset}
-            attachSide={host.emitAttachDataset ? bubble.attach.side : undefined}
-            attachRatio={
-              host.emitAttachDataset ? bubble.attach.ratio : undefined
-            }
-            linkMode={linkMode}
-            editingBubbleId={effectiveEditingId}
-            shellTypography={shellTypography}
-            shellColor={chrome.color ?? undefined}
-            onToggleCollapsed={(id) => onToggleSpeechBubbleCollapsed?.(id)}
-            onSelect={selectBubble}
-            onStartEdit={
-              host.allowTextEdit ? () => textEdit.startEdit(bubble) : undefined
-            }
-            onBubbleContextMenu={onBubbleContextMenu}
-            showCollapseToggle={host.allowTextEdit ? !editing : true}
-            collapsedMarkerProps={
-              hoveredBubbleIdRef != null
-                ? {
-                    onPointerEnter: () =>
-                      writeHoveredBubbleIdUnlessLocked(bubble.id),
-                    onPointerLeave: () => {
-                      if (hoveredBubbleIdRef.current === bubble.id) {
-                        hoveredBubbleIdRef.current = null;
-                      }
-                    },
+      <SpeechBubblePaintedBoxes
+        paintLayouts={paintLayouts}
+        resolveDisplayBox={(layout, collapsed) =>
+          sidebarBubbleDisplayBox(layout, collapsed, uiScale)
+        }
+        collapsedBubbleIds={collapsedBubbleIds}
+        uiScale={uiScale}
+        selectedBubbleIds={selectedBubbleIds}
+        marker={host.marker}
+        roundBoxOrigin={host.roundBoxOrigin}
+        collapsedHasSidebarBubbleClass={host.collapsedHasSidebarBubbleClass}
+        emitAttachDataset={host.emitAttachDataset}
+        linkMode={linkMode}
+        editingBubbleIdForBox={effectiveEditingId}
+        canEditDocument={canEditDocument}
+        allowMove={host.allowMove}
+        allowResize={host.allowResize}
+        borderPxBox={borderPx.box}
+        resolveShowResizeHits={(collapsed) =>
+          host.allowResize && canEditDocument && !linkMode && !collapsed
+        }
+        onBodyCapture={(event, bubble, region) => {
+          if (linkMode) return;
+          event.stopPropagation();
+          captureRegionFromTarget(
+            event as ReactPointerEvent<HTMLElement>,
+            bubble.id,
+            region,
+          );
+        }}
+        showCollapseToggle={(editing) =>
+          host.allowTextEdit ? !editing : true
+        }
+        onToggleCollapsed={(id) => onToggleSpeechBubbleCollapsed?.(id)}
+        onSelect={selectBubble}
+        onStartEdit={
+          host.allowTextEdit ? (bubble) => textEdit.startEdit(bubble) : undefined
+        }
+        onBubbleContextMenu={onBubbleContextMenu}
+        onResizeHitPointerDown={(bubble, event) =>
+          beginResizeHit(bubble, event as React.PointerEvent<HTMLElement>)
+        }
+        beginMove={(bubble, event) =>
+          beginMove(bubble, event as ReactPointerEvent<HTMLElement>)
+        }
+        collapsedMarkerProps={
+          hoveredBubbleIdRef != null
+            ? (bubbleId) => ({
+                onPointerEnter: () =>
+                  writeHoveredBubbleIdUnlessLocked(bubbleId),
+                onPointerLeave: () => {
+                  if (hoveredBubbleIdRef.current === bubbleId) {
+                    hoveredBubbleIdRef.current = null;
                   }
-                : undefined
-            }
-            expandedShellProps={
-              host.allowTextEdit
-                ? {
-                    onPointerDown: (event) => {
-                      event.stopPropagation();
-                      const decision = speechBubblePointerDownDecision({
-                        target: event.target,
-                        button: event.button,
-                        bubbleId: bubble.id,
-                        editingBubbleId: effectiveEditingId,
-                        linkMode,
-                        canEditDocument,
-                        bubbleCollapsed: collapsed,
-                        bubbleSelected: selectedBubbleIds.includes(bubble.id),
-                        allowMove: host.allowMove,
-                        allowResize: host.allowResize,
-                        listener: "shell",
-                      });
-                      if (decision.kind === "capture") {
-                        captureRegionFromTarget(event, bubble.id, decision.region);
-                      }
-                    },
-                    onPointerEnter: () =>
-                      writeHoveredBubbleIdUnlessLocked(bubble.id),
-                    onPointerLeave: () => {
-                      if (hoveredBubbleIdRef?.current === bubble.id) {
-                        hoveredBubbleIdRef.current = null;
-                      }
-                    },
-                  }
-                : hoveredBubbleIdRef != null
-                  ? {
-                      onPointerEnter: () =>
-                        writeHoveredBubbleIdUnlessLocked(bubble.id),
-                      onPointerLeave: () => {
-                        if (hoveredBubbleIdRef.current === bubble.id) {
-                          hoveredBubbleIdRef.current = null;
-                        }
-                      },
-                    }
-                  : undefined
-            }
-            expandedBorderTopWidthPx={borderPx.box}
-            showResizeHits={
-              host.allowResize &&
-              canEditDocument &&
-              !linkMode &&
-              !collapsed
-            }
-            uiScale={uiScale}
-            resizeHitBorderBoxPx={borderPx.box}
-            onResizeHitPointerDown={(event) => beginResizeHit(bubble, event)}
-          >
-            <SpeechBubbleText
-              bubbleId={bubble.id}
-              text={bubble.text}
-              editing={editing}
-              draftText={textEdit.draftText}
-              shellStyle={shellStyle}
-              textTypography={shellTypography}
-              uiScale={uiScale}
-              layoutWidth={layout.box.width}
-              editTextareaRef={textEdit.editTextareaRef}
-              onDraftTextChange={textEdit.setDraftText}
-              onCommitEdit={textEdit.commitEdit}
-              onEditKeyDown={textEdit.onEditKeyDown}
-              onTextareaPointerDown={textEdit.bindTextareaPointerDown}
-              onMeasure={(height) => {
-                const prev = heightByIdRef.current.get(bubble.id);
-                if (prev === height) return;
-                heightByIdRef.current.set(bubble.id, height);
-                bumpMeasure((value) => value + 1);
-              }}
-              onBodyPointerDown={(event) => {
-                const decision = speechBubblePointerDownDecision({
-                  target: event.target,
-                  button: event.button,
-                  bubbleId: bubble.id,
-                  editingBubbleId: effectiveEditingId,
-                  linkMode,
-                  canEditDocument,
-                  bubbleCollapsed: collapsed,
-                  bubbleSelected: selectedBubbleIds.includes(bubble.id),
-                  allowMove: host.allowMove,
-                  allowResize: host.allowResize,
-                  listener: "body",
-                });
-                if (decision.kind === "ignore") {
-                  if (decision.stopPropagation) {
-                    event.stopPropagation();
-                  }
-                  return;
-                }
-                if (decision.kind === "move") {
-                  beginMove(bubble, event);
-                  return;
-                }
-                if (decision.kind === "capture") {
-                  if (linkMode) return;
+                },
+              })
+            : undefined
+        }
+        expandedShellProps={(bubble, collapsed, selected) =>
+          host.allowTextEdit
+            ? {
+                onPointerDown: (event) => {
                   event.stopPropagation();
-                  captureRegionFromTarget(event, bubble.id, decision.region);
+                  const decision = speechBubblePointerDownDecision({
+                    target: event.target,
+                    button: event.button,
+                    bubbleId: bubble.id,
+                    editingBubbleId: effectiveEditingId,
+                    linkMode,
+                    canEditDocument,
+                    bubbleCollapsed: collapsed,
+                    bubbleSelected: selected,
+                    allowMove: host.allowMove,
+                    allowResize: host.allowResize,
+                    listener: "shell",
+                  });
+                  if (decision.kind === "capture") {
+                    captureRegionFromTarget(event, bubble.id, decision.region);
+                  }
+                },
+                onPointerEnter: () =>
+                  writeHoveredBubbleIdUnlessLocked(bubble.id),
+                onPointerLeave: () => {
+                  if (hoveredBubbleIdRef?.current === bubble.id) {
+                    hoveredBubbleIdRef.current = null;
+                  }
+                },
+              }
+            : hoveredBubbleIdRef != null
+              ? {
+                  onPointerEnter: () =>
+                    writeHoveredBubbleIdUnlessLocked(bubble.id),
+                  onPointerLeave: () => {
+                    if (hoveredBubbleIdRef.current === bubble.id) {
+                      hoveredBubbleIdRef.current = null;
+                    }
+                  },
                 }
-              }}
-            />
-          </SpeechBubbleBox>
-        );
-      })}
+              : undefined
+        }
+        textEdit={textEdit}
+        isBubbleEditing={(bubbleId) =>
+          host.allowTextEdit && textEdit.editingBubbleId === bubbleId
+        }
+        onMeasureHeight={(bubbleId, height) => {
+          const prev = heightByIdRef.current.get(bubbleId);
+          if (prev === height) return;
+          heightByIdRef.current.set(bubbleId, height);
+          bumpMeasure((value) => value + 1);
+        }}
+      />
       {chartRetargetContext != null && onCommitSpeechBubbleRetarget != null ? (
         <ChartBubbleRetargetChrome
           overlayRef={overlayRef}

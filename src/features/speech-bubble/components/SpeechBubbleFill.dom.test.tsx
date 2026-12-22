@@ -505,5 +505,10 @@ describe("SpeechBubbleFill", () => {
     expect(sidebarBubblesSrc.includes("bodyFillStyle")).toBe(false);
     const layerSrc = readFileSync("src/features/speech-bubble/components/SpeechBubbleLayer.tsx", "utf8");
     expect(layerSrc.includes("bodyFillStyle")).toBe(false);
+    const paintedBoxesSrc = readFileSync(
+      "src/features/speech-bubble/components/SpeechBubblePaintedBoxes.tsx",
+      "utf8",
+    );
+    expect(paintedBoxesSrc.includes("bodyFillStyle")).toBe(false);
   });
 });
