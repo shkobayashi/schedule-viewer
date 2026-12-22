@@ -51,6 +51,62 @@ describe("speechBubbleClickDecision", () => {
     ).toBe("select");
   });
 
+  it("speechBubbleClickDecision_doubleClickOnTailSelectsLikeClick", () => {
+    for (const className of [
+      "sidebar-bubble-tail-hit",
+      "sidebar-bubble-retarget-handle",
+    ]) {
+      const el = document.createElement("div");
+      el.className = className;
+      el.setAttribute("data-bubble-id", "b1");
+      expect(
+        speechBubbleClickDecision({
+          target: el,
+          clickCount: 2,
+          linkMode: false,
+        }),
+      ).toBe("select");
+      expect(
+        speechBubbleClickDecision({
+          target: el,
+          clickCount: 2,
+          linkMode: true,
+        }),
+      ).toBe("none");
+    }
+  });
+
+  it("speechBubbleClickDecision_doubleClickOutsideSelectsLikeClick", () => {
+    const outside = document.createElement("p");
+    expect(
+      speechBubbleClickDecision({
+        target: outside,
+        clickCount: 2,
+        linkMode: false,
+      }),
+    ).toBe("select");
+    expect(
+      speechBubbleClickDecision({
+        target: outside,
+        clickCount: 2,
+        linkMode: true,
+      }),
+    ).toBe("none");
+  });
+
+  it("speechBubbleClickDecision_fourthClickOnTailStartsEdit", () => {
+    const tail = document.createElement("div");
+    tail.className = "sidebar-bubble-tail-hit";
+    tail.setAttribute("data-bubble-id", "b1");
+    expect(
+      speechBubbleClickDecision({
+        target: tail,
+        clickCount: 4,
+        linkMode: false,
+      }),
+    ).toBe("start-edit");
+  });
+
   it("speechBubbleClickDecision_doubleClickOnTopEdgeStartsEdit", () => {
     const edge = document.createElement("div");
     edge.className = "sidebar-bubble-edge-hit";
@@ -138,6 +194,7 @@ describe("speechBubbleClickDecision", () => {
   it("speechBubbleClickDecision_textSpanDoubleClickStartsEdit", () => {
     const textSpan = document.createElement("span");
     textSpan.className = "sidebar-bubble-text";
+    textSpan.setAttribute("data-bubble-id", "b1");
     const textNode = document.createTextNode("hello");
     textSpan.appendChild(textNode);
     expect(
