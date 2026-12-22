@@ -586,12 +586,13 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `deletes when multiple tasks are selected` | EDIT-01, EDIT-09 |
 | `baselineDiffsConnections.test.ts` | `classifies screen-only removal as 画面のみ` / `mergeBaselineConnections` の片側削除と両側追加 | SYNC-01, FILE-07 |
 | `baselineDiffsBubbles.test.ts` | `mergeBaselineBubbles` の両側削除・画面のみ追加・衝突 | SYNC-01, FILE-07 |
-| `bubbles.test.ts` | `migrateScheduleV8ToV9` / `validateBubbles`（参照切れ・重複 id・幅） | FILE-01, FILE-04 |
-| `bubbles.test.ts` | `bubbleAttach_migratesAnchorEToRightHalf` | FILE-01, EDIT-24, MCP-01 |
-| `bubbles.test.ts` | `parseScheduleText_attachWinsOverAnchor` | FILE-01, EDIT-24, MCP-01 |
-| `bubbles.test.ts` | `bubbleAttach_cornerKeepsTheSamePoint` | EDIT-24 |
-| 同上 | `orders bubbles by visible rows then array order` | EDIT-24 |
-| 同上 | `stops at the ends when stepping selection` | EDIT-24 |
+| `bubbles.test.ts` | `migrateScheduleV8ToV9`（v8→v9 の版上げ） | FILE-01, FILE-04 |
+| `speechBubbleValidate.test.ts` | `validateBubbles`（参照切れ・重複 id・幅） | FILE-01, FILE-04 |
+| `bubbleAttach.test.ts` | `bubbleAttach_migratesAnchorEToRightHalf` | FILE-01, EDIT-24, MCP-01 |
+| `bubbleAttach.test.ts` | `parseScheduleText_attachWinsOverAnchor` | FILE-01, EDIT-24, MCP-01 |
+| `bubbleAttach.test.ts` | `bubbleAttach_cornerKeepsTheSamePoint` | EDIT-24 |
+| `speechBubbleScreen.test.ts` | `orders bubbles by visible rows then array order` | EDIT-24 |
+| `speechBubbleScreen.test.ts` | `stops at the ends when stepping selection` | EDIT-24 |
 | `bubbleScheduleDiff.test.ts` | `appendBubbleScheduleDiff` の追加・変更・削除 | FILE-07 |
 | `fileSaveFlow.dom.test.tsx` | `adding a bubble marks dirty and shows the collapsed diff handle` | FILE-07, EDIT-24 |
 | `diffNavigation.test.ts` | `reveals the earlier task for connection diff rows` | FILE-07 |
@@ -1728,7 +1729,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `mcpEditPlan.test.ts` | `parseMcpEditPlan_addBubbleAcceptsMilestoneTarget` | EDIT-24, MCP-01 |
 | 同上 | `parseMcpEditPlan_updateBubbleSetsMilestoneAttach` | EDIT-24, MCP-01 |
 | `screenContext.test.ts` | `selectedBubbles_reportsMilestoneTarget` | EDIT-24, MCP-01 |
-| `bubbles.test.ts` | `accepts milestone target when milestone exists` | EDIT-24 |
+| `speechBubbleValidate.test.ts` | `accepts milestone target when milestone exists` | EDIT-24 |
 | 同上 | `rejects milestone target when milestone id is missing` | EDIT-24 |
 | `Sidebar.bubbles.dom.test.tsx` | `retargetBubble_dropOnRowKeepsScreenPosition` | EDIT-24 |
 | 同上 | `retargetBubble_dropElsewhereLeavesDocumentUnchanged` | EDIT-24 |
