@@ -16,6 +16,64 @@ describe("speechBubbleClickDecision", () => {
     ).toBe("select");
   });
 
+  it("speechBubbleClickDecision_doubleClickOnTailSelectsLikeClick", () => {
+    const tailHit = document.createElement("div");
+    tailHit.className = "sidebar-bubble-tail-hit";
+    tailHit.setAttribute("data-bubble-id", "b1");
+    for (const linkMode of [false, true] as const) {
+      expect(
+        speechBubbleClickDecision({
+          target: tailHit,
+          clickCount: 2,
+          linkMode,
+        }),
+      ).toBe(linkMode ? "none" : "select");
+    }
+    const retargetHandle = document.createElement("div");
+    retargetHandle.className = "sidebar-bubble-retarget-handle";
+    retargetHandle.setAttribute("data-bubble-id", "b1");
+    for (const linkMode of [false, true] as const) {
+      expect(
+        speechBubbleClickDecision({
+          target: retargetHandle,
+          clickCount: 2,
+          linkMode,
+        }),
+      ).toBe(linkMode ? "none" : "select");
+    }
+  });
+
+  it("speechBubbleClickDecision_doubleClickOutsideSelectsLikeClick", () => {
+    const outside = document.createElement("p");
+    expect(
+      speechBubbleClickDecision({
+        target: outside,
+        clickCount: 2,
+        linkMode: false,
+      }),
+    ).toBe("select");
+    expect(
+      speechBubbleClickDecision({
+        target: outside,
+        clickCount: 2,
+        linkMode: true,
+      }),
+    ).toBe("none");
+  });
+
+  it("speechBubbleClickDecision_fourthClickOnTailStartsEdit", () => {
+    const tailHit = document.createElement("div");
+    tailHit.className = "sidebar-bubble-tail-hit";
+    tailHit.setAttribute("data-bubble-id", "b1");
+    expect(
+      speechBubbleClickDecision({
+        target: tailHit,
+        clickCount: 4,
+        linkMode: false,
+      }),
+    ).toBe("start-edit");
+  });
+
   it("speechBubbleClickDecision_doubleClickOnEdgeSelectsLikeClick", () => {
     const edge = document.createElement("div");
     edge.className = "sidebar-bubble-edge-hit";
@@ -136,10 +194,14 @@ describe("speechBubbleClickDecision", () => {
   });
 
   it("speechBubbleClickDecision_textSpanDoubleClickStartsEdit", () => {
+    const bubble = document.createElement("div");
+    bubble.className = "sidebar-bubble";
+    bubble.setAttribute("data-bubble-id", "b1");
     const textSpan = document.createElement("span");
     textSpan.className = "sidebar-bubble-text";
     const textNode = document.createTextNode("hello");
     textSpan.appendChild(textNode);
+    bubble.appendChild(textSpan);
     expect(
       speechBubbleClickDecision({
         target: textSpan,
