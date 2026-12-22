@@ -80,7 +80,7 @@ model・hooks・components・operations・test・docs の分担と依存の向�
 | [model/bubbleGraph.ts](model/bubbleGraph.ts) | 吹き出しの親子関係を辿り、付け替えや循環を判定する。 |
 | [model/bubbleLayout.ts](model/bubbleLayout.ts) | 行やチャート上の吹き出し位置、当たり、スナップの共通計算をする。 |
 | [model/bubbleLinkTarget.ts](model/bubbleLinkTarget.ts) | 前後関係と繋がりの線に、吹き出しを付けられるかを判定する。 |
-| [model/bubbles.ts](model/bubbles.ts) | 吹き出しの検証、保存、見た目の値、表示順など、文書上の吹き出し操作をまとめる。 |
+| [model/bubbles.ts](model/bubbles.ts) | 吹き出し文書の正規化、複製、更新、既定値を扱う。 |
 | [model/bubbleScheduleDiff.ts](model/bubbleScheduleDiff.ts) | 画面とファイルの吹き出し差分行を作る。 |
 | [model/bubbleSnapAnchor.ts](model/bubbleSnapAnchor.ts) | 付け替え先の候補から、最も近いスナップ錨を選ぶ。 |
 | [model/chartBarBubbleLayout.ts](model/chartBarBubbleLayout.ts) | 棒に付く吹き出しの配置、追加位置、スナップ候補を計算する。 |
@@ -100,6 +100,7 @@ model・hooks・components・operations・test・docs の分担と依存の向�
 | [model/speechBubblePointerTrace.ts](model/speechBubblePointerTrace.ts) | 開発用ポインター診断の記録内容と、有効・無効の状態を持つ。 |
 | [model/speechBubblePointerTraceExport.ts](model/speechBubblePointerTraceExport.ts) | 吹き出しのポインター診断を JSON として保存またはコピーする。 |
 | [model/speechBubbleRemoval.ts](model/speechBubbleRemoval.ts) | 行や棒などの削除に合わせて、付いている吹き出しを外す。 |
+| [model/speechBubbleScreen.ts](model/speechBubbleScreen.ts) | MCP の行種別、パレットの追加先、画面上の表示順を返す。 |
 | [model/speechBubbleSelection.ts](model/speechBubbleSelection.ts) | 修飾キーと選択状態から、単一選択・追加選択・操作可否を決める。 |
 | [model/speechBubbleValidate.ts](model/speechBubbleValidate.ts) | 吹き出し文書の検証と、検証に使う行・タスク・実体の id を集める。 |
 | [model/speechBubbleVisibility.ts](model/speechBubbleVisibility.ts) | いま画面に出ている吹き出しと、書き出し対象の吹き出しを選ぶ。 |
