@@ -99,6 +99,7 @@ model・hooks・components・operations・test・docs の分担と依存の向�
 | [model/speechBubblePointerDown.ts](model/speechBubblePointerDown.ts) | 押した瞬間に、選択・移動準備・幅変更のどれを始めるかを決める。 |
 | [model/speechBubblePointerTrace.ts](model/speechBubblePointerTrace.ts) | 開発用ポインター診断の記録内容と、有効・無効の状態を持つ。 |
 | [model/speechBubblePointerTraceExport.ts](model/speechBubblePointerTraceExport.ts) | 吹き出しのポインター診断を JSON として保存またはコピーする。 |
+| [model/speechBubbleRemoval.ts](model/speechBubbleRemoval.ts) | 行や棒などの削除に合わせて、付いている吹き出しを外す。 |
 | [model/speechBubbleSelection.ts](model/speechBubbleSelection.ts) | 修飾キーと選択状態から、単一選択・追加選択・操作可否を決める。 |
 | [model/speechBubbleValidate.ts](model/speechBubbleValidate.ts) | 吹き出し文書の検証と、検証に使う行・タスク・実体の id を集める。 |
 | [model/speechBubbleVisibility.ts](model/speechBubbleVisibility.ts) | いま画面に出ている吹き出しと、書き出し対象の吹き出しを選ぶ。 |
