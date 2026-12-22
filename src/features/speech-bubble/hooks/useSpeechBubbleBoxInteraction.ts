@@ -22,8 +22,10 @@ import {
   restoreSpeechBubbleSelectionOnDragEscape,
   useSpeechBubbleDragEscape,
   type SpeechBubbleDragEscapeCancelSnapshot,
+  type SpeechBubbleDragEscapeSnapshot,
   type SpeechBubbleSelectionAtPress,
 } from "./useSpeechBubbleDragEscape";
+import type { SpeechBubbleDragLockSnapshot } from "../model/speechBubbleGesture";
 import {
   refreshSpeechBubbleDragInteractionLock,
   useSpeechBubbleDragInteractionLock,
@@ -96,6 +98,29 @@ export function useSpeechBubbleBoxInteraction(options: {
     dx?: number,
   ) => void;
   onSpeechBubbleDraggingChange?: (dragging: boolean) => void;
+  listenMouseFallback?: boolean;
+  refreshLockOnFinish?: boolean;
+  refreshLockOnPointerMove?: boolean;
+  getAdditionalDragEscapeSnapshot?: () => SpeechBubbleDragEscapeSnapshot;
+  onCancelAdditionalDragEscape?: (
+    snapshot: SpeechBubbleDragEscapeCancelSnapshot,
+  ) => void;
+  getAdditionalDragLockSnapshot?: () => SpeechBubbleDragLockSnapshot | null;
+  onPointerMoveExtra?: (
+    clientX: number,
+    clientY: number,
+    pointerId: number,
+    shiftKey: boolean,
+    ctrlKey: boolean,
+    metaKey: boolean,
+    buttons: number,
+    selectedOnMove: boolean,
+  ) => void;
+  onPointerUpExtra?: (pointerId: number) => void;
+  onPointerUpExtraMouse?: () => void;
+  onPointerCancelExtra?: (pointerId: number) => void;
+  /** box ドラッグ以外で mousemove フォールバックを続けるときの pointerId */
+  mouseFallbackPointerId?: () => number | null;
 }) {
   const {
     allowMove,
@@ -114,7 +139,37 @@ export function useSpeechBubbleBoxInteraction(options: {
     onCommitSpeechBubbleMove,
     onCommitSpeechBubbleWidth,
     onSpeechBubbleDraggingChange,
+    listenMouseFallback = false,
+    refreshLockOnFinish = false,
+    refreshLockOnPointerMove = true,
+    getAdditionalDragEscapeSnapshot,
+    onCancelAdditionalDragEscape,
+    getAdditionalDragLockSnapshot,
+    onPointerMoveExtra,
+    onPointerUpExtra,
+    onPointerUpExtraMouse,
+    onPointerCancelExtra,
+    mouseFallbackPointerId,
   } = options;
+
+  const getAdditionalDragEscapeSnapshotRef = useRef(
+    getAdditionalDragEscapeSnapshot,
+  );
+  getAdditionalDragEscapeSnapshotRef.current = getAdditionalDragEscapeSnapshot;
+  const onCancelAdditionalDragEscapeRef = useRef(onCancelAdditionalDragEscape);
+  onCancelAdditionalDragEscapeRef.current = onCancelAdditionalDragEscape;
+  const getAdditionalDragLockSnapshotRef = useRef(getAdditionalDragLockSnapshot);
+  getAdditionalDragLockSnapshotRef.current = getAdditionalDragLockSnapshot;
+  const onPointerMoveExtraRef = useRef(onPointerMoveExtra);
+  onPointerMoveExtraRef.current = onPointerMoveExtra;
+  const onPointerUpExtraRef = useRef(onPointerUpExtra);
+  onPointerUpExtraRef.current = onPointerUpExtra;
+  const onPointerUpExtraMouseRef = useRef(onPointerUpExtraMouse);
+  onPointerUpExtraMouseRef.current = onPointerUpExtraMouse;
+  const onPointerCancelExtraRef = useRef(onPointerCancelExtra);
+  onPointerCancelExtraRef.current = onPointerCancelExtra;
+  const mouseFallbackPointerIdRef = useRef(mouseFallbackPointerId);
+  mouseFallbackPointerIdRef.current = mouseFallbackPointerId;
 
   const boxDragRef = useRef<BoxDrag | null>(null);
   const [liveDxDy, setLiveDxDy] = useState<{
@@ -152,6 +207,10 @@ export function useSpeechBubbleBoxInteraction(options: {
 
   const cancelActiveDragEscape = useCallback(
     (snapshot: SpeechBubbleDragEscapeCancelSnapshot) => {
+      if (snapshot.kind === "retarget") {
+        onCancelAdditionalDragEscapeRef.current?.(snapshot);
+        return;
+      }
       noteSpeechBubblePointerGesture(
         "cancel",
         { pointerId: snapshot.pointerId },
@@ -177,7 +236,7 @@ export function useSpeechBubbleBoxInteraction(options: {
     ],
   );
 
-  const getDragEscapeSnapshot = useCallback(() => {
+  const getDragEscapeSnapshot = useCallback((): SpeechBubbleDragEscapeSnapshot => {
     const drag = boxDragRef.current;
     if (drag?.kind === "width") {
       return {
@@ -197,7 +256,7 @@ export function useSpeechBubbleBoxInteraction(options: {
         selectionAtPress: drag.selectionAtPress,
       };
     }
-    return null;
+    return getAdditionalDragEscapeSnapshotRef.current?.() ?? null;
   }, []);
 
   useSpeechBubbleDragEscape({
@@ -210,7 +269,7 @@ export function useSpeechBubbleBoxInteraction(options: {
 
   const getDragLockSnapshot = useCallback(() => {
     const snapshot = getDragEscapeSnapshot();
-    if (snapshot == null) return null;
+    if (snapshot == null || snapshot.kind === "press") return null;
     if (snapshot.kind === "move") {
       return {
         kind: "move" as const,
@@ -218,11 +277,21 @@ export function useSpeechBubbleBoxInteraction(options: {
         distancePx: snapshot.distancePx,
       };
     }
-    return {
-      kind: "width" as const,
-      bubbleId: snapshot.bubbleId,
-      widthDragMoved: snapshot.widthDragMoved,
-    };
+    if (snapshot.kind === "width") {
+      return {
+        kind: "width" as const,
+        bubbleId: snapshot.bubbleId,
+        widthDragMoved: snapshot.widthDragMoved,
+      };
+    }
+    if (snapshot.kind === "retarget") {
+      return {
+        kind: "retarget" as const,
+        bubbleId: snapshot.bubbleId,
+        retargetActive: snapshot.retargetActive,
+      };
+    }
+    return getAdditionalDragLockSnapshotRef.current?.() ?? null;
   }, [getDragEscapeSnapshot]);
 
   useSpeechBubbleDragInteractionLock({
@@ -247,6 +316,9 @@ export function useSpeechBubbleBoxInteraction(options: {
       }
       boxDragRef.current = null;
       onSpeechBubbleDraggingChange?.(false);
+      if (refreshLockOnFinish) {
+        refreshSpeechBubbleDragInteractionLock();
+      }
       if (drag.kind === "move") {
         if (!allowMove) {
           setLiveDxDy(null);
@@ -295,6 +367,7 @@ export function useSpeechBubbleBoxInteraction(options: {
       onCommitSpeechBubbleMove,
       onCommitSpeechBubbleWidth,
       onSpeechBubbleDraggingChange,
+      refreshLockOnFinish,
     ],
   );
 
@@ -335,13 +408,23 @@ export function useSpeechBubbleBoxInteraction(options: {
         );
         return;
       }
-      selectionGesture.applyMoveSelection(
+      const selectedOnMove = selectionGesture.applyMoveSelection(
         clientX,
         clientY,
         pointerId,
         shiftKey,
         ctrlKey,
         metaKey,
+      );
+      onPointerMoveExtraRef.current?.(
+        clientX,
+        clientY,
+        pointerId,
+        shiftKey,
+        ctrlKey,
+        metaKey,
+        buttons,
+        selectedOnMove,
       );
       const drag = boxDragRef.current;
       if (drag == null || drag.pointerId !== pointerId) return;
@@ -419,16 +502,26 @@ export function useSpeechBubbleBoxInteraction(options: {
         });
       }
       } finally {
-        refreshSpeechBubbleDragInteractionLock();
+        if (refreshLockOnPointerMove) {
+          refreshSpeechBubbleDragInteractionLock();
+        }
       }
     },
     [
       allowMove,
       cancelBoxDragWithoutCommit,
+      refreshLockOnPointerMove,
       selectionGesture,
       uiScale,
     ],
   );
+
+  const clearInProgressBoxDrag = useCallback(() => {
+    boxDragRef.current = null;
+    setLiveDxDy(null);
+    setLiveWidth(null);
+    onSpeechBubbleDraggingChange?.(false);
+  }, [onSpeechBubbleDraggingChange]);
 
   const applyBoxPointerRef = useRef(applyBoxPointer);
   applyBoxPointerRef.current = applyBoxPointer;
@@ -613,25 +706,56 @@ export function useSpeechBubbleBoxInteraction(options: {
       );
     };
     const onPointerUp = (event: PointerEvent) => {
+      onPointerUpExtraRef.current?.(event.pointerId);
       finishForPointer(event.pointerId);
     };
+    const onMouseMove = (event: MouseEvent) => {
+      if (!listenMouseFallback) return;
+      const drag = boxDragRef.current;
+      const fallbackPointerId = mouseFallbackPointerIdRef.current?.() ?? null;
+      if (drag == null && fallbackPointerId == null) return;
+      applyBoxPointerRef.current(
+        event.clientX,
+        event.clientY,
+        drag?.pointerId ?? fallbackPointerId!,
+        event.shiftKey,
+        event.ctrlKey,
+        event.metaKey,
+        event.buttons,
+      );
+    };
+    const onMouseUp = () => {
+      if (!listenMouseFallback) return;
+      onPointerUpExtraMouseRef.current?.();
+      finishBoxDragRef.current();
+    };
     const onPointerCancel = (event: PointerEvent) => {
+      onPointerCancelExtraRef.current?.(event.pointerId);
       cancelBoxDragWithoutCommitRef.current(event.pointerId);
     };
     const onLostPointerCapture = (event: PointerEvent) => {
+      onPointerCancelExtraRef.current?.(event.pointerId);
       cancelBoxDragWithoutCommitRef.current(event.pointerId);
     };
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", onPointerCancel);
     window.addEventListener("lostpointercapture", onLostPointerCapture);
+    if (listenMouseFallback) {
+      window.addEventListener("mousemove", onMouseMove);
+      window.addEventListener("mouseup", onMouseUp);
+    }
     return () => {
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("pointercancel", onPointerCancel);
       window.removeEventListener("lostpointercapture", onLostPointerCapture);
+      if (listenMouseFallback) {
+        window.removeEventListener("mousemove", onMouseMove);
+        window.removeEventListener("mouseup", onMouseUp);
+      }
     };
-  }, []);
+  }, [listenMouseFallback]);
 
   return {
     liveDxDy,
@@ -639,5 +763,6 @@ export function useSpeechBubbleBoxInteraction(options: {
     beginMove,
     beginResizeHit,
     captureRegionFromTarget,
+    clearInProgressBoxDrag,
   };
 }

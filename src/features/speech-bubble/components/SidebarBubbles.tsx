@@ -22,7 +22,6 @@ import {
 import {
   bubbleRetargetCandidatesNearExpandedBubbles,
   layoutVisibleSidebarBubblePaints,
-  pointerDeltaToUnscaled,
   sidebarBubbleDisplayBox,
   sidebarBubbleLayoutEnvForVisibleRows,
   speechBubbleDxDyPreservingBoxScreenPosition,
@@ -40,10 +39,7 @@ import {
 } from "../model/speechBubbleBorderWidth";
 import type { StickyLayout } from "../../../model/stickyRows";
 import { useSpeechBubblePointer } from "../hooks/useSpeechBubblePointer";
-import {
-  isSelectableBubbleRegion,
-  useSpeechBubbleSelectionGesture,
-} from "../hooks/useSpeechBubbleSelectionGesture";
+import { useSpeechBubbleSelectionGesture } from "../hooks/useSpeechBubbleSelectionGesture";
 import {
   singleBubbleActionAllowed,
   soleSelectedBubbleId,
@@ -51,26 +47,19 @@ import {
 import {
   captureSpeechBubbleSelectionAtPress,
   restoreSpeechBubbleSelectionOnDragEscape,
-  useSpeechBubbleDragEscape,
   type SpeechBubbleDragEscapeCancelSnapshot,
+  type SpeechBubbleDragEscapeSnapshot,
   type SpeechBubbleSelectionAtPress,
 } from "../hooks/useSpeechBubbleDragEscape";
 import {
   isSpeechBubbleDragInteractionLocked,
   refreshSpeechBubbleDragInteractionLock,
   speechBubbleDragInteractionLockBubbleId,
-  useSpeechBubbleDragInteractionLock,
 } from "../hooks/useSpeechBubbleDragInteractionLock";
+import { useSpeechBubbleBoxInteraction } from "../hooks/useSpeechBubbleBoxInteraction";
 import { useSpeechBubbleTextEdit } from "../hooks/useSpeechBubbleTextEdit";
 import { speechBubblePointerDownDecision } from "../model/speechBubblePointerDown";
 import { noteSpeechBubblePointerGesture } from "../model/speechBubblePointerTrace";
-import {
-  BUBBLE_MOVE_THRESHOLD_PX,
-  hitTest,
-  pointerEventLacksPrimaryButton,
-  resizeBubbleWidth,
-  type SpeechBubbleWidthEdge,
-} from "../model/speechBubbleGesture";
 import type { BubbleBorderWidth } from "../../../model/viewPreferences";
 import type {
   BubbleAttach,
@@ -145,48 +134,17 @@ type SidebarBubblesProps = {
   bubbleBorderWidth?: BubbleBorderWidth;
 };
 
-type DragMode =
-  | {
-      kind: "move";
-      bubbleId: ScheduleId;
-      pointerId: number;
-      startX: number;
-      startY: number;
-      startDx: number;
-      startDy: number;
-      nextDx: number;
-      nextDy: number;
-      moved: boolean;
-      wasSelectedAtDown: boolean;
-      selectionAtPress: SpeechBubbleSelectionAtPress;
-    }
-  | {
-      kind: "width";
-      bubbleId: ScheduleId;
-      pointerId: number;
-      widthEdge: SpeechBubbleWidthEdge;
-      startX: number;
-      startY: number;
-      startWidth: number;
-      startDx: number;
-      startDy: number;
-      nextWidth: number;
-      nextDx: number;
-      moved: boolean;
-      wasSelectedAtDown: boolean;
-      selectionAtPress: SpeechBubbleSelectionAtPress;
-    }
-  | {
-      kind: "retarget";
-      bubbleId: ScheduleId;
-      pointerId: number;
-      boxLeft: number;
-      boxTop: number;
-      rowCandidates: ReturnType<typeof visibleRowRetargetCandidates>;
-      highlight: SidebarRetargetSnapHighlight | null;
-      wasSelectedAtDown: boolean;
-      selectionAtPress: SpeechBubbleSelectionAtPress;
-    };
+type RetargetDrag = {
+  kind: "retarget";
+  bubbleId: ScheduleId;
+  pointerId: number;
+  boxLeft: number;
+  boxTop: number;
+  rowCandidates: ReturnType<typeof visibleRowRetargetCandidates>;
+  highlight: SidebarRetargetSnapHighlight | null;
+  wasSelectedAtDown: boolean;
+  selectionAtPress: SpeechBubbleSelectionAtPress;
+};
 
 export function SidebarBubbles({
   bubbles,
@@ -245,7 +203,8 @@ export function SidebarBubbles({
     null,
   );
   const overlayRef = useRef<HTMLDivElement | null>(null);
-  const dragRef = useRef<DragMode | null>(null);
+  const dragRef = useRef<RetargetDrag | null>(null);
+  const paintLayoutsRef = useRef<SidebarBubblePaintLayout[]>([]);
   const [retargetHighlight, setRetargetHighlight] =
     useState<SidebarRetargetSnapHighlight | null>(null);
   const [retargetBubbleCandidates, setRetargetBubbleCandidates] = useState<
@@ -255,15 +214,6 @@ export function SidebarBubbles({
   const [retargetPreviewEnd, setRetargetPreviewEnd] = useState<{
     x: number;
     y: number;
-  } | null>(null);
-  const [liveDxDy, setLiveDxDy] = useState<{
-    id: ScheduleId;
-    dx: number;
-    dy: number;
-  } | null>(null);
-  const [liveWidth, setLiveWidth] = useState<{
-    id: ScheduleId;
-    width: number;
   } | null>(null);
   const heightByIdRef = useRef<Map<ScheduleId, number>>(new Map());
   const [, bumpMeasure] = useState(0);
@@ -305,96 +255,11 @@ export function SidebarBubbles({
     selectionAtPress: SpeechBubbleSelectionAtPress;
   } | null>(null);
 
-  const clearDragLiveState = useCallback(() => {
-    setLiveDxDy(null);
-    setLiveWidth(null);
-    setRetargetHighlight(null);
-    setRetargetBubbleCandidates([]);
-    setRetargetActive(false);
-    setRetargetPreviewEnd(null);
-    onDraggingChange?.(false);
-  }, [onDraggingChange]);
-
-  const cancelActiveDragEscape = useCallback(
-    (snapshot: SpeechBubbleDragEscapeCancelSnapshot) => {
-      noteSpeechBubblePointerGesture(
-        "cancel",
-        { pointerId: snapshot.pointerId },
-        snapshot.bubbleId,
-        null,
-      );
-      pendingRetargetRef.current = null;
-      dragRef.current = null;
-      flushSync(() => {
-        clearDragLiveState();
-        restoreSpeechBubbleSelectionOnDragEscape(
-          snapshot.selectionAtPress,
-          setSelectedBubbleIds,
-          restoreTaskSelection,
-        );
-      });
-    },
-    [clearDragLiveState, restoreTaskSelection, setSelectedBubbleIds],
-  );
-
-  const getDragEscapeSnapshot = useCallback(() => {
-    const drag = dragRef.current;
-    if (drag?.kind === "retarget") {
-      return {
-        kind: "retarget" as const,
-        bubbleId: drag.bubbleId,
-        pointerId: drag.pointerId,
-        retargetActive,
-        selectionAtPress: drag.selectionAtPress,
-      };
-    }
-    if (drag?.kind === "width") {
-      return {
-        kind: "width" as const,
-        bubbleId: drag.bubbleId,
-        pointerId: drag.pointerId,
-        widthDragMoved: drag.moved,
-        selectionAtPress: drag.selectionAtPress,
-      };
-    }
-    if (drag?.kind === "move") {
-      return {
-        kind: "move" as const,
-        bubbleId: drag.bubbleId,
-        pointerId: drag.pointerId,
-        distancePx: drag.moved ? BUBBLE_MOVE_THRESHOLD_PX : 0,
-        selectionAtPress: drag.selectionAtPress,
-      };
-    }
-    const pending = pendingRetargetRef.current;
-    if (pending != null) {
-      return { kind: "press" as const, pointerId: pending.pointerId };
-    }
-    return null;
-  }, [retargetActive]);
-
-  const cancelInProgress = useCallback(() => {
-    textEditCancelRef.current?.();
-    if (dragRef.current != null) {
-      dragRef.current = null;
-      setLiveDxDy(null);
-      setLiveWidth(null);
-      setRetargetHighlight(null);
-      setRetargetBubbleCandidates([]);
-      setRetargetActive(false);
-      onDraggingChange?.(false);
-    }
-  }, [onDraggingChange]);
-
   const textEditCancelRef = useRef<(() => void) | null>(null);
-
-  useEffect(() => {
-    if (discardInProgressRef == null) return;
-    discardInProgressRef.current = cancelInProgress;
-    return () => {
-      discardInProgressRef.current = null;
-    };
-  }, [cancelInProgress, discardInProgressRef]);
+  const paintLayoutMapRef = useRef(
+    new Map<ScheduleId, SidebarBubblePaintLayout>(),
+  );
+  const clearInProgressBoxDragRef = useRef<(() => void) | null>(null);
 
   const list = useMemo(
     () => bubbles ?? EMPTY_BUBBLES,
@@ -431,25 +296,11 @@ export function SidebarBubbles({
     ],
   );
 
-  const paintLayoutMap = useMemo(() => {
-    const adjusted = list.map((bubble) => ({
-      ...bubble,
-      dx: liveDxDy?.id === bubble.id ? liveDxDy.dx : bubble.dx,
-      dy: liveDxDy?.id === bubble.id ? liveDxDy.dy : bubble.dy,
-      width: liveWidth?.id === bubble.id ? liveWidth.width : bubble.width,
-    }));
-    return layoutVisibleSidebarBubblePaints(adjusted, bubbleLayoutEnv);
-  }, [bubbleLayoutEnv, list, liveDxDy, liveWidth]);
-
-  const paintLayouts = useMemo(
-    () => [...paintLayoutMap.values()],
-    [paintLayoutMap],
-  );
-
   const findBubbleForEdit = useCallback(
     (bubbleId: ScheduleId) =>
-      paintLayouts.find((layout) => layout.bubble.id === bubbleId)?.bubble,
-    [paintLayouts],
+      paintLayoutsRef.current.find((layout) => layout.bubble.id === bubbleId)
+        ?.bubble,
+    [],
   );
 
   const textEdit = useSpeechBubbleTextEdit({
@@ -481,42 +332,328 @@ export function SidebarBubbles({
 
   const { editingBubbleId, startEdit } = textEdit;
 
-  useSpeechBubbleDragEscape({
-    enabled: canEditDocument && !linkMode,
-    editingBubbleId,
-    getSnapshot: getDragEscapeSnapshot,
-    onCancelDrag: cancelActiveDragEscape,
-    clearSelectionPending: selectionGesture.clearPending,
+  const clearRetargetLiveState = useCallback(() => {
+    setRetargetHighlight(null);
+    setRetargetBubbleCandidates([]);
+    setRetargetActive(false);
+    setRetargetPreviewEnd(null);
+  }, []);
+
+  const clearRetargetDragLiveState = useCallback(() => {
+    clearRetargetLiveState();
+    onDraggingChange?.(false);
+  }, [clearRetargetLiveState, onDraggingChange]);
+
+  const cancelRetargetDragEscape = useCallback(
+    (snapshot: SpeechBubbleDragEscapeCancelSnapshot) => {
+      if (snapshot.kind !== "retarget") return;
+      noteSpeechBubblePointerGesture(
+        "cancel",
+        { pointerId: snapshot.pointerId },
+        snapshot.bubbleId,
+        null,
+      );
+      pendingRetargetRef.current = null;
+      dragRef.current = null;
+      flushSync(() => {
+        clearRetargetDragLiveState();
+        restoreSpeechBubbleSelectionOnDragEscape(
+          snapshot.selectionAtPress,
+          setSelectedBubbleIds,
+          restoreTaskSelection,
+        );
+      });
+    },
+    [
+      clearRetargetDragLiveState,
+      restoreTaskSelection,
+      setSelectedBubbleIds,
+    ],
+  );
+
+  const getAdditionalDragEscapeSnapshot =
+    useCallback((): SpeechBubbleDragEscapeSnapshot => {
+      const drag = dragRef.current;
+      if (drag != null) {
+        return {
+          kind: "retarget" as const,
+          bubbleId: drag.bubbleId,
+          pointerId: drag.pointerId,
+          retargetActive,
+          selectionAtPress: drag.selectionAtPress,
+        };
+      }
+      const pending = pendingRetargetRef.current;
+      if (pending != null) {
+        return { kind: "press" as const, pointerId: pending.pointerId };
+      }
+      return null;
+    }, [retargetActive]);
+
+  const pointerPositionInOverlay = useCallback(
+    (clientX: number, clientY: number) => {
+      const overlay = overlayRef.current;
+      if (overlay == null) return { x: clientX, y: clientY };
+      const rect = overlay.getBoundingClientRect();
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    },
+    [],
+  );
+
+  const beginRetargetRef = useRef<
+    (
+      bubble: SpeechBubble,
+      layout: SidebarBubblePaintLayout,
+      collapsed: boolean,
+      event: ReactPointerEvent<Element>,
+      selectionAtPress: SpeechBubbleSelectionAtPress,
+      wasSelectedAtDown: boolean,
+    ) => void
+  >(() => undefined);
+
+  const finishRetargetDrag = useCallback(
+    (pointerId?: number) => {
+      const drag = dragRef.current;
+      if (drag == null) return;
+      if (pointerId != null && drag.pointerId !== pointerId) return;
+      noteSpeechBubblePointerGesture(
+        "drag-end",
+        { pointerId: drag.pointerId },
+        drag.bubbleId,
+        null,
+      );
+      dragRef.current = null;
+      onDraggingChange?.(false);
+      refreshSpeechBubbleDragInteractionLock();
+      setRetargetHighlight(null);
+      setRetargetBubbleCandidates([]);
+      setRetargetActive(false);
+      setRetargetPreviewEnd(null);
+      const bubble = list.find((item) => item.id === drag.bubbleId);
+      if (bubble == null) return;
+      const snap = drag.highlight;
+      if (snap == null) return;
+      const commit = chartRetargetCommitFromCandidate(snap);
+      const paintLayoutMap = paintLayoutMapRef.current;
+      const newAnchor = chartBarRetargetCandidates.some(
+        (item) => item.key === snap.key,
+      )
+        ? { x: snap.x, y: snap.y }
+        : chartRetargetAnchorPointForCandidate(
+            snap,
+            paintLayoutMap,
+            0,
+            rowRetargetCandidates,
+          );
+      if (newAnchor == null) return;
+      const { dx, dy } = speechBubbleDxDyPreservingBoxScreenPosition({
+        boxLeft: drag.boxLeft,
+        boxTop: drag.boxTop,
+        newAnchorPoint: newAnchor,
+        scale: uiScale,
+      });
+      onCommitBubbleRetarget(
+        bubble.id,
+        commit.target,
+        commit.attach,
+        dx,
+        dy,
+      );
+    },
+    [
+      chartBarRetargetCandidates,
+      list,
+      onCommitBubbleRetarget,
+      onDraggingChange,
+      rowRetargetCandidates,
+      uiScale,
+    ],
+  );
+
+  const cancelRetargetWithoutCommit = useCallback(
+    (pointerId: number) => {
+      if (pendingRetargetRef.current?.pointerId === pointerId) {
+        pendingRetargetRef.current = null;
+      }
+      const drag = dragRef.current;
+      if (drag == null || drag.pointerId !== pointerId) return;
+      dragRef.current = null;
+      flushSync(() => {
+        clearRetargetDragLiveState();
+      });
+    },
+    [clearRetargetDragLiveState],
+  );
+
+  const onRetargetPointerMoveExtra = useCallback(
+    (
+      clientX: number,
+      clientY: number,
+      pointerId: number,
+      _shiftKey: boolean,
+      _ctrlKey: boolean,
+      _metaKey: boolean,
+      _buttons: number,
+      selectedOnMove: boolean,
+    ) => {
+      const pendingRetarget = pendingRetargetRef.current;
+      if (
+        selectedOnMove &&
+        pendingRetarget != null &&
+        pendingRetarget.pointerId === pointerId &&
+        dragRef.current == null
+      ) {
+        pendingRetargetRef.current = null;
+        const captureTarget = document.querySelector(
+          `.sidebar-bubble-tail-hit[data-bubble-id="${pendingRetarget.bubble.id}"]`,
+        );
+        const pseudoEvent = {
+          button: 0,
+          pointerId,
+          clientX,
+          clientY,
+          preventDefault: () => undefined,
+          stopPropagation: () => undefined,
+          currentTarget: captureTarget ?? document.body,
+          setPointerCapture: () => undefined,
+        } as unknown as ReactPointerEvent<Element>;
+        beginRetargetRef.current(
+          pendingRetarget.bubble,
+          pendingRetarget.layout,
+          pendingRetarget.collapsed,
+          pseudoEvent,
+          pendingRetarget.selectionAtPress,
+          pendingRetarget.wasSelectedAtDown,
+        );
+      }
+      const drag = dragRef.current;
+      if (drag == null || drag.pointerId !== pointerId) return;
+      const pointer = pointerPositionInOverlay(clientX, clientY);
+      const paintLayoutMap = paintLayoutMapRef.current;
+      const bubbleNear = bubbleRetargetCandidatesNearExpandedBubbles(
+        pointer,
+        paintLayoutMap,
+        collapsedBubbleIds,
+        drag.bubbleId,
+        uiScale,
+      );
+      const draggingBubble = list.find((item) => item.id === drag.bubbleId);
+      if (draggingBubble == null) return;
+      const snap = resolveSidebarRetargetSnapHighlight(
+        pointer,
+        drag.rowCandidates,
+        bubbleNear,
+        chartBarRetargetCandidates,
+        draggingBubble,
+        list,
+        uiScale,
+      );
+      drag.highlight = snap;
+      setRetargetHighlight(snap);
+      setRetargetPreviewEnd(
+        sidebarRetargetPreviewAnchorWithBars(
+          pointer,
+          drag.rowCandidates,
+          bubbleNear,
+          chartBarRetargetCandidates,
+          draggingBubble,
+          uiScale,
+        ),
+      );
+      setRetargetBubbleCandidates(bubbleNear);
+    },
+    [
+      chartBarRetargetCandidates,
+      collapsedBubbleIds,
+      list,
+      pointerPositionInOverlay,
+      uiScale,
+    ],
+  );
+
+  const clearPendingForPointer = useCallback((pointerId: number) => {
+    if (pendingRetargetRef.current?.pointerId === pointerId) {
+      pendingRetargetRef.current = null;
+    }
+  }, []);
+
+  const {
+    liveDxDy,
+    liveWidth,
+    beginMove,
+    beginResizeHit,
+    captureRegionFromTarget,
+    clearInProgressBoxDrag,
+  } = useSpeechBubbleBoxInteraction({
+    allowMove: true,
+    allowResize: true,
+    list,
+    uiScale,
+    selectedBubbleIds,
+    selectedTaskIds,
+    setSelectedBubbleIds,
+    restoreTaskSelection,
+    selectionGesture,
+    canEditDocument,
+    linkMode,
+    effectiveEditingId: editingBubbleId,
+    collapsedBubbleIds,
+    onCommitSpeechBubbleMove: onCommitBubbleMove,
+    onCommitSpeechBubbleWidth: onCommitBubbleWidth,
+    onSpeechBubbleDraggingChange: onDraggingChange,
+    listenMouseFallback: true,
+    refreshLockOnFinish: true,
+    getAdditionalDragEscapeSnapshot,
+    onCancelAdditionalDragEscape: cancelRetargetDragEscape,
+    onPointerMoveExtra: onRetargetPointerMoveExtra,
+    onPointerUpExtra: (pointerId) => {
+      clearPendingForPointer(pointerId);
+      finishRetargetDrag(pointerId);
+    },
+    onPointerUpExtraMouse: () => {
+      finishRetargetDrag();
+    },
+    onPointerCancelExtra: cancelRetargetWithoutCommit,
+    mouseFallbackPointerId: () => dragRef.current?.pointerId ?? null,
   });
 
-  const getDragLockSnapshot = useCallback(() => {
-    const snapshot = getDragEscapeSnapshot();
-    if (snapshot == null || snapshot.kind === "press") return null;
-    if (snapshot.kind === "move") {
-      return {
-        kind: "move" as const,
-        bubbleId: snapshot.bubbleId,
-        distancePx: snapshot.distancePx,
-      };
+  clearInProgressBoxDragRef.current = clearInProgressBoxDrag;
+
+  const paintLayoutMap = useMemo(() => {
+    const adjusted = list.map((bubble) => ({
+      ...bubble,
+      dx: liveDxDy?.id === bubble.id ? liveDxDy.dx : bubble.dx,
+      dy: liveDxDy?.id === bubble.id ? liveDxDy.dy : bubble.dy,
+      width: liveWidth?.id === bubble.id ? liveWidth.width : bubble.width,
+    }));
+    return layoutVisibleSidebarBubblePaints(adjusted, bubbleLayoutEnv);
+  }, [bubbleLayoutEnv, list, liveDxDy, liveWidth]);
+
+  const paintLayouts = useMemo(
+    () => [...paintLayoutMap.values()],
+    [paintLayoutMap],
+  );
+
+  paintLayoutsRef.current = paintLayouts;
+  paintLayoutMapRef.current = paintLayoutMap;
+
+  const cancelInProgress = useCallback(() => {
+    textEditCancelRef.current?.();
+    clearInProgressBoxDragRef.current?.();
+    if (dragRef.current != null) {
+      dragRef.current = null;
+      clearRetargetLiveState();
+      onDraggingChange?.(false);
     }
-    if (snapshot.kind === "width") {
-      return {
-        kind: "width" as const,
-        bubbleId: snapshot.bubbleId,
-        widthDragMoved: snapshot.widthDragMoved,
-      };
-    }
-    return {
-      kind: "retarget" as const,
-      bubbleId: snapshot.bubbleId,
-      retargetActive: snapshot.retargetActive,
+  }, [clearRetargetLiveState, onDraggingChange]);
+
+  useEffect(() => {
+    if (discardInProgressRef == null) return;
+    discardInProgressRef.current = cancelInProgress;
+    return () => {
+      discardInProgressRef.current = null;
     };
-  }, [getDragEscapeSnapshot]);
-
-  useSpeechBubbleDragInteractionLock({
-    enabled: canEditDocument && !linkMode,
-    getSnapshot: getDragLockSnapshot,
-  });
+  }, [cancelInProgress, discardInProgressRef]);
 
   const setHoveredBubbleIdUnlessLocked = useCallback(
     (bubbleId: ScheduleId) => {
@@ -550,16 +687,6 @@ export function SidebarBubbles({
     [hoveredBubbleIdRef],
   );
 
-  const pointerPositionInOverlay = useCallback(
-    (clientX: number, clientY: number) => {
-      const overlay = overlayRef.current;
-      if (overlay == null) return { x: clientX, y: clientY };
-      const rect = overlay.getBoundingClientRect();
-      return { x: clientX - rect.left, y: clientY - rect.top };
-    },
-    [],
-  );
-
   const remeasureBubble = useCallback((id: ScheduleId, height: number) => {
     const prev = heightByIdRef.current.get(id);
     if (prev === height) return;
@@ -567,220 +694,6 @@ export function SidebarBubbles({
     onBubbleHeightMeasured?.(id, height);
     bumpMeasure((value) => value + 1);
   }, [onBubbleHeightMeasured]);
-
-  const beginRetargetRef = useRef<
-    (
-      bubble: SpeechBubble,
-      layout: SidebarBubblePaintLayout,
-      collapsed: boolean,
-      event: ReactPointerEvent<Element>,
-      selectionAtPress: SpeechBubbleSelectionAtPress,
-      wasSelectedAtDown: boolean,
-    ) => void
-  >(() => undefined);
-
-  const cancelDragWithoutCommit = useCallback(
-    (pointerId: number) => {
-      if (pendingRetargetRef.current?.pointerId === pointerId) {
-        pendingRetargetRef.current = null;
-      }
-      const drag = dragRef.current;
-      if (drag == null || drag.pointerId !== pointerId) return;
-      dragRef.current = null;
-      flushSync(() => {
-        clearDragLiveState();
-      });
-    },
-    [clearDragLiveState],
-  );
-
-  const applyDragPointerMove = useCallback(
-    (
-      clientX: number,
-      clientY: number,
-      pointerId: number,
-      shiftKey: boolean,
-      ctrlKey: boolean,
-      metaKey: boolean,
-      buttons: number,
-    ) => {
-      try {
-      if (pointerEventLacksPrimaryButton(buttons)) {
-        cancelDragWithoutCommit(pointerId);
-        selectionGesture.applyMoveSelection(
-          clientX,
-          clientY,
-          pointerId,
-          shiftKey,
-          ctrlKey,
-          metaKey,
-        );
-        return;
-      }
-      const selectedOnMove = selectionGesture.applyMoveSelection(
-        clientX,
-        clientY,
-        pointerId,
-        shiftKey,
-        ctrlKey,
-        metaKey,
-      );
-      const pendingRetarget = pendingRetargetRef.current;
-      if (
-        selectedOnMove &&
-        pendingRetarget != null &&
-        pendingRetarget.pointerId === pointerId &&
-        dragRef.current == null
-      ) {
-        pendingRetargetRef.current = null;
-        const captureTarget = document.querySelector(
-          `.sidebar-bubble-tail-hit[data-bubble-id="${pendingRetarget.bubble.id}"]`,
-        );
-        const pseudoEvent = {
-          button: 0,
-          pointerId,
-          clientX,
-          clientY,
-          preventDefault: () => undefined,
-          stopPropagation: () => undefined,
-          currentTarget: captureTarget ?? document.body,
-          setPointerCapture: () => undefined,
-        } as unknown as ReactPointerEvent<Element>;
-        beginRetargetRef.current(
-          pendingRetarget.bubble,
-          pendingRetarget.layout,
-          pendingRetarget.collapsed,
-          pseudoEvent,
-          pendingRetarget.selectionAtPress,
-          pendingRetarget.wasSelectedAtDown,
-        );
-      }
-      const drag = dragRef.current;
-      if (drag == null || drag.pointerId !== pointerId) return;
-      if (drag.kind === "retarget") {
-        const pointer = pointerPositionInOverlay(clientX, clientY);
-        const bubbleNear = bubbleRetargetCandidatesNearExpandedBubbles(
-          pointer,
-          paintLayoutMap,
-          collapsedBubbleIds,
-          drag.bubbleId,
-          uiScale,
-        );
-        const draggingBubble = list.find((item) => item.id === drag.bubbleId);
-        if (draggingBubble == null) return;
-        const snap = resolveSidebarRetargetSnapHighlight(
-          pointer,
-          drag.rowCandidates,
-          bubbleNear,
-          chartBarRetargetCandidates,
-          draggingBubble,
-          list,
-          uiScale,
-        );
-        drag.highlight = snap;
-        setRetargetHighlight(snap);
-        setRetargetPreviewEnd(
-          sidebarRetargetPreviewAnchorWithBars(
-            pointer,
-            drag.rowCandidates,
-            bubbleNear,
-            chartBarRetargetCandidates,
-            draggingBubble,
-            uiScale,
-          ),
-        );
-        setRetargetBubbleCandidates(bubbleNear);
-        return;
-      }
-      if (drag.kind === "move") {
-        const deltaX = clientX - drag.startX;
-        const deltaY = clientY - drag.startY;
-        if (
-          !drag.moved &&
-          Math.hypot(deltaX, deltaY) >= BUBBLE_MOVE_THRESHOLD_PX
-        ) {
-          drag.moved = true;
-          noteSpeechBubblePointerGesture(
-            "drag-start",
-            {
-              pointerId,
-              clientX,
-              clientY,
-              shiftKey,
-              ctrlKey,
-              metaKey,
-            },
-            drag.bubbleId,
-            null,
-          );
-        }
-        const nextDx =
-          drag.startDx + pointerDeltaToUnscaled(deltaX, uiScale);
-        const nextDy =
-          drag.startDy + pointerDeltaToUnscaled(deltaY, uiScale);
-        drag.nextDx = nextDx;
-        drag.nextDy = nextDy;
-        if (drag.moved) {
-          setLiveDxDy({ id: drag.bubbleId, dx: nextDx, dy: nextDy });
-        }
-        return;
-      }
-      if (drag.kind !== "width") return;
-      if (!drag.wasSelectedAtDown) return;
-      const deltaUnscaled = pointerDeltaToUnscaled(
-        clientX - drag.startX,
-        uiScale,
-      );
-      if (Math.abs(deltaUnscaled) >= 1 / uiScale) {
-        if (!drag.moved) {
-          noteSpeechBubblePointerGesture(
-            "drag-start",
-            {
-              pointerId,
-              clientX,
-              clientY,
-              shiftKey,
-              ctrlKey,
-              metaKey,
-            },
-            drag.bubbleId,
-            null,
-          );
-        }
-        drag.moved = true;
-      }
-      const { width, dx } = resizeBubbleWidth({
-        widthEdge: drag.widthEdge,
-        startWidth: drag.startWidth,
-        startDx: drag.startDx,
-        deltaXScreenPx: clientX - drag.startX,
-        scale: uiScale,
-      });
-      drag.nextWidth = width;
-      drag.nextDx = dx;
-      setLiveWidth({ id: drag.bubbleId, width });
-      if (drag.widthEdge === "left") {
-        setLiveDxDy({
-          id: drag.bubbleId,
-          dx,
-          dy: drag.startDy,
-        });
-      }
-      } finally {
-        refreshSpeechBubbleDragInteractionLock();
-      }
-    },
-    [
-      cancelDragWithoutCommit,
-      collapsedBubbleIds,
-      list,
-      paintLayoutMap,
-      chartBarRetargetCandidates,
-      pointerPositionInOverlay,
-      selectionGesture,
-      uiScale,
-    ],
-  );
 
   useEffect(() => {
     const barHighlight =
@@ -798,179 +711,6 @@ export function SidebarBubbles({
     retargetActive,
     retargetHighlight,
   ]);
-
-  const finishDrag = useCallback(
-    (pointerId?: number) => {
-      const drag = dragRef.current;
-      if (drag == null) return;
-      if (pointerId != null && drag.pointerId !== pointerId) return;
-      if (
-        drag.kind === "retarget" ||
-        ((drag.kind === "move" || drag.kind === "width") && drag.moved)
-      ) {
-        noteSpeechBubblePointerGesture(
-          "drag-end",
-          { pointerId: drag.pointerId },
-          drag.bubbleId,
-          null,
-        );
-      }
-      dragRef.current = null;
-      onDraggingChange?.(false);
-      refreshSpeechBubbleDragInteractionLock();
-      if (drag.kind === "retarget") {
-        setRetargetHighlight(null);
-        setRetargetBubbleCandidates([]);
-        setRetargetActive(false);
-        setRetargetPreviewEnd(null);
-        const bubble = list.find((item) => item.id === drag.bubbleId);
-        if (bubble == null) return;
-        const snap = drag.highlight;
-        if (snap == null) return;
-        const commit = chartRetargetCommitFromCandidate(snap);
-        const newAnchor = chartBarRetargetCandidates.some(
-          (item) => item.key === snap.key,
-        )
-          ? { x: snap.x, y: snap.y }
-          : chartRetargetAnchorPointForCandidate(
-              snap,
-              paintLayoutMap,
-              0,
-              rowRetargetCandidates,
-            );
-        if (newAnchor == null) return;
-        const { dx, dy } = speechBubbleDxDyPreservingBoxScreenPosition({
-          boxLeft: drag.boxLeft,
-          boxTop: drag.boxTop,
-          newAnchorPoint: newAnchor,
-          scale: uiScale,
-        });
-        onCommitBubbleRetarget(
-          bubble.id,
-          commit.target,
-          commit.attach,
-          dx,
-          dy,
-        );
-        return;
-      }
-      if (drag.kind === "move") {
-        const bubble = list.find((item) => item.id === drag.bubbleId);
-        if (bubble == null) {
-          setLiveDxDy(null);
-          return;
-        }
-        const touchOrder =
-          drag.moved || list[list.length - 1]?.id !== bubble.id;
-        if (drag.moved) {
-          onCommitBubbleMove(
-            bubble.id,
-            drag.nextDx,
-            drag.nextDy,
-            touchOrder,
-          );
-        } else if (touchOrder) {
-          onCommitBubbleMove(bubble.id, bubble.dx, bubble.dy, true);
-        }
-        setLiveDxDy(null);
-        return;
-      }
-      if (drag.kind === "width") {
-        const bubble = list.find((item) => item.id === drag.bubbleId);
-        if (bubble != null && drag.wasSelectedAtDown && drag.moved) {
-          if (drag.widthEdge === "left") {
-            onCommitBubbleWidth(bubble.id, drag.nextWidth, drag.nextDx);
-          } else {
-            onCommitBubbleWidth(bubble.id, drag.nextWidth);
-          }
-        }
-        setLiveWidth(null);
-        if (drag.widthEdge === "left") {
-          setLiveDxDy(null);
-        }
-      }
-    },
-    [
-      chartBarRetargetCandidates,
-      list,
-      onCommitBubbleMove,
-      onCommitBubbleRetarget,
-      onCommitBubbleWidth,
-      onDraggingChange,
-      paintLayoutMap,
-      rowRetargetCandidates,
-      uiScale,
-    ],
-  );
-
-  const applyDragPointerMoveRef = useRef(applyDragPointerMove);
-  applyDragPointerMoveRef.current = applyDragPointerMove;
-  const finishDragRef = useRef(finishDrag);
-  finishDragRef.current = finishDrag;
-  const cancelDragWithoutCommitRef = useRef(cancelDragWithoutCommit);
-  cancelDragWithoutCommitRef.current = cancelDragWithoutCommit;
-
-  useEffect(() => {
-    const clearPendingForPointer = (pointerId: number) => {
-      if (pendingRetargetRef.current?.pointerId === pointerId) {
-        pendingRetargetRef.current = null;
-      }
-    };
-    const finishForPointer = (pointerId: number) => {
-      clearPendingForPointer(pointerId);
-      finishDragRef.current(pointerId);
-    };
-    const onPointerMove = (event: PointerEvent) => {
-      applyDragPointerMoveRef.current(
-        event.clientX,
-        event.clientY,
-        event.pointerId,
-        event.shiftKey,
-        event.ctrlKey,
-        event.metaKey,
-        event.buttons,
-      );
-    };
-    const onMouseMove = (event: MouseEvent) => {
-      const drag = dragRef.current;
-      if (drag == null) return;
-      applyDragPointerMoveRef.current(
-        event.clientX,
-        event.clientY,
-        drag.pointerId,
-        event.shiftKey,
-        event.ctrlKey,
-        event.metaKey,
-        event.buttons,
-      );
-    };
-    const onPointerUp = (event: PointerEvent) => {
-      finishForPointer(event.pointerId);
-    };
-    const onMouseUp = () => {
-      finishDragRef.current();
-    };
-    const onPointerCancel = (event: PointerEvent) => {
-      cancelDragWithoutCommitRef.current(event.pointerId);
-    };
-    const onLostPointerCapture = (event: PointerEvent) => {
-      cancelDragWithoutCommitRef.current(event.pointerId);
-    };
-    window.addEventListener("pointermove", onPointerMove);
-    window.addEventListener("mousemove", onMouseMove);
-    window.addEventListener("pointerup", onPointerUp);
-    window.addEventListener("mouseup", onMouseUp);
-    window.addEventListener("pointercancel", onPointerCancel);
-    window.addEventListener("lostpointercapture", onLostPointerCapture);
-    return () => {
-      window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("mousemove", onMouseMove);
-      window.removeEventListener("pointerup", onPointerUp);
-      window.removeEventListener("mouseup", onMouseUp);
-      window.removeEventListener("pointercancel", onPointerCancel);
-      window.removeEventListener("lostpointercapture", onLostPointerCapture);
-    };
-  }, []);
 
   useEffect(() => {
     if (selectedBubbleId == null || editingBubbleId != null) return;
@@ -1129,149 +869,6 @@ export function SidebarBubbles({
     }
   };
   beginRetargetRef.current = beginRetarget;
-
-  const captureRegionFromTarget = (
-    event: ReactPointerEvent<HTMLElement>,
-    bubbleId: ScheduleId,
-    fallback: "edge" | "body" | "text",
-  ) => {
-    const hit = hitTest({ target: event.target });
-    const region =
-      hit.kind === "hit" &&
-      hit.bubbleId === bubbleId &&
-      isSelectableBubbleRegion(hit.region)
-        ? hit.region
-        : fallback;
-    selectionGesture.captureOnPointerDown(
-      event,
-      bubbleId,
-      region,
-      selectedBubbleIds.includes(bubbleId),
-    );
-  };
-
-  const beginMove = (
-    bubble: SpeechBubble,
-    event: ReactPointerEvent<HTMLElement>,
-  ) => {
-    if (collapsedBubbleIds.has(bubble.id)) return;
-    if (!canEditDocument || editingBubbleId != null) return;
-    if (event.button !== 0) return;
-    event.stopPropagation();
-    captureRegionFromTarget(event, bubble.id, "body");
-    const wasSelectedAtDown = selectedBubbleIds.includes(bubble.id);
-    const soleActionAllowed = singleBubbleActionAllowed(
-      selectedBubbleIds,
-      selectedTaskIds,
-    );
-    const shouldStartMove = !(wasSelectedAtDown && !soleActionAllowed);
-    if ("setPointerCapture" in event.currentTarget) {
-      event.currentTarget.setPointerCapture(event.pointerId);
-    }
-    if (!shouldStartMove) return;
-    const selectionAtPress = captureSpeechBubbleSelectionAtPress(
-      selectedBubbleIds,
-      selectedTaskIds,
-    );
-    const startDx =
-      liveDxDy?.id === bubble.id ? liveDxDy.dx : bubble.dx;
-    const startDy =
-      liveDxDy?.id === bubble.id ? liveDxDy.dy : bubble.dy;
-    dragRef.current = {
-      kind: "move",
-      bubbleId: bubble.id,
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      startDx,
-      startDy,
-      nextDx: startDx,
-      nextDy: startDy,
-      moved: false,
-      wasSelectedAtDown,
-      selectionAtPress,
-    };
-    onDraggingChange?.(true);
-  };
-
-  const beginWidthResize = (
-    bubble: SpeechBubble,
-    event: ReactPointerEvent<HTMLElement>,
-    widthEdge: SpeechBubbleWidthEdge,
-  ) => {
-    captureRegionFromTarget(event, bubble.id, "edge");
-    if ("setPointerCapture" in event.currentTarget) {
-      event.currentTarget.setPointerCapture(event.pointerId);
-    }
-    if (
-      !singleBubbleActionAllowed(selectedBubbleIds, selectedTaskIds)
-    ) {
-      return;
-    }
-    const startWidth =
-      liveWidth?.id === bubble.id ? liveWidth.width : bubble.width;
-    const startDx =
-      liveDxDy?.id === bubble.id ? liveDxDy.dx : bubble.dx;
-    const startDy =
-      liveDxDy?.id === bubble.id ? liveDxDy.dy : bubble.dy;
-    const selectionAtPress = captureSpeechBubbleSelectionAtPress(
-      selectedBubbleIds,
-      selectedTaskIds,
-    );
-    dragRef.current = {
-      kind: "width",
-      bubbleId: bubble.id,
-      pointerId: event.pointerId,
-      widthEdge,
-      startX: event.clientX,
-      startY: event.clientY,
-      startWidth,
-      startDx,
-      startDy,
-      nextWidth: startWidth,
-      nextDx: startDx,
-      moved: false,
-      wasSelectedAtDown: true,
-      selectionAtPress,
-    };
-    onDraggingChange?.(true);
-  };
-
-  const beginResizeHit = (
-    bubble: SpeechBubble,
-    event: ReactPointerEvent<HTMLElement>,
-  ) => {
-    const collapsed = collapsedBubbleIds.has(bubble.id);
-    const decision = speechBubblePointerDownDecision({
-      target: event.target,
-      button: event.button,
-      bubbleId: bubble.id,
-      editingBubbleId,
-      linkMode,
-      canEditDocument,
-      bubbleCollapsed: collapsed,
-      bubbleSelected: selectedBubbleIds.includes(bubble.id),
-      allowMove: true,
-      allowResize: true,
-      listener: "edge",
-    });
-    if (decision.kind === "ignore") {
-      if (decision.stopPropagation) {
-        event.stopPropagation();
-      }
-      return;
-    }
-    event.stopPropagation();
-    if (decision.kind === "move") {
-      beginMove(bubble, event);
-      return;
-    }
-    if (decision.kind === "resize") {
-      beginWidthResize(bubble, event, decision.widthEdge);
-      return;
-    }
-    captureRegionFromTarget(event, bubble.id, decision.region);
-  };
 
   const collapseBubbleFromToggle = (bubbleId: ScheduleId) => {
     onToggleSpeechBubbleCollapsed?.(bubbleId);
