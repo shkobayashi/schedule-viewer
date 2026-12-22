@@ -3697,7 +3697,7 @@ describe("ChartBarBubbles chrome", () => {
     }
   });
 
-  it("interaction_bar_editOtherPart4ContextMenuCommitsNoMenu", async () => {
+  it("interaction_bar_editOtherCollapseToggleContextMenuCommitsNoMenu", async () => {
     cleanup();
     localStorage.clear();
     const { bubble, otherBubble } = await mountChartBarTwoBubblesForEditOther();

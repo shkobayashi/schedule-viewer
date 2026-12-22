@@ -1,6 +1,26 @@
 # 操作仕様のテストと実装順
 
-吹き出し操作をマウントしたアプリでどう検証するか、および既存実装を規則に揃える PR の進め方を読む文書である。部位の定義は [hit-regions.md](hit-regions.md) を参照する。機能シナリオ試験は `src/features/speech-bubble/feature-tests/`、単体試験は本番ファイルの隣、構造ガード試験は `guards/`、試験ハーネスは `test/` に置く。単体試験ファイルは、同じ basename の本番ファイルと 1 対 1 で並べる（`foo.ts` と `foo.test.ts`）。
+吹き出し操作をマウントしたアプリでどう検証するか、および既存実装を規則に揃える PR の進め方を読む文書である。部位の定義は [hit-regions.md](hit-regions.md) を参照する。主 FT・回帰ピン・ガードと、そのほかの試験の置き場は次の節に書く。単体試験ファイルは、同じ basename の本番ファイルと 1 対 1 で並べる（`foo.ts` と `foo.test.ts`）。
+
+## 試験の置き場
+
+### 主 FT
+
+主 FT は `src/features/speech-bubble/feature-tests/` に置く。部品マウントの `*.chrome.test.tsx` も主 FT として `feature-tests/` に置く。`SidebarBubbles.chrome.test.tsx` は部品マウントのまま `feature-tests/` にある。
+
+仕様単位と主 FT の対応の正本は [ft-map.md](ft-map.md) である。対応の検査は `npm run check:speech-bubble-ft-map` である。`ft-map.md` の「5か所要否」は、仕様が5か所同じと書いた操作について、5か所分の主 FT が要るか、代表1か所で足りるかを示す。5か所の重複試験を1本へまとめる作業は、この文書が指す今の置き場の話ではない。いまある試験ファイルは動かさない。
+
+### 回帰ピン
+
+回帰ピン候補の一覧は [ft-map.md](ft-map.md) の「回帰ピン候補の一覧」にある。件数は同文書の定量表と一致する（いま 11）。回帰ピン候補の試験ファイルは、この置き場説明では移さない。候補は主表の主 FT 件数に入れない。
+
+### ガード
+
+構造ガード試験は `src/features/speech-bubble/guards/` に置く。いまあるファイルは `bubbleSnapGeneric.guard.test.ts`、`chartBubbleViewport.guard.test.ts`、`speechBubbleFill.guard.test.ts`、`speechBubbleCollapseClearance.guard.test.ts` である。ガードを ESLint へ移す作業は、この置き場説明の対象外である。今は `guards/` の試験として残す。
+
+### そのほか（移さない）
+
+単体試験は本番ファイルの隣に置く。試験ハーネスは `test/` に置く。診断の長い移動試験は `hooks/useSpeechBubblePointerTrace.test.tsx` に残る。`components/SidebarBubbles.discard.test.tsx` は `components/` に残る。
 
 ## テスト
 
