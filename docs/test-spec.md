@@ -398,7 +398,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scripts/feature-file-index.test.mjs` | `parseFeatureFileResponsibility reads a leading 責務 line` | — |
 | `scripts/feature-file-index.test.mjs` | `parseFeatureFileResponsibility rejects a missing 責務 line` | — |
 | `scripts/feature-file-index.test.mjs` | `parseFeatureFileResponsibility rejects text without Japanese` | — |
-| `scripts/feature-file-index.test.mjs` | `parseFeatureFileResponsibility rejects text containing |` | — |
+| `scripts/feature-file-index.test.mjs` | `parseFeatureFileResponsibility rejects text containing \|` | — |
 | `scripts/feature-file-index.test.mjs` | `parseFeatureFileResponsibility rejects text longer than 80 characters` | — |
 | `scripts/feature-file-index.test.mjs` | `parseFeatureFileResponsibility rejects text that does not end with 。` | — |
 | `scripts/feature-file-index.test.mjs` | `collectFeatureFileIndexTargets excludes test files and docs` | — |
