@@ -104,7 +104,7 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | `ShortcutsDialog.tsx` | ショートカット一覧 |
 | `CommandPalette.tsx` | ⌘/Ctrl+K のコマンドパレット |
 | `Sidebar.tsx` | 左の行、階層の細い縦線（`hierarchyGuide.ts` が見えている行から本数を決める）、マイルストングループ名の行の右クリック、折りたたみ、切れた名前の全文、タスク行のクリック選択とホバー帯、左端の握りによる並べ替えと別グループへの移動、グループ行の握りによる並べ替えと別カテゴリへの移動、カテゴリ行の握りによる並べ替え、並べ替え中にポインタへ付く半透明の行または塊。説明用半透明は `.explanation-sidebar-veil`（DOM）。示すタスク行は `sidebar-row--explanation-mark` で枠線と `z-index` のみ（y は計算しない）。印に `color` があるときは inline の outline と下敷き、無いときは `kind` 用 CSS |
-| `Timeline.tsx` | チャート全体の配線（T5 後おおよそ 738 行）。日付ヘッダー Stage は `TimelineHeaderPanel`、本体 Konva Stage は `TimelineChartBodyStage`。ポインターの当たりは `useTimelinePointer`。親バー・タスクバー・選択時リサイズは T2。ドラッグ日付チップ・前後の線・接続アーク・系統プレビューと pan／系統ジェスチャは T3。説明は T4（各 Stage 最上段の `ExplanationKonvaVeilLayer.tsx`、VIEW-16 の短い文の吹き出しは `TimelineExplanationBalloons.tsx`）。`.timeline-body` 内で `TimelineChartBodyStage` の直後・`TimelineBodyExplanationBalloons` の直前に、保存した吹き出しを `src/features/speech-bubble/components/SidebarBubbles.tsx` と `src/features/speech-bubble/components/ChartBarBubbles.tsx` で重ねる。`target.kind: row` と吹き出し同士の子は `src/features/speech-bubble/model/bubbleLayout.ts`。`target.kind: bar` の根とその子は `src/features/speech-bubble/model/chartBarBubbleLayout.ts` と `taskBarLayout.ts` の棒矩形。畳みは展開時右上の「−」と、畳んだあとの東辺基準点を左端にした 18×18（× `--s`）の「+」ボタン（`sidebarBubbleCollapsedMarkerBox`）で切り替え、説明の `bubbleId` 枠も畳み時はその正方形に合わせる。背景・固定親行・イナズマ・本体ガイド・スペース pan・マイルストンホバーは T5 |
+| `Timeline.tsx` | チャート全体の配線（T5 後おおよそ 738 行）。日付ヘッダー Stage は `TimelineHeaderPanel`、本体 Konva Stage は `TimelineChartBodyStage`。ポインターの当たりは `useTimelinePointer`。親バー・タスクバー・選択時リサイズは T2。ドラッグ日付チップ・前後の線・接続アーク・系統プレビューと pan／系統ジェスチャは T3。説明は T4（各 Stage 最上段の `ExplanationKonvaVeilLayer.tsx`、VIEW-16 の短い文の吹き出しは `TimelineExplanationBalloons.tsx`）。`.timeline-body` 内で `TimelineChartBodyStage` の直後・`TimelineBodyExplanationBalloons` の直前に、保存した吹き出し用のホストを重ねる（部品は `src/features/speech-bubble/`）。背景・固定親行・イナズマ・本体ガイド・スペース pan・マイルストンホバーは T5 |
 | `TimelineChartBodyStage.tsx` | チャート本体の Konva `Stage` と Layer 束（T5） |
 | `TimelineBodyBackground.tsx` | `buildTimelineBodyBackgroundContent` — 行の色塗り・グリッド・横罫（T5） |
 | `TimelineStickyParentRows.tsx` | `buildTimelineStickyParentRowContent` — スクロール固定の親行（T5） |
@@ -126,24 +126,7 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | `ModalDialog.tsx` | 共通の枠。見出し右に × の閉じる（読み上げ名「閉じる」、ツールチップ Esc）。Escape、フォーカスの保持、背面の操作禁止。`#root` の `inert` は `useLayoutEffect` で付け外しし、閉じたあとの描画の前に外す |
 | `TaskNoteButton.tsx` | ノートの有無で色を分けるボタン |
 
-吹き出し（保存した注釈）の実装は `src/features/speech-bubble/` に置く。入口の一覧と層の決まりは [src/features/speech-bubble/docs/architecture.md](../src/features/speech-bubble/docs/architecture.md) を参照する。
-
-| ファイル | 役割 |
-| --- | --- |
-| `src/features/speech-bubble/components/SidebarBubbles.tsx` | 左一覧の吹き出しホスト |
-| `src/features/speech-bubble/components/ChartBarBubbles.tsx` | タスクバー吹き出し |
-| `src/features/speech-bubble/components/ChartMilestoneBubbles.tsx` | マイルストン吹き出し |
-| `src/features/speech-bubble/components/ChartLinkBubbles.tsx` | 前後・繋がり吹き出し |
-| `src/features/speech-bubble/components/SpeechBubbleBox.tsx` | 1 件の箱・畳み・辺の当たり |
-| `src/features/speech-bubble/components/SpeechBubbleLayer.tsx` | チャート上の共通操作層 |
-| `src/features/speech-bubble/components/ChartBubbleRetargetChrome.tsx` | 尾の当たりと付け替えクローム |
-| `src/features/speech-bubble/hooks/useSpeechBubbleTextEdit.ts` | 本文編集の確定とキー |
-| `src/features/speech-bubble/hooks/useSpeechBubblePointerTrace.ts` | ポインター診断の記録 |
-| `src/features/speech-bubble/model/bubbles.ts` | 文書の `bubbles` 検証と編集 |
-| `src/features/speech-bubble/model/bubbleLayout.ts` | 左一覧の配置 |
-| `src/features/speech-bubble/model/chartBarBubbleLayout.ts` | 棒吹き出しの配置 |
-| `src/features/speech-bubble/model/exportSpeechBubble.ts` | 書き出し用の吹き出しペイロード |
-| `src/features/speech-bubble/operations/speechBubbleAddMenu.ts` | 吹き出し追加メニュー項目 |
+吹き出し（保存した注釈）の実装は `src/features/speech-bubble/` に置く。機能内の置き場所と操作は [src/features/speech-bubble/AGENTS.md](../src/features/speech-bubble/AGENTS.md) と、その表が指す `docs/` を参照する。アプリ全体から触るのはホスト用部品と model の公開計算に限る。層の向きは本書「コードの境界」の表に従う。
 
 ### フック
 
