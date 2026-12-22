@@ -54,9 +54,8 @@
 | 起動中スケジュール相談 | [schedule-talk](../.cursor/skills/schedule-talk/SKILL.md) |
 | `/consult` 相談モード | [consult](../.cursor/skills/consult/SKILL.md) + [session.md](../.cursor/skills/consult/references/session.md) + [consult.mdc](../.cursor/rules/consult.mdc) |
 | 起動中の相談・試し計画（Issue #490 #344） | [schedule-talk/references/consultation-flow.md](../.cursor/skills/schedule-talk/references/consultation-flow.md) |
-| 吹き出しのポインター診断 | [speech-bubble-pointer-trace.mdc](../.cursor/rules/speech-bubble-pointer-trace.mdc)。開発ビルドだけの診断で、記録はオプトインで、読み取り専用である。本番の成果物に入れないことは [check-no-dev-trace-in-dist.mjs](../scripts/check-no-dev-trace-in-dist.mjs) が `npm run build` のあとで検査する |
+| 吹き出し機能 | [src/features/speech-bubble/AGENTS.md](../src/features/speech-bubble/AGENTS.md) と `docs/`（操作・スナップ・診断の on-demand 正本）。触るファイルに応じて [speech-bubble-architecture.mdc](../.cursor/rules/speech-bubble-architecture.mdc)、[speech-bubble-interaction.mdc](../.cursor/rules/speech-bubble-interaction.mdc)、[speech-bubble-snap.mdc](../.cursor/rules/speech-bubble-snap.mdc)、[speech-bubble-pointer-trace.mdc](../.cursor/rules/speech-bubble-pointer-trace.mdc) が glob で詳細へ案内する（本文は機能 `docs/` に委譲） |
 | 日本語（チャット含む） | [japanese-prose.mdc](../.cursor/rules/japanese-prose.mdc) **J1–J5**、[japanese-prose-examples.md](japanese-prose-examples.md)、[分析](japanese-prose-principles-analysis.md) |
-| 吹き出しのスナップ錨と追加の offer | [speech-bubble-snap.mdc](../.cursor/rules/speech-bubble-snap.mdc) |
 | スケジュール JSON | write-schedule（他リポジトリ可） |
 | メンバー / カレンダー / 色 / workspace / 拡張項目 | write-members, write-calendar, write-colors, write-workspace, write-fields |
 | スケジュール schema | [update-schedule-schema](../.cursor/skills/update-schedule-schema/SKILL.md) |

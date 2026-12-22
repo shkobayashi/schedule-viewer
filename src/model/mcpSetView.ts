@@ -10,7 +10,7 @@ import {
   hierarchyCollapseKey,
 } from "./rows";
 import { findTaskInDocument } from "./hierarchy";
-import { speechBubblesOrEmpty } from "./bubbles";
+import { speechBubblesOrEmpty } from "../features/speech-bubble/model/bubbles";
 import type { ScheduleDocument, ScheduleFilters, ScheduleId } from "./types";
 import type { GridTier } from "./timeline";
 

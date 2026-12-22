@@ -3718,7 +3718,7 @@ function validateConnections(doc) {
   return issues;
 }
 
-// src/model/bubbleLinkTarget.ts
+// src/features/speech-bubble/model/bubbleLinkTarget.ts
 function predecessorLinkExistsInDocument(doc, peerId, successorId) {
   const toTask = findTaskInDocument(doc.categories, doc.outline, successorId);
   return toTask?.predecessors.includes(peerId) ?? false;
@@ -3732,7 +3732,7 @@ function connectionLinkExistsInDocument(doc, id, peer) {
   );
 }
 
-// src/model/bubbleAttach.ts
+// src/features/speech-bubble/model/bubbleAttach.ts
 var BUBBLE_ATTACH_SIDES = /* @__PURE__ */ new Set([
   "top",
   "right",
@@ -3841,7 +3841,7 @@ function normalizeSpeechBubblesAttachInDocument(doc) {
   return anyChanged ? { ...doc, bubbles } : doc;
 }
 
-// src/model/bubbleGraph.ts
+// src/features/speech-bubble/model/bubbleGraph.ts
 function speechBubblesById(bubbles) {
   const map = /* @__PURE__ */ new Map();
   if (bubbles == null) return map;
@@ -3884,7 +3884,7 @@ function parseExplanationMarkColor(value) {
   return `#${body.toLowerCase()}`;
 }
 
-// src/model/bubbles.ts
+// src/features/speech-bubble/model/bubbles.ts
 var SPEECH_BUBBLE_FONT_SIZES = /* @__PURE__ */ new Set(["sm", "lg"]);
 function parseSpeechBubbleColor(value) {
   return parseExplanationMarkColor(value);

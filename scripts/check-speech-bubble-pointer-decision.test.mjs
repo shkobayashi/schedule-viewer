@@ -7,10 +7,14 @@ import { findSpeechBubblePointerDecisionViolations } from "./check-speech-bubble
 
 const repo = join(new URL("..", import.meta.url).pathname);
 
-const speechBubbleBoxPath = "src/components/SpeechBubbleBox.tsx";
-const sidebarBubblesPath = "src/components/SidebarBubbles.tsx";
-const speechBubbleLayerPath = "src/components/SpeechBubbleLayer.tsx";
-const selectionGesturePath = "src/hooks/useSpeechBubbleSelectionGesture.ts";
+const speechBubbleBoxPath =
+  "src/features/speech-bubble/components/SpeechBubbleBox.tsx";
+const sidebarBubblesPath =
+  "src/features/speech-bubble/components/SidebarBubbles.tsx";
+const speechBubbleLayerPath =
+  "src/features/speech-bubble/components/SpeechBubbleLayer.tsx";
+const selectionGesturePath =
+  "src/features/speech-bubble/hooks/useSpeechBubbleSelectionGesture.ts";
 
 function readRepoFile(relative) {
   return readFileSync(join(repo, relative), "utf8");

@@ -34,7 +34,7 @@ import type { ChartLinkKind } from "../model/chartLinkMode";
 import {
   singleBubbleActionAllowed,
   soleSelectedBubbleId,
-} from "../model/speechBubbleSelection";
+} from "../features/speech-bubble/model/speechBubbleSelection";
 import type { ScheduleId } from "../model/types";
 
 export type AppKeyTarget = {

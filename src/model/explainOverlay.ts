@@ -1,6 +1,6 @@
 import { daysBetween, parseDate } from "./dates";
 import { findTaskInDocument } from "./hierarchy";
-import { rowIndexForBubbleTarget } from "./bubbleLayout";
+import { rowIndexForBubbleTarget } from "../features/speech-bubble/model/bubbleLayout";
 import {
   findTaskRowInVisible,
   taskHiddenByCollapsedAncestors,

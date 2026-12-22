@@ -63,22 +63,22 @@ import { hasTaskTodos } from "./taskTodos";
 import {
   estimateSidebarBubbleMeasuredHeight,
   sidebarBubbleLayoutEnvForVisibleRows,
-} from "./bubbleLayout";
+} from "../features/speech-bubble/model/bubbleLayout";
 import {
   chartBarBubbleLayoutEnvFromTimeline,
   chartBarSpeechBubbles,
   layoutVisibleChartBarBubblePaints,
-} from "./chartBarBubbleLayout";
+} from "../features/speech-bubble/model/chartBarBubbleLayout";
 import {
   chartMilestoneBubbleLayoutEnvFromBand,
   chartMilestoneSpeechBubbles,
   layoutVisibleChartMilestoneBubblePaints,
-} from "./chartMilestoneBubbleLayout";
+} from "../features/speech-bubble/model/chartMilestoneBubbleLayout";
 import {
   chartLinkBubbleLayoutEnvFromTimeline,
   chartLinkSpeechBubbles,
   layoutVisibleChartLinkBubblePaints,
-} from "./chartLinkBubbleLayout";
+} from "../features/speech-bubble/model/chartLinkBubbleLayout";
 import type { MilestoneBandLayout } from "./milestones";
 import type { TimelineLinkPolyline } from "./timelineLinkPolylines";
 import { buildTimelineTaskAnchors } from "./timelineLiveAnchors";
@@ -88,8 +88,8 @@ import {
   resolveSpeechBubbleRowKind,
   rowNameMap,
   type SpeechBubbleRowKindMcp,
-} from "./bubbles";
-import { visibleSpeechBubbleIdSet } from "./speechBubbleVisibility";
+} from "../features/speech-bubble/model/bubbles";
+import { visibleSpeechBubbleIdSet } from "../features/speech-bubble/model/speechBubbleVisibility";
 import { filterTimelineBodyGuideLineMilestones } from "./timelineBodyGuideMilestones";
 import {
   NO_MILESTONE_FILTER,

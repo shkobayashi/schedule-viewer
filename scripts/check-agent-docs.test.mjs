@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import {
   CLAUSE_MOVE_SPLIT_REL,
   IMPLEMENT_CHANGE_SCREEN_REL,
+  collectAgentDocRelPaths,
   collectClauseMoveErrors,
   collectLinkErrors,
   extractMarkdownLinkTargets,
@@ -55,6 +56,35 @@ test("stripFencedCodeBlocks removes fenced links", () => {
   const md = "See [ok](ok.md)\n```md\n[hidden](missing.md)\n```\n";
   const stripped = stripFencedCodeBlocks(md);
   assert.deepEqual(extractMarkdownLinkTargets(stripped), ["ok.md"]);
+});
+
+test("collectAgentDocRelPaths includes nested feature AGENTS and docs", () => {
+  const root = tempRepoRoot();
+  writeMinimalAgentDocRoot(root);
+  fs.mkdirSync(path.join(root, ".cursor/skills"), { recursive: true });
+  fs.mkdirSync(path.join(root, "src/features/demo"), { recursive: true });
+  fs.mkdirSync(path.join(root, "src/features/demo/docs"), { recursive: true });
+  fs.writeFileSync(path.join(root, "src/features/demo/AGENTS.md"), "nested agents\n");
+  fs.writeFileSync(path.join(root, "src/features/demo/docs/guide.md"), "guide\n");
+  const rels = collectAgentDocRelPaths(root);
+  assert.ok(rels.includes("src/features/demo/AGENTS.md"));
+  assert.ok(rels.includes("src/features/demo/docs/guide.md"));
+});
+
+test("broken relative link in nested feature doc fails", () => {
+  const root = tempRepoRoot();
+  writeMinimalAgentDocRoot(root);
+  fs.mkdirSync(path.join(root, ".cursor/skills"), { recursive: true });
+  fs.mkdirSync(path.join(root, "src/features/demo/docs"), { recursive: true });
+  fs.writeFileSync(
+    path.join(root, "src/features/demo/docs/broken.md"),
+    "[x](missing-target.md)\n",
+  );
+  const errors = collectLinkErrors(root);
+  assert.ok(
+    errors.some((e) => e.includes("src/features/demo/docs/broken.md")),
+  );
+  assert.ok(errors.some((e) => e.includes("broken relative link")));
 });
 
 test("resolveRelativeFileLink rejects broken relative link", () => {

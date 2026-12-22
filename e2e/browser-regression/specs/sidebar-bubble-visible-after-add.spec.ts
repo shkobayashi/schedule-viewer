@@ -1,5 +1,5 @@
 import { expect, test } from "playwright/test";
-import { SPEECH_BUBBLE_DEFAULT_DX } from "../../../src/model/bubbles.ts";
+import { SPEECH_BUBBLE_DEFAULT_DX } from "../../../src/features/speech-bubble/model/bubbles.ts";
 import { ensureKonvaProbed } from "../helpers/probeSetup.ts";
 import { openContextMenuAt } from "../helpers/contextMenu.ts";
 import {

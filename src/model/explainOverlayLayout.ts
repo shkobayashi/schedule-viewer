@@ -17,7 +17,7 @@ import {
   sidebarBubbleDisplayBox,
   resolveSidebarBubbleMeasuredHeight,
   rowIndexForBubbleTarget,
-} from "./bubbleLayout";
+} from "../features/speech-bubble/model/bubbleLayout";
 import type { MilestoneBandLayout } from "./milestones";
 import type { StickyDraw } from "./stickyRows";
 import {

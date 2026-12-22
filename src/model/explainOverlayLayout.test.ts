@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   layoutSidebarBubblePaint,
   sidebarBubbleDisplayBox,
-} from "./bubbleLayout";
+} from "../features/speech-bubble/model/bubbleLayout";
 import { parseDate } from "./dates";
 import type { VisibleRow } from "./types";
 import {

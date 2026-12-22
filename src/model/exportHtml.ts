@@ -52,7 +52,7 @@ import type {
 import {
   renderExportSpeechBubblesHtml,
   renderExportSpeechBubblesSvg,
-} from "./exportSpeechBubble";
+} from "../features/speech-bubble/model/exportSpeechBubble";
 import type { CalendarDocument } from "./calendarTypes";
 import { hatchPatternId, hatchPatternMarkup } from "./hatch";
 import { nonWorkingDayClipRects } from "./nonWorkingDay";
