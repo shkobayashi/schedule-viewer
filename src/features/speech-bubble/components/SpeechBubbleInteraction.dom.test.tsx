@@ -1855,6 +1855,171 @@ describe("SpeechBubbleInteraction", () => {
     await expectSelectedBubbleIds([CHART_LINK_CONN_BUBBLE]);
   }, 15000);
 
+  it("interaction_sidebar_tailDblclickSelectsOnly", async () => {
+    const place = "sidebar" as const;
+    const bubbleId = bubbleIdForPlace(place);
+    const dragGateTail: DragGateRow = "sidebar-tail";
+    await mountForSpeechBubblePlace(place, "/tmp/sbi/sidebar-tail-dbl.json");
+    const bubble = await bubbleHostForPlace(place, bubbleId);
+    await selectBody(bubble, bubbleId);
+    await recordDragGateSnapshot(bubble, bubbleId, dragGateTail);
+    const tail = gestureTargetForDragGateRow(dragGateTail, bubble, bubbleId);
+    const { clientX, clientY } = realPrimaryClickClientForDragGateTailGesture(dragGateTail, tail);
+    await realDoubleClick(tail, { clientX, clientY });
+    expect(within(bubble).queryByRole("textbox")).toBeNull();
+    await expectSelectedBubbleIds([bubbleId]);
+  }, 15000);
+
+  it("interaction_bar_tailDblclickSelectsOnly", async () => {
+    const place = "bar" as const;
+    const bubbleId = bubbleIdForPlace(place);
+    const dragGateTail: DragGateRow = "bar-tail";
+    await mountForSpeechBubblePlace(place, "/tmp/sbi/bar-tail-dbl.json");
+    const bubble = await bubbleHostForPlace(place, bubbleId);
+    await selectBody(bubble, bubbleId);
+    await recordDragGateSnapshot(bubble, bubbleId, dragGateTail);
+    const tail = gestureTargetForDragGateRow(dragGateTail, bubble, bubbleId);
+    const { clientX, clientY } = realPrimaryClickClientForDragGateTailGesture(dragGateTail, tail);
+    await realDoubleClick(tail, { clientX, clientY });
+    expect(within(bubble).queryByRole("textbox")).toBeNull();
+    await expectSelectedBubbleIds([bubbleId]);
+  }, 15000);
+
+  it("interaction_milestone_tailDblclickSelectsOnly", async () => {
+    const place = "milestone" as const;
+    const bubbleId = bubbleIdForPlace(place);
+    const dragGateTail: DragGateRow = "milestone-tail";
+    await mountForSpeechBubblePlace(place, "/tmp/sbi/ms-tail-dbl.json");
+    const bubble = await bubbleHostForPlace(place, bubbleId);
+    await selectBody(bubble, bubbleId);
+    await recordDragGateSnapshot(bubble, bubbleId, dragGateTail);
+    const tail = gestureTargetForDragGateRow(dragGateTail, bubble, bubbleId);
+    const { clientX, clientY } = realPrimaryClickClientForDragGateTailGesture(dragGateTail, tail);
+    await realDoubleClick(tail, { clientX, clientY });
+    expect(within(bubble).queryByRole("textbox")).toBeNull();
+    await expectSelectedBubbleIds([bubbleId]);
+  }, 15000);
+
+  it("interaction_predecessor_tailDblclickSelectsOnly", async () => {
+    const place = "predecessor" as const;
+    const bubbleId = bubbleIdForPlace(place);
+    const dragGateTail: DragGateRow = "predecessor-tail";
+    await mountForSpeechBubblePlace(place, "/tmp/sbi/pred-tail-dbl.json");
+    const bubble = await bubbleHostForPlace(place, bubbleId);
+    await selectBody(bubble, bubbleId);
+    await recordDragGateSnapshot(bubble, bubbleId, dragGateTail);
+    const tail = gestureTargetForDragGateRow(dragGateTail, bubble, bubbleId);
+    const { clientX, clientY } = realPrimaryClickClientForDragGateTailGesture(dragGateTail, tail);
+    await realDoubleClick(tail, { clientX, clientY });
+    expect(within(bubble).queryByRole("textbox")).toBeNull();
+    await expectSelectedBubbleIds([bubbleId]);
+  }, 15000);
+
+  it("interaction_connection_tailDblclickSelectsOnly", async () => {
+    const place = "connection" as const;
+    const bubbleId = bubbleIdForPlace(place);
+    const dragGateTail: DragGateRow = "connection-tail";
+    await mountForSpeechBubblePlace(place, "/tmp/sbi/conn-tail-dbl.json");
+    const bubble = await bubbleHostForPlace(place, bubbleId);
+    await selectBody(bubble, bubbleId);
+    await recordDragGateSnapshot(bubble, bubbleId, dragGateTail);
+    const tail = gestureTargetForDragGateRow(dragGateTail, bubble, bubbleId);
+    const { clientX, clientY } = realPrimaryClickClientForDragGateTailGesture(dragGateTail, tail);
+    await realDoubleClick(tail, { clientX, clientY });
+    expect(within(bubble).queryByRole("textbox")).toBeNull();
+    await expectSelectedBubbleIds([bubbleId]);
+  }, 15000);
+
+  it("interaction_sidebar_outsideDblclickDoesNotEdit", async () => {
+    const place = "sidebar" as const;
+    const bubbleId = bubbleIdForPlace(place);
+    await mountForSpeechBubblePlace(place, "/tmp/sbi/sidebar-outside-dbl.json");
+    const bubble = await bubbleHostForPlace(place, bubbleId);
+    await realPrimaryClick(bodyHost(bubble));
+    await expectSelectedBubbleIds([bubbleId]);
+    const outside = document.createElement("div");
+    document.body.appendChild(outside);
+    try {
+      await realDoubleClick(outside, { clientX: 10, clientY: 10 });
+      expect(document.querySelector(".sidebar-bubble-textarea")).toBeNull();
+      await expectSelectedBubbleIds([]);
+    } finally {
+      outside.remove();
+    }
+  }, 15000);
+
+  it("interaction_bar_outsideDblclickDoesNotEdit", async () => {
+    const place = "bar" as const;
+    const bubbleId = bubbleIdForPlace(place);
+    await mountForSpeechBubblePlace(place, "/tmp/sbi/bar-outside-dbl.json");
+    const bubble = await bubbleHostForPlace(place, bubbleId);
+    await realPrimaryClick(bodyHost(bubble));
+    await expectSelectedBubbleIds([bubbleId]);
+    const outside = document.createElement("div");
+    document.body.appendChild(outside);
+    try {
+      await realDoubleClick(outside, { clientX: 10, clientY: 10 });
+      expect(document.querySelector(".sidebar-bubble-textarea")).toBeNull();
+      await expectSelectedBubbleIds([]);
+    } finally {
+      outside.remove();
+    }
+  }, 15000);
+
+  it("interaction_milestone_outsideDblclickDoesNotEdit", async () => {
+    const place = "milestone" as const;
+    const bubbleId = bubbleIdForPlace(place);
+    await mountForSpeechBubblePlace(place, "/tmp/sbi/ms-outside-dbl.json");
+    const bubble = await bubbleHostForPlace(place, bubbleId);
+    await realPrimaryClick(bodyHost(bubble));
+    await expectSelectedBubbleIds([bubbleId]);
+    const outside = document.createElement("div");
+    document.body.appendChild(outside);
+    try {
+      await realDoubleClick(outside, { clientX: 10, clientY: 10 });
+      expect(document.querySelector(".sidebar-bubble-textarea")).toBeNull();
+      await expectSelectedBubbleIds([]);
+    } finally {
+      outside.remove();
+    }
+  }, 15000);
+
+  it("interaction_predecessor_outsideDblclickDoesNotEdit", async () => {
+    const place = "predecessor" as const;
+    const bubbleId = bubbleIdForPlace(place);
+    await mountForSpeechBubblePlace(place, "/tmp/sbi/pred-outside-dbl.json");
+    const bubble = await bubbleHostForPlace(place, bubbleId);
+    await realPrimaryClick(bodyHost(bubble));
+    await expectSelectedBubbleIds([bubbleId]);
+    const outside = document.createElement("div");
+    document.body.appendChild(outside);
+    try {
+      await realDoubleClick(outside, { clientX: 10, clientY: 10 });
+      expect(document.querySelector(".sidebar-bubble-textarea")).toBeNull();
+      await expectSelectedBubbleIds([]);
+    } finally {
+      outside.remove();
+    }
+  }, 15000);
+
+  it("interaction_connection_outsideDblclickDoesNotEdit", async () => {
+    const place = "connection" as const;
+    const bubbleId = bubbleIdForPlace(place);
+    await mountForSpeechBubblePlace(place, "/tmp/sbi/conn-outside-dbl.json");
+    const bubble = await bubbleHostForPlace(place, bubbleId);
+    await realPrimaryClick(bodyHost(bubble));
+    await expectSelectedBubbleIds([bubbleId]);
+    const outside = document.createElement("div");
+    document.body.appendChild(outside);
+    try {
+      await realDoubleClick(outside, { clientX: 10, clientY: 10 });
+      expect(document.querySelector(".sidebar-bubble-textarea")).toBeNull();
+      await expectSelectedBubbleIds([]);
+    } finally {
+      outside.remove();
+    }
+  }, 15000);
+
   it("interaction_sidebar_contextMenuOpensBubbleMenu", async () => {
     await mountApp(
       { path: "/tmp/sbi/sidebar-ctx.json", contents: smokeScheduleJsonWithExistingBubble() },

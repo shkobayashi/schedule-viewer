@@ -1462,6 +1462,16 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `interaction_milestone_edgeDblclickSelectsOnly` | EDIT-24 |
 | 同上 | `interaction_predecessor_edgeDblclickSelectsOnly` | EDIT-24 |
 | 同上 | `interaction_connection_edgeDblclickSelectsOnly` | EDIT-24 |
+| 同上 | `interaction_sidebar_tailDblclickSelectsOnly` | EDIT-24 |
+| 同上 | `interaction_bar_tailDblclickSelectsOnly` | EDIT-24 |
+| 同上 | `interaction_milestone_tailDblclickSelectsOnly` | EDIT-24 |
+| 同上 | `interaction_predecessor_tailDblclickSelectsOnly` | EDIT-24 |
+| 同上 | `interaction_connection_tailDblclickSelectsOnly` | EDIT-24 |
+| 同上 | `interaction_sidebar_outsideDblclickDoesNotEdit` | EDIT-24 |
+| 同上 | `interaction_bar_outsideDblclickDoesNotEdit` | EDIT-24 |
+| 同上 | `interaction_milestone_outsideDblclickDoesNotEdit` | EDIT-24 |
+| 同上 | `interaction_predecessor_outsideDblclickDoesNotEdit` | EDIT-24 |
+| 同上 | `interaction_connection_outsideDblclickDoesNotEdit` | EDIT-24 |
 | 同上 | `interaction_sidebar_editDoubleClickKeepsNative` | EDIT-24 |
 | 同上 | `interaction_bar_editDoubleClickKeepsNative` | EDIT-24 |
 | 同上 | `interaction_milestone_editDoubleClickKeepsNative` | EDIT-24 |
