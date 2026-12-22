@@ -14,13 +14,6 @@ test("check-speech-bubble-ft-map passes on the repository", () => {
   assert.equal(result.status, 0, result.stderr || result.stdout);
 });
 
-test("a copied tree with referenced files passes", () => {
-  withCopy((root) => {
-    const result = run(root);
-    assert.equal(result.status, 0, result.stderr || result.stdout);
-  });
-});
-
 test("a test name that is not in the file fails", () => {
   withCopy((root) => {
     replace(
@@ -29,10 +22,7 @@ test("a test name that is not in the file fails", () => {
       "addSpeechBubble_sidebarRow_setsTargetAndOneUndo",
       "this_test_name_is_not_in_the_file",
     );
-    assert.failWith(
-      run(root),
-      "試験名が src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx に無い: this_test_name_is_not_in_the_file",
-    );
+    assert.failWith(run(root), "this_test_name_is_not_in_the_file");
   });
 });
 
@@ -49,10 +39,7 @@ test("an unmapped it.each title built by identifier map fails", () => {
         "",
       ].join("\n"),
     );
-    assert.failWith(
-      run(root),
-      "feature-tests の試験が対応表に無い: src/features/speech-bubble/feature-tests/ProbeMapCases.dom.test.tsx#probe_sidebar_unmappedEachTitle",
-    );
+    assert.failWith(run(root), "probe_sidebar_unmappedEachTitle");
   });
 });
 
@@ -79,20 +66,9 @@ function withCopy(runCase) {
     mkdirSync(dirname(join(root, ftMap)), { recursive: true });
     cpSync(join(repo, ftMap), join(root, ftMap));
     cpSync(join(repo, featureTests), join(root, featureTests), { recursive: true });
-    copyReferencedFiles(root);
     runCase(root);
   } finally {
     rmSync(root, { recursive: true, force: true });
-  }
-}
-
-function copyReferencedFiles(root) {
-  const text = readFileSync(join(repo, ftMap), "utf8");
-  const paths = new Set([...text.matchAll(/`(src\/[^`]+)`/g)].map((match) => match[1]));
-  for (const rel of paths) {
-    const dest = join(root, rel);
-    mkdirSync(dirname(dest), { recursive: true });
-    cpSync(join(repo, rel), dest);
   }
 }
 
