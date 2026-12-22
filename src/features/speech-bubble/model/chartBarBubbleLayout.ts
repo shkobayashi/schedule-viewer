@@ -1,3 +1,5 @@
+// 責務: 棒に付く吹き出しの配置、追加位置、スナップ候補を計算する。
+
 import {
   bubbleAttachFraction,
   bubbleAttachPointOnBox,

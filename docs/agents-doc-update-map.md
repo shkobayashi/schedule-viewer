@@ -8,6 +8,7 @@ implement-change・cut-release・publish-user-manual は、**この表に従う*
 | 操作の入口 | [operation-entries.md](operation-entries.md)、[feature-checklist.md](feature-checklist.md)「操作の入口」 |
 | コードの境界・operations | [internal-spec.md](internal-spec.md)（層の向きが変わったとき） |
 | 吹き出し機能の内部の操作・配置・診断 | `src/features/speech-bubble/docs/` の該当文書（入口は [src/features/speech-bubble/AGENTS.md](../src/features/speech-bubble/AGENTS.md) の話題表） |
+| 吹き出しのファイル索引対象（本番 `.ts` / `.tsx` と `test/` 補助）の追加・削除、または先頭 `// 責務:` の変更 | `npm run generate:feature-file-index` で [src/features/speech-bubble/AGENTS.md](../src/features/speech-bubble/AGENTS.md) のマーカー囲み索引を再生成し、`npm run check:agent-docs` が通ること |
 | 機能 ID・チェックリスト行 | [feature-checklist.md](feature-checklist.md) |
 | JSON・schemaVersion | [data-format.md](data-format.md)、`docs/*.schema.json`。[update-schedule-schema](../.cursor/skills/update-schedule-schema/SKILL.md)。カレンダー・メンバー・色・workspace は各 write-* スキルと検証を同じ変更で |
 | モジュール・状態・Tauri・描画 | [internal-spec.md](internal-spec.md)（共有の層の向き、または画面組み立て・検証・書き出し・差分・MCP など吹き出し外の接点が変わったとき） |

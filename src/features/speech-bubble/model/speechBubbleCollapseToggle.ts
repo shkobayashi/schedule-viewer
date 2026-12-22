@@ -1,3 +1,5 @@
+// 責務: 畳む操作と展開操作のどちらを行うかを決める。
+
 import { BUBBLE_MOVE_THRESHOLD_PX } from "./speechBubbleGesture";
 
 export type SpeechBubbleCollapseToggleDecision =

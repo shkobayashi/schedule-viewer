@@ -1,3 +1,5 @@
+// 責務: いま画面に出ている吹き出しと、書き出し対象の吹き出しを選ぶ。
+
 import { visibleSpeechBubbleOrder } from "./bubbles";
 import {
   layoutVisibleSidebarBubblePaints,

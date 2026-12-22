@@ -1,3 +1,5 @@
+// 責務: 吹き出し1つの本文、畳み、装飾、辺と角の当たりを描く。
+
 import {
   useEffect,
   useLayoutEffect,

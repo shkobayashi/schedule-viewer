@@ -1,3 +1,5 @@
+// 責務: 展開中の吹き出し枠の太さを、試験で同じ見方で確かめる。
+
 import { expect } from "vitest";
 
 export function expectExpandedBubbleBorderWidths(

@@ -1,3 +1,5 @@
+// 責務: HTML・SVG・Excel 書き出し用に、吹き出しの図形と文字を組み立てる。
+
 import {
   chartBarBubbleLayoutEnvForExport,
   layoutVisibleChartBarBubblePaints,

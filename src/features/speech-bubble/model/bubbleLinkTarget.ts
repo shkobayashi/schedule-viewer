@@ -1,3 +1,5 @@
+// 責務: 前後関係と繋がりの線に、吹き出しを付けられるかを判定する。
+
 import { connectionPairKey } from "../../../model/connections";
 import { findTaskInDocument } from "../../../model/hierarchy";
 import type { ScheduleDocument, ScheduleId, SpeechBubbleTarget } from "../../../model/types";

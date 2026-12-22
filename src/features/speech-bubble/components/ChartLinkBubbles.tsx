@@ -1,3 +1,5 @@
+// 責務: 前後線と繋がり線の吹き出しについて、線専用の位置計算とデータを共通層へ渡す。
+
 import { useMemo } from "react";
 import type { SpeechBubbleKindResolver } from "./SpeechBubbleLayer";
 import {

@@ -1,3 +1,5 @@
+// 責務: 部位へのポインター操作から、吹き出しの選択ジェスチャを決める。
+
 import { useCallback, useEffect, useRef } from "react";
 import type { SpeechBubbleHitRegion } from "../model/speechBubbleGesture";
 import {

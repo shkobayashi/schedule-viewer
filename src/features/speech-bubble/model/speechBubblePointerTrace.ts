@@ -1,3 +1,5 @@
+// 責務: 開発用ポインター診断の記録内容と、有効・無効の状態を持つ。
+
 import type { SpeechBubbleHitResult } from "./speechBubbleGesture";
 
 export const SPEECH_BUBBLE_POINTER_TRACE_LIMIT = 500;

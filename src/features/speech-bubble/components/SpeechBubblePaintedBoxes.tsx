@@ -1,3 +1,5 @@
+// 責務: 計算済みの配置から、箱と本文をまとめて描く。
+
 import type {
   CSSProperties,
   KeyboardEvent as ReactKeyboardEvent,

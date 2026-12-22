@@ -1,3 +1,5 @@
+// 責務: 吹き出し枠の太さ段階を、描画用のピクセル幅へ変換する。
+
 export type SpeechBubbleBorderWidthLevel = "thin" | "standard" | "thick";
 
 export function speechBubbleBorderPx(

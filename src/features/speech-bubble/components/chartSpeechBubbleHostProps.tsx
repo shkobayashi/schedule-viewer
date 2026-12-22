@@ -1,3 +1,5 @@
+// 責務: 棒・菱形・繋がりのホストが共通で使う操作 props を層へ渡す。
+
 import type { MutableRefObject } from "react";
 import {
   SpeechBubbleLayer,

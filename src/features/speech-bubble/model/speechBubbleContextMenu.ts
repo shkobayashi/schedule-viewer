@@ -1,3 +1,5 @@
+// 責務: 右クリックでメニューを出すか、編集中の確定にするかを決める。
+
 import { speechBubbleEditPressDecision } from "./speechBubbleEditPress";
 
 export type SpeechBubbleContextMenuDecision =
