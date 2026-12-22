@@ -81,5 +81,21 @@ describe("bubbleSnapAnchor", () => {
         [],
       ),
     ).toBe(false);
+    const child: SpeechBubble = {
+      id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+      target: { kind: "bubble", id: dragging.id },
+      attach: { side: "right", ratio: 0.5 },
+      dx: 0,
+      dy: 0,
+      width: 80,
+      text: "child",
+    };
+    expect(
+      isBubbleSnapAnchorUncommittable(
+        minimalAnchor({ cycleBubbleId: child.id }),
+        dragging,
+        [dragging, child],
+      ),
+    ).toBe(true);
   });
 });

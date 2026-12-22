@@ -40,7 +40,7 @@ describe("useSpeechBubbleSelectionGesture", () => {
           pointerId: 1,
           clientX: 10,
           clientY: 10,
-          shiftKey: true,
+          shiftKey: false,
           ctrlKey: false,
           metaKey: false,
         },
@@ -56,7 +56,7 @@ describe("useSpeechBubbleSelectionGesture", () => {
           pointerId: 1,
           clientX: 10,
           clientY: 10,
-          shiftKey: false,
+          shiftKey: true,
           ctrlKey: false,
           metaKey: false,
           bubbles: true,
@@ -66,8 +66,8 @@ describe("useSpeechBubbleSelectionGesture", () => {
 
     const lastSelectedIds =
       setSelectedBubbleIds.mock.calls[setSelectedBubbleIds.mock.calls.length - 1]?.[0];
-    expect(lastSelectedIds).toEqual(["bubble-1"]);
-    expect(clearTaskSelection).toHaveBeenCalled();
+    expect(lastSelectedIds).toEqual(["other", "bubble-1"]);
+    expect(clearTaskSelection).not.toHaveBeenCalled();
   });
 
   it("pointermove modifiers reach speechBubbleSelectionAction when they differ from pointerdown", () => {
@@ -81,7 +81,7 @@ describe("useSpeechBubbleSelectionGesture", () => {
           pointerId: 1,
           clientX: 10,
           clientY: 10,
-          shiftKey: true,
+          shiftKey: false,
           ctrlKey: false,
           metaKey: false,
         },
@@ -92,12 +92,12 @@ describe("useSpeechBubbleSelectionGesture", () => {
     });
 
     act(() => {
-      result.current.applyMoveSelection(14, 10, 1, false, false, false);
+      result.current.applyMoveSelection(14, 10, 1, true, false, false);
     });
 
     const lastSelectedIds =
       setSelectedBubbleIds.mock.calls[setSelectedBubbleIds.mock.calls.length - 1]?.[0];
     expect(lastSelectedIds).toEqual(["bubble-1"]);
-    expect(clearTaskSelection).toHaveBeenCalled();
+    expect(clearTaskSelection).not.toHaveBeenCalled();
   });
 });
