@@ -43,7 +43,7 @@ EDIT-24（左一覧の吹き出し）および吹き出し表示・保存・書�
 | EDIT-24-ADD-CONNECTION | 繋がりの円弧を右クリックして追加すると、線上の5比率のいずれかへ付く。 | n/a | `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_connection_setsTargetAndOneUndo` | 端の id 順は辞書順で固定 | いいえ |
 | EDIT-24-ADD-BUBBLE-EXPANDED | 展開中の別吹き出しを右クリックして追加すると、その箱の辺中点（比率 0.5）に子吹き出しが付く。 | n/a | `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_expandedBubble_setsTargetAndOneUndo` | — | いいえ |
 | EDIT-24-ADD-BUBBLE-COLLAPSED | 畳んだ「+」を右クリックして追加すると、`side: right`・比率 0.5 で子が付く。 | n/a | `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_collapsedBubble_setsTargetAndOneUndo` | — | いいえ |
-| EDIT-24-ADD-DEFAULTS | 追加直後は dx 12・dy −40・幅 160・文「吹き出し」となり、取り消しは1段である。 | representative | `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_sidebarRow_setsTargetAndOneUndo`；`src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_chartBar_setsTargetAndOneUndo`；`src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_milestone_setsTargetAndOneUndo`；`src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_predecessor_setsTargetAndOneUndo`；`src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_brokenPredecessor_setsTargetAndOneUndo`；`src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_connection_setsTargetAndOneUndo`；`src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_expandedBubble_setsTargetAndOneUndo`；`src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_collapsedBubble_setsTargetAndOneUndo` | 数値の正規化は `bubbles.ts` | いいえ |
+| EDIT-24-ADD-DEFAULTS | 追加直後は dx 12・dy −40・幅 160・文「吹き出し」となり、取り消しは1段である。 | representative | `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_sidebarRow_setsTargetAndOneUndo`；`src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_chartBar_setsTargetAndOneUndo`；`src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_milestone_setsTargetAndOneUndo`；`src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_predecessor_setsTargetAndOneUndo`；`src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_brokenPredecessor_setsTargetAndOneUndo`；`src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_connection_setsTargetAndOneUndo`；`src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_expandedBubble_setsTargetAndOneUndo`；`src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_collapsedBubble_setsTargetAndOneUndo` | 数値の正規化は `src/features/speech-bubble/model/bubbles.ts` | いいえ |
 | EDIT-24-ADD-NO-MENU-WHILE-EDIT | 本文編集中の文字メニューには「吹き出しを追加」が出ない。 | representative | `src/features/speech-bubble/feature-tests/speechBubbleContextMenu.test.tsx` の `speechBubbleMenu_hidesAddItemWhileTextEditing` | `speechBubbleContextMenuDecision` | いいえ |
 
 ## EDIT-24 — 全体の表示と非表示
@@ -171,6 +171,571 @@ EDIT-24（左一覧の吹き出し）および吹き出し表示・保存・書�
 | EXPORT-01-EXCEL-DARK-BORDER | Excel の枠・引出し線色は画面がダークでもライトの `speechBubbleBorder` を使う。 | n/a | `src/model/exportExcel.test.ts` の `buildExcelExportPayload_darkSchemeStillUsesLightBubbleBorder` | — | はい（ダーク UI と Excel 色） |
 | EXPORT-01-EXCEL-CLIP | 日付列の左より左にはみ出した横位置は左辺に収め、極端な dy でも書き出しは成功する。 | n/a | `src/model/exportExcel.test.ts` の `buildExcelExportPayload_leftClippedBubblesKeepNegativeXAtFivePlaces`；`src/model/exportExcel.test.ts` の `buildExcelExportPayload_exportsBubbleWithNegativeDy` | `src/features/speech-bubble/model/exportSpeechBubble.test.ts` の `finiteExcelPx_nonFiniteBecomesZero` | はい（5か所・負オフセット） |
 | EXPORT-01-TEXT-ALIGN-OMIT | HTML・SVG・Excel の書き出しは `textAlign` を反映しない（省略時と同じ見た目）。 | n/a | `src/model/exportHtml.test.ts` の `exportSpeechBubble_textAlignLeavesHtmlSvgAndExcelUnchanged` | — | いいえ |
+
+---
+
+---
+
+## 主表に載せていない feature-tests の試験
+
+主表の主 FT 列に載せていない `feature-tests/` の試験である。パスと試験名はソースの `it` / `test` / `it.each` 先頭列と一字違わず対応する。
+
+### src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx
+
+- `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_brokenPredecessor_scrolledPaintsTailOnTarget`
+- `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_brokenPredecessor_scrolledSetsLiteralAttach`
+- `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_chartBar_scrolledPaintsTailOnTarget`
+- `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_chartBar_scrolledSetsLiteralAttach`
+- `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_collapsedBubble_scrolledPaintsTailOnTarget`
+- `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_collapsedBubble_scrolledSetsLiteralAttach`
+- `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_connection_scrolledPaintsTailOnTarget`
+- `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_connection_scrolledSetsLiteralAttach`
+- `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_expandedBubble_scrolledPaintsTailOnTarget`
+- `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_expandedBubble_scrolledSetsLiteralAttach`
+- `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_milestone_scrolledPaintsTailOnTarget`
+- `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_milestone_scrolledSetsLiteralAttach`
+- `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_predecessor_scrolledPaintsTailOnTarget`
+- `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_predecessor_scrolledSetsLiteralAttach`
+- `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_sidebarRow_scrolledPaintsTailOnTarget`
+- `src/features/speech-bubble/feature-tests/AddSpeechBubbleTargets.dom.test.tsx` の `addSpeechBubble_sidebarRow_scrolledSetsLiteralAttach`
+
+### src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx
+
+- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarBubbleEdge_absentWhenBubblesHidden`
+- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarBubbleEdge_absentWhenTaskFiltered`
+- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarBubbleEdge_absentWhenTaskRowCollapsed`
+- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarBubbleEdge_absentWhileCollapsed`
+- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarBubbleEdge_excludedFromMcpPng`
+- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarBubbleTextAlign_menuSetsCenterAndRightOnBodyAndInput`
+- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarBubble_edgeAndCornerHitsAtScale1`
+- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarBubble_edgeHitIs12pxAtScale2`
+- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarBubble_edgePointerDoesNotSelect`
+- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarBubble_editBottomEdgePressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarBubble_editCornerPressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarBubble_editEdgeContextMenuDoesNotOpen`
+- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarBubble_editEdgeDragDoesNotMove`
+- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarBubble_editOtherBubbleTextPressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarBubble_editOutsidePressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarBubble_editShellPressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarBubble_editTopEdgePressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarBubble_linkModePointerUpDoesNotSelect`
+- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarBubble_nonLeftEdgeDragDoesNotResize`
+- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarBubble_selectedBottomEdgeDragMovesLikeBody`
+- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarBubble_selectedTopEdgeDragMovesLikeBody`
+- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarBubble_tailPointerDoesNotSelect`
+- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarBubble_textPointerDoesNotSelect`
+- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarBubble_unselectedRightEdgeDragAt3pxMovesNotWidth`
+- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarChrome_boxAtLiteralPixelsWhenUiScale2`
+- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarChrome_childExpandKeepsDraggedOffset`
+- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarChrome_childExpandRestoresOffset`
+- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarChrome_childHiddenWhenParentCollapsed`
+- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarChrome_deleteTaskRemovesBubbleUndoRestores`
+- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarChrome_hiddenWhenTaskFilteredOut`
+- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarChrome_minusCollapsesClearsExplanation`
+- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarChrome_pointerDownDoesNotSelectInLinkMode`
+- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarChrome_retargetDragClearsWindowSelection`
+- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `chartBarChrome_showsRetargetHandleWhenSelected`
+- `src/features/speech-bubble/feature-tests/ChartBarBubbles.chrome.test.tsx` の `interaction_bar_editOtherPart4ContextMenuCommitsNoMenu`
+
+### src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx
+
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubbleEdge_absentWhenEndpointFiltered`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubbleEdge_absentWhileCollapsed`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubbleEdge_excludedFromMcpPng`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubbleTextAlign_menuSetsCenterAndRightOnBodyAndInput`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_bodyDragAt2pxDoesNotMove`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_bodyDragAt3pxMovesBox`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_bodyDragCommitClearsExplanationAndUndoRestores`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_dragAt3pxSelectsOnMove`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_edgeAndCornerHitsAtScale1`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_edgeHitIs12pxAtScale2`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_edgePointerDoesNotSelect`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_editBottomEdgePressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_editCornerPressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_editEdgeContextMenuDoesNotOpen`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_editEdgeDragDoesNotMove`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_editOtherBubbleTextPressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_editOutsidePressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_editShellPressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_editTopEdgePressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_escapeDuringMoveRestoresDxDyAndSelection`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_nonLeftDragDoesNotMove`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_nonLeftEdgeDragDoesNotResize`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_nonLeftPointerDoesNotSelect`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_pointerDownOnBodyDoesNotSelect`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_releaseOnBodySelectsUnselected`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_selectedBottomEdgeDragMovesLikeBody`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_selectedBottomLeftCornerIgnoresVertical`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_selectedBottomRightCornerIgnoresVertical`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_selectedLeftEdgeDragKeepsRightEdge`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_selectedLeftEdgeDragStopsAtWidth72`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_selectedRightEdgeCommitClearsExplanationAndUndoRestoresWidth`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_selectedRightEdgeDragWidensWidth`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_selectedTopEdgeDragMovesLikeBody`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_selectedTopLeftCornerIgnoresVertical`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_selectedTopRightCornerIgnoresVertical`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_shellDragPast3pxDoesNotMoveBox`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_tailPointerDoesNotSelect`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_textDragPast3pxMovesBox`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_textPointerDoesNotSelect`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_unselectedRightEdgeDragAt3pxMovesNotWidth`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_unselectedTailHitStrokeIsDrawnWidth`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionBubble_unselectedTailReleaseSelects`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionChrome_boxAtLiteralPixelsWhenUiScale2`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionChrome_childHiddenWhenParentCollapsed`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionChrome_deleteEndpointRemovesBubbleOneUndo`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionChrome_hiddenWhenBubblesHidden`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionChrome_hiddenWhenEndpointFilteredOut`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionChrome_pngIncludesBoxExcludesHandle`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionChrome_retargetPreview_dropOutsideKeepsExplanation`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionChrome_retargetPreview_followsPointerAndSnapsToCandidateCenter`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionChrome_retargetPreview_omittedFromMcpPng`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionChrome_retargetScalesHandleAtUiScale2`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartConnectionChrome_showsRetargetHandleAtLiteralPixels`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubbleEdge_absentWhenEndpointFiltered`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubbleEdge_absentWhileCollapsed`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubbleEdge_excludedFromMcpPng`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_bodyDragAt2pxDoesNotMove`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_bodyDragAt3pxMovesBox`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_bodyDragCommitClearsExplanationAndUndoRestores`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_dragAt3pxSelectsOnMove`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_dragBlocksRowHoverAndPress`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_edgeAndCornerHitsAtScale1`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_edgeHitIs12pxAtScale2`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_edgePointerDoesNotSelect`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_editBottomEdgePressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_editCornerPressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_editEdgeContextMenuDoesNotOpen`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_editEdgeDragDoesNotMove`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_editOtherBubbleTextPressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_editOutsidePressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_editShellPressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_editTopEdgePressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_escapeDuringMoveRestoresDxDyAndSelection`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_escapeDuringRetargetRestoresTarget`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_escapeDuringWidthResizeRestoresWidth`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_nonLeftDragDoesNotMove`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_nonLeftEdgeDragDoesNotResize`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_nonLeftPointerDoesNotSelect`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_pointerDownOnBodyDoesNotSelect`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_releaseOnBodySelectsUnselected`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_selectedBottomEdgeDragMovesLikeBody`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_selectedBottomLeftCornerIgnoresVertical`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_selectedBottomRightCornerIgnoresVertical`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_selectedLeftEdgeDragKeepsRightEdge`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_selectedLeftEdgeDragStopsAtWidth72`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_selectedRightEdgeCommitClearsExplanationAndUndoRestoresWidth`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_selectedRightEdgeDragWidensWidth`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_selectedTopEdgeDragMovesLikeBody`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_selectedTopLeftCornerIgnoresVertical`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_selectedTopRightCornerIgnoresVertical`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_shellDragPast3pxDoesNotMoveBox`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_tailPointerDoesNotSelect`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_textDragPast3pxMovesBox`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_textPointerDoesNotSelect`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_unselectedRightEdgeDragAt3pxMovesNotWidth`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_unselectedTailHitStrokeIsDrawnWidth`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorBubble_unselectedTailReleaseSelects`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorChrome_boxAtLiteralPixelsWhenUiScale2`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorChrome_childHiddenWhenParentCollapsed`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorChrome_editPlanClearPredecessorsRemovesBubbleUndoRestores`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorChrome_hiddenWhenBubblesHidden`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorChrome_hiddenWhenEndpointFilteredOut`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorChrome_minusCollapsesClearsExplanation`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorChrome_pngIncludesBoxExcludesHandle`
+- `src/features/speech-bubble/feature-tests/ChartLinkBubbles.chrome.test.tsx` の `chartPredecessorChrome_showsRetargetHandleWhenSelected`
+
+### src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx
+
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubbleEdge_absentWhenBubblesHidden`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubbleEdge_absentWhileCollapsed`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubbleEdge_excludedFromMcpPng`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubbleEdge_staysWhenTaskRowCollapsed`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubbleTextAlign_menuSetsCenterAndRightOnBodyAndInput`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_bodyDragAt2pxDoesNotMove`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_bodyDragAt3pxMovesBox`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_bodyDragCommitClearsExplanationAndUndoRestores`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_dragAt3pxSelectsOnMove`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_dragBlocksRowHoverAndPress`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_edgeAndCornerHitsAtScale1`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_edgeHitIs12pxAtScale2`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_edgePointerDoesNotSelect`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_editBottomEdgePressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_editCornerPressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_editEdgeContextMenuDoesNotOpen`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_editEdgeDragDoesNotMove`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_editOtherBubbleTextPressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_editOutsidePressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_editShellPressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_editTopEdgePressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_escapeDuringMoveRestoresDxDyAndSelection`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_escapeDuringRetargetRestoresTarget`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_escapeDuringWidthResizeRestoresWidth`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_nonLeftDragDoesNotMove`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_nonLeftEdgeDragDoesNotResize`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_nonLeftPointerDoesNotSelect`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_pointerDownOnBodyDoesNotSelect`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_releaseOnBodySelectsUnselected`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_selectedBottomEdgeDragMovesLikeBody`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_selectedBottomLeftCornerIgnoresVertical`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_selectedBottomRightCornerIgnoresVertical`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_selectedLeftEdgeDragKeepsRightEdge`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_selectedLeftEdgeDragStopsAtWidth72`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_selectedRightEdgeCommitClearsExplanationAndUndoRestoresWidth`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_selectedRightEdgeDragWidensWidth`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_selectedTopEdgeDragMovesLikeBody`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_selectedTopLeftCornerIgnoresVertical`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_selectedTopRightCornerIgnoresVertical`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_shellDragPast3pxDoesNotMoveBox`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_tailPointerDoesNotSelect`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_textDragPast3pxMovesBox`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_textPointerDoesNotSelect`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_unselectedRightEdgeDragAt3pxMovesNotWidth`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_unselectedTailHitStrokeIsDrawnWidth`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneBubble_unselectedTailReleaseSelects`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneChrome_boxAtLiteralPixelsWhenUiScale2`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneChrome_childHiddenWhenParentCollapsed`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneChrome_hiddenWhenBubblesHidden`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneChrome_hiddenWhenMilestoneDisplayOff`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneChrome_minusCollapsesClearsExplanation`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneChrome_pngIncludesBoxExcludesHandle`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneChrome_showsRetargetHandleWhenSelected`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneChrome_staysWhenTaskRowCollapsed`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneCollapsedPlus_keepsSelectionAndShowsNoTail`
+- `src/features/speech-bubble/feature-tests/ChartMilestoneBubbles.chrome.test.tsx` の `chartMilestoneUnselectedTail_staysWhenTaskRowCollapsed`
+
+### src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx
+
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `Escape restores edit text; composing Enter does not commit`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `add then Enter commits; Shift+Enter keeps edit mode open`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `bubbleOnBubble_collapseParent_hidesChildDom_keepsTwoBubblesInDocument`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `bubbleOnBubble_dropOnSelfReverts`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `bubbleOnBubble_expandKeepsDraggedChildOffset`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `bubbleOnBubble_expandRestoresChildOffset`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `clears bubble selection when clicking a row outside the bubble`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `collapseMarker_replacesBubbleBodyUntilKeyboardExpands`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `collapseToggleButton_collapsesThenPlusExpands`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `creates, edits, drags, undoes, deletes, and hides culled bubbles`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `deletes only the selected bubble with Delete and restores task delete after deselect`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `does not auto-select a preloaded bubble after pending window startup when rows appear`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `does not auto-select bubbles on load and Delete removes nothing`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `does not auto-select or open text editor after MCP addBubble`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `explanationBanner_pointerDoesNotSelectText`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `hover alone does not edit; Delete while editing does not delete bubble`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `interaction_sidebar_editOtherPart4Button0StillToggles`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `interaction_sidebar_editOtherPart4ContextMenuCommitsNoMenu`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `reselects bubble after undo when MCP addBubble and deleteBubble run together`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `reselects bubble after undo when replace_schedule added it with row order change`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `reselects bubble after undo when replace_schedule document adds a new bubble`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `reselects bubble after undo when two MCP addBubble ops ran at once`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `reselects restored middle bubble after undo so Delete removes it only`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `retargetBubble_clearsExplanationWhenCommitSucceeds`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `retargetBubble_dropElsewhereLeavesDocumentUnchanged`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `retargetBubble_dropOnRowKeepsScreenPosition`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `retargetBubble_dropOutsideRadiusKeepsExplanationBand`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `retargetBubble_isOneUndoStep`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `retargetBubble_keepsExplanationBandDuringDrag`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `rowNameDialog_keepsNameSelection`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `searchInput_copyAndPasteKeepSelection`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `searchInput_keepsTextSelection`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `shows the new bubble when addBubble arrives while bubbles are hidden`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubbleEdge_absentWhenBubblesHidden`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubbleEdge_absentWhileCollapsed`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubbleEdge_excludedFromMcpPng`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubbleEdge_hiddenWhenRowCollapsed`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubbleEdge_hiddenWhenRowFiltered`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubbleEdge_hitIs12pxAndCorner20pxAtScale2`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubbleEdge_omittedFromExportHtml`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubbleTextAlign_centerBodyAlignUnchangedAtDisplayScale2`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubbleTextAlign_centerStaysDuringExplanation`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubbleTextAlign_collapsedPlusUnchanged`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubbleTextAlign_defaultOmitsFileKeyAndKeepsStart`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubbleTextAlign_editPlanSetsCenterOnBody`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubbleTextAlign_menuSetsCenterAndRightOnBodyAndInput`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubbleTextAlign_saveAndReopenKeepsCenter`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubbleTextAlign_undoRedoAndUnsavedMark`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_dragAt2pxStaysUnselectedUntilUp`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_dragAt3pxSelectsOnMove`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_dragReleaseOutsideKeepsSelection`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_edgeAndCornerHitsAtScale1`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_edgePointerDoesNotSelect`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_editBottomEdgePressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_editCornerPressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_editCtrlEdgePressCommitsSingleSelection`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_editCtrlEnterCommitsChangedText`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_editEdgeContextMenuDoesNotOpen`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_editEdgeDragDoesNotMove`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_editEnterCommitsChangedText`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_editEscapeRestoresOriginalText`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_editHidesHandleAndDoesNotMoveFocus`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_editImeEnterKeepsEditing`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_editMetaEdgePressCommitsSingleSelection`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_editMetaEnterCommitsChangedText`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_editOtherBubbleTextPressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_editOtherToggleKeepsEditingAndCollapses`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_editOutsidePressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_editReeditTextareaContextMenuNotPrevented`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_editShellPressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_editShiftEdgePressCommitsSingleSelection`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_editTopEdgePressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_editorKeepsTextSelection`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_escapeBefore3pxOnBodyStillSelects`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_escapeDuringMoveRestoresDxDyAndSelection`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_escapeDuringMoveWithFirstRunCardRestoresDxDy`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_escapeDuringRetargetRestoresTargetAndSelection`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_escapeDuringWidthResizeBefore3pxRestoresWidth`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_escapeDuringWidthResizeRestoresWidth`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_escapeOnSelectedTailAtZeroPxRestoresTarget`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_nonLeftEdgeDragDoesNotResize`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_nonLeftPointerDoesNotSelect`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_outsidePointerUpClearsOnRelease`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_outsidePointerUpOnTailClassKeepsSelection`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_pointerDownOnBodyDoesNotSelect`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_releaseOnBodySelectsUnselected`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_resizeHandleReleaseSelectsWithoutWidthCommit`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_resizeHandleReturnUnder3pxDoesNotCommitWidth`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_retargetCandidateActivatesWhileOtherBubbleDoesNot`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_selectedBottomEdgeDragMovesLikeBody`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_selectedBottomLeftCornerIgnoresVertical`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_selectedBottomRightCornerIgnoresVertical`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_selectedLeftEdgeDragKeepsRightEdge`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_selectedLeftEdgeDragStopsAtWidth72`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_selectedRightEdgeCommitClearsExplanationAndUndoRestoresWidth`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_selectedRightEdgeDragWidensWidth`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_selectedTopEdgeDragMovesLikeBody`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_selectedTopLeftCornerIgnoresVertical`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_selectedTopRightCornerIgnoresVertical`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_shellReleaseSelectsUnselected`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_tailPointerDoesNotSelect`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_textDragStartDoesNotOpenDropError`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_textPointerDoesNotSelect`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_textReleaseSelectsUnselected`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_unselectedRightEdgeDragAt3pxMovesNotWidth`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_unselectedTailDragAt3pxSelectsAndStays`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_unselectedTailHitMatchesDrawnLine`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_unselectedTailReleaseClearsPendingRetarget`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_unselectedTailReleaseSelects`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarBubble_widthFloorKeepsFullText`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarChildRetarget_dropOnRightMidpointCommitsBar`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarChildRetarget_showsFourBarCandidates`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarCollapsedPlus_keepsSelectionAndShowsNoTail`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarRowRetarget_showsFourBarCandidates`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarUnselectedTail_absentWhenBubblesHidden`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarUnselectedTail_absentWhileCollapsed`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarUnselectedTail_excludedFromMcpPng`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarUnselectedTail_hiddenWhenRowCollapsed`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarUnselectedTail_hiddenWhenRowFiltered`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarUnselectedTail_omittedFromExportHtml`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarUnselectedTail_staysDuringExplanationAndSelectDoesNotClearBand`
+- `src/features/speech-bubble/feature-tests/Sidebar.bubbles.dom.test.tsx` の `sidebarUnselectedTail_strokeStays1_5AtScale2`
+
+### src/features/speech-bubble/feature-tests/SpeechBubbleBorderContrast.dom.test.tsx
+
+- `src/features/speech-bubble/feature-tests/SpeechBubbleBorderContrast.dom.test.tsx` の `speechBubbleBorderContrast_oldDarkBorderWouldFailContrast`
+
+### src/features/speech-bubble/feature-tests/SpeechBubbleCollapseClearance.dom.test.tsx
+
+- `src/features/speech-bubble/feature-tests/SpeechBubbleCollapseClearance.dom.test.tsx` の `speechBubbleCollapseClearance_bodyAndTextareaReserveToggleAtFivePlaces`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleCollapseClearance.dom.test.tsx` の `speechBubbleCollapseClearance_cssRightPadClearsToggle`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleCollapseClearance.dom.test.tsx` の `speechBubbleCollapseClearance_paddingScalesAtUiScale2`
+
+### src/features/speech-bubble/feature-tests/SpeechBubbleEditChartHit.dom.test.tsx
+
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditChartHit.dom.test.tsx` の `chartConnectionBubble_editArcPressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditChartHit.dom.test.tsx` の `chartMilestoneBubble_editDiamondPressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditChartHit.dom.test.tsx` の `chartPredecessorBubble_editLinePressCommitsAndKeepsSelection`
+
+### src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx
+
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_bar_blankTextNotSaved`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_bar_diffStripHandleClickRuns`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_bar_otherBarPressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_bar_secondRowClickSelectsRow`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_bar_textareaContextMenuKeepsEditing`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_bar_textareaPointerDownKeepsEditing`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_bar_todayClickRuns`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_bar_unchangedTextLeavesUndoDisabled`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_bar_undoClickRuns`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_connection_blankTextNotSaved`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_connection_diffStripHandleClickRuns`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_connection_otherBarPressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_connection_secondRowClickSelectsRow`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_connection_textareaContextMenuKeepsEditing`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_connection_textareaPointerDownKeepsEditing`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_connection_todayClickRuns`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_connection_unchangedTextLeavesUndoDisabled`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_connection_undoClickRuns`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_milestone_blankTextNotSaved`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_milestone_diffStripHandleClickRuns`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_milestone_otherBarPressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_milestone_secondRowClickSelectsRow`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_milestone_textareaContextMenuKeepsEditing`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_milestone_textareaPointerDownKeepsEditing`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_milestone_todayClickRuns`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_milestone_unchangedTextLeavesUndoDisabled`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_milestone_undoClickRuns`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_predecessor_blankTextNotSaved`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_predecessor_diffStripHandleClickRuns`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_predecessor_otherBarPressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_predecessor_secondRowClickSelectsRow`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_predecessor_textareaContextMenuKeepsEditing`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_predecessor_textareaPointerDownKeepsEditing`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_predecessor_todayClickRuns`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_predecessor_unchangedTextLeavesUndoDisabled`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_predecessor_undoClickRuns`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_sidebar_diffStripHandleClickRuns`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_sidebar_otherBarPressCommitsAndKeepsSelection`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_sidebar_secondRowClickSelectsRow`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_sidebar_textareaContextMenuKeepsEditing`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_sidebar_textareaPointerDownKeepsEditing`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_sidebar_todayClickRuns`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_sidebar_unchangedTextLeavesUndoDisabled`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleEditPress.dom.test.tsx` の `editPress_sidebar_undoClickRuns`
+
+### src/features/speech-bubble/feature-tests/SpeechBubbleFill.dom.test.tsx
+
+- `src/features/speech-bubble/feature-tests/SpeechBubbleFill.dom.test.tsx` の `speechBubbleFill_guardRejectsFillOnBody`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleFill.dom.test.tsx` の `speechBubbleFill_shellHasFillAndBodyIsClearAtFivePlaces`
+
+### src/features/speech-bubble/feature-tests/SpeechBubbleHostConsolidate.dom.test.tsx
+
+- `src/features/speech-bubble/feature-tests/SpeechBubbleHostConsolidate.dom.test.tsx` の `hostConsolidate_bar_selectedBodyDragAt3pxMoves`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleHostConsolidate.dom.test.tsx` の `hostConsolidate_connection_selectedBodyDragAt3pxMoves`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleHostConsolidate.dom.test.tsx` の `hostConsolidate_linkModeChartOverlaysAriaHidden`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleHostConsolidate.dom.test.tsx` の `hostConsolidate_milestone_selectedBodyDragAt3pxMoves`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleHostConsolidate.dom.test.tsx` の `hostConsolidate_predecessor_selectedBodyDragAt3pxMoves`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleHostConsolidate.dom.test.tsx` の `hostConsolidate_sidebar_buttons0MoveCancelsRetarget`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleHostConsolidate.dom.test.tsx` の `hostConsolidate_sidebar_selectedBodyDragAt3pxMoves`
+
+### src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx
+
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_collapsedMarkerDblclickDoesNothing`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_collapsed_selected_linkMode_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_collapsed_selected_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_collapsed_unselected_linkMode_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_collapsed_unselected_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_contextMenuOpensBubbleMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_editDoubleClickKeepsNative`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_expanded_selected_linkMode_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_expanded_selected_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_expanded_unselected_linkMode_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_expanded_unselected_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_outsideDblclickDoesNotStartEdit`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_pointerDownCapture`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_tailDblclickSelectsOnly`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_toggleDblclickDoesNothing`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_bar_tripleClickSelectsAll`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_collapsedMarkerDblclickDoesNothing`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_collapsed_selected_linkMode_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_collapsed_selected_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_collapsed_unselected_linkMode_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_collapsed_unselected_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_contextMenuOpensBubbleMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_editDoubleClickKeepsNative`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_expanded_selected_linkMode_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_expanded_selected_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_expanded_unselected_linkMode_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_expanded_unselected_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_pointerDownCapture`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_tailDblclickSelectsOnly`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_toggleDblclickDoesNothing`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_connection_tripleClickSelectsAll`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_collapsedMarkerDblclickDoesNothing`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_collapsed_selected_linkMode_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_collapsed_selected_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_collapsed_unselected_linkMode_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_collapsed_unselected_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_contextMenuOpensBubbleMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_editDoubleClickKeepsNative`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_expanded_selected_linkMode_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_expanded_selected_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_expanded_unselected_linkMode_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_expanded_unselected_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_pointerDownCapture`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_tailDblclickSelectsOnly`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_toggleDblclickDoesNothing`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_milestone_tripleClickSelectsAll`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_collapsedMarkerDblclickDoesNothing`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_collapsed_selected_linkMode_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_collapsed_selected_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_collapsed_unselected_linkMode_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_collapsed_unselected_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_contextMenuOpensBubbleMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_editDoubleClickKeepsNative`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_expanded_selected_linkMode_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_expanded_selected_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_expanded_unselected_linkMode_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_expanded_unselected_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_pointerDownCapture`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_tailDblclickSelectsOnly`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_toggleDblclickDoesNothing`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_predecessor_tripleClickSelectsAll`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_collapsedMarkerDblclickDoesNothing`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_collapsed_selected_linkMode_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_collapsed_selected_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_collapsed_unselected_linkMode_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_collapsed_unselected_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_contextMenuOpensBubbleMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_editDoubleClickKeepsNative`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_expanded_selected_linkMode_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_expanded_selected_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_expanded_unselected_linkMode_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_expanded_unselected_part4ContextMenu`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_outsideDblclickDoesNotStartEdit`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_pointerDownCapture`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_tailDblclickSelectsOnly`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_toggleDblclickDoesNothing`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `interaction_sidebar_tripleClickSelectsAll`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `speechBubble_buttons0MoveWithoutPointerUpDoesNotDrag`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `speechBubble_lostPointerCaptureAfterMoveDoesNotCommit`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `speechBubble_pointerCancelAfterMoveDoesNotCommit`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `speechBubble_pressDragReleaseCommitsOneUndo`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `speechBubble_pressDragReleaseStillMoves`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleInteraction.dom.test.tsx` の `speechBubble_webkitFlushThenButtons1MoveDoesNotDrag`
+
+### src/features/speech-bubble/feature-tests/SpeechBubbleMultiSelect.dom.test.tsx
+
+- `src/features/speech-bubble/feature-tests/SpeechBubbleMultiSelect.dom.test.tsx` の `editCommit_chartBarEditClearsTaskSoDragAndRetargetStart`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleMultiSelect.dom.test.tsx` の `editCommit_sidebarAddClearsTaskSoDragAndRetargetStart`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleMultiSelect.dom.test.tsx` の `multiSelect_blocksEnterF2AndKeyCollapse`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleMultiSelect.dom.test.tsx` の `multiSelect_bubbleAndTaskStayTogether`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleMultiSelect.dom.test.tsx` の `multiSelect_collapsedLinkModeAndEditingDoNotAdd`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleMultiSelect.dom.test.tsx` の `multiSelect_enterUsesSharedHoverBeforeSelection`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleMultiSelect.dom.test.tsx` の `multiSelect_escRestoresPressSelection`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleMultiSelect.dom.test.tsx` の `multiSelect_f2UsesSoleSelectionNotHover`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleMultiSelect.dom.test.tsx` の `multiSelect_hoverEnterAndKeyCollapseWhenNothingSelected`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleMultiSelect.dom.test.tsx` の `multiSelect_macCtrlDoesNotToggle`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleMultiSelect.dom.test.tsx` の `multiSelect_plainClickClearsTheOtherKind`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleMultiSelect.dom.test.tsx` の `multiSelect_shiftClickEndsDoesNotSelectMiddle`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleMultiSelect.dom.test.tsx` の `multiSelect_taskOnlyMultiSelectStillMoves`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleMultiSelect.dom.test.tsx` の `multiSelect_unselectedBubbleDragStartsWhileTaskSelected`
+- `src/features/speech-bubble/feature-tests/SpeechBubbleMultiSelect.dom.test.tsx` の `multiSelect_unselectedTaskBarDragAfterBubbleSelected`
+
+### src/features/speech-bubble/feature-tests/SpeechBubblePointerTracePlaces.dom.test.tsx
+
+- `src/features/speech-bubble/feature-tests/SpeechBubblePointerTracePlaces.dom.test.tsx` の `pointer trace records press then drag-start for every bubble place`
+- `src/features/speech-bubble/feature-tests/SpeechBubblePointerTracePlaces.dom.test.tsx` の `pointer trace records press then drag-start once from the retarget handle at every bubble place`
+- `src/features/speech-bubble/feature-tests/SpeechBubblePointerTracePlaces.dom.test.tsx` の `pointer trace records press then drag-start once from the retarget hit at every bubble place`
+
+### src/features/speech-bubble/feature-tests/speechBubbleContextMenu.test.tsx
+
+- `src/features/speech-bubble/feature-tests/speechBubbleContextMenu.test.tsx` の `speechBubbleMenu_colorInputFiresChangeInDom`
+- `src/features/speech-bubble/feature-tests/speechBubbleContextMenu.test.tsx` の `speechBubbleMenu_commitsFillOnBubble`
+- `src/features/speech-bubble/feature-tests/speechBubbleContextMenu.test.tsx` の `speechBubbleMenu_commitsTextColorOnBubble`
+- `src/features/speech-bubble/feature-tests/speechBubbleContextMenu.test.tsx` の `speechBubbleMenu_hidesCollapseItemWhileTextEditing`
+- `src/features/speech-bubble/feature-tests/speechBubbleContextMenu.test.tsx` の `speechBubbleMenu_hidesFillResetWhenFillUnset`
+- `src/features/speech-bubble/feature-tests/speechBubbleContextMenu.test.tsx` の `speechBubbleMenu_hidesTextColorResetWhenTextColorUnset`
+- `src/features/speech-bubble/feature-tests/speechBubbleContextMenu.test.tsx` の `speechBubbleMenu_offersAddWhenNotEditing`
+- `src/features/speech-bubble/feature-tests/speechBubbleContextMenu.test.tsx` の `speechBubbleMenu_resetToDefaultRemovesFillKey`
+- `src/features/speech-bubble/feature-tests/speechBubbleContextMenu.test.tsx` の `speechBubbleMenu_resetToDefaultRemovesTextColorKey`
+- `src/features/speech-bubble/feature-tests/speechBubbleContextMenu.test.tsx` の `speechBubbleMenu_setsFontSizeMdViaMenu`
+- `src/features/speech-bubble/feature-tests/speechBubbleContextMenu.test.tsx` の `speechBubbleMenu_setsFontSizeSmViaMenu`
+- `src/features/speech-bubble/feature-tests/speechBubbleContextMenu.test.tsx` の `speechBubbleMenu_setsFontSizeViaMenu`
+- `src/features/speech-bubble/feature-tests/speechBubbleContextMenu.test.tsx` の `speechBubbleMenu_showsCollapseLabelWhenExpanded`
+- `src/features/speech-bubble/feature-tests/speechBubbleContextMenu.test.tsx` の `speechBubbleMenu_showsExpandLabelWhenCollapsed`
+- `src/features/speech-bubble/feature-tests/speechBubbleContextMenu.test.tsx` の `speechBubbleMenu_togglesBoldViaMenu`
+- `src/features/speech-bubble/feature-tests/speechBubbleContextMenu.test.tsx` の `speechBubbleMenu_undoRestoresBoldAndSizeAfterMenuChange`
+- `src/features/speech-bubble/feature-tests/speechBubbleContextMenu.test.tsx` の `speechBubbleMenu_undoRestoresPreviousFillAfterColorChange`
 
 ---
 
