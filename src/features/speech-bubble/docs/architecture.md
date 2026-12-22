@@ -7,22 +7,25 @@
 | モデル | `src/features/speech-bubble/model/bubbles.ts` ほか `src/features/speech-bubble/model/*ubble*.ts` | フィールド、検証、保存、取り消し |
 | 箱1つの描画 | `SpeechBubbleBox.tsx` | 本文、畳んだ「+」、装飾（色・太字・サイズなど）の見た目 |
 | 尾 | `SpeechBubbleTails.tsx` | 尾の線 |
+| 箱の一括描画 | `SpeechBubblePaintedBoxes.tsx` | `paintLayouts` から箱と文字を描く。layout モデルや付け替えは持たない |
+| 箱まわりの操作（共有） | `hooks/useSpeechBubbleBoxInteraction.ts` | 移動・幅・押下時の選択記録・ウィンドウの pointer。`SpeechBubbleLayer` と `SidebarBubbles` が使う。hooks は components を import しない |
 
 未選択と選択中の棒の当たり線は `ChartBubbleRetargetChrome.tsx` が1つ描き、描いた線は `SpeechBubbleTails.tsx` のままである。棒、菱形、繋がり線、左一覧は、この部品をすでに載しているホストから同じ線を使う。
 
 | 尾の当たり（未選択の細い線・選択中の太い帯） | `ChartBubbleRetargetChrome.tsx` | 描いた線と同じ端点の `.sidebar-bubble-tail-hit`。左一覧・棒・菱形・繋がり線の各オーバーレイで共通 |
-| チャートの吹き出しの層 | `SpeechBubbleLayer.tsx` | チャート上の選択・移動・編集など、3種類に共通の操作 |
-| チャートの各ホスト | `ChartBarBubbles.tsx`、`ChartMilestoneBubbles.tsx`、`ChartLinkBubbles.tsx` | その種類だけの位置計算とデータの受け渡し（`SpeechBubbleKindResolver`）だけ |
-| 左一覧のホスト | `SidebarBubbles.tsx` | 左一覧の並びと位置。描画は `SpeechBubbleBox` を使う |
+| チャートの吹き出しの層 | `SpeechBubbleLayer.tsx` | チャート上専用の層。チャートの付け替え chrome の配線、`linkMode` での中身 capture の省略、`aria-hidden`。共有フックと `SpeechBubblePaintedBoxes` を使う |
+| チャートホストの操作 props | `chartSpeechBubbleHostProps.tsx` | 棒・菱形・繋がりの3ホストが共通で受け取る操作系 props と `SpeechBubbleLayer` への受け渡し |
+| チャートの各ホスト | `ChartBarBubbles.tsx`、`ChartMilestoneBubbles.tsx`、`ChartLinkBubbles.tsx` | その種類だけの位置計算とデータの受け渡し（`SpeechBubbleKindResolver`）と、上記の共通 props |
+| 左一覧のホスト | `SidebarBubbles.tsx` | 左一覧の並び・位置・付け替え・削除・自動選択・破棄・ホイール・Enter。共有フックと `SpeechBubblePaintedBoxes` を使う。左一覧の移動の持ち主はここ |
 
 ## 決まり
 
-1. 吹き出しごとの見た目や操作を足すときは、共通の層（`SpeechBubbleBox` か `SpeechBubbleLayer`）に入れます。棒・マイルストン・繋がり線の各ホストに同じ処理を3回書きません。
-2. 左一覧とチャートの両方に効く処理は、共通の部品かフックにして両方から使います。
+1. 吹き出しごとの見た目や操作を足すときは、共通の部品かフック（`SpeechBubbleBox`、`SpeechBubbleLayer`、`SpeechBubblePaintedBoxes`、`useSpeechBubbleBoxInteraction` など）に入れます。棒・マイルストン・繋がり線の各ホストに同じ処理を3回書きません。
+2. 左一覧とチャートの両方に効く処理は、共通の部品かフックにして両方から使います。機能の hooks は components を import しません。
 3. 共通の部品やフックを新しく作ったら、同じ PR で、それを使うべきホストすべてを繋ぎます。どこからも使われない export を残しません。
 4. ホスト側に処理を置くのは、その種類だけの事情があるときに限ります。そのときは理由をコメントか計画に書きます。
 5. 計画には、変更ごとにどの層に入るかを書き、上の決まりから外れるところは理由を書きます。レビューでは、実装が計画の層に入っているか、未使用の export が無いかを確かめます。
-6. 本体の移動は `SpeechBubbleLayer` の一つだけが始め、棒・菱形・繋がり線のホストは `allowMove` を true にして `onCommitSpeechBubbleMove` を渡す。種類が milestone や predecessor や connection だからといって移動を止めない。左一覧は `SidebarBubbles` の同じしきい値の移動のまま、箱自身の縁からは移動を始めない。
+6. 移動・幅・押下時の選択記録とウィンドウの pointer は `useSpeechBubbleBoxInteraction` に置き、`SpeechBubbleLayer` と `SidebarBubbles` が使います。チャートでは棒・菱形・繋がりの各ホストが `allowMove` を true にして `onCommitSpeechBubbleMove` を渡し、層がフック経由で移動を始めます。種類が milestone や predecessor や connection だからといって移動を止めません。左一覧の移動の持ち主は `SidebarBubbles` のままです。同じしきい値の移動で、箱自身の縁からは移動を始めません。
 7. 辺と角の当たりは `SpeechBubbleBox` が1つ描く。左一覧と、棒、菱形、繋がり線は、この箱から同じ当たりを使う。
 8. 入力欄以外で文字を反転できない処理は、モデルの `isTextEntryElement` と、App が一度だけ呼ぶフックに置く。棒、菱形、繋がり線、左一覧のホストには書かない。
 9. 編集中に縁、棒、別の吹き出し、外を押した確定は、モデルの `speechBubbleEditPressDecision` と、既存の `useSpeechBubbleTextEdit` の一つに置く。左一覧とチャートの層は、今どおりこのフックを使う。棒、菱形、前後、繋がりのホストと `SpeechBubbleBox` には書かない。

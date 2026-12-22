@@ -7,6 +7,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 const files = [
   "src/features/speech-bubble/components/SidebarBubbles.tsx",
+  "src/features/speech-bubble/components/SpeechBubblePaintedBoxes.tsx",
   "src/features/speech-bubble/components/SpeechBubbleLayer.tsx",
   "src/features/speech-bubble/components/SpeechBubbleBox.tsx",
   "src/features/speech-bubble/components/ChartBarBubbles.tsx",
@@ -14,6 +15,7 @@ const files = [
   "src/features/speech-bubble/components/ChartLinkBubbles.tsx",
   "src/features/speech-bubble/components/ChartBubbleRetargetChrome.tsx",
   "src/features/speech-bubble/hooks/useSpeechBubbleSelectionGesture.ts",
+  "src/features/speech-bubble/hooks/useSpeechBubbleBoxInteraction.ts",
 ];
 
 const patterns = [

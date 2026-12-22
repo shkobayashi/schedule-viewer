@@ -1,16 +1,16 @@
-import { useMemo, type MutableRefObject } from "react";
-import { SpeechBubbleLayer, type SpeechBubbleKindResolver } from "./SpeechBubbleLayer";
-import type { ChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
-import type { BubbleAttach } from "../../../model/types";
+import { useMemo } from "react";
+import type { SpeechBubbleKindResolver } from "./SpeechBubbleLayer";
+import {
+  ChartSpeechBubbleLayer,
+  type ChartSpeechBubbleHostInteractionProps,
+} from "./chartSpeechBubbleHostProps";
 import {
   chartMilestoneBubbleLayoutEnvFromBand,
   chartMilestoneSpeechBubbles,
   layoutVisibleChartMilestoneBubblePaints,
 } from "../model/chartMilestoneBubbleLayout";
-import type { BubbleSnapAnchor } from "../model/bubbleSnapAnchor";
 import type { MilestoneBandLayout } from "../../../model/milestones";
-import type { BubbleBorderWidth } from "../../../model/viewPreferences";
-import type { Milestone, ScheduleId, SpeechBubble } from "../../../model/types";
+import type { Milestone } from "../../../model/types";
 
 const CHART_MILESTONE_BUBBLE_HOST = {
   overlayClassName: "chart-milestone-bubbles-overlay",
@@ -23,59 +23,15 @@ const CHART_MILESTONE_BUBBLE_HOST = {
   allowTextEdit: true,
 };
 
-type ChartMilestoneBubblesProps = {
-  bubbles: readonly SpeechBubble[] | undefined;
+type ChartMilestoneBubblesProps = ChartSpeechBubbleHostInteractionProps & {
   bandLayout: MilestoneBandLayout;
   milestones: readonly Milestone[];
   bandHeight: number;
   scrollX: number;
   viewportWidth: number;
-  uiScale: number;
   pxPerDay: number;
   dateToX: (d: Date) => number;
   diamondSize: number;
-  selectedBubbleId: ScheduleId | null;
-  selectedBubbleIds?: readonly ScheduleId[];
-  selectedTaskIds?: readonly ScheduleId[];
-  setSelectedBubbleIds?: (bubbleIds: ScheduleId[]) => void;
-  clearTaskSelection?: () => void;
-  restoreTaskSelection?: (ids: readonly ScheduleId[]) => void;
-  commandKey?: boolean;
-  onSelectedBubbleIdChange: (bubbleId: ScheduleId | null) => void;
-  onBubbleContextMenu: (bubbleId: ScheduleId, x: number, y: number) => void;
-  onToggleSpeechBubbleCollapsed?: (bubbleId: ScheduleId) => void;
-  collapsedBubbleIds?: ReadonlySet<ScheduleId>;
-  bubblesHidden?: boolean;
-  linkMode?: boolean;
-  chartRetargetContext?: ChartBubbleRetargetContext | null;
-  canEditDocument?: boolean;
-  speechBubbleEditingId?: ScheduleId | null;
-  onCommitSpeechBubbleRetarget?: (
-    bubbleId: ScheduleId,
-    target: SpeechBubble["target"],
-    attach: BubbleAttach,
-    dx: number,
-    dy: number,
-  ) => void;
-  onCommitSpeechBubbleMove?: (
-    bubbleId: ScheduleId,
-    dx: number,
-    dy: number,
-    touchOrder: boolean,
-  ) => void;
-  onCommitSpeechBubbleWidth?: (
-    bubbleId: ScheduleId,
-    width: number,
-    dx?: number,
-  ) => void;
-  onSpeechBubbleDraggingChange?: (dragging: boolean) => void;
-  rowRetargetCandidates?: readonly BubbleSnapAnchor[];
-  onCommitSpeechBubbleText?: (bubbleId: ScheduleId, text: string) => void;
-  requestEditBubbleId?: ScheduleId | null;
-  onRequestEditBubbleConsumed?: () => void;
-  onEditingBubbleIdChange?: (bubbleId: ScheduleId | null) => void;
-  hoveredBubbleIdRef?: MutableRefObject<ScheduleId | null>;
-  bubbleBorderWidth?: BubbleBorderWidth;
 };
 
 export function ChartMilestoneBubbles({
@@ -163,7 +119,7 @@ export function ChartMilestoneBubbles({
   }, [layoutEnv]);
 
   return (
-    <SpeechBubbleLayer
+    <ChartSpeechBubbleLayer
       host={CHART_MILESTONE_BUBBLE_HOST}
       resolver={resolver}
       bubbles={bubbles}
