@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { moveSpeechBubbleToEnd } from "./bubbles";
+import { moveSpeechBubbleToEnd, replaceSpeechBubble } from "./bubbles";
 import { migrateScheduleV8ToV9 } from "../../../model/scheduleMigrate";
 import { parseScheduleText } from "../../../model/scheduleFile";
 import {
@@ -10,6 +10,8 @@ import {
 
 const TASK = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const BUBBLE = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+const REPLACE_BUBBLE_ID = "a1000001-0000-4000-8000-000000000001";
+const REPLACE_ROW_ID = "e1000001-0000-4000-8000-000000000001";
 const CATEGORY = "c1000001-0000-4000-8000-000000000001";
 const GROUP = "d1000001-0000-4000-8000-000000000001";
 
@@ -62,6 +64,16 @@ function bubble(overrides?: Partial<SpeechBubble>): SpeechBubble {
   };
 }
 
+const baseBubbleForReplace: SpeechBubble = {
+  id: REPLACE_BUBBLE_ID,
+  target: { kind: "row", id: REPLACE_ROW_ID },
+  attach: { side: "right" as const, ratio: 0.5 },
+  dx: 12,
+  dy: -40,
+  width: 160,
+  text: "文",
+};
+
 describe("migrateScheduleV8ToV9", () => {
   it("only bumps schemaVersion", () => {
     const raw = { schemaVersion: 8, title: "x", milestoneGroups: [], milestones: [], categories: [] };
@@ -88,6 +100,20 @@ describe("validateSchedule v8 files", () => {
     expect(again.ok).toBe(true);
     if (!again.ok) return;
     expect(again.canonicalJson).toBe(parsed.canonicalJson);
+  });
+});
+
+describe("replaceSpeechBubble", () => {
+  it("replaceSpeechBubble_canClearFillWithNull", () => {
+    const list = [{ ...baseBubbleForReplace, fill: "#aabbcc" }];
+    const next = replaceSpeechBubble(list, REPLACE_BUBBLE_ID, { fill: null });
+    expect(next?.[0]?.fill).toBeUndefined();
+  });
+
+  it("replaceSpeechBubble_canClearTextColorWithNull", () => {
+    const list = [{ ...baseBubbleForReplace, textColor: "#112233" }];
+    const next = replaceSpeechBubble(list, REPLACE_BUBBLE_ID, { textColor: null });
+    expect(next?.[0]?.textColor).toBeUndefined();
   });
 });
 

@@ -587,6 +587,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `baselineDiffsConnections.test.ts` | `classifies screen-only removal as 画面のみ` / `mergeBaselineConnections` の片側削除と両側追加 | SYNC-01, FILE-07 |
 | `baselineDiffsBubbles.test.ts` | `mergeBaselineBubbles` の両側削除・画面のみ追加・衝突 | SYNC-01, FILE-07 |
 | `bubbles.test.ts` | `migrateScheduleV8ToV9`（v8→v9 の版上げ） | FILE-01, FILE-04 |
+| `bubbles.test.ts` | `replaceSpeechBubble_canClearFillWithNull` | EDIT-24 |
+| `bubbles.test.ts` | `replaceSpeechBubble_canClearTextColorWithNull` | EDIT-24 |
 | `speechBubbleValidate.test.ts` | `validateBubbles`（参照切れ・重複 id・幅） | FILE-01, FILE-04 |
 | `bubbleAttach.test.ts` | `bubbleAttach_migratesAnchorEToRightHalf` | FILE-01, EDIT-24, MCP-01 |
 | `bubbleAttach.test.ts` | `parseScheduleText_attachWinsOverAnchor` | FILE-01, EDIT-24, MCP-01 |
