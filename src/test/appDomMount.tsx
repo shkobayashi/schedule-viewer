@@ -92,7 +92,7 @@ export function pressKey(target: EventTarget, init: KeyboardEventInit) {
   return event;
 }
 
-function ensureMeasurableRect(target: Element): DOMRect {
+function ensureMeasurableRect(target: HTMLElement): DOMRect {
   const rect = target.getBoundingClientRect();
   if (rect.width > 0 && rect.height > 0) {
     return rect;
@@ -102,7 +102,7 @@ function ensureMeasurableRect(target: Element): DOMRect {
   return stub;
 }
 
-function clientCenter(target: Element): { clientX: number; clientY: number } {
+function clientCenter(target: HTMLElement): { clientX: number; clientY: number } {
   const rect = ensureMeasurableRect(target);
   return {
     clientX: rect.left + rect.width / 2,
@@ -110,7 +110,7 @@ function clientCenter(target: Element): { clientX: number; clientY: number } {
   };
 }
 
-function layoutSlotKey(seed: Element): string | null {
+function layoutSlotKey(seed: HTMLElement): string | null {
   const host =
     seed.closest(".sidebar-bubble-collapsed-marker") ??
     seed.closest(".sidebar-bubble");
@@ -155,8 +155,8 @@ function toggleButtonFromSlotHost(host: HTMLElement): HTMLElement | null {
 function resolveSecondClickTarget(
   clientX: number,
   clientY: number,
-  seed: Element,
-): Element {
+  seed: HTMLElement,
+): HTMLElement {
   if (seed.isConnected) {
     return seed;
   }
@@ -177,9 +177,9 @@ function resolveSecondClickTarget(
 function resolveDblclickTarget(
   clientX: number,
   clientY: number,
-  seed: Element,
+  seed: HTMLElement,
   slot: string | null,
-): Element {
+): HTMLElement {
   if (seed.isConnected) {
     return seed;
   }
@@ -267,7 +267,7 @@ export function realPrimaryClick(
   const center =
     init?.clientX != null && init?.clientY != null
       ? { clientX: init.clientX, clientY: init.clientY }
-      : clientCenter(target);
+      : clientCenter(target instanceof HTMLElement ? target : (target as HTMLElement));
   dispatchPrimaryClick(
     target,
     1,
@@ -307,19 +307,14 @@ function dispatchPrimaryClick(
 export type RealDoubleClickOptions = {
   afterFirstClick?: () => void | Promise<void>;
   shiftKey?: boolean;
-  clientX?: number;
-  clientY?: number;
 };
 
 export async function realDoubleClick(
-  target: Element,
+  target: HTMLElement,
   options: RealDoubleClickOptions = {},
 ): Promise<MouseEvent> {
   const shiftKey = options.shiftKey ?? false;
-  const { clientX, clientY } =
-    options.clientX != null && options.clientY != null
-      ? { clientX: options.clientX, clientY: options.clientY }
-      : clientCenter(target);
+  const { clientX, clientY } = clientCenter(target);
   const slot = layoutSlotKey(target);
   dispatchPrimaryClick(target, 1, clientX, clientY, shiftKey);
   await flushMicrotasks(5);
