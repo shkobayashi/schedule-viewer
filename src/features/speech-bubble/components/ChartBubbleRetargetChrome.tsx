@@ -1,3 +1,5 @@
+// 責務: 尾の付け替え当たりと候補表示を、左一覧とチャートで共通に描く。
+
 import {
   useCallback,
   useEffect,

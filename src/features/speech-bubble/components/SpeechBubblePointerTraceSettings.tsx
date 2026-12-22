@@ -1,3 +1,5 @@
+// 責務: 開発用のポインター診断の表示切り替えを出す。
+
 import { useSyncExternalStore, useState } from "react";
 import { isTauri } from "@tauri-apps/api/core";
 import {
