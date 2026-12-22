@@ -369,6 +369,8 @@ describe("SpeechBubbleHostConsolidate", () => {
       await mountForSpeechBubblePlace(place, jsonPath);
       const bubble = await bubbleHostForPlace(place, bubbleId);
       await selectBody(bubble, bubbleId);
+      await expectSelectedBubbleIds([bubbleId]);
+      expect(bubble.classList.contains("selected")).toBe(true);
       const body = bodyHost(bubble);
       fireEvent.pointerDown(body, {
         bubbles: true,
@@ -377,6 +379,7 @@ describe("SpeechBubbleHostConsolidate", () => {
         button: 0,
         pointerId: 2,
       });
+      await expectSelectedBubbleIds([bubbleId]);
       fireEvent.pointerMove(body, {
         bubbles: true,
         buttons: 1,
