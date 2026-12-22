@@ -64,7 +64,9 @@ describe("useSpeechBubbleSelectionGesture", () => {
       );
     });
 
-    expect(setSelectedBubbleIds.mock.calls.at(-1)?.[0]).toEqual(["bubble-1"]);
+    const lastSelectedIds =
+      setSelectedBubbleIds.mock.calls[setSelectedBubbleIds.mock.calls.length - 1]?.[0];
+    expect(lastSelectedIds).toEqual(["bubble-1"]);
     expect(clearTaskSelection).toHaveBeenCalled();
   });
 
@@ -93,7 +95,9 @@ describe("useSpeechBubbleSelectionGesture", () => {
       result.current.applyMoveSelection(14, 10, 1, false, false, false);
     });
 
-    expect(setSelectedBubbleIds.mock.calls.at(-1)?.[0]).toEqual(["bubble-1"]);
+    const lastSelectedIds =
+      setSelectedBubbleIds.mock.calls[setSelectedBubbleIds.mock.calls.length - 1]?.[0];
+    expect(lastSelectedIds).toEqual(["bubble-1"]);
     expect(clearTaskSelection).toHaveBeenCalled();
   });
 });

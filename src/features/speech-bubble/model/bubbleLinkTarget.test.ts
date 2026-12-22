@@ -75,7 +75,7 @@ describe("bubbleLinkTarget", () => {
 
   it("connectionLinkExistsInDocument_matchesEitherOrder", () => {
     const doc = taskDoc({
-      connections: [{ taskIds: [TASK, TASK_B] }],
+      connections: [{ label: "pair", taskIds: [TASK, TASK_B] }],
     });
     expect(connectionLinkExistsInDocument(doc, TASK, TASK_B)).toBe(true);
     expect(connectionLinkExistsInDocument(doc, TASK_B, TASK)).toBe(true);
