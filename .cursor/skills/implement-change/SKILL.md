@@ -50,7 +50,7 @@ description: >-
 0. [AGENTS.md](../../../AGENTS.md) の **8 原則** と [docs/agents-pitfall-examples.md](../../../docs/agents-pitfall-examples.md)。具体条項の全文は下の「どの節を読むか」の表が指す reference（削らない）
 1. [docs/agents-agent-index.md](../../../docs/agents-agent-index.md) の「先に読む文書」で場所を絞ってからソースを開く。変更が触れるチェックリストの行それぞれについて、[docs/feature-checklist.md](../../../docs/feature-checklist.md) の「表示モードとの交点」で、その行が関わる列との交差マスを読む
 2. 機能 ID がある変更は、[docs/external-spec.md](../../../docs/external-spec.md) のその節に合わせる
-3. 画面の組み立て、状態、モデル、Tauri、描画のどれを触るかを決める。層の向きと `src/operations/` の役割は [docs/internal-spec.md](../../../docs/internal-spec.md)「コードの境界」のみに従う（要約は [agents-agent-index.md](../../../docs/agents-agent-index.md)）。Rust は JSON の意味を解釈しない
+3. 画面の組み立て、状態、モデル、Tauri、描画のどれを触るかを決める。変更が `src/features/speech-bubble/` の中なら、機能の [AGENTS.md](../../../src/features/speech-bubble/AGENTS.md) と表が指す話題文書だけを読む。`docs/internal-spec.md` のモジュール一覧は読まない。層の向きが要るときだけ「コードの境界」を読む。層の向きと `src/operations/` の役割は [docs/internal-spec.md](../../../docs/internal-spec.md)「コードの境界」のみに従う（要約は [agents-agent-index.md](../../../docs/agents-agent-index.md)）。Rust は JSON の意味を解釈しない
 4. 計画がスキルの節番号を列挙していても、計画本文の出し入れ、主語の掛かり、手動テストの各条件は照合する。照合結果は実装の結果に残す
 5. 変更は `develop` から feature ブランチを切り、`develop` へ戻す。計画が別のブランチを書いていても、[docs/development.md](../../../docs/development.md) のブランチ節と照合し、結果は実装の結果に残す
 6. 計画が操作の種類を列挙しているとき、チェックリストに足りない種類を「未対応」と書いて終えない。足すか、計画どおり実装する
