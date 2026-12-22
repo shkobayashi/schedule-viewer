@@ -21,7 +21,7 @@
 | ESLint | `npm run lint` | `src` と `scripts` の TypeScript。`dist`、`src-tauri`、`mockup`、`.cursor` は対象外。共有 `src/model/**` は hooks / components / operations を import しない。共有 `src/hooks/**` は components を import しない。共有 `src/operations/**` は hooks / components を import しない（機能の hooks / components を含む）。`src/features/speech-bubble/model/**` は機能と共有の hooks / components / operations を import しない。`src/features/speech-bubble/hooks/**` は機能・共有の components を import しない。`src/features/speech-bubble/operations/**` は hooks / components を import しない。`src/features/speech-bubble/` の外からは公開モジュールだけ import できる（正本は [eslint.config.js](../eslint.config.js)）。警告の上限を超えると失敗する。上限は [package.json](../package.json) の `lint`（`--max-warnings`） |
 | MCP ツール名 | `npm run check:mcp-tool-names` | `mcpToolNames.ts` と `mcp_tool_names.rs` の集合が一致すること |
 | 操作の入口表（段階2） | `npm run check:operation-entries` | `operation-entries.md` 主表の各列とソースカタログ（`operationEntryCatalog.ts`）の機械照合。操作 ID のすべてに右クリック用ラベルがあること（P-CI-06） |
-| エージェント向け文書 | `npm run check:agent-docs` | 根の `AGENTS.md`、`docs/agents-*.md`、`.cursor/rules/*.mdc`、各スキルの `SKILL.md` と `references/*.md`、`src/features/*/AGENTS.md` と `src/features/*/docs/*.md` の相対リンク（ファイルまたは既存ディレクトリ。`#` アンカーは見ない）。コードフェンス内とインラインの `` `...` `` 内は無視。`[text][ref]` 形式と HTML の `href` は見ない。`SKILL.md` の frontmatter に空でない `name` と `description`。`docs/agents-implement-change-51-split.md` の旧→新番号対応表（必須 `52→55`、`53→56`、`54→57`。重複と不正行は拒否。先頭の空白インデントは無視）。`.cursor/skills/implement-change/references/screen.md` の条項 51–57 が各1回（番号のみ。本文の言い換えは可）。`alwaysApply` ルールと根の `AGENTS.md` のバイト数を標準出力へ出す |
+| エージェント向け文書 | `npm run check:agent-docs` | 根の `AGENTS.md`、`docs/agents-*.md`、`.cursor/rules/*.mdc`、各スキルの `SKILL.md` と `references/*.md`、`src/features/*/AGENTS.md` と `src/features/*/docs/*.md` の相対リンク（ファイルまたは既存ディレクトリ。`#` アンカーは見ない）。コードフェンス内とインラインの `` `...` `` 内は無視。`[text][ref]` 形式と HTML の `href` は見ない。`SKILL.md` の frontmatter に空でない `name` と `description`。`docs/agents-implement-change-51-split.md` の旧→新番号対応表（必須 `52→55`、`53→56`、`54→57`。重複と不正行は拒否。先頭の空白インデントは無視）。`.cursor/skills/implement-change/references/screen.md` の条項 51–57 が各1回（番号のみ。本文の言い換えは可）。吹き出しの索引対象ファイルは先頭に `// 責務:` 行が要り、`src/features/speech-bubble/AGENTS.md` のマーカー囲み「ファイル索引」がそれと一致すること。`alwaysApply` ルールと根の `AGENTS.md` のバイト数を標準出力へ出す |
 | 回帰の対応 | `npm run check:regression-coverage` | 全機能の見出し、操作名、MCP ツール名、既存の手動ケースが [regression-matrix.md](regression-matrix.md) と [regression-tc.md](regression-tc.md) の項目と一致すること。注記の一部分では通さない。自動済みのテスト名と、番号付き手順の操作と期待が実在すること。付録 ID の追加と削除は、検査スクリプトの承認済みハッシュを変える。一部自動は計算だけが既存のテストで、残りは自動化予定か手動のままである。自動化予定と手動のままは合格にしない。振る舞いの正しさは保証しない |
 | 循環 import | `npm run check:madge-circular-baseline` | madge とベースライン JSON の一致。**CI frontend で失敗扱い** |
 | 重複（警告） | `npm run check:architecture-warn` | jscpd のみ。重複率の上限を超えても CI では失敗にしない。上限は [scripts/check-architecture-warn.mjs](../scripts/check-architecture-warn.mjs) の `--threshold` |
@@ -395,6 +395,19 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `missing speechBubbleCollapseToggleDecision in SpeechBubbleBox is a violation` | — |
 | 同上 | `missing distancePx in SpeechBubbleBox is a violation` | — |
 | 同上 | `stopCollapsedMarker string in scanned file is a violation` | — |
+| `scripts/feature-file-index.test.mjs` | `parseFeatureFileResponsibility reads a leading 責務 line` | — |
+| `scripts/feature-file-index.test.mjs` | `parseFeatureFileResponsibility rejects a missing 責務 line` | — |
+| `scripts/feature-file-index.test.mjs` | `parseFeatureFileResponsibility rejects text without Japanese` | — |
+| `scripts/feature-file-index.test.mjs` | `parseFeatureFileResponsibility rejects text containing |` | — |
+| `scripts/feature-file-index.test.mjs` | `parseFeatureFileResponsibility rejects text longer than 80 characters` | — |
+| `scripts/feature-file-index.test.mjs` | `parseFeatureFileResponsibility rejects text that does not end with 。` | — |
+| `scripts/feature-file-index.test.mjs` | `collectFeatureFileIndexTargets excludes test files and docs` | — |
+| `scripts/feature-file-index.test.mjs` | `renderFeatureFileIndex is stable for the same headers` | — |
+| `scripts/feature-file-index.test.mjs` | `checkFeatureFileIndex fails when AGENTS index is stale` | — |
+| `scripts/feature-file-index.test.mjs` | `checkFeatureFileIndex fails when header is missing` | — |
+| `scripts/feature-file-index.test.mjs` | `feature file index ignores other feature directories` | — |
+| `scripts/feature-file-index.test.mjs` | `writeFeatureFileIndex replaces only the marker-bounded block` | — |
+| `scripts/check-agent-docs.test.mjs` | `repository feature file index is fresh` | — |
 | `scripts/check-agent-docs.test.mjs` | `collectAgentDocRelPaths includes nested feature AGENTS and docs` | — |
 | `scripts/check-agent-docs.test.mjs` | `broken relative link in nested feature doc fails` | — |
 | `scripts/check-agent-docs.test.mjs` | `stripFencedCodeBlocks removes fenced links` | — |

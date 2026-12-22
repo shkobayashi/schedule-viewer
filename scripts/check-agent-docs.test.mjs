@@ -17,6 +17,7 @@ import {
   stripFencedCodeBlocks,
   validateSkillFrontmatter,
 } from "./check-agent-docs.mjs";
+import { collectFeatureFileIndexErrors } from "./feature-file-index.mjs";
 
 const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -451,6 +452,10 @@ test("screen missing live clauses 52 to 54 fails", () => {
 
 test("repository clause move table and screen clauses pass", () => {
   assert.deepEqual(collectClauseMoveErrors(repoRoot), []);
+});
+
+test("repository feature file index is fresh", () => {
+  assert.deepEqual(collectFeatureFileIndexErrors(repoRoot), []);
 });
 
 test("check-agent-docs command fails on clause move mutation", () => {

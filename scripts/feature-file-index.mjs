@@ -264,6 +264,10 @@ export function collectFeatureFileIndexErrors(root) {
   const errors = [];
 
   for (const featureName of FEATURE_FILE_INDEX_TARGETS) {
+    const featureDirAbs = path.join(root, "src/features", featureName);
+    if (!fs.existsSync(featureDirAbs)) {
+      continue;
+    }
     const agentsRel = `src/features/${featureName}/AGENTS.md`;
     const agentsAbs = path.join(root, agentsRel);
     if (!fs.existsSync(agentsAbs)) {
@@ -316,6 +320,10 @@ export function writeFeatureFileIndex(root) {
   const errors = [];
 
   for (const featureName of FEATURE_FILE_INDEX_TARGETS) {
+    const featureDirAbs = path.join(root, "src/features", featureName);
+    if (!fs.existsSync(featureDirAbs)) {
+      continue;
+    }
     const agentsRel = `src/features/${featureName}/AGENTS.md`;
     const agentsAbs = path.join(root, agentsRel);
     if (!fs.existsSync(agentsAbs)) {
