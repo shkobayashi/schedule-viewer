@@ -8,7 +8,7 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ChartLinkBubbles } from "./ChartLinkBubbles";
+import { ChartLinkBubbles } from "../components/ChartLinkBubbles";
 import { shouldCaptureNodeForMcp } from "../../../model/captureMainForMcp";
 import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
 import { connectionArcGeometry } from "../../../model/connections";

@@ -3,7 +3,7 @@ import "../../../App.css";
 import { readFileSync } from "node:fs";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SidebarBubbles } from "./SidebarBubbles";
+import { SidebarBubbles } from "../components/SidebarBubbles";
 import { SPEECH_BUBBLE_DEFAULT_DX } from "../model/bubbles";
 import { visibleRowRetargetCandidates } from "../model/bubbleLayout";
 import { MCP_TOOL_SET_VIEW } from "../../../model/mcpToolNames";
