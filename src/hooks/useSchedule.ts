@@ -1,5 +1,5 @@
-import { rowSpeechBubbleAddOffer } from "../model/bubbleLayout";
-import type { SpeechBubbleAddOffer } from "../model/bubbleSnapAnchor";
+import { rowSpeechBubbleAddOffer } from "../features/speech-bubble/model/bubbleLayout";
+import type { SpeechBubbleAddOffer } from "../features/speech-bubble/model/bubbleSnapAnchor";
 import { BUILTIN_STATUS_ITEMS, defaultStatusId, type StatusItem } from "../model/statusCatalog";
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { useToday } from "./useToday";
@@ -44,8 +44,8 @@ import {
   speechBubblesOrEmpty,
   stepVisibleSpeechBubbleSelection,
   visibleSpeechBubbleOrder,
-} from "../model/bubbles";
-import { soleSelectedBubbleId } from "../model/speechBubbleSelection";
+} from "../features/speech-bubble/model/bubbles";
+import { soleSelectedBubbleId } from "../features/speech-bubble/model/speechBubbleSelection";
 import type { BubbleAttach } from "../model/types";
 import { type DocumentSnapshot } from "../model/history";
 import {

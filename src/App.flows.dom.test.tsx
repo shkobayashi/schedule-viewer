@@ -25,7 +25,7 @@ import {
   pressKey,
   saveViaShortcut,
 } from "./test/appDomMount";
-import { expectExpandedBubbleBorderWidths } from "./test/expectExpandedBubbleBorderWidths";
+import { expectExpandedBubbleBorderWidths } from "./features/speech-bubble/test/expectExpandedBubbleBorderWidths";
 import {
   installDomFlowPrereqs,
   seedRegressionCatalogs,

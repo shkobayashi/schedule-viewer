@@ -23,6 +23,12 @@ function assertDevOptimizeDepsWired(config) {
   assert.ok(Array.isArray(include), "optimizeDeps.include must be an array");
 
   const scanned = scanRuntimeBareSpecifiersFromSrc();
+  assert.equal(scanned.has("vitest"), false, "test harness dirs must not contribute vitest");
+  assert.equal(
+    scanned.has("@testing-library/react"),
+    false,
+    "test harness dirs must not contribute @testing-library/react",
+  );
   const missing = [...scanned].filter((specifier) => !include.includes(specifier));
   assert.deepEqual(
     missing,

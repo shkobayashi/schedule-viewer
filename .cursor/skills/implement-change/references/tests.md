@@ -1,8 +1,8 @@
 ## テストと確認（原則 2 · 7）
 
 1. 機能 ID がある変更は、自動テストか [docs/test-spec.md](../../../../docs/test-spec.md) の手動テストケースの少なくとも一方に対応づける。テストを足した、消した、または対応する機能 ID が変わるときは、テスト仕様を同じ変更で更新する。表の行を差し替えるときは、M1/M2 など別目的の行を黙って消さない（P-AG-02）。テスト仕様の表に書く自動テストの名前は、`it` や Rust の `fn` の名前と同じにする。同じファイルに足した `it` は、代表の1件だけにせず、そのファイルの分を表に全部書く
-2. 自動テストの対象は `src/model/` の純粋関数、Rust 側のパス検査、`src/**/*.test.tsx` の DOM 特性である。Konva の描画と Tauri のダイアログは手で確かめる。jsdom は `offsetParent` と `getBoundingClientRect` を実装しない。表示の有無を `offsetParent` で分けている処理は、テストの準備で null でない値を返してから、その分岐を断言する。Tab の循環は、端から反対の端へ戻ることを見る。焦点が動いたことだけでは、循環を書いたことにしない。MCP 読み取り PNG から DOM 要素を除くときは、`instanceof Element` だけに頼らない。Vitest では `Element` が無いことがある。除外する属性の有無は、`hasAttribute` を持つノードで `shouldCaptureNodeForMcp` など同じ判定関数のテストが、その分岐を通る形で書く
-3. 作業中は、この表の場面より多い検査を繰り返さない。詳細（触ったテストの絞り方、PR 前の一回の列挙、リリース前に回す検査の列挙）は [docs/development.md](../../../../docs/development.md) の「場面ごとに回す検査」を見る。pull request 本文の検査表は、その文書の「PR 前の一回」の項目を欠かさず書く。差分が文書だけのときは、同節直後の文どおりフロントエンド向けの必須検査を求めず、省略した項目は not-run と書く。カバレッジは全体と `src/model` の行・文・分岐・関数を書き、production を変えていないときに下限を下回っても閾値は下げず原因を書く。型検査（`npm run typecheck`、または `npm run build` の tsc）は ESLint の `lint` と分けて書く。
+2. 自動テストの対象は、共有 `src/model/` と `src/features/speech-bubble/model/` の純粋関数、Rust 側のパス検査、`src/**/*.test.tsx` の DOM 特性である。Konva の描画と Tauri のダイアログは手で確かめる。jsdom は `offsetParent` と `getBoundingClientRect` を実装しない。表示の有無を `offsetParent` で分けている処理は、テストの準備で null でない値を返してから、その分岐を断言する。Tab の循環は、端から反対の端へ戻ることを見る。焦点が動いたことだけでは、循環を書いたことにしない。MCP 読み取り PNG から DOM 要素を除くときは、`instanceof Element` だけに頼らない。Vitest では `Element` が無いことがある。除外する属性の有無は、`hasAttribute` を持つノードで `shouldCaptureNodeForMcp` など同じ判定関数のテストが、その分岐を通る形で書く
+3. 作業中は、この表の場面より多い検査を繰り返さない。詳細（触ったテストの絞り方、PR 前の一回の列挙、リリース前に回す検査の列挙）は [docs/development.md](../../../../docs/development.md) の「場面ごとに回す検査」を見る。pull request 本文の検査表は、その文書の「PR 前の一回」の項目を欠かさず書く。差分が文書だけのときは、同節直後の文どおりフロントエンド向けの必須検査を求めず、省略した項目は not-run と書く。カバレッジは全体と `src/model`、および `src/features/speech-bubble/model` の行・文・分岐・関数を書き、production を変えていないときに下限を下回っても閾値は下げず原因を書く。型検査（`npm run typecheck`、または `npm run build` の tsc）は ESLint の `lint` と分けて書く。
 
    | 場面 | 回すもの |
    | --- | --- |

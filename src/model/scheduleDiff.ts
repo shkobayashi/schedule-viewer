@@ -17,7 +17,7 @@ import {
 import {
   appendBubbleScheduleDiff,
   deletedRowIdsFromTaskDiff,
-} from "./bubbleScheduleDiff";
+} from "../features/speech-bubble/model/bubbleScheduleDiff";
 import {
   appendConnectionScheduleDiff,
   deletedTaskIdsFromDiff,

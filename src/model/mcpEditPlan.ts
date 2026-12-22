@@ -63,11 +63,11 @@ import {
   SPEECH_BUBBLE_DEFAULT_DY,
   SPEECH_BUBBLE_DEFAULT_WIDTH,
   speechBubblesOrEmpty,
-} from "./bubbles";
+} from "../features/speech-bubble/model/bubbles";
 import {
   connectionLinkExistsInDocument,
   predecessorLinkExistsInDocument,
-} from "./bubbleLinkTarget";
+} from "../features/speech-bubble/model/bubbleLinkTarget";
 import { collectScheduleIds, uniqueScheduleId } from "./tasks";
 import { cloneConnections } from "./connections";
 import type {

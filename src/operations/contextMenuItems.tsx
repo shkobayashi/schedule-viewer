@@ -25,7 +25,7 @@ import {
   speechBubblePickerColor,
   type SpeechBubbleFontSizePatch,
   type SpeechBubbleTextAlignPatch,
-} from "../model/bubbles";
+} from "../features/speech-bubble/model/bubbles";
 import type { ResolvedColorScheme } from "../model/resolvedColorScheme";
 import type {
   Category,
@@ -40,7 +40,7 @@ import {
   contextMenuLabel,
 } from "./operationLabelLink";
 import { OPERATION_ID } from "./operationIds";
-import { speechBubbleAddMenuItem } from "./speechBubbleAddMenu";
+import { speechBubbleAddMenuItem } from "../features/speech-bubble/operations/speechBubbleAddMenu";
 import type {
   ContextMenuItem,
   ContextMenuTarget,

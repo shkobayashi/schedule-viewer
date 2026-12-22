@@ -1,7 +1,7 @@
 import {
   isSpeechBubblePaletteRowKind,
   type SpeechBubbleRowKindMcp,
-} from "./bubbles";
+} from "../features/speech-bubble/model/bubbles";
 import {
   lineagePaletteLabel,
   OPERATION_FORMAL,

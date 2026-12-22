@@ -1,17 +1,17 @@
 ---
 description: 吹き出しのポインター診断は開発ビルドだけで、本番の成果物には入れず、オンのときだけ記録し、スケジュールは変えない
-globs: src/model/speechBubblePointerTrace.ts,src/model/speechBubblePointerTraceExport.ts,src/hooks/useSpeechBubblePointerTrace.ts,src/components/SpeechBubblePointerTraceSettings.tsx,src/prod-stubs/pointer-trace-model.ts,src/prod-stubs/pointer-trace-export.ts,src/prod-stubs/pointer-trace-hook.ts,src/prod-stubs/pointer-trace-settings.ts,vite.config.ts,scripts/check-no-dev-trace-in-dist.mjs
+globs: src/features/speech-bubble/model/speechBubblePointerTrace.ts,src/features/speech-bubble/model/speechBubblePointerTraceExport.ts,src/features/speech-bubble/hooks/useSpeechBubblePointerTrace.ts,src/features/speech-bubble/hooks/useSpeechBubblePointerTrace.test.tsx,src/features/speech-bubble/components/SpeechBubblePointerTraceSettings.tsx,src/prod-stubs/pointer-trace-model.ts,src/prod-stubs/pointer-trace-export.ts,src/prod-stubs/pointer-trace-hook.ts,src/prod-stubs/pointer-trace-settings.ts,vite.config.ts,scripts/check-no-dev-trace-in-dist.mjs
 alwaysApply: false
 ---
 
 # 吹き出しのポインター診断
 
-この記録は、製品の機能ではなく、開発中に原因を見るためのものです。出せるのは `import.meta.env.DEV` が真の開発ビルドと、`import.meta.env.MODE` が `manual-screenshot` のときだけです。ゲートは `isSpeechBubblePointerTraceDevBuild` の一つだけです。
+ビルドの差し替え、設定 UI、記録形式、漏れ検査の手順は [src/features/speech-bubble/docs/pointer-trace.md](../../src/features/speech-bubble/docs/pointer-trace.md) を開く。本文をここに写さない。
 
-本番の `vite build`（`mode` が `production`）では、診断のモジュール、リスナー、設定欄、保存とコピーを成果物に入れません。実行時に隠すだけでは足りません。`vite.config.ts` が、その `mode` のときだけ、呼び出し側の import を中身が空の差し替えへ向けます。差し替えに診断の文字列もリスナーも書きません。開発ビルドと `manual-screenshot` とテストは、今の実装をそのまま読みます。新しい Tauri コマンドは足しません。開発時の保存は、今どおり `save_colors_json` です。
+## 自動で守る短い規則
 
-漏れは `scripts/check-no-dev-trace-in-dist.mjs` が止めます。`npm run build` は Vite の本番ビルドのあとでこの検査を走らせ、`dist/` に診断の印があれば終了コード 1 で失敗します。あとの開発専用の診断も、同じように本番の成果物へ入れず、同じ検査に印を足します。
-
-開発ビルドで、利用者が設定でオンにしたときだけ残します。オフのときはリスナーを足さず、項目も増やしません。記録は読み取り専用です。スケジュールの JSON、取り消し履歴、スキーマには書きません。
-
-付け替えの press は、共通の入口 `beginRetargetFromPointer` だけが記録します。
+1. 製品機能ではない。出せるのは `isSpeechBubblePointerTraceDevBuild` を通った開発ビルドと `manual-screenshot` だけである。
+2. 本番 `vite build` では診断モジュール・リスナー・設定欄を成果物に入れない。実行時に隠すだけでは足りず、`vite.config.ts` が production 時に `src/prod-stubs/` へ差し替える。
+3. `npm run build` 後の `scripts/check-no-dev-trace-in-dist.mjs` が `dist/` の漏れを止める。新しい診断印を足したら同じ検査に印を足す。
+4. 利用者が設定でオンにしたときだけ記録する。オフではリスナーを足さない。記録は読み取り専用で、スケジュール JSON・履歴・スキーマには書かない。
+5. 付け替え press の記録は共通入口 `beginRetargetFromPointer` だけが行う。

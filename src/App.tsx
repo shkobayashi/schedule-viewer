@@ -31,19 +31,19 @@ import {
   TaskDetailPanel,
   type TaskDetailPanelHandle,
 } from "./components/TaskDetailPanel";
-import { speechBubblePaletteTargetRow } from "./model/bubbles";
+import { speechBubblePaletteTargetRow } from "./features/speech-bubble/model/bubbles";
 import {
   bubbleSpeechBubbleAddOffer,
   sidebarBubbleLayoutEnvForVisibleRows,
-} from "./model/bubbleLayout";
+} from "./features/speech-bubble/model/bubbleLayout";
 import {
   singleBubbleActionAllowed,
   soleSelectedBubbleId,
-} from "./model/speechBubbleSelection";
+} from "./features/speech-bubble/model/speechBubbleSelection";
 import {
   visibleSpeechBubbleCount,
   visibleSpeechBubbleIdSet,
-} from "./model/speechBubbleVisibility";
+} from "./features/speech-bubble/model/speechBubbleVisibility";
 import { emptyTaskSelection, visibleTaskIds } from "./model/taskSelection";
 import { TaskEditDialog } from "./components/TaskEditDialog";
 import { TaskNoteDialog } from "./components/TaskNoteDialog";
@@ -70,12 +70,12 @@ import {
 import {
   barSpeechBubbleAddOffer,
   chartBarBubbleLayoutEnvFromTimeline,
-} from "./model/chartBarBubbleLayout";
+} from "./features/speech-bubble/model/chartBarBubbleLayout";
 import {
   chartMilestoneBubbleLayoutEnvFromBand,
   milestoneSpeechBubbleAddOffer,
-} from "./model/chartMilestoneBubbleLayout";
-import { linkSpeechBubbleAddOffer } from "./model/chartLinkBubbleLayout";
+} from "./features/speech-bubble/model/chartMilestoneBubbleLayout";
+import { linkSpeechBubbleAddOffer } from "./features/speech-bubble/model/chartLinkBubbleLayout";
 import { connectionPairKey } from "./model/connections";
 import { buildTimelineTaskAnchors } from "./model/timelineLiveAnchors";
 import {
@@ -88,8 +88,8 @@ import {
 } from "./model/shortcuts";
 import { useAppKeyboard } from "./hooks/useAppKeyboard";
 import { useTextSelectionLock } from "./hooks/useTextSelectionLock";
-import { useSpeechBubblePointerTrace } from "./hooks/useSpeechBubblePointerTrace";
-import { isSpeechBubbleDragInteractionLocked } from "./hooks/useSpeechBubbleDragInteractionLock";
+import { useSpeechBubblePointerTrace } from "./features/speech-bubble/hooks/useSpeechBubblePointerTrace";
+import { isSpeechBubbleDragInteractionLocked } from "./features/speech-bubble/hooks/useSpeechBubbleDragInteractionLock";
 import { useMacOSAppMenu } from "./hooks/useMacOSAppMenu";
 import { useRecentFiles } from "./hooks/useRecentFiles";
 import { useWindowTitle } from "./hooks/useWindowTitle";

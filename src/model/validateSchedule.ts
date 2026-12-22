@@ -9,7 +9,7 @@ import {
   migrateScheduleV7ToV8,
   migrateScheduleV8ToV9,
 } from "./scheduleMigrate";
-import { normalizeSpeechBubblesInDocument, validateBubbles } from "./bubbles";
+import { normalizeSpeechBubblesInDocument, validateBubbles } from "../features/speech-bubble/model/bubbles";
 import {
   validateDependencyCycles,
   validatePredecessorRefs,

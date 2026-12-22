@@ -91,10 +91,10 @@ export type {
   ExcelExportSpeechBubbleLeader,
   ExcelExportSpeechBubbleShape,
 } from "./excelExportTypes";
-import { visibleRowId } from "./bubbleLayout";
+import { visibleRowId } from "../features/speech-bubble/model/bubbleLayout";
 import {
   buildExcelSpeechBubbleExportParts,
-} from "./exportSpeechBubble";
+} from "../features/speech-bubble/model/exportSpeechBubble";
 import { exportLabelWidthForBubbles } from "./exportHtml";
 
 export type ExcelExportRow = {

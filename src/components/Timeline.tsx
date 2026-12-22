@@ -48,14 +48,14 @@ import { useTimelineExplanationLayers } from "../hooks/useTimelineExplanationLay
 import { buildTimelineMilestoneBandExplanationProps } from "../model/timelineExplanationBandProps";
 import type { ExplanationOverlayState } from "../model/explainOverlay";
 import { isExplanationTrialVisibleRow } from "../model/explainOverlayPatterns";
-import { visibleRowRetargetCandidates } from "../model/bubbleLayout";
+import { visibleRowRetargetCandidates } from "../features/speech-bubble/model/bubbleLayout";
 import {
   buildChartBubbleRetargetContext,
   chartBarRetargetCandidates,
   type BubbleSnapAnchor,
-} from "../model/chartBubbleRetarget";
-import { chartBarBubbleLayoutEnvFromTimeline } from "../model/chartBarBubbleLayout";
-import { SidebarChartBarRetargetOverlay } from "./SidebarChartBarRetargetOverlay";
+} from "../features/speech-bubble/model/chartBubbleRetarget";
+import { chartBarBubbleLayoutEnvFromTimeline } from "../features/speech-bubble/model/chartBarBubbleLayout";
+import { SidebarChartBarRetargetOverlay } from "../features/speech-bubble/components/SidebarChartBarRetargetOverlay";
 import { TimelineBodyExplanationBalloons } from "./timeline/TimelineBodyExplanationLayers";
 import { TimelineMilestoneExplanationBalloons } from "./timeline/TimelineMilestoneExplanationBalloons";
 import {
@@ -68,10 +68,10 @@ import { prepareTimelineConnectionArcs } from "../model/timelinePreparedConnecti
 import {
   MilestoneHoverOverlay,
 } from "./MilestoneHoverOverlay";
-import { ChartBarBubbles } from "./ChartBarBubbles";
-import { ChartLinkBubbles } from "./ChartLinkBubbles";
-import { ChartMilestoneBubbles } from "./ChartMilestoneBubbles";
-import { SidebarBubbles } from "./SidebarBubbles";
+import { ChartBarBubbles } from "../features/speech-bubble/components/ChartBarBubbles";
+import { ChartLinkBubbles } from "../features/speech-bubble/components/ChartLinkBubbles";
+import { ChartMilestoneBubbles } from "../features/speech-bubble/components/ChartMilestoneBubbles";
+import { SidebarBubbles } from "../features/speech-bubble/components/SidebarBubbles";
 import type { BubbleBorderWidth } from "../model/viewPreferences";
 import type { SpeechBubble } from "../model/types";
 

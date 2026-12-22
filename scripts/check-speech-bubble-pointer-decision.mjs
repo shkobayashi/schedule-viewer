@@ -6,14 +6,14 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 const files = [
-  "src/components/SidebarBubbles.tsx",
-  "src/components/SpeechBubbleLayer.tsx",
-  "src/components/SpeechBubbleBox.tsx",
-  "src/components/ChartBarBubbles.tsx",
-  "src/components/ChartMilestoneBubbles.tsx",
-  "src/components/ChartLinkBubbles.tsx",
-  "src/components/ChartBubbleRetargetChrome.tsx",
-  "src/hooks/useSpeechBubbleSelectionGesture.ts",
+  "src/features/speech-bubble/components/SidebarBubbles.tsx",
+  "src/features/speech-bubble/components/SpeechBubbleLayer.tsx",
+  "src/features/speech-bubble/components/SpeechBubbleBox.tsx",
+  "src/features/speech-bubble/components/ChartBarBubbles.tsx",
+  "src/features/speech-bubble/components/ChartMilestoneBubbles.tsx",
+  "src/features/speech-bubble/components/ChartLinkBubbles.tsx",
+  "src/features/speech-bubble/components/ChartBubbleRetargetChrome.tsx",
+  "src/features/speech-bubble/hooks/useSpeechBubbleSelectionGesture.ts",
 ];
 
 const patterns = [
@@ -26,15 +26,15 @@ const patterns = [
 
 const requiredSnippets = [
   {
-    file: "src/components/SpeechBubbleBox.tsx",
+    file: "src/features/speech-bubble/components/SpeechBubbleBox.tsx",
     snippet: "speechBubbleCollapseToggleDecision(",
   },
   {
-    file: "src/components/SpeechBubbleBox.tsx",
+    file: "src/features/speech-bubble/components/SpeechBubbleBox.tsx",
     snippet: "distancePx",
   },
   {
-    file: "src/hooks/useSpeechBubbleSelectionGesture.ts",
+    file: "src/features/speech-bubble/hooks/useSpeechBubbleSelectionGesture.ts",
     snippet: "speechBubblePointerModifiers(",
   },
 ];
@@ -70,7 +70,8 @@ export function findSpeechBubblePointerDecisionViolations(sources) {
     }
   }
 
-  const selectionGestureFile = "src/hooks/useSpeechBubbleSelectionGesture.ts";
+  const selectionGestureFile =
+    "src/features/speech-bubble/hooks/useSpeechBubbleSelectionGesture.ts";
   if (Object.hasOwn(sources, selectionGestureFile)) {
     const modifierCalls = sources[selectionGestureFile].match(
       /modifiers:\s*speechBubblePointerModifiers\(/g,

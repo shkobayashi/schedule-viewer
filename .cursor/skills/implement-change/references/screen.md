@@ -2,7 +2,7 @@
 
 利用者に見える挙動、操作、表示を変える。
 
-1. `src/components/`、`src/hooks/`、`src/App.tsx` のうち、計画が指す箇所を変える
+1. `src/components/`、`src/hooks/`、`src/App.tsx`、および `src/features/speech-bubble/components/` と `src/features/speech-bubble/hooks/` のうち、計画が指す箇所を変える
 2. [docs/external-spec.md](../../../../docs/external-spec.md) を同じ変更で更新する
 3. 操作の入口（ラベル、ショートカット、パレット、☰、macOS メニュー、右クリック、MCP 名）を増やす・変えるときは、[docs/agents-doc-update-map.md](../../../../docs/agents-doc-update-map.md) の「操作の入口」行どおり [docs/operation-entries.md](../../../../docs/operation-entries.md) と [docs/feature-checklist.md](../../../../docs/feature-checklist.md) を更新する。同じ変更で `npm run check:operation-entries` が通ること（P-CI-06）
 4. 利用者の手順が変わるときは、[docs/agents-doc-update-map.md](../../../../docs/agents-doc-update-map.md) の「画面の挙動」行どおりマニュアル・README を更新する

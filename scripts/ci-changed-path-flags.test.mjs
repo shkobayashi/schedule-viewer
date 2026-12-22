@@ -144,3 +144,17 @@ test("ci workflow script: consult rule and session are agentdocs only", () => {
     { agentdocs: true },
   );
 });
+
+test("ci workflow script: feature AGENTS is frontend and agentdocs", () => {
+  assertFlags(["src/features/speech-bubble/AGENTS.md"], {
+    frontend: true,
+    agentdocs: true,
+  });
+});
+
+test("ci workflow script: feature docs md is frontend and agentdocs", () => {
+  assertFlags(["src/features/speech-bubble/docs/interaction.md"], {
+    frontend: true,
+    agentdocs: true,
+  });
+});

@@ -75,6 +75,28 @@ export function collectAgentDocRelPaths(root) {
     }
   }
 
+  const featuresDir = path.join(root, "src/features");
+  if (fs.existsSync(featuresDir)) {
+    for (const featureName of fs.readdirSync(featuresDir)) {
+      const featureRoot = path.join(featuresDir, featureName);
+      if (!fs.statSync(featureRoot).isDirectory()) {
+        continue;
+      }
+      const featureAgents = path.join(featureRoot, "AGENTS.md");
+      if (fs.existsSync(featureAgents)) {
+        relPaths.push(`src/features/${featureName}/AGENTS.md`);
+      }
+      const featureDocsDir = path.join(featureRoot, "docs");
+      if (fs.existsSync(featureDocsDir)) {
+        for (const docName of fs.readdirSync(featureDocsDir)) {
+          if (docName.endsWith(".md")) {
+            relPaths.push(`src/features/${featureName}/docs/${docName}`);
+          }
+        }
+      }
+    }
+  }
+
   return relPaths.sort();
 }
 
