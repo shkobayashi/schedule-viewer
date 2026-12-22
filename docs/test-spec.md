@@ -925,7 +925,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `clears bubble selection when clicking a row outside the bubble` | EDIT-24 |
 | 同上 | `does not auto-select bubbles on load and Delete removes nothing` | EDIT-24 |
 | `regression/Sidebar.bubbles.dom.test.tsx` | `does not auto-select a preloaded bubble after pending window startup when rows appear` | EDIT-24 |
-| 同上 | `add then Enter commits; Shift+Enter keeps edit mode open` | EDIT-24 |
+| `Sidebar.bubbles.dom.test.tsx` | `add then Enter commits; Shift+Enter keeps edit mode open` | EDIT-24 |
 | 同上 | `Escape restores edit text; composing Enter does not commit` | EDIT-24 |
 | 同上 | `hover alone does not edit; Delete while editing does not delete bubble` | EDIT-24 |
 | 同上 | `does not auto-select or open text editor after MCP addBubble` | MCP-01 |
@@ -1480,7 +1480,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `interaction_predecessor_toggleClickCollapses` | EDIT-24 |
 | 同上 | `interaction_connection_toggleClickCollapses` | EDIT-24 |
 | `regression/SpeechBubbleInteraction.dom.test.tsx` | `interaction_sidebar_explanationToggleDblclickTogglesTwice` | EDIT-24 |
-| 同上 | `interaction_sidebar_toggleDblclickDoesNothing` | EDIT-24 |
+| `SpeechBubbleInteraction.dom.test.tsx` | `interaction_sidebar_toggleDblclickDoesNothing` | EDIT-24 |
 | 同上 | `interaction_bar_toggleDblclickDoesNothing` | EDIT-24 |
 | 同上 | `interaction_milestone_toggleDblclickDoesNothing` | EDIT-24 |
 | 同上 | `interaction_predecessor_toggleDblclickDoesNothing` | EDIT-24 |
