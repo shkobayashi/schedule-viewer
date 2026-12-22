@@ -1,3 +1,5 @@
+// 責務: ドラッグ中の Esc で、押下時点の選択へ戻す。
+
 import { useEffect, useRef } from "react";
 import { speechBubbleDragIsActive } from "../model/speechBubbleGesture";
 import type { ScheduleId } from "../../../model/types";
