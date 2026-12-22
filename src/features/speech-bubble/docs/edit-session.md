@@ -1,0 +1,13 @@
+# 編集セッションの確定
+
+編集中に textarea 以外を押したときの確定、`speechBubbleEditPressDecision` とその戻り値、空文・フォーカス・上辺下辺・別吹き出し・編集中の⑤当たりを読む文書である。キーでの確定は [drag-and-keys.md](drag-and-keys.md) の「キー」を参照する。
+
+編集中に、編集している吹き出しの `.sidebar-bubble-textarea` 以外を押すと、クリックでもドラッグでも右クリックでも、どのボタンでも、pointerdown の時点で確定して元の吹き出しを選択済みにします。メニューは出さず、押した先は選びません。移動も幅の変更も付け替えも始めません。同じポインタの pointermove と pointerup と contextmenu でも、それらを始めません。確定した pointerdown に続く click と contextmenu は、押した先が吹き出し、チャートの当たり、行、それらのメニューのときだけ、選択とメニューを変えない。この4種のときだけ、その pointerdown で `preventDefault` を呼び、続く click と contextmenu を止める。チャートの当たりは `.konvajs-content` の中と `canvas` と `[data-konva-hit]`、行は `.sidebar-row`、メニューは `role` が `menu` または `menuitem`、吹き出しは `.sidebar-bubble` である。これら以外（取り消し、やり直し、今日、差分帯の取っ手 `.diff-strip-handle`、そのほかのツールバーのボタン）を押したときも編集は確定し、元の吹き出しは選択済みのままです。この pointerdown では `preventDefault` を呼ばず、続く click も止めません。差分帯の取っ手の click は差分の領域（role が region、名前が「差分」）を開きます。取り消しの click は履歴を1段戻します。今日の click は今日の位置へスクロールします。編集を続けるのは、その textarea の中だけです。
+
+編集中の pointerdown、click、contextmenu が、編集を続けるか、確定して止めるか、確定して通すかは、`src/features/speech-bubble/model/speechBubbleEditPress.ts` の `speechBubbleEditPressDecision` だけが決める。左一覧の箱、チャートの吹き出し層、`useSpeechBubbleTextEdit` の document リスナーは、この関数の戻り値だけに従い、target が入力欄か縁か行か canvas かを自分では分類しない。
+
+`speechBubbleEditPressDecision` の戻り値は `keep`、`commit-and-prevent`、`commit-and-pass`、`ignore` のどれか一つである。`keep` は何もせず、`preventDefault` も呼ばない。`commit-and-prevent` は pointerdown で確定し、`preventDefault` を呼び、続く click と contextmenu を1回だけ止める。`commit-and-pass` は pointerdown で確定し、`preventDefault` を呼ばず、続く click も止めない。`ignore` は確定も `preventDefault` もしない。編集中でないときの④（`.sidebar-bubble-toggle` と `.sidebar-bubble-collapsed-marker`）は `ignore` である。編集中の④は、ボタン 0 の `pointerdown` と `click` だけ `ignore` である。ボタン 2 の `pointerdown` と `contextmenu` は `commit-and-prevent` である。`commit-and-prevent` は上のとおりの確定と、続く `contextmenu` を1回止める処理を使う。
+
+上辺と下辺の当たりは textarea の外なので確定です。別の吹き出しの②（`.sidebar-bubble-body`）と③（`.sidebar-bubble-text`）を押したときも確定し、押した吹き出しは選びません。編集中の吹き出しには④がありません。別の吹き出しの④（`.sidebar-bubble-toggle` と畳んだ印）は、ボタン 0 だけ畳む／展開のままで確定せず、ボタン 2 の `pointerdown` と `contextmenu` は確定して編集していた吹き出しを選択済みのままにし、メニューは出さない。空白だけ、または空の文で確定したときは保存しません。編集前の文のまま閉じ、履歴には積みません。空でない文は、文書の文と違えば取り消しの1段だけで、同じ操作の blur がもう一度確定を呼んでも段は増えません。違わなければ履歴に積みません。確定したあとは、フォーカスを吹き出しにも行にも検索欄にも移しません。Enter、Ctrl+Enter、⌘Enter の確定と、Esc の復元と、変換中の Enter は、キーの節のままです。
+
+編集中も⑤の当たり線 `.sidebar-bubble-tail-hit` は出す。取っ手と候補は出さない。この線を押したときも、確定して元の吹き出しを選択済みにし、付け替えは始めない。
