@@ -1,16 +1,15 @@
-import { useMemo, type MutableRefObject } from "react";
-import { SpeechBubbleLayer, type SpeechBubbleKindResolver } from "./SpeechBubbleLayer";
-import type { ChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
-import type { BubbleAttach } from "../../../model/types";
+import { useMemo } from "react";
+import type { SpeechBubbleKindResolver } from "./SpeechBubbleLayer";
+import {
+  ChartSpeechBubbleLayer,
+  type ChartSpeechBubbleHostInteractionProps,
+} from "./chartSpeechBubbleHostProps";
 import {
   chartLinkBubbleLayoutEnvFromTimeline,
   chartLinkSpeechBubbles,
   layoutVisibleChartLinkBubblePaints,
 } from "../model/chartLinkBubbleLayout";
-import type { BubbleSnapAnchor } from "../model/bubbleSnapAnchor";
 import type { TimelineLinkPolyline } from "../../../model/timelineLinkPolylines";
-import type { BubbleBorderWidth } from "../../../model/viewPreferences";
-import type { ScheduleId, SpeechBubble } from "../../../model/types";
 
 const CHART_LINK_BUBBLE_HOST = {
   overlayClassName: "chart-link-bubbles-overlay",
@@ -23,55 +22,11 @@ const CHART_LINK_BUBBLE_HOST = {
   allowTextEdit: true,
 };
 
-type ChartLinkBubblesProps = {
-  bubbles: readonly SpeechBubble[] | undefined;
+type ChartLinkBubblesProps = ChartSpeechBubbleHostInteractionProps & {
   linkPolylines: readonly TimelineLinkPolyline[];
   scrollX: number;
   viewportWidth: number;
   viewportHeight: number;
-  uiScale: number;
-  selectedBubbleId: ScheduleId | null;
-  selectedBubbleIds?: readonly ScheduleId[];
-  selectedTaskIds?: readonly ScheduleId[];
-  setSelectedBubbleIds?: (bubbleIds: ScheduleId[]) => void;
-  clearTaskSelection?: () => void;
-  restoreTaskSelection?: (ids: readonly ScheduleId[]) => void;
-  commandKey?: boolean;
-  onSelectedBubbleIdChange: (bubbleId: ScheduleId | null) => void;
-  onBubbleContextMenu: (bubbleId: ScheduleId, x: number, y: number) => void;
-  onToggleSpeechBubbleCollapsed?: (bubbleId: ScheduleId) => void;
-  collapsedBubbleIds?: ReadonlySet<ScheduleId>;
-  bubblesHidden?: boolean;
-  linkMode?: boolean;
-  chartRetargetContext?: ChartBubbleRetargetContext | null;
-  canEditDocument?: boolean;
-  speechBubbleEditingId?: ScheduleId | null;
-  onCommitSpeechBubbleRetarget?: (
-    bubbleId: ScheduleId,
-    target: SpeechBubble["target"],
-    attach: BubbleAttach,
-    dx: number,
-    dy: number,
-  ) => void;
-  onCommitSpeechBubbleMove?: (
-    bubbleId: ScheduleId,
-    dx: number,
-    dy: number,
-    touchOrder: boolean,
-  ) => void;
-  onCommitSpeechBubbleWidth?: (
-    bubbleId: ScheduleId,
-    width: number,
-    dx?: number,
-  ) => void;
-  onSpeechBubbleDraggingChange?: (dragging: boolean) => void;
-  rowRetargetCandidates?: readonly BubbleSnapAnchor[];
-  onCommitSpeechBubbleText?: (bubbleId: ScheduleId, text: string) => void;
-  requestEditBubbleId?: ScheduleId | null;
-  onRequestEditBubbleConsumed?: () => void;
-  onEditingBubbleIdChange?: (bubbleId: ScheduleId | null) => void;
-  hoveredBubbleIdRef?: MutableRefObject<ScheduleId | null>;
-  bubbleBorderWidth?: BubbleBorderWidth;
 };
 
 export function ChartLinkBubbles({
@@ -147,7 +102,7 @@ export function ChartLinkBubbles({
   }, [layoutEnv]);
 
   return (
-    <SpeechBubbleLayer
+    <ChartSpeechBubbleLayer
       host={CHART_LINK_BUBBLE_HOST}
       resolver={resolver}
       bubbles={bubbles}

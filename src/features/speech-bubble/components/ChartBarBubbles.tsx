@@ -1,17 +1,17 @@
-import { useMemo, type MutableRefObject } from "react";
-import { SpeechBubbleLayer, type SpeechBubbleKindResolver } from "./SpeechBubbleLayer";
-import type { ChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
-import type { BubbleAttach } from "../../../model/types";
+import { useMemo } from "react";
+import type { SpeechBubbleKindResolver } from "./SpeechBubbleLayer";
+import {
+  ChartSpeechBubbleLayer,
+  type ChartSpeechBubbleHostInteractionProps,
+} from "./chartSpeechBubbleHostProps";
 import {
   chartBarBubbleLayoutEnvFromTimeline,
   chartBarSpeechBubbles,
   layoutVisibleChartBarBubblePaints,
 } from "../model/chartBarBubbleLayout";
-import type { BubbleSnapAnchor } from "../model/bubbleSnapAnchor";
 import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
 import type { StickyLayout } from "../../../model/stickyRows";
-import type { BubbleBorderWidth } from "../../../model/viewPreferences";
-import type { ScheduleId, SpeechBubble, VisibleRow } from "../../../model/types";
+import type { ScheduleId, VisibleRow } from "../../../model/types";
 
 const CHART_BAR_BUBBLE_HOST = {
   overlayClassName: "chart-bar-bubbles-overlay",
@@ -24,8 +24,7 @@ const CHART_BAR_BUBBLE_HOST = {
   allowTextEdit: true,
 };
 
-type ChartBarBubblesProps = {
-  bubbles: readonly SpeechBubble[] | undefined;
+type ChartBarBubblesProps = ChartSpeechBubbleHostInteractionProps & {
   rows: readonly VisibleRow[];
   scrollX: number;
   scrollY: number;
@@ -34,50 +33,7 @@ type ChartBarBubblesProps = {
   rowHeight: number;
   barHeight: number;
   sticky: StickyLayout;
-  uiScale: number;
   liveAnchors: ReadonlyMap<ScheduleId, TimelineLiveAnchor>;
-  selectedBubbleId: ScheduleId | null;
-  selectedBubbleIds?: readonly ScheduleId[];
-  selectedTaskIds?: readonly ScheduleId[];
-  setSelectedBubbleIds?: (bubbleIds: ScheduleId[]) => void;
-  clearTaskSelection?: () => void;
-  restoreTaskSelection?: (ids: readonly ScheduleId[]) => void;
-  commandKey?: boolean;
-  onSelectedBubbleIdChange: (bubbleId: ScheduleId | null) => void;
-  onBubbleContextMenu: (bubbleId: ScheduleId, x: number, y: number) => void;
-  onToggleSpeechBubbleCollapsed?: (bubbleId: ScheduleId) => void;
-  collapsedBubbleIds?: ReadonlySet<ScheduleId>;
-  bubblesHidden?: boolean;
-  linkMode?: boolean;
-  chartRetargetContext?: ChartBubbleRetargetContext | null;
-  canEditDocument?: boolean;
-  speechBubbleEditingId?: ScheduleId | null;
-  onCommitSpeechBubbleRetarget?: (
-    bubbleId: ScheduleId,
-    target: SpeechBubble["target"],
-    attach: BubbleAttach,
-    dx: number,
-    dy: number,
-  ) => void;
-  onCommitSpeechBubbleMove?: (
-    bubbleId: ScheduleId,
-    dx: number,
-    dy: number,
-    touchOrder: boolean,
-  ) => void;
-  onCommitSpeechBubbleWidth?: (
-    bubbleId: ScheduleId,
-    width: number,
-    dx?: number,
-  ) => void;
-  onSpeechBubbleDraggingChange?: (dragging: boolean) => void;
-  rowRetargetCandidates?: readonly BubbleSnapAnchor[];
-  onCommitSpeechBubbleText?: (bubbleId: ScheduleId, text: string) => void;
-  requestEditBubbleId?: ScheduleId | null;
-  onRequestEditBubbleConsumed?: () => void;
-  onEditingBubbleIdChange?: (bubbleId: ScheduleId | null) => void;
-  hoveredBubbleIdRef?: MutableRefObject<ScheduleId | null>;
-  bubbleBorderWidth?: BubbleBorderWidth;
 };
 
 export function ChartBarBubbles({
@@ -170,7 +126,7 @@ export function ChartBarBubbles({
   }, [layoutEnv]);
 
   return (
-    <SpeechBubbleLayer
+    <ChartSpeechBubbleLayer
       host={CHART_BAR_BUBBLE_HOST}
       resolver={resolver}
       bubbles={bubbles}
