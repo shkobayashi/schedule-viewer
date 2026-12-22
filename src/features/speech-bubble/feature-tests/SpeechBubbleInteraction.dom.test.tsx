@@ -553,6 +553,9 @@ function tailHitLineMidpointClient(tail: Element): { clientX: number; clientY: n
   if (tail.tagName.toLowerCase() !== "line") {
     throw new Error("tail hit is not a line");
   }
+  if (!(tail instanceof SVGElement)) {
+    throw new Error("tail hit is not an SVG element");
+  }
   const x1 = tail.getAttribute("x1");
   const y1 = tail.getAttribute("y1");
   const x2 = tail.getAttribute("x2");
