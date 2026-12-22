@@ -1623,6 +1623,118 @@ async function runEditPressCase(place: EditPlace, suffix: CaseSuffix) {
   }
 }
 
+const EDIT_PRESS_TEXTAREA_POINTER_DOWN_CASES: Array<[string, EditPlace]> = [
+  ["editPress_sidebar_textareaPointerDownKeepsEditing", "sidebar"],
+  ["editPress_bar_textareaPointerDownKeepsEditing", "bar"],
+  ["editPress_milestone_textareaPointerDownKeepsEditing", "milestone"],
+  ["editPress_predecessor_textareaPointerDownKeepsEditing", "predecessor"],
+  ["editPress_connection_textareaPointerDownKeepsEditing", "connection"],
+];
+
+const EDIT_PRESS_TEXTAREA_CONTEXT_MENU_CASES: Array<[string, EditPlace]> = [
+  ["editPress_sidebar_textareaContextMenuKeepsEditing", "sidebar"],
+  ["editPress_bar_textareaContextMenuKeepsEditing", "bar"],
+  ["editPress_milestone_textareaContextMenuKeepsEditing", "milestone"],
+  ["editPress_predecessor_textareaContextMenuKeepsEditing", "predecessor"],
+  ["editPress_connection_textareaContextMenuKeepsEditing", "connection"],
+];
+
+const EDIT_PRESS_EDGE_PRESS_CASES: Array<[string, EditPlace]> = [
+  ["editPress_sidebar_edgePressCommitsAndKeepsSelection", "sidebar"],
+  ["editPress_bar_edgePressCommitsAndKeepsSelection", "bar"],
+  ["editPress_milestone_edgePressCommitsAndKeepsSelection", "milestone"],
+  ["editPress_predecessor_edgePressCommitsAndKeepsSelection", "predecessor"],
+  ["editPress_connection_edgePressCommitsAndKeepsSelection", "connection"],
+];
+
+const EDIT_PRESS_TAIL_PRESS_CASES: Array<[string, EditPlace]> = [
+  ["editPress_sidebar_tailPressCommitsAndKeepsSelection", "sidebar"],
+  ["editPress_bar_tailPressCommitsAndKeepsSelection", "bar"],
+  ["editPress_milestone_tailPressCommitsAndKeepsSelection", "milestone"],
+  ["editPress_predecessor_tailPressCommitsAndKeepsSelection", "predecessor"],
+  ["editPress_connection_tailPressCommitsAndKeepsSelection", "connection"],
+];
+
+const EDIT_PRESS_OTHER_BUBBLE_PRESS_CASES: Array<[string, EditPlace]> = [
+  ["editPress_sidebar_otherBubblePressCommitsAndKeepsSelection", "sidebar"],
+  ["editPress_bar_otherBubblePressCommitsAndKeepsSelection", "bar"],
+  ["editPress_milestone_otherBubblePressCommitsAndKeepsSelection", "milestone"],
+  ["editPress_predecessor_otherBubblePressCommitsAndKeepsSelection", "predecessor"],
+  ["editPress_connection_otherBubblePressCommitsAndKeepsSelection", "connection"],
+];
+
+const EDIT_PRESS_OTHER_ROW_PRESS_CASES: Array<[string, EditPlace]> = [
+  ["editPress_sidebar_otherRowPressCommitsAndKeepsSelection", "sidebar"],
+  ["editPress_bar_otherRowPressCommitsAndKeepsSelection", "bar"],
+  ["editPress_milestone_otherRowPressCommitsAndKeepsSelection", "milestone"],
+  ["editPress_predecessor_otherRowPressCommitsAndKeepsSelection", "predecessor"],
+  ["editPress_connection_otherRowPressCommitsAndKeepsSelection", "connection"],
+];
+
+const EDIT_PRESS_OTHER_BAR_PRESS_CASES: Array<[string, EditPlace]> = [
+  ["editPress_sidebar_otherBarPressCommitsAndKeepsSelection", "sidebar"],
+  ["editPress_bar_otherBarPressCommitsAndKeepsSelection", "bar"],
+  ["editPress_milestone_otherBarPressCommitsAndKeepsSelection", "milestone"],
+  ["editPress_predecessor_otherBarPressCommitsAndKeepsSelection", "predecessor"],
+  ["editPress_connection_otherBarPressCommitsAndKeepsSelection", "connection"],
+];
+
+const EDIT_PRESS_EMPTY_PRESS_CASES: Array<[string, EditPlace]> = [
+  ["editPress_sidebar_emptyPressCommitsAndKeepsSelection", "sidebar"],
+  ["editPress_bar_emptyPressCommitsAndKeepsSelection", "bar"],
+  ["editPress_milestone_emptyPressCommitsAndKeepsSelection", "milestone"],
+  ["editPress_predecessor_emptyPressCommitsAndKeepsSelection", "predecessor"],
+  ["editPress_connection_emptyPressCommitsAndKeepsSelection", "connection"],
+];
+
+const EDIT_PRESS_SECOND_ROW_CLICK_CASES: Array<[string, EditPlace]> = [
+  ["editPress_sidebar_secondRowClickSelectsRow", "sidebar"],
+  ["editPress_bar_secondRowClickSelectsRow", "bar"],
+  ["editPress_milestone_secondRowClickSelectsRow", "milestone"],
+  ["editPress_predecessor_secondRowClickSelectsRow", "predecessor"],
+  ["editPress_connection_secondRowClickSelectsRow", "connection"],
+];
+
+const EDIT_PRESS_UNDO_CLICK_CASES: Array<[string, EditPlace]> = [
+  ["editPress_sidebar_undoClickRuns", "sidebar"],
+  ["editPress_bar_undoClickRuns", "bar"],
+  ["editPress_milestone_undoClickRuns", "milestone"],
+  ["editPress_predecessor_undoClickRuns", "predecessor"],
+  ["editPress_connection_undoClickRuns", "connection"],
+];
+
+const EDIT_PRESS_TODAY_CLICK_CASES: Array<[string, EditPlace]> = [
+  ["editPress_sidebar_todayClickRuns", "sidebar"],
+  ["editPress_bar_todayClickRuns", "bar"],
+  ["editPress_milestone_todayClickRuns", "milestone"],
+  ["editPress_predecessor_todayClickRuns", "predecessor"],
+  ["editPress_connection_todayClickRuns", "connection"],
+];
+
+const EDIT_PRESS_DIFF_STRIP_HANDLE_CLICK_CASES: Array<[string, EditPlace]> = [
+  ["editPress_sidebar_diffStripHandleClickRuns", "sidebar"],
+  ["editPress_bar_diffStripHandleClickRuns", "bar"],
+  ["editPress_milestone_diffStripHandleClickRuns", "milestone"],
+  ["editPress_predecessor_diffStripHandleClickRuns", "predecessor"],
+  ["editPress_connection_diffStripHandleClickRuns", "connection"],
+];
+
+const EDIT_PRESS_UNCHANGED_TEXT_CASES: Array<[string, EditPlace]> = [
+  ["editPress_sidebar_unchangedTextLeavesUndoDisabled", "sidebar"],
+  ["editPress_bar_unchangedTextLeavesUndoDisabled", "bar"],
+  ["editPress_milestone_unchangedTextLeavesUndoDisabled", "milestone"],
+  ["editPress_predecessor_unchangedTextLeavesUndoDisabled", "predecessor"],
+  ["editPress_connection_unchangedTextLeavesUndoDisabled", "connection"],
+];
+
+const EDIT_PRESS_BLANK_TEXT_CASES: Array<[string, EditPlace]> = [
+  ["editPress_sidebar_blankTextNotSaved", "sidebar"],
+  ["editPress_bar_blankTextNotSaved", "bar"],
+  ["editPress_milestone_blankTextNotSaved", "milestone"],
+  ["editPress_predecessor_blankTextNotSaved", "predecessor"],
+  ["editPress_connection_blankTextNotSaved", "connection"],
+];
+
 describe("SpeechBubbleEditPress", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -1651,284 +1763,102 @@ describe("SpeechBubbleEditPress", () => {
     vi.useRealTimers();
   });
 
-  it("editPress_sidebar_textareaPointerDownKeepsEditing", async () => {
-    await runEditPressCase("sidebar", "textareaPointerDownKeepsEditing");
-  });
-
-  it("editPress_sidebar_textareaContextMenuKeepsEditing", async () => {
-    await runEditPressCase("sidebar", "textareaContextMenuKeepsEditing");
-  });
-
-  it("editPress_sidebar_edgePressCommitsAndKeepsSelection", async () => {
-    await runEditPressCase("sidebar", "edgePressCommitsAndKeepsSelection");
-  });
-
-  it("editPress_sidebar_tailPressCommitsAndKeepsSelection", async () => {
-    await runEditPressCase("sidebar", "tailPressCommitsAndKeepsSelection");
-  });
-
-  it("editPress_sidebar_otherBubblePressCommitsAndKeepsSelection", async () => {
-    await runEditPressCase("sidebar", "otherBubblePressCommitsAndKeepsSelection");
-  });
-
-  it("editPress_sidebar_otherRowPressCommitsAndKeepsSelection", async () => {
-    await runEditPressCase("sidebar", "otherRowPressCommitsAndKeepsSelection");
-  });
-
-  it("editPress_sidebar_otherBarPressCommitsAndKeepsSelection", async () => {
-    await runEditPressCase("sidebar", "otherBarPressCommitsAndKeepsSelection");
-  });
-
-  it("editPress_sidebar_emptyPressCommitsAndKeepsSelection", async () => {
-    await runEditPressCase("sidebar", "emptyPressCommitsAndKeepsSelection");
-  });
-
-  it("editPress_sidebar_secondRowClickSelectsRow", async () => {
-    await runEditPressCase("sidebar", "secondRowClickSelectsRow");
-  });
-
-  it("editPress_sidebar_undoClickRuns", async () => {
-    await runEditPressCase("sidebar", "undoClickRuns");
-  });
-
-  it("editPress_sidebar_todayClickRuns", async () => {
-    await runEditPressCase("sidebar", "todayClickRuns");
-  });
-
-  it("editPress_sidebar_diffStripHandleClickRuns", async () => {
-    await runEditPressCase("sidebar", "diffStripHandleClickRuns");
-  });
-
-  it("editPress_sidebar_unchangedTextLeavesUndoDisabled", async () => {
-    await runEditPressCase("sidebar", "unchangedTextLeavesUndoDisabled");
-  });
-
-  it("editPress_sidebar_blankTextNotSaved", async () => {
-    await runEditPressCase("sidebar", "blankTextNotSaved");
-  });
-
-  it("editPress_bar_textareaPointerDownKeepsEditing", async () => {
-    await runEditPressCase("bar", "textareaPointerDownKeepsEditing");
-  });
-
-  it("editPress_bar_textareaContextMenuKeepsEditing", async () => {
-    await runEditPressCase("bar", "textareaContextMenuKeepsEditing");
-  });
-
-  it("editPress_bar_edgePressCommitsAndKeepsSelection", async () => {
-    await runEditPressCase("bar", "edgePressCommitsAndKeepsSelection");
-  });
-
-  it("editPress_bar_tailPressCommitsAndKeepsSelection", async () => {
-    await runEditPressCase("bar", "tailPressCommitsAndKeepsSelection");
-  });
-
-  it("editPress_bar_otherBubblePressCommitsAndKeepsSelection", async () => {
-    await runEditPressCase("bar", "otherBubblePressCommitsAndKeepsSelection");
-  });
-
-  it("editPress_bar_otherRowPressCommitsAndKeepsSelection", async () => {
-    await runEditPressCase("bar", "otherRowPressCommitsAndKeepsSelection");
-  });
-
-  it("editPress_bar_otherBarPressCommitsAndKeepsSelection", async () => {
-    await runEditPressCase("bar", "otherBarPressCommitsAndKeepsSelection");
-  });
-
-  it("editPress_bar_emptyPressCommitsAndKeepsSelection", async () => {
-    await runEditPressCase("bar", "emptyPressCommitsAndKeepsSelection");
-  });
-
-  it("editPress_bar_secondRowClickSelectsRow", async () => {
-    await runEditPressCase("bar", "secondRowClickSelectsRow");
-  });
-
-  it("editPress_bar_undoClickRuns", async () => {
-    await runEditPressCase("bar", "undoClickRuns");
-  });
-
-  it("editPress_bar_todayClickRuns", async () => {
-    await runEditPressCase("bar", "todayClickRuns");
-  });
-
-  it("editPress_bar_diffStripHandleClickRuns", async () => {
-    await runEditPressCase("bar", "diffStripHandleClickRuns");
-  });
-
-  it("editPress_bar_unchangedTextLeavesUndoDisabled", async () => {
-    await runEditPressCase("bar", "unchangedTextLeavesUndoDisabled");
-  });
-
-  it("editPress_bar_blankTextNotSaved", async () => {
-    await runEditPressCase("bar", "blankTextNotSaved");
-  });
-
-  it("editPress_milestone_textareaPointerDownKeepsEditing", async () => {
-    await runEditPressCase("milestone", "textareaPointerDownKeepsEditing");
-  });
-
-  it("editPress_milestone_textareaContextMenuKeepsEditing", async () => {
-    await runEditPressCase("milestone", "textareaContextMenuKeepsEditing");
-  });
-
-  it("editPress_milestone_edgePressCommitsAndKeepsSelection", async () => {
-    await runEditPressCase("milestone", "edgePressCommitsAndKeepsSelection");
-  });
-
-  it("editPress_milestone_tailPressCommitsAndKeepsSelection", async () => {
-    await runEditPressCase("milestone", "tailPressCommitsAndKeepsSelection");
-  });
-
-  it("editPress_milestone_otherBubblePressCommitsAndKeepsSelection", async () => {
-    await runEditPressCase("milestone", "otherBubblePressCommitsAndKeepsSelection");
-  });
-
-  it("editPress_milestone_otherRowPressCommitsAndKeepsSelection", async () => {
-    await runEditPressCase("milestone", "otherRowPressCommitsAndKeepsSelection");
-  });
-
-  it("editPress_milestone_otherBarPressCommitsAndKeepsSelection", async () => {
-    await runEditPressCase("milestone", "otherBarPressCommitsAndKeepsSelection");
-  });
-
-  it("editPress_milestone_emptyPressCommitsAndKeepsSelection", async () => {
-    await runEditPressCase("milestone", "emptyPressCommitsAndKeepsSelection");
-  });
-
-  it("editPress_milestone_secondRowClickSelectsRow", async () => {
-    await runEditPressCase("milestone", "secondRowClickSelectsRow");
-  });
-
-  it("editPress_milestone_undoClickRuns", async () => {
-    await runEditPressCase("milestone", "undoClickRuns");
-  });
-
-  it("editPress_milestone_todayClickRuns", async () => {
-    await runEditPressCase("milestone", "todayClickRuns");
-  });
-
-  it("editPress_milestone_diffStripHandleClickRuns", async () => {
-    await runEditPressCase("milestone", "diffStripHandleClickRuns");
-  });
-
-  it("editPress_milestone_unchangedTextLeavesUndoDisabled", async () => {
-    await runEditPressCase("milestone", "unchangedTextLeavesUndoDisabled");
-  });
-
-  it("editPress_milestone_blankTextNotSaved", async () => {
-    await runEditPressCase("milestone", "blankTextNotSaved");
-  });
-
-  it("editPress_predecessor_textareaPointerDownKeepsEditing", async () => {
-    await runEditPressCase("predecessor", "textareaPointerDownKeepsEditing");
-  });
-
-  it("editPress_predecessor_textareaContextMenuKeepsEditing", async () => {
-    await runEditPressCase("predecessor", "textareaContextMenuKeepsEditing");
-  });
-
-  it("editPress_predecessor_edgePressCommitsAndKeepsSelection", async () => {
-    await runEditPressCase("predecessor", "edgePressCommitsAndKeepsSelection");
-  });
-
-  it("editPress_predecessor_tailPressCommitsAndKeepsSelection", async () => {
-    await runEditPressCase("predecessor", "tailPressCommitsAndKeepsSelection");
-  });
-
-  it("editPress_predecessor_otherBubblePressCommitsAndKeepsSelection", async () => {
-    await runEditPressCase("predecessor", "otherBubblePressCommitsAndKeepsSelection");
-  });
-
-  it("editPress_predecessor_otherRowPressCommitsAndKeepsSelection", async () => {
-    await runEditPressCase("predecessor", "otherRowPressCommitsAndKeepsSelection");
-  });
-
-  it("editPress_predecessor_otherBarPressCommitsAndKeepsSelection", async () => {
-    await runEditPressCase("predecessor", "otherBarPressCommitsAndKeepsSelection");
-  });
-
-  it("editPress_predecessor_emptyPressCommitsAndKeepsSelection", async () => {
-    await runEditPressCase("predecessor", "emptyPressCommitsAndKeepsSelection");
-  });
-
-  it("editPress_predecessor_secondRowClickSelectsRow", async () => {
-    await runEditPressCase("predecessor", "secondRowClickSelectsRow");
-  });
-
-  it("editPress_predecessor_undoClickRuns", async () => {
-    await runEditPressCase("predecessor", "undoClickRuns");
-  });
-
-  it("editPress_predecessor_todayClickRuns", async () => {
-    await runEditPressCase("predecessor", "todayClickRuns");
-  });
-
-  it("editPress_predecessor_diffStripHandleClickRuns", async () => {
-    await runEditPressCase("predecessor", "diffStripHandleClickRuns");
-  });
-
-  it("editPress_predecessor_unchangedTextLeavesUndoDisabled", async () => {
-    await runEditPressCase("predecessor", "unchangedTextLeavesUndoDisabled");
-  });
-
-  it("editPress_predecessor_blankTextNotSaved", async () => {
-    await runEditPressCase("predecessor", "blankTextNotSaved");
-  });
-
-  it("editPress_connection_textareaPointerDownKeepsEditing", async () => {
-    await runEditPressCase("connection", "textareaPointerDownKeepsEditing");
-  });
-
-  it("editPress_connection_textareaContextMenuKeepsEditing", async () => {
-    await runEditPressCase("connection", "textareaContextMenuKeepsEditing");
-  });
-
-  it("editPress_connection_edgePressCommitsAndKeepsSelection", async () => {
-    await runEditPressCase("connection", "edgePressCommitsAndKeepsSelection");
-  });
-
-  it("editPress_connection_tailPressCommitsAndKeepsSelection", async () => {
-    await runEditPressCase("connection", "tailPressCommitsAndKeepsSelection");
-  });
-
-  it("editPress_connection_otherBubblePressCommitsAndKeepsSelection", async () => {
-    await runEditPressCase("connection", "otherBubblePressCommitsAndKeepsSelection");
-  });
-
-  it("editPress_connection_otherRowPressCommitsAndKeepsSelection", async () => {
-    await runEditPressCase("connection", "otherRowPressCommitsAndKeepsSelection");
-  });
-
-  it("editPress_connection_otherBarPressCommitsAndKeepsSelection", async () => {
-    await runEditPressCase("connection", "otherBarPressCommitsAndKeepsSelection");
-  });
-
-  it("editPress_connection_emptyPressCommitsAndKeepsSelection", async () => {
-    await runEditPressCase("connection", "emptyPressCommitsAndKeepsSelection");
-  });
-
-  it("editPress_connection_secondRowClickSelectsRow", async () => {
-    await runEditPressCase("connection", "secondRowClickSelectsRow");
-  });
-
-  it("editPress_connection_undoClickRuns", async () => {
-    await runEditPressCase("connection", "undoClickRuns");
-  });
-
-  it("editPress_connection_todayClickRuns", async () => {
-    await runEditPressCase("connection", "todayClickRuns");
-  });
-
-  it("editPress_connection_diffStripHandleClickRuns", async () => {
-    await runEditPressCase("connection", "diffStripHandleClickRuns");
-  });
-
-  it("editPress_connection_unchangedTextLeavesUndoDisabled", async () => {
-    await runEditPressCase("connection", "unchangedTextLeavesUndoDisabled");
-  });
-
-  it("editPress_connection_blankTextNotSaved", async () => {
-    await runEditPressCase("connection", "blankTextNotSaved");
-  });
+  it.each(EDIT_PRESS_TEXTAREA_POINTER_DOWN_CASES)(
+    "%s",
+    async (_testName, place) => {
+      await runEditPressCase(place, "textareaPointerDownKeepsEditing");
+    },
+  );
+
+  it.each(EDIT_PRESS_TEXTAREA_CONTEXT_MENU_CASES)(
+    "%s",
+    async (_testName, place) => {
+      await runEditPressCase(place, "textareaContextMenuKeepsEditing");
+    },
+  );
+
+  it.each(EDIT_PRESS_EDGE_PRESS_CASES)(
+    "%s",
+    async (_testName, place) => {
+      await runEditPressCase(place, "edgePressCommitsAndKeepsSelection");
+    },
+  );
+
+  it.each(EDIT_PRESS_TAIL_PRESS_CASES)(
+    "%s",
+    async (_testName, place) => {
+      await runEditPressCase(place, "tailPressCommitsAndKeepsSelection");
+    },
+  );
+
+  it.each(EDIT_PRESS_OTHER_BUBBLE_PRESS_CASES)(
+    "%s",
+    async (_testName, place) => {
+      await runEditPressCase(place, "otherBubblePressCommitsAndKeepsSelection");
+    },
+  );
+
+  it.each(EDIT_PRESS_OTHER_ROW_PRESS_CASES)(
+    "%s",
+    async (_testName, place) => {
+      await runEditPressCase(place, "otherRowPressCommitsAndKeepsSelection");
+    },
+  );
+
+  it.each(EDIT_PRESS_OTHER_BAR_PRESS_CASES)(
+    "%s",
+    async (_testName, place) => {
+      await runEditPressCase(place, "otherBarPressCommitsAndKeepsSelection");
+    },
+  );
+
+  it.each(EDIT_PRESS_EMPTY_PRESS_CASES)(
+    "%s",
+    async (_testName, place) => {
+      await runEditPressCase(place, "emptyPressCommitsAndKeepsSelection");
+    },
+  );
+
+  it.each(EDIT_PRESS_SECOND_ROW_CLICK_CASES)(
+    "%s",
+    async (_testName, place) => {
+      await runEditPressCase(place, "secondRowClickSelectsRow");
+    },
+  );
+
+  it.each(EDIT_PRESS_UNDO_CLICK_CASES)(
+    "%s",
+    async (_testName, place) => {
+      await runEditPressCase(place, "undoClickRuns");
+    },
+  );
+
+  it.each(EDIT_PRESS_TODAY_CLICK_CASES)(
+    "%s",
+    async (_testName, place) => {
+      await runEditPressCase(place, "todayClickRuns");
+    },
+  );
+
+  it.each(EDIT_PRESS_DIFF_STRIP_HANDLE_CLICK_CASES)(
+    "%s",
+    async (_testName, place) => {
+      await runEditPressCase(place, "diffStripHandleClickRuns");
+    },
+  );
+
+  it.each(EDIT_PRESS_UNCHANGED_TEXT_CASES)(
+    "%s",
+    async (_testName, place) => {
+      await runEditPressCase(place, "unchangedTextLeavesUndoDisabled");
+    },
+  );
+
+  it.each(EDIT_PRESS_BLANK_TEXT_CASES)(
+    "%s",
+    async (_testName, place) => {
+      await runEditPressCase(place, "blankTextNotSaved");
+    },
+  );
 
 });
