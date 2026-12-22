@@ -28,6 +28,22 @@ function isInsideSidebarBubbleTextarea(target: EventTarget | null): boolean {
   return element.closest(".sidebar-bubble-textarea") != null;
 }
 
+/** hitTest が bubbleId 不足で outside になる、②③相当の部位。 */
+function isDoubleClickEditRegionWhenHitIsOutside(
+  target: EventTarget | null,
+): boolean {
+  const element = resolveTargetElement(target);
+  if (element == null) return false;
+  if (element.closest(".sidebar-bubble-text") != null) return true;
+  if (element.closest(".sidebar-bubble-body") != null) return true;
+  const edgeHost = element.closest(".sidebar-bubble-edge-hit");
+  if (edgeHost instanceof HTMLElement) {
+    const edgeName = edgeHost.getAttribute("data-bubble-edge");
+    if (edgeName === "top" || edgeName === "bottom") return true;
+  }
+  return false;
+}
+
 export function speechBubbleClickDecision(input: {
   target: EventTarget | null;
   clickCount: number;
@@ -42,7 +58,16 @@ export function speechBubbleClickDecision(input: {
     }
     if (input.clickCount === 2) {
       const hit = hitTest({ target: input.target });
-      if (hit.kind === "hit" && hit.region === "edge") {
+      if (
+        hit.kind === "outside" &&
+        !isDoubleClickEditRegionWhenHitIsOutside(input.target)
+      ) {
+        return input.linkMode ? "none" : "select";
+      }
+      if (
+        hit.kind === "hit" &&
+        (hit.region === "edge" || hit.region === "tail")
+      ) {
         return input.linkMode ? "none" : "select";
       }
       return "start-edit";
