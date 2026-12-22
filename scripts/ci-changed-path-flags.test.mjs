@@ -153,7 +153,7 @@ test("ci workflow script: feature AGENTS is frontend and agentdocs", () => {
 });
 
 test("ci workflow script: feature docs md is frontend and agentdocs", () => {
-  assertFlags(["src/features/speech-bubble/docs/interaction.md"], {
+  assertFlags(["src/features/speech-bubble/docs/click-and-edit.md"], {
     frontend: true,
     agentdocs: true,
   });

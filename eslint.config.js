@@ -4,6 +4,16 @@ import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
+/** 機能外から import してよい speech-bubble モジュール（拡張子なし・パスは features/speech-bubble/ 以降） */
+const speechBubblePublicImportPath =
+  "(?:model/bubbles|model/bubbleLayout|model/bubbleLinkTarget|model/bubbleSnapAnchor|model/bubbleScheduleDiff|model/baselineDiffsBubbles|model/chartBarBubbleLayout|model/chartMilestoneBubbleLayout|model/chartLinkBubbleLayout|model/chartBubbleRetarget|model/exportSpeechBubble|model/speechBubbleSelection|model/speechBubbleVisibility|components/SidebarBubbles|components/ChartBarBubbles|components/ChartMilestoneBubbles|components/ChartLinkBubbles|components/SidebarChartBarRetargetOverlay|components/SpeechBubblePointerTraceSettings|hooks/useSpeechBubblePointerTrace|hooks/useSpeechBubbleDragInteractionLock|operations/speechBubbleAddMenu|test/expectExpandedBubbleBorderWidths)";
+
+const speechBubbleExternalImportPattern = {
+  regex: `features/speech-bubble/(?!(?:${speechBubblePublicImportPath})(?:\\.tsx?)?$).+`,
+  message:
+    "features/speech-bubble の公開モジュール以外は機能外から import しない（一覧の正は eslint.config.js）",
+};
+
 export default tseslint.config(
   { ignores: ["dist", "src-tauri", "mockup", ".cursor"] },
   {
@@ -71,6 +81,7 @@ export default tseslint.config(
               message:
                 "model は hooks / components / operations を import しない（internal-spec「段 8 の自動検査」）",
             },
+            speechBubbleExternalImportPattern,
           ],
         },
       ],
@@ -101,6 +112,7 @@ export default tseslint.config(
               message:
                 "hooks は components を import しない（internal-spec「段 8 の自動検査」）",
             },
+            speechBubbleExternalImportPattern,
           ],
         },
       ],
@@ -135,7 +147,25 @@ export default tseslint.config(
               message:
                 "operations は hooks / components を import しない（internal-spec「コードの境界」）",
             },
+            speechBubbleExternalImportPattern,
           ],
+        },
+      ],
+    },
+  },
+  {
+    files: [
+      "src/components/**/*.{ts,tsx}",
+      "src/*.{ts,tsx}",
+      "src/test/**/*.{ts,tsx}",
+      "src/hooks/**/*.tsx",
+      "e2e/**/*.{ts,tsx}",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [speechBubbleExternalImportPattern],
         },
       ],
     },
