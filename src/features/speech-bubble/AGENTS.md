@@ -61,13 +61,14 @@ model・hooks・components・operations・test・docs の分担と依存の向�
 | [components/ChartLinkBubbles.tsx](components/ChartLinkBubbles.tsx) | 前後線と繋がり線の吹き出しについて、線専用の位置計算とデータを共通層へ渡す。 |
 | [components/ChartMilestoneBubbles.tsx](components/ChartMilestoneBubbles.tsx) | マイルストン菱形の吹き出しについて、菱形専用の位置計算とデータを共通層へ渡す。 |
 | [components/chartSpeechBubbleHostProps.tsx](components/chartSpeechBubbleHostProps.tsx) | 棒・菱形・繋がりのホストが共通で使う操作 props を層へ渡す。 |
-| [components/SidebarBubbles.tsx](components/SidebarBubbles.tsx) | 左一覧の吹き出しの並び、位置、付け替え、削除、自動選択、破棄、ホイール、Enter を受け持つ。 |
+| [components/SidebarBubbles.tsx](components/SidebarBubbles.tsx) | 左一覧の吹き出しの並び、削除、自動選択、破棄、ホイール、Enter を受け持つ。 |
 | [components/SidebarChartBarRetargetOverlay.tsx](components/SidebarChartBarRetargetOverlay.tsx) | 左一覧から棒へ付け替えるときの候補表示を重ねる。 |
 | [components/SpeechBubbleBox.tsx](components/SpeechBubbleBox.tsx) | 吹き出し1つの本文、畳み、装飾、辺と角の当たりを描く。 |
 | [components/SpeechBubbleLayer.tsx](components/SpeechBubbleLayer.tsx) | チャート上の吹き出し層として、選択・移動・編集の共通操作をまとめる。 |
 | [components/SpeechBubblePaintedBoxes.tsx](components/SpeechBubblePaintedBoxes.tsx) | 計算済みの配置から、箱と本文をまとめて描く。 |
 | [components/SpeechBubblePointerTraceSettings.tsx](components/SpeechBubblePointerTraceSettings.tsx) | 開発用のポインター診断について、記録の切り替えと保存とコピーを出す。 |
 | [components/SpeechBubbleTails.tsx](components/SpeechBubbleTails.tsx) | 吹き出しの尾の線を描く。 |
+| [hooks/useSidebarBubbleRetarget.ts](hooks/useSidebarBubbleRetarget.ts) | 左一覧の付け替えドラッグの開始、吸着、確定、取り消しを扱う。 |
 | [hooks/useSpeechBubbleBoxInteraction.ts](hooks/useSpeechBubbleBoxInteraction.ts) | 箱の移動、幅変更、押下時の選択記録、ウィンドウの pointer を扱う。 |
 | [hooks/useSpeechBubbleDragEscape.ts](hooks/useSpeechBubbleDragEscape.ts) | ドラッグ中の Esc で、押下時点の選択へ戻す。 |
 | [hooks/useSpeechBubbleDragInteractionLock.ts](hooks/useSpeechBubbleDragInteractionLock.ts) | ドラッグ中に、対象以外のポインター操作を止める。 |
