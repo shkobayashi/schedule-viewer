@@ -861,9 +861,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `speechBubbleGesture.test.ts` | `resizeBubbleWidth clamps at 72 and adjusts dx on left edge` | EDIT-24 |
 | 同上 | `hitTest treats edge and corner hits with widthEdge or body` | EDIT-24 |
 | 同上 | `speechBubbleEdgeHitInlineStyle uses scale1 offsets` | EDIT-24 |
-| `speechBubbleClick.test.ts` | `speechBubbleClickDecision_doubleClickOnTailSelectsLikeClick` | EDIT-24 |
-| 同上 | `speechBubbleClickDecision_doubleClickOutsideSelectsLikeClick` | EDIT-24 |
-| 同上 | `speechBubbleClickDecision_fourthClickOnTailStartsEdit` | EDIT-24 |
 | `Sidebar.bubbles.dom.test.tsx` | `creates, edits, drags, undoes, deletes, and hides culled bubbles` | EDIT-24 |
 | 同上 | `collapseMarker_replacesBubbleBodyUntilKeyboardExpands` | EDIT-24, NAV-08 |
 | 同上 | `collapseToggleButton_collapsesThenPlusExpands` | EDIT-24 |
@@ -1452,13 +1449,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `interaction_milestone_edgeDblclickSelectsOnly` | EDIT-24 |
 | 同上 | `interaction_predecessor_edgeDblclickSelectsOnly` | EDIT-24 |
 | 同上 | `interaction_connection_edgeDblclickSelectsOnly` | EDIT-24 |
-| 同上 | `interaction_sidebar_tailDblclickSelectsOnly` | EDIT-24 |
-| 同上 | `interaction_bar_tailDblclickSelectsOnly` | EDIT-24 |
-| 同上 | `interaction_milestone_tailDblclickSelectsOnly` | EDIT-24 |
-| 同上 | `interaction_predecessor_tailDblclickSelectsOnly` | EDIT-24 |
-| 同上 | `interaction_connection_tailDblclickSelectsOnly` | EDIT-24 |
-| 同上 | `interaction_sidebar_outsideDblclickDoesNotStartEdit` | EDIT-24 |
-| 同上 | `interaction_bar_outsideDblclickDoesNotStartEdit` | EDIT-24 |
 | 同上 | `interaction_sidebar_editDoubleClickKeepsNative` | EDIT-24 |
 | 同上 | `interaction_bar_editDoubleClickKeepsNative` | EDIT-24 |
 | 同上 | `interaction_milestone_editDoubleClickKeepsNative` | EDIT-24 |
