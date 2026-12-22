@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { visibleSpeechBubbleIdSet } from "./speechBubbleVisibility";
 import { sidebarBubbleLayoutEnvForVisibleRows } from "./bubbleLayout";
 import {
+  resolveSpeechBubbleRowKind,
   stepVisibleSpeechBubbleSelection,
   visibleSpeechBubbleOrder,
 } from "./speechBubbleScreen";
@@ -64,6 +65,19 @@ function bubble(overrides?: Partial<SpeechBubble>): SpeechBubble {
     ...overrides,
   };
 }
+
+describe("resolveSpeechBubbleRowKind", () => {
+  it("resolveSpeechBubbleRowKind_mapsTaskAndMissing", () => {
+    const doc = taskDoc();
+    expect(resolveSpeechBubbleRowKind(doc, TASK)).toBe("task");
+    expect(
+      resolveSpeechBubbleRowKind(
+        doc,
+        "ffffffff-ffff-4fff-8fff-ffffffffffff",
+      ),
+    ).toBeNull();
+  });
+});
 
 describe("visibleSpeechBubbleOrder", () => {
   const B2 = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbc";

@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { parseScheduleText } from "../../../model/scheduleFile";
-import { anchorToAttach } from "./bubbleAttach";
+import {
+  anchorToAttach,
+  parseBubbleAttachRatio,
+  parseBubbleAttachSide,
+  resolveSpeechBubbleAttachFromFields,
+} from "./bubbleAttach";
 import {
   bubbleAnchorFraction,
   bubbleAttachFraction,
@@ -117,6 +122,42 @@ describe("bubble attach migration", () => {
     expect(parsed.canonicalJson).toContain('"side": "top"');
     expect(parsed.canonicalJson).toContain('"ratio": 0.25');
     expect(parsed.canonicalJson).not.toContain('"anchor"');
+  });
+
+  it("parseBubbleAttachSide_rejectsUnknown", () => {
+    expect(parseBubbleAttachSide("right")).toBe("right");
+    expect(parseBubbleAttachSide("center")).toBeNull();
+    expect(parseBubbleAttachSide(1)).toBeNull();
+  });
+
+  it("parseBubbleAttachRatio_rejectsOutOfRangeAndNonFinite", () => {
+    expect(parseBubbleAttachRatio(0)).toBe(0);
+    expect(parseBubbleAttachRatio(1)).toBe(1);
+    expect(parseBubbleAttachRatio(-0.1)).toBeNull();
+    expect(parseBubbleAttachRatio(1.1)).toBeNull();
+    expect(parseBubbleAttachRatio(Number.NaN)).toBeNull();
+    expect(parseBubbleAttachRatio("0.5")).toBeNull();
+  });
+
+  it("resolveSpeechBubbleAttachFromFields_attachWinsAndRejectsMissing", () => {
+    expect(
+      resolveSpeechBubbleAttachFromFields({
+        attach: { side: "left", ratio: 0.25 },
+        anchor: "e",
+      }),
+    ).toEqual({ ok: true, attach: { side: "left", ratio: 0.25 } });
+    expect(resolveSpeechBubbleAttachFromFields({})).toEqual({
+      ok: false,
+      message: "attach または anchor が要ります",
+    });
+    expect(
+      resolveSpeechBubbleAttachFromFields({
+        attach: { side: "center", ratio: 0.5 },
+      }),
+    ).toEqual({
+      ok: false,
+      message: 'attach.side は top、right、bottom、left のいずれかです',
+    });
   });
 
   it("bubbleAttach_cornerKeepsTheSamePoint", () => {

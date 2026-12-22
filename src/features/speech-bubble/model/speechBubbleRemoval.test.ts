@@ -13,6 +13,7 @@ import {
   removeBubblesForDeletedPredecessorLink,
   removeBubblesForDeletedRows,
   removeBubblesForDeletedTasks,
+  removeSpeechBubbleAndDescendants,
 } from "./speechBubbleRemoval";
 import {
   SCHEDULE_SCHEMA_VERSION,
@@ -260,6 +261,27 @@ describe("collectBubblesToRemoveWithDescendants", () => {
         .map((b) => b.id)
         .sort(),
     ).toEqual([CONN_BUBBLE, CONN_CHILD].sort());
+  });
+});
+
+describe("removeSpeechBubbleAndDescendants", () => {
+  const PARENT = "b1000001-0000-4000-8000-000000000010";
+  const CHILD = "b1000002-0000-4000-8000-000000000011";
+  const UNRELATED = "b1000003-0000-4000-8000-000000000012";
+
+  it("removeSpeechBubbleAndDescendants_removesParentAndChild", () => {
+    const bubbles = [
+      bubble({ id: PARENT, target: { kind: "bar", id: TASK } }),
+      bubble({
+        id: CHILD,
+        target: { kind: "bubble", id: PARENT },
+        text: "子",
+      }),
+      bubble({ id: UNRELATED, target: { kind: "row", id: GROUP } }),
+    ];
+    const next = removeSpeechBubbleAndDescendants(bubbles, PARENT);
+    expect(next).toHaveLength(1);
+    expect(next?.[0]?.id).toBe(UNRELATED);
   });
 });
 

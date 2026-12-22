@@ -589,10 +589,32 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `bubbles.test.ts` | `migrateScheduleV8ToV9`（v8→v9 の版上げ） | FILE-01, FILE-04 |
 | `bubbles.test.ts` | `replaceSpeechBubble_canClearFillWithNull` | EDIT-24 |
 | `bubbles.test.ts` | `replaceSpeechBubble_canClearTextColorWithNull` | EDIT-24 |
+| `bubbles.test.ts` | `cloneBubbles_copiesAttachAndOmitsUndefined` | EDIT-24 |
+| `bubbles.test.ts` | `bubblesEqual_falseWhenPeerDiffers` | EDIT-24 |
+| `bubbles.test.ts` | `normalizeSpeechBubblesInDocument_lowercasesFill` | EDIT-24 |
+| `bubbles.test.ts` | `removeSpeechBubble_returnsUndefinedWhenLastRemoved` | EDIT-24 |
+| `speechBubbleRemoval.test.ts` | `removeSpeechBubbleAndDescendants_removesParentAndChild` | EDIT-24 |
 | `speechBubbleValidate.test.ts` | `validateBubbles`（参照切れ・重複 id・幅） | FILE-01, FILE-04 |
 | `bubbleAttach.test.ts` | `bubbleAttach_migratesAnchorEToRightHalf` | FILE-01, EDIT-24, MCP-01 |
 | `bubbleAttach.test.ts` | `parseScheduleText_attachWinsOverAnchor` | FILE-01, EDIT-24, MCP-01 |
 | `bubbleAttach.test.ts` | `bubbleAttach_cornerKeepsTheSamePoint` | EDIT-24 |
+| `bubbleAttach.test.ts` | `parseBubbleAttachSide_rejectsUnknown` | EDIT-24 |
+| `bubbleAttach.test.ts` | `parseBubbleAttachRatio_rejectsOutOfRangeAndNonFinite` | EDIT-24 |
+| `bubbleAttach.test.ts` | `resolveSpeechBubbleAttachFromFields_attachWinsAndRejectsMissing` | EDIT-24 |
+| `speechBubbleAppearance.test.ts` | `parseSpeechBubbleFontSize_acceptsSmAndLgOnly` | EDIT-24 |
+| `speechBubbleAppearance.test.ts` | `speechBubbleFontSizePx_defaultsToMd` | EDIT-24 |
+| `speechBubbleAppearance.test.ts` | `parseSpeechBubbleColor_acceptsHexAndRejectsOther` | EDIT-24 |
+| `speechBubbleAppearance.test.ts` | `speechBubbleChromeStyle_setsFillAndTextColorWhenPresent` | EDIT-24 |
+| `speechBubbleBorderWidth.test.ts` | `speechBubbleBorderPx_thinStandardThickAtScale1` | EDIT-24 |
+| `speechBubbleBorderWidth.test.ts` | `speechBubbleBorderPx_thinAndThickScaleWithUiScale` | EDIT-24 |
+| `bubbleGraph.test.ts` | `bubbleRetargetWouldCycle_trueForSelfAndDescendant` | EDIT-24 |
+| `bubbleGraph.test.ts` | `findBubbleTargetCycles_detectsTwoBubbleLoop` | EDIT-24 |
+| `bubbleGraph.test.ts` | `collectDescendantBubbleIds_includesNestedChildren` | EDIT-24 |
+| `bubbleLinkTarget.test.ts` | `predecessorLinkExistsInDocument_trueWhenListed` | EDIT-24 |
+| `bubbleLinkTarget.test.ts` | `connectionLinkExistsInDocument_matchesEitherOrder` | EDIT-24 |
+| `bubbleLinkTarget.test.ts` | `connectionBubbleTargetIdsOrdered_nullWhenSameId` | EDIT-24 |
+| `bubbleLinkTarget.test.ts` | `speechBubbleLineTargetPairKey_distinguishesPredecessorAndConnection` | EDIT-24 |
+| `speechBubbleScreen.test.ts` | `resolveSpeechBubbleRowKind_mapsTaskAndMissing` | EDIT-24 |
 | `speechBubbleScreen.test.ts` | `orders bubbles by visible rows then array order` | EDIT-24 |
 | `speechBubbleScreen.test.ts` | `stops at the ends when stepping selection` | EDIT-24 |
 | `bubbleScheduleDiff.test.ts` | `appendBubbleScheduleDiff` の追加・変更・削除 | FILE-07 |
@@ -1718,6 +1740,13 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartRetargetHighlight_exactTie_prefersBubbleOverBarAndRowOverLink` | EDIT-24 |
 | `bubbleSnapGeneric.guard.test.ts` | `bubbleSnapCode_doesNotBranchOnTargetKind` | EDIT-24 |
 | `bubbleSnapAnchor.test.ts` | `snapAnchorDistance_addsOffsetWithoutReadingTargetKind` | EDIT-24 |
+| `bubbleSnapAnchor.test.ts` | `nearestSnapAnchor_picksClosestWithinRadius` | EDIT-24 |
+| `bubbleSnapAnchor.test.ts` | `nearestSnapAnchor_returnsNullOutsideRadius` | EDIT-24 |
+| `bubbleSnapAnchor.test.ts` | `isBubbleSnapAnchorUncommittable_trueForSelfAndCycle` | EDIT-24 |
+| `chartBubbleViewport.test.ts` | `chartBubbleViewportX_viewportReturnsX` | EDIT-24 |
+| `chartBubbleViewport.test.ts` | `chartBubbleViewportX_contentSubtractsScrollXOnce` | EDIT-24 |
+| `chartBubbleViewport.test.ts` | `chartBubbleSpanVisibleInViewport_trueWhenOverlapping` | EDIT-24 |
+| `chartBubbleViewport.test.ts` | `chartBubbleSpanVisibleInViewport_falseWhenFullyOutside` | EDIT-24 |
 | `dependencies.test.ts` | `returns polyline midpoint at ratio half` | EDIT-24 |
 | `exportHtml.test.ts` | `buildScheduleHtml_chartPredecessorIncludesVisibleChild` | EDIT-24, EXPORT-01 |
 | 同上 | `buildScheduleHtml_chartPredecessorOmitsHiddenChildAndHandle` | EDIT-24, EXPORT-01 |

@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { moveSpeechBubbleToEnd, replaceSpeechBubble } from "./bubbles";
+import {
+  bubblesEqual,
+  cloneBubbles,
+  moveSpeechBubbleToEnd,
+  normalizeSpeechBubblesInDocument,
+  removeSpeechBubble,
+  replaceSpeechBubble,
+} from "./bubbles";
 import { migrateScheduleV8ToV9 } from "../../../model/scheduleMigrate";
 import { parseScheduleText } from "../../../model/scheduleFile";
 import {
@@ -114,6 +121,61 @@ describe("replaceSpeechBubble", () => {
     const list = [{ ...baseBubbleForReplace, textColor: "#112233" }];
     const next = replaceSpeechBubble(list, REPLACE_BUBBLE_ID, { textColor: null });
     expect(next?.[0]?.textColor).toBeUndefined();
+  });
+});
+
+describe("cloneBubbles", () => {
+  it("cloneBubbles_copiesAttachAndOmitsUndefined", () => {
+    const source = [bubble({ fill: "#112233" })];
+    const cloned = cloneBubbles(source);
+    expect(cloned).not.toBe(source);
+    expect(cloned?.[0]).not.toBe(source[0]);
+    expect(cloned?.[0]?.attach).not.toBe(source[0]!.attach);
+    expect(cloned?.[0]?.attach).toEqual(source[0]!.attach);
+    expect(cloned?.[0]?.fill).toBe("#112233");
+    expect(cloned?.[0]).not.toHaveProperty("textColor");
+    expect(cloneBubbles(undefined)).toBeUndefined();
+  });
+});
+
+describe("bubblesEqual", () => {
+  it("bubblesEqual_falseWhenPeerDiffers", () => {
+    const base = bubble({
+      target: { kind: "predecessor", id: TASK, peer: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaab" },
+    });
+    const otherPeer = bubble({
+      target: {
+        kind: "predecessor",
+        id: TASK,
+        peer: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaac",
+      },
+    });
+    expect(bubblesEqual(base, otherPeer)).toBe(false);
+    expect(bubblesEqual(base, { ...base })).toBe(true);
+  });
+});
+
+describe("normalizeSpeechBubblesInDocument", () => {
+  it("normalizeSpeechBubblesInDocument_lowercasesFill", () => {
+    const doc = taskDoc({
+      bubbles: [bubble({ fill: "#ABC" })],
+    });
+    const next = normalizeSpeechBubblesInDocument(doc);
+    expect(next.bubbles?.[0]?.fill).toBe("#aabbcc");
+  });
+});
+
+describe("removeSpeechBubble", () => {
+  it("removeSpeechBubble_returnsUndefinedWhenLastRemoved", () => {
+    const only = [bubble()];
+    expect(removeSpeechBubble(only, BUBBLE)).toBeUndefined();
+    const two = [
+      bubble(),
+      bubble({ id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc" }),
+    ];
+    const next = removeSpeechBubble(two, BUBBLE);
+    expect(next).toHaveLength(1);
+    expect(next?.[0]?.id).toBe("cccccccc-cccc-4ccc-8ccc-cccccccccccc");
   });
 });
 
