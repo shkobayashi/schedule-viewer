@@ -61,13 +61,14 @@ model・hooks・components・operations・test・docs の分担と依存の向�
 | [components/ChartLinkBubbles.tsx](components/ChartLinkBubbles.tsx) | 前後線と繋がり線の吹き出しについて、線専用の位置計算とデータを共通層へ渡す。 |
 | [components/ChartMilestoneBubbles.tsx](components/ChartMilestoneBubbles.tsx) | マイルストン菱形の吹き出しについて、菱形専用の位置計算とデータを共通層へ渡す。 |
 | [components/chartSpeechBubbleHostProps.tsx](components/chartSpeechBubbleHostProps.tsx) | 棒・菱形・繋がりのホストが共通で使う操作 props を層へ渡す。 |
-| [components/SidebarBubbles.tsx](components/SidebarBubbles.tsx) | 左一覧の吹き出しの並び、位置、付け替え、削除、自動選択、破棄、ホイール、Enter を受け持つ。 |
+| [components/SidebarBubbles.tsx](components/SidebarBubbles.tsx) | 左一覧の吹き出しの並び、位置、削除、自動選択、破棄、ホイール、Enter を受け持つ。 |
 | [components/SidebarChartBarRetargetOverlay.tsx](components/SidebarChartBarRetargetOverlay.tsx) | 左一覧から棒へ付け替えるときの候補表示を重ねる。 |
 | [components/SpeechBubbleBox.tsx](components/SpeechBubbleBox.tsx) | 吹き出し1つの本文、畳み、装飾、辺と角の当たりを描く。 |
 | [components/SpeechBubbleLayer.tsx](components/SpeechBubbleLayer.tsx) | チャート上の吹き出し層として、選択・移動・編集の共通操作をまとめる。 |
 | [components/SpeechBubblePaintedBoxes.tsx](components/SpeechBubblePaintedBoxes.tsx) | 計算済みの配置から、箱と本文をまとめて描く。 |
 | [components/SpeechBubblePointerTraceSettings.tsx](components/SpeechBubblePointerTraceSettings.tsx) | 開発用のポインター診断について、記録の切り替えと保存とコピーを出す。 |
 | [components/SpeechBubbleTails.tsx](components/SpeechBubbleTails.tsx) | 吹き出しの尾の線を描く。 |
+| [hooks/useSidebarBubbleRetarget.ts](hooks/useSidebarBubbleRetarget.ts) | 左一覧の付け替えドラッグの開始、吸着、確定、取り消しを扱う。 |
 | [hooks/useSpeechBubbleBoxInteraction.ts](hooks/useSpeechBubbleBoxInteraction.ts) | 箱の移動、幅変更、押下時の選択記録、ウィンドウの pointer を扱う。 |
 | [hooks/useSpeechBubbleDragEscape.ts](hooks/useSpeechBubbleDragEscape.ts) | ドラッグ中の Esc で、押下時点の選択へ戻す。 |
 | [hooks/useSpeechBubbleDragInteractionLock.ts](hooks/useSpeechBubbleDragInteractionLock.ts) | ドラッグ中に、対象以外のポインター操作を止める。 |
@@ -80,7 +81,7 @@ model・hooks・components・operations・test・docs の分担と依存の向�
 | [model/bubbleGraph.ts](model/bubbleGraph.ts) | 吹き出しの親子関係を辿り、付け替えや循環を判定する。 |
 | [model/bubbleLayout.ts](model/bubbleLayout.ts) | 行やチャート上の吹き出し位置、当たり、スナップの共通計算をする。 |
 | [model/bubbleLinkTarget.ts](model/bubbleLinkTarget.ts) | 前後関係と繋がりの線に、吹き出しを付けられるかを判定する。 |
-| [model/bubbles.ts](model/bubbles.ts) | 吹き出しの検証、保存、見た目の値、表示順など、文書上の吹き出し操作をまとめる。 |
+| [model/bubbles.ts](model/bubbles.ts) | 吹き出し文書の正規化、複製、更新、既定値を扱う。 |
 | [model/bubbleScheduleDiff.ts](model/bubbleScheduleDiff.ts) | 画面とファイルの吹き出し差分行を作る。 |
 | [model/bubbleSnapAnchor.ts](model/bubbleSnapAnchor.ts) | 付け替え先の候補から、最も近いスナップ錨を選ぶ。 |
 | [model/chartBarBubbleLayout.ts](model/chartBarBubbleLayout.ts) | 棒に付く吹き出しの配置、追加位置、スナップ候補を計算する。 |
@@ -89,6 +90,7 @@ model・hooks・components・operations・test・docs の分担と依存の向�
 | [model/chartLinkBubbleLayout.ts](model/chartLinkBubbleLayout.ts) | 前後線と繋がり線に付く吹き出しの配置とスナップ候補を計算する。 |
 | [model/chartMilestoneBubbleLayout.ts](model/chartMilestoneBubbleLayout.ts) | マイルストンに付く吹き出しの配置とスナップ候補を計算する。 |
 | [model/exportSpeechBubble.ts](model/exportSpeechBubble.ts) | HTML・SVG・Excel 書き出し用に、吹き出しの図形と文字を組み立てる。 |
+| [model/speechBubbleAppearance.ts](model/speechBubbleAppearance.ts) | 吹き出しの文字サイズ、色、枠の見た目の値を返す。 |
 | [model/speechBubbleBorderWidth.ts](model/speechBubbleBorderWidth.ts) | 吹き出し枠の太さ段階を、描画用のピクセル幅へ変換する。 |
 | [model/speechBubbleClick.ts](model/speechBubbleClick.ts) | クリック回数に応じて、選択・編集開始・文字範囲のどれにするかを決める。 |
 | [model/speechBubbleCollapseToggle.ts](model/speechBubbleCollapseToggle.ts) | 畳む操作と展開操作のどちらを行うかを決める。 |
@@ -98,7 +100,10 @@ model・hooks・components・operations・test・docs の分担と依存の向�
 | [model/speechBubblePointerDown.ts](model/speechBubblePointerDown.ts) | 押した瞬間に、選択・移動準備・幅変更のどれを始めるかを決める。 |
 | [model/speechBubblePointerTrace.ts](model/speechBubblePointerTrace.ts) | 開発用ポインター診断の記録内容と、有効・無効の状態を持つ。 |
 | [model/speechBubblePointerTraceExport.ts](model/speechBubblePointerTraceExport.ts) | 吹き出しのポインター診断を JSON として保存またはコピーする。 |
+| [model/speechBubbleRemoval.ts](model/speechBubbleRemoval.ts) | 行・棒・吹き出しの削除に合わせて、対象とその子孫の吹き出しを外す。 |
+| [model/speechBubbleScreen.ts](model/speechBubbleScreen.ts) | MCP の行種別と行名、パレットの追加先、画面上の表示順を返す。 |
 | [model/speechBubbleSelection.ts](model/speechBubbleSelection.ts) | 修飾キーと選択状態から、単一選択・追加選択・操作可否を決める。 |
+| [model/speechBubbleValidate.ts](model/speechBubbleValidate.ts) | 吹き出し文書の検証と、検証用の id、削除で消える行の id を集める。 |
 | [model/speechBubbleVisibility.ts](model/speechBubbleVisibility.ts) | いま画面に出ている吹き出しと、書き出し対象の吹き出しを選ぶ。 |
 | [operations/speechBubbleAddMenu.ts](operations/speechBubbleAddMenu.ts) | 右クリックメニューの「吹き出しを追加」項目を組み立てる。 |
 | [test/chartBarBubblesAppHarness.ts](test/chartBarBubblesAppHarness.ts) | 棒吹き出しのアプリ試験用に、マウントと操作の補助を置く。 |

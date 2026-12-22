@@ -3555,14 +3555,6 @@ function validate202(data2, { instancePath = "", parentData, parentDataProperty,
 }
 validate202.evaluated = { "props": true, "dynamicProps": false, "dynamicItems": false };
 
-// src/model/hierarchy.ts
-var LEGACY_THREE_LEVEL_DEFS = [
-  { name: "\u30AB\u30C6\u30B4\u30EA", meaning: "\u6700\u4E0A\u6BB5\u306E\u898B\u51FA\u3057\u3002" },
-  { name: "\u30B0\u30EB\u30FC\u30D7", meaning: "\u30BF\u30B9\u30AF\u306E\u4E00\u3064\u4E0A\u306E\u898B\u51FA\u3057\u3002" },
-  { name: "\u30BF\u30B9\u30AF", meaning: "\u6700\u4E0B\u6BB5\u3002" }
-];
-var LEGACY_THREE_LEVEL_COUNT = LEGACY_THREE_LEVEL_DEFS.length;
-
 // src/design/uiTokens.ts
 var LIGHT_CHROME = {
   radiusSm: "8px",
@@ -3617,6 +3609,14 @@ var DARK_CHROME = {
   settingsNavBg: "var(--panel)",
   rowStripe: "rgba(255, 255, 255, 0.03)"
 };
+
+// src/model/hierarchy.ts
+var LEGACY_THREE_LEVEL_DEFS = [
+  { name: "\u30AB\u30C6\u30B4\u30EA", meaning: "\u6700\u4E0A\u6BB5\u306E\u898B\u51FA\u3057\u3002" },
+  { name: "\u30B0\u30EB\u30FC\u30D7", meaning: "\u30BF\u30B9\u30AF\u306E\u4E00\u3064\u4E0A\u306E\u898B\u51FA\u3057\u3002" },
+  { name: "\u30BF\u30B9\u30AF", meaning: "\u6700\u4E0B\u6BB5\u3002" }
+];
+var LEGACY_THREE_LEVEL_COUNT = LEGACY_THREE_LEVEL_DEFS.length;
 
 // src/model/statusCatalog.ts
 var STATUSES_SCHEMA_VERSION = 2;
