@@ -263,6 +263,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scripts/how-to-citations.test.mjs` | `extractFileHeadingCitations finds citations in markdown` | SET-05 |
 | `scripts/check-madge-circular-baseline.test.mjs` | `check-madge-circular-baseline matches madge-circular-baseline.json` | — |
 | `scripts/check-speech-bubble-ft-map.test.mjs` | `check-speech-bubble-ft-map passes on the repository` | EDIT-24 |
+| 同上 | `a copied tree with referenced files passes` | EDIT-24 |
 | 同上 | `a test name that is not in the file fails` | EDIT-24 |
 | 同上 | `an unmapped it.each title built by identifier map fails` | EDIT-24 |
 | 同上 | `a mapped hostConsolidate each title missing from the map fails` | EDIT-24 |
