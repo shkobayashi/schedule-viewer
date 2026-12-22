@@ -25,6 +25,7 @@ type FtRef = { file: string; name: string };
 type JsAnalysisEntry = {
   testOccurrences: Array<{ name: string }>;
   eachTitleOccurrences: Array<{ title: string }>;
+  unreadableEachCalls: string[];
 };
 
 const jsAnalysisCache = new Map<string, JsAnalysisEntry>();
@@ -85,6 +86,9 @@ for (const file of listFeatureTestFiles()) {
     if (!allMappedFtRefs.has(key)) {
       errors.push(`feature-tests の試験が対応表に無い: ${rel}#${item.title}`);
     }
+  }
+  for (const item of analysis.unreadableEachCalls) {
+    errors.push(`feature-tests の it.each の試験名を読めない: ${rel} (${item})`);
   }
 }
 
@@ -294,18 +298,28 @@ function parseEachCall(expr: ts.Expression): { skipped: boolean } | null {
   return null;
 }
 
-function arrayLiteralForEachTable(arg: ts.Expression, sf: ts.SourceFile): ts.ArrayLiteralExpression | null {
-  if (ts.isArrayLiteralExpression(arg)) return arg;
-  if (!ts.isIdentifier(arg)) return null;
-  let found: ts.ArrayLiteralExpression | null = null;
+function unwrapExpression(expr: ts.Expression): ts.Expression {
+  let current = expr;
+  while (
+    ts.isParenthesizedExpression(current) ||
+    ts.isAsExpression(current) ||
+    ts.isTypeAssertionExpression(current) ||
+    ts.isSatisfiesExpression(current)
+  ) {
+    current = current.expression;
+  }
+  return current;
+}
+
+function initializerOf(name: string, sf: ts.SourceFile): ts.Expression | null {
+  let found: ts.Expression | null = null;
   const visit = (node: ts.Node): void => {
     if (found) return;
     if (
       ts.isVariableDeclaration(node) &&
       ts.isIdentifier(node.name) &&
-      node.name.text === arg.text &&
-      node.initializer != null &&
-      ts.isArrayLiteralExpression(node.initializer)
+      node.name.text === name &&
+      node.initializer != null
     ) {
       found = node.initializer;
       return;
@@ -314,6 +328,16 @@ function arrayLiteralForEachTable(arg: ts.Expression, sf: ts.SourceFile): ts.Arr
   };
   visit(sf);
   return found;
+}
+
+function arrayLiteralForEachTable(arg: ts.Expression, sf: ts.SourceFile): ts.ArrayLiteralExpression | null {
+  const expr = unwrapExpression(arg);
+  if (ts.isArrayLiteralExpression(expr)) return expr;
+  if (!ts.isIdentifier(expr)) return null;
+  const initializer = initializerOf(expr.text, sf);
+  if (initializer == null) return null;
+  const unwrapped = unwrapExpression(initializer);
+  return ts.isArrayLiteralExpression(unwrapped) ? unwrapped : null;
 }
 
 function titlesFromEachTable(node: ts.ArrayLiteralExpression): string[] {
@@ -349,21 +373,99 @@ function titleFromObjectLiteralElement(element: ts.Expression): string | null {
   return null;
 }
 
-function arrayLiteralForEachSource(arg: ts.Expression, sf: ts.SourceFile): ts.ArrayLiteralExpression | null {
-  const direct = arrayLiteralForEachTable(arg, sf);
-  if (direct != null) return direct;
+function mapCallOf(arg: ts.Expression, sf: ts.SourceFile): ts.CallExpression | null {
+  const expr = unwrapExpression(arg);
+  if (ts.isIdentifier(expr)) {
+    const initializer = initializerOf(expr.text, sf);
+    if (initializer == null) return null;
+    return mapCallOf(initializer, sf);
+  }
   if (
-    ts.isCallExpression(arg) &&
-    ts.isPropertyAccessExpression(arg.expression) &&
-    arg.expression.name.text === "map"
+    ts.isCallExpression(expr) &&
+    ts.isPropertyAccessExpression(expr.expression) &&
+    expr.expression.name.text === "map"
   ) {
-    return arrayLiteralForEachTable(arg.expression.expression, sf);
+    return expr;
   }
   return null;
 }
 
+function callbackReturnExpression(callback: ts.Expression): ts.Expression | null {
+  const fn = unwrapExpression(callback);
+  if (!ts.isArrowFunction(fn) && !ts.isFunctionExpression(fn)) return null;
+  if (ts.isBlock(fn.body)) {
+    for (const statement of fn.body.statements) {
+      if (ts.isReturnStatement(statement) && statement.expression != null) {
+        return unwrapExpression(statement.expression);
+      }
+    }
+    return null;
+  }
+  return unwrapExpression(fn.body);
+}
+
+function callbackParameterName(callback: ts.Expression): string | null {
+  const fn = unwrapExpression(callback);
+  if (!ts.isArrowFunction(fn) && !ts.isFunctionExpression(fn)) return null;
+  const first = fn.parameters[0];
+  if (first == null || !ts.isIdentifier(first.name)) return null;
+  return first.name.text;
+}
+
+function evaluateTitleExpression(
+  expr: ts.Expression,
+  paramName: string,
+  sourceValue: string,
+): string | null {
+  const node = unwrapExpression(expr);
+  if (ts.isStringLiteralLike(node)) return node.text;
+  if (ts.isIdentifier(node) && node.text === paramName) return sourceValue;
+  if (ts.isTemplateExpression(node)) {
+    let text = node.head.text;
+    for (const span of node.templateSpans) {
+      const piece = evaluateTitleExpression(span.expression, paramName, sourceValue);
+      if (piece == null) return null;
+      text += piece + span.literal.text;
+    }
+    return text;
+  }
+  return null;
+}
+
+function titlesFromMappedCases(mapCall: ts.CallExpression, sf: ts.SourceFile): string[] | null {
+  if (!ts.isPropertyAccessExpression(mapCall.expression)) return null;
+  const source = arrayLiteralForEachTable(mapCall.expression.expression, sf);
+  if (source == null) return null;
+  const callback = mapCall.arguments[0];
+  if (callback == null) return null;
+  const paramName = callbackParameterName(callback);
+  const returned = callbackReturnExpression(callback);
+  if (paramName == null || returned == null || !ts.isArrayLiteralExpression(returned) || returned.elements.length === 0) {
+    return null;
+  }
+  const head = returned.elements[0];
+  if (head == null) return null;
+  const titles: string[] = [];
+  for (const element of source.elements) {
+    if (!ts.isStringLiteralLike(element)) return null;
+    const title = evaluateTitleExpression(head, paramName, element.text);
+    if (title == null) return null;
+    titles.push(title);
+  }
+  return titles;
+}
+
 function titlesFromEachArg(tableArg: ts.Expression, sf: ts.SourceFile): string[] {
-  const table = arrayLiteralForEachSource(tableArg, sf);
+  const mapCall = mapCallOf(tableArg, sf);
+  if (mapCall != null) {
+    const mapped = titlesFromMappedCases(mapCall, sf);
+    if (mapped != null) return mapped;
+    if (!ts.isPropertyAccessExpression(mapCall.expression)) return [];
+    const source = arrayLiteralForEachTable(mapCall.expression.expression, sf);
+    if (source != null) return titlesFromEachTable(source);
+    return [];
+  }
+  const table = arrayLiteralForEachTable(tableArg, sf);
   if (table == null) return [];
   return titlesFromEachTable(table);
 }
@@ -375,6 +477,7 @@ function getJsAnalysis(absolute: string, file: string): JsAnalysisEntry {
   const sf = ts.createSourceFile(file, content, ts.ScriptTarget.Latest, true, scriptKindForTestFile(file));
   const testOccurrences: JsAnalysisEntry["testOccurrences"] = [];
   const eachTitleOccurrences: JsAnalysisEntry["eachTitleOccurrences"] = [];
+  const unreadableEachCalls: string[] = [];
   const visit = (node: ts.Node): void => {
     if (!ts.isCallExpression(node)) {
       ts.forEachChild(node, visit);
@@ -383,8 +486,11 @@ function getJsAnalysis(absolute: string, file: string): JsAnalysisEntry {
     const each = parseEachCall(node.expression);
     if (each) {
       const tableArg = node.arguments[0];
-      if (tableArg != null) {
-        for (const title of titlesFromEachArg(tableArg, sf)) {
+      const titles = tableArg == null ? [] : titlesFromEachArg(tableArg, sf);
+      if (titles.length === 0) {
+        unreadableEachCalls.push(tableArg?.getText(sf) ?? "(引数なし)");
+      } else {
+        for (const title of titles) {
           eachTitleOccurrences.push({ title });
         }
       }
@@ -403,7 +509,7 @@ function getJsAnalysis(absolute: string, file: string): JsAnalysisEntry {
     ts.forEachChild(node, visit);
   };
   visit(sf);
-  const entry: JsAnalysisEntry = { testOccurrences, eachTitleOccurrences };
+  const entry: JsAnalysisEntry = { testOccurrences, eachTitleOccurrences, unreadableEachCalls };
   jsAnalysisCache.set(absolute, entry);
   return entry;
 }

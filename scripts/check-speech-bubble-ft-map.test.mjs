@@ -26,6 +26,35 @@ test("a test name that is not in the file fails", () => {
   });
 });
 
+test("an unmapped it.each title built by identifier map fails", () => {
+  withCopy((root) => {
+    writeFileSync(
+      join(root, featureTests, "ProbeMapCases.dom.test.tsx"),
+      [
+        'const FIVE_PLACES = ["sidebar"];',
+        "const PROBE_MAP_CASES = FIVE_PLACES.map(",
+        "  (place) => [`probe_${place}_unmappedEachTitle`, place] as const,",
+        ");",
+        'it.each(PROBE_MAP_CASES)("%s", () => {});',
+        "",
+      ].join("\n"),
+    );
+    assert.failWith(run(root), "probe_sidebar_unmappedEachTitle");
+  });
+});
+
+test("a mapped hostConsolidate each title missing from the map fails", () => {
+  withCopy((root) => {
+    replace(
+      root,
+      ftMap,
+      "hostConsolidate_sidebar_pointerDownOnBodyDoesNotSelect",
+      "hostConsolidate_sidebar_pointerDownOnBodyDoesNotSelect_removed",
+    );
+    assert.failWith(run(root), "hostConsolidate_sidebar_pointerDownOnBodyDoesNotSelect");
+  });
+});
+
 function run(cwd) {
   return spawnSync("npx", ["tsx", "scripts/check-speech-bubble-ft-map.ts", cwd], {
     encoding: "utf8",
