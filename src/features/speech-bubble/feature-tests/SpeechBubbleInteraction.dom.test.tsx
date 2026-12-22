@@ -533,6 +533,67 @@ function leftEdgeHost(bubble: HTMLElement): HTMLElement {
   return edge;
 }
 
+async function tailHitForSpeechBubblePlace(
+  place: SpeechBubblePlace,
+  bubbleId: string,
+): Promise<Element> {
+  const overlay = tailOverlaySelectorForMountKey(place);
+  return waitFor(() => {
+    const tail = document.querySelector(
+      `${overlay} .sidebar-bubble-tail-hit[data-bubble-id="${bubbleId}"]`,
+    );
+    if (tail == null) {
+      throw new Error(`tail hit missing: ${place} ${bubbleId}`);
+    }
+    return tail;
+  });
+}
+
+function tailHitLineMidpointClient(tail: Element): { clientX: number; clientY: number } {
+  if (tail.tagName.toLowerCase() !== "line") {
+    throw new Error("tail hit is not a line");
+  }
+  const x1 = tail.getAttribute("x1");
+  const y1 = tail.getAttribute("y1");
+  const x2 = tail.getAttribute("x2");
+  const y2 = tail.getAttribute("y2");
+  if (x1 == null || y1 == null || x2 == null || y2 == null) {
+    throw new Error("tail line anchor attrs missing");
+  }
+  const midX = (Number(x1) + Number(x2)) / 2;
+  const midY = (Number(y1) + Number(y2)) / 2;
+  const svg = tail.ownerSVGElement;
+  if (svg == null || typeof svg.createSVGPoint !== "function") {
+    return { clientX: midX, clientY: midY };
+  }
+  const point = svg.createSVGPoint();
+  point.x = midX;
+  point.y = midY;
+  const matrix = svg.getScreenCTM();
+  if (matrix == null) {
+    return { clientX: midX, clientY: midY };
+  }
+  const transformed = point.matrixTransform(matrix);
+  return { clientX: transformed.x, clientY: transformed.y };
+}
+
+function realDoubleClickOptsForTailHit(tail: Element): { clientX: number; clientY: number } | undefined {
+  const rect = tail.getBoundingClientRect();
+  if (rect.width > 0 && rect.height > 0) {
+    return undefined;
+  }
+  return tailHitLineMidpointClient(tail);
+}
+
+async function realDoubleClickOnTailHit(tail: Element): Promise<void> {
+  const coords = realDoubleClickOptsForTailHit(tail);
+  if (coords == null) {
+    await realDoubleClick(tail);
+    return;
+  }
+  await realDoubleClick(tail, coords);
+}
+
 async function enterLinkMode() {
   fireEvent.click(screen.getByText("設計"));
   await openCommandPalette();
@@ -607,6 +668,14 @@ const INTERACTION_COLLAPSED_MARKER_CASES = FIVE_PLACES.map(
 
 const INTERACTION_EDGE_DBLCLICK_CASES = FIVE_PLACES.map(
   (place) => [`interaction_${place}_edgeDblclickSelectsOnly`, place] as const,
+);
+
+const INTERACTION_TAIL_DBLCLICK_CASES = FIVE_PLACES.map(
+  (place) => [`interaction_${place}_tailDblclickSelectsOnly`, place] as const,
+);
+
+const INTERACTION_OUTSIDE_DBLCLICK_CASES = FIVE_PLACES.map(
+  (place) => [`interaction_${place}_outsideDblclickDoesNotEdit`, place] as const,
 );
 
 const INTERACTION_CONTEXT_MENU_CASES = FIVE_PLACES.map(
@@ -986,6 +1055,37 @@ describe("SpeechBubbleInteraction", () => {
       await realDoubleClick(leftEdgeHost(bubble));
       expect(within(bubble).queryByRole("textbox")).toBeNull();
       await expectSelectedBubbleIds([bubbleId]);
+    },
+    15000,
+  );
+
+  it.each(INTERACTION_TAIL_DBLCLICK_CASES)(
+    "%s",
+    async (_testName, place) => {
+      const jsonPath = `/tmp/sbi/${_testName}.json`;
+      await mountForSpeechBubblePlace(place, jsonPath);
+      const bubbleId = bubbleIdForPlace(place);
+      await bubbleHostForPlace(place, bubbleId);
+      const tailHit = await tailHitForSpeechBubblePlace(place, bubbleId);
+      await realDoubleClickOnTailHit(tailHit);
+      expect(document.querySelector(".sidebar-bubble-textarea")).toBeNull();
+      await expectSelectedBubbleIds([bubbleId]);
+    },
+    15000,
+  );
+
+  it.each(INTERACTION_OUTSIDE_DBLCLICK_CASES)(
+    "%s",
+    async (_testName, place) => {
+      const jsonPath = `/tmp/sbi/${_testName}.json`;
+      await mountForSpeechBubblePlace(place, jsonPath);
+      const bubbleId = bubbleIdForPlace(place);
+      const bubble = await bubbleHostForPlace(place, bubbleId);
+      realPrimaryClick(bodyHost(bubble));
+      await expectSelectedBubbleIds([bubbleId]);
+      await realDoubleClick(screen.getByText("設計"));
+      expect(document.querySelector(".sidebar-bubble-textarea")).toBeNull();
+      await expectSelectedBubbleIds([]);
     },
     15000,
   );
