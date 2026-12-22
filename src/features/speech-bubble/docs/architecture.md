@@ -33,6 +33,8 @@
 
 10. 地の色は `SpeechBubbleBox` だけが塗る。展開中は外枠 `.sidebar-bubble` の背景に塗り、枠の内側の角丸まで覆う。本文 `.sidebar-bubble-body` と編集欄 `.sidebar-bubble-textarea` には塗らない。畳んだ印は、その印自身の背景に塗る。本文の幅は外枠の内容幅と同じ（`width: 100%`）にし、幅を `8px` だけ縮めない。− のボタンは絶対配置のまま、本文の右 padding で空きを作る。左の内側の空きは `6px * var(--s)`、右は `24px * var(--s)` とし、本文が − ボタンと重ならないようにする。編集中で − ボタンを出さないときも、textarea は同じ padding のままにし、折り返しが変わらないようにする。
 
+試験の置き場は機能 [AGENTS.md](../AGENTS.md) の「試験の置き場」に従う。
+
 ## 操作の意味
 
 このファイルは置き場所だけを決めます。当たり領域と操作状態は [hit-regions.md](hit-regions.md) を読みます。選択は [selection.md](selection.md) を読みます。クリック回数と編集開始は [click-and-edit.md](click-and-edit.md) を読みます。編集セッションの確定は [edit-session.md](edit-session.md) を読みます。キーとドラッグは [drag-and-keys.md](drag-and-keys.md) を読みます。畳みと右クリックは [collapse-and-menu.md](collapse-and-menu.md) を読みます。入力欄以外での文字反転は [text-selection.md](text-selection.md) を読みます。テストと実装順は [testing.md](testing.md) を読みます。
