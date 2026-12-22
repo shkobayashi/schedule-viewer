@@ -1670,6 +1670,14 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `speechBubbleChrome_childHiddenWhenParentRowFilteredOut` | EDIT-24, FILTER |
 | 同上 | `speechBubbleChrome_childBoxMatchesLayoutAtUiScale2` | EDIT-24, SET-01 |
 | 同上 | `speechBubbleChrome_childBubbleBodyIncludedForMcpPng` | EDIT-24, MCP-01 |
+| 同上 | `speechBubbleChrome_appliesFillAndTextColor`（箱の地色・文字色・**VIEW-16** の `bubbleId` 説明印が `outline-color` で枠のみ付く） | EDIT-24, VIEW-16 |
+| 同上 | `speechBubbleChrome_editTextareaKeepsFillAndTextColor`（二重クリック後、本文欄の `color` が箱と同じ・欄の `backgroundColor` が空・箱の地色は維持） | EDIT-24 |
+| 同上 | `speechBubbleChrome_collapsedMarkerUsesFillAndTextColor`（畳み「+」の `backgroundColor` と `color` が保存色） | EDIT-24 |
+| 同上 | `speechBubbleChrome_appliesBoldAndFontSize`（展開本文の `fontWeight` 700・`fontSize` `calc(16px)`） | EDIT-24 |
+| 同上 | `speechBubbleChrome_appliesBoldAndFontSizeDuringExplanation`（**VIEW-16** 説明印ありでも展開本文の太字・`calc(16px)` が維持） | EDIT-24, VIEW-16 |
+| 同上 | `speechBubbleChrome_scalesFontSizeWithUiScale`（`uiScale` 2 で `fontSize` が `calc(32px)`） | EDIT-24, SET-01 |
+| 同上 | `speechBubbleChrome_editTextareaKeepsBoldAndFontSize`（編集欄の `fontWeight` 700・`fontSize` `calc(10px)`） | EDIT-24 |
+| 同上 | `speechBubbleChrome_collapsedMarkerIgnoresBoldAndSize`（畳み「+」に太字・拡大サイズを掛けない） | EDIT-24 |
 | `ChartBarBubbles.chrome.test.tsx` | `chartBarChrome_hiddenWhenTaskFilteredOut` | EDIT-24, FILTER |
 | 同上 | `chartBarChrome_hiddenWhenTaskRowCollapsed` | EDIT-24, NAV-04 |
 | 同上 | `chartBarChrome_childHiddenWhenParentCollapsed` | EDIT-24, NAV-04 |
