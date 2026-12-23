@@ -32,13 +32,18 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 | [docs/band.md](docs/band.md) | VIEW-04 マイルストン帯、ホバー、ガイド線 |
 | [docs/edit.md](docs/edit.md) | EDIT-07 追加・編集・削除・日付ドラッグ |
 | [docs/filter.md](docs/filter.md) | FILTER-07 / FILTER-11 / FILTER-13 と対応マイルストン欄 |
-| [docs/testing.md](docs/testing.md) | 単体試験の置き場（本 PR では FT / ft-map は未整備） |
+| [docs/testing.md](docs/testing.md) | UT・主 FT・spec-units・ft-map の置き場 |
+| [docs/ft-map.md](docs/ft-map.md) | 仕様単位と主 FT の対応の自動生成サマリ。カタログの正本は [docs/spec-units.json](docs/spec-units.json) |
 
 ## 試験の置き場
 
-単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。アプリ横断の DOM 試験でマイルストンだけを混在させているもの（例: `src/components/searchErrorKeys.dom.test.tsx`）は、本 PR では機能外のまま移さない。
+単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。
 
-`feature-tests/`、`docs/spec-units.json`、`docs/ft-map.md` はマイルストン機能ではまだ無い。将来の FT 用 PR で足す予定であり、いま存在するとは書かない。
+主 FT は `src/features/milestone/feature-tests/` 直下に置く。`searchErrorKeys.dom.test.tsx` から切り出した DOM 主 FT が 6 本ある。仕様単位カタログの正本は [spec-units.json](docs/spec-units.json)（`src/features/milestone/docs/spec-units.json`）である。試験コードの `// spec:` 行が、その主 FT がどの仕様単位を証明するかの正本である。対応の検査は `npm run check:feature-ft-map` である。`ft-map.md` は上記から `npm run generate:feature-ft-map` で生成する軽い参照表であり、手で直さない。検査前に生成物が古いときは同コマンドで再生成する。
+
+`feature-tests/` の外でも主 FT として走査する試験は次の 6 ファイルである。`src/features/milestone/model/excelMilestone.test.ts`、`src/features/milestone/model/milestoneBandLayout.test.ts`、`src/features/milestone/model/milestoneField.test.ts`、`src/features/milestone/model/milestoneHoverLabel.test.ts`、`src/features/milestone/model/milestones.test.ts`、`src/features/milestone/model/timelineBodyGuideMilestones.test.ts`。これらの `// spec:` も対応の正本に含む。
+
+アプリ横断の DOM 試験でマイルストン文脈を含むが主 FT ではないもの（`src/components/searchErrorKeys.dom.test.tsx` のキーボード・追加・保存 walk、`App.flows.dom.test.tsx` のマイルストン追加、MCP の `hiddenMilestoneIds`、`ChartMilestoneBubbles` など）は機能外のままである。`feature-tests/regression/` は空でよい（回帰試験 0 本）。
 
 ## ファイル索引
 

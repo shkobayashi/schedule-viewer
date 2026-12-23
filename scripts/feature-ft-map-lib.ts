@@ -4,8 +4,6 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
-export const SPEECH_BUBBLE_FEATURE = "speech-bubble";
-
 export function listFeaturesWithSpecUnits(root: string): string[] {
   const featuresRoot = join(root, "src", "features");
   if (!existsSync(featuresRoot)) {
@@ -20,12 +18,4 @@ export function listFeaturesWithSpecUnits(root: string): string[] {
     }
   }
   return names.sort();
-}
-
-export function unsupportedFeatureFtMapMessage(feature: string): string {
-  return (
-    `機能 «${feature}» の ft-map 生成・検査はこの PR では未実装です（` +
-    `src/features/${feature}/docs/spec-units.json があります）。` +
-    `現時点で対応しているのは «${SPEECH_BUBBLE_FEATURE}» のみです。`
-  );
 }

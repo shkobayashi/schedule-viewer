@@ -138,10 +138,10 @@
 | MX-O-58 | UI | 系統（繋がりも辿る） | 自動済み | 自動:src/components/searchErrorKeys.dom.test.tsx#toggles lineage from the toolbar and the task menu |
 | MX-O-59 | UI | 線を引くモード | 一部手動 | 自動:e2e/browser-regression/specs/links-f4.spec.ts#cancels a link drag onto an earlier task with Escape。手動:RG-F4-2。手動のまま:ドラッグ中の追随矢印は赤くならない。Escape 後に線が増えないことは e2e が見る |
 | MX-O-60 | 見た目 | 線を引くモード | 一部手動 | 自動:e2e/browser-regression/specs/links-f4.spec.ts#cancels a link drag onto an earlier task with Escape。手動:RG-F4-2。手動のまま:ドラッグ中の追随矢印は赤くならない。Escape 後に線が増えないことは e2e が見る |
-| MX-O-61 | UI | マイルストン帯の印を非表示 | 自動済み | 自動:src/components/searchErrorKeys.dom.test.tsx#hides milestone bands and marks from the panel and the menu |
-| MX-O-62 | UI | このマイルストンだけ表示 | 自動済み | 自動:src/components/searchErrorKeys.dom.test.tsx#hides milestone bands and marks from the panel and the menu |
-| MX-O-63 | UI | マイルストン帯の行を非表示 | 自動済み | 自動:src/components/searchErrorKeys.dom.test.tsx#hides milestone bands and marks from the panel and the menu |
-| MX-O-64 | UI | この行だけ表示（帯グループ） | 自動済み | 自動:src/components/searchErrorKeys.dom.test.tsx#hides milestone bands and marks from the panel and the menu |
+| MX-O-61 | UI | マイルストン帯の印を非表示 | 自動済み | 自動:src/features/milestone/feature-tests/MilestoneBandFilter.dom.test.tsx#hides milestone bands and marks from the panel and the menu |
+| MX-O-62 | UI | このマイルストンだけ表示 | 自動済み | 自動:src/features/milestone/feature-tests/MilestoneBandFilter.dom.test.tsx#hides milestone bands and marks from the panel and the menu |
+| MX-O-63 | UI | マイルストン帯の行を非表示 | 自動済み | 自動:src/features/milestone/feature-tests/MilestoneBandFilter.dom.test.tsx#hides milestone bands and marks from the panel and the menu |
+| MX-O-64 | UI | この行だけ表示（帯グループ） | 自動済み | 自動:src/features/milestone/feature-tests/MilestoneBandFilter.dom.test.tsx#hides milestone bands and marks from the panel and the menu |
 | MX-O-65 | 計算 | 絞り込み結果のタスク一覧を読む | 自動済み | 自動:src/model/mcpVisible.test.ts#lists rows that intersect the vertical viewport |
 | MX-O-66 | 計算 | 絞り込み結果のタスク一覧を読む | 自動済み | 自動:src-tauri/tests/mcp_running_app.rs#filtered_tasks_after_set_view_status_lists_only_the_matching_task_names |
 | MX-O-67 | 計算 | 取り消し | 自動済み | 自動:src/test/headlessScheduleSession.test.ts#undo and redo restore the exact saved schedule |

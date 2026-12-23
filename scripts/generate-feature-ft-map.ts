@@ -1,15 +1,12 @@
 /**
  * spec-units.json がある機能ごとに ft-map.md を生成する汎用 CLI。
- * 現時点では吹き出しのみ実装。ほかの機能はエラーで終了する。
  */
-import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-  SPEECH_BUBBLE_FEATURE,
-  listFeaturesWithSpecUnits,
-  unsupportedFeatureFtMapMessage,
-} from "./feature-ft-map-lib.ts";
+import { writeFileSync } from "node:fs";
+import { getFeatureFtMapConfig } from "./feature-ft-map-configs.ts";
+import { listFeaturesWithSpecUnits } from "./feature-ft-map-lib.ts";
+import { buildCollectOptions, missingFeatureFtMapConfigMessage, renderFtMap } from "./feature-ft-map.ts";
 
 const scriptsDir = dirname(fileURLToPath(import.meta.url));
 const defaultRoot = join(scriptsDir, "..");
@@ -21,19 +18,22 @@ if (features.length === 0) {
   process.exit(0);
 }
 
-for (const feature of features) {
-  if (feature !== SPEECH_BUBBLE_FEATURE) {
-    console.error(unsupportedFeatureFtMapMessage(feature));
+for (const featureId of features) {
+  const config = getFeatureFtMapConfig(featureId);
+  if (config == null) {
+    console.error(missingFeatureFtMapConfigMessage(featureId));
     process.exit(1);
   }
-  const result = spawnSync(
-    "npx",
-    ["tsx", join(scriptsDir, "generate-speech-bubble-ft-map.ts"), root],
-    { cwd: root, encoding: "utf8" },
-  );
-  if (result.status !== 0) {
-    process.stderr.write(result.stderr || result.stdout || "");
-    process.exit(result.status ?? 1);
+  try {
+    const markdown = renderFtMap(
+      root,
+      config,
+      buildCollectOptions(root, config, false),
+    );
+    writeFileSync(join(root, config.ftMapRel), markdown, "utf8");
+    console.log(`wrote ${config.ftMapRel} (${markdown.length} chars)`);
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exit(1);
   }
-  process.stdout.write(result.stdout || "");
 }

@@ -1,15 +1,11 @@
 /**
  * spec-units.json がある機能ごとに ft-map の SSOT 整合を検査する汎用 CLI。
- * 現時点では吹き出しのみ実装。ほかの機能はエラーで終了する。
  */
-import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-  SPEECH_BUBBLE_FEATURE,
-  listFeaturesWithSpecUnits,
-  unsupportedFeatureFtMapMessage,
-} from "./feature-ft-map-lib.ts";
+import { getFeatureFtMapConfig } from "./feature-ft-map-configs.ts";
+import { listFeaturesWithSpecUnits } from "./feature-ft-map-lib.ts";
+import { loadGlobalCatalogIdSets, missingFeatureFtMapConfigMessage, runFeatureFtMapCheck } from "./feature-ft-map.ts";
 
 const scriptsDir = dirname(fileURLToPath(import.meta.url));
 const defaultRoot = join(scriptsDir, "..");
@@ -21,21 +17,23 @@ if (features.length === 0) {
   process.exit(0);
 }
 
-for (const feature of features) {
-  if (feature !== SPEECH_BUBBLE_FEATURE) {
+const { byFeature } = loadGlobalCatalogIdSets(root);
+
+for (const featureId of features) {
+  const config = getFeatureFtMapConfig(featureId);
+  if (config == null) {
     console.error("check-feature-ft-map failed:");
-    console.error(`  - ${unsupportedFeatureFtMapMessage(feature)}`);
+    console.error(`  - ${missingFeatureFtMapConfigMessage(featureId)}`);
     process.exit(1);
   }
-  const result = spawnSync(
-    "npx",
-    ["tsx", join(scriptsDir, "check-speech-bubble-ft-map.ts"), root],
-    { cwd: root, encoding: "utf8" },
-  );
-  if (result.status !== 0) {
-    process.stderr.write(result.stderr || "");
-    process.stdout.write(result.stdout || "");
-    process.exit(result.status ?? 1);
+  const result = runFeatureFtMapCheck(root, config, {
+    featureSpecific: false,
+    catalogsByFeature: byFeature,
+  });
+  if (!result.ok) {
+    console.error(`check-feature-ft-map failed (${featureId}):`);
+    for (const error of result.errors) console.error(`  - ${error}`);
+    process.exit(1);
   }
-  process.stdout.write(result.stdout || "");
+  if (result.successLine) console.log(result.successLine);
 }
