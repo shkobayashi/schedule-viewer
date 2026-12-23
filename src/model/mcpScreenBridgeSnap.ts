@@ -315,7 +315,7 @@ export type McpScreenBridgeSelectedBubblesSnap = McpScreenBridgeViewportSnap & {
   bubblesHidden?: boolean;
   effectiveUiScale: number;
   barHeight: number;
-  milestoneBandLayout?: import("./milestones").MilestoneBandLayout;
+  milestoneBandLayout?: import("../features/milestone/model/milestoneBandLayout").MilestoneBandLayout;
   bandMilestones?: readonly Milestone[];
   milestoneBandHeight?: number;
   milestoneDiamondSize?: number;

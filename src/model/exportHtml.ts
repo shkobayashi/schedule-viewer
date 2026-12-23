@@ -15,8 +15,8 @@ import {
   MILESTONE_LABEL_GAP,
   milestoneDiamondOutlineWidth,
   milestoneMarkGuideGeometry,
-  milestonesExceededBy,
-} from "./milestones";
+} from "../features/milestone/model/milestoneBandLayout";
+import { milestonesExceededBy } from "../features/milestone/model/milestones";
 import {
   coveredSpanWidthPx,
   summaryBarWidthPx,
@@ -69,7 +69,7 @@ export type ScheduleExportInput = {
   lineageName: string | null;
   visibleRows: VisibleRow[];
   milestones: Milestone[];
-  milestoneBandLayout: import("./milestones").MilestoneBandLayout;
+  milestoneBandLayout: import("../features/milestone/model/milestoneBandLayout").MilestoneBandLayout;
   links: DependencyLink[];
   connections?: readonly TaskConnection[];
   timelineStart: Date;

@@ -1,10 +1,10 @@
 # テスト仕様
 
-何を自動で確かめ、何を手で確かめるかを定める。機能 ID は [外部仕様](external-spec.md#機能) のものである。Vitest の Node 側のテスト名は、各 `src/model/*.test.ts` と `src/features/speech-bubble/**/*.test.ts` の `it` と、`src-tauri/src/lib.rs`、`src-tauri/src/recent_files.rs`、`src-tauri/src/json_skills.rs`、`src-tauri/src/mcp_app_data.rs`、`src-tauri/src/mcp_stdio.rs`、`src-tauri/src/schedule_drop.rs`、および Windows では `src-tauri/src/mcp_bridge_windows.rs` の `#[test]` の名前である。Rust の統合試験は `src-tauri/tests/mcp_stdio_client.rs` と `src-tauri/tests/mcp_running_app.rs` の `#[test]` 名を [Rust 表](#rust) に書く。jsdom 側は `src/**/*.test.tsx` の `it` 名を [自動テスト一覧](#自動テスト一覧) の Vitest 表に書く。
+何を自動で確かめ、何を手で確かめるかを定める。機能 ID は [外部仕様](external-spec.md#機能) のものである。Vitest の Node 側のテスト名は、各 `src/model/*.test.ts` と `src/features/speech-bubble/**/*.test.ts` と `src/features/milestone/**/*.test.ts` の `it` と、`src-tauri/src/lib.rs`、`src-tauri/src/recent_files.rs`、`src-tauri/src/json_skills.rs`、`src-tauri/src/mcp_app_data.rs`、`src-tauri/src/mcp_stdio.rs`、`src-tauri/src/schedule_drop.rs`、および Windows では `src-tauri/src/mcp_bridge_windows.rs` の `#[test]` の名前である。Rust の統合試験は `src-tauri/tests/mcp_stdio_client.rs` と `src-tauri/tests/mcp_running_app.rs` の `#[test]` 名を [Rust 表](#rust) に書く。jsdom 側は `src/**/*.test.tsx` の `it` 名を [自動テスト一覧](#自動テスト一覧) の Vitest 表に書く。
 
 ## 方針
 
-自動テストの対象は、共有 `src/model/` と `src/features/speech-bubble/model/` の純粋関数、Rust 側のパス検査、および `src/**/*.test.tsx`（jsdom）で描くコンポーネントの DOM 特性である。吹き出しの機能シナリオ試験は `src/features/speech-bubble/feature-tests/` と回帰ピン用の `src/features/speech-bubble/feature-tests/regression/`、CSS の構造ガード試験は `src/features/speech-bubble/guards/` に置く。TypeScript の構造ガードは ESLint が見る。Konva の描画、Tauri のダイアログ、ファイルの監視、配布物は、手で確かめる。
+自動テストの対象は、共有 `src/model/` と各 `src/features/<feature>/model/` の純粋関数（マイルストーンを含む）、Rust 側のパス検査、および `src/**/*.test.tsx`（jsdom）で描くコンポーネントの DOM 特性である。吹き出しの機能シナリオ試験は `src/features/speech-bubble/feature-tests/` と回帰ピン用の `src/features/speech-bubble/feature-tests/regression/`、CSS の構造ガード試験は `src/features/speech-bubble/guards/` に置く。TypeScript の構造ガードは ESLint が見る。Konva の描画、Tauri のダイアログ、ファイルの監視、配布物は、手で確かめる。
 
 どの機能 ID も、自動テストか下の手動テストケースの少なくとも一方に対応づける。
 
@@ -18,12 +18,13 @@
 | Vitest（Node） | `npm test` | `src/**/*.test.ts`。環境は Node。先に検証器を生成する |
 | Vitest（jsdom） | `npm test` | `src/**/*.test.tsx`。jsdom と Testing Library。React コンポーネントの DOM 特性（Issue #490、C3 のあと） |
 | Rust | pull request の CI では `cargo test --locked --lib --test mcp_stdio_client`（`src-tauri`。Linux は xvfb 不要）。`tests/mcp_running_app.rs` の通過が期待できる試験は Release ワークフローで `cargo test --test mcp_running_app`（Issue #672）。`#[ignore]` 8 本は夜間の Browser regression ワークフローで `--ignored` を付けて回す。手元の Linux で当該ファイルを回すときは `xvfb-run -a` | `lib.rs`、`json_skills.rs`、MCP 関連のパスとフレーム検査、`tests/mcp_stdio_client.rs` の標準入出力と `--screen` CLI（GUI 不要）、`tests/mcp_running_app.rs` の起動中 GUI 向け MCP 統合試験（Linux は試験用 Vite がポート 1420 で応答することと `DISPLAY` を要する。Windows の Release・夜間ジョブは `npm run build` のあと dev プロファイルで `cargo test --test mcp_running_app --features tauri/custom-protocol` とし、埋め込み `dist/` を読む。起動待ちは、前面の `current_schedule` にシードタスクが載り、開いている全窓が起動復旧を終える（`startupSettled=true`）まで） |
-| ESLint | `npm run lint` | `src` と `scripts` の TypeScript。`dist`、`src-tauri`、`mockup`、`.cursor` は対象外。共有 `src/model/**` は hooks / components / operations を import しない。共有 `src/hooks/**` は components を import しない。共有 `src/operations/**` は hooks / components を import しない（機能の hooks / components を含む）。`src/features/speech-bubble/model/**` は機能と共有の hooks / components / operations を import しない。`src/features/speech-bubble/hooks/**` は機能・共有の components を import しない。`src/features/speech-bubble/operations/**` は hooks / components を import しない。`src/features/speech-bubble/` の外からは公開モジュールだけ import できる（正本は [eslint.config.js](../eslint.config.js)）。吹き出しの TypeScript 構造ガードとして `speech-bubble/no-snap-kind-branch`、`speech-bubble/no-scroll-x-math-outside-helper`、`speech-bubble/no-fill-on-body` を error で見る。正本は [eslint.config.js](../eslint.config.js)。警告の上限を超えると失敗する。上限は [package.json](../package.json) の `lint`（`--max-warnings`） |
+| ESLint | `npm run lint` | `src` と `scripts` の TypeScript。`dist`、`src-tauri`、`mockup`、`.cursor` は対象外。共有 `src/model/**` は hooks / components / operations を import しない。共有 `src/hooks/**` は components を import しない。共有 `src/operations/**` は hooks / components を import しない（機能の hooks / components を含む）。`src/features/<feature>/model/**` は機能と共有の hooks / components / operations を import しない。`src/features/<feature>/hooks/**` は機能・共有の components を import しない。`src/features/<feature>/operations/**` は hooks / components を import しない。各 `src/features/<feature>/` の外からは当該機能の公開モジュールだけ import できる（正本は [eslint.config.js](../eslint.config.js)）。機能間では他機能の公開 `model/` のみ import でき、`hooks/` と `components/` のクロス機能 import は禁止である。吹き出しの TypeScript 構造ガードとして `speech-bubble/no-snap-kind-branch`、`speech-bubble/no-scroll-x-math-outside-helper`、`speech-bubble/no-fill-on-body` を error で見る。正本は [eslint.config.js](../eslint.config.js)。警告の上限を超えると失敗する。上限は [package.json](../package.json) の `lint`（`--max-warnings`） |
 | MCP ツール名 | `npm run check:mcp-tool-names` | `mcpToolNames.ts` と `mcp_tool_names.rs` の集合が一致すること |
 | 操作の入口表（段階2） | `npm run check:operation-entries` | `operation-entries.md` 主表の各列とソースカタログ（`operationEntryCatalog.ts`）の機械照合。操作 ID のすべてに右クリック用ラベルがあること（P-CI-06） |
-| エージェント向け文書 | `npm run check:agent-docs` | 根の `AGENTS.md`、`docs/agents-*.md`、`docs/architecture-principles.md`、`docs/feature-notes/*.md`、`.cursor/rules/*.mdc`、各スキルの `SKILL.md` とスキル直下の `reference.md` と `references/*.md`、`src/features/*/AGENTS.md` と `src/features/*/docs/*.md` の相対リンク（ファイルまたは既存ディレクトリ。`#` アンカーは見ない）。コードフェンス内とインラインの `` `...` `` 内は無視。`[text][ref]` 形式と HTML の `href` は見ない。`SKILL.md` の frontmatter に空でない `name` と `description`。スリム化した `implement-change`（入口 `SKILL.md` に `## 着手前` と `## 完了条件`、四つの `references/*.md` に各見出しが1回、入口から四ファイルへリンク）と `review-pr`（`SKILL.md` と `reference.md`。`review-implementation` ディレクトリは無いこと）の骨格。自動検査が無い普遍規則の文言（`keyCode` 229、blur、4.5:1、`:root`、表示モードとの交点、P-AG-04、ゾーンを主語、状態機械、REVIEW.md の指摘、足さない判断だけを書いて完了にしない など）が implement-change か `docs/feature-notes/` に残っていること。`review-pr/reference.md` は「表示モードとの交点」で意図した「対象外」「未記載」以外の空マスを見ること。builder と review-pr は索引の領域メモから feature-notes を読むこと。吹き出しの索引対象ファイルは先頭に `// 責務:` 行が要り、`src/features/speech-bubble/AGENTS.md` のマーカー囲み「ファイル索引」がそれと一致すること。`alwaysApply` ルールと根の `AGENTS.md` のバイト数を標準出力へ出す |
+| エージェント向け文書 | `npm run check:agent-docs` | 根の `AGENTS.md`、`docs/agents-*.md`、`docs/architecture-principles.md`、`docs/feature-notes/*.md`、`.cursor/rules/*.mdc`、各スキルの `SKILL.md` とスキル直下の `reference.md` と `references/*.md`、`src/features/*/AGENTS.md` と `src/features/*/docs/*.md` の相対リンク（ファイルまたは既存ディレクトリ。`#` アンカーは見ない）。コードフェンス内とインラインの `` `...` `` 内は無視。`[text][ref]` 形式と HTML の `href` は見ない。`SKILL.md` の frontmatter に空でない `name` と `description`。スリム化した `implement-change`（入口 `SKILL.md` に `## 着手前` と `## 完了条件`、四つの `references/*.md` に各見出しが1回、入口から四ファイルへリンク）と `review-pr`（`SKILL.md` と `reference.md`。`review-implementation` ディレクトリは無いこと）の骨格。自動検査が無い普遍規則の文言（`keyCode` 229、blur、4.5:1、`:root`、表示モードとの交点、P-AG-04、ゾーンを主語、状態機械、REVIEW.md の指摘、足さない判断だけを書いて完了にしない など）が implement-change か `docs/feature-notes/` に残っていること。`review-pr/reference.md` は「表示モードとの交点」で意図した「対象外」「未記載」以外の空マスを見ること。builder と review-pr は索引の領域メモから feature-notes を読むこと。各 `src/features/<feature>/` の索引対象ファイルは先頭に `// 責務:` 行が要り、当該 `src/features/<feature>/AGENTS.md` のマーカー囲み「ファイル索引」がそれと一致すること。`alwaysApply` ルールと根の `AGENTS.md` のバイト数を標準出力へ出す |
 | 回帰の対応 | `npm run check:regression-coverage` | 全機能の見出し、操作名、MCP ツール名、既存の手動ケースが [regression-matrix.md](regression-matrix.md) と [regression-tc.md](regression-tc.md) の項目と一致すること。対応表と付録の行は `|` で閉じ、閉じたあとに引用を続けないこと。注記の一部分では通さない。自動済みのテスト名と、番号付き手順の操作と期待が実在すること。付録 ID の追加と削除は、検査スクリプトの承認済みハッシュを変える。一部自動は計算だけが既存のテストで、残りは自動化予定か手動のままである。自動化予定と手動のままは合格にしない。振る舞いの正しさは保証しない |
 | 吹き出し FT 対応表 | `npm run check:speech-bubble-ft-map` | 仕様単位カタログの正本は [spec-units.json](../src/features/speech-bubble/docs/spec-units.json)。主 FT と仕様単位の対応の正本は `feature-tests/` 直下と、機能外の主 FT 9 ファイル（`src/model/exportHtml.test.ts`、`src/model/exportExcel.test.ts`、`src/model/explainOverlayLayout.test.ts`、`src/hooks/appKeyboard.test.ts`、`src/hooks/schedule/useScheduleFilters.explainBubbleCollapse.test.ts`、`src/features/speech-bubble/model/chartBubbleRetarget.test.ts`、`src/features/speech-bubble/model/chartMilestoneBubbleLayout.test.ts`、`src/features/speech-bubble/model/speechBubbleContextMenu.test.ts`、`src/features/speech-bubble/model/speechBubbleVisibility.test.ts`）の `// spec:` 注釈。カタログの検証（`fivePlaces` は `required` か `n/a` のみ。`representative` は不可）、未知の仕様単位 ID、カタログ各行の主 FT または `noMainFtReason`、`fivePlaces=required` の5か所カバレッジ（主 FT の試験名トークンで sidebar／bar／milestone／predecessor／connection が揃うか、試験本体の `for…of` が解決した配列に実際に5か所（`sidebar/row` は sidebar とみなす）を含みループ変数を本文で参照する場合、同ファイルの参照ヘルパー本文の AST 上の文字列リテラル・識別子で5か所が揃うこと。コメントは場所トークンに数えない。試験名の `FivePlaces` などの部分一致では飛ばさない）、`regression/` と `guards/` への `// spec:` 禁止、`feature-tests` に `regression` 以外のサブディレクトリが無いこと、`it.each` 先頭列の読取、生成 [ft-map.md](../src/features/speech-bubble/docs/ft-map.md) との一致（`npm run generate:speech-bubble-ft-map` で再生成すべき鮮度）。定量表の件数と実数の一致（いま 68 / 64 / 11 / 36 / 37 の5行）。上記 9 ファイルが機能 `AGENTS.md`、`docs/testing.md`、`docs/architecture-principles.md`、`docs/development.md`、本表、`docs/agents-doc-update-map.md` に列挙されていること。回帰試験は主 FT ではない。振る舞いの正しさは保証しない |
+| 機能 FT 対応表（汎用コマンド） | `npm run check:feature-ft-map` | **現時点**は吹き出し向けの `check:speech-bubble-ft-map` と同じ検査を走らせる。`spec-units.json` を持つ別機能がすでにある場合は未実装として失敗する。`generate:feature-ft-map` と `generate:speech-bubble-ft-map` も同様に吹き出しだけが対象である。上の吹き出し FT 対応表の行に主 FT 9 ファイルと検査内容の正本がある。振る舞いの正しさは保証しない |
 | 循環 import | `npm run check:madge-circular-baseline` | madge とベースライン JSON の一致。**CI frontend で失敗扱い** |
 | 重複（警告） | `npm run check:architecture-warn` | jscpd のみ。重複率の上限を超えても CI では失敗にしない。上限は [scripts/check-architecture-warn.mjs](../scripts/check-architecture-warn.mjs) の `--threshold` |
 | カバレッジ | `npm run test:coverage` | Vitest coverage。閾値を下回ると CI で失敗する。数値は [vitest.config.ts](../vitest.config.ts) の `coverage.thresholds`。上げ方と緩和時の記載は [開発ガイド](development.md) |
@@ -262,6 +263,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scripts/how-to-citations.test.mjs` | `unknown file bogus.md#foo is rejected` | SET-05 |
 | `scripts/how-to-citations.test.mjs` | `extractFileHeadingCitations finds citations in markdown` | SET-05 |
 | `scripts/check-madge-circular-baseline.test.mjs` | `check-madge-circular-baseline matches madge-circular-baseline.json` | — |
+| `scripts/check-feature-ft-map.test.mjs` | `check-feature-ft-map passes on the repository` | — |
+| 同上 | `non-speech-bubble feature with spec-units.json fails` | — |
 | `scripts/check-speech-bubble-ft-map.test.mjs` | `check-speech-bubble-ft-map passes on the repository` | EDIT-24 |
 | 同上 | `unknown spec ID in // spec: comment fails` | EDIT-24 |
 | 同上 | `missing // spec: for a covered unit fails` | EDIT-24 |
@@ -454,7 +457,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scripts/feature-file-index.test.mjs` | `renderFeatureFileIndex is stable for the same headers` | — |
 | `scripts/feature-file-index.test.mjs` | `checkFeatureFileIndex fails when AGENTS index is stale` | — |
 | `scripts/feature-file-index.test.mjs` | `checkFeatureFileIndex fails when header is missing` | — |
-| `scripts/feature-file-index.test.mjs` | `feature file index ignores other feature directories` | — |
+| `scripts/feature-file-index.test.mjs` | `checkFeatureFileIndex indexes a second feature with markers` | — |
+| `scripts/feature-file-index.test.mjs` | `checkFeatureFileIndex fails when second feature production file lacks 責務` | — |
+| `scripts/feature-file-index.test.mjs` | `checkFeatureFileIndex fails when second feature AGENTS lacks index markers` | — |
 | `scripts/feature-file-index.test.mjs` | `writeFeatureFileIndex replaces only the marker-bounded block` | — |
 | `scripts/check-agent-docs.test.mjs` | `repository feature file index is fresh` | — |
 | `scripts/check-agent-docs.test.mjs` | `collectAgentDocRelPaths includes nested feature AGENTS and docs` | — |
@@ -741,7 +746,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `scales height with body row count and row height only` | EXPORT-05 |
 | `excelLayout.test.ts` | `uses 28px header when date columns are 96px or wider` | EXPORT-05 |
 | 同上 | `uses 22px header when date columns are narrower than 96px` | EXPORT-05 |
-| `excelMilestone.test.ts` | `puts group name and diamond column`、`uses hollow prefix for tentative milestones`、`joins mixed confidence on the same day` | EXPORT-05 |
+| `src/features/milestone/model/excelMilestone.test.ts` | `puts group name and diamond column`、`uses hollow prefix for tentative milestones`、`joins mixed confidence on the same day` | EXPORT-05 |
 | 同上 | `joins same-day milestones in one cell` | EXPORT-05 |
 | 同上 | `keeps same-day milestone names in document order` | EXPORT-05 |
 | `excelDateColumnBorder.test.ts` | `uses one light border color for all tiers` | EXPORT-05 |
@@ -1155,23 +1160,28 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `returns null for empty stored body on read (colors)` | SET-09 |
 | 同上 | `rejects browser storage failure with fixed message` | SET-02, SET-08, SET-09 |
 | `colorCatalogEditSession.test.ts` | `ignores unrelated catalogs` | SET-09 |
-| `milestones.test.ts` | `rejects a blank name and an empty or impossible date` | EDIT-07 |
+| `src/features/milestone/model/milestones.test.ts` | `rejects a blank name and an empty or impossible date` | EDIT-07 |
 | 同上 | `accepts a name that is only padded with spaces` | EDIT-07 |
 | 同上 | `appends a milestone without sorting or rejecting duplicates` | EDIT-07 |
 | 同上 | `removes the milestone and clears only matching milestoneId` | EDIT-07 |
 | 同上 | `skips ids already used by a category, group, task, or milestone` | EDIT-07, EDIT-08 |
 | 同上 | `resets the milestone filter only when it is the deleted id` | EDIT-07 |
 | 同上 | `reports whether any task points at the milestone` | EDIT-07 |
-| 同上 | `stacks diamonds on the same day and reuses a lane after they end` | VIEW-04, EDIT-07 |
 | 同上 | `updates groupId and keeps array order and id` | EDIT-07 |
 | 同上 | `keeps the original name when the patch name is only spaces` | EDIT-07 |
 | 同上 | `keeps the original groupId when the patch groupId is unknown` | EDIT-07 |
-| 同上 | `returns the group for a y inside a block and null outside` | EDIT-07 |
 | 同上 | `uses the preferred group when it exists` | EDIT-07 |
 | 同上 | `falls back to the first group when the preferred id is missing` | EDIT-07 |
+| `src/features/milestone/model/milestoneBandLayout.test.ts` | `stacks diamonds on the same day and reuses a lane after they end` | VIEW-04, EDIT-07 |
+| 同上 | `keeps a long name on one lane when the diamonds do not overlap` | VIEW-04 |
+| 同上 | `splits a lane when diamonds overlap` | VIEW-04 |
+| 同上 | `adds an export lane only when the full name runs past the next diamond` | VIEW-04 |
+| 同上 | `returns the group for a y inside a block and null outside` | EDIT-07 |
 | 同上 | `truncates a lone screen label at the 24 full-width character cap` | VIEW-04 |
 | 同上 | `cuts a screen label before the next diamond on the same lane` | VIEW-04 |
-| 同上 | `underlines from diamond left through label gap to visible name width`、`does not extend underline past truncated display name`、`uses diamond width only when the display name is empty` | VIEW-04 |
+| 同上 | `skips empty groups and hidden groups` | VIEW-04, FILTER-11 |
+| 同上 | `skips milestones hidden by FILTER-13` | FILTER-13 |
+| 同上 | `underlines from diamond left through label gap to visible name width`、`extends band vertical line to the band bottom`、`keeps underline below the diamond vertex and above the lane bottom`、`does not extend underline past truncated display name`、`uses diamond width only when the display name is empty` | VIEW-04 |
 | 同上 | `turns on every id in the group when none are on`、`turns off every id in the group when any are on`、`turns off every id in the group when all are on`、`returns the same set when the group has no milestones` | VIEW-04 |
 | `timelineRightPadding.test.ts` | `adds days when a visible milestone name extends past the base right edge` | VIEW-04 |
 | 同上 | `does not extend for milestones in hidden groups` | VIEW-04, FILTER-11 |
@@ -1180,9 +1190,12 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `adds fewer days for narrow half-width names than full-width names` | VIEW-04 |
 | 同上 | `does not extend when labels already fit the base range` | VIEW-04 |
 | 同上 | `extends for month header labels past the base right edge` | VIEW-04 |
-| `milestoneHoverLabel.test.ts` | `wraps within the chart width and shifts left when needed` | VIEW-04 |
+| `src/features/milestone/model/milestoneHoverLabel.test.ts` | `wraps within the chart width and shifts left when needed` | VIEW-04 |
 | 同上 | `aligns the block top with the label top` | VIEW-04 |
 | 同上 | `truncates with an ellipsis when the text exceeds max height` | VIEW-04 |
+| `src/features/milestone/model/milestoneField.test.ts` | `joins name and date` | FILTER-13 |
+| 同上 | `returns all in array order when query is empty or whitespace` | FILTER-13 |
+| 同上 | `matches name or date with trim, case-sensitive` | FILTER-13 |
 | `nonWorkingDay.test.ts` | `defaults to Sat/Sun when calendar is null` | VIEW-09 |
 | 同上 | `respects workingDays override on weekends` | VIEW-09, SET-03 |
 | 同上 | `treats an empty weekends list as no weekday holidays` | VIEW-09 |
@@ -1227,7 +1240,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `counts tag filter once regardless of how many tags are selected` | FILTER-12 |
 | `fieldFilters.test.ts` | 四型の一致、値が無いの残すと除く、札、件数、定義なし、記録の1件だけ型不一致、下書き行の保持、`relaxFieldFiltersForNewTask`、`activeConditions` の並び、`filtered_tasks` の outline | FILTER-13 |
 | `scheduleFilterPersistence.test.ts` | `version` 2 の `fieldFilters`、`version` 1 は追加項目が空、ほかの条件は戻る、`fieldFilters` 全体が壊れたときは初期値 | FILTER-13, SYNC-03 |
-| `milestoneField.test.ts` | `prepends none and keeps array order without date sort` | EDIT-04, EDIT-14 |
+| `src/features/milestone/model/milestoneField.test.ts` | `prepends none and keeps array order without date sort` | EDIT-04, EDIT-14 |
 | 同上 | `caps milestones at 50 and none does not count` | EDIT-04, EDIT-14 |
 | 同上 | `returns -1 when current is beyond first 50 with empty query` | EDIT-04, EDIT-14 |
 | 同上 | `returns -1 when current id is not in the milestone list with empty query` | EDIT-04 |
@@ -2505,7 +2518,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `timelineExplainLiveAnchorsRef.test.ts` | `replaces the ref map with live anchors` | MCP-01 |
 | `timelineLightningPolyline.test.ts` | `starts and ends on today x at top and body bottom` | VIEW-04 |
 | `timelineDragDateChipMetrics.test.ts` | `scales chip typography with header height` | EDIT-02 |
-| `timelineBodyGuideMilestones.test.ts` | `keeps milestones with guide lines and band layout` | VIEW-04 |
+| `src/features/milestone/model/timelineBodyGuideMilestones.test.ts` | `keeps milestones with guide lines and band layout` | VIEW-04 |
 | `baselineDiffsClassification.test.ts` | `treats conflicting labels as conflicts` | MCP-01 |
 | `documentSnapshot.test.ts` | `cloneSnapshot preserves documentToJson equality` | FILE-02 |
 | `explainOverlayTrialVisible.test.ts` | `detects explanation trial task rows` | MCP-01 |
@@ -2763,7 +2776,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | --- | --- |
 | `dependencies.ts` | 破綻の境界と系統は未テスト。線の追加、除去、当たり、見えている行のリンク（`outline` のタスク含む）はテストしている。循環の検出は、`taskEditCycles.test.ts` が `scheduleSemantics.ts` 側でもテストしている |
 | `timeline.ts` | ズーム段階は未テスト。期限超過とイナズマ線は `statusCatalog.test.ts` から `isOverdue` と `lightningDate` を間接的にテストしている |
-| `milestones.ts` | マイルストン超過と段の割り当ては未テスト。追加と削除はテストしている |
+| `src/features/milestone/model/milestones.ts` | マイルストン超過は未テスト。追加・編集・削除とグループ生成はテストしている |
 | `rows.ts` | ノート、マイルストン、確度以外の絞り込み、`computeVisibleRows`、折りたたみは未テスト。追加と複製で外す絞り込みはテストしている |
 | `exportFilename.ts` | 未テスト。Rust 側が似たファイル名処理をテストしている |
 | `scheduleFile.ts` | Tauri とブラウザの I/O は未テスト |

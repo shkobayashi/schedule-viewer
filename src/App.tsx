@@ -8,7 +8,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import type Konva from "konva";
-import { DeleteMilestoneDialog } from "./components/DeleteMilestoneDialog";
+import { DeleteMilestoneDialog } from "./features/milestone/components/DeleteMilestoneDialog";
 import { DeleteTaskDialog } from "./components/DeleteTaskDialog";
 import { DiscardChangesDialog } from "./components/DiscardChangesDialog";
 import { ExternalChangeDialog } from "./components/ExternalChangeDialog";
@@ -19,11 +19,11 @@ import { RecoveryInvalidDialog } from "./components/RecoveryInvalidDialog";
 import { DiffStrip } from "./components/DiffStrip";
 import { JsonDialog } from "./components/JsonDialog";
 import { ScheduleErrorDialog } from "./components/ScheduleErrorDialog";
-import { MilestoneAddDialog } from "./components/MilestoneAddDialog";
+import { MilestoneAddDialog } from "./features/milestone/components/MilestoneAddDialog";
 import { DeleteHierarchyDialog } from "./components/DeleteHierarchyDialog";
 import { HierarchyNameDialog } from "./components/HierarchyNameDialog";
 import { OutlineHeadingAddDialog } from "./components/OutlineHeadingAddDialog";
-import { MilestoneEditDialog } from "./components/MilestoneEditDialog";
+import { MilestoneEditDialog } from "./features/milestone/components/MilestoneEditDialog";
 import { TaskAddDialog } from "./components/TaskAddDialog";
 import { Sidebar } from "./components/Sidebar";
 import { BulkTaskDetailPanel } from "./components/BulkTaskDetailPanel";
@@ -336,7 +336,7 @@ import {
   type ChartLinkKind,
 } from "./model/chartLinkMode";
 import { AddConnectionDialog } from "./components/AddConnectionDialog";
-import { milestoneLinkedByAnyTask } from "./model/milestones";
+import { milestoneLinkedByAnyTask } from "./features/milestone/model/milestones";
 import {
   exportSchedule,
   exportScheduleToPath,
@@ -363,7 +363,7 @@ import {
   milestoneGroupIdAtBandY,
   toggleMilestoneGuideLinesForGroup,
   type MilestoneBandLayout,
-} from "./model/milestones";
+} from "./features/milestone/model/milestoneBandLayout";
 import type { ChartPointer } from "./model/chartHitTest";
 import {
   layoutStickyHeaders,

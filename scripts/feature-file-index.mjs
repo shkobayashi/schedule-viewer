@@ -2,8 +2,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const FEATURE_FILE_INDEX_TARGETS = ["speech-bubble"];
-
 export const FEATURE_FILE_INDEX_START = "<!-- feature-file-index:start -->";
 export const FEATURE_FILE_INDEX_END = "<!-- feature-file-index:end -->";
 
@@ -129,6 +127,26 @@ function walkFeatureDir(dirAbs, featureDirAbs, acc) {
       acc.push(featureRel);
     }
   }
+}
+
+/**
+ * @param {string} root
+ * @returns {string[]}
+ */
+export function listFeatureDirectoryNames(root) {
+  const featuresRoot = path.join(root, "src/features");
+  if (!fs.existsSync(featuresRoot)) {
+    return [];
+  }
+  /** @type {string[]} */
+  const names = [];
+  for (const entry of fs.readdirSync(featuresRoot, { withFileTypes: true })) {
+    if (entry.isDirectory()) {
+      names.push(entry.name);
+    }
+  }
+  names.sort((a, b) => a.localeCompare(b, "en"));
+  return names;
 }
 
 /**
@@ -263,11 +281,7 @@ export function collectFeatureFileIndexErrors(root) {
   /** @type {string[]} */
   const errors = [];
 
-  for (const featureName of FEATURE_FILE_INDEX_TARGETS) {
-    const featureDirAbs = path.join(root, "src/features", featureName);
-    if (!fs.existsSync(featureDirAbs)) {
-      continue;
-    }
+  for (const featureName of listFeatureDirectoryNames(root)) {
     const agentsRel = `src/features/${featureName}/AGENTS.md`;
     const agentsAbs = path.join(root, agentsRel);
     if (!fs.existsSync(agentsAbs)) {
@@ -319,15 +333,18 @@ export function writeFeatureFileIndex(root) {
   /** @type {string[]} */
   const errors = [];
 
-  for (const featureName of FEATURE_FILE_INDEX_TARGETS) {
-    const featureDirAbs = path.join(root, "src/features", featureName);
-    if (!fs.existsSync(featureDirAbs)) {
-      continue;
-    }
+  for (const featureName of listFeatureDirectoryNames(root)) {
     const agentsRel = `src/features/${featureName}/AGENTS.md`;
     const agentsAbs = path.join(root, agentsRel);
     if (!fs.existsSync(agentsAbs)) {
       errors.push(`${agentsRel}: AGENTS.md がありません`);
+      continue;
+    }
+
+    const agentsMarkdown = fs.readFileSync(agentsAbs, "utf8");
+    const blockRead = readGeneratedIndexBlock(agentsMarkdown);
+    if (!blockRead.ok) {
+      errors.push(`${agentsRel}: ${blockRead.reason}`);
       continue;
     }
 
@@ -337,13 +354,6 @@ export function writeFeatureFileIndex(root) {
     );
     errors.push(...headerErrors);
     if (headerErrors.length > 0) {
-      continue;
-    }
-
-    const agentsMarkdown = fs.readFileSync(agentsAbs, "utf8");
-    const blockRead = readGeneratedIndexBlock(agentsMarkdown);
-    if (!blockRead.ok) {
-      errors.push(`${agentsRel}: ${blockRead.reason}`);
       continue;
     }
 

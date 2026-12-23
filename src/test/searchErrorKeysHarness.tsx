@@ -15,7 +15,7 @@ import { DiffStrip } from "../components/DiffStrip";
 import { GuideDialog } from "../components/GuideDialog";
 import { HierarchyLevelsDialog } from "../components/HierarchyLevelsDialog";
 import { HierarchyNameDialog } from "../components/HierarchyNameDialog";
-import { MilestoneAddDialog } from "../components/MilestoneAddDialog";
+import { MilestoneAddDialog } from "../features/milestone/components/MilestoneAddDialog";
 import { ScheduleErrorDialog } from "../components/ScheduleErrorDialog";
 import { ShortcutsDialog } from "../components/ShortcutsDialog";
 import { StatusBar } from "../components/StatusBar";
@@ -41,7 +41,7 @@ import {
   levelDefsForEditor,
 } from "../model/hierarchyLevelEdit";
 import type { Member } from "../model/memberTypes";
-import type { MilestoneBandLayout } from "../model/milestones";
+import type { MilestoneBandLayout } from "../features/milestone/model/milestoneBandLayout";
 import { parseScheduleText } from "../model/scheduleFile";
 import { BUILTIN_STATUS_ITEMS } from "../model/statusCatalog";
 import { SIDEBAR_WIDTH_KEY_STEP } from "../model/sidebarWidth";

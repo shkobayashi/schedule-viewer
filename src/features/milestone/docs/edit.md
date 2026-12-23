@@ -1,0 +1,21 @@
+# マイルストンの編集（EDIT-07）
+
+追加・編集・削除・日付の横ドラッグ・確度・グループ選択などの意味は [external-spec.md](../../../../docs/external-spec.md) の **EDIT-07 マイルストン** を正とします。
+
+## UI
+
+- 追加 — `components/MilestoneAddDialog.tsx`
+- 編集 — `components/MilestoneEditDialog.tsx`
+- 削除確認 — `components/DeleteMilestoneDialog.tsx`
+
+ツールバーや右クリックメニューからこれらを開く配線は `App.tsx` やタイムライン・サイドバーなどのホストにあります。
+
+## model の入口
+
+文書への反映は `model/milestones.ts` にまとめています。帯上の単クリックで点線の集合を更新するのは `model/milestoneBandLayout.ts` の `toggleMilestoneGuideLinesForGroup` です。代表的な CRUD 関数は次のとおりです。
+
+- `validateNewMilestone` — 追加前の入力検証
+- `applyMilestoneEdit` — 名前・日付・確度・グループなどの更新
+- `removeMilestone` — 削除
+
+帯上の単クリック（点線の切り替え）や日付の横ドラッグは VIEW-04 / EDIT-07 の境界上の操作です。意味の分岐は model に置き、ホストはポインタイベントを渡して結果を実行します。

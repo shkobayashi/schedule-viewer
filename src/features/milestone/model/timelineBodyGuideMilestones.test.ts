@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { filterTimelineBodyGuideLineMilestones } from "./timelineBodyGuideMilestones";
-import type { Milestone, ScheduleId } from "./types";
+import type { Milestone, ScheduleId } from "../../../model/types";
 
 describe("filterTimelineBodyGuideLineMilestones", () => {
   it("keeps milestones with guide lines and band layout", () => {

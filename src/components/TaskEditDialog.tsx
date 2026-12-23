@@ -13,7 +13,7 @@ import { AssigneeListField } from "./AssigneeListField";
 import type { Member } from "../model/memberTypes";
 import type { MemberId } from "../model/memberTypes";
 import { validateTaskEdit } from "../model/tasks";
-import { MilestoneField } from "./MilestoneField";
+import { MilestoneField } from "../features/milestone/components/MilestoneField";
 import { DateInput } from "./DateInput";
 import { ModalDialog } from "./ModalDialog";
 import {

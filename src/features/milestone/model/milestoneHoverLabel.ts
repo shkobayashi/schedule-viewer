@@ -1,10 +1,12 @@
-import { parseDate } from "./dates";
-import { monthHeaderLabelWidth } from "./monthHeader";
+// 責務: 切り詰めたマイルストン名のホバー全文の配置を計算する。
+
+import { parseDate } from "../../../model/dates";
+import { monthHeaderLabelWidth } from "../../../model/monthHeader";
 import {
   MILESTONE_LABEL_GAP,
   type MilestoneBandLayout,
-} from "./milestones";
-import type { ScheduleId } from "./types";
+} from "./milestoneBandLayout";
+import type { ScheduleId } from "../../../model/types";
 
 export type MilestoneHoverState = {
   id: ScheduleId;

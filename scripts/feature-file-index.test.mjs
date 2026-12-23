@@ -31,8 +31,8 @@ ${FEATURE_FILE_INDEX_END}
 `;
 }
 
-function writeSpeechBubbleFixture(root, { files, agentsInner }) {
-  const featureDir = path.join(root, "src/features/speech-bubble");
+function writeFeatureFixture(root, featureName, { files, agentsInner }) {
+  const featureDir = path.join(root, "src/features", featureName);
   fs.mkdirSync(featureDir, { recursive: true });
   for (const [rel, content] of Object.entries(files)) {
     const abs = path.join(featureDir, rel);
@@ -44,6 +44,10 @@ function writeSpeechBubbleFixture(root, { files, agentsInner }) {
     agentsTemplate(agentsInner),
     "utf8",
   );
+}
+
+function writeSpeechBubbleFixture(root, options) {
+  writeFeatureFixture(root, "speech-bubble", options);
 }
 
 test("parseFeatureFileResponsibility reads a leading 責務 line", () => {
@@ -174,27 +178,99 @@ test("checkFeatureFileIndex fails when header is missing", () => {
   );
 });
 
-test("feature file index ignores other feature directories", () => {
+test("checkFeatureFileIndex indexes a second feature with markers", () => {
   const root = tempRoot();
-  const inner = renderFeatureFileIndexMarkdown([
-    { featureRelPath: "model/a.ts", text: "対象機能の説明。" },
+  const speechInner = renderFeatureFileIndexMarkdown([
+    { featureRelPath: "model/a.ts", text: "吹き出し側の説明。" },
   ]).trimEnd();
   writeSpeechBubbleFixture(root, {
     files: {
-      "model/a.ts": "// 責務: 対象機能の説明。\n",
+      "model/a.ts": "// 責務: 吹き出し側の説明。\n",
     },
-    agentsInner: inner,
+    agentsInner: speechInner,
   });
 
-  const otherDir = path.join(root, "src/features/other-feature");
-  fs.mkdirSync(path.join(otherDir, "model"), { recursive: true });
-  fs.writeFileSync(
-    path.join(otherDir, "model/no-header.ts"),
-    "export const oops = 1;\n",
-  );
+  const secondInner = renderFeatureFileIndexMarkdown([
+    { featureRelPath: "model/b.ts", text: "二つ目の機能の説明。" },
+  ]).trimEnd();
+  writeFeatureFixture(root, "second-feature", {
+    files: {
+      "model/b.ts": "// 責務: 二つ目の機能の説明。\n",
+    },
+    agentsInner: secondInner,
+  });
 
   const errors = checkFeatureFileIndex(root);
   assert.deepEqual(errors, []);
+});
+
+test("checkFeatureFileIndex fails when second feature production file lacks 責務", () => {
+  const root = tempRoot();
+  const speechInner = renderFeatureFileIndexMarkdown([
+    { featureRelPath: "model/a.ts", text: "吹き出し側の説明。" },
+  ]).trimEnd();
+  writeSpeechBubbleFixture(root, {
+    files: {
+      "model/a.ts": "// 責務: 吹き出し側の説明。\n",
+    },
+    agentsInner: speechInner,
+  });
+
+  const secondInner = renderFeatureFileIndexMarkdown([
+    { featureRelPath: "model/b.ts", text: "索引に載っている説明。" },
+  ]).trimEnd();
+  writeFeatureFixture(root, "second-feature", {
+    files: {
+      "model/b.ts": "export const broken = 1;\n",
+    },
+    agentsInner: secondInner,
+  });
+
+  const errors = checkFeatureFileIndex(root);
+  assert.ok(
+    errors.some(
+      (e) =>
+        e.includes("second-feature") &&
+        e.includes("model/b.ts") &&
+        e.includes("責務"),
+    ),
+    errors.join("; "),
+  );
+});
+
+test("checkFeatureFileIndex fails when second feature AGENTS lacks index markers", () => {
+  const root = tempRoot();
+  const speechInner = renderFeatureFileIndexMarkdown([
+    { featureRelPath: "model/a.ts", text: "吹き出し側の説明。" },
+  ]).trimEnd();
+  writeSpeechBubbleFixture(root, {
+    files: {
+      "model/a.ts": "// 責務: 吹き出し側の説明。\n",
+    },
+    agentsInner: speechInner,
+  });
+
+  const secondDir = path.join(root, "src/features/second-feature");
+  fs.mkdirSync(path.join(secondDir, "model"), { recursive: true });
+  fs.writeFileSync(
+    path.join(secondDir, "model/b.ts"),
+    "// 責務: 二つ目の機能の説明。\n",
+  );
+  fs.writeFileSync(
+    path.join(secondDir, "AGENTS.md"),
+    "## ファイル索引\n\nマーカーなしの AGENTS。\n",
+    "utf8",
+  );
+
+  const errors = checkFeatureFileIndex(root);
+  assert.ok(
+    errors.some(
+      (e) =>
+        e.includes("src/features/second-feature/AGENTS.md") &&
+        e.includes("feature-file-index:start"),
+    ),
+    errors.join("; "),
+  );
 });
 
 test("writeFeatureFileIndex replaces only the marker-bounded block", () => {

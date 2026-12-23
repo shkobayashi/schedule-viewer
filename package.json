@@ -29,6 +29,8 @@
     "check:mcp-tool-names": "tsx scripts/check-mcp-tool-names.ts",
     "check:operation-entries": "tsx scripts/check-operation-entries.ts",
     "check:regression-coverage": "tsx scripts/check-regression-coverage.ts",
+    "check:feature-ft-map": "tsx scripts/check-feature-ft-map.ts",
+    "generate:feature-ft-map": "tsx scripts/generate-feature-ft-map.ts",
     "check:speech-bubble-ft-map": "tsx scripts/check-speech-bubble-ft-map.ts",
     "generate:speech-bubble-ft-map": "tsx scripts/generate-speech-bubble-ft-map.ts",
     "check:speech-bubble-pointer-decision": "node scripts/check-speech-bubble-pointer-decision.mjs",

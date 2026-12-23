@@ -1,6 +1,8 @@
-import type { Milestone, MilestoneGroup } from "./types";
-import type { ExcelTimeColumn } from "./excelTimeColumns";
-import { columnIndexForDate } from "./excelTimeColumns";
+// 責務: Excel 書き出し用にマイルストン行と日付セルの印を組み立てる。
+
+import type { Milestone, MilestoneGroup } from "../../../model/types";
+import type { ExcelTimeColumn } from "../../../model/excelTimeColumns";
+import { columnIndexForDate } from "../../../model/excelTimeColumns";
 
 export type ExcelMilestoneRowExport = {
   name: string;

@@ -1,11 +1,13 @@
+// 責務: 切り詰めたマイルストン名のホバー全文を帯の上に重ねる。
+
 import { useLayoutEffect, useState } from "react";
 import {
   layoutMilestoneHoverLabel,
   type MilestoneHoverState,
   type ResolvedMilestoneHover,
 } from "../model/milestoneHoverLabel";
-import { KONVA_FONT_FAMILY } from "../model/fontStack";
-import type { ChartPalette } from "../model/palette";
+import { KONVA_FONT_FAMILY } from "../../../model/fontStack";
+import type { ChartPalette } from "../../../model/palette";
 
 export type { MilestoneHoverState, ResolvedMilestoneHover };
 

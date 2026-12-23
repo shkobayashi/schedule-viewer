@@ -12,8 +12,8 @@ import {
   MILESTONE_FIELD_CANDIDATE_LIMIT,
   stepMilestoneFieldActiveIndex,
 } from "./milestoneField";
-import { NO_MILESTONE_FILTER } from "./types";
-import type { Milestone } from "./types";
+import { NO_MILESTONE_FILTER } from "../../../model/types";
+import type { Milestone } from "../../../model/types";
 
 function milestone(
   id: string,
