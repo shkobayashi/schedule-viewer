@@ -3,6 +3,7 @@ import globals from "globals";
 import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
+import speechBubble from "./scripts/eslint-rules/speech-bubble/index.js";
 
 /** 機能外から import してよい speech-bubble モジュール（拡張子なし・パスは features/speech-bubble/ 以降） */
 const speechBubblePublicImportPath =
@@ -258,6 +259,81 @@ export default tseslint.config(
           ],
         },
       ],
+    },
+  },
+  {
+    files: ["scripts/eslint-rules/speech-bubble/**/*.js"],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: "module",
+      globals: globals.node,
+    },
+    rules: {
+      ...js.configs.recommended.rules,
+    },
+  },
+  {
+    files: ["scripts/eslint-speech-bubble-guards.test.mjs"],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: "module",
+      globals: globals.node,
+    },
+    rules: {
+      ...js.configs.recommended.rules,
+    },
+  },
+  {
+    files: [
+      "src/features/speech-bubble/model/bubbleSnapAnchor.ts",
+      "src/features/speech-bubble/model/chartBubbleRetarget.ts",
+      "src/features/speech-bubble/components/ChartBubbleRetargetChrome.tsx",
+      "src/features/speech-bubble/components/SidebarBubbles.tsx",
+      "src/features/speech-bubble/operations/speechBubbleAddMenu.ts",
+    ],
+    plugins: {
+      "speech-bubble": speechBubble,
+    },
+    rules: {
+      "speech-bubble/no-snap-kind-branch": "error",
+    },
+  },
+  {
+    files: [
+      "src/features/speech-bubble/model/chartLinkBubbleLayout.ts",
+      "src/features/speech-bubble/model/chartMilestoneBubbleLayout.ts",
+      "src/features/speech-bubble/model/chartBarBubbleLayout.ts",
+      "src/features/speech-bubble/model/chartBubbleRetarget.ts",
+      "src/features/speech-bubble/components/ChartMilestoneBubbles.tsx",
+    ],
+    plugins: {
+      "speech-bubble": speechBubble,
+    },
+    rules: {
+      "speech-bubble/no-scroll-x-math-outside-helper": "error",
+    },
+  },
+  {
+    files: ["src/App.tsx"],
+    plugins: {
+      "speech-bubble": speechBubble,
+    },
+    rules: {
+      "speech-bubble/no-scroll-x-math-outside-helper": "error",
+    },
+  },
+  {
+    files: [
+      "src/features/speech-bubble/components/SpeechBubbleBox.tsx",
+      "src/features/speech-bubble/components/SidebarBubbles.tsx",
+      "src/features/speech-bubble/components/SpeechBubbleLayer.tsx",
+      "src/features/speech-bubble/components/SpeechBubblePaintedBoxes.tsx",
+    ],
+    plugins: {
+      "speech-bubble": speechBubble,
+    },
+    rules: {
+      "speech-bubble/no-fill-on-body": "error",
     },
   },
 );
