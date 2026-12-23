@@ -616,6 +616,16 @@ test("shows both the full name and a date chip when hovering a truncated milesto
   const hoverChip = page.locator('[data-milestone-date-chip="hover"]');
   await expect(hoverChip).toBeVisible();
   await expect(hoverChip).toHaveText(/\d{1,2}\/\d{1,2}/);
+  const overlayBox = await overlay.boundingBox();
+  const chipBox = await hoverChip.boundingBox();
+  if (!overlayBox) throw new Error("milestone hover overlay missing bounding box");
+  if (!chipBox) throw new Error("milestone hover date chip missing bounding box");
+  const rectanglesOverlap =
+    overlayBox.x + overlayBox.width > chipBox.x &&
+    chipBox.x + chipBox.width > overlayBox.x &&
+    overlayBox.y + overlayBox.height > chipBox.y &&
+    chipBox.y + chipBox.height > overlayBox.y;
+  expect(rectanglesOverlap).toBe(false);
 });
 
 test("hides the milestone date chip when the pointer leaves", async ({ page }) => {
