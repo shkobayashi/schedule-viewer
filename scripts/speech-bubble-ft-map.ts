@@ -24,14 +24,7 @@ const REQUIRED_FIVE_PLACE_NAMES = [
 
 type RequiredFivePlaceName = (typeof REQUIRED_FIVE_PLACE_NAMES)[number];
 
-const FIVE_PLACE_LOOP_MARKERS = [
-  "FivePlaces",
-  "fivePlaces",
-  "AtFivePlaces",
-  "allFivePlaces",
-  "every bubble place",
-  "atFivePlaces",
-] as const;
+const FIVE_PLACE_FOR_OF_ARRAYS = new Set(["PLACES", "FIVE_PLACES", "SPEECH_BUBBLE_PLACES"]);
 
 const SPEC_LINE_PREFIX = /^\s*\/\/ spec:\s+/;
 
@@ -234,7 +227,7 @@ function collectFromTestFile(
       } else {
         const callback = node.arguments[1];
         const allFivePlacesFromLoop =
-          callback != null && callbackIndicatesFivePlaceLoop(callback);
+          callback != null && testCallbackCoversFivePlaces(callback, sf);
         let tableSpecIds: string[] | null = null;
         for (const { title, elementLine, element } of titled) {
           const caseIds =
@@ -269,7 +262,7 @@ function collectFromTestFile(
       const unitIds = specIdsImmediatelyAbove(lines, startLine) ?? [];
       const callback = node.arguments[1];
       const allFivePlacesFromLoop =
-        callback != null && callbackIndicatesFivePlaceLoop(callback);
+        callback != null && testCallbackCoversFivePlaces(callback, sf);
       pushTestRef(rel, arg0.text, unitIds, catalogIds, errors, tests, {
         allFivePlacesFromLoop,
       });
@@ -301,30 +294,28 @@ function pushTestRef(
   });
 }
 
-function callbackIndicatesFivePlaceLoop(callback: ts.Expression): boolean {
+function forOfIteratesFivePlaceArray(expression: ts.Expression): boolean {
+  const expr = unwrapExpression(expression);
+  if (ts.isCallExpression(expr) && ts.isPropertyAccessExpression(expr.expression)) {
+    if (expr.expression.name.text === "entries" && ts.isIdentifier(expr.expression.expression)) {
+      return FIVE_PLACE_FOR_OF_ARRAYS.has(expr.expression.expression.text);
+    }
+  }
+  if (ts.isIdentifier(expr)) {
+    return FIVE_PLACE_FOR_OF_ARRAYS.has(expr.text);
+  }
+  return false;
+}
+
+function callbackBodyHasFivePlaceForOf(callback: ts.Expression): boolean {
   const fn = unwrapExpression(callback);
   if (!ts.isArrowFunction(fn) && !ts.isFunctionExpression(fn)) return false;
   let found = false;
   const visit = (node: ts.Node): void => {
     if (found) return;
-    if (ts.isForOfStatement(node)) {
-      const initializer = node.initializer;
-      if (
-        ts.isVariableDeclarationList(initializer) &&
-        initializer.declarations.length === 1
-      ) {
-        const decl = initializer.declarations[0];
-        if (
-          decl != null &&
-          ts.isIdentifier(decl.name) &&
-          decl.name.text === "place" &&
-          ts.isIdentifier(node.expression) &&
-          node.expression.text === "PLACES"
-        ) {
-          found = true;
-          return;
-        }
-      }
+    if (ts.isForOfStatement(node) && forOfIteratesFivePlaceArray(node.expression)) {
+      found = true;
+      return;
     }
     ts.forEachChild(node, visit);
   };
@@ -334,6 +325,107 @@ function callbackIndicatesFivePlaceLoop(callback: ts.Expression): boolean {
     visit(fn.body);
   }
   return found;
+}
+
+function bindingInitializerText(name: string, sf: ts.SourceFile): string | null {
+  const initializer = initializerOf(name, sf);
+  if (initializer == null) return null;
+  return initializer.getText(sf);
+}
+
+function functionBodyText(name: string, sf: ts.SourceFile): string | null {
+  let found: ts.FunctionLikeDeclaration | null = null;
+  const visit = (node: ts.Node): void => {
+    if (found) return;
+    if (
+      (ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node)) &&
+      node.name != null &&
+      ts.isIdentifier(node.name) &&
+      node.name.text === name
+    ) {
+      found = node;
+      return;
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  if (found == null || found.body == null) return null;
+  return found.body.getText(sf);
+}
+
+function collectLocalCalleeNames(callback: ts.Expression, sf: ts.SourceFile): Set<string> {
+  const names = new Set<string>();
+  const fn = unwrapExpression(callback);
+  if (!ts.isArrowFunction(fn) && !ts.isFunctionExpression(fn)) return names;
+  const visit = (node: ts.Node): void => {
+    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression)) {
+      names.add(node.expression.text);
+    }
+    ts.forEachChild(node, visit);
+  };
+  if (ts.isBlock(fn.body)) {
+    for (const statement of fn.body.statements) visit(statement);
+  } else {
+    visit(fn.body);
+  }
+  return names;
+}
+
+export function placesDetectedInFivePlaceSource(source: string): Set<RequiredFivePlaceName> {
+  const found = placesDetectedInTestName(source);
+  if (/kind:\s*["']row["']/.test(source)) {
+    found.add("sidebar");
+  }
+  if (/kind:\s*["']bar["']/.test(source)) {
+    found.add("bar");
+  }
+  if (/kind:\s*["']milestone["']/.test(source)) {
+    found.add("milestone");
+  }
+  if (/kind:\s*["']predecessor["']/.test(source)) {
+    found.add("predecessor");
+  }
+  if (/kind:\s*["']connection["']/.test(source)) {
+    found.add("connection");
+  }
+  if (/place:\s*["'][^"']*sidebar/i.test(source) || /place:\s*["'][^"']*\/row/i.test(source)) {
+    found.add("sidebar");
+  }
+  if (/place:\s*["'][^"']*bar/i.test(source)) {
+    found.add("bar");
+  }
+  if (/place:\s*["']milestone/i.test(source)) {
+    found.add("milestone");
+  }
+  if (/place:\s*["']predecessor/i.test(source)) {
+    found.add("predecessor");
+  }
+  if (/place:\s*["']connection/i.test(source)) {
+    found.add("connection");
+  }
+  return found;
+}
+
+function allFivePlacesPresentInSource(source: string): boolean {
+  const found = placesDetectedInFivePlaceSource(source);
+  return REQUIRED_FIVE_PLACE_NAMES.every((place) => found.has(place));
+}
+
+function testCallbackCoversFivePlaces(callback: ts.Expression, sf: ts.SourceFile): boolean {
+  if (callbackBodyHasFivePlaceForOf(callback)) return true;
+  let source = callback.getText(sf);
+  for (const name of collectLocalCalleeNames(callback, sf)) {
+    const fnBody = functionBodyText(name, sf);
+    if (fnBody != null) {
+      source += `\n${fnBody}`;
+      continue;
+    }
+    const initializer = bindingInitializerText(name, sf);
+    if (initializer != null) {
+      source += `\n${initializer}`;
+    }
+  }
+  return allFivePlacesPresentInSource(source);
 }
 
 function scanStraySpecComments(root: string, errors: string[]): void {
@@ -673,17 +765,6 @@ export function validateSpecUnitsCatalog(
   return errors;
 }
 
-export function testNameIndicatesFivePlaceLoop(testName: string): boolean {
-  for (const marker of FIVE_PLACE_LOOP_MARKERS) {
-    if (marker === "every bubble place") {
-      if (testName.toLowerCase().includes(marker)) return true;
-    } else if (testName.includes(marker)) {
-      return true;
-    }
-  }
-  return false;
-}
-
 const BAR_PLACE_IN_TEST_NAME = /chartbar/i;
 const BAR_WORD_TOKEN_IN_TEST_NAME = /(^|[^A-Za-z])bar([^A-Za-z]|$)/i;
 
@@ -725,13 +806,7 @@ export function validateRequiredFivePlacesCoverage(
   for (const unit of catalog) {
     if (unit.fivePlaces !== "required") continue;
     const refs = refsByUnit.get(unit.id) ?? [];
-    if (
-      refs.some(
-        (ref) =>
-          ref.allFivePlacesFromLoop === true ||
-          testNameIndicatesFivePlaceLoop(ref.name),
-      )
-    ) {
+    if (refs.some((ref) => ref.allFivePlacesFromLoop === true)) {
       continue;
     }
     const union = new Set<RequiredFivePlaceName>();

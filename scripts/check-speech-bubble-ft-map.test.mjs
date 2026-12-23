@@ -1,6 +1,16 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
@@ -133,6 +143,31 @@ test("fivePlaces representative fails", () => {
     unit.fivePlaces = "representative";
     writeFileSync(path, `${JSON.stringify(catalog, null, 2)}\n`);
     assert.failWith(run(root), "representative");
+  });
+});
+
+test("probe_sidebar_onlyAtFivePlaces fails without five-place body coverage", () => {
+  withCopy((root) => {
+    const unitId = "EDIT-24-STYLE-CHROME";
+    stripSpecAnnotationsForUnit(root, unitId);
+    writeFileSync(
+      join(root, featureTests, "ProbeSidebarOnlyAtFivePlaces.dom.test.tsx"),
+      [
+        `// spec: ${unitId}`,
+        'it("probe_sidebar_onlyAtFivePlaces", () => {',
+        '  const place = "sidebar";',
+        "});",
+        "",
+      ].join("\n"),
+    );
+    const result = run(root);
+    assert.notEqual(result.status, 0);
+    const out = result.stderr || result.stdout || "";
+    assert.equal(out.includes("probe_sidebar_onlyAtFivePlaces"), false);
+    assert.equal(out.includes(`${unitId} の fivePlaces=required だが主 FT 名に bar が無い`), true, out);
+    assert.equal(out.includes(`${unitId} の fivePlaces=required だが主 FT 名に milestone が無い`), true, out);
+    assert.equal(out.includes(`${unitId} の fivePlaces=required だが主 FT 名に predecessor が無い`), true, out);
+    assert.equal(out.includes(`${unitId} の fivePlaces=required だが主 FT 名に connection が無い`), true, out);
   });
 });
 
@@ -324,6 +359,45 @@ function replace(root, file, from, to) {
 function appendUniqueLine(root, file, line) {
   const path = join(root, file);
   writeFileSync(path, `${readFileSync(path, "utf8")}\n${line}\n`);
+}
+
+function stripSpecAnnotationsForUnit(root, unitId) {
+  const specPrefix = /^\s*\/\/ spec:\s+/;
+  const scanRoots = [join(root, featureTests), join(root, "src")];
+  for (const scanRoot of scanRoots) {
+    if (!existsSync(scanRoot)) continue;
+    walkFiles(scanRoot, (absolute) => {
+      if (!/\.(test|dom\.test|chrome\.test)\.(tsx?)$/.test(absolute)) return;
+      const text = readFileSync(absolute, "utf8");
+      const lines = text.split(/\r?\n/);
+      let changed = false;
+      const next = lines.map((line) => {
+        if (!specPrefix.test(line)) return line;
+        const rest = line.replace(specPrefix, "").trim();
+        const ids = rest.split(/\s+/).filter(Boolean);
+        if (!ids.includes(unitId)) return line;
+        changed = true;
+        const remaining = ids.filter((id) => id !== unitId);
+        if (remaining.length === 0) return null;
+        const indent = line.match(/^\s*/)?.[0] ?? "";
+        return `${indent}// spec: ${remaining.join(" ")}`;
+      });
+      if (!changed) return;
+      writeFileSync(absolute, next.filter((line) => line != null).join("\n"));
+    });
+  }
+}
+
+function walkFiles(current, onFile) {
+  for (const name of readdirSync(current)) {
+    const absolute = join(current, name);
+    if (statSync(absolute).isDirectory()) {
+      if (name === "node_modules") continue;
+      walkFiles(absolute, onFile);
+      continue;
+    }
+    onFile(absolute);
+  }
 }
 
 assert.failWith = (result, text) => {
