@@ -8,6 +8,7 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ftMatrixCases } from "../test/ftMatrixCases";
 import { SPEECH_BUBBLE_DEFAULT_DX } from "../model/bubbles";
 import { MCP_TOOL_SET_VIEW } from "../../../model/mcpToolNames";
 import { parseScheduleText } from "../../../model/scheduleFile";
@@ -1976,14 +1977,14 @@ describe("SpeechBubbleEditPress", () => {
     vi.useRealTimers();
   });
 
-  it.each(EDIT_PRESS_TEXTAREA_POINTER_DOWN_CASES)(
+  it.each(ftMatrixCases(EDIT_PRESS_TEXTAREA_POINTER_DOWN_CASES))(
     "%s",
     async (_testName, place) => {
       await runEditPressCase(place, "textareaPointerDownKeepsEditing");
     },
   );
 
-  it.each(EDIT_PRESS_TEXTAREA_CONTEXT_MENU_CASES)(
+  it.each(ftMatrixCases(EDIT_PRESS_TEXTAREA_CONTEXT_MENU_CASES))(
     "%s",
     async (_testName, place) => {
       await runEditPressCase(place, "textareaContextMenuKeepsEditing");
@@ -1991,7 +1992,7 @@ describe("SpeechBubbleEditPress", () => {
   );
 
   // spec: EDIT-24-EDIT-PRESS-OUTSIDE
-  it.each(EDIT_PRESS_EDGE_PRESS_CASES)(
+  it.each(ftMatrixCases(EDIT_PRESS_EDGE_PRESS_CASES))(
     "%s",
     async (_testName, place) => {
       await runEditPressCase(place, "edgePressCommitsAndKeepsSelection");
@@ -1999,7 +2000,7 @@ describe("SpeechBubbleEditPress", () => {
   );
 
   // spec: EDIT-24-EDIT-PRESS-OUTSIDE
-  it.each(EDIT_PRESS_TOP_EDGE_PRESS_CASES)(
+  it.each(ftMatrixCases(EDIT_PRESS_TOP_EDGE_PRESS_CASES))(
     "%s",
     async (_testName, place) => {
       await runEditPressCase(place, "topEdgePressCommitsAndKeepsSelection");
@@ -2007,7 +2008,7 @@ describe("SpeechBubbleEditPress", () => {
   );
 
   // spec: EDIT-24-EDIT-PRESS-OUTSIDE
-  it.each(EDIT_PRESS_BOTTOM_EDGE_PRESS_CASES)(
+  it.each(ftMatrixCases(EDIT_PRESS_BOTTOM_EDGE_PRESS_CASES))(
     "%s",
     async (_testName, place) => {
       await runEditPressCase(place, "bottomEdgePressCommitsAndKeepsSelection");
@@ -2015,7 +2016,7 @@ describe("SpeechBubbleEditPress", () => {
   );
 
   // spec: EDIT-24-EDIT-PRESS-OUTSIDE
-  it.each(EDIT_PRESS_CORNER_PRESS_CASES)(
+  it.each(ftMatrixCases(EDIT_PRESS_CORNER_PRESS_CASES))(
     "%s",
     async (_testName, place) => {
       await runEditPressCase(place, "cornerPressCommitsAndKeepsSelection");
@@ -2023,7 +2024,7 @@ describe("SpeechBubbleEditPress", () => {
   );
 
   // spec: EDIT-24-EDIT-PRESS-OUTSIDE
-  it.each(EDIT_PRESS_SHELL_PRESS_CASES)(
+  it.each(ftMatrixCases(EDIT_PRESS_SHELL_PRESS_CASES))(
     "%s",
     async (_testName, place) => {
       await runEditPressCase(place, "shellPressCommitsAndKeepsSelection");
@@ -2031,7 +2032,7 @@ describe("SpeechBubbleEditPress", () => {
   );
 
   // spec: EDIT-24-EDIT-PRESS-OUTSIDE
-  it.each(EDIT_PRESS_TAIL_PRESS_CASES)(
+  it.each(ftMatrixCases(EDIT_PRESS_TAIL_PRESS_CASES))(
     "%s",
     async (_testName, place) => {
       await runEditPressCase(place, "tailPressCommitsAndKeepsSelection");
@@ -2039,7 +2040,7 @@ describe("SpeechBubbleEditPress", () => {
   );
 
   // spec: EDIT-24-EDIT-PRESS-OUTSIDE
-  it.each(EDIT_PRESS_OTHER_BUBBLE_PRESS_CASES)(
+  it.each(ftMatrixCases(EDIT_PRESS_OTHER_BUBBLE_PRESS_CASES))(
     "%s",
     async (_testName, place) => {
       await runEditPressCase(place, "otherBubblePressCommitsAndKeepsSelection");
@@ -2047,7 +2048,7 @@ describe("SpeechBubbleEditPress", () => {
   );
 
   // spec: EDIT-24-EDIT-PRESS-OUTSIDE
-  it.each(EDIT_PRESS_OTHER_BUBBLE_TEXT_PRESS_CASES)(
+  it.each(ftMatrixCases(EDIT_PRESS_OTHER_BUBBLE_TEXT_PRESS_CASES))(
     "%s",
     async (_testName, place) => {
       await runEditPressCase(place, "otherBubbleTextPressCommitsAndKeepsSelection");
@@ -2055,14 +2056,14 @@ describe("SpeechBubbleEditPress", () => {
   );
 
   // spec: EDIT-24-EDIT-PRESS-OUTSIDE
-  it.each(EDIT_PRESS_OTHER_ROW_PRESS_CASES)(
+  it.each(ftMatrixCases(EDIT_PRESS_OTHER_ROW_PRESS_CASES))(
     "%s",
     async (_testName, place) => {
       await runEditPressCase(place, "otherRowPressCommitsAndKeepsSelection");
     },
   );
 
-  it.each(EDIT_PRESS_OTHER_BAR_PRESS_CASES)(
+  it.each(ftMatrixCases(EDIT_PRESS_OTHER_BAR_PRESS_CASES))(
     "%s",
     async (_testName, place) => {
       await runEditPressCase(place, "otherBarPressCommitsAndKeepsSelection");
@@ -2070,49 +2071,49 @@ describe("SpeechBubbleEditPress", () => {
   );
 
   // spec: EDIT-24-EDIT-PRESS-OUTSIDE
-  it.each(EDIT_PRESS_EMPTY_PRESS_CASES)(
+  it.each(ftMatrixCases(EDIT_PRESS_EMPTY_PRESS_CASES))(
     "%s",
     async (_testName, place) => {
       await runEditPressCase(place, "emptyPressCommitsAndKeepsSelection");
     },
   );
 
-  it.each(EDIT_PRESS_SECOND_ROW_CLICK_CASES)(
+  it.each(ftMatrixCases(EDIT_PRESS_SECOND_ROW_CLICK_CASES))(
     "%s",
     async (_testName, place) => {
       await runEditPressCase(place, "secondRowClickSelectsRow");
     },
   );
 
-  it.each(EDIT_PRESS_UNDO_CLICK_CASES)(
+  it.each(ftMatrixCases(EDIT_PRESS_UNDO_CLICK_CASES))(
     "%s",
     async (_testName, place) => {
       await runEditPressCase(place, "undoClickRuns");
     },
   );
 
-  it.each(EDIT_PRESS_TODAY_CLICK_CASES)(
+  it.each(ftMatrixCases(EDIT_PRESS_TODAY_CLICK_CASES))(
     "%s",
     async (_testName, place) => {
       await runEditPressCase(place, "todayClickRuns");
     },
   );
 
-  it.each(EDIT_PRESS_DIFF_STRIP_HANDLE_CLICK_CASES)(
+  it.each(ftMatrixCases(EDIT_PRESS_DIFF_STRIP_HANDLE_CLICK_CASES))(
     "%s",
     async (_testName, place) => {
       await runEditPressCase(place, "diffStripHandleClickRuns");
     },
   );
 
-  it.each(EDIT_PRESS_UNCHANGED_TEXT_CASES)(
+  it.each(ftMatrixCases(EDIT_PRESS_UNCHANGED_TEXT_CASES))(
     "%s",
     async (_testName, place) => {
       await runEditPressCase(place, "unchangedTextLeavesUndoDisabled");
     },
   );
 
-  it.each(EDIT_PRESS_BLANK_TEXT_CASES)(
+  it.each(ftMatrixCases(EDIT_PRESS_BLANK_TEXT_CASES))(
     "%s",
     async (_testName, place) => {
       await runEditPressCase(place, "blankTextNotSaved");

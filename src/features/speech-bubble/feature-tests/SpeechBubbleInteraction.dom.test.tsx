@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ftMatrixCases } from "../test/ftMatrixCases";
 import { SPEECH_BUBBLE_DEFAULT_DX } from "../model/bubbles";
 import {
   MCP_TOOL_EXPLAIN_OVERLAY,
@@ -693,7 +694,7 @@ describe("SpeechBubbleInteraction", () => {
 
 
   // spec: EDIT-24-RESIZE-WIDTH-EDGE
-  it.each(POINTER_DOWN_RESIZE_CASES)(
+  it.each(ftMatrixCases(POINTER_DOWN_RESIZE_CASES))(
     "%s",
     async (_testName, place, exp) => {
       const jsonPath = `/tmp/sbi/${_testName}.json`;
@@ -728,7 +729,7 @@ describe("SpeechBubbleInteraction", () => {
   );
 
   // spec: EDIT-24-SEL-NON-LEFT-NO-DRAG EDIT-24-MOVE-BODY-3PX
-  it.each(POINTER_DOWN_MOVE_CASES)(
+  it.each(ftMatrixCases(POINTER_DOWN_MOVE_CASES))(
     "%s",
     async (_testName, place, exp) => {
       const jsonPath = `/tmp/sbi/${_testName}.json`;
@@ -753,7 +754,7 @@ describe("SpeechBubbleInteraction", () => {
     15000,
   );
 
-  it.each(POINTER_DOWN_CAPTURE_CASES)(
+  it.each(ftMatrixCases(POINTER_DOWN_CAPTURE_CASES))(
     "%s",
     async (_testName, place, exp) => {
       const jsonPath = `/tmp/sbi/${_testName}.json`;
@@ -774,7 +775,7 @@ describe("SpeechBubbleInteraction", () => {
   );
 
   // spec: EDIT-24-SEL-3PX-THRESHOLD
-  it.each(INTERACTION_CLICK_SELECTS_CASES)(
+  it.each(ftMatrixCases(INTERACTION_CLICK_SELECTS_CASES))(
     "%s",
     async (_testName, place) => {
       const jsonPath = `/tmp/sbi/${_testName}.json`;
@@ -788,7 +789,7 @@ describe("SpeechBubbleInteraction", () => {
   );
 
   // spec: EDIT-24-MENU-LINK-MODE
-  it.each(INTERACTION_LINK_MODE_CLICK_CASES)(
+  it.each(ftMatrixCases(INTERACTION_LINK_MODE_CLICK_CASES))(
     "%s",
     async (_testName, place) => {
       const jsonPath = `/tmp/sbi/${_testName}.json`;
@@ -804,7 +805,7 @@ describe("SpeechBubbleInteraction", () => {
   );
 
   // spec: EDIT-24-COL-TOGGLE-UI
-  it.each(INTERACTION_TOGGLE_CLICK_COLLAPSES_CASES)(
+  it.each(ftMatrixCases(INTERACTION_TOGGLE_CLICK_COLLAPSES_CASES))(
     "%s",
     async (_testName, place) => {
       const jsonPath = `/tmp/sbi/${_testName}.json`;
@@ -822,7 +823,7 @@ describe("SpeechBubbleInteraction", () => {
     15000,
   );
 
-  it.each([
+  it.each(ftMatrixCases([
     ["interaction_sidebar_toggleDblclickDoesNothing", "sidebar", "expanded", PRELOADED_BUBBLE_ID],
     ["interaction_bar_toggleDblclickDoesNothing", "bar", "expanded", CHART_BAR_BUBBLE],
     [
@@ -873,7 +874,7 @@ describe("SpeechBubbleInteraction", () => {
       "collapsed",
       CHART_LINK_CONN_BUBBLE,
     ],
-  ])(
+  ]))(
     "%s",
     async (testName, place, mode, bubbleId) => {
       const jsonPath = `/tmp/sbi/${testName}.json`;
@@ -975,7 +976,7 @@ describe("SpeechBubbleInteraction", () => {
   );
 
   // spec: EDIT-24-COL-TOGGLE-NO-DRAG
-  it.each(INTERACTION_TOGGLE_DRAG_CASES)(
+  it.each(ftMatrixCases(INTERACTION_TOGGLE_DRAG_CASES))(
     "%s",
     async (_testName, place) => {
       const jsonPath = `/tmp/sbi/${_testName}.json`;
@@ -998,7 +999,7 @@ describe("SpeechBubbleInteraction", () => {
   );
 
   // spec: EDIT-24-COL-MARKER-ALIGN
-  it.each(INTERACTION_COLLAPSED_MARKER_CASES)(
+  it.each(ftMatrixCases(INTERACTION_COLLAPSED_MARKER_CASES))(
     "%s",
     async (_testName, place) => {
       const jsonPath = `/tmp/sbi/${_testName}.json`;
@@ -1033,7 +1034,7 @@ describe("SpeechBubbleInteraction", () => {
   );
 
   // spec: EDIT-24-EDIT-START-DBLCLICK
-  it.each(INTERACTION_EDGE_DBLCLICK_CASES)(
+  it.each(ftMatrixCases(INTERACTION_EDGE_DBLCLICK_CASES))(
     "%s",
     async (_testName, place) => {
       const jsonPath = `/tmp/sbi/${_testName}.json`;
@@ -1047,7 +1048,7 @@ describe("SpeechBubbleInteraction", () => {
     15000,
   );
 
-  it.each(INTERACTION_TAIL_DBLCLICK_CASES)(
+  it.each(ftMatrixCases(INTERACTION_TAIL_DBLCLICK_CASES))(
     "%s",
     async (_testName, place, tailRow) => {
       const jsonPath = `/tmp/sbi/${_testName}.json`;
@@ -1091,7 +1092,7 @@ describe("SpeechBubbleInteraction", () => {
     await expectSelectedBubbleIds([]);
   }, 15000);
 
-  it.each(INTERACTION_CONTEXT_MENU_CASES)(
+  it.each(ftMatrixCases(INTERACTION_CONTEXT_MENU_CASES))(
     "%s",
     async (_testName, place) => {
       const jsonPath = `/tmp/sbi/${_testName}.json`;
@@ -1109,7 +1110,7 @@ describe("SpeechBubbleInteraction", () => {
   );
 
 
-  it.each(PART4_CONTEXT_MENU_CASES)(
+  it.each(ftMatrixCases(PART4_CONTEXT_MENU_CASES))(
     "%s",
     async (testName, place, collapse, selection, linkMode) => {
       const bubbleId = bubbleIdForPlace(place);
@@ -1282,7 +1283,7 @@ describe("SpeechBubbleInteraction", () => {
     });
   }, 20000);
 
-  it.each([
+  it.each(ftMatrixCases([
     ["interaction_sidebar_editDoubleClickKeepsNative", "sidebar", "keep-native", "既存の吹き出し", 7],
     ["interaction_bar_editDoubleClickKeepsNative", "bar", "keep-native", "バー吹き出し", 6],
     ["interaction_milestone_editDoubleClickKeepsNative", "milestone", "keep-native", "マイルストン吹き出し", 10],
@@ -1293,7 +1294,7 @@ describe("SpeechBubbleInteraction", () => {
     ["interaction_milestone_tripleClickSelectsAll", "milestone", "select-all", "マイルストン吹き出し", 10],
     ["interaction_predecessor_tripleClickSelectsAll", "predecessor", "select-all", "前後線吹き出し", 7],
     ["interaction_connection_tripleClickSelectsAll", "connection", "select-all", "繋がり吹き出し", 7],
-  ])(
+  ]))(
     "%s",
     async (testName, place, clickCase, text, end) => {
       const jsonPath = `/tmp/sbi/${testName}.json`;
