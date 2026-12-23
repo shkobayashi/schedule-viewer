@@ -41,7 +41,8 @@ test("feature with spec-units.json but no ft-map fails", () => {
 
 test("unknown spec id belonging to no catalog fails generic check", () => {
   withSpeechBubbleCopy((root) => {
-    const probe = join(root, "src/features/speech-bubble/feature-tests/ProbeUnknownGeneric.dom.test.tsx");
+    mkdirSync(join(root, "src/model"), { recursive: true });
+    const probe = join(root, "src/model/ProbeUnknownGeneric.test.ts");
     writeFileSync(
       probe,
       [
@@ -54,6 +55,48 @@ test("unknown spec id belonging to no catalog fails generic check", () => {
     assert.notEqual(result.status, 0);
     const out = `${result.stderr || ""}${result.stdout || ""}`;
     assert.equal(out.includes("NOT-A-REAL-UNIT-ID-GENERIC"), true, out);
+  });
+});
+
+test("other feature catalog id does not fail generic check", () => {
+  withSpeechBubbleCopy((root) => {
+    const otherFeatureDir = join(root, "src/features/other-probe-feature/docs");
+    mkdirSync(otherFeatureDir, { recursive: true });
+    writeFileSync(
+      join(otherFeatureDir, "spec-units.json"),
+      JSON.stringify(
+        {
+          schemaVersion: 1,
+          units: [
+            {
+              id: "OTHER-99-PROBE-ONLY",
+              featureId: "EDIT-24",
+              summary: "probe other catalog",
+              pinCandidate: false,
+              pinNote: "",
+              noMainFtReason: "probe only",
+              unitTestNotes: "",
+            },
+          ],
+        },
+        null,
+        2,
+      ),
+    );
+    mkdirSync(join(root, "src/model"), { recursive: true });
+    const outsideProbe = join(root, "src/model/ProbeOtherCatalogGeneric.test.ts");
+    writeFileSync(
+      outsideProbe,
+      [
+        "// spec: OTHER-99-PROBE-ONLY",
+        'it("probe_other_catalog_generic", () => {});',
+        "",
+      ].join("\n"),
+    );
+    const result = runCheck(root);
+    const out = `${result.stderr || ""}${result.stdout || ""}`;
+    assert.equal(out.includes("未知の仕様単位 ID"), false, out);
+    assert.equal(out.includes("OTHER-99-PROBE-ONLY"), false, out);
   });
 });
 

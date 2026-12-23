@@ -749,10 +749,7 @@ function classifyStraySpecLine(
   if (allOnlyOther) return "ignore";
   const anyUnknown = ids.some((id) => !options.globalCatalogIds.has(id));
   if (anyUnknown) return "unknown";
-  if (options.featureSpecific) {
-    return ids.every((id) => options.otherCatalogIds.has(id)) ? "ignore" : "own-outside-scan";
-  }
-  return "unknown";
+  return "ignore";
 }
 
 function scanStraySpecComments(
