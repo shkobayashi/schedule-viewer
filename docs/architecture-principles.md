@@ -32,9 +32,9 @@
 
 各本番ソースの先頭に **`// 責務: …` の 1 行**を置き、ファイルの役割の正本（SSOT）とする。1 文で要約できないファイルは、分割を検討するシグナルとみなす。
 
-file-index の対象とするのは、各 `src/features/<feature>/` のうち、その `AGENTS.md` に索引マーカーが含まれるものだけとする（機能名のハードコード一覧にしない）。
+file-index は、各 `src/features/<feature>/` ディレクトリをすべて走査する。各機能には `AGENTS.md` と索引マーカーが要り、`AGENTS.md` が無い、またはマーカーが無いときは検査が失敗する（機能名のハードコード一覧にしない）。
 
-`scripts/feature-file-index.mjs` は、`src/features/<feature>/` を走査し、索引マーカーを持つ各機能の `AGENTS.md` へファイル一覧を書き込む。ファイル一覧の機械生成は `npm run generate:feature-file-index`、責務コメントと索引の鮮度の検査は `npm run check:agent-docs` で行う。吹き出しの参照実装は [src/features/speech-bubble/AGENTS.md](../src/features/speech-bubble/AGENTS.md) にある。
+`scripts/feature-file-index.mjs` は、走査した各機能の `AGENTS.md` へファイル一覧を書き込む。ファイル一覧の機械生成は `npm run generate:feature-file-index`、責務コメントと索引の鮮度の検査は `npm run check:agent-docs` で行う。吹き出しの参照実装は [src/features/speech-bubble/AGENTS.md](../src/features/speech-bubble/AGENTS.md) にある。
 
 ## 3. 仕様の3層と試験の置き場
 
