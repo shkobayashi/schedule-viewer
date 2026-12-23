@@ -1101,6 +1101,11 @@ describe("SidebarBubbles chrome", () => {
       rows: visibleRows,
       onCommitBubbleRetarget,
     });
+    const movedBubble = document.querySelector(
+      `[data-bubble-id="${BUBBLE_A}"]`,
+    ) as HTMLElement;
+    const leftBefore = movedBubble.style.left;
+    const topBefore = movedBubble.style.top;
     await beginRetargetDrag(30);
     const box = bubbleBoxInOverlay(targetBubble.id);
     const overlay = document.querySelector(".sidebar-bubbles-overlay");
@@ -1137,6 +1142,8 @@ describe("SidebarBubbles chrome", () => {
     ];
     expect(target).toEqual({ kind: "bubble", id: targetBubble.id });
     expect(attach).toEqual({ side: "top", ratio: 0.5 });
+    expect(movedBubble.style.left).toBe(leftBefore);
+    expect(movedBubble.style.top).toBe(topBefore);
   });
 
   it("speechBubbleChrome_childBubbleBodyIncludedForMcpPng", () => {

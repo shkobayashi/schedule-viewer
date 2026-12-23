@@ -3003,6 +3003,8 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     const bubbleBody = bubble.querySelector(".sidebar-bubble-body");
     if (!(bubbleBody instanceof HTMLElement)) throw new Error("body missing");
     realPrimaryClick(bubbleBody);
+    const leftBefore = bubble.style.left;
+    const topBefore = bubble.style.top;
     const handle = await waitFor(() => {
       const el = document.querySelector(
         ".chart-milestone-bubbles-overlay .sidebar-bubble-retarget-handle",
@@ -3050,6 +3052,11 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
       id: CHART_MS_RETARGET_BUBBLE_TARGET_OTHER,
     });
     expect(moved?.attach).toEqual({ side: "top", ratio: 0.5 });
+    const bubbleAfter = document.querySelector(
+      `[data-bubble-id="${BUBBLE}"]`,
+    ) as HTMLElement;
+    expect(bubbleAfter.style.left).toBe(leftBefore);
+    expect(bubbleAfter.style.top).toBe(topBefore);
     expect(screen.getByRole("button", { name: "取り消し" })).toBeEnabled();
   }, 20000);
 

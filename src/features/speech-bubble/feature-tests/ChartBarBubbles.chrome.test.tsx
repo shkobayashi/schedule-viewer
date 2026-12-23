@@ -3459,6 +3459,8 @@ describe("ChartBarBubbles chrome", () => {
     const bubbleBody = bubble.querySelector(".sidebar-bubble-body");
     if (!(bubbleBody instanceof HTMLElement)) throw new Error("body missing");
     realPrimaryClick(bubbleBody);
+    const leftBefore = bubble.style.left;
+    const topBefore = bubble.style.top;
     const handle = await waitFor(() => {
       const el = document.querySelector(
         ".chart-bar-bubbles-overlay .sidebar-bubble-retarget-handle",
@@ -3504,6 +3506,11 @@ describe("ChartBarBubbles chrome", () => {
       id: CHART_BAR_RETARGET_BUBBLE_TARGET_OTHER,
     });
     expect(moved?.attach).toEqual({ side: "top", ratio: 0.5 });
+    const bubbleAfter = document.querySelector(
+      `[data-bubble-id="${BUBBLE}"]`,
+    ) as HTMLElement;
+    expect(bubbleAfter.style.left).toBe(leftBefore);
+    expect(bubbleAfter.style.top).toBe(topBefore);
     expect(screen.getByRole("button", { name: "取り消し" })).toBeEnabled();
   }, 20000);
 

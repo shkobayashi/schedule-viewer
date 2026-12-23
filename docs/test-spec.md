@@ -1717,7 +1717,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `speechBubbleChrome_hidesRetargetHandleInLinkMode` | EDIT-24 |
 | 同上 | `speechBubbleChrome_showsFourMidpointsWhileNearBubble` | EDIT-24 |
 | 同上 | `speechBubbleChrome_bubbleMidpointCandidatesAtEdgeCenters` | EDIT-24 |
-| 同上 | `sidebarBubbleChrome_retargetDropOnBubbleMidpointCommitsRatioHalf` | EDIT-24 |
+| 同上 | `sidebarBubbleChrome_retargetDropOnBubbleMidpointCommitsRatioHalf`（別吹き出し上辺中点へ離すと `target.kind` が `bubble`・`attach` が `{ side: top, ratio: 0.5 }`。離したあとも動かした箱の `style.left` と `style.top` は付け替え開始前と同じ） | EDIT-24 |
 | 同上 | `sidebarBubbleChrome_retargetPreview_followsPointerAndSnapsToCandidateCenter`（プレビュー `x1` `y1` が client 4,4 で 4・4、行候補中心から 6px ずれた client へ動かしたあと、追従だけなら中心と異なるプレビュー座標になるが吸着後は候補の `left`/`top`/`width`/`height` から求めた整数の `x1`/`y1`） | EDIT-24 |
 | 同上 | `sidebarBubbleChrome_childHiddenWhenParentCollapsed` | EDIT-24, NAV-04 |
 | 同上 | `speechBubbleChrome_childHiddenWhenBubblesHidden` | EDIT-24 |
@@ -1745,7 +1745,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartBarChrome_pngIncludesBoxExcludesHandle` | EDIT-24, MCP-01 |
 | 同上 | `chartBarChrome_showsRetargetHandleWhenSelected` | EDIT-24 |
 | 同上 | `chartBarChrome_retargetPreview_followsPointerAndSnapsToCandidateCenter`（プレビュー `x1` `y1` が client 4,4 で 4・4、設計行候補中心から 6px ずれた client へ動かしたあと、追従だけなら中心と異なるプレビュー座標になるが吸着後は候補の整数 `x1`/`y1`。本文「バー吹き出し」・`bubbles` 1件・箱 `left` 364・`top` 50） | EDIT-24 |
-| 同上 | `chartBarBubble_retargetDropOnBubbleMidpointCommitsRatioHalf` | EDIT-24 |
+| 同上 | `chartBarBubble_retargetDropOnBubbleMidpointCommitsRatioHalf`（別吹き出し上辺中点へ離すと `target.kind` が `bubble`・`attach` が `{ side: top, ratio: 0.5 }`。離したあとも動かした箱の `style.left` と `style.top` は付け替え開始前と同じ） | EDIT-24 |
 | 同上 | `chartBarBubbleChrome_appliesBoldAndFontSizeDuringExplanation` | EDIT-24, VIEW-16 |
 | 同上 | `chartBarChrome_childRetargetDrag_showsFourBarCandidates` | EDIT-24 |
 | 同上 | `chartBarChrome_retargetDragClearsWindowSelection`（`.chart-bar-bubbles-overlay .sidebar-bubble-retarget-handle` の取っ手ドラッグ後、`window.getSelection().toString()` が ``・`rangeCount` が 0） | EDIT-24 |
@@ -1774,7 +1774,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `ChartMilestoneBubbles.chrome.test.tsx` | `chartMilestoneCollapsedPlus_keepsSelectionAndShowsNoTail` | EDIT-24 |
 | 同上 | `chartMilestoneChrome_retargetPreview_followsPointerAndSnapsToCandidateCenter`（プレビュー `x1` `y1` が client 4,4 で 4・4、行候補中心から 6px ずれた client へ動かしたあと、追従だけなら中心と異なるプレビュー座標になるが吸着後は候補の整数 `x1`/`y1`） | EDIT-24 |
 | 同上 | `chartMilestoneRetarget_missKeepsExplanation` | EDIT-24, VIEW-16 |
-| 同上 | `chartMilestoneBubble_retargetDropOnBubbleMidpointCommitsRatioHalf` | EDIT-24 |
+| 同上 | `chartMilestoneBubble_retargetDropOnBubbleMidpointCommitsRatioHalf`（別吹き出し上辺中点へ離すと `target.kind` が `bubble`・`attach` が `{ side: top, ratio: 0.5 }`。離したあとも動かした箱の `style.left` と `style.top` は付け替え開始前と同じ） | EDIT-24 |
 | 同上 | `chartMilestoneBubbleChrome_appliesBoldAndFontSizeDuringExplanation` | EDIT-24, VIEW-16 |
 | `exportHtml.test.ts` | `buildScheduleHtml_chartMilestoneIncludesVisibleChild` | EDIT-24, EXPORT-01 |
 | 同上 | `buildScheduleHtml_chartMilestoneOmitsHiddenChildAndHandle` | EDIT-24, EXPORT-01 |
@@ -1808,8 +1808,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartConnectionRetarget_dropOnRowEastMidpointCommitsRow` | EDIT-24 |
 | 同上 | `chartPredecessorChrome_retargetPreview_followsPointerAndSnapsToCandidateCenter`（プレビュー `x1` `y1` が client 4,4 で 4・4、行候補中心から 6px ずれた client へ動かしたあと、追従だけなら中心と異なるプレビュー座標になるが吸着後は候補の整数 `x1`/`y1`） | EDIT-24 |
 | 同上 | `chartPredecessorRetarget_missKeepsExplanation` | EDIT-24, VIEW-16 |
-| 同上 | `chartPredecessorBubble_retargetDropOnBubbleMidpointCommitsRatioHalf` | EDIT-24 |
-| 同上 | `chartConnectionBubble_retargetDropOnBubbleMidpointCommitsRatioHalf` | EDIT-24 |
+| 同上 | `chartPredecessorBubble_retargetDropOnBubbleMidpointCommitsRatioHalf`（別吹き出し上辺中点へ離すと `target.kind` が `bubble`・`attach` が `{ side: top, ratio: 0.5 }`。離したあとも動かした箱の `style.left` と `style.top` は付け替え開始前と同じ） | EDIT-24 |
+| 同上 | `chartConnectionBubble_retargetDropOnBubbleMidpointCommitsRatioHalf`（別吹き出し上辺中点へ離すと `target.kind` が `bubble`・`attach` が `{ side: top, ratio: 0.5 }`。離したあとも動かした箱の `style.left` と `style.top` は付け替え開始前と同じ） | EDIT-24 |
 | 同上 | `chartPredecessorBubbleChrome_appliesBoldAndFontSizeDuringExplanation` | EDIT-24, VIEW-16 |
 | 同上 | `chartConnectionBubbleChrome_appliesBoldAndFontSizeDuringExplanation` | EDIT-24, VIEW-16 |
 | 同上 | `chartPredecessorChrome_editPlanClearPredecessorsRemovesBubbleUndoRestores` | EDIT-24, EDIT-10, MCP-01 |
