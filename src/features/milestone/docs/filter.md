@@ -13,7 +13,7 @@ FILTER-07 と FILTER-11 / FILTER-13 は連動しますが、タスク行の超�
 ## model
 
 - **FILTER-07 まわりの表示・候補** — `model/milestoneField.ts`（対応マイルストン欄と絞り込み候補の文言・絞り込み）
-- **FILTER-13 帯の印候補** — `model/milestoneMarkFilter.ts`（名前・日付での候補絞り込みと表示文言）
+- **FILTER-13 帯の印候補** — `model/milestoneField.ts`（名前・日付での候補絞り込みと表示文言）
 
 帯レイアウト上で印が載るかどうかは、ホストが持つ表示フラグと `model/milestones.ts` の組み立て結果と合わせて決まります。
 

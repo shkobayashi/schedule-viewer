@@ -1188,9 +1188,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `src/features/milestone/model/milestoneHoverLabel.test.ts` | `wraps within the chart width and shifts left when needed` | VIEW-04 |
 | 同上 | `aligns the block top with the label top` | VIEW-04 |
 | 同上 | `truncates with an ellipsis when the text exceeds max height` | VIEW-04 |
-| `src/features/milestone/model/milestoneMarkFilter.test.ts` | `formats label as name and date in parentheses` | FILTER-13 |
-| 同上 | `returns all milestones for empty or whitespace query` | FILTER-13 |
-| 同上 | `filters by name or date substring` | FILTER-13 |
+| `src/features/milestone/model/milestoneField.test.ts` | `joins name and date` | FILTER-13 |
+| 同上 | `returns all in array order when query is empty or whitespace` | FILTER-13 |
+| 同上 | `matches name or date with trim, case-sensitive` | FILTER-13 |
 | `nonWorkingDay.test.ts` | `defaults to Sat/Sun when calendar is null` | VIEW-09 |
 | 同上 | `respects workingDays override on weekends` | VIEW-09, SET-03 |
 | 同上 | `treats an empty weekends list as no weekday holidays` | VIEW-09 |

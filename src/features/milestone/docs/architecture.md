@@ -20,7 +20,7 @@
 - **菱形のチャート横断幾何** — `src/model/taskBarLayout.ts`。帯の当たり判定は `src/model/chartHitTest.ts`
 - **スケジュール文書** — 型・検証・マイグレーションはアプリ共通の model 側
 - **書き出しの入口** — HTML / Excel のオーケストレータが期間と可視性を決めたあと、`model/excelMilestone.ts` などを呼ぶ
-- **絞り込み UI** — チップとタスク行 FILTER-07 はフィルタパネルと schedule フック側。帯の線・印（FILTER-11 / FILTER-13）は表示フラグと連動するが、本機能の `model/milestoneMarkFilter.ts` などが文言と候補を支える
+- **絞り込み UI** — チップとタスク行 FILTER-07 はフィルタパネルと schedule フック側。帯の線・印（FILTER-11 / FILTER-13）は表示フラグと連動するが、本機能の `model/milestoneField.ts` などが文言と候補を支える
 - **説明試行の菱形** — `ExplanationTrialMilestonesLayer.tsx` は説明オーバーレイ用に帯へ載せる部品
 - **説明バルーン** — `TimelineMilestoneExplanationBalloons.tsx` は milestone 機能の外
 - **吹き出し** — `speech-bubble` の `ChartMilestoneBubbles` / `chartMilestoneBubbleLayout` は、公開 `model/` のみ参照可能

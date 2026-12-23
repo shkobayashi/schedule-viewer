@@ -5,7 +5,7 @@ import {
   resolveAssigneeRowDisplay,
 } from "./assigneeDisplay";
 import type { ColorItem } from "./colorCatalog";
-import { milestoneMarkFilterLabel } from "../features/milestone/model/milestoneMarkFilter";
+import { formatMilestoneOptionLabel } from "../features/milestone/model/milestoneField";
 import type { Member, MemberId } from "./memberTypes";
 import {
   BUILTIN_STATUS_ITEMS,
@@ -925,7 +925,7 @@ export function buildActiveFilterConditions(input: {
       return {
         id,
         name: milestone
-          ? milestoneMarkFilterLabel(milestone)
+          ? formatMilestoneOptionLabel(milestone)
           : id,
       };
     });
