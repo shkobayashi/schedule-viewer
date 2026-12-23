@@ -7,12 +7,13 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import {
   CLAUSE_MOVE_SPLIT_REL,
-  IMPLEMENT_CHANGE_SCREEN_REL,
   collectAgentDocRelPaths,
-  collectClauseMoveErrors,
   collectLinkErrors,
+  collectRestoredUniversalRuleErrors,
+  collectSlimSkillStructureErrors,
   extractMarkdownLinkTargets,
   markdownForLinkScan,
+  parseClauseMoveTable,
   resolveRelativeFileLink,
   stripFencedCodeBlocks,
   validateSkillFrontmatter,
@@ -26,21 +27,8 @@ const repoSplitDoc = fs.readFileSync(
   "utf8",
 );
 
-function minimalScreenClauses51to57(overrides = {}) {
-  const lines = [];
-  for (let n = 51; n <= 57; n += 1) {
-    lines.push(`${n}. ${overrides[n] ?? "stub clause text."}`);
-  }
-  return `## 画面と操作\n\n${lines.join("\n")}\n`;
-}
-
-function writeClauseFixtures(root, { splitMarkdown, screenMarkdown }) {
-  fs.mkdirSync(path.join(root, "docs"), { recursive: true });
-  fs.mkdirSync(path.join(root, ".cursor/skills/implement-change/references"), {
-    recursive: true,
-  });
-  fs.writeFileSync(path.join(root, CLAUSE_MOVE_SPLIT_REL), splitMarkdown);
-  fs.writeFileSync(path.join(root, IMPLEMENT_CHANGE_SCREEN_REL), screenMarkdown);
+function clauseTableErrors(splitMarkdown) {
+  return parseClauseMoveTable(splitMarkdown).errors;
 }
 
 function writeMinimalAgentDocRoot(root) {
@@ -98,6 +86,18 @@ test("collectAgentDocRelPaths includes nested feature AGENTS and docs", () => {
   const rels = collectAgentDocRelPaths(root);
   assert.ok(rels.includes("src/features/demo/AGENTS.md"));
   assert.ok(rels.includes("src/features/demo/docs/guide.md"));
+});
+
+test("collectAgentDocRelPaths includes feature-notes and skill-root reference.md", () => {
+  const root = tempRepoRoot();
+  writeMinimalAgentDocRoot(root);
+  fs.mkdirSync(path.join(root, "docs/feature-notes"), { recursive: true });
+  fs.writeFileSync(path.join(root, "docs/feature-notes/demo.md"), "note\n");
+  fs.mkdirSync(path.join(root, ".cursor/skills/demo"), { recursive: true });
+  fs.writeFileSync(path.join(root, ".cursor/skills/demo/reference.md"), "ref\n");
+  const rels = collectAgentDocRelPaths(root);
+  assert.ok(rels.includes("docs/feature-notes/demo.md"));
+  assert.ok(rels.includes(".cursor/skills/demo/reference.md"));
 });
 
 test("broken relative link in nested feature doc fails", () => {
@@ -232,13 +232,8 @@ description: ""
 });
 
 test("clause move table rejects destination 58 for old 54", () => {
-  const root = tempRepoRoot();
   const split = repoSplitDoc.replace("| 54 | 57 |", "| 54 | 58 |");
-  writeClauseFixtures(root, {
-    splitMarkdown: split,
-    screenMarkdown: minimalScreenClauses51to57(),
-  });
-  const errors = collectClauseMoveErrors(root);
+  const errors = clauseTableErrors(split);
   assert.ok(
     errors.some((e) => e.includes("missing or wrong required pair 54→57")),
     errors.join("; "),
@@ -246,13 +241,8 @@ test("clause move table rejects destination 58 for old 54", () => {
 });
 
 test("clause move table rejects missing pair for old 52", () => {
-  const root = tempRepoRoot();
   const split = repoSplitDoc.replace(/\| 52 \| 55 \|\n/, "");
-  writeClauseFixtures(root, {
-    splitMarkdown: split,
-    screenMarkdown: minimalScreenClauses51to57(),
-  });
-  const errors = collectClauseMoveErrors(root);
+  const errors = clauseTableErrors(split);
   assert.ok(
     errors.some((e) => e.includes("missing or wrong required pair 52→55")),
     errors.join("; "),
@@ -260,16 +250,11 @@ test("clause move table rejects missing pair for old 52", () => {
 });
 
 test("clause move table rejects duplicate new 55", () => {
-  const root = tempRepoRoot();
   const split = repoSplitDoc.replace(
     "| 54 | 57 |",
     "| 54 | 57 |\n| 99 | 55 |",
   );
-  writeClauseFixtures(root, {
-    splitMarkdown: split,
-    screenMarkdown: minimalScreenClauses51to57(),
-  });
-  const errors = collectClauseMoveErrors(root);
+  const errors = clauseTableErrors(split);
   assert.ok(
     errors.some((e) => e.includes("duplicate new clause 55")),
     errors.join("; "),
@@ -277,13 +262,8 @@ test("clause move table rejects duplicate new 55", () => {
 });
 
 test("clause move table rejects duplicate old 52", () => {
-  const root = tempRepoRoot();
   const split = repoSplitDoc.replace("| 52 | 55 |", "| 52 | 55 |\n| 52 | 56 |");
-  writeClauseFixtures(root, {
-    splitMarkdown: split,
-    screenMarkdown: minimalScreenClauses51to57(),
-  });
-  const errors = collectClauseMoveErrors(root);
+  const errors = clauseTableErrors(split);
   assert.ok(
     errors.some((e) => e.includes("duplicate old clause 52")),
     errors.join("; "),
@@ -291,16 +271,11 @@ test("clause move table rejects duplicate old 52", () => {
 });
 
 test("clause move table rejects indented duplicate new 55", () => {
-  const root = tempRepoRoot();
   const split = repoSplitDoc.replace(
     "| 54 | 57 |",
     "| 54 | 57 |\n | 99 | 55 |",
   );
-  writeClauseFixtures(root, {
-    splitMarkdown: split,
-    screenMarkdown: minimalScreenClauses51to57(),
-  });
-  const errors = collectClauseMoveErrors(root);
+  const errors = clauseTableErrors(split);
   assert.ok(
     errors.some((e) => e.includes("duplicate new clause 55")),
     errors.join("; "),
@@ -308,16 +283,11 @@ test("clause move table rejects indented duplicate new 55", () => {
 });
 
 test("clause move table rejects single-cell malformed row", () => {
-  const root = tempRepoRoot();
   const split = repoSplitDoc.replace(
     "| 53 | 56 |",
     "| 53 | 56 |\n| not-a-pair |",
   );
-  writeClauseFixtures(root, {
-    splitMarkdown: split,
-    screenMarkdown: minimalScreenClauses51to57(),
-  });
-  const errors = collectClauseMoveErrors(root);
+  const errors = clauseTableErrors(split);
   assert.ok(
     errors.some((e) => e.includes("malformed row")),
     errors.join("; "),
@@ -325,26 +295,16 @@ test("clause move table rejects single-cell malformed row", () => {
 });
 
 test("clause move table accepts indented valid mapping row", () => {
-  const root = tempRepoRoot();
   const split = repoSplitDoc.replace("| 53 | 56 |", " | 53 | 56 |");
-  writeClauseFixtures(root, {
-    splitMarkdown: split,
-    screenMarkdown: minimalScreenClauses51to57(),
-  });
-  assert.deepEqual(collectClauseMoveErrors(root), []);
+  assert.deepEqual(clauseTableErrors(split), []);
 });
 
 test("clause move table rejects mixed numeric and new header cell after data", () => {
-  const root = tempRepoRoot();
   const split = repoSplitDoc.replace(
     "| 54 | 57 |",
     "| 54 | 57 |\n| 99 | 新番号 |",
   );
-  writeClauseFixtures(root, {
-    splitMarkdown: split,
-    screenMarkdown: minimalScreenClauses51to57(),
-  });
-  const errors = collectClauseMoveErrors(root);
+  const errors = clauseTableErrors(split);
   assert.ok(
     errors.some((e) => e.includes("malformed row")),
     errors.join("; "),
@@ -352,16 +312,11 @@ test("clause move table rejects mixed numeric and new header cell after data", (
 });
 
 test("clause move table rejects mixed old header cell and numeric after data", () => {
-  const root = tempRepoRoot();
   const split = repoSplitDoc.replace(
     "| 54 | 57 |",
     "| 54 | 57 |\n| 旧番号 | 99 |",
   );
-  writeClauseFixtures(root, {
-    splitMarkdown: split,
-    screenMarkdown: minimalScreenClauses51to57(),
-  });
-  const errors = collectClauseMoveErrors(root);
+  const errors = clauseTableErrors(split);
   assert.ok(
     errors.some((e) => e.includes("malformed row")),
     errors.join("; "),
@@ -369,16 +324,11 @@ test("clause move table rejects mixed old header cell and numeric after data", (
 });
 
 test("clause move table rejects repeated header row after data", () => {
-  const root = tempRepoRoot();
   const split = repoSplitDoc.replace(
     "| 54 | 57 |",
     "| 54 | 57 |\n| 旧番号 | 新番号 |",
   );
-  writeClauseFixtures(root, {
-    splitMarkdown: split,
-    screenMarkdown: minimalScreenClauses51to57(),
-  });
-  const errors = collectClauseMoveErrors(root);
+  const errors = clauseTableErrors(split);
   assert.ok(
     errors.some((e) => e.includes("malformed row")),
     errors.join("; "),
@@ -386,29 +336,19 @@ test("clause move table rejects repeated header row after data", () => {
 });
 
 test("clause move table accepts extra mapping rows after required pairs", () => {
-  const root = tempRepoRoot();
   const split = repoSplitDoc.replace(
     "| 54 | 57 |",
     "| 54 | 57 |\n| 60 | 70 |",
   );
-  writeClauseFixtures(root, {
-    splitMarkdown: split,
-    screenMarkdown: minimalScreenClauses51to57(),
-  });
-  assert.deepEqual(collectClauseMoveErrors(root), []);
+  assert.deepEqual(clauseTableErrors(split), []);
 });
 
 test("clause move table rejects malformed mapping row", () => {
-  const root = tempRepoRoot();
   const split = repoSplitDoc.replace(
     "| 53 | 56 |",
     "| fifty-three | fifty-six |",
   );
-  writeClauseFixtures(root, {
-    splitMarkdown: split,
-    screenMarkdown: minimalScreenClauses51to57(),
-  });
-  const errors = collectClauseMoveErrors(root);
+  const errors = clauseTableErrors(split);
   assert.ok(
     errors.some((e) => e.includes("malformed row")),
     errors.join("; "),
@@ -419,89 +359,80 @@ test("clause move table rejects malformed mapping row", () => {
   );
 });
 
-test("reworded screen clause 55 still passes", () => {
-  const root = tempRepoRoot();
-  writeClauseFixtures(root, {
-    splitMarkdown: repoSplitDoc,
-    screenMarkdown: minimalScreenClauses51to57({
-      55: "Reworded effect dependency rule only; number unchanged.",
-    }),
-  });
-  assert.deepEqual(collectClauseMoveErrors(root), []);
+test("repository slim skill structure passes", () => {
+  assert.deepEqual(collectSlimSkillStructureErrors(repoRoot), []);
 });
 
-test("screen missing live clause 55 fails", () => {
+test("repository restored universal rule phrases remain", () => {
+  assert.deepEqual(collectRestoredUniversalRuleErrors(repoRoot), []);
+});
+
+test("universal rule phrase check fails when keyCode 229 is removed", () => {
   const root = tempRepoRoot();
-  const screen = minimalScreenClauses51to57().replace(/^55\. .*\n/m, "");
-  writeClauseFixtures(root, {
-    splitMarkdown: repoSplitDoc,
-    screenMarkdown: screen,
-  });
-  const errors = collectClauseMoveErrors(root);
+  writeMinimalAgentDocRoot(root);
+  fs.cpSync(
+    path.join(repoRoot, ".cursor/skills/implement-change"),
+    path.join(root, ".cursor/skills/implement-change"),
+    { recursive: true },
+  );
+  fs.cpSync(
+    path.join(repoRoot, "docs/feature-notes"),
+    path.join(root, "docs/feature-notes"),
+    { recursive: true },
+  );
+  const screenRel = ".cursor/skills/implement-change/references/screen.md";
+  const screenAbs = path.join(root, screenRel);
+  const original = fs.readFileSync(screenAbs, "utf8");
+  fs.writeFileSync(screenAbs, original.replaceAll("keyCode", "imeKey").replaceAll("229", "0"));
+  const errors = collectRestoredUniversalRuleErrors(root);
   assert.ok(
-    errors.some((e) => e.includes("clause 55 must appear exactly once (found 0)")),
+    errors.some((e) => e.includes("keyCode")),
+    errors.join("; "),
+  );
+  assert.ok(
+    errors.some((e) => e.includes("229")),
     errors.join("; "),
   );
 });
 
-test("screen duplicate live clause 55 fails", () => {
+test("universal rule phrase check fails when intersection review is removed", () => {
   const root = tempRepoRoot();
-  const screen = minimalScreenClauses51to57().replace(
-    /^55\. /m,
-    "55. first.\n55. ",
+  writeMinimalAgentDocRoot(root);
+  fs.cpSync(
+    path.join(repoRoot, ".cursor/skills/implement-change"),
+    path.join(root, ".cursor/skills/implement-change"),
+    { recursive: true },
   );
-  writeClauseFixtures(root, {
-    splitMarkdown: repoSplitDoc,
-    screenMarkdown: screen,
-  });
-  const errors = collectClauseMoveErrors(root);
+  fs.cpSync(
+    path.join(repoRoot, "docs/feature-notes"),
+    path.join(root, "docs/feature-notes"),
+    { recursive: true },
+  );
+  fs.mkdirSync(path.join(root, ".cursor/skills/review-pr"), { recursive: true });
+  fs.writeFileSync(
+    path.join(root, ".cursor/skills/review-pr/reference.md"),
+    "no intersection check\n",
+  );
+  const errors = collectRestoredUniversalRuleErrors(root);
   assert.ok(
-    errors.some((e) => e.includes("clause 55 must appear exactly once (found 2)")),
+    errors.some((e) => e.includes("表示モードとの交点")),
     errors.join("; "),
   );
-});
-
-test("screen missing live clauses 52 to 54 fails", () => {
-  const root = tempRepoRoot();
-  const screen = minimalScreenClauses51to57();
-  const withoutSplit = screen
-    .replace(/^52\. .*\n/m, "")
-    .replace(/^53\. .*\n/m, "")
-    .replace(/^54\. .*\n/m, "");
-  writeClauseFixtures(root, {
-    splitMarkdown: repoSplitDoc,
-    screenMarkdown: withoutSplit,
-  });
-  const errors = collectClauseMoveErrors(root);
-  assert.ok(errors.some((e) => e.includes("clause 52")));
-  assert.ok(errors.some((e) => e.includes("clause 53")));
-  assert.ok(errors.some((e) => e.includes("clause 54")));
-});
-
-test("repository clause move table and screen clauses pass", () => {
-  assert.deepEqual(collectClauseMoveErrors(repoRoot), []);
 });
 
 test("repository feature file index is fresh", () => {
   assert.deepEqual(collectFeatureFileIndexErrors(repoRoot), []);
 });
 
-test("check-agent-docs command fails on clause move mutation", () => {
+test("check-agent-docs command fails on slim skill structure mutation", () => {
   const root = tempRepoRoot();
   writeMinimalAgentDocRoot(root);
-  const split = repoSplitDoc.replace("| 54 | 57 |", "| 54 | 58 |");
-  writeClauseFixtures(root, {
-    splitMarkdown: split,
-    screenMarkdown: minimalScreenClauses51to57(),
-  });
+  fs.mkdirSync(path.join(root, ".cursor/skills"), { recursive: true });
   const script = path.join(repoRoot, "scripts/check-agent-docs.mjs");
   const result = spawnSync(process.execPath, [script, root], {
     encoding: "utf8",
     cwd: repoRoot,
   });
   assert.notEqual(result.status, 0, result.stdout || "expected non-zero exit");
-  assert.match(
-    result.stderr,
-    /missing or wrong required pair 54→57|check-agent-docs failed/,
-  );
+  assert.match(result.stderr, /check-agent-docs failed|must not exist|not found/);
 });

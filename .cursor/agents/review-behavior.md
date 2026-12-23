@@ -27,7 +27,7 @@ readonly: true
 
 ## 手順と制約
 
-レビューの観点と報告の形は [review-implementation](../skills/review-implementation/SKILL.md) に従う。
+レビューの観点と報告の形は [review-pr](../skills/review-pr/SKILL.md) に従う。
 
 - ファイルは編集しない。状態を変えるシェルコマンド（書き込み、コミット、インストールなど）は実行しない
 - `model: inherit` は親と同じモデルであり、本ファイルではモデル ID や effort を固定しない

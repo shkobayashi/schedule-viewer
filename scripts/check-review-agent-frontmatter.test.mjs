@@ -7,8 +7,8 @@ import { fileURLToPath } from "node:url";
 const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const agentRel = ".cursor/agents/review-behavior.md";
 const agentPath = path.join(repoRoot, agentRel);
-const skillRelFromAgent = "../skills/review-implementation/SKILL.md";
-const skillPath = path.join(repoRoot, ".cursor/skills/review-implementation/SKILL.md");
+const skillRelFromAgent = "../skills/review-pr/SKILL.md";
+const skillPath = path.join(repoRoot, ".cursor/skills/review-pr/SKILL.md");
 
 /** @param {string} content */
 function splitFrontmatter(content) {
@@ -56,7 +56,7 @@ test("review-behavior agent frontmatter name model readonly", () => {
   assert.equal(frontmatterScalar(yaml, "readonly"), "true");
 });
 
-test("review-behavior agent explicit invocation and review-implementation link", () => {
+test("review-behavior agent explicit invocation and review-pr link", () => {
   const content = fs.readFileSync(agentPath, "utf8");
   const { yaml, body } = splitFrontmatter(content);
   const description = frontmatterScalar(yaml, "description") ?? "";
@@ -67,8 +67,8 @@ test("review-behavior agent explicit invocation and review-implementation link",
   );
   assert.match(
     body,
-    /\]\(\.\.\/skills\/review-implementation\/SKILL\.md\)/,
-    "body must link review-implementation skill with repo-relative path",
+    /\]\(\.\.\/skills\/review-pr\/SKILL\.md\)/,
+    "body must link review-pr skill with repo-relative path",
   );
   assert.ok(fs.existsSync(skillPath), `${skillRelFromAgent} must resolve from ${agentRel}`);
   const resolved = path.normalize(path.join(path.dirname(agentPath), skillRelFromAgent));

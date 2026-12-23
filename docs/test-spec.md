@@ -21,7 +21,7 @@
 | ESLint | `npm run lint` | `src` と `scripts` の TypeScript。`dist`、`src-tauri`、`mockup`、`.cursor` は対象外。共有 `src/model/**` は hooks / components / operations を import しない。共有 `src/hooks/**` は components を import しない。共有 `src/operations/**` は hooks / components を import しない（機能の hooks / components を含む）。`src/features/speech-bubble/model/**` は機能と共有の hooks / components / operations を import しない。`src/features/speech-bubble/hooks/**` は機能・共有の components を import しない。`src/features/speech-bubble/operations/**` は hooks / components を import しない。`src/features/speech-bubble/` の外からは公開モジュールだけ import できる（正本は [eslint.config.js](../eslint.config.js)）。警告の上限を超えると失敗する。上限は [package.json](../package.json) の `lint`（`--max-warnings`） |
 | MCP ツール名 | `npm run check:mcp-tool-names` | `mcpToolNames.ts` と `mcp_tool_names.rs` の集合が一致すること |
 | 操作の入口表（段階2） | `npm run check:operation-entries` | `operation-entries.md` 主表の各列とソースカタログ（`operationEntryCatalog.ts`）の機械照合。操作 ID のすべてに右クリック用ラベルがあること（P-CI-06） |
-| エージェント向け文書 | `npm run check:agent-docs` | 根の `AGENTS.md`、`docs/agents-*.md`、`docs/architecture-principles.md`、`.cursor/rules/*.mdc`、各スキルの `SKILL.md` と `references/*.md`、`src/features/*/AGENTS.md` と `src/features/*/docs/*.md` の相対リンク（ファイルまたは既存ディレクトリ。`#` アンカーは見ない）。コードフェンス内とインラインの `` `...` `` 内は無視。`[text][ref]` 形式と HTML の `href` は見ない。`SKILL.md` の frontmatter に空でない `name` と `description`。`docs/agents-implement-change-51-split.md` の旧→新番号対応表（必須 `52→55`、`53→56`、`54→57`。重複と不正行は拒否。先頭の空白インデントは無視）。`.cursor/skills/implement-change/references/screen.md` の条項 51–57 が各1回（番号のみ。本文の言い換えは可）。吹き出しの索引対象ファイルは先頭に `// 責務:` 行が要り、`src/features/speech-bubble/AGENTS.md` のマーカー囲み「ファイル索引」がそれと一致すること。`alwaysApply` ルールと根の `AGENTS.md` のバイト数を標準出力へ出す |
+| エージェント向け文書 | `npm run check:agent-docs` | 根の `AGENTS.md`、`docs/agents-*.md`、`docs/architecture-principles.md`、`docs/feature-notes/*.md`、`.cursor/rules/*.mdc`、各スキルの `SKILL.md` とスキル直下の `reference.md` と `references/*.md`、`src/features/*/AGENTS.md` と `src/features/*/docs/*.md` の相対リンク（ファイルまたは既存ディレクトリ。`#` アンカーは見ない）。コードフェンス内とインラインの `` `...` `` 内は無視。`[text][ref]` 形式と HTML の `href` は見ない。`SKILL.md` の frontmatter に空でない `name` と `description`。スリム化した `implement-change`（入口 `SKILL.md` に `## 着手前` と `## 完了条件`、四つの `references/*.md` に各見出しが1回、入口から四ファイルへリンク）と `review-pr`（`SKILL.md` と `reference.md`。`review-implementation` ディレクトリは無いこと）の骨格。自動検査が無い普遍規則の文言（`keyCode` 229、blur、4.5:1、`:root`、表示モードとの交点、P-AG-04、ゾーンを主語、状態機械、REVIEW.md の指摘、足さない判断だけを書いて完了にしない など）が implement-change か `docs/feature-notes/` に残っていること。`review-pr/reference.md` は「表示モードとの交点」で意図した「対象外」「未記載」以外の空マスを見ること。builder と review-pr は索引の領域メモから feature-notes を読むこと。吹き出しの索引対象ファイルは先頭に `// 責務:` 行が要り、`src/features/speech-bubble/AGENTS.md` のマーカー囲み「ファイル索引」がそれと一致すること。`alwaysApply` ルールと根の `AGENTS.md` のバイト数を標準出力へ出す |
 | 回帰の対応 | `npm run check:regression-coverage` | 全機能の見出し、操作名、MCP ツール名、既存の手動ケースが [regression-matrix.md](regression-matrix.md) と [regression-tc.md](regression-tc.md) の項目と一致すること。対応表と付録の行は `|` で閉じ、閉じたあとに引用を続けないこと。注記の一部分では通さない。自動済みのテスト名と、番号付き手順の操作と期待が実在すること。付録 ID の追加と削除は、検査スクリプトの承認済みハッシュを変える。一部自動は計算だけが既存のテストで、残りは自動化予定か手動のままである。自動化予定と手動のままは合格にしない。振る舞いの正しさは保証しない |
 | 吹き出し FT 対応表 | `npm run check:speech-bubble-ft-map` | [src/features/speech-bubble/docs/ft-map.md](../src/features/speech-bubble/docs/ft-map.md) の主 FT と未掲載一覧が、参照先の試験ファイルと試験名（`it` / `test` / `it.each` 先頭列）と一字違わず対応すること。`feature-tests/` 直下の試験は主表または未掲載一覧のどちらかに載ること。主 FT と未掲載一覧は `feature-tests/regression/` を指さないこと。`feature-tests/regression/` の試験は「回帰ピンの試験」に載り、主表・未掲載一覧と重複しないこと。`feature-tests/` 直下と `feature-tests/regression/` を再帰的に走査すること。`regression/` の入れ子の試験も「回帰ピンの試験」に無ければ失敗すること。`regression` 以外のサブディレクトリは失敗すること。`it.each` の表が配列リテラルでも、識別子でも、識別子経由の `.map` でも、先頭列の試験名を読むこと。読めない `it.each` は失敗すること。定量表の回帰ピン候補の件数（単位 ID・いま 11）と `feature-tests/regression/` の試験本数は別行で数えること。回帰ピン候補一覧の ID が表の「はい」行と一致すること。振る舞いの正しさは保証しない |
 | 循環 import | `npm run check:madge-circular-baseline` | madge とベースライン JSON の一致。**CI frontend で失敗扱い** |
@@ -404,7 +404,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scripts/format-check-record.test.mjs` | `validatePhaseRecord NOT-READY with Ready prose does not require positive head (example)` | — |
 | `scripts/format-check-record.test.mjs` | `shaIdentityStatus unit cases` | — |
 | `scripts/check-review-agent-frontmatter.test.mjs` | `review-behavior agent frontmatter name model readonly` | — |
-| `scripts/check-review-agent-frontmatter.test.mjs` | `review-behavior agent explicit invocation and review-implementation link` | — |
+| `scripts/check-review-agent-frontmatter.test.mjs` | `review-behavior agent explicit invocation and review-pr link` | — |
 | `scripts/check-speech-bubble-pointer-decision.test.mjs` | `check-speech-bubble-pointer-decision exits 0 on repository sources` | — |
 | `scripts/check-no-dev-trace-in-dist.test.mjs` | `dev trace markers are found and clean text is not` | — |
 | 同上 | `missing speechBubbleCollapseToggleDecision in SpeechBubbleBox is a violation` | — |
@@ -449,12 +449,12 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scripts/check-agent-docs.test.mjs` | `clause move table rejects mixed old header cell and numeric after data` | — |
 | `scripts/check-agent-docs.test.mjs` | `clause move table rejects repeated header row after data` | — |
 | `scripts/check-agent-docs.test.mjs` | `clause move table accepts extra mapping rows after required pairs` | — |
-| `scripts/check-agent-docs.test.mjs` | `reworded screen clause 55 still passes` | — |
-| `scripts/check-agent-docs.test.mjs` | `screen missing live clauses 52 to 54 fails` | — |
-| `scripts/check-agent-docs.test.mjs` | `screen missing live clause 55 fails` | — |
-| `scripts/check-agent-docs.test.mjs` | `screen duplicate live clause 55 fails` | — |
-| `scripts/check-agent-docs.test.mjs` | `repository clause move table and screen clauses pass` | — |
-| `scripts/check-agent-docs.test.mjs` | `check-agent-docs command fails on clause move mutation` | — |
+| `scripts/check-agent-docs.test.mjs` | `collectAgentDocRelPaths includes feature-notes and skill-root reference.md` | — |
+| `scripts/check-agent-docs.test.mjs` | `repository slim skill structure passes` | — |
+| `scripts/check-agent-docs.test.mjs` | `repository restored universal rule phrases remain` | — |
+| `scripts/check-agent-docs.test.mjs` | `universal rule phrase check fails when keyCode 229 is removed` | — |
+| `scripts/check-agent-docs.test.mjs` | `universal rule phrase check fails when intersection review is removed` | — |
+| `scripts/check-agent-docs.test.mjs` | `check-agent-docs command fails on slim skill structure mutation` | — |
 | `scripts/block-history-rewrite.test.mjs` | `allows ordinary status commit push and merge` | — |
 | `scripts/block-history-rewrite.test.mjs` | `denies commit amend through global options and wrappers` | — |
 | `scripts/block-history-rewrite.test.mjs` | `denies force push flags short clusters and plus refspecs` | — |
@@ -483,7 +483,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scripts/check-implement-change-split.test.mjs` | `implement-change references are scanned by the agent-doc checker` | — |
 | `scripts/check-implement-change-split.test.mjs` | `reference files do not require skill frontmatter` | — |
 | `scripts/check-implement-change-split.test.mjs` | `entry keeps before-start and completion and omits moved headings` | — |
-| `scripts/check-implement-change-split.test.mjs` | `moved sections keep clause numbers once` | — |
+| `scripts/check-implement-change-split.test.mjs` | `slim implement-change reference headings size and entry links` | — |
 | `scripts/check-quality-doc-sources.test.mjs` | `development quality table links sources and omits mutable limits` | — |
 | `scripts/check-quality-doc-sources.test.mjs` | `copied limit guard tolerates Issue #436 in scoped jscpd cell` | — |
 | `scripts/check-quality-doc-sources.test.mjs` | `agent-facing quality pointers reference config sources` | — |
@@ -506,6 +506,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scripts/ci-changed-path-flags.test.mjs` | `ci workflow script: consult rule and session are agentdocs only` | — |
 | `scripts/ci-changed-path-flags.test.mjs` | `ci workflow script: feature AGENTS is frontend and agentdocs` | — |
 | `scripts/ci-changed-path-flags.test.mjs` | `ci workflow script: feature docs md is frontend and agentdocs` | — |
+| `scripts/ci-changed-path-flags.test.mjs` | `ci workflow script: feature-notes md is agentdocs only` | — |
+| `scripts/ci-changed-path-flags.test.mjs` | `ci workflow script: review-pr reference.md is agentdocs only` | — |
+| `scripts/ci-changed-path-flags.test.mjs` | `ci workflow script: review-pr SKILL is agentdocs only` | — |
 | `scripts/write-schedule-bubbles.test.mjs` | `write-schedule validate-schedule accepts a valid bubble fixture` | FILE-01 |
 | `scripts/write-schedule-bubbles.test.mjs` | `write-schedule validate-schedule rejects dangling bubble row id` | FILE-01 |
 | `scripts/write-schedule-bubbles.test.mjs` | `write-schedule validate-schedule rejects whitespace-only bubble text` | FILE-01 |

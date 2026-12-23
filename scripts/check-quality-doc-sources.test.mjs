@@ -202,7 +202,8 @@ test("agent-facing quality pointers reference config sources", () => {
 
 test("recurrence instructions require checks before skill prose in four sources", () => {
   const skill = readRepo(".cursor/skills/implement-change/SKILL.md");
-  const block = skill.match(/\*\*再発防止:\*\*([\s\S]*?)\n\n\| 節/)?.[1] ?? "";
+  const block =
+    skill.match(/\*\*再発防止:\*\*([\s\S]*?)(?=\n## |\n*$)/)?.[1]?.trim() ?? "";
   assertRecurrenceCheckFirst(block);
 
   const completion = skill.match(/## 完了条件[\s\S]*/)?.[0] ?? "";
@@ -218,7 +219,7 @@ test("recurrence instructions require checks before skill prose in four sources"
   const step2 = pitfall.match(/^2\.[\s\S]*?$/m)?.[0] ?? "";
   assertRecurrenceCheckFirst(step2);
 
-  const review = readRepo(".cursor/skills/review-implementation/SKILL.md");
+  const review = readRepo(".cursor/skills/review-pr/SKILL.md");
   assert.match(review, /再発を防ぐ検査（テスト・lint・スキーマ・既存 check）を先に足す/);
 
   const reviewProject = readRepo(".cursor/skills/review-project/SKILL.md");
