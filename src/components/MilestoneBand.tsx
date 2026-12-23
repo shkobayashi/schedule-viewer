@@ -363,18 +363,19 @@ function MilestoneMark({
         const node = e.target;
         const deltaPx = node.x() - originX.current;
         const delta = Math.round(deltaPx / pxPerDay);
-        node.position({ x: originX.current, y });
+        let hoverLocal: { x: number; y: number } | null = null;
         if (!linkMode) {
-          const local = node.getRelativePointerPosition();
-          if (
-            local != null &&
-            milestoneMarkContainsPoint(
-              local,
-              milestoneMarkHit(diamondSize, fontSize, displayName),
-            )
-          ) {
-            onHoverChange(true);
-          }
+          hoverLocal = node.getRelativePointerPosition();
+        }
+        node.position({ x: originX.current, y });
+        if (
+          hoverLocal != null &&
+          milestoneMarkContainsPoint(
+            hoverLocal,
+            milestoneMarkHit(diamondSize, fontSize, displayName),
+          )
+        ) {
+          onHoverChange(true);
         }
         if (delta !== 0) {
           clearGuideClickDelay();
