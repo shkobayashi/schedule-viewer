@@ -57,8 +57,8 @@ if (existsSync(join(root, FT_MAP_REL))) {
   errors.push(`ft-map.md が無い: ${FT_MAP_REL}`);
 }
 
-if (committedFtMap.length > 25000) {
-  errors.push(`ft-map.md が 25000 文字を超える (${committedFtMap.length} 文字)`);
+if (committedFtMap.length > 40000) {
+  errors.push(`ft-map.md が 40000 文字を超える (${committedFtMap.length} 文字)`);
 }
 
 if (committedFtMap.includes(ORPHAN_SECTION_MARKER)) {

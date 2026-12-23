@@ -423,11 +423,11 @@ function renderFtMapMarkdown(result: CollectAnnotatedTestsResult): string {
   const modes: FtMapRenderMode[] = ["withSummary", "noSummary"];
   for (const mode of modes) {
     const text = buildFtMapBody(result, mode).join("\n");
-    if (text.length <= 25000) return text;
+    if (text.length <= 40000) return text;
   }
   const noSummary = buildFtMapBody(result, "noSummary").join("\n");
   throw new Error(
-    `ft-map.md が 25000 文字を超える (${noSummary.length} 文字)。要約列を外しても収まらない。`,
+    `ft-map.md が 40000 文字を超える (${noSummary.length} 文字)。要約列を外しても収まらない。`,
   );
 }
 

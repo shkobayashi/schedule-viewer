@@ -511,6 +511,7 @@ describe("SidebarBubbles chrome", () => {
     expect(onBubbleContextMenu).toHaveBeenCalledWith(BUBBLE_A, 40, 50);
   });
 
+  // spec: EDIT-24-STYLE-CHROME
   it("speechBubbleChrome_appliesBoldAndFontSize", () => {
     const boldLarge: SpeechBubble = {
       ...styledBubble,

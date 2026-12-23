@@ -531,6 +531,7 @@ describe("ChartBarBubbles chrome", () => {
     expect(doc.bubbles?.[0]?.text).toBe("畳み行");
   });
 
+  // spec: EDIT-24-CHILD-HIDE-WITH-PARENT
   it("chartBarChrome_childHiddenWhenParentCollapsed", async () => {
     const child: SpeechBubble = {
       id: CHILD,

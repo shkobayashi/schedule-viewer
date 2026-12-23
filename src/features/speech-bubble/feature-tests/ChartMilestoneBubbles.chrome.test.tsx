@@ -440,6 +440,7 @@ describe("ChartMilestoneBubbles chrome", () => {
     expect(doc.bubbles?.[0]?.text).toBe("マイルストン吹き出し");
   });
 
+  // spec: EDIT-24-CHILD-HIDE-WITH-PARENT
   it("chartMilestoneChrome_childHiddenWhenParentCollapsed", async () => {
     const child: SpeechBubble = {
       id: CHILD,
@@ -485,6 +486,7 @@ describe("ChartMilestoneBubbles chrome", () => {
     );
   });
 
+  // spec: EDIT-24-VIS-HIDDEN-NO-DRAW
   it("chartMilestoneChrome_hiddenWhenBubblesHidden", async () => {
     const container = renderMilestoneChart([msBubble()], { bubblesHidden: true });
     expect(container.querySelector("[data-chart-milestone-bubble]")).toBeNull();
@@ -551,6 +553,7 @@ describe("ChartMilestoneBubbles chrome", () => {
     expect(Number.parseFloat(el.style.top)).toBe(-47);
   });
 
+  // spec: EDIT-24-RET-PNG-OMIT
   it("chartMilestoneChrome_pngIncludesBoxExcludesHandle", () => {
     const container = renderMilestoneChart([msBubble()], { selected: true });
     const body = container.querySelector(".sidebar-bubble-body");
@@ -634,6 +637,7 @@ describe("ChartMilestoneBubbles chrome", () => {
     expect(attach.ratio).toBe(0.5);
     bodyStub.remove();
   });
+  // spec: EDIT-24-COL-COLLAPSED-NO-TAIL
   it("chartMilestoneCollapsedPlus_keepsSelectionAndShowsNoTail", async () => {
     const path = "/tmp/chart-ms-bubbles/collapsed-plus-keeps-selection.json";
     await mountApp({ path, contents: scheduleJsonMilestoneBubble() }, invoke);
@@ -1211,6 +1215,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   });
 
+  // spec: EDIT-24-MOVE-UNDO-EXPLAIN
   it("chartMilestoneBubble_bodyDragCommitClearsExplanationAndUndoRestores", async () => {
     const bubble = await mountChartMilestoneBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
@@ -1304,6 +1309,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     await expectChartMilestoneSelectedBubbleIds([]);
   });
 
+  // spec: EDIT-24-LEADER-LINE
   it("chartMilestoneBubble_unselectedTailHitStrokeIsDrawnWidth", async () => {
     const bubble = await mountChartMilestoneBubbleUnselected();
     expect(bubble.style.left).toBe("149.5px");
@@ -1346,6 +1352,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     expect(hit.getAttribute("stroke-width")).toBe("12");
   });
 
+  // spec: EDIT-24-LEADER-LINE
   it("chartMilestoneBubble_unselectedTailReleaseSelects", async () => {
     await mountChartMilestoneBubbleUnselected();
     const hit = document.querySelector(
@@ -1870,6 +1877,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     expect(moved?.dy).toBe(-30);
   }, 15000);
 
+  // spec: EDIT-24-MOVE-UNDO-EXPLAIN
   it("chartMilestoneBubble_selectedRightEdgeCommitClearsExplanationAndUndoRestoresWidth", async () => {
     const bubble = await mountChartMilestoneBubbleUnselected();
     await selectChartMilestoneBubbleBody(bubble);
@@ -2276,6 +2284,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
 
   const MS_CHART_TARGET = { kind: "milestone" as const, id: MS_ID };
 
+  // spec: EDIT-24-DRAG-ESC-REVERT
   it("chartMilestoneBubble_escapeDuringMoveRestoresDxDyAndSelection", async () => {
     const bubble = await mountChartMilestoneBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
@@ -2343,6 +2352,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     ).toHaveLength(0);
   }, 15000);
 
+  // spec: EDIT-24-DRAG-ESC-REVERT
   it("chartMilestoneBubble_escapeDuringRetargetRestoresTarget", async () => {
     const bubble = await mountChartMilestoneBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
@@ -2421,6 +2431,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     ).toHaveLength(0);
   }, 15000);
 
+  // spec: EDIT-24-DRAG-ESC-REVERT
   it("chartMilestoneBubble_escapeDuringWidthResizeRestoresWidth", async () => {
     const bubble = await mountChartMilestoneBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
@@ -2507,6 +2518,7 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     throw new Error("unselected sidebar task row missing");
   }
 
+  // spec: EDIT-24-DRAG-BLOCK-OTHERS
   it("chartMilestoneBubble_dragBlocksRowHoverAndPress", async () => {
     const bubble = await mountChartMilestoneBubbleUnselected();
     const row = unselectedSidebarTaskRow();

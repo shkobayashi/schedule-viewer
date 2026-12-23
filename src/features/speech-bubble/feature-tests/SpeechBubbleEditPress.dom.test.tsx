@@ -1941,7 +1941,6 @@ const EDIT_PRESS_UNCHANGED_TEXT_CASES: Array<[string, EditPlace]> = [
 ];
 
 const EDIT_PRESS_BLANK_TEXT_CASES: Array<[string, EditPlace]> = [
-  // spec: EDIT-24-EDIT-EMPTY-NO-SAVE
   ["editPress_sidebar_blankTextNotSaved", "sidebar"],
   ["editPress_bar_blankTextNotSaved", "bar"],
   ["editPress_milestone_blankTextNotSaved", "milestone"],
@@ -2113,6 +2112,7 @@ describe("SpeechBubbleEditPress", () => {
     },
   );
 
+  // spec: EDIT-24-EDIT-EMPTY-NO-SAVE
   it.each(ftMatrixCases(EDIT_PRESS_BLANK_TEXT_CASES))(
     "%s",
     async (_testName, place) => {

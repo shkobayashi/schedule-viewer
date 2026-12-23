@@ -1110,6 +1110,7 @@ describe("SpeechBubbleInteraction", () => {
   );
 
 
+  // spec: EDIT-24-MENU-TOGGLE-NO-SELECT EDIT-24-MENU-LINK-MODE
   it.each(ftMatrixCases(PART4_CONTEXT_MENU_CASES))(
     "%s",
     async (testName, place, collapse, selection, linkMode) => {
