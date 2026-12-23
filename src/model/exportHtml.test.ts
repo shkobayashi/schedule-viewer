@@ -22,11 +22,6 @@ import {
 import { LAYOUT_HEADER_HEIGHT } from "./layoutSizes";
 import { daysBetween, parseDate } from "./dates";
 import type { SpeechBubble, Task } from "./types";
-import {
-  collectExportSpeechBubbleLayouts,
-  exportBubbleSheetX,
-} from "../features/speech-bubble/model/exportSpeechBubble";
-
 const task: Task = {
   id: "00000000-0000-4000-8000-000000000001",
   name: "見えるタスク",
@@ -557,6 +552,68 @@ describe("schedule export documents", () => {
     };
   }
 
+  /** EXPORT-01 五か所の HTML/SVG オフセット試験用（保存 width・dx・dy が五か所とも互いに異なり、160 と 0 は含まない）。 */
+  function fivePlaceExpandedBubblesForOffsetExportTest(): SpeechBubble[] {
+    const overrides = [
+      { dx: 11, dy: 3, width: 140 },
+      { dx: 22, dy: -15, width: 150 },
+      { dx: 33, dy: 7, width: 170 },
+      { dx: 44, dy: -22, width: 180 },
+      { dx: 55, dy: 11, width: 190 },
+    ] as const;
+    return fivePlaceExpandedBubbles().map((bubble, index) => ({
+      ...bubble,
+      ...overrides[index]!,
+    }));
+  }
+
+  function zeroDxDyBaseline(bubbles: SpeechBubble[]): SpeechBubble[] {
+    return bubbles.map((bubble) => ({ ...bubble, dx: 0, dy: 0 }));
+  }
+
+  type ExportBubbleBox = { left: number; top: number; width: number };
+
+  function parseHtmlExportBubbleBox(html: string, text: string): ExportBubbleBox {
+    const pattern =
+      /<div class="export-bubble" style="position:absolute;left:([0-9.]+)px;top:([0-9.]+)px;width:([0-9.]+)px[^"]*">([^<]*)<\/div>/g;
+    for (const match of html.matchAll(pattern)) {
+      if (match[4] === text) {
+        return {
+          left: Number(match[1]),
+          top: Number(match[2]),
+          width: Number(match[3]),
+        };
+      }
+    }
+    throw new Error(`HTML export bubble not found: ${text}`);
+  }
+
+  function parseSvgExportBubbleBox(svg: string, text: string): ExportBubbleBox {
+    const bubbleGroup =
+      svg.match(/<g class="export-speech-bubbles">([\s\S]*?)<\/g>/)?.[1] ?? "";
+    const pattern = new RegExp(
+      `<rect x="([0-9.]+)" y="([0-9.]+)" width="([0-9.]+)"[^/]*/>\\s*<text[^>]*>${text}</text>`,
+    );
+    const match = pattern.exec(bubbleGroup);
+    if (!match) throw new Error(`SVG export bubble not found: ${text}`);
+    return {
+      left: Number(match[1]),
+      top: Number(match[2]),
+      width: Number(match[3]),
+    };
+  }
+
+  function expectSavedOffsetsAgainstBaseline(
+    saved: ExportBubbleBox,
+    baseline: ExportBubbleBox,
+    bubble: SpeechBubble,
+  ): void {
+    expect(saved.left - baseline.left).toBe(bubble.dx);
+    expect(saved.top - baseline.top).toBe(bubble.dy);
+    expect(saved.width).toBe(bubble.width);
+    expect(bubble.width).not.toBe(160);
+  }
+
   function fivePlaceExpandedBubbles(): SpeechBubble[] {
     const ids = fivePlaceConstants();
     return [
@@ -730,11 +787,6 @@ describe("schedule export documents", () => {
     }
   }
 
-  function formatExportSvgNumber(value: number): string {
-    const rounded = Math.round(value * 100) / 100;
-    return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2);
-  }
-
   function expectCollapsedExportHtmlWithoutLeader(
     html: string,
     expandedText: string,
@@ -749,27 +801,22 @@ describe("schedule export documents", () => {
 
   // spec: EXPORT-01-DRAW-VISIBLE
   it("buildScheduleHtml_drawsSpeechBubblesFromAllFivePlaces", () => {
-    const exp = buildFivePlaceExportInput(fivePlaceExpandedBubbles());
+    const bubbles = fivePlaceExpandedBubblesForOffsetExportTest();
+    const baselineBubbles = zeroDxDyBaseline(bubbles);
+    const exp = buildFivePlaceExportInput(bubbles);
+    const baselineExp = buildFivePlaceExportInput(baselineBubbles);
     const html = buildScheduleHtml(exp);
+    const baselineHtml = buildScheduleHtml(baselineExp);
     const labelWidth = exportLabelWidthForBubbles(exp);
-    const layouts = collectExportSpeechBubbleLayouts(exp, labelWidth);
-    const layoutByText = new Map(
-      layouts.map((layout) => [layout.bubble.text, layout]),
-    );
-    const sheetLefts: number[] = [];
     for (const text of fivePlaceExpandedTexts) {
       expect(html).toContain(text);
-      const layout = layoutByText.get(text);
-      expect(layout).toBeDefined();
-      const { displayBox } = layout!;
-      const sheetLeft = exportBubbleSheetX(displayBox.left, labelWidth);
-      sheetLefts.push(sheetLeft);
-      expect(displayBox.width).toBe(160);
-      expect(html).toContain(`left:${sheetLeft}px`);
-      expect(html).toContain(`top:${displayBox.top}px`);
-      expect(html).toContain(`width:${displayBox.width}px`);
+      const bubble = bubbles.find((item) => item.text === text)!;
+      expectSavedOffsetsAgainstBaseline(
+        parseHtmlExportBubbleBox(html, text),
+        parseHtmlExportBubbleBox(baselineHtml, text),
+        bubble,
+      );
     }
-    expect(new Set(sheetLefts).size).toBe(5);
     expect(html).toContain(`x1="${labelWidth}"`);
     const tailSection =
       html.match(/export-bubbles-tails[\s\S]*?<\/svg>/)?.[0] ?? "";
@@ -779,27 +826,22 @@ describe("schedule export documents", () => {
 
   // spec: EXPORT-01-DRAW-VISIBLE
   it("buildScheduleSvg_drawsSpeechBubblesFromAllFivePlaces", () => {
-    const exp = buildFivePlaceExportInput(fivePlaceExpandedBubbles());
+    const bubbles = fivePlaceExpandedBubblesForOffsetExportTest();
+    const baselineBubbles = zeroDxDyBaseline(bubbles);
+    const exp = buildFivePlaceExportInput(bubbles);
+    const baselineExp = buildFivePlaceExportInput(baselineBubbles);
     const svg = buildScheduleSvg(exp);
+    const baselineSvg = buildScheduleSvg(baselineExp);
     const labelWidth = exportLabelWidthForBubbles(exp);
-    const layouts = collectExportSpeechBubbleLayouts(exp, labelWidth);
-    const layoutByText = new Map(
-      layouts.map((layout) => [layout.bubble.text, layout]),
-    );
-    const sheetXs: number[] = [];
     for (const text of fivePlaceExpandedTexts) {
       expect(svg).toContain(text);
-      const layout = layoutByText.get(text);
-      expect(layout).toBeDefined();
-      const { displayBox } = layout!;
-      const sheetLeft = exportBubbleSheetX(displayBox.left, labelWidth);
-      sheetXs.push(sheetLeft);
-      expect(displayBox.width).toBe(160);
-      expect(svg).toContain(
-        `x="${formatExportSvgNumber(sheetLeft)}" y="${formatExportSvgNumber(displayBox.top)}" width="${formatExportSvgNumber(displayBox.width)}"`,
+      const bubble = bubbles.find((item) => item.text === text)!;
+      expectSavedOffsetsAgainstBaseline(
+        parseSvgExportBubbleBox(svg, text),
+        parseSvgExportBubbleBox(baselineSvg, text),
+        bubble,
       );
     }
-    expect(new Set(sheetXs).size).toBe(5);
     expect(svg).toContain(`x1="${labelWidth}"`);
     const bubbleGroup =
       svg.match(/<g class="export-speech-bubbles">([\s\S]*?)<\/g>/)?.[1] ?? "";
