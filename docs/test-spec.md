@@ -272,6 +272,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `ftMatrixCases unwrap reads all each titles` | EDIT-24 |
 | 同上 | `fivePlaces representative fails` | EDIT-24 |
 | 同上 | `required unit missing one of five places fails` | EDIT-24 |
+| 同上 | `toolbar in test name is not counted as bar` | EDIT-24 |
 | 同上 | `unparseable ftMatrixCases wrapper fails` | EDIT-24 |
 | 同上 | `it.each .map titles are still parsed with // spec:` | EDIT-24 |
 | 同上 | `nested regression tests are counted in metrics` | EDIT-24 |

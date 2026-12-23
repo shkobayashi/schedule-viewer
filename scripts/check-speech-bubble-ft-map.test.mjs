@@ -145,9 +145,31 @@ test("required unit missing one of five places fails", () => {
       file,
       text.replace('  ["editPress_connection_blankTextNotSaved", "connection"],\n', ""),
     );
-    assert.failWith(run(root), "EDIT-24-EDIT-EMPTY-NO-SAVE");
-    assert.failWith(run(root), "connection");
+    const result = run(root);
+    assert.notEqual(result.status, 0);
+    const out = result.stderr || result.stdout || "";
+    const unitErrors = [...out.matchAll(/-\s*(EDIT-24-EDIT-EMPTY-NO-SAVE.+)$/gm)].map(
+      (match) => match[1],
+    );
+    assert.deepEqual(unitErrors, [
+      "EDIT-24-EDIT-EMPTY-NO-SAVE の fivePlaces=required だが主 FT 名に connection が無い",
+    ]);
   });
+});
+
+test("toolbar in test name is not counted as bar", () => {
+  const script = [
+    'import { placesDetectedInTestName } from "./scripts/speech-bubble-ft-map.ts";',
+    'const toolbar = placesDetectedInTestName("multiSelect_unselectedBubbleDragStartsWhileTaskSelected");',
+    'if (toolbar.has("bar")) { console.error("toolbar matched bar"); process.exit(2); }',
+    'const named = placesDetectedInTestName("editPress_bar_blankTextNotSaved");',
+    'if (!named.has("bar")) { console.error("bar case missing bar"); process.exit(3); }',
+  ].join("\n");
+  const result = spawnSync("npx", ["tsx", "-e", script], {
+    encoding: "utf8",
+    cwd: repo,
+  });
+  assert.equal(result.status, 0, result.stderr || result.stdout);
 });
 
 test("unparseable ftMatrixCases wrapper fails", () => {

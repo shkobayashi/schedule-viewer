@@ -67,6 +67,8 @@ export type FtTestRef = {
   file: string;
   name: string;
   unitIds: string[];
+  /** 試験本体が `for (const place of PLACES)` で5か所を回す */
+  allFivePlacesFromLoop?: boolean;
 };
 
 export type CollectAnnotatedTestsResult = {
@@ -230,6 +232,10 @@ function collectFromTestFile(
       if (titled.length === 0 && tableArg != null) {
         // unreadable handled in analysis
       } else {
+        const callback = node.arguments[1];
+        const allFivePlacesFromLoop =
+          callback != null && callbackIndicatesFivePlaceLoop(callback);
+        let tableSpecIds: string[] | null = null;
         for (const { title, elementLine, element } of titled) {
           const caseIds =
             element != null
@@ -237,8 +243,16 @@ function collectFromTestFile(
               : elementLine != null
                 ? specIdsImmediatelyAbove(lines, elementLine)
                 : null;
-          const unitIds = caseIds ?? blockIds ?? [];
-          pushTestRef(rel, title, unitIds, catalogIds, errors, tests);
+          if (caseIds != null && caseIds.length > 0) {
+            if (tableSpecIds == null) tableSpecIds = caseIds;
+          }
+          const unitIds =
+            caseIds != null && caseIds.length > 0
+              ? caseIds
+              : tableSpecIds ?? blockIds ?? [];
+          pushTestRef(rel, title, unitIds, catalogIds, errors, tests, {
+            allFivePlacesFromLoop,
+          });
         }
       }
       ts.forEachChild(node, visit);
@@ -253,7 +267,12 @@ function collectFromTestFile(
     if (arg0 && ts.isStringLiteralLike(arg0)) {
       const startLine = line1(node, sf);
       const unitIds = specIdsImmediatelyAbove(lines, startLine) ?? [];
-      pushTestRef(rel, arg0.text, unitIds, catalogIds, errors, tests);
+      const callback = node.arguments[1];
+      const allFivePlacesFromLoop =
+        callback != null && callbackIndicatesFivePlaceLoop(callback);
+      pushTestRef(rel, arg0.text, unitIds, catalogIds, errors, tests, {
+        allFivePlacesFromLoop,
+      });
     }
     ts.forEachChild(node, visit);
   };
@@ -267,13 +286,54 @@ function pushTestRef(
   catalogIds: Set<string>,
   errors: string[],
   tests: FtTestRef[],
+  options?: { allFivePlacesFromLoop?: boolean },
 ): void {
   for (const id of unitIds) {
     if (!catalogIds.has(id)) {
       errors.push(`未知の仕様単位 ID（// spec:）: ${id} (${file}#${name})`);
     }
   }
-  tests.push({ file, name, unitIds: [...unitIds] });
+  tests.push({
+    file,
+    name,
+    unitIds: [...unitIds],
+    ...(options?.allFivePlacesFromLoop ? { allFivePlacesFromLoop: true } : {}),
+  });
+}
+
+function callbackIndicatesFivePlaceLoop(callback: ts.Expression): boolean {
+  const fn = unwrapExpression(callback);
+  if (!ts.isArrowFunction(fn) && !ts.isFunctionExpression(fn)) return false;
+  let found = false;
+  const visit = (node: ts.Node): void => {
+    if (found) return;
+    if (ts.isForOfStatement(node)) {
+      const initializer = node.initializer;
+      if (
+        ts.isVariableDeclarationList(initializer) &&
+        initializer.declarations.length === 1
+      ) {
+        const decl = initializer.declarations[0];
+        if (
+          decl != null &&
+          ts.isIdentifier(decl.name) &&
+          decl.name.text === "place" &&
+          ts.isIdentifier(node.expression) &&
+          node.expression.text === "PLACES"
+        ) {
+          found = true;
+          return;
+        }
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  if (ts.isBlock(fn.body)) {
+    for (const statement of fn.body.statements) visit(statement);
+  } else {
+    visit(fn.body);
+  }
+  return found;
 }
 
 function scanStraySpecComments(root: string, errors: string[]): void {
@@ -624,11 +684,16 @@ export function testNameIndicatesFivePlaceLoop(testName: string): boolean {
   return false;
 }
 
+const BAR_PLACE_IN_TEST_NAME = /chartbar/i;
+const BAR_WORD_TOKEN_IN_TEST_NAME = /(^|[^A-Za-z])bar([^A-Za-z]|$)/i;
+
 export function placesDetectedInTestName(testName: string): Set<RequiredFivePlaceName> {
   const found = new Set<RequiredFivePlaceName>();
   if (/sidebar/i.test(testName)) found.add("sidebar");
-  const withoutSidebar = testName.replace(/sidebar/gi, "");
-  if (/chartbar/i.test(withoutSidebar) || /bar/i.test(withoutSidebar)) {
+  if (
+    BAR_PLACE_IN_TEST_NAME.test(testName) ||
+    BAR_WORD_TOKEN_IN_TEST_NAME.test(testName)
+  ) {
     found.add("bar");
   }
   if (/chartmilestone/i.test(testName) || /milestone/i.test(testName)) {
@@ -650,20 +715,28 @@ export function validateRequiredFivePlacesCoverage(
   tests: FtTestRef[],
 ): string[] {
   const errors: string[] = [];
-  const namesByUnit = new Map<string, string[]>();
-  for (const unit of catalog) namesByUnit.set(unit.id, []);
+  const refsByUnit = new Map<string, FtTestRef[]>();
+  for (const unit of catalog) refsByUnit.set(unit.id, []);
   for (const test of tests) {
     for (const id of test.unitIds) {
-      namesByUnit.get(id)?.push(test.name);
+      refsByUnit.get(id)?.push(test);
     }
   }
   for (const unit of catalog) {
     if (unit.fivePlaces !== "required") continue;
-    const names = namesByUnit.get(unit.id) ?? [];
-    if (names.some((name) => testNameIndicatesFivePlaceLoop(name))) continue;
+    const refs = refsByUnit.get(unit.id) ?? [];
+    if (
+      refs.some(
+        (ref) =>
+          ref.allFivePlacesFromLoop === true ||
+          testNameIndicatesFivePlaceLoop(ref.name),
+      )
+    ) {
+      continue;
+    }
     const union = new Set<RequiredFivePlaceName>();
-    for (const name of names) {
-      for (const place of placesDetectedInTestName(name)) {
+    for (const ref of refs) {
+      for (const place of placesDetectedInTestName(ref.name)) {
         union.add(place);
       }
     }
