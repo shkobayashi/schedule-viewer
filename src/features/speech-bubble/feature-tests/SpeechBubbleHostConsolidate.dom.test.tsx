@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ftMatrixCases } from "../test/ftMatrixCases";
 import { SPEECH_BUBBLE_DEFAULT_DX } from "../model/bubbles";
 import { MCP_TOOL_SELECTED_BUBBLES, MCP_TOOL_SET_VIEW } from "../../../model/mcpToolNames";
 import { parseScheduleText } from "../../../model/scheduleFile";
@@ -340,7 +341,7 @@ describe("SpeechBubbleHostConsolidate", () => {
     vi.useRealTimers();
   });
 
-  it.each(POINTER_DOWN_ON_BODY_CASES)(
+  it.each(ftMatrixCases(POINTER_DOWN_ON_BODY_CASES))(
     "%s",
     async (_testName, place) => {
       const bubbleId = bubbleIdForPlace(place);
@@ -362,7 +363,7 @@ describe("SpeechBubbleHostConsolidate", () => {
   );
 
   // spec: EDIT-24-MOVE-BODY-3PX
-  it.each(SELECTED_BODY_DRAG_CASES)(
+  it.each(ftMatrixCases(SELECTED_BODY_DRAG_CASES))(
     "%s",
     async (_testName, place, expectedLeft) => {
       const bubbleId = bubbleIdForPlace(place);
@@ -403,7 +404,7 @@ describe("SpeechBubbleHostConsolidate", () => {
   );
 
   // spec: EDIT-24-EDIT-START-DBLCLICK
-  it.each(BODY_DOUBLE_CLICK_CASES)(
+  it.each(ftMatrixCases(BODY_DOUBLE_CLICK_CASES))(
     "%s",
     async (_testName, place) => {
       const bubbleId = bubbleIdForPlace(place);

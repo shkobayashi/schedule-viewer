@@ -50,7 +50,7 @@ model・hooks・components・operations・test・docs の分担と依存の向�
 
 吹き出し非表示と説明・保存・MCP の試験は共有フック側に残る。単体試験は触った本番ファイルの隣に置く。単体試験ファイルは、同じ basename の本番ファイルと 1 対 1 で並べる（`foo.ts` と `foo.test.ts`）。試験ハーネスは `test/` に置く。診断の長い移動試験は `hooks/useSpeechBubblePointerTrace.test.tsx` に残る。`components/SidebarBubbles.discard.test.tsx` は `components/` に残る。操作仕様を根拠にする試験は [docs/testing.md](docs/testing.md) に従う。
 
-主 FT は `src/features/speech-bubble/feature-tests/` 直下に置く。部品マウントの `*.chrome.test.tsx` も主 FT として `feature-tests/` 直下に置く（`SidebarBubbles.chrome.test.tsx` は部品マウントのまま `feature-tests/` にある）。仕様単位カタログの正本は [spec-units.json](docs/spec-units.json) である。試験コードの `// spec:` 行が、その主 FT がどの仕様単位を証明するかの正本である。対応の検査は `npm run check:speech-bubble-ft-map` である。`ft-map.md` は上記から `npm run generate:speech-bubble-ft-map` で生成する軽い参照表であり、手で直さない。検査前に生成物が古いときは同コマンドで再生成する。[spec-units.json](docs/spec-units.json) の各単位の「5か所要否」は、仕様が5か所同じと書いた操作について、5か所分の主 FT が要るか、代表1か所で足りるかを示す。生成 [ft-map.md](docs/ft-map.md) の定量表には `5か所要否が required の件数` のみ載る（単位ごとの列は載せない）。5か所で同じ操作を証明する重複は、`SpeechBubbleInteraction.dom.test.tsx` や `SpeechBubbleHostConsolidate.dom.test.tsx` の it.each にまとめてあり、いずれもこの節どおり `feature-tests/` 直下に置く。
+主 FT は `src/features/speech-bubble/feature-tests/` 直下に置く。部品マウントの `*.chrome.test.tsx` も主 FT として `feature-tests/` 直下に置く（`SidebarBubbles.chrome.test.tsx` は部品マウントのまま `feature-tests/` にある）。仕様単位カタログの正本は [spec-units.json](docs/spec-units.json) である。試験コードの `// spec:` 行が、その主 FT がどの仕様単位を証明するかの正本である。対応の検査は `npm run check:speech-bubble-ft-map` である。`ft-map.md` は上記から `npm run generate:speech-bubble-ft-map` で生成する軽い参照表であり、手で直さない。検査前に生成物が古いときは同コマンドで再生成する。[spec-units.json](docs/spec-units.json) の各単位の「5か所要否」（`fivePlaces`）は、`required`（5か所すべての主 FT が要る）か `n/a` のみである。生成 [ft-map.md](docs/ft-map.md) の定量表には `5か所要否が required の件数` のみ載る（単位ごとの列は載せない）。5か所で同じ操作を証明する重複は、`SpeechBubbleInteraction.dom.test.tsx` や `SpeechBubbleHostConsolidate.dom.test.tsx` などの it.each にまとめ、[ftMatrixCases.ts](test/ftMatrixCases.ts) の `ftMatrixCases` で包む。既定の `npm test` では `sidebar` と `bar` だけ実行し、場所以外の軸はすべて実行する。5か所すべては `FULL_FT_MATRIX=1`（`npm run test:ft-full`）で実行する。静的 ft-map 検査は表全体を読む。いずれもこの節どおり `feature-tests/` 直下に置く。
 
 機能外でも主 FT として走査する試験は次の 9 ファイルである。`src/model/exportHtml.test.ts`、`src/model/exportExcel.test.ts`、`src/model/explainOverlayLayout.test.ts`、`src/hooks/appKeyboard.test.ts`、`src/hooks/schedule/useScheduleFilters.explainBubbleCollapse.test.ts`、`src/features/speech-bubble/model/chartBubbleRetarget.test.ts`、`src/features/speech-bubble/model/chartMilestoneBubbleLayout.test.ts`、`src/features/speech-bubble/model/speechBubbleContextMenu.test.ts`、`src/features/speech-bubble/model/speechBubbleVisibility.test.ts`。これらの `// spec:` も対応の正本に含む。
 
@@ -119,6 +119,7 @@ model・hooks・components・operations・test・docs の分担と依存の向�
 | [test/chartLinkBubblesAppHarness.ts](test/chartLinkBubblesAppHarness.ts) | 線の吹き出しのアプリ試験用に、マウントと操作の補助を置く。 |
 | [test/chartMilestoneBubblesAppHarness.ts](test/chartMilestoneBubblesAppHarness.ts) | マイルストン吹き出しのアプリ試験用に、マウントと操作の補助を置く。 |
 | [test/expectExpandedBubbleBorderWidths.ts](test/expectExpandedBubbleBorderWidths.ts) | 展開中の吹き出し枠の太さを、試験で同じ見方で確かめる。 |
+| [test/ftMatrixCases.ts](test/ftMatrixCases.ts) | 主 FT の it.each 表を、既定では sidebar と bar だけに絞り、FULL_FT_MATRIX=1 で全5か所に戻す。 |
 <!-- feature-file-index:end -->
 
 ## 作業の進め方

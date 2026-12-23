@@ -22,7 +22,6 @@ import {
 import { LAYOUT_HEADER_HEIGHT } from "./layoutSizes";
 import { daysBetween, parseDate } from "./dates";
 import type { SpeechBubble, Task } from "./types";
-
 const task: Task = {
   id: "00000000-0000-4000-8000-000000000001",
   name: "見えるタスク",
@@ -530,6 +529,326 @@ describe("schedule export documents", () => {
     fontSize: "lg",
   });
 
+  function fivePlaceConstants() {
+    const MS_GROUP = "c2000001-0000-4000-8000-000000000002";
+    const MS_ID = "f2000001-0000-4000-8000-000000000002";
+    const FROM = "t-five-pred-from";
+    const TO = "t-five-pred-to";
+    const TASK_A = "t-five-conn-a";
+    const TASK_B = "t-five-conn-b";
+    const connId = TASK_A < TASK_B ? TASK_A : TASK_B;
+    const connPeer = TASK_A < TASK_B ? TASK_B : TASK_A;
+    const taskId = "t1";
+    return {
+      MS_GROUP,
+      MS_ID,
+      FROM,
+      TO,
+      TASK_A,
+      TASK_B,
+      connId,
+      connPeer,
+      taskId,
+    };
+  }
+
+  /** EXPORT-01 五か所の HTML/SVG オフセット試験用（保存 width・dx・dy が五か所とも互いに異なり、160 と 0 は含まない）。 */
+  function fivePlaceExpandedBubblesForOffsetExportTest(): SpeechBubble[] {
+    const overrides = [
+      { dx: 11, dy: 3, width: 140 },
+      { dx: 22, dy: -15, width: 150 },
+      { dx: 33, dy: 7, width: 170 },
+      { dx: 44, dy: -22, width: 180 },
+      { dx: 55, dy: 11, width: 190 },
+    ] as const;
+    return fivePlaceExpandedBubbles().map((bubble, index) => ({
+      ...bubble,
+      ...overrides[index]!,
+    }));
+  }
+
+  function zeroDxDyBaseline(bubbles: SpeechBubble[]): SpeechBubble[] {
+    return bubbles.map((bubble) => ({ ...bubble, dx: 0, dy: 0 }));
+  }
+
+  type ExportBubbleBox = { left: number; top: number; width: number };
+
+  function parseHtmlExportBubbleBox(html: string, text: string): ExportBubbleBox {
+    const pattern =
+      /<div class="export-bubble" style="position:absolute;left:([0-9.]+)px;top:([0-9.]+)px;width:([0-9.]+)px[^"]*">([^<]*)<\/div>/g;
+    for (const match of html.matchAll(pattern)) {
+      if (match[4] === text) {
+        return {
+          left: Number(match[1]),
+          top: Number(match[2]),
+          width: Number(match[3]),
+        };
+      }
+    }
+    throw new Error(`HTML export bubble not found: ${text}`);
+  }
+
+  function parseSvgExportBubbleBox(svg: string, text: string): ExportBubbleBox {
+    const bubbleGroup =
+      svg.match(/<g class="export-speech-bubbles">([\s\S]*?)<\/g>/)?.[1] ?? "";
+    const pattern = new RegExp(
+      `<rect x="([0-9.]+)" y="([0-9.]+)" width="([0-9.]+)"[^/]*/>\\s*<text[^>]*>${text}</text>`,
+    );
+    const match = pattern.exec(bubbleGroup);
+    if (!match) throw new Error(`SVG export bubble not found: ${text}`);
+    return {
+      left: Number(match[1]),
+      top: Number(match[2]),
+      width: Number(match[3]),
+    };
+  }
+
+  function expectSavedOffsetsAgainstBaseline(
+    saved: ExportBubbleBox,
+    baseline: ExportBubbleBox,
+    bubble: SpeechBubble,
+  ): void {
+    expect(saved.left - baseline.left).toBe(bubble.dx);
+    expect(saved.top - baseline.top).toBe(bubble.dy);
+    expect(saved.width).toBe(bubble.width);
+    expect(bubble.width).not.toBe(160);
+  }
+
+  function fivePlaceExpandedBubbles(): SpeechBubble[] {
+    const ids = fivePlaceConstants();
+    return [
+      {
+        id: "bubble-five-row",
+        target: { kind: "row", id: ids.taskId },
+        attach: { side: "right", ratio: 0.5 },
+        dx: 12,
+        dy: 4,
+        width: 160,
+        text: "吹出・行",
+      },
+      {
+        id: "bubble-five-bar",
+        target: { kind: "bar", id: ids.taskId },
+        attach: { side: "right", ratio: 0.5 },
+        dx: 30,
+        dy: -40,
+        width: 160,
+        text: "吹出・棒",
+      },
+      {
+        id: "bubble-five-ms",
+        target: { kind: "milestone", id: ids.MS_ID },
+        attach: { side: "right", ratio: 0.5 },
+        dx: 24,
+        dy: -40,
+        width: 160,
+        text: "吹出・菱形",
+      },
+      {
+        id: "bubble-five-pred",
+        target: { kind: "predecessor", id: ids.TO, peer: ids.FROM },
+        attach: { side: "right", ratio: 0.5 },
+        dx: 28,
+        dy: -40,
+        width: 160,
+        text: "吹出・前後",
+      },
+      {
+        id: "bubble-five-conn",
+        target: { kind: "connection", id: ids.connId, peer: ids.connPeer },
+        attach: { side: "right", ratio: 0.5 },
+        dx: 32,
+        dy: -40,
+        width: 160,
+        text: "吹出・繋がり",
+      },
+    ];
+  }
+
+  function buildFivePlaceExportInput(
+    bubbles: SpeechBubble[],
+    extra?: Partial<ScheduleExportInput>,
+  ): ScheduleExportInput {
+    const chartPxPerDay = 40;
+    const timelineStart = parseDate("2026-01-06");
+    const timelineEnd = parseDate("2026-01-10");
+    const ids = fivePlaceConstants();
+    const taskRow = {
+      type: "task" as const,
+      y: 0,
+      task: {
+        id: ids.taskId,
+        name: "設計",
+        start: "2026-01-07",
+        end: "2026-01-09",
+        assigneeIds: [] as string[],
+        status: "in-progress" as const,
+        progress: 30,
+        confidence: "committed" as const,
+        predecessors: [] as string[],
+        milestoneId: null,
+      },
+    };
+    const predFrom = {
+      id: ids.FROM,
+      name: "先行",
+      start: "2026-01-07",
+      end: "2026-01-08",
+      assigneeIds: [] as string[],
+      status: "in-progress" as const,
+      progress: 30,
+      confidence: "committed" as const,
+      predecessors: [] as string[],
+      milestoneId: null,
+    };
+    const predTo = {
+      ...predFrom,
+      id: ids.TO,
+      name: "後続",
+      start: "2026-01-09",
+      end: "2026-01-10",
+      predecessors: [ids.FROM],
+    };
+    const taskA = { ...predFrom, id: ids.TASK_A, name: "左" };
+    const taskB = {
+      ...predFrom,
+      id: ids.TASK_B,
+      name: "右",
+      start: "2026-01-09",
+      end: "2026-01-10",
+    };
+    const milestoneBandLayout = layoutMilestoneBand(
+      [{ id: ids.MS_GROUP, name: "帯" }],
+      [
+        {
+          id: ids.MS_ID,
+          name: "星",
+          date: "2026-01-07",
+          confidence: "committed",
+          groupId: ids.MS_GROUP,
+        },
+      ],
+      new Set([ids.MS_GROUP]),
+      chartPxPerDay,
+      11,
+      11,
+      26,
+      "export",
+    );
+    return {
+      ...input(),
+      timelineStart,
+      timelineEnd,
+      pxPerDay: chartPxPerDay,
+      tier: "day",
+      visibleRows: [
+        taskRow,
+        { type: "task", y: 28, task: predFrom },
+        { type: "task", y: 56, task: predTo },
+        { type: "task", y: 84, task: taskA },
+        { type: "task", y: 112, task: taskB },
+      ],
+      milestones: [
+        {
+          id: ids.MS_ID,
+          name: "星",
+          date: "2026-01-07",
+          confidence: "committed",
+          groupId: ids.MS_GROUP,
+        },
+      ],
+      milestoneBandLayout,
+      milestoneBandHeight: milestoneBandLayout.totalHeight,
+      links: [{ fromId: ids.FROM, toId: ids.TO, broken: false }],
+      connections: [{ label: "関係", taskIds: [ids.TASK_A, ids.TASK_B] }],
+      bubbles,
+      ...extra,
+    };
+  }
+
+  const fivePlaceExpandedTexts = [
+    "吹出・行",
+    "吹出・棒",
+    "吹出・菱形",
+    "吹出・前後",
+    "吹出・繋がり",
+  ] as const;
+
+  const EXPORT_CHROME_MARKERS = [
+    "sidebar-bubble-retarget-handle",
+    "sidebar-bubble-resize",
+    "sidebar-bubble-tail-hit",
+    " selected",
+  ] as const;
+
+  function expectExportOmitsChrome(markup: string): void {
+    for (const marker of EXPORT_CHROME_MARKERS) {
+      expect(markup).not.toContain(marker);
+    }
+  }
+
+  function expectCollapsedExportHtmlWithoutLeader(
+    html: string,
+    expandedText: string,
+  ): void {
+    expect(html).toContain("export-bubble-collapsed");
+    expect(html).toContain(">+</div>");
+    expect(html).not.toContain(expandedText);
+    const tailSection =
+      html.match(/export-bubbles-tails[\s\S]*?<\/svg>/)?.[0] ?? "";
+    expect(tailSection).not.toContain("<line");
+  }
+
+  // spec: EXPORT-01-DRAW-VISIBLE
+  it("buildScheduleHtml_drawsSpeechBubblesFromAllFivePlaces", () => {
+    const bubbles = fivePlaceExpandedBubblesForOffsetExportTest();
+    const baselineBubbles = zeroDxDyBaseline(bubbles);
+    const exp = buildFivePlaceExportInput(bubbles);
+    const baselineExp = buildFivePlaceExportInput(baselineBubbles);
+    const html = buildScheduleHtml(exp);
+    const baselineHtml = buildScheduleHtml(baselineExp);
+    const labelWidth = exportLabelWidthForBubbles(exp);
+    for (const text of fivePlaceExpandedTexts) {
+      expect(html).toContain(text);
+      const bubble = bubbles.find((item) => item.text === text)!;
+      expectSavedOffsetsAgainstBaseline(
+        parseHtmlExportBubbleBox(html, text),
+        parseHtmlExportBubbleBox(baselineHtml, text),
+        bubble,
+      );
+    }
+    expect(html).toContain(`x1="${labelWidth}"`);
+    const tailSection =
+      html.match(/export-bubbles-tails[\s\S]*?<\/svg>/)?.[0] ?? "";
+    expect(tailSection).toContain("<line");
+    expect(tailSection.match(/<line/g)?.length).toBe(5);
+  });
+
+  // spec: EXPORT-01-DRAW-VISIBLE
+  it("buildScheduleSvg_drawsSpeechBubblesFromAllFivePlaces", () => {
+    const bubbles = fivePlaceExpandedBubblesForOffsetExportTest();
+    const baselineBubbles = zeroDxDyBaseline(bubbles);
+    const exp = buildFivePlaceExportInput(bubbles);
+    const baselineExp = buildFivePlaceExportInput(baselineBubbles);
+    const svg = buildScheduleSvg(exp);
+    const baselineSvg = buildScheduleSvg(baselineExp);
+    const labelWidth = exportLabelWidthForBubbles(exp);
+    for (const text of fivePlaceExpandedTexts) {
+      expect(svg).toContain(text);
+      const bubble = bubbles.find((item) => item.text === text)!;
+      expectSavedOffsetsAgainstBaseline(
+        parseSvgExportBubbleBox(svg, text),
+        parseSvgExportBubbleBox(baselineSvg, text),
+        bubble,
+      );
+    }
+    expect(svg).toContain(`x1="${labelWidth}"`);
+    const bubbleGroup =
+      svg.match(/<g class="export-speech-bubbles">([\s\S]*?)<\/g>/)?.[1] ?? "";
+    expect(bubbleGroup).toContain("<line");
+    expect(bubbleGroup.match(/<line/g)?.length).toBe(5);
+  });
+
   // spec: EXPORT-01-DRAW-VISIBLE
   it("buildScheduleHtml_drawsBubbleTextFillAndLeader", () => {
     const exp = input();
@@ -728,6 +1047,78 @@ describe("schedule export documents", () => {
     const tailSection =
       html.match(/export-bubbles-tails[\s\S]*?<\/svg>/)?.[0] ?? "";
     expect(tailSection).not.toContain("<line");
+  });
+
+  // spec: EXPORT-01-COLLAPSED-PLUS
+  it.each([
+    [
+      "buildScheduleHtml_sidebarCollapsedBubbleIsPlusWithoutLeader",
+      fivePlaceExpandedBubbles()[0]!,
+      "吹出・行",
+    ],
+    [
+      "buildScheduleHtml_barCollapsedBubbleIsPlusWithoutLeader",
+      fivePlaceExpandedBubbles()[1]!,
+      "吹出・棒",
+    ],
+    [
+      "buildScheduleHtml_milestoneCollapsedBubbleIsPlusWithoutLeader",
+      fivePlaceExpandedBubbles()[2]!,
+      "吹出・菱形",
+    ],
+    [
+      "buildScheduleHtml_predecessorCollapsedBubbleIsPlusWithoutLeader",
+      fivePlaceExpandedBubbles()[3]!,
+      "吹出・前後",
+    ],
+    [
+      "buildScheduleHtml_connectionCollapsedBubbleIsPlusWithoutLeader",
+      fivePlaceExpandedBubbles()[4]!,
+      "吹出・繋がり",
+    ],
+  ] as const)("%s", (_title, bubble, expandedText) => {
+      const html = buildScheduleHtml({
+        ...buildFivePlaceExportInput([bubble]),
+        collapsedBubbleIds: new Set([bubble.id]),
+      });
+      expectCollapsedExportHtmlWithoutLeader(html, expandedText);
+    },
+  );
+
+  // spec: EXPORT-01-COLLAPSED-PLUS
+  it("buildScheduleSvg_collapsedBubblesFromAllFivePlacesArePlusWithoutLeader", () => {
+    const bubbles = fivePlaceExpandedBubbles();
+    const svg = buildScheduleSvg({
+      ...buildFivePlaceExportInput(bubbles),
+      collapsedBubbleIds: new Set(bubbles.map((item) => item.id)),
+    });
+    for (const text of fivePlaceExpandedTexts) {
+      expect(svg).not.toContain(text);
+    }
+    const bubbleGroup =
+      svg.match(/<g class="export-speech-bubbles">([\s\S]*?)<\/g>/)?.[1] ?? "";
+    expect(bubbleGroup.match(/>\+<\/text>/g)?.length).toBe(5);
+    expect(bubbleGroup).not.toContain("<line");
+  });
+
+  // spec: EXPORT-01-NO-CHROME
+  it("buildScheduleHtml_sidebarOmitsHandleAndResizeChrome", () => {
+    const html = buildScheduleHtml({
+      ...input(),
+      bubbles: [exportBubble()],
+    });
+    expect(html).toContain("書き出しメモ");
+    expectExportOmitsChrome(html);
+  });
+
+  // spec: EXPORT-01-NO-CHROME
+  it("buildScheduleSvg_omitsHandleAndResizeChromeAtFivePlaces", () => {
+    const exp = buildFivePlaceExportInput(fivePlaceExpandedBubbles());
+    const svg = buildScheduleSvg(exp);
+    for (const text of fivePlaceExpandedTexts) {
+      expect(svg).toContain(text);
+    }
+    expectExportOmitsChrome(svg);
   });
 
   it("buildScheduleHtml_bubbleFontIgnoresLabelScale", () => {

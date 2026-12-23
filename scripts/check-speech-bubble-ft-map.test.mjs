@@ -1,6 +1,16 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
@@ -94,6 +104,171 @@ test("a subdirectory other than regression under feature-tests fails", () => {
     mkdirSync(join(root, featureTests, "other"), { recursive: true });
     writeFileSync(join(root, featureTests, "other", "noop.test.ts"), 'it("noop", () => {});\n');
     assert.failWith(run(root), "feature-tests に regression 以外のサブディレクトリがある");
+  });
+});
+
+test("ftMatrixCases unwrap reads all each titles", () => {
+  withCopy((root) => {
+    writeFileSync(
+      join(root, featureTests, "ProbeFtMatrixCases.dom.test.tsx"),
+      [
+        "const PROBE_CASES = [",
+        '  ["probe_sidebar_ftMatrixTitle", "sidebar"],',
+        '  ["probe_milestone_ftMatrixTitle", "milestone"],',
+        "] as const;",
+        "// spec: EDIT-24-ADD-ROW",
+        'it.each(ftMatrixCases(PROBE_CASES))("%s", () => {});',
+        "",
+      ].join("\n"),
+    );
+    const gen = spawnSync("npx", ["tsx", "scripts/generate-speech-bubble-ft-map.ts", root], {
+      encoding: "utf8",
+      cwd: repo,
+    });
+    assert.equal(gen.status, 0, gen.stderr || gen.stdout);
+    const mapText = readFileSync(join(root, ftMap), "utf8");
+    assert.equal(mapText.includes("probe_sidebar_ftMatrixTitle"), true);
+    assert.equal(mapText.includes("probe_milestone_ftMatrixTitle"), true);
+    const result = run(root);
+    assert.equal(result.status, 0, result.stderr || result.stdout);
+  });
+});
+
+test("fivePlaces representative fails", () => {
+  withCopy((root) => {
+    const path = join(root, specUnits);
+    const catalog = JSON.parse(readFileSync(path, "utf8"));
+    const unit = catalog.units.find((entry) => entry.id === "EDIT-24-ADD-ROW");
+    assert.notEqual(unit, undefined);
+    unit.fivePlaces = "representative";
+    writeFileSync(path, `${JSON.stringify(catalog, null, 2)}\n`);
+    assert.failWith(run(root), "representative");
+  });
+});
+
+test("probe PLACES sidebar-only loop fails five-place coverage", () => {
+  withCopy((root) => {
+    const unitId = "EDIT-24-STYLE-CHROME";
+    stripSpecAnnotationsForUnit(root, unitId);
+    writeFileSync(
+      join(root, featureTests, "ProbePlacesSidebarOnlyLoop.dom.test.tsx"),
+      [
+        `// spec: ${unitId}`,
+        'const PLACES = ["sidebar"];',
+        'it("probe_places_sidebar_only_loop", () => {',
+        "  for (const place of PLACES) {",
+        "    void place;",
+        "  }",
+        "});",
+        "",
+      ].join("\n"),
+    );
+    const result = run(root);
+    assert.notEqual(result.status, 0);
+    const out = result.stderr || result.stdout || "";
+    assert.equal(out.includes("probe_places_sidebar_only_loop"), false);
+    assert.equal(out.includes(`${unitId} の fivePlaces=required だが主 FT 名に bar が無い`), true, out);
+    assert.equal(out.includes(`${unitId} の fivePlaces=required だが主 FT 名に milestone が無い`), true, out);
+    assert.equal(out.includes(`${unitId} の fivePlaces=required だが主 FT 名に predecessor が無い`), true, out);
+    assert.equal(out.includes(`${unitId} の fivePlaces=required だが主 FT 名に connection が無い`), true, out);
+  });
+});
+
+test("probe five-place names only in comments fails coverage", () => {
+  withCopy((root) => {
+    const unitId = "EDIT-24-STYLE-CHROME";
+    stripSpecAnnotationsForUnit(root, unitId);
+    writeFileSync(
+      join(root, featureTests, "ProbeCommentOnlyFivePlaces.dom.test.tsx"),
+      [
+        `// spec: ${unitId}`,
+        'it("probe_comment_only_five_places", () => {',
+        '  const place = "sidebar";',
+        "  // sidebar bar milestone predecessor connection",
+        "  void place;",
+        "});",
+        "",
+      ].join("\n"),
+    );
+    const result = run(root);
+    assert.notEqual(result.status, 0);
+    const out = result.stderr || result.stdout || "";
+    assert.equal(out.includes("probe_comment_only_five_places"), false);
+    assert.equal(out.includes(`${unitId} の fivePlaces=required だが主 FT 名に bar が無い`), true, out);
+    assert.equal(out.includes(`${unitId} の fivePlaces=required だが主 FT 名に milestone が無い`), true, out);
+    assert.equal(out.includes(`${unitId} の fivePlaces=required だが主 FT 名に predecessor が無い`), true, out);
+    assert.equal(out.includes(`${unitId} の fivePlaces=required だが主 FT 名に connection が無い`), true, out);
+  });
+});
+
+test("probe_sidebar_onlyAtFivePlaces fails without five-place body coverage", () => {
+  withCopy((root) => {
+    const unitId = "EDIT-24-STYLE-CHROME";
+    stripSpecAnnotationsForUnit(root, unitId);
+    writeFileSync(
+      join(root, featureTests, "ProbeSidebarOnlyAtFivePlaces.dom.test.tsx"),
+      [
+        `// spec: ${unitId}`,
+        'it("probe_sidebar_onlyAtFivePlaces", () => {',
+        '  const place = "sidebar";',
+        "});",
+        "",
+      ].join("\n"),
+    );
+    const result = run(root);
+    assert.notEqual(result.status, 0);
+    const out = result.stderr || result.stdout || "";
+    assert.equal(out.includes("probe_sidebar_onlyAtFivePlaces"), false);
+    assert.equal(out.includes(`${unitId} の fivePlaces=required だが主 FT 名に bar が無い`), true, out);
+    assert.equal(out.includes(`${unitId} の fivePlaces=required だが主 FT 名に milestone が無い`), true, out);
+    assert.equal(out.includes(`${unitId} の fivePlaces=required だが主 FT 名に predecessor が無い`), true, out);
+    assert.equal(out.includes(`${unitId} の fivePlaces=required だが主 FT 名に connection が無い`), true, out);
+  });
+});
+
+test("required unit missing one of five places fails", () => {
+  withCopy((root) => {
+    const file = join(root, featureTests, "SpeechBubbleEditPress.dom.test.tsx");
+    const text = readFileSync(file, "utf8");
+    assert.equal(text.includes('["editPress_connection_blankTextNotSaved", "connection"],'), true);
+    writeFileSync(
+      file,
+      text.replace('  ["editPress_connection_blankTextNotSaved", "connection"],\n', ""),
+    );
+    const result = run(root);
+    assert.notEqual(result.status, 0);
+    const out = result.stderr || result.stdout || "";
+    const unitErrors = [...out.matchAll(/-\s*(EDIT-24-EDIT-EMPTY-NO-SAVE.+)$/gm)].map(
+      (match) => match[1],
+    );
+    assert.deepEqual(unitErrors, [
+      "EDIT-24-EDIT-EMPTY-NO-SAVE の fivePlaces=required だが主 FT 名に connection が無い",
+    ]);
+  });
+});
+
+test("toolbar in test name is not counted as bar", () => {
+  const script = [
+    'import { placesDetectedInTestName } from "./scripts/speech-bubble-ft-map.ts";',
+    'const toolbar = placesDetectedInTestName("toolbarToggle_hidesSpeechBubblesAndClearsExplanation");',
+    'if (toolbar.has("bar")) { console.error("toolbar matched bar"); process.exit(2); }',
+    'const named = placesDetectedInTestName("editPress_bar_blankTextNotSaved");',
+    'if (!named.has("bar")) { console.error("bar case missing bar"); process.exit(3); }',
+  ].join("\n");
+  const result = spawnSync("npx", ["tsx", "-e", script], {
+    encoding: "utf8",
+    cwd: repo,
+  });
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+});
+
+test("unparseable ftMatrixCases wrapper fails", () => {
+  withCopy((root) => {
+    writeFileSync(
+      join(root, featureTests, "ProbeUnreadableFtMatrix.dom.test.tsx"),
+      ['it.each(ftMatrixCases("not-an-array"))("%s", () => {});', ""].join("\n"),
+    );
+    assert.failWith(run(root), "it.each の試験名を読めない");
   });
 });
 
@@ -239,6 +414,45 @@ function replace(root, file, from, to) {
 function appendUniqueLine(root, file, line) {
   const path = join(root, file);
   writeFileSync(path, `${readFileSync(path, "utf8")}\n${line}\n`);
+}
+
+function stripSpecAnnotationsForUnit(root, unitId) {
+  const specPrefix = /^\s*\/\/ spec:\s+/;
+  const scanRoots = [join(root, featureTests), join(root, "src")];
+  for (const scanRoot of scanRoots) {
+    if (!existsSync(scanRoot)) continue;
+    walkFiles(scanRoot, (absolute) => {
+      if (!/\.(test|dom\.test|chrome\.test)\.(tsx?)$/.test(absolute)) return;
+      const text = readFileSync(absolute, "utf8");
+      const lines = text.split(/\r?\n/);
+      let changed = false;
+      const next = lines.map((line) => {
+        if (!specPrefix.test(line)) return line;
+        const rest = line.replace(specPrefix, "").trim();
+        const ids = rest.split(/\s+/).filter(Boolean);
+        if (!ids.includes(unitId)) return line;
+        changed = true;
+        const remaining = ids.filter((id) => id !== unitId);
+        if (remaining.length === 0) return null;
+        const indent = line.match(/^\s*/)?.[0] ?? "";
+        return `${indent}// spec: ${remaining.join(" ")}`;
+      });
+      if (!changed) return;
+      writeFileSync(absolute, next.filter((line) => line != null).join("\n"));
+    });
+  }
+}
+
+function walkFiles(current, onFile) {
+  for (const name of readdirSync(current)) {
+    const absolute = join(current, name);
+    if (statSync(absolute).isDirectory()) {
+      if (name === "node_modules") continue;
+      walkFiles(absolute, onFile);
+      continue;
+    }
+    onFile(absolute);
+  }
 }
 
 assert.failWith = (result, text) => {

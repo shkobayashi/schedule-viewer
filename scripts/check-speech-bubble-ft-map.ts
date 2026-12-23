@@ -15,6 +15,7 @@ import {
   readSpecUnitsCatalog,
   renderSpeechBubbleFtMap,
   validateCatalogUnitCoverage,
+  validateRequiredFivePlacesCoverage,
   validateSpecUnitsCatalog,
 } from "./speech-bubble-ft-map.ts";
 
@@ -56,8 +57,8 @@ if (existsSync(join(root, FT_MAP_REL))) {
   errors.push(`ft-map.md が無い: ${FT_MAP_REL}`);
 }
 
-if (committedFtMap.length > 25000) {
-  errors.push(`ft-map.md が 25000 文字を超える (${committedFtMap.length} 文字)`);
+if (committedFtMap.length > 45000) {
+  errors.push(`ft-map.md が 45000 文字を超える (${committedFtMap.length} 文字)`);
 }
 
 if (committedFtMap.includes(ORPHAN_SECTION_MARKER)) {
@@ -96,6 +97,8 @@ if (errors.length === 0) {
     );
   }
 }
+
+errors.push(...validateRequiredFivePlacesCoverage(collected.catalog, collected.tests));
 
 if (errors.length > 0) {
   console.error("check-speech-bubble-ft-map failed:");

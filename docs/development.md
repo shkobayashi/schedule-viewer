@@ -293,6 +293,7 @@ Cloud Agent は書き込み可能な環境になってからプロジェクト�
 | `npm run tauri:dev:fresh` | `SCHEDULE_VIEWER_FRESH_START=1` 付きの `tauri dev`。アプリデータと localStorage を初回起動相当にしてから起動する（開発ビルドのみ） |
 | `npm run typecheck` | TypeScript の型検査のみ（`tsc --noEmit`）。Vite の本番ビルドは含まない |
 | `npm test` | 検証器を生成してから `node --test scripts/*.test.mjs` と Vitest を1回実行する。Vitest は `src/**/*.test.ts`（Node）と `src/**/*.test.tsx`（jsdom）の2プロジェクト |
+| `npm run test:ft-full` | `FULL_FT_MATRIX=1 npm test` と同じ。吹き出し主 FT の5か所 `it.each` 行列をすべて実行する |
 | `npm run test:ci` | CI の frontend と同じ。検証器の生成、`node --test scripts/*.test.mjs`、カバレッジ付き Vitest を各 1 回 |
 | `npm run test:browser-regression` | Playwright でブラウザ回帰を実行する。設定は `e2e/browser-regression/playwright.config.ts`。通常はポート 5173 の `npm run dev`、手動撮影 shim 用の Konva プローブだけポート 5174 の `npm run dev:manual-screenshot` を起動する。失敗時のトレースとスクリーンショットは `test-results/` に出る。レイアウト用の基準画像は `e2e/browser-regression/baselines/` に置く。見直すときは `npx playwright test -c e2e/browser-regression/playwright.config.ts e2e/browser-regression/specs/layout-f2.spec.ts --grep compares --update-snapshots` で `layout-f2-light.png` と `layout-f2-dark.png` だけを更新する。PNG を差し替えただけでは不具合を直したことにしない |
 | `npm run lint` | ESLint。警告の上限を超えると失敗する。上限は [package.json](../package.json) の `lint`（`--max-warnings`） |
@@ -414,20 +415,21 @@ CI は変更されたパスでジョブを分ける。ビルドの入力を足�
 16. `npm audit --audit-level=high`
 17. `.github/workflows/ci.yml` の frontend ジョブにある `git diff --exit-code` を、同じパスで実行する（`how-to/manual/` の6ファイルを含む）
 
-`src-tauri/` を変えたときは、手元の OS の Clippy と `cargo test --locked --lib --test mcp_stdio_client` をこの 1 回に足す（`mcp_running_app` はリリース前の 4 番目と夜間・Release に任せる）。
+`src-tauri/` を変えたときは、手元の OS の Clippy と `cargo test --locked --lib --test mcp_stdio_client` をこの 1 回に足す（`mcp_running_app` はリリース前の 5 番目と夜間・Release に任せる）。
 
 **リリース前に回す検査**
 
 自動は、緊急のリリースでも飛ばさない。
 
 1. 「PR 前の一回」
-2. `npm run test:browser-regression`
-3. `docs/regression.md` の「自動を先に流す」のうち、サンプルを指定する 4 つ。無引数の `npm test` と `npm run test:coverage` は `test:ci` にまとめてあるので、ここでは繰り返さない
+2. `npm run test:ft-full`（吹き出し主 FT の5か所行列の全実行。手元限定。夜間・Release の `.github/workflows` への接続はまだしていない）
+3. `npm run test:browser-regression`
+4. `docs/regression.md` の「自動を先に流す」のうち、サンプルを指定する 4 つ。無引数の `npm test` と `npm run test:coverage` は `test:ci` にまとめてあるので、ここでは繰り返さない
    - `npm run check:schedule -- examples/regression/smoke.schedule.json`
    - `npm run check:schedule -- examples/regression/long.schedule.json`
    - `npm run check:schedule -- examples/regression/full.schedule.json`
    - `npm run check:members -- examples/regression/members.json`
-4. 手元の OS で `cd src-tauri && cargo clippy -- -D warnings` と `cargo test --locked --lib --test mcp_stdio_client`。`mcp_running_app` の通常試験は Release ワークフローで回る（Issue #672）。`#[ignore]` 8 本は夜間ジョブで `--ignored` として回る。手元で追試するときは `cargo test --locked --test mcp_running_app` のあと `--ignored`（Linux は `xvfb-run -a`）
+5. 手元の OS で `cd src-tauri && cargo clippy -- -D warnings` と `cargo test --locked --lib --test mcp_stdio_client`。`mcp_running_app` の通常試験は Release ワークフローで回る（Issue #672）。`#[ignore]` 8 本は夜間ジョブで `--ignored` として回る。手元で追試するときは `cargo test --locked --test mcp_running_app` のあと `--ignored`（Linux は `xvfb-run -a`）
 
 手動の回帰は、緊急のリリースでは飛ばしてよい。
 
