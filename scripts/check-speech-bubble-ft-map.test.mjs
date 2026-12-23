@@ -102,15 +102,22 @@ test("it.each .map titles are still parsed with // spec:", () => {
     writeFileSync(
       join(root, featureTests, "ProbeMapCases.dom.test.tsx"),
       [
-        "// spec: EDIT-24-ADD-ROW",
         'const FIVE_PLACES = ["sidebar"];',
         "const PROBE_MAP_CASES = FIVE_PLACES.map(",
         "  (place) => [`probe_${place}_mappedEachTitle`, place] as const,",
         ");",
+        "// spec: EDIT-24-ADD-ROW",
         'it.each(PROBE_MAP_CASES)("%s", () => {});',
         "",
       ].join("\n"),
     );
+    const gen = spawnSync("npx", ["tsx", "scripts/generate-speech-bubble-ft-map.ts", root], {
+      encoding: "utf8",
+      cwd: repo,
+    });
+    assert.equal(gen.status, 0, gen.stderr || gen.stdout);
+    const mapText = readFileSync(join(root, ftMap), "utf8");
+    assert.equal(mapText.includes("probe_sidebar_mappedEachTitle"), true);
     const result = run(root);
     assert.equal(result.status, 0, result.stderr || result.stdout);
   });

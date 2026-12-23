@@ -302,11 +302,28 @@ export function compactTestFilePath(relRepoPath: string): string {
   if (relRepoPath.startsWith(prefix) && !relRepoPath.includes("/regression/")) {
     return relRepoPath.slice(prefix.length);
   }
+  const featureModel = "src/features/speech-bubble/model/";
+  if (relRepoPath.startsWith(featureModel)) {
+    return relRepoPath.slice(featureModel.length);
+  }
+  if (relRepoPath.startsWith("src/model/")) {
+    return relRepoPath.slice("src/".length);
+  }
+  if (relRepoPath.startsWith("src/hooks/")) {
+    return relRepoPath.slice("src/".length);
+  }
   return relRepoPath;
 }
 
+function shortenTestFileSuffix(path: string): string {
+  if (path.endsWith(".dom.test.tsx")) return `${path.slice(0, -".dom.test.tsx".length)}.dom`;
+  if (path.endsWith(".chrome.test.tsx")) return `${path.slice(0, -".chrome.test.tsx".length)}.chrome`;
+  if (path.endsWith(".test.tsx")) return path.slice(0, -1);
+  return path;
+}
+
 export function formatFtRef(file: string, name: string): string {
-  return `\`${compactTestFilePath(file)}\` の \`${name}\``;
+  return `\`${shortenTestFileSuffix(compactTestFilePath(file))}#${name}\``;
 }
 
 export function renderSpeechBubbleFtMap(root: string): string {
@@ -318,21 +335,22 @@ export function renderSpeechBubbleFtMap(root: string): string {
   return renderFtMapMarkdown(result);
 }
 
-type FtMapRenderMode = "withSummary" | "noSummary" | "compactRefs";
+type FtMapRenderMode = "withSummary" | "noSummary";
 
 function renderFtMapMarkdown(result: CollectAnnotatedTestsResult): string {
-  const modes: FtMapRenderMode[] = ["withSummary", "noSummary", "compactRefs"];
+  const modes: FtMapRenderMode[] = ["withSummary", "noSummary"];
   for (const mode of modes) {
     const text = buildFtMapBody(result, mode).join("\n");
     if (text.length <= 25000) return text;
   }
-  const fallback = buildFtMapBody(result, "compactRefs").join("\n");
-  throw new Error(`ft-map.md が 25000 文字を超える (${fallback.length} 文字)。要約または主 FT 表の圧縮が足りない。`);
+  const noSummary = buildFtMapBody(result, "noSummary").join("\n");
+  throw new Error(
+    `ft-map.md が 25000 文字を超える (${noSummary.length} 文字)。要約列を外しても収まらない。`,
+  );
 }
 
 function buildFtMapBody(result: CollectAnnotatedTestsResult, mode: FtMapRenderMode): string[] {
   const includeSummary = mode === "withSummary";
-  const compactRefs = mode === "compactRefs";
   const { catalog, tests, regressionByFile, regressionTotal } = result;
   const byUnit = new Map<string, FtTestRef[]>();
   for (const unit of catalog) byUnit.set(unit.id, []);
@@ -364,11 +382,11 @@ function buildFtMapBody(result: CollectAnnotatedTestsResult, mode: FtMapRenderMo
   const intro = [
     "# 仕様単位と機能試験（FT）の対応",
     "",
-    "この文書は自動生成である。手で編集しない。再生成は `npm run generate:speech-bubble-ft-map`、検査は `npm run check:speech-bubble-ft-map` である。SSOT は試験内の `// spec:` コメントと [spec-units.json](spec-units.json) である。外部仕様は [docs/external-spec.md](../../../../docs/external-spec.md)、手順は [testing.md](testing.md) である。",
+    "自動生成。手で編集しない。再生成 `npm run generate:speech-bubble-ft-map`、検査 `npm run check:speech-bubble-ft-map`。SSOT は `// spec:` と [spec-units.json](spec-units.json)。外部仕様 [docs/external-spec.md](../../../../docs/external-spec.md)、手順 [testing.md](testing.md)。",
     "",
-    "## 定量の数え方",
+    "## 定量",
     "",
-    "次の数は catalog と走査した試験から揃える。",
+    "catalog と走査した試験から数える。",
     "",
     "| 指標 | 件数 |",
     "| --- | ---: |",
@@ -378,15 +396,13 @@ function buildFtMapBody(result: CollectAnnotatedTestsResult, mode: FtMapRenderMo
     `| \`feature-tests/regression/\` の試験本数 | ${regressionTotal} |`,
     `| 5か所要否が \`required\` の件数 | ${requiredFive} |`,
     "",
-    "---",
-    "",
     "## 単位 ID と主 FT の照会",
     "",
   ];
 
   const parts: string[] = [
     ...intro,
-    ...buildLookupTable(catalog, byUnit, includeSummary, compactRefs),
+    ...buildLookupTable(catalog, byUnit, includeSummary),
   ];
 
   if (noMainFt.length > 0) {
@@ -398,9 +414,9 @@ function buildFtMapBody(result: CollectAnnotatedTestsResult, mode: FtMapRenderMo
   }
 
   parts.push(
-    "## 回帰試験（feature-tests/regression/）",
+    "## 回帰試験",
     "",
-    "`feature-tests/regression/` に置く試験。本数はファイルごとに数え、個々の試験名は載せない。",
+    "`feature-tests/regression/` の試験。ファイルごとに本数のみ（試験名は載せない）。",
     "",
     "| ファイル | 試験本数 |",
     "| --- | ---: |",
@@ -409,11 +425,11 @@ function buildFtMapBody(result: CollectAnnotatedTestsResult, mode: FtMapRenderMo
     const compact = compactTestFilePath(row.file);
     parts.push(`| ${compact} | ${row.count} |`);
   }
-  parts.push("", `**合計** ${regressionTotal} 本`, "");
+  parts.push("", `合計 ${regressionTotal} 本`, "");
 
-  parts.push("## 回帰ピン候補の一覧", "");
+  parts.push("## 回帰ピン候補", "");
   parts.push(
-    "次の単位 ID は回帰ピン候補である（件数は定量表の回帰ピン候補の件数と一致する。試験本数とは別である）。",
+    "回帰ピン候補の単位 ID（件数は定量表と一致。試験本数とは別）。",
     "",
   );
   const pins = catalog.filter((unit) => unit.pinCandidate);
@@ -434,7 +450,6 @@ function buildLookupTable(
   catalog: SpecUnit[],
   byUnit: Map<string, FtTestRef[]>,
   includeSummary: boolean,
-  compactRefs: boolean,
 ): string[] {
   const header = includeSummary
     ? "| 単位 ID | 要約 | 主 FT |"
@@ -443,7 +458,7 @@ function buildLookupTable(
   const rows: string[] = [header, divider];
   for (const unit of catalog) {
     const refs = byUnit.get(unit.id) ?? [];
-    const ftCell = formatFtCell(refs, compactRefs);
+    const ftCell = formatFtCell(refs);
     if (includeSummary) {
       rows.push(`| ${unit.id} | ${escapeTableCell(unit.summary)} | ${escapeTableCell(ftCell)} |`);
     } else {
@@ -454,34 +469,9 @@ function buildLookupTable(
   return rows;
 }
 
-function formatFtCell(refs: FtTestRef[], compact: boolean): string {
+function formatFtCell(refs: FtTestRef[]): string {
   if (refs.length === 0) return "—";
-  if (!compact) {
-    return refs.map((ref) => formatFtRef(ref.file, ref.name)).join("；");
-  }
-  if (refs.length === 1) return formatFtRef(refs[0].file, refs[0].name);
-  const byFile = new Map<string, FtTestRef[]>();
-  for (const ref of refs) {
-    const list = byFile.get(ref.file) ?? [];
-    list.push(ref);
-    byFile.set(ref.file, list);
-  }
-  if (byFile.size === 1) {
-    const [[file, fileRefs]] = [...byFile.entries()];
-    const compactPath = compactTestFilePath(file);
-    if (fileRefs.length === 1) return formatFtRef(file, fileRefs[0].name);
-    return `\`${compactPath}\` の試験 ${fileRefs.length} 件`;
-  }
-  const parts: string[] = [];
-  for (const [file, fileRefs] of [...byFile.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
-    const compactPath = compactTestFilePath(file);
-    if (fileRefs.length === 1) {
-      parts.push(formatFtRef(file, fileRefs[0].name));
-    } else {
-      parts.push(`\`${compactPath}\` の試験 ${fileRefs.length} 件`);
-    }
-  }
-  return parts.join("；");
+  return refs.map((ref) => formatFtRef(ref.file, ref.name)).join("；");
 }
 
 function escapeTableCell(text: string): string {
