@@ -1180,9 +1180,28 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `adds fewer days for narrow half-width names than full-width names` | VIEW-04 |
 | 同上 | `does not extend when labels already fit the base range` | VIEW-04 |
 | 同上 | `extends for month header labels past the base right edge` | VIEW-04 |
-| `milestoneHoverLabel.test.ts` | `wraps within the chart width and shifts left when needed` | VIEW-04 |
+| `milestoneHoverLabel.test.ts` | `resolveMilestoneHover_returnsDateWhenNameIsNotTruncated` | VIEW-04 |
+| 同上 | `resolveMilestoneHover_returnsFullNameAndDateWhenNameIsTruncated` | VIEW-04 |
+| 同上 | `resolveMilestoneHover_returnsDateWhenNameIsEmpty` | VIEW-04 |
+| 同上 | `layoutMilestoneDateChip_placesChipAboveNameWithoutCoveringIt` | VIEW-04 |
+| 同上 | `layoutMilestoneDateChip_keepsChipInsideChartWhenNearRightEdge` | VIEW-04 |
+| 同上 | `layoutMilestoneDateChip_doesNotOverlapFullNameOverlay` | VIEW-04 |
+| 同上 | `layoutMilestoneDateChip_formatsDateAsMonthSlashDay` | VIEW-04 |
+| 同上 | `wraps within the chart width and shifts left when needed` | VIEW-04 |
 | 同上 | `aligns the block top with the label top` | VIEW-04 |
 | 同上 | `truncates with an ellipsis when the text exceeds max height` | VIEW-04 |
+| 同上 | `keeps diamond gap math for labelX and labelTopY` | VIEW-04 |
+| `milestoneDragDate.test.ts` | `previewMilestoneDateForDrag_roundsDeltaPxToDropDate` | EDIT-07 |
+| 同上 | `previewMilestoneDateForDrag_movesDateBackwardWhenDraggedLeft` | EDIT-07 |
+| `MilestoneDateDisplay.dom.test.tsx` | `milestoneDateDisplay_shortNameHoverShowsMonthSlashDayChip` | VIEW-04 |
+| 同上 | `milestoneDateDisplay_emptyNameHoverShowsDateChip` | VIEW-04 |
+| 同上 | `milestoneDateDisplay_truncatedNameHoverShowsFullNameAndDateChip` | VIEW-04 |
+| 同上 | `milestoneDateDisplay_hoverLeaveHidesDateChip` | VIEW-04 |
+| 同上 | `milestoneDateDisplay_linkModeHoverShowsNoDateChip` | VIEW-04 |
+| 同上 | `milestoneDateDisplay_dragShowsLiveMonthSlashDayChipAndHidesOnDrop` | EDIT-07 |
+| 同上 | `milestoneDateDisplay_dragHidesHoverFullNameOverlay` | VIEW-04, EDIT-07 |
+| 同上 | `milestoneDateDisplay_rightEdgeChipStaysInsideChart` | VIEW-04 |
+| 同上 | `milestoneDateDisplay_dragDoesNotToggleGuideLine` | EDIT-07 |
 | `nonWorkingDay.test.ts` | `defaults to Sat/Sun when calendar is null` | VIEW-09 |
 | 同上 | `respects workingDays override on weekends` | VIEW-09, SET-03 |
 | 同上 | `treats an empty weekends list as no weekday holidays` | VIEW-09 |
