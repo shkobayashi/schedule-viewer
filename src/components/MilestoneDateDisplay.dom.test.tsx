@@ -65,103 +65,6 @@ const milestoneTestIds = vi.hoisted(() => ({
   LONG_MILESTONE_NAME: "あ".repeat(25),
 }));
 
-vi.mock("../model/scheduleFile", async (importOriginal) => {
-  const original = await importOriginal<typeof import("../model/scheduleFile")>();
-  const { documentToJsonString } = await import("../model/serialize");
-  const { SCHEDULE_SCHEMA_VERSION } = await import("../model/types");
-  const ids = milestoneTestIds;
-
-  function milestoneScheduleDocumentForTest(): ScheduleDocument {
-    return {
-      schemaVersion: SCHEDULE_SCHEMA_VERSION,
-      title: "milestone-date-display",
-      milestoneGroups: [
-        { id: ids.GROUP_SHORT, name: "短" },
-        { id: ids.GROUP_EMPTY, name: "空" },
-        { id: ids.GROUP_LONG, name: "長" },
-        { id: ids.GROUP_RIGHT, name: "右" },
-      ],
-      milestones: [
-        {
-          id: ids.MS_SHORT,
-          name: "短い",
-          date: "2026-04-03",
-          confidence: "committed",
-          groupId: ids.GROUP_SHORT,
-        },
-        {
-          id: ids.MS_EMPTY,
-          name: "",
-          date: "2026-04-04",
-          confidence: "committed",
-          groupId: ids.GROUP_EMPTY,
-        },
-        {
-          id: ids.MS_LONG,
-          name: ids.LONG_MILESTONE_NAME,
-          date: "2026-04-05",
-          confidence: "committed",
-          groupId: ids.GROUP_LONG,
-        },
-        {
-          id: ids.MS_RIGHT,
-          name: "右端",
-          date: "2026-04-10",
-          confidence: "committed",
-          groupId: ids.GROUP_RIGHT,
-        },
-      ],
-      categories: [
-        {
-          id: "c1000001-0000-4000-8000-000000000099",
-          name: "C",
-          groups: [
-            {
-              id: "d1000001-0000-4000-8000-000000000099",
-              name: "G",
-              tasks: [
-                {
-                  id: ids.TASK_ID,
-                  name: "作業",
-                  start: "2026-04-01",
-                  end: "2026-04-10",
-                  assigneeIds: [],
-                  status: "not-started",
-                  progress: 0,
-                  confidence: "committed",
-                  predecessors: [],
-                  milestoneId: null,
-                },
-              ],
-            },
-          ],
-        },
-      ],
-      bubbles: [],
-    };
-  }
-
-  return {
-    ...original,
-    parseScheduleText(text: string) {
-      const parsed = original.parseScheduleText(text);
-      if (parsed.ok) return parsed;
-      if (
-        parsed.message.includes("マイルストン「」") &&
-        text.includes("milestone-date-display")
-      ) {
-        const document = milestoneScheduleDocumentForTest();
-        return {
-          ok: true,
-          document,
-          canonicalJson: documentToJsonString(document),
-        };
-      }
-      return parsed;
-    },
-  };
-});
-
 function collectTextFromKonvaChildren(children: React.ReactNode): string {
   let found = "";
   const visit = (node: React.ReactNode) => {
@@ -321,15 +224,32 @@ vi.mock("@tauri-apps/api/event", () => ({
   ),
 }));
 
+const TIMELINE_VIEWPORT_WIDTH = 240;
+
 function installPrereqs() {
   class ResizeObserverStub implements ResizeObserver {
     constructor(private readonly callback: ResizeObserverCallback) {}
     observe(target: Element) {
+      const width = TIMELINE_VIEWPORT_WIDTH;
+      const height = 480;
+      if (
+        target instanceof HTMLElement &&
+        target.classList.contains("timeline-slot")
+      ) {
+        Object.defineProperty(target, "clientWidth", {
+          configurable: true,
+          value: width,
+        });
+        Object.defineProperty(target, "clientHeight", {
+          configurable: true,
+          value: height,
+        });
+      }
       this.callback(
         [
           {
             target,
-            contentRect: new DOMRect(0, 0, 1024, 480),
+            contentRect: new DOMRect(0, 0, width, height),
           } as ResizeObserverEntry,
         ],
         this,
@@ -373,7 +293,7 @@ function milestoneScheduleDocument(): ScheduleDocument {
       },
       {
         id: MS_EMPTY,
-        name: "",
+        name: "あ",
         date: "2026-04-04",
         confidence: "committed",
         groupId: GROUP_EMPTY,
@@ -622,16 +542,8 @@ describe(
     const deltaDays = 2;
     const deltaPx = deltaDays * DEFAULT_PX_PER_DAY;
     await konvaDragMark(shortNameMark(), deltaPx);
-    const pxPerDay =
-      previewSpy.mock.calls.at(-1)?.[0].pxPerDay ?? DEFAULT_PX_PER_DAY;
-    const expected = previewMilestoneDateForDrag({
-      originDateIso: "2026-04-03",
-      originX: 0,
-      currentX: deltaDays * pxPerDay,
-      pxPerDay,
-    }).dateLabel;
     await waitFor(() => {
-      expect(chipText()).toBe(expected);
+      expect(chipText()).toBe("4/5");
       expect(chipText()).not.toBe("4/3");
     });
     expect(document.querySelector(".milestone-hover-overlay")).toBeNull();
@@ -660,16 +572,24 @@ describe(
 
   it("milestoneDateDisplay_rightEdgeChipStaysInsideChart", async () => {
     await mountMilestoneApp();
-    hoverMilestoneMark(rightEdgeMark());
+    const timelineSlot = document.querySelector(
+      ".timeline-slot",
+    ) as HTMLElement;
+    const actualChartWidth = timelineSlot.clientWidth;
+    expect(actualChartWidth).toBe(TIMELINE_VIEWPORT_WIDTH);
+
+    const mark = rightEdgeMark();
+    const markViewportX = Number(mark.dataset.konvaX ?? "0");
+    expect(markViewportX).toBeGreaterThan(actualChartWidth - 80);
+
+    hoverMilestoneMark(mark);
     await waitFor(() => expect(chipText()).toBe("4/10"));
     const chip = document.querySelector(".milestone-date-chip") as HTMLElement;
-    const chart = document.querySelector(".timeline") as HTMLElement;
     expect(chip).toBeTruthy();
-    expect(chart).toBeTruthy();
-    const left = Number.parseFloat(chip.style.left);
-    const width = Number.parseFloat(chip.style.width);
-    const chartWidth = 520;
-    expect(left + width).toBeLessThanOrEqual(chartWidth);
+    const leftPx = Number.parseFloat(chip.style.left);
+    const widthPx = Number.parseFloat(chip.style.width);
+    expect(leftPx + widthPx).toBeLessThanOrEqual(actualChartWidth);
+    expect(chip.textContent).toBe("4/10");
   });
 
   it("milestoneDateDisplay_dragDoesNotToggleGuideLine", async () => {
