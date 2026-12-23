@@ -1641,6 +1641,11 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `editCommit_sidebarAddClearsTaskSoDragAndRetargetStart` | EDIT-24 |
 | 同上 | `editCommit_chartBarEditClearsTaskSoDragAndRetargetStart` | EDIT-24 |
 | `SpeechBubbleFill.dom.test.tsx` | `speechBubbleFill_shellHasFillAndBodyIsClearAtFivePlaces` | EDIT-24 |
+| `ftMatrixCases.test.ts` | `ftMatrixCases_defaultKeepsSidebarAndBarOnly` | EDIT-24 |
+| 同上 | `ftMatrixCases_fullEnvReturnsAllFivePlaces` | EDIT-24 |
+| 同上 | `ftMatrixCases_compoundTableKeepsAllNonPlaceAxesOnSidebarAndBar` | EDIT-24 |
+| 同上 | `ftMatrixCases_tableWithoutPlacesReturnsAllRows` | EDIT-24 |
+| 同上 | `ftMatrixCases_objectRowsUsePlaceField` | EDIT-24 |
 | `speechBubbleFill.guard.test.ts` | `speechBubbleFill_guardRejectsFillOnBody` | EDIT-24 |
 | `SpeechBubbleBorderContrast.dom.test.tsx` | `speechBubbleBorderContrast_darkBorderAndTailMeetContrastAtFivePlaces` | EDIT-24 |
 | 同上 | `speechBubbleBorderContrast_darkCollapsedSelectedEditingAndFillKeepStrokeAtFivePlaces` | EDIT-24 |
