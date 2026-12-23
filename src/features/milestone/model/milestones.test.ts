@@ -44,6 +44,7 @@ function task(overrides: Partial<Task> & Pick<Task, "id" | "name">): Task {
 }
 
 describe("validateNewMilestone", () => {
+  // spec: EDIT-07-ADD-VALIDATE
   it("rejects a blank name and an empty or impossible date", () => {
     expect(validateNewMilestone({ name: "   ", date: "2026-04-01" })).toBe(
       "名前を入力してください",
@@ -64,6 +65,7 @@ describe("validateNewMilestone", () => {
 });
 
 describe("appendMilestone", () => {
+  // spec: EDIT-07-ADD-APPEND
   it("appends a milestone without sorting or rejecting duplicates", () => {
     const later = milestone({ id: MS_A, name: "要件確定", date: "2026-04-01" });
     const earlier = milestone({ id: MS_B, name: "要件確定", date: "2026-03-01" });
@@ -76,6 +78,7 @@ describe("appendMilestone", () => {
 });
 
 describe("removeMilestone", () => {
+  // spec: EDIT-07-DELETE
   it("removes the milestone and clears only matching milestoneId", () => {
     const linked = task({
       id: TASK_A,
@@ -132,6 +135,7 @@ describe("removeMilestone", () => {
 });
 
 describe("uniqueScheduleId", () => {
+  // spec: EDIT-07-UNIQUE-ID
   it("skips ids already used by a category, group, task, or milestone", () => {
     const categories: Category[] = [
       {
@@ -169,6 +173,7 @@ describe("uniqueScheduleId", () => {
 });
 
 describe("milestoneFilterAfterDelete", () => {
+  // spec: EDIT-07-DELETE-FILTER
   it("resets the milestone filter only when it is the deleted id", () => {
     expect(milestoneFilterAfterDelete(MS_A, MS_A)).toBe("all");
     expect(milestoneFilterAfterDelete("all", MS_A)).toBe("all");
@@ -180,6 +185,7 @@ describe("milestoneFilterAfterDelete", () => {
 });
 
 describe("milestoneLinkedByAnyTask", () => {
+  // spec: EDIT-07-LINKED-TASKS
   it("reports whether any task points at the milestone", () => {
     const categories: Category[] = [
       {
@@ -207,6 +213,7 @@ describe("applyMilestoneEdit", () => {
     { id: GRP_B, name: "H" },
   ];
 
+  // spec: EDIT-07-EDIT-APPLY
   it("updates groupId and keeps array order and id", () => {
     const milestones = [
       milestone({ id: MS_A, name: "A", date: "2026-04-01" }),
@@ -223,6 +230,7 @@ describe("applyMilestoneEdit", () => {
     expect(next[1]?.groupId).toBe(GRP);
   });
 
+  // spec: EDIT-07-EDIT-APPLY
   it("keeps the original name when the patch name is only spaces", () => {
     const milestones = [milestone({ id: MS_A, name: "要件確定", date: "2026-04-01" })];
     const next = applyMilestoneEdit(milestones, MS_A, groups, {
@@ -255,6 +263,7 @@ describe("ensureMilestoneGroupForAdd", () => {
   ];
   const taken = new Set<string>();
 
+  // spec: EDIT-07-GROUP-PICK
   it("uses the preferred group when it exists", () => {
     const result = ensureMilestoneGroupForAdd(
       groups,
@@ -266,6 +275,7 @@ describe("ensureMilestoneGroupForAdd", () => {
     expect(result.milestoneGroups).toBe(groups);
   });
 
+  // spec: EDIT-07-GROUP-PICK
   it("falls back to the first group when the preferred id is missing", () => {
     const result = ensureMilestoneGroupForAdd(
       groups,

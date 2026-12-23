@@ -4,7 +4,7 @@
 
 ## 方針
 
-自動テストの対象は、共有 `src/model/` と各 `src/features/<feature>/model/` の純粋関数（マイルストーンを含む）、Rust 側のパス検査、および `src/**/*.test.tsx`（jsdom）で描くコンポーネントの DOM 特性である。吹き出しの機能シナリオ試験は `src/features/speech-bubble/feature-tests/` と回帰ピン用の `src/features/speech-bubble/feature-tests/regression/`、CSS の構造ガード試験は `src/features/speech-bubble/guards/` に置く。TypeScript の構造ガードは ESLint が見る。Konva の描画、Tauri のダイアログ、ファイルの監視、配布物は、手で確かめる。
+自動テストの対象は、共有 `src/model/` と各 `src/features/<feature>/model/` の純粋関数（マイルストーンを含む）、Rust 側のパス検査、および `src/**/*.test.tsx`（jsdom）で描くコンポーネントの DOM 特性である。吹き出しの機能シナリオ試験は `src/features/speech-bubble/feature-tests/` と回帰ピン用の `src/features/speech-bubble/feature-tests/regression/`、マイルストンの主 FT は `src/features/milestone/feature-tests/`、CSS の構造ガード試験は `src/features/speech-bubble/guards/` に置く。TypeScript の構造ガードは ESLint が見る。Konva の描画、Tauri のダイアログ、ファイルの監視、配布物は、手で確かめる。
 
 どの機能 ID も、自動テストか下の手動テストケースの少なくとも一方に対応づける。
 
@@ -24,7 +24,8 @@
 | エージェント向け文書 | `npm run check:agent-docs` | 根の `AGENTS.md`、`docs/agents-*.md`、`docs/architecture-principles.md`、`docs/feature-notes/*.md`、`.cursor/rules/*.mdc`、各スキルの `SKILL.md` とスキル直下の `reference.md` と `references/*.md`、`src/features/*/AGENTS.md` と `src/features/*/docs/*.md` の相対リンク（ファイルまたは既存ディレクトリ。`#` アンカーは見ない）。コードフェンス内とインラインの `` `...` `` 内は無視。`[text][ref]` 形式と HTML の `href` は見ない。`SKILL.md` の frontmatter に空でない `name` と `description`。スリム化した `implement-change`（入口 `SKILL.md` に `## 着手前` と `## 完了条件`、四つの `references/*.md` に各見出しが1回、入口から四ファイルへリンク）と `review-pr`（`SKILL.md` と `reference.md`。`review-implementation` ディレクトリは無いこと）の骨格。自動検査が無い普遍規則の文言（`keyCode` 229、blur、4.5:1、`:root`、表示モードとの交点、P-AG-04、ゾーンを主語、状態機械、REVIEW.md の指摘、足さない判断だけを書いて完了にしない など）が implement-change か `docs/feature-notes/` に残っていること。`review-pr/reference.md` は「表示モードとの交点」で意図した「対象外」「未記載」以外の空マスを見ること。builder と review-pr は索引の領域メモから feature-notes を読むこと。各 `src/features/<feature>/` の索引対象ファイルは先頭に `// 責務:` 行が要り、当該 `src/features/<feature>/AGENTS.md` のマーカー囲み「ファイル索引」がそれと一致すること。`alwaysApply` ルールと根の `AGENTS.md` のバイト数を標準出力へ出す |
 | 回帰の対応 | `npm run check:regression-coverage` | 全機能の見出し、操作名、MCP ツール名、既存の手動ケースが [regression-matrix.md](regression-matrix.md) と [regression-tc.md](regression-tc.md) の項目と一致すること。対応表と付録の行は `|` で閉じ、閉じたあとに引用を続けないこと。注記の一部分では通さない。自動済みのテスト名と、番号付き手順の操作と期待が実在すること。付録 ID の追加と削除は、検査スクリプトの承認済みハッシュを変える。一部自動は計算だけが既存のテストで、残りは自動化予定か手動のままである。自動化予定と手動のままは合格にしない。振る舞いの正しさは保証しない |
 | 吹き出し FT 対応表 | `npm run check:speech-bubble-ft-map` | 仕様単位カタログの正本は [spec-units.json](../src/features/speech-bubble/docs/spec-units.json)。主 FT と仕様単位の対応の正本は `feature-tests/` 直下と、機能外の主 FT 9 ファイル（`src/model/exportHtml.test.ts`、`src/model/exportExcel.test.ts`、`src/model/explainOverlayLayout.test.ts`、`src/hooks/appKeyboard.test.ts`、`src/hooks/schedule/useScheduleFilters.explainBubbleCollapse.test.ts`、`src/features/speech-bubble/model/chartBubbleRetarget.test.ts`、`src/features/speech-bubble/model/chartMilestoneBubbleLayout.test.ts`、`src/features/speech-bubble/model/speechBubbleContextMenu.test.ts`、`src/features/speech-bubble/model/speechBubbleVisibility.test.ts`）の `// spec:` 注釈。カタログの検証（`fivePlaces` は `required` か `n/a` のみ。`representative` は不可）、未知の仕様単位 ID、カタログ各行の主 FT または `noMainFtReason`、`fivePlaces=required` の5か所カバレッジ（主 FT の試験名トークンで sidebar／bar／milestone／predecessor／connection が揃うか、試験本体の `for…of` が解決した配列に実際に5か所（`sidebar/row` は sidebar とみなす）を含みループ変数を本文で参照する場合、同ファイルの参照ヘルパー本文の AST 上の文字列リテラル・識別子で5か所が揃うこと。コメントは場所トークンに数えない。試験名の `FivePlaces` などの部分一致では飛ばさない）、`regression/` と `guards/` への `// spec:` 禁止、`feature-tests` に `regression` 以外のサブディレクトリが無いこと、`it.each` 先頭列の読取、生成 [ft-map.md](../src/features/speech-bubble/docs/ft-map.md) との一致（`npm run generate:speech-bubble-ft-map` で再生成すべき鮮度）。定量表の件数と実数の一致（いま 68 / 64 / 11 / 36 / 37 の5行）。上記 9 ファイルが機能 `AGENTS.md`、`docs/testing.md`、`docs/architecture-principles.md`、`docs/development.md`、本表、`docs/agents-doc-update-map.md` に列挙されていること。回帰試験は主 FT ではない。振る舞いの正しさは保証しない |
-| 機能 FT 対応表（汎用コマンド） | `npm run check:feature-ft-map` | **現時点**は吹き出し向けの `check:speech-bubble-ft-map` と同じ検査を走らせる。`spec-units.json` を持つ別機能がすでにある場合は未実装として失敗する。`generate:feature-ft-map` と `generate:speech-bubble-ft-map` も同様に吹き出しだけが対象である。上の吹き出し FT 対応表の行に主 FT 9 ファイルと検査内容の正本がある。振る舞いの正しさは保証しない |
+| マイルストン FT 対応表 | `npm run check:feature-ft-map`（マイルストン分） | 仕様単位カタログの正本は [spec-units.json](../src/features/milestone/docs/spec-units.json)。主 FT と仕様単位の対応の正本は `src/features/milestone/feature-tests/` 直下と、`feature-tests/` 外の主 FT 6 ファイル（`src/features/milestone/model/excelMilestone.test.ts`、`src/features/milestone/model/milestoneBandLayout.test.ts`、`src/features/milestone/model/milestoneField.test.ts`、`src/features/milestone/model/milestoneHoverLabel.test.ts`、`src/features/milestone/model/milestones.test.ts`、`src/features/milestone/model/timelineBodyGuideMilestones.test.ts`）の `// spec:` 注釈。カタログの検証、未知の仕様単位 ID（全機能カタログ ID の和集合）、カタログ各行の主 FT または `noMainFtReason`、`regression/` と `guards/` への `// spec:` 禁止、`feature-tests` に `regression` 以外のサブディレクトリが無いこと、`it.each` 先頭列の読取、生成 [ft-map.md](../src/features/milestone/docs/ft-map.md) との一致（`npm run generate:feature-ft-map` で再生成すべき鮮度）。定量表の件数と実数の一致（いま 37 / 29 / 0 / 0 の4行）。上記 6 ファイルが機能 `AGENTS.md`、`docs/testing.md`、`docs/architecture-principles.md`、`docs/development.md`、本表、`docs/agents-doc-update-map.md` に列挙されていること。回帰試験は主 FT ではない。振る舞いの正しさは保証しない |
+| 機能 FT 対応表（汎用コマンド） | `npm run check:feature-ft-map` | `spec-units.json` がある機能（いまは吹き出しとマイルストン）を順に検査する。吹き出し向けの詳細は上の吹き出し FT 対応表の行、マイルストン向けはマイルストン FT 対応表の行が正本である。`// spec:` の未知 ID は全カタログ ID の和集合で判定する。`check:speech-bubble-ft-map` は吹き出しのカタログだけを未知 ID の判定に使う。振る舞いの正しさは保証しない |
 | 循環 import | `npm run check:madge-circular-baseline` | madge とベースライン JSON の一致。**CI frontend で失敗扱い** |
 | 重複（警告） | `npm run check:architecture-warn` | jscpd のみ。重複率の上限を超えても CI では失敗にしない。上限は [scripts/check-architecture-warn.mjs](../scripts/check-architecture-warn.mjs) の `--threshold` |
 | カバレッジ | `npm run test:coverage` | Vitest coverage。閾値を下回ると CI で失敗する。数値は [vitest.config.ts](../vitest.config.ts) の `coverage.thresholds`。上げ方と緩和時の記載は [開発ガイド](development.md) |
@@ -264,7 +265,10 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scripts/how-to-citations.test.mjs` | `extractFileHeadingCitations finds citations in markdown` | SET-05 |
 | `scripts/check-madge-circular-baseline.test.mjs` | `check-madge-circular-baseline matches madge-circular-baseline.json` | — |
 | `scripts/check-feature-ft-map.test.mjs` | `check-feature-ft-map passes on the repository` | — |
-| 同上 | `non-speech-bubble feature with spec-units.json fails` | — |
+| 同上 | `feature with spec-units.json but no ft-map fails` | — |
+| 同上 | `unknown spec id belonging to no catalog fails generic check` | — |
+| 同上 | `other feature catalog id does not fail generic check` | — |
+| 同上 | `other feature catalog id does not fail speech-bubble check` | — |
 | `scripts/check-speech-bubble-ft-map.test.mjs` | `check-speech-bubble-ft-map passes on the repository` | EDIT-24 |
 | 同上 | `unknown spec ID in // spec: comment fails` | EDIT-24 |
 | 同上 | `missing // spec: for a covered unit fails` | EDIT-24 |
@@ -1091,11 +1095,11 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `filters notes from the note search field` | FILTER-02 |
 | 同上 | `keeps only overdue tasks from the due menu` | FILTER-05 |
 | 同上 | `keeps broken-link endpoints from the relation menu` | FILTER-06 |
-| 同上 | `filters by milestone and keeps selection only for the same row` | FILTER-07 |
+| `MilestoneFilter.dom.test.tsx` | `filters by milestone and keeps selection only for the same row` | FILTER-07 |
 | 同上 | `shows all and none only for an empty milestone query` | FILTER-07 |
 | 同上 | `caps milestone candidates and keeps the overflow note outside the list` | FILTER-07 |
 | 同上 | `replaces a closed milestone label when typing again` | FILTER-07 |
-| 同上 | `toggles lineage from the toolbar and the task menu` | FILTER-08 |
+| `searchErrorKeys.dom.test.tsx` | `toggles lineage from the toolbar and the task menu` | FILTER-08 |
 | 同上 | `hides a finished group and still offers it when adding` | FILTER-04, FILTER-09 |
 | 同上 | `filters confidence and clears the selection` | FILTER-10 |
 | 同上 | `filters tags and clears one chip without clearing lineage` | FILTER-12 |
@@ -1107,8 +1111,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `clears only the tag selection from the tag button` | FILTER-12 |
 | 同上 | `drops a deleted tag from the selection` | FILTER-12 |
 | 同上 | `scrolls field-filter rows inside the panel` | FILTER-13 |
-| 同上 | `hides milestone bands and marks from the panel and the menu` | FILTER-11, FILTER-13 |
-| 同上 | `leaves task selection still while the diff list is focused` | FILE-07 |
+| `MilestoneBandFilter.dom.test.tsx` | `hides milestone bands and marks from the panel and the menu` | FILTER-11, FILTER-13 |
+| `searchErrorKeys.dom.test.tsx` | `leaves task selection still while the diff list is focused` | FILE-07 |
 | 同上 | `focuses the diff list from the keyboard and the chart from a click` | FILE-07 |
 | 同上 | `copies the diff text without opening the column` | FILE-07, NAV-07 |
 | 同上 | `moves the menu with arrows home and end and closes it with escape` | FILE-01 |
@@ -1121,8 +1125,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `focuses the detail name on enter unless search is focused` | EDIT-04 |
 | 同上 | `keeps a duplicate unsaved while composing and closes it with escape` | EDIT-04, EDIT-14 |
 | 同上 | `opens the note with ctrl+n and shows the shortcut` | EDIT-06 |
-| 同上 | `does not delete a milestone from the delete key` | EDIT-07 |
-| 同上 | `opens add dialogs from shortcuts and skips them while typing or linking` | EDIT-07, EDIT-08, EDIT-14, EDIT-15, NAV-07 |
+| `MilestoneDeleteKey.dom.test.tsx` | `does not delete a milestone from the delete key` | EDIT-07 |
+| `searchErrorKeys.dom.test.tsx` | `opens add dialogs from shortcuts and skips them while typing or linking` | EDIT-07, EDIT-08, EDIT-14, EDIT-15, NAV-07 |
 | 同上 | `opens delete confirmation unless search is focused` | EDIT-09 |
 | 同上 | `undoes and redoes a move unless search is focused` | EDIT-10 |
 | 同上 | `cuts copies pastes and selects all in the name field` | EDIT-04 |

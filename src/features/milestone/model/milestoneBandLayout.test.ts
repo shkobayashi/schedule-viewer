@@ -26,6 +26,7 @@ function milestone(
 }
 
 describe("layoutMilestonesInGroup", () => {
+  // spec: VIEW-04-BAND-LANE-OVERLAP
   it("stacks diamonds on the same day and reuses a lane after they end", () => {
     const crowded = Array.from({ length: 8 }, (_, index) => {
       const id = `00000000-0000-4000-8000-0000000001${index.toString(16)}`;
@@ -49,6 +50,7 @@ describe("layoutMilestonesInGroup", () => {
     expect(lanes.get(later.id)).toBe(0);
   });
 
+  // spec: VIEW-04-BAND-LANE-OVERLAP
   it("keeps a long name on one lane when the diamonds do not overlap", () => {
     const lanes = layoutMilestonesInGroup(
       [
@@ -68,6 +70,7 @@ describe("layoutMilestonesInGroup", () => {
     expect(lanes.get(MS_B)).toBe(0);
   });
 
+  // spec: VIEW-04-BAND-LANE-OVERLAP
   it("splits a lane when diamonds overlap", () => {
     const lanes = layoutMilestonesInGroup(
       [
@@ -82,6 +85,7 @@ describe("layoutMilestonesInGroup", () => {
     expect(lanes.get(MS_A)).not.toBe(lanes.get(MS_B));
   });
 
+  // spec: VIEW-04-BAND-LABEL-TRUNCATE
   it("adds an export lane only when the full name runs past the next diamond", () => {
     const fit = layoutMilestonesInGroup(
       [
@@ -110,6 +114,7 @@ describe("layoutMilestonesInGroup", () => {
 });
 
 describe("milestoneGroupIdAtBandY", () => {
+  // spec: EDIT-07-BAND-GROUP-AT-Y
   it("returns the group for a y inside a block and null outside", () => {
     const layout = layoutMilestoneBand(
       [
@@ -149,6 +154,7 @@ describe("milestoneGroupIdAtBandY", () => {
 describe("layoutMilestoneBand", () => {
   const other = GRP_B;
 
+  // spec: VIEW-04-BAND-LABEL-TRUNCATE
   it("truncates a lone screen label at the 24 full-width character cap", () => {
     const longName = "あ".repeat(30);
     const layout = layoutMilestoneBand(
@@ -166,6 +172,7 @@ describe("layoutMilestoneBand", () => {
     expect(label!.length).toBeLessThan(longName.length);
   });
 
+  // spec: VIEW-04-BAND-LABEL-TRUNCATE
   it("cuts a screen label before the next diamond on the same lane", () => {
     const layout = layoutMilestoneBand(
       [{ id: GRP, name: "G" }],
@@ -184,6 +191,7 @@ describe("layoutMilestoneBand", () => {
     expect(layout.displayLabels.get(MS_B)).toBe("次");
   });
 
+  // spec: VIEW-04-BAND-GROUP-STACK FILTER-11-GROUP-VISIBILITY
   it("skips empty groups and hidden groups", () => {
     const layout = layoutMilestoneBand(
       [
@@ -211,6 +219,7 @@ describe("layoutMilestoneBand", () => {
     expect(layout.totalHeight).toBe(26);
   });
 
+  // spec: FILTER-13-HIDE-MARK-BAND
   it("skips milestones hidden by FILTER-13", () => {
     const layout = layoutMilestoneBand(
       [{ id: GRP, name: "G" }],
@@ -233,6 +242,7 @@ describe("layoutMilestoneBand", () => {
 describe("toggleMilestoneGuideLinesForGroup", () => {
   const OTHER = "00000000-0000-4000-8000-000000000099";
 
+  // spec: VIEW-04-GUIDE-GROUP-TOGGLE
   it("turns on every id in the group when none are on", () => {
     const prev = new Set<string>([OTHER]);
     const next = toggleMilestoneGuideLinesForGroup(prev, [MS_A, MS_B]);
@@ -241,6 +251,7 @@ describe("toggleMilestoneGuideLinesForGroup", () => {
     expect(next.has(OTHER)).toBe(true);
   });
 
+  // spec: VIEW-04-GUIDE-GROUP-TOGGLE
   it("turns off every id in the group when any are on", () => {
     const prev = new Set([MS_A, OTHER]);
     const next = toggleMilestoneGuideLinesForGroup(prev, [MS_A, MS_B]);
@@ -249,6 +260,7 @@ describe("toggleMilestoneGuideLinesForGroup", () => {
     expect(next.has(OTHER)).toBe(true);
   });
 
+  // spec: VIEW-04-GUIDE-GROUP-TOGGLE
   it("turns off every id in the group when all are on", () => {
     const prev = new Set([MS_A, MS_B]);
     const next = toggleMilestoneGuideLinesForGroup(prev, [MS_A, MS_B]);
@@ -267,6 +279,7 @@ describe("milestoneMarkGuideGeometry", () => {
   const laneHeight = 26;
   const laneCenterY = laneHeight / 2;
 
+  // spec: VIEW-04-GUIDE-LINE-GEOM
   it("underlines from diamond left through label gap to visible name width", () => {
     const guide = milestoneMarkGuideGeometry(
       diamondSize,
@@ -284,6 +297,7 @@ describe("milestoneMarkGuideGeometry", () => {
     expect(guide.bandVerticalY2).toBe(laneHeight - laneCenterY);
   });
 
+  // spec: VIEW-04-GUIDE-LINE-GEOM
   it("extends band vertical line to the band bottom", () => {
     const bandTotal = 52;
     const blockOffset = 26;
@@ -313,6 +327,7 @@ describe("milestoneMarkGuideGeometry", () => {
     expect(guide.underlineY).toBeLessThan(laneHeight - laneCenterY);
   });
 
+  // spec: VIEW-04-GUIDE-LINE-GEOM
   it("does not extend underline past truncated display name", () => {
     const truncated = truncateMilestoneLabel(
       "あ".repeat(30),
