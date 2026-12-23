@@ -61,6 +61,16 @@ describe("speech-bubble eslint rules (RuleTester)", () => {
         filename: snapTargetFile,
         errors: [{ messageId: "forbidden" }],
       },
+      {
+        code: "const x = bubble.candidate.kind;",
+        filename: snapTargetFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+      {
+        code: "const x = target?.kind;",
+        filename: snapTargetFile,
+        errors: [{ messageId: "forbidden" }],
+      },
     ],
   });
 
@@ -279,6 +289,39 @@ describe("speech-bubble eslint rules (eslint.config.js file globs)", () => {
       0,
     );
   });
+
+  it("runs fill rule on SidebarBubbles when bodyFillStyle is present", async () => {
+    const sidebarPath = path.join(
+      repoRootResolved,
+      "src/features/speech-bubble/components/SidebarBubbles.tsx",
+    );
+    const bad = await eslint.lintText(
+      `
+export function SidebarBubbles() {
+  const bodyFillStyle = {};
+  return null;
+}
+`,
+      { filePath: sidebarPath },
+    );
+    assert.ok(ruleErrors(bad, "speech-bubble/no-fill-on-body").length >= 1);
+  });
+
+  const fillTargetPathsNoDecisionKindFalsePositive = [
+    "src/features/speech-bubble/components/SidebarBubbles.tsx",
+    "src/features/speech-bubble/components/SpeechBubbleLayer.tsx",
+    "src/features/speech-bubble/components/SpeechBubblePaintedBoxes.tsx",
+  ];
+
+  for (const rel of fillTargetPathsNoDecisionKindFalsePositive) {
+    it(`does not run fill rule for decision.kind only in ${path.basename(rel)}`, async () => {
+      const filePath = path.join(repoRootResolved, rel);
+      const results = await eslint.lintText("const x = decision.kind;", {
+        filePath,
+      });
+      assert.equal(ruleErrors(results, "speech-bubble/no-fill-on-body").length, 0);
+    });
+  }
 
   it("runs fill rule on SpeechBubbleBox targets only", async () => {
     const boxPath = path.join(

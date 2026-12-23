@@ -23,7 +23,9 @@ const rule = {
       if (obj.type === "MemberExpression" || obj.type === "OptionalMemberExpression") {
         if (obj.computed) return false;
         if (obj.property.type !== "Identifier") return false;
-        return obj.property.name === "target";
+        return (
+          obj.property.name === "target" || obj.property.name === "candidate"
+        );
       }
       return false;
     }
