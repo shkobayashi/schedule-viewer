@@ -2777,7 +2777,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `dependencies.ts` | 破綻の境界と系統は未テスト。線の追加、除去、当たり、見えている行のリンク（`outline` のタスク含む）はテストしている。循環の検出は、`taskEditCycles.test.ts` が `scheduleSemantics.ts` 側でもテストしている |
 | `timeline.ts` | ズーム段階は未テスト。期限超過とイナズマ線は `statusCatalog.test.ts` から `isOverdue` と `lightningDate` を間接的にテストしている |
 | `src/features/milestone/model/milestones.ts` | マイルストン超過は未テスト。追加・編集・削除とグループ生成はテストしている |
-| `src/features/milestone/model/milestoneBandLayout.ts` | 段の割り当てと帯レイアウト、点線の幾何、グループガイドの切り替えはテストしている |
 | `rows.ts` | ノート、マイルストン、確度以外の絞り込み、`computeVisibleRows`、折りたたみは未テスト。追加と複製で外す絞り込みはテストしている |
 | `exportFilename.ts` | 未テスト。Rust 側が似たファイル名処理をテストしている |
 | `scheduleFile.ts` | Tauri とブラウザの I/O は未テスト |
