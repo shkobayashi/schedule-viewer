@@ -353,7 +353,7 @@ function functionBodyText(name: string, sf: ts.SourceFile): string | null {
   return found.body.getText(sf);
 }
 
-function collectLocalCalleeNames(callback: ts.Expression, sf: ts.SourceFile): Set<string> {
+function collectLocalCalleeNames(callback: ts.Expression): Set<string> {
   const names = new Set<string>();
   const fn = unwrapExpression(callback);
   if (!ts.isArrowFunction(fn) && !ts.isFunctionExpression(fn)) return names;
@@ -414,7 +414,7 @@ function allFivePlacesPresentInSource(source: string): boolean {
 function testCallbackCoversFivePlaces(callback: ts.Expression, sf: ts.SourceFile): boolean {
   if (callbackBodyHasFivePlaceForOf(callback)) return true;
   let source = callback.getText(sf);
-  for (const name of collectLocalCalleeNames(callback, sf)) {
+  for (const name of collectLocalCalleeNames(callback)) {
     const fnBody = functionBodyText(name, sf);
     if (fnBody != null) {
       source += `\n${fnBody}`;
