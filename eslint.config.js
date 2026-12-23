@@ -21,31 +21,52 @@ const speechBubblePublicModelImportPath =
 const milestonePublicModelImportPath =
   "(?:model/milestones|model/milestoneBandLayout|model/milestoneField|model/milestoneHoverLabel|model/excelMilestone|model/timelineBodyGuideMilestones)";
 
-const speechBubbleExternalImportPattern = {
-  regex: `features/speech-bubble/(?!(?:${speechBubblePublicImportPath})(?:\\.tsx?)?$).+`,
-  message:
-    "features/speech-bubble の公開モジュール以外は機能外から import しない（一覧の正は eslint.config.js）",
-};
+/** 機能外から features/<feature>/ へ import するときの no-restricted-imports パターン */
+function featureExternalImportPattern(featureSlug, publicImportPath, message) {
+  return {
+    regex: `features/${featureSlug}/(?!(?:${publicImportPath})(?:\\.tsx?)?$).+`,
+    message,
+  };
+}
 
-const milestoneExternalImportPattern = {
-  regex: `features/milestone/(?!(?:${milestonePublicImportPath})(?:\\.tsx?)?$).+`,
-  message:
-    "features/milestone の公開モジュール以外は機能外から import しない（一覧の正は eslint.config.js）",
-};
+/**
+ * クロス機能 import の no-restricted-imports パターン。
+ * 相対 `../../<feature>/...` と `features/<feature>/...` のどちらもパスセグメント `<feature>/` で検出する。
+ */
+function featureCrossFeatureImportPattern(
+  featureSlug,
+  publicModelImportPath,
+  message,
+) {
+  return {
+    regex: `(?:features/)?${featureSlug}/(?!(?:${publicModelImportPath})(?:\\.tsx?)?$).+`,
+    message,
+  };
+}
 
-/** クロス機能: 相対 `../../milestone/...` と `features/milestone/...` のどちらもパスセグメント `milestone/` で検出する */
-const milestoneCrossFeatureImportPattern = {
-  regex: `(?:features/)?milestone/(?!(?:${milestonePublicModelImportPath})(?:\\.tsx?)?$).+`,
-  message:
-    "他機能から milestone/ を import するときは公開 model/ のみ（hooks/・components/ は不可。一覧の正は eslint.config.js）",
-};
+const speechBubbleExternalImportPattern = featureExternalImportPattern(
+  "speech-bubble",
+  speechBubblePublicImportPath,
+  "features/speech-bubble の公開モジュール以外は機能外から import しない（一覧の正は eslint.config.js）",
+);
 
-/** クロス機能: 相対 `../../speech-bubble/...` と `features/speech-bubble/...` のどちらもパスセグメント `speech-bubble/` で検出する */
-const speechBubbleCrossFeatureImportPattern = {
-  regex: `(?:features/)?speech-bubble/(?!(?:${speechBubblePublicModelImportPath})(?:\\.tsx?)?$).+`,
-  message:
-    "他機能から speech-bubble/ を import するときは公開 model/ のみ（hooks/・components/ は不可。一覧の正は eslint.config.js）",
-};
+const milestoneExternalImportPattern = featureExternalImportPattern(
+  "milestone",
+  milestonePublicImportPath,
+  "features/milestone の公開モジュール以外は機能外から import しない（一覧の正は eslint.config.js）",
+);
+
+const milestoneCrossFeatureImportPattern = featureCrossFeatureImportPattern(
+  "milestone",
+  milestonePublicModelImportPath,
+  "他機能から milestone/ を import するときは公開 model/ のみ（hooks/・components/ は不可。一覧の正は eslint.config.js）",
+);
+
+const speechBubbleCrossFeatureImportPattern = featureCrossFeatureImportPattern(
+  "speech-bubble",
+  speechBubblePublicModelImportPath,
+  "他機能から speech-bubble/ を import するときは公開 model/ のみ（hooks/・components/ は不可。一覧の正は eslint.config.js）",
+);
 
 /** 共有層が機能の hooks / components / operations を import しない */
 const sharedLayerFeatureUiImportGroup = [
