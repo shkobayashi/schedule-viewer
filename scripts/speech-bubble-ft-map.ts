@@ -318,12 +318,21 @@ export function renderSpeechBubbleFtMap(root: string): string {
   return renderFtMapMarkdown(result);
 }
 
+type FtMapRenderMode = "withSummary" | "noSummary" | "compactRefs";
+
 function renderFtMapMarkdown(result: CollectAnnotatedTestsResult): string {
-  const includeSummary = buildFtMapBody(result, true).join("\n").length <= 25000;
-  return buildFtMapBody(result, includeSummary).join("\n");
+  const modes: FtMapRenderMode[] = ["withSummary", "noSummary", "compactRefs"];
+  for (const mode of modes) {
+    const text = buildFtMapBody(result, mode).join("\n");
+    if (text.length <= 25000) return text;
+  }
+  const fallback = buildFtMapBody(result, "compactRefs").join("\n");
+  throw new Error(`ft-map.md が 25000 文字を超える (${fallback.length} 文字)。要約または主 FT 表の圧縮が足りない。`);
 }
 
-function buildFtMapBody(result: CollectAnnotatedTestsResult, includeSummary: boolean): string[] {
+function buildFtMapBody(result: CollectAnnotatedTestsResult, mode: FtMapRenderMode): string[] {
+  const includeSummary = mode === "withSummary";
+  const compactRefs = mode === "compactRefs";
   const { catalog, tests, regressionByFile, regressionTotal } = result;
   const byUnit = new Map<string, FtTestRef[]>();
   for (const unit of catalog) byUnit.set(unit.id, []);
@@ -375,7 +384,10 @@ function buildFtMapBody(result: CollectAnnotatedTestsResult, includeSummary: boo
     "",
   ];
 
-  const parts: string[] = [...intro, ...buildLookupTable(catalog, byUnit, includeSummary)];
+  const parts: string[] = [
+    ...intro,
+    ...buildLookupTable(catalog, byUnit, includeSummary, compactRefs),
+  ];
 
   if (noMainFt.length > 0) {
     parts.push("", "## 主 FT が無い単位", "", "| 単位 ID | 理由 |", "| --- | --- |");
@@ -422,6 +434,7 @@ function buildLookupTable(
   catalog: SpecUnit[],
   byUnit: Map<string, FtTestRef[]>,
   includeSummary: boolean,
+  compactRefs: boolean,
 ): string[] {
   const header = includeSummary
     ? "| 単位 ID | 要約 | 主 FT |"
@@ -430,10 +443,7 @@ function buildLookupTable(
   const rows: string[] = [header, divider];
   for (const unit of catalog) {
     const refs = byUnit.get(unit.id) ?? [];
-    const ftCell =
-      refs.length === 0
-        ? "—"
-        : refs.map((ref) => formatFtRef(ref.file, ref.name)).join("；");
+    const ftCell = formatFtCell(refs, compactRefs);
     if (includeSummary) {
       rows.push(`| ${unit.id} | ${escapeTableCell(unit.summary)} | ${escapeTableCell(ftCell)} |`);
     } else {
@@ -444,8 +454,144 @@ function buildLookupTable(
   return rows;
 }
 
+function formatFtCell(refs: FtTestRef[], compact: boolean): string {
+  if (refs.length === 0) return "—";
+  if (!compact) {
+    return refs.map((ref) => formatFtRef(ref.file, ref.name)).join("；");
+  }
+  if (refs.length === 1) return formatFtRef(refs[0].file, refs[0].name);
+  const byFile = new Map<string, FtTestRef[]>();
+  for (const ref of refs) {
+    const list = byFile.get(ref.file) ?? [];
+    list.push(ref);
+    byFile.set(ref.file, list);
+  }
+  if (byFile.size === 1) {
+    const [[file, fileRefs]] = [...byFile.entries()];
+    const compactPath = compactTestFilePath(file);
+    if (fileRefs.length === 1) return formatFtRef(file, fileRefs[0].name);
+    return `\`${compactPath}\` の試験 ${fileRefs.length} 件`;
+  }
+  const parts: string[] = [];
+  for (const [file, fileRefs] of [...byFile.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+    const compactPath = compactTestFilePath(file);
+    if (fileRefs.length === 1) {
+      parts.push(formatFtRef(file, fileRefs[0].name));
+    } else {
+      parts.push(`\`${compactPath}\` の試験 ${fileRefs.length} 件`);
+    }
+  }
+  return parts.join("；");
+}
+
 function escapeTableCell(text: string): string {
   return text.replace(/\|/g, "\\|").replace(/\n/g, " ");
+}
+
+export function assertFeatureTestsLayout(root: string): string[] {
+  const errors: string[] = [];
+  const dir = join(root, FEATURE_TESTS_DIR);
+  if (!existsSync(dir)) return errors;
+  for (const name of readdirSync(dir)) {
+    const absolute = join(dir, name);
+    if (statSync(absolute).isDirectory() && name !== "regression") {
+      errors.push(`feature-tests に regression 以外のサブディレクトリがある: ${name}`);
+    }
+  }
+  return errors;
+}
+
+export function computeFtMapQuantities(result: CollectAnnotatedTestsResult): {
+  totalUnits: number;
+  withMainFt: number;
+  pinCandidates: number;
+  requiredFive: number;
+  regressionTestCount: number;
+} {
+  const { catalog, tests, regressionTotal } = result;
+  const refsByUnit = new Map<string, number>();
+  for (const unit of catalog) refsByUnit.set(unit.id, 0);
+  for (const test of tests) {
+    for (const id of test.unitIds) {
+      refsByUnit.set(id, (refsByUnit.get(id) ?? 0) + 1);
+    }
+  }
+  let withMainFt = 0;
+  let pinCandidates = 0;
+  let requiredFive = 0;
+  for (const unit of catalog) {
+    if ((refsByUnit.get(unit.id) ?? 0) > 0) withMainFt += 1;
+    if (unit.pinCandidate) pinCandidates += 1;
+    if (unit.fivePlaces === "required") requiredFive += 1;
+  }
+  return {
+    totalUnits: catalog.length,
+    withMainFt,
+    pinCandidates,
+    requiredFive,
+    regressionTestCount: regressionTotal,
+  };
+}
+
+export function validateSpecUnitsCatalog(
+  root: string,
+  catalog: SpecUnit[],
+): string[] {
+  const errors: string[] = [];
+  const seen = new Set<string>();
+  for (const unit of catalog) {
+    if (seen.has(unit.id)) errors.push(`spec-units.json の単位 ID が重複: ${unit.id}`);
+    seen.add(unit.id);
+    if (!UNIT_ID_PATTERN.test(unit.id)) {
+      errors.push(`spec-units.json の単位 ID の形式が不正: ${unit.id}`);
+    }
+  }
+  const featureIds = parseExternalSpecFeatureIds(root);
+  for (const unit of catalog) {
+    if (!featureIds.has(unit.featureId)) {
+      errors.push(
+        `spec-units.json の featureId ${unit.featureId} が docs/external-spec.md に無い (${unit.id})`,
+      );
+    }
+  }
+  return errors;
+}
+
+export function parseExternalSpecFeatureIds(root: string): Set<string> {
+  const path = join(root, "docs/external-spec.md");
+  const text = readFileSync(path, "utf8");
+  const ids = new Set<string>();
+  for (const match of text.matchAll(/^### ([A-Z]+-\d+)\s/gm)) {
+    ids.add(match[1]);
+  }
+  return ids;
+}
+
+export function validateCatalogUnitCoverage(
+  catalog: SpecUnit[],
+  tests: FtTestRef[],
+): string[] {
+  const errors: string[] = [];
+  const refsByUnit = new Map<string, FtTestRef[]>();
+  for (const unit of catalog) refsByUnit.set(unit.id, []);
+  for (const test of tests) {
+    for (const id of test.unitIds) {
+      refsByUnit.get(id)?.push(test);
+    }
+  }
+  for (const unit of catalog) {
+    const refs = refsByUnit.get(unit.id) ?? [];
+    const reason = unit.noMainFtReason?.trim() ?? "";
+    if (refs.length > 0 && reason.length > 0) {
+      errors.push(
+        `${unit.id} は主 FT 注釈がある一方で noMainFtReason も設定されている`,
+      );
+    }
+    if (refs.length === 0 && reason.length === 0) {
+      errors.push(`${unit.id} に主 FT が無く、noMainFtReason も未設定`);
+    }
+  }
+  return errors;
 }
 
 function listTopLevelFeatureTestFiles(root: string): string[] {
