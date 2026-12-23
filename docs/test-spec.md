@@ -203,6 +203,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `view-appearance.spec.ts` | removes the task and the predecessor line after the delete is confirmed | TC-EDIT-09 |
 | `view-appearance.spec.ts` | restores the survey note and the design link after delete and undo, and leaves the selection empty | RG-S3-10 |
 | `view-appearance.spec.ts` | scrolls milestone names to the right edge, ellipsizes past 24 characters, and shows the full name on hover | TC-VIEW-04 |
+| `milestone-links.spec.ts` | keeps the month/day date chip above the first-lane milestone name on hover and horizontal drag | TC-VIEW-04, TC-EDIT-07 |
 | `milestone-links.spec.ts` | shows a month/day chip while dragging a milestone and hides it on drop | TC-EDIT-07 |
 | `view-appearance.spec.ts` | scrolls the highlighted milestone into view and leaves the value unchanged on Enter | TC-EDIT-04i |
 | `view-appearance.spec.ts` | selects from the bar and the row and clears on the background | TC-EDIT-01 |
@@ -1193,6 +1194,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `aligns the block top with the label top` | VIEW-04 |
 | 同上 | `truncates with an ellipsis when the text exceeds max height` | VIEW-04 |
 | 同上 | `keeps diamond gap math for labelX and labelTopY` | VIEW-04 |
+| `useTimelineMilestoneBandTopPx.test.ts` | `uses the milestone band host offsetTop, not the Konva header layout height` | VIEW-04 |
+| 同上 | `falls back to the rendered header height when the band host is absent` | VIEW-04 |
 | `milestoneDragDate.test.ts` | `previewMilestoneDateForDrag_roundsDeltaPxToDropDate` | EDIT-07 |
 | 同上 | `previewMilestoneDateForDrag_movesDateBackwardWhenDraggedLeft` | EDIT-07 |
 | `MilestoneDateDisplay.dom.test.tsx` | `milestoneDateDisplay_shortNameHoverShowsMonthSlashDayChip` | VIEW-04 |

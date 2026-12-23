@@ -18,6 +18,7 @@ import { useTimelineDragDates } from "../hooks/useTimelineDragDates";
 import { useTimelineLinkGesture } from "../hooks/useTimelineLinkGesture";
 import { useTimelineSpacePanArm } from "../hooks/useTimelineSpacePanArm";
 import { useTimelineMilestoneHover } from "../hooks/useTimelineMilestoneHover";
+import { useTimelineMilestoneBandTopPx } from "../hooks/useTimelineMilestoneBandTopPx";
 import type { StatusItem } from "../model/statusCatalog";
 import type { ColorItem } from "../model/colorCatalog";
 import { visibleDayIndexRange } from "../model/timelineVisibleDays";
@@ -372,6 +373,11 @@ export function Timeline({
     useState<MilestoneDragChipState | null>(null);
   const milestoneHoverUi =
     linkMode ? null : milestoneDragChip == null ? milestoneHover : null;
+
+  const { timelineRef, milestoneBandTopPx } = useTimelineMilestoneBandTopPx(
+    milestoneBandHeight,
+    headerHeight,
+  );
 
   const bodyGuideLineMilestones = useMemo(
     () =>
@@ -891,7 +897,7 @@ export function Timeline({
   );
 
   return (
-    <div className="timeline">
+    <div className="timeline" ref={timelineRef}>
       <TimelineHeaderPanel
         width={width}
         headerHeight={headerHeight}
@@ -988,7 +994,7 @@ export function Timeline({
       />
       <MilestoneHoverOverlay
         hover={milestoneHoverUi}
-        bandTopPx={headerHeight}
+        bandTopPx={milestoneBandTopPx}
         chartWidth={width}
         fontSize={milestoneFontSize}
         chart={chart}
@@ -997,7 +1003,7 @@ export function Timeline({
       <MilestoneDateChipOverlay
         hover={milestoneHoverUi}
         drag={milestoneDragChip}
-        bandTopPx={headerHeight}
+        bandTopPx={milestoneBandTopPx}
         chartWidth={width}
         diamondSize={milestoneDiamondSize}
         milestoneFontSize={milestoneFontSize}

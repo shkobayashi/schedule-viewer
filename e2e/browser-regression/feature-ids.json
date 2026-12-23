@@ -29,6 +29,7 @@
   "milestone-links.spec.ts|enters link mode from the button and ctrl or meta L, not from L alone": "EDIT-23",
   "milestone-links.spec.ts|adds one link by clicking another bar and leaves the mode with escape": "EDIT-23",
   "milestone-links.spec.ts|does not add a link below the drag thresholds": "EDIT-23",
+  "milestone-links.spec.ts|keeps the month/day date chip above the first-lane milestone name on hover and horizontal drag": "TC-VIEW-04, TC-EDIT-07",
   "milestone-links.spec.ts|moves the milestone focus with escape without closing the detail": "VIEW-04c",
   "milestone-links.spec.ts|changes confidence and tags from the detail and undoes": "EDIT-04",
   "milestone-links.spec.ts|replaces assignees from the detail and the bulk panel and undoes": "EDIT-04s",

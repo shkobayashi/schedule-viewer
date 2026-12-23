@@ -5,6 +5,7 @@ import {
   pointerOnMilestoneLabel,
   readDiamondFillAtPointer,
   readMilestoneDiamondFill,
+  readMilestoneLabelScreenBox,
   requireKonva,
 } from "../helpers/konvaUi.ts";
 import {
@@ -135,6 +136,47 @@ test("does not add a link below the drag thresholds", async ({ page }) => {
   await page.mouse.up();
   await page.keyboard.press("Escape");
   expect(await undo.isEnabled()).toBe(undoBefore);
+});
+
+async function expectDateChipAboveMilestoneLabel(
+  page: import("playwright/test").Page,
+  labelName: string,
+): Promise<void> {
+  const labelBox = await readMilestoneLabelScreenBox(page, labelName);
+  if (!labelBox) throw new Error(`milestone label box missing: ${labelName}`);
+  const chip = page.locator(".milestone-date-chip");
+  await expect(chip).toBeVisible({ timeout: 8_000 });
+  const chipBox = await chip.boundingBox();
+  if (!chipBox) throw new Error("milestone date chip box missing");
+  const chipBottom = chipBox.y + chipBox.height;
+  expect(chipBottom).toBeLessThanOrEqual(labelBox.y);
+}
+
+test("keeps the month/day date chip above the first-lane milestone name on hover and horizontal drag", async ({
+  page,
+}) => {
+  requireKonva();
+  await selectTaskByName(page, "調査");
+  const label = "承認";
+  const hoverPt = await pointerOnMilestoneDiamond(page, label);
+  if (!hoverPt) throw new Error("milestone missing");
+  await page.mouse.move(hoverPt.x, hoverPt.y, { steps: 8 });
+  await expect
+    .poll(async () => page.locator(".milestone-date-chip").count())
+    .toBeGreaterThan(0);
+  await expectDateChipAboveMilestoneLabel(page, label);
+
+  const pxPerDay = (await readHeaderGridSpacing(page)) ?? 22;
+  const deltaPx = Math.round(3 * pxPerDay);
+  await page.mouse.move(hoverPt.x, hoverPt.y);
+  await page.mouse.down();
+  await page.mouse.move(hoverPt.x + deltaPx, hoverPt.y, { steps: 24 });
+  await expectDateChipAboveMilestoneLabel(page, label);
+  await page.mouse.up();
+  const undo = page.getByRole("button", { name: "取り消し" });
+  if (await undo.isEnabled()) {
+    await clickUndoOnce(page);
+  }
 });
 
 test("shows a month/day chip while dragging a milestone and hides it on drop", async ({

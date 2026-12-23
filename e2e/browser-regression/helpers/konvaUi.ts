@@ -327,6 +327,64 @@ export async function pointerOnMilestoneDiamond(
   );
 }
 
+export async function readMilestoneLabelScreenBox(
+  page: Page,
+  name: string,
+): Promise<{ x: number; y: number; width: number; height: number } | null> {
+  return page.evaluate(
+    ({ label, collector }) => {
+      const stages = eval(collector) as Array<{
+        container?: () => HTMLElement | null;
+        find: (selector: string) => Array<{
+          text?: () => string;
+          visible?: () => boolean;
+          getClientRect?: () => {
+            x: number;
+            y: number;
+            width: number;
+            height: number;
+          };
+        }>;
+      }>;
+      for (const stage of stages) {
+        const container = stage.container?.();
+        if (!(container instanceof HTMLElement)) continue;
+        if (!container.closest(".milestone-band")) continue;
+        for (const node of stage.find("Text")) {
+          if (node.visible?.() === false) continue;
+          const text = node.text?.() ?? "";
+          if (text !== label && !text.includes(label)) continue;
+          const stageRect = container.getBoundingClientRect();
+          const rect = node.getClientRect?.();
+          if (rect && rect.width > 0 && rect.height > 0) {
+            return {
+              x: stageRect.left + rect.x,
+              y: stageRect.top + rect.y,
+              width: rect.width,
+              height: rect.height,
+            };
+          }
+          const pos = (
+            node as { getAbsolutePosition?: () => { x: number; y: number } }
+          ).getAbsolutePosition?.() ?? { x: 0, y: 0 };
+          const width = (node as { width?: () => number }).width?.() ?? 0;
+          const height = (node as { height?: () => number }).height?.() ?? 0;
+          if (width > 0 && height > 0) {
+            return {
+              x: stageRect.left + pos.x,
+              y: stageRect.top + pos.y,
+              width,
+              height,
+            };
+          }
+        }
+      }
+      return null;
+    },
+    { label: name, collector: collectKonvaStagesSource },
+  );
+}
+
 export async function pointerOnMilestoneLabel(
   page: Page,
   name: string,
