@@ -3974,6 +3974,17 @@ button:focus-visible,
   box-sizing: border-box;
 }
 
+.milestone-date-chip {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  box-sizing: border-box;
+  border-width: 1px;
+  border-style: solid;
+  text-align: center;
+  font-weight: 400;
+}
+
 .milestone-hover-overlay-line {
   white-space: nowrap;
 }

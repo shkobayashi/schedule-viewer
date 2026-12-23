@@ -125,7 +125,6 @@ export function MilestoneBand({
                 if (x < -180 || x > width + 40) return null;
                 const displayName =
                   bandLayout.displayLabels.get(milestone.id) ?? milestone.name;
-                const showHover = displayName !== milestone.name;
                 const guideOn = milestoneGuideLineIds.has(milestone.id);
                 const trialMoveActive =
                   milestoneIdsWithTrialMove?.has(milestone.id) ?? false;
@@ -152,10 +151,6 @@ export function MilestoneBand({
                       onContextMenu(milestone.id, clientX, clientY)
                     }
                     onHoverChange={(active) => {
-                      if (!showHover) {
-                        onHoverMilestone(null);
-                        return;
-                      }
                       onHoverMilestone(active ? { id: milestone.id } : null);
                     }}
                     linkMode={linkMode}
@@ -314,6 +309,7 @@ function MilestoneMark({
       }}
       onDragStart={(e) => {
         clearGuideClickDelay();
+        onHoverChange(false);
         dragMovedRef.current = false;
         originX.current = e.target.x();
       }}

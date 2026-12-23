@@ -363,6 +363,7 @@ export function Timeline({
     milestoneDiamondSize,
     milestoneFontSize,
     dateToX,
+    linkMode,
   });
 
   const bodyGuideLineMilestones = useMemo(
@@ -982,6 +983,10 @@ export function Timeline({
         bandTopPx={headerHeight}
         chartWidth={width}
         fontSize={milestoneFontSize}
+        dateFontSize={dateFontSize}
+        datePadX={datePadX}
+        datePadY={datePadY}
+        dateGap={dateGap}
         chart={chart}
         bandBackground={cssPalette.milestoneBand}
       />

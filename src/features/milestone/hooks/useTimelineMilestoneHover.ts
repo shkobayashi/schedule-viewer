@@ -14,6 +14,7 @@ export function useTimelineMilestoneHover(input: {
   milestoneDiamondSize: number;
   milestoneFontSize: number;
   dateToX: (d: Date) => number;
+  linkMode: boolean;
 }): {
   milestoneHover: ReturnType<typeof resolveMilestoneHover>;
   onHoverMilestone: (hover: MilestoneHoverState | null) => void;
@@ -21,7 +22,7 @@ export function useTimelineMilestoneHover(input: {
   const [milestoneHoverId, setMilestoneHoverId] =
     useState<ScheduleId | null>(null);
 
-  const milestoneHover =
+  const resolvedHover =
     milestoneHoverId == null
       ? null
       : resolveMilestoneHover(
@@ -33,11 +34,19 @@ export function useTimelineMilestoneHover(input: {
           input.dateToX,
         );
 
+  const milestoneHover = input.linkMode ? null : resolvedHover;
+
   useEffect(() => {
-    if (milestoneHoverId != null && milestoneHover == null) {
+    if (input.linkMode) {
       setMilestoneHoverId(null);
     }
-  }, [milestoneHover, milestoneHoverId]);
+  }, [input.linkMode]);
+
+  useEffect(() => {
+    if (milestoneHoverId != null && resolvedHover == null) {
+      setMilestoneHoverId(null);
+    }
+  }, [resolvedHover, milestoneHoverId]);
 
   const onHoverMilestone = useCallback((hover: MilestoneHoverState | null) => {
     setMilestoneHoverId(hover?.id ?? null);
