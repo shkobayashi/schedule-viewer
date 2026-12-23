@@ -479,6 +479,41 @@ function escapeTableCell(text: string): string {
   return text.replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\n/g, " ");
 }
 
+const OUTSIDE_MAIN_FT_DOC_CHECKS: { rel: string; needles: string[] }[] = [
+  { rel: "src/features/speech-bubble/AGENTS.md", needles: ["機能外でも主 FT として走査する試験"] },
+  { rel: "src/features/speech-bubble/docs/testing.md", needles: ["機能外でも主 FT として走査する試験"] },
+  { rel: "docs/architecture-principles.md", needles: ["機能外でも主 FT として走査する"] },
+  { rel: "docs/development.md", needles: ["npm run generate:speech-bubble-ft-map", "npm run check:speech-bubble-ft-map"] },
+  { rel: "docs/test-spec.md", needles: ["吹き出し FT 対応表"] },
+  { rel: "docs/agents-doc-update-map.md", needles: ["機能外の主 FT 9 ファイル"] },
+];
+
+export function assertOutsideMainFtFilesDocumented(root: string): string[] {
+  const errors: string[] = [];
+  for (const doc of OUTSIDE_MAIN_FT_DOC_CHECKS) {
+    const absolute = join(root, doc.rel);
+    if (!existsSync(absolute)) {
+      errors.push(`機能外の主 FT を書く文書が無い: ${doc.rel}`);
+      continue;
+    }
+    const text = readFileSync(absolute, "utf8");
+    const lines = text.split(/\r?\n/);
+    for (const needle of doc.needles) {
+      const line = lines.find((candidate) => candidate.includes(needle));
+      if (line == null) {
+        errors.push(`${doc.rel} に機能外の主 FT の列挙が無い: ${needle}`);
+        continue;
+      }
+      for (const file of OUTSIDE_MAIN_FT_FILES) {
+        if (!line.includes(file)) {
+          errors.push(`${doc.rel} に機能外の主 FT が無い: ${file}`);
+        }
+      }
+    }
+  }
+  return errors;
+}
+
 export function assertFeatureTestsLayout(root: string): string[] {
   const errors: string[] = [];
   const dir = join(root, FEATURE_TESTS_DIR);

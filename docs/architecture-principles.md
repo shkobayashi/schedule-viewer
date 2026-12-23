@@ -46,7 +46,7 @@ FT は **`src/features/<feature>/feature-tests/`** に置く。
 
 **複数場所・バリエーションの原則:** [external-spec.md](external-spec.md) が、同じ挙動を複数の場所やバリエーションにまたがって定義しているときは、執筆時点から **すべての場所・バリエーションを `it.each` で列挙する。** 内部実装が共通だからといって、代表 1 件に潰して書かない。
 
-吹き出しの現行文書（機能 `AGENTS.md`、`docs/testing.md`、[spec-units.json](../src/features/speech-bubble/docs/spec-units.json)、生成 [ft-map.md](../src/features/speech-bubble/docs/ft-map.md)）は、5か所要否が `representative` なら代表 1 か所の主 FT で足りる、と残している。これは現行の例外であり、本稿の原則ではない。吹き出しを §3.2 に合わせ、代表 1 か所の例外を外す作業は、**まだ実装していない。将来の PR で行う。**
+吹き出しの現行文書（機能 `AGENTS.md`、`docs/testing.md`、[spec-units.json](../src/features/speech-bubble/docs/spec-units.json)）は、5か所要否が `representative` なら代表 1 か所の主 FT で足りる、と残している。生成 [ft-map.md](../src/features/speech-bubble/docs/ft-map.md) の定量表は `required` の件数だけを載せ、単位ごとの `representative` は載せない。これは現行の例外であり、本稿の原則ではない。吹き出しを §3.2 に合わせ、代表 1 か所の例外を外す作業は、**まだ実装していない。将来の PR で行う。**
 
 実行時間の制御には **二段階の実行トグル**（例: 環境変数 `FULL_FT_MATRIX=1`）を想定する。通常の PR とローカルでは速い／代表的な部分集合、夜間とリリース前では行列全体、という切り替えである。**`FULL_FT_MATRIX=1` による二段階実行は、まだ実装していない。将来の PR で入れる。**
 
@@ -83,7 +83,7 @@ FT は **`src/features/<feature>/feature-tests/`** に置く。
 
 `ft-map.md` は **仕様 ID → 主 FT（`file#testName`）** の照会と定量・回帰の件数要約とし、手で網羅表や非主試験の全パス列を維持しない。回帰試験は試験名を載せずファイル単位の本数のみとする。
 
-吹き出しでは **実装済み** である。仕様単位カタログの SSOT は [src/features/speech-bubble/docs/spec-units.json](../src/features/speech-bubble/docs/spec-units.json)、主 FT と仕様単位の対応の SSOT は `src/features/speech-bubble/feature-tests/` 直下の試験ファイル内の `// spec:` 注釈である。[src/features/speech-bubble/docs/ft-map.md](../src/features/speech-bubble/docs/ft-map.md) は `npm run generate:speech-bubble-ft-map` で生成し、`npm run check:speech-bubble-ft-map` で鮮度と整合を見る。詳細は [src/features/speech-bubble/AGENTS.md](../src/features/speech-bubble/AGENTS.md) と [docs/testing.md](../src/features/speech-bubble/docs/testing.md) を参照する。
+吹き出しでは **実装済み** である。仕様単位カタログの SSOT は [src/features/speech-bubble/docs/spec-units.json](../src/features/speech-bubble/docs/spec-units.json)、主 FT と仕様単位の対応の SSOT は `src/features/speech-bubble/feature-tests/` 直下と、機能外でも主 FT として走査する次の 9 ファイル内の `// spec:` 注釈である。`src/model/exportHtml.test.ts`、`src/model/exportExcel.test.ts`、`src/model/explainOverlayLayout.test.ts`、`src/hooks/appKeyboard.test.ts`、`src/hooks/schedule/useScheduleFilters.explainBubbleCollapse.test.ts`、`src/features/speech-bubble/model/chartBubbleRetarget.test.ts`、`src/features/speech-bubble/model/chartMilestoneBubbleLayout.test.ts`、`src/features/speech-bubble/model/speechBubbleContextMenu.test.ts`、`src/features/speech-bubble/model/speechBubbleVisibility.test.ts`。[src/features/speech-bubble/docs/ft-map.md](../src/features/speech-bubble/docs/ft-map.md) は `npm run generate:speech-bubble-ft-map` で生成し、`npm run check:speech-bubble-ft-map` で鮮度と整合を見る。詳細は [src/features/speech-bubble/AGENTS.md](../src/features/speech-bubble/AGENTS.md) と [src/features/speech-bubble/docs/testing.md](../src/features/speech-bubble/docs/testing.md) を参照する。
 
 ## 6. 展開の手順（Step 5）
 

@@ -9,6 +9,7 @@ import {
   FT_MAP_REL,
   SPEC_UNITS_REL,
   assertFeatureTestsLayout,
+  assertOutsideMainFtFilesDocumented,
   collectAnnotatedSpeechBubbleTests,
   computeFtMapQuantities,
   readSpecUnitsCatalog,
@@ -40,6 +41,7 @@ try {
 
 errors.push(...validateSpecUnitsCatalog(root, catalog));
 errors.push(...assertFeatureTestsLayout(root));
+errors.push(...assertOutsideMainFtFilesDocumented(root));
 
 const collected = collectAnnotatedSpeechBubbleTests(root);
 errors.push(...collected.errors);
