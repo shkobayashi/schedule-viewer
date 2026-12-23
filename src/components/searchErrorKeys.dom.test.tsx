@@ -288,84 +288,6 @@ describe("search and filter chrome", () => {
     expect(screen.getByRole("button", { name: "前後: 破綻のみ" })).toBeInTheDocument();
   });
 
-  it("filters by milestone and keeps selection only for the same row", () => {
-    mount({ scheduleDocument: loadRegressionSchedule("smoke.schedule.json") });
-    clickTask(DESIGN);
-    expect(selection()).toBe(DESIGN);
-    openFilter();
-    const milestone = screen.getByLabelText("マイルストン");
-    fireEvent.focus(milestone);
-    fireEvent.change(milestone, { target: { value: "承認" } });
-    expect(rowLabels()).toContain("期限超過の作業");
-    expect(selection()).toBe(DESIGN);
-    fireEvent.click(screen.getByRole("option", { name: "承認（2026-05-01）" }));
-    expect(rowLabels()).toContain("調査");
-    expect(rowLabels()).not.toContain("設計");
-    expect(selection()).toBe("");
-    clickTask(SURVEY);
-    fireEvent.focus(screen.getByLabelText("マイルストン"));
-    fireEvent.click(screen.getByRole("option", { name: "承認（2026-05-01）" }));
-    expect(selection()).toBe(SURVEY);
-    fireEvent.focus(screen.getByLabelText("マイルストン"));
-    fireEvent.click(screen.getByRole("option", { name: "なし" }));
-    expect(rowLabels()).not.toContain("調査");
-    expect(selection()).toBe("");
-  });
-
-  it("shows all and none only for an empty milestone query", () => {
-    mount({ scheduleDocument: loadRegressionSchedule("smoke.schedule.json") });
-    openFilter();
-    const milestone = screen.getByLabelText("マイルストン");
-    fireEvent.focus(milestone);
-    const list = screen.getByRole("listbox");
-    expect(within(list).getByRole("option", { name: "すべて" })).toBeInTheDocument();
-    expect(within(list).getByRole("option", { name: "なし" })).toBeInTheDocument();
-    fireEvent.change(milestone, { target: { value: "承認" } });
-    expect(within(screen.getByRole("listbox")).queryByRole("option", { name: "すべて" })).not.toBeInTheDocument();
-    expect(within(screen.getByRole("listbox")).queryByRole("option", { name: "なし" })).not.toBeInTheDocument();
-    expect(screen.getByRole("option", { name: "承認（2026-05-01）" })).toBeInTheDocument();
-    fireEvent.change(milestone, { target: { value: "APPROVAL" } });
-    expect(screen.queryByRole("option", { name: "承認（2026-05-01）" })).not.toBeInTheDocument();
-  });
-
-  it("caps milestone candidates and keeps the overflow note outside the list", () => {
-    const scheduleDocument = clone(loadRegressionSchedule("smoke.schedule.json"));
-    const groupId = scheduleDocument.milestoneGroups[0].id;
-    const longName = "とても長い節目の名前を折り返して欄の中に収める";
-    scheduleDocument.milestones = Array.from({ length: 51 }, (_, index) => ({
-      id: `b2000001-0000-4000-8000-${index.toString(16).padStart(12, "0")}`,
-      name: index === 0 ? longName : `節目${index}`,
-      date: "2026-05-01",
-      confidence: "committed" as const,
-      groupId,
-    }));
-    mount({ scheduleDocument });
-    openFilter();
-    fireEvent.focus(screen.getByLabelText("マイルストン"));
-    const list = screen.getByRole("listbox");
-    expect(within(list).getAllByRole("option")).toHaveLength(52);
-    const note = screen.getByText("さらに絞り込んでください");
-    expect(list.contains(note)).toBe(false);
-    const longOption = screen.getByRole("option", { name: `${longName}（2026-05-01）` });
-    expect(longOption.className).toContain("filter-panel-milestone-option");
-    fireEvent.change(screen.getByLabelText("マイルストン"), {
-      target: { value: "一致しない文字" },
-    });
-    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
-    expect(screen.getByText("一致するマイルストンがありません")).toBeInTheDocument();
-  });
-
-  it("replaces a closed milestone label when typing again", () => {
-    mount({ scheduleDocument: loadRegressionSchedule("smoke.schedule.json") });
-    openFilter();
-    const milestone = screen.getByLabelText("マイルストン");
-    fireEvent.focus(milestone);
-    press(milestone, { key: "Escape" });
-    fireEvent.change(milestone, { target: { value: "承" } });
-    expect(milestone).toHaveValue("承");
-    expect(screen.getByRole("option", { name: "承認（2026-05-01）" })).toBeInTheDocument();
-  });
-
   it("toggles lineage from the toolbar and the task menu", () => {
     mount({ scheduleDocument: loadRegressionSchedule("smoke.schedule.json") });
     clickTask(DESIGN);
@@ -605,46 +527,6 @@ describe("search and filter chrome", () => {
     expect(panel?.contains(dropdown)).toBe(false);
     fireEvent.click(screen.getAllByRole("button", { name: "カレンダーを開く" })[0]);
     expect(screen.getByLabelText("日付を選ぶ")).toBeInTheDocument();
-  });
-
-  it("hides milestone bands and marks from the panel and the menu", () => {
-    const scheduleDocument = clone(loadRegressionSchedule("smoke.schedule.json"));
-    scheduleDocument.milestoneGroups.push({
-      id: "a1000001-0000-4000-8000-0000000000bb",
-      name: "別の節目",
-    });
-    scheduleDocument.milestones.push({
-      id: "b1000001-0000-4000-8000-0000000000bb",
-      name: "第二",
-      date: "2026-07-01",
-      confidence: "committed",
-      groupId: "a1000001-0000-4000-8000-0000000000bb",
-    });
-    mount({ scheduleDocument });
-    clickTask(DESIGN);
-    const selected = selection();
-    openFilter();
-    fireEvent.click(screen.getByRole("checkbox", { name: "節目" }));
-    expect(screen.getByRole("button", { name: "帯の線: 節目を非表示" })).toBeInTheDocument();
-    expect(screen.getAllByText("別の節目").length).toBeGreaterThan(0);
-    expect(document.querySelector(".sidebar-milestones")).not.toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "帯の線: 節目を非表示" }));
-    expect(screen.queryByRole("button", { name: "帯の線: 節目を非表示" })).not.toBeInTheDocument();
-    const groups = [...document.querySelectorAll(".sidebar-milestones")];
-    fireEvent.contextMenu(groups[0]);
-    fireEvent.click(screen.getByRole("menuitem", { name: "この行だけ表示" }));
-    expect(screen.getAllByRole("button", { name: /帯の線: .*を非表示/ }).length).toBeGreaterThan(0);
-    fireEvent.contextMenu(document.querySelectorAll(".sidebar-milestones")[0]);
-    expect(screen.queryByRole("menuitem", { name: "この行だけ表示" })).not.toBeInTheDocument();
-    const beforeHide = document.querySelectorAll(".sidebar-milestones").length;
-    fireEvent.click(screen.getByRole("menuitem", { name: "非表示" }));
-    expect(document.querySelectorAll(".sidebar-milestones").length).toBeLessThan(beforeHide);
-    expect(selection()).toBe(selected);
-    openFilter();
-    fireEvent.focus(screen.getByPlaceholderText("名前か日付で検索"));
-    fireEvent.click(screen.getByRole("option", { name: /承認/ }));
-    expect(screen.getByRole("button", { name: /帯の印: 承認/ })).toBeInTheDocument();
-    expect(rowLabels()).toContain("設計");
   });
 
   it("drives field, tag, and mark keyboards and the remaining toolbar actions", () => {
@@ -1043,20 +925,6 @@ describe("keyboard paths", () => {
     if (!(row instanceof HTMLElement)) throw new Error("調査");
     fireEvent.contextMenu(row);
     expect(screen.getByRole("menuitem", { name: /ノート/ })).toHaveTextContent("Ctrl+N");
-  });
-
-  it("does not delete a milestone from the delete key", () => {
-    mount({ scheduleDocument: loadRegressionSchedule("smoke.schedule.json") });
-    press(window, { key: "Delete" });
-    expect(screen.queryByRole("dialog", { name: "タスク削除" })).not.toBeInTheDocument();
-    clickTask(DESIGN);
-    expect(screen.getByRole("button", { name: "削除" })).toBeEnabled();
-    press(window, { key: "Delete" });
-    expect(screen.getByRole("dialog", { name: "タスク削除" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "キャンセル" }));
-    expect(rowLabels()).toContain("設計");
-    openFilter();
-    expect(screen.getByRole("checkbox", { name: "節目" })).toBeChecked();
   });
 
   it("opens add dialogs from shortcuts and skips them while typing or linking", async () => {

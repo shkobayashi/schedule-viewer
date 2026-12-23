@@ -1091,7 +1091,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `filters notes from the note search field` | FILTER-02 |
 | 同上 | `keeps only overdue tasks from the due menu` | FILTER-05 |
 | 同上 | `keeps broken-link endpoints from the relation menu` | FILTER-06 |
-| 同上 | `filters by milestone and keeps selection only for the same row` | FILTER-07 |
+| `MilestoneFilter.dom.test.tsx` | `filters by milestone and keeps selection only for the same row` | FILTER-07 |
 | 同上 | `shows all and none only for an empty milestone query` | FILTER-07 |
 | 同上 | `caps milestone candidates and keeps the overflow note outside the list` | FILTER-07 |
 | 同上 | `replaces a closed milestone label when typing again` | FILTER-07 |
@@ -1107,7 +1107,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `clears only the tag selection from the tag button` | FILTER-12 |
 | 同上 | `drops a deleted tag from the selection` | FILTER-12 |
 | 同上 | `scrolls field-filter rows inside the panel` | FILTER-13 |
-| 同上 | `hides milestone bands and marks from the panel and the menu` | FILTER-11, FILTER-13 |
+| `MilestoneBandFilter.dom.test.tsx` | `hides milestone bands and marks from the panel and the menu` | FILTER-11, FILTER-13 |
 | 同上 | `leaves task selection still while the diff list is focused` | FILE-07 |
 | 同上 | `focuses the diff list from the keyboard and the chart from a click` | FILE-07 |
 | 同上 | `copies the diff text without opening the column` | FILE-07, NAV-07 |
@@ -1121,7 +1121,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `focuses the detail name on enter unless search is focused` | EDIT-04 |
 | 同上 | `keeps a duplicate unsaved while composing and closes it with escape` | EDIT-04, EDIT-14 |
 | 同上 | `opens the note with ctrl+n and shows the shortcut` | EDIT-06 |
-| 同上 | `does not delete a milestone from the delete key` | EDIT-07 |
+| `MilestoneDeleteKey.dom.test.tsx` | `does not delete a milestone from the delete key` | EDIT-07 |
 | 同上 | `opens add dialogs from shortcuts and skips them while typing or linking` | EDIT-07, EDIT-08, EDIT-14, EDIT-15, NAV-07 |
 | 同上 | `opens delete confirmation unless search is focused` | EDIT-09 |
 | 同上 | `undoes and redoes a move unless search is focused` | EDIT-10 |
