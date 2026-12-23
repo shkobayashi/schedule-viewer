@@ -1,5 +1,9 @@
 // 責務: 切り詰めたマイルストン名のホバー全文の配置を計算する。
 
+import {
+  milestoneMarkContainsPoint,
+  milestoneMarkHit,
+} from "../../../model/chartHitTest";
 import { parseDate } from "../../../model/dates";
 import { monthHeaderLabelWidth } from "../../../model/monthHeader";
 import {
@@ -174,4 +178,28 @@ export function layoutMilestoneHoverLabel(input: {
     widthPx: wrapWidth,
     heightPx,
   };
+}
+
+/** 日付ドラッグ確定後、ポインタが印の上に残っていればホバーを戻すか。 */
+export function shouldRestoreMilestoneHoverAfterDrag(input: {
+  linkMode: boolean;
+  pointer: { x: number; y: number } | null;
+  markX: number;
+  markY: number;
+  diamondSize: number;
+  fontSize: number;
+  displayName: string;
+}): boolean {
+  if (input.linkMode) return false;
+  if (input.pointer == null) return false;
+  const hit = milestoneMarkHit(
+    input.diamondSize,
+    input.fontSize,
+    input.displayName,
+  );
+  const local = {
+    x: input.pointer.x - input.markX,
+    y: input.pointer.y - input.markY,
+  };
+  return milestoneMarkContainsPoint(local, hit);
 }

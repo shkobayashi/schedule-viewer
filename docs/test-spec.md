@@ -113,6 +113,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `milestone-links.spec.ts` | shows a live milestone drag date chip and hides it after drop | TC-EDIT-07i |
 | `milestone-links.spec.ts` | toggles task confidence from the menu and undoes | EDIT-04 |
 | `milestone-links.spec.ts` | undoes a milestone date drag after the drag chip was shown | TC-EDIT-07i |
+| `milestone-links.spec.ts` | restores the milestone hover date chip after a zero-day drag if the pointer stays on the mark | TC-VIEW-04d |
+| `milestone-links.spec.ts` | restores the milestone hover date chip after a date-changing drag if the pointer stays on the mark | TC-VIEW-04d |
+| `milestone-links.spec.ts` | does not restore the milestone hover date chip after drag if the pointer leaves the mark | TC-VIEW-04d |
 | `normal-clock.spec.ts` | does not install the screenshot clock in the normal browser | SYNC-01 |
 | `settings-catalog.spec.ts` | adds a custom list without a dialog | TC-SET-08k |
 | `settings-catalog.spec.ts` | adds a status, colors the bar, and keeps the description after reload | TC-SET-08d |
@@ -1208,6 +1211,12 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `resolves an empty name` | VIEW-04 |
 | 同上 | `marks a truncated name as truncated` | VIEW-04 |
 | 同上 | `returns null when the hovered id is not on the band` | VIEW-04 |
+| 同上 | `restores hover after drag when the pointer stays on the diamond` | VIEW-04 |
+| 同上 | `restores hover after drag when the pointer stays on the display name` | VIEW-04 |
+| 同上 | `does not restore hover after drag in link mode` | VIEW-04 |
+| 同上 | `does not restore hover after drag when the pointer is off the mark` | VIEW-04 |
+| 同上 | `does not restore hover after drag when the pointer position is missing` | VIEW-04 |
+| 同上 | `restores hover after a date-changing drag using the committed mark x` | VIEW-04 |
 | `src/features/milestone/model/milestoneDateChip.test.ts` | `formats the chip with unpadded M/D` | VIEW-04 |
 | 同上 | `places a short-name hover chip to the right of the name` | VIEW-04 |
 | 同上 | `places an empty-name hover chip to the right of the diamond` | VIEW-04 |

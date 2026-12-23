@@ -361,6 +361,57 @@ test("undoes a milestone date drag after the drag chip was shown", async ({ page
   await page.keyboard.press("Escape");
 });
 
+test("restores the milestone hover date chip after a zero-day drag if the pointer stays on the mark", async ({
+  page,
+}) => {
+  requireKonva();
+  const pt = await milestonePointerAfterSmokeBandScroll(page, "承認");
+  const hoverChip = page.locator('[data-milestone-date-chip="hover"]');
+  await page.mouse.move(pt.x, pt.y);
+  await expect(hoverChip).toBeVisible({ timeout: 5_000 });
+  await dragFromClientPoint(page, pt.x, pt.y, 3);
+  await page.mouse.up();
+  await expect(page.locator('[data-milestone-date-chip="drag"]')).toHaveCount(0);
+  await expect(hoverChip).toBeVisible({ timeout: 5_000 });
+  await expect(hoverChip).toHaveText("5/1");
+});
+
+test("restores the milestone hover date chip after a date-changing drag if the pointer stays on the mark", async ({
+  page,
+}) => {
+  requireKonva();
+  const pt = await milestonePointerAfterSmokeBandScroll(page, "承認");
+  const hoverChip = page.locator('[data-milestone-date-chip="hover"]');
+  await page.mouse.move(pt.x, pt.y);
+  await expect(hoverChip).toBeVisible({ timeout: 5_000 });
+  const gridSpacing = (await readHeaderGridSpacing(page)) ?? 22;
+  const deltaPx = Math.round(gridSpacing * 4);
+  await dragFromClientPoint(page, pt.x, pt.y, deltaPx);
+  const dragChip = page.locator('[data-milestone-date-chip="drag"]');
+  await expect
+    .poll(async () => dragChip.isVisible().catch(() => false), { timeout: 5_000 })
+    .toBe(true);
+  await page.mouse.up();
+  await expect(dragChip).toHaveCount(0);
+  await expect(hoverChip).toBeVisible({ timeout: 5_000 });
+  await expect(hoverChip).toHaveText(/\d{1,2}\/\d{1,2}/);
+  await clickUndoOnce(page);
+});
+
+test("does not restore the milestone hover date chip after drag if the pointer leaves the mark", async ({
+  page,
+}) => {
+  requireKonva();
+  const pt = await milestonePointerAfterSmokeBandScroll(page, "承認");
+  await dragFromClientPoint(page, pt.x, pt.y, 3);
+  await page.mouse.up();
+  const body = page.locator(".timeline-body");
+  const bodyBox = await body.boundingBox();
+  if (!bodyBox) throw new Error("body missing");
+  await page.mouse.move(bodyBox.x + 8, bodyBox.y + bodyBox.height * 0.4);
+  await expect(page.locator('[data-milestone-date-chip="hover"]')).toHaveCount(0);
+});
+
 test("deletes a milestone used as a filter and leaves the selection", async ({ page }) => {
   await selectTaskByName(page, "調査");
   await page.getByRole("button", { name: /^絞り込み/ }).click();

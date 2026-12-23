@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { milestoneMarkHit } from "../../../model/chartHitTest";
 import { monthHeaderLabelWidth } from "../../../model/monthHeader";
 import type { Milestone, MilestoneGroup } from "../../../model/types";
 import {
   layoutMilestoneHoverLabel,
   resolveMilestoneHover,
+  shouldRestoreMilestoneHoverAfterDrag,
 } from "./milestoneHoverLabel";
 import {
   MILESTONE_LABEL_GAP,
@@ -196,5 +198,124 @@ describe("resolveMilestoneHover", () => {
       dateToX,
     );
     expect(resolved).toBeNull();
+  });
+});
+
+describe("shouldRestoreMilestoneHoverAfterDrag", () => {
+  const diamondSize = 12;
+  const fontSize = 11;
+  const markX = 120;
+  const markY = 24;
+
+  // spec: VIEW-04-BAND-HOVER-DATE
+  it("restores hover after drag when the pointer stays on the diamond", () => {
+    expect(
+      shouldRestoreMilestoneHoverAfterDrag({
+        linkMode: false,
+        pointer: { x: markX, y: markY },
+        markX,
+        markY,
+        diamondSize,
+        fontSize,
+        displayName: "承認",
+      }),
+    ).toBe(true);
+  });
+
+  // spec: VIEW-04-BAND-HOVER-DATE
+  it("restores hover after drag when the pointer stays on the display name", () => {
+    const displayName = "承認";
+    const hit = milestoneMarkHit(diamondSize, fontSize, displayName);
+    expect(hit.label).not.toBeNull();
+    const label = hit.label!;
+    const localX = label.x + label.width / 2;
+    const localY = label.y + label.height / 2;
+    expect(
+      shouldRestoreMilestoneHoverAfterDrag({
+        linkMode: false,
+        pointer: { x: markX + localX, y: markY + localY },
+        markX,
+        markY,
+        diamondSize,
+        fontSize,
+        displayName,
+      }),
+    ).toBe(true);
+  });
+
+  // spec: VIEW-04-BAND-HOVER-DATE
+  it("does not restore hover after drag in link mode", () => {
+    expect(
+      shouldRestoreMilestoneHoverAfterDrag({
+        linkMode: true,
+        pointer: { x: markX, y: markY },
+        markX,
+        markY,
+        diamondSize,
+        fontSize,
+        displayName: "承認",
+      }),
+    ).toBe(false);
+  });
+
+  // spec: VIEW-04-BAND-HOVER-DATE
+  it("does not restore hover after drag when the pointer is off the mark", () => {
+    expect(
+      shouldRestoreMilestoneHoverAfterDrag({
+        linkMode: false,
+        pointer: { x: markX + 200, y: markY },
+        markX,
+        markY,
+        diamondSize,
+        fontSize,
+        displayName: "承認",
+      }),
+    ).toBe(false);
+  });
+
+  // spec: VIEW-04-BAND-HOVER-DATE
+  it("does not restore hover after drag when the pointer position is missing", () => {
+    expect(
+      shouldRestoreMilestoneHoverAfterDrag({
+        linkMode: false,
+        pointer: null,
+        markX,
+        markY,
+        diamondSize,
+        fontSize,
+        displayName: "承認",
+      }),
+    ).toBe(false);
+  });
+
+  // spec: VIEW-04-BAND-HOVER-DATE
+  it("restores hover after a date-changing drag using the committed mark x", () => {
+    const originX = 100;
+    const pxPerDay = 8;
+    const deltaDays = 2;
+    const committedMarkX = originX + deltaDays * pxPerDay;
+    const displayName = "";
+    expect(
+      shouldRestoreMilestoneHoverAfterDrag({
+        linkMode: false,
+        pointer: { x: committedMarkX, y: markY },
+        markX: committedMarkX,
+        markY,
+        diamondSize,
+        fontSize,
+        displayName,
+      }),
+    ).toBe(true);
+    expect(
+      shouldRestoreMilestoneHoverAfterDrag({
+        linkMode: false,
+        pointer: { x: committedMarkX, y: markY },
+        markX: originX,
+        markY,
+        diamondSize,
+        fontSize,
+        displayName,
+      }),
+    ).toBe(false);
   });
 });

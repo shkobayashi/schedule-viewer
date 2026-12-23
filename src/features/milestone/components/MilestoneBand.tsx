@@ -19,7 +19,10 @@ import {
   milestoneMarkLaneCenterY,
 } from "../../../model/taskBarLayout";
 import type { ExplanationMarkHole } from "../../../model/explainOverlayLayout";
-import type { MilestoneHoverState } from "../model/milestoneHoverLabel";
+import {
+  shouldRestoreMilestoneHoverAfterDrag,
+  type MilestoneHoverState,
+} from "../model/milestoneHoverLabel";
 import { milestoneDragChipShouldShow } from "../model/milestoneDateChip";
 import type { MilestoneDragDatePreview } from "./MilestoneDragDateOverlay";
 import { ExplanationKonvaVeilLayer } from "../../../components/ExplanationKonvaVeil";
@@ -347,6 +350,23 @@ function MilestoneMark({
           clearGuideClickDelay();
           dragMovedRef.current = true;
           onMove(delta);
+        }
+        const markX =
+          delta === 0 ? originX.current : originX.current + delta * pxPerDay;
+        const markY = blockOffsetY + y;
+        const pointer = node.getStage()?.getPointerPosition() ?? null;
+        if (
+          shouldRestoreMilestoneHoverAfterDrag({
+            linkMode,
+            pointer,
+            markX,
+            markY,
+            diamondSize,
+            fontSize,
+            displayName,
+          })
+        ) {
+          onHoverChange(true);
         }
       }}
     >
