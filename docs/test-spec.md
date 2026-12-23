@@ -1623,6 +1623,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `speechBubbleSelectionAction_upUnder3pxCtrlOffMac_toggles` | EDIT-24 |
 | 同上 | `singleBubbleActionAllowed_falseWhenAnyTaskSelected` | EDIT-24 |
 | 同上 | `singleBubbleActionAllowed_trueForOneBubbleAndNoTasks` | EDIT-24 |
+| `speechBubbleClick.test.ts` | `speechBubbleClickDecision_doubleClickOnTailSelectsLikeClick` | EDIT-24 |
+| `speechBubbleClick.test.ts` | `speechBubbleClickDecision_doubleClickOutsideSelectsLikeClick` | EDIT-24 |
 | `speechBubbleContextMenu.test.tsx` | `speechBubbleMenu_hidesCollapseItemWhileTextEditing` | EDIT-24 |
 | `speechBubbleContextMenu.test.ts` | `speechBubbleContextMenuDecision_editingOtherToggleDoesNotSelect` | EDIT-24 |
 | `speechBubbleContextMenu.test.ts` | `speechBubbleContextMenuDecision_linkModeExpandedToggleDoesNotSelect` | EDIT-24 |

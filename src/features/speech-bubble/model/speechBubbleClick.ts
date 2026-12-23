@@ -42,7 +42,23 @@ export function speechBubbleClickDecision(input: {
     }
     if (input.clickCount === 2) {
       const hit = hitTest({ target: input.target });
-      if (hit.kind === "hit" && hit.region === "edge") {
+      if (hit.kind === "outside") {
+        const element = resolveTargetElement(input.target);
+        if (
+          element != null &&
+          (element.closest(".sidebar-bubble-text") != null ||
+            element.closest(".sidebar-bubble-body") != null ||
+            element.closest(".sidebar-bubble-toggle") != null ||
+            element.closest(".sidebar-bubble-collapsed-marker") != null)
+        ) {
+          return "start-edit";
+        }
+        return input.linkMode ? "none" : "select";
+      }
+      if (
+        hit.kind === "hit" &&
+        (hit.region === "edge" || hit.region === "tail")
+      ) {
         return input.linkMode ? "none" : "select";
       }
       return "start-edit";

@@ -51,6 +51,44 @@ describe("speechBubbleClickDecision", () => {
     ).toBe("select");
   });
 
+  it("speechBubbleClickDecision_doubleClickOnTailSelectsLikeClick", () => {
+    const tail = document.createElement("div");
+    tail.className = "sidebar-bubble-tail-hit";
+    tail.setAttribute("data-bubble-id", "b1");
+    expect(
+      speechBubbleClickDecision({
+        target: tail,
+        clickCount: 2,
+        linkMode: false,
+      }),
+    ).toBe("select");
+    expect(
+      speechBubbleClickDecision({
+        target: tail,
+        clickCount: 2,
+        linkMode: true,
+      }),
+    ).toBe("none");
+  });
+
+  it("speechBubbleClickDecision_doubleClickOutsideSelectsLikeClick", () => {
+    const outside = document.createElement("div");
+    expect(
+      speechBubbleClickDecision({
+        target: outside,
+        clickCount: 2,
+        linkMode: false,
+      }),
+    ).toBe("select");
+    expect(
+      speechBubbleClickDecision({
+        target: outside,
+        clickCount: 2,
+        linkMode: true,
+      }),
+    ).toBe("none");
+  });
+
   it("speechBubbleClickDecision_doubleClickOnTopEdgeStartsEdit", () => {
     const edge = document.createElement("div");
     edge.className = "sidebar-bubble-edge-hit";
