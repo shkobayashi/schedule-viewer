@@ -12,7 +12,7 @@ catalog と走査した試験から数える。
 | 主 FT がある件数 | 63 |
 | 回帰ピン候補の件数 | 11 |
 | `feature-tests/regression/` の試験本数 | 36 |
-| 5か所要否が `required` の件数 | 14 |
+| 5か所要否が `required` の件数 | 37 |
 
 ## 単位 ID と主 FT の照会
 
