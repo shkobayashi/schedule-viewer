@@ -283,8 +283,8 @@ function milestoneScheduleDocument(): ScheduleDocument {
     ],
     milestones: [
       {
-        id: MS_SHORT,
-        name: "短い",
+        id: MS_LONG,
+        name: LONG_MILESTONE_NAME,
         date: "2026-04-03",
         confidence: "committed",
         groupId: GROUP_SHORT,
@@ -297,8 +297,8 @@ function milestoneScheduleDocument(): ScheduleDocument {
         groupId: GROUP_EMPTY,
       },
       {
-        id: MS_LONG,
-        name: LONG_MILESTONE_NAME,
+        id: MS_SHORT,
+        name: "短い",
         date: "2026-04-05",
         confidence: "committed",
         groupId: GROUP_LONG,
@@ -350,9 +350,9 @@ function milestoneMarksSorted(): HTMLElement[] {
     );
 }
 
-function shortNameMark(): HTMLElement {
+function truncatedLongNameMark(): HTMLElement {
   const mark = milestoneMarksSorted()[0];
-  if (!mark) throw new Error("short-name milestone mark not found");
+  if (!mark) throw new Error("truncated long-name milestone mark not found");
   return mark;
 }
 
@@ -362,9 +362,9 @@ function emptyNameMark(): HTMLElement {
   return mark;
 }
 
-function truncatedLongNameMark(): HTMLElement {
+function shortNameMark(): HTMLElement {
   const mark = milestoneMarksSorted()[2];
-  if (!mark) throw new Error("truncated long-name milestone mark not found");
+  if (!mark) throw new Error("short-name milestone mark not found");
   return mark;
 }
 
@@ -511,10 +511,10 @@ describe(
     await waitFor(() => {
       const chip = document.querySelector(".milestone-date-chip");
       expect(chip).toBeInTheDocument();
-      expect(chip?.textContent).toBe("4/3");
+      expect(chip?.textContent).toBe("4/5");
     });
     expect(document.querySelector(".milestone-hover-overlay")).toBeNull();
-    expect(chipText()).not.toBe("2026-04-03");
+    expect(chipText()).not.toBe("2026-04-05");
   });
 
   it("milestoneDateDisplay_emptyNameHoverShowsDateChip", async () => {
@@ -553,7 +553,7 @@ describe(
     await mountMilestoneApp();
     fireEvent.mouseEnter(truncatedLongNameMark());
     await waitFor(() => {
-      expect(chipText()).toBe("4/5");
+      expect(chipText()).toBe("4/3");
       const overlay = document.querySelector(".milestone-hover-overlay");
       expect(overlay).toBeInTheDocument();
       expect(overlay?.textContent).toContain(LONG_MILESTONE_NAME);
@@ -563,7 +563,7 @@ describe(
   it("milestoneDateDisplay_hoverLeaveHidesDateChip", async () => {
     await mountMilestoneApp();
     hoverMilestoneMark(shortNameMark());
-    await waitFor(() => expect(chipText()).toBe("4/3"));
+    await waitFor(() => expect(chipText()).toBe("4/5"));
     fireEvent.mouseLeave(shortNameMark());
     await waitFor(() => {
       expect(document.querySelector(".milestone-date-chip")).toBeNull();
@@ -599,13 +599,13 @@ describe(
     const previewSpy = vi.spyOn(milestoneDragDate, "previewMilestoneDateForDrag");
     await mountMilestoneApp();
     hoverMilestoneMark(shortNameMark());
-    await waitFor(() => expect(chipText()).toBe("4/3"));
+    await waitFor(() => expect(chipText()).toBe("4/5"));
     const deltaDays = 2;
     const deltaPx = deltaDays * DEFAULT_PX_PER_DAY;
     await konvaDragMark(shortNameMark(), deltaPx);
     await waitFor(() => {
-      expect(chipText()).toBe("4/5");
-      expect(chipText()).not.toBe("4/3");
+      expect(chipText()).toBe("4/7");
+      expect(chipText()).not.toBe("4/5");
     });
     expect(document.querySelector(".milestone-hover-overlay")).toBeNull();
     await konvaDragEnd(shortNameMark(), deltaPx);
@@ -623,7 +623,7 @@ describe(
     fireEvent.mouseEnter(truncatedEl);
     await waitFor(() => {
       expect(document.querySelector(".milestone-hover-overlay")).toBeInTheDocument();
-      expect(chipText()).toBe("4/5");
+      expect(chipText()).toBe("4/3");
     });
     await konvaDragMark(truncatedEl, DEFAULT_PX_PER_DAY);
     await waitFor(() => {
@@ -662,7 +662,7 @@ describe(
       previewSpy.mock.calls[previewSpy.mock.calls.length - 1];
     const pxPerDay = lastPreviewCall?.[0].pxPerDay ?? DEFAULT_PX_PER_DAY;
     const expectedIso = previewMilestoneDateForDrag({
-      originDateIso: "2026-04-03",
+      originDateIso: "2026-04-05",
       originX: 0,
       currentX: 2 * pxPerDay,
       pxPerDay,
@@ -674,7 +674,7 @@ describe(
     fireEvent.click(mark);
     await flushMicrotasks(5);
     expect(screen.getByRole("button", { name: "取り消し" })).not.toBeDisabled();
-    expect(expectedIso).toBe("2026-04-05");
+    expect(expectedIso).toBe("2026-04-07");
     fireEvent.mouseLeave(mark);
     expect(document.querySelector(".milestone-date-chip")).toBeNull();
     previewSpy.mockRestore();
