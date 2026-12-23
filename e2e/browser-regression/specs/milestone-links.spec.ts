@@ -29,10 +29,7 @@ import {
   openContextMenuAt,
   openTaskBarContextMenu,
 } from "../helpers/contextMenu.ts";
-import {
-  formatMilestoneDateChip,
-  milestoneDragPreviewIsoDate,
-} from "../../../src/features/milestone/model/milestoneDateChip.ts";
+import { addDays, fmtShort, isoDate, parseDate } from "../../../src/model/dates.ts";
 import { pxPerDayForTier } from "../../../src/model/timeline.ts";
 
 const smokeApprovalMilestoneIso = "2026-05-01";
@@ -42,10 +39,10 @@ function expectedMilestoneDragChipText(
   deltaPx: number,
   chartPxPerDay: number,
 ): string {
-  const text = formatMilestoneDateChip(
-    milestoneDragPreviewIsoDate(originIso, 0, deltaPx, chartPxPerDay),
-  );
-  expect(text).not.toBe(formatMilestoneDateChip(originIso));
+  const deltaDays = Math.round(deltaPx / chartPxPerDay);
+  const previewIso = isoDate(addDays(parseDate(originIso), deltaDays));
+  const text = fmtShort(parseDate(previewIso));
+  expect(text).not.toBe(fmtShort(parseDate(originIso)));
   expect(text).toMatch(/^\d{1,2}\/\d{1,2}$/);
   return text;
 }
