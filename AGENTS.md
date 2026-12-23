@@ -6,7 +6,9 @@
 
 **読む順:** 触る機能に `src/features/<feature>/AGENTS.md` があるとき（いまは吹き出し [src/features/speech-bubble/AGENTS.md](src/features/speech-bubble/AGENTS.md)）は、その機能の AGENTS.md から始める。機能 AGENTS.md の表から、今の作業に合う話題文書を 1 つだけ開く。根の大きな文書（[docs/internal-spec.md](docs/internal-spec.md)、[docs/feature-checklist.md](docs/feature-checklist.md)、[docs/external-spec.md](docs/external-spec.md)、[docs/development.md](docs/development.md)、[docs/agents-pitfall-examples.md](docs/agents-pitfall-examples.md)）は最初から通読せず、作業に要る節だけを検索して読む。`src/features/<feature>/AGENTS.md` が無い機能は、これまでどおり [docs/agents-agent-index.md](docs/agents-agent-index.md)、[docs/internal-spec.md](docs/internal-spec.md) など根の案内に従う（後方互換）。
 
-**新しい事故**が起きたときは、AGENTS に番号付きルールを増やさない。該当する原則の下へ [agents-pitfall-examples.md](docs/agents-pitfall-examples.md) に例を足す。再発防止は、テスト・lint・スキーマ検査・既存 check で止められるならその検査を先に足し、足りないときだけ [docs/feature-notes/](docs/feature-notes/) か機能 AGENTS、または implement-change の [references/](.cursor/skills/implement-change/references/) へ同じ変更で足す（[review-pr](.cursor/skills/review-pr/SKILL.md)）。短くするときは [docs/agents-d0-inventory.md](docs/agents-d0-inventory.md)（§1・§6–§7）。
+機能を `src/features/<feature>/` へ移すとき、または新しい機能を設計するときだけ [docs/architecture-principles.md](docs/architecture-principles.md) を読む。普段の不具合修正では読まない。
+
+**新しい事故**が起きたときは、AGENTS に番号付きルールを増やさない。該当する原則の下へ [agents-pitfall-examples.md](docs/agents-pitfall-examples.md) に例を足す。再発防止は、テスト・lint・スキーマ検査・既存 check で止められるならその検査を先に足し、足りないときだけ [docs/feature-notes/](docs/feature-notes/) か機能 AGENTS、または implement-change の [references/](.cursor/skills/implement-change/references/) へ同じ変更で足す（[review-pr](.cursor/skills/review-pr/SKILL.md)）。短くするときは [docs/agents-d0-inventory.md](docs/agents-d0-inventory.md)（**削除 0**、§1・§6–§7）。
 
 分析と Issue #490 の作業記録: [docs/agents-d0-inventory.md](docs/agents-d0-inventory.md)（§分析・§1–§8）。
 

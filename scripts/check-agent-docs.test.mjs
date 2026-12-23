@@ -47,6 +47,34 @@ test("stripFencedCodeBlocks removes fenced links", () => {
   assert.deepEqual(extractMarkdownLinkTargets(stripped), ["ok.md"]);
 });
 
+test("collectAgentDocRelPaths includes architecture-principles.md when present", () => {
+  const root = tempRepoRoot();
+  writeMinimalAgentDocRoot(root);
+  fs.mkdirSync(path.join(root, ".cursor/skills"), { recursive: true });
+  assert.ok(
+    !collectAgentDocRelPaths(root).includes("docs/architecture-principles.md"),
+  );
+  fs.writeFileSync(
+    path.join(root, "docs/architecture-principles.md"),
+    "architecture principles stub\n",
+  );
+  const rels = collectAgentDocRelPaths(root);
+  assert.ok(rels.includes("docs/architecture-principles.md"));
+});
+
+test("broken relative link in architecture-principles.md fails", () => {
+  const root = tempRepoRoot();
+  writeMinimalAgentDocRoot(root);
+  fs.mkdirSync(path.join(root, ".cursor/skills"), { recursive: true });
+  fs.writeFileSync(
+    path.join(root, "docs/architecture-principles.md"),
+    "[x](missing-target.md)\n",
+  );
+  const errors = collectLinkErrors(root);
+  assert.ok(errors.some((e) => e.includes("docs/architecture-principles.md")));
+  assert.ok(errors.some((e) => e.includes("broken relative link")));
+});
+
 test("collectAgentDocRelPaths includes nested feature AGENTS and docs", () => {
   const root = tempRepoRoot();
   writeMinimalAgentDocRoot(root);

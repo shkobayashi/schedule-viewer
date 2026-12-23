@@ -15,7 +15,7 @@ cat >"$tmp"
 while IFS= read -r file || [[ -n "$file" ]]; do
   [[ -z "$file" ]] && continue
   case "$file" in
-    AGENTS.md|docs/agents-*|docs/feature-notes/*|.cursor/rules/*|.cursor/skills/*/SKILL.md|.cursor/skills/*/reference.md|.cursor/skills/*/references/*.md|scripts/check-agent-docs.*|src/features/*/AGENTS.md|src/features/*/docs/*.md)
+    AGENTS.md|docs/agents-*|docs/architecture-principles.md|docs/feature-notes/*|.cursor/rules/*|.cursor/skills/*/SKILL.md|.cursor/skills/*/reference.md|.cursor/skills/*/references/*.md|scripts/check-agent-docs.*|src/features/*/AGENTS.md|src/features/*/docs/*.md)
       agentdocs=true
       ;;
   esac
