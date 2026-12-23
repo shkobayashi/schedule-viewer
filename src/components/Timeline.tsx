@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useState,
@@ -68,6 +69,10 @@ import { prepareTimelineConnectionArcs } from "../model/timelinePreparedConnecti
 import {
   MilestoneHoverOverlay,
 } from "../features/milestone/components/MilestoneHoverOverlay";
+import {
+  MilestoneDragDateOverlay,
+  type MilestoneDragDatePreview,
+} from "../features/milestone/components/MilestoneDragDateOverlay";
 import { ChartBarBubbles } from "../features/speech-bubble/components/ChartBarBubbles";
 import { ChartLinkBubbles } from "../features/speech-bubble/components/ChartLinkBubbles";
 import { ChartMilestoneBubbles } from "../features/speech-bubble/components/ChartMilestoneBubbles";
@@ -365,6 +370,22 @@ export function Timeline({
     dateToX,
     linkMode,
   });
+  const [milestoneDragDatePreview, setMilestoneDragDatePreview] =
+    useState<MilestoneDragDatePreview | null>(null);
+  const onMilestoneDragDatePreview = useCallback(
+    (preview: MilestoneDragDatePreview | null) => {
+      setMilestoneDragDatePreview(preview);
+    },
+    [],
+  );
+  const milestoneHoverForOverlay =
+    milestoneDragDatePreview != null ? null : milestoneHover;
+
+  useEffect(() => {
+    if (linkMode) {
+      setMilestoneDragDatePreview(null);
+    }
+  }, [linkMode]);
 
   const bodyGuideLineMilestones = useMemo(
     () =>
@@ -918,6 +939,7 @@ export function Timeline({
             onWheel={onWheelHeader}
             chart={chart}
             onHoverMilestone={onHoverMilestone}
+            onMilestoneDragDatePreview={onMilestoneDragDatePreview}
             milestoneGuideLineIds={milestoneGuideLineIds}
             diffMarkedMilestoneId={diffMarkedMilestoneId}
             diffMarkStrokeWidth={diffMarkStrokeWidth}
@@ -979,7 +1001,7 @@ export function Timeline({
         geometry={explanationOverlayGeometry}
       />
       <MilestoneHoverOverlay
-        hover={milestoneHover}
+        hover={milestoneHoverForOverlay}
         bandTopPx={headerHeight}
         chartWidth={width}
         fontSize={milestoneFontSize}
@@ -989,6 +1011,17 @@ export function Timeline({
         dateGap={dateGap}
         chart={chart}
         bandBackground={cssPalette.milestoneBand}
+      />
+      <MilestoneDragDateOverlay
+        preview={milestoneDragDatePreview}
+        bandTopPx={headerHeight}
+        chartWidth={width}
+        pxPerDay={pxPerDay}
+        dateFontSize={dateFontSize}
+        datePadX={datePadX}
+        datePadY={datePadY}
+        dateGap={dateGap}
+        chart={chart}
       />
       <div
         className={`timeline-body${linkMode ? " linking" : ""}${panning ? " panning" : ""}`}

@@ -20,6 +20,8 @@ import {
 } from "../../../model/taskBarLayout";
 import type { ExplanationMarkHole } from "../../../model/explainOverlayLayout";
 import type { MilestoneHoverState } from "../model/milestoneHoverLabel";
+import { milestoneDragChipShouldShow } from "../model/milestoneDateChip";
+import type { MilestoneDragDatePreview } from "./MilestoneDragDateOverlay";
 import { ExplanationKonvaVeilLayer } from "../../../components/ExplanationKonvaVeil";
 import { ExplanationTrialMilestonesLayer } from "./ExplanationTrialMilestonesLayer";
 import type { ExplanationTrialMilestoneLayout } from "../../../model/explainOverlayPatterns";
@@ -51,6 +53,7 @@ type MilestoneBandProps = {
   chart: ChartPalette;
   containerRef?: Ref<HTMLDivElement>;
   onHoverMilestone: (hover: MilestoneHoverState | null) => void;
+  onMilestoneDragDatePreview?: (preview: MilestoneDragDatePreview | null) => void;
   milestoneGuideLineIds: ReadonlySet<ScheduleId>;
   diffMarkedMilestoneId?: ScheduleId | null;
   diffMarkStrokeWidth?: number;
@@ -79,6 +82,7 @@ export function MilestoneBand({
   chart,
   containerRef,
   onHoverMilestone,
+  onMilestoneDragDatePreview,
   milestoneGuideLineIds,
   diffMarkedMilestoneId = null,
   diffMarkStrokeWidth = 3,
@@ -153,6 +157,7 @@ export function MilestoneBand({
                     onHoverChange={(active) => {
                       onHoverMilestone(active ? { id: milestone.id } : null);
                     }}
+                    onDragDatePreview={onMilestoneDragDatePreview}
                     linkMode={linkMode}
                     chart={chart}
                   />
@@ -198,6 +203,7 @@ function MilestoneMark({
   onToggleGuideLine,
   onContextMenu,
   onHoverChange,
+  onDragDatePreview,
   linkMode,
   chart,
   diffMarked,
@@ -222,6 +228,7 @@ function MilestoneMark({
   onToggleGuideLine: () => void;
   onContextMenu: (x: number, y: number) => void;
   onHoverChange: (active: boolean) => void;
+  onDragDatePreview?: (preview: MilestoneDragDatePreview | null) => void;
   linkMode: boolean;
   chart: ChartPalette;
 }) {
@@ -313,7 +320,25 @@ function MilestoneMark({
         dragMovedRef.current = false;
         originX.current = e.target.x();
       }}
+      onDragMove={(e) => {
+        if (onDragDatePreview == null) return;
+        const currentX = e.target.x();
+        const deltaPx = currentX - originX.current;
+        if (milestoneDragChipShouldShow(deltaPx)) {
+          onDragDatePreview({
+            id: milestone.id,
+            originIsoDate: milestone.date,
+            originX: originX.current,
+            currentX,
+            diamondY: blockOffsetY + y,
+            diamondSize,
+          });
+        } else {
+          onDragDatePreview(null);
+        }
+      }}
       onDragEnd={(e) => {
+        onDragDatePreview?.(null);
         const node = e.target;
         const deltaPx = node.x() - originX.current;
         const delta = Math.round(deltaPx / pxPerDay);

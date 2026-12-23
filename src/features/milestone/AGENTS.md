@@ -57,6 +57,7 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 | [components/MilestoneAddDialog.tsx](components/MilestoneAddDialog.tsx) | マイルストン追加ダイアログの入力と保存を扱う。 |
 | [components/MilestoneBand.tsx](components/MilestoneBand.tsx) | マイルストン帯のひし形、名前、点線、試しの星を描く。 |
 | [components/MilestoneDateChip.tsx](components/MilestoneDateChip.tsx) | マイルストン帯の日付チップを DOM で描く。 |
+| [components/MilestoneDragDateOverlay.tsx](components/MilestoneDragDateOverlay.tsx) | マイルストン日付ドラッグ中のプレビュー日付チップを帯の上に重ねる。 |
 | [components/MilestoneEditDialog.tsx](components/MilestoneEditDialog.tsx) | マイルストン編集ダイアログの入力と保存を扱う。 |
 | [components/MilestoneField.tsx](components/MilestoneField.tsx) | 詳細と複製の対応マイルストン欄で候補を選ばせる。 |
 | [components/MilestoneHoverOverlay.tsx](components/MilestoneHoverOverlay.tsx) | マイルストン帯のホバーで、切り詰め全文と日付チップを帯の上に重ねる。 |
