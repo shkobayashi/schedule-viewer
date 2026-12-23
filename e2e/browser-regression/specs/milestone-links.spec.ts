@@ -29,6 +29,26 @@ import {
   openContextMenuAt,
   openTaskBarContextMenu,
 } from "../helpers/contextMenu.ts";
+import {
+  formatMilestoneDateChip,
+  milestoneDragPreviewIsoDate,
+} from "../../../src/features/milestone/model/milestoneDateChip.ts";
+import { pxPerDayForTier } from "../../../src/model/timeline.ts";
+
+const smokeApprovalMilestoneIso = "2026-05-01";
+
+function expectedMilestoneDragChipText(
+  originIso: string,
+  deltaPx: number,
+  chartPxPerDay: number,
+): string {
+  const text = formatMilestoneDateChip(
+    milestoneDragPreviewIsoDate(originIso, 0, deltaPx, chartPxPerDay),
+  );
+  expect(text).not.toBe(formatMilestoneDateChip(originIso));
+  expect(text).toMatch(/^\d{1,2}\/\d{1,2}$/);
+  return text;
+}
 
 async function milestonePointerAfterSmokeBandScroll(
   page: Page,
@@ -296,6 +316,7 @@ test("does not show a milestone drag date chip on a click without horizontal mov
   const pt = await milestonePointerAfterSmokeBandScroll(page, "承認");
   await page.mouse.move(pt.x, pt.y);
   await page.mouse.down();
+  await expect(page.locator('[data-milestone-date-chip="drag"]')).toHaveCount(0);
   await page.mouse.up();
   await expect(page.locator('[data-milestone-date-chip="drag"]')).toHaveCount(0);
 });
@@ -303,14 +324,20 @@ test("does not show a milestone drag date chip on a click without horizontal mov
 test("shows a live milestone drag date chip and hides it after drop", async ({ page }) => {
   requireKonva();
   const pt = await milestonePointerAfterSmokeBandScroll(page, "承認");
-  const pxPerDay = (await readHeaderGridSpacing(page)) ?? 22;
-  const deltaPx = Math.round(pxPerDay * 4);
+  const gridSpacing = (await readHeaderGridSpacing(page)) ?? 22;
+  const deltaPx = Math.round(gridSpacing * 4);
+  const chartPxPerDay = pxPerDayForTier("month");
+  const expectedDragChipText = expectedMilestoneDragChipText(
+    smokeApprovalMilestoneIso,
+    deltaPx,
+    chartPxPerDay,
+  );
   await dragFromClientPoint(page, pt.x, pt.y, deltaPx);
   const dragChip = page.locator('[data-milestone-date-chip="drag"]');
   await expect
     .poll(async () => dragChip.isVisible().catch(() => false), { timeout: 5_000 })
     .toBe(true);
-  await expect(dragChip).toHaveText(/\d{1,2}\/\d{1,2}/);
+  await expect(dragChip).toHaveText(expectedDragChipText);
   await page.mouse.up();
   await expect(page.locator('[data-milestone-date-chip="drag"]')).toHaveCount(0);
   await clickUndoOnce(page);
