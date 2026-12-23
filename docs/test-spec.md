@@ -262,6 +262,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scripts/how-to-citations.test.mjs` | `unknown file bogus.md#foo is rejected` | SET-05 |
 | `scripts/how-to-citations.test.mjs` | `extractFileHeadingCitations finds citations in markdown` | SET-05 |
 | `scripts/check-madge-circular-baseline.test.mjs` | `check-madge-circular-baseline matches madge-circular-baseline.json` | — |
+| `scripts/check-feature-ft-map.test.mjs` | `check-feature-ft-map passes on the repository` | — |
+| 同上 | `non-speech-bubble feature with spec-units.json fails` | — |
 | `scripts/check-speech-bubble-ft-map.test.mjs` | `check-speech-bubble-ft-map passes on the repository` | EDIT-24 |
 | 同上 | `unknown spec ID in // spec: comment fails` | EDIT-24 |
 | 同上 | `missing // spec: for a covered unit fails` | EDIT-24 |

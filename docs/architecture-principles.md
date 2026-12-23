@@ -91,11 +91,11 @@ DOM 試験ファイルが対象機能と他機能を **混在** させている�
 
 ## 5. 仕様との対応（ft-map）
 
-§2 と同様、先頭の責務 1 文と自動索引のパターンに合わせる。**仕様 ID の正本（SSOT）は試験コード内の `describe` やコメントに直接書く。** 原則として、仕様 ID の欠落と孤児試験の両方が無いことを全件検証する汎用 check スクリプトを置く。**その汎用 check スクリプトは、まだ実装していない。将来の PR で入れる。**
+§2 と同様、先頭の責務 1 文と自動索引のパターンに合わせる。**仕様 ID の正本（SSOT）は試験コード内の `describe` やコメントに直接書く。** 原則として、仕様 ID の欠落と孤児試験の両方が無いことを全件検証する汎用 check スクリプトを置く。`npm run check:feature-ft-map` が、`spec-units.json` がある機能向けにその役割を担う。
 
 汎用の仕様単位カタログのキーは `id`、`featureId`、`summary`、`pinCandidate`、`pinNote`、`noMainFtReason`、`unitTestNotes` とする。吹き出しの `fivePlaces` のような機能固有キーは任意とし、使わない機能へコピーしない。
 
-ft-map の生成・検査用 npm コマンドは、汎用名 `generate:feature-ft-map` と `check:feature-ft-map` を置き、吹き出し向けの `generate:speech-bubble-ft-map` / `check:speech-bubble-ft-map` はエイリアスとして残す。**汎用の `check:feature-ft-map` は、まだ実装していない。将来の PR で入れる。**
+ft-map の生成・検査用 npm コマンドは、汎用名 `npm run generate:feature-ft-map` と `npm run check:feature-ft-map` を置き、吹き出し向けの `generate:speech-bubble-ft-map` / `check:speech-bubble-ft-map` はエイリアスとして残す（いずれも吹き出しでは同じ生成・検査を呼ぶ）。
 
 構造移動だけ済んで `spec-units.json` や `ft-map.md` がまだ無い機能を、すでに ft-map があるかのように書かない。
 
