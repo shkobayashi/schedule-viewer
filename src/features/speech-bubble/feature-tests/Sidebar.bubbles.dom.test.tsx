@@ -1119,6 +1119,7 @@ describe("Sidebar speech bubbles", () => {
 
 
 
+  // spec: EDIT-24-VIS-HIDE-ALL
   it("toolbarToggle_hidesSpeechBubblesAndClearsExplanation", async () => {
     const path = "/tmp/sidebar-bubbles/toolbar-hide.json";
     await mountApp({ path, contents: toolbarToggleScheduleJson() }, invoke);
@@ -1537,6 +1538,7 @@ describe("Sidebar speech bubbles", () => {
     );
   });
 
+// spec: SET-01-BORDER-BOX-LEADER
 it("TC-SET-11b: sidebar bubble thick border matches the tail and the default stays 1px and 1.5", async () => {
     const path = "/tmp/sidebar-bubbles/border-width.json";
     const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
@@ -5676,6 +5678,7 @@ describe("Sidebar bubble retarget handle", () => {
     expect(doc.bubbles).toHaveLength(2);
   });
 
+  // spec: EDIT-24-DEL-WITH-DESCENDANTS
   it("deleteBubble_withChildren_removesDescendantsWithoutDialog", async () => {
     const parent = await mountBubbleChainForDelete();
     realPrimaryClickBubbleBody(parent);
@@ -5691,6 +5694,7 @@ describe("Sidebar bubble retarget handle", () => {
     expect(doc.bubbles ?? []).toHaveLength(0);
   });
 
+  // spec: EDIT-24-DEL-WITH-DESCENDANTS
   it("deleteBubble_withChildren_undoRestoresAllInOneStep", async () => {
     const parent = await mountBubbleChainForDelete();
     realPrimaryClickBubbleBody(parent);
@@ -5911,6 +5915,7 @@ describe("Sidebar bubble retarget handle", () => {
     throw new Error("unselected sidebar task row missing");
   }
 
+  // spec: EDIT-24-DRAG-BLOCK-OTHERS
   it("sidebarBubble_dragBlocksOtherBubbleHoverAndPress", async () => {
     const path = "/tmp/sidebar-bubbles/drag-blocks-other.json";
     await mountApp(

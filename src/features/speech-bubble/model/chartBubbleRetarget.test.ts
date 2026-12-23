@@ -364,6 +364,7 @@ describe("chartBubbleRetarget", () => {
     });
   });
 
+  // spec: EDIT-24-RET-MISS
   it("chartRetargetCommit_sidebarRowGone_returnsNull", () => {
     const otherRow: BubbleSnapAnchor = {
       key: "row-other",

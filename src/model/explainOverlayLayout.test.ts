@@ -755,6 +755,7 @@ describe("explanationMarkVisibleInViewport", () => {
 describe("buildExplanationOverlayGeometry bubble marks", () => {
   const bubbleId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 
+  // spec: VIEW-16-OVERLAY-BUBBLE-MARK
   it("buildExplanationOverlayGeometry_bubbleMarkUsesDomFrameNotBodyHole", () => {
     const rows = [taskRow("t1", 40)];
     const bubble = {
@@ -794,6 +795,7 @@ describe("buildExplanationOverlayGeometry bubble marks", () => {
     expect(geo.bodyBalloons).toHaveLength(1);
   });
 
+  // spec: VIEW-16-OVERLAY-BUBBLE-MARK
   it("buildExplanationOverlayGeometry_bubbleMarkMatchesLayoutSidebarBubblePaint_atScale2", () => {
     const rows = [taskRow("t1", 0)];
     const bubble = {
@@ -852,6 +854,7 @@ describe("buildExplanationOverlayGeometry bubble marks", () => {
     expect(frame.height).toBe(box.height);
   });
 
+  // spec: VIEW-16-OVERLAY-BUBBLE-MARK
   it("buildExplanationOverlayGeometry_bubbleMarkUsesCollapsedMarkerBox", () => {
     const rows = [taskRow("t1", 0)];
     const bubble = {

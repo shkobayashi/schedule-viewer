@@ -113,6 +113,7 @@ describe("chartMilestoneBubbleLayout", () => {
     expect(b!.anchorPoint.x).not.toBe(a!.anchorPoint.x - 8);
   });
 
+  // spec: VIEW-04-MS-BUBBLE-FOLLOW
   it("layoutChartMilestoneBubblePaint_returnsNullWhenMilestoneNotInBand", () => {
     const env = testEnv(0, []);
     const paint = layoutChartMilestoneBubblePaint({
