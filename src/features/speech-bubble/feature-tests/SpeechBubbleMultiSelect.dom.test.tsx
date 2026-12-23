@@ -996,6 +996,7 @@ describe("SpeechBubbleMultiSelect", () => {
     vi.useRealTimers();
   });
 
+  // spec: EDIT-24-SEL-MULTI-MODIFIER
   it("multiSelect_shiftAddsThenRemoves", async () => {
     for (const place of PLACES) {
       const { first, second } = bubbleIdsForPlace(place);
@@ -1093,6 +1094,7 @@ describe("SpeechBubbleMultiSelect", () => {
     }
   }, 120000);
 
+  // spec: EDIT-24-SEL-MULTI-MODIFIER
   it("multiSelect_blocksMoveResizeRetarget", async () => {
     for (const place of PLACES) {
       const { first, second } = bubbleIdsForPlace(place);
@@ -1174,6 +1176,7 @@ describe("SpeechBubbleMultiSelect", () => {
     }
   }, 120000);
 
+  // spec: EDIT-24-SEL-KEEP-ON-INNER-UP
   it("multiSelect_clickAfterUpDoesNotChangeSelection", async () => {
     for (const place of PLACES) {
       const { first, second } = bubbleIdsForPlace(place);
@@ -1466,6 +1469,7 @@ describe("SpeechBubbleMultiSelect", () => {
     }
   }, 180000);
 
+  // spec: EDIT-24-SEL-OUTSIDE-CLEAR
   it("multiSelect_outsideUpClearsAllBubbles", async () => {
     for (const place of PLACES) {
       const { first, second } = bubbleIdsForPlace(place);

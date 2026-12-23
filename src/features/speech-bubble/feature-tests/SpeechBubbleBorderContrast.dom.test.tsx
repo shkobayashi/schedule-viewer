@@ -444,6 +444,7 @@ describe("SpeechBubbleBorderContrast", () => {
     vi.useRealTimers();
   });
 
+  // spec: SET-01-BORDER-CONTRAST
   it(
     "speechBubbleBorderContrast_darkBorderAndTailMeetContrastAtFivePlaces",
     async () => {
@@ -472,6 +473,7 @@ describe("SpeechBubbleBorderContrast", () => {
     180000,
   );
 
+  // spec: SET-01-BORDER-CONTRAST
   it(
     "speechBubbleBorderContrast_darkCollapsedSelectedEditingAndFillKeepStrokeAtFivePlaces",
     async () => {
@@ -536,6 +538,7 @@ describe("SpeechBubbleBorderContrast", () => {
     180000,
   );
 
+  // spec: SET-01-BORDER-CONTRAST
   it(
     "speechBubbleBorderContrast_lightBorderAndTailUnchangedAtFivePlaces",
     async () => {

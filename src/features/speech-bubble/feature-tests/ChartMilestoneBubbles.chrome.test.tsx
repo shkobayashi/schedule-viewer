@@ -504,6 +504,7 @@ describe("ChartMilestoneBubbles chrome", () => {
     expect(doc.bubbles?.[0]?.text).toBe("マイルストン吹き出し");
   });
 
+  // spec: VIEW-04-MS-BUBBLE-FOLLOW
   it("chartMilestoneChrome_scrollXShiftsBoxLeftWithDiamond", async () => {
     const path = "/tmp/chart-ms-bubbles/scroll-x.json";
     await mountApp({ path, contents: scheduleJsonMilestoneBubble() }, invoke);
@@ -560,6 +561,7 @@ describe("ChartMilestoneBubbles chrome", () => {
     expect(shouldCaptureNodeForMcp(handle)).toBe(false);
   });
 
+  // spec: EDIT-24-RET-CHART-TARGETS VIEW-02-BAR-RETARGET-SPEC
   it("chartMilestoneRetarget_rowCandidateAddsBodyOffset", () => {
     const bandOverlayRect = new DOMRect(0, 100, 800, 48);
     const bodyOverlayRect = new DOMRect(0, 180, 800, 400);
@@ -771,6 +773,7 @@ describe("ChartMilestoneBubbles chrome", () => {
     fireEvent.blur(textareaAfter);
   });
 
+// spec: SET-01-BORDER-BOX-LEADER
 it("TC-SET-11d: milestone bubble thick border matches the tail and the default stays 1px and 1.5", async () => {
     const path = "/tmp/chart-ms-bubbles/border-width.json";
     await mountApp({ path, contents: scheduleJsonMilestoneBubble() }, invoke);
