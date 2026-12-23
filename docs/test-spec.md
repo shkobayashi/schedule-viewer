@@ -272,6 +272,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `it.each .map titles are still parsed with // spec:` | EDIT-24 |
 | 同上 | `nested regression tests are counted in metrics` | EDIT-24 |
 | 同上 | `wrong regression test count in ft-map metrics fails` | EDIT-24 |
+| 同上 | `parseSpecIdsFromLine rejects a long hyphen run without hanging` | EDIT-24 |
+| 同上 | `generated ft-map escapes backslash in table cells` | EDIT-24 |
 | `scripts/check-regression-coverage.test.mjs` | `a matrix row that continues after the closing pipe fails` | — |
 | 同上 | `a manual-case row that continues after the closing pipe fails` | — |
 | `scripts/check-operation-entries.test.mjs` | `check-operation-entries matches labels and MCP names in operation-entries.md` | — |

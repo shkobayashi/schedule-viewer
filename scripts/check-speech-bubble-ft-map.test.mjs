@@ -144,6 +144,41 @@ test("wrong regression test count in ft-map metrics fails", () => {
   });
 });
 
+test("parseSpecIdsFromLine rejects a long hyphen run without hanging", () => {
+  const probe = `// spec: A--0 A${" --0-0 A".repeat(40)}`;
+  const script = [
+    'import { parseSpecIdsFromLine } from "./scripts/speech-bubble-ft-map.ts";',
+    "const started = Date.now();",
+    `const ids = parseSpecIdsFromLine(${JSON.stringify(probe)});`,
+    "if (ids !== null) {",
+    '  console.error("expected null");',
+    "  process.exit(2);",
+    "}",
+    "if (Date.now() - started > 500) {",
+    '  console.error("parseSpecIdsFromLine hung");',
+    "  process.exit(3);",
+    "}",
+  ].join("\n");
+  const result = spawnSync("npx", ["tsx", "-e", script], {
+    encoding: "utf8",
+    cwd: repo,
+  });
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+});
+
+test("generated ft-map escapes backslash in table cells", () => {
+  withCopy((root) => {
+    replace(root, specUnits, '"noMainFtReason": "回帰ピンへ移した。"', '"noMainFtReason": "path\\\\file|name"');
+    const generated = spawnSync("npx", ["tsx", "scripts/generate-speech-bubble-ft-map.ts", root], {
+      encoding: "utf8",
+      cwd: repo,
+    });
+    assert.equal(generated.status, 0, generated.stderr || generated.stdout);
+    const markdown = readFileSync(join(root, ftMap), "utf8");
+    assert.equal(markdown.includes("path\\\\file\\|name"), true, markdown);
+  });
+});
+
 function run(cwd) {
   return spawnSync("npx", ["tsx", "scripts/check-speech-bubble-ft-map.ts", cwd], {
     encoding: "utf8",

@@ -12,8 +12,7 @@ export const FEATURE_TEST_FILE_PATTERN = /\.(test|dom\.test|chrome\.test)\.(tsx?
 
 export const UNIT_ID_PATTERN = /^[A-Z][A-Z0-9-]+(?:-[A-Z0-9]+)+$/;
 
-const SPEC_LINE_PATTERN =
-  /^\s*\/\/ spec:\s+((?:[A-Z][A-Z0-9-]+(?:-[A-Z0-9]+)+)(?:\s+[A-Z][A-Z0-9-]+(?:-[A-Z0-9]+)+)*)\s*$/;
+const SPEC_LINE_PREFIX = /^\s*\/\/ spec:\s+/;
 
 /** 主 FT として走査する feature-tests 外の試験ファイル（リポジトリ相対） */
 export const OUTSIDE_MAIN_FT_FILES = [
@@ -78,9 +77,11 @@ export function readSpecUnitsCatalog(root: string): SpecUnitsCatalog {
 }
 
 export function parseSpecIdsFromLine(line: string): string[] | null {
-  const match = line.match(SPEC_LINE_PATTERN);
-  if (match == null) return null;
-  const ids = match[1].trim().split(/\s+/);
+  const prefix = line.match(SPEC_LINE_PREFIX);
+  if (prefix == null) return null;
+  const rest = line.slice(prefix[0].length).trimEnd();
+  if (rest.length === 0) return null;
+  const ids = rest.split(/\s+/);
   for (const id of ids) {
     if (!UNIT_ID_PATTERN.test(id)) return null;
   }
@@ -475,7 +476,7 @@ function formatFtCell(refs: FtTestRef[]): string {
 }
 
 function escapeTableCell(text: string): string {
-  return text.replace(/\|/g, "\\|").replace(/\n/g, " ");
+  return text.replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\n/g, " ");
 }
 
 export function assertFeatureTestsLayout(root: string): string[] {
