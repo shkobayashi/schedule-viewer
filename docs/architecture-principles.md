@@ -32,7 +32,7 @@
 
 file-index の対象とするのは、各 `src/features/<feature>/` のうち、その `AGENTS.md` に索引マーカーが含まれるものだけとする（機能名のハードコード一覧にしない）。
 
-この原則の現行の機械化は、吹き出し機能に限る。`scripts/feature-file-index.mjs` の対象は `speech-bubble` だけである。吹き出しでは、ファイル一覧の機械生成を `npm run generate:feature-file-index` で行い、責務コメントと索引の鮮度を `npm run check:agent-docs` で検査する。ほかの機能ディレクトリへ同じ索引を広げる作業は、**まだ実装していない。将来の PR で入れる。**
+`scripts/feature-file-index.mjs` は、`src/features/<feature>/` を走査し、索引マーカーを持つ各機能の `AGENTS.md` へファイル一覧を書き込む。ファイル一覧の機械生成は `npm run generate:feature-file-index`、責務コメントと索引の鮮度の検査は `npm run check:agent-docs` で行う。吹き出しの参照実装は [src/features/speech-bubble/AGENTS.md](../src/features/speech-bubble/AGENTS.md) にある。
 
 ## 3. 仕様の3層と試験の置き場
 

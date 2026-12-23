@@ -454,7 +454,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scripts/feature-file-index.test.mjs` | `renderFeatureFileIndex is stable for the same headers` | — |
 | `scripts/feature-file-index.test.mjs` | `checkFeatureFileIndex fails when AGENTS index is stale` | — |
 | `scripts/feature-file-index.test.mjs` | `checkFeatureFileIndex fails when header is missing` | — |
-| `scripts/feature-file-index.test.mjs` | `feature file index ignores other feature directories` | — |
+| `scripts/feature-file-index.test.mjs` | `checkFeatureFileIndex indexes a second feature with markers` | — |
+| `scripts/feature-file-index.test.mjs` | `checkFeatureFileIndex fails when second feature production file lacks 責務` | — |
+| `scripts/feature-file-index.test.mjs` | `checkFeatureFileIndex fails when second feature AGENTS lacks index markers` | — |
 | `scripts/feature-file-index.test.mjs` | `writeFeatureFileIndex replaces only the marker-bounded block` | — |
 | `scripts/check-agent-docs.test.mjs` | `repository feature file index is fresh` | — |
 | `scripts/check-agent-docs.test.mjs` | `collectAgentDocRelPaths includes nested feature AGENTS and docs` | — |
