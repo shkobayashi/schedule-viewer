@@ -9,7 +9,7 @@
 | [AGENTS.md](../AGENTS.md) | **8 原則**のみ |
 | [agents-agent-index.md](agents-agent-index.md) | 先に読む文書、スキル表、作業の進め方 |
 | [agents-doc-update-map.md](agents-doc-update-map.md) | 更新表 |
-| [agents-pitfall-examples.md](agents-pitfall-examples.md) | 事故例・IC 番号 → 原則 |
+| [agents-pitfall-examples.md](agents-pitfall-examples.md) | 事故例・原則ごとの読む場所 |
 | **本ファイル** | Issue #490 の分析、D0–D2 対応表、ガード ID |
 | [internal-spec.md](internal-spec.md) | モジュール構成、層と import、自動検査 |
 | [implement-change/SKILL.md](../.cursor/skills/implement-change/SKILL.md) + [references/](../.cursor/skills/implement-change/references/) | スリム化した implement-change（入口と references）と [feature-notes/](feature-notes/) |
