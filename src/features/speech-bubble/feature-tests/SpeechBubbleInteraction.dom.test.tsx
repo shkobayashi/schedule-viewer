@@ -609,6 +609,30 @@ const INTERACTION_EDGE_DBLCLICK_CASES = FIVE_PLACES.map(
   (place) => [`interaction_${place}_edgeDblclickSelectsOnly`, place] as const,
 );
 
+const INTERACTION_TAIL_DBLCLICK_CASES = FIVE_PLACES.map(
+  (place) => [`interaction_${place}_tailDblclickSelectsOnly`, place] as const,
+);
+
+const INTERACTION_OUTSIDE_DBLCLICK_CASES = FIVE_PLACES.map(
+  (place) => [`interaction_${place}_outsideDblclickDoesNotStartEdit`, place] as const,
+);
+
+async function tailHitForPlace(
+  place: SpeechBubblePlace,
+  bubbleId: string,
+): Promise<Element> {
+  const overlay = tailOverlaySelectorForMountKey(place);
+  return waitFor(() => {
+    const tail = document.querySelector(
+      `${overlay} .sidebar-bubble-tail-hit[data-bubble-id="${bubbleId}"]`,
+    );
+    if (tail == null) {
+      throw new Error(`tail hit missing: ${place}`);
+    }
+    return tail;
+  });
+}
+
 const INTERACTION_CONTEXT_MENU_CASES = FIVE_PLACES.map(
   (place) => [`interaction_${place}_contextMenuOpensBubbleMenu`, place] as const,
 );
@@ -986,6 +1010,44 @@ describe("SpeechBubbleInteraction", () => {
       await realDoubleClick(leftEdgeHost(bubble));
       expect(within(bubble).queryByRole("textbox")).toBeNull();
       await expectSelectedBubbleIds([bubbleId]);
+    },
+    15000,
+  );
+
+  it.each(INTERACTION_TAIL_DBLCLICK_CASES)(
+    "%s",
+    async (_testName, place) => {
+      const jsonPath = `/tmp/sbi/${_testName}.json`;
+      await mountForSpeechBubblePlace(place, jsonPath);
+      const bubbleId = bubbleIdForPlace(place);
+      const bubble = await bubbleHostForPlace(place, bubbleId);
+      const tail = await tailHitForPlace(place, bubbleId);
+      await realDoubleClick(tail);
+      expect(document.querySelector(".sidebar-bubble-textarea")).toBeNull();
+      expect(within(bubble).queryByRole("textbox")).toBeNull();
+      await expectSelectedBubbleIds([bubbleId]);
+    },
+    15000,
+  );
+
+  it.each(INTERACTION_OUTSIDE_DBLCLICK_CASES)(
+    "%s",
+    async (_testName, place) => {
+      const jsonPath = `/tmp/sbi/${_testName}.json`;
+      await mountForSpeechBubblePlace(place, jsonPath);
+      const bubbleId = bubbleIdForPlace(place);
+      const bubble = await bubbleHostForPlace(place, bubbleId);
+      realPrimaryClick(bodyHost(bubble));
+      await expectSelectedBubbleIds([bubbleId]);
+      const outside = document.createElement("div");
+      document.body.appendChild(outside);
+      try {
+        await realDoubleClick(outside);
+        expect(document.querySelector(".sidebar-bubble-textarea")).toBeNull();
+        await expectSelectedBubbleIds([]);
+      } finally {
+        outside.remove();
+      }
     },
     15000,
   );
