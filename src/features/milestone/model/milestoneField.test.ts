@@ -54,20 +54,20 @@ describe("milestoneFieldClosedLabel", () => {
 });
 
 describe("filterMilestonesByQuery", () => {
-  // spec: FILTER-07-QUERY-MATCH
-  it("matches name or date with trim, case-sensitive", () => {
-    expect(filterMilestonesByQuery([MS_A, MS_B], "  lp  ")).toEqual([MS_A]);
-    expect(filterMilestonesByQuery([MS_A, MS_B], "2026-02")).toEqual([MS_B]);
-    expect(filterMilestonesByQuery([MS_CASE], "beta")).toEqual([]);
-    expect(filterMilestonesByQuery([MS_CASE], "Beta")).toEqual([MS_CASE]);
-  });
-
   it("returns all in array order when query is empty or whitespace", () => {
     expect(filterMilestonesByQuery([MS_B, MS_A], "")).toEqual([MS_B, MS_A]);
     expect(filterMilestonesByQuery([MS_B, MS_A], "   ")).toEqual([
       MS_B,
       MS_A,
     ]);
+  });
+
+  // spec: FILTER-07-QUERY-MATCH
+  it("matches name or date with trim, case-sensitive", () => {
+    expect(filterMilestonesByQuery([MS_A, MS_B], "  lp  ")).toEqual([MS_A]);
+    expect(filterMilestonesByQuery([MS_A, MS_B], "2026-02")).toEqual([MS_B]);
+    expect(filterMilestonesByQuery([MS_CASE], "beta")).toEqual([]);
+    expect(filterMilestonesByQuery([MS_CASE], "Beta")).toEqual([MS_CASE]);
   });
 
   it("does not match group id", () => {

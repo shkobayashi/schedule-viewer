@@ -275,6 +275,7 @@ describe("ensureMilestoneGroupForAdd", () => {
     expect(result.milestoneGroups).toBe(groups);
   });
 
+  // spec: EDIT-07-GROUP-PICK
   it("falls back to the first group when the preferred id is missing", () => {
     const result = ensureMilestoneGroupForAdd(
       groups,

@@ -18,10 +18,10 @@ catalog と走査した試験から数える。
 | 単位 ID | 要約 | 主 FT |
 | --- | --- | --- |
 | VIEW-04-BAND-GROUP-STACK | `milestoneGroups` の並びで帯を積み、中身の無いグループと帯の線がオフのグループは帯を出さない。 | `milestoneBandLayout.test.ts#skips empty groups and hidden groups` |
-| VIEW-04-BAND-LANE-OVERLAP | 同じグループで菱形が重なるときだけ段を増やし、名前の長さだけでは段を増やさない。 | `milestoneBandLayout.test.ts#stacks diamonds on the same day and reuses a lane after they end`；`milestoneBandLayout.test.ts#splits a lane when diamonds overlap` |
+| VIEW-04-BAND-LANE-OVERLAP | 同じグループで菱形が重なるときだけ段を増やし、名前の長さだけでは段を増やさない。 | `milestoneBandLayout.test.ts#stacks diamonds on the same day and reuses a lane after they end`；`milestoneBandLayout.test.ts#keeps a long name on one lane when the diamonds do not overlap`；`milestoneBandLayout.test.ts#splits a lane when diamonds overlap` |
 | VIEW-04-BAND-LABEL-TRUNCATE | 帯の名前は次のひし形の手前まで出し、全角24文字相当より狭いときは「…」にする。書き出しでは全文が次の菱形を越えるときだけ段を増やす。 | `milestoneBandLayout.test.ts#adds an export lane only when the full name runs past the next diamond`；`milestoneBandLayout.test.ts#truncates a lone screen label at the 24 full-width character cap`；`milestoneBandLayout.test.ts#cuts a screen label before the next diamond on the same lane` |
 | VIEW-04-BAND-HOVER-FULL-NAME | 切り詰めた名前の位置に全文を重ね、チャート幅で折り返し、高さに収まらないときは末尾を「…」にする。 | `milestoneHoverLabel.test.ts#wraps within the chart width and shifts left when needed`；`milestoneHoverLabel.test.ts#truncates with an ellipsis when the text exceeds max height` |
-| VIEW-04-GUIDE-LINE-GEOM | オンにしたマイルストンだけ、縦の点線とひし形左端から表示名右端までの下線を同じ幾何で出す。 | `milestoneBandLayout.test.ts#underlines from diamond left through label gap to visible name width`；`milestoneBandLayout.test.ts#does not extend underline past truncated display name` |
+| VIEW-04-GUIDE-LINE-GEOM | オンにしたマイルストンだけ、縦の点線とひし形左端から表示名右端までの下線を同じ幾何で出す。 | `milestoneBandLayout.test.ts#underlines from diamond left through label gap to visible name width`；`milestoneBandLayout.test.ts#extends band vertical line to the band bottom`；`milestoneBandLayout.test.ts#does not extend underline past truncated display name` |
 | VIEW-04-GUIDE-GROUP-TOGGLE | 左のマイルストングループ名の単クリックと同じ論理で、グループ内の点線をまとめてオンオフする（全部オフならオン、一つでもオンならオフ）。 | `milestoneBandLayout.test.ts#turns on every id in the group when none are on`；`milestoneBandLayout.test.ts#turns off every id in the group when any are on`；`milestoneBandLayout.test.ts#turns off every id in the group when all are on` |
 | VIEW-04-GUIDE-BODY-VERTICAL | 点線がオンのマイルストンだけ、チャート本体へ縦ガイドを描く対象に含める。 | `timelineBodyGuideMilestones.test.ts#keeps milestones with guide lines and band layout` |
 | VIEW-04-BAND-RIGHT-PADDING | 帯に出している名前と右端の年月ラベルが収まるまで、期間の右を延ばす。 | — |
@@ -46,7 +46,7 @@ catalog と走査した試験から数える。
 | EDIT-07-DELETE | 削除でマイルストンを配列から外し、その ID を指すタスクの `milestoneId` だけを外す。タスクの日付や他属性は変えない。 | `milestones.test.ts#removes the milestone and clears only matching milestoneId` |
 | EDIT-07-DELETE-FILTER | 絞り込んでいたマイルストンを消したときだけ、マイルストン絞り込みを「すべて」に戻す。 | `milestones.test.ts#resets the milestone filter only when it is the deleted id` |
 | EDIT-07-EDIT-APPLY | 編集で名前・日付・確度・グループを変えても `id` と配列順は保ち、空白だけの名前は元の名前を残す。 | `milestones.test.ts#updates groupId and keeps array order and id`；`milestones.test.ts#keeps the original name when the patch name is only spaces` |
-| EDIT-07-GROUP-PICK | 追加時のグループは存在する preferred を使い、無ければ先頭に入れる。グループが無いときは既定名で1件作る。 | `milestones.test.ts#uses the preferred group when it exists` |
+| EDIT-07-GROUP-PICK | 追加時のグループは存在する preferred を使い、無ければ先頭に入れる。グループが無いときは既定名で1件作る。 | `milestones.test.ts#uses the preferred group when it exists`；`milestones.test.ts#falls back to the first group when the preferred id is missing` |
 | EDIT-07-UNIQUE-ID | 新しいマイルストンの ID は、既存のカテゴリ・グループ・タスク・マイルストンと重ならない UUID である。 | `milestones.test.ts#skips ids already used by a category, group, task, or milestone` |
 | EDIT-07-LINKED-TASKS | 削除確認で、タスクがマイルストンを指しているかどうかを判定する。 | `milestones.test.ts#reports whether any task points at the milestone` |
 | EDIT-07-DELETE-KEY-TASK-ONLY | Delete と Backspace はタスク削除のままで、マイルストン選択中でもマイルストンは消さない。 | `MilestoneDeleteKey.dom#does not delete a milestone from the delete key` |

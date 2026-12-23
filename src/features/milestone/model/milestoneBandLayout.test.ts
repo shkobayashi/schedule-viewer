@@ -50,6 +50,7 @@ describe("layoutMilestonesInGroup", () => {
     expect(lanes.get(later.id)).toBe(0);
   });
 
+  // spec: VIEW-04-BAND-LANE-OVERLAP
   it("keeps a long name on one lane when the diamonds do not overlap", () => {
     const lanes = layoutMilestonesInGroup(
       [
@@ -296,6 +297,7 @@ describe("milestoneMarkGuideGeometry", () => {
     expect(guide.bandVerticalY2).toBe(laneHeight - laneCenterY);
   });
 
+  // spec: VIEW-04-GUIDE-LINE-GEOM
   it("extends band vertical line to the band bottom", () => {
     const bandTotal = 52;
     const blockOffset = 26;
