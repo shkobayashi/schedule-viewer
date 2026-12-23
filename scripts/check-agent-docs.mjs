@@ -502,6 +502,109 @@ export function collectSlimSkillStructureErrors(root) {
     );
   }
 
+  errors.push(...collectRestoredUniversalRuleErrors(root));
+
+  return errors;
+}
+
+/** @type {readonly string[]} */
+export const RESTORED_UNIVERSAL_RULE_PHRASES = [
+  "keyCode",
+  "229",
+  "blur",
+  "4.5:1",
+  "3:1",
+  ":root",
+  "表示モードとの交点",
+  "未対応",
+  "compilerOptions.types",
+  "P-AG-04",
+  "offsetParent",
+  "instanceof Element",
+  "head SHA",
+  "JSON_SKILL_NAMES",
+  "関係のないプロセスへシグナルを送らない",
+];
+
+const FEATURE_NOTES_INDEX_HEADING = "機能フォルダへ移す前の領域メモ";
+
+/**
+ * @param {string} root
+ * @param {string} rel
+ * @returns {string}
+ */
+function readIfExists(root, rel) {
+  const abs = path.join(root, rel);
+  return fs.existsSync(abs) ? fs.readFileSync(abs, "utf8") : "";
+}
+
+/**
+ * Slim skeleton checks cannot see dropped body rules. Keep the untested
+ * universal phrases in implement-change or feature-notes, and keep readers
+ * pointing at the feature-notes index.
+ * @param {string} root
+ * @returns {string[]}
+ */
+export function collectRestoredUniversalRuleErrors(root) {
+  /** @type {string[]} */
+  const errors = [];
+  const skillRels = [
+    `${IMPLEMENT_CHANGE_SKILL_REL}/SKILL.md`,
+    ...IMPLEMENT_CHANGE_REFERENCE_FILES.map(
+      (name) => `${IMPLEMENT_CHANGE_SKILL_REL}/references/${name}`,
+    ),
+  ];
+  const skillPresent = skillRels.every((rel) =>
+    fs.existsSync(path.join(root, rel)),
+  );
+  if (!skillPresent) {
+    return errors;
+  }
+
+  let corpus = skillRels.map((rel) => readIfExists(root, rel)).join("\n");
+  const notesDir = path.join(root, "docs/feature-notes");
+  if (fs.existsSync(notesDir)) {
+    for (const name of fs.readdirSync(notesDir)) {
+      if (name.endsWith(".md")) {
+        corpus += `\n${fs.readFileSync(path.join(notesDir, name), "utf8")}`;
+      }
+    }
+  }
+  for (const phrase of RESTORED_UNIVERSAL_RULE_PHRASES) {
+    if (!corpus.includes(phrase)) {
+      errors.push(
+        `slim implement-change and feature-notes must keep universal rule phrase: ${phrase}`,
+      );
+    }
+  }
+
+  for (const rel of [
+    ".cursor/agents/builder.md",
+    ".cursor/skills/review-pr/SKILL.md",
+  ]) {
+    const text = readIfExists(root, rel);
+    if (!text) {
+      continue;
+    }
+    if (!text.includes(FEATURE_NOTES_INDEX_HEADING)) {
+      errors.push(
+        `${rel}: must read feature-notes via agents-agent-index 「${FEATURE_NOTES_INDEX_HEADING}」`,
+      );
+    }
+    if (text.includes("同名ファイル")) {
+      errors.push(
+        `${rel}: must not tell readers to open a same-named feature-notes file`,
+      );
+    }
+  }
+
+  const map = readIfExists(root, "docs/agents-doc-update-map.md");
+  if (map && !map.includes("reference.md")) {
+    errors.push(
+      "docs/agents-doc-update-map.md: agent markdown row must include skill-root reference.md",
+    );
+  }
+
   return errors;
 }
 

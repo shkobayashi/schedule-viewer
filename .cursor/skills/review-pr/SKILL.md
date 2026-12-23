@@ -17,7 +17,7 @@ description: >-
 
 ## 着手前
 
-- [AGENTS.md](../../../AGENTS.md) を読む。触った機能に `src/features/<feature>/AGENTS.md` があればそこから話題文書を開く。無ければ計画が名指しした `docs/feature-notes/` の該当ファイルを読む。
+- [AGENTS.md](../../../AGENTS.md) を読む。触った機能に `src/features/<feature>/AGENTS.md` があればそこから話題文書を開く。無ければ [agents-agent-index.md](../../../docs/agents-agent-index.md)「機能フォルダへ移す前の領域メモ」の対応表から、触った領域の `docs/feature-notes/` を読む。
 - ファイルは編集しない。推測だけの指摘は書かない。場所と根拠（差分・引用）を付ける。
 
 ## 報告

@@ -21,7 +21,7 @@
 
 ## 原則 1 — 同じ事実の写し
 
-**サンプル:** 入口表と `operation-entries`、19 図と `capture:manual-screenshots`、`JSON_SKILL_NAMES` と MSIX 同梱、MCP ツール名と Rust、read-screen 照合句（画面 **52**）、版番号 5 ファイル（cut-release）、MCP の接続と応答の秒数（1 つの定数で兼ねて秒数だけ変え、external-spec と internal-spec の「5 秒」が残った）、Tauri 命令と `permissions/*.toml` の `commands.allow`（許可に足さないと invoke が拒否され、黙って失敗する）。
+**サンプル:** 入口表と `operation-entries`、19 図と `capture:manual-screenshots`、`JSON_SKILL_NAMES` と MSIX 同梱、MCP ツール名と Rust、read-screen 照合句（[mcp-and-skills.md](feature-notes/mcp-and-skills.md)）、版番号 5 ファイル（cut-release）、MCP の接続と応答の秒数（1 つの定数で兼ねて秒数だけ変え、external-spec と internal-spec の「5 秒」が残った）、Tauri 命令と `permissions/*.toml` の `commands.allow`（許可に足さないと invoke が拒否され、黙って失敗する）。
 
 **読む場所:** 上表の原則 1（[docs.md](../.cursor/skills/implement-change/references/docs.md)、[docs-and-tests.md](feature-notes/docs-and-tests.md)、[mcp-and-skills.md](feature-notes/mcp-and-skills.md)）。implement-change「完了条件」。
 
@@ -37,7 +37,7 @@
 
 ## 原則 3 — 依存と循環
 
-**サンプル:** model に UI ロジック、循環解消で葉モジュールへ型を出す（`documentSnapshot.ts` 等）、Konva Layer の増やし方（状態 6）。
+**サンプル:** model に UI ロジック、循環解消で葉モジュールへ型を出す（`documentSnapshot.ts` 等）、Konva Layer の増やし方（[timeline-chart.md](feature-notes/timeline-chart.md)）。
 
 **読む場所:** 上表の原則 3（[state.md](../.cursor/skills/implement-change/references/state.md)）。**ガード:** lint、madge baseline（P-CI-03）、review「差分の範囲」（P-AG-04）。
 
@@ -45,7 +45,7 @@
 
 ## 原則 4 — 操作の入口
 
-**サンプル:** 文末の動詞が新入口に掛かる、macOS メニューから二重ダイアログ（27）、全入口で入力確定（56 / 旧 53）。
+**サンプル:** 文末の動詞が新入口に掛かる、macOS メニューから二重ダイアログ（[dialogs-menus.md](feature-notes/dialogs-menus.md)）、全入口で入力確定（[screen.md](../.cursor/skills/implement-change/references/screen.md)）。
 
 **読む場所:** 上表の原則 4（[screen.md](../.cursor/skills/implement-change/references/screen.md)、[dialogs-menus.md](feature-notes/dialogs-menus.md)）、[agents-doc-update-map.md](agents-doc-update-map.md) の段落の主語。**ガード:** `npm run check:operation-entries`（P-CI-06）。
 
@@ -53,7 +53,7 @@
 
 ## 原則 5 — 「今の操作」の持ち主
 
-**サンプル:** Konva `click` と右ボタン（10）、pointer capture（11, 15–16）、`pointerup` 確定（20）、IME（24）、起動復旧と `fileBusy`（19）、世代番号（状態 4）、試し行と文書行（**54**）、起動復旧の前面（`setup` 中の `set_focus` のあとに前面を記録しても、イベントループ開始後の OS のフォーカスで上書きされる）、起動中アプリの試験の起動待ち（前面にシードタスクが載ったことや窓が見えたことを起動復旧の終わりとみなし、`startupSettled=false` の窓へ操作を送っていた。全窓の `startupSettled=true` を待つ。#616）、吹き出しの箱操作を共有フックへ出したあと、`buttons` の主ボタンが無い `pointermove` で箱の移動と幅だけを取り消し、左一覧の付け替え待ちと進行中の付け替えを残していた（#644）。
+**サンプル:** Konva `click` と右ボタン、pointer capture、`pointerup` 確定（[timeline-chart.md](feature-notes/timeline-chart.md)）、IME（[screen.md](../.cursor/skills/implement-change/references/screen.md)）、起動復旧と `fileBusy`（[tauri-and-files.md](feature-notes/tauri-and-files.md)）、世代番号（[state.md](../.cursor/skills/implement-change/references/state.md)）、試し行と文書行（[explain-overlay.md](feature-notes/explain-overlay.md)）、起動復旧の前面（`setup` 中の `set_focus` のあとに前面を記録しても、イベントループ開始後の OS のフォーカスで上書きされる）、起動中アプリの試験の起動待ち（前面にシードタスクが載ったことや窓が見えたことを起動復旧の終わりとみなし、`startupSettled=false` の窓へ操作を送っていた。全窓の `startupSettled=true` を待つ。#616）、吹き出しの箱操作を共有フックへ出したあと、`buttons` の主ボタンが無い `pointermove` で箱の移動と幅だけを取り消し、左一覧の付け替え待ちと進行中の付け替えを残していた（#644）。
 
 **読む場所:** 上表の原則 5（[timeline-chart.md](feature-notes/timeline-chart.md)、[tauri-and-files.md](feature-notes/tauri-and-files.md)、[screen.md](../.cursor/skills/implement-change/references/screen.md)、[state.md](../.cursor/skills/implement-change/references/state.md)）。
 
@@ -61,7 +61,7 @@
 
 ## 原則 6 — 幾何とトークン
 
-**サンプル:** `--s` / palette / fontStack（12–13）、`menuShiftForRect`（17）、layout 戻り値の二重記述禁止（**51–52**）、`dateToX` と `scrollX`（**54**）、強調行を描画前に（38）。
+**サンプル:** `--s` / palette / fontStack（[screen.md](../.cursor/skills/implement-change/references/screen.md)）、`menuShiftForRect`（[dialogs-menus.md](feature-notes/dialogs-menus.md)）、layout 戻り値の二重記述禁止と `dateToX` と `scrollX`（[explain-overlay.md](feature-notes/explain-overlay.md)）、強調行を描画前に（[filters-candidates.md](feature-notes/filters-candidates.md)）。
 
 **読む場所:** 上表の原則 6（[explain-overlay.md](feature-notes/explain-overlay.md)、[timeline-chart.md](feature-notes/timeline-chart.md)）、implement-change [screen.md](../.cursor/skills/implement-change/references/screen.md) / [state.md](../.cursor/skills/implement-change/references/state.md)。
 
@@ -69,7 +69,7 @@
 
 ## 原則 7 — テストと手動
 
-**サンプル:** jsdom の `offsetParent`、Konva/Tauri は手動、計画語とテスト名の対応表、誤計算でも通る入力の禁止（テスト 9）。画面の見出しは部品の定数を期待にせず、出す文を書く。重複試験を消すときは、残す試験が同じ当たり（上辺・角・箱自身・別文字）と、同じ開始状態（選択済みの中身ドラッグ）を実際に操作しているかを本文で見る。検査が「再帰的に走査する」と書いてあるときは、入れ子の未掲載試験でも落ちることを試験する。回帰表の行へ試験名を足すときは、閉じ `|` の前の行き先セルへ入れ、閉じたあとに続けない。
+**サンプル:** jsdom の `offsetParent`、Konva/Tauri は手動、計画語とテスト名の対応表、誤計算でも通る入力の禁止（[tests.md](../.cursor/skills/implement-change/references/tests.md)、[docs-and-tests.md](feature-notes/docs-and-tests.md)）。画面の見出しは部品の定数を期待にせず、出す文を書く。重複試験を消すときは、残す試験が同じ当たり（上辺・角・箱自身・別文字）と、同じ開始状態（選択済みの中身ドラッグ）を実際に操作しているかを本文で見る。検査が「再帰的に走査する」と書いてあるときは、入れ子の未掲載試験でも落ちることを試験する。回帰表の行へ試験名を足すときは、閉じ `|` の前の行き先セルへ入れ、閉じたあとに続けない。
 
 **読む場所:** 上表の原則 7（[tests.md](../.cursor/skills/implement-change/references/tests.md)、[docs-and-tests.md](feature-notes/docs-and-tests.md)）、[review-pr](../.cursor/skills/review-pr/reference.md)「試験を足した・直した・消した」（P-AG-02）。
 
@@ -77,7 +77,7 @@
 
 ## 原則 8 — スキルと再発防止
 
-**サンプル:** レビューその場で直さず SKILL へ、write-* にアプリ手順を書かない、短縮は inventory 対応、**53** の consultation-flow 順、MSIX reference 同梱（**54** 末尾）。
+**サンプル:** レビューその場で直さず SKILL へ、write-* にアプリ手順を書かない、短縮は inventory 対応、consultation-flow の手順順と MSIX reference 同梱（[explain-overlay.md](feature-notes/explain-overlay.md)）。
 
 **読む場所:** 上表の原則 8（implement-change「完了条件」、[review-pr](../.cursor/skills/review-pr/SKILL.md)）。**ガード:** P-AG-01（プロセス）。
 

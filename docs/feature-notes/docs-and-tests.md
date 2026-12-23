@@ -12,7 +12,7 @@
 
 ## 操作マニュアル 19 図の撮り直し（旧 画面 32）
 
-操作マニュアルの 19 図（`docs/user-manual/images/` の `ui-overview.png`、`ui-menu.png`、`ui-filter.png`、`ui-colors.png`、`ui-task-detail.png`、`ui-settings.png`、`ui-peer-notice.png`、`ui-update-offer.png`、`ui-diff.png`、`ui-export.png`、`ui-context-menu.png`、`ui-task-duplicate.png`、`ui-task-note.png`、`ui-task-add.png`、`ui-settings-members.png`、`ui-settings-calendar.png`、`ui-settings-updates.png`、`ui-settings-mcp.png`、`ui-settings-skills.png`）のどれかに写る見た目が変わるときは、同じ変更で `npm run capture:manual-screenshots` を実行し、出た PNG を含める。図の説明文が画面とずれたときは、`docs/user-manual/getting-started.md`（`ui-overview.png`）または `docs/user-manual/features.md`（そのほか 18 図）のその文も直す。撮り直した図の説明が、図に無い部品を言っていないか見る。マニュアルの文章だけを直す変更や、18 図に写らない操作だけの変更では撮影しない。撮影スクリプトのボタン名や待ちの要素が画面と合わなくなったときは、スクリプトを直してから撮影する。図を増やす、図をやめる、節への配置を変えることは、計画がそれを指定したときだけ行う。ポート 5173 か 5174 が使用中で Vite が起動できないときは、その開発サーバを止めてから実行する。撮影できなかったときは、理由を結果に書く。続けて複数の図を撮るときは、前の図のために出した要素を消してから次を撮る。撮影スクリプトが複数の図をまとめて書き出すときは、計画が撮り直す図を名指ししているときも、その変更で写る文言が変わった図だけを残す。この変更で写る見た目が変わった図だけをコミットに残し、それ以外の PNG は元に戻す。戻したファイル名を結果に書く。
+操作マニュアルの 19 図（`docs/user-manual/images/` の `ui-overview.png`、`ui-menu.png`、`ui-filter.png`、`ui-colors.png`、`ui-task-detail.png`、`ui-settings.png`、`ui-peer-notice.png`、`ui-update-offer.png`、`ui-diff.png`、`ui-export.png`、`ui-context-menu.png`、`ui-task-duplicate.png`、`ui-task-note.png`、`ui-task-add.png`、`ui-settings-members.png`、`ui-settings-calendar.png`、`ui-settings-updates.png`、`ui-settings-mcp.png`、`ui-settings-skills.png`）のどれかに写る見た目が変わるときは、同じ変更で `npm run capture:manual-screenshots` を実行し、出た PNG を含める。図の説明文が画面とずれたときは、`docs/user-manual/getting-started.md`（`ui-overview.png`）または `docs/user-manual/features.md`（そのほか 18 図）のその文も直す。撮り直した図の説明が、図に無い部品を言っていないか見る。マニュアルの文章だけを直す変更や、18 図に写らない操作だけの変更では撮影しない。撮影スクリプトのボタン名や待ちの要素が画面と合わなくなったときは、スクリプトを直してから撮影する。図を増やす、図をやめる、節への配置を変えることは、計画がそれを指定したときだけ行う。ポート 5173 か 5174 が使用中で Vite が起動できないときは、その開発サーバを止めてから実行する。ポートが他のプロセスで塞がっているときは、関係のないプロセスへシグナルを送らない。撮影できなかったときは、理由を結果に書く。続けて複数の図を撮るときは、前の図のために出した要素を消してから次を撮る。撮影スクリプトが複数の図をまとめて書き出すときは、計画が撮り直す図を名指ししているときも、その変更で写る文言が変わった図だけを残す。この変更で写る見た目が変わった図だけをコミットに残し、それ以外の PNG は元に戻す。戻したファイル名を結果に書く。
 
 ## MCP-01 のツール文（旧 文書）
 
@@ -33,6 +33,24 @@ MCP-01 のツール文（説明文や表の1行）を変えたときは、同じ
 ## チュートリアルとスキル個数（旧 文書）
 
 計画が名指しした文書を足したあとは、同じ文書の古い表と手順が新しい形と食い違っていないかを見る。チュートリアルが名指しされているときは、スキルの個数と、アプリを起動しない書き方も揃える。
+
+## jsdom・Tab・MCP 読み取り PNG（旧 テスト 2）
+
+jsdom は `offsetParent` と `getBoundingClientRect` を実装しない。表示の有無を `offsetParent` で分けている処理は、テストの準備で null でない値を返してから、その分岐を断言する。Tab の循環は、端から反対の端へ戻ることを見る。焦点が動いたことだけでは、循環を書いたことにしない。MCP 読み取り PNG から DOM 要素を除くときは、`instanceof Element` だけに頼らない。Vitest では `Element` が無いことがある。除外する属性の有無は、`hasAttribute` を持つノードで `shouldCaptureNodeForMcp` など同じ判定関数のテストが、その分岐を通る形で書く。
+
+## 証拠画像と head SHA（旧 テスト 3a）
+
+証拠としてスクリーンショットや撮影を使うときは、写っている範囲だけを主張する。比べる画像は同じ表示条件（日付範囲、スクロール、幅、開いているパネル）に揃える。UI で見えたことと MCP で届いたことは別の確かめ方にする。報告の head SHA は `git rev-parse` または GitHub で読み直してから書く。
+
+## 同梱 JSON スキルの件数と MSIX（旧 テスト 13）
+
+同梱する JSON 作成スキルの名前を増減したときは、`JSON_SKILL_NAMES` の件数を期待値にしている Rust のテストと、テスト仕様と画面に書いてある個数を同じ変更で揃える。名前の一覧だけ増やして、件数の期待値を古い数のままにしない。同じ変更で `src-tauri/tauri.conf.json` の `bundle.resources` の `json-skills/<name>/` と、`packaging/msix/build-msix.ps1` の必須 `SKILL.md` も揃える。個数の期待値だけでは同梱リストの漏れを防げない。
+
+## 生成物の鮮度と xvfb（旧 テスト 14–15）
+
+`how-to/manual/` のような生成物の鮮度は、`writeHowToManualBundle` や `npm run build:validate-skill` の**前**に、`assertHowToManualBundleFresh`（一時ディレクトリの欠落、余分なファイル、余分なディレクトリ、古い中身、画像トークンも含む）と、生成後の `git status --porcelain` で未追跡が無いことを CI と手元の両方で見る。生成のあとの `git diff --exit-code` だけでは、欠落や未追跡の追加を見逃す。
+
+Linux で `cargo test` を回すときは、`docs/development.md` のとおり `xvfb-run -a` を使う。DISPLAY が無いことだけを、全体の `cargo test` が実行できない根拠にしない。同梱スキルの確認で GUI 試験（`mcp_running_app` など）を起動しない。
 
 ## 手動テストへ計画条件を写す（旧 テスト 5）
 

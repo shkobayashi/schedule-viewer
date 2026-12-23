@@ -9,6 +9,7 @@ import {
   CLAUSE_MOVE_SPLIT_REL,
   collectAgentDocRelPaths,
   collectLinkErrors,
+  collectRestoredUniversalRuleErrors,
   collectSlimSkillStructureErrors,
   extractMarkdownLinkTargets,
   markdownForLinkScan,
@@ -332,6 +333,38 @@ test("clause move table rejects malformed mapping row", () => {
 
 test("repository slim skill structure passes", () => {
   assert.deepEqual(collectSlimSkillStructureErrors(repoRoot), []);
+});
+
+test("repository restored universal rule phrases remain", () => {
+  assert.deepEqual(collectRestoredUniversalRuleErrors(repoRoot), []);
+});
+
+test("universal rule phrase check fails when keyCode 229 is removed", () => {
+  const root = tempRepoRoot();
+  writeMinimalAgentDocRoot(root);
+  fs.cpSync(
+    path.join(repoRoot, ".cursor/skills/implement-change"),
+    path.join(root, ".cursor/skills/implement-change"),
+    { recursive: true },
+  );
+  fs.cpSync(
+    path.join(repoRoot, "docs/feature-notes"),
+    path.join(root, "docs/feature-notes"),
+    { recursive: true },
+  );
+  const screenRel = ".cursor/skills/implement-change/references/screen.md";
+  const screenAbs = path.join(root, screenRel);
+  const original = fs.readFileSync(screenAbs, "utf8");
+  fs.writeFileSync(screenAbs, original.replaceAll("keyCode", "imeKey").replaceAll("229", "0"));
+  const errors = collectRestoredUniversalRuleErrors(root);
+  assert.ok(
+    errors.some((e) => e.includes("keyCode")),
+    errors.join("; "),
+  );
+  assert.ok(
+    errors.some((e) => e.includes("229")),
+    errors.join("; "),
+  );
 });
 
 test("repository feature file index is fresh", () => {
