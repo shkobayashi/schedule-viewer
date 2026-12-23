@@ -1505,6 +1505,7 @@ describe("exportExcel", () => {
     expect(payload.speechBubbleLeaders).toHaveLength(0);
   });
 
+  // spec: EXPORT-01-HIDDEN-OMIT
   it("buildExcelExportPayload_omitsSpeechBubblesWhenHidden", () => {
     const payload = buildExcelExportPayload({
       ...baseInput(),
@@ -1873,6 +1874,7 @@ describe("exportExcel", () => {
     expect(childShape!.xOffsetPx).not.toBe(wrongChildX);
   });
 
+  // spec: EXPORT-01-DRAW-VISIBLE
   it("buildExcelExportPayload_exportsSpeechBubblesFromAllFivePlaces", () => {
     const chartPxPerDay = 40;
     const timelineStart = parseDate("2026-01-06");
@@ -2429,6 +2431,7 @@ describe("exportExcel", () => {
     expect(expanded.speechBubbleLeaders[0]?.fromXOffsetPx).toBe(0);
   });
 
+  // spec: EXPORT-01-EXCEL-DARK-BORDER
   it("buildExcelExportPayload_darkSchemeStillUsesLightBubbleBorder", () => {
     const bubble = excelBubble();
     const lightPayload = buildExcelExportPayload({
@@ -2492,6 +2495,7 @@ describe("exportExcel", () => {
     expect(payload.speechBubbleLeaders[0]!.strokeRgb).toBe("3f3f46");
   });
 
+  // spec: EXPORT-01-EXCEL-CLIP
   it("buildExcelExportPayload_exportsBubbleWithNegativeDy", () => {
     const bubble: SpeechBubble = {
       ...excelBubble(),
@@ -2512,6 +2516,7 @@ describe("exportExcel", () => {
     expect(leader.fromYOffsetPx).toBeGreaterThan(leader.toYOffsetPx);
   });
 
+  // spec: EXPORT-01-EXCEL-CLIP
   it("buildExcelExportPayload_leftClippedBubblesKeepNegativeXAtFivePlaces", () => {
     const ids = fivePlaceConstants();
     const dxForPlace = (place: FivePlaceKey) =>

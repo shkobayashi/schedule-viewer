@@ -494,6 +494,7 @@ describe("ChartBarBubbles chrome", () => {
     expect(doc.bubbles?.[0]?.text).toBe("バー吹き出し");
   });
 
+  // spec: VIEW-02-BAR-BUBBLE-FOLLOW
   it("chartBarChrome_hiddenWhenTaskRowCollapsed", async () => {
     const bubbleOnB = barBubble({
       target: { kind: "bar", id: TASK_B },
@@ -735,6 +736,7 @@ describe("ChartBarBubbles chrome", () => {
     expect(afterChild?.dy).toBe(-10);
   }, 15000);
 
+  // spec: EDIT-24-VIS-HIDDEN-NO-DRAW
   it("chartBarChrome_hiddenWhenBubblesHidden", async () => {
     const container = renderChart([barBubble()], { bubblesHidden: true });
     expect(container.querySelector("[data-chart-bar-bubble]")).toBeNull();
@@ -767,6 +769,7 @@ describe("ChartBarBubbles chrome", () => {
     expect(Number.parseFloat(el.style.top)).toBe(-44);
   });
 
+  // spec: VIEW-02-BAR-BUBBLE-FOLLOW
   it("chartBarChrome_scrollXShiftsBoxLeftWithBar", () => {
     const bubble = barBubble({
       dx: 12,
@@ -789,6 +792,7 @@ describe("ChartBarBubbles chrome", () => {
     );
   });
 
+  // spec: EDIT-24-RET-PNG-OMIT
   it("chartBarChrome_pngIncludesBoxExcludesHandle", () => {
     const container = renderChart([barBubble()], { selected: true });
     const body = container.querySelector(".sidebar-bubble-body");
@@ -831,6 +835,7 @@ describe("ChartBarBubbles chrome", () => {
     expect(Number.parseFloat(handle.style.height)).toBe(10);
   });
 
+  // spec: EDIT-24-RET-HANDLE-PREVIEW
   it("chartBarChrome_retargetPreview_followsPointerAtClient4", async () => {
     const path = "/tmp/chart-bar-bubbles/retarget-preview-bar.json";
     await mountApp(
@@ -884,6 +889,7 @@ describe("ChartBarBubbles chrome", () => {
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   }, 15000);
 
+  // spec: EDIT-24-COL-COLLAPSED-NO-TAIL
   it("chartBarCollapsedPlus_keepsSelectionAndShowsNoTail", async () => {
     const path = "/tmp/chart-bar-bubbles/collapsed-plus-keeps-selection.json";
     await mountApp(
@@ -988,6 +994,7 @@ describe("ChartBarBubbles chrome", () => {
     });
   }, 20000);
 
+  // spec: EDIT-24-RET-CHART-TARGETS VIEW-02-BAR-RETARGET-SPEC
   it("chartBarChrome_childRetargetDrag_showsFourBarCandidates", async () => {
     const path = "/tmp/chart-bar-bubbles/child-retarget-bar-candidates.json";
     await mountApp({ path, contents: scheduleJsonBarBubbleChain() }, invoke);
@@ -1139,6 +1146,7 @@ describe("ChartBarBubbles chrome", () => {
     return { pointerId: pointerId + 1 };
   }
 
+  // spec: EDIT-24-RET-MISS
   it("chartBarRetarget_showsRowCandidateAndMissKeepsExplanation", async () => {
     const path = "/tmp/chart-bar-bubbles/retarget-row-explain-bar.json";
     await mountApp({ path, contents: scheduleJsonFilteredBarBubble() }, invoke);
@@ -1175,6 +1183,7 @@ describe("ChartBarBubbles chrome", () => {
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   }, 15000);
 
+  // spec: EDIT-24-RET-CHART-TARGETS VIEW-02-BAR-RETARGET-SPEC
   it("chartBarRetarget_dropOnRowEastMidpointCommitsRow", async () => {
     const path = "/tmp/chart-bar-bubbles/retarget-row-commit-bar.json";
     await mountApp({ path, contents: scheduleJsonFilteredBarBubble() }, invoke);
@@ -1272,6 +1281,7 @@ describe("ChartBarBubbles chrome", () => {
     fireEvent.blur(textareaAfter);
   });
 
+  // spec: SET-01-BORDER-BOX-LEADER
   it("TC-SET-11c: bar bubble thick border matches the tail and the default stays 1px and 1.5", async () => {
     const path = "/tmp/chart-bar-bubbles/border-width.json";
     await mountApp(
@@ -1355,6 +1365,7 @@ describe("ChartBarBubbles chrome", () => {
     return bubble;
   }
 
+  // spec: EDIT-24-SEL-3PX-THRESHOLD
   it("chartBarBubble_releaseOnBodySelectsUnselected", async () => {
     const bubble = await mountChartBarBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
@@ -1372,6 +1383,7 @@ describe("ChartBarBubbles chrome", () => {
     expect(body.textContent).toBe("バー吹き出し");
   });
 
+  // spec: EDIT-24-SEL-3PX-THRESHOLD
   it("chartBarBubble_pointerDownOnBodyDoesNotSelect", async () => {
     const bubble = await mountChartBarBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
@@ -1382,6 +1394,7 @@ describe("ChartBarBubbles chrome", () => {
     expect(bubble.classList.contains("selected")).toBe(false);
   });
 
+  // spec: EDIT-24-SEL-3PX-THRESHOLD
   it("chartBarBubble_dragAt3pxSelectsOnMove", async () => {
     const bubble = await mountChartBarBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
@@ -1409,6 +1422,7 @@ describe("ChartBarBubbles chrome", () => {
     expect(bubble.classList.contains("selected")).toBe(true);
   });
 
+  // spec: EDIT-24-SEL-NON-LEFT-NO-DRAG
   it("chartBarBubble_nonLeftPointerDoesNotSelect", async () => {
     const bubble = await mountChartBarBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
@@ -1434,6 +1448,7 @@ describe("ChartBarBubbles chrome", () => {
     expect(bubble.classList.contains("selected")).toBe(false);
   });
 
+  // spec: EDIT-24-LEADER-LINE
   it("chartBarBubble_unselectedTailHitStrokeIsDrawnWidth", async () => {
     await mountChartBarBubbleUnselected();
     const hit = document.querySelector(
@@ -1477,6 +1492,7 @@ describe("ChartBarBubbles chrome", () => {
     expect(hit.getAttribute("stroke-width")).toBe("12");
   });
 
+  // spec: EDIT-24-LEADER-LINE
   it("chartBarBubble_unselectedTailReleaseSelects", async () => {
     await mountChartBarBubbleUnselected();
     const hit = document.querySelector(
@@ -1531,6 +1547,7 @@ describe("ChartBarBubbles chrome", () => {
     expect(bubble.classList.contains("selected")).toBe(false);
   });
 
+  // spec: EDIT-24-MOVE-BODY-3PX
   it("chartBarAndSidebar_movePast3pxUnchanged", async () => {
     const path = "/tmp/chart-bar-bubbles/move-unchanged.json";
     await mountApp({ path, contents: scheduleJsonFilteredBarBubble() }, invoke);
@@ -1781,6 +1798,7 @@ describe("ChartBarBubbles chrome", () => {
     expect(corner.style.cursor).toBe("ew-resize");
   }, 15000);
 
+  // spec: EDIT-24-RESIZE-WIDTH-EDGE
   it("chartBarBubble_selectedRightEdgeDragWidensWidth", async () => {
     const bubble = await mountChartBarBubbleUnselected();
     await selectChartBarBubbleBody(bubble);
@@ -1823,6 +1841,7 @@ describe("ChartBarBubbles chrome", () => {
     expect(screen.getByRole("button", { name: "取り消し" })).toBeEnabled();
   }, 15000);
 
+  // spec: EDIT-24-RESIZE-WIDTH-EDGE
   it("chartBarBubble_selectedLeftEdgeDragKeepsRightEdge", async () => {
     const bubble = await mountChartBarBubbleUnselected();
     await selectChartBarBubbleBody(bubble);
@@ -1943,6 +1962,7 @@ describe("ChartBarBubbles chrome", () => {
     expect(moved?.dy).toBe(-20);
   }, 15000);
 
+  // spec: EDIT-24-RESIZE-WIDTH-EDGE
   it("chartBarBubble_selectedTopRightCornerIgnoresVertical", async () => {
     const bubble = await mountChartBarBubbleUnselected();
     await selectChartBarBubbleBody(bubble);
@@ -1983,6 +2003,7 @@ describe("ChartBarBubbles chrome", () => {
     expect(moved?.dy).toBe(-30);
   }, 15000);
 
+  // spec: EDIT-24-RESIZE-WIDTH-EDGE
   it("chartBarBubble_selectedBottomRightCornerIgnoresVertical", async () => {
     const bubble = await mountChartBarBubbleUnselected();
     await selectChartBarBubbleBody(bubble);
@@ -2023,6 +2044,7 @@ describe("ChartBarBubbles chrome", () => {
     expect(moved?.dy).toBe(-30);
   }, 15000);
 
+  // spec: EDIT-24-RESIZE-WIDTH-EDGE
   it("chartBarBubble_selectedTopLeftCornerIgnoresVertical", async () => {
     const bubble = await mountChartBarBubbleUnselected();
     await selectChartBarBubbleBody(bubble);
@@ -2063,6 +2085,7 @@ describe("ChartBarBubbles chrome", () => {
     expect(moved?.dy).toBe(-30);
   }, 15000);
 
+  // spec: EDIT-24-RESIZE-WIDTH-EDGE
   it("chartBarBubble_selectedBottomLeftCornerIgnoresVertical", async () => {
     const bubble = await mountChartBarBubbleUnselected();
     await selectChartBarBubbleBody(bubble);
@@ -2145,6 +2168,7 @@ describe("ChartBarBubbles chrome", () => {
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   }, 15000);
 
+  // spec: EDIT-24-RESIZE-WIDTH-EDGE
   it("chartBarBubble_selectedLeftEdgeDragStopsAtWidth72", async () => {
     const bubble = await mountChartBarBubbleUnselected();
     await selectChartBarBubbleBody(bubble);
@@ -2226,6 +2250,7 @@ describe("ChartBarBubbles chrome", () => {
     expect(moved?.dy).toBe(-30);
   }, 15000);
 
+  // spec: EDIT-24-MOVE-UNDO-EXPLAIN
   it("chartBarBubble_selectedRightEdgeCommitClearsExplanationAndUndoRestoresWidth", async () => {
     const bubble = await mountChartBarBubbleUnselected();
     await selectChartBarBubbleBody(bubble);
@@ -2662,6 +2687,7 @@ describe("ChartBarBubbles chrome", () => {
 
   const BAR_CHART_TARGET = { kind: "bar" as const, id: TASK_A };
 
+  // spec: EDIT-24-DRAG-ESC-REVERT
   it("chartBarBubble_escapeDuringMoveRestoresDxDyAndSelection", async () => {
     const bubble = await mountChartBarBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
@@ -2729,6 +2755,7 @@ describe("ChartBarBubbles chrome", () => {
     ).toHaveLength(0);
   }, 15000);
 
+  // spec: EDIT-24-DRAG-ESC-REVERT
   it("chartBarBubble_escapeDuringRetargetRestoresTarget", async () => {
     const bubble = await mountChartBarBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
@@ -2807,6 +2834,7 @@ describe("ChartBarBubbles chrome", () => {
     ).toHaveLength(0);
   }, 15000);
 
+  // spec: EDIT-24-DRAG-ESC-REVERT
   it("chartBarBubble_escapeDuringWidthResizeRestoresWidth", async () => {
     const bubble = await mountChartBarBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
@@ -2900,6 +2928,7 @@ describe("ChartBarBubbles chrome", () => {
     throw new Error(`chart bar bubble missing: ${text}`);
   }
 
+  // spec: EDIT-24-DRAG-BLOCK-OTHERS
   it("chartBarBubble_dragBlocksOtherBubbleHoverAndPress", async () => {
     const path = "/tmp/chart-bar-bubbles/drag-blocks-other.json";
     await mountApp({ path, contents: scheduleJsonBarBubbleChain() }, invoke);
@@ -3077,6 +3106,7 @@ describe("ChartBarBubbles chrome", () => {
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   }
 
+  // spec: EDIT-24-EDIT-HIDE-HANDLE
   it("chartBarBubble_editHidesHandleAndDoesNotMoveFocus", async () => {
     cleanup();
     localStorage.clear();

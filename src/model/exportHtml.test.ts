@@ -530,6 +530,7 @@ describe("schedule export documents", () => {
     fontSize: "lg",
   });
 
+  // spec: EXPORT-01-DRAW-VISIBLE
   it("buildScheduleHtml_drawsBubbleTextFillAndLeader", () => {
     const exp = input();
     const bubble = exportBubble();
@@ -559,6 +560,7 @@ describe("schedule export documents", () => {
     expect(html).toContain(".chart { position: relative; z-index: 0; flex: 0 0 auto; }");
   });
 
+  // spec: EXPORT-01-TEXT-ALIGN-OMIT
   it("exportSpeechBubble_textAlignLeavesHtmlSvgAndExcelUnchanged", () => {
     const exp = input();
     const without: SpeechBubble = {
@@ -604,6 +606,7 @@ describe("schedule export documents", () => {
     );
   });
 
+  // spec: EXPORT-01-DRAW-VISIBLE
   it("buildScheduleSvg_drawsTheSameBubble", () => {
     const exp = input();
     const bubble = exportBubble();
@@ -684,6 +687,7 @@ describe("schedule export documents", () => {
     expect(html).not.toContain('class="export-bubbles-overlay"');
   });
 
+  // spec: EXPORT-01-HIDDEN-OMIT
   it("buildScheduleHtml_omitsSpeechBubblesWhenHidden", () => {
     const html = buildScheduleHtml({
       ...input(),
@@ -694,6 +698,7 @@ describe("schedule export documents", () => {
     expect(html).not.toContain('class="export-bubbles-overlay"');
   });
 
+  // spec: EXPORT-01-HIDDEN-OMIT
   it("buildScheduleSvg_omitsSpeechBubblesWhenHidden", () => {
     const svg = buildScheduleSvg({
       ...input(),
@@ -704,6 +709,7 @@ describe("schedule export documents", () => {
     expect(svg).not.toContain("export-speech-bubbles");
   });
 
+  // spec: EXPORT-01-COLLAPSED-PLUS
   it("buildScheduleHtml_collapsedBubbleIsPlusWithoutLeader", () => {
     const bubble = exportBubble();
     const html = buildScheduleHtml({
@@ -884,6 +890,7 @@ describe("schedule export documents", () => {
     expect(svg).toContain("菱形の子HTML");
   });
 
+  // spec: EXPORT-01-NO-CHROME
   it("buildScheduleHtml_chartMilestoneOmitsHiddenChildAndHandle", () => {
     const MS_GROUP = "c2000001-0000-4000-8000-000000000001";
     const MS_ID = "f2000001-0000-4000-8000-000000000001";
@@ -945,6 +952,7 @@ describe("schedule export documents", () => {
     expect(html).not.toContain("sidebar-bubble-retarget-handle");
   });
 
+  // spec: EXPORT-01-NO-CHROME
   it("buildScheduleHtml_chartBarOmitsHiddenChildAndHandle", () => {
     const parent: SpeechBubble = {
       id: "00000000-0000-4000-8000-0000000000cd",
@@ -1027,6 +1035,7 @@ describe("schedule export documents", () => {
     expect(svg).toContain("線の子HTML");
   });
 
+  // spec: EXPORT-01-NO-CHROME
   it("buildScheduleHtml_chartPredecessorOmitsHiddenChildAndHandle", () => {
     const FROM = "00000000-0000-4000-8000-0000000000e5";
     const TO = "00000000-0000-4000-8000-0000000000e6";
@@ -1134,6 +1143,7 @@ describe("schedule export documents", () => {
     expect(svg).toContain("弧の子HTML");
   });
 
+  // spec: EXPORT-01-NO-CHROME
   it("buildScheduleHtml_chartConnectionOmitsHiddenChildAndHandle", () => {
     const TASK_A = "00000000-0000-4000-8000-0000000000f5";
     const TASK_B = "00000000-0000-4000-8000-0000000000f6";

@@ -376,6 +376,7 @@ describe("ChartLinkBubbles chrome", () => {
     expect(doc.bubbles?.[0]?.text).toBe("前後線吹き出し");
   }, 15000);
 
+  // spec: VIEW-08-PRED-BUBBLE-FOLLOW
   it("chartPredecessorChrome_hiddenWhenEndpointRowCollapsed", async () => {
     const isolated = renderChartLink([predBubble()], { linkPolylines: [] });
     expect(isolated.querySelectorAll("[data-chart-link-bubble]")).toHaveLength(0);
@@ -409,6 +410,7 @@ describe("ChartLinkBubbles chrome", () => {
     expect(doc.bubbles?.[0]?.text).toBe("畳み端点");
   }, 15000);
 
+  // spec: VIEW-08-PRED-BUBBLE-FOLLOW
   it("chartPredecessorChrome_scrollXShiftsBoxLeftWithLink", async () => {
     const path = "/tmp/chart-link-bubbles/scroll-x-pred.json";
     await mountApp(
@@ -515,6 +517,7 @@ describe("ChartLinkBubbles chrome", () => {
     );
   }, 15000);
 
+  // spec: EDIT-24-COL-COLLAPSED-NO-TAIL
   it("chartLinkCollapsedPlus_keepsSelectionAndShowsNoTail", async () => {
     const path = "/tmp/chart-link-bubbles/collapsed-plus-keeps-selection.json";
     await mountApp(
@@ -695,6 +698,7 @@ describe("ChartLinkBubbles chrome", () => {
     expect(doc.bubbles?.[0]?.text).toBe("繋がり吹き出し");
   }, 15000);
 
+  // spec: VIEW-15-CONN-BUBBLE-FOLLOW
   it("chartConnectionChrome_hiddenWhenEndpointRowCollapsed", async () => {
     const isolated = renderChartLink([connBubble()], { linkPolylines: [] });
     expect(isolated.querySelectorAll("[data-chart-link-bubble]")).toHaveLength(0);
@@ -761,6 +765,7 @@ describe("ChartLinkBubbles chrome", () => {
     expect(Number.parseFloat(el.style.top)).toBe(48);
   });
 
+  // spec: VIEW-15-CONN-BUBBLE-FOLLOW
   it("chartConnectionChrome_scrollXShiftsBoxLeftWithArc", async () => {
     const path = "/tmp/chart-link-bubbles/scroll-x-conn.json";
     await mountApp(
@@ -1328,6 +1333,7 @@ describe("ChartLinkBubbles chrome", () => {
     });
   }, 20000);
 
+  // spec: EDIT-24-RET-CHART-TARGETS VIEW-02-BAR-RETARGET-SPEC
   it("chartPredecessorRetarget_dropOnRowEastMidpointCommitsRow", async () => {
     const path = "/tmp/chart-link-bubbles/retarget-row-commit-pred.json";
     await mountApp(
@@ -1401,6 +1407,7 @@ describe("ChartLinkBubbles chrome", () => {
     expect(pred?.attach.ratio).toBe(0.5);
   }, 15000);
 
+  // spec: EDIT-24-RET-CHART-TARGETS VIEW-02-BAR-RETARGET-SPEC
   it("chartConnectionRetarget_dropOnRowEastMidpointCommitsRow", async () => {
     const path = "/tmp/chart-link-bubbles/retarget-row-commit-conn.json";
     await mountApp(
@@ -1520,6 +1527,7 @@ describe("ChartLinkBubbles chrome", () => {
     fireEvent.blur(textareaAfter);
   });
 
+// spec: SET-01-BORDER-BOX-LEADER
 it("TC-SET-11e: connection bubble thick border matches the tail and the default stays 1px and 1.5", async () => {
     const path = "/tmp/chart-link-bubbles/border-width-conn.json";
     await mountApp(
@@ -1570,6 +1578,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(Number.parseFloat(bubble.style.top)).toBe(71);
   }, 15000);
 
+  // spec: SET-01-BORDER-BOX-LEADER
   it("TC-SET-11f: predecessor bubble thick border matches the tail and the default stays 1px and 1.5", async () => {
     const path = "/tmp/chart-link-bubbles/border-width-pred.json";
     await mountApp(

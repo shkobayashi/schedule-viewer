@@ -931,6 +931,7 @@ describe("AddSpeechBubbleTargets", () => {
 
   const tableCases: TableCase[] = [
     {
+      // spec: EDIT-24-ADD-ROW EDIT-24-ADD-DEFAULTS
       name: "addSpeechBubble_sidebarRow_setsTargetAndOneUndo",
       run: async () => {
         await mountFresh(
@@ -955,6 +956,7 @@ describe("AddSpeechBubbleTargets", () => {
       },
     },
     {
+      // spec: EDIT-24-ADD-BAR EDIT-24-ADD-DEFAULTS
       name: "addSpeechBubble_chartBar_setsTargetAndOneUndo",
       run: async () => {
         await mountFresh(
@@ -982,6 +984,7 @@ describe("AddSpeechBubbleTargets", () => {
       },
     },
     {
+      // spec: EDIT-24-ADD-MILESTONE EDIT-24-ADD-DEFAULTS
       name: "addSpeechBubble_milestone_setsTargetAndOneUndo",
       run: async () => {
         await mountFresh(
@@ -1013,6 +1016,7 @@ describe("AddSpeechBubbleTargets", () => {
       },
     },
     {
+      // spec: EDIT-24-ADD-PREDECESSOR EDIT-24-ADD-DEFAULTS
       name: "addSpeechBubble_predecessor_setsTargetAndOneUndo",
       run: async () => {
         await mountFresh(
@@ -1047,6 +1051,7 @@ describe("AddSpeechBubbleTargets", () => {
       },
     },
     {
+      // spec: EDIT-24-ADD-PREDECESSOR-BROKEN EDIT-24-ADD-DEFAULTS
       name: "addSpeechBubble_brokenPredecessor_setsTargetAndOneUndo",
       run: async () => {
         await mountFresh(
@@ -1081,6 +1086,7 @@ describe("AddSpeechBubbleTargets", () => {
       },
     },
     {
+      // spec: EDIT-24-ADD-CONNECTION EDIT-24-ADD-DEFAULTS
       name: "addSpeechBubble_connection_setsTargetAndOneUndo",
       run: async () => {
         await mountFresh(
@@ -1115,6 +1121,7 @@ describe("AddSpeechBubbleTargets", () => {
       },
     },
     {
+      // spec: EDIT-24-ADD-BUBBLE-EXPANDED EDIT-24-ADD-DEFAULTS
       name: "addSpeechBubble_expandedBubble_setsTargetAndOneUndo",
       run: async () => {
         await mountFresh(
@@ -1158,6 +1165,7 @@ describe("AddSpeechBubbleTargets", () => {
       },
     },
     {
+      // spec: EDIT-24-ADD-BUBBLE-COLLAPSED EDIT-24-ADD-DEFAULTS
       name: "addSpeechBubble_collapsedBubble_setsTargetAndOneUndo",
       run: async () => {
         await mountFresh(

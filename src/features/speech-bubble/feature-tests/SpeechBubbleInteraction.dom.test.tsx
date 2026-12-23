@@ -692,6 +692,7 @@ describe("SpeechBubbleInteraction", () => {
   });
 
 
+  // spec: EDIT-24-RESIZE-WIDTH-EDGE
   it.each(POINTER_DOWN_RESIZE_CASES)(
     "%s",
     async (_testName, place, exp) => {
@@ -726,6 +727,7 @@ describe("SpeechBubbleInteraction", () => {
     15000,
   );
 
+  // spec: EDIT-24-SEL-NON-LEFT-NO-DRAG EDIT-24-MOVE-BODY-3PX
   it.each(POINTER_DOWN_MOVE_CASES)(
     "%s",
     async (_testName, place, exp) => {
@@ -771,6 +773,7 @@ describe("SpeechBubbleInteraction", () => {
     15000,
   );
 
+  // spec: EDIT-24-SEL-3PX-THRESHOLD
   it.each(INTERACTION_CLICK_SELECTS_CASES)(
     "%s",
     async (_testName, place) => {
@@ -784,6 +787,7 @@ describe("SpeechBubbleInteraction", () => {
     15000,
   );
 
+  // spec: EDIT-24-MENU-LINK-MODE
   it.each(INTERACTION_LINK_MODE_CLICK_CASES)(
     "%s",
     async (_testName, place) => {
@@ -799,6 +803,7 @@ describe("SpeechBubbleInteraction", () => {
     15000,
   );
 
+  // spec: EDIT-24-COL-TOGGLE-UI
   it.each(INTERACTION_TOGGLE_CLICK_COLLAPSES_CASES)(
     "%s",
     async (_testName, place) => {
@@ -969,6 +974,7 @@ describe("SpeechBubbleInteraction", () => {
     20000,
   );
 
+  // spec: EDIT-24-COL-TOGGLE-NO-DRAG
   it.each(INTERACTION_TOGGLE_DRAG_CASES)(
     "%s",
     async (_testName, place) => {
@@ -991,6 +997,7 @@ describe("SpeechBubbleInteraction", () => {
     15000,
   );
 
+  // spec: EDIT-24-COL-MARKER-ALIGN
   it.each(INTERACTION_COLLAPSED_MARKER_CASES)(
     "%s",
     async (_testName, place) => {
@@ -1025,6 +1032,7 @@ describe("SpeechBubbleInteraction", () => {
     15000,
   );
 
+  // spec: EDIT-24-EDIT-START-DBLCLICK
   it.each(INTERACTION_EDGE_DBLCLICK_CASES)(
     "%s",
     async (_testName, place) => {
@@ -1171,6 +1179,7 @@ describe("SpeechBubbleInteraction", () => {
     20000,
   );
 
+  // spec: EDIT-24-COL-TOGGLE-UI
   it("sidebarBubbleMenu_collapseItemCollapses", async () => {
     await mountApp(
       { path: "/tmp/sbi/sidebar-menu-collapse.json", contents: smokeScheduleJsonWithExistingBubble() },
@@ -1192,6 +1201,7 @@ describe("SpeechBubbleInteraction", () => {
     await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
   }, 20000);
 
+  // spec: EDIT-24-COL-TOGGLE-UI
   it("sidebarBubbleMenu_expandItemExpands", async () => {
     await mountApp(
       { path: "/tmp/sbi/sidebar-menu-expand.json", contents: smokeScheduleJsonWithExistingBubble() },
@@ -1216,6 +1226,7 @@ describe("SpeechBubbleInteraction", () => {
     await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
   }, 20000);
 
+  // spec: EDIT-24-COL-TOGGLE-UI
   it("chartBarBubbleMenu_collapseItemCollapses", async () => {
     await mountApp(
       { path: "/tmp/sbi/bar-menu-collapse.json", contents: scheduleJsonFilteredBarBubble() },
@@ -1240,6 +1251,7 @@ describe("SpeechBubbleInteraction", () => {
     await expectSelectedBubbleIds([CHART_BAR_BUBBLE]);
   }, 20000);
 
+  // spec: EDIT-24-COL-EXPLAIN-SYNC VIEW-16-COLLAPSE-OVERRIDE
   it("sidebarBubbleMenu_collapseItemClearsExplanation", async () => {
     await mountApp(
       {
