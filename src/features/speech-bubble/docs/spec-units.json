@@ -477,7 +477,7 @@
       "fivePlaces": "required",
       "pinCandidate": true,
       "pinNote": "親子連鎖と追従",
-      "noMainFtReason": "feature-tests に親のライブ位置へ子吹き出しが追従することを断言する試験が無い。",
+      "noMainFtReason": null,
       "unitTestNotes": "`bubbleGraph`"
     },
     {

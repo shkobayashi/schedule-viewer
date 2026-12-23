@@ -9,7 +9,7 @@ catalog と走査した試験から数える。
 | 指標 | 件数 |
 | --- | ---: |
 | 仕様単位の件数 | 68 |
-| 主 FT がある件数 | 63 |
+| 主 FT がある件数 | 64 |
 | 回帰ピン候補の件数 | 11 |
 | `feature-tests/regression/` の試験本数 | 36 |
 | 5か所要否が `required` の件数 | 37 |
@@ -65,7 +65,7 @@ catalog と走査した試験から数える。
 | EDIT-24-STYLE-CHROME | `SidebarBubbles.chrome#speechBubbleChrome_appliesFillAndTextColor`；`SidebarBubbles.chrome#speechBubbleChrome_appliesBoldAndFontSize`；`SidebarBubbles.chrome#speechBubbleChrome_collapsedMarkerIgnoresBoldAndSize`；`SpeechBubbleFill.dom#speechBubbleFill_shellHasFillAndBodyIsClearAtFivePlaces` |
 | EDIT-24-DEL-WITH-DESCENDANTS | `Sidebar.bubbles.dom#deleteBubble_withChildren_removesDescendantsWithoutDialog`；`Sidebar.bubbles.dom#deleteBubble_withChildren_undoRestoresAllInOneStep` |
 | EDIT-24-CHILD-HIDE-WITH-PARENT | `ChartBarBubbles.chrome#chartBarChrome_childHiddenWhenParentCollapsed`；`ChartLinkBubbles.chrome#chartPredecessorChrome_childHiddenWhenParentCollapsed`；`ChartLinkBubbles.chrome#chartConnectionChrome_childHiddenWhenParentCollapsed`；`ChartMilestoneBubbles.chrome#chartMilestoneChrome_childHiddenWhenParentCollapsed`；`SidebarBubbles.chrome#sidebarBubbleChrome_childHiddenWhenParentCollapsed`；`SidebarBubbles.chrome#speechBubbleChrome_childHiddenWhenBubblesHidden`；`SidebarBubbles.chrome#speechBubbleChrome_childHiddenWhenParentRowFilteredOut` |
-| EDIT-24-CHILD-FOLLOW-LIVE | — |
+| EDIT-24-CHILD-FOLLOW-LIVE | `SpeechBubbleInteraction.dom#interaction_sidebar_childFollowsParentLiveDrag`；`SpeechBubbleInteraction.dom#interaction_bar_childFollowsParentLiveDrag`；`SpeechBubbleInteraction.dom#interaction_milestone_childFollowsParentLiveDrag`；`SpeechBubbleInteraction.dom#interaction_predecessor_childFollowsParentLiveDrag`；`SpeechBubbleInteraction.dom#interaction_connection_childFollowsParentLiveDrag` |
 | EDIT-24-LEADER-LINE | `ChartBarBubbles.chrome#chartBarBubble_unselectedTailHitStrokeIsDrawnWidth`；`ChartBarBubbles.chrome#chartBarBubble_unselectedTailReleaseSelects`；`ChartLinkBubbles.chrome#chartConnectionBubble_unselectedTailHitStrokeIsDrawnWidth`；`ChartLinkBubbles.chrome#chartPredecessorBubble_unselectedTailHitStrokeIsDrawnWidth`；`ChartLinkBubbles.chrome#chartConnectionBubble_unselectedTailReleaseSelects`；`ChartLinkBubbles.chrome#chartPredecessorBubble_unselectedTailReleaseSelects`；`ChartMilestoneBubbles.chrome#chartMilestoneBubble_unselectedTailHitStrokeIsDrawnWidth`；`ChartMilestoneBubbles.chrome#chartMilestoneBubble_unselectedTailReleaseSelects`；`Sidebar.bubbles.dom#sidebarBubble_unselectedTailHitMatchesDrawnLine`；`Sidebar.bubbles.dom#sidebarBubble_unselectedTailReleaseSelects` |
 | EDIT-24-Z-ORDER | — |
 | VIEW-02-BAR-BUBBLE-FOLLOW | `ChartBarBubbles.chrome#chartBarChrome_hiddenWhenTaskRowCollapsed`；`ChartBarBubbles.chrome#chartBarChrome_scrollXShiftsBoxLeftWithBar` |
@@ -94,7 +94,6 @@ catalog と走査した試験から数える。
 | --- | --- |
 | EDIT-24-RET-HIDDEN-ROW | 回帰ピンへ移した。 |
 | EDIT-24-RET-BROKEN-PRED | 回帰ピンへ移した。 |
-| EDIT-24-CHILD-FOLLOW-LIVE | feature-tests に親のライブ位置へ子吹き出しが追従することを断言する試験が無い。 |
 | EDIT-24-Z-ORDER | 重なり順と VIEW-16 との前後を画面で固定する試験が feature-tests に無い。 |
 | SET-01-BORDER-NO-EXTRA | 回帰ピンへ移した。 |
 

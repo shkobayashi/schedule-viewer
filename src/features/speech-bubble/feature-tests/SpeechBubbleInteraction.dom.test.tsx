@@ -10,13 +10,17 @@ import {
   MCP_TOOL_SET_VIEW,
 } from "../../../model/mcpToolNames";
 import { parseScheduleText } from "../../../model/scheduleFile";
+import { documentToJsonString } from "../../../model/serialize";
 import type { ScheduleDocument } from "../../../model/types";
+import { SCHEDULE_SCHEMA_VERSION } from "../../../model/types";
 import {
   CHART_BAR_BUBBLE,
+  CHART_BAR_CHILD,
   CHART_BAR_TASK_A,
   lastMcpReplyText,
   readCurrentScheduleDocument,
   runMcpTool,
+  scheduleJsonBarBubbleChain,
   scheduleJsonFilteredBarBubble,
   waitForMcpScreenBridgeReady,
   type McpScreenBridgeHarness,
@@ -28,12 +32,15 @@ import {
   CHART_LINK_TASK_A,
   scheduleJsonFilteredConnectionBubble,
   scheduleJsonFilteredPredecessorBubble,
+  scheduleJsonConnectionBubbleChain,
   scheduleJsonPredecessorBubbleChain,
 } from "../test/chartLinkBubblesAppHarness";
 import {
   CHART_MS_BUBBLE,
+  CHART_MS_CHILD,
   CHART_MS_TASK,
   scheduleJsonMilestoneBubble,
+  scheduleJsonMilestoneBubbleChain,
 } from "../test/chartMilestoneBubblesAppHarness";
 import {
   dismissFirstRunIfPresent,
@@ -64,8 +71,11 @@ const mcpBridge = vi.hoisted(
 );
 
 const PRELOADED_BUBBLE_ID = "f1000001-0000-4000-8000-000000000099";
+const SIDEBAR_CHAIN_CHILD_BUBBLE_ID = "f1000001-0000-4000-8000-0000000000c1";
 const TASK_DESIGN = "e1000001-0000-4000-8000-000000000002";
 const CHART_BODY_XY = { clientX: 80, clientY: 80 };
+const CHILD_FOLLOW_DRAG_DX = 20;
+const CHILD_FOLLOW_DRAG_DY = 10;
 
 vi.mock("react-konva", () => {
   const Pass = ({ children }: { children?: React.ReactNode }) => <>{children}</>;
@@ -133,6 +143,155 @@ function bubbleByText(text: string): HTMLElement {
     if (within(node).queryByText(text)) return node;
   }
   throw new Error(`bubble not found: ${text}`);
+}
+
+function scheduleJsonSidebarBubbleChain(): string {
+  const doc: ScheduleDocument = {
+    schemaVersion: SCHEDULE_SCHEMA_VERSION,
+    title: "sidebar-child-chain",
+    milestoneGroups: [],
+    milestones: [],
+    categories: [
+      {
+        id: "c1000001-0000-4000-8000-000000000099",
+        name: "C",
+        groups: [
+          {
+            id: "d1000001-0000-4000-8000-000000000099",
+            name: "G",
+            tasks: [
+              {
+                id: TASK_DESIGN,
+                name: "設計",
+                start: "2026-04-01",
+                end: "2026-04-10",
+                assigneeIds: [],
+                status: "not-started",
+                progress: 0,
+                confidence: "committed",
+                predecessors: [],
+                milestoneId: null,
+              },
+            ],
+          },
+        ],
+      },
+    ],
+    bubbles: [
+      {
+        id: PRELOADED_BUBBLE_ID,
+        target: { kind: "row", id: TASK_DESIGN },
+        attach: { side: "right", ratio: 0.5 },
+        dx: SPEECH_BUBBLE_DEFAULT_DX,
+        dy: -40,
+        width: 160,
+        text: "親吹き出し",
+      },
+      {
+        id: SIDEBAR_CHAIN_CHILD_BUBBLE_ID,
+        target: { kind: "bubble", id: PRELOADED_BUBBLE_ID },
+        attach: { side: "top", ratio: 0.5 },
+        dx: 0,
+        dy: -12,
+        width: 120,
+        text: "子吹き出し",
+      },
+    ],
+  };
+  return documentToJsonString(doc);
+}
+
+function shiftedStylePx(px: string, delta: number): string {
+  return `${Number.parseFloat(px) + delta}px`;
+}
+
+function childBubbleIdForPlace(place: SpeechBubblePlace): string {
+  switch (place) {
+    case "sidebar":
+      return SIDEBAR_CHAIN_CHILD_BUBBLE_ID;
+    case "bar":
+      return CHART_BAR_CHILD;
+    case "milestone":
+      return CHART_MS_CHILD;
+    case "predecessor":
+    case "connection":
+      return CHART_LINK_CHILD;
+    default:
+      throw new Error(`unknown place: ${place satisfies never}`);
+  }
+}
+
+async function mountForChildFollowPlace(place: SpeechBubblePlace, jsonPath: string) {
+  if (place === "sidebar") {
+    await mountApp({ path: jsonPath, contents: scheduleJsonSidebarBubbleChain() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    return;
+  }
+  if (place === "bar") {
+    await mountApp({ path: jsonPath, contents: scheduleJsonBarBubbleChain() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureChartBarVisible();
+    return;
+  }
+  if (place === "milestone") {
+    await mountApp({ path: jsonPath, contents: scheduleJsonMilestoneBubbleChain() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureChartMilestoneVisible();
+    return;
+  }
+  if (place === "predecessor") {
+    await mountApp({ path: jsonPath, contents: scheduleJsonPredecessorBubbleChain() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await expandSidebarUntilTask("実装");
+    await ensureChartLinkVisible();
+    return;
+  }
+  if (place === "connection") {
+    await mountApp({ path: jsonPath, contents: scheduleJsonConnectionBubbleChain() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await expandSidebarUntilTask("実装");
+    await ensureChartLinkVisible();
+    return;
+  }
+  throw new Error(`unknown place: ${place satisfies never}`);
+}
+
+async function parentHostForChildFollow(place: SpeechBubblePlace): Promise<HTMLElement> {
+  if (place === "sidebar") {
+    return waitFor(() => bubbleByText("親吹き出し"));
+  }
+  const parentId = bubbleIdForPlace(place);
+  return waitFor(() => {
+    const host = document.querySelector(`[data-bubble-id="${parentId}"]`) as HTMLElement | null;
+    if (host == null) {
+      throw new Error(`parent bubble host missing: ${parentId}`);
+    }
+    return host;
+  });
+}
+
+async function childHostForChildFollow(place: SpeechBubblePlace): Promise<HTMLElement> {
+  if (place === "sidebar") {
+    return waitFor(() => bubbleByText("子吹き出し"));
+  }
+  const childId = childBubbleIdForPlace(place);
+  return waitFor(() => {
+    const host = document.querySelector(`[data-bubble-id="${childId}"]`) as HTMLElement | null;
+    if (host == null) {
+      throw new Error(`child bubble host missing: ${childId}`);
+    }
+    return host;
+  });
 }
 
 function smokeScheduleJsonWithExistingBubble(): string {
@@ -663,6 +822,10 @@ const INTERACTION_CONTEXT_MENU_CASES = FIVE_PLACES.map(
   (place) => [`interaction_${place}_contextMenuOpensBubbleMenu`, place] as const,
 );
 
+const CHILD_FOLLOW_LIVE_DRAG_CASES = FIVE_PLACES.map(
+  (place) => [`interaction_${place}_childFollowsParentLiveDrag`, place] as const,
+);
+
 function bubbleDocEntry(
   place: SpeechBubblePlace,
   after: ScheduleDocument,
@@ -750,6 +913,95 @@ describe("SpeechBubbleInteraction", () => {
       expect(entry?.width).toBe(exp.docWidth);
       expect(entry?.dx).toBe(exp.docDx);
       expect(entry?.dy).toBe(exp.docDy);
+    },
+    15000,
+  );
+
+  // spec: EDIT-24-CHILD-FOLLOW-LIVE
+  it.each(ftMatrixCases(CHILD_FOLLOW_LIVE_DRAG_CASES))(
+    "%s",
+    async (_testName, place) => {
+      const jsonPath = `/tmp/sbi/${_testName}.json`;
+      await mountForChildFollowPlace(place, jsonPath);
+      const parentId = bubbleIdForPlace(place);
+      const childId = childBubbleIdForPlace(place);
+      const parent = await parentHostForChildFollow(place);
+      const child = await childHostForChildFollow(place);
+      const parentLeft0 = parent.style.left;
+      const parentTop0 = parent.style.top;
+      const childLeft0 = child.style.left;
+      const childTop0 = child.style.top;
+      expect(parentLeft0).not.toBe("");
+      expect(parentTop0).not.toBe("");
+      expect(childLeft0).not.toBe("");
+      expect(childTop0).not.toBe("");
+      const before = await readCurrentScheduleDocument(mcpBridge, invoke);
+      const parentBefore = before.bubbles?.find((item) => item.id === parentId);
+      const childBefore = before.bubbles?.find((item) => item.id === childId);
+      if (parentBefore == null || childBefore == null) {
+        throw new Error("parent or child bubble missing in schedule document");
+      }
+      const parentDocDx0 = parentBefore.dx;
+      const parentDocDy0 = parentBefore.dy;
+      const childDocDx0 = childBefore.dx;
+      const childDocDy0 = childBefore.dy;
+      const parentBody = bodyHost(parent);
+      const moveX = CHART_BODY_XY.clientX + CHILD_FOLLOW_DRAG_DX;
+      const moveY = CHART_BODY_XY.clientY + CHILD_FOLLOW_DRAG_DY;
+      fireEvent.pointerDown(parentBody, {
+        buttons: 1,
+        ...CHART_BODY_XY,
+        button: 0,
+        pointerId: 1,
+        bubbles: true,
+      });
+      fireEvent.pointerMove(parentBody, {
+        buttons: 1,
+        clientX: moveX,
+        clientY: moveY,
+        button: 0,
+        pointerId: 1,
+        bubbles: true,
+      });
+      const parentLeftLive = shiftedStylePx(parentLeft0, CHILD_FOLLOW_DRAG_DX);
+      const parentTopLive = shiftedStylePx(parentTop0, CHILD_FOLLOW_DRAG_DY);
+      const childLeftLive = shiftedStylePx(childLeft0, CHILD_FOLLOW_DRAG_DX);
+      const childTopLive = shiftedStylePx(childTop0, CHILD_FOLLOW_DRAG_DY);
+      expect(parent.style.left).toBe(parentLeftLive);
+      expect(parent.style.top).toBe(parentTopLive);
+      expect(child.style.left).toBe(childLeftLive);
+      expect(child.style.top).toBe(childTopLive);
+      const childBody = bodyHost(child);
+      fireEvent.pointerDown(childBody, {
+        buttons: 1,
+        clientX: moveX,
+        clientY: moveY,
+        button: 0,
+        pointerId: 2,
+        bubbles: true,
+      });
+      await expectSelectedBubbleIds([parentId]);
+      expect(child.classList.contains("selected")).toBe(false);
+      expect(child.style.left).toBe(childLeftLive);
+      expect(child.style.top).toBe(childTopLive);
+      fireEvent.pointerUp(parentBody, {
+        clientX: moveX,
+        clientY: moveY,
+        button: 0,
+        pointerId: 1,
+        bubbles: true,
+      });
+      expect(parent.style.left).toBe(parentLeftLive);
+      expect(parent.style.top).toBe(parentTopLive);
+      expect(child.style.left).toBe(childLeftLive);
+      expect(child.style.top).toBe(childTopLive);
+      const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+      const parentAfter = after.bubbles?.find((item) => item.id === parentId);
+      const childAfter = after.bubbles?.find((item) => item.id === childId);
+      expect(parentAfter?.dx).toBe(parentDocDx0 + CHILD_FOLLOW_DRAG_DX);
+      expect(parentAfter?.dy).toBe(parentDocDy0 + CHILD_FOLLOW_DRAG_DY);
+      expect(childAfter?.dx).toBe(childDocDx0);
+      expect(childAfter?.dy).toBe(childDocDy0);
     },
     15000,
   );

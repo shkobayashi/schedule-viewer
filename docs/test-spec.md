@@ -1502,6 +1502,11 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `interaction_connection_pointerDownMove` | EDIT-24 |
 | 同上 | `interaction_connection_pointerDownResize` | EDIT-24 |
 | 同上 | `interaction_connection_pointerDownCapture` | EDIT-24 |
+| 同上 | `interaction_sidebar_childFollowsParentLiveDrag` | EDIT-24 |
+| 同上 | `interaction_bar_childFollowsParentLiveDrag` | EDIT-24 |
+| 同上 | `interaction_milestone_childFollowsParentLiveDrag` | EDIT-24 |
+| 同上 | `interaction_predecessor_childFollowsParentLiveDrag` | EDIT-24 |
+| 同上 | `interaction_connection_childFollowsParentLiveDrag` | EDIT-24 |
 | 同上 | `interaction_sidebar_clickSelects` | EDIT-24 |
 | 同上 | `interaction_sidebar_linkModeClickDoesNothing` | EDIT-24 |
 | 同上 | `interaction_bar_clickSelects` | EDIT-24 |
