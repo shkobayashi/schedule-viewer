@@ -162,11 +162,7 @@ export function layoutMilestoneDateChip(input: {
     input.padY,
   );
 
-  const leftPx = input.anchorX;
-  let topPx = input.anchorTopY - heightPx - MILESTONE_DATE_CHIP_GAP;
-  if (topPx < 0) {
-    topPx = input.anchorTopY;
-  }
+  const firstTopPx = input.anchorTopY - heightPx - MILESTONE_DATE_CHIP_GAP;
 
   const chipAt = (left: number, top: number): MilestoneDateChipLayout => ({
     leftPx: clampChipLeft(left, widthPx, input.chartWidth),
@@ -175,29 +171,44 @@ export function layoutMilestoneDateChip(input: {
     heightPx,
   });
 
-  let chip = chipAt(leftPx, topPx);
-  if (!input.avoid || !rectsOverlap(chip, input.avoid)) {
-    return chip;
-  }
-
   const avoid = input.avoid;
-  const rightOfAvoid = avoid.leftPx + avoid.widthPx;
-  if (rightOfAvoid + widthPx <= input.chartWidth) {
-    chip = chipAt(rightOfAvoid, topPx);
-    if (!rectsOverlap(chip, avoid)) {
-      return chip;
-    }
+  if (!avoid) {
+    return chipAt(input.anchorX, firstTopPx);
   }
 
   const aboveAvoidTop = avoid.topPx - heightPx - MILESTONE_DATE_CHIP_GAP;
-  topPx = aboveAvoidTop >= 0 ? aboveAvoidTop : 0;
-  chip = chipAt(input.anchorX, topPx);
-  if (!rectsOverlap(chip, avoid)) {
-    return chip;
+  const rightOfAvoid = avoid.leftPx + avoid.widthPx;
+  const leftOfAvoid = avoid.leftPx - widthPx;
+
+  const tryReturn = (left: number, top: number): MilestoneDateChipLayout | null => {
+    const chip = chipAt(left, top);
+    return rectsOverlap(chip, avoid) ? null : chip;
+  };
+
+  const ordered: Array<{ left: number; top: number; ok: boolean }> = [
+    { left: input.anchorX, top: firstTopPx, ok: true },
+    { left: rightOfAvoid, top: firstTopPx, ok: rightOfAvoid + widthPx <= input.chartWidth },
+    { left: input.anchorX, top: aboveAvoidTop, ok: true },
+    {
+      left: rightOfAvoid,
+      top: aboveAvoidTop,
+      ok: rightOfAvoid + widthPx <= input.chartWidth,
+    },
+    { left: leftOfAvoid, top: firstTopPx, ok: leftOfAvoid >= 0 },
+    { left: leftOfAvoid, top: aboveAvoidTop, ok: leftOfAvoid >= 0 },
+  ];
+
+  for (const { left, top, ok } of ordered) {
+    if (!ok) continue;
+    const chip = tryReturn(left, top);
+    if (chip) return chip;
   }
 
-  chip = chipAt(rightOfAvoid, topPx);
-  return chip;
+  const fallback = chipAt(input.anchorX, aboveAvoidTop);
+  if (!rectsOverlap(fallback, avoid)) {
+    return fallback;
+  }
+  return chipAt(input.anchorX, firstTopPx);
 }
 
 /** 帯の上に重ねる全文ラベルの行と位置。 */

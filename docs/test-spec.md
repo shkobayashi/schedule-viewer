@@ -1186,6 +1186,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `layoutMilestoneDateChip_placesChipAboveNameWithoutCoveringIt` | VIEW-04 |
 | 同上 | `layoutMilestoneDateChip_keepsChipInsideChartWhenNearRightEdge` | VIEW-04 |
 | 同上 | `layoutMilestoneDateChip_doesNotOverlapFullNameOverlay` | VIEW-04 |
+| 同上 | `layoutMilestoneDateChip_firstLaneNarrowChartDoesNotOverlapFullName` | VIEW-04 |
 | 同上 | `layoutMilestoneDateChip_formatsDateAsMonthSlashDay` | VIEW-04 |
 | 同上 | `wraps within the chart width and shifts left when needed` | VIEW-04 |
 | 同上 | `aligns the block top with the label top` | VIEW-04 |

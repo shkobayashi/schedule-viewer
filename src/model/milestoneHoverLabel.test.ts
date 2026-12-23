@@ -105,10 +105,22 @@ describe("resolveMilestoneHover", () => {
 
 const chipMetrics = { padX: 4, padY: 2 };
 
+function chipOverlapsRect(
+  chip: ReturnType<typeof layoutMilestoneDateChip>,
+  rect: { leftPx: number; topPx: number; widthPx: number; heightPx: number },
+): boolean {
+  return (
+    chip.leftPx < rect.leftPx + rect.widthPx &&
+    chip.leftPx + chip.widthPx > rect.leftPx &&
+    chip.topPx < rect.topPx + rect.heightPx &&
+    chip.topPx + chip.heightPx > rect.topPx
+  );
+}
+
 describe("layoutMilestoneDateChip", () => {
   it("layoutMilestoneDateChip_placesChipAboveNameWithoutCoveringIt", () => {
     const anchorX = 40;
-    const anchorTopY = 50;
+    const anchorTopY = 7.5;
     const chip = layoutMilestoneDateChip({
       dateLabel: "4/3",
       fontSize,
@@ -119,6 +131,14 @@ describe("layoutMilestoneDateChip", () => {
     });
     expect(chip.topPx + chip.heightPx + 4).toBeLessThanOrEqual(anchorTopY);
     expect(chip.leftPx).toBe(anchorX);
+    expect(
+      chipOverlapsRect(chip, {
+        leftPx: anchorX,
+        topPx: anchorTopY,
+        widthPx: 40,
+        heightPx: fontSize,
+      }),
+    ).toBe(false);
   });
 
   it("layoutMilestoneDateChip_keepsChipInsideChartWhenNearRightEdge", () => {
@@ -140,14 +160,16 @@ describe("layoutMilestoneDateChip", () => {
   });
 
   it("layoutMilestoneDateChip_doesNotOverlapFullNameOverlay", () => {
-    const anchorX = 30;
-    const anchorTopY = 60;
+    const anchorX = 640;
+    const anchorTopY = 7.5;
+    const chartWidth = 720;
+    const fullName = "ステークホルダー合意形成（例外運用の了承）";
     const overlay = layoutMilestoneHoverLabel({
-      fullName: "折り返す長いマイルストン名",
+      fullName,
       fontSize,
       anchorX,
       labelTopY: anchorTopY,
-      chartWidth: 200,
+      chartWidth,
       maxHeightPx: 80,
     });
     const chip = layoutMilestoneDateChip({
@@ -156,15 +178,35 @@ describe("layoutMilestoneDateChip", () => {
       ...chipMetrics,
       anchorX,
       anchorTopY,
-      chartWidth: 200,
+      chartWidth,
       avoid: overlay,
     });
-    const overlaps =
-      chip.leftPx < overlay.leftPx + overlay.widthPx &&
-      chip.leftPx + chip.widthPx > overlay.leftPx &&
-      chip.topPx < overlay.topPx + overlay.heightPx &&
-      chip.topPx + chip.heightPx > overlay.topPx;
-    expect(overlaps).toBe(false);
+    expect(chipOverlapsRect(chip, overlay)).toBe(false);
+  });
+
+  it("layoutMilestoneDateChip_firstLaneNarrowChartDoesNotOverlapFullName", () => {
+    const anchorX = 40;
+    const anchorTopY = 7.5;
+    const chartWidth = 240;
+    const fullName = "あ".repeat(25);
+    const overlay = layoutMilestoneHoverLabel({
+      fullName,
+      fontSize,
+      anchorX,
+      labelTopY: anchorTopY,
+      chartWidth,
+      maxHeightPx: 80,
+    });
+    const chip = layoutMilestoneDateChip({
+      dateLabel: "4/5",
+      fontSize,
+      ...chipMetrics,
+      anchorX,
+      anchorTopY,
+      chartWidth,
+      avoid: overlay,
+    });
+    expect(chipOverlapsRect(chip, overlay)).toBe(false);
   });
 
   it("layoutMilestoneDateChip_formatsDateAsMonthSlashDay", () => {
