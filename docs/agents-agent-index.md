@@ -28,6 +28,22 @@
 | Issue #490 本文更新案（人手） | [agents-d1-issue-490-proposal.md](agents-d1-issue-490-proposal.md) |
 | 概要 | [README.md](../README.md) |
 
+## 機能フォルダへ移す前の領域メモ
+
+吹き出しの作業はこれまでどおり [src/features/speech-bubble/AGENTS.md](../src/features/speech-bubble/AGENTS.md) から始める。ほかの領域はまだ `src/features/<feature>/` フォルダが無い。それらを実装・レビューするときは、`docs/feature-notes/` 配下の対応する文書を読む。のちにこれらの文書は `git mv` で `src/features/<feature>/docs/` へ移せる。
+
+| 領域 | 文書 | いつ読むか |
+| --- | --- | --- |
+| タイムラインチャート | [feature-notes/timeline-chart.md](feature-notes/timeline-chart.md) | チャート、パン、線モード、タスクバー、期間端 |
+| 左サイドバー | [feature-notes/sidebar.md](feature-notes/sidebar.md) | 並べ替え、札、選択、行の寄せ |
+| 詳細パネル | [feature-notes/detail-panel.md](feature-notes/detail-panel.md) | 詳細の保存、一括編集、件数切替 |
+| ダイアログとメニュー | [feature-notes/dialogs-menus.md](feature-notes/dialogs-menus.md) | メニュー位置、ダイアログの焦点とスクロール |
+| 絞り込みと候補 | [feature-notes/filters-candidates.md](feature-notes/filters-candidates.md) | 候補一覧、強調行、空表示 |
+| 説明半透明 | [feature-notes/explain-overlay.md](feature-notes/explain-overlay.md) | 説明の印、試しの計画、読み取り |
+| Tauri とファイル | [feature-notes/tauri-and-files.md](feature-notes/tauri-and-files.md) | 起動、ファイル、複数ウィンドウ、更新 |
+| MCP とスキル | [feature-notes/mcp-and-skills.md](feature-notes/mcp-and-skills.md) | MCP 応答、read-screen、同梱スキル |
+| 文書とテスト | [feature-notes/docs-and-tests.md](feature-notes/docs-and-tests.md) | 文書の書き方、計画条件の試験、回帰文書 |
+
 ## コードの境界（要約）
 
 詳細・層の表・自動検査の列挙は [internal-spec.md](internal-spec.md) が正本。要約だけ:
