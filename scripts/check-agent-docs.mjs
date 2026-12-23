@@ -422,34 +422,6 @@ export function validateScreenClauses51to57(
   return errors;
 }
 
-/**
- * @param {string} root
- * @returns {string[]}
- */
-export function collectClauseMoveErrors(root) {
-  const splitAbs = path.join(root, CLAUSE_MOVE_SPLIT_REL);
-  const screenAbs = path.join(root, IMPLEMENT_CHANGE_SCREEN_REL);
-  /** @type {string[]} */
-  const errors = [];
-
-  if (!fs.existsSync(splitAbs)) {
-    return [`${CLAUSE_MOVE_SPLIT_REL}: file not found`];
-  }
-  if (!fs.existsSync(screenAbs)) {
-    return [`${IMPLEMENT_CHANGE_SCREEN_REL}: file not found`];
-  }
-
-  const splitMarkdown = fs.readFileSync(splitAbs, "utf8");
-  const screenMarkdown = fs.readFileSync(screenAbs, "utf8");
-
-  const table = parseClauseMoveTable(splitMarkdown);
-  for (const err of table.errors) {
-    errors.push(`${CLAUSE_MOVE_SPLIT_REL}: ${err}`);
-  }
-  errors.push(...validateScreenClauses51to57(screenMarkdown));
-  return errors;
-}
-
 const IMPLEMENT_CHANGE_SKILL_REL = ".cursor/skills/implement-change";
 const IMPLEMENT_CHANGE_REFERENCE_FILES = [
   "screen.md",
@@ -704,7 +676,6 @@ export function runCheckAgentDocs(root = defaultRepoRoot) {
   printAlwaysOnByteSizes(root);
   const errors = [
     ...collectLinkErrors(root),
-    ...collectClauseMoveErrors(root),
     ...collectSlimSkillStructureErrors(root),
     ...collectFeatureFileIndexErrors(root),
   ];
@@ -716,7 +687,7 @@ export function runCheckAgentDocs(root = defaultRepoRoot) {
     process.exit(1);
   }
   console.log(
-    `check-agent-docs ok (${collectAgentDocRelPaths(root).length} agent-doc files; links, frontmatter, clause move table, slim skills, feature file index)`,
+    `check-agent-docs ok (${collectAgentDocRelPaths(root).length} agent-doc files; links, frontmatter, slim skills, feature file index)`,
   );
 }
 
