@@ -45,7 +45,7 @@ D0 深掘り（Agent Store `inbox/agents-md-analysis-geo.md`）と D0 初回（6
 | operation-entries・入口文 | 二重写し | **4** | **P-CI-06** `check:operation-entries` |
 | Konva・起動・世代 | スナップショット取り違え | **5** | 特性テスト、timeline-chart.md、tauri-and-files.md |
 | palette・layout 戻り・explain | 別式 | **6** | layout テスト、explain-overlay.md |
-| test-spec・手動・誤入力 | テストの形だけ | **7** | npm test、review **P-AG-02** |
+| test-spec・手動・誤入力 | テストの形だけ | **7** | npm test、review-pr **P-AG-02** |
 | スキル分割・inventory・review | 口伝り・削除 | **8** | review-pr、**P-AG-01** |
 | ~~段 8 #491 混ぜない~~ | 作業指示 | *Issue #490* | internal-spec 履歴（**原則外**） |
 
@@ -108,7 +108,7 @@ Issue #490 本文の madge 表現更新案は [agents-d1-issue-490-proposal.md](
 | 「変更したら…」表 | doc-update-map | **移動** |
 | Issue / 個人の学習 | agent-index | **移動** |
 | スキル表・長段落 | agent-index + **原則 8** | **移動・統合** |
-| consult / review | agent-index + 各 SKILL | **分散** |
+| consult / review-pr | agent-index + 各 SKILL | **分散** |
 
 ### PR #525 内（6 原則 → 8 原則）
 
@@ -145,7 +145,7 @@ Issue #490 本文の madge 表現更新案は [agents-d1-issue-490-proposal.md](
 | 旧の置き場 | D0 後 | 以降 |
 | --- | --- | --- |
 | AGENTS 長段落スキル列挙 | agent-index | D1: skills 索引 → **§6** |
-| implement-change 57 条項 | 入口 SKILL + references 正本 | D1 原則タグ → **§6**（#553 項目3で分割） |
+| implement-change の当時の条項 | 入口 SKILL + references 正本 | D1 原則タグ → **§6**（#553 項目3で分割） |
 | internal-spec 段 8 長表 | C/T/M 履歴短縮 | D1 → **§6** |
 | japanese-prose | J1–J5 + examples | [japanese-prose-d1-inventory.md](japanese-prose-d1-inventory.md) |
 | schedule-talk / consult | 変更なし | **§6** #344 |
@@ -195,7 +195,7 @@ Issue #490 本文の madge 表現更新案は [agents-d1-issue-490-proposal.md](
 | --- | --- | --- |
 | **D0** | #525 | AGENTS 8 原則、agent-index、doc-update-map、pitfall-examples |
 | **D1** | #526 | skills 索引、日本語 J1–J5、P-AG-03/05 → **§6** |
-| **D2** | #527 | check:operation-entries、review チェック → **§7** |
+| **D2** | #527 | check:operation-entries、review-pr チェック → **§7** |
 | **統合** | （本 PR） | §0。analysis / d1 / d2 作業記録ファイルを本ファイルへ |
 
 ---
@@ -214,14 +214,14 @@ Issue #490 本文の madge 表現更新案は [agents-d1-issue-490-proposal.md](
 
 | 旧 | 新 | 扱い |
 | --- | --- | --- |
-| implement-change 節のみ | + 8 原則と条項、原則タグ | **追加**（1–57 不変） |
+| implement-change 節のみ | + 8 原則と条項、原則タグ | **追加**（当時の条項を維持） |
 | japanese-prose 長文 | J1–J5 + examples | **再構成** |
 | consult 直し例重複 | examples 正本 | **移動** |
 | internal-spec C/T/M 長表 | 履歴短Paragraph | **短縮** |
 | Cloud Agent | development 節 P-AG-03 | **追加** |
 | Issue #490 madge | agents-d1-issue-490-proposal | **提案** |
 | #344 | consultation-flow 索引 | **索引** |
-| review-implementation（現 review-pr） | J1–J5 + チャット癖 8 | **拡張** |
+| review-pr | J1–J5 + チャット癖 8 | **拡張** |
 
 | 扱い | 件数 |
 | --- | ---: |
@@ -250,17 +250,17 @@ Issue #490 本文の madge 表現更新案は [agents-d1-issue-490-proposal.md](
 
 ## 7. D2 棚卸し（旧 `agents-d2-inventory.md` + `agents-d2-plan.md` 成果物）
 
-**D2** = P-CI-06、P-AG-02/04/06、review 再発代表。
+**D2** = P-CI-06、P-AG-02/04/06、review-pr 再発代表。
 
 ### 7.1 old → new
 
 | 旧 | 新 | 扱い |
 | --- | --- | --- |
 | P-CI-06 未実装 | check-operation-entries + CI | **追加** |
-| P-AG-02/04/06 Proposed | IC + review 節 | **追加** |
-| review 再発代表なし | review §再発の代表 | **追加** |
+| P-AG-02/04/06 Proposed | implement-change + review-pr 節 | **追加** |
+| review-pr 再発代表なし | review-pr の触った領域の節 | **追加** |
 | internal-spec 未実装 | check 段階1 | **更新** |
-| IC 57 条項 | + 8, 31, 画面3・テスト1 | **拡張** |
+| implement-change 条項 | + 着手前・state・画面・テストのガード | **拡張** |
 
 | 扱い | 件数 |
 | --- | ---: |
@@ -286,7 +286,7 @@ Issue #490 本文の madge 表現更新案は [agents-d1-issue-490-proposal.md](
 | P-AG-02 | review-pr + implement-change | 済 |
 | P-AG-04 | implement-change 着手前 + review-pr | 済 |
 | P-AG-06 | implement-change state.md + review-pr | 済 |
-| — | review 再発代表節 | 済 |
+| — | review-pr 観点 | 済 |
 
 ---
 

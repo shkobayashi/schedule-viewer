@@ -39,7 +39,7 @@
 
 **サンプル:** model に UI ロジック、循環解消で葉モジュールへ型を出す（`documentSnapshot.ts` 等）、Konva Layer の増やし方（[timeline-chart.md](feature-notes/timeline-chart.md)）。
 
-**読む場所:** 上表の原則 3（[state.md](../.cursor/skills/implement-change/references/state.md)）。**ガード:** lint、madge baseline（P-CI-03）、review「差分の範囲」（P-AG-04）。
+**読む場所:** 上表の原則 3（[state.md](../.cursor/skills/implement-change/references/state.md)）。**ガード:** lint、madge baseline（P-CI-03）、review-pr「挙動を変えた・ファイルを移した」（P-AG-04）。
 
 ---
 
