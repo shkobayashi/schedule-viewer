@@ -108,6 +108,41 @@ describe("speech-bubble eslint rules (RuleTester)", () => {
           filename: layoutFile,
           errors: [{ messageId: "layout" }],
         },
+        {
+          code: "const a = x + scrollX * 2;",
+          filename: layoutFile,
+          errors: [{ messageId: "layout" }],
+        },
+        {
+          code: "const a = x + -scrollX;",
+          filename: layoutFile,
+          errors: [{ messageId: "layout" }],
+        },
+        {
+          code: "const a = x + +scrollX;",
+          filename: layoutFile,
+          errors: [{ messageId: "layout" }],
+        },
+        {
+          code: "const a = x + (scrollX as number);",
+          filename: layoutFile,
+          errors: [{ messageId: "layout" }],
+        },
+        {
+          code: "const a = x + scrollX!;",
+          filename: layoutFile,
+          errors: [{ messageId: "layout" }],
+        },
+        {
+          code: "let scrollX = 0; scrollX += 1;",
+          filename: layoutFile,
+          errors: [{ messageId: "layout" }],
+        },
+        {
+          code: "let scrollX = 0; scrollX -= 1;",
+          filename: layoutFile,
+          errors: [{ messageId: "layout" }],
+        },
       ],
     },
   );
@@ -127,6 +162,16 @@ describe("speech-bubble eslint rules (RuleTester)", () => {
       },
       {
         code: "const px = dateToX(d) - scrollX;",
+        filename: appFile,
+        errors: [{ messageId: "app" }],
+      },
+      {
+        code: "const px = dateToX(d) + scrollX * 1;",
+        filename: appFile,
+        errors: [{ messageId: "app" }],
+      },
+      {
+        code: "const px = dateToX(d) + (scrollX as number);",
         filename: appFile,
         errors: [{ messageId: "app" }],
       },
@@ -191,6 +236,33 @@ export function SpeechBubbleText() {
         filename: boxFile,
         errors: [{ messageId: "forbidden" }],
       },
+      {
+        code: `
+export function SpeechBubbleText() {
+  return <div style={{ backgroundImage: "url(x)" }} />;
+}
+`,
+        filename: boxFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+      {
+        code: `
+export function SpeechBubbleText() {
+  return <div style={{ ['background']: 'red' }} />;
+}
+`,
+        filename: boxFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+      {
+        code: `
+export function SpeechBubbleText() {
+  return <div style={{ ['backgroundImage']: 'url(x)' }} />;
+}
+`,
+        filename: boxFile,
+        errors: [{ messageId: "forbidden" }],
+      },
     ],
   });
 });
@@ -208,12 +280,24 @@ describe("speech-bubble eslint rules (eslint.config.js file globs)", () => {
     );
   }
 
-  it("runs snap rule on configured target files", async () => {
-    const results = await eslint.lintText("const x = target.kind;", {
-      filePath: path.join(repoRootResolved, snapTargetFile),
+  const snapConfiguredFiles = [
+    "src/features/speech-bubble/model/bubbleSnapAnchor.ts",
+    "src/features/speech-bubble/model/chartBubbleRetarget.ts",
+    "src/features/speech-bubble/components/ChartBubbleRetargetChrome.tsx",
+    "src/features/speech-bubble/components/SidebarBubbles.tsx",
+    "src/features/speech-bubble/operations/speechBubbleAddMenu.ts",
+  ];
+
+  for (const rel of snapConfiguredFiles) {
+    it(`runs snap rule on ${rel}`, async () => {
+      const results = await eslint.lintText("const x = target.kind;", {
+        filePath: path.join(repoRootResolved, rel),
+      });
+      assert.ok(
+        ruleErrors(results, "speech-bubble/no-snap-kind-branch").length >= 1,
+      );
     });
-    assert.ok(ruleErrors(results, "speech-bubble/no-snap-kind-branch").length >= 1);
-  });
+  }
 
   it("does not run snap rule outside configured files", async () => {
     const offTarget =
@@ -227,13 +311,30 @@ describe("speech-bubble eslint rules (eslint.config.js file globs)", () => {
     );
   });
 
-  it("runs scroll layout rule on configured layout files", async () => {
-    const layoutPath = path.join(
-      repoRootResolved,
-      "src/features/speech-bubble/model/chartBarBubbleLayout.ts",
-    );
-    const results = await eslint.lintText("const a = x + scrollX;", {
-      filePath: layoutPath,
+  const scrollLayoutConfiguredFiles = [
+    "src/features/speech-bubble/model/chartLinkBubbleLayout.ts",
+    "src/features/speech-bubble/model/chartMilestoneBubbleLayout.ts",
+    "src/features/speech-bubble/model/chartBarBubbleLayout.ts",
+    "src/features/speech-bubble/model/chartBubbleRetarget.ts",
+    "src/features/speech-bubble/components/ChartMilestoneBubbles.tsx",
+  ];
+
+  for (const rel of scrollLayoutConfiguredFiles) {
+    it(`runs scroll layout rule on ${rel}`, async () => {
+      const results = await eslint.lintText("const a = x + scrollX;", {
+        filePath: path.join(repoRootResolved, rel),
+      });
+      assert.ok(
+        ruleErrors(results, "speech-bubble/no-scroll-x-math-outside-helper")
+          .length >= 1,
+      );
+    });
+  }
+
+  it("runs scroll layout rule on src/App.tsx", async () => {
+    const appPath = path.join(repoRootResolved, "src/App.tsx");
+    const results = await eslint.lintText("const px = dateToX(d) + scrollX;", {
+      filePath: appPath,
     });
     assert.ok(
       ruleErrors(results, "speech-bubble/no-scroll-x-math-outside-helper")
@@ -270,15 +371,7 @@ describe("speech-bubble eslint rules (eslint.config.js file globs)", () => {
     );
   });
 
-  it("runs App scroll rule only for dateToX(d) +/- scrollX", async () => {
-    const appPath = path.join(repoRootResolved, "src/App.tsx");
-    const bad = await eslint.lintText("const px = dateToX(d) + scrollX;", {
-      filePath: appPath,
-    });
-    assert.ok(
-      ruleErrors(bad, "speech-bubble/no-scroll-x-math-outside-helper").length >=
-        1,
-    );
+  it("does not run scroll layout rule outside App.tsx for dateToX scrollX math", async () => {
     const hookPath = path.join(repoRootResolved, "src/hooks/useTimelineView.ts");
     const neutral = await eslint.lintText("const a = x + scrollX;", {
       filePath: hookPath,
@@ -290,22 +383,52 @@ describe("speech-bubble eslint rules (eslint.config.js file globs)", () => {
     );
   });
 
-  it("runs fill rule on SidebarBubbles when bodyFillStyle is present", async () => {
-    const sidebarPath = path.join(
-      repoRootResolved,
-      "src/features/speech-bubble/components/SidebarBubbles.tsx",
-    );
-    const bad = await eslint.lintText(
-      `
+  const fillConfiguredFiles = [
+    {
+      rel: "src/features/speech-bubble/components/SpeechBubbleBox.tsx",
+      snippet: `
+export function SpeechBubbleText() {
+  return <div style={{ backgroundColor: "red" }} />;
+}
+`,
+    },
+    {
+      rel: "src/features/speech-bubble/components/SidebarBubbles.tsx",
+      snippet: `
 export function SidebarBubbles() {
   const bodyFillStyle = {};
   return null;
 }
 `,
-      { filePath: sidebarPath },
-    );
-    assert.ok(ruleErrors(bad, "speech-bubble/no-fill-on-body").length >= 1);
-  });
+    },
+    {
+      rel: "src/features/speech-bubble/components/SpeechBubbleLayer.tsx",
+      snippet: `
+export function SpeechBubbleLayer() {
+  const bodyFillStyle = {};
+  return null;
+}
+`,
+    },
+    {
+      rel: "src/features/speech-bubble/components/SpeechBubblePaintedBoxes.tsx",
+      snippet: `
+export function SpeechBubblePaintedBoxes() {
+  const bodyFillStyle = {};
+  return null;
+}
+`,
+    },
+  ];
+
+  for (const { rel, snippet } of fillConfiguredFiles) {
+    it(`runs fill rule on ${rel}`, async () => {
+      const results = await eslint.lintText(snippet, {
+        filePath: path.join(repoRootResolved, rel),
+      });
+      assert.ok(ruleErrors(results, "speech-bubble/no-fill-on-body").length >= 1);
+    });
+  }
 
   const fillTargetPathsNoDecisionKindFalsePositive = [
     "src/features/speech-bubble/components/SidebarBubbles.tsx",
@@ -323,21 +446,7 @@ export function SidebarBubbles() {
     });
   }
 
-  it("runs fill rule on SpeechBubbleBox targets only", async () => {
-    const boxPath = path.join(
-      repoRootResolved,
-      "src/features/speech-bubble/components/SpeechBubbleBox.tsx",
-    );
-    const bad = await eslint.lintText(
-      `
-export function SpeechBubbleText() {
-  return <div style={{ backgroundColor: "red" }} />;
-}
-`,
-      { filePath: boxPath },
-    );
-    assert.ok(ruleErrors(bad, "speech-bubble/no-fill-on-body").length >= 1);
-
+  it("does not run fill rule on ChartBarBubbles", async () => {
     const offPath = path.join(
       repoRootResolved,
       "src/features/speech-bubble/components/ChartBarBubbles.tsx",

@@ -407,17 +407,29 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scripts/check-review-agent-frontmatter.test.mjs` | `review-behavior agent frontmatter name model readonly` | — |
 | `scripts/check-review-agent-frontmatter.test.mjs` | `review-behavior agent explicit invocation and review-pr link` | — |
 | `scripts/check-speech-bubble-pointer-decision.test.mjs` | `check-speech-bubble-pointer-decision exits 0 on repository sources` | — |
-| `scripts/eslint-speech-bubble-guards.test.mjs` | `runs snap rule on configured target files` | EDIT-24 |
+| `scripts/eslint-speech-bubble-guards.test.mjs` | `runs snap rule on src/features/speech-bubble/model/bubbleSnapAnchor.ts` | EDIT-24 |
+| 同上 | `runs snap rule on src/features/speech-bubble/model/chartBubbleRetarget.ts` | EDIT-24 |
+| 同上 | `runs snap rule on src/features/speech-bubble/components/ChartBubbleRetargetChrome.tsx` | EDIT-24 |
+| 同上 | `runs snap rule on src/features/speech-bubble/components/SidebarBubbles.tsx` | EDIT-24 |
+| 同上 | `runs snap rule on src/features/speech-bubble/operations/speechBubbleAddMenu.ts` | EDIT-24 |
 | 同上 | `does not run snap rule outside configured files` | EDIT-24 |
-| 同上 | `runs scroll layout rule on configured layout files` | EDIT-24 |
+| 同上 | `runs scroll layout rule on src/features/speech-bubble/model/chartLinkBubbleLayout.ts` | EDIT-24 |
+| 同上 | `runs scroll layout rule on src/features/speech-bubble/model/chartMilestoneBubbleLayout.ts` | EDIT-24 |
+| 同上 | `runs scroll layout rule on src/features/speech-bubble/model/chartBarBubbleLayout.ts` | EDIT-24 |
+| 同上 | `runs scroll layout rule on src/features/speech-bubble/model/chartBubbleRetarget.ts` | EDIT-24 |
+| 同上 | `runs scroll layout rule on src/features/speech-bubble/components/ChartMilestoneBubbles.tsx` | EDIT-24 |
+| 同上 | `runs scroll layout rule on src/App.tsx` | EDIT-24 |
 | 同上 | `does not run scroll layout rule on chartBubbleViewport.ts` | EDIT-24 |
 | 同上 | `does not run scroll layout rule on layout test files` | EDIT-24 |
-| 同上 | `runs App scroll rule only for dateToX(d) +/- scrollX` | EDIT-24 |
-| 同上 | `runs fill rule on SidebarBubbles when bodyFillStyle is present` | EDIT-24 |
+| 同上 | `does not run scroll layout rule outside App.tsx for dateToX scrollX math` | EDIT-24 |
+| 同上 | `runs fill rule on src/features/speech-bubble/components/SpeechBubbleBox.tsx` | EDIT-24 |
+| 同上 | `runs fill rule on src/features/speech-bubble/components/SidebarBubbles.tsx` | EDIT-24 |
+| 同上 | `runs fill rule on src/features/speech-bubble/components/SpeechBubbleLayer.tsx` | EDIT-24 |
+| 同上 | `runs fill rule on src/features/speech-bubble/components/SpeechBubblePaintedBoxes.tsx` | EDIT-24 |
 | 同上 | `does not run fill rule for decision.kind only in SidebarBubbles.tsx` | EDIT-24 |
 | 同上 | `does not run fill rule for decision.kind only in SpeechBubbleLayer.tsx` | EDIT-24 |
 | 同上 | `does not run fill rule for decision.kind only in SpeechBubblePaintedBoxes.tsx` | EDIT-24 |
-| 同上 | `runs fill rule on SpeechBubbleBox targets only` | EDIT-24 |
+| 同上 | `does not run fill rule on ChartBarBubbles` | EDIT-24 |
 | 同上 | `current repository targets have zero speech-bubble rule errors` | EDIT-24 |
 | `scripts/check-no-dev-trace-in-dist.test.mjs` | `dev trace markers are found and clean text is not` | — |
 | 同上 | `missing speechBubbleCollapseToggleDecision in SpeechBubbleBox is a violation` | — |
