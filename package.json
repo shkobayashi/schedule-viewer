@@ -30,6 +30,7 @@
     "check:operation-entries": "tsx scripts/check-operation-entries.ts",
     "check:regression-coverage": "tsx scripts/check-regression-coverage.ts",
     "check:speech-bubble-ft-map": "tsx scripts/check-speech-bubble-ft-map.ts",
+    "generate:speech-bubble-ft-map": "tsx scripts/generate-speech-bubble-ft-map.ts",
     "check:speech-bubble-pointer-decision": "node scripts/check-speech-bubble-pointer-decision.mjs",
     "check:madge-circular-baseline": "tsx scripts/check-madge-circular-baseline.ts",
     "check:architecture-warn": "node scripts/check-architecture-warn.mjs",
