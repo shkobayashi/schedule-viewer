@@ -191,6 +191,7 @@ function selectMenuItem(items: ContextMenuItem[], id: string): void {
 }
 
 describe("speechBubbleMenu", () => {
+  // spec: EDIT-24-MENU-STYLE
   it("speechBubbleMenu_offersFillAndTextColorInputs", () => {
     const items = bubbleMenuItems(baseBubble, false);
     const fill = items.find(
@@ -326,6 +327,7 @@ describe("speechBubbleMenu", () => {
     ).toBe(false);
   });
 
+  // spec: EDIT-24-MENU-STYLE
   it("speechBubbleMenu_hidesBoldAndSizeWhileTextEditing", () => {
     const items = bubbleMenuItems(baseBubble, true);
     expect(
@@ -544,6 +546,7 @@ describe("speechBubbleMenu", () => {
     }
   });
 
+  // spec: EDIT-24-ADD-NO-MENU-WHILE-EDIT
   it("speechBubbleMenu_hidesAddItemWhileTextEditing", () => {
     const items = bubbleMenuItems(baseBubble, true);
     expect(

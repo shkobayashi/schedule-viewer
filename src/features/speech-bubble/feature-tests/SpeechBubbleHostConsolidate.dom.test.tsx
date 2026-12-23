@@ -361,6 +361,7 @@ describe("SpeechBubbleHostConsolidate", () => {
     20000,
   );
 
+  // spec: EDIT-24-MOVE-BODY-3PX
   it.each(SELECTED_BODY_DRAG_CASES)(
     "%s",
     async (_testName, place, expectedLeft) => {
@@ -401,6 +402,7 @@ describe("SpeechBubbleHostConsolidate", () => {
     20000,
   );
 
+  // spec: EDIT-24-EDIT-START-DBLCLICK
   it.each(BODY_DOUBLE_CLICK_CASES)(
     "%s",
     async (_testName, place) => {
