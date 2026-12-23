@@ -1,8 +1,12 @@
+// 責務: マイルストン帯のホバー対象を保持し、表示用の解決結果を返す。
+
 import { useCallback, useEffect, useState } from "react";
-import { resolveMilestoneHover } from "../features/milestone/model/milestoneHoverLabel";
-import type { MilestoneBandLayout } from "../features/milestone/model/milestones";
-import type { ScheduleId } from "../model/types";
-import type { MilestoneHoverState } from "../features/milestone/model/milestoneHoverLabel";
+import {
+  resolveMilestoneHover,
+  type MilestoneHoverState,
+} from "../model/milestoneHoverLabel";
+import type { MilestoneBandLayout } from "../model/milestones";
+import type { ScheduleId } from "../../../model/types";
 
 export function useTimelineMilestoneHover(input: {
   milestoneBandLayout: MilestoneBandLayout;

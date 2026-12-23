@@ -49,7 +49,7 @@ import {
 } from "../model/types";
 import { DateInput } from "./DateInput";
 import { isDatePopoverTarget } from "./datePopover";
-import { MilestoneField } from "./MilestoneField";
+import { MilestoneField } from "../features/milestone/components/MilestoneField";
 import { RelationField } from "./TaskEditDialog";
 import { TaskConnectionSection } from "./TaskConnectionSection";
 

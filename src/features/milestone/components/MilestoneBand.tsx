@@ -1,27 +1,28 @@
+// 責務: マイルストン帯のひし形、名前、点線、試しの星を描く。
+
 import { useEffect, useRef, type Ref } from "react";
 import { Group, Layer, Line, RegularPolygon, Shape, Stage, Text } from "react-konva";
 import type Konva from "konva";
-import { milestoneMarkHit } from "../model/chartHitTest";
-import { KONVA_FONT_FAMILY } from "../model/fontStack";
+import { milestoneMarkHit } from "../../../model/chartHitTest";
+import { KONVA_FONT_FAMILY } from "../../../model/fontStack";
 import {
   MILESTONE_GUIDE_DASH,
   MILESTONE_LABEL_GAP,
   milestoneDiamondOutlineWidth,
   milestoneMarkGuideGeometry,
   type MilestoneBandLayout,
-} from "../features/milestone/model/milestones";
-import type { ChartPalette } from "../model/palette";
-import type { Milestone, ScheduleId } from "../model/types";
+} from "../model/milestones";
+import type { ChartPalette, ResolvedColorScheme } from "../../../model/palette";
+import type { Milestone, ScheduleId } from "../../../model/types";
 import {
   milestoneMarkGroupX,
   milestoneMarkLaneCenterY,
-} from "../model/taskBarLayout";
-import type { ExplanationMarkHole } from "../model/explainOverlayLayout";
-import type { ResolvedColorScheme } from "../model/palette";
-import type { MilestoneHoverState } from "./MilestoneHoverOverlay";
-import { ExplanationKonvaVeilLayer } from "./ExplanationKonvaVeil";
+} from "../../../model/taskBarLayout";
+import type { ExplanationMarkHole } from "../../../model/explainOverlayLayout";
+import type { MilestoneHoverState } from "../model/milestoneHoverLabel";
+import { ExplanationKonvaVeilLayer } from "../../../components/ExplanationKonvaVeil";
 import { ExplanationTrialMilestonesLayer } from "./ExplanationTrialMilestonesLayer";
-import type { ExplanationTrialMilestoneLayout } from "../model/explainOverlayPatterns";
+import type { ExplanationTrialMilestoneLayout } from "../../../model/explainOverlayPatterns";
 
 /** Konva の dblClickWindow と同じ。 */
 const MILESTONE_GUIDE_CLICK_DELAY_MS = 400;

@@ -9,6 +9,14 @@
 <!-- feature-file-index:start -->
 | ファイル | 責務 |
 | --- | --- |
+| [components/DeleteMilestoneDialog.tsx](components/DeleteMilestoneDialog.tsx) | マイルストン削除の確認ダイアログを出す。 |
+| [components/ExplanationTrialMilestonesLayer.tsx](components/ExplanationTrialMilestonesLayer.tsx) | 説明の試し計画にあるマイルストンのひし形を帯へ描く。 |
+| [components/MilestoneAddDialog.tsx](components/MilestoneAddDialog.tsx) | マイルストン追加ダイアログの入力と保存を扱う。 |
+| [components/MilestoneBand.tsx](components/MilestoneBand.tsx) | マイルストン帯のひし形、名前、点線、試しの星を描く。 |
+| [components/MilestoneEditDialog.tsx](components/MilestoneEditDialog.tsx) | マイルストン編集ダイアログの入力と保存を扱う。 |
+| [components/MilestoneField.tsx](components/MilestoneField.tsx) | 詳細と複製の対応マイルストン欄で候補を選ばせる。 |
+| [components/MilestoneHoverOverlay.tsx](components/MilestoneHoverOverlay.tsx) | 切り詰めたマイルストン名のホバー全文を帯の上に重ねる。 |
+| [hooks/useTimelineMilestoneHover.ts](hooks/useTimelineMilestoneHover.ts) | マイルストン帯のホバー対象を保持し、表示用の解決結果を返す。 |
 | [model/excelMilestone.ts](model/excelMilestone.ts) | Excel 書き出し用にマイルストン行と日付セルの印を組み立てる。 |
 | [model/milestoneField.ts](model/milestoneField.ts) | 対応マイルストン欄と絞り込み候補の表示用の文言と絞り込みを扱う。 |
 | [model/milestoneHoverLabel.ts](model/milestoneHoverLabel.ts) | 切り詰めたマイルストン名のホバー全文の配置を計算する。 |

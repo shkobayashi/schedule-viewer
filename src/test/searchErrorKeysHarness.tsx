@@ -15,7 +15,7 @@ import { DiffStrip } from "../components/DiffStrip";
 import { GuideDialog } from "../components/GuideDialog";
 import { HierarchyLevelsDialog } from "../components/HierarchyLevelsDialog";
 import { HierarchyNameDialog } from "../components/HierarchyNameDialog";
-import { MilestoneAddDialog } from "../components/MilestoneAddDialog";
+import { MilestoneAddDialog } from "../features/milestone/components/MilestoneAddDialog";
 import { ScheduleErrorDialog } from "../components/ScheduleErrorDialog";
 import { ShortcutsDialog } from "../components/ShortcutsDialog";
 import { StatusBar } from "../components/StatusBar";
