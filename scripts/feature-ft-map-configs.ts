@@ -52,6 +52,18 @@ export const MILESTONE_OUTSIDE_MAIN_FT_FILES = [
   "src/features/milestone/model/timelineBodyGuideMilestones.test.ts",
 ] as const;
 
+const MILESTONE_OUTSIDE_MAIN_FT_DOC_CHECKS: FeatureFtMapConfig["outsideMainFtDocChecks"] = [
+  { rel: "src/features/milestone/AGENTS.md", needles: ["機能外でも主 FT として走査する試験"] },
+  { rel: "src/features/milestone/docs/testing.md", needles: ["機能外でも主 FT として走査する試験"] },
+  { rel: "docs/architecture-principles.md", needles: ["マイルストンでも **実装済み**"] },
+  {
+    rel: "docs/development.md",
+    needles: ["npm run generate:feature-ft-map", "npm run check:feature-ft-map"],
+  },
+  { rel: "docs/test-spec.md", needles: ["マイルストン FT 対応表"] },
+  { rel: "docs/agents-doc-update-map.md", needles: ["機能外の主 FT 6 ファイル"] },
+];
+
 export const milestoneFtMapConfig: FeatureFtMapConfig = {
   featureId: "milestone",
   specUnitsRel: "src/features/milestone/docs/spec-units.json",
@@ -59,7 +71,7 @@ export const milestoneFtMapConfig: FeatureFtMapConfig = {
   featureTestsDir: "src/features/milestone/feature-tests",
   guardsDirRel: "src/features/milestone/guards",
   outsideMainFtFiles: MILESTONE_OUTSIDE_MAIN_FT_FILES,
-  outsideMainFtDocChecks: [],
+  outsideMainFtDocChecks: MILESTONE_OUTSIDE_MAIN_FT_DOC_CHECKS,
   generateNpmScript: "generate:feature-ft-map",
   checkNpmScript: "check:feature-ft-map",
   testingMdRel: "testing.md",

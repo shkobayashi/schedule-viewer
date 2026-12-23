@@ -95,11 +95,11 @@ DOM 試験ファイルが対象機能と他機能を **混在** させている�
 
 ## 5. 仕様との対応（ft-map）
 
-§2 と同様、先頭の責務 1 文と自動索引のパターンに合わせる。**仕様 ID の正本（SSOT）は試験コード内の `describe` やコメントに直接書く。** 原則として、仕様 ID の欠落と孤児試験の両方が無いことを全件検証する汎用 check スクリプトを置く。**現時点の** `npm run check:feature-ft-map` は、吹き出し向けの `check:speech-bubble-ft-map` と同じ検査を走らせる。`spec-units.json` を持つ別機能がすでにある場合は未実装として失敗する。
+§2 と同様、先頭の責務 1 文と自動索引のパターンに合わせる。**仕様 ID の正本（SSOT）は試験コード内の `describe` やコメントに直接書く。** 原則として、仕様 ID の欠落と孤児試験の両方が無いことを全件検証する汎用 check スクリプトを置く。`npm run check:feature-ft-map` は、`src/features/<feature>/docs/spec-units.json` がある機能（いまは吹き出しとマイルストン）を順に検査する。汎用検査は、すべての機能カタログに載る ID の和集合に対し、`// spec:` に他カタログに無い ID があれば失敗する。機能別の `check:speech-bubble-ft-map` は吹き出しのカタログだけを未知 ID の判定に使う。
 
 汎用の仕様単位カタログのキーは `id`、`featureId`、`summary`、`pinCandidate`、`pinNote`、`noMainFtReason`、`unitTestNotes` とする。吹き出しの `fivePlaces` のような機能固有キーは任意とし、使わない機能へコピーしない。
 
-ft-map の生成・検査用 npm コマンドは、汎用名 `npm run generate:feature-ft-map` と `npm run check:feature-ft-map` を置き、吹き出し向けの `generate:speech-bubble-ft-map` / `check:speech-bubble-ft-map` はエイリアスとして残す（いずれも吹き出しでは同じ生成・検査を呼ぶ）。
+ft-map の生成・検査用 npm コマンドは、汎用名 `npm run generate:feature-ft-map` と `npm run check:feature-ft-map` を置き、吹き出し向けの `generate:speech-bubble-ft-map` / `check:speech-bubble-ft-map` はエイリアスとして残す（吹き出しだけを対象とする。汎用コマンドはカタログがある機能をすべて回す）。
 
 構造移動だけ済んで `spec-units.json` や `ft-map.md` がまだ無い機能を、すでに ft-map があるかのように書かない。
 
@@ -108,6 +108,8 @@ ft-map の生成・検査用 npm コマンドは、汎用名 `npm run generate:f
 本番または試験ファイルのパスを変える変更では、同じ PR で [docs/regression-tc.md](regression-tc.md) と [docs/regression-matrix.md](regression-matrix.md) の試験パスを直し、`npm run check:regression-coverage` が引き続き辿れるようにする。
 
 吹き出しでは **実装済み** である。仕様単位カタログの SSOT は [src/features/speech-bubble/docs/spec-units.json](../src/features/speech-bubble/docs/spec-units.json)、主 FT と仕様単位の対応の SSOT は `src/features/speech-bubble/feature-tests/` 直下と、機能外でも主 FT として走査する次の 9 ファイル内の `// spec:` 注釈である。`src/model/exportHtml.test.ts`、`src/model/exportExcel.test.ts`、`src/model/explainOverlayLayout.test.ts`、`src/hooks/appKeyboard.test.ts`、`src/hooks/schedule/useScheduleFilters.explainBubbleCollapse.test.ts`、`src/features/speech-bubble/model/chartBubbleRetarget.test.ts`、`src/features/speech-bubble/model/chartMilestoneBubbleLayout.test.ts`、`src/features/speech-bubble/model/speechBubbleContextMenu.test.ts`、`src/features/speech-bubble/model/speechBubbleVisibility.test.ts`。[src/features/speech-bubble/docs/ft-map.md](../src/features/speech-bubble/docs/ft-map.md) は `npm run generate:speech-bubble-ft-map` で生成し、`npm run check:speech-bubble-ft-map` で鮮度と整合を見る。詳細は [src/features/speech-bubble/AGENTS.md](../src/features/speech-bubble/AGENTS.md) と [src/features/speech-bubble/docs/testing.md](../src/features/speech-bubble/docs/testing.md) を参照する。
+
+マイルストンでも **実装済み** である。仕様単位カタログの SSOT は [src/features/milestone/docs/spec-units.json](../src/features/milestone/docs/spec-units.json)、主 FT と仕様単位の対応の SSOT は `src/features/milestone/feature-tests/` 直下（`searchErrorKeys.dom.test.tsx` から切り出した DOM 主 FT 6 本）と、機能外でも主 FT として走査する次の 6 ファイル内の `// spec:` 注釈である。`src/features/milestone/model/excelMilestone.test.ts`、`src/features/milestone/model/milestoneBandLayout.test.ts`、`src/features/milestone/model/milestoneField.test.ts`、`src/features/milestone/model/milestoneHoverLabel.test.ts`、`src/features/milestone/model/milestones.test.ts`、`src/features/milestone/model/timelineBodyGuideMilestones.test.ts`。混合 DOM（キーボード・追加・保存の walk、`App.flows.dom.test.tsx` のマイルストン追加、MCP の `hiddenMilestoneIds`、`ChartMilestoneBubbles` など）は機能外のままである。帯上のポインタ操作（点線切り替えなど）と VIEW-06 超過は新しい主 FT を置かず、カタログの `noMainFtReason` が既存の単体試験や手動確認を指す。[src/features/milestone/docs/ft-map.md](../src/features/milestone/docs/ft-map.md) は `npm run generate:feature-ft-map` で生成し、`npm run check:feature-ft-map` で鮮度と整合を見る（定量はいま 37 / 29 / 0 / 0。回帰ピン・`feature-tests/regression/` は 0 件でよい）。詳細は [src/features/milestone/AGENTS.md](../src/features/milestone/AGENTS.md) と [src/features/milestone/docs/testing.md](../src/features/milestone/docs/testing.md) を参照する。タスク棒など、構造移動だけ済んでカタログがまだ無い機能は、ここで ft-map 済みと書かない。
 
 ## 6. 展開の手順（Step 5）
 
