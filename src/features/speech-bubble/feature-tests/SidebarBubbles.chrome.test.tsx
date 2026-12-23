@@ -738,8 +738,13 @@ describe("SidebarBubbles chrome", () => {
   });
 
   // spec: EDIT-24-RET-HANDLE-PREVIEW
-  it("sidebarBubbleChrome_retargetPreview_followsPointerAtClient4", async () => {
-    renderBubbles([styledBubble]);
+  it("sidebarBubbleChrome_retargetPreview_followsPointerAndSnapsToCandidateCenter", async () => {
+    const rowViewportTop = 48;
+    const visibleRows = [
+      makeTaskRow(TASK_A, 0),
+      makeTaskRow(TASK_C, rowViewportTop),
+    ];
+    renderBubbles([styledBubble], { rows: visibleRows });
     const tailHit = document.querySelector(
       ".sidebar-bubble-tail-hit",
     ) as SVGElement;
@@ -762,6 +767,31 @@ describe("SidebarBubbles chrome", () => {
     ) as SVGLineElement;
     expect(preview.getAttribute("x1")).toBe("4");
     expect(preview.getAttribute("y1")).toBe("4");
+    await waitFor(() => {
+      expect(
+        document.querySelector(
+          `.sidebar-bubble-retarget-candidate[data-retarget-row-id="${TASK_C}"]`,
+        ),
+      ).not.toBeNull();
+    });
+    const candidate = document.querySelector(
+      `.sidebar-bubble-retarget-candidate[data-retarget-row-id="${TASK_C}"]`,
+    ) as HTMLElement;
+    const candLeft = Number.parseFloat(candidate.style.left);
+    const candTop = Number.parseFloat(candidate.style.top);
+    const candWidth = Number.parseFloat(candidate.style.width);
+    const candHeight = Number.parseFloat(candidate.style.height);
+    const snapX = candLeft + candWidth / 2;
+    const snapY = candTop + candHeight / 2;
+    const aim = retargetCandidateOverlayCenter(TASK_C);
+    fireEvent.pointerMove(document, {
+      pointerId: 39,
+      clientX: aim.x,
+      clientY: aim.y,
+      buttons: 1,
+    });
+    expect(preview.getAttribute("x1")).toBe(String(snapX));
+    expect(preview.getAttribute("y1")).toBe(String(snapY));
     expect(screen.getByText("色付き")).toBeTruthy();
   });
 

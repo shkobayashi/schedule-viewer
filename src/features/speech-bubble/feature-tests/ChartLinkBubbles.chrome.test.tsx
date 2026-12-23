@@ -5535,7 +5535,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
   });
 
   // spec: EDIT-24-RET-HANDLE-PREVIEW
-  it("chartPredecessorChrome_retargetPreview_followsPointerAtClient4", async () => {
+  it("chartPredecessorChrome_retargetPreview_followsPointerAndSnapsToCandidateCenter", async () => {
     const path = "/tmp/chart-link-bubbles/retarget-preview-pred.json";
     await mountApp(
       { path, contents: scheduleJsonFilteredPredecessorBubble() },
@@ -5580,6 +5580,34 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     ) as SVGLineElement;
     expect(preview.getAttribute("x1")).toBe("4");
     expect(preview.getAttribute("y1")).toBe("4");
+    await waitFor(() => {
+      expect(
+        document.querySelector(`[data-retarget-row-id="${CHART_LINK_TASK_A}"]`),
+      ).not.toBeNull();
+    });
+    const rowCandidate = document.querySelector(
+      `[data-retarget-row-id="${CHART_LINK_TASK_A}"]`,
+    ) as HTMLElement;
+    const candLeft = Number.parseFloat(rowCandidate.style.left);
+    const candTop = Number.parseFloat(rowCandidate.style.top);
+    const candWidth = Number.parseFloat(rowCandidate.style.width);
+    const candHeight = Number.parseFloat(rowCandidate.style.height);
+    const snapX = candLeft + candWidth / 2;
+    const snapY = candTop + candHeight / 2;
+    const overlay = document.querySelector(
+      ".chart-link-bubbles-overlay",
+    ) as HTMLElement;
+    const overlayRect = overlay.getBoundingClientRect();
+    const aimX = overlayRect.left + snapX;
+    const aimY = overlayRect.top + snapY;
+    fireEvent.pointerMove(document, {
+      pointerId: 32,
+      clientX: aimX,
+      clientY: aimY,
+      buttons: 1,
+    });
+    expect(preview.getAttribute("x1")).toBe(String(snapX));
+    expect(preview.getAttribute("y1")).toBe(String(snapY));
     expect(Number.parseFloat(bubble.style.left)).toBe(210);
     expect(Number.parseFloat(bubble.style.top)).toBe(64);
     expect(document.body.textContent).toContain("前後線吹き出し");
