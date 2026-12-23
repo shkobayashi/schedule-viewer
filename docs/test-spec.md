@@ -282,6 +282,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `generated ft-map escapes backslash in table cells` | EDIT-24 |
 | `scripts/check-regression-coverage.test.mjs` | `a matrix row that continues after the closing pipe fails` | — |
 | 同上 | `a manual-case row that continues after the closing pipe fails` | — |
+| 同上 | `ftMatrixCases wrapped it.each titles satisfy auto refs` | — |
 | `scripts/check-operation-entries.test.mjs` | `check-operation-entries matches labels and MCP names in operation-entries.md` | — |
 | 同上 | `wrong TOOLBAR_SHORT key in toolbar column fails validation` | — |
 | 同上 | `removed context menu label token fails validation` | — |

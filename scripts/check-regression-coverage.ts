@@ -4,7 +4,8 @@
  *
  * 注記や別名の一部分では通さない。自動テストのファイルとテスト名、
  * 手順 ID が実在することも見る。`it.each` / `test.each` の表先頭列タイトルだけを
- * 試験名の代替に使う。動的タイトル（実行時に決まる書式）は未対応である。
+ * 試験名の代替に使う。表引数は `ftMatrixCases(...)` を剥がして内側の配列だけ読む。
+ * 動的タイトル（実行時に決まる書式）は未対応である。
  * 振る舞いが正しいことは保証しない。
  * 手動ケース ID の追加と削除は、このファイルの EXPECTED_CASE_ID_SHA256 を
  * 変えることで承認する。
@@ -546,18 +547,42 @@ function parseEachCall(expr: ts.Expression): { base: "it" | "test"; skipped: boo
   return null;
 }
 
-function arrayLiteralForEachTable(arg: ts.Expression, sf: ts.SourceFile): ts.ArrayLiteralExpression | null {
-  if (ts.isArrayLiteralExpression(arg)) return arg;
-  if (!ts.isIdentifier(arg)) return null;
-  let found: ts.ArrayLiteralExpression | null = null;
+function unwrapExpression(expr: ts.Expression): ts.Expression {
+  let current = expr;
+  while (
+    ts.isParenthesizedExpression(current) ||
+    ts.isAsExpression(current) ||
+    ts.isTypeAssertionExpression(current) ||
+    ts.isSatisfiesExpression(current)
+  ) {
+    current = current.expression;
+  }
+  return current;
+}
+
+function peelFtMatrixCases(expr: ts.Expression): ts.Expression {
+  const unwrapped = unwrapExpression(expr);
+  if (
+    ts.isCallExpression(unwrapped) &&
+    ts.isIdentifier(unwrapped.expression) &&
+    unwrapped.expression.text === "ftMatrixCases" &&
+    unwrapped.arguments.length === 1 &&
+    unwrapped.arguments[0] != null
+  ) {
+    return peelFtMatrixCases(unwrapped.arguments[0]);
+  }
+  return unwrapped;
+}
+
+function initializerOf(name: string, sf: ts.SourceFile): ts.Expression | null {
+  let found: ts.Expression | null = null;
   const visit = (node: ts.Node): void => {
     if (found) return;
     if (
       ts.isVariableDeclaration(node) &&
       ts.isIdentifier(node.name) &&
-      node.name.text === arg.text &&
-      node.initializer != null &&
-      ts.isArrayLiteralExpression(node.initializer)
+      node.name.text === name &&
+      node.initializer != null
     ) {
       found = node.initializer;
       return;
@@ -566,6 +591,15 @@ function arrayLiteralForEachTable(arg: ts.Expression, sf: ts.SourceFile): ts.Arr
   };
   visit(sf);
   return found;
+}
+
+function arrayLiteralForEachTable(arg: ts.Expression, sf: ts.SourceFile): ts.ArrayLiteralExpression | null {
+  const expr = peelFtMatrixCases(arg);
+  if (ts.isArrayLiteralExpression(expr)) return expr;
+  if (!ts.isIdentifier(expr)) return null;
+  const initializer = initializerOf(expr.text, sf);
+  if (initializer == null) return null;
+  return arrayLiteralForEachTable(initializer, sf);
 }
 
 function titlesFromEachTable(node: ts.ArrayLiteralExpression): string[] {
