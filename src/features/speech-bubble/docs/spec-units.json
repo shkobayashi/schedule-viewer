@@ -1,0 +1,684 @@
+{
+  "units": [
+    {
+      "id": "EDIT-24-ADD-ROW",
+      "featureId": "EDIT-24",
+      "summary": "左一覧の行を右クリックし「吹き出しを追加」で、その行の東辺中点に付く吹き出しが1件足る。",
+      "fivePlaces": "n/a",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "EDIT-24-ADD-BAR",
+      "featureId": "EDIT-24",
+      "summary": "タスク棒を右クリックして追加すると、`target.kind` が `bar` の吹き出しが、クリック位置に最も近い棒の辺中点へ付く。",
+      "fivePlaces": "n/a",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "辺の `side` 選択は `chartBarBubbleLayout` の offer 計算"
+    },
+    {
+      "id": "EDIT-24-ADD-MILESTONE",
+      "featureId": "EDIT-24",
+      "summary": "菱形を右クリックして追加すると、最も近い辺中点（比率 0.5）へ付く。",
+      "fivePlaces": "n/a",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "EDIT-24-ADD-PREDECESSOR",
+      "featureId": "EDIT-24",
+      "summary": "前後の線を右クリックして追加すると、線上の比率 0 / 0.25 / 0.5 / 0.75 / 1 のいずれかへ付く。",
+      "fivePlaces": "n/a",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "比率候補の選び方は `linkSpeechBubbleAddOffer`"
+    },
+    {
+      "id": "EDIT-24-ADD-PREDECESSOR-BROKEN",
+      "featureId": "EDIT-24",
+      "summary": "破綻して赤い前後線でも、同じ5比率から最も近い点へ付く。",
+      "fivePlaces": "n/a",
+      "pinCandidate": true,
+      "pinNote": "破綻線と通常線の見た目差",
+      "noMainFtReason": null,
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "EDIT-24-ADD-CONNECTION",
+      "featureId": "EDIT-24",
+      "summary": "繋がりの円弧を右クリックして追加すると、線上の5比率のいずれかへ付く。",
+      "fivePlaces": "n/a",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "端の id 順は辞書順で固定"
+    },
+    {
+      "id": "EDIT-24-ADD-BUBBLE-EXPANDED",
+      "featureId": "EDIT-24",
+      "summary": "展開中の別吹き出しを右クリックして追加すると、その箱の辺中点（比率 0.5）に子吹き出しが付く。",
+      "fivePlaces": "n/a",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "EDIT-24-ADD-BUBBLE-COLLAPSED",
+      "featureId": "EDIT-24",
+      "summary": "畳んだ「+」を右クリックして追加すると、`side: right`・比率 0.5 で子が付く。",
+      "fivePlaces": "n/a",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "EDIT-24-ADD-DEFAULTS",
+      "featureId": "EDIT-24",
+      "summary": "追加直後は dx 12・dy −40・幅 160・文「吹き出し」となり、取り消しは1段である。",
+      "fivePlaces": "representative",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "数値の正規化は `src/features/speech-bubble/model/bubbles.ts`"
+    },
+    {
+      "id": "EDIT-24-ADD-NO-MENU-WHILE-EDIT",
+      "featureId": "EDIT-24",
+      "summary": "本文編集中の文字メニューには「吹き出しを追加」が出ない。",
+      "fivePlaces": "representative",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`speechBubbleContextMenuDecision`"
+    },
+    {
+      "id": "EDIT-24-VIS-HIDE-ALL",
+      "featureId": "EDIT-24",
+      "summary": "ツールバー「吹き出し」やコマンドパレットで、左一覧とチャートの吹き出しを一緒に隠す／戻す。隠すと選択は外れ、畳み id は残る。",
+      "fivePlaces": "n/a",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`speechBubbleVisibility`"
+    },
+    {
+      "id": "EDIT-24-VIS-HIDDEN-NO-DRAW",
+      "featureId": "EDIT-24",
+      "summary": "`bubblesHidden` のとき、5か所とも吹き出し本文・「+」・引出し線を描かない。",
+      "fivePlaces": "representative",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "EDIT-24-VIS-SHOW-RESTORES-COLLAPSE",
+      "featureId": "EDIT-24",
+      "summary": "非表示のあと再表示すると、保存されていた畳み状態のまま「+」または展開が戻る。",
+      "fivePlaces": "n/a",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "EDIT-24-SEL-3PX-THRESHOLD",
+      "featureId": "EDIT-24",
+      "summary": "未選択の吹き出しは、縁・中身・文字・棒を押しただけでは選ばれず、3px 未満で離すと選ばれ、3px 以上動いた時点で選ばれてから移動または付け替えに入る。",
+      "fivePlaces": "required",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`selectsUnselectedBubble`、`normalizePointer`"
+    },
+    {
+      "id": "EDIT-24-SEL-KEEP-ON-INNER-UP",
+      "featureId": "EDIT-24",
+      "summary": "すでに選ばれている吹き出しを修飾なしで 3px 未満のまま離しても選択は残る。縁・中身・文字・棒の上で押して外で離しても、その押下では選択は外れない。",
+      "fivePlaces": "required",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`clearsSpeechBubbleSelectionOnOutsidePointerDown`"
+    },
+    {
+      "id": "EDIT-24-SEL-OUTSIDE-CLEAR",
+      "featureId": "EDIT-24",
+      "summary": "外で押して外で離したときだけ、吹き出しの選択が外れる。",
+      "fivePlaces": "required",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`clearsSpeechBubbleSelectionOnOutsidePointerDown`"
+    },
+    {
+      "id": "EDIT-24-SEL-MULTI-MODIFIER",
+      "featureId": "EDIT-24",
+      "summary": "Shift や Ctrl（Mac では Meta）で複数吹き出しを足したり外したりする。2件以上選んでいるあいだは移動・幅変更・付け替えは始まらない。",
+      "fivePlaces": "representative",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`speechBubbleSelectionAction`"
+    },
+    {
+      "id": "EDIT-24-SEL-NON-LEFT-NO-DRAG",
+      "featureId": "EDIT-24",
+      "summary": "主ボタン以外では選択もドラッグも始まらない。",
+      "fivePlaces": "required",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "EDIT-24-COL-TOGGLE-UI",
+      "featureId": "EDIT-24",
+      "summary": "展開中の「−」と畳んだ「+」、⌘⌥← / Ctrl+Alt+←、右クリックの「畳む」「広げる」で畳みが切り替わる。",
+      "fivePlaces": "required",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`speechBubbleCollapseToggleDecision`"
+    },
+    {
+      "id": "EDIT-24-COL-MARKER-ALIGN",
+      "featureId": "EDIT-24",
+      "summary": "畳んだ「+」は行の東辺を正方形の左端に置き、チャート側に全体が見える。左一覧とチャートの印は同じである。",
+      "fivePlaces": "required",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "EDIT-24-COL-TOGGLE-NO-DRAG",
+      "featureId": "EDIT-24",
+      "summary": "「−」「+」を 3px 以上ドラッグしても吹き出しは動かず、畳む／展開だけが起きる。",
+      "fivePlaces": "required",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "EDIT-24-COL-EXPLAIN-SYNC",
+      "featureId": "EDIT-24",
+      "summary": "説明のための見え方（VIEW-16）が掛かっているときに畳みを変えると、説明を先に消し、画面上の畳みに合わせて人の `collapsedBubbleIds` を切り替える。",
+      "fivePlaces": "representative",
+      "pinCandidate": true,
+      "pinNote": "説明と人の畳みの同期",
+      "noMainFtReason": null,
+      "unitTestNotes": "`useScheduleFilters.explainBubbleCollapse`"
+    },
+    {
+      "id": "EDIT-24-COL-COLLAPSED-NO-TAIL",
+      "featureId": "EDIT-24",
+      "summary": "畳んだあとは引出し線を描かず、18px の「+」だけを地と文字色付きで出す。",
+      "fivePlaces": "representative",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "EDIT-24-COL-ENTER-F2",
+      "featureId": "EDIT-24",
+      "summary": "畳んだあとは Enter または F2 で展開するだけで、もう一度で本文編集に入る。",
+      "fivePlaces": "n/a",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`speechBubbleScreen` の順序"
+    },
+    {
+      "id": "EDIT-24-EDIT-START-DBLCLICK",
+      "featureId": "EDIT-24",
+      "summary": "展開中の中身の空きと文字をダブルクリックすると編集に入る（5か所同じ）。「−」のダブルクリックでは入らない。",
+      "fivePlaces": "required",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`speechBubbleClickDecision`"
+    },
+    {
+      "id": "EDIT-24-EDIT-PRESS-OUTSIDE",
+      "featureId": "EDIT-24",
+      "summary": "編集中に右辺・上辺・下辺・角・箱自身・取っ手・別吹き出しの中身と文字・棒・行・空きを押すと確定し、編集していた吹き出しは選択済みのまま。メニューは出ず、移動・幅変更・付け替えは始まらない。",
+      "fivePlaces": "required",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`speechBubbleEditPressDecision`"
+    },
+    {
+      "id": "EDIT-24-EDIT-HIDE-HANDLE",
+      "featureId": "EDIT-24",
+      "summary": "編集中は取っ手と候補を出さず、棒の当たり線は残る。",
+      "fivePlaces": "representative",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "EDIT-24-EDIT-EMPTY-NO-SAVE",
+      "featureId": "EDIT-24",
+      "summary": "空白だけまたは空の確定は保存せず、編集前の文のまま閉じ、履歴に積まない。",
+      "fivePlaces": "n/a",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`speechBubbleValidate`、編集 hook"
+    },
+    {
+      "id": "EDIT-24-MOVE-BODY-3PX",
+      "featureId": "EDIT-24",
+      "summary": "菱形・前後・繋がり・棒付き吹き出しで、中身の空きと文字を主ボタンで 3px 以上ドラッグすると dx・dy が変わり箱が動く。選択済みの中身でも同じ。箱自身の縁（子ではない `.sidebar-bubble`）では動かない。",
+      "fivePlaces": "required",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`speechBubblePointerDownDecision`"
+    },
+    {
+      "id": "EDIT-24-RESIZE-WIDTH-EDGE",
+      "featureId": "EDIT-24",
+      "summary": "選択済みの左辺・右辺・四隅で幅を変え、左辺は右端を固定し、下限は 72。上辺・下辺は幅を変えず移動と同じ。",
+      "fivePlaces": "required",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`resizeBubbleWidth`"
+    },
+    {
+      "id": "EDIT-24-MOVE-UNDO-EXPLAIN",
+      "featureId": "EDIT-24",
+      "summary": "離して dx または dy が変わったときは取り消し1段になり、説明があれば消える。3px 未満では文書も説明も変えない。",
+      "fivePlaces": "representative",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "EDIT-24-DRAG-ESC-REVERT",
+      "featureId": "EDIT-24",
+      "summary": "ドラッグ中の Esc で、押下時点の位置・付け先・幅・選択へ戻し、履歴には積まない。",
+      "fivePlaces": "representative",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "EDIT-24-DRAG-BLOCK-OTHERS",
+      "featureId": "EDIT-24",
+      "summary": "ドラッグ中はほかの吹き出しやほかの場所はホバーにも押下にも反応しない（付け替えの候補だけ反応）。",
+      "fivePlaces": "representative",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`speechBubbleDragIsActive`"
+    },
+    {
+      "id": "EDIT-24-RET-HANDLE-PREVIEW",
+      "featureId": "EDIT-24",
+      "summary": "1件選び、編集・線引きモードでないとき、取っ手・引出し線・透明当たりをドラッグすると端が追従し、吸着半径内で候補中心に吸着する。",
+      "fivePlaces": "representative",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`chartBubbleRetarget`"
+    },
+    {
+      "id": "EDIT-24-RET-ROW-EAST",
+      "featureId": "EDIT-24",
+      "summary": "左一覧の行側取っ手から、見えている別行の東辺中央へ離すと `attach` が `side: right`・比率 0.5 の行付けに変わる。",
+      "fivePlaces": "n/a",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "EDIT-24-RET-BUBBLE-TARGET",
+      "featureId": "EDIT-24",
+      "summary": "展開中の別吹き出しの四辺中点へ離すと `target.kind` が `bubble` に変わり、箱の画面上位置は保つ。",
+      "fivePlaces": "representative",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`chartRetargetCommit`"
+    },
+    {
+      "id": "EDIT-24-RET-CHART-TARGETS",
+      "featureId": "EDIT-24",
+      "summary": "棒・菱形・前後・繋がりに付いた吹き出しから、行東辺・棒／菱形中点・線上5比率へ付け替えできる。",
+      "fivePlaces": "representative",
+      "pinCandidate": true,
+      "pinNote": "候補数・優先順",
+      "noMainFtReason": null,
+      "unitTestNotes": "距離同点時の優先順（吹き出し＞行＞棒・線）は `chartRetargetHighlight`"
+    },
+    {
+      "id": "EDIT-24-RET-MISS",
+      "featureId": "EDIT-24",
+      "summary": "半径外で離したときは文書を変えない。自分自身または循環になる吹き出しへは確定しない。",
+      "fivePlaces": "representative",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`isBubbleSnapAnchorUncommittable`"
+    },
+    {
+      "id": "EDIT-24-RET-HIDDEN-ROW",
+      "featureId": "EDIT-24",
+      "summary": "絞り込み・折りたたみ・行頭固定で見えない行には候補を出さない。",
+      "fivePlaces": "n/a",
+      "pinCandidate": true,
+      "pinNote": "固定行・絞り込みと候補",
+      "noMainFtReason": "回帰ピンへ移した。",
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "EDIT-24-RET-BROKEN-PRED",
+      "featureId": "EDIT-24",
+      "summary": "破綻した前後線でも付け替え候補は同じ5比率である。「前後: 破綻のみ」の赤線でも候補が出る。",
+      "fivePlaces": "n/a",
+      "pinCandidate": true,
+      "pinNote": "破綻のみフィルタと赤線",
+      "noMainFtReason": "回帰ピンへ移した。",
+      "unitTestNotes": "`predecessorSnapAnchors_includesBrokenLine`"
+    },
+    {
+      "id": "EDIT-24-RET-PNG-OMIT",
+      "featureId": "EDIT-24",
+      "summary": "取っ手・候補・付け替え中プレビューは読み取り PNG と書き出しに載せない。",
+      "fivePlaces": "representative",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "EDIT-24-MENU-STYLE",
+      "featureId": "EDIT-24",
+      "summary": "右クリックで地・文字色、太字、文字サイズ、寄せ、削除などが出る。編集中は色・太字・サイズ・畳むは出ず削除だけ。",
+      "fivePlaces": "representative",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`speechBubbleContextMenuDecision`"
+    },
+    {
+      "id": "EDIT-24-MENU-TOGGLE-NO-SELECT",
+      "featureId": "EDIT-24",
+      "summary": "「−」「+」の右クリックはメニューを出すが選択は変えない。",
+      "fivePlaces": "required",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`src/features/speech-bubble/model/speechBubbleContextMenu.test.ts` の `speechBubbleContextMenuDecision_collapseToggleDoesNotSelect`"
+    },
+    {
+      "id": "EDIT-24-MENU-LINK-MODE",
+      "featureId": "EDIT-24",
+      "summary": "線を引くモードでは吹き出しの右クリックメニューは開かない。",
+      "fivePlaces": "representative",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "EDIT-24-STYLE-CHROME",
+      "featureId": "EDIT-24",
+      "summary": "任意の地・文字色・太字・サイズが展開箱と編集欄に効き、畳んだ「+」には太字・サイズ・寄せは効かない。",
+      "fivePlaces": "representative",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`speechBubbleAppearance`"
+    },
+    {
+      "id": "EDIT-24-DEL-WITH-DESCENDANTS",
+      "featureId": "EDIT-24",
+      "summary": "吹き出しを削除するとき、子孫がいれば確認なしでまとめて消え、取り消し1段で戻る。",
+      "fivePlaces": "n/a",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`speechBubbleRemoval`"
+    },
+    {
+      "id": "EDIT-24-CHILD-HIDE-WITH-PARENT",
+      "featureId": "EDIT-24",
+      "summary": "親の行が見えない、親が畳まれる、全体非表示のとき、子吹き出しは描かない（ファイルには残す）。",
+      "fivePlaces": "representative",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`speechBubblesForExport`"
+    },
+    {
+      "id": "EDIT-24-CHILD-FOLLOW-LIVE",
+      "featureId": "EDIT-24",
+      "summary": "ドラッグ中、親に付いた子は親のライブ位置に追従し、子を押しても selected は付かない。",
+      "fivePlaces": "representative",
+      "pinCandidate": true,
+      "pinNote": "親子連鎖と追従",
+      "noMainFtReason": "feature-tests に親のライブ位置へ子吹き出しが追従することを断言する試験が無い。",
+      "unitTestNotes": "`bubbleGraph`"
+    },
+    {
+      "id": "EDIT-24-LEADER-LINE",
+      "featureId": "EDIT-24",
+      "summary": "行の基準点から箱へ約 1.5px の引出し線を引き、未選択の引出し線当たりは同幅の細い線で、PNG・書き出しには当たりを載せない。",
+      "fivePlaces": "representative",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`speechBubbleBorderWidth`（1.5px 標準）"
+    },
+    {
+      "id": "EDIT-24-Z-ORDER",
+      "featureId": "EDIT-24",
+      "summary": "触った吹き出しは配列末尾へ移り、重なり順が変わる。保存吹き出しは説明のベールより手前に描く。",
+      "fivePlaces": "n/a",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": "重なり順と VIEW-16 との前後を画面で固定する試験が feature-tests に無い。",
+      "unitTestNotes": "`src/features/speech-bubble/model/bubbles.test.ts` の `moveSpeechBubbleToEnd_keepsParentBeforeChild`"
+    },
+    {
+      "id": "VIEW-02-BAR-BUBBLE-FOLLOW",
+      "featureId": "VIEW-02",
+      "summary": "棒付き吹き出しは棒の `attach` に付き、縦スクロールと行の折りたたみ・絞り込みに追従し、横スクロールでは棒と一緒に動く。畳み・地・文字色・引出し線は EDIT-24 と同じ部品である。",
+      "fivePlaces": "representative",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`layoutChartBarBubblePaint`"
+    },
+    {
+      "id": "VIEW-04-MS-BUBBLE-FOLLOW",
+      "featureId": "VIEW-04",
+      "summary": "菱形付き吹き出しは菱形に付き、マイルストン表示を切ると描かない。横スクロールでは菱形と一緒に動く。",
+      "fivePlaces": "n/a",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "VIEW-08-PRED-BUBBLE-FOLLOW",
+      "featureId": "VIEW-08",
+      "summary": "前後線付き吹き出しは見える折れ線に付き、端のタスクが隠れると描かない。横スクロールで線と一緒に動く。",
+      "fivePlaces": "n/a",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "VIEW-15-CONN-BUBBLE-FOLLOW",
+      "featureId": "VIEW-15",
+      "summary": "繋がり付き吹き出しは円弧の `attach.ratio` 点に付き、端タスクが隠れると描かない。横スクロールで円弧と一緒に動く。",
+      "fivePlaces": "n/a",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`layoutChartLinkBubblePaint`"
+    },
+    {
+      "id": "VIEW-02-BAR-RETARGET-SPEC",
+      "featureId": "VIEW-02",
+      "summary": "棒・菱形・前後・繋がりの取っ手付け替えは EDIT-24 と同じ候補規則である（VIEW-02 本文の参照）。",
+      "fivePlaces": "representative",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "VIEW-16-COLLAPSE-OVERRIDE",
+      "featureId": "VIEW-16",
+      "summary": "説明の `collapsedBubbleIds` で画面上の畳みだけを一時置換し、人が畳みを変えると説明を消してから人の集合を画面上の実効に合わせる。",
+      "fivePlaces": "representative",
+      "pinCandidate": true,
+      "pinNote": "一時畳みと人の畳み",
+      "noMainFtReason": null,
+      "unitTestNotes": "`src/test/headlessScheduleSession.explain.regression.test.ts` の `explain_view_collapsedBubbleIds_clearRemovesOverride`；`src/test/headlessScheduleSession.explain.regression.test.ts` の `explain_view_rejectsUnknownCollapsedBubbleId_withoutChangingState`；`src/test/headlessScheduleSession.explain.regression.test.ts` の `explain_view apply and clear`"
+    },
+    {
+      "id": "VIEW-16-OVERLAY-BUBBLE-MARK",
+      "featureId": "VIEW-16",
+      "summary": "`explain_overlay` の `marks` に `bubbleId` を渡すと、保存吹き出しの周りに説明枠と短い吹き出しを付ける（棒の抜きや左行枠にはしない）。",
+      "fivePlaces": "n/a",
+      "pinCandidate": true,
+      "pinNote": "説明印と保存吹き出し",
+      "noMainFtReason": null,
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "VIEW-16-STYLE-DURING-EXPLAIN",
+      "featureId": "VIEW-16",
+      "summary": "説明表示中も太字・サイズなど吹き出しの地色は通常どおり効く（説明の短い文吹き出しとは別）。",
+      "fivePlaces": "representative",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "SET-01-BORDER-BOX-LEADER",
+      "featureId": "SET-01",
+      "summary": "設定の「細い」「標準」「太い」は展開箱と引出し線の枠太さだけに効く。標準は箱 1px・線 1.5px（`--s` を掛けない）。細い／太いは `--s` 比例。",
+      "fivePlaces": "required",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`src/features/speech-bubble/model/speechBubbleBorderWidth.test.ts`"
+    },
+    {
+      "id": "SET-01-BORDER-NO-EXTRA",
+      "featureId": "SET-01",
+      "summary": "畳んだ「+」、付け替え候補、透明当たり、選択枠、説明印には枠太さ設定は効かない。",
+      "fivePlaces": "n/a",
+      "pinCandidate": true,
+      "pinNote": "太い設定と候補点",
+      "noMainFtReason": "回帰ピンへ移した。",
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "SET-01-BORDER-CONTRAST",
+      "featureId": "SET-01",
+      "summary": "吹き出し専用線色はダークでも `#8a94a6` などコントラストを満たす（テーマ境界色と切り離す）。",
+      "fivePlaces": "required",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`src/model/contrast.test.ts`"
+    },
+    {
+      "id": "EXPORT-01-DRAW-VISIBLE",
+      "featureId": "EXPORT-01",
+      "summary": "文書の保存吹き出しは、見えている行に限り HTML・SVG・Excel に描く。展開時は保存 dx・dy・width と本文サイズを `labelScale` 独立の画素で置き、引出し線を引く。",
+      "fivePlaces": "representative",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`collectExportSpeechBubbleLayouts`"
+    },
+    {
+      "id": "EXPORT-01-HIDDEN-OMIT",
+      "featureId": "EXPORT-01",
+      "summary": "`bubblesHidden` が true のとき HTML・SVG・Excel いずれも吹き出しを描かない。",
+      "fivePlaces": "n/a",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "EXPORT-01-COLLAPSED-PLUS",
+      "featureId": "EXPORT-01",
+      "summary": "畳みは人の `collapsedBubbleIds` だけを反映し、18px の「+」だけを地と文字色付きで描き、引出し線は付けない。",
+      "fivePlaces": "representative",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "EXPORT-01-NO-CHROME",
+      "featureId": "EXPORT-01",
+      "summary": "選択枠と幅グリップ、取っ手・候補は書き出さない。",
+      "fivePlaces": "representative",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "EXPORT-01-EXCEL-DARK-BORDER",
+      "featureId": "EXPORT-01",
+      "summary": "Excel の枠・引出し線色は画面がダークでもライトの `speechBubbleBorder` を使う。",
+      "fivePlaces": "n/a",
+      "pinCandidate": true,
+      "pinNote": "ダーク UI と Excel 色",
+      "noMainFtReason": null,
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "EXPORT-01-EXCEL-CLIP",
+      "featureId": "EXPORT-01",
+      "summary": "日付列の左より左にはみ出した横位置は左辺に収め、極端な dy でも書き出しは成功する。",
+      "fivePlaces": "n/a",
+      "pinCandidate": true,
+      "pinNote": "5か所・負オフセット",
+      "noMainFtReason": null,
+      "unitTestNotes": "`src/features/speech-bubble/model/exportSpeechBubble.test.ts` の `finiteExcelPx_nonFiniteBecomesZero`"
+    },
+    {
+      "id": "EXPORT-01-TEXT-ALIGN-OMIT",
+      "featureId": "EXPORT-01",
+      "summary": "HTML・SVG・Excel の書き出しは `textAlign` を反映しない（省略時と同じ見た目）。",
+      "fivePlaces": "n/a",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "—"
+    }
+  ]
+}
