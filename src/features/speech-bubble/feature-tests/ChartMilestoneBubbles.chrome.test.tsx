@@ -15,7 +15,7 @@ import { parseScheduleText } from "../../../model/scheduleFile";
 import { documentToJsonString } from "../../../model/serialize";
 import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
 import { categoryCollapseKey, computeVisibleRows } from "../../../model/rows";
-import { layoutMilestoneBand } from "../../milestone/model/milestones";
+import { layoutMilestoneBand } from "../../milestone/model/milestoneBandLayout";
 import {
   MCP_TOOL_EXPLAIN_OVERLAY,
   MCP_TOOL_SELECTED_BUBBLES,

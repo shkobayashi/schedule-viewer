@@ -5,7 +5,7 @@ import {
   resolveMilestoneHover,
   type MilestoneHoverState,
 } from "../model/milestoneHoverLabel";
-import type { MilestoneBandLayout } from "../model/milestones";
+import type { MilestoneBandLayout } from "../model/milestoneBandLayout";
 import type { ScheduleId } from "../../../model/types";
 
 export function useTimelineMilestoneHover(input: {

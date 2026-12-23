@@ -52,7 +52,7 @@ import {
 } from "../../../model/mcpToolNames";
 import type { McpScreenRequest } from "../../../model/mcpScreenBridgeSnap";
 import { buildScheduleHtml } from "../../../model/exportHtml";
-import { layoutMilestoneBand } from "../../milestone/model/milestones";
+import { layoutMilestoneBand } from "../../milestone/model/milestoneBandLayout";
 import { DISPLAY_SCALE_LS_KEY } from "../../../model/uiScale";
 import { shouldCaptureNodeForMcp } from "../../../model/captureMainForMcp";
 

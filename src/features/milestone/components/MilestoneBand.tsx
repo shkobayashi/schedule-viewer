@@ -11,7 +11,7 @@ import {
   milestoneDiamondOutlineWidth,
   milestoneMarkGuideGeometry,
   type MilestoneBandLayout,
-} from "../model/milestones";
+} from "../model/milestoneBandLayout";
 import type { ChartPalette, ResolvedColorScheme } from "../../../model/palette";
 import type { Milestone, ScheduleId } from "../../../model/types";
 import {

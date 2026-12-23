@@ -2,7 +2,7 @@
 
 ## 単体試験（UT）
 
-本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます（例: `model/milestones.ts` と `model/milestones.test.ts`）。いま `model/` 配下にこの形の試験が並んでいます。
+本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます（例: `model/milestones.ts` と `model/milestones.test.ts`、`model/milestoneBandLayout.ts` と `model/milestoneBandLayout.test.ts`）。いま `model/` 配下にこの形の試験が並んでいます。
 
 `test/` 配下の共有ハーネスは、まだマイルストン機能にはありません。
 

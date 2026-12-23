@@ -363,7 +363,7 @@ import {
   milestoneGroupIdAtBandY,
   toggleMilestoneGuideLinesForGroup,
   type MilestoneBandLayout,
-} from "./features/milestone/model/milestones";
+} from "./features/milestone/model/milestoneBandLayout";
 import type { ChartPointer } from "./model/chartHitTest";
 import {
   layoutStickyHeaders,

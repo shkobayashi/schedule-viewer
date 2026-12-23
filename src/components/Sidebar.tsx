@@ -149,7 +149,7 @@ type SidebarProps = {
   onCancelReorder: () => void;
   onReorderDragActiveChange?: (active: boolean) => void;
   milestoneBandHeight: number;
-  milestoneBandLayout: import("../features/milestone/model/milestones").MilestoneBandLayout;
+  milestoneBandLayout: import("../features/milestone/model/milestoneBandLayout").MilestoneBandLayout;
   milestones: Milestone[];
   memberCatalog: Map<MemberId, Member> | null;
   statuses: readonly StatusItem[];

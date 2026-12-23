@@ -19,7 +19,7 @@ import {
 import { taskBarRectInBody } from "./taskBarLayout";
 import { collectTaskBarLabelObstacles } from "./connections";
 import type { ExplanationMark } from "./explainOverlay";
-import { layoutMilestoneBand } from "../features/milestone/model/milestones";
+import { layoutMilestoneBand } from "../features/milestone/model/milestoneBandLayout";
 
 const timelineStart = parseDate("2026-01-01");
 const pxPerDay = 20;

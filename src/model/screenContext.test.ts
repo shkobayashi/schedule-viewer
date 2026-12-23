@@ -38,7 +38,7 @@ import {
 } from "./rows";
 import { documentToJsonString } from "./serialize";
 import { parseDate } from "./dates";
-import { layoutMilestoneBand } from "../features/milestone/model/milestones";
+import { layoutMilestoneBand } from "../features/milestone/model/milestoneBandLayout";
 import { defaultScheduleFilterViewState } from "./scheduleFilterPersistence";
 import { BUILTIN_STATUS_ITEMS, type StatusItem } from "./statusCatalog";
 import type { ColorItem } from "./colorCatalog";

@@ -113,7 +113,7 @@ type TimelineProps = {
   onWheelHeader: (e: Konva.KonvaEventObject<WheelEvent>) => void;
   onPan: (dx: number, dy: number) => void;
   milestones: Milestone[];
-  milestoneBandLayout: import("../features/milestone/model/milestones").MilestoneBandLayout;
+  milestoneBandLayout: import("../features/milestone/model/milestoneBandLayout").MilestoneBandLayout;
   milestoneBandHeight: number;
   milestoneLaneHeight: number;
   milestoneDiamondSize: number;

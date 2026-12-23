@@ -18,7 +18,7 @@ import {
   resolveSidebarBubbleMeasuredHeight,
   rowIndexForBubbleTarget,
 } from "../features/speech-bubble/model/bubbleLayout";
-import type { MilestoneBandLayout } from "../features/milestone/model/milestones";
+import type { MilestoneBandLayout } from "../features/milestone/model/milestoneBandLayout";
 import type { StickyDraw } from "./stickyRows";
 import {
   collectTaskBarLabelObstacles,

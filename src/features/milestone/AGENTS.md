@@ -56,8 +56,9 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 | [components/MilestoneHoverOverlay.tsx](components/MilestoneHoverOverlay.tsx) | 切り詰めたマイルストン名のホバー全文を帯の上に重ねる。 |
 | [hooks/useTimelineMilestoneHover.ts](hooks/useTimelineMilestoneHover.ts) | マイルストン帯のホバー対象を保持し、表示用の解決結果を返す。 |
 | [model/excelMilestone.ts](model/excelMilestone.ts) | Excel 書き出し用にマイルストン行と日付セルの印を組み立てる。 |
+| [model/milestoneBandLayout.ts](model/milestoneBandLayout.ts) | マイルストン帯の段、名前の幅、切り詰め、点線の幾何を扱う。 |
 | [model/milestoneField.ts](model/milestoneField.ts) | 対応マイルストン欄と帯の印候補の表示用の文言と絞り込みを扱う。 |
 | [model/milestoneHoverLabel.ts](model/milestoneHoverLabel.ts) | 切り詰めたマイルストン名のホバー全文の配置を計算する。 |
-| [model/milestones.ts](model/milestones.ts) | マイルストンの検証、追加、削除、帯レイアウト、点線の幾何を扱う。 |
+| [model/milestones.ts](model/milestones.ts) | マイルストンの検証、追加、編集、削除、超過判定、グループ生成を扱う。 |
 | [model/timelineBodyGuideMilestones.ts](model/timelineBodyGuideMilestones.ts) | チャート本体に縦ガイドを描くマイルストンを選ぶ。 |
 <!-- feature-file-index:end -->

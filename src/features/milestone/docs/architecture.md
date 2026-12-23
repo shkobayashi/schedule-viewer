@@ -4,7 +4,7 @@
 
 | 層 | 主な置き場 | 受け持つこと |
 | --- | --- | --- |
-| model | `model/milestones.ts` ほか `model/*.ts` | 検証、追加・編集・削除、帯レイアウト、点線の幾何、絞り込み用の文言、Excel 用の行組み立て、本体ガイド対象の選定 |
+| model | `model/milestones.ts`、`model/milestoneBandLayout.ts` ほか `model/*.ts` | 検証、追加・編集・削除、帯レイアウト、点線の幾何、絞り込み用の文言、Excel 用の行組み立て、本体ガイド対象の選定 |
 | hooks | `hooks/useTimelineMilestoneHover.ts` | 帯上のホバー対象の保持と、表示用ラベル解決の配線 |
 | components | `components/MilestoneBand.tsx` ほかダイアログ・フィールド | 帯の描画、ホバー重ね、追加・編集・削除 UI、詳細の対応マイルストン欄 |
 

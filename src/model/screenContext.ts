@@ -79,7 +79,7 @@ import {
   chartLinkSpeechBubbles,
   layoutVisibleChartLinkBubblePaints,
 } from "../features/speech-bubble/model/chartLinkBubbleLayout";
-import type { MilestoneBandLayout } from "../features/milestone/model/milestones";
+import type { MilestoneBandLayout } from "../features/milestone/model/milestoneBandLayout";
 import type { TimelineLinkPolyline } from "./timelineLinkPolylines";
 import { buildTimelineTaskAnchors } from "./timelineLiveAnchors";
 import { daysBetween } from "./dates";

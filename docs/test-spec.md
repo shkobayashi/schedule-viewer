@@ -1167,16 +1167,21 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `skips ids already used by a category, group, task, or milestone` | EDIT-07, EDIT-08 |
 | 同上 | `resets the milestone filter only when it is the deleted id` | EDIT-07 |
 | 同上 | `reports whether any task points at the milestone` | EDIT-07 |
-| 同上 | `stacks diamonds on the same day and reuses a lane after they end` | VIEW-04, EDIT-07 |
 | 同上 | `updates groupId and keeps array order and id` | EDIT-07 |
 | 同上 | `keeps the original name when the patch name is only spaces` | EDIT-07 |
 | 同上 | `keeps the original groupId when the patch groupId is unknown` | EDIT-07 |
-| 同上 | `returns the group for a y inside a block and null outside` | EDIT-07 |
 | 同上 | `uses the preferred group when it exists` | EDIT-07 |
 | 同上 | `falls back to the first group when the preferred id is missing` | EDIT-07 |
+| `src/features/milestone/model/milestoneBandLayout.test.ts` | `stacks diamonds on the same day and reuses a lane after they end` | VIEW-04, EDIT-07 |
+| 同上 | `keeps a long name on one lane when the diamonds do not overlap` | VIEW-04 |
+| 同上 | `splits a lane when diamonds overlap` | VIEW-04 |
+| 同上 | `adds an export lane only when the full name runs past the next diamond` | VIEW-04 |
+| 同上 | `returns the group for a y inside a block and null outside` | EDIT-07 |
 | 同上 | `truncates a lone screen label at the 24 full-width character cap` | VIEW-04 |
 | 同上 | `cuts a screen label before the next diamond on the same lane` | VIEW-04 |
-| 同上 | `underlines from diamond left through label gap to visible name width`、`does not extend underline past truncated display name`、`uses diamond width only when the display name is empty` | VIEW-04 |
+| 同上 | `skips empty groups and hidden groups` | VIEW-04, FILTER-11 |
+| 同上 | `skips milestones hidden by FILTER-13` | FILTER-13 |
+| 同上 | `underlines from diamond left through label gap to visible name width`、`extends band vertical line to the band bottom`、`keeps underline below the diamond vertex and above the lane bottom`、`does not extend underline past truncated display name`、`uses diamond width only when the display name is empty` | VIEW-04 |
 | 同上 | `turns on every id in the group when none are on`、`turns off every id in the group when any are on`、`turns off every id in the group when all are on`、`returns the same set when the group has no milestones` | VIEW-04 |
 | `timelineRightPadding.test.ts` | `adds days when a visible milestone name extends past the base right edge` | VIEW-04 |
 | 同上 | `does not extend for milestones in hidden groups` | VIEW-04, FILTER-11 |
@@ -2771,7 +2776,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | --- | --- |
 | `dependencies.ts` | 破綻の境界と系統は未テスト。線の追加、除去、当たり、見えている行のリンク（`outline` のタスク含む）はテストしている。循環の検出は、`taskEditCycles.test.ts` が `scheduleSemantics.ts` 側でもテストしている |
 | `timeline.ts` | ズーム段階は未テスト。期限超過とイナズマ線は `statusCatalog.test.ts` から `isOverdue` と `lightningDate` を間接的にテストしている |
-| `src/features/milestone/model/milestones.ts` | マイルストン超過と段の割り当ては未テスト。追加と削除はテストしている |
+| `src/features/milestone/model/milestones.ts` | マイルストン超過は未テスト。追加・編集・削除とグループ生成はテストしている |
+| `src/features/milestone/model/milestoneBandLayout.ts` | 段の割り当てと帯レイアウト、点線の幾何、グループガイドの切り替えはテストしている |
 | `rows.ts` | ノート、マイルストン、確度以外の絞り込み、`computeVisibleRows`、折りたたみは未テスト。追加と複製で外す絞り込みはテストしている |
 | `exportFilename.ts` | 未テスト。Rust 側が似たファイル名処理をテストしている |
 | `scheduleFile.ts` | Tauri とブラウザの I/O は未テスト |

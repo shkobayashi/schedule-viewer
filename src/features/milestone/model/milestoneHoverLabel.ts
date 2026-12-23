@@ -5,7 +5,7 @@ import { monthHeaderLabelWidth } from "../../../model/monthHeader";
 import {
   MILESTONE_LABEL_GAP,
   type MilestoneBandLayout,
-} from "./milestones";
+} from "./milestoneBandLayout";
 import type { ScheduleId } from "../../../model/types";
 
 export type MilestoneHoverState = {
