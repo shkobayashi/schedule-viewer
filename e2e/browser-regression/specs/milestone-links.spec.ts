@@ -3,6 +3,7 @@ import { ensureKonvaProbed } from "../helpers/probeSetup.ts";
 import {
   pointerOnMilestoneDiamond,
   pointerOnMilestoneLabel,
+  readDiamondFillAtPointer,
   readMilestoneDiamondFill,
   requireKonva,
 } from "../helpers/konvaUi.ts";
@@ -13,6 +14,7 @@ import {
   chartMilestoneBubbleSchedulePath,
   openScheduleFile,
   openSmokeSchedule,
+  readHeaderGridSpacing,
   waitForTitle,
 } from "../helpers/session.ts";
 import { importJsonInOpenSettings, openSettingsSection } from "../helpers/settings.ts";
@@ -133,6 +135,33 @@ test("does not add a link below the drag thresholds", async ({ page }) => {
   await page.mouse.up();
   await page.keyboard.press("Escape");
   expect(await undo.isEnabled()).toBe(undoBefore);
+});
+
+test("shows a month/day chip while dragging a milestone and hides it on drop", async ({
+  page,
+}) => {
+  requireKonva();
+  await selectTaskByName(page, "調査");
+  const pt = await pointerOnMilestoneDiamond(page, "承認");
+  if (!pt) throw new Error("milestone missing");
+  await readDiamondFillAtPointer(page, pt.x, pt.y);
+  const chip = page.locator(".milestone-date-chip");
+  const pxPerDay = (await readHeaderGridSpacing(page)) ?? 22;
+  const deltaPx = Math.round(3 * pxPerDay);
+  await page.mouse.move(pt.x, pt.y);
+  await page.mouse.down();
+  await page.mouse.move(pt.x + deltaPx, pt.y, { steps: 24 });
+  await expect(chip).toBeVisible({ timeout: 8_000 });
+  const chipText = (await chip.textContent())?.trim() ?? "";
+  expect(chipText).toMatch(/^\d{1,2}\/\d{1,2}$/);
+  await page.mouse.move(pt.x + deltaPx + 96, pt.y + 48, { steps: 16 });
+  await page.mouse.up();
+  await expect(page.getByRole("button", { name: "取り消し" })).toBeEnabled();
+  await expect(chip).toHaveCount(0);
+  const undo = page.getByRole("button", { name: "取り消し" });
+  if (await undo.isEnabled()) {
+    await clickUndoOnce(page);
+  }
 });
 
 test("moves the milestone focus with escape without closing the detail", async ({ page }) => {

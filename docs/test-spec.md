@@ -203,6 +203,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `view-appearance.spec.ts` | removes the task and the predecessor line after the delete is confirmed | TC-EDIT-09 |
 | `view-appearance.spec.ts` | restores the survey note and the design link after delete and undo, and leaves the selection empty | RG-S3-10 |
 | `view-appearance.spec.ts` | scrolls milestone names to the right edge, ellipsizes past 24 characters, and shows the full name on hover | TC-VIEW-04 |
+| `milestone-links.spec.ts` | shows a month/day chip while dragging a milestone and hides it on drop | TC-EDIT-07 |
 | `view-appearance.spec.ts` | scrolls the highlighted milestone into view and leaves the value unchanged on Enter | TC-EDIT-04i |
 | `view-appearance.spec.ts` | selects from the bar and the row and clears on the background | TC-EDIT-01 |
 | `view-appearance.spec.ts` | shows tentative hatch, committed solid bar, and no 未確定 in the task list | TC-VIEW-12 |
@@ -1196,6 +1197,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `previewMilestoneDateForDrag_movesDateBackwardWhenDraggedLeft` | EDIT-07 |
 | `MilestoneDateDisplay.dom.test.tsx` | `milestoneDateDisplay_shortNameHoverShowsMonthSlashDayChip` | VIEW-04 |
 | 同上 | `milestoneDateDisplay_emptyNameHoverShowsDateChip` | VIEW-04 |
+| 同上 | `milestoneDateDisplay_truncatedHoverChipDoesNotOverlapFullName` | VIEW-04 |
 | 同上 | `milestoneDateDisplay_truncatedNameHoverShowsFullNameAndDateChip` | VIEW-04 |
 | 同上 | `milestoneDateDisplay_hoverLeaveHidesDateChip` | VIEW-04 |
 | 同上 | `milestoneDateDisplay_hoverThenLinkModeHidesOverlayAndChip` | VIEW-04 |

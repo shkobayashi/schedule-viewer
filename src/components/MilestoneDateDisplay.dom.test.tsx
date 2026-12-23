@@ -461,6 +461,31 @@ function chipText(): string | null {
   return chip?.textContent ?? null;
 }
 
+type InlineRect = {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+};
+
+function inlineStyleRect(el: HTMLElement, heightPx: number): InlineRect {
+  return {
+    left: Number.parseFloat(el.style.left),
+    top: Number.parseFloat(el.style.top),
+    width: Number.parseFloat(el.style.width),
+    height: heightPx,
+  };
+}
+
+function inlineRectsOverlap(a: InlineRect, b: InlineRect): boolean {
+  return (
+    a.left < b.left + b.width &&
+    a.left + a.width > b.left &&
+    a.top < b.top + b.height &&
+    a.top + a.height > b.top
+  );
+}
+
 describe(
   "MilestoneDateDisplay",
   () => {
@@ -498,6 +523,30 @@ describe(
     await waitFor(() => {
       expect(chipText()).toBe("4/4");
     });
+    expect(document.querySelector(".milestone-hover-overlay")).toBeNull();
+  });
+
+  it("milestoneDateDisplay_truncatedHoverChipDoesNotOverlapFullName", async () => {
+    await mountMilestoneApp();
+    fireEvent.mouseEnter(truncatedLongNameMark());
+    await waitFor(() => {
+      expect(document.querySelector(".milestone-hover-overlay")).toBeInTheDocument();
+      expect(document.querySelector(".milestone-date-chip")).toBeInTheDocument();
+    });
+    const overlay = document.querySelector(
+      ".milestone-hover-overlay",
+    ) as HTMLElement;
+    const chip = document.querySelector(".milestone-date-chip") as HTMLElement;
+    const lineCount = overlay.querySelectorAll(
+      ".milestone-hover-overlay-line",
+    ).length;
+    const lineHeight = Number.parseFloat(overlay.style.lineHeight);
+    const overlayRect = inlineStyleRect(overlay, lineCount * lineHeight);
+    const chipRect = inlineStyleRect(
+      chip,
+      Number.parseFloat(chip.style.height),
+    );
+    expect(inlineRectsOverlap(overlayRect, chipRect)).toBe(false);
   });
 
   it("milestoneDateDisplay_truncatedNameHoverShowsFullNameAndDateChip", async () => {
