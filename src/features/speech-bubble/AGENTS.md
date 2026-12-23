@@ -56,7 +56,7 @@ model・hooks・components・operations・test・docs の分担と依存の向�
 
 回帰ピン用の試験は `src/features/speech-bubble/feature-tests/regression/` に置く。回帰試験は主 FT ではない。`// spec:` は主 FT 用であり、`feature-tests/regression/` には書かない。回帰ピン候補の単位 ID は [spec-units.json](docs/spec-units.json) の `pinCandidate` と、生成 [ft-map.md](docs/ft-map.md) の見出し `## 回帰ピン候補` で確認できる。定量表の回帰ピン候補の件数と一致する（いま 11）。`feature-tests/regression/` のファイルごとの試験本数は生成 `ft-map.md` の見出し `## 回帰試験` にあり（試験名は載せない）。試験本数は定量表の `feature-tests/regression/` の試験本数と一致する（いま 36）。単位 ID の 11 件と試験本数は別に数える。候補は主 FT 件数に入れない。
 
-構造ガード試験は `src/features/speech-bubble/guards/` に置く。いまあるファイルは `bubbleSnapGeneric.guard.test.ts`、`chartBubbleViewport.guard.test.ts`、`speechBubbleFill.guard.test.ts`、`speechBubbleCollapseClearance.guard.test.ts` である。ガードを ESLint へ移す作業は、この置き場説明の対象外である。今は `guards/` の試験として残す。
+構造ガードのうち、TypeScript の検査は ESLint の `speech-bubble/no-snap-kind-branch`、`speech-bubble/no-scroll-x-math-outside-helper`、`speech-bubble/no-fill-on-body` が見る。CSS の構造ガード試験は `src/features/speech-bubble/guards/` に置く。いまあるファイルは `speechBubbleFill.guard.test.ts` と `speechBubbleCollapseClearance.guard.test.ts` である。
 
 ## ファイル索引
 

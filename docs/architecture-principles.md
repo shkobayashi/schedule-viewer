@@ -58,7 +58,7 @@ FT は **`src/features/<feature>/feature-tests/`** に置く。
 
 ごく稀な UI 不具合の再発防止用試験は、主 FT の仕様対応表の外として **`feature-tests/regression/`** に置き、Issue 番号で追う。関数レベルの稀なケースは 1 対 1 の UT に置く。
 
-構造・コードスタイルのルールは、可能なら ESLint へ移す。`src/features/<feature>/guards/` に置いた構造ガード試験を ESLint へ寄せる作業は **まだ実装していない。将来の PR で別途行う。**
+構造・コードスタイルのルールは、可能なら ESLint へ移す。吹き出しでは、TypeScript の構造ガードを `scripts/eslint-rules/speech-bubble/` の ESLint ルール（`speech-bubble/no-snap-kind-branch`、`speech-bubble/no-scroll-x-math-outside-helper`、`speech-bubble/no-fill-on-body`）へ移した。CSS を読む構造ガード試験は `src/features/speech-bubble/guards/` に残す。
 
 ### 3.5 置き場の要約
 
@@ -67,7 +67,7 @@ FT は **`src/features/<feature>/feature-tests/`** に置く。
 | UT | 本番ファイルと同じディレクトリ、`*.test.ts`（1 対 1） |
 | FT（主） | `src/features/<feature>/feature-tests/` |
 | 回帰ピン | `src/features/<feature>/feature-tests/regression/` |
-| 構造ガード（移行中） | `src/features/<feature>/guards/`（ESLint 移行は §3.4） |
+| 構造ガード | TypeScript は ESLint（`scripts/eslint-rules/speech-bubble/`）。CSS は `src/features/<feature>/guards/` |
 | 試験ハーネス | `src/features/<feature>/test/` など機能配下 |
 | 機能文書 | `src/features/<feature>/docs/`、入口は `AGENTS.md` |
 
