@@ -18,7 +18,7 @@
 
 **公開境界（外から import してよいモジュール）の正本は [eslint.config.js](../eslint.config.js) である。** 許可リストは、すでに機能外のコードが import しているモジュールから組み立て、[eslint.config.js](../eslint.config.js) に書く。手書きの export 一覧やバレル `index.ts` は置かない。機能外との接点は、機能 `AGENTS.md` に種類だけ列挙する（パスやファイル名の網羅表は本稿では書かない）。
 
-機能を追加するとき、層 lint の glob と [vitest.config.ts](../vitest.config.ts) のカバレッジ対象は、吹き出しだけでなく **`src/features/<feature>/` の `model/` をすべて**含めるよう揃える（現行の glob が一般化済みとは書かない。追加のたびに本規則に従う）。
+機能を追加するとき、層 lint の glob は **`src/features/<feature>/` の `model/`・`hooks/`・`operations/`** を対象に一般化済みである（[eslint.config.js](../eslint.config.js)）。[vitest.config.ts](../vitest.config.ts) のカバレッジ対象は、新機能を足すたびに同じ規則に従って揃える（カバレッジ閾値の更新は別ステップ）。
 
 [docs/feature-notes/](feature-notes/) は、まだ `src/features/<feature>/` を持たない領域のメモと、タイムラインチャートや説明オーバーレイなど横断的な話題向けに残す。
 

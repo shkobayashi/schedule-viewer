@@ -46,7 +46,7 @@ flowchart TD
 | --- | --- | --- |
 | `npm run check:mcp-tool-names` | `src/model/mcpToolNames.ts` と `src-tauri/src/mcp_tool_names.rs` のツール名集合 | 失敗で止める |
 | `npm run check:madge-circular-baseline` | madge 循環と [scripts/madge-circular-baseline.json](../scripts/madge-circular-baseline.json) の一致（`cycles: []` 可）。**CI frontend で必須。循環が 1 件でも増えたら失敗**。意図的に解消・再計測した PR では JSON を同じ変更で更新する | 失敗で止める |
-| `npm run lint` | 共有 `src/model/**` は hooks / components / operations を import しない。共有 `src/hooks/**` は components を import しない。共有 `src/operations/**` は hooks / components を import しない（機能の hooks / components を含む）。`src/features/speech-bubble/model/**` は機能と共有の hooks / components / operations を import しない。`src/features/speech-bubble/hooks/**` は機能・共有の components を import しない。`src/features/speech-bubble/operations/**` は hooks / components を import しない。`src/features/speech-bubble/` の外からは、同機能の公開モジュールだけを import できる（一覧の正は [eslint.config.js](../eslint.config.js)）。吹き出しの TypeScript 構造ガードとして `speech-bubble/no-snap-kind-branch`、`speech-bubble/no-scroll-x-math-outside-helper`、`speech-bubble/no-fill-on-body` を error で見る。バレル `index.ts` は置かない | 失敗で止める |
+| `npm run lint` | 共有 `src/model/**` は hooks / components / operations を import しない（各 `src/features/*/hooks`・`components`・`operations` を含む）。共有 `src/hooks/**` は components を import しない（各 `src/features/*/components` を含む）。共有 `src/operations/**` は hooks / components を import しない（各機能の hooks / components を含む）。`src/features/*/model/**` は機能と共有の hooks / components / operations を import しない。`src/features/*/hooks/**` は機能・共有の components を import しない。`src/features/*/operations/**` は hooks / components を import しない。各 `src/features/<feature>/` の外からは、その機能の公開モジュールだけを import できる（一覧の正は [eslint.config.js](../eslint.config.js)）。機能どうしは、相手の公開 `model/` のみ import 可（`hooks/`・`components/` は不可）。吹き出しの TypeScript 構造ガードとして `speech-bubble/no-snap-kind-branch`、`speech-bubble/no-scroll-x-math-outside-helper`、`speech-bubble/no-fill-on-body` を error で見る。バレル `index.ts` は置かない | 失敗で止める |
 | `npm run check:architecture-warn` | jscpd の重複 clone。重複率の上限は [scripts/check-architecture-warn.mjs](../scripts/check-architecture-warn.mjs) の `--threshold`（循環 import は `check:madge-circular-baseline`） | 警告のみ。上限を超えてもジョブは失敗しない |
 | `npm run test:coverage` | Vitest の coverage。閾値は [vitest.config.ts](../vitest.config.ts) の `coverage.thresholds`。上げ方と緩和時の記載は [development.md](development.md) | 失敗で止める |
 
@@ -59,11 +59,11 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | `src/operations/` | 操作 ID（`operationIds.ts`）、入口定義とラベル（`operationLabelLink.ts`）、パレット／☰／macOS ファイルメニューの dispatch（`dispatchPaletteCommand.ts`）。右クリックは `contextMenuItems.tsx` | `model`（ラベル・ショートカット定数など）。hooks / components は import しない |
 | `src/components/`、`App.tsx` | UI、Konva、ダイアログ。操作の**実行**は hooks のコールバック | `operations`（定義）、`hooks`、`model` |
 | `src/hooks/` | 状態、副作用、MCP 橋、ファイル | `model`、`operations`（入口定義の参照のみ可）。`components` は import しない |
-| `src/model/` | 純粋関数、型、検証、座標、書き出し生成 | 同層の model と `src/features/speech-bubble/model/`（吹き出しの純粋関数）。`hooks` / `components` / `operations` は import しない。機能の hooks / components / operations は import しない |
-| `src/features/speech-bubble/model/` | 吹き出しの純粋関数、型、検証、座標、書き出しの部品 | 共有 `src/model/` と同層の機能 model のみ。機能の hooks / components / operations は import しない |
-| `src/features/speech-bubble/hooks/` | 吹き出しのポインタ、編集、選択ジェスチャ | 共有 `model`、機能 `model`、`operations`（入口定義の参照のみ可）。`components` は import しない |
-| `src/features/speech-bubble/components/` | 吹き出しの DOM とオーバーレイ | `operations`（定義）、機能 `hooks`、共有 `model`、機能 `model` |
-| `src/features/speech-bubble/operations/` | 吹き出し追加メニューなど入口の定義 | 共有 `model`、機能 `model`（ラベル・ショートカット定数など）。hooks / components は import しない |
+| `src/model/` | 純粋関数、型、検証、座標、書き出し生成 | 同層の model と、各 `src/features/<feature>/model/` の公開モジュール（一覧の正は [eslint.config.js](../eslint.config.js)）。`hooks` / `components` / `operations` は import しない。機能の hooks / components / operations は import しない |
+| `src/features/<feature>/model/` | 機能の純粋関数、型、検証、座標、書き出しの部品（例: 吹き出しは `src/features/speech-bubble/model/`） | 共有 `src/model/`、他機能の公開 `model/` のみ。同一機能内の hooks / components / operations は import しない |
+| `src/features/<feature>/hooks/` | 機能のポインタ、編集、選択ジェスチャなど（例: 吹き出しは `src/features/speech-bubble/hooks/`） | 共有 `model`、機能 `model`、他機能の公開 `model/`、`operations`（入口定義の参照のみ可）。`components` は import しない |
+| `src/features/<feature>/components/` | 機能の DOM とオーバーレイ（例: 吹き出しは `src/features/speech-bubble/components/`） | `operations`（定義）、機能 `hooks`、共有 `model`、機能 `model`、他機能の公開 `model/` |
+| `src/features/<feature>/operations/` | 機能固有の入口定義（例: 吹き出し追加メニューは `src/features/speech-bubble/operations/`） | 共有 `model`、機能 `model`、他機能の公開 `model/`（ラベル・ショートカット定数など）。hooks / components は import しない |
 
 操作の入口を増やす・変えるときは、同じ変更で [operation-entries.md](operation-entries.md) と [feature-checklist.md](feature-checklist.md) の「操作の入口」を更新する。機械検査: `check:mcp-tool-names`、`check:operation-entries`（P-CI-06、段階2。`operationEntryCatalog.ts` と `operationEntryCoverage.mjs` で主表の列とソース由来カタログを照合）、import 境界（`lint`）、循環（`check:madge-circular-baseline`）。
 
