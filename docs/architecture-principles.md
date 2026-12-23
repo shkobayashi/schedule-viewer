@@ -12,7 +12,15 @@
 
 各機能の本番コード、単体試験（UT）、機能試験（FT）、機能向け文書は **`src/features/<feature>/` にまとめる。** 入口はそのディレクトリ直下の `AGENTS.md` であり、話題ごとの詳細は `docs/` に置く。
 
-**公開境界（外から import してよいモジュール）の正本は [eslint.config.js](../eslint.config.js) である。** 手書きの export 一覧やバレル `index.ts` は置かない。機能外との接点は、機能 `AGENTS.md` に種類だけ列挙する（パスやファイル名の網羅表は本稿では書かない）。
+機能を `src/features/<feature>/` へ移すとき、次の種類は機能ディレクトリの外に置く。共有の文書型は [src/model/types.ts](../src/model/types.ts)。スケジュールの検証とマイグレーション。複数機能が使うチャート横断の幾何。エクスポートのオーケストレータ（`exportHtml.ts`、`exportExcel.ts`）。共有の操作 ID とメニュー。画面組み立てのホスト（`App.tsx`、`Timeline.tsx` など）。
+
+共有の `src/model/` は、機能の公開 model/ モジュールを import してよい。層の正の一覧は [internal-spec.md](internal-spec.md) の「コードの境界」のとおりである。一つの機能が別機能を import するときは、相手の公開 model/ のみとする。`hooks/` や `components/` の機能をまたぐ import は禁止する。
+
+**公開境界（外から import してよいモジュール）の正本は [eslint.config.js](../eslint.config.js) である。** 許可リストは、すでに機能外のコードが import しているモジュールから組み立て、[eslint.config.js](../eslint.config.js) に書く。手書きの export 一覧やバレル `index.ts` は置かない。機能外との接点は、機能 `AGENTS.md` に種類だけ列挙する（パスやファイル名の網羅表は本稿では書かない）。
+
+機能を追加するとき、層 lint の glob と [vitest.config.ts](../vitest.config.ts) のカバレッジ対象は、吹き出しだけでなく **`src/features/<feature>/` の `model/` をすべて**含めるよう揃える（現行の glob が一般化済みとは書かない。追加のたびに本規則に従う）。
+
+[docs/feature-notes/](feature-notes/) は、まだ `src/features/<feature>/` を持たない領域のメモと、タイムラインチャートや説明オーバーレイなど横断的な話題向けに残す。
 
 ファイル数は適度にまとめ、過度な 1 ファイル集約は避ける。複数機能へ移行が進むまでは、機能をまたぐ共有抽象は後回しにする。
 
@@ -21,6 +29,8 @@
 ## 2. 先頭の責務1文
 
 各本番ソースの先頭に **`// 責務: …` の 1 行**を置き、ファイルの役割の正本（SSOT）とする。1 文で要約できないファイルは、分割を検討するシグナルとみなす。
+
+file-index の対象とするのは、各 `src/features/<feature>/` のうち、その `AGENTS.md` に索引マーカーが含まれるものだけとする（機能名のハードコード一覧にしない）。
 
 この原則の現行の機械化は、吹き出し機能に限る。`scripts/feature-file-index.mjs` の対象は `speech-bubble` だけである。吹き出しでは、ファイル一覧の機械生成を `npm run generate:feature-file-index` で行い、責務コメントと索引の鮮度を `npm run check:agent-docs` で検査する。ほかの機能ディレクトリへ同じ索引を広げる作業は、**まだ実装していない。将来の PR で入れる。**
 
@@ -43,6 +53,8 @@ UT は **関数の仕様の説明書**として、純粋関数や小さな単位
 FT は **外部仕様に対するブラックボックス試験**であり、品質の主たるハーネスである。マウントしたアプリまたはコンポーネント上で、実際のイベント列を辿る。定性的・定量的なトレーサビリティの土台とする。実行は `npm test` に収まる速度を目標とする。理論上の細かい分岐は UT に残す。
 
 FT は **`src/features/<feature>/feature-tests/`** に置く。
+
+DOM 試験ファイルが対象機能と他機能を **混在** させている場合、最初の構造移動だけではそのファイルを機能外に残し、import パスだけ直すことがある。`feature-tests/` へ切り出す作業は、そのあとの FT 段階の仕事であり、最初の構造移動には含めない。
 
 **複数場所・バリエーションの原則:** [external-spec.md](external-spec.md) が、同じ挙動を複数の場所やバリエーションにまたがって定義しているときは、執筆時点から **すべての場所・バリエーションを `it.each` で列挙する。** 内部実装が共通だからといって、代表 1 件に潰して書かない。
 
@@ -81,7 +93,15 @@ FT は **`src/features/<feature>/feature-tests/`** に置く。
 
 §2 と同様、先頭の責務 1 文と自動索引のパターンに合わせる。**仕様 ID の正本（SSOT）は試験コード内の `describe` やコメントに直接書く。** 原則として、仕様 ID の欠落と孤児試験の両方が無いことを全件検証する汎用 check スクリプトを置く。**その汎用 check スクリプトは、まだ実装していない。将来の PR で入れる。**
 
+汎用の仕様単位カタログのキーは `id`、`featureId`、`summary`、`pinCandidate`、`pinNote`、`noMainFtReason`、`unitTestNotes` とする。吹き出しの `fivePlaces` のような機能固有キーは任意とし、使わない機能へコピーしない。
+
+ft-map の生成・検査用 npm コマンドは、汎用名 `generate:feature-ft-map` と `check:feature-ft-map` を置き、吹き出し向けの `generate:speech-bubble-ft-map` / `check:speech-bubble-ft-map` はエイリアスとして残す。**汎用の `check:feature-ft-map` は、まだ実装していない。将来の PR で入れる。**
+
+構造移動だけ済んで `spec-units.json` や `ft-map.md` がまだ無い機能を、すでに ft-map があるかのように書かない。
+
 `ft-map.md` は **仕様 ID → 主 FT（`file#testName`）** の照会と定量・回帰の件数要約とし、手で網羅表や非主試験の全パス列を維持しない。回帰試験は試験名を載せずファイル単位の本数のみとする。
+
+本番または試験ファイルのパスを変える変更では、同じ PR で [docs/regression-tc.md](regression-tc.md) と [docs/regression-matrix.md](regression-matrix.md) の試験パスを直し、`npm run check:regression-coverage` が引き続き辿れるようにする。
 
 吹き出しでは **実装済み** である。仕様単位カタログの SSOT は [src/features/speech-bubble/docs/spec-units.json](../src/features/speech-bubble/docs/spec-units.json)、主 FT と仕様単位の対応の SSOT は `src/features/speech-bubble/feature-tests/` 直下と、機能外でも主 FT として走査する次の 9 ファイル内の `// spec:` 注釈である。`src/model/exportHtml.test.ts`、`src/model/exportExcel.test.ts`、`src/model/explainOverlayLayout.test.ts`、`src/hooks/appKeyboard.test.ts`、`src/hooks/schedule/useScheduleFilters.explainBubbleCollapse.test.ts`、`src/features/speech-bubble/model/chartBubbleRetarget.test.ts`、`src/features/speech-bubble/model/chartMilestoneBubbleLayout.test.ts`、`src/features/speech-bubble/model/speechBubbleContextMenu.test.ts`、`src/features/speech-bubble/model/speechBubbleVisibility.test.ts`。[src/features/speech-bubble/docs/ft-map.md](../src/features/speech-bubble/docs/ft-map.md) は `npm run generate:speech-bubble-ft-map` で生成し、`npm run check:speech-bubble-ft-map` で鮮度と整合を見る。詳細は [src/features/speech-bubble/AGENTS.md](../src/features/speech-bubble/AGENTS.md) と [src/features/speech-bubble/docs/testing.md](../src/features/speech-bubble/docs/testing.md) を参照する。
 
@@ -91,3 +111,5 @@ FT は **`src/features/<feature>/feature-tests/`** に置く。
 2. 本稿の §1–§5 だけを手がかりに、対象機能の `src/features/<feature>/` 構成・試験・文書を揃える。
 3. 本稿に不足があれば本稿を直し、再度揃える。
 4. 収束したら同じ検証課題で After を計測する。
+
+検証課題上の Before/After **計測**は、計画がその計測を名指ししない限り、構造移動 PR の外で行う。
