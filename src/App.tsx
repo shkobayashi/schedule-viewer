@@ -336,7 +336,7 @@ import {
   type ChartLinkKind,
 } from "./model/chartLinkMode";
 import { AddConnectionDialog } from "./components/AddConnectionDialog";
-import { milestoneLinkedByAnyTask } from "./model/milestones";
+import { milestoneLinkedByAnyTask } from "./features/milestone/model/milestones";
 import {
   exportSchedule,
   exportScheduleToPath,
@@ -363,7 +363,7 @@ import {
   milestoneGroupIdAtBandY,
   toggleMilestoneGuideLinesForGroup,
   type MilestoneBandLayout,
-} from "./model/milestones";
+} from "./features/milestone/model/milestones";
 import type { ChartPointer } from "./model/chartHitTest";
 import {
   layoutStickyHeaders,

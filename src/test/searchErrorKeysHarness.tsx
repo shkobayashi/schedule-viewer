@@ -41,7 +41,7 @@ import {
   levelDefsForEditor,
 } from "../model/hierarchyLevelEdit";
 import type { Member } from "../model/memberTypes";
-import type { MilestoneBandLayout } from "../model/milestones";
+import type { MilestoneBandLayout } from "../features/milestone/model/milestones";
 import { parseScheduleText } from "../model/scheduleFile";
 import { BUILTIN_STATUS_ITEMS } from "../model/statusCatalog";
 import { SIDEBAR_WIDTH_KEY_STEP } from "../model/sidebarWidth";

@@ -15,7 +15,7 @@ import {
   type ExplanationTrialBarLayout,
   type ExplanationTrialPredecessorArc,
 } from "../../model/explainOverlayPatterns";
-import { MILESTONE_GUIDE_DASH, milestonesExceededBy } from "../../model/milestones";
+import { MILESTONE_GUIDE_DASH, milestonesExceededBy } from "../../features/milestone/model/milestones";
 import type { StatusItem } from "../../model/statusCatalog";
 import type { Member, MemberId } from "../../model/memberTypes";
 import type { ChartPalette, CssPalette, ResolvedColorScheme } from "../../model/palette";

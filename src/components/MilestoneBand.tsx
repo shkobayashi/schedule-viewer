@@ -9,7 +9,7 @@ import {
   milestoneDiamondOutlineWidth,
   milestoneMarkGuideGeometry,
   type MilestoneBandLayout,
-} from "../model/milestones";
+} from "../features/milestone/model/milestones";
 import type { ChartPalette } from "../model/palette";
 import type { Milestone, ScheduleId } from "../model/types";
 import {

@@ -16,7 +16,7 @@ import {
   type ExplanationTrialMilestoneLayout,
   type ExplanationTrialPredecessorArc,
 } from "../model/explainOverlayPatterns";
-import type { MilestoneBandLayout } from "../model/milestones";
+import type { MilestoneBandLayout } from "../features/milestone/model/milestones";
 import { assignExplainOverlayLiveAnchorsRef } from "../model/timelineExplainLiveAnchorsRef";
 import type { TimelineLiveAnchor } from "../model/timelineLiveAnchors";
 import { milestoneIdsWithTrialMoveFromLayouts } from "../model/timelineExplanationTrialIds";

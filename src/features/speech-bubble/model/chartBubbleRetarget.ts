@@ -39,7 +39,7 @@ import { rootChartSpeechBubbleTarget, speechBubblesById } from "./bubbleGraph";
 import type { StickyDraw } from "../../../model/stickyRows";
 import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
 import type { TimelineLinkPolyline } from "../../../model/timelineLinkPolylines";
-import type { MilestoneBandLayout } from "../../../model/milestones";
+import type { MilestoneBandLayout } from "../../milestone/model/milestones";
 import type {
   BubbleAttach,
   Milestone,

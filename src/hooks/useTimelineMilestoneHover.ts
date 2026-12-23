@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { resolveMilestoneHover } from "../model/milestoneHoverLabel";
-import type { MilestoneBandLayout } from "../model/milestones";
+import { resolveMilestoneHover } from "../features/milestone/model/milestoneHoverLabel";
+import type { MilestoneBandLayout } from "../features/milestone/model/milestones";
 import type { ScheduleId } from "../model/types";
-import type { MilestoneHoverState } from "../model/milestoneHoverLabel";
+import type { MilestoneHoverState } from "../features/milestone/model/milestoneHoverLabel";
 
 export function useTimelineMilestoneHover(input: {
   milestoneBandLayout: MilestoneBandLayout;

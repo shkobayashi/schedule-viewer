@@ -17,7 +17,7 @@ import type {
   SpeechBubbleAddOffer,
 } from "./bubbleSnapAnchor";
 import { speechBubblesById, speechBubblesFollowingRoot } from "./bubbleGraph";
-import type { MilestoneBandLayout } from "../../../model/milestones";
+import type { MilestoneBandLayout } from "../../milestone/model/milestones";
 import { daysBetween } from "../../../model/dates";
 import { milestoneDiamondRectInBand } from "../../../model/taskBarLayout";
 import type {

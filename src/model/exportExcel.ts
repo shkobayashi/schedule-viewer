@@ -64,7 +64,7 @@ import {
 } from "./excelSummaryBar";
 import { excelConnectorDescriptor } from "./excelConnector";
 import { excelTodayLineDescriptor } from "./excelLightning";
-import { excelMilestoneExport } from "./excelMilestone";
+import { excelMilestoneExport } from "../features/milestone/model/excelMilestone";
 import {
   buildExcelTimeColumns,
   type ExcelTimeColumn,

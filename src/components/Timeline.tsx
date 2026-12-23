@@ -21,7 +21,7 @@ import { useTimelineMilestoneHover } from "../hooks/useTimelineMilestoneHover";
 import type { StatusItem } from "../model/statusCatalog";
 import type { ColorItem } from "../model/colorCatalog";
 import { visibleDayIndexRange } from "../model/timelineVisibleDays";
-import { filterTimelineBodyGuideLineMilestones } from "../model/timelineBodyGuideMilestones";
+import { filterTimelineBodyGuideLineMilestones } from "../features/milestone/model/timelineBodyGuideMilestones";
 import { buildTimelineLightningPolyline } from "../model/timelineLightningPolyline";
 import { timelineDragDateChipMetrics } from "../model/timelineDragDateChipMetrics";
 import { LAYOUT_HEADER_HEIGHT } from "../model/layoutSizes";
@@ -113,7 +113,7 @@ type TimelineProps = {
   onWheelHeader: (e: Konva.KonvaEventObject<WheelEvent>) => void;
   onPan: (dx: number, dy: number) => void;
   milestones: Milestone[];
-  milestoneBandLayout: import("../model/milestones").MilestoneBandLayout;
+  milestoneBandLayout: import("../features/milestone/model/milestones").MilestoneBandLayout;
   milestoneBandHeight: number;
   milestoneLaneHeight: number;
   milestoneDiamondSize: number;

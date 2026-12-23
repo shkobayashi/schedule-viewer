@@ -3,7 +3,7 @@ import {
   layoutMilestoneHoverLabel,
   type MilestoneHoverState,
   type ResolvedMilestoneHover,
-} from "../model/milestoneHoverLabel";
+} from "../features/milestone/model/milestoneHoverLabel";
 import { KONVA_FONT_FAMILY } from "../model/fontStack";
 import type { ChartPalette } from "../model/palette";
 

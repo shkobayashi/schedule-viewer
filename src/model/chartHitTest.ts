@@ -1,6 +1,6 @@
 import { parseDate } from "./dates";
 import { nearestLinkHit, type LinkPolyline } from "./dependencies";
-import { MILESTONE_LABEL_GAP, milestoneLabelWidth } from "./milestones";
+import { MILESTONE_LABEL_GAP, milestoneLabelWidth } from "../features/milestone/model/milestones";
 import type { ScheduleId } from "./types";
 
 /** ひし形の当たり円が、見た目の半径へ足す余裕。 */

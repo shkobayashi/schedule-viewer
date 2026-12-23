@@ -3,7 +3,7 @@ import { Layer, Line, RegularPolygon } from "react-konva";
 import type Konva from "konva";
 import { registerExplanationKonvaCapture } from "../model/explanationKonvaCapture";
 import { EXPLANATION_TRIAL_KONVA_DASH } from "../design/uiTokens";
-import { milestoneDiamondOutlineWidth } from "../model/milestones";
+import { milestoneDiamondOutlineWidth } from "../features/milestone/model/milestones";
 import type { ExplanationTrialMilestoneLayout } from "../model/explainOverlayPatterns";
 
 type ExplanationTrialMilestonesLayerProps = {

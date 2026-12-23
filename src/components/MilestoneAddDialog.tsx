@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { validateNewMilestone } from "../model/milestones";
+import { validateNewMilestone } from "../features/milestone/model/milestones";
 import type { MilestoneGroup, ScheduleId, TaskConfidence } from "../model/types";
 import { ModalDialog } from "./ModalDialog";
 import { DateInput } from "./DateInput";

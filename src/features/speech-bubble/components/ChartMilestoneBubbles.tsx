@@ -11,7 +11,7 @@ import {
   chartMilestoneSpeechBubbles,
   layoutVisibleChartMilestoneBubblePaints,
 } from "../model/chartMilestoneBubbleLayout";
-import type { MilestoneBandLayout } from "../../../model/milestones";
+import type { MilestoneBandLayout } from "../../milestone/model/milestones";
 import type { Milestone } from "../../../model/types";
 
 const CHART_MILESTONE_BUBBLE_HOST = {

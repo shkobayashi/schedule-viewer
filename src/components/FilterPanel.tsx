@@ -20,12 +20,12 @@ import {
   stepMilestoneFieldActiveIndex,
   type MilestoneFilterListState,
   type MilestoneFilterOption,
-} from "../model/milestoneField";
+} from "../features/milestone/model/milestoneField";
 import { filterTagsByQuery } from "../model/taskTags";
 import {
   filterMilestoneMarksByQuery,
   milestoneMarkFilterLabel,
-} from "../model/milestoneMarkFilter";
+} from "../features/milestone/model/milestoneMarkFilter";
 import {
   UNASSIGNED_FILTER,
   UNASSIGNED_LABEL,

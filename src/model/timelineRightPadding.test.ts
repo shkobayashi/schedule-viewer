@@ -4,7 +4,7 @@ import { monthHeaderLabelWidth } from "./monthHeader";
 import {
   layoutMilestoneBand,
   MILESTONE_LABEL_GAP,
-} from "./milestones";
+} from "../features/milestone/model/milestones";
 import { computeTimelineRange } from "./timeline";
 import { extraTimelineDaysForRightEdge } from "./timelineRightPadding";
 import type { Category, Milestone, MilestoneGroup } from "./types";

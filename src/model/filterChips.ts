@@ -1,4 +1,4 @@
-import { milestoneMarkFilterLabel } from "./milestoneMarkFilter";
+import { milestoneMarkFilterLabel } from "../features/milestone/model/milestoneMarkFilter";
 import {
   activeFieldFilterCount,
   fieldFilterChipLabel,

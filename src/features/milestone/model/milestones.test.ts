@@ -15,8 +15,8 @@ import {
   truncateMilestoneLabel,
   validateNewMilestone,
 } from "./milestones";
-import { collectScheduleIds, uniqueScheduleId } from "./tasks";
-import { NO_MILESTONE_FILTER, type Category, type Milestone, type Task } from "./types";
+import { collectScheduleIds, uniqueScheduleId } from "../../../model/tasks";
+import { NO_MILESTONE_FILTER, type Category, type Milestone, type Task } from "../../../model/types";
 
 const TASK_A = "00000000-0000-4000-8000-00000000000a";
 const TASK_B = "00000000-0000-4000-8000-00000000000b";

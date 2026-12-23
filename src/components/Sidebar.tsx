@@ -14,7 +14,7 @@ import {
   shouldSidebarMilestoneGroupToggle,
   shouldSidebarTaskRowSelect,
 } from "../model/chartLinkMode";
-import { milestonesExceededBy } from "../model/milestones";
+import { milestonesExceededBy } from "../features/milestone/model/milestones";
 import {
   assigneeColumnChars,
   assigneeSidebarLabel,
@@ -149,7 +149,7 @@ type SidebarProps = {
   onCancelReorder: () => void;
   onReorderDragActiveChange?: (active: boolean) => void;
   milestoneBandHeight: number;
-  milestoneBandLayout: import("../model/milestones").MilestoneBandLayout;
+  milestoneBandLayout: import("../features/milestone/model/milestones").MilestoneBandLayout;
   milestones: Milestone[];
   memberCatalog: Map<MemberId, Member> | null;
   statuses: readonly StatusItem[];

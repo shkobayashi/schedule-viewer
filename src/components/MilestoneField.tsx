@@ -13,7 +13,7 @@ import {
   milestoneIdFromFieldOption,
   stepMilestoneFieldActiveIndex,
   type MilestoneFieldOption,
-} from "../model/milestoneField";
+} from "../features/milestone/model/milestoneField";
 import type { Milestone, ScheduleId } from "../model/types";
 
 type MilestoneFieldProps = {

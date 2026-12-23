@@ -1,12 +1,13 @@
-import { daysBetween, isIsoDateString, parseDate } from "./dates";
-import { monthHeaderLabelWidth } from "./monthHeader";
-import { forEachTask, mapTasks } from "./tasks";
+// 責務: マイルストンの検証、追加、削除、帯レイアウト、点線の幾何を扱う。
+import { daysBetween, isIsoDateString, parseDate } from "../../../model/dates";
+import { monthHeaderLabelWidth } from "../../../model/monthHeader";
+import { forEachTask, mapTasks } from "../../../model/tasks";
 import type {
   Category,
   Milestone,
   MilestoneGroup,
   ScheduleId,
-} from "./types";
+} from "../../../model/types";
 
 const ORIGIN = parseDate("2020-01-01");
 

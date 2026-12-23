@@ -5,7 +5,7 @@ import {
   resolveAssigneeRowDisplay,
 } from "./assigneeDisplay";
 import type { ColorItem } from "./colorCatalog";
-import { milestoneMarkFilterLabel } from "./milestoneMarkFilter";
+import { milestoneMarkFilterLabel } from "../features/milestone/model/milestoneMarkFilter";
 import type { Member, MemberId } from "./memberTypes";
 import {
   BUILTIN_STATUS_ITEMS,
@@ -79,7 +79,7 @@ import {
   chartLinkSpeechBubbles,
   layoutVisibleChartLinkBubblePaints,
 } from "../features/speech-bubble/model/chartLinkBubbleLayout";
-import type { MilestoneBandLayout } from "./milestones";
+import type { MilestoneBandLayout } from "../features/milestone/model/milestones";
 import type { TimelineLinkPolyline } from "./timelineLinkPolylines";
 import { buildTimelineTaskAnchors } from "./timelineLiveAnchors";
 import { daysBetween } from "./dates";
@@ -90,7 +90,7 @@ import {
   type SpeechBubbleRowKindMcp,
 } from "../features/speech-bubble/model/bubbles";
 import { visibleSpeechBubbleIdSet } from "../features/speech-bubble/model/speechBubbleVisibility";
-import { filterTimelineBodyGuideLineMilestones } from "./timelineBodyGuideMilestones";
+import { filterTimelineBodyGuideLineMilestones } from "../features/milestone/model/timelineBodyGuideMilestones";
 import {
   NO_MILESTONE_FILTER,
   UNASSIGNED_FILTER,
