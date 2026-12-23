@@ -28,7 +28,7 @@ function bandFixture(input: {
   milestoneName: string;
   displayLabel: string;
 }): MilestoneBandLayout {
-  const group: MilestoneGroup = { id: GRP_ID, name: "G", order: 0 };
+  const group: MilestoneGroup = { id: GRP_ID, name: "G" };
   const item = milestone({
     id: MS_ID,
     name: input.milestoneName,
@@ -142,9 +142,10 @@ describe("resolveMilestoneHover", () => {
 
   // spec: VIEW-04-BAND-HOVER-FULL-NAME
   it("resolves an empty name", () => {
+    const displayName = "";
     const layout = bandFixture({
-      milestoneName: "本体名",
-      displayLabel: "",
+      milestoneName: displayName,
+      displayLabel: displayName,
     });
     const resolved = resolveMilestoneHover(
       MS_ID,
@@ -157,7 +158,7 @@ describe("resolveMilestoneHover", () => {
     expect(resolved).not.toBeNull();
     expect(resolved!.displayName).toBe("");
     expect(resolved!.nameWidthPx).toBe(0);
-    expect(resolved!.truncated).toBe(true);
+    expect(resolved!.truncated).toBe(false);
   });
 
   // spec: VIEW-04-BAND-HOVER-FULL-NAME
