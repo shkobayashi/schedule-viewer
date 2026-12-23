@@ -269,6 +269,8 @@ export default tseslint.config(
               message:
                 "機能 model は hooks / components / operations（機能・共有）を import しない（internal-spec「段 8 の自動検査」）",
             },
+            milestoneCrossFeatureImportPattern,
+            speechBubbleCrossFeatureImportPattern,
           ],
         },
       ],
@@ -293,6 +295,8 @@ export default tseslint.config(
               message:
                 "機能 hooks は components を import しない（internal-spec「段 8 の自動検査」）",
             },
+            milestoneCrossFeatureImportPattern,
+            speechBubbleCrossFeatureImportPattern,
           ],
         },
       ],
@@ -323,6 +327,8 @@ export default tseslint.config(
               message:
                 "機能 operations は hooks / components（機能・共有）を import しない（internal-spec「コードの境界」）",
             },
+            milestoneCrossFeatureImportPattern,
+            speechBubbleCrossFeatureImportPattern,
           ],
         },
       ],
