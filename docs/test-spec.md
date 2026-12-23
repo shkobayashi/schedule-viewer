@@ -745,7 +745,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `scales height with body row count and row height only` | EXPORT-05 |
 | `excelLayout.test.ts` | `uses 28px header when date columns are 96px or wider` | EXPORT-05 |
 | 同上 | `uses 22px header when date columns are narrower than 96px` | EXPORT-05 |
-| `excelMilestone.test.ts` | `puts group name and diamond column`、`uses hollow prefix for tentative milestones`、`joins mixed confidence on the same day` | EXPORT-05 |
+| `src/features/milestone/model/excelMilestone.test.ts` | `puts group name and diamond column`、`uses hollow prefix for tentative milestones`、`joins mixed confidence on the same day` | EXPORT-05 |
 | 同上 | `joins same-day milestones in one cell` | EXPORT-05 |
 | 同上 | `keeps same-day milestone names in document order` | EXPORT-05 |
 | `excelDateColumnBorder.test.ts` | `uses one light border color for all tiers` | EXPORT-05 |
@@ -1159,7 +1159,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `returns null for empty stored body on read (colors)` | SET-09 |
 | 同上 | `rejects browser storage failure with fixed message` | SET-02, SET-08, SET-09 |
 | `colorCatalogEditSession.test.ts` | `ignores unrelated catalogs` | SET-09 |
-| `milestones.test.ts` | `rejects a blank name and an empty or impossible date` | EDIT-07 |
+| `src/features/milestone/model/milestones.test.ts` | `rejects a blank name and an empty or impossible date` | EDIT-07 |
 | 同上 | `accepts a name that is only padded with spaces` | EDIT-07 |
 | 同上 | `appends a milestone without sorting or rejecting duplicates` | EDIT-07 |
 | 同上 | `removes the milestone and clears only matching milestoneId` | EDIT-07 |
@@ -1184,10 +1184,10 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `adds fewer days for narrow half-width names than full-width names` | VIEW-04 |
 | 同上 | `does not extend when labels already fit the base range` | VIEW-04 |
 | 同上 | `extends for month header labels past the base right edge` | VIEW-04 |
-| `milestoneHoverLabel.test.ts` | `wraps within the chart width and shifts left when needed` | VIEW-04 |
+| `src/features/milestone/model/milestoneHoverLabel.test.ts` | `wraps within the chart width and shifts left when needed` | VIEW-04 |
 | 同上 | `aligns the block top with the label top` | VIEW-04 |
 | 同上 | `truncates with an ellipsis when the text exceeds max height` | VIEW-04 |
-| `milestoneMarkFilter.test.ts` | `formats label as name and date in parentheses` | FILTER-13 |
+| `src/features/milestone/model/milestoneMarkFilter.test.ts` | `formats label as name and date in parentheses` | FILTER-13 |
 | 同上 | `returns all milestones for empty or whitespace query` | FILTER-13 |
 | 同上 | `filters by name or date substring` | FILTER-13 |
 | `nonWorkingDay.test.ts` | `defaults to Sat/Sun when calendar is null` | VIEW-09 |
@@ -1234,7 +1234,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `counts tag filter once regardless of how many tags are selected` | FILTER-12 |
 | `fieldFilters.test.ts` | 四型の一致、値が無いの残すと除く、札、件数、定義なし、記録の1件だけ型不一致、下書き行の保持、`relaxFieldFiltersForNewTask`、`activeConditions` の並び、`filtered_tasks` の outline | FILTER-13 |
 | `scheduleFilterPersistence.test.ts` | `version` 2 の `fieldFilters`、`version` 1 は追加項目が空、ほかの条件は戻る、`fieldFilters` 全体が壊れたときは初期値 | FILTER-13, SYNC-03 |
-| `milestoneField.test.ts` | `prepends none and keeps array order without date sort` | EDIT-04, EDIT-14 |
+| `src/features/milestone/model/milestoneField.test.ts` | `prepends none and keeps array order without date sort` | EDIT-04, EDIT-14 |
 | 同上 | `caps milestones at 50 and none does not count` | EDIT-04, EDIT-14 |
 | 同上 | `returns -1 when current is beyond first 50 with empty query` | EDIT-04, EDIT-14 |
 | 同上 | `returns -1 when current id is not in the milestone list with empty query` | EDIT-04 |
@@ -2512,7 +2512,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `timelineExplainLiveAnchorsRef.test.ts` | `replaces the ref map with live anchors` | MCP-01 |
 | `timelineLightningPolyline.test.ts` | `starts and ends on today x at top and body bottom` | VIEW-04 |
 | `timelineDragDateChipMetrics.test.ts` | `scales chip typography with header height` | EDIT-02 |
-| `timelineBodyGuideMilestones.test.ts` | `keeps milestones with guide lines and band layout` | VIEW-04 |
+| `src/features/milestone/model/timelineBodyGuideMilestones.test.ts` | `keeps milestones with guide lines and band layout` | VIEW-04 |
 | `baselineDiffsClassification.test.ts` | `treats conflicting labels as conflicts` | MCP-01 |
 | `documentSnapshot.test.ts` | `cloneSnapshot preserves documentToJson equality` | FILE-02 |
 | `explainOverlayTrialVisible.test.ts` | `detects explanation trial task rows` | MCP-01 |
@@ -2770,7 +2770,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | --- | --- |
 | `dependencies.ts` | 破綻の境界と系統は未テスト。線の追加、除去、当たり、見えている行のリンク（`outline` のタスク含む）はテストしている。循環の検出は、`taskEditCycles.test.ts` が `scheduleSemantics.ts` 側でもテストしている |
 | `timeline.ts` | ズーム段階は未テスト。期限超過とイナズマ線は `statusCatalog.test.ts` から `isOverdue` と `lightningDate` を間接的にテストしている |
-| `milestones.ts` | マイルストン超過と段の割り当ては未テスト。追加と削除はテストしている |
+| `src/features/milestone/model/milestones.ts` | マイルストン超過と段の割り当ては未テスト。追加と削除はテストしている |
 | `rows.ts` | ノート、マイルストン、確度以外の絞り込み、`computeVisibleRows`、折りたたみは未テスト。追加と複製で外す絞り込みはテストしている |
 | `exportFilename.ts` | 未テスト。Rust 側が似たファイル名処理をテストしている |
 | `scheduleFile.ts` | Tauri とブラウザの I/O は未テスト |
