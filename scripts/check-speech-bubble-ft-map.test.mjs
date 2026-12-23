@@ -146,6 +146,61 @@ test("fivePlaces representative fails", () => {
   });
 });
 
+test("probe PLACES sidebar-only loop fails five-place coverage", () => {
+  withCopy((root) => {
+    const unitId = "EDIT-24-STYLE-CHROME";
+    stripSpecAnnotationsForUnit(root, unitId);
+    writeFileSync(
+      join(root, featureTests, "ProbePlacesSidebarOnlyLoop.dom.test.tsx"),
+      [
+        `// spec: ${unitId}`,
+        'const PLACES = ["sidebar"];',
+        'it("probe_places_sidebar_only_loop", () => {',
+        "  for (const place of PLACES) {",
+        "    void place;",
+        "  }",
+        "});",
+        "",
+      ].join("\n"),
+    );
+    const result = run(root);
+    assert.notEqual(result.status, 0);
+    const out = result.stderr || result.stdout || "";
+    assert.equal(out.includes("probe_places_sidebar_only_loop"), false);
+    assert.equal(out.includes(`${unitId} の fivePlaces=required だが主 FT 名に bar が無い`), true, out);
+    assert.equal(out.includes(`${unitId} の fivePlaces=required だが主 FT 名に milestone が無い`), true, out);
+    assert.equal(out.includes(`${unitId} の fivePlaces=required だが主 FT 名に predecessor が無い`), true, out);
+    assert.equal(out.includes(`${unitId} の fivePlaces=required だが主 FT 名に connection が無い`), true, out);
+  });
+});
+
+test("probe five-place names only in comments fails coverage", () => {
+  withCopy((root) => {
+    const unitId = "EDIT-24-STYLE-CHROME";
+    stripSpecAnnotationsForUnit(root, unitId);
+    writeFileSync(
+      join(root, featureTests, "ProbeCommentOnlyFivePlaces.dom.test.tsx"),
+      [
+        `// spec: ${unitId}`,
+        'it("probe_comment_only_five_places", () => {',
+        '  const place = "sidebar";',
+        "  // sidebar bar milestone predecessor connection",
+        "  void place;",
+        "});",
+        "",
+      ].join("\n"),
+    );
+    const result = run(root);
+    assert.notEqual(result.status, 0);
+    const out = result.stderr || result.stdout || "";
+    assert.equal(out.includes("probe_comment_only_five_places"), false);
+    assert.equal(out.includes(`${unitId} の fivePlaces=required だが主 FT 名に bar が無い`), true, out);
+    assert.equal(out.includes(`${unitId} の fivePlaces=required だが主 FT 名に milestone が無い`), true, out);
+    assert.equal(out.includes(`${unitId} の fivePlaces=required だが主 FT 名に predecessor が無い`), true, out);
+    assert.equal(out.includes(`${unitId} の fivePlaces=required だが主 FT 名に connection が無い`), true, out);
+  });
+});
+
 test("probe_sidebar_onlyAtFivePlaces fails without five-place body coverage", () => {
   withCopy((root) => {
     const unitId = "EDIT-24-STYLE-CHROME";
