@@ -1212,6 +1212,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `places a short-name hover chip to the right of the name` | VIEW-04 |
 | 同上 | `places an empty-name hover chip to the right of the diamond` | VIEW-04 |
 | 同上 | `clamps a hover chip inside the chart at the right edge` | VIEW-04 |
+| 同上 | `keeps an empty-name hover chip off the diamond at the right edge` | VIEW-04 |
+| 同上 | `places a first-lane truncated-name hover chip below a full-width full-name block` | VIEW-04 |
 | 同上 | `keeps a truncated-name hover chip from overlapping the full-name block on the right` | VIEW-04 |
 | 同上 | `places a truncated-name hover chip above the full-name block when the right side does not fit` | VIEW-04 |
 | 同上 | `places a truncated-name hover chip to the left of the full-name block when right and above do not fit` | VIEW-04 |

@@ -25,6 +25,31 @@ function chipSize(dateText: string) {
   );
 }
 
+type AxisRect = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+};
+
+function rectsOverlap(a: AxisRect, b: AxisRect): boolean {
+  return (
+    a.x < b.x + b.width &&
+    b.x < a.x + a.width &&
+    a.y < b.y + b.height &&
+    b.y < a.y + a.height
+  );
+}
+
+function chipRect(
+  leftPx: number,
+  topPx: number,
+  widthPx: number,
+  heightPx: number,
+): AxisRect {
+  return { x: leftPx, y: topPx, width: widthPx, height: heightPx };
+}
+
 describe("milestoneDateChip", () => {
   // spec: VIEW-04-BAND-HOVER-DATE
   it("formats the chip with unpadded M/D", () => {
@@ -94,10 +119,15 @@ describe("milestoneDateChip", () => {
   // spec: VIEW-04-BAND-HOVER-DATE
   it("clamps a hover chip inside the chart at the right edge", () => {
     const dateText = "12/31";
-    const { width: widthPx } = chipSize(dateText);
+    const { width: widthPx, height: heightPx } = chipSize(dateText);
     const chartWidth = 120;
     const nameLeftPx = 70;
     const nameWidthPx = monthHeaderLabelWidth("長め", CHIP.fontSize);
+    const nameTopPx = 9;
+    const nameHeightPx = 11;
+    const diamondX = 55;
+    const diamondY = 16;
+    const diamondSize = 12;
     const desiredLeft = nameLeftPx + nameWidthPx + CHIP.gap;
     expect(desiredLeft + widthPx).toBeGreaterThan(chartWidth);
     const layout = layoutMilestoneHoverDateChip({
@@ -105,18 +135,112 @@ describe("milestoneDateChip", () => {
       ...CHIP,
       chartWidth,
       truncated: false,
-      diamondX: 55,
+      diamondX,
+      diamondY,
+      diamondSize,
+      nameLeftPx,
+      nameWidthPx,
+      nameTopPx,
+      nameHeightPx,
+      fullNameBlock: null,
+    });
+    expect(layout.leftPx).toBeGreaterThanOrEqual(0);
+    expect(layout.leftPx + layout.widthPx).toBeLessThanOrEqual(chartWidth);
+    const chip = chipRect(layout.leftPx, layout.topPx, widthPx, heightPx);
+    const nameRect = chipRect(nameLeftPx, nameTopPx, nameWidthPx, nameHeightPx);
+    const diamondRect = chipRect(
+      diamondX - diamondSize / 2,
+      diamondY - diamondSize / 2,
+      diamondSize,
+      diamondSize,
+    );
+    expect(rectsOverlap(chip, nameRect)).toBe(false);
+    expect(rectsOverlap(chip, diamondRect)).toBe(false);
+    expect(layout.leftPx).not.toBe(chartWidth - widthPx);
+  });
+
+  // spec: VIEW-04-BAND-HOVER-DATE
+  it("keeps an empty-name hover chip off the diamond at the right edge", () => {
+    const dateText = "12/31";
+    const { width: widthPx, height: heightPx } = chipSize(dateText);
+    const chartWidth = 100;
+    const diamondX = 88;
+    const diamondY = 16;
+    const diamondSize = 12;
+    const diamondRect = chipRect(
+      diamondX - diamondSize / 2,
+      diamondY - diamondSize / 2,
+      diamondSize,
+      diamondSize,
+    );
+    const desiredLeft = diamondX + diamondSize / 2 + CHIP.gap;
+    expect(desiredLeft + widthPx).toBeGreaterThan(chartWidth);
+    const layout = layoutMilestoneHoverDateChip({
+      dateText,
+      ...CHIP,
+      chartWidth,
+      truncated: false,
+      diamondX,
+      diamondY,
+      diamondSize,
+      nameLeftPx: desiredLeft,
+      nameWidthPx: 0,
+      nameTopPx: 9,
+      nameHeightPx: 11,
+      fullNameBlock: null,
+    });
+    expect(layout.leftPx).toBeGreaterThanOrEqual(0);
+    expect(layout.leftPx + widthPx).toBeLessThanOrEqual(chartWidth);
+    const chip = chipRect(layout.leftPx, layout.topPx, widthPx, heightPx);
+    expect(rectsOverlap(chip, diamondRect)).toBe(false);
+  });
+
+  // spec: VIEW-04-BAND-HOVER-DATE
+  it("places a first-lane truncated-name hover chip below a full-width full-name block", () => {
+    const dateText = "5/1";
+    const { width: widthPx, height: heightPx } = chipSize(dateText);
+    const chartWidth = 110;
+    const fullNameBlock = {
+      leftPx: 0,
+      topPx: 7.5,
+      widthPx: chartWidth,
+      heightPx: 28,
+    };
+    const nameLeftPx = 41;
+    const nameWidthPx = monthHeaderLabelWidth("あ…", CHIP.fontSize);
+    const aboveTop = fullNameBlock.topPx - CHIP.gap - heightPx;
+    expect(aboveTop).toBeLessThan(0);
+    expect(
+      fullNameBlock.leftPx + fullNameBlock.widthPx + CHIP.gap + widthPx,
+    ).toBeGreaterThan(chartWidth);
+    expect(fullNameBlock.leftPx - CHIP.gap - widthPx).toBeLessThan(0);
+    const layout = layoutMilestoneHoverDateChip({
+      dateText,
+      ...CHIP,
+      chartWidth,
+      truncated: true,
+      diamondX: 30,
       diamondY: 16,
       diamondSize: 12,
       nameLeftPx,
       nameWidthPx,
       nameTopPx: 9,
       nameHeightPx: 11,
-      fullNameBlock: null,
+      fullNameBlock,
     });
-    expect(layout.leftPx).toBe(chartWidth - widthPx);
-    expect(layout.leftPx).toBeGreaterThan(nameLeftPx);
-    expect(layout.leftPx + layout.widthPx).toBeLessThanOrEqual(chartWidth);
+    expect(layout.leftPx).toBeGreaterThanOrEqual(0);
+    expect(layout.leftPx + widthPx).toBeLessThanOrEqual(chartWidth);
+    const chip = chipRect(layout.leftPx, layout.topPx, widthPx, heightPx);
+    const blockRect = chipRect(
+      fullNameBlock.leftPx,
+      fullNameBlock.topPx,
+      fullNameBlock.widthPx,
+      fullNameBlock.heightPx,
+    );
+    expect(rectsOverlap(chip, blockRect)).toBe(false);
+    expect(layout.topPx).toBe(
+      fullNameBlock.topPx + fullNameBlock.heightPx + CHIP.gap,
+    );
   });
 
   // spec: VIEW-04-BAND-HOVER-DATE

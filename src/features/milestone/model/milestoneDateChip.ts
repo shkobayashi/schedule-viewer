@@ -100,6 +100,94 @@ function overlapsFullNameBlock(
   return !dragDateRectsClear(chip, blockRect, gap);
 }
 
+function fitsChartHorizontally(
+  leftPx: number,
+  widthPx: number,
+  chartWidth: number,
+): boolean {
+  return leftPx >= 0 && leftPx + widthPx <= chartWidth;
+}
+
+function hoverAvoidRects(input: {
+  diamondX: number;
+  diamondY: number;
+  diamondSize: number;
+  nameLeftPx: number;
+  nameWidthPx: number;
+  nameTopPx: number;
+  nameHeightPx: number;
+}): Rect[] {
+  const rects: Rect[] = [
+    chipRect(
+      input.diamondX - input.diamondSize / 2,
+      input.diamondY - input.diamondSize / 2,
+      input.diamondSize,
+      input.diamondSize,
+    ),
+  ];
+  if (input.nameWidthPx > 0) {
+    rects.push(
+      chipRect(
+        input.nameLeftPx,
+        input.nameTopPx,
+        input.nameWidthPx,
+        input.nameHeightPx,
+      ),
+    );
+  }
+  return rects;
+}
+
+function chipClearsRects(chip: Rect, rects: readonly Rect[], gap: number): boolean {
+  for (const rect of rects) {
+    if (!dragDateRectsClear(chip, rect, gap)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function horizontalPreferBaseThenClamp(
+  baseLeft: number,
+  widthPx: number,
+  chartWidth: number,
+): number {
+  if (fitsChartHorizontally(baseLeft, widthPx, chartWidth)) {
+    return baseLeft;
+  }
+  return clampChipLeft(baseLeft, widthPx, chartWidth);
+}
+
+function tryShortNameHoverCandidate(
+  candidate: { leftPx: number; topPx: number },
+  widthPx: number,
+  heightPx: number,
+  chartWidth: number,
+  avoidRects: readonly Rect[],
+  gap: number,
+  options?: { clampHorizontal?: boolean; baseLeft?: number },
+): { leftPx: number; topPx: number } | null {
+  if (candidate.topPx < 0) {
+    return null;
+  }
+  const leftPx =
+    options?.clampHorizontal === true
+      ? horizontalPreferBaseThenClamp(
+          options.baseLeft ?? candidate.leftPx,
+          widthPx,
+          chartWidth,
+        )
+      : candidate.leftPx;
+  if (!fitsChartHorizontally(leftPx, widthPx, chartWidth)) {
+    return null;
+  }
+  const chip = chipRect(leftPx, candidate.topPx, widthPx, heightPx);
+  if (!chipClearsRects(chip, avoidRects, gap)) {
+    return null;
+  }
+  return { leftPx, topPx: candidate.topPx };
+}
+
 export function layoutMilestoneHoverDateChip(input: {
   dateText: string;
   fontSize: number;
@@ -135,13 +223,58 @@ export function layoutMilestoneHoverDateChip(input: {
     input.padY,
   );
   const ref = nameOrDiamondRef(input);
-  const topPx = verticalCenterTop(ref.topPx, ref.heightPx, heightPx);
+  const centerTopPx = verticalCenterTop(ref.topPx, ref.heightPx, heightPx);
   const baseLeft = chipRightOfNameLeft(input);
 
   if (!input.truncated || input.fullNameBlock == null) {
+    const avoidRects = hoverAvoidRects(input);
+    const diamondHalf = input.diamondSize / 2;
+    const shortCandidates: Array<{
+      leftPx: number;
+      topPx: number;
+      clampHorizontal?: boolean;
+    }> = [
+      { leftPx: baseLeft, topPx: centerTopPx },
+      {
+        leftPx: input.diamondX - diamondHalf - input.gap - widthPx,
+        topPx: centerTopPx,
+      },
+      {
+        leftPx: baseLeft,
+        topPx: ref.topPx - input.gap - heightPx,
+        clampHorizontal: true,
+      },
+      {
+        leftPx: baseLeft,
+        topPx: ref.topPx + ref.heightPx + input.gap,
+        clampHorizontal: true,
+      },
+    ];
+    for (const candidate of shortCandidates) {
+      const placed = tryShortNameHoverCandidate(
+        candidate,
+        widthPx,
+        heightPx,
+        input.chartWidth,
+        avoidRects,
+        input.gap,
+        candidate.clampHorizontal
+          ? { clampHorizontal: true, baseLeft }
+          : undefined,
+      );
+      if (placed != null) {
+        return {
+          ...placed,
+          widthPx,
+          heightPx,
+          text: input.dateText,
+        };
+      }
+    }
+    const fallbackLeft = clampChipLeft(baseLeft, widthPx, input.chartWidth);
     return {
-      leftPx: clampChipLeft(baseLeft, widthPx, input.chartWidth),
-      topPx,
+      leftPx: fallbackLeft,
+      topPx: centerTopPx,
       widthPx,
       heightPx,
       text: input.dateText,
@@ -150,10 +283,10 @@ export function layoutMilestoneHoverDateChip(input: {
 
   const block = input.fullNameBlock;
 
-  const candidates: Array<{ leftPx: number; topPx: number }> = [
+  const truncatedCandidates: Array<{ leftPx: number; topPx: number }> = [
     {
       leftPx: block.leftPx + block.widthPx + input.gap,
-      topPx,
+      topPx: centerTopPx,
     },
     {
       leftPx: baseLeft,
@@ -161,11 +294,15 @@ export function layoutMilestoneHoverDateChip(input: {
     },
     {
       leftPx: block.leftPx - input.gap - widthPx,
-      topPx,
+      topPx: centerTopPx,
+    },
+    {
+      leftPx: baseLeft,
+      topPx: block.topPx + block.heightPx + input.gap,
     },
   ];
 
-  for (const candidate of candidates) {
+  for (const candidate of truncatedCandidates) {
     if (candidate.topPx < 0) continue;
     const leftPx = clampChipLeft(candidate.leftPx, widthPx, input.chartWidth);
     const chip = chipRect(leftPx, candidate.topPx, widthPx, heightPx);
@@ -180,10 +317,10 @@ export function layoutMilestoneHoverDateChip(input: {
     }
   }
 
-  const fallbackLeft = clampChipLeft(candidates[0]!.leftPx, widthPx, input.chartWidth);
+  const below = truncatedCandidates[3]!;
   return {
-    leftPx: fallbackLeft,
-    topPx: candidates[0]!.topPx,
+    leftPx: clampChipLeft(below.leftPx, widthPx, input.chartWidth),
+    topPx: below.topPx,
     widthPx,
     heightPx,
     text: input.dateText,
