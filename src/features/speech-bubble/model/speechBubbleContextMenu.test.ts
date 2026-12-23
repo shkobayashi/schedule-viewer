@@ -77,6 +77,7 @@ describe("speechBubbleContextMenuDecision", () => {
     ).toEqual({ kind: "bubble-menu", select: true });
   });
 
+  // spec: EDIT-24-MENU-TOGGLE-NO-SELECT
   it("speechBubbleContextMenuDecision_collapseToggleDoesNotSelect", () => {
     const toggle = document.createElement("button");
     toggle.className = "sidebar-bubble-toggle";

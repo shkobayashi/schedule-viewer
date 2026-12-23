@@ -51,6 +51,7 @@ describe("speechBubbleVisibility", () => {
     expect(visibleSpeechBubbleCount(bubbles, visibleEnv, rows)).toBe(1);
   });
 
+  // spec: EXPORT-01-HIDDEN-OMIT
   it("speechBubblesForExport_returnsEmptyWhenHidden", () => {
     const hiddenEnv = sidebarBubbleLayoutEnvForVisibleRows(rows, {
       bubblesHidden: true,

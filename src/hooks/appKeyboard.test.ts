@@ -695,6 +695,7 @@ describe("decideAppKey", () => {
     ).toEqual({ type: "toggleSpeechBubbleCollapse" });
   });
 
+  // spec: EDIT-24-COL-ENTER-F2
   it("expandSpeechBubble_onF2WhenCollapsed", () => {
     expect(
       decide({
@@ -713,6 +714,7 @@ describe("decideAppKey", () => {
     ).toEqual({ type: "expandSpeechBubble", bubbleId: "bubble-1" });
   });
 
+  // spec: EDIT-24-COL-ENTER-F2
   it("expandSpeechBubble_onEnterWhenCollapsed", () => {
     expect(
       decide({
