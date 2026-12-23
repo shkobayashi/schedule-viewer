@@ -57,9 +57,15 @@ export type CollectAnnotatedTestsResult = {
   regressionTotal: number;
 };
 
+type EachCaseTitle = {
+  title: string;
+  elementLine: number | null;
+  element: ts.Expression | null;
+};
+
 type JsAnalysisEntry = {
   testOccurrences: Array<{ name: string; startLine: number }>;
-  eachTitles: Array<{ title: string; elementLine: number | null }>;
+  eachTitles: EachCaseTitle[];
   unreadableEachCalls: string[];
 };
 
@@ -84,6 +90,28 @@ export function parseSpecIdsFromLine(line: string): string[] | null {
 function specIdsImmediatelyAbove(lines: string[], startLine1Based: number): string[] | null {
   if (startLine1Based <= 1) return null;
   return parseSpecIdsFromLine(lines[startLine1Based - 2] ?? "");
+}
+
+function specIdsForEachCaseElement(
+  lines: string[],
+  element: ts.Expression,
+  sf: ts.SourceFile,
+): string[] | null {
+  const objectLine = line1(element, sf);
+  const aboveObject = specIdsImmediatelyAbove(lines, objectLine);
+  if (aboveObject != null) return aboveObject;
+  if (!ts.isObjectLiteralExpression(element)) return null;
+  for (const prop of element.properties) {
+    if (
+      ts.isPropertyAssignment(prop) &&
+      ts.isIdentifier(prop.name) &&
+      prop.name.text === "name"
+    ) {
+      const aboveName = specIdsImmediatelyAbove(lines, line1(prop, sf));
+      if (aboveName != null) return aboveName;
+    }
+  }
+  return null;
 }
 
 function line1(node: ts.Node, sf: ts.SourceFile): number {
@@ -180,8 +208,13 @@ function collectFromTestFile(
       if (titled.length === 0 && tableArg != null) {
         // unreadable handled in analysis
       } else {
-        for (const { title, elementLine } of titled) {
-          const caseIds = elementLine != null ? specIdsImmediatelyAbove(lines, elementLine) : null;
+        for (const { title, elementLine, element } of titled) {
+          const caseIds =
+            element != null
+              ? specIdsForEachCaseElement(lines, element, sf)
+              : elementLine != null
+                ? specIdsImmediatelyAbove(lines, elementLine)
+                : null;
           const unitIds = caseIds ?? blockIds ?? [];
           pushTestRef(rel, title, unitIds, catalogIds, errors, tests);
         }
@@ -222,6 +255,7 @@ function pushTestRef(
 }
 
 function scanStraySpecComments(root: string, errors: string[]): void {
+  const annotationScanFiles = new Set(listAnnotationScanFiles(root));
   const srcRoot = join(root, "src");
   if (!existsSync(srcRoot)) return;
   walkTestFiles(srcRoot, srcRoot, (relFromSrc) => {
@@ -235,9 +269,16 @@ function scanStraySpecComments(root: string, errors: string[]): void {
       if (ids == null) continue;
       if (rel.includes(`${FEATURE_TESTS_DIR}/regression/`)) {
         errors.push(`feature-tests/regression に // spec: が書かれている: ${rel}:${index + 1}`);
+        continue;
       }
       if (rel.includes("src/features/speech-bubble/guards/")) {
         errors.push(`guards に // spec: が書かれている: ${rel}:${index + 1}`);
+        continue;
+      }
+      if (!annotationScanFiles.has(rel)) {
+        errors.push(
+          `// spec: が注釈走査対象外の試験ファイルにある: ${rel}:${index + 1}`,
+        );
       }
     }
   });
@@ -278,6 +319,11 @@ export function renderSpeechBubbleFtMap(root: string): string {
 }
 
 function renderFtMapMarkdown(result: CollectAnnotatedTestsResult): string {
+  const includeSummary = buildFtMapBody(result, true).join("\n").length <= 25000;
+  return buildFtMapBody(result, includeSummary).join("\n");
+}
+
+function buildFtMapBody(result: CollectAnnotatedTestsResult, includeSummary: boolean): string[] {
   const { catalog, tests, regressionByFile, regressionTotal } = result;
   const byUnit = new Map<string, FtTestRef[]>();
   for (const unit of catalog) byUnit.set(unit.id, []);
@@ -329,12 +375,7 @@ function renderFtMapMarkdown(result: CollectAnnotatedTestsResult): string {
     "",
   ];
 
-  const withoutSummary = buildLookupTable(catalog, byUnit, false);
-  const draft = [...intro, ...withoutSummary].join("\n");
-  const includeSummary = draft.length <= 25_000;
-  const lookupSection = buildLookupTable(catalog, byUnit, includeSummary);
-
-  const parts: string[] = [...intro, ...lookupSection];
+  const parts: string[] = [...intro, ...buildLookupTable(catalog, byUnit, includeSummary)];
 
   if (noMainFt.length > 0) {
     parts.push("", "## 主 FT が無い単位", "", "| 単位 ID | 理由 |", "| --- | --- |");
@@ -374,7 +415,7 @@ function renderFtMapMarkdown(result: CollectAnnotatedTestsResult): string {
   }
   parts.push("");
 
-  return parts.join("\n");
+  return parts;
 }
 
 function buildLookupTable(
@@ -598,7 +639,7 @@ function evaluateTitleExpression(
 function titlesFromMappedCases(
   mapCall: ts.CallExpression,
   sf: ts.SourceFile,
-): Array<{ title: string; elementLine: number | null }> | null {
+): EachCaseTitle[] | null {
   if (!ts.isPropertyAccessExpression(mapCall.expression)) return null;
   const source = arrayLiteralForEachTable(mapCall.expression.expression, sf);
   if (source == null) return null;
@@ -611,39 +652,40 @@ function titlesFromMappedCases(
   }
   const head = returned.elements[0];
   if (head == null) return null;
-  const titles: Array<{ title: string; elementLine: number | null }> = [];
+  const titles: EachCaseTitle[] = [];
   for (const element of source.elements) {
     if (!ts.isStringLiteralLike(element)) return null;
     const title = evaluateTitleExpression(head, paramName, element.text);
     if (title == null) return null;
-    titles.push({ title, elementLine: null });
+    titles.push({ title, elementLine: null, element: null });
   }
   return titles;
 }
 
-function titlesFromEachTable(node: ts.ArrayLiteralExpression, sf: ts.SourceFile): Array<{ title: string; elementLine: number }> {
-  const titles: Array<{ title: string; elementLine: number }> = [];
+function titlesFromEachTable(node: ts.ArrayLiteralExpression, sf: ts.SourceFile): EachCaseTitle[] {
+  const titles: EachCaseTitle[] = [];
   for (const element of node.elements) {
     const elementLine = line1(element, sf);
     if (ts.isStringLiteralLike(element)) {
-      titles.push({ title: element.text, elementLine });
+      titles.push({ title: element.text, elementLine, element });
       continue;
     }
     if (ts.isArrayLiteralExpression(element) && element.elements.length > 0) {
       const head = element.elements[0];
-      if (head && ts.isStringLiteralLike(head)) titles.push({ title: head.text, elementLine });
+      if (head && ts.isStringLiteralLike(head)) {
+        titles.push({ title: head.text, elementLine, element });
+      }
       continue;
     }
     const fromObject = titleFromObjectLiteralElement(element);
-    if (fromObject != null) titles.push({ title: fromObject, elementLine });
+    if (fromObject != null) {
+      titles.push({ title: fromObject, elementLine, element });
+    }
   }
   return titles;
 }
 
-function titlesFromEachArgWithLines(
-  tableArg: ts.Expression,
-  sf: ts.SourceFile,
-): Array<{ title: string; elementLine: number | null }> {
+function titlesFromEachArgWithLines(tableArg: ts.Expression, sf: ts.SourceFile): EachCaseTitle[] {
   const mapCall = mapCallOf(tableArg, sf);
   if (mapCall != null) {
     const mapped = titlesFromMappedCases(mapCall, sf);
