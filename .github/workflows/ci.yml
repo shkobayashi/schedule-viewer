@@ -1,0 +1,233 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      frontend: ${{ steps.filter.outputs.frontend }}
+      rust: ${{ steps.filter.outputs.rust }}
+      manual: ${{ steps.filter.outputs.manual }}
+      agentdocs: ${{ steps.filter.outputs.agentdocs }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: filter
+        run: |
+          BASE="${{ github.event.pull_request.base.sha }}"
+          HEAD="${{ github.sha }}"
+          git diff --name-only "$BASE" "$HEAD" | bash scripts/ci-changed-path-flags.sh
+
+  frontend:
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run version:check
+      - run: npm run build
+      - run: npm run lint
+      - run: npm run check:mcp-tool-names
+      - run: npm run check:operation-entries
+      - run: npm run check:regression-coverage
+      # Circular imports: madge vs scripts/madge-circular-baseline.json (non-zero cycles fail the job).
+      - run: npm run check:madge-circular-baseline
+      - run: npm run test:ci
+      # jscpd only. The script always exits 0. Above scripts/check-architecture-warn.mjs --threshold it logs a warning.
+      - run: npm run check:architecture-warn
+      - run: npm run check:schedule
+      - run: npm run check:calendar
+      - run: npm run check:members
+      - run: node --test scripts/how-to-citations.test.mjs
+      - run: npm run build:validate-skill
+      - name: how-to manual folder has no untracked or dirty files after generation
+        run: test -z "$(git status --porcelain .cursor/skills/how-to/manual/)"
+      - name: npm audit report (moderate, non-failing)
+        run: |
+          set +e
+          npm audit --audit-level=moderate 2>&1 | tee "${RUNNER_TEMP}/npm-audit-moderate.log"
+          code=$?
+          {
+            echo "### npm audit (moderate and above, informational)"
+            echo ""
+            if [ "$code" -eq 0 ]; then
+              echo "No moderate-or-higher vulnerabilities reported."
+            else
+              echo "**Findings present.** This step does not fail the job. \`npm audit --audit-level=high\` below still fails on high and critical."
+            fi
+            echo ""
+            echo '```'
+            cat "${RUNNER_TEMP}/npm-audit-moderate.log"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+      - run: npm audit --audit-level=high
+      - run: git diff --exit-code src/model/generated docs/schedule.schema.json .cursor/skills/write-schedule/schedule.schema.json .cursor/skills/write-schedule/scripts/validate-schedule.bundle.mjs docs/calendar.schema.json .cursor/skills/write-calendar/calendar.schema.json .cursor/skills/write-calendar/scripts/validate-calendar.bundle.mjs docs/members.schema.json .cursor/skills/write-members/members.schema.json .cursor/skills/write-members/scripts/validate-members.bundle.mjs docs/workspace.schema.json .cursor/skills/write-workspace/workspace.schema.json .cursor/skills/write-workspace/scripts/validate-workspace.bundle.mjs docs/field-extensions.schema.json .cursor/skills/write-fields/field-extensions.schema.json .cursor/skills/write-fields/scripts/validate-field-extensions.bundle.mjs docs/colors.schema.json .cursor/skills/write-colors/colors.schema.json .cursor/skills/write-colors/scripts/validate-colors.bundle.mjs docs/user-manual.md docs/user-manual/getting-started.md docs/user-manual/find-by-intent.md docs/user-manual/tutorial.md docs/user-manual/features.md docs/user-manual/privacy.md .cursor/skills/how-to/manual/user-manual.md .cursor/skills/how-to/manual/getting-started.md .cursor/skills/how-to/manual/find-by-intent.md .cursor/skills/how-to/manual/tutorial.md .cursor/skills/how-to/manual/features.md .cursor/skills/how-to/manual/privacy.md
+
+  rust:
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run version:check
+      - name: Install Linux packages for Tauri
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            build-essential \
+            curl \
+            wget \
+            file \
+            libxdo-dev \
+            libssl-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            xdg-utils
+      - id: rust-toolchain
+        name: Read rust-toolchain.toml
+        shell: bash
+        run: |
+          channel=$(sed -n 's/^channel = "\([^"]*\)"/\1/p' rust-toolchain.toml)
+          components=$(sed -n 's/^components = \[\(.*\)\]/\1/p' rust-toolchain.toml | tr -d ' "')
+          if [ -z "$channel" ] || [ -z "$components" ]; then
+            echo "rust-toolchain.toml must set channel and components" >&2
+            exit 1
+          fi
+          echo "channel=$channel" >> "$GITHUB_OUTPUT"
+          echo "components=$components" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master 2026-10-16
+        with:
+          toolchain: ${{ steps.rust-toolchain.outputs.channel }}
+          components: ${{ steps.rust-toolchain.outputs.components }}
+      - name: Install xvfb (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        run: sudo apt-get update && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y xvfb
+      - run: cargo clippy -- -D warnings
+        working-directory: src-tauri
+      - name: cargo test (Linux, excluding mcp_running_app)
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: src-tauri
+        run: cargo test --locked --lib --test mcp_stdio_client
+      - name: cargo test (Windows, excluding mcp_running_app)
+        if: matrix.os == 'windows-latest'
+        working-directory: src-tauri
+        run: cargo test --locked --lib --test mcp_stdio_client
+      - name: Install cargo-audit
+        if: matrix.os == 'ubuntu-latest'
+        uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2
+        with:
+          tool: cargo-audit@0.23.0
+      - name: cargo audit (report only, non-failing)
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: src-tauri
+        run: |
+          set +e
+          cargo audit 2>&1 | tee "${RUNNER_TEMP}/cargo-audit.log"
+          code=$?
+          {
+            echo "### cargo audit (informational)"
+            echo ""
+            if [ "$code" -eq 0 ]; then
+              echo "No vulnerabilities reported by \`cargo audit\`."
+            else
+              echo "**Findings present.** This step does not fail the job yet (warn-only; see docs/development.md)."
+            fi
+            echo ""
+            echo '```'
+            cat "${RUNNER_TEMP}/cargo-audit.log"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+
+  agentdocs:
+    needs: changes
+    if: needs.changes.outputs.agentdocs == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - run: npm run check:agent-docs
+      - run: node --test scripts/check-agent-docs.test.mjs
+
+  manual:
+    needs: changes
+    if: needs.changes.outputs.manual == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run build:manual-site
+      - run: node --test scripts/how-to-citations.test.mjs
+      - run: npm run build:validate-skill
+      - name: how-to manual folder has no untracked or dirty files after generation
+        run: test -z "$(git status --porcelain .cursor/skills/how-to/manual/)"
+      - run: git diff --exit-code docs/user-manual.md docs/user-manual/getting-started.md docs/user-manual/find-by-intent.md docs/user-manual/tutorial.md docs/user-manual/features.md docs/user-manual/privacy.md .cursor/skills/how-to/manual/user-manual.md .cursor/skills/how-to/manual/getting-started.md .cursor/skills/how-to/manual/find-by-intent.md .cursor/skills/how-to/manual/tutorial.md .cursor/skills/how-to/manual/features.md .cursor/skills/how-to/manual/privacy.md
+
+  ci:
+    name: ci
+    needs: [changes, frontend, rust, manual, agentdocs]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require successful jobs
+        run: |
+          if [ "${{ needs.changes.result }}" != "success" ]; then
+            echo "changes job did not succeed"
+            exit 1
+          fi
+          if [ "${{ needs.changes.outputs.frontend }}" = "true" ] && [ "${{ needs.frontend.result }}" != "success" ]; then
+            echo "frontend job did not succeed"
+            exit 1
+          fi
+          if [ "${{ needs.changes.outputs.rust }}" = "true" ] && [ "${{ needs.rust.result }}" != "success" ]; then
+            echo "rust job did not succeed"
+            exit 1
+          fi
+          if [ "${{ needs.changes.outputs.manual }}" = "true" ] && [ "${{ needs.manual.result }}" != "success" ]; then
+            echo "manual job did not succeed"
+            exit 1
+          fi
+          if [ "${{ needs.changes.outputs.agentdocs }}" = "true" ] && [ "${{ needs.agentdocs.result }}" != "success" ]; then
+            echo "agentdocs job did not succeed"
+            exit 1
+          fi

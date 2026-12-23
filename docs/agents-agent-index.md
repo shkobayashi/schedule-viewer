@@ -1,0 +1,95 @@
+# エージェント向け索引（地図・スキル・作業）
+
+[AGENTS.md](../AGENTS.md) は **8 原則** のみ。ここに索引と運用メモを置く。
+
+## 先に読む文書
+
+質問に合う文書だけを読む。広く検索してからソースを開かない。
+
+| 知りたいこと | 文書 |
+| --- | --- |
+| 利用者の操作 | [user-manual.md](user-manual.md)。手順は [getting-started](user-manual/getting-started.md)、[find-by-intent](user-manual/find-by-intent.md)、[tutorial](user-manual/tutorial.md)、[features](user-manual/features.md) |
+| 操作の入口（内部表） | [operation-entries.md](operation-entries.md) |
+| 画面と機能の挙動、機能 ID | [external-spec.md](external-spec.md) |
+| 仕様を足すときの影響 | [feature-checklist.md](feature-checklist.md) |
+| JSON とアプリデータ | [data-format.md](data-format.md)、`docs/*.schema.json` |
+| 構成、Tauri、描画、層と import | [internal-spec.md](internal-spec.md)「コードの境界」（**詳細の正本**） |
+| 機能の移行と新規設計の原則（機能の移行と新規設計のときだけ） | [architecture-principles.md](architecture-principles.md) |
+| 循環 import と CI | [model-circular-import-plan.md](model-circular-import-plan.md) |
+| テスト | [test-spec.md](test-spec.md) |
+| 環境・CI・リリース | [development.md](development.md) |
+| ブランチとリリース | [development.md](development.md)（ブランチと CI、リリース） |
+| 方針・ロードマップ | [PLANNING.md](PLANNING.md) |
+| 残している作業上の決定（#541、#436、PR599 の教訓） | [standing-decisions.md](standing-decisions.md) |
+| UI デザイン #449 | [design/benchmark.md](design/benchmark.md)、[inventory.md](design/inventory.md) |
+| 同じ変更で揃える文書 | [agents-doc-update-map.md](agents-doc-update-map.md) |
+| 段階の手順と実測記録 | [work-phases/SKILL.md](../.cursor/skills/work-phases/SKILL.md)、[agents-phase-log.md](agents-phase-log.md) |
+| 事故例 | [agents-pitfall-examples.md](agents-pitfall-examples.md) |
+| Issue #490 作業記録（分析・D0–D2 対応表） | [agents-d0-inventory.md](agents-d0-inventory.md) |
+| Issue #490 本文更新案（人手） | [agents-d1-issue-490-proposal.md](agents-d1-issue-490-proposal.md) |
+| 概要 | [README.md](../README.md) |
+
+## 機能フォルダへ移す前の領域メモ
+
+吹き出しの作業はこれまでどおり [src/features/speech-bubble/AGENTS.md](../src/features/speech-bubble/AGENTS.md) から始める。ほかの領域はまだ `src/features/<feature>/` フォルダが無い。それらを実装・レビューするときは、`docs/feature-notes/` 配下の対応する文書を読む。のちにこれらの文書は `git mv` で `src/features/<feature>/docs/` へ移せる。
+
+| 領域 | 文書 | いつ読むか |
+| --- | --- | --- |
+| タイムラインチャート | [feature-notes/timeline-chart.md](feature-notes/timeline-chart.md) | チャート、パン、線モード、タスクバー、期間端 |
+| 左サイドバー | [feature-notes/sidebar.md](feature-notes/sidebar.md) | 並べ替え、札、選択、行の寄せ |
+| 詳細パネル | [feature-notes/detail-panel.md](feature-notes/detail-panel.md) | 詳細の保存、一括編集、件数切替 |
+| ダイアログとメニュー | [feature-notes/dialogs-menus.md](feature-notes/dialogs-menus.md) | メニュー位置、ダイアログの焦点とスクロール |
+| 絞り込みと候補 | [feature-notes/filters-candidates.md](feature-notes/filters-candidates.md) | 候補一覧、強調行、空表示 |
+| 説明半透明 | [feature-notes/explain-overlay.md](feature-notes/explain-overlay.md) | 説明の印、試しの計画、読み取り |
+| Tauri とファイル | [feature-notes/tauri-and-files.md](feature-notes/tauri-and-files.md) | 起動、ファイル、複数ウィンドウ、更新 |
+| MCP とスキル | [feature-notes/mcp-and-skills.md](feature-notes/mcp-and-skills.md) | MCP 応答、read-screen、同梱スキル |
+| 文書とテスト | [feature-notes/docs-and-tests.md](feature-notes/docs-and-tests.md) | 文書の書き方、計画条件の試験、回帰文書 |
+
+## コードの境界（要約）
+
+詳細・層の表・自動検査の列挙は [internal-spec.md](internal-spec.md) が正本。要約だけ:
+
+- 依存: `App` / `components` → `operations`（操作 ID と入口定義）・`hooks`（実行と状態）→ `model`（純粋関数）。`model` は `hooks` / `components` / `operations` を import しない
+- 循環 import: `npm run check:madge-circular-baseline`（CI **エラー**、現状 0 件）
+- jscpd は警告のまま（`check:architecture-warn`。上限は [check-architecture-warn.mjs](../scripts/check-architecture-warn.mjs) の `--threshold`）。coverage は CI の `test:ci` の中のカバレッジが [vitest.config.ts](../vitest.config.ts) の `coverage.thresholds` を下回ると失敗する（上げ方は [development.md](development.md)）
+- Issue #490 の段 8 作業指示（C/T/M 順、#491 を混ぜない、D0–D2）: [PLANNING.md](PLANNING.md) / Issue #490 / [model-circular-import-plan.md](model-circular-import-plan.md) — **恒久原則ではない**
+
+## スキルとルール
+
+計画には読むスキル名と節を書く。名指しが無いときは `description` が合うスキルを 1 つ。`implement-change` は指定節に対応する [references/](../.cursor/skills/implement-change/references/) と、常に入口の「着手前」；終了前は入口の「完了条件」。
+
+| 用途 | スキル |
+| --- | --- |
+| アプリ実装・文書・テスト | [implement-change](../.cursor/skills/implement-change/SKILL.md)（入口。細目は [references/](../.cursor/skills/implement-change/references/)） |
+| リリース・CI・配布 | [cut-release](../.cursor/skills/cut-release/SKILL.md) |
+| 操作マニュアル Pages | [publish-user-manual](../.cursor/skills/publish-user-manual/SKILL.md) |
+| 全体レビュー | [review-project](../.cursor/skills/review-project/SKILL.md) |
+| 計画実装のレビュー・PR レビュー | [review-pr](../.cursor/skills/review-pr/SKILL.md)（観点は [reference.md](../.cursor/skills/review-pr/reference.md)） |
+| 挙動レビュー（読むだけ・名指し） | [review-behavior](../.cursor/agents/review-behavior.md)。親が `/review-behavior` で起動。手順の正本は [review-pr](../.cursor/skills/review-pr/SKILL.md) |
+| 承認済み計画の実装（ステップごと） | [builder](../.cursor/agents/builder.md)。親が [plan-then-build.mdc](../.cursor/rules/plan-then-build.mdc) に従い、1 ステップずつ渡す。手順の正本は [implement-change](../.cursor/skills/implement-change/SKILL.md) |
+| 計画からマージまでの段階 | [work-phases](../.cursor/skills/work-phases/SKILL.md) |
+| 起動中スケジュール相談 | [schedule-talk](../.cursor/skills/schedule-talk/SKILL.md) |
+| `/consult` 相談モード | [consult](../.cursor/skills/consult/SKILL.md) + [session.md](../.cursor/skills/consult/references/session.md) + [consult.mdc](../.cursor/rules/consult.mdc) |
+| 起動中の相談・試し計画（Issue #490 #344） | [schedule-talk/references/consultation-flow.md](../.cursor/skills/schedule-talk/references/consultation-flow.md) |
+| 吹き出し機能 | 機能 [AGENTS.md](../src/features/speech-bubble/AGENTS.md)（[ファイル索引](../src/features/speech-bubble/AGENTS.md#ファイル索引) と話題表）と話題別 `docs/`（表の「いつ読むか」で必要な文書を開く。例 [click-and-edit.md](../src/features/speech-bubble/docs/click-and-edit.md)） |
+| 日本語（チャット含む） | [japanese-prose.mdc](../.cursor/rules/japanese-prose.mdc) **J1–J5**、[japanese-prose-examples.md](japanese-prose-examples.md)、[分析](japanese-prose-principles-analysis.md) |
+| スケジュール JSON | write-schedule（他リポジトリ可） |
+| メンバー / カレンダー / 色 / workspace / 拡張項目 | write-members, write-calendar, write-colors, write-workspace, write-fields |
+| スケジュール schema | [update-schedule-schema](../.cursor/skills/update-schedule-schema/SKILL.md) |
+
+ブランチとリリースは development と cut-release が正本である（v2.0.0 出荷後、統合は `develop` のみ。旧 `next` は廃止）。スキルリンクは SKILL から `../../../AGENTS.md` のように相対パス。
+
+スキルの分割・更新はエージェントが同じ作業で行う。半分以上の節が不要なら種類別スキルへ分ける（スキーマ変更は update-schedule-schema のまま）。毎回 2 つの実装スキルを読む計画になっているときは 1 つに戻す。
+
+レビュー指摘を直すとき、再発防止はテスト・lint・スキーマ検査・既存 check で止められるならその検査を先に足し、足りないときだけ該当 SKILL 節へ同じ変更で足す（review-pr）。計画だけの指摘は足さない。`write-*` へアプリ実装手順を書かない。
+
+日本語: [japanese-prose.mdc](../.cursor/rules/japanese-prose.mdc)（J1–J5、**チャット含む**）と [japanese-prose-examples.md](japanese-prose-examples.md)。相談: [consult.mdc](../.cursor/rules/consult.mdc) + [consult/SKILL.md](../.cursor/skills/consult/SKILL.md) + [session.md](../.cursor/skills/consult/references/session.md)
+
+## 作業の進め方
+
+- GitHub Issue は gh を使う
+- 個人の好みとマシン固有の事実は `.cursor/rules/personal.local.mdc`（Git 外）。`AGENTS.md` に Learned User Preferences / Workspace Facts を足さない。実行状態は `.cursor/hooks/state/`
+- デスクトップ: `npm run tauri dev`（[development.md](development.md)）。`src-tauri/target/debug/schedule-viewer` を直接開かない。UI は `http://localhost:1420/`。`schedule-viewer --mcp` は画面プロセスと別
+- Cloud Agent: **マージ済み PR の head ブランチへ push しない**（続きは新ブランチ・新 PR）。amend / force-push / rebase 禁止 — [development.md](development.md)「Cursor Cloud Agent」（P-AG-03）。リポジトリの [`.cursor/hooks.json`](../.cursor/hooks.json) が履歴書き換え系 git を `beforeShellExecution` で拒否する（#553 項目 6。手順は development の同節）
+- 計画・実装・レビューを分けるとき: [work-phases/SKILL.md](../.cursor/skills/work-phases/SKILL.md)。マージ可能になったら [agents-phase-log.md](agents-phase-log.md) に `verified_head_sha` と **phase-history**（フェンス内 YAML）のエントリを足す
+- 文書を短くするとき: [agents-d0-inventory.md](agents-d0-inventory.md)（§1・§6–§7）。Issue #490 D0–D2 は同ファイル §4。届け方: `develop` 向けの feature ブランチ（歴史的経路は節内の記述を参照）

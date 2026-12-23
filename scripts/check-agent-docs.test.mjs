@@ -1,0 +1,438 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+import {
+  CLAUSE_MOVE_SPLIT_REL,
+  collectAgentDocRelPaths,
+  collectLinkErrors,
+  collectRestoredUniversalRuleErrors,
+  collectSlimSkillStructureErrors,
+  extractMarkdownLinkTargets,
+  markdownForLinkScan,
+  parseClauseMoveTable,
+  resolveRelativeFileLink,
+  stripFencedCodeBlocks,
+  validateSkillFrontmatter,
+} from "./check-agent-docs.mjs";
+import { collectFeatureFileIndexErrors } from "./feature-file-index.mjs";
+
+const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+const repoSplitDoc = fs.readFileSync(
+  path.join(repoRoot, CLAUSE_MOVE_SPLIT_REL),
+  "utf8",
+);
+
+function clauseTableErrors(splitMarkdown) {
+  return parseClauseMoveTable(splitMarkdown).errors;
+}
+
+function writeMinimalAgentDocRoot(root) {
+  fs.mkdirSync(path.join(root, "docs"), { recursive: true });
+  fs.mkdirSync(path.join(root, ".cursor/rules"), { recursive: true });
+  fs.writeFileSync(path.join(root, "AGENTS.md"), "agent doc checker fixture root\n");
+}
+
+function tempRepoRoot() {
+  return fs.mkdtempSync(path.join(os.tmpdir(), "check-agent-docs-"));
+}
+
+test("stripFencedCodeBlocks removes fenced links", () => {
+  const md = "See [ok](ok.md)\n```md\n[hidden](missing.md)\n```\n";
+  const stripped = stripFencedCodeBlocks(md);
+  assert.deepEqual(extractMarkdownLinkTargets(stripped), ["ok.md"]);
+});
+
+test("collectAgentDocRelPaths includes architecture-principles.md when present", () => {
+  const root = tempRepoRoot();
+  writeMinimalAgentDocRoot(root);
+  fs.mkdirSync(path.join(root, ".cursor/skills"), { recursive: true });
+  assert.ok(
+    !collectAgentDocRelPaths(root).includes("docs/architecture-principles.md"),
+  );
+  fs.writeFileSync(
+    path.join(root, "docs/architecture-principles.md"),
+    "architecture principles stub\n",
+  );
+  const rels = collectAgentDocRelPaths(root);
+  assert.ok(rels.includes("docs/architecture-principles.md"));
+});
+
+test("broken relative link in architecture-principles.md fails", () => {
+  const root = tempRepoRoot();
+  writeMinimalAgentDocRoot(root);
+  fs.mkdirSync(path.join(root, ".cursor/skills"), { recursive: true });
+  fs.writeFileSync(
+    path.join(root, "docs/architecture-principles.md"),
+    "[x](missing-target.md)\n",
+  );
+  const errors = collectLinkErrors(root);
+  assert.ok(errors.some((e) => e.includes("docs/architecture-principles.md")));
+  assert.ok(errors.some((e) => e.includes("broken relative link")));
+});
+
+test("collectAgentDocRelPaths includes nested feature AGENTS and docs", () => {
+  const root = tempRepoRoot();
+  writeMinimalAgentDocRoot(root);
+  fs.mkdirSync(path.join(root, ".cursor/skills"), { recursive: true });
+  fs.mkdirSync(path.join(root, "src/features/demo"), { recursive: true });
+  fs.mkdirSync(path.join(root, "src/features/demo/docs"), { recursive: true });
+  fs.writeFileSync(path.join(root, "src/features/demo/AGENTS.md"), "nested agents\n");
+  fs.writeFileSync(path.join(root, "src/features/demo/docs/guide.md"), "guide\n");
+  const rels = collectAgentDocRelPaths(root);
+  assert.ok(rels.includes("src/features/demo/AGENTS.md"));
+  assert.ok(rels.includes("src/features/demo/docs/guide.md"));
+});
+
+test("collectAgentDocRelPaths includes feature-notes and skill-root reference.md", () => {
+  const root = tempRepoRoot();
+  writeMinimalAgentDocRoot(root);
+  fs.mkdirSync(path.join(root, "docs/feature-notes"), { recursive: true });
+  fs.writeFileSync(path.join(root, "docs/feature-notes/demo.md"), "note\n");
+  fs.mkdirSync(path.join(root, ".cursor/skills/demo"), { recursive: true });
+  fs.writeFileSync(path.join(root, ".cursor/skills/demo/reference.md"), "ref\n");
+  const rels = collectAgentDocRelPaths(root);
+  assert.ok(rels.includes("docs/feature-notes/demo.md"));
+  assert.ok(rels.includes(".cursor/skills/demo/reference.md"));
+});
+
+test("broken relative link in nested feature doc fails", () => {
+  const root = tempRepoRoot();
+  writeMinimalAgentDocRoot(root);
+  fs.mkdirSync(path.join(root, ".cursor/skills"), { recursive: true });
+  fs.mkdirSync(path.join(root, "src/features/demo/docs"), { recursive: true });
+  fs.writeFileSync(
+    path.join(root, "src/features/demo/docs/broken.md"),
+    "[x](missing-target.md)\n",
+  );
+  const errors = collectLinkErrors(root);
+  assert.ok(
+    errors.some((e) => e.includes("src/features/demo/docs/broken.md")),
+  );
+  assert.ok(errors.some((e) => e.includes("broken relative link")));
+});
+
+test("resolveRelativeFileLink rejects broken relative link", () => {
+  const root = tempRepoRoot();
+  const docsDir = path.join(root, "docs");
+  fs.mkdirSync(docsDir, { recursive: true });
+  fs.mkdirSync(path.join(root, ".cursor/skills"), { recursive: true });
+  fs.mkdirSync(path.join(root, ".cursor/rules"), { recursive: true });
+  fs.writeFileSync(path.join(root, "AGENTS.md"), "stub\n");
+  fs.writeFileSync(
+    path.join(docsDir, "agents-a.md"),
+    "[x](../missing.md)\n",
+  );
+  const errors = collectLinkErrors(root);
+  assert.ok(errors.some((e) => e.includes("broken relative link")));
+});
+
+test("validateSkillFrontmatter rejects missing description", () => {
+  const content = `---
+name: sample-skill
+---
+
+# body
+`;
+  const errors = validateSkillFrontmatter(content, ".cursor/skills/sample/SKILL.md");
+  assert.deepEqual(errors, [
+    '.cursor/skills/sample/SKILL.md: frontmatter "description" is required',
+  ]);
+});
+
+test("valid relative links and frontmatter pass in fixture tree", () => {
+  const root = tempRepoRoot();
+  fs.writeFileSync(path.join(root, "AGENTS.md"), "[map](docs/agents-map.md)\n");
+  fs.mkdirSync(path.join(root, "docs"), { recursive: true });
+  fs.writeFileSync(path.join(root, "docs", "agents-map.md"), "ok\n");
+  fs.mkdirSync(path.join(root, ".cursor/skills/demo"), { recursive: true });
+  fs.writeFileSync(
+    path.join(root, ".cursor/skills/demo/SKILL.md"),
+    `---
+name: demo
+description: Demo skill for fixture.
+---
+
+[rule](../../rules/demo.mdc)
+`,
+  );
+  fs.mkdirSync(path.join(root, ".cursor/rules"), { recursive: true });
+  fs.writeFileSync(path.join(root, ".cursor/rules/demo.mdc"), "ok\n");
+  const errors = collectLinkErrors(root);
+  assert.deepEqual(errors, []);
+});
+
+test("check-agent-docs passes on repository agent-doc tree", () => {
+  const result = spawnSync(process.execPath, ["scripts/check-agent-docs.mjs"], {
+    encoding: "utf8",
+    cwd: repoRoot,
+  });
+  assert.equal(
+    result.status,
+    0,
+    result.stderr || result.stdout || "check-agent-docs exited non-zero",
+  );
+  assert.match(result.stdout, /AGENTS\.md: \d+ bytes/);
+});
+
+test("resolveRelativeFileLink accepts external URL without file check", () => {
+  const root = tempRepoRoot();
+  const result = resolveRelativeFileLink(
+    root,
+    "AGENTS.md",
+    "https://example.com/doc.md",
+  );
+  assert.equal(result.ok, true);
+});
+
+test("resolveRelativeFileLink accepts existing directory target", () => {
+  const root = tempRepoRoot();
+  fs.mkdirSync(path.join(root, "docs"), { recursive: true });
+  fs.writeFileSync(path.join(root, "AGENTS.md"), "stub\n");
+  const result = resolveRelativeFileLink(root, "AGENTS.md", "docs");
+  assert.equal(result.ok, true);
+});
+
+test("inline backtick link is ignored after fence strip", () => {
+  const md = "Example `[broken](missing.md)` in prose.\n";
+  const stripped = markdownForLinkScan(md);
+  assert.deepEqual(extractMarkdownLinkTargets(stripped), []);
+});
+
+test("unquoted broken prose link still fails", () => {
+  const root = tempRepoRoot();
+  fs.mkdirSync(path.join(root, "docs"), { recursive: true });
+  fs.mkdirSync(path.join(root, ".cursor/skills"), { recursive: true });
+  fs.mkdirSync(path.join(root, ".cursor/rules"), { recursive: true });
+  fs.writeFileSync(path.join(root, "AGENTS.md"), "stub\n");
+  fs.writeFileSync(
+    path.join(root, "docs", "agents-a.md"),
+    "See [x](no-such.md) in prose.\n",
+  );
+  const errors = collectLinkErrors(root);
+  assert.ok(errors.some((e) => e.includes("broken relative link")));
+});
+
+test("validateSkillFrontmatter rejects empty quoted description", () => {
+  const content = `---
+name: sample-skill
+description: ""
+---
+
+# body
+`;
+  const errors = validateSkillFrontmatter(content, ".cursor/skills/sample/SKILL.md");
+  assert.deepEqual(errors, [
+    '.cursor/skills/sample/SKILL.md: frontmatter "description" is required',
+  ]);
+});
+
+test("clause move table rejects destination 58 for old 54", () => {
+  const split = repoSplitDoc.replace("| 54 | 57 |", "| 54 | 58 |");
+  const errors = clauseTableErrors(split);
+  assert.ok(
+    errors.some((e) => e.includes("missing or wrong required pair 54→57")),
+    errors.join("; "),
+  );
+});
+
+test("clause move table rejects missing pair for old 52", () => {
+  const split = repoSplitDoc.replace(/\| 52 \| 55 \|\n/, "");
+  const errors = clauseTableErrors(split);
+  assert.ok(
+    errors.some((e) => e.includes("missing or wrong required pair 52→55")),
+    errors.join("; "),
+  );
+});
+
+test("clause move table rejects duplicate new 55", () => {
+  const split = repoSplitDoc.replace(
+    "| 54 | 57 |",
+    "| 54 | 57 |\n| 99 | 55 |",
+  );
+  const errors = clauseTableErrors(split);
+  assert.ok(
+    errors.some((e) => e.includes("duplicate new clause 55")),
+    errors.join("; "),
+  );
+});
+
+test("clause move table rejects duplicate old 52", () => {
+  const split = repoSplitDoc.replace("| 52 | 55 |", "| 52 | 55 |\n| 52 | 56 |");
+  const errors = clauseTableErrors(split);
+  assert.ok(
+    errors.some((e) => e.includes("duplicate old clause 52")),
+    errors.join("; "),
+  );
+});
+
+test("clause move table rejects indented duplicate new 55", () => {
+  const split = repoSplitDoc.replace(
+    "| 54 | 57 |",
+    "| 54 | 57 |\n | 99 | 55 |",
+  );
+  const errors = clauseTableErrors(split);
+  assert.ok(
+    errors.some((e) => e.includes("duplicate new clause 55")),
+    errors.join("; "),
+  );
+});
+
+test("clause move table rejects single-cell malformed row", () => {
+  const split = repoSplitDoc.replace(
+    "| 53 | 56 |",
+    "| 53 | 56 |\n| not-a-pair |",
+  );
+  const errors = clauseTableErrors(split);
+  assert.ok(
+    errors.some((e) => e.includes("malformed row")),
+    errors.join("; "),
+  );
+});
+
+test("clause move table accepts indented valid mapping row", () => {
+  const split = repoSplitDoc.replace("| 53 | 56 |", " | 53 | 56 |");
+  assert.deepEqual(clauseTableErrors(split), []);
+});
+
+test("clause move table rejects mixed numeric and new header cell after data", () => {
+  const split = repoSplitDoc.replace(
+    "| 54 | 57 |",
+    "| 54 | 57 |\n| 99 | 新番号 |",
+  );
+  const errors = clauseTableErrors(split);
+  assert.ok(
+    errors.some((e) => e.includes("malformed row")),
+    errors.join("; "),
+  );
+});
+
+test("clause move table rejects mixed old header cell and numeric after data", () => {
+  const split = repoSplitDoc.replace(
+    "| 54 | 57 |",
+    "| 54 | 57 |\n| 旧番号 | 99 |",
+  );
+  const errors = clauseTableErrors(split);
+  assert.ok(
+    errors.some((e) => e.includes("malformed row")),
+    errors.join("; "),
+  );
+});
+
+test("clause move table rejects repeated header row after data", () => {
+  const split = repoSplitDoc.replace(
+    "| 54 | 57 |",
+    "| 54 | 57 |\n| 旧番号 | 新番号 |",
+  );
+  const errors = clauseTableErrors(split);
+  assert.ok(
+    errors.some((e) => e.includes("malformed row")),
+    errors.join("; "),
+  );
+});
+
+test("clause move table accepts extra mapping rows after required pairs", () => {
+  const split = repoSplitDoc.replace(
+    "| 54 | 57 |",
+    "| 54 | 57 |\n| 60 | 70 |",
+  );
+  assert.deepEqual(clauseTableErrors(split), []);
+});
+
+test("clause move table rejects malformed mapping row", () => {
+  const split = repoSplitDoc.replace(
+    "| 53 | 56 |",
+    "| fifty-three | fifty-six |",
+  );
+  const errors = clauseTableErrors(split);
+  assert.ok(
+    errors.some((e) => e.includes("malformed row")),
+    errors.join("; "),
+  );
+  assert.ok(
+    errors.some((e) => e.includes("missing or wrong required pair 53→56")),
+    errors.join("; "),
+  );
+});
+
+test("repository slim skill structure passes", () => {
+  assert.deepEqual(collectSlimSkillStructureErrors(repoRoot), []);
+});
+
+test("repository restored universal rule phrases remain", () => {
+  assert.deepEqual(collectRestoredUniversalRuleErrors(repoRoot), []);
+});
+
+test("universal rule phrase check fails when keyCode 229 is removed", () => {
+  const root = tempRepoRoot();
+  writeMinimalAgentDocRoot(root);
+  fs.cpSync(
+    path.join(repoRoot, ".cursor/skills/implement-change"),
+    path.join(root, ".cursor/skills/implement-change"),
+    { recursive: true },
+  );
+  fs.cpSync(
+    path.join(repoRoot, "docs/feature-notes"),
+    path.join(root, "docs/feature-notes"),
+    { recursive: true },
+  );
+  const screenRel = ".cursor/skills/implement-change/references/screen.md";
+  const screenAbs = path.join(root, screenRel);
+  const original = fs.readFileSync(screenAbs, "utf8");
+  fs.writeFileSync(screenAbs, original.replaceAll("keyCode", "imeKey").replaceAll("229", "0"));
+  const errors = collectRestoredUniversalRuleErrors(root);
+  assert.ok(
+    errors.some((e) => e.includes("keyCode")),
+    errors.join("; "),
+  );
+  assert.ok(
+    errors.some((e) => e.includes("229")),
+    errors.join("; "),
+  );
+});
+
+test("universal rule phrase check fails when intersection review is removed", () => {
+  const root = tempRepoRoot();
+  writeMinimalAgentDocRoot(root);
+  fs.cpSync(
+    path.join(repoRoot, ".cursor/skills/implement-change"),
+    path.join(root, ".cursor/skills/implement-change"),
+    { recursive: true },
+  );
+  fs.cpSync(
+    path.join(repoRoot, "docs/feature-notes"),
+    path.join(root, "docs/feature-notes"),
+    { recursive: true },
+  );
+  fs.mkdirSync(path.join(root, ".cursor/skills/review-pr"), { recursive: true });
+  fs.writeFileSync(
+    path.join(root, ".cursor/skills/review-pr/reference.md"),
+    "no intersection check\n",
+  );
+  const errors = collectRestoredUniversalRuleErrors(root);
+  assert.ok(
+    errors.some((e) => e.includes("表示モードとの交点")),
+    errors.join("; "),
+  );
+});
+
+test("repository feature file index is fresh", () => {
+  assert.deepEqual(collectFeatureFileIndexErrors(repoRoot), []);
+});
+
+test("check-agent-docs command fails on slim skill structure mutation", () => {
+  const root = tempRepoRoot();
+  writeMinimalAgentDocRoot(root);
+  fs.mkdirSync(path.join(root, ".cursor/skills"), { recursive: true });
+  const script = path.join(repoRoot, "scripts/check-agent-docs.mjs");
+  const result = spawnSync(process.execPath, [script, root], {
+    encoding: "utf8",
+    cwd: repoRoot,
+  });
+  assert.notEqual(result.status, 0, result.stdout || "expected non-zero exit");
+  assert.match(result.stderr, /check-agent-docs failed|must not exist|not found/);
+});

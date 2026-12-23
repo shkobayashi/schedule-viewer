@@ -1,0 +1,55 @@
+[[permission]]
+identifier = "allow-read-window-startup"
+description = "Allows reading startup assignment for the current window."
+commands.allow = ["read_window_startup"]
+
+[[permission]]
+identifier = "allow-create-schedule-window"
+description = "Allows opening a schedule in a new window."
+commands.allow = [
+  "create_schedule_window",
+  "take_pending_schedule_window_open",
+  "ack_pending_schedule_window_open",
+  "record_pending_workspace_startup_stage",
+  "record_open_new_window_diagnostic",
+]
+
+[[permission]]
+identifier = "allow-window-session"
+description = "Allows updating open-window records and focus."
+commands.allow = [
+  "register_window_focus",
+  "unregister_window_session",
+  "list_open_window_labels",
+  "close_other_schedule_windows",
+  "request_application_quit",
+  "accept_application_quit",
+  "cancel_application_quit",
+  "report_startup_settled",
+  "report_external_schedule_drop_ready",
+  "request_application_update",
+  "begin_application_update_install",
+  "accept_application_update",
+  "complete_application_update_recovery",
+  "complete_application_exit_recovery_flush",
+  "cancel_application_update",
+  "sync_application_update_ui",
+  "read_focused_window_label",
+  "is_any_schedule_window_focused",
+  "show_application_update_background_notification",
+  "fetch_beta_release_tags",
+  "save_beta_installer",
+  "recovery_live_action",
+  "recovery_close_action",
+  "window_close_quit_equivalent",
+  "release_schedule_recovery",
+]
+
+[[permission]]
+identifier = "allow-schedule-peer-notice"
+description = "Allows cross-window file update notices."
+commands.allow = [
+  "emit_schedule_peer_notice",
+  "show_schedule_peer_notification",
+  "focus_schedule_window",
+]

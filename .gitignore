@@ -1,0 +1,52 @@
+# --- Node / フロントエンド ---
+node_modules/
+dist/
+dist-ssr/
+site/
+dist-msix/
+*.local
+# tsc -b が参照プロジェクト（vite.config.ts）から出す
+*.tsbuildinfo
+vite.config.js
+vite.config.d.ts
+
+# --- Rust / Tauri ---
+/src-tauri/target/
+
+# --- ログ ---
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# --- コード署名（リポジトリへ置かない） ---
+*.pfx
+*.pem
+
+# --- 環境変数 ---
+.env
+.env.*
+
+# --- エディタ / IDE ---
+.cursor/hooks/state/
+.cursor/hooks/logs/
+.cursor/rules/*.local.mdc
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+target/menu-paint-probe-sample.jsonl
+target/menu-paint-probe.jsonl
+target/grip-cursor-probe.jsonl
+.playwright-mcp/
+test-results/
