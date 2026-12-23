@@ -203,6 +203,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `view-appearance.spec.ts` | removes the task and the predecessor line after the delete is confirmed | TC-EDIT-09 |
 | `view-appearance.spec.ts` | restores the survey note and the design link after delete and undo, and leaves the selection empty | RG-S3-10 |
 | `view-appearance.spec.ts` | scrolls milestone names to the right edge, ellipsizes past 24 characters, and shows the full name on hover | TC-VIEW-04 |
+| `milestone-links.spec.ts` | shows a month/day chip while dragging a milestone and hides it on drop | TC-EDIT-07 |
 | `view-appearance.spec.ts` | scrolls the highlighted milestone into view and leaves the value unchanged on Enter | TC-EDIT-04i |
 | `view-appearance.spec.ts` | selects from the bar and the row and clears on the background | TC-EDIT-01 |
 | `view-appearance.spec.ts` | shows tentative hatch, committed solid bar, and no 未確定 in the task list | TC-VIEW-12 |
@@ -1180,9 +1181,31 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `adds fewer days for narrow half-width names than full-width names` | VIEW-04 |
 | 同上 | `does not extend when labels already fit the base range` | VIEW-04 |
 | 同上 | `extends for month header labels past the base right edge` | VIEW-04 |
-| `milestoneHoverLabel.test.ts` | `wraps within the chart width and shifts left when needed` | VIEW-04 |
+| `milestoneHoverLabel.test.ts` | `resolveMilestoneHover_returnsDateWhenNameIsNotTruncated` | VIEW-04 |
+| 同上 | `resolveMilestoneHover_returnsFullNameAndDateWhenNameIsTruncated` | VIEW-04 |
+| 同上 | `resolveMilestoneHover_returnsDateWhenNameIsEmpty` | VIEW-04 |
+| 同上 | `layoutMilestoneDateChip_placesChipAboveNameWithoutCoveringIt` | VIEW-04 |
+| 同上 | `layoutMilestoneDateChip_keepsChipInsideChartWhenNearRightEdge` | VIEW-04 |
+| 同上 | `layoutMilestoneDateChip_doesNotOverlapFullNameOverlay` | VIEW-04 |
+| 同上 | `layoutMilestoneDateChip_firstLaneNarrowChartDoesNotOverlapFullName` | VIEW-04 |
+| 同上 | `layoutMilestoneDateChip_formatsDateAsMonthSlashDay` | VIEW-04 |
+| 同上 | `wraps within the chart width and shifts left when needed` | VIEW-04 |
 | 同上 | `aligns the block top with the label top` | VIEW-04 |
 | 同上 | `truncates with an ellipsis when the text exceeds max height` | VIEW-04 |
+| 同上 | `keeps diamond gap math for labelX and labelTopY` | VIEW-04 |
+| `milestoneDragDate.test.ts` | `previewMilestoneDateForDrag_roundsDeltaPxToDropDate` | EDIT-07 |
+| 同上 | `previewMilestoneDateForDrag_movesDateBackwardWhenDraggedLeft` | EDIT-07 |
+| `MilestoneDateDisplay.dom.test.tsx` | `milestoneDateDisplay_shortNameHoverShowsMonthSlashDayChip` | VIEW-04 |
+| 同上 | `milestoneDateDisplay_emptyNameHoverShowsDateChip` | VIEW-04 |
+| 同上 | `milestoneDateDisplay_truncatedHoverChipDoesNotOverlapFullName` | VIEW-04 |
+| 同上 | `milestoneDateDisplay_truncatedNameHoverShowsFullNameAndDateChip` | VIEW-04 |
+| 同上 | `milestoneDateDisplay_hoverLeaveHidesDateChip` | VIEW-04 |
+| 同上 | `milestoneDateDisplay_hoverThenLinkModeHidesOverlayAndChip` | VIEW-04 |
+| 同上 | `milestoneDateDisplay_linkModeHoverShowsNoDateChip` | VIEW-04 |
+| 同上 | `milestoneDateDisplay_dragShowsLiveMonthSlashDayChipAndHidesOnDrop` | EDIT-07 |
+| 同上 | `milestoneDateDisplay_dragHidesHoverFullNameOverlay` | VIEW-04, EDIT-07 |
+| 同上 | `milestoneDateDisplay_rightEdgeChipStaysInsideChart` | VIEW-04 |
+| 同上 | `milestoneDateDisplay_dragDoesNotToggleGuideLine` | EDIT-07 |
 | `nonWorkingDay.test.ts` | `defaults to Sat/Sun when calendar is null` | VIEW-09 |
 | 同上 | `respects workingDays override on weekends` | VIEW-09, SET-03 |
 | 同上 | `treats an empty weekends list as no weekday holidays` | VIEW-09 |

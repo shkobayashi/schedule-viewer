@@ -578,6 +578,29 @@ test("scrolls milestone names to the right edge, ellipsizes past 24 characters, 
     playgroundMilestones.find((name) => name.startsWith(prefix)) ?? fullName;
   await expect(overlay).toContainText(hoveredFull);
   expect(hoveredFull.length).toBeGreaterThan(chartLabel!.length);
+  const chip = page.locator(".milestone-date-chip");
+  await expect(chip).toBeVisible();
+  const chipText = (await chip.textContent())?.trim() ?? "";
+  expect(chipText).toMatch(/^\d{1,2}\/\d{1,2}$/);
+  const chipBox = await chip.boundingBox();
+  const overlayBox = await overlay.boundingBox();
+  expect(chipBox).not.toBeNull();
+  expect(overlayBox).not.toBeNull();
+  if (!chipBox || !overlayBox) throw new Error("chip or overlay box missing");
+  const overlapX =
+    chipBox.x < overlayBox.x + overlayBox.width &&
+    chipBox.x + chipBox.width > overlayBox.x;
+  const overlapY =
+    chipBox.y < overlayBox.y + overlayBox.height &&
+    chipBox.y + chipBox.height > overlayBox.y;
+  expect(overlapX && overlapY).toBe(false);
+  const timelineSlot = page.locator(".timeline-slot").first();
+  const slotBox = await timelineSlot.boundingBox();
+  expect(slotBox).not.toBeNull();
+  if (!slotBox) throw new Error("timeline slot box missing");
+  expect(chipBox.x + chipBox.width).toBeLessThanOrEqual(
+    slotBox.x + slotBox.width,
+  );
 });
 
 test("matches overdue borders, overrun frames, and lightning folds to isOverdue and lightningDate for the page today", async ({

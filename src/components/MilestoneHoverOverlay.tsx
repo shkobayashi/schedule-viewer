@@ -36,7 +36,7 @@ export function MilestoneHoverOverlay({
     );
   }, [bandTopPx, fontSize, hover]);
 
-  if (!hover) return null;
+  if (!hover || !hover.showFullName) return null;
 
   const layout = layoutMilestoneHoverLabel({
     fullName: hover.fullName,
