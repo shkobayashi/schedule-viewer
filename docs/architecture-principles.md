@@ -20,6 +20,8 @@
 
 機能を追加するとき、層 lint の glob は **`src/features/<feature>/` の `model/`・`hooks/`・`operations/`** を対象に一般化済みである（[eslint.config.js](../eslint.config.js)）。`src/features/<feature>/` へ移した機能ごとに、機能 `model/` のカバレッジ閾値は [vitest.config.ts](../vitest.config.ts) の `coverage.thresholds` に同じ規則で設定する。
 
+吹き出しとマイルストンの本番コードと UT は、それぞれ [src/features/speech-bubble/](../src/features/speech-bubble/) と [src/features/milestone/](../src/features/milestone/) にある。入口は各機能の `AGENTS.md` である。
+
 [docs/feature-notes/](feature-notes/) は、まだ `src/features/<feature>/` を持たない領域のメモと、タイムラインチャートや説明オーバーレイなど横断的な話題向けに残す。
 
 ファイル数は適度にまとめ、過度な 1 ファイル集約は避ける。複数機能へ移行が進むまでは、機能をまたぐ共有抽象は後回しにする。

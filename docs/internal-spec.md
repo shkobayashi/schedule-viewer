@@ -128,6 +128,8 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 
 吹き出し（保存した注釈）の実装は `src/features/speech-bubble/` に置く。機能内の置き場所と操作は [src/features/speech-bubble/AGENTS.md](../src/features/speech-bubble/AGENTS.md) と、その表が指す `docs/` を参照する。アプリ全体から触るのはホスト用部品と model の公開計算に限る。層の向きは本書「コードの境界」の表に従う。
 
+マイルストンの実装は `src/features/milestone/` に置く。機能内の置き場所と操作は [src/features/milestone/AGENTS.md](../src/features/milestone/AGENTS.md) と、その表が指す `docs/` を参照する。
+
 ### フック
 
 どれも React の状態か副作用を持つ。
