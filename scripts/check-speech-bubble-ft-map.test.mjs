@@ -160,7 +160,7 @@ test("required unit missing one of five places fails", () => {
 test("toolbar in test name is not counted as bar", () => {
   const script = [
     'import { placesDetectedInTestName } from "./scripts/speech-bubble-ft-map.ts";',
-    'const toolbar = placesDetectedInTestName("multiSelect_unselectedBubbleDragStartsWhileTaskSelected");',
+    'const toolbar = placesDetectedInTestName("toolbarToggle_hidesSpeechBubblesAndClearsExplanation");',
     'if (toolbar.has("bar")) { console.error("toolbar matched bar"); process.exit(2); }',
     'const named = placesDetectedInTestName("editPress_bar_blankTextNotSaved");',
     'if (!named.has("bar")) { console.error("bar case missing bar"); process.exit(3); }',
