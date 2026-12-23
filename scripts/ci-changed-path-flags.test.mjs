@@ -158,3 +158,15 @@ test("ci workflow script: feature docs md is frontend and agentdocs", () => {
     agentdocs: true,
   });
 });
+
+test("ci workflow script: feature-notes md is agentdocs only", () => {
+  assertFlags(["docs/feature-notes/timeline-chart.md"], { agentdocs: true });
+});
+
+test("ci workflow script: review-pr reference.md is agentdocs only", () => {
+  assertFlags([".cursor/skills/review-pr/reference.md"], { agentdocs: true });
+});
+
+test("ci workflow script: review-pr SKILL is agentdocs only", () => {
+  assertFlags([".cursor/skills/review-pr/SKILL.md"], { agentdocs: true });
+});
