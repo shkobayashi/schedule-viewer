@@ -91,6 +91,10 @@ test("ci workflow script: pages.yml is frontend and rust", () => {
   });
 });
 
+test("ci workflow script: architecture-principles.md is agentdocs only", () => {
+  assertFlags(["docs/architecture-principles.md"], { agentdocs: true });
+});
+
 test("ci workflow script: docs agents non-md still sets agentdocs only", () => {
   assertFlags(["docs/agents-note.txt"], { agentdocs: true });
 });

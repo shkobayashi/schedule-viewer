@@ -44,6 +44,11 @@ export function collectAgentDocRelPaths(root) {
     }
   }
 
+  const architecturePrinciplesRel = "docs/architecture-principles.md";
+  if (fs.existsSync(path.join(root, architecturePrinciplesRel))) {
+    relPaths.push(architecturePrinciplesRel);
+  }
+
   const rulesDir = path.join(root, ".cursor/rules");
   if (fs.existsSync(rulesDir)) {
     for (const name of fs.readdirSync(rulesDir)) {
