@@ -69,8 +69,8 @@ test("reference files do not require skill frontmatter", () => {
 test("entry keeps before-start and completion and omits moved headings", () => {
   const entry = readRel(entryRel);
   assert.match(entry, /^---\r?\nname: implement-change/m);
-  assert.match(entry, /## 着手前（原則 2 · 3 · 8）/);
-  assert.match(entry, /## 完了条件（原則 1 · 7 · 8）/);
+  assert.match(entry, /^## 着手前$/m);
+  assert.match(entry, /^## 完了条件$/m);
   assert.match(entry, /## どの節を読むか/);
   assert.doesNotMatch(entry, /^## 画面と操作/m);
   assert.doesNotMatch(entry, /^## 状態・モデル・描画・Tauri/m);
@@ -79,55 +79,33 @@ test("entry keeps before-start and completion and omits moved headings", () => {
   assert.doesNotMatch(entry, /^利用者に見える挙動/m);
 });
 
-test("moved sections keep clause numbers once", () => {
-  const areas = [
-    {
-      file: `${skillRoot}/references/screen.md`,
-      heading: "## 画面と操作",
-      numbers: Array.from({ length: 57 }, (_, i) => i + 1),
-    },
-    {
-      file: `${skillRoot}/references/state.md`,
-      heading: "## 状態・モデル・描画・Tauri",
-      numbers: Array.from({ length: 31 }, (_, i) => i + 1),
-    },
-    {
-      file: `${skillRoot}/references/tests.md`,
-      heading: "## テストと確認",
-      numbers: Array.from({ length: 16 }, (_, i) => i + 1),
-    },
+test("slim implement-change reference headings size and entry links", () => {
+  const headings = [
+    { file: "screen.md", heading: "## 画面と操作" },
+    { file: "state.md", heading: "## 状態・モデル・描画・Tauri" },
+    { file: "tests.md", heading: "## テストと確認" },
+    { file: "docs.md", heading: "## 文書" },
   ];
   const entry = readRel(entryRel);
-  const shoumaeNumbers = Array.from({ length: 9 }, (_, i) => i);
-  for (const n of shoumaeNumbers) {
-    const re = new RegExp(`^${n}\\. `, "m");
-    assert.match(entry, re, `entry 着手前 clause ${n}`);
-  }
-  for (const area of areas) {
-    const text = readRel(area.file);
+  let totalChars = entry.length;
+  for (const { file, heading } of headings) {
+    const rel = `${skillRoot}/references/${file}`;
+    const text = readRel(rel);
+    totalChars += text.length;
+    const headingRe = new RegExp(heading.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g");
     assert.equal(
-      (text.match(new RegExp(area.heading.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g")) ?? [])
-        .length,
+      [...text.matchAll(headingRe)].length,
       1,
-      `${area.file} heading once`,
+      `${rel} heading once`,
     );
-    for (const n of area.numbers) {
-      const re = new RegExp(`^${n}\\. `, "gm");
-      const count = [...text.matchAll(re)].length;
-      assert.equal(count, 1, `${area.file} clause ${n} exactly once`);
-    }
+    assert.match(
+      entry,
+      new RegExp(`\\]\\(references/${file.replace(".", "\\.")}\\)`),
+      `entry links ${file}`,
+    );
   }
-  const testsText = readRel(`${skillRoot}/references/tests.md`);
-  assert.equal(
-    [...testsText.matchAll(/^3a\. /gm)].length,
-    1,
-    `${skillRoot}/references/tests.md clause 3a exactly once`,
+  assert.ok(
+    totalChars >= 5000 && totalChars <= 6500,
+    `character count ${totalChars} must be 5000–6500`,
   );
-  assert.match(readRel(`${skillRoot}/references/screen.md`), /^53\. /m);
-  assert.match(readRel(`${skillRoot}/references/state.md`), /^17\. /m);
-  assert.match(readRel(`${skillRoot}/references/state.md`), /^28\. /m);
-  assert.match(readRel(`${skillRoot}/references/state.md`), /^29\. /m);
-  assert.match(readRel(`${skillRoot}/references/tests.md`), /^13\. /m);
-  assert.match(entry, /^5\. /m);
-  assert.match(entry, /^7\. /m);
 });

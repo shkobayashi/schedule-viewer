@@ -1,8 +1,8 @@
 /**
- * Issue #553 item 7: relative file links, SKILL frontmatter, and implement-change
- * clause-id move table for agent-facing docs.
+ * Issue #553 item 7: relative file links, SKILL frontmatter, and slim
+ * implement-change / review-pr layout for agent-facing docs.
  * Not a full Markdown parser — fenced code is stripped; link targets must exist on disk.
- * In-document #anchors are not verified. Clause mapping checks ids only, not prose.
+ * In-document #anchors are not verified.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -43,6 +43,14 @@ export function collectAgentDocRelPaths(root) {
       relPaths.push(`docs/${name}`);
     }
   }
+  const featureNotesDir = path.join(root, "docs/feature-notes");
+  if (fs.existsSync(featureNotesDir)) {
+    for (const name of fs.readdirSync(featureNotesDir)) {
+      if (name.endsWith(".md")) {
+        relPaths.push(`docs/feature-notes/${name}`);
+      }
+    }
+  }
 
   const architecturePrinciplesRel = "docs/architecture-principles.md";
   if (fs.existsSync(path.join(root, architecturePrinciplesRel))) {
@@ -70,6 +78,10 @@ export function collectAgentDocRelPaths(root) {
     const skillMd = path.join(skillRoot, "SKILL.md");
     if (fs.existsSync(skillMd)) {
       relPaths.push(`.cursor/skills/${skillName}/SKILL.md`);
+    }
+    const skillReferenceMd = path.join(skillRoot, "reference.md");
+    if (fs.existsSync(skillReferenceMd)) {
+      relPaths.push(`.cursor/skills/${skillName}/reference.md`);
     }
     const referencesDir = path.join(skillRoot, "references");
     if (fs.existsSync(referencesDir)) {
@@ -410,31 +422,210 @@ export function validateScreenClauses51to57(
   return errors;
 }
 
+const IMPLEMENT_CHANGE_SKILL_REL = ".cursor/skills/implement-change";
+const IMPLEMENT_CHANGE_REFERENCE_FILES = [
+  "screen.md",
+  "state.md",
+  "tests.md",
+  "docs.md",
+];
+/** @type {Readonly<Record<string, string>>} */
+const IMPLEMENT_CHANGE_REFERENCE_HEADINGS = {
+  "screen.md": "## 画面と操作",
+  "state.md": "## 状態・モデル・描画・Tauri",
+  "tests.md": "## テストと確認",
+  "docs.md": "## 文書",
+};
+const REVIEW_PR_SKILL_REL = ".cursor/skills/review-pr";
+const LEGACY_REVIEW_IMPLEMENTATION_REL = ".cursor/skills/review-implementation";
+
 /**
  * @param {string} root
  * @returns {string[]}
  */
-export function collectClauseMoveErrors(root) {
-  const splitAbs = path.join(root, CLAUSE_MOVE_SPLIT_REL);
-  const screenAbs = path.join(root, IMPLEMENT_CHANGE_SCREEN_REL);
+export function collectSlimSkillStructureErrors(root) {
   /** @type {string[]} */
   const errors = [];
+  const entryRel = `${IMPLEMENT_CHANGE_SKILL_REL}/SKILL.md`;
+  const entryAbs = path.join(root, entryRel);
 
-  if (!fs.existsSync(splitAbs)) {
-    return [`${CLAUSE_MOVE_SPLIT_REL}: file not found`];
-  }
-  if (!fs.existsSync(screenAbs)) {
-    return [`${IMPLEMENT_CHANGE_SCREEN_REL}: file not found`];
+  if (!fs.existsSync(entryAbs)) {
+    errors.push(`${entryRel}: file not found`);
+  } else {
+    const entry = fs.readFileSync(entryAbs, "utf8");
+    if (!/^## 着手前/m.test(entry)) {
+      errors.push(`${entryRel}: missing ## 着手前`);
+    }
+    if (!/^## 完了条件/m.test(entry)) {
+      errors.push(`${entryRel}: missing ## 完了条件`);
+    }
+    for (const refName of IMPLEMENT_CHANGE_REFERENCE_FILES) {
+      const escaped = refName.replaceAll(".", "\\.");
+      if (!new RegExp(`\\]\\(references/${escaped}\\)`).test(entry)) {
+        errors.push(`${entryRel}: must link to references/${refName}`);
+      }
+    }
   }
 
-  const splitMarkdown = fs.readFileSync(splitAbs, "utf8");
-  const screenMarkdown = fs.readFileSync(screenAbs, "utf8");
-
-  const table = parseClauseMoveTable(splitMarkdown);
-  for (const err of table.errors) {
-    errors.push(`${CLAUSE_MOVE_SPLIT_REL}: ${err}`);
+  for (const refName of IMPLEMENT_CHANGE_REFERENCE_FILES) {
+    const refRel = `${IMPLEMENT_CHANGE_SKILL_REL}/references/${refName}`;
+    const refAbs = path.join(root, refRel);
+    if (!fs.existsSync(refAbs)) {
+      errors.push(`${refRel}: file not found`);
+      continue;
+    }
+    const text = fs.readFileSync(refAbs, "utf8");
+    const heading = IMPLEMENT_CHANGE_REFERENCE_HEADINGS[refName];
+    const headingRe = new RegExp(
+      heading.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+      "g",
+    );
+    const count = [...text.matchAll(headingRe)].length;
+    if (count !== 1) {
+      errors.push(
+        `${refRel}: heading must appear exactly once (found ${count})`,
+      );
+    }
   }
-  errors.push(...validateScreenClauses51to57(screenMarkdown));
+
+  const reviewSkillRel = `${REVIEW_PR_SKILL_REL}/SKILL.md`;
+  const reviewRefRel = `${REVIEW_PR_SKILL_REL}/reference.md`;
+  if (!fs.existsSync(path.join(root, reviewSkillRel))) {
+    errors.push(`${reviewSkillRel}: file not found`);
+  }
+  if (!fs.existsSync(path.join(root, reviewRefRel))) {
+    errors.push(`${reviewRefRel}: file not found`);
+  }
+
+  if (fs.existsSync(path.join(root, LEGACY_REVIEW_IMPLEMENTATION_REL))) {
+    errors.push(
+      `${LEGACY_REVIEW_IMPLEMENTATION_REL}: directory must not exist (use review-pr)`,
+    );
+  }
+
+  errors.push(...collectRestoredUniversalRuleErrors(root));
+
+  return errors;
+}
+
+/** @type {readonly string[]} */
+export const RESTORED_UNIVERSAL_RULE_PHRASES = [
+  "keyCode",
+  "229",
+  "blur",
+  "4.5:1",
+  "3:1",
+  ":root",
+  "表示モードとの交点",
+  "未対応",
+  "compilerOptions.types",
+  "P-AG-04",
+  "offsetParent",
+  "instanceof Element",
+  "head SHA",
+  "JSON_SKILL_NAMES",
+  "関係のないプロセスへシグナルを送らない",
+  "ゾーンを主語",
+  "元の入口の主語",
+  "描くコンポーネントがその状態を読む",
+  "独立した状態機械",
+  "コンポーネントが残り state が残る",
+  "サイズ上限、検証、エラー処理",
+  "REVIEW.md の指摘",
+  "ファイルを書かない例外",
+  "足さない判断だけを書いて完了にしない",
+];
+
+const FEATURE_NOTES_INDEX_HEADING = "機能フォルダへ移す前の領域メモ";
+
+/**
+ * @param {string} root
+ * @param {string} rel
+ * @returns {string}
+ */
+function readIfExists(root, rel) {
+  const abs = path.join(root, rel);
+  return fs.existsSync(abs) ? fs.readFileSync(abs, "utf8") : "";
+}
+
+/**
+ * Slim skeleton checks cannot see dropped body rules. Keep the untested
+ * universal phrases in implement-change or feature-notes, and keep readers
+ * pointing at the feature-notes index.
+ * @param {string} root
+ * @returns {string[]}
+ */
+export function collectRestoredUniversalRuleErrors(root) {
+  /** @type {string[]} */
+  const errors = [];
+  const skillRels = [
+    `${IMPLEMENT_CHANGE_SKILL_REL}/SKILL.md`,
+    ...IMPLEMENT_CHANGE_REFERENCE_FILES.map(
+      (name) => `${IMPLEMENT_CHANGE_SKILL_REL}/references/${name}`,
+    ),
+  ];
+  const skillPresent = skillRels.every((rel) =>
+    fs.existsSync(path.join(root, rel)),
+  );
+  if (!skillPresent) {
+    return errors;
+  }
+
+  let corpus = skillRels.map((rel) => readIfExists(root, rel)).join("\n");
+  const notesDir = path.join(root, "docs/feature-notes");
+  if (fs.existsSync(notesDir)) {
+    for (const name of fs.readdirSync(notesDir)) {
+      if (name.endsWith(".md")) {
+        corpus += `\n${fs.readFileSync(path.join(notesDir, name), "utf8")}`;
+      }
+    }
+  }
+  for (const phrase of RESTORED_UNIVERSAL_RULE_PHRASES) {
+    if (!corpus.includes(phrase)) {
+      errors.push(
+        `slim implement-change and feature-notes must keep universal rule phrase: ${phrase}`,
+      );
+    }
+  }
+
+  for (const rel of [
+    ".cursor/agents/builder.md",
+    ".cursor/skills/review-pr/SKILL.md",
+  ]) {
+    const text = readIfExists(root, rel);
+    if (!text) {
+      continue;
+    }
+    if (!text.includes(FEATURE_NOTES_INDEX_HEADING)) {
+      errors.push(
+        `${rel}: must read feature-notes via agents-agent-index 「${FEATURE_NOTES_INDEX_HEADING}」`,
+      );
+    }
+    if (text.includes("同名ファイル")) {
+      errors.push(
+        `${rel}: must not tell readers to open a same-named feature-notes file`,
+      );
+    }
+  }
+
+  const map = readIfExists(root, "docs/agents-doc-update-map.md");
+  if (map && !map.includes("reference.md")) {
+    errors.push(
+      "docs/agents-doc-update-map.md: agent markdown row must include skill-root reference.md",
+    );
+  }
+
+  const reviewRef = readIfExists(root, ".cursor/skills/review-pr/reference.md");
+  if (reviewRef) {
+    for (const phrase of ["表示モードとの交点", "対象外", "未記載"]) {
+      if (!reviewRef.includes(phrase)) {
+        errors.push(
+          `.cursor/skills/review-pr/reference.md: must keep intersection check phrase: ${phrase}`,
+        );
+      }
+    }
+  }
+
   return errors;
 }
 
@@ -485,7 +676,7 @@ export function runCheckAgentDocs(root = defaultRepoRoot) {
   printAlwaysOnByteSizes(root);
   const errors = [
     ...collectLinkErrors(root),
-    ...collectClauseMoveErrors(root),
+    ...collectSlimSkillStructureErrors(root),
     ...collectFeatureFileIndexErrors(root),
   ];
   if (errors.length > 0) {
@@ -496,7 +687,7 @@ export function runCheckAgentDocs(root = defaultRepoRoot) {
     process.exit(1);
   }
   console.log(
-    `check-agent-docs ok (${collectAgentDocRelPaths(root).length} agent-doc files; links, frontmatter, clause move table, feature file index)`,
+    `check-agent-docs ok (${collectAgentDocRelPaths(root).length} agent-doc files; links, frontmatter, slim skills, feature file index)`,
   );
 }
 
