@@ -21,7 +21,7 @@ import {
   undoDocumentHistory,
   type DocumentSnapshot,
 } from "../model/history";
-import { appendMilestone, removeMilestone, validateNewMilestone } from "../model/milestones";
+import { appendMilestone, removeMilestone, validateNewMilestone } from "../features/milestone/model/milestones";
 import type { McpEditPlanOp } from "../model/mcpEditPlan";
 import {
   assessMcpOperationGate,

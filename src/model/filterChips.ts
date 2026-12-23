@@ -1,4 +1,4 @@
-import { milestoneMarkFilterLabel } from "./milestoneMarkFilter";
+import { formatMilestoneOptionLabel } from "../features/milestone/model/milestoneField";
 import {
   activeFieldFilterCount,
   fieldFilterChipLabel,
@@ -178,7 +178,7 @@ export function activeFilterChips(
     if (!hiddenMarks.has(milestone.id)) continue;
     chips.push({
       kind: "milestoneMark",
-      label: `帯の印: ${milestoneMarkFilterLabel(milestone)}を非表示`,
+      label: `帯の印: ${formatMilestoneOptionLabel(milestone)}を非表示`,
       milestoneId: milestone.id,
     });
   }

@@ -4,7 +4,7 @@ import {
   layoutMilestoneBand,
   MILESTONE_LABEL_GAP,
   type MilestoneLayoutMode,
-} from "./milestones";
+} from "../features/milestone/model/milestoneBandLayout";
 import type { GridTier } from "./timeline";
 import type { Milestone, MilestoneGroup, ScheduleId } from "./types";
 

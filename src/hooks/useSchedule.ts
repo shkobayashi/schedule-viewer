@@ -144,7 +144,7 @@ import {
   milestoneFilterAfterDelete,
   removeMilestone,
   validateNewMilestone,
-} from "../model/milestones";
+} from "../features/milestone/model/milestones";
 import {
   addTaskTag,
   categoriesAfterDuplicate,

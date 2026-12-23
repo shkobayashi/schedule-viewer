@@ -9,11 +9,65 @@ import speechBubble from "./scripts/eslint-rules/speech-bubble/index.js";
 const speechBubblePublicImportPath =
   "(?:model/bubbles|model/bubbleLayout|model/bubbleLinkTarget|model/bubbleSnapAnchor|model/bubbleScheduleDiff|model/baselineDiffsBubbles|model/chartBarBubbleLayout|model/chartMilestoneBubbleLayout|model/chartLinkBubbleLayout|model/chartBubbleRetarget|model/exportSpeechBubble|model/speechBubbleSelection|model/speechBubbleVisibility|components/SidebarBubbles|components/ChartBarBubbles|components/ChartMilestoneBubbles|components/ChartLinkBubbles|components/SidebarChartBarRetargetOverlay|components/SpeechBubblePointerTraceSettings|hooks/useSpeechBubblePointerTrace|hooks/useSpeechBubbleDragInteractionLock|operations/speechBubbleAddMenu|test/expectExpandedBubbleBorderWidths)";
 
+/** 機能外から import してよい milestone モジュール（拡張子なし・パスは features/milestone/ 以降） */
+const milestonePublicImportPath =
+  "(?:model/milestones|model/milestoneBandLayout|model/milestoneField|model/milestoneHoverLabel|model/excelMilestone|model/timelineBodyGuideMilestones|components/MilestoneBand|components/MilestoneHoverOverlay|components/MilestoneAddDialog|components/MilestoneEditDialog|components/DeleteMilestoneDialog|components/MilestoneField|hooks/useTimelineMilestoneHover)";
+
+/** 他機能から import してよい speech-bubble の公開 model のみ */
+const speechBubblePublicModelImportPath =
+  "(?:model/bubbles|model/bubbleLayout|model/bubbleLinkTarget|model/bubbleSnapAnchor|model/bubbleScheduleDiff|model/baselineDiffsBubbles|model/chartBarBubbleLayout|model/chartMilestoneBubbleLayout|model/chartLinkBubbleLayout|model/chartBubbleRetarget|model/exportSpeechBubble|model/speechBubbleSelection|model/speechBubbleVisibility)";
+
+/** 他機能から import してよい milestone の公開 model のみ */
+const milestonePublicModelImportPath =
+  "(?:model/milestones|model/milestoneBandLayout|model/milestoneField|model/milestoneHoverLabel|model/excelMilestone|model/timelineBodyGuideMilestones)";
+
 const speechBubbleExternalImportPattern = {
   regex: `features/speech-bubble/(?!(?:${speechBubblePublicImportPath})(?:\\.tsx?)?$).+`,
   message:
     "features/speech-bubble の公開モジュール以外は機能外から import しない（一覧の正は eslint.config.js）",
 };
+
+const milestoneExternalImportPattern = {
+  regex: `features/milestone/(?!(?:${milestonePublicImportPath})(?:\\.tsx?)?$).+`,
+  message:
+    "features/milestone の公開モジュール以外は機能外から import しない（一覧の正は eslint.config.js）",
+};
+
+/** クロス機能: 相対 `../../milestone/...` と `features/milestone/...` のどちらもパスセグメント `milestone/` で検出する */
+const milestoneCrossFeatureImportPattern = {
+  regex: `(?:features/)?milestone/(?!(?:${milestonePublicModelImportPath})(?:\\.tsx?)?$).+`,
+  message:
+    "他機能から milestone/ を import するときは公開 model/ のみ（hooks/・components/ は不可。一覧の正は eslint.config.js）",
+};
+
+/** クロス機能: 相対 `../../speech-bubble/...` と `features/speech-bubble/...` のどちらもパスセグメント `speech-bubble/` で検出する */
+const speechBubbleCrossFeatureImportPattern = {
+  regex: `(?:features/)?speech-bubble/(?!(?:${speechBubblePublicModelImportPath})(?:\\.tsx?)?$).+`,
+  message:
+    "他機能から speech-bubble/ を import するときは公開 model/ のみ（hooks/・components/ は不可。一覧の正は eslint.config.js）",
+};
+
+/** 共有層が機能の hooks / components / operations を import しない */
+const sharedLayerFeatureUiImportGroup = [
+  "../features/*/hooks",
+  "../features/*/hooks/**",
+  "../features/*/components",
+  "../features/*/components/**",
+  "../features/*/operations",
+  "../features/*/operations/**",
+  "../../features/*/hooks",
+  "../../features/*/hooks/**",
+  "../../features/*/components",
+  "../../features/*/components/**",
+  "../../features/*/operations",
+  "../../features/*/operations/**",
+  "../../../features/*/hooks",
+  "../../../features/*/hooks/**",
+  "../../../features/*/components",
+  "../../../features/*/components/**",
+  "../../../features/*/operations",
+  "../../../features/*/operations/**",
+];
 
 export default tseslint.config(
   { ignores: ["dist", "src-tauri", "mockup", ".cursor"] },
@@ -47,6 +101,11 @@ export default tseslint.config(
         {
           patterns: [
             {
+              group: sharedLayerFeatureUiImportGroup,
+              message:
+                "model は hooks / components / operations を import しない（internal-spec「段 8 の自動検査」）",
+            },
+            {
               group: [
                 "../hooks",
                 "../hooks/**",
@@ -60,29 +119,12 @@ export default tseslint.config(
                 "../../components/**",
                 "../../operations",
                 "../../operations/**",
-                "../features/speech-bubble/hooks",
-                "../features/speech-bubble/hooks/**",
-                "../features/speech-bubble/components",
-                "../features/speech-bubble/components/**",
-                "../features/speech-bubble/operations",
-                "../features/speech-bubble/operations/**",
-                "../../features/speech-bubble/hooks",
-                "../../features/speech-bubble/hooks/**",
-                "../../features/speech-bubble/components",
-                "../../features/speech-bubble/components/**",
-                "../../features/speech-bubble/operations",
-                "../../features/speech-bubble/operations/**",
-                "../../../features/speech-bubble/hooks",
-                "../../../features/speech-bubble/hooks/**",
-                "../../../features/speech-bubble/components",
-                "../../../features/speech-bubble/components/**",
-                "../../../features/speech-bubble/operations",
-                "../../../features/speech-bubble/operations/**",
               ],
               message:
                 "model は hooks / components / operations を import しない（internal-spec「段 8 の自動検査」）",
             },
             speechBubbleExternalImportPattern,
+            milestoneExternalImportPattern,
           ],
         },
       ],
@@ -103,17 +145,18 @@ export default tseslint.config(
                 "../../components/**",
                 "../../../components",
                 "../../../components/**",
-                "../features/speech-bubble/components",
-                "../features/speech-bubble/components/**",
-                "../../features/speech-bubble/components",
-                "../../features/speech-bubble/components/**",
-                "../../../features/speech-bubble/components",
-                "../../../features/speech-bubble/components/**",
+                "../features/*/components",
+                "../features/*/components/**",
+                "../../features/*/components",
+                "../../features/*/components/**",
+                "../../../features/*/components",
+                "../../../features/*/components/**",
               ],
               message:
                 "hooks は components を import しない（internal-spec「段 8 の自動検査」）",
             },
             speechBubbleExternalImportPattern,
+            milestoneExternalImportPattern,
           ],
         },
       ],
@@ -136,19 +179,20 @@ export default tseslint.config(
                 "../../hooks/**",
                 "../../components",
                 "../../components/**",
-                "../features/speech-bubble/hooks",
-                "../features/speech-bubble/hooks/**",
-                "../features/speech-bubble/components",
-                "../features/speech-bubble/components/**",
-                "../../features/speech-bubble/hooks",
-                "../../features/speech-bubble/hooks/**",
-                "../../features/speech-bubble/components",
-                "../../features/speech-bubble/components/**",
+                "../features/*/hooks",
+                "../features/*/hooks/**",
+                "../features/*/components",
+                "../features/*/components/**",
+                "../../features/*/hooks",
+                "../../features/*/hooks/**",
+                "../../features/*/components",
+                "../../features/*/components/**",
               ],
               message:
                 "operations は hooks / components を import しない（internal-spec「コードの境界」）",
             },
             speechBubbleExternalImportPattern,
+            milestoneExternalImportPattern,
           ],
         },
       ],
@@ -166,13 +210,38 @@ export default tseslint.config(
       "no-restricted-imports": [
         "error",
         {
-          patterns: [speechBubbleExternalImportPattern],
+          patterns: [
+            speechBubbleExternalImportPattern,
+            milestoneExternalImportPattern,
+          ],
         },
       ],
     },
   },
   {
-    files: ["src/features/speech-bubble/model/**/*.ts"],
+    files: ["src/features/speech-bubble/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [milestoneCrossFeatureImportPattern],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/features/milestone/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [speechBubbleCrossFeatureImportPattern],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/features/*/model/**/*.ts"],
     rules: {
       "no-restricted-imports": [
         "error",
@@ -202,13 +271,15 @@ export default tseslint.config(
               message:
                 "機能 model は hooks / components / operations（機能・共有）を import しない（internal-spec「段 8 の自動検査」）",
             },
+            milestoneCrossFeatureImportPattern,
+            speechBubbleCrossFeatureImportPattern,
           ],
         },
       ],
     },
   },
   {
-    files: ["src/features/speech-bubble/hooks/**/*.{ts,tsx}"],
+    files: ["src/features/*/hooks/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [
         "error",
@@ -226,13 +297,15 @@ export default tseslint.config(
               message:
                 "機能 hooks は components を import しない（internal-spec「段 8 の自動検査」）",
             },
+            milestoneCrossFeatureImportPattern,
+            speechBubbleCrossFeatureImportPattern,
           ],
         },
       ],
     },
   },
   {
-    files: ["src/features/speech-bubble/operations/**"],
+    files: ["src/features/*/operations/**"],
     rules: {
       "no-restricted-imports": [
         "error",
@@ -256,6 +329,8 @@ export default tseslint.config(
               message:
                 "機能 operations は hooks / components（機能・共有）を import しない（internal-spec「コードの境界」）",
             },
+            milestoneCrossFeatureImportPattern,
+            speechBubbleCrossFeatureImportPattern,
           ],
         },
       ],

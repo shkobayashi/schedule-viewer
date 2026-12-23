@@ -30,7 +30,7 @@ import {
   type TaskConfidence,
   type TaskStatus,
 } from "../model/types";
-import { MilestoneField } from "./MilestoneField";
+import { MilestoneField } from "../features/milestone/components/MilestoneField";
 import { RelationField } from "./TaskEditDialog";
 
 type LocalDraft = {

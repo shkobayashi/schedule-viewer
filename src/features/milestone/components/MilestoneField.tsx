@@ -1,3 +1,5 @@
+// 責務: 詳細と複製の対応マイルストン欄で候補を選ばせる。
+
 import {
   useEffect,
   useLayoutEffect,
@@ -14,7 +16,7 @@ import {
   stepMilestoneFieldActiveIndex,
   type MilestoneFieldOption,
 } from "../model/milestoneField";
-import type { Milestone, ScheduleId } from "../model/types";
+import type { Milestone, ScheduleId } from "../../../model/types";
 
 type MilestoneFieldProps = {
   id: string;

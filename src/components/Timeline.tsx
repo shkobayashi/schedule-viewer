@@ -17,11 +17,11 @@ import { useTimelineChartPan } from "../hooks/useTimelineChartPan";
 import { useTimelineDragDates } from "../hooks/useTimelineDragDates";
 import { useTimelineLinkGesture } from "../hooks/useTimelineLinkGesture";
 import { useTimelineSpacePanArm } from "../hooks/useTimelineSpacePanArm";
-import { useTimelineMilestoneHover } from "../hooks/useTimelineMilestoneHover";
+import { useTimelineMilestoneHover } from "../features/milestone/hooks/useTimelineMilestoneHover";
 import type { StatusItem } from "../model/statusCatalog";
 import type { ColorItem } from "../model/colorCatalog";
 import { visibleDayIndexRange } from "../model/timelineVisibleDays";
-import { filterTimelineBodyGuideLineMilestones } from "../model/timelineBodyGuideMilestones";
+import { filterTimelineBodyGuideLineMilestones } from "../features/milestone/model/timelineBodyGuideMilestones";
 import { buildTimelineLightningPolyline } from "../model/timelineLightningPolyline";
 import { timelineDragDateChipMetrics } from "../model/timelineDragDateChipMetrics";
 import { LAYOUT_HEADER_HEIGHT } from "../model/layoutSizes";
@@ -38,7 +38,7 @@ import type {
 } from "../model/types";
 import type { CalendarDocument } from "../model/calendarTypes";
 import { paletteFor, type ResolvedColorScheme } from "../model/palette";
-import { MilestoneBand } from "./MilestoneBand";
+import { MilestoneBand } from "../features/milestone/components/MilestoneBand";
 import { buildTimelineChartHeaderContent } from "./timeline/TimelineChartHeaderContent";
 import { TimelineHeaderPanel } from "./timeline/TimelineHeaderPanel";
 import { buildTimelineBodyBackgroundContent } from "./timeline/TimelineBodyBackground";
@@ -67,7 +67,7 @@ import { buildTimelineLinkPreviewPoints } from "../model/timelineLinkPreviewPoin
 import { prepareTimelineConnectionArcs } from "../model/timelinePreparedConnectionArcs";
 import {
   MilestoneHoverOverlay,
-} from "./MilestoneHoverOverlay";
+} from "../features/milestone/components/MilestoneHoverOverlay";
 import { ChartBarBubbles } from "../features/speech-bubble/components/ChartBarBubbles";
 import { ChartLinkBubbles } from "../features/speech-bubble/components/ChartLinkBubbles";
 import { ChartMilestoneBubbles } from "../features/speech-bubble/components/ChartMilestoneBubbles";
@@ -113,7 +113,7 @@ type TimelineProps = {
   onWheelHeader: (e: Konva.KonvaEventObject<WheelEvent>) => void;
   onPan: (dx: number, dy: number) => void;
   milestones: Milestone[];
-  milestoneBandLayout: import("../model/milestones").MilestoneBandLayout;
+  milestoneBandLayout: import("../features/milestone/model/milestoneBandLayout").MilestoneBandLayout;
   milestoneBandHeight: number;
   milestoneLaneHeight: number;
   milestoneDiamondSize: number;

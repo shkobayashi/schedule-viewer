@@ -3,10 +3,10 @@ import { buildTimelineBodyBackgroundContent } from "./TimelineBodyBackground";
 import { buildTimelineStickyParentRowContent } from "./TimelineStickyParentRows";
 import { TimelineChartBodyStage } from "./TimelineChartBodyStage";
 import { useTimelineSpacePanArm } from "../../hooks/useTimelineSpacePanArm";
-import { useTimelineMilestoneHover } from "../../hooks/useTimelineMilestoneHover";
+import { useTimelineMilestoneHover } from "../../features/milestone/hooks/useTimelineMilestoneHover";
 import { buildTimelineLightningPolyline } from "../../model/timelineLightningPolyline";
 import { timelineDragDateChipMetrics } from "../../model/timelineDragDateChipMetrics";
-import { filterTimelineBodyGuideLineMilestones } from "../../model/timelineBodyGuideMilestones";
+import { filterTimelineBodyGuideLineMilestones } from "../../features/milestone/model/timelineBodyGuideMilestones";
 
 describe("timeline T5 modules", () => {
   it("exports body stage builders and chart stage", () => {

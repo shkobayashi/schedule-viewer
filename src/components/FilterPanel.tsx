@@ -14,18 +14,16 @@ import {
 import { createPortal } from "react-dom";
 import {
   buildMilestoneFilterList,
+  filterMilestonesByQuery,
+  formatMilestoneOptionLabel,
   initialMilestoneFilterActiveIndex,
   milestoneFilterClosedLabel,
   milestoneFilterValueFromOption,
   stepMilestoneFieldActiveIndex,
   type MilestoneFilterListState,
   type MilestoneFilterOption,
-} from "../model/milestoneField";
+} from "../features/milestone/model/milestoneField";
 import { filterTagsByQuery } from "../model/taskTags";
-import {
-  filterMilestoneMarksByQuery,
-  milestoneMarkFilterLabel,
-} from "../model/milestoneMarkFilter";
 import {
   UNASSIGNED_FILTER,
   UNASSIGNED_LABEL,
@@ -340,7 +338,7 @@ function FilterMilestoneMarkField({
   );
 
   const candidates = useMemo(
-    () => filterMilestoneMarksByQuery(milestones, query),
+    () => filterMilestonesByQuery(milestones, query),
     [milestones, query],
   );
 
@@ -505,7 +503,7 @@ function FilterMilestoneMarkField({
               candidates.map((milestone, index) => {
                 const checked = !hiddenSet.has(milestone.id);
                 const active = index === activeIndex;
-                const label = milestoneMarkFilterLabel(milestone);
+                const label = formatMilestoneOptionLabel(milestone);
                 return (
                   <li
                     key={milestone.id}

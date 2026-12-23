@@ -3,8 +3,8 @@ import { excelMilestoneExport } from "./excelMilestone";
 import {
   buildExcelTimeColumns,
   columnIndexForDate,
-} from "./excelTimeColumns";
-import { parseDate } from "./dates";
+} from "../../../model/excelTimeColumns";
+import { parseDate } from "../../../model/dates";
 
 describe("excelMilestone", () => {
   it("puts group name and diamond column", () => {

@@ -29,7 +29,7 @@ import {
   taskBarRectInBody,
   type TaskBarBodyRect,
 } from "./taskBarLayout";
-import { applyMilestoneEdit } from "./milestones";
+import { applyMilestoneEdit } from "../features/milestone/model/milestones";
 import type {
   Category,
   Milestone,

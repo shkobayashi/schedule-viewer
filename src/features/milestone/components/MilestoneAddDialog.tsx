@@ -1,8 +1,10 @@
+// 責務: マイルストン追加ダイアログの入力と保存を扱う。
+
 import { useCallback, useState } from "react";
 import { validateNewMilestone } from "../model/milestones";
-import type { MilestoneGroup, ScheduleId, TaskConfidence } from "../model/types";
-import { ModalDialog } from "./ModalDialog";
-import { DateInput } from "./DateInput";
+import type { MilestoneGroup, ScheduleId, TaskConfidence } from "../../../model/types";
+import { ModalDialog } from "../../../components/ModalDialog";
+import { DateInput } from "../../../components/DateInput";
 
 type MilestoneAddDialogProps = {
   initialDate: string;
