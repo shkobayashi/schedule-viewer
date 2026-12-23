@@ -249,7 +249,7 @@ export function collectExportSpeechBubbleLayouts(
 }
 
 /** 一覧列の右端（チャート左端）を原点にした書き出し用の横座標。 */
-function exportBubbleSheetX(x: number, labelWidth: number): number {
+export function exportBubbleSheetX(x: number, labelWidth: number): number {
   return labelWidth + x;
 }
 
