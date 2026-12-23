@@ -66,6 +66,10 @@ import { buildTimelineLinkPolylines } from "../model/timelineLinkPolylines";
 import { buildTimelineLinkPreviewPoints } from "../model/timelineLinkPreviewPoints";
 import { prepareTimelineConnectionArcs } from "../model/timelinePreparedConnectionArcs";
 import {
+  MilestoneDateChipOverlay,
+  type MilestoneDragChipState,
+} from "./MilestoneDateChipOverlay";
+import {
   MilestoneHoverOverlay,
 } from "./MilestoneHoverOverlay";
 import { ChartBarBubbles } from "../features/speech-bubble/components/ChartBarBubbles";
@@ -364,6 +368,10 @@ export function Timeline({
     milestoneFontSize,
     dateToX,
   });
+  const [milestoneDragChip, setMilestoneDragChip] =
+    useState<MilestoneDragChipState | null>(null);
+  const milestoneHoverUi =
+    milestoneDragChip == null ? milestoneHover : null;
 
   const bodyGuideLineMilestones = useMemo(
     () =>
@@ -917,6 +925,7 @@ export function Timeline({
             onWheel={onWheelHeader}
             chart={chart}
             onHoverMilestone={onHoverMilestone}
+            onMilestoneDragChange={setMilestoneDragChip}
             milestoneGuideLineIds={milestoneGuideLineIds}
             diffMarkedMilestoneId={diffMarkedMilestoneId}
             diffMarkStrokeWidth={diffMarkStrokeWidth}
@@ -978,12 +987,24 @@ export function Timeline({
         geometry={explanationOverlayGeometry}
       />
       <MilestoneHoverOverlay
-        hover={milestoneHover}
+        hover={milestoneHoverUi}
         bandTopPx={headerHeight}
         chartWidth={width}
         fontSize={milestoneFontSize}
         chart={chart}
         bandBackground={cssPalette.milestoneBand}
+      />
+      <MilestoneDateChipOverlay
+        hover={milestoneHoverUi}
+        drag={milestoneDragChip}
+        bandTopPx={headerHeight}
+        chartWidth={width}
+        diamondSize={milestoneDiamondSize}
+        milestoneFontSize={milestoneFontSize}
+        dateFontSize={dateFontSize}
+        datePadX={datePadX}
+        datePadY={datePadY}
+        chart={chart}
       />
       <div
         className={`timeline-body${linkMode ? " linking" : ""}${panning ? " panning" : ""}`}

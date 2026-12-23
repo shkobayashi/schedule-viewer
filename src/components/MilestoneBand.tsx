@@ -18,6 +18,8 @@ import {
 } from "../model/taskBarLayout";
 import type { ExplanationMarkHole } from "../model/explainOverlayLayout";
 import type { ResolvedColorScheme } from "../model/palette";
+import { previewMilestoneDateForDrag } from "../model/milestoneDragDate";
+import type { MilestoneDragChipState } from "./MilestoneDateChipOverlay";
 import type { MilestoneHoverState } from "./MilestoneHoverOverlay";
 import { ExplanationKonvaVeilLayer } from "./ExplanationKonvaVeil";
 import { ExplanationTrialMilestonesLayer } from "./ExplanationTrialMilestonesLayer";
@@ -50,6 +52,7 @@ type MilestoneBandProps = {
   chart: ChartPalette;
   containerRef?: Ref<HTMLDivElement>;
   onHoverMilestone: (hover: MilestoneHoverState | null) => void;
+  onMilestoneDragChange: (drag: MilestoneDragChipState | null) => void;
   milestoneGuideLineIds: ReadonlySet<ScheduleId>;
   diffMarkedMilestoneId?: ScheduleId | null;
   diffMarkStrokeWidth?: number;
@@ -78,6 +81,7 @@ export function MilestoneBand({
   chart,
   containerRef,
   onHoverMilestone,
+  onMilestoneDragChange,
   milestoneGuideLineIds,
   diffMarkedMilestoneId = null,
   diffMarkStrokeWidth = 3,
@@ -124,7 +128,6 @@ export function MilestoneBand({
                 if (x < -180 || x > width + 40) return null;
                 const displayName =
                   bandLayout.displayLabels.get(milestone.id) ?? milestone.name;
-                const showHover = displayName !== milestone.name;
                 const guideOn = milestoneGuideLineIds.has(milestone.id);
                 const trialMoveActive =
                   milestoneIdsWithTrialMove?.has(milestone.id) ?? false;
@@ -151,11 +154,26 @@ export function MilestoneBand({
                       onContextMenu(milestone.id, clientX, clientY)
                     }
                     onHoverChange={(active) => {
-                      if (!showHover) {
-                        onHoverMilestone(null);
+                      onHoverMilestone(active ? { id: milestone.id } : null);
+                    }}
+                    onDragChange={(drag) => {
+                      if (drag == null) {
+                        onMilestoneDragChange(null);
                         return;
                       }
-                      onHoverMilestone(active ? { id: milestone.id } : null);
+                      const { dateLabel } = previewMilestoneDateForDrag({
+                        originDateIso: milestone.date,
+                        originX: drag.originX,
+                        currentX: drag.currentX,
+                        pxPerDay,
+                      });
+                      onMilestoneDragChange({
+                        originDateIso: milestone.date,
+                        originX: drag.originX,
+                        currentX: drag.currentX,
+                        labelTopY: drag.labelTopY,
+                        dateLabel,
+                      });
                     }}
                     linkMode={linkMode}
                     chart={chart}
@@ -202,6 +220,7 @@ function MilestoneMark({
   onToggleGuideLine,
   onContextMenu,
   onHoverChange,
+  onDragChange,
   linkMode,
   chart,
   diffMarked,
@@ -226,6 +245,13 @@ function MilestoneMark({
   onToggleGuideLine: () => void;
   onContextMenu: (x: number, y: number) => void;
   onHoverChange: (active: boolean) => void;
+  onDragChange: (
+    drag: {
+      originX: number;
+      currentX: number;
+      labelTopY: number;
+    } | null,
+  ) => void;
   linkMode: boolean;
   chart: ChartPalette;
 }) {
@@ -315,8 +341,22 @@ function MilestoneMark({
         clearGuideClickDelay();
         dragMovedRef.current = false;
         originX.current = e.target.x();
+        onHoverChange(false);
+        onDragChange({
+          originX: originX.current,
+          currentX: originX.current,
+          labelTopY: y - fontSize / 2,
+        });
+      }}
+      onDragMove={(e) => {
+        onDragChange({
+          originX: originX.current,
+          currentX: e.target.x(),
+          labelTopY: y - fontSize / 2,
+        });
       }}
       onDragEnd={(e) => {
+        onDragChange(null);
         const node = e.target;
         const deltaPx = node.x() - originX.current;
         const delta = Math.round(deltaPx / pxPerDay);
