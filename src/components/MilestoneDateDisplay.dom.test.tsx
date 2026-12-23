@@ -20,19 +20,6 @@ import { seedRegressionCatalogs } from "../test/scheduleFileFlowTestEnv";
 import { readRegressionText } from "../test/searchErrorKeysFixtures";
 import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
 
-const {
-  TASK_ID,
-  GROUP_SHORT,
-  GROUP_EMPTY,
-  GROUP_LONG,
-  GROUP_RIGHT,
-  MS_SHORT,
-  MS_EMPTY,
-  MS_LONG,
-  MS_RIGHT,
-  LONG_MILESTONE_NAME,
-} = milestoneTestIds;
-
 type KonvaDragHandlers = {
   onDragStart?: (e: KonvaDragEvent) => void;
   onDragMove?: (e: KonvaDragEvent) => void;
@@ -65,6 +52,19 @@ const milestoneTestIds = vi.hoisted(() => ({
   LONG_MILESTONE_NAME: "あ".repeat(25),
 }));
 
+const {
+  TASK_ID,
+  GROUP_SHORT,
+  GROUP_EMPTY,
+  GROUP_LONG,
+  GROUP_RIGHT,
+  MS_SHORT,
+  MS_EMPTY,
+  MS_LONG,
+  MS_RIGHT,
+  LONG_MILESTONE_NAME,
+} = milestoneTestIds;
+
 function collectTextFromKonvaChildren(children: React.ReactNode): string {
   let found = "";
   const visit = (node: React.ReactNode) => {
@@ -96,9 +96,7 @@ vi.mock("react-konva", () => {
 
   const Group = ({
     children,
-    draggable,
     x = 0,
-    y = 0,
     onMouseEnter,
     onMouseLeave,
     onDragStart,
@@ -597,8 +595,9 @@ describe(
     const previewSpy = vi.spyOn(milestoneDragDate, "previewMilestoneDateForDrag");
     await konvaDragMark(shortNameMark(), 2 * DEFAULT_PX_PER_DAY);
     await konvaDragEnd(shortNameMark(), 2 * DEFAULT_PX_PER_DAY);
-    const pxPerDay =
-      previewSpy.mock.calls.at(-1)?.[0].pxPerDay ?? DEFAULT_PX_PER_DAY;
+    const lastPreviewCall =
+      previewSpy.mock.calls[previewSpy.mock.calls.length - 1];
+    const pxPerDay = lastPreviewCall?.[0].pxPerDay ?? DEFAULT_PX_PER_DAY;
     const expectedIso = previewMilestoneDateForDrag({
       originDateIso: "2026-04-03",
       originX: 0,

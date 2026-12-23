@@ -162,7 +162,7 @@ export function layoutMilestoneDateChip(input: {
     input.padY,
   );
 
-  let leftPx = input.anchorX;
+  const leftPx = input.anchorX;
   let topPx = input.anchorTopY - heightPx - MILESTONE_DATE_CHIP_GAP;
   if (topPx < 0) {
     topPx = input.anchorTopY;
