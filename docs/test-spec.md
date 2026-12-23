@@ -23,7 +23,7 @@
 | 操作の入口表（段階2） | `npm run check:operation-entries` | `operation-entries.md` 主表の各列とソースカタログ（`operationEntryCatalog.ts`）の機械照合。操作 ID のすべてに右クリック用ラベルがあること（P-CI-06） |
 | エージェント向け文書 | `npm run check:agent-docs` | 根の `AGENTS.md`、`docs/agents-*.md`、`docs/architecture-principles.md`、`docs/feature-notes/*.md`、`.cursor/rules/*.mdc`、各スキルの `SKILL.md` とスキル直下の `reference.md` と `references/*.md`、`src/features/*/AGENTS.md` と `src/features/*/docs/*.md` の相対リンク（ファイルまたは既存ディレクトリ。`#` アンカーは見ない）。コードフェンス内とインラインの `` `...` `` 内は無視。`[text][ref]` 形式と HTML の `href` は見ない。`SKILL.md` の frontmatter に空でない `name` と `description`。スリム化した `implement-change`（入口 `SKILL.md` に `## 着手前` と `## 完了条件`、四つの `references/*.md` に各見出しが1回、入口から四ファイルへリンク）と `review-pr`（`SKILL.md` と `reference.md`。`review-implementation` ディレクトリは無いこと）の骨格。自動検査が無い普遍規則の文言（`keyCode` 229、blur、4.5:1、`:root`、表示モードとの交点、P-AG-04、ゾーンを主語、状態機械、REVIEW.md の指摘、足さない判断だけを書いて完了にしない など）が implement-change か `docs/feature-notes/` に残っていること。`review-pr/reference.md` は「表示モードとの交点」で意図した「対象外」「未記載」以外の空マスを見ること。builder と review-pr は索引の領域メモから feature-notes を読むこと。吹き出しの索引対象ファイルは先頭に `// 責務:` 行が要り、`src/features/speech-bubble/AGENTS.md` のマーカー囲み「ファイル索引」がそれと一致すること。`alwaysApply` ルールと根の `AGENTS.md` のバイト数を標準出力へ出す |
 | 回帰の対応 | `npm run check:regression-coverage` | 全機能の見出し、操作名、MCP ツール名、既存の手動ケースが [regression-matrix.md](regression-matrix.md) と [regression-tc.md](regression-tc.md) の項目と一致すること。対応表と付録の行は `|` で閉じ、閉じたあとに引用を続けないこと。注記の一部分では通さない。自動済みのテスト名と、番号付き手順の操作と期待が実在すること。付録 ID の追加と削除は、検査スクリプトの承認済みハッシュを変える。一部自動は計算だけが既存のテストで、残りは自動化予定か手動のままである。自動化予定と手動のままは合格にしない。振る舞いの正しさは保証しない |
-| 吹き出し FT 対応表 | `npm run check:speech-bubble-ft-map` | [src/features/speech-bubble/docs/ft-map.md](../src/features/speech-bubble/docs/ft-map.md) の主 FT と未掲載一覧が、参照先の試験ファイルと試験名（`it` / `test` / `it.each` 先頭列）と一字違わず対応すること。`feature-tests/` 直下の試験は主表または未掲載一覧のどちらかに載ること。主 FT と未掲載一覧は `feature-tests/regression/` を指さないこと。`feature-tests/regression/` の試験は「回帰ピンの試験」に載り、主表・未掲載一覧と重複しないこと。`feature-tests/` 直下と `feature-tests/regression/` を再帰的に走査すること。`regression/` の入れ子の試験も「回帰ピンの試験」に無ければ失敗すること。`regression` 以外のサブディレクトリは失敗すること。`it.each` の表が配列リテラルでも、識別子でも、識別子経由の `.map` でも、先頭列の試験名を読むこと。読めない `it.each` は失敗すること。定量表の回帰ピン候補の件数（単位 ID・いま 11）と `feature-tests/regression/` の試験本数は別行で数えること。回帰ピン候補一覧の ID が表の「はい」行と一致すること。振る舞いの正しさは保証しない |
+| 吹き出し FT 対応表 | `npm run check:speech-bubble-ft-map` | 仕様単位カタログの正本は [spec-units.json](../src/features/speech-bubble/docs/spec-units.json)。主 FT と仕様単位の対応の正本は `feature-tests/` 直下の `// spec:` 注釈。カタログの検証、未知の仕様単位 ID、カタログ各行の主 FT または `noMainFtReason`、`regression/` と `guards/` への `// spec:` 禁止、`feature-tests` に `regression` 以外のサブディレクトリが無いこと、`it.each` 先頭列の読取、生成 [ft-map.md](../src/features/speech-bubble/docs/ft-map.md) との一致（`npm run generate:speech-bubble-ft-map` で再生成すべき鮮度）。定量表の件数と実数の一致（いま 68 / 63 / 11 / 36 / 14 の5行）。回帰試験は主 FT ではない。振る舞いの正しさは保証しない |
 | 循環 import | `npm run check:madge-circular-baseline` | madge とベースライン JSON の一致。**CI frontend で失敗扱い** |
 | 重複（警告） | `npm run check:architecture-warn` | jscpd のみ。重複率の上限を超えても CI では失敗にしない。上限は [scripts/check-architecture-warn.mjs](../scripts/check-architecture-warn.mjs) の `--threshold` |
 | カバレッジ | `npm run test:coverage` | Vitest coverage。閾値を下回ると CI で失敗する。数値は [vitest.config.ts](../vitest.config.ts) の `coverage.thresholds`。上げ方と緩和時の記載は [開発ガイド](development.md) |
@@ -263,17 +263,15 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scripts/how-to-citations.test.mjs` | `extractFileHeadingCitations finds citations in markdown` | SET-05 |
 | `scripts/check-madge-circular-baseline.test.mjs` | `check-madge-circular-baseline matches madge-circular-baseline.json` | — |
 | `scripts/check-speech-bubble-ft-map.test.mjs` | `check-speech-bubble-ft-map passes on the repository` | EDIT-24 |
-| 同上 | `a test name that is not in the file fails` | EDIT-24 |
-| 同上 | `an unmapped it.each title built by identifier map fails` | EDIT-24 |
-| 同上 | `a mapped hostConsolidate each title missing from the map fails` | EDIT-24 |
-| 同上 | `an unmapped regression feature test fails with regression pin list message` | EDIT-24 |
-| 同上 | `a main FT path under feature-tests/regression fails` | EDIT-24 |
-| 同上 | `an orphan list path under feature-tests/regression fails` | EDIT-24 |
-| 同上 | `a partial regression pin title in ft-map fails exact match` | EDIT-24 |
+| 同上 | `unknown spec ID in // spec: comment fails` | EDIT-24 |
+| 同上 | `missing // spec: for a covered unit fails` | EDIT-24 |
+| 同上 | `// spec: in regression file fails` | EDIT-24 |
+| 同上 | `stale ft-map.md fails freshness` | EDIT-24 |
+| 同上 | `unreadable it.each in feature-tests fails` | EDIT-24 |
 | 同上 | `a subdirectory other than regression under feature-tests fails` | EDIT-24 |
-| 同上 | `an unmapped regression it.each title built by identifier map fails` | EDIT-24 |
-| 同上 | `an unmapped nested regression feature test fails` | EDIT-24 |
-| 同上 | `a wrong feature-tests/regression test count in ft-map fails` | EDIT-24 |
+| 同上 | `it.each .map titles are still parsed with // spec:` | EDIT-24 |
+| 同上 | `nested regression tests are counted in metrics` | EDIT-24 |
+| 同上 | `wrong regression test count in ft-map metrics fails` | EDIT-24 |
 | `scripts/check-regression-coverage.test.mjs` | `a matrix row that continues after the closing pipe fails` | — |
 | 同上 | `a manual-case row that continues after the closing pipe fails` | — |
 | `scripts/check-operation-entries.test.mjs` | `check-operation-entries matches labels and MCP names in operation-entries.md` | — |

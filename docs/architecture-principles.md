@@ -46,7 +46,7 @@ FT は **`src/features/<feature>/feature-tests/`** に置く。
 
 **複数場所・バリエーションの原則:** [external-spec.md](external-spec.md) が、同じ挙動を複数の場所やバリエーションにまたがって定義しているときは、執筆時点から **すべての場所・バリエーションを `it.each` で列挙する。** 内部実装が共通だからといって、代表 1 件に潰して書かない。
 
-吹き出しの現行文書（機能 `AGENTS.md`、`docs/testing.md`、`docs/ft-map.md`）は、5か所要否が `representative` なら代表 1 か所の主 FT で足りる、と残している。これは現行の例外であり、本稿の原則ではない。吹き出しを §3.2 に合わせ、代表 1 か所の例外を外す作業は、**まだ実装していない。将来の PR で行う。** 吹き出しの `ft-map.md` を試験コードの仕様 ID 正本と自動生成へ移す作業も、§5 のとおり将来の PR である。
+吹き出しの現行文書（機能 `AGENTS.md`、`docs/testing.md`、[spec-units.json](../src/features/speech-bubble/docs/spec-units.json)、生成 [ft-map.md](../src/features/speech-bubble/docs/ft-map.md)）は、5か所要否が `representative` なら代表 1 か所の主 FT で足りる、と残している。これは現行の例外であり、本稿の原則ではない。吹き出しを §3.2 に合わせ、代表 1 か所の例外を外す作業は、**まだ実装していない。将来の PR で行う。**
 
 実行時間の制御には **二段階の実行トグル**（例: 環境変数 `FULL_FT_MATRIX=1`）を想定する。通常の PR とローカルでは速い／代表的な部分集合、夜間とリリース前では行列全体、という切り替えである。**`FULL_FT_MATRIX=1` による二段階実行は、まだ実装していない。将来の PR で入れる。**
 
@@ -81,9 +81,9 @@ FT は **`src/features/<feature>/feature-tests/`** に置く。
 
 §2 と同様、先頭の責務 1 文と自動索引のパターンに合わせる。**仕様 ID の正本（SSOT）は試験コード内の `describe` やコメントに直接書く。** 原則として、仕様 ID の欠落と孤児試験の両方が無いことを全件検証する汎用 check スクリプトを置く。**その汎用 check スクリプトは、まだ実装していない。将来の PR で入れる。**
 
-`ft-map.md` は **仕様 ID → 試験ファイルと件数**の軽い要約とし、手で網羅表や非主試験の全パス列を維持しない。**`ft-map.md` の自動生成も、まだ実装していない。将来の PR で入れる。**
+`ft-map.md` は **仕様 ID → 試験ファイルと件数**の軽い要約とし、手で網羅表や非主試験の全パス列を維持しない。
 
-[src/features/speech-bubble/AGENTS.md](../src/features/speech-bubble/AGENTS.md) が参照する既存の `ft-map.md` を、上記 SSOT＋自動生成スタイルへ移す作業は **まだ実装していない。将来の PR で別途行う。**
+吹き出しでは **実装済み** である。仕様単位カタログの SSOT は [src/features/speech-bubble/docs/spec-units.json](../src/features/speech-bubble/docs/spec-units.json)、主 FT と仕様単位の対応の SSOT は `src/features/speech-bubble/feature-tests/` 直下の試験ファイル内の `// spec:` 注釈である。[src/features/speech-bubble/docs/ft-map.md](../src/features/speech-bubble/docs/ft-map.md) は `npm run generate:speech-bubble-ft-map` で生成し、`npm run check:speech-bubble-ft-map` で鮮度と整合を見る。詳細は [src/features/speech-bubble/AGENTS.md](../src/features/speech-bubble/AGENTS.md) と [docs/testing.md](../src/features/speech-bubble/docs/testing.md) を参照する。
 
 ## 6. 展開の手順（Step 5）
 
