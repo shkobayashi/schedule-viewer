@@ -798,6 +798,14 @@ const INTERACTION_TOGGLE_CLICK_COLLAPSES_CASES = FIVE_PLACES.map(
   (place) => [`interaction_${place}_toggleClickCollapses`, place] as const,
 );
 
+const INTERACTION_COLLAPSE_CLEARS_EXPLANATION_CASES: Array<readonly [string, SpeechBubblePlace]> = [
+  ["interaction_sidebar_collapseClearsExplanation", "sidebar"],
+  ["interaction_bar_collapseClearsExplanation", "bar"],
+  ["interaction_milestone_collapseClearsExplanation", "milestone"],
+  ["interaction_predecessor_collapseClearsExplanation", "predecessor"],
+  ["interaction_connection_collapseClearsExplanation", "connection"],
+];
+
 const INTERACTION_TOGGLE_DRAG_CASES = FIVE_PLACES.map(
   (place) => [`interaction_${place}_toggleDragDoesNotToggle`, place] as const,
 );
@@ -1537,13 +1545,7 @@ describe("SpeechBubbleInteraction", () => {
   }, 20000);
 
   // spec: EDIT-24-COL-EXPLAIN-SYNC VIEW-16-COLLAPSE-OVERRIDE
-  it.each(ftMatrixCases([
-    ["interaction_sidebar_collapseClearsExplanation", "sidebar"],
-    ["interaction_bar_collapseClearsExplanation", "bar"],
-    ["interaction_milestone_collapseClearsExplanation", "milestone"],
-    ["interaction_predecessor_collapseClearsExplanation", "predecessor"],
-    ["interaction_connection_collapseClearsExplanation", "connection"],
-  ]))(
+  it.each(ftMatrixCases(INTERACTION_COLLAPSE_CLEARS_EXPLANATION_CASES))(
     "%s",
     async (testName, place) => {
       const jsonPath = `/tmp/sbi/${testName}.json`;
