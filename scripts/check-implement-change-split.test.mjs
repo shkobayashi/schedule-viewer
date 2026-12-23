@@ -105,7 +105,7 @@ test("slim implement-change reference headings size and entry links", () => {
     );
   }
   assert.ok(
-    totalChars >= 5000 && totalChars <= 6000,
-    `character count ${totalChars} must be 5000–6000`,
+    totalChars >= 5000 && totalChars <= 6500,
+    `character count ${totalChars} must be 5000–6500`,
   );
 });

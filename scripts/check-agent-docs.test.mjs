@@ -367,6 +367,31 @@ test("universal rule phrase check fails when keyCode 229 is removed", () => {
   );
 });
 
+test("universal rule phrase check fails when intersection review is removed", () => {
+  const root = tempRepoRoot();
+  writeMinimalAgentDocRoot(root);
+  fs.cpSync(
+    path.join(repoRoot, ".cursor/skills/implement-change"),
+    path.join(root, ".cursor/skills/implement-change"),
+    { recursive: true },
+  );
+  fs.cpSync(
+    path.join(repoRoot, "docs/feature-notes"),
+    path.join(root, "docs/feature-notes"),
+    { recursive: true },
+  );
+  fs.mkdirSync(path.join(root, ".cursor/skills/review-pr"), { recursive: true });
+  fs.writeFileSync(
+    path.join(root, ".cursor/skills/review-pr/reference.md"),
+    "no intersection check\n",
+  );
+  const errors = collectRestoredUniversalRuleErrors(root);
+  assert.ok(
+    errors.some((e) => e.includes("表示モードとの交点")),
+    errors.join("; "),
+  );
+});
+
 test("repository feature file index is fresh", () => {
   assert.deepEqual(collectFeatureFileIndexErrors(repoRoot), []);
 });

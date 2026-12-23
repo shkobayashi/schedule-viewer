@@ -524,6 +524,15 @@ export const RESTORED_UNIVERSAL_RULE_PHRASES = [
   "head SHA",
   "JSON_SKILL_NAMES",
   "関係のないプロセスへシグナルを送らない",
+  "ゾーンを主語",
+  "元の入口の主語",
+  "描くコンポーネントがその状態を読む",
+  "独立した状態機械",
+  "コンポーネントが残り state が残る",
+  "サイズ上限、検証、エラー処理",
+  "REVIEW.md の指摘",
+  "ファイルを書かない例外",
+  "足さない判断だけを書いて完了にしない",
 ];
 
 const FEATURE_NOTES_INDEX_HEADING = "機能フォルダへ移す前の領域メモ";
@@ -603,6 +612,17 @@ export function collectRestoredUniversalRuleErrors(root) {
     errors.push(
       "docs/agents-doc-update-map.md: agent markdown row must include skill-root reference.md",
     );
+  }
+
+  const reviewRef = readIfExists(root, ".cursor/skills/review-pr/reference.md");
+  if (reviewRef) {
+    for (const phrase of ["表示モードとの交点", "対象外", "未記載"]) {
+      if (!reviewRef.includes(phrase)) {
+        errors.push(
+          `.cursor/skills/review-pr/reference.md: must keep intersection check phrase: ${phrase}`,
+        );
+      }
+    }
   }
 
   return errors;
