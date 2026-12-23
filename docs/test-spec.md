@@ -4,7 +4,7 @@
 
 ## 方針
 
-自動テストの対象は、共有 `src/model/` と `src/features/speech-bubble/model/` の純粋関数、Rust 側のパス検査、および `src/**/*.test.tsx`（jsdom）で描くコンポーネントの DOM 特性である。吹き出しの機能シナリオ試験は `src/features/speech-bubble/feature-tests/` と回帰ピン用の `src/features/speech-bubble/feature-tests/regression/`、構造ガード試験は `src/features/speech-bubble/guards/` に置く。Konva の描画、Tauri のダイアログ、ファイルの監視、配布物は、手で確かめる。
+自動テストの対象は、共有 `src/model/` と `src/features/speech-bubble/model/` の純粋関数、Rust 側のパス検査、および `src/**/*.test.tsx`（jsdom）で描くコンポーネントの DOM 特性である。吹き出しの機能シナリオ試験は `src/features/speech-bubble/feature-tests/` と回帰ピン用の `src/features/speech-bubble/feature-tests/regression/`、CSS の構造ガード試験は `src/features/speech-bubble/guards/` に置く。TypeScript の構造ガードは ESLint が見る。Konva の描画、Tauri のダイアログ、ファイルの監視、配布物は、手で確かめる。
 
 どの機能 ID も、自動テストか下の手動テストケースの少なくとも一方に対応づける。
 
@@ -18,7 +18,7 @@
 | Vitest（Node） | `npm test` | `src/**/*.test.ts`。環境は Node。先に検証器を生成する |
 | Vitest（jsdom） | `npm test` | `src/**/*.test.tsx`。jsdom と Testing Library。React コンポーネントの DOM 特性（Issue #490、C3 のあと） |
 | Rust | pull request の CI では `cargo test --locked --lib --test mcp_stdio_client`（`src-tauri`。Linux は xvfb 不要）。`tests/mcp_running_app.rs` の通過が期待できる試験は Release ワークフローで `cargo test --test mcp_running_app`（Issue #672）。`#[ignore]` 8 本は夜間の Browser regression ワークフローで `--ignored` を付けて回す。手元の Linux で当該ファイルを回すときは `xvfb-run -a` | `lib.rs`、`json_skills.rs`、MCP 関連のパスとフレーム検査、`tests/mcp_stdio_client.rs` の標準入出力と `--screen` CLI（GUI 不要）、`tests/mcp_running_app.rs` の起動中 GUI 向け MCP 統合試験（Linux は試験用 Vite がポート 1420 で応答することと `DISPLAY` を要する。Windows の Release・夜間ジョブは `npm run build` のあと dev プロファイルで `cargo test --test mcp_running_app --features tauri/custom-protocol` とし、埋め込み `dist/` を読む。起動待ちは、前面の `current_schedule` にシードタスクが載り、開いている全窓が起動復旧を終える（`startupSettled=true`）まで） |
-| ESLint | `npm run lint` | `src` と `scripts` の TypeScript。`dist`、`src-tauri`、`mockup`、`.cursor` は対象外。共有 `src/model/**` は hooks / components / operations を import しない。共有 `src/hooks/**` は components を import しない。共有 `src/operations/**` は hooks / components を import しない（機能の hooks / components を含む）。`src/features/speech-bubble/model/**` は機能と共有の hooks / components / operations を import しない。`src/features/speech-bubble/hooks/**` は機能・共有の components を import しない。`src/features/speech-bubble/operations/**` は hooks / components を import しない。`src/features/speech-bubble/` の外からは公開モジュールだけ import できる（正本は [eslint.config.js](../eslint.config.js)）。警告の上限を超えると失敗する。上限は [package.json](../package.json) の `lint`（`--max-warnings`） |
+| ESLint | `npm run lint` | `src` と `scripts` の TypeScript。`dist`、`src-tauri`、`mockup`、`.cursor` は対象外。共有 `src/model/**` は hooks / components / operations を import しない。共有 `src/hooks/**` は components を import しない。共有 `src/operations/**` は hooks / components を import しない（機能の hooks / components を含む）。`src/features/speech-bubble/model/**` は機能と共有の hooks / components / operations を import しない。`src/features/speech-bubble/hooks/**` は機能・共有の components を import しない。`src/features/speech-bubble/operations/**` は hooks / components を import しない。`src/features/speech-bubble/` の外からは公開モジュールだけ import できる（正本は [eslint.config.js](../eslint.config.js)）。吹き出しの TypeScript 構造ガードとして `speech-bubble/no-snap-kind-branch`、`speech-bubble/no-scroll-x-math-outside-helper`、`speech-bubble/no-fill-on-body` を error で見る。正本は [eslint.config.js](../eslint.config.js)。警告の上限を超えると失敗する。上限は [package.json](../package.json) の `lint`（`--max-warnings`） |
 | MCP ツール名 | `npm run check:mcp-tool-names` | `mcpToolNames.ts` と `mcp_tool_names.rs` の集合が一致すること |
 | 操作の入口表（段階2） | `npm run check:operation-entries` | `operation-entries.md` 主表の各列とソースカタログ（`operationEntryCatalog.ts`）の機械照合。操作 ID のすべてに右クリック用ラベルがあること（P-CI-06） |
 | エージェント向け文書 | `npm run check:agent-docs` | 根の `AGENTS.md`、`docs/agents-*.md`、`docs/architecture-principles.md`、`docs/feature-notes/*.md`、`.cursor/rules/*.mdc`、各スキルの `SKILL.md` とスキル直下の `reference.md` と `references/*.md`、`src/features/*/AGENTS.md` と `src/features/*/docs/*.md` の相対リンク（ファイルまたは既存ディレクトリ。`#` アンカーは見ない）。コードフェンス内とインラインの `` `...` `` 内は無視。`[text][ref]` 形式と HTML の `href` は見ない。`SKILL.md` の frontmatter に空でない `name` と `description`。スリム化した `implement-change`（入口 `SKILL.md` に `## 着手前` と `## 完了条件`、四つの `references/*.md` に各見出しが1回、入口から四ファイルへリンク）と `review-pr`（`SKILL.md` と `reference.md`。`review-implementation` ディレクトリは無いこと）の骨格。自動検査が無い普遍規則の文言（`keyCode` 229、blur、4.5:1、`:root`、表示モードとの交点、P-AG-04、ゾーンを主語、状態機械、REVIEW.md の指摘、足さない判断だけを書いて完了にしない など）が implement-change か `docs/feature-notes/` に残っていること。`review-pr/reference.md` は「表示モードとの交点」で意図した「対象外」「未記載」以外の空マスを見ること。builder と review-pr は索引の領域メモから feature-notes を読むこと。吹き出しの索引対象ファイルは先頭に `// 責務:` 行が要り、`src/features/speech-bubble/AGENTS.md` のマーカー囲み「ファイル索引」がそれと一致すること。`alwaysApply` ルールと根の `AGENTS.md` のバイト数を標準出力へ出す |
@@ -407,6 +407,30 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scripts/check-review-agent-frontmatter.test.mjs` | `review-behavior agent frontmatter name model readonly` | — |
 | `scripts/check-review-agent-frontmatter.test.mjs` | `review-behavior agent explicit invocation and review-pr link` | — |
 | `scripts/check-speech-bubble-pointer-decision.test.mjs` | `check-speech-bubble-pointer-decision exits 0 on repository sources` | — |
+| `scripts/eslint-speech-bubble-guards.test.mjs` | `runs snap rule on src/features/speech-bubble/model/bubbleSnapAnchor.ts` | EDIT-24 |
+| 同上 | `runs snap rule on src/features/speech-bubble/model/chartBubbleRetarget.ts` | EDIT-24 |
+| 同上 | `runs snap rule on src/features/speech-bubble/components/ChartBubbleRetargetChrome.tsx` | EDIT-24 |
+| 同上 | `runs snap rule on src/features/speech-bubble/components/SidebarBubbles.tsx` | EDIT-24 |
+| 同上 | `runs snap rule on src/features/speech-bubble/operations/speechBubbleAddMenu.ts` | EDIT-24 |
+| 同上 | `does not run snap rule outside configured files` | EDIT-24 |
+| 同上 | `runs scroll layout rule on src/features/speech-bubble/model/chartLinkBubbleLayout.ts` | EDIT-24 |
+| 同上 | `runs scroll layout rule on src/features/speech-bubble/model/chartMilestoneBubbleLayout.ts` | EDIT-24 |
+| 同上 | `runs scroll layout rule on src/features/speech-bubble/model/chartBarBubbleLayout.ts` | EDIT-24 |
+| 同上 | `runs scroll layout rule on src/features/speech-bubble/model/chartBubbleRetarget.ts` | EDIT-24 |
+| 同上 | `runs scroll layout rule on src/features/speech-bubble/components/ChartMilestoneBubbles.tsx` | EDIT-24 |
+| 同上 | `runs scroll layout rule on src/App.tsx` | EDIT-24 |
+| 同上 | `does not run scroll layout rule on chartBubbleViewport.ts` | EDIT-24 |
+| 同上 | `does not run scroll layout rule on layout test files` | EDIT-24 |
+| 同上 | `does not run scroll layout rule outside App.tsx for dateToX scrollX math` | EDIT-24 |
+| 同上 | `runs fill rule on src/features/speech-bubble/components/SpeechBubbleBox.tsx` | EDIT-24 |
+| 同上 | `runs fill rule on src/features/speech-bubble/components/SidebarBubbles.tsx` | EDIT-24 |
+| 同上 | `runs fill rule on src/features/speech-bubble/components/SpeechBubbleLayer.tsx` | EDIT-24 |
+| 同上 | `runs fill rule on src/features/speech-bubble/components/SpeechBubblePaintedBoxes.tsx` | EDIT-24 |
+| 同上 | `does not run fill rule for decision.kind only in SidebarBubbles.tsx` | EDIT-24 |
+| 同上 | `does not run fill rule for decision.kind only in SpeechBubbleLayer.tsx` | EDIT-24 |
+| 同上 | `does not run fill rule for decision.kind only in SpeechBubblePaintedBoxes.tsx` | EDIT-24 |
+| 同上 | `does not run fill rule on ChartBarBubbles` | EDIT-24 |
+| 同上 | `current repository targets have zero speech-bubble rule errors` | EDIT-24 |
 | `scripts/check-no-dev-trace-in-dist.test.mjs` | `dev trace markers are found and clean text is not` | — |
 | 同上 | `missing speechBubbleCollapseToggleDecision in SpeechBubbleBox is a violation` | — |
 | 同上 | `missing distancePx in SpeechBubbleBox is a violation` | — |
@@ -1764,7 +1788,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartRetargetCommit_chartRow_addsBandOffsetWithoutRowArray` | EDIT-24 |
 | 同上 | `chartRetargetCommit_sidebarRowGone_returnsNull` | EDIT-24 |
 | 同上 | `chartRetargetHighlight_exactTie_prefersBubbleOverBarAndRowOverLink` | EDIT-24 |
-| `bubbleSnapGeneric.guard.test.ts` | `bubbleSnapCode_doesNotBranchOnTargetKind` | EDIT-24 |
 | `bubbleSnapAnchor.test.ts` | `snapAnchorDistance_addsOffsetWithoutReadingTargetKind` | EDIT-24 |
 | `bubbleSnapAnchor.test.ts` | `nearestSnapAnchor_picksClosestWithinRadius` | EDIT-24 |
 | `bubbleSnapAnchor.test.ts` | `nearestSnapAnchor_returnsNullOutsideRadius` | EDIT-24 |

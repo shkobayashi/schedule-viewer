@@ -16,7 +16,7 @@
 
 ### ガード
 
-構造ガード試験は `src/features/speech-bubble/guards/` に置く。いまあるファイルは `bubbleSnapGeneric.guard.test.ts`、`chartBubbleViewport.guard.test.ts`、`speechBubbleFill.guard.test.ts`、`speechBubbleCollapseClearance.guard.test.ts` である。ガードを ESLint へ移す作業は、この置き場説明の対象外である。今は `guards/` の試験として残す。
+構造ガードのうち、TypeScript の検査は ESLint の `speech-bubble/no-snap-kind-branch`、`speech-bubble/no-scroll-x-math-outside-helper`、`speech-bubble/no-fill-on-body` が見る。CSS の構造ガード試験は `src/features/speech-bubble/guards/` に置く。いまあるファイルは `speechBubbleFill.guard.test.ts` と `speechBubbleCollapseClearance.guard.test.ts` である。
 
 ### そのほか（移さない）
 
