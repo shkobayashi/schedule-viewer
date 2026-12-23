@@ -371,7 +371,7 @@ export function Timeline({
   const [milestoneDragChip, setMilestoneDragChip] =
     useState<MilestoneDragChipState | null>(null);
   const milestoneHoverUi =
-    milestoneDragChip == null ? milestoneHover : null;
+    linkMode ? null : milestoneDragChip == null ? milestoneHover : null;
 
   const bodyGuideLineMilestones = useMemo(
     () =>

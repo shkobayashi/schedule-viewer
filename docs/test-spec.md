@@ -1198,6 +1198,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `milestoneDateDisplay_emptyNameHoverShowsDateChip` | VIEW-04 |
 | 同上 | `milestoneDateDisplay_truncatedNameHoverShowsFullNameAndDateChip` | VIEW-04 |
 | 同上 | `milestoneDateDisplay_hoverLeaveHidesDateChip` | VIEW-04 |
+| 同上 | `milestoneDateDisplay_hoverThenLinkModeHidesOverlayAndChip` | VIEW-04 |
 | 同上 | `milestoneDateDisplay_linkModeHoverShowsNoDateChip` | VIEW-04 |
 | 同上 | `milestoneDateDisplay_dragShowsLiveMonthSlashDayChipAndHidesOnDrop` | EDIT-07 |
 | 同上 | `milestoneDateDisplay_dragHidesHoverFullNameOverlay` | VIEW-04, EDIT-07 |

@@ -521,6 +521,20 @@ describe(
     });
   });
 
+  it("milestoneDateDisplay_hoverThenLinkModeHidesOverlayAndChip", async () => {
+    await mountMilestoneApp();
+    fireEvent.click(screen.getByText("作業"));
+    fireEvent.mouseEnter(truncatedLongNameMark());
+    await waitFor(() => {
+      expect(document.querySelector(".milestone-hover-overlay")).toBeInTheDocument();
+      expect(document.querySelector(".milestone-date-chip")).toBeInTheDocument();
+    });
+    fireEvent.click(linkModeMainButton());
+    await flushMicrotasks(5);
+    expect(document.querySelector(".milestone-hover-overlay")).toBeNull();
+    expect(document.querySelector(".milestone-date-chip")).toBeNull();
+  });
+
   it("milestoneDateDisplay_linkModeHoverShowsNoDateChip", async () => {
     await mountMilestoneApp();
     fireEvent.click(screen.getByText("作業"));
