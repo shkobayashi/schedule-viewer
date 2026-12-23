@@ -23,7 +23,7 @@
 | UI デザイン #449 | [design/benchmark.md](design/benchmark.md)、[inventory.md](design/inventory.md) |
 | 同じ変更で揃える文書 | [agents-doc-update-map.md](agents-doc-update-map.md) |
 | 段階の手順と実測記録 | [work-phases/SKILL.md](../.cursor/skills/work-phases/SKILL.md)、[agents-phase-log.md](agents-phase-log.md) |
-| 事故例・implement-change 番号索引 | [agents-pitfall-examples.md](agents-pitfall-examples.md) |
+| 事故例 | [agents-pitfall-examples.md](agents-pitfall-examples.md) |
 | Issue #490 作業記録（分析・D0–D2 対応表） | [agents-d0-inventory.md](agents-d0-inventory.md) |
 | Issue #490 本文更新案（人手） | [agents-d1-issue-490-proposal.md](agents-d1-issue-490-proposal.md) |
 | 概要 | [README.md](../README.md) |

@@ -6,7 +6,7 @@
 
 **読む順:** 触る機能に `src/features/<feature>/AGENTS.md` があるとき（いまは吹き出し [src/features/speech-bubble/AGENTS.md](src/features/speech-bubble/AGENTS.md)）は、その機能の AGENTS.md から始める。機能 AGENTS.md の表から、今の作業に合う話題文書を 1 つだけ開く。根の大きな文書（[docs/internal-spec.md](docs/internal-spec.md)、[docs/feature-checklist.md](docs/feature-checklist.md)、[docs/external-spec.md](docs/external-spec.md)、[docs/development.md](docs/development.md)、[docs/agents-pitfall-examples.md](docs/agents-pitfall-examples.md)）は最初から通読せず、作業に要る節だけを検索して読む。`src/features/<feature>/AGENTS.md` が無い機能は、これまでどおり [docs/agents-agent-index.md](docs/agents-agent-index.md)、[docs/internal-spec.md](docs/internal-spec.md) など根の案内に従う（後方互換）。
 
-**新しい事故**が起きたときは、AGENTS に番号付きルールを増やさない。該当する原則の下へ [agents-pitfall-examples.md](docs/agents-pitfall-examples.md) に例を足す。再発防止は、テスト・lint・スキーマ検査・既存 check で止められるならその検査を先に足し、足りないときだけ implement-change の該当条項へ同じ変更で足す（[review-pr](.cursor/skills/review-pr/SKILL.md)）。短くするときは [docs/agents-d0-inventory.md](docs/agents-d0-inventory.md)（§1・§6–§7）。
+**新しい事故**が起きたときは、AGENTS に番号付きルールを増やさない。該当する原則の下へ [agents-pitfall-examples.md](docs/agents-pitfall-examples.md) に例を足す。再発防止は、テスト・lint・スキーマ検査・既存 check で止められるならその検査を先に足し、足りないときだけ [docs/feature-notes/](docs/feature-notes/) か機能 AGENTS、または implement-change の [references/](.cursor/skills/implement-change/references/) へ同じ変更で足す（[review-pr](.cursor/skills/review-pr/SKILL.md)）。短くするときは [docs/agents-d0-inventory.md](docs/agents-d0-inventory.md)（§1・§6–§7）。
 
 分析と Issue #490 の作業記録: [docs/agents-d0-inventory.md](docs/agents-d0-inventory.md)（§分析・§1–§8）。
 
@@ -38,13 +38,13 @@
 
 **根本原因:** ポインタ capture、押下時点の選択、IME 変換中、非同期の世代、起動復旧のロックは「今画面の値」と別。取り違えると誤確定・古い結果が残る。
 
-**ガード:** 段 8 特性テスト（例: `timelineDragCommit`）、DOM `*.test.tsx`、implement-change の Konva / 起動 / 世代の条項、[review-pr](.cursor/skills/review-pr/reference.md)「押してから離す・非同期」。**例:** [§5](docs/agents-pitfall-examples.md#原則-5--今の操作の持ち主)。
+**ガード:** 段 8 特性テスト（例: `timelineDragCommit`）、DOM `*.test.tsx`、[feature-notes/timeline-chart.md](docs/feature-notes/timeline-chart.md)、[feature-notes/tauri-and-files.md](docs/feature-notes/tauri-and-files.md)、implement-change [screen.md](.cursor/skills/implement-change/references/screen.md) / [state.md](.cursor/skills/implement-change/references/state.md)、[review-pr](.cursor/skills/review-pr/reference.md)「押してから離す・非同期」。**例:** [§5](docs/agents-pitfall-examples.md#原則-5--今の操作の持ち主)。
 
 ## 原則 6 — 座標・寸法・色・フォントは、一つの計算と一つのトークンから取る
 
 **根本原因:** チャート・一覧・説明・MCP・PNG が同じ棒を別式で計算し、内容座標と表示座標、`scrollX`、パレット外の CSS が混ざる。
 
-**ガード:** `palette.ts`、`fontStack.ts`、`--s`、`taskBarLayout.ts` / `explainOverlayLayout.ts` の戻り値一致テスト、implement-change 51–54（旧 51 分割。対応 [agents-implement-change-51-split.md](docs/agents-implement-change-51-split.md)）。**例:** [§6](docs/agents-pitfall-examples.md#原則-6--幾何とトークン)。
+**ガード:** `palette.ts`、`fontStack.ts`、`--s`、`taskBarLayout.ts` / `explainOverlayLayout.ts` の戻り値一致テスト、[feature-notes/explain-overlay.md](docs/feature-notes/explain-overlay.md)、[feature-notes/timeline-chart.md](docs/feature-notes/timeline-chart.md)（旧 51 分割の履歴は [agents-implement-change-51-split.md](docs/agents-implement-change-51-split.md)）。**例:** [§6](docs/agents-pitfall-examples.md#原則-6--幾何とトークン)。
 
 ## 原則 7 — 確認は、間違った計算でも通らない入力で、条件ごとに残す
 

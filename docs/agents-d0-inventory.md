@@ -12,7 +12,7 @@
 | [agents-pitfall-examples.md](agents-pitfall-examples.md) | 事故例・IC 番号 → 原則 |
 | **本ファイル** | Issue #490 の分析、D0–D2 対応表、ガード ID |
 | [internal-spec.md](internal-spec.md) | モジュール構成、層と import、自動検査 |
-| [implement-change/SKILL.md](../.cursor/skills/implement-change/SKILL.md) + [references/](../.cursor/skills/implement-change/references/) | 番号付き具体条項（入口と reference に分割。削らない） |
+| [implement-change/SKILL.md](../.cursor/skills/implement-change/SKILL.md) + [references/](../.cursor/skills/implement-change/references/) | スリム化した implement-change（入口と references）と [feature-notes/](feature-notes/) |
 
 ---
 

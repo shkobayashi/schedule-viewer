@@ -62,6 +62,6 @@ OS によって列挙子が無い Tauri のイベント（macOS だけの `RunEv
 
 Windows API を `windows-sys` で呼ぶときは、`Cargo.toml` に書いた版のクレートで、その関数があるモジュールと feature を見てから使う。別の版にあるモジュール名だけで feature を足さない。`#[cfg(windows)]` の中は macOS の Clippy ではコンパイルされない。unsafe な関数は unsafe ブロックで呼び、Windows の `cargo clippy -- -D warnings` が通る形にする。
 
-## 接尾辞付きファイルダイアログ（review-implementation）
+## 接尾辞付きファイルダイアログ
 
 接尾辞で絞るファイルダイアログを触ったときは、`docs/external-spec.md`、操作マニュアル、`docs/internal-spec.md` を読み、名前そのものの `schedule.json` や `members.json` などが、接尾辞の種類と JSON の種類のどちらに出るかが揃っているかを見る。

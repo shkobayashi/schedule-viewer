@@ -1,3 +1,5 @@
+> **履歴:** このファイルは旧 implement-change 条項 51 の分割記録である。ライブな検査は条項 51–57 を要求しない。現在の手順は implement-change の [references/](../.cursor/skills/implement-change/references/) と [feature-notes/](feature-notes/) を見る。下記の旧条項本文は削除しない。
+
 # implement-change 旧 51 → 51–54 分割（全文保持）
 
 連結すると D0 直前の旧 51 と同一（2581 文字）。
