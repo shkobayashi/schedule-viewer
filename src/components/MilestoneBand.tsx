@@ -1,7 +1,10 @@
 import { useEffect, useRef, type Ref } from "react";
 import { Group, Layer, Line, RegularPolygon, Shape, Stage, Text } from "react-konva";
 import type Konva from "konva";
-import { milestoneMarkHit } from "../model/chartHitTest";
+import {
+  milestoneMarkContainsPoint,
+  milestoneMarkHit,
+} from "../model/chartHitTest";
 import { KONVA_FONT_FAMILY } from "../model/fontStack";
 import {
   MILESTONE_GUIDE_DASH,
@@ -345,14 +348,14 @@ function MilestoneMark({
         onDragChange({
           originX: originX.current,
           currentX: originX.current,
-          labelTopY: y - fontSize / 2,
+          labelTopY: blockOffsetY + y - fontSize / 2,
         });
       }}
       onDragMove={(e) => {
         onDragChange({
           originX: originX.current,
           currentX: e.target.x(),
-          labelTopY: y - fontSize / 2,
+          labelTopY: blockOffsetY + y - fontSize / 2,
         });
       }}
       onDragEnd={(e) => {
@@ -361,6 +364,18 @@ function MilestoneMark({
         const deltaPx = node.x() - originX.current;
         const delta = Math.round(deltaPx / pxPerDay);
         node.position({ x: originX.current, y });
+        if (!linkMode) {
+          const local = node.getRelativePointerPosition();
+          if (
+            local != null &&
+            milestoneMarkContainsPoint(
+              local,
+              milestoneMarkHit(diamondSize, fontSize, displayName),
+            )
+          ) {
+            onHoverChange(true);
+          }
+        }
         if (delta !== 0) {
           clearGuideClickDelay();
           dragMovedRef.current = true;
