@@ -15,12 +15,7 @@ import { DEFAULT_PX_PER_DAY } from "../model/timeline";
 import * as milestoneDragDate from "../model/milestoneDragDate";
 import { previewMilestoneDateForDrag } from "../model/milestoneDragDate";
 import type { McpScreenRequest } from "../model/mcpScreenBridgeSnap";
-import {
-  flushMicrotasks,
-  installMatchMedia,
-  mountApp,
-  pressKey,
-} from "../test/appDomMount";
+import { flushMicrotasks, installMatchMedia, mountApp } from "../test/appDomMount";
 import { seedRegressionCatalogs } from "../test/scheduleFileFlowTestEnv";
 import { readRegressionText } from "../test/searchErrorKeysFixtures";
 import type { ScheduleFileTauriInvoke } from "../test/scheduleFileFlowInvoke";
