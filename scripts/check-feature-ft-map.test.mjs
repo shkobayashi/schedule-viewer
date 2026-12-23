@@ -60,7 +60,7 @@ test("unknown spec id belonging to no catalog fails generic check", () => {
 
 test("other feature catalog id does not fail generic check", () => {
   withSpeechBubbleCopy((root) => {
-    const otherFeatureDir = join(root, "src/features/other-probe-feature/docs");
+    const otherFeatureDir = join(root, "src/features/zzz-other-probe-feature/docs");
     mkdirSync(otherFeatureDir, { recursive: true });
     writeFileSync(
       join(otherFeatureDir, "spec-units.json"),
@@ -97,6 +97,9 @@ test("other feature catalog id does not fail generic check", () => {
     const out = `${result.stderr || ""}${result.stdout || ""}`;
     assert.equal(out.includes("未知の仕様単位 ID"), false, out);
     assert.equal(out.includes("OTHER-99-PROBE-ONLY"), false, out);
+    assert.notEqual(result.status, 0, "zzz-other-probe-feature は ft-map 未設定のため失敗する想定");
+    assert.equal(out.includes("zzz-other-probe-feature"), true, out);
+    assert.equal(out.includes("ft-map 設定がありません"), true, out);
   });
 });
 
