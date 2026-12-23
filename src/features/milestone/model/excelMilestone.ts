@@ -1,4 +1,5 @@
 // 責務: Excel 書き出し用にマイルストン行と日付セルの印を組み立てる。
+
 import type { Milestone, MilestoneGroup } from "../../../model/types";
 import type { ExcelTimeColumn } from "../../../model/excelTimeColumns";
 import { columnIndexForDate } from "../../../model/excelTimeColumns";

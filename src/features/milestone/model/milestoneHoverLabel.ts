@@ -1,4 +1,5 @@
 // 責務: 切り詰めたマイルストン名のホバー全文の配置を計算する。
+
 import { parseDate } from "../../../model/dates";
 import { monthHeaderLabelWidth } from "../../../model/monthHeader";
 import {
