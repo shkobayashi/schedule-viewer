@@ -1284,6 +1284,47 @@ describe("SpeechBubbleInteraction", () => {
     });
   }, 20000);
 
+  // spec: EDIT-24-COL-EXPLAIN-SYNC VIEW-16-COLLAPSE-OVERRIDE
+  it.each(ftMatrixCases([
+    ["interaction_sidebar_collapseClearsExplanation", "sidebar"],
+    ["interaction_bar_collapseClearsExplanation", "bar"],
+    ["interaction_milestone_collapseClearsExplanation", "milestone"],
+    ["interaction_predecessor_collapseClearsExplanation", "predecessor"],
+    ["interaction_connection_collapseClearsExplanation", "connection"],
+  ]))(
+    "%s",
+    async (testName, place) => {
+      const jsonPath = `/tmp/sbi/${testName}.json`;
+      await mountForSpeechBubblePlace(place, jsonPath);
+      const bubbleId = bubbleIdForPlace(place);
+      const bubble =
+        place === "sidebar"
+          ? await waitFor(() => bubbleByText("既存の吹き出し"))
+          : await bubbleHostForPlace(place, bubbleId);
+      await runMcpTool(mcpBridge, MCP_TOOL_EXPLAIN_OVERLAY, {
+        translucent: true,
+        summary: "畳みで消える",
+      });
+      await waitFor(() =>
+        expect(screen.getByText("説明を表示しています")).toBeInTheDocument(),
+      );
+      if (place === "sidebar") {
+        const toggle = within(bubble).getByRole("button", { name: "吹き出しを畳む" });
+        realContextMenu(toggle, 120, 140);
+        fireEvent.click(screen.getByRole("menuitem", { name: "畳む" }));
+      } else {
+        fireEvent.click(within(bubble).getByRole("button", { name: "吹き出しを畳む" }));
+      }
+      await waitFor(() => {
+        expect(screen.queryByText("説明を表示しています")).not.toBeInTheDocument();
+        expect(
+          within(document.body).getByRole("button", { name: "吹き出しを展開" }),
+        ).toBeTruthy();
+      });
+    },
+    20000,
+  );
+
   it.each(ftMatrixCases([
     ["interaction_sidebar_editDoubleClickKeepsNative", "sidebar", "keep-native", "既存の吹き出し", 7],
     ["interaction_bar_editDoubleClickKeepsNative", "bar", "keep-native", "バー吹き出し", 6],

@@ -2740,4 +2740,310 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     await assertChartMilestoneEditUndoRestoresOriginal();
   });
 
+  // spec: EDIT-24-EDIT-HIDE-HANDLE
+  it("chartMilestoneBubble_editHidesHandleAndDoesNotMoveFocus", async () => {
+    cleanup();
+    localStorage.clear();
+    const bubble = await mountChartMilestoneBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.doubleClick(body);
+    const textarea = await waitFor(() => {
+      const el = bubble.querySelector(".sidebar-bubble-textarea");
+      if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
+      return el;
+    });
+    fireEvent.change(textarea, { target: { value: CHART_MS_EDIT_TYPED } });
+    expect(document.querySelectorAll(".sidebar-bubble-retarget-handle")).toHaveLength(0);
+    expect(document.querySelectorAll(".sidebar-bubble-retarget-candidate")).toHaveLength(0);
+    expect(
+      document.querySelector(`.sidebar-bubble-tail-hit[data-bubble-id="${BUBBLE}"]`),
+    ).not.toBeNull();
+    const toolbar = document.querySelector(".toolbar");
+    if (!(toolbar instanceof HTMLElement)) throw new Error("toolbar missing");
+    fireEvent.pointerDown(toolbar, {
+      clientX: 8,
+      clientY: 8,
+      button: 0,
+      buttons: 1,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(toolbar, {
+      clientX: 8,
+      clientY: 8,
+      button: 0,
+      buttons: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.click(toolbar, { button: 0, bubbles: true, clientX: 8, clientY: 8 });
+    const shell = await waitFor(() => {
+      const el = document.querySelector(`.sidebar-bubble[data-bubble-id="${BUBBLE}"]`);
+      if (!(el instanceof HTMLElement)) throw new Error("shell missing");
+      if (el.querySelector(".sidebar-bubble-text")?.textContent !== CHART_MS_EDIT_TYPED) {
+        throw new Error("text pending");
+      }
+      return el;
+    });
+    expect(shell.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
+    expect(shell.classList.contains("selected")).toBe(true);
+    expect(document.querySelectorAll('[role="menu"]')).toHaveLength(0);
+    expect(shell.style.left).toBe("149.5px");
+    expect(shell.style.top).toBe("-17px");
+    expect(shell.style.width).toBe("140px");
+    const active = document.activeElement;
+    expect(active?.classList.contains("search-input")).toBe(false);
+    if (active instanceof Element) {
+      expect(active.closest(".sidebar-row")).toBeNull();
+      expect(active.closest(".sidebar-bubble")).toBeNull();
+    }
+    await assertChartMilestoneEditUndoRestoresOriginal();
+  });
+
+  // spec: EDIT-24-RET-HANDLE-PREVIEW
+  it("chartMilestoneChrome_retargetPreview_followsPointerAtClient4", async () => {
+    const path = "/tmp/chart-ms-bubbles/retarget-preview-ms.json";
+    await mountApp({ path, contents: scheduleJsonMilestoneBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartMilestoneBubblesVisible();
+    await waitFor(() => {
+      expect(appMilestoneBubbleElements()).toHaveLength(1);
+    });
+    const bubble = document.querySelector(
+      `[data-bubble-id="${BUBBLE}"]`,
+    ) as HTMLElement;
+    const bubbleBody = bubble.querySelector(".sidebar-bubble-body");
+    if (!(bubbleBody instanceof HTMLElement)) throw new Error("body missing");
+    realPrimaryClick(bubbleBody);
+    const hit = await waitFor(() => {
+      const el = document.querySelector(
+        ".chart-milestone-bubbles-overlay .sidebar-bubble-tail-hit",
+      ) as SVGElement;
+      expect(el).not.toBeNull();
+      return el;
+    });
+    fireEvent.pointerDown(hit, {
+      buttons: 1,
+      button: 0,
+      pointerId: 33,
+      clientX: 4,
+      clientY: 4,
+    });
+    fireEvent.pointerMove(document, {
+      pointerId: 33,
+      clientX: 4,
+      clientY: 4,
+      buttons: 1,
+    });
+    const preview = document.querySelector(
+      ".sidebar-bubble-tail-preview",
+    ) as SVGLineElement;
+    expect(preview.getAttribute("x1")).toBe("4");
+    expect(preview.getAttribute("y1")).toBe("4");
+    expect(Number.parseFloat(bubble.style.left)).toBe(149.5);
+    expect(Number.parseFloat(bubble.style.top)).toBe(-17);
+    expect(document.body.textContent).toContain("マイルストン吹き出し");
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles).toHaveLength(1);
+    expect(doc.bubbles?.[0]?.text).toBe("マイルストン吹き出し");
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+  }, 15000);
+
+  async function beginChartMilestoneRetargetDrag(pointerId = 71) {
+    const bubble = document.querySelector(
+      `[data-bubble-id="${BUBBLE}"]`,
+    ) as HTMLElement;
+    const bubbleBody = bubble.querySelector(".sidebar-bubble-body");
+    if (!(bubbleBody instanceof HTMLElement)) throw new Error("body missing");
+    realPrimaryClick(bubbleBody);
+    const handle = await waitFor(() => {
+      const el = document.querySelector(
+        ".chart-milestone-bubbles-overlay .sidebar-bubble-retarget-handle",
+      ) as HTMLElement;
+      expect(el).not.toBeNull();
+      return el;
+    });
+    const rect = handle.getBoundingClientRect();
+    fireEvent.pointerDown(handle, {
+      buttons: 1,
+      button: 0,
+      pointerId: pointerId + 1,
+      clientX: rect.left + rect.width / 2,
+      clientY: rect.top + rect.height / 2,
+    });
+    fireEvent.pointerMove(document, {
+      pointerId: pointerId + 1,
+      clientX: rect.left + 40,
+      clientY: rect.top,
+      buttons: 1,
+    });
+    return { pointerId: pointerId + 1 };
+  }
+
+  // spec: EDIT-24-RET-MISS
+  it("chartMilestoneRetarget_missKeepsExplanation", async () => {
+    const path = "/tmp/chart-ms-bubbles/retarget-miss-explain-ms.json";
+    await mountApp({ path, contents: scheduleJsonMilestoneBubble() }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartMilestoneBubblesVisible();
+    await runMcpTool(mcpBridge, MCP_TOOL_EXPLAIN_OVERLAY, {
+      translucent: true,
+      summary: "菱形は半径外で残る",
+    });
+    expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
+    const { pointerId } = await beginChartMilestoneRetargetDrag(72);
+    expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
+    fireEvent.pointerUp(document, {
+      clientX: 900,
+      clientY: 4,
+      buttons: 0,
+      pointerId,
+    });
+    expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles).toHaveLength(1);
+    expect(doc.bubbles?.[0]?.target.kind).toBe("milestone");
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+  }, 15000);
+
+  const CHART_MS_RETARGET_BUBBLE_TARGET_OTHER = "f2000001-0000-4000-8000-0000000000c3";
+
+  function chartMilestoneBubbleBoxInOverlay(bubbleId: string): {
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+  } {
+    const shell = document.querySelector(
+      `.chart-milestone-bubbles-overlay [data-bubble-id="${bubbleId}"]`,
+    ) as HTMLElement;
+    if (shell == null) throw new Error(`milestone bubble missing: ${bubbleId}`);
+    return {
+      left: Number.parseFloat(shell.style.left),
+      top: Number.parseFloat(shell.style.top),
+      width: Number.parseFloat(shell.style.width),
+      height: Number.parseFloat(shell.style.height),
+    };
+  }
+
+  async function mountChartMilestoneTwoBubblesForRetargetTarget() {
+    const path = "/tmp/chart-ms-bubbles/ms-two-bubbles-retarget.json";
+    const parsed = parseScheduleText(scheduleJsonMilestoneBubble());
+    if (!parsed.ok) throw new Error(parsed.message);
+    const doc = structuredClone(parsed.document);
+    const first = doc.bubbles?.[0];
+    if (first == null) throw new Error("first bubble missing");
+    doc.bubbles = [
+      ...(doc.bubbles ?? []),
+      {
+        id: CHART_MS_RETARGET_BUBBLE_TARGET_OTHER,
+        target: first.target,
+        attach: first.attach,
+        dx: 80,
+        dy: first.dy,
+        width: first.width,
+        text: "付け先菱形",
+      },
+    ];
+    await mountApp({ path, contents: documentToJsonString(doc) }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartMilestoneBubblesVisible();
+    await waitFor(() => expect(appMilestoneBubbleElements()).toHaveLength(2));
+  }
+
+  // spec: EDIT-24-RET-BUBBLE-TARGET
+  it("chartMilestoneBubble_retargetDropOnBubbleMidpointCommitsRatioHalf", async () => {
+    await mountChartMilestoneTwoBubblesForRetargetTarget();
+    const bubble = document.querySelector(
+      `[data-bubble-id="${BUBBLE}"]`,
+    ) as HTMLElement;
+    const bubbleBody = bubble.querySelector(".sidebar-bubble-body");
+    if (!(bubbleBody instanceof HTMLElement)) throw new Error("body missing");
+    realPrimaryClick(bubbleBody);
+    const handle = await waitFor(() => {
+      const el = document.querySelector(
+        ".chart-milestone-bubbles-overlay .sidebar-bubble-retarget-handle",
+      ) as HTMLElement;
+      expect(el).not.toBeNull();
+      return el;
+    });
+    const handleRect = handle.getBoundingClientRect();
+    fireEvent.pointerDown(handle, {
+      buttons: 1,
+      button: 0,
+      pointerId: 95,
+      clientX: handleRect.left + handleRect.width / 2,
+      clientY: handleRect.top + handleRect.height / 2,
+    });
+    const box = chartMilestoneBubbleBoxInOverlay(CHART_MS_RETARGET_BUBBLE_TARGET_OTHER);
+    const overlay = document.querySelector(
+      ".chart-milestone-bubbles-overlay",
+    ) as HTMLElement;
+    const overlayRect = overlay.getBoundingClientRect();
+    const localTopX = box.left + box.width / 2;
+    const localTopY = box.top;
+    fireEvent.pointerMove(document, {
+      clientX: overlayRect.left + localTopX,
+      clientY: overlayRect.top + localTopY,
+      buttons: 1,
+      pointerId: 95,
+    });
+    await waitFor(() => {
+      const candidate = document.querySelector(
+        `.sidebar-bubble-retarget-candidate[data-retarget-bubble-id="${CHART_MS_RETARGET_BUBBLE_TARGET_OTHER}"][data-retarget-side="top"]`,
+      );
+      expect(candidate?.classList.contains("active")).toBe(true);
+    });
+    fireEvent.pointerUp(document, {
+      clientX: overlayRect.left + localTopX,
+      clientY: overlayRect.top + localTopY,
+      buttons: 0,
+      pointerId: 95,
+    });
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === BUBBLE);
+    expect(moved?.target).toEqual({
+      kind: "bubble",
+      id: CHART_MS_RETARGET_BUBBLE_TARGET_OTHER,
+    });
+    expect(moved?.attach).toEqual({ side: "top", ratio: 0.5 });
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeEnabled();
+  }, 20000);
+
+  // spec: VIEW-16-STYLE-DURING-EXPLAIN
+  it("chartMilestoneBubbleChrome_appliesBoldAndFontSizeDuringExplanation", async () => {
+    const parsed = parseScheduleText(scheduleJsonMilestoneBubble());
+    if (!parsed.ok) throw new Error(parsed.message);
+    const doc = parsed.document;
+    const bubble = doc.bubbles?.[0];
+    if (bubble == null) throw new Error("bubble missing");
+    bubble.bold = true;
+    bubble.fontSize = "lg";
+    const path = "/tmp/chart-ms-bubbles/ms-bold-explain.json";
+    await mountApp({ path, contents: documentToJsonString(doc) }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartMilestoneBubblesVisible();
+    await runMcpTool(mcpBridge, MCP_TOOL_EXPLAIN_OVERLAY, {
+      translucent: true,
+      summary: "菱形太字",
+    });
+    await waitFor(() =>
+      expect(screen.getByText("説明を表示しています")).toBeInTheDocument(),
+    );
+    const body = document.querySelector(
+      `[data-bubble-id="${BUBBLE}"] .sidebar-bubble-body`,
+    ) as HTMLElement;
+    expect(body.style.fontWeight).toBe("700");
+    expect(body.style.fontSize).toBe("calc(16px)");
+  }, 15000);
+
 });

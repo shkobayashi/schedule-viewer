@@ -397,7 +397,7 @@ describe("SidebarBubbles chrome", () => {
   });
 
   // spec: EDIT-24-VIS-HIDDEN-NO-DRAW
-  it("speechBubbleChrome_drawsNothingWhenBubblesHidden", () => {
+  it("sidebarBubbleChrome_drawsNothingWhenBubblesHidden", () => {
     renderBubbles([styledBubble], { bubblesHidden: true });
     expect(document.querySelector(".sidebar-bubble")).toBeNull();
     expect(document.querySelector(".sidebar-bubbles-tails")).toBeNull();
@@ -526,7 +526,7 @@ describe("SidebarBubbles chrome", () => {
   });
 
   // spec: VIEW-16-STYLE-DURING-EXPLAIN
-  it("speechBubbleChrome_appliesBoldAndFontSizeDuringExplanation", () => {
+  it("sidebarBubbleChrome_appliesBoldAndFontSizeDuringExplanation", () => {
     const boldLarge: SpeechBubble = {
       ...styledBubble,
       bold: true,
@@ -623,7 +623,7 @@ describe("SidebarBubbles chrome", () => {
   });
 
   // spec: EDIT-24-RET-PNG-OMIT
-  it("speechBubbleChrome_retargetChromeOmittedFromMcpPng", () => {
+  it("sidebarBubbleChrome_retargetChromeOmittedFromMcpPng", () => {
     renderBubbles([styledBubble]);
     const handle = document.querySelector(".sidebar-bubble-retarget-handle");
     expect(handle).not.toBeNull();
@@ -735,6 +735,34 @@ describe("SidebarBubbles chrome", () => {
       pointerId: 12,
     });
     expect(onCommitBubbleRetarget).not.toHaveBeenCalled();
+  });
+
+  // spec: EDIT-24-RET-HANDLE-PREVIEW
+  it("sidebarBubbleChrome_retargetPreview_followsPointerAtClient4", async () => {
+    renderBubbles([styledBubble]);
+    const tailHit = document.querySelector(
+      ".sidebar-bubble-tail-hit",
+    ) as SVGElement;
+    expect(tailHit).not.toBeNull();
+    fireEvent.pointerDown(tailHit, {
+      buttons: 1,
+      button: 0,
+      pointerId: 39,
+      clientX: 4,
+      clientY: 4,
+    });
+    fireEvent.pointerMove(document, {
+      pointerId: 39,
+      clientX: 4,
+      clientY: 4,
+      buttons: 1,
+    });
+    const preview = document.querySelector(
+      ".sidebar-bubble-tail-preview",
+    ) as SVGLineElement;
+    expect(preview.getAttribute("x1")).toBe("4");
+    expect(preview.getAttribute("y1")).toBe("4");
+    expect(screen.getByText("色付き")).toBeTruthy();
   });
 
   it("speechBubbleChrome_retargetHitIs24AtScale1And48AtScale2", async () => {
@@ -890,7 +918,7 @@ describe("SidebarBubbles chrome", () => {
   }
 
   // spec: EDIT-24-CHILD-HIDE-WITH-PARENT
-  it("speechBubbleChrome_childHiddenWhenParentCollapsed", () => {
+  it("sidebarBubbleChrome_childHiddenWhenParentCollapsed", () => {
     const child = childBubbleOnParent();
     renderBubbles([styledBubble, child], {
       collapsedBubbleIds: new Set([BUBBLE_A]),
@@ -1014,7 +1042,7 @@ describe("SidebarBubbles chrome", () => {
   });
 
   // spec: EDIT-24-RET-BUBBLE-TARGET
-  it("speechBubbleChrome_retargetDropOnBubbleMidpointCommitsRatioHalf", async () => {
+  it("sidebarBubbleChrome_retargetDropOnBubbleMidpointCommitsRatioHalf", async () => {
     const onCommitBubbleRetarget = vi.fn();
     const targetBubble: SpeechBubble = {
       id: "a1000002-0000-4000-8000-000000000002",

@@ -519,7 +519,7 @@ describe("ChartLinkBubbles chrome", () => {
   }, 15000);
 
   // spec: EDIT-24-COL-COLLAPSED-NO-TAIL
-  it("chartLinkCollapsedPlus_keepsSelectionAndShowsNoTail", async () => {
+  it("chartConnectionCollapsedPlus_keepsSelectionAndShowsNoTail", async () => {
     const path = "/tmp/chart-link-bubbles/collapsed-plus-keeps-selection.json";
     await mountApp(
       { path, contents: scheduleJsonFilteredConnectionBubble() },
@@ -5100,5 +5100,806 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
       screen.queryAllByText("スケジュールの JSON は、1つだけドロップしてください。"),
     ).toHaveLength(0);
   }, 15000);
+
+  // spec: EDIT-24-DRAG-ESC-REVERT
+  it("chartConnectionBubble_escapeDuringRetargetRestoresTarget", async () => {
+    const bubble = await mountChartConnectionBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.pointerDown(body, {
+      buttons: 1,
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    expect(bubble.classList.contains("selected")).toBe(true);
+    expect(bubble.style.left).toBe("199px");
+    expect(bubble.style.top).toBe("71px");
+
+    const handle = await waitFor(() => {
+      const el = document.querySelector(".sidebar-bubble-retarget-handle");
+      if (!(el instanceof HTMLElement)) throw new Error("handle missing");
+      return el;
+    });
+    fireEvent.pointerDown(handle, {
+      buttons: 1,
+      clientX: 40,
+      clientY: 40,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(handle, {
+      buttons: 1,
+      clientX: 50,
+      clientY: 40,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(
+        document.querySelectorAll(".sidebar-bubble-retarget-candidate").length,
+      ).toBeGreaterThan(0);
+    });
+
+    const escape = new KeyboardEvent("keydown", {
+      key: "Escape",
+      bubbles: true,
+      cancelable: true,
+    });
+    handle.dispatchEvent(escape);
+    expect(escape.defaultPrevented).toBe(true);
+    expect(document.querySelectorAll(".sidebar-bubble-retarget-candidate")).toHaveLength(0);
+    expect(bubble.classList.contains("selected")).toBe(true);
+    expect(bubble.style.left).toBe("199px");
+    expect(bubble.style.top).toBe("71px");
+
+    fireEvent.pointerUp(handle, {
+      clientX: 50,
+      clientY: 40,
+      button: 0,
+      pointerId: 2,
+      bubbles: true,
+    });
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === CONN_BUBBLE);
+    expect(moved?.target).toEqual(CONN_CHART_TARGET);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    expect(
+      screen.queryAllByText("スケジュールの JSON は、1つだけドロップしてください。"),
+    ).toHaveLength(0);
+  }, 15000);
+
+  // spec: EDIT-24-DRAG-ESC-REVERT
+  it("chartConnectionBubble_escapeDuringWidthResizeRestoresWidth", async () => {
+    const bubble = await mountChartConnectionBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.pointerDown(body, {
+      buttons: 1,
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(body, {
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    expect(bubble.style.left).toBe("199px");
+    expect(bubble.style.top).toBe("71px");
+    expect(bubble.style.width).toBe("140px");
+
+    const edge = chartLinkBubbleInOverlay(CONN_BUBBLE).querySelector(
+      '.sidebar-bubble-edge-hit[data-bubble-edge="right"]',
+    );
+    if (!(edge instanceof HTMLElement)) throw new Error("edge missing");
+    fireEvent.pointerDown(edge, {
+      buttons: 1,
+      clientX: 100,
+      clientY: 80,
+      button: 0,
+      pointerId: 3,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(edge, {
+      buttons: 1,
+      clientX: 110,
+      clientY: 80,
+      button: 0,
+      pointerId: 3,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(bubble.style.width).toBe("150px");
+      expect(bubble.style.left).toBe("199px");
+      expect(bubble.style.top).toBe("71px");
+    });
+
+    const escape = new KeyboardEvent("keydown", {
+      key: "Escape",
+      bubbles: true,
+      cancelable: true,
+    });
+    edge.dispatchEvent(escape);
+    expect(bubble.style.width).toBe("140px");
+    expect(bubble.style.left).toBe("199px");
+    expect(bubble.style.top).toBe("71px");
+    expect(bubble.classList.contains("selected")).toBe(true);
+
+    fireEvent.pointerUp(edge, {
+      clientX: 110,
+      clientY: 80,
+      button: 0,
+      pointerId: 3,
+      bubbles: true,
+    });
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === CONN_BUBBLE);
+    expect(moved?.width).toBe(140);
+    expect(moved?.dx).toBe(12);
+    expect(moved?.dy).toBe(-30);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+    expect(
+      screen.queryAllByText("スケジュールの JSON は、1つだけドロップしてください。"),
+    ).toHaveLength(0);
+  }, 15000);
+
+  // spec: EDIT-24-DRAG-BLOCK-OTHERS
+  it("chartConnectionBubble_dragBlocksRowHoverAndPress", async () => {
+    const bubble = await mountChartConnectionBubbleUnselected();
+    const row = unselectedSidebarTaskRow();
+    const rowTaskId = row.getAttribute("data-task-id");
+    if (rowTaskId == null) throw new Error("task row id missing");
+    const scheduleDocument = await readCurrentScheduleDocument(mcpBridge, invoke);
+    await prepareTimelineTaskBarHoverPoint(row, scheduleDocument);
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.pointerDown(body, {
+      buttons: 1,
+      clientX: 80,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerMove(body, {
+      buttons: 1,
+      clientX: 90,
+      clientY: 80,
+      button: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    await waitFor(() => {
+      expect(bubble.style.left).toBe("209px");
+      expect(bubble.style.top).toBe("71px");
+    });
+    clearTimelineTaskBarHoverPointCache();
+    const rowForTimelineHover = document.querySelector(
+      `[data-task-id="${rowTaskId}"]`,
+    );
+    if (!(rowForTimelineHover instanceof HTMLElement)) {
+      throw new Error("task row missing before timeline hover");
+    }
+    await prepareTimelineTaskBarHoverPoint(rowForTimelineHover, scheduleDocument);
+    await fireTimelineBodyMouseMoveOverTaskRow(rowForTimelineHover, scheduleDocument);
+    await waitFor(() => {
+      const rowAfterTimelineMove = document.querySelector(
+        `[data-task-id="${rowTaskId}"]`,
+      );
+      if (!(rowAfterTimelineMove instanceof HTMLElement)) {
+        throw new Error("task row missing after timeline move");
+      }
+      expect(rowAfterTimelineMove.classList.contains("hovered")).toBe(false);
+    });
+    fireEvent.pointerDown(row, {
+      buttons: 1,
+      clientX: 20,
+      clientY: 40,
+      button: 0,
+      bubbles: true,
+    });
+    fireEvent.click(row, {
+      clientX: 20,
+      clientY: 40,
+      button: 0,
+      bubbles: true,
+    });
+    expect(row.classList.contains("selected")).toBe(false);
+    expect(row.classList.contains("hovered")).toBe(false);
+    expect(bubble.style.left).toBe("209px");
+    expect(bubble.style.top).toBe("71px");
+    expect(
+      screen.queryAllByText("スケジュールの JSON は、1つだけドロップしてください。"),
+    ).toHaveLength(0);
+  }, 15000);
+
+  // spec: EDIT-24-COL-COLLAPSED-NO-TAIL
+  it("chartPredecessorCollapsedPlus_keepsSelectionAndShowsNoTail", async () => {
+    const path = "/tmp/chart-link-bubbles/pred-collapsed-plus-keeps-selection.json";
+    await mountApp(
+      { path, contents: scheduleJsonFilteredPredecessorBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await expandSidebarUntilTask("実装");
+    await ensureAppChartLinkBubblesVisible();
+    const bubble = await waitFor(() => {
+      const el = document.querySelector(`[data-bubble-id="${PRED_BUBBLE}"]`);
+      if (!(el instanceof HTMLElement)) throw new Error("bubble missing");
+      return el;
+    });
+    const bubbleBody = bubble.querySelector(".sidebar-bubble-body");
+    if (!(bubbleBody instanceof HTMLElement)) throw new Error("bubble body missing");
+    realPrimaryClick(bubbleBody);
+    expect(bubble.classList.contains("selected")).toBe(true);
+    fireEvent.click(
+      bubble.querySelector('button[aria-label="吹き出しを畳む"]') as HTMLElement,
+    );
+    const plus = await waitFor(() => {
+      const el = document.querySelector(`[data-bubble-id="${PRED_BUBBLE}"]`);
+      if (!(el instanceof HTMLButtonElement)) throw new Error("plus missing");
+      return el;
+    });
+    expect(plus.classList.contains("selected")).toBe(true);
+    expect(plus.textContent).toBe("+");
+    expect(document.querySelectorAll(".sidebar-bubble-body")).toHaveLength(0);
+    expect(document.querySelectorAll(".sidebar-bubble-tail")).toHaveLength(0);
+    expect(document.querySelectorAll(".sidebar-bubble-tail-hit")).toHaveLength(0);
+    const PLUS_LEFT = 198;
+    const PLUS_TOP = 85;
+    expect(plus.style.left).toBe(`${PLUS_LEFT}px`);
+    expect(plus.style.top).toBe(`${PLUS_TOP}px`);
+    const clientX = PLUS_LEFT + 9;
+    const clientY = PLUS_TOP + 9;
+    fireEvent.pointerDown(plus, {
+      buttons: 1,
+      button: 0,
+      pointerId: 1,
+      clientX,
+      clientY,
+    });
+    fireEvent.pointerUp(plus, {
+      button: 0,
+      pointerId: 1,
+      clientX,
+      clientY,
+    });
+    fireEvent.click(plus, { clientX, clientY });
+    const opened = await waitFor(() => {
+      const el = document.querySelector(
+        `[data-bubble-id="${PRED_BUBBLE}"] .sidebar-bubble-body`,
+      );
+      if (!(el instanceof HTMLElement)) throw new Error("body missing");
+      return el;
+    });
+    expect(opened.textContent).toBe("前後線吹き出し");
+    expect(
+      document.querySelector(`[data-bubble-id="${PRED_BUBBLE}"]`)?.classList.contains("selected"),
+    ).toBe(true);
+    expect(document.querySelectorAll("[data-chart-link-bubble]")).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+  }, 15000);
+
+  const CHART_LINK_PRED_EDIT_HIDE_TYPED = "前後線編集で取っ手なし";
+  const CHART_LINK_CONN_EDIT_HIDE_TYPED = "繋がり編集で取っ手なし";
+
+  // spec: EDIT-24-EDIT-HIDE-HANDLE
+  it("chartPredecessorBubble_editHidesHandleAndDoesNotMoveFocus", async () => {
+    cleanup();
+    localStorage.clear();
+    const bubble = await mountChartPredecessorBubbleUnselected();
+    assertChartPredecessorBubbleLayoutAtMount(bubble);
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.doubleClick(body);
+    const textarea = await waitFor(() => {
+      const el = bubble.querySelector(".sidebar-bubble-textarea");
+      if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
+      return el;
+    });
+    fireEvent.change(textarea, { target: { value: CHART_LINK_PRED_EDIT_HIDE_TYPED } });
+    expect(document.querySelectorAll(".sidebar-bubble-retarget-handle")).toHaveLength(0);
+    expect(document.querySelectorAll(".sidebar-bubble-retarget-candidate")).toHaveLength(0);
+    expect(
+      document.querySelector(`.sidebar-bubble-tail-hit[data-bubble-id="${PRED_BUBBLE}"]`),
+    ).not.toBeNull();
+    const toolbar = document.querySelector(".toolbar");
+    if (!(toolbar instanceof HTMLElement)) throw new Error("toolbar missing");
+    fireEvent.pointerDown(toolbar, {
+      clientX: 8,
+      clientY: 8,
+      button: 0,
+      buttons: 1,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(toolbar, {
+      clientX: 8,
+      clientY: 8,
+      button: 0,
+      buttons: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.click(toolbar, { button: 0, bubbles: true, clientX: 8, clientY: 8 });
+    const shell = await waitFor(() => {
+      const el = document.querySelector(`.sidebar-bubble[data-bubble-id="${PRED_BUBBLE}"]`);
+      if (!(el instanceof HTMLElement)) throw new Error("shell missing");
+      if (el.querySelector(".sidebar-bubble-text")?.textContent !== CHART_LINK_PRED_EDIT_HIDE_TYPED) {
+        throw new Error("text pending");
+      }
+      return el;
+    });
+    expect(shell.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
+    expect(shell.classList.contains("selected")).toBe(true);
+    expect(document.querySelectorAll('[role="menu"]')).toHaveLength(0);
+    expect(shell.style.left).toBe("210px");
+    expect(shell.style.top).toBe("64px");
+    expect(shell.style.width).toBe("140px");
+    const active = document.activeElement;
+    expect(active?.classList.contains("search-input")).toBe(false);
+    if (active instanceof Element) {
+      expect(active.closest(".sidebar-row")).toBeNull();
+      expect(active.closest(".sidebar-bubble")).toBeNull();
+    }
+    await assertChartPredecessorEditUndoRestoresOriginal();
+  });
+
+  // spec: EDIT-24-EDIT-HIDE-HANDLE
+  it("chartConnectionBubble_editHidesHandleAndDoesNotMoveFocus", async () => {
+    cleanup();
+    localStorage.clear();
+    const bubble = await mountChartConnectionBubbleUnselected();
+    const body = bubble.querySelector(".sidebar-bubble-body");
+    if (!(body instanceof HTMLElement)) throw new Error("body missing");
+    fireEvent.doubleClick(body);
+    const textarea = await waitFor(() => {
+      const el = bubble.querySelector(".sidebar-bubble-textarea");
+      if (!(el instanceof HTMLTextAreaElement)) throw new Error("textarea missing");
+      return el;
+    });
+    fireEvent.change(textarea, { target: { value: CHART_LINK_CONN_EDIT_HIDE_TYPED } });
+    expect(document.querySelectorAll(".sidebar-bubble-retarget-handle")).toHaveLength(0);
+    expect(document.querySelectorAll(".sidebar-bubble-retarget-candidate")).toHaveLength(0);
+    expect(
+      document.querySelector(`.sidebar-bubble-tail-hit[data-bubble-id="${CONN_BUBBLE}"]`),
+    ).not.toBeNull();
+    const toolbar = document.querySelector(".toolbar");
+    if (!(toolbar instanceof HTMLElement)) throw new Error("toolbar missing");
+    fireEvent.pointerDown(toolbar, {
+      clientX: 8,
+      clientY: 8,
+      button: 0,
+      buttons: 1,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.pointerUp(toolbar, {
+      clientX: 8,
+      clientY: 8,
+      button: 0,
+      buttons: 0,
+      pointerId: 1,
+      bubbles: true,
+    });
+    fireEvent.click(toolbar, { button: 0, bubbles: true, clientX: 8, clientY: 8 });
+    const shell = await waitFor(() => {
+      const el = document.querySelector(`.sidebar-bubble[data-bubble-id="${CONN_BUBBLE}"]`);
+      if (!(el instanceof HTMLElement)) throw new Error("shell missing");
+      if (el.querySelector(".sidebar-bubble-text")?.textContent !== CHART_LINK_CONN_EDIT_HIDE_TYPED) {
+        throw new Error("text pending");
+      }
+      return el;
+    });
+    expect(shell.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(0);
+    expect(shell.classList.contains("selected")).toBe(true);
+    expect(document.querySelectorAll('[role="menu"]')).toHaveLength(0);
+    expect(shell.style.left).toBe("199px");
+    expect(shell.style.top).toBe("71px");
+    expect(shell.style.width).toBe("140px");
+    const active = document.activeElement;
+    expect(active?.classList.contains("search-input")).toBe(false);
+    if (active instanceof Element) {
+      expect(active.closest(".sidebar-row")).toBeNull();
+      expect(active.closest(".sidebar-bubble")).toBeNull();
+    }
+    const undo = screen.getByRole("button", { name: "取り消し" });
+    expect(undo).toBeEnabled();
+    fireEvent.click(undo);
+    await waitFor(() => {
+      expect(
+        document
+          .querySelector(`[data-bubble-id="${CONN_BUBBLE}"]`)
+          ?.querySelector(".sidebar-bubble-text")?.textContent,
+      ).toBe("繋がり吹き出し");
+    });
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+  });
+
+  // spec: EDIT-24-RET-HANDLE-PREVIEW
+  it("chartPredecessorChrome_retargetPreview_followsPointerAtClient4", async () => {
+    const path = "/tmp/chart-link-bubbles/retarget-preview-pred.json";
+    await mountApp(
+      { path, contents: scheduleJsonFilteredPredecessorBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await expandSidebarUntilTask("実装");
+    await ensureAppChartLinkBubblesVisible();
+    await waitFor(() => {
+      expect(appChartLinkBubbleElements()).toHaveLength(1);
+    });
+    const bubble = document.querySelector(
+      `[data-bubble-id="${PRED_BUBBLE}"]`,
+    ) as HTMLElement;
+    const bubbleBody = bubble.querySelector(".sidebar-bubble-body");
+    if (!(bubbleBody instanceof HTMLElement)) throw new Error("body missing");
+    realPrimaryClick(bubbleBody);
+    const hit = await waitFor(() => {
+      const el = document.querySelector(
+        ".chart-link-bubbles-overlay .sidebar-bubble-tail-hit",
+      ) as SVGElement;
+      expect(el).not.toBeNull();
+      return el;
+    });
+    fireEvent.pointerDown(hit, {
+      buttons: 1,
+      button: 0,
+      pointerId: 32,
+      clientX: 4,
+      clientY: 4,
+    });
+    fireEvent.pointerMove(document, {
+      pointerId: 32,
+      clientX: 4,
+      clientY: 4,
+      buttons: 1,
+    });
+    const preview = document.querySelector(
+      ".sidebar-bubble-tail-preview",
+    ) as SVGLineElement;
+    expect(preview.getAttribute("x1")).toBe("4");
+    expect(preview.getAttribute("y1")).toBe("4");
+    expect(Number.parseFloat(bubble.style.left)).toBe(210);
+    expect(Number.parseFloat(bubble.style.top)).toBe(64);
+    expect(document.body.textContent).toContain("前後線吹き出し");
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles).toHaveLength(1);
+    expect(doc.bubbles?.[0]?.text).toBe("前後線吹き出し");
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+  }, 15000);
+
+  async function beginChartPredecessorRetargetDrag(pointerId = 81) {
+    const bubble = document.querySelector(
+      `[data-bubble-id="${PRED_BUBBLE}"]`,
+    ) as HTMLElement;
+    const bubbleBody = bubble.querySelector(".sidebar-bubble-body");
+    if (!(bubbleBody instanceof HTMLElement)) throw new Error("body missing");
+    realPrimaryClick(bubbleBody);
+    const handle = await waitFor(() => {
+      const el = document.querySelector(
+        ".chart-link-bubbles-overlay .sidebar-bubble-retarget-handle",
+      ) as HTMLElement;
+      expect(el).not.toBeNull();
+      return el;
+    });
+    const rect = handle.getBoundingClientRect();
+    fireEvent.pointerDown(handle, {
+      buttons: 1,
+      button: 0,
+      pointerId: pointerId + 1,
+      clientX: rect.left + rect.width / 2,
+      clientY: rect.top + rect.height / 2,
+    });
+    fireEvent.pointerMove(document, {
+      pointerId: pointerId + 1,
+      clientX: rect.left + 40,
+      clientY: rect.top,
+      buttons: 1,
+    });
+    return { pointerId: pointerId + 1 };
+  }
+
+  // spec: EDIT-24-RET-MISS
+  it("chartPredecessorRetarget_missKeepsExplanation", async () => {
+    const path = "/tmp/chart-link-bubbles/retarget-miss-explain-pred.json";
+    await mountApp(
+      { path, contents: scheduleJsonFilteredPredecessorBubble() },
+      invoke,
+    );
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await expandSidebarUntilTask("実装");
+    await ensureAppChartLinkBubblesVisible();
+    await runMcpTool(mcpBridge, MCP_TOOL_EXPLAIN_OVERLAY, {
+      translucent: true,
+      summary: "前後線は半径外で残る",
+    });
+    expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
+    const { pointerId } = await beginChartPredecessorRetargetDrag(82);
+    expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
+    fireEvent.pointerUp(document, {
+      clientX: 900,
+      clientY: 4,
+      buttons: 0,
+      pointerId,
+    });
+    expect(screen.getByText("説明を表示しています")).toBeInTheDocument();
+    const doc = await readCurrentScheduleDocument(mcpBridge, invoke);
+    expect(doc.bubbles).toHaveLength(1);
+    expect(doc.bubbles?.[0]?.target.kind).toBe("predecessor");
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
+  }, 15000);
+
+  const CHART_LINK_RETARGET_BUBBLE_TARGET_OTHER = "a1000002-0000-4000-8000-000000000099";
+
+  function chartLinkBubbleBoxInOverlay(bubbleId: string): {
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+  } {
+    const shell = chartLinkBubbleInOverlay(bubbleId);
+    return {
+      left: Number.parseFloat(shell.style.left),
+      top: Number.parseFloat(shell.style.top),
+      width: Number.parseFloat(shell.style.width),
+      height: Number.parseFloat(shell.style.height),
+    };
+  }
+
+  async function mountChartPredecessorTwoBubblesForRetargetTarget() {
+    const path = "/tmp/chart-link-bubbles/pred-two-bubbles-retarget.json";
+    const parsed = parseScheduleText(scheduleJsonFilteredPredecessorBubble());
+    if (!parsed.ok) throw new Error(parsed.message);
+    const doc = structuredClone(parsed.document);
+    const first = doc.bubbles?.[0];
+    if (first == null) throw new Error("first bubble missing");
+    doc.bubbles = [
+      ...(doc.bubbles ?? []),
+      {
+        id: CHART_LINK_RETARGET_BUBBLE_TARGET_OTHER,
+        target: first.target,
+        attach: first.attach,
+        dx: 80,
+        dy: first.dy,
+        width: first.width,
+        text: "付け先前後",
+      },
+    ];
+    await mountApp({ path, contents: documentToJsonString(doc) }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await expandSidebarUntilTask("実装");
+    await ensureAppChartLinkBubblesVisible();
+    await waitFor(() => expect(appChartLinkBubbleElements()).toHaveLength(2));
+  }
+
+  // spec: EDIT-24-RET-BUBBLE-TARGET
+  it("chartPredecessorBubble_retargetDropOnBubbleMidpointCommitsRatioHalf", async () => {
+    await mountChartPredecessorTwoBubblesForRetargetTarget();
+    const bubble = document.querySelector(
+      `[data-bubble-id="${PRED_BUBBLE}"]`,
+    ) as HTMLElement;
+    const bubbleBody = bubble.querySelector(".sidebar-bubble-body");
+    if (!(bubbleBody instanceof HTMLElement)) throw new Error("body missing");
+    realPrimaryClick(bubbleBody);
+    const handle = await waitFor(() => {
+      const el = document.querySelector(
+        ".chart-link-bubbles-overlay .sidebar-bubble-retarget-handle",
+      ) as HTMLElement;
+      expect(el).not.toBeNull();
+      return el;
+    });
+    const handleRect = handle.getBoundingClientRect();
+    fireEvent.pointerDown(handle, {
+      buttons: 1,
+      button: 0,
+      pointerId: 93,
+      clientX: handleRect.left + handleRect.width / 2,
+      clientY: handleRect.top + handleRect.height / 2,
+    });
+    const box = chartLinkBubbleBoxInOverlay(CHART_LINK_RETARGET_BUBBLE_TARGET_OTHER);
+    const overlay = document.querySelector(".chart-link-bubbles-overlay") as HTMLElement;
+    const overlayRect = overlay.getBoundingClientRect();
+    const localTopX = box.left + box.width / 2;
+    const localTopY = box.top;
+    fireEvent.pointerMove(document, {
+      clientX: overlayRect.left + localTopX,
+      clientY: overlayRect.top + localTopY,
+      buttons: 1,
+      pointerId: 93,
+    });
+    await waitFor(() => {
+      const candidate = document.querySelector(
+        `.sidebar-bubble-retarget-candidate[data-retarget-bubble-id="${CHART_LINK_RETARGET_BUBBLE_TARGET_OTHER}"][data-retarget-side="top"]`,
+      );
+      expect(candidate?.classList.contains("active")).toBe(true);
+    });
+    fireEvent.pointerUp(document, {
+      clientX: overlayRect.left + localTopX,
+      clientY: overlayRect.top + localTopY,
+      buttons: 0,
+      pointerId: 93,
+    });
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === PRED_BUBBLE);
+    expect(moved?.target).toEqual({
+      kind: "bubble",
+      id: CHART_LINK_RETARGET_BUBBLE_TARGET_OTHER,
+    });
+    expect(moved?.attach).toEqual({ side: "top", ratio: 0.5 });
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeEnabled();
+  }, 20000);
+
+  async function mountChartConnectionTwoBubblesForRetargetTarget() {
+    const path = "/tmp/chart-link-bubbles/conn-two-bubbles-retarget.json";
+    const parsed = parseScheduleText(scheduleJsonFilteredConnectionBubble());
+    if (!parsed.ok) throw new Error(parsed.message);
+    const doc = structuredClone(parsed.document);
+    const first = doc.bubbles?.find((item) => item.id === CONN_BUBBLE);
+    if (first == null) throw new Error("connection bubble missing");
+    doc.bubbles = [
+      ...(doc.bubbles ?? []).filter((item) => item.id !== CONN_BUBBLE),
+      first,
+      {
+        id: CHART_LINK_RETARGET_BUBBLE_TARGET_OTHER,
+        target: first.target,
+        attach: first.attach,
+        dx: 80,
+        dy: first.dy,
+        width: first.width,
+        text: "付け先繋がり",
+      },
+    ];
+    await mountApp({ path, contents: documentToJsonString(doc) }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await expandSidebarUntilTask("実装");
+    await expandSidebarUntilTask("検証");
+    await ensureAppChartLinkBubblesVisible();
+    await waitFor(() => expect(appChartLinkBubbleElements()).toHaveLength(2));
+  }
+
+  // spec: EDIT-24-RET-BUBBLE-TARGET
+  it("chartConnectionBubble_retargetDropOnBubbleMidpointCommitsRatioHalf", async () => {
+    await mountChartConnectionTwoBubblesForRetargetTarget();
+    const bubble = document.querySelector(
+      `[data-bubble-id="${CONN_BUBBLE}"]`,
+    ) as HTMLElement;
+    const bubbleBody = bubble.querySelector(".sidebar-bubble-body");
+    if (!(bubbleBody instanceof HTMLElement)) throw new Error("body missing");
+    realPrimaryClick(bubbleBody);
+    const handle = await waitFor(() => {
+      const el = document.querySelector(
+        ".chart-link-bubbles-overlay .sidebar-bubble-retarget-handle",
+      ) as HTMLElement;
+      expect(el).not.toBeNull();
+      return el;
+    });
+    const handleRect = handle.getBoundingClientRect();
+    fireEvent.pointerDown(handle, {
+      buttons: 1,
+      button: 0,
+      pointerId: 94,
+      clientX: handleRect.left + handleRect.width / 2,
+      clientY: handleRect.top + handleRect.height / 2,
+    });
+    const box = chartLinkBubbleBoxInOverlay(CHART_LINK_RETARGET_BUBBLE_TARGET_OTHER);
+    const overlay = document.querySelector(".chart-link-bubbles-overlay") as HTMLElement;
+    const overlayRect = overlay.getBoundingClientRect();
+    const localTopX = box.left + box.width / 2;
+    const localTopY = box.top;
+    fireEvent.pointerMove(document, {
+      clientX: overlayRect.left + localTopX,
+      clientY: overlayRect.top + localTopY,
+      buttons: 1,
+      pointerId: 94,
+    });
+    await waitFor(() => {
+      const candidate = document.querySelector(
+        `.sidebar-bubble-retarget-candidate[data-retarget-bubble-id="${CHART_LINK_RETARGET_BUBBLE_TARGET_OTHER}"][data-retarget-side="top"]`,
+      );
+      expect(candidate?.classList.contains("active")).toBe(true);
+    });
+    fireEvent.pointerUp(document, {
+      clientX: overlayRect.left + localTopX,
+      clientY: overlayRect.top + localTopY,
+      buttons: 0,
+      pointerId: 94,
+    });
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === CONN_BUBBLE);
+    expect(moved?.target).toEqual({
+      kind: "bubble",
+      id: CHART_LINK_RETARGET_BUBBLE_TARGET_OTHER,
+    });
+    expect(moved?.attach).toEqual({ side: "top", ratio: 0.5 });
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeEnabled();
+  }, 20000);
+
+  // spec: VIEW-16-STYLE-DURING-EXPLAIN
+  it("chartPredecessorBubbleChrome_appliesBoldAndFontSizeDuringExplanation", async () => {
+    const parsed = parseScheduleText(scheduleJsonFilteredPredecessorBubble());
+    if (!parsed.ok) throw new Error(parsed.message);
+    const doc = parsed.document;
+    const bubble = doc.bubbles?.[0];
+    if (bubble == null) throw new Error("bubble missing");
+    bubble.bold = true;
+    bubble.fontSize = "lg";
+    const path = "/tmp/chart-link-bubbles/pred-bold-explain.json";
+    await mountApp({ path, contents: documentToJsonString(doc) }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await expandSidebarUntilTask("実装");
+    await ensureAppChartLinkBubblesVisible();
+    await runMcpTool(mcpBridge, MCP_TOOL_EXPLAIN_OVERLAY, {
+      translucent: true,
+      summary: "前後線太字",
+    });
+    await waitFor(() =>
+      expect(screen.getByText("説明を表示しています")).toBeInTheDocument(),
+    );
+    const body = document.querySelector(
+      `[data-bubble-id="${PRED_BUBBLE}"] .sidebar-bubble-body`,
+    ) as HTMLElement;
+    expect(body.style.fontWeight).toBe("700");
+    expect(body.style.fontSize).toBe("calc(16px)");
+  }, 15000);
+
+  // spec: VIEW-16-STYLE-DURING-EXPLAIN
+  it("chartConnectionBubbleChrome_appliesBoldAndFontSizeDuringExplanation", async () => {
+    const parsed = parseScheduleText(scheduleJsonFilteredConnectionBubble());
+    if (!parsed.ok) throw new Error(parsed.message);
+    const doc = parsed.document;
+    const bubble = doc.bubbles?.find((item) => item.id === CONN_BUBBLE);
+    if (bubble == null) throw new Error("bubble missing");
+    bubble.bold = true;
+    bubble.fontSize = "lg";
+    const path = "/tmp/chart-link-bubbles/conn-bold-explain.json";
+    await mountApp({ path, contents: documentToJsonString(doc) }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await expandSidebarUntilTask("実装");
+    await expandSidebarUntilTask("検証");
+    await ensureAppChartLinkBubblesVisible();
+    await runMcpTool(mcpBridge, MCP_TOOL_EXPLAIN_OVERLAY, {
+      translucent: true,
+      summary: "繋がり太字",
+    });
+    await waitFor(() =>
+      expect(screen.getByText("説明を表示しています")).toBeInTheDocument(),
+    );
+    const body = document.querySelector(
+      `[data-bubble-id="${CONN_BUBBLE}"] .sidebar-bubble-body`,
+    ) as HTMLElement;
+    expect(body.style.fontWeight).toBe("700");
+    expect(body.style.fontSize).toBe("calc(16px)");
+  }, 20000);
 
 });

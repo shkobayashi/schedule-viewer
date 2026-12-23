@@ -1402,11 +1402,14 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartPredecessorBubble_escapeDuringWidthResizeRestoresWidth` | EDIT-24 |
 | 同上 | `chartPredecessorBubble_dragBlocksRowHoverAndPress` | EDIT-24 |
 | 同上 | `chartConnectionBubble_escapeDuringMoveRestoresDxDyAndSelection` | EDIT-24 |
+| 同上 | `chartConnectionBubble_escapeDuringRetargetRestoresTarget` | EDIT-24 |
+| 同上 | `chartConnectionBubble_escapeDuringWidthResizeRestoresWidth` | EDIT-24 |
+| 同上 | `chartConnectionBubble_dragBlocksRowHoverAndPress` | EDIT-24 |
 | `speechBubbleGesture.test.ts` | `speechBubbleDragIsActive separates move, width, retarget, and press` | EDIT-24 |
 | `Sidebar.bubbles.dom.test.tsx` | `sidebarBubble_editEdgeDragDoesNotMove`、`sidebarBubble_editEdgeContextMenuDoesNotOpen`、`sidebarBubble_editEnterCommitsChangedText`、`sidebarBubble_editCtrlEnterCommitsChangedText`、`sidebarBubble_editMetaEnterCommitsChangedText`、`sidebarBubble_editEscapeRestoresOriginalText`、`sidebarBubble_editImeEnterKeepsEditing`、`sidebarBubble_editHidesHandleAndDoesNotMoveFocus`、`sidebarBubble_editOtherToggleKeepsEditingAndCollapses`、`sidebarBubble_editShiftEdgePressCommitsSingleSelection`、`sidebarBubble_editCtrlEdgePressCommitsSingleSelection`、`sidebarBubble_editMetaEdgePressCommitsSingleSelection`、`sidebarBubble_editReeditTextareaContextMenuNotPrevented` | EDIT-24 |
 | `ChartBarBubbles.chrome.test.tsx` | `chartBarBubble_editEdgeDragDoesNotMove`、`chartBarBubble_editEdgeContextMenuDoesNotOpen`、`chartBarBubble_editHidesHandleAndDoesNotMoveFocus` | EDIT-24 |
-| `ChartMilestoneBubbles.chrome.test.tsx` | `chartMilestoneBubble_editEdgeDragDoesNotMove`、`chartMilestoneBubble_editEdgeContextMenuDoesNotOpen` | EDIT-24 |
-| `ChartLinkBubbles.chrome.test.tsx` | `chartPredecessorBubble_editEdgeDragDoesNotMove`、`chartPredecessorBubble_editEdgeContextMenuDoesNotOpen`、`chartConnectionBubble_editEdgeDragDoesNotMove`、`chartConnectionBubble_editEdgeContextMenuDoesNotOpen` | EDIT-24 |
+| `ChartMilestoneBubbles.chrome.test.tsx` | `chartMilestoneBubble_editEdgeDragDoesNotMove`、`chartMilestoneBubble_editEdgeContextMenuDoesNotOpen`、`chartMilestoneBubble_editHidesHandleAndDoesNotMoveFocus` | EDIT-24 |
+| `ChartLinkBubbles.chrome.test.tsx` | `chartPredecessorBubble_editEdgeDragDoesNotMove`、`chartPredecessorBubble_editEdgeContextMenuDoesNotOpen`、`chartPredecessorBubble_editHidesHandleAndDoesNotMoveFocus`、`chartConnectionBubble_editEdgeDragDoesNotMove`、`chartConnectionBubble_editEdgeContextMenuDoesNotOpen`、`chartConnectionBubble_editHidesHandleAndDoesNotMoveFocus` | EDIT-24 |
 | `SpeechBubbleEditChartHit.dom.test.tsx` | `chartMilestoneBubble_editDiamondPressCommitsAndKeepsSelection`、`chartPredecessorBubble_editLinePressCommitsAndKeepsSelection`、`chartConnectionBubble_editArcPressCommitsAndKeepsSelection` | EDIT-24 |
 | `SpeechBubbleEditPress.dom.test.tsx` | `editPress_bar_blankTextNotSaved`、`editPress_bar_bottomEdgePressCommitsAndKeepsSelection`、`editPress_bar_cornerPressCommitsAndKeepsSelection`、`editPress_bar_diffStripHandleClickRuns`、`editPress_bar_edgePressCommitsAndKeepsSelection`、`editPress_bar_emptyPressCommitsAndKeepsSelection`、`editPress_bar_otherBarPressCommitsAndKeepsSelection`、`editPress_bar_otherBubblePressCommitsAndKeepsSelection`、`editPress_bar_otherBubbleTextPressCommitsAndKeepsSelection`、`editPress_bar_otherRowPressCommitsAndKeepsSelection`、`editPress_bar_secondRowClickSelectsRow`、`editPress_bar_shellPressCommitsAndKeepsSelection`、`editPress_bar_tailPressCommitsAndKeepsSelection`、`editPress_bar_textareaContextMenuKeepsEditing`、`editPress_bar_textareaPointerDownKeepsEditing`、`editPress_bar_todayClickRuns`、`editPress_bar_topEdgePressCommitsAndKeepsSelection`、`editPress_bar_unchangedTextLeavesUndoDisabled`、`editPress_bar_undoClickRuns`、`editPress_connection_blankTextNotSaved`、`editPress_connection_bottomEdgePressCommitsAndKeepsSelection`、`editPress_connection_cornerPressCommitsAndKeepsSelection`、`editPress_connection_diffStripHandleClickRuns`、`editPress_connection_edgePressCommitsAndKeepsSelection`、`editPress_connection_emptyPressCommitsAndKeepsSelection`、`editPress_connection_otherBarPressCommitsAndKeepsSelection`、`editPress_connection_otherBubblePressCommitsAndKeepsSelection`、`editPress_connection_otherBubbleTextPressCommitsAndKeepsSelection`、`editPress_connection_otherRowPressCommitsAndKeepsSelection`、`editPress_connection_secondRowClickSelectsRow`、`editPress_connection_shellPressCommitsAndKeepsSelection`、`editPress_connection_tailPressCommitsAndKeepsSelection`、`editPress_connection_textareaContextMenuKeepsEditing`、`editPress_connection_textareaPointerDownKeepsEditing`、`editPress_connection_todayClickRuns`、`editPress_connection_topEdgePressCommitsAndKeepsSelection`、`editPress_connection_unchangedTextLeavesUndoDisabled`、`editPress_connection_undoClickRuns`、`editPress_milestone_blankTextNotSaved`、`editPress_milestone_bottomEdgePressCommitsAndKeepsSelection`、`editPress_milestone_cornerPressCommitsAndKeepsSelection`、`editPress_milestone_diffStripHandleClickRuns`、`editPress_milestone_edgePressCommitsAndKeepsSelection`、`editPress_milestone_emptyPressCommitsAndKeepsSelection`、`editPress_milestone_otherBarPressCommitsAndKeepsSelection`、`editPress_milestone_otherBubblePressCommitsAndKeepsSelection`、`editPress_milestone_otherBubbleTextPressCommitsAndKeepsSelection`、`editPress_milestone_otherRowPressCommitsAndKeepsSelection`、`editPress_milestone_secondRowClickSelectsRow`、`editPress_milestone_shellPressCommitsAndKeepsSelection`、`editPress_milestone_tailPressCommitsAndKeepsSelection`、`editPress_milestone_textareaContextMenuKeepsEditing`、`editPress_milestone_textareaPointerDownKeepsEditing`、`editPress_milestone_todayClickRuns`、`editPress_milestone_topEdgePressCommitsAndKeepsSelection`、`editPress_milestone_unchangedTextLeavesUndoDisabled`、`editPress_milestone_undoClickRuns`、`editPress_predecessor_blankTextNotSaved`、`editPress_predecessor_bottomEdgePressCommitsAndKeepsSelection`、`editPress_predecessor_cornerPressCommitsAndKeepsSelection`、`editPress_predecessor_diffStripHandleClickRuns`、`editPress_predecessor_edgePressCommitsAndKeepsSelection`、`editPress_predecessor_emptyPressCommitsAndKeepsSelection`、`editPress_predecessor_otherBarPressCommitsAndKeepsSelection`、`editPress_predecessor_otherBubblePressCommitsAndKeepsSelection`、`editPress_predecessor_otherBubbleTextPressCommitsAndKeepsSelection`、`editPress_predecessor_otherRowPressCommitsAndKeepsSelection`、`editPress_predecessor_secondRowClickSelectsRow`、`editPress_predecessor_shellPressCommitsAndKeepsSelection`、`editPress_predecessor_tailPressCommitsAndKeepsSelection`、`editPress_predecessor_textareaContextMenuKeepsEditing`、`editPress_predecessor_textareaPointerDownKeepsEditing`、`editPress_predecessor_todayClickRuns`、`editPress_predecessor_topEdgePressCommitsAndKeepsSelection`、`editPress_predecessor_unchangedTextLeavesUndoDisabled`、`editPress_predecessor_undoClickRuns`、`editPress_sidebar_blankTextNotSaved`、`editPress_sidebar_bottomEdgePressCommitsAndKeepsSelection`、`editPress_sidebar_cornerPressCommitsAndKeepsSelection`、`editPress_sidebar_diffStripHandleClickRuns`、`editPress_sidebar_edgePressCommitsAndKeepsSelection`、`editPress_sidebar_emptyPressCommitsAndKeepsSelection`、`editPress_sidebar_otherBarPressCommitsAndKeepsSelection`、`editPress_sidebar_otherBubblePressCommitsAndKeepsSelection`、`editPress_sidebar_otherBubbleTextPressCommitsAndKeepsSelection`、`editPress_sidebar_otherRowPressCommitsAndKeepsSelection`、`editPress_sidebar_secondRowClickSelectsRow`、`editPress_sidebar_shellPressCommitsAndKeepsSelection`、`editPress_sidebar_tailPressCommitsAndKeepsSelection`、`editPress_sidebar_textareaContextMenuKeepsEditing`、`editPress_sidebar_textareaPointerDownKeepsEditing`、`editPress_sidebar_todayClickRuns`、`editPress_sidebar_topEdgePressCommitsAndKeepsSelection`、`editPress_sidebar_unchangedTextLeavesUndoDisabled`、`editPress_sidebar_undoClickRuns` | EDIT-24 |
 | `Sidebar.bubbles.dom.test.tsx` | `sidebarBubble_releaseOnBodySelectsUnselected`、`sidebarBubble_pointerDownOnBodyDoesNotSelect`、`sidebarBubble_textReleaseSelectsUnselected`、`sidebarBubble_shellReleaseSelectsUnselected`、`sidebarBubble_resizeHandleReleaseSelectsWithoutWidthCommit`、`sidebarBubble_resizeHandleReturnUnder3pxDoesNotCommitWidth`、`sidebarBubble_dragAt2pxStaysUnselectedUntilUp`、`sidebarBubble_dragAt3pxSelectsOnMove`、`sidebarBubble_nonLeftPointerDoesNotSelect`、`sidebarBubble_unselectedTailHitMatchesDrawnLine`、`sidebarBubble_unselectedTailReleaseSelects`、`sidebarBubble_unselectedTailReleaseClearsPendingRetarget`、`sidebarBubble_unselectedTailDragAt3pxSelectsAndStays`、`sidebarBubble_outsidePointerUpClearsOnRelease`、`sidebarBubble_outsidePointerUpOnTailClassKeepsSelection`、`sidebarBubble_dragReleaseOutsideKeepsSelection`、`sidebarUnselectedTail_staysDuringExplanationAndSelectDoesNotClearBand`、`sidebarUnselectedTail_hiddenWhenRowFiltered`、`sidebarUnselectedTail_hiddenWhenRowCollapsed`、`sidebarUnselectedTail_absentWhileCollapsed`、`sidebarUnselectedTail_absentWhenBubblesHidden`、`sidebarUnselectedTail_omittedFromExportHtml`、`sidebarUnselectedTail_strokeStays1_5AtScale2`、`sidebarUnselectedTail_excludedFromMcpPng` | EDIT-24 |
@@ -1624,7 +1627,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `SpeechBubbleInteraction.dom.test.tsx` | `sidebarBubbleMenu_collapseItemCollapses` | EDIT-24 |
 | 同上 | `sidebarBubbleMenu_expandItemExpands` | EDIT-24 |
 | 同上 | `chartBarBubbleMenu_collapseItemCollapses` | EDIT-24 |
-| 同上 | `sidebarBubbleMenu_collapseItemClearsExplanation` | EDIT-24 |
+| 同上 | `sidebarBubbleMenu_collapseItemClearsExplanation` | EDIT-24, VIEW-16 |
+| 同上 | `interaction_sidebar_collapseClearsExplanation`、`interaction_bar_collapseClearsExplanation`、`interaction_milestone_collapseClearsExplanation`、`interaction_predecessor_collapseClearsExplanation`、`interaction_connection_collapseClearsExplanation` | EDIT-24, VIEW-16 |
 | `Sidebar.bubbles.dom.test.tsx` | `sidebarBubble_widthFloorKeepsFullText` | EDIT-24 |
 | `SpeechBubbleMultiSelect.dom.test.tsx` | `multiSelect_shiftAddsThenRemoves` | EDIT-24 |
 | 同上 | `multiSelect_macCtrlDoesNotToggle` | EDIT-24 |
@@ -1686,13 +1690,13 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `settingsDesktopChrome.dom.test.tsx` | `settingsVersionLine_userSelectIsNone` | SET-07 |
 | `exportHtml.test.ts` | `exportSpeechBubble_textAlignLeavesHtmlSvgAndExcelUnchanged` | EDIT-24, EXPORT-01 |
 | `screenContext.test.ts` | `view_reportsBubblesHidden` | MCP-01, EDIT-24 |
-| `SidebarBubbles.chrome.test.tsx` | `speechBubbleChrome_drawsNothingWhenBubblesHidden` | EDIT-24, MCP-01 |
+| `SidebarBubbles.chrome.test.tsx` | `sidebarBubbleChrome_drawsNothingWhenBubblesHidden` | EDIT-24, MCP-01 |
 | 同上 | `speechBubbleChrome_showsSavedCollapseAfterBubblesShownAgain` | EDIT-24 |
 | 同上 | `speechBubbleChrome_showsRetargetHandleWhenSelected` | EDIT-24 |
 | 同上 | `speechBubbleChrome_hidesHandleWhenBubblesHidden` | EDIT-24 |
 | 同上 | `speechBubbleChrome_handleScalesWithUiScale` | EDIT-24, SET-01 |
 | 同上 | `speechBubbleChrome_showsRetargetHandleOnCollapsedMarker` | EDIT-24 |
-| 同上 | `speechBubbleChrome_retargetChromeOmittedFromMcpPng` | EDIT-24, MCP-01 |
+| 同上 | `sidebarBubbleChrome_retargetChromeOmittedFromMcpPng` | EDIT-24, MCP-01 |
 | `regression/SidebarBubbles.chrome.test.tsx` | `speechBubbleChrome_retargetDrag_omitsCandidateForFilteredRow` | EDIT-24, FILTER |
 | 同上 | `speechBubbleChrome_retargetDrag_omitsCandidateForCollapsedRow` | EDIT-24, NAV-04 |
 | 同上 | `speechBubbleChrome_retargetDrag_omitsCandidateForStickyHiddenRow` | EDIT-24 |
@@ -1707,8 +1711,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `speechBubbleChrome_hidesRetargetHandleInLinkMode` | EDIT-24 |
 | 同上 | `speechBubbleChrome_showsFourMidpointsWhileNearBubble` | EDIT-24 |
 | 同上 | `speechBubbleChrome_bubbleMidpointCandidatesAtEdgeCenters` | EDIT-24 |
-| 同上 | `speechBubbleChrome_retargetDropOnBubbleMidpointCommitsRatioHalf` | EDIT-24 |
-| 同上 | `speechBubbleChrome_childHiddenWhenParentCollapsed` | EDIT-24, NAV-04 |
+| 同上 | `sidebarBubbleChrome_retargetDropOnBubbleMidpointCommitsRatioHalf` | EDIT-24 |
+| 同上 | `sidebarBubbleChrome_retargetPreview_followsPointerAtClient4` | EDIT-24 |
+| 同上 | `sidebarBubbleChrome_childHiddenWhenParentCollapsed` | EDIT-24, NAV-04 |
 | 同上 | `speechBubbleChrome_childHiddenWhenBubblesHidden` | EDIT-24 |
 | 同上 | `speechBubbleChrome_childHiddenWhenParentRowCollapsed` | EDIT-24, NAV-04 |
 | 同上 | `speechBubbleChrome_childHiddenWhenParentRowFilteredOut` | EDIT-24, FILTER |
@@ -1719,7 +1724,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `speechBubbleChrome_collapsedMarkerUsesFillAndTextColor`（畳み「+」の `backgroundColor` と `color` が保存色） | EDIT-24 |
 | 同上 | `speechBubbleChrome_collapsedMarkerContextMenuOpensMenuWithoutSelecting`（畳み「+」の右クリックで `onBubbleContextMenu` のみ・選択は変えない） | EDIT-24 |
 | 同上 | `speechBubbleChrome_appliesBoldAndFontSize`（展開本文の `fontWeight` 700・`fontSize` `calc(16px)`） | EDIT-24 |
-| 同上 | `speechBubbleChrome_appliesBoldAndFontSizeDuringExplanation`（**VIEW-16** 説明印ありでも展開本文の太字・`calc(16px)` が維持） | EDIT-24, VIEW-16 |
+| 同上 | `sidebarBubbleChrome_appliesBoldAndFontSizeDuringExplanation`（**VIEW-16** 説明印ありでも展開本文の太字・`calc(16px)` が維持） | EDIT-24, VIEW-16 |
 | 同上 | `speechBubbleChrome_scalesFontSizeWithUiScale`（`uiScale` 2 で `fontSize` が `calc(32px)`） | EDIT-24, SET-01 |
 | 同上 | `speechBubbleChrome_editTextareaKeepsBoldAndFontSize`（編集欄の `fontWeight` 700・`fontSize` `calc(10px)`） | EDIT-24 |
 | 同上 | `speechBubbleChrome_collapsedMarkerIgnoresBoldAndSize`（畳み「+」に太字・拡大サイズを掛けない） | EDIT-24 |
@@ -1734,6 +1739,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartBarChrome_pngIncludesBoxExcludesHandle` | EDIT-24, MCP-01 |
 | 同上 | `chartBarChrome_showsRetargetHandleWhenSelected` | EDIT-24 |
 | 同上 | `chartBarChrome_retargetPreview_followsPointerAtClient4`（プレビュー `x1` `y1` 4・4。本文「バー吹き出し」・`bubbles` 1件・箱 `left` 364・`top` 50） | EDIT-24 |
+| 同上 | `chartBarBubble_retargetDropOnBubbleMidpointCommitsRatioHalf` | EDIT-24 |
+| 同上 | `chartBarBubbleChrome_appliesBoldAndFontSizeDuringExplanation` | EDIT-24, VIEW-16 |
 | 同上 | `chartBarChrome_childRetargetDrag_showsFourBarCandidates` | EDIT-24 |
 | 同上 | `chartBarChrome_retargetDragClearsWindowSelection`（`.chart-bar-bubbles-overlay .sidebar-bubble-retarget-handle` の取っ手ドラッグ後、`window.getSelection().toString()` が ``・`rangeCount` が 0） | EDIT-24 |
 | 同上 | `chartBarRetarget_showsRowCandidateAndMissKeepsExplanation` | EDIT-24, VIEW-16 |
@@ -1759,6 +1766,10 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartMilestoneRetarget_rowCandidateAddsBodyOffset` | EDIT-24, VIEW-16 |
 | `regression/ChartMilestoneBubbles.chrome.test.tsx` | `chartMilestoneChrome_minusCollapsesClearsExplanation`（`.chart-milestone-bubbles-overlay` の「吹き出しを畳む」1件・文字−。押下後0件・「吹き出しを展開」1件。`bubbles` 1件・本文「マイルストン吹き出し」・取り消し無効。説明帯は押下前あり押下後なし） | EDIT-24, VIEW-16 |
 | `ChartMilestoneBubbles.chrome.test.tsx` | `chartMilestoneCollapsedPlus_keepsSelectionAndShowsNoTail` | EDIT-24 |
+| 同上 | `chartMilestoneChrome_retargetPreview_followsPointerAtClient4` | EDIT-24 |
+| 同上 | `chartMilestoneRetarget_missKeepsExplanation` | EDIT-24, VIEW-16 |
+| 同上 | `chartMilestoneBubble_retargetDropOnBubbleMidpointCommitsRatioHalf` | EDIT-24 |
+| 同上 | `chartMilestoneBubbleChrome_appliesBoldAndFontSizeDuringExplanation` | EDIT-24, VIEW-16 |
 | `exportHtml.test.ts` | `buildScheduleHtml_chartMilestoneIncludesVisibleChild` | EDIT-24, EXPORT-01 |
 | 同上 | `buildScheduleHtml_chartMilestoneOmitsHiddenChildAndHandle` | EDIT-24, EXPORT-01 |
 | `exportExcel.test.ts` | `buildExcelExportPayload_chartMilestoneOmitsHiddenChild` | EDIT-24, EXPORT-01 |
@@ -1773,7 +1784,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartConnectionChrome_hiddenWhenEndpointFilteredOut` | EDIT-24 |
 | 同上 | `chartConnectionChrome_hiddenWhenEndpointRowCollapsed` | EDIT-24, NAV-04 |
 | 同上 | `chartConnectionChrome_childHiddenWhenParentCollapsed` | EDIT-24, NAV-04 |
-| 同上 | `chartLinkCollapsedPlus_keepsSelectionAndShowsNoTail` | EDIT-24 |
+| 同上 | `chartConnectionCollapsedPlus_keepsSelectionAndShowsNoTail` | EDIT-24 |
+| 同上 | `chartPredecessorCollapsedPlus_keepsSelectionAndShowsNoTail` | EDIT-24 |
 | 同上 | `chartConnectionChrome_hiddenWhenBubblesHidden` | EDIT-24 |
 | 同上 | `chartConnectionChrome_scrollXShiftsBoxLeftWithArc` | EDIT-24, NAV-01 |
 | 同上 | `chartConnectionChrome_boxAtLiteralPixelsWhenUiScale2` | EDIT-24, SET-01 |
@@ -1788,6 +1800,12 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartPredecessorChrome_showsRetargetHandleWhenSelected` | EDIT-24 |
 | 同上 | `chartPredecessorRetarget_dropOnRowEastMidpointCommitsRow` | EDIT-24 |
 | 同上 | `chartConnectionRetarget_dropOnRowEastMidpointCommitsRow` | EDIT-24 |
+| 同上 | `chartPredecessorChrome_retargetPreview_followsPointerAtClient4` | EDIT-24 |
+| 同上 | `chartPredecessorRetarget_missKeepsExplanation` | EDIT-24, VIEW-16 |
+| 同上 | `chartPredecessorBubble_retargetDropOnBubbleMidpointCommitsRatioHalf` | EDIT-24 |
+| 同上 | `chartConnectionBubble_retargetDropOnBubbleMidpointCommitsRatioHalf` | EDIT-24 |
+| 同上 | `chartPredecessorBubbleChrome_appliesBoldAndFontSizeDuringExplanation` | EDIT-24, VIEW-16 |
+| 同上 | `chartConnectionBubbleChrome_appliesBoldAndFontSizeDuringExplanation` | EDIT-24, VIEW-16 |
 | 同上 | `chartPredecessorChrome_editPlanClearPredecessorsRemovesBubbleUndoRestores` | EDIT-24, EDIT-10, MCP-01 |
 | `regression/AddSpeechBubbleTargetsScrolled.dom.test.tsx` | `addSpeechBubble_sidebarRow_scrolledSetsLiteralAttach`、`addSpeechBubble_chartBar_scrolledSetsLiteralAttach`、`addSpeechBubble_milestone_scrolledSetsLiteralAttach`、`addSpeechBubble_predecessor_scrolledSetsLiteralAttach`、`addSpeechBubble_brokenPredecessor_scrolledSetsLiteralAttach`、`addSpeechBubble_connection_scrolledSetsLiteralAttach`、`addSpeechBubble_expandedBubble_scrolledSetsLiteralAttach`、`addSpeechBubble_collapsedBubble_scrolledSetsLiteralAttach`、`addSpeechBubble_sidebarRow_scrolledPaintsTailOnTarget`、`addSpeechBubble_chartBar_scrolledPaintsTailOnTarget`、`addSpeechBubble_milestone_scrolledPaintsTailOnTarget`、`addSpeechBubble_predecessor_scrolledPaintsTailOnTarget`、`addSpeechBubble_brokenPredecessor_scrolledPaintsTailOnTarget`、`addSpeechBubble_connection_scrolledPaintsTailOnTarget`、`addSpeechBubble_expandedBubble_scrolledPaintsTailOnTarget`、`addSpeechBubble_collapsedBubble_scrolledPaintsTailOnTarget` | EDIT-24 |
 | `AddSpeechBubbleTargets.dom.test.tsx` | `addSpeechBubble_sidebarRow_setsTargetAndOneUndo`、`addSpeechBubble_chartBar_setsTargetAndOneUndo`、`addSpeechBubble_milestone_setsTargetAndOneUndo`、`addSpeechBubble_predecessor_setsTargetAndOneUndo`、`addSpeechBubble_brokenPredecessor_setsTargetAndOneUndo`、`addSpeechBubble_connection_setsTargetAndOneUndo`、`addSpeechBubble_expandedBubble_setsTargetAndOneUndo`、`addSpeechBubble_collapsedBubble_setsTargetAndOneUndo` | EDIT-24 |

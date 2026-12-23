@@ -3366,4 +3366,137 @@ describe("ChartBarBubbles chrome", () => {
     expect(corner.style.height).toBe("20px");
     expect(corner.style.right).toBe("-10.5px");
   }, 15000);
+
+  const CHART_BAR_RETARGET_BUBBLE_TARGET_OTHER = "f2000001-0000-4000-8000-0000000000b3";
+
+  function chartBarBubbleBoxInOverlay(bubbleId: string): {
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+  } {
+    const shell = document.querySelector(
+      `.chart-bar-bubbles-overlay [data-bubble-id="${bubbleId}"]`,
+    ) as HTMLElement;
+    if (shell == null) throw new Error(`bar bubble missing: ${bubbleId}`);
+    return {
+      left: Number.parseFloat(shell.style.left),
+      top: Number.parseFloat(shell.style.top),
+      width: Number.parseFloat(shell.style.width),
+      height: Number.parseFloat(shell.style.height),
+    };
+  }
+
+  async function mountChartBarTwoBubblesForRetargetTarget() {
+    const path = "/tmp/chart-bar-bubbles/bar-two-bubbles-retarget.json";
+    const parsed = parseScheduleText(scheduleJsonFilteredBarBubble());
+    if (!parsed.ok) throw new Error(parsed.message);
+    const doc = structuredClone(parsed.document) as ScheduleDocument;
+    const first = doc.bubbles?.[0];
+    if (first == null) throw new Error("first bubble missing");
+    doc.bubbles = [
+      ...(doc.bubbles ?? []),
+      {
+        id: CHART_BAR_RETARGET_BUBBLE_TARGET_OTHER,
+        target: first.target,
+        attach: first.attach,
+        dx: 80,
+        dy: first.dy,
+        width: first.width,
+        text: "付け先棒",
+      },
+    ];
+    await mountApp({ path, contents: documentToJsonString(doc) }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartBarBubblesVisible();
+    await waitFor(() => expect(appChartBarBubbleElements()).toHaveLength(2));
+  }
+
+  // spec: EDIT-24-RET-BUBBLE-TARGET
+  it("chartBarBubble_retargetDropOnBubbleMidpointCommitsRatioHalf", async () => {
+    await mountChartBarTwoBubblesForRetargetTarget();
+    const bubble = document.querySelector(
+      `[data-bubble-id="${BUBBLE}"]`,
+    ) as HTMLElement;
+    const bubbleBody = bubble.querySelector(".sidebar-bubble-body");
+    if (!(bubbleBody instanceof HTMLElement)) throw new Error("body missing");
+    realPrimaryClick(bubbleBody);
+    const handle = await waitFor(() => {
+      const el = document.querySelector(
+        ".chart-bar-bubbles-overlay .sidebar-bubble-retarget-handle",
+      ) as HTMLElement;
+      expect(el).not.toBeNull();
+      return el;
+    });
+    const handleRect = handle.getBoundingClientRect();
+    fireEvent.pointerDown(handle, {
+      buttons: 1,
+      button: 0,
+      pointerId: 96,
+      clientX: handleRect.left + handleRect.width / 2,
+      clientY: handleRect.top + handleRect.height / 2,
+    });
+    const box = chartBarBubbleBoxInOverlay(CHART_BAR_RETARGET_BUBBLE_TARGET_OTHER);
+    const overlay = document.querySelector(".chart-bar-bubbles-overlay") as HTMLElement;
+    const overlayRect = overlay.getBoundingClientRect();
+    const localTopX = box.left + box.width / 2;
+    const localTopY = box.top;
+    fireEvent.pointerMove(document, {
+      clientX: overlayRect.left + localTopX,
+      clientY: overlayRect.top + localTopY,
+      buttons: 1,
+      pointerId: 96,
+    });
+    await waitFor(() => {
+      const candidate = document.querySelector(
+        `.sidebar-bubble-retarget-candidate[data-retarget-bubble-id="${CHART_BAR_RETARGET_BUBBLE_TARGET_OTHER}"][data-retarget-side="top"]`,
+      );
+      expect(candidate?.classList.contains("active")).toBe(true);
+    });
+    fireEvent.pointerUp(document, {
+      clientX: overlayRect.left + localTopX,
+      clientY: overlayRect.top + localTopY,
+      buttons: 0,
+      pointerId: 96,
+    });
+    const after = await readCurrentScheduleDocument(mcpBridge, invoke);
+    const moved = after.bubbles?.find((item) => item.id === BUBBLE);
+    expect(moved?.target).toEqual({
+      kind: "bubble",
+      id: CHART_BAR_RETARGET_BUBBLE_TARGET_OTHER,
+    });
+    expect(moved?.attach).toEqual({ side: "top", ratio: 0.5 });
+    expect(screen.getByRole("button", { name: "取り消し" })).toBeEnabled();
+  }, 20000);
+
+  // spec: VIEW-16-STYLE-DURING-EXPLAIN
+  it("chartBarBubbleChrome_appliesBoldAndFontSizeDuringExplanation", async () => {
+    const parsed = parseScheduleText(scheduleJsonFilteredBarBubble());
+    if (!parsed.ok) throw new Error(parsed.message);
+    const doc = parsed.document as ScheduleDocument;
+    const bubble = doc.bubbles?.[0];
+    if (bubble == null) throw new Error("bubble missing");
+    bubble.bold = true;
+    bubble.fontSize = "lg";
+    const path = "/tmp/chart-bar-bubbles/bar-bold-explain.json";
+    await mountApp({ path, contents: documentToJsonString(doc) }, invoke);
+    await waitForMcpScreenBridgeReady(invoke, mcpBridge);
+    await dismissFirstRunIfPresent();
+    await expandSidebarUntilTask("設計");
+    await ensureAppChartBarBubblesVisible();
+    await runMcpTool(mcpBridge, MCP_TOOL_EXPLAIN_OVERLAY, {
+      translucent: true,
+      summary: "棒太字",
+    });
+    await waitFor(() =>
+      expect(screen.getByText("説明を表示しています")).toBeInTheDocument(),
+    );
+    const body = document.querySelector(
+      `[data-bubble-id="${BUBBLE}"] .sidebar-bubble-body`,
+    ) as HTMLElement;
+    expect(body.style.fontWeight).toBe("700");
+    expect(body.style.fontSize).toBe("calc(16px)");
+  }, 15000);
 });
