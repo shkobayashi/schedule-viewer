@@ -15,6 +15,7 @@ import {
   readSpecUnitsCatalog,
   renderSpeechBubbleFtMap,
   validateCatalogUnitCoverage,
+  validateRequiredFivePlacesCoverage,
   validateSpecUnitsCatalog,
 } from "./speech-bubble-ft-map.ts";
 
@@ -96,6 +97,8 @@ if (errors.length === 0) {
     );
   }
 }
+
+errors.push(...validateRequiredFivePlacesCoverage(collected.catalog, collected.tests));
 
 if (errors.length > 0) {
   console.error("check-speech-bubble-ft-map failed:");

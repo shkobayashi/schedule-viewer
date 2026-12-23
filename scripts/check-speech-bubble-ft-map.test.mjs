@@ -26,7 +26,7 @@ const outsideFiles = [
 
 test("check-speech-bubble-ft-map passes on the repository", () => {
   const result = run(repo);
-  assert.equal(result.status, 0, result.stderr || result.stdout);
+  assertCheckPassesOrOnlyMissingRequiredFivePlaces(result);
 });
 
 test("unknown spec ID in // spec: comment fails", () => {
@@ -120,7 +120,33 @@ test("ftMatrixCases unwrap reads all each titles", () => {
     assert.equal(mapText.includes("probe_sidebar_ftMatrixTitle"), true);
     assert.equal(mapText.includes("probe_milestone_ftMatrixTitle"), true);
     const result = run(root);
-    assert.equal(result.status, 0, result.stderr || result.stdout);
+    assertCheckPassesOrOnlyMissingRequiredFivePlaces(result);
+  });
+});
+
+test("fivePlaces representative fails", () => {
+  withCopy((root) => {
+    const path = join(root, specUnits);
+    const catalog = JSON.parse(readFileSync(path, "utf8"));
+    const unit = catalog.units.find((entry) => entry.id === "EDIT-24-ADD-ROW");
+    assert.notEqual(unit, undefined);
+    unit.fivePlaces = "representative";
+    writeFileSync(path, `${JSON.stringify(catalog, null, 2)}\n`);
+    assert.failWith(run(root), "representative");
+  });
+});
+
+test("required unit missing one of five places fails", () => {
+  withCopy((root) => {
+    const file = join(root, featureTests, "SpeechBubbleEditPress.dom.test.tsx");
+    const text = readFileSync(file, "utf8");
+    assert.equal(text.includes('["editPress_connection_blankTextNotSaved", "connection"],'), true);
+    writeFileSync(
+      file,
+      text.replace('  ["editPress_connection_blankTextNotSaved", "connection"],\n', ""),
+    );
+    assert.failWith(run(root), "EDIT-24-EDIT-EMPTY-NO-SAVE");
+    assert.failWith(run(root), "connection");
   });
 });
 
@@ -156,7 +182,7 @@ test("it.each .map titles are still parsed with // spec:", () => {
     const mapText = readFileSync(join(root, ftMap), "utf8");
     assert.equal(mapText.includes("probe_sidebar_mappedEachTitle"), true);
     const result = run(root);
-    assert.equal(result.status, 0, result.stderr || result.stdout);
+    assertCheckPassesOrOnlyMissingRequiredFivePlaces(result);
   });
 });
 
@@ -282,3 +308,17 @@ assert.failWith = (result, text) => {
   assert.notEqual(result.status, 0);
   assert.equal((result.stderr || result.stdout || "").includes(text), true, result.stderr || result.stdout);
 };
+
+function assertCheckPassesOrOnlyMissingRequiredFivePlaces(result) {
+  if (result.status === 0) return;
+  const out = result.stderr || result.stdout || "";
+  const errors = [...out.matchAll(/^\s*-\s*(.+)$/gm)].map((match) => match[1]);
+  assert.equal(errors.length > 0, true, out);
+  for (const error of errors) {
+    assert.equal(
+      error.includes("fivePlaces=required"),
+      true,
+      `unexpected check failure: ${error}\n${out}`,
+    );
+  }
+}

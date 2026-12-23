@@ -12,6 +12,27 @@ export const FEATURE_TEST_FILE_PATTERN = /\.(test|dom\.test|chrome\.test)\.(tsx?
 
 export const UNIT_ID_PATTERN = /^[A-Z][A-Z0-9-]+(?:-[A-Z0-9]+)+$/;
 
+const ALLOWED_FIVE_PLACES_VALUES = new Set(["required", "n/a"]);
+
+const REQUIRED_FIVE_PLACE_NAMES = [
+  "sidebar",
+  "bar",
+  "milestone",
+  "predecessor",
+  "connection",
+] as const;
+
+type RequiredFivePlaceName = (typeof REQUIRED_FIVE_PLACE_NAMES)[number];
+
+const FIVE_PLACE_LOOP_MARKERS = [
+  "FivePlaces",
+  "fivePlaces",
+  "AtFivePlaces",
+  "allFivePlaces",
+  "every bubble place",
+  "atFivePlaces",
+] as const;
+
 const SPEC_LINE_PREFIX = /^\s*\/\/ spec:\s+/;
 
 /** 主 FT として走査する feature-tests 外の試験ファイル（リポジトリ相対） */
@@ -578,6 +599,80 @@ export function validateSpecUnitsCatalog(
       errors.push(
         `spec-units.json の featureId ${unit.featureId} が docs/external-spec.md に無い (${unit.id})`,
       );
+    }
+    if (unit.fivePlaces === "representative") {
+      errors.push(
+        `spec-units.json の fivePlaces に representative は許可されない (${unit.id})`,
+      );
+    } else if (!ALLOWED_FIVE_PLACES_VALUES.has(unit.fivePlaces)) {
+      errors.push(
+        `spec-units.json の fivePlaces は required または n/a のみ (${unit.id}: ${unit.fivePlaces})`,
+      );
+    }
+  }
+  return errors;
+}
+
+export function testNameIndicatesFivePlaceLoop(testName: string): boolean {
+  for (const marker of FIVE_PLACE_LOOP_MARKERS) {
+    if (marker === "every bubble place") {
+      if (testName.toLowerCase().includes(marker)) return true;
+    } else if (testName.includes(marker)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function placesDetectedInTestName(testName: string): Set<RequiredFivePlaceName> {
+  const found = new Set<RequiredFivePlaceName>();
+  if (/sidebar/i.test(testName)) found.add("sidebar");
+  const withoutSidebar = testName.replace(/sidebar/gi, "");
+  if (/chartbar/i.test(withoutSidebar) || /bar/i.test(withoutSidebar)) {
+    found.add("bar");
+  }
+  if (/chartmilestone/i.test(testName) || /milestone/i.test(testName)) {
+    found.add("milestone");
+  }
+  if (/chartpredecessor/i.test(testName) || /predecessor/i.test(testName)) {
+    found.add("predecessor");
+  }
+  if (/connection/i.test(testName)) {
+    found.add("connection");
+  } else if (/chartlink/i.test(testName)) {
+    // chartLink のみでは connection に数えない
+  }
+  return found;
+}
+
+export function validateRequiredFivePlacesCoverage(
+  catalog: SpecUnit[],
+  tests: FtTestRef[],
+): string[] {
+  const errors: string[] = [];
+  const namesByUnit = new Map<string, string[]>();
+  for (const unit of catalog) namesByUnit.set(unit.id, []);
+  for (const test of tests) {
+    for (const id of test.unitIds) {
+      namesByUnit.get(id)?.push(test.name);
+    }
+  }
+  for (const unit of catalog) {
+    if (unit.fivePlaces !== "required") continue;
+    const names = namesByUnit.get(unit.id) ?? [];
+    if (names.some((name) => testNameIndicatesFivePlaceLoop(name))) continue;
+    const union = new Set<RequiredFivePlaceName>();
+    for (const name of names) {
+      for (const place of placesDetectedInTestName(name)) {
+        union.add(place);
+      }
+    }
+    for (const place of REQUIRED_FIVE_PLACE_NAMES) {
+      if (!union.has(place)) {
+        errors.push(
+          `${unit.id} の fivePlaces=required だが主 FT 名に ${place} が無い`,
+        );
+      }
     }
   }
   return errors;
