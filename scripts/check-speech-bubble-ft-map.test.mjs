@@ -26,7 +26,7 @@ const outsideFiles = [
 
 test("check-speech-bubble-ft-map passes on the repository", () => {
   const result = run(repo);
-  assertCheckPassesOrOnlyMissingRequiredFivePlaces(result);
+  assert.equal(result.status, 0, result.stderr || result.stdout);
 });
 
 test("unknown spec ID in // spec: comment fails", () => {
@@ -120,7 +120,7 @@ test("ftMatrixCases unwrap reads all each titles", () => {
     assert.equal(mapText.includes("probe_sidebar_ftMatrixTitle"), true);
     assert.equal(mapText.includes("probe_milestone_ftMatrixTitle"), true);
     const result = run(root);
-    assertCheckPassesOrOnlyMissingRequiredFivePlaces(result);
+    assert.equal(result.status, 0, result.stderr || result.stdout);
   });
 });
 
@@ -204,7 +204,7 @@ test("it.each .map titles are still parsed with // spec:", () => {
     const mapText = readFileSync(join(root, ftMap), "utf8");
     assert.equal(mapText.includes("probe_sidebar_mappedEachTitle"), true);
     const result = run(root);
-    assertCheckPassesOrOnlyMissingRequiredFivePlaces(result);
+    assert.equal(result.status, 0, result.stderr || result.stdout);
   });
 });
 
@@ -330,17 +330,3 @@ assert.failWith = (result, text) => {
   assert.notEqual(result.status, 0);
   assert.equal((result.stderr || result.stdout || "").includes(text), true, result.stderr || result.stdout);
 };
-
-function assertCheckPassesOrOnlyMissingRequiredFivePlaces(result) {
-  if (result.status === 0) return;
-  const out = result.stderr || result.stdout || "";
-  const errors = [...out.matchAll(/^\s*-\s*(.+)$/gm)].map((match) => match[1]);
-  assert.equal(errors.length > 0, true, out);
-  for (const error of errors) {
-    assert.equal(
-      error.includes("fivePlaces=required"),
-      true,
-      `unexpected check failure: ${error}\n${out}`,
-    );
-  }
-}
