@@ -34,6 +34,7 @@ const MS_B = milestone("b", "Beta", "2026-02-20");
 const MS_CASE = milestone("c", "Beta", "2026-03-01");
 
 describe("formatMilestoneOptionLabel", () => {
+  // spec: FILTER-13-MARK-FIELD-LIST
   it("joins name and date", () => {
     expect(formatMilestoneOptionLabel(MS_A)).toBe("Alpha（2026-01-10）");
   });
@@ -53,6 +54,14 @@ describe("milestoneFieldClosedLabel", () => {
 });
 
 describe("filterMilestonesByQuery", () => {
+  // spec: FILTER-07-QUERY-MATCH
+  it("matches name or date with trim, case-sensitive", () => {
+    expect(filterMilestonesByQuery([MS_A, MS_B], "  lp  ")).toEqual([MS_A]);
+    expect(filterMilestonesByQuery([MS_A, MS_B], "2026-02")).toEqual([MS_B]);
+    expect(filterMilestonesByQuery([MS_CASE], "beta")).toEqual([]);
+    expect(filterMilestonesByQuery([MS_CASE], "Beta")).toEqual([MS_CASE]);
+  });
+
   it("returns all in array order when query is empty or whitespace", () => {
     expect(filterMilestonesByQuery([MS_B, MS_A], "")).toEqual([MS_B, MS_A]);
     expect(filterMilestonesByQuery([MS_B, MS_A], "   ")).toEqual([
@@ -61,19 +70,13 @@ describe("filterMilestonesByQuery", () => {
     ]);
   });
 
-  it("matches name or date with trim, case-sensitive", () => {
-    expect(filterMilestonesByQuery([MS_A, MS_B], "  lp  ")).toEqual([MS_A]);
-    expect(filterMilestonesByQuery([MS_A, MS_B], "2026-02")).toEqual([MS_B]);
-    expect(filterMilestonesByQuery([MS_CASE], "beta")).toEqual([]);
-    expect(filterMilestonesByQuery([MS_CASE], "Beta")).toEqual([MS_CASE]);
-  });
-
   it("does not match group id", () => {
     expect(filterMilestonesByQuery([MS_A], "g1")).toEqual([]);
   });
 });
 
 describe("buildMilestoneFieldList", () => {
+  // spec: FILTER-13-MARK-FIELD-LIST
   it("prepends none and keeps array order without date sort", () => {
     const list = buildMilestoneFieldList([MS_B, MS_A], "");
     expect(list.noMatches).toBe(false);
@@ -146,6 +149,7 @@ describe("initialMilestoneFieldActiveIndex", () => {
 });
 
 describe("milestoneFilterClosedLabel", () => {
+  // spec: FILTER-07-CLOSED-LABEL
   it("returns all, none, or milestone label", () => {
     expect(milestoneFilterClosedLabel("all", [MS_A])).toBe("すべて");
     expect(milestoneFilterClosedLabel(NO_MILESTONE_FILTER, [MS_A])).toBe(
@@ -159,6 +163,7 @@ describe("milestoneFilterClosedLabel", () => {
 });
 
 describe("buildMilestoneFilterList", () => {
+  // spec: FILTER-07-ALL-NONE-LIST
   it("prepends all and none when query is empty", () => {
     const list = buildMilestoneFilterList([MS_B, MS_A], "");
     expect(list.noMatches).toBe(false);
@@ -185,6 +190,7 @@ describe("buildMilestoneFilterList", () => {
     expect(list.options).toHaveLength(1);
   });
 
+  // spec: FILTER-07-CANDIDATE-LIMIT
   it("caps milestones at 50 and all or none do not count", () => {
     const many: Milestone[] = [];
     for (let i = 0; i < 51; i++) {

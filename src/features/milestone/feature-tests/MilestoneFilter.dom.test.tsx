@@ -96,6 +96,7 @@ afterEach(() => {
 });
 
 describe("milestone filter", () => {
+  // spec: FILTER-07-TASK-ROW-FILTER FILTER-07-SELECTION-CLEAR
   it("filters by milestone and keeps selection only for the same row", () => {
     mount({ scheduleDocument: loadRegressionSchedule("smoke.schedule.json") });
     clickTask(DESIGN);
@@ -120,6 +121,7 @@ describe("milestone filter", () => {
     expect(selection()).toBe("");
   });
 
+  // spec: FILTER-07-ALL-NONE-LIST
   it("shows all and none only for an empty milestone query", () => {
     mount({ scheduleDocument: loadRegressionSchedule("smoke.schedule.json") });
     openFilter();
@@ -136,6 +138,7 @@ describe("milestone filter", () => {
     expect(screen.queryByRole("option", { name: "承認（2026-05-01）" })).not.toBeInTheDocument();
   });
 
+  // spec: FILTER-07-CANDIDATE-LIMIT
   it("caps milestone candidates and keeps the overflow note outside the list", () => {
     const scheduleDocument = clone(loadRegressionSchedule("smoke.schedule.json"));
     const groupId = scheduleDocument.milestoneGroups[0].id;
@@ -163,6 +166,7 @@ describe("milestone filter", () => {
     expect(screen.getByText("一致するマイルストンがありません")).toBeInTheDocument();
   });
 
+  // spec: FILTER-07-ESCAPE-RETYPE
   it("replaces a closed milestone label when typing again", () => {
     mount({ scheduleDocument: loadRegressionSchedule("smoke.schedule.json") });
     openFilter();

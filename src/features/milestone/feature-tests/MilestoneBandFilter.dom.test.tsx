@@ -83,6 +83,7 @@ afterEach(() => {
 });
 
 describe("milestone band filter", () => {
+  // spec: FILTER-11-UI-TOGGLE FILTER-13-MARK-PANEL
   it("hides milestone bands and marks from the panel and the menu", () => {
     const scheduleDocument = clone(loadRegressionSchedule("smoke.schedule.json"));
     scheduleDocument.milestoneGroups.push({

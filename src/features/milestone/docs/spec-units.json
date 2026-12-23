@@ -1,0 +1,337 @@
+{
+  "units": [
+    {
+      "id": "VIEW-04-BAND-GROUP-STACK",
+      "featureId": "VIEW-04",
+      "summary": "`milestoneGroups` の並びで帯を積み、中身の無いグループと帯の線がオフのグループは帯を出さない。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`layoutMilestoneBand`"
+    },
+    {
+      "id": "VIEW-04-BAND-LANE-OVERLAP",
+      "featureId": "VIEW-04",
+      "summary": "同じグループで菱形が重なるときだけ段を増やし、名前の長さだけでは段を増やさない。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`layoutMilestonesInGroup`"
+    },
+    {
+      "id": "VIEW-04-BAND-LABEL-TRUNCATE",
+      "featureId": "VIEW-04",
+      "summary": "帯の名前は次のひし形の手前まで出し、全角24文字相当より狭いときは「…」にする。書き出しでは全文が次の菱形を越えるときだけ段を増やす。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`layoutMilestoneBand`・`layoutMilestonesInGroup`（export）"
+    },
+    {
+      "id": "VIEW-04-BAND-HOVER-FULL-NAME",
+      "featureId": "VIEW-04",
+      "summary": "切り詰めた名前の位置に全文を重ね、チャート幅で折り返し、高さに収まらないときは末尾を「…」にする。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`layoutMilestoneHoverLabel`"
+    },
+    {
+      "id": "VIEW-04-GUIDE-LINE-GEOM",
+      "featureId": "VIEW-04",
+      "summary": "オンにしたマイルストンだけ、縦の点線とひし形左端から表示名右端までの下線を同じ幾何で出す。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`milestoneMarkGuideGeometry`"
+    },
+    {
+      "id": "VIEW-04-GUIDE-GROUP-TOGGLE",
+      "featureId": "VIEW-04",
+      "summary": "左のマイルストングループ名の単クリックと同じ論理で、グループ内の点線をまとめてオンオフする（全部オフならオン、一つでもオンならオフ）。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`toggleMilestoneGuideLinesForGroup`"
+    },
+    {
+      "id": "VIEW-04-GUIDE-BODY-VERTICAL",
+      "featureId": "VIEW-04",
+      "summary": "点線がオンのマイルストンだけ、チャート本体へ縦ガイドを描く対象に含める。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`filterTimelineBodyGuideLineMilestones`"
+    },
+    {
+      "id": "VIEW-04-BAND-RIGHT-PADDING",
+      "featureId": "VIEW-04",
+      "summary": "帯に出している名前と右端の年月ラベルが収まるまで、期間の右を延ばす。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": "既存: `src/model/timelineRightPadding.test.ts#adds days when a visible milestone name extends past the base right edge`、ブラウザ回帰 `e2e/browser-regression/specs/view-appearance.spec.ts#scrolls milestone names to the right edge, ellipsizes past 24 characters, and shows the full name on hover`、手動 TC-VIEW-04。",
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "VIEW-04-BAND-POINTER-GUIDE",
+      "featureId": "VIEW-04",
+      "summary": "ひし形または名前の単クリックで点線を切り替え、ドラッグ・ダブルクリック・当たり領域は仕様どおり変えない。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": "Konva 上のポインタ操作。既存: ブラウザ回帰 `e2e/browser-regression/specs/view-appearance.spec.ts`・`milestone-links.spec.ts`、手動 TC-VIEW-04 / TC-VIEW-04c / TC-EDIT-07。",
+      "unitTestNotes": "レイアウト・切替の計算は model 試験で別単位"
+    },
+    {
+      "id": "VIEW-04-DIAMOND-CONFIDENCE-LOOK",
+      "featureId": "VIEW-04",
+      "summary": "確定のひし形は塗り、未確定は中空の輪郭だけにする（帯と書き出しで同じ意味）。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": "既存: `src/model/exportHtml.test.ts#renders a hollow tentative milestone and a solid committed one`、ブラウザ回帰 `e2e/browser-regression/specs/links-f4.spec.ts#shows a filled approval diamond and a hollow tentative diamond`、手動 TC-VIEW-04b。",
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "VIEW-06-TASK-OVERRUN",
+      "featureId": "VIEW-06",
+      "summary": "対応マイルストンの日付より終了日が後のタスクだけ、バー右を赤枠で囲み行に「超過」を出す。当日終了と未設定は超過にしない。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": "既存: `src/model/exportHtml.test.ts#draws the overrun frame when that milestone is left off the band`、ブラウザ回帰 `e2e/browser-regression/specs/view-appearance.spec.ts#matches overdue borders, overrun frames, and lightning folds to isOverdue and lightningDate for the page today`、手動 TC-VIEW-06。マイルストン `model/*.test.ts` に overrun の `it` は無い。",
+      "unitTestNotes": "`milestonesExceededBy`"
+    },
+    {
+      "id": "FILTER-07-TASK-ROW-FILTER",
+      "featureId": "FILTER-07",
+      "summary": "「なし」は対応マイルストンが無いタスクだけを残し、特定のマイルストンはそれを指すタスクだけを残す。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "行の絞り込みは `src/model/rows.test.ts` も参照"
+    },
+    {
+      "id": "FILTER-07-SELECTION-CLEAR",
+      "featureId": "FILTER-07",
+      "summary": "マイルストン絞り込みの値が変わったときはタスクの選択を外し、同じ値を選び直したときは選び直さない。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "FILTER-07-ALL-NONE-LIST",
+      "featureId": "FILTER-07",
+      "summary": "検索語が空のときだけ候補の先頭に「すべて」と「なし」を出し、文字があるときは出さない。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`buildMilestoneFilterList`"
+    },
+    {
+      "id": "FILTER-07-CANDIDATE-LIMIT",
+      "featureId": "FILTER-07",
+      "summary": "マイルストン候補は一度に50件まで。「さらに絞り込んでください」は一覧の外に出す。一致が無いときは文言だけで空の一覧は出さない。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`buildMilestoneFilterList`"
+    },
+    {
+      "id": "FILTER-07-ESCAPE-RETYPE",
+      "featureId": "FILTER-07",
+      "summary": "Escape で一覧を閉じたあとも、次に入れた文字は閉じた表示を置き換えて検索を始める。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "FILTER-07-QUERY-MATCH",
+      "featureId": "FILTER-07",
+      "summary": "候補は名前か日付の一部で絞り、前後の空白を除き、大文字小文字を区別する。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`filterMilestonesByQuery`"
+    },
+    {
+      "id": "FILTER-07-CLOSED-LABEL",
+      "featureId": "FILTER-07",
+      "summary": "欄を閉じたときは「すべて」「なし」、または「名前（日付）」を出す。一覧に無い ID は「すべて」に戻す表示。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`milestoneFilterClosedLabel`"
+    },
+    {
+      "id": "FILTER-07-KEYBOARD-CHROME",
+      "featureId": "FILTER-07",
+      "summary": "絞り込みパネル上のマイルストン欄・帯の印欄のキーボード操作とツールバー連動。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": "機能外の混在 DOM: `src/components/searchErrorKeys.dom.test.tsx#drives field, tag, and mark keyboards and the remaining toolbar actions`。",
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "FILTER-11-GROUP-VISIBILITY",
+      "featureId": "FILTER-11",
+      "summary": "帯の線がオフのグループは帯と左のグループ名行から消え、書き出しの期間の端にもその日付を使わない。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`layoutMilestoneBand`"
+    },
+    {
+      "id": "FILTER-11-UI-TOGGLE",
+      "featureId": "FILTER-11",
+      "summary": "絞り込みパネルと左グループ名行の右クリックで帯の線を切り替え、「この行だけ表示」を出し分ける。タスクの選択は変えない。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "FILTER-13-HIDE-MARK-BAND",
+      "featureId": "FILTER-13",
+      "summary": "帯の印がオフのマイルストンは帯からひし形と名前を出さない。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`layoutMilestoneBand`"
+    },
+    {
+      "id": "FILTER-13-MARK-PANEL",
+      "featureId": "FILTER-13",
+      "summary": "絞り込みの帯の印でマイルストンごとにオンオフし、帯の線がオフのグループの候補には出さない。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "FILTER-13-MARK-FIELD-LIST",
+      "featureId": "FILTER-13",
+      "summary": "帯の印候補と対応マイルストン欄で、配列順の候補・50件上限・「なし」・「名前（日付）」表示を同じ規則で組み立てる。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`buildMilestoneFieldList`・`formatMilestoneOptionLabel`"
+    },
+    {
+      "id": "EDIT-07-ADD-VALIDATE",
+      "featureId": "EDIT-07",
+      "summary": "追加時、名前が空白だけなら「名前を入力してください」、日付が空または実在しない日なら「日付を入力してください」とし足さない。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`validateNewMilestone`"
+    },
+    {
+      "id": "EDIT-07-ADD-APPEND",
+      "featureId": "EDIT-07",
+      "summary": "追加したマイルストンは配列の末尾に足し、日付順には並べ替えず、同じ名前と日付でも重複を拒めない。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`appendMilestone`"
+    },
+    {
+      "id": "EDIT-07-DELETE",
+      "featureId": "EDIT-07",
+      "summary": "削除でマイルストンを配列から外し、その ID を指すタスクの `milestoneId` だけを外す。タスクの日付や他属性は変えない。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`removeMilestone`"
+    },
+    {
+      "id": "EDIT-07-DELETE-FILTER",
+      "featureId": "EDIT-07",
+      "summary": "絞り込んでいたマイルストンを消したときだけ、マイルストン絞り込みを「すべて」に戻す。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`milestoneFilterAfterDelete`"
+    },
+    {
+      "id": "EDIT-07-EDIT-APPLY",
+      "featureId": "EDIT-07",
+      "summary": "編集で名前・日付・確度・グループを変えても `id` と配列順は保ち、空白だけの名前は元の名前を残す。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`applyMilestoneEdit`"
+    },
+    {
+      "id": "EDIT-07-GROUP-PICK",
+      "featureId": "EDIT-07",
+      "summary": "追加時のグループは存在する preferred を使い、無ければ先頭に入れる。グループが無いときは既定名で1件作る。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`ensureMilestoneGroupForAdd`"
+    },
+    {
+      "id": "EDIT-07-UNIQUE-ID",
+      "featureId": "EDIT-07",
+      "summary": "新しいマイルストンの ID は、既存のカテゴリ・グループ・タスク・マイルストンと重ならない UUID である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`uniqueScheduleId`"
+    },
+    {
+      "id": "EDIT-07-LINKED-TASKS",
+      "featureId": "EDIT-07",
+      "summary": "削除確認で、タスクがマイルストンを指しているかどうかを判定する。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`milestoneLinkedByAnyTask`"
+    },
+    {
+      "id": "EDIT-07-DELETE-KEY-TASK-ONLY",
+      "featureId": "EDIT-07",
+      "summary": "Delete と Backspace はタスク削除のままで、マイルストン選択中でもマイルストンは消さない。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "EDIT-07-ADD-SHORTCUT-DIALOG",
+      "featureId": "EDIT-07",
+      "summary": "ツールバー・ショートカット・右クリック・空のチャートから、同じマイルストン追加ダイアログを開く。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": "機能外の混在 DOM: `src/components/searchErrorKeys.dom.test.tsx#opens add dialogs from shortcuts and skips them while typing or linking`、`src/App.flows.dom.test.tsx#adds a milestone from the split add menu`。",
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "EDIT-07-SAVE-DIALOG-WALK",
+      "featureId": "EDIT-07",
+      "summary": "マイルストン追加・編集ダイアログで保存とキャンセルが仕様どおり履歴と検証に効く。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": "機能外の混在 DOM: `src/components/searchErrorKeys.dom.test.tsx#walks save on the edit dialogs`。",
+      "unitTestNotes": "—"
+    },
+    {
+      "id": "EDIT-07-BAND-GROUP-AT-Y",
+      "featureId": "EDIT-07",
+      "summary": "帯の縦位置から、どのマイルストングループの帯ブロックかを返す（帯の空きから追加するときの初期グループなど）。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`milestoneGroupIdAtBandY`"
+    },
+    {
+      "id": "EDIT-07-BAND-POINTER-EDIT",
+      "featureId": "EDIT-07",
+      "summary": "帯上で日付の横ドラッグ、ダブルクリック編集、右クリックメニュー、当たり領域の挙動。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": "Konva 上のポインタ操作。既存: ブラウザ回帰 `e2e/browser-regression/specs/milestone-links.spec.ts`、手動 TC-VIEW-04c / TC-EDIT-07。",
+      "unitTestNotes": "—"
+    }
+  ]
+}

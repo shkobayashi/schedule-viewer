@@ -43,8 +43,34 @@ export const speechBubbleFtMapConfig: FeatureFtMapConfig = {
   parseFailureLabel: "speech-bubble ft-map parse failed",
 };
 
+export const MILESTONE_OUTSIDE_MAIN_FT_FILES = [
+  "src/features/milestone/model/excelMilestone.test.ts",
+  "src/features/milestone/model/milestoneBandLayout.test.ts",
+  "src/features/milestone/model/milestoneField.test.ts",
+  "src/features/milestone/model/milestoneHoverLabel.test.ts",
+  "src/features/milestone/model/milestones.test.ts",
+  "src/features/milestone/model/timelineBodyGuideMilestones.test.ts",
+] as const;
+
+export const milestoneFtMapConfig: FeatureFtMapConfig = {
+  featureId: "milestone",
+  specUnitsRel: "src/features/milestone/docs/spec-units.json",
+  ftMapRel: "src/features/milestone/docs/ft-map.md",
+  featureTestsDir: "src/features/milestone/feature-tests",
+  guardsDirRel: "src/features/milestone/guards",
+  outsideMainFtFiles: MILESTONE_OUTSIDE_MAIN_FT_FILES,
+  outsideMainFtDocChecks: [],
+  generateNpmScript: "generate:feature-ft-map",
+  checkNpmScript: "check:feature-ft-map",
+  testingMdRel: "testing.md",
+  validateFivePlaces: false,
+  successLogLabel: "milestone ft-map OK",
+  parseFailureLabel: "milestone ft-map parse failed",
+};
+
 const configsByFeatureId = new Map<string, FeatureFtMapConfig>([
   [speechBubbleFtMapConfig.featureId, speechBubbleFtMapConfig],
+  [milestoneFtMapConfig.featureId, milestoneFtMapConfig],
 ]);
 
 export function getFeatureFtMapConfig(featureId: string): FeatureFtMapConfig | undefined {

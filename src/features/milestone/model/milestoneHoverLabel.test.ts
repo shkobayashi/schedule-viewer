@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { layoutMilestoneHoverLabel } from "./milestoneHoverLabel";
 
 describe("layoutMilestoneHoverLabel", () => {
+  // spec: VIEW-04-BAND-HOVER-FULL-NAME
   it("wraps within the chart width and shifts left when needed", () => {
     const layout = layoutMilestoneHoverLabel({
       fullName: "あいうえおかきくけこさしすせそたちつてと",
@@ -28,6 +29,7 @@ describe("layoutMilestoneHoverLabel", () => {
     expect(layout.topPx).toBe(30);
   });
 
+  // spec: VIEW-04-BAND-HOVER-FULL-NAME
   it("truncates with an ellipsis when the text exceeds max height", () => {
     const layout = layoutMilestoneHoverLabel({
       fullName: "あ".repeat(80),
