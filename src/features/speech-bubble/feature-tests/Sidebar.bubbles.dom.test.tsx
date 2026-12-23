@@ -914,6 +914,7 @@ describe("Sidebar speech bubbles", () => {
     expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(1);
   });
 
+  // spec: EDIT-24-COL-COLLAPSED-NO-TAIL
   it("sidebarCollapsedPlus_keepsSelectionAndShowsNoTail", async () => {
     const path = "/tmp/sidebar-bubbles/collapsed-plus-keeps-selection.json";
     const contents = smokeScheduleJsonWithExistingBubble();
@@ -1935,6 +1936,7 @@ describe("Sidebar bubble select on release", () => {
     expect(screen.getByRole("button", { name: "取り消し" })).toBeEnabled();
   }, 15000);
 
+  // spec: EDIT-24-MOVE-UNDO-EXPLAIN
   it("sidebarBubble_selectedRightEdgeCommitClearsExplanationAndUndoRestoresWidth", async () => {
     const bubble = await mountSmokeBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
@@ -2541,6 +2543,7 @@ describe("Sidebar bubble select on release", () => {
     expect(bubble.classList.contains("selected")).toBe(false);
   });
 
+  // spec: EDIT-24-LEADER-LINE
   it("sidebarBubble_unselectedTailHitMatchesDrawnLine", async () => {
     await mountSmokeBubbleUnselected();
     const hit = document.querySelector(
@@ -2577,6 +2580,7 @@ describe("Sidebar bubble select on release", () => {
     expect(hit.getAttribute("stroke-width")).toBe("12");
   });
 
+  // spec: EDIT-24-LEADER-LINE
   it("sidebarBubble_unselectedTailReleaseSelects", async () => {
     await mountSmokeBubbleUnselected();
     const hit = tailHitLine(PRELOADED_BUBBLE_ID);
@@ -2876,6 +2880,7 @@ describe("Sidebar bubble select on release", () => {
     );
   });
 
+  // spec: EXPORT-01-NO-CHROME
   it("sidebarUnselectedTail_omittedFromExportHtml", async () => {
     await mountSmokeBubbleUnselected();
     const doc = await readCurrentScheduleDocument();
@@ -3725,6 +3730,7 @@ describe("Sidebar bubble select on release", () => {
     expect(window.getSelection()?.toString()).toBe("");
   });
 
+  // spec: EDIT-24-EDIT-HIDE-HANDLE
   it("sidebarBubble_editHidesHandleAndDoesNotMoveFocus", async () => {
     const typed = "既存の吹き出し追記";
     cleanup();
@@ -4672,6 +4678,7 @@ describe("Sidebar bubble select on release", () => {
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   });
 
+  // spec: EDIT-24-DRAG-ESC-REVERT
   it("sidebarBubble_escapeDuringMoveRestoresDxDyAndSelection", async () => {
     const bubble = await mountOneTaskBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
@@ -4872,6 +4879,7 @@ describe("Sidebar bubble select on release", () => {
     ).toHaveLength(0);
   });
 
+  // spec: EDIT-24-DRAG-ESC-REVERT
   it("sidebarBubble_escapeDuringRetargetRestoresTargetAndSelection", async () => {
     const bubble = await mountOneTaskBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
@@ -4953,6 +4961,7 @@ describe("Sidebar bubble select on release", () => {
     ).toHaveLength(0);
   });
 
+  // spec: EDIT-24-DRAG-ESC-REVERT
   it("sidebarBubble_escapeDuringWidthResizeRestoresWidth", async () => {
     const bubble = await mountOneTaskBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
@@ -5487,6 +5496,7 @@ describe("Sidebar bubble retarget handle", () => {
     );
   });
 
+  // spec: EDIT-24-RET-MISS
   it("retargetBubble_dropOutsideRadiusKeepsExplanationBand", async () => {
     const path = "/tmp/sidebar-bubbles/retarget-explain-miss.json";
     await mountApp(

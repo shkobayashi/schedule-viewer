@@ -16,7 +16,7 @@
 
 ファイル数は適度にまとめ、過度な 1 ファイル集約は避ける。複数機能へ移行が進むまでは、機能をまたぐ共有抽象は後回しにする。
 
-参照実装は [src/features/speech-bubble/AGENTS.md](../src/features/speech-bubble/AGENTS.md) と、その `docs/` 配下の話題文書である。機能の置き場と入口の型は、その参照実装を見る。複数場所の FT の書き方は本稿 §3.2 の原則に従う。吹き出しの現行文書が代表 1 か所を許している点は、§3.2 で現状と将来を分けて書く。
+参照実装は [src/features/speech-bubble/AGENTS.md](../src/features/speech-bubble/AGENTS.md) と、その `docs/` 配下の話題文書である。機能の置き場と入口の型は、その参照実装を見る。複数場所の FT の書き方は本稿 §3.2 の原則に従う。吹き出し参照実装も §3.2 に従う。仕様単位カタログの `fivePlaces` は `required` か `n/a` のみとし、`required` は注釈付き主 FT で5か所（左一覧・棒・菱形・前後線・繋がり）を証明する。実行はローカルで、既定の部分実行と環境変数 `FULL_FT_MATRIX=1` による二段階である（手元の全行列は `npm run test:ft-full`）。
 
 ## 2. 先頭の責務1文
 
@@ -46,9 +46,9 @@ FT は **`src/features/<feature>/feature-tests/`** に置く。
 
 **複数場所・バリエーションの原則:** [external-spec.md](external-spec.md) が、同じ挙動を複数の場所やバリエーションにまたがって定義しているときは、執筆時点から **すべての場所・バリエーションを `it.each` で列挙する。** 内部実装が共通だからといって、代表 1 件に潰して書かない。
 
-吹き出しの現行文書（機能 `AGENTS.md`、`docs/testing.md`、[spec-units.json](../src/features/speech-bubble/docs/spec-units.json)）は、5か所要否が `representative` なら代表 1 か所の主 FT で足りる、と残している。生成 [ft-map.md](../src/features/speech-bubble/docs/ft-map.md) の定量表は `required` の件数だけを載せ、単位ごとの `representative` は載せない。これは現行の例外であり、本稿の原則ではない。吹き出しを §3.2 に合わせ、代表 1 か所の例外を外す作業は、**まだ実装していない。将来の PR で行う。**
+吹き出しの現行文書（機能 `AGENTS.md`、`docs/testing.md`、[spec-units.json](../src/features/speech-bubble/docs/spec-units.json)）では、5か所要否（`fivePlaces`）は **`required` か `n/a` のみ**である。`required` の単位には、sidebar・bar・milestone・predecessor・connection をカバーする注釈付き主 FT が要る。生成 [ft-map.md](../src/features/speech-bubble/docs/ft-map.md) の定量表は `required` の件数を載せる。
 
-実行時間の制御には **二段階の実行トグル**（例: 環境変数 `FULL_FT_MATRIX=1`）を想定する。通常の PR とローカルでは速い／代表的な部分集合、夜間とリリース前では行列全体、という切り替えである。**`FULL_FT_MATRIX=1` による二段階実行は、まだ実装していない。将来の PR で入れる。**
+実行時間の制御には **二段階の実行トグル**（環境変数 `FULL_FT_MATRIX=1`）を使う。5か所向けの既存 `it.each` 表は [ftMatrixCases.ts](../src/features/speech-bubble/test/ftMatrixCases.ts) の `ftMatrixCases` で包む。既定の `npm test` では `sidebar` と `bar` の行と、場所以外の軸をすべて回す。`FULL_FT_MATRIX=1`（手元の入口は `npm run test:ft-full`）では5か所すべてを回す。静的な ft-map 検査は常に表全体を読む。夜間とリリース前向けの `.github/workflows` への接続は、**まだしていない。将来の PR で入れる。**
 
 ### 3.3 上位 E2E
 

@@ -2,7 +2,7 @@
  * 吹き出し仕様単位と機能試験の `// spec:` 注釈を読み取り、ft-map.md 用の Markdown を組み立てる。
  */
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { dirname, join, relative } from "node:path";
 import ts from "typescript";
 
 export const SPEC_UNITS_REL = "src/features/speech-bubble/docs/spec-units.json";
@@ -11,6 +11,18 @@ export const FEATURE_TESTS_DIR = "src/features/speech-bubble/feature-tests";
 export const FEATURE_TEST_FILE_PATTERN = /\.(test|dom\.test|chrome\.test)\.(tsx?)$/;
 
 export const UNIT_ID_PATTERN = /^[A-Z][A-Z0-9-]+(?:-[A-Z0-9]+)+$/;
+
+const ALLOWED_FIVE_PLACES_VALUES = new Set(["required", "n/a"]);
+
+const REQUIRED_FIVE_PLACE_NAMES = [
+  "sidebar",
+  "bar",
+  "milestone",
+  "predecessor",
+  "connection",
+] as const;
+
+type RequiredFivePlaceName = (typeof REQUIRED_FIVE_PLACE_NAMES)[number];
 
 const SPEC_LINE_PREFIX = /^\s*\/\/ spec:\s+/;
 
@@ -46,6 +58,8 @@ export type FtTestRef = {
   file: string;
   name: string;
   unitIds: string[];
+  /** 試験本体が `for (const place of PLACES)` で5か所を回す */
+  allFivePlacesFromLoop?: boolean;
 };
 
 export type CollectAnnotatedTestsResult = {
@@ -209,6 +223,10 @@ function collectFromTestFile(
       if (titled.length === 0 && tableArg != null) {
         // unreadable handled in analysis
       } else {
+        const callback = node.arguments[1];
+        const allFivePlacesFromLoop =
+          callback != null && testCallbackCoversFivePlaces(callback, sf, root, rel);
+        let tableSpecIds: string[] | null = null;
         for (const { title, elementLine, element } of titled) {
           const caseIds =
             element != null
@@ -216,8 +234,16 @@ function collectFromTestFile(
               : elementLine != null
                 ? specIdsImmediatelyAbove(lines, elementLine)
                 : null;
-          const unitIds = caseIds ?? blockIds ?? [];
-          pushTestRef(rel, title, unitIds, catalogIds, errors, tests);
+          if (caseIds != null && caseIds.length > 0) {
+            if (tableSpecIds == null) tableSpecIds = caseIds;
+          }
+          const unitIds =
+            caseIds != null && caseIds.length > 0
+              ? caseIds
+              : tableSpecIds ?? blockIds ?? [];
+          pushTestRef(rel, title, unitIds, catalogIds, errors, tests, {
+            allFivePlacesFromLoop,
+          });
         }
       }
       ts.forEachChild(node, visit);
@@ -232,7 +258,12 @@ function collectFromTestFile(
     if (arg0 && ts.isStringLiteralLike(arg0)) {
       const startLine = line1(node, sf);
       const unitIds = specIdsImmediatelyAbove(lines, startLine) ?? [];
-      pushTestRef(rel, arg0.text, unitIds, catalogIds, errors, tests);
+      const callback = node.arguments[1];
+      const allFivePlacesFromLoop =
+        callback != null && testCallbackCoversFivePlaces(callback, sf, root, rel);
+      pushTestRef(rel, arg0.text, unitIds, catalogIds, errors, tests, {
+        allFivePlacesFromLoop,
+      });
     }
     ts.forEachChild(node, visit);
   };
@@ -246,13 +277,376 @@ function pushTestRef(
   catalogIds: Set<string>,
   errors: string[],
   tests: FtTestRef[],
+  options?: { allFivePlacesFromLoop?: boolean },
 ): void {
   for (const id of unitIds) {
     if (!catalogIds.has(id)) {
       errors.push(`未知の仕様単位 ID（// spec:）: ${id} (${file}#${name})`);
     }
   }
-  tests.push({ file, name, unitIds: [...unitIds] });
+  tests.push({
+    file,
+    name,
+    unitIds: [...unitIds],
+    ...(options?.allFivePlacesFromLoop ? { allFivePlacesFromLoop: true } : {}),
+  });
+}
+
+function placeNameFromArrayElementText(text: string): RequiredFivePlaceName | null {
+  const normalized = text === "sidebar/row" ? "sidebar" : text;
+  return REQUIRED_FIVE_PLACE_NAMES.includes(normalized as RequiredFivePlaceName)
+    ? (normalized as RequiredFivePlaceName)
+    : null;
+}
+
+function placeNameFromBareStringToken(text: string): RequiredFivePlaceName | null {
+  return placeNameFromArrayElementText(text);
+}
+
+function placeFromPlacePropertyString(text: string): RequiredFivePlaceName | null {
+  if (/sidebar/i.test(text) || /\/row/i.test(text)) return "sidebar";
+  if (/bar/i.test(text)) return "bar";
+  if (/milestone/i.test(text)) return "milestone";
+  if (/predecessor/i.test(text)) return "predecessor";
+  if (/connection/i.test(text)) return "connection";
+  return null;
+}
+
+function placeFromKindPropertyString(kind: string): RequiredFivePlaceName | null {
+  if (kind === "row") return "sidebar";
+  if (kind === "bar") return "bar";
+  if (kind === "milestone") return "milestone";
+  if (kind === "predecessor") return "predecessor";
+  if (kind === "connection") return "connection";
+  return null;
+}
+
+function arrayStringElements(arr: ts.ArrayLiteralExpression): string[] | null {
+  const values: string[] = [];
+  for (const element of arr.elements) {
+    if (ts.isSpreadElement(element)) return null;
+    const unwrapped = unwrapExpression(element);
+    if (!ts.isStringLiteralLike(unwrapped)) return null;
+    values.push(unwrapped.text);
+  }
+  return values;
+}
+
+function arrayHasAllFivePlaceElements(values: string[]): boolean {
+  const found = new Set<RequiredFivePlaceName>();
+  for (const value of values) {
+    const place = placeNameFromArrayElementText(value);
+    if (place != null) found.add(place);
+  }
+  return REQUIRED_FIVE_PLACE_NAMES.every((place) => found.has(place));
+}
+
+function exportedInitializerOf(name: string, sf: ts.SourceFile): ts.Expression | null {
+  let found: ts.Expression | null = null;
+  const visit = (node: ts.Node): void => {
+    if (found) return;
+    if (ts.isVariableStatement(node)) {
+      const isExport = node.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword);
+      if (isExport) {
+        for (const decl of node.declarationList.declarations) {
+          if (
+            ts.isIdentifier(decl.name) &&
+            decl.name.text === name &&
+            decl.initializer != null
+          ) {
+            found = decl.initializer;
+            return;
+          }
+        }
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return found;
+}
+
+function resolveArrayLiteralForExpression(
+  expression: ts.Expression,
+  root: string,
+  testFileRel: string,
+  sf: ts.SourceFile,
+): ts.ArrayLiteralExpression | null {
+  const expr = unwrapExpression(expression);
+  if (ts.isCallExpression(expr) && ts.isPropertyAccessExpression(expr.expression)) {
+    if (expr.expression.name.text === "entries") {
+      const base = resolveArrayLiteralForExpression(expr.expression.expression, root, testFileRel, sf);
+      return base;
+    }
+    return null;
+  }
+  if (ts.isArrayLiteralExpression(expr)) return expr;
+  if (!ts.isIdentifier(expr)) return null;
+  const localInit = initializerOf(expr.text, sf);
+  if (localInit != null) {
+    const unwrapped = unwrapExpression(localInit);
+    if (ts.isArrayLiteralExpression(unwrapped)) return unwrapped;
+    return resolveArrayLiteralForExpression(unwrapped, root, testFileRel, sf);
+  }
+  const imported = resolveImportedBindingInitializer(expr.text, root, testFileRel, sf);
+  if (imported == null) return null;
+  const unwrapped = unwrapExpression(imported);
+  if (ts.isArrayLiteralExpression(unwrapped)) return unwrapped;
+  return resolveArrayLiteralForExpression(unwrapped, root, testFileRel, sf);
+}
+
+function resolveImportedBindingInitializer(
+  name: string,
+  root: string,
+  testFileRel: string,
+  sf: ts.SourceFile,
+): ts.Expression | null {
+  let modulePath: string | null = null;
+  let exportName = name;
+  const visitImports = (node: ts.Node): void => {
+    if (modulePath != null) return;
+    if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
+      const clause = node.importClause;
+      if (clause?.namedBindings != null && ts.isNamedImports(clause.namedBindings)) {
+        for (const element of clause.namedBindings.elements) {
+          const local = element.name.text;
+          if (local !== name) continue;
+          modulePath = node.moduleSpecifier.text;
+          exportName = element.propertyName?.text ?? element.name.text;
+          return;
+        }
+      }
+    }
+    ts.forEachChild(node, visitImports);
+  };
+  visitImports(sf);
+  if (modulePath == null || !modulePath.startsWith(".")) return null;
+  const absoluteModule = join(dirname(join(root, testFileRel)), modulePath);
+  const candidates = [`${absoluteModule}.ts`, `${absoluteModule}.tsx`];
+  let moduleAbsolute: string | null = null;
+  for (const candidate of candidates) {
+    if (existsSync(candidate)) {
+      moduleAbsolute = candidate;
+      break;
+    }
+  }
+  if (moduleAbsolute == null) return null;
+  const moduleRel = relative(root, moduleAbsolute);
+  const fileName = moduleRel.split("/").pop() ?? moduleRel;
+  const content = readCached(root, moduleAbsolute);
+  const moduleSf = ts.createSourceFile(
+    fileName,
+    content,
+    ts.ScriptTarget.Latest,
+    true,
+    scriptKindForTestFile(fileName),
+  );
+  return exportedInitializerOf(exportName, moduleSf);
+}
+
+function forOfPlaceBindingName(statement: ts.ForOfStatement): string | null {
+  const initializer = statement.initializer;
+  if (ts.isVariableDeclarationList(initializer)) {
+    const decl = initializer.declarations[0];
+    if (decl == null) return null;
+    if (ts.isIdentifier(decl.name)) return decl.name.text;
+    if (ts.isArrayBindingPattern(decl.name)) {
+      const elements = decl.name.elements;
+      if (elements.length >= 2) {
+        const last = elements[elements.length - 1];
+        if (last != null && !ts.isOmittedExpression(last) && ts.isBindingElement(last)) {
+          if (ts.isIdentifier(last.name)) return last.name.text;
+        }
+      }
+    }
+  }
+  return null;
+}
+
+function bodyReferencesBinding(body: ts.Node, bindingName: string): boolean {
+  let found = false;
+  const visit = (node: ts.Node): void => {
+    if (found) return;
+    if (ts.isIdentifier(node) && node.text === bindingName) {
+      found = true;
+      return;
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(body);
+  return found;
+}
+
+function forOfQualifiesAsFivePlaceLoop(
+  statement: ts.ForOfStatement,
+  root: string,
+  testFileRel: string,
+  sf: ts.SourceFile,
+): boolean {
+  const arrayLiteral = resolveArrayLiteralForExpression(statement.expression, root, testFileRel, sf);
+  if (arrayLiteral == null) return false;
+  const elements = arrayStringElements(arrayLiteral);
+  if (elements == null || !arrayHasAllFivePlaceElements(elements)) return false;
+  const bindingName = forOfPlaceBindingName(statement);
+  if (bindingName == null) return false;
+  return bodyReferencesBinding(statement.statement, bindingName);
+}
+
+function callbackBodyHasFivePlaceForOf(
+  callback: ts.Expression,
+  root: string,
+  testFileRel: string,
+  sf: ts.SourceFile,
+): boolean {
+  const fn = unwrapExpression(callback);
+  if (!ts.isArrowFunction(fn) && !ts.isFunctionExpression(fn)) return false;
+  let found = false;
+  const visit = (node: ts.Node): void => {
+    if (found) return;
+    if (ts.isForOfStatement(node) && forOfQualifiesAsFivePlaceLoop(node, root, testFileRel, sf)) {
+      found = true;
+      return;
+    }
+    ts.forEachChild(node, visit);
+  };
+  if (ts.isBlock(fn.body)) {
+    for (const statement of fn.body.statements) visit(statement);
+  } else {
+    visit(fn.body);
+  }
+  return found;
+}
+
+function functionLikeNamed(name: string, sf: ts.SourceFile): ts.FunctionLikeDeclaration | null {
+  let found: ts.FunctionLikeDeclaration | null = null;
+  const visit = (node: ts.Node): void => {
+    if (found) return;
+    if (
+      (ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node)) &&
+      node.name != null &&
+      ts.isIdentifier(node.name) &&
+      node.name.text === name
+    ) {
+      found = node;
+      return;
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return found;
+}
+
+function collectLocalCalleeNames(callback: ts.Expression): Set<string> {
+  const names = new Set<string>();
+  const fn = unwrapExpression(callback);
+  if (!ts.isArrowFunction(fn) && !ts.isFunctionExpression(fn)) return names;
+  const visit = (node: ts.Node): void => {
+    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression)) {
+      names.add(node.expression.text);
+    }
+    ts.forEachChild(node, visit);
+  };
+  if (ts.isBlock(fn.body)) {
+    for (const statement of fn.body.statements) visit(statement);
+  } else {
+    visit(fn.body);
+  }
+  return names;
+}
+
+function collectFivePlaceTokensFromNode(
+  node: ts.Node,
+  found: Set<RequiredFivePlaceName>,
+): void {
+  const visit = (current: ts.Node): void => {
+    if (ts.isStringLiteralLike(current)) {
+      const place = placeNameFromBareStringToken(current.text);
+      if (place != null) found.add(place);
+    } else if (ts.isIdentifier(current)) {
+      const place = placeNameFromBareStringToken(current.text);
+      if (place != null) found.add(place);
+    } else if (ts.isPropertyAssignment(current) && ts.isIdentifier(current.name)) {
+      const initializer = unwrapExpression(current.initializer);
+      if (ts.isStringLiteralLike(initializer)) {
+        if (current.name.text === "kind") {
+          const place = placeFromKindPropertyString(initializer.text);
+          if (place != null) found.add(place);
+        } else if (current.name.text === "place") {
+          const place = placeFromPlacePropertyString(initializer.text);
+          if (place != null) found.add(place);
+        }
+      }
+    }
+    ts.forEachChild(current, visit);
+  };
+  visit(node);
+}
+
+export function placesDetectedInFivePlaceSource(source: string): Set<RequiredFivePlaceName> {
+  const found = placesDetectedInTestName(source);
+  if (/kind:\s*["']row["']/.test(source)) {
+    found.add("sidebar");
+  }
+  if (/kind:\s*["']bar["']/.test(source)) {
+    found.add("bar");
+  }
+  if (/kind:\s*["']milestone["']/.test(source)) {
+    found.add("milestone");
+  }
+  if (/kind:\s*["']predecessor["']/.test(source)) {
+    found.add("predecessor");
+  }
+  if (/kind:\s*["']connection["']/.test(source)) {
+    found.add("connection");
+  }
+  if (/place:\s*["'][^"']*sidebar/i.test(source) || /place:\s*["'][^"']*\/row/i.test(source)) {
+    found.add("sidebar");
+  }
+  if (/place:\s*["'][^"']*bar/i.test(source)) {
+    found.add("bar");
+  }
+  if (/place:\s*["']milestone/i.test(source)) {
+    found.add("milestone");
+  }
+  if (/place:\s*["']predecessor/i.test(source)) {
+    found.add("predecessor");
+  }
+  if (/place:\s*["']connection/i.test(source)) {
+    found.add("connection");
+  }
+  return found;
+}
+
+function allFivePlacesPresentInAstNodes(nodes: ts.Node[]): boolean {
+  const found = new Set<RequiredFivePlaceName>();
+  for (const node of nodes) {
+    collectFivePlaceTokensFromNode(node, found);
+  }
+  return REQUIRED_FIVE_PLACE_NAMES.every((place) => found.has(place));
+}
+
+function testCallbackCoversFivePlaces(
+  callback: ts.Expression,
+  sf: ts.SourceFile,
+  root: string,
+  testFileRel: string,
+): boolean {
+  if (callbackBodyHasFivePlaceForOf(callback, root, testFileRel, sf)) return true;
+  const nodes: ts.Node[] = [];
+  const fn = unwrapExpression(callback);
+  if (ts.isArrowFunction(fn) || ts.isFunctionExpression(fn)) {
+    nodes.push(fn.body);
+  }
+  for (const name of collectLocalCalleeNames(callback)) {
+    const fnLike = functionLikeNamed(name, sf);
+    if (fnLike?.body != null) {
+      nodes.push(fnLike.body);
+      continue;
+    }
+    const initializer = initializerOf(name, sf);
+    if (initializer != null) nodes.push(initializer);
+  }
+  return allFivePlacesPresentInAstNodes(nodes);
 }
 
 function scanStraySpecComments(root: string, errors: string[]): void {
@@ -342,11 +736,11 @@ function renderFtMapMarkdown(result: CollectAnnotatedTestsResult): string {
   const modes: FtMapRenderMode[] = ["withSummary", "noSummary"];
   for (const mode of modes) {
     const text = buildFtMapBody(result, mode).join("\n");
-    if (text.length <= 25000) return text;
+    if (text.length <= 45000) return text;
   }
   const noSummary = buildFtMapBody(result, "noSummary").join("\n");
   throw new Error(
-    `ft-map.md が 25000 文字を超える (${noSummary.length} 文字)。要約列を外しても収まらない。`,
+    `ft-map.md が 45000 文字を超える (${noSummary.length} 文字)。要約列を外しても収まらない。`,
   );
 }
 
@@ -579,6 +973,76 @@ export function validateSpecUnitsCatalog(
         `spec-units.json の featureId ${unit.featureId} が docs/external-spec.md に無い (${unit.id})`,
       );
     }
+    if (unit.fivePlaces === "representative") {
+      errors.push(
+        `spec-units.json の fivePlaces に representative は許可されない (${unit.id})`,
+      );
+    } else if (!ALLOWED_FIVE_PLACES_VALUES.has(unit.fivePlaces)) {
+      errors.push(
+        `spec-units.json の fivePlaces は required または n/a のみ (${unit.id}: ${unit.fivePlaces})`,
+      );
+    }
+  }
+  return errors;
+}
+
+const BAR_PLACE_IN_TEST_NAME = /chartbar/i;
+const BAR_WORD_TOKEN_IN_TEST_NAME = /(^|[^A-Za-z])bar([^A-Za-z]|$)/i;
+
+export function placesDetectedInTestName(testName: string): Set<RequiredFivePlaceName> {
+  const found = new Set<RequiredFivePlaceName>();
+  if (/sidebar/i.test(testName)) found.add("sidebar");
+  if (
+    BAR_PLACE_IN_TEST_NAME.test(testName) ||
+    BAR_WORD_TOKEN_IN_TEST_NAME.test(testName)
+  ) {
+    found.add("bar");
+  }
+  if (/chartmilestone/i.test(testName) || /milestone/i.test(testName)) {
+    found.add("milestone");
+  }
+  if (/chartpredecessor/i.test(testName) || /predecessor/i.test(testName)) {
+    found.add("predecessor");
+  }
+  if (/connection/i.test(testName)) {
+    found.add("connection");
+  } else if (/chartlink/i.test(testName)) {
+    // chartLink のみでは connection に数えない
+  }
+  return found;
+}
+
+export function validateRequiredFivePlacesCoverage(
+  catalog: SpecUnit[],
+  tests: FtTestRef[],
+): string[] {
+  const errors: string[] = [];
+  const refsByUnit = new Map<string, FtTestRef[]>();
+  for (const unit of catalog) refsByUnit.set(unit.id, []);
+  for (const test of tests) {
+    for (const id of test.unitIds) {
+      refsByUnit.get(id)?.push(test);
+    }
+  }
+  for (const unit of catalog) {
+    if (unit.fivePlaces !== "required") continue;
+    const refs = refsByUnit.get(unit.id) ?? [];
+    if (refs.some((ref) => ref.allFivePlacesFromLoop === true)) {
+      continue;
+    }
+    const union = new Set<RequiredFivePlaceName>();
+    for (const ref of refs) {
+      for (const place of placesDetectedInTestName(ref.name)) {
+        union.add(place);
+      }
+    }
+    for (const place of REQUIRED_FIVE_PLACE_NAMES) {
+      if (!union.has(place)) {
+        errors.push(
+          `${unit.id} の fivePlaces=required だが主 FT 名に ${place} が無い`,
+        );
+      }
+    }
   }
   return errors;
 }
@@ -724,14 +1188,27 @@ function initializerOf(name: string, sf: ts.SourceFile): ts.Expression | null {
   return found;
 }
 
+function peelFtMatrixCases(expr: ts.Expression): ts.Expression {
+  const unwrapped = unwrapExpression(expr);
+  if (
+    ts.isCallExpression(unwrapped) &&
+    ts.isIdentifier(unwrapped.expression) &&
+    unwrapped.expression.text === "ftMatrixCases" &&
+    unwrapped.arguments.length === 1 &&
+    unwrapped.arguments[0] != null
+  ) {
+    return peelFtMatrixCases(unwrapped.arguments[0]);
+  }
+  return unwrapped;
+}
+
 function arrayLiteralForEachTable(arg: ts.Expression, sf: ts.SourceFile): ts.ArrayLiteralExpression | null {
-  const expr = unwrapExpression(arg);
+  const expr = peelFtMatrixCases(arg);
   if (ts.isArrayLiteralExpression(expr)) return expr;
   if (!ts.isIdentifier(expr)) return null;
   const initializer = initializerOf(expr.text, sf);
   if (initializer == null) return null;
-  const unwrapped = unwrapExpression(initializer);
-  return ts.isArrayLiteralExpression(unwrapped) ? unwrapped : null;
+  return arrayLiteralForEachTable(initializer, sf);
 }
 
 function titleFromObjectLiteralElement(element: ts.Expression): string | null {
@@ -750,7 +1227,7 @@ function titleFromObjectLiteralElement(element: ts.Expression): string | null {
 }
 
 function mapCallOf(arg: ts.Expression, sf: ts.SourceFile): ts.CallExpression | null {
-  const expr = unwrapExpression(arg);
+  const expr = peelFtMatrixCases(arg);
   if (ts.isIdentifier(expr)) {
     const initializer = initializerOf(expr.text, sf);
     if (initializer == null) return null;

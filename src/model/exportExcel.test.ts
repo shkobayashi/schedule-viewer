@@ -864,6 +864,57 @@ describe("exportExcel", () => {
     };
   }
 
+  function fivePlaceExpandedExcelBubbles(): SpeechBubble[] {
+    const ids = fivePlaceConstants();
+    return [
+      {
+        id: "bubble-five-row",
+        target: { kind: "row", id: ids.taskId },
+        attach: { side: "right", ratio: 0.5 },
+        dx: 12,
+        dy: 4,
+        width: 160,
+        text: "吹出・行",
+      },
+      {
+        id: "bubble-five-bar",
+        target: { kind: "bar", id: ids.taskId },
+        attach: { side: "right", ratio: 0.5 },
+        dx: 30,
+        dy: -40,
+        width: 160,
+        text: "吹出・棒",
+      },
+      {
+        id: "bubble-five-ms",
+        target: { kind: "milestone", id: ids.MS_ID },
+        attach: { side: "right", ratio: 0.5 },
+        dx: 24,
+        dy: -40,
+        width: 160,
+        text: "吹出・菱形",
+      },
+      {
+        id: "bubble-five-pred",
+        target: { kind: "predecessor", id: ids.TO, peer: ids.FROM },
+        attach: { side: "right", ratio: 0.5 },
+        dx: 28,
+        dy: -40,
+        width: 160,
+        text: "吹出・前後",
+      },
+      {
+        id: "bubble-five-conn",
+        target: { kind: "connection", id: ids.connId, peer: ids.connPeer },
+        attach: { side: "right", ratio: 0.5 },
+        dx: 32,
+        dy: -40,
+        width: 160,
+        text: "吹出・繋がり",
+      },
+    ];
+  }
+
   function buildFivePlaceExcelInput(
     tier: GridTier,
     timelineStart: Date,
@@ -2127,6 +2178,72 @@ describe("exportExcel", () => {
         assertLeaderUpRight(leader);
       }
     }
+  });
+
+  // spec: EXPORT-01-COLLAPSED-PLUS
+  it("buildExcelExportPayload_collapsedBubblesFromAllFivePlacesArePlusWithoutLeader", () => {
+    const timelineStart = parseDate("2026-01-06");
+    const timelineEnd = parseDate("2026-01-10");
+    const bubbles = fivePlaceExpandedExcelBubbles();
+    const input = buildFivePlaceExcelInput(
+      "day",
+      timelineStart,
+      timelineEnd,
+      (place) => bubbles[FIVE_PLACES.indexOf(place)]!,
+      {
+        bubbles,
+        collapsedBubbleIds: new Set(bubbles.map((item) => item.id)),
+      },
+    );
+    const payload = buildExcelExportPayload(input);
+    expect(payload.speechBubbleShapes).toHaveLength(5);
+    expect(payload.speechBubbleLeaders).toHaveLength(0);
+    for (const shape of payload.speechBubbleShapes) {
+      expect(shape.text).toBe("+");
+      expect(shape.collapsedMarker).toBe(true);
+    }
+    for (const text of [
+      "吹出・行",
+      "吹出・棒",
+      "吹出・菱形",
+      "吹出・前後",
+      "吹出・繋がり",
+    ]) {
+      expect(
+        payload.speechBubbleShapes.some((shape) => shape.text === text),
+      ).toBe(false);
+    }
+  });
+
+  // spec: EXPORT-01-NO-CHROME
+  it("buildExcelExportPayload_omitsHandleAndResizeChromeAtFivePlaces", () => {
+    const timelineStart = parseDate("2026-01-06");
+    const timelineEnd = parseDate("2026-01-10");
+    const bubbles = fivePlaceExpandedExcelBubbles();
+    const input = buildFivePlaceExcelInput(
+      "day",
+      timelineStart,
+      timelineEnd,
+      (place) => bubbles[FIVE_PLACES.indexOf(place)]!,
+      { bubbles },
+    );
+    const payload = buildExcelExportPayload(input);
+    const serialized = JSON.stringify(payload);
+    expect(serialized).not.toContain("sidebar-bubble-retarget-handle");
+    expect(serialized).not.toContain("sidebar-bubble-resize");
+    expect(serialized).not.toContain("sidebar-bubble-tail-hit");
+    for (const text of [
+      "吹出・行",
+      "吹出・棒",
+      "吹出・菱形",
+      "吹出・前後",
+      "吹出・繋がり",
+    ]) {
+      expect(
+        payload.speechBubbleShapes.some((shape) => shape.text === text),
+      ).toBe(true);
+    }
+    expect(payload.speechBubbleLeaders).toHaveLength(5);
   });
 
   it("buildExcelExportPayload_secondMilestoneBubbleYExceedsBodyRowAndKeepsLeaderX", () => {

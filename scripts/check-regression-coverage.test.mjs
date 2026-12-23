@@ -514,6 +514,26 @@ it("something_else", () => {});
   });
 });
 
+test("ftMatrixCases wrapped it.each titles satisfy auto refs", () => {
+  withCopy((root) => {
+    const itPath = join(root, "src/model/fixture-each-ft-matrix.test.ts");
+    mkdirSync(dirname(itPath), { recursive: true });
+    writeFileSync(
+      itPath,
+      `import { it } from "vitest";
+it.each(ftMatrixCases([["each_ft_matrix_title", 1]]))("%s", () => {});
+`,
+    );
+    replace(
+      root,
+      "docs/regression-matrix.md",
+      "自動:src/components/GuideDialog.dom.test.tsx#shows the four headings while open",
+      "自動:src/model/fixture-each-ft-matrix.test.ts#each_ft_matrix_title",
+    );
+    assert.equal(run(root).status, 0);
+  });
+});
+
 test("it.each and test.each titles satisfy auto refs", () => {
   withCopy((root) => {
     const itPath = join(root, "src/model/fixture-each-it.test.ts");
