@@ -204,11 +204,7 @@ export function layoutMilestoneDateChip(input: {
     if (chip) return chip;
   }
 
-  const fallback = chipAt(input.anchorX, aboveAvoidTop);
-  if (!rectsOverlap(fallback, avoid)) {
-    return fallback;
-  }
-  return chipAt(input.anchorX, firstTopPx);
+  return chipAt(input.anchorX, aboveAvoidTop);
 }
 
 /** 帯の上に重ねる全文ラベルの行と位置。 */
