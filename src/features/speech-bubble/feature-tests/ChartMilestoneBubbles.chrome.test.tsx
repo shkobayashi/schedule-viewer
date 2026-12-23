@@ -2857,20 +2857,28 @@ it("TC-SET-11d: milestone bubble thick border matches the tail and the default s
     const candHeight = Number.parseFloat(rowCandidate.style.height);
     const snapX = candLeft + candWidth / 2;
     const snapY = candTop + candHeight / 2;
+    const snapXi = Math.round(snapX);
+    const snapYi = Math.round(snapY);
     const overlay = document.querySelector(
       ".chart-milestone-bubbles-overlay",
     ) as HTMLElement;
     const overlayRect = overlay.getBoundingClientRect();
-    const aimX = overlayRect.left + snapX;
-    const aimY = overlayRect.top + snapY;
+    const offsetPx = 6;
+    const followX = snapX + offsetPx;
+    const followY = snapY;
+    const offsetClientX = overlayRect.left + followX;
+    const offsetClientY = overlayRect.top + followY;
+    expect(offsetClientX - overlayRect.left).not.toBe(snapXi);
+    expect(offsetClientY - overlayRect.top).toBe(snapYi);
     fireEvent.pointerMove(document, {
       pointerId: 33,
-      clientX: aimX,
-      clientY: aimY,
+      clientX: offsetClientX,
+      clientY: offsetClientY,
       buttons: 1,
     });
-    expect(preview.getAttribute("x1")).toBe(String(snapX));
-    expect(preview.getAttribute("y1")).toBe(String(snapY));
+    expect(preview.getAttribute("x1")).toBe(String(snapXi));
+    expect(preview.getAttribute("y1")).toBe(String(snapYi));
+    expect(rowCandidate.classList.contains("active")).toBe(true);
     expect(Number.parseFloat(bubble.style.left)).toBe(149.5);
     expect(Number.parseFloat(bubble.style.top)).toBe(-17);
     expect(document.body.textContent).toContain("マイルストン吹き出し");
