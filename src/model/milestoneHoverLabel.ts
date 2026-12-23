@@ -1,4 +1,5 @@
-import { parseDate } from "./dates";
+import { fmtShort, isoDate, parseDate } from "./dates";
+import { dragDateChipSize } from "./dragDates";
 import { monthHeaderLabelWidth } from "./monthHeader";
 import {
   MILESTONE_LABEL_GAP,
@@ -12,6 +13,9 @@ export type MilestoneHoverState = {
 
 const LINE_HEIGHT_FACTOR = 1.25;
 
+/** 帯ラベルの上に載せる日付チップと名前のあいだの余白。 */
+const MILESTONE_DATE_CHIP_GAP = 4;
+
 export type MilestoneHoverLabelLayout = {
   lines: string[];
   leftPx: number;
@@ -19,6 +23,15 @@ export type MilestoneHoverLabelLayout = {
   widthPx: number;
   heightPx: number;
 };
+
+export type MilestoneDateChipLayout = {
+  leftPx: number;
+  topPx: number;
+  widthPx: number;
+  heightPx: number;
+};
+
+type ChipRect = MilestoneDateChipLayout;
 
 function charWidth(ch: string, fontSize: number): number {
   return ch.charCodeAt(0) > 0xff ? fontSize : fontSize * 0.62;
@@ -66,9 +79,32 @@ function truncateLastLine(
   return out.length > 0 ? `${out}${ellipsis}` : ellipsis;
 }
 
+function rectsOverlap(a: ChipRect, b: ChipRect): boolean {
+  return (
+    a.leftPx < b.leftPx + b.widthPx &&
+    a.leftPx + a.widthPx > b.leftPx &&
+    a.topPx < b.topPx + b.heightPx &&
+    a.topPx + a.heightPx > b.topPx
+  );
+}
+
+function clampChipLeft(
+  leftPx: number,
+  widthPx: number,
+  chartWidth: number,
+): number {
+  if (chartWidth >= widthPx) {
+    return Math.max(0, Math.min(leftPx, chartWidth - widthPx));
+  }
+  return 0;
+}
+
 export type ResolvedMilestoneHover = {
   id: ScheduleId;
   fullName: string;
+  dateIso: string;
+  dateLabel: string;
+  showFullName: boolean;
   labelX: number;
   labelTopY: number;
 };
@@ -89,20 +125,79 @@ export function resolveMilestoneHover(
     if (!milestone) continue;
     const displayName =
       milestoneBandLayout.displayLabels.get(milestone.id) ?? milestone.name;
-    if (displayName === milestone.name) return null;
     const lane = block.lanes.get(milestone.id) ?? 0;
     const y =
       block.offsetY + lane * milestoneLaneHeight + milestoneLaneHeight / 2;
     const x = dateToX(parseDate(milestone.date));
     const radius = milestoneDiamondSize / 2;
+    const parsedDate = parseDate(milestone.date);
     return {
       id: milestone.id,
       fullName: milestone.name,
+      dateIso: isoDate(parsedDate),
+      dateLabel: fmtShort(parsedDate),
+      showFullName: displayName !== milestone.name,
       labelX: x + radius + MILESTONE_LABEL_GAP,
       labelTopY: y - milestoneFontSize / 2,
     };
   }
   return null;
+}
+
+/** 帯ホバー／ドラッグ用の日付チップ位置。 */
+export function layoutMilestoneDateChip(input: {
+  dateLabel: string;
+  fontSize: number;
+  padX: number;
+  padY: number;
+  anchorX: number;
+  anchorTopY: number;
+  chartWidth: number;
+  avoid?: ChipRect;
+}): MilestoneDateChipLayout {
+  const { width: widthPx, height: heightPx } = dragDateChipSize(
+    input.dateLabel,
+    input.fontSize,
+    input.padX,
+    input.padY,
+  );
+
+  let leftPx = input.anchorX;
+  let topPx = input.anchorTopY - heightPx - MILESTONE_DATE_CHIP_GAP;
+  if (topPx < 0) {
+    topPx = input.anchorTopY;
+  }
+
+  const chipAt = (left: number, top: number): MilestoneDateChipLayout => ({
+    leftPx: clampChipLeft(left, widthPx, input.chartWidth),
+    topPx: top,
+    widthPx,
+    heightPx,
+  });
+
+  let chip = chipAt(leftPx, topPx);
+  if (!input.avoid || !rectsOverlap(chip, input.avoid)) {
+    return chip;
+  }
+
+  const avoid = input.avoid;
+  const rightOfAvoid = avoid.leftPx + avoid.widthPx;
+  if (rightOfAvoid + widthPx <= input.chartWidth) {
+    chip = chipAt(rightOfAvoid, topPx);
+    if (!rectsOverlap(chip, avoid)) {
+      return chip;
+    }
+  }
+
+  const aboveAvoidTop = avoid.topPx - heightPx - MILESTONE_DATE_CHIP_GAP;
+  topPx = aboveAvoidTop >= 0 ? aboveAvoidTop : 0;
+  chip = chipAt(input.anchorX, topPx);
+  if (!rectsOverlap(chip, avoid)) {
+    return chip;
+  }
+
+  chip = chipAt(rightOfAvoid, topPx);
+  return chip;
 }
 
 /** 帯の上に重ねる全文ラベルの行と位置。 */
