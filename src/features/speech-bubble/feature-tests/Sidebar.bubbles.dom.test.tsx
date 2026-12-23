@@ -2880,6 +2880,7 @@ describe("Sidebar bubble select on release", () => {
     );
   });
 
+  // spec: EXPORT-01-NO-CHROME
   it("sidebarUnselectedTail_omittedFromExportHtml", async () => {
     await mountSmokeBubbleUnselected();
     const doc = await readCurrentScheduleDocument();
