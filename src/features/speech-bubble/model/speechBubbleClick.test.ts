@@ -176,6 +176,7 @@ describe("speechBubbleClickDecision", () => {
   it("speechBubbleClickDecision_textSpanDoubleClickStartsEdit", () => {
     const textSpan = document.createElement("span");
     textSpan.className = "sidebar-bubble-text";
+    textSpan.setAttribute("data-bubble-id", "b1");
     const textNode = document.createTextNode("hello");
     textSpan.appendChild(textNode);
     expect(
