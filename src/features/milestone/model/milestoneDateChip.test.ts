@@ -26,11 +26,13 @@ function chipSize(dateText: string) {
 }
 
 describe("milestoneDateChip", () => {
+  // spec: VIEW-04-BAND-HOVER-DATE
   it("formats the chip with unpadded M/D", () => {
     expect(formatMilestoneDateChip("2026-05-01")).toBe("5/1");
     expect(formatMilestoneDateChip("2026-04-03")).toBe("4/3");
   });
 
+  // spec: VIEW-04-BAND-HOVER-DATE
   it("places a short-name hover chip to the right of the name", () => {
     const dateText = "5/1";
     const { width: widthPx, height: heightPx } = chipSize(dateText);
@@ -60,6 +62,7 @@ describe("milestoneDateChip", () => {
     expect(layout.topPx).toBe(nameTopPx + (nameHeightPx - heightPx) / 2);
   });
 
+  // spec: VIEW-04-BAND-HOVER-DATE
   it("places an empty-name hover chip to the right of the diamond", () => {
     const dateText = "4/3";
     const { width: widthPx, height: heightPx } = chipSize(dateText);
@@ -88,6 +91,7 @@ describe("milestoneDateChip", () => {
     expect(layout.widthPx).toBe(widthPx);
   });
 
+  // spec: VIEW-04-BAND-HOVER-DATE
   it("clamps a hover chip inside the chart at the right edge", () => {
     const dateText = "12/31";
     const { width: widthPx } = chipSize(dateText);
@@ -115,6 +119,7 @@ describe("milestoneDateChip", () => {
     expect(layout.leftPx + layout.widthPx).toBeLessThanOrEqual(chartWidth);
   });
 
+  // spec: VIEW-04-BAND-HOVER-DATE
   it("keeps a truncated-name hover chip from overlapping the full-name block on the right", () => {
     const dateText = "5/1";
     const { width: widthPx, height: heightPx } = chipSize(dateText);
@@ -146,6 +151,7 @@ describe("milestoneDateChip", () => {
     expect(layout.topPx).toBe(9 + (11 - heightPx) / 2);
   });
 
+  // spec: VIEW-04-BAND-HOVER-DATE
   it("places a truncated-name hover chip above the full-name block when the right side does not fit", () => {
     const dateText = "5/1";
     const { width: widthPx, height: heightPx } = chipSize(dateText);
@@ -178,6 +184,7 @@ describe("milestoneDateChip", () => {
     expect(layout.leftPx + widthPx).toBeLessThanOrEqual(chartWidth);
   });
 
+  // spec: VIEW-04-BAND-HOVER-DATE
   it("places a truncated-name hover chip to the left of the full-name block when right and above do not fit", () => {
     const dateText = "5/1";
     const { width: widthPx, height: heightPx } = chipSize(dateText);
@@ -210,6 +217,7 @@ describe("milestoneDateChip", () => {
     expect(layout.topPx).toBe(9 + (11 - heightPx) / 2);
   });
 
+  // spec: EDIT-07-BAND-DRAG-DATE
   it("rounds the drag preview date with the same half-day rule as commit", () => {
     const origin = "2026-05-01";
     const pxPerDay = 10;
@@ -224,15 +232,18 @@ describe("milestoneDateChip", () => {
     );
   });
 
+  // spec: EDIT-07-BAND-DRAG-DATE
   it("hides the drag chip when the pointer has not moved horizontally", () => {
     expect(milestoneDragChipShouldShow(0)).toBe(false);
   });
 
+  // spec: EDIT-07-BAND-DRAG-DATE
   it("shows the drag chip after a nonzero horizontal move", () => {
     expect(milestoneDragChipShouldShow(1)).toBe(true);
     expect(milestoneDragChipShouldShow(-1)).toBe(true);
   });
 
+  // spec: EDIT-07-BAND-DRAG-DATE
   it("follows the moving diamond with the drag chip", () => {
     const dateText = "5/1";
     const { width: widthPx, height: heightPx } = chipSize(dateText);

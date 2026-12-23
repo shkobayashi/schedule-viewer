@@ -21,7 +21,7 @@ const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const root = process.argv[2] ?? repoRoot;
 
 /** 付録 ID 一覧の承認済みハッシュ。変えるときは、行の追加か削除の理由を同じ変更に書く。TC-EDIT-24n（行以外の「吹き出しを追加」）で更新。 */
-export const EXPECTED_CASE_ID_SHA256 = "3f8fa893ff1cbecb79b87198d7db600e412e8305abd41b0f40b3c69c9a645b17";
+export const EXPECTED_CASE_ID_SHA256 = "73608ad159d16b14749273895b428462b67feaf9af72f557a25cfb876761cacd";
 
 /** 付録・対応表・手順「扱い」で `自動化予定:#` に許可する Issue。一覧を変えるときは regression.md の冒頭と揃える。 */
 const REGRESSION_PLANNED_ISSUES = new Set(["541"]);

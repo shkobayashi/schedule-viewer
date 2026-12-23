@@ -18,4 +18,4 @@
 - `applyMilestoneEdit` — 名前・日付・確度・グループなどの更新
 - `removeMilestone` — 削除
 
-帯上の単クリック（点線の切り替え）や日付の横ドラッグは VIEW-04 / EDIT-07 の境界上の操作です。意味の分岐は model に置き、ホストはポインタイベントを渡して結果を実行します。
+帯上の単クリック（点線の切り替え）や日付の横ドラッグは VIEW-04 / EDIT-07 の境界上の操作です。意味の分岐は model に置き、ホストはポインタイベントを渡して結果を実行します。日付の横ドラッグ中の月/日プレビューは `model/milestoneDateChip.ts` と `components/MilestoneDragDateOverlay.tsx` が DOM で描きます。

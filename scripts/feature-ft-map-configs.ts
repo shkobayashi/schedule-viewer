@@ -48,6 +48,7 @@ export const MILESTONE_OUTSIDE_MAIN_FT_FILES = [
   "src/features/milestone/model/milestoneBandLayout.test.ts",
   "src/features/milestone/model/milestoneField.test.ts",
   "src/features/milestone/model/milestoneHoverLabel.test.ts",
+  "src/features/milestone/model/milestoneDateChip.test.ts",
   "src/features/milestone/model/milestones.test.ts",
   "src/features/milestone/model/timelineBodyGuideMilestones.test.ts",
 ] as const;
@@ -69,7 +70,7 @@ const MILESTONE_OUTSIDE_MAIN_FT_DOC_CHECKS: FeatureFtMapConfig["outsideMainFtDoc
   { rel: "docs/test-spec.md", needles: ["マイルストン FT 対応表"] },
   {
     rel: "docs/agents-doc-update-map.md",
-    needles: ["`feature-tests/` 外の主 FT 6 ファイル"],
+    needles: ["`feature-tests/` 外の主 FT 7 ファイル"],
   },
 ];
 

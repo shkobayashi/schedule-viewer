@@ -37,6 +37,15 @@
       "unitTestNotes": "`layoutMilestoneHoverLabel`"
     },
     {
+      "id": "VIEW-04-BAND-HOVER-DATE",
+      "featureId": "VIEW-04",
+      "summary": "帯に見えているマークにホバーしたあいだ、タスクバーと同じ M/D（例 4/3）の日付チップを DOM で出す。短い名前と名前なしは帯の名前を残し日付だけ足す。切り詰めた名前は全文ホバーに加え、全文ブロックと重ならない位置に日付を出す。ポインタが離れる、線を引くモード、ドラッグ開始では隠す。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`milestoneDateChip`・`resolveMilestoneHover`"
+    },
+    {
       "id": "VIEW-04-GUIDE-LINE-GEOM",
       "featureId": "VIEW-04",
       "summary": "オンにしたマイルストンだけ、縦の点線とひし形左端から表示名右端までの下線を同じ幾何で出す。",
@@ -323,6 +332,15 @@
       "pinNote": "",
       "noMainFtReason": null,
       "unitTestNotes": "`milestoneGroupIdAtBandY`"
+    },
+    {
+      "id": "EDIT-07-BAND-DRAG-DATE",
+      "featureId": "EDIT-07",
+      "summary": "日付の横ドラッグで、実際に横へ動いたあとから移動するひし形の近くに M/D の日付チップを出し、離したら隠す。0日のクリックではチップを出さない。丸めは確定と同じ。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`milestoneDateChip`（ドラッグプレビュー）"
     },
     {
       "id": "EDIT-07-BAND-POINTER-EDIT",
