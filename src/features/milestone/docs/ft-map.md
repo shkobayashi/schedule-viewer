@@ -40,14 +40,14 @@ catalog と走査した試験から数える。
 | FILTER-11-UI-TOGGLE | 絞り込みパネルと左グループ名行の右クリックで帯の線を切り替え、「この行だけ表示」を出し分ける。タスクの選択は変えない。 | `MilestoneBandFilter.dom#hides milestone bands and marks from the panel and the menu` |
 | FILTER-13-HIDE-MARK-BAND | 帯の印がオフのマイルストンは帯からひし形と名前を出さない。 | `milestoneBandLayout.test.ts#skips milestones hidden by FILTER-13` |
 | FILTER-13-MARK-PANEL | 絞り込みの帯の印でマイルストンごとにオンオフし、帯の線がオフのグループの候補には出さない。 | `MilestoneBandFilter.dom#hides milestone bands and marks from the panel and the menu` |
-| FILTER-13-MARK-FIELD-LIST | 帯の印候補と対応マイルストン欄で、配列順の候補・50件上限・「なし」・「名前（日付）」表示を同じ規則で組み立てる。 | `milestoneField.test.ts#joins name and date`；`milestoneField.test.ts#prepends none and keeps array order without date sort` |
+| FILTER-13-MARK-FIELD-LIST | 絞り込みの「帯の印」候補は名前か日付で絞り、文書の並びのまま件数上限なく出す。一致が無いときは「該当するマイルストンはありません」。表示は「名前（日付）」である（対応マイルストン欄の50件上限・「なし」とは別規則）。 | `milestoneField.test.ts#joins name and date`；`milestoneField.test.ts#prepends none and keeps array order without date sort` |
 | EDIT-07-ADD-VALIDATE | 追加時、名前が空白だけなら「名前を入力してください」、日付が空または実在しない日なら「日付を入力してください」とし足さない。 | `milestones.test.ts#rejects a blank name and an empty or impossible date` |
 | EDIT-07-ADD-APPEND | 追加したマイルストンは配列の末尾に足し、日付順には並べ替えず、同じ名前と日付でも重複を拒めない。 | `milestones.test.ts#appends a milestone without sorting or rejecting duplicates` |
 | EDIT-07-DELETE | 削除でマイルストンを配列から外し、その ID を指すタスクの `milestoneId` だけを外す。タスクの日付や他属性は変えない。 | `milestones.test.ts#removes the milestone and clears only matching milestoneId` |
 | EDIT-07-DELETE-FILTER | 絞り込んでいたマイルストンを消したときだけ、マイルストン絞り込みを「すべて」に戻す。 | `milestones.test.ts#resets the milestone filter only when it is the deleted id` |
 | EDIT-07-EDIT-APPLY | 編集で名前・日付・確度・グループを変えても `id` と配列順は保ち、空白だけの名前は元の名前を残す。 | `milestones.test.ts#updates groupId and keeps array order and id`；`milestones.test.ts#keeps the original name when the patch name is only spaces` |
 | EDIT-07-GROUP-PICK | 追加時のグループは存在する preferred を使い、無ければ先頭に入れる。グループが無いときは既定名で1件作る。 | `milestones.test.ts#uses the preferred group when it exists`；`milestones.test.ts#falls back to the first group when the preferred id is missing` |
-| EDIT-07-UNIQUE-ID | 新しいマイルストンの ID は、既存のカテゴリ・グループ・タスク・マイルストンと重ならない UUID である。 | `milestones.test.ts#skips ids already used by a category, group, task, or milestone` |
+| EDIT-07-UNIQUE-ID | 新しいマイルストンの ID は、既存のカテゴリ・グループ・タスク・マイルストン・マイルストングループのいずれとも重ならない UUID である。 | `milestones.test.ts#skips ids already used by a category, group, task, or milestone` |
 | EDIT-07-LINKED-TASKS | 削除確認で、タスクがマイルストンを指しているかどうかを判定する。 | `milestones.test.ts#reports whether any task points at the milestone` |
 | EDIT-07-DELETE-KEY-TASK-ONLY | Delete と Backspace はタスク削除のままで、マイルストン選択中でもマイルストンは消さない。 | `MilestoneDeleteKey.dom#does not delete a milestone from the delete key` |
 | EDIT-07-ADD-SHORTCUT-DIALOG | ツールバー・ショートカット・右クリック・空のチャートから、同じマイルストン追加ダイアログを開く。 | — |
