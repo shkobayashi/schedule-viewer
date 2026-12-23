@@ -14,6 +14,7 @@
 | 仕様を足すときの影響 | [feature-checklist.md](feature-checklist.md) |
 | JSON とアプリデータ | [data-format.md](data-format.md)、`docs/*.schema.json` |
 | 構成、Tauri、描画、層と import | [internal-spec.md](internal-spec.md)「コードの境界」（**詳細の正本**） |
+| 機能の移行と新規設計の原則（機能の移行と新規設計のときだけ） | [architecture-principles.md](architecture-principles.md) |
 | 循環 import と CI | [model-circular-import-plan.md](model-circular-import-plan.md) |
 | テスト | [test-spec.md](test-spec.md) |
 | 環境・CI・リリース | [development.md](development.md) |
