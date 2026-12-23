@@ -18,10 +18,41 @@ const rule = {
     const isApp = normalized.endsWith("src/App.tsx");
 
     /**
-     * @param {import('estree').Expression | import('estree').PrivateIdentifier | null | undefined} node
+     * @param {import('estree').Expression | import('estree').PrivateIdentifier | import('estree').Super | null | undefined} node
+     * @returns {import('estree').Expression | import('estree').Super | null | undefined}
+     */
+    function unwrapForDateToX(node) {
+      /** @type {typeof node} */
+      let current = node;
+      while (current != null && current.type !== "PrivateIdentifier") {
+        if (
+          current.type === "UnaryExpression" &&
+          (current.operator === "+" || current.operator === "-")
+        ) {
+          current = current.argument;
+          continue;
+        }
+        if (
+          current.type === "TSAsExpression" ||
+          current.type === "TSNonNullExpression" ||
+          current.type === "TSTypeAssertion" ||
+          current.type === "TSSatisfiesExpression"
+        ) {
+          current = current.expression;
+          continue;
+        }
+        break;
+      }
+      return current;
+    }
+
+    /**
+     * @param {import('estree').Expression | import('estree').PrivateIdentifier | import('estree').Super | null | undefined} node
      */
     function involvesScrollX(node) {
-      if (node == null || node.type === "PrivateIdentifier") return false;
+      if (node == null || node.type === "PrivateIdentifier" || node.type === "Super") {
+        return false;
+      }
       if (node.type === "Identifier" && node.name === "scrollX") return true;
       if (
         node.type === "MemberExpression" ||
@@ -34,28 +65,58 @@ const rule = {
         ) {
           return true;
         }
+        return false;
+      }
+      if (node.type === "UnaryExpression") {
+        return involvesScrollX(node.argument);
+      }
+      if (
+        node.type === "TSAsExpression" ||
+        node.type === "TSNonNullExpression" ||
+        node.type === "TSTypeAssertion" ||
+        node.type === "TSSatisfiesExpression"
+      ) {
+        return involvesScrollX(node.expression);
+      }
+      if (node.type === "BinaryExpression") {
+        return involvesScrollX(node.left) || involvesScrollX(node.right);
       }
       return false;
     }
 
     /**
-     * @param {import('estree').CallExpression} node
+     * @param {import('estree').Expression | import('estree').PrivateIdentifier | import('estree').Super | null | undefined} node
      */
     function isDateToXOnD(node) {
-      if (node.type !== "CallExpression") return false;
-      if (node.callee.type !== "Identifier" || node.callee.name !== "dateToX") {
+      const unwrapped = unwrapForDateToX(node);
+      if (unwrapped == null || unwrapped.type === "Super") return false;
+      if (unwrapped.type !== "CallExpression") return false;
+      if (
+        unwrapped.callee.type !== "Identifier" ||
+        unwrapped.callee.name !== "dateToX"
+      ) {
         return false;
       }
-      const first = node.arguments[0];
+      const first = unwrapped.arguments[0];
       return first != null && first.type === "Identifier" && first.name === "d";
     }
 
-  /**
-   * @param {import('estree').BinaryExpression} node
-   */
+    /**
+     * @param {import('estree').BinaryExpression} node
+     */
     function checkLayoutBinary(node) {
       if (node.operator !== "+" && node.operator !== "-") return;
       if (involvesScrollX(node.left) || involvesScrollX(node.right)) {
+        context.report({ node, messageId: "layout" });
+      }
+    }
+
+    /**
+     * @param {import('estree').AssignmentExpression} node
+     */
+    function checkLayoutAssignment(node) {
+      if (node.operator !== "+=" && node.operator !== "-=") return;
+      if (involvesScrollX(node.left)) {
         context.report({ node, messageId: "layout" });
       }
     }
@@ -65,19 +126,11 @@ const rule = {
      */
     function checkAppBinary(node) {
       if (node.operator !== "+" && node.operator !== "-") return;
-      if (
-        isDateToXOnD(node.left) &&
-        node.right.type === "Identifier" &&
-        node.right.name === "scrollX"
-      ) {
+      if (isDateToXOnD(node.left) && involvesScrollX(node.right)) {
         context.report({ node, messageId: "app" });
         return;
       }
-      if (
-        isDateToXOnD(node.right) &&
-        node.left.type === "Identifier" &&
-        node.left.name === "scrollX"
-      ) {
+      if (isDateToXOnD(node.right) && involvesScrollX(node.left)) {
         context.report({ node, messageId: "app" });
       }
     }
@@ -90,6 +143,13 @@ const rule = {
           checkLayoutBinary(node);
         }
       },
+      ...(isApp
+        ? {}
+        : {
+            AssignmentExpression(node) {
+              checkLayoutAssignment(node);
+            },
+          }),
     };
   },
 };
