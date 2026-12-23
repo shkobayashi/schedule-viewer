@@ -1,5 +1,4 @@
 /** @type {import('eslint').Rule.RuleModule} */
-const BOX_FORBIDDEN = new Set(["backgroundColor", "bodyFillStyle", "background"]);
 const OTHER_FORBIDDEN = new Set(["bodyFillStyle"]);
 
 const rule = {
@@ -20,7 +19,7 @@ const rule = {
     const isBox = normalized.endsWith(
       "src/features/speech-bubble/components/SpeechBubbleBox.tsx",
     );
-    const forbidden = isBox ? BOX_FORBIDDEN : OTHER_FORBIDDEN;
+    const forbiddenOther = OTHER_FORBIDDEN;
 
     /** @type {number | null} */
     let speechBubbleTextStartLine = null;
@@ -44,10 +43,40 @@ const rule = {
 
     /**
      * @param {string} name
+     * @returns {boolean}
+     */
+    function isForbiddenName(name) {
+      if (isBox) {
+        return name === "bodyFillStyle" || name.startsWith("background");
+      }
+      return forbiddenOther.has(name);
+    }
+
+    /**
+     * @param {import('estree').Expression} node
+     * @returns {string | null}
+     */
+    function stringLiteralKeyName(node) {
+      if (node.type === "Literal" && typeof node.value === "string") {
+        return node.value;
+      }
+      if (
+        node.type === "TemplateLiteral" &&
+        node.expressions.length === 0 &&
+        node.quasis.length === 1
+      ) {
+        const cooked = node.quasis[0].value.cooked;
+        return cooked ?? node.quasis[0].value.raw;
+      }
+      return null;
+    }
+
+    /**
+     * @param {string} name
      * @param {import('estree').Node} node
      */
     function checkName(name, node) {
-      if (!forbidden.has(name)) return;
+      if (!isForbiddenName(name)) return;
       if (!shouldForbidAt(node)) return;
       context.report({ node, messageId: "forbidden" });
     }
@@ -89,7 +118,11 @@ const rule = {
         checkName(node.name, node);
       },
       Property(node) {
-        if (node.computed) return;
+        if (node.computed) {
+          const name = stringLiteralKeyName(node.key);
+          if (name != null) checkName(name, node.key);
+          return;
+        }
         if (node.key.type === "Identifier") {
           checkName(node.key.name, node.key);
         }
@@ -100,13 +133,21 @@ const rule = {
         }
       },
       MemberExpression(node) {
-        if (node.computed) return;
+        if (node.computed) {
+          const name = stringLiteralKeyName(node.property);
+          if (name != null) checkName(name, node.property);
+          return;
+        }
         if (node.property.type === "Identifier") {
           checkName(node.property.name, node.property);
         }
       },
       OptionalMemberExpression(node) {
-        if (node.computed) return;
+        if (node.computed) {
+          const name = stringLiteralKeyName(node.property);
+          if (name != null) checkName(name, node.property);
+          return;
+        }
         if (node.property.type === "Identifier") {
           checkName(node.property.name, node.property);
         }
