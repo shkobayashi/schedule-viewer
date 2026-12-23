@@ -46,7 +46,7 @@ D0 深掘り（Agent Store `inbox/agents-md-analysis-geo.md`）と D0 初回（6
 | Konva・起動・世代 | スナップショット取り違え | **5** | 特性テスト、IC 10–20 等 |
 | palette・layout 戻り・explain 51–54 | 別式 | **6** | layout テスト、IC 51–54 |
 | test-spec・手動・誤入力 | テストの形だけ | **7** | npm test、review **P-AG-02** |
-| スキル分割・inventory・review | 口伝り・削除 | **8** | review-implementation、**P-AG-01** |
+| スキル分割・inventory・review | 口伝り・削除 | **8** | review-pr、**P-AG-01** |
 | ~~段 8 #491 混ぜない~~ | 作業指示 | *Issue #490* | internal-spec 履歴（**原則外**） |
 
 ### 6 原則 → 8 原則（累積、削除 0）

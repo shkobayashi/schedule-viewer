@@ -1,12 +1,12 @@
 # エージェント向け指示
 
-**地図と手順**は [docs/agents-agent-index.md](docs/agents-agent-index.md) と [docs/agents-doc-update-map.md](docs/agents-doc-update-map.md)（更新表の正本）。**具体の事故例**は [docs/agents-pitfall-examples.md](docs/agents-pitfall-examples.md) と implement-change（入口 [.cursor/skills/implement-change/SKILL.md](.cursor/skills/implement-change/SKILL.md) と [references/](.cursor/skills/implement-change/references/) の番号付き全文。削らない）。
+**地図と手順**は [docs/agents-agent-index.md](docs/agents-agent-index.md) と [docs/agents-doc-update-map.md](docs/agents-doc-update-map.md)（更新表の正本）。**具体の事故例**は [agents-pitfall-examples.md](docs/agents-pitfall-examples.md)、実装の細目は implement-change（入口 [.cursor/skills/implement-change/SKILL.md](.cursor/skills/implement-change/SKILL.md) と [references/](.cursor/skills/implement-change/references/)）、領域ごとの落とし穴は機能 AGENTS または [docs/feature-notes/](docs/feature-notes/) を見る。
 
 **正本の使い分け:** 質問に答える・場所を絞るときは文書を先に使う（広く検索してからソースを開かない）。**変更とレビュー**では、文書で場所を絞ったあとソースを開き、利用者に見える挙動はソースを正として、ずれた文書を同じ変更で直す。データ形の正本は `docs/*.schema.json`、層と import の正本は [docs/internal-spec.md](docs/internal-spec.md)「コードの境界」。
 
 **読む順:** 触る機能に `src/features/<feature>/AGENTS.md` があるとき（いまは吹き出し [src/features/speech-bubble/AGENTS.md](src/features/speech-bubble/AGENTS.md)）は、その機能の AGENTS.md から始める。機能 AGENTS.md の表から、今の作業に合う話題文書を 1 つだけ開く。根の大きな文書（[docs/internal-spec.md](docs/internal-spec.md)、[docs/feature-checklist.md](docs/feature-checklist.md)、[docs/external-spec.md](docs/external-spec.md)、[docs/development.md](docs/development.md)、[docs/agents-pitfall-examples.md](docs/agents-pitfall-examples.md)）は最初から通読せず、作業に要る節だけを検索して読む。`src/features/<feature>/AGENTS.md` が無い機能は、これまでどおり [docs/agents-agent-index.md](docs/agents-agent-index.md)、[docs/internal-spec.md](docs/internal-spec.md) など根の案内に従う（後方互換）。
 
-**新しい事故**が起きたときは、AGENTS に番号付きルールを増やさない。該当する原則の下へ [agents-pitfall-examples.md](docs/agents-pitfall-examples.md) に例を足す。再発防止は、テスト・lint・スキーマ検査・既存 check で止められるならその検査を先に足し、足りないときだけ implement-change の該当条項へ同じ変更で足す（[review-implementation](.cursor/skills/review-implementation/SKILL.md)）。短くするときは [docs/agents-d0-inventory.md](docs/agents-d0-inventory.md)（**削除 0**、§1・§6–§7）。
+**新しい事故**が起きたときは、AGENTS に番号付きルールを増やさない。該当する原則の下へ [agents-pitfall-examples.md](docs/agents-pitfall-examples.md) に例を足す。再発防止は、テスト・lint・スキーマ検査・既存 check で止められるならその検査を先に足し、足りないときだけ implement-change の該当条項へ同じ変更で足す（[review-pr](.cursor/skills/review-pr/SKILL.md)）。短くするときは [docs/agents-d0-inventory.md](docs/agents-d0-inventory.md)（§1・§6–§7）。
 
 分析と Issue #490 の作業記録: [docs/agents-d0-inventory.md](docs/agents-d0-inventory.md)（§分析・§1–§8）。
 
@@ -38,7 +38,7 @@
 
 **根本原因:** ポインタ capture、押下時点の選択、IME 変換中、非同期の世代、起動復旧のロックは「今画面の値」と別。取り違えると誤確定・古い結果が残る。
 
-**ガード:** 段 8 特性テスト（例: `timelineDragCommit`）、DOM `*.test.tsx`、implement-change の Konva / 起動 / 世代の条項、review-implementation の非同期観点。**例:** [§5](docs/agents-pitfall-examples.md#原則-5--今の操作の持ち主)。
+**ガード:** 段 8 特性テスト（例: `timelineDragCommit`）、DOM `*.test.tsx`、implement-change の Konva / 起動 / 世代の条項、[review-pr](.cursor/skills/review-pr/reference.md)「押してから離す・非同期」。**例:** [§5](docs/agents-pitfall-examples.md#原則-5--今の操作の持ち主)。
 
 ## 原則 6 — 座標・寸法・色・フォントは、一つの計算と一つのトークンから取る
 
@@ -50,12 +50,12 @@
 
 **根本原因:** 「テストを足した」だけでは計画の分岐を通ったことにならない。Konva・Tauri ダイアログ・IME は自動では見られない。誤った計算でも同じ期待値になる入力がある。
 
-**ガード:** [test-spec.md](docs/test-spec.md)、`npm test`、review-implementation「テスト網羅性」、implement-change「テストと確認」。coverage は [vitest.config.ts](vitest.config.ts) の `coverage.thresholds` を下回ると CI が失敗する（上げ方と緩和時の記載は [development.md](docs/development.md)）。jscpd は警告のまま（上限は [scripts/check-architecture-warn.mjs](scripts/check-architecture-warn.mjs) の `--threshold`）。**例:** [§7](docs/agents-pitfall-examples.md#原則-7--テストと手動)。
+**ガード:** [test-spec.md](docs/test-spec.md)、`npm test`、[review-pr](.cursor/skills/review-pr/reference.md)「試験を足した・直した・消した」、implement-change「テストと確認」。coverage は [vitest.config.ts](vitest.config.ts) の `coverage.thresholds` を下回ると CI が失敗する（上げ方と緩和時の記載は [development.md](docs/development.md)）。jscpd は警告のまま（上限は [scripts/check-architecture-warn.mjs](scripts/check-architecture-warn.mjs) の `--threshold`）。**例:** [§7](docs/agents-pitfall-examples.md#原則-7--テストと手動)。
 
 ## 原則 8 — スキルは作業種別の手順書。再発防止はスキルへ。持ち出し用にアプリ実装を混ぜない
 
 **根本原因:** レビューをその場のパッチで終えると同じ省略が繰り返す。write-* へアプリ手順を書くと他リポジトリへ汚染する。短くして移動先を示さないと観点が消える。
 
-**ガード:** [agents-agent-index.md](docs/agents-agent-index.md) のスキル表、review-implementation / implement-change 完了条件、`.cursor/rules/personal.local.mdc`（Git 外）、inventory の old→new。場面ごとに回す検査は、ルール（`.cursor/rules/when-to-run-tests.mdc`）、implement-change の「テストと確認」、`docs/development.md` の「場面ごとに回す検査」に同じ表がある。作業中は、その場面の行より多い検査を繰り返さない。日本語は [japanese-prose.mdc](.cursor/rules/japanese-prose.mdc) **J1–J5**（チャット含む）。**例:** [§8](docs/agents-pitfall-examples.md#原則-8--スキルと再発防止)。
+**ガード:** [agents-agent-index.md](docs/agents-agent-index.md) のスキル表、review-pr / implement-change 完了条件、`.cursor/rules/personal.local.mdc`（Git 外）、inventory の old→new。場面ごとに回す検査は、ルール（`.cursor/rules/when-to-run-tests.mdc`）、implement-change の「テストと確認」、`docs/development.md` の「場面ごとに回す検査」に同じ表がある。作業中は、その場面の行より多い検査を繰り返さない。日本語は [japanese-prose.mdc](.cursor/rules/japanese-prose.mdc) **J1–J5**（チャット含む）。**例:** [§8](docs/agents-pitfall-examples.md#原則-8--スキルと再発防止)。
 
 仕様や方向の相談は、利用者が `/consult` または「相談モード」で始めたときに行う。始まりと終わりは [.cursor/rules/consult.mdc](.cursor/rules/consult.mdc) にある。返し方と答えの形は [.cursor/skills/consult/references/session.md](.cursor/skills/consult/references/session.md) にある。始めるときと、相談が続いているあいだの各ターンで、[.cursor/skills/consult/SKILL.md](.cursor/skills/consult/SKILL.md) とその本文を読む。

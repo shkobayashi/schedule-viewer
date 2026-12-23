@@ -404,7 +404,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scripts/format-check-record.test.mjs` | `validatePhaseRecord NOT-READY with Ready prose does not require positive head (example)` | — |
 | `scripts/format-check-record.test.mjs` | `shaIdentityStatus unit cases` | — |
 | `scripts/check-review-agent-frontmatter.test.mjs` | `review-behavior agent frontmatter name model readonly` | — |
-| `scripts/check-review-agent-frontmatter.test.mjs` | `review-behavior agent explicit invocation and review-implementation link` | — |
+| `scripts/check-review-agent-frontmatter.test.mjs` | `review-behavior agent explicit invocation and review-pr link` | — |
 | `scripts/check-speech-bubble-pointer-decision.test.mjs` | `check-speech-bubble-pointer-decision exits 0 on repository sources` | — |
 | `scripts/check-no-dev-trace-in-dist.test.mjs` | `dev trace markers are found and clean text is not` | — |
 | 同上 | `missing speechBubbleCollapseToggleDecision in SpeechBubbleBox is a violation` | — |

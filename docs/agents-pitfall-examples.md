@@ -73,7 +73,7 @@
 
 **サンプル:** jsdom の `offsetParent`、Konva/Tauri は手動、計画語とテスト名の対応表、誤計算でも通る入力の禁止（テスト 9）。画面の見出しは部品の定数を期待にせず、出す文を書く。重複試験を消すときは、残す試験が同じ当たり（上辺・角・箱自身・別文字）と、同じ開始状態（選択済みの中身ドラッグ）を実際に操作しているかを本文で見る。検査が「再帰的に走査する」と書いてあるときは、入れ子の未掲載試験でも落ちることを試験する。回帰表の行へ試験名を足すときは、閉じ `|` の前の行き先セルへ入れ、閉じたあとに続けない。
 
-**implement-change:** テスト 1–13；review-implementation「test-spec の表（P-AG-02）」。
+**implement-change:** テスト 1–13；[review-pr](../.cursor/skills/review-pr/reference.md)「試験を足した・直した・消した」（P-AG-02）。
 
 ---
 
@@ -81,7 +81,7 @@
 
 **サンプル:** レビューその場で直さず SKILL へ、write-* にアプリ手順を書かない、短縮は inventory 対応、**53** の consultation-flow 順、MSIX reference 同梱（**54** 末尾）。
 
-**implement-change:** 完了条件；review-implementation。**ガード:** P-AG-01（プロセス）。
+**implement-change:** 完了条件；[review-pr](../.cursor/skills/review-pr/SKILL.md)。**ガード:** P-AG-01（プロセス）。
 
 ---
 

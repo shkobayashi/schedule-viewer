@@ -23,6 +23,7 @@ readonly: false
 ## 着手前に読む
 
 - [AGENTS.md](../../AGENTS.md) と、そこから指される [implement-change](../skills/implement-change/SKILL.md)
+- 触る機能に `src/features/<feature>/AGENTS.md` があれば、その話題文書を 1 つ。無ければ計画が名指しした `docs/feature-notes/` の同名ファイル
 - 計画が触る行の [feature-checklist.md](../../docs/feature-checklist.md)
 - 計画が名指しした `.cursor/rules/` のファイル
 

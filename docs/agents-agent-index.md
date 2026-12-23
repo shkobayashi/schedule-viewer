@@ -59,12 +59,12 @@
 
 | 用途 | スキル |
 | --- | --- |
-| アプリ実装・文書・テスト | [implement-change](../.cursor/skills/implement-change/SKILL.md)（入口。[references/](../.cursor/skills/implement-change/references/) に条項全文） |
+| アプリ実装・文書・テスト | [implement-change](../.cursor/skills/implement-change/SKILL.md)（入口。細目は [references/](../.cursor/skills/implement-change/references/)） |
 | リリース・CI・配布 | [cut-release](../.cursor/skills/cut-release/SKILL.md) |
 | 操作マニュアル Pages | [publish-user-manual](../.cursor/skills/publish-user-manual/SKILL.md) |
 | 全体レビュー | [review-project](../.cursor/skills/review-project/SKILL.md) |
-| 計画実装のレビュー | [review-implementation](../.cursor/skills/review-implementation/SKILL.md) |
-| 挙動レビュー（読むだけ・名指し） | [review-behavior](../.cursor/agents/review-behavior.md)。親が `/review-behavior` で起動。手順の正本は [review-implementation](../.cursor/skills/review-implementation/SKILL.md) |
+| 計画実装のレビュー・PR レビュー | [review-pr](../.cursor/skills/review-pr/SKILL.md)（観点は [reference.md](../.cursor/skills/review-pr/reference.md)） |
+| 挙動レビュー（読むだけ・名指し） | [review-behavior](../.cursor/agents/review-behavior.md)。親が `/review-behavior` で起動。手順の正本は [review-pr](../.cursor/skills/review-pr/SKILL.md) |
 | 承認済み計画の実装（ステップごと） | [builder](../.cursor/agents/builder.md)。親が [plan-then-build.mdc](../.cursor/rules/plan-then-build.mdc) に従い、1 ステップずつ渡す。手順の正本は [implement-change](../.cursor/skills/implement-change/SKILL.md) |
 | 計画からマージまでの段階 | [work-phases](../.cursor/skills/work-phases/SKILL.md) |
 | 起動中スケジュール相談 | [schedule-talk](../.cursor/skills/schedule-talk/SKILL.md) |
@@ -80,7 +80,7 @@
 
 スキルの分割・更新はエージェントが同じ作業で行う。半分以上の節が不要なら種類別スキルへ分ける（スキーマ変更は update-schedule-schema のまま）。毎回 2 つの実装スキルを読む計画になっているときは 1 つに戻す。
 
-レビュー指摘を直すとき、再発防止はテスト・lint・スキーマ検査・既存 check で止められるならその検査を先に足し、足りないときだけ該当 SKILL 節へ同じ変更で足す（review-implementation）。計画だけの指摘は足さない。`write-*` へアプリ実装手順を書かない。
+レビュー指摘を直すとき、再発防止はテスト・lint・スキーマ検査・既存 check で止められるならその検査を先に足し、足りないときだけ該当 SKILL 節へ同じ変更で足す（review-pr）。計画だけの指摘は足さない。`write-*` へアプリ実装手順を書かない。
 
 日本語: [japanese-prose.mdc](../.cursor/rules/japanese-prose.mdc)（J1–J5、**チャット含む**）と [japanese-prose-examples.md](japanese-prose-examples.md)。相談: [consult.mdc](../.cursor/rules/consult.mdc) + [consult/SKILL.md](../.cursor/skills/consult/SKILL.md) + [session.md](../.cursor/skills/consult/references/session.md)
 
@@ -91,4 +91,4 @@
 - デスクトップ: `npm run tauri dev`（[development.md](development.md)）。`src-tauri/target/debug/schedule-viewer` を直接開かない。UI は `http://localhost:1420/`。`schedule-viewer --mcp` は画面プロセスと別
 - Cloud Agent: **マージ済み PR の head ブランチへ push しない**（続きは新ブランチ・新 PR）。amend / force-push / rebase 禁止 — [development.md](development.md)「Cursor Cloud Agent」（P-AG-03）。リポジトリの [`.cursor/hooks.json`](../.cursor/hooks.json) が履歴書き換え系 git を `beforeShellExecution` で拒否する（#553 項目 6。手順は development の同節）
 - 計画・実装・レビューを分けるとき: [work-phases/SKILL.md](../.cursor/skills/work-phases/SKILL.md)。マージ可能になったら [agents-phase-log.md](agents-phase-log.md) に `verified_head_sha` と **phase-history**（フェンス内 YAML）のエントリを足す
-- 文書を短くするとき: [agents-d0-inventory.md](agents-d0-inventory.md)（**削除 0**、§1・§6–§7）。Issue #490 D0–D2 は同ファイル §4。届け方: `develop` 向けの feature ブランチ（歴史的経路は節内の記述を参照）
+- 文書を短くするとき: [agents-d0-inventory.md](agents-d0-inventory.md)（§1・§6–§7）。Issue #490 D0–D2 は同ファイル §4。届け方: `develop` 向けの feature ブランチ（歴史的経路は節内の記述を参照）

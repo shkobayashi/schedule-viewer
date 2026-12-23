@@ -249,7 +249,7 @@ Issue #490 の Cloud Agent 運用（P-AG-03）。
 - 作業は `feature-436`（または計画の統合ブランチ）から `cursor/<説明>-5fbc` のようにブランチを切る
 - **マージ済み** pull request の head ブランチへ、同じ PR 用に追加 push しない。続きは新ブランチと新 PR
 - `git commit --amend`、force-push、rebase で共有履歴を書き換えない
-- レビュー指摘は **コミットを分けて** 直す（review-implementation）
+- レビュー指摘は **コミットを分けて** 直す（review-pr）
 
 索引: [agents-agent-index.md](agents-agent-index.md)、[agents-d0-inventory.md](agents-d0-inventory.md) §3（P-AG-03）。
 
