@@ -724,14 +724,27 @@ function initializerOf(name: string, sf: ts.SourceFile): ts.Expression | null {
   return found;
 }
 
+function peelFtMatrixCases(expr: ts.Expression): ts.Expression {
+  const unwrapped = unwrapExpression(expr);
+  if (
+    ts.isCallExpression(unwrapped) &&
+    ts.isIdentifier(unwrapped.expression) &&
+    unwrapped.expression.text === "ftMatrixCases" &&
+    unwrapped.arguments.length === 1 &&
+    unwrapped.arguments[0] != null
+  ) {
+    return peelFtMatrixCases(unwrapped.arguments[0]);
+  }
+  return unwrapped;
+}
+
 function arrayLiteralForEachTable(arg: ts.Expression, sf: ts.SourceFile): ts.ArrayLiteralExpression | null {
-  const expr = unwrapExpression(arg);
+  const expr = peelFtMatrixCases(arg);
   if (ts.isArrayLiteralExpression(expr)) return expr;
   if (!ts.isIdentifier(expr)) return null;
   const initializer = initializerOf(expr.text, sf);
   if (initializer == null) return null;
-  const unwrapped = unwrapExpression(initializer);
-  return ts.isArrayLiteralExpression(unwrapped) ? unwrapped : null;
+  return arrayLiteralForEachTable(initializer, sf);
 }
 
 function titleFromObjectLiteralElement(element: ts.Expression): string | null {
@@ -750,7 +763,7 @@ function titleFromObjectLiteralElement(element: ts.Expression): string | null {
 }
 
 function mapCallOf(arg: ts.Expression, sf: ts.SourceFile): ts.CallExpression | null {
-  const expr = unwrapExpression(arg);
+  const expr = peelFtMatrixCases(arg);
   if (ts.isIdentifier(expr)) {
     const initializer = initializerOf(expr.text, sf);
     if (initializer == null) return null;

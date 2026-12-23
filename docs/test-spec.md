@@ -269,6 +269,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `stale ft-map.md fails freshness` | EDIT-24 |
 | 同上 | `unreadable it.each in feature-tests fails` | EDIT-24 |
 | 同上 | `a subdirectory other than regression under feature-tests fails` | EDIT-24 |
+| 同上 | `ftMatrixCases unwrap reads all each titles` | EDIT-24 |
+| 同上 | `unparseable ftMatrixCases wrapper fails` | EDIT-24 |
 | 同上 | `it.each .map titles are still parsed with // spec:` | EDIT-24 |
 | 同上 | `nested regression tests are counted in metrics` | EDIT-24 |
 | 同上 | `wrong regression test count in ft-map metrics fails` | EDIT-24 |

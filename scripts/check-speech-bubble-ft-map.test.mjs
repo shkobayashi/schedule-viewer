@@ -97,6 +97,43 @@ test("a subdirectory other than regression under feature-tests fails", () => {
   });
 });
 
+test("ftMatrixCases unwrap reads all each titles", () => {
+  withCopy((root) => {
+    writeFileSync(
+      join(root, featureTests, "ProbeFtMatrixCases.dom.test.tsx"),
+      [
+        "const PROBE_CASES = [",
+        '  ["probe_sidebar_ftMatrixTitle", "sidebar"],',
+        '  ["probe_milestone_ftMatrixTitle", "milestone"],',
+        "] as const;",
+        "// spec: EDIT-24-ADD-ROW",
+        'it.each(ftMatrixCases(PROBE_CASES))("%s", () => {});',
+        "",
+      ].join("\n"),
+    );
+    const gen = spawnSync("npx", ["tsx", "scripts/generate-speech-bubble-ft-map.ts", root], {
+      encoding: "utf8",
+      cwd: repo,
+    });
+    assert.equal(gen.status, 0, gen.stderr || gen.stdout);
+    const mapText = readFileSync(join(root, ftMap), "utf8");
+    assert.equal(mapText.includes("probe_sidebar_ftMatrixTitle"), true);
+    assert.equal(mapText.includes("probe_milestone_ftMatrixTitle"), true);
+    const result = run(root);
+    assert.equal(result.status, 0, result.stderr || result.stdout);
+  });
+});
+
+test("unparseable ftMatrixCases wrapper fails", () => {
+  withCopy((root) => {
+    writeFileSync(
+      join(root, featureTests, "ProbeUnreadableFtMatrix.dom.test.tsx"),
+      ['it.each(ftMatrixCases("not-an-array"))("%s", () => {});', ""].join("\n"),
+    );
+    assert.failWith(run(root), "it.each の試験名を読めない");
+  });
+});
+
 test("it.each .map titles are still parsed with // spec:", () => {
   withCopy((root) => {
     writeFileSync(
