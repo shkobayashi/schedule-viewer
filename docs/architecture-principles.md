@@ -81,7 +81,7 @@ FT は **`src/features/<feature>/feature-tests/`** に置く。
 
 §2 と同様、先頭の責務 1 文と自動索引のパターンに合わせる。**仕様 ID の正本（SSOT）は試験コード内の `describe` やコメントに直接書く。** 原則として、仕様 ID の欠落と孤児試験の両方が無いことを全件検証する汎用 check スクリプトを置く。**その汎用 check スクリプトは、まだ実装していない。将来の PR で入れる。**
 
-`ft-map.md` は **仕様 ID → 試験ファイルと件数**の軽い要約とし、手で網羅表や非主試験の全パス列を維持しない。
+`ft-map.md` は **仕様 ID → 主 FT（`file#testName`）** の照会と定量・回帰の件数要約とし、手で網羅表や非主試験の全パス列を維持しない。回帰試験は試験名を載せずファイル単位の本数のみとする。
 
 吹き出しでは **実装済み** である。仕様単位カタログの SSOT は [src/features/speech-bubble/docs/spec-units.json](../src/features/speech-bubble/docs/spec-units.json)、主 FT と仕様単位の対応の SSOT は `src/features/speech-bubble/feature-tests/` 直下の試験ファイル内の `// spec:` 注釈である。[src/features/speech-bubble/docs/ft-map.md](../src/features/speech-bubble/docs/ft-map.md) は `npm run generate:speech-bubble-ft-map` で生成し、`npm run check:speech-bubble-ft-map` で鮮度と整合を見る。詳細は [src/features/speech-bubble/AGENTS.md](../src/features/speech-bubble/AGENTS.md) と [docs/testing.md](../src/features/speech-bubble/docs/testing.md) を参照する。
 

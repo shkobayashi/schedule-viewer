@@ -6,11 +6,11 @@
 
 ### 主 FT
 
-主 FT は `src/features/speech-bubble/feature-tests/` 直下に置く。部品マウントの `*.chrome.test.tsx` も主 FT として `feature-tests/` 直下に置く（`SidebarBubbles.chrome.test.tsx` は部品マウントのまま `feature-tests/` にある）。仕様単位カタログの正本は [spec-units.json](spec-units.json) である。試験コードの `// spec:` 行が、その主 FT がどの仕様単位を証明するかの正本である。対応の検査は `npm run check:speech-bubble-ft-map` である。`ft-map.md` は上記から `npm run generate:speech-bubble-ft-map` で生成する軽い参照表であり、手で直さない。検査前に生成物が古いときは同コマンドで再生成する。カタログの「5か所要否」と生成 [ft-map.md](ft-map.md) の同列は、仕様が5か所同じと書いた操作について、5か所分の主 FT が要るか、代表1か所で足りるかを示す。5か所で同じ操作を証明する重複は、`SpeechBubbleInteraction.dom.test.tsx` や `SpeechBubbleHostConsolidate.dom.test.tsx` の it.each にまとめてあり、いずれもこの節どおり `feature-tests/` 直下に置く。
+主 FT は `src/features/speech-bubble/feature-tests/` 直下に置く。部品マウントの `*.chrome.test.tsx` も主 FT として `feature-tests/` 直下に置く（`SidebarBubbles.chrome.test.tsx` は部品マウントのまま `feature-tests/` にある）。仕様単位カタログの正本は [spec-units.json](spec-units.json) である。試験コードの `// spec:` 行が、その主 FT がどの仕様単位を証明するかの正本である。対応の検査は `npm run check:speech-bubble-ft-map` である。`ft-map.md` は上記から `npm run generate:speech-bubble-ft-map` で生成する軽い参照表であり、手で直さない。検査前に生成物が古いときは同コマンドで再生成する。[spec-units.json](spec-units.json) の各単位の「5か所要否」は、仕様が5か所同じと書いた操作について、5か所分の主 FT が要るか、代表1か所で足りるかを示す。生成 [ft-map.md](ft-map.md) の定量表には `5か所要否が required の件数` のみ載る（単位ごとの列は載せない）。5か所で同じ操作を証明する重複は、`SpeechBubbleInteraction.dom.test.tsx` や `SpeechBubbleHostConsolidate.dom.test.tsx` の it.each にまとめてあり、いずれもこの節どおり `feature-tests/` 直下に置く。
 
 ### 回帰ピン
 
-回帰ピン用の試験ファイルは `src/features/speech-bubble/feature-tests/regression/` に置く。検査は `regression/` の入れ子も走査する。回帰試験は主 FT ではない。`// spec:` は主 FT 用であり、`feature-tests/regression/` には書かない。回帰ピン候補の単位 ID は [spec-units.json](spec-units.json) の `pinCandidate` と、生成 [ft-map.md](ft-map.md) の「回帰ピン候補の一覧」で確認できる。定量表の回帰ピン候補の件数と一致する（いま 11）。`feature-tests/regression/` の試験一覧は生成 `ft-map.md` の「回帰ピンの試験」にあり、試験本数は定量表の同ディレクトリ行と一致する（いま 36）。単位 ID の 11 件と試験本数は別に数える。候補は主 FT 件数に入れない。
+回帰ピン用の試験ファイルは `src/features/speech-bubble/feature-tests/regression/` に置く。検査は `regression/` の入れ子も走査する。回帰試験は主 FT ではない。`// spec:` は主 FT 用であり、`feature-tests/regression/` には書かない。回帰ピン候補の単位 ID は [spec-units.json](spec-units.json) の `pinCandidate` と、生成 [ft-map.md](ft-map.md) の見出し `## 回帰ピン候補` で確認できる。定量表の回帰ピン候補の件数と一致する（いま 11）。`feature-tests/regression/` のファイルごとの試験本数は生成 `ft-map.md` の見出し `## 回帰試験` にあり（試験名は載せない）。試験本数は定量表の `feature-tests/regression/` の試験本数と一致する（いま 36）。単位 ID の 11 件と試験本数は別に数える。候補は主 FT 件数に入れない。
 
 ### ガード
 
