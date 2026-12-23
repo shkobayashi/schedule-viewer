@@ -970,14 +970,32 @@ describe("schedule export documents", () => {
 
   // spec: EXPORT-01-COLLAPSED-PLUS
   it.each([
-    ["sidebar", fivePlaceExpandedBubbles()[0]!, "吹出・行"],
-    ["bar", fivePlaceExpandedBubbles()[1]!, "吹出・棒"],
-    ["milestone", fivePlaceExpandedBubbles()[2]!, "吹出・菱形"],
-    ["predecessor", fivePlaceExpandedBubbles()[3]!, "吹出・前後"],
-    ["connection", fivePlaceExpandedBubbles()[4]!, "吹出・繋がり"],
-  ] as const)(
-    "buildScheduleHtml_%sCollapsedBubbleIsPlusWithoutLeader",
-    (_placeToken, bubble, expandedText) => {
+    [
+      "buildScheduleHtml_sidebarCollapsedBubbleIsPlusWithoutLeader",
+      fivePlaceExpandedBubbles()[0]!,
+      "吹出・行",
+    ],
+    [
+      "buildScheduleHtml_barCollapsedBubbleIsPlusWithoutLeader",
+      fivePlaceExpandedBubbles()[1]!,
+      "吹出・棒",
+    ],
+    [
+      "buildScheduleHtml_milestoneCollapsedBubbleIsPlusWithoutLeader",
+      fivePlaceExpandedBubbles()[2]!,
+      "吹出・菱形",
+    ],
+    [
+      "buildScheduleHtml_predecessorCollapsedBubbleIsPlusWithoutLeader",
+      fivePlaceExpandedBubbles()[3]!,
+      "吹出・前後",
+    ],
+    [
+      "buildScheduleHtml_connectionCollapsedBubbleIsPlusWithoutLeader",
+      fivePlaceExpandedBubbles()[4]!,
+      "吹出・繋がり",
+    ],
+  ] as const)("%s", (_title, bubble, expandedText) => {
       const html = buildScheduleHtml({
         ...buildFivePlaceExportInput([bubble]),
         collapsedBubbleIds: new Set([bubble.id]),
