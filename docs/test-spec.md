@@ -101,6 +101,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `milestone-links.spec.ts` | deletes a milestone and its bubble in one undo | EDIT-07, EDIT-10 |
 | `milestone-links.spec.ts` | deletes a milestone used as a filter and leaves the selection | EDIT-07, FILTER-03 |
 | `milestone-links.spec.ts` | does not add a link below the drag thresholds | EDIT-23 |
+| `milestone-links.spec.ts` | does not show a milestone drag date chip on a click without horizontal movement | TC-EDIT-07i |
 | `milestone-links.spec.ts` | duplicates from the menu with an empty predecessor and undoes | EDIT-10 |
 | `milestone-links.spec.ts` | edits a milestone from the name menu and undoes | MX-O-84 |
 | `milestone-links.spec.ts` | edits the title with enter, tab, and escape, and ignores composing keys as a stand-in | EDIT-03 |
@@ -109,7 +110,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `milestone-links.spec.ts` | opens the note from the icon and from the menu | VIEW-11 |
 | `milestone-links.spec.ts` | refuses a self predecessor and a cycle from the detail | EDIT-04 |
 | `milestone-links.spec.ts` | replaces assignees from the detail and the bulk panel and undoes | EDIT-04s |
+| `milestone-links.spec.ts` | shows a live milestone drag date chip and hides it after drop | TC-EDIT-07i |
 | `milestone-links.spec.ts` | toggles task confidence from the menu and undoes | EDIT-04 |
+| `milestone-links.spec.ts` | undoes a milestone date drag after the drag chip was shown | TC-EDIT-07i |
 | `normal-clock.spec.ts` | does not install the screenshot clock in the normal browser | SYNC-01 |
 | `settings-catalog.spec.ts` | adds a custom list without a dialog | TC-SET-08k |
 | `settings-catalog.spec.ts` | adds a status, colors the bar, and keeps the description after reload | TC-SET-08d |
@@ -204,7 +207,11 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `view-appearance.spec.ts` | removes the survey on redo and restores it again on undo, with the selection still empty | RG-S3-11 |
 | `view-appearance.spec.ts` | removes the task and the predecessor line after the delete is confirmed | TC-EDIT-09 |
 | `view-appearance.spec.ts` | restores the survey note and the design link after delete and undo, and leaves the selection empty | RG-S3-10 |
+| `view-appearance.spec.ts` | does not show the milestone date chip in link mode | TC-VIEW-04d |
+| `view-appearance.spec.ts` | hides the milestone date chip when the pointer leaves | TC-VIEW-04d |
 | `view-appearance.spec.ts` | scrolls milestone names to the right edge, ellipsizes past 24 characters, and shows the full name on hover | TC-VIEW-04 |
+| `view-appearance.spec.ts` | shows a date chip when hovering a short milestone name and keeps the band name | TC-VIEW-04d |
+| `view-appearance.spec.ts` | shows both the full name and a date chip when hovering a truncated milestone name | TC-VIEW-04d |
 | `view-appearance.spec.ts` | scrolls the highlighted milestone into view and leaves the value unchanged on Enter | TC-EDIT-04i |
 | `view-appearance.spec.ts` | selects from the bar and the row and clears on the background | TC-EDIT-01 |
 | `view-appearance.spec.ts` | shows tentative hatch, committed solid bar, and no 未確定 in the task list | TC-VIEW-12 |

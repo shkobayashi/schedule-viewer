@@ -530,6 +530,150 @@ test("fills in-progress bars with a darker progress segment, done in green, and 
   expect(fillMatches(notStarted!.fill ?? "", lightStatus.statusNotStarted.bg)).toBe(true);
 });
 
+test("shows a date chip when hovering a short milestone name and keeps the band name", async ({
+  page,
+}) => {
+  requireKonva();
+  await openSmokeSchedule(page);
+  await page.locator(".timeline-body").waitFor({ state: "visible" });
+  await page.getByRole("button", { name: "全体", exact: true }).click();
+  await page
+    .getByRole("group", { name: "表示の切り替え" })
+    .getByRole("button", { name: "月", exact: true })
+    .click();
+  await wheelShiftHorizontalOnChart(page, -900);
+  await selectTaskByName(page, "調査");
+  const body = page.locator(".timeline-body");
+  const bodyBox = await body.boundingBox();
+  if (!bodyBox) throw new Error("body missing");
+  await page.mouse.click(bodyBox.x + 12, bodyBox.y + bodyBox.height * 0.92);
+  await expect(page.locator(".sidebar-row.task.selected")).toHaveCount(0);
+  let pt: { x: number; y: number } | null = null;
+  await expect
+    .poll(async () => {
+      pt =
+        (await pointerOnMilestoneLabel(page, "承認")) ??
+        (await pointerOnMilestoneDiamond(page, "承認"));
+      return pt;
+    }, { timeout: 15_000 })
+    .not.toBeNull();
+  if (!pt) throw new Error("milestone missing");
+  await page.mouse.move(pt.x, pt.y);
+  const hoverChip = page.locator('[data-milestone-date-chip="hover"]');
+  await expect(hoverChip).toBeVisible({ timeout: 5_000 });
+  await expect(hoverChip).toHaveText("5/1");
+  await expect(page.locator(".milestone-hover-overlay")).not.toBeVisible();
+  const texts = await readAllKonvaTextContents(page);
+  expect(texts.some((t) => t === "承認")).toBe(true);
+});
+
+test("shows both the full name and a date chip when hovering a truncated milestone name", async ({
+  page,
+}) => {
+  requireKonva();
+  const fullName = "ステークホルダー合意形成（例外運用の了承）";
+  await openScheduleFile(page, playgroundSchedulePath);
+  await waitForTitle(page, "AI活用PoC推進プロジェクト（playground）");
+  await page.locator(".timeline-body").waitFor({ state: "visible" });
+  await page
+    .getByRole("group", { name: "表示の切り替え" })
+    .getByRole("button", { name: "月", exact: true })
+    .click();
+  await page.setViewportSize({ width: 720, height: 700 });
+  await page
+    .getByRole("group", { name: "表示の切り替え" })
+    .getByRole("button", { name: "月", exact: true })
+    .click();
+  for (let step = 0; step < 24; step += 1) {
+    await wheelShiftHorizontalOnChart(page, step < 12 ? 650 : -650);
+  }
+  await expect
+    .poll(async () => {
+      const texts = await readAllKonvaTextContents(page);
+      return texts.some((t) => t.includes("…") && t.length < fullName.length);
+    })
+    .toBe(true);
+  const chartLabel = (await readAllKonvaTextContents(page)).find((t) => t.includes("…"));
+  expect(chartLabel).toBeTruthy();
+  const pt = await pointerOnMilestoneLabel(page, chartLabel!);
+  if (!pt) throw new Error("milestone label pointer missing");
+  await page.mouse.move(pt.x, pt.y);
+  const overlay = page.locator(".milestone-hover-overlay");
+  await expect(overlay).toBeVisible({ timeout: 5_000 });
+  const prefix = chartLabel!.replace(/…$/, "");
+  const playgroundMilestones = [
+    "事業部長承認（経営会議付議前の前提確認）",
+    "契約締結・発注完了（調達・法務サインオフ済み）",
+    "要件確定（スコープ・受入条件の合意）",
+    "設計レビュー完了（アーキテクチャサインオフ）",
+    "PoC完了（評価指標クリア・次フェーズ判定）",
+    "本番リリース（全社展開開始・運用移管）",
+    fullName,
+  ];
+  const hoveredFull =
+    playgroundMilestones.find((name) => name.startsWith(prefix)) ?? fullName;
+  await expect(overlay).toContainText(hoveredFull);
+  const hoverChip = page.locator('[data-milestone-date-chip="hover"]');
+  await expect(hoverChip).toBeVisible();
+  await expect(hoverChip).toHaveText(/\d{1,2}\/\d{1,2}/);
+});
+
+test("hides the milestone date chip when the pointer leaves", async ({ page }) => {
+  requireKonva();
+  await openSmokeSchedule(page);
+  await page.locator(".timeline-body").waitFor({ state: "visible" });
+  await page.getByRole("button", { name: "全体", exact: true }).click();
+  await page
+    .getByRole("group", { name: "表示の切り替え" })
+    .getByRole("button", { name: "月", exact: true })
+    .click();
+  await wheelShiftHorizontalOnChart(page, -900);
+  await selectTaskByName(page, "調査");
+  const body = page.locator(".timeline-body");
+  let bodyBox = await body.boundingBox();
+  if (!bodyBox) throw new Error("body missing");
+  await page.mouse.click(bodyBox.x + 12, bodyBox.y + bodyBox.height * 0.92);
+  await expect(page.locator(".sidebar-row.task.selected")).toHaveCount(0);
+  let pt: { x: number; y: number } | null = null;
+  await expect
+    .poll(async () => {
+      pt =
+        (await pointerOnMilestoneLabel(page, "承認")) ??
+        (await pointerOnMilestoneDiamond(page, "承認"));
+      return pt;
+    }, { timeout: 15_000 })
+    .not.toBeNull();
+  if (!pt) throw new Error("milestone missing");
+  await page.mouse.move(pt.x, pt.y);
+  await expect(page.locator('[data-milestone-date-chip="hover"]')).toHaveText("5/1");
+  bodyBox = await body.boundingBox();
+  if (!bodyBox) throw new Error("body missing");
+  await page.mouse.move(bodyBox.x + 8, bodyBox.y + bodyBox.height * 0.92);
+  await expect(page.locator('[data-milestone-date-chip="hover"]')).toHaveCount(0);
+});
+
+test("does not show the milestone date chip in link mode", async ({ page }) => {
+  requireKonva();
+  await openSmokeSchedule(page);
+  await page.locator(".timeline-body").waitFor({ state: "visible" });
+  await page.getByRole("button", { name: "全体", exact: true }).click();
+  await page
+    .getByRole("group", { name: "表示の切り替え" })
+    .getByRole("button", { name: "月", exact: true })
+    .click();
+  await wheelShiftHorizontalOnChart(page, -900);
+  await selectTaskByName(page, "調査");
+  await page.getByRole("button", { name: /^線を引く/ }).click();
+  await expect(page.locator(".timeline-body.linking")).toBeVisible();
+  const pt =
+    (await pointerOnMilestoneLabel(page, "承認")) ??
+    (await pointerOnMilestoneDiamond(page, "承認"));
+  if (!pt) throw new Error("milestone missing");
+  await page.mouse.move(pt.x, pt.y);
+  await expect(page.locator('[data-milestone-date-chip="hover"]')).toHaveCount(0);
+  await page.keyboard.press("Escape");
+});
+
 test("scrolls milestone names to the right edge, ellipsizes past 24 characters, and shows the full name on hover", async ({
   page,
 }) => {

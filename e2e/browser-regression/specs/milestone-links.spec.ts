@@ -1,4 +1,4 @@
-import { expect, test } from "playwright/test";
+import { expect, test, type Page } from "playwright/test";
 import { ensureKonvaProbed } from "../helpers/probeSetup.ts";
 import {
   pointerOnMilestoneDiamond,
@@ -13,12 +13,14 @@ import {
   chartMilestoneBubbleSchedulePath,
   openScheduleFile,
   openSmokeSchedule,
+  readHeaderGridSpacing,
   waitForTitle,
 } from "../helpers/session.ts";
 import { importJsonInOpenSettings, openSettingsSection } from "../helpers/settings.ts";
 import { wheelShiftHorizontalOnChart } from "../helpers/nav.ts";
 import {
   clickUndoOnce,
+  dragFromClientPoint,
   pointerOnTaskBar,
   selectTaskByName,
 } from "../helpers/drag.ts";
@@ -27,6 +29,38 @@ import {
   openContextMenuAt,
   openTaskBarContextMenu,
 } from "../helpers/contextMenu.ts";
+
+async function milestonePointerAfterSmokeBandScroll(
+  page: Page,
+  name: string,
+): Promise<{ x: number; y: number }> {
+  await selectTaskByName(page, "調査");
+  const body = page.locator(".timeline-body");
+  const bodyBox = await body.boundingBox();
+  if (!bodyBox) throw new Error("body missing");
+  await page.mouse.click(bodyBox.x + 12, bodyBox.y + bodyBox.height * 0.92);
+  await expect(page.locator(".sidebar-row.task.selected")).toHaveCount(0);
+  let pt: { x: number; y: number } | null = null;
+  await expect
+    .poll(async () => {
+      pt =
+        (await pointerOnMilestoneDiamond(page, name)) ??
+        (await pointerOnMilestoneLabel(page, name));
+      return pt;
+    }, { timeout: 15_000 })
+    .not.toBeNull();
+  if (!pt) throw new Error("milestone missing");
+  return pt;
+}
+
+async function openMilestoneEditFromPointer(page: Page, name: string): Promise<void> {
+  const pt =
+    (await pointerOnMilestoneDiamond(page, name)) ??
+    (await pointerOnMilestoneLabel(page, name));
+  if (!pt) throw new Error("milestone missing");
+  await page.mouse.dblclick(pt.x, pt.y);
+  await expect(page.getByRole("dialog", { name: "マイルストン編集" })).toBeVisible();
+}
 
 test.beforeAll(async ({ browser }) => {
   await ensureKonvaProbed(browser);
@@ -253,6 +287,54 @@ test("deletes a milestone and its bubble in one undo", async ({ page }) => {
   await expect(page.getByText("マイルストン吹き出し")).toHaveCount(0);
   await clickUndoOnce(page);
   await expect(page.getByText("マイルストン吹き出し")).toBeVisible();
+});
+
+test("does not show a milestone drag date chip on a click without horizontal movement", async ({
+  page,
+}) => {
+  requireKonva();
+  const pt = await milestonePointerAfterSmokeBandScroll(page, "承認");
+  await page.mouse.move(pt.x, pt.y);
+  await page.mouse.down();
+  await page.mouse.up();
+  await expect(page.locator('[data-milestone-date-chip="drag"]')).toHaveCount(0);
+});
+
+test("shows a live milestone drag date chip and hides it after drop", async ({ page }) => {
+  requireKonva();
+  const pt = await milestonePointerAfterSmokeBandScroll(page, "承認");
+  const pxPerDay = (await readHeaderGridSpacing(page)) ?? 22;
+  const deltaPx = Math.round(pxPerDay * 4);
+  await dragFromClientPoint(page, pt.x, pt.y, deltaPx);
+  const dragChip = page.locator('[data-milestone-date-chip="drag"]');
+  await expect
+    .poll(async () => dragChip.isVisible().catch(() => false), { timeout: 5_000 })
+    .toBe(true);
+  await expect(dragChip).toHaveText(/\d{1,2}\/\d{1,2}/);
+  await page.mouse.up();
+  await expect(page.locator('[data-milestone-date-chip="drag"]')).toHaveCount(0);
+  await clickUndoOnce(page);
+});
+
+test("undoes a milestone date drag after the drag chip was shown", async ({ page }) => {
+  requireKonva();
+  const pt = await milestonePointerAfterSmokeBandScroll(page, "承認");
+  const pxPerDay = (await readHeaderGridSpacing(page)) ?? 22;
+  const deltaPx = Math.round(pxPerDay * 4);
+  await dragFromClientPoint(page, pt.x, pt.y, deltaPx);
+  await expect(page.locator('[data-milestone-date-chip="drag"]')).toBeVisible({
+    timeout: 5_000,
+  });
+  await page.mouse.up();
+  await expect(page.getByRole("button", { name: "取り消し" })).toBeEnabled();
+  await openMilestoneEditFromPointer(page, "承認");
+  const draggedDate = await page.locator("#milestoneDate").inputValue();
+  expect(draggedDate).not.toBe("2026-05-01");
+  await page.keyboard.press("Escape");
+  await clickUndoOnce(page);
+  await openMilestoneEditFromPointer(page, "承認");
+  await expect(page.locator("#milestoneDate")).toHaveValue("2026-05-01");
+  await page.keyboard.press("Escape");
 });
 
 test("deletes a milestone used as a filter and leaves the selection", async ({ page }) => {
