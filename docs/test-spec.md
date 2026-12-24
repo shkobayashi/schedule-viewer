@@ -215,6 +215,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `view-appearance.spec.ts` | scrolls milestone names to the right edge, ellipsizes past 24 characters, and shows the full name on hover | TC-VIEW-04 |
 | `view-appearance.spec.ts` | shows a date chip when hovering a short milestone name and keeps the band name | TC-VIEW-04d |
 | `view-appearance.spec.ts` | shows both the full name and a date chip when hovering a truncated milestone name | TC-VIEW-04d |
+| `view-appearance.spec.ts` | shows a first-lane milestone hover date chip above the diamond without clipping | TC-VIEW-04d |
 | `view-appearance.spec.ts` | scrolls the highlighted milestone into view and leaves the value unchanged on Enter | TC-EDIT-04i |
 | `view-appearance.spec.ts` | selects from the bar and the row and clears on the background | TC-EDIT-01 |
 | `view-appearance.spec.ts` | shows tentative hatch, committed solid bar, and no 未確定 in the task list | TC-VIEW-12 |
@@ -1218,23 +1219,24 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `does not restore hover after drag when the pointer position is missing` | VIEW-04 |
 | 同上 | `restores hover after a date-changing drag using the committed mark x` | VIEW-04 |
 | `src/features/milestone/model/milestoneDateChip.test.ts` | `formats the chip with unpadded M/D` | VIEW-04 |
-| 同上 | `places a short-name hover chip to the right of the name` | VIEW-04 |
-| 同上 | `places an empty-name hover chip to the right of the diamond` | VIEW-04 |
-| 同上 | `clamps a hover chip inside the chart at the right edge` | VIEW-04 |
-| 同上 | `keeps an empty-name hover chip off the diamond at the right edge` | VIEW-04 |
-| 同上 | `places a first-lane truncated-name hover chip below a full-width full-name block` | VIEW-04 |
-| 同上 | `keeps a truncated-name hover chip from overlapping the full-name block on the right` | VIEW-04 |
-| 同上 | `places a truncated-name hover chip above the full-name block when the right side does not fit` | VIEW-04 |
-| 同上 | `places a truncated-name hover chip to the left of the full-name block when right and above do not fit` | VIEW-04 |
+| 同上 | `places a hover chip centered above the diamond` | VIEW-04 |
+| 同上 | `clamps a hover chip horizontally at the right edge without moving it vertically` | VIEW-04 |
+| 同上 | `clamps a hover chip horizontally at the left edge without moving it vertically` | VIEW-04 |
+| 同上 | `keeps a first-lane hover chip above the diamond even when top is negative` | VIEW-04 |
+| 同上 | `does not overlap the diamond with a centered hover chip` | VIEW-04 |
+| 同上 | `places a drag chip centered above the diamond` | EDIT-07 |
 | 同上 | `rounds the drag preview date with the same half-day rule as commit` | EDIT-07 |
 | 同上 | `hides the drag chip when the pointer has not moved horizontally` | EDIT-07 |
 | 同上 | `shows the drag chip after a nonzero horizontal move` | EDIT-07 |
 | 同上 | `follows the moving diamond with the drag chip` | EDIT-07 |
-| `src/features/milestone/components/MilestoneHoverOverlay.dom.test.tsx` | `shows only the date chip for a short name` | VIEW-04 |
+| `src/features/milestone/components/MilestoneHoverOverlay.dom.test.tsx` | `places the hover date chip centered above the diamond` | VIEW-04 |
+| 同上 | `keeps a first-lane hover date chip above the band without clamping top to zero` | VIEW-04 |
+| 同上 | `shows only the date chip for a short name` | VIEW-04 |
 | 同上 | `shows only the date chip for an empty name` | VIEW-04 |
 | 同上 | `shows the full name and the date chip for a truncated name` | VIEW-04 |
 | 同上 | `hides the overlay when hover is null` | VIEW-04 |
-| `src/features/milestone/components/MilestoneDragDateOverlay.dom.test.tsx` | `shows the drag date chip after horizontal movement` | EDIT-07 |
+| `src/features/milestone/components/MilestoneDragDateOverlay.dom.test.tsx` | `places the drag date chip centered above the diamond` | EDIT-07 |
+| 同上 | `shows the drag date chip after horizontal movement` | EDIT-07 |
 | 同上 | `hides the drag date chip when preview is null` | EDIT-07 |
 | 同上 | `updates the drag date chip text from the rounded preview date` | EDIT-07 |
 | `src/features/milestone/model/milestoneField.test.ts` | `joins name and date` | FILTER-13 |
