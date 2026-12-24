@@ -54,4 +54,4 @@ export function roundToDay(timelineStart: Date, d: Date): Date {
 }
 
 export { isoDateAtChartX } from "../shared/chart-space/model/chartScrollMap";
-export { addDays, daysBetween, isoDate, DAY_MS } from "../shared/date/utcDays";
+export { addDays, daysBetween, isoDate } from "../shared/date/utcDays";
