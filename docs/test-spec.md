@@ -1,6 +1,6 @@
 # テスト仕様
 
-何を自動で確かめ、何を手で確かめるかを定める。機能 ID は [外部仕様](external-spec.md#機能) のものである。Vitest の Node 側のテスト名は、各 `src/model/*.test.ts` と `src/features/speech-bubble/**/*.test.ts` と `src/features/milestone/**/*.test.ts` の `it` と、`src-tauri/src/lib.rs`、`src-tauri/src/recent_files.rs`、`src-tauri/src/json_skills.rs`、`src-tauri/src/mcp_app_data.rs`、`src-tauri/src/mcp_stdio.rs`、`src-tauri/src/schedule_drop.rs`、および Windows では `src-tauri/src/mcp_bridge_windows.rs` の `#[test]` の名前である。Rust の統合試験は `src-tauri/tests/mcp_stdio_client.rs` と `src-tauri/tests/mcp_running_app.rs` の `#[test]` 名を [Rust 表](#rust) に書く。jsdom 側は `src/**/*.test.tsx` の `it` 名を [自動テスト一覧](#自動テスト一覧) の Vitest 表に書く。
+何を自動で確かめ、何を手で確かめるかを定める。機能 ID は [外部仕様](external-spec.md#機能) のものである。Vitest の Node 側のテスト名は、各 `src/model/*.test.ts` と `src/shared/chart-space/**/*.test.ts` と `src/features/speech-bubble/**/*.test.ts` と `src/features/milestone/**/*.test.ts` の `it` と、`src-tauri/src/lib.rs`、`src-tauri/src/recent_files.rs`、`src-tauri/src/json_skills.rs`、`src-tauri/src/mcp_app_data.rs`、`src-tauri/src/mcp_stdio.rs`、`src-tauri/src/schedule_drop.rs`、および Windows では `src-tauri/src/mcp_bridge_windows.rs` の `#[test]` の名前である。Rust の統合試験は `src-tauri/tests/mcp_stdio_client.rs` と `src-tauri/tests/mcp_running_app.rs` の `#[test]` 名を [Rust 表](#rust) に書く。jsdom 側は `src/**/*.test.tsx` の `it` 名を [自動テスト一覧](#自動テスト一覧) の Vitest 表に書く。
 
 ## 方針
 
@@ -150,6 +150,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `settings-diff.spec.ts` | shows no difference after save and turns the empty column into a body when edited | TC-FILE-07c, TC-FILE-07m |
 | `chart-bar-bubble-menu.spec.ts` | adds a bar bubble from the task bar context menu at the right edge | EDIT-24 |
 | 同上 | adds a bar bubble from the task bar context menu at the top edge | EDIT-24 |
+| `chart-space-layout.spec.ts` | matches timeline header css height to the header stage at 100 and 200 percent | VIEW-04 |
+| `chart-space-layout.spec.ts` | matches timeline body height to the body stage at 100 and 200 percent | VIEW-04 |
+| `chart-space-layout.spec.ts` | keeps first and later group milestone y while dragging horizontally at 100 and 200 percent | EDIT-07 |
 | `sidebar-bubble-diff-strip.spec.ts` | shows the diff strip handle after adding a bubble to a saved file | FILE-07, EDIT-24 |
 | `sidebar-bubble-visible-after-add.spec.ts` | long schedule bubble is visible and hit-testable after context-menu add | EDIT-24 |
 | 同上 | smoke schedule add then keyboard edit commits multiline text | EDIT-24 |
@@ -467,6 +470,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scripts/feature-file-index.test.mjs` | `writeFeatureFileIndex replaces only the marker-bounded block` | — |
 | `scripts/check-agent-docs.test.mjs` | `repository feature file index is fresh` | — |
 | `scripts/check-agent-docs.test.mjs` | `collectAgentDocRelPaths includes nested feature AGENTS and docs` | — |
+| `scripts/check-agent-docs.test.mjs` | `collectAgentDocRelPaths includes chart-space AGENTS.md when present` | — |
 | `scripts/check-agent-docs.test.mjs` | `collectAgentDocRelPaths includes architecture-principles.md when present` | — |
 | `scripts/check-agent-docs.test.mjs` | `broken relative link in architecture-principles.md fails` | — |
 | `scripts/check-agent-docs.test.mjs` | `broken relative link in nested feature doc fails` | — |
@@ -596,6 +600,24 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `keeps two catalogs when deleting one selection only clears the selected id` | SET-03, SET-03b |
 | 同上 | `migrates legacy body and label keys once` | SET-03 |
 | `useAppCalendar.clearedNotice.test.ts` | `shows the cleared sentence when the selected catalog disappears` | SET-03c |
+| `src/shared/chart-space/model/chartCoordinates.test.ts` | `names the five chart coordinate spaces` | — |
+| `src/shared/chart-space/model/chartLayers.test.ts` | `lists chart layers from header through explain balloons` | — |
+| 同上 | `keeps explain balloons above chart bubbles and band hover` | — |
+| `src/shared/chart-space/model/chartLayoutTokens.test.ts` | `uses 40px as the unscaled chart header height` | — |
+| 同上 | `rounds the header height at 100 percent to 40` | — |
+| 同上 | `rounds the header height at 200 percent to 80` | — |
+| 同上 | `rounds the header height at 150 percent to 60` | — |
+| 同上 | `rounds the header height at 125 percent to 50` | — |
+| `src/shared/chart-space/components/lockKonvaDragAxis.test.ts` | `keeps the node absolute y and uses the proposed x` | EDIT-07 |
+| 同上 | `does not return a group-relative y as the absolute y` | EDIT-07 |
+| 同上 | `does not keep the proposed absolute y when it differs from the node` | EDIT-07 |
+| `src/shared/chart-space/model/chartHeaderCss.guard.test.ts` | `reads sidebar and timeline header height from the chart header css variable` | — |
+| 同上 | `sets the chart header height css variable on the app root` | — |
+| 同上 | `does not keep a 48px layout header height` | — |
+| `layoutSizes.test.ts` | `uses 40 as the layout header height` | — |
+| 同上 | `scales the header height to 40 at uiScale 1` | — |
+| 同上 | `scales the header height to 80 at uiScale 2` | — |
+| 同上 | `matches chart-space rounded header height` | — |
 | `chartCatalogDisplay.test.ts` | `uses workspace calendar when bound even if the entry still has a library selection` | SET-03, FILE-10 |
 | `mcpCalendarAction.test.ts` | `clear deselects without importing or saving workspace` | MCP-01, SET-03 |
 | 同上 | `refuses clear while bound to a workspace file` | MCP-01, SET-03 |
@@ -2522,6 +2544,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `timelineExplainLiveAnchorsRef.test.ts` | `replaces the ref map with live anchors` | MCP-01 |
 | `timelineLightningPolyline.test.ts` | `starts and ends on today x at top and body bottom` | VIEW-04 |
 | `timelineDragDateChipMetrics.test.ts` | `scales chip typography with header height` | EDIT-02 |
+| 同上 | `scales chip typography when header height is twice the layout header` | EDIT-02 |
 | `src/features/milestone/model/timelineBodyGuideMilestones.test.ts` | `keeps milestones with guide lines and band layout` | VIEW-04 |
 | `baselineDiffsClassification.test.ts` | `treats conflicting labels as conflicts` | MCP-01 |
 | `documentSnapshot.test.ts` | `cloneSnapshot preserves documentToJson equality` | FILE-02 |
@@ -2542,6 +2565,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `uses OS preference when set to system` | SET-04 |
 | 同上 | `ignores OS when light or dark is chosen` | SET-04 |
 | `exportHtml.test.ts` | `uses dark palette when colorScheme is dark` | SET-04, EXPORT-01 |
+| 同上 | `uses a 40px header scale of 1 when header height is 40` | EXPORT-01 |
 | `validateCalendar.test.ts` | `rejects the same date in nonWorkingDays and workingDays` | SET-03 |
 | 同上 | `rejects a duplicate date inside nonWorkingDays` | SET-03 |
 | 同上 | `rejects duplicate weekends` | SET-03 |
@@ -2788,7 +2812,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `validationMessages.ts` | 文言の組み立ては未テスト |
 | `errors.ts` | `errors.test.ts` が `errorMessage` をテストする |
 | `timelineVisibleDays.ts` | 未テスト |
-| `layoutSizes.ts` | 未テスト |
+| `layoutSizes.ts` | `layoutSizes.test.ts` がヘッダー高さ（40px 基準と `scaledChartHeaderHeight` との一致）をテストしている |
 | `src/components/`、`src/hooks/`、`App.tsx` | 検索、絞り込み、エラー表示、メニュー、パレット、ショートカットの DOM は `searchErrorKeys.dom.test.tsx` がテストしている。設定、階層、差分列の DOM は `settingsHierarchyDiff.dom.test.tsx` と `settingsDesktopChrome.dom.test.tsx` がテストしている。Issue #548 の `App.dom.test.tsx` は `App.tsx` 配線上で workspace 操作と外部反映を mock の Tauri・ディスクで見る。`App.flows.dom.test.tsx` は同じ条件でパレット、保存、取り消し、設定、書き出しなどの配線を追加で見る。`settingsHierarchyDiff.dom.test.tsx` はハーネス上の部品を見ており、`App.tsx` への配線までは見ない。Konva の描画、Tauri のダイアログ、ファイルの監視は手で確かめる。キーの判断、チャートの当たり、保存の直列化、起動の世代、監視の停止は純粋関数としてもテストしている |
 
 足すなら、手間のわりに効果が大きい次の順がよい。

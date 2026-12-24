@@ -115,6 +115,11 @@ export function collectAgentDocRelPaths(root) {
     }
   }
 
+  const chartSpaceAgentsRel = "src/shared/chart-space/AGENTS.md";
+  if (fs.existsSync(path.join(root, chartSpaceAgentsRel))) {
+    relPaths.push(chartSpaceAgentsRel);
+  }
+
   return relPaths.sort();
 }
 

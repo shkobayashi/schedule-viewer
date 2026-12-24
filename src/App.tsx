@@ -736,7 +736,11 @@ function App() {
 
   useEffect(() => {
     document.documentElement.style.setProperty("--s", String(uiScale));
-  }, [uiScale]);
+    document.documentElement.style.setProperty(
+      "--chart-header-height",
+      `${headerHeight}px`,
+    );
+  }, [uiScale, headerHeight]);
 
   useEffect(() => {
     const node = timelineAreaRef.current;
@@ -5522,6 +5526,7 @@ function App() {
       className="app"
       style={{
         ["--s" as string]: uiScale,
+        ["--chart-header-height" as string]: `${headerHeight}px`,
         ["--sidebar-w" as string]: sidebarWidth,
         ["--diff-panel-inset" as string]: diffPanelInset,
         userSelect: "none",

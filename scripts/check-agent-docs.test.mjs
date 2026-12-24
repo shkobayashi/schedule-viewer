@@ -88,6 +88,22 @@ test("collectAgentDocRelPaths includes nested feature AGENTS and docs", () => {
   assert.ok(rels.includes("src/features/demo/docs/guide.md"));
 });
 
+test("collectAgentDocRelPaths includes chart-space AGENTS.md when present", () => {
+  const root = tempRepoRoot();
+  writeMinimalAgentDocRoot(root);
+  fs.mkdirSync(path.join(root, ".cursor/skills"), { recursive: true });
+  assert.ok(
+    !collectAgentDocRelPaths(root).includes("src/shared/chart-space/AGENTS.md"),
+  );
+  fs.mkdirSync(path.join(root, "src/shared/chart-space"), { recursive: true });
+  fs.writeFileSync(
+    path.join(root, "src/shared/chart-space/AGENTS.md"),
+    "chart-space agents stub\n",
+  );
+  const rels = collectAgentDocRelPaths(root);
+  assert.ok(rels.includes("src/shared/chart-space/AGENTS.md"));
+});
+
 test("collectAgentDocRelPaths includes feature-notes and skill-root reference.md", () => {
   const root = tempRepoRoot();
   writeMinimalAgentDocRoot(root);
