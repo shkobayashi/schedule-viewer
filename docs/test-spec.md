@@ -432,6 +432,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scripts/check-review-agent-frontmatter.test.mjs` | `review-behavior agent explicit invocation and review-pr link` | — |
 | `scripts/check-speech-bubble-pointer-decision.test.mjs` | `check-speech-bubble-pointer-decision exits 0 on repository sources` | — |
 | `scripts/eslint-speech-bubble-guards.test.mjs` | `runs snap rule on src/features/speech-bubble/model/bubbleSnapAnchor.ts` | EDIT-24 |
+| `scripts/eslint-chart-space-guards.test.mjs` | `no-milestone-offset-y-math-outside-helper` | — |
 | `scripts/eslint-chart-space-guards.test.mjs` | `runs scroll rule on milestone band production file` | — |
 | 同上 | `does not run scroll rule on Timeline.tsx` | — |
 | 同上 | `does not run chart-space guards on chart-space test files` | — |
@@ -1308,6 +1309,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `adds fewer days for narrow half-width names than full-width names` | VIEW-04 |
 | 同上 | `does not extend when labels already fit the base range` | VIEW-04 |
 | 同上 | `extends for month header labels past the base right edge` | VIEW-04 |
+| `src/features/milestone/model/milestoneBandY.test.ts` | `converts group-local y to band stage y for first and later groups` | VIEW-04 |
+| 同上 | `converts band stage y back to group-local y for first and later groups` | VIEW-04 |
 | `src/features/milestone/model/milestoneHoverLabel.test.ts` | `places labelX on chart viewport x after subtracting scrollX` | VIEW-04 |
 | 同上 | `wraps within the chart width and shifts left when needed` | VIEW-04 |
 | 同上 | `aligns the block top with the label top` | VIEW-04 |

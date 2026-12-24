@@ -14,10 +14,12 @@ import {
 } from "../model/milestoneBandLayout";
 import type { ChartPalette, ResolvedColorScheme } from "../../../model/palette";
 import type { Milestone, ScheduleId } from "../../../model/types";
+import { milestoneMarkGroupX } from "../../../model/taskBarLayout";
 import {
-  milestoneMarkGroupX,
-  milestoneMarkLaneCenterY,
-} from "../../../model/taskBarLayout";
+  milestoneGroupLocalYFromLane,
+  type MilestoneBandStageY,
+  type MilestoneGroupLocalY,
+} from "../model/milestoneBandY";
 import type { ExplanationMarkHole } from "../../../model/explainOverlayLayout";
 import type { MilestoneHoverState } from "../model/milestoneHoverLabel";
 import { ExplanationKonvaVeilLayer } from "../../../components/ExplanationKonvaVeil";
@@ -135,7 +137,7 @@ export function MilestoneBand({
               {block.milestones.map((milestone) => {
                 const lane = block.lanes.get(milestone.id) ?? 0;
                 const x = milestoneMarkGroupX(milestone.date, dateToViewportX);
-                const y = milestoneMarkLaneCenterY(lane, laneHeight);
+                const y = milestoneGroupLocalYFromLane(lane, laneHeight);
                 if (x < -180 || x > width + 40) return null;
                 const displayName =
                   bandLayout.displayLabels.get(milestone.id) ?? milestone.name;
@@ -224,8 +226,8 @@ function MilestoneMark({
   milestone: Milestone;
   displayName: string;
   x: number;
-  y: number;
-  blockOffsetY: number;
+  y: MilestoneGroupLocalY;
+  blockOffsetY: MilestoneBandStageY;
   milestoneBandTotalHeight: number;
   diamondSize: number;
   fontSize: number;

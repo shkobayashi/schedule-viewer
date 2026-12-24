@@ -22,6 +22,10 @@ import {
   EXCEL_SHEET_NON_WORKING_RGB,
 } from "./excelSheetColors";
 import type { ScheduleExportInput } from "./exportHtml";
+import {
+  milestoneBandStageYFromAccumulated,
+  milestoneGroupLocalYFromLane,
+} from "../features/milestone/model/milestoneBandY";
 import { assigneeExcelCellLabel, memberMapFromList } from "./assigneeDisplay";
 import { parseDate } from "./dates";
 import { paletteFor } from "./palette";
@@ -429,7 +433,7 @@ describe("exportExcel", () => {
       blocks: [
         {
           group: { id: "mg1", name: "リリース" },
-          offsetY: 0,
+          offsetY: milestoneBandStageYFromAccumulated(0),
           height: 20,
           milestones: input.exportMilestones,
           lanes: new Map(),
@@ -628,7 +632,7 @@ describe("exportExcel", () => {
       blocks: [
         {
           group: { id: "mg1", name: "リリース" },
-          offsetY: 0,
+          offsetY: milestoneBandStageYFromAccumulated(0),
           height: 20,
           milestones: input.exportMilestones,
           lanes: new Map(),
@@ -994,7 +998,7 @@ describe("exportExcel", () => {
         blocks: [
           {
             group: { id: ids.MS_GROUP, name: "帯" },
-            offsetY: 0,
+            offsetY: milestoneBandStageYFromAccumulated(0),
             height: 26,
             milestones: [
               {
@@ -1007,11 +1011,15 @@ describe("exportExcel", () => {
             ],
             lanes: new Map([[ids.MS_ID, 0]]),
             displayLabels: new Map([[ids.MS_ID, "星"]]),
-            centerYById: new Map([[ids.MS_ID, 13]]),
+            centerYById: new Map([
+              [ids.MS_ID, milestoneGroupLocalYFromLane(0, 26)],
+            ]),
           },
         ],
         totalHeight: 26,
-        centerYById: new Map([[ids.MS_ID, 13]]),
+        centerYById: new Map([
+          [ids.MS_ID, milestoneBandStageYFromAccumulated(13)],
+        ]),
         displayLabels: new Map([[ids.MS_ID, "星"]]),
       },
       milestoneBandHeight: 26,
@@ -1346,7 +1354,7 @@ describe("exportExcel", () => {
         blocks: [
           {
             group: { id: MS_GROUP, name: "帯" },
-            offsetY: 0,
+            offsetY: milestoneBandStageYFromAccumulated(0),
             height: 26,
             milestones: [
               {
@@ -1359,11 +1367,15 @@ describe("exportExcel", () => {
             ],
             lanes: new Map([[MS_ID, 0]]),
             displayLabels: new Map([[MS_ID, "星"]]),
-            centerYById: new Map([[MS_ID, 13]]),
+            centerYById: new Map([
+              [MS_ID, milestoneGroupLocalYFromLane(0, 26)],
+            ]),
           },
         ],
         totalHeight: 26,
-        centerYById: new Map([[MS_ID, 13]]),
+        centerYById: new Map([
+          [MS_ID, milestoneBandStageYFromAccumulated(13)],
+        ]),
         displayLabels: new Map([[MS_ID, "星"]]),
       },
       milestoneBandHeight: 26,
@@ -1669,7 +1681,7 @@ describe("exportExcel", () => {
         blocks: [
           {
             group: { id: MS_GROUP, name: "帯" },
-            offsetY: 0,
+            offsetY: milestoneBandStageYFromAccumulated(0),
             height: 26,
             milestones: [
               {
@@ -1682,11 +1694,15 @@ describe("exportExcel", () => {
             ],
             lanes: new Map([[MS_ID, 0]]),
             displayLabels: new Map([[MS_ID, "星"]]),
-            centerYById: new Map([[MS_ID, 13]]),
+            centerYById: new Map([
+              [MS_ID, milestoneGroupLocalYFromLane(0, 26)],
+            ]),
           },
         ],
         totalHeight: 26,
-        centerYById: new Map([[MS_ID, 13]]),
+        centerYById: new Map([
+          [MS_ID, milestoneBandStageYFromAccumulated(13)],
+        ]),
         displayLabels: new Map([[MS_ID, "星"]]),
       },
       milestoneBandHeight: 26,
@@ -2069,7 +2085,7 @@ describe("exportExcel", () => {
         blocks: [
           {
             group: { id: MS_GROUP, name: "帯" },
-            offsetY: 0,
+            offsetY: milestoneBandStageYFromAccumulated(0),
             height: 26,
             milestones: [
               {
@@ -2082,11 +2098,15 @@ describe("exportExcel", () => {
             ],
             lanes: new Map([[MS_ID, 0]]),
             displayLabels: new Map([[MS_ID, "星"]]),
-            centerYById: new Map([[MS_ID, 13]]),
+            centerYById: new Map([
+              [MS_ID, milestoneGroupLocalYFromLane(0, 26)],
+            ]),
           },
         ],
         totalHeight: 26,
-        centerYById: new Map([[MS_ID, 13]]),
+        centerYById: new Map([
+          [MS_ID, milestoneBandStageYFromAccumulated(13)],
+        ]),
         displayLabels: new Map([[MS_ID, "星"]]),
       },
       milestoneBandHeight: 26,
@@ -2314,7 +2334,7 @@ describe("exportExcel", () => {
         blocks: [
           {
             group: { id: MS_GROUP1, name: "上帯" },
-            offsetY: 0,
+            offsetY: milestoneBandStageYFromAccumulated(0),
             height: 26,
             milestones: [
               {
@@ -2327,11 +2347,13 @@ describe("exportExcel", () => {
             ],
             lanes: new Map([[MS_ROW1, 0]]),
             displayLabels: new Map([[MS_ROW1, "上"]]),
-            centerYById: new Map([[MS_ROW1, 13]]),
+            centerYById: new Map([
+              [MS_ROW1, milestoneGroupLocalYFromLane(0, 26)],
+            ]),
           },
           {
             group: { id: MS_GROUP2, name: "下帯" },
-            offsetY: 26,
+            offsetY: milestoneBandStageYFromAccumulated(26),
             height: 26,
             milestones: [
               {
@@ -2344,13 +2366,15 @@ describe("exportExcel", () => {
             ],
             lanes: new Map([[MS_ROW2, 0]]),
             displayLabels: new Map([[MS_ROW2, "下"]]),
-            centerYById: new Map([[MS_ROW2, 13]]),
+            centerYById: new Map([
+              [MS_ROW2, milestoneGroupLocalYFromLane(0, 26)],
+            ]),
           },
         ],
         totalHeight: 52,
         centerYById: new Map([
-          [MS_ROW1, 13],
-          [MS_ROW2, 39],
+          [MS_ROW1, milestoneBandStageYFromAccumulated(13)],
+          [MS_ROW2, milestoneBandStageYFromAccumulated(39)],
         ]),
         displayLabels: new Map([
           [MS_ROW1, "上"],

@@ -14,6 +14,7 @@ import noPxPerDayDateMath from "./eslint-rules/chart-space/no-px-per-day-date-ma
 import noChartGetBoundingClientRect from "./eslint-rules/chart-space/no-chart-get-bounding-client-rect.js";
 import noKonvaGetAbsolutePosition from "./eslint-rules/chart-space/no-konva-get-absolute-position.js";
 import noDomChartHeaderHeight from "./eslint-rules/chart-space/no-dom-chart-header-height.js";
+import noMilestoneOffsetYMathOutsideHelper from "./eslint-rules/chart-space/no-milestone-offset-y-math-outside-helper.js";
 
 const repoRootResolved = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -44,6 +45,30 @@ const milestoneBandLayoutFile =
 const timelineFile = "src/components/Timeline.tsx";
 
 describe("chart-space eslint rules (RuleTester)", () => {
+  ruleTester.run(
+    "no-milestone-offset-y-math-outside-helper",
+    noMilestoneOffsetYMathOutsideHelper,
+    {
+      valid: [
+        {
+          code: "milestoneGroupLocalYToBandStageY(localY, block.offsetY);",
+          filename: milestoneHoverOverlayFile,
+        },
+        {
+          code: "offsetY += height;",
+          filename: milestoneBandLayoutFile,
+        },
+      ],
+      invalid: [
+        {
+          code: "const y = block.offsetY + lane * milestoneLaneHeight;",
+          filename: milestoneHoverOverlayFile,
+          errors: [{ messageId: "forbidden" }],
+        },
+      ],
+    },
+  );
+
   ruleTester.run("no-scroll-x-math-outside-helper", noScrollXMathOutsideHelper, {
     valid: [
       {

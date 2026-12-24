@@ -32,7 +32,8 @@ export function isTransformExceptionFile(norm) {
     base === "chartOverlayLayout.ts" ||
     base === "chartLayoutTokens.ts" ||
     base === "lockKonvaDragAxis.ts" ||
-    base === "chartSpaceFixture.ts"
+    base === "chartSpaceFixture.ts" ||
+    base === "milestoneBandY.ts"
   );
 }
 

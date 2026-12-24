@@ -21,6 +21,10 @@ import {
   milestoneDiamondOutlineWidth,
   milestoneMarkGuideGeometry,
 } from "../features/milestone/model/milestoneBandLayout";
+import {
+  milestoneGroupLocalYFromLane,
+  milestoneGroupLocalYToBandStageY,
+} from "../features/milestone/model/milestoneBandY";
 import { milestonesExceededBy } from "../features/milestone/model/milestones";
 import {
   coveredSpanWidthPx,
@@ -900,12 +904,13 @@ function renderMilestones(
   ];
   for (const block of input.milestoneBandLayout.blocks) {
     if (block.offsetY > 0) {
+      const borderTimelineY = space.stageYToTimelineY("band", block.offsetY);
       marks.push(
         line(
           0,
-          top + block.offsetY - 0.5,
+          borderTimelineY - 0.5,
           chartWidth,
-          top + block.offsetY - 0.5,
+          borderTimelineY - 0.5,
           chart.milestoneBandBorder,
           1,
         ),
@@ -914,9 +919,15 @@ function renderMilestones(
     for (const milestone of block.milestones) {
       const lane = block.lanes.get(milestone.id) ?? 0;
       const x = dateToX(parseDate(milestone.date));
-      const laneCenterY =
-        lane * input.milestoneLaneHeight + input.milestoneLaneHeight / 2;
-      const y = top + block.offsetY + laneCenterY;
+      const laneCenterY = milestoneGroupLocalYFromLane(
+        lane,
+        input.milestoneLaneHeight,
+      );
+      const bandCenterY = milestoneGroupLocalYToBandStageY(
+        laneCenterY,
+        block.offsetY,
+      );
+      const y = space.stageYToTimelineY("band", bandCenterY);
       const r = input.milestoneDiamondSize / 2;
       const tentative = milestone.confidence === "tentative";
       const outline = milestoneDiamondOutlineWidth(input.milestoneDiamondSize);

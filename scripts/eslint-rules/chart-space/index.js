@@ -7,6 +7,7 @@ import noPxPerDayDateMath from "./no-px-per-day-date-math.js";
 import noChartGetBoundingClientRect from "./no-chart-get-bounding-client-rect.js";
 import noKonvaGetAbsolutePosition from "./no-konva-get-absolute-position.js";
 import noDomChartHeaderHeight from "./no-dom-chart-header-height.js";
+import noMilestoneOffsetYMathOutsideHelper from "./no-milestone-offset-y-math-outside-helper.js";
 
 /** @type {import('eslint').ESLint.Plugin} */
 const chartSpacePlugin = {
@@ -24,6 +25,8 @@ const chartSpacePlugin = {
     "no-chart-get-bounding-client-rect": noChartGetBoundingClientRect,
     "no-konva-get-absolute-position": noKonvaGetAbsolutePosition,
     "no-dom-chart-header-height": noDomChartHeaderHeight,
+    "no-milestone-offset-y-math-outside-helper":
+      noMilestoneOffsetYMathOutsideHelper,
   },
 };
 

@@ -6,6 +6,10 @@ import {
   MILESTONE_LABEL_GAP,
   type MilestoneBandLayout,
 } from "./milestoneBandLayout";
+import {
+  milestoneGroupLocalYFromLane,
+  milestoneGroupLocalYToBandStageY,
+} from "./milestoneBandY";
 import type { ScheduleId } from "../../../model/types";
 
 export type MilestoneHoverState = {
@@ -93,8 +97,10 @@ export function resolveMilestoneHover(
       milestoneBandLayout.displayLabels.get(milestone.id) ?? milestone.name;
     if (displayName === milestone.name) return null;
     const lane = block.lanes.get(milestone.id) ?? 0;
-    const y =
-      block.offsetY + lane * milestoneLaneHeight + milestoneLaneHeight / 2;
+    const y = milestoneGroupLocalYToBandStageY(
+      milestoneGroupLocalYFromLane(lane, milestoneLaneHeight),
+      block.offsetY,
+    );
     const x = dateToViewportX(parseDate(milestone.date));
     const radius = milestoneDiamondSize / 2;
     return {

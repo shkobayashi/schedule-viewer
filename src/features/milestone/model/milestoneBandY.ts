@@ -1,0 +1,56 @@
+// 責務: マイルストンのグループ内の y と帯 Stage の y を別の型として持ち、offsetY による変換だけを行う。
+
+declare const milestoneGroupLocalYBrand: unique symbol;
+/** グループのブロックに対する相対 y（段の中心など）。 */
+export type MilestoneGroupLocalY = number & {
+  readonly [milestoneGroupLocalYBrand]: typeof milestoneGroupLocalYBrand;
+};
+
+declare const milestoneBandStageYBrand: unique symbol;
+/** 帯 Stage の y。 */
+export type MilestoneBandStageY = number & {
+  readonly [milestoneBandStageYBrand]: typeof milestoneBandStageYBrand;
+};
+
+function asMilestoneGroupLocalY(value: number): MilestoneGroupLocalY {
+  return value as MilestoneGroupLocalY;
+}
+
+function asMilestoneBandStageY(value: number): MilestoneBandStageY {
+  return value as MilestoneBandStageY;
+}
+
+/** layoutMilestoneBand がブロックの offsetY を積み上げるときだけ使う。 */
+export function milestoneBandStageYFromAccumulated(
+  value: number,
+): MilestoneBandStageY {
+  return asMilestoneBandStageY(value);
+}
+
+export function milestoneGroupLocalYFromLane(
+  lane: number,
+  laneHeight: number,
+): MilestoneGroupLocalY {
+  return asMilestoneGroupLocalY(lane * laneHeight + laneHeight / 2);
+}
+
+export function milestoneGroupLocalYToBandStageY(
+  localY: MilestoneGroupLocalY,
+  offsetY: MilestoneBandStageY,
+): MilestoneBandStageY {
+  return asMilestoneBandStageY(localY + offsetY);
+}
+
+export function milestoneBandStageYToGroupLocalY(
+  bandY: MilestoneBandStageY,
+  offsetY: MilestoneBandStageY,
+): MilestoneGroupLocalY {
+  return asMilestoneGroupLocalY(bandY - offsetY);
+}
+
+export function milestoneBandStageYAfterBlock(block: {
+  offsetY: MilestoneBandStageY;
+  height: number;
+}): MilestoneBandStageY {
+  return asMilestoneBandStageY(block.offsetY + block.height);
+}

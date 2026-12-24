@@ -8,6 +8,14 @@ import type {
   MilestoneGroup,
   ScheduleId,
 } from "../../../model/types";
+import {
+  milestoneBandStageYAfterBlock,
+  milestoneBandStageYFromAccumulated,
+  milestoneGroupLocalYFromLane,
+  milestoneGroupLocalYToBandStageY,
+  type MilestoneBandStageY,
+  type MilestoneGroupLocalY,
+} from "./milestoneBandY";
 
 const ORIGIN = parseDate("2020-01-01");
 
@@ -58,18 +66,18 @@ export type MilestoneLayoutMode = "screen" | "export";
 
 export type MilestoneBandBlockLayout = {
   group: MilestoneGroup;
-  offsetY: number;
+  offsetY: MilestoneBandStageY;
   height: number;
   milestones: Milestone[];
   lanes: Map<ScheduleId, number>;
   displayLabels: Map<ScheduleId, string>;
-  centerYById: Map<ScheduleId, number>;
+  centerYById: Map<ScheduleId, MilestoneGroupLocalY>;
 };
 
 export type MilestoneBandLayout = {
   blocks: MilestoneBandBlockLayout[];
   totalHeight: number;
-  centerYById: Map<ScheduleId, number>;
+  centerYById: Map<ScheduleId, MilestoneBandStageY>;
   displayLabels: Map<ScheduleId, string>;
 };
 
@@ -212,7 +220,7 @@ export function layoutMilestoneBand(
   hiddenMilestoneIds: ReadonlySet<ScheduleId> = new Set(),
 ): MilestoneBandLayout {
   const blocks: MilestoneBandBlockLayout[] = [];
-  const centerYById = new Map<ScheduleId, number>();
+  const centerYById = new Map<ScheduleId, MilestoneBandStageY>();
   const displayLabels = new Map<ScheduleId, string>();
   let offsetY = 0;
 
@@ -247,17 +255,21 @@ export function layoutMilestoneBand(
         : new Map(
             groupMilestones.map((milestone) => [milestone.id, milestone.name]),
           );
-    const blockCenterY = new Map<ScheduleId, number>();
+    const blockCenterY = new Map<ScheduleId, MilestoneGroupLocalY>();
+    const blockOffsetY = milestoneBandStageYFromAccumulated(offsetY);
     for (const milestone of groupMilestones) {
       const lane = lanes.get(milestone.id) ?? 0;
-      const centerY = offsetY + lane * laneHeight + laneHeight / 2;
-      blockCenterY.set(milestone.id, centerY);
-      centerYById.set(milestone.id, centerY);
+      const localCenterY = milestoneGroupLocalYFromLane(lane, laneHeight);
+      blockCenterY.set(milestone.id, localCenterY);
+      centerYById.set(
+        milestone.id,
+        milestoneGroupLocalYToBandStageY(localCenterY, blockOffsetY),
+      );
       displayLabels.set(milestone.id, blockLabels.get(milestone.id) ?? milestone.name);
     }
     blocks.push({
       group,
-      offsetY,
+      offsetY: blockOffsetY,
       height,
       milestones: groupMilestones,
       lanes,
@@ -337,8 +349,8 @@ export function milestoneMarkGuideGeometry(
   diamondSize: number,
   fontSize: number,
   displayName: string,
-  laneCenterYInBlock: number,
-  blockOffsetY: number,
+  laneCenterYInBlock: MilestoneGroupLocalY,
+  blockOffsetY: MilestoneBandStageY,
   milestoneBandTotalHeight: number,
 ): {
   underlineY: number;
@@ -360,17 +372,21 @@ export function milestoneMarkGuideGeometry(
     labelWidth > 0
       ? radius + MILESTONE_LABEL_GAP + labelWidth
       : radius;
-  const bandVerticalY2 =
-    milestoneBandTotalHeight - blockOffsetY - laneCenterYInBlock;
+  const laneCenterBandY = milestoneGroupLocalYToBandStageY(
+    laneCenterYInBlock,
+    blockOffsetY,
+  );
+  const bandVerticalY2 = milestoneBandTotalHeight - laneCenterBandY;
   return { underlineY, underlineX1, underlineX2, bandVerticalY2 };
 }
 
 export function milestoneGroupIdAtBandY(
   blocks: MilestoneBandBlockLayout[],
-  y: number,
+  y: MilestoneBandStageY,
 ): ScheduleId | null {
   for (const block of blocks) {
-    if (y >= block.offsetY && y < block.offsetY + block.height) {
+    const blockBottom = milestoneBandStageYAfterBlock(block);
+    if (y >= block.offsetY && y < blockBottom) {
       return block.group.id;
     }
   }

@@ -10,6 +10,8 @@
 
 帯レイアウトの相対 x は `dateToContentX` の差で求めます。画面のひし形と名前の横位置は `useChartSpace` の `dateToViewportX` を使います。
 
+グループの中の段の y は、ブロックに対する相対座標です。帯 Stage の y にするのは `model/milestoneBandY.ts` の変換だけです。chart-space は帯 Stage の y だけを受け取ります。
+
 ## ホバー
 
 切り詰めた名前の全文表示位置は `model/milestoneHoverLabel.ts` が計算します。ポインタ下のマイルストンを保持し、解決結果を渡すのは `hooks/useTimelineMilestoneHover.ts` です。帯の上に全文を重ねるのは `components/MilestoneHoverOverlay.tsx` で、`ChartDomOverlay` の置き方 `top-left`、Stage `band`、レイヤー `CHART_LAYER_BAND_HOVER` を使います。折り返しは `milestoneHoverLabel` に残します。重ねの z は `layoutChartDomOverlay` が返す値です。

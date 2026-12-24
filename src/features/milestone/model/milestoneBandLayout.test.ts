@@ -10,6 +10,10 @@ import {
 } from "./milestoneBandLayout";
 import type { Milestone } from "../../../model/types";
 import { pxPerDay as fixturePxPerDay } from "../../../shared/chart-space/chartSpaceFixture";
+import {
+  milestoneBandStageYFromAccumulated,
+  milestoneGroupLocalYFromLane,
+} from "./milestoneBandY";
 
 const MS_A = "00000000-0000-4000-8000-0000000000a1";
 const MS_B = "00000000-0000-4000-8000-0000000000b1";
@@ -142,12 +146,23 @@ describe("milestoneGroupIdAtBandY", () => {
     const second = layout.blocks[1]!;
     expect(milestoneGroupIdAtBandY(layout.blocks, first.offsetY)).toBe(GRP);
     expect(
-      milestoneGroupIdAtBandY(layout.blocks, first.offsetY + first.height - 1),
+      milestoneGroupIdAtBandY(
+        layout.blocks,
+        milestoneBandStageYFromAccumulated(first.offsetY + first.height - 1),
+      ),
     ).toBe(GRP);
     expect(milestoneGroupIdAtBandY(layout.blocks, second.offsetY)).toBe(GRP_B);
-    expect(milestoneGroupIdAtBandY(layout.blocks, -1)).toBeNull();
     expect(
-      milestoneGroupIdAtBandY(layout.blocks, layout.totalHeight),
+      milestoneGroupIdAtBandY(
+        layout.blocks,
+        milestoneBandStageYFromAccumulated(-1),
+      ),
+    ).toBeNull();
+    expect(
+      milestoneGroupIdAtBandY(
+        layout.blocks,
+        milestoneBandStageYFromAccumulated(layout.totalHeight),
+      ),
     ).toBeNull();
   });
 });
@@ -297,7 +312,8 @@ describe("milestoneMarkGuideGeometry", () => {
   const diamondSize = 11;
   const fontSize = 11;
   const laneHeight = 26;
-  const laneCenterY = laneHeight / 2;
+  const laneCenterY = milestoneGroupLocalYFromLane(0, laneHeight);
+  const blockOffsetTop = milestoneBandStageYFromAccumulated(0);
 
   // spec: VIEW-04-GUIDE-LINE-GEOM
   it("underlines from diamond left through label gap to visible name width", () => {
@@ -306,7 +322,7 @@ describe("milestoneMarkGuideGeometry", () => {
       fontSize,
       "短い",
       laneCenterY,
-      0,
+      blockOffsetTop,
       laneHeight,
     );
     expect(guide.underlineX1).toBe(-diamondSize / 2);
@@ -320,7 +336,7 @@ describe("milestoneMarkGuideGeometry", () => {
   // spec: VIEW-04-GUIDE-LINE-GEOM
   it("extends band vertical line to the band bottom", () => {
     const bandTotal = 52;
-    const blockOffset = 26;
+    const blockOffset = milestoneBandStageYFromAccumulated(26);
     const guide = milestoneMarkGuideGeometry(
       diamondSize,
       fontSize,
@@ -340,7 +356,7 @@ describe("milestoneMarkGuideGeometry", () => {
       fontSize,
       "短い",
       laneCenterY,
-      0,
+      blockOffsetTop,
       laneHeight,
     );
     expect(guide.underlineY).toBeGreaterThan(diamondSize / 2);
@@ -360,7 +376,7 @@ describe("milestoneMarkGuideGeometry", () => {
       fontSize,
       truncated,
       laneCenterY,
-      0,
+      blockOffsetTop,
       laneHeight,
     );
     const fullGuide = milestoneMarkGuideGeometry(
@@ -368,7 +384,7 @@ describe("milestoneMarkGuideGeometry", () => {
       fontSize,
       "あ".repeat(30),
       laneCenterY,
-      0,
+      blockOffsetTop,
       laneHeight,
     );
     expect(guide.underlineX2).toBeLessThan(fullGuide.underlineX2);
@@ -380,7 +396,7 @@ describe("milestoneMarkGuideGeometry", () => {
       fontSize,
       "",
       laneCenterY,
-      0,
+      blockOffsetTop,
       laneHeight,
     );
     expect(guide.underlineX1).toBe(-diamondSize / 2);

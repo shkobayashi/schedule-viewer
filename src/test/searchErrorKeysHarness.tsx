@@ -42,6 +42,7 @@ import {
 } from "../model/hierarchyLevelEdit";
 import type { Member } from "../model/memberTypes";
 import type { MilestoneBandLayout } from "../features/milestone/model/milestoneBandLayout";
+import { milestoneBandStageYFromAccumulated } from "../features/milestone/model/milestoneBandY";
 import { parseScheduleText } from "../model/scheduleFile";
 import { BUILTIN_STATUS_ITEMS } from "../model/statusCatalog";
 import { SIDEBAR_WIDTH_KEY_STEP } from "../model/sidebarWidth";
@@ -88,12 +89,12 @@ function bandLayout(
 ): MilestoneBandLayout {
   const blocks = groups.map((group, index) => ({
     group,
-    offsetY: index * 24,
+    offsetY: milestoneBandStageYFromAccumulated(index * 24),
     height: 24,
     milestones: milestones.filter((milestone) => milestone.groupId === group.id),
     lanes: new Map<ScheduleId, number>(),
     displayLabels: new Map<ScheduleId, string>(),
-    centerYById: new Map<ScheduleId, number>(),
+    centerYById: new Map(),
   }));
   return {
     blocks,
