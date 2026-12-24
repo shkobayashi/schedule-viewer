@@ -5,7 +5,7 @@ import {
   layoutChartDomOverlay,
   type LayoutChartDomOverlayInput,
 } from "../model/chartOverlayLayout";
-import { useChartSpace } from "./ChartSpaceProvider";
+import { useChartSpace } from "./useChartSpace";
 
 export type ChartDomOverlayProps = Omit<LayoutChartDomOverlayInput, "space"> & {
   children: ReactNode;

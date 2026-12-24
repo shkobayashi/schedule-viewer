@@ -317,7 +317,7 @@ export async function readBubbleTailAnchorClient(
     if (!(overlay instanceof HTMLElement)) {
       throw new Error(`overlay not found: ${overlaySel}`);
     }
-    let tail: Element | null = null;
+    let tail: Element | null;
     if (id) {
       tail =
         overlay.querySelector(

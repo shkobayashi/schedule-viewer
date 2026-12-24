@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { createChartSpace } from "../model/chartDateScale";
 import { CHART_LAYER_CHART_BUBBLES, CHART_LAYER_EXPLAIN_BALLOONS } from "../model/chartLayers";
 import { ChartDomOverlay } from "./ChartDomOverlay";
-import { ChartSpaceProvider, useChartSpace } from "./ChartSpaceProvider";
+import { ChartSpaceProvider } from "./ChartSpaceProvider";
+import { useChartSpace } from "./useChartSpace";
 
 const origin = new Date(Date.UTC(2026, 0, 1));
 const pxPerDay = 40;
