@@ -1281,6 +1281,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `keeps the original groupId when the patch groupId is unknown` | EDIT-07 |
 | 同上 | `uses the preferred group when it exists` | EDIT-07 |
 | 同上 | `falls back to the first group when the preferred id is missing` | EDIT-07 |
+| `src/features/milestone/model/milestoneDragDeltaDays.test.ts` | `matches Math.round(deltaPx / pxPerDay) for half-day horizontal drags at 100 and 200 percent` | EDIT-07 |
 | `src/features/milestone/model/milestoneBandLayout.test.ts` | `stacks diamonds on the same day and reuses a lane after they end` | VIEW-04, EDIT-07 |
 | 同上 | `keeps a long name on one lane when the diamonds do not overlap` | VIEW-04 |
 | 同上 | `splits a lane when diamonds overlap` | VIEW-04 |

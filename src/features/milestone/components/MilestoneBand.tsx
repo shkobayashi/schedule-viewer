@@ -25,6 +25,7 @@ import { ExplanationTrialMilestonesLayer } from "./ExplanationTrialMilestonesLay
 import type { ExplanationTrialMilestoneLayout } from "../../../model/explainOverlayPatterns";
 import { lockKonvaDragAxis } from "../../../shared/chart-space/components/lockKonvaDragAxis";
 import { useChartSpace } from "../../../shared/chart-space/components/useChartSpace";
+import { milestoneDragDeltaDays } from "../model/milestoneDragDeltaDays";
 
 /** Konva の dblClickWindow と同じ。 */
 const MILESTONE_GUIDE_CLICK_DELAY_MS = 400;
@@ -36,7 +37,6 @@ type MilestoneBandProps = {
   laneHeight: number;
   diamondSize: number;
   fontSize: number;
-  pxPerDay: number;
   onMove: (id: ScheduleId, deltaDays: number) => void;
   onOpenEdit: (id: ScheduleId) => void;
   onContextMenu: (id: ScheduleId, x: number, y: number) => void;
@@ -68,7 +68,6 @@ export function MilestoneBand({
   laneHeight,
   diamondSize,
   fontSize,
-  pxPerDay,
   onMove,
   onOpenEdit,
   onContextMenu,
@@ -141,7 +140,6 @@ export function MilestoneBand({
                     milestoneBandTotalHeight={height}
                     diamondSize={diamondSize}
                     fontSize={fontSize}
-                    pxPerDay={pxPerDay}
                     guideOn={guideOn}
                     trialMoveActive={trialMoveActive}
                     diffMarked={diffMarkedMilestoneId === milestone.id}
@@ -197,7 +195,6 @@ function MilestoneMark({
   milestoneBandTotalHeight,
   diamondSize,
   fontSize,
-  pxPerDay,
   guideOn,
   onMove,
   onOpenEdit,
@@ -218,7 +215,6 @@ function MilestoneMark({
   milestoneBandTotalHeight: number;
   diamondSize: number;
   fontSize: number;
-  pxPerDay: number;
   guideOn: boolean;
   diffMarked: boolean;
   diffMarkStrokeWidth: number;
@@ -231,6 +227,7 @@ function MilestoneMark({
   linkMode: boolean;
   chart: ChartPalette;
 }) {
+  const { viewportXToDate } = useChartSpace();
   const groupRef = useRef<Konva.Group>(null);
   const originX = useRef(x);
   const dragMovedRef = useRef(false);
@@ -322,8 +319,9 @@ function MilestoneMark({
       }}
       onDragEnd={(e) => {
         const node = e.target;
-        const deltaPx = node.x() - originX.current;
-        const delta = Math.round(deltaPx / pxPerDay);
+        const startX = originX.current;
+        const endX = node.x();
+        const delta = milestoneDragDeltaDays(viewportXToDate, startX, endX);
         node.position({ x: originX.current, y });
         if (delta !== 0) {
           clearGuideClickDelay();

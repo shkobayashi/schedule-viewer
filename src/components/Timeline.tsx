@@ -920,7 +920,6 @@ export function Timeline({
             laneHeight={milestoneLaneHeight}
             diamondSize={milestoneDiamondSize}
             fontSize={milestoneFontSize}
-            pxPerDay={pxPerDay}
             linkMode={linkMode}
             containerRef={bandRef}
             onMove={onMoveMilestone}
