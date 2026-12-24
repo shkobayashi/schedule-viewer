@@ -93,4 +93,63 @@ describe("chartDateScale", () => {
     expect(contentX).toBe(120);
     expect(contentX).not.toBe(correctViewport);
   });
+
+  it("createChartSpace defaults scrollY and uiScale without changing date x", () => {
+    const pxPerDay = 40;
+    const scrollX = 80;
+    const space = createChartSpace({ origin, pxPerDay, scrollX });
+    const day3 = addDays(origin, 3);
+
+    expect(space.scrollY).toBe(0);
+    expect(space.uiScale).toBe(1);
+    expect(space.dateToContentX(day3)).toBe(120);
+    expect(space.contentYToViewportY(100)).toBe(100);
+  });
+
+  it("createChartSpace uses 40px header at uiScale 1 and 80px at uiScale 2", () => {
+    const space1 = createChartSpace({
+      origin,
+      pxPerDay: 40,
+      scrollX: 0,
+      uiScale: 1,
+    });
+    const space2 = createChartSpace({
+      origin,
+      pxPerDay: 40,
+      scrollX: 0,
+      uiScale: 2,
+    });
+    expect(space1.headerHeight).toBe(40);
+    expect(space2.headerHeight).toBe(80);
+    expect(space1.headerHeight).not.toBe(80);
+  });
+
+  it("createChartSpace does not multiply date x by uiScale", () => {
+    const day3 = addDays(origin, 3);
+    const pxPerDay = 40;
+    const space = createChartSpace({
+      origin,
+      pxPerDay,
+      scrollX: 0,
+      uiScale: 2,
+    });
+    expect(space.dateToContentX(day3)).toBe(120);
+    expect(space.dateToContentX(day3)).not.toBe(240);
+  });
+
+  it("createChartSpace keeps stage rects passed by the caller", () => {
+    const rects = {
+      header: { left: 12, top: 34 },
+      band: { left: 0, top: 74 },
+    };
+    const space = createChartSpace({
+      origin,
+      pxPerDay: 40,
+      scrollX: 0,
+      stageRects: rects,
+    });
+    expect(space.stageRects).toBe(rects);
+    expect(space.stageRects?.header).toEqual({ left: 12, top: 34 });
+    expect(space.stageRects?.body).toBeUndefined();
+  });
 });
