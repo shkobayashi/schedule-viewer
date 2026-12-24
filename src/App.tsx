@@ -5526,6 +5526,7 @@ function App() {
       className="app"
       style={{
         ["--s" as string]: uiScale,
+        ["--chart-header-height" as string]: `${headerHeight}px`,
         ["--sidebar-w" as string]: sidebarWidth,
         ["--diff-panel-inset" as string]: diffPanelInset,
         userSelect: "none",

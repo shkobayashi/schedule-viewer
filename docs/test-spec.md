@@ -606,6 +606,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `rounds the header height at 150 percent to 60` | — |
 | 同上 | `rounds the header height at 125 percent to 50` | — |
 | `src/shared/chart-space/model/chartHeaderCss.guard.test.ts` | `reads sidebar and timeline header height from the chart header css variable` | — |
+| 同上 | `sets the chart header height css variable on the app root` | — |
 | 同上 | `does not keep a 48px layout header height` | — |
 | `layoutSizes.test.ts` | `uses 40 as the layout header height` | — |
 | 同上 | `scales the header height to 40 at uiScale 1` | — |
