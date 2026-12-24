@@ -1102,12 +1102,7 @@ test.describe("playground milestone chart-space matrix", () => {
         { skipDayViewReset: true },
       );
       const pxPerDay = hoverMetrics.pxPerDay;
-      let scrollX: number;
-      try {
-        scrollX = (await readPlaygroundDayViewHorizontalMetrics(page)).scrollX;
-      } catch {
-        scrollX = (await readChartScrollXProbe(page)) ?? 0;
-      }
+      const scrollX = (await readPlaygroundDayViewHorizontalMetrics(page)).scrollX;
       await expect(page.locator(".milestone-hover-overlay")).toBeVisible({
         timeout: 10_000,
       });
