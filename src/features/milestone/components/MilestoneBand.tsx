@@ -274,7 +274,11 @@ function MilestoneMark({
       x={x}
       y={y}
       draggable={!linkMode}
-      dragBoundFunc={(pos) => ({ x: pos.x, y })}
+      dragBoundFunc={function (this: Konva.Node, pos) {
+        const parent = this.getParent();
+        const parentY = parent?.getAbsolutePosition().y ?? 0;
+        return { x: pos.x, y: parentY + y };
+      }}
       onMouseEnter={() => {
         if (linkMode) return;
         onHoverChange(true);
