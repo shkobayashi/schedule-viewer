@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { addDays, clamp, daysBetween } from "../model/dates";
+import {
+  dateToContentX,
+  dateToViewportX,
+  viewportXToDate,
+} from "../shared/chart-space/model/chartDateScale";
 import { scrollXForToday, scrollXToRevealTask } from "../model/chartScroll";
 import { resolveWheelScroll } from "../model/wheelScroll";
 import {
@@ -104,12 +109,12 @@ export function useTimelineView(
   ]);
 
   const dateToX = useCallback(
-    (d: Date) => daysBetween(drawStart, d) * pxPerDay - scrollX,
+    (d: Date) => dateToViewportX(drawStart, d, pxPerDay, scrollX),
     [drawStart, pxPerDay, scrollX],
   );
 
   const xToDate = useCallback(
-    (x: number) => addDays(drawStart, (x + scrollX) / pxPerDay),
+    (x: number) => viewportXToDate(drawStart, x, pxPerDay, scrollX),
     [drawStart, scrollX, pxPerDay],
   );
 
@@ -191,7 +196,7 @@ export function useTimelineView(
               viewportWidth,
             )
           : clamp(
-              daysBetween(drawStart, date) * pxPerDay - 40,
+              dateToContentX(drawStart, date, pxPerDay) - 40,
               0,
               Math.max(0, totalDays * pxPerDay - viewportWidth),
             );
