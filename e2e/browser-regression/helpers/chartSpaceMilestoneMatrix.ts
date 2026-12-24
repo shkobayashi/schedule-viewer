@@ -56,6 +56,7 @@ export const PLAYGROUND_TIMELINE_RANGE = computeTimelineRange(
   chartSpaceMilestoneMatrixFixture.categories ?? [],
   chartSpaceMilestoneMatrixFixture.milestones,
   "2026-12-24",
+  chartSpaceMilestoneMatrixFixture.outline,
 );
 export const PLAYGROUND_TIMELINE_START = PLAYGROUND_TIMELINE_RANGE.timelineStart;
 const SCROLL_AFTER_MIN_DELTA = 48;
@@ -795,6 +796,58 @@ async function readRoundedHeaderHeight(page: Page): Promise<number> {
     .evaluate((el) => Math.round(el.getBoundingClientRect().height));
 }
 
+async function readMilestoneBandStageOrigin(page: Page): Promise<{ left: number; top: number }> {
+  return page.evaluate((collector) => {
+    const stages = eval(collector) as Array<{
+      container?: () => HTMLElement | null;
+    }>;
+    for (const stage of stages) {
+      const container = stage.container?.();
+      if (!(container instanceof HTMLElement)) continue;
+      if (!container.closest(".milestone-band")) continue;
+      const rect = container.getBoundingClientRect();
+      return { left: Math.round(rect.left), top: Math.round(rect.top) };
+    }
+    throw new Error("milestone band konva stage missing");
+  }, KONVA_STAGE_COLLECTOR);
+}
+
+function milestoneBandViewportX(milestoneDate: string, pxPerDay: number, scrollX: number): number {
+  return daysBetween(PLAYGROUND_TIMELINE_START, parseDate(milestoneDate)) * pxPerDay - scrollX;
+}
+
+export async function expectedMilestoneDiamondScreenRect(
+  page: Page,
+  milestoneName: string,
+  uiScale: number,
+  pxPerDay: number,
+  scrollX: number,
+): Promise<ChartScreenRect> {
+  const milestone = milestoneRecordByName(milestoneName);
+  const typography = milestoneTypography(uiScale);
+  const bandLayout = bandLayoutForPlayground(pxPerDay, uiScale);
+  const centerY = bandLayout.centerYById.get(milestone.id);
+  if (centerY == null) {
+    throw new Error(`band centerY missing for ${milestoneName}`);
+  }
+  const viewportX = milestoneBandViewportX(milestone.date, pxPerDay, scrollX);
+  const stageOrigin = await readMilestoneBandStageOrigin(page);
+  const centerScreenX = stageOrigin.left + viewportX;
+  const centerScreenY = stageOrigin.top + centerY;
+  const left = Math.round(centerScreenX - typography.radius);
+  const top = Math.round(centerScreenY - typography.radius);
+  const right = Math.round(centerScreenX + typography.radius);
+  const bottom = Math.round(centerScreenY + typography.radius);
+  return {
+    left,
+    top,
+    right,
+    bottom,
+    width: right - left,
+    height: bottom - top,
+  };
+}
+
 async function readMaxHoverHeightPx(
   page: Page,
   headerHeight: number,
@@ -1162,16 +1215,9 @@ export async function expectedHoverOverlayScreenRect(
     throw new Error(`band centerY missing for ${milestoneName}`);
   }
 
-  const center = await readDiamondBandViewportCenter(
-    page,
-    milestoneName,
-    pxPerDay,
-    uiScale,
-    scrollX,
-  );
-  expectBandCenterMatchesLayout(center.y, centerY);
-  const labelX = center.x + center.radius + MILESTONE_LABEL_GAP;
-  const labelTopY = center.y - typography.fontSize / 2;
+  const viewportX = milestoneBandViewportX(milestone.date, pxPerDay, scrollX);
+  const labelX = viewportX + typography.radius + MILESTONE_LABEL_GAP;
+  const labelTopY = centerY - typography.fontSize / 2;
 
   const headerHeight = await readRoundedHeaderHeight(page);
   if (headerHeight !== PLAYGROUND_MATRIX_SCALES.find((s) => s.uiScale === uiScale)?.headerHeight) {
@@ -1210,14 +1256,6 @@ export async function expectedHoverOverlayScreenRect(
     width: Math.round(labelLayout.widthPx),
     height: Math.round(labelLayout.heightPx),
   };
-}
-
-function expectBandCenterMatchesLayout(centerY: number, layoutCenterY: number): void {
-  if (Math.round(centerY) !== Math.round(layoutCenterY)) {
-    throw new Error(
-      `band center y ${centerY} does not match layout ${layoutCenterY}`,
-    );
-  }
 }
 
 export async function expectedDiamondScreenTop(

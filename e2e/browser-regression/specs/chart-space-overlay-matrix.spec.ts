@@ -37,7 +37,6 @@ import {
   fullSchedulePath,
   chartSpaceMilestoneMatrixSchedulePath,
   openScheduleFile,
-  playgroundSchedulePath,
   readChartScrollXProbe,
   readHeaderGridSpacing,
   readMovableHeaderClientX,
@@ -49,6 +48,7 @@ import {
   hoverTruncatedMilestoneLabel,
   isoDatePlusDays,
   expectedHoverOverlayScreenRect,
+  expectedMilestoneDiamondScreenRect,
   scrollPlaygroundMilestoneAfter,
   preparePlaygroundMilestoneCell,
   ensurePlaygroundBandLabelTruncatedInLayout,
@@ -1095,13 +1095,6 @@ test.describe("playground milestone chart-space matrix", () => {
         cell.target.milestoneName,
         cell.scale.uiScale,
       );
-      let scrollXForOverlay: number;
-      try {
-        scrollXForOverlay = (await readPlaygroundDayViewHorizontalMetrics(page)).scrollX;
-      } catch {
-        scrollXForOverlay = (await readChartScrollXProbe(page)) ?? 0;
-      }
-
       const hoverMetrics = await hoverTruncatedMilestoneLabel(
         page,
         cell.target.milestoneName,
@@ -1109,7 +1102,12 @@ test.describe("playground milestone chart-space matrix", () => {
         { skipDayViewReset: true },
       );
       const pxPerDay = hoverMetrics.pxPerDay;
-      const scrollX = scrollXForOverlay;
+      let scrollX: number;
+      try {
+        scrollX = (await readPlaygroundDayViewHorizontalMetrics(page)).scrollX;
+      } catch {
+        scrollX = (await readChartScrollXProbe(page)) ?? 0;
+      }
       await expect(page.locator(".milestone-hover-overlay")).toBeVisible({
         timeout: 10_000,
       });
@@ -1126,6 +1124,27 @@ test.describe("playground milestone chart-space matrix", () => {
       expect(overlayRect.top).toBe(expected.top);
       expect(overlayRect.right).toBe(expected.right);
       expect(overlayRect.bottom).toBe(expected.bottom);
+
+      const diamondRect = await readPlaygroundKonvaMilestoneDiamondScreenRect(
+        page,
+        cell.target.milestoneName,
+        pxPerDay,
+        cell.scale.uiScale,
+      );
+      if (diamondRect == null) {
+        throw new Error(`konva milestone diamond missing: ${cell.target.milestoneName}`);
+      }
+      const expectedDiamond = await expectedMilestoneDiamondScreenRect(
+        page,
+        cell.target.milestoneName,
+        cell.scale.uiScale,
+        pxPerDay,
+        scrollX,
+      );
+      expect(diamondRect.left).toBe(expectedDiamond.left);
+      expect(diamondRect.top).toBe(expectedDiamond.top);
+      expect(diamondRect.right).toBe(expectedDiamond.right);
+      expect(diamondRect.bottom).toBe(expectedDiamond.bottom);
 
       const zIndex = await page.locator(".milestone-hover-overlay").evaluate((el) => {
         return Number(getComputedStyle(el).zIndex);
