@@ -59,7 +59,7 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | 層 | 置くもの | import してよい先 |
 | --- | --- | --- |
 | `src/operations/` | 操作 ID（`operationIds.ts`）、入口定義とラベル（`operationLabelLink.ts`）、パレット／☰／macOS ファイルメニューの dispatch（`dispatchPaletteCommand.ts`）。右クリックは `contextMenuItems.tsx` | `model`（ラベル・ショートカット定数など）。hooks / components は import しない |
-| `src/components/`、`App.tsx` | UI、Konva、ダイアログ。操作の**実行**は hooks のコールバック | `operations`（定義）、`hooks`、`model` |
+| `src/components/`、`App.tsx` | UI、Konva、ダイアログ。操作の**実行**は hooks のコールバック | `operations`（定義）、`hooks`、`model`、`src/shared/chart-space/model` |
 | `src/hooks/` | 状態、副作用、MCP 橋、ファイル | `model`、`src/shared/chart-space/model`、`operations`（入口定義の参照のみ可）。`components` は import しない |
 | `src/model/` | 純粋関数、型、検証、座標、書き出し生成 | 同層の model、`src/shared/chart-space/model`、各 `src/features/<feature>/model/` の公開モジュール（一覧の正は [eslint.config.js](../eslint.config.js)）。`hooks` / `components` / `operations` は import しない。機能の hooks / components / operations は import しない |
 | `src/shared/date/` | UTC 暦日の純粋計算 | なし（同層のみ） |
