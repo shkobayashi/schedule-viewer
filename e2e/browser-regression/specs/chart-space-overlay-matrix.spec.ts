@@ -244,141 +244,72 @@ async function readDayViewHorizontalMetrics(
   return { pxPerDay, scrollX, bodyStageLeft: probe.bodyStageLeft };
 }
 
-async function readTaskRowScreenRect(page: Page, taskName: string): Promise<ChartScreenRect> {
-  const dates = MATRIX_BAR_TASK_DATES[taskName];
-  if (dates == null) {
-    throw new Error(`matrix bar task dates missing: ${taskName}`);
-  }
-  return readDomScreenRect(
-    page,
-    `.sidebar-row.task[data-task-id="${dates.id}"]`,
-  );
+async function readChartTaskRowScreenRect(
+  page: Page,
+  taskId: string,
+): Promise<ChartScreenRect> {
+  const box = await page.evaluate((id) => {
+    const body = document.querySelector(".timeline-body");
+    if (!(body instanceof HTMLElement)) {
+      throw new Error("timeline-body missing");
+    }
+    const rowEl = document.querySelector(`.sidebar-row.task[data-task-id="${id}"]`);
+    if (!(rowEl instanceof HTMLElement)) {
+      throw new Error(`matrix bar task row missing: ${id}`);
+    }
+    const raw = body.getAttribute("data-timeline-task-anchors");
+    if (raw == null) {
+      throw new Error("data-timeline-task-anchors missing");
+    }
+    const anchors = JSON.parse(raw) as Array<{ id: string; y: number }>;
+    const anchor = anchors.find((entry) => entry.id === id);
+    if (anchor == null) {
+      throw new Error(`timeline live anchor missing: ${id}`);
+    }
+    const rowHeight = rowEl.getBoundingClientRect().height;
+    const bodyRect = body.getBoundingClientRect();
+    const rowCenterY = bodyRect.top + anchor.y;
+    const top = rowCenterY - rowHeight / 2;
+    const bottom = rowCenterY + rowHeight / 2;
+    const rowBox = rowEl.getBoundingClientRect();
+    return {
+      left: rowBox.left,
+      top,
+      right: rowBox.right,
+      bottom,
+    };
+  }, taskId);
+  return toChartScreenRect(box);
 }
 
-async function readMatrixBarVerticalEdgesFromRow(
-  page: Page,
-  taskName: string,
+function toChartScreenRect(box: {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}): ChartScreenRect {
+  const left = Math.round(box.left);
+  const top = Math.round(box.top);
+  const right = Math.round(box.right);
+  const bottom = Math.round(box.bottom);
+  return {
+    left,
+    top,
+    right,
+    bottom,
+    width: right - left,
+    height: bottom - top,
+  };
+}
+
+function matrixBarVerticalEdgesFromRow(
   rowRect: ChartScreenRect,
-): Promise<{ top: number; bottom: number }> {
-  const rowCenterY = Math.round((rowRect.top + rowRect.bottom) / 2);
-  return page.evaluate(
-    ({ name, centerY, collector, layoutBarHeight }) => {
-      const uiScaleRaw = getComputedStyle(document.documentElement)
-        .getPropertyValue("--s")
-        .trim();
-      const uiScale = Number(uiScaleRaw) || 1;
-      const expectedBarHeight = Math.round(layoutBarHeight * uiScale);
-      const taskRows = [...document.querySelectorAll(".sidebar-row.task")];
-      const rowIndex = taskRows.findIndex((el) => el.textContent?.includes(name));
-      const stages = eval(collector) as Array<{
-        container?: () => HTMLElement | null;
-        find: (selector: string) => Array<{
-          width?: () => number;
-          height?: () => number;
-          getAbsoluteTransform?: () => {
-            point: (pt: { x: number; y: number }) => { x: number; y: number };
-          };
-        }>;
-      }>;
-      const minBarWidth = 12;
-      const rectScreenBox = (
-        stageRect: DOMRect,
-        rect: {
-          width?: () => number;
-          height?: () => number;
-          getAbsoluteTransform?: () => {
-            point: (pt: { x: number; y: number }) => { x: number; y: number };
-          };
-        },
-      ) => {
-        const w = rect.width?.() ?? 0;
-        const h = rect.height?.() ?? 0;
-        const transform = rect.getAbsoluteTransform?.();
-        const topLeft = transform?.point({ x: 0, y: 0 }) ?? { x: 0, y: 0 };
-        const bottomRight = transform?.point({ x: w, y: h }) ?? { x: w, y: h };
-        return {
-          w,
-          h,
-          top: stageRect.top + Math.min(topLeft.y, bottomRight.y),
-          bottom: stageRect.top + Math.max(topLeft.y, bottomRight.y),
-        };
-      };
-      const groupCenterY = (
-        stageRect: DOMRect,
-        group: {
-          find: (selector: string) => Array<{
-            width?: () => number;
-            height?: () => number;
-            getAbsoluteTransform?: () => {
-              point: (pt: { x: number; y: number }) => { x: number; y: number };
-            };
-          }>;
-        },
-      ) => {
-        let bestBody: ReturnType<typeof rectScreenBox> | null = null;
-        for (const rect of group.find("Rect")) {
-          const box = rectScreenBox(stageRect, rect);
-          if (box.w < minBarWidth || box.h !== expectedBarHeight) continue;
-          if (!bestBody || box.w > bestBody.w) bestBody = box;
-        }
-        return bestBody == null ? null : (bestBody.top + bestBody.bottom) / 2;
-      };
-      for (const stage of stages) {
-        const container = stage.container?.();
-        if (!(container instanceof HTMLElement)) continue;
-        if (!container.closest(".timeline-body")) continue;
-        const stageRect = container.getBoundingClientRect();
-        const taskBars = stage.find(".task-bar") as Array<{
-          find: (selector: string) => Array<{
-            width?: () => number;
-            height?: () => number;
-            getAbsoluteTransform?: () => {
-              point: (pt: { x: number; y: number }) => { x: number; y: number };
-            };
-          }>;
-        }>;
-        const rankedGroups = taskBars
-          .map((group) => ({
-            group,
-            centerY: groupCenterY(stageRect, group),
-          }))
-          .filter((entry): entry is { group: (typeof taskBars)[number]; centerY: number } =>
-            entry.centerY != null,
-          )
-          .sort((a, b) => a.centerY - b.centerY);
-        if (rankedGroups.length === 0) continue;
-        const pick =
-          rowIndex >= 0 && rowIndex < rankedGroups.length
-            ? rankedGroups[rowIndex]!
-            : rankedGroups.reduce((best, entry) =>
-                Math.abs(entry.centerY - centerY) < Math.abs(best.centerY - centerY)
-                  ? entry
-                  : best,
-              rankedGroups[0]!);
-        let bestBody: ReturnType<typeof rectScreenBox> | null = null;
-        for (const rect of pick.group.find("Rect")) {
-          const box = rectScreenBox(stageRect, rect);
-          if (box.w < minBarWidth || box.h !== expectedBarHeight) continue;
-          if (!bestBody || box.w > bestBody.w) bestBody = box;
-        }
-        if (bestBody != null) {
-          return {
-            top: Math.round(bestBody.top),
-            bottom: Math.round(bestBody.bottom),
-          };
-        }
-      }
-      const barHeight = Math.round(layoutBarHeight * uiScale);
-      const top = Math.round(centerY - barHeight / 2);
-      return { top, bottom: top + barHeight };
-    },
-    {
-      name: taskName,
-      centerY: rowCenterY,
-      collector: KONVA_STAGE_COLLECTOR,
-      layoutBarHeight: LAYOUT_BAR_HEIGHT,
-    },
-  );
+  uiScale: number,
+): { top: number; bottom: number } {
+  const barHeight = Math.round(LAYOUT_BAR_HEIGHT * uiScale);
+  const rowCenterY = rowRect.top + rowRect.height / 2;
+  const top = Math.round(rowCenterY - barHeight / 2);
+  return { top, bottom: top + barHeight };
 }
 
 function expectedBarScreenRect(input: {
@@ -428,8 +359,8 @@ async function readExpectedBarScreenRect(
     throw new Error(`matrix bar task dates missing: ${taskName}`);
   }
   const metrics = await readDayViewHorizontalMetrics(page, REGRESSION_TIMELINE_START);
-  const rowRect = await readTaskRowScreenRect(page, taskName);
-  const verticalEdges = await readMatrixBarVerticalEdgesFromRow(page, taskName, rowRect);
+  const rowRect = await readChartTaskRowScreenRect(page, dates.id);
+  const verticalEdges = matrixBarVerticalEdgesFromRow(rowRect, uiScale);
   return expectedBarScreenRect({
     timelineStart: REGRESSION_TIMELINE_START,
     start: dates.start,
