@@ -309,4 +309,91 @@ describe("chartSpaceConcreteTable", () => {
       zIndex: 4,
     });
   });
+
+  it("reads branch paths from the shared fixture as concrete values", () => {
+    const {
+      origin,
+      pxPerDay,
+      scrollX,
+      scrollY,
+      uiScale,
+      milestoneBandHeight,
+      gap,
+      chartWidth,
+      viewportAnchorX,
+      viewportAnchorY,
+      totalDays,
+      visibleWidth,
+      marginPx,
+    } = fixture;
+
+    expect(chartDayIndexAtViewportX(101, 0, 18)).toBeNull();
+    expect(isoDateAtChartX(origin, 101, 0, 18, 53)).toBeNull();
+    expect(isoDateAtChartX(origin, scrollX, pxPerDay, -110, totalDays)).toBeNull();
+    expect(isoDateAtChartX(origin, scrollX, pxPerDay, 800, totalDays)).toBeNull();
+    expect(visibleDayIndexRange(101, 0, 51, 53, 34)).toEqual({
+      start: 0,
+      end: 53,
+    });
+    expect(timelineHeaderScrollAnchorDay(101, 0, 53)).toBe(52);
+    expect(timelineHeaderScrollAnchorDay(900, 17, 53)).toBe(52);
+    expect(timelineHeaderScrollAnchorDay(0, 17, 53)).toBe(0);
+    expect(visibleDayIndexRange(20, 17, 51, 53, 34)).toEqual({
+      start: 0,
+      end: 7,
+    });
+    expect(visibleDayIndexRange(900, 17, 51, 53, 34)).toEqual({
+      start: 50,
+      end: 53,
+    });
+
+    const space = createChartSpace({
+      origin,
+      pxPerDay,
+      scrollX,
+      scrollY,
+      uiScale,
+      milestoneBandHeight,
+    });
+
+    const wideOverlay = layoutChartDomOverlay({
+      space,
+      coordSpace: "viewport",
+      stage: "band",
+      anchor: { x: viewportAnchorX, y: viewportAnchorY },
+      placement: "above-center",
+      allowHeaderOverflow: true,
+      size: { width: 410, height: 18 },
+      chartWidth,
+      layer: CHART_LAYER_CHART_BUBBLES,
+      gap,
+    });
+    expect(wideOverlay).toEqual({
+      left: 0,
+      top: 50,
+      width: 410,
+      height: 18,
+      zIndex: 4,
+    });
+
+    const headerNoClamp = layoutChartDomOverlay({
+      space,
+      coordSpace: "viewport",
+      stage: "band",
+      anchor: { x: viewportAnchorX, y: viewportAnchorY },
+      placement: "below-center",
+      allowHeaderOverflow: false,
+      size: { width: 42, height: 18 },
+      chartWidth,
+      layer: CHART_LAYER_CHART_BUBBLES,
+      gap,
+    });
+    expect(headerNoClamp).toEqual({
+      left: 76,
+      top: 90,
+      width: 42,
+      height: 18,
+      zIndex: 4,
+    });
+  });
 });
