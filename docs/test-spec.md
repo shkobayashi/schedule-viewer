@@ -153,6 +153,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `chart-space-layout.spec.ts` | matches timeline header css height to the header stage at 100 and 200 percent | VIEW-04 |
 | `chart-space-layout.spec.ts` | matches timeline body height to the body stage at 100 and 200 percent | VIEW-04 |
 | `chart-space-layout.spec.ts` | keeps first and later group milestone y while dragging horizontally at 100 and 200 percent | EDIT-07 |
+| `chart-space-screen-rect.spec.ts` | matches milestone diamond screen rect to the diamond center and radius in integer pixels | VIEW-04 |
+| `chart-space-screen-rect.spec.ts` | matches task bar screen rect to the bar body in integer pixels | VIEW-04 |
 | `chart-space-overlay-matrix.spec.ts` | keeps chart bubble tail anchors on bar and diamond attach points across the chart-space matrix | VIEW-04, EDIT-24 |
 | `sidebar-bubble-diff-strip.spec.ts` | shows the diff strip handle after adding a bubble to a saved file | FILE-07, EDIT-24 |
 | `sidebar-bubble-visible-after-add.spec.ts` | long schedule bubble is visible and hit-testable after context-menu add | EDIT-24 |
@@ -647,6 +649,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `does not treat a later group relative y as band absolute y` | — |
 | 同上 | `uses explain balloon z-index above chart bubbles` | — |
 | 同上 | `does not multiply overlay size by uiScale` | — |
+| 同上 | `subtracts scrollY once when coordSpace is content` | — |
+| 同上 | `does not subtract scrollY when coordSpace is viewport` | — |
+| 同上 | `places an above-center overlay from viewport body coordinates` | — |
 | `src/shared/chart-space/components/lockKonvaDragAxis.test.ts` | `keeps the node absolute y and uses the proposed x` | EDIT-07 |
 | 同上 | `does not return a group-relative y as the absolute y` | EDIT-07 |
 | 同上 | `does not keep the proposed absolute y when it differs from the node` | EDIT-07 |

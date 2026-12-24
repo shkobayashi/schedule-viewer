@@ -230,6 +230,77 @@ describe("chartOverlayLayout", () => {
     expect(explain.zIndex).toBe(6);
   });
 
+  it("subtracts scrollY once when coordSpace is content", () => {
+    const space = createChartSpace({
+      origin,
+      pxPerDay,
+      scrollX: 0,
+      scrollY: 32,
+      uiScale: 1,
+      milestoneBandHeight: 52,
+    });
+    const layout = layoutChartDomOverlay({
+      space,
+      coordSpace: "content",
+      stage: "band",
+      anchor: { x: 100, y: 100 },
+      placement: "above-center",
+      allowHeaderOverflow: true,
+      size: { width: 40, height: 20 },
+      chartWidth: 400,
+      layer: CHART_LAYER_CHART_BUBBLES,
+      gap: 0,
+    });
+
+    expect(layout.top).toBe(88);
+    expect(layout.top).not.toBe(120);
+    expect(layout.top).not.toBe(56);
+  });
+
+  it("does not subtract scrollY when coordSpace is viewport", () => {
+    const space = createChartSpace({
+      origin,
+      pxPerDay,
+      scrollX: 0,
+      scrollY: 32,
+      uiScale: 1,
+      milestoneBandHeight: 52,
+    });
+    const layout = layoutChartDomOverlay({
+      space,
+      coordSpace: "viewport",
+      stage: "band",
+      anchor: { x: 100, y: 10 },
+      placement: "above-center",
+      allowHeaderOverflow: true,
+      size: { width: 40, height: 20 },
+      chartWidth: 400,
+      layer: CHART_LAYER_CHART_BUBBLES,
+      gap: 0,
+    });
+
+    expect(layout.top).toBe(30);
+  });
+
+  it("places an above-center overlay from viewport body coordinates", () => {
+    const space = spaceAtUiScale1();
+    const layout = layoutChartDomOverlay({
+      space,
+      coordSpace: "viewport",
+      stage: "body",
+      anchor: { x: 100, y: 8 },
+      placement: "above-center",
+      allowHeaderOverflow: true,
+      size: { width: 40, height: 20 },
+      chartWidth: 400,
+      layer: CHART_LAYER_CHART_BUBBLES,
+      gap: 0,
+    });
+
+    expect(layout.top).toBe(80);
+    expect(layout.top).not.toBe(28);
+  });
+
   it("does not multiply overlay size by uiScale", () => {
     const space = createChartSpace({
       origin,

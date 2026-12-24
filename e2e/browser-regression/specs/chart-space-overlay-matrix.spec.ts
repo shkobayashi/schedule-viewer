@@ -91,6 +91,112 @@ function targetCenter(rect: ChartScreenRect): { x: number; y: number } {
   };
 }
 
+async function readMilestoneDiamondGeometricSize(
+  page: Page,
+  milestoneName: string,
+): Promise<{ width: number; height: number; center: { x: number; y: number } }> {
+  const geometry = await readMilestoneDiamondGeometryClientRect(page, milestoneName);
+  return {
+    width: geometry.width,
+    height: geometry.height,
+    center: {
+      x: geometry.left + Math.floor((geometry.width - 1) / 2),
+      y: geometry.top + Math.floor((geometry.height - 1) / 2),
+    },
+  };
+}
+
+async function readMilestoneDiamondGeometryClientRect(
+  page: Page,
+  milestoneName: string,
+): Promise<{
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+  width: number;
+  height: number;
+}> {
+  return page.evaluate(
+    ({ label, collector }) => {
+      const stages = eval(collector) as Array<{
+        container?: () => HTMLElement | null;
+        find: (selector: string) => Array<{
+          sides?: () => number;
+          radius?: () => number;
+          getAbsolutePosition?: () => { x: number; y: number };
+          text?: () => string;
+        }>;
+      }>;
+      for (const stage of stages) {
+        const container = stage.container?.();
+        if (!(container instanceof HTMLElement)) continue;
+        if (!container.closest(".milestone-band")) continue;
+        const stageRect = container.getBoundingClientRect();
+        const diamonds = stage.find("RegularPolygon");
+        const texts = stage.find("Text");
+        const labelIndex = texts.findIndex((node) => {
+          const text = node.text?.() ?? "";
+          return text === label || text.includes(label);
+        });
+        if (labelIndex < 0) continue;
+        const text = texts[labelIndex]!;
+        const textPos = text.getAbsolutePosition?.() ?? { x: 0, y: 0 };
+        let best: {
+          dist: number;
+          centerX: number;
+          centerY: number;
+          radius: number;
+        } | null = null;
+        for (const diamond of diamonds) {
+          if ((diamond.sides?.() ?? 0) !== 4) continue;
+          const pos = diamond.getAbsolutePosition?.() ?? { x: 0, y: 0 };
+          const dist = Math.hypot(pos.x - textPos.x, pos.y - textPos.y);
+          const radius = diamond.radius?.() ?? 0;
+          const candidate = {
+            dist,
+            centerX: stageRect.left + pos.x,
+            centerY: stageRect.top + pos.y,
+            radius,
+          };
+          if (!best || candidate.dist < best.dist) best = candidate;
+        }
+        if (!best) continue;
+        const left = Math.round(best.centerX - best.radius);
+        const right = Math.round(best.centerX + best.radius);
+        const top = Math.round(best.centerY - best.radius);
+        const bottom = Math.round(best.centerY + best.radius);
+        return {
+          left,
+          top,
+          right,
+          bottom,
+          width: right - left,
+          height: bottom - top,
+        };
+      }
+      throw new Error(`Konva milestone diamond not found for ${label}`);
+    },
+    {
+      label: milestoneName,
+      collector: `(() => {
+  const globalKonva = window.Konva;
+  if (globalKonva && globalKonva.stages && globalKonva.stages.length) {
+    return globalKonva.stages;
+  }
+  const stages = [];
+  for (const canvas of document.querySelectorAll("canvas")) {
+    if (canvas.konvaStage) stages.push(canvas.konvaStage);
+    const internal = canvas._canvas;
+    const fromInternal = internal && (internal.getStage ? internal.getStage() : internal.stage);
+    if (fromInternal) stages.push(fromInternal);
+  }
+  return stages;
+})()`,
+    },
+  );
+}
+
 async function readHorizontalScrollProbe(page: Page): Promise<number | null> {
   return (await readMovableHeaderClientX(page)) ?? (await readChartScrollXProbe(page));
 }
@@ -578,6 +684,36 @@ test("keeps chart bubble tail anchors on bar and diamond attach points across th
     assertAttachOnEdge(bubble.attachSide, anchor, measuredTarget);
     if (cell.target.kind === "bar") {
       assertAnchorWithinBar(anchor, measuredTarget);
+    }
+    if (cell.target.kind === "milestone") {
+      const pointer = await pointerOnMilestoneDiamond(page, cell.target.milestoneName);
+      if (!pointer) {
+        throw new Error(`milestone diamond missing: ${cell.target.milestoneName}`);
+      }
+      const geometryRect = await readMilestoneDiamondGeometryClientRect(
+        page,
+        cell.target.milestoneName,
+      );
+      const geometric = await readMilestoneDiamondGeometricSize(
+        page,
+        cell.target.milestoneName,
+      );
+      expect(measuredTarget.width).toBe(geometric.width);
+      expect(measuredTarget.height).toBe(geometric.height);
+      expect(measuredTarget.left).toBe(geometryRect.left);
+      expect(measuredTarget.top).toBe(geometryRect.top);
+      expect(measuredTarget.right).toBe(geometryRect.right);
+      expect(measuredTarget.bottom).toBe(geometryRect.bottom);
+      const measuredCenter = targetCenter(measuredTarget);
+      const geometryCenter = targetCenter(geometryRect);
+      expect(measuredCenter.x).toBe(geometryCenter.x);
+      expect(measuredCenter.y).toBe(geometryCenter.y);
+      const pointerX = Math.round(pointer.x);
+      const pointerY = Math.round(pointer.y);
+      expect(pointerX).toBeGreaterThanOrEqual(measuredTarget.left);
+      expect(pointerX).toBeLessThanOrEqual(measuredTarget.right);
+      expect(pointerY).toBeGreaterThanOrEqual(measuredTarget.top);
+      expect(pointerY).toBeLessThanOrEqual(measuredTarget.bottom);
     }
 
     await assertBubbleDefaultLayout(

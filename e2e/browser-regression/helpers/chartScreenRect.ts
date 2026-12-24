@@ -243,13 +243,11 @@ export async function readKonvaMilestoneDiamondScreenRect(
         container?: () => HTMLElement | null;
         find: (selector: string) => Array<{
           sides?: () => number;
-          radius?: () => number;
-          width?: () => number;
-          height?: () => number;
           getAbsolutePosition?: () => { x: number; y: number };
-          getAbsoluteTransform?: () => {
-            point: (pt: { x: number; y: number }) => { x: number; y: number };
-          };
+          getClientRect?: (config?: {
+            skipStroke?: boolean;
+            skipShadow?: boolean;
+          }) => { x: number; y: number; width: number; height: number };
           text?: () => string;
         }>;
       }>;
@@ -278,16 +276,14 @@ export async function readKonvaMilestoneDiamondScreenRect(
           if ((diamond.sides?.() ?? 0) !== 4) continue;
           const pos = diamond.getAbsolutePosition?.() ?? { x: 0, y: 0 };
           const dist = Math.hypot(pos.x - textPos.x, pos.y - textPos.y);
-          const radius = diamond.radius?.() ?? 0;
-          const w = diamond.width?.() ?? radius * 2;
-          const h = diamond.height?.() ?? radius * 2;
-          const transform = diamond.getAbsoluteTransform?.();
-          const topLeft = transform?.point({ x: 0, y: 0 }) ?? { x: pos.x - w / 2, y: pos.y - h / 2 };
-          const bottomRight = transform?.point({ x: w, y: h }) ?? { x: pos.x + w / 2, y: pos.y + h / 2 };
-          const left = stageRect.left + Math.min(topLeft.x, bottomRight.x);
-          const right = stageRect.left + Math.max(topLeft.x, bottomRight.x);
-          const top = stageRect.top + Math.min(topLeft.y, bottomRight.y);
-          const bottom = stageRect.top + Math.max(topLeft.y, bottomRight.y);
+          const clientRect = diamond.getClientRect?.({
+            skipStroke: true,
+            skipShadow: true,
+          }) ?? { x: 0, y: 0, width: 0, height: 0 };
+          const left = stageRect.left + clientRect.x;
+          const top = stageRect.top + clientRect.y;
+          const right = stageRect.left + clientRect.x + clientRect.width;
+          const bottom = stageRect.top + clientRect.y + clientRect.height;
           const candidate = { dist, left, top, right, bottom };
           if (!best || candidate.dist < best.dist) best = candidate;
         }
