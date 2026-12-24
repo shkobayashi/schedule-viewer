@@ -14,16 +14,22 @@ import {
 } from "../model/milestoneBandLayout";
 import type { ChartPalette, ResolvedColorScheme } from "../../../model/palette";
 import type { Milestone, ScheduleId } from "../../../model/types";
+import { milestoneMarkGroupX } from "../../../model/taskBarLayout";
 import {
-  milestoneMarkGroupX,
-  milestoneMarkLaneCenterY,
-} from "../../../model/taskBarLayout";
+  milestoneGroupLocalYFromLane,
+  type MilestoneBandStageY,
+  type MilestoneGroupLocalY,
+} from "../model/milestoneBandY";
 import type { ExplanationMarkHole } from "../../../model/explainOverlayLayout";
 import type { MilestoneHoverState } from "../model/milestoneHoverLabel";
 import { ExplanationKonvaVeilLayer } from "../../../components/ExplanationKonvaVeil";
 import { ExplanationTrialMilestonesLayer } from "./ExplanationTrialMilestonesLayer";
 import type { ExplanationTrialMilestoneLayout } from "../../../model/explainOverlayPatterns";
 import { lockKonvaDragAxis } from "../../../shared/chart-space/components/lockKonvaDragAxis";
+import { useChartSpace } from "../../../shared/chart-space/components/useChartSpace";
+import { clientToStage } from "../../../shared/chart-space/model/chartClientMap";
+import { milestoneDragDeltaDays } from "../model/milestoneDragDeltaDays";
+import { MILESTONE_BAND_OFFSCREEN_CULL_PX } from "../../../model/layoutSizes";
 
 /** Konva の dblClickWindow と同じ。 */
 const MILESTONE_GUIDE_CLICK_DELAY_MS = 400;
@@ -35,8 +41,6 @@ type MilestoneBandProps = {
   laneHeight: number;
   diamondSize: number;
   fontSize: number;
-  pxPerDay: number;
-  dateToX: (d: Date) => number;
   onMove: (id: ScheduleId, deltaDays: number) => void;
   onOpenEdit: (id: ScheduleId) => void;
   onContextMenu: (id: ScheduleId, x: number, y: number) => void;
@@ -68,8 +72,6 @@ export function MilestoneBand({
   laneHeight,
   diamondSize,
   fontSize,
-  pxPerDay,
-  dateToX,
   onMove,
   onOpenEdit,
   onContextMenu,
@@ -88,6 +90,7 @@ export function MilestoneBand({
   explanationTrialMilestones = [],
   milestoneIdsWithTrialMove,
 }: MilestoneBandProps) {
+  const { dateToViewportX, stageRects } = useChartSpace();
   return (
     <div className="milestone-band" style={{ height }} ref={containerRef}>
       <Stage
@@ -97,9 +100,22 @@ export function MilestoneBand({
         onContextMenu={(e) => {
           e.evt.preventDefault();
           if (linkMode) return;
-          const pos = e.target.getStage()?.getPointerPosition();
-          if (!pos) return;
-          onEmptyContextMenu(pos.x, e.evt.clientX, e.evt.clientY, pos.y);
+          const bandOrigin = stageRects?.band;
+          let chartX: number;
+          let bandY: number;
+          if (bandOrigin) {
+            ({ x: chartX, y: bandY } = clientToStage(
+              e.evt.clientX,
+              e.evt.clientY,
+              bandOrigin,
+            ));
+          } else {
+            const pos = e.target.getStage()?.getPointerPosition();
+            if (!pos) return;
+            chartX = pos.x;
+            bandY = pos.y;
+          }
+          onEmptyContextMenu(chartX, e.evt.clientX, e.evt.clientY, bandY);
         }}
       >
         <Layer>
@@ -121,9 +137,10 @@ export function MilestoneBand({
               ) : null}
               {block.milestones.map((milestone) => {
                 const lane = block.lanes.get(milestone.id) ?? 0;
-                const x = milestoneMarkGroupX(milestone.date, dateToX);
-                const y = milestoneMarkLaneCenterY(lane, laneHeight);
-                if (x < -180 || x > width + 40) return null;
+                const x = milestoneMarkGroupX(milestone.date, dateToViewportX);
+                const y = milestoneGroupLocalYFromLane(lane, laneHeight);
+                if (x < -180 || x > width + MILESTONE_BAND_OFFSCREEN_CULL_PX)
+                  return null;
                 const displayName =
                   bandLayout.displayLabels.get(milestone.id) ?? milestone.name;
                 const showHover = displayName !== milestone.name;
@@ -141,7 +158,6 @@ export function MilestoneBand({
                     milestoneBandTotalHeight={height}
                     diamondSize={diamondSize}
                     fontSize={fontSize}
-                    pxPerDay={pxPerDay}
                     guideOn={guideOn}
                     trialMoveActive={trialMoveActive}
                     diffMarked={diffMarkedMilestoneId === milestone.id}
@@ -197,7 +213,6 @@ function MilestoneMark({
   milestoneBandTotalHeight,
   diamondSize,
   fontSize,
-  pxPerDay,
   guideOn,
   onMove,
   onOpenEdit,
@@ -213,12 +228,11 @@ function MilestoneMark({
   milestone: Milestone;
   displayName: string;
   x: number;
-  y: number;
-  blockOffsetY: number;
+  y: MilestoneGroupLocalY;
+  blockOffsetY: MilestoneBandStageY;
   milestoneBandTotalHeight: number;
   diamondSize: number;
   fontSize: number;
-  pxPerDay: number;
   guideOn: boolean;
   diffMarked: boolean;
   diffMarkStrokeWidth: number;
@@ -231,6 +245,7 @@ function MilestoneMark({
   linkMode: boolean;
   chart: ChartPalette;
 }) {
+  const { viewportXToDate } = useChartSpace();
   const groupRef = useRef<Konva.Group>(null);
   const originX = useRef(x);
   const dragMovedRef = useRef(false);
@@ -322,8 +337,9 @@ function MilestoneMark({
       }}
       onDragEnd={(e) => {
         const node = e.target;
-        const deltaPx = node.x() - originX.current;
-        const delta = Math.round(deltaPx / pxPerDay);
+        const startX = originX.current;
+        const endX = node.x();
+        const delta = milestoneDragDeltaDays(viewportXToDate, startX, endX);
         node.position({ x: originX.current, y });
         if (delta !== 0) {
           clearGuideClickDelay();

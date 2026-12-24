@@ -92,6 +92,10 @@ export const playgroundMembersPath = path.join(
   "examples/playground.members.json",
 );
 export const playgroundSchedulePath = path.join(repoRoot, "examples/playground.schedule.json");
+export const chartSpaceMilestoneMatrixSchedulePath = path.join(
+  repoRoot,
+  "e2e/browser-regression/fixtures/chart-space-milestone-matrix.schedule.json",
+);
 export const colorsSchedulePath = path.join(repoRoot, "examples/colors/schedule.json");
 export const colorsCatalogPath = path.join(repoRoot, "examples/colors/colors.json");
 

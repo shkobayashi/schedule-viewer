@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseDate, isoDate } from "../../../model/dates";
 import {
+  chartPxToDays,
   createChartSpace,
   dateToContentX,
   dateToViewportX,
@@ -16,6 +17,17 @@ const scales = [
 ] as const;
 
 describe("chartDateScale", () => {
+  it("divides pixels by pxPerDay with chartPxToDays", () => {
+    expect(chartPxToDays(80, 40)).toBe(2);
+    expect(chartPxToDays(66, 22)).toBe(3);
+  });
+
+  it("uses 0.5 as the minimum day width in chartPxToDays", () => {
+    expect(chartPxToDays(10, 0)).toBe(20);
+    expect(chartPxToDays(10, 0.25)).toBe(20);
+    expect(chartPxToDays(10, 40)).toBe(0.25);
+  });
+
   it("maps origin date to content x 0 and day 3 to 3 times pxPerDay", () => {
     expect(dateToContentX(origin, origin, 40)).toBe(0);
     const day3 = addDays(origin, 3);

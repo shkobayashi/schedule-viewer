@@ -239,6 +239,13 @@ export async function readKonvaMilestoneDiamondScreenRect(
 ): Promise<ChartScreenRect> {
   const box = await page.evaluate(
     ({ label, collector }) => {
+      const matchesLabel = (text: string, fullLabel: string): boolean => {
+        if (text === fullLabel || text.includes(fullLabel) || fullLabel.includes(text)) {
+          return true;
+        }
+        const prefix = text.replace(/…$/, "");
+        return prefix.length > 0 && fullLabel.startsWith(prefix);
+      };
       const stages = eval(collector) as Array<{
         container?: () => HTMLElement | null;
         find: (selector: string) => Array<{
@@ -260,7 +267,7 @@ export async function readKonvaMilestoneDiamondScreenRect(
         const texts = stage.find("Text");
         const labelIndex = texts.findIndex((node) => {
           const text = node.text?.() ?? "";
-          return text === label || text.includes(label);
+          return matchesLabel(text, label);
         });
         if (labelIndex < 0) continue;
         const text = texts[labelIndex]!;

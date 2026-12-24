@@ -11,6 +11,8 @@ export const LAYOUT_ROW_HEIGHT_COMPACT = 26;
 export const LAYOUT_BAR_HEIGHT = 20;
 export const LAYOUT_BAR_HEIGHT_COMPACT = 16;
 export const LAYOUT_MILESTONE_LANE_HEIGHT = 26;
+/** 帯の左右で、画面外のマイルストン印を描かない余白。 */
+export const MILESTONE_BAND_OFFSCREEN_CULL_PX = 40;
 
 export function rowHeightForDensity(density: RowDensity): number {
   return density === "compact" ? LAYOUT_ROW_HEIGHT_COMPACT : LAYOUT_ROW_HEIGHT;

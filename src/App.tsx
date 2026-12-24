@@ -365,6 +365,7 @@ import {
   toggleMilestoneGuideLinesForGroup,
   type MilestoneBandLayout,
 } from "./features/milestone/model/milestoneBandLayout";
+import { milestoneBandStageYFromAccumulated } from "./features/milestone/model/milestoneBandY";
 import type { ChartPointer } from "./model/chartHitTest";
 import {
   layoutStickyHeaders,
@@ -5306,7 +5307,10 @@ function App() {
       if (date == null) return;
       const groupId =
         bandY != null
-          ? milestoneGroupIdAtBandY(milestoneBandLayout.blocks, bandY)
+          ? milestoneGroupIdAtBandY(
+              milestoneBandLayout.blocks,
+              milestoneBandStageYFromAccumulated(bandY),
+            )
           : null;
       setContextMenu({
         kind: "addMilestone",

@@ -18,6 +18,10 @@ export function dateToContentX(
   return daysBetween(origin, date) * pxPerDay;
 }
 
+export function chartPxToDays(px: number, pxPerDay: number): number {
+  return px / Math.max(pxPerDay, 0.5);
+}
+
 export function dateToViewportX(
   origin: Date,
   date: Date,

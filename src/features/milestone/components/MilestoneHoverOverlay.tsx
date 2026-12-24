@@ -8,12 +8,14 @@ import {
 } from "../model/milestoneHoverLabel";
 import { KONVA_FONT_FAMILY } from "../../../model/fontStack";
 import type { ChartPalette } from "../../../model/palette";
+import { ChartDomOverlay } from "../../../shared/chart-space/components/ChartDomOverlay";
+import { useChartSpace } from "../../../shared/chart-space/components/useChartSpace";
+import { CHART_LAYER_BAND_HOVER } from "../../../shared/chart-space/model/chartLayers";
 
 export type { MilestoneHoverState, ResolvedMilestoneHover };
 
 type MilestoneHoverOverlayProps = {
   hover: ResolvedMilestoneHover | null;
-  bandTopPx: number;
   chartWidth: number;
   fontSize: number;
   chart: ChartPalette;
@@ -22,21 +24,21 @@ type MilestoneHoverOverlayProps = {
 
 export function MilestoneHoverOverlay({
   hover,
-  bandTopPx,
   chartWidth,
   fontSize,
   chart,
   bandBackground,
 }: MilestoneHoverOverlayProps) {
+  const space = useChartSpace();
   const [maxHeightPx, setMaxHeightPx] = useState(fontSize * 1.25);
 
   useLayoutEffect(() => {
     if (!hover) return;
-    const labelTopScreen = bandTopPx + hover.labelTopY;
+    const labelTopScreen = space.headerHeight + hover.labelTopY;
     setMaxHeightPx(
       Math.max(fontSize * 1.25, window.innerHeight - labelTopScreen - 8),
     );
-  }, [bandTopPx, fontSize, hover]);
+  }, [space.headerHeight, fontSize, hover]);
 
   if (!hover) return null;
 
@@ -52,26 +54,32 @@ export function MilestoneHoverOverlay({
   const lineHeight = fontSize * 1.25;
 
   return (
-    <div
+    <ChartDomOverlay
       className="milestone-hover-overlay"
-      style={{
-        top: bandTopPx + layout.topPx,
-        left: layout.leftPx,
-        width: layout.widthPx,
-        maxHeight: maxHeightPx,
-        fontSize,
-        lineHeight: `${lineHeight}px`,
-        fontFamily: KONVA_FONT_FAMILY,
-        color: chart.milestoneDiamond,
-        background: bandBackground,
-      }}
-      aria-hidden
+      coordSpace="viewport"
+      stage="band"
+      anchor={{ x: layout.leftPx, y: layout.topPx }}
+      placement="top-left"
+      size={{ width: layout.widthPx, height: layout.heightPx }}
+      chartWidth={chartWidth}
+      layer={CHART_LAYER_BAND_HOVER}
     >
-      {layout.lines.map((line, index) => (
-        <div key={index} className="milestone-hover-overlay-line">
-          {line}
-        </div>
-      ))}
-    </div>
+      <div
+        style={{
+          fontSize,
+          lineHeight: `${lineHeight}px`,
+          fontFamily: KONVA_FONT_FAMILY,
+          color: chart.milestoneDiamond,
+          background: bandBackground,
+          maxHeight: maxHeightPx,
+        }}
+      >
+        {layout.lines.map((line, index) => (
+          <div key={index} className="milestone-hover-overlay-line">
+            {line}
+          </div>
+        ))}
+      </div>
+    </ChartDomOverlay>
   );
 }

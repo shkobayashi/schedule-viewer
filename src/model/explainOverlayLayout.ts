@@ -24,6 +24,10 @@ import {
   rowIndexForBubbleTarget,
 } from "../features/speech-bubble/model/bubbleLayout";
 import type { MilestoneBandLayout } from "../features/milestone/model/milestoneBandLayout";
+import {
+  milestoneGroupLocalYFromLane,
+  milestoneGroupLocalYToBandStageY,
+} from "../features/milestone/model/milestoneBandY";
 import type { StickyDraw } from "./stickyRows";
 import {
   collectTaskBarLabelObstacles,
@@ -910,8 +914,9 @@ export function buildExplanationOverlayGeometry(
         ...(color != null ? { color } : {}),
       });
       for (const milestone of block.milestones) {
-        const cy = block.centerYById.get(milestone.id);
-        if (cy == null) continue;
+        const localCenterY = block.centerYById.get(milestone.id);
+        if (localCenterY == null) continue;
+        const cy = milestoneGroupLocalYToBandStageY(localCenterY, block.offsetY);
         const diamond = milestoneDiamondRectInBand({
           dateIso: milestone.date,
           dateToX: input.dateToX,
@@ -926,7 +931,10 @@ export function buildExplanationOverlayGeometry(
         });
       }
       const groupAnchorX = input.timelineWidth / 2;
-      const groupAnchorY = block.offsetY + block.height / 2;
+      const groupAnchorY = milestoneGroupLocalYToBandStageY(
+        milestoneGroupLocalYFromLane(0, block.height),
+        block.offsetY,
+      );
       milestoneBalloonDrafts.push({
         markIndex,
         left: groupAnchorX,

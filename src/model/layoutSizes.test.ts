@@ -1,10 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { scaledChartHeaderHeight } from "../shared/chart-space/model/chartLayoutTokens";
-import { LAYOUT_HEADER_HEIGHT, scaledLayoutSizes } from "./layoutSizes";
+import {
+  LAYOUT_HEADER_HEIGHT,
+  MILESTONE_BAND_OFFSCREEN_CULL_PX,
+  scaledLayoutSizes,
+} from "./layoutSizes";
 
 describe("layoutSizes", () => {
   it("uses 40 as the layout header height", () => {
     expect(LAYOUT_HEADER_HEIGHT).toBe(40);
+  });
+
+  it("keeps the milestone band offscreen cull at 40", () => {
+    expect(MILESTONE_BAND_OFFSCREEN_CULL_PX).toBe(40);
   });
 
   it("scales the header height to 40 at uiScale 1", () => {
