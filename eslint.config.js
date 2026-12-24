@@ -4,6 +4,7 @@ import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 import speechBubble from "./scripts/eslint-rules/speech-bubble/index.js";
+import chartSpace from "./scripts/eslint-rules/chart-space/index.js";
 
 /** 機能外から import してよい speech-bubble モジュール（拡張子なし・パスは features/speech-bubble/ 以降） */
 const speechBubblePublicImportPath =
@@ -461,6 +462,48 @@ export default tseslint.config(
     },
     rules: {
       ...js.configs.recommended.rules,
+    },
+  },
+  {
+    files: ["scripts/eslint-rules/chart-space/**/*.js"],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: "module",
+      globals: globals.node,
+    },
+    rules: {
+      ...js.configs.recommended.rules,
+    },
+  },
+  {
+    files: ["scripts/eslint-chart-space-guards.test.mjs"],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: "module",
+      globals: globals.node,
+    },
+    rules: {
+      ...js.configs.recommended.rules,
+    },
+  },
+  {
+    files: [
+      "src/shared/chart-space/**/*.{ts,tsx}",
+      "src/features/milestone/**/*.{ts,tsx}",
+    ],
+    plugins: {
+      "chart-space": chartSpace,
+    },
+    rules: {
+      "chart-space/no-scroll-x-math-outside-helper": "error",
+      "chart-space/no-ui-scale-for-coords": "error",
+      "chart-space/no-read-css-scale": "error",
+      "chart-space/no-header-height-literal": "error",
+      "chart-space/no-milestone-header-constants": "error",
+      "chart-space/no-px-per-day-date-math": "error",
+      "chart-space/no-chart-get-bounding-client-rect": "error",
+      "chart-space/no-konva-get-absolute-position": "error",
+      "chart-space/no-dom-chart-header-height": "error",
     },
   },
   {

@@ -1,0 +1,281 @@
+import { strict as assert } from "node:assert";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, it } from "node:test";
+import { ESLint, RuleTester } from "eslint";
+import tseslint from "typescript-eslint";
+import noScrollXMathOutsideHelper from "./eslint-rules/chart-space/no-scroll-x-math-outside-helper.js";
+import noUiScaleForCoords from "./eslint-rules/chart-space/no-ui-scale-for-coords.js";
+import noReadCssScale from "./eslint-rules/chart-space/no-read-css-scale.js";
+import noHeaderHeightLiteral from "./eslint-rules/chart-space/no-header-height-literal.js";
+import noMilestoneHeaderConstants from "./eslint-rules/chart-space/no-milestone-header-constants.js";
+import noPxPerDayDateMath from "./eslint-rules/chart-space/no-px-per-day-date-math.js";
+import noChartGetBoundingClientRect from "./eslint-rules/chart-space/no-chart-get-bounding-client-rect.js";
+import noKonvaGetAbsolutePosition from "./eslint-rules/chart-space/no-konva-get-absolute-position.js";
+import noDomChartHeaderHeight from "./eslint-rules/chart-space/no-dom-chart-header-height.js";
+
+const repoRootResolved = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+);
+
+const ruleTester = new RuleTester({
+  languageOptions: {
+    parser: tseslint.parser,
+    parserOptions: {
+      ecmaVersion: 2022,
+      sourceType: "module",
+      ecmaFeatures: { jsx: true },
+    },
+  },
+});
+
+const milestoneBandFile = "src/features/milestone/components/MilestoneBand.tsx";
+const chartDomOverlayFile = "src/shared/chart-space/components/ChartDomOverlay.tsx";
+const chartScrollMapFile = "src/shared/chart-space/model/chartScrollMap.ts";
+const chartDateScaleFile = "src/shared/chart-space/model/chartDateScale.ts";
+const milestoneFieldFile = "src/features/milestone/components/MilestoneField.tsx";
+const milestoneHoverOverlayFile =
+  "src/features/milestone/components/MilestoneHoverOverlay.tsx";
+const lockKonvaFile = "src/shared/chart-space/components/lockKonvaDragAxis.ts";
+const milestoneBandLayoutFile =
+  "src/features/milestone/model/milestoneBandLayout.ts";
+const timelineFile = "src/components/Timeline.tsx";
+
+describe("chart-space eslint rules (RuleTester)", () => {
+  ruleTester.run("no-scroll-x-math-outside-helper", noScrollXMathOutsideHelper, {
+    valid: [
+      {
+        code: "contentXToViewportX(x, scrollX);",
+        filename: chartDomOverlayFile,
+      },
+      {
+        code: "const a = x + scrollX;",
+        filename: chartScrollMapFile,
+      },
+    ],
+    invalid: [
+      {
+        code: "const a = x + scrollX;",
+        filename: milestoneBandFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+    ],
+  });
+
+  ruleTester.run("no-ui-scale-for-coords", noUiScaleForCoords, {
+    valid: [
+      {
+        code: "const headerHeight = scaledChartHeaderHeight(uiScale);",
+        filename: chartDateScaleFile,
+      },
+    ],
+    invalid: [
+      {
+        code: "const h = uiScale * 40;",
+        filename: milestoneBandFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+    ],
+  });
+
+  ruleTester.run("no-read-css-scale", noReadCssScale, {
+    valid: [
+      {
+        code: 'const scale = space.uiScale;',
+        filename: chartDomOverlayFile,
+      },
+    ],
+    invalid: [
+      {
+        code: 'el.style.getPropertyValue("--s");',
+        filename: milestoneBandFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+    ],
+  });
+
+  ruleTester.run("no-header-height-literal", noHeaderHeightLiteral, {
+    valid: [
+      {
+        code: "if (x > width + 40) return null;",
+        filename: milestoneBandFile,
+      },
+    ],
+    invalid: [
+      {
+        code: "const top = 40 + bandY;",
+        filename: milestoneBandFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+    ],
+  });
+
+  ruleTester.run("no-milestone-header-constants", noMilestoneHeaderConstants, {
+    valid: [
+      {
+        code: "export const CHART_HEADER_HEIGHT = 40;",
+        filename: "src/shared/chart-space/model/chartLayoutTokens.ts",
+      },
+    ],
+    invalid: [
+      {
+        code: "const y = bandY + CHART_HEADER_HEIGHT;",
+        filename: milestoneBandLayoutFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+    ],
+  });
+
+  ruleTester.run("no-px-per-day-date-math", noPxPerDayDateMath, {
+    valid: [
+      {
+        code: "const dayWidth = Math.max(pxPerDay, 0.5);",
+        filename: milestoneBandLayoutFile,
+      },
+      {
+        code: "dateToContentX(ORIGIN, date, pxPerDay);",
+        filename: milestoneBandLayoutFile,
+      },
+    ],
+    invalid: [
+      {
+        code: "const x = day * pxPerDay;",
+        filename: milestoneBandLayoutFile,
+        errors: [{ messageId: "multiply" }],
+      },
+      {
+        code: "const d = Math.round(deltaPx / pxPerDay);",
+        filename: milestoneBandLayoutFile,
+        errors: [{ messageId: "divide" }],
+      },
+    ],
+  });
+
+  ruleTester.run("no-chart-get-bounding-client-rect", noChartGetBoundingClientRect, {
+    valid: [
+      {
+        code: "const r = list.getBoundingClientRect();",
+        filename: milestoneFieldFile,
+      },
+    ],
+    invalid: [
+      {
+        code: "const r = stage.container().getBoundingClientRect();",
+        filename: milestoneBandFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+    ],
+  });
+
+  ruleTester.run("no-konva-get-absolute-position", noKonvaGetAbsolutePosition, {
+    valid: [
+      {
+        code: "return { x: pos.x, y: node.getAbsolutePosition().y };",
+        filename: lockKonvaFile,
+      },
+    ],
+    invalid: [
+      {
+        code: "const p = node.getAbsolutePosition();",
+        filename: milestoneBandFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+    ],
+  });
+
+  ruleTester.run("no-dom-chart-header-height", noDomChartHeaderHeight, {
+    valid: [
+      {
+        code: "const h = window.innerHeight - labelTop;",
+        filename: milestoneHoverOverlayFile,
+      },
+      {
+        code: "const h = space.headerHeight + hover.labelTopY;",
+        filename: milestoneHoverOverlayFile,
+      },
+    ],
+    invalid: [
+      {
+        code: 'style.getPropertyValue("--chart-header-height");',
+        filename: milestoneBandFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+    ],
+  });
+});
+
+describe("chart-space eslint rules (eslint.config.js file globs)", () => {
+  const eslint = new ESLint({ cwd: repoRootResolved });
+
+  /**
+   * @param {Awaited<ReturnType<ESLint["lintText"]>>} results
+   * @param {string} ruleId
+   */
+  function ruleErrors(results, ruleId) {
+    return results.flatMap((r) =>
+      r.messages.filter((m) => m.ruleId === ruleId),
+    );
+  }
+
+  it("runs scroll rule on milestone band production file", async () => {
+    const results = await eslint.lintText("const a = x + scrollX;", {
+      filePath: path.join(repoRootResolved, milestoneBandFile),
+    });
+    assert.ok(
+      ruleErrors(results, "chart-space/no-scroll-x-math-outside-helper").length >=
+        1,
+    );
+  });
+
+  it("does not run scroll rule on Timeline.tsx", async () => {
+    const results = await eslint.lintText("const a = x + scrollX;", {
+      filePath: path.join(repoRootResolved, timelineFile),
+    });
+    assert.equal(
+      ruleErrors(results, "chart-space/no-scroll-x-math-outside-helper").length,
+      0,
+    );
+  });
+
+  it("does not run chart-space guards on chart-space test files", async () => {
+    const testPath = path.join(
+      repoRootResolved,
+      "src/shared/chart-space/model/chartScrollMap.test.ts",
+    );
+    const results = await eslint.lintText("const a = x + scrollX;", {
+      filePath: testPath,
+    });
+    assert.equal(
+      ruleErrors(results, "chart-space/no-scroll-x-math-outside-helper").length,
+      0,
+    );
+  });
+
+  const productionTargets = [
+    milestoneBandFile,
+    chartDomOverlayFile,
+    milestoneBandLayoutFile,
+    milestoneHoverOverlayFile,
+    milestoneFieldFile,
+    "src/shared/chart-space/components/ChartSpaceProvider.tsx",
+    "src/features/milestone/model/milestoneHoverLabel.ts",
+  ];
+
+  it("current repository guard targets have zero chart-space rule errors", async () => {
+    for (const rel of productionTargets) {
+      const abs = path.join(repoRootResolved, rel);
+      const source = readFileSync(abs, "utf8");
+      const results = await eslint.lintText(source, { filePath: abs });
+      const chartErrors = results.flatMap((r) =>
+        r.messages.filter((m) => m.ruleId?.startsWith("chart-space/")),
+      );
+      assert.equal(
+        chartErrors.length,
+        0,
+        `${rel}: ${chartErrors.map((e) => e.message).join("; ")}`,
+      );
+    }
+  });
+});
