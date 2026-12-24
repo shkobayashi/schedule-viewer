@@ -608,6 +608,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `matches previous dates.ts utc helpers on a leap day` | — |
 | 同上 | `adds fractional days through millisecond offset` | — |
 | 同上 | `uses the integer calendar branch for whole-day offsets` | — |
+| 同上 | `resets time to utc midnight on the integer calendar branch` | — |
 | 同上 | `re-exports the same utc helpers from dates.ts` | — |
 | `src/shared/chart-space/model/chartCoordinates.test.ts` | `names the five chart coordinate spaces` | — |
 | `src/shared/chart-space/model/chartClientMap.test.ts` | `maps client coordinates into the stage with clientToStage` | — |
@@ -643,6 +644,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `returns null from isoDateAtChartX before the first day and at or past totalDays` | — |
 | 同上 | `returns null from isoDateAtChartX when scrollX is not finite` | — |
 | 同上 | `returns null from isoDateAtChartX when pxPerDay is not positive` | — |
+| 同上 | `returns null from isoDateAtChartX when chartDayIndexAtViewportX cannot resolve a day` | — |
 | 同上 | `resolves iso dates along a scrolled chart x` | — |
 | 同上 | `floors scroll offset into timelineHeaderScrollAnchorDay range` | — |
 | 同上 | `clamps timelineHeaderScrollAnchorDay when pxPerDay is zero` | — |
@@ -672,6 +674,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `shifts above-center and below-center top by gap in opposite directions` | — |
 | 同上 | `places a center overlay from viewport band coordinates` | — |
 | 同上 | `keeps content left independent of scrollY when scrollX is applied` | — |
+| 同上 | `uses chart bubble z-index on the chart bubble layer` | — |
+| 同上 | `leaves horizontal clamp off when anchor sits inside chart width` | — |
 | 同上 | `uses band hover z-index on the band hover layer` | — |
 | 同上 | `does not clamp band overlay below the header when overflow is allowed` | — |
 | 同上 | `keeps clamped left at maxLeft when anchor lands exactly on the right edge` | — |

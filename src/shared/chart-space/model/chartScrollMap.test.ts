@@ -83,6 +83,12 @@ describe("chartScrollMap", () => {
     expect(isoDateAtChartX(timelineStart, 0, -2, 5, 10)).toBeNull();
   });
 
+  it("returns null from isoDateAtChartX when chartDayIndexAtViewportX cannot resolve a day", () => {
+    expect(isoDateAtChartX(timelineStart, 0, 0, 25, 10)).toBeNull();
+    expect(isoDateAtChartX(timelineStart, 0, 10, Number.NaN, 10)).toBeNull();
+    expect(isoDateAtChartX(timelineStart, Number.NaN, 10, 0, 10)).toBeNull();
+  });
+
   it("resolves iso dates along a scrolled chart x", () => {
     expect(isoDateAtChartX(timelineStart, 25, 10, 4.999, 10)).toBe("2026-01-03");
     expect(isoDateAtChartX(timelineStart, 25, 10, 5, 10)).toBe("2026-01-04");

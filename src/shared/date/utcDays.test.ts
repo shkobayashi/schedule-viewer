@@ -30,6 +30,14 @@ describe("utcDays", () => {
     expect(isoDate(mid)).toBe("2026-01-01");
   });
 
+  it("resets time to utc midnight on the integer calendar branch", () => {
+    const noon = new Date(Date.UTC(2026, 0, 15, 12, 30, 45, 123));
+    const plusOne = addDays(noon, 1);
+    expect(plusOne.getTime()).toBe(Date.UTC(2026, 0, 16));
+    expect(plusOne.getUTCHours()).toBe(0);
+    expect(plusOne.getUTCMinutes()).toBe(0);
+  });
+
   it("uses the integer calendar branch for whole-day offsets", () => {
     const start = parseDate("2026-01-15");
     const plusOne = addDays(start, 1);

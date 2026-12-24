@@ -36,13 +36,8 @@ export function isoDateAtChartX(
   chartX: number,
   totalDays: number,
 ): string | null {
-  // Stryker disable next-line BlockStatement,ConditionalExpression,LogicalOperator,EqualityOperator: pxPerDay 不正や非有限の入力は chartDayIndexAtViewportX が同じく null を返すため early return を改変しても戻り値は変わらない
-  if (!(pxPerDay > 0) || !Number.isFinite(chartX) || !Number.isFinite(scrollX)) {
-    return null;
-  }
-  const dayIndex = chartDayIndexAtViewportX(scrollX, pxPerDay, chartX);
-  // Stryker disable next-line ConditionalExpression: ここまで来た入力では dayIndex は null にならず、null 判定だけを false にしても戻り値は変わらない
-  if (dayIndex === null || dayIndex < 0 || dayIndex >= totalDays) return null;
+  const dayIndex = chartDayIndexAtViewportX(scrollX, pxPerDay, chartX) ?? -1;
+  if (dayIndex < 0 || dayIndex >= totalDays) return null;
   return isoDate(addDays(timelineStart, dayIndex));
 }
 

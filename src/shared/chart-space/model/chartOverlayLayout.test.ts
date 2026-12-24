@@ -6,6 +6,7 @@ import {
   CHART_LAYER_CHART_BUBBLES,
   CHART_LAYER_EXPLAIN_BALLOONS,
   CHART_LAYER_Z_INDEX_BAND_HOVER,
+  CHART_LAYER_Z_INDEX_CHART_BUBBLES,
 } from "./chartLayers";
 import { layoutChartDomOverlay } from "./chartOverlayLayout";
 
@@ -392,6 +393,40 @@ describe("chartOverlayLayout", () => {
 
     expect(layout.left).toBe(100);
     expect(layout.top).toBe(88);
+  });
+
+  it("uses chart bubble z-index on the chart bubble layer", () => {
+    const space = spaceAtUiScale1();
+    const layout = layoutChartDomOverlay({
+      space,
+      coordSpace: "viewport",
+      stage: "band",
+      anchor: { x: 100, y: 10 },
+      placement: "above-center",
+      allowHeaderOverflow: true,
+      size: { width: 40, height: 20 },
+      chartWidth: 400,
+      layer: CHART_LAYER_CHART_BUBBLES,
+    });
+
+    expect(layout.zIndex).toBe(CHART_LAYER_Z_INDEX_CHART_BUBBLES);
+  });
+
+  it("leaves horizontal clamp off when anchor sits inside chart width", () => {
+    const space = spaceAtUiScale1();
+    const layout = layoutChartDomOverlay({
+      space,
+      coordSpace: "viewport",
+      stage: "band",
+      anchor: { x: 100, y: 10 },
+      placement: "above-center",
+      allowHeaderOverflow: true,
+      size: { width: 40, height: 20 },
+      chartWidth: 400,
+      layer: CHART_LAYER_CHART_BUBBLES,
+    });
+
+    expect(layout.left).toBe(80);
   });
 
   it("uses band hover z-index on the band hover layer", () => {
