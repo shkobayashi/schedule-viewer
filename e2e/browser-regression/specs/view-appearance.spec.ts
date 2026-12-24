@@ -28,12 +28,9 @@ import {
   strokeMatches,
 } from "../helpers/konvaUi.ts";
 import {
-  applyDisplayScale2AndReload,
   expectChipBottomAboveDiamondTop,
   milestoneHoverPointerOnSmokeApproval,
-  milestonePointerOnPlaygroundSecurityReview,
   prepareSmokeApprovalMonthView,
-  securityReviewMilestoneLabel,
 } from "../helpers/milestoneDateChipE2e.ts";
 import { wheelShiftHorizontalOnChart } from "../helpers/nav.ts";
 import { dragRowGrip, taskSearchBox } from "../helpers/sidebar.ts";
@@ -641,42 +638,6 @@ test("shows a first-lane milestone hover date chip above the diamond without cli
   const chipBox = await hoverChip.boundingBox();
   if (!chipBox) throw new Error("milestone hover date chip missing bounding box");
   expect(chipBox.y < bandBox.y).toBe(true);
-});
-
-test("keeps a first-lane milestone hover date chip above the diamond top at display scale 2", async ({
-  page,
-}) => {
-  requireKonva();
-  await applyDisplayScale2AndReload(page);
-  await prepareSmokeApprovalMonthView(page);
-  const pt = await milestoneHoverPointerOnSmokeApproval(page);
-  await page.mouse.move(pt.x, pt.y);
-  const hoverChip = page.locator('[data-milestone-date-chip="hover"]');
-  await expect(hoverChip).toBeVisible({ timeout: 5_000 });
-  await expectChipBottomAboveDiamondTop(page, hoverChip, "承認");
-});
-
-test("keeps a later-lane group milestone hover date chip above the diamond top", async ({
-  page,
-}) => {
-  requireKonva();
-  const pt = await milestonePointerOnPlaygroundSecurityReview(page);
-  await page.mouse.move(pt.x, pt.y);
-  const hoverChip = page.locator('[data-milestone-date-chip="hover"]');
-  await expect(hoverChip).toBeVisible({ timeout: 5_000 });
-  await expectChipBottomAboveDiamondTop(page, hoverChip, securityReviewMilestoneLabel);
-});
-
-test("keeps a later-lane group milestone hover date chip above the diamond top at display scale 2", async ({
-  page,
-}) => {
-  requireKonva();
-  await applyDisplayScale2AndReload(page);
-  const pt = await milestonePointerOnPlaygroundSecurityReview(page);
-  await page.mouse.move(pt.x, pt.y);
-  const hoverChip = page.locator('[data-milestone-date-chip="hover"]');
-  await expect(hoverChip).toBeVisible({ timeout: 5_000 });
-  await expectChipBottomAboveDiamondTop(page, hoverChip, securityReviewMilestoneLabel);
 });
 
 test("hides the milestone date chip when the pointer leaves", async ({ page }) => {

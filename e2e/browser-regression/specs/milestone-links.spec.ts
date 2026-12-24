@@ -18,12 +18,9 @@ import {
 } from "../helpers/session.ts";
 import { importJsonInOpenSettings, openSettingsSection } from "../helpers/settings.ts";
 import {
-  applyDisplayScale2AndReload,
-  expectChipBottomAboveDiamondTop,
-  milestonePointerOnPlaygroundSecurityReview,
-  prepareSmokeApprovalMonthView,
-  readMilestoneDiamondTopY,
-  securityReviewMilestoneLabel,
+  assertMilestoneDragDiamondYAndDateChipAboveDiamondTop,
+  assertMilestoneHoverDateChipAboveDiamondTop,
+  type MilestoneDateChipE2eLaneKind,
 } from "../helpers/milestoneDateChipE2e.ts";
 import { wheelShiftHorizontalOnChart } from "../helpers/nav.ts";
 import {
@@ -420,71 +417,105 @@ test("does not restore the milestone hover date chip after drag if the pointer l
   await expect(page.locator('[data-milestone-date-chip="hover"]')).toHaveCount(0);
 });
 
-async function assertFirstLaneDragChipAboveDiamondTop(page: Page, displayScale2: boolean): Promise<void> {
-  if (displayScale2) {
-    await applyDisplayScale2AndReload(page);
-    await prepareSmokeApprovalMonthView(page);
-  }
-  const pt = await milestonePointerAfterSmokeBandScroll(page, "承認");
-  const diamondTopY = await readMilestoneDiamondTopY(page, "承認");
-  const gridSpacing = (await readHeaderGridSpacing(page)) ?? 22;
-  const deltaPx = Math.round(gridSpacing * 4);
-  await dragFromClientPoint(page, pt.x, pt.y, deltaPx);
-  const dragChip = page.locator('[data-milestone-date-chip="drag"]');
-  await expect
-    .poll(async () => dragChip.isVisible().catch(() => false), { timeout: 5_000 })
-    .toBe(true);
-  await expectChipBottomAboveDiamondTop(page, dragChip, "承認", diamondTopY);
-  await page.mouse.up();
-  await clickUndoOnce(page);
+type MilestoneDateChipPlacementCase = {
+  title: string;
+  interaction: "hover" | "drag";
+  lane: MilestoneDateChipE2eLaneKind;
+  displayScale2: boolean;
+};
+
+const milestoneDateChipPlacementCases: MilestoneDateChipPlacementCase[] = [
+  {
+    title: "keeps a first-lane milestone hover date chip above the diamond top",
+    interaction: "hover",
+    lane: "first-lane",
+    displayScale2: false,
+  },
+  {
+    title: "keeps a first-lane milestone hover date chip above the diamond top at display scale 2",
+    interaction: "hover",
+    lane: "first-lane",
+    displayScale2: true,
+  },
+  {
+    title: "keeps a later-lane milestone hover date chip above the diamond top",
+    interaction: "hover",
+    lane: "later-lane",
+    displayScale2: false,
+  },
+  {
+    title: "keeps a later-lane milestone hover date chip above the diamond top at display scale 2",
+    interaction: "hover",
+    lane: "later-lane",
+    displayScale2: true,
+  },
+  {
+    title: "keeps a later-group milestone hover date chip above the diamond top",
+    interaction: "hover",
+    lane: "later-group",
+    displayScale2: false,
+  },
+  {
+    title: "keeps a later-group milestone hover date chip above the diamond top at display scale 2",
+    interaction: "hover",
+    lane: "later-group",
+    displayScale2: true,
+  },
+  {
+    title: "keeps a first-lane milestone drag diamond y and date chip above the diamond top",
+    interaction: "drag",
+    lane: "first-lane",
+    displayScale2: false,
+  },
+  {
+    title:
+      "keeps a first-lane milestone drag diamond y and date chip above the diamond top at display scale 2",
+    interaction: "drag",
+    lane: "first-lane",
+    displayScale2: true,
+  },
+  {
+    title: "keeps a later-lane milestone drag diamond y and date chip above the diamond top",
+    interaction: "drag",
+    lane: "later-lane",
+    displayScale2: false,
+  },
+  {
+    title:
+      "keeps a later-lane milestone drag diamond y and date chip above the diamond top at display scale 2",
+    interaction: "drag",
+    lane: "later-lane",
+    displayScale2: true,
+  },
+  {
+    title: "keeps a later-group milestone drag diamond y and date chip above the diamond top",
+    interaction: "drag",
+    lane: "later-group",
+    displayScale2: false,
+  },
+  {
+    title:
+      "keeps a later-group milestone drag diamond y and date chip above the diamond top at display scale 2",
+    interaction: "drag",
+    lane: "later-group",
+    displayScale2: true,
+  },
+];
+
+for (const chipCase of milestoneDateChipPlacementCases) {
+  test(chipCase.title, async ({ page }) => {
+    requireKonva();
+    if (chipCase.interaction === "hover") {
+      await assertMilestoneHoverDateChipAboveDiamondTop(page, chipCase.lane, chipCase.displayScale2);
+    } else {
+      await assertMilestoneDragDiamondYAndDateChipAboveDiamondTop(
+        page,
+        chipCase.lane,
+        chipCase.displayScale2,
+      );
+    }
+  });
 }
-
-async function assertLaterLaneDragChipAboveDiamondTop(page: Page, displayScale2: boolean): Promise<void> {
-  if (displayScale2) {
-    await applyDisplayScale2AndReload(page);
-  }
-  const pt = await milestonePointerOnPlaygroundSecurityReview(page);
-  const diamondTopY = await readMilestoneDiamondTopY(page, securityReviewMilestoneLabel);
-  const gridSpacing = (await readHeaderGridSpacing(page)) ?? 22;
-  const deltaPx = Math.round(gridSpacing * 4);
-  await dragFromClientPoint(page, pt.x, pt.y, deltaPx);
-  const dragChip = page.locator('[data-milestone-date-chip="drag"]');
-  await expect
-    .poll(async () => dragChip.isVisible().catch(() => false), { timeout: 5_000 })
-    .toBe(true);
-  await expectChipBottomAboveDiamondTop(
-    page,
-    dragChip,
-    securityReviewMilestoneLabel,
-    diamondTopY,
-  );
-  await page.mouse.up();
-  await clickUndoOnce(page);
-}
-
-test("keeps a first-lane milestone drag date chip above the diamond top", async ({ page }) => {
-  requireKonva();
-  await assertFirstLaneDragChipAboveDiamondTop(page, false);
-});
-
-test("keeps a first-lane milestone drag date chip above the diamond top at display scale 2", async ({
-  page,
-}) => {
-  requireKonva();
-  await assertFirstLaneDragChipAboveDiamondTop(page, true);
-});
-
-test("keeps a later-lane group milestone drag date chip above the diamond top", async ({ page }) => {
-  requireKonva();
-  await assertLaterLaneDragChipAboveDiamondTop(page, false);
-});
-
-test("keeps a later-lane group milestone drag date chip above the diamond top at display scale 2", async ({
-  page,
-}) => {
-  requireKonva();
-  await assertLaterLaneDragChipAboveDiamondTop(page, true);
-});
 
 test("deletes a milestone used as a filter and leaves the selection", async ({ page }) => {
   await selectTaskByName(page, "調査");

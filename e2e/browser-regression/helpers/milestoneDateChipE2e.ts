@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from "playwright/test";
-import { selectTaskByName } from "./drag.ts";
+import { clickUndoOnce, dragFromClientPoint, selectTaskByName } from "./drag.ts";
 import {
   pointerOnMilestoneDiamond,
   pointerOnMilestoneLabel,
@@ -7,6 +7,7 @@ import {
   readKonvaTextsInMilestoneBand,
   readMilestoneDiamondGeometry,
 } from "./konvaUi.ts";
+import { readHeaderGridSpacing } from "./session.ts";
 import { wheelShiftHorizontalOnChart } from "./nav.ts";
 import { importJsonInOpenSettings, openSettingsSection } from "./settings.ts";
 import {
@@ -50,6 +51,10 @@ async function wheelShiftPlaygroundChart(page: Page, deltaY: number): Promise<vo
 
 export const securityReviewMilestoneLabel = "セキュリティレビュー通過";
 
+export const designReviewMilestoneLabel = "設計レビュー完了（アーキテクチャサインオフ）";
+
+export type MilestoneDateChipE2eLaneKind = "first-lane" | "later-lane" | "later-group";
+
 export async function applyDisplayScale2AndReload(page: Page): Promise<void> {
   await page.evaluate(() => localStorage.setItem("schedule-viewer/display-scale", "2"));
   await page.reload({ waitUntil: "load" });
@@ -89,8 +94,10 @@ export async function milestoneHoverPointerOnSmokeApproval(
   return pt;
 }
 
-export async function milestonePointerOnPlaygroundSecurityReview(
+export async function milestonePointerOnPlaygroundMilestone(
   page: Page,
+  milestoneLabel: string,
+  options?: { bandScrollLowerLanes?: boolean },
 ): Promise<{ x: number; y: number }> {
   await openScheduleFile(page, playgroundSchedulePath);
   await waitForTitle(page, "AI活用PoC推進プロジェクト（playground）");
@@ -103,6 +110,12 @@ export async function milestonePointerOnPlaygroundSecurityReview(
   await expect
     .poll(async () => page.locator(".timeline-body canvas").count(), { timeout: 60_000 })
     .toBeGreaterThan(0);
+  if (options?.bandScrollLowerLanes) {
+    const body = page.locator(".timeline-body");
+    const bodyBox = await body.boundingBox();
+    if (!bodyBox) throw new Error("body missing");
+    await page.mouse.click(bodyBox.x + 12, bodyBox.y + bodyBox.height * 0.92);
+  }
   const scaleRaw = await page.evaluate(() =>
     localStorage.getItem("schedule-viewer/display-scale"),
   );
@@ -113,26 +126,161 @@ export async function milestonePointerOnPlaygroundSecurityReview(
   let pt: { x: number; y: number } | null = null;
   for (let step = 0; step < maxScrollSteps; step += 1) {
     pt =
-      (await pointerOnMilestoneLabel(page, securityReviewMilestoneLabel)) ??
-      (await pointerOnMilestoneDiamond(page, securityReviewMilestoneLabel));
+      (await pointerOnMilestoneLabel(page, milestoneLabel)) ??
+      (await pointerOnMilestoneDiamond(page, milestoneLabel));
     if (pt) break;
     const bandTexts = await readKonvaTextsInMilestoneBand(page);
     const bodyTexts = await readAllKonvaTextContents(page);
     const texts = [...bandTexts, ...bodyTexts];
-    const labelOnChart = texts.some((text) =>
-      text.includes(securityReviewMilestoneLabel),
-    );
+    const labelOnChart = texts.some((text) => text.includes(milestoneLabel));
     const scrollDirection = labelOnChart || step < 12 ? -scrollStepPx : scrollStepPx;
     await wheelShiftPlaygroundChart(page, scrollDirection);
   }
-  if (!pt) throw new Error(`milestone missing: ${securityReviewMilestoneLabel}`);
+  if (!pt) throw new Error(`milestone missing: ${milestoneLabel}`);
   return pt;
+}
+
+export async function milestonePointerOnPlaygroundSecurityReview(
+  page: Page,
+): Promise<{ x: number; y: number }> {
+  return milestonePointerOnPlaygroundMilestone(page, securityReviewMilestoneLabel);
+}
+
+export async function milestonePointerOnPlaygroundDesignReview(
+  page: Page,
+): Promise<{ x: number; y: number }> {
+  return milestonePointerOnPlaygroundMilestone(page, designReviewMilestoneLabel, {
+    bandScrollLowerLanes: true,
+  });
 }
 
 export async function readMilestoneDiamondTopY(page: Page, milestoneName: string): Promise<number> {
   const geometry = await readMilestoneDiamondGeometry(page, milestoneName);
   if (!geometry) throw new Error(`milestone diamond geometry missing: ${milestoneName}`);
   return geometry.topY;
+}
+
+function milestoneLabelForLaneKind(kind: MilestoneDateChipE2eLaneKind): string {
+  switch (kind) {
+    case "first-lane":
+      return "承認";
+    case "later-lane":
+      return designReviewMilestoneLabel;
+    case "later-group":
+      return securityReviewMilestoneLabel;
+  }
+}
+
+async function milestonePointerForLaneKind(
+  page: Page,
+  kind: MilestoneDateChipE2eLaneKind,
+): Promise<{ x: number; y: number }> {
+  switch (kind) {
+    case "first-lane":
+      return milestonePointerAfterSmokeBandScroll(page, "承認");
+    case "later-lane":
+      return milestonePointerOnPlaygroundDesignReview(page);
+    case "later-group":
+      return milestonePointerOnPlaygroundSecurityReview(page);
+  }
+}
+
+async function milestoneHoverPointerForLaneKind(
+  page: Page,
+  kind: MilestoneDateChipE2eLaneKind,
+): Promise<{ x: number; y: number }> {
+  switch (kind) {
+    case "first-lane":
+      return milestoneHoverPointerOnSmokeApproval(page);
+    case "later-lane":
+      return milestonePointerOnPlaygroundDesignReview(page);
+    case "later-group":
+      return milestonePointerOnPlaygroundSecurityReview(page);
+  }
+}
+
+async function milestonePointerAfterSmokeBandScroll(
+  page: Page,
+  name: string,
+): Promise<{ x: number; y: number }> {
+  await selectTaskByName(page, "調査");
+  const body = page.locator(".timeline-body");
+  const bodyBox = await body.boundingBox();
+  if (!bodyBox) throw new Error("body missing");
+  await page.mouse.click(bodyBox.x + 12, bodyBox.y + bodyBox.height * 0.92);
+  await expect(page.locator(".sidebar-row.task.selected")).toHaveCount(0);
+  let pt: { x: number; y: number } | null = null;
+  await expect
+    .poll(async () => {
+      pt =
+        (await pointerOnMilestoneDiamond(page, name)) ??
+        (await pointerOnMilestoneLabel(page, name));
+      return pt;
+    }, { timeout: 15_000 })
+    .not.toBeNull();
+  if (!pt) throw new Error("milestone missing");
+  return pt;
+}
+
+export async function prepareFirstLaneMilestoneDateChipView(
+  page: Page,
+  displayScale2: boolean,
+): Promise<void> {
+  if (displayScale2) {
+    await applyDisplayScale2AndReload(page);
+  }
+  await prepareSmokeApprovalMonthView(page);
+}
+
+export async function assertMilestoneHoverDateChipAboveDiamondTop(
+  page: Page,
+  kind: MilestoneDateChipE2eLaneKind,
+  displayScale2: boolean,
+): Promise<void> {
+  if (kind === "first-lane") {
+    await prepareFirstLaneMilestoneDateChipView(page, displayScale2);
+  } else if (displayScale2) {
+    await applyDisplayScale2AndReload(page);
+  }
+  const label = milestoneLabelForLaneKind(kind);
+  const pt = await milestoneHoverPointerForLaneKind(page, kind);
+  await page.mouse.move(pt.x, pt.y);
+  const hoverChip = page.locator('[data-milestone-date-chip="hover"]');
+  await expect(hoverChip).toBeVisible({ timeout: 5_000 });
+  await expectChipBottomAboveDiamondTop(page, hoverChip, label);
+}
+
+export async function assertMilestoneDragDiamondYAndDateChipAboveDiamondTop(
+  page: Page,
+  kind: MilestoneDateChipE2eLaneKind,
+  displayScale2: boolean,
+): Promise<void> {
+  if (kind === "first-lane") {
+    await prepareFirstLaneMilestoneDateChipView(page, displayScale2);
+  } else if (displayScale2) {
+    await applyDisplayScale2AndReload(page);
+  }
+  const label = milestoneLabelForLaneKind(kind);
+  const pt = await milestonePointerForLaneKind(page, kind);
+  const beforeDiamond = await readMilestoneDiamondGeometry(page, label);
+  if (!beforeDiamond) {
+    throw new Error(`milestone diamond geometry missing: ${label}`);
+  }
+  const gridSpacing = (await readHeaderGridSpacing(page)) ?? 22;
+  const deltaPx = Math.round(gridSpacing * 4);
+  await dragFromClientPoint(page, pt.x, pt.y, deltaPx);
+  const dragChip = page.locator('[data-milestone-date-chip="drag"]');
+  await expect
+    .poll(async () => dragChip.isVisible().catch(() => false), { timeout: 5_000 })
+    .toBe(true);
+  const duringDiamond = await readMilestoneDiamondGeometry(page, label);
+  if (!duringDiamond) {
+    throw new Error(`milestone diamond geometry missing during drag: ${label}`);
+  }
+  expect(duringDiamond.y).toBe(beforeDiamond.y);
+  await expectChipBottomAboveDiamondTop(page, dragChip, label);
+  await page.mouse.up();
+  await clickUndoOnce(page);
 }
 
 export async function expectChipBottomAboveDiamondTop(
