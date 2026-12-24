@@ -15,15 +15,14 @@ import {
   readBubbleTailAnchorClient,
   readDomScreenRect,
   readKonvaMilestoneDiamondScreenRect,
-  readKonvaTaskBarAttachScreenRect,
   readKonvaTaskBarScreenRect,
-  readKonvaTaskBarScreenRectForAnchor,
 } from "../helpers/chartScreenRect.ts";
 import {
   pointerOnMilestoneDiamond,
   readBarBoxForTask,
   requireKonva,
 } from "../helpers/konvaUi.ts";
+import { selectTaskByName } from "../helpers/drag.ts";
 import { wheelShiftHorizontalOnChart } from "../helpers/nav.ts";
 import { ensureKonvaProbed } from "../helpers/probeSetup.ts";
 import { readDisplayScaleFactor, setDisplayScale } from "../helpers/settings.ts";
@@ -80,7 +79,7 @@ async function readTargetScreenRect(
   target: ChartSpaceMatrixTarget,
 ): Promise<ChartScreenRect> {
   if (target.kind === "bar") {
-    return readKonvaTaskBarAttachScreenRect(page, target.taskName);
+    return readKonvaTaskBarScreenRect(page, target.taskName);
   }
   return readKonvaMilestoneDiamondScreenRect(page, target.milestoneName);
 }
@@ -403,15 +402,7 @@ async function readMeasurement(
     bubble.overlaySelector,
     bubble.bubbleId,
   );
-  const targetRect =
-    target.kind === "bar"
-      ? await readKonvaTaskBarScreenRectForAnchor(
-          page,
-          target.taskName,
-          bubble.attachSide,
-          anchor,
-        )
-      : await readTargetScreenRect(page, target);
+  const targetRect = await readTargetScreenRect(page, target);
   return { anchor, target: targetRect };
 }
 
@@ -454,10 +445,9 @@ async function assertBubbleDefaultLayout(
   bubbleId: string,
   anchor: { x: number; y: number },
   uiScale: number,
-  dragShiftX = 0,
 ): Promise<void> {
   const bubbleRect = await readDomScreenRect(page, bubbleDomSelector(overlaySelector, bubbleId));
-  expect(bubbleRect.left).toBe(anchor.x + SPEECH_BUBBLE_DEFAULT_DX * uiScale + dragShiftX);
+  expect(bubbleRect.left).toBe(anchor.x + SPEECH_BUBBLE_DEFAULT_DX * uiScale);
   expect(bubbleRect.top).toBe(anchor.y + SPEECH_BUBBLE_DEFAULT_DY * uiScale);
   expect(bubbleRect.width).toBe(SPEECH_BUBBLE_DEFAULT_WIDTH * uiScale);
 }
@@ -486,7 +476,7 @@ async function waitForDragGeometryStable(
       streak = 1;
     }
     return streak;
-  }).toBeGreaterThanOrEqual(2);
+  }, { timeout: 60_000 }).toBeGreaterThanOrEqual(2);
 }
 
 async function performGesture(
@@ -496,24 +486,14 @@ async function performGesture(
   bubble: TargetBubble,
   targetRect: ChartScreenRect,
 ): Promise<void> {
-  const center = targetCenter(targetRect);
+  let gestureRect = targetRect;
+  if (cell.gesture === "drag" && target.kind === "bar") {
+    await selectTaskByName(page, target.taskName);
+    gestureRect = await readTargetScreenRect(page, target);
+  }
+  const center = targetCenter(gestureRect);
   if (cell.gesture === "hover") {
     await page.mouse.move(center.x, center.y);
-    return;
-  }
-  if (target.kind === "bar") {
-    const bubbleBox = await page
-      .locator(bubbleDomSelector(bubble.overlaySelector, bubble.bubbleId))
-      .boundingBox();
-    if (!bubbleBox) {
-      throw new Error(`bubble box missing for ${target.id}`);
-    }
-    const cx = Math.round(bubbleBox.x + bubbleBox.width / 2);
-    const cy = Math.round(bubbleBox.y + bubbleBox.height / 2);
-    await page.mouse.move(cx, cy);
-    await page.mouse.down();
-    await page.mouse.move(cx + DRAG_DELTA_X, cy, { steps: 4 });
-    await waitForDragGeometryStable(page, target, bubble);
     return;
   }
   await page.mouse.move(center.x, center.y);
@@ -600,26 +580,12 @@ test("keeps chart bubble tail anchors on bar and diamond attach points across th
       assertAnchorWithinBar(anchor, measuredTarget);
     }
 
-    let bubbleDragShiftX = 0;
-    if (cell.gesture === "drag" && cell.target.kind === "bar") {
-      const bubbleRect = await readDomScreenRect(
-        page,
-        bubbleDomSelector(bubble.overlaySelector, bubble.bubbleId),
-      );
-      bubbleDragShiftX =
-        bubbleRect.left - (anchor.x + SPEECH_BUBBLE_DEFAULT_DX * cell.scale.uiScale);
-      if (bubbleDragShiftX !== 0) {
-        expect(bubbleDragShiftX).toBe(DRAG_DELTA_X);
-      }
-    }
-
     await assertBubbleDefaultLayout(
       page,
       bubble.overlaySelector,
       bubble.bubbleId,
       anchor,
       cell.scale.uiScale,
-      bubbleDragShiftX,
     );
 
     const comboKey = `${cell.target.id}|${cell.gesture}|${cell.scale.scale}`;

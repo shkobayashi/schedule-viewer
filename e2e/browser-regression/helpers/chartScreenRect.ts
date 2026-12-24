@@ -68,21 +68,23 @@ type TaskBarScreenRectPick = {
   bottom: number;
 };
 
-async function readKonvaTaskBarScreenRectPick(
+const LAYOUT_BAR_HEIGHT = 20;
+
+async function readKonvaTaskBarBodyScreenRectPick(
   page: Page,
   taskName: string,
-  pick: "widest" | "narrowest",
 ): Promise<TaskBarScreenRectPick> {
   const box = await page.evaluate(
-    ({ name, collector, pick: mode }) => {
+    ({ name, collector, layoutBarHeight }) => {
       const uiScaleRaw = getComputedStyle(document.documentElement)
         .getPropertyValue("--s")
         .trim();
       const uiScale = Number(uiScaleRaw) || 1;
-      const rowEl = [...document.querySelectorAll(".sidebar-row.task")].find((el) =>
-        el.textContent?.includes(name),
-      );
-      if (!rowEl) return null;
+      const expectedBarHeight = Math.round(layoutBarHeight * uiScale);
+      const taskRows = [...document.querySelectorAll(".sidebar-row.task")];
+      const rowIndex = taskRows.findIndex((el) => el.textContent?.includes(name));
+      if (rowIndex < 0) return null;
+      const rowEl = taskRows[rowIndex]!;
       const rowRect = rowEl.getBoundingClientRect();
       const targetY = rowRect.top + rowRect.height / 2;
       const stages = eval(collector) as Array<{
@@ -95,68 +97,120 @@ async function readKonvaTaskBarScreenRectPick(
           };
         }>;
       }>;
-      const preferWide = mode === "widest";
-      const findBar = () => {
-        const maxBarHeight = Math.ceil(rowRect.height);
-        const maxRowCenterDist = Math.ceil(rowRect.height * 0.75);
-        const minBarWidth = 12;
-        for (const stage of stages) {
-          const container = stage.container?.();
-          if (!(container instanceof HTMLElement)) continue;
-          if (!container.closest(".timeline-body")) continue;
-          const stageRect = container.getBoundingClientRect();
-          let best: {
-            dist: number;
-            width: number;
-            left: number;
-            top: number;
-            right: number;
-            bottom: number;
-          } | null = null;
-          for (const rect of stage.find("Rect")) {
-            const w = rect.width?.() ?? 0;
-            const h = rect.height?.() ?? 0;
-            if (w < minBarWidth || h < 4 || h > maxBarHeight) continue;
-            const transform = rect.getAbsoluteTransform?.();
-            const mid = transform?.point({ x: w / 2, y: h / 2 }) ?? {
-              x: w / 2,
-              y: h / 2,
+      const minBarWidth = 12;
+      const rectScreenBox = (
+        stageRect: DOMRect,
+        rect: {
+          width?: () => number;
+          height?: () => number;
+          getAbsoluteTransform?: () => {
+            point: (pt: { x: number; y: number }) => { x: number; y: number };
+          };
+        },
+      ) => {
+        const w = rect.width?.() ?? 0;
+        const h = rect.height?.() ?? 0;
+        const transform = rect.getAbsoluteTransform?.();
+        const topLeft = transform?.point({ x: 0, y: 0 }) ?? { x: 0, y: 0 };
+        const bottomRight = transform?.point({ x: w, y: h }) ?? { x: w, y: h };
+        return {
+          w,
+          h,
+          left: stageRect.left + Math.min(topLeft.x, bottomRight.x),
+          top: stageRect.top + Math.min(topLeft.y, bottomRight.y),
+          right: stageRect.left + Math.max(topLeft.x, bottomRight.x),
+          bottom: stageRect.top + Math.max(topLeft.y, bottomRight.y),
+        };
+      };
+      const widestBodyRect = (
+        stageRect: DOMRect,
+        group: {
+          find: (selector: string) => Array<{
+            width?: () => number;
+            height?: () => number;
+            getAbsoluteTransform?: () => {
+              point: (pt: { x: number; y: number }) => { x: number; y: number };
             };
-            const clientY = stageRect.top + mid.y;
-            const dist = Math.abs(clientY - targetY);
-            if (dist > maxRowCenterDist) continue;
-            const topLeft = transform?.point({ x: 0, y: 0 }) ?? { x: 0, y: 0 };
-            const bottomRight = transform?.point({ x: w, y: h }) ?? { x: w, y: h };
-            const left = stageRect.left + Math.min(topLeft.x, bottomRight.x);
-            const right = stageRect.left + Math.max(topLeft.x, bottomRight.x);
-            const top = stageRect.top + Math.min(topLeft.y, bottomRight.y);
-            const bottom = stageRect.top + Math.max(topLeft.y, bottomRight.y);
-            const candidate = { dist, width: w, left, top, right, bottom };
-            const widthBetter = preferWide
-              ? candidate.width > (best?.width ?? -1)
-              : candidate.width < (best?.width ?? Number.MAX_SAFE_INTEGER);
-            if (
-              !best ||
-              widthBetter ||
-              (candidate.width === best.width && candidate.dist < best.dist)
-            ) {
-              best = candidate;
-            }
-          }
-          if (best) {
-            return {
-              left: best.left,
-              top: best.top,
-              right: best.right,
-              bottom: best.bottom,
+          }>;
+        },
+      ) => {
+        let best: { width: number; left: number; top: number; right: number; bottom: number } | null =
+          null;
+        for (const rect of group.find("Rect")) {
+          const box = rectScreenBox(stageRect, rect);
+          if (box.w < minBarWidth || box.h !== expectedBarHeight) continue;
+          if (!best || box.w > best.width) {
+            best = {
+              width: box.w,
+              left: box.left,
+              top: box.top,
+              right: box.right,
+              bottom: box.bottom,
             };
           }
         }
-        return null;
+        return best;
       };
-      return findBar();
+      const groupCenterY = (
+        stageRect: DOMRect,
+        group: {
+          find: (selector: string) => Array<{
+            width?: () => number;
+            height?: () => number;
+            getAbsoluteTransform?: () => {
+              point: (pt: { x: number; y: number }) => { x: number; y: number };
+            };
+          }>;
+        },
+      ) => {
+        const body = widestBodyRect(stageRect, group);
+        return body == null ? null : (body.top + body.bottom) / 2;
+      };
+      for (const stage of stages) {
+        const container = stage.container?.();
+        if (!(container instanceof HTMLElement)) continue;
+        if (!container.closest(".timeline-body")) continue;
+        const stageRect = container.getBoundingClientRect();
+        const taskBars = stage.find(".task-bar") as Array<{
+          find: (selector: string) => Array<{
+            width?: () => number;
+            height?: () => number;
+            getAbsoluteTransform?: () => {
+              point: (pt: { x: number; y: number }) => { x: number; y: number };
+            };
+          }>;
+        }>;
+        const rankedGroups = taskBars
+          .map((group) => ({
+            group,
+            centerY: groupCenterY(stageRect, group),
+          }))
+          .filter((entry): entry is { group: (typeof taskBars)[number]; centerY: number } =>
+            entry.centerY != null,
+          )
+          .sort((a, b) => a.centerY - b.centerY);
+        if (rankedGroups.length === 0) continue;
+        const pick =
+          rowIndex >= 0 && rowIndex < rankedGroups.length
+            ? rankedGroups[rowIndex]!
+            : rankedGroups.reduce((best, entry) =>
+                Math.abs(entry.centerY - targetY) < Math.abs(best.centerY - targetY)
+                  ? entry
+                  : best,
+              rankedGroups[0]!);
+        const body = widestBodyRect(stageRect, pick.group);
+        if (body != null) {
+          return {
+            left: body.left,
+            top: body.top,
+            right: body.right,
+            bottom: body.bottom,
+          };
+        }
+      }
+      return null;
     },
-    { name: taskName, collector: collectKonvaStagesSource, pick },
+    { name: taskName, collector: collectKonvaStagesSource, layoutBarHeight: LAYOUT_BAR_HEIGHT },
   );
   if (box == null) {
     throw new Error(`Konva bar not found for ${taskName}`);
@@ -168,7 +222,7 @@ export async function readKonvaTaskBarScreenRect(
   page: Page,
   taskName: string,
 ): Promise<ChartScreenRect> {
-  const box = await readKonvaTaskBarScreenRectPick(page, taskName, "widest");
+  const box = await readKonvaTaskBarBodyScreenRectPick(page, taskName);
   return toChartScreenRect(box);
 }
 
@@ -176,133 +230,7 @@ export async function readKonvaTaskBarAttachScreenRect(
   page: Page,
   taskName: string,
 ): Promise<ChartScreenRect> {
-  const box = await readKonvaTaskBarScreenRectPick(page, taskName, "narrowest");
-  return toChartScreenRect(box);
-}
-
-export async function readKonvaTaskBarScreenRectForAnchor(
-  page: Page,
-  taskName: string,
-  attachSide: string,
-  anchor: { x: number; y: number },
-): Promise<ChartScreenRect> {
-  const box = await page.evaluate(
-    ({ name, collector, attachSide: side, anchor: point }) => {
-      const rowEl = [...document.querySelectorAll(".sidebar-row.task")].find((el) =>
-        el.textContent?.includes(name),
-      );
-      if (!rowEl) return null;
-      const rowRect = rowEl.getBoundingClientRect();
-      const maxBarHeight = Math.ceil(rowRect.height);
-      const maxRowCenterDist = Math.ceil(rowRect.height * 0.75);
-      const minBarWidth = 12;
-      const targetY = rowRect.top + rowRect.height / 2;
-      const stages = eval(collector) as Array<{
-        container?: () => HTMLElement | null;
-        find: (selector: string) => Array<{
-          width?: () => number;
-          height?: () => number;
-          getAbsoluteTransform?: () => {
-            point: (pt: { x: number; y: number }) => { x: number; y: number };
-          };
-        }>;
-      }>;
-      const edgeDistLimit = rowRect.height * 1.5;
-      let edgeMatch: {
-        left: number;
-        top: number;
-        right: number;
-        bottom: number;
-      } | null = null;
-      let insideMatch: {
-        left: number;
-        top: number;
-        right: number;
-        bottom: number;
-      } | null = null;
-      let narrowest: {
-        dist: number;
-        width: number;
-        pick: { left: number; top: number; right: number; bottom: number };
-      } | null = null;
-      for (const stage of stages) {
-        const container = stage.container?.();
-        if (!(container instanceof HTMLElement)) continue;
-        if (!container.closest(".timeline-body")) continue;
-        const stageRect = container.getBoundingClientRect();
-        for (const rect of stage.find("Rect")) {
-          const w = rect.width?.() ?? 0;
-          const h = rect.height?.() ?? 0;
-          if (w < minBarWidth || h < 4 || h > maxBarHeight) continue;
-          const transform = rect.getAbsoluteTransform?.();
-          const mid = transform?.point({ x: w / 2, y: h / 2 }) ?? {
-            x: w / 2,
-            y: h / 2,
-          };
-          const clientY = stageRect.top + mid.y;
-          const dist = Math.abs(clientY - targetY);
-          const topLeft = transform?.point({ x: 0, y: 0 }) ?? { x: 0, y: 0 };
-          const bottomRight = transform?.point({ x: w, y: h }) ?? { x: w, y: h };
-          const left = stageRect.left + Math.min(topLeft.x, bottomRight.x);
-          const right = stageRect.left + Math.max(topLeft.x, bottomRight.x);
-          const top = stageRect.top + Math.min(topLeft.y, bottomRight.y);
-          const bottom = stageRect.top + Math.max(topLeft.y, bottomRight.y);
-          const pick = { left, top, right, bottom };
-          const ax = Math.round(point.x);
-          const ay = Math.round(point.y);
-          const onEdge =
-            (side === "right" &&
-              Math.round(right) === ax &&
-              ay >= Math.round(top) &&
-              ay <= Math.round(bottom)) ||
-            (side === "left" &&
-              Math.round(left) === ax &&
-              ay >= Math.round(top) &&
-              ay <= Math.round(bottom)) ||
-            (side === "top" &&
-              Math.round(top) === ay &&
-              ax >= Math.round(left) &&
-              ax <= Math.round(right)) ||
-            (side === "bottom" &&
-              Math.round(bottom) === ay &&
-              ax >= Math.round(left) &&
-              ax <= Math.round(right));
-          if (onEdge && dist <= edgeDistLimit && edgeMatch == null) edgeMatch = pick;
-          if (dist > maxRowCenterDist) continue;
-          if (
-            point.x >= left &&
-            point.x <= right &&
-            point.y >= top &&
-            point.y <= bottom &&
-            insideMatch == null
-          ) {
-            insideMatch = pick;
-          }
-          const candidate = { dist, width: w, pick };
-          if (
-            !narrowest ||
-            candidate.width < narrowest.width ||
-            (candidate.width === narrowest.width && candidate.dist < narrowest.dist)
-          ) {
-            narrowest = candidate;
-          }
-        }
-      }
-      if (edgeMatch) return edgeMatch;
-      if (insideMatch) return insideMatch;
-      return narrowest?.pick ?? null;
-    },
-    {
-      name: taskName,
-      collector: collectKonvaStagesSource,
-      attachSide,
-      anchor,
-    },
-  );
-  if (box == null) {
-    return readKonvaTaskBarAttachScreenRect(page, taskName);
-  }
-  return toChartScreenRect(box);
+  return readKonvaTaskBarScreenRect(page, taskName);
 }
 
 export async function readKonvaMilestoneDiamondScreenRect(
