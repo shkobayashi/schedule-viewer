@@ -125,4 +125,4 @@ ft-map の生成・検査用 npm コマンドは、汎用名 `npm run generate:f
 
 機能を `src/features/<feature>/` へ移す切り方とは別に、チャートの座標系・レイヤー・寸法は `src/shared/chart-space/` に置く。入口は [src/shared/chart-space/AGENTS.md](../src/shared/chart-space/AGENTS.md) である。既存機能の書き換えは、各機能を features へ切り出すときに徐々に行う。ただし土台（5種類の座標の型と変換、DOM 重ね部品、画面矩形の試験道具）はこの一連でそろえ切る。未移行の機能が使う `dateToX` などは、中身が chart-space を呼ぶ薄い皮にする。ESLint ガードは移行済みのフォルダにだけ掛け、機能切り出しのたびに範囲を広げる。
 
-移行は4本の PR に分ける。PR 1 は骨格、寸法の一本化、ヘッダー高さ 40px（画面と書き出し）、Konva の横ドラッグ拘束とマイルストン横ドラッグの跳び修正である。PR 2 は日付と座標の変換である。PR 3 は DOM 重ね部品と画面矩形の試験道具である。PR 4 はマイルストン帯の移行と ESLint ガードである。吹き出し、説明モード、タスクバーは、それぞれの機能切り出し時に移す。
+移行は4本の PR に分ける。PR 1 は骨格、寸法の一本化、ヘッダー高さ 40px（画面と書き出し）、Konva の横ドラッグ拘束とマイルストン横ドラッグの跳び修正である。PR 2 は日付と座標の変換である。PR 3 は DOM 重ね部品（`layoutChartDomOverlay`、`ChartSpaceProvider`、`ChartDomOverlay`）、クライアント・縦の変換、画面矩形の E2E ヘルパーと表駆動の overlay 行列 spec を入れた。既存の吹き出しなどは移していない。`ChartSpaceProvider` は本番の Timeline にはまだ載せていない。PR 4 はマイルストン帯の移行と ESLint ガードである。吹き出し、説明モード、タスクバーは、それぞれの機能切り出し時に移す。

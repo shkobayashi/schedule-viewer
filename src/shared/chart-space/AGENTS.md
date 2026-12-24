@@ -16,17 +16,23 @@
 
 型は [model/chartCoordinates.ts](model/chartCoordinates.ts) にある。
 
-日付と横 x の変換正本は [model/chartDateScale.ts](model/chartDateScale.ts)（`dateToContentX` / `dateToViewportX` / `viewportXToDate` / `createChartSpace`）。
+日付と横 x の変換正本は [model/chartDateScale.ts](model/chartDateScale.ts)（`dateToContentX` / `dateToViewportX` / `viewportXToDate` / `createChartSpace`）。`createChartSpace` は任意の `scrollY` / `uiScale` / `milestoneBandHeight` / `stageRects` を受け、ヘッダー高さは `scaledChartHeaderHeight` を使う。日付の x に `uiScale` は掛けない。
 
 内容 x と表示 x、日インデックスは [model/chartScrollMap.ts](model/chartScrollMap.ts)。
+
+クライアント座標と Stage の変換正本は [model/chartClientMap.ts](model/chartClientMap.ts)（`clientOffsetInRect` / `clientToStage` / `stageToClient`）。[src/model/chartHitTest.ts](../../model/chartHitTest.ts) は薄い皮として `clientOffsetInRect` などを再 export する。
+
+縦の内容 y と表示 y、Stage y は [model/chartVerticalMap.ts](model/chartVerticalMap.ts)。行の高さ定数（`ROW_HEIGHT` など）は chart-space では触っていない。縦スクロール `scrollY` は `chartVerticalMap` と `createChartSpace` で扱う。
 
 UTC 暦日の葉は [src/shared/date/utcDays.ts](../date/utcDays.ts) である。chart-space はこれを読み、`src/model/dates.ts` は読まない。
 
 横の日付変換は `pxPerDay` と `scrollX` だけを見る。`uiScale` は見ない。日・週・月の 40/22/8 は `timeline.ts` に残る。
 
-縦の `scrollY` と `ROW_HEIGHT` は PR 2 では扱わない。
-
 横方向だけ動かす Konva ドラッグでは、`dragBoundFunc` が返す y は Stage 左上からの絶対座標である。親 Group の相対 y をそのまま返すと、2つ目以降のグループ内のマークが縦に跳ぶ。[components/lockKonvaDragAxis.ts](components/lockKonvaDragAxis.ts) がノードの `getAbsolutePosition().y` で y を固定する。マイルストン帯の横ドラッグはこれを使う。
+
+## DOM 重ね
+
+重ね位置の計算は [model/chartOverlayLayout.ts](model/chartOverlayLayout.ts) の `layoutChartDomOverlay` である。[components/ChartSpaceProvider.tsx](components/ChartSpaceProvider.tsx) がいまの `ChartSpace` を子へ渡し、[components/ChartDomOverlay.tsx](components/ChartDomOverlay.tsx) が計算結果で DOM を重ねる。箱の寸法は呼び出し側が倍率済み px で渡す。ヘッダーへのはみ出しは既定で許さない。本番の `Timeline.tsx` にはまだ載せていない。既存の吹き出しは移していない。
 
 ## レイヤーの重なり順
 
@@ -36,13 +42,17 @@ UTC 暦日の葉は [src/shared/date/utcDays.ts](../date/utcDays.ts) である�
 
 寸法の正本は JavaScript である。ヘッダー高さの基準は 40px（100% 表示倍率）である。`scaledChartHeaderHeight` で表示倍率を掛けて丸めた値を、アプリ起動時の `App.tsx` が CSS 変数 `--chart-header-height` に書く。サイドバーとタイムラインのヘッダー DOM は `var(--chart-header-height)` を読む。`layoutSizes.ts` の `scaledLayoutSizes` も同じ関数から `headerHeight` を返し、Konva・書き出しと揃える。トークンは [model/chartLayoutTokens.ts](model/chartLayoutTokens.ts) にある。
 
+## 画面矩形とブラウザ回帰
+
+画面矩形ヘルパーは [e2e/browser-regression/helpers/chartScreenRect.ts](../../../e2e/browser-regression/helpers/chartScreenRect.ts) と [chartSpaceMatrix.ts](../../../e2e/browser-regression/helpers/chartSpaceMatrix.ts) である。行列の spec は [chart-space-overlay-matrix.spec.ts](../../../e2e/browser-regression/specs/chart-space-overlay-matrix.spec.ts)（先頭段・後段・2つ目以降のグループ × 100%・200% の表駆動）である。
+
 ## フェーズ分け（全4本の PR）
 
 | PR | 内容 |
 | --- | --- |
 | PR 1 | 骨格、寸法の一本化、ヘッダー 40px（画面と書き出し）、`lockKonvaDragAxis` とマイルストン横ドラッグの跳び修正 |
 | PR 2 | 日付と座標の変換を chart-space に寄せ、未移行の `dateToX` などは薄い皮にした |
-| PR 3 | DOM 重ね部品と、画面矩形の E2E ヘルパー、「先頭段・後段・2つ目以降のグループ × 100%・200%」の表駆動試験の型 |
+| PR 3 | DOM 重ね部品（`layoutChartDomOverlay`、`ChartSpaceProvider`、`ChartDomOverlay`）、クライアント・縦の変換、画面矩形の E2E ヘルパー、`chart-space-overlay-matrix.spec.ts` |
 | PR 4 | マイルストン帯をすべて chart-space 経由にし、`src/shared/chart-space/` と `src/features/milestone/` に ESLint ガードを掛ける |
 
 ## 既存機能との関係
