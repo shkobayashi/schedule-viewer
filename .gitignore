@@ -50,3 +50,8 @@ target/menu-paint-probe.jsonl
 target/grip-cursor-probe.jsonl
 .playwright-mcp/
 test-results/
+
+# --- Stryker（mutation testing）---
+.stryker-tmp/
+reports/mutation-chart-space.json
+reports/chart-space-table-coverage/

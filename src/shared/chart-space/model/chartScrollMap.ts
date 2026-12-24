@@ -36,11 +36,8 @@ export function isoDateAtChartX(
   chartX: number,
   totalDays: number,
 ): string | null {
-  if (!(pxPerDay > 0) || !Number.isFinite(chartX) || !Number.isFinite(scrollX)) {
-    return null;
-  }
-  const dayIndex = chartDayIndexAtViewportX(scrollX, pxPerDay, chartX);
-  if (dayIndex === null || dayIndex < 0 || dayIndex >= totalDays) return null;
+  const dayIndex = chartDayIndexAtViewportX(scrollX, pxPerDay, chartX) ?? -1;
+  if (dayIndex < 0 || dayIndex >= totalDays) return null;
   return isoDate(addDays(timelineStart, dayIndex));
 }
 

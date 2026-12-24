@@ -19,6 +19,7 @@ description: >-
 
 - [AGENTS.md](../../../AGENTS.md) を読む。触った機能に `src/features/<feature>/AGENTS.md` があればそこから話題文書を開く。無ければ [agents-agent-index.md](../../../docs/agents-agent-index.md)「機能フォルダへ移す前の領域メモ」の対応表から、触った領域の `docs/feature-notes/` を読む。
 - ファイルは編集しない。推測だけの指摘は書かない。場所と根拠（差分・引用）を付ける。
+- Stryker 設定の対象フォルダを触った差分では、`npm run test:mutation:chart-space` を回し、生き残った改変が 0 件かを見る。
 
 ## 報告
 

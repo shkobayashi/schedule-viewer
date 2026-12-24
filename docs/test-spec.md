@@ -153,6 +153,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `chart-space-layout.spec.ts` | matches timeline header css height to the header stage at 100 and 200 percent | VIEW-04 |
 | `chart-space-layout.spec.ts` | matches timeline body height to the body stage at 100 and 200 percent | VIEW-04 |
 | `chart-space-layout.spec.ts` | keeps first and later group milestone y while dragging horizontally at 100 and 200 percent | EDIT-07 |
+| `chart-space-screen-rect.spec.ts` | matches milestone diamond screen rect to the diamond center and radius in integer pixels | VIEW-04 |
+| `chart-space-screen-rect.spec.ts` | matches task bar screen rect to the bar body in integer pixels | VIEW-04 |
+| `chart-space-overlay-matrix.spec.ts` | keeps chart bubble tail anchors on bar and diamond attach points across the chart-space matrix | VIEW-04, EDIT-24 |
 | `sidebar-bubble-diff-strip.spec.ts` | shows the diff strip handle after adding a bubble to a saved file | FILE-07, EDIT-24 |
 | `sidebar-bubble-visible-after-add.spec.ts` | long schedule bubble is visible and hit-testable after context-menu add | EDIT-24 |
 | 同上 | smoke schedule add then keyboard edit commits multiline text | EDIT-24 |
@@ -603,18 +606,54 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `src/shared/date/utcDays.test.ts` | `matches previous dates.ts utc helpers at month end` | — |
 | 同上 | `matches previous dates.ts utc helpers across a year boundary` | — |
 | 同上 | `matches previous dates.ts utc helpers on a leap day` | — |
+| 同上 | `adds fractional days through millisecond offset` | — |
+| 同上 | `uses the integer calendar branch for whole-day offsets` | — |
+| 同上 | `resets time to utc midnight on the integer calendar branch` | — |
 | 同上 | `re-exports the same utc helpers from dates.ts` | — |
 | `src/shared/chart-space/model/chartCoordinates.test.ts` | `names the five chart coordinate spaces` | — |
+| `src/shared/chart-space/model/chartClientMap.test.ts` | `maps client coordinates into the stage with clientToStage` | — |
+| 同上 | `maps stage coordinates back to client with stageToClient` | — |
+| 同上 | `round-trips client and stage through the stage rect` | — |
+| 同上 | `matches clientOffsetInRect to clientToStage` | — |
+| 同上 | `detects points inside and outside the client rect` | — |
+| 同上 | `treats each client rect edge as inside` | — |
+| 同上 | `treats points just outside each client rect edge as outside` | — |
 | `src/shared/chart-space/model/chartDateScale.test.ts` | `maps origin date to content x 0 and day 3 to 3 times pxPerDay` | — |
 | 同上 | `subtracts scrollX once for viewport x at day week and month scales` | — |
 | 同上 | `round-trips viewport x back to the same utc day` | — |
 | 同上 | `createChartSpace matches the standalone converters` | — |
 | 同上 | `does not multiply date x by uiScale` | — |
 | 同上 | `fails viewport expectation when scrollX is not subtracted from content x` | — |
+| 同上 | `createChartSpace defaults scrollY and uiScale without changing date x` | — |
+| 同上 | `adds scrollY once in createChartSpace viewportYToContentY` | — |
+| 同上 | `createChartSpace uses 40px header at uiScale 1 and 80px at uiScale 2` | — |
+| 同上 | `createChartSpace does not multiply date x by uiScale` | — |
+| 同上 | `createChartSpace keeps stage rects passed by the caller` | — |
+| `src/shared/chart-space/model/chartVerticalMap.test.ts` | `subtracts scrollY once for viewport y` | — |
+| 同上 | `round-trips content and viewport y through scrollY` | — |
+| 同上 | `places band stage y below the scaled header` | — |
+| 同上 | `places body stage y below header and band` | — |
+| 同上 | `fails band timeline y when header height stays 48 at uiScale 1` | — |
 | `src/shared/chart-space/model/chartScrollMap.test.ts` | `content and viewport x round-trip through scrollX` | — |
 | 同上 | `keeps day left edge on the same calendar day when pxPerDay does not divide evenly` | — |
 | 同上 | `returns null from chartDayIndexAtViewportX when pxPerDay is not positive` | — |
 | 同上 | `returns null from chartDayIndexAtViewportX when coordinates are not finite` | — |
+| 同上 | `adds scrollX when mapping viewport x to a day index` | — |
+| 同上 | `returns the first timeline day at chart x zero` | — |
+| 同上 | `returns null from isoDateAtChartX when chartX is not finite` | — |
+| 同上 | `returns null from isoDateAtChartX before the first day and at or past totalDays` | — |
+| 同上 | `returns null from isoDateAtChartX when scrollX is not finite` | — |
+| 同上 | `returns null from isoDateAtChartX when pxPerDay is not positive` | — |
+| 同上 | `returns null from isoDateAtChartX when chartDayIndexAtViewportX cannot resolve a day` | — |
+| 同上 | `resolves iso dates along a scrolled chart x` | — |
+| 同上 | `floors scroll offset into timelineHeaderScrollAnchorDay range` | — |
+| 同上 | `clamps timelineHeaderScrollAnchorDay when pxPerDay is zero` | — |
+| 同上 | `derives visibleDayIndexRange from scroll width and margin` | — |
+| 同上 | `returns the full day span from visibleDayIndexRange when pxPerDay is not positive` | — |
+| `src/shared/chart-space/model/chartSpaceConcreteTable.test.ts` | `reads date and axis conversions from the shared fixture as concrete values` | — |
+| 同上 | `reads createChartSpace conversions from the shared fixture as concrete values` | — |
+| 同上 | `reads overlay layout from the shared fixture as concrete values for each placement stage and coordSpace` | — |
+| 同上 | `reads branch paths from the shared fixture as concrete values` | — |
 | `src/shared/chart-space/model/chartLayers.test.ts` | `lists chart layers from header through explain balloons` | — |
 | 同上 | `keeps explain balloons above chart bubbles and band hover` | — |
 | `src/shared/chart-space/model/chartLayoutTokens.test.ts` | `uses 40px as the unscaled chart header height` | — |
@@ -622,9 +661,36 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `rounds the header height at 200 percent to 80` | — |
 | 同上 | `rounds the header height at 150 percent to 60` | — |
 | 同上 | `rounds the header height at 125 percent to 50` | — |
+| `src/shared/chart-space/model/chartOverlayLayout.test.ts` | `places an above-center overlay from viewport band coordinates` | — |
+| 同上 | `subtracts scrollX once when coordSpace is content` | — |
+| 同上 | `does not subtract scrollX when coordSpace is viewport` | — |
+| 同上 | `clamps overlay left to the chart edges` | — |
+| 同上 | `keeps overlay below the header when overflow is not allowed` | — |
+| 同上 | `allows overlay into the header when overflow is allowed` | — |
+| 同上 | `uses 80px header at uiScale 2 when clamping` | — |
+| 同上 | `does not treat a later group relative y as band absolute y` | — |
+| 同上 | `uses explain balloon z-index above chart bubbles` | — |
+| 同上 | `does not multiply overlay size by uiScale` | — |
+| 同上 | `subtracts scrollY once when coordSpace is content` | — |
+| 同上 | `does not subtract scrollY when coordSpace is viewport` | — |
+| 同上 | `places an above-center overlay from viewport body coordinates` | — |
+| 同上 | `places a below-center overlay with concrete left and top` | — |
+| 同上 | `shifts above-center and below-center top by gap in opposite directions` | — |
+| 同上 | `places a center overlay from viewport band coordinates` | — |
+| 同上 | `keeps content left independent of scrollY when scrollX is applied` | — |
+| 同上 | `uses chart bubble z-index on the chart bubble layer` | — |
+| 同上 | `leaves horizontal clamp off when anchor sits inside chart width` | — |
+| 同上 | `uses band hover z-index on the band hover layer` | — |
+| 同上 | `does not clamp band overlay below the header when overflow is allowed` | — |
+| 同上 | `keeps clamped left at maxLeft when anchor lands exactly on the right edge` | — |
 | `src/shared/chart-space/components/lockKonvaDragAxis.test.ts` | `keeps the node absolute y and uses the proposed x` | EDIT-07 |
 | 同上 | `does not return a group-relative y as the absolute y` | EDIT-07 |
 | 同上 | `does not keep the proposed absolute y when it differs from the node` | EDIT-07 |
+| `src/shared/chart-space/components/ChartDomOverlay.test.tsx` | `renders overlay at the layout left and top` | — |
+| 同上 | `sets explain balloon z-index on the overlay root` | — |
+| 同上 | `does not mount overlay styles with uiScale multiplied size` | — |
+| 同上 | `throws when useChartSpace is used outside the provider` | — |
+| 同上 | `renders overlay styles from the shared fixture as concrete values for viewport and content` | — |
 | `src/shared/chart-space/model/chartHeaderCss.guard.test.ts` | `reads sidebar and timeline header height from the chart header css variable` | — |
 | 同上 | `sets the chart header height css variable on the app root` | — |
 | 同上 | `does not keep a 48px layout header height` | — |

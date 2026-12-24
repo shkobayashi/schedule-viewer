@@ -39,3 +39,4 @@ description: >-
 - 画面変更は確認済みか、未確認を結果に書いた
 - マニュアル図の見た目が変わるときは PNG を撮り直すか、理由を結果に書く。撮影でポートが塞がっているときは、関係のないプロセスへシグナルを送らない（[docs-and-tests.md](../../../docs/feature-notes/docs-and-tests.md)）
 - レビュー後の再発は、検査（テスト・lint・スキーマ・既存 check）を先に足す。足りないときだけ reference を追記し、判断を結果に書く。足さない判断だけを書いて完了にしない
+- Stryker 設定の対象フォルダを触ったら、`npm run test:mutation:chart-space` を回す。
