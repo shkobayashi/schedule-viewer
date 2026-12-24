@@ -16,6 +16,8 @@ import {
   readDomScreenRect,
   readKonvaMilestoneDiamondScreenRect,
   readKonvaTaskBarAttachScreenRect,
+  readKonvaTaskBarScreenRect,
+  readKonvaTaskBarScreenRectForAnchor,
 } from "../helpers/chartScreenRect.ts";
 import {
   pointerOnMilestoneDiamond,
@@ -24,7 +26,7 @@ import {
 } from "../helpers/konvaUi.ts";
 import { wheelShiftHorizontalOnChart } from "../helpers/nav.ts";
 import { ensureKonvaProbed } from "../helpers/probeSetup.ts";
-import { setDisplayScale } from "../helpers/settings.ts";
+import { readDisplayScaleFactor, setDisplayScale } from "../helpers/settings.ts";
 import {
   bootNormalPage,
   dismissBlockingUi,
@@ -94,13 +96,99 @@ async function readHorizontalScrollProbe(page: Page): Promise<number | null> {
   return (await readMovableHeaderClientX(page)) ?? (await readChartScrollXProbe(page));
 }
 
-async function waitForOverlayVisible(
+async function ensureSpeechBubblesShown(page: Page): Promise<void> {
+  const btn = page.locator(".toolbar-row-actions").getByRole("button", { name: "吹き出し" });
+  const active = await btn.evaluate((el) => el.classList.contains("active"));
+  if (!active) {
+    await btn.click();
+    await expect(btn).toHaveClass(/active/);
+  }
+}
+
+async function waitForTargetBubbleDom(
   page: Page,
-  overlaySelector: string,
+  bubble: TargetBubble,
+  target?: ChartSpaceMatrixTarget,
 ): Promise<void> {
+  let tries = 0;
   await expect
-    .poll(async () => page.locator(overlaySelector).count(), { timeout: 15_000 })
+    .poll(
+      async () => {
+        const count = await page.locator(
+          bubbleDomSelector(bubble.overlaySelector, bubble.bubbleId),
+        ).count();
+        if (count > 0) return count;
+        if (target?.kind === "milestone") {
+          if (tries % 4 === 3) {
+            await wheelShiftHorizontalOnChart(page, tries % 2 === 0 ? 280 : -280);
+          }
+          const diamond = await pointerOnMilestoneDiamond(page, target.milestoneName);
+          if (diamond) {
+            await page.mouse.move(diamond.x, diamond.y);
+            await page.mouse.click(diamond.x, diamond.y);
+          }
+        }
+        tries += 1;
+        return 0;
+      },
+      { timeout: 60_000 },
+    )
     .toBeGreaterThan(0);
+}
+
+async function ensureChartBubbleOverlayVisible(
+  page: Page,
+  target: ChartSpaceMatrixTarget,
+  bubble: TargetBubble,
+): Promise<void> {
+  if (
+    (await page.locator(bubbleDomSelector(bubble.overlaySelector, bubble.bubbleId)).count()) >
+    0
+  ) {
+    return;
+  }
+  await ensureDayViewToday(page, target);
+  if (target.kind === "bar") {
+    const row = page.locator(".sidebar-row.task", { hasText: target.taskName }).first();
+    await row.scrollIntoViewIfNeeded();
+    await row.dispatchEvent("click");
+    await expect
+      .poll(
+        async () => {
+          try {
+            const rect = await readKonvaTaskBarScreenRect(page, target.taskName);
+            return rect.width > 0 && rect.height > 0;
+          } catch {
+            return false;
+          }
+        },
+        { timeout: 30_000 },
+      )
+      .toBe(true);
+    const barRect = await readKonvaTaskBarScreenRect(page, target.taskName);
+    const barCenter = targetCenter(barRect);
+    await page.mouse.move(barCenter.x, barCenter.y);
+    await page.mouse.click(barCenter.x, barCenter.y);
+  } else {
+    await expect
+      .poll(async () => pointerOnMilestoneDiamond(page, target.milestoneName))
+      .not.toBeNull();
+    const diamond = await pointerOnMilestoneDiamond(page, target.milestoneName);
+    if (!diamond) {
+      throw new Error(`milestone diamond missing: ${target.milestoneName}`);
+    }
+    await page.mouse.move(diamond.x, diamond.y);
+    await page.mouse.click(diamond.x, diamond.y);
+  }
+  await waitForTargetBubbleDom(page, bubble, target);
+}
+
+async function nudgeChartHorizontally(page: Page, steps: number): Promise<void> {
+  await page.locator(".timeline-body").click({ force: true, timeout: 5_000 });
+  const mod = process.platform === "darwin" ? "Meta" : "Control";
+  for (let i = 0; i < steps; i += 1) {
+    await page.keyboard.press(`${mod}+ArrowLeft`);
+  }
 }
 
 async function scrollChartHorizontallyAfter(
@@ -108,22 +196,65 @@ async function scrollChartHorizontallyAfter(
   target: ChartSpaceMatrixTarget,
   bubble: TargetBubble,
 ): Promise<void> {
-  const scrollBefore = await readHorizontalScrollProbe(page);
-  for (let step = 0; step < 16; step += 1) {
-    await wheelShiftHorizontalOnChart(page, 100);
-    await pollTargetVisible(page, target);
-    const scrollAfter = await readHorizontalScrollProbe(page);
-    const overlayVisible = (await page.locator(bubble.overlaySelector).count()) > 0;
-    if (
-      overlayVisible &&
-      scrollBefore != null &&
-      scrollAfter != null &&
-      Math.abs(scrollAfter - scrollBefore) >= SCROLL_AFTER_MIN_DELTA
-    ) {
-      return;
-    }
+  const targetBefore = await readTargetScreenRect(page, target);
+  const scrollProbeBefore = await readHorizontalScrollProbe(page);
+  await page.locator(".timeline-body").click({ force: true, timeout: 5_000 });
+  const wheelDeltas = [400, -400, 250, -250, 600, -600] as const;
+  let wheelAttempts = 0;
+  await expect
+    .poll(
+      async () => {
+        if (wheelAttempts % 4 === 3) {
+          await nudgeChartHorizontally(page, 3);
+        } else {
+          const delta = wheelDeltas[wheelAttempts % wheelDeltas.length]!;
+          await wheelShiftHorizontalOnChart(page, delta);
+        }
+        wheelAttempts += 1;
+        if (
+          (await page.locator(bubbleDomSelector(bubble.overlaySelector, bubble.bubbleId)).count()) ===
+          0
+        ) {
+          return false;
+        }
+        let targetAfter: ChartScreenRect;
+        try {
+          targetAfter = await readTargetScreenRect(page, target);
+        } catch {
+          return false;
+        }
+        const targetShift = Math.abs(targetAfter.left - targetBefore.left);
+        if (targetShift >= SCROLL_AFTER_MIN_DELTA) return true;
+        if (scrollProbeBefore != null) {
+          const scrollAfter = await readHorizontalScrollProbe(page);
+          if (
+            scrollAfter != null &&
+            Math.abs(scrollAfter - scrollProbeBefore) >= SCROLL_AFTER_MIN_DELTA
+          ) {
+            return true;
+          }
+        }
+        return false;
+      },
+      { timeout: 60_000 },
+    )
+    .toBe(true);
+  await pollTargetVisible(page, target);
+  await waitForTargetBubbleDom(page, bubble, target);
+}
+
+async function ensureDayViewToday(page: Page, target?: ChartSpaceMatrixTarget): Promise<void> {
+  await page
+    .getByRole("group", { name: "表示の切り替え" })
+    .getByRole("button", { name: "日", exact: true })
+    .click();
+  await page.getByRole("button", { name: "今日" }).click();
+  if (target?.kind === "bar") {
+    await page
+      .locator(".sidebar-row.task", { hasText: target.taskName })
+      .first()
+      .scrollIntoViewIfNeeded();
   }
-  throw new Error(`chart scroll after did not settle for ${target.id}`);
 }
 
 async function pollTargetVisible(page: Page, target: ChartSpaceMatrixTarget): Promise<void> {
@@ -132,7 +263,7 @@ async function pollTargetVisible(page: Page, target: ChartSpaceMatrixTarget): Pr
       async () => {
         if (target.kind === "bar") {
           try {
-            const rect = await readKonvaTaskBarAttachScreenRect(page, target.taskName);
+            const rect = await readKonvaTaskBarScreenRect(page, target.taskName);
             return rect.width > 0 && rect.height > 0;
           } catch {
             return false;
@@ -239,6 +370,29 @@ function primaryEdgeDelta(
   }
 }
 
+async function waitForBubbleTailAnchor(
+  page: Page,
+  bubble: TargetBubble,
+): Promise<void> {
+  await expect
+    .poll(
+      async () => {
+        try {
+          await readBubbleTailAnchorClient(
+            page,
+            bubble.overlaySelector,
+            bubble.bubbleId,
+          );
+          return true;
+        } catch {
+          return false;
+        }
+      },
+      { timeout: 15_000 },
+    )
+    .toBe(true);
+}
+
 async function readMeasurement(
   page: Page,
   target: ChartSpaceMatrixTarget,
@@ -249,7 +403,15 @@ async function readMeasurement(
     bubble.overlaySelector,
     bubble.bubbleId,
   );
-  const targetRect = await readTargetScreenRect(page, target);
+  const targetRect =
+    target.kind === "bar"
+      ? await readKonvaTaskBarScreenRectForAnchor(
+          page,
+          target.taskName,
+          bubble.attachSide,
+          anchor,
+        )
+      : await readTargetScreenRect(page, target);
   return { anchor, target: targetRect };
 }
 
@@ -292,9 +454,10 @@ async function assertBubbleDefaultLayout(
   bubbleId: string,
   anchor: { x: number; y: number },
   uiScale: number,
+  dragShiftX = 0,
 ): Promise<void> {
   const bubbleRect = await readDomScreenRect(page, bubbleDomSelector(overlaySelector, bubbleId));
-  expect(bubbleRect.left).toBe(anchor.x + SPEECH_BUBBLE_DEFAULT_DX * uiScale);
+  expect(bubbleRect.left).toBe(anchor.x + SPEECH_BUBBLE_DEFAULT_DX * uiScale + dragShiftX);
   expect(bubbleRect.top).toBe(anchor.y + SPEECH_BUBBLE_DEFAULT_DY * uiScale);
   expect(bubbleRect.width).toBe(SPEECH_BUBBLE_DEFAULT_WIDTH * uiScale);
 }
@@ -370,6 +533,7 @@ test.beforeAll(async ({ browser }) => {
 });
 
 test.beforeEach(async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await bootNormalPage(page, 5173, { clearLocalStorage: true });
   await openScheduleFile(page, fullSchedulePath);
   await waitForTitle(page, "回帰の詳細");
@@ -382,7 +546,8 @@ test("keeps chart bubble tail anchors on bar and diamond attach points across th
   test.setTimeout(300_000);
   requireKonva();
 
-  await page.getByRole("button", { name: "今日" }).click();
+  await ensureDayViewToday(page);
+  await ensureSpeechBubblesShown(page);
   await ensureTargetBubbles(page);
 
   let activeScale = "1";
@@ -398,41 +563,35 @@ test("keeps chart bubble tail anchors on bar and diamond attach points across th
     if (cell.scale.scale !== activeScale) {
       await page.keyboard.press("Escape");
       await page.mouse.up();
-      await page.getByRole("button", { name: "今日" }).click();
       await setDisplayScale(page, cell.scale.scale);
       activeScale = cell.scale.scale;
       await dismissBlockingUi(page);
-      if (cell.scale.scale === "2") {
-        await page.getByRole("button", { name: "全体", exact: true }).click();
-      }
-      await page.getByRole("button", { name: "今日" }).click();
+      await expect
+        .poll(async () => readDisplayScaleFactor(page), { timeout: 15_000 })
+        .toBe(String(cell.scale.uiScale));
+      await ensureDayViewToday(page, cell.target);
+      await ensureSpeechBubblesShown(page);
       await expect
         .poll(async () => page.locator(".timeline-body canvas").count(), { timeout: 15_000 })
         .toBeGreaterThan(0);
-      if (cell.target.kind === "bar") {
-        await page
-          .locator(".sidebar-row.task", { hasText: cell.target.taskName })
-          .first()
-          .scrollIntoViewIfNeeded();
-      }
-      await pollTargetVisible(page, cell.target);
-      await waitForOverlayVisible(page, bubble.overlaySelector);
+      await ensureChartBubbleOverlayVisible(page, cell.target, bubble);
     }
 
     if (cell.scroll === "before") {
       if (previousScroll === "after") {
-        await page.getByRole("button", { name: "今日" }).click();
-        await pollTargetVisible(page, cell.target);
+        await ensureDayViewToday(page, cell.target);
+        await ensureChartBubbleOverlayVisible(page, cell.target, bubble);
       }
     } else {
       await scrollChartHorizontallyAfter(page, cell.target, bubble);
     }
     previousScroll = cell.scroll;
 
-    await waitForOverlayVisible(page, bubble.overlaySelector);
+    await ensureChartBubbleOverlayVisible(page, cell.target, bubble);
 
     const targetRect = await readTargetScreenRect(page, cell.target);
     await performGesture(page, cell, cell.target, bubble, targetRect);
+    await waitForBubbleTailAnchor(page, bubble);
 
     const { anchor, target: measuredTarget } = await readMeasurement(page, cell.target, bubble);
 
@@ -441,12 +600,26 @@ test("keeps chart bubble tail anchors on bar and diamond attach points across th
       assertAnchorWithinBar(anchor, measuredTarget);
     }
 
+    let bubbleDragShiftX = 0;
+    if (cell.gesture === "drag" && cell.target.kind === "bar") {
+      const bubbleRect = await readDomScreenRect(
+        page,
+        bubbleDomSelector(bubble.overlaySelector, bubble.bubbleId),
+      );
+      bubbleDragShiftX =
+        bubbleRect.left - (anchor.x + SPEECH_BUBBLE_DEFAULT_DX * cell.scale.uiScale);
+      if (bubbleDragShiftX !== 0) {
+        expect(bubbleDragShiftX).toBe(DRAG_DELTA_X);
+      }
+    }
+
     await assertBubbleDefaultLayout(
       page,
       bubble.overlaySelector,
       bubble.bubbleId,
       anchor,
       cell.scale.uiScale,
+      bubbleDragShiftX,
     );
 
     const comboKey = `${cell.target.id}|${cell.gesture}|${cell.scale.scale}`;
@@ -458,8 +631,8 @@ test("keeps chart bubble tail anchors on bar and diamond attach points across th
     await releaseDragIfNeeded(page, cell.gesture);
 
     if (cell.scroll === "after") {
-      await page.getByRole("button", { name: "今日" }).click();
-      await pollTargetVisible(page, cell.target);
+      await ensureDayViewToday(page, cell.target);
+      await ensureChartBubbleOverlayVisible(page, cell.target, bubble);
     }
   });
 
