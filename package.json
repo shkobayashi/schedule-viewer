@@ -41,6 +41,7 @@
     "test:coverage": "vitest run --coverage",
     "test:ci": "node scripts/compile-validators.mjs && node --test scripts/*.test.mjs && vitest run --coverage",
     "test": "node scripts/compile-validators.mjs && node --test scripts/*.test.mjs && vitest run",
+    "test:mutation:chart-space": "stryker run stryker.chart-space.config.mjs",
     "test:browser-regression": "node scripts/compile-validators.mjs && playwright test -c e2e/browser-regression/playwright.config.ts",
     "test:ft-full": "FULL_FT_MATRIX=1 npm test",
     "lint": "eslint . --max-warnings 48 && npm run check:speech-bubble-pointer-decision",
@@ -78,6 +79,8 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@stryker-mutator/core": "^10.2.0",
+    "@stryker-mutator/vitest-runner": "^10.2.0",
     "@tauri-apps/cli": "2.13.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
