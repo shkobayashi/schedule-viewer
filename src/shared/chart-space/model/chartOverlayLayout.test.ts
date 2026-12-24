@@ -161,13 +161,14 @@ describe("chartOverlayLayout", () => {
       stage: "band",
       anchor: { x: 100, y: 10 },
       placement: "above-center",
-      allowHeaderOverflow: true,
       size: { width: 40, height: 20 },
       chartWidth: 400,
       layer: CHART_LAYER_CHART_BUBBLES,
+      gap: 0,
     });
 
-    expect(layout.top).toBe(70);
+    expect(layout.top).toBe(80);
+    expect(layout.top).not.toBe(40);
     expect(layout.top).not.toBe(30);
   });
 
