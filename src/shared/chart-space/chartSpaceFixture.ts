@@ -55,6 +55,11 @@ export const marginPx = fixtureScalars.marginPx;
 export const overlayClampLeftAnchorX = fixtureScalars.overlayClampLeftAnchorX;
 export const overlayClampRightAnchorX = fixtureScalars.overlayClampRightAnchorX;
 
+/** 日左端（表示 x 18）の直後。uiScale/gap を引くと日が変わる。 */
+export const dayIndexLeftAfterViewportX = 18.5;
+/** 日右端（表示 x 35 の手前）の直前。uiScale/gap を足すと日が変わる。 */
+export const dayIndexRightBeforeViewportX = 34.5;
+
 export const clientRect = {
   left: 43,
   top: 47,

@@ -55,19 +55,26 @@ describe("chartSpaceConcreteTable", () => {
       clientRect,
       stageX,
       stageY,
+      dayIndexLeftAfterViewportX,
+      dayIndexRightBeforeViewportX,
     } = fixture;
 
     expect(dateToContentX(origin, date, pxPerDay)).toBe(119);
     expect(dateToViewportX(origin, date, pxPerDay, scrollX)).toBe(18);
-    expect(
-      isoDate(viewportXToDate(origin, 18, pxPerDay, scrollX)),
-    ).toBe("2026-03-18");
+    for (const viewportX of [
+      dayIndexLeftAfterViewportX,
+      dayIndexRightBeforeViewportX,
+    ]) {
+      expect(
+        isoDate(viewportXToDate(origin, viewportX, pxPerDay, scrollX)),
+      ).toBe("2026-03-18");
+      expect(chartDayIndexAtViewportX(scrollX, pxPerDay, viewportX)).toBe(7);
+      expect(
+        isoDateAtChartX(origin, scrollX, pxPerDay, viewportX, totalDays),
+      ).toBe("2026-03-18");
+    }
     expect(contentXToViewportX(contentAnchorX, scrollX)).toBe(97);
     expect(viewportXToContentX(viewportAnchorX, scrollX)).toBe(198);
-    expect(chartDayIndexAtViewportX(scrollX, pxPerDay, 18)).toBe(7);
-    expect(isoDateAtChartX(origin, scrollX, pxPerDay, 18, totalDays)).toBe(
-      "2026-03-18",
-    );
     expect(timelineHeaderScrollAnchorDay(scrollX, pxPerDay, totalDays)).toBe(5);
     expect(
       visibleDayIndexRange(
@@ -117,6 +124,8 @@ describe("chartSpaceConcreteTable", () => {
       contentAnchorY,
       viewportAnchorX,
       viewportAnchorY,
+      dayIndexLeftAfterViewportX,
+      dayIndexRightBeforeViewportX,
     } = fixture;
 
     const space = createChartSpace({
@@ -134,7 +143,12 @@ describe("chartSpaceConcreteTable", () => {
     expect(space.milestoneBandHeight).toBe(37);
     expect(space.dateToContentX(date)).toBe(119);
     expect(space.dateToViewportX(date)).toBe(18);
-    expect(isoDate(space.viewportXToDate(18))).toBe("2026-03-18");
+    for (const viewportX of [
+      dayIndexLeftAfterViewportX,
+      dayIndexRightBeforeViewportX,
+    ]) {
+      expect(isoDate(space.viewportXToDate(viewportX))).toBe("2026-03-18");
+    }
     expect(space.contentXToViewportX(contentAnchorX)).toBe(97);
     expect(space.viewportXToContentX(viewportAnchorX)).toBe(198);
     expect(space.contentYToViewportY(contentAnchorY)).toBe(19);
