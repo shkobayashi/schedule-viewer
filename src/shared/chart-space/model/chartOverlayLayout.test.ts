@@ -282,6 +282,7 @@ describe("chartOverlayLayout", () => {
       gap: 0,
     });
 
+    expect(layout.left).toBe(80);
     expect(layout.top).toBe(30);
   });
 
