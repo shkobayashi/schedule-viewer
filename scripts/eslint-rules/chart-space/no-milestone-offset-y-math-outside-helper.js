@@ -1,15 +1,10 @@
 import {
-  involvesIdentifier,
+  OFFSET_Y_SEED_NAMES,
+  collectIdentifierAliases,
+  expressionInvolvesSeedOrAlias,
   normalizeFilename,
   shouldApplyChartSpaceGuards,
 } from "./guard-context.js";
-
-const OFFSET_NAMES = ["offsetY", "blockOffsetY"];
-
-/** @param {import('estree').Expression | import('estree').PrivateIdentifier | import('estree').Super | null | undefined} node */
-function involvesOffsetY(node) {
-  return OFFSET_NAMES.some((name) => involvesIdentifier(node, name));
-}
 
 /** @param {import('eslint').Rule.RuleContext} context */
 function isMilestoneBandLayoutFile(context) {
@@ -34,31 +29,37 @@ const rule = {
   create(context) {
     if (!shouldApplyChartSpaceGuards(context)) return {};
 
-    /**
-     * @param {import('estree').BinaryExpression} node
-     */
-    function checkBinary(node) {
-      if (node.operator !== "+" && node.operator !== "-") return;
-      if (involvesOffsetY(node.left) || involvesOffsetY(node.right)) {
-        context.report({ node, messageId: "forbidden" });
-      }
-    }
-
-    /**
-     * @param {import('estree').AssignmentExpression} node
-     */
-    function checkAssignment(node) {
-      if (node.operator !== "+=" && node.operator !== "-=") return;
-      if (!involvesOffsetY(node.left)) return;
-      if (isMilestoneBandLayoutFile(context) && node.operator === "+=") {
-        return;
-      }
-      context.report({ node, messageId: "forbidden" });
-    }
+    const aliases = collectIdentifierAliases(
+      context.sourceCode.ast,
+      OFFSET_Y_SEED_NAMES,
+    );
 
     return {
-      BinaryExpression: checkBinary,
-      AssignmentExpression: checkAssignment,
+      /**
+       * @param {import('estree').BinaryExpression} node
+       */
+      BinaryExpression(node) {
+        if (node.operator !== "+" && node.operator !== "-") return;
+        if (
+          expressionInvolvesSeedOrAlias(node.left, OFFSET_Y_SEED_NAMES, aliases) ||
+          expressionInvolvesSeedOrAlias(node.right, OFFSET_Y_SEED_NAMES, aliases)
+        ) {
+          context.report({ node, messageId: "forbidden" });
+        }
+      },
+      /**
+       * @param {import('estree').AssignmentExpression} node
+       */
+      AssignmentExpression(node) {
+        if (node.operator !== "+=" && node.operator !== "-=") return;
+        if (!expressionInvolvesSeedOrAlias(node.left, OFFSET_Y_SEED_NAMES, aliases)) {
+          return;
+        }
+        if (isMilestoneBandLayoutFile(context) && node.operator === "+=") {
+          return;
+        }
+        context.report({ node, messageId: "forbidden" });
+      },
     };
   },
 };

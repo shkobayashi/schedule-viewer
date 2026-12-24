@@ -65,6 +65,16 @@ describe("chart-space eslint rules (RuleTester)", () => {
           filename: milestoneHoverOverlayFile,
           errors: [{ messageId: "forbidden" }],
         },
+        {
+          code: "const oy = block.offsetY; const y = oy + 1;",
+          filename: milestoneHoverOverlayFile,
+          errors: [{ messageId: "forbidden" }],
+        },
+        {
+          code: "const oy = offsetY; oy += 1;",
+          filename: milestoneHoverOverlayFile,
+          errors: [{ messageId: "forbidden" }],
+        },
       ],
     },
   );
@@ -86,6 +96,16 @@ describe("chart-space eslint rules (RuleTester)", () => {
         filename: milestoneBandFile,
         errors: [{ messageId: "forbidden" }],
       },
+      {
+        code: "const scrollX = 0; const sx = scrollX; const a = x - sx;",
+        filename: milestoneBandFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+      {
+        code: "const sx = space.scrollX; const a = x + sx;",
+        filename: milestoneBandFile,
+        errors: [{ messageId: "forbidden" }],
+      },
     ],
   });
 
@@ -99,6 +119,11 @@ describe("chart-space eslint rules (RuleTester)", () => {
     invalid: [
       {
         code: "const h = uiScale * 40;",
+        filename: milestoneBandFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+      {
+        code: 'const scale = space["uiScale"]; const h = scale * 2;',
         filename: milestoneBandFile,
         errors: [{ messageId: "forbidden" }],
       },
@@ -139,6 +164,16 @@ describe("chart-space eslint rules (RuleTester)", () => {
         filename: milestoneBandFile,
         errors: [{ messageId: "forbidden" }],
       },
+      {
+        code: "const h = 40; const top = bandY + h;",
+        filename: milestoneBandFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+      {
+        code: "const h = 48; const top = h + bandY;",
+        filename: milestoneBandFile,
+        errors: [{ messageId: "forbidden" }],
+      },
     ],
   });
 
@@ -155,6 +190,14 @@ describe("chart-space eslint rules (RuleTester)", () => {
         filename: milestoneBandLayoutFile,
         errors: [{ messageId: "forbidden" }],
       },
+      {
+        code: "const h = CHART_HEADER_HEIGHT; const y = bandY + h;",
+        filename: milestoneBandLayoutFile,
+        errors: [
+          { messageId: "forbidden" },
+          { messageId: "forbidden" },
+        ],
+      },
     ],
   });
 
@@ -168,6 +211,10 @@ describe("chart-space eslint rules (RuleTester)", () => {
         code: "dateToContentX(ORIGIN, date, pxPerDay);",
         filename: milestoneBandLayoutFile,
       },
+      {
+        code: "chartPxToDays(diamondSize / 2, pxPerDay);",
+        filename: milestoneBandLayoutFile,
+      },
     ],
     invalid: [
       {
@@ -179,6 +226,16 @@ describe("chart-space eslint rules (RuleTester)", () => {
         code: "const d = Math.round(deltaPx / pxPerDay);",
         filename: milestoneBandLayoutFile,
         errors: [{ messageId: "divide" }],
+      },
+      {
+        code: "const dayWidth = pxPerDay; const d = deltaPx / dayWidth;",
+        filename: milestoneBandLayoutFile,
+        errors: [{ messageId: "divide" }],
+      },
+      {
+        code: "const w = space.pxPerDay; const x = day * w;",
+        filename: milestoneBandLayoutFile,
+        errors: [{ messageId: "multiply" }],
       },
     ],
   });

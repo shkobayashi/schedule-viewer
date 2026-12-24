@@ -1,4 +1,8 @@
-import { shouldApplyChartSpaceGuards } from "./guard-context.js";
+import {
+  collectHeaderHeightLiteralAliases,
+  expressionUsesAliases,
+  shouldApplyChartSpaceGuards,
+} from "./guard-context.js";
 
 /** @type {import('eslint').Rule.RuleModule} */
 const rule = {
@@ -17,22 +21,60 @@ const rule = {
   create(context) {
     if (!shouldApplyChartSpaceGuards(context)) return {};
 
-    /**
-     * @param {import('estree').Literal} node
-     */
-    function checkLiteral(node) {
-      if (node.value !== 40 && node.value !== 48) return;
-      if (isAllowedHeaderLiteralUse(node)) return;
-      if (isHeaderHeightLiteralUse(node)) {
-        context.report({ node, messageId: "forbidden" });
-      }
-    }
+    const headerLiteralAliases = collectHeaderHeightLiteralAliases(
+      context.sourceCode.ast,
+    );
 
     return {
-      Literal: checkLiteral,
+      /**
+       * @param {import('estree').Literal} node
+       */
+      Literal(node) {
+        if (node.value !== 40 && node.value !== 48) return;
+        if (isAllowedHeaderLiteralUse(node)) return;
+        if (isHeaderHeightLiteralUse(node, headerLiteralAliases)) {
+          context.report({ node, messageId: "forbidden" });
+        }
+      },
+      /**
+       * @param {import('estree').BinaryExpression} node
+       */
+      BinaryExpression(node) {
+        if (node.operator !== "+" && node.operator !== "-") return;
+        const other =
+          expressionUsesAliases(node.left, headerLiteralAliases) ? node.left :
+          expressionUsesAliases(node.right, headerLiteralAliases) ? node.right :
+          null;
+        if (!other) return;
+        const counterpart = node.left === other ? node.right : node.left;
+        if (isHeaderHeightCoordCounterpart(counterpart)) {
+          context.report({ node, messageId: "forbidden" });
+        }
+      },
     };
   },
 };
+
+/**
+ * @param {import('estree').Expression | import('estree').PrivateIdentifier | import('estree').Super | null | undefined} node
+ */
+function isHeaderHeightCoordCounterpart(node) {
+  if (node?.type === "Identifier" && /^(y|top|bandY|labelTop|anchorY|stageY)/i.test(node.name)) {
+    return true;
+  }
+  if (
+    node?.type === "MemberExpression" &&
+    !node.computed &&
+    node.property.type === "Identifier" &&
+    /^(y|top|labelTopY|bandY)$/i.test(node.property.name)
+  ) {
+    return true;
+  }
+  if (node?.type === "Identifier" && /header/i.test(node.name)) {
+    return true;
+  }
+  return false;
+}
 
 /**
  * @param {import('estree').Literal} node
@@ -68,8 +110,9 @@ function isAllowedHeaderLiteralUse(node) {
 
 /**
  * @param {import('estree').Literal} node
+ * @param {Set<string>} headerLiteralAliases
  */
-function isHeaderHeightLiteralUse(node) {
+function isHeaderHeightLiteralUse(node, headerLiteralAliases) {
   const parent = node.parent;
   if (parent?.type === "VariableDeclarator") {
     const id = parent.id;
@@ -94,26 +137,12 @@ function isHeaderHeightLiteralUse(node) {
   }
   if (parent?.type === "BinaryExpression" && (parent.operator === "+" || parent.operator === "-")) {
     const other = parent.left === node ? parent.right : parent.left;
-    if (other?.type === "Identifier" && /^(y|top|bandY|labelTop|anchorY|stageY)/i.test(other.name)) {
-      return true;
-    }
-    if (
-      other?.type === "MemberExpression" &&
-      !other.computed &&
-      other.property.type === "Identifier" &&
-      /^(y|top|labelTopY|bandY)$/i.test(other.property.name)
-    ) {
-      return true;
-    }
-    if (
-      other?.type === "Identifier" &&
-      /header/i.test(other.name)
-    ) {
+    if (isHeaderHeightCoordCounterpart(other)) {
       return true;
     }
   }
   if (parent?.type === "UnaryExpression" && parent.operator === "+") {
-    return isHeaderHeightLiteralUse(parent);
+    return isHeaderHeightLiteralUse(parent, headerLiteralAliases);
   }
   return false;
 }

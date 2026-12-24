@@ -1,4 +1,9 @@
-import { involvesIdentifier, shouldApplyChartSpaceGuards } from "./guard-context.js";
+import {
+  SCROLL_X_SEED_NAMES,
+  collectIdentifierAliases,
+  expressionInvolvesSeedOrAlias,
+  shouldApplyChartSpaceGuards,
+} from "./guard-context.js";
 
 /** @type {import('eslint').Rule.RuleModule} */
 const rule = {
@@ -16,32 +21,33 @@ const rule = {
   create(context) {
     if (!shouldApplyChartSpaceGuards(context)) return {};
 
-    /**
-     * @param {import('estree').BinaryExpression} node
-     */
-    function checkBinary(node) {
-      if (node.operator !== "+" && node.operator !== "-") return;
-      if (
-        involvesIdentifier(node.left, "scrollX") ||
-        involvesIdentifier(node.right, "scrollX")
-      ) {
-        context.report({ node, messageId: "forbidden" });
-      }
-    }
-
-    /**
-     * @param {import('estree').AssignmentExpression} node
-     */
-    function checkAssignment(node) {
-      if (node.operator !== "+=" && node.operator !== "-=") return;
-      if (involvesIdentifier(node.left, "scrollX")) {
-        context.report({ node, messageId: "forbidden" });
-      }
-    }
+    const aliases = collectIdentifierAliases(
+      context.sourceCode.ast,
+      SCROLL_X_SEED_NAMES,
+    );
 
     return {
-      BinaryExpression: checkBinary,
-      AssignmentExpression: checkAssignment,
+      /**
+       * @param {import('estree').BinaryExpression} node
+       */
+      BinaryExpression(node) {
+        if (node.operator !== "+" && node.operator !== "-") return;
+        if (
+          expressionInvolvesSeedOrAlias(node.left, SCROLL_X_SEED_NAMES, aliases) ||
+          expressionInvolvesSeedOrAlias(node.right, SCROLL_X_SEED_NAMES, aliases)
+        ) {
+          context.report({ node, messageId: "forbidden" });
+        }
+      },
+      /**
+       * @param {import('estree').AssignmentExpression} node
+       */
+      AssignmentExpression(node) {
+        if (node.operator !== "+=" && node.operator !== "-=") return;
+        if (expressionInvolvesSeedOrAlias(node.left, SCROLL_X_SEED_NAMES, aliases)) {
+          context.report({ node, messageId: "forbidden" });
+        }
+      },
     };
   },
 };

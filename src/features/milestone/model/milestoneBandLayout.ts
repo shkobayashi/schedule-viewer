@@ -1,7 +1,10 @@
 // 責務: マイルストン帯の段、名前の幅、切り詰め、点線の幾何を扱う。
 
 import { daysBetween, parseDate } from "../../../model/dates";
-import { dateToContentX } from "../../../shared/chart-space/model/chartDateScale";
+import {
+  chartPxToDays,
+  dateToContentX,
+} from "../../../shared/chart-space/model/chartDateScale";
 import { monthHeaderLabelWidth } from "../../../model/monthHeader";
 import type {
   Milestone,
@@ -92,8 +95,7 @@ function diamondInterval(
   diamondSize: number,
   pxPerDay: number,
 ): { start: number; end: number } {
-  const dayWidth = Math.max(pxPerDay, 0.5);
-  const half = diamondSize / 2 / dayWidth;
+  const half = chartPxToDays(diamondSize / 2, pxPerDay);
   return { start: day - half, end: day + half };
 }
 
@@ -104,14 +106,15 @@ function exportInterval(
   fontSize: number,
   pxPerDay: number,
 ): { start: number; end: number } {
-  const dayWidth = Math.max(pxPerDay, 0.5);
-  const half = diamondSize / 2 / dayWidth;
+  const half = chartPxToDays(diamondSize / 2, pxPerDay);
   const textEnd =
     day +
-    (diamondSize / 2 +
-      MILESTONE_LABEL_GAP +
-      milestoneLabelWidth(name, fontSize)) /
-      dayWidth;
+    chartPxToDays(
+      diamondSize / 2 +
+        MILESTONE_LABEL_GAP +
+        milestoneLabelWidth(name, fontSize),
+      pxPerDay,
+    );
   return { start: day - half, end: Math.max(day + half, textEnd) };
 }
 

@@ -17,7 +17,7 @@ const rule = {
   create(context) {
     if (!shouldApplyChartSpaceGuards(context)) return {};
 
-  return {
+    return {
       Identifier(node) {
         if (node.name !== "uiScale") return;
         if (node.parent?.type === "MemberExpression" && node.parent.property === node) {
@@ -30,6 +30,17 @@ const rule = {
           !node.computed &&
           node.property.type === "Identifier" &&
           node.property.name === "uiScale"
+        ) {
+          context.report({ node: node.property, messageId: "forbidden" });
+          return;
+        }
+        if (
+          node.computed &&
+          ((node.property.type === "Literal" && node.property.value === "uiScale") ||
+            (node.property.type === "TemplateLiteral" &&
+              node.property.expressions.length === 0 &&
+              node.property.quasis.length === 1 &&
+              node.property.quasis[0].value.cooked === "uiScale"))
         ) {
           context.report({ node: node.property, messageId: "forbidden" });
         }

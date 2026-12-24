@@ -59,7 +59,9 @@ UTC 暦日の葉は [src/shared/date/utcDays.ts](../date/utcDays.ts) である�
 
 既存機能の chart-space への書き換えは、各機能を `src/features/` へ切り出すときに徐々に行う。吹き出し・説明モード・タスクバーなどは、上記4本の PR には含めない。
 
-ESLint ガードは移行済みのフォルダにだけ掛け、機能切り出しのたびに範囲を広げる。PR 4 では `src/shared/chart-space/` と `src/features/milestone/` に掛ける。`Timeline.tsx` と `useTimelinePointer.ts` は対象外である。
+ESLint ガードは移行済みのフォルダにだけ掛け、機能切り出しのたびに範囲を広げる。PR 4 では `src/shared/chart-space/` と `src/features/milestone/` に掛ける。`Timeline.tsx` と `useTimelinePointer.ts` は対象外である。一日幅（`pxPerDay` / `dayWidth`）、`scrollX`、`offsetY`、ヘッダー高さの 40 / 48 については、識別子名だけでなく代入した別名でも直接の算術を止める。
+
+`chartPxToDays` など変換モジュール（`chartDateScale.ts` ほか）での割り算は対象外である。
 
 土台（5種類の座標変換、DOM 重ね部品、画面矩形の試験道具）はこの一連の PR でそろえ切る。二重定義を残さない。
 

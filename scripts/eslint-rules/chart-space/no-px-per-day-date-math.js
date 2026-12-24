@@ -1,4 +1,9 @@
-import { involvesIdentifier, shouldApplyChartSpaceGuards } from "./guard-context.js";
+import {
+  PX_PER_DAY_SEED_NAMES,
+  collectIdentifierAliases,
+  expressionInvolvesSeedOrAlias,
+  shouldApplyChartSpaceGuards,
+} from "./guard-context.js";
 
 /** @type {import('eslint').Rule.RuleModule} */
 const rule = {
@@ -19,28 +24,33 @@ const rule = {
   create(context) {
     if (!shouldApplyChartSpaceGuards(context)) return {};
 
-    /**
-     * @param {import('estree').BinaryExpression} node
-     */
-    function checkBinary(node) {
-      if (node.operator === "*") {
-        if (
-          involvesIdentifier(node.left, "pxPerDay") ||
-          involvesIdentifier(node.right, "pxPerDay")
-        ) {
-          context.report({ node, messageId: "multiply" });
-        }
-        return;
-      }
-      if (node.operator === "/") {
-        if (involvesIdentifier(node.right, "pxPerDay")) {
-          context.report({ node, messageId: "divide" });
-        }
-      }
-    }
+    const aliases = collectIdentifierAliases(
+      context.sourceCode.ast,
+      PX_PER_DAY_SEED_NAMES,
+    );
 
     return {
-      BinaryExpression: checkBinary,
+      /**
+       * @param {import('estree').BinaryExpression} node
+       */
+      BinaryExpression(node) {
+        if (node.operator === "*") {
+          if (
+            expressionInvolvesSeedOrAlias(node.left, PX_PER_DAY_SEED_NAMES, aliases) ||
+            expressionInvolvesSeedOrAlias(node.right, PX_PER_DAY_SEED_NAMES, aliases)
+          ) {
+            context.report({ node, messageId: "multiply" });
+          }
+          return;
+        }
+        if (node.operator === "/") {
+          if (
+            expressionInvolvesSeedOrAlias(node.right, PX_PER_DAY_SEED_NAMES, aliases)
+          ) {
+            context.report({ node, messageId: "divide" });
+          }
+        }
+      },
     };
   },
 };
