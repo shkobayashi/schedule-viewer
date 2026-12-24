@@ -1,6 +1,6 @@
 # テスト仕様
 
-何を自動で確かめ、何を手で確かめるかを定める。機能 ID は [外部仕様](external-spec.md#機能) のものである。Vitest の Node 側のテスト名は、各 `src/model/*.test.ts` と `src/shared/chart-space/**/*.test.ts` と `src/features/speech-bubble/**/*.test.ts` と `src/features/milestone/**/*.test.ts` の `it` と、`src-tauri/src/lib.rs`、`src-tauri/src/recent_files.rs`、`src-tauri/src/json_skills.rs`、`src-tauri/src/mcp_app_data.rs`、`src-tauri/src/mcp_stdio.rs`、`src-tauri/src/schedule_drop.rs`、および Windows では `src-tauri/src/mcp_bridge_windows.rs` の `#[test]` の名前である。Rust の統合試験は `src-tauri/tests/mcp_stdio_client.rs` と `src-tauri/tests/mcp_running_app.rs` の `#[test]` 名を [Rust 表](#rust) に書く。jsdom 側は `src/**/*.test.tsx` の `it` 名を [自動テスト一覧](#自動テスト一覧) の Vitest 表に書く。
+何を自動で確かめ、何を手で確かめるかを定める。機能 ID は [外部仕様](external-spec.md#機能) のものである。Vitest の Node 側のテスト名は、各 `src/model/*.test.ts` と `src/shared/date/**/*.test.ts` と `src/shared/chart-space/**/*.test.ts` と `src/features/speech-bubble/**/*.test.ts` と `src/features/milestone/**/*.test.ts` の `it` と、`src-tauri/src/lib.rs`、`src-tauri/src/recent_files.rs`、`src-tauri/src/json_skills.rs`、`src-tauri/src/mcp_app_data.rs`、`src-tauri/src/mcp_stdio.rs`、`src-tauri/src/schedule_drop.rs`、および Windows では `src-tauri/src/mcp_bridge_windows.rs` の `#[test]` の名前である。Rust の統合試験は `src-tauri/tests/mcp_stdio_client.rs` と `src-tauri/tests/mcp_running_app.rs` の `#[test]` 名を [Rust 表](#rust) に書く。jsdom 側は `src/**/*.test.tsx` の `it` 名を [自動テスト一覧](#自動テスト一覧) の Vitest 表に書く。
 
 ## 方針
 
@@ -600,7 +600,21 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `keeps two catalogs when deleting one selection only clears the selected id` | SET-03, SET-03b |
 | 同上 | `migrates legacy body and label keys once` | SET-03 |
 | `useAppCalendar.clearedNotice.test.ts` | `shows the cleared sentence when the selected catalog disappears` | SET-03c |
+| `src/shared/date/utcDays.test.ts` | `matches previous dates.ts utc helpers at month end` | — |
+| 同上 | `matches previous dates.ts utc helpers across a year boundary` | — |
+| 同上 | `matches previous dates.ts utc helpers on a leap day` | — |
+| 同上 | `re-exports the same utc helpers from dates.ts` | — |
 | `src/shared/chart-space/model/chartCoordinates.test.ts` | `names the five chart coordinate spaces` | — |
+| `src/shared/chart-space/model/chartDateScale.test.ts` | `maps origin date to content x 0 and day 3 to 3 times pxPerDay` | — |
+| 同上 | `subtracts scrollX once for viewport x at day week and month scales` | — |
+| 同上 | `round-trips viewport x back to the same utc day` | — |
+| 同上 | `createChartSpace matches the standalone converters` | — |
+| 同上 | `does not multiply date x by uiScale` | — |
+| 同上 | `fails viewport expectation when scrollX is not subtracted from content x` | — |
+| `src/shared/chart-space/model/chartScrollMap.test.ts` | `content and viewport x round-trip through scrollX` | — |
+| 同上 | `keeps day left edge on the same calendar day when pxPerDay does not divide evenly` | — |
+| 同上 | `returns null from chartDayIndexAtViewportX when pxPerDay is not positive` | — |
+| 同上 | `returns null from chartDayIndexAtViewportX when coordinates are not finite` | — |
 | `src/shared/chart-space/model/chartLayers.test.ts` | `lists chart layers from header through explain balloons` | — |
 | 同上 | `keeps explain balloons above chart bubbles and band hover` | — |
 | `src/shared/chart-space/model/chartLayoutTokens.test.ts` | `uses 40px as the unscaled chart header height` | — |
