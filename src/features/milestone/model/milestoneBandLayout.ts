@@ -1,6 +1,7 @@
 // 責務: マイルストン帯の段、名前の幅、切り詰め、点線の幾何を扱う。
 
 import { daysBetween, parseDate } from "../../../model/dates";
+import { dateToContentX } from "../../../shared/chart-space/model/chartDateScale";
 import { monthHeaderLabelWidth } from "../../../model/monthHeader";
 import type {
   Milestone,
@@ -166,7 +167,7 @@ function displayLabelsForScreen(
   lanes: Map<ScheduleId, number>,
   diamondSize: number,
   fontSize: number,
-  dateToDayX: (day: number) => number,
+  milestoneContentX: (date: string) => number,
 ): Map<ScheduleId, string> {
   const labels = new Map<ScheduleId, string>();
   const byLane = new Map<number, Milestone[]>();
@@ -180,11 +181,11 @@ function displayLabelsForScreen(
     const sorted = sortMilestones(list);
     for (let i = 0; i < sorted.length; i += 1) {
       const milestone = sorted[i]!;
-      const x = dateToDayX(dayIndex(milestone.date));
+      const x = milestoneContentX(milestone.date);
       const next = sorted[i + 1];
       let maxWidth = milestoneScreenLabelMaxWidthPx(fontSize);
       if (next) {
-        const nextX = dateToDayX(dayIndex(next.date));
+        const nextX = milestoneContentX(next.date);
         maxWidth = Math.min(
           maxWidth,
           Math.max(0, nextX - x - diamondSize - MILESTONE_LABEL_GAP),
@@ -215,7 +216,8 @@ export function layoutMilestoneBand(
   const displayLabels = new Map<ScheduleId, string>();
   let offsetY = 0;
 
-  const dateToDayX = (day: number) => day * Math.max(pxPerDay, 0.5);
+  const milestoneContentX = (date: string) =>
+    dateToContentX(ORIGIN, parseDate(date), pxPerDay);
 
   for (const group of milestoneGroups) {
     if (!visibleGroupIds.has(group.id)) continue;
@@ -240,7 +242,7 @@ export function layoutMilestoneBand(
             lanes,
             diamondSize,
             fontSize,
-            dateToDayX,
+            milestoneContentX,
           )
         : new Map(
             groupMilestones.map((milestone) => [milestone.id, milestone.name]),

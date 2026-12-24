@@ -1289,6 +1289,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `adds an export lane only when the full name runs past the next diamond` | VIEW-04 |
 | 同上 | `returns the group for a y inside a block and null outside` | EDIT-07 |
 | 同上 | `truncates a lone screen label at the 24 full-width character cap` | VIEW-04 |
+| 同上 | `truncates the first screen label to ellipsis when one day apart at fixture pxPerDay` | VIEW-04 |
 | 同上 | `cuts a screen label before the next diamond on the same lane` | VIEW-04 |
 | 同上 | `skips empty groups and hidden groups` | VIEW-04, FILTER-11 |
 | 同上 | `skips milestones hidden by FILTER-13` | FILTER-13 |
