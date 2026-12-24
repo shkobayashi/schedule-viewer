@@ -1,4 +1,4 @@
-const DAY_MS = 86400000;
+import { addDays, daysBetween, isoDate } from "../shared/date/utcDays";
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -15,25 +15,11 @@ export function parseDate(s: string): Date {
   return new Date(Date.UTC(y, m - 1, d));
 }
 
-export function isoDate(d: Date): string {
-  return (
-    d.getUTCFullYear() +
-    "-" +
-    String(d.getUTCMonth() + 1).padStart(2, "0") +
-    "-" +
-    String(d.getUTCDate()).padStart(2, "0")
-  );
-}
-
 /** 実行時の本日（実行環境のローカル暦日、YYYY-MM-DD）。 */
 export function todayIso(now: Date = new Date()): string {
   return isoDate(
     new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())),
   );
-}
-
-export function daysBetween(a: Date, b: Date): number {
-  return Math.round((b.getTime() - a.getTime()) / DAY_MS);
 }
 
 export function utcMonthStart(d: Date): Date {
@@ -42,15 +28,6 @@ export function utcMonthStart(d: Date): Date {
 
 export function addUtcMonths(d: Date, n: number): Date {
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, 1));
-}
-
-export function addDays(d: Date, n: number): Date {
-  if (Number.isInteger(n)) {
-    return new Date(
-      Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + n),
-    );
-  }
-  return new Date(d.getTime() + n * DAY_MS);
 }
 
 export function fmtShort(d: Date): string {
@@ -76,22 +53,5 @@ export function roundToDay(timelineStart: Date, d: Date): Date {
   return addDays(timelineStart, daysBetween(timelineStart, d));
 }
 
-/**
- * チャート上の横位置が含まれる暦日。日の左端を含み、次の日の左端は含まない。
- * 日インデックスが 0 未満、または totalDays 以上、pxPerDay が 0 以下なら null。
- */
-export function isoDateAtChartX(
-  timelineStart: Date,
-  scrollX: number,
-  pxPerDay: number,
-  chartX: number,
-  totalDays: number,
-): string | null {
-  if (!(pxPerDay > 0) || !Number.isFinite(chartX) || !Number.isFinite(scrollX)) {
-    return null;
-  }
-  // 日幅が割り切れないとき、左端の商が整数の直前まで落ちることがある。
-  const dayIndex = Math.floor((chartX + scrollX) / pxPerDay + 1e-6);
-  if (dayIndex < 0 || dayIndex >= totalDays) return null;
-  return isoDate(addDays(timelineStart, dayIndex));
-}
+export { isoDateAtChartX } from "../shared/chart-space/model/chartScrollMap";
+export { addDays, daysBetween, isoDate } from "../shared/date/utcDays";

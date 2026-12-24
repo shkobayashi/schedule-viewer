@@ -19,7 +19,7 @@ import {
   type TimelineLiveAnchor,
 } from "../../../model/timelineLiveAnchors";
 import { taskBarRectInBody } from "../../../model/taskBarLayout";
-import { daysBetween } from "../../../model/dates";
+import { dateToContentX } from "../../../shared/chart-space/model/chartDateScale";
 import { SPEECH_BUBBLE_DEFAULT_ATTACH } from "./bubbleAttach";
 import {
   chartBubbleSpanVisibleInViewport,
@@ -261,7 +261,7 @@ export function chartBarBubbleLayoutEnvForExport(input: {
     y: bodyTop + row.y,
   }));
   const dateToX = (d: Date) =>
-    daysBetween(input.timelineStart, d) * input.pxPerDay;
+    dateToContentX(input.timelineStart, d, input.pxPerDay);
   const liveAnchors = buildTimelineTaskAnchors({
     visibleRows: rows,
     scrollY: 0,

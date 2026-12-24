@@ -13,7 +13,7 @@
 | 画面と機能の挙動、機能 ID | [external-spec.md](external-spec.md) |
 | 仕様を足すときの影響 | [feature-checklist.md](feature-checklist.md) |
 | JSON とアプリデータ | [data-format.md](data-format.md)、`docs/*.schema.json` |
-| チャートの座標系・レイヤー・寸法 | [src/shared/chart-space/AGENTS.md](../src/shared/chart-space/AGENTS.md) |
+| チャートの座標系・レイヤー・寸法（UTC 暦日の葉は `src/shared/date/`） | [src/shared/chart-space/AGENTS.md](../src/shared/chart-space/AGENTS.md) |
 | 構成、Tauri、描画、層と import | [internal-spec.md](internal-spec.md)「コードの境界」（**詳細の正本**） |
 | 機能の移行と新規設計の原則（機能の移行と新規設計のときだけ） | [architecture-principles.md](architecture-principles.md) |
 | 循環 import と CI | [model-circular-import-plan.md](model-circular-import-plan.md) |

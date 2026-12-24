@@ -1,5 +1,10 @@
 import { duplicateMemberNamesFromCatalog } from "./assigneeDisplay";
-import { daysBetween, parseDate } from "./dates";
+import { parseDate } from "./dates";
+import { dateToContentX } from "../shared/chart-space/model/chartDateScale";
+import {
+  contentXToViewportX,
+  viewportXToContentX,
+} from "../shared/chart-space/model/chartScrollMap";
 import { scrollXToRevealTask } from "./chartScroll";
 import { scrollYToRevealTask } from "./stickyRows";
 import { layoutStickyHeaders } from "./stickyRows";
@@ -179,7 +184,7 @@ function contentXFromDate(
   timelineStart: Date,
   pxPerDay: number,
 ): number {
-  return daysBetween(timelineStart, d) * pxPerDay;
+  return dateToContentX(timelineStart, d, pxPerDay);
 }
 
 function rectsOverlap(
@@ -1144,7 +1149,7 @@ export function planExplanationOverlayScroll(
           : row.task.start;
       const anchor = input.liveAnchors.get(mark.taskId);
       const contentLeft = anchor
-        ? anchor.x + input.scrollX
+        ? viewportXToContentX(anchor.x, input.scrollX)
         : contentXFromDate(
             parseDate(startIso),
             input.timelineStart,
@@ -1401,7 +1406,7 @@ export function explanationMarkVisibleInViewport(input: {
     if (row == null) return false;
     const anchor = input.liveAnchors.get(mark.taskId);
     const contentLeft = anchor
-      ? anchor.x + input.scrollX
+      ? viewportXToContentX(anchor.x, input.scrollX)
       : contentXFromDate(
           parseDate(row.task.start),
           input.timelineStart,
@@ -1418,7 +1423,7 @@ export function explanationMarkVisibleInViewport(input: {
                 contentXFromDate(d, input.timelineStart, input.pxPerDay),
               input.pxPerDay,
             );
-    const viewportLeft = contentLeft - input.scrollX;
+    const viewportLeft = contentXToViewportX(contentLeft, input.scrollX);
     if (viewportLeft + contentWidth < 0 || viewportLeft > input.chartWidth) {
       return false;
     }
@@ -1436,7 +1441,7 @@ export function explanationMarkVisibleInViewport(input: {
       input.timelineStart,
       input.pxPerDay,
     );
-    const viewportX = contentX - input.scrollX;
+    const viewportX = contentXToViewportX(contentX, input.scrollX);
     if (viewportX + input.pxPerDay < 0 || viewportX > input.chartWidth) {
       return false;
     }
@@ -1451,7 +1456,7 @@ export function explanationMarkVisibleInViewport(input: {
       input.timelineStart,
       input.pxPerDay,
     );
-    const viewportX = contentX - input.scrollX;
+    const viewportX = contentXToViewportX(contentX, input.scrollX);
     return viewportX + input.pxPerDay >= 0 && viewportX <= input.chartWidth;
   }
   return false;

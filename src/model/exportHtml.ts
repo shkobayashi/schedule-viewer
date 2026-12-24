@@ -7,7 +7,8 @@ import {
   scheduleSvgFilename,
   scheduleXlsxFilename,
 } from "./exportFilename";
-import { addDays, addUtcMonths, daysBetween, fmtShort, parseDate, utcMonthStart } from "./dates";
+import { addDays, addUtcMonths, fmtShort, parseDate, utcMonthStart } from "./dates";
+import { dateToContentX } from "../shared/chart-space/model/chartDateScale";
 import { LAYOUT_HEADER_HEIGHT } from "./layoutSizes";
 import { LINK_POINTER_LENGTH, linkPoints, type DependencyLink } from "./dependencies";
 import {
@@ -224,7 +225,8 @@ function buildChartGraphic(input: ScheduleExportInput): ChartGraphic {
   );
   const bodyTop = input.headerHeight + input.milestoneBandHeight;
   const svgHeight = bodyTop + contentHeight;
-  const dateToX = (d: Date) => daysBetween(input.timelineStart, d) * input.pxPerDay;
+  const dateToX = (d: Date) =>
+    dateToContentX(input.timelineStart, d, input.pxPerDay);
   const { chart } = palettes(input);
   const parts = [
     `<rect width="${n(chartWidth)}" height="${n(svgHeight)}" fill="${chart.exportBg}"/>`,

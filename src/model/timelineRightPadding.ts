@@ -1,4 +1,5 @@
-import { addDays, addUtcMonths, daysBetween, parseDate, utcMonthStart } from "./dates";
+import { dateToContentX } from "../shared/chart-space/model/chartDateScale";
+import { addDays, addUtcMonths, parseDate, utcMonthStart } from "./dates";
 import { formatYearMonth, monthHeaderLabelWidth } from "./monthHeader";
 import {
   layoutMilestoneBand,
@@ -49,11 +50,14 @@ function neededContentRightPx(input: TimelineRightPaddingInput): number {
 
   for (const block of band.blocks) {
     for (const milestone of block.milestones) {
-      const day = daysBetween(input.timelineStart, parseDate(milestone.date));
       const displayName =
         band.displayLabels.get(milestone.id) ?? milestone.name;
       const right =
-        day * pxPerDay +
+        dateToContentX(
+          input.timelineStart,
+          parseDate(milestone.date),
+          pxPerDay,
+        ) +
         input.milestoneDiamondSize / 2 +
         MILESTONE_LABEL_GAP +
         milestoneNameWidthPx(displayName, input.milestoneFontSize);
@@ -65,8 +69,8 @@ function neededContentRightPx(input: TimelineRightPaddingInput): number {
     const timelineEnd = addDays(input.timelineStart, input.baseTotalDays);
     let d = utcMonthStart(input.timelineStart);
     while (d < timelineEnd) {
-      const day = daysBetween(input.timelineStart, d);
-      const x = day * pxPerDay + MONTH_LABEL_OFFSET_X;
+      const x =
+        dateToContentX(input.timelineStart, d, pxPerDay) + MONTH_LABEL_OFFSET_X;
       const w = monthHeaderLabelWidth(
         formatYearMonth(d),
         input.monthHeaderFontSize,

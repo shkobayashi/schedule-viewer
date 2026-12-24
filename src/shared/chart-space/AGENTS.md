@@ -14,7 +14,17 @@
 | Konva 絶対座標 | `KonvaAbsolutePoint` | Konva Stage 左上からの絶対座標。`dragBoundFunc` が受け取る空間 |
 | クライアント座標 | `ClientPoint` | ブラウザの client 座標。`getBoundingClientRect` と同じ |
 
-型の定義は [model/chartCoordinates.ts](model/chartCoordinates.ts) にある。変換関数は PR 2 でここへ寄せる。
+型は [model/chartCoordinates.ts](model/chartCoordinates.ts) にある。
+
+日付と横 x の変換正本は [model/chartDateScale.ts](model/chartDateScale.ts)（`dateToContentX` / `dateToViewportX` / `viewportXToDate` / `createChartSpace`）。
+
+内容 x と表示 x、日インデックスは [model/chartScrollMap.ts](model/chartScrollMap.ts)。
+
+UTC 暦日の葉は [src/shared/date/utcDays.ts](../date/utcDays.ts) である。chart-space はこれを読み、`src/model/dates.ts` は読まない。
+
+横の日付変換は `pxPerDay` と `scrollX` だけを見る。`uiScale` は見ない。日・週・月の 40/22/8 は `timeline.ts` に残る。
+
+縦の `scrollY` と `ROW_HEIGHT` は PR 2 では扱わない。
 
 横方向だけ動かす Konva ドラッグでは、`dragBoundFunc` が返す y は Stage 左上からの絶対座標である。親 Group の相対 y をそのまま返すと、2つ目以降のグループ内のマークが縦に跳ぶ。[components/lockKonvaDragAxis.ts](components/lockKonvaDragAxis.ts) がノードの `getAbsolutePosition().y` で y を固定する。マイルストン帯の横ドラッグはこれを使う。
 
@@ -31,7 +41,7 @@
 | PR | 内容 |
 | --- | --- |
 | PR 1 | 骨格、寸法の一本化、ヘッダー 40px（画面と書き出し）、`lockKonvaDragAxis` とマイルストン横ドラッグの跳び修正 |
-| PR 2 | 日付と座標の変換を chart-space に寄せ、未移行の `dateToX` などは薄い皮にする |
+| PR 2 | 日付と座標の変換を chart-space に寄せ、未移行の `dateToX` などは薄い皮にした |
 | PR 3 | DOM 重ね部品と、画面矩形の E2E ヘルパー、「先頭段・後段・2つ目以降のグループ × 100%・200%」の表駆動試験の型 |
 | PR 4 | マイルストン帯をすべて chart-space 経由にし、`src/shared/chart-space/` と `src/features/milestone/` に ESLint ガードを掛ける |
 
