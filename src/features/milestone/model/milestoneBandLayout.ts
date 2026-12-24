@@ -1,12 +1,24 @@
 // 責務: マイルストン帯の段、名前の幅、切り詰め、点線の幾何を扱う。
 
 import { daysBetween, parseDate } from "../../../model/dates";
+import {
+  chartPxToDays,
+  dateToContentX,
+} from "../../../shared/chart-space/model/chartDateScale";
 import { monthHeaderLabelWidth } from "../../../model/monthHeader";
 import type {
   Milestone,
   MilestoneGroup,
   ScheduleId,
 } from "../../../model/types";
+import {
+  milestoneBandStageYAfterBlock,
+  milestoneBandStageYFromAccumulated,
+  milestoneGroupLocalYFromLane,
+  milestoneGroupLocalYToBandStageY,
+  type MilestoneBandStageY,
+  type MilestoneGroupLocalY,
+} from "./milestoneBandY";
 
 const ORIGIN = parseDate("2020-01-01");
 
@@ -57,18 +69,18 @@ export type MilestoneLayoutMode = "screen" | "export";
 
 export type MilestoneBandBlockLayout = {
   group: MilestoneGroup;
-  offsetY: number;
+  offsetY: MilestoneBandStageY;
   height: number;
   milestones: Milestone[];
   lanes: Map<ScheduleId, number>;
   displayLabels: Map<ScheduleId, string>;
-  centerYById: Map<ScheduleId, number>;
+  centerYById: Map<ScheduleId, MilestoneGroupLocalY>;
 };
 
 export type MilestoneBandLayout = {
   blocks: MilestoneBandBlockLayout[];
   totalHeight: number;
-  centerYById: Map<ScheduleId, number>;
+  centerYById: Map<ScheduleId, MilestoneBandStageY>;
   displayLabels: Map<ScheduleId, string>;
 };
 
@@ -83,8 +95,7 @@ function diamondInterval(
   diamondSize: number,
   pxPerDay: number,
 ): { start: number; end: number } {
-  const dayWidth = Math.max(pxPerDay, 0.5);
-  const half = diamondSize / 2 / dayWidth;
+  const half = chartPxToDays(diamondSize / 2, pxPerDay);
   return { start: day - half, end: day + half };
 }
 
@@ -95,14 +106,15 @@ function exportInterval(
   fontSize: number,
   pxPerDay: number,
 ): { start: number; end: number } {
-  const dayWidth = Math.max(pxPerDay, 0.5);
-  const half = diamondSize / 2 / dayWidth;
+  const half = chartPxToDays(diamondSize / 2, pxPerDay);
   const textEnd =
     day +
-    (diamondSize / 2 +
-      MILESTONE_LABEL_GAP +
-      milestoneLabelWidth(name, fontSize)) /
-      dayWidth;
+    chartPxToDays(
+      diamondSize / 2 +
+        MILESTONE_LABEL_GAP +
+        milestoneLabelWidth(name, fontSize),
+      pxPerDay,
+    );
   return { start: day - half, end: Math.max(day + half, textEnd) };
 }
 
@@ -166,7 +178,7 @@ function displayLabelsForScreen(
   lanes: Map<ScheduleId, number>,
   diamondSize: number,
   fontSize: number,
-  dateToDayX: (day: number) => number,
+  milestoneContentX: (date: string) => number,
 ): Map<ScheduleId, string> {
   const labels = new Map<ScheduleId, string>();
   const byLane = new Map<number, Milestone[]>();
@@ -180,11 +192,11 @@ function displayLabelsForScreen(
     const sorted = sortMilestones(list);
     for (let i = 0; i < sorted.length; i += 1) {
       const milestone = sorted[i]!;
-      const x = dateToDayX(dayIndex(milestone.date));
+      const x = milestoneContentX(milestone.date);
       const next = sorted[i + 1];
       let maxWidth = milestoneScreenLabelMaxWidthPx(fontSize);
       if (next) {
-        const nextX = dateToDayX(dayIndex(next.date));
+        const nextX = milestoneContentX(next.date);
         maxWidth = Math.min(
           maxWidth,
           Math.max(0, nextX - x - diamondSize - MILESTONE_LABEL_GAP),
@@ -211,11 +223,12 @@ export function layoutMilestoneBand(
   hiddenMilestoneIds: ReadonlySet<ScheduleId> = new Set(),
 ): MilestoneBandLayout {
   const blocks: MilestoneBandBlockLayout[] = [];
-  const centerYById = new Map<ScheduleId, number>();
+  const centerYById = new Map<ScheduleId, MilestoneBandStageY>();
   const displayLabels = new Map<ScheduleId, string>();
   let offsetY = 0;
 
-  const dateToDayX = (day: number) => day * Math.max(pxPerDay, 0.5);
+  const milestoneContentX = (date: string) =>
+    dateToContentX(ORIGIN, parseDate(date), pxPerDay);
 
   for (const group of milestoneGroups) {
     if (!visibleGroupIds.has(group.id)) continue;
@@ -240,22 +253,26 @@ export function layoutMilestoneBand(
             lanes,
             diamondSize,
             fontSize,
-            dateToDayX,
+            milestoneContentX,
           )
         : new Map(
             groupMilestones.map((milestone) => [milestone.id, milestone.name]),
           );
-    const blockCenterY = new Map<ScheduleId, number>();
+    const blockCenterY = new Map<ScheduleId, MilestoneGroupLocalY>();
+    const blockOffsetY = milestoneBandStageYFromAccumulated(offsetY);
     for (const milestone of groupMilestones) {
       const lane = lanes.get(milestone.id) ?? 0;
-      const centerY = offsetY + lane * laneHeight + laneHeight / 2;
-      blockCenterY.set(milestone.id, centerY);
-      centerYById.set(milestone.id, centerY);
+      const localCenterY = milestoneGroupLocalYFromLane(lane, laneHeight);
+      blockCenterY.set(milestone.id, localCenterY);
+      centerYById.set(
+        milestone.id,
+        milestoneGroupLocalYToBandStageY(localCenterY, blockOffsetY),
+      );
       displayLabels.set(milestone.id, blockLabels.get(milestone.id) ?? milestone.name);
     }
     blocks.push({
       group,
-      offsetY,
+      offsetY: blockOffsetY,
       height,
       milestones: groupMilestones,
       lanes,
@@ -335,8 +352,8 @@ export function milestoneMarkGuideGeometry(
   diamondSize: number,
   fontSize: number,
   displayName: string,
-  laneCenterYInBlock: number,
-  blockOffsetY: number,
+  laneCenterYInBlock: MilestoneGroupLocalY,
+  blockOffsetY: MilestoneBandStageY,
   milestoneBandTotalHeight: number,
 ): {
   underlineY: number;
@@ -358,17 +375,21 @@ export function milestoneMarkGuideGeometry(
     labelWidth > 0
       ? radius + MILESTONE_LABEL_GAP + labelWidth
       : radius;
-  const bandVerticalY2 =
-    milestoneBandTotalHeight - blockOffsetY - laneCenterYInBlock;
+  const laneCenterBandY = milestoneGroupLocalYToBandStageY(
+    laneCenterYInBlock,
+    blockOffsetY,
+  );
+  const bandVerticalY2 = milestoneBandTotalHeight - laneCenterBandY;
   return { underlineY, underlineX1, underlineX2, bandVerticalY2 };
 }
 
 export function milestoneGroupIdAtBandY(
   blocks: MilestoneBandBlockLayout[],
-  y: number,
+  y: MilestoneBandStageY,
 ): ScheduleId | null {
   for (const block of blocks) {
-    if (y >= block.offsetY && y < block.offsetY + block.height) {
+    const blockBottom = milestoneBandStageYAfterBlock(block);
+    if (y >= block.offsetY && y < blockBottom) {
       return block.group.id;
     }
   }

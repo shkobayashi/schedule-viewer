@@ -1,4 +1,12 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type MutableRefObject,
+  type RefObject,
+} from "react";
+import { clientToStage } from "../shared/chart-space/model/chartClientMap";
+import type { ChartStageRects } from "../shared/chart-space/model/chartDateScale";
 import {
   chartHoverEquals,
   clientOffsetInRect,
@@ -25,7 +33,8 @@ type UseTimelinePointerOptions = {
   milestones: readonly { id: ScheduleId; date: string; name: string }[];
   milestoneCenterYById: ReadonlyMap<ScheduleId, number>;
   milestoneDisplayLabels: ReadonlyMap<ScheduleId, string>;
-  dateToX: (date: Date) => number;
+  dateToViewportX: (date: Date) => number;
+  chartStageRectsRef?: MutableRefObject<ChartStageRects>;
   milestoneDiamondSize: number;
   milestoneFontSize: number;
   liveAnchors: ReadonlyMap<ScheduleId, ChartTaskAnchor>;
@@ -43,7 +52,8 @@ export function useTimelinePointer({
   milestones,
   milestoneCenterYById,
   milestoneDisplayLabels,
-  dateToX,
+  dateToViewportX,
+  chartStageRectsRef,
   milestoneDiamondSize,
   milestoneFontSize,
   liveAnchors,
@@ -90,7 +100,10 @@ export function useTimelinePointer({
       band &&
       clientPointInRect(clientPointer.x, clientPointer.y, band)
     ) {
-      const bandLocal = clientOffsetInRect(
+      if (chartStageRectsRef) {
+        chartStageRectsRef.current.band = { left: band.left, top: band.top };
+      }
+      const bandLocal = clientToStage(
         clientPointer.x,
         clientPointer.y,
         band,
@@ -100,7 +113,7 @@ export function useTimelinePointer({
         milestones,
         milestoneCenterYById,
         milestoneDisplayLabels,
-        dateToX,
+        dateToViewportX,
         milestoneDiamondSize,
         milestoneFontSize,
       );

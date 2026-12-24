@@ -9,6 +9,11 @@ import {
   truncateMilestoneLabel,
 } from "./milestoneBandLayout";
 import type { Milestone } from "../../../model/types";
+import { pxPerDay as fixturePxPerDay } from "../../../shared/chart-space/chartSpaceFixture";
+import {
+  milestoneBandStageYFromAccumulated,
+  milestoneGroupLocalYFromLane,
+} from "./milestoneBandY";
 
 const MS_A = "00000000-0000-4000-8000-0000000000a1";
 const MS_B = "00000000-0000-4000-8000-0000000000b1";
@@ -141,12 +146,23 @@ describe("milestoneGroupIdAtBandY", () => {
     const second = layout.blocks[1]!;
     expect(milestoneGroupIdAtBandY(layout.blocks, first.offsetY)).toBe(GRP);
     expect(
-      milestoneGroupIdAtBandY(layout.blocks, first.offsetY + first.height - 1),
+      milestoneGroupIdAtBandY(
+        layout.blocks,
+        milestoneBandStageYFromAccumulated(first.offsetY + first.height - 1),
+      ),
     ).toBe(GRP);
     expect(milestoneGroupIdAtBandY(layout.blocks, second.offsetY)).toBe(GRP_B);
-    expect(milestoneGroupIdAtBandY(layout.blocks, -1)).toBeNull();
     expect(
-      milestoneGroupIdAtBandY(layout.blocks, layout.totalHeight),
+      milestoneGroupIdAtBandY(
+        layout.blocks,
+        milestoneBandStageYFromAccumulated(-1),
+      ),
+    ).toBeNull();
+    expect(
+      milestoneGroupIdAtBandY(
+        layout.blocks,
+        milestoneBandStageYFromAccumulated(layout.totalHeight),
+      ),
     ).toBeNull();
   });
 });
@@ -170,6 +186,25 @@ describe("layoutMilestoneBand", () => {
     const label = layout.displayLabels.get(MS_A);
     expect(label).toMatch(/…$/);
     expect(label!.length).toBeLessThan(longName.length);
+  });
+
+  // spec: VIEW-04-BAND-LABEL-TRUNCATE
+  it("truncates the first screen label to ellipsis when one day apart at fixture pxPerDay", () => {
+    const layout = layoutMilestoneBand(
+      [{ id: GRP, name: "G" }],
+      [
+        milestone({ id: MS_A, name: "あいうえお", date: "2026-04-01" }),
+        milestone({ id: MS_B, name: "次", date: "2026-04-02" }),
+      ],
+      new Set([GRP]),
+      fixturePxPerDay,
+      11,
+      11,
+      26,
+      "screen",
+    );
+    expect(layout.displayLabels.get(MS_A)).toBe("…");
+    expect(layout.displayLabels.get(MS_B)).toBe("次");
   });
 
   // spec: VIEW-04-BAND-LABEL-TRUNCATE
@@ -277,7 +312,8 @@ describe("milestoneMarkGuideGeometry", () => {
   const diamondSize = 11;
   const fontSize = 11;
   const laneHeight = 26;
-  const laneCenterY = laneHeight / 2;
+  const laneCenterY = milestoneGroupLocalYFromLane(0, laneHeight);
+  const blockOffsetTop = milestoneBandStageYFromAccumulated(0);
 
   // spec: VIEW-04-GUIDE-LINE-GEOM
   it("underlines from diamond left through label gap to visible name width", () => {
@@ -286,7 +322,7 @@ describe("milestoneMarkGuideGeometry", () => {
       fontSize,
       "短い",
       laneCenterY,
-      0,
+      blockOffsetTop,
       laneHeight,
     );
     expect(guide.underlineX1).toBe(-diamondSize / 2);
@@ -300,7 +336,7 @@ describe("milestoneMarkGuideGeometry", () => {
   // spec: VIEW-04-GUIDE-LINE-GEOM
   it("extends band vertical line to the band bottom", () => {
     const bandTotal = 52;
-    const blockOffset = 26;
+    const blockOffset = milestoneBandStageYFromAccumulated(26);
     const guide = milestoneMarkGuideGeometry(
       diamondSize,
       fontSize,
@@ -320,7 +356,7 @@ describe("milestoneMarkGuideGeometry", () => {
       fontSize,
       "短い",
       laneCenterY,
-      0,
+      blockOffsetTop,
       laneHeight,
     );
     expect(guide.underlineY).toBeGreaterThan(diamondSize / 2);
@@ -340,7 +376,7 @@ describe("milestoneMarkGuideGeometry", () => {
       fontSize,
       truncated,
       laneCenterY,
-      0,
+      blockOffsetTop,
       laneHeight,
     );
     const fullGuide = milestoneMarkGuideGeometry(
@@ -348,7 +384,7 @@ describe("milestoneMarkGuideGeometry", () => {
       fontSize,
       "あ".repeat(30),
       laneCenterY,
-      0,
+      blockOffsetTop,
       laneHeight,
     );
     expect(guide.underlineX2).toBeLessThan(fullGuide.underlineX2);
@@ -360,7 +396,7 @@ describe("milestoneMarkGuideGeometry", () => {
       fontSize,
       "",
       laneCenterY,
-      0,
+      blockOffsetTop,
       laneHeight,
     );
     expect(guide.underlineX1).toBe(-diamondSize / 2);

@@ -2,6 +2,7 @@ import {
   useCallback,
   useLayoutEffect,
   useMemo,
+  useRef,
   useState,
   type MutableRefObject,
 } from "react";
@@ -74,6 +75,11 @@ import { ChartMilestoneBubbles } from "../features/speech-bubble/components/Char
 import { SidebarBubbles } from "../features/speech-bubble/components/SidebarBubbles";
 import type { BubbleBorderWidth } from "../model/viewPreferences";
 import type { SpeechBubble } from "../model/types";
+import {
+  createChartSpace,
+  type ChartStageRects,
+} from "../shared/chart-space/model/chartDateScale";
+import { ChartSpaceProvider } from "../shared/chart-space/components/ChartSpaceProvider";
 
 type TimelineProps = {
   visibleRows: VisibleRow[];
@@ -338,6 +344,20 @@ export function Timeline({
     [headerHeight],
   );
   const scale = headerHeight / LAYOUT_HEADER_HEIGHT;
+  const chartStageRectsRef = useRef<ChartStageRects>({});
+  const chartSpace = useMemo(
+    () =>
+      createChartSpace({
+        origin: timelineStart,
+        pxPerDay,
+        scrollX,
+        scrollY,
+        uiScale,
+        milestoneBandHeight,
+        stageRects: chartStageRectsRef.current,
+      }),
+    [timelineStart, pxPerDay, scrollX, scrollY, uiScale, milestoneBandHeight],
+  );
   const {
     dragPreviews,
     registerDragCancel,
@@ -362,7 +382,7 @@ export function Timeline({
     milestoneLaneHeight,
     milestoneDiamondSize,
     milestoneFontSize,
-    dateToX,
+    dateToViewportX: chartSpace.dateToViewportX,
   });
 
   const bodyGuideLineMilestones = useMemo(
@@ -828,7 +848,8 @@ export function Timeline({
     milestones: bandMilestones,
     milestoneCenterYById: milestoneBandLayout.centerYById,
     milestoneDisplayLabels: milestoneBandLayout.displayLabels,
-    dateToX,
+    dateToViewportX: chartSpace.dateToViewportX,
+    chartStageRectsRef,
     milestoneDiamondSize,
     milestoneFontSize,
     liveAnchors,
@@ -883,7 +904,8 @@ export function Timeline({
   );
 
   return (
-    <div className="timeline">
+    <ChartSpaceProvider value={chartSpace}>
+      <div className="timeline">
       <TimelineHeaderPanel
         width={width}
         headerHeight={headerHeight}
@@ -905,8 +927,6 @@ export function Timeline({
             laneHeight={milestoneLaneHeight}
             diamondSize={milestoneDiamondSize}
             fontSize={milestoneFontSize}
-            pxPerDay={pxPerDay}
-            dateToX={dateToX}
             linkMode={linkMode}
             containerRef={bandRef}
             onMove={onMoveMilestone}
@@ -979,7 +999,6 @@ export function Timeline({
       />
       <MilestoneHoverOverlay
         hover={milestoneHover}
-        bandTopPx={headerHeight}
         chartWidth={width}
         fontSize={milestoneFontSize}
         chart={chart}
@@ -989,6 +1008,7 @@ export function Timeline({
         className={`timeline-body${linkMode ? " linking" : ""}${panning ? " panning" : ""}`}
         ref={bodyRef}
         data-timeline-clip-top={sticky.clipTop}
+        data-timeline-scroll-x={String(scrollX)}
         data-timeline-task-anchors={timelineTaskAnchorsTestJson}
       >
         <TimelineChartBodyStage
@@ -1191,5 +1211,6 @@ export function Timeline({
         />
       </div>
     </div>
+    </ChartSpaceProvider>
   );
 }

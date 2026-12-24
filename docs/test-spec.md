@@ -152,10 +152,12 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | adds a bar bubble from the task bar context menu at the top edge | EDIT-24 |
 | `chart-space-layout.spec.ts` | matches timeline header css height to the header stage at 100 and 200 percent | VIEW-04 |
 | `chart-space-layout.spec.ts` | matches timeline body height to the body stage at 100 and 200 percent | VIEW-04 |
-| `chart-space-layout.spec.ts` | keeps first and later group milestone y while dragging horizontally at 100 and 200 percent | EDIT-07 |
+| `chart-space-layout.spec.ts` | keeps playground milestone diamond vertical screen rect while dragging horizontally across the chart-space matrix | EDIT-07 |
 | `chart-space-screen-rect.spec.ts` | matches milestone diamond screen rect to the diamond center and radius in integer pixels | VIEW-04 |
 | `chart-space-screen-rect.spec.ts` | matches task bar screen rect to the bar body in integer pixels | VIEW-04 |
 | `chart-space-overlay-matrix.spec.ts` | keeps chart bubble tail anchors on bar and diamond attach points across the chart-space matrix | VIEW-04, EDIT-24 |
+| `chart-space-overlay-matrix.spec.ts` | matches milestone hover overlay screen edges to independent band geometry across the playground matrix | VIEW-04 |
+| `chart-space-overlay-matrix.spec.ts` | shifts playground milestone dates by three days after a horizontal diamond drag at 100 and 200 percent | EDIT-07 |
 | `sidebar-bubble-diff-strip.spec.ts` | shows the diff strip handle after adding a bubble to a saved file | FILE-07, EDIT-24 |
 | `sidebar-bubble-visible-after-add.spec.ts` | long schedule bubble is visible and hit-testable after context-menu add | EDIT-24 |
 | 同上 | smoke schedule add then keyboard edit commits multiline text | EDIT-24 |
@@ -430,6 +432,11 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scripts/check-review-agent-frontmatter.test.mjs` | `review-behavior agent explicit invocation and review-pr link` | — |
 | `scripts/check-speech-bubble-pointer-decision.test.mjs` | `check-speech-bubble-pointer-decision exits 0 on repository sources` | — |
 | `scripts/eslint-speech-bubble-guards.test.mjs` | `runs snap rule on src/features/speech-bubble/model/bubbleSnapAnchor.ts` | EDIT-24 |
+| `scripts/eslint-chart-space-guards.test.mjs` | `no-milestone-offset-y-math-outside-helper` | — |
+| `scripts/eslint-chart-space-guards.test.mjs` | `runs scroll rule on milestone band production file` | — |
+| 同上 | `does not run scroll rule on Timeline.tsx` | — |
+| 同上 | `does not run chart-space guards on chart-space test files` | — |
+| 同上 | `current repository guard targets have zero chart-space rule errors` | — |
 | 同上 | `runs snap rule on src/features/speech-bubble/model/chartBubbleRetarget.ts` | EDIT-24 |
 | 同上 | `runs snap rule on src/features/speech-bubble/components/ChartBubbleRetargetChrome.tsx` | EDIT-24 |
 | 同上 | `runs snap rule on src/features/speech-bubble/components/SidebarBubbles.tsx` | EDIT-24 |
@@ -611,6 +618,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `resets time to utc midnight on the integer calendar branch` | — |
 | 同上 | `re-exports the same utc helpers from dates.ts` | — |
 | `src/shared/chart-space/model/chartCoordinates.test.ts` | `names the five chart coordinate spaces` | — |
+| `src/hooks/useTimelinePointer.test.ts` | `maps band pointer through clientToStage to the shared fixture stage point` | — |
 | `src/shared/chart-space/model/chartClientMap.test.ts` | `maps client coordinates into the stage with clientToStage` | — |
 | 同上 | `maps stage coordinates back to client with stageToClient` | — |
 | 同上 | `round-trips client and stage through the stage rect` | — |
@@ -629,6 +637,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `createChartSpace uses 40px header at uiScale 1 and 80px at uiScale 2` | — |
 | 同上 | `createChartSpace does not multiply date x by uiScale` | — |
 | 同上 | `createChartSpace keeps stage rects passed by the caller` | — |
+| 同上 | `divides pixels by pxPerDay with chartPxToDays` | — |
+| 同上 | `uses 0.5 as the minimum day width in chartPxToDays` | — |
 | `src/shared/chart-space/model/chartVerticalMap.test.ts` | `subtracts scrollY once for viewport y` | — |
 | 同上 | `round-trips content and viewport y through scrollY` | — |
 | 同上 | `places band stage y below the scaled header` | — |
@@ -683,6 +693,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `uses band hover z-index on the band hover layer` | — |
 | 同上 | `does not clamp band overlay below the header when overflow is allowed` | — |
 | 同上 | `keeps clamped left at maxLeft when anchor lands exactly on the right edge` | — |
+| 同上 | `places a top-left overlay without horizontal centering or gap offset` | — |
+| 同上 | `subtracts scrollX once for top-left when coordSpace is content` | — |
 | `src/shared/chart-space/components/lockKonvaDragAxis.test.ts` | `keeps the node absolute y and uses the proposed x` | EDIT-07 |
 | 同上 | `does not return a group-relative y as the absolute y` | EDIT-07 |
 | 同上 | `does not keep the proposed absolute y when it differs from the node` | EDIT-07 |
@@ -695,6 +707,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `sets the chart header height css variable on the app root` | — |
 | 同上 | `does not keep a 48px layout header height` | — |
 | `layoutSizes.test.ts` | `uses 40 as the layout header height` | — |
+| 同上 | `keeps the milestone band offscreen cull at 40` | — |
 | 同上 | `scales the header height to 40 at uiScale 1` | — |
 | 同上 | `scales the header height to 80 at uiScale 2` | — |
 | 同上 | `matches chart-space rounded header height` | — |
@@ -1279,12 +1292,14 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `keeps the original groupId when the patch groupId is unknown` | EDIT-07 |
 | 同上 | `uses the preferred group when it exists` | EDIT-07 |
 | 同上 | `falls back to the first group when the preferred id is missing` | EDIT-07 |
+| `src/features/milestone/model/milestoneDragDeltaDays.test.ts` | `matches Math.round(deltaPx / pxPerDay) for half-day horizontal drags at 100 and 200 percent` | EDIT-07 |
 | `src/features/milestone/model/milestoneBandLayout.test.ts` | `stacks diamonds on the same day and reuses a lane after they end` | VIEW-04, EDIT-07 |
 | 同上 | `keeps a long name on one lane when the diamonds do not overlap` | VIEW-04 |
 | 同上 | `splits a lane when diamonds overlap` | VIEW-04 |
 | 同上 | `adds an export lane only when the full name runs past the next diamond` | VIEW-04 |
 | 同上 | `returns the group for a y inside a block and null outside` | EDIT-07 |
 | 同上 | `truncates a lone screen label at the 24 full-width character cap` | VIEW-04 |
+| 同上 | `truncates the first screen label to ellipsis when one day apart at fixture pxPerDay` | VIEW-04 |
 | 同上 | `cuts a screen label before the next diamond on the same lane` | VIEW-04 |
 | 同上 | `skips empty groups and hidden groups` | VIEW-04, FILTER-11 |
 | 同上 | `skips milestones hidden by FILTER-13` | FILTER-13 |
@@ -1297,9 +1312,15 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `adds fewer days for narrow half-width names than full-width names` | VIEW-04 |
 | 同上 | `does not extend when labels already fit the base range` | VIEW-04 |
 | 同上 | `extends for month header labels past the base right edge` | VIEW-04 |
-| `src/features/milestone/model/milestoneHoverLabel.test.ts` | `wraps within the chart width and shifts left when needed` | VIEW-04 |
+| `src/features/milestone/model/milestoneBandY.test.ts` | `converts group-local y to band stage y for first and later groups` | VIEW-04 |
+| 同上 | `converts band stage y back to group-local y for first and later groups` | VIEW-04 |
+| `src/features/milestone/model/milestoneHoverLabel.test.ts` | `places labelX on chart viewport x after subtracting scrollX` | VIEW-04 |
+| 同上 | `wraps within the chart width and shifts left when needed` | VIEW-04 |
 | 同上 | `aligns the block top with the label top` | VIEW-04 |
 | 同上 | `truncates with an ellipsis when the text exceeds max height` | VIEW-04 |
+| `src/features/milestone/components/MilestoneHoverOverlay.test.tsx` | `renders hover overlay at layout left, top, and band hover z-index from chart space` | VIEW-04 |
+| 同上 | `does not keep bandTopPx in milestone hover or timeline sources` | VIEW-04 |
+| 同上 | `does not set z-index on the milestone hover overlay css rule` | VIEW-04 |
 | `src/features/milestone/model/milestoneField.test.ts` | `joins name and date` | FILTER-13 |
 | 同上 | `returns all in array order when query is empty or whitespace` | FILTER-13 |
 | 同上 | `matches name or date with trim, case-sensitive` | FILTER-13 |
@@ -2893,7 +2914,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `validationMessages.ts` | 文言の組み立ては未テスト |
 | `errors.ts` | `errors.test.ts` が `errorMessage` をテストする |
 | `timelineVisibleDays.ts` | 未テスト |
-| `layoutSizes.ts` | `layoutSizes.test.ts` がヘッダー高さ（40px 基準と `scaledChartHeaderHeight` との一致）をテストしている |
+| `layoutSizes.ts` | `layoutSizes.test.ts` がヘッダー高さ（40px 基準と `scaledChartHeaderHeight` との一致）とマイルストンバンドの画面外カリング余白（40）をテストしている |
 | `src/components/`、`src/hooks/`、`App.tsx` | 検索、絞り込み、エラー表示、メニュー、パレット、ショートカットの DOM は `searchErrorKeys.dom.test.tsx` がテストしている。設定、階層、差分列の DOM は `settingsHierarchyDiff.dom.test.tsx` と `settingsDesktopChrome.dom.test.tsx` がテストしている。Issue #548 の `App.dom.test.tsx` は `App.tsx` 配線上で workspace 操作と外部反映を mock の Tauri・ディスクで見る。`App.flows.dom.test.tsx` は同じ条件でパレット、保存、取り消し、設定、書き出しなどの配線を追加で見る。`settingsHierarchyDiff.dom.test.tsx` はハーネス上の部品を見ており、`App.tsx` への配線までは見ない。Konva の描画、Tauri のダイアログ、ファイルの監視は手で確かめる。キーの判断、チャートの当たり、保存の直列化、起動の世代、監視の停止は純粋関数としてもテストしている |
 
 足すなら、手間のわりに効果が大きい次の順がよい。
@@ -2916,6 +2937,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `src/sample/schedule.ts` | タイトル「AI活用PoC推進プロジェクト」。マイルストン 3、カテゴリ 5、グループ 11、タスク 16。割り当てなし 3、ノート 1。前後関係に循環は無い | `npm run check:schedule` |
 | `src/sample/members.ts` | メンバー 4人 | 専用の check は無い。初回の起動時に、カタログとして一度だけ入れる |
 | `examples/playground.schedule.json` | サンプルと同じタスク構成（ノート無し）。マイルストン帯は3グループ・長い名前・同日重なり用。`tsx scripts/write-playground-schedule.ts` で再生成 | 引数なしの `check:schedule` では見ない |
+| `e2e/browser-regression/fixtures/chart-space-milestone-matrix.schedule.json` | 画面行列のマイルストン試験だけが開く。`examples/playground.schedule.json` と同構成で、契約締結は `2026-09-24`、データ連携試験完了・UAT開始宣言・ステークホルダー合意形成は `2026-10-17`、他マイルストン日付は playground と同じ。期待の横位置の `scrollX` は `.timeline-body` の `data-timeline-scroll-x` から読む | 引数なしの check では見ない |
 | `examples/playground.members.json` | サンプルと同じ4人 | `npm run check:members` |
 | `examples/jp-2026.calendar.json` | 土日と、非稼働日 18件。振替出勤は空 | `npm run check:calendar` |
 | `examples/lightning/workspace.json` | 四つの扱いと一覧に無い `id` の折れと赤。開始前・期間中・終了後は今日が 2026-10-23 から 2026-11-01 のあいだ。終了が今日の行は 2026-10-25 | 引数なしの check では見ない |

@@ -21,3 +21,5 @@
 帯上の単クリック（点線の切り替え）や日付の横ドラッグは VIEW-04 / EDIT-07 の境界上の操作です。意味の分岐は model に置き、ホストはポインタイベントを渡して結果を実行します。
 
 横ドラッグのあいだ、ひし形と名前の縦位置は変わらない。Konva の `dragBoundFunc` は Stage の絶対 y を返す。
+
+横ドラッグの日数は `milestoneDragDeltaDays` が、開始と終了の表示 x を `viewportXToDate` に通して求めます。

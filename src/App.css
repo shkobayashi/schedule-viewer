@@ -3968,7 +3968,6 @@ button:focus-visible,
 
 .milestone-hover-overlay {
   position: absolute;
-  z-index: 4;
   pointer-events: none;
   font-weight: 700;
   overflow: hidden;

@@ -14,6 +14,10 @@ import { DEFAULT_EXCEL_EXPORT_COLUMNS } from "./excelExportColumns";
 import { paletteFor } from "./palette";
 import type { VisibleRow } from "./types";
 import { layoutMilestoneBand, milestoneMarkGuideGeometry } from "../features/milestone/model/milestoneBandLayout";
+import {
+  milestoneBandStageYFromAccumulated,
+  milestoneGroupLocalYFromLane,
+} from "../features/milestone/model/milestoneBandY";
 import { hatchPatternId, hatchStripeColor } from "./hatch";
 import {
   MONTH_HEADER_LABEL_GAP_BASE_PX,
@@ -301,13 +305,13 @@ describe("schedule export documents", () => {
     const base = input();
     const headerHeight = 40;
     const bandHeight = 26;
-    const laneCenterY = 13;
+    const laneCenterY = milestoneGroupLocalYFromLane(0, bandHeight);
     const guide = milestoneMarkGuideGeometry(
       11,
       11,
       "オン",
       laneCenterY,
-      0,
+      milestoneBandStageYFromAccumulated(0),
       bandHeight,
     );
     const timelineStart = base.timelineStart;
