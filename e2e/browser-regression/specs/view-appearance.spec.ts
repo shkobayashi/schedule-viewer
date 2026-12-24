@@ -27,6 +27,14 @@ import {
   rowHasOverdueKonvaStroke,
   strokeMatches,
 } from "../helpers/konvaUi.ts";
+import {
+  applyDisplayScale2AndReload,
+  expectChipBottomAboveDiamondTop,
+  milestoneHoverPointerOnSmokeApproval,
+  milestonePointerOnPlaygroundSecurityReview,
+  prepareSmokeApprovalMonthView,
+  securityReviewMilestoneLabel,
+} from "../helpers/milestoneDateChipE2e.ts";
 import { wheelShiftHorizontalOnChart } from "../helpers/nav.ts";
 import { dragRowGrip, taskSearchBox } from "../helpers/sidebar.ts";
 import {
@@ -622,42 +630,53 @@ test("shows a first-lane milestone hover date chip above the diamond without cli
   page,
 }) => {
   requireKonva();
-  await openSmokeSchedule(page);
-  await page.locator(".timeline-body").waitFor({ state: "visible" });
-  await page.getByRole("button", { name: "全体", exact: true }).click();
-  await page
-    .getByRole("group", { name: "表示の切り替え" })
-    .getByRole("button", { name: "月", exact: true })
-    .click();
-  await wheelShiftHorizontalOnChart(page, -900);
-  await selectTaskByName(page, "調査");
-  const body = page.locator(".timeline-body");
-  const bodyBox = await body.boundingBox();
-  if (!bodyBox) throw new Error("body missing");
-  await page.mouse.click(bodyBox.x + 12, bodyBox.y + bodyBox.height * 0.92);
-  await expect(page.locator(".sidebar-row.task.selected")).toHaveCount(0);
-  let pt: { x: number; y: number } | null = null;
-  await expect
-    .poll(async () => {
-      pt =
-        (await pointerOnMilestoneLabel(page, "承認")) ??
-        (await pointerOnMilestoneDiamond(page, "承認"));
-      return pt;
-    }, { timeout: 15_000 })
-    .not.toBeNull();
-  if (!pt) throw new Error("milestone missing");
-  const diamondPt = await pointerOnMilestoneDiamond(page, "承認");
-  if (!diamondPt) throw new Error("milestone diamond pointer missing");
-  const diamondY = diamondPt.y;
+  await prepareSmokeApprovalMonthView(page);
+  const pt = await milestoneHoverPointerOnSmokeApproval(page);
   await page.mouse.move(pt.x, pt.y);
   const hoverChip = page.locator('[data-milestone-date-chip="hover"]');
   await expect(hoverChip).toBeVisible({ timeout: 5_000 });
+  await expectChipBottomAboveDiamondTop(page, hoverChip, "承認");
+  const bandBox = await page.locator(".milestone-band").first().boundingBox();
+  if (!bandBox) throw new Error("milestone band missing bounding box");
   const chipBox = await hoverChip.boundingBox();
   if (!chipBox) throw new Error("milestone hover date chip missing bounding box");
-  expect(chipBox.width).toBeGreaterThan(0);
-  expect(chipBox.height).toBeGreaterThan(0);
-  const chipBottom = chipBox.y + chipBox.height;
-  expect(chipBottom < diamondY).toBe(true);
+  expect(chipBox.y < bandBox.y).toBe(true);
+});
+
+test("keeps a first-lane milestone hover date chip above the diamond top at display scale 2", async ({
+  page,
+}) => {
+  requireKonva();
+  await applyDisplayScale2AndReload(page);
+  await prepareSmokeApprovalMonthView(page);
+  const pt = await milestoneHoverPointerOnSmokeApproval(page);
+  await page.mouse.move(pt.x, pt.y);
+  const hoverChip = page.locator('[data-milestone-date-chip="hover"]');
+  await expect(hoverChip).toBeVisible({ timeout: 5_000 });
+  await expectChipBottomAboveDiamondTop(page, hoverChip, "承認");
+});
+
+test("keeps a later-lane group milestone hover date chip above the diamond top", async ({
+  page,
+}) => {
+  requireKonva();
+  const pt = await milestonePointerOnPlaygroundSecurityReview(page);
+  await page.mouse.move(pt.x, pt.y);
+  const hoverChip = page.locator('[data-milestone-date-chip="hover"]');
+  await expect(hoverChip).toBeVisible({ timeout: 5_000 });
+  await expectChipBottomAboveDiamondTop(page, hoverChip, securityReviewMilestoneLabel);
+});
+
+test("keeps a later-lane group milestone hover date chip above the diamond top at display scale 2", async ({
+  page,
+}) => {
+  requireKonva();
+  await applyDisplayScale2AndReload(page);
+  const pt = await milestonePointerOnPlaygroundSecurityReview(page);
+  await page.mouse.move(pt.x, pt.y);
+  const hoverChip = page.locator('[data-milestone-date-chip="hover"]');
+  await expect(hoverChip).toBeVisible({ timeout: 5_000 });
+  await expectChipBottomAboveDiamondTop(page, hoverChip, securityReviewMilestoneLabel);
 });
 
 test("hides the milestone date chip when the pointer leaves", async ({ page }) => {

@@ -113,6 +113,10 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `milestone-links.spec.ts` | shows a live milestone drag date chip and hides it after drop | TC-EDIT-07i |
 | `milestone-links.spec.ts` | toggles task confidence from the menu and undoes | EDIT-04 |
 | `milestone-links.spec.ts` | undoes a milestone date drag after the drag chip was shown | TC-EDIT-07i |
+| `milestone-links.spec.ts` | keeps a first-lane milestone drag date chip above the diamond top | TC-EDIT-07i |
+| `milestone-links.spec.ts` | keeps a first-lane milestone drag date chip above the diamond top at display scale 2 | TC-EDIT-07i |
+| `milestone-links.spec.ts` | keeps a later-lane group milestone drag date chip above the diamond top | TC-EDIT-07i |
+| `milestone-links.spec.ts` | keeps a later-lane group milestone drag date chip above the diamond top at display scale 2 | TC-EDIT-07i |
 | `milestone-links.spec.ts` | restores the milestone hover date chip after a zero-day drag if the pointer stays on the mark | TC-VIEW-04d |
 | `milestone-links.spec.ts` | restores the milestone hover date chip after a date-changing drag if the pointer stays on the mark | TC-VIEW-04d |
 | `milestone-links.spec.ts` | does not restore the milestone hover date chip after drag if the pointer leaves the mark | TC-VIEW-04d |
@@ -216,6 +220,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `view-appearance.spec.ts` | shows a date chip when hovering a short milestone name and keeps the band name | TC-VIEW-04d |
 | `view-appearance.spec.ts` | shows both the full name and a date chip when hovering a truncated milestone name | TC-VIEW-04d |
 | `view-appearance.spec.ts` | shows a first-lane milestone hover date chip above the diamond without clipping | TC-VIEW-04d |
+| `view-appearance.spec.ts` | keeps a first-lane milestone hover date chip above the diamond top at display scale 2 | TC-VIEW-04d |
+| `view-appearance.spec.ts` | keeps a later-lane group milestone hover date chip above the diamond top | TC-VIEW-04d |
+| `view-appearance.spec.ts` | keeps a later-lane group milestone hover date chip above the diamond top at display scale 2 | TC-VIEW-04d |
 | `view-appearance.spec.ts` | scrolls the highlighted milestone into view and leaves the value unchanged on Enter | TC-EDIT-04i |
 | `view-appearance.spec.ts` | selects from the bar and the row and clears on the background | TC-EDIT-01 |
 | `view-appearance.spec.ts` | shows tentative hatch, committed solid bar, and no 未確定 in the task list | TC-VIEW-12 |
