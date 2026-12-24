@@ -1,7 +1,14 @@
-// 責務: timelineStart 原点での暦日とチャート横の内容 x・表示 x の変換正本を提供する。
+// 責務: timelineStart 原点での暦日とチャート横・縦の内容座標と表示座標、Stage 矩形の変換正本を提供する。
 
 import { addDays, daysBetween } from "../../date/utcDays";
+import { scaledChartHeaderHeight } from "./chartLayoutTokens";
 import { contentXToViewportX, viewportXToContentX } from "./chartScrollMap";
+import {
+  contentYToViewportY as contentYToViewportYMap,
+  viewportYToContentY as viewportYToContentYMap,
+  type ChartStageKind,
+  stageYToTimelineY as stageYToTimelineYMap,
+} from "./chartVerticalMap";
 
 export function dateToContentX(
   origin: Date,
@@ -29,20 +36,47 @@ export function viewportXToDate(
   return addDays(origin, (viewportX + scrollX) / pxPerDay);
 }
 
+export type ChartStageRects = {
+  header?: { left: number; top: number };
+  band?: { left: number; top: number };
+  body?: { left: number; top: number };
+};
+
 export type ChartSpace = {
   dateToContentX: (date: Date) => number;
   dateToViewportX: (date: Date) => number;
   viewportXToDate: (viewportX: number) => Date;
   contentXToViewportX: (contentX: number) => number;
   viewportXToContentX: (viewportX: number) => number;
+  contentYToViewportY: (contentY: number) => number;
+  viewportYToContentY: (viewportY: number) => number;
+  stageYToTimelineY: (stage: ChartStageKind, stageY: number) => number;
+  readonly headerHeight: number;
+  readonly uiScale: number;
+  readonly scrollY: number;
+  readonly milestoneBandHeight: number;
+  readonly stageRects: ChartStageRects | undefined;
 };
 
 export function createChartSpace(params: {
   origin: Date;
   pxPerDay: number;
   scrollX: number;
+  scrollY?: number;
+  uiScale?: number;
+  milestoneBandHeight?: number;
+  stageRects?: ChartStageRects;
 }): ChartSpace {
-  const { origin, pxPerDay, scrollX } = params;
+  const {
+    origin,
+    pxPerDay,
+    scrollX,
+    scrollY = 0,
+    uiScale = 1,
+    milestoneBandHeight = 0,
+    stageRects,
+  } = params;
+  const headerHeight = scaledChartHeaderHeight(uiScale);
   return {
     dateToContentX: (date: Date) => dateToContentX(origin, date, pxPerDay),
     dateToViewportX: (date: Date) =>
@@ -53,5 +87,16 @@ export function createChartSpace(params: {
       contentXToViewportX(contentX, scrollX),
     viewportXToContentX: (viewportX: number) =>
       viewportXToContentX(viewportX, scrollX),
+    contentYToViewportY: (contentY: number) =>
+      contentYToViewportYMap(contentY, scrollY),
+    viewportYToContentY: (viewportY: number) =>
+      viewportYToContentYMap(viewportY, scrollY),
+    stageYToTimelineY: (stage: ChartStageKind, stageY: number) =>
+      stageYToTimelineYMap(stage, stageY, headerHeight, milestoneBandHeight),
+    headerHeight,
+    uiScale,
+    scrollY,
+    milestoneBandHeight,
+    stageRects,
   };
 }
