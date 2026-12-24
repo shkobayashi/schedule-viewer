@@ -89,14 +89,15 @@ describe("MilestoneHoverOverlay", () => {
     expect(root).not.toBeNull();
     expect(root).toHaveStyle({
       left: `${overlayLayout.left}px`,
-      top: `${overlayLayout.top}px`,
+      top: "54px",
       width: `${overlayLayout.width}px`,
       height: `${overlayLayout.height}px`,
       zIndex: String(CHART_LAYER_Z_INDEX_BAND_HOVER),
     });
     expect(screen.getByText("ホバー全文")).toBeTruthy();
     expect(space.headerHeight).toBe(40);
-    expect(overlayLayout.top).toBe(space.headerHeight + layout.topPx);
+    expect(layout.topPx).toBe(14);
+    expect(overlayLayout.top).toBe(54);
   });
 
   it("does not keep bandTopPx in milestone hover or timeline sources", () => {
