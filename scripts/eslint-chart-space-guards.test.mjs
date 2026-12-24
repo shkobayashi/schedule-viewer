@@ -149,8 +149,12 @@ describe("chart-space eslint rules (RuleTester)", () => {
   ruleTester.run("no-header-height-literal", noHeaderHeightLiteral, {
     valid: [
       {
-        code: "if (x > width + 40) return null;",
+        code: "if (x > width + margin) return null;",
         filename: milestoneBandFile,
+      },
+      {
+        code: "export const CHART_HEADER_HEIGHT = 40;",
+        filename: "src/shared/chart-space/model/chartLayoutTokens.ts",
       },
     ],
     invalid: [
@@ -161,6 +165,26 @@ describe("chart-space eslint rules (RuleTester)", () => {
       },
       {
         code: "const top = bandY + 48;",
+        filename: milestoneBandFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+      {
+        code: "const top = centerY + 40;",
+        filename: milestoneBandFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+      {
+        code: "const h = 40;",
+        filename: milestoneBandFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+      {
+        code: "const h = 48;",
+        filename: milestoneBandFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+      {
+        code: "if (x > width + 40) return null;",
         filename: milestoneBandFile,
         errors: [{ messageId: "forbidden" }],
       },
@@ -268,6 +292,26 @@ describe("chart-space eslint rules (RuleTester)", () => {
         filename: milestoneBandFile,
         errors: [{ messageId: "forbidden" }],
       },
+      {
+        code: "const readRect = stage.container().getBoundingClientRect.bind(stage.container());",
+        filename: milestoneBandFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+      {
+        code: "let readRect = () => null; readRect = stage.container().getBoundingClientRect.bind(stage.container());",
+        filename: milestoneBandFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+      {
+        code: "const r = stage.container()['getBoundingClientRect']();",
+        filename: milestoneBandFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+      {
+        code: "const r = stage.container()[`getBoundingClientRect`]();",
+        filename: milestoneBandFile,
+        errors: [{ messageId: "forbidden" }],
+      },
     ],
   });
 
@@ -281,6 +325,21 @@ describe("chart-space eslint rules (RuleTester)", () => {
     invalid: [
       {
         code: "const p = node.getAbsolutePosition();",
+        filename: milestoneBandFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+      {
+        code: "const readAbs = node.getAbsolutePosition;",
+        filename: milestoneBandFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+      {
+        code: "const readAbs = node.getAbsolutePosition.bind(node);",
+        filename: milestoneBandFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+      {
+        code: "const p = node['getAbsolutePosition']();",
         filename: milestoneBandFile,
         errors: [{ messageId: "forbidden" }],
       },
