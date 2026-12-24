@@ -3172,19 +3172,8 @@ function validate20(data2, { instancePath = "", parentData, parentDataProperty, 
 }
 validate20.evaluated = { "props": true, "dynamicProps": false, "dynamicItems": false };
 
-// src/model/dates.ts
+// src/shared/date/utcDays.ts
 var DAY_MS = 864e5;
-var ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-function isIsoDateString(value) {
-  if (!ISO_DATE.test(value)) return false;
-  const parsed = parseDate(value);
-  if (Number.isNaN(parsed.getTime())) return false;
-  return value === isoDate(parsed);
-}
-function parseDate(s) {
-  const [y, m, d] = s.split("-").map(Number);
-  return new Date(Date.UTC(y, m - 1, d));
-}
 function isoDate(d) {
   return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0") + "-" + String(d.getUTCDate()).padStart(2, "0");
 }
@@ -3195,6 +3184,19 @@ function addDays(d, n) {
     );
   }
   return new Date(d.getTime() + n * DAY_MS);
+}
+
+// src/model/dates.ts
+var ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+function isIsoDateString(value) {
+  if (!ISO_DATE.test(value)) return false;
+  const parsed = parseDate(value);
+  if (Number.isNaN(parsed.getTime())) return false;
+  return value === isoDate(parsed);
+}
+function parseDate(s) {
+  const [y, m, d] = s.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d));
 }
 
 // src/model/uuidV5.ts

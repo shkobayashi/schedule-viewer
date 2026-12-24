@@ -598,6 +598,11 @@ function validate20(data2, { instancePath = "", parentData, parentDataProperty, 
 }
 validate20.evaluated = { "props": true, "dynamicProps": false, "dynamicItems": false };
 
+// src/shared/date/utcDays.ts
+function isoDate(d) {
+  return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0") + "-" + String(d.getUTCDate()).padStart(2, "0");
+}
+
 // src/model/dates.ts
 var ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 function isIsoDateString(value) {
@@ -609,9 +614,6 @@ function isIsoDateString(value) {
 function parseDate(s) {
   const [y, m, d] = s.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d));
-}
-function isoDate(d) {
-  return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0") + "-" + String(d.getUTCDate()).padStart(2, "0");
 }
 
 // src/model/calendarSemantics.ts
