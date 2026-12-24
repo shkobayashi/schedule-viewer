@@ -297,12 +297,17 @@ export async function pointerOnMilestoneDiamond(
       for (const stage of stages) {
         const container = stage.container?.();
         if (!(container instanceof HTMLElement)) continue;
+        if (!container.closest(".milestone-band")) continue;
         const stageRect = container.getBoundingClientRect();
         const diamonds = stage.find("RegularPolygon");
         const texts = stage.find("Text");
         const labelIndex = texts.findIndex((node) => {
           const text = (node as { text?: () => string }).text?.() ?? "";
-          return text === label || text.includes(label);
+          if (text === label || text.includes(label) || label.includes(text)) {
+            return true;
+          }
+          const prefix = text.replace(/…$/, "");
+          return prefix.length > 0 && label.startsWith(prefix);
         });
         if (labelIndex < 0) continue;
         const text = texts[labelIndex];
@@ -327,6 +332,80 @@ export async function pointerOnMilestoneDiamond(
   );
 }
 
+export async function readMilestoneKonvaGroupScreenX(
+  page: Page,
+  milestoneName: string,
+): Promise<number | null> {
+  return page.evaluate(
+    ({ label, collector }) => {
+      const matchesLabel = (text: string, fullLabel: string): boolean => {
+        if (text === fullLabel || text.includes(fullLabel) || fullLabel.includes(text)) {
+          return true;
+        }
+        const prefix = text.replace(/…$/, "");
+        return prefix.length > 0 && fullLabel.startsWith(prefix);
+      };
+      const stages = eval(collector) as Array<{
+        container?: () => HTMLElement | null;
+        find: (selector: string) => Array<{
+          text?: () => string;
+          getAbsolutePosition?: () => { x: number; y: number };
+        }>;
+      }>;
+      for (const stage of stages) {
+        const container = stage.container?.();
+        if (!(container instanceof HTMLElement)) continue;
+        if (!container.closest(".milestone-band")) continue;
+        const stageRect = container.getBoundingClientRect();
+        const texts = stage.find("Text");
+        const labelIndex = texts.findIndex((node) => {
+          const text = node.text?.() ?? "";
+          return matchesLabel(text, label);
+        });
+        if (labelIndex < 0) continue;
+        const textPos = texts[labelIndex]!.getAbsolutePosition?.() ?? { x: 0, y: 0 };
+        return Math.round(stageRect.left + textPos.x);
+      }
+      return null;
+    },
+    { label: milestoneName, collector: collectKonvaStagesSource },
+  );
+}
+
+export async function readMilestoneBandKonvaLabelText(
+  page: Page,
+  milestoneName: string,
+): Promise<string | null> {
+  return page.evaluate(
+    ({ label, collector }) => {
+      const matchesLabel = (text: string, fullLabel: string): boolean => {
+        if (text === fullLabel || text.includes(fullLabel) || fullLabel.includes(text)) {
+          return true;
+        }
+        const prefix = text.replace(/…$/, "");
+        return prefix.length > 0 && fullLabel.startsWith(prefix);
+      };
+      const stages = eval(collector) as Array<{
+        container?: () => HTMLElement | null;
+        find: (selector: string) => Array<{ text?: () => string }>;
+      }>;
+      for (const stage of stages) {
+        const container = stage.container?.();
+        if (!(container instanceof HTMLElement)) continue;
+        if (!container.closest(".milestone-band")) continue;
+        for (const node of stage.find("Text")) {
+          const text = node.text?.() ?? "";
+          if (matchesLabel(text, label)) {
+            return text;
+          }
+        }
+      }
+      return null;
+    },
+    { label: milestoneName, collector: collectKonvaStagesSource },
+  );
+}
+
 export async function pointerOnMilestoneLabel(
   page: Page,
   name: string,
@@ -337,23 +416,33 @@ export async function pointerOnMilestoneLabel(
         container?: () => HTMLElement | null;
         find: (selector: string) => Array<{
           text?: () => string;
-          getAbsolutePosition?: () => { x: number; y: number };
-          x?: () => number;
-          y?: () => number;
+          getClientRect?: (config?: {
+            skipStroke?: boolean;
+            skipShadow?: boolean;
+          }) => { x: number; y: number; width: number; height: number };
         }>;
       }>;
       for (const stage of stages) {
         const container = stage.container?.();
         if (!(container instanceof HTMLElement)) continue;
+        if (!container.closest(".milestone-band")) continue;
         const stageRect = container.getBoundingClientRect();
         for (const node of stage.find("Text")) {
           const text = node.text?.() ?? "";
-          if (text !== label && !text.includes(label)) continue;
-          const pos = node.getAbsolutePosition?.() ?? {
-            x: node.x?.() ?? 0,
-            y: node.y?.() ?? 0,
+          if (text === label || text.includes(label) || label.includes(text)) {
+            // matched below
+          } else {
+            const prefix = text.replace(/…$/, "");
+            if (!(prefix.length > 0 && label.startsWith(prefix))) continue;
+          }
+          const rect = node.getClientRect?.({
+            skipStroke: true,
+            skipShadow: true,
+          }) ?? { x: 0, y: 0, width: 0, height: 0 };
+          return {
+            x: Math.round(stageRect.left + rect.x + rect.width / 2),
+            y: Math.round(stageRect.top + rect.y + rect.height / 2),
           };
-          return { x: stageRect.left + pos.x + 10, y: stageRect.top + pos.y + 10 };
         }
       }
       return null;

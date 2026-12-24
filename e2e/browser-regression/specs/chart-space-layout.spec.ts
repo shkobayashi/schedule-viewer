@@ -1,23 +1,36 @@
 import { expect, test, type Page } from "playwright/test";
 import { ensureKonvaProbed } from "../helpers/probeSetup.ts";
-import {
-  pointerOnMilestoneDiamond,
-  pointerOnMilestoneLabel,
-  requireKonva,
-} from "../helpers/konvaUi.ts";
-import { setDisplayScale } from "../helpers/settings.ts";
+import { pointerOnMilestoneDiamond, requireKonva } from "../helpers/konvaUi.ts";
+import { clickUndoOnce, releaseTaskBarDrag } from "../helpers/drag.ts";
+import { setDisplayScale, readDisplayScaleFactor } from "../helpers/settings.ts";
 import {
   bootNormalPage,
+  dismissBlockingUi,
   fullSchedulePath,
   openScheduleFile,
+  playgroundSchedulePath,
+  readChartScrollXProbe,
+  readHeaderGridSpacing,
   waitForFitToWidthSettled,
   waitForTitle,
 } from "../helpers/session.ts";
+import { readKonvaMilestoneDiamondScreenRect } from "../helpers/chartScreenRect.ts";
+import {
+  forEachPlaygroundMilestoneMatrixCell,
+  playgroundMilestoneLayoutCenterY,
+  readDiamondBandViewportCenter,
+  scrollPlaygroundMilestoneAfter,
+  preparePlaygroundMilestoneCell,
+  readPlaygroundMilestoneDiamondScreenRect,
+} from "../helpers/chartSpaceMilestoneMatrix.ts";
 
 const DISPLAY_SCALES = [
   { scale: "1", headerHeight: 40 },
   { scale: "2", headerHeight: 80 },
 ] as const;
+
+const SCROLL_AFTER_MIN_DELTA = 48;
+const HORIZONTAL_DRAG_DELTA = 80;
 
 async function prepareFullScheduleChart(page: Page): Promise<void> {
   await openScheduleFile(page, fullSchedulePath);
@@ -42,34 +55,105 @@ async function readKonvaStageHeight(page: Page, containerSelector: string): Prom
   });
 }
 
-async function assertMilestoneYUnchangedWhileDraggingHorizontally(
+async function readPlaygroundDiamondRect(
   page: Page,
   milestoneName: string,
+  uiScale: number,
+  pxPerDay: number,
+): Promise<import("../helpers/chartScreenRect.ts").ChartScreenRect> {
+  try {
+    return await readKonvaMilestoneDiamondScreenRect(page, milestoneName);
+  } catch {
+    const scrollX = (await readChartScrollXProbe(page)) ?? 0;
+    return readPlaygroundMilestoneDiamondScreenRect(
+      page,
+      milestoneName,
+      pxPerDay,
+      uiScale,
+      scrollX,
+    );
+  }
+}
+
+async function readPlaygroundDiamondRectForDrag(
+  page: Page,
+  milestoneName: string,
+): Promise<import("../helpers/chartScreenRect.ts").ChartScreenRect> {
+  return readKonvaMilestoneDiamondScreenRect(page, milestoneName);
+}
+
+async function assertMilestoneDiamondScreenRectStableWhileDragging(
+  page: Page,
+  milestoneName: string,
+  uiScale: number,
+  pxPerDay: number,
 ): Promise<void> {
-  const diamondPt = await pointerOnMilestoneDiamond(page, milestoneName);
-  if (!diamondPt) {
-    throw new Error(`milestone diamond missing: ${milestoneName}`);
-  }
-  const labelPt = await pointerOnMilestoneLabel(page, milestoneName);
-  if (!labelPt) {
-    throw new Error(`milestone label missing: ${milestoneName}`);
-  }
-  const diamondYBefore = Math.round(diamondPt.y);
-  const labelYBefore = Math.round(labelPt.y);
+  await expect
+    .poll(
+      async () => {
+        try {
+          await readKonvaMilestoneDiamondScreenRect(page, milestoneName);
+          return true;
+        } catch {
+          return false;
+        }
+      },
+      { timeout: 30_000 },
+    )
+    .toBe(true);
 
-  await page.mouse.move(diamondPt.x, diamondPt.y);
+  const before = await readPlaygroundDiamondRectForDrag(page, milestoneName);
+  const scrollX = (await readChartScrollXProbe(page)) ?? 0;
+  const layoutCenterY = playgroundMilestoneLayoutCenterY(milestoneName, pxPerDay, uiScale);
+  const bandCenter = await readDiamondBandViewportCenter(
+    page,
+    milestoneName,
+    pxPerDay,
+    uiScale,
+    scrollX,
+  );
+  expect(Math.round(bandCenter.y)).toBe(Math.round(layoutCenterY));
+
+  const diamondPt = {
+    x: Math.round((before.left + before.right) / 2),
+    y: Math.round((before.top + before.bottom) / 2),
+  };
+  const bandBox = await page.locator(".milestone-band").boundingBox();
+  if (bandBox == null) {
+    throw new Error("milestone band missing for drag");
+  }
+  const bandLocalX = diamondPt.x - bandBox.x;
+  const bandLocalY = diamondPt.y - bandBox.y;
+  const canvas = page.locator(".milestone-band canvas").first();
+  await canvas.hover({ position: { x: bandLocalX, y: bandLocalY } });
   await page.mouse.down();
-  await page.mouse.move(diamondPt.x + 40, diamondPt.y, { steps: 6 });
+  await page.mouse.move(diamondPt.x + 6, diamondPt.y, { steps: 2 });
+  const dragDelta = Math.max(HORIZONTAL_DRAG_DELTA, Math.round(2 * pxPerDay));
+  await page.mouse.move(diamondPt.x + dragDelta, diamondPt.y, { steps: 16 });
 
-  const diamondDuring = await pointerOnMilestoneDiamond(page, milestoneName);
-  const labelDuring = await pointerOnMilestoneLabel(page, milestoneName);
-  if (!diamondDuring || !labelDuring) {
-    throw new Error(`milestone missing during drag: ${milestoneName}`);
+  let during = await readPlaygroundDiamondRectForDrag(page, milestoneName);
+  const leftBefore = before.left;
+  await expect
+    .poll(
+      async () => {
+        during = await readPlaygroundDiamondRectForDrag(page, milestoneName);
+        return during.left;
+      },
+      { timeout: 10_000 },
+    )
+    .not.toBe(leftBefore);
+
+  expect(during.top).toBe(before.top);
+  expect(during.bottom).toBe(before.bottom);
+  expect(during.width).toBe(before.width);
+  expect(during.height).toBe(before.height);
+
+  await releaseTaskBarDrag(page);
+
+  const undo = page.getByRole("button", { name: "取り消し" });
+  if (await undo.isEnabled()) {
+    await clickUndoOnce(page);
   }
-  expect(Math.round(diamondDuring.y)).toBe(diamondYBefore);
-  expect(Math.round(labelDuring.y)).toBe(labelYBefore);
-
-  await page.mouse.up();
 }
 
 test.beforeAll(async ({ browser }) => {
@@ -115,26 +199,70 @@ test("matches timeline body height to the body stage at 100 and 200 percent", as
   }
 });
 
-test("keeps first and later group milestone y while dragging horizontally at 100 and 200 percent", async ({
+// 行列対象: 事業部長承認（経営会議付議前の前提確認）、セキュリティレビュー通過（脆弱性対応完了）、要件確定（スコープ・受入条件の合意）
+test("keeps playground milestone diamond vertical screen rect while dragging horizontally across the chart-space matrix", async ({
   page,
 }) => {
+  test.setTimeout(300_000);
   requireKonva();
-  await openScheduleFile(page, fullSchedulePath);
-  await waitForTitle(page, "回帰の詳細");
+  await openScheduleFile(page, playgroundSchedulePath);
+  await waitForTitle(page, "AI活用PoC推進プロジェクト（playground）");
   await page.locator(".timeline-body").waitFor({ state: "visible" });
+  await page
+    .getByRole("group", { name: "表示の切り替え" })
+    .getByRole("button", { name: "日", exact: true })
+    .click();
 
-  for (const { scale } of DISPLAY_SCALES) {
-    await setDisplayScale(page, scale);
-    await page.getByRole("button", { name: "今日" }).click();
-    await waitForFitToWidthSettled(page);
+  let activeScale = "1";
+
+  await forEachPlaygroundMilestoneMatrixCell(async (cell) => {
+    if (cell.scale.scale !== activeScale) {
+      await page.keyboard.press("Escape");
+      await page.mouse.up();
+      await setDisplayScale(page, cell.scale.scale);
+      activeScale = cell.scale.scale;
+      await dismissBlockingUi(page);
+      await expect
+        .poll(async () => readDisplayScaleFactor(page), { timeout: 15_000 })
+        .toBe(String(cell.scale.uiScale));
+    }
+
+    await preparePlaygroundMilestoneCell(page, cell.target.milestoneName);
     await expect
-      .poll(async () => pointerOnMilestoneDiamond(page, "承認"))
-      .not.toBeNull();
-    await expect
-      .poll(async () => pointerOnMilestoneDiamond(page, "別グループの節目"))
+      .poll(async () => pointerOnMilestoneDiamond(page, cell.target.milestoneName), {
+        timeout: 30_000,
+      })
       .not.toBeNull();
 
-    await assertMilestoneYUnchangedWhileDraggingHorizontally(page, "承認");
-    await assertMilestoneYUnchangedWhileDraggingHorizontally(page, "別グループの節目");
-  }
+    const pxPerDay = await readHeaderGridSpacing(page);
+    if (pxPerDay == null) {
+      throw new Error("pxPerDay unavailable");
+    }
+
+    if (cell.scroll === "after") {
+      const beforeScroll = await readPlaygroundDiamondRect(
+        page,
+        cell.target.milestoneName,
+        cell.scale.uiScale,
+        pxPerDay,
+      );
+      await scrollPlaygroundMilestoneAfter(page, cell.target.milestoneName);
+      await preparePlaygroundMilestoneCell(page, cell.target.milestoneName);
+      const afterScroll = await readPlaygroundDiamondRect(
+        page,
+        cell.target.milestoneName,
+        cell.scale.uiScale,
+        pxPerDay,
+      );
+      expect(Math.abs(afterScroll.left - beforeScroll.left)).toBeGreaterThanOrEqual(
+        SCROLL_AFTER_MIN_DELTA,
+      );
+    }
+    await assertMilestoneDiamondScreenRectStableWhileDragging(
+      page,
+      cell.target.milestoneName,
+      cell.scale.uiScale,
+      pxPerDay,
+    );
+  });
 });

@@ -152,10 +152,12 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | adds a bar bubble from the task bar context menu at the top edge | EDIT-24 |
 | `chart-space-layout.spec.ts` | matches timeline header css height to the header stage at 100 and 200 percent | VIEW-04 |
 | `chart-space-layout.spec.ts` | matches timeline body height to the body stage at 100 and 200 percent | VIEW-04 |
-| `chart-space-layout.spec.ts` | keeps first and later group milestone y while dragging horizontally at 100 and 200 percent | EDIT-07 |
+| `chart-space-layout.spec.ts` | keeps playground milestone diamond vertical screen rect while dragging horizontally across the chart-space matrix | EDIT-07 |
 | `chart-space-screen-rect.spec.ts` | matches milestone diamond screen rect to the diamond center and radius in integer pixels | VIEW-04 |
 | `chart-space-screen-rect.spec.ts` | matches task bar screen rect to the bar body in integer pixels | VIEW-04 |
 | `chart-space-overlay-matrix.spec.ts` | keeps chart bubble tail anchors on bar and diamond attach points across the chart-space matrix | VIEW-04, EDIT-24 |
+| `chart-space-overlay-matrix.spec.ts` | matches milestone hover overlay screen edges to independent band geometry across the playground matrix | VIEW-04 |
+| `chart-space-overlay-matrix.spec.ts` | shifts playground milestone dates by three days after a horizontal diamond drag at 100 and 200 percent | EDIT-07 |
 | `sidebar-bubble-diff-strip.spec.ts` | shows the diff strip handle after adding a bubble to a saved file | FILE-07, EDIT-24 |
 | `sidebar-bubble-visible-after-add.spec.ts` | long schedule bubble is visible and hit-testable after context-menu add | EDIT-24 |
 | 同上 | smoke schedule add then keyboard edit commits multiline text | EDIT-24 |
