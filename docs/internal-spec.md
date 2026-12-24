@@ -27,6 +27,7 @@ flowchart TD
 | `src/components/` | ツールバー、サイドバー、タイムライン、各ダイアログ |
 | `src/hooks/` | 文書（スケジュールの内容）、ファイル、ズーム、今日、メンバー、カレンダーの状態 |
 | `src/model/` | 型、検証、行、座標、履歴、書き出し。I/O を持つのは一部だけ |
+| `src/shared/chart-space/` | チャートの座標系、レイヤー、寸法トークン。機能フォルダとは別の横断共通レイヤー |
 | `src/sample/` | 起動時のサンプル。同梱テンプレートの日付を `SAMPLE_REFERENCE_TODAY` から開いた日までの暦日差だけずらす（`anchorSampleSchedule`）。`App.tsx` は起動時の `todayIso()` で一度だけ載せ、`useToday` が日付変更で更新してもサンプル JSON は作り直さない |
 | `src-tauri/src/lib.rs` | ダイアログ、一時ファイルを使った安全な置き換え、アプリデータ、内容ハッシュ、MCP 待ち受け |
 | `src-tauri/src/mcp_stdio.rs` | `--mcp` 起動の標準入出力 JSON-RPC（`initialize`、`tools/list`、`tools/call`） |
@@ -60,6 +61,7 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | `src/components/`、`App.tsx` | UI、Konva、ダイアログ。操作の**実行**は hooks のコールバック | `operations`（定義）、`hooks`、`model` |
 | `src/hooks/` | 状態、副作用、MCP 橋、ファイル | `model`、`operations`（入口定義の参照のみ可）。`components` は import しない |
 | `src/model/` | 純粋関数、型、検証、座標、書き出し生成 | 同層の model と、各 `src/features/<feature>/model/` の公開モジュール（一覧の正は [eslint.config.js](../eslint.config.js)）。`hooks` / `components` / `operations` は import しない。機能の hooks / components / operations は import しない |
+| `src/shared/chart-space/model/` | チャート座標の型、レイヤー定数、寸法トークン | 同層と、必要なときだけ Konva の型。機能の hooks / components は import しない |
 | `src/features/<feature>/model/` | 機能の純粋関数、型、検証、座標、書き出しの部品（例: 吹き出しは `src/features/speech-bubble/model/`） | 共有 `src/model/`、他機能の公開 `model/` のみ。同一機能内の hooks / components / operations は import しない |
 | `src/features/<feature>/hooks/` | 機能のポインタ、編集、選択ジェスチャなど（例: 吹き出しは `src/features/speech-bubble/hooks/`） | 共有 `model`、機能 `model`、他機能の公開 `model/`、`operations`（入口定義の参照のみ可）。`components` は import しない |
 | `src/features/<feature>/components/` | 機能の DOM とオーバーレイ（例: 吹き出しは `src/features/speech-bubble/components/`） | `operations`（定義）、機能 `hooks`、共有 `model`、機能 `model`、他機能の公開 `model/` |

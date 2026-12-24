@@ -467,6 +467,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scripts/feature-file-index.test.mjs` | `writeFeatureFileIndex replaces only the marker-bounded block` | — |
 | `scripts/check-agent-docs.test.mjs` | `repository feature file index is fresh` | — |
 | `scripts/check-agent-docs.test.mjs` | `collectAgentDocRelPaths includes nested feature AGENTS and docs` | — |
+| `scripts/check-agent-docs.test.mjs` | `collectAgentDocRelPaths includes chart-space AGENTS.md when present` | — |
 | `scripts/check-agent-docs.test.mjs` | `collectAgentDocRelPaths includes architecture-principles.md when present` | — |
 | `scripts/check-agent-docs.test.mjs` | `broken relative link in architecture-principles.md fails` | — |
 | `scripts/check-agent-docs.test.mjs` | `broken relative link in nested feature doc fails` | — |
