@@ -10,57 +10,57 @@ const laneHeight = 24;
 const firstGroupOffset = milestoneBandStageYFromAccumulated(11);
 const secondGroupOffset = milestoneBandStageYFromAccumulated(58);
 
-const firstGroupLane0Local = milestoneGroupLocalYFromLane(2, laneHeight);
-const firstGroupLaterLaneLocal = milestoneGroupLocalYFromLane(3, laneHeight);
-const secondGroupLane0Local = milestoneGroupLocalYFromLane(2, laneHeight);
-const secondGroupLaterLaneLocal = milestoneGroupLocalYFromLane(3, laneHeight);
+const firstGroupLane0Local = milestoneGroupLocalYFromLane(0, laneHeight);
+const firstGroupLaterLaneLocal = milestoneGroupLocalYFromLane(1, laneHeight);
+const secondGroupLane0Local = milestoneGroupLocalYFromLane(0, laneHeight);
+const secondGroupLaterLaneLocal = milestoneGroupLocalYFromLane(1, laneHeight);
 
 describe("milestoneBandY conversions", () => {
   it("converts group-local y to band stage y for first and later groups", () => {
     expect(
       milestoneGroupLocalYToBandStageY(firstGroupLane0Local, firstGroupOffset),
-    ).toBe(71);
+    ).toBe(23);
     expect(
       milestoneGroupLocalYToBandStageY(
         firstGroupLaterLaneLocal,
         firstGroupOffset,
       ),
-    ).toBe(95);
+    ).toBe(47);
     expect(
       milestoneGroupLocalYToBandStageY(secondGroupLane0Local, secondGroupOffset),
-    ).toBe(118);
+    ).toBe(70);
     expect(
       milestoneGroupLocalYToBandStageY(
         secondGroupLaterLaneLocal,
         secondGroupOffset,
       ),
-    ).toBe(142);
+    ).toBe(94);
   });
 
   it("converts band stage y back to group-local y for first and later groups", () => {
     expect(
       milestoneBandStageYToGroupLocalY(
-        milestoneBandStageYFromAccumulated(71),
+        milestoneBandStageYFromAccumulated(23),
         firstGroupOffset,
       ),
-    ).toBe(60);
+    ).toBe(12);
     expect(
       milestoneBandStageYToGroupLocalY(
-        milestoneBandStageYFromAccumulated(95),
+        milestoneBandStageYFromAccumulated(47),
         firstGroupOffset,
       ),
-    ).toBe(84);
+    ).toBe(36);
     expect(
       milestoneBandStageYToGroupLocalY(
-        milestoneBandStageYFromAccumulated(118),
+        milestoneBandStageYFromAccumulated(70),
         secondGroupOffset,
       ),
-    ).toBe(60);
+    ).toBe(12);
     expect(
       milestoneBandStageYToGroupLocalY(
-        milestoneBandStageYFromAccumulated(142),
+        milestoneBandStageYFromAccumulated(94),
         secondGroupOffset,
       ),
-    ).toBe(84);
+    ).toBe(36);
   });
 });
