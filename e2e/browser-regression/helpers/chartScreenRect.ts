@@ -1,5 +1,4 @@
 import type { Page } from "playwright/test";
-import { readBarBoxForTask } from "./konvaUi.ts";
 
 const collectKonvaStagesSource = `(() => {
   const globalKonva = window.Konva;
@@ -62,17 +61,113 @@ export async function readDomScreenRect(page: Page, selector: string): Promise<C
   return toChartScreenRect(box);
 }
 
+type TaskBarScreenRectPick = {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+};
+
+async function readKonvaTaskBarScreenRectPick(
+  page: Page,
+  taskName: string,
+  pick: "widest" | "narrowest",
+): Promise<TaskBarScreenRectPick> {
+  const box = await page.evaluate(
+    ({ name, collector, pick: mode }) => {
+      const rowEl = [...document.querySelectorAll(".sidebar-row.task")].find((el) =>
+        el.textContent?.includes(name),
+      );
+      if (!rowEl) return null;
+      const rowRect = rowEl.getBoundingClientRect();
+      const targetY = rowRect.top + rowRect.height / 2;
+      const stages = eval(collector) as Array<{
+        container?: () => HTMLElement | null;
+        find: (selector: string) => Array<{
+          width?: () => number;
+          height?: () => number;
+          getAbsoluteTransform?: () => {
+            point: (pt: { x: number; y: number }) => { x: number; y: number };
+          };
+        }>;
+      }>;
+      const preferWide = mode === "widest";
+      for (const stage of stages) {
+        const container = stage.container?.();
+        if (!(container instanceof HTMLElement)) continue;
+        if (!container.closest(".timeline-body")) continue;
+        const stageRect = container.getBoundingClientRect();
+        let best: {
+          dist: number;
+          width: number;
+          left: number;
+          top: number;
+          right: number;
+          bottom: number;
+        } | null = null;
+        for (const rect of stage.find("Rect")) {
+          const w = rect.width?.() ?? 0;
+          const h = rect.height?.() ?? 0;
+          if (w < 12 || h < 4 || h > 28) continue;
+          const transform = rect.getAbsoluteTransform?.();
+          const mid = transform?.point({ x: w / 2, y: h / 2 }) ?? {
+            x: w / 2,
+            y: h / 2,
+          };
+          const clientY = stageRect.top + mid.y;
+          const dist = Math.abs(clientY - targetY);
+          if (dist > 14) continue;
+          const topLeft = transform?.point({ x: 0, y: 0 }) ?? { x: 0, y: 0 };
+          const bottomRight = transform?.point({ x: w, y: h }) ?? { x: w, y: h };
+          const left = stageRect.left + Math.min(topLeft.x, bottomRight.x);
+          const right = stageRect.left + Math.max(topLeft.x, bottomRight.x);
+          const top = stageRect.top + Math.min(topLeft.y, bottomRight.y);
+          const bottom = stageRect.top + Math.max(topLeft.y, bottomRight.y);
+          const candidate = { dist, width: w, left, top, right, bottom };
+          const widthBetter = preferWide
+            ? candidate.width > (best?.width ?? -1)
+            : candidate.width < (best?.width ?? Number.MAX_SAFE_INTEGER);
+          if (
+            !best ||
+            widthBetter ||
+            (candidate.width === best.width && candidate.dist < best.dist)
+          ) {
+            best = candidate;
+          }
+        }
+        if (best) {
+          return {
+            left: best.left,
+            top: best.top,
+            right: best.right,
+            bottom: best.bottom,
+          };
+        }
+      }
+      return null;
+    },
+    { name: taskName, collector: collectKonvaStagesSource, pick },
+  );
+  if (box == null) {
+    throw new Error(`Konva bar not found for ${taskName}`);
+  }
+  return box;
+}
+
 export async function readKonvaTaskBarScreenRect(
   page: Page,
   taskName: string,
 ): Promise<ChartScreenRect> {
-  const box = await readBarBoxForTask(page, taskName);
-  return toChartScreenRect({
-    left: box.left,
-    top: box.top,
-    right: box.right,
-    bottom: box.bottom,
-  });
+  const box = await readKonvaTaskBarScreenRectPick(page, taskName, "widest");
+  return toChartScreenRect(box);
+}
+
+export async function readKonvaTaskBarAttachScreenRect(
+  page: Page,
+  taskName: string,
+): Promise<ChartScreenRect> {
+  const box = await readKonvaTaskBarScreenRectPick(page, taskName, "narrowest");
+  return toChartScreenRect(box);
 }
 
 export async function readKonvaMilestoneDiamondScreenRect(
@@ -152,13 +247,26 @@ export async function readKonvaMilestoneDiamondScreenRect(
 export async function readBubbleTailAnchorClient(
   page: Page,
   overlaySelector: string,
+  bubbleId?: string,
 ): Promise<{ x: number; y: number }> {
-  return page.evaluate(({ overlaySel }) => {
+  return page.evaluate(({ overlaySel, bubbleId: id }) => {
     const overlay = document.querySelector(overlaySel);
     if (!(overlay instanceof HTMLElement)) {
       throw new Error(`overlay not found: ${overlaySel}`);
     }
-    const tail = overlay.querySelector(".sidebar-bubble-tail");
+    let tail: Element | null = null;
+    if (id) {
+      const bubbleRoots = [
+        ...overlay.querySelectorAll(".sidebar-bubble[data-bubble-id]"),
+      ];
+      const bubbleIndex = bubbleRoots.findIndex(
+        (node) => node.getAttribute("data-bubble-id") === id,
+      );
+      const tails = [...overlay.querySelectorAll(".sidebar-bubble-tail")];
+      tail = bubbleIndex >= 0 ? (tails[bubbleIndex] ?? null) : null;
+    } else {
+      tail = overlay.querySelector(".sidebar-bubble-tail");
+    }
     if (!(tail instanceof SVGLineElement)) {
       throw new Error(`bubble tail line missing under ${overlaySel}`);
     }
@@ -172,5 +280,5 @@ export async function readBubbleTailAnchorClient(
       x: Math.round(overlayRect.left + Number(x1Attr)),
       y: Math.round(overlayRect.top + Number(y1Attr)),
     };
-  }, { overlaySel: overlaySelector });
+  }, { overlaySel: overlaySelector, bubbleId });
 }
