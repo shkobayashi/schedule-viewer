@@ -94,18 +94,16 @@ function isHeaderHeightLiteralUse(node) {
   }
   if (parent?.type === "BinaryExpression" && (parent.operator === "+" || parent.operator === "-")) {
     const other = parent.left === node ? parent.right : parent.left;
-    if (parent.left === node) {
-      if (other?.type === "Identifier" && /^(y|top|bandY|labelTop|anchorY|stageY)/i.test(other.name)) {
-        return true;
-      }
-      if (
-        other?.type === "MemberExpression" &&
-        !other.computed &&
-        other.property.type === "Identifier" &&
-        /^(y|top|labelTopY|bandY)$/i.test(other.property.name)
-      ) {
-        return true;
-      }
+    if (other?.type === "Identifier" && /^(y|top|bandY|labelTop|anchorY|stageY)/i.test(other.name)) {
+      return true;
+    }
+    if (
+      other?.type === "MemberExpression" &&
+      !other.computed &&
+      other.property.type === "Identifier" &&
+      /^(y|top|labelTopY|bandY)$/i.test(other.property.name)
+    ) {
+      return true;
     }
     if (
       other?.type === "Identifier" &&

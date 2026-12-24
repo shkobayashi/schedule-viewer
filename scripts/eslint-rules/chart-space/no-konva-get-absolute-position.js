@@ -28,15 +28,6 @@ const rule = {
           context.report({ node, messageId: "forbidden" });
         }
       },
-      MemberExpression(node) {
-        if (
-          !node.computed &&
-          node.property.type === "Identifier" &&
-          node.property.name === "getAbsolutePosition"
-        ) {
-          context.report({ node: node.property, messageId: "forbidden" });
-        }
-      },
     };
   },
 };

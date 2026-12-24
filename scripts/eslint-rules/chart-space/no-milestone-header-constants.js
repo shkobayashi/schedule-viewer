@@ -19,7 +19,7 @@ const rule = {
   },
   create(context) {
     const norm = normalizeFilename(context.filename);
-    if (!norm.includes("/src/features/milestone/")) return {};
+    if (!norm.includes("src/features/milestone/")) return {};
     if (!shouldApplyChartSpaceGuards(context)) return {};
 
     const forbidden = new Set([

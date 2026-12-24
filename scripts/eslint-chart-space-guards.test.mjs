@@ -109,6 +109,11 @@ describe("chart-space eslint rules (RuleTester)", () => {
         filename: milestoneBandFile,
         errors: [{ messageId: "forbidden" }],
       },
+      {
+        code: "const top = bandY + 48;",
+        filename: milestoneBandFile,
+        errors: [{ messageId: "forbidden" }],
+      },
     ],
   });
 

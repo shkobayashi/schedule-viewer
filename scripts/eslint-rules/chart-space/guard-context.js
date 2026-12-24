@@ -16,8 +16,8 @@ export function isTestPath(norm) {
 /** @param {string} norm */
 export function isInGuardScope(norm) {
   return (
-    norm.includes("/src/shared/chart-space/") ||
-    norm.includes("/src/features/milestone/")
+    norm.includes("src/shared/chart-space/") ||
+    norm.includes("src/features/milestone/")
   );
 }
 

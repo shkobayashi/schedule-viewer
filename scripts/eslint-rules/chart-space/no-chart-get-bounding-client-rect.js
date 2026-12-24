@@ -20,7 +20,7 @@ const rule = {
   create(context) {
     if (!shouldApplyChartSpaceGuards(context)) return {};
     const norm = normalizeFilename(context.filename);
-    if (norm.endsWith("/src/features/milestone/components/MilestoneField.tsx")) {
+    if (norm.endsWith("src/features/milestone/components/MilestoneField.tsx")) {
       return {};
     }
 
