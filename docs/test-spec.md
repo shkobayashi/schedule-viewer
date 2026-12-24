@@ -637,6 +637,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `createChartSpace uses 40px header at uiScale 1 and 80px at uiScale 2` | — |
 | 同上 | `createChartSpace does not multiply date x by uiScale` | — |
 | 同上 | `createChartSpace keeps stage rects passed by the caller` | — |
+| 同上 | `divides pixels by pxPerDay with chartPxToDays` | — |
+| 同上 | `uses 0.5 as the minimum day width in chartPxToDays` | — |
 | `src/shared/chart-space/model/chartVerticalMap.test.ts` | `subtracts scrollY once for viewport y` | — |
 | 同上 | `round-trips content and viewport y through scrollY` | — |
 | 同上 | `places band stage y below the scaled header` | — |
