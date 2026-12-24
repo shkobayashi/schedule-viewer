@@ -1,4 +1,4 @@
-import { expect, test } from "playwright/test";
+import { expect, test, type Page } from "playwright/test";
 import { ensureKonvaProbed } from "../helpers/probeSetup.ts";
 import {
   pointerOnMilestoneDiamond,
@@ -13,12 +13,18 @@ import {
   chartMilestoneBubbleSchedulePath,
   openScheduleFile,
   openSmokeSchedule,
+  readHeaderGridSpacing,
   waitForTitle,
 } from "../helpers/session.ts";
 import { importJsonInOpenSettings, openSettingsSection } from "../helpers/settings.ts";
+import {
+  assertMilestoneDragDiamondYAndDateChipAboveDiamondTop,
+  assertMilestoneHoverDateChipAboveDiamondTop,
+} from "../helpers/milestoneDateChipE2e.ts";
 import { wheelShiftHorizontalOnChart } from "../helpers/nav.ts";
 import {
   clickUndoOnce,
+  dragFromClientPoint,
   pointerOnTaskBar,
   selectTaskByName,
 } from "../helpers/drag.ts";
@@ -27,6 +33,55 @@ import {
   openContextMenuAt,
   openTaskBarContextMenu,
 } from "../helpers/contextMenu.ts";
+import { addDays, fmtShort, isoDate, parseDate } from "../../../src/model/dates.ts";
+import { pxPerDayForTier } from "../../../src/model/timeline.ts";
+
+const smokeApprovalMilestoneIso = "2026-05-01";
+
+function expectedMilestoneDragChipText(
+  originIso: string,
+  deltaPx: number,
+  chartPxPerDay: number,
+): string {
+  const deltaDays = Math.round(deltaPx / chartPxPerDay);
+  const previewIso = isoDate(addDays(parseDate(originIso), deltaDays));
+  const text = fmtShort(parseDate(previewIso));
+  expect(text).not.toBe(fmtShort(parseDate(originIso)));
+  expect(text).toMatch(/^\d{1,2}\/\d{1,2}$/);
+  return text;
+}
+
+async function milestonePointerAfterSmokeBandScroll(
+  page: Page,
+  name: string,
+): Promise<{ x: number; y: number }> {
+  await selectTaskByName(page, "調査");
+  const body = page.locator(".timeline-body");
+  const bodyBox = await body.boundingBox();
+  if (!bodyBox) throw new Error("body missing");
+  await page.mouse.click(bodyBox.x + 12, bodyBox.y + bodyBox.height * 0.92);
+  await expect(page.locator(".sidebar-row.task.selected")).toHaveCount(0);
+  let pt: { x: number; y: number } | null = null;
+  await expect
+    .poll(async () => {
+      pt =
+        (await pointerOnMilestoneDiamond(page, name)) ??
+        (await pointerOnMilestoneLabel(page, name));
+      return pt;
+    }, { timeout: 15_000 })
+    .not.toBeNull();
+  if (!pt) throw new Error("milestone missing");
+  return pt;
+}
+
+async function openMilestoneEditFromPointer(page: Page, name: string): Promise<void> {
+  const pt =
+    (await pointerOnMilestoneDiamond(page, name)) ??
+    (await pointerOnMilestoneLabel(page, name));
+  if (!pt) throw new Error("milestone missing");
+  await page.mouse.dblclick(pt.x, pt.y);
+  await expect(page.getByRole("dialog", { name: "マイルストン編集" })).toBeVisible();
+}
 
 test.beforeAll(async ({ browser }) => {
   await ensureKonvaProbed(browser);
@@ -254,6 +309,193 @@ test("deletes a milestone and its bubble in one undo", async ({ page }) => {
   await clickUndoOnce(page);
   await expect(page.getByText("マイルストン吹き出し")).toBeVisible();
 });
+
+test("does not show a milestone drag date chip on a click without horizontal movement", async ({
+  page,
+}) => {
+  requireKonva();
+  const pt = await milestonePointerAfterSmokeBandScroll(page, "承認");
+  await page.mouse.move(pt.x, pt.y);
+  await page.mouse.down();
+  await expect(page.locator('[data-milestone-date-chip="drag"]')).toHaveCount(0);
+  await page.mouse.up();
+  await expect(page.locator('[data-milestone-date-chip="drag"]')).toHaveCount(0);
+});
+
+test("shows a live milestone drag date chip and hides it after drop", async ({ page }) => {
+  requireKonva();
+  const pt = await milestonePointerAfterSmokeBandScroll(page, "承認");
+  const gridSpacing = (await readHeaderGridSpacing(page)) ?? 22;
+  const deltaPx = Math.round(gridSpacing * 4);
+  const chartPxPerDay = pxPerDayForTier("month");
+  const expectedDragChipText = expectedMilestoneDragChipText(
+    smokeApprovalMilestoneIso,
+    deltaPx,
+    chartPxPerDay,
+  );
+  await dragFromClientPoint(page, pt.x, pt.y, deltaPx);
+  const dragChip = page.locator('[data-milestone-date-chip="drag"]');
+  await expect
+    .poll(async () => dragChip.isVisible().catch(() => false), { timeout: 5_000 })
+    .toBe(true);
+  await expect(dragChip).toHaveText(expectedDragChipText);
+  await page.mouse.up();
+  await expect(page.locator('[data-milestone-date-chip="drag"]')).toHaveCount(0);
+  await clickUndoOnce(page);
+});
+
+test("undoes a milestone date drag after the drag chip was shown", async ({ page }) => {
+  requireKonva();
+  const pt = await milestonePointerAfterSmokeBandScroll(page, "承認");
+  const pxPerDay = (await readHeaderGridSpacing(page)) ?? 22;
+  const deltaPx = Math.round(pxPerDay * 4);
+  await dragFromClientPoint(page, pt.x, pt.y, deltaPx);
+  await expect(page.locator('[data-milestone-date-chip="drag"]')).toBeVisible({
+    timeout: 5_000,
+  });
+  await page.mouse.up();
+  await expect(page.getByRole("button", { name: "取り消し" })).toBeEnabled();
+  await openMilestoneEditFromPointer(page, "承認");
+  const draggedDate = await page.locator("#milestoneDate").inputValue();
+  expect(draggedDate).not.toBe("2026-05-01");
+  await page.keyboard.press("Escape");
+  await clickUndoOnce(page);
+  await openMilestoneEditFromPointer(page, "承認");
+  await expect(page.locator("#milestoneDate")).toHaveValue("2026-05-01");
+  await page.keyboard.press("Escape");
+});
+
+test("restores the milestone hover date chip after a zero-day drag if the pointer stays on the mark", async ({
+  page,
+}) => {
+  requireKonva();
+  const pt = await milestonePointerAfterSmokeBandScroll(page, "承認");
+  const hoverChip = page.locator('[data-milestone-date-chip="hover"]');
+  await page.mouse.move(pt.x, pt.y);
+  await expect(hoverChip).toBeVisible({ timeout: 5_000 });
+  await dragFromClientPoint(page, pt.x, pt.y, 3);
+  await page.mouse.up();
+  await expect(page.locator('[data-milestone-date-chip="drag"]')).toHaveCount(0);
+  await expect(hoverChip).toBeVisible({ timeout: 5_000 });
+  await expect(hoverChip).toHaveText("5/1");
+});
+
+test("restores the milestone hover date chip after a date-changing drag if the pointer stays on the mark", async ({
+  page,
+}) => {
+  requireKonva();
+  const pt = await milestonePointerAfterSmokeBandScroll(page, "承認");
+  const hoverChip = page.locator('[data-milestone-date-chip="hover"]');
+  await page.mouse.move(pt.x, pt.y);
+  await expect(hoverChip).toBeVisible({ timeout: 5_000 });
+  const gridSpacing = (await readHeaderGridSpacing(page)) ?? 22;
+  const deltaPx = Math.round(gridSpacing * 4);
+  await dragFromClientPoint(page, pt.x, pt.y, deltaPx);
+  const dragChip = page.locator('[data-milestone-date-chip="drag"]');
+  await expect
+    .poll(async () => dragChip.isVisible().catch(() => false), { timeout: 5_000 })
+    .toBe(true);
+  await page.mouse.up();
+  await expect(dragChip).toHaveCount(0);
+  await expect(hoverChip).toBeVisible({ timeout: 5_000 });
+  await expect(hoverChip).toHaveText(/\d{1,2}\/\d{1,2}/);
+  await clickUndoOnce(page);
+});
+
+test("does not restore the milestone hover date chip after drag if the pointer leaves the mark", async ({
+  page,
+}) => {
+  requireKonva();
+  const pt = await milestonePointerAfterSmokeBandScroll(page, "承認");
+  await dragFromClientPoint(page, pt.x, pt.y, 3);
+  await page.mouse.up();
+  const body = page.locator(".timeline-body");
+  const bodyBox = await body.boundingBox();
+  if (!bodyBox) throw new Error("body missing");
+  await page.mouse.move(bodyBox.x + 8, bodyBox.y + bodyBox.height * 0.4);
+  await expect(page.locator('[data-milestone-date-chip="hover"]')).toHaveCount(0);
+});
+
+test("keeps a first-lane milestone hover date chip above the diamond top", async ({ page }) => {
+  requireKonva();
+  await assertMilestoneHoverDateChipAboveDiamondTop(page, "first-lane", false);
+});
+
+test("keeps a first-lane milestone hover date chip above the diamond top at display scale 2", async ({
+  page,
+}) => {
+  requireKonva();
+  await assertMilestoneHoverDateChipAboveDiamondTop(page, "first-lane", true);
+});
+
+test("keeps a later-lane milestone hover date chip above the diamond top", async ({ page }) => {
+  requireKonva();
+  await assertMilestoneHoverDateChipAboveDiamondTop(page, "later-lane", false);
+});
+
+test("keeps a later-lane milestone hover date chip above the diamond top at display scale 2", async ({
+  page,
+}) => {
+  requireKonva();
+  await assertMilestoneHoverDateChipAboveDiamondTop(page, "later-lane", true);
+});
+
+test("keeps a later-group milestone hover date chip above the diamond top", async ({ page }) => {
+  requireKonva();
+  await assertMilestoneHoverDateChipAboveDiamondTop(page, "later-group", false);
+});
+
+test("keeps a later-group milestone hover date chip above the diamond top at display scale 2", async ({
+  page,
+}) => {
+  requireKonva();
+  await assertMilestoneHoverDateChipAboveDiamondTop(page, "later-group", true);
+});
+
+test("keeps a first-lane milestone drag diamond y and date chip above the diamond top", async ({
+  page,
+}) => {
+  requireKonva();
+  await assertMilestoneDragDiamondYAndDateChipAboveDiamondTop(page, "first-lane", false);
+});
+
+test(
+  "keeps a first-lane milestone drag diamond y and date chip above the diamond top at display scale 2",
+  async ({ page }) => {
+    requireKonva();
+    await assertMilestoneDragDiamondYAndDateChipAboveDiamondTop(page, "first-lane", true);
+  },
+);
+
+test("keeps a later-lane milestone drag diamond y and date chip above the diamond top", async ({
+  page,
+}) => {
+  requireKonva();
+  await assertMilestoneDragDiamondYAndDateChipAboveDiamondTop(page, "later-lane", false);
+});
+
+test(
+  "keeps a later-lane milestone drag diamond y and date chip above the diamond top at display scale 2",
+  async ({ page }) => {
+    requireKonva();
+    await assertMilestoneDragDiamondYAndDateChipAboveDiamondTop(page, "later-lane", true);
+  },
+);
+
+test("keeps a later-group milestone drag diamond y and date chip above the diamond top", async ({
+  page,
+}) => {
+  requireKonva();
+  await assertMilestoneDragDiamondYAndDateChipAboveDiamondTop(page, "later-group", false);
+});
+
+test(
+  "keeps a later-group milestone drag diamond y and date chip above the diamond top at display scale 2",
+  async ({ page }) => {
+    requireKonva();
+    await assertMilestoneDragDiamondYAndDateChipAboveDiamondTop(page, "later-group", true);
+  },
+);
 
 test("deletes a milestone used as a filter and leaves the selection", async ({ page }) => {
   await selectTaskByName(page, "調査");

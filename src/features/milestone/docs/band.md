@@ -10,7 +10,7 @@
 
 ## ホバー
 
-切り詰めた名前の全文表示位置は `model/milestoneHoverLabel.ts` が計算します。ポインタ下のマイルストンを保持し、解決結果を渡すのは `hooks/useTimelineMilestoneHover.ts` です。帯の上に全文を重ねるのは `components/MilestoneHoverOverlay.tsx` です。
+切り詰めた名前の全文表示位置は `model/milestoneHoverLabel.ts` が計算します。ホバー日付の書式（タスクバーと同じ M/D）とチップの配置は `model/milestoneDateChip.ts` です。ポインタ下のマイルストンを保持し、解決結果を渡すのは `hooks/useTimelineMilestoneHover.ts` です。帯の Konva の外に、全文は `components/MilestoneHoverOverlay.tsx`、日付チップは `components/MilestoneDateChip.tsx` が DOM で重ねます。
 
 ## 描画
 

@@ -91,6 +91,10 @@ export const playgroundMembersPath = path.join(
   repoRoot,
   "examples/playground.members.json",
 );
+export const playgroundStatusesPath = path.join(
+  repoRoot,
+  "examples/playground.statuses.json",
+);
 export const playgroundSchedulePath = path.join(repoRoot, "examples/playground.schedule.json");
 export const colorsSchedulePath = path.join(repoRoot, "examples/colors/schedule.json");
 export const colorsCatalogPath = path.join(repoRoot, "examples/colors/colors.json");

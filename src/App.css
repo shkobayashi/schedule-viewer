@@ -1,4 +1,5 @@
 :root {
+  --timeline-header-render-height: calc(40px * var(--s));
   /* Color, radius, elevation, and motion tokens are set in applyCssPalette (palette.ts + uiTokens.ts). */
 }
 
@@ -3939,7 +3940,7 @@ button:focus-visible,
 
 .timeline-header {
   position: relative;
-  height: calc(40px * var(--s));
+  height: var(--timeline-header-render-height);
   flex-shrink: 0;
   border-bottom: 1px solid var(--border);
   overflow: hidden;
@@ -3972,6 +3973,18 @@ button:focus-visible,
   font-weight: 700;
   overflow: hidden;
   box-sizing: border-box;
+}
+
+.milestone-date-chip {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  box-sizing: border-box;
+  border-width: 1px;
+  border-style: solid;
+  text-align: center;
+  font-weight: 400;
+  overflow: visible;
 }
 
 .milestone-hover-overlay-line {

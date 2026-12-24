@@ -376,6 +376,7 @@ import {
 import {
   LAYOUT_HEADER_HEIGHT,
   scaledLayoutSizes,
+  timelineHeaderRenderedHeightPx,
 } from "./model/layoutSizes";
 import {
   computeTimelineRange,
@@ -736,6 +737,10 @@ function App() {
 
   useEffect(() => {
     document.documentElement.style.setProperty("--s", String(uiScale));
+    document.documentElement.style.setProperty(
+      "--timeline-header-render-height",
+      `${timelineHeaderRenderedHeightPx(uiScale)}px`,
+    );
   }, [uiScale]);
 
   useEffect(() => {

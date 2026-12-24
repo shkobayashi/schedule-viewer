@@ -1,11 +1,16 @@
 // 責務: 切り詰めたマイルストン名のホバー全文の配置を計算する。
 
+import {
+  milestoneMarkContainsPoint,
+  milestoneMarkHit,
+} from "../../../model/chartHitTest";
 import { parseDate } from "../../../model/dates";
 import { monthHeaderLabelWidth } from "../../../model/monthHeader";
 import {
   MILESTONE_LABEL_GAP,
   type MilestoneBandLayout,
 } from "./milestoneBandLayout";
+import { formatMilestoneDateChip } from "./milestoneDateChip";
 import type { ScheduleId } from "../../../model/types";
 
 export type MilestoneHoverState = {
@@ -73,6 +78,17 @@ export type ResolvedMilestoneHover = {
   fullName: string;
   labelX: number;
   labelTopY: number;
+  dateIso: string;
+  dateText: string;
+  truncated: boolean;
+  displayName: string;
+  diamondX: number;
+  diamondY: number;
+  diamondSize: number;
+  nameLeftPx: number;
+  nameWidthPx: number;
+  nameTopPx: number;
+  nameHeightPx: number;
 };
 
 /** ホバー中のマイルストンを、現在のスクロール位置で帯上に置く。 */
@@ -91,17 +107,34 @@ export function resolveMilestoneHover(
     if (!milestone) continue;
     const displayName =
       milestoneBandLayout.displayLabels.get(milestone.id) ?? milestone.name;
-    if (displayName === milestone.name) return null;
     const lane = block.lanes.get(milestone.id) ?? 0;
     const y =
       block.offsetY + lane * milestoneLaneHeight + milestoneLaneHeight / 2;
     const x = dateToX(parseDate(milestone.date));
     const radius = milestoneDiamondSize / 2;
+    const nameLeftPx = x + radius + MILESTONE_LABEL_GAP;
+    const labelTopY = y - milestoneFontSize / 2;
+    const nameWidthPx =
+      displayName.length > 0
+        ? monthHeaderLabelWidth(displayName, milestoneFontSize)
+        : 0;
+    const truncated = displayName !== milestone.name;
     return {
       id: milestone.id,
       fullName: milestone.name,
-      labelX: x + radius + MILESTONE_LABEL_GAP,
-      labelTopY: y - milestoneFontSize / 2,
+      labelX: nameLeftPx,
+      labelTopY,
+      dateIso: milestone.date,
+      dateText: formatMilestoneDateChip(milestone.date),
+      truncated,
+      displayName,
+      diamondX: x,
+      diamondY: y,
+      diamondSize: milestoneDiamondSize,
+      nameLeftPx,
+      nameWidthPx,
+      nameTopPx: labelTopY,
+      nameHeightPx: milestoneFontSize,
     };
   }
   return null;
@@ -145,4 +178,28 @@ export function layoutMilestoneHoverLabel(input: {
     widthPx: wrapWidth,
     heightPx,
   };
+}
+
+/** 日付ドラッグ確定後、ポインタが印の上に残っていればホバーを戻すか。 */
+export function shouldRestoreMilestoneHoverAfterDrag(input: {
+  linkMode: boolean;
+  pointer: { x: number; y: number } | null;
+  markX: number;
+  markY: number;
+  diamondSize: number;
+  fontSize: number;
+  displayName: string;
+}): boolean {
+  if (input.linkMode) return false;
+  if (input.pointer == null) return false;
+  const hit = milestoneMarkHit(
+    input.diamondSize,
+    input.fontSize,
+    input.displayName,
+  );
+  const local = {
+    x: input.pointer.x - input.markX,
+    y: input.pointer.y - input.markY,
+  };
+  return milestoneMarkContainsPoint(local, hit);
 }

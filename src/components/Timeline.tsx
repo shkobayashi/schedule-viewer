@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useState,
@@ -24,7 +25,10 @@ import { visibleDayIndexRange } from "../model/timelineVisibleDays";
 import { filterTimelineBodyGuideLineMilestones } from "../features/milestone/model/timelineBodyGuideMilestones";
 import { buildTimelineLightningPolyline } from "../model/timelineLightningPolyline";
 import { timelineDragDateChipMetrics } from "../model/timelineDragDateChipMetrics";
-import { LAYOUT_HEADER_HEIGHT } from "../model/layoutSizes";
+import {
+  LAYOUT_HEADER_HEIGHT,
+  timelineHeaderRenderedHeightPx,
+} from "../model/layoutSizes";
 import type { Member, MemberId } from "../model/memberTypes";
 import type { StickyLayout } from "../model/stickyRows";
 import type {
@@ -68,6 +72,10 @@ import { prepareTimelineConnectionArcs } from "../model/timelinePreparedConnecti
 import {
   MilestoneHoverOverlay,
 } from "../features/milestone/components/MilestoneHoverOverlay";
+import {
+  MilestoneDragDateOverlay,
+  type MilestoneDragDatePreview,
+} from "../features/milestone/components/MilestoneDragDateOverlay";
 import { ChartBarBubbles } from "../features/speech-bubble/components/ChartBarBubbles";
 import { ChartLinkBubbles } from "../features/speech-bubble/components/ChartLinkBubbles";
 import { ChartMilestoneBubbles } from "../features/speech-bubble/components/ChartMilestoneBubbles";
@@ -338,6 +346,9 @@ export function Timeline({
     [headerHeight],
   );
   const scale = headerHeight / LAYOUT_HEADER_HEIGHT;
+  const timelineHeaderRenderHeightPx = timelineHeaderRenderedHeightPx(
+    uiScale ?? 1,
+  );
   const {
     dragPreviews,
     registerDragCancel,
@@ -363,7 +374,24 @@ export function Timeline({
     milestoneDiamondSize,
     milestoneFontSize,
     dateToX,
+    linkMode,
   });
+  const [milestoneDragDatePreview, setMilestoneDragDatePreview] =
+    useState<MilestoneDragDatePreview | null>(null);
+  const onMilestoneDragDatePreview = useCallback(
+    (preview: MilestoneDragDatePreview | null) => {
+      setMilestoneDragDatePreview(preview);
+    },
+    [],
+  );
+  const milestoneHoverForOverlay =
+    milestoneDragDatePreview != null ? null : milestoneHover;
+
+  useEffect(() => {
+    if (linkMode) {
+      setMilestoneDragDatePreview(null);
+    }
+  }, [linkMode]);
 
   const bodyGuideLineMilestones = useMemo(
     () =>
@@ -917,6 +945,7 @@ export function Timeline({
             onWheel={onWheelHeader}
             chart={chart}
             onHoverMilestone={onHoverMilestone}
+            onMilestoneDragDatePreview={onMilestoneDragDatePreview}
             milestoneGuideLineIds={milestoneGuideLineIds}
             diffMarkedMilestoneId={diffMarkedMilestoneId}
             diffMarkStrokeWidth={diffMarkStrokeWidth}
@@ -978,12 +1007,28 @@ export function Timeline({
         geometry={explanationOverlayGeometry}
       />
       <MilestoneHoverOverlay
-        hover={milestoneHover}
+        hover={milestoneHoverForOverlay}
         bandTopPx={headerHeight}
+        dateChipBandTopPx={timelineHeaderRenderHeightPx}
         chartWidth={width}
         fontSize={milestoneFontSize}
+        dateFontSize={dateFontSize}
+        datePadX={datePadX}
+        datePadY={datePadY}
+        dateGap={dateGap}
         chart={chart}
         bandBackground={cssPalette.milestoneBand}
+      />
+      <MilestoneDragDateOverlay
+        preview={milestoneDragDatePreview}
+        bandTopPx={timelineHeaderRenderHeightPx}
+        chartWidth={width}
+        pxPerDay={pxPerDay}
+        dateFontSize={dateFontSize}
+        datePadX={datePadX}
+        datePadY={datePadY}
+        dateGap={dateGap}
+        chart={chart}
       />
       <div
         className={`timeline-body${linkMode ? " linking" : ""}${panning ? " panning" : ""}`}

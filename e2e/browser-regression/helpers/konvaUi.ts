@@ -327,6 +327,149 @@ export async function pointerOnMilestoneDiamond(
   );
 }
 
+export type MilestoneDiamondGeometry = {
+  x: number;
+  y: number;
+  radius: number;
+  topY: number;
+};
+
+/** Client coordinates for the milestone diamond center, radius, and top edge. */
+export async function readMilestoneDiamondGeometry(
+  page: Page,
+  name: string,
+): Promise<MilestoneDiamondGeometry | null> {
+  return page.evaluate(
+    ({ label, collector }) => {
+      const stages = eval(collector) as Array<{
+        container?: () => HTMLElement | null;
+        find: (selector: string) => Array<{
+          sides?: () => number;
+          radius?: () => number;
+          getAbsolutePosition?: () => { x: number; y: number };
+          getAbsoluteTransform?: () => {
+            point: (pt: { x: number; y: number }) => { x: number; y: number };
+          };
+        }>;
+      }>;
+      for (const stage of stages) {
+        const container = stage.container?.();
+        if (!(container instanceof HTMLElement)) continue;
+        const stageRect = container.getBoundingClientRect();
+        const diamonds = stage.find("RegularPolygon");
+        const texts = stage.find("Text");
+        const labelIndex = texts.findIndex((node) => {
+          const text = (node as { text?: () => string }).text?.() ?? "";
+          return text === label || text.includes(label);
+        });
+        if (labelIndex < 0) continue;
+        const text = texts[labelIndex]!;
+        const textPos = text.getAbsolutePosition?.() ?? { x: 0, y: 0 };
+        let best: {
+          dist: number;
+          x: number;
+          y: number;
+          radius: number;
+          topY: number;
+        } | null = null;
+        for (const diamond of diamonds) {
+          if ((diamond.sides?.() ?? 0) !== 4) continue;
+          const radius = diamond.radius?.() ?? 0;
+          const pos = diamond.getAbsolutePosition?.() ?? { x: 0, y: 0 };
+          const dist = Math.hypot(pos.x - textPos.x, pos.y - textPos.y);
+          const topStage =
+            diamond.getAbsoluteTransform?.().point({ x: 0, y: -radius }) ?? {
+              x: pos.x,
+              y: pos.y - radius,
+            };
+          const candidate = {
+            dist,
+            x: stageRect.left + pos.x,
+            y: stageRect.top + pos.y,
+            radius,
+            topY: stageRect.top + topStage.y,
+          };
+          if (!best || candidate.dist < best.dist) best = candidate;
+        }
+        if (best) {
+          return {
+            x: best.x,
+            y: best.y,
+            radius: best.radius,
+            topY: best.topY,
+          };
+        }
+      }
+      return null;
+    },
+    { label: name, collector: collectKonvaStagesSource },
+  );
+}
+
+/** Client geometry for the milestone diamond nearest a screen point (for drag). */
+export async function readMilestoneDiamondGeometryNearClientPoint(
+  page: Page,
+  clientX: number,
+  clientY: number,
+): Promise<MilestoneDiamondGeometry | null> {
+  return page.evaluate(
+    ({ x, y, collector }) => {
+      const stages = eval(collector) as Array<{
+        container?: () => HTMLElement | null;
+        find: (selector: string) => Array<{
+          sides?: () => number;
+          radius?: () => number;
+          getAbsolutePosition?: () => { x: number; y: number };
+          getAbsoluteTransform?: () => {
+            point: (pt: { x: number; y: number }) => { x: number; y: number };
+          };
+        }>;
+      }>;
+      let best: {
+        dist: number;
+        x: number;
+        y: number;
+        radius: number;
+        topY: number;
+      } | null = null;
+      for (const stage of stages) {
+        const container = stage.container?.();
+        if (!(container instanceof HTMLElement)) continue;
+        const stageRect = container.getBoundingClientRect();
+        for (const diamond of stage.find("RegularPolygon")) {
+          if ((diamond.sides?.() ?? 0) !== 4) continue;
+          const radius = diamond.radius?.() ?? 0;
+          const pos = diamond.getAbsolutePosition?.() ?? { x: 0, y: 0 };
+          const centerX = stageRect.left + pos.x;
+          const centerY = stageRect.top + pos.y;
+          const dist = Math.hypot(centerX - x, centerY - y);
+          const topStage =
+            diamond.getAbsoluteTransform?.().point({ x: 0, y: -radius }) ?? {
+              x: pos.x,
+              y: pos.y - radius,
+            };
+          const candidate = {
+            dist,
+            x: centerX,
+            y: centerY,
+            radius,
+            topY: stageRect.top + topStage.y,
+          };
+          if (!best || candidate.dist < best.dist) best = candidate;
+        }
+      }
+      if (!best) return null;
+      return {
+        x: best.x,
+        y: best.y,
+        radius: best.radius,
+        topY: best.topY,
+      };
+    },
+    { x: clientX, y: clientY, collector: collectKonvaStagesSource },
+  );
+}
+
 export async function pointerOnMilestoneLabel(
   page: Page,
   name: string,

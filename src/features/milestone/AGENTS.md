@@ -41,7 +41,7 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 
 主 FT は `src/features/milestone/feature-tests/` 直下に置く。`searchErrorKeys.dom.test.tsx` から切り出した DOM 主 FT が 6 本ある。仕様単位カタログの正本は [spec-units.json](docs/spec-units.json)（`src/features/milestone/docs/spec-units.json`）である。試験コードの `// spec:` 行が、その主 FT がどの仕様単位を証明するかの正本である。対応の検査は `npm run check:feature-ft-map` である。`ft-map.md` は上記から `npm run generate:feature-ft-map` で生成する軽い参照表であり、手で直さない。検査前に生成物が古いときは同コマンドで再生成する。
 
-`feature-tests/` の外でも主 FT として走査する試験は次の 6 ファイルである。`src/features/milestone/model/excelMilestone.test.ts`、`src/features/milestone/model/milestoneBandLayout.test.ts`、`src/features/milestone/model/milestoneField.test.ts`、`src/features/milestone/model/milestoneHoverLabel.test.ts`、`src/features/milestone/model/milestones.test.ts`、`src/features/milestone/model/timelineBodyGuideMilestones.test.ts`。これらの `// spec:` も対応の正本に含む。
+`feature-tests/` の外でも主 FT として走査する試験は次の 7 ファイルである。`src/features/milestone/model/excelMilestone.test.ts`、`src/features/milestone/model/milestoneBandLayout.test.ts`、`src/features/milestone/model/milestoneField.test.ts`、`src/features/milestone/model/milestoneHoverLabel.test.ts`、`src/features/milestone/model/milestoneDateChip.test.ts`、`src/features/milestone/model/milestones.test.ts`、`src/features/milestone/model/timelineBodyGuideMilestones.test.ts`。これらの `// spec:` も対応の正本に含む。
 
 アプリ横断の DOM 試験でマイルストン文脈を含むが主 FT ではないもの（`src/components/searchErrorKeys.dom.test.tsx` のキーボード・追加・保存 walk、`App.flows.dom.test.tsx` のマイルストン追加、MCP の `hiddenMilestoneIds`、`ChartMilestoneBubbles` など）は機能外のままである。`feature-tests/regression/` は空でよい（回帰試験 0 本）。
 
@@ -56,12 +56,15 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 | [components/ExplanationTrialMilestonesLayer.tsx](components/ExplanationTrialMilestonesLayer.tsx) | 説明の試し計画にあるマイルストンのひし形を帯へ描く。 |
 | [components/MilestoneAddDialog.tsx](components/MilestoneAddDialog.tsx) | マイルストン追加ダイアログの入力と保存を扱う。 |
 | [components/MilestoneBand.tsx](components/MilestoneBand.tsx) | マイルストン帯のひし形、名前、点線、試しの星を描く。 |
+| [components/MilestoneDateChip.tsx](components/MilestoneDateChip.tsx) | マイルストン帯の日付チップを DOM で描く。 |
+| [components/MilestoneDragDateOverlay.tsx](components/MilestoneDragDateOverlay.tsx) | マイルストン日付ドラッグ中のプレビュー日付チップを帯の上に重ねる。 |
 | [components/MilestoneEditDialog.tsx](components/MilestoneEditDialog.tsx) | マイルストン編集ダイアログの入力と保存を扱う。 |
 | [components/MilestoneField.tsx](components/MilestoneField.tsx) | 詳細と複製の対応マイルストン欄で候補を選ばせる。 |
-| [components/MilestoneHoverOverlay.tsx](components/MilestoneHoverOverlay.tsx) | 切り詰めたマイルストン名のホバー全文を帯の上に重ねる。 |
+| [components/MilestoneHoverOverlay.tsx](components/MilestoneHoverOverlay.tsx) | マイルストン帯のホバーで、切り詰め全文と日付チップを帯の上に重ねる。 |
 | [hooks/useTimelineMilestoneHover.ts](hooks/useTimelineMilestoneHover.ts) | マイルストン帯のホバー対象を保持し、表示用の解決結果を返す。 |
 | [model/excelMilestone.ts](model/excelMilestone.ts) | Excel 書き出し用にマイルストン行と日付セルの印を組み立てる。 |
 | [model/milestoneBandLayout.ts](model/milestoneBandLayout.ts) | マイルストン帯の段、名前の幅、切り詰め、点線の幾何を扱う。 |
+| [model/milestoneDateChip.ts](model/milestoneDateChip.ts) | マイルストン帯のホバー・ドラッグ中の日付チップの文言と配置を計算する。 |
 | [model/milestoneField.ts](model/milestoneField.ts) | 対応マイルストン欄と帯の印候補の表示用の文言と絞り込みを扱う。 |
 | [model/milestoneHoverLabel.ts](model/milestoneHoverLabel.ts) | 切り詰めたマイルストン名のホバー全文の配置を計算する。 |
 | [model/milestones.ts](model/milestones.ts) | マイルストンの検証、追加、編集、削除、超過判定、グループ生成を扱う。 |

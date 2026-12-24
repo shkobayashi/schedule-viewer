@@ -24,7 +24,7 @@
 | エージェント向け文書 | `npm run check:agent-docs` | 根の `AGENTS.md`、`docs/agents-*.md`、`docs/architecture-principles.md`、`docs/feature-notes/*.md`、`.cursor/rules/*.mdc`、各スキルの `SKILL.md` とスキル直下の `reference.md` と `references/*.md`、`src/features/*/AGENTS.md` と `src/features/*/docs/*.md` の相対リンク（ファイルまたは既存ディレクトリ。`#` アンカーは見ない）。コードフェンス内とインラインの `` `...` `` 内は無視。`[text][ref]` 形式と HTML の `href` は見ない。`SKILL.md` の frontmatter に空でない `name` と `description`。スリム化した `implement-change`（入口 `SKILL.md` に `## 着手前` と `## 完了条件`、四つの `references/*.md` に各見出しが1回、入口から四ファイルへリンク）と `review-pr`（`SKILL.md` と `reference.md`。`review-implementation` ディレクトリは無いこと）の骨格。自動検査が無い普遍規則の文言（`keyCode` 229、blur、4.5:1、`:root`、表示モードとの交点、P-AG-04、ゾーンを主語、状態機械、REVIEW.md の指摘、足さない判断だけを書いて完了にしない など）が implement-change か `docs/feature-notes/` に残っていること。`review-pr/reference.md` は「表示モードとの交点」で意図した「対象外」「未記載」以外の空マスを見ること。builder と review-pr は索引の領域メモから feature-notes を読むこと。各 `src/features/<feature>/` の索引対象ファイルは先頭に `// 責務:` 行が要り、当該 `src/features/<feature>/AGENTS.md` のマーカー囲み「ファイル索引」がそれと一致すること。`alwaysApply` ルールと根の `AGENTS.md` のバイト数を標準出力へ出す |
 | 回帰の対応 | `npm run check:regression-coverage` | 全機能の見出し、操作名、MCP ツール名、既存の手動ケースが [regression-matrix.md](regression-matrix.md) と [regression-tc.md](regression-tc.md) の項目と一致すること。対応表と付録の行は `|` で閉じ、閉じたあとに引用を続けないこと。注記の一部分では通さない。自動済みのテスト名と、番号付き手順の操作と期待が実在すること。付録 ID の追加と削除は、検査スクリプトの承認済みハッシュを変える。一部自動は計算だけが既存のテストで、残りは自動化予定か手動のままである。自動化予定と手動のままは合格にしない。振る舞いの正しさは保証しない |
 | 吹き出し FT 対応表 | `npm run check:speech-bubble-ft-map` | 仕様単位カタログの正本は [spec-units.json](../src/features/speech-bubble/docs/spec-units.json)。主 FT と仕様単位の対応の正本は `feature-tests/` 直下と、機能外の主 FT 9 ファイル（`src/model/exportHtml.test.ts`、`src/model/exportExcel.test.ts`、`src/model/explainOverlayLayout.test.ts`、`src/hooks/appKeyboard.test.ts`、`src/hooks/schedule/useScheduleFilters.explainBubbleCollapse.test.ts`、`src/features/speech-bubble/model/chartBubbleRetarget.test.ts`、`src/features/speech-bubble/model/chartMilestoneBubbleLayout.test.ts`、`src/features/speech-bubble/model/speechBubbleContextMenu.test.ts`、`src/features/speech-bubble/model/speechBubbleVisibility.test.ts`）の `// spec:` 注釈。カタログの検証（`fivePlaces` は `required` か `n/a` のみ。`representative` は不可）、未知の仕様単位 ID、カタログ各行の主 FT または `noMainFtReason`、`fivePlaces=required` の5か所カバレッジ（主 FT の試験名トークンで sidebar／bar／milestone／predecessor／connection が揃うか、試験本体の `for…of` が解決した配列に実際に5か所（`sidebar/row` は sidebar とみなす）を含みループ変数を本文で参照する場合、同ファイルの参照ヘルパー本文の AST 上の文字列リテラル・識別子で5か所が揃うこと。コメントは場所トークンに数えない。試験名の `FivePlaces` などの部分一致では飛ばさない）、`regression/` と `guards/` への `// spec:` 禁止、`feature-tests` に `regression` 以外のサブディレクトリが無いこと、`it.each` 先頭列の読取、生成 [ft-map.md](../src/features/speech-bubble/docs/ft-map.md) との一致（`npm run generate:speech-bubble-ft-map` で再生成すべき鮮度）。定量表の件数と実数の一致（いま 68 / 64 / 11 / 36 / 37 の5行）。上記 9 ファイルが機能 `AGENTS.md`、`docs/testing.md`、`docs/architecture-principles.md`、`docs/development.md`、本表、`docs/agents-doc-update-map.md` に列挙されていること。回帰試験は主 FT ではない。振る舞いの正しさは保証しない |
-| マイルストン FT 対応表 | `npm run check:feature-ft-map`（マイルストン分） | 仕様単位カタログの正本は [spec-units.json](../src/features/milestone/docs/spec-units.json)。主 FT と仕様単位の対応の正本は `src/features/milestone/feature-tests/` 直下と、`feature-tests/` 外の主 FT 6 ファイル（`src/features/milestone/model/excelMilestone.test.ts`、`src/features/milestone/model/milestoneBandLayout.test.ts`、`src/features/milestone/model/milestoneField.test.ts`、`src/features/milestone/model/milestoneHoverLabel.test.ts`、`src/features/milestone/model/milestones.test.ts`、`src/features/milestone/model/timelineBodyGuideMilestones.test.ts`）の `// spec:` 注釈。カタログの検証、未知の仕様単位 ID（全機能カタログ ID の和集合）、カタログ各行の主 FT または `noMainFtReason`、`regression/` と `guards/` への `// spec:` 禁止、`feature-tests` に `regression` 以外のサブディレクトリが無いこと、`it.each` 先頭列の読取、生成 [ft-map.md](../src/features/milestone/docs/ft-map.md) との一致（`npm run generate:feature-ft-map` で再生成すべき鮮度）。定量表の件数と実数の一致（いま 37 / 29 / 0 / 0 の4行）。上記 6 ファイルが機能 `AGENTS.md`、`docs/testing.md`、`docs/architecture-principles.md`、`docs/development.md`、本表、`docs/agents-doc-update-map.md` に列挙されていること。回帰試験は主 FT ではない。振る舞いの正しさは保証しない |
+| マイルストン FT 対応表 | `npm run check:feature-ft-map`（マイルストン分） | 仕様単位カタログの正本は [spec-units.json](../src/features/milestone/docs/spec-units.json)。主 FT と仕様単位の対応の正本は `src/features/milestone/feature-tests/` 直下と、`feature-tests/` 外の主 FT 7 ファイル（`src/features/milestone/model/excelMilestone.test.ts`、`src/features/milestone/model/milestoneBandLayout.test.ts`、`src/features/milestone/model/milestoneField.test.ts`、`src/features/milestone/model/milestoneHoverLabel.test.ts`、`src/features/milestone/model/milestoneDateChip.test.ts`、`src/features/milestone/model/milestones.test.ts`、`src/features/milestone/model/timelineBodyGuideMilestones.test.ts`）の `// spec:` 注釈。カタログの検証、未知の仕様単位 ID（全機能カタログ ID の和集合）、カタログ各行の主 FT または `noMainFtReason`、`regression/` と `guards/` への `// spec:` 禁止、`feature-tests` に `regression` 以外のサブディレクトリが無いこと、`it.each` 先頭列の読取、生成 [ft-map.md](../src/features/milestone/docs/ft-map.md) との一致（`npm run generate:feature-ft-map` で再生成すべき鮮度）。定量表の件数と実数の一致（いま 39 / 31 / 0 / 0 の4行）。上記 7 ファイルが機能 `AGENTS.md`、`docs/testing.md`、`docs/architecture-principles.md`、`docs/development.md`、本表、`docs/agents-doc-update-map.md` に列挙されていること。回帰試験は主 FT ではない。振る舞いの正しさは保証しない |
 | 機能 FT 対応表（汎用コマンド） | `npm run check:feature-ft-map` | `spec-units.json` がある機能（いまは吹き出しとマイルストン）を順に検査する。吹き出し向けの詳細は上の吹き出し FT 対応表の行、マイルストン向けはマイルストン FT 対応表の行が正本である。`// spec:` の未知 ID は全カタログ ID の和集合で判定する。`check:speech-bubble-ft-map` は吹き出しのカタログだけを未知 ID の判定に使う。振る舞いの正しさは保証しない |
 | 循環 import | `npm run check:madge-circular-baseline` | madge とベースライン JSON の一致。**CI frontend で失敗扱い** |
 | 重複（警告） | `npm run check:architecture-warn` | jscpd のみ。重複率の上限を超えても CI では失敗にしない。上限は [scripts/check-architecture-warn.mjs](../scripts/check-architecture-warn.mjs) の `--threshold` |
@@ -101,6 +101,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `milestone-links.spec.ts` | deletes a milestone and its bubble in one undo | EDIT-07, EDIT-10 |
 | `milestone-links.spec.ts` | deletes a milestone used as a filter and leaves the selection | EDIT-07, FILTER-03 |
 | `milestone-links.spec.ts` | does not add a link below the drag thresholds | EDIT-23 |
+| `milestone-links.spec.ts` | does not show a milestone drag date chip on a click without horizontal movement | TC-EDIT-07i |
 | `milestone-links.spec.ts` | duplicates from the menu with an empty predecessor and undoes | EDIT-10 |
 | `milestone-links.spec.ts` | edits a milestone from the name menu and undoes | MX-O-84 |
 | `milestone-links.spec.ts` | edits the title with enter, tab, and escape, and ignores composing keys as a stand-in | EDIT-03 |
@@ -109,7 +110,24 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `milestone-links.spec.ts` | opens the note from the icon and from the menu | VIEW-11 |
 | `milestone-links.spec.ts` | refuses a self predecessor and a cycle from the detail | EDIT-04 |
 | `milestone-links.spec.ts` | replaces assignees from the detail and the bulk panel and undoes | EDIT-04s |
+| `milestone-links.spec.ts` | shows a live milestone drag date chip and hides it after drop | TC-EDIT-07i |
 | `milestone-links.spec.ts` | toggles task confidence from the menu and undoes | EDIT-04 |
+| `milestone-links.spec.ts` | undoes a milestone date drag after the drag chip was shown | TC-EDIT-07i |
+| `milestone-links.spec.ts` | keeps a first-lane milestone drag diamond y and date chip above the diamond top | TC-EDIT-07i |
+| `milestone-links.spec.ts` | keeps a first-lane milestone drag diamond y and date chip above the diamond top at display scale 2 | TC-EDIT-07i |
+| `milestone-links.spec.ts` | keeps a first-lane milestone hover date chip above the diamond top | TC-VIEW-04d |
+| `milestone-links.spec.ts` | keeps a first-lane milestone hover date chip above the diamond top at display scale 2 | TC-VIEW-04d |
+| `milestone-links.spec.ts` | keeps a later-group milestone drag diamond y and date chip above the diamond top | TC-EDIT-07i |
+| `milestone-links.spec.ts` | keeps a later-group milestone drag diamond y and date chip above the diamond top at display scale 2 | TC-EDIT-07i |
+| `milestone-links.spec.ts` | keeps a later-group milestone hover date chip above the diamond top | TC-VIEW-04d |
+| `milestone-links.spec.ts` | keeps a later-group milestone hover date chip above the diamond top at display scale 2 | TC-VIEW-04d |
+| `milestone-links.spec.ts` | keeps a later-lane milestone drag diamond y and date chip above the diamond top | TC-EDIT-07i |
+| `milestone-links.spec.ts` | keeps a later-lane milestone drag diamond y and date chip above the diamond top at display scale 2 | TC-EDIT-07i |
+| `milestone-links.spec.ts` | keeps a later-lane milestone hover date chip above the diamond top | TC-VIEW-04d |
+| `milestone-links.spec.ts` | keeps a later-lane milestone hover date chip above the diamond top at display scale 2 | TC-VIEW-04d |
+| `milestone-links.spec.ts` | restores the milestone hover date chip after a zero-day drag if the pointer stays on the mark | TC-VIEW-04d |
+| `milestone-links.spec.ts` | restores the milestone hover date chip after a date-changing drag if the pointer stays on the mark | TC-VIEW-04d |
+| `milestone-links.spec.ts` | does not restore the milestone hover date chip after drag if the pointer leaves the mark | TC-VIEW-04d |
 | `normal-clock.spec.ts` | does not install the screenshot clock in the normal browser | SYNC-01 |
 | `settings-catalog.spec.ts` | adds a custom list without a dialog | TC-SET-08k |
 | `settings-catalog.spec.ts` | adds a status, colors the bar, and keeps the description after reload | TC-SET-08d |
@@ -204,7 +222,12 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `view-appearance.spec.ts` | removes the survey on redo and restores it again on undo, with the selection still empty | RG-S3-11 |
 | `view-appearance.spec.ts` | removes the task and the predecessor line after the delete is confirmed | TC-EDIT-09 |
 | `view-appearance.spec.ts` | restores the survey note and the design link after delete and undo, and leaves the selection empty | RG-S3-10 |
+| `view-appearance.spec.ts` | does not show the milestone date chip in link mode | TC-VIEW-04d |
+| `view-appearance.spec.ts` | hides the milestone date chip when the pointer leaves | TC-VIEW-04d |
 | `view-appearance.spec.ts` | scrolls milestone names to the right edge, ellipsizes past 24 characters, and shows the full name on hover | TC-VIEW-04 |
+| `view-appearance.spec.ts` | shows a date chip when hovering a short milestone name and keeps the band name | TC-VIEW-04d |
+| `view-appearance.spec.ts` | shows both the full name and a date chip when hovering a truncated milestone name | TC-VIEW-04d |
+| `view-appearance.spec.ts` | shows a first-lane milestone hover date chip above the diamond without clipping | TC-VIEW-04d |
 | `view-appearance.spec.ts` | scrolls the highlighted milestone into view and leaves the value unchanged on Enter | TC-EDIT-04i |
 | `view-appearance.spec.ts` | selects from the bar and the row and clears on the background | TC-EDIT-01 |
 | `view-appearance.spec.ts` | shows tentative hatch, committed solid bar, and no 未確定 in the task list | TC-VIEW-12 |
@@ -1197,6 +1220,37 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `src/features/milestone/model/milestoneHoverLabel.test.ts` | `wraps within the chart width and shifts left when needed` | VIEW-04 |
 | 同上 | `aligns the block top with the label top` | VIEW-04 |
 | 同上 | `truncates with an ellipsis when the text exceeds max height` | VIEW-04 |
+| 同上 | `resolves a short name that is not truncated` | VIEW-04 |
+| 同上 | `resolves an empty name` | VIEW-04 |
+| 同上 | `marks a truncated name as truncated` | VIEW-04 |
+| 同上 | `returns null when the hovered id is not on the band` | VIEW-04 |
+| 同上 | `restores hover after drag when the pointer stays on the diamond` | VIEW-04 |
+| 同上 | `restores hover after drag when the pointer stays on the display name` | VIEW-04 |
+| 同上 | `does not restore hover after drag in link mode` | VIEW-04 |
+| 同上 | `does not restore hover after drag when the pointer is off the mark` | VIEW-04 |
+| 同上 | `does not restore hover after drag when the pointer position is missing` | VIEW-04 |
+| 同上 | `restores hover after a date-changing drag using the committed mark x` | VIEW-04 |
+| `src/features/milestone/model/milestoneDateChip.test.ts` | `formats the chip with unpadded M/D` | VIEW-04 |
+| 同上 | `places a hover chip centered above the diamond` | VIEW-04 |
+| 同上 | `clamps a hover chip horizontally at the right edge without moving it vertically` | VIEW-04 |
+| 同上 | `clamps a hover chip horizontally at the left edge without moving it vertically` | VIEW-04 |
+| 同上 | `keeps a first-lane hover chip above the diamond even when top is negative` | VIEW-04 |
+| 同上 | `does not overlap the diamond with a centered hover chip` | VIEW-04 |
+| 同上 | `places a drag chip centered above the diamond` | EDIT-07 |
+| 同上 | `rounds the drag preview date with the same half-day rule as commit` | EDIT-07 |
+| 同上 | `hides the drag chip when the pointer has not moved horizontally` | EDIT-07 |
+| 同上 | `shows the drag chip after a nonzero horizontal move` | EDIT-07 |
+| 同上 | `follows the moving diamond with the drag chip` | EDIT-07 |
+| `src/features/milestone/components/MilestoneHoverOverlay.dom.test.tsx` | `places the hover date chip centered above the diamond` | VIEW-04 |
+| 同上 | `keeps a first-lane hover date chip above the band without clamping top to zero` | VIEW-04 |
+| 同上 | `shows only the date chip for a short name` | VIEW-04 |
+| 同上 | `shows only the date chip for an empty name` | VIEW-04 |
+| 同上 | `shows the full name and the date chip for a truncated name` | VIEW-04 |
+| 同上 | `hides the overlay when hover is null` | VIEW-04 |
+| `src/features/milestone/components/MilestoneDragDateOverlay.dom.test.tsx` | `places the drag date chip centered above the diamond` | EDIT-07 |
+| 同上 | `shows the drag date chip after horizontal movement` | EDIT-07 |
+| 同上 | `hides the drag date chip when preview is null` | EDIT-07 |
+| 同上 | `updates the drag date chip text from the rounded preview date` | EDIT-07 |
 | `src/features/milestone/model/milestoneField.test.ts` | `joins name and date` | FILTER-13 |
 | 同上 | `returns all in array order when query is empty or whitespace` | FILTER-13 |
 | 同上 | `matches name or date with trim, case-sensitive` | FILTER-13 |
