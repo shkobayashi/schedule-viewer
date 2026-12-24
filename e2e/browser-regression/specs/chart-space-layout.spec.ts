@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "playwright/test";
 import { ensureKonvaProbed } from "../helpers/probeSetup.ts";
-import { pointerOnMilestoneDiamond, requireKonva } from "../helpers/konvaUi.ts";
+import { requireKonva } from "../helpers/konvaUi.ts";
 import { clickUndoOnce, releaseTaskBarDrag } from "../helpers/drag.ts";
 import { setDisplayScale, readDisplayScaleFactor } from "../helpers/settings.ts";
 import {
@@ -21,6 +21,9 @@ import {
   readDiamondBandViewportCenter,
   scrollPlaygroundMilestoneAfter,
   preparePlaygroundMilestoneCell,
+  pointerOnPlaygroundMilestoneDiamondKonva,
+  readPlaygroundKonvaMilestoneDiamondScreenRect,
+  readPlaygroundDayViewHorizontalMetrics,
   readPlaygroundMilestoneDiamondScreenRect,
 } from "../helpers/chartSpaceMilestoneMatrix.ts";
 
@@ -78,8 +81,19 @@ async function readPlaygroundDiamondRect(
 async function readPlaygroundDiamondRectForDrag(
   page: Page,
   milestoneName: string,
+  uiScale: number,
+  pxPerDay: number,
 ): Promise<import("../helpers/chartScreenRect.ts").ChartScreenRect> {
-  return readKonvaMilestoneDiamondScreenRect(page, milestoneName);
+  const rect = await readPlaygroundKonvaMilestoneDiamondScreenRect(
+    page,
+    milestoneName,
+    pxPerDay,
+    uiScale,
+  );
+  if (rect == null) {
+    throw new Error(`konva milestone diamond missing for drag: ${milestoneName}`);
+  }
+  return rect;
 }
 
 async function assertMilestoneDiamondScreenRectStableWhileDragging(
@@ -91,18 +105,24 @@ async function assertMilestoneDiamondScreenRectStableWhileDragging(
   await expect
     .poll(
       async () => {
-        try {
-          await readKonvaMilestoneDiamondScreenRect(page, milestoneName);
-          return true;
-        } catch {
-          return false;
-        }
+        const rect = await readPlaygroundKonvaMilestoneDiamondScreenRect(
+          page,
+          milestoneName,
+          pxPerDay,
+          uiScale,
+        );
+        return rect != null;
       },
       { timeout: 30_000 },
     )
     .toBe(true);
 
-  const before = await readPlaygroundDiamondRectForDrag(page, milestoneName);
+  const before = await readPlaygroundDiamondRectForDrag(
+    page,
+    milestoneName,
+    uiScale,
+    pxPerDay,
+  );
   const scrollX = (await readChartScrollXProbe(page)) ?? 0;
   const layoutCenterY = playgroundMilestoneLayoutCenterY(milestoneName, pxPerDay, uiScale);
   const bandCenter = await readDiamondBandViewportCenter(
@@ -131,12 +151,22 @@ async function assertMilestoneDiamondScreenRectStableWhileDragging(
   const dragDelta = Math.max(HORIZONTAL_DRAG_DELTA, Math.round(2 * pxPerDay));
   await page.mouse.move(diamondPt.x + dragDelta, diamondPt.y, { steps: 16 });
 
-  let during = await readPlaygroundDiamondRectForDrag(page, milestoneName);
+  let during = await readPlaygroundDiamondRectForDrag(
+    page,
+    milestoneName,
+    uiScale,
+    pxPerDay,
+  );
   const leftBefore = before.left;
   await expect
     .poll(
       async () => {
-        during = await readPlaygroundDiamondRectForDrag(page, milestoneName);
+        during = await readPlaygroundDiamondRectForDrag(
+          page,
+          milestoneName,
+          uiScale,
+          pxPerDay,
+        );
         return during.left;
       },
       { timeout: 10_000 },
@@ -228,35 +258,45 @@ test("keeps playground milestone diamond vertical screen rect while dragging hor
     }
 
     await preparePlaygroundMilestoneCell(page, cell.target.milestoneName);
-    await expect
-      .poll(async () => pointerOnMilestoneDiamond(page, cell.target.milestoneName), {
-        timeout: 30_000,
-      })
-      .not.toBeNull();
-
     const pxPerDay = await readHeaderGridSpacing(page);
     if (pxPerDay == null) {
       throw new Error("pxPerDay unavailable");
     }
 
     if (cell.scroll === "after") {
-      const beforeScroll = await readPlaygroundDiamondRect(
+      const beforeScroll = await readPlaygroundKonvaMilestoneDiamondScreenRect(
         page,
         cell.target.milestoneName,
-        cell.scale.uiScale,
         pxPerDay,
+        cell.scale.uiScale,
       );
+      if (beforeScroll == null) {
+        throw new Error(
+          `konva milestone diamond missing before horizontal scroll: ${cell.target.milestoneName}`,
+        );
+      }
+      const metricsBefore = await readPlaygroundDayViewHorizontalMetrics(page);
       await scrollPlaygroundMilestoneAfter(page, cell.target.milestoneName);
-      await preparePlaygroundMilestoneCell(page, cell.target.milestoneName);
-      const afterScroll = await readPlaygroundDiamondRect(
-        page,
-        cell.target.milestoneName,
-        cell.scale.uiScale,
-        pxPerDay,
-      );
-      expect(Math.abs(afterScroll.left - beforeScroll.left)).toBeGreaterThanOrEqual(
-        SCROLL_AFTER_MIN_DELTA,
-      );
+      const metricsAfterScroll = await readPlaygroundDayViewHorizontalMetrics(page);
+      expect(
+        Math.abs(metricsAfterScroll.scrollX - metricsBefore.scrollX),
+      ).toBeGreaterThanOrEqual(SCROLL_AFTER_MIN_DELTA);
+      await preparePlaygroundMilestoneCell(page, cell.target.milestoneName, {
+        preserveHorizontalScroll: true,
+        skipViewReset: true,
+      });
+      await expect
+        .poll(
+          async () =>
+            pointerOnPlaygroundMilestoneDiamondKonva(
+              page,
+              cell.target.milestoneName,
+              pxPerDay,
+              cell.scale.uiScale,
+            ),
+          { timeout: 30_000 },
+        )
+        .not.toBeNull();
     }
     await assertMilestoneDiamondScreenRectStableWhileDragging(
       page,
