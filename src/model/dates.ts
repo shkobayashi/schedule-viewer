@@ -1,4 +1,4 @@
-const DAY_MS = 86400000;
+import { addDays, daysBetween, isoDate } from "../shared/date/utcDays";
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -15,25 +15,11 @@ export function parseDate(s: string): Date {
   return new Date(Date.UTC(y, m - 1, d));
 }
 
-export function isoDate(d: Date): string {
-  return (
-    d.getUTCFullYear() +
-    "-" +
-    String(d.getUTCMonth() + 1).padStart(2, "0") +
-    "-" +
-    String(d.getUTCDate()).padStart(2, "0")
-  );
-}
-
 /** 実行時の本日（実行環境のローカル暦日、YYYY-MM-DD）。 */
 export function todayIso(now: Date = new Date()): string {
   return isoDate(
     new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())),
   );
-}
-
-export function daysBetween(a: Date, b: Date): number {
-  return Math.round((b.getTime() - a.getTime()) / DAY_MS);
 }
 
 export function utcMonthStart(d: Date): Date {
@@ -42,15 +28,6 @@ export function utcMonthStart(d: Date): Date {
 
 export function addUtcMonths(d: Date, n: number): Date {
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, 1));
-}
-
-export function addDays(d: Date, n: number): Date {
-  if (Number.isInteger(n)) {
-    return new Date(
-      Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + n),
-    );
-  }
-  return new Date(d.getTime() + n * DAY_MS);
 }
 
 export function fmtShort(d: Date): string {
@@ -95,3 +72,5 @@ export function isoDateAtChartX(
   if (dayIndex < 0 || dayIndex >= totalDays) return null;
   return isoDate(addDays(timelineStart, dayIndex));
 }
+
+export { addDays, daysBetween, isoDate, DAY_MS } from "../shared/date/utcDays";
