@@ -205,7 +205,7 @@ describe("milestoneDateChip", () => {
   // spec: VIEW-04-BAND-HOVER-DATE
   it("keeps a first-lane hover chip above the diamond even when top is negative", () => {
     const dateText = "5/1";
-    const { width: widthPx, height: heightPx } = chipSize(dateText);
+    const { height: heightPx } = chipSize(dateText);
     const diamondY = 13;
     const diamondSize = 11;
     const diamondX = 80;
