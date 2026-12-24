@@ -8,7 +8,11 @@ import {
   scheduleXlsxFilename,
 } from "./exportFilename";
 import { addDays, addUtcMonths, fmtShort, parseDate, utcMonthStart } from "./dates";
-import { dateToContentX } from "../shared/chart-space/model/chartDateScale";
+import {
+  createChartSpace,
+  dateToContentX,
+  type ChartSpace,
+} from "../shared/chart-space/model/chartDateScale";
 import { LAYOUT_HEADER_HEIGHT } from "./layoutSizes";
 import { LINK_POINTER_LENGTH, linkPoints, type DependencyLink } from "./dependencies";
 import {
@@ -113,6 +117,16 @@ function palettes(input: ScheduleExportInput) {
   return paletteFor(input.colorScheme);
 }
 
+function exportChartSpace(input: ScheduleExportInput): ChartSpace {
+  return createChartSpace({
+    origin: input.timelineStart,
+    pxPerDay: input.pxPerDay,
+    scrollX: 0,
+    uiScale: input.headerHeight / LAYOUT_HEADER_HEIGHT,
+    milestoneBandHeight: input.milestoneBandHeight,
+  });
+}
+
 function resolveExportAssigneeDisplay(
   assigneeIds: readonly MemberId[],
   input: ScheduleExportInput,
@@ -146,7 +160,9 @@ function assertExportFits(input: ScheduleExportInput): void {
     (max, row) => Math.max(max, row.y + input.rowHeight),
     0,
   );
-  const svgHeight = input.headerHeight + input.milestoneBandHeight + contentHeight;
+  const space = exportChartSpace(input);
+  const bodyTop = space.stageYToTimelineY("body", 0);
+  const svgHeight = bodyTop + contentHeight;
   if (chartWidth > EXPORT_MAX_WIDTH_PX || svgHeight > EXPORT_MAX_HEIGHT_PX) {
     throw new ScheduleExportTooLargeError(
       "書き出しサイズが上限を超えています。表示期間を短くするか、ズームを広げてください。",
@@ -223,7 +239,8 @@ function buildChartGraphic(input: ScheduleExportInput): ChartGraphic {
     (max, row) => Math.max(max, row.y + input.rowHeight),
     0,
   );
-  const bodyTop = input.headerHeight + input.milestoneBandHeight;
+  const space = exportChartSpace(input);
+  const bodyTop = space.stageYToTimelineY("body", 0);
   const svgHeight = bodyTop + contentHeight;
   const dateToX = (d: Date) =>
     dateToContentX(input.timelineStart, d, input.pxPerDay);
@@ -239,8 +256,8 @@ function buildChartGraphic(input: ScheduleExportInput): ChartGraphic {
     </marker>
     ${tentativeHatchPatterns(input)}
   </defs>`,
-    renderHeader(input, chartWidth, dateToX),
-    renderMilestones(input, chartWidth, dateToX),
+    renderHeader(input, chartWidth, dateToX, space),
+    renderMilestones(input, chartWidth, dateToX, space),
     renderBody(input, chartWidth, contentHeight, bodyTop, dateToX),
   ];
   return { inner: parts.join("\n  "), chartWidth, svgHeight };
@@ -497,25 +514,29 @@ function renderSvgLabels(
   labelWidth: number,
   sheetHeight: number,
 ): string {
+  const space = exportChartSpace(input);
+  const bandTop = space.stageYToTimelineY("band", 0);
+  const bodyTop = space.stageYToTimelineY("body", 0);
   const { css: c, chart } = palettes(input);
   const marks = [
     `<rect x="0" y="0" width="${n(labelWidth)}" height="${n(sheetHeight)}" fill="${c.bg}"/>`,
     `<line x1="${n(labelWidth - 0.5)}" y1="0" x2="${n(labelWidth - 0.5)}" y2="${n(sheetHeight)}" stroke="${chart.headerBorder}" stroke-width="1"/>`,
   ];
-  marks.push(renderSvgLabelBand(input, labelWidth, 0, input.headerHeight, "header", "WBS / タスク"));
+  marks.push(
+    renderSvgLabelBand(input, labelWidth, 0, space.headerHeight, "header", "WBS / タスク"),
+  );
   if (input.milestoneBandHeight > 0) {
     marks.push(
       renderSvgLabelBand(
         input,
         labelWidth,
-        input.headerHeight,
+        bandTop,
         input.milestoneBandHeight,
         "milestones",
         "マイルストン",
       ),
     );
   }
-  const bodyTop = input.headerHeight + input.milestoneBandHeight;
   const guideSpecs = hierarchyGuideSpecsForRows(input.visibleRows);
   for (let index = 0; index < input.visibleRows.length; index += 1) {
     const row = input.visibleRows[index]!;
@@ -688,8 +709,9 @@ function renderSvgLabelRow(
 }
 
 function renderLabels(input: ScheduleExportInput): string {
+  const headerHeight = exportChartSpace(input).headerHeight;
   const rows = [
-    `<div class="label header" style="height:${input.headerHeight}px">WBS / タスク</div>`,
+    `<div class="label header" style="height:${headerHeight}px">WBS / タスク</div>`,
   ];
   for (const block of input.milestoneBandLayout.blocks) {
     rows.push(
@@ -783,11 +805,13 @@ function renderHeader(
   input: ScheduleExportInput,
   chartWidth: number,
   dateToX: (d: Date) => number,
+  space: ChartSpace,
 ): string {
   const { chart } = palettes(input);
-  const scale = input.headerHeight / LAYOUT_HEADER_HEIGHT;
+  const headerHeight = space.headerHeight;
+  const scale = space.uiScale;
   const marks: string[] = [
-    line(0, input.headerHeight - 0.5, chartWidth, input.headerHeight - 0.5, chart.headerBorder, 1),
+    line(0, headerHeight - 0.5, chartWidth, headerHeight - 0.5, chart.headerBorder, 1),
   ];
   if (input.tier === "month") {
     const monthFontSize = 12 * scale;
@@ -796,7 +820,7 @@ function renderHeader(
     let d = utcMonthStart(input.timelineStart);
     while (d < input.timelineEnd) {
       const x = dateToX(d);
-      marks.push(line(x, 0, x, input.headerHeight, chart.monthGrid, 1));
+      marks.push(line(x, 0, x, headerHeight, chart.monthGrid, 1));
       monthLabelCandidates.push({
         key: String(d.getTime()),
         x: x + 6,
@@ -835,7 +859,7 @@ function renderHeader(
     );
     for (const band of headerBands) {
       marks.push(
-        `<rect x="${n(band.x)}" y="0" width="${n(band.width)}" height="${n(input.headerHeight)}" fill="${chart.nonWorking}"/>`,
+        `<rect x="${n(band.x)}" y="0" width="${n(band.width)}" height="${n(headerHeight)}" fill="${chart.nonWorking}"/>`,
       );
     }
     for (let i = 0; i <= input.totalDays; i += 1) {
@@ -844,7 +868,7 @@ function renderHeader(
       const isMonday = d.getUTCDay() === 1;
       if (input.tier === "day" || isMonday) {
         marks.push(
-          line(x, 26 * scale, x, input.headerHeight, isMonday ? chart.gridMonday : chart.gridWeekday, 1),
+          line(x, 26 * scale, x, headerHeight, isMonday ? chart.gridMonday : chart.gridWeekday, 1),
         );
         marks.push(
           text(x + 2, 24 * scale, fmtShort(d), 10 * scale, isMonday ? chart.textPrimary : chart.textSecondary, isMonday),
@@ -864,10 +888,11 @@ function renderMilestones(
   input: ScheduleExportInput,
   chartWidth: number,
   dateToX: (d: Date) => number,
+  space: ChartSpace,
 ): string {
   if (input.milestoneBandHeight <= 0) return "";
   const { css: c, chart } = palettes(input);
-  const top = input.headerHeight;
+  const top = space.stageYToTimelineY("band", 0);
   const dash = `${MILESTONE_GUIDE_DASH[0]} ${MILESTONE_GUIDE_DASH[1]}`;
   const marks = [
     `<rect x="0" y="${n(top)}" width="${n(chartWidth)}" height="${n(input.milestoneBandHeight)}" fill="${c.milestoneBand}"/>`,
