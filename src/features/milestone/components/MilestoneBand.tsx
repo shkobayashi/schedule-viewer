@@ -29,6 +29,7 @@ import { lockKonvaDragAxis } from "../../../shared/chart-space/components/lockKo
 import { useChartSpace } from "../../../shared/chart-space/components/useChartSpace";
 import { clientToStage } from "../../../shared/chart-space/model/chartClientMap";
 import { milestoneDragDeltaDays } from "../model/milestoneDragDeltaDays";
+import { MILESTONE_BAND_OFFSCREEN_CULL_PX } from "../../../model/layoutSizes";
 
 /** Konva の dblClickWindow と同じ。 */
 const MILESTONE_GUIDE_CLICK_DELAY_MS = 400;
@@ -138,7 +139,8 @@ export function MilestoneBand({
                 const lane = block.lanes.get(milestone.id) ?? 0;
                 const x = milestoneMarkGroupX(milestone.date, dateToViewportX);
                 const y = milestoneGroupLocalYFromLane(lane, laneHeight);
-                if (x < -180 || x > width + 40) return null;
+                if (x < -180 || x > width + MILESTONE_BAND_OFFSCREEN_CULL_PX)
+                  return null;
                 const displayName =
                   bandLayout.displayLabels.get(milestone.id) ?? milestone.name;
                 const showHover = displayName !== milestone.name;
