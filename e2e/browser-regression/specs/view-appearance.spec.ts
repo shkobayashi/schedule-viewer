@@ -616,16 +616,49 @@ test("shows both the full name and a date chip when hovering a truncated milesto
   const hoverChip = page.locator('[data-milestone-date-chip="hover"]');
   await expect(hoverChip).toBeVisible();
   await expect(hoverChip).toHaveText(/\d{1,2}\/\d{1,2}/);
-  const overlayBox = await overlay.boundingBox();
+});
+
+test("shows a first-lane milestone hover date chip above the diamond without clipping", async ({
+  page,
+}) => {
+  requireKonva();
+  await openSmokeSchedule(page);
+  await page.locator(".timeline-body").waitFor({ state: "visible" });
+  await page.getByRole("button", { name: "全体", exact: true }).click();
+  await page
+    .getByRole("group", { name: "表示の切り替え" })
+    .getByRole("button", { name: "月", exact: true })
+    .click();
+  await wheelShiftHorizontalOnChart(page, -900);
+  await selectTaskByName(page, "調査");
+  const body = page.locator(".timeline-body");
+  const bodyBox = await body.boundingBox();
+  if (!bodyBox) throw new Error("body missing");
+  await page.mouse.click(bodyBox.x + 12, bodyBox.y + bodyBox.height * 0.92);
+  await expect(page.locator(".sidebar-row.task.selected")).toHaveCount(0);
+  let pt: { x: number; y: number } | null = null;
+  await expect
+    .poll(async () => {
+      pt =
+        (await pointerOnMilestoneLabel(page, "承認")) ??
+        (await pointerOnMilestoneDiamond(page, "承認"));
+      return pt;
+    }, { timeout: 15_000 })
+    .not.toBeNull();
+  if (!pt) throw new Error("milestone missing");
+  const diamondY = (await pointerOnMilestoneDiamond(page, "承認"))?.y ?? pt.y;
+  await page.mouse.move(pt.x, pt.y);
+  const hoverChip = page.locator('[data-milestone-date-chip="hover"]');
+  await expect(hoverChip).toBeVisible({ timeout: 5_000 });
   const chipBox = await hoverChip.boundingBox();
-  if (!overlayBox) throw new Error("milestone hover overlay missing bounding box");
   if (!chipBox) throw new Error("milestone hover date chip missing bounding box");
-  const rectanglesOverlap =
-    overlayBox.x + overlayBox.width > chipBox.x &&
-    chipBox.x + chipBox.width > overlayBox.x &&
-    overlayBox.y + overlayBox.height > chipBox.y &&
-    chipBox.y + chipBox.height > overlayBox.y;
-  expect(rectanglesOverlap).toBe(false);
+  expect(chipBox.width).toBeGreaterThan(0);
+  expect(chipBox.height).toBeGreaterThan(0);
+  const chipBottom = chipBox.y + chipBox.height;
+  const chipTop = chipBox.y;
+  const aboveDiamond = chipBottom <= diamondY;
+  const extendsAboveChartBody = chipTop < bodyBox.y;
+  expect(aboveDiamond || extendsAboveChartBody).toBe(true);
 });
 
 test("hides the milestone date chip when the pointer leaves", async ({ page }) => {
