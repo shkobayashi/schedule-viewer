@@ -54,6 +54,7 @@ const rule = {
        * @param {import('estree').Literal} node
        */
       Literal(node) {
+        if (isComputedMemberExpressionProperty(node)) return;
         if (typeof node.value === "string" && node.value === FORBIDDEN_NAME) {
           context.report({ node, messageId: "forbidden" });
         }
@@ -62,6 +63,7 @@ const rule = {
        * @param {import('estree').TemplateLiteral} node
        */
       TemplateLiteral(node) {
+        if (isComputedMemberExpressionProperty(node)) return;
         if (templateLiteralMatchesForbidden(node)) {
           context.report({ node, messageId: "forbidden" });
         }
@@ -69,6 +71,18 @@ const rule = {
     };
   },
 };
+
+/**
+ * @param {import('estree').Node} node
+ */
+function isComputedMemberExpressionProperty(node) {
+  const parent = node.parent;
+  return (
+    parent?.type === "MemberExpression" &&
+    parent.computed &&
+    parent.property === node
+  );
+}
 
 /**
  * @param {import('estree').Expression | import('estree').PrivateIdentifier} node
