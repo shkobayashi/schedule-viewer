@@ -4,7 +4,7 @@ import { addDays } from "../date/utcDays";
 
 const fixtureScalars = {
   pxPerDay: 17,
-  scrollX: 83,
+  scrollX: 101,
   scrollY: 29,
   uiScale: 1.5,
   milestoneBandHeight: 37,
@@ -12,9 +12,9 @@ const fixtureScalars = {
   overlayWidth: 42,
   overlayHeight: 18,
   chartWidth: 401,
-  viewportAnchorX: 101,
+  viewportAnchorX: 97,
   viewportAnchorY: 19,
-  contentAnchorX: 184,
+  contentAnchorX: 198,
   contentAnchorY: 48,
   dayIndex: 7,
   clientX: 102,
@@ -22,8 +22,10 @@ const fixtureScalars = {
   stageX: 59,
   stageY: 61,
   totalDays: 53,
-  visibleWidth: 89,
-  marginPx: 13,
+  visibleWidth: 51,
+  marginPx: 34,
+  overlayClampLeftAnchorX: 9,
+  overlayClampRightAnchorX: 391,
 } as const;
 
 export const origin = new Date(Date.UTC(2026, 2, 11));
@@ -50,6 +52,8 @@ export const stageY = fixtureScalars.stageY;
 export const totalDays = fixtureScalars.totalDays;
 export const visibleWidth = fixtureScalars.visibleWidth;
 export const marginPx = fixtureScalars.marginPx;
+export const overlayClampLeftAnchorX = fixtureScalars.overlayClampLeftAnchorX;
+export const overlayClampRightAnchorX = fixtureScalars.overlayClampRightAnchorX;
 
 export const clientRect = {
   left: 43,

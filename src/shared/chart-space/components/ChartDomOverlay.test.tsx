@@ -143,10 +143,11 @@ describe("ChartDomOverlay", () => {
       );
 
       const overlay = screen.getByText(label);
-      expect(overlay.style.left).toBe("80px");
+      expect(overlay.style.left).toBe("76px");
       expect(overlay.style.top).toBe("50px");
       expect(overlay.style.width).toBe("42px");
       expect(overlay.style.height).toBe("18px");
+      expect(overlay.style.zIndex).toBe("4");
       unmount();
     }
   });
