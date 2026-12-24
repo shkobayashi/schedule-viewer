@@ -652,6 +652,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `returns the full day span from visibleDayIndexRange when pxPerDay is not positive` | — |
 | `src/shared/chart-space/model/chartSpaceConcreteTable.test.ts` | `reads date and axis conversions from the shared fixture as concrete values` | — |
 | 同上 | `reads createChartSpace conversions from the shared fixture as concrete values` | — |
+| 同上 | `reads overlay layout from the shared fixture as concrete values for each placement stage and coordSpace` | — |
 | `src/shared/chart-space/model/chartLayers.test.ts` | `lists chart layers from header through explain balloons` | — |
 | 同上 | `keeps explain balloons above chart bubbles and band hover` | — |
 | `src/shared/chart-space/model/chartLayoutTokens.test.ts` | `uses 40px as the unscaled chart header height` | — |
@@ -688,6 +689,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `sets explain balloon z-index on the overlay root` | — |
 | 同上 | `does not mount overlay styles with uiScale multiplied size` | — |
 | 同上 | `throws when useChartSpace is used outside the provider` | — |
+| 同上 | `renders overlay styles from the shared fixture as concrete values for viewport and content` | — |
 | `src/shared/chart-space/model/chartHeaderCss.guard.test.ts` | `reads sidebar and timeline header height from the chart header css variable` | — |
 | 同上 | `sets the chart header height css variable on the app root` | — |
 | 同上 | `does not keep a 48px layout header height` | — |

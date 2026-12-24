@@ -26,6 +26,11 @@ import {
   stageYToTimelineY,
   viewportYToContentY,
 } from "./chartVerticalMap";
+import { CHART_LAYER_CHART_BUBBLES } from "./chartLayers";
+import { layoutChartDomOverlay } from "./chartOverlayLayout";
+import type { ChartDomOverlayCoordSpace } from "./chartOverlayLayout";
+import type { ChartStageKind } from "./chartVerticalMap";
+import type { ChartDomOverlayPlacement } from "./chartOverlayLayout";
 
 const headerHeight = 60;
 
@@ -137,5 +142,109 @@ describe("chartSpaceConcreteTable", () => {
     expect(space.stageYToTimelineY("header", viewportAnchorY)).toBe(19);
     expect(space.stageYToTimelineY("band", viewportAnchorY)).toBe(79);
     expect(space.stageYToTimelineY("body", viewportAnchorY)).toBe(116);
+  });
+
+  it("reads overlay layout from the shared fixture as concrete values for each placement stage and coordSpace", () => {
+    const {
+      origin,
+      pxPerDay,
+      scrollX,
+      scrollY,
+      uiScale,
+      milestoneBandHeight,
+      gap,
+      overlayWidth,
+      overlayHeight,
+      chartWidth,
+      viewportAnchorX,
+      viewportAnchorY,
+      contentAnchorX,
+      contentAnchorY,
+    } = fixture;
+
+    const space = createChartSpace({
+      origin,
+      pxPerDay,
+      scrollX,
+      scrollY,
+      uiScale,
+      milestoneBandHeight,
+    });
+
+    expect(space.headerHeight).toBe(60);
+
+    type OverlayTableRow = {
+      coordSpace: ChartDomOverlayCoordSpace;
+      stage: ChartStageKind;
+      placement: ChartDomOverlayPlacement;
+      anchor: { x: number; y: number };
+      left: number;
+      top: number;
+      width: number;
+      height: number;
+      zIndex: number;
+    };
+
+    const placementStages: {
+      stage: ChartStageKind;
+      placement: ChartDomOverlayPlacement;
+      left: number;
+      top: number;
+    }[] = [
+      { stage: "header", placement: "above-center", left: 80, top: -10 },
+      { stage: "header", placement: "below-center", left: 80, top: 30 },
+      { stage: "header", placement: "center", left: 80, top: 10 },
+      { stage: "band", placement: "above-center", left: 80, top: 50 },
+      { stage: "band", placement: "below-center", left: 80, top: 90 },
+      { stage: "band", placement: "center", left: 80, top: 70 },
+      { stage: "body", placement: "above-center", left: 80, top: 87 },
+      { stage: "body", placement: "below-center", left: 80, top: 127 },
+      { stage: "body", placement: "center", left: 80, top: 107 },
+    ];
+
+    const rows: OverlayTableRow[] = [];
+    for (const coordSpace of ["viewport", "content"] as const) {
+      const anchor =
+        coordSpace === "viewport"
+          ? { x: viewportAnchorX, y: viewportAnchorY }
+          : { x: contentAnchorX, y: contentAnchorY };
+      for (const { stage, placement, left, top } of placementStages) {
+        rows.push({
+          coordSpace,
+          stage,
+          placement,
+          anchor,
+          left,
+          top,
+          width: 42,
+          height: 18,
+          zIndex: 4,
+        });
+      }
+    }
+
+    expect(rows).toHaveLength(18);
+
+    for (const row of rows) {
+      const layout = layoutChartDomOverlay({
+        space,
+        coordSpace: row.coordSpace,
+        stage: row.stage,
+        anchor: row.anchor,
+        placement: row.placement,
+        allowHeaderOverflow: true,
+        size: { width: row.width, height: row.height },
+        chartWidth,
+        layer: CHART_LAYER_CHART_BUBBLES,
+        gap,
+      });
+      expect(layout).toEqual({
+        left: row.left,
+        top: row.top,
+        width: row.width,
+        height: row.height,
+        zIndex: row.zIndex,
+      });
+    }
   });
 });
