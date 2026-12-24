@@ -337,8 +337,6 @@ describe("chartSpaceConcreteTable", () => {
       viewportAnchorX,
       viewportAnchorY,
       totalDays,
-      visibleWidth,
-      marginPx,
     } = fixture;
 
     expect(chartDayIndexAtViewportX(101, 0, 18)).toBeNull();
