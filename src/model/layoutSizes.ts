@@ -8,6 +8,7 @@ export const LAYOUT_TIMELINE_HEADER_RENDER_HEIGHT = 40;
 export function timelineHeaderRenderedHeightPx(uiScale: number): number {
   return LAYOUT_TIMELINE_HEADER_RENDER_HEIGHT * uiScale;
 }
+
 export const LAYOUT_ROW_HEIGHT = 32;
 export const LAYOUT_ROW_HEIGHT_COMPACT = 26;
 export const LAYOUT_BAR_HEIGHT = 20;

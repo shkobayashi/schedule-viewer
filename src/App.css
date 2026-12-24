@@ -1,4 +1,5 @@
 :root {
+  --timeline-header-render-height: calc(40px * var(--s));
   /* Color, radius, elevation, and motion tokens are set in applyCssPalette (palette.ts + uiTokens.ts). */
 }
 

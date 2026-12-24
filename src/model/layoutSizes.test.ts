@@ -22,6 +22,11 @@ describe("layoutSizes", () => {
 
   it("keeps App.css timeline header height on the shared render-height variable", () => {
     const appCss = readFileSync("src/App.css", "utf8");
+    const rootVar = `--timeline-header-render-height: calc(${LAYOUT_TIMELINE_HEADER_RENDER_HEIGHT}px * var(--s));`;
+    expect(appCss.includes(rootVar)).toBe(true);
+    expect(LAYOUT_TIMELINE_HEADER_RENDER_HEIGHT).toBe(40);
+    expect(rootVar.includes("40px")).toBe(true);
+
     const ruleStart = appCss.indexOf(".timeline-header {");
     expect(ruleStart).toBeGreaterThanOrEqual(0);
     const ruleEnd = appCss.indexOf("}", ruleStart);
