@@ -1,3 +1,4 @@
+import { dateToContentX } from "../shared/chart-space/model/chartDateScale";
 import { clamp, daysBetween, parseDate } from "./dates";
 
 /** 今日の日付がチャートの左寄りに見える横スクロール位置。期間外は端で止める。 */
@@ -13,7 +14,7 @@ export function scrollXForToday(
   const dayIdx = daysBetween(timelineStart, parseDate(todayIso));
   if (dayIdx < 0) return 0;
   if (dayIdx >= totalDays) return maxScrollX;
-  const x = dayIdx * pxPerDay;
+  const x = dateToContentX(timelineStart, parseDate(todayIso), pxPerDay);
   return clamp(x - 40, 0, maxScrollX);
 }
 
@@ -71,7 +72,7 @@ export function scrollXToRevealTask(
 ): number {
   const maxScrollX = Math.max(0, totalDays * pxPerDay - viewportWidth);
   if (maxScrollX <= 0 || pxPerDay <= 0) return 0;
-  const barLeft = daysBetween(timelineStart, taskStart) * pxPerDay;
+  const barLeft = dateToContentX(timelineStart, taskStart, pxPerDay);
   const barRight = barLeft + barWidthPx;
   const viewLeft = currentScrollX;
   const viewRight = currentScrollX + viewportWidth;

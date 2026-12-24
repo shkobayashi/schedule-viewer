@@ -1,3 +1,4 @@
+import { chartDayIndexAtViewportX } from "../shared/chart-space/model/chartScrollMap";
 import { addDays, isoDate, isoDateAtChartX } from "./dates";
 import { isOutlineBranch, isTaskNode } from "./hierarchy";
 import { layoutStickyHeaders } from "./stickyRows";
@@ -74,7 +75,8 @@ export function mcpVisibleDates(input: {
   );
   if (!start) return null;
   const rightEdge = scrollX + chartWidth;
-  const startIndex = Math.floor(scrollX / pxPerDay + 1e-6);
+  const startIndex = chartDayIndexAtViewportX(scrollX, pxPerDay, 0);
+  if (startIndex === null) return null;
   let endIndex = Math.floor((rightEdge - 1e-9) / pxPerDay);
   const dayAtRight = rightEdge / pxPerDay;
   if (

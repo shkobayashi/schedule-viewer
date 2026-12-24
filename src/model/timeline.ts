@@ -1,3 +1,4 @@
+import { dateToContentX } from "../shared/chart-space/model/chartDateScale";
 import { addDays, clamp, daysBetween, parseDate, todayIso } from "./dates";
 import { paletteFor, type ChartPalette, type ResolvedColorScheme } from "./palette";
 import { collectTasksFromDocument } from "./hierarchy";
@@ -156,8 +157,12 @@ export function resolveTimelineOrigin(input: {
   if (input.pinnedStart.getTime() === input.dataStart.getTime()) {
     return { pinnedStart: input.pinnedStart, scrollX: input.scrollX };
   }
-  const deltaDays = daysBetween(input.pinnedStart, input.dataStart);
-  const desired = input.scrollX - deltaDays * input.pxPerDay;
+  const contentOffset = dateToContentX(
+    input.pinnedStart,
+    input.dataStart,
+    input.pxPerDay,
+  );
+  const desired = input.scrollX - contentOffset;
   if (desired < 0) {
     return { pinnedStart: input.pinnedStart, scrollX: input.scrollX };
   }

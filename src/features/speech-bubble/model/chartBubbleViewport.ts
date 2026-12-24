@@ -1,5 +1,7 @@
 // 責務: チャート吹き出しの横座標を、表示座標と内容座標のあいだで揃える。
 
+import { contentXToViewportX } from "../../../shared/chart-space/model/chartScrollMap";
+
 export type ChartBubbleXSpace = "viewport" | "content";
 
 /** content のときだけ scrollX を 1 回引く。viewport のときは x をそのまま返す。 */
@@ -8,7 +10,7 @@ export function chartBubbleViewportX(
   scrollX: number,
   space: ChartBubbleXSpace,
 ): number {
-  if (space === "content") return x - scrollX;
+  if (space === "content") return contentXToViewportX(x, scrollX);
   return x;
 }
 

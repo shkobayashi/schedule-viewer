@@ -15,7 +15,7 @@ import { speechBubblesById, speechBubblesFollowingRoot } from "./bubbleGraph";
 import { connectionPairKey } from "../../../model/connections";
 import { pointOnPolylineAtRatio } from "../../../model/dependencies";
 import type { DependencyLink } from "../../../model/dependencies";
-import { daysBetween } from "../../../model/dates";
+import { dateToContentX } from "../../../shared/chart-space/model/chartDateScale";
 import { prepareTimelineConnectionArcs } from "../../../model/timelinePreparedConnectionArcs";
 import { buildTimelineTaskAnchors } from "../../../model/timelineLiveAnchors";
 import {
@@ -436,7 +436,7 @@ export function buildExportLinkPolylines(input: {
     y: bodyTop + row.y,
   }));
   const dateToX = (d: Date) =>
-    daysBetween(input.timelineStart, d) * input.pxPerDay;
+    dateToContentX(input.timelineStart, d, input.pxPerDay);
   const liveAnchors = buildTimelineTaskAnchors({
     visibleRows: rows,
     scrollY: 0,
