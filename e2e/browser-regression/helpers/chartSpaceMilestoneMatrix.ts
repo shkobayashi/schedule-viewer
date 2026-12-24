@@ -571,42 +571,6 @@ export async function pointerOnPlaygroundMilestoneDiamondKonva(
   };
 }
 
-async function scrollMilestoneTowardChartRightEdge(
-  page: Page,
-  milestoneName: string,
-  pxPerDay: number,
-  uiScale: number,
-): Promise<void> {
-  const mod = process.platform === "darwin" ? "Meta" : "Control";
-  await focusTimelineBodyForChartPan(page);
-  const timeline = await page.locator(".timeline").boundingBox();
-  if (timeline == null) {
-    return;
-  }
-  const targetX = timeline.x + timeline.width - 180;
-  const minVisibleX = timeline.x + 96;
-  for (let step = 0; step < 16; step += 1) {
-    const diamond = await pointerOnPlaygroundMilestoneDiamondKonva(
-      page,
-      milestoneName,
-      pxPerDay,
-      uiScale,
-    );
-    if (diamond == null) {
-      await nudgeChartTowardPlaygroundMilestoneDate(page, milestoneName);
-      continue;
-    }
-    if (diamond.x >= targetX) {
-      return;
-    }
-    if (diamond.x < minVisibleX) {
-      await page.keyboard.press(`${mod}+ArrowLeft`);
-      continue;
-    }
-    await page.keyboard.press(`${mod}+ArrowRight`);
-  }
-}
-
 async function focusTimelineBodyForChartPan(page: Page): Promise<void> {
   const body = page.locator(".timeline-body");
   const box = await body.boundingBox();
@@ -626,7 +590,7 @@ async function nudgeChartTowardPlaygroundMilestoneDate(
   const milestone = milestoneRecordByName(milestoneName);
   const targetDate = parseDate(milestone.date);
   const mod = process.platform === "darwin" ? "Meta" : "Control";
-  let visibleDates: Date[] = [];
+  let visibleDates: Date[];
   try {
     visibleDates = await readVisibleDayDates(page);
   } catch {
@@ -638,8 +602,8 @@ async function nudgeChartTowardPlaygroundMilestoneDate(
     await wheelShiftHorizontalOnChart(page, 420);
     return;
   }
-  let minVisible = visibleDates[0]!;
-  let maxVisible = visibleDates[visibleDates.length - 1]!;
+  const minVisible = visibleDates[0]!;
+  const maxVisible = visibleDates[visibleDates.length - 1]!;
   if (targetDate.getTime() < minVisible.getTime()) {
     const dayGap = daysBetween(targetDate, minVisible);
     const steps = Math.min(48, Math.max(1, Math.ceil(dayGap / 2)));
@@ -1116,7 +1080,7 @@ export async function scrollPlaygroundMilestoneAfter(
   if (before == null) {
     throw new Error(`konva milestone diamond missing before scroll: ${milestoneName}`);
   }
-  let scrollXContentBefore: number | null = null;
+  let scrollXContentBefore: number | null;
   try {
     scrollXContentBefore = (await readPlaygroundDayViewHorizontalMetrics(page)).scrollX;
   } catch {

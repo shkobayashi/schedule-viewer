@@ -1094,7 +1094,7 @@ test.describe("playground milestone chart-space matrix", () => {
         cell.target.milestoneName,
         cell.scale.uiScale,
       );
-      let scrollXForOverlay = 0;
+      let scrollXForOverlay: number;
       try {
         scrollXForOverlay = (await readPlaygroundDayViewHorizontalMetrics(page)).scrollX;
       } catch {

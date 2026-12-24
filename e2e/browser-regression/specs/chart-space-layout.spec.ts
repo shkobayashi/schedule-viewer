@@ -14,7 +14,6 @@ import {
   waitForFitToWidthSettled,
   waitForTitle,
 } from "../helpers/session.ts";
-import { readKonvaMilestoneDiamondScreenRect } from "../helpers/chartScreenRect.ts";
 import {
   forEachPlaygroundMilestoneMatrixCell,
   playgroundMilestoneLayoutCenterY,
@@ -24,7 +23,6 @@ import {
   pointerOnPlaygroundMilestoneDiamondKonva,
   readPlaygroundKonvaMilestoneDiamondScreenRect,
   readPlaygroundDayViewHorizontalMetrics,
-  readPlaygroundMilestoneDiamondScreenRect,
 } from "../helpers/chartSpaceMilestoneMatrix.ts";
 
 const DISPLAY_SCALES = [
@@ -56,26 +54,6 @@ async function readKonvaStageHeight(page: Page, containerSelector: string): Prom
     }
     return Math.round(target.getBoundingClientRect().height);
   });
-}
-
-async function readPlaygroundDiamondRect(
-  page: Page,
-  milestoneName: string,
-  uiScale: number,
-  pxPerDay: number,
-): Promise<import("../helpers/chartScreenRect.ts").ChartScreenRect> {
-  try {
-    return await readKonvaMilestoneDiamondScreenRect(page, milestoneName);
-  } catch {
-    const scrollX = (await readChartScrollXProbe(page)) ?? 0;
-    return readPlaygroundMilestoneDiamondScreenRect(
-      page,
-      milestoneName,
-      pxPerDay,
-      uiScale,
-      scrollX,
-    );
-  }
 }
 
 async function readPlaygroundDiamondRectForDrag(
