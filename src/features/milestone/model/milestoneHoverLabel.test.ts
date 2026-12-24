@@ -1,5 +1,73 @@
 import { describe, expect, it } from "vitest";
-import { layoutMilestoneHoverLabel } from "./milestoneHoverLabel";
+import { isoDate } from "../../../shared/date/utcDays";
+import { createChartSpace } from "../../../shared/chart-space/model/chartDateScale";
+import * as fixture from "../../../shared/chart-space/chartSpaceFixture";
+import { layoutMilestoneBand, MILESTONE_LABEL_GAP } from "./milestoneBandLayout";
+import type { Milestone } from "../../../model/types";
+import { layoutMilestoneHoverLabel, resolveMilestoneHover } from "./milestoneHoverLabel";
+
+const MS_A = "00000000-0000-4000-8000-0000000000a1";
+const GRP = "e1000001-0000-4000-8000-000000000001";
+
+function milestone(
+  overrides: Partial<Milestone> & Pick<Milestone, "id" | "name" | "date">,
+): Milestone {
+  return {
+    confidence: "committed",
+    groupId: GRP,
+    ...overrides,
+  };
+}
+
+describe("resolveMilestoneHover", () => {
+  // spec: VIEW-04-BAND-HOVER-FULL-NAME
+  it("places labelX on chart viewport x after subtracting scrollX", () => {
+    const milestoneFontSize = 11;
+    const milestoneLaneHeight = 26;
+    const milestoneDiamondSize = 11;
+    const longName = "あ".repeat(30);
+    const bandLayout = layoutMilestoneBand(
+      [{ id: GRP, name: "G" }],
+      [
+        milestone({
+          id: MS_A,
+          name: longName,
+          date: isoDate(fixture.date),
+        }),
+      ],
+      new Set([GRP]),
+      40,
+      milestoneFontSize,
+      milestoneFontSize,
+      milestoneLaneHeight,
+      "screen",
+    );
+    const space = createChartSpace({
+      origin: fixture.origin,
+      pxPerDay: fixture.pxPerDay,
+      scrollX: fixture.scrollX,
+    });
+    const viewportX = space.dateToViewportX(fixture.date);
+    expect(viewportX).toBe(18);
+    const resolved = resolveMilestoneHover(
+      MS_A,
+      bandLayout,
+      milestoneLaneHeight,
+      milestoneDiamondSize,
+      milestoneFontSize,
+      space.dateToViewportX,
+    );
+    expect(resolved).not.toBeNull();
+    const radius = milestoneDiamondSize / 2;
+    expect(resolved!.labelX).toBe(viewportX + radius + MILESTONE_LABEL_GAP);
+    expect(resolved!.labelX).toBe(28.5);
+    expect(resolved!.labelTopY).toBe(7.5);
+    expect(space.dateToContentX(fixture.date)).toBe(119);
+    expect(resolved!.labelX).not.toBe(
+      space.dateToContentX(fixture.date) + radius + MILESTONE_LABEL_GAP,
+    );
+  });
+});
 
 describe("layoutMilestoneHoverLabel", () => {
   // spec: VIEW-04-BAND-HOVER-FULL-NAME

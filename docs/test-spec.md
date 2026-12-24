@@ -1299,7 +1299,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `adds fewer days for narrow half-width names than full-width names` | VIEW-04 |
 | 同上 | `does not extend when labels already fit the base range` | VIEW-04 |
 | 同上 | `extends for month header labels past the base right edge` | VIEW-04 |
-| `src/features/milestone/model/milestoneHoverLabel.test.ts` | `wraps within the chart width and shifts left when needed` | VIEW-04 |
+| `src/features/milestone/model/milestoneHoverLabel.test.ts` | `places labelX on chart viewport x after subtracting scrollX` | VIEW-04 |
+| 同上 | `wraps within the chart width and shifts left when needed` | VIEW-04 |
 | 同上 | `aligns the block top with the label top` | VIEW-04 |
 | 同上 | `truncates with an ellipsis when the text exceeds max height` | VIEW-04 |
 | `src/features/milestone/components/MilestoneHoverOverlay.test.tsx` | `renders hover overlay at layout left, top, and band hover z-index from chart space` | VIEW-04 |

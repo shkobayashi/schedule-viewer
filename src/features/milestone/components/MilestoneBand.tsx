@@ -24,6 +24,7 @@ import { ExplanationKonvaVeilLayer } from "../../../components/ExplanationKonvaV
 import { ExplanationTrialMilestonesLayer } from "./ExplanationTrialMilestonesLayer";
 import type { ExplanationTrialMilestoneLayout } from "../../../model/explainOverlayPatterns";
 import { lockKonvaDragAxis } from "../../../shared/chart-space/components/lockKonvaDragAxis";
+import { useChartSpace } from "../../../shared/chart-space/components/useChartSpace";
 
 /** Konva の dblClickWindow と同じ。 */
 const MILESTONE_GUIDE_CLICK_DELAY_MS = 400;
@@ -36,7 +37,6 @@ type MilestoneBandProps = {
   diamondSize: number;
   fontSize: number;
   pxPerDay: number;
-  dateToX: (d: Date) => number;
   onMove: (id: ScheduleId, deltaDays: number) => void;
   onOpenEdit: (id: ScheduleId) => void;
   onContextMenu: (id: ScheduleId, x: number, y: number) => void;
@@ -69,7 +69,6 @@ export function MilestoneBand({
   diamondSize,
   fontSize,
   pxPerDay,
-  dateToX,
   onMove,
   onOpenEdit,
   onContextMenu,
@@ -88,6 +87,7 @@ export function MilestoneBand({
   explanationTrialMilestones = [],
   milestoneIdsWithTrialMove,
 }: MilestoneBandProps) {
+  const { dateToViewportX } = useChartSpace();
   return (
     <div className="milestone-band" style={{ height }} ref={containerRef}>
       <Stage
@@ -121,7 +121,7 @@ export function MilestoneBand({
               ) : null}
               {block.milestones.map((milestone) => {
                 const lane = block.lanes.get(milestone.id) ?? 0;
-                const x = milestoneMarkGroupX(milestone.date, dateToX);
+                const x = milestoneMarkGroupX(milestone.date, dateToViewportX);
                 const y = milestoneMarkLaneCenterY(lane, laneHeight);
                 if (x < -180 || x > width + 40) return null;
                 const displayName =

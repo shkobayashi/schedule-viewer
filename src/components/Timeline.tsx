@@ -340,6 +340,18 @@ export function Timeline({
     [headerHeight],
   );
   const scale = headerHeight / LAYOUT_HEADER_HEIGHT;
+  const chartSpace = useMemo(
+    () =>
+      createChartSpace({
+        origin: timelineStart,
+        pxPerDay,
+        scrollX,
+        scrollY,
+        uiScale,
+        milestoneBandHeight,
+      }),
+    [timelineStart, pxPerDay, scrollX, scrollY, uiScale, milestoneBandHeight],
+  );
   const {
     dragPreviews,
     registerDragCancel,
@@ -364,7 +376,7 @@ export function Timeline({
     milestoneLaneHeight,
     milestoneDiamondSize,
     milestoneFontSize,
-    dateToX,
+    dateToViewportX: chartSpace.dateToViewportX,
   });
 
   const bodyGuideLineMilestones = useMemo(
@@ -884,19 +896,6 @@ export function Timeline({
     [liveAnchors],
   );
 
-  const chartSpace = useMemo(
-    () =>
-      createChartSpace({
-        origin: timelineStart,
-        pxPerDay,
-        scrollX,
-        scrollY,
-        uiScale,
-        milestoneBandHeight,
-      }),
-    [timelineStart, pxPerDay, scrollX, scrollY, uiScale, milestoneBandHeight],
-  );
-
   return (
     <ChartSpaceProvider value={chartSpace}>
       <div className="timeline">
@@ -922,7 +921,6 @@ export function Timeline({
             diamondSize={milestoneDiamondSize}
             fontSize={milestoneFontSize}
             pxPerDay={pxPerDay}
-            dateToX={dateToX}
             linkMode={linkMode}
             containerRef={bandRef}
             onMove={onMoveMilestone}

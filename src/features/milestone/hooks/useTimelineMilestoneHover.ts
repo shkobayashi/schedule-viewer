@@ -13,7 +13,7 @@ export function useTimelineMilestoneHover(input: {
   milestoneLaneHeight: number;
   milestoneDiamondSize: number;
   milestoneFontSize: number;
-  dateToX: (d: Date) => number;
+  dateToViewportX: (d: Date) => number;
 }): {
   milestoneHover: ReturnType<typeof resolveMilestoneHover>;
   onHoverMilestone: (hover: MilestoneHoverState | null) => void;
@@ -30,7 +30,7 @@ export function useTimelineMilestoneHover(input: {
           input.milestoneLaneHeight,
           input.milestoneDiamondSize,
           input.milestoneFontSize,
-          input.dateToX,
+          input.dateToViewportX,
         );
 
   useEffect(() => {

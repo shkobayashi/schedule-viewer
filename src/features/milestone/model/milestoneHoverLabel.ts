@@ -82,7 +82,7 @@ export function resolveMilestoneHover(
   milestoneLaneHeight: number,
   milestoneDiamondSize: number,
   milestoneFontSize: number,
-  dateToX: (d: Date) => number,
+  dateToViewportX: (d: Date) => number,
 ): ResolvedMilestoneHover | null {
   for (const block of milestoneBandLayout.blocks) {
     const milestone = block.milestones.find(
@@ -95,7 +95,7 @@ export function resolveMilestoneHover(
     const lane = block.lanes.get(milestone.id) ?? 0;
     const y =
       block.offsetY + lane * milestoneLaneHeight + milestoneLaneHeight / 2;
-    const x = dateToX(parseDate(milestone.date));
+    const x = dateToViewportX(parseDate(milestone.date));
     const radius = milestoneDiamondSize / 2;
     return {
       id: milestone.id,
