@@ -14,7 +14,7 @@ const chart: ChartPalette = {
 } as ChartPalette;
 
 const overlayMetrics = {
-  bandTopPx: 48,
+  bandTopPx: 40,
   chartWidth: 800,
   pxPerDay: 10,
   dateFontSize: 11,

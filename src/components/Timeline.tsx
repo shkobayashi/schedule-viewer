@@ -25,7 +25,10 @@ import { visibleDayIndexRange } from "../model/timelineVisibleDays";
 import { filterTimelineBodyGuideLineMilestones } from "../features/milestone/model/timelineBodyGuideMilestones";
 import { buildTimelineLightningPolyline } from "../model/timelineLightningPolyline";
 import { timelineDragDateChipMetrics } from "../model/timelineDragDateChipMetrics";
-import { LAYOUT_HEADER_HEIGHT } from "../model/layoutSizes";
+import {
+  LAYOUT_HEADER_HEIGHT,
+  timelineHeaderRenderedHeightPx,
+} from "../model/layoutSizes";
 import type { Member, MemberId } from "../model/memberTypes";
 import type { StickyLayout } from "../model/stickyRows";
 import type {
@@ -343,6 +346,9 @@ export function Timeline({
     [headerHeight],
   );
   const scale = headerHeight / LAYOUT_HEADER_HEIGHT;
+  const timelineHeaderRenderHeightPx = timelineHeaderRenderedHeightPx(
+    uiScale ?? 1,
+  );
   const {
     dragPreviews,
     registerDragCancel,
@@ -1003,6 +1009,7 @@ export function Timeline({
       <MilestoneHoverOverlay
         hover={milestoneHoverForOverlay}
         bandTopPx={headerHeight}
+        dateChipBandTopPx={timelineHeaderRenderHeightPx}
         chartWidth={width}
         fontSize={milestoneFontSize}
         dateFontSize={dateFontSize}
@@ -1014,7 +1021,7 @@ export function Timeline({
       />
       <MilestoneDragDateOverlay
         preview={milestoneDragDatePreview}
-        bandTopPx={headerHeight}
+        bandTopPx={timelineHeaderRenderHeightPx}
         chartWidth={width}
         pxPerDay={pxPerDay}
         dateFontSize={dateFontSize}

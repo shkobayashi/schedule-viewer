@@ -3939,7 +3939,7 @@ button:focus-visible,
 
 .timeline-header {
   position: relative;
-  height: calc(40px * var(--s));
+  height: var(--timeline-header-render-height);
   flex-shrink: 0;
   border-bottom: 1px solid var(--border);
   overflow: hidden;

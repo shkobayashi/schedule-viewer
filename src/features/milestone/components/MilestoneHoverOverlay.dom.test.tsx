@@ -14,6 +14,7 @@ const chart: ChartPalette = {
 
 const overlayMetrics = {
   bandTopPx: 48,
+  dateChipBandTopPx: 40,
   chartWidth: 800,
   fontSize: 11,
   dateFontSize: 11,
@@ -60,8 +61,14 @@ describe("MilestoneHoverOverlay", () => {
     const diamondY = 16;
     const diamondSize = 12;
     const dateText = "5/1";
-    const { bandTopPx, chartWidth, dateFontSize, datePadX, datePadY, dateGap } =
-      overlayMetrics;
+    const {
+      dateChipBandTopPx,
+      chartWidth,
+      dateFontSize,
+      datePadX,
+      datePadY,
+      dateGap,
+    } = overlayMetrics;
     const container = renderOverlay(
       baseHover({
         dateText,
@@ -86,18 +93,18 @@ describe("MilestoneHoverOverlay", () => {
       diamondSize,
     });
     expect(chip.style.left).toBe(`${layout.leftPx}px`);
-    expect(chip.style.top).toBe(`${bandTopPx + layout.topPx}px`);
+    expect(chip.style.top).toBe(`${dateChipBandTopPx + layout.topPx}px`);
     const chipTopPx = Number.parseFloat(chip.style.top);
     const chipHeightPx = Number.parseFloat(chip.style.height);
     const diamondTopScreenPx =
-      bandTopPx + diamondY - diamondSize / 2;
+      dateChipBandTopPx + diamondY - diamondSize / 2;
     expect(chipTopPx + chipHeightPx).toBeLessThan(diamondTopScreenPx);
   });
 
   it("keeps a first-lane hover date chip above the band without clamping top to zero", () => {
     const diamondY = 13;
     const diamondSize = 11;
-    const { bandTopPx } = overlayMetrics;
+    const { dateChipBandTopPx } = overlayMetrics;
     const container = renderOverlay(
       baseHover({
         diamondY,
@@ -109,9 +116,9 @@ describe("MilestoneHoverOverlay", () => {
     ) as HTMLElement;
     expect(chip).not.toBeNull();
     const chipTopPx = Number.parseFloat(chip.style.top);
-    expect(chipTopPx).toBeLessThan(bandTopPx);
+    expect(chipTopPx).toBeLessThan(dateChipBandTopPx);
     expect(chip.style.top).not.toBe("0px");
-    expect(chip.style.top).not.toBe(`${bandTopPx}px`);
+    expect(chip.style.top).not.toBe(`${dateChipBandTopPx}px`);
   });
 
   it("shows only the date chip for a short name", () => {

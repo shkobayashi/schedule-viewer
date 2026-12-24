@@ -16,6 +16,7 @@ export type { MilestoneHoverState, ResolvedMilestoneHover };
 type MilestoneHoverOverlayProps = {
   hover: ResolvedMilestoneHover | null;
   bandTopPx: number;
+  dateChipBandTopPx: number;
   chartWidth: number;
   fontSize: number;
   dateFontSize: number;
@@ -29,6 +30,7 @@ type MilestoneHoverOverlayProps = {
 export function MilestoneHoverOverlay({
   hover,
   bandTopPx,
+  dateChipBandTopPx,
   chartWidth,
   fontSize,
   dateFontSize,
@@ -107,7 +109,7 @@ export function MilestoneHoverOverlay({
         heightPx={chipLayout.heightPx}
         text={chipLayout.text}
         fontSize={dateFontSize}
-        bandTopPx={bandTopPx}
+        bandTopPx={dateChipBandTopPx}
         chart={chart}
         variant="hover"
       />
