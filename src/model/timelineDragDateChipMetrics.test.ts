@@ -8,4 +8,10 @@ describe("timelineDragDateChipMetrics", () => {
     expect(atDefault.dateFontSize).toBe(11);
     expect(atDefault.dateGap).toBe(4);
   });
+
+  it("scales chip typography when header height is twice the layout header", () => {
+    const doubled = timelineDragDateChipMetrics(LAYOUT_HEADER_HEIGHT * 2);
+    expect(doubled.dateFontSize).toBe(22);
+    expect(doubled.dateGap).toBe(8);
+  });
 });

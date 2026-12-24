@@ -162,5 +162,8 @@
   "sidebar-bubbles.spec.ts|explain overlay bubble mark highlights bubble not task bar": "VIEW-16, EDIT-24, TC-VIEW-16j",
   "sidebar-bubbles.spec.ts|deleteBubble_withChildren_removesDescendantsWithoutDialog": "EDIT-10, EDIT-24",
   "sidebar-bubbles.spec.ts|deleteBubble_withChildren_undoRestoresAllInOneStep": "EDIT-10, EDIT-24",
-  "speech-bubble-collapse-clearance.spec.ts|speech bubble body text does not overlap the collapse button": "EDIT-24"
+  "speech-bubble-collapse-clearance.spec.ts|speech bubble body text does not overlap the collapse button": "EDIT-24",
+  "chart-space-layout.spec.ts|matches timeline header css height to the header stage at 100 and 200 percent": "VIEW-04",
+  "chart-space-layout.spec.ts|matches timeline body height to the body stage at 100 and 200 percent": "VIEW-04",
+  "chart-space-layout.spec.ts|keeps first and later group milestone y while dragging horizontally at 100 and 200 percent": "EDIT-07"
 }

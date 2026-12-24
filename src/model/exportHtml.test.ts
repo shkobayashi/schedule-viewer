@@ -115,6 +115,17 @@ describe("schedule export documents", () => {
     expect(at1).not.toEqual(at2);
   });
 
+  it("uses a 40px header scale of 1 when header height is 40", () => {
+    const svg = buildScheduleSvg(input());
+    expect(input().headerHeight).toBe(40);
+    expect(LAYOUT_HEADER_HEIGHT).toBe(40);
+    expect(svg).toContain('y1="39.5"');
+    expect(svg).toContain('y2="39.5"');
+    expect(svg).toMatch(
+      /<line x1="0" y1="39\.5" x2="[0-9.]+" y2="39\.5" stroke="#E3E6EB"/,
+    );
+  });
+
   it("puts the active filter into HTML and SVG", () => {
     const html = buildScheduleHtml(input());
     const svg = buildScheduleSvg(input());

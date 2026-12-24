@@ -152,6 +152,47 @@ export default tseslint.config(
     },
   },
   {
+    files: ["src/shared/chart-space/model/**/*.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: sharedLayerFeatureUiImportGroup,
+              message:
+                "chart-space model は hooks / components / operations を import しない（internal-spec「段 8 の自動検査」）",
+            },
+            {
+              group: [
+                "../hooks",
+                "../hooks/**",
+                "../components",
+                "../components/**",
+                "../operations",
+                "../operations/**",
+                "../../hooks",
+                "../../hooks/**",
+                "../../components",
+                "../../components/**",
+                "../../operations",
+                "../../operations/**",
+                "../../../hooks",
+                "../../../hooks/**",
+                "../../../components",
+                "../../../components/**",
+                "../../../operations",
+                "../../../operations/**",
+              ],
+              message:
+                "chart-space model は hooks / components / operations を import しない（internal-spec「段 8 の自動検査」）",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ["src/hooks/**/*.ts"],
     rules: {
       "no-restricted-imports": [

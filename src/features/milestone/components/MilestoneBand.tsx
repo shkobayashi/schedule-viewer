@@ -23,6 +23,7 @@ import type { MilestoneHoverState } from "../model/milestoneHoverLabel";
 import { ExplanationKonvaVeilLayer } from "../../../components/ExplanationKonvaVeil";
 import { ExplanationTrialMilestonesLayer } from "./ExplanationTrialMilestonesLayer";
 import type { ExplanationTrialMilestoneLayout } from "../../../model/explainOverlayPatterns";
+import { lockKonvaDragAxis } from "../../../shared/chart-space/components/lockKonvaDragAxis";
 
 /** Konva の dblClickWindow と同じ。 */
 const MILESTONE_GUIDE_CLICK_DELAY_MS = 400;
@@ -269,7 +270,9 @@ function MilestoneMark({
       x={x}
       y={y}
       draggable={!linkMode}
-      dragBoundFunc={(pos) => ({ x: pos.x, y })}
+      dragBoundFunc={function (this: Konva.Node, pos) {
+        return lockKonvaDragAxis(this, pos);
+      }}
       onMouseEnter={() => {
         if (linkMode) return;
         onHoverChange(true);

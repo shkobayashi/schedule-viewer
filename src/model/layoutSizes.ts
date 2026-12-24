@@ -1,7 +1,11 @@
+// 責務: 表示倍率と行の密度から、画面が使う行・バー・ヘッダー・マイルストン段の高さを返す。
 import type { RowDensity } from "./viewPreferences";
+import {
+  CHART_HEADER_HEIGHT,
+  scaledChartHeaderHeight,
+} from "../shared/chart-space/model/chartLayoutTokens";
 
-/** レイアウトの基準サイズ（`uiScale` 1 のとき）。 */
-export const LAYOUT_HEADER_HEIGHT = 48;
+export const LAYOUT_HEADER_HEIGHT = CHART_HEADER_HEIGHT;
 export const LAYOUT_ROW_HEIGHT = 32;
 export const LAYOUT_ROW_HEIGHT_COMPACT = 26;
 export const LAYOUT_BAR_HEIGHT = 20;
@@ -23,7 +27,7 @@ export function scaledLayoutSizes(
   const rowBase = rowHeightForDensity(density);
   const barBase = barHeightForDensity(density);
   return {
-    headerHeight: Math.round(LAYOUT_HEADER_HEIGHT * uiScale),
+    headerHeight: scaledChartHeaderHeight(uiScale),
     rowHeight: Math.round(rowBase * uiScale),
     barHeight: Math.round(barBase * uiScale),
     milestoneLaneHeight: Math.round(LAYOUT_MILESTONE_LANE_HEIGHT * uiScale),
