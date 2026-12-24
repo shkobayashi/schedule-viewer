@@ -74,6 +74,8 @@ import { ChartMilestoneBubbles } from "../features/speech-bubble/components/Char
 import { SidebarBubbles } from "../features/speech-bubble/components/SidebarBubbles";
 import type { BubbleBorderWidth } from "../model/viewPreferences";
 import type { SpeechBubble } from "../model/types";
+import { createChartSpace } from "../shared/chart-space/model/chartDateScale";
+import { ChartSpaceProvider } from "../shared/chart-space/components/ChartSpaceProvider";
 
 type TimelineProps = {
   visibleRows: VisibleRow[];
@@ -882,8 +884,22 @@ export function Timeline({
     [liveAnchors],
   );
 
+  const chartSpace = useMemo(
+    () =>
+      createChartSpace({
+        origin: timelineStart,
+        pxPerDay,
+        scrollX,
+        scrollY,
+        uiScale,
+        milestoneBandHeight,
+      }),
+    [timelineStart, pxPerDay, scrollX, scrollY, uiScale, milestoneBandHeight],
+  );
+
   return (
-    <div className="timeline">
+    <ChartSpaceProvider value={chartSpace}>
+      <div className="timeline">
       <TimelineHeaderPanel
         width={width}
         headerHeight={headerHeight}
@@ -1191,5 +1207,6 @@ export function Timeline({
         />
       </div>
     </div>
+    </ChartSpaceProvider>
   );
 }
