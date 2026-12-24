@@ -32,7 +32,7 @@ UTC 暦日の葉は [src/shared/date/utcDays.ts](../date/utcDays.ts) である�
 
 ## DOM 重ね
 
-重ね位置の計算は [model/chartOverlayLayout.ts](model/chartOverlayLayout.ts) の `layoutChartDomOverlay` である。[components/ChartSpaceProvider.tsx](components/ChartSpaceProvider.tsx) がいまの `ChartSpace` を子へ渡し、重ね部品は [components/useChartSpace.ts](components/useChartSpace.ts) の `useChartSpace` で読む。[components/ChartDomOverlay.tsx](components/ChartDomOverlay.tsx) が計算結果で DOM を重ねる。箱の寸法は呼び出し側が倍率済み px で渡す。ヘッダーへのはみ出しは既定で許さない。本番の `Timeline.tsx` にはまだ載せていない。既存の吹き出しは移していない。
+重ね位置の計算は [model/chartOverlayLayout.ts](model/chartOverlayLayout.ts) の `layoutChartDomOverlay` である。[components/ChartSpaceProvider.tsx](components/ChartSpaceProvider.tsx) がいまの `ChartSpace` を子へ渡し、重ね部品は [components/useChartSpace.ts](components/useChartSpace.ts) の `useChartSpace` で読む。[components/ChartDomOverlay.tsx](components/ChartDomOverlay.tsx) が計算結果で DOM を重ねる。箱の寸法は呼び出し側が倍率済み px で渡す。ヘッダーへのはみ出しは既定で許さない。置き方 `top-left` は、アンカーの x を左端、Stage y を `stageYToTimelineY` した値を上端にし、幅の半分も gap も引かない。本番の `Timeline.tsx` は既存の props から `createChartSpace` し、`.timeline` を `ChartSpaceProvider` で包む。新しい state も ResizeObserver も足さない。帯の Stage 矩形は既存の取得箇所から `stageRects.band` として渡す。マイルストン名ホバーは `ChartDomOverlay` に載せた。吹き出しと説明の重ねは移していない。
 
 ## レイヤーの重なり順
 
@@ -44,7 +44,7 @@ UTC 暦日の葉は [src/shared/date/utcDays.ts](../date/utcDays.ts) である�
 
 ## 画面矩形とブラウザ回帰
 
-画面矩形ヘルパーは [e2e/browser-regression/helpers/chartScreenRect.ts](../../../e2e/browser-regression/helpers/chartScreenRect.ts) と [chartSpaceMatrix.ts](../../../e2e/browser-regression/helpers/chartSpaceMatrix.ts) である。マイルストン帯のひし形は Konva の `getClientRect` で外接矩形を読む。矩形ヘルパー単体の spec は [chart-space-screen-rect.spec.ts](../../../e2e/browser-regression/specs/chart-space-screen-rect.spec.ts) である。行列の spec は [chart-space-overlay-matrix.spec.ts](../../../e2e/browser-regression/specs/chart-space-overlay-matrix.spec.ts)（先頭段・後段・2つ目以降のグループ × 100%・200% の表駆動）である。
+画面矩形ヘルパーは [e2e/browser-regression/helpers/chartScreenRect.ts](../../../e2e/browser-regression/helpers/chartScreenRect.ts) と [chartSpaceMatrix.ts](../../../e2e/browser-regression/helpers/chartSpaceMatrix.ts) と [chartSpaceMilestoneMatrix.ts](../../../e2e/browser-regression/helpers/chartSpaceMilestoneMatrix.ts) である。マイルストン帯のひし形は Konva の `getClientRect` で外接矩形を読む。矩形ヘルパー単体の spec は [chart-space-screen-rect.spec.ts](../../../e2e/browser-regression/specs/chart-space-screen-rect.spec.ts) である。行列の spec は [chart-space-overlay-matrix.spec.ts](../../../e2e/browser-regression/specs/chart-space-overlay-matrix.spec.ts)（先頭段・後段・2つ目以降のグループ × 100%・200% の表駆動）である。playground のマイルストン行列は、先頭段・後段・2つ目以降のグループ × 100%・200% × 横スクロール前後で、ホバー重ねの四辺とドラッグ中のひし形の縦位置を照合する。
 
 ## フェーズ分け（全4本の PR）
 
@@ -59,7 +59,7 @@ UTC 暦日の葉は [src/shared/date/utcDays.ts](../date/utcDays.ts) である�
 
 既存機能の chart-space への書き換えは、各機能を `src/features/` へ切り出すときに徐々に行う。吹き出し・説明モード・タスクバーなどは、上記4本の PR には含めない。
 
-ESLint ガードは移行済みのフォルダにだけ掛け、機能切り出しのたびに範囲を広げる。PR 1 ではまだ掛けない。
+ESLint ガードは移行済みのフォルダにだけ掛け、機能切り出しのたびに範囲を広げる。PR 4 では `src/shared/chart-space/` と `src/features/milestone/` に掛ける。`Timeline.tsx` と `useTimelinePointer.ts` は対象外である。
 
 土台（5種類の座標変換、DOM 重ね部品、画面矩形の試験道具）はこの一連の PR でそろえ切る。二重定義を残さない。
 

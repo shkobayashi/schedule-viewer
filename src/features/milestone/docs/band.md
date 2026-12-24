@@ -8,13 +8,15 @@
 
 チャート全体で菱形のサイズや座標系を揃える計算は `src/model/taskBarLayout.ts` にあり、帯コンポーネントはそこから値を受け取ります。帯上マークの当たりは `src/model/chartHitTest.ts`（例: `milestoneMarkHit`）です。
 
+帯レイアウトの相対 x は `dateToContentX` の差で求めます。画面のひし形と名前の横位置は `useChartSpace` の `dateToViewportX` を使います。
+
 ## ホバー
 
-切り詰めた名前の全文表示位置は `model/milestoneHoverLabel.ts` が計算します。ポインタ下のマイルストンを保持し、解決結果を渡すのは `hooks/useTimelineMilestoneHover.ts` です。帯の上に全文を重ねるのは `components/MilestoneHoverOverlay.tsx` です。
+切り詰めた名前の全文表示位置は `model/milestoneHoverLabel.ts` が計算します。ポインタ下のマイルストンを保持し、解決結果を渡すのは `hooks/useTimelineMilestoneHover.ts` です。帯の上に全文を重ねるのは `components/MilestoneHoverOverlay.tsx` で、`ChartDomOverlay` の置き方 `top-left`、Stage `band`、レイヤー `CHART_LAYER_BAND_HOVER` を使います。折り返しは `milestoneHoverLabel` に残します。重ねの z は `layoutChartDomOverlay` が返す値です。
 
 ## 描画
 
-`components/MilestoneBand.tsx` が帯の Konva 描画（菱形、名前、点線、試しの星など）を受け持ちます。説明の試し計画だけの菱形は `components/ExplanationTrialMilestonesLayer.tsx` が別レイヤとして描きます。
+`components/MilestoneBand.tsx` が帯の Konva 描画（菱形、名前、点線、試しの星など）を受け持ちます。空きの右クリックは、`stageRects.band` があるとき `clientToStage` で帯 Stage 座標にします。説明の試し計画だけの菱形は `components/ExplanationTrialMilestonesLayer.tsx` が別レイヤとして描きます。
 
 ## 縦ガイド（チャート本体）
 
