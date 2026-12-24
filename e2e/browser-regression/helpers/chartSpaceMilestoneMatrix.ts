@@ -14,7 +14,6 @@ import type { ChartScreenRect } from "./chartScreenRect.ts";
 import { expect } from "playwright/test";
 import { dragSidebarResizer, wheelShiftHorizontalOnChart } from "./nav.ts";
 import {
-  readChartScrollXProbe,
   readHeaderGridSpacing,
   readMovableHeaderClientX,
   waitForFitToWidthSettled,
@@ -172,26 +171,16 @@ function pxPerDayFromHeaderClientColumns(columns: DayViewHeaderColumnProbe[]): n
   return clientDeltas[Math.floor(clientDeltas.length / 2)]!;
 }
 
-function scrollXContentFromHeaderColumns(
-  timelineStart: Date,
-  pxPerDay: number,
-  columns: DayViewHeaderColumnProbe[],
-): number {
-  let year = 2026;
-  let previousDate: Date | null = null;
-  const scrollCandidates: number[] = [];
-  for (const column of columns) {
-    let date = new Date(Date.UTC(year, column.month - 1, column.day));
-    if (previousDate != null && date.getTime() <= previousDate.getTime()) {
-      year += 1;
-      date = new Date(Date.UTC(year, column.month - 1, column.day));
-    }
-    previousDate = date;
-    const contentX = daysBetween(timelineStart, date) * pxPerDay;
-    scrollCandidates.push(contentX - column.lineViewportX);
+async function readTimelineBodyScrollXFromDom(page: Page): Promise<number> {
+  const raw = await page.locator(".timeline-body").getAttribute("data-timeline-scroll-x");
+  if (raw == null) {
+    throw new Error("data-timeline-scroll-x missing on .timeline-body");
   }
-  scrollCandidates.sort((a, b) => a - b);
-  return scrollCandidates[Math.floor(scrollCandidates.length / 2)]!;
+  const scrollX = Number(raw);
+  if (!Number.isFinite(scrollX)) {
+    throw new Error("data-timeline-scroll-x on .timeline-body is not a finite number");
+  }
+  return scrollX;
 }
 
 export async function readPlaygroundDayViewHorizontalMetrics(page: Page): Promise<{
@@ -199,16 +188,12 @@ export async function readPlaygroundDayViewHorizontalMetrics(page: Page): Promis
   scrollX: number;
   bodyStageLeft: number;
 }> {
+  const scrollX = await readTimelineBodyScrollXFromDom(page);
   try {
     const probe = await readDayViewHeaderColumnProbe(page);
     const pxPerDayFromGrid = await readHeaderGridSpacing(page);
     const pxPerDayFromHeader = pxPerDayFromHeaderClientColumns(probe.dayColumns);
     const pxPerDay = pxPerDayFromGrid ?? pxPerDayFromHeader;
-    const scrollX = scrollXContentFromHeaderColumns(
-      PLAYGROUND_TIMELINE_START,
-      pxPerDay,
-      probe.dayColumns,
-    );
     return { pxPerDay, scrollX, bodyStageLeft: probe.bodyStageLeft };
   } catch {
     const pxPerDay = (await readHeaderGridSpacing(page)) ?? 40;
@@ -217,7 +202,7 @@ export async function readPlaygroundDayViewHorizontalMetrics(page: Page): Promis
       .evaluate((el) => Math.round(el.getBoundingClientRect().left));
     return {
       pxPerDay,
-      scrollX: (await readChartScrollXProbe(page)) ?? 0,
+      scrollX,
       bodyStageLeft,
     };
   }

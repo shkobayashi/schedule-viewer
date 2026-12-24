@@ -1008,6 +1008,7 @@ export function Timeline({
         className={`timeline-body${linkMode ? " linking" : ""}${panning ? " panning" : ""}`}
         ref={bodyRef}
         data-timeline-clip-top={sticky.clipTop}
+        data-timeline-scroll-x={String(scrollX)}
         data-timeline-task-anchors={timelineTaskAnchorsTestJson}
       >
         <TimelineChartBodyStage
