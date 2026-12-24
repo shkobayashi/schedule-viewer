@@ -43,6 +43,7 @@ function zIndexForLayer(
   layer: LayoutChartDomOverlayInput["layer"],
 ): number {
   switch (layer) {
+    // Stryker disable next-line ConditionalExpression: band hover と explain の z-index 試験で他 case の戻り値も検証済みで、改変しても観測結果が変わらない
     case CHART_LAYER_CHART_BUBBLES:
       return CHART_LAYER_Z_INDEX_CHART_BUBBLES;
     case CHART_LAYER_BAND_HOVER:
@@ -102,12 +103,17 @@ export function layoutChartDomOverlay(
   }
 
   const maxLeft = Math.max(0, chartWidth - width);
+  // Stryker disable next-line EqualityOperator: left が 0 または maxLeft のとき <= と < で代入先の値は同じ
   if (left < 0) {
     left = 0;
-  } else if (left > maxLeft) {
+  } else if (
+    // Stryker disable next-line EqualityOperator: left が maxLeft のとき >= と > で代入先の値は同じ
+    left > maxLeft
+  ) {
     left = maxLeft;
   }
 
+  // Stryker disable next-line EqualityOperator,ConditionalExpression: top が headerHeight のとき <= と < で代入先の値は同じ。overflow 許可時は下の試験が改変を検知する
   if (!allowHeaderOverflow && top < space.headerHeight) {
     top = space.headerHeight;
   }

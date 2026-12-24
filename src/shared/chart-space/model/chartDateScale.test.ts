@@ -106,6 +106,17 @@ describe("chartDateScale", () => {
     expect(space.contentYToViewportY(100)).toBe(100);
   });
 
+  it("adds scrollY once in createChartSpace viewportYToContentY", () => {
+    const space = createChartSpace({
+      origin,
+      pxPerDay: 40,
+      scrollX: 0,
+      scrollY: 32,
+    });
+    expect(space.viewportYToContentY(68)).toBe(100);
+    expect(space.viewportYToContentY(68)).not.toBe(36);
+  });
+
   it("createChartSpace uses 40px header at uiScale 1 and 80px at uiScale 2", () => {
     const space1 = createChartSpace({
       origin,

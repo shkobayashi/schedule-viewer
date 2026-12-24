@@ -23,6 +23,26 @@ describe("utcDays", () => {
     expect(isoDate(addDays(feb28Plain, 1))).toBe("2025-03-01");
   });
 
+  it("adds fractional days through millisecond offset", () => {
+    const start = parseDate("2026-01-01");
+    const mid = addDays(start, 0.5);
+    expect(mid.getTime() - start.getTime()).toBe(43200000);
+    expect(isoDate(mid)).toBe("2026-01-01");
+  });
+
+  it("uses the integer calendar branch for whole-day offsets", () => {
+    const start = parseDate("2026-01-15");
+    const plusOne = addDays(start, 1);
+    expect(isoDate(plusOne)).toBe("2026-01-16");
+    expect(plusOne.getTime()).toBe(
+      Date.UTC(
+        start.getUTCFullYear(),
+        start.getUTCMonth(),
+        start.getUTCDate() + 1,
+      ),
+    );
+  });
+
   it("re-exports the same utc helpers from dates.ts", () => {
     const a = parseDate("2026-06-10");
     const b = parseDate("2026-06-15");

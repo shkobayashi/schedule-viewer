@@ -17,6 +17,7 @@ export function daysBetween(a: Date, b: Date): number {
 }
 
 export function addDays(d: Date, n: number): Date {
+  // Stryker disable next-line ConditionalExpression,BlockStatement: 整数 n では UTC 暦日加算とミリ秒加算の結果が同じため、分岐を改変しても戻り値は変わらない
   if (Number.isInteger(n)) {
     return new Date(
       Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + n),

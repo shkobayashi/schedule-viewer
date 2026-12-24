@@ -33,4 +33,18 @@ describe("chartClientMap", () => {
     expect(clientPointInRect(110, 220, stageRect)).toBe(true);
     expect(clientPointInRect(9, 25, stageRect)).toBe(false);
   });
+
+  it("treats each client rect edge as inside", () => {
+    expect(clientPointInRect(10, 120, stageRect)).toBe(true);
+    expect(clientPointInRect(60, 20, stageRect)).toBe(true);
+    expect(clientPointInRect(60, 220, stageRect)).toBe(true);
+    expect(clientPointInRect(110, 120, stageRect)).toBe(true);
+  });
+
+  it("treats points just outside each client rect edge as outside", () => {
+    expect(clientPointInRect(9, 120, stageRect)).toBe(false);
+    expect(clientPointInRect(60, 19, stageRect)).toBe(false);
+    expect(clientPointInRect(60, 221, stageRect)).toBe(false);
+    expect(clientPointInRect(111, 120, stageRect)).toBe(false);
+  });
 });

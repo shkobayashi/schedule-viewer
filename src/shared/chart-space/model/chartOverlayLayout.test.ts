@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import { parseDate } from "../../../model/dates";
 import { createChartSpace } from "./chartDateScale";
 import {
+  CHART_LAYER_BAND_HOVER,
   CHART_LAYER_CHART_BUBBLES,
   CHART_LAYER_EXPLAIN_BALLOONS,
+  CHART_LAYER_Z_INDEX_BAND_HOVER,
 } from "./chartLayers";
 import { layoutChartDomOverlay } from "./chartOverlayLayout";
 
@@ -299,6 +301,150 @@ describe("chartOverlayLayout", () => {
 
     expect(layout.top).toBe(80);
     expect(layout.top).not.toBe(28);
+  });
+
+  it("places a below-center overlay with concrete left and top", () => {
+    const space = spaceAtUiScale1();
+    const layout = layoutChartDomOverlay({
+      space,
+      coordSpace: "viewport",
+      stage: "band",
+      anchor: { x: 100, y: 10 },
+      placement: "below-center",
+      allowHeaderOverflow: true,
+      size: { width: 40, height: 20 },
+      chartWidth: 400,
+      layer: CHART_LAYER_CHART_BUBBLES,
+      gap: 0,
+    });
+
+    expect(layout.left).toBe(80);
+    expect(layout.top).toBe(50);
+  });
+
+  it("shifts above-center and below-center top by gap in opposite directions", () => {
+    const space = spaceAtUiScale1();
+    const gap = 8;
+    const shared = {
+      space,
+      coordSpace: "viewport" as const,
+      stage: "band" as const,
+      anchor: { x: 100, y: 10 },
+      allowHeaderOverflow: true,
+      size: { width: 40, height: 20 },
+      chartWidth: 400,
+      layer: CHART_LAYER_CHART_BUBBLES as typeof CHART_LAYER_CHART_BUBBLES,
+      gap,
+    };
+    const above = layoutChartDomOverlay({
+      ...shared,
+      placement: "above-center",
+    });
+    const below = layoutChartDomOverlay({
+      ...shared,
+      placement: "below-center",
+    });
+
+    expect(above.top).toBe(22);
+    expect(below.top).toBe(58);
+  });
+
+  it("places a center overlay from viewport band coordinates", () => {
+    const space = spaceAtUiScale1();
+    const layout = layoutChartDomOverlay({
+      space,
+      coordSpace: "viewport",
+      stage: "band",
+      anchor: { x: 100, y: 10 },
+      placement: "center",
+      allowHeaderOverflow: true,
+      size: { width: 40, height: 20 },
+      chartWidth: 400,
+      layer: CHART_LAYER_CHART_BUBBLES,
+      gap: 0,
+    });
+
+    expect(layout.left).toBe(80);
+    expect(layout.top).toBe(40);
+  });
+
+  it("keeps content left independent of scrollY when scrollX is applied", () => {
+    const space = createChartSpace({
+      origin,
+      pxPerDay,
+      scrollX: 80,
+      scrollY: 32,
+      uiScale: 1,
+      milestoneBandHeight: 52,
+    });
+    const layout = layoutChartDomOverlay({
+      space,
+      coordSpace: "content",
+      stage: "band",
+      anchor: { x: 200, y: 100 },
+      placement: "above-center",
+      allowHeaderOverflow: true,
+      size: { width: 40, height: 20 },
+      chartWidth: 400,
+      layer: CHART_LAYER_CHART_BUBBLES,
+      gap: 0,
+    });
+
+    expect(layout.left).toBe(100);
+    expect(layout.top).toBe(88);
+  });
+
+  it("uses band hover z-index on the band hover layer", () => {
+    const space = spaceAtUiScale1();
+    const layout = layoutChartDomOverlay({
+      space,
+      coordSpace: "viewport",
+      stage: "band",
+      anchor: { x: 100, y: 10 },
+      placement: "above-center",
+      allowHeaderOverflow: true,
+      size: { width: 40, height: 20 },
+      chartWidth: 400,
+      layer: CHART_LAYER_BAND_HOVER,
+    });
+
+    expect(layout.zIndex).toBe(CHART_LAYER_Z_INDEX_BAND_HOVER);
+  });
+
+  it("does not clamp band overlay below the header when overflow is allowed", () => {
+    const space = spaceAtUiScale1();
+    const layout = layoutChartDomOverlay({
+      space,
+      coordSpace: "viewport",
+      stage: "band",
+      anchor: { x: 100, y: 50 },
+      placement: "above-center",
+      allowHeaderOverflow: true,
+      size: { width: 40, height: 20 },
+      chartWidth: 400,
+      layer: CHART_LAYER_CHART_BUBBLES,
+      gap: 0,
+    });
+
+    expect(layout.top).toBe(70);
+    expect(layout.top).not.toBe(40);
+  });
+
+  it("keeps clamped left at maxLeft when anchor lands exactly on the right edge", () => {
+    const space = spaceAtUiScale1();
+    const layout = layoutChartDomOverlay({
+      space,
+      coordSpace: "viewport",
+      stage: "band",
+      anchor: { x: 180, y: 10 },
+      placement: "above-center",
+      allowHeaderOverflow: true,
+      size: { width: 40, height: 20 },
+      chartWidth: 200,
+      layer: CHART_LAYER_CHART_BUBBLES,
+    });
+
+    expect(layout.left).toBe(160);
   });
 
   it("does not multiply overlay size by uiScale", () => {
