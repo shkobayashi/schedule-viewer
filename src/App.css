@@ -3978,6 +3978,21 @@ button:focus-visible,
   white-space: nowrap;
 }
 
+.milestone-date-chip {
+  pointer-events: none;
+  box-sizing: border-box;
+}
+
+.milestone-date-chip-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  text-align: center;
+}
+
 .timeline-body {
   flex: 1;
   min-height: 0;
