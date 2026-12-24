@@ -82,7 +82,7 @@ import {
 import type { MilestoneBandLayout } from "../features/milestone/model/milestoneBandLayout";
 import type { TimelineLinkPolyline } from "./timelineLinkPolylines";
 import { buildTimelineTaskAnchors } from "./timelineLiveAnchors";
-import { daysBetween } from "./dates";
+import { dateToContentX } from "../shared/chart-space/model/chartDateScale";
 import type { StickyDraw } from "./stickyRows";
 import {
   resolveSpeechBubbleRowKind,
@@ -1304,7 +1304,7 @@ function chartBarBubbleLayoutEnvForVisibility(
   input: ChartBarBubbleVisibilityInput,
 ) {
   const dateToX = (d: Date) =>
-    daysBetween(input.viewStart, d) * input.pxPerDay;
+    dateToContentX(input.viewStart, d, input.pxPerDay);
   const liveAnchors = buildTimelineTaskAnchors({
     visibleRows: input.visibleRows,
     scrollY: input.scrollY,
@@ -1404,7 +1404,7 @@ function chartMilestoneBubbleLayoutEnvForVisibility(
   input: ChartMilestoneBubbleVisibilityInput,
 ) {
   const dateToX = (d: Date) =>
-    daysBetween(input.viewStart, d) * input.pxPerDay;
+    dateToContentX(input.viewStart, d, input.pxPerDay);
   return chartMilestoneBubbleLayoutEnvFromBand({
     bandLayout: input.milestoneBandLayout,
     milestones: input.milestones,
