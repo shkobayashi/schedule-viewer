@@ -54,3 +54,4 @@ test-results/
 # --- Stryker（mutation testing）---
 .stryker-tmp/
 reports/mutation-chart-space.json
+reports/chart-space-table-coverage/

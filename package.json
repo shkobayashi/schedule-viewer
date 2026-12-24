@@ -38,6 +38,7 @@
     "check:architecture-warn": "node scripts/check-architecture-warn.mjs",
     "check:agent-docs": "node scripts/check-agent-docs.mjs",
     "generate:feature-file-index": "node scripts/feature-file-index.mjs --write",
+    "test:chart-space-table-coverage": "node scripts/check-chart-space-table-coverage.mjs",
     "test:coverage": "vitest run --coverage",
     "test:ci": "node scripts/compile-validators.mjs && node --test scripts/*.test.mjs && vitest run --coverage",
     "test": "node scripts/compile-validators.mjs && node --test scripts/*.test.mjs && vitest run",
