@@ -646,7 +646,9 @@ test("shows a first-lane milestone hover date chip above the diamond without cli
     }, { timeout: 15_000 })
     .not.toBeNull();
   if (!pt) throw new Error("milestone missing");
-  const diamondY = (await pointerOnMilestoneDiamond(page, "承認"))?.y ?? pt.y;
+  const diamondPt = await pointerOnMilestoneDiamond(page, "承認");
+  if (!diamondPt) throw new Error("milestone diamond pointer missing");
+  const diamondY = diamondPt.y;
   await page.mouse.move(pt.x, pt.y);
   const hoverChip = page.locator('[data-milestone-date-chip="hover"]');
   await expect(hoverChip).toBeVisible({ timeout: 5_000 });
@@ -655,10 +657,7 @@ test("shows a first-lane milestone hover date chip above the diamond without cli
   expect(chipBox.width).toBeGreaterThan(0);
   expect(chipBox.height).toBeGreaterThan(0);
   const chipBottom = chipBox.y + chipBox.height;
-  const chipTop = chipBox.y;
-  const aboveDiamond = chipBottom <= diamondY;
-  const extendsAboveChartBody = chipTop < bodyBox.y;
-  expect(aboveDiamond || extendsAboveChartBody).toBe(true);
+  expect(chipBottom < diamondY).toBe(true);
 });
 
 test("hides the milestone date chip when the pointer leaves", async ({ page }) => {
