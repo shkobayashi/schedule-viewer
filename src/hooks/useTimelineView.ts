@@ -124,13 +124,12 @@ export function useTimelineView(
     (newPx: number, anchorX: number) => {
       const clamped = clamp(newPx, MIN_PX_PER_DAY, MAX_PX_PER_DAY);
       const anchorDate = xToDate(anchorX);
-      const anchorDayIdx = daysBetween(drawStart, anchorDate);
       const nextExtra = extraDaysForPxPerDay(clamped);
       const nextTotal = prefixDays + baseTotalDays + nextExtra;
       const nextMaxScroll = Math.max(0, nextTotal * clamped - viewportWidth);
       setPxPerDay(clamped);
       setScrollX(
-        clamp(anchorDayIdx * clamped - anchorX, 0, nextMaxScroll),
+        clamp(dateToContentX(drawStart, anchorDate, clamped) - anchorX, 0, nextMaxScroll),
       );
     },
     [

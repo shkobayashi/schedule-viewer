@@ -682,6 +682,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `rejects when all tasks already have the tag` | EDIT-04 |
 | 同上 | `adds tag only to tasks that do not have it` | EDIT-04 |
 | 同上 | `rejects a cycle for the whole apply` | EDIT-04, EDIT-05 |
+| `src/hooks/useTimelineView.zoom.test.ts` | `keeps the zoom anchor day at the same viewport x after changing pxPerDay` | — |
 | `appKeyboard.test.ts` | `shifts dates when multiple tasks are selected without a primary id` | EDIT-03, EDIT-04 |
 | 同上 | `deletes when multiple tasks are selected` | EDIT-01, EDIT-09 |
 | `baselineDiffsConnections.test.ts` | `classifies screen-only removal as 画面のみ` / `mergeBaselineConnections` の片側削除と両側追加 | SYNC-01, FILE-07 |
