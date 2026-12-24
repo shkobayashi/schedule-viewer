@@ -356,6 +356,7 @@ import {
   milestonesForExport,
 } from "./model/exportView";
 import { addDays, daysBetween, isoDateAtChartX, parseDate } from "./model/dates";
+import { dateToContentX } from "./shared/chart-space/model/chartDateScale";
 import { resizeEndIso, resizeStartIso } from "./model/dragDates";
 import {
   layoutMilestoneBand,
@@ -2989,9 +2990,11 @@ function App() {
       }
       const chartWidth = timelineWidthRef.current;
       const timeline = timelineViewFitRef.current;
-      const barLeft =
-        daysBetween(timeline.timelineStart, parseDate(row.task.start)) *
-        timeline.pxPerDay;
+      const barLeft = dateToContentX(
+        timeline.timelineStart,
+        parseDate(row.task.start),
+        timeline.pxPerDay,
+      );
       const barRight =
         barLeft +
         taskBarWidthPx(row.task, dateToXRef.current, timeline.pxPerDay);
