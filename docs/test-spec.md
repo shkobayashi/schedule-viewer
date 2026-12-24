@@ -1,6 +1,6 @@
 # テスト仕様
 
-何を自動で確かめ、何を手で確かめるかを定める。機能 ID は [外部仕様](external-spec.md#機能) のものである。Vitest の Node 側のテスト名は、各 `src/model/*.test.ts` と `src/features/speech-bubble/**/*.test.ts` と `src/features/milestone/**/*.test.ts` の `it` と、`src-tauri/src/lib.rs`、`src-tauri/src/recent_files.rs`、`src-tauri/src/json_skills.rs`、`src-tauri/src/mcp_app_data.rs`、`src-tauri/src/mcp_stdio.rs`、`src-tauri/src/schedule_drop.rs`、および Windows では `src-tauri/src/mcp_bridge_windows.rs` の `#[test]` の名前である。Rust の統合試験は `src-tauri/tests/mcp_stdio_client.rs` と `src-tauri/tests/mcp_running_app.rs` の `#[test]` 名を [Rust 表](#rust) に書く。jsdom 側は `src/**/*.test.tsx` の `it` 名を [自動テスト一覧](#自動テスト一覧) の Vitest 表に書く。
+何を自動で確かめ、何を手で確かめるかを定める。機能 ID は [外部仕様](external-spec.md#機能) のものである。Vitest の Node 側のテスト名は、各 `src/model/*.test.ts` と `src/shared/chart-space/**/*.test.ts` と `src/features/speech-bubble/**/*.test.ts` と `src/features/milestone/**/*.test.ts` の `it` と、`src-tauri/src/lib.rs`、`src-tauri/src/recent_files.rs`、`src-tauri/src/json_skills.rs`、`src-tauri/src/mcp_app_data.rs`、`src-tauri/src/mcp_stdio.rs`、`src-tauri/src/schedule_drop.rs`、および Windows では `src-tauri/src/mcp_bridge_windows.rs` の `#[test]` の名前である。Rust の統合試験は `src-tauri/tests/mcp_stdio_client.rs` と `src-tauri/tests/mcp_running_app.rs` の `#[test]` 名を [Rust 表](#rust) に書く。jsdom 側は `src/**/*.test.tsx` の `it` 名を [自動テスト一覧](#自動テスト一覧) の Vitest 表に書く。
 
 ## 方針
 
@@ -597,6 +597,14 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `keeps two catalogs when deleting one selection only clears the selected id` | SET-03, SET-03b |
 | 同上 | `migrates legacy body and label keys once` | SET-03 |
 | `useAppCalendar.clearedNotice.test.ts` | `shows the cleared sentence when the selected catalog disappears` | SET-03c |
+| `src/shared/chart-space/model/chartCoordinates.test.ts` | `names the five chart coordinate spaces` | — |
+| `src/shared/chart-space/model/chartLayers.test.ts` | `lists chart layers from header through explain balloons` | — |
+| 同上 | `keeps explain balloons above chart bubbles and band hover` | — |
+| `src/shared/chart-space/model/chartLayoutTokens.test.ts` | `uses 40px as the unscaled chart header height` | — |
+| 同上 | `rounds the header height at 100 percent to 40` | — |
+| 同上 | `rounds the header height at 200 percent to 80` | — |
+| 同上 | `rounds the header height at 150 percent to 60` | — |
+| 同上 | `rounds the header height at 125 percent to 50` | — |
 | `chartCatalogDisplay.test.ts` | `uses workspace calendar when bound even if the entry still has a library selection` | SET-03, FILE-10 |
 | `mcpCalendarAction.test.ts` | `clear deselects without importing or saving workspace` | MCP-01, SET-03 |
 | 同上 | `refuses clear while bound to a workspace file` | MCP-01, SET-03 |
