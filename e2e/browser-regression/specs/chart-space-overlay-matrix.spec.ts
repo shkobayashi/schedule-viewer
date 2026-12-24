@@ -7,7 +7,7 @@ import {
   SPEECH_BUBBLE_DEFAULT_DY,
   SPEECH_BUBBLE_DEFAULT_WIDTH,
 } from "../../../src/features/speech-bubble/model/bubbles.ts";
-import { addDays, daysBetween, parseDate } from "../../../src/model/dates.ts";
+import { daysBetween, parseDate } from "../../../src/model/dates.ts";
 import { computeTimelineRange, taskBarWidthPx } from "../../../src/model/timeline.ts";
 import {
   type ChartSpaceMatrixCell,
