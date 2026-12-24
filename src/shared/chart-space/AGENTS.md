@@ -22,7 +22,7 @@
 
 ## 寸法
 
-寸法の正本は JavaScript である。ヘッダー高さの基準は 40px（100% 表示倍率）である。表示倍率を掛けて丸めた値を CSS 変数 `--chart-header-height` に書く。トークンは [model/chartLayoutTokens.ts](model/chartLayoutTokens.ts) にある。PR 1 のこのコミット群ではトークンだけを置き、画面への配線は後続ステップで行う。
+寸法の正本は JavaScript である。ヘッダー高さの基準は 40px（100% 表示倍率）である。`scaledChartHeaderHeight` で表示倍率を掛けて丸めた値を、アプリ起動時の `App.tsx` が CSS 変数 `--chart-header-height` に書く。サイドバーとタイムラインのヘッダー DOM は `var(--chart-header-height)` を読む。`layoutSizes.ts` の `scaledLayoutSizes` も同じ関数から `headerHeight` を返し、Konva・書き出しと揃える。トークンは [model/chartLayoutTokens.ts](model/chartLayoutTokens.ts) にある。
 
 ## フェーズ分け（全4本の PR）
 

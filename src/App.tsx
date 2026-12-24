@@ -736,7 +736,11 @@ function App() {
 
   useEffect(() => {
     document.documentElement.style.setProperty("--s", String(uiScale));
-  }, [uiScale]);
+    document.documentElement.style.setProperty(
+      "--chart-header-height",
+      `${headerHeight}px`,
+    );
+  }, [uiScale, headerHeight]);
 
   useEffect(() => {
     const node = timelineAreaRef.current;

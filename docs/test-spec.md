@@ -605,6 +605,12 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `rounds the header height at 200 percent to 80` | — |
 | 同上 | `rounds the header height at 150 percent to 60` | — |
 | 同上 | `rounds the header height at 125 percent to 50` | — |
+| `src/shared/chart-space/model/chartHeaderCss.guard.test.ts` | `reads sidebar and timeline header height from the chart header css variable` | — |
+| 同上 | `does not keep a 48px layout header height` | — |
+| `layoutSizes.test.ts` | `uses 40 as the layout header height` | — |
+| 同上 | `scales the header height to 40 at uiScale 1` | — |
+| 同上 | `scales the header height to 80 at uiScale 2` | — |
+| 同上 | `matches chart-space rounded header height` | — |
 | `chartCatalogDisplay.test.ts` | `uses workspace calendar when bound even if the entry still has a library selection` | SET-03, FILE-10 |
 | `mcpCalendarAction.test.ts` | `clear deselects without importing or saving workspace` | MCP-01, SET-03 |
 | 同上 | `refuses clear while bound to a workspace file` | MCP-01, SET-03 |
@@ -2531,6 +2537,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `timelineExplainLiveAnchorsRef.test.ts` | `replaces the ref map with live anchors` | MCP-01 |
 | `timelineLightningPolyline.test.ts` | `starts and ends on today x at top and body bottom` | VIEW-04 |
 | `timelineDragDateChipMetrics.test.ts` | `scales chip typography with header height` | EDIT-02 |
+| 同上 | `scales chip typography when header height is twice the layout header` | EDIT-02 |
 | `src/features/milestone/model/timelineBodyGuideMilestones.test.ts` | `keeps milestones with guide lines and band layout` | VIEW-04 |
 | `baselineDiffsClassification.test.ts` | `treats conflicting labels as conflicts` | MCP-01 |
 | `documentSnapshot.test.ts` | `cloneSnapshot preserves documentToJson equality` | FILE-02 |
@@ -2551,6 +2558,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `uses OS preference when set to system` | SET-04 |
 | 同上 | `ignores OS when light or dark is chosen` | SET-04 |
 | `exportHtml.test.ts` | `uses dark palette when colorScheme is dark` | SET-04, EXPORT-01 |
+| 同上 | `uses a 40px header scale of 1 when header height is 40` | EXPORT-01 |
 | `validateCalendar.test.ts` | `rejects the same date in nonWorkingDays and workingDays` | SET-03 |
 | 同上 | `rejects a duplicate date inside nonWorkingDays` | SET-03 |
 | 同上 | `rejects duplicate weekends` | SET-03 |
@@ -2797,7 +2805,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `validationMessages.ts` | 文言の組み立ては未テスト |
 | `errors.ts` | `errors.test.ts` が `errorMessage` をテストする |
 | `timelineVisibleDays.ts` | 未テスト |
-| `layoutSizes.ts` | 未テスト |
+| `layoutSizes.ts` | `layoutSizes.test.ts` がヘッダー高さ（40px 基準と `scaledChartHeaderHeight` との一致）をテストしている |
 | `src/components/`、`src/hooks/`、`App.tsx` | 検索、絞り込み、エラー表示、メニュー、パレット、ショートカットの DOM は `searchErrorKeys.dom.test.tsx` がテストしている。設定、階層、差分列の DOM は `settingsHierarchyDiff.dom.test.tsx` と `settingsDesktopChrome.dom.test.tsx` がテストしている。Issue #548 の `App.dom.test.tsx` は `App.tsx` 配線上で workspace 操作と外部反映を mock の Tauri・ディスクで見る。`App.flows.dom.test.tsx` は同じ条件でパレット、保存、取り消し、設定、書き出しなどの配線を追加で見る。`settingsHierarchyDiff.dom.test.tsx` はハーネス上の部品を見ており、`App.tsx` への配線までは見ない。Konva の描画、Tauri のダイアログ、ファイルの監視は手で確かめる。キーの判断、チャートの当たり、保存の直列化、起動の世代、監視の停止は純粋関数としてもテストしている |
 
 足すなら、手間のわりに効果が大きい次の順がよい。
