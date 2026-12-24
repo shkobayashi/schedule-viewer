@@ -7,8 +7,8 @@ import {
   bootNormalPage,
   dismissBlockingUi,
   fullSchedulePath,
+  chartSpaceMilestoneMatrixSchedulePath,
   openScheduleFile,
-  playgroundSchedulePath,
   readChartScrollXProbe,
   readHeaderGridSpacing,
   waitForFitToWidthSettled,
@@ -213,7 +213,7 @@ test("keeps playground milestone diamond vertical screen rect while dragging hor
 }) => {
   test.setTimeout(300_000);
   requireKonva();
-  await openScheduleFile(page, playgroundSchedulePath);
+  await openScheduleFile(page, chartSpaceMilestoneMatrixSchedulePath);
   await waitForTitle(page, "AI活用PoC推進プロジェクト（playground）");
   await page.locator(".timeline-body").waitFor({ state: "visible" });
   await page

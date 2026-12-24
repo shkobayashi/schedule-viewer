@@ -1,5 +1,5 @@
 import type { Page } from "playwright/test";
-import playgroundSchedule from "../../../examples/playground.schedule.json" with {
+import chartSpaceMilestoneMatrixFixture from "../fixtures/chart-space-milestone-matrix.schedule.json" with {
   type: "json",
 };
 import { addDays, daysBetween, parseDate } from "../../../src/model/dates.ts";
@@ -53,8 +53,8 @@ export type PlaygroundMilestoneMatrixCell = {
 };
 
 export const PLAYGROUND_TIMELINE_RANGE = computeTimelineRange(
-  playgroundSchedule.categories ?? [],
-  playgroundSchedule.milestones,
+  chartSpaceMilestoneMatrixFixture.categories ?? [],
+  chartSpaceMilestoneMatrixFixture.milestones,
   "2026-12-24",
 );
 export const PLAYGROUND_TIMELINE_START = PLAYGROUND_TIMELINE_RANGE.timelineStart;
@@ -729,9 +729,9 @@ export function playgroundMilestoneLayoutCenterY(
 }
 
 function milestoneRecordByName(name: string) {
-  const milestone = playgroundSchedule.milestones.find((entry) => entry.name === name);
+  const milestone = chartSpaceMilestoneMatrixFixture.milestones.find((entry) => entry.name === name);
   if (milestone == null) {
-    throw new Error(`playground milestone missing: ${name}`);
+    throw new Error(`chart-space milestone matrix fixture milestone missing: ${name}`);
   }
   return milestone;
 }
@@ -740,10 +740,12 @@ export function bandLayoutForPlayground(pxPerDay: number, uiScale: number) {
   const fontSize = Math.round(11 * uiScale);
   const diamondSize = Math.max(8, Math.round(11 * uiScale));
   const laneHeight = Math.round(26 * uiScale);
-  const visibleGroupIds = new Set(playgroundSchedule.milestoneGroups.map((group) => group.id));
+  const visibleGroupIds = new Set(
+    chartSpaceMilestoneMatrixFixture.milestoneGroups.map((group) => group.id),
+  );
   return layoutMilestoneBand(
-    playgroundSchedule.milestoneGroups,
-    playgroundSchedule.milestones,
+    chartSpaceMilestoneMatrixFixture.milestoneGroups,
+    chartSpaceMilestoneMatrixFixture.milestones,
     visibleGroupIds,
     pxPerDay,
     fontSize,

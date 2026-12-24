@@ -2934,6 +2934,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `src/sample/schedule.ts` | タイトル「AI活用PoC推進プロジェクト」。マイルストン 3、カテゴリ 5、グループ 11、タスク 16。割り当てなし 3、ノート 1。前後関係に循環は無い | `npm run check:schedule` |
 | `src/sample/members.ts` | メンバー 4人 | 専用の check は無い。初回の起動時に、カタログとして一度だけ入れる |
 | `examples/playground.schedule.json` | サンプルと同じタスク構成（ノート無し）。マイルストン帯は3グループ・長い名前・同日重なり用。`tsx scripts/write-playground-schedule.ts` で再生成 | 引数なしの `check:schedule` では見ない |
+| `e2e/browser-regression/fixtures/chart-space-milestone-matrix.schedule.json` | 画面行列のマイルストン試験だけが開く。`examples/playground.schedule.json` と同構成で、契約締結は `2026-09-24`、データ連携試験完了・UAT開始宣言・ステークホルダー合意形成は `2026-10-17`、他マイルストン日付は playground と同じ | 引数なしの check では見ない |
 | `examples/playground.members.json` | サンプルと同じ4人 | `npm run check:members` |
 | `examples/jp-2026.calendar.json` | 土日と、非稼働日 18件。振替出勤は空 | `npm run check:calendar` |
 | `examples/lightning/workspace.json` | 四つの扱いと一覧に無い `id` の折れと赤。開始前・期間中・終了後は今日が 2026-10-23 から 2026-11-01 のあいだ。終了が今日の行は 2026-10-25 | 引数なしの check では見ない |

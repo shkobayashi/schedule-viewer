@@ -35,6 +35,7 @@ import {
   bootNormalPage,
   dismissBlockingUi,
   fullSchedulePath,
+  chartSpaceMilestoneMatrixSchedulePath,
   openScheduleFile,
   playgroundSchedulePath,
   readChartScrollXProbe,
@@ -1057,7 +1058,7 @@ test.describe("playground milestone chart-space matrix", () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await bootNormalPage(page, 5173, { clearLocalStorage: true });
-    await openScheduleFile(page, playgroundSchedulePath);
+    await openScheduleFile(page, chartSpaceMilestoneMatrixSchedulePath);
     await waitForTitle(page, "AI活用PoC推進プロジェクト（playground）");
     await page.locator(".timeline-body").waitFor({ state: "visible" });
     await page
