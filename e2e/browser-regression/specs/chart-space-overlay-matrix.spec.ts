@@ -1,9 +1,14 @@
 import { expect, test, type Page } from "playwright/test";
+import fullRegressionSchedule from "../../../examples/regression/full.schedule.json" with {
+  type: "json",
+};
 import {
   SPEECH_BUBBLE_DEFAULT_DX,
   SPEECH_BUBBLE_DEFAULT_DY,
   SPEECH_BUBBLE_DEFAULT_WIDTH,
 } from "../../../src/features/speech-bubble/model/bubbles.ts";
+import { addDays, daysBetween, parseDate } from "../../../src/model/dates.ts";
+import { computeTimelineRange, taskBarWidthPx } from "../../../src/model/timeline.ts";
 import {
   type ChartSpaceMatrixCell,
   type ChartSpaceMatrixTarget,
@@ -32,6 +37,7 @@ import {
   fullSchedulePath,
   openScheduleFile,
   readChartScrollXProbe,
+  readHeaderGridSpacing,
   readMovableHeaderClientX,
   waitForTitle,
 } from "../helpers/session.ts";
@@ -40,6 +46,45 @@ const CHART_BAR_OVERLAY = ".chart-bar-bubbles-overlay";
 const CHART_MILESTONE_OVERLAY = ".chart-milestone-bubbles-overlay";
 const SCROLL_AFTER_MIN_DELTA = 48;
 const DRAG_DELTA_X = 24;
+const LAYOUT_BAR_HEIGHT = 20;
+
+const REGRESSION_TIMELINE_RANGE = computeTimelineRange(
+  fullRegressionSchedule.categories,
+  fullRegressionSchedule.milestones,
+  "2026-12-24",
+);
+const REGRESSION_TIMELINE_START = REGRESSION_TIMELINE_RANGE.timelineStart;
+
+const MATRIX_BAR_TASK_DATES: Record<
+  string,
+  { id: string; start: string; end: string }
+> = {
+  調査: {
+    id: "e1000001-0000-4000-8000-000000000001",
+    start: "2026-04-01",
+    end: "2026-04-03",
+  },
+  設計: {
+    id: "e1000001-0000-4000-8000-000000000002",
+    start: "2026-04-04",
+    end: "2026-04-08",
+  },
+};
+
+const KONVA_STAGE_COLLECTOR = `(() => {
+  const globalKonva = window.Konva;
+  if (globalKonva && globalKonva.stages && globalKonva.stages.length) {
+    return globalKonva.stages;
+  }
+  const stages = [];
+  for (const canvas of document.querySelectorAll("canvas")) {
+    if (canvas.konvaStage) stages.push(canvas.konvaStage);
+    const internal = canvas._canvas;
+    const fromInternal = internal && (internal.getStage ? internal.getStage() : internal.stage);
+    if (fromInternal) stages.push(fromInternal);
+  }
+  return stages;
+})()`;
 
 type TargetBubble = {
   bubbleId: string;
@@ -89,6 +134,314 @@ function targetCenter(rect: ChartScreenRect): { x: number; y: number } {
     x: Math.round((rect.left + rect.right) / 2),
     y: Math.round((rect.top + rect.bottom) / 2),
   };
+}
+
+type DayViewHorizontalMetrics = {
+  pxPerDay: number;
+  scrollX: number;
+  bodyStageLeft: number;
+};
+
+type DayViewHeaderColumnProbe = {
+  lineViewportX: number;
+  lineClientX: number;
+  month: number;
+  day: number;
+};
+
+async function readDayViewHeaderColumnProbe(page: Page): Promise<{
+  dayColumns: DayViewHeaderColumnProbe[];
+  bodyStageLeft: number;
+}> {
+  return page.evaluate((collector) => {
+    let bodyStageLeft = 0;
+    const dayColumns: DayViewHeaderColumnProbe[] = [];
+    const stages = eval(collector) as Array<{
+      container?: () => HTMLElement | null;
+      find: (selector: string) => Array<{
+        text?: () => string;
+        x?: () => number;
+      }>;
+    }>;
+    for (const stage of stages) {
+      const container = stage.container?.();
+      if (!(container instanceof HTMLElement)) continue;
+      if (container.closest(".timeline-header")) {
+        const stageRect = container.getBoundingClientRect();
+        for (const node of stage.find("Text")) {
+          const text = node.text?.() ?? "";
+          const match = text.match(/^(\d+)\/(\d+)\s/);
+          if (!match) continue;
+          const lineViewportX = (node.x?.() ?? 0) - 2;
+          dayColumns.push({
+            lineViewportX,
+            lineClientX: stageRect.left + lineViewportX,
+            month: Number(match[1]),
+            day: Number(match[2]),
+          });
+        }
+      }
+      if (container.closest(".timeline-body")) {
+        bodyStageLeft = container.getBoundingClientRect().left;
+      }
+    }
+    if (dayColumns.length < 2) {
+      throw new Error("day view header columns unavailable");
+    }
+    dayColumns.sort((a, b) => a.lineClientX - b.lineClientX);
+    return { dayColumns, bodyStageLeft };
+  }, KONVA_STAGE_COLLECTOR);
+}
+
+function pxPerDayFromHeaderClientColumns(columns: DayViewHeaderColumnProbe[]): number {
+  const clientDeltas: number[] = [];
+  for (let index = 1; index < columns.length; index += 1) {
+    const delta = columns[index].lineClientX - columns[index - 1].lineClientX;
+    if (delta > 0) clientDeltas.push(delta);
+  }
+  if (clientDeltas.length === 0) {
+    throw new Error("day view pxPerDay could not be read from header");
+  }
+  clientDeltas.sort((a, b) => a - b);
+  return clientDeltas[Math.floor(clientDeltas.length / 2)]!;
+}
+
+function scrollXFromHeaderColumns(
+  timelineStart: Date,
+  pxPerDay: number,
+  columns: DayViewHeaderColumnProbe[],
+): number {
+  let year = 2026;
+  let previousDate: Date | null = null;
+  const scrollCandidates: number[] = [];
+  for (const column of columns) {
+    let date = new Date(Date.UTC(year, column.month - 1, column.day));
+    if (previousDate != null && date.getTime() <= previousDate.getTime()) {
+      year += 1;
+      date = new Date(Date.UTC(year, column.month - 1, column.day));
+    }
+    previousDate = date;
+    const contentX = daysBetween(timelineStart, date) * pxPerDay;
+    scrollCandidates.push(contentX - column.lineViewportX);
+  }
+  scrollCandidates.sort((a, b) => a - b);
+  return scrollCandidates[Math.floor(scrollCandidates.length / 2)]!;
+}
+
+async function readDayViewHorizontalMetrics(
+  page: Page,
+  timelineStart: Date,
+): Promise<DayViewHorizontalMetrics> {
+  const probe = await readDayViewHeaderColumnProbe(page);
+  const pxPerDayFromGrid = await readHeaderGridSpacing(page);
+  const pxPerDayFromHeader = pxPerDayFromHeaderClientColumns(probe.dayColumns);
+  const pxPerDay = pxPerDayFromGrid ?? pxPerDayFromHeader;
+  const scrollX = scrollXFromHeaderColumns(
+    timelineStart,
+    pxPerDay,
+    probe.dayColumns,
+  );
+  return { pxPerDay, scrollX, bodyStageLeft: probe.bodyStageLeft };
+}
+
+async function readTaskRowScreenRect(page: Page, taskName: string): Promise<ChartScreenRect> {
+  const dates = MATRIX_BAR_TASK_DATES[taskName];
+  if (dates == null) {
+    throw new Error(`matrix bar task dates missing: ${taskName}`);
+  }
+  return readDomScreenRect(
+    page,
+    `.sidebar-row.task[data-task-id="${dates.id}"]`,
+  );
+}
+
+async function readMatrixBarVerticalEdgesFromRow(
+  page: Page,
+  taskName: string,
+  rowRect: ChartScreenRect,
+): Promise<{ top: number; bottom: number }> {
+  const rowCenterY = Math.round((rowRect.top + rowRect.bottom) / 2);
+  return page.evaluate(
+    ({ name, centerY, collector, layoutBarHeight }) => {
+      const uiScaleRaw = getComputedStyle(document.documentElement)
+        .getPropertyValue("--s")
+        .trim();
+      const uiScale = Number(uiScaleRaw) || 1;
+      const expectedBarHeight = Math.round(layoutBarHeight * uiScale);
+      const taskRows = [...document.querySelectorAll(".sidebar-row.task")];
+      const rowIndex = taskRows.findIndex((el) => el.textContent?.includes(name));
+      const stages = eval(collector) as Array<{
+        container?: () => HTMLElement | null;
+        find: (selector: string) => Array<{
+          width?: () => number;
+          height?: () => number;
+          getAbsoluteTransform?: () => {
+            point: (pt: { x: number; y: number }) => { x: number; y: number };
+          };
+        }>;
+      }>;
+      const minBarWidth = 12;
+      const rectScreenBox = (
+        stageRect: DOMRect,
+        rect: {
+          width?: () => number;
+          height?: () => number;
+          getAbsoluteTransform?: () => {
+            point: (pt: { x: number; y: number }) => { x: number; y: number };
+          };
+        },
+      ) => {
+        const w = rect.width?.() ?? 0;
+        const h = rect.height?.() ?? 0;
+        const transform = rect.getAbsoluteTransform?.();
+        const topLeft = transform?.point({ x: 0, y: 0 }) ?? { x: 0, y: 0 };
+        const bottomRight = transform?.point({ x: w, y: h }) ?? { x: w, y: h };
+        return {
+          w,
+          h,
+          top: stageRect.top + Math.min(topLeft.y, bottomRight.y),
+          bottom: stageRect.top + Math.max(topLeft.y, bottomRight.y),
+        };
+      };
+      const groupCenterY = (
+        stageRect: DOMRect,
+        group: {
+          find: (selector: string) => Array<{
+            width?: () => number;
+            height?: () => number;
+            getAbsoluteTransform?: () => {
+              point: (pt: { x: number; y: number }) => { x: number; y: number };
+            };
+          }>;
+        },
+      ) => {
+        let bestBody: ReturnType<typeof rectScreenBox> | null = null;
+        for (const rect of group.find("Rect")) {
+          const box = rectScreenBox(stageRect, rect);
+          if (box.w < minBarWidth || box.h !== expectedBarHeight) continue;
+          if (!bestBody || box.w > bestBody.w) bestBody = box;
+        }
+        return bestBody == null ? null : (bestBody.top + bestBody.bottom) / 2;
+      };
+      for (const stage of stages) {
+        const container = stage.container?.();
+        if (!(container instanceof HTMLElement)) continue;
+        if (!container.closest(".timeline-body")) continue;
+        const stageRect = container.getBoundingClientRect();
+        const taskBars = stage.find(".task-bar") as Array<{
+          find: (selector: string) => Array<{
+            width?: () => number;
+            height?: () => number;
+            getAbsoluteTransform?: () => {
+              point: (pt: { x: number; y: number }) => { x: number; y: number };
+            };
+          }>;
+        }>;
+        const rankedGroups = taskBars
+          .map((group) => ({
+            group,
+            centerY: groupCenterY(stageRect, group),
+          }))
+          .filter((entry): entry is { group: (typeof taskBars)[number]; centerY: number } =>
+            entry.centerY != null,
+          )
+          .sort((a, b) => a.centerY - b.centerY);
+        if (rankedGroups.length === 0) continue;
+        const pick =
+          rowIndex >= 0 && rowIndex < rankedGroups.length
+            ? rankedGroups[rowIndex]!
+            : rankedGroups.reduce((best, entry) =>
+                Math.abs(entry.centerY - centerY) < Math.abs(best.centerY - centerY)
+                  ? entry
+                  : best,
+              rankedGroups[0]!);
+        let bestBody: ReturnType<typeof rectScreenBox> | null = null;
+        for (const rect of pick.group.find("Rect")) {
+          const box = rectScreenBox(stageRect, rect);
+          if (box.w < minBarWidth || box.h !== expectedBarHeight) continue;
+          if (!bestBody || box.w > bestBody.w) bestBody = box;
+        }
+        if (bestBody != null) {
+          return {
+            top: Math.round(bestBody.top),
+            bottom: Math.round(bestBody.bottom),
+          };
+        }
+      }
+      const barHeight = Math.round(layoutBarHeight * uiScale);
+      const top = Math.round(centerY - barHeight / 2);
+      return { top, bottom: top + barHeight };
+    },
+    {
+      name: taskName,
+      centerY: rowCenterY,
+      collector: KONVA_STAGE_COLLECTOR,
+      layoutBarHeight: LAYOUT_BAR_HEIGHT,
+    },
+  );
+}
+
+function expectedBarScreenRect(input: {
+  timelineStart: Date;
+  start: string;
+  end: string;
+  pxPerDay: number;
+  scrollX: number;
+  bodyStageLeft: number;
+  rowRect: ChartScreenRect;
+  verticalEdges: { top: number; bottom: number };
+  uiScale: number;
+  dragDeltaX: number;
+}): ChartScreenRect {
+  const top = input.verticalEdges.top;
+  const bottom = input.verticalEdges.bottom;
+  const startDate = parseDate(input.start);
+  const dateToContentX = (d: Date) =>
+    daysBetween(input.timelineStart, d) * input.pxPerDay;
+  const contentLeft = dateToContentX(startDate);
+  const barWidth = taskBarWidthPx(
+    { start: input.start, end: input.end },
+    dateToContentX,
+    input.pxPerDay,
+  );
+  const viewportLeft = contentLeft - input.scrollX + input.dragDeltaX;
+  const left = Math.round(input.bodyStageLeft + viewportLeft);
+  const right = Math.round(left + barWidth);
+  return {
+    left,
+    top,
+    right,
+    bottom,
+    width: right - left,
+    height: bottom - top,
+  };
+}
+
+async function readExpectedBarScreenRect(
+  page: Page,
+  taskName: string,
+  uiScale: number,
+  dragDeltaX: number,
+): Promise<ChartScreenRect> {
+  const dates = MATRIX_BAR_TASK_DATES[taskName];
+  if (dates == null) {
+    throw new Error(`matrix bar task dates missing: ${taskName}`);
+  }
+  const metrics = await readDayViewHorizontalMetrics(page, REGRESSION_TIMELINE_START);
+  const rowRect = await readTaskRowScreenRect(page, taskName);
+  const verticalEdges = await readMatrixBarVerticalEdgesFromRow(page, taskName, rowRect);
+  return expectedBarScreenRect({
+    timelineStart: REGRESSION_TIMELINE_START,
+    start: dates.start,
+    end: dates.end,
+    pxPerDay: metrics.pxPerDay,
+    scrollX: metrics.scrollX,
+    bodyStageLeft: metrics.bodyStageLeft,
+    rowRect,
+    verticalEdges,
+    uiScale,
+    dragDeltaX,
+  });
 }
 
 async function readMilestoneDiamondGeometricSize(
@@ -684,6 +1037,17 @@ test("keeps chart bubble tail anchors on bar and diamond attach points across th
     assertAttachOnEdge(bubble.attachSide, anchor, measuredTarget);
     if (cell.target.kind === "bar") {
       assertAnchorWithinBar(anchor, measuredTarget);
+      const dragDeltaX = cell.gesture === "drag" ? DRAG_DELTA_X : 0;
+      const expectedBar = await readExpectedBarScreenRect(
+        page,
+        cell.target.taskName,
+        cell.scale.uiScale,
+        dragDeltaX,
+      );
+      expect(measuredTarget.left).toBe(expectedBar.left);
+      expect(measuredTarget.top).toBe(expectedBar.top);
+      expect(measuredTarget.right).toBe(expectedBar.right);
+      expect(measuredTarget.bottom).toBe(expectedBar.bottom);
     }
     if (cell.target.kind === "milestone") {
       const pointer = await pointerOnMilestoneDiamond(page, cell.target.milestoneName);
