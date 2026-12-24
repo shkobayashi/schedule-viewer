@@ -2,6 +2,7 @@ import {
   useCallback,
   useLayoutEffect,
   useMemo,
+  useRef,
   useState,
   type MutableRefObject,
 } from "react";
@@ -74,7 +75,10 @@ import { ChartMilestoneBubbles } from "../features/speech-bubble/components/Char
 import { SidebarBubbles } from "../features/speech-bubble/components/SidebarBubbles";
 import type { BubbleBorderWidth } from "../model/viewPreferences";
 import type { SpeechBubble } from "../model/types";
-import { createChartSpace } from "../shared/chart-space/model/chartDateScale";
+import {
+  createChartSpace,
+  type ChartStageRects,
+} from "../shared/chart-space/model/chartDateScale";
 import { ChartSpaceProvider } from "../shared/chart-space/components/ChartSpaceProvider";
 
 type TimelineProps = {
@@ -340,6 +344,7 @@ export function Timeline({
     [headerHeight],
   );
   const scale = headerHeight / LAYOUT_HEADER_HEIGHT;
+  const chartStageRectsRef = useRef<ChartStageRects>({});
   const chartSpace = useMemo(
     () =>
       createChartSpace({
@@ -349,6 +354,7 @@ export function Timeline({
         scrollY,
         uiScale,
         milestoneBandHeight,
+        stageRects: chartStageRectsRef.current,
       }),
     [timelineStart, pxPerDay, scrollX, scrollY, uiScale, milestoneBandHeight],
   );
@@ -842,7 +848,8 @@ export function Timeline({
     milestones: bandMilestones,
     milestoneCenterYById: milestoneBandLayout.centerYById,
     milestoneDisplayLabels: milestoneBandLayout.displayLabels,
-    dateToX,
+    dateToViewportX: chartSpace.dateToViewportX,
+    chartStageRectsRef,
     milestoneDiamondSize,
     milestoneFontSize,
     liveAnchors,

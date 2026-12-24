@@ -25,6 +25,7 @@ import { ExplanationTrialMilestonesLayer } from "./ExplanationTrialMilestonesLay
 import type { ExplanationTrialMilestoneLayout } from "../../../model/explainOverlayPatterns";
 import { lockKonvaDragAxis } from "../../../shared/chart-space/components/lockKonvaDragAxis";
 import { useChartSpace } from "../../../shared/chart-space/components/useChartSpace";
+import { clientToStage } from "../../../shared/chart-space/model/chartClientMap";
 import { milestoneDragDeltaDays } from "../model/milestoneDragDeltaDays";
 
 /** Konva の dblClickWindow と同じ。 */
@@ -86,7 +87,7 @@ export function MilestoneBand({
   explanationTrialMilestones = [],
   milestoneIdsWithTrialMove,
 }: MilestoneBandProps) {
-  const { dateToViewportX } = useChartSpace();
+  const { dateToViewportX, stageRects } = useChartSpace();
   return (
     <div className="milestone-band" style={{ height }} ref={containerRef}>
       <Stage
@@ -96,9 +97,22 @@ export function MilestoneBand({
         onContextMenu={(e) => {
           e.evt.preventDefault();
           if (linkMode) return;
-          const pos = e.target.getStage()?.getPointerPosition();
-          if (!pos) return;
-          onEmptyContextMenu(pos.x, e.evt.clientX, e.evt.clientY, pos.y);
+          const bandOrigin = stageRects?.band;
+          let chartX: number;
+          let bandY: number;
+          if (bandOrigin) {
+            ({ x: chartX, y: bandY } = clientToStage(
+              e.evt.clientX,
+              e.evt.clientY,
+              bandOrigin,
+            ));
+          } else {
+            const pos = e.target.getStage()?.getPointerPosition();
+            if (!pos) return;
+            chartX = pos.x;
+            bandY = pos.y;
+          }
+          onEmptyContextMenu(chartX, e.evt.clientX, e.evt.clientY, bandY);
         }}
       >
         <Layer>
