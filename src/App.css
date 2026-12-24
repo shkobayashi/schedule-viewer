@@ -3983,6 +3983,7 @@ button:focus-visible,
   border-style: solid;
   text-align: center;
   font-weight: 400;
+  overflow: visible;
 }
 
 .milestone-hover-overlay-line {

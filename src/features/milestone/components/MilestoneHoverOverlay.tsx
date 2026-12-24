@@ -6,7 +6,7 @@ import {
   type MilestoneHoverState,
   type ResolvedMilestoneHover,
 } from "../model/milestoneHoverLabel";
-import { layoutMilestoneHoverDateChip } from "../model/milestoneDateChip";
+import { layoutMilestoneDateChip } from "../model/milestoneDateChip";
 import { KONVA_FONT_FAMILY } from "../../../model/fontStack";
 import type { ChartPalette } from "../../../model/palette";
 import { MilestoneDateChip } from "./MilestoneDateChip";
@@ -61,29 +61,16 @@ export function MilestoneHoverOverlay({
       })
     : null;
 
-  const chipLayout = layoutMilestoneHoverDateChip({
+  const chipLayout = layoutMilestoneDateChip({
     dateText: hover.dateText,
     fontSize: dateFontSize,
     padX: datePadX,
     padY: datePadY,
     gap: dateGap,
     chartWidth,
-    truncated: hover.truncated,
     diamondX: hover.diamondX,
     diamondY: hover.diamondY,
     diamondSize: hover.diamondSize,
-    nameLeftPx: hover.nameLeftPx,
-    nameWidthPx: hover.nameWidthPx,
-    nameTopPx: hover.nameTopPx,
-    nameHeightPx: hover.nameHeightPx,
-    fullNameBlock: labelLayout
-      ? {
-          leftPx: labelLayout.leftPx,
-          topPx: labelLayout.topPx,
-          widthPx: labelLayout.widthPx,
-          heightPx: labelLayout.heightPx,
-        }
-      : null,
   });
 
   const lineHeight = fontSize * 1.25;

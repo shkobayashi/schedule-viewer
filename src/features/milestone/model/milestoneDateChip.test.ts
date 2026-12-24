@@ -2,8 +2,7 @@ import { describe, expect, it } from "vitest";
 import { dragDateChipSize } from "../../../model/dragDates";
 import {
   formatMilestoneDateChip,
-  layoutMilestoneDragDateChip,
-  layoutMilestoneHoverDateChip,
+  layoutMilestoneDateChip,
   milestoneDragChipShouldShow,
   milestoneDragPreviewIsoDate,
 } from "./milestoneDateChip";
@@ -75,20 +74,9 @@ const hoverBaseInput = {
   dateText: "5/1",
   ...CHIP,
   chartWidth: 400,
-  truncated: false as boolean,
   diamondX: 80,
   diamondY: 20,
   diamondSize: 12,
-  nameLeftPx: 0,
-  nameWidthPx: 0,
-  nameTopPx: 0,
-  nameHeightPx: 0,
-  fullNameBlock: null as {
-    leftPx: number;
-    topPx: number;
-    widthPx: number;
-    heightPx: number;
-  } | null,
 };
 
 describe("milestoneDateChip", () => {
@@ -106,7 +94,7 @@ describe("milestoneDateChip", () => {
       ...hoverBaseInput,
       gap: CHIP.gap,
     };
-    const layout = layoutMilestoneHoverDateChip({ ...hoverBaseInput });
+    const layout = layoutMilestoneDateChip({ ...hoverBaseInput });
     expect(layout.text).toBe(dateText);
     expect(layout.widthPx).toBe(widthPx);
     expect(layout.heightPx).toBe(heightPx);
@@ -119,16 +107,7 @@ describe("milestoneDateChip", () => {
     const diamond = diamondRect(diamondX, diamondY, diamondSize);
     expect(rectsOverlap(chip, diamond)).toBe(false);
 
-    const withTruncated = layoutMilestoneHoverDateChip({
-      ...hoverBaseInput,
-      truncated: true,
-      fullNameBlock: {
-        leftPx: 0,
-        topPx: 7,
-        widthPx: 200,
-        heightPx: 28,
-      },
-    });
+    const withTruncated = layoutMilestoneDateChip({ ...hoverBaseInput });
     expect(withTruncated.leftPx).toBe(layout.leftPx);
     expect(withTruncated.topPx).toBe(layout.topPx);
   });
@@ -149,19 +128,13 @@ describe("milestoneDateChip", () => {
       CHIP.gap,
       heightPx,
     );
-    const layout = layoutMilestoneHoverDateChip({
+    const layout = layoutMilestoneDateChip({
       dateText,
       ...CHIP,
       chartWidth,
-      truncated: false,
       diamondX,
       diamondY,
       diamondSize,
-      nameLeftPx: 0,
-      nameWidthPx: 0,
-      nameTopPx: 0,
-      nameHeightPx: 0,
-      fullNameBlock: null,
     });
     expect(layout.leftPx).toBe(chartWidth - widthPx);
     expect(layout.topPx).toBe(unclampedTop);
@@ -184,19 +157,13 @@ describe("milestoneDateChip", () => {
       CHIP.gap,
       heightPx,
     );
-    const layout = layoutMilestoneHoverDateChip({
+    const layout = layoutMilestoneDateChip({
       dateText,
       ...CHIP,
       chartWidth,
-      truncated: false,
       diamondX,
       diamondY,
       diamondSize,
-      nameLeftPx: 0,
-      nameWidthPx: 0,
-      nameTopPx: 0,
-      nameHeightPx: 0,
-      fullNameBlock: null,
     });
     expect(layout.leftPx).toBe(0);
     expect(layout.topPx).toBe(unclampedTop);
@@ -209,19 +176,13 @@ describe("milestoneDateChip", () => {
     const diamondY = 13;
     const diamondSize = 11;
     const diamondX = 80;
-    const layout = layoutMilestoneHoverDateChip({
+    const layout = layoutMilestoneDateChip({
       dateText,
       ...CHIP,
       chartWidth: 400,
-      truncated: false,
       diamondX,
       diamondY,
       diamondSize,
-      nameLeftPx: 0,
-      nameWidthPx: 0,
-      nameTopPx: 0,
-      nameHeightPx: 0,
-      fullNameBlock: null,
     });
     const diamondTop = diamondY - diamondSize / 2;
     const expectedTop = expectedAboveDiamondTop(
@@ -243,19 +204,13 @@ describe("milestoneDateChip", () => {
     const diamondX = 120;
     const diamondY = 24;
     const diamondSize = 14;
-    const layout = layoutMilestoneHoverDateChip({
+    const layout = layoutMilestoneDateChip({
       dateText,
       ...CHIP,
       chartWidth: 400,
-      truncated: false,
       diamondX,
       diamondY,
       diamondSize,
-      nameLeftPx: 73,
-      nameWidthPx: 20,
-      nameTopPx: 9,
-      nameHeightPx: 11,
-      fullNameBlock: null,
     });
     const chip = chipRect(layout.leftPx, layout.topPx, widthPx, heightPx);
     const diamond = diamondRect(diamondX, diamondY, diamondSize);
@@ -269,21 +224,15 @@ describe("milestoneDateChip", () => {
     const diamondX = 80;
     const diamondY = 20;
     const diamondSize = 12;
-    const hoverLayout = layoutMilestoneHoverDateChip({
+    const hoverLayout = layoutMilestoneDateChip({
       dateText,
       ...CHIP,
       chartWidth: 400,
-      truncated: false,
       diamondX,
       diamondY,
       diamondSize,
-      nameLeftPx: 0,
-      nameWidthPx: 0,
-      nameTopPx: 0,
-      nameHeightPx: 0,
-      fullNameBlock: null,
     });
-    const dragLayout = layoutMilestoneDragDateChip({
+    const dragLayout = layoutMilestoneDateChip({
       dateText,
       ...CHIP,
       chartWidth: 400,
@@ -333,7 +282,7 @@ describe("milestoneDateChip", () => {
     const diamondY = 40;
     const diamondSize = 12;
     const diamondTop = diamondY - diamondSize / 2;
-    const layout = layoutMilestoneDragDateChip({
+    const layout = layoutMilestoneDateChip({
       dateText,
       ...CHIP,
       chartWidth: 400,

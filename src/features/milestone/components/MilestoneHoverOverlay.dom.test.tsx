@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { ChartPalette } from "../../../model/palette";
+import { layoutMilestoneDateChip } from "../model/milestoneDateChip";
 import type { ResolvedMilestoneHover } from "../model/milestoneHoverLabel";
 import { MilestoneHoverOverlay } from "./MilestoneHoverOverlay";
 
@@ -54,6 +55,65 @@ function renderOverlay(hover: ResolvedMilestoneHover | null) {
 }
 
 describe("MilestoneHoverOverlay", () => {
+  it("places the hover date chip centered above the diamond", () => {
+    const diamondX = 60;
+    const diamondY = 16;
+    const diamondSize = 12;
+    const dateText = "5/1";
+    const { bandTopPx, chartWidth, dateFontSize, datePadX, datePadY, dateGap } =
+      overlayMetrics;
+    const container = renderOverlay(
+      baseHover({
+        dateText,
+        diamondX,
+        diamondY,
+        diamondSize,
+      }),
+    );
+    const chip = container.querySelector(
+      '[data-milestone-date-chip="hover"]',
+    ) as HTMLElement;
+    expect(chip).not.toBeNull();
+    const layout = layoutMilestoneDateChip({
+      dateText,
+      fontSize: dateFontSize,
+      padX: datePadX,
+      padY: datePadY,
+      gap: dateGap,
+      chartWidth,
+      diamondX,
+      diamondY,
+      diamondSize,
+    });
+    expect(chip.style.left).toBe(`${layout.leftPx}px`);
+    expect(chip.style.top).toBe(`${bandTopPx + layout.topPx}px`);
+    const chipTopPx = Number.parseFloat(chip.style.top);
+    const chipHeightPx = Number.parseFloat(chip.style.height);
+    const diamondTopScreenPx =
+      bandTopPx + diamondY - diamondSize / 2;
+    expect(chipTopPx + chipHeightPx).toBeLessThan(diamondTopScreenPx);
+  });
+
+  it("keeps a first-lane hover date chip above the band without clamping top to zero", () => {
+    const diamondY = 13;
+    const diamondSize = 11;
+    const { bandTopPx } = overlayMetrics;
+    const container = renderOverlay(
+      baseHover({
+        diamondY,
+        diamondSize,
+      }),
+    );
+    const chip = container.querySelector(
+      '[data-milestone-date-chip="hover"]',
+    ) as HTMLElement;
+    expect(chip).not.toBeNull();
+    const chipTopPx = Number.parseFloat(chip.style.top);
+    expect(chipTopPx).toBeLessThan(bandTopPx);
+    expect(chip.style.top).not.toBe("0px");
+    expect(chip.style.top).not.toBe(`${bandTopPx}px`);
+  });
+
   it("shows only the date chip for a short name", () => {
     const container = renderOverlay(
       baseHover({

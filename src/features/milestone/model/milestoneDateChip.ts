@@ -38,7 +38,7 @@ function clampChipLeft(
   return Math.min(Math.max(0, leftPx), chartWidth - widthPx);
 }
 
-function layoutMilestoneDateChip(input: {
+export function layoutMilestoneDateChip(input: {
   dateText: string;
   fontSize: number;
   padX: number;
@@ -66,55 +66,4 @@ function layoutMilestoneDateChip(input: {
   const diamondTop = input.diamondY - input.diamondSize / 2;
   const topPx = diamondTop - input.gap - heightPx;
   return { leftPx, topPx, widthPx, heightPx, text: input.dateText };
-}
-
-export function layoutMilestoneHoverDateChip(input: {
-  dateText: string;
-  fontSize: number;
-  padX: number;
-  padY: number;
-  gap: number;
-  chartWidth: number;
-  truncated: boolean;
-  diamondX: number;
-  diamondY: number;
-  diamondSize: number;
-  nameLeftPx: number;
-  nameWidthPx: number;
-  nameTopPx: number;
-  nameHeightPx: number;
-  fullNameBlock: {
-    leftPx: number;
-    topPx: number;
-    widthPx: number;
-    heightPx: number;
-  } | null;
-}): {
-  leftPx: number;
-  topPx: number;
-  widthPx: number;
-  heightPx: number;
-  text: string;
-} {
-  return layoutMilestoneDateChip(input);
-}
-
-export function layoutMilestoneDragDateChip(input: {
-  dateText: string;
-  fontSize: number;
-  padX: number;
-  padY: number;
-  gap: number;
-  chartWidth: number;
-  diamondX: number;
-  diamondY: number;
-  diamondSize: number;
-}): {
-  leftPx: number;
-  topPx: number;
-  widthPx: number;
-  heightPx: number;
-  text: string;
-} {
-  return layoutMilestoneDateChip(input);
 }

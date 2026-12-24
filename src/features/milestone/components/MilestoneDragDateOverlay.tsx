@@ -2,7 +2,7 @@
 
 import {
   formatMilestoneDateChip,
-  layoutMilestoneDragDateChip,
+  layoutMilestoneDateChip,
   milestoneDragPreviewIsoDate,
 } from "../model/milestoneDateChip";
 import type { ChartPalette } from "../../../model/palette";
@@ -50,7 +50,7 @@ export function MilestoneDragDateOverlay({
     pxPerDay,
   );
   const dateText = formatMilestoneDateChip(previewIso);
-  const chipLayout = layoutMilestoneDragDateChip({
+  const chipLayout = layoutMilestoneDateChip({
     dateText,
     fontSize: dateFontSize,
     padX: datePadX,
