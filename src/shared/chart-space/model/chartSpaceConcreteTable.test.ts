@@ -176,6 +176,7 @@ describe("chartSpaceConcreteTable", () => {
       contentAnchorY,
       overlayClampLeftAnchorX,
       overlayClampRightAnchorX,
+      overlayClampTopLeftLeftAnchorX,
     } = fixture;
 
     const space = createChartSpace({
@@ -330,7 +331,7 @@ describe("chartSpaceConcreteTable", () => {
       space,
       coordSpace: "viewport",
       stage: "band",
-      anchor: { x: overlayClampLeftAnchorX, y: viewportAnchorY },
+      anchor: { x: overlayClampTopLeftLeftAnchorX, y: viewportAnchorY },
       placement: "top-left",
       allowHeaderOverflow: true,
       size: { width: overlayWidth, height: overlayHeight },
@@ -338,8 +339,9 @@ describe("chartSpaceConcreteTable", () => {
       layer: CHART_LAYER_CHART_BUBBLES,
       gap,
     });
+    expect(overlayClampTopLeftLeftAnchorX).toBeLessThan(0);
     expect(leftClampTopLeft).toEqual({
-      left: 9,
+      left: 0,
       top: 79,
       width: 42,
       height: 18,

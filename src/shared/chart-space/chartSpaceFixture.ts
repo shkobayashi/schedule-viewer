@@ -26,6 +26,8 @@ const fixtureScalars = {
   marginPx: 34,
   overlayClampLeftAnchorX: 9,
   overlayClampRightAnchorX: 391,
+  /** top-left は anchor をそのまま left にするため、左端クランプ用は 0 未満である。 */
+  overlayClampTopLeftLeftAnchorX: -7,
 } as const;
 
 export const origin = new Date(Date.UTC(2026, 2, 11));
@@ -54,6 +56,8 @@ export const visibleWidth = fixtureScalars.visibleWidth;
 export const marginPx = fixtureScalars.marginPx;
 export const overlayClampLeftAnchorX = fixtureScalars.overlayClampLeftAnchorX;
 export const overlayClampRightAnchorX = fixtureScalars.overlayClampRightAnchorX;
+export const overlayClampTopLeftLeftAnchorX =
+  fixtureScalars.overlayClampTopLeftLeftAnchorX;
 
 /** 日左端（表示 x 18）の直後。uiScale/gap を引くと日が変わる。 */
 export const dayIndexLeftAfterViewportX = 18.5;
