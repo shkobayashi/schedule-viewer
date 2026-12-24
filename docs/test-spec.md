@@ -1302,6 +1302,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `src/features/milestone/model/milestoneHoverLabel.test.ts` | `wraps within the chart width and shifts left when needed` | VIEW-04 |
 | 同上 | `aligns the block top with the label top` | VIEW-04 |
 | 同上 | `truncates with an ellipsis when the text exceeds max height` | VIEW-04 |
+| `src/features/milestone/components/MilestoneHoverOverlay.test.tsx` | `renders hover overlay at layout left, top, and band hover z-index from chart space` | VIEW-04 |
+| 同上 | `does not keep bandTopPx in milestone hover or timeline sources` | VIEW-04 |
+| 同上 | `does not set z-index on the milestone hover overlay css rule` | VIEW-04 |
 | `src/features/milestone/model/milestoneField.test.ts` | `joins name and date` | FILTER-13 |
 | 同上 | `returns all in array order when query is empty or whitespace` | FILTER-13 |
 | 同上 | `matches name or date with trim, case-sensitive` | FILTER-13 |

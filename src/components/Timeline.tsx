@@ -995,7 +995,6 @@ export function Timeline({
       />
       <MilestoneHoverOverlay
         hover={milestoneHover}
-        bandTopPx={headerHeight}
         chartWidth={width}
         fontSize={milestoneFontSize}
         chart={chart}
