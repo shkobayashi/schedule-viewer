@@ -16,6 +16,8 @@
 
 型の定義は [model/chartCoordinates.ts](model/chartCoordinates.ts) にある。変換関数は PR 2 でここへ寄せる。
 
+横方向だけ動かす Konva ドラッグでは、`dragBoundFunc` が返す y は Stage 左上からの絶対座標である。親 Group の相対 y をそのまま返すと、2つ目以降のグループ内のマークが縦に跳ぶ。[components/lockKonvaDragAxis.ts](components/lockKonvaDragAxis.ts) がノードの `getAbsolutePosition().y` で y を固定する。マイルストン帯の横ドラッグはこれを使う。
+
 ## レイヤーの重なり順
 
 下から上へ、日付ヘッダー（Konva）、マイルストン帯（Konva）、チャート本体（Konva）、チャート吹き出し（DOM）、マイルストン名ホバー（DOM）、説明吹き出し（DOM）の順である。定数は [model/chartLayers.ts](model/chartLayers.ts) にある。

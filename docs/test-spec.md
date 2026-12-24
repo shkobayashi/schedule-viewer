@@ -605,6 +605,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `rounds the header height at 200 percent to 80` | — |
 | 同上 | `rounds the header height at 150 percent to 60` | — |
 | 同上 | `rounds the header height at 125 percent to 50` | — |
+| `src/shared/chart-space/components/lockKonvaDragAxis.test.ts` | `keeps the node absolute y and uses the proposed x` | EDIT-07 |
+| 同上 | `does not return a group-relative y as the absolute y` | EDIT-07 |
+| 同上 | `does not keep the proposed absolute y when it differs from the node` | EDIT-07 |
 | `src/shared/chart-space/model/chartHeaderCss.guard.test.ts` | `reads sidebar and timeline header height from the chart header css variable` | — |
 | 同上 | `sets the chart header height css variable on the app root` | — |
 | 同上 | `does not keep a 48px layout header height` | — |

@@ -62,6 +62,7 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | `src/hooks/` | 状態、副作用、MCP 橋、ファイル | `model`、`operations`（入口定義の参照のみ可）。`components` は import しない |
 | `src/model/` | 純粋関数、型、検証、座標、書き出し生成 | 同層の model と、各 `src/features/<feature>/model/` の公開モジュール（一覧の正は [eslint.config.js](../eslint.config.js)）。`hooks` / `components` / `operations` は import しない。機能の hooks / components / operations は import しない |
 | `src/shared/chart-space/model/` | チャート座標の型、レイヤー定数、寸法トークン | 同層と、必要なときだけ Konva の型。機能の hooks / components は import しない |
+| `src/shared/chart-space/components/` | Konva の絶対座標ヘルパ（横ドラッグの y 固定） | chart-space の model、Konva の型 |
 | `src/features/<feature>/model/` | 機能の純粋関数、型、検証、座標、書き出しの部品（例: 吹き出しは `src/features/speech-bubble/model/`） | 共有 `src/model/`、他機能の公開 `model/` のみ。同一機能内の hooks / components / operations は import しない |
 | `src/features/<feature>/hooks/` | 機能のポインタ、編集、選択ジェスチャなど（例: 吹き出しは `src/features/speech-bubble/hooks/`） | 共有 `model`、機能 `model`、他機能の公開 `model/`、`operations`（入口定義の参照のみ可）。`components` は import しない |
 | `src/features/<feature>/components/` | 機能の DOM とオーバーレイ（例: 吹き出しは `src/features/speech-bubble/components/`） | `operations`（定義）、機能 `hooks`、共有 `model`、機能 `model`、他機能の公開 `model/` |
