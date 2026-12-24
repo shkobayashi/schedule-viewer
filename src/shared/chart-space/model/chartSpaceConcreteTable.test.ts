@@ -233,7 +233,7 @@ describe("chartSpaceConcreteTable", () => {
         anchor: row.anchor,
         placement: row.placement,
         allowHeaderOverflow: true,
-        size: { width: row.width, height: row.height },
+        size: { width: overlayWidth, height: overlayHeight },
         chartWidth,
         layer: CHART_LAYER_CHART_BUBBLES,
         gap,
