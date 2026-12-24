@@ -1352,7 +1352,7 @@ export function playgroundLayoutBandLabelTruncatedAtPx(
   return isTruncatedBandLabel(fullName, displayLabel);
 }
 
-async function ensurePlaygroundBandLabelTruncatedInLayout(
+export async function ensurePlaygroundBandLabelTruncatedInLayout(
   page: Page,
   milestoneName: string,
   uiScale: number,
@@ -1365,9 +1365,28 @@ async function ensurePlaygroundBandLabelTruncatedInLayout(
       return pxPerDay;
     }
   }
-  const pxPerDay = (await readHeaderGridSpacing(page)) ?? 40;
+  let lastPxPerDay = (await readHeaderGridSpacing(page)) ?? 40;
+  await tierGroup.getByRole("button", { name: "日", exact: true }).click();
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    const pxPerDay = (await readHeaderGridSpacing(page)) ?? lastPxPerDay;
+    lastPxPerDay = pxPerDay;
+    if (playgroundLayoutBandLabelTruncatedAtPx(milestoneName, pxPerDay, uiScale)) {
+      return pxPerDay;
+    }
+    const fullName = milestoneRecordByName(milestoneName).name;
+    const konvaLabel = await readStrictMilestoneBandKonvaLabelText(
+      page,
+      milestoneName,
+      pxPerDay,
+      uiScale,
+    );
+    if (konvaLabel != null && isTruncatedBandLabel(fullName, konvaLabel)) {
+      return pxPerDay;
+    }
+    await zoomChartPxPerDayOut(page);
+  }
   throw new Error(
-    `hover label not truncated at pxPerDay ${pxPerDay} for ${milestoneName}`,
+    `hover label not truncated at pxPerDay ${lastPxPerDay} for ${milestoneName}`,
   );
 }
 

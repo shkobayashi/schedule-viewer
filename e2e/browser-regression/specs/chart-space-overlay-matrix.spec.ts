@@ -50,7 +50,7 @@ import {
   expectedHoverOverlayScreenRect,
   scrollPlaygroundMilestoneAfter,
   preparePlaygroundMilestoneCell,
-  playgroundLayoutBandLabelTruncatedAtPx,
+  ensurePlaygroundBandLabelTruncatedInLayout,
   readPlaygroundDayViewHorizontalMetrics,
   readPlaygroundKonvaMilestoneDiamondScreenRect,
 } from "../helpers/chartSpaceMilestoneMatrix.ts";
@@ -1089,16 +1089,11 @@ test.describe("playground milestone chart-space matrix", () => {
       if (cell.scroll === "after") {
         await scrollPlaygroundMilestoneAfter(page, cell.target.milestoneName);
       }
-      const pxProbe = (await readHeaderGridSpacing(page)) ?? 40;
-      if (
-        !playgroundLayoutBandLabelTruncatedAtPx(
-          cell.target.milestoneName,
-          pxProbe,
-          cell.scale.uiScale,
-        )
-      ) {
-        return;
-      }
+      await ensurePlaygroundBandLabelTruncatedInLayout(
+        page,
+        cell.target.milestoneName,
+        cell.scale.uiScale,
+      );
       let scrollXForOverlay = 0;
       try {
         scrollXForOverlay = (await readPlaygroundDayViewHorizontalMetrics(page)).scrollX;
