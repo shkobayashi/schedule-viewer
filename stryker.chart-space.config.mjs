@@ -22,4 +22,5 @@ export default {
     break: 100,
   },
   tempDirName: ".stryker-tmp",
+  disableBail: true,
 };
