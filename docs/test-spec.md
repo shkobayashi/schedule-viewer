@@ -683,6 +683,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `uses band hover z-index on the band hover layer` | — |
 | 同上 | `does not clamp band overlay below the header when overflow is allowed` | — |
 | 同上 | `keeps clamped left at maxLeft when anchor lands exactly on the right edge` | — |
+| 同上 | `places a top-left overlay without horizontal centering or gap offset` | — |
+| 同上 | `subtracts scrollX once for top-left when coordSpace is content` | — |
 | `src/shared/chart-space/components/lockKonvaDragAxis.test.ts` | `keeps the node absolute y and uses the proposed x` | EDIT-07 |
 | 同上 | `does not return a group-relative y as the absolute y` | EDIT-07 |
 | 同上 | `does not keep the proposed absolute y when it differs from the node` | EDIT-07 |

@@ -351,6 +351,46 @@ describe("chartOverlayLayout", () => {
     expect(below.top).toBe(58);
   });
 
+  it("places a top-left overlay without horizontal centering or gap offset", () => {
+    const space = spaceAtUiScale1();
+    const layout = layoutChartDomOverlay({
+      space,
+      coordSpace: "viewport",
+      stage: "band",
+      anchor: { x: 100, y: 10 },
+      placement: "top-left",
+      allowHeaderOverflow: true,
+      size: { width: 40, height: 20 },
+      chartWidth: 400,
+      layer: CHART_LAYER_CHART_BUBBLES,
+      gap: 8,
+    });
+
+    expect(layout.left).toBe(100);
+    expect(layout.top).toBe(50);
+    expect(layout.left).not.toBe(80);
+    expect(layout.top).not.toBe(22);
+  });
+
+  it("subtracts scrollX once for top-left when coordSpace is content", () => {
+    const space = spaceAtUiScale1(80);
+    const layout = layoutChartDomOverlay({
+      space,
+      coordSpace: "content",
+      stage: "band",
+      anchor: { x: 200, y: 10 },
+      placement: "top-left",
+      allowHeaderOverflow: true,
+      size: { width: 40, height: 20 },
+      chartWidth: 400,
+      layer: CHART_LAYER_CHART_BUBBLES,
+      gap: 8,
+    });
+
+    expect(layout.left).toBe(120);
+    expect(layout.left).not.toBe(40);
+  });
+
   it("places a center overlay from viewport band coordinates", () => {
     const space = spaceAtUiScale1();
     const layout = layoutChartDomOverlay({

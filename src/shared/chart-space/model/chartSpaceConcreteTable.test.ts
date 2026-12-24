@@ -216,6 +216,9 @@ describe("chartSpaceConcreteTable", () => {
       { stage: "body", placement: "above-center", left: 76, top: 87 },
       { stage: "body", placement: "below-center", left: 76, top: 127 },
       { stage: "body", placement: "center", left: 76, top: 107 },
+      { stage: "header", placement: "top-left", left: 97, top: 19 },
+      { stage: "band", placement: "top-left", left: 97, top: 79 },
+      { stage: "body", placement: "top-left", left: 97, top: 116 },
     ];
 
     const rows: OverlayTableRow[] = [];
@@ -239,7 +242,7 @@ describe("chartSpaceConcreteTable", () => {
       }
     }
 
-    expect(rows).toHaveLength(18);
+    expect(rows).toHaveLength(24);
 
     for (const row of rows) {
       const layout = layoutChartDomOverlay({
@@ -283,6 +286,26 @@ describe("chartSpaceConcreteTable", () => {
       zIndex: 4,
     });
 
+    const headerClampTopLeft = layoutChartDomOverlay({
+      space,
+      coordSpace: "viewport",
+      stage: "header",
+      anchor: { x: viewportAnchorX, y: viewportAnchorY },
+      placement: "top-left",
+      allowHeaderOverflow: false,
+      size: { width: overlayWidth, height: overlayHeight },
+      chartWidth,
+      layer: CHART_LAYER_CHART_BUBBLES,
+      gap,
+    });
+    expect(headerClampTopLeft).toEqual({
+      left: 97,
+      top: 60,
+      width: 42,
+      height: 18,
+      zIndex: 4,
+    });
+
     const leftClamp = layoutChartDomOverlay({
       space,
       coordSpace: "viewport",
@@ -303,6 +326,26 @@ describe("chartSpaceConcreteTable", () => {
       zIndex: 4,
     });
 
+    const leftClampTopLeft = layoutChartDomOverlay({
+      space,
+      coordSpace: "viewport",
+      stage: "band",
+      anchor: { x: overlayClampLeftAnchorX, y: viewportAnchorY },
+      placement: "top-left",
+      allowHeaderOverflow: true,
+      size: { width: overlayWidth, height: overlayHeight },
+      chartWidth,
+      layer: CHART_LAYER_CHART_BUBBLES,
+      gap,
+    });
+    expect(leftClampTopLeft).toEqual({
+      left: 9,
+      top: 79,
+      width: 42,
+      height: 18,
+      zIndex: 4,
+    });
+
     const rightClamp = layoutChartDomOverlay({
       space,
       coordSpace: "viewport",
@@ -318,6 +361,26 @@ describe("chartSpaceConcreteTable", () => {
     expect(rightClamp).toEqual({
       left: 359,
       top: 50,
+      width: 42,
+      height: 18,
+      zIndex: 4,
+    });
+
+    const rightClampTopLeft = layoutChartDomOverlay({
+      space,
+      coordSpace: "viewport",
+      stage: "band",
+      anchor: { x: overlayClampRightAnchorX, y: viewportAnchorY },
+      placement: "top-left",
+      allowHeaderOverflow: true,
+      size: { width: overlayWidth, height: overlayHeight },
+      chartWidth,
+      layer: CHART_LAYER_CHART_BUBBLES,
+      gap,
+    });
+    expect(rightClampTopLeft).toEqual({
+      left: 359,
+      top: 79,
       width: 42,
       height: 18,
       zIndex: 4,

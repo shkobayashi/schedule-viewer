@@ -11,7 +11,11 @@ import {
   CHART_LAYER_Z_INDEX_EXPLAIN_BALLOONS,
 } from "./chartLayers";
 
-export type ChartDomOverlayPlacement = "above-center" | "below-center" | "center";
+export type ChartDomOverlayPlacement =
+  | "above-center"
+  | "below-center"
+  | "center"
+  | "top-left";
 
 export type ChartDomOverlayCoordSpace = "content" | "viewport";
 
@@ -97,6 +101,10 @@ export function layoutChartDomOverlay(
     case "center":
       left = anchorX - width / 2;
       top = anchorTimelineY - height / 2;
+      break;
+    case "top-left":
+      left = anchorX;
+      top = anchorTimelineY;
       break;
   }
 
