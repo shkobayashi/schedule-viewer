@@ -650,6 +650,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `clamps timelineHeaderScrollAnchorDay when pxPerDay is zero` | — |
 | 同上 | `derives visibleDayIndexRange from scroll width and margin` | — |
 | 同上 | `returns the full day span from visibleDayIndexRange when pxPerDay is not positive` | — |
+| `src/shared/chart-space/model/chartSpaceConcreteTable.test.ts` | `reads date and axis conversions from the shared fixture as concrete values` | — |
+| 同上 | `reads createChartSpace conversions from the shared fixture as concrete values` | — |
 | `src/shared/chart-space/model/chartLayers.test.ts` | `lists chart layers from header through explain balloons` | — |
 | 同上 | `keeps explain balloons above chart bubbles and band hover` | — |
 | `src/shared/chart-space/model/chartLayoutTokens.test.ts` | `uses 40px as the unscaled chart header height` | — |
