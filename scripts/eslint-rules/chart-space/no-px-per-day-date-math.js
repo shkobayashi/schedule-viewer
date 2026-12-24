@@ -2,6 +2,7 @@ import {
   PX_PER_DAY_SEED_NAMES,
   collectIdentifierAliases,
   expressionInvolvesSeedOrAlias,
+  expressionPropagatesPxPerDayAlias,
   shouldApplyChartSpaceGuards,
 } from "./guard-context.js";
 
@@ -27,6 +28,7 @@ const rule = {
     const aliases = collectIdentifierAliases(
       context.sourceCode.ast,
       PX_PER_DAY_SEED_NAMES,
+      expressionPropagatesPxPerDayAlias,
     );
 
     return {
@@ -45,7 +47,16 @@ const rule = {
         }
         if (node.operator === "/") {
           if (
-            expressionInvolvesSeedOrAlias(node.right, PX_PER_DAY_SEED_NAMES, aliases)
+            expressionInvolvesSeedOrAlias(
+              node.left,
+              PX_PER_DAY_SEED_NAMES,
+              aliases,
+            ) ||
+            expressionInvolvesSeedOrAlias(
+              node.right,
+              PX_PER_DAY_SEED_NAMES,
+              aliases,
+            )
           ) {
             context.report({ node, messageId: "divide" });
           }

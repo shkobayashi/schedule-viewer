@@ -158,6 +158,82 @@ function addPatternBindings(pattern, aliases, onAdd) {
  * @param {readonly string[]} seedNames
  * @param {Set<string>} aliases
  */
+/**
+ * @param {import('estree').Expression | import('estree').PrivateIdentifier | import('estree').Super | null | undefined} node
+ */
+function isNumericLiteralExpression(node) {
+  if (node == null || node.type === "PrivateIdentifier" || node.type === "Super") {
+    return false;
+  }
+  if (node.type === "Literal" && typeof node.value === "number") return true;
+  if (node.type === "UnaryExpression" && node.operator === "-") {
+    return isNumericLiteralExpression(node.argument);
+  }
+  return false;
+}
+
+/**
+ * @param {import('estree').Expression | null | undefined} node
+ * @param {readonly string[]} seedNames
+ * @param {Set<string>} aliases
+ */
+function involvesPxPerDayForAliasPropagation(node, seedNames, aliases) {
+  if (
+    node?.type === "CallExpression" &&
+    node.callee.type === "Identifier" &&
+    node.callee.name === "chartPxToDays"
+  ) {
+    return false;
+  }
+  return expressionInvolvesSeedOrAlias(node, seedNames, aliases);
+}
+
+/**
+ * 一日幅の別名追跡用。chartPxToDays の戻りは日数なので別名に含めない。
+ *
+ * @param {import('estree').Expression | null | undefined} node
+ * @param {readonly string[]} seedNames
+ * @param {Set<string>} aliases
+ */
+export function expressionPropagatesPxPerDayAlias(node, seedNames, aliases) {
+  if (node == null) return false;
+  if (
+    node.type === "CallExpression" &&
+    node.callee.type === "Identifier" &&
+    node.callee.name === "chartPxToDays"
+  ) {
+    return false;
+  }
+  if (expressionPropagatesToAlias(node, seedNames, aliases)) {
+    return true;
+  }
+  if (
+    node.type === "BinaryExpression" &&
+    (node.operator === "+" ||
+      node.operator === "-" ||
+      node.operator === "*" ||
+      node.operator === "/")
+  ) {
+    const leftFromSeed = involvesPxPerDayForAliasPropagation(
+      node.left,
+      seedNames,
+      aliases,
+    );
+    const rightFromSeed = involvesPxPerDayForAliasPropagation(
+      node.right,
+      seedNames,
+      aliases,
+    );
+    if (leftFromSeed && isNumericLiteralExpression(node.right) && !rightFromSeed) {
+      return true;
+    }
+    if (rightFromSeed && isNumericLiteralExpression(node.left) && !leftFromSeed) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export function expressionPropagatesToAlias(node, seedNames, aliases) {
   if (node == null) return false;
   if (node.type === "Identifier") {
@@ -225,9 +301,18 @@ export function expressionInvolvesSeedOrAlias(node, seedNames, aliases) {
 /**
  * @param {import('estree').Program} program
  * @param {readonly string[]} seedNames
+ * @param {(
+ *   node: import('estree').Expression | null | undefined,
+ *   seedNames: readonly string[],
+ *   aliases: Set<string>,
+ * ) => boolean} [propagateRhs]
  * @returns {Set<string>}
  */
-export function collectIdentifierAliases(program, seedNames) {
+export function collectIdentifierAliases(
+  program,
+  seedNames,
+  propagateRhs = expressionPropagatesToAlias,
+) {
   const aliases = new Set(seedNames);
   /** @type {import('estree').VariableDeclarator[]} */
   const declarators = [];
@@ -261,17 +346,14 @@ export function collectIdentifierAliases(program, seedNames) {
           }
         }
       }
-      if (
-        decl.init &&
-        expressionPropagatesToAlias(decl.init, seedNames, aliases)
-      ) {
+      if (decl.init && propagateRhs(decl.init, seedNames, aliases)) {
         addPatternBindings(decl.id, aliases, () => {
           changed = true;
         });
       }
     }
     for (const asgn of assignments) {
-      if (!expressionPropagatesToAlias(asgn.right, seedNames, aliases)) {
+      if (!propagateRhs(asgn.right, seedNames, aliases)) {
         continue;
       }
       if (asgn.left.type === "Identifier" && !aliases.has(asgn.left.name)) {
@@ -289,25 +371,68 @@ export function collectIdentifierAliases(program, seedNames) {
  */
 export function collectHeaderHeightLiteralAliases(program) {
   const aliases = new Set();
+
+  /**
+   * @param {import('estree').Expression | null | undefined} node
+   */
+  function isHeaderHeightLiteral(node) {
+    return (
+      node?.type === "Literal" &&
+      (node.value === 40 || node.value === 48)
+    );
+  }
+
   walkNode(program, (node) => {
-    if (node.type !== "VariableDeclarator" || node.id.type !== "Identifier") {
-      return;
+    if (node.type === "VariableDeclarator" && node.id.type === "Identifier") {
+      if (isHeaderHeightLiteral(node.init)) {
+        aliases.add(node.id.name);
+      }
+      if (
+        node.init?.type === "AssignmentExpression" &&
+        node.init.operator === "=" &&
+        isHeaderHeightLiteral(node.init.right)
+      ) {
+        aliases.add(node.id.name);
+      }
     }
     if (
-      node.init?.type === "Literal" &&
-      (node.init.value === 40 || node.init.value === 48)
+      node.type === "AssignmentExpression" &&
+      node.operator === "=" &&
+      node.left.type === "Identifier" &&
+      isHeaderHeightLiteral(node.right)
     ) {
-      aliases.add(node.id.name);
-    }
-    if (
-      node.init?.type === "AssignmentExpression" &&
-      node.init.operator === "=" &&
-      node.init.right.type === "Literal" &&
-      (node.init.right.value === 40 || node.init.right.value === 48)
-    ) {
-      aliases.add(node.id.name);
+      aliases.add(node.left.name);
     }
   });
+
+  let changed = true;
+  while (changed) {
+    changed = false;
+    walkNode(program, (node) => {
+      if (
+        node.type === "VariableDeclarator" &&
+        node.id.type === "Identifier" &&
+        node.init?.type === "Identifier" &&
+        aliases.has(node.init.name) &&
+        !aliases.has(node.id.name)
+      ) {
+        aliases.add(node.id.name);
+        changed = true;
+      }
+      if (
+        node.type === "AssignmentExpression" &&
+        node.operator === "=" &&
+        node.left.type === "Identifier" &&
+        node.right.type === "Identifier" &&
+        aliases.has(node.right.name) &&
+        !aliases.has(node.left.name)
+      ) {
+        aliases.add(node.left.name);
+        changed = true;
+      }
+    });
+  }
+
   return aliases;
 }
 

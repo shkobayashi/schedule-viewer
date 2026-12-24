@@ -174,6 +174,11 @@ describe("chart-space eslint rules (RuleTester)", () => {
         filename: milestoneBandFile,
         errors: [{ messageId: "forbidden" }],
       },
+      {
+        code: "let h = 0; h = 40; const top = bandY + h;",
+        filename: milestoneBandFile,
+        errors: [{ messageId: "forbidden" }],
+      },
     ],
   });
 
@@ -236,6 +241,16 @@ describe("chart-space eslint rules (RuleTester)", () => {
         code: "const w = space.pxPerDay; const x = day * w;",
         filename: milestoneBandLayoutFile,
         errors: [{ messageId: "multiply" }],
+      },
+      {
+        code: "const half = pxPerDay / 2;",
+        filename: milestoneBandLayoutFile,
+        errors: [{ messageId: "divide" }],
+      },
+      {
+        code: "const w = pxPerDay + 0; const d = deltaPx / w;",
+        filename: milestoneBandLayoutFile,
+        errors: [{ messageId: "divide" }],
       },
     ],
   });
