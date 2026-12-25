@@ -204,6 +204,7 @@ test("spec-show CLI EDIT-07 output does not contain heading EDIT-08", () => {
   assert.doesNotMatch(result.stdout, /### EDIT-08/);
 });
 
+// feature: MCP-01
 test("spec-show CLI prints the whole MCP-01 section and stops before MCP-02", () => {
   const result = runSpecShowCli("MCP-01");
   assert.equal(result.status, 0, result.stderr || result.stdout);
