@@ -1,3 +1,5 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join, relative } from "node:path";
 import { getFeatureFtMapConfig } from "./feature-ft-map-configs.ts";
 import {
   buildCollectOptions,
@@ -33,6 +35,28 @@ export type FeatureSection = {
 export type ExtractFeatureSectionsResult =
   | { ok: true; sections: FeatureSection[] }
   | { ok: false; reason: string };
+
+export type FeatureAnnotation = {
+  file: string;
+  name: string | null;
+};
+
+export type FormatSpecShowResult =
+  | { ok: true; text: string }
+  | { ok: false; reason: string };
+
+const EXTERNAL_SPEC_REL = "docs/external-spec.md";
+
+const CATALOG_FEATURE_DOC_FILES = [
+  "AGENTS.md",
+  "docs/spec-units.json",
+  "docs/ft-map.md",
+  "docs/testing.md",
+] as const;
+
+const FEATURE_ANNOTATION_SCAN_ROOTS = ["src", "scripts", "src-tauri"] as const;
+
+const SOURCE_FILE_PATTERN = /\.(tsx?|mts|cts|mjs|cjs|js|rs)$/;
 
 function isFeatureHeadingLine(line: string, featureId: string): boolean {
   const prefix = "### ";
@@ -172,4 +196,206 @@ export function collectSpecUnitsForFeatureId(
     catalogPresent: units.length > 0,
     units,
   };
+}
+
+function pushUnique(paths: string[], next: string): void {
+  if (!paths.includes(next)) {
+    paths.push(next);
+  }
+}
+
+function featureIdWordBoundaryPattern(featureId: string): RegExp {
+  const escaped = featureId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?<![A-Za-z0-9-])${escaped}(?![A-Za-z0-9-])`);
+}
+
+function containsFeatureIdAsWord(text: string, featureId: string): boolean {
+  return featureIdWordBoundaryPattern(featureId).test(text);
+}
+
+function uniqueCatalogFeaturesForFeature(root: string, featureId: string): string[] {
+  const { units } = collectSpecUnitsForFeatureId(root, featureId);
+  return [...new Set(units.map((unit) => unit.catalogFeature))].sort();
+}
+
+function mainFtTestFilesForFeature(root: string, featureId: string): string[] {
+  const specResult = collectSpecUnitsForFeatureId(root, featureId);
+  const files: string[] = [];
+
+  for (const catalogFeature of [...new Set(specResult.units.map((unit) => unit.catalogFeature))].sort()) {
+    const config = getFeatureFtMapConfig(catalogFeature);
+    if (config == null) continue;
+
+    const unitIds = new Set(
+      specResult.units.filter((unit) => unit.catalogFeature === catalogFeature).map((unit) => unit.id),
+    );
+    const collected = collectAnnotatedTests(root, config, buildCollectOptions(root, config, false));
+    for (const test of collected.tests) {
+      if (test.unitIds.some((id) => unitIds.has(id))) {
+        pushUnique(files, test.file);
+      }
+    }
+  }
+
+  return files;
+}
+
+/**
+ * 機能 ID に関連する文書・試験ファイルのリポジトリ相対パスを固定順で返す。
+ */
+export function collectRelatedFiles(root: string, featureId: string): string[] {
+  const paths: string[] = [];
+  pushUnique(paths, EXTERNAL_SPEC_REL);
+
+  for (const catalogFeature of uniqueCatalogFeaturesForFeature(root, featureId)) {
+    const featureRoot = `src/features/${catalogFeature}`;
+    for (const suffix of CATALOG_FEATURE_DOC_FILES) {
+      const rel = `${featureRoot}/${suffix}`;
+      if (existsSync(join(root, rel))) {
+        pushUnique(paths, rel);
+      }
+    }
+
+    const docsDir = join(root, featureRoot, "docs");
+    if (existsSync(docsDir)) {
+      const mdFiles = readdirSync(docsDir)
+        .filter((name) => name.endsWith(".md"))
+        .sort();
+      for (const name of mdFiles) {
+        const rel = `${featureRoot}/docs/${name}`;
+        if (paths.includes(rel)) continue;
+        const text = readFileSync(join(root, rel), "utf8");
+        if (containsFeatureIdAsWord(text, featureId)) {
+          pushUnique(paths, rel);
+        }
+      }
+    }
+  }
+
+  for (const rel of mainFtTestFilesForFeature(root, featureId)) {
+    pushUnique(paths, rel);
+  }
+
+  return paths;
+}
+
+function parseFeatureAnnotationId(line: string): string | null {
+  const match = line.match(/^\s*\/\/\s*feature:\s*(\S+)\s*$/);
+  return match?.[1] ?? null;
+}
+
+function testNameAfterFeatureLine(line: string): string | null {
+  const itMatch = line.match(/\b(?:it|test)\s*\(\s*["'`]([^"'`]+)["'`]/);
+  if (itMatch) {
+    return itMatch[1] ?? null;
+  }
+  const fnMatch = line.match(/^\s*fn\s+(\w+)/);
+  return fnMatch?.[1] ?? null;
+}
+
+function walkSourceFiles(current: string, root: string, onFile: (rel: string) => void): void {
+  if (!existsSync(current)) return;
+  for (const entry of readdirSync(current, { withFileTypes: true })) {
+    const absolute = join(current, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name === "node_modules" || entry.name === "target") continue;
+      walkSourceFiles(absolute, root, onFile);
+      continue;
+    }
+    if (!SOURCE_FILE_PATTERN.test(entry.name)) continue;
+    onFile(relative(root, absolute).split("\\").join("/"));
+  }
+}
+
+/**
+ * `// feature:` 注釈と直後の試験名を収集する。
+ */
+export function collectFeatureAnnotations(root: string, featureId: string): FeatureAnnotation[] {
+  const found: FeatureAnnotation[] = [];
+
+  for (const scanRoot of FEATURE_ANNOTATION_SCAN_ROOTS) {
+    walkSourceFiles(join(root, scanRoot), root, (rel) => {
+      const absolute = join(root, rel);
+      const lines = readFileSync(absolute, "utf8").split(/\r?\n/);
+      for (let i = 0; i < lines.length; i++) {
+        const annotationId = parseFeatureAnnotationId(lines[i]!);
+        if (annotationId !== featureId) continue;
+
+        let name: string | null = null;
+        for (let j = i + 1; j < lines.length; j++) {
+          const candidate = lines[j]!;
+          if (candidate.trim() === "") continue;
+          name = testNameAfterFeatureLine(candidate);
+          break;
+        }
+        found.push({ file: rel, name });
+      }
+    });
+  }
+
+  return found;
+}
+
+function formatSpecUnitsBlock(specResult: CollectSpecUnitsForFeatureIdResult): string[] {
+  if (!specResult.catalogPresent) {
+    return ["仕様単位: この機能 ID の spec-units.json は無い"];
+  }
+
+  const lines = ["仕様単位:"];
+  for (const unit of specResult.units) {
+    lines.push(`${unit.id}: ${unit.summary}`);
+    if (unit.mainFt.length === 0) {
+      lines.push("主 FT: なし");
+      if (unit.noMainFtReason) {
+        lines.push(unit.noMainFtReason);
+      }
+    } else {
+      for (const ref of unit.mainFt) {
+        lines.push(`主 FT: ${ref}`);
+      }
+    }
+  }
+  return lines;
+}
+
+function formatFeatureAnnotationsBlock(annotations: FeatureAnnotation[]): string[] {
+  if (annotations.length === 0) {
+    return ["機能 ID の試験（// feature:）: なし"];
+  }
+  const lines = ["機能 ID の試験（// feature:）:"];
+  for (const item of annotations) {
+    if (item.name == null) {
+      lines.push(`${item.file}`);
+    } else {
+      lines.push(`${item.file}#${item.name}`);
+    }
+  }
+  return lines;
+}
+
+/**
+ * 機能 ID 1 件分の spec:show 表示テキストを組み立てる。
+ */
+export function formatSpecShow(root: string, featureId: string): FormatSpecShowResult {
+  const externalSpec = readFileSync(join(root, EXTERNAL_SPEC_REL), "utf8");
+  const sectionsResult = extractFeatureSections(externalSpec, featureId);
+  if (!sectionsResult.ok) {
+    return sectionsResult;
+  }
+
+  const lines: string[] = [`機能 ID: ${featureId}`, ""];
+  for (const section of sectionsResult.sections) {
+    lines.push(section.body, "");
+  }
+
+  lines.push(...formatSpecUnitsBlock(collectSpecUnitsForFeatureId(root, featureId)), "");
+  lines.push(...formatFeatureAnnotationsBlock(collectFeatureAnnotations(root, featureId)), "");
+
+  const related = collectRelatedFiles(root, featureId);
+  lines.push("関連:");
+  for (const rel of related) {
+    lines.push(rel);
+  }
+
+  return { ok: true, text: lines.join("\n") };
 }

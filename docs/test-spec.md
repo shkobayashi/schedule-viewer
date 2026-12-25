@@ -592,6 +592,13 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scripts/spec-show.test.mjs` | `collectSpecUnitsForFeatureId returns EDIT-07 units with main FT from milestone catalog` | — |
 | `scripts/spec-show.test.mjs` | `collectSpecUnitsForFeatureId reports no catalog for FILE-01` | — |
 | `scripts/spec-show.test.mjs` | `collectSpecUnitsForFeatureId does not return EDIT-07 units when the query is EDIT-0` | — |
+| `scripts/spec-show.test.mjs` | `collectRelatedFiles includes milestone edit.md for EDIT-07` | — |
+| `scripts/spec-show.test.mjs` | `collectRelatedFiles for FILE-01 keeps external-spec and omits milestone edit.md` | — |
+| `scripts/spec-show.test.mjs` | `collectFeatureAnnotations finds // feature: EDIT-07 and ignores EDIT-0` | — |
+| `scripts/spec-show.test.mjs` | `formatSpecShow prints both FILTER-13 headings in order` | — |
+| `scripts/spec-show.test.mjs` | `formatSpecShow for FILE-01 says the spec-units catalog is absent` | — |
+| `scripts/spec-show.test.mjs` | `formatSpecShow for EDIT-07 includes EDIT-07-ADD-VALIDATE and its main FT name` | — |
+| `scripts/spec-show.test.mjs` | `formatSpecShow rejects unknown id NOPE-99` | — |
 | `scripts/write-schedule-bubbles.test.mjs` | `write-schedule validate-schedule accepts a valid bubble fixture` | FILE-01 |
 | `scripts/write-schedule-bubbles.test.mjs` | `write-schedule validate-schedule rejects dangling bubble row id` | FILE-01 |
 | `scripts/write-schedule-bubbles.test.mjs` | `write-schedule validate-schedule rejects whitespace-only bubble text` | FILE-01 |

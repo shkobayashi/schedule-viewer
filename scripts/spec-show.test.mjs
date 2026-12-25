@@ -1,9 +1,16 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { collectSpecUnitsForFeatureId, extractFeatureSections } from "./spec-show-lib.ts";
+import {
+  collectFeatureAnnotations,
+  collectRelatedFiles,
+  collectSpecUnitsForFeatureId,
+  extractFeatureSections,
+  formatSpecShow,
+} from "./spec-show-lib.ts";
 
 const repoRoot = join(fileURLToPath(new URL(".", import.meta.url)), "..");
 const externalSpec = readFileSync(join(repoRoot, "docs/external-spec.md"), "utf8");
@@ -77,4 +84,70 @@ test("extractFeatureSections does not include the next heading line in the EDIT-
   const lastLine = bodyLines[bodyLines.length - 1];
   assert.notEqual(lastLine, "### EDIT-08 追加");
   assert.notEqual(lastLine.trim(), "### EDIT-08");
+});
+
+test("collectRelatedFiles includes milestone edit.md for EDIT-07", () => {
+  const paths = collectRelatedFiles(repoRoot, "EDIT-07");
+  assert.ok(paths.includes("docs/external-spec.md"));
+  assert.ok(paths.includes("src/features/milestone/AGENTS.md"));
+  assert.ok(paths.includes("src/features/milestone/docs/edit.md"));
+  assert.ok(paths.includes("src/features/milestone/docs/spec-units.json"));
+  assert.ok(paths.includes("src/features/milestone/docs/ft-map.md"));
+  assert.ok(paths.includes("src/features/milestone/docs/testing.md"));
+});
+
+test("collectRelatedFiles for FILE-01 keeps external-spec and omits milestone edit.md", () => {
+  const paths = collectRelatedFiles(repoRoot, "FILE-01");
+  assert.ok(paths.includes("docs/external-spec.md"));
+  assert.ok(!paths.includes("src/features/milestone/docs/edit.md"));
+});
+
+test("collectFeatureAnnotations finds // feature: EDIT-07 and ignores EDIT-0", () => {
+  const temp = mkdtempSync(join(tmpdir(), "spec-show-feature-"));
+  mkdirSync(join(temp, "src"), { recursive: true });
+  writeFileSync(
+    join(temp, "src", "sample.test.ts"),
+    `// feature: EDIT-07
+it("example", () => {});
+// feature: EDIT-0
+it("other", () => {});
+`,
+    "utf8",
+  );
+  const result = collectFeatureAnnotations(temp, "EDIT-07");
+  assert.equal(result.length, 1);
+  assert.equal(result[0].file, "src/sample.test.ts");
+  assert.equal(result[0].name, "example");
+});
+
+test("formatSpecShow prints both FILTER-13 headings in order", () => {
+  const result = formatSpecShow(repoRoot, "FILTER-13");
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  const firstIndex = result.text.indexOf("### FILTER-13 マイルストン帯の印");
+  const secondIndex = result.text.indexOf("### FILTER-13 追加項目");
+  assert.ok(firstIndex >= 0);
+  assert.ok(secondIndex > firstIndex);
+});
+
+test("formatSpecShow for FILE-01 says the spec-units catalog is absent", () => {
+  const result = formatSpecShow(repoRoot, "FILE-01");
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  assert.match(result.text, /仕様単位: この機能 ID の spec-units\.json は無い/);
+});
+
+test("formatSpecShow for EDIT-07 includes EDIT-07-ADD-VALIDATE and its main FT name", () => {
+  const result = formatSpecShow(repoRoot, "EDIT-07");
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  assert.match(result.text, /EDIT-07-ADD-VALIDATE/);
+  assert.match(result.text, /rejects a blank name and an empty or impossible date/);
+});
+
+test("formatSpecShow rejects unknown id NOPE-99", () => {
+  const result = formatSpecShow(repoRoot, "NOPE-99");
+  assert.equal(result.ok, false);
+  if (result.ok) return;
+  assert.match(result.reason, /NOPE-99/);
 });
