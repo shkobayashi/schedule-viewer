@@ -96,6 +96,10 @@ export const chartSpaceMilestoneMatrixSchedulePath = path.join(
   repoRoot,
   "e2e/browser-regression/fixtures/chart-space-milestone-matrix.schedule.json",
 );
+export const chartSpaceMilestoneChipNamesSchedulePath = path.join(
+  repoRoot,
+  "e2e/browser-regression/fixtures/chart-space-milestone-chip-names.schedule.json",
+);
 export const colorsSchedulePath = path.join(repoRoot, "examples/colors/schedule.json");
 export const colorsCatalogPath = path.join(repoRoot, "examples/colors/colors.json");
 

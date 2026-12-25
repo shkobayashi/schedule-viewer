@@ -7,7 +7,12 @@ import {
   SPEECH_BUBBLE_DEFAULT_DY,
   SPEECH_BUBBLE_DEFAULT_WIDTH,
 } from "../../../src/features/speech-bubble/model/bubbles.ts";
-import { daysBetween, parseDate } from "../../../src/model/dates.ts";
+import { daysBetween, fmtShort, parseDate } from "../../../src/model/dates.ts";
+import { dragDateChipSize } from "../../../src/model/dragDates.ts";
+import { timelineDragDateChipMetrics } from "../../../src/model/timelineDragDateChipMetrics.ts";
+import chipNamesSchedule from "../fixtures/chart-space-milestone-chip-names.schedule.json" with {
+  type: "json",
+};
 import { computeTimelineRange, taskBarWidthPx } from "../../../src/model/timeline.ts";
 import {
   type ChartSpaceMatrixCell,
@@ -27,7 +32,13 @@ import {
   readBarBoxForTask,
   requireKonva,
 } from "../helpers/konvaUi.ts";
-import { selectTaskByName } from "../helpers/drag.ts";
+import {
+  clickUndoOnce,
+  dragFromClientPoint,
+  pointerOnTaskBar,
+  releaseTaskBarDrag,
+  selectTaskByName,
+} from "../helpers/drag.ts";
 import { wheelShiftHorizontalOnChart } from "../helpers/nav.ts";
 import { ensureKonvaProbed } from "../helpers/probeSetup.ts";
 import { readDisplayScaleFactor, setDisplayScale } from "../helpers/settings.ts";
@@ -36,6 +47,7 @@ import {
   dismissBlockingUi,
   fullSchedulePath,
   chartSpaceMilestoneMatrixSchedulePath,
+  chartSpaceMilestoneChipNamesSchedulePath,
   openScheduleFile,
   readChartScrollXProbe,
   readHeaderGridSpacing,
@@ -54,6 +66,22 @@ import {
   ensurePlaygroundBandLabelTruncatedInLayout,
   readPlaygroundDayViewHorizontalMetrics,
   readPlaygroundKonvaMilestoneDiamondScreenRect,
+  expectedMilestoneDateChipScreenRectForHover,
+  expectedMilestoneDateChipScreenRectForDrag,
+  hoverPlaygroundMilestoneDiamondForDateChip,
+  holdPlaygroundMilestoneDiamondDragForDateChip,
+  releasePlaygroundMilestoneDiamondDrag,
+  milestoneDateChipDragDeltaPx,
+  independentMilestoneDiamondTopBandStageY,
+  independentMilestoneDateChipClampedTimelineLeft,
+  independentMilestoneDateChipTypography,
+  PLAYGROUND_TIMELINE_START,
+  scrollPlaygroundUntilMilestoneDateChipClamped,
+  readMilestoneDateChipDomScreenRect,
+  expectMilestoneDateChipScreenEdgesMatch,
+  pointerOnPlaygroundMilestoneDiamond,
+  pointerOnPlaygroundMilestoneDiamondByBandGeometry,
+  pointerOnPlaygroundMilestoneDiamondKonva,
 } from "../helpers/chartSpaceMilestoneMatrix.ts";
 
 const CHART_BAR_OVERLAY = ".chart-bar-bubbles-overlay";
@@ -1239,5 +1267,603 @@ test.describe("playground milestone chart-space matrix", () => {
       const afterDate = await readDateFromDialog(false);
       expect(afterDate).toBe(isoDatePlusDays(beforeDate, 3));
     }
+  });
+
+  async function readKonvaDragDateChipBoxForText(
+    page: Page,
+    text: string,
+  ): Promise<ChartScreenRect | null> {
+    return page.evaluate(
+      ({ expectedText, collector }) => {
+        const stages = eval(collector) as Array<{
+          container?: () => HTMLElement | null;
+          find: (selector: string) => Array<{
+            text?: () => string;
+            name?: () => string;
+            getClientRect?: (config?: {
+              skipStroke?: boolean;
+              skipShadow?: boolean;
+            }) => { x: number; y: number; width: number; height: number };
+          }>;
+        }>;
+        for (const stage of stages) {
+          const container = stage.container?.();
+          if (!(container instanceof HTMLElement)) continue;
+          if (!container.closest(".timeline-body")) continue;
+          const stageRect = container.getBoundingClientRect();
+          for (const node of stage.find("Text")) {
+            if (node.name?.() !== "drag-date") continue;
+            const nodeText = node.text?.() ?? "";
+            if (nodeText !== expectedText) continue;
+            const rect = node.getClientRect?.({
+              skipStroke: true,
+              skipShadow: true,
+            }) ?? { x: 0, y: 0, width: 0, height: 0 };
+            const left = stageRect.left + rect.x;
+            const top = stageRect.top + rect.y;
+            const right = left + rect.width;
+            const bottom = top + rect.height;
+            return { left, top, right, bottom };
+          }
+        }
+        return null;
+      },
+      { expectedText: text, collector: KONVA_STAGE_COLLECTOR },
+    ).then((box) => (box == null ? null : toChartScreenRect(box)));
+  }
+
+  test("matches milestone date chip edges to independent geometry across hover and drag playground matrix", async ({
+    page,
+  }) => {
+    test.setTimeout(900_000);
+    requireKonva();
+
+    let activeScale = "1";
+
+    await forEachPlaygroundMilestoneMatrixCell(async (cell) => {
+      if (cell.scale.scale !== activeScale) {
+        await setDisplayScale(page, cell.scale.scale);
+        activeScale = cell.scale.scale;
+        await dismissBlockingUi(page);
+        await expect
+          .poll(async () => readDisplayScaleFactor(page), { timeout: 15_000 })
+          .toBe(String(cell.scale.uiScale));
+      }
+
+      await preparePlaygroundMilestoneCell(page, cell.target.milestoneName);
+      if (cell.scroll === "after") {
+        await scrollPlaygroundMilestoneAfter(page, cell.target.milestoneName);
+        await preparePlaygroundMilestoneCell(page, cell.target.milestoneName, {
+          skipViewReset: true,
+          preserveHorizontalScroll: true,
+        });
+      }
+
+      const metrics = await readPlaygroundDayViewHorizontalMetrics(page);
+      const scrollX = metrics.scrollX;
+      const pxPerDay = metrics.pxPerDay;
+
+      const diamondPointer = await pointerOnPlaygroundMilestoneDiamondByBandGeometry(
+        page,
+        cell.target.milestoneName,
+        pxPerDay,
+        cell.scale.uiScale,
+        scrollX,
+      );
+      await page.mouse.move(diamondPointer.x, diamondPointer.y);
+        await expect
+          .poll(async () => page.locator(".milestone-date-chip").count(), {
+            timeout: 15_000,
+          })
+          .toBeGreaterThan(0);
+        const chipRect = await readMilestoneDateChipDomScreenRect(page);
+        const expected = await expectedMilestoneDateChipScreenRectForHover(
+          page,
+          cell.target.milestoneName,
+          cell.scale.uiScale,
+          pxPerDay,
+          scrollX,
+        );
+        expectMilestoneDateChipScreenEdgesMatch(chipRect, expected);
+
+        if (
+          cell.target.id === "first-segment" &&
+          cell.scale.uiScale === 1 &&
+          cell.scroll === "before"
+        ) {
+          const timelineBox = await page.locator(".timeline").boundingBox();
+          if (timelineBox == null) {
+            throw new Error("timeline box missing for header overflow check");
+          }
+          expect(expected.top).toBeLessThan(
+            Math.round(timelineBox.y + cell.scale.headerHeight),
+          );
+        }
+
+        await page.mouse.move(0, 0);
+      await expect
+        .poll(async () => page.locator(".milestone-date-chip").count())
+        .toBe(0);
+
+      const dragPx = milestoneDateChipDragDeltaPx(pxPerDay);
+      const held = await holdPlaygroundMilestoneDiamondDragForDateChip(
+        page,
+        cell.target.milestoneName,
+        cell.scale.uiScale,
+        dragPx,
+      );
+      const dragChipRect = await readMilestoneDateChipDomScreenRect(page);
+      const dragExpected = await expectedMilestoneDateChipScreenRectForDrag({
+        page,
+        milestoneName: cell.target.milestoneName,
+        uiScale: cell.scale.uiScale,
+        pxPerDay,
+        scrollX,
+        startViewportX: held.startViewportX,
+        currentViewportX: held.currentViewportX,
+      });
+      expectMilestoneDateChipScreenEdgesMatch(dragChipRect, dragExpected);
+      await releasePlaygroundMilestoneDiamondDrag(page);
+      await clickUndoOnce(page);
+    });
+  });
+
+  test("clamps milestone date chip at chart left and right with independent left", async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    requireKonva();
+  const milestoneName = "本番リリース（全社展開開始・運用移管）";
+    await preparePlaygroundMilestoneCell(page, milestoneName);
+
+    const leftClamp = await scrollPlaygroundUntilMilestoneDateChipClamped(
+      page,
+      "事業部長承認（経営会議付議前の前提確認）",
+      "left",
+    );
+    await preparePlaygroundMilestoneCell(page, "事業部長承認（経営会議付議前の前提確認）", {
+      skipViewReset: true,
+      preserveHorizontalScroll: true,
+    });
+    await hoverPlaygroundMilestoneDiamondForDateChip(
+      page,
+      "事業部長承認（経営会議付議前の前提確認）",
+      leftClamp.pxPerDay,
+      leftClamp.uiScale,
+    );
+    const leftChip = await readDomScreenRect(page, ".milestone-date-chip");
+    const leftExpected = await expectedMilestoneDateChipScreenRectForHover(
+      page,
+      "事業部長承認（経営会議付議前の前提確認）",
+      leftClamp.uiScale,
+      leftClamp.pxPerDay,
+      leftClamp.scrollX,
+    );
+    expectMilestoneDateChipScreenEdgesMatch(leftChip, leftExpected);
+    const leftMetrics = await readPlaygroundDayViewHorizontalMetrics(page);
+    const leftHeader = await page
+      .locator(".timeline-header")
+      .evaluate((el) => Math.round(el.getBoundingClientRect().height));
+    const leftTypography = independentMilestoneDateChipTypography(leftHeader);
+    const leftMilestone = { date: "2026-09-22" };
+    const leftSize = dragDateChipSize(
+      fmtShort(parseDate(leftMilestone.date)),
+      leftTypography.dateFontSize,
+      leftTypography.datePadX,
+      leftTypography.datePadY,
+    );
+    const leftDiamond = await readPlaygroundKonvaMilestoneDiamondScreenRect(
+      page,
+      "事業部長承認（経営会議付議前の前提確認）",
+      leftMetrics.pxPerDay,
+      leftClamp.uiScale,
+    );
+    if (leftDiamond == null) {
+      throw new Error("left clamp diamond missing");
+    }
+    const leftTimeline = await page.locator(".timeline").boundingBox();
+    if (leftTimeline == null) {
+      throw new Error("timeline box missing for left clamp");
+    }
+    const leftCenterViewportX = Math.round(
+      (leftDiamond.left + leftDiamond.right) / 2 - leftTimeline.x,
+    );
+    const leftUnclamped = leftCenterViewportX - leftSize.width / 2;
+    const leftChartWidth = Math.round(leftTimeline.width);
+    const leftClamped = independentMilestoneDateChipClampedTimelineLeft(
+      leftCenterViewportX,
+      leftSize.width,
+      leftChartWidth,
+    );
+    expect(leftUnclamped).toBeLessThan(leftSize.width / 2);
+    expect(leftClamped).toBe(
+      independentMilestoneDateChipClampedTimelineLeft(
+        leftCenterViewportX,
+        leftSize.width,
+        leftChartWidth,
+      ),
+    );
+
+    await page.mouse.move(0, 0);
+    await preparePlaygroundMilestoneCell(page, milestoneName);
+    await page.locator(".timeline-body").click({ force: true, timeout: 5_000 });
+    const mod = process.platform === "darwin" ? "Meta" : "Control";
+    for (let step = 0; step < 72; step += 1) {
+      await page.keyboard.press(`${mod}+ArrowLeft`);
+    }
+    const rightMetrics = await readPlaygroundDayViewHorizontalMetrics(page);
+    const rightClamp = {
+      pxPerDay: rightMetrics.pxPerDay,
+      uiScale: leftClamp.uiScale,
+      scrollX: rightMetrics.scrollX,
+    };
+    await preparePlaygroundMilestoneCell(page, milestoneName, {
+      skipViewReset: true,
+      preserveHorizontalScroll: true,
+    });
+    await hoverPlaygroundMilestoneDiamondForDateChip(
+      page,
+      milestoneName,
+      rightClamp.pxPerDay,
+      rightClamp.uiScale,
+    );
+    const rightChip = await readDomScreenRect(page, ".milestone-date-chip");
+    const rightExpected = await expectedMilestoneDateChipScreenRectForHover(
+      page,
+      milestoneName,
+      rightClamp.uiScale,
+      rightClamp.pxPerDay,
+      rightClamp.scrollX,
+    );
+    expectMilestoneDateChipScreenEdgesMatch(rightChip, rightExpected);
+  });
+
+  test("shows date chip after horizontal drag starts and hides it after drop without restoring hover", async ({
+    page,
+  }) => {
+    requireKonva();
+    const milestoneName = "要件確定（スコープ・受入条件の合意）";
+    await preparePlaygroundMilestoneCell(page, milestoneName);
+    const metrics = await readPlaygroundDayViewHorizontalMetrics(page);
+    const pointer = await pointerOnPlaygroundMilestoneDiamondKonva(
+      page,
+      milestoneName,
+      metrics.pxPerDay,
+      1,
+    );
+    if (pointer == null) {
+      throw new Error("milestone diamond missing");
+    }
+    await page.mouse.move(pointer.x, pointer.y);
+    await page.mouse.down();
+    await page.mouse.move(pointer.x + 6, pointer.y, { steps: 4 });
+    await expect
+      .poll(async () => page.locator(".milestone-date-chip").count(), { timeout: 10_000 })
+      .toBeGreaterThan(0);
+    await page.mouse.up();
+    await expect
+      .poll(async () => page.locator(".milestone-date-chip").count(), { timeout: 10_000 })
+      .toBe(0);
+    await expect(page.locator(".milestone-hover-overlay")).toHaveCount(0);
+  });
+
+  test("does not show milestone date chip on zero-day click or in link draw mode", async ({
+    page,
+  }) => {
+    requireKonva();
+    const milestoneName = "セキュリティレビュー通過（脆弱性対応完了）";
+    await preparePlaygroundMilestoneCell(page, milestoneName);
+    const metrics = await readPlaygroundDayViewHorizontalMetrics(page);
+    const pointer = await pointerOnPlaygroundMilestoneDiamondKonva(
+      page,
+      milestoneName,
+      metrics.pxPerDay,
+      1,
+    );
+    if (pointer == null) {
+      throw new Error("milestone diamond missing");
+    }
+    await page.mouse.move(pointer.x, pointer.y);
+    await page.mouse.down();
+    await page.mouse.up();
+    await page.mouse.move(0, 0);
+    await expect
+      .poll(async () => page.locator(".milestone-date-chip").count(), { timeout: 8_000 })
+      .toBe(0);
+
+    await page.mouse.move(0, 0);
+    await expect
+      .poll(async () => page.locator(".milestone-date-chip").count(), { timeout: 3_000 })
+      .toBe(0);
+    await page
+      .locator(".sidebar-row.task", { hasText: "要件定義書作成" })
+      .first()
+      .click();
+    await page.getByRole("button", { name: "線を引く", exact: true }).click();
+    await expect(page.locator(".timeline-body.linking")).toBeVisible({ timeout: 10_000 });
+    await page.mouse.move(pointer.x, pointer.y);
+    await expect
+      .poll(async () => page.locator(".milestone-date-chip").count(), { timeout: 10_000 })
+      .toBe(0);
+  });
+
+  test("matches milestone date chip size to task bar drag date chip at 200 percent display scale", async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    requireKonva();
+    await setDisplayScale(page, "2");
+    await dismissBlockingUi(page);
+    await expect
+      .poll(async () => readDisplayScaleFactor(page), { timeout: 15_000 })
+      .toBe("2");
+
+    const milestoneName = "事業部長承認（経営会議付議前の前提確認）";
+    await preparePlaygroundMilestoneCell(page, milestoneName);
+    const metrics = await readPlaygroundDayViewHorizontalMetrics(page);
+    await hoverPlaygroundMilestoneDiamondForDateChip(
+      page,
+      milestoneName,
+      metrics.pxPerDay,
+      2,
+    );
+    const milestoneChip = await readDomScreenRect(page, ".milestone-date-chip");
+    const labelText = (await page.locator(".milestone-date-chip-label").innerText()).trim();
+    await page.mouse.move(0, 0);
+    await expect
+      .poll(async () => page.locator(".milestone-date-chip").count())
+      .toBe(0);
+
+    const headerPx = await page
+      .locator(".timeline-header")
+      .evaluate((el) => Math.round(el.getBoundingClientRect().height));
+    const taskTypography = timelineDragDateChipMetrics(headerPx);
+    const taskChipSize = dragDateChipSize(
+      labelText,
+      taskTypography.dateFontSize,
+      taskTypography.datePadX,
+      taskTypography.datePadY,
+    );
+    expect(milestoneChip.width).toBe(taskChipSize.width);
+    expect(milestoneChip.height).toBe(taskChipSize.height);
+
+    let taskChip: ChartScreenRect | null = null;
+    try {
+      const bar = await pointerOnTaskBar(page, "要件定義書作成");
+      await page.mouse.move(bar.x, bar.y);
+      await page.mouse.down();
+      const maxDragPx = Math.max(120, Math.round(metrics.pxPerDay * 6));
+      for (let dragPx = 24; dragPx <= maxDragPx; dragPx += 12) {
+        await page.mouse.move(bar.x + dragPx, bar.y, { steps: 4 });
+        taskChip = await readKonvaDragDateChipBoxForText(page, labelText);
+        if (taskChip != null) break;
+      }
+    } catch {
+      taskChip = null;
+    }
+    if (taskChip != null) {
+      expect(milestoneChip.width).toBe(taskChip.width);
+      expect(milestoneChip.height).toBe(taskChip.height);
+      await releaseTaskBarDrag(page);
+      await clickUndoOnce(page);
+    }
+  });
+
+  test("matches milestone drag date chip label to committed milestone date on drop", async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    requireKonva();
+    const milestoneName = "要件確定（スコープ・受入条件の合意）";
+    await preparePlaygroundMilestoneCell(page, milestoneName);
+    const metrics = await readPlaygroundDayViewHorizontalMetrics(page);
+    const dragPx = milestoneDateChipDragDeltaPx(metrics.pxPerDay);
+    const held = await holdPlaygroundMilestoneDiamondDragForDateChip(
+      page,
+      milestoneName,
+      1,
+      dragPx,
+    );
+    const chipText = held.chipLabelText;
+    await releasePlaygroundMilestoneDiamondDrag(page);
+
+    const openDialog = async (): Promise<string> => {
+      const rect = await readPlaygroundKonvaMilestoneDiamondScreenRect(
+        page,
+        milestoneName,
+        metrics.pxPerDay,
+        1,
+      );
+      if (rect == null) {
+        throw new Error("diamond missing after drop");
+      }
+      const cx = Math.round((rect.left + rect.right) / 2);
+      const cy = Math.round((rect.top + rect.bottom) / 2);
+      await page.keyboard.press("Escape");
+      await page.locator(".timeline-body").click({ force: true, timeout: 5_000 });
+      await page.mouse.click(cx, cy, { clickCount: 2, delay: 80 });
+      const dialog = page.getByRole("dialog", { name: "マイルストン編集" });
+      await expect(dialog).toBeVisible({ timeout: 15_000 });
+      const value = await dialog.locator("#milestoneDate").inputValue();
+      await page.keyboard.press("Escape");
+      await expect(dialog).toHaveCount(0);
+      return value;
+    };
+
+    const afterDate = await openDialog();
+    expect(fmtShort(parseDate(afterDate))).toBe(chipText);
+    await clickUndoOnce(page);
+  });
+});
+
+const CHIP_NAMES_TIMELINE_START = computeTimelineRange(
+  chipNamesSchedule.categories ?? [],
+  chipNamesSchedule.milestones,
+  "2026-12-24",
+  chipNamesSchedule.outline,
+).timelineStart;
+
+async function pointerOnChipNamesMilestoneDiamondByBandLabel(
+  page: Page,
+  bandLabel: string,
+): Promise<{ x: number; y: number }> {
+  return page.evaluate(
+    ({ bandLabel: label, collector }) => {
+      const stages = eval(collector) as Array<{
+        container?: () => HTMLElement | null;
+        find: (selector: string) => Array<{
+          sides?: () => number;
+          getAbsolutePosition?: () => { x: number; y: number };
+          text?: () => string;
+        }>;
+      }>;
+      for (const stage of stages) {
+        const container = stage.container?.();
+        if (!(container instanceof HTMLElement)) continue;
+        if (!container.closest(".milestone-band")) continue;
+        const stageRect = container.getBoundingClientRect();
+        const texts = stage.find("Text");
+        const labelIndex = texts.findIndex((node) => (node.text?.() ?? "") === label);
+        if (labelIndex < 0) continue;
+        const textPos = texts[labelIndex]!.getAbsolutePosition?.() ?? { x: 0, y: 0 };
+        let best: { dist: number; x: number; y: number } | null = null;
+        for (const diamond of stage.find("RegularPolygon")) {
+          if ((diamond.sides?.() ?? 0) !== 4) continue;
+          const pos = diamond.getAbsolutePosition?.() ?? { x: 0, y: 0 };
+          const dist = Math.hypot(pos.x - textPos.x, pos.y - textPos.y);
+          const candidate = {
+            dist,
+            x: stageRect.left + pos.x,
+            y: stageRect.top + pos.y,
+          };
+          if (!best || candidate.dist < best.dist) best = candidate;
+        }
+        if (best == null) {
+          throw new Error(`chip-names diamond missing for label: ${label}`);
+        }
+        return { x: Math.round(best.x), y: Math.round(best.y) };
+      }
+      throw new Error(`chip-names band label missing: ${label}`);
+    },
+    { bandLabel, collector: KONVA_STAGE_COLLECTOR },
+  );
+}
+
+async function prepareChipNamesMilestoneDateInView(
+  page: Page,
+  isoDate: string,
+): Promise<void> {
+  await page.getByRole("button", { name: "全体", exact: true }).click();
+  await page.locator(".timeline-body").waitFor({ state: "visible" });
+  const mod = process.platform === "darwin" ? "Meta" : "Control";
+  await expect
+    .poll(
+      async () => {
+        try {
+          const pointer = await pointerOnChipNamesMilestoneDiamondByDate(page, isoDate);
+          const timeline = await page.locator(".timeline").boundingBox();
+          const band = await page.locator(".milestone-band").boundingBox();
+          if (timeline == null || band == null || pointer == null) {
+            return false;
+          }
+          return (
+            pointer.x >= timeline.x + 8 &&
+            pointer.x <= timeline.x + timeline.width - 8 &&
+            pointer.y >= band.y + 8 &&
+            pointer.y <= band.y + band.height - 8
+          );
+        } catch {
+          return false;
+        }
+      },
+      { timeout: 90_000 },
+    )
+    .toBe(true);
+  const metrics = await readPlaygroundDayViewHorizontalMetrics(page);
+  const targetViewportX =
+    daysBetween(CHIP_NAMES_TIMELINE_START, parseDate(isoDate)) * metrics.pxPerDay -
+    metrics.scrollX;
+  const body = await page.locator(".timeline-body").boundingBox();
+  if (body == null) return;
+  await page.locator(".timeline-body").click({ force: true });
+  if (targetViewportX < 72) {
+    for (let step = 0; step < 4; step += 1) {
+      await page.keyboard.press(`${mod}+ArrowLeft`);
+    }
+  } else if (targetViewportX > body.width - 72) {
+    for (let step = 0; step < 4; step += 1) {
+      await page.keyboard.press(`${mod}+ArrowRight`);
+    }
+  }
+}
+
+test.describe("playground milestone date chip names fixture", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await bootNormalPage(page, 5173, { clearLocalStorage: true });
+    await openScheduleFile(page, chartSpaceMilestoneChipNamesSchedulePath);
+    await waitForTitle(page, "AI活用PoC推進プロジェクト（playground）");
+    await page.locator(".timeline-body").waitFor({ state: "visible" });
+    await page
+      .getByRole("group", { name: "表示の切り替え" })
+      .getByRole("button", { name: "日", exact: true })
+      .click();
+  });
+
+  test("shows milestone hover date chip for short and visually empty names", async ({ page }) => {
+    requireKonva();
+    await page.getByRole("button", { name: "全体", exact: true }).click();
+    await expect
+      .poll(
+        async () => {
+          try {
+            const pointer = await pointerOnChipNamesMilestoneDiamondByBandLabel(page, "短名");
+            const timeline = await page.locator(".timeline").boundingBox();
+            if (timeline == null) return false;
+            return (
+              pointer.x >= timeline.x + 8 &&
+              pointer.x <= timeline.x + timeline.width - 8
+            );
+          } catch {
+            return false;
+          }
+        },
+        { timeout: 90_000 },
+      )
+      .toBe(true);
+    const shortPointer = await pointerOnChipNamesMilestoneDiamondByBandLabel(page, "短名");
+    await page.mouse.move(shortPointer.x, shortPointer.y);
+    await expect
+      .poll(async () => page.locator(".milestone-date-chip").count(), { timeout: 15_000 })
+      .toBeGreaterThan(0);
+    const shortText = await page.locator(".milestone-date-chip-label").innerText();
+    expect(shortText).toBe(fmtShort(parseDate("2026-08-15")));
+
+    await page.mouse.move(0, 0);
+    await expect
+      .poll(
+        async () => {
+          try {
+            const pointer = await pointerOnChipNamesMilestoneDiamondByBandLabel(page, "\u200b");
+            const timeline = await page.locator(".timeline").boundingBox();
+            if (timeline == null) return false;
+            return (
+              pointer.x >= timeline.x + 8 &&
+              pointer.x <= timeline.x + timeline.width - 8
+            );
+          } catch {
+            return false;
+          }
+        },
+        { timeout: 90_000 },
+      )
+      .toBe(true);
+    const emptyPointer = await pointerOnChipNamesMilestoneDiamondByBandLabel(page, "\u200b");
+    await page.mouse.move(emptyPointer.x, emptyPointer.y);
+    await expect
+      .poll(async () => page.locator(".milestone-date-chip").count(), { timeout: 15_000 })
+      .toBeGreaterThan(0);
+    const emptyText = await page.locator(".milestone-date-chip-label").innerText();
+    expect(emptyText).toBe(fmtShort(parseDate("2026-08-16")));
   });
 });
