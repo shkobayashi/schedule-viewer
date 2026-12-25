@@ -18,7 +18,7 @@ import {
   milestoneBandStageYFromAccumulated,
   milestoneGroupLocalYFromLane,
 } from "../features/milestone/model/milestoneBandY";
-import { hatchPatternId, hatchStripeColor } from "./hatch";
+import { hatchPatternId } from "./hatch";
 import {
   MONTH_HEADER_LABEL_GAP_BASE_PX,
   monthHeaderLabelWidth,
@@ -208,17 +208,12 @@ describe("schedule export documents", () => {
     expect(svg).toContain("<pattern ");
     expect(svg).toContain('rx="4" fill="#DEE3FB"');
     expect(svg).toContain('rx="4" fill="url(#hatch-dee3fb)"');
-    const light = hatchStripeColor("#DEE3FB", "light");
-    const dark = hatchStripeColor("#DEE3FB", "dark");
     expect(html).toContain('fill="#DEE3FB"');
     expect(html).toContain('fill="url(#hatch-dee3fb)"');
-    expect(html).toContain(`stroke="${light}"`);
-    expect(Number.parseInt(light.slice(1), 16)).toBeLessThan(
-      Number.parseInt("DEE3FB", 16),
-    );
-    expect(Number.parseInt(dark.slice(1), 16)).toBeGreaterThan(
-      Number.parseInt("DEE3FB", 16),
-    );
+    expect(html).toContain('stroke="#adb1c4"');
+    expect(html).not.toContain('stroke="#818492"');
+    expect(svg).toContain('stroke="#adb1c4"');
+    expect(svg).not.toContain('stroke="#818492"');
     const column = labelColumnWidth(svg);
     expect(widestLabelRect(svg)).toBeLessThanOrEqual(column);
     const solid = buildScheduleSvg({
@@ -229,7 +224,70 @@ describe("schedule export documents", () => {
           : row,
       ),
     });
+    expect(svg).toContain('fill="url(#hatch-dee3fb)"');
+    expect(solid).not.toContain('fill="url(#hatch-dee3fb)"');
     expect(column).toBeGreaterThan(labelColumnWidth(solid));
+  });
+
+  it("uses the same hatch stroke for compact and comfortable export sizes", () => {
+    const tentative: Task = {
+      ...task,
+      id: "00000000-0000-4000-8000-000000000003",
+      name: "未確定・進行中",
+      confidence: "tentative",
+    };
+    const base = {
+      ...input(),
+      visibleRows: [{ type: "task" as const, task: tentative, y: 0 }],
+    };
+    const comfortableHtml = buildScheduleHtml({
+      ...base,
+      rowHeight: 32,
+      barHeight: 20,
+    });
+    const comfortableSvg = buildScheduleSvg({
+      ...base,
+      rowHeight: 32,
+      barHeight: 20,
+    });
+    const compactHtml = buildScheduleHtml({
+      ...base,
+      rowHeight: 26,
+      barHeight: 16,
+    });
+    const compactSvg = buildScheduleSvg({
+      ...base,
+      rowHeight: 26,
+      barHeight: 16,
+    });
+    expect(comfortableHtml).toContain('stroke="#adb1c4"');
+    expect(comfortableSvg).toContain('stroke="#adb1c4"');
+    expect(compactHtml).toContain('stroke="#adb1c4"');
+    expect(compactSvg).toContain('stroke="#adb1c4"');
+  });
+
+  it("uses dark hatch stroke in HTML and SVG when colorScheme is dark", () => {
+    const tentative: Task = {
+      ...task,
+      id: "00000000-0000-4000-8000-000000000004",
+      name: "未確定ダーク",
+      confidence: "tentative",
+    };
+    const exp = {
+      ...input(),
+      colorScheme: "dark" as const,
+      visibleRows: [{ type: "task" as const, task: tentative, y: 0 }],
+    };
+    const html = buildScheduleHtml(exp);
+    const svg = buildScheduleSvg(exp);
+    expect(html).not.toContain("#DEE3FB");
+    expect(svg).not.toContain('fill="#DEE3FB"');
+    expect(html).toContain('stroke="#5c606d"');
+    expect(html).not.toContain('stroke="#868993"');
+    expect(svg).toContain('stroke="#5c606d"');
+    expect(svg).not.toContain('stroke="#868993"');
+    expect(html).toContain('fill="url(#hatch-2e3344)"');
+    expect(svg).toContain('fill="url(#hatch-2e3344)"');
   });
 
   it("renders a hollow tentative milestone and a solid committed one", () => {
