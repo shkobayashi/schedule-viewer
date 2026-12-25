@@ -6,6 +6,7 @@ import { describe, it } from "node:test";
 import { ESLint, RuleTester } from "eslint";
 import tseslint from "typescript-eslint";
 import noScrollXMathOutsideHelper from "./eslint-rules/chart-space/no-scroll-x-math-outside-helper.js";
+import noScrollYMathOutsideHelper from "./eslint-rules/chart-space/no-scroll-y-math-outside-helper.js";
 import noUiScaleForCoords from "./eslint-rules/chart-space/no-ui-scale-for-coords.js";
 import noReadCssScale from "./eslint-rules/chart-space/no-read-css-scale.js";
 import noHeaderHeightLiteral from "./eslint-rules/chart-space/no-header-height-literal.js";
@@ -45,11 +46,17 @@ const milestoneBandLayoutFile =
 const timelineFile = "src/components/Timeline.tsx";
 const chartBarBubbleLayoutFile =
   "src/features/speech-bubble/model/chartBarBubbleLayout.ts";
+const bubbleLayoutFile = "src/features/speech-bubble/model/bubbleLayout.ts";
+const chartBarBubblesFile =
+  "src/features/speech-bubble/components/ChartBarBubbles.tsx";
+const chartVerticalMapFile =
+  "src/shared/chart-space/model/chartVerticalMap.ts";
 const chartBubbleViewportFile =
   "src/features/speech-bubble/model/chartBubbleViewport.ts";
 const chartBarBubbleLayoutTestFile =
   "src/features/speech-bubble/model/chartBarBubbleLayout.test.ts";
 const speechBubbleChartSpaceGuardFiles = [
+  bubbleLayoutFile,
   chartBarBubbleLayoutFile,
   "src/features/speech-bubble/model/chartLinkBubbleLayout.ts",
   "src/features/speech-bubble/model/chartMilestoneBubbleLayout.ts",
@@ -93,6 +100,133 @@ describe("chart-space eslint rules (RuleTester)", () => {
       ],
     },
   );
+
+  ruleTester.run("no-scroll-y-math-outside-helper", noScrollYMathOutsideHelper, {
+    valid: [
+      {
+        code: "contentYToViewportY(contentY, scrollY);",
+        filename: chartVerticalMapFile,
+      },
+      {
+        code: "contentYToViewportY(row.y, scrollY);",
+        filename: bubbleLayoutFile,
+      },
+      {
+        code: "viewportYToContentY(viewY, scrollY);",
+        filename: bubbleLayoutFile,
+      },
+      {
+        code: "const o = { scrollY: params.scrollY };",
+        filename: bubbleLayoutFile,
+      },
+      {
+        code: "const o = { scrollY };",
+        filename: bubbleLayoutFile,
+      },
+      {
+        code: "const o = { scrollY: options.scrollY ?? 0 };",
+        filename: bubbleLayoutFile,
+      },
+      {
+        code: "foo(scrollY);",
+        filename: bubbleLayoutFile,
+      },
+      {
+        code: "foo(scrollY ?? 0);",
+        filename: bubbleLayoutFile,
+      },
+      {
+        code: "contentYToViewportY(row.y, scrollY ?? 0);",
+        filename: bubbleLayoutFile,
+      },
+      {
+        code: "useMemo(() => 0, [scrollY]);",
+        filename: bubbleLayoutFile,
+      },
+      {
+        code: "useCallback(() => 0, [scrollY]);",
+        filename: bubbleLayoutFile,
+      },
+      {
+        code: "useEffect(() => {}, [scrollY]);",
+        filename: bubbleLayoutFile,
+      },
+      {
+        code: "function f(params: { scrollY: number }) { const { scrollY } = params; return contentYToViewportY(1, scrollY); }",
+        filename: bubbleLayoutFile,
+      },
+      {
+        code: "function ChartBarBubbles({ scrollY }: { scrollY: number }) { return contentYToViewportY(1, scrollY); }",
+        filename: chartBarBubblesFile,
+      },
+      {
+        code: "const el = <Foo scrollY={scrollY} />;",
+        filename: chartBarBubblesFile,
+      },
+    ],
+    invalid: [
+      {
+        code: "const a = row.y - scrollY;",
+        filename: bubbleLayoutFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+      {
+        code: "const sy = scrollY; const a = y - sy;",
+        filename: bubbleLayoutFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+      {
+        code: "const a = row.y - env.scrollY;",
+        filename: chartBarBubbleLayoutFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+      {
+        code: "y += scrollY;",
+        filename: bubbleLayoutFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+      {
+        code: "y -= scrollY;",
+        filename: bubbleLayoutFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+      {
+        code: "function f({ scrollY: sy }) { return y - sy; }",
+        filename: bubbleLayoutFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+      {
+        code: "const sy = scrollY as number; const a = y - sy;",
+        filename: bubbleLayoutFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+      {
+        code: "const a = y - env['scrollY'];",
+        filename: bubbleLayoutFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+      {
+        code: "((a,b)=>a-b).bind(null)(y, scrollY);",
+        filename: bubbleLayoutFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+      {
+        code: "const a = scrollY ?? other;",
+        filename: bubbleLayoutFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+      {
+        code: "const a = (scrollY ?? 0) + 1;",
+        filename: bubbleLayoutFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+      {
+        code: "useMemo(() => 0, [scrollY + 1]);",
+        filename: bubbleLayoutFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+    ],
+  });
 
   ruleTester.run("no-scroll-x-math-outside-helper", noScrollXMathOutsideHelper, {
     valid: [
@@ -414,6 +548,29 @@ describe("chart-space eslint rules (eslint.config.js file globs)", () => {
       0,
     );
   });
+
+  it("does not run chart-space scroll-y rule on Timeline.tsx", async () => {
+    const results = await eslint.lintText("const a = y - scrollY;", {
+      filePath: path.join(repoRootResolved, timelineFile),
+    });
+    assert.equal(
+      ruleErrors(results, "chart-space/no-scroll-y-math-outside-helper").length,
+      0,
+    );
+  });
+
+  for (const rel of speechBubbleChartSpaceGuardFiles) {
+    it(`runs chart-space scroll-y rule on ${rel}`, async () => {
+      const filePath = path.join(repoRootResolved, rel);
+      const scrollYResults = await eslint.lintText("const a = y - scrollY;", {
+        filePath,
+      });
+      assert.ok(
+        ruleErrors(scrollYResults, "chart-space/no-scroll-y-math-outside-helper")
+          .length >= 1,
+      );
+    });
+  }
 
   for (const rel of speechBubbleChartSpaceGuardFiles) {
     it(`runs chart-space scroll and px-per-day rules on ${rel}`, async () => {

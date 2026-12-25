@@ -1,5 +1,6 @@
 // 責務: 行やチャート上の吹き出し位置、当たり、スナップの共通計算をする。
 
+import { contentYToViewportY } from "../../../shared/chart-space/model/chartVerticalMap";
 import { estimateChartTextWidth } from "../../../model/connections";
 import type { StickyDraw } from "../../../model/stickyRows";
 import type {
@@ -102,11 +103,12 @@ export function bubbleRowViewportPlacement(params: {
   if (hiddenIndexes.includes(rowIndex)) return null;
 
   const margin = rowHeight;
-  const minY = scrollY - margin;
-  const maxY = scrollY + viewportHeight + margin;
-  if (row.y + rowHeight < minY || row.y > maxY) return null;
+  const rowViewportTop = contentYToViewportY(row.y, scrollY);
+  if (rowViewportTop + rowHeight < -margin || rowViewportTop > viewportHeight + margin) {
+    return null;
+  }
 
-  return { rowViewportTop: row.y - scrollY };
+  return { rowViewportTop };
 }
 
 export function bubbleAttachPointInViewport(params: {
