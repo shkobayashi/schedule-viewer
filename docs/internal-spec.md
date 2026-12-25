@@ -151,7 +151,7 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | `useScheduleFile` | パス、未保存の基準、開く、履歴から開く、ドロップで開く、閉じる確認。保存、控え、外部更新、起動復旧は `src/hooks/scheduleFile/` に分け、戻り値はここがまとめる |
 | `useRecentFiles` | `recent-files.json` の読み直しと消去。ウィンドウが前面になったときも読み直す |
 | `useAppKeyboard` | ウィンドウのキー。押した結果の判断は `appKeyboard.ts` |
-| `useTimelinePointer` | チャートとマイルストン帯のホバー、線を引くときの追随。当たりは `chartHitTest.ts`。クライアント座標のオフセットは `clientOffsetInRect`（正本は `src/shared/chart-space/model/chartClientMap.ts`、`chartHitTest.ts` が再 export）。線ジェスチャのバー当たりも同じオフセット |
+| `useTimelinePointer` | チャートとマイルストン帯のホバー、線を引くときの追随。当たりは `chartHitTest.ts`。クライアント座標のオフセットは `clientOffsetInRect`（正本は `src/shared/chart-space/model/chartClientMap.ts`、`chartHitTest.ts` が再 export）。線ジェスチャのバー当たりも同じオフセット。配置時とポインタ評価時に `stageRects.band` と `stageRects.body` を書く。 |
 | `useTimelineDragDates` | 棒ドラッグ中の日付チップ用プレビュー列と障害矩形（T3） |
 | `useTimelineChartPan` | チャート本体のマウスパン（T3） |
 | `useTimelineLinkGesture` | 系統モードの押下・スクロール・対象クリック（T3）。`resolveLinkModeGesture` と `shouldFireTimelineLinkPointerClick` を使う |
