@@ -540,8 +540,8 @@ describe("milestone date chip on timeline", () => {
     const { scheduleDocument } = await mountSmokeApp();
     const chipText = approvalChipText(scheduleDocument);
     const diamondsBeforeFilter = milestoneDiamonds().length;
-    const hoveredIndex = await hoverMilestoneShowingChip(chipText);
-    leaveMilestone(hoveredIndex);
+    await hoverMilestoneShowingChip(chipText);
+    expect(dateChipLabel()?.textContent).toBe(chipText);
 
     openFilterPanel();
     fireEvent.click(screen.getByRole("checkbox", { name: "節目" }));
@@ -549,7 +549,46 @@ describe("milestone date chip on timeline", () => {
       expect(milestoneDiamonds().length).toBeLessThan(diamondsBeforeFilter);
     });
 
-    expect(dateChipLabel()).toBeNull();
+    await waitFor(() => {
+      expect(dateChipLabel()).toBeNull();
+    });
+  });
+
+  // spec: VIEW-04-BAND-HOVER-DATE-CHIP
+  it("does not show date chip on explanation trial milestone stars", async () => {
+    const { scheduleDocument } = await mountSmokeApp();
+    const chipText = approvalChipText(scheduleDocument);
+    await runMcpTool(mcpBridge, "explain_overlay", {
+      translucent: true,
+      summary: "試しの節目",
+      patterns: [
+        {
+          id: "p-trial-ms",
+          name: "案（青）",
+          color: "#2563eb",
+          tasks: [],
+          changes: [],
+          milestoneChanges: [
+            { milestoneId: MS_APPROVAL, date: "2026-04-25" },
+          ],
+        },
+      ],
+    });
+    await waitFor(() =>
+      expect(screen.getByText("説明を表示しています")).toBeInTheDocument(),
+    );
+
+    const hits = milestoneDiamonds();
+    expect(hits.length).toBe(scheduleDocument.milestones.length);
+    for (const hit of hits) {
+      expect(hit.getAttribute("data-konva-hit")).toBe("milestone-diamond");
+    }
+    expect(document.querySelector(".milestone-date-chip")).toBeNull();
+
+    await hoverMilestoneShowingChip(chipText);
+    expect(dateChipLabel()?.textContent).toBe(chipText);
+    leaveMilestone(0);
+    expect(document.querySelector(".milestone-date-chip")).toBeNull();
   });
 
   // spec: EDIT-07-BAND-DRAG-DATE-CHIP
