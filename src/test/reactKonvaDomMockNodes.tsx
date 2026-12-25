@@ -16,6 +16,10 @@ export type KonvaPointerProps = {
   draggable?: boolean;
   x?: number;
   y?: number;
+  width?: number;
+  height?: number;
+  fill?: string;
+  text?: string;
   dash?: readonly number[];
   onClick?: KonvaHandler;
   onDblClick?: KonvaHandler;
@@ -36,6 +40,12 @@ type KonvaDomDataAttributes = {
   "data-konva-node"?: string;
   "data-konva-dash"?: string;
   "data-konva-draggable"?: string;
+  "data-konva-fill"?: string;
+  "data-konva-x"?: string;
+  "data-konva-y"?: string;
+  "data-konva-width"?: string;
+  "data-konva-height"?: string;
+  "data-konva-text"?: string;
 };
 
 type KonvaDomElementProps = React.HTMLAttributes<HTMLElement> & KonvaDomDataAttributes;
@@ -124,6 +134,24 @@ function useKonvaDomHandlers(
   }
   if (props.draggable === true) {
     dataProps["data-konva-draggable"] = "true";
+  }
+  if (props.fill !== undefined) {
+    dataProps["data-konva-fill"] = String(props.fill);
+  }
+  if (typeof props.x === "number") {
+    dataProps["data-konva-x"] = String(props.x);
+  }
+  if (typeof props.y === "number") {
+    dataProps["data-konva-y"] = String(props.y);
+  }
+  if (typeof props.width === "number") {
+    dataProps["data-konva-width"] = String(props.width);
+  }
+  if (typeof props.height === "number") {
+    dataProps["data-konva-height"] = String(props.height);
+  }
+  if (props.text !== undefined) {
+    dataProps["data-konva-text"] = String(props.text);
   }
 
   if (!effectiveListening) {

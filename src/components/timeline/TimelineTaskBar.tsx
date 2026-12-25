@@ -1,3 +1,4 @@
+// 責務: タイムライン上のタスク棒を描き、ドラッグと端のリサイズで日付を動かす。
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { Group, Rect, Text } from "react-konva";
 import type Konva from "konva";
@@ -23,6 +24,10 @@ import type { Milestone, ScheduleId, Task } from "../../model/types";
 import { paletteFor, type ChartPalette, type ResolvedColorScheme } from "../../model/palette";
 import { KONVA_FONT_FAMILY } from "../../model/fontStack";
 import { taskBarRectInBody } from "../../model/taskBarLayout";
+import {
+  layoutTaskBarInsideLabel,
+  measureChartLabelWidth,
+} from "../../model/taskBarInsideLabelLayout";
 import {
   exclusiveResizeHit,
   swallowResizeClick,
@@ -135,6 +140,17 @@ export function TimelineTaskBar({
     w,
     tier,
     assigneeLabel,
+  );
+  const insideLabelLayout = useMemo(
+    () =>
+      layoutTaskBarInsideLabel({
+        insideText: labelInside,
+        barWidth: w,
+        barHeight,
+        tentative: task.confidence === "tentative",
+        measureWidth: measureChartLabelWidth,
+      }),
+    [barHeight, labelInside, task.confidence, w],
   );
   const hatch =
     task.confidence === "tentative"
@@ -461,6 +477,16 @@ export function TimelineTaskBar({
         fillPatternRepeat="repeat"
         cornerRadius={4}
       />
+      {insideLabelLayout.knockout ? (
+        <Rect
+          x={insideLabelLayout.knockout.x}
+          y={insideLabelLayout.knockout.y}
+          width={insideLabelLayout.knockout.width}
+          height={insideLabelLayout.knockout.height}
+          fill={colors.bg}
+          listening={false}
+        />
+      ) : null}
       {task.progress > 0 && colors.fill ? (
         <Rect
           width={w * (task.progress / 100)}
@@ -500,17 +526,16 @@ export function TimelineTaskBar({
           listening={false}
         />
       ) : null}
-      {labelInside ? (
+      {insideLabelLayout.drawnText ? (
         <Text
           x={6}
           y={barHeight / 2 - fontSize / 2}
           width={Math.max(0, w - 12)}
-          text={labelInside}
+          text={insideLabelLayout.drawnText}
           fontSize={fontSize}
           fontFamily={KONVA_FONT_FAMILY}
           fill={barLabelFill(task, today, colorScheme, statuses)}
           wrap="none"
-          ellipsis
           listening={false}
         />
       ) : null}
