@@ -1,3 +1,4 @@
+// 責務: 未確定タスクバーの斜線色と、画面と書き出しが使う斜線パターンを返す。
 import type { ResolvedColorScheme } from "./palette";
 
 /** 斜線タイルの一辺。地の色が残る間隔にする。 */
@@ -7,7 +8,7 @@ export const HATCH_TILE_PX = 8;
 export const HATCH_LINE_PX = 1.5;
 
 /** 地の色へ混ぜる割合。ライトは黒へ、ダークは白へ。 */
-const STRIPE_MIX = 0.42;
+const STRIPE_MIX = 0.22;
 
 function parseHex(color: string): [number, number, number] | null {
   const match = /^#([0-9a-f]{6})$/i.exec(color.trim());
