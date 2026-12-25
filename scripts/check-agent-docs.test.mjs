@@ -8,6 +8,8 @@ import { fileURLToPath } from "node:url";
 import {
   CLAUSE_MOVE_SPLIT_REL,
   collectAgentDocRelPaths,
+  collectAgentsHistoryErrors,
+  collectAgentsSizeErrors,
   collectLinkErrors,
   collectRestoredUniversalRuleErrors,
   collectSlimSkillStructureErrors,
@@ -39,6 +41,11 @@ function writeMinimalAgentDocRoot(root) {
 
 function tempRepoRoot() {
   return fs.mkdtempSync(path.join(os.tmpdir(), "check-agent-docs-"));
+}
+
+/** @param {number} byteLength */
+function asciiBytes(byteLength) {
+  return "x".repeat(byteLength);
 }
 
 test("stripFencedCodeBlocks removes fenced links", () => {
@@ -451,4 +458,105 @@ test("check-agent-docs command fails on slim skill structure mutation", () => {
   });
   assert.notEqual(result.status, 0, result.stdout || "expected non-zero exit");
   assert.match(result.stderr, /check-agent-docs failed|must not exist|not found/);
+});
+
+test("collectAgentsSizeErrors fails when root AGENTS.md exceeds 12000 bytes", () => {
+  const root = tempRepoRoot();
+  fs.writeFileSync(path.join(root, "AGENTS.md"), asciiBytes(12001));
+  const errors = collectAgentsSizeErrors(root);
+  assert.ok(
+    errors.some((e) => e.startsWith("AGENTS.md:") && e.includes("12000")),
+    errors.join("; "),
+  );
+});
+
+test("collectAgentsSizeErrors allows root AGENTS.md at 12000 bytes", () => {
+  const root = tempRepoRoot();
+  fs.writeFileSync(path.join(root, "AGENTS.md"), asciiBytes(12000));
+  assert.deepEqual(collectAgentsSizeErrors(root), []);
+});
+
+test("collectAgentsSizeErrors fails when feature AGENTS.md exceeds 16000 bytes", () => {
+  const root = tempRepoRoot();
+  fs.mkdirSync(path.join(root, "src/features/demo"), { recursive: true });
+  fs.writeFileSync(
+    path.join(root, "src/features/demo/AGENTS.md"),
+    asciiBytes(16001),
+  );
+  const errors = collectAgentsSizeErrors(root);
+  assert.ok(
+    errors.some(
+      (e) =>
+        e.startsWith("src/features/demo/AGENTS.md:") && e.includes("16000"),
+    ),
+    errors.join("; "),
+  );
+});
+
+test("collectAgentsSizeErrors fails when chart-space AGENTS.md exceeds 16000 bytes", () => {
+  const root = tempRepoRoot();
+  fs.mkdirSync(path.join(root, "src/shared/chart-space"), { recursive: true });
+  fs.writeFileSync(
+    path.join(root, "src/shared/chart-space/AGENTS.md"),
+    asciiBytes(16001),
+  );
+  const errors = collectAgentsSizeErrors(root);
+  assert.ok(
+    errors.some(
+      (e) =>
+        e.startsWith("src/shared/chart-space/AGENTS.md:") &&
+        e.includes("16000"),
+    ),
+    errors.join("; "),
+  );
+});
+
+test("collectAgentsSizeErrors ignores oversized ft-map.md", () => {
+  const root = tempRepoRoot();
+  fs.writeFileSync(path.join(root, "AGENTS.md"), "within limit\n");
+  fs.mkdirSync(path.join(root, "src/features/demo/docs"), { recursive: true });
+  fs.writeFileSync(
+    path.join(root, "src/features/demo/docs/ft-map.md"),
+    asciiBytes(50000),
+  );
+  assert.deepEqual(collectAgentsSizeErrors(root), []);
+});
+
+test("collectAgentsHistoryErrors fails when AGENTS.md contains PR 1", () => {
+  const root = tempRepoRoot();
+  fs.writeFileSync(path.join(root, "AGENTS.md"), "merged in PR 1.\n");
+  const errors = collectAgentsHistoryErrors(root);
+  assert.ok(
+    errors.some(
+      (e) => e.includes("AGENTS.md") && e.includes("finished PR history"),
+    ),
+    errors.join("; "),
+  );
+});
+
+test("collectAgentsHistoryErrors fails when AGENTS.md contains フェーズ分け", () => {
+  const root = tempRepoRoot();
+  fs.writeFileSync(
+    path.join(root, "AGENTS.md"),
+    "次のフェーズ分けで進める。\n",
+  );
+  const errors = collectAgentsHistoryErrors(root);
+  assert.ok(
+    errors.some((e) => e.includes("フェーズ分け")),
+    errors.join("; "),
+  );
+});
+
+test("collectAgentsHistoryErrors allows Issue #490 in root AGENTS.md", () => {
+  const root = tempRepoRoot();
+  fs.writeFileSync(
+    path.join(root, "AGENTS.md"),
+    "分析と Issue #490 の作業記録: docs/agents-d0-inventory.md\n",
+  );
+  assert.deepEqual(collectAgentsHistoryErrors(root), []);
+});
+
+test("repository AGENTS.md files are within size limits and have no finished PR history", () => {
+  assert.deepEqual(collectAgentsSizeErrors(repoRoot), []);
+  assert.deepEqual(collectAgentsHistoryErrors(repoRoot), []);
 });
