@@ -853,6 +853,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `centers bar vertically from body row height only` | EXPORT-05 |
 | 同上 | `uses solid fill for committed tasks` | EXPORT-05 |
 | 同上 | `uses hatch foreground for tentative tasks` | EXPORT-05 |
+| 同上 | `uses light hatch foreground for not-started, done, and overdue tentative tasks` | EXPORT-05 |
 | 同上 | `changes fill with status, overdue, and color scheme` | EXPORT-05 |
 | 同上 | `does not change fill when only dates change` | EXPORT-05 |
 | `excelConnector.test.ts` | `uses straight connector on the same row` | EXPORT-05 |
@@ -917,6 +918,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `escapes font-family in SVG attributes but not in HTML CSS` | EXPORT-01 |
 | 同上 | `omits overlapping month header labels in month export but keeps grid lines` | NAV-02, EXPORT-02 |
 | 同上 | `hatches tentative bars and labels them, and leaves committed bars solid` | VIEW-12, EXPORT-01 |
+| 同上 | `uses the same hatch stroke for compact and comfortable export sizes` | VIEW-12, EXPORT-01 |
+| 同上 | `uses dark hatch stroke in HTML and SVG when colorScheme is dark` | VIEW-12, EXPORT-01 |
 | 同上 | `renders a hollow tentative milestone and a solid committed one` | VIEW-04, VIEW-12, EXPORT-01 |
 | 同上 | `draws guide lines only for milestones in milestoneGuideLineIds` | VIEW-04, EXPORT-02 |
 | 同上 | `fills hierarchy chart rows like the sidebar` | EXPORT-02, VIEW-01 |
@@ -926,6 +929,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `spans the visible tasks and exported milestones, not hidden dates` | EXPORT-02 |
 | 同上 | `returns empty text when every filter is the default` | EXPORT-02 |
 | 同上 | `lists only the filters that are on` | EXPORT-02 |
+| `hatch.test.ts` | `returns hatch stripe colors for builtin status fills in light and dark` | VIEW-12 |
+| 同上 | `keeps hatch fallback colors when the fill is not hex` | VIEW-12 |
+| 同上 | `pattern markup uses the light in-progress hatch stroke` | VIEW-12, EXPORT-01 |
 | `history.test.ts` | `does not push identical content` | EDIT-10 |
 | 同上 | `undo and redo include bubbles on the snapshot` | EDIT-10 |
 | 同上 | `treats a whitespace-only note as the same content` | EDIT-10 |
