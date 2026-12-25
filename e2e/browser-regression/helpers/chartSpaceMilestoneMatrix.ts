@@ -261,26 +261,6 @@ async function isMilestoneDiamondInChartViewport(
   );
 }
 
-async function isMilestoneDiamondHoverableInTimeline(
-  page: Page,
-  rect: ChartScreenRect,
-): Promise<boolean> {
-  const timeline = await page.locator(".timeline").boundingBox();
-  const band = await page.locator(".milestone-band").boundingBox();
-  if (timeline == null || band == null) {
-    return false;
-  }
-  const margin = 4;
-  const overlapsX =
-    rect.right > timeline.x + margin && rect.left < timeline.x + timeline.width - margin;
-  const centerY = Math.round((rect.top + rect.bottom) / 2);
-  return (
-    overlapsX &&
-    centerY >= band.y + margin &&
-    centerY <= band.y + band.height - margin
-  );
-}
-
 export async function readStrictMilestoneBandKonvaLabelText(
   page: Page,
   milestoneName: string,
