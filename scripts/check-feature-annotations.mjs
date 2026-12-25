@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { collectAutoListMatchedRowAnnotationErrors } from "./feature-annotation-auto-list-match.ts";
 
 const defaultRepoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -375,6 +376,8 @@ export function collectFeatureAnnotationErrors(root) {
       `自動テスト一覧の機能 ID ${id} が // feature: 注釈に無く、leftover 例外表にも無い`,
     );
   }
+
+  errors.push(...collectAutoListMatchedRowAnnotationErrors(root));
 
   return errors;
 }
