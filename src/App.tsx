@@ -360,6 +360,10 @@ import {
   createChartSpace,
   dateToContentX,
 } from "./shared/chart-space/model/chartDateScale";
+import {
+  clientOffsetInRect,
+  clientToStage,
+} from "./shared/chart-space/model/chartClientMap";
 import { resizeEndIso, resizeStartIso } from "./model/dragDates";
 import {
   layoutMilestoneBand,
@@ -5056,9 +5060,13 @@ function App() {
         schedule.createSpeechBubbleForRow(taskId);
         return;
       }
-      const overlay =
+      const overlayEl =
         mainRef.current?.querySelector(".chart-bar-bubbles-overlay") ??
         mainRef.current?.querySelector(".timeline-body");
+      const overlayRect =
+        overlayEl instanceof HTMLElement
+          ? overlayEl.getBoundingClientRect()
+          : null;
       const liveAnchors = buildTimelineTaskAnchors({
         visibleRows: chartVisibleRows,
         scrollY,
@@ -5085,7 +5093,7 @@ function App() {
       const { attach } = barSpeechBubbleAddOffer({
         env,
         taskId,
-        overlay: overlay instanceof HTMLElement ? overlay : null,
+        overlayRect,
         clientX,
         clientY,
       });
@@ -5121,10 +5129,7 @@ function App() {
         mainRef.current?.querySelector(".timeline-body");
       if (!(overlay instanceof HTMLElement)) return;
       const overlayRect = overlay.getBoundingClientRect();
-      const pointer = {
-        x: clientX - overlayRect.left,
-        y: clientY - overlayRect.top,
-      };
+      const pointer = clientOffsetInRect(clientX, clientY, overlayRect);
       const polylines = linkPolylinesRef.current;
       const link =
         linkKind === "predecessor"
@@ -5171,13 +5176,15 @@ function App() {
         offsetParent instanceof HTMLElement
           ? offsetParent.getBoundingClientRect()
           : elementRect;
-      const pointer = {
-        x: clientX - originRect.left,
-        y: clientY - originRect.top,
-      };
+      const pointer = clientOffsetInRect(clientX, clientY, originRect);
+      const elementAtOrigin = clientOffsetInRect(
+        elementRect.left,
+        elementRect.top,
+        originRect,
+      );
       const box = {
-        left: elementRect.left - originRect.left,
-        top: elementRect.top - originRect.top,
+        left: elementAtOrigin.x,
+        top: elementAtOrigin.y,
         width: elementRect.width,
         height: elementRect.height,
       };
@@ -5200,10 +5207,7 @@ function App() {
       );
       if (!(host instanceof HTMLElement)) return;
       const hostRect = host.getBoundingClientRect();
-      const pointer = {
-        x: clientX - hostRect.left,
-        y: clientY - hostRect.top,
-      };
+      const pointer = clientToStage(clientX, clientY, hostRect);
       const msChartSpace = createChartSpace({
         origin: viewStart,
         pxPerDay,
