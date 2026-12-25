@@ -55,7 +55,7 @@ catalog と走査した試験から数える。
 | EDIT-07-SAVE-DIALOG-WALK | マイルストン追加・編集ダイアログで保存とキャンセルが仕様どおり履歴と検証に効く。 | — |
 | EDIT-07-BAND-GROUP-AT-Y | 帯の縦位置から、どのマイルストングループの帯ブロックかを返す（帯の空きから追加するときの初期グループなど）。 | `milestoneBandLayout.test.ts#returns the group for a y inside a block and null outside` |
 | EDIT-07-BAND-POINTER-EDIT | 帯上で日付の横ドラッグ、ダブルクリック編集、右クリックメニュー、当たり領域の挙動。 | — |
-| EDIT-07-BAND-DRAG-DATE-CHIP | マイルストン日付の横ドラッグ中だけ、プレビュー日付のチップをひし形上端に合わせて出す。移動量ゼロのクリックやダブルクリックでは出さない。確定後の取り消しは1段だけ。 | `MilestoneDateChip.dom#hides truncated hover and hover date chip when date drag starts`；`MilestoneDateChip.dom#does not show drag chip on zero-day drag or double-click`；`MilestoneDateChip.dom#undoes a milestone date drag in one step` |
+| EDIT-07-BAND-DRAG-DATE-CHIP | マイルストン日付の横ドラッグ中だけ、確定予定日のチップをひし形上端の中央に出す。移動量ゼロのクリックやダブルクリックでは出さない。離すとチップは消え、ホバーは自動では戻らない。確定後の取り消しは1段だけ。 | `MilestoneDateChip.dom#hides truncated hover and hover date chip when date drag starts`；`MilestoneDateChip.dom#does not show drag chip on zero-day drag or double-click`；`MilestoneDateChip.dom#undoes a milestone date drag in one step` |
 
 
 ## 主 FT が無い単位

@@ -1,4 +1,4 @@
-// 責務: マイルストンのグループ内 y と帯 Stage y を型で区別し offsetY による相互変換と、ひし形中心の帯 Stage y から上端の帯 Stage y（milestoneDiamondTopY、uiScale なし）への変換を行う。
+// 責務: マイルストン帯のグループ内 y と帯 Stage y の相互変換と、ひし形中心から上端 y への変換を行う。
 
 declare const milestoneGroupLocalYBrand: unique symbol;
 /** グループのブロックに対する相対 y（段の中心など）。 */

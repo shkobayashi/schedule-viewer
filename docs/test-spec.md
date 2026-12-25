@@ -157,6 +157,13 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `chart-space-screen-rect.spec.ts` | matches task bar screen rect to the bar body in integer pixels | VIEW-04 |
 | `chart-space-overlay-matrix.spec.ts` | keeps chart bubble tail anchors on bar and diamond attach points across the chart-space matrix | VIEW-04, EDIT-24 |
 | `chart-space-overlay-matrix.spec.ts` | matches milestone hover overlay screen edges to independent band geometry across the playground matrix | VIEW-04 |
+| `chart-space-overlay-matrix.spec.ts` | matches milestone date chip edges to independent geometry across hover and drag playground matrix | VIEW-04, EDIT-07 |
+| `chart-space-overlay-matrix.spec.ts` | clamps milestone date chip at chart left and right with independent left | VIEW-04, EDIT-07 |
+| `chart-space-overlay-matrix.spec.ts` | shows date chip after horizontal drag starts and hides it after drop without restoring hover | TC-EDIT-07, TC-EDIT-07i |
+| `chart-space-overlay-matrix.spec.ts` | does not show milestone date chip on zero-day click or in link draw mode | TC-VIEW-04d, TC-EDIT-07i |
+| `chart-space-overlay-matrix.spec.ts` | matches milestone date chip size to task bar drag date chip at 200 percent display scale | EDIT-07 |
+| `chart-space-overlay-matrix.spec.ts` | matches milestone drag date chip label to committed milestone date on drop | TC-EDIT-07i |
+| `chart-space-overlay-matrix.spec.ts` | shows milestone hover date chip for short and visually empty names | TC-VIEW-04d |
 | `chart-space-overlay-matrix.spec.ts` | shifts playground milestone dates by three days after a horizontal diamond drag at 100 and 200 percent | EDIT-07 |
 | `sidebar-bubble-diff-strip.spec.ts` | shows the diff strip handle after adding a bubble to a saved file | FILE-07, EDIT-24 |
 | `sidebar-bubble-visible-after-add.spec.ts` | long schedule bubble is visible and hit-testable after context-menu add | EDIT-24 |
@@ -1321,6 +1328,18 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `src/features/milestone/components/MilestoneHoverOverlay.test.tsx` | `renders hover overlay at layout left, top, and band hover z-index from chart space` | VIEW-04 |
 | 同上 | `does not keep bandTopPx in milestone hover or timeline sources` | VIEW-04 |
 | 同上 | `does not set z-index on the milestone hover overlay css rule` | VIEW-04 |
+| `src/features/milestone/model/milestoneDateChip.test.ts` | `shows date chip for short, empty, and truncated names` | VIEW-04, TC-VIEW-04d |
+| 同上 | `shows commit-preview date for half-day drags at pxPerDay 17 and 40 with uiScale 1 and 2` | EDIT-07, TC-EDIT-07i |
+| 同上 | `anchors drag chip x to current viewport x, not the original date x` | EDIT-07 |
+| 同上 | `matches dragDateChipSize for already-scaled typography inputs` | EDIT-07 |
+| `src/features/milestone/components/MilestoneDateChipOverlay.test.tsx` | `renders date chip above-center at layout left, top, size, and band hover z-index` | VIEW-04, EDIT-07 |
+| 同上 | `clamps chip left to the chart left edge` | VIEW-04, EDIT-07 |
+| 同上 | `clamps chip left to the chart right edge` | VIEW-04, EDIT-07 |
+| 同上 | `does not double chip size at uiScale 2 when typography is already scaled` | EDIT-07 |
+| `src/features/milestone/feature-tests/MilestoneDateChip.dom.test.tsx` | `hides hover date chip and full-name overlay when link mode starts` | TC-VIEW-04d |
+| 同上 | `does not show drag chip on zero-day drag or double-click` | TC-EDIT-07i |
+| 同上 | `undoes a milestone date drag in one step` | TC-EDIT-07i |
+| `src/features/milestone/hooks/useTimelineMilestoneHover.test.ts` | `keeps date chip for short names while full-name hover stays null` | VIEW-04 |
 | `src/features/milestone/model/milestoneField.test.ts` | `joins name and date` | FILTER-13 |
 | 同上 | `returns all in array order when query is empty or whitespace` | FILTER-13 |
 | 同上 | `matches name or date with trim, case-sensitive` | FILTER-13 |

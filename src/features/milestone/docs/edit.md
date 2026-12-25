@@ -23,3 +23,5 @@
 横ドラッグのあいだ、ひし形と名前の縦位置は変わらない。Konva の `dragBoundFunc` は Stage の絶対 y を返す。
 
 横ドラッグの日数は `milestoneDragDeltaDays` が、開始と終了の表示 x を `viewportXToDate` に通して求めます。
+
+横に動き始めたあいだ、確定予定日の月/日チップは `model/milestoneDateChip.ts` の `resolveMilestoneDateChipDrag` で決め、`MilestoneDateChipOverlay` がホバーと同じ位置に載せます。離すとチップは消え、ホバーは自動では戻りません。0 日のクリックとダブルクリックではチップは出しません。
