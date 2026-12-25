@@ -75,8 +75,52 @@ test("exports only the rows left by the name filter, including rows below the vi
   unlinkExportFile(htmlPath);
 });
 
-const knockoutRectWithoutRx =
-  /<rect x="[0-9.]+" y="[0-9.]+" width="[0-9.]+" height="[0-9.]+" fill="#DEE3FB"\/>/;
+const TENTATIVE_INSIDE_LABEL = "設計 40%";
+
+const knockoutRectWithoutRxRe =
+  /<rect x="([0-9.]+)" y="([0-9.]+)" width="([0-9.]+)" height="([0-9.]+)" fill="#DEE3FB"\/>/g;
+
+const hatchBarRectRe =
+  /<rect x="([0-9.]+)" y="([0-9.]+)" width="([0-9.]+)" height="([0-9.]+)" rx="4" fill="url\(#hatch-[^"]+\)"\/>/g;
+
+function chartSvgFromExportedHtml(html: string): string {
+  const match = /<div class="chart"><svg[^>]*>([\s\S]*?)<\/svg><\/div>/.exec(html);
+  if (!match) throw new Error("chart svg missing in html export");
+  return match[1]!;
+}
+
+function expectKnockoutBehindTentativeInsideLabel(markup: string): void {
+  expect(markup).toContain(TENTATIVE_INSIDE_LABEL);
+  const nameIdx = markup.indexOf(`>${TENTATIVE_INSIDE_LABEL}<`);
+  expect(nameIdx).toBeGreaterThanOrEqual(0);
+  const textOpenIdx = markup.lastIndexOf("<text", nameIdx);
+  expect(textOpenIdx).toBeGreaterThanOrEqual(0);
+  expect(textOpenIdx).toBeLessThan(nameIdx);
+
+  const beforeName = markup.slice(0, nameIdx);
+  let lastKnockoutIdx = -1;
+  let lastKnockoutY = 0;
+  let lastKnockoutH = 0;
+  for (const m of beforeName.matchAll(knockoutRectWithoutRxRe)) {
+    lastKnockoutIdx = m.index!;
+    lastKnockoutY = Number.parseFloat(m[2]!);
+    lastKnockoutH = Number.parseFloat(m[4]!);
+  }
+  expect(lastKnockoutIdx).toBeGreaterThanOrEqual(0);
+
+  const beforeKnockout = markup.slice(0, lastKnockoutIdx);
+  const hatches = [...beforeKnockout.matchAll(hatchBarRectRe)];
+  expect(hatches.length).toBeGreaterThan(0);
+  const hatch = hatches[hatches.length - 1]!;
+  const hatchIdx = hatch.index!;
+  expect(hatchIdx).toBeGreaterThanOrEqual(0);
+  expect(hatchIdx).toBeLessThan(lastKnockoutIdx);
+
+  const hatchY = Number.parseFloat(hatch[2]!);
+  const hatchH = Number.parseFloat(hatch[4]!);
+  expect(lastKnockoutY).toBeGreaterThanOrEqual(hatchY);
+  expect(lastKnockoutY + lastKnockoutH).toBeLessThanOrEqual(hatchY + hatchH);
+}
 
 test("exports a background knockout behind the tentative inside name", async ({ page }) => {
   await openSmokeSchedule(page);
@@ -87,8 +131,9 @@ test("exports a background knockout behind the tentative inside name", async ({ 
   const svg = readExportFile(svgPath);
   expect(html).toContain("<pattern ");
   expect(svg).toContain("<pattern ");
-  expect(html).toMatch(knockoutRectWithoutRx);
-  expect(svg).toMatch(knockoutRectWithoutRx);
+  const htmlChart = chartSvgFromExportedHtml(html);
+  expectKnockoutBehindTentativeInsideLabel(htmlChart);
+  expectKnockoutBehindTentativeInsideLabel(svg);
   unlinkExportFile(htmlPath);
   unlinkExportFile(svgPath);
 });

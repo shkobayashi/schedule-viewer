@@ -26,13 +26,40 @@ import {
 import { LAYOUT_HEADER_HEIGHT } from "./layoutSizes";
 import { daysBetween, parseDate } from "./dates";
 import type { SpeechBubble, Task } from "./types";
-import {
-  createChartSpace,
-  dateToContentX,
-} from "../shared/chart-space/model/chartDateScale";
 import * as taskBarInsideLabelLayout from "./taskBarInsideLabelLayout";
-import { layoutTaskBarInsideLabel, taskBarInsideLabelPadPx } from "./taskBarInsideLabelLayout";
-import { barColors, taskBarWidthPx } from "./timeline";
+
+/** 未確定バー内ラベル抜き（チャート絶対座標）の書き出し試験用リテラル。 */
+const INSIDE_BAR_KNOCKOUT_LABEL = "見えるタスク 40%";
+const SHORT_NAME_CHART_KNOCKOUT = {
+  x: 136,
+  y: 48.5,
+  width: 104,
+  height: 15,
+  fillLight: "#DEE3FB",
+  fillDark: "#2e3344",
+} as const;
+const ELLIPSIS_INSIDE_DRAWN = "あいうえおかきくけこさ…";
+const ELLIPSIS_CHART_KNOCKOUT = {
+  x: 136,
+  y: 48.5,
+  width: 124,
+  height: 15,
+  fill: "#DEE3FB",
+} as const;
+const COMPACT_BAR_CHART_KNOCKOUT = {
+  x: 136,
+  y: 49,
+  width: 104,
+  height: 14,
+  fill: "#DEE3FB",
+} as const;
+const TALL_BAR_CHART_KNOCKOUT = {
+  x: 134,
+  y: 41,
+  width: 108,
+  height: 30,
+  fill: "#DEE3FB",
+} as const;
 const task: Task = {
   id: "00000000-0000-4000-8000-000000000001",
   name: "見えるタスク",
@@ -114,28 +141,6 @@ function insideBarKnockoutInput(
   };
 }
 
-function exportTaskBarChartCoords(
-  exp: ScheduleExportInput,
-  rowY = 0,
-): { x: number; w: number; barY: number } {
-  const space = createChartSpace({
-    origin: exp.timelineStart,
-    pxPerDay: exp.pxPerDay,
-    scrollX: 0,
-    uiScale: exp.headerHeight / LAYOUT_HEADER_HEIGHT,
-    milestoneBandHeight: exp.milestoneBandHeight,
-  });
-  const bodyTop = space.stageYToTimelineY("body", 0);
-  const row = exp.visibleRows.find((r) => r.type === "task");
-  if (!row || row.type !== "task") throw new Error("task row missing");
-  const dateToX = (d: Date) =>
-    dateToContentX(exp.timelineStart, d, exp.pxPerDay);
-  const x = dateToX(parseDate(row.task.start));
-  const w = taskBarWidthPx(row.task, dateToX, exp.pxPerDay);
-  const barY = bodyTop + rowY + (exp.rowHeight - exp.barHeight) / 2;
-  return { x, w, barY };
-}
-
 function insideLabelText(task: Task): string {
   return `${task.name}${task.status === "in-progress" ? ` ${task.progress}%` : ""}`;
 }
@@ -190,39 +195,47 @@ function chartInnerFromHtml(html: string): string {
   return match[1]!;
 }
 
-function expectedKnockoutInChart(
-  exp: ScheduleExportInput,
-  measure: (text: string, fontSize: number) => number,
-): { x: number; y: number; width: number; height: number; fill: string } | null {
-  const row = exp.visibleRows.find((r) => r.type === "task");
-  if (!row || row.type !== "task") return null;
-  const { x, w, barY } = exportTaskBarChartCoords(exp);
-  const labelInside =
-    w >= 72 && exp.tier !== "month"
-      ? insideLabelText(row.task)
-      : null;
-  const layout = layoutTaskBarInsideLabel({
-    insideText: labelInside,
-    barWidth: w,
-    barHeight: exp.barHeight,
-    tentative: row.task.confidence === "tentative",
-    measureWidth: measure,
+function chartKnockoutLiteral(
+  knockout: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    fill: string;
+  },
+): { x: number; y: number; width: number; height: number; fill: string } {
+  return { ...knockout };
+}
+
+function shortNameKnockout(fill: string) {
+  return chartKnockoutLiteral({
+    x: SHORT_NAME_CHART_KNOCKOUT.x,
+    y: SHORT_NAME_CHART_KNOCKOUT.y,
+    width: SHORT_NAME_CHART_KNOCKOUT.width,
+    height: SHORT_NAME_CHART_KNOCKOUT.height,
+    fill,
   });
-  if (!layout.knockout) return null;
-  const colors = barColors(
-    row.task,
-    exp.today,
-    exp.colorScheme,
-    exp.statuses,
+}
+
+function expectTentativeInsideBarDrawOrder(markup: string): void {
+  const hatchIdx = markup.search(
+    /<rect x="132" y="46" width="132" height="20" rx="4" fill="url\(#hatch-/,
   );
-  const k = layout.knockout;
-  return {
-    x: x + k.x,
-    y: barY + k.y,
-    width: k.width,
-    height: k.height,
-    fill: colors.bg,
-  };
+  const knockoutIdx = markup.indexOf(
+    `<rect x="${SHORT_NAME_CHART_KNOCKOUT.x}" y="${SHORT_NAME_CHART_KNOCKOUT.y}" width="${SHORT_NAME_CHART_KNOCKOUT.width}" height="${SHORT_NAME_CHART_KNOCKOUT.height}" fill="${SHORT_NAME_CHART_KNOCKOUT.fillLight}"/>`,
+  );
+  const progressIdx = markup.search(
+    /<rect x="132" y="46" width="52\.8" height="20" rx="4" fill="/,
+  );
+  const borderIdx = markup.search(
+    /<rect x="132" y="46" width="132" height="20" rx="4" fill="none" stroke="/,
+  );
+  const nameIdx = markup.indexOf(`>${INSIDE_BAR_KNOCKOUT_LABEL}<`);
+  expect(hatchIdx).toBeGreaterThanOrEqual(0);
+  expect(knockoutIdx).toBeGreaterThan(hatchIdx);
+  expect(progressIdx).toBeGreaterThan(knockoutIdx);
+  expect(borderIdx).toBeGreaterThan(progressIdx);
+  expect(nameIdx).toBeGreaterThan(borderIdx);
 }
 
 function widestLabelRect(svg: string): number {
@@ -1748,15 +1761,16 @@ describe("schedule export documents", () => {
       .spyOn(taskBarInsideLabelLayout, "measureChartLabelWidth")
       .mockImplementation(measure);
     const exp = insideBarKnockoutInput();
-    const expected = expectedKnockoutInChart(exp, measure);
-    expect(expected).not.toBeNull();
+    const expected = shortNameKnockout(SHORT_NAME_CHART_KNOCKOUT.fillLight);
     const html = buildScheduleHtml(exp);
     const svg = buildScheduleSvg(exp);
     expect(html).toContain("<pattern ");
     expect(svg).toContain("<pattern ");
+    expect(html).toContain('width="104"');
+    expect(svg).toContain('width="104"');
     const htmlChart = chartInnerFromHtml(html);
-    expect(markupHasKnockout(htmlChart, expected!)).toBe(true);
-    expect(markupHasKnockout(svg, expected!)).toBe(true);
+    expect(markupHasKnockout(htmlChart, expected)).toBe(true);
+    expect(markupHasKnockout(svg, expected)).toBe(true);
     spy.mockRestore();
   });
 
@@ -1766,17 +1780,15 @@ describe("schedule export documents", () => {
     const spy = vi
       .spyOn(taskBarInsideLabelLayout, "measureChartLabelWidth")
       .mockImplementation(measure);
+    const knockout = shortNameKnockout(SHORT_NAME_CHART_KNOCKOUT.fillLight);
     const tentativeExp = insideBarKnockoutInput();
     const tentativeSvg = buildScheduleSvg(tentativeExp);
-    const tentativeExpected = expectedKnockoutInChart(tentativeExp, measure);
-    expect(tentativeExpected).not.toBeNull();
-    expect(markupHasKnockout(tentativeSvg, tentativeExpected!)).toBe(true);
+    expect(markupHasKnockout(tentativeSvg, knockout)).toBe(true);
     const committedExp = insideBarKnockoutInput({
       confidence: "committed",
     });
     const committedSvg = buildScheduleSvg(committedExp);
-    expect(expectedKnockoutInChart(committedExp, measure)).toBeNull();
-    expect(markupHasKnockout(committedSvg, tentativeExpected!)).toBe(false);
+    expect(markupHasKnockout(committedSvg, knockout)).toBe(false);
     expect(committedSvg).toContain('rx="4" fill="#DEE3FB"');
     expect(committedSvg).not.toContain('fill="url(#hatch-dee3fb)"');
     const row = committedExp.visibleRows[0]!;
@@ -1791,24 +1803,21 @@ describe("schedule export documents", () => {
     const spy = vi
       .spyOn(taskBarInsideLabelLayout, "measureChartLabelWidth")
       .mockImplementation(measure);
+    const knockout = shortNameKnockout(SHORT_NAME_CHART_KNOCKOUT.fillLight);
     const insideExp = insideBarKnockoutInput();
-    const insideExpected = expectedKnockoutInChart(insideExp, measure)!;
     const insideSvg = buildScheduleSvg(insideExp);
-    expect(insideExpected).not.toBeNull();
-    expect(markupHasKnockout(insideSvg, insideExpected)).toBe(true);
+    expect(markupHasKnockout(insideSvg, knockout)).toBe(true);
     const narrowExp = insideBarKnockoutInput({
       end: "2026-04-03",
     });
     const narrowSvg = buildScheduleSvg(narrowExp);
-    expect(expectedKnockoutInChart(narrowExp, measure)).toBeNull();
-    expect(markupHasKnockout(narrowSvg, insideExpected)).toBe(false);
+    expect(markupHasKnockout(narrowSvg, knockout)).toBe(false);
     const narrowTask = narrowExp.visibleRows[0]!;
     if (narrowTask.type !== "task") throw new Error("task expected");
     expect(narrowSvg).toContain(`${narrowTask.task.name} `);
     const monthExp = insideBarKnockoutInput({}, { tier: "month", tierLabel: "月表示" });
     const monthSvg = buildScheduleSvg(monthExp);
-    expect(expectedKnockoutInChart(monthExp, measure)).toBeNull();
-    expect(markupHasKnockout(monthSvg, insideExpected)).toBe(false);
+    expect(markupHasKnockout(monthSvg, knockout)).toBe(false);
     const monthTask = monthExp.visibleRows[0]!;
     if (monthTask.type !== "task") throw new Error("task expected");
     expect(monthSvg).toContain(monthTask.task.name);
@@ -1823,35 +1832,20 @@ describe("schedule export documents", () => {
       .mockImplementation(measure);
     const longName = "あいうえおかきくけこさしすせそたちつてとなにぬねの";
     const exp = insideBarKnockoutInput({ name: longName });
-    const { w } = exportTaskBarChartCoords(exp);
     const taskRow = exp.visibleRows[0]!;
     if (taskRow.type !== "task") throw new Error("task expected");
     const insideText = insideLabelText(taskRow.task);
-    const layout = layoutTaskBarInsideLabel({
-      insideText,
-      barWidth: w,
-      barHeight: exp.barHeight,
-      tentative: true,
-      measureWidth: measure,
-    });
-    expect(layout.drawnText).toContain("…");
-    expect(layout.drawnText).not.toBe(insideText);
-    const expected = expectedKnockoutInChart(exp, measure);
-    const fullWidthKnockout = (() => {
-      const fontSize = Math.max(10, Math.round(exp.barHeight * 0.55));
-      const pad = taskBarInsideLabelPadPx(exp.barHeight);
-      const textWidth = measure(insideText, fontSize);
-      return textWidth + pad * 2;
-    })();
-    expect(expected!.width).toBeLessThan(fullWidthKnockout);
+    const expected = chartKnockoutLiteral(ELLIPSIS_CHART_KNOCKOUT);
     const html = buildScheduleHtml(exp);
     const svg = buildScheduleSvg(exp);
-    expect(html).toContain(layout.drawnText!);
-    expect(svg).toContain(layout.drawnText!);
+    expect(html).toContain(ELLIPSIS_INSIDE_DRAWN);
+    expect(svg).toContain(ELLIPSIS_INSIDE_DRAWN);
+    expect(html).toContain('width="124"');
+    expect(svg).toContain('width="124"');
     expect(html).not.toContain(insideText);
     expect(svg).not.toContain(insideText);
-    expect(markupHasKnockout(chartInnerFromHtml(html), expected!)).toBe(true);
-    expect(markupHasKnockout(svg, expected!)).toBe(true);
+    expect(markupHasKnockout(chartInnerFromHtml(html), expected)).toBe(true);
+    expect(markupHasKnockout(svg, expected)).toBe(true);
     spy.mockRestore();
   });
 
@@ -1861,19 +1855,16 @@ describe("schedule export documents", () => {
     const spy = vi
       .spyOn(taskBarInsideLabelLayout, "measureChartLabelWidth")
       .mockImplementation(measure);
-    for (const barHeight of [16, 40] as const) {
+    const cases = [
+      { barHeight: 16 as const, knockout: COMPACT_BAR_CHART_KNOCKOUT },
+      { barHeight: 40 as const, knockout: TALL_BAR_CHART_KNOCKOUT },
+    ];
+    for (const { barHeight, knockout } of cases) {
       const exp = insideBarKnockoutInput({}, { barHeight });
-      const expected = expectedKnockoutInChart(exp, measure);
-      expect(expected).not.toBeNull();
+      const expected = chartKnockoutLiteral(knockout);
       const svg = buildScheduleSvg(exp);
       const knocks = knockoutRectsWithoutRx(svg);
-      expect(knocks).toContainEqual({
-        x: expected!.x,
-        y: expected!.y,
-        width: expected!.width,
-        height: expected!.height,
-        fill: expected!.fill,
-      });
+      expect(knocks).toContainEqual(expected);
     }
     spy.mockRestore();
   });
@@ -1886,17 +1877,26 @@ describe("schedule export documents", () => {
       .mockImplementation(measure);
     const lightExp = insideBarKnockoutInput();
     const darkExp = insideBarKnockoutInput({}, { colorScheme: "dark" });
-    const lightExpected = expectedKnockoutInChart(lightExp, measure)!;
-    const darkExpected = expectedKnockoutInChart(darkExp, measure)!;
-    expect(lightExpected.x).toBe(darkExpected.x);
-    expect(lightExpected.y).toBe(darkExpected.y);
-    expect(lightExpected.width).toBe(darkExpected.width);
-    expect(lightExpected.height).toBe(darkExpected.height);
-    expect(lightExpected.fill).not.toBe(darkExpected.fill);
+    const lightExpected = shortNameKnockout(SHORT_NAME_CHART_KNOCKOUT.fillLight);
+    const darkExpected = shortNameKnockout(SHORT_NAME_CHART_KNOCKOUT.fillDark);
     const lightSvg = buildScheduleSvg(lightExp);
     const darkSvg = buildScheduleSvg(darkExp);
     expect(markupHasKnockout(lightSvg, lightExpected)).toBe(true);
     expect(markupHasKnockout(darkSvg, darkExpected)).toBe(true);
+    spy.mockRestore();
+  });
+
+  it("draws hatch, knockout, progress, border, then the inside name in HTML and SVG", () => {
+    const measure = (text: string, fontSize: number) =>
+      [...text].length * 10 + fontSize * 0;
+    const spy = vi
+      .spyOn(taskBarInsideLabelLayout, "measureChartLabelWidth")
+      .mockImplementation(measure);
+    const exp = insideBarKnockoutInput();
+    const html = buildScheduleHtml(exp);
+    const svg = buildScheduleSvg(exp);
+    expectTentativeInsideBarDrawOrder(chartInnerFromHtml(html));
+    expectTentativeInsideBarDrawOrder(svg);
     spy.mockRestore();
   });
 

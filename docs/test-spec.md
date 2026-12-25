@@ -925,6 +925,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `ellipsizes a long exported inside label with … and sizes the knockout to the drawn width` | VIEW-12, EXPORT-02 |
 | 同上 | `matches exported knockout geometry for compact density and double bar height` | VIEW-12, EXPORT-02 |
 | 同上 | `uses light and dark bar background for the exported label knockout` | VIEW-12, EXPORT-02 |
+| 同上 | `draws hatch, knockout, progress, border, then the inside name in HTML and SVG` | VIEW-12, EXPORT-02 |
 | `taskBarInsideLabelLayout.test.ts` | `pads inside-label knockout by 10 percent of bar height with a 2px floor` | VIEW-12 |
 | 同上 | `keeps a short inside name and sizes the knockout to the drawn width` | VIEW-12 |
 | 同上 | `ellipsizes a long inside name with … and sizes the knockout to the drawn width` | VIEW-12 |
@@ -932,11 +933,13 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `scales knockout with bar height 40` | VIEW-12 |
 | 同上 | `returns drawn text without knockout when the bar is committed` | VIEW-12 |
 | 同上 | `returns no inside layout when the name is not drawn inside the bar` | VIEW-12 |
-| 同上 | `keeps knockout geometry independent of color scheme` | VIEW-12 |
-| 同上 | `keeps knockout in bar-local coordinates so horizontal scroll does not change the rect` | VIEW-12 |
-| 同上 | `returns the same drawn text width and knockout for the same layout inputs` | VIEW-12 |
+| 同上 | `lists knockout literals for density, scale, scheme, ellipsis, scroll, and screen versus export` | VIEW-12 |
+| 同上 | `uses canvas measureText for chart label width` | VIEW-12 |
 | 同上 | `does not use estimateChartTextWidth for inside label width` | VIEW-12 |
 | `TimelineTaskBar.dom.test.tsx` | `draws a background knockout behind a tentative inside label` | VIEW-12 |
+| 同上 | `ellipsizes a long inside label with … and sizes the knockout to the drawn width` | VIEW-12 |
+| 同上 | `draws hatch, knockout, progress, border, then the inside name` | VIEW-12 |
+| 同上 | `does not draw a knockout in month view` | VIEW-12 |
 | 同上 | `does not draw a knockout on a committed bar` | VIEW-12 |
 | 同上 | `does not draw a knockout when the name is outside the bar` | VIEW-12 |
 | 同上 | `uses the scheme bar background for the tentative label knockout in light and dark` | VIEW-12 |
