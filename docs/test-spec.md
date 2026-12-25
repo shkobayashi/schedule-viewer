@@ -938,7 +938,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `does not draw a knockout on a committed bar` | VIEW-12 |
 | 同上 | `does not draw a knockout when the name is outside the bar` | VIEW-12 |
 | 同上 | `uses the scheme bar background for the tentative label knockout in light and dark` | VIEW-12 |
-| 同上 | `renders a hollow tentative milestone and a solid committed one` | VIEW-04, VIEW-12, EXPORT-01 |
+| `exportHtml.test.ts` | `renders a hollow tentative milestone and a solid committed one` | VIEW-04, VIEW-12, EXPORT-01 |
 | 同上 | `draws guide lines only for milestones in milestoneGuideLineIds` | VIEW-04, EXPORT-02 |
 | 同上 | `fills hierarchy chart rows like the sidebar` | EXPORT-02, VIEW-01 |
 | `exportView.test.ts` | `keeps milestones inside the visible span and referenced ones outside it` | EXPORT-02 |
