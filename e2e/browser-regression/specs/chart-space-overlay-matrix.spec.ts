@@ -1653,19 +1653,31 @@ test.describe("playground milestone chart-space matrix", () => {
 
     await page.mouse.down();
 
+    const hoverOverlayWhileDown = await page.locator(".milestone-hover-overlay").count();
     const chipWhileDown = await page.locator(".milestone-date-chip").count();
-    if (chipWhileDown > 0) {
-      const labelWhileDown = (
-        await page.locator(".milestone-date-chip-label").innerText()
-      ).trim();
+    const hasHoverOverlayWhileDown = hoverOverlayWhileDown > 0;
+
+    if (hadHoverDateChipBeforeDown) {
       expect(
-        labelWhileDown,
-        "zero-day press must not show a drag date chip (saved hover label only)",
-      ).toBe(savedDateChipLabel);
-      expect(
-        hadHoverDateChipBeforeDown,
-        "milestone date chip must not appear on press without a prior hover chip",
+        hasHoverOverlayWhileDown,
+        "while pressed after hover date chip, milestone hover overlay must stay visible",
       ).toBe(true);
+      if (chipWhileDown > 0) {
+        const labelWhileDown = (
+          await page.locator(".milestone-date-chip-label").innerText()
+        ).trim();
+        expect(
+          labelWhileDown,
+          "while pressed with hover overlay, date chip must remain the saved hover label",
+        ).toBe(savedDateChipLabel);
+      }
+    }
+
+    if (chipWhileDown > 0 && !hasHoverOverlayWhileDown) {
+      expect(
+        chipWhileDown,
+        "date chip without hover overlay while pressed is a drag chip and must not appear on zero-day press",
+      ).toBe(0);
     }
 
     await page.mouse.up();
