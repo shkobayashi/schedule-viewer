@@ -236,7 +236,10 @@ test("formatSpecShow lists annotated tests for EDIT-07", () => {
   assert.match(result.text, /機能 ID の試験（\/\/ feature:）:/);
   const blockStart = result.text.indexOf("機能 ID の試験（// feature:）:");
   const block = result.text.slice(blockStart);
-  assert.match(block, /(?:src\/|src-tauri\/)[^#\n]+#[^\n]+/);
+  assert.match(
+    block,
+    /src\/features\/milestone\/model\/milestones\.test\.ts#rejects a blank name and an empty or impossible date/,
+  );
 });
 
 test("formatSpecShow prints both FILTER-13 headings in order", () => {
