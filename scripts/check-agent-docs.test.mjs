@@ -534,6 +534,42 @@ test("collectAgentsHistoryErrors fails when AGENTS.md contains PR 1", () => {
   );
 });
 
+test("collectAgentsHistoryErrors fails when AGENTS.md contains PR #1", () => {
+  const root = tempRepoRoot();
+  fs.writeFileSync(path.join(root, "AGENTS.md"), "merged in PR #1.\n");
+  const errors = collectAgentsHistoryErrors(root);
+  assert.ok(
+    errors.some(
+      (e) => e.includes("AGENTS.md") && e.includes("finished PR history"),
+    ),
+    errors.join("; "),
+  );
+});
+
+test("collectAgentsHistoryErrors fails when AGENTS.md contains PR#12", () => {
+  const root = tempRepoRoot();
+  fs.writeFileSync(path.join(root, "AGENTS.md"), "see PR#12 for context.\n");
+  const errors = collectAgentsHistoryErrors(root);
+  assert.ok(
+    errors.some(
+      (e) => e.includes("AGENTS.md") && e.includes("finished PR history"),
+    ),
+    errors.join("; "),
+  );
+});
+
+test("collectAgentsHistoryErrors fails when AGENTS.md contains PR ＃914", () => {
+  const root = tempRepoRoot();
+  fs.writeFileSync(path.join(root, "AGENTS.md"), "merged in PR ＃914.\n");
+  const errors = collectAgentsHistoryErrors(root);
+  assert.ok(
+    errors.some(
+      (e) => e.includes("AGENTS.md") && e.includes("finished PR history"),
+    ),
+    errors.join("; "),
+  );
+});
+
 test("collectAgentsHistoryErrors fails when AGENTS.md contains フェーズ分け", () => {
   const root = tempRepoRoot();
   fs.writeFileSync(

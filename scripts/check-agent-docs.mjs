@@ -200,7 +200,7 @@ export function collectAgentsSizeErrors(root) {
 
 /** Finished-PR narrative phrases in AGENTS.md (Issue #490 is intentionally allowed). */
 const AGENTS_HISTORY_CHECKS = [
-  { label: "PR number", pattern: /PR\s*\d+/ },
+  { label: "PR number", pattern: /PR\s*[#＃]?\s*\d+/ },
   { label: "フェーズ分け", pattern: /フェーズ分け/ },
   { label: "全4本の PR", pattern: /全4本の PR/ },
 ];
