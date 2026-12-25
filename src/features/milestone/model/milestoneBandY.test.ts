@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 import {
   milestoneBandStageYFromAccumulated,
   milestoneBandStageYToGroupLocalY,
+  milestoneDiamondTopY,
   milestoneGroupLocalYFromLane,
   milestoneGroupLocalYToBandStageY,
 } from "./milestoneBandY";
 
 const laneHeight = 24;
+const diamondSize = 10;
 const firstGroupOffset = milestoneBandStageYFromAccumulated(11);
 const secondGroupOffset = milestoneBandStageYFromAccumulated(58);
 
@@ -62,5 +64,50 @@ describe("milestoneBandY conversions", () => {
         secondGroupOffset,
       ),
     ).toBe(36);
+  });
+});
+
+describe("milestoneDiamondTopY", () => {
+  it("returns diamond top in band stage y for each group and lane", () => {
+    const firstGroupLane0Center = milestoneGroupLocalYToBandStageY(
+      firstGroupLane0Local,
+      firstGroupOffset,
+    );
+    const firstGroupLaterLaneCenter = milestoneGroupLocalYToBandStageY(
+      firstGroupLaterLaneLocal,
+      firstGroupOffset,
+    );
+    const secondGroupLane0Center = milestoneGroupLocalYToBandStageY(
+      secondGroupLane0Local,
+      secondGroupOffset,
+    );
+    const secondGroupLaterLaneCenter = milestoneGroupLocalYToBandStageY(
+      secondGroupLaterLaneLocal,
+      secondGroupOffset,
+    );
+
+    expect(milestoneDiamondTopY(firstGroupLane0Center, diamondSize)).toBe(18);
+    expect(milestoneDiamondTopY(firstGroupLaterLaneCenter, diamondSize)).toBe(
+      42,
+    );
+    expect(milestoneDiamondTopY(secondGroupLane0Center, diamondSize)).toBe(65);
+    expect(
+      milestoneDiamondTopY(secondGroupLaterLaneCenter, diamondSize),
+    ).toBe(89);
+    expect(milestoneDiamondTopY(firstGroupLane0Center, diamondSize)).not.toBe(
+      firstGroupLane0Center,
+    );
+    expect(
+      milestoneDiamondTopY(
+        milestoneBandStageYFromAccumulated(12),
+        diamondSize,
+      ),
+    ).toBe(7);
+    expect(
+      milestoneDiamondTopY(
+        milestoneBandStageYFromAccumulated(12),
+        diamondSize,
+      ),
+    ).not.toBe(18);
   });
 });

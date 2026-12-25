@@ -56,13 +56,15 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 | [components/ExplanationTrialMilestonesLayer.tsx](components/ExplanationTrialMilestonesLayer.tsx) | 説明の試し計画にあるマイルストンのひし形を帯へ描く。 |
 | [components/MilestoneAddDialog.tsx](components/MilestoneAddDialog.tsx) | マイルストン追加ダイアログの入力と保存を扱う。 |
 | [components/MilestoneBand.tsx](components/MilestoneBand.tsx) | マイルストン帯のひし形、名前、点線、試しの星を描く。 |
+| [components/MilestoneDateChipOverlay.tsx](components/MilestoneDateChipOverlay.tsx) | マイルストン帯の日付チップを、帯上のアンカーに合わせて DOM で重ねる。 |
 | [components/MilestoneEditDialog.tsx](components/MilestoneEditDialog.tsx) | マイルストン編集ダイアログの入力と保存を扱う。 |
 | [components/MilestoneField.tsx](components/MilestoneField.tsx) | 詳細と複製の対応マイルストン欄で候補を選ばせる。 |
 | [components/MilestoneHoverOverlay.tsx](components/MilestoneHoverOverlay.tsx) | 切り詰めたマイルストン名のホバー全文を帯の上に重ねる。 |
 | [hooks/useTimelineMilestoneHover.ts](hooks/useTimelineMilestoneHover.ts) | マイルストン帯のホバー対象を保持し、表示用の解決結果を返す。 |
 | [model/excelMilestone.ts](model/excelMilestone.ts) | Excel 書き出し用にマイルストン行と日付セルの印を組み立てる。 |
 | [model/milestoneBandLayout.ts](model/milestoneBandLayout.ts) | マイルストン帯の段、名前の幅、切り詰め、点線の幾何を扱う。 |
-| [model/milestoneBandY.ts](model/milestoneBandY.ts) | マイルストンのグループ内の y と帯 Stage の y を別の型として持ち、offsetY による変換だけを行う。 |
+| [model/milestoneBandY.ts](model/milestoneBandY.ts) | マイルストン帯のグループ内 y と帯 Stage y の相互変換と、ひし形中心から上端 y への変換を行う。 |
+| [model/milestoneDateChip.ts](model/milestoneDateChip.ts) | マイルストン帯の日付チップの文言と、アンカー位置（帯 Stage・viewport x）を純粋に解決する。 |
 | [model/milestoneDragDeltaDays.ts](model/milestoneDragDeltaDays.ts) | マイルストン横ドラッグの開始・終了表示 x から UTC 暦日の移動量を求める。 |
 | [model/milestoneField.ts](model/milestoneField.ts) | 対応マイルストン欄と帯の印候補の表示用の文言と絞り込みを扱う。 |
 | [model/milestoneHoverLabel.ts](model/milestoneHoverLabel.ts) | 切り詰めたマイルストン名のホバー全文の配置を計算する。 |

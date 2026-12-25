@@ -1,8 +1,14 @@
-import type { Page } from "playwright/test";
+import { expect, type Page } from "playwright/test";
 import chartSpaceMilestoneMatrixFixture from "../fixtures/chart-space-milestone-matrix.schedule.json" with {
   type: "json",
 };
-import { addDays, daysBetween, parseDate } from "../../../src/model/dates.ts";
+import {
+  addDays,
+  daysBetween,
+  fmtShort,
+  parseDate,
+} from "../../../src/model/dates.ts";
+import { dragDateChipSize } from "../../../src/model/dragDates.ts";
 import { computeTimelineRange } from "../../../src/model/timeline.ts";
 import { monthHeaderLabelWidth } from "../../../src/model/monthHeader.ts";
 import {
@@ -11,7 +17,6 @@ import {
 } from "../../../src/features/milestone/model/milestoneBandLayout.ts";
 import { CHART_LAYER_Z_INDEX_BAND_HOVER } from "../../../src/shared/chart-space/model/chartLayers.ts";
 import type { ChartScreenRect } from "./chartScreenRect.ts";
-import { expect } from "playwright/test";
 import { dragSidebarResizer, wheelShiftHorizontalOnChart } from "./nav.ts";
 import {
   readHeaderGridSpacing,
@@ -41,14 +46,25 @@ export const PLAYGROUND_MATRIX_SCALES = [
 
 export const PLAYGROUND_MATRIX_SCROLLS = ["before", "after"] as const;
 
+export const PLAYGROUND_MATRIX_CHIP_OPERATIONS = ["hover", "drag"] as const;
+
+export const PLAYGROUND_MATRIX_SHORT_NAME_MILESTONE = "短名";
+
+
 export type PlaygroundMatrixMilestone = (typeof PLAYGROUND_MATRIX_MILESTONES)[number];
 export type PlaygroundMatrixScale = (typeof PLAYGROUND_MATRIX_SCALES)[number];
 export type PlaygroundMatrixScroll = (typeof PLAYGROUND_MATRIX_SCROLLS)[number];
+export type PlaygroundMatrixChipOperation =
+  (typeof PLAYGROUND_MATRIX_CHIP_OPERATIONS)[number];
 
 export type PlaygroundMilestoneMatrixCell = {
   target: PlaygroundMatrixMilestone;
   scale: PlaygroundMatrixScale;
   scroll: PlaygroundMatrixScroll;
+};
+
+export type PlaygroundMilestoneDateChipMatrixCell = PlaygroundMilestoneMatrixCell & {
+  operation: PlaygroundMatrixChipOperation;
 };
 
 export const PLAYGROUND_TIMELINE_RANGE = computeTimelineRange(
@@ -797,7 +813,11 @@ async function readMilestoneBandStageOrigin(page: Page): Promise<{ left: number;
   }, KONVA_STAGE_COLLECTOR);
 }
 
-function milestoneBandViewportX(milestoneDate: string, pxPerDay: number, scrollX: number): number {
+export function milestoneBandViewportX(
+  milestoneDate: string,
+  pxPerDay: number,
+  scrollX: number,
+): number {
   return daysBetween(PLAYGROUND_TIMELINE_START, parseDate(milestoneDate)) * pxPerDay - scrollX;
 }
 
@@ -1065,7 +1085,11 @@ export async function resetPlaygroundDayViewScroll(page: Page): Promise<void> {
 export async function preparePlaygroundMilestoneCell(
   page: Page,
   milestoneName: string,
-  options: { preserveHorizontalScroll?: boolean; skipViewReset?: boolean } = {},
+  options: {
+    preserveHorizontalScroll?: boolean;
+    skipViewReset?: boolean;
+    skipNudge?: boolean;
+  } = {},
 ): Promise<void> {
   if (!options.preserveHorizontalScroll && !options.skipViewReset) {
     await resetPlaygroundDayViewScroll(page);
@@ -1085,6 +1109,9 @@ export async function preparePlaygroundMilestoneCell(
         );
         if (rect != null && (await isMilestoneDiamondInChartViewport(page, rect))) {
           return true;
+        }
+        if (options.skipNudge) {
+          return false;
         }
         if (!fitApplied && nudgeCount >= 20) {
           await page.getByRole("button", { name: "全体", exact: true }).click();
@@ -1513,4 +1540,514 @@ export async function hoverTruncatedMilestoneLabel(
 
 export function isoDatePlusDays(iso: string, days: number): string {
   return addDays(parseDate(iso), days).toISOString().slice(0, 10);
+}
+
+const MILESTONE_DATE_CHIP_DRAG_DELTA_DAYS = 3;
+
+/** 日付チップと帯ドラッグ日付の gap（`timelineDragDateChipMetrics` と同じ式、overlay 関数は使わない）。 */
+export function independentMilestoneDateChipGap(headerHeight: number): number {
+  return Math.max(4, Math.round((4 * headerHeight) / 40));
+}
+
+export function independentMilestoneDateChipTypography(headerHeight: number): {
+  dateFontSize: number;
+  datePadX: number;
+  datePadY: number;
+  gap: number;
+} {
+  const scale = headerHeight / 40;
+  return {
+    dateFontSize: Math.max(8, Math.round(11 * scale)),
+    datePadX: Math.max(3, Math.round(4 * scale)),
+    datePadY: Math.max(1, Math.round(2 * scale)),
+    gap: independentMilestoneDateChipGap(headerHeight),
+  };
+}
+
+/** ひし形上端の帯 Stage y（`milestoneDiamondTopY` は呼ばない）。 */
+export function independentMilestoneDiamondTopBandStageY(
+  milestoneName: string,
+  pxPerDay: number,
+  uiScale: number,
+): number {
+  const centerY = playgroundMilestoneLayoutCenterY(milestoneName, pxPerDay, uiScale);
+  const { diamondSize } = milestoneTypography(uiScale);
+  return centerY - diamondSize / 2;
+}
+
+export function independentMilestoneDragDeltaDays(
+  startViewportX: number,
+  endViewportX: number,
+  pxPerDay: number,
+  scrollX: number,
+): number {
+  const dateAtViewportX = (viewportX: number): Date =>
+    addDays(PLAYGROUND_TIMELINE_START, (viewportX + scrollX) / pxPerDay);
+  return daysBetween(
+    dateAtViewportX(startViewportX),
+    dateAtViewportX(endViewportX),
+  );
+}
+
+/** ドラッグ中の日付チップ表示文字（本番の resolve 系は使わない）。 */
+export function independentMilestoneDragChipLabelText(
+  milestoneName: string,
+  startViewportX: number,
+  currentViewportX: number,
+  pxPerDay: number,
+  scrollX: number,
+): string {
+  const milestone = milestoneRecordByName(milestoneName);
+  const deltaDays = independentMilestoneDragDeltaDays(
+    startViewportX,
+    currentViewportX,
+    pxPerDay,
+    scrollX,
+  );
+  return fmtShort(addDays(parseDate(milestone.date), deltaDays));
+}
+
+export function playgroundMilestoneSavedDateChipLabel(milestoneName: string): string {
+  return fmtShort(parseDate(milestoneRecordByName(milestoneName).date));
+}
+
+/** 日付チップの横位置をチャート幅へ clamp した `.timeline` 内の left（独立期待値）。 */
+export function independentMilestoneDateChipClampedTimelineLeft(
+  centerViewportX: number,
+  chipWidth: number,
+  chartWidth: number,
+): number {
+  const unclamped = centerViewportX - chipWidth / 2;
+  const maxLeft = Math.max(0, chartWidth - chipWidth);
+  return Math.max(0, Math.min(unclamped, maxLeft));
+}
+
+export function independentMilestoneDateChipTimelineRect(input: {
+  centerViewportX: number;
+  diamondTopBandStageY: number;
+  text: string;
+  headerHeight: number;
+  chartWidth: number;
+}): ChartScreenRect {
+  const typography = independentMilestoneDateChipTypography(input.headerHeight);
+  const size = dragDateChipSize(
+    input.text,
+    typography.dateFontSize,
+    typography.datePadX,
+    typography.datePadY,
+  );
+  const anchorTimelineY = input.headerHeight + input.diamondTopBandStageY;
+  const left = independentMilestoneDateChipClampedTimelineLeft(
+    input.centerViewportX,
+    size.width,
+    input.chartWidth,
+  );
+  const top = anchorTimelineY - size.height - typography.gap;
+  const right = left + size.width;
+  const bottom = top + size.height;
+  return {
+    left,
+    top,
+    right,
+    bottom,
+    width: size.width,
+    height: size.height,
+  };
+}
+
+export async function expectedMilestoneDateChipScreenRectForHover(
+  page: Page,
+  milestoneName: string,
+  uiScale: number,
+  pxPerDay: number,
+  scrollX: number,
+): Promise<ChartScreenRect> {
+  const milestone = milestoneRecordByName(milestoneName);
+  const text = fmtShort(parseDate(milestone.date));
+  const resolvedScrollX = await readTimelineBodyScrollXFromDom(page);
+  const resolvedPxPerDay = pxPerDay;
+  const headerHeight = await readRoundedHeaderHeight(page);
+  const chartWidth = await readTimelineChartWidth(page);
+  const diamondTop = independentMilestoneDiamondTopBandStageY(
+    milestoneName,
+    pxPerDay,
+    uiScale,
+  );
+  const timeline = await readTimelineOriginClient(page);
+  void scrollX;
+  const centerViewportX = milestoneBandViewportX(
+    milestone.date,
+    resolvedPxPerDay,
+    resolvedScrollX,
+  );
+  const layout = independentMilestoneDateChipTimelineRect({
+    centerViewportX,
+    diamondTopBandStageY: diamondTop,
+    text,
+    headerHeight,
+    chartWidth,
+  });
+  return milestoneDateChipScreenRectFromTimelineLayout(timeline, layout);
+}
+
+export async function expectedMilestoneDateChipScreenRectForDrag(input: {
+  page: Page;
+  milestoneName: string;
+  uiScale: number;
+  pxPerDay: number;
+  scrollX: number;
+  startViewportX: number;
+  currentViewportX: number;
+}): Promise<ChartScreenRect> {
+  const milestone = milestoneRecordByName(input.milestoneName);
+  const centerViewportX = await readMilestoneDiamondKonvaViewportX(
+    input.page,
+    input.milestoneName,
+    input.pxPerDay,
+    input.uiScale,
+  );
+  const delta = independentMilestoneDragDeltaDays(
+    input.startViewportX,
+    centerViewportX,
+    input.pxPerDay,
+    input.scrollX,
+  );
+  const text = fmtShort(addDays(parseDate(milestone.date), delta));
+  const headerHeight = await readRoundedHeaderHeight(input.page);
+  const chartWidth = await readTimelineChartWidth(input.page);
+  const diamondTop = independentMilestoneDiamondTopBandStageY(
+    input.milestoneName,
+    input.pxPerDay,
+    input.uiScale,
+  );
+  const timeline = await readTimelineOriginClient(input.page);
+  const layout = independentMilestoneDateChipTimelineRect({
+    centerViewportX,
+    diamondTopBandStageY: diamondTop,
+    text,
+    headerHeight,
+    chartWidth,
+  });
+  return milestoneDateChipScreenRectFromTimelineLayout(timeline, layout);
+}
+
+export function expectMilestoneDateChipScreenEdgesMatch(
+  chip: ChartScreenRect,
+  expected: ChartScreenRect,
+): void {
+  expect(chip.left).toBe(expected.left);
+  expect(chip.right).toBe(expected.right);
+  expect(chip.top).toBe(expected.top);
+  expect(chip.bottom).toBe(expected.bottom);
+}
+
+export async function readMilestoneDateChipDomScreenRect(
+  page: Page,
+): Promise<ChartScreenRect> {
+  const box = await page.evaluate(() => {
+    const el = document.querySelector(".milestone-date-chip");
+    if (!(el instanceof HTMLElement)) {
+      throw new Error("milestone-date-chip missing");
+    }
+    const rect = el.getBoundingClientRect();
+    return {
+      left: rect.left,
+      top: rect.top,
+      right: rect.right,
+      bottom: rect.bottom,
+    };
+  });
+  const left = Math.round(box.left);
+  const top = Math.round(box.top);
+  const right = Math.round(box.right);
+  const bottom = Math.round(box.bottom);
+  return {
+    left,
+    top,
+    right,
+    bottom,
+    width: right - left,
+    height: bottom - top,
+  };
+}
+
+function milestoneDateChipScreenRectFromTimelineLayout(
+  timeline: { left: number; top: number },
+  layout: ChartScreenRect,
+): ChartScreenRect {
+  const left = Math.round(timeline.left + layout.left);
+  const top = Math.round(timeline.top + layout.top);
+  const right = Math.round(timeline.left + layout.left + layout.width);
+  const bottom = Math.round(timeline.top + layout.top + layout.height);
+  return {
+    left,
+    top,
+    right,
+    bottom,
+    width: layout.width,
+    height: layout.height,
+  };
+}
+
+export async function readMilestoneDiamondKonvaViewportX(
+  page: Page,
+  milestoneName: string,
+  pxPerDay: number,
+  uiScale: number,
+): Promise<number> {
+  const scrollX = await readTimelineBodyScrollXFromDom(page);
+  const center = await readDiamondBandViewportCenter(
+    page,
+    milestoneName,
+    pxPerDay,
+    uiScale,
+    scrollX,
+  );
+  return center.x;
+}
+
+export async function pointerOnPlaygroundMilestoneDiamondByBandGeometry(
+  page: Page,
+  milestoneName: string,
+  pxPerDay: number,
+  uiScale: number,
+  scrollX: number,
+): Promise<{ x: number; y: number }> {
+  const milestone = milestoneRecordByName(milestoneName);
+  const targetViewportX = milestoneBandViewportX(milestone.date, pxPerDay, scrollX);
+  const targetBandY = playgroundMilestoneLayoutCenterY(milestoneName, pxPerDay, uiScale);
+  return page.evaluate(
+    ({ targetX, targetY, collector }) => {
+      const stages = eval(collector) as Array<{
+        container?: () => HTMLElement | null;
+        find: (selector: string) => Array<{
+          sides?: () => number;
+          getAbsolutePosition?: () => { x: number; y: number };
+        }>;
+      }>;
+      let best: { dist: number; x: number; y: number } | null = null;
+      for (const stage of stages) {
+        const container = stage.container?.();
+        if (!(container instanceof HTMLElement)) continue;
+        if (!container.closest(".milestone-band")) continue;
+        const stageRect = container.getBoundingClientRect();
+        for (const diamond of stage.find("RegularPolygon")) {
+          if ((diamond.sides?.() ?? 0) !== 4) continue;
+          const pos = diamond.getAbsolutePosition?.() ?? { x: 0, y: 0 };
+          const dist = Math.hypot(pos.x - targetX, pos.y - targetY);
+          const candidate = {
+            dist,
+            x: stageRect.left + pos.x,
+            y: stageRect.top + pos.y,
+          };
+          if (!best || candidate.dist < best.dist) best = candidate;
+        }
+      }
+      if (best == null) {
+        throw new Error("milestone diamond missing for band geometry pointer");
+      }
+      return { x: Math.round(best.x), y: Math.round(best.y) };
+    },
+    { targetX: targetViewportX, targetY: targetBandY, collector: KONVA_STAGE_COLLECTOR },
+  );
+}
+
+export async function hoverPlaygroundMilestoneDiamondForDateChip(
+  page: Page,
+  milestoneName: string,
+  pxPerDay: number,
+  uiScale: number,
+): Promise<void> {
+  const resolvedUiScale = await readUiScaleFromPage(page);
+  if (resolvedUiScale !== uiScale) {
+    throw new Error(`uiScale mismatch: page ${resolvedUiScale} expected ${uiScale}`);
+  }
+  const px = (await readHeaderGridSpacing(page)) ?? pxPerDay;
+  const scrollX = await readTimelineBodyScrollXFromDom(page);
+  const pointer = await pointerOnPlaygroundMilestoneDiamondByBandGeometry(
+    page,
+    milestoneName,
+    px,
+    uiScale,
+    scrollX,
+  );
+  await page.mouse.move(pointer.x, pointer.y);
+  await expect
+    .poll(async () => page.locator(".milestone-date-chip").count(), {
+      timeout: 15_000,
+    })
+    .toBeGreaterThan(0);
+}
+
+export async function holdPlaygroundMilestoneDiamondDragForDateChip(
+  page: Page,
+  milestoneName: string,
+  uiScale: number,
+  dragDeltaPx: number,
+): Promise<{
+  startViewportX: number;
+  currentViewportX: number;
+  chipLabelText: string;
+}> {
+  const pxPerDay =
+    (await readHeaderGridSpacing(page)) ??
+    (await readPlaygroundDayViewHorizontalMetrics(page)).pxPerDay;
+  const scrollX = await readTimelineBodyScrollXFromDom(page);
+  const startViewportX = milestoneBandViewportX(
+    milestoneRecordByName(milestoneName).date,
+    pxPerDay,
+    scrollX,
+  );
+  const pointer = await pointerOnPlaygroundMilestoneDiamondByBandGeometry(
+    page,
+    milestoneName,
+    pxPerDay,
+    uiScale,
+    scrollX,
+  );
+  await page.locator(".timeline-body").click({ force: true, timeout: 5_000 });
+  await page.mouse.move(pointer.x, pointer.y);
+  await page.mouse.down();
+  await page.mouse.move(pointer.x + dragDeltaPx, pointer.y, { steps: 12 });
+  let chipLabelText = "";
+  await expect
+    .poll(async () => {
+      const chip = page.locator(".milestone-date-chip");
+      if ((await chip.count()) === 0) return false;
+      chipLabelText = (await chip.locator(".milestone-date-chip-label").innerText()).trim();
+      return chipLabelText.length > 0;
+    }, { timeout: 15_000 })
+    .toBe(true);
+  const currentViewportX = await readMilestoneDiamondKonvaViewportX(
+    page,
+    milestoneName,
+    pxPerDay,
+    uiScale,
+  );
+  return { startViewportX, currentViewportX, chipLabelText };
+}
+
+export async function releasePlaygroundMilestoneDiamondDrag(page: Page): Promise<void> {
+  await page.mouse.up();
+  await expect
+    .poll(async () => page.locator(".milestone-date-chip").count(), { timeout: 10_000 })
+    .toBe(0);
+}
+
+export function milestoneDateChipDragDeltaPx(pxPerDay: number): number {
+  return Math.round(MILESTONE_DATE_CHIP_DRAG_DELTA_DAYS * pxPerDay);
+}
+
+export async function scrollPlaygroundUntilMilestoneDateChipClamped(
+  page: Page,
+  milestoneName: string,
+  edge: "left" | "right",
+): Promise<{ pxPerDay: number; uiScale: number; scrollX: number }> {
+  const uiScale = await readUiScaleFromPage(page);
+  const headerHeight = await readRoundedHeaderHeight(page);
+  const chartWidth = await readTimelineChartWidth(page);
+  const milestone = milestoneRecordByName(milestoneName);
+  const mod = process.platform === "darwin" ? "Meta" : "Control";
+  await focusTimelineBodyForChartPan(page);
+  for (let step = 0; step < 240; step += 1) {
+    const metrics = await readPlaygroundDayViewHorizontalMetrics(page);
+    const typography = independentMilestoneDateChipTypography(headerHeight);
+    const size = dragDateChipSize(
+      fmtShort(parseDate(milestone.date)),
+      typography.dateFontSize,
+      typography.datePadX,
+      typography.datePadY,
+    );
+    const centerViewportX = milestoneBandViewportX(
+      milestone.date,
+      metrics.pxPerDay,
+      metrics.scrollX,
+    );
+    const unclampedLeft = centerViewportX - size.width / 2;
+    const clampedLeft = independentMilestoneDateChipClampedTimelineLeft(
+      centerViewportX,
+      size.width,
+      chartWidth,
+    );
+    const maxClampLeft = Math.max(0, chartWidth - size.width);
+    const diamondScreen = await readPlaygroundKonvaMilestoneDiamondScreenRect(
+      page,
+      milestoneName,
+      metrics.pxPerDay,
+      uiScale,
+    );
+    if (
+      edge === "left" &&
+      diamondScreen != null &&
+      clampedLeft === 0 &&
+      unclampedLeft < 0
+    ) {
+      return {
+        pxPerDay: metrics.pxPerDay,
+        uiScale,
+        scrollX: metrics.scrollX,
+      };
+    }
+    const timelineBox = await page.locator(".timeline").boundingBox();
+    const diamondInChart =
+      diamondScreen != null &&
+      timelineBox != null &&
+      (await isMilestoneDiamondInChartViewport(page, diamondScreen));
+    if (
+      edge === "right" &&
+      diamondInChart &&
+      clampedLeft === maxClampLeft &&
+      centerViewportX + size.width / 2 > chartWidth
+    ) {
+      const scrollX = await readTimelineBodyScrollXFromDom(page);
+      return {
+        pxPerDay: metrics.pxPerDay,
+        uiScale,
+        scrollX,
+      };
+    }
+    if (edge === "right") {
+      if (diamondScreen == null) {
+        await wheelShiftHorizontalOnChart(page, 400);
+        continue;
+      }
+      if (!diamondInChart) {
+        await nudgeChartTowardPlaygroundMilestoneDate(page, milestoneName);
+        continue;
+      }
+      await focusTimelineBodyForChartPan(page);
+      await wheelShiftHorizontalOnChart(page, -520);
+      if (step % 2 === 1) {
+        for (let key = 0; key < 6; key += 1) {
+          await page.keyboard.press(`${mod}+ArrowLeft`);
+        }
+      }
+      continue;
+    }
+    if (diamondScreen == null) {
+      await wheelShiftHorizontalOnChart(page, -400);
+      continue;
+    }
+    await wheelShiftHorizontalOnChart(page, -520);
+    if (step % 3 === 2) {
+      for (let key = 0; key < 6; key += 1) {
+        await page.keyboard.press(`${mod}+ArrowLeft`);
+      }
+    }
+  }
+  throw new Error(`milestone date chip ${edge} clamp not reached: ${milestoneName}`);
+}
+
+export async function forEachPlaygroundMilestoneDateChipMatrixCell(
+  run: (cell: PlaygroundMilestoneDateChipMatrixCell) => void | Promise<void>,
+): Promise<void> {
+  for (const target of PLAYGROUND_MATRIX_MILESTONES) {
+    for (const scale of PLAYGROUND_MATRIX_SCALES) {
+      for (const scroll of PLAYGROUND_MATRIX_SCROLLS) {
+        for (const operation of PLAYGROUND_MATRIX_CHIP_OPERATIONS) {
+          await run({ target, scale, scroll, operation });
+        }
+      }
+    }
+  }
 }

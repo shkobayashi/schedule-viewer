@@ -8,8 +8,8 @@ catalog と走査した試験から数える。
 
 | 指標 | 件数 |
 | --- | ---: |
-| 仕様単位の件数 | 37 |
-| 主 FT がある件数 | 29 |
+| 仕様単位の件数 | 39 |
+| 主 FT がある件数 | 31 |
 | 回帰ピン候補の件数 | 0 |
 | `feature-tests/regression/` の試験本数 | 0 |
 
@@ -21,6 +21,7 @@ catalog と走査した試験から数える。
 | VIEW-04-BAND-LANE-OVERLAP | 同じグループで菱形が重なるときだけ段を増やし、名前の長さだけでは段を増やさない。 | `milestoneBandLayout.test.ts#stacks diamonds on the same day and reuses a lane after they end`；`milestoneBandLayout.test.ts#keeps a long name on one lane when the diamonds do not overlap`；`milestoneBandLayout.test.ts#splits a lane when diamonds overlap` |
 | VIEW-04-BAND-LABEL-TRUNCATE | 帯の名前は次のひし形の手前まで出し、全角24文字相当より狭いときは「…」にする。書き出しでは全文が次の菱形を越えるときだけ段を増やす。 | `milestoneBandLayout.test.ts#adds an export lane only when the full name runs past the next diamond`；`milestoneBandLayout.test.ts#truncates a lone screen label at the 24 full-width character cap`；`milestoneBandLayout.test.ts#truncates the first screen label to ellipsis when one day apart at fixture pxPerDay`；`milestoneBandLayout.test.ts#cuts a screen label before the next diamond on the same lane` |
 | VIEW-04-BAND-HOVER-FULL-NAME | 切り詰めた名前の位置に全文を重ね、チャート幅で折り返し、高さに収まらないときは末尾を「…」にする。 | `milestoneHoverLabel.test.ts#places labelX on chart viewport x after subtracting scrollX`；`milestoneHoverLabel.test.ts#wraps within the chart width and shifts left when needed`；`milestoneHoverLabel.test.ts#truncates with an ellipsis when the text exceeds max height` |
+| VIEW-04-BAND-HOVER-DATE-CHIP | 帯上のマイルストンにホバーしたとき、名前の長さに関係なく保存日付のチップを出す。線を引くモードと日付ドラッグ中はチップと切り詰め全文を隠し、説明モードでもホバー中はチップを出す。帯から外した印と試しの星には出さない。 | `MilestoneDateChip.dom#hides hover date chip and full-name overlay when link mode starts`；`MilestoneDateChip.dom#hides truncated hover and hover date chip when date drag starts`；`MilestoneDateChip.dom#still shows hover date chip in explanation mode`；`MilestoneDateChip.dom#does not show date chip for milestones filtered off the band`；`MilestoneDateChip.dom#does not show date chip on explanation trial milestone stars` |
 | VIEW-04-GUIDE-LINE-GEOM | オンにしたマイルストンだけ、縦の点線とひし形左端から表示名右端までの下線を同じ幾何で出す。 | `milestoneBandLayout.test.ts#underlines from diamond left through label gap to visible name width`；`milestoneBandLayout.test.ts#extends band vertical line to the band bottom`；`milestoneBandLayout.test.ts#does not extend underline past truncated display name` |
 | VIEW-04-GUIDE-GROUP-TOGGLE | 左のマイルストングループ名の単クリックと同じ論理で、グループ内の点線をまとめてオンオフする（全部オフならオン、一つでもオンならオフ）。 | `milestoneBandLayout.test.ts#turns on every id in the group when none are on`；`milestoneBandLayout.test.ts#turns off every id in the group when any are on`；`milestoneBandLayout.test.ts#turns off every id in the group when all are on` |
 | VIEW-04-GUIDE-BODY-VERTICAL | 点線がオンのマイルストンだけ、チャート本体へ縦ガイドを描く対象に含める。 | `timelineBodyGuideMilestones.test.ts#keeps milestones with guide lines and band layout` |
@@ -54,6 +55,7 @@ catalog と走査した試験から数える。
 | EDIT-07-SAVE-DIALOG-WALK | マイルストン追加・編集ダイアログで保存とキャンセルが仕様どおり履歴と検証に効く。 | — |
 | EDIT-07-BAND-GROUP-AT-Y | 帯の縦位置から、どのマイルストングループの帯ブロックかを返す（帯の空きから追加するときの初期グループなど）。 | `milestoneBandLayout.test.ts#returns the group for a y inside a block and null outside` |
 | EDIT-07-BAND-POINTER-EDIT | 帯上で日付の横ドラッグ、ダブルクリック編集、右クリックメニュー、当たり領域の挙動。 | — |
+| EDIT-07-BAND-DRAG-DATE-CHIP | マイルストン日付の横ドラッグ中だけ、確定予定日のチップをひし形上端の中央に出す。移動量ゼロのクリックやダブルクリックでは出さない。離すとチップは消え、ホバーは自動では戻らない。確定後の取り消しは1段だけ。 | `MilestoneDateChip.dom#hides truncated hover and hover date chip when date drag starts`；`MilestoneDateChip.dom#does not show drag chip on zero-day drag or double-click`；`MilestoneDateChip.dom#undoes a milestone date drag in one step` |
 
 
 ## 主 FT が無い単位
