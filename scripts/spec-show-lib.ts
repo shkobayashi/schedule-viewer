@@ -324,10 +324,66 @@ function firstQuotedString(line: string): string | null {
   return match?.[1] ?? null;
 }
 
+function isBareItOrTestOpen(line: string): boolean {
+  return (
+    /\b(?:it|test)\s*\(/.test(line) &&
+    !/\b(?:it|test)\.each\b/.test(line) &&
+    firstQuotedString(line) == null
+  );
+}
+
+function readMultilineItTestTitle(lines: string[], openLineIndex: number): string | null {
+  for (let k = openLineIndex + 1; k < lines.length; k++) {
+    const nextLine = lines[k]!;
+    if (isSkippableLineAfterFeature(nextLine)) {
+      continue;
+    }
+    const title = firstQuotedString(nextLine);
+    if (title != null) {
+      return title;
+    }
+    break;
+  }
+  return null;
+}
+
+function eachTitleFromLine(line: string): string | null {
+  const invokeMatch = line.match(/\)\s*\(\s*(["'`])([^"'`]+)\1/);
+  if (invokeMatch != null) {
+    const title = invokeMatch[2]!;
+    return title === "%s" ? null : title;
+  }
+  const trimmed = line.trim();
+  if (/^["'`]/.test(trimmed) && !trimmed.startsWith("[")) {
+    const quoted = firstQuotedString(line);
+    if (quoted != null && quoted !== "%s") {
+      return quoted;
+    }
+  }
+  return null;
+}
+
+function readEachBlockTitle(lines: string[], eachLineIndex: number): string | null {
+  for (let k = eachLineIndex; k < lines.length; k++) {
+    const line = lines[k]!;
+    if (k > eachLineIndex && isSkippableLineAfterFeature(line)) {
+      continue;
+    }
+    const title = eachTitleFromLine(line);
+    if (title != null) {
+      return title;
+    }
+    if (/=>/.test(line)) {
+      return null;
+    }
+  }
+  return null;
+}
+
 function testNameFromLine(line: string): string | null {
   if (/\b(?:it|test)(?:\.each)?\b/.test(line)) {
     const quoted = firstQuotedString(line);
-    if (quoted != null) {
+    if (quoted != null && quoted !== "%s") {
       return quoted;
     }
     if (/\b(?:it|test)\.each\b/.test(line)) {
@@ -345,25 +401,17 @@ function readTestNameAfterAnnotation(lines: string[], annotationIndex: number): 
       continue;
     }
 
+    if (/\b(?:it|test)\.each\b/.test(candidate)) {
+      return readEachBlockTitle(lines, j);
+    }
+
+    if (isBareItOrTestOpen(candidate)) {
+      return readMultilineItTestTitle(lines, j);
+    }
+
     const direct = testNameFromLine(candidate);
     if (direct != null) {
       return direct;
-    }
-
-    if (/\b(?:it|test)\.each\b/.test(candidate)) {
-      for (let k = j + 1; k < lines.length; k++) {
-        const nextLine = lines[k]!;
-        if (isSkippableLineAfterFeature(nextLine)) {
-          continue;
-        }
-        const trimmed = nextLine.trim();
-        const strMatch = trimmed.match(/^["'`]([^"'`]+)["'`]/);
-        if (strMatch) {
-          return strMatch[1] ?? null;
-        }
-        break;
-      }
-      return null;
     }
 
     const fnMatch = candidate.match(/^\s*fn\s+(\w+)/);

@@ -626,6 +626,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scripts/spec-show.test.mjs` | `collectFeatureAnnotations skips // spec: and blank lines before the test` | — |
 | `scripts/spec-show.test.mjs` | `collectFeatureAnnotations reads a Rust fn after #[test] and #[ignore]` | — |
 | `scripts/spec-show.test.mjs` | `collectFeatureAnnotations reads it.each as one annotated test` | — |
+| `scripts/spec-show.test.mjs` | `collectFeatureAnnotations reads a test name from the line after it(` | — |
 | `scripts/spec-show.test.mjs` | `collectRelatedFiles includes a file that has the matching // feature: annotation` | — |
 | `scripts/spec-show.test.mjs` | `formatSpecShow lists annotated tests for EDIT-07` | — |
 | `scripts/spec-show.test.mjs` | `formatSpecShow prints both FILTER-13 headings in order` | — |

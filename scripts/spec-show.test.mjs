@@ -202,6 +202,24 @@ it.each([[1]])(
   assert.equal(result[0].name, "matrix title");
 });
 
+test("collectFeatureAnnotations reads a test name from the line after it(", () => {
+  const temp = mkdtempSync(join(tmpdir(), "spec-show-feature-multiline-"));
+  mkdirSync(join(temp, "src"), { recursive: true });
+  writeFileSync(
+    join(temp, "src", "multiline.test.ts"),
+    `// feature: EDIT-24
+it(
+  "multiline title",
+  () => {},
+);
+`,
+    "utf8",
+  );
+  const result = collectFeatureAnnotations(temp, "EDIT-24");
+  assert.equal(result.length, 1);
+  assert.equal(result[0].name, "multiline title");
+});
+
 test("collectRelatedFiles includes a file that has the matching // feature: annotation", () => {
   const temp = mkdtempSync(join(tmpdir(), "spec-show-related-annot-"));
   mkdirSync(join(temp, "src"), { recursive: true });
