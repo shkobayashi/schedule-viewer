@@ -32,7 +32,7 @@ UTC 暦日の葉は [src/shared/date/utcDays.ts](../date/utcDays.ts) である�
 
 ## DOM 重ね
 
-重ね位置の計算は [model/chartOverlayLayout.ts](model/chartOverlayLayout.ts) の `layoutChartDomOverlay` である。[components/ChartSpaceProvider.tsx](components/ChartSpaceProvider.tsx) がいまの `ChartSpace` を子へ渡し、重ね部品は [components/useChartSpace.ts](components/useChartSpace.ts) の `useChartSpace` で読む。[components/ChartDomOverlay.tsx](components/ChartDomOverlay.tsx) が計算結果で DOM を重ねる。箱の寸法は呼び出し側が倍率済み px で渡す。ヘッダーへのはみ出しは既定で許さない。置き方 `top-left` は、アンカーの x を左端、Stage y を `stageYToTimelineY` した値を上端にし、幅の半分も gap も引かない。本番の `Timeline.tsx` は既存の props から `createChartSpace` し、`.timeline` を `ChartSpaceProvider` で包む。新しい state も ResizeObserver も足さない。帯の Stage 矩形は既存の取得箇所から `stageRects.band` として渡す。マイルストン名ホバーは `ChartDomOverlay` に載せた。吹き出しと説明の重ねは移していない。
+重ね位置の計算は [model/chartOverlayLayout.ts](model/chartOverlayLayout.ts) の `layoutChartDomOverlay` である。[components/ChartSpaceProvider.tsx](components/ChartSpaceProvider.tsx) がいまの `ChartSpace` を子へ渡し、重ね部品は [components/useChartSpace.ts](components/useChartSpace.ts) の `useChartSpace` で読む。[components/ChartDomOverlay.tsx](components/ChartDomOverlay.tsx) が計算結果で DOM を重ねる。箱の寸法は呼び出し側が倍率済み px で渡す。ヘッダーへのはみ出しは既定で許さない。置き方 `top-left` は、アンカーの x を左端、Stage y を `stageYToTimelineY` した値を上端にし、幅の半分も gap も引かない。本番の `Timeline.tsx` は既存の props から `createChartSpace` し、`.timeline` を `ChartSpaceProvider` で包む。新しい state も ResizeObserver も足さない。`useTimelinePointer` が配置時とポインタ評価時に `stageRects.band` と `stageRects.body` を書く。マイルストン名ホバーは `ChartDomOverlay` に載せた。吹き出しと説明の重ねは移していない。
 
 ## レイヤーの重なり順
 

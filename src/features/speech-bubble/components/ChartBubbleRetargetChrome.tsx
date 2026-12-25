@@ -1,4 +1,4 @@
-// 責務: 尾の付け替え当たりと候補を描き、ドラッグして離した位置で付け替えを確定する。
+// 責務: 尾の付け替え当たりと候補を描く。チャート上のドラッグ配線は hooks/useChartBubbleRetargetDrag.ts が受け持つ。
 
 import { useCallback, useMemo, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import { EXPLANATION_OVERLAY_CAPTURE_ATTR } from "../../../model/captureMainForMcp";
