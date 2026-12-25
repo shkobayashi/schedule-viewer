@@ -124,6 +124,108 @@ export function collectAgentDocRelPaths(root) {
 }
 
 /**
+ * @param {string} root
+ * @returns {string[]}
+ */
+export function collectAgentsMdRelPaths(root) {
+  /** @type {string[]} */
+  const relPaths = [];
+  if (fs.existsSync(path.join(root, "AGENTS.md"))) {
+    relPaths.push("AGENTS.md");
+  }
+  const featuresDir = path.join(root, "src/features");
+  if (fs.existsSync(featuresDir)) {
+    for (const featureName of fs.readdirSync(featuresDir)) {
+      const featureRoot = path.join(featuresDir, featureName);
+      if (!fs.statSync(featureRoot).isDirectory()) {
+        continue;
+      }
+      const rel = `src/features/${featureName}/AGENTS.md`;
+      if (fs.existsSync(path.join(root, rel))) {
+        relPaths.push(rel);
+      }
+    }
+  }
+  const chartSpaceRel = "src/shared/chart-space/AGENTS.md";
+  if (fs.existsSync(path.join(root, chartSpaceRel))) {
+    relPaths.push(chartSpaceRel);
+  }
+  return relPaths.sort();
+}
+
+const ROOT_AGENTS_MAX_BYTES = 12000;
+const FEATURE_AGENTS_MAX_BYTES = 16000;
+
+/**
+ * @param {string} relPath
+ * @returns {number | null}
+ */
+export function agentsMdMaxBytes(relPath) {
+  if (relPath === "AGENTS.md") {
+    return ROOT_AGENTS_MAX_BYTES;
+  }
+  if (
+    relPath.startsWith("src/features/") &&
+    relPath.endsWith("/AGENTS.md")
+  ) {
+    return FEATURE_AGENTS_MAX_BYTES;
+  }
+  if (relPath === "src/shared/chart-space/AGENTS.md") {
+    return FEATURE_AGENTS_MAX_BYTES;
+  }
+  return null;
+}
+
+/**
+ * @param {string} root
+ * @returns {string[]}
+ */
+export function collectAgentsSizeErrors(root) {
+  /** @type {string[]} */
+  const errors = [];
+  for (const relPath of collectAgentsMdRelPaths(root)) {
+    const maxBytes = agentsMdMaxBytes(relPath);
+    if (maxBytes === null) {
+      continue;
+    }
+    const bytes = fs.statSync(path.join(root, relPath)).size;
+    if (bytes > maxBytes) {
+      errors.push(
+        `${relPath}: AGENTS.md exceeds ${maxBytes} bytes (found ${bytes})`,
+      );
+    }
+  }
+  return errors;
+}
+
+/** Finished-PR narrative phrases in AGENTS.md (Issue #490 is intentionally allowed). */
+const AGENTS_HISTORY_CHECKS = [
+  { label: "PR number", pattern: /PR\s*[#＃]?\s*\d+/ },
+  { label: "フェーズ分け", pattern: /フェーズ分け/ },
+  { label: "全4本の PR", pattern: /全4本の PR/ },
+];
+
+/**
+ * @param {string} root
+ * @returns {string[]}
+ */
+export function collectAgentsHistoryErrors(root) {
+  /** @type {string[]} */
+  const errors = [];
+  for (const relPath of collectAgentsMdRelPaths(root)) {
+    const content = fs.readFileSync(path.join(root, relPath), "utf8");
+    for (const { label, pattern } of AGENTS_HISTORY_CHECKS) {
+      if (pattern.test(content)) {
+        errors.push(
+          `${relPath}: AGENTS.md must not contain finished PR history (${label})`,
+        );
+      }
+    }
+  }
+  return errors;
+}
+
+/**
  * @param {string} markdown
  */
 export function stripFencedCodeBlocks(markdown) {
@@ -683,6 +785,8 @@ export function runCheckAgentDocs(root = defaultRepoRoot) {
     ...collectLinkErrors(root),
     ...collectSlimSkillStructureErrors(root),
     ...collectFeatureFileIndexErrors(root),
+    ...collectAgentsSizeErrors(root),
+    ...collectAgentsHistoryErrors(root),
   ];
   if (errors.length > 0) {
     console.error("check-agent-docs failed:");
@@ -692,7 +796,7 @@ export function runCheckAgentDocs(root = defaultRepoRoot) {
     process.exit(1);
   }
   console.log(
-    `check-agent-docs ok (${collectAgentDocRelPaths(root).length} agent-doc files; links, frontmatter, slim skills, feature file index)`,
+    `check-agent-docs ok (${collectAgentDocRelPaths(root).length} agent-doc files; links, frontmatter, slim skills, feature file index, AGENTS size/history)`,
   );
 }
 

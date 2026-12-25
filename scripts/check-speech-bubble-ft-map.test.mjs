@@ -345,11 +345,11 @@ test("docs missing an outside main FT path fails", () => {
   withCopy((root) => {
     replace(
       root,
-      "src/features/speech-bubble/AGENTS.md",
+      "src/features/speech-bubble/docs/testing.md",
       "src/model/exportHtml.test.ts",
       "src/model/exportHtml.removed.test.ts",
     );
-    assert.failWith(run(root), "src/features/speech-bubble/AGENTS.md に機能外の主 FT が無い: src/model/exportHtml.test.ts");
+    assert.failWith(run(root), "src/features/speech-bubble/docs/testing.md に機能外の主 FT が無い: src/model/exportHtml.test.ts");
   });
 });
 
@@ -382,7 +382,6 @@ function withCopy(runCase) {
     cpSync(join(repo, featureTests), join(root, featureTests), { recursive: true });
     cpSync(join(repo, externalSpec), join(root, externalSpec));
     for (const rel of [
-      "src/features/speech-bubble/AGENTS.md",
       "src/features/speech-bubble/docs/testing.md",
       "docs/architecture-principles.md",
       "docs/development.md",

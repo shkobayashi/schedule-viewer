@@ -4,9 +4,11 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import {
+  CHART_SPACE_AGENTS_REL,
   FEATURE_FILE_INDEX_END,
   FEATURE_FILE_INDEX_START,
   checkFeatureFileIndex,
+  collectChartSpaceFileIndexTargets,
   collectFeatureFileIndexTargets,
   parseFeatureFileResponsibility,
   renderFeatureFileIndexMarkdown,
@@ -48,6 +50,21 @@ function writeFeatureFixture(root, featureName, { files, agentsInner }) {
 
 function writeSpeechBubbleFixture(root, options) {
   writeFeatureFixture(root, "speech-bubble", options);
+}
+
+function writeChartSpaceFixture(root, { files, agentsInner }) {
+  const chartDir = path.join(root, "src/shared/chart-space");
+  fs.mkdirSync(chartDir, { recursive: true });
+  for (const [rel, content] of Object.entries(files)) {
+    const abs = path.join(chartDir, rel);
+    fs.mkdirSync(path.dirname(abs), { recursive: true });
+    fs.writeFileSync(abs, content, "utf8");
+  }
+  fs.writeFileSync(
+    path.join(chartDir, "AGENTS.md"),
+    agentsTemplate(agentsInner),
+    "utf8",
+  );
 }
 
 test("parseFeatureFileResponsibility reads a leading 責務 line", () => {
@@ -309,4 +326,80 @@ test("writeFeatureFileIndex replaces only the marker-bounded block", () => {
   ]).trimEnd();
   const manuallyPatched = writeGeneratedIndexBlock(updated, expectedInner);
   assert.equal(manuallyPatched, updated);
+});
+
+test("collectChartSpaceFileIndexTargets excludes test files", () => {
+  const root = tempRoot();
+  const chartDir = path.join(root, "src/shared/chart-space");
+  fs.mkdirSync(path.join(chartDir, "model"), { recursive: true });
+  fs.mkdirSync(path.join(chartDir, "components"), { recursive: true });
+  fs.writeFileSync(
+    path.join(chartDir, "model/chartDateScale.ts"),
+    "// 責務: 対象。\n",
+  );
+  fs.writeFileSync(
+    path.join(chartDir, "model/chartDateScale.test.ts"),
+    "// 責務: 除外。\n",
+  );
+  fs.writeFileSync(
+    path.join(chartDir, "components/lockKonvaDragAxis.guard.test.ts"),
+    "// 責務: 除外。\n",
+  );
+  fs.writeFileSync(path.join(chartDir, "AGENTS.md"), "agents\n");
+
+  const targets = collectChartSpaceFileIndexTargets(root);
+  assert.deepEqual(targets, ["model/chartDateScale.ts"]);
+});
+
+test("checkFeatureFileIndex fails when chart-space AGENTS index is stale", () => {
+  const root = tempRoot();
+  const freshInner = renderFeatureFileIndexMarkdown([
+    { featureRelPath: "model/a.ts", text: "新しい責務の説明。" },
+  ]).trimEnd();
+  const staleInner = renderFeatureFileIndexMarkdown([
+    { featureRelPath: "model/a.ts", text: "古い責務の説明。" },
+  ]).trimEnd();
+  assert.notEqual(freshInner, staleInner);
+
+  writeChartSpaceFixture(root, {
+    files: {
+      "model/a.ts": "// 責務: 新しい責務の説明。\nexport const a = 1;\n",
+    },
+    agentsInner: staleInner,
+  });
+
+  const errors = checkFeatureFileIndex(root);
+  assert.ok(
+    errors.some(
+      (e) =>
+        e.includes(CHART_SPACE_AGENTS_REL) &&
+        e.includes("ファイル索引が最新ではありません"),
+    ),
+    errors.join("; "),
+  );
+});
+
+test("writeFeatureFileIndex writes chart-space index from 責務 lines", () => {
+  const root = tempRoot();
+  const staleInner = renderFeatureFileIndexMarkdown([
+    { featureRelPath: "components/lockKonvaDragAxis.ts", text: "更新前の索引。" },
+  ]).trimEnd();
+
+  writeChartSpaceFixture(root, {
+    files: {
+      "components/lockKonvaDragAxis.ts":
+        "// 責務: Konva の横ドラッグで y を固定する。\n",
+    },
+    agentsInner: staleInner,
+  });
+
+  const errors = writeFeatureFileIndex(root);
+  assert.deepEqual(errors, []);
+
+  const updated = fs.readFileSync(
+    path.join(root, CHART_SPACE_AGENTS_REL),
+    "utf8",
+  );
+  assert.match(updated, /Konva の横ドラッグで y を固定する。/);
+  assert.doesNotMatch(updated, /更新前の索引。/);
 });

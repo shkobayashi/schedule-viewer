@@ -34,9 +34,9 @@
 
 PR 1 で本番ファイルを移し、先頭の `// 責務:` 1 文と索引表を生成した直後に、索引表を見比べる。(a) 責務が重なるファイルや重複ロジックを抱えるファイルは統合する。(b) 1 文に複数の責務が並ぶ肥大ファイルはほどほどに分割する。まとめすぎと細分化しすぎの両方を避ける。機械的な `git mv` だけで PR 1 を終えない。タスク棒など、後続の機能移行でも同じ索引表の見比べを PR 1 の必須手順とする。
 
-file-index は、各 `src/features/<feature>/` ディレクトリをすべて走査する。各機能には `AGENTS.md` と索引マーカーが要り、`AGENTS.md` が無い、またはマーカーが無いときは検査が失敗する（機能名のハードコード一覧にしない）。
+file-index は、各 `src/features/<feature>/` ディレクトリと `src/shared/chart-space/` をすべて走査する。各機能および `src/shared/chart-space/` には `AGENTS.md` と索引マーカーが要り、`AGENTS.md` が無い、またはマーカーが無いときは検査が失敗する（機能名のハードコード一覧にしない）。
 
-`scripts/feature-file-index.mjs` は、走査した各機能の `AGENTS.md` へファイル一覧を書き込む。ファイル一覧の機械生成は `npm run generate:feature-file-index`、責務コメントと索引の鮮度の検査は `npm run check:agent-docs` で行う。吹き出しの参照実装は [src/features/speech-bubble/AGENTS.md](../src/features/speech-bubble/AGENTS.md) にある。
+`scripts/feature-file-index.mjs` は、走査した各機能と `src/shared/chart-space/` の `AGENTS.md` へファイル一覧を書き込む。ファイル一覧の機械生成は `npm run generate:feature-file-index`、責務コメントと索引の鮮度の検査は `npm run check:agent-docs` で行う。吹き出しの参照実装は [src/features/speech-bubble/AGENTS.md](../src/features/speech-bubble/AGENTS.md) にある。
 
 ## 3. 仕様の3層と試験の置き場
 
@@ -76,7 +76,7 @@ DOM 試験ファイルが対象機能と他機能を **混在** させている�
 
 構造・コードスタイルのルールは、可能なら ESLint へ移す。吹き出しでは、TypeScript の構造ガードの一部を ESLint へ移した。チャート吹き出しの配置本番（`bubbleLayout.ts`、`chart*BubbleLayout.ts`、`ChartBarBubbles.tsx`、`ChartLinkBubbles.tsx`、`ChartMilestoneBubbles.tsx`、`chartBubbleRetarget.ts`）には `chart-space/no-scroll-x-math-outside-helper`、`chart-space/no-scroll-y-math-outside-helper`、`chart-space/no-px-per-day-date-math` が掛かる。`chart-space/no-scroll-y-math-outside-helper` は、配置本番で `scrollY` を許可した形以外に使えない。許可するのは、縦変換（`contentYToViewportY` / `viewportYToContentY`）への直接の引数、引数・プロパティ・JSX 属性としての受け渡し、関数の引数宣言と型、React hook の依存配列、および `scrollY ??` 数値リテラルを同じ受け渡し先へ渡す形である。`speech-bubble/no-scroll-x-math-outside-helper` は `App.tsx` に残る。`speech-bubble/no-snap-kind-branch` と `speech-bubble/no-fill-on-body` も残る。chart-space の他ルールは吹き出しフォルダ全体には掛けていない。CSS を読む構造ガード試験は `src/features/speech-bubble/guards/` に残す。
 
-チャート座標の ESLint ガードは `src/shared/chart-space/` と `src/features/milestone/` に掛ける。この 2 フォルダでは、`getBoundingClientRect` と `getAbsolutePosition` は呼び出しの形ではなく名前そのものを禁止し、数値リテラル 40 と 48 は足し算の相手や変数名ではなく値そのものを禁止する。書き方を変えてすり抜けられないようにするためである。
+チャート座標の ESLint ガードは `src/shared/chart-space/` と `src/features/milestone/` に掛ける。この 2 フォルダでは、`getBoundingClientRect` と `getAbsolutePosition` は呼び出しの形ではなく名前そのものを禁止し、数値リテラル 40 と 48 は足し算の相手や変数名ではなく値そのものを禁止する。名前と 40 / 48 を、呼び出しの形や変数名を問わず禁じるのは、うっかり直接書いた形を取りこぼさないためである。わざと包む回避は、このルールとレビューで止める。
 
 チャート吹き出しの配置本番（`bubbleLayout.ts`、`chart*BubbleLayout.ts`、`ChartBarBubbles.tsx`、`ChartLinkBubbles.tsx`、`ChartMilestoneBubbles.tsx`、`chartBubbleRetarget.ts`）には、上記 2 フォルダ向けガードのうち `chart-space/no-scroll-x-math-outside-helper`、`chart-space/no-scroll-y-math-outside-helper`、`chart-space/no-px-per-day-date-math` が掛かる。`chart-space/no-scroll-y-math-outside-helper` は、配置本番で `scrollY` を許可した形以外に使えない。許可するのは、縦変換（`contentYToViewportY` / `viewportYToContentY`）への直接の引数、引数・プロパティ・JSX 属性としての受け渡し、関数の引数宣言と型、React hook の依存配列、および `scrollY ??` 数値リテラルを同じ受け渡し先へ渡す形である。`uiScale` 禁止と数値リテラル 40・48 禁止は掛けない。
 
@@ -152,3 +152,9 @@ ft-map の生成・検査用 npm コマンドは、汎用名 `npm run generate:f
 対象の 2 フォルダでは、矩形取得の名前とヘッダー高さの 40 / 48 は、形ではなく名前・値そのものを禁止する。
 
 移行は4本の PR に分ける。PR 1 は骨格、寸法の一本化、ヘッダー高さ 40px（画面と書き出し）、Konva の横ドラッグ拘束とマイルストン横ドラッグの跳び修正である。PR 2 は日付と座標の変換である。PR 3 は DOM 重ね部品（`layoutChartDomOverlay`、`ChartSpaceProvider`、`ChartDomOverlay`）、クライアント・縦の変換、画面矩形の E2E ヘルパーと表駆動の overlay 行列 spec を入れた。既存の吹き出しなどは移していない。`ChartSpaceProvider` は本番の Timeline にはまだ載せていない。PR 4 はマイルストン帯の移行と ESLint ガードである。吹き出し、説明モード、タスクバーは、それぞれの機能切り出し時に移す。
+
+画面上の位置の換算（日付↔x、スクロール、ヘッダー、倍率、Stage 位置）は chart-space の変換だけが行い、関数・`Number()`・`Math.max`・オブジェクト経由などで包んで回避しない。
+
+ESLint のガードの役割は「うっかり直接書いた計算を止める」までである。わざと包む書き方はこのルールとレビュー・具体値の試験で止める。レビュアーは、本番に包んだ換算があれば指摘するが、ガードのすり抜け方を探して指摘にはしない。
+
+包んだ回避が頻発したら、値を計算できない型にする方式へ切り替える。
