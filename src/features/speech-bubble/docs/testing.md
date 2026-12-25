@@ -20,7 +20,7 @@
 
 ### そのほか（移さない）
 
-単体試験は本番ファイルの隣に置く。試験ハーネスは `test/` に置く。診断の長い移動試験は `hooks/useSpeechBubblePointerTrace.test.tsx` に残る。`components/SidebarBubbles.discard.test.tsx` は `components/` に残る。
+吹き出し非表示と説明・保存・MCP の試験は共有フック側に残る。単体試験は本番ファイルの隣に置く。試験ハーネスは `test/` に置く。診断の長い移動試験は `hooks/useSpeechBubblePointerTrace.test.tsx` に残る。`components/SidebarBubbles.discard.test.tsx` は `components/` に残る。
 
 ## テスト
 

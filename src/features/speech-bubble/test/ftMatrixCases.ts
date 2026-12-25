@@ -1,4 +1,4 @@
-// 責務: 主 FT の it.each 表を、既定では sidebar と bar だけに絞り、FULL_FT_MATRIX=1 で全5か所に戻す。
+// 責務: 主 FT の it.each 表を、既定では sidebar と bar だけに絞り、test:ft-full で全5か所に戻す。
 
 export const SPEECH_BUBBLE_PLACES = [
   "sidebar",
