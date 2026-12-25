@@ -685,7 +685,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `resets time to utc midnight on the integer calendar branch` | — |
 | 同上 | `re-exports the same utc helpers from dates.ts` | — |
 | `src/shared/chart-space/model/chartCoordinates.test.ts` | `names the five chart coordinate spaces` | — |
-| `src/hooks/useTimelinePointer.test.ts` | `maps band pointer through clientToStage to the shared fixture stage point` | — |
+| `src/hooks/useTimelinePointer.test.ts` | `maps band pointer through clientToStage to the shared fixture stage point`, `writes band and body stage rects before the first hover` | — |
 | `src/shared/chart-space/model/chartClientMap.test.ts` | `maps client coordinates into the stage with clientToStage` | — |
 | 同上 | `maps stage coordinates back to client with stageToClient` | — |
 | 同上 | `round-trips client and stage through the stage rect` | — |
