@@ -1321,6 +1321,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `extends for month header labels past the base right edge` | VIEW-04 |
 | `src/features/milestone/model/milestoneBandY.test.ts` | `converts group-local y to band stage y for first and later groups` | VIEW-04 |
 | 同上 | `converts band stage y back to group-local y for first and later groups` | VIEW-04 |
+| 同上 | `returns diamond top in band stage y for each group and lane` | VIEW-04 |
 | `src/features/milestone/model/milestoneHoverLabel.test.ts` | `places labelX on chart viewport x after subtracting scrollX` | VIEW-04 |
 | 同上 | `wraps within the chart width and shifts left when needed` | VIEW-04 |
 | 同上 | `aligns the block top with the label top` | VIEW-04 |
@@ -1329,17 +1330,28 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `does not keep bandTopPx in milestone hover or timeline sources` | VIEW-04 |
 | 同上 | `does not set z-index on the milestone hover overlay css rule` | VIEW-04 |
 | `src/features/milestone/model/milestoneDateChip.test.ts` | `shows date chip for short, empty, and truncated names` | VIEW-04, TC-VIEW-04d |
+| 同上 | `anchors y to diamond top for first and later groups and lanes` | VIEW-04, EDIT-07 |
+| 同上 | `uses viewport x after scroll, not content x` | VIEW-04 |
+| 同上 | `returns null when the milestone is not on the visible band layout` | VIEW-04 |
 | 同上 | `shows commit-preview date for half-day drags at pxPerDay 17 and 40 with uiScale 1 and 2` | EDIT-07, TC-EDIT-07i |
 | 同上 | `anchors drag chip x to current viewport x, not the original date x` | EDIT-07 |
 | 同上 | `matches dragDateChipSize for already-scaled typography inputs` | EDIT-07 |
 | `src/features/milestone/components/MilestoneDateChipOverlay.test.tsx` | `renders date chip above-center at layout left, top, size, and band hover z-index` | VIEW-04, EDIT-07 |
+| 同上 | `allows header overflow so a first-lane chip top may be less than headerHeight` | VIEW-04, EDIT-07 |
 | 同上 | `clamps chip left to the chart left edge` | VIEW-04, EDIT-07 |
 | 同上 | `clamps chip left to the chart right edge` | VIEW-04, EDIT-07 |
 | 同上 | `does not double chip size at uiScale 2 when typography is already scaled` | EDIT-07 |
+| 同上 | `does not set z-index on the milestone date chip css rule` | VIEW-04 |
+| 同上 | `renders nothing when chip is null` | VIEW-04, EDIT-07 |
 | `src/features/milestone/feature-tests/MilestoneDateChip.dom.test.tsx` | `hides hover date chip and full-name overlay when link mode starts` | TC-VIEW-04d |
+| 同上 | `hides truncated hover and hover date chip when date drag starts` | EDIT-07, TC-EDIT-07i |
 | 同上 | `does not show drag chip on zero-day drag or double-click` | TC-EDIT-07i |
+| 同上 | `still shows hover date chip in explanation mode` | VIEW-04, TC-VIEW-04d |
+| 同上 | `does not show date chip for milestones filtered off the band` | VIEW-04, TC-VIEW-04d |
+| 同上 | `does not show date chip on explanation trial milestone stars` | VIEW-04, TC-VIEW-04d |
 | 同上 | `undoes a milestone date drag in one step` | TC-EDIT-07i |
 | `src/features/milestone/hooks/useTimelineMilestoneHover.test.ts` | `keeps date chip for short names while full-name hover stays null` | VIEW-04 |
+| 同上 | `clears hover id when the milestone leaves the band layout` | VIEW-04 |
 | `src/features/milestone/model/milestoneField.test.ts` | `joins name and date` | FILTER-13 |
 | 同上 | `returns all in array order when query is empty or whitespace` | FILTER-13 |
 | 同上 | `matches name or date with trim, case-sensitive` | FILTER-13 |
