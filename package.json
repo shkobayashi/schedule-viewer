@@ -37,6 +37,7 @@
     "check:madge-circular-baseline": "tsx scripts/check-madge-circular-baseline.ts",
     "check:architecture-warn": "node scripts/check-architecture-warn.mjs",
     "check:agent-docs": "node scripts/check-agent-docs.mjs",
+    "spec:show": "tsx scripts/spec-show.ts",
     "generate:feature-file-index": "node scripts/feature-file-index.mjs --write",
     "test:chart-space-table-coverage": "node scripts/check-chart-space-table-coverage.mjs",
     "test:coverage": "vitest run --coverage",
