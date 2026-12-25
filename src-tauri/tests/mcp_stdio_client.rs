@@ -183,6 +183,7 @@ fn parse_stdout_lines(stdout: &str) -> Vec<Value> {
         .collect()
 }
 
+// feature: MCP-01
 #[test]
 fn initialize_echoes_id_and_returns_protocol_version_server_name_and_tools_capability() {
     let out = run_mcp_stdio(
@@ -213,6 +214,7 @@ fn initialize_echoes_id_and_returns_protocol_version_server_name_and_tools_capab
     assert!(tools_capability.is_object());
 }
 
+// feature: MCP-01
 #[test]
 fn tools_list_returns_twenty_one_tools_with_each_input_schema() {
     let out = run_mcp_stdio(r#"{"jsonrpc":"2.0","method":"tools/list","params":{},"id":2}"#);
@@ -302,6 +304,7 @@ fn tools_list_returns_twenty_one_tools_with_each_input_schema() {
     }
 }
 
+// feature: MCP-01
 #[test]
 fn invalid_json_returns_parse_error_then_initialize_still_succeeds() {
     let out = run_mcp_stdio(
@@ -325,6 +328,7 @@ fn invalid_json_returns_parse_error_then_initialize_still_succeeds() {
     assert!(lines[1].get("result").is_some());
 }
 
+// feature: MCP-01
 #[test]
 fn unknown_method_returns_method_not_found_and_echoes_id() {
     let out = run_mcp_stdio(
@@ -345,6 +349,7 @@ fn unknown_method_returns_method_not_found_and_echoes_id() {
     assert_eq!(err.get("id"), Some(&Value::from(9)));
 }
 
+// feature: MCP-01
 #[test]
 fn tools_call_missing_name_returns_invalid_params_and_not_the_no_window_message() {
     let out = run_mcp_stdio(r#"{"jsonrpc":"2.0","method":"tools/call","params":{},"id":3}"#);
@@ -362,6 +367,7 @@ fn tools_call_missing_name_returns_invalid_params_and_not_the_no_window_message(
     assert!(!out.stdout.contains(NO_WINDOW_STDERR));
 }
 
+// feature: MCP-01
 #[test]
 fn notification_writes_no_line_and_ping_returns_empty_object() {
     let out = run_mcp_stdio(
@@ -374,6 +380,7 @@ fn notification_writes_no_line_and_ping_returns_empty_object() {
     assert_eq!(lines[0].get("id"), Some(&Value::from(3)));
 }
 
+// feature: MCP-01
 #[test]
 fn blank_line_produces_no_response_and_ping_echoes_id() {
     let out = run_mcp_stdio("\n{\"jsonrpc\":\"2.0\",\"method\":\"ping\",\"params\":{},\"id\":4}\n");
@@ -383,6 +390,7 @@ fn blank_line_produces_no_response_and_ping_echoes_id() {
     assert_eq!(lines[0].get("id"), Some(&Value::from(4)));
 }
 
+// feature: MCP-01
 #[test]
 fn mcp_exits_0_when_stdin_closes_without_a_request() {
     let out = run_mcp_stdio("");
@@ -391,6 +399,7 @@ fn mcp_exits_0_when_stdin_closes_without_a_request() {
     assert!(out.stderr.is_empty());
 }
 
+// feature: MCP-02
 #[test]
 fn front_only_tools_with_window_exit_1_with_empty_stdout_and_the_rejection_on_stderr() {
     for tool in MCP_FRONT_ONLY_TOOL_NAMES {
@@ -414,6 +423,7 @@ fn front_only_tools_with_window_exit_1_with_empty_stdout_and_the_rejection_on_st
     }
 }
 
+// feature: MCP-02
 #[test]
 fn unknown_screen_tool_exits_1_and_writes_usage_to_stderr() {
     let out = run_screen(&["--screen", "screen_context"], None);
@@ -422,6 +432,7 @@ fn unknown_screen_tool_exits_1_and_writes_usage_to_stderr() {
     assert_eq!(out.stderr, USAGE_LINE);
 }
 
+// feature: MCP-02
 #[test]
 fn screen_flag_without_tool_exits_1_and_writes_usage_to_stderr() {
     let out = run_screen(&["--screen"], None);
@@ -430,6 +441,7 @@ fn screen_flag_without_tool_exits_1_and_writes_usage_to_stderr() {
     assert_eq!(out.stderr, USAGE_LINE);
 }
 
+// feature: MCP-02
 #[test]
 fn screen_with_extra_arg_exits_1_and_writes_usage_to_stderr() {
     let out = run_screen(&["--screen", "schedule_diff", "extra"], None);
@@ -438,6 +450,7 @@ fn screen_with_extra_arg_exits_1_and_writes_usage_to_stderr() {
     assert_eq!(out.stderr, USAGE_LINE);
 }
 
+// feature: MCP-02
 #[test]
 fn replace_schedule_over_ten_megabytes_exits_1_and_writes_too_large_to_stderr() {
     let stdin = vec![b'x'; MAX_SCHEDULE_BYTES + 1];
@@ -451,6 +464,7 @@ fn replace_schedule_over_ten_megabytes_exits_1_and_writes_too_large_to_stderr() 
     assert!(!out.stderr.contains(NO_WINDOW_STDERR));
 }
 
+// feature: MCP-02
 #[test]
 fn replace_schedule_invalid_json_exits_1_and_writes_unreadable_to_stderr() {
     let out = run_screen(&["--screen", "replace_schedule"], Some(b"{"));
@@ -461,6 +475,7 @@ fn replace_schedule_invalid_json_exits_1_and_writes_unreadable_to_stderr() {
     );
 }
 
+// feature: MCP-02
 #[test]
 fn stdin_action_tools_reject_invalid_json_with_exit_1_and_the_action_message() {
     let message = "操作の JSON として読めないので、実行できません。";
@@ -472,6 +487,7 @@ fn stdin_action_tools_reject_invalid_json_with_exit_1_and_the_action_message() {
     }
 }
 
+// feature: MCP-02
 #[test]
 fn schedule_diff_without_gui_exits_1_and_writes_no_window_to_stderr() {
     let out = run_screen(&["--screen", "schedule_diff"], None);
@@ -481,6 +497,7 @@ fn schedule_diff_without_gui_exits_1_and_writes_no_window_to_stderr() {
     assert!(!out.stderr.contains("前面のウィンドウが開いていないので、渡せません。"));
 }
 
+// feature: MCP-01
 #[test]
 fn tools_call_schedule_diff_without_gui_returns_no_window_text_is_error_and_not_json_rpc_error() {
     let out = run_mcp_stdio(

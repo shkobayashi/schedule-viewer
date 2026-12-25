@@ -612,6 +612,7 @@ mod tests {
         }
     }
 
+    // feature: SET-05
     #[test]
     fn validate_project_folder_rejects_relative_and_symlink() {
         assert!(validate_project_folder("relative/path").is_err());
@@ -625,6 +626,7 @@ mod tests {
         assert!(validate_project_folder(dir.path().to_str().unwrap()).is_ok());
     }
 
+    // feature: SET-05
     #[test]
     fn skill_destinations_stay_under_allowed_bases() {
         let home = PathBuf::from("/home/me");
@@ -647,6 +649,7 @@ mod tests {
         assert_eq!(project_both.len(), JSON_SKILL_NAMES.len() * 2);
     }
 
+    // feature: SET-05
     #[test]
     fn skill_destinations_copilot_user_and_project() {
         let home = PathBuf::from("/home/me");
@@ -681,6 +684,7 @@ mod tests {
             .all(|p| !p.to_string_lossy().contains(".copilot")));
     }
 
+    // feature: SET-05
     #[test]
     fn skill_destinations_all_tools_user_scope() {
         let home = PathBuf::from("/home/me");
@@ -695,6 +699,7 @@ mod tests {
         assert_eq!(all, expected);
     }
 
+    // feature: SET-05, MCP-02
     #[test]
     fn parse_tool_selection_requires_at_least_one() {
         assert!(parse_tool_selection(false, false, false).is_err());
@@ -704,6 +709,7 @@ mod tests {
         assert!(err.contains("ツールを1つ以上"));
     }
 
+    // feature: SET-05
     #[test]
     fn claude_user_shadows_only_when_claude_project_scope() {
         let dir = tempfile::tempdir().expect("temp dir");
@@ -765,6 +771,7 @@ mod tests {
         assert!(result.installed_paths.is_empty());
     }
 
+    // feature: SET-05
     #[test]
     fn install_replaces_symlink_destination() {
         let dir = tempfile::tempdir().expect("temp dir");
@@ -804,6 +811,7 @@ mod tests {
         assert!(!dest.symlink_metadata().unwrap().file_type().is_symlink());
     }
 
+    // feature: SET-05
     #[test]
     fn install_copies_how_to_manual_nested_and_uninstall_preserves_neighbors() {
         let dir = tempfile::tempdir().expect("temp dir");
@@ -883,6 +891,7 @@ mod tests {
         );
     }
 
+    // feature: SET-05
     #[test]
     fn uninstall_removes_only_bundled_skill_folders() {
         let dir = tempfile::tempdir().expect("temp dir");
@@ -935,6 +944,7 @@ mod tests {
         }
     }
 
+    // feature: SET-05
     #[test]
     fn install_creates_real_parent_directories() {
         let dir = tempfile::tempdir().expect("temp dir");
@@ -962,6 +972,7 @@ mod tests {
             .is_file());
     }
 
+    // feature: SET-05
     #[test]
     fn install_creates_copilot_parent_directories() {
         let dir = tempfile::tempdir().expect("temp dir");
@@ -989,6 +1000,7 @@ mod tests {
             .is_file());
     }
 
+    // feature: SET-05
     #[test]
     fn install_does_not_write_through_github_symlink() {
         let dir = tempfile::tempdir().expect("temp dir");
@@ -1027,6 +1039,7 @@ mod tests {
         );
     }
 
+    // feature: SET-05
     #[test]
     fn install_without_replace_treats_symlink_as_existing() {
         let dir = tempfile::tempdir().expect("temp dir");
@@ -1096,6 +1109,7 @@ mod tests {
         assert!(!outside.join("skills").join("write-schedule").exists());
     }
 
+    // feature: SET-05
     #[test]
     fn place_staged_skill_restores_original_when_copy_fails() {
         let dir = tempfile::tempdir().expect("temp dir");
@@ -1124,6 +1138,7 @@ mod tests {
         assert_eq!(names, vec!["write-schedule".to_string()]);
     }
 
+    // feature: SET-05
     #[test]
     fn install_keeps_earlier_skill_when_a_later_copy_fails() {
         let dir = tempfile::tempdir().expect("temp dir");
@@ -1171,6 +1186,7 @@ mod tests {
             .exists());
     }
 
+    // feature: SET-05
     #[test]
     fn uninstall_does_not_remove_through_tool_dir_symlink() {
         let dir = tempfile::tempdir().expect("temp dir");
@@ -1201,6 +1217,7 @@ mod tests {
         assert_eq!(fs::read_to_string(skill.join("SKILL.md")).unwrap(), "keep");
     }
 
+    // feature: SET-05
     #[test]
     fn uninstall_removes_broken_symlink_at_destination() {
         let dir = tempfile::tempdir().expect("temp dir");
@@ -1231,6 +1248,7 @@ mod tests {
         assert!(fs::symlink_metadata(&target).is_err());
     }
 
+    // feature: SET-05
     #[test]
     fn uninstall_does_not_follow_symlink_inside_skill() {
         let dir = tempfile::tempdir().expect("temp dir");
@@ -1258,6 +1276,7 @@ mod tests {
         assert!(!skill.exists());
     }
 
+    // feature: SET-05
     #[test]
     #[cfg(unix)]
     fn install_and_uninstall_skip_when_user_copilot_dir_is_symlink() {
@@ -1315,6 +1334,7 @@ mod tests {
         );
     }
 
+    // feature: SET-05
     #[test]
     #[cfg(unix)]
     fn uninstall_does_not_remove_through_github_symlink() {
@@ -1350,6 +1370,7 @@ mod tests {
         );
     }
 
+    // feature: SET-05
     #[test]
     #[cfg(unix)]
     fn install_and_uninstall_skip_when_user_copilot_skills_is_symlink() {
@@ -1390,6 +1411,7 @@ mod tests {
         );
     }
 
+    // feature: SET-05
     #[test]
     #[cfg(unix)]
     fn install_and_uninstall_skip_when_project_github_skills_is_symlink() {
@@ -1432,6 +1454,7 @@ mod tests {
         );
     }
 
+    // feature: SET-05
     #[test]
     fn bundled_skill_lists_match_json_skill_names_in_tauri_and_msix() {
         let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));

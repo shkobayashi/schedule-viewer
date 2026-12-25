@@ -119,6 +119,7 @@ pub fn calendar_import_filters() -> Vec<DialogFilterSpec> {
 mod tests {
     use super::*;
 
+    // feature: FILE-03
     #[cfg(not(target_os = "macos"))]
     #[test]
     fn schedule_open_filters_default_to_json_then_schedule_suffix() {
@@ -130,6 +131,7 @@ mod tests {
         assert_eq!(filters[1].extension, "schedule.json");
     }
 
+    // feature: FILE-03
     #[cfg(not(target_os = "macos"))]
     #[test]
     fn schedule_save_as_filters_default_to_schedule_suffix_then_json() {
@@ -163,6 +165,7 @@ mod tests {
         assert_eq!(filters[1].extension, "json");
     }
 
+    // feature: FILE-03
     #[cfg(target_os = "macos")]
     #[test]
     fn macos_schedule_open_keeps_a_single_json_filter() {
@@ -172,6 +175,7 @@ mod tests {
         assert_eq!(filters[0].extension, "json");
     }
 
+    // feature: FILE-03
     #[cfg(target_os = "macos")]
     #[test]
     fn macos_schedule_save_as_keeps_a_single_json_filter() {
@@ -191,6 +195,7 @@ mod tests {
         }
     }
 
+    // feature: FILE-12
     #[test]
     fn workspace_save_filters_are_json_only() {
         let filters = workspace_save_filters();

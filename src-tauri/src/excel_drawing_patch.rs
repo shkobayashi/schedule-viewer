@@ -883,6 +883,7 @@ mod tests {
         px * EMU_PER_PX
     }
 
+    // feature: EXPORT-05
     #[test]
     fn horizontal_span_end_advances_columns_by_width() {
         let (col, off) = horizontal_span_end_px(4, 0, 240, 48);
@@ -893,6 +894,7 @@ mod tests {
         assert_eq!(off2, 12);
     }
 
+    // feature: EXPORT-05
     #[test]
     fn connector_anchors_use_edge_centers_same_row() {
         let top = AnchorCorner {
@@ -1065,6 +1067,7 @@ mod tests {
         assert!(block.contains("idx=\"1\""));
     }
 
+    // feature: EXPORT-05
     #[test]
     fn connection_curve_uses_top_sites_and_default_curve() {
         let drawing = format!(
@@ -1116,6 +1119,7 @@ mod tests {
         assert!(block.contains("val=\"0369A1\""));
     }
 
+    // feature: EXPORT-05
     #[test]
     fn connection_curve_label_is_a_separate_textbox() {
         let drawing = format!(
@@ -1168,6 +1172,7 @@ mod tests {
         assert!(block.contains("<a:noFill/>"));
     }
 
+    // feature: EXPORT-01, EDIT-24
     #[test]
     fn patch_excel_drawings_speech_bubble_only_workbook_has_leader_bbox_and_flip() {
         use crate::excel_book::{drawing_xml, read_zip_entry};

@@ -357,6 +357,7 @@ mod tests {
         MCP_SCHEDULE_TALK_HINT, MCP_VIEW_IN_READ_TOOLS,
     };
 
+    // feature: MCP-01
     #[test]
     fn mcp_stdio_mode_requires_only_flag() {
         assert!(is_mcp_stdio_mode(&["--mcp".to_string()]));
@@ -367,6 +368,7 @@ mod tests {
         ]));
     }
 
+    // feature: MCP-01
     #[test]
     fn tools_list_exposes_screen_tools() {
         let result = tools_list_result();

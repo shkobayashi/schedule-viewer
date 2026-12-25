@@ -165,6 +165,7 @@ pub fn clear_recent_files(app_data: &Path) -> Result<RecentFilesStore, String> {
 mod tests {
     use super::*;
 
+    // feature: FILE-09
     #[test]
     fn writes_only_when_expected_matches() {
         let dir = tempfile::tempdir().expect("temp dir");
