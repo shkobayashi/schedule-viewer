@@ -10,7 +10,7 @@
 | --- | --- |
 | 利用者の操作 | [user-manual.md](user-manual.md)。手順は [getting-started](user-manual/getting-started.md)、[find-by-intent](user-manual/find-by-intent.md)、[tutorial](user-manual/tutorial.md)、[features](user-manual/features.md) |
 | 操作の入口（内部表） | [operation-entries.md](operation-entries.md) |
-| 画面と機能の挙動、機能 ID | [external-spec.md](external-spec.md) |
+| 画面と機能の挙動、機能 ID | [external-spec.md](external-spec.md)。機能 ID が分かっているときは npm run spec:show -- <機能ID> |
 | 仕様を足すときの影響 | [feature-checklist.md](feature-checklist.md) |
 | JSON とアプリデータ | [data-format.md](data-format.md)、`docs/*.schema.json` |
 | チャートの座標系・レイヤー・寸法（UTC 暦日の葉は `src/shared/date/`） | [src/shared/chart-space/AGENTS.md](../src/shared/chart-space/AGENTS.md) |
