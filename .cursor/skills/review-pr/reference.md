@@ -7,6 +7,7 @@
 - 計画が名指しした条件がテストに残っているか
 - `docs/test-spec.md` の行を黙って差し替えていないか
 - `it` / `fn` の名前が test-spec と一致するか
+- 足した `it` / `#[test]` の直前に `// feature: <機能ID>` があるか（複数 ID はカンマ区切り。`// spec:` とは別行。ID は [external-spec.md](../../../docs/external-spec.md) の機能 ID）
 - 誤った計算でも通る入力で止まるか
 - 「出ない」「消える」を見る試験は、同じ準備のまま操作の前にそれが出ていること、または対となる操作で出ることを先に確かめる
 - Konva の DOM 試験は `src/test/reactKonvaDomMock.tsx` を使い、受け取ったイベント処理を省かず渡し、`listening={false}` では渡さない

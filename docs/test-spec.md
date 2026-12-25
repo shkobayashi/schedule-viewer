@@ -2,6 +2,8 @@
 
 何を自動で確かめ、何を手で確かめるかを定める。機能 ID は [外部仕様](external-spec.md#機能) のものである。Vitest の Node 側のテスト名は、各 `src/model/*.test.ts` と `src/shared/date/**/*.test.ts` と `src/shared/chart-space/**/*.test.ts` と `src/features/speech-bubble/**/*.test.ts` と `src/features/milestone/**/*.test.ts` の `it` と、`src-tauri/src/lib.rs`、`src-tauri/src/recent_files.rs`、`src-tauri/src/json_skills.rs`、`src-tauri/src/mcp_app_data.rs`、`src-tauri/src/mcp_stdio.rs`、`src-tauri/src/schedule_drop.rs`、および Windows では `src-tauri/src/mcp_bridge_windows.rs` の `#[test]` の名前である。Rust の統合試験は `src-tauri/tests/mcp_stdio_client.rs` と `src-tauri/tests/mcp_running_app.rs` の `#[test]` 名を [Rust 表](#rust) に書く。jsdom 側は `src/**/*.test.tsx` の `it` 名を [自動テスト一覧](#自動テスト一覧) の Vitest 表に書く。
 
+自動で試験を足すときは、[自動テスト一覧](#自動テスト一覧)（および [Rust 表](#rust)）へ試験名を書くほか、試験の直前に `// feature: <機能ID>` を置く。複数 ID はカンマ区切り（例: `// feature: VIEW-16, MCP-01`）。Vitest では `it` / `test` / `it.each` / `test.each` の直前、Rust では `#[test]` など属性の塊の直前。`// spec:` とは別行にし、同じ行に混ぜない。機能 ID は [外部仕様](external-spec.md#機能) の ID に合わせる。
+
 ## 方針
 
 自動テストの対象は、共有 `src/model/` と各 `src/features/<feature>/model/` の純粋関数（マイルストーンを含む）、Rust 側のパス検査、および `src/**/*.test.tsx`（jsdom）で描くコンポーネントの DOM 特性である。吹き出しの機能シナリオ試験は `src/features/speech-bubble/feature-tests/` と回帰ピン用の `src/features/speech-bubble/feature-tests/regression/`、マイルストンの主 FT は `src/features/milestone/feature-tests/`、CSS の構造ガード試験は `src/features/speech-bubble/guards/` に置く。TypeScript の構造ガードは ESLint が見る。Konva の描画、Tauri のダイアログ、ファイルの監視、配布物は、手で確かめる。

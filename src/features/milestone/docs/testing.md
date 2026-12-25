@@ -29,4 +29,4 @@
 
 `feature-tests/regression/` は空です（回帰試験 0 本で問題ありません）。回帰試験は主 FT ではありません。`// spec:` は主 FT 用であり、`feature-tests/regression/` には書きません。
 
-試験を足すときは、製品仕様は [external-spec.md](../../../../docs/external-spec.md) の VIEW-04・EDIT-07・FILTER-07 / 11 / 13 を根拠にし、層の置き場は [architecture.md](architecture.md) に従います。
+試験を足すときは、製品仕様は [external-spec.md](../../../../docs/external-spec.md) の VIEW-04・EDIT-07・FILTER-07 / 11 / 13 を根拠にし、層の置き場は [architecture.md](architecture.md) に従います。[test-spec.md](../../../../docs/test-spec.md) の自動テスト一覧へ試験名を書き、各試験の直前に `// feature: <機能ID>` を置きます（複数 ID はカンマ区切り。`// spec:` とは別行。ID は external-spec の機能 ID）。Vitest では `it` / `test` / `it.each` / `test.each` の直前、Rust では `#[test]` など属性の塊の直前です。
