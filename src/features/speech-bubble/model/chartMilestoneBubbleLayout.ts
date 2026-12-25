@@ -18,7 +18,7 @@ import type {
 } from "./bubbleSnapAnchor";
 import { speechBubblesById, speechBubblesFollowingRoot } from "./bubbleGraph";
 import type { MilestoneBandLayout } from "../../milestone/model/milestoneBandLayout";
-import { dateToContentX } from "../../../shared/chart-space/model/chartDateScale";
+import { createChartSpace } from "../../../shared/chart-space/model/chartDateScale";
 import { milestoneDiamondRectInBand } from "../../../model/taskBarLayout";
 import type {
   BubbleAttach,
@@ -226,8 +226,12 @@ export function chartMilestoneBubbleLayoutEnvForExport(input: {
   bubblesHidden?: boolean;
   measuredHeightFor?: (bubble: SpeechBubble) => number;
 }): ChartMilestoneBubbleLayoutEnv {
-  const dateToX = (d: Date) =>
-    dateToContentX(input.timelineStart, d, input.pxPerDay);
+  const space = createChartSpace({
+    origin: input.timelineStart,
+    pxPerDay: input.pxPerDay,
+    scrollX: 0,
+  });
+  const dateToX = (d: Date) => space.dateToContentX(d);
   return chartMilestoneBubbleLayoutEnvFromBand({
     bandLayout: input.milestoneBandLayout,
     milestones: input.milestones,
