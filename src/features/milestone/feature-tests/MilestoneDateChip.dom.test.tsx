@@ -90,160 +90,9 @@ async function runMcpTool(
   });
 }
 
-type KonvaHandler = (e: {
-  cancelBubble: boolean;
-  evt: MouseEvent;
-  target: KonvaDragTarget;
-}) => void;
-
-type KonvaDragTarget = {
-  x: () => number;
-  position: (pos: { x: number; y: number }) => void;
-};
-
-type MilestoneHitHandlers = {
-  onMouseEnter?: () => void;
-  onMouseLeave?: () => void;
-  onClick?: KonvaHandler;
-  onDragStart?: KonvaHandler;
-  onDragMove?: KonvaHandler;
-  onDragEnd?: KonvaHandler;
-  onDblClick?: KonvaHandler;
-  initialX: number;
-};
-
-type MilestoneHitElement = HTMLElement & { __milestoneHandlers?: MilestoneHitHandlers };
-
-function handlersForMilestone(el: HTMLElement): MilestoneHitHandlers {
-  const handlers = (el as MilestoneHitElement).__milestoneHandlers;
-  if (handlers == null) throw new Error("milestone handlers missing");
-  return handlers;
-}
-
-function makeKonvaDragTarget(initialX: number): KonvaDragTarget {
-  let x = initialX;
-  return {
-    x: () => x,
-    position: (pos) => {
-      x = pos.x;
-    },
-  };
-}
-
 vi.mock("react-konva", async () => {
-  const { EXPLANATION_TRIAL_KONVA_DASH } = await import("../../../design/uiTokens");
-  const Pass = ({ children }: { children?: React.ReactNode }) => <>{children}</>;
-  const Empty = () => null;
-
-  const Stage = ({ children }: { children?: React.ReactNode }) => (
-    <div className="konvajs-content">
-      <canvas data-listening="false" />
-      <canvas data-listening="true" data-top-listening-canvas="" />
-      {children}
-    </div>
-  );
-
-  const Group = (
-    props: React.PropsWithChildren<{
-      draggable?: boolean;
-      x?: number;
-      onContextMenu?: KonvaHandler;
-      onMouseEnter?: () => void;
-      onMouseLeave?: () => void;
-      onClick?: KonvaHandler;
-      onDragStart?: KonvaHandler;
-      onDragMove?: KonvaHandler;
-      onDragEnd?: KonvaHandler;
-      onDblClick?: KonvaHandler;
-    }>,
-  ) => {
-    const {
-      children,
-      draggable,
-      x,
-      onContextMenu,
-      onMouseEnter,
-      onMouseLeave,
-      onClick,
-      onDragStart,
-      onDragMove,
-      onDragEnd,
-      onDblClick,
-    } = props;
-    if (draggable && onContextMenu != null) {
-      const konvaX = typeof x === "number" ? x : 0;
-      let dragX = konvaX;
-      const dragTarget: KonvaDragTarget = {
-        x: () => dragX,
-        position: (pos) => {
-          dragX = pos.x;
-        },
-      };
-      const handlers: MilestoneHitHandlers = {
-        onMouseEnter,
-        onMouseLeave,
-        onClick,
-        onDragStart,
-        onDragMove,
-        onDragEnd,
-        onDblClick,
-        initialX: konvaX,
-      };
-      return (
-        <div
-          data-konva-hit="milestone-diamond"
-          data-milestone-konva-x={String(konvaX)}
-          ref={(el) => {
-            if (el == null) return;
-            (el as MilestoneHitElement).__milestoneHandlers = handlers;
-          }}
-          onMouseEnter={() => onMouseEnter?.()}
-          onMouseLeave={() => onMouseLeave?.()}
-          onClick={(domEvt) => {
-            onClick?.({
-              cancelBubble: false,
-              evt: domEvt.nativeEvent,
-              target: dragTarget,
-            });
-          }}
-          onDoubleClick={(domEvt) => {
-            onDblClick?.({
-              cancelBubble: false,
-              evt: domEvt.nativeEvent,
-              target: dragTarget,
-            });
-          }}
-        >
-          {children}
-        </div>
-      );
-    }
-    return <Pass>{children}</Pass>;
-  };
-
-  const RegularPolygon = (props: { dash?: readonly number[] }) => {
-    const dash = props.dash;
-    if (
-      dash != null &&
-      dash.length === EXPLANATION_TRIAL_KONVA_DASH.length &&
-      dash.every((value, index) => value === EXPLANATION_TRIAL_KONVA_DASH[index])
-    ) {
-      return <div data-konva-hit="explanation-trial-milestone-star" />;
-    }
-    return null;
-  };
-
-  return {
-    Stage,
-    Layer: Pass,
-    Group,
-    Rect: Empty,
-    Line: Empty,
-    Text: Empty,
-    Arrow: Empty,
-    RegularPolygon,
-    Shape: Empty,
-  };
+  const { createReactKonvaDomMock } = await import("../../../test/reactKonvaDomMock");
+  return createReactKonvaDomMock();
 });
 
 const invoke = vi.hoisted(() => vi.fn<ScheduleFileTauriInvoke>());
@@ -289,6 +138,7 @@ vi.mock("@tauri-apps/plugin-updater", () => ({ check: vi.fn(async () => null) })
 vi.mock("@tauri-apps/plugin-process", () => ({ relaunch: vi.fn() }));
 
 const MS_APPROVAL = "b1000001-0000-4000-8000-000000000001";
+const MS_NEXT_DAY = "b1000001-0000-4000-8000-000000000002";
 
 function approvalChipText(document: ScheduleDocument): string {
   const milestone = document.milestones.find((item) => item.id === MS_APPROVAL);
@@ -321,15 +171,19 @@ function installChromePrereqs() {
 }
 
 function milestoneDiamonds(): HTMLElement[] {
-  return [...document.querySelectorAll('[data-konva-hit="milestone-diamond"]')].filter(
-    (node): node is HTMLElement => node instanceof HTMLElement,
-  );
+  return [
+    ...document.querySelectorAll(
+      '[data-konva-node="Group"][data-konva-draggable="true"]',
+    ),
+  ].filter((node): node is HTMLElement => node instanceof HTMLElement);
 }
 
 function explanationTrialMilestoneStars(): HTMLElement[] {
-  return [
-    ...document.querySelectorAll('[data-konva-hit="explanation-trial-milestone-star"]'),
-  ].filter((node): node is HTMLElement => node instanceof HTMLElement);
+  const expectedDash = JSON.stringify([6, 4]);
+  return [...document.querySelectorAll('[data-konva-node="RegularPolygon"]')].filter(
+    (node): node is HTMLElement =>
+      node instanceof HTMLElement && node.getAttribute("data-konva-dash") === expectedDash,
+  );
 }
 
 function dateChipLabel(): HTMLElement | null {
@@ -372,50 +226,55 @@ function leaveMilestone(index = 0): void {
   });
 }
 
+const MILESTONE_DRAG_POINTER_BASE = 400;
+
 function dragMilestone(index: number, deltaX: number): void {
   const target = milestoneDiamonds()[index];
   if (target == null) throw new Error("milestone diamond missing");
-  const handlers = handlersForMilestone(target);
-  const dragTarget = makeKonvaDragTarget(handlers.initialX);
-  const pointerEvt = new PointerEvent("pointerdown", { bubbles: true });
+  const downX = MILESTONE_DRAG_POINTER_BASE;
+  const upX = downX + deltaX;
   act(() => {
-    handlers.onDragStart?.({
-      cancelBubble: false,
-      evt: pointerEvt,
-      target: dragTarget,
-    });
+    fireEvent.mouseDown(target, { clientX: downX, bubbles: true });
     if (deltaX !== 0) {
-      dragTarget.position({ x: handlers.initialX + deltaX, y: 0 });
-      handlers.onDragMove?.({
-        cancelBubble: false,
-        evt: pointerEvt,
-        target: dragTarget,
-      });
+      fireEvent.mouseMove(target, { clientX: upX, bubbles: true });
     }
-    handlers.onDragEnd?.({
-      cancelBubble: false,
-      evt: pointerEvt,
-      target: dragTarget,
-    });
+    fireEvent.mouseUp(target, { clientX: upX, bubbles: true });
   });
 }
 
-function bandVisibleSchedule(): ScheduleDocument {
+function bandVisibleSchedule(options?: {
+  primaryName?: string;
+  includeNextDayNeighbor?: boolean;
+}): ScheduleDocument {
   const scheduleDocument = loadRegressionSchedule("smoke.schedule.json");
-  scheduleDocument.milestones = [
+  const primaryName = options?.primaryName ?? "承認";
+  const milestones = [
     {
       id: MS_APPROVAL,
-      name: "承認",
+      name: primaryName,
       date: "2026-04-20",
-      confidence: "committed",
+      confidence: "committed" as const,
       groupId: scheduleDocument.milestoneGroups[0]!.id,
     },
   ];
+  if (options?.includeNextDayNeighbor) {
+    milestones.push({
+      id: MS_NEXT_DAY,
+      name: "次",
+      date: "2026-04-21",
+      confidence: "committed" as const,
+      groupId: scheduleDocument.milestoneGroups[0]!.id,
+    });
+  }
+  scheduleDocument.milestones = milestones;
   return scheduleDocument;
 }
 
-async function mountSmokeApp() {
-  const scheduleDocument = bandVisibleSchedule();
+async function mountSmokeApp(options?: {
+  primaryName?: string;
+  includeNextDayNeighbor?: boolean;
+}) {
+  const scheduleDocument = bandVisibleSchedule(options);
   const contents = documentToJsonString(scheduleDocument);
   const path = "/tmp/milestone-date-chip/smoke.json";
   const { flow } = await mountApp({ path, contents }, invoke);
@@ -469,9 +328,16 @@ describe("milestone date chip on timeline", () => {
 
   // spec: VIEW-04-BAND-HOVER-DATE-CHIP
   it("hides hover date chip and full-name overlay when link mode starts", async () => {
-    const { scheduleDocument } = await mountSmokeApp();
+    const { scheduleDocument } = await mountSmokeApp({
+      primaryName: "あいうえおかきくけこ",
+      includeNextDayNeighbor: true,
+    });
     const chipText = approvalChipText(scheduleDocument);
     await hoverMilestoneShowingChip(chipText);
+    await waitFor(() => {
+      expect(hoverOverlay()).not.toBeNull();
+      expect(dateChipLabel()?.textContent).toBe(chipText);
+    });
     const taskRow = document.querySelector(
       '[data-task-id="e1000001-0000-4000-8000-000000000001"]',
     );
@@ -488,19 +354,21 @@ describe("milestone date chip on timeline", () => {
 
   // spec: VIEW-04-BAND-HOVER-DATE-CHIP EDIT-07-BAND-DRAG-DATE-CHIP
   it("hides truncated hover and hover date chip when date drag starts", async () => {
-    const { scheduleDocument } = await mountSmokeApp();
+    const { scheduleDocument } = await mountSmokeApp({
+      primaryName: "あいうえおかきくけこ",
+      includeNextDayNeighbor: true,
+    });
     const chipText = approvalChipText(scheduleDocument);
     const hoveredIndex = await hoverMilestoneShowingChip(chipText);
+    await waitFor(() => {
+      expect(hoverOverlay()).not.toBeNull();
+      expect(dateChipLabel()?.textContent).toBe(chipText);
+    });
 
     const target = milestoneDiamonds()[hoveredIndex];
-    const handlers = handlersForMilestone(target);
-    const dragTarget = makeKonvaDragTarget(handlers.initialX);
+    const pointerX = MILESTONE_DRAG_POINTER_BASE;
     act(() => {
-      handlers.onDragStart?.({
-        cancelBubble: false,
-        evt: new PointerEvent("pointerdown"),
-        target: dragTarget,
-      });
+      fireEvent.mouseDown(target, { clientX: pointerX, bubbles: true });
     });
 
     await waitFor(() => {
@@ -509,12 +377,7 @@ describe("milestone date chip on timeline", () => {
     });
 
     act(() => {
-      dragTarget.position({ x: handlers.initialX + 80, y: 0 });
-      handlers.onDragMove?.({
-        cancelBubble: false,
-        evt: new PointerEvent("pointermove"),
-        target: dragTarget,
-      });
+      fireEvent.mouseMove(target, { clientX: pointerX + 80, bubbles: true });
     });
     await waitFor(
       () => {
@@ -523,24 +386,47 @@ describe("milestone date chip on timeline", () => {
       { timeout: 3000 },
     );
     act(() => {
-        handlers.onDragEnd?.({
-        cancelBubble: false,
-        evt: new PointerEvent("pointerup"),
-        target: dragTarget,
-      });
+      fireEvent.mouseUp(target, { clientX: pointerX + 80, bubbles: true });
     });
   });
 
   // spec: EDIT-07-BAND-DRAG-DATE-CHIP
   it("does not show drag chip on zero-day drag or double-click", async () => {
-    await mountSmokeApp();
-    dragMilestone(0, 0);
+    const { scheduleDocument } = await mountSmokeApp();
+    const chipText = approvalChipText(scheduleDocument);
+    await hoverMilestoneShowingChip(chipText);
+    await waitFor(() => {
+      expect(dateChipLabel()?.textContent).toBe(chipText);
+    });
+
+    const pointerX = MILESTONE_DRAG_POINTER_BASE;
+    const target = milestoneDiamonds()[0]!;
+    act(() => {
+      fireEvent.mouseDown(target, { clientX: pointerX, bubbles: true });
+      fireEvent.mouseMove(target, { clientX: pointerX + 120, bubbles: true });
+    });
+    await waitFor(() => {
+      expect(dateChipLabel()).not.toBeNull();
+    });
+    act(() => {
+      fireEvent.mouseUp(target, { clientX: pointerX + 120, bubbles: true });
+    });
+    await waitFor(() => {
+      expect(dateChipLabel()).toBeNull();
+    });
+
+    act(() => {
+      fireEvent.mouseDown(target, { clientX: pointerX, bubbles: true });
+    });
+    expect(dateChipLabel()).toBeNull();
+    act(() => {
+      fireEvent.mouseUp(target, { clientX: pointerX, bubbles: true });
+    });
     await act(async () => {
       await flushMicrotasks(10);
     });
     expect(dateChipLabel()).toBeNull();
 
-    const target = milestoneDiamonds()[0];
     fireEvent.click(target, { detail: 1, button: 0 });
     await act(async () => {
       await flushMicrotasks(5);
@@ -612,6 +498,12 @@ describe("milestone date chip on timeline", () => {
     await waitFor(() => {
       expect(explanationTrialMilestoneStars().length).toBeGreaterThanOrEqual(1);
     });
+
+    await hoverMilestoneShowingChip(chipText);
+    expect(dateChipLabel()?.textContent).toBe(chipText);
+    leaveMilestone(0);
+    expect(document.querySelector(".milestone-date-chip")).toBeNull();
+
     const trialStar = explanationTrialMilestoneStars()[0]!;
     act(() => {
       fireEvent.mouseEnter(trialStar);

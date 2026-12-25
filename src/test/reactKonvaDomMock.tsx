@@ -40,10 +40,17 @@ function useEffectiveListening(listening?: boolean): boolean {
   return listening !== false;
 }
 
-function useDragTarget(x: number, y: number): KonvaDragTarget {
+function useDragTarget(
+  x: number,
+  y: number,
+  dragActiveRef: React.MutableRefObject<boolean>,
+): KonvaDragTarget {
   const stateRef = useRef({ x, y });
-  stateRef.current.x = x;
-  stateRef.current.y = y;
+  const dragPointerOriginRef = useRef({ startX: 0, startClientX: 0 });
+  if (!dragActiveRef.current) {
+    stateRef.current.x = x;
+    stateRef.current.y = y;
+  }
   const targetRef = useRef<KonvaDragTarget | null>(null);
   if (targetRef.current == null) {
     targetRef.current = {
@@ -54,7 +61,21 @@ function useDragTarget(x: number, y: number): KonvaDragTarget {
       },
     };
   }
-  return targetRef.current;
+  return Object.assign(targetRef.current, {
+    beginDragPointer(clientX: number) {
+      dragPointerOriginRef.current = {
+        startX: stateRef.current.x,
+        startClientX: clientX,
+      };
+    },
+    applyDragPointer(clientX: number) {
+      const origin = dragPointerOriginRef.current;
+      stateRef.current.x = origin.startX + (clientX - origin.startClientX);
+    },
+  }) as KonvaDragTarget & {
+    beginDragPointer: (clientX: number) => void;
+    applyDragPointer: (clientX: number) => void;
+  };
 }
 
 function callKonvaHandler(
@@ -80,8 +101,12 @@ function useKonvaDomHandlers(
   const effectiveListening = useEffectiveListening(props.listening);
   const x = typeof props.x === "number" ? props.x : 0;
   const y = typeof props.y === "number" ? props.y : 0;
-  const target = useDragTarget(x, y);
   const dragActiveRef = useRef(false);
+  const target = useDragTarget(x, y, dragActiveRef);
+  const dragTarget = target as KonvaDragTarget & {
+    beginDragPointer: (clientX: number) => void;
+    applyDragPointer: (clientX: number) => void;
+  };
 
   const dataProps: React.HTMLAttributes<HTMLElement> = {
     "data-konva-node": nodeName,
@@ -113,12 +138,14 @@ function useKonvaDomHandlers(
       callKonvaHandler(props.onMouseDown, domEvt.nativeEvent, target);
       if (props.draggable === true) {
         dragActiveRef.current = true;
+        dragTarget.beginDragPointer(domEvt.clientX);
         callKonvaHandler(props.onDragStart, domEvt.nativeEvent, target);
       }
     },
     onMouseMove: (domEvt) => {
       callKonvaHandler(props.onMouseMove, domEvt.nativeEvent, target);
       if (props.draggable === true && dragActiveRef.current) {
+        dragTarget.applyDragPointer(domEvt.clientX);
         callKonvaHandler(props.onDragMove, domEvt.nativeEvent, target);
       }
     },

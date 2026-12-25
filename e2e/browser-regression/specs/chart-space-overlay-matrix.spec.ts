@@ -1469,6 +1469,9 @@ test.describe("playground milestone chart-space matrix", () => {
       leftClamp.pxPerDay,
       leftClamp.uiScale,
     );
+    await expect
+      .poll(async () => page.locator(".milestone-date-chip").count(), { timeout: 10_000 })
+      .toBeGreaterThan(0);
     const leftChip = await readDomScreenRect(page, ".milestone-date-chip");
     const leftExpected = await expectedMilestoneDateChipScreenRectForHover(
       page,
@@ -1544,6 +1547,9 @@ test.describe("playground milestone chart-space matrix", () => {
       rightClamp.pxPerDay,
       rightClamp.uiScale,
     );
+    await expect
+      .poll(async () => page.locator(".milestone-date-chip").count(), { timeout: 10_000 })
+      .toBeGreaterThan(0);
     const rightChip = await readDomScreenRect(page, ".milestone-date-chip");
     const rightExpected = await expectedMilestoneDateChipScreenRectForHover(
       page,
@@ -1608,6 +1614,12 @@ test.describe("playground milestone chart-space matrix", () => {
       throw new Error("milestone diamond missing");
     }
     await page.mouse.move(pointer.x, pointer.y);
+    await expect
+      .poll(async () => page.locator(".milestone-date-chip").count(), { timeout: 10_000 })
+      .toBeGreaterThan(0);
+    await expect
+      .poll(async () => page.locator(".milestone-hover-overlay").count(), { timeout: 10_000 })
+      .toBeGreaterThan(0);
     await page.mouse.down();
     await page.mouse.move(pointer.x + 6, pointer.y, { steps: 4 });
     await expect
@@ -1640,6 +1652,9 @@ test.describe("playground milestone chart-space matrix", () => {
     await page.mouse.move(pointer.x, pointer.y);
     await expect
       .poll(async () => page.locator(".milestone-date-chip").count(), { timeout: 10_000 })
+      .toBeGreaterThan(0);
+    await expect
+      .poll(async () => page.locator(".milestone-hover-overlay").count(), { timeout: 10_000 })
       .toBeGreaterThan(0);
     const chipBeforeDown = await page.locator(".milestone-date-chip").count();
     let labelBeforeDown = "";
@@ -1686,10 +1701,14 @@ test.describe("playground milestone chart-space matrix", () => {
       .poll(async () => page.locator(".milestone-date-chip").count(), { timeout: 8_000 })
       .toBe(0);
 
-    await page.mouse.move(0, 0);
+    await page.mouse.move(pointer.x, pointer.y);
     await expect
-      .poll(async () => page.locator(".milestone-date-chip").count(), { timeout: 3_000 })
-      .toBe(0);
+      .poll(async () => page.locator(".milestone-date-chip").count(), { timeout: 10_000 })
+      .toBeGreaterThan(0);
+    await expect
+      .poll(async () => page.locator(".milestone-hover-overlay").count(), { timeout: 10_000 })
+      .toBeGreaterThan(0);
+
     await page
       .locator(".sidebar-row.task", { hasText: "要件定義書作成" })
       .first()
@@ -1700,6 +1719,7 @@ test.describe("playground milestone chart-space matrix", () => {
     await expect
       .poll(async () => page.locator(".milestone-date-chip").count(), { timeout: 10_000 })
       .toBe(0);
+    await expect(page.locator(".milestone-hover-overlay")).toHaveCount(0);
   });
 
   test("matches milestone date chip size to task bar drag date chip at 200 percent display scale", async ({
@@ -1727,6 +1747,9 @@ test.describe("playground milestone chart-space matrix", () => {
       metrics.pxPerDay,
       2,
     );
+    await expect
+      .poll(async () => page.locator(".milestone-date-chip").count(), { timeout: 10_000 })
+      .toBeGreaterThan(0);
     const milestoneChip = await readDomScreenRect(page, ".milestone-date-chip");
     const labelText = (await page.locator(".milestone-date-chip-label").innerText()).trim();
     await page.mouse.move(0, 0);

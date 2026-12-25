@@ -99,12 +99,13 @@ describe("createReactKonvaDomMock", () => {
     expect(drag).not.toBeNull();
     expect(drag).toHaveAttribute("data-konva-draggable", "true");
 
-    fireEvent.mouseDown(drag!);
+    fireEvent.mouseDown(drag!, { clientX: 200 });
     expect(onDragStart).toHaveBeenCalledTimes(1);
     expect(onDragStart.mock.calls[0]![0].target.x()).toBe(100);
 
-    fireEvent.mouseMove(drag!);
+    fireEvent.mouseMove(drag!, { clientX: 260 });
     expect(onDragMove).toHaveBeenCalledTimes(1);
+    expect(onDragMove.mock.calls[0]![0].target.x()).toBe(160);
 
     fireEvent.mouseUp(drag!);
     expect(onDragEnd).toHaveBeenCalledTimes(1);
