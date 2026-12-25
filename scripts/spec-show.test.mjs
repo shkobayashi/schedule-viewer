@@ -132,11 +132,10 @@ test("collectFeatureAnnotations matches one id inside a comma-separated // featu
   mkdirSync(join(temp, "src"), { recursive: true });
   writeFileSync(
     join(temp, "src", "combo.test.ts"),
-    `// feature: EDIT-07, VIEW-12
-it("combo case", () => {});
-// feature: VIEW-12
-it("view only", () => {});
-`,
+    "// feature: EDIT-07, VIEW-12\n" +
+      'it("combo case", () => {});\n' +
+      "// feature: VIEW-12\n" +
+      'it("view only", () => {});\n',
     "utf8",
   );
   const edit07 = collectFeatureAnnotations(temp, "EDIT-07");
@@ -151,11 +150,10 @@ test("collectFeatureAnnotations skips // spec: and blank lines before the test",
   mkdirSync(join(temp, "src"), { recursive: true });
   writeFileSync(
     join(temp, "src", "with-spec.test.ts"),
-    `// feature: EDIT-07
-
-// spec: EDIT-07-ADD-VALIDATE
-it("after spec line", () => {});
-`,
+    "// feature: EDIT-07\n" +
+      "\n" +
+      "// spec: EDIT-07-ADD-VALIDATE\n" +
+      'it("after spec line", () => {});\n',
     "utf8",
   );
   const result = collectFeatureAnnotations(temp, "EDIT-07");
@@ -168,12 +166,11 @@ test("collectFeatureAnnotations reads a Rust fn after #[test] and #[ignore]", ()
   mkdirSync(join(temp, "src-tauri", "tests"), { recursive: true });
   writeFileSync(
     join(temp, "src-tauri", "tests", "sample.rs"),
-    `// feature: MCP-01
-#[test]
-#[ignore = "slow"]
-fn mcp_initialize_returns_tools() {
-}
-`,
+    "// feature: MCP-01\n" +
+      "#[test]\n" +
+      '#[ignore = "slow"]\n' +
+      "fn mcp_initialize_returns_tools() {\n" +
+      "}\n",
     "utf8",
   );
   const result = collectFeatureAnnotations(temp, "MCP-01");
@@ -187,13 +184,12 @@ test("collectFeatureAnnotations reads it.each as one annotated test", () => {
   mkdirSync(join(temp, "src"), { recursive: true });
   writeFileSync(
     join(temp, "src", "matrix.test.ts"),
-    `// feature: EDIT-24
-// spec: EDIT-24-RESIZE
-it.each([[1]])(
-  "matrix title",
-  () => {},
-);
-`,
+    "// feature: EDIT-24\n" +
+      "// spec: EDIT-24-RESIZE\n" +
+      "it.each([[1]])(\n" +
+      '  "matrix title",\n' +
+      "  () => {},\n" +
+      ");\n",
     "utf8",
   );
   const result = collectFeatureAnnotations(temp, "EDIT-24");
@@ -206,12 +202,11 @@ test("collectFeatureAnnotations reads a test name from the line after it(", () =
   mkdirSync(join(temp, "src"), { recursive: true });
   writeFileSync(
     join(temp, "src", "multiline.test.ts"),
-    `// feature: EDIT-24
-it(
-  "multiline title",
-  () => {},
-);
-`,
+    "// feature: EDIT-24\n" +
+      "it(\n" +
+      '  "multiline title",\n' +
+      "  () => {},\n" +
+      ");\n",
     "utf8",
   );
   const result = collectFeatureAnnotations(temp, "EDIT-24");
@@ -226,9 +221,7 @@ test("collectRelatedFiles includes a file that has the matching // feature: anno
   writeFileSync(join(temp, "docs/external-spec.md"), "### EDIT-99 isolated\n", "utf8");
   writeFileSync(
     join(temp, "src", "only-annotation.test.ts"),
-    `// feature: EDIT-99
-it("orphan test", () => {});
-`,
+    "// feature: EDIT-99\n" + 'it("orphan test", () => {});\n',
     "utf8",
   );
   const paths = collectRelatedFiles(temp, "EDIT-99");
