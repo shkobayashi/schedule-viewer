@@ -123,6 +123,7 @@ describe("initialMilestoneFieldActiveIndex", () => {
     expect(initialMilestoneFieldActiveIndex(null, list, "")).toBe(0);
   });
 
+  // feature: FILTER-07
   it("highlights current milestone when in shown list", () => {
     const list = buildMilestoneFieldList([MS_A, MS_B], "");
     expect(initialMilestoneFieldActiveIndex(MS_B.id, list, "")).toBe(2);
