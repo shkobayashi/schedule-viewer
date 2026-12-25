@@ -8,11 +8,6 @@ import {
   dateToViewportX,
 } from "../../../shared/chart-space/model/chartDateScale";
 import { layoutMilestoneBand } from "./milestoneBandLayout";
-import {
-  milestoneDiamondTopY,
-  milestoneGroupLocalYFromLane,
-  milestoneGroupLocalYToBandStageY,
-} from "./milestoneBandY";
 import type { Milestone } from "../../../model/types";
 import {
   milestoneDateChipSize,
@@ -170,23 +165,6 @@ describe("resolveMilestoneDateChipHover", () => {
     const secondOffset = band.blocks[1]!.offsetY;
     expect(firstOffset).not.toBe(secondOffset);
 
-    const lane0Center = milestoneGroupLocalYToBandStageY(
-      milestoneGroupLocalYFromLane(0, milestoneLaneHeight),
-      firstOffset,
-    );
-    const lane1Center = milestoneGroupLocalYToBandStageY(
-      milestoneGroupLocalYFromLane(1, milestoneLaneHeight),
-      firstOffset,
-    );
-    const secondLane0Center = milestoneGroupLocalYToBandStageY(
-      milestoneGroupLocalYFromLane(0, milestoneLaneHeight),
-      secondOffset,
-    );
-    const secondLane1Center = milestoneGroupLocalYToBandStageY(
-      milestoneGroupLocalYFromLane(1, milestoneLaneHeight),
-      secondOffset,
-    );
-
     const space = createChartSpace({
       origin: parseDate("2020-01-01"),
       pxPerDay: 8,
@@ -222,18 +200,10 @@ describe("resolveMilestoneDateChipHover", () => {
       space.dateToViewportX,
     );
 
-    expect(firstLane0!.anchorY).toBe(
-      milestoneDiamondTopY(lane0Center, milestoneDiamondSize),
-    );
-    expect(firstLaterLane!.anchorY).toBe(
-      milestoneDiamondTopY(lane1Center, milestoneDiamondSize),
-    );
-    expect(secondLane0!.anchorY).toBe(
-      milestoneDiamondTopY(secondLane0Center, milestoneDiamondSize),
-    );
-    expect(secondLaterLane!.anchorY).toBe(
-      milestoneDiamondTopY(secondLane1Center, milestoneDiamondSize),
-    );
+    expect(firstLane0!.anchorY).toBe(5);
+    expect(firstLaterLane!.anchorY).toBe(27);
+    expect(secondLane0!.anchorY).toBe(49);
+    expect(secondLaterLane!.anchorY).toBe(71);
     expect(firstLane0!.anchorY).not.toBe(firstLaterLane!.anchorY);
     expect(secondLane0!.anchorY).not.toBe(firstLane0!.anchorY);
   });
@@ -322,8 +292,6 @@ describe("resolveMilestoneDateChipDrag", () => {
       milestoneLaneHeight,
       "screen",
     );
-    const centerY = band.centerYById.get(MS_A)!;
-    const fixedTop = milestoneDiamondTopY(centerY, milestoneDiamondSize);
 
     for (const { pxPerDay, deltas } of pxPerDayCases) {
       const startViewportX = dateToViewportX(
@@ -371,9 +339,46 @@ describe("resolveMilestoneDateChipDrag", () => {
             resolved!.text,
             `pxPerDay=${pxPerDay} uiScale=${uiScale} ${label}`,
           ).toBe(committed);
-          expect(resolved!.anchorY).toBe(fixedTop);
+          expect(resolved!.anchorY).toBe(5);
         }
       }
+    }
+  });
+
+  it("anchors drag chip y to diamond top for first and later groups and lanes", () => {
+    const band = twoGroupBandLayout();
+    const origin = parseDate("2020-01-01");
+    const space = createChartSpace({
+      origin,
+      pxPerDay: 8,
+      scrollX: 0,
+    });
+
+    const cases: ReadonlyArray<{
+      milestoneId: string;
+      dateIso: string;
+      expectedAnchorY: number;
+    }> = [
+      { milestoneId: MS_A, dateIso: "2026-04-01", expectedAnchorY: 5 },
+      { milestoneId: MS_B, dateIso: "2026-04-02", expectedAnchorY: 27 },
+      { milestoneId: MS_C, dateIso: "2026-06-01", expectedAnchorY: 49 },
+      { milestoneId: MS_D, dateIso: "2026-06-02", expectedAnchorY: 71 },
+    ];
+
+    for (const { milestoneId, dateIso, expectedAnchorY } of cases) {
+      const startViewportX = space.dateToViewportX(parseDate(dateIso));
+      const currentViewportX = startViewportX + 37;
+      const resolved = resolveMilestoneDateChipDrag({
+        originalDateIso: dateIso,
+        startViewportX,
+        currentViewportX,
+        viewportXToDate: space.viewportXToDate,
+        milestoneId,
+        milestoneBandLayout: band,
+        milestoneLaneHeight,
+        milestoneDiamondSize,
+      });
+      expect(resolved!.anchorY).toBe(expectedAnchorY);
     }
   });
 

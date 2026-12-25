@@ -1334,6 +1334,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `uses viewport x after scroll, not content x` | VIEW-04 |
 | 同上 | `returns null when the milestone is not on the visible band layout` | VIEW-04 |
 | 同上 | `shows commit-preview date for half-day drags at pxPerDay 17 and 40 with uiScale 1 and 2` | EDIT-07, TC-EDIT-07i |
+| 同上 | `anchors drag chip y to diamond top for first and later groups and lanes` | EDIT-07 |
 | 同上 | `anchors drag chip x to current viewport x, not the original date x` | EDIT-07 |
 | 同上 | `matches dragDateChipSize for already-scaled typography inputs` | EDIT-07 |
 | `src/features/milestone/components/MilestoneDateChipOverlay.test.tsx` | `renders date chip above-center at layout left, top, size, and band hover z-index` | VIEW-04, EDIT-07 |
