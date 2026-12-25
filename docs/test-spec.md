@@ -440,10 +440,21 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scripts/check-speech-bubble-pointer-decision.test.mjs` | `check-speech-bubble-pointer-decision exits 0 on repository sources` | — |
 | `scripts/eslint-speech-bubble-guards.test.mjs` | `runs snap rule on src/features/speech-bubble/model/bubbleSnapAnchor.ts` | EDIT-24 |
 | `scripts/eslint-chart-space-guards.test.mjs` | `no-milestone-offset-y-math-outside-helper` | — |
+| 同上 | `no-scroll-y-math-outside-helper` | — |
 | `scripts/eslint-chart-space-guards.test.mjs` | `runs scroll rule on milestone band production file` | — |
 | 同上 | `does not run scroll rule on Timeline.tsx` | — |
+| 同上 | `does not run chart-space scroll-y rule on Timeline.tsx` | — |
 | 同上 | `does not run chart-space guards on chart-space test files` | — |
 | 同上 | `current repository guard targets have zero chart-space rule errors` | — |
+| 同上 | `runs chart-space scroll-y rule on src/features/speech-bubble/model/bubbleLayout.ts` | — |
+| 同上 | `runs chart-space scroll-y rule on src/features/speech-bubble/model/chartBarBubbleLayout.ts` | — |
+| 同上 | `runs chart-space scroll-y rule on src/features/speech-bubble/model/chartLinkBubbleLayout.ts` | — |
+| 同上 | `runs chart-space scroll-y rule on src/features/speech-bubble/model/chartMilestoneBubbleLayout.ts` | — |
+| 同上 | `runs chart-space scroll-y rule on src/features/speech-bubble/model/chartBubbleRetarget.ts` | — |
+| 同上 | `runs chart-space scroll-y rule on src/features/speech-bubble/components/ChartMilestoneBubbles.tsx` | — |
+| 同上 | `runs chart-space scroll-y rule on src/features/speech-bubble/components/ChartBarBubbles.tsx` | — |
+| 同上 | `runs chart-space scroll-y rule on src/features/speech-bubble/components/ChartLinkBubbles.tsx` | — |
+| 同上 | `runs chart-space scroll and px-per-day rules on src/features/speech-bubble/model/bubbleLayout.ts` | — |
 | 同上 | `runs chart-space scroll and px-per-day rules on src/features/speech-bubble/model/chartBarBubbleLayout.ts` | EDIT-24 |
 | 同上 | `runs chart-space scroll and px-per-day rules on src/features/speech-bubble/model/chartLinkBubbleLayout.ts` | EDIT-24 |
 | 同上 | `runs chart-space scroll and px-per-day rules on src/features/speech-bubble/model/chartMilestoneBubbleLayout.ts` | EDIT-24 |

@@ -15,6 +15,7 @@ export function isTestPath(norm) {
 
 /** @type {readonly string[]} */
 const SPEECH_BUBBLE_CHART_SPACE_GUARD_FILES = [
+  "src/features/speech-bubble/model/bubbleLayout.ts",
   "src/features/speech-bubble/model/chartBarBubbleLayout.ts",
   "src/features/speech-bubble/model/chartLinkBubbleLayout.ts",
   "src/features/speech-bubble/model/chartMilestoneBubbleLayout.ts",
@@ -106,6 +107,9 @@ export const PX_PER_DAY_SEED_NAMES = ["pxPerDay", "dayWidth"];
 
 /** @type {readonly string[]} */
 export const SCROLL_X_SEED_NAMES = ["scrollX"];
+
+/** @type {readonly string[]} */
+export const SCROLL_Y_SEED_NAMES = ["scrollY"];
 
 /** @type {readonly string[]} */
 export const OFFSET_Y_SEED_NAMES = ["offsetY", "blockOffsetY"];

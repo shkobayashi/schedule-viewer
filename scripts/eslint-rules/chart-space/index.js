@@ -1,4 +1,5 @@
 import noScrollXMathOutsideHelper from "./no-scroll-x-math-outside-helper.js";
+import noScrollYMathOutsideHelper from "./no-scroll-y-math-outside-helper.js";
 import noUiScaleForCoords from "./no-ui-scale-for-coords.js";
 import noReadCssScale from "./no-read-css-scale.js";
 import noHeaderHeightLiteral from "./no-header-height-literal.js";
@@ -17,6 +18,7 @@ const chartSpacePlugin = {
   },
   rules: {
     "no-scroll-x-math-outside-helper": noScrollXMathOutsideHelper,
+    "no-scroll-y-math-outside-helper": noScrollYMathOutsideHelper,
     "no-ui-scale-for-coords": noUiScaleForCoords,
     "no-read-css-scale": noReadCssScale,
     "no-header-height-literal": noHeaderHeightLiteral,
