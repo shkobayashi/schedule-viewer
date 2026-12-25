@@ -484,6 +484,7 @@ export function TimelineTaskBar({
           width={insideLabelLayout.knockout.width}
           height={insideLabelLayout.knockout.height}
           fill={colors.bg}
+          strokeWidth={0}
           listening={false}
         />
       ) : null}
