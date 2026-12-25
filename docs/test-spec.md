@@ -917,6 +917,27 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `escapes font-family in SVG attributes but not in HTML CSS` | EXPORT-01 |
 | 同上 | `omits overlapping month header labels in month export but keeps grid lines` | NAV-02, EXPORT-02 |
 | 同上 | `hatches tentative bars and labels them, and leaves committed bars solid` | VIEW-12, EXPORT-01 |
+| 同上 | `knocks out hatch behind a tentative inside label in HTML and SVG` | VIEW-12, EXPORT-02 |
+| 同上 | `does not knock out hatch on a committed exported bar` | VIEW-12, EXPORT-02 |
+| 同上 | `does not knock out hatch when the exported name is outside the bar` | VIEW-12, EXPORT-02 |
+| 同上 | `ellipsizes a long exported inside label with … and sizes the knockout to the drawn width` | VIEW-12, EXPORT-02 |
+| 同上 | `matches exported knockout geometry for compact density and double bar height` | VIEW-12, EXPORT-02 |
+| 同上 | `uses light and dark bar background for the exported label knockout` | VIEW-12, EXPORT-02 |
+| `taskBarInsideLabelLayout.test.ts` | `pads inside-label knockout by 10 percent of bar height with a 2px floor` | VIEW-12 |
+| 同上 | `keeps a short inside name and sizes the knockout to the drawn width` | VIEW-12 |
+| 同上 | `ellipsizes a long inside name with … and sizes the knockout to the drawn width` | VIEW-12 |
+| 同上 | `uses compact bar height for font size pad and knockout` | VIEW-12 |
+| 同上 | `scales knockout with bar height 40` | VIEW-12 |
+| 同上 | `returns drawn text without knockout when the bar is committed` | VIEW-12 |
+| 同上 | `returns no inside layout when the name is not drawn inside the bar` | VIEW-12 |
+| 同上 | `keeps knockout geometry independent of color scheme` | VIEW-12 |
+| 同上 | `keeps knockout in bar-local coordinates so horizontal scroll does not change the rect` | VIEW-12 |
+| 同上 | `returns the same drawn text width and knockout for the same layout inputs` | VIEW-12 |
+| 同上 | `does not use estimateChartTextWidth for inside label width` | VIEW-12 |
+| `TimelineTaskBar.dom.test.tsx` | `draws a background knockout behind a tentative inside label` | VIEW-12 |
+| 同上 | `does not draw a knockout on a committed bar` | VIEW-12 |
+| 同上 | `does not draw a knockout when the name is outside the bar` | VIEW-12 |
+| 同上 | `uses the scheme bar background for the tentative label knockout in light and dark` | VIEW-12 |
 | 同上 | `renders a hollow tentative milestone and a solid committed one` | VIEW-04, VIEW-12, EXPORT-01 |
 | 同上 | `draws guide lines only for milestones in milestoneGuideLineIds` | VIEW-04, EXPORT-02 |
 | 同上 | `fills hierarchy chart rows like the sidebar` | EXPORT-02, VIEW-01 |
