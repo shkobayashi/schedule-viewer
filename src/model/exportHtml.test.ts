@@ -1742,7 +1742,8 @@ describe("schedule export documents", () => {
   });
 
   it("knocks out hatch behind a tentative inside label in HTML and SVG", () => {
-    const measure = (text: string) => [...text].length * 10;
+    const measure = (text: string, fontSize: number) =>
+      [...text].length * 10 + fontSize * 0;
     const spy = vi
       .spyOn(taskBarInsideLabelLayout, "measureChartLabelWidth")
       .mockImplementation(measure);
@@ -1760,7 +1761,8 @@ describe("schedule export documents", () => {
   });
 
   it("does not knock out hatch on a committed exported bar", () => {
-    const measure = (text: string) => [...text].length * 10;
+    const measure = (text: string, fontSize: number) =>
+      [...text].length * 10 + fontSize * 0;
     const spy = vi
       .spyOn(taskBarInsideLabelLayout, "measureChartLabelWidth")
       .mockImplementation(measure);
@@ -1784,7 +1786,8 @@ describe("schedule export documents", () => {
   });
 
   it("does not knock out hatch when the exported name is outside the bar", () => {
-    const measure = (text: string) => [...text].length * 10;
+    const measure = (text: string, fontSize: number) =>
+      [...text].length * 10 + fontSize * 0;
     const spy = vi
       .spyOn(taskBarInsideLabelLayout, "measureChartLabelWidth")
       .mockImplementation(measure);
@@ -1813,7 +1816,8 @@ describe("schedule export documents", () => {
   });
 
   it("ellipsizes a long exported inside label with … and sizes the knockout to the drawn width", () => {
-    const measure = (text: string) => [...text].length * 10;
+    const measure = (text: string, fontSize: number) =>
+      [...text].length * 10 + fontSize * 0;
     const spy = vi
       .spyOn(taskBarInsideLabelLayout, "measureChartLabelWidth")
       .mockImplementation(measure);
@@ -1852,7 +1856,8 @@ describe("schedule export documents", () => {
   });
 
   it("matches exported knockout geometry for compact density and double bar height", () => {
-    const measure = (text: string) => [...text].length * 10;
+    const measure = (text: string, fontSize: number) =>
+      [...text].length * 10 + fontSize * 0;
     const spy = vi
       .spyOn(taskBarInsideLabelLayout, "measureChartLabelWidth")
       .mockImplementation(measure);
@@ -1874,7 +1879,8 @@ describe("schedule export documents", () => {
   });
 
   it("uses light and dark bar background for the exported label knockout", () => {
-    const measure = (text: string) => [...text].length * 10;
+    const measure = (text: string, fontSize: number) =>
+      [...text].length * 10 + fontSize * 0;
     const spy = vi
       .spyOn(taskBarInsideLabelLayout, "measureChartLabelWidth")
       .mockImplementation(measure);

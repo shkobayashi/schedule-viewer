@@ -7,7 +7,8 @@ import {
   taskBarInsideLabelPadPx,
 } from "./taskBarInsideLabelLayout";
 
-const testMeasure = (text: string) => [...text].length * 10;
+const testMeasure = (text: string, fontSize: number) =>
+  [...text].length * 10 + fontSize * 0;
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
