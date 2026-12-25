@@ -10,7 +10,10 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ChartLinkBubbles } from "../components/ChartLinkBubbles";
 import { ChartSpaceProvider } from "../../../shared/chart-space/components/ChartSpaceProvider";
-import { createChartSpace } from "../../../shared/chart-space/model/chartDateScale";
+import {
+  createChartSpace,
+  type ChartStageRects,
+} from "../../../shared/chart-space/model/chartDateScale";
 import { shouldCaptureNodeForMcp } from "../../../model/captureMainForMcp";
 import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
 import { connectionArcGeometry } from "../../../model/connections";
@@ -168,6 +171,7 @@ function renderChartLink(
     collapsedBubbleIds?: Set<string>;
     selected?: boolean;
     canEditDocument?: boolean;
+    stageRects?: ChartStageRects;
   } = {},
 ) {
   const polylines =
@@ -206,14 +210,15 @@ function renderChartLink(
     bubblesHidden: options.bubblesHidden ?? false,
   });
   const scrollX = options.scrollX ?? 0;
+  const stageRects = options.stageRects ?? {
+    band: { left: 0, top: 0 },
+    body: { left: 0, top: 0 },
+  };
   const chartSpace = createChartSpace({
     origin: CHART_LINK_CHROME_ORIGIN,
     pxPerDay: CHART_LINK_CHROME_PX_PER_DAY,
     scrollX,
-    stageRects: {
-      band: { left: 0, top: 0 },
-      body: { left: 0, top: 0 },
-    },
+    stageRects,
   });
   return render(
     <ChartSpaceProvider value={chartSpace}>
@@ -660,6 +665,80 @@ describe("ChartLinkBubbles chrome", () => {
     ) as HTMLElement;
     expect(Number.parseFloat(handle.style.width)).toBe(10);
     expect(Number.parseFloat(handle.style.height)).toBe(10);
+  });
+
+  it("chartPredecessorRetarget_stageRectsPresentBeforeRetargetStart", () => {
+    const stageRects: ChartStageRects = {
+      band: { left: 10, top: 20 },
+      body: { left: 40, top: 80 },
+    };
+    const container = renderChartLink([predBubble()], {
+      selected: true,
+      stageRects,
+    });
+    fireEvent.click(
+      container.querySelector(`[data-bubble-id="${CHART_LINK_PRED_BUBBLE}"]`) as HTMLElement,
+    );
+    const handle = container.querySelector(
+      ".sidebar-bubble-retarget-handle",
+    ) as HTMLElement;
+    expect(handle).not.toBeNull();
+    const handleRect = handle.getBoundingClientRect();
+    fireEvent.pointerDown(handle, {
+      buttons: 1,
+      button: 0,
+      pointerId: 12,
+      clientX: handleRect.left + handleRect.width / 2,
+      clientY: handleRect.top + handleRect.height / 2,
+    });
+    fireEvent.pointerMove(document, {
+      pointerId: 12,
+      clientX: 44,
+      clientY: 84,
+      buttons: 1,
+    });
+    const preview = container.querySelector(
+      ".sidebar-bubble-tail-preview",
+    ) as SVGLineElement;
+    expect(preview.getAttribute("x1")).toBe("4");
+    expect(preview.getAttribute("y1")).toBe("4");
+  });
+
+  it("chartConnectionRetarget_stageRectsPresentBeforeRetargetStart", () => {
+    const stageRects: ChartStageRects = {
+      band: { left: 10, top: 20 },
+      body: { left: 40, top: 80 },
+    };
+    const container = renderChartLink([connBubble()], {
+      selected: true,
+      stageRects,
+    });
+    fireEvent.click(
+      container.querySelector(`[data-bubble-id="${CHART_LINK_CONN_BUBBLE}"]`) as HTMLElement,
+    );
+    const handle = container.querySelector(
+      ".sidebar-bubble-retarget-handle",
+    ) as HTMLElement;
+    expect(handle).not.toBeNull();
+    const handleRect = handle.getBoundingClientRect();
+    fireEvent.pointerDown(handle, {
+      buttons: 1,
+      button: 0,
+      pointerId: 12,
+      clientX: handleRect.left + handleRect.width / 2,
+      clientY: handleRect.top + handleRect.height / 2,
+    });
+    fireEvent.pointerMove(document, {
+      pointerId: 12,
+      clientX: 44,
+      clientY: 84,
+      buttons: 1,
+    });
+    const preview = container.querySelector(
+      ".sidebar-bubble-tail-preview",
+    ) as SVGLineElement;
+    expect(preview.getAttribute("x1")).toBe("4");
+    expect(preview.getAttribute("y1")).toBe("4");
   });
 
   it("chartConnectionChrome_hiddenWhenEndpointFilteredOut", async () => {

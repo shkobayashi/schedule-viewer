@@ -664,6 +664,7 @@ describe("ChartMilestoneBubbles chrome", () => {
     const container = renderMilestoneChart([msBubble()], {
       selected: true,
       stageRects,
+      milestones: [{ ...milestones[0]!, date: "2026-04-02" }],
     });
     fireEvent.click(
       container.querySelector(`[data-bubble-id="${BUBBLE}"]`) as HTMLElement,
@@ -672,8 +673,29 @@ describe("ChartMilestoneBubbles chrome", () => {
       ".sidebar-bubble-retarget-handle",
     ) as HTMLElement;
     expect(handle).not.toBeNull();
-    expect(stageRects.band?.top).toBe(100);
-    expect(stageRects.body?.top).toBe(180);
+    const handleRect = handle.getBoundingClientRect();
+    fireEvent.pointerDown(handle, {
+      buttons: 1,
+      button: 0,
+      pointerId: 12,
+      clientX: handleRect.left + handleRect.width / 2,
+      clientY: handleRect.top + handleRect.height / 2,
+    });
+    fireEvent.pointerMove(document, {
+      pointerId: 12,
+      clientX: 4,
+      clientY: 104,
+      buttons: 1,
+    });
+    const preview = container.querySelector(
+      ".sidebar-bubble-tail-preview",
+    ) as SVGLineElement;
+    const row = container.querySelector(
+      `[data-retarget-row-id="${CHART_MS_TASK}"]`,
+    ) as HTMLElement;
+    expect(Number.parseFloat(row.style.top)).toBe(152);
+    expect(preview.getAttribute("x1")).toBe("4");
+    expect(preview.getAttribute("y1")).toBe("4");
   });
 
   // spec: EDIT-24-COL-COLLAPSED-NO-TAIL

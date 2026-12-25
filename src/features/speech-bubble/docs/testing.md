@@ -30,6 +30,8 @@
 
 幅を変えるテストは、マウントしたアプリの辺か角へ、ボタンを付けた `pointerdown` と `pointermove` と `pointerup` を、その要素へ `bubbles: true` で送る。`window` や `document` だけへ送らない。ボタン 0 とボタン 2 の両方を書く。期待する left は `12px` や `13px` のように文字列のまま比べ、`toBeCloseTo` と四捨五入は使わない。保存した width と dx と dy は整数のリテラルで、動かす前と離したあとで書く。
 
+部品マウントの chrome 試験で、付け替え開始時に chart-space の非ゼロ原点を具体値で見る試験は次の 4 本である。`chartMilestoneRetarget_stageRectsPresentBeforeRetargetStart`、`chartBarRetarget_stageRectsPresentBeforeRetargetStart`、`chartPredecessorRetarget_stageRectsPresentBeforeRetargetStart`、`chartConnectionRetarget_stageRectsPresentBeforeRetargetStart`。
+
 ## 実装順
 
 既存の処理がこの規則と違う箇所は、その操作を受け持つ PR が 4 箇所まとめて直します。別の修正で、箇所ごとの特例を足しません。未使用の export を残しません。

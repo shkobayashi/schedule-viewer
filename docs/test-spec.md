@@ -1992,6 +1992,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartBarChrome_scrollXShiftsBoxLeftWithBar` | EDIT-24, NAV-01 |
 | 同上 | `chartBarChrome_pngIncludesBoxExcludesHandle` | EDIT-24, MCP-01 |
 | 同上 | `chartBarChrome_showsRetargetHandleWhenSelected` | EDIT-24 |
+| 同上 | `chartBarRetarget_stageRectsPresentBeforeRetargetStart`（非ゼロの帯・本体原点で付け替えを始め、client 44,84 へ動かしたあとプレビュー `x1` `y1` が 4・4） | EDIT-24 |
 | 同上 | `chartBarChrome_retargetPreview_followsPointerAndSnapsToCandidateCenter`（プレビュー `x1` `y1` が client 4,4 で 4・4、設計行候補中心から 6px ずれた client へ動かしたあと、追従だけなら中心と異なるプレビュー座標になるが吸着後は候補の整数 `x1`/`y1`。本文「バー吹き出し」・`bubbles` 1件・箱 `left` 364・`top` 50） | EDIT-24 |
 | 同上 | `chartBarBubble_retargetDropOnBubbleMidpointCommitsRatioHalf`（別吹き出し上辺中点へ離すと `target.kind` が `bubble`・`attach` が `{ side: top, ratio: 0.5 }`。離したあとも動かした箱の `style.left` と `style.top` は付け替え開始前と同じ） | EDIT-24 |
 | 同上 | `chartBarBubbleChrome_appliesBoldAndFontSizeDuringExplanation` | EDIT-24, VIEW-16 |
@@ -2018,7 +2019,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartMilestoneChrome_pngIncludesBoxExcludesHandle` | EDIT-24, MCP-01 |
 | 同上 | `chartMilestoneChrome_showsRetargetHandleWhenSelected` | EDIT-24 |
 | 同上 | `chartMilestoneRetarget_rowCandidateAddsBodyOffset` | EDIT-24, VIEW-16 |
-| 同上 | `chartMilestoneRetarget_stageRectsPresentBeforeRetargetStart` | EDIT-24, VIEW-16 |
+| 同上 | `chartMilestoneRetarget_stageRectsPresentBeforeRetargetStart`（非ゼロの帯・本体原点で付け替えを始め、client 4,104 へ動かしたあとプレビュー `x1` `y1` が 4・4、行候補 `CHART_MS_TASK` の `top` が 152） | EDIT-24, VIEW-16 |
 | `regression/ChartMilestoneBubbles.chrome.test.tsx` | `chartMilestoneChrome_minusCollapsesClearsExplanation`（`.chart-milestone-bubbles-overlay` の「吹き出しを畳む」1件・文字−。押下後0件・「吹き出しを展開」1件。`bubbles` 1件・本文「マイルストン吹き出し」・取り消し無効。説明帯は押下前あり押下後なし） | EDIT-24, VIEW-16 |
 | `ChartMilestoneBubbles.chrome.test.tsx` | `chartMilestoneCollapsedPlus_keepsSelectionAndShowsNoTail` | EDIT-24 |
 | 同上 | `chartMilestoneChrome_retargetPreview_followsPointerAndSnapsToCandidateCenter`（プレビュー `x1` `y1` が client 4,4 で 4・4、行候補中心から 6px ずれた client へ動かしたあと、追従だけなら中心と異なるプレビュー座標になるが吸着後は候補の整数 `x1`/`y1`） | EDIT-24 |
@@ -2053,6 +2054,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `chartConnectionChrome_retargetScalesHandleAtUiScale2` | EDIT-24, SET-01 |
 | 同上 | `chartConnectionChrome_deleteEndpointRemovesBubbleOneUndo` | EDIT-24, EDIT-10 |
 | 同上 | `chartPredecessorChrome_showsRetargetHandleWhenSelected` | EDIT-24 |
+| 同上 | `chartPredecessorRetarget_stageRectsPresentBeforeRetargetStart`（非ゼロの帯・本体原点で付け替えを始め、client 44,84 へ動かしたあとプレビュー `x1` `y1` が 4・4） | EDIT-24 |
+| 同上 | `chartConnectionRetarget_stageRectsPresentBeforeRetargetStart`（非ゼロの帯・本体原点で付け替えを始め、client 44,84 へ動かしたあとプレビュー `x1` `y1` が 4・4） | EDIT-24 |
 | 同上 | `chartPredecessorRetarget_dropOnRowEastMidpointCommitsRow` | EDIT-24 |
 | 同上 | `chartConnectionRetarget_dropOnRowEastMidpointCommitsRow` | EDIT-24 |
 | 同上 | `chartPredecessorChrome_retargetPreview_followsPointerAndSnapsToCandidateCenter`（プレビュー `x1` `y1` が client 4,4 で 4・4、行候補中心から 6px ずれた client へ動かしたあと、追従だけなら中心と異なるプレビュー座標になるが吸着後は候補の整数 `x1`/`y1`） | EDIT-24 |
