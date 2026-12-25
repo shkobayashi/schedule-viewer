@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { extractFeatureSections } from "./spec-show-lib.ts";
+import { collectSpecUnitsForFeatureId, extractFeatureSections } from "./spec-show-lib.ts";
 
 const repoRoot = join(fileURLToPath(new URL(".", import.meta.url)), "..");
 const externalSpec = readFileSync(join(repoRoot, "docs/external-spec.md"), "utf8");
@@ -42,6 +42,30 @@ test("extractFeatureSections does not match EDIT-07 when the query is EDIT-0", (
   assert.equal(result.ok, false);
   if (result.ok) return;
   assert.match(result.reason, /EDIT-0/);
+});
+
+test("collectSpecUnitsForFeatureId returns EDIT-07 units with main FT from milestone catalog", () => {
+  const result = collectSpecUnitsForFeatureId(repoRoot, "EDIT-07");
+  assert.equal(result.catalogPresent, true);
+  const ids = result.units.map((unit) => unit.id);
+  assert.ok(ids.includes("EDIT-07-ADD-VALIDATE"));
+  const addValidate = result.units.find((unit) => unit.id === "EDIT-07-ADD-VALIDATE");
+  assert.ok(addValidate);
+  const mainFtJoined = addValidate.mainFt.join(" ");
+  assert.match(mainFtJoined, /rejects a blank name and an empty or impossible date/);
+});
+
+test("collectSpecUnitsForFeatureId reports no catalog for FILE-01", () => {
+  const result = collectSpecUnitsForFeatureId(repoRoot, "FILE-01");
+  assert.equal(result.catalogPresent, false);
+  assert.equal(result.units.length, 0);
+});
+
+test("collectSpecUnitsForFeatureId does not return EDIT-07 units when the query is EDIT-0", () => {
+  const result = collectSpecUnitsForFeatureId(repoRoot, "EDIT-0");
+  assert.equal(result.units.length, 0);
+  const ids = result.units.map((unit) => unit.id);
+  assert.ok(!ids.includes("EDIT-07-ADD-VALIDATE"));
 });
 
 test("extractFeatureSections does not include the next heading line in the EDIT-07 body", () => {

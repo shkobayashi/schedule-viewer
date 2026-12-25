@@ -589,6 +589,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scripts/spec-show.test.mjs` | `extractFeatureSections rejects unknown id NOPE-99` | — |
 | `scripts/spec-show.test.mjs` | `extractFeatureSections does not match EDIT-07 when the query is EDIT-0` | — |
 | `scripts/spec-show.test.mjs` | `extractFeatureSections does not include the next heading line in the EDIT-07 body` | — |
+| `scripts/spec-show.test.mjs` | `collectSpecUnitsForFeatureId returns EDIT-07 units with main FT from milestone catalog` | — |
+| `scripts/spec-show.test.mjs` | `collectSpecUnitsForFeatureId reports no catalog for FILE-01` | — |
+| `scripts/spec-show.test.mjs` | `collectSpecUnitsForFeatureId does not return EDIT-07 units when the query is EDIT-0` | — |
 | `scripts/write-schedule-bubbles.test.mjs` | `write-schedule validate-schedule accepts a valid bubble fixture` | FILE-01 |
 | `scripts/write-schedule-bubbles.test.mjs` | `write-schedule validate-schedule rejects dangling bubble row id` | FILE-01 |
 | `scripts/write-schedule-bubbles.test.mjs` | `write-schedule validate-schedule rejects whitespace-only bubble text` | FILE-01 |
