@@ -128,6 +128,107 @@ it("other", () => {});
   assert.equal(result[0].name, "example");
 });
 
+test("collectFeatureAnnotations matches one id inside a comma-separated // feature: line", () => {
+  const temp = mkdtempSync(join(tmpdir(), "spec-show-feature-csv-"));
+  mkdirSync(join(temp, "src"), { recursive: true });
+  writeFileSync(
+    join(temp, "src", "combo.test.ts"),
+    `// feature: EDIT-07, VIEW-12
+it("combo case", () => {});
+// feature: VIEW-12
+it("view only", () => {});
+`,
+    "utf8",
+  );
+  const edit07 = collectFeatureAnnotations(temp, "EDIT-07");
+  assert.equal(edit07.length, 1);
+  assert.equal(edit07[0].name, "combo case");
+  const view12 = collectFeatureAnnotations(temp, "VIEW-12");
+  assert.equal(view12.length, 2);
+});
+
+test("collectFeatureAnnotations skips // spec: and blank lines before the test", () => {
+  const temp = mkdtempSync(join(tmpdir(), "spec-show-feature-skip-"));
+  mkdirSync(join(temp, "src"), { recursive: true });
+  writeFileSync(
+    join(temp, "src", "with-spec.test.ts"),
+    `// feature: EDIT-07
+
+// spec: EDIT-07-ADD-VALIDATE
+it("after spec line", () => {});
+`,
+    "utf8",
+  );
+  const result = collectFeatureAnnotations(temp, "EDIT-07");
+  assert.equal(result.length, 1);
+  assert.equal(result[0].name, "after spec line");
+});
+
+test("collectFeatureAnnotations reads a Rust fn after #[test] and #[ignore]", () => {
+  const temp = mkdtempSync(join(tmpdir(), "spec-show-feature-rust-"));
+  mkdirSync(join(temp, "src-tauri", "tests"), { recursive: true });
+  writeFileSync(
+    join(temp, "src-tauri", "tests", "sample.rs"),
+    `// feature: MCP-01
+#[test]
+#[ignore = "slow"]
+fn mcp_initialize_returns_tools() {
+}
+`,
+    "utf8",
+  );
+  const result = collectFeatureAnnotations(temp, "MCP-01");
+  assert.equal(result.length, 1);
+  assert.equal(result[0].file, "src-tauri/tests/sample.rs");
+  assert.equal(result[0].name, "mcp_initialize_returns_tools");
+});
+
+test("collectFeatureAnnotations reads it.each as one annotated test", () => {
+  const temp = mkdtempSync(join(tmpdir(), "spec-show-feature-each-"));
+  mkdirSync(join(temp, "src"), { recursive: true });
+  writeFileSync(
+    join(temp, "src", "matrix.test.ts"),
+    `// feature: EDIT-24
+// spec: EDIT-24-RESIZE
+it.each([[1]])(
+  "matrix title",
+  () => {},
+);
+`,
+    "utf8",
+  );
+  const result = collectFeatureAnnotations(temp, "EDIT-24");
+  assert.equal(result.length, 1);
+  assert.equal(result[0].name, "matrix title");
+});
+
+test("collectRelatedFiles includes a file that has the matching // feature: annotation", () => {
+  const temp = mkdtempSync(join(tmpdir(), "spec-show-related-annot-"));
+  mkdirSync(join(temp, "src"), { recursive: true });
+  mkdirSync(join(temp, "docs"), { recursive: true });
+  writeFileSync(join(temp, "docs/external-spec.md"), "### EDIT-99 isolated\n", "utf8");
+  writeFileSync(
+    join(temp, "src", "only-annotation.test.ts"),
+    `// feature: EDIT-99
+it("orphan test", () => {});
+`,
+    "utf8",
+  );
+  const paths = collectRelatedFiles(temp, "EDIT-99");
+  assert.ok(paths.includes("docs/external-spec.md"));
+  assert.ok(paths.includes("src/only-annotation.test.ts"));
+});
+
+test("formatSpecShow lists annotated tests for EDIT-07", () => {
+  const result = formatSpecShow(repoRoot, "EDIT-07");
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  assert.match(result.text, /機能 ID の試験（\/\/ feature:）:/);
+  const blockStart = result.text.indexOf("機能 ID の試験（// feature:）:");
+  const block = result.text.slice(blockStart);
+  assert.match(block, /(?:src\/|src-tauri\/)[^#\n]+#[^\n]+/);
+});
+
 test("formatSpecShow prints both FILTER-13 headings in order", () => {
   const result = formatSpecShow(repoRoot, "FILTER-13");
   assert.equal(result.ok, true);

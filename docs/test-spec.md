@@ -622,6 +622,12 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scripts/spec-show.test.mjs` | `collectRelatedFiles includes milestone edit.md for EDIT-07` | — |
 | `scripts/spec-show.test.mjs` | `collectRelatedFiles for FILE-01 keeps external-spec and omits milestone edit.md` | — |
 | `scripts/spec-show.test.mjs` | `collectFeatureAnnotations finds // feature: EDIT-07 and ignores EDIT-0` | — |
+| `scripts/spec-show.test.mjs` | `collectFeatureAnnotations matches one id inside a comma-separated // feature: line` | — |
+| `scripts/spec-show.test.mjs` | `collectFeatureAnnotations skips // spec: and blank lines before the test` | — |
+| `scripts/spec-show.test.mjs` | `collectFeatureAnnotations reads a Rust fn after #[test] and #[ignore]` | — |
+| `scripts/spec-show.test.mjs` | `collectFeatureAnnotations reads it.each as one annotated test` | — |
+| `scripts/spec-show.test.mjs` | `collectRelatedFiles includes a file that has the matching // feature: annotation` | — |
+| `scripts/spec-show.test.mjs` | `formatSpecShow lists annotated tests for EDIT-07` | — |
 | `scripts/spec-show.test.mjs` | `formatSpecShow prints both FILTER-13 headings in order` | — |
 | `scripts/spec-show.test.mjs` | `formatSpecShow for FILE-01 says the spec-units catalog is absent` | — |
 | `scripts/spec-show.test.mjs` | `formatSpecShow for EDIT-07 includes EDIT-07-ADD-VALIDATE and its main FT name` | — |
