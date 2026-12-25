@@ -111,6 +111,7 @@ function testEnv(scrollX: number, rows: VisibleRow[] = [taskRow(0)]) {
 }
 
 describe("chartBarBubbleLayout", () => {
+  // feature: EDIT-24
   it("chartBarViewportRectForTask_contentVersusViewportBarXAtSameDisplayLeft", () => {
     const contentBarX = 119;
     const viewportBarX = 18;

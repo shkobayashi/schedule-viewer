@@ -284,6 +284,7 @@ describe("SpeechBubbleHostConsolidate regression", () => {
     vi.useRealTimers();
   });
 
+  // feature: EDIT-24
   it("hostConsolidate_sidebar_buttons0MoveCancelsRetarget", async () => {
     const jsonPath = "/tmp/sbhc/hostConsolidate_sidebar_buttons0MoveCancelsRetarget.json";
     await mountForSpeechBubblePlace("sidebar", jsonPath);

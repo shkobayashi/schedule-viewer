@@ -30,6 +30,7 @@ function speechBubble(
 }
 
 describe("bubbleGraph", () => {
+  // feature: EDIT-24
   it("bubbleRetargetWouldCycle_trueForSelfAndDescendant", () => {
     const nested = [
       speechBubble(PARENT, { kind: "bar", id: TASK }),
@@ -40,6 +41,7 @@ describe("bubbleGraph", () => {
     expect(bubbleRetargetWouldCycle(nested, UNRELATED, PARENT)).toBe(false);
   });
 
+  // feature: EDIT-24
   it("findBubbleTargetCycles_detectsTwoBubbleLoop", () => {
     const cyclic = [
       speechBubble(BUBBLE_A, { kind: "bubble", id: BUBBLE_B }),
@@ -55,6 +57,7 @@ describe("bubbleGraph", () => {
     expect(findBubbleTargetCycles(acyclic)).toBeNull();
   });
 
+  // feature: EDIT-24
   it("collectDescendantBubbleIds_includesNestedChildren", () => {
     const bubbles = [
       speechBubble(PARENT, { kind: "bar", id: TASK }),

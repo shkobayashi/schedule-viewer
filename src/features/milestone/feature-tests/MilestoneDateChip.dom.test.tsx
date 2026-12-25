@@ -325,6 +325,7 @@ describe("milestone date chip on timeline", () => {
     vi.useRealTimers();
   });
 
+  // feature: TC-VIEW-04d
   // spec: VIEW-04-BAND-HOVER-DATE-CHIP
   it("hides hover date chip and full-name overlay when link mode starts", async () => {
     const { scheduleDocument } = await mountSmokeApp({
@@ -351,6 +352,7 @@ describe("milestone date chip on timeline", () => {
     });
   });
 
+  // feature: EDIT-07, TC-EDIT-07i
   // spec: VIEW-04-BAND-HOVER-DATE-CHIP EDIT-07-BAND-DRAG-DATE-CHIP
   it("hides truncated hover and hover date chip when date drag starts", async () => {
     const { scheduleDocument } = await mountSmokeApp({
@@ -389,6 +391,7 @@ describe("milestone date chip on timeline", () => {
     });
   });
 
+  // feature: TC-EDIT-07i
   // spec: EDIT-07-BAND-DRAG-DATE-CHIP
   it("does not show drag chip on zero-day drag or double-click", async () => {
     const { scheduleDocument } = await mountSmokeApp();
@@ -438,6 +441,7 @@ describe("milestone date chip on timeline", () => {
     expect(dateChipLabel()).toBeNull();
   });
 
+  // feature: VIEW-04, TC-VIEW-04d
   // spec: VIEW-04-BAND-HOVER-DATE-CHIP
   it("still shows hover date chip in explanation mode", async () => {
     const { scheduleDocument } = await mountSmokeApp();
@@ -452,6 +456,7 @@ describe("milestone date chip on timeline", () => {
     await hoverMilestoneShowingChip(chipText);
   });
 
+  // feature: VIEW-04, TC-VIEW-04d
   // spec: VIEW-04-BAND-HOVER-DATE-CHIP
   it("does not show date chip for milestones filtered off the band", async () => {
     const { scheduleDocument } = await mountSmokeApp();
@@ -470,6 +475,7 @@ describe("milestone date chip on timeline", () => {
     });
   });
 
+  // feature: VIEW-04, TC-VIEW-04d
   // spec: VIEW-04-BAND-HOVER-DATE-CHIP
   it("does not show date chip on explanation trial milestone stars", async () => {
     const { scheduleDocument } = await mountSmokeApp();
@@ -516,6 +522,7 @@ describe("milestone date chip on timeline", () => {
     expect(document.querySelector(".milestone-date-chip")).toBeNull();
   });
 
+  // feature: TC-EDIT-07i
   // spec: EDIT-07-BAND-DRAG-DATE-CHIP
   it("undoes a milestone date drag in one step", async () => {
     const { scheduleDocument } = await mountSmokeApp();

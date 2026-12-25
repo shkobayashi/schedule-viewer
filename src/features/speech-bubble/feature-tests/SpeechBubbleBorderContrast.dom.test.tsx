@@ -444,6 +444,7 @@ describe("SpeechBubbleBorderContrast", () => {
     vi.useRealTimers();
   });
 
+  // feature: EDIT-24
   // spec: SET-01-BORDER-CONTRAST
   it(
     "speechBubbleBorderContrast_darkBorderAndTailMeetContrastAtFivePlaces",
@@ -473,6 +474,7 @@ describe("SpeechBubbleBorderContrast", () => {
     180000,
   );
 
+  // feature: EDIT-24
   // spec: SET-01-BORDER-CONTRAST
   it(
     "speechBubbleBorderContrast_darkCollapsedSelectedEditingAndFillKeepStrokeAtFivePlaces",
@@ -538,6 +540,7 @@ describe("SpeechBubbleBorderContrast", () => {
     180000,
   );
 
+  // feature: EDIT-24
   // spec: SET-01-BORDER-CONTRAST
   it(
     "speechBubbleBorderContrast_lightBorderAndTailUnchangedAtFivePlaces",
@@ -565,6 +568,7 @@ describe("SpeechBubbleBorderContrast", () => {
     180000,
   );
 
+  // feature: EDIT-24
   it("speechBubbleBorderContrast_oldDarkBorderWouldFailContrast", async () => {
     const darkBorder = paletteFor("dark").css.speechBubbleBorder;
     expect(darkBorder).toBe(DARK_BUBBLE_BORDER);

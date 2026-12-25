@@ -96,6 +96,7 @@ function documentSnapshot(bubbles?: SpeechBubble[]): DocumentSnapshot {
 }
 
 describe("speechBubbleStyle", () => {
+  // feature: EDIT-24
   it("speechBubbleStyle_undoRestoresOmittedFill", () => {
     const current = documentSnapshot([baseBubbleForReplace]);
     const withFill = documentSnapshot([
@@ -112,6 +113,7 @@ describe("speechBubbleStyle", () => {
     expect(undone?.snapshot.bubbles?.[0]?.textColor).toBeUndefined();
   });
 
+  // feature: EDIT-24
   it("speechBubbleStyle_undoRestoresBoldAndSizeInOneStep", () => {
     const current = documentSnapshot([baseBubbleForReplace]);
     const list = [baseBubbleForReplace];
@@ -130,12 +132,14 @@ describe("speechBubbleStyle", () => {
 });
 
 describe("replaceSpeechBubble", () => {
+  // feature: EDIT-24
   it("replaceSpeechBubble_canClearFillWithNull", () => {
     const list = [{ ...baseBubbleForReplace, fill: "#aabbcc" }];
     const next = replaceSpeechBubble(list, REPLACE_BUBBLE_ID, { fill: null });
     expect(next?.[0]?.fill).toBeUndefined();
   });
 
+  // feature: EDIT-24
   it("replaceSpeechBubble_canClearTextColorWithNull", () => {
     const list = [{ ...baseBubbleForReplace, textColor: "#112233" }];
     const next = replaceSpeechBubble(list, REPLACE_BUBBLE_ID, { textColor: null });
@@ -144,6 +148,7 @@ describe("replaceSpeechBubble", () => {
 });
 
 describe("cloneBubbles", () => {
+  // feature: EDIT-24
   it("cloneBubbles_copiesAttachAndOmitsUndefined", () => {
     const source = [bubble({ fill: "#112233" })];
     const cloned = cloneBubbles(source);
@@ -158,6 +163,7 @@ describe("cloneBubbles", () => {
 });
 
 describe("bubblesEqual", () => {
+  // feature: EDIT-24
   it("bubblesEqual_falseWhenPeerDiffers", () => {
     const base = bubble({
       target: { kind: "predecessor", id: TASK, peer: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaab" },
@@ -175,6 +181,7 @@ describe("bubblesEqual", () => {
 });
 
 describe("normalizeSpeechBubblesInDocument", () => {
+  // feature: EDIT-24
   it("normalizeSpeechBubblesInDocument_lowercasesFill", () => {
     const doc = taskDoc({
       bubbles: [bubble({ fill: "#ABC" })],
@@ -185,6 +192,7 @@ describe("normalizeSpeechBubblesInDocument", () => {
 });
 
 describe("removeSpeechBubble", () => {
+  // feature: EDIT-24
   it("removeSpeechBubble_returnsUndefinedWhenLastRemoved", () => {
     const only = [bubble()];
     expect(removeSpeechBubble(only, BUBBLE)).toBeUndefined();

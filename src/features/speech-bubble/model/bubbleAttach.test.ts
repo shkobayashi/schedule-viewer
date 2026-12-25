@@ -58,6 +58,7 @@ function taskDoc(extra?: Partial<ScheduleDocument>): ScheduleDocument {
 }
 
 describe("bubbleAttach", () => {
+  // feature: FILE-01, EDIT-24, MCP-01
   it("bubbleAttach_migratesAnchorEToRightHalf", () => {
     const raw = JSON.stringify({
       schemaVersion: 9,
@@ -88,6 +89,7 @@ describe("bubbleAttach", () => {
     expect(parsed.canonicalJson).not.toContain('"anchor"');
   });
 
+  // feature: FILE-01, EDIT-24, MCP-01
   it("parseScheduleText_attachWinsOverAnchor", () => {
     const raw = JSON.stringify({
       schemaVersion: 9,
@@ -124,12 +126,14 @@ describe("bubbleAttach", () => {
     expect(parsed.canonicalJson).not.toContain('"anchor"');
   });
 
+  // feature: EDIT-24
   it("parseBubbleAttachSide_rejectsUnknown", () => {
     expect(parseBubbleAttachSide("right")).toBe("right");
     expect(parseBubbleAttachSide("center")).toBeNull();
     expect(parseBubbleAttachSide(1)).toBeNull();
   });
 
+  // feature: EDIT-24
   it("parseBubbleAttachRatio_rejectsOutOfRangeAndNonFinite", () => {
     expect(parseBubbleAttachRatio(0)).toBe(0);
     expect(parseBubbleAttachRatio(1)).toBe(1);
@@ -139,6 +143,7 @@ describe("bubbleAttach", () => {
     expect(parseBubbleAttachRatio("0.5")).toBeNull();
   });
 
+  // feature: EDIT-24
   it("resolveSpeechBubbleAttachFromFields_attachWinsAndRejectsMissing", () => {
     expect(
       resolveSpeechBubbleAttachFromFields({
@@ -160,6 +165,7 @@ describe("bubbleAttach", () => {
     });
   });
 
+  // feature: EDIT-24
   it("bubbleAttach_cornerKeepsTheSamePoint", () => {
     const anchors = ["ne", "se", "nw", "sw"] as const;
     for (const anchor of anchors) {

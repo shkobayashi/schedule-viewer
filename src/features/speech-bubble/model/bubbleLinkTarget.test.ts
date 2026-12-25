@@ -65,6 +65,7 @@ function taskDoc(extra?: Partial<ScheduleDocument>): ScheduleDocument {
 }
 
 describe("bubbleLinkTarget", () => {
+  // feature: EDIT-24
   it("predecessorLinkExistsInDocument_trueWhenListed", () => {
     const doc = taskDoc();
     expect(predecessorLinkExistsInDocument(doc, TASK_B, TASK)).toBe(true);
@@ -73,6 +74,7 @@ describe("bubbleLinkTarget", () => {
     ).toBe(false);
   });
 
+  // feature: EDIT-24
   it("connectionLinkExistsInDocument_matchesEitherOrder", () => {
     const doc = taskDoc({
       connections: [{ label: "pair", taskIds: [TASK, TASK_B] }],
@@ -82,12 +84,14 @@ describe("bubbleLinkTarget", () => {
     expect(connectionLinkExistsInDocument(taskDoc(), TASK, TASK_B)).toBe(false);
   });
 
+  // feature: EDIT-24
   it("connectionBubbleTargetIdsOrdered_nullWhenSameId", () => {
     expect(connectionBubbleTargetIdsOrdered(TASK, TASK)).toBeNull();
     const ordered = connectionBubbleTargetIdsOrdered(TASK_B, TASK);
     expect(ordered).toEqual({ id: TASK, peer: TASK_B });
   });
 
+  // feature: EDIT-24
   it("speechBubbleLineTargetPairKey_distinguishesPredecessorAndConnection", () => {
     const predKey = speechBubbleLineTargetPairKey({
       kind: "predecessor",

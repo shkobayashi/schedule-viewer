@@ -1335,6 +1335,7 @@ describe("AddSpeechBubbleTargetsScrolled", () => {
     },
   ];
 
+  // feature: EDIT-24
   it.each(scrolledTableCases.map((row) => [row.name, row.run] as const))(
     "%s",
     async (_name, run) => {
@@ -1609,6 +1610,7 @@ describe("AddSpeechBubbleTargetsScrolled", () => {
     },
   ];
 
+  // feature: EDIT-24
   it.each(scrolledPaintsTableCases.map((row) => [row.name, row.run] as const))(
     "%s",
     async (_name, run) => {

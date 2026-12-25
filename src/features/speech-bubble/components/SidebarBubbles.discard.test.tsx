@@ -40,6 +40,7 @@ const bubbles: SpeechBubble[] = [
 ];
 
 describe("SidebarBubbles discardInProgress", () => {
+  // feature: MCP-01
   it("drops a text draft like Escape", async () => {
     const onCommitBubbleText = vi.fn();
     const discardRef = { current: null as (() => void) | null };

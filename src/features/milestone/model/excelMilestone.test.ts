@@ -7,6 +7,7 @@ import {
 import { parseDate } from "../../../model/dates";
 
 describe("excelMilestone", () => {
+  // feature: EXPORT-05
   it("puts group name and diamond column", () => {
     const columns = buildExcelTimeColumns(
       parseDate("2026-09-01"),
@@ -36,6 +37,7 @@ describe("excelMilestone", () => {
     expect(milestoneRows[0]?.marks[0]?.colIndex).toBe(expectedCol);
   });
 
+  // feature: EXPORT-05
   it("joins same-day milestones in one cell", () => {
     const columns = buildExcelTimeColumns(
       parseDate("2026-09-01"),
@@ -71,6 +73,7 @@ describe("excelMilestone", () => {
     expect(milestoneMarks[0]?.character).toBe("◆ A、◆ B");
   });
 
+  // feature: EXPORT-05
   it("keeps same-day milestone names in document order", () => {
     const columns = buildExcelTimeColumns(
       parseDate("2026-09-01"),
@@ -103,6 +106,7 @@ describe("excelMilestone", () => {
     expect(milestoneMarks[0]?.character).toBe("◆ 先、◆ 後");
   });
 
+  // feature: EXPORT-05
   it("uses hollow prefix for tentative milestones", () => {
     const columns = buildExcelTimeColumns(
       parseDate("2026-09-01"),
@@ -127,6 +131,7 @@ describe("excelMilestone", () => {
     expect(milestoneMarks[0]?.character).toBe("◇ T");
   });
 
+  // feature: EXPORT-05
   it("joins mixed confidence on the same day", () => {
     const columns = buildExcelTimeColumns(
       parseDate("2026-09-01"),

@@ -7,6 +7,7 @@ import {
 import { milestoneDragDeltaDays } from "./milestoneDragDeltaDays";
 
 describe("milestoneDragDeltaDays", () => {
+  // feature: EDIT-07
   it("matches Math.round(deltaPx / pxPerDay) for half-day horizontal drags at 100 and 200 percent", () => {
     const origin = new Date(Date.UTC(2026, 0, 1));
     const scrollX = 101;

@@ -17,6 +17,7 @@ function restoreFullFtMatrixEnv(previous: string | undefined): void {
 }
 
 describe("ftMatrixCases", () => {
+  // feature: EDIT-24
   it("ftMatrixCases_defaultKeepsSidebarAndBarOnly", () => {
     const previous = saveFullFtMatrixEnv();
     delete process.env[FULL_FT_MATRIX_KEY];
@@ -36,6 +37,7 @@ describe("ftMatrixCases", () => {
     }
   });
 
+  // feature: EDIT-24
   it("ftMatrixCases_fullEnvReturnsAllFivePlaces", () => {
     const previous = saveFullFtMatrixEnv();
     process.env[FULL_FT_MATRIX_KEY] = "1";
@@ -58,6 +60,7 @@ describe("ftMatrixCases", () => {
     }
   });
 
+  // feature: EDIT-24
   it("ftMatrixCases_compoundTableKeepsAllNonPlaceAxesOnSidebarAndBar", () => {
     const previous = saveFullFtMatrixEnv();
     delete process.env[FULL_FT_MATRIX_KEY];
@@ -100,6 +103,7 @@ describe("ftMatrixCases", () => {
     }
   });
 
+  // feature: EDIT-24
   it("ftMatrixCases_tableWithoutPlacesReturnsAllRows", () => {
     const previous = saveFullFtMatrixEnv();
     delete process.env[FULL_FT_MATRIX_KEY];
@@ -120,6 +124,7 @@ describe("ftMatrixCases", () => {
     }
   });
 
+  // feature: EDIT-24
   it("ftMatrixCases_objectRowsUsePlaceField", () => {
     const previous = saveFullFtMatrixEnv();
     delete process.env[FULL_FT_MATRIX_KEY];

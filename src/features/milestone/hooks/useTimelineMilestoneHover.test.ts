@@ -59,6 +59,7 @@ function bandInput() {
 }
 
 describe("useTimelineMilestoneHover", () => {
+  // feature: VIEW-04
   it("keeps date chip for short names while full-name hover stays null", () => {
     const input = bandInput();
     const { result, rerender } = renderHook(() => useTimelineMilestoneHover(input));
@@ -75,6 +76,7 @@ describe("useTimelineMilestoneHover", () => {
     );
   });
 
+  // feature: VIEW-04
   it("clears hover id when the milestone leaves the band layout", () => {
     const input = bandInput();
     const { result, rerender } = renderHook(

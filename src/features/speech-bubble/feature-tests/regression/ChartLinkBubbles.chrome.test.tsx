@@ -174,6 +174,7 @@ describe("ChartLinkBubbles chrome regression", () => {
     vi.useRealTimers();
   });
 
+  // feature: EDIT-24, VIEW-16
   it("chartPredecessorChrome_minusCollapsesClearsExplanation", async () => {
     const path = "/tmp/chart-link-bubbles/minus-collapse-pred.json";
     await mountApp({ path, contents: scheduleJsonFilteredPredecessorBubble() }, invoke);
@@ -210,6 +211,7 @@ describe("ChartLinkBubbles chrome regression", () => {
     expect(screen.queryByText("説明を表示しています")).not.toBeInTheDocument();
   }, 15000);
 
+  // feature: EDIT-24
   it("chartConnectionChrome_retargetDrag_showsTwentyTwoCandidatesAtLiteralPixels", async () => {
     widenTimelineSlotForRetarget.current = true;
     const path = "/tmp/chart-link-bubbles/retarget-candidates-conn.json";

@@ -18,6 +18,7 @@ const secondGroupLane0Local = milestoneGroupLocalYFromLane(0, laneHeight);
 const secondGroupLaterLaneLocal = milestoneGroupLocalYFromLane(1, laneHeight);
 
 describe("milestoneBandY conversions", () => {
+  // feature: VIEW-04
   it("converts group-local y to band stage y for first and later groups", () => {
     expect(
       milestoneGroupLocalYToBandStageY(firstGroupLane0Local, firstGroupOffset),
@@ -39,6 +40,7 @@ describe("milestoneBandY conversions", () => {
     ).toBe(94);
   });
 
+  // feature: VIEW-04
   it("converts band stage y back to group-local y for first and later groups", () => {
     expect(
       milestoneBandStageYToGroupLocalY(
@@ -68,6 +70,7 @@ describe("milestoneBandY conversions", () => {
 });
 
 describe("milestoneDiamondTopY", () => {
+  // feature: VIEW-04
   it("returns diamond top in band stage y for each group and lane", () => {
     const firstGroupLane0Center = milestoneGroupLocalYToBandStageY(
       firstGroupLane0Local,

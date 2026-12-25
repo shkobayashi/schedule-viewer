@@ -556,6 +556,7 @@ describe("Sidebar speech bubbles", () => {
     mcpListenDeferred.length = 0;
   });
 
+  // feature: EDIT-24
   it("creates, edits, drags, undoes, deletes, and hides culled bubbles", async () => {
     const path = "/tmp/sidebar-bubbles/plan.json";
     const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
@@ -637,6 +638,7 @@ describe("Sidebar speech bubbles", () => {
     );
   });
 
+  // feature: EDIT-24
   it("deletes only the selected bubble with Delete and restores task delete after deselect", async () => {
     const path = "/tmp/sidebar-bubbles/delete-only.json";
     const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
@@ -671,6 +673,7 @@ describe("Sidebar speech bubbles", () => {
     ).not.toBeInTheDocument();
   });
 
+  // feature: EDIT-24
   it("reselects restored middle bubble after undo so Delete removes it only", async () => {
     const path = "/tmp/sidebar-bubbles/undo-middle-delete.json";
     const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
@@ -731,6 +734,7 @@ describe("Sidebar speech bubbles", () => {
     );
   });
 
+  // feature: EDIT-24
   it("clears bubble selection when clicking a row outside the bubble", async () => {
     const path = "/tmp/sidebar-bubbles/deselect-row.json";
     const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
@@ -775,6 +779,7 @@ describe("Sidebar speech bubbles", () => {
     fireEvent.click(screen.getByRole("button", { name: "キャンセル" }));
   });
 
+  // feature: EDIT-24
   it("does not auto-select bubbles on load and Delete removes nothing", async () => {
     const path = "/tmp/sidebar-bubbles/preloaded.json";
     const contents = smokeScheduleJsonWithExistingBubble();
@@ -798,6 +803,7 @@ describe("Sidebar speech bubbles", () => {
   });
 
 
+  // feature: EDIT-24
   it("add then Enter commits; Shift+Enter keeps edit mode open", async () => {
     const path = "/tmp/sidebar-bubbles/enter-commit.json";
     const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
@@ -833,6 +839,7 @@ describe("Sidebar speech bubbles", () => {
     expect((textarea2 as HTMLTextAreaElement).value).toBe("A");
   });
 
+  // feature: EDIT-24
   it("Escape restores edit text; composing Enter does not commit", async () => {
     const path = "/tmp/sidebar-bubbles/escape-compose.json";
     const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
@@ -879,6 +886,7 @@ describe("Sidebar speech bubbles", () => {
     expect((textarea2 as HTMLTextAreaElement).value).toBe("変換中");
   });
 
+  // feature: EDIT-24
   it("hover alone does not edit; Delete while editing does not delete bubble", async () => {
     const path = "/tmp/sidebar-bubbles/hover-delete-edit.json";
     const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
@@ -914,6 +922,7 @@ describe("Sidebar speech bubbles", () => {
     expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(1);
   });
 
+  // feature: EDIT-24
   // spec: EDIT-24-COL-COLLAPSED-NO-TAIL
   it("sidebarCollapsedPlus_keepsSelectionAndShowsNoTail", async () => {
     const path = "/tmp/sidebar-bubbles/collapsed-plus-keeps-selection.json";
@@ -982,6 +991,7 @@ describe("Sidebar speech bubbles", () => {
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   });
 
+  // feature: EDIT-24
   it("collapseToggleButton_collapsesThenPlusExpands", async () => {
     const path = "/tmp/sidebar-bubbles/collapse-toggle-button.json";
     const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
@@ -1029,6 +1039,7 @@ describe("Sidebar speech bubbles", () => {
     );
   });
 
+  // feature: EDIT-24, NAV-08
   it("collapseMarker_replacesBubbleBodyUntilKeyboardExpands", async () => {
     const path = "/tmp/sidebar-bubbles/collapse-toggle.json";
     const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
@@ -1070,6 +1081,7 @@ describe("Sidebar speech bubbles", () => {
     );
   });
 
+  // feature: EDIT-24
   it("shows the new bubble when addBubble arrives while bubbles are hidden", async () => {
     const path = "/tmp/sidebar-bubbles/mcp-add-while-hidden.json";
     const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
@@ -1093,6 +1105,7 @@ describe("Sidebar speech bubbles", () => {
   await waitFor(() => bubbleByText("非表示から追加"));
   });
 
+  // feature: MCP-01
   it("does not auto-select or open text editor after MCP addBubble", async () => {
     const path = "/tmp/sidebar-bubbles/mcp-add-single.json";
     const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
@@ -1120,6 +1133,7 @@ describe("Sidebar speech bubbles", () => {
 
 
 
+  // feature: EDIT-24
   // spec: EDIT-24-VIS-HIDE-ALL
   it("toolbarToggle_hidesSpeechBubblesAndClearsExplanation", async () => {
     const path = "/tmp/sidebar-bubbles/toolbar-hide.json";
@@ -1219,6 +1233,7 @@ describe("Sidebar speech bubbles", () => {
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   }, 20000);
 
+  // feature: EDIT-24
   it("sidebarBubbleTextAlign_menuSetsCenterAndRightOnBodyAndInput", async () => {
     const path = "/tmp/sidebar-bubbles/align.json";
     const parsed = parseScheduleText(scheduleJsonWithRowBubble("寄せ本文"));
@@ -1273,6 +1288,7 @@ describe("Sidebar speech bubbles", () => {
     fireEvent.blur(textareaAfter);
   });
 
+  // feature: EDIT-24
   it("sidebarBubbleTextAlign_defaultOmitsFileKeyAndKeepsStart", async () => {
     const path = "/tmp/sidebar-bubbles/align-default.json";
     const parsed = parseScheduleText(scheduleJsonWithRowBubble("寄せ本文"));
@@ -1308,6 +1324,7 @@ describe("Sidebar speech bubbles", () => {
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   });
 
+  // feature: EDIT-24
   it("sidebarBubbleTextAlign_undoRedoAndUnsavedMark", async () => {
     const path = "/tmp/sidebar-bubbles/align-undo.json";
     const parsed = parseScheduleText(scheduleJsonWithRowBubble("寄せ本文"));
@@ -1339,6 +1356,7 @@ describe("Sidebar speech bubbles", () => {
     expect(screen.getAllByRole("button", { name: /未保存/ })).toHaveLength(1);
   });
 
+  // feature: EDIT-24
   it("sidebarBubbleTextAlign_saveAndReopenKeepsCenter", async () => {
     const path = "/tmp/sidebar-bubbles/align-save.json";
     const parsed = parseScheduleText(scheduleJsonWithRowBubble("寄せ本文"));
@@ -1385,6 +1403,7 @@ describe("Sidebar speech bubbles", () => {
     expect(getComputedStyle(body).textAlign).toBe("center");
   });
 
+  // feature: EDIT-24
   it("sidebarBubbleTextAlign_collapsedPlusUnchanged", async () => {
     const path = "/tmp/sidebar-bubbles/align-collapse.json";
     const parsed = parseScheduleText(scheduleJsonWithRowBubble("寄せ本文"));
@@ -1427,6 +1446,7 @@ describe("Sidebar speech bubbles", () => {
     expect(marker.style.top).toBe("71px");
   });
 
+  // feature: EDIT-24
   it("sidebarBubbleTextAlign_centerStaysDuringExplanation", async () => {
     const path = "/tmp/sidebar-bubbles/align-explain.json";
     const parsed = parseScheduleText(scheduleJsonWithRowBubble("寄せ本文"));
@@ -1460,6 +1480,7 @@ describe("Sidebar speech bubbles", () => {
     expect(getComputedStyle(explanation).textAlign).toBe("start");
   });
 
+  // feature: EDIT-24, SET-01
   it("sidebarBubbleTextAlign_centerBodyAlignUnchangedAtDisplayScale2", async () => {
     const path = "/tmp/sidebar-bubbles/align-scale2.json";
     const parsed = parseScheduleText(scheduleJsonWithRowBubble("寄せ本文"));
@@ -1489,6 +1510,7 @@ describe("Sidebar speech bubbles", () => {
     expect(getComputedStyle(body).textAlign).toBe("center");
   });
 
+  // feature: EDIT-24, MCP-01
   it("sidebarBubbleTextAlign_editPlanSetsCenterOnBody", async () => {
     const path = "/tmp/sidebar-bubbles/align-mcp.json";
     const parsed = parseScheduleText(scheduleJsonWithRowBubble("寄せ本文"));
@@ -1539,6 +1561,7 @@ describe("Sidebar speech bubbles", () => {
     );
   });
 
+// feature: SET-01, EDIT-24
 // spec: SET-01-BORDER-BOX-LEADER
 it("TC-SET-11b: sidebar bubble thick border matches the tail and the default stays 1px and 1.5", async () => {
     const path = "/tmp/sidebar-bubbles/border-width.json";
@@ -1730,6 +1753,7 @@ describe("Sidebar bubble select on release", () => {
     return selection.toString();
   }
 
+  // feature: EDIT-24
   it("sidebarBubble_releaseOnBodySelectsUnselected", async () => {
     const bubble = await mountSmokeBubbleUnselected();
     const body = bodyElement(bubble);
@@ -1748,6 +1772,7 @@ describe("Sidebar bubble select on release", () => {
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   });
 
+  // feature: EDIT-24
   it("sidebarBubble_pointerDownOnBodyDoesNotSelect", async () => {
     const bubble = await mountSmokeBubbleUnselected();
     const body = bodyElement(bubble);
@@ -1757,6 +1782,7 @@ describe("Sidebar bubble select on release", () => {
     expect(bubble.classList.contains("selected")).toBe(false);
   });
 
+  // feature: EDIT-24
   it("sidebarBubble_textReleaseSelectsUnselected", async () => {
     const bubble = await mountSmokeBubbleUnselected();
     const text = textElement(bubble);
@@ -1772,6 +1798,7 @@ describe("Sidebar bubble select on release", () => {
     expect(text.textContent).toBe("既存の吹き出し");
   });
 
+  // feature: EDIT-24
   it("sidebarBubble_shellReleaseSelectsUnselected", async () => {
     const bubble = await mountSmokeBubbleUnselected();
     dispatchPointer(bubble, "pointerDown", { clientX: 20, clientY: 80, pointerId: 1 });
@@ -1785,6 +1812,7 @@ describe("Sidebar bubble select on release", () => {
     await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
   });
 
+  // feature: EDIT-24
   it("sidebarBubble_resizeHandleReleaseSelectsWithoutWidthCommit", async () => {
     const bubble = await mountSmokeBubbleUnselected();
     const handle = bubble.querySelector(".sidebar-bubble-resize-handle");
@@ -1810,6 +1838,7 @@ describe("Sidebar bubble select on release", () => {
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   });
 
+  // feature: EDIT-24
   it("sidebarBubble_resizeHandleReturnUnder3pxDoesNotCommitWidth", async () => {
     const bubble = await mountSmokeBubbleUnselected();
     const handle = bubble.querySelector(".sidebar-bubble-resize-handle");
@@ -1844,6 +1873,7 @@ describe("Sidebar bubble select on release", () => {
     await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
   });
 
+  // feature: EDIT-24
   it("sidebarBubble_edgeAndCornerHitsAtScale1", async () => {
     const bubble = await mountSmokeBubbleUnselected();
     const right = bubble.querySelector(
@@ -1873,6 +1903,7 @@ describe("Sidebar bubble select on release", () => {
     );
   }, 15000);
 
+  // feature: EDIT-24
   it("sidebarBubble_selectedRightEdgeDragWidensWidth", async () => {
     const bubble = await mountSmokeBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
@@ -1936,6 +1967,7 @@ describe("Sidebar bubble select on release", () => {
     expect(screen.getByRole("button", { name: "取り消し" })).toBeEnabled();
   }, 15000);
 
+  // feature: EDIT-24
   // spec: EDIT-24-MOVE-UNDO-EXPLAIN
   it("sidebarBubble_selectedRightEdgeCommitClearsExplanationAndUndoRestoresWidth", async () => {
     const bubble = await mountSmokeBubbleUnselected();
@@ -2032,6 +2064,7 @@ describe("Sidebar bubble select on release", () => {
     await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
   }
 
+  // feature: EDIT-24
   it("sidebarBubble_selectedLeftEdgeDragKeepsRightEdge", async () => {
     const bubble = await mountSmokeBubbleUnselected();
     await selectSmokeBubbleBody(bubble);
@@ -2071,6 +2104,7 @@ describe("Sidebar bubble select on release", () => {
     await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
   }, 15000);
 
+  // feature: EDIT-24
   it("sidebarBubble_selectedTopEdgeDragMovesLikeBody", async () => {
     const bubble = await mountSmokeBubbleUnselected();
     await selectSmokeBubbleBody(bubble);
@@ -2109,6 +2143,7 @@ describe("Sidebar bubble select on release", () => {
     expect(after.bubbles?.[0]?.dy).toBe(-30);
   }, 15000);
 
+  // feature: EDIT-24
   it("sidebarBubble_selectedBottomEdgeDragMovesLikeBody", async () => {
     const bubble = await mountSmokeBubbleUnselected();
     await selectSmokeBubbleBody(bubble);
@@ -2147,6 +2182,7 @@ describe("Sidebar bubble select on release", () => {
     expect(after.bubbles?.[0]?.dy).toBe(-30);
   }, 15000);
 
+  // feature: EDIT-24
   it("sidebarBubble_selectedTopRightCornerIgnoresVertical", async () => {
     const bubble = await mountSmokeBubbleUnselected();
     await selectSmokeBubbleBody(bubble);
@@ -2185,6 +2221,7 @@ describe("Sidebar bubble select on release", () => {
     expect(after.bubbles?.[0]?.dy).toBe(-40);
   }, 15000);
 
+  // feature: EDIT-24
   it("sidebarBubble_selectedBottomRightCornerIgnoresVertical", async () => {
     const bubble = await mountSmokeBubbleUnselected();
     await selectSmokeBubbleBody(bubble);
@@ -2223,6 +2260,7 @@ describe("Sidebar bubble select on release", () => {
     expect(after.bubbles?.[0]?.dy).toBe(-40);
   }, 15000);
 
+  // feature: EDIT-24
   it("sidebarBubble_selectedTopLeftCornerIgnoresVertical", async () => {
     const bubble = await mountSmokeBubbleUnselected();
     await selectSmokeBubbleBody(bubble);
@@ -2261,6 +2299,7 @@ describe("Sidebar bubble select on release", () => {
     expect(after.bubbles?.[0]?.dy).toBe(-40);
   }, 15000);
 
+  // feature: EDIT-24
   it("sidebarBubble_selectedBottomLeftCornerIgnoresVertical", async () => {
     const bubble = await mountSmokeBubbleUnselected();
     await selectSmokeBubbleBody(bubble);
@@ -2299,6 +2338,7 @@ describe("Sidebar bubble select on release", () => {
     expect(after.bubbles?.[0]?.dy).toBe(-40);
   }, 15000);
 
+  // feature: EDIT-24
   it("sidebarBubble_nonLeftEdgeDragDoesNotResize", async () => {
     const bubble = await mountSmokeBubbleUnselected();
     await selectSmokeBubbleBody(bubble);
@@ -2339,6 +2379,7 @@ describe("Sidebar bubble select on release", () => {
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   }, 15000);
 
+  // feature: EDIT-24
   it("sidebarBubble_selectedLeftEdgeDragStopsAtWidth72", async () => {
     const bubble = await mountSmokeBubbleUnselected();
     await selectSmokeBubbleBody(bubble);
@@ -2377,6 +2418,7 @@ describe("Sidebar bubble select on release", () => {
     expect(after.bubbles?.[0]?.dy).toBe(-40);
   }, 15000);
 
+  // feature: EDIT-24
   it("sidebarBubble_unselectedRightEdgeDragAt3pxMovesNotWidth", async () => {
     const bubble = await mountSmokeBubbleUnselected();
     const edge = bubble.querySelector(
@@ -2416,6 +2458,7 @@ describe("Sidebar bubble select on release", () => {
     expect(after.bubbles?.[0]?.dy).toBe(-40);
   }, 15000);
 
+  // feature: EDIT-24
   it("sidebarBubble_widthFloorKeepsFullText", async () => {
     const path = "/tmp/sidebar-bubbles/width-floor.json";
     const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
@@ -2475,6 +2518,7 @@ describe("Sidebar bubble select on release", () => {
     expect(after.bubbles?.[0]?.dy).toBe(dyBefore);
   }, 15000);
 
+  // feature: EDIT-24
   it("sidebarBubble_dragAt2pxStaysUnselectedUntilUp", async () => {
     const bubble = await mountSmokeBubbleUnselected();
     const body = bodyElement(bubble);
@@ -2495,6 +2539,7 @@ describe("Sidebar bubble select on release", () => {
     await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
   });
 
+  // feature: EDIT-24
   it("sidebarBubble_dragAt3pxSelectsOnMove", async () => {
     const bubble = await mountSmokeBubbleUnselected();
     const body = bodyElement(bubble);
@@ -2516,6 +2561,7 @@ describe("Sidebar bubble select on release", () => {
     await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
   });
 
+  // feature: EDIT-24
   it("sidebarBubble_nonLeftPointerDoesNotSelect", async () => {
     const bubble = await mountSmokeBubbleUnselected();
     const body = bodyElement(bubble);
@@ -2543,6 +2589,7 @@ describe("Sidebar bubble select on release", () => {
     expect(bubble.classList.contains("selected")).toBe(false);
   });
 
+  // feature: EDIT-24
   // spec: EDIT-24-LEADER-LINE
   it("sidebarBubble_unselectedTailHitMatchesDrawnLine", async () => {
     await mountSmokeBubbleUnselected();
@@ -2580,6 +2627,7 @@ describe("Sidebar bubble select on release", () => {
     expect(hit.getAttribute("stroke-width")).toBe("12");
   });
 
+  // feature: EDIT-24
   // spec: EDIT-24-LEADER-LINE
   it("sidebarBubble_unselectedTailReleaseSelects", async () => {
     await mountSmokeBubbleUnselected();
@@ -2602,6 +2650,7 @@ describe("Sidebar bubble select on release", () => {
     await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
   });
 
+  // feature: EDIT-24
   it("sidebarBubble_unselectedTailReleaseClearsPendingRetarget", async () => {
     await mountSmokeBubbleUnselected();
     const hit = tailHitLine(PRELOADED_BUBBLE_ID);
@@ -2629,6 +2678,7 @@ describe("Sidebar bubble select on release", () => {
     await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
   });
 
+  // feature: EDIT-24
   it("sidebarBubble_unselectedTailDragAt3pxSelectsAndStays", async () => {
     await mountSmokeBubbleUnselected();
     const hit = tailHitLine(PRELOADED_BUBBLE_ID);
@@ -2653,6 +2703,7 @@ describe("Sidebar bubble select on release", () => {
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   });
 
+  // feature: EDIT-24
   it("sidebarBubble_outsidePointerUpClearsOnRelease", async () => {
     const bubble = await mountSmokeBubbleUnselected();
     const body = bodyElement(bubble);
@@ -2699,6 +2750,7 @@ describe("Sidebar bubble select on release", () => {
     }
   });
 
+  // feature: EDIT-24
   it("sidebarBubble_outsidePointerUpOnTailClassKeepsSelection", async () => {
     const bubble = await mountSmokeBubbleUnselected();
     const body = bodyElement(bubble);
@@ -2758,6 +2810,7 @@ describe("Sidebar bubble select on release", () => {
     }
   });
 
+  // feature: EDIT-24
   it("sidebarBubble_dragReleaseOutsideKeepsSelection", async () => {
     await mountSmokeBubbleUnselected();
     const bubble = bubbleByText("既存の吹き出し");
@@ -2779,6 +2832,7 @@ describe("Sidebar bubble select on release", () => {
     await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
   });
 
+  // feature: EDIT-24
   it("sidebarUnselectedTail_staysDuringExplanationAndSelectDoesNotClearBand", async () => {
     await mountSmokeBubbleUnselected();
     await runMcpTool("explain_overlay", {
@@ -2811,6 +2865,7 @@ describe("Sidebar bubble select on release", () => {
     await waitFor(() => expect(hit.getAttribute("stroke-width")).toBe("12"));
   });
 
+  // feature: EDIT-24
   it("sidebarUnselectedTail_hiddenWhenRowFiltered", async () => {
     await mountSmokeBubbleUnselected();
     expect(document.querySelectorAll(".sidebar-bubble-tail-hit")).toHaveLength(1);
@@ -2821,6 +2876,7 @@ describe("Sidebar bubble select on release", () => {
     );
   });
 
+  // feature: EDIT-24
   it("sidebarUnselectedTail_hiddenWhenRowCollapsed", async () => {
     const path = "/tmp/sidebar-bubbles/unselected-tail-collapsed-row.json";
     const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
@@ -2859,6 +2915,7 @@ describe("Sidebar bubble select on release", () => {
     );
   });
 
+  // feature: EDIT-24
   it("sidebarUnselectedTail_absentWhileCollapsed", async () => {
     const bubble = await mountSmokeBubbleUnselected();
     expect(document.querySelectorAll(".sidebar-bubble-tail-hit")).toHaveLength(1);
@@ -2872,6 +2929,7 @@ describe("Sidebar bubble select on release", () => {
     });
   });
 
+  // feature: EDIT-24
   it("sidebarUnselectedTail_absentWhenBubblesHidden", async () => {
     await mountSmokeBubbleUnselected();
     await runMcpTool(MCP_TOOL_SET_VIEW, { bubblesHidden: true });
@@ -2880,6 +2938,7 @@ describe("Sidebar bubble select on release", () => {
     );
   });
 
+  // feature: EDIT-24
   // spec: EXPORT-01-NO-CHROME
   it("sidebarUnselectedTail_omittedFromExportHtml", async () => {
     await mountSmokeBubbleUnselected();
@@ -2935,6 +2994,7 @@ describe("Sidebar bubble select on release", () => {
     expect(html).toContain('stroke-width="1.5"');
   });
 
+  // feature: EDIT-24
   it("sidebarUnselectedTail_strokeStays1_5AtScale2", async () => {
     localStorage.setItem(DISPLAY_SCALE_LS_KEY, "2");
     const path = "/tmp/sidebar-bubbles/unselected-tail-scale2.json";
@@ -2971,6 +3031,7 @@ describe("Sidebar bubble select on release", () => {
     expect(hit.getAttribute("stroke-width")).toBe("24");
   });
 
+  // feature: EDIT-24
   it("sidebarUnselectedTail_excludedFromMcpPng", async () => {
     await mountSmokeBubbleUnselected();
     const hit = tailHitLine(PRELOADED_BUBBLE_ID);
@@ -2979,6 +3040,7 @@ describe("Sidebar bubble select on release", () => {
     expect(shouldCaptureNodeForMcp(drawn)).toBe(true);
   });
 
+  // feature: EDIT-24
   it("sidebarBubbleEdge_hiddenWhenRowFiltered", async () => {
     await mountSmokeBubbleUnselected();
     expect(document.querySelectorAll(".sidebar-bubble-edge-hit")).toHaveLength(4);
@@ -2991,6 +3053,7 @@ describe("Sidebar bubble select on release", () => {
     });
   }, 15000);
 
+  // feature: EDIT-24
   it("sidebarBubbleEdge_hiddenWhenRowCollapsed", async () => {
     await mountSmokeBubbleUnselected();
     expect(document.querySelectorAll(".sidebar-bubble-edge-hit")).toHaveLength(4);
@@ -3013,6 +3076,7 @@ describe("Sidebar bubble select on release", () => {
     });
   }, 15000);
 
+  // feature: EDIT-24
   it("sidebarBubbleEdge_absentWhileCollapsed", async () => {
     const bubble = await mountSmokeBubbleUnselected();
     const right = bubble.querySelector(
@@ -3038,6 +3102,7 @@ describe("Sidebar bubble select on release", () => {
     });
   }, 15000);
 
+  // feature: EDIT-24
   it("sidebarBubbleEdge_absentWhenBubblesHidden", async () => {
     await mountSmokeBubbleUnselected();
     await runMcpTool(MCP_TOOL_SET_VIEW, { bubblesHidden: true });
@@ -3047,6 +3112,7 @@ describe("Sidebar bubble select on release", () => {
     });
   }, 15000);
 
+  // feature: EDIT-24
   it("sidebarBubbleEdge_omittedFromExportHtml", async () => {
     await mountSmokeBubbleUnselected();
     const doc = await readCurrentScheduleDocument();
@@ -3101,6 +3167,7 @@ describe("Sidebar bubble select on release", () => {
     expect(html).toContain("既存の吹き出し");
   }, 15000);
 
+  // feature: EDIT-24
   it("sidebarBubbleEdge_excludedFromMcpPng", async () => {
     const bubble = await mountSmokeBubbleUnselected();
     const edge = bubble.querySelector(
@@ -3113,6 +3180,7 @@ describe("Sidebar bubble select on release", () => {
     expect(shouldCaptureNodeForMcp(body)).toBe(true);
   }, 15000);
 
+  // feature: EDIT-24
   it("sidebarBubbleEdge_hitIs12pxAndCorner20pxAtScale2", async () => {
     localStorage.setItem(DISPLAY_SCALE_LS_KEY, "2");
     const path = "/tmp/sidebar-bubbles/edge-scale2.json";
@@ -3150,6 +3218,7 @@ describe("Sidebar bubble select on release", () => {
     expect(corner.style.right).toBe("-10.5px");
   }, 15000);
 
+  // feature: EDIT-24
   it("sidebarBubble_textPointerDoesNotSelect", async () => {
     const bubble = await mountSmokeBubbleUnselected();
     const text = bubble.querySelector(".sidebar-bubble-text");
@@ -3227,6 +3296,7 @@ describe("Sidebar bubble select on release", () => {
     expect(screen.queryByText("スケジュールの JSON は、1つだけドロップしてください。")).toBeNull();
   });
 
+  // feature: EDIT-24
   it("sidebarBubble_edgePointerDoesNotSelect", async () => {
     const bubble = await mountSmokeBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
@@ -3325,6 +3395,7 @@ describe("Sidebar bubble select on release", () => {
     expect(afterLeft.bubbles?.[0]?.dy).toBe(-40);
   });
 
+  // feature: EDIT-24
   it("sidebarBubble_tailPointerDoesNotSelect", async () => {
     const bubble = await mountSmokeBubbleUnselected();
     const tail = tailHitLine(PRELOADED_BUBBLE_ID);
@@ -3382,6 +3453,7 @@ describe("Sidebar bubble select on release", () => {
     expect(afterLeft.bubbles?.[0]?.text).toBe("既存の吹き出し");
   });
 
+  // feature: EDIT-24
   it("sidebarBubble_editorKeepsTextSelection", async () => {
     const bubble = await mountSmokeBubbleUnselected();
     const text = bubble.querySelector(".sidebar-bubble-text");
@@ -3470,6 +3542,7 @@ describe("Sidebar bubble select on release", () => {
     expect(textarea.selectionEnd).toBe(7);
   });
 
+  // feature: EDIT-24
   it("sidebarBubble_textDragStartDoesNotOpenDropError", async () => {
     const bubble = await mountSmokeBubbleUnselected();
     const text = bubble.querySelector(".sidebar-bubble-text");
@@ -3491,6 +3564,7 @@ describe("Sidebar bubble select on release", () => {
     expect(screen.queryByText("スケジュールの JSON は、1つだけドロップしてください。")).toBeNull();
   });
 
+  // feature: EDIT-24
   it("searchInput_keepsTextSelection", async () => {
     await mountSmokeBubbleUnselected();
     const input = document.querySelector(".search-input");
@@ -3561,6 +3635,7 @@ describe("Sidebar bubble select on release", () => {
     expect(input.selectionEnd).toBe(2);
   });
 
+  // feature: EDIT-24
   it("searchInput_copyAndPasteKeepSelection", async () => {
     await mountSmokeBubbleUnselected();
     const input = document.querySelector(".search-input");
@@ -3579,6 +3654,7 @@ describe("Sidebar bubble select on release", () => {
     expect(input.selectionEnd).toBe(2);
   });
 
+  // feature: EDIT-24
   it("rowNameDialog_keepsNameSelection", async () => {
     const path = "/tmp/sidebar-bubbles/row-name-selection.json";
     await mountApp({ path, contents: scheduleJsonOneTaskWithChildBubble() }, invoke);
@@ -3664,6 +3740,7 @@ describe("Sidebar bubble select on release", () => {
     expect(nameInput.value).toBe("C");
   });
 
+  // feature: EDIT-24
   it("explanationBanner_pointerDoesNotSelectText", async () => {
     await mountSmokeBubbleUnselected();
     await runMcpTool("explain_overlay", {
@@ -3730,6 +3807,7 @@ describe("Sidebar bubble select on release", () => {
     expect(window.getSelection()?.toString()).toBe("");
   });
 
+  // feature: EDIT-24
   // spec: EDIT-24-EDIT-HIDE-HANDLE
   it("sidebarBubble_editHidesHandleAndDoesNotMoveFocus", async () => {
     const typed = "既存の吹き出し追記";
@@ -3807,6 +3885,7 @@ describe("Sidebar bubble select on release", () => {
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   });
 
+  // feature: EDIT-24
   it("sidebarBubble_editEdgeDragDoesNotMove", async () => {
     const typed = "既存の吹き出し追記";
     for (const button of [0, 2] as const) {
@@ -3893,6 +3972,7 @@ describe("Sidebar bubble select on release", () => {
     }
   });
 
+  // feature: EDIT-24
   it("sidebarBubble_editEdgeContextMenuDoesNotOpen", async () => {
     const typed = "既存の吹き出し追記";
     cleanup();
@@ -3968,6 +4048,7 @@ describe("Sidebar bubble select on release", () => {
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   });
 
+  // feature: EDIT-24
   it("sidebarBubble_editReeditTextareaContextMenuNotPrevented", async () => {
     const typed = "既存の吹き出し追記";
     cleanup();
@@ -4039,6 +4120,7 @@ describe("Sidebar bubble select on release", () => {
     expect(shell.querySelectorAll(".sidebar-bubble-textarea")).toHaveLength(1);
   });
 
+  // feature: EDIT-24
   it("sidebarBubble_editEnterCommitsChangedText", async () => {
     const typed = "既存の吹き出し追記";
     const bubble = await mountOneTaskBubbleUnselected();
@@ -4083,6 +4165,7 @@ describe("Sidebar bubble select on release", () => {
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   });
 
+  // feature: EDIT-24
   it("sidebarBubble_editCtrlEnterCommitsChangedText", async () => {
     const typed = "既存の吹き出し追記";
     const bubble = await mountOneTaskBubbleUnselected();
@@ -4127,6 +4210,7 @@ describe("Sidebar bubble select on release", () => {
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   });
 
+  // feature: EDIT-24
   it("sidebarBubble_editMetaEnterCommitsChangedText", async () => {
     const typed = "既存の吹き出し追記";
     const bubble = await mountOneTaskBubbleUnselected();
@@ -4171,6 +4255,7 @@ describe("Sidebar bubble select on release", () => {
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   });
 
+  // feature: EDIT-24
   it("sidebarBubble_editEscapeRestoresOriginalText", async () => {
     const typed = "既存の吹き出し追記";
     const bubble = await mountOneTaskBubbleUnselected();
@@ -4200,6 +4285,7 @@ describe("Sidebar bubble select on release", () => {
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   });
 
+  // feature: EDIT-24
   it("sidebarBubble_editImeEnterKeepsEditing", async () => {
     const typed = "既存の吹き出し追記";
     const bubble = await mountOneTaskBubbleUnselected();
@@ -4312,6 +4398,7 @@ describe("Sidebar bubble select on release", () => {
     });
   }
 
+  // feature: EDIT-24
   it("sidebarBubble_editOtherToggleKeepsEditingAndCollapses", async () => {
     const typed = "既存の吹き出し追記";
     cleanup();
@@ -4373,6 +4460,7 @@ describe("Sidebar bubble select on release", () => {
     ).toBeNull();
   });
 
+  // feature: EDIT-24
   it("interaction_sidebar_editOtherCollapseToggleContextMenuCommitsNoMenu", async () => {
     const typed = "既存の吹き出し追記";
     cleanup();
@@ -4419,6 +4507,7 @@ describe("Sidebar bubble select on release", () => {
     expect(screen.getByRole("button", { name: "取り消し" })).toBeEnabled();
   });
 
+  // feature: EDIT-24
   it("interaction_sidebar_editOtherCollapseToggleButton0StillToggles", async () => {
     const typed = "既存の吹き出し追記";
     cleanup();
@@ -4480,6 +4569,7 @@ describe("Sidebar bubble select on release", () => {
     ).toBeNull();
   });
 
+  // feature: EDIT-24
   it("sidebarBubble_editShiftEdgePressCommitsSingleSelection", async () => {
     const typed = "既存の吹き出し追記";
     cleanup();
@@ -4546,6 +4636,7 @@ describe("Sidebar bubble select on release", () => {
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   });
 
+  // feature: EDIT-24
   it("sidebarBubble_editCtrlEdgePressCommitsSingleSelection", async () => {
     const typed = "既存の吹き出し追記";
     cleanup();
@@ -4612,6 +4703,7 @@ describe("Sidebar bubble select on release", () => {
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   });
 
+  // feature: EDIT-24
   it("sidebarBubble_editMetaEdgePressCommitsSingleSelection", async () => {
     const typed = "既存の吹き出し追記";
     cleanup();
@@ -4678,6 +4770,7 @@ describe("Sidebar bubble select on release", () => {
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   });
 
+  // feature: EDIT-24
   // spec: EDIT-24-DRAG-ESC-REVERT
   it("sidebarBubble_escapeDuringMoveRestoresDxDyAndSelection", async () => {
     const bubble = await mountOneTaskBubbleUnselected();
@@ -4760,6 +4853,7 @@ describe("Sidebar bubble select on release", () => {
     ).toHaveLength(0);
   });
 
+  // feature: EDIT-24
   it("sidebarBubble_escapeDuringMoveWithFirstRunCardRestoresDxDy", async () => {
     const path = "/tmp/sidebar-bubbles/escape-one-task-first-run.json";
     const scheduleContents = scheduleJsonWithRowBubble("既存の吹き出し");
@@ -4879,6 +4973,7 @@ describe("Sidebar bubble select on release", () => {
     ).toHaveLength(0);
   });
 
+  // feature: EDIT-24
   // spec: EDIT-24-DRAG-ESC-REVERT
   it("sidebarBubble_escapeDuringRetargetRestoresTargetAndSelection", async () => {
     const bubble = await mountOneTaskBubbleUnselected();
@@ -4961,6 +5056,7 @@ describe("Sidebar bubble select on release", () => {
     ).toHaveLength(0);
   });
 
+  // feature: EDIT-24
   // spec: EDIT-24-DRAG-ESC-REVERT
   it("sidebarBubble_escapeDuringWidthResizeRestoresWidth", async () => {
     const bubble = await mountOneTaskBubbleUnselected();
@@ -5039,6 +5135,7 @@ describe("Sidebar bubble select on release", () => {
     ).toHaveLength(0);
   });
 
+  // feature: EDIT-24
   it("sidebarBubble_escapeDuringWidthResizeBefore3pxRestoresWidth", async () => {
     const bubble = await mountOneTaskBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
@@ -5112,6 +5209,7 @@ describe("Sidebar bubble select on release", () => {
     ).toHaveLength(0);
   });
 
+  // feature: EDIT-24
   it("sidebarBubble_escapeBefore3pxOnBodyStillSelects", async () => {
     const bubble = await mountOneTaskBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
@@ -5172,6 +5270,7 @@ describe("Sidebar bubble select on release", () => {
     ).toHaveLength(0);
   });
 
+  // feature: EDIT-24
   it("sidebarBubble_escapeOnSelectedTailAtZeroPxRestoresTarget", async () => {
     const bubble = await mountOneTaskBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
@@ -5357,6 +5456,7 @@ describe("Sidebar bubble retarget handle", () => {
     mcpListenDeferred.length = 0;
   });
 
+  // feature: EDIT-24
   it("retargetBubble_dropOnRowKeepsScreenPosition", async () => {
     const bubble = await mountSmokeWithDesignBubble();
     const beforeLeft = bubble.style.left;
@@ -5368,6 +5468,7 @@ describe("Sidebar bubble retarget handle", () => {
     expect(bubble.style.top).toBe(beforeTop);
   });
 
+  // feature: EDIT-24
   it("retargetBubble_dropElsewhereLeavesDocumentUnchanged", async () => {
     await mountSmokeWithDesignBubble();
     const beforeTailY = bubbleTailY1();
@@ -5399,6 +5500,7 @@ describe("Sidebar bubble retarget handle", () => {
     expect(undo).toBeDisabled();
   });
 
+  // feature: EDIT-10, EDIT-24
   it("retargetBubble_isOneUndoStep", async () => {
     const bubble = await mountSmokeWithDesignBubble();
     const beforeTailY = bubbleTailY1();
@@ -5409,6 +5511,7 @@ describe("Sidebar bubble retarget handle", () => {
     expect(bubble.style.left).toBeTruthy();
   });
 
+  // feature: VIEW-16, EDIT-24
   it("retargetBubble_clearsExplanationWhenCommitSucceeds", async () => {
     const path = "/tmp/sidebar-bubbles/retarget-explain.json";
     await mountApp(
@@ -5438,6 +5541,7 @@ describe("Sidebar bubble retarget handle", () => {
     );
   });
 
+  // feature: VIEW-16, EDIT-24
   it("retargetBubble_keepsExplanationBandDuringDrag", async () => {
     const path = "/tmp/sidebar-bubbles/retarget-explain-drag.json";
     await mountApp(
@@ -5496,6 +5600,7 @@ describe("Sidebar bubble retarget handle", () => {
     );
   });
 
+  // feature: VIEW-16, EDIT-24
   // spec: EDIT-24-RET-MISS
   it("retargetBubble_dropOutsideRadiusKeepsExplanationBand", async () => {
     const path = "/tmp/sidebar-bubbles/retarget-explain-miss.json";
@@ -5556,6 +5661,7 @@ describe("Sidebar bubble retarget handle", () => {
     return parent;
   }
 
+  // feature: EDIT-24, NAV-04
   it("bubbleOnBubble_expandRestoresChildOffset", async () => {
     const path = "/tmp/sidebar-bubbles/expand-keeps-offset.json";
     await mountApp(
@@ -5604,6 +5710,7 @@ describe("Sidebar bubble retarget handle", () => {
     expect(screen.getByText("親吹き出し")).toBeTruthy();
   }, 15000);
 
+  // feature: EDIT-24, NAV-04
   it("bubbleOnBubble_expandKeepsDraggedChildOffset", async () => {
     const path = "/tmp/sidebar-bubbles/expand-keeps-dragged-offset.json";
     await mountApp(
@@ -5671,6 +5778,7 @@ describe("Sidebar bubble retarget handle", () => {
     expect(screen.getByText("親吹き出し")).toBeTruthy();
   }, 15000);
 
+  // feature: EDIT-24, NAV-04
   it("bubbleOnBubble_collapseParent_hidesChildDom_keepsTwoBubblesInDocument", async () => {
     const parent = await mountBubbleChainForDelete();
     expect(bubbleByText("子吹き出し")).toBeTruthy();
@@ -5688,6 +5796,7 @@ describe("Sidebar bubble retarget handle", () => {
     expect(doc.bubbles).toHaveLength(2);
   });
 
+  // feature: EDIT-10, EDIT-24
   // spec: EDIT-24-DEL-WITH-DESCENDANTS
   it("deleteBubble_withChildren_removesDescendantsWithoutDialog", async () => {
     const parent = await mountBubbleChainForDelete();
@@ -5704,6 +5813,7 @@ describe("Sidebar bubble retarget handle", () => {
     expect(doc.bubbles ?? []).toHaveLength(0);
   });
 
+  // feature: EDIT-10, EDIT-24
   // spec: EDIT-24-DEL-WITH-DESCENDANTS
   it("deleteBubble_withChildren_undoRestoresAllInOneStep", async () => {
     const parent = await mountBubbleChainForDelete();
@@ -5725,6 +5835,7 @@ describe("Sidebar bubble retarget handle", () => {
     );
   });
 
+  // feature: EDIT-24
   it("bubbleOnBubble_dropOnSelfReverts", async () => {
     const path = "/tmp/sidebar-bubbles/retarget-cycle.json";
     await mountApp(
@@ -5768,6 +5879,7 @@ describe("Sidebar bubble retarget handle", () => {
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   });
 
+  // feature: EDIT-24
   it("sidebarChildRetarget_showsFourBarCandidates", async () => {
     const path = "/tmp/sidebar-bubbles/child-bar-candidates.json";
     await mountApp({ path, contents: scheduleJsonOneTaskWithChildBubble() }, invoke);
@@ -5844,6 +5956,7 @@ describe("Sidebar bubble retarget handle", () => {
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   }, 15000);
 
+  // feature: EDIT-10, EDIT-24
   it("sidebarChildRetarget_dropOnRightMidpointCommitsBar", async () => {
     const path = "/tmp/sidebar-bubbles/child-bar-commit.json";
     await mountApp({ path, contents: scheduleJsonOneTaskWithChildBubble() }, invoke);
@@ -5925,6 +6038,7 @@ describe("Sidebar bubble retarget handle", () => {
     throw new Error("unselected sidebar task row missing");
   }
 
+  // feature: EDIT-24
   // spec: EDIT-24-DRAG-BLOCK-OTHERS
   it("sidebarBubble_dragBlocksOtherBubbleHoverAndPress", async () => {
     const path = "/tmp/sidebar-bubbles/drag-blocks-other.json";
@@ -6049,6 +6163,7 @@ describe("Sidebar bubble retarget handle", () => {
     ).toHaveLength(0);
   }, 15000);
 
+  // feature: EDIT-24
   it("sidebarBubble_retargetCandidateActivatesWhileOtherBubbleDoesNot", async () => {
     const path = "/tmp/sidebar-bubbles/retarget-blocks-other.json";
     await mountApp(
@@ -6158,6 +6273,7 @@ describe("Sidebar bubble retarget handle", () => {
     ).toHaveLength(0);
   }, 15000);
 
+  // feature: EDIT-24
   it("sidebarRowRetarget_showsFourBarCandidates", async () => {
     const path = "/tmp/sidebar-bubbles/row-bar-candidates.json";
     await mountApp({ path, contents: scheduleJsonOneTaskWithRowBubble() }, invoke);
