@@ -102,13 +102,14 @@ describe("taskBarInsideLabelLayout", () => {
   it("returns no inside layout when the name is not drawn inside the bar", () => {
     const dims = { barWidth: 120, barHeight: 20, tentative: true, measureWidth: testMeasure };
 
+    const inside = layoutTaskBarInsideLabel({ ...dims, insideText: "設計" });
+    expect(inside.drawnText).toBe("設計");
+    expect(inside.knockout).not.toBeNull();
+
     const empty = layoutTaskBarInsideLabel({ ...dims, insideText: null });
     expect(empty.drawnText).toBeNull();
     expect(empty.textWidth).toBe(0);
     expect(empty.knockout).toBeNull();
-
-    const inside = layoutTaskBarInsideLabel({ ...dims, insideText: "設計" });
-    expect(inside.drawnText).toBe("設計");
   });
 
   it("keeps knockout geometry independent of color scheme", () => {
