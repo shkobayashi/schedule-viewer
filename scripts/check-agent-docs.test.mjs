@@ -534,6 +534,18 @@ test("collectAgentsHistoryErrors fails when AGENTS.md contains PR 1", () => {
   );
 });
 
+test("collectAgentsHistoryErrors fails when AGENTS.md contains PR #1", () => {
+  const root = tempRepoRoot();
+  fs.writeFileSync(path.join(root, "AGENTS.md"), "See PR #1.\n");
+  const errors = collectAgentsHistoryErrors(root);
+  assert.ok(
+    errors.some(
+      (e) => e.includes("AGENTS.md") && e.includes("finished PR history"),
+    ),
+    errors.join("; "),
+  );
+});
+
 test("collectAgentsHistoryErrors fails when AGENTS.md contains フェーズ分け", () => {
   const root = tempRepoRoot();
   fs.writeFileSync(
