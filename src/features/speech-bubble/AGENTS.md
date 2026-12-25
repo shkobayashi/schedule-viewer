@@ -111,7 +111,7 @@ model・hooks・components・operations・test・docs の分担と依存の向�
 | [test/chartLinkBubblesAppHarness.ts](test/chartLinkBubblesAppHarness.ts) | 線の吹き出しのアプリ試験用に、マウントと操作の補助を置く。 |
 | [test/chartMilestoneBubblesAppHarness.ts](test/chartMilestoneBubblesAppHarness.ts) | マイルストン吹き出しのアプリ試験用に、マウントと操作の補助を置く。 |
 | [test/expectExpandedBubbleBorderWidths.ts](test/expectExpandedBubbleBorderWidths.ts) | 展開中の吹き出し枠の太さを、試験で同じ見方で確かめる。 |
-| [test/ftMatrixCases.ts](test/ftMatrixCases.ts) | 主 FT の it.each 表を、既定では sidebar と bar だけに絞り、test:ft-full で全5か所に戻す。 |
+| [test/ftMatrixCases.ts](test/ftMatrixCases.ts) | 主 FT の it.each 表を、既定では sidebar と bar だけに絞り、FULL_FT_MATRIX=1 で全5か所に戻す。 |
 <!-- feature-file-index:end -->
 
 ## 作業の進め方
