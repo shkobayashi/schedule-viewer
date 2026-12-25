@@ -200,7 +200,7 @@ function renderChartLink(
     },
     bandVisible: false,
     pxPerDay: 8,
-    origin: new Date(Date.UTC(2026, 0, 1)),
+    origin: CHART_LINK_CHROME_ORIGIN,
     diamondSize: 12,
     collapsedBubbleIds: options.collapsedBubbleIds ?? new Set(),
     bubblesHidden: options.bubblesHidden ?? false,

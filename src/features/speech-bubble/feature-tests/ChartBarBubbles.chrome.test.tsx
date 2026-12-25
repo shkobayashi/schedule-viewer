@@ -300,7 +300,7 @@ function renderChart(
     },
     bandVisible: false,
     pxPerDay: 22,
-    origin: new Date(Date.UTC(2026, 0, 1)),
+    origin: CHART_BAR_CHROME_ORIGIN,
     diamondSize: 12,
     collapsedBubbleIds: options.collapsedBubbleIds ?? new Set(),
     bubblesHidden: options.bubblesHidden ?? false,
