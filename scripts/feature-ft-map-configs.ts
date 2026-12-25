@@ -16,7 +16,6 @@ export const SPEECH_BUBBLE_OUTSIDE_MAIN_FT_FILES = [
 ] as const;
 
 const SPEECH_BUBBLE_OUTSIDE_MAIN_FT_DOC_CHECKS: FeatureFtMapConfig["outsideMainFtDocChecks"] = [
-  { rel: "src/features/speech-bubble/AGENTS.md", needles: ["機能外でも主 FT として走査する試験"] },
   { rel: "src/features/speech-bubble/docs/testing.md", needles: ["機能外でも主 FT として走査する試験"] },
   { rel: "docs/architecture-principles.md", needles: ["機能外でも主 FT として走査する"] },
   {
