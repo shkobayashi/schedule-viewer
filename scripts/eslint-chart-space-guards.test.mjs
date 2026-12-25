@@ -47,6 +47,8 @@ const timelineFile = "src/components/Timeline.tsx";
 const chartBarBubbleLayoutFile =
   "src/features/speech-bubble/model/chartBarBubbleLayout.ts";
 const bubbleLayoutFile = "src/features/speech-bubble/model/bubbleLayout.ts";
+const chartBarBubblesFile =
+  "src/features/speech-bubble/components/ChartBarBubbles.tsx";
 const chartVerticalMapFile =
   "src/shared/chart-space/model/chartVerticalMap.ts";
 const chartBubbleViewportFile =
@@ -109,6 +111,58 @@ describe("chart-space eslint rules (RuleTester)", () => {
         code: "contentYToViewportY(row.y, scrollY);",
         filename: bubbleLayoutFile,
       },
+      {
+        code: "viewportYToContentY(viewY, scrollY);",
+        filename: bubbleLayoutFile,
+      },
+      {
+        code: "const o = { scrollY: params.scrollY };",
+        filename: bubbleLayoutFile,
+      },
+      {
+        code: "const o = { scrollY };",
+        filename: bubbleLayoutFile,
+      },
+      {
+        code: "const o = { scrollY: options.scrollY ?? 0 };",
+        filename: bubbleLayoutFile,
+      },
+      {
+        code: "foo(scrollY);",
+        filename: bubbleLayoutFile,
+      },
+      {
+        code: "foo(scrollY ?? 0);",
+        filename: bubbleLayoutFile,
+      },
+      {
+        code: "contentYToViewportY(row.y, scrollY ?? 0);",
+        filename: bubbleLayoutFile,
+      },
+      {
+        code: "useMemo(() => 0, [scrollY]);",
+        filename: bubbleLayoutFile,
+      },
+      {
+        code: "useCallback(() => 0, [scrollY]);",
+        filename: bubbleLayoutFile,
+      },
+      {
+        code: "useEffect(() => {}, [scrollY]);",
+        filename: bubbleLayoutFile,
+      },
+      {
+        code: "function f(params: { scrollY: number }) { const { scrollY } = params; return contentYToViewportY(1, scrollY); }",
+        filename: bubbleLayoutFile,
+      },
+      {
+        code: "function ChartBarBubbles({ scrollY }: { scrollY: number }) { return contentYToViewportY(1, scrollY); }",
+        filename: chartBarBubblesFile,
+      },
+      {
+        code: "const el = <Foo scrollY={scrollY} />;",
+        filename: chartBarBubblesFile,
+      },
     ],
     invalid: [
       {
@@ -124,6 +178,51 @@ describe("chart-space eslint rules (RuleTester)", () => {
       {
         code: "const a = row.y - env.scrollY;",
         filename: chartBarBubbleLayoutFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+      {
+        code: "y += scrollY;",
+        filename: bubbleLayoutFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+      {
+        code: "y -= scrollY;",
+        filename: bubbleLayoutFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+      {
+        code: "function f({ scrollY: sy }) { return y - sy; }",
+        filename: bubbleLayoutFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+      {
+        code: "const sy = scrollY as number; const a = y - sy;",
+        filename: bubbleLayoutFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+      {
+        code: "const a = y - env['scrollY'];",
+        filename: bubbleLayoutFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+      {
+        code: "((a,b)=>a-b).bind(null)(y, scrollY);",
+        filename: bubbleLayoutFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+      {
+        code: "const a = scrollY ?? other;",
+        filename: bubbleLayoutFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+      {
+        code: "const a = (scrollY ?? 0) + 1;",
+        filename: bubbleLayoutFile,
+        errors: [{ messageId: "forbidden" }],
+      },
+      {
+        code: "useMemo(() => 0, [scrollY + 1]);",
+        filename: bubbleLayoutFile,
         errors: [{ messageId: "forbidden" }],
       },
     ],
