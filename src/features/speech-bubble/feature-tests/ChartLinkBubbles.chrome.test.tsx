@@ -9,6 +9,8 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ChartLinkBubbles } from "../components/ChartLinkBubbles";
+import { ChartSpaceProvider } from "../../../shared/chart-space/components/ChartSpaceProvider";
+import { createChartSpace } from "../../../shared/chart-space/model/chartDateScale";
 import { shouldCaptureNodeForMcp } from "../../../model/captureMainForMcp";
 import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
 import { connectionArcGeometry } from "../../../model/connections";
@@ -67,6 +69,8 @@ import type { McpScreenRequest } from "../../../model/mcpScreenBridgeSnap";
 
 const TASK_A = CHART_LINK_TASK_A;
 const TASK_B = CHART_LINK_TASK_B;
+const CHART_LINK_CHROME_ORIGIN = new Date(Date.UTC(2026, 0, 1));
+const CHART_LINK_CHROME_PX_PER_DAY = 8;
 const TASK_C = CHART_LINK_TASK_C;
 const PRED_BUBBLE = CHART_LINK_PRED_BUBBLE;
 const CONN_BUBBLE = CHART_LINK_CONN_BUBBLE;
@@ -201,24 +205,32 @@ function renderChartLink(
     collapsedBubbleIds: options.collapsedBubbleIds ?? new Set(),
     bubblesHidden: options.bubblesHidden ?? false,
   });
+  const scrollX = options.scrollX ?? 0;
+  const chartSpace = createChartSpace({
+    origin: CHART_LINK_CHROME_ORIGIN,
+    pxPerDay: CHART_LINK_CHROME_PX_PER_DAY,
+    scrollX,
+  });
   return render(
-    <ChartLinkBubbles
-      bubbles={bubbles}
-      linkPolylines={polylines}
-      scrollX={options.scrollX ?? 0}
-      viewportWidth={800}
-      viewportHeight={400}
-      uiScale={options.uiScale ?? 1}
-      selectedBubbleId={selectedId}
-      onSelectedBubbleIdChange={() => {}}
-      onBubbleContextMenu={() => {}}
-      collapsedBubbleIds={options.collapsedBubbleIds}
-      bubblesHidden={options.bubblesHidden}
-      chartRetargetContext={chartRetargetContext}
-      canEditDocument={options.canEditDocument ?? options.selected === true}
-      speechBubbleEditingId={null}
-      onCommitSpeechBubbleRetarget={() => undefined}
-    />,
+    <ChartSpaceProvider value={chartSpace}>
+      <ChartLinkBubbles
+        bubbles={bubbles}
+        linkPolylines={polylines}
+        scrollX={scrollX}
+        viewportWidth={800}
+        viewportHeight={400}
+        uiScale={options.uiScale ?? 1}
+        selectedBubbleId={selectedId}
+        onSelectedBubbleIdChange={() => {}}
+        onBubbleContextMenu={() => {}}
+        collapsedBubbleIds={options.collapsedBubbleIds}
+        bubblesHidden={options.bubblesHidden}
+        chartRetargetContext={chartRetargetContext}
+        canEditDocument={options.canEditDocument ?? options.selected === true}
+        speechBubbleEditingId={null}
+        onCommitSpeechBubbleRetarget={() => undefined}
+      />
+    </ChartSpaceProvider>,
   ).container;
 }
 

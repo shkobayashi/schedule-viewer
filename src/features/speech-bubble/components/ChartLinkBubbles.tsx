@@ -1,6 +1,7 @@
-// 責務: 前後線と繋がり線の吹き出しについて、線専用の位置計算とデータを共通層へ渡す。
+// 責務: 前後線と繋がり線の吹き出しについて、表示座標の錨を受け取り線専用の位置計算とデータを共通層へ渡す。
 
 import { useMemo } from "react";
+import { useChartSpace } from "../../../shared/chart-space/components/useChartSpace";
 import type { SpeechBubbleKindResolver } from "./SpeechBubbleLayer";
 import {
   ChartSpeechBubbleLayer,
@@ -66,6 +67,8 @@ export function ChartLinkBubbles({
   hoveredBubbleIdRef,
   bubbleBorderWidth = "standard",
 }: ChartLinkBubblesProps) {
+  const chartSpace = useChartSpace();
+  // linkPolylines の points の x はチャート表示座標（scrollX 適用済み）。日付×pxPerDay や scrollX の引き算で x を作り直さない。
   const layoutEnv = useMemo(
     () =>
       chartLinkBubbleLayoutEnvFromTimeline({
@@ -80,6 +83,7 @@ export function ChartLinkBubbles({
       }),
     [
       bubblesHidden,
+      chartSpace,
       collapsedBubbleIds,
       linkPolylines,
       scrollX,

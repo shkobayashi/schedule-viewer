@@ -38,6 +38,7 @@ export type ChartBarBubbleLayoutEnv = {
   hiddenIndexes: readonly number[];
   stickyDraws: readonly StickyDraw[];
   scale: number;
+  /** ライブ経路では x/right がチャート表示座標（scrollX 適用済み）。 */
   liveAnchors: ReadonlyMap<ScheduleId, TimelineLiveAnchor>;
   /** `liveAnchors` の x/right がチャート表示座標（`dateToX` が scrollX を差し引いたあと）なら true。書き出しは false。 */
   barXInViewportCoordinates: boolean;

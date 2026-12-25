@@ -32,6 +32,7 @@ import type {
 } from "../../../model/types";
 
 export type ChartLinkBubbleLayoutEnv = {
+  /** ライブ経路では points の x がチャート表示座標（scrollX 適用済み）。 */
   linkPolylines: readonly TimelineLinkPolyline[];
   scrollX: number;
   viewportWidth: number;

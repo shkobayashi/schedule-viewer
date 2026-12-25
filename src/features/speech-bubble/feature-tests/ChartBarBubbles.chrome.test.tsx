@@ -9,6 +9,8 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ChartBarBubbles } from "../components/ChartBarBubbles";
+import { ChartSpaceProvider } from "../../../shared/chart-space/components/ChartSpaceProvider";
+import { createChartSpace } from "../../../shared/chart-space/model/chartDateScale";
 import { shouldCaptureNodeForMcp } from "../../../model/captureMainForMcp";
 import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
 import { categoryCollapseKey, computeVisibleRows } from "../../../model/rows";
@@ -69,6 +71,8 @@ import type { McpScreenRequest } from "../../../model/mcpScreenBridgeSnap";
 
 const TASK_A = CHART_BAR_TASK_A;
 const TASK_B = CHART_BAR_TASK_B;
+const CHART_BAR_CHROME_ORIGIN = new Date(Date.UTC(2026, 0, 1));
+const CHART_BAR_CHROME_PX_PER_DAY = 22;
 const BUBBLE = CHART_BAR_BUBBLE;
 const CHILD = CHART_BAR_CHILD;
 const CAT_COLLAPSED = CHART_BAR_CAT_COLLAPSED;
@@ -301,30 +305,37 @@ function renderChart(
     collapsedBubbleIds: options.collapsedBubbleIds ?? new Set(),
     bubblesHidden: options.bubblesHidden ?? false,
   });
+  const chartSpace = createChartSpace({
+    origin: CHART_BAR_CHROME_ORIGIN,
+    pxPerDay: CHART_BAR_CHROME_PX_PER_DAY,
+    scrollX,
+  });
   return render(
-    <ChartBarBubbles
-      bubbles={bubbles}
-      rows={rows}
-      scrollX={options.scrollX ?? 0}
-      scrollY={0}
-      viewportWidth={800}
-      viewportHeight={400}
-      rowHeight={32}
-      barHeight={14}
-      sticky={{ draws: [], hiddenIndexes: [], clipTop: 0 }}
-      uiScale={options.uiScale ?? 1}
-      liveAnchors={anchors}
-      selectedBubbleId={options.selected ? bubbles[0]?.id ?? null : null}
-      onSelectedBubbleIdChange={options.onSelectedBubbleIdChange ?? (() => {})}
-      linkMode={options.linkMode}
-      onBubbleContextMenu={() => {}}
-      collapsedBubbleIds={options.collapsedBubbleIds}
-      bubblesHidden={options.bubblesHidden}
-      chartRetargetContext={chartRetargetContext}
-      canEditDocument={options.selected === true}
-      speechBubbleEditingId={null}
-      onCommitSpeechBubbleRetarget={() => undefined}
-    />,
+    <ChartSpaceProvider value={chartSpace}>
+      <ChartBarBubbles
+        bubbles={bubbles}
+        rows={rows}
+        scrollX={options.scrollX ?? 0}
+        scrollY={0}
+        viewportWidth={800}
+        viewportHeight={400}
+        rowHeight={32}
+        barHeight={14}
+        sticky={{ draws: [], hiddenIndexes: [], clipTop: 0 }}
+        uiScale={options.uiScale ?? 1}
+        liveAnchors={anchors}
+        selectedBubbleId={options.selected ? bubbles[0]?.id ?? null : null}
+        onSelectedBubbleIdChange={options.onSelectedBubbleIdChange ?? (() => {})}
+        linkMode={options.linkMode}
+        onBubbleContextMenu={() => {}}
+        collapsedBubbleIds={options.collapsedBubbleIds}
+        bubblesHidden={options.bubblesHidden}
+        chartRetargetContext={chartRetargetContext}
+        canEditDocument={options.selected === true}
+        speechBubbleEditingId={null}
+        onCommitSpeechBubbleRetarget={() => undefined}
+      />
+    </ChartSpaceProvider>,
   ).container;
 }
 
