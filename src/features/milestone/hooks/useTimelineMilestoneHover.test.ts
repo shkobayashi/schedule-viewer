@@ -88,6 +88,7 @@ describe("useTimelineMilestoneHover", () => {
     rerender(input);
 
     expect(result.current.milestoneHover).not.toBeNull();
+    expect(result.current.milestoneDateChipHover).not.toBeNull();
 
     const hiddenLayout = layoutMilestoneBand(
       [{ id: GRP, name: "G" }],

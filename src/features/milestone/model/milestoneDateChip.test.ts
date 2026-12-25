@@ -237,6 +237,14 @@ describe("resolveMilestoneDateChipHover", () => {
       pxPerDay: fixture.pxPerDay,
       scrollX: 0,
     });
+    const onBand = resolveMilestoneDateChipHover(
+      MS_A,
+      band,
+      milestoneLaneHeight,
+      milestoneDiamondSize,
+      space.dateToViewportX,
+    );
+    expect(onBand).not.toBeNull();
     expect(
       resolveMilestoneDateChipHover(
         "00000000-0000-4000-8000-000000009999",

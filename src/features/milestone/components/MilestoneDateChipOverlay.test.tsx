@@ -323,17 +323,31 @@ describe("MilestoneDateChipOverlay", () => {
       milestoneBandHeight: 52,
     });
 
-    render(
+    const chip = {
+      text: "4/1",
+      anchorX: 100,
+      anchorY: bandStageY(10),
+    };
+    const commonProps = {
+      chartWidth: 400,
+      fontSize: 11,
+      padX: 4,
+      padY: 2,
+      gap: 4,
+      chart,
+    };
+
+    const { rerender } = render(
       <ChartSpaceProvider value={space}>
-        <MilestoneDateChipOverlay
-          chip={null}
-          chartWidth={400}
-          fontSize={11}
-          padX={4}
-          padY={2}
-          gap={4}
-          chart={chart}
-        />
+        <MilestoneDateChipOverlay chip={chip} {...commonProps} />
+      </ChartSpaceProvider>,
+    );
+
+    expect(document.querySelector(".milestone-date-chip")).not.toBeNull();
+
+    rerender(
+      <ChartSpaceProvider value={space}>
+        <MilestoneDateChipOverlay chip={null} {...commonProps} />
       </ChartSpaceProvider>,
     );
 
