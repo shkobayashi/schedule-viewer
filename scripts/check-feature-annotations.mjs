@@ -377,7 +377,11 @@ export function collectFeatureAnnotationErrors(root) {
     );
   }
 
-  errors.push(...collectAutoListMatchedRowAnnotationErrors(root));
+  errors.push(
+    ...collectAutoListMatchedRowAnnotationErrors(root, {
+      leftoverListIds: new Set(Object.keys(LEFTOVER_AUTO_LIST_ID_EXCEPTIONS)),
+    }),
+  );
 
   return errors;
 }

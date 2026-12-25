@@ -1,8 +1,8 @@
 /**
  * docs/test-spec.md 自動テスト一覧の照合できた行と // feature: 注釈の整合（一時検査）。
  */
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import ts from "typescript";
 import {
   parseFeatureIdsFromAutoListCell,
@@ -44,12 +44,15 @@ export const AUTO_LIST_ROW_SKIPS: SkipRow[] = [
     file: "scheduleFilterPersistence.test.ts",
     test: "`version` 2 の `fieldFilters`、`version` 1 は追加項目が空、ほかの条件は戻る、`fieldFilters` 全体が壊れたときは初期値",
   },
-  { file: "taskFields.test.ts", test: "定義なし・五型・拒否・1キー更新・複製" },
+  {
+    file: "taskFields.test.ts",
+    test: "定義なし・五型・拒否・1キー更新・複製・`normalizeScheduleFieldsForValidation`",
+  },
   { file: "fieldDefinitionEdit.test.ts", test: "キー採番・削除で値落下・候補の揃えと型変更・閉じる検証" },
   { file: "fieldExtensionMerge.test.ts", test: "合成キーと拡張同士の衝突" },
   { file: "fieldExtensionEdit.test.ts", test: "新規拡張の検証通過・プラグイン ID 拒否・項目 ID の反映" },
   { file: "scheduleSemantics.test.ts", test: "`fieldValues on outline-only tasks`" },
-  { file: "taskTodos.test.ts", test: "`floors fractional progress`" },
+  { file: "taskTodos.test.ts", test: "`floors fractional progress` など" },
   {
     file: "screenContext.test.ts",
     test: "`respects lineage and still returns selected task outside filter`",
@@ -84,81 +87,6 @@ export const AUTO_LIST_ROW_SKIPS: SkipRow[] = [
   { file: "", test: "`jsonSkills.test.ts`" },
   { file: "", test: "`screen_tool_rejects_window_on_open_windows`" },
   { file: "", test: "`screen_tool_rejects_window_on_replace_schedule`" },
-  { file: "scripts/how-to-citations.test.mjs", test: "duplicate manual headings use github-slugger -1 suffix" },
-  { file: "tasks.test.ts", test: "categoriesAfterTaskEdit colorId" },
-  { file: "assigneeIds.test.ts", test: "maps null, string, and array" },
-  { file: "rows.test.ts", test: "taskMatchesFilter assignee" },
-  { file: "taskColorId.test.ts", test: "applyTaskColorId" },
-  { file: "baselineDiffsConnections.test.ts", test: "classifies screen-only removal as 画面のみ" },
-  { file: "baselineDiffsBubbles.test.ts", test: "mergeBaselineBubbles の両側削除・画面のみ追加・衝突" },
-  { file: "speechBubbleValidate.test.ts", test: "validateBubbles（参照切れ・重複 id・幅）" },
-  { file: "bubbleScheduleDiff.test.ts", test: "appendBubbleScheduleDiff の追加・変更・削除" },
-  { file: "scheduleFilterPersistence.test.ts", test: "collapsedBubbleIds persistence ブロック" },
-  {
-    file: "regression/AddSpeechBubbleTargetsScrolled.dom.test.tsx",
-    test: "addSpeechBubble_sidebarRow_scrolledSetsLiteralAttach",
-  },
-  {
-    file: "AddSpeechBubbleTargets.dom.test.tsx",
-    test: "addSpeechBubble_sidebarRow_setsTargetAndOneUndo",
-  },
-  {
-    file: "useMcpScreenBridge.dom.test.tsx",
-    test: "listen の解決前に unmount すると",
-  },
-  {
-    file: "explainOverlayLayout.test.ts",
-    test: "buildExplanationOverlayGeometry_clipsTaskBarToDate",
-  },
-  {
-    file: "explainOverlayPatterns.test.ts",
-    test: "parseExplanationPatterns_acceptsValidPattern",
-  },
-  {
-    file: "scheduleDiff.test.ts",
-    test: "formatScheduleDiff fieldValues の shows changed field values",
-  },
-  { file: "screenContext.test.ts", test: "field catalog in MCP payloads" },
-  { file: "screenContext.test.ts", test: "color catalog in MCP payloads" },
-  {
-    file: "screenContext.test.ts",
-    test: "current_schedule JSON shape の has no top-level fields",
-  },
-  {
-    file: "scheduleDiff.test.ts",
-    test: "formatScheduleDiff outline storage（shows todo list changes",
-  },
-  {
-    file: "baselineMergeReview.test.ts",
-    test: "buildBaselineMergeReview outline storage（shows todo fields",
-  },
-  { file: "hierarchyCrud.test.ts", test: "appendLegacyHeadingFromToolbar" },
-  { file: "outlineCrud.test.ts", test: "appendOutlineHeadingAtLevel three and four levels" },
-  {
-    file: "App.dom.test.tsx",
-    test: "TC-SET-08m: hides 項目を編集 when workspace statuses are absent",
-  },
-  {
-    file: "fileSaveFlow.dom.test.tsx",
-    test: "discard on close deletes the recovery file",
-  },
-  { file: "scheduleWindowCloseIntent.test.ts", test: "isQuitEquivalentWindowClose" },
-  {
-    file: "window_session.rs",
-    test: "applyOpenedFile bumps the timeline path epoch and zeros scroll",
-  },
-  {
-    file: "autoUpdate.test.ts",
-    test: "treats on as enabled、localStorage の読み書き",
-  },
-  {
-    file: "storeDistribution.test.ts",
-    test: "readStoreDistribution が Tauri で is_store_distribution を呼ぶ",
-  },
-  {
-    file: "screenContext.test.ts",
-    test: "mcpMembersForReadTools（設定ファイル読込成功",
-  },
 ];
 
 function stripBackticks(cell: string): string {
@@ -303,6 +231,7 @@ function resolveVitestFileRel(root: string, fileCell: string): string | null {
     `src/model/${base}`,
     `src/components/${base}`,
     `src/hooks/${base}`,
+    `src/features/speech-bubble/model/${base}`,
     `src/features/speech-bubble/${base}`,
     `src/features/speech-bubble/feature-tests/${base}`,
     `src/features/speech-bubble/feature-tests/regression/${base.replace(/^regression\//, "")}`,
@@ -325,7 +254,6 @@ function walkFindFile(root: string, dir: string, baseName: string): string | nul
   if (!existsSync(abs)) return null;
   for (const entry of readdirSync(abs, { withFileTypes: true })) {
     const rel = `${dir}/${entry.name}`.replace(/\\/g, "/");
-    const full = join(root, rel);
     if (entry.isDirectory()) {
       if (entry.name === "node_modules" || entry.name === "target") continue;
       const nested = walkFindFile(root, rel, baseName);
@@ -357,11 +285,64 @@ const jsAnalysisCache = new Map<string, JsAnalysisEntry>();
 const LIST_SEGMENT_ALIASES: Readonly<Record<string, string>> = {
   重複拒否: "rejects duplicate ids",
   正規化: "reads legacy assigneeId string on tasks",
-  "uses patch colorId": "uses patch colorId and copies source when patch omits colorId",
+};
+
+type ListNameSegment = {
+  name: string;
+  duplicateScope: boolean;
+  nestedDescribe: string | null;
+  optional: boolean;
 };
 
 const SCAN_TEST_ROOTS = ["src", "scripts", "src-tauri"];
 const TEST_FILE_PATTERN = /\.(test|spec)\.(tsx?|mts|mjs|cjs|js)$/;
+
+function bindingsFromDescribeTitleInSource(
+  rel: string,
+  describeTitle: string,
+  source: string,
+): TestBinding[] {
+  const lines = source.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const header = lines[i].match(/describe\s*\(\s*["']([^"']+)["']/);
+    if (header == null || !vitestNameMatches(describeTitle, header[1])) continue;
+    const tests: string[] = [];
+    for (let j = i + 1; j < lines.length; j++) {
+      if (/^\s*describe\s*\(/.test(lines[j])) break;
+      const itLine = lines[j].match(/^\s*(?:it|test)\s*\(\s*["']([^"']+)["']/);
+      if (itLine != null) tests.push(itLine[1]);
+    }
+    return tests.map((testName) => ({ rel, testName }));
+  }
+  return [];
+}
+
+function supplementDescribeBlocksFromLines(
+  content: string,
+  describeBlocks: JsAnalysisEntry["describeBlocks"],
+): void {
+  const lines = content.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const header = lines[i].match(/describe\s*\(\s*["']([^"']+)["']/);
+    if (header == null) continue;
+    const title = header[1];
+    const tests: string[] = [];
+    for (let j = i + 1; j < lines.length; j++) {
+      if (/^\s*describe\s*\(/.test(lines[j])) break;
+      const itLine = lines[j].match(/^\s*(?:it|test)\s*\(\s*["']([^"']+)["']/);
+      if (itLine != null) tests.push(itLine[1]);
+    }
+    if (tests.length === 0) continue;
+    const existing = describeBlocks.find((block) => block.title === title);
+    if (existing != null) {
+      if (existing.tests.length === 0) {
+        existing.tests = [...new Set(tests)];
+      }
+      continue;
+    }
+    describeBlocks.push({ title, tests: [...new Set(tests)] });
+  }
+}
 
 function parseEachCall(expr: ts.Expression): boolean {
   if (!ts.isPropertyAccessExpression(expr) || expr.name.text !== "each") return false;
@@ -689,6 +670,14 @@ function getJsAnalysis(root: string, rel: string): JsAnalysisEntry {
     ts.forEachChild(node, visit);
   };
   visit(sf);
+  for (const match of content.matchAll(
+    /^\s*(?:it|test)(?:\.skip)?\s*\(\s*(["'`])([^"'`]+)\1/gm,
+  )) {
+    if (!testOccurrences.some((entry) => entry.name === match[2])) {
+      testOccurrences.push({ name: match[2] });
+    }
+  }
+  supplementDescribeBlocksFromLines(content, describeBlocks);
   const entry: JsAnalysisEntry = { testOccurrences, eachTitleOccurrences, describeBlocks };
   jsAnalysisCache.set(absolute, entry);
   return entry;
@@ -779,21 +768,87 @@ function rustModuleToFile(moduleCell: string): string {
 }
 
 function normalizeListSegment(segment: string): string {
-  let part = segment.trim();
-  part = part.replace(/^duplicate\s+/i, "");
-  return stripBackticks(part).trim();
+  return stripBackticks(segment).trim();
 }
 
-function parseTestNamesFromCell(testCell: string): string[] {
+function listSegmentOptional(part: string): boolean {
+  const trimmed = part.trim();
+  if (trimmed.includes("`")) return false;
+  if (/^duplicate\s+/i.test(trimmed)) return false;
+  const bare = stripBackticks(trimmed);
+  if (bare in LIST_SEGMENT_ALIASES) return false;
+  if (/の/.test(bare) && !/[A-Za-z_/]/.test(bare)) return true;
+  if (/[A-Za-z][\w$.]*(?:\s|$)/.test(bare) || bare.includes("_")) return false;
+  return true;
+}
+
+function finishSegment(part: string, duplicateScope: boolean): ListNameSegment {
+  const trimmed = part.trim();
+  const optional = listSegmentOptional(part);
+  const modSummary = optional
+    ? null
+    : (trimmed.match(/^`([^`]+)`\s*の\s*.+$/) ??
+      trimmed.match(/^([A-Za-z_$][\w$.]*)\s*の\s*.+$/));
+  let name = modSummary != null ? modSummary[1].trim() : normalizeListSegment(part);
+  name = name.replace(/（[^）]*）/g, "").trim();
+  name = name.replace(/\s*ブロック\s*$/, "").trim();
+  return {
+    name,
+    duplicateScope,
+    nestedDescribe: null,
+    optional,
+  };
+}
+
+export function parseListNameSegments(testCell: string): ListNameSegment[] {
   const hint = extractFileHintFromTestCell(testCell);
-  const singleBacktick = testCell.trim().match(/^`([^`]+)`$/);
+  const trimmedCell = testCell.trim();
+  const summaryBeforeBacktickSplit = trimmedCell.match(/^`?([^`（]+)`?\s*（/);
+  if (summaryBeforeBacktickSplit != null && !trimmedCell.includes(" / ")) {
+    return [finishSegment(summaryBeforeBacktickSplit[1], false)];
+  }
+  if (trimmedCell.includes("、`")) {
+    const inner =
+      trimmedCell.startsWith("`") && trimmedCell.endsWith("`")
+        ? trimmedCell.slice(1, -1)
+        : trimmedCell;
+    return inner
+      .split("、`")
+      .map((part, index, parts) =>
+        finishSegment(
+          index < parts.length - 1 ? `${part}\`` : part,
+          /^duplicate\s+/i.test(part),
+        ),
+      )
+      .filter((segment) => segment.name.length > 0);
+  }
+  const singleBacktick = trimmedCell.match(/^`([^`]+)`$/);
   if (singleBacktick != null) {
-    return [normalizeListSegment(singleBacktick[1])];
+    return [finishSegment(singleBacktick[1], false)];
+  }
+  const blockRow = trimmedCell.match(/^`([^`]+)`\s*ブロック\s*$/);
+  if (blockRow != null) {
+    return [finishSegment(blockRow[1], false)];
+  }
+  const nestedDescribeIt = trimmedCell.match(/`([^`]+)`\s*の\s*`([^`]+)`/);
+  if (nestedDescribeIt != null && !trimmedCell.includes(" / ")) {
+    return [
+      {
+        name: stripBackticks(nestedDescribeIt[2]).trim(),
+        nestedDescribe: stripBackticks(nestedDescribeIt[1]).trim(),
+        duplicateScope: false,
+        optional: false,
+      },
+    ];
+  }
+  const gaDescribe = trimmedCell.match(/^`([^`]+)`\s*が/);
+  if (gaDescribe != null && !trimmedCell.includes(" / ")) {
+    return [finishSegment(gaDescribe[1], false)];
   }
   let raw = testCell;
   const summaryHead = raw.match(/^`?([^`（]+)`?\s*（/);
   if (summaryHead != null && !raw.includes(" / ")) {
-    return [normalizeListSegment(summaryHead[1])];
+    return [finishSegment(summaryHead[1], false)];
   }
   raw = raw.replace(/（`[^`]+`）/g, "").replace(/（[^）]+）/g, "");
   raw = stripBackticks(raw);
@@ -809,35 +864,39 @@ function parseTestNamesFromCell(testCell: string): string[] {
       if (s.endsWith("_*")) wildcardParts.push(s.slice(0, -1));
       else if (s.length > 0) wildcardParts.push(s);
     }
-    return wildcardParts;
+    return wildcardParts.map((name) => finishSegment(name, false));
+  }
+  if (raw.includes("、") && raw.includes("`") && !raw.includes("および")) {
+    const backtickParts = raw
+      .split(/、(?=`)/)
+      .map((p) => finishSegment(p, /^duplicate\s+/i.test(p)))
+      .filter((segment) => segment.name.length > 0);
+    if (backtickParts.length > 1) return backtickParts;
   }
   if (raw.includes("、") && !raw.includes("および")) {
-    const parts = raw
-      .split("、")
-      .map((p) => normalizeListSegment(p))
-      .filter((p) => p.length > 0 && p !== "など");
-    if (parts.length > 1) return parts;
+    const parts = raw.split("、").filter((p) => p.trim().length > 0 && p.trim() !== "など");
+    if (parts.length > 1) {
+      return parts.map((p) => finishSegment(p, /^duplicate\s+/i.test(p)));
+    }
   }
   if (raw.includes(" / ")) {
     return raw
       .split(" / ")
-      .map((p) => normalizeListSegment(p))
-      .filter((p) => p.length > 0 && p !== "など");
-  }
-  if (raw.includes("、`")) {
-    return raw
-      .split(/、(?=`)/)
-      .map((p) => stripBackticks(p).trim())
-      .filter((p) => p.length > 0);
+      .map((p) => finishSegment(p, /^duplicate\s+/i.test(p)))
+      .filter((segment) => segment.name.length > 0 && segment.name !== "など");
   }
   if (hint == null && raw.includes(" と ")) {
     return raw
       .split(/\s+と\s+/)
-      .map((p) => stripBackticks(p).trim())
-      .filter((p) => p.length > 0 && !p.includes("受け口"));
+      .map((p) => finishSegment(p, false))
+      .filter((segment) => segment.name.length > 0 && !segment.name.includes("受け口"));
   }
   const one = normalizeListSegment(raw);
-  return one.length > 0 ? [one] : [];
+  return one.length > 0 ? [finishSegment(raw, /^duplicate\s+/i.test(raw))] : [];
+}
+
+function parseTestNamesFromCell(testCell: string): string[] {
+  return parseListNameSegments(testCell).map((segment) => segment.name);
 }
 
 function listAllTestFileRels(root: string): string[] {
@@ -861,12 +920,46 @@ function listAllTestFileRels(root: string): string[] {
 
 const allTestFilesCache = new Map<string, string[]>();
 
+type BindingLookupOptions = {
+  duplicateScope?: boolean;
+  nestedDescribe?: string | null;
+};
+
+function bindingsForNestedDescribeIt(
+  root: string,
+  rel: string,
+  describeTitle: string,
+  itName: string,
+): TestBinding[] {
+  const analysis = getJsAnalysis(root, rel);
+  for (const block of analysis.describeBlocks) {
+    if (!vitestNameMatches(describeTitle, block.title)) continue;
+    for (const testName of block.tests) {
+      if (vitestNameMatches(itName, testName)) {
+        return [{ rel, testName }];
+      }
+    }
+  }
+  return [];
+}
+
 function bindingsForListNameInFile(
   root: string,
   rel: string,
   listName: string,
   explicitItRows: Set<string>,
+  options: BindingLookupOptions = {},
 ): TestBinding[] {
+  if (options.nestedDescribe != null && options.nestedDescribe.length > 0) {
+  const nested = bindingsForNestedDescribeIt(
+      root,
+      rel,
+      options.nestedDescribe,
+      listName,
+    );
+    if (nested.length > 0) return nested;
+  }
+
   const resolvedName = LIST_SEGMENT_ALIASES[listName] ?? listName;
   const analysis = getJsAnalysis(root, rel);
   const source = readFileSync(join(root, rel), "utf8");
@@ -876,6 +969,7 @@ function bindingsForListNameInFile(
       ? resolvedName.slice(0, disambigParen.index).trim()
       : resolvedName;
   const bindings: TestBinding[] = [];
+  let expandedFromDescribe = false;
   for (const { name } of analysis.testOccurrences) {
     if (/\([^)]+\)\s*$/.test(resolvedName) && name !== resolvedName && name !== nameForMatch) {
       continue;
@@ -896,12 +990,63 @@ function bindingsForListNameInFile(
     if (!vitestNameMatches(resolvedName, block.title)) continue;
     const conflict = block.tests.some((t) => explicitItRows.has(`${rel}\0${t}`));
     if (conflict) continue;
+    if (block.tests.length === 0) {
+      const lineBindings = bindingsFromDescribeTitleInSource(rel, resolvedName, source);
+      if (lineBindings.length > 0) {
+        expandedFromDescribe = true;
+        bindings.push(...lineBindings);
+      }
+      continue;
+    }
+    expandedFromDescribe = true;
     for (const t of block.tests) bindings.push({ rel, testName: t });
   }
   if (bindings.length === 0 && listNameMatchesDynamicItSource(resolvedName, source)) {
     bindings.push({ rel, testName: resolvedName });
   }
-  if (bindings.length > 1) {
+  if (
+    bindings.length === 0 &&
+    (source.includes(`name: "${resolvedName}"`) ||
+      source.includes(`name: \`${resolvedName}\``))
+  ) {
+    bindings.push({ rel, testName: resolvedName });
+  }
+  if (bindings.length === 0) {
+    const fromLines = bindingsFromDescribeTitleInSource(rel, resolvedName, source);
+    if (fromLines.length > 0) {
+      expandedFromDescribe = true;
+      bindings.push(...fromLines);
+    }
+  }
+  const templateItForName = new RegExp(
+    `it\\s*\\(\\s*\`${escapeRegExp(resolvedName)}[ \\$\`]`,
+  ).test(source);
+  if (templateItForName) {
+    const exactName = bindings.filter((b) => b.testName === resolvedName);
+    if (exactName.length > 0) return exactName;
+    return [{ rel, testName: resolvedName }];
+  }
+  if (bindings.length > 1 && !expandedFromDescribe) {
+    if (options.duplicateScope) {
+      const duplicateBindings = bindings.filter((binding) =>
+        analysis.describeBlocks.some(
+          (block) =>
+            block.tests.includes(binding.testName) &&
+            /categoriesAfterDuplicate|outlineAfterDuplicate/i.test(block.title),
+        ),
+      );
+      if (duplicateBindings.length === 1) return duplicateBindings;
+      if (duplicateBindings.length > 1) {
+        const categoryDup = duplicateBindings.filter((binding) =>
+          analysis.describeBlocks.some(
+            (block) =>
+              block.tests.includes(binding.testName) &&
+              block.title === "categoriesAfterDuplicate",
+          ),
+        );
+        if (categoryDup.length > 0) return categoryDup;
+      }
+    }
     const exact = bindings.filter((b) => b.testName === resolvedName);
     if (exact.length > 0) return exact;
     const wantParen = resolvedName.match(/\(([^)]+)\)\s*$/);
@@ -918,6 +1063,12 @@ function bindingsForListNameInFile(
       });
       if (byDescribe.length > 0) return byDescribe;
     }
+    const prefixFamily = bindings.filter(
+      (binding) =>
+        binding.testName === resolvedName ||
+        binding.testName.startsWith(`${resolvedName} `),
+    );
+    if (prefixFamily.length > 0) return prefixFamily;
     return [];
   }
   return bindings;
@@ -928,11 +1079,12 @@ function findBindingsForListName(
   listName: string,
   preferRel: string,
   explicitItRows: Set<string>,
+  options: BindingLookupOptions = {},
 ): TestBinding[] {
   const preferJs = preferRel.endsWith(".rs") ? "" : preferRel;
   const local =
     preferJs.length > 0
-      ? bindingsForListNameInFile(root, preferJs, listName, explicitItRows)
+      ? bindingsForListNameInFile(root, preferJs, listName, explicitItRows, options)
       : [];
   if (local.length > 0) return local;
   const allFiles = allTestFilesCache.get(root) ?? listAllTestFileRels(root);
@@ -940,16 +1092,27 @@ function findBindingsForListName(
   const global = new Map<string, TestBinding>();
   for (const rel of allFiles) {
     if (rel === preferRel) continue;
-    for (const binding of bindingsForListNameInFile(root, rel, listName, explicitItRows)) {
+    for (const binding of bindingsForListNameInFile(
+      root,
+      rel,
+      listName,
+      explicitItRows,
+      options,
+    )) {
       global.set(`${binding.rel}\0${binding.testName}`, binding);
     }
   }
   if (global.size === 1) return [...global.values()];
+  const globalBindings = [...global.values()];
   if (global.size > 1 && preferJs.length > 0) {
-    const preferHits = [...global.values()].filter((b) => b.rel === preferJs);
+    const preferHits = globalBindings.filter((b) => b.rel === preferJs);
     if (preferHits.length > 0) return preferHits;
   }
-  if (global.size > 1) return [];
+  if (global.size > 1) {
+    const rels = new Set(globalBindings.map((b) => b.rel));
+    if (rels.size === 1) return globalBindings;
+    return [];
+  }
   return [];
 }
 
@@ -958,36 +1121,156 @@ export type TestBinding = {
   testName: string;
 };
 
-function skipRowMatches(row: AutoListRow, skip: SkipRow): boolean {
-  const primaryCell = row.tableKind === "rust" ? row.fileCell : row.testCell;
-  const fileNorm = stripBackticks(row.fileCell).split("（")[0].trim();
-  const skipFile = skip.file.trim();
-  if (
-    skipFile.length > 0 &&
-    !fileNorm.includes(skipFile) &&
-    !row.fileCell.includes(skipFile) &&
-    !primaryCell.includes(skipFile)
-  ) {
-    return false;
+function skipListFileToken(fileCell: string): string {
+  const norm = stripBackticks(fileCell).split("（")[0].trim();
+  if (norm === "同上" || norm.length === 0) return "";
+  const base = norm.split("/").pop() ?? norm;
+  return base;
+}
+
+function skipTestCellMatchesSkip(primaryCell: string, skipTest: string): boolean {
+  const skipBare = stripBackticks(skipTest);
+  const primaryBare = stripBackticks(primaryCell);
+  if (primaryBare === skipBare) return true;
+  if (skipBare === "同上" && primaryBare === "同上") return true;
+
+  const parsedNames = parseTestNamesFromCell(primaryCell);
+  if (parsedNames.length === 1 && parsedNames[0] === skipBare) return true;
+
+  if (primaryBare.includes(" / ")) {
+    const segments = primaryBare
+      .replace(/（[^）]*）/g, "")
+      .split(" / ")
+      .map((p) => stripBackticks(p).trim());
+    if (segments.some((seg) => seg === skipBare)) return true;
+    if (skipBare.includes(" / ")) {
+      const skipSegments = skipBare.split(" / ").map((p) => p.trim());
+      if (
+        skipSegments.length > 1 &&
+        skipSegments.every((seg) => segments.includes(seg))
+      ) {
+        return true;
+      }
+    }
   }
-  const names = parseTestNamesFromCell(primaryCell);
-  const testJoined = primaryCell;
-  if (names.some((n) => skip.test.includes(n) || n.includes(skip.test))) return true;
-  if (skip.test.includes(testJoined.slice(0, 20))) return true;
-  return stripBackticks(primaryCell).includes(skip.test.replace(/`/g, ""));
+
+  if (skipBare.length > 0 && primaryBare.includes(skipBare)) {
+    const idx = primaryBare.indexOf(skipBare);
+    const before = idx > 0 ? primaryBare[idx - 1] : "";
+    const after =
+      idx + skipBare.length < primaryBare.length
+        ? primaryBare[idx + skipBare.length]
+        : "";
+    const boundaryBefore =
+      before === "" || before === " " || before === "、" || before === "/";
+    const boundaryAfter =
+      after === "" ||
+      after === " " ||
+      after === "、" ||
+      after === "/" ||
+      after === "（" ||
+      after === "(";
+    if (boundaryBefore && boundaryAfter) return true;
+  }
+
+  return false;
+}
+
+function skipRowMatches(row: AutoListRow, skip: SkipRow): boolean {
+  const skipFile = skip.file.trim();
+  if (skipFile.length > 0) {
+    const rowToken = skipListFileToken(row.fileCell);
+    if (rowToken !== skipFile && !row.fileCell.includes(skipFile)) {
+      const rustMod = row.rustModule.trim();
+      if (rustMod.length === 0 || rustMod !== skipFile) {
+        return false;
+      }
+    }
+  }
+  const textCells =
+    row.tableKind === "rust"
+      ? [row.fileCell, row.testCell]
+      : [row.testCell];
+  return textCells.some((cell) => skipTestCellMatchesSkip(cell, skip.test));
 }
 
 function isRowSkipped(row: AutoListRow): boolean {
-  const primaryCell = row.tableKind === "rust" ? row.fileCell : row.testCell;
-  if (
-    primaryCell.includes("など") ||
-    row.fileCell.includes("など") ||
-    row.testCell.includes("など")
-  ) {
-    return true;
-  }
-  if (parseTestNamesFromCell(primaryCell).length === 0 && primaryCell.length > 40) return true;
   return AUTO_LIST_ROW_SKIPS.some((skip) => skipRowMatches(row, skip));
+}
+
+
+function annotationIdsFromTemplateItLine(
+  lines: string[],
+  testName: string,
+): Set<string> | null {
+  for (let i = 0; i < lines.length; i++) {
+    if (!lineDeclaresTestTitle(lines[i], testName)) continue;
+    for (let j = i - 1; j >= Math.max(0, i - 8); j--) {
+      const featureMatch = lines[j].match(/^\s*\/\/\s*feature:\s*(.+?)\s*$/);
+      if (featureMatch != null) {
+        return new Set(
+          featureMatch[1]
+            .split(",")
+            .map((id) => id.trim())
+            .filter((id) => id.length > 0),
+        );
+      }
+      if (/^\s*(?:it|test|fn|describe)\b/.test(lines[j]) && !/^\s*\/\//.test(lines[j])) {
+        break;
+      }
+    }
+  }
+  return null;
+}
+
+function annotationIdsFromTableCaseName(
+  lines: string[],
+  testName: string,
+): Set<string> | null {
+  const hasName =
+    lines.some((line) => line.includes(`name: "${testName}"`)) ||
+    lines.some((line) => line.includes(`name: \`${testName}\``));
+  if (!hasName) return null;
+  let nameLine = -1;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (line.includes(`name: "${testName}"`) || line.includes(`name: \`${testName}\``)) {
+      nameLine = i;
+      break;
+    }
+  }
+  if (nameLine < 0) return null;
+  const eachLineIndexes: number[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (/^\s*it\.each\b/.test(lines[i]) || /\bit\.each\s*\(/.test(lines[i])) {
+      eachLineIndexes.push(i);
+    }
+  }
+  let nearestEach = -1;
+  let nearestDistance = Number.POSITIVE_INFINITY;
+  for (const eachIndex of eachLineIndexes) {
+    const distance = eachIndex >= nameLine ? eachIndex - nameLine : nameLine - eachIndex;
+    if (distance < nearestDistance) {
+      nearestDistance = distance;
+      nearestEach = eachIndex;
+    }
+  }
+  if (nearestEach < 0) return null;
+  for (let j = nearestEach - 1; j >= Math.max(0, nearestEach - 12); j--) {
+    const featureMatch = lines[j].match(/^\s*\/\/\s*feature:\s*(.+?)\s*$/);
+    if (featureMatch != null) {
+      return new Set(
+        featureMatch[1]
+          .split(",")
+          .map((id) => id.trim())
+          .filter((id) => id.length > 0),
+      );
+    }
+    if (/^\s*(?:it|test|describe)\b/.test(lines[j]) && !/^\s*\/\//.test(lines[j])) {
+      break;
+    }
+  }
+  return null;
 }
 
 function annotationIdsFromDynamicItLines(
@@ -1016,8 +1299,9 @@ function annotationIdsFromDynamicItLines(
 function lineDeclaresTestTitle(line: string, testName: string): boolean {
   return (
     line.includes(`it("${testName}"`) ||
-    line.includes(`it(\`${testName}\``) ||
+    line.includes(`it(\`${testName}`) ||
     line.includes(`test("${testName}"`) ||
+    line.includes(`test(\`${testName}`) ||
     (/\bfn\s+/.test(line) && line.includes(`fn ${testName}(`))
   );
 }
@@ -1040,8 +1324,10 @@ function testHasFeatureAnnotationLine(
     }
   }
   const source = readFileSync(join(root, rel), "utf8");
+  const sourceLines = source.split(/\r?\n/);
+  if (annotationIdsFromTableCaseName(sourceLines, testName) != null) return true;
   if (!listNameMatchesDynamicItSource(testName, source)) return false;
-  return annotationIdsFromDynamicItLines(source.split(/\r?\n/), testName) != null;
+  return annotationIdsFromDynamicItLines(sourceLines, testName) != null;
 }
 
 function annotationIdsForSite(
@@ -1050,21 +1336,35 @@ function annotationIdsForSite(
   testName: string,
   annotationIndexByRel: Map<string, Map<string, Set<string>>>,
 ): Set<string> {
+  const lines = readFileSync(join(root, rel), "utf8").split(/\r?\n/);
+  const fromTemplateIt = annotationIdsFromTemplateItLine(lines, testName);
+  if (fromTemplateIt != null && fromTemplateIt.size > 0) return fromTemplateIt;
   const perFile = annotationIndexByRel.get(rel);
   if (perFile != null) {
     const direct = perFile.get(testName);
     if (direct != null && direct.size > 0) return direct;
     for (const [key, ids] of perFile) {
-      if (key.startsWith("each:") && testName.startsWith(key.slice(5))) return ids;
+      if (key.startsWith("each:")) {
+        const prefix = key.slice(5);
+        if (prefix.length > 0 && testName.startsWith(prefix)) return ids;
+        continue;
+      }
       if (key.includes("%s")) {
         const prefix = key.split("%s")[0];
-        if (testName.startsWith(prefix) && testName.length > prefix.length) return ids;
+        if (
+          prefix.length > 0 &&
+          testName.startsWith(prefix) &&
+          testName.length > prefix.length
+        ) {
+          return ids;
+        }
       }
     }
   }
-  const lines = readFileSync(join(root, rel), "utf8").split(/\r?\n/);
   const fromDynamic = annotationIdsFromDynamicItLines(lines, testName);
   if (fromDynamic != null && fromDynamic.size > 0) return fromDynamic;
+  const fromTableCase = annotationIdsFromTableCaseName(lines, testName);
+  if (fromTableCase != null && fromTableCase.size > 0) return fromTableCase;
   return new Set();
 }
 
@@ -1132,12 +1432,45 @@ function listNameMatchesDynamicItSource(listName: string, source: string): boole
   if (source.includes(`it("${listName}"`) || source.includes(`test("${listName}"`)) {
     return true;
   }
+  if (
+    new RegExp(
+      `it\\s*\\(\\s*\`${escapeRegExp(listName)}[ \\$\`]`,
+    ).test(source)
+  ) {
+    return true;
+  }
   const re = /it\s*\(\s*`([^`]*)\$\{/g;
   for (const match of source.matchAll(re)) {
     const prefix = match[1];
     if (prefix.length > 0 && listName.startsWith(prefix)) return true;
+    if (prefix.startsWith(listName)) return true;
   }
   return false;
+}
+
+function bindingLookupName(segment: ListNameSegment): string {
+  let name = segment.name;
+  if (segment.duplicateScope) {
+    name = name.replace(/^duplicate\s+/i, "").trim();
+  }
+  return LIST_SEGMENT_ALIASES[name] ?? name;
+}
+
+function bindingsAnnotatedForRowIds(
+  root: string,
+  bindings: TestBinding[],
+  featureIds: string[],
+  annotationIndex: Map<string, Map<string, Set<string>>>,
+): TestBinding[] {
+  return bindings.filter((binding) => {
+    const ids = annotationIdsForSite(
+      root,
+      binding.rel,
+      binding.testName,
+      annotationIndex,
+    );
+    return featureIds.every((id) => ids.has(id));
+  });
 }
 
 function matchVitestRow(
@@ -1148,36 +1481,93 @@ function matchVitestRow(
 ): TestBinding[] | null {
   const fileRel = resolveVitestFileRel(root, row.fileCell);
   if (fileRel == null) return null;
-  if (fileRel.endsWith(".rs")) {
-    const names = parseTestNamesFromCell(row.testCell);
-    const bindings: TestBinding[] = [];
-    for (const fnName of names) {
-      if (rustFnExists(root, fileRel, fnName)) {
-        bindings.push({ rel: fileRel, testName: fnName });
+  const segments = parseListNameSegments(row.testCell);
+  if (segments.length === 0) return null;
+  const bindings: TestBinding[] = [];
+  let resolvedAnyRequired = false;
+
+  for (const segment of segments) {
+    if (segment.name.endsWith("_*")) continue;
+    const options: BindingLookupOptions = {
+      duplicateScope: segment.duplicateScope,
+      nestedDescribe: segment.nestedDescribe,
+    };
+    const lookupName = bindingLookupName(segment);
+    const found: TestBinding[] =
+      fileRel.endsWith(".rs") && rustFnExists(root, fileRel, lookupName)
+        ? [{ rel: fileRel, testName: lookupName }]
+        : findBindingsForListName(
+            root,
+            lookupName,
+            fileRel,
+            explicitItRows,
+            options,
+          );
+    const annotated = bindingsAnnotatedForRowIds(
+      root,
+      found,
+      row.featureIds,
+      annotationIndex,
+    );
+    if (found.length === 0) {
+      if (segment.optional || segments.length > 1) continue;
+      return null;
+    }
+    if (annotated.length === 0) {
+      if (
+        segment.optional ||
+        segment.duplicateScope ||
+        lookupName in LIST_SEGMENT_ALIASES
+      ) {
         continue;
       }
-      const jsBindings = findBindingsForListName(
-        root,
-        fnName,
-        fileRel,
-        explicitItRows,
-      );
-      if (jsBindings.length === 0) return null;
-      bindings.push(...jsBindings);
+      if (found.length === 0) {
+        if (segments.length > 1) continue;
+        return null;
+      }
+      const fromDescribeExpansion = found.every((binding) => {
+        const analysis = getJsAnalysis(root, binding.rel);
+        return analysis.describeBlocks.some(
+          (block) =>
+            vitestNameMatches(lookupName, block.title) &&
+            block.tests.includes(binding.testName),
+        );
+      });
+      const fromTemplatePrefix =
+        found.length > 1 &&
+        new Set(found.map((binding) => binding.rel)).size === 1 &&
+        found.every((binding) => vitestNameMatches(lookupName, binding.testName));
+      const relForFound = found[0]?.rel ?? "";
+      const sourceForFound =
+        relForFound.length > 0
+          ? readFileSync(join(root, relForFound), "utf8")
+          : "";
+      const fromDynamicTemplate =
+        found.length > 0 &&
+        relForFound.length > 0 &&
+        found.every(
+          (binding) =>
+            binding.rel === relForFound && binding.testName === lookupName,
+        ) &&
+        new RegExp(
+          `it\\s*\\(\\s*\`${escapeRegExp(lookupName)}[ \\$\`]`,
+        ).test(sourceForFound);
+      if (
+        segments.length === 1 ||
+        fromDescribeExpansion ||
+        fromTemplatePrefix ||
+        fromDynamicTemplate
+      ) {
+        resolvedAnyRequired = true;
+        bindings.push(...found);
+      }
+      continue;
     }
-    return bindings.length > 0 ? bindings : null;
+    if (!segment.optional) resolvedAnyRequired = true;
+    bindings.push(...annotated);
   }
-  const names = parseTestNamesFromCell(row.testCell);
-  if (names.length === 0) return null;
-  const bindings: TestBinding[] = [];
 
-  for (const listName of names) {
-    if (listName.endsWith("_*")) continue;
-  const found = findBindingsForListName(root, listName, fileRel, explicitItRows);
-    if (found.length === 0) return null;
-    bindings.push(...found);
-  }
-  return bindings.length > 0 ? bindings : null;
+  return resolvedAnyRequired && bindings.length > 0 ? bindings : null;
 }
 
 function matchRustRow(
@@ -1277,10 +1667,6 @@ function matchRustRow(
   return bindings.length > 0 ? bindings : null;
 }
 
-function siteKey(rel: string, testName: string): string {
-  return `${rel}\0${testName}`;
-}
-
 function clearAutoListMatchCachesForRoot(root: string): void {
   const rootPrefix = `${root}/`;
   annotationIndexCache.delete(root);
@@ -1291,7 +1677,10 @@ function clearAutoListMatchCachesForRoot(root: string): void {
   }
 }
 
-export function collectAutoListMatchedRowAnnotationErrors(root: string): string[] {
+export function collectAutoListMatchedRowAnnotationErrors(
+  root: string,
+  options: { leftoverListIds?: ReadonlySet<string> } = {},
+): string[] {
   clearAutoListMatchCachesForRoot(root);
   const testSpecText = readFileSync(join(root, "docs/test-spec.md"), "utf8");
   const rows = parseAutoTestListRows(testSpecText);
@@ -1301,14 +1690,27 @@ export function collectAutoListMatchedRowAnnotationErrors(root: string): string[
   const explicitItRows = new Set<string>();
   for (const row of rows) {
     if (row.tableKind !== "vitest") continue;
-    const names = parseTestNamesFromCell(row.testCell);
+    const segments = parseListNameSegments(row.testCell);
+    if (segments.length !== 1 || segments[0]?.optional) continue;
     const fileRel = resolveVitestFileRel(root, row.fileCell);
-    if (fileRel == null) continue;
-    for (const n of names) explicitItRows.add(`${fileRel}\0${n}`);
+    if (fileRel == null || fileRel.endsWith(".rs")) continue;
+    const analysis = getJsAnalysis(root, fileRel);
+  if (analysis.describeBlocks.some((block) => block.title === segments[0].name)) {
+      continue;
+    }
+    explicitItRows.add(`${fileRel}\0${segments[0].name}`);
   }
 
+  const leftoverListIds = options.leftoverListIds;
   for (const row of rows) {
     if (isRowSkipped(row)) continue;
+    if (
+      leftoverListIds != null &&
+      row.featureIds.length > 0 &&
+      row.featureIds.every((id) => leftoverListIds.has(id))
+    ) {
+      continue;
+    }
     const bindings =
       row.tableKind === "vitest"
         ? matchVitestRow(root, row, explicitItRows, annotationIndex)
@@ -1346,3 +1748,4 @@ export function collectAutoListMatchedRowAnnotationErrors(root: string): string[
 
   return errors;
 }
+
