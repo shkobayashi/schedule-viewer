@@ -137,6 +137,7 @@ describe("chartBubbleRetarget", () => {
         displayLabels: new Map(),
       },
       bandVisible: false,
+      origin: timelineStart,
       pxPerDay,
       dateToX,
       diamondSize: 12,

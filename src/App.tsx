@@ -5204,6 +5204,7 @@ function App() {
       const env = chartMilestoneBubbleLayoutEnvFromBand({
         bandLayout: milestoneBandLayout,
         milestones,
+        origin: viewStart,
         scrollX,
         viewportWidth: Math.max(200, timelineWidth),
         scale: uiScale,
@@ -5229,6 +5230,7 @@ function App() {
       scrollX,
       timelineWidth,
       uiScale,
+      viewStart,
     ],
   );
 

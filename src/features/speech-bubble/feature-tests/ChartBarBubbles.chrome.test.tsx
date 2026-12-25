@@ -296,6 +296,7 @@ function renderChart(
     },
     bandVisible: false,
     pxPerDay: 22,
+    origin: new Date(Date.UTC(2026, 0, 1)),
     dateToX: () => 0,
     diamondSize: 12,
     collapsedBubbleIds: options.collapsedBubbleIds ?? new Set(),

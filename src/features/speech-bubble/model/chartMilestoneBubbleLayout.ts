@@ -18,7 +18,10 @@ import type {
 } from "./bubbleSnapAnchor";
 import { speechBubblesById, speechBubblesFollowingRoot } from "./bubbleGraph";
 import type { MilestoneBandLayout } from "../../milestone/model/milestoneBandLayout";
-import { createChartSpace } from "../../../shared/chart-space/model/chartDateScale";
+import {
+  createChartSpace,
+  dateToViewportX,
+} from "../../../shared/chart-space/model/chartDateScale";
 import { milestoneDiamondRectInBand } from "../../../model/taskBarLayout";
 import type {
   BubbleAttach,
@@ -38,6 +41,7 @@ const CHART_MILESTONE_SNAP_SIDES: readonly BubbleAttach["side"][] = [
 export type ChartMilestoneBubbleLayoutEnv = {
   bandLayout: MilestoneBandLayout;
   milestones: readonly Milestone[];
+  origin: Date;
   scrollX: number;
   viewportWidth: number;
   scale: number;
@@ -58,9 +62,11 @@ export function chartMilestoneDiamondRectInBand(
   if (milestone == null) return null;
   const centerY = env.bandLayout.centerYById.get(milestoneId);
   if (centerY == null) return null;
+  const dateToX = (d: Date) =>
+    dateToViewportX(env.origin, d, env.pxPerDay, env.scrollX);
   return milestoneDiamondRectInBand({
     dateIso: milestone.date,
-    dateToX: env.dateToX,
+    dateToX,
     centerY,
     diamondSize: env.diamondSize,
   });
@@ -235,6 +241,7 @@ export function chartMilestoneBubbleLayoutEnvForExport(input: {
   return chartMilestoneBubbleLayoutEnvFromBand({
     bandLayout: input.milestoneBandLayout,
     milestones: input.milestones,
+    origin: input.timelineStart,
     scrollX: 0,
     viewportWidth: 10_000_000,
     scale: 1,
@@ -251,6 +258,7 @@ export function chartMilestoneBubbleLayoutEnvForExport(input: {
 export function chartMilestoneBubbleLayoutEnvFromBand(input: {
   bandLayout: MilestoneBandLayout;
   milestones: readonly Milestone[];
+  origin: Date;
   scrollX: number;
   viewportWidth: number;
   scale: number;
@@ -265,6 +273,7 @@ export function chartMilestoneBubbleLayoutEnvFromBand(input: {
   return {
     bandLayout: input.bandLayout,
     milestones: input.milestones,
+    origin: input.origin,
     scrollX: input.scrollX,
     viewportWidth: input.viewportWidth,
     scale: input.scale,

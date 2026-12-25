@@ -350,6 +350,7 @@ export function buildChartBubbleRetargetContext(input: {
   bandLayout: MilestoneBandLayout;
   bandVisible: boolean;
   pxPerDay: number;
+  origin: Date;
   dateToX: (d: Date) => number;
   diamondSize: number;
   collapsedBubbleIds: ReadonlySet<ScheduleId>;
@@ -401,6 +402,7 @@ export function buildChartBubbleRetargetContext(input: {
     viewportWidth: input.viewportWidth,
     scale: input.scale,
     pxPerDay: input.pxPerDay,
+    origin: input.origin,
     dateToX: input.dateToX,
     diamondSize: input.diamondSize,
     collapsedBubbleIds: input.collapsedBubbleIds,

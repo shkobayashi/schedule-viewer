@@ -8,6 +8,8 @@ import {
   milestoneSpeechBubbleAddOffer,
 } from "./chartMilestoneBubbleLayout";
 import { layoutMilestoneBand } from "../../milestone/model/milestoneBandLayout";
+import { dateToViewportX } from "../../../shared/chart-space/model/chartDateScale";
+import { parseDate } from "../../../model/dates";
 import type { Milestone, SpeechBubble } from "../../../model/types";
 
 const MS_GROUP = "c2000001-0000-4000-8000-000000000001";
@@ -36,6 +38,7 @@ function msBubble(): SpeechBubble {
 }
 
 function testEnv(scrollX: number, mstones: Milestone[] = milestones) {
+  const origin = parseDate("2026-04-01");
   const layout = layoutMilestoneBand(
     [{ id: MS_GROUP, name: "G" }],
     mstones,
@@ -46,17 +49,11 @@ function testEnv(scrollX: number, mstones: Milestone[] = milestones) {
     26,
     "screen",
   );
-  const dateToX = (d: Date) => {
-    const day = Math.floor(
-      (Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) -
-        Date.UTC(2026, 3, 1)) /
-        86_400_000,
-    );
-    return day * 22 - scrollX;
-  };
+  const dateToX = (d: Date) => dateToViewportX(origin, d, 22, scrollX);
   return chartMilestoneBubbleLayoutEnvFromBand({
     bandLayout: layout,
     milestones: mstones,
+    origin,
     scrollX,
     viewportWidth: 400,
     scale: 1,

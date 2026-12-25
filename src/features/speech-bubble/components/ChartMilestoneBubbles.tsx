@@ -32,6 +32,7 @@ type ChartMilestoneBubblesProps = ChartSpeechBubbleHostInteractionProps & {
   scrollX: number;
   viewportWidth: number;
   pxPerDay: number;
+  origin: Date;
   dateToX: (d: Date) => number;
   diamondSize: number;
 };
@@ -45,6 +46,7 @@ export function ChartMilestoneBubbles({
   viewportWidth,
   uiScale,
   pxPerDay,
+  origin,
   dateToX,
   diamondSize,
   selectedBubbleId,
@@ -84,6 +86,7 @@ export function ChartMilestoneBubbles({
         viewportWidth,
         scale: uiScale,
         pxPerDay,
+        origin,
         dateToX,
         diamondSize,
         collapsedBubbleIds,
@@ -99,6 +102,7 @@ export function ChartMilestoneBubbles({
       dateToX,
       diamondSize,
       milestones,
+      origin,
       pxPerDay,
       scrollX,
       uiScale,

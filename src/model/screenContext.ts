@@ -1403,12 +1403,14 @@ function chartBarBubbleVisibleOnScreen(
 function chartMilestoneBubbleLayoutEnvForVisibility(
   input: ChartMilestoneBubbleVisibilityInput,
 ) {
-  const dateToX = (d: Date) =>
-    dateToContentX(input.viewStart, d, input.pxPerDay);
+  const origin = input.viewStart;
+  const dateToX = (d: Date) => dateToContentX(origin, d, input.pxPerDay);
   return chartMilestoneBubbleLayoutEnvFromBand({
     bandLayout: input.milestoneBandLayout,
     milestones: input.milestones,
-    scrollX: input.scrollX,
+    origin,
+    // content 相当の菱形 x を保つ（従来は dateToContentX と viewport 扱いで scrollX が菱形に効かなかった）
+    scrollX: 0,
     viewportWidth: input.viewportWidth,
     scale: input.effectiveUiScale,
     pxPerDay: input.pxPerDay,

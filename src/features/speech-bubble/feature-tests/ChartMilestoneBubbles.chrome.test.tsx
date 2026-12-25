@@ -16,6 +16,8 @@ import { documentToJsonString } from "../../../model/serialize";
 import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
 import { categoryCollapseKey, computeVisibleRows } from "../../../model/rows";
 import { layoutMilestoneBand } from "../../milestone/model/milestoneBandLayout";
+import { dateToViewportX } from "../../../shared/chart-space/model/chartDateScale";
+import { parseDate } from "../../../model/dates";
 import {
   MCP_TOOL_EXPLAIN_OVERLAY,
   MCP_TOOL_SELECTED_BUBBLES,
@@ -133,13 +135,10 @@ function bandLayoutFor(mstones: Milestone[] = milestones) {
   );
 }
 
-function dateToX(d: Date) {
-  const day = Math.floor(
-    (Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) -
-      Date.UTC(2026, 3, 1)) /
-      86_400_000,
-  );
-  return day * 22;
+const CHART_MS_ORIGIN = parseDate("2026-04-01");
+
+function dateToXForScroll(scrollX: number) {
+  return (d: Date) => dateToViewportX(CHART_MS_ORIGIN, d, 22, scrollX);
 }
 
 function appMilestoneBubbleElements(): NodeListOf<Element> {
@@ -210,10 +209,11 @@ function renderMilestoneChart(
     sidebarWidth: 200,
     scale: scale,
   });
+  const scrollX = options.scrollX ?? 0;
   const chartRetargetContext = buildChartBubbleRetargetContext({
     bubbles,
     rows: visibleRows,
-    scrollX: options.scrollX ?? 0,
+    scrollX,
     scrollY: 0,
     viewportWidth: 800,
     viewportHeight: 400,
@@ -228,7 +228,8 @@ function renderMilestoneChart(
     bandLayout,
     bandVisible: true,
     pxPerDay: 22,
-    dateToX,
+    origin: CHART_MS_ORIGIN,
+    dateToX: dateToXForScroll(scrollX),
     diamondSize: 11 * scale,
     collapsedBubbleIds: options.collapsedBubbleIds ?? new Set(),
     bubblesHidden: options.bubblesHidden ?? false,
@@ -239,11 +240,12 @@ function renderMilestoneChart(
       bandLayout={bandLayout}
       milestones={mstones}
       bandHeight={options.bandHeight ?? bandLayout.totalHeight}
-      scrollX={options.scrollX ?? 0}
+      scrollX={scrollX}
       viewportWidth={800}
       uiScale={scale}
       pxPerDay={22}
-      dateToX={dateToX}
+      origin={CHART_MS_ORIGIN}
+      dateToX={dateToXForScroll(scrollX)}
       diamondSize={11 * scale}
       selectedBubbleId={options.selected ? bubbles[0]?.id ?? null : null}
       onSelectedBubbleIdChange={() => {}}
