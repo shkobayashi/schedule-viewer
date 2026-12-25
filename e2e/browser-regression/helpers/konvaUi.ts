@@ -1092,11 +1092,12 @@ export async function readTaskBarInsideLabelKnockoutKonvaForRow(
           if (fill.toUpperCase() === "#4C5FD5") continue;
           if (/rgba\(\s*0\s*,\s*0\s*,\s*0\s*,\s*0\.001\s*\)/i.test(fill)) continue;
           const strokeWidth = rect.strokeWidth?.() ?? 0;
+          if (strokeWidth > 0) continue;
           return {
             fill,
             width: w,
             barWidth,
-            strokeWidth: strokeWidth > 0 ? 0 : strokeWidth,
+            strokeWidth,
           };
         }
         return null;
