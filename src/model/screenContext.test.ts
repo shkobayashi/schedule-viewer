@@ -137,6 +137,7 @@ function categoryWithTwoGroups(
 }
 
 describe("buildFilteredTasksPayload", () => {
+  // feature: MCP-01
   it("keeps broken-link endpoints only when relation is broken", () => {
     const pred: Task = {
       id: "00000000-0000-4000-8000-000000000001",
@@ -224,6 +225,7 @@ describe("buildFilteredTasksPayload", () => {
     expect(payload.tasks.map((t) => t.id)).toEqual([taskId]);
   });
 
+  // feature: MCP-01, FILTER-03
   it("keeps unassigned and unknown assignee when assignee filter is unassigned", () => {
     const unknown: Task = {
       id: "00000000-0000-4000-8000-000000000003",
@@ -364,6 +366,7 @@ describe("buildFilteredTasksPayload", () => {
     ]);
   });
 
+  // feature: MCP-01, FILTER-08
   it("adds includesConnections to activeConditions only when connection lineage is on", () => {
     const a: Task = {
       id: "00000000-0000-4000-8000-000000000010",
@@ -456,6 +459,7 @@ describe("buildSelectedTaskPayload", () => {
     expect(payload.selectedTask?.id).toBe(c.id);
   });
 
+  // feature: MCP-01, EDIT-01
   it("returns null when selection is not exactly one task", () => {
     const payload = buildSelectedTaskPayload({
       categories: [],
@@ -485,6 +489,7 @@ function taskFixture(id: string, name: string): Task {
 }
 
 describe("buildSelectedTasksPayload", () => {
+  // feature: MCP-01, EDIT-01
   it("returns empty array when nothing is selected", () => {
     const payload = buildSelectedTasksPayload({
       categories: categoryWithTasks([taskFixture("a", "A")]),
@@ -493,6 +498,7 @@ describe("buildSelectedTasksPayload", () => {
     expect(payload.selectedTasks).toEqual([]);
   });
 
+  // feature: MCP-01, EDIT-01
   it("matches single-task payload for one selection", () => {
     const t = taskFixture(
       "00000000-0000-4000-8000-000000000099",
@@ -514,6 +520,7 @@ describe("buildSelectedTasksPayload", () => {
     expect(multi.selectedTasks).toEqual([single.selectedTask]);
   });
 
+  // feature: MCP-01, EDIT-01
   it("orders by document order not selection order", () => {
     const inFirst = taskFixture(
       "00000000-0000-4000-8000-000000000001",
@@ -534,6 +541,7 @@ describe("buildSelectedTasksPayload", () => {
     ]);
   });
 
+  // feature: MCP-01, EDIT-01
   it("includes tasks outside any filter because it does not use filters", () => {
     const done = taskFixture("00000000-0000-4000-8000-000000000004", "Done");
     done.status = "done";
@@ -557,6 +565,7 @@ describe("buildSelectedTasksPayload", () => {
     expect(payload.selectedTasks[0]!.id).toBe(done.id);
   });
 
+  // feature: MCP-01, EDIT-01
   it("omits ids that are not tasks in the document", () => {
     const a = taskFixture("00000000-0000-4000-8000-000000000005", "A");
     const categories = categoryWithTasks([a]);
@@ -665,6 +674,7 @@ describe("status catalog in MCP payloads", () => {
     },
   ];
 
+  // feature: MCP-01
   it("puts the catalog first, once, with status bar colors", () => {
     const payload = buildSelectedTasksPayload({
       categories: [],
@@ -686,6 +696,7 @@ describe("status catalog in MCP payloads", () => {
     );
   });
 
+  // feature: MCP-01
   it("names the status filter from the catalog", () => {
     const conditions = buildActiveFilterConditions({
       filters: { ...filters, status: "review" },
@@ -726,6 +737,7 @@ describe("status catalog in MCP payloads", () => {
     expect(blankInstruction[3]).not.toHaveProperty("instruction");
   });
 
+  // feature: MCP-01
   it("starts the filtered tasks payload with the catalog", () => {
     const payload = buildFilteredTasksPayload({
       categories: [],
@@ -757,6 +769,7 @@ describe("field catalog in MCP payloads", () => {
     },
   ];
 
+  // feature: MCP-01
   it("includes fields once and fieldValues on tasks", () => {
     const taskRow: Task = {
       id: "00000000-0000-4000-8000-00000000000a",
@@ -811,6 +824,7 @@ describe("field catalog in MCP payloads", () => {
     ]);
   });
 
+  // feature: MCP-01
   it("returns empty colors array when no catalog", () => {
     const payload = buildSelectedTaskPayload({
       categories: [],
@@ -824,6 +838,7 @@ describe("field catalog in MCP payloads", () => {
     expect(payload.colors).toEqual([]);
   });
 
+  // feature: MCP-01
   it("returns empty fields array when no definitions", () => {
     const payload = buildSelectedTaskPayload({
       categories: [],
@@ -837,6 +852,7 @@ describe("field catalog in MCP payloads", () => {
     expect(payload.fields).toEqual([]);
   });
 
+  // feature: MCP-01
   it("includes fields and fieldValues on selected_task", () => {
     const taskRow: Task = {
       id: "00000000-0000-4000-8000-00000000000a",
@@ -877,6 +893,7 @@ describe("field catalog in MCP payloads", () => {
     expect(payload.selectedTask?.fieldValues).toEqual({ demo_memo: "ok" });
   });
 
+  // feature: MCP-01
   it("includes fields and fieldValues on selected_tasks", () => {
     const taskRow: Task = {
       id: "00000000-0000-4000-8000-00000000000a",
@@ -913,6 +930,7 @@ describe("field catalog in MCP payloads", () => {
     expect(payload.selectedTasks[0].fieldValues).toEqual({ demo_memo: "x" });
   });
 
+  // feature: MCP-01
   it("omits empty choices and empty default from field entries", () => {
     const sparse: ScheduleFieldDef[] = [
       {
@@ -942,6 +960,7 @@ describe("color catalog in MCP payloads", () => {
     },
   ];
 
+  // feature: MCP-01
   it("maps catalog entries with light and dark bg only", () => {
     expect(colorEntriesForMcp(sampleColors)).toEqual([
       {
@@ -957,6 +976,7 @@ describe("color catalog in MCP payloads", () => {
     expect(colorEntriesForMcp(sampleColors)[0]).not.toHaveProperty("role");
   });
 
+  // feature: MCP-01
   it("returns empty colors on all three read payloads when unset", () => {
     const base = {
       categories: [] as Category[],
@@ -1009,6 +1029,7 @@ describe("color catalog in MCP payloads", () => {
     ).toEqual([]);
   });
 
+  // feature: MCP-01
   it("omits empty member description and orders members after colors in payload", () => {
     const members: Member[] = [
       { id: "a", name: "Alice", description: "  backend  " },
@@ -1041,6 +1062,7 @@ describe("color catalog in MCP payloads", () => {
     expect(payload.selectedTask).toBeNull();
   });
 
+  // feature: MCP-01
   it("does not put member description on task entries", () => {
     const members: Member[] = [
       { id: "a", name: "Alice", description: "backend" },
@@ -1082,6 +1104,7 @@ describe("color catalog in MCP payloads", () => {
     expect(payload.selectedTask).not.toHaveProperty("description");
   });
 
+  // feature: MCP-01
   it("orders members after colors on selected_tasks and filtered_tasks", () => {
     const members: Member[] = [{ id: "a", name: "Alice" }];
     const base = {
@@ -1120,6 +1143,7 @@ describe("color catalog in MCP payloads", () => {
     ).toEqual(["levels", "statuses", "colors", "members", "fields", "view"]);
   });
 
+  // feature: MCP-01
   it("includes colorId on tasks when set in categories", () => {
     const taskWith: Task = {
       id: "00000000-0000-4000-8000-00000000000a",
@@ -1170,6 +1194,7 @@ describe("color catalog in MCP payloads", () => {
     expect(payload.tasks[1]).not.toHaveProperty("colorId");
   });
 
+  // feature: MCP-01
   it("includes colorId on outline tasks when set", () => {
     const outline: OutlineRoot = [
       {
@@ -1217,6 +1242,7 @@ describe("color catalog in MCP payloads", () => {
     expect(payload.selectedTasks[1]).not.toHaveProperty("colorId");
   });
 
+  // feature: MCP-01
   it("includes unknown colorId on task when not in catalog", () => {
     const taskRow: Task = {
       id: "00000000-0000-4000-8000-00000000000a",
@@ -1253,6 +1279,7 @@ describe("color catalog in MCP payloads", () => {
 });
 
 describe("current_schedule JSON shape", () => {
+  // feature: MCP-01
   it("has no top-level fields property", () => {
     const json = JSON.parse(
       documentToJsonString({
@@ -1266,6 +1293,7 @@ describe("current_schedule JSON shape", () => {
     expect(json).not.toHaveProperty("fields");
   });
 
+  // feature: EDIT-24, MCP-01
   it("current_schedule_writesBarAttach", () => {
     const json = JSON.parse(
       documentToJsonString({
@@ -1295,6 +1323,7 @@ describe("current_schedule JSON shape", () => {
     expect(json.bubbles[0]).not.toHaveProperty("anchor");
   });
 
+  // feature: MCP-01, FILE-01, EDIT-24
   it("current_schedule_writesAttachOmitsAnchor", () => {
     const json = JSON.parse(
       documentToJsonString({
@@ -1328,6 +1357,7 @@ describe("current_schedule JSON shape", () => {
     expect(json.bubbles[0]).not.toHaveProperty("anchor");
   });
 
+  // feature: EDIT-24, MCP-01
   it("current_schedule_writesPredecessorPeer", () => {
     const FROM = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
     const TO = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
@@ -1463,6 +1493,7 @@ describe("view in MCP read payloads", () => {
     expect(atScale2.activeConditions).toEqual(atScale1.activeConditions);
   });
 
+  // feature: MCP-01
   it("lists collapsed category id and name while filtered_tasks keeps its tasks", () => {
     const categories = categoryWithTasks([taskInCat]);
     const payload = buildFilteredTasksPayload({
@@ -1484,6 +1515,7 @@ describe("view in MCP read payloads", () => {
     expect(payload.tasks.map((t) => t.id)).toEqual([taskInCat.id]);
   });
 
+  // feature: MCP-01
   it("adds view.visible and collapsed visibility when viewport is supplied", () => {
     const categories = categoryWithTasks([taskInCat]);
     const payload = buildFilteredTasksPayload({
@@ -1533,6 +1565,7 @@ describe("view in MCP read payloads", () => {
     ).toBe(false);
   });
 
+  // feature: MCP-01
   it("does not add visibility on selected_task when the task has no visible row", () => {
     const categories = categoryWithTasks([taskInCat]);
     const payload = buildSelectedTaskPayload({
@@ -1559,6 +1592,7 @@ describe("view in MCP read payloads", () => {
     expect(payload.selectedTask).not.toHaveProperty("visibility");
   });
 
+  // feature: MCP-01
   it("lists collapsed group id and name", () => {
     const categories = categoryWithTasks([taskInCat]);
     const payload = buildFilteredTasksPayload({
@@ -1579,6 +1613,7 @@ describe("view in MCP read payloads", () => {
     ]);
   });
 
+  // feature: MCP-01
   it("lists collapsed outline heading as heading kind", () => {
     const headingId = "00000000-0000-4000-8000-0000000000h1";
     const outline: OutlineRoot = [
@@ -1599,6 +1634,7 @@ describe("view in MCP read payloads", () => {
     ]);
   });
 
+  // feature: MCP-01
   it("uses an empty collapsed array when nothing is folded", () => {
     const payload = buildSelectedTaskPayload({
       categories: [],
@@ -1611,6 +1647,7 @@ describe("view in MCP read payloads", () => {
     expect(payload.view.collapsed).toEqual([]);
   });
 
+  // feature: MCP-01
   it("omits collapsed ids that are not in the document", () => {
     const view = buildMcpViewForReadTools({
       ...defaultMcpViewForReadToolsInput([]),
@@ -1621,6 +1658,7 @@ describe("view in MCP read payloads", () => {
     expect(view.collapsed).toEqual([]);
   });
 
+  // feature: MCP-01
   it("puts effective scale when preference is auto and it is not a fixed step", () => {
     const view = buildMcpViewForReadTools({
       ...defaultMcpViewForReadToolsInput([]),
@@ -1630,6 +1668,7 @@ describe("view in MCP read payloads", () => {
     expect(view.displayScale).toEqual({ preference: "auto", effective: 1.12 });
   });
 
+  // feature: MCP-01
   it("matches effective scale to a fixed preference step", () => {
     const view = buildMcpViewForReadTools({
       ...defaultMcpViewForReadToolsInput([]),
@@ -1639,6 +1678,7 @@ describe("view in MCP read payloads", () => {
     expect(view.displayScale).toEqual({ preference: 1.25, effective: 1.25 });
   });
 
+  // feature: MCP-01
   it("sets row density to compact", () => {
     const view = buildMcpViewForReadTools({
       ...defaultMcpViewForReadToolsInput([]),
@@ -1647,6 +1687,7 @@ describe("view in MCP read payloads", () => {
     expect(view.rowDensity).toBe("compact");
   });
 
+  // feature: MCP-01, EDIT-24
   it("view_reportsBubblesHidden", () => {
     const hidden = buildMcpViewForReadTools({
       ...defaultMcpViewForReadToolsInput([]),
@@ -1660,6 +1701,7 @@ describe("view in MCP read payloads", () => {
     expect(shown.bubblesHidden).toBe(false);
   });
 
+  // feature: MCP-01
   it("sets lightning to false when the line is off", () => {
     const view = buildMcpViewForReadTools({
       ...defaultMcpViewForReadToolsInput([]),
@@ -1668,6 +1710,7 @@ describe("view in MCP read payloads", () => {
     expect(view.lightning).toBe(false);
   });
 
+  // feature: MCP-01
   it("keeps all five column keys and only status on", () => {
     const view = buildMcpViewForReadTools({
       ...defaultMcpViewForReadToolsInput([]),
@@ -1691,6 +1734,7 @@ describe("view in MCP read payloads", () => {
     });
   });
 
+  // feature: MCP-01
   it("resolves color scheme to dark when preference is system", () => {
     const view = buildMcpViewForReadTools({
       ...defaultMcpViewForReadToolsInput([]),
@@ -1703,6 +1747,7 @@ describe("view in MCP read payloads", () => {
     });
   });
 
+  // feature: MCP-01
   it("keeps light for both preference and effective when light is chosen", () => {
     const view = buildMcpViewForReadTools({
       ...defaultMcpViewForReadToolsInput([]),
@@ -1715,6 +1760,7 @@ describe("view in MCP read payloads", () => {
     });
   });
 
+  // feature: MCP-01
   it("uses default weekends and empty dated arrays when calendar is unset", () => {
     const view = buildMcpViewForReadTools(defaultMcpViewForReadToolsInput([]));
     expect(view.calendar).toEqual({
@@ -1727,6 +1773,7 @@ describe("view in MCP read payloads", () => {
     expect(view.calendar).not.toHaveProperty("path");
   });
 
+  // feature: MCP-01, EDIT-24
   it("view_collapsedBubbles_listsCollapsedSpeechBubblesInDocumentOrder", () => {
     const view = buildMcpViewForReadTools({
       ...defaultMcpViewForReadToolsInput([]),
@@ -1755,6 +1802,7 @@ describe("view in MCP read payloads", () => {
     expect(view.collapsedBubbles).toEqual([{ id: "b2", text: "second" }]);
   });
 
+  // feature: MCP-01
   it("loads calendar weekends and named non-working days without path or schemaVersion", () => {
     const calendar: CalendarDocument = {
       schemaVersion: CALENDAR_SCHEMA_VERSION,
@@ -1780,6 +1828,7 @@ describe("view in MCP read payloads", () => {
     });
   });
 
+  // feature: MCP-01
   it("includes view on the three read payloads but not on schedule diff", () => {
     const read = buildFilteredTasksPayload({
       categories: [],
@@ -1815,6 +1864,7 @@ describe("view in MCP read payloads", () => {
     expect(diff).not.toHaveProperty("view");
   });
 
+  // feature: MCP-01
   it("does not put scroll, zoom, or dialog flags on view", () => {
     const payload = buildFilteredTasksPayload({
       categories: [],
@@ -1843,6 +1893,7 @@ describe("view in MCP read payloads", () => {
     );
   });
 
+  // feature: MCP-01
   it("lists only milestones whose vertical guide line is on", () => {
     const onId = "11111111-1111-4111-8111-111111111111";
     const offId = "22222222-2222-4222-8222-222222222222";
@@ -1882,11 +1933,13 @@ describe("view in MCP read payloads", () => {
     ]);
   });
 
+  // feature: MCP-01
   it("uses an empty milestoneGuideLines array when every line is off", () => {
     const view = buildMcpViewForReadTools(defaultMcpViewForReadToolsInput([]));
     expect(view.milestoneGuideLines).toEqual([]);
   });
 
+  // feature: MCP-01
   it("omits guide line ids that are not in the document", () => {
     const staleId = "99999999-9999-4999-8999-999999999999";
     const view = buildMcpViewForReadTools({
@@ -1948,6 +2001,7 @@ describe("view in MCP read payloads", () => {
     ]);
   });
 
+  // feature: MCP-01
   it("sets drawn false when the milestone is on but not in the band", () => {
     const onId = "11111111-1111-4111-8111-111111111111";
     const groupId = "33333333-3333-4333-8333-333333333333";
@@ -1978,6 +2032,7 @@ describe("view in MCP read payloads", () => {
     ]);
   });
 
+  // feature: MCP-01
   it("puts milestoneGuideLines on the three read payloads and not on schedule diff", () => {
     const read = buildSelectedTaskPayload({
       categories: [],
@@ -2091,6 +2146,7 @@ describe("view in MCP read payloads", () => {
     expect(filteredUndrawn.view.milestoneGuideLines).toEqual(undrawnGuideLine);
   });
 
+  // feature: VIEW-16, MCP-01
   it("includes view.explanation when explanation view is active", () => {
     const t = taskFixture("00000000-0000-4000-8000-000000000010", "Explain");
     const categories = categoryWithTasks([t]);
@@ -2120,11 +2176,13 @@ describe("view in MCP read payloads", () => {
     expect(view.collapsed).toEqual([]);
   });
 
+  // feature: VIEW-16, MCP-01
   it("omits view.explanation when explanation is inactive", () => {
     const view = buildMcpViewForReadTools(defaultMcpViewForReadToolsInput([]));
     expect(view.explanation).toBeUndefined();
   });
 
+  // feature: VIEW-16, MCP-01
   it("includes view.explanation milestoneGroupIds and milestoneIds", () => {
     const categories = categoryWithTasks([
       taskFixture("00000000-0000-4000-8000-000000000010", "T"),
@@ -2158,6 +2216,7 @@ describe("view in MCP read payloads", () => {
     });
   });
 
+  // feature: VIEW-16, MCP-01, EDIT-24
   it("includes view.explanation.baseCollapsedBubbles when bubble override is active", () => {
     const t = taskFixture("00000000-0000-4000-8000-000000000010", "Explain");
     const categories = categoryWithTasks([t]);
@@ -2291,6 +2350,7 @@ describe("view in MCP read payloads", () => {
 describe("mcpReadToolsPayloadToToolBody", () => {
   const payload = { view: { collapsed: [] }, tasks: [] };
 
+  // feature: MCP-01
   it("adds screenCapture message when screenshot failed", () => {
     const body = mcpReadToolsPayloadToToolBody(payload, { ok: false });
     expect(body).not.toEqual({ tooLarge: true });
@@ -2319,6 +2379,7 @@ describe("mcpReadToolsPayloadToToolBody", () => {
     });
   });
 
+  // feature: MCP-01
   it("returns text only with too-large message when image makes body exceed limit", () => {
     const huge = "A".repeat(11 * 1024 * 1024);
     const body = mcpReadToolsPayloadToToolBody(payload, {
@@ -2341,6 +2402,7 @@ describe("mcpMembersForReadTools", () => {
   ] satisfies Member[];
   const appMembers = [{ id: "app", name: "App" }] satisfies Member[];
 
+  // feature: MCP-01
   it("uses workspace file when path is set and load succeeded", () => {
     expect(
       mcpMembersForReadTools({
@@ -2356,6 +2418,7 @@ describe("mcpMembersForReadTools", () => {
     ).toEqual(workspaceMembers);
   });
 
+  // feature: MCP-01
   it("uses app catalog when not in workspace", () => {
     expect(
       mcpMembersForReadTools({
@@ -2367,6 +2430,7 @@ describe("mcpMembersForReadTools", () => {
     ).toEqual(appMembers);
   });
 
+  // feature: MCP-01
   it("uses app catalog when workspace members path is missing", () => {
     expect(
       mcpMembersForReadTools({
@@ -2378,6 +2442,7 @@ describe("mcpMembersForReadTools", () => {
     ).toEqual(appMembers);
   });
 
+  // feature: MCP-01
   it("uses app catalog when workspace members failed to load", () => {
     expect(
       mcpMembersForReadTools({
@@ -2389,6 +2454,7 @@ describe("mcpMembersForReadTools", () => {
     ).toEqual(appMembers);
   });
 
+  // feature: MCP-01
   it("returns empty array when app catalog is unselected", () => {
     expect(
       mcpMembersForReadTools({
@@ -2469,6 +2535,7 @@ describe("buildSelectedBubblesPayload", () => {
     task: baseTask,
   };
 
+  // feature: MCP-01
   it("returns an empty array when nothing is selected", () => {
     expect(
       buildSelectedBubblesPayload({
@@ -2480,6 +2547,7 @@ describe("buildSelectedBubblesPayload", () => {
     ).toEqual([]);
   });
 
+  // feature: MCP-01, EDIT-24
   it("selectedBubbles_reportsTargetAndAttach", () => {
     const payload = buildSelectedBubblesPayload({
       categories,
@@ -2585,6 +2653,7 @@ describe("buildSelectedBubblesPayload", () => {
     expect(plain.bubbles[0]).not.toHaveProperty("textAlign");
   });
 
+  // feature: MCP-01
   it("resolves category and group names", () => {
     const payload = buildSelectedBubblesPayload({
       categories,
@@ -2598,6 +2667,7 @@ describe("buildSelectedBubblesPayload", () => {
     ]);
   });
 
+  // feature: MCP-01
   it("resolves heading name in outline storage", () => {
     const payload = buildSelectedBubblesPayload({
       categories: [],
@@ -2613,6 +2683,7 @@ describe("buildSelectedBubblesPayload", () => {
     });
   });
 
+  // feature: MCP-01
   it("keeps a hidden target row with visible false", () => {
     const payload = buildSelectedBubblesPayload({
       categories,
@@ -2624,6 +2695,7 @@ describe("buildSelectedBubblesPayload", () => {
     expect(payload.bubbles[0]?.visible).toBe(false);
   });
 
+  // feature: MCP-01
   it("omits deleted bubble ids and rows without omitting as error", () => {
     const payload = buildSelectedBubblesPayload({
       categories,
@@ -2646,6 +2718,7 @@ describe("buildSelectedBubblesPayload", () => {
     expect(goneRow.bubbles).toEqual([]);
   });
 
+  // feature: EDIT-24, MCP-01
   it("selectedBubbles_reportsMilestoneTarget", () => {
     const MS = "f2000001-0000-4000-8000-000000000001";
     const MS_GROUP = "c2000001-0000-4000-8000-000000000001";
@@ -2712,6 +2785,7 @@ describe("buildSelectedBubblesPayload", () => {
     expect(payload.bubbles[0]?.visible).toBe(true);
   });
 
+  // feature: EDIT-24, MCP-01
   it("selectedBubbles_reportsPredecessorPeer", () => {
     const FROM = TASK;
     const TO = "e1000001-0000-4000-8000-000000000099";
@@ -2783,6 +2857,7 @@ describe("buildSelectedBubblesPayload", () => {
     expect(payload.bubbles[0]?.visible).toBe(true);
   });
 
+  // feature: EDIT-24, MCP-01
   it("selectedBubbles_reportsBarTarget", () => {
     const BAR_BUBBLE = "c3000001-0000-4000-8000-000000000001";
     const barSpeechBubble: SpeechBubble = {
@@ -2832,6 +2907,7 @@ describe("buildSelectedBubblesPayload", () => {
     expect(hiddenPayload.bubbles[0]?.visible).toBe(false);
   });
 
+  // feature: MCP-01, EDIT-24
   it("selectedBubbles_childBubbleTargetReportsBubbleKind", () => {
     const PARENT = "c2000001-0000-4000-8000-000000000001";
     const CHILD = "c2000002-0000-4000-8000-000000000002";

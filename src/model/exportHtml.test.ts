@@ -119,6 +119,7 @@ describe("schedule export documents", () => {
     expect(at1).not.toEqual(at2);
   });
 
+  // feature: EXPORT-01
   it("uses a 40px header scale of 1 when header height is 40", () => {
     const svg = buildScheduleSvg(input());
     expect(input().headerHeight).toBe(40);
@@ -130,6 +131,7 @@ describe("schedule export documents", () => {
     );
   });
 
+  // feature: EXPORT-01, EXPORT-02
   it("puts the active filter into HTML and SVG", () => {
     const html = buildScheduleHtml(input());
     const svg = buildScheduleSvg(input());
@@ -144,6 +146,7 @@ describe("schedule export documents", () => {
     expect(svg).not.toContain("<pattern ");
   });
 
+  // feature: EXPORT-01
   it("escapes font-family in SVG attributes but not in HTML CSS", () => {
     const html = buildScheduleHtml(input());
     const svg = buildScheduleSvg(input());
@@ -155,6 +158,7 @@ describe("schedule export documents", () => {
     expect(svg).not.toMatch(/font-family="[^"]*"[^>]*Segoe UI/);
   });
 
+  // feature: VIEW-12, EXPORT-01
   it("hatches tentative bars and labels them, and leaves committed bars solid", () => {
     const milestoneId = "00000000-0000-4000-8000-000000000010";
     const groupId = "e1000001-0000-4000-8000-000000000001";
@@ -229,6 +233,7 @@ describe("schedule export documents", () => {
     expect(column).toBeGreaterThan(labelColumnWidth(solid));
   });
 
+  // feature: VIEW-12, EXPORT-01
   it("uses the same hatch stroke for compact and comfortable export sizes", () => {
     const tentative: Task = {
       ...task,
@@ -266,6 +271,7 @@ describe("schedule export documents", () => {
     expect(compactSvg).toContain('stroke="#adb1c4"');
   });
 
+  // feature: VIEW-12, EXPORT-01
   it("uses dark hatch stroke in HTML and SVG when colorScheme is dark", () => {
     const tentative: Task = {
       ...task,
@@ -290,6 +296,7 @@ describe("schedule export documents", () => {
     expect(svg).toContain('fill="url(#hatch-2e3344)"');
   });
 
+  // feature: VIEW-04, VIEW-12, EXPORT-01
   it("renders a hollow tentative milestone and a solid committed one", () => {
     const committedId = "00000000-0000-4000-8000-000000000010";
     const tentativeId = "00000000-0000-4000-8000-000000000011";
@@ -330,6 +337,7 @@ describe("schedule export documents", () => {
     expect(svg).not.toContain(`fill="url(#${hatchPatternId("#111827")})"`);
   });
 
+  // feature: VIEW-04, EXPORT-02
   it("draws guide lines only for milestones in milestoneGuideLineIds", () => {
     const milestoneId = "00000000-0000-4000-8000-000000000010";
     const offId = "00000000-0000-4000-8000-000000000011";
@@ -428,6 +436,7 @@ describe("schedule export documents", () => {
     expect(svg).not.toContain("隠した線");
   });
 
+  // feature: NAV-02, EXPORT-02
   it("omits overlapping month header labels in month export but keeps grid lines", () => {
     const timelineStart = new Date(Date.UTC(2026, 5, 1));
     const timelineEnd = new Date(Date.UTC(2026, 8, 1));
@@ -482,6 +491,7 @@ describe("schedule export documents", () => {
     expect(lines).toContain(Math.round(julyGridX * 100) / 100);
   });
 
+  // feature: SET-04, EXPORT-01
   it("uses dark palette when colorScheme is dark", () => {
     const { css, chart } = paletteFor("dark");
     const dark = buildScheduleHtml({ ...input(), colorScheme: "dark" });
@@ -493,6 +503,7 @@ describe("schedule export documents", () => {
     expect(svg).toContain(`fill="${css.textSecondary}"`);
   });
 
+  // feature: EXPORT-02, VIEW-01
   it("fills hierarchy chart rows like the sidebar", () => {
     const { chart, css } = paletteFor("light");
     const summary = {
@@ -573,6 +584,7 @@ describe("schedule export documents", () => {
     expect(svg).toContain('fill="#FEF3C7"');
   });
 
+  // feature: TC-EXPORT-03
   it("refuses export when visible rows exceed 10000", () => {
     const huge: VisibleRow[] = Array.from({ length: 10_001 }, (_, index) => ({
       type: "task",
@@ -872,6 +884,7 @@ describe("schedule export documents", () => {
     expect(tailSection).not.toContain("<line");
   }
 
+  // feature: EXPORT-01, EDIT-24
   // spec: EXPORT-01-DRAW-VISIBLE
   it("buildScheduleHtml_drawsSpeechBubblesFromAllFivePlaces", () => {
     const bubbles = fivePlaceExpandedBubblesForOffsetExportTest();
@@ -897,6 +910,7 @@ describe("schedule export documents", () => {
     expect(tailSection.match(/<line/g)?.length).toBe(5);
   });
 
+  // feature: EXPORT-01, EDIT-24
   // spec: EXPORT-01-DRAW-VISIBLE
   it("buildScheduleSvg_drawsSpeechBubblesFromAllFivePlaces", () => {
     const bubbles = fivePlaceExpandedBubblesForOffsetExportTest();
@@ -922,6 +936,7 @@ describe("schedule export documents", () => {
     expect(bubbleGroup.match(/<line/g)?.length).toBe(5);
   });
 
+  // feature: EXPORT-01, EDIT-24
   // spec: EXPORT-01-DRAW-VISIBLE
   it("buildScheduleHtml_drawsBubbleTextFillAndLeader", () => {
     const exp = input();
@@ -952,6 +967,7 @@ describe("schedule export documents", () => {
     expect(html).toContain(".chart { position: relative; z-index: 0; flex: 0 0 auto; }");
   });
 
+  // feature: EDIT-24, EXPORT-01
   // spec: EXPORT-01-TEXT-ALIGN-OMIT
   it("exportSpeechBubble_textAlignLeavesHtmlSvgAndExcelUnchanged", () => {
     const exp = input();
@@ -998,6 +1014,7 @@ describe("schedule export documents", () => {
     );
   });
 
+  // feature: EXPORT-01, EDIT-24
   // spec: EXPORT-01-DRAW-VISIBLE
   it("buildScheduleSvg_drawsTheSameBubble", () => {
     const exp = input();
@@ -1030,6 +1047,7 @@ describe("schedule export documents", () => {
     expect(bubbleIndex).toBeGreaterThan(chartBgIndex);
   });
 
+  // feature: EXPORT-01, EDIT-24
   it("buildScheduleHtml_darkBubbleBorderUsesSpeechBubbleBorder", () => {
     const exp = input();
     const bubble = exportBubble();
@@ -1046,6 +1064,7 @@ describe("schedule export documents", () => {
     expect(html).not.toContain("border:1px solid #3d4049");
   });
 
+  // feature: EXPORT-01, EDIT-24
   it("buildScheduleSvg_darkBubbleBorderUsesSpeechBubbleBorder", () => {
     const exp = input();
     const bubble = exportBubble();
@@ -1060,6 +1079,7 @@ describe("schedule export documents", () => {
     expect(svg).not.toContain('stroke="#3d4049"');
   });
 
+  // feature: EXPORT-01, EDIT-24
   it("buildScheduleHtml_omitsBubbleWhenRowIsNotVisible", () => {
     const hidden: Task = {
       ...task,
@@ -1079,6 +1099,7 @@ describe("schedule export documents", () => {
     expect(html).not.toContain('class="export-bubbles-overlay"');
   });
 
+  // feature: EXPORT-01, EDIT-24
   // spec: EXPORT-01-HIDDEN-OMIT
   it("buildScheduleHtml_omitsSpeechBubblesWhenHidden", () => {
     const html = buildScheduleHtml({
@@ -1090,6 +1111,7 @@ describe("schedule export documents", () => {
     expect(html).not.toContain('class="export-bubbles-overlay"');
   });
 
+  // feature: EXPORT-01, EDIT-24
   // spec: EXPORT-01-HIDDEN-OMIT
   it("buildScheduleSvg_omitsSpeechBubblesWhenHidden", () => {
     const svg = buildScheduleSvg({
@@ -1101,6 +1123,7 @@ describe("schedule export documents", () => {
     expect(svg).not.toContain("export-speech-bubbles");
   });
 
+  // feature: EXPORT-01, EDIT-24
   // spec: EXPORT-01-COLLAPSED-PLUS
   it("buildScheduleHtml_collapsedBubbleIsPlusWithoutLeader", () => {
     const bubble = exportBubble();
@@ -1122,6 +1145,7 @@ describe("schedule export documents", () => {
     expect(tailSection).not.toContain("<line");
   });
 
+  // feature: EXPORT-01, EDIT-24
   // spec: EXPORT-01-COLLAPSED-PLUS
   it.each([
     [
@@ -1158,6 +1182,7 @@ describe("schedule export documents", () => {
     },
   );
 
+  // feature: EXPORT-01, EDIT-24
   // spec: EXPORT-01-COLLAPSED-PLUS
   it("buildScheduleSvg_collapsedBubblesFromAllFivePlacesArePlusWithoutLeader", () => {
     const bubbles = fivePlaceExpandedBubbles();
@@ -1174,6 +1199,7 @@ describe("schedule export documents", () => {
     expect(bubbleGroup).not.toContain("<line");
   });
 
+  // feature: EXPORT-01, EDIT-24
   // spec: EXPORT-01-NO-CHROME
   it("buildScheduleHtml_sidebarOmitsHandleAndResizeChrome", () => {
     const html = buildScheduleHtml({
@@ -1184,6 +1210,7 @@ describe("schedule export documents", () => {
     expectExportOmitsChrome(html);
   });
 
+  // feature: EXPORT-01, EDIT-24
   // spec: EXPORT-01-NO-CHROME
   it("buildScheduleSvg_omitsHandleAndResizeChromeAtFivePlaces", () => {
     const exp = buildFivePlaceExportInput(fivePlaceExpandedBubbles());
@@ -1194,6 +1221,7 @@ describe("schedule export documents", () => {
     expectExportOmitsChrome(svg);
   });
 
+  // feature: EXPORT-01, EDIT-24
   it("buildScheduleHtml_bubbleFontIgnoresLabelScale", () => {
     const html = buildScheduleHtml({
       ...input(),
@@ -1204,6 +1232,7 @@ describe("schedule export documents", () => {
     expect(html).not.toContain("font-size:32px");
   });
 
+  // feature: EXPORT-01, EDIT-24
   it("buildScheduleHtml_bubbleLeaderStartsAtAttachRatio", () => {
     const exp = input();
     const bubble: SpeechBubble = {
@@ -1216,6 +1245,7 @@ describe("schedule export documents", () => {
     expect(html).toContain(`x1="${labelWidth}" y1="${leaderY}"`);
   });
 
+  // feature: EXPORT-01, EDIT-24
   it("buildScheduleHtml_bubbleOnBubbleChildVisibleInExport", () => {
     const parent = exportBubble();
     const child: SpeechBubble = {
@@ -1240,6 +1270,7 @@ describe("schedule export documents", () => {
     expect(svg).toContain("export-speech-bubbles");
   });
 
+  // feature: EXPORT-01, EDIT-24
   it("buildScheduleHtml_omitsChildBubbleWhenParentCollapsed", () => {
     const parent = exportBubble();
     const child: SpeechBubble = {
@@ -1263,6 +1294,7 @@ describe("schedule export documents", () => {
     expect(svg).not.toContain("隠れる子HTML");
   });
 
+  // feature: EDIT-24, EXPORT-01
   it("buildScheduleHtml_chartBarIncludesVisibleChild", () => {
     const parent: SpeechBubble = {
       id: "00000000-0000-4000-8000-0000000000cb",
@@ -1294,6 +1326,7 @@ describe("schedule export documents", () => {
     expect(svg).toContain("棒の子HTML");
   });
 
+  // feature: EDIT-24, EXPORT-01
   it("buildScheduleHtml_chartMilestoneIncludesVisibleChild", () => {
     const MS_GROUP = "c2000001-0000-4000-8000-000000000001";
     const MS_ID = "f2000001-0000-4000-8000-000000000001";
@@ -1354,6 +1387,7 @@ describe("schedule export documents", () => {
     expect(svg).toContain("菱形の子HTML");
   });
 
+  // feature: EDIT-24, EXPORT-01
   // spec: EXPORT-01-NO-CHROME
   it("buildScheduleHtml_chartMilestoneOmitsHiddenChildAndHandle", () => {
     const MS_GROUP = "c2000001-0000-4000-8000-000000000001";
@@ -1416,6 +1450,7 @@ describe("schedule export documents", () => {
     expect(html).not.toContain("sidebar-bubble-retarget-handle");
   });
 
+  // feature: EDIT-24, EXPORT-01
   // spec: EXPORT-01-NO-CHROME
   it("buildScheduleHtml_chartBarOmitsHiddenChildAndHandle", () => {
     const parent: SpeechBubble = {
@@ -1447,6 +1482,7 @@ describe("schedule export documents", () => {
     expect(html).not.toContain("sidebar-bubble-retarget-handle");
   });
 
+  // feature: EDIT-24, EXPORT-01
   it("buildScheduleHtml_chartPredecessorIncludesVisibleChild", () => {
     const FROM = "00000000-0000-4000-8000-0000000000e1";
     const TO = "00000000-0000-4000-8000-0000000000e2";
@@ -1499,6 +1535,7 @@ describe("schedule export documents", () => {
     expect(svg).toContain("線の子HTML");
   });
 
+  // feature: EDIT-24, EXPORT-01
   // spec: EXPORT-01-NO-CHROME
   it("buildScheduleHtml_chartPredecessorOmitsHiddenChildAndHandle", () => {
     const FROM = "00000000-0000-4000-8000-0000000000e5";
@@ -1553,6 +1590,7 @@ describe("schedule export documents", () => {
     expect(html).not.toContain("sidebar-bubble-retarget-handle");
   });
 
+  // feature: EDIT-24, EXPORT-01
   it("buildScheduleHtml_chartConnectionIncludesVisibleChild", () => {
     const TASK_A = "00000000-0000-4000-8000-0000000000f1";
     const TASK_B = "00000000-0000-4000-8000-0000000000f2";
@@ -1607,6 +1645,7 @@ describe("schedule export documents", () => {
     expect(svg).toContain("弧の子HTML");
   });
 
+  // feature: EDIT-24, EXPORT-01
   // spec: EXPORT-01-NO-CHROME
   it("buildScheduleHtml_chartConnectionOmitsHiddenChildAndHandle", () => {
     const TASK_A = "00000000-0000-4000-8000-0000000000f5";
@@ -1663,6 +1702,7 @@ describe("schedule export documents", () => {
     expect(html).not.toContain("sidebar-bubble-retarget-handle");
   });
 
+  // feature: EXPORT-01, EXPORT-02
   it("omits fieldValues from HTML and SVG export", () => {
     const marker = "追加項目の値は書き出さない";
     const taskWithFields: Task = {

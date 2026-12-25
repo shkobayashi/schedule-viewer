@@ -25,6 +25,7 @@ const dateToX = (d: Date) =>
   ((d.getTime() - parseDate("2026-04-01").getTime()) / 86400000) * 10;
 
 describe("timelineLiveAnchors", () => {
+  // feature: EDIT-02, EDIT-03
   it("adds linkRight at least six px past the bar left", () => {
     const rows: VisibleRow[] = [{ type: "task", task, y: 0 }];
     const anchors = buildTimelineTaskAnchors({

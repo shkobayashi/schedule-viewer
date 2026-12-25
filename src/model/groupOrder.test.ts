@@ -75,6 +75,7 @@ function sample(): Category[] {
 }
 
 describe("reorderGroups", () => {
+  // feature: EDIT-17
   it("moves a group and keeps its tasks", () => {
     const cats = sample();
     const next = reorderGroups(cats, GRP_B, 0);
@@ -84,11 +85,13 @@ describe("reorderGroups", () => {
     expect(next[1]).toEqual(cats[1]);
   });
 
+  // feature: EDIT-17
   it("returns the same array when the index is unchanged", () => {
     const cats = sample();
     expect(reorderGroups(cats, GRP_B, 1)).toBe(cats);
   });
 
+  // feature: EDIT-17
   it("places a group at the insert index from the original spans", () => {
     const cats = sample();
     const rows = computeVisibleRows(cats, filters, new Set(), "2026-04-01", null);
@@ -101,6 +104,7 @@ describe("reorderGroups", () => {
 });
 
 describe("visibleGroupSpans", () => {
+  // feature: EDIT-17
   it("returns spans when every sibling group is visible", () => {
     const cats = sample();
     const rows = computeVisibleRows(cats, filters, new Set(), "2026-04-01", null);
@@ -112,6 +116,7 @@ describe("visibleGroupSpans", () => {
     expect(categoryIdOfGroup(cats, GRP_B)).toBe(CAT_A);
   });
 
+  // feature: EDIT-17
   it("returns spans when a group is collapsed", () => {
     const cats = sample();
     const rows = computeVisibleRows(
@@ -129,6 +134,7 @@ describe("visibleGroupSpans", () => {
     ]);
   });
 
+  // feature: EDIT-17
   it("returns null when a sibling group is filtered out", () => {
     const cats = sample();
     const rows = computeVisibleRows(
@@ -142,6 +148,7 @@ describe("visibleGroupSpans", () => {
     expect(canReorderGroup(cats, GRP_A, rows, 32)).toBe(false);
   });
 
+  // feature: EDIT-17
   it("returns spans when a sibling group has no tasks", () => {
     const cats = sample();
     cats[0].groups[1] = { ...cats[0].groups[1], tasks: [] };
@@ -153,6 +160,7 @@ describe("visibleGroupSpans", () => {
     ]);
   });
 
+  // feature: EDIT-17
   it("returns null when the parent category is collapsed", () => {
     const cats = sample();
     const rows = computeVisibleRows(
@@ -173,20 +181,24 @@ describe("insertIndexForGroupReorder", () => {
     { id: GRP_C, y: 160, endY: 224 },
   ];
 
+  // feature: EDIT-17
   it("inserts before the first group", () => {
     expect(insertIndexForGroupReorder(40, spans, GRP_B)).toBe(0);
   });
 
+  // feature: EDIT-17
   it("inserts after the last group", () => {
     expect(insertIndexForGroupReorder(200, spans, GRP_B)).toBe(2);
   });
 
+  // feature: EDIT-17
   it("inserts between groups", () => {
     expect(insertIndexForGroupReorder(100, spans, GRP_B)).toBe(1);
   });
 });
 
 describe("groupBand", () => {
+  // feature: EDIT-17
   it("covers the groups in one category", () => {
     const band = groupBand([
       { id: GRP_A, y: 32, endY: 96 },
@@ -206,6 +218,7 @@ describe("groupInsertMarkerY", () => {
     { id: GRP_B, y: 96, endY: 160 },
   ];
 
+  // feature: EDIT-17
   it("places the marker at the group boundary", () => {
     expect(groupInsertMarkerY(0, spans)).toBe(32);
     expect(groupInsertMarkerY(1, spans)).toBe(96);
@@ -214,6 +227,7 @@ describe("groupInsertMarkerY", () => {
 });
 
 describe("groupIndex", () => {
+  // feature: EDIT-17
   it("finds the group index in its category", () => {
     expect(groupIndex(sample(), GRP_C)).toBe(2);
     expect(groupIndex(sample(), "missing")).toBeNull();
@@ -221,6 +235,7 @@ describe("groupIndex", () => {
 });
 
 describe("resolveGroupDropTarget", () => {
+  // feature: EDIT-17
   it("accepts another category when the name is free and a group remains", () => {
     const cats = sample();
     const rows = computeVisibleRows(cats, filters, new Set(), "2026-04-01", null);
@@ -230,6 +245,7 @@ describe("resolveGroupDropTarget", () => {
     });
   });
 
+  // feature: EDIT-17
   it("rejects a category that already has the same group name", () => {
     const cats = sample();
     cats[1].groups[0] = { ...cats[1].groups[0], name: "調査" };
@@ -237,6 +253,7 @@ describe("resolveGroupDropTarget", () => {
     expect(resolveGroupDropTarget(260, 32, GRP_A, cats, rows)).toBeNull();
   });
 
+  // feature: EDIT-17
   it("rejects moving the last group out of its category", () => {
     const cats = sample();
     const rows = computeVisibleRows(cats, filters, new Set(), "2026-04-01", null);

@@ -27,6 +27,7 @@ const taskB: Task = {
 };
 
 describe("buildTimelineLinkPolylines", () => {
+  // feature: EDIT-03, EDIT-12
   it("marks predecessor links broken when drag overrides break dependency dates", () => {
     const rows: VisibleRow[] = [
       { type: "task", task: taskA, y: 0 },

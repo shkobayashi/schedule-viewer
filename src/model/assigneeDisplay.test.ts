@@ -33,12 +33,14 @@ describe("resolveAssigneeRowDisplay", () => {
   const catalog = memberMapFromList(members);
   const duplicateNames = new Set(["田中"]);
 
+  // feature: VIEW-10
   it("keeps empty as unassigned", () => {
     expect(resolveAssigneeRowDisplay([], catalog, duplicateNames).kind).toBe(
       "unassigned",
     );
   });
 
+  // feature: VIEW-10
   it("resolves a known id to text label", () => {
     expect(resolveAssigneeRowDisplay(["sato"], catalog, duplicateNames)).toEqual({
       kind: "text",
@@ -46,6 +48,7 @@ describe("resolveAssigneeRowDisplay", () => {
     });
   });
 
+  // feature: VIEW-10
   it("marks ids missing from the catalog as allUnknown", () => {
     expect(
       resolveAssigneeRowDisplay(["missing"], catalog, duplicateNames).kind,
@@ -60,6 +63,7 @@ describe("resolveAssigneeRowDisplay", () => {
     ).toBe("メンバー不明（missing）");
   });
 
+  // feature: VIEW-10
   it("joins multiple assignees with読点", () => {
     const label = formatAssigneeListLabel(
       ["sato", "tanaka"],
@@ -69,6 +73,7 @@ describe("resolveAssigneeRowDisplay", () => {
     expect(label).toBe("佐藤、田中（tanaka）");
   });
 
+  // feature: VIEW-10
   it("uses allUnknown badge only when every id is unknown", () => {
     expect(
       resolveAssigneeRowDisplay(["missing"], catalog, duplicateNames).kind,
@@ -83,6 +88,7 @@ describe("resolveAssigneeRowDisplay", () => {
 describe("matchesUnassignedFilter", () => {
   const catalog = memberMapFromList(members);
 
+  // feature: FILTER-03
   it("keeps empty and unknown-only, and drops resolved members", () => {
     expect(matchesUnassignedFilter([], catalog)).toBe(true);
     expect(matchesUnassignedFilter(["missing"], catalog)).toBe(true);
@@ -95,6 +101,7 @@ describe("matchesUnassignedFilter", () => {
 describe("taskHasUnknownAssignee", () => {
   const catalog = memberMapFromList(members);
 
+  // feature: EDIT-04
   it("is true when any id is missing from the catalog", () => {
     expect(taskHasUnknownAssignee(["sato"], catalog)).toBe(false);
     expect(taskHasUnknownAssignee(["missing"], catalog)).toBe(true);
@@ -104,6 +111,7 @@ describe("taskHasUnknownAssignee", () => {
 });
 
 describe("matchesMemberAssigneeFilter", () => {
+  // feature: FILTER-03
   it("matches when id is in the list", () => {
     expect(matchesMemberAssigneeFilter(["a", "b"], "b")).toBe(true);
     expect(matchesMemberAssigneeFilter(["a"], "b")).toBe(false);
@@ -114,6 +122,7 @@ describe("assigneeExcelCellLabel", () => {
   const catalog = memberMapFromList(members);
   const duplicateNames = new Set(["田中"]);
 
+  // feature: EXPORT-05
   it("matches bar-right label for empty assignees", () => {
     expect(assigneeExcelCellLabel([], catalog)).toBe("未割当");
     expect(assigneeExcelCellLabel([], null)).toBe("未割当");
@@ -126,6 +135,7 @@ describe("assigneeExcelCellLabel", () => {
     );
   });
 
+  // feature: EXPORT-05
   it("joins all assignees in order with読点", () => {
     expect(assigneeExcelCellLabel(["sato", "tanaka"], catalog)).toBe(
       "佐藤、田中（tanaka）",
@@ -142,6 +152,7 @@ describe("assigneeExcelCellLabel", () => {
     );
   });
 
+  // feature: EXPORT-05
   it("appends id only for duplicate display names and marks unknown ids", () => {
     expect(assigneeExcelCellLabel(["sato"], catalog)).toBe("佐藤");
     expect(assigneeExcelCellLabel(["tanaka-2"], catalog)).toBe("田中（tanaka-2）");
@@ -153,6 +164,7 @@ describe("assigneeExcelCellLabel", () => {
     );
   });
 
+  // feature: EXPORT-05
   it("does not truncate long labels", () => {
     const longName = "あ".repeat(12);
     const longMembers: Member[] = [{ id: "long", name: longName }];
@@ -162,6 +174,7 @@ describe("assigneeExcelCellLabel", () => {
 });
 
 describe("memberOptionLabel", () => {
+  // feature: VIEW-10
   it("appends the id only when the display name is duplicated", () => {
     expect(memberOptionLabel(members[0], new Set(["田中"]))).toBe("田中（tanaka）");
     expect(memberOptionLabel(members[2], new Set(["田中"]))).toBe("佐藤");
@@ -175,6 +188,7 @@ describe("TC-EDIT-04u workspace member catalog", () => {
   const duplicateNames = duplicateMemberNamesFromCatalog(workspaceCatalog);
   const assigneeIds = ["ws-only"] as const;
 
+  // feature: EDIT-04, FILE-10
   it("TC-EDIT-04u: resolves workspace-only ids for sidebar, detail, bulk, and duplicate labels", () => {
     const row = resolveAssigneeRowDisplay(assigneeIds, workspaceCatalog, duplicateNames);
     expect(row.kind).toBe("text");

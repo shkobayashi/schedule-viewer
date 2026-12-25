@@ -97,6 +97,7 @@ function baseInput(): ScheduleExcelInput {
 }
 
 describe("exportExcel", () => {
+  // feature: EXPORT-05
   it("builds day columns for each day in the span", () => {
     const columns = buildExcelTimeColumns(
       parseDate("2026-01-06"),
@@ -108,6 +109,7 @@ describe("exportExcel", () => {
     expect(columns[0]?.headerLabel).toBe("1/6");
   });
 
+  // feature: EXPORT-05
   it("spans a task bar across start and end day columns in day view", () => {
     const columns = buildExcelTimeColumns(
       parseDate("2026-01-06"),
@@ -126,6 +128,7 @@ describe("exportExcel", () => {
     expect(bar.widthPx).toBe(2 * EXCEL_DATE_COLUMN_WIDTH_PX);
   });
 
+  // feature: EXPORT-02, EXPORT-05
   it("puts visible task rows and shapes into the payload", () => {
     const payload = buildExcelExportPayload(baseInput());
     expect(payload.rows).toHaveLength(1);
@@ -139,6 +142,7 @@ describe("exportExcel", () => {
     expect(payload.headerRowHeightPx).toBe(22);
   });
 
+  // feature: EXPORT-05
   it("uses 28px header and 22px body rows for month export columns", () => {
     const input = baseInput();
     input.tier = "month";
@@ -150,6 +154,7 @@ describe("exportExcel", () => {
     expect(payload.bodyRowHeightPx).toBe(22);
   });
 
+  // feature: EXPORT-05
   it("offsets bars within equal-width month columns", () => {
     const columns = buildExcelTimeColumns(
       parseDate("2026-09-01"),
@@ -170,6 +175,7 @@ describe("exportExcel", () => {
     expect(bar.xOffsetPx).toBeLessThan(width);
   });
 
+  // feature: EXPORT-05
   it("puts dependency connectors and today line into the payload", () => {
     const task2: VisibleRow = {
       type: "task",
@@ -202,6 +208,7 @@ describe("exportExcel", () => {
     expect(payload.todayLine?.strokeRgb).toMatch(/^[0-9A-Fa-f]{6}$/);
   });
 
+  // feature: EXPORT-05
   it("assigns name indent and summary decorations by row kind", () => {
     const category: VisibleRow = {
       type: "category",
@@ -241,6 +248,7 @@ describe("exportExcel", () => {
     expect(payload.tableBorderRgb).toBe(EXCEL_SHEET_BORDER_RGB);
   });
 
+  // feature: EXPORT-05
   it("uses black task names and group-row gray for holidays", () => {
     const groupRow = paletteFor("light").chart.groupRow.replace("#", "");
     const light = buildExcelExportPayload(baseInput());
@@ -257,6 +265,7 @@ describe("exportExcel", () => {
     expect(dark.headerGrayRgb).toBe(groupRow);
   });
 
+  // feature: EXPORT-05
   it("uses light group and overdue name colors on a white sheet", () => {
     const lightPalette = paletteFor("light").css;
     const group: VisibleRow = {
@@ -303,6 +312,7 @@ describe("exportExcel", () => {
     covered: [{ start: "2026-01-07", end: "2026-01-08" }],
   };
 
+  // feature: EXPORT-05
   it("keeps task indent 0 for task-only visible rows", () => {
     const payload = buildExcelExportPayload(baseInput());
     expect(payload.rows).toHaveLength(1);
@@ -311,6 +321,7 @@ describe("exportExcel", () => {
     expect(payload.summaryCaps).toHaveLength(0);
   });
 
+  // feature: EXPORT-05
   it("indents two-level hierarchy like top heading and task", () => {
     const heading: VisibleRow = {
       type: "hierarchy",
@@ -335,6 +346,7 @@ describe("exportExcel", () => {
     expect(payload.summaryCaps.length).toBeGreaterThan(0);
   });
 
+  // feature: EXPORT-05
   it("indents five-level hierarchy through depth 4 on tasks", () => {
     const mkHeading = (
       levelIndex: number,
@@ -371,6 +383,7 @@ describe("exportExcel", () => {
     expect(payload.summaryCaps.length).toBeGreaterThan(2);
   });
 
+  // feature: EXPORT-05
   it("matches legacy category group task indents for three-level outline headings", () => {
     const top: VisibleRow = {
       type: "hierarchy",
@@ -407,6 +420,7 @@ describe("exportExcel", () => {
     expect(payload.rows[1]?.kind).toBe("group");
   });
 
+  // feature: EXPORT-05
   it("uses milestone group name on milestone rows", () => {
     const input = baseInput();
     input.tier = "month";
@@ -453,6 +467,7 @@ describe("exportExcel", () => {
     );
   });
 
+  // feature: EXPORT-05
   it("leaves field columns off by default", () => {
     const input = baseInput();
     input.fieldDefs = [
@@ -474,6 +489,7 @@ describe("exportExcel", () => {
     ]);
   });
 
+  // feature: EXPORT-05
   it("formats enabled field columns before note", () => {
     const input = baseInput();
     input.fieldDefs = [
@@ -526,6 +542,7 @@ describe("exportExcel", () => {
     ]);
   });
 
+  // feature: EXPORT-05
   it("puts full assignee text in one column for tasks and leaves headings empty", () => {
     const members = [
       { id: "sato", name: "佐藤" },
@@ -604,6 +621,7 @@ describe("exportExcel", () => {
     expect(payloadMultiTaskOnly.shapes.length).toBe(payloadOne.shapes.length);
   });
 
+  // feature: EXPORT-05
   it("does not add assignee cells on milestone rows when the column is on", () => {
     const input = baseInput();
     input.excelColumns = {
@@ -654,6 +672,7 @@ describe("exportExcel", () => {
     ).toBe(true);
   });
 
+  // feature: VIEW-14, EXPORT-05
   it("includes row fill rgb for colored tasks", () => {
     const input = baseInput();
     const row = input.visibleRows[0];
@@ -684,6 +703,7 @@ describe("exportExcel", () => {
     expect(darkPayload.rows[0]?.rowFillRgb).toBe("FEF3C7");
   });
 
+  // feature: EXPORT-05
   it("puts connection curves into the payload", () => {
     const task2: VisibleRow = {
       type: "task",
@@ -718,6 +738,7 @@ describe("exportExcel", () => {
     ]);
   });
 
+  // feature: EXPORT-05
   it("leaves dependency connectors unchanged when a connection is present", () => {
     const task2: VisibleRow = {
       type: "task",
@@ -751,6 +772,7 @@ describe("exportExcel", () => {
     expect(payload.connectionCurves).toHaveLength(1);
   });
 
+  // feature: TC-EXPORT-03
   it("refuses export when visible rows exceed 10000", () => {
     const template = baseInput().visibleRows.find((row) => row.type === "task");
     if (!template || template.type !== "task") {
@@ -772,6 +794,7 @@ describe("exportExcel", () => {
     );
   });
 
+  // feature: EXPORT-05
   it("lists date column indices and keeps iso values for excel date cells", () => {
     const payload = buildExcelExportPayload(baseInput());
     expect(payload.dateColumnIndices).toEqual([1, 2]);
@@ -781,6 +804,7 @@ describe("exportExcel", () => {
     expect(taskRow?.cells).toContain("2026-01-08");
   });
 
+  // feature: RG-F5-2
   it("puts the smoke task name, start date, and Japanese text in the excel payload", () => {
     const doc = loadRegressionSchedule("smoke.schedule.json");
     const survey = doc.categories[0]?.groups[0]?.tasks.find((item) => item.name === "調査");
@@ -1295,6 +1319,7 @@ describe("exportExcel", () => {
     connection: 148,
   };
 
+  // feature: EXPORT-01, EDIT-24
   it("buildExcelExportPayload_bubbleOnBubbleChildVisibleInExport", () => {
     const parent = excelBubble();
     const child: SpeechBubble = {
@@ -1317,6 +1342,7 @@ describe("exportExcel", () => {
     expect(payload.speechBubbleLeaders.length).toBe(2);
   });
 
+  // feature: EDIT-24, EXPORT-01
   it("buildExcelExportPayload_chartMilestoneOmitsHiddenChild", () => {
     const MS_GROUP = "c2000001-0000-4000-8000-000000000001";
     const MS_ID = "f2000001-0000-4000-8000-000000000001";
@@ -1391,6 +1417,7 @@ describe("exportExcel", () => {
     expect(payload.speechBubbleLeaders).toHaveLength(0);
   });
 
+  // feature: EDIT-24, EXPORT-01
   it("buildExcelExportPayload_chartPredecessorOmitsHiddenChild", () => {
     const FROM = "t-pred-from";
     const TO = "t-pred-to";
@@ -1451,6 +1478,7 @@ describe("exportExcel", () => {
     expect(payload.speechBubbleLeaders).toHaveLength(0);
   });
 
+  // feature: EDIT-24, EXPORT-01
   it("buildExcelExportPayload_chartConnectionOmitsHiddenChild", () => {
     const TASK_A = "t-conn-a";
     const TASK_B = "t-conn-b";
@@ -1512,6 +1540,7 @@ describe("exportExcel", () => {
     expect(payload.speechBubbleLeaders).toHaveLength(0);
   });
 
+  // feature: EDIT-24, EXPORT-01
   it("buildExcelExportPayload_chartBarOmitsHiddenChild", () => {
     const parent: SpeechBubble = {
       id: "bubble-export-bar-parent",
@@ -1545,6 +1574,7 @@ describe("exportExcel", () => {
     expect(payload.speechBubbleLeaders).toHaveLength(0);
   });
 
+  // feature: EXPORT-01, EDIT-24
   it("buildExcelExportPayload_omitsChildBubbleWhenParentCollapsed", () => {
     const parent = excelBubble();
     const child: SpeechBubble = {
@@ -1568,6 +1598,7 @@ describe("exportExcel", () => {
     expect(payload.speechBubbleLeaders).toHaveLength(0);
   });
 
+  // feature: EXPORT-01, EDIT-24
   // spec: EXPORT-01-HIDDEN-OMIT
   it("buildExcelExportPayload_omitsSpeechBubblesWhenHidden", () => {
     const payload = buildExcelExportPayload({
@@ -1579,6 +1610,7 @@ describe("exportExcel", () => {
     expect(payload.speechBubbleLeaders).toEqual([]);
   });
 
+  // feature: EXPORT-01, EDIT-24
   it("buildExcelExportPayload_sidebarLeaderGoesUpRightFromDateAreaLeft", () => {
     const bubble: SpeechBubble = {
       id: "bubble-sidebar-up-right",
@@ -1606,6 +1638,7 @@ describe("exportExcel", () => {
     assertLeaderUpRight(leader);
   });
 
+  // feature: EXPORT-01, EDIT-24
   it("buildExcelExportPayload_chartLeadersKeepUpRightOrderAfterRemap", () => {
     const chartPxPerDay = 40;
     const timelineStart = parseDate("2026-01-06");
@@ -1778,6 +1811,7 @@ describe("exportExcel", () => {
     }
   });
 
+  // feature: EXPORT-01, EDIT-24
   it("buildExcelExportPayload_chartBarBubbleUsesExcelDateColumnPixels", () => {
     const timelineStart = parseDate("2026-01-06");
     const timelineEnd = parseDate("2026-01-10");
@@ -1865,6 +1899,7 @@ describe("exportExcel", () => {
     expect(chartBarBubbleX).toBe(212);
   });
 
+  // feature: EXPORT-01, EDIT-24
   it("buildExcelExportPayload_chartBarBubbleChildKeepsDxAfterRemap", () => {
     const chartPxPerDay = 40;
     const timelineStart = parseDate("2026-01-06");
@@ -1941,6 +1976,7 @@ describe("exportExcel", () => {
     expect(childShape!.xOffsetPx).not.toBe(wrongChildX);
   });
 
+  // feature: EXPORT-01, EDIT-24
   // spec: EXPORT-01-DRAW-VISIBLE
   it("buildExcelExportPayload_exportsSpeechBubblesFromAllFivePlaces", () => {
     const chartPxPerDay = 40;
@@ -2200,6 +2236,7 @@ describe("exportExcel", () => {
     }
   });
 
+  // feature: EXPORT-01, EDIT-24
   // spec: EXPORT-01-COLLAPSED-PLUS
   it("buildExcelExportPayload_collapsedBubblesFromAllFivePlacesArePlusWithoutLeader", () => {
     const timelineStart = parseDate("2026-01-06");
@@ -2235,6 +2272,7 @@ describe("exportExcel", () => {
     }
   });
 
+  // feature: EXPORT-01, EDIT-24
   // spec: EXPORT-01-NO-CHROME
   it("buildExcelExportPayload_omitsHandleAndResizeChromeAtFivePlaces", () => {
     const timelineStart = parseDate("2026-01-06");
@@ -2266,6 +2304,7 @@ describe("exportExcel", () => {
     expect(payload.speechBubbleLeaders).toHaveLength(5);
   });
 
+  // feature: EXPORT-01, EDIT-24
   it("buildExcelExportPayload_secondMilestoneBubbleYExceedsBodyRowAndKeepsLeaderX", () => {
     const chartPxPerDay = 40;
     const timelineStart = parseDate("2026-01-06");
@@ -2413,6 +2452,7 @@ describe("exportExcel", () => {
     expect(leader.fromXOffsetPx).toBe(expectedFromX);
   });
 
+  // feature: EXPORT-01, EDIT-24
   it("buildExcelExportPayload_weekAndMonthChartBubblesUseExcelDateColumnPixels", () => {
     const chartPxPerDay = 40;
     const taskId = "t-tier-bar";
@@ -2505,6 +2545,7 @@ describe("exportExcel", () => {
     expect(monthLeader.fromXOffsetPx).toBe(monthBarRight);
   });
 
+  // feature: EXPORT-01, EDIT-24
   it("buildExcelExportPayload_bubbleIsRoundedRectAtSavedOffset", () => {
     const base = baseInput();
     const fontBubble = (
@@ -2572,6 +2613,7 @@ describe("exportExcel", () => {
     expect(expanded.speechBubbleLeaders[0]?.fromXOffsetPx).toBe(0);
   });
 
+  // feature: EXPORT-01, EDIT-24
   // spec: EXPORT-01-EXCEL-DARK-BORDER
   it("buildExcelExportPayload_darkSchemeStillUsesLightBubbleBorder", () => {
     const bubble = excelBubble();
@@ -2596,6 +2638,7 @@ describe("exportExcel", () => {
     expect(paletteFor("dark").css.speechBubbleBorder).toBe("#8a94a6");
   });
 
+  // feature: EXPORT-01, EDIT-24
   it("buildExcelExportPayload_darkSchemeThemeDefaultBubbleUsesLightFillAndText", () => {
     const bubble: SpeechBubble = {
       id: "bubble-dark-theme-default",
@@ -2620,6 +2663,7 @@ describe("exportExcel", () => {
     expect(payload.speechBubbleLeaders[0]!.strokeRgb).toBe("3f3f46");
   });
 
+  // feature: EXPORT-01, EDIT-24
   it("buildExcelExportPayload_darkSchemeKeepsStoredBubbleFillAndText", () => {
     const bubble = excelBubble();
     const payload = buildExcelExportPayload({
@@ -2636,6 +2680,7 @@ describe("exportExcel", () => {
     expect(payload.speechBubbleLeaders[0]!.strokeRgb).toBe("3f3f46");
   });
 
+  // feature: EXPORT-01, EDIT-24
   // spec: EXPORT-01-EXCEL-CLIP
   it("buildExcelExportPayload_exportsBubbleWithNegativeDy", () => {
     const bubble: SpeechBubble = {
@@ -2657,6 +2702,7 @@ describe("exportExcel", () => {
     expect(leader.fromYOffsetPx).toBeGreaterThan(leader.toYOffsetPx);
   });
 
+  // feature: EXPORT-01, EDIT-24
   // spec: EXPORT-01-EXCEL-CLIP
   it("buildExcelExportPayload_leftClippedBubblesKeepNegativeXAtFivePlaces", () => {
     const ids = fivePlaceConstants();
@@ -2731,6 +2777,7 @@ describe("exportExcel", () => {
     }
   });
 
+  // feature: EXPORT-01, EDIT-24
   it("buildExcelExportPayload_negativeYAndFarRightOffsetsStayFiniteAtFivePlaces", () => {
     const ids = fivePlaceConstants();
     const dayStart = parseDate("2026-01-06");
@@ -2776,6 +2823,7 @@ describe("exportExcel", () => {
     }
   });
 
+  // feature: EXPORT-01, EDIT-24
   it("buildExcelExportPayload_collapsedLeftClippedBubbleWithoutLeaderKeepsIntegerX", () => {
     const ids = fivePlaceConstants();
     const dayStart = parseDate("2026-01-06");
@@ -2809,6 +2857,7 @@ describe("exportExcel", () => {
     }
   });
 
+  // feature: EXPORT-01, EDIT-24
   it("buildExcelExportPayload_nonFiniteBubbleOffsetsBecomeZero", () => {
     const bubble: SpeechBubble = {
       ...excelBubble(),
@@ -2841,6 +2890,7 @@ describe("exportExcel", () => {
     }
   });
 
+  // feature: EXPORT-05
   it("counts connection labels toward the drawing limit", () => {
     const payload = buildExcelExportPayload(baseInput());
     const drawingCount =

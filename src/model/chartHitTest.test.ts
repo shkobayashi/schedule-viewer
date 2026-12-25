@@ -50,6 +50,7 @@ describe("chartHitTest", () => {
     ).toEqual({ taskId: "task-a", anchor: anchors.get("task-a")! });
   });
 
+  // feature: EDIT-01, EDIT-03
   it("keeps a clickable middle when the bar is longer than the resize edges", () => {
     expect(resizeExclusiveInside(80)).toBe(RESIZE_EXCLUSIVE_INSIDE_PX);
     const medium = resizeExclusiveInside(RESIZE_BODY_CLICK_PX + 20);
@@ -66,6 +67,7 @@ describe("chartHitTest", () => {
     expect(taskBarEdgeAt(20, 40)).toBeNull();
   });
 
+  // feature: EDIT-01, EDIT-03, EDIT-04, EDIT-11
   it("classifies the full resize-only zone from pointer position", () => {
     const width = 80;
     expect(taskBarResizeEdgeAt(-RESIZE_EXCLUSIVE_OUTSIDE_PX, width)).toBe(
@@ -83,6 +85,7 @@ describe("chartHitTest", () => {
     expect(taskBarResizeEdgeAt(width / 2, width)).toBeNull();
   });
 
+  // feature: EDIT-03
   it("finds a resize-only edge only within the bar height", () => {
     expect(hitTaskResizeEdge({ x: -2, y: 20 }, anchors, 20)).toEqual({
       taskId: "task-a",
@@ -96,6 +99,7 @@ describe("chartHitTest", () => {
     expect(hitTaskResizeEdge({ x: -2, y: 31 }, anchors, 20)).toBeNull();
   });
 
+  // feature: EDIT-12
   it("does not extend the handle while drawing a link", () => {
     expect(
       hitTaskAnchor({ x: 10 - 1, y: 20 }, anchors, 20, {
@@ -105,6 +109,7 @@ describe("chartHitTest", () => {
     ).toBeNull();
   });
 
+  // feature: EDIT-11, EDIT-12
   it("prefers a task or milestone over a link", () => {
     const onTask = resolveChartHover({
       insideBody: true,
@@ -135,6 +140,7 @@ describe("chartHitTest", () => {
     expect(onMilestone.hover.link).toBeNull();
   });
 
+  // feature: NAV-01
   it("misses tasks and links in the sticky band", () => {
     const inBand = resolveChartHover({
       insideBody: true,
@@ -171,6 +177,7 @@ describe("chartHitTest", () => {
     });
   });
 
+  // feature: EDIT-12
   it("hits a link only when the pointer misses bars and diamonds", () => {
     const hit = resolveChartHover({
       insideBody: true,
@@ -190,6 +197,7 @@ describe("chartHitTest", () => {
     });
   });
 
+  // feature: EDIT-12
   it("places the link preview at the sidebar, bar start, or pointer", () => {
     expect(
       linkPreviewEnd({
@@ -225,6 +233,7 @@ describe("chartHitTest", () => {
     ).toBeNull();
   });
 
+  // feature: VIEW-04, EDIT-11
   it("hits a milestone diamond inside the slop and misses outside it", () => {
     const dateToX = () => 30;
     const milestones = [{ id: "m1", date: "2026-04-01", name: "" }];
@@ -254,6 +263,7 @@ describe("chartHitTest", () => {
     ).toBe(false);
   });
 
+  // feature: EDIT-07, EDIT-11
   it("hits the milestone name and the gap, and misses past the name and lane padding", () => {
     const dateToX = () => 100;
     const milestones = [{ id: "m1", date: "2026-04-01", name: "あいう" }];
@@ -280,6 +290,7 @@ describe("chartHitTest", () => {
     expect(hitAt(120, 22)).toBe(false);
   });
 
+  // feature: EDIT-07
   it("extends the name hit to the text height when that is taller than the circle", () => {
     const dateToX = () => 0;
     const milestones = [{ id: "m1", date: "2026-04-01", name: "あ" }];
@@ -299,6 +310,7 @@ describe("chartHitTest", () => {
     expect(hitAt(10, 9)).toBe(false);
   });
 
+  // feature: EDIT-12
   it("resolves link mode drags to scroll, link click, or none", () => {
     const base = {
       surface: "taskBar" as const,
@@ -371,6 +383,7 @@ describe("chartHitTest", () => {
     ).toEqual({ kind: "linkClick" });
   });
 
+  // feature: EDIT-12
   it("uses 3px on empty and 8px on task bars for primary drags in link mode", () => {
     expect(linkModeScrollThresholdPx("chartEmpty", "primary")).toBe(
       CHART_PAN_THRESHOLD_PX,
@@ -383,6 +396,7 @@ describe("chartHitTest", () => {
     );
   });
 
+  // feature: EDIT-12, NAV-01
   it("maps client coordinates into chart rects", () => {
     const rect = { left: 10, top: 20, right: 110, bottom: 220 };
     expect(clientOffsetInRect(15, 25, rect)).toEqual({ x: 5, y: 5 });
@@ -397,6 +411,7 @@ describe("chartHitTest", () => {
     expect(clientOffsetInRect(111, 221, rect)).toEqual({ x: 101, y: 201 });
   });
 
+  // feature: EDIT-12, NAV-01
   it("compares hover and preview ends for pointer updates", () => {
     const hoverA = {
       overTask: true,
@@ -412,6 +427,7 @@ describe("chartHitTest", () => {
     expect(previewEndEquals({ x: 1, y: 2 }, null)).toBe(false);
   });
 
+  // feature: EDIT-12
   it("compares hover including link identity", () => {
     const base = {
       overTask: false,

@@ -17,6 +17,7 @@ const task: Task = {
 };
 
 describe("explainOverlayTrialVisible", () => {
+  // feature: MCP-01
   it("detects explanation trial task rows", () => {
     const row: VisibleRow = {
       type: "task",

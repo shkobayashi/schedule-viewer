@@ -11,6 +11,7 @@ const TASK_A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const TASK_B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 
 describe("requestChartLink", () => {
+  // feature: EDIT-12, EDIT-23
   it("no-ops when idle without a selected task", () => {
     expect(
       requestChartLink(
@@ -21,6 +22,7 @@ describe("requestChartLink", () => {
     ).toEqual({ linkSourceId: null, linkKind: null, linkError: null });
   });
 
+  // feature: EDIT-12
   it("enters predecessor mode from idle", () => {
     expect(
       requestChartLink(
@@ -35,6 +37,7 @@ describe("requestChartLink", () => {
     });
   });
 
+  // feature: EDIT-12, EDIT-23
   it("exits when the same kind is already active", () => {
     expect(
       requestChartLink(
@@ -45,6 +48,7 @@ describe("requestChartLink", () => {
     ).toEqual({ linkSourceId: null, linkKind: null, linkError: null });
   });
 
+  // feature: EDIT-12, EDIT-23
   it("switches kind and keeps the source", () => {
     expect(
       requestChartLink(
@@ -59,6 +63,7 @@ describe("requestChartLink", () => {
     });
   });
 
+  // feature: EDIT-23
   it("enters connection mode from idle", () => {
     expect(
       requestChartLink(

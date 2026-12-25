@@ -19,6 +19,7 @@ describe("palette contrast", () => {
     expect(contrastRatio(dark.dangerText, dark.bg)).toBeGreaterThanOrEqual(4.5);
   });
 
+  // feature: VIEW-02
   it("meets text contrast for bar labels", () => {
     const light = paletteFor("light").chart;
     const dark = paletteFor("dark").chart;
@@ -49,6 +50,7 @@ describe("palette contrast", () => {
     ).toBeGreaterThanOrEqual(3);
   });
 
+  // feature: VIEW-15
   it("meets contrast for connection arcs", () => {
     const light = paletteFor("light").chart;
     const dark = paletteFor("dark").chart;
@@ -64,6 +66,7 @@ describe("palette contrast", () => {
     expect(contrastRatio(dark.connectionArcHalo, dark.statusDone.bg)).toBeGreaterThanOrEqual(3);
   });
 
+  // feature: EDIT-24
   it("meets non-text contrast for speech bubble borders", () => {
     const light = paletteFor("light").css;
     const dark = paletteFor("dark").css;

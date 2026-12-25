@@ -50,6 +50,7 @@ function conn(a: string, b: string, label: string) {
 }
 
 describe("appendConnectionBaselineClassification", () => {
+  // feature: SYNC-01, FILE-07
   it("classifies screen-only removal as 画面のみ", () => {
     const baseline = doc([t(A), t(B)], [conn(A, B, "x")]);
     const screen = doc([t(A), t(B)]);
@@ -70,6 +71,7 @@ describe("appendConnectionBaselineClassification", () => {
 });
 
 describe("mergeBaselineConnections", () => {
+  // feature: SYNC-01, FILE-07
   it("removes a pair when only the screen dropped it", () => {
     const baseline = doc([t(A), t(B)], [conn(A, B, "x")]);
     const screen = doc([t(A), t(B)]);
@@ -77,6 +79,7 @@ describe("mergeBaselineConnections", () => {
     expect(mergeBaselineConnections(baseline, screen, file)).toBeUndefined();
   });
 
+  // feature: SYNC-01, FILE-07
   it("keeps both sides' adds when labels match", () => {
     const baseline = doc([t(A), t(B), t(C)]);
     const screen = doc([t(A), t(B), t(C)], [conn(A, B, "s")]);
@@ -85,6 +88,7 @@ describe("mergeBaselineConnections", () => {
     expect(merged?.length).toBe(2);
   });
 
+  // feature: SYNC-01, FILE-07
   it("returns undefined when the same pair has different labels", () => {
     const baseline = doc([t(A), t(B)]);
     const screen = doc([t(A), t(B)], [conn(A, B, "画面")]);
@@ -92,6 +96,7 @@ describe("mergeBaselineConnections", () => {
     expect(mergeBaselineConnections(baseline, screen, file)).toBeUndefined();
   });
 
+  // feature: SYNC-01, FILE-07
   it("applies one-sided delete in conflict-free merge", () => {
     const baseline = doc([t(A), t(B), t(C)], [conn(A, B, "ab"), conn(B, C, "bc")]);
     const screen = doc([t(A), t(B), t(C)], [conn(B, C, "bc")]);

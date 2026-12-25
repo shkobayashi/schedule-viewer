@@ -38,6 +38,7 @@ describe("layoutDragDateChips", () => {
   const viewport = { width: 400, height: 300 };
   const chip = { width: 40, height: 16 };
 
+  // feature: EDIT-02, EDIT-03
   it("places both dates above the ends when the bar is long enough", () => {
     const bar = { x: 80, y: 90, width: 160, height: 20 };
     const layout = layoutDragDateChips({
@@ -56,6 +57,7 @@ describe("layoutDragDateChips", () => {
     expect(layout.end.y + layout.end.height + gap).toBeLessThanOrEqual(bar.y + 0.01);
   });
 
+  // feature: EDIT-02, EDIT-03
   it("separates the chips when the bar is shorter than the labels", () => {
     const bar = { x: 180, y: 100, width: 8, height: 20 };
     const wide = { width: 80, height: 30 };
@@ -73,6 +75,7 @@ describe("layoutDragDateChips", () => {
     assertInside(layout.end, viewport);
   });
 
+  // feature: EDIT-02
   it("shifts a chip inward when the end is at the screen edge", () => {
     const bar = { x: 150, y: 80, width: 40, height: 20 };
     const narrow = { width: 200, height: 300 };
@@ -88,6 +91,7 @@ describe("layoutDragDateChips", () => {
     assertInside(layout.end, narrow);
   });
 
+  // feature: EDIT-02
   it("moves dates off the bar when the row is at the top of the chart", () => {
     const bar = { x: 120, y: 2, width: 80, height: 20 };
     const layout = layoutDragDateChips({
@@ -103,6 +107,7 @@ describe("layoutDragDateChips", () => {
     expect(layout.start.y + layout.start.height).toBeGreaterThan(bar.y);
   });
 
+  // feature: EDIT-03
   it("keeps chips off the handle padding", () => {
     const bar = { x: 120, y: 0, width: 80, height: 20 };
     const avoid = { x: 116, y: 0, width: 88, height: 20 };
@@ -121,6 +126,7 @@ describe("layoutDragDateChips", () => {
     assertInside(layout.end, viewport);
   });
 
+  // feature: EDIT-02
   it("avoids another bar when a clear slot exists", () => {
     const bar = { x: 100, y: 80, width: 120, height: 20 };
     const obstacle = { x: 40, y: 40, width: 240, height: 24 };
@@ -141,6 +147,7 @@ describe("layoutDragDateChips", () => {
 });
 
 describe("dragDateChipSize", () => {
+  // feature: EDIT-02
   it("sizes the date chip from the display font, not the timeline zoom", () => {
     const at11 = dragDateChipSize("12/31", 11, 4, 2);
     const at22 = dragDateChipSize("12/31", 22, 8, 4);
@@ -154,6 +161,7 @@ describe("previewDatesForDrag", () => {
   const xToDate = (x: number) => addDays(timelineStart, x / 10);
   const task = { start: "2026-09-14", end: "2026-09-19" };
 
+  // feature: EDIT-02
   it("moves start and end by the same rounded day count", () => {
     expect(dragMoveDeltaDays(0, 20, 10)).toBe(2);
     expect(datesMovedBy(task, 2)).toEqual({
@@ -171,6 +179,7 @@ describe("previewDatesForDrag", () => {
     ).toEqual({ start: "2026-09-16", end: "2026-09-21" });
   });
 
+  // feature: EDIT-03
   it("snaps a resized end to the inclusive day and stops at the start", () => {
     expect(resizeEndIso(timelineStart, xToDate, 0, 30)).toBe("2026-09-03");
     expect(
@@ -187,6 +196,7 @@ describe("previewDatesForDrag", () => {
     ).toEqual({ start: "2026-09-10", end: "2026-09-10" });
   });
 
+  // feature: EDIT-03
   it("stops a resized start from passing the end", () => {
     expect(
       datesResizedFromStart({ end: "2026-09-03" }, timelineStart, xToDate, 50),
@@ -195,6 +205,7 @@ describe("previewDatesForDrag", () => {
 });
 
 describe("buildMoveDragPreviews", () => {
+  // feature: EDIT-02
   it("returns a preview per selected visible task", () => {
     const geometry = {
       taskId: "a",
@@ -238,6 +249,7 @@ describe("buildMoveDragPreviews", () => {
 });
 
 describe("previewLinkBrokenWithOverrides", () => {
+  // feature: VIEW-08, EDIT-02
   it("recolors when either endpoint is in the override map", () => {
     const tasks = new Map([
       ["a", { start: "2026-09-01", end: "2026-09-05" }],
@@ -259,6 +271,7 @@ describe("previewLinkBroken", () => {
   ]);
   const link = { fromId: "a", toId: "b", broken: false };
 
+  // feature: VIEW-08, EDIT-02
   it("recolors only the link touched by the dragged task", () => {
     expect(
       previewLinkBroken(link, tasks, {
@@ -284,6 +297,7 @@ describe("previewLinkBroken", () => {
     expect(previewLinkBroken(link, tasks, null)).toBe(false);
   });
 
+  // feature: VIEW-08
   it("uses the successor start when that task is dragged", () => {
     expect(
       previewLinkBroken(link, tasks, {

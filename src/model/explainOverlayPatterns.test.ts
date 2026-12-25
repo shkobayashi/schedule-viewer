@@ -97,6 +97,7 @@ const baseContext = {
 };
 
 describe("parseExplanationPatterns", () => {
+  // feature: VIEW-16, MCP-01
   it("parseExplanationPatterns_acceptsValidPattern", () => {
     const result = parseExplanationPatterns(
       [
@@ -153,6 +154,7 @@ describe("parseExplanationPatterns", () => {
     });
   });
 
+  // feature: VIEW-16, MCP-01
   it("parseExplanationPatterns_rejectsUnknownKey", () => {
     expect(
       parseExplanationPatterns(
@@ -162,6 +164,7 @@ describe("parseExplanationPatterns", () => {
     ).toEqual({ ok: false, message: EXPLAIN_OVERLAY_PATTERNS_REJECT });
   });
 
+  // feature: VIEW-16, MCP-01
   it("parseExplanationPatterns_rejectsDocumentTaskId", () => {
     expect(
       parseExplanationPatterns(
@@ -180,6 +183,7 @@ describe("parseExplanationPatterns", () => {
     ).toEqual({ ok: false, message: EXPLAIN_OVERLAY_PATTERNS_REJECT });
   });
 
+  // feature: VIEW-16, MCP-01
   it("parseExplanationPatterns_rejectsCrossPatternPredecessor", () => {
     expect(
       parseExplanationPatterns(
@@ -212,6 +216,7 @@ describe("parseExplanationPatterns", () => {
 });
 
 describe("parseExplainOverlayRequest patterns integration", () => {
+  // feature: VIEW-16, MCP-01
   it("parseExplainOverlay_rejectsPatternsWhenHiding", () => {
     expect(
       parseExplainOverlayRequest(
@@ -232,6 +237,7 @@ describe("parseExplainOverlayRequest patterns integration", () => {
     });
   });
 
+  // feature: VIEW-16, MCP-01
   it("parseExplainOverlay_rejectsInvalidPatternWithoutChangingState", () => {
     const before = parseExplainOverlayRequest({ translucent: true }, baseContext);
     expect(before.ok).toBe(true);
@@ -250,6 +256,7 @@ describe("parseExplainOverlayRequest patterns integration", () => {
 });
 
 describe("buildMcpExplanationPatterns", () => {
+  // feature: VIEW-16, MCP-01
   it("buildMcpExplanationPatterns_marksTrialTasks", () => {
     const payload = buildMcpExplanationPatterns([
       patternStub({
@@ -271,6 +278,7 @@ describe("buildMcpExplanationPatterns", () => {
 });
 
 describe("buildDisplayVisibleRowsWithExplanationTrials", () => {
+  // feature: VIEW-16, MCP-01
   it("buildDisplayVisibleRowsWithExplanationTrials_insertsTrialRowAfterAnchorAndShiftsY", () => {
     const rowHeight = 26;
     const documentRows = [
@@ -313,6 +321,7 @@ describe("buildDisplayVisibleRowsWithExplanationTrials", () => {
     expect(display[2]?.y).toBe(52);
   });
 
+  // feature: VIEW-16, MCP-01
   it("reorderPointerContentYForDocumentRows_subtractsTrialRowsAbovePointer", () => {
     const rowHeight = 26;
     const documentRows = [
@@ -420,6 +429,7 @@ describe("trial bar geometry", () => {
     }
   }
 
+  // feature: VIEW-16, MCP-01
   it("trialMarkBarRect_matchesTaskBarRectInBody", () => {
     const pxPerDay = 22;
     const rowHeight = 26;
@@ -480,6 +490,7 @@ describe("trial bar geometry", () => {
     expect(rect).toEqual(layouts[0]?.rect);
   });
 
+  // feature: VIEW-16, MCP-01
   it("buildExplanationTrialBarLayouts_ignoresLiveAnchorsForDateChange", () => {
     const pxPerDay = 22;
     const rowHeight = 26;
@@ -536,6 +547,7 @@ describe("trial bar geometry", () => {
     expect(layouts[0]?.rect.x).not.toBe(0);
   });
 
+  // feature: VIEW-16, MCP-01
   it("buildExplanationTrialBarLayouts_rendersSameTaskChangePerPattern", () => {
     const pxPerDay = 22;
     const rowHeight = 26;
@@ -581,6 +593,7 @@ describe("trial bar geometry", () => {
 });
 
 describe("explain overlay hide clears patterns", () => {
+  // feature: VIEW-16, MCP-01
   it("parseExplainOverlay_hideRemovesPatternsFromNextShow", () => {
     const show = parseExplainOverlayRequest(
       {
@@ -615,6 +628,7 @@ describe("explain overlay hide clears patterns", () => {
 });
 
 describe("trial plan document isolation", () => {
+  // feature: VIEW-16, MCP-01
   it("serializeScheduleDocument_omitsPatternsAndTrialTasks", () => {
     const parsed = parseExplanationPatterns(
       [
@@ -687,6 +701,7 @@ describe("trial plan document isolation", () => {
 describe("buildExplanationTrialPredecessorArcs", () => {
   const timelineStart = new Date("2026-01-01T00:00:00");
 
+  // feature: VIEW-16, MCP-01
   it("buildExplanationTrialPredecessorArcs_drawsWhenBothAnchorsResolve", () => {
     const pxPerDay = 22;
     const rowHeight = 26;
@@ -744,6 +759,7 @@ describe("buildExplanationTrialPredecessorArcs", () => {
     expect(arcs[0]?.points.length).toBeGreaterThan(4);
   });
 
+  // feature: VIEW-16, MCP-01
   it("buildExplanationTrialPredecessorArcs_skipsWhenAnchorMissing", () => {
     const arcs = buildExplanationTrialPredecessorArcs({
       patterns: [
@@ -809,6 +825,7 @@ describe("applyExplanationPatternToDocument", () => {
     milestoneChanges: [],
   };
 
+  // feature: VIEW-16, MCP-01
   it("applyExplanationPatternToDocument_insertsTrialAfterAnchorAndAppliesChanges", () => {
     const result = applyExplanationPatternToDocument(
       baseDocument(),
@@ -835,6 +852,7 @@ describe("applyExplanationPatternToDocument", () => {
     expect(t2?.end).toBe("2026-01-12");
   });
 
+  // feature: VIEW-16, MCP-01
   it("applyExplanationPatternToDocument_appliesTaskAndMilestoneChangesTogether", () => {
     const doc: ScheduleDocument = {
       ...baseDocument(),
@@ -866,6 +884,7 @@ describe("applyExplanationPatternToDocument", () => {
     ).toBe("2026-01-07");
   });
 
+  // feature: VIEW-16, MCP-01
   it("applyExplanationPatternToDocument_rejectsUnknownMilestoneId", () => {
     const result = applyExplanationPatternToDocument(baseDocument(), {
       ...samplePattern,
@@ -879,6 +898,7 @@ describe("applyExplanationPatternToDocument", () => {
     });
   });
 
+  // feature: VIEW-16, MCP-01
   it("buildExplanationTrialMilestoneLayouts_matchesMilestoneDiamondRectInBand", () => {
     const centerYById = new Map([["ms1", 12]]);
     const dateToX = (d: Date) =>
@@ -925,6 +945,7 @@ describe("applyExplanationPatternToDocument", () => {
     );
   });
 
+  // feature: VIEW-16, MCP-01
   it("buildExplanationTrialMilestoneLayouts_mergesUnanimousChangeAcrossPatterns", () => {
     const centerYById = new Map([["ms1", 12]]);
     const dateToX = (d: Date) =>
@@ -966,6 +987,7 @@ describe("applyExplanationPatternToDocument", () => {
     expect(layouts[0]!.unanimous).toBe(true);
   });
 
+  // feature: VIEW-16, MCP-01
   it("buildExplanationTrialBarLayouts_mergesUnanimousTaskChangeAcrossPatterns", () => {
     const timelineStart = new Date("2026-01-01T00:00:00");
     const pxPerDay = 22;
@@ -1009,6 +1031,7 @@ describe("applyExplanationPatternToDocument", () => {
     expect(layouts[0]!.color).toBe(EXPLANATION_TRIAL_UNANIMOUS_COLOR);
   });
 
+  // feature: VIEW-16, MCP-01
   it("applyExplanationPatternToDocument_rejectsTrialIdCollision", () => {
     const result = applyExplanationPatternToDocument(baseDocument(), {
       ...samplePattern,
@@ -1029,6 +1052,7 @@ describe("applyExplanationPatternToDocument", () => {
     });
   });
 
+  // feature: VIEW-16, MCP-01
   it("applyExplanationPatternToDocument_rejectsMissingAfterTaskId", () => {
     const result = applyExplanationPatternToDocument(baseDocument(), {
       ...samplePattern,
@@ -1049,6 +1073,7 @@ describe("applyExplanationPatternToDocument", () => {
     });
   });
 
+  // feature: VIEW-16, MCP-01
   it("applyExplanationPatternToDocument_insertsTrialAfterAnchorInOutline", () => {
     const teamB = "65283a8a-3e6d-4fa4-8751-c1d4e1e4c89c";
     const tanaka = "b1000001-0000-4000-8000-000000000001";
@@ -1135,6 +1160,7 @@ describe("applyExplanationPatternToDocument", () => {
 });
 
 describe("parseApplyExplanationPatternRequest", () => {
+  // feature: VIEW-16, MCP-01
   it("parseApplyExplanationPatternRequest_requiresPatternId", () => {
     expect(parseApplyExplanationPatternRequest({})).toEqual({
       ok: false,

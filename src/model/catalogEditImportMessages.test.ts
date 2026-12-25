@@ -27,6 +27,7 @@ afterEach(() => {
 });
 
 describe("catalog import messages (C0)", () => {
+  // feature: SET-02
   it("rejects empty catalog id with trailing period (members)", async () => {
     installLocalStorage();
     await expect(
@@ -34,6 +35,7 @@ describe("catalog import messages (C0)", () => {
     ).rejects.toThrow("カタログ名が空です。");
   });
 
+  // feature: SET-02b
   it("rejects duplicate catalog id (members)", async () => {
     installLocalStorage();
     const body = '{"schemaVersion":1,"members":[]}';
@@ -43,6 +45,7 @@ describe("catalog import messages (C0)", () => {
     );
   });
 
+  // feature: SET-02
   it("rejects invalid members JSON on read after import", async () => {
     installLocalStorage();
     await importMemberCatalog("team", "{not json", false);
@@ -51,6 +54,7 @@ describe("catalog import messages (C0)", () => {
     );
   });
 
+  // feature: SET-08
   it("rejects invalid status JSON on read after import", async () => {
     installLocalStorage();
     await importStatusCatalog("team", "{not json", false);
@@ -59,6 +63,7 @@ describe("catalog import messages (C0)", () => {
     );
   });
 
+  // feature: SET-09
   it("rejects invalid colors JSON on read after import", async () => {
     installLocalStorage();
     await importColorCatalog("team", "{not json", false);
@@ -67,18 +72,21 @@ describe("catalog import messages (C0)", () => {
     );
   });
 
+  // feature: SET-08
   it("returns null for empty stored body on read (status)", async () => {
     installLocalStorage();
     await importStatusCatalog("empty", "", false);
     expect(await readStatusCatalog("empty")).toBeNull();
   });
 
+  // feature: SET-09
   it("returns null for empty stored body on read (colors)", async () => {
     installLocalStorage();
     await importColorCatalog("empty", "", false);
     expect(await readColorCatalog("empty")).toBeNull();
   });
 
+  // feature: SET-02, SET-08, SET-09
   it("rejects browser storage failure with fixed message", async () => {
     vi.stubGlobal("localStorage", {
       getItem: () => null,

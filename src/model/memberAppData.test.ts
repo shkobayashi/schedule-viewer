@@ -39,6 +39,7 @@ async function memberCatalogStartupLikeApp(
 }
 
 describe("stripUtf8Bom", () => {
+  // feature: SET-02
   it("drops a leading BOM and leaves other text unchanged", () => {
     expect(stripUtf8Bom("\uFEFF{\"a\":1}")).toBe('{"a":1}');
     expect(stripUtf8Bom('{"a":1}')).toBe('{"a":1}');
@@ -46,6 +47,7 @@ describe("stripUtf8Bom", () => {
 });
 
 describe("member catalog storage", () => {
+  // feature: SET-02
   it("stores imported JSON without a BOM and reads it back", async () => {
     installLocalStorage();
     const body = `${"\uFEFF"}{"schemaVersion":1,"members":[{"id":"a","name":"田中"}]}`;
@@ -55,6 +57,7 @@ describe("member catalog storage", () => {
     expect(memory.get("schedule-viewer/members/catalogs")).not.toContain("\uFEFF");
   });
 
+  // feature: SET-02
   it("imports the sample only once when two seeds overlap", async () => {
     installLocalStorage();
     const sample = '{"schemaVersion":1,"members":[{"id":"a","name":"田中"}]}';
@@ -82,6 +85,7 @@ describe("member catalog storage", () => {
     expect(await seedSampleMemberCatalogOnce("sample-team", sample)).toBe(true);
   });
 
+  // feature: SET-02
   it("turns a storage failure into a user-facing error", async () => {
     vi.stubGlobal("localStorage", {
       getItem: () => null,
@@ -99,6 +103,7 @@ describe("member catalog storage", () => {
     ).rejects.toThrow("ブラウザの保存領域に書けませんでした。");
   });
 
+  // feature: SET-02
   it("does not restore a sample catalog after it was removed", async () => {
     installLocalStorage();
     const sample = '{"schemaVersion":1,"members":[]}';
@@ -108,6 +113,7 @@ describe("member catalog storage", () => {
     expect(await readMemberCatalog("sample")).toBeNull();
   });
 
+  // feature: SET-02
   it("returns null when browser storage holds an empty body", async () => {
     installLocalStorage();
     await importMemberCatalog("empty", "", false);

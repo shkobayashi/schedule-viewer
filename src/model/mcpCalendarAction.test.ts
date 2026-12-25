@@ -66,6 +66,7 @@ function baseDeps(
 }
 
 describe("executeMcpCalendarAction", () => {
+  // feature: MCP-01, SET-03
   it("clear deselects without importing or saving workspace", async () => {
     const selectCatalog = vi.fn(async () => {});
     const importCatalog = vi.fn(async () => {});
@@ -81,6 +82,7 @@ describe("executeMcpCalendarAction", () => {
     expect(saveWorkspace).not.toHaveBeenCalled();
   });
 
+  // feature: MCP-01, SET-03
   it("refuses clear while bound to a workspace file", async () => {
     const selectCatalog = vi.fn(async () => {});
     const result = await executeMcpCalendarAction(
@@ -93,6 +95,7 @@ describe("executeMcpCalendarAction", () => {
     expect(selectCatalog).not.toHaveBeenCalled();
   });
 
+  // feature: MCP-01, SET-03
   it("importPath imports into the library on an unbound front window only", async () => {
     const importCatalog = vi.fn(async () => {});
     const result = await executeMcpCalendarAction(
@@ -107,6 +110,7 @@ describe("executeMcpCalendarAction", () => {
     );
   });
 
+  // feature: MCP-01, SET-03
   it("refuses importPath while bound to a workspace file", async () => {
     const importCatalog = vi.fn(async () => {});
     const result = await executeMcpCalendarAction(
@@ -117,6 +121,7 @@ describe("executeMcpCalendarAction", () => {
     expect(importCatalog).not.toHaveBeenCalled();
   });
 
+  // feature: MCP-01, FILE-12, SET-03
   it("removeBinding omits the calendar key from the workspace file", async () => {
     const saveWorkspace = vi.fn(async () => {});
     const result = await executeMcpCalendarAction(
@@ -138,6 +143,7 @@ describe("executeMcpCalendarAction", () => {
     );
   });
 
+  // feature: MCP-01, SET-03
   it("refuses removeBinding on an unbound window", async () => {
     const result = await executeMcpCalendarAction(baseDeps(), {
       kind: "removeBinding",

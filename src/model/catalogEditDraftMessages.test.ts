@@ -17,18 +17,21 @@ import {
 import { colorDraftError, updateColorItem } from "./colorEdit";
 
 describe("catalog edit draft messages (C0)", () => {
+  // feature: SET-02
   it("TC-SET-02m: memberDraftError reports blank name", () => {
     expect(
       memberDraftError([{ id: "a", name: "   ", description: "" }]),
     ).toContain("メンバー名は空白にできません");
   });
 
+  // feature: SET-02
   it("TC-SET-02m: memberDraftError reports blank id", () => {
     expect(
       memberDraftError([{ id: "  ", name: "A", description: "" }]),
     ).toContain("メンバー IDは空白にできません");
   });
 
+  // feature: SET-02
   it("TC-SET-02m: memberDraftError reports duplicate id", () => {
     expect(
       memberDraftError([
@@ -38,12 +41,14 @@ describe("catalog edit draft messages (C0)", () => {
     ).toContain("メンバー ID が重複しています");
   });
 
+  // feature: SET-02
   it("TC-SET-02m: memberDescriptionErrorAt reports blank description", () => {
     expect(
       memberDescriptionErrorAt([{ id: "a", name: "A", description: "   " }], 0),
     ).toBe("説明は空白にできません");
   });
 
+  // feature: SET-08
   it("TC-SET-08e: statusDraftError reports blank name and duplicate id", () => {
     expect(
       statusDraftError(updateStatusItem(BUILTIN_STATUS_ITEMS, 0, { name: " " })),
@@ -53,6 +58,7 @@ describe("catalog edit draft messages (C0)", () => {
     ).toContain("ステータス ID が重複しています");
   });
 
+  // feature: SET-08
   it("TC-SET-08e: statusDescriptionErrorAt reports blank description", () => {
     const items = updateStatusItem(BUILTIN_STATUS_ITEMS, 0, {
       description: "   ",
@@ -60,6 +66,7 @@ describe("catalog edit draft messages (C0)", () => {
     expect(statusDescriptionErrorAt(items, 0)).toBe("説明は空白にできません");
   });
 
+  // feature: SET-09
   it("TC-SET-09h: colorDraftError reports blank name and duplicate id", () => {
     const one = starterColorCatalogDocument().colors[0];
     const colors = [one, { ...one, id: "other", name: "B" }];

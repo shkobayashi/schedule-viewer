@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseSidebarColumns } from "./viewPreferences";
 
 describe("parseSidebarColumns", () => {
+  // feature: SET-01, VIEW-13
   it("treats a missing status key as off", () => {
     expect(
       parseSidebarColumns(
@@ -10,6 +11,7 @@ describe("parseSidebarColumns", () => {
     ).toBe(false);
   });
 
+  // feature: SET-01, VIEW-13
   it("reads status when explicitly true", () => {
     expect(
       parseSidebarColumns(

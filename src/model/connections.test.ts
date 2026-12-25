@@ -93,6 +93,7 @@ describe("validateConnections", () => {
     expect(validateConnections(doc)).toEqual([]);
   });
 
+  // feature: VIEW-15
   it("rejects duplicate pairs regardless of order", () => {
     const doc = minimalDoc([
       { taskIds: [TASK_A, TASK_B], label: "1" },
@@ -114,12 +115,14 @@ describe("validateConnections", () => {
 });
 
 describe("validateSchedule connections", () => {
+  // feature: VIEW-15
   it("accepts sample schedule without connections", () => {
     const doc = sampleScheduleDocument();
     expect(doc.connections).toBeUndefined();
     expect(validateSchedule(doc).ok).toBe(true);
   });
 
+  // feature: VIEW-15
   it("accepts connections example schedule", () => {
     expect(validateSchedule(connectionsExample).ok).toBe(true);
   });
@@ -255,6 +258,7 @@ describe("connectionArcGeometry", () => {
     expect(geom.points[1]).toBe(90);
   });
 
+  // feature: VIEW-15
   it("routes above an obstacle bar between rows", () => {
     const geom = connectionArcGeometry(
       10,
@@ -274,12 +278,14 @@ describe("connectionArcGeometry", () => {
 describe("layoutConnectionArcLabel", () => {
   const fontSize = 11;
 
+  // feature: VIEW-15
   it("keeps default position when nothing overlaps", () => {
     const layout = layoutConnectionArcLabel(100, 80, "離れた関係", fontSize, [], 0);
     expect(layout).toEqual({ x: 100, y: 80, offsetX: layout.offsetX });
     expect(layout.offsetX).toBeGreaterThan(0);
   });
 
+  // feature: VIEW-15
   it("shifts up when default overlaps", () => {
     const defaultBlock: TextObstacleRect = {
       left: 60,
@@ -299,6 +305,7 @@ describe("layoutConnectionArcLabel", () => {
     expect(layout.x).toBe(100);
   });
 
+  // feature: VIEW-15
   it("shifts left when default and up overlap", () => {
     const obstacles: TextObstacleRect[] = [
       { left: 108, top: 96, right: 150, bottom: 108 },
@@ -309,6 +316,7 @@ describe("layoutConnectionArcLabel", () => {
     expect(layout.y).toBe(100);
   });
 
+  // feature: VIEW-15
   it("shifts right when other candidates overlap", () => {
     const obstacles: TextObstacleRect[] = [
       { left: 88, top: 96, right: 102, bottom: 108 },
@@ -319,6 +327,7 @@ describe("layoutConnectionArcLabel", () => {
     expect(layout.x).toBe(100 + fontSize * 2);
   });
 
+  // feature: VIEW-15
   it("keeps default when all four candidates overlap", () => {
     const wide: TextObstacleRect = { left: 0, top: 0, right: 200, bottom: 200 };
     const layout = layoutConnectionArcLabel(100, 100, "塞がる", fontSize, [wide], 0);
@@ -329,6 +338,7 @@ describe("layoutConnectionArcLabel", () => {
     });
   });
 
+  // feature: VIEW-15
   it("skips up candidate above chart body top", () => {
     const block: TextObstacleRect = {
       left: 60,
@@ -341,6 +351,7 @@ describe("layoutConnectionArcLabel", () => {
     expect(layout.y).toBeGreaterThanOrEqual(0);
   });
 
+  // feature: VIEW-15
   it("later labels avoid earlier connection labels", () => {
     const block: TextObstacleRect = {
       left: 108,

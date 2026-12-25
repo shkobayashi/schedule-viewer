@@ -7,6 +7,7 @@ import {
 } from "./excelSummaryBar";
 
 describe("excelSummaryBar", () => {
+  // feature: EXPORT-05
   it("splits covered spans and adds gap lines between them", () => {
     const columns = buildExcelTimeColumns(
       parseDate("2026-01-01"),

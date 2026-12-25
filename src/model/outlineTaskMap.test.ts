@@ -17,6 +17,7 @@ const task: Task = {
 };
 
 describe("outlineTaskMap", () => {
+  // feature: EDIT-02
   it("maps all tasks in outline", () => {
     const outline: OutlineRoot = [task];
     const next = mapAllTasksInOutline(outline, (t) =>

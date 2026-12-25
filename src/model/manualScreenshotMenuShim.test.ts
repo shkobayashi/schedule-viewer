@@ -8,6 +8,7 @@ import {
 } from "../../scripts/manual-screenshot/tauri-menu-shim.ts";
 
 describe("manual-screenshot tauri menu shim", () => {
+  // feature: TC-FILE-07
   it("exports CheckMenuItem so browser regression can boot manual-screenshot mode", () => {
     expect(CheckMenuItem).toBeDefined();
     expect(typeof CheckMenuItem.new).toBe("function");

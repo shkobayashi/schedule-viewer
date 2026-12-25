@@ -40,6 +40,7 @@ function snapshot(name: string): DocumentSnapshot {
 }
 
 describe("baselineMergeDeferred", () => {
+  // feature: SYNC-01
   it("restores the banner only when undo lands on the pre-merge document", () => {
     const before = snapshot("Alpha");
     const after = snapshot("Beta");
@@ -55,6 +56,7 @@ describe("baselineMergeDeferred", () => {
     );
   });
 
+  // feature: SYNC-01
   it("clears the banner only when redo lands on the post-merge document", () => {
     const before = snapshot("Alpha");
     const after = snapshot("Beta");

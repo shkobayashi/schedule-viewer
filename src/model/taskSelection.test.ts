@@ -52,6 +52,7 @@ describe("taskSelection", () => {
     expect(adjacentVisibleTaskId(rows, "t3", "next")).toBe("t3");
   });
 
+  // feature: EDIT-01
   it("selects a range with shift+click", () => {
     const visible = visibleTaskIds(rows);
     const next = selectTaskClick(
@@ -66,6 +67,7 @@ describe("taskSelection", () => {
     expect(next.activeId).toBe("t3");
   });
 
+  // feature: EDIT-01
   it("toggles with meta+click", () => {
     const visible = visibleTaskIds(rows);
     const next = selectTaskClick(
@@ -78,6 +80,7 @@ describe("taskSelection", () => {
     expect(next.ids).toEqual(["t1", "t2"]);
   });
 
+  // feature: EDIT-01
   it("does not toggle with ctrl+click on Mac", () => {
     const visible = visibleTaskIds(rows);
     const next = selectTaskClick(
@@ -90,12 +93,14 @@ describe("taskSelection", () => {
     expect(next.ids).toEqual(["t2"]);
   });
 
+  // feature: EDIT-01
   it("shrinks range when extending back with shift+arrow", () => {
     const extended = extendSelectionByArrow(rows, singleTaskSelection("t1"), "next");
     const shrunk = extendSelectionByArrow(rows, extended, "prev");
     expect(shrunk.ids).toEqual(["t1"]);
   });
 
+  // feature: EDIT-01
   it("extends selection with shift+arrow", () => {
     const state = singleTaskSelection("t1");
     const next = extendSelectionByArrow(rows, state, "next");
