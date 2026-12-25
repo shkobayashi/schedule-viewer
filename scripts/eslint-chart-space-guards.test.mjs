@@ -66,13 +66,6 @@ const speechBubbleChartSpaceGuardFiles = [
   "src/features/speech-bubble/components/ChartLinkBubbles.tsx",
 ];
 
-const speechBubbleGetBoundingClientRectGuardFiles = [
-  chartBarBubbleLayoutFile,
-  "src/features/speech-bubble/components/ChartBubbleRetargetChrome.tsx",
-  "src/features/speech-bubble/hooks/useChartBubbleRetargetDrag.ts",
-  "src/features/speech-bubble/hooks/useSidebarBubbleRetarget.ts",
-];
-
 const appTsxFile = "src/App.tsx";
 
 describe("chart-space eslint rules (RuleTester)", () => {
@@ -581,18 +574,37 @@ describe("chart-space eslint rules (eslint.config.js file globs)", () => {
     });
   }
 
-  for (const rel of speechBubbleGetBoundingClientRectGuardFiles) {
-    it(`runs chart-space getBoundingClientRect rule on ${rel}`, async () => {
-      const filePath = path.join(repoRootResolved, rel);
-      const results = await eslint.lintText("const r = stage.getBoundingClientRect();", {
-        filePath,
-      });
-      assert.ok(
-        ruleErrors(results, "chart-space/no-chart-get-bounding-client-rect").length >=
-          1,
-      );
+  async function assertGetBoundingClientRectRuleOn(rel) {
+    const filePath = path.join(repoRootResolved, rel);
+    const results = await eslint.lintText("const r = stage.getBoundingClientRect();", {
+      filePath,
     });
+    assert.ok(
+      ruleErrors(results, "chart-space/no-chart-get-bounding-client-rect").length >= 1,
+    );
   }
+
+  it("runs chart-space getBoundingClientRect rule on src/features/speech-bubble/model/chartBarBubbleLayout.ts", async () => {
+    await assertGetBoundingClientRectRuleOn(chartBarBubbleLayoutFile);
+  });
+
+  it("runs chart-space getBoundingClientRect rule on src/features/speech-bubble/components/ChartBubbleRetargetChrome.tsx", async () => {
+    await assertGetBoundingClientRectRuleOn(
+      "src/features/speech-bubble/components/ChartBubbleRetargetChrome.tsx",
+    );
+  });
+
+  it("runs chart-space getBoundingClientRect rule on src/features/speech-bubble/hooks/useChartBubbleRetargetDrag.ts", async () => {
+    await assertGetBoundingClientRectRuleOn(
+      "src/features/speech-bubble/hooks/useChartBubbleRetargetDrag.ts",
+    );
+  });
+
+  it("runs chart-space getBoundingClientRect rule on src/features/speech-bubble/hooks/useSidebarBubbleRetarget.ts", async () => {
+    await assertGetBoundingClientRectRuleOn(
+      "src/features/speech-bubble/hooks/useSidebarBubbleRetarget.ts",
+    );
+  });
 
   it("does not run chart-space getBoundingClientRect rule on src/App.tsx", async () => {
     const results = await eslint.lintText("const r = stage.getBoundingClientRect();", {
