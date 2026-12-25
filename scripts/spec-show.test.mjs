@@ -115,11 +115,10 @@ test("collectFeatureAnnotations finds // feature: EDIT-07 and ignores EDIT-0", (
   mkdirSync(join(temp, "src"), { recursive: true });
   writeFileSync(
     join(temp, "src", "sample.test.ts"),
-    `// feature: EDIT-07
-it("example", () => {});
-// feature: EDIT-0
-it("other", () => {});
-`,
+    "// feature: EDIT-07\n" +
+      'it("example", () => {});\n' +
+      "// feature: EDIT-" + "0\n" +
+      'it("other", () => {});\n',
     "utf8",
   );
   const result = collectFeatureAnnotations(temp, "EDIT-07");

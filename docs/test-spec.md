@@ -379,6 +379,12 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `undo toolbar cross-row tier-toggle metadata fails validation` | — |
 | `scripts/check-consult-lazy-loading.test.mjs` | `stub must reject every relocated session body heading` | — |
 | `scripts/check-consult-lazy-loading.test.mjs` | `check-consult-lazy-loading structural guard` | — |
+| `scripts/check-feature-annotations.test.mjs` | `repository feature annotations pass the checker` | — |
+| `scripts/check-feature-annotations.test.mjs` | `checker fails when one // feature: annotation is removed` | — |
+| `scripts/check-feature-annotations.test.mjs` | `checker fails when a // feature: ID is shifted to EDIT-0` | — |
+| `scripts/check-feature-annotations.test.mjs` | `checker fails on an unknown // feature: ID that is not in the exception table` | — |
+| `scripts/check-feature-annotations.test.mjs` | `checker fails when a // feature: line is not followed by a test` | — |
+| `scripts/check-feature-annotations.test.mjs` | `checker accepts a leftover-only list ID that is in the leftover exception table` | — |
 | `scripts/format-check-record.test.mjs` | `shaIdentity valid when full SHAs match` | — |
 | `scripts/format-check-record.test.mjs` | `shaIdentity stale when full SHAs differ` | — |
 | `scripts/format-check-record.test.mjs` | `shaIdentity invalid when SHA missing or malformed` | — |
