@@ -62,18 +62,25 @@ test("repository feature annotations pass the checker", () => {
 
 test("checker fails when one // feature: annotation is removed", () => {
   const root = tempRoot();
-  writeMinimalFixture(root, {
-    sourceBody: 'it("sample", () => {});\n',
-  });
+  const sourceRel = "src/sample.test.ts";
+  writeMinimalFixture(root, { sourceRel });
+  assert.deepEqual(collectFeatureAnnotationErrors(root), []);
+  const sourcePath = path.join(root, sourceRel);
+  fs.writeFileSync(sourcePath, 'it("sample", () => {});\n');
   const errors = collectFeatureAnnotationErrors(root);
   assertSomeErrorMatches(errors, /EDIT-07/);
 });
 
 test("checker fails when a // feature: ID is shifted to EDIT-0", () => {
   const root = tempRoot();
-  writeMinimalFixture(root, {
-    sourceBody: "// feature: EDIT-0\nit(\"sample\", () => {});\n",
-  });
+  const sourceRel = "src/sample.test.ts";
+  writeMinimalFixture(root, { sourceRel });
+  assert.deepEqual(collectFeatureAnnotationErrors(root), []);
+  const sourcePath = path.join(root, sourceRel);
+  fs.writeFileSync(
+    sourcePath,
+    '// feature: EDIT-0\nit("sample", () => {});\n',
+  );
   const errors = collectFeatureAnnotationErrors(root);
   assertSomeErrorMatches(errors, /EDIT-0/);
 });
