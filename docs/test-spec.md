@@ -584,6 +584,11 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scripts/ci-changed-path-flags.test.mjs` | `ci workflow script: feature-notes md is agentdocs only` | — |
 | `scripts/ci-changed-path-flags.test.mjs` | `ci workflow script: review-pr reference.md is agentdocs only` | — |
 | `scripts/ci-changed-path-flags.test.mjs` | `ci workflow script: review-pr SKILL is agentdocs only` | — |
+| `scripts/spec-show.test.mjs` | `extractFeatureSections returns the EDIT-07 section and stops before EDIT-08` | — |
+| `scripts/spec-show.test.mjs` | `extractFeatureSections returns both FILTER-13 headings in document order` | — |
+| `scripts/spec-show.test.mjs` | `extractFeatureSections rejects unknown id NOPE-99` | — |
+| `scripts/spec-show.test.mjs` | `extractFeatureSections does not match EDIT-07 when the query is EDIT-0` | — |
+| `scripts/spec-show.test.mjs` | `extractFeatureSections does not include the next heading line in the EDIT-07 body` | — |
 | `scripts/write-schedule-bubbles.test.mjs` | `write-schedule validate-schedule accepts a valid bubble fixture` | FILE-01 |
 | `scripts/write-schedule-bubbles.test.mjs` | `write-schedule validate-schedule rejects dangling bubble row id` | FILE-01 |
 | `scripts/write-schedule-bubbles.test.mjs` | `write-schedule validate-schedule rejects whitespace-only bubble text` | FILE-01 |
