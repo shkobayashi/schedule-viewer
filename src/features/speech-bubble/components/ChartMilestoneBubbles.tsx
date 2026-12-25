@@ -1,4 +1,4 @@
-// 責務: マイルストン菱形の吹き出しについて、菱形専用の位置計算とデータを共通層へ渡す。
+// 責務: マイルストン菱形の吹き出しについて、横位置を ChartSpace の dateToViewportX から取り、菱形専用の位置計算とデータを共通層へ渡す。
 
 import { useMemo } from "react";
 import { useChartSpace } from "../../../shared/chart-space/components/useChartSpace";

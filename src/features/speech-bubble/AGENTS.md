@@ -56,7 +56,7 @@ model・hooks・components・operations・test・docs の分担と依存の向�
 
 回帰ピン用の試験は `src/features/speech-bubble/feature-tests/regression/` に置く。回帰試験は主 FT ではない。`// spec:` は主 FT 用であり、`feature-tests/regression/` には書かない。回帰ピン候補の単位 ID は [spec-units.json](docs/spec-units.json) の `pinCandidate` と、生成 [ft-map.md](docs/ft-map.md) の見出し `## 回帰ピン候補` で確認できる。定量表の回帰ピン候補の件数と一致する（いま 11）。`feature-tests/regression/` のファイルごとの試験本数は生成 `ft-map.md` の見出し `## 回帰試験` にあり（試験名は載せない）。試験本数は定量表の `feature-tests/regression/` の試験本数と一致する（いま 36）。単位 ID の 11 件と試験本数は別に数える。候補は主 FT 件数に入れない。
 
-構造ガードのうち、TypeScript の検査は ESLint の `speech-bubble/no-snap-kind-branch`、`speech-bubble/no-scroll-x-math-outside-helper`、`speech-bubble/no-fill-on-body` が見る。CSS の構造ガード試験は `src/features/speech-bubble/guards/` に置く。いまあるファイルは `speechBubbleFill.guard.test.ts` と `speechBubbleCollapseClearance.guard.test.ts` である。
+構造ガードのうち、TypeScript の検査は ESLint が見る。チャート吹き出しの配置本番（`chart*BubbleLayout.ts`、`ChartBarBubbles.tsx`、`ChartLinkBubbles.tsx`、`ChartMilestoneBubbles.tsx`、`chartBubbleRetarget.ts`）には `chart-space/no-scroll-x-math-outside-helper` と `chart-space/no-px-per-day-date-math` が掛かる。`speech-bubble/no-scroll-x-math-outside-helper` は `App.tsx` に残る。`speech-bubble/no-snap-kind-branch` と `speech-bubble/no-fill-on-body` も残る。chart-space の他ルールは吹き出しフォルダ全体には掛けていない。CSS の構造ガード試験は `src/features/speech-bubble/guards/` に置く。いまあるファイルは `speechBubbleFill.guard.test.ts` と `speechBubbleCollapseClearance.guard.test.ts` である。
 
 ## ファイル索引
 
@@ -65,10 +65,10 @@ model・hooks・components・operations・test・docs の分担と依存の向�
 <!-- feature-file-index:start -->
 | ファイル | 責務 |
 | --- | --- |
-| [components/ChartBarBubbles.tsx](components/ChartBarBubbles.tsx) | 棒チャート上の吹き出しについて、棒専用の位置計算とデータを共通層へ渡す。 |
+| [components/ChartBarBubbles.tsx](components/ChartBarBubbles.tsx) | 棒チャート上の吹き出しについて、表示座標の錨を受け取り棒専用の位置計算とデータを共通層へ渡す。 |
 | [components/ChartBubbleRetargetChrome.tsx](components/ChartBubbleRetargetChrome.tsx) | 尾の付け替え当たりと候補を描き、ドラッグして離した位置で付け替えを確定する。 |
-| [components/ChartLinkBubbles.tsx](components/ChartLinkBubbles.tsx) | 前後線と繋がり線の吹き出しについて、線専用の位置計算とデータを共通層へ渡す。 |
-| [components/ChartMilestoneBubbles.tsx](components/ChartMilestoneBubbles.tsx) | マイルストン菱形の吹き出しについて、菱形専用の位置計算とデータを共通層へ渡す。 |
+| [components/ChartLinkBubbles.tsx](components/ChartLinkBubbles.tsx) | 前後線と繋がり線の吹き出しについて、表示座標の錨を受け取り線専用の位置計算とデータを共通層へ渡す。 |
+| [components/ChartMilestoneBubbles.tsx](components/ChartMilestoneBubbles.tsx) | マイルストン菱形の吹き出しについて、横位置を ChartSpace の dateToViewportX から取り、菱形専用の位置計算とデータを共通層へ渡す。 |
 | [components/chartSpeechBubbleHostProps.tsx](components/chartSpeechBubbleHostProps.tsx) | 棒・菱形・繋がりのホストが共通で使う操作 props を層へ渡す。 |
 | [components/SidebarBubbles.tsx](components/SidebarBubbles.tsx) | 左一覧の吹き出しの並び、位置、削除、自動選択、破棄、ホイール、Enter を受け持つ。 |
 | [components/SidebarChartBarRetargetOverlay.tsx](components/SidebarChartBarRetargetOverlay.tsx) | 左一覧から棒へ付け替えるときの候補表示を重ねる。 |
@@ -95,7 +95,7 @@ model・hooks・components・operations・test・docs の分担と依存の向�
 | [model/bubbleSnapAnchor.ts](model/bubbleSnapAnchor.ts) | 付け替え先の候補から、最も近いスナップ錨を選ぶ。 |
 | [model/chartBarBubbleLayout.ts](model/chartBarBubbleLayout.ts) | 棒に付く吹き出しの配置、追加位置、スナップ候補を計算する。 |
 | [model/chartBubbleRetarget.ts](model/chartBubbleRetarget.ts) | チャート上の付け替え候補と、ドラッグ中の吸着位置を決める。 |
-| [model/chartBubbleViewport.ts](model/chartBubbleViewport.ts) | チャート吹き出しの横座標を、表示座標と内容座標のあいだで揃える。 |
+| [model/chartBubbleViewport.ts](model/chartBubbleViewport.ts) | chart-space の横変換を呼ぶ皮。 |
 | [model/chartLinkBubbleLayout.ts](model/chartLinkBubbleLayout.ts) | 前後線と繋がり線に付く吹き出しの配置とスナップ候補を計算する。 |
 | [model/chartMilestoneBubbleLayout.ts](model/chartMilestoneBubbleLayout.ts) | マイルストンに付く吹き出しの配置とスナップ候補を計算する。 |
 | [model/exportSpeechBubble.ts](model/exportSpeechBubble.ts) | HTML・SVG・Excel 書き出し用に、吹き出しの図形と文字を組み立てる。 |
