@@ -85,8 +85,42 @@ describe("excelBar", () => {
     };
     const fill = excelTaskBarFillStyle(task, "2026-01-07");
     expect(fill.pattern).toBe("tentative");
-    expect(fill.patternForeRgb).toBe("818492");
+    expect(fill.patternForeRgb).toBe("adb1c4");
+    expect(fill.patternForeRgb).not.toBe("818492");
     expect(fill.fillRgb).toBe("DEE3FB");
+  });
+
+  it("uses light hatch foreground for not-started, done, and overdue tentative tasks", () => {
+    const base = {
+      id: "t1",
+      name: "A",
+      assigneeId: null,
+      assigneeIds: [],
+      progress: 0,
+      predecessors: [],
+      milestoneId: null,
+      confidence: "tentative" as const,
+    };
+    const notStarted = excelTaskBarFillStyle(
+      { ...base, start: "2026-01-07", end: "2026-01-08", status: "not-started" },
+      "2026-01-07",
+    );
+    const done = excelTaskBarFillStyle(
+      { ...base, start: "2026-01-01", end: "2026-01-05", status: "done" },
+      "2026-01-07",
+    );
+    const overdue = excelTaskBarFillStyle(
+      { ...base, start: "2026-01-01", end: "2026-01-05", status: "not-started" },
+      "2026-01-07",
+    );
+    expect(notStarted.patternForeRgb).toBe("b0b3b9");
+    expect(notStarted.patternForeRgb).not.toBe("838589");
+    expect(notStarted.fillRgb).toBe("E2E6ED");
+    expect(done.patternForeRgb).toBe("1c5f42");
+    expect(done.patternForeRgb).not.toBe("154731");
+    expect(done.fillRgb).toBe("247A55");
+    expect(overdue.patternForeRgb).toBe("b0b3b9");
+    expect(overdue.fillRgb).toBe("E2E6ED");
   });
 
   it("uses light status fills", () => {
