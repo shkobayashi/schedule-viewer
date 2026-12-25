@@ -46,6 +46,7 @@ function document(note?: string): ScheduleDocument {
 }
 
 describe("normalizeTaskNote", () => {
+  // feature: EDIT-06, VIEW-11
   it("trims and drops blank", () => {
     expect(normalizeTaskNote("  hello  ")).toBe("hello");
     expect(normalizeTaskNote("   ")).toBeUndefined();
@@ -54,6 +55,7 @@ describe("normalizeTaskNote", () => {
 });
 
 describe("hasTaskNote", () => {
+  // feature: VIEW-11
   it("reflects normalized content", () => {
     expect(hasTaskNote({ note: "x" })).toBe(true);
     expect(hasTaskNote({ note: "  " })).toBe(false);
@@ -62,6 +64,7 @@ describe("hasTaskNote", () => {
 });
 
 describe("validateScheduleSemantics note", () => {
+  // feature: FILE-01, EDIT-06
   it("rejects a whitespace-only note", () => {
     const issues = validateScheduleSemantics(document("   "));
     expect(issues).toEqual([
@@ -69,12 +72,14 @@ describe("validateScheduleSemantics note", () => {
     ]);
   });
 
+  // feature: FILE-01, EDIT-06
   it("accepts a note with text", () => {
     expect(validateScheduleSemantics(document(" メモ "))).toEqual([]);
   });
 });
 
 describe("applyTaskNote", () => {
+  // feature: EDIT-06
   it("sets or removes note", () => {
     expect(applyTaskNote({}, "  note ")).toEqual({ note: "note" });
     expect(applyTaskNote({ note: "old" }, "  ")).toEqual({});

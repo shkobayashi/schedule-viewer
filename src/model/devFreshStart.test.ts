@@ -100,6 +100,7 @@ describe("applyFreshStartIfRequested", () => {
 });
 
 describe("applyFreshStartForRuntime", () => {
+  // feature: NAV-09
   it("clears when Tauri reports fresh start even if Vite env is off", async () => {
     installLocalStorage();
     memory.set(`${SCHEDULE_VIEWER_LS_PREFIX}first-run/hint-dismissed`, "1");

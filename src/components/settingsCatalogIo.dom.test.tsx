@@ -54,6 +54,7 @@ describe("settings catalog import IO", () => {
     localStorage.clear();
   });
 
+  // feature: SET-02
   it("TC-SET-02: import shows catalog name, resolves assignee id, and leaves schedule JSON unchanged", async () => {
     const user = userEvent.setup();
     const membersBody = JSON.stringify({
@@ -84,6 +85,7 @@ describe("settings catalog import IO", () => {
     expect(scheduleJson).toContain("回帰確認");
   });
 
+  // feature: SET-02
   it("TC-SET-02: import accepts description on members", async () => {
     const user = userEvent.setup();
     const membersBody = JSON.stringify({
@@ -116,6 +118,7 @@ describe("settings catalog import IO", () => {
     expect(catalogs.desc).toContain("設計担当");
   });
 
+  // feature: SET-02
   it("TC-SET-02: import rejects blank member name", async () => {
     const user = userEvent.setup();
     vi.mocked(pickMembersJsonFile).mockResolvedValue({

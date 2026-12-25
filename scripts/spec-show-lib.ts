@@ -276,21 +276,152 @@ export function collectRelatedFiles(root: string, featureId: string): string[] {
     pushUnique(paths, rel);
   }
 
+  const annotatedFiles = [
+    ...new Set(collectFeatureAnnotations(root, featureId).map((item) => item.file)),
+  ].sort();
+  for (const rel of annotatedFiles) {
+    pushUnique(paths, rel);
+  }
+
   return paths;
 }
 
-function parseFeatureAnnotationId(line: string): string | null {
-  const match = line.match(/^\s*\/\/\s*feature:\s*(\S+)\s*$/);
+function parseFeatureAnnotationIds(line: string): string[] | null {
+  const match = line.match(/^\s*\/\/\s*feature:\s*(.+?)\s*$/);
+  if (match == null) {
+    return null;
+  }
+  return match[1]
+    .split(",")
+    .map((id) => id.trim())
+    .filter((id) => id.length > 0);
+}
+
+function annotationLineMatchesFeatureId(line: string, featureId: string): boolean {
+  const ids = parseFeatureAnnotationIds(line);
+  if (ids == null) {
+    return false;
+  }
+  return ids.includes(featureId);
+}
+
+function isSkippableLineAfterFeature(line: string): boolean {
+  const trimmed = line.trim();
+  if (trimmed === "") {
+    return true;
+  }
+  if (/^\s*\/\/\s*spec:/.test(line)) {
+    return true;
+  }
+  if (/^\s*#\[[^\]]*\]/.test(line)) {
+    return true;
+  }
+  return false;
+}
+
+function firstQuotedString(line: string): string | null {
+  const match = line.match(/["'`]([^"'`]+)["'`]/);
   return match?.[1] ?? null;
 }
 
-function testNameAfterFeatureLine(line: string): string | null {
-  const itMatch = line.match(/\b(?:it|test)\s*\(\s*["'`]([^"'`]+)["'`]/);
-  if (itMatch) {
-    return itMatch[1] ?? null;
+function isBareItOrTestOpen(line: string): boolean {
+  return (
+    /\b(?:it|test)\s*\(/.test(line) &&
+    !/\b(?:it|test)\.each\b/.test(line) &&
+    firstQuotedString(line) == null
+  );
+}
+
+function readMultilineItTestTitle(lines: string[], openLineIndex: number): string | null {
+  for (let k = openLineIndex + 1; k < lines.length; k++) {
+    const nextLine = lines[k]!;
+    if (isSkippableLineAfterFeature(nextLine)) {
+      continue;
+    }
+    const title = firstQuotedString(nextLine);
+    if (title != null) {
+      return title;
+    }
+    break;
+  }
+  return null;
+}
+
+function eachTitleFromLine(line: string): string | null {
+  const invokeMatch = line.match(/\)\s*\(\s*(["'`])([^"'`]+)\1/);
+  if (invokeMatch != null) {
+    const title = invokeMatch[2]!;
+    return title === "%s" ? null : title;
+  }
+  const trimmed = line.trim();
+  if (/^["'`]/.test(trimmed) && !trimmed.startsWith("[")) {
+    const quoted = firstQuotedString(line);
+    if (quoted != null && quoted !== "%s") {
+      return quoted;
+    }
+  }
+  return null;
+}
+
+function readEachBlockTitle(lines: string[], eachLineIndex: number): string | null {
+  for (let k = eachLineIndex; k < lines.length; k++) {
+    const line = lines[k]!;
+    if (k > eachLineIndex && isSkippableLineAfterFeature(line)) {
+      continue;
+    }
+    const title = eachTitleFromLine(line);
+    if (title != null) {
+      return title;
+    }
+    if (/=>/.test(line)) {
+      return null;
+    }
+  }
+  return null;
+}
+
+function testNameFromLine(line: string): string | null {
+  if (/\b(?:it|test)(?:\.each)?\b/.test(line)) {
+    const quoted = firstQuotedString(line);
+    if (quoted != null && quoted !== "%s") {
+      return quoted;
+    }
+    if (/\b(?:it|test)\.each\b/.test(line)) {
+      return null;
+    }
   }
   const fnMatch = line.match(/^\s*fn\s+(\w+)/);
   return fnMatch?.[1] ?? null;
+}
+
+function readTestNameAfterAnnotation(lines: string[], annotationIndex: number): string | null {
+  for (let j = annotationIndex + 1; j < lines.length; j++) {
+    const candidate = lines[j]!;
+    if (isSkippableLineAfterFeature(candidate)) {
+      continue;
+    }
+
+    if (/\b(?:it|test)\.each\b/.test(candidate)) {
+      return readEachBlockTitle(lines, j);
+    }
+
+    if (isBareItOrTestOpen(candidate)) {
+      return readMultilineItTestTitle(lines, j);
+    }
+
+    const direct = testNameFromLine(candidate);
+    if (direct != null) {
+      return direct;
+    }
+
+    const fnMatch = candidate.match(/^\s*fn\s+(\w+)/);
+    if (fnMatch) {
+      return fnMatch[1] ?? null;
+    }
+
+    break;
+  }
+  return null;
 }
 
 function walkSourceFiles(current: string, root: string, onFile: (rel: string) => void): void {
@@ -318,16 +449,10 @@ export function collectFeatureAnnotations(root: string, featureId: string): Feat
       const absolute = join(root, rel);
       const lines = readFileSync(absolute, "utf8").split(/\r?\n/);
       for (let i = 0; i < lines.length; i++) {
-        const annotationId = parseFeatureAnnotationId(lines[i]!);
-        if (annotationId !== featureId) continue;
-
-        let name: string | null = null;
-        for (let j = i + 1; j < lines.length; j++) {
-          const candidate = lines[j]!;
-          if (candidate.trim() === "") continue;
-          name = testNameAfterFeatureLine(candidate);
-          break;
+        if (!annotationLineMatchesFeatureId(lines[i]!, featureId)) {
+          continue;
         }
+        const name = readTestNameAfterAnnotation(lines, i);
         found.push({ file: rel, name });
       }
     });

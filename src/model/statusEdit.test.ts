@@ -12,6 +12,7 @@ import {
 import { validateStatuses } from "./validateStatuses";
 
 describe("statusEdit", () => {
+  // feature: SET-08
   it("adds an item whose id does not collide", () => {
     const items = [
       ...BUILTIN_STATUS_ITEMS,
@@ -25,6 +26,7 @@ describe("statusEdit", () => {
     ).toBeNull();
   });
 
+  // feature: SET-08
   it("updates one item and keeps the other color scheme", () => {
     const next = updateStatusItem(BUILTIN_STATUS_ITEMS, 1, {
       name: "作業中",
@@ -37,6 +39,7 @@ describe("statusEdit", () => {
     expect(next[0]).toBe(BUILTIN_STATUS_ITEMS[0]);
   });
 
+  // feature: SET-08
   it("moves an item and ignores moves past either end", () => {
     expect(moveStatusItem(BUILTIN_STATUS_ITEMS, 2, -1).map((i) => i.id)).toEqual([
       "not-started",
@@ -48,17 +51,20 @@ describe("statusEdit", () => {
     );
   });
 
+  // feature: SET-08
   it("never removes the last item", () => {
     const one = [BUILTIN_STATUS_ITEMS[0]];
     expect(removeStatusItem(one, 0)).toHaveLength(1);
     expect(removeStatusItem(BUILTIN_STATUS_ITEMS, 1)).toHaveLength(2);
   });
 
+  // feature: SET-08
   it("picks a free catalog id", () => {
     expect(nextStatusCatalogId([])).toBe("custom");
     expect(nextStatusCatalogId(["custom", "custom-2"])).toBe("custom-3");
   });
 
+  // feature: SET-08
   it("writes JSON that validates", () => {
     const parsed = JSON.parse(statusesToJson(BUILTIN_STATUS_ITEMS));
     expect(validateStatuses(parsed).ok).toBe(true);
@@ -82,6 +88,7 @@ describe("statusEdit", () => {
     expect(item.instruction).toBeUndefined();
   });
 
+  // feature: SET-08
   it("reports a blank name and a duplicate id", () => {
     expect(statusDraftError(updateStatusItem(BUILTIN_STATUS_ITEMS, 0, { name: " " }))).not.toBeNull();
     expect(statusDraftError(updateStatusItem(BUILTIN_STATUS_ITEMS, 0, { id: "done" }))).not.toBeNull();

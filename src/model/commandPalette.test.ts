@@ -105,6 +105,7 @@ describe("buildCommandPaletteItems", () => {
     ).toBe("複製");
   });
 
+  // feature: EDIT-23, NAV-07
   it("includes add connection command with shortcut hint via shortcuts module", () => {
     const items = buildCommandPaletteItems(idle);
     const addConnection = items.find(
@@ -136,6 +137,7 @@ describe("buildCommandPaletteItems", () => {
     ).toBe(false);
   });
 
+  // feature: NAV-07, EDIT-20
   it("includes edit title command", () => {
     const items = buildCommandPaletteItems(idle);
     expect(
@@ -144,6 +146,7 @@ describe("buildCommandPaletteItems", () => {
     ).toBe("タイトルを変更");
   });
 
+  // feature: NAV-07
   it("disables add and duplicate commands in link mode without selection", () => {
     const linked = buildCommandPaletteItems({ ...idle, linkSourceId: "t1" });
     expect(
@@ -176,6 +179,7 @@ describe("buildCommandPaletteItems", () => {
     ).toBe(true);
   });
 
+  // feature: FILE-09, NAV-07
   it("inserts recent files after open on desktop", () => {
     const items = buildCommandPaletteItems({
       ...idle,
@@ -212,6 +216,7 @@ describe("buildCommandPaletteItems", () => {
     ).toBe(true);
   });
 
+  // feature: EDIT-24
   it("enables speech bubble commands from task row and bubble selection", () => {
     const withTask = buildCommandPaletteItems({
       ...idle,
@@ -225,6 +230,7 @@ describe("buildCommandPaletteItems", () => {
     ).toBe(true);
   });
 
+  // feature: EDIT-24
   it("disables speech bubble add in link mode and enables edit when a bubble is selected", () => {
     const linked = buildCommandPaletteItems({ ...idle, linkSourceId: "t1" });
     expect(
@@ -260,6 +266,7 @@ describe("buildCommandPaletteItems", () => {
     ).toBe(false);
   });
 
+  // feature: EDIT-24
   it("toggleBubblesHidden_labelShowsCurrentState", () => {
     const shown = buildCommandPaletteItems({ ...idle, bubblesHidden: false });
     const hidden = buildCommandPaletteItems({ ...idle, bubblesHidden: true });

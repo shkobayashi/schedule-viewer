@@ -864,6 +864,7 @@ describe("SpeechBubbleInteraction", () => {
   });
 
 
+  // feature: EDIT-24
   // spec: EDIT-24-RESIZE-WIDTH-EDGE
   it.each(ftMatrixCases(POINTER_DOWN_RESIZE_CASES))(
     "%s",
@@ -899,6 +900,7 @@ describe("SpeechBubbleInteraction", () => {
     15000,
   );
 
+  // feature: EDIT-24
   // spec: EDIT-24-SEL-NON-LEFT-NO-DRAG EDIT-24-MOVE-BODY-3PX
   it.each(ftMatrixCases(POINTER_DOWN_MOVE_CASES))(
     "%s",
@@ -925,6 +927,7 @@ describe("SpeechBubbleInteraction", () => {
     15000,
   );
 
+  // feature: EDIT-24
   // spec: EDIT-24-CHILD-FOLLOW-LIVE
   it.each(ftMatrixCases(CHILD_FOLLOW_LIVE_DRAG_CASES))(
     "%s",
@@ -1014,6 +1017,7 @@ describe("SpeechBubbleInteraction", () => {
     15000,
   );
 
+  // feature: EDIT-24
   it.each(ftMatrixCases(POINTER_DOWN_CAPTURE_CASES))(
     "%s",
     async (_testName, place, exp) => {
@@ -1034,6 +1038,7 @@ describe("SpeechBubbleInteraction", () => {
     15000,
   );
 
+  // feature: EDIT-24
   // spec: EDIT-24-SEL-3PX-THRESHOLD
   it.each(ftMatrixCases(INTERACTION_CLICK_SELECTS_CASES))(
     "%s",
@@ -1048,6 +1053,7 @@ describe("SpeechBubbleInteraction", () => {
     15000,
   );
 
+  // feature: EDIT-24
   // spec: EDIT-24-MENU-LINK-MODE
   it.each(ftMatrixCases(INTERACTION_LINK_MODE_CLICK_CASES))(
     "%s",
@@ -1064,6 +1070,7 @@ describe("SpeechBubbleInteraction", () => {
     15000,
   );
 
+  // feature: EDIT-24
   // spec: EDIT-24-COL-TOGGLE-UI
   it.each(ftMatrixCases(INTERACTION_TOGGLE_CLICK_COLLAPSES_CASES))(
     "%s",
@@ -1083,6 +1090,7 @@ describe("SpeechBubbleInteraction", () => {
     15000,
   );
 
+  // feature: EDIT-24
   it.each(ftMatrixCases([
     ["interaction_sidebar_toggleDblclickDoesNothing", "sidebar", "expanded", PRELOADED_BUBBLE_ID],
     ["interaction_bar_toggleDblclickDoesNothing", "bar", "expanded", CHART_BAR_BUBBLE],
@@ -1235,6 +1243,7 @@ describe("SpeechBubbleInteraction", () => {
     20000,
   );
 
+  // feature: EDIT-24
   // spec: EDIT-24-COL-TOGGLE-NO-DRAG
   it.each(ftMatrixCases(INTERACTION_TOGGLE_DRAG_CASES))(
     "%s",
@@ -1258,6 +1267,7 @@ describe("SpeechBubbleInteraction", () => {
     15000,
   );
 
+  // feature: EDIT-24
   // spec: EDIT-24-COL-MARKER-ALIGN
   it.each(ftMatrixCases(INTERACTION_COLLAPSED_MARKER_CASES))(
     "%s",
@@ -1293,6 +1303,7 @@ describe("SpeechBubbleInteraction", () => {
     15000,
   );
 
+  // feature: EDIT-24
   // spec: EDIT-24-EDIT-START-DBLCLICK
   it.each(ftMatrixCases(INTERACTION_EDGE_DBLCLICK_CASES))(
     "%s",
@@ -1308,6 +1319,7 @@ describe("SpeechBubbleInteraction", () => {
     15000,
   );
 
+  // feature: EDIT-24
   it.each(ftMatrixCases(INTERACTION_TAIL_DBLCLICK_CASES))(
     "%s",
     async (_testName, place, tailRow) => {
@@ -1321,6 +1333,7 @@ describe("SpeechBubbleInteraction", () => {
     15000,
   );
 
+  // feature: EDIT-24
   it("interaction_sidebar_outsideDblclickDoesNotStartEdit", async () => {
     await mountApp(
       { path: "/tmp/sbi/sidebar-outside-dbl.json", contents: smokeScheduleJsonWithExistingBubble() },
@@ -1338,6 +1351,7 @@ describe("SpeechBubbleInteraction", () => {
     await expectSelectedBubbleIds([]);
   }, 15000);
 
+  // feature: EDIT-24
   it("interaction_bar_outsideDblclickDoesNotStartEdit", async () => {
     await mountApp({ path: "/tmp/sbi/bar-outside-dbl.json", contents: scheduleJsonFilteredBarBubble() }, invoke);
     await waitForMcpScreenBridgeReady(invoke, mcpBridge);
@@ -1352,6 +1366,7 @@ describe("SpeechBubbleInteraction", () => {
     await expectSelectedBubbleIds([]);
   }, 15000);
 
+  // feature: EDIT-24
   it.each(ftMatrixCases(INTERACTION_CONTEXT_MENU_CASES))(
     "%s",
     async (_testName, place) => {
@@ -1370,6 +1385,7 @@ describe("SpeechBubbleInteraction", () => {
   );
 
 
+  // feature: EDIT-24
   // spec: EDIT-24-MENU-TOGGLE-NO-SELECT EDIT-24-MENU-LINK-MODE
   it.each(ftMatrixCases(PART4_CONTEXT_MENU_CASES))(
     "%s",
@@ -1441,6 +1457,7 @@ describe("SpeechBubbleInteraction", () => {
     20000,
   );
 
+  // feature: EDIT-24
   // spec: EDIT-24-COL-TOGGLE-UI
   it("sidebarBubbleMenu_collapseItemCollapses", async () => {
     await mountApp(
@@ -1463,6 +1480,7 @@ describe("SpeechBubbleInteraction", () => {
     await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
   }, 20000);
 
+  // feature: EDIT-24
   // spec: EDIT-24-COL-TOGGLE-UI
   it("sidebarBubbleMenu_expandItemExpands", async () => {
     await mountApp(
@@ -1488,6 +1506,7 @@ describe("SpeechBubbleInteraction", () => {
     await expectSelectedBubbleIds([PRELOADED_BUBBLE_ID]);
   }, 20000);
 
+  // feature: EDIT-24
   // spec: EDIT-24-COL-TOGGLE-UI
   it("chartBarBubbleMenu_collapseItemCollapses", async () => {
     await mountApp(
@@ -1513,6 +1532,7 @@ describe("SpeechBubbleInteraction", () => {
     await expectSelectedBubbleIds([CHART_BAR_BUBBLE]);
   }, 20000);
 
+  // feature: EDIT-24, VIEW-16
   // spec: EDIT-24-COL-EXPLAIN-SYNC VIEW-16-COLLAPSE-OVERRIDE
   it("sidebarBubbleMenu_collapseItemClearsExplanation", async () => {
     await mountApp(
@@ -1544,6 +1564,7 @@ describe("SpeechBubbleInteraction", () => {
     });
   }, 20000);
 
+  // feature: EDIT-24, VIEW-16
   // spec: EDIT-24-COL-EXPLAIN-SYNC VIEW-16-COLLAPSE-OVERRIDE
   it.each(ftMatrixCases(INTERACTION_COLLAPSE_CLEARS_EXPLANATION_CASES))(
     "%s",
@@ -1579,6 +1600,7 @@ describe("SpeechBubbleInteraction", () => {
     20000,
   );
 
+  // feature: EDIT-24
   it.each(ftMatrixCases([
     ["interaction_sidebar_editDoubleClickKeepsNative", "sidebar", "keep-native", "既存の吹き出し", 7],
     ["interaction_bar_editDoubleClickKeepsNative", "bar", "keep-native", "バー吹き出し", 6],

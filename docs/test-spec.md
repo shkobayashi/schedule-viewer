@@ -2,6 +2,8 @@
 
 何を自動で確かめ、何を手で確かめるかを定める。機能 ID は [外部仕様](external-spec.md#機能) のものである。Vitest の Node 側のテスト名は、各 `src/model/*.test.ts` と `src/shared/date/**/*.test.ts` と `src/shared/chart-space/**/*.test.ts` と `src/features/speech-bubble/**/*.test.ts` と `src/features/milestone/**/*.test.ts` の `it` と、`src-tauri/src/lib.rs`、`src-tauri/src/recent_files.rs`、`src-tauri/src/json_skills.rs`、`src-tauri/src/mcp_app_data.rs`、`src-tauri/src/mcp_stdio.rs`、`src-tauri/src/schedule_drop.rs`、および Windows では `src-tauri/src/mcp_bridge_windows.rs` の `#[test]` の名前である。Rust の統合試験は `src-tauri/tests/mcp_stdio_client.rs` と `src-tauri/tests/mcp_running_app.rs` の `#[test]` 名を [Rust 表](#rust) に書く。jsdom 側は `src/**/*.test.tsx` の `it` 名を [自動テスト一覧](#自動テスト一覧) の Vitest 表に書く。
 
+自動で試験を足すときは、[自動テスト一覧](#自動テスト一覧)（および [Rust 表](#rust)）へ試験名を書くほか、試験の直前に `// feature: <機能ID>` を置く。複数 ID はカンマ区切り（例: `// feature: VIEW-16, MCP-01`）。Vitest では `it` / `test` / `it.each` / `test.each` の直前、Rust では `#[test]` など属性の塊の直前。`// spec:` とは別行にし、同じ行に混ぜない。機能 ID は [外部仕様](external-spec.md#機能) の ID に合わせる。
+
 ## 方針
 
 自動テストの対象は、共有 `src/model/` と各 `src/features/<feature>/model/` の純粋関数（マイルストーンを含む）、Rust 側のパス検査、および `src/**/*.test.tsx`（jsdom）で描くコンポーネントの DOM 特性である。吹き出しの機能シナリオ試験は `src/features/speech-bubble/feature-tests/` と回帰ピン用の `src/features/speech-bubble/feature-tests/regression/`、マイルストンの主 FT は `src/features/milestone/feature-tests/`、CSS の構造ガード試験は `src/features/speech-bubble/guards/` に置く。TypeScript の構造ガードは ESLint が見る。Konva の描画、Tauri のダイアログ、ファイルの監視、配布物は、手で確かめる。
@@ -34,7 +36,8 @@
 | スケジュール検証 | `npm run check:schedule` | 引数なしなら `src/sample/schedule.ts` |
 | カレンダー検証 | `npm run check:calendar` | 引数なしなら `examples/jp-2026.calendar.json` |
 | メンバー検証 | `npm run check:members` | 引数なしなら `examples/playground.members.json` |
-| 機能 ID の仕様表示 | `npm run spec:show -- <機能ID>` | [external-spec.md](external-spec.md) の該当 `###` 節、仕様単位、主 FT、関連ファイル。同じ ID の見出しが複数あるときは全部。MCP-01 は分割せずその節をそのまま出す。未知の ID は終了コード 1 |
+| 機能 ID の仕様表示 | `npm run spec:show -- <機能ID>` | [external-spec.md](external-spec.md) の該当 `###` 節、仕様単位、主 FT、当該 ID の `// feature:` 注釈付き試験（機能 ID の試験（// feature:））、関連ファイルを出す。関連ファイルには、これまでの関連文書に加え、その ID の `// feature:` がある試験ファイルも含める。同じ ID の見出しが複数あるときは全部。MCP-01 は分割せずその節をそのまま出す。未知の ID は終了コード 1 |
+| 機能 ID の `// feature:` 注釈 | `npm test` の中の `node --test scripts/*.test.mjs`（`scripts/check-feature-annotations.test.mjs`） | [external-spec.md](external-spec.md) の各機能 ID が `// feature:`、いずれかの `spec-units.json` の `featureId`、または [regression-tc.md](regression-tc.md) のいずれかに現れること。各 `// feature:` の ID が external-spec の ID か、検査スクリプトの明示例外であること。[自動テスト一覧](#自動テスト一覧) が残るあいだ、一覧の各機能 ID が `// feature:` か leftover 例外表にあること。一覧で照合できた行は、指す試験の `// feature:` にその行の機能 ID が揃っていること（取りこぼし例外表の行を除く）。`// feature:` 行の直後に試験があること |
 | バージョン | `npm run version:check` | 5ファイルのバージョン番号と `X.Y.Z` / `X.Y.Z-alpha.N` / `X.Y.Z-beta.N` の形、`tauri.conf.json` の `plugins.updater.endpoints` がそのメジャー用 `updater-X` を指すこと |
 | スキル同梱物 | `node --test scripts/how-to-citations.test.mjs` のあと `npm run build:validate-skill`、`git status --porcelain` で `how-to/manual/` が空であること、CI と同じパスで `git diff --exit-code` | 生成前の鮮度と引用、スキーマコピー、検証 bundle、`how-to/manual/` の6ファイルの差分 |
 
@@ -379,6 +382,13 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `undo toolbar cross-row tier-toggle metadata fails validation` | — |
 | `scripts/check-consult-lazy-loading.test.mjs` | `stub must reject every relocated session body heading` | — |
 | `scripts/check-consult-lazy-loading.test.mjs` | `check-consult-lazy-loading structural guard` | — |
+| `scripts/check-feature-annotations.test.mjs` | `repository feature annotations pass the checker` | — |
+| `scripts/check-feature-annotations.test.mjs` | `checker fails when one // feature: annotation is removed` | — |
+| `scripts/check-feature-annotations.test.mjs` | `checker fails when a // feature: ID is shifted to EDIT-0` | — |
+| `scripts/check-feature-annotations.test.mjs` | `checker fails on an unknown // feature: ID that is not in the exception table` | — |
+| `scripts/check-feature-annotations.test.mjs` | `checker fails when a // feature: line is not followed by a test` | — |
+| `scripts/check-feature-annotations.test.mjs` | `checker accepts a leftover-only list ID that is in the leftover exception table` | — |
+| `scripts/check-feature-annotations.test.mjs` | `checker fails when a matched list row loses its // feature: ID while the ID remains on another test` | — |
 | `scripts/format-check-record.test.mjs` | `shaIdentity valid when full SHAs match` | — |
 | `scripts/format-check-record.test.mjs` | `shaIdentity stale when full SHAs differ` | — |
 | `scripts/format-check-record.test.mjs` | `shaIdentity invalid when SHA missing or malformed` | — |
@@ -622,6 +632,13 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scripts/spec-show.test.mjs` | `collectRelatedFiles includes milestone edit.md for EDIT-07` | — |
 | `scripts/spec-show.test.mjs` | `collectRelatedFiles for FILE-01 keeps external-spec and omits milestone edit.md` | — |
 | `scripts/spec-show.test.mjs` | `collectFeatureAnnotations finds // feature: EDIT-07 and ignores EDIT-0` | — |
+| `scripts/spec-show.test.mjs` | `collectFeatureAnnotations matches one id inside a comma-separated // feature: line` | — |
+| `scripts/spec-show.test.mjs` | `collectFeatureAnnotations skips // spec: and blank lines before the test` | — |
+| `scripts/spec-show.test.mjs` | `collectFeatureAnnotations reads a Rust fn after #[test] and #[ignore]` | — |
+| `scripts/spec-show.test.mjs` | `collectFeatureAnnotations reads it.each as one annotated test` | — |
+| `scripts/spec-show.test.mjs` | `collectFeatureAnnotations reads a test name from the line after it(` | — |
+| `scripts/spec-show.test.mjs` | `collectRelatedFiles includes a file that has the matching // feature: annotation` | — |
+| `scripts/spec-show.test.mjs` | `formatSpecShow lists annotated tests for EDIT-07` | — |
 | `scripts/spec-show.test.mjs` | `formatSpecShow prints both FILTER-13 headings in order` | — |
 | `scripts/spec-show.test.mjs` | `formatSpecShow for FILE-01 says the spec-units catalog is absent` | — |
 | `scripts/spec-show.test.mjs` | `formatSpecShow for EDIT-07 includes EDIT-07-ADD-VALIDATE and its main FT name` | — |

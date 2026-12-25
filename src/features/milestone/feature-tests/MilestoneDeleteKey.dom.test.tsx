@@ -86,6 +86,7 @@ afterEach(() => {
 });
 
 describe("milestone delete key", () => {
+  // feature: EDIT-07
   // spec: EDIT-07-DELETE-KEY-TASK-ONLY
   it("does not delete a milestone from the delete key", () => {
     mount({ scheduleDocument: loadRegressionSchedule("smoke.schedule.json") });

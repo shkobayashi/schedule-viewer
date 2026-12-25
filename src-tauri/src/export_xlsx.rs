@@ -678,6 +678,7 @@ mod tests {
         }
     }
 
+    // feature: EXPORT-05
     #[test]
     fn write_excel_bytes_produces_xlsx() {
         let bytes = write_excel_bytes(&minimal_payload()).expect("write");
@@ -704,6 +705,7 @@ mod tests {
             .expect("start date column width in sheet")
     }
 
+    // feature: EXPORT-05, RG-F5-2
     #[test]
     fn excel_start_end_and_field_dates_are_numeric_cells() {
         let mut payload = minimal_payload();
@@ -755,6 +757,7 @@ mod tests {
         }
     }
 
+    // feature: EXPORT-05, RG-F5-2
     #[test]
     fn excel_date_boundary_1900_03_01_is_numeric_0228_is_text() {
         let mut payload = minimal_payload();
@@ -777,6 +780,7 @@ mod tests {
         }
     }
 
+    // feature: EXPORT-05, RG-F5-2
     #[test]
     fn excel_pre_1900_and_unparseable_dates_stay_as_text() {
         let cases = [
@@ -809,6 +813,7 @@ mod tests {
         }
     }
 
+    // feature: EXPORT-05, RG-F5-2
     #[test]
     fn excel_trimmed_iso_date_becomes_numeric_cell() {
         let mut payload = minimal_payload();
@@ -827,6 +832,7 @@ mod tests {
         assert_date_cell_has_yyyy_mm_dd_format(&bytes, row, 1);
     }
 
+    // feature: EXPORT-05, RG-F5-2
     #[test]
     fn excel_non_date_field_columns_stay_string_next_to_date_cells() {
         let mut payload = minimal_payload();
@@ -865,6 +871,7 @@ mod tests {
         }
     }
 
+    // feature: EXPORT-05, RG-F5-2
     #[test]
     fn excel_date_column_indices_shift_when_assignee_column_hidden() {
         let mut payload = minimal_payload();
@@ -898,6 +905,7 @@ mod tests {
         assert_date_cell_has_yyyy_mm_dd_format(&bytes, row, 3);
     }
 
+    // feature: EXPORT-05, RG-F5-2
     #[test]
     fn excel_empty_date_cells_stay_empty() {
         let mut payload = minimal_payload();
@@ -954,6 +962,7 @@ mod tests {
         );
     }
 
+    // feature: EXPORT-05
     #[test]
     fn screen_gridlines_are_off() {
         let bytes = write_excel_bytes(&minimal_payload()).expect("write");
@@ -961,6 +970,7 @@ mod tests {
         assert!(sheet.contains("showGridLines=\"0\""));
     }
 
+    // feature: EXPORT-05
     #[test]
     fn shape_pixel_dimensions_clamps_thin_lines() {
         assert_eq!(shape_pixel_dimensions(2, 40), (5, 40));
@@ -969,6 +979,7 @@ mod tests {
         assert_eq!(shape_pixel_dimensions(48, 14), (48, 14));
     }
 
+    // feature: EXPORT-05
     #[test]
     fn thin_shape_in_xlsx_is_not_default_textbox_size() {
         let mut payload = minimal_payload();
@@ -1034,6 +1045,7 @@ mod tests {
         payload
     }
 
+    // feature: EXPORT-05
     #[test]
     fn bar_anchor_matches_payload_pixels() {
         let payload = minimal_payload();
@@ -1056,6 +1068,7 @@ mod tests {
         assert!(bar_block.contains(&format!("val=\"{}\"", shape.fill_rgb)));
     }
 
+    // feature: EXPORT-05
     #[test]
     fn bar_tentative_pattern_in_xlsx() {
         let mut payload = minimal_payload();
@@ -1070,6 +1083,7 @@ mod tests {
         assert!(bar_block.contains("val=\"ADB1C4\""));
     }
 
+    // feature: EXPORT-05
     #[test]
     fn connector_snaps_straight_between_two_bars() {
         let payload = two_task_payload(true);
@@ -1092,6 +1106,7 @@ mod tests {
         assert_eq!(anchor_to_inner(connector).as_deref(), Some(exp_to.as_str()));
     }
 
+    // feature: EXPORT-05
     #[test]
     fn connector_snaps_bent_between_two_rows() {
         let payload = two_task_payload(false);
@@ -1110,6 +1125,7 @@ mod tests {
         assert_eq!(connector_flip_h_v(connector), (exp_flip_h, exp_flip_v));
     }
 
+    // feature: EXPORT-05
     #[test]
     fn connector_omitted_when_bar_anchor_is_missing() {
         let mut payload = minimal_payload();
@@ -1125,6 +1141,7 @@ mod tests {
         assert!(connector_anchor_blocks(&drawing_xml(&bytes)).is_empty());
     }
 
+    // feature: EXPORT-05
     #[test]
     fn today_line_matches_payload() {
         let mut payload = minimal_payload();
@@ -1154,6 +1171,7 @@ mod tests {
         assert_eq!(cy, emu(line.height_px));
     }
 
+    // feature: EXPORT-05
     #[test]
     fn today_line_absent_when_payload_has_none() {
         let payload = minimal_payload();
@@ -1161,6 +1179,7 @@ mod tests {
         assert!(line_anchor_blocks(&drawing_xml(&bytes)).is_empty());
     }
 
+    // feature: EXPORT-05
     #[test]
     fn milestone_group_merge_and_diamond_column() {
         let mut payload = minimal_payload();
@@ -1183,6 +1202,7 @@ mod tests {
         assert!(sheet.contains("r=\"E2\""));
     }
 
+    // feature: EXPORT-05
     #[test]
     fn column_width_change_moves_bar_width_only() {
         let mut narrow = minimal_payload();
@@ -1202,6 +1222,7 @@ mod tests {
         assert_eq!(line_anchor_blocks(&narrow_xml).len(), line_anchor_blocks(&wide_xml).len());
     }
 
+    // feature: EXPORT-05
     #[test]
     fn row_height_change_moves_vertical_offsets_only() {
         let mut short = minimal_payload();
@@ -1245,6 +1266,7 @@ mod tests {
         assert_eq!(short_cx, tall_cx);
     }
 
+    // feature: EXPORT-05
     #[test]
     fn summary_gap_line_spans_date_columns() {
         let mut payload = minimal_payload();
@@ -1387,6 +1409,7 @@ mod tests {
         }
     }
 
+    // feature: EXPORT-01, EDIT-24
     #[test]
     fn write_excel_bytes_includes_speech_bubbles_without_other_drawings() {
         let mut payload = minimal_payload();
@@ -1407,6 +1430,7 @@ mod tests {
         assert!(xml.contains("prst=\"roundRect\""));
     }
 
+    // feature: EXPORT-01, EDIT-24
     #[test]
     fn write_excel_bytes_clamps_negative_x_speech_bubble_and_succeeds() {
         let mut payload = minimal_payload();
@@ -1447,6 +1471,7 @@ mod tests {
         assert_eq!(parse_tag_i64(&box_to, "xdr:colOff"), 16 * 9525);
     }
 
+    // feature: EXPORT-01, EDIT-24
     #[test]
     fn excel_speech_bubble_payload_deserializes_negative_x_offsets() {
         let json = r#"{
@@ -1575,6 +1600,7 @@ mod tests {
         assert_eq!(neg_y.speech_bubble_shapes[0].y_offset_px, -10);
     }
 
+    // feature: EXPORT-05
     #[test]
     fn stroke_color_change_updates_connector_rgb_only() {
         let mut a = two_task_payload(true);

@@ -36,6 +36,7 @@ describe("AppMenu recent files (desktop)", () => {
     Element.prototype.scrollIntoView = () => undefined;
   });
 
+  // feature: MX-O-75, MX-O-86
   it("lists schedule and workspace recent files, shows the path on hover, and clears history", async () => {
     const user = userEvent.setup();
     render(
@@ -62,6 +63,7 @@ describe("AppMenu recent files (desktop)", () => {
     expect(handlers.onClearRecentHistory).toHaveBeenCalledTimes(1);
   });
 
+  // feature: MX-O-75
   it("keeps a disabled recent-files row when the list is empty", () => {
     render(
       <AppMenu
@@ -76,6 +78,7 @@ describe("AppMenu recent files (desktop)", () => {
     expect(screen.getByText("ファイルを開くとここに並びます")).toBeInTheDocument();
   });
 
+  // feature: MX-O-4
   it("registers macOS file save on the same action as the app menu", () => {
     const saveRow = SHARED_FILE_MENU_ROWS.find(
       (row) => row.kind === "action" && row.id === "save",
@@ -101,6 +104,7 @@ describe("AppMenu recent files (desktop)", () => {
     }
   });
 
+  // feature: MX-O-4
   it("opens the first recent schedule when chosen from the submenu", async () => {
     const user = userEvent.setup();
     const path = "/tmp/smoke.schedule.json";

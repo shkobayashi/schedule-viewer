@@ -996,6 +996,7 @@ describe("SpeechBubbleMultiSelect", () => {
     vi.useRealTimers();
   });
 
+  // feature: EDIT-24
   // spec: EDIT-24-SEL-MULTI-MODIFIER
   it("multiSelect_shiftAddsThenRemoves", async () => {
     for (const place of PLACES) {
@@ -1012,6 +1013,7 @@ describe("SpeechBubbleMultiSelect", () => {
     }
   }, 120000);
 
+  // feature: EDIT-24
   it("multiSelect_macCtrlDoesNotToggle", async () => {
     const platformDesc = Object.getOwnPropertyDescriptor(navigator, "platform");
     Object.defineProperty(navigator, "platform", {
@@ -1052,6 +1054,7 @@ describe("SpeechBubbleMultiSelect", () => {
     }
   }, 120000);
 
+  // feature: EDIT-24
   it("multiSelect_plainClickClearsTheOtherKind", async () => {
     for (const place of PLACES) {
       const { first, second } = bubbleIdsForPlace(place);
@@ -1076,6 +1079,7 @@ describe("SpeechBubbleMultiSelect", () => {
     }
   }, 120000);
 
+  // feature: EDIT-24
   it("multiSelect_bubbleAndTaskStayTogether", async () => {
     for (const place of PLACES) {
       const { first } = bubbleIdsForPlace(place);
@@ -1094,6 +1098,7 @@ describe("SpeechBubbleMultiSelect", () => {
     }
   }, 120000);
 
+  // feature: EDIT-24
   // spec: EDIT-24-SEL-MULTI-MODIFIER
   it("multiSelect_blocksMoveResizeRetarget", async () => {
     for (const place of PLACES) {
@@ -1149,6 +1154,7 @@ describe("SpeechBubbleMultiSelect", () => {
     }
   }, 120000);
 
+  // feature: EDIT-24
   it("multiSelect_blocksEnterF2AndKeyCollapse", async () => {
     for (const place of PLACES) {
       const { first, second } = bubbleIdsForPlace(place);
@@ -1176,6 +1182,7 @@ describe("SpeechBubbleMultiSelect", () => {
     }
   }, 120000);
 
+  // feature: EDIT-24
   // spec: EDIT-24-SEL-KEEP-ON-INNER-UP
   it("multiSelect_clickAfterUpDoesNotChangeSelection", async () => {
     for (const place of PLACES) {
@@ -1200,6 +1207,7 @@ describe("SpeechBubbleMultiSelect", () => {
     }
   }, 120000);
 
+  // feature: EDIT-24
   it("multiSelect_collapsedLinkModeAndEditingDoNotAdd", async () => {
     for (const place of PLACES) {
       const { first, second } = bubbleIdsForPlace(place);
@@ -1252,6 +1260,7 @@ describe("SpeechBubbleMultiSelect", () => {
     }
   }, 120000);
 
+  // feature: EDIT-24
   it("multiSelect_taskOnlyMultiSelectStillMoves", async () => {
     const path = "/tmp/sb-ms/two-tasks.json";
     await mountApp({ path, contents: scheduleJsonTwoTasksNoBubbles() }, invoke);
@@ -1322,6 +1331,7 @@ describe("SpeechBubbleMultiSelect", () => {
     await expectSelectedBubbleIds([CHART_BAR_BUBBLE]);
   }, 120000);
 
+  // feature: EDIT-24
   it("multiSelect_hoverEnterAndKeyCollapseWhenNothingSelected", async () => {
     const collapseShortcut = {
       key: "ArrowLeft",
@@ -1364,6 +1374,7 @@ describe("SpeechBubbleMultiSelect", () => {
     }
   }, 120000);
 
+  // feature: EDIT-24
   it("multiSelect_enterUsesSharedHoverBeforeSelection", async () => {
     for (const place of PLACES) {
       const { first, second } = bubbleIdsForPlace(place);
@@ -1421,6 +1432,7 @@ describe("SpeechBubbleMultiSelect", () => {
     }
   }, 120000);
 
+  // feature: EDIT-24
   it("multiSelect_f2UsesSoleSelectionNotHover", async () => {
     for (const place of PLACES) {
       const { first, second } = bubbleIdsForPlace(place);
@@ -1469,6 +1481,7 @@ describe("SpeechBubbleMultiSelect", () => {
     }
   }, 180000);
 
+  // feature: EDIT-24
   // spec: EDIT-24-SEL-OUTSIDE-CLEAR
   it("multiSelect_outsideUpClearsAllBubbles", async () => {
     for (const place of PLACES) {
@@ -1518,6 +1531,7 @@ describe("SpeechBubbleMultiSelect", () => {
     }
   }, 180000);
 
+  // feature: EDIT-24
   it("multiSelect_escRestoresPressSelection", async () => {
     for (const place of PLACES) {
       const { first, second } = bubbleIdsForPlace(place);
@@ -1571,6 +1585,7 @@ describe("SpeechBubbleMultiSelect", () => {
     }
   }, 180000);
 
+  // feature: EDIT-24
   it("multiSelect_unselectedBubbleDragStartsWhileTaskSelected", async () => {
     for (const place of ["sidebar", "bar"] as const) {
       const { first, second } = bubbleIdsForPlace(place);
@@ -1607,6 +1622,7 @@ describe("SpeechBubbleMultiSelect", () => {
     }
   }, 120000);
 
+  // feature: EDIT-24
   it("multiSelect_unselectedTaskBarDragAfterBubbleSelected", async () => {
     const path = "/tmp/sb-ms/bubble-selected-drag-bar.json";
     await mountApp({ path, contents: scheduleJsonTwoTasksOneBarBubble() }, invoke);
@@ -1655,6 +1671,7 @@ describe("SpeechBubbleMultiSelect", () => {
     await expectSelectedTaskIds([CHART_BAR_TASK_A]);
   }, 120000);
 
+  // feature: EDIT-24
   it("multiSelect_shiftClickEndsDoesNotSelectMiddle", async () => {
     const path = "/tmp/sb-ms/three-sidebar-bubbles.json";
     await mountApp({ path, contents: smokeScheduleJsonWithThreeSidebarBubbles() }, invoke);
@@ -1678,6 +1695,7 @@ describe("SpeechBubbleMultiSelect", () => {
     await screen.findByRole("menu");
   }
 
+  // feature: EDIT-24
   it("editCommit_sidebarAddClearsTaskSoDragAndRetargetStart", async () => {
     const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
     if (!parsed.ok) throw new Error(parsed.message);
@@ -1729,6 +1747,7 @@ describe("SpeechBubbleMultiSelect", () => {
     expect(afterBubble.dy).not.toBe(beforeDy);
   }, 120000);
 
+  // feature: EDIT-24
   it("editCommit_chartBarEditClearsTaskSoDragAndRetargetStart", async () => {
     await mountForPlace("bar");
     const taskRow = screen.getByText("設計").closest(".sidebar-row.task");

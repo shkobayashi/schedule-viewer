@@ -98,6 +98,7 @@ describe("startup recovery flow", () => {
     localStorage.clear();
   });
 
+  // feature: SYNC-03
   it("TC-SYNC-03d: opens the saved file when there is no draft", async () => {
     const doc = loadRegressionSchedule("smoke.schedule.json");
     const flow = createSaveFlowEnv(doc);
@@ -116,6 +117,7 @@ describe("startup recovery flow", () => {
     expect(screen.getByTestId("is-dirty")).toHaveTextContent("no");
   });
 
+  // feature: SYNC-03
   it("TC-SYNC-03: restores unsaved start date for RG-S4-6", async () => {
     const doc = loadRegressionSchedule("smoke.schedule.json");
     const baseline = documentToJsonString(doc);
@@ -135,6 +137,7 @@ describe("startup recovery flow", () => {
     expect(screen.getByText("未保存")).toBeInTheDocument();
   });
 
+  // feature: SYNC-03
   it("TC-SYNC-03: restores unsaved edits when the disk matches baseline for RG-S4-5", async () => {
     const doc = loadRegressionSchedule("smoke.schedule.json");
     const baseline = documentToJsonString(doc);
@@ -154,6 +157,7 @@ describe("startup recovery flow", () => {
     expect(screen.getByTestId("survey-name")).toHaveTextContent("調査rev");
   });
 
+  // feature: SYNC-03
   it("TC-SYNC-03b: asks whether to open disk or restore when disk differs", async () => {
     const doc = loadRegressionSchedule("smoke.schedule.json");
     const baseline = documentToJsonString(doc);
@@ -173,6 +177,7 @@ describe("startup recovery flow", () => {
     ).toBeInTheDocument();
   });
 
+  // feature: SYNC-03
   it("TC-SYNC-03b: opens the latest file without a dialog when choosing disk", async () => {
     const doc = loadRegressionSchedule("smoke.schedule.json");
     const baseline = documentToJsonString(doc);
@@ -197,6 +202,7 @@ describe("startup recovery flow", () => {
     expect(conflict).not.toBeInTheDocument();
   });
 
+  // feature: SYNC-03
   it("TC-SYNC-03e: shows a missing notice without a draft and keeps the sample", async () => {
     const doc = loadRegressionSchedule("smoke.schedule.json");
     const flow = createSaveFlowEnv(doc);
@@ -214,6 +220,7 @@ describe("startup recovery flow", () => {
     expect(screen.getByTestId("file-path")).toHaveTextContent("");
   });
 
+  // feature: SYNC-03
   it("TC-SYNC-03c: restores edits when the file is missing", async () => {
     const doc = loadRegressionSchedule("smoke.schedule.json");
     const baseline = documentToJsonString(doc);
@@ -236,6 +243,7 @@ describe("startup recovery flow", () => {
     ).toBeInTheDocument();
   });
 
+  // feature: SYNC-03
   it("TC-SYNC-03f: blocks date moves until startup recovery settles", async () => {
     const { flow, ref } = await mountHeldStartup({
       path: FLOW_SCHEDULE_PATH,
@@ -259,6 +267,7 @@ describe("startup recovery flow", () => {
     expect(screen.getByTestId("design-start")).toHaveTextContent("2026-04-05");
   });
 
+  // feature: SYNC-03
   it(
     "TC-SYNC-03g: applies an external update after startup and then allows moves",
     async () => {
@@ -296,6 +305,7 @@ describe("startup recovery flow", () => {
     15_000,
   );
 
+  // feature: SYNC-03
   it("TC-SYNC-03h: restores saved filters on startup", async () => {
     const doc = loadRegressionSchedule("smoke.schedule.json");
     const flow = createSaveFlowEnv(doc);

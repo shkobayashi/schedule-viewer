@@ -11,6 +11,7 @@ import {
 const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 describe("explanation trial Konva tokens (#551 increment 4)", () => {
+  // feature: VIEW-16, MCP-01
   it("keeps trial dash at 6,4 and stroke width 2 aligned with CSS focus width", () => {
     expect(EXPLANATION_TRIAL_KONVA_DASH).toEqual([6, 4]);
     expect(EXPLANATION_TRIAL_STROKE_WIDTH).toBe(2);
@@ -18,6 +19,7 @@ describe("explanation trial Konva tokens (#551 increment 4)", () => {
     expect(uiTokensFor("dark").borderWidthFocus).toBe("2px");
   });
 
+  // feature: VIEW-16, MCP-01
   it("requires connectionArcHaloColor on ExplanationTrialBarsLayer (no f8fafc default)", () => {
     const src = readFileSync(
       path.join(repoRoot, "components", "ExplanationTrialBarsLayer.tsx"),
@@ -29,6 +31,7 @@ describe("explanation trial Konva tokens (#551 increment 4)", () => {
     expect(src).toContain("EXPLANATION_TRIAL_STROKE_WIDTH");
   });
 
+  // feature: VIEW-16, MCP-01
   it("passes chart.connectionArcHalo from TimelineChartBodyStage into body layers", () => {
     const stageSrc = readFileSync(
       path.join(repoRoot, "components", "timeline", "TimelineChartBodyStage.tsx"),

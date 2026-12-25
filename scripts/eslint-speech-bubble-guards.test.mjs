@@ -289,6 +289,7 @@ describe("speech-bubble eslint rules (eslint.config.js file globs)", () => {
   ];
 
   for (const rel of snapConfiguredFiles) {
+    // feature: EDIT-24
     it(`runs snap rule on ${rel}`, async () => {
       const results = await eslint.lintText("const x = target.kind;", {
         filePath: path.join(repoRootResolved, rel),
@@ -299,6 +300,7 @@ describe("speech-bubble eslint rules (eslint.config.js file globs)", () => {
     });
   }
 
+  // feature: EDIT-24
   it("does not run snap rule outside configured files", async () => {
     const offTarget =
       "src/features/speech-bubble/model/chartBarBubbleLayout.ts";
@@ -322,6 +324,7 @@ describe("speech-bubble eslint rules (eslint.config.js file globs)", () => {
   ];
 
   for (const rel of scrollLayoutOffTargetFiles) {
+    // feature: EDIT-24
     it(`does not run speech-bubble scroll layout rule on ${rel}`, async () => {
       const results = await eslint.lintText("const a = x + scrollX;", {
         filePath: path.join(repoRootResolved, rel),
@@ -334,6 +337,7 @@ describe("speech-bubble eslint rules (eslint.config.js file globs)", () => {
     });
   }
 
+  // feature: EDIT-24
   it("runs scroll layout rule on src/App.tsx", async () => {
     const appPath = path.join(repoRootResolved, "src/App.tsx");
     const results = await eslint.lintText("const px = dateToX(d) + scrollX;", {
@@ -345,6 +349,7 @@ describe("speech-bubble eslint rules (eslint.config.js file globs)", () => {
     );
   });
 
+  // feature: EDIT-24
   it("does not run speech-bubble scroll layout rule on chartBubbleViewport.ts", async () => {
     const viewportPath = path.join(
       repoRootResolved,
@@ -359,6 +364,7 @@ describe("speech-bubble eslint rules (eslint.config.js file globs)", () => {
     );
   });
 
+  // feature: EDIT-24
   it("does not run scroll layout rule on layout test files", async () => {
     const testPath = path.join(
       repoRootResolved,
@@ -374,6 +380,7 @@ describe("speech-bubble eslint rules (eslint.config.js file globs)", () => {
     );
   });
 
+  // feature: EDIT-24
   it("does not run scroll layout rule outside App.tsx for dateToX scrollX math", async () => {
     const hookPath = path.join(repoRootResolved, "src/hooks/useTimelineView.ts");
     const neutral = await eslint.lintText("const a = x + scrollX;", {
@@ -425,6 +432,7 @@ export function SpeechBubblePaintedBoxes() {
   ];
 
   for (const { rel, snippet } of fillConfiguredFiles) {
+    // feature: EDIT-24
     it(`runs fill rule on ${rel}`, async () => {
       const results = await eslint.lintText(snippet, {
         filePath: path.join(repoRootResolved, rel),
@@ -440,6 +448,7 @@ export function SpeechBubblePaintedBoxes() {
   ];
 
   for (const rel of fillTargetPathsNoDecisionKindFalsePositive) {
+    // feature: EDIT-24
     it(`does not run fill rule for decision.kind only in ${path.basename(rel)}`, async () => {
       const filePath = path.join(repoRootResolved, rel);
       const results = await eslint.lintText("const x = decision.kind;", {
@@ -449,6 +458,7 @@ export function SpeechBubblePaintedBoxes() {
     });
   }
 
+  // feature: EDIT-24
   it("does not run fill rule on ChartBarBubbles", async () => {
     const offPath = path.join(
       repoRootResolved,
@@ -478,6 +488,7 @@ export function ChartBarBubbles() {
     "src/App.tsx",
   ];
 
+  // feature: EDIT-24
   it("current repository targets have zero speech-bubble rule errors", async () => {
     for (const rel of configuredTargetFiles) {
       const abs = path.join(repoRootResolved, rel);

@@ -3,6 +3,7 @@ import { milestoneIdsWithTrialMoveFromLayouts } from "./timelineExplanationTrial
 import type { ScheduleId } from "./types";
 
 describe("milestoneIdsWithTrialMoveFromLayouts", () => {
+  // feature: MCP-01
   it("collects unique milestone ids from trial layouts", () => {
     const idA = "00000000-0000-4000-8000-000000000001" as ScheduleId;
     const idB = "00000000-0000-4000-8000-000000000002" as ScheduleId;

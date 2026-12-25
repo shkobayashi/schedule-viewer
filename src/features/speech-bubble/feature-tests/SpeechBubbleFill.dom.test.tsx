@@ -402,6 +402,7 @@ describe("SpeechBubbleFill", () => {
     vi.useRealTimers();
   });
 
+  // feature: EDIT-24
   // spec: EDIT-24-STYLE-CHROME
   it(
     "speechBubbleFill_shellHasFillAndBodyIsClearAtFivePlaces",

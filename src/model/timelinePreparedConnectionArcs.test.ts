@@ -29,6 +29,7 @@ const dateToX = (d: Date) =>
   ((d.getTime() - parseDate("2026-04-01").getTime()) / 86400000) * 10;
 
 describe("prepareTimelineConnectionArcs", () => {
+  // feature: EDIT-12
   it("returns empty when there are no connections", () => {
     expect(
       prepareTimelineConnectionArcs({

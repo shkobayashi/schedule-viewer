@@ -25,29 +25,34 @@ function withTitle(title: string): string {
 }
 
 describe("decideExternalReload", () => {
+  // feature: SYNC-01
   it("returns invalid for broken JSON", () => {
     const result = decideExternalReload("{", baselineJson, false);
     expect(result.kind).toBe("invalid");
   });
 
+  // feature: SYNC-01, FILE-04
   it("returns noop when canonical matches baseline", () => {
     const formatted = withTitle(SAMPLE_PROJECT_TITLE);
     const result = decideExternalReload(formatted, baselineJson, false);
     expect(result.kind).toBe("noop");
   });
 
+  // feature: SYNC-01
   it("returns confirm when dirty and content differs", () => {
     const disk = withTitle("別タイトル");
     const result = decideExternalReload(disk, baselineJson, true);
     expect(result).toEqual({ kind: "confirm", diskContents: disk });
   });
 
+  // feature: SYNC-01
   it("returns confirm when an edit dialog is open", () => {
     const disk = withTitle("別タイトル");
     const result = decideExternalReload(disk, baselineJson, false, true);
     expect(result).toEqual({ kind: "confirm", diskContents: disk });
   });
 
+  // feature: SYNC-01, EDIT-21
   it("keeps a confirmation after an edit dialog saw the change", () => {
     expect(
       shouldKeepExternalReloadConfirmation({
@@ -72,6 +77,7 @@ describe("decideExternalReload", () => {
     ).toBe(true);
   });
 
+  // feature: SYNC-01, EDIT-21
   it("applies when no edit dialog saw the change and no confirmation is open", () => {
     expect(
       shouldKeepExternalReloadConfirmation({
@@ -82,6 +88,7 @@ describe("decideExternalReload", () => {
     ).toBe(false);
   });
 
+  // feature: SYNC-01
   it("returns apply when clean and content differs", () => {
     const disk = withTitle("別タイトル");
     const result = decideExternalReload(disk, baselineJson, false);

@@ -9,6 +9,7 @@ const appChromePath = path.join(
 );
 
 describe("appChrome toolbar title edit", () => {
+  // feature: EDIT-20
   it("uses toolbar-fg for pencil on Raycast toolbar (EDIT-20)", () => {
     const css = readFileSync(appChromePath, "utf8");
     expect(css).toMatch(

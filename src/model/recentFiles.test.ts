@@ -8,6 +8,7 @@ import {
 } from "./recentFiles";
 
 describe("appendRecentFile", () => {
+  // feature: FILE-09
   it("prepends a new path", () => {
     expect(appendRecentFile(["/a/x.json", "/b/y.json"], "/c/z.json")).toEqual([
       "/c/z.json",
@@ -16,12 +17,14 @@ describe("appendRecentFile", () => {
     ]);
   });
 
+  // feature: FILE-09
   it("dedupes by schedulePathKey and keeps the opened path string", () => {
     expect(
       appendRecentFile(["C:\\proj\\Schedule.JSON"], "C:\\proj\\schedule.json"),
     ).toEqual(["C:\\proj\\schedule.json"]);
   });
 
+  // feature: FILE-09
   it("keeps different directory casing as separate entries", () => {
     expect(
       appendRecentFile([], "/Users/foo/a.json"),
@@ -31,6 +34,7 @@ describe("appendRecentFile", () => {
     ).toEqual(["/users/foo/b.json", "/Users/foo/a.json"]);
   });
 
+  // feature: FILE-09
   it("drops the oldest on the sixth add", () => {
     const five = ["/0.json", "/1.json", "/2.json", "/3.json", "/4.json"];
     expect(appendRecentFile(five, "/5.json")).toEqual([
@@ -42,6 +46,7 @@ describe("appendRecentFile", () => {
     ]);
   });
 
+  // feature: FILE-09
   it("ignores empty and relative paths", () => {
     expect(appendRecentFile(["/a.json"], "")).toEqual(["/a.json"]);
     expect(appendRecentFile(["/a.json"], "relative.json")).toEqual(["/a.json"]);

@@ -45,6 +45,7 @@ function taskName(document: DocumentSnapshot): string {
 }
 
 describe("document history", () => {
+  // feature: EDIT-10
   it("does not push identical content", () => {
     const current = snapshot("Alpha");
     const same = snapshot("Alpha");
@@ -71,6 +72,7 @@ describe("document history", () => {
     expect(taskName(changed!.history.past[0]!.snapshot)).toBe("Alpha");
   });
 
+  // feature: EDIT-10
   it("treats a whitespace-only note as the same content", () => {
     const pushed = pushDocumentHistory(
       createDocumentHistory(),
@@ -82,6 +84,7 @@ describe("document history", () => {
     expect(pushed?.history.presentKey).toEqual(expect.any(String));
   });
 
+  // feature: EDIT-10
   it("drops the oldest entry after 100 steps", () => {
     let history = createDocumentHistory();
     let current = snapshot("0");
@@ -99,6 +102,7 @@ describe("document history", () => {
     expect(taskName(undone!.snapshot)).toBe("100");
   });
 
+  // feature: EDIT-10, EDIT-20
   it("undo restores a title change in one step", () => {
     const current = { ...snapshot("Alpha"), title: "Alpha" };
     const next = { ...current, title: "Beta" };
@@ -108,6 +112,7 @@ describe("document history", () => {
     expect(undone?.snapshot.title).toBe("Alpha");
   });
 
+  // feature: EDIT-10
   it("undo and redo restore the document", () => {
     const pushed = pushDocumentHistory(
       createDocumentHistory(),
@@ -132,6 +137,7 @@ describe("document history", () => {
     expect(unchanged).toBeNull();
   });
 
+  // feature: EDIT-10
   it("undo and redo include bubbles on the snapshot", () => {
     const bubble = {
       id: "e1000001-0000-4000-8000-000000000001",
@@ -152,6 +158,7 @@ describe("document history", () => {
     expect(redone?.snapshot.bubbles).toEqual([bubble]);
   });
 
+  // feature: EDIT-10
   it("clears the redo stack after a new edit", () => {
     const pushed = pushDocumentHistory(
       createDocumentHistory(),

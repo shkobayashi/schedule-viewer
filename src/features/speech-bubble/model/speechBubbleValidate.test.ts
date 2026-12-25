@@ -63,10 +63,12 @@ function bubble(overrides?: Partial<SpeechBubble>): SpeechBubble {
 }
 
 describe("validateBubbles", () => {
+  // feature: FILE-01, FILE-04
   it("accepts a valid bubble", () => {
     expect(validateBubbles(taskDoc({ bubbles: [bubble()] }))).toEqual([]);
   });
 
+  // feature: FILE-01, FILE-04
   it("rejects dangling target like a missing predecessor", () => {
     const issues = validateBubbles(
       taskDoc({
@@ -76,6 +78,7 @@ describe("validateBubbles", () => {
     expect(issues.some((i) => i.message === "存在しない行 ID です")).toBe(true);
   });
 
+  // feature: FILE-01, FILE-04
   it("rejects duplicate bubble ids", () => {
     const issues = validateBubbles(
       taskDoc({ bubbles: [bubble(), bubble({ text: "他" })] }),
@@ -83,6 +86,7 @@ describe("validateBubbles", () => {
     expect(issues.some((i) => i.path.endsWith("/id"))).toBe(true);
   });
 
+  // feature: FILE-01, FILE-04
   it("rejects id collision with task id", () => {
     const issues = validateBubbles(
       taskDoc({ bubbles: [bubble({ id: TASK })] }),
@@ -90,6 +94,7 @@ describe("validateBubbles", () => {
     expect(issues.length).toBeGreaterThan(0);
   });
 
+  // feature: FILE-01, FILE-04
   it("rejects empty text and width below 72 at schema layer", () => {
     const blankIssues = validateBubbles(
       taskDoc({ bubbles: [bubble({ text: "   " })] }),
@@ -104,6 +109,7 @@ describe("validateBubbles", () => {
     expect(narrow.ok).toBe(false);
   });
 
+  // feature: FILE-01, FILE-04
   it("accepts bar target when task exists", () => {
     const doc = taskDoc({
       bubbles: [
@@ -115,6 +121,7 @@ describe("validateBubbles", () => {
     expect(validateBubbles(doc)).toEqual([]);
   });
 
+  // feature: FILE-01, FILE-04
   it("rejects bar target when task id is missing", () => {
     const doc = taskDoc({
       bubbles: [
@@ -128,6 +135,7 @@ describe("validateBubbles", () => {
     ).toBe(true);
   });
 
+  // feature: EDIT-24, FILE-01, FILE-04
   it("accepts milestone target when milestone exists", () => {
     const MS = "f1000001-0000-4000-8000-000000000001";
     const GRP = "a1000001-0000-4000-8000-000000000099";
@@ -151,6 +159,7 @@ describe("validateBubbles", () => {
     expect(validateBubbles(doc)).toEqual([]);
   });
 
+  // feature: EDIT-24, FILE-01, FILE-04
   it("rejects milestone target when milestone id is missing", () => {
     const doc = taskDoc({
       bubbles: [
@@ -164,6 +173,7 @@ describe("validateBubbles", () => {
     ).toBe(true);
   });
 
+  // feature: FILE-01, FILE-04
   it("accepts predecessor target when link exists", () => {
     const doc = taskDoc({
       categories: [
@@ -213,6 +223,7 @@ describe("validateBubbles", () => {
     expect(validateBubbles(doc)).toEqual([]);
   });
 
+  // feature: FILE-01, FILE-04
   it("rejects predecessor target when link is missing", () => {
     const doc = taskDoc({
       categories: [
@@ -264,6 +275,7 @@ describe("validateBubbles", () => {
     ).toBe(true);
   });
 
+  // feature: FILE-01, FILE-04
   it("accepts connection target when connection exists", () => {
     const doc = taskDoc({
       categories: [
@@ -314,6 +326,7 @@ describe("validateBubbles", () => {
     expect(validateBubbles(doc)).toEqual([]);
   });
 
+  // feature: FILE-01, FILE-04
   it("rejects connection target when connection is missing", () => {
     const doc = taskDoc({
       categories: [

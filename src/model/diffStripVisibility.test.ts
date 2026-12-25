@@ -12,6 +12,7 @@ import {
 } from "./diffStripVisibility";
 
 describe("classifyDiffText", () => {
+  // feature: FILE-07
   it("treats no open file message as empty", () => {
     expect(classifyDiffText(NO_OPEN_SCHEDULE_FILE_MESSAGE)).toBe("empty");
   });
@@ -29,6 +30,7 @@ describe("classifyDiffText", () => {
 });
 
 describe("resolveStripAfterExplicitLoad", () => {
+  // feature: FILE-07
   it("shows close for empty results", () => {
     expect(resolveStripAfterExplicitLoad(NO_OPEN_SCHEDULE_FILE_MESSAGE)).toEqual({
       visible: true,
@@ -50,6 +52,7 @@ describe("resolveStripAfterExplicitLoad", () => {
 });
 
 describe("resolveStripAfterAutoLoad", () => {
+  // feature: FILE-07
   it("shows body only", () => {
     const text = "差分（今の画面 − 開いているファイル）\nファイル: a.json\n\nx";
     expect(resolveStripAfterAutoLoad(text, false)).toEqual({
@@ -60,16 +63,19 @@ describe("resolveStripAfterAutoLoad", () => {
     });
   });
 
+  // feature: FILE-07
   it("hides when there are no changes", () => {
     const text = `差分（今の画面 − 開いているファイル）\nファイル: a.json\n${SCHEDULE_DIFF_NO_CHANGES}`;
     expect(resolveStripAfterAutoLoad(text, false)).toEqual({ visible: false });
   });
 
+  // feature: FILE-07
   it("keeps strip when explicit empty is pinned", () => {
     const text = `差分（今の画面 − 開いているファイル）\nファイル: a.json\n${SCHEDULE_DIFF_NO_CHANGES}`;
     expect(resolveStripAfterAutoLoad(text, true)).toBeNull();
   });
 
+  // feature: FILE-07
   it("drops explicit empty when body appears", () => {
     const text = "差分（今の画面 − 開いているファイル）\nファイル: a.json\n\nx";
     expect(resolveStripAfterAutoLoad(text, true)).toEqual({
@@ -95,6 +101,7 @@ describe("shouldDeferBodyUpdate", () => {
     showClose: true,
   };
 
+  // feature: FILE-07
   it("defers auto body to body while focused", () => {
     expect(
       shouldDeferBodyUpdate(bodyView, { ...bodyView, text: "b" }, true, "auto"),
@@ -107,6 +114,7 @@ describe("shouldDeferBodyUpdate", () => {
     ).toBe(false);
   });
 
+  // feature: FILE-07
   it("does not defer explicit body update while focused", () => {
     expect(
       shouldDeferBodyUpdate(bodyView, { ...bodyView, text: "b" }, true, "explicit"),

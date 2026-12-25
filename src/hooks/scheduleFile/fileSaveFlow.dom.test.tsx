@@ -236,6 +236,7 @@ describe("file save flow", () => {
     localStorage.clear();
   });
 
+  // feature: FILE-02, FILE-03
   it("saves the open path without a dialog and the design end becomes 2026-04-10 (FILE-02)", async () => {
     const { flow, ref } = await mountOpenSmoke();
     await setDesignEnd(ref, "2026-04-10");
@@ -249,6 +250,7 @@ describe("file save flow", () => {
     expect(flow.commandLog).not.toContain("open_schedule_file");
   });
 
+  // feature: FILE-02, FILE-03
   it("canceling save leaves the baseline and writes nothing (FILE-02)", async () => {
     const { flow, ref } = await mountOpenSmoke();
     const baseline = flow.getDisk(FLOW_SCHEDULE_PATH) ?? "";
@@ -266,6 +268,7 @@ describe("file save flow", () => {
     expect(screen.getByText("未保存")).toBeInTheDocument();
   });
 
+  // feature: FILE-02, FILE-03
   it("save as then save writes the second change to the new path (FILE-03)", async () => {
     const { flow, ref } = await mountOpenSmoke();
     flow.queueSaveAsPath(SAVE_AS_PATH);
@@ -282,6 +285,7 @@ describe("file save flow", () => {
     expect(flow.getDisk(FLOW_SCHEDULE_PATH)).not.toContain('"end": "2026-04-11"');
   });
 
+  // feature: FILE-05
   it("discard on close deletes the recovery file (FILE-05)", async () => {
     const { flow, ref } = await mountOpenSmoke();
     await setDesignEnd(ref, "2026-04-10");
@@ -301,6 +305,7 @@ describe("file save flow", () => {
     ).toBe(false);
   });
 
+  // feature: FILE-05
   it("dirty path window close prompts; cancel keeps the window and its draft (FILE-05)", async () => {
     const { flow, ref } = await mountOpenSmoke();
     const ownKey = recoveryDraftStoreKey(FLOW_WINDOW_LABEL, FLOW_SCHEDULE_PATH);
@@ -317,6 +322,7 @@ describe("file save flow", () => {
     expect(screen.getByText("未保存")).toBeInTheDocument();
   });
 
+  // feature: FILE-05
   it("dirty path discard on close deletes only this label draft (FILE-05)", async () => {
     const { flow, ref } = await mountOpenSmoke();
     const ownKey = recoveryDraftStoreKey(FLOW_WINDOW_LABEL, FLOW_SCHEDULE_PATH);
@@ -338,6 +344,7 @@ describe("file save flow", () => {
     expect(flow.commandLog).toContain("delete_schedule_recovery");
   });
 
+  // feature: FILE-05
   it("pending quit close writes recovery without a discard prompt (FILE-05)", async () => {
     const { flow, ref } = await mountOpenSmoke();
     await setDesignEnd(ref, "2026-04-10");
@@ -352,6 +359,7 @@ describe("file save flow", () => {
     expect(flow.commandLog).toContain("window_close_quit_equivalent");
   });
 
+  // feature: FILE-05
   it("after quit is cancelled a dirty path close prompts again (FILE-05)", async () => {
     const { flow, ref } = await mountOpenSmoke();
     await setDesignEnd(ref, "2026-04-10");
@@ -364,6 +372,7 @@ describe("file save flow", () => {
     expect(finalizeWindowCloseMock).not.toHaveBeenCalled();
   });
 
+  // feature: FILE-05
   it("update install with dirty path writes recovery without a discard prompt (FILE-05)", async () => {
     const { flow, ref } = await mountOpenSmoke();
     await setDesignEnd(ref, "2026-04-10");
@@ -524,6 +533,7 @@ describe("file save flow", () => {
     }
   });
 
+  // feature: FILE-05
   it("clean path window closes without a discard prompt (FILE-05)", async () => {
     await mountOpenSmoke();
     await requestWindowClose();
@@ -547,6 +557,7 @@ describe("file save flow", () => {
     expect(flow.recoveryStore.get(siblingKey)).toBe('{"path":"sibling"}');
   });
 
+  // feature: FILE-05
   it("quit cancel keeps the sample path and does not clear the other window hook (FILE-05)", async () => {
     const doc = smokeDocument();
     const flow = createSaveFlowEnv(doc);
@@ -564,6 +575,7 @@ describe("file save flow", () => {
     expect(screen.getByText("未保存")).toBeInTheDocument();
   });
 
+  // feature: FILE-01, FILE-04
   it("a filter change leaves saveStatusLabel off 未保存 (FILE-04)", async () => {
     const { ref } = await mountOpenSmoke();
     await act(async () => {
@@ -575,12 +587,14 @@ describe("file save flow", () => {
     expect(screen.queryByText("未保存")).toBeNull();
   });
 
+  // feature: FILE-01, FILE-04
   it("setTaskEnd makes saveStatusLabel 未保存 (FILE-04)", async () => {
     const { ref } = await mountOpenSmoke();
     await setDesignEnd(ref, "2026-04-10");
     expect(screen.getByText("未保存")).toBeInTheDocument();
   });
 
+  // feature: FILE-02, FILE-03
   it("the save shortcut handler calls save(false) and a dialog blocks it (FILE-02)", async () => {
     const { flow, ref } = await mountOpenSmoke();
     await setDesignEnd(ref, "2026-04-10");
@@ -592,6 +606,7 @@ describe("file save flow", () => {
     expect(after).toBe(before);
   });
 
+  // feature: FILE-02, FILE-03
   it("TC-FILE-02c: the save shortcut saves through useAppKeyboard when no dialog is open", async () => {
     const { flow, ref } = await mountOpenSmoke();
     await setDesignEnd(ref, "2026-04-10");
@@ -604,6 +619,7 @@ describe("file save flow", () => {
     expect(screen.queryByText("未保存")).toBeNull();
   });
 
+  // feature: FILE-06
   it("JsonDialog shows the edited task name and save is not invoked (FILE-06)", async () => {
     const { flow, ref } = await mountOpenSmoke();
     await renameDesignTask(ref, "設計改");
@@ -620,6 +636,7 @@ describe("file save flow", () => {
     expect(saves).toBe(0);
   });
 
+  // feature: FILE-01, FILE-04
   it("schemaVersion 6 opens clean and save writes schemaVersion 9 without tags (FILE-01, FILE-04)", async () => {
     const v6 = smokeV6Text();
     const parsed = parseScheduleText(v6);
@@ -640,6 +657,7 @@ describe("file save flow", () => {
     expect(flow.commandLog).toContain("save_schedule_file");
   });
 
+  // feature: FILE-01
   it("applyOpenedFile bumps the timeline path epoch and zeros scroll only when the path changes (FILE-01)", async () => {
     const { flow, ref } = await mountOpenSmoke();
     const epochBefore = Number(screen.getByTestId("timeline-epoch").textContent);
@@ -717,6 +735,7 @@ describe("file save flow", () => {
     expect(Number(screen.getByTestId("timeline-epoch").textContent)).toBe(epochBefore);
   });
 
+  // feature: EDIT-21, FILE-02
   it("a level count mismatch reports 保存できません through performSave (EDIT-21, FILE-02)", async () => {
     const levelsDoc = levels3Document();
     const { ref } = await mountWithSavedPath(
@@ -741,6 +760,7 @@ describe("file save flow", () => {
     ).toBeInTheDocument();
   });
 
+  // feature: EDIT-21, FILE-02
   it("the saved file contains 回帰の指示 and the example file does not (EDIT-21, FILE-02)", async () => {
     const { ref } = await mountWithSavedPath(
       LEVELS_3_PATH,
@@ -760,6 +780,7 @@ describe("file save flow", () => {
     expect(levels3Text()).not.toContain("回帰の指示");
   });
 
+  // feature: EDIT-21, FILE-02
   it("an unapplied name 回帰の下書き is absent from the file (EDIT-21, FILE-02)", async () => {
     const { ref } = await mountWithSavedPath(
       LEVELS_3_PATH,
@@ -778,6 +799,7 @@ describe("file save flow", () => {
     });
   });
 
+  // feature: FILE-07
   it("opening a file makes resolveStripAfterAutoLoad hide the empty strip (FILE-07)", async () => {
     const { ref } = await mountOpenSmoke();
     await setDesignEnd(ref, "2026-04-10");
@@ -791,6 +813,7 @@ describe("file save flow", () => {
     expect(screen.queryByRole("heading", { name: "差分" })).toBeNull();
   });
 
+  // feature: FILE-07
   it("the status bar opens the diff from the real file bytes (FILE-07)", async () => {
     const { flow, ref } = await mountOpenSmoke();
     await setDesignEnd(ref, "2026-04-10");
@@ -803,6 +826,7 @@ describe("file save flow", () => {
     expect(screen.queryByRole("dialog", { name: "差分" })).toBeNull();
   });
 
+  // feature: FILE-07, EDIT-24
   it("adding a bubble marks dirty and shows the collapsed diff handle (FILE-07, EDIT-24)", async () => {
     const { ref } = await mountOpenSmoke();
     await waitFor(() => {
@@ -826,6 +850,7 @@ describe("file save flow", () => {
     );
   });
 
+  // feature: FILE-07
   it("a broken file on disk yields the read error and no diff rows (FILE-07)", async () => {
     const { flow, ref } = await mountOpenSmoke();
     flow.setDisk(FLOW_SCHEDULE_PATH, "{ broken");
@@ -837,6 +862,7 @@ describe("file save flow", () => {
     expect(screen.queryByRole("option")).toBeNull();
   });
 
+  // feature: EDIT-10
   it("opening another file clears undo (EDIT-10)", async () => {
     const { flow, ref } = await mountOpenSmoke();
     await setDesignEnd(ref, "2026-04-10");
@@ -852,6 +878,7 @@ describe("file save flow", () => {
     expect(ref.current?.canUndo()).toBe(false);
   });
 
+  // feature: VIEW-03, FILE-01
   it("workspace open and direct parse show the same level names from levels-3 (VIEW-03, FILE-01)", async () => {
     const { ref } = await mountWithSavedPath(
       LEVELS_3_PATH,
@@ -876,6 +903,7 @@ describe("recent files in useScheduleFile", () => {
     localStorage.clear();
   });
 
+  // feature: FILE-09
   it("a missing recent path keeps the screen and the history order (FILE-09)", async () => {
     const missing = "/tmp/regression/missing.json";
     const { flow, ref } = await mountOpenSmoke([FLOW_SCHEDULE_PATH, missing]);
@@ -893,6 +921,7 @@ describe("recent files in useScheduleFile", () => {
     expect(screen.getByTestId("recent-schedules").textContent).toContain(missing);
   });
 
+  // feature: FILE-09
   it("cancel during unsaved does not move the recent entry (FILE-09)", async () => {
     const other = LEVELS_3_PATH;
     const { flow, ref } = await mountOpenSmoke([FLOW_SCHEDULE_PATH, other]);
@@ -905,6 +934,7 @@ describe("recent files in useScheduleFile", () => {
     expect(order.indexOf(FLOW_SCHEDULE_PATH)).toBeLessThan(order.indexOf(other));
   });
 
+  // feature: FILE-09
   it("clear history leaves the open schedule and the recovery file (FILE-09)", async () => {
     const { flow } = await mountOpenSmoke([FLOW_SCHEDULE_PATH]);
     flow.recoveryStore.set(
@@ -923,6 +953,7 @@ describe("recent files in useScheduleFile", () => {
     ).toBe(true);
   });
 
+  // feature: FILE-09
   it("a corrupt recent file yields an empty list and no notice (FILE-09)", async () => {
     const flow = createSaveFlowEnv();
     flow.setRecentStore({ schedules: [], workspaces: [] });
@@ -942,6 +973,7 @@ describe("recent files in useScheduleFile", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
+  // feature: FILE-09
   it("opening from history resets filters and fit (FILE-09)", async () => {
     const other = LEVELS_3_PATH;
     const { flow, ref } = await mountOpenSmoke([other, FLOW_SCHEDULE_PATH]);

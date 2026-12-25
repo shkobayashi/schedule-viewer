@@ -78,6 +78,7 @@ describe("linkPoints", () => {
     expect(linkPoints(0, 80, 50, 80)).toEqual([0, 80, 50, 80]);
   });
 
+  // feature: VIEW-08
   it("approaches from the left when the gap is shorter than the arrow", () => {
     const tight = linkPoints(100, 16, 108, 48, 20);
     const end = finalSegment(tight);
@@ -85,6 +86,7 @@ describe("linkPoints", () => {
     expect(end.fromX).toBeLessThan(end.toX);
   });
 
+  // feature: VIEW-08
   it("routes around a bar that starts before the predecessor ends", () => {
     const overlap = linkPoints(100, 16, 90, 48, 20);
     const end = finalSegment(overlap);
@@ -102,6 +104,7 @@ describe("nearestLinkHit", () => {
     { fromId: TASK_B, toId: TASK_C, points: straight },
   ];
 
+  // feature: EDIT-12
   it("hits the segment, the elbow, and the endpoint", () => {
     expect(nearestLinkHit(links, 12, 25)?.toId).toBe(TASK_B);
     expect(nearestLinkHit(links, 12, 10)?.fromId).toBe(TASK_A);
@@ -109,6 +112,7 @@ describe("nearestLinkHit", () => {
     expect(nearestLinkHit(links, 50, 80)?.toId).toBe(TASK_C);
   });
 
+  // feature: EDIT-12
   it("picks the closer line and ignores points outside the threshold", () => {
     expect(nearestLinkHit(links, 12, 10 - (LINK_HIT_DISTANCE - 1))?.toId).toBe(
       TASK_B,
@@ -120,6 +124,7 @@ describe("nearestLinkHit", () => {
 });
 
 describe("tryAddPredecessorLink", () => {
+  // feature: EDIT-12
   it("appends the predecessor in one list", () => {
     const current = categories([
       task(TASK_A),
@@ -135,6 +140,7 @@ describe("tryAddPredecessorLink", () => {
     expect(current[0]?.groups[0]?.tasks[2]?.predecessors).toEqual([]);
   });
 
+  // feature: EDIT-12
   it("rejects a duplicate with the same message as a repeated predecessor id", () => {
     const current = categories([task(TASK_A), task(TASK_B, [TASK_A])]);
     const result = tryAddPredecessorLink(current, TASK_A, TASK_B);
@@ -145,6 +151,7 @@ describe("tryAddPredecessorLink", () => {
     expect(dialogMessage(current)).toBe("");
   });
 
+  // feature: EDIT-12, EDIT-05
   it("rejects a cycle with the edit dialog message", () => {
     const current = categories([
       task(TASK_A),
@@ -163,6 +170,7 @@ describe("tryAddPredecessorLink", () => {
 });
 
 describe("visibleLinksFromTasks", () => {
+  // feature: EXPORT-02
   it("links outline tasks when both ends are visible", () => {
     const predecessor = {
       ...task(TASK_A),
@@ -181,6 +189,7 @@ describe("visibleLinksFromTasks", () => {
     ]);
   });
 
+  // feature: EXPORT-02
   it("omits links when a task is not visible", () => {
     const predecessor = task(TASK_A);
     const successor = task(TASK_B, [TASK_A]);
@@ -191,6 +200,7 @@ describe("visibleLinksFromTasks", () => {
 });
 
 describe("dropPredecessorLink", () => {
+  // feature: EDIT-12
   it("removes only that predecessor id", () => {
     const current = categories([
       task(TASK_A),
@@ -208,6 +218,7 @@ describe("dropPredecessorLink", () => {
 });
 
 describe("pointOnPolylineAtRatio", () => {
+  // feature: EDIT-24
   it("returns polyline midpoint at ratio half", () => {
     const points = [0, 0, 100, 0, 100, 100];
     const mid = pointOnPolylineAtRatio(points, 0.5);
@@ -222,6 +233,7 @@ describe("lineageTaskIdsFromTasksWithConnections", () => {
     { taskIds: [TASK_B, TASK_C] as [string, string], label: "関連" },
   ];
 
+  // feature: FILTER-08
   it("includes connection partner reachable through dependencies", () => {
     const tasks = [task(TASK_A), task(TASK_B, [TASK_A]), task(TASK_C)];
     const ids = lineageTaskIdsFromTasksWithConnections(

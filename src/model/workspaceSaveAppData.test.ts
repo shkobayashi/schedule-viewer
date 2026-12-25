@@ -15,6 +15,7 @@ describe("workspaceSaveAppData", () => {
     vi.mocked(invoke).mockReset();
   });
 
+  // feature: FILE-12
   it("forwards the save dialog arguments to Tauri", async () => {
     vi.mocked(invoke).mockResolvedValue("/proj/ws/workspace.json");
     await expect(
@@ -29,6 +30,7 @@ describe("workspaceSaveAppData", () => {
     });
   });
 
+  // feature: FILE-12
   it("writes the workspace document and catalog copies through Tauri", async () => {
     vi.mocked(invoke).mockResolvedValue(undefined);
     await saveWorkspaceAtPathViaTauri({

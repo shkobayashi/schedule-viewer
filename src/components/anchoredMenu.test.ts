@@ -10,6 +10,7 @@ afterEach(() => {
 });
 
 describe("menuViewportShift", () => {
+  // feature: EDIT-11
   it("shifts left when the menu would extend past the right edge", () => {
     vi.stubGlobal("window", { innerWidth: 1024, innerHeight: 768 });
     const rect = {
@@ -29,6 +30,7 @@ describe("menuViewportShift", () => {
 });
 
 describe("menuShiftForRect", () => {
+  // feature: EDIT-11
   it("matches menuViewportShift for the same box", () => {
     vi.stubGlobal("window", { innerWidth: 1024, innerHeight: 768 });
     const rect = {
@@ -44,6 +46,7 @@ describe("menuShiftForRect", () => {
     );
   });
 
+  // feature: EDIT-11
   it("does not change when the box already fits", () => {
     vi.stubGlobal("window", { innerWidth: 1024, innerHeight: 768 });
     expect(menuShiftForRect(40, 40, 200, 160, 8)).toEqual({ x: 0, y: 0 });
@@ -51,6 +54,7 @@ describe("menuShiftForRect", () => {
 });
 
 describe("menuShiftForRectWithObstacles", () => {
+  // feature: EDIT-11
   it("shifts left when the menu would overlap a right-side panel inside the viewport", () => {
     vi.stubGlobal("window", { innerWidth: 1280, innerHeight: 800 });
     const shift = menuShiftForRectWithObstacles(
@@ -65,6 +69,7 @@ describe("menuShiftForRectWithObstacles", () => {
     expect(shift.x).toBeLessThan(0);
   });
 
+  // feature: EDIT-11
   it("matches menuShiftForRect when no obstacle blocks horizontal placement", () => {
     vi.stubGlobal("window", { innerWidth: 1280, innerHeight: 800 });
     expect(

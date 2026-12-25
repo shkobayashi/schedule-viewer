@@ -67,6 +67,7 @@ function bubble(overrides?: Partial<SpeechBubble>): SpeechBubble {
 }
 
 describe("resolveSpeechBubbleRowKind", () => {
+  // feature: EDIT-24
   it("resolveSpeechBubbleRowKind_mapsTaskAndMissing", () => {
     const doc = taskDoc();
     expect(resolveSpeechBubbleRowKind(doc, TASK)).toBe("task");
@@ -98,6 +99,7 @@ describe("visibleSpeechBubbleOrder", () => {
     },
   ];
 
+  // feature: EDIT-24
   it("orders bubbles by visible rows then array order", () => {
     const bubbles = [
       bubble({ id: B2, target: { kind: "row", id: rows[1]!.task.id } }),
@@ -111,6 +113,7 @@ describe("visibleSpeechBubbleOrder", () => {
     ]);
   });
 
+  // feature: EDIT-24
   it("stops at the ends when stepping selection", () => {
     const subset = rows.slice(0, 1);
     const list = [bubble(), bubble({ id: B2, target: { kind: "row", id: TASK } })];

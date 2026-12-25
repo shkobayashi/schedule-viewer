@@ -10,10 +10,12 @@ const valid = {
 };
 
 describe("validateMembers", () => {
+  // feature: SET-02
   it("allows duplicate display names", () => {
     expect(validateMembers(valid).ok).toBe(true);
   });
 
+  // feature: SET-02
   it("rejects a duplicate id", () => {
     const result = validateMembers({
       schemaVersion: 1,
@@ -29,6 +31,7 @@ describe("validateMembers", () => {
     );
   });
 
+  // feature: SET-02
   it("rejects a blank name", () => {
     const result = validateMembers({
       schemaVersion: 1,
@@ -46,6 +49,7 @@ describe("validateMembers", () => {
     ).toBe(true);
   });
 
+  // feature: SET-02
   it("rejects a blank description", () => {
     const result = validateMembers({
       schemaVersion: 1,
@@ -58,6 +62,7 @@ describe("validateMembers", () => {
     expect(validateMembers({ schemaVersion: 1, members: [] }).ok).toBe(true);
   });
 
+  // feature: SET-02
   it("rejects empty member id", () => {
     expect(
       validateMembers({

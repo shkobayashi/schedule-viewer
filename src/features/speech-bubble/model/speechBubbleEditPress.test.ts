@@ -195,6 +195,7 @@ describe("speechBubbleEditPressDecision", () => {
     }
   });
 
+  // feature: EDIT-24
   it("speechBubbleEditPressDecision_collapseToggleButton2PointerDownCommits", () => {
     const toggle = document.createElement("button");
     toggle.className = "sidebar-bubble-toggle";
@@ -220,6 +221,7 @@ describe("speechBubbleEditPressDecision", () => {
     }
   });
 
+  // feature: EDIT-24
   it("speechBubbleEditPressDecision_collapseToggleButton0PointerDownIgnores", () => {
     const toggle = document.createElement("button");
     toggle.className = "sidebar-bubble-toggle";
@@ -245,6 +247,7 @@ describe("speechBubbleEditPressDecision", () => {
     }
   });
 
+  // feature: EDIT-24
   it("speechBubbleEditPressDecision_collapseToggleContextMenuCommits", () => {
     const toggle = document.createElement("button");
     toggle.className = "sidebar-bubble-toggle";

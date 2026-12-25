@@ -36,6 +36,7 @@ function bandStageY(value: number): MilestoneBandStageY {
 }
 
 describe("MilestoneDateChipOverlay", () => {
+  // feature: VIEW-04, EDIT-07
   it("renders date chip above-center at layout left, top, size, and band hover z-index", () => {
     const space = createChartSpace({
       origin,
@@ -99,6 +100,7 @@ describe("MilestoneDateChipOverlay", () => {
     expect(screen.getByText("4/1")).toBeTruthy();
   });
 
+  // feature: VIEW-04, EDIT-07
   it("allows header overflow so a first-lane chip top may be less than headerHeight", () => {
     const space = createChartSpace({
       origin,
@@ -153,6 +155,7 @@ describe("MilestoneDateChipOverlay", () => {
     expect(root).toHaveStyle({ top: "23px" });
   });
 
+  // feature: VIEW-04, EDIT-07
   it("clamps chip left to the chart left edge", () => {
     const space = createChartSpace({
       origin,
@@ -205,6 +208,7 @@ describe("MilestoneDateChipOverlay", () => {
     expect(root).toHaveStyle({ left: "0px" });
   });
 
+  // feature: VIEW-04, EDIT-07
   it("clamps chip left to the chart right edge", () => {
     const space = createChartSpace({
       origin,
@@ -257,6 +261,7 @@ describe("MilestoneDateChipOverlay", () => {
     expect(root).toHaveStyle({ left: "168px" });
   });
 
+  // feature: EDIT-07
   it("does not double chip size at uiScale 2 when typography is already scaled", () => {
     const space = createChartSpace({
       origin,
@@ -308,12 +313,14 @@ describe("MilestoneDateChipOverlay", () => {
     expect(size.height).toBe(30);
   });
 
+  // feature: VIEW-04
   it("does not set z-index on the milestone date chip css rule", () => {
     const appCss = readFileSync("src/App.css", "utf8");
     const block = cssRuleBlock(appCss, ".milestone-date-chip");
     expect(block).not.toMatch(/\bz-index\s*:/);
   });
 
+  // feature: VIEW-04, EDIT-07
   it("renders nothing when chip is null", () => {
     const space = createChartSpace({
       origin,

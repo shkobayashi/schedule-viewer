@@ -40,6 +40,7 @@ describe("collectWorkspaceSaveSlots", () => {
     vi.mocked(isTauri).mockReturnValue(false);
   });
 
+  // feature: FILE-12
   it("returns omit slots in the browser without a workspace binding", async () => {
     const slots = await collectWorkspaceSaveSlots({
       workspaceBinding: null,
@@ -58,6 +59,7 @@ describe("collectWorkspaceSaveSlots", () => {
     expect(invoke).not.toHaveBeenCalled();
   });
 
+  // feature: FILE-12, SET-03
   it("omits the bound workspace calendar when explicitly unbinding", async () => {
     const slots = await collectWorkspaceSaveSlots({
       workspaceBinding: binding({
@@ -91,6 +93,7 @@ describe("collectWorkspaceSaveSlots", () => {
     expect(slots.calendar).toEqual({ kind: "omit" });
   });
 
+  // feature: FILE-12
   it("maps a bound window to on-disk catalog paths", async () => {
     const slots = await collectWorkspaceSaveSlots({
       workspaceBinding: binding({
@@ -152,6 +155,7 @@ describe("collectWorkspaceSaveSlots", () => {
     });
   });
 
+  // feature: FILE-12
   it("marks unreadable catalogs when the binding failed to load", async () => {
     const slots = await collectWorkspaceSaveSlots({
       workspaceBinding: binding({
@@ -170,6 +174,7 @@ describe("collectWorkspaceSaveSlots", () => {
     ]);
   });
 
+  // feature: FILE-12
   it("reads app-data catalogs in Tauri without a binding", async () => {
     vi.mocked(isTauri).mockReturnValue(true);
     vi.mocked(invoke).mockImplementation(async (cmd: string) => {

@@ -275,6 +275,7 @@ describe("removeSpeechBubbleAndDescendants", () => {
   const CHILD = "b1000002-0000-4000-8000-000000000011";
   const UNRELATED = "b1000003-0000-4000-8000-000000000012";
 
+  // feature: EDIT-24
   it("removeSpeechBubbleAndDescendants_removesParentAndChild", () => {
     const bubbles = [
       bubble({ id: PARENT, target: { kind: "bar", id: TASK } }),

@@ -10,6 +10,7 @@ describe("useAppCalendar cleared notice", () => {
     vi.restoreAllMocks();
   });
 
+  // feature: SET-03c
   it("shows the cleared sentence when the selected catalog disappears", async () => {
     const load = vi.spyOn(calendarAppData, "loadAppCalendarSettings");
     const read = vi.spyOn(calendarAppData, "readCalendarCatalog");

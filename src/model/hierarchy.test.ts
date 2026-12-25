@@ -51,6 +51,7 @@ function legacyCategories(): Category[] {
 }
 
 describe("hierarchy storage", () => {
+  // feature: FILE-04, VIEW-03
   it("keeps keys unchanged when saving without levels", () => {
     const doc = scheduleToJson("P", legacyCategories(), [], []);
     const json = documentToJson(doc);
@@ -86,6 +87,7 @@ describe("hierarchy storage", () => {
     expect(doc.levels).toEqual(levels);
   });
 
+  // feature: FILE-04, MCP-01
   it("writes outline when levels are omitted", () => {
     const outline = [
       {
@@ -108,6 +110,7 @@ describe("hierarchy storage", () => {
     expect(doc.categories).toHaveLength(0);
   });
 
+  // feature: EDIT-18
   it("rejects levels with categories storage", () => {
     const doc: ScheduleDocument = {
       schemaVersion: SCHEDULE_SCHEMA_VERSION,
@@ -277,6 +280,7 @@ describe("hierarchy visible rows", () => {
 });
 
 describe("addTopLevelMenuLabel", () => {
+  // feature: EDIT-18
   it("returns category label without levels and heading label with outline levels", () => {
     const legacy = hierarchyLayoutContext({
       schemaVersion: SCHEDULE_SCHEMA_VERSION,
@@ -352,6 +356,7 @@ describe("addTopLevelMenuLabel", () => {
 });
 
 describe("hierarchy examples", () => {
+  // feature: FILE-04
   it("validates the five-level sample schedule file", () => {
     const result = validateSchedule(levels5Sample);
     expect(result.ok).toBe(true);

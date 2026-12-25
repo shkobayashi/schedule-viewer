@@ -43,6 +43,7 @@ const viewportFields = {
 };
 
 describe("mcpScreenBridgeSnap", () => {
+  // feature: MCP-01
   it("maps bridge viewport fields to McpViewportForReadTools names", () => {
     expect(mcpViewportFromBridgeSnap(viewportFields)).toEqual({
       timelineStart: viewportFields.viewStart,
@@ -57,6 +58,7 @@ describe("mcpScreenBridgeSnap", () => {
     });
   });
 
+  // feature: MCP-01
   it("picks view fields required for read tools", () => {
     const guideIds = new Set(["11111111-1111-4111-8111-111111111111"]);
     const centerY = new Map([["11111111-1111-4111-8111-111111111111", 12]]);
@@ -95,6 +97,7 @@ describe("mcpScreenBridgeSnap", () => {
     );
   });
 
+  // feature: MCP-01
   it("uses live chart anchors when provided for overlay build", () => {
     const live = new Map<string, TaskBarAnchor>([
       ["t1", { x: 1, right: 4, y: 2 }],
@@ -110,6 +113,7 @@ describe("mcpScreenBridgeSnap", () => {
     expect(build.liveAnchors).toBe(live);
   });
 
+  // feature: MCP-01
   it("includes collapsed viewport and overlay build in read payload fields", () => {
     const snap: McpScreenBridgeReadPayloadSnap = {
       ...baseViewSnap(),

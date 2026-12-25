@@ -62,6 +62,7 @@ const linked: Milestone = {
 };
 
 describe("milestonesForExport", () => {
+  // feature: EXPORT-02
   it("keeps milestones inside the visible span and referenced ones outside it", () => {
     const visible = [
       row(task({ milestoneId: linked.id })),
@@ -76,6 +77,7 @@ describe("milestonesForExport", () => {
     expect(picked.map((item) => item.id)).toEqual([near.id, linked.id]);
   });
 
+  // feature: EXPORT-02
   it("keeps only the selected milestone", () => {
     const picked = milestonesForExport(
       far.id,
@@ -122,6 +124,7 @@ describe("milestonesForExport", () => {
     expect(picked).toEqual([]);
   });
 
+  // feature: EXPORT-02
   it("drops milestones when the filter is none", () => {
     expect(
       milestonesForExport(
@@ -136,6 +139,7 @@ describe("milestonesForExport", () => {
 });
 
 describe("exportTimelineRange", () => {
+  // feature: EXPORT-02
   it("spans the visible tasks and exported milestones, not hidden dates", () => {
     const visible = [row(task({}))];
     const range = exportTimelineRange(visible, [linked], "2026-04-08");
@@ -145,10 +149,12 @@ describe("exportTimelineRange", () => {
 });
 
 describe("describeActiveFilters", () => {
+  // feature: EXPORT-02
   it("returns empty text when every filter is the default", () => {
     expect(describeActiveFilters(filters, [near], null)).toBe("");
   });
 
+  // feature: EXPORT-02
   it("lists only the filters that are on", () => {
     expect(
       describeActiveFilters(
@@ -173,6 +179,7 @@ describe("describeActiveFilters", () => {
     );
   });
 
+  // feature: FILTER-12
   it("lists selected tags in document order", () => {
     expect(
       describeActiveFilters(

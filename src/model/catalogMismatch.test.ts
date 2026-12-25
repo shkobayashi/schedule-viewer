@@ -120,6 +120,7 @@ describe("catalogMismatchKind", () => {
     );
   });
 
+  // feature: VIEW-13
   it("reports unknown field values", () => {
     const flags = catalogMismatchFlags(
       [task({ id: "a", fieldValues: { orphan_key: "x" } })],

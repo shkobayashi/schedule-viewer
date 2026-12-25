@@ -12,6 +12,7 @@ describe("GuideDialog", () => {
     vi.mocked(isTauri).mockReturnValue(false);
   });
 
+  // feature: NAV-08
   it("shows the four headings while open", () => {
     render(
       <GuideDialog open onClose={vi.fn()} onOpenShortcuts={vi.fn()} />,
@@ -27,6 +28,7 @@ describe("GuideDialog", () => {
     expect(screen.getByRole("heading", { name: "操作の案内" })).toBeInTheDocument();
   });
 
+  // feature: NAV-08
   it("renders nothing while closed", () => {
     render(
       <GuideDialog open={false} onClose={vi.fn()} onOpenShortcuts={vi.fn()} />,
@@ -35,6 +37,7 @@ describe("GuideDialog", () => {
     expect(screen.queryByRole("heading", { name: "操作の案内" })).not.toBeInTheDocument();
   });
 
+  // feature: NAV-08
   it("dismisses from the close button and Escape", () => {
     const onClose = vi.fn();
     const onOpenShortcuts = vi.fn();
@@ -47,6 +50,7 @@ describe("GuideDialog", () => {
     expect(onOpenShortcuts).toHaveBeenCalledOnce();
   });
 
+  // feature: NAV-08, NAV-09
   it("shows the llm example only when the desktop runtime is on", () => {
     const { unmount } = render(
       <GuideDialog open onClose={vi.fn()} onOpenShortcuts={vi.fn()} />,

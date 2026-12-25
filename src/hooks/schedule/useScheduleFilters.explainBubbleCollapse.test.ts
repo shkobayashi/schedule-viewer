@@ -93,6 +93,7 @@ function mountFiltersHarness(initial: {
 }
 
 describe("useScheduleFilters explain bubble collapse", () => {
+  // feature: VIEW-16, EDIT-24
   // spec: VIEW-16-COLLAPSE-OVERRIDE
   it("duringExplanation_whenOverrideShowsCollapsed_toggleClearsExplanationAndExpandsPersonSet", () => {
     const {
@@ -116,6 +117,7 @@ describe("useScheduleFilters explain bubble collapse", () => {
     expect(hook.result.current.collapsedBubbleIds).toEqual([]);
   });
 
+  // feature: VIEW-16, EDIT-24
   // spec: VIEW-16-COLLAPSE-OVERRIDE
   it("duringExplanation_whenOverrideShowsExpanded_toggleClearsExplanationAndCollapsesPersonSet", () => {
     const {
@@ -139,6 +141,7 @@ describe("useScheduleFilters explain bubble collapse", () => {
     expect(hook.result.current.collapsedBubbleIds).toEqual([BUBBLE_ID]);
   });
 
+  // feature: VIEW-16, EDIT-24, NAV-08
   // spec: VIEW-16-COLLAPSE-OVERRIDE
   it("keyboardShortcutDuringExplanation_whenOnScreenExpanded_toggleClearsExplanationAndCollapsesPersonSet", () => {
     const {
@@ -162,6 +165,7 @@ describe("useScheduleFilters explain bubble collapse", () => {
     expect(hook.result.current.collapsedBubbleIds).toEqual([BUBBLE_ID]);
   });
 
+  // feature: EDIT-24
   // spec: VIEW-16-COLLAPSE-OVERRIDE
   it("withoutExplanation_togglePersonCollapsedSetOnly", () => {
     const { hook, clearExplanationOnHumanViewChange, assertStartingPreconditions } =

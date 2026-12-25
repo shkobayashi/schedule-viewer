@@ -17,6 +17,7 @@ function readComponent(name: string): string {
 describe("catalog editor overlay UI (C3)", () => {
   const shared = readComponent("CatalogEditorOverlay.tsx");
 
+  // feature: SET-02, SET-08, SET-09
   it("keeps shared overlay shell classes and dialog roles", () => {
     expect(shared).toContain('className="status-catalog-overlay"');
     expect(shared).toContain('role="dialog"');
@@ -27,6 +28,7 @@ describe("catalog editor overlay UI (C3)", () => {
     expect(shared).toContain("catalogEditorKeyAction");
   });
 
+  // feature: SET-02
   it("pins member-specific copy via catalogEditorCopy", () => {
     expect(shared).toContain("{copy.overlayTitle}");
     expect(memberCatalogEditorCopy.overlayTitle).toBe("メンバーの項目を編集");
@@ -34,6 +36,7 @@ describe("catalog editor overlay UI (C3)", () => {
     expect(memberCatalogEditorCopy.newListButton).toBe("新しいカタログ");
   });
 
+  // feature: SET-08
   it("pins status-specific copy", () => {
     expect(statusCatalogEditorCopy.overlayTitle).toBe(
       "ステータス一覧の項目を編集",
@@ -42,6 +45,7 @@ describe("catalog editor overlay UI (C3)", () => {
     expect(statusCatalogEditorCopy.pickerLegend).toBe("編集する一覧");
   });
 
+  // feature: SET-09
   it("pins color-specific copy", () => {
     expect(colorCatalogEditorCopy.removeConfirmInUseExtra).toContain(
       "行の地は塗らなくなります",
@@ -49,6 +53,7 @@ describe("catalog editor overlay UI (C3)", () => {
     expect(colorCatalogEditorCopy.radioGroupName).toBe("colorCatalogEdit");
   });
 
+  // feature: SET-02
   it("keeps thin member overlay wrapper wiring", () => {
     const member = readComponent("MemberCatalogEditorOverlay.tsx");
     expect(member).toContain("memberCatalogEditorCopy");
@@ -59,6 +64,7 @@ describe("catalog editor overlay UI (C3)", () => {
 });
 
 describe("catalog editor panel footer UI (C3)", () => {
+  // feature: SET-02, SET-08, SET-09
   it("exposes shared footer button labels", () => {
     const footer = readComponent("CatalogEditorPanelFooter.tsx");
     expect(footer).toContain("status-catalog-editor-footer");
@@ -67,6 +73,7 @@ describe("catalog editor panel footer UI (C3)", () => {
     expect(footer).toContain("CATALOG_EDITOR_SHARED_COPY.exportJson");
   });
 
+  // feature: SET-02
   it("keeps member panel list hint in member panel source", () => {
     const panel = readComponent("MemberCatalogEditorPanel.tsx");
     expect(panel).toContain("CatalogEditorPanelFooter");

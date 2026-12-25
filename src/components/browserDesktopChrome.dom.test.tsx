@@ -102,6 +102,7 @@ describe("desktop first-run wiring", () => {
     localStorage.clear();
   });
 
+  // feature: NAV-09
   it("hides the first-run card after dismiss across a remount", () => {
     const first = render(<FirstRunProbe mode="development" tauri dirty={false} />);
     expect(screen.getByRole("dialog")).toBeInTheDocument();
@@ -112,6 +113,7 @@ describe("desktop first-run wiring", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  // feature: NAV-09
   it("shows the save hint while the document is dirty and clears it after save", () => {
     render(<FirstRunProbe mode="development" tauri dirty />);
     expect(screen.getByText("保存は ☰ または Ctrl+S")).toBeInTheDocument();
@@ -119,6 +121,7 @@ describe("desktop first-run wiring", () => {
     expect(screen.queryByText("保存は ☰ または Ctrl+S")).not.toBeInTheDocument();
   });
 
+  // feature: NAV-09
   it("keeps the card when only the prepare item is checked", () => {
     render(<FirstRunProbe mode="development" tauri dirty={false} />);
     fireEvent.click(screen.getByRole("button", { name: "ある JSON を開く" }));
@@ -132,6 +135,7 @@ describe("desktop first-run wiring", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  // feature: NAV-09
   it("omits the first-run card and save hint in the browser runtime", () => {
     render(<FirstRunProbe mode="development" tauri={false} dirty />);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -139,6 +143,7 @@ describe("desktop first-run wiring", () => {
     expect(screen.queryByText("はじめての起動")).not.toBeInTheDocument();
   });
 
+  // feature: NAV-09
   it("shows the first-run card in the screenshot runtime without Tauri", () => {
     render(<FirstRunProbe mode="manual-screenshot" tauri={false} dirty={false} />);
     expect(screen.getByRole("dialog")).toBeInTheDocument();
@@ -152,6 +157,7 @@ describe("browser menu and settings", () => {
     Element.prototype.scrollIntoView = () => undefined;
   });
 
+  // feature: NAV-09, FILE-09
   it("shows a disabled recent-files row and the empty hint on the desktop menu", () => {
     vi.mocked(isTauri).mockReturnValue(true);
     render(
@@ -168,6 +174,7 @@ describe("browser menu and settings", () => {
     expect(screen.queryByRole("menuitem", { name: "履歴を消す" })).not.toBeInTheDocument();
   });
 
+  // feature: FILE-09
   it("omits recent files and clear history from the browser menu and palette", () => {
     render(
       <AppMenu
@@ -262,6 +269,7 @@ describe("browser menu and settings", () => {
     );
   }
 
+  // feature: MCP-01
   it("opens settings in the browser without the screen-state button and shows that button when tauri is on", () => {
     vi.mocked(isTauri).mockReturnValue(false);
     const { rerender } = renderSettingsDialog();
@@ -309,6 +317,7 @@ describe("browser menu and settings", () => {
     ).toBeInTheDocument();
   });
 
+  // feature: NAV-09
   it("omits the screen-state settings section in the browser", () => {
     const { rerender } = render(
       <SettingsDesktopSectionButtons section="display" onSelect={vi.fn()} />,
@@ -327,6 +336,7 @@ describe("FILE-12 save workspace menu", () => {
     Element.prototype.scrollIntoView = () => undefined;
   });
 
+  // feature: FILE-12
   it("omits 設定ファイルを保存 from the browser menu and palette", () => {
     vi.mocked(isTauri).mockReturnValue(false);
     render(<AppMenu {...menuHandlers} onSaveWorkspace={vi.fn()} />);
@@ -366,6 +376,7 @@ describe("FILE-12 save workspace menu", () => {
     ).not.toBeInTheDocument();
   });
 
+  // feature: FILE-12
   it("shows 設定ファイルを保存 after 別名保存 on the desktop menu", () => {
     vi.mocked(isTauri).mockReturnValue(true);
     render(<AppMenu {...menuHandlers} onSaveWorkspace={vi.fn()} />);
@@ -377,6 +388,7 @@ describe("FILE-12 save workspace menu", () => {
     expect(saveWsIndex).toBeGreaterThan(saveAsIndex);
   });
 
+  // feature: FILE-12
   it("disables 設定ファイルを保存 while file actions are locked", () => {
     vi.mocked(isTauri).mockReturnValue(true);
     render(
@@ -423,6 +435,7 @@ describe("browser does not watch or open dropped files", () => {
     vi.useRealTimers();
   });
 
+  // feature: FILE-08
   it("prevents the browser from navigating when a file is dropped", () => {
     installBrowserFileDropGuard();
     const drop = new Event("drop", { bubbles: true, cancelable: true });
@@ -433,6 +446,7 @@ describe("browser does not watch or open dropped files", () => {
     expect(drop.defaultPrevented).toBe(true);
   });
 
+  // feature: FILE-08
   it("does not subscribe to schedule drops outside Tauri", () => {
     const subscribe = vi.fn(() => () => undefined);
     expect(shouldAttachDesktopFileBridge(false)).toBe(false);
@@ -441,6 +455,7 @@ describe("browser does not watch or open dropped files", () => {
     expect(shouldAttachDesktopFileBridge(true)).toBe(true);
   });
 
+  // feature: SYNC-03, SYNC-01
   it("does not poll an external file or write filters in the browser", async () => {
     render(<BrowserWatchProbe />);
     await vi.advanceTimersByTimeAsync(EXTERNAL_RELOAD_POLL_MS * 4 + RECOVERY_DEBOUNCE_MS);

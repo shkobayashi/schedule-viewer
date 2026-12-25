@@ -27,6 +27,7 @@ function task(partial: Partial<Task> & Pick<Task, "id" | "name">): Task {
 }
 
 describe("fieldValuesDiff", () => {
+  // feature: FILE-07
   it("orders changed keys by definition order, not lexicographic", () => {
     const fileTask = task({
       id: "t1",
@@ -45,6 +46,7 @@ describe("fieldValuesDiff", () => {
     ).toEqual(["z_key", "a_key"]);
   });
 
+  // feature: FILE-07
   it("omits unchanged keys from change lines", () => {
     const fileTask = task({
       id: "t1",
@@ -60,6 +62,7 @@ describe("fieldValuesDiff", () => {
     expect(lines).toEqual(["  z_key: 1 → 2"]);
   });
 
+  // feature: FILE-07
   it("places unknown keys after defined keys in lexicographic order", () => {
     const keys = orderedFieldValueKeysForDiff(
       fields,
@@ -69,6 +72,7 @@ describe("fieldValuesDiff", () => {
     expect(keys).toEqual(["a_key", "orphan_a", "orphan_b"]);
   });
 
+  // feature: FILE-07
   it("uses missing label and JSON values", () => {
     const fileTask = task({ id: "t1", name: "A" });
     const screenTask = task({
@@ -80,6 +84,7 @@ describe("fieldValuesDiff", () => {
     expect(lines).toEqual(['  a_key: （なし） → "new"']);
   });
 
+  // feature: FILE-07
   it("snapshot lines skip empty keys", () => {
     const withValue = task({
       id: "t1",
@@ -91,6 +96,7 @@ describe("fieldValuesDiff", () => {
     ]);
   });
 
+  // feature: FILE-07
   it("treats matching fieldValues as equal", () => {
     const a = task({
       id: "t1",

@@ -24,6 +24,7 @@ const base: ScheduleFilters = {
 };
 
 describe("activeFilterChips tag", () => {
+  // feature: FILTER-12
   it("shows a tag chip per selected tag in document order", () => {
     const chips = activeFilterChips(
       { ...base, tags: ["共有", "説明"] },
@@ -114,6 +115,7 @@ describe("pruneHiddenMilestoneGroupIds", () => {
 });
 
 describe("pruneHiddenMilestoneIds", () => {
+  // feature: SYNC-01
   it("drops ids whose milestones are gone", () => {
     expect(
       pruneHiddenMilestoneIds(
@@ -144,6 +146,7 @@ describe("activeFilterCount", () => {
     expect(activeFilterCount(base, false, 2, 3)).toBe(2);
   });
 
+  // feature: FILTER-12
   it("counts tag filter once regardless of how many tags are selected", () => {
     expect(activeFilterCount({ ...base, tags: ["a"] }, false)).toBe(1);
     expect(activeFilterCount({ ...base, tags: ["a", "b"] }, false)).toBe(1);

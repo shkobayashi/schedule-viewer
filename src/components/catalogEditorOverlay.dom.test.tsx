@@ -68,6 +68,7 @@ function renderOverlay(
 }
 
 describe("CatalogEditorOverlay DOM (C3 follow-up)", () => {
+  // feature: SET-02, SET-08, SET-09
   it.each([
     ["member", memberCatalogEditorCopy],
     ["status", statusCatalogEditorCopy],
@@ -88,11 +89,13 @@ describe("CatalogEditorOverlay DOM (C3 follow-up)", () => {
     expect(screen.getByRole("radio", { name: "Team" })).toBeChecked();
   });
 
+  // feature: SET-02
   it("shows member-specific applied note when chart uses this catalog", () => {
     renderOverlay(memberCatalogEditorCopy);
     expect(screen.getByText(memberCatalogEditorCopy.appliedThis)).toBeInTheDocument();
   });
 
+  // feature: SET-08
   it("shows status remove-in-use warning in confirm dialog", () => {
     renderOverlay(statusCatalogEditorCopy, {
       removeConfirmOpen: true,
@@ -110,6 +113,7 @@ describe("CatalogEditorOverlay DOM (C3 follow-up)", () => {
     expect(within(dialog).getByText(CATALOG_EDITOR_SHARED_COPY.dirtyDiscardLine)).toBeInTheDocument();
   });
 
+  // feature: SET-09
   it("shows copy confirm body for color catalog", () => {
     renderOverlay(colorCatalogEditorCopy, { copyConfirmOpen: true });
     expect(screen.getByText(colorCatalogEditorCopy.copyConfirmBody)).toBeInTheDocument();
@@ -118,6 +122,7 @@ describe("CatalogEditorOverlay DOM (C3 follow-up)", () => {
     ).toBeInTheDocument();
   });
 
+  // feature: SET-02, SET-08, SET-09
   it("marks the main panel inert while discard confirm is open", () => {
     const { container } = renderOverlay(memberCatalogEditorCopy, {
       discardPrompt: "close",
@@ -126,6 +131,7 @@ describe("CatalogEditorOverlay DOM (C3 follow-up)", () => {
     expect(panel).toHaveAttribute("inert");
   });
 
+  // feature: SET-02, SET-08, SET-09
   it("focuses discard confirm on open", async () => {
     renderOverlay(memberCatalogEditorCopy, { discardPrompt: "close" });
     await waitFor(() => {
@@ -135,6 +141,7 @@ describe("CatalogEditorOverlay DOM (C3 follow-up)", () => {
     });
   });
 
+  // feature: SET-02, SET-08, SET-09
   it("Escape on discard confirm calls cancel handler", async () => {
     const onCancelDiscard = vi.fn();
     const { container } = renderOverlay(memberCatalogEditorCopy, {
@@ -147,6 +154,7 @@ describe("CatalogEditorOverlay DOM (C3 follow-up)", () => {
     expect(onCancelDiscard).toHaveBeenCalledTimes(1);
   });
 
+  // feature: SET-02, SET-08, SET-09
   it("Tab wraps focus from panel end to start", () => {
     const { container } = renderOverlay(memberCatalogEditorCopy);
     const overlay = container.querySelector(".status-catalog-overlay");

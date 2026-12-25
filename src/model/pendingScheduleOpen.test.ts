@@ -18,11 +18,13 @@ describe("schedule-pending-open target label", () => {
     contents: "{}",
   };
 
+  // feature: WIN-01
   it("applies only on the window that matches payload label", () => {
     expect(shouldApplyPendingScheduleOpen(payload, "schedule-3", false)).toBe(true);
     expect(shouldApplyPendingScheduleOpen(payload, "schedule-2", false)).toBe(false);
   });
 
+  // feature: WIN-01
   it("does not apply twice on the same window", () => {
     expect(shouldApplyPendingScheduleOpen(payload, "schedule-3", true)).toBe(false);
   });

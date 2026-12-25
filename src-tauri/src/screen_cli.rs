@@ -244,6 +244,7 @@ mod tests {
     use super::*;
     use crate::mcp_tool_names::OPEN_WINDOWS_WINDOW_NOT_SUPPORTED;
 
+    // feature: MCP-02
     #[test]
     fn screen_tool_requires_exactly_two_args() {
         assert!(parse_screen_cli(&["--screen".to_string()]).is_none());
@@ -271,6 +272,7 @@ mod tests {
         );
     }
 
+    // feature: MCP-02
     #[test]
     fn screen_tool_accepts_read_window_flag() {
         assert_eq!(
@@ -303,6 +305,7 @@ mod tests {
         );
     }
 
+    // feature: MCP-02
     #[test]
     fn screen_tool_parses_window_on_open_windows_for_rejection() {
         assert_eq!(
@@ -323,6 +326,7 @@ mod tests {
         );
     }
 
+    // feature: MCP-02
     #[test]
     fn screen_tool_parses_window_on_replace_schedule_for_rejection() {
         assert_eq!(
@@ -343,6 +347,7 @@ mod tests {
         );
     }
 
+    // feature: MCP-02
     #[test]
     fn screen_tool_rejects_window_on_explain_view() {
         assert_eq!(
@@ -351,6 +356,7 @@ mod tests {
         );
     }
 
+    // feature: MCP-02
     #[test]
     fn screen_tool_rejects_window_on_explain_overlay() {
         assert_eq!(
@@ -373,6 +379,7 @@ mod tests {
         );
     }
 
+    // feature: MCP-02
     #[test]
     fn screen_tool_rejects_window_on_set_view() {
         assert_eq!(
@@ -393,11 +400,13 @@ mod tests {
         );
     }
 
+    // feature: MCP-02
     #[test]
     fn screen_tool_rejects_unknown_name() {
         assert!(parse_screen_cli(&["--screen".to_string(), "screen_context".to_string()]).is_none());
     }
 
+    // feature: MCP-02
     #[test]
     fn screen_tool_accepts_replace_schedule() {
         assert_eq!(
@@ -409,6 +418,7 @@ mod tests {
         );
     }
 
+    // feature: MCP-02
     #[test]
     fn replace_schedule_stdin_rejects_over_max_bytes() {
         let over = vec![b'x'; MAX_SCHEDULE_BYTES + 1];
@@ -418,6 +428,7 @@ mod tests {
         );
     }
 
+    // feature: MCP-02
     #[test]
     fn replace_schedule_stdin_rejects_empty() {
         assert_eq!(
@@ -426,6 +437,7 @@ mod tests {
         );
     }
 
+    // feature: MCP-02
     #[test]
     fn replace_schedule_stdin_rejects_invalid_json() {
         assert_eq!(
@@ -434,12 +446,14 @@ mod tests {
         );
     }
 
+    // feature: MCP-02
     #[test]
     fn replace_schedule_stdin_accepts_json_object() {
         let value = parse_replace_schedule_stdin_bytes(b"{}").unwrap();
         assert!(value.is_object());
     }
 
+    // feature: MCP-02
     #[test]
     fn replace_schedule_stdin_strips_bom_before_parse() {
         let mut with_bom = vec![0xEF, 0xBB, 0xBF];
@@ -448,6 +462,7 @@ mod tests {
         assert!(value.is_object());
     }
 
+    // feature: MCP-02
     #[test]
     fn extract_tool_output_splits_success_and_error() {
         let ok = json!({
@@ -469,6 +484,7 @@ mod tests {
         assert_eq!(extract_tool_output(&err).unwrap_err(), "失敗");
     }
 
+    // feature: MCP-02
     #[test]
     fn extract_tool_output_writes_image_to_temp_path() {
         let png = [

@@ -91,11 +91,13 @@ impl ExternalDropQueue {
 mod tests {
     use super::*;
 
+    // feature: WIN-04
     #[test]
     fn skips_mcp_launch() {
         assert!(!should_open_paths_from_launch(&["--mcp".to_string()]));
     }
 
+    // feature: WIN-04
     #[test]
     fn skips_screen_launch() {
         assert!(!should_open_paths_from_launch(
@@ -103,6 +105,7 @@ mod tests {
         ));
     }
 
+    // feature: WIN-04
     #[test]
     fn collects_absolute_paths_from_launch() {
         let paths = paths_from_launch_args(&[
@@ -113,6 +116,7 @@ mod tests {
         assert_eq!(paths, vec!["/tmp/a.json".to_string(), "relative.json".to_string()]);
     }
 
+    // feature: WIN-04
     #[test]
     fn skips_executable_in_single_instance_args() {
         let paths = paths_from_single_instance_args(&[
@@ -122,6 +126,7 @@ mod tests {
         assert_eq!(paths, vec!["/tmp/a.json".to_string()]);
     }
 
+    // feature: WIN-04
     #[test]
     fn dedupes_identical_batches_in_queue() {
         let mut queue = ExternalDropQueue::default();
@@ -130,6 +135,7 @@ mod tests {
         assert_eq!(queue.batches.len(), 1);
     }
 
+    // feature: WIN-04
     #[test]
     fn accepts_same_batch_after_pop() {
         let mut queue = ExternalDropQueue::default();

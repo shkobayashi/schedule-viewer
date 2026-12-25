@@ -207,6 +207,7 @@ describe("taskFields", () => {
     });
   });
 
+  // feature: SET-10, EDIT-04
   it("defaultFieldValuesForNewTask includes only keys with defaults", () => {
     const values = defaultFieldValuesForNewTask([
       { key: "memo", name: "メモ", type: "text", default: "既定" },

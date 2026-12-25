@@ -11,6 +11,7 @@ const snapshot: DocumentSnapshot = {
 };
 
 describe("documentSnapshot", () => {
+  // feature: FILE-02
   it("cloneSnapshot preserves documentToJson equality", () => {
     const cloned = cloneSnapshot(snapshot);
     expect(snapshotsEqual(snapshot, cloned)).toBe(true);

@@ -341,6 +341,7 @@ describe("SpeechBubbleHostConsolidate", () => {
     vi.useRealTimers();
   });
 
+  // feature: EDIT-24
   it.each(ftMatrixCases(POINTER_DOWN_ON_BODY_CASES))(
     "%s",
     async (_testName, place) => {
@@ -362,6 +363,7 @@ describe("SpeechBubbleHostConsolidate", () => {
     20000,
   );
 
+  // feature: EDIT-24
   // spec: EDIT-24-MOVE-BODY-3PX
   it.each(ftMatrixCases(SELECTED_BODY_DRAG_CASES))(
     "%s",
@@ -403,6 +405,7 @@ describe("SpeechBubbleHostConsolidate", () => {
     20000,
   );
 
+  // feature: EDIT-24
   // spec: EDIT-24-EDIT-START-DBLCLICK
   it.each(ftMatrixCases(BODY_DOUBLE_CLICK_CASES))(
     "%s",
@@ -419,6 +422,7 @@ describe("SpeechBubbleHostConsolidate", () => {
     20000,
   );
 
+  // feature: EDIT-24
   it("hostConsolidate_linkModeChartOverlaysAriaHidden", async () => {
     const jsonPath = "/tmp/sbhc/hostConsolidate_linkModeChartOverlaysAriaHidden.json";
     await mountApp({ path: jsonPath, contents: scheduleJsonSidebarAndBarBubbles() }, invoke);

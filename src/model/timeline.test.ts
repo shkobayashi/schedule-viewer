@@ -17,6 +17,7 @@ describe("computeTimelineRange", () => {
     groupId: "a1000001-0000-4000-8000-000000000001",
   };
 
+  // feature: VIEW-04
   it("uses outline task dates when categories are empty", () => {
     const outline: OutlineRoot = [
       {
@@ -60,6 +61,7 @@ describe("resolveTimelineOrigin", () => {
   const pinned = parseDate("2026-09-08");
   const pxPerDay = 22;
 
+  // feature: EDIT-02, NAV-01
   it("keeps the origin when a later start would scroll past the left edge", () => {
     const next = resolveTimelineOrigin({
       pinnedStart: pinned,
@@ -71,6 +73,7 @@ describe("resolveTimelineOrigin", () => {
     expect(next.scrollX).toBe(0);
   });
 
+  // feature: EDIT-02, NAV-01
   it("adopts a later start when the scroll can keep the same day in place", () => {
     const dataStart = parseDate("2026-09-12");
     const next = resolveTimelineOrigin({
@@ -83,6 +86,7 @@ describe("resolveTimelineOrigin", () => {
     expect(next.scrollX).toBe(0);
   });
 
+  // feature: EDIT-02, NAV-01
   it("adopts an earlier start and increases scroll", () => {
     const dataStart = parseDate("2026-09-06");
     const next = resolveTimelineOrigin({
@@ -120,6 +124,7 @@ describe("fitViewAfterOpen", () => {
 });
 
 describe("fitPxPerDayToViewport", () => {
+  // feature: NAV-01, VIEW-04
   it("includes extra days when fitting to the viewport width", () => {
     const baseTotalDays = 100;
     const extraForPx = (px: number) => (px < 10 ? 5 : 0);
@@ -127,6 +132,7 @@ describe("fitPxPerDayToViewport", () => {
     expect(px).toBeCloseTo(800 / (baseTotalDays + 5), 1);
   });
 
+  // feature: NAV-01, VIEW-04
   it("includes prefix days before the data range when fitting", () => {
     const px = fitPxPerDayToViewport(800, 10, 100, () => 0);
     expect(px).toBeCloseTo(800 / 110, 1);

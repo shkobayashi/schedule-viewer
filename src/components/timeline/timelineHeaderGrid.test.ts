@@ -14,6 +14,7 @@ function countLineNodes(nodes: unknown[]): number {
 }
 
 describe("TimelineBodyGrid", () => {
+  // feature: NAV-01, NAV-02
   it("builds month-tier vertical grid lines", () => {
     const timelineStart = parseDate("2026-01-01");
     const timelineEnd = parseDate("2026-04-01");
@@ -43,6 +44,7 @@ describe("TimelineBodyGrid", () => {
 });
 
 describe("TimelineChartHeaderContent", () => {
+  // feature: NAV-01, NAV-02
   it("includes header border and year-month label keys", () => {
     const timelineStart = parseDate("2026-04-01");
     const timelineEnd = parseDate("2026-05-01");

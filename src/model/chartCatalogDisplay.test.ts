@@ -52,6 +52,7 @@ describe("chartMembersForDisplay", () => {
 });
 
 describe("chartCalendarForDisplay", () => {
+  // feature: SET-03, FILE-10
   it("uses workspace calendar when bound even if the entry still has a library selection", () => {
     const binding = {
       workspacePath: "/proj/workspace.json",
@@ -81,6 +82,7 @@ describe("chartCalendarForDisplay", () => {
     expect(painted).not.toBe(libraryCalendarDoc);
   });
 
+  // feature: SET-03, FILE-10
   it("paints weekends only when the workspace calendar is unset, not the library", () => {
     const binding = {
       workspacePath: "/proj/workspace.json",
@@ -104,6 +106,7 @@ describe("chartCalendarForDisplay", () => {
     expect(chartCalendarForDisplay(binding, libraryCalendarDoc)).toBeNull();
   });
 
+  // feature: SET-03, FILE-10
   it("paints weekends only when the workspace calendar failed to load", () => {
     const binding = {
       workspacePath: "/proj/workspace.json",

@@ -16,6 +16,7 @@ describe("buildTimelineLinkPreviewPoints", () => {
     ).toBeNull();
   });
 
+  // feature: EDIT-12
   it("builds polyline points from linkRight to preview", () => {
     const id = "00000000-0000-4000-8000-000000000001" as ScheduleId;
     const anchors = new Map<ScheduleId, TimelineLiveAnchor>([

@@ -139,6 +139,7 @@ describe("ChartBarBubbles chrome regression", () => {
     vi.useRealTimers();
   });
 
+  // feature: EDIT-24, VIEW-16
   it("chartBarChrome_minusCollapsesClearsExplanation", async () => {
     const path = "/tmp/chart-bar-bubbles/minus-collapse-bar.json";
     await mountApp({ path, contents: scheduleJsonFilteredBarBubble() }, invoke);

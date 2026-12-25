@@ -27,17 +27,20 @@ const baseSettings = {
 };
 
 describe("Settings catalog section wrappers (C4)", () => {
+  // feature: SET-02
   it("wires member section to member copy and note", () => {
     render(<SettingsMembersSection {...emptyProps} />);
     expect(screen.getByText(/メンバー JSON/)).toBeInTheDocument();
     expect(screen.getByText(/使用中: 未選択/)).toBeInTheDocument();
   });
 
+  // feature: SET-09
   it("wires color section to color note with colorId", () => {
     render(<SettingsColorsSection {...emptyProps} />);
     expect(screen.getByText("colorId")).toBeInTheDocument();
   });
 
+  // feature: SET-08
   it("wires status section to built-in fallback label", () => {
     render(<SettingsStatusesSection {...emptyProps} />);
     expect(screen.getByText(/未選択（組み込みの三件）/)).toBeInTheDocument();
@@ -45,6 +48,7 @@ describe("Settings catalog section wrappers (C4)", () => {
 });
 
 describe("SettingsCatalogSection DOM (C4)", () => {
+  // feature: SET-09
   it("renders color note actions and catalog row labels", () => {
     render(
       <SettingsCatalogSection
@@ -74,6 +78,7 @@ describe("SettingsCatalogSection DOM (C4)", () => {
     ).toBeEnabled();
   });
 
+  // feature: SET-09
   it("shows color overwrite dialog before list with aria-label", async () => {
     const user = userEvent.setup();
     render(
@@ -111,6 +116,7 @@ describe("SettingsCatalogSection DOM (C4)", () => {
     expect(within(dialog).getByRole("button", { name: "やめる" })).toBeInTheDocument();
   });
 
+  // feature: SET-02
   it("shows member overwrite dialog after clear selection and list", async () => {
     const user = userEvent.setup();
     render(
@@ -146,6 +152,7 @@ describe("SettingsCatalogSection DOM (C4)", () => {
     ).toHaveClass("toolbar-btn-primary");
   });
 
+  // feature: SET-08
   it("shows status overwrite dialog before list like color", async () => {
     const user = userEvent.setup();
     render(
@@ -180,6 +187,7 @@ describe("SettingsCatalogSection DOM (C4)", () => {
     ).toBeTruthy();
   });
 
+  // feature: SET-02
   it("hides member clear selection when nothing is selected", () => {
     render(
       <SettingsCatalogSection
@@ -204,6 +212,7 @@ describe("SettingsCatalogSection DOM (C4)", () => {
     ).not.toBeInTheDocument();
   });
 
+  // feature: SET-09
   it("disables color clear selection when no catalog is selected", () => {
     render(
       <SettingsCatalogSection

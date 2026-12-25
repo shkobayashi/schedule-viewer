@@ -3998,6 +3998,7 @@ mod tests {
         assert_eq!(read_utf8(&path, 4).expect("within the limit"), "abcd");
     }
 
+    // feature: EXPORT-04
     #[test]
     fn sanitize_export_filename_removes_path_separators() {
         assert_eq!(
@@ -4006,16 +4007,19 @@ mod tests {
         );
     }
 
+    // feature: EXPORT-04
     #[test]
     fn sanitize_export_filename_uses_default_for_empty() {
         assert_eq!(sanitize_export_filename("  ", "html"), "schedule.html");
     }
 
+    // feature: EXPORT-04, FILE-02
     #[test]
     fn sanitize_export_filename_adds_extension() {
         assert_eq!(sanitize_export_filename("plan", "json"), "plan.json");
     }
 
+    // feature: FILE-03
     #[test]
     fn sanitize_schedule_save_as_filename_appends_schedule_suffix() {
         assert_eq!(
@@ -4028,6 +4032,7 @@ mod tests {
         );
     }
 
+    // feature: FILE-03
     #[test]
     fn sanitize_schedule_save_as_filename_replaces_plain_json_suffix() {
         assert_eq!(
@@ -4036,6 +4041,7 @@ mod tests {
         );
     }
 
+    // feature: FILE-03
     #[test]
     fn sanitize_schedule_save_as_filename_keeps_existing_schedule_suffix() {
         assert_eq!(
@@ -4048,11 +4054,13 @@ mod tests {
         );
     }
 
+    // feature: FILE-03
     #[test]
     fn sanitize_schedule_save_as_filename_uses_default_for_empty() {
         assert_eq!(sanitize_schedule_save_as_filename("  "), "schedule.schedule.json");
     }
 
+    // feature: FILE-02
     #[test]
     fn require_active_save_path_accepts_matching_path() {
         let active = PathBuf::from("/tmp/plan.json");
@@ -4060,6 +4068,7 @@ mod tests {
         assert_eq!(resolved, active);
     }
 
+    // feature: FILE-02
     #[test]
     fn require_active_save_path_rejects_mismatch_and_missing() {
         let active = PathBuf::from("/tmp/a.json");
@@ -4068,6 +4077,7 @@ mod tests {
         assert!(require_active_save_path(Some(&active), None).is_err());
     }
 
+    // feature: SYNC-03
     #[test]
     fn choose_open_directory_uses_parent_or_home() {
         assert_eq!(choose_open_directory(None, false, Some("/home/me")), None);
@@ -4085,6 +4095,7 @@ mod tests {
         );
     }
 
+    // feature: SET-02, SET-08, SET-09
     #[test]
     fn sanitize_catalog_id_rejects_empty_without_period() {
         assert_eq!(
@@ -4093,6 +4104,7 @@ mod tests {
         );
     }
 
+    // feature: SET-02, SET-08, SET-09
     #[test]
     fn sanitize_catalog_id_rejects_path_separators() {
         assert_eq!(

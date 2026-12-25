@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { hatchPatternMarkup, hatchStripeColor } from "./hatch";
 
 describe("hatchStripeColor", () => {
+  // feature: VIEW-12
   it("returns hatch stripe colors for builtin status fills in light and dark", () => {
     expect(hatchStripeColor("#E2E6ED", "light")).toBe("#b0b3b9");
     expect(hatchStripeColor("#DEE3FB", "light")).toBe("#adb1c4");
@@ -18,6 +19,7 @@ describe("hatchStripeColor", () => {
     expect(hatchStripeColor("#3d9a72", "dark")).not.toBe("#8ec4ad");
   });
 
+  // feature: VIEW-12
   it("keeps hatch fallback colors when the fill is not hex", () => {
     expect(hatchStripeColor("not-a-color", "light")).toBe("#5c6578");
     expect(hatchStripeColor("not-a-color", "dark")).toBe("#e6e8ee");
@@ -25,6 +27,7 @@ describe("hatchStripeColor", () => {
 });
 
 describe("hatchPatternMarkup", () => {
+  // feature: VIEW-12, EXPORT-01
   it("pattern markup uses the light in-progress hatch stroke", () => {
     const lightInProgress = hatchPatternMarkup("#DEE3FB", "light");
     expect(lightInProgress).toContain('stroke="#adb1c4"');

@@ -599,6 +599,7 @@ mod export_tests {
         );
     }
 
+    // feature: FILE-12
     #[test]
     fn save_workspace_at_path_refuses_the_open_schedule_path() {
         let dir = tempdir().expect("tempdir");
@@ -614,6 +615,7 @@ mod export_tests {
         assert_eq!(err, SAVE_WORKSPACE_SCHEDULE_TARGET);
     }
 
+    // feature: FILE-12
     #[test]
     fn save_workspace_at_path_refuses_a_schedule_json_target() {
         let dir = tempdir().expect("tempdir");
@@ -633,6 +635,7 @@ mod export_tests {
         assert!(unchanged.contains("categories"));
     }
 
+    // feature: FILE-12
     #[cfg(unix)]
     #[test]
     fn save_workspace_at_path_refuses_a_symlink_parent() {
@@ -655,6 +658,7 @@ mod export_tests {
         assert_eq!(err, SAVE_WORKSPACE_SYMLINK);
     }
 
+    // feature: FILE-12
     #[test]
     fn save_workspace_at_path_refuses_copy_on_schedule_path() {
         let dir = tempdir().expect("tempdir");
@@ -677,6 +681,7 @@ mod export_tests {
         assert!(!workspace.exists());
     }
 
+    // feature: FILE-12
     #[cfg(unix)]
     #[test]
     fn save_workspace_at_path_preflight_symlink_skips_all_writes() {
@@ -712,6 +717,7 @@ mod export_tests {
         assert!(!workspace.exists());
     }
 
+    // feature: FILE-12
     #[cfg(unix)]
     #[test]
     fn save_workspace_at_path_leaves_a_broken_symlink_in_place() {
@@ -733,6 +739,7 @@ mod export_tests {
         assert!(link.symlink_metadata().expect("symlink").file_type().is_symlink());
     }
 
+    // feature: FILE-12
     #[test]
     fn save_workspace_at_path_keeps_written_copies_when_a_later_write_fails() {
         let dir = tempdir().expect("tempdir");
