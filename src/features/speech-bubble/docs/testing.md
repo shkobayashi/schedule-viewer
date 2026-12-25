@@ -16,7 +16,7 @@
 
 ### ガード
 
-構造ガードのうち、TypeScript の検査は ESLint が見る。チャート吹き出しの配置本番（`chart*BubbleLayout.ts`、`ChartBarBubbles.tsx`、`ChartLinkBubbles.tsx`、`ChartMilestoneBubbles.tsx`、`chartBubbleRetarget.ts`）には `chart-space/no-scroll-x-math-outside-helper` と `chart-space/no-px-per-day-date-math` が掛かる。`speech-bubble/no-scroll-x-math-outside-helper` は `App.tsx` に残る。`speech-bubble/no-snap-kind-branch` と `speech-bubble/no-fill-on-body` も残る。chart-space の他ルールは吹き出しフォルダ全体には掛けていない。CSS の構造ガード試験は `src/features/speech-bubble/guards/` に置く。いまあるファイルは `speechBubbleFill.guard.test.ts` と `speechBubbleCollapseClearance.guard.test.ts` である。
+構造ガードのうち、TypeScript の検査は ESLint が見る。チャート吹き出しの配置本番（`bubbleLayout.ts`、`chart*BubbleLayout.ts`、`ChartBarBubbles.tsx`、`ChartLinkBubbles.tsx`、`ChartMilestoneBubbles.tsx`、`chartBubbleRetarget.ts`）には `chart-space/no-scroll-x-math-outside-helper`、`chart-space/no-scroll-y-math-outside-helper`、`chart-space/no-px-per-day-date-math` が掛かる。`speech-bubble/no-scroll-x-math-outside-helper` は `App.tsx` に残る。`speech-bubble/no-snap-kind-branch` と `speech-bubble/no-fill-on-body` も残る。chart-space の他ルールは吹き出しフォルダ全体には掛けていない。CSS の構造ガード試験は `src/features/speech-bubble/guards/` に置く。いまあるファイルは `speechBubbleFill.guard.test.ts` と `speechBubbleCollapseClearance.guard.test.ts` である。
 
 ### そのほか（移さない）
 

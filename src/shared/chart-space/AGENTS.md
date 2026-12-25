@@ -57,7 +57,7 @@ UTC 暦日の葉は [src/shared/date/utcDays.ts](../date/utcDays.ts) である�
 
 ## 既存機能との関係
 
-既存機能の chart-space への書き換えは、各機能を `src/features/` へ切り出すときに徐々に行う。吹き出しの横座標の入口は chart-space に寄っており、配置本番（`chart*BubbleLayout.ts`、`ChartBarBubbles.tsx`、`ChartLinkBubbles.tsx`、`ChartMilestoneBubbles.tsx`、`chartBubbleRetarget.ts`）には `chart-space/no-scroll-x-math-outside-helper` と `chart-space/no-px-per-day-date-math` だけが掛かる。説明モードとタスクバーは、上記4本の PR にはまだ含めない。
+既存機能の chart-space への書き換えは、各機能を `src/features/` へ切り出すときに徐々に行う。吹き出しの横座標の入口は chart-space に寄っており、配置本番（`bubbleLayout.ts`、`chart*BubbleLayout.ts`、`ChartBarBubbles.tsx`、`ChartLinkBubbles.tsx`、`ChartMilestoneBubbles.tsx`、`chartBubbleRetarget.ts`）には `chart-space/no-scroll-x-math-outside-helper`、`chart-space/no-scroll-y-math-outside-helper`、`chart-space/no-px-per-day-date-math` が掛かる。説明モードとタスクバーは、上記4本の PR にはまだ含めない。
 
 ESLint ガードは移行済みのフォルダにだけ掛け、機能切り出しのたびに範囲を広げる。`src/shared/chart-space/` と `src/features/milestone/` にはフォルダ全体のガードを掛ける。PR 4 でその範囲を入れた。`Timeline.tsx` と `useTimelinePointer.ts` は対象外である。一日幅（`pxPerDay` / `dayWidth`）、`scrollX`、`offsetY` については、識別子名だけでなく代入した別名でも直接の算術を止める。`getBoundingClientRect` と `getAbsolutePosition` は名前そのもの、数値リテラル 40 と 48 は値そのものを禁止する。
 
