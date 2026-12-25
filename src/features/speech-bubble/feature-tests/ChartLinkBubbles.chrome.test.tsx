@@ -69,7 +69,7 @@ import type { McpScreenRequest } from "../../../model/mcpScreenBridgeSnap";
 
 const TASK_A = CHART_LINK_TASK_A;
 const TASK_B = CHART_LINK_TASK_B;
-const CHART_LINK_CHROME_ORIGIN = new Date(Date.UTC(2026, 0, 1));
+const CHART_LINK_CHROME_ORIGIN = new Date(Date.UTC(2026, 3, 1));
 const CHART_LINK_CHROME_PX_PER_DAY = 8;
 const TASK_C = CHART_LINK_TASK_C;
 const PRED_BUBBLE = CHART_LINK_PRED_BUBBLE;
