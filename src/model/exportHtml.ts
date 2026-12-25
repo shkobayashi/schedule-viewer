@@ -1,3 +1,5 @@
+// 責務: スケジュールの書き出し用 HTML・SVG（チャートと左一覧）を組み立てる。
+
 import type { StatusItem } from "./statusCatalog";
 import type { ColorItem } from "./colorCatalog";
 import { rowFillForColorId } from "./colorCatalog";
@@ -71,6 +73,10 @@ import {
   visibleMonthHeaderLabels,
 } from "./monthHeader";
 import { paletteFor, type ResolvedColorScheme } from "./palette";
+import {
+  layoutTaskBarInsideLabel,
+  measureChartLabelWidth,
+} from "./taskBarInsideLabelLayout";
 
 export type ScheduleExportInput = {
   title: string;
@@ -1213,6 +1219,25 @@ function renderTaskBar(
   const parts = [
     `<rect x="${n(x)}" y="${n(barY)}" width="${n(w)}" height="${n(input.barHeight)}" rx="4" fill="${fill}"/>`,
   ];
+  const fontSize = Math.max(10, Math.round(input.barHeight * 0.55));
+  const labelFill = barLabelFill(task, input.today, input.colorScheme, input.statuses);
+  const labelInside =
+    w >= 72 && input.tier !== "month"
+      ? `${task.name}${task.status === "in-progress" ? ` ${task.progress}%` : ""}`
+      : null;
+  const insideLabelLayout = layoutTaskBarInsideLabel({
+    insideText: labelInside,
+    barWidth: w,
+    barHeight: input.barHeight,
+    tentative: task.confidence === "tentative",
+    measureWidth: measureChartLabelWidth,
+  });
+  const knockout = insideLabelLayout.knockout;
+  if (knockout) {
+    parts.push(
+      `<rect x="${n(x + knockout.x)}" y="${n(barY + knockout.y)}" width="${n(knockout.width)}" height="${n(knockout.height)}" fill="${colors.bg}"/>`,
+    );
+  }
   if (task.status === "in-progress" && colors.fill && task.progress > 0) {
     parts.push(
       `<rect x="${n(x)}" y="${n(barY)}" width="${n(w * (task.progress / 100))}" height="${n(input.barHeight)}" rx="4" fill="${colors.fill}"/>`,
@@ -1221,21 +1246,15 @@ function renderTaskBar(
   parts.push(
     `<rect x="${n(x)}" y="${n(barY)}" width="${n(w)}" height="${n(input.barHeight)}" rx="4" fill="none" stroke="${colors.border}" stroke-width="1"/>`,
   );
-  const fontSize = Math.max(10, Math.round(input.barHeight * 0.55));
-  const labelFill = barLabelFill(task, input.today, input.colorScheme, input.statuses);
-  const labelInside =
-    w >= 72 && input.tier !== "month"
-      ? `${task.name}${task.status === "in-progress" ? ` ${task.progress}%` : ""}`
-      : null;
   const labelOutside =
     input.tier === "month" || w < 72
       ? `${task.name} ${assigneeLabel}`.trim()
       : assigneeLabel
         ? assigneeLabel
         : null;
-  if (labelInside) {
+  if (labelInside && insideLabelLayout.drawnText) {
     parts.push(
-      `<text x="${n(x + 6)}" y="${n(barY + input.barHeight / 2 + fontSize * 0.35)}" font-family="${SVG_FONT_FAMILY}" font-size="${n(fontSize)}" fill="${labelFill}">${escapeXmlText(labelInside)}</text>`,
+      `<text x="${n(x + 6)}" y="${n(barY + input.barHeight / 2 + fontSize * 0.35)}" font-family="${SVG_FONT_FAMILY}" font-size="${n(fontSize)}" fill="${labelFill}">${escapeXmlText(insideLabelLayout.drawnText)}</text>`,
     );
   } else if (labelOutside) {
     parts.push(
