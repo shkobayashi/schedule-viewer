@@ -88,6 +88,48 @@ describe("bubbleLayout", () => {
     expect(placement).toBeNull();
   });
 
+  it("bubbleRowViewportPlacement_keepsExactCullBoundariesVisible", () => {
+    const base = {
+      scrollY: 40,
+      viewportHeight: 200,
+      rowHeight: 26,
+      hiddenIndexes: [] as number[],
+      stickyDraws: [] as { index: number; top: number; clipTop: number; clipBottom: number }[],
+    };
+
+    expect(
+      bubbleRowViewportPlacement({
+        rows: [taskRow("bottom-edge", -12)],
+        rowIndex: 0,
+        ...base,
+      }),
+    ).toEqual({ rowViewportTop: -52 });
+
+    expect(
+      bubbleRowViewportPlacement({
+        rows: [taskRow("below-bottom-edge", -13)],
+        rowIndex: 0,
+        ...base,
+      }),
+    ).toBeNull();
+
+    expect(
+      bubbleRowViewportPlacement({
+        rows: [taskRow("top-edge", 266)],
+        rowIndex: 0,
+        ...base,
+      }),
+    ).toEqual({ rowViewportTop: 226 });
+
+    expect(
+      bubbleRowViewportPlacement({
+        rows: [taskRow("above-top-edge", 267)],
+        rowIndex: 0,
+        ...base,
+      }),
+    ).toBeNull();
+  });
+
   function expectDefaultBubbleLeftGapFromChart(scale: number): void {
     const rows = [taskRow("a", 40)];
     const sidebarWidth = 280;
