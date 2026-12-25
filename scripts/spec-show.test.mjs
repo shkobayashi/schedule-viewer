@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -14,6 +15,13 @@ import {
 
 const repoRoot = join(fileURLToPath(new URL(".", import.meta.url)), "..");
 const externalSpec = readFileSync(join(repoRoot, "docs/external-spec.md"), "utf8");
+
+function runSpecShowCli(featureId) {
+  return spawnSync("npx", ["tsx", "scripts/spec-show.ts", featureId], {
+    encoding: "utf8",
+    cwd: repoRoot,
+  });
+}
 
 test("extractFeatureSections returns the EDIT-07 section and stops before EDIT-08", () => {
   const result = extractFeatureSections(externalSpec, "EDIT-07");
@@ -150,4 +158,48 @@ test("formatSpecShow rejects unknown id NOPE-99", () => {
   assert.equal(result.ok, false);
   if (result.ok) return;
   assert.match(result.reason, /NOPE-99/);
+});
+
+test("spec-show CLI prints EDIT-07 section units and main FT", () => {
+  const result = runSpecShowCli("EDIT-07");
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  assert.match(result.stdout, /機能 ID: EDIT-07/);
+  assert.match(result.stdout, /### EDIT-07 マイルストン/);
+  assert.match(result.stdout, /EDIT-07-ADD-VALIDATE/);
+  assert.match(result.stdout, /rejects a blank name and an empty or impossible date/);
+  assert.match(result.stdout, /src\/features\/milestone\/docs\/edit\.md/);
+});
+
+test("spec-show CLI prints both FILTER-13 headings", () => {
+  const result = runSpecShowCli("FILTER-13");
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  const firstIndex = result.stdout.indexOf("### FILTER-13 マイルストン帯の印");
+  const secondIndex = result.stdout.indexOf("### FILTER-13 追加項目");
+  assert.ok(firstIndex >= 0);
+  assert.ok(secondIndex > firstIndex);
+});
+
+test("spec-show CLI for FILE-01 says the spec-units catalog is absent", () => {
+  const result = runSpecShowCli("FILE-01");
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  assert.match(result.stdout, /仕様単位: この機能 ID の spec-units\.json は無い/);
+  assert.match(result.stdout, /### FILE-01 開く/);
+});
+
+test("spec-show CLI exits 1 for unknown id NOPE-99", () => {
+  const result = runSpecShowCli("NOPE-99");
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /NOPE-99/);
+});
+
+test("spec-show CLI exits 1 for partial id EDIT-0 and does not print EDIT-07", () => {
+  const result = runSpecShowCli("EDIT-0");
+  assert.equal(result.status, 1);
+  assert.doesNotMatch(result.stdout, /### EDIT-07/);
+});
+
+test("spec-show CLI EDIT-07 output does not contain heading EDIT-08", () => {
+  const result = runSpecShowCli("EDIT-07");
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  assert.doesNotMatch(result.stdout, /### EDIT-08/);
 });

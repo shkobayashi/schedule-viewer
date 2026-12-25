@@ -34,6 +34,7 @@
 | スケジュール検証 | `npm run check:schedule` | 引数なしなら `src/sample/schedule.ts` |
 | カレンダー検証 | `npm run check:calendar` | 引数なしなら `examples/jp-2026.calendar.json` |
 | メンバー検証 | `npm run check:members` | 引数なしなら `examples/playground.members.json` |
+| 機能 ID の仕様表示 | `npm run spec:show -- <機能ID>` | [external-spec.md](external-spec.md) の該当 `###` 節、仕様単位、主 FT、関連ファイル。同じ ID の見出しが複数あるときは全部。未知の ID は終了コード 1 |
 | バージョン | `npm run version:check` | 5ファイルのバージョン番号と `X.Y.Z` / `X.Y.Z-alpha.N` / `X.Y.Z-beta.N` の形、`tauri.conf.json` の `plugins.updater.endpoints` がそのメジャー用 `updater-X` を指すこと |
 | スキル同梱物 | `node --test scripts/how-to-citations.test.mjs` のあと `npm run build:validate-skill`、`git status --porcelain` で `how-to/manual/` が空であること、CI と同じパスで `git diff --exit-code` | 生成前の鮮度と引用、スキーマコピー、検証 bundle、`how-to/manual/` の6ファイルの差分 |
 
@@ -599,6 +600,12 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scripts/spec-show.test.mjs` | `formatSpecShow for FILE-01 says the spec-units catalog is absent` | — |
 | `scripts/spec-show.test.mjs` | `formatSpecShow for EDIT-07 includes EDIT-07-ADD-VALIDATE and its main FT name` | — |
 | `scripts/spec-show.test.mjs` | `formatSpecShow rejects unknown id NOPE-99` | — |
+| `scripts/spec-show.test.mjs` | `spec-show CLI prints EDIT-07 section units and main FT` | — |
+| `scripts/spec-show.test.mjs` | `spec-show CLI prints both FILTER-13 headings` | — |
+| `scripts/spec-show.test.mjs` | `spec-show CLI for FILE-01 says the spec-units catalog is absent` | — |
+| `scripts/spec-show.test.mjs` | `spec-show CLI exits 1 for unknown id NOPE-99` | — |
+| `scripts/spec-show.test.mjs` | `spec-show CLI exits 1 for partial id EDIT-0 and does not print EDIT-07` | — |
+| `scripts/spec-show.test.mjs` | `spec-show CLI EDIT-07 output does not contain heading EDIT-08` | — |
 | `scripts/write-schedule-bubbles.test.mjs` | `write-schedule validate-schedule accepts a valid bubble fixture` | FILE-01 |
 | `scripts/write-schedule-bubbles.test.mjs` | `write-schedule validate-schedule rejects dangling bubble row id` | FILE-01 |
 | `scripts/write-schedule-bubbles.test.mjs` | `write-schedule validate-schedule rejects whitespace-only bubble text` | FILE-01 |
