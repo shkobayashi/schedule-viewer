@@ -22,6 +22,7 @@ import {
   readAllKonvaTextContents,
   readLightningVerticalClientXForRow,
   readMilestoneDiamondFill,
+  readTaskBarInsideLabelKnockoutKonvaForRow,
   readTaskBarKonvaForRow,
   requireKonva,
   rowHasOverdueKonvaStroke,
@@ -51,6 +52,7 @@ import {
   openSmokeSchedule,
   playgroundSchedulePath,
   readSidebarAppliedWidth,
+  readHeaderGridSpacing,
   waitForFitToWidthSettled,
   waitForTitle,
 } from "../helpers/session.ts";
@@ -661,6 +663,29 @@ test("shows unassigned, known, and unknown assignee chips on the list and in the
   const svg = readExportFile(svgPath);
   expect(svg).toContain("未割当");
   unlinkExportFile(svgPath);
+});
+
+test("shows a background knockout behind the tentative inside name on the design bar", async ({
+  page,
+}) => {
+  requireKonva();
+  await openSmokeSchedule(page);
+  await page.getByRole("button", { name: "全体", exact: true }).click();
+  await waitForFitToWidthSettled(page);
+  await page
+    .getByRole("group", { name: "表示の切り替え" })
+    .getByRole("button", { name: "日", exact: true })
+    .click();
+  await expect
+    .poll(async () => (await readHeaderGridSpacing(page)) ?? 0, { timeout: 8_000 })
+    .toBeGreaterThan(0);
+  const designKnockout = await readTaskBarInsideLabelKnockoutKonvaForRow(page, "設計");
+  expect(designKnockout).not.toBeNull();
+  expect(fillMatches(designKnockout!.fill, "#DEE3FB")).toBe(true);
+  expect(designKnockout!.strokeWidth).toBe(0);
+  expect(designKnockout!.width).toBeLessThan(designKnockout!.barWidth);
+  const surveyKnockout = await readTaskBarInsideLabelKnockoutKonvaForRow(page, "調査");
+  expect(surveyKnockout).toBeNull();
 });
 
 test("shows tentative hatch, committed solid bar, and no 未確定 in the task list", async ({

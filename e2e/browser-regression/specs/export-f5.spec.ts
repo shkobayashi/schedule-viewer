@@ -75,6 +75,24 @@ test("exports only the rows left by the name filter, including rows below the vi
   unlinkExportFile(htmlPath);
 });
 
+const knockoutRectWithoutRx =
+  /<rect x="[0-9.]+" y="[0-9.]+" width="[0-9.]+" height="[0-9.]+" fill="#DEE3FB"\/>/;
+
+test("exports a background knockout behind the tentative inside name", async ({ page }) => {
+  await openSmokeSchedule(page);
+  await page.locator(".timeline-body").waitFor({ state: "visible" });
+  const htmlPath = await exportWithFormat(page, "html");
+  const svgPath = await exportWithFormat(page, "svg");
+  const html = readExportFile(htmlPath);
+  const svg = readExportFile(svgPath);
+  expect(html).toContain("<pattern ");
+  expect(svg).toContain("<pattern ");
+  expect(html).toMatch(knockoutRectWithoutRx);
+  expect(svg).toMatch(knockoutRectWithoutRx);
+  unlinkExportFile(htmlPath);
+  unlinkExportFile(svgPath);
+});
+
 test("matches exported summary bars, hollow milestones, and hatches to the screen", async ({
   page,
 }) => {

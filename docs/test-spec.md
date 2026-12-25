@@ -48,6 +48,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `export-f5.spec.ts` | downloads HTML and SVG of the smoke schedule and opens the HTML | TC-EXPORT-01, RG-F5-1 |
 | `export-f5.spec.ts` | exports only the rows left by the name filter, including rows below the viewport | TC-EXPORT-02 |
 | `export-f5.spec.ts` | keeps connection arcs and labels out of HTML and SVG downloads | TC-EXPORT-05b |
+| `export-f5.spec.ts` | exports a background knockout behind the tentative inside name | TC-VIEW-12 |
 | `export-f5.spec.ts` | matches exported summary bars, hollow milestones, and hatches to the screen | TC-HIER-07, TC-VIEW-03, TC-VIEW-04b, TC-VIEW-12 |
 | `export-f5.spec.ts` | matches sidebar column visibility in the HTML export | TC-EXPORT-05 |
 | `export-f5.spec.ts` | shows the Excel desktop-only message in the export dialog | TC-EXPORT-04 |
@@ -222,6 +223,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `view-appearance.spec.ts` | scrolls milestone names to the right edge, ellipsizes past 24 characters, and shows the full name on hover | TC-VIEW-04 |
 | `view-appearance.spec.ts` | scrolls the highlighted milestone into view and leaves the value unchanged on Enter | TC-EDIT-04i |
 | `view-appearance.spec.ts` | selects from the bar and the row and clears on the background | TC-EDIT-01 |
+| `view-appearance.spec.ts` | shows a background knockout behind the tentative inside name on the design bar | TC-VIEW-12 |
 | `view-appearance.spec.ts` | shows tentative hatch, committed solid bar, and no 未確定 in the task list | TC-VIEW-12 |
 | `view-appearance.spec.ts` | shows the full name on hover and does not drag the name, then reorders from the grip | TC-NAV-05, TC-EDIT-15b, TC-EDIT-16b, TC-EDIT-17b |
 | `view-appearance.spec.ts` | shows the full task name, ellipsizes the hierarchy line, and shows the full path on hover | TC-EDIT-05c |

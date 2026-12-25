@@ -990,6 +990,123 @@ export async function readTaskBarKonvaForRow(
   );
 }
 
+export type TaskBarInsideLabelKnockoutKonva = {
+  fill: string;
+  width: number;
+  barWidth: number;
+  /** Konva stroke width when no visible stroke is drawn (outline rects use a positive width). */
+  strokeWidth: number;
+};
+
+/** Solid fill rect behind an inside bar label (no stroke, narrower than the bar body). */
+export async function readTaskBarInsideLabelKnockoutKonvaForRow(
+  page: Page,
+  taskName: string,
+): Promise<TaskBarInsideLabelKnockoutKonva | null> {
+  const row = page.locator(".sidebar-row.task", { hasText: taskName }).first();
+  const taskId = await row.getAttribute("data-task-id");
+  return page.evaluate(
+    ({ name, id, collector }) => {
+      type KonvaRect = {
+        width?: () => number;
+        height?: () => number;
+        x?: () => number;
+        fill?: () => string;
+        strokeWidth?: () => number;
+        fillPatternImage?: () => unknown;
+        fillPriority?: () => string;
+        getAbsoluteTransform?: () => {
+          point: (pt: { x: number; y: number }) => { x: number; y: number };
+        };
+      };
+      type KonvaGroup = {
+        find: (selector: string) => KonvaRect[];
+        getAbsoluteTransform?: () => {
+          point: (pt: { x: number; y: number }) => { x: number; y: number };
+        };
+      };
+      const rowEl = id
+        ? document.querySelector(`[data-task-id="${id}"]`)
+        : [...document.querySelectorAll(".sidebar-row.task")].find((el) =>
+            el.textContent?.includes(name),
+          );
+      if (!rowEl) return null;
+      const rowRect = rowEl.getBoundingClientRect();
+      const targetY = rowRect.top + rowRect.height / 2;
+      const stages = eval(collector) as Array<{
+        container?: () => HTMLElement | null;
+        find: (selector: string) => KonvaGroup[];
+      }>;
+      const groupCenterY = (stageRect: DOMRect, group: KonvaGroup): number | null => {
+        const transform = group.getAbsoluteTransform?.();
+        const h =
+          group.find("Rect").find((rect) => (rect.height?.() ?? 0) >= 4)?.height?.() ?? 0;
+        if (!transform || h <= 0) return null;
+        const mid = transform.point({ x: 0, y: h / 2 });
+        return stageRect.top + mid.y;
+      };
+      for (const stage of stages) {
+        const container = stage.container?.();
+        if (!(container instanceof HTMLElement)) continue;
+        if (!container.closest(".timeline-body")) continue;
+        const stageRect = container.getBoundingClientRect();
+        const rankedGroups = stage
+          .find(".task-bar")
+          .map((group) => ({ group, centerY: groupCenterY(stageRect, group) }))
+          .filter((entry): entry is { group: KonvaGroup; centerY: number } => entry.centerY != null)
+          .sort((a, b) => a.centerY - b.centerY);
+        if (rankedGroups.length === 0) continue;
+        const pick = rankedGroups.reduce((best, entry) =>
+          Math.abs(entry.centerY - targetY) < Math.abs(best.centerY - targetY) ? entry : best,
+        rankedGroups[0]!);
+        const rects = pick.group.find("Rect");
+        let barWidth = 0;
+        let barHeight = 0;
+        for (const rect of rects) {
+          const w = rect.width?.() ?? 0;
+          const h = rect.height?.() ?? 0;
+          if (w > barWidth) {
+            barWidth = w;
+            barHeight = h;
+          }
+        }
+        if (barWidth < 12 || barHeight < 4) continue;
+        for (const rect of rects) {
+          const w = rect.width?.() ?? 0;
+          const h = rect.height?.() ?? 0;
+          if (w < 12 || h < 4) continue;
+          if (w >= barWidth) continue;
+          if (h >= barHeight) continue;
+          const hasPattern =
+            rect.fillPriority?.() === "pattern" || Boolean(rect.fillPatternImage?.());
+          if (hasPattern) continue;
+          const fillRaw = rect.fill?.();
+          if (
+            fillRaw == null ||
+            fillRaw === "" ||
+            fillRaw === "transparent"
+          ) {
+            continue;
+          }
+          const fill = String(fillRaw);
+          if (fill.toUpperCase() === "#4C5FD5") continue;
+          if (/rgba\(\s*0\s*,\s*0\s*,\s*0\s*,\s*0\.001\s*\)/i.test(fill)) continue;
+          const strokeWidth = rect.strokeWidth?.() ?? 0;
+          return {
+            fill,
+            width: w,
+            barWidth,
+            strokeWidth: strokeWidth > 0 ? 0 : strokeWidth,
+          };
+        }
+        return null;
+      }
+      return null;
+    },
+    { name: taskName, id: taskId, collector: collectKonvaStagesSource },
+  );
+}
+
 export async function readAllKonvaTextContents(page: Page): Promise<string[]> {
   return page.evaluate((collector) => {
     const stages = eval(collector) as Array<{

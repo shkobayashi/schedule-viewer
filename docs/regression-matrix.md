@@ -34,7 +34,7 @@
 | MX-H-16 | UI | 絞り込む | 自動済み | 自動:src/components/searchErrorKeys.dom.test.tsx#keeps only tasks whose name contains the query |
 | MX-H-17 | 計算 | 絞り込む | 自動済み | 自動:src/components/searchErrorKeys.dom.test.tsx#keeps only tasks whose name contains the query |
 | MX-H-18 | 見た目 | 色と線の見かた | 手動のまま | 手動:RG-S2-6。手動のまま:色が地に溶けて読めるかは人が判断する |
-| MX-H-19 | 見た目 | 色と線の見かた | 自動済み | 自動:e2e/browser-regression/specs/view-appearance.spec.ts#fills in-progress bars with a darker progress segment, done in green, and not-started in gray。自動:e2e/browser-regression/specs/view-appearance.spec.ts#shows tentative hatch, committed solid bar, and no 未確定 in the task list。自動:src/components/timeline/TimelineTaskBar.dom.test.tsx#draws a background knockout behind a tentative inside label |
+| MX-H-19 | 見た目 | 色と線の見かた | 自動済み | 自動:e2e/browser-regression/specs/view-appearance.spec.ts#fills in-progress bars with a darker progress segment, done in green, and not-started in gray。自動:e2e/browser-regression/specs/view-appearance.spec.ts#shows tentative hatch, committed solid bar, and no 未確定 in the task list。自動:e2e/browser-regression/specs/view-appearance.spec.ts#shows a background knockout behind the tentative inside name on the design bar。自動:src/components/timeline/TimelineTaskBar.dom.test.tsx#draws a background knockout behind a tentative inside label |
 | MX-H-20 | UI | 編集する | 自動済み | 自動:e2e/browser-regression/specs/smoke-view-nav.spec.ts#moves 設計 to 2026-04-06 through 2026-04-10 on release and adds one undo (EDIT-02) |
 | MX-H-21 | 計算 | 編集する | 自動済み | 自動:src/test/headlessScheduleSession.regression.test.ts#toggles 設計 confidence without moving dates and one undo restores it |
 | MX-H-22 | 計算 | 選択と移動 | 自動済み | 自動:src/model/taskSelection.test.ts#selects a range with shift+click |
