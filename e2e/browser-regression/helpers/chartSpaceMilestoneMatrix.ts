@@ -1,4 +1,4 @@
-import type { Page } from "playwright/test";
+import { expect, type Page } from "playwright/test";
 import chartSpaceMilestoneMatrixFixture from "../fixtures/chart-space-milestone-matrix.schedule.json" with {
   type: "json",
 };
@@ -17,7 +17,6 @@ import {
 } from "../../../src/features/milestone/model/milestoneBandLayout.ts";
 import { CHART_LAYER_Z_INDEX_BAND_HOVER } from "../../../src/shared/chart-space/model/chartLayers.ts";
 import type { ChartScreenRect } from "./chartScreenRect.ts";
-import { expect } from "playwright/test";
 import { dragSidebarResizer, wheelShiftHorizontalOnChart } from "./nav.ts";
 import {
   readHeaderGridSpacing,
@@ -1948,7 +1947,7 @@ export async function scrollPlaygroundUntilMilestoneDateChipClamped(
   const milestone = milestoneRecordByName(milestoneName);
   const mod = process.platform === "darwin" ? "Meta" : "Control";
   await focusTimelineBodyForChartPan(page);
-  for (let step = 0; step < 256; step += 1) {
+  for (let step = 0; step < 240; step += 1) {
     const metrics = await readPlaygroundDayViewHorizontalMetrics(page);
     const typography = independentMilestoneDateChipTypography(headerHeight);
     const size = dragDateChipSize(
@@ -1962,12 +1961,12 @@ export async function scrollPlaygroundUntilMilestoneDateChipClamped(
       metrics.pxPerDay,
       metrics.scrollX,
     );
+    const unclampedLeft = centerViewportX - size.width / 2;
     const clampedLeft = independentMilestoneDateChipClampedTimelineLeft(
       centerViewportX,
       size.width,
       chartWidth,
     );
-    const unclampedLeft = centerViewportX - size.width / 2;
     const maxClampLeft = Math.max(0, chartWidth - size.width);
     const diamondScreen = await readPlaygroundKonvaMilestoneDiamondScreenRect(
       page,
@@ -1977,9 +1976,9 @@ export async function scrollPlaygroundUntilMilestoneDateChipClamped(
     );
     if (
       edge === "left" &&
+      diamondScreen != null &&
       clampedLeft === 0 &&
-      unclampedLeft < 0 &&
-      diamondScreen != null
+      unclampedLeft < 0
     ) {
       return {
         pxPerDay: metrics.pxPerDay,
@@ -1987,10 +1986,16 @@ export async function scrollPlaygroundUntilMilestoneDateChipClamped(
         scrollX: metrics.scrollX,
       };
     }
+    const timelineBox = await page.locator(".timeline").boundingBox();
+    const diamondInChart =
+      diamondScreen != null &&
+      timelineBox != null &&
+      (await isMilestoneDiamondInChartViewport(page, diamondScreen));
     if (
       edge === "right" &&
-      clampedLeft >= maxClampLeft - 1 &&
-      centerViewportX + size.width / 2 >= chartWidth - 1
+      diamondInChart &&
+      clampedLeft === maxClampLeft &&
+      centerViewportX + size.width / 2 > chartWidth
     ) {
       const scrollX = await readTimelineBodyScrollXFromDom(page);
       return {
@@ -1999,19 +2004,33 @@ export async function scrollPlaygroundUntilMilestoneDateChipClamped(
         scrollX,
       };
     }
-    if (diamondScreen == null) {
-      await wheelShiftHorizontalOnChart(page, edge === "left" ? -400 : 400);
+    if (edge === "right") {
+      if (diamondScreen == null) {
+        await wheelShiftHorizontalOnChart(page, 400);
+        continue;
+      }
+      if (!diamondInChart) {
+        await nudgeChartTowardPlaygroundMilestoneDate(page, milestoneName);
+        continue;
+      }
+      await focusTimelineBodyForChartPan(page);
+      await wheelShiftHorizontalOnChart(page, -520);
+      if (step % 2 === 1) {
+        for (let key = 0; key < 6; key += 1) {
+          await page.keyboard.press(`${mod}+ArrowLeft`);
+        }
+      }
       continue;
     }
-    await wheelShiftHorizontalOnChart(page, edge === "left" ? -520 : 520);
-    if (step % 3 === 2) {
-      const arrow = edge === "left" ? "ArrowLeft" : "ArrowRight";
-      for (let key = 0; key < 6; key += 1) {
-        await page.keyboard.press(`${mod}+${arrow}`);
-      }
+    if (diamondScreen == null) {
+      await wheelShiftHorizontalOnChart(page, -400);
+      continue;
     }
-    if (edge === "right" && step % 12 === 11) {
-      await wheelShiftHorizontalOnChart(page, -360);
+    await wheelShiftHorizontalOnChart(page, -520);
+    if (step % 3 === 2) {
+      for (let key = 0; key < 6; key += 1) {
+        await page.keyboard.press(`${mod}+ArrowLeft`);
+      }
     }
   }
   throw new Error(`milestone date chip ${edge} clamp not reached: ${milestoneName}`);

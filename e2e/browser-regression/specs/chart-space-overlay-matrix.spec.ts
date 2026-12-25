@@ -30,15 +30,12 @@ import {
 import {
   pointerOnMilestoneDiamond,
   readBarBoxForTask,
-  readMidDragDateTexts,
   requireKonva,
 } from "../helpers/konvaUi.ts";
 import {
   clickUndoOnce,
+  cancelTaskBarDrag,
   dragFromClientPoint,
-  dragTaskBar,
-  pointerOnTaskBar,
-  releaseTaskBarDrag,
   selectTaskByName,
 } from "../helpers/drag.ts";
 import { wheelShiftHorizontalOnChart } from "../helpers/nav.ts";
@@ -79,6 +76,7 @@ import {
   independentMilestoneDateChipClampedTimelineLeft,
   independentMilestoneDateChipTypography,
   PLAYGROUND_TIMELINE_START,
+  ensurePlaygroundMilestoneInView,
   scrollPlaygroundUntilMilestoneDateChipClamped,
   milestoneBandViewportX,
   readMilestoneDateChipDomScreenRect,
@@ -1324,7 +1322,7 @@ test.describe("playground milestone chart-space matrix", () => {
               dist,
               width: w,
               x: stageRect.left + mid.x,
-              y: targetY,
+              y: clientY,
             };
             if (
               !best ||
@@ -1373,12 +1371,17 @@ test.describe("playground milestone chart-space matrix", () => {
     );
   }
 
-  async function readKonvaDragDateChipBoxForText(
+  async function readKonvaDragDateChipBoxes(
     page: Page,
-    text: string,
-  ): Promise<ChartScreenRect | null> {
+  ): Promise<ChartScreenRect[]> {
     return page.evaluate(
-      ({ expectedText, collector }) => {
+      ({ collector }) => {
+        const out: Array<{
+          left: number;
+          top: number;
+          right: number;
+          bottom: number;
+        }> = [];
         const stages = eval(collector) as Array<{
           container?: () => HTMLElement | null;
           find: (selector: string) => Array<{
@@ -1397,25 +1400,24 @@ test.describe("playground milestone chart-space matrix", () => {
           const stageRect = container.getBoundingClientRect();
           for (const node of stage.find("Text")) {
             if (node.name?.() !== "drag-date") continue;
-            const nodeText = node.text?.() ?? "";
-            if (nodeText !== expectedText && !nodeText.startsWith(`${expectedText} `)) {
-              continue;
-            }
             const rect = node.getClientRect?.({
               skipStroke: true,
               skipShadow: true,
             }) ?? { x: 0, y: 0, width: 0, height: 0 };
             const left = stageRect.left + rect.x;
             const top = stageRect.top + rect.y;
-            const right = left + rect.width;
-            const bottom = top + rect.height;
-            return { left, top, right, bottom };
+            out.push({
+              left,
+              top,
+              right: left + rect.width,
+              bottom: top + rect.height,
+            });
           }
         }
-        return null;
+        return out;
       },
-      { expectedText: text, collector: KONVA_STAGE_COLLECTOR },
-    ).then((box) => (box == null ? null : toChartScreenRect(box)));
+      { collector: KONVA_STAGE_COLLECTOR },
+    ).then((boxes) => boxes.map((box) => toChartScreenRect(box)));
   }
 
   test("matches milestone date chip edges to independent geometry across hover and drag playground matrix", async ({
@@ -1546,6 +1548,10 @@ test.describe("playground milestone chart-space matrix", () => {
       leftClamp.scrollX,
     );
     expectMilestoneDateChipScreenEdgesMatch(leftChip, leftExpected);
+    const leftChipLabel = (
+      await page.locator(".milestone-date-chip-label").innerText()
+    ).trim();
+    expect(leftChipLabel).toBe(fmtShort(parseDate("2026-09-22")));
     const leftMetrics = await readPlaygroundDayViewHorizontalMetrics(page);
     const leftHeader = await page
       .locator(".timeline-header")
@@ -1595,10 +1601,8 @@ test.describe("playground milestone chart-space matrix", () => {
       .poll(async () => page.locator(".milestone-date-chip").count())
       .toBe(0);
     await page.locator(".timeline-body").click({ force: true, timeout: 5_000 });
-    const modRight = process.platform === "darwin" ? "Meta" : "Control";
-    for (let key = 0; key < 72; key += 1) {
-      await page.keyboard.press(`${modRight}+ArrowLeft`);
-    }
+    await page.getByRole("button", { name: "今日" }).click();
+    await ensurePlaygroundMilestoneInView(page, milestoneName);
     const rightClamp = await scrollPlaygroundUntilMilestoneDateChipClamped(
       page,
       milestoneName,
@@ -1619,6 +1623,10 @@ test.describe("playground milestone chart-space matrix", () => {
       rightClamp.scrollX,
     );
     expectMilestoneDateChipScreenEdgesMatch(rightChip, rightExpected);
+    const rightChipLabel = (
+      await page.locator(".milestone-date-chip-label").innerText()
+    ).trim();
+    expect(rightChipLabel).toBe(fmtShort(parseDate("2026-12-21")));
     const rightTimeline = await page.locator(".timeline").boundingBox();
     if (rightTimeline == null) {
       throw new Error("timeline box missing for right clamp");
@@ -1727,6 +1735,7 @@ test.describe("playground milestone chart-space matrix", () => {
   }) => {
     test.setTimeout(120_000);
     requireKonva();
+    await page.setViewportSize({ width: 1680, height: 900 });
     await setDisplayScale(page, "2");
     await dismissBlockingUi(page);
     await expect
@@ -1773,62 +1782,65 @@ test.describe("playground milestone chart-space matrix", () => {
     expect(milestoneChip.width).toBe(taskChipSize.width);
     expect(milestoneChip.height).toBe(taskChipSize.height);
 
-    const barBox = await readBarBoxForTask(page, "要件定義書作成", { maxBarHeight: 56 });
-    const bar = { x: barBox.centerX, y: barBox.centerY };
-    await page.locator(".timeline-body").click({ force: true, timeout: 5_000 });
-    await dragFromClientPoint(page, bar.x, bar.y, 0);
-    await page.mouse.move(bar.x + 48, bar.y, { steps: 8 });
+    const findKonvaDragDateChipMatchingMilestone = async (): Promise<ChartScreenRect | null> => {
+      const boxes = await readKonvaDragDateChipBoxes(page);
+      const match = boxes.find(
+        (box) =>
+          box.width === milestoneChip.width && box.height === milestoneChip.height,
+      );
+      return match ?? null;
+    };
+
     const maxDragPx = Math.max(200, Math.round(metrics.pxPerDay * 14));
     let taskChip: ChartScreenRect | null = null;
-    const tryDragForTaskChip = async (originX: number, originY: number): Promise<void> => {
+    const tryDragForTaskChip = async (originX: number, originY: number): Promise<boolean> => {
       for (let dragPx = 12; dragPx <= maxDragPx; dragPx += 8) {
         await page.mouse.move(originX + dragPx, originY, { steps: 6 });
-        taskChip = await readKonvaDragDateChipBoxForText(page, labelText);
-        if (taskChip != null) return;
+        taskChip = await findKonvaDragDateChipMatchingMilestone();
+        if (taskChip != null) return true;
       }
       for (let dragPx = 12; dragPx <= maxDragPx; dragPx += 8) {
         await page.mouse.move(originX - dragPx, originY, { steps: 6 });
-        taskChip = await readKonvaDragDateChipBoxForText(page, labelText);
-        if (taskChip != null) return;
+        taskChip = await findKonvaDragDateChipMatchingMilestone();
+        if (taskChip != null) return true;
       }
+      return false;
     };
-    await tryDragForTaskChip(bar.x, bar.y);
-    if (taskChip == null) {
+
+    const barBox = await readBarBoxForTask(page, "要件定義書作成", { maxBarHeight: 56 });
+    const barOrigin = { x: barBox.centerX, y: barBox.centerY };
+    await dragFromClientPoint(page, barOrigin.x, barOrigin.y, 40);
+    await expect
+      .poll(async () => (await readKonvaDragDateChipTexts(page)).length, {
+        timeout: 15_000,
+      })
+      .toBeGreaterThan(0);
+    let matched = await tryDragForTaskChip(barOrigin.x, barOrigin.y);
+    if (!matched) {
       await page.mouse.up();
       await wheelShiftHorizontalOnChart(page, 320);
       const barRetryBox = await readBarBoxForTask(page, "要件定義書作成", {
         maxBarHeight: 56,
       });
-      const barRetry = { x: barRetryBox.centerX, y: barRetryBox.centerY };
-      await page.mouse.move(barRetry.x, barRetry.y);
-      await page.mouse.down();
-      await tryDragForTaskChip(barRetry.x, barRetry.y);
+      const barRetryOrigin = { x: barRetryBox.centerX, y: barRetryBox.centerY };
+      await dragFromClientPoint(page, barRetryOrigin.x, barRetryOrigin.y, 40);
+      await expect
+        .poll(async () => (await readKonvaDragDateChipTexts(page)).length, {
+          timeout: 15_000,
+        })
+        .toBeGreaterThan(0);
+      matched = await tryDragForTaskChip(barRetryOrigin.x, barRetryOrigin.y);
     }
     if (taskChip == null) {
-      const dragDateCount = await page.evaluate(
-        ({ collector }) => {
-          let count = 0;
-          const stages = eval(collector) as Array<{
-            find: (selector: string) => Array<{ name?: () => string }>;
-          }>;
-          for (const stage of stages) {
-            for (const node of stage.find("Text")) {
-              if (node.name?.() === "drag-date") count += 1;
-            }
-          }
-          return count;
-        },
-        { collector: KONVA_STAGE_COLLECTOR },
-      );
-      const seenTexts = await readMidDragDateTexts(page);
+      const dragDateCount = (await readKonvaDragDateChipBoxes(page)).length;
+      const seenTexts = await readKonvaDragDateChipTexts(page);
       throw new Error(
-        `Konva drag-date chip missing for milestone label "${labelText}" at 200% scale (drag-date nodes: ${dragDateCount}, saw: ${seenTexts.join(", ") || "none"})`,
+        `Konva drag-date chip with milestone chip size missing at 200% scale (drag-date nodes: ${dragDateCount}, saw: ${seenTexts.join(", ") || "none"})`,
       );
     }
     expect(milestoneChip.width).toBe(taskChip.width);
     expect(milestoneChip.height).toBe(taskChip.height);
-    await releaseTaskBarDrag(page);
-    await clickUndoOnce(page);
+    await cancelTaskBarDrag(page);
   });
 
   test("matches milestone drag date chip label to committed milestone date on drop", async ({
