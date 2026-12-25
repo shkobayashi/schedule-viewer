@@ -67,7 +67,7 @@ export function ChartLinkBubbles({
   hoveredBubbleIdRef,
   bubbleBorderWidth = "standard",
 }: ChartLinkBubblesProps) {
-  const chartSpace = useChartSpace();
+  useChartSpace();
   // linkPolylines の points の x はチャート表示座標（scrollX 適用済み）。日付×pxPerDay や scrollX の引き算で x を作り直さない。
   const layoutEnv = useMemo(
     () =>
@@ -83,7 +83,6 @@ export function ChartLinkBubbles({
       }),
     [
       bubblesHidden,
-      chartSpace,
       collapsedBubbleIds,
       linkPolylines,
       scrollX,

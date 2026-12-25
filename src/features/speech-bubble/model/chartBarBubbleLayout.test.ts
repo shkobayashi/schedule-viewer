@@ -49,7 +49,15 @@ function barEnvWithAnchorX(
 ) {
   const right = anchorX + barWidth;
   const liveAnchors = new Map([
-    [TASK, { x: anchorX, right, linkRight: Math.max(anchorX + 6, right) }],
+    [
+      TASK,
+      {
+        x: anchorX,
+        right,
+        y: 9,
+        linkRight: Math.max(anchorX + 6, right),
+      },
+    ],
   ]);
   return chartBarBubbleLayoutEnvFromTimeline({
     rows: [taskRow(0)],

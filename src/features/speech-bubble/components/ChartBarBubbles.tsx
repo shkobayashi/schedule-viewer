@@ -79,7 +79,7 @@ export function ChartBarBubbles({
   hoveredBubbleIdRef,
   bubbleBorderWidth = "standard",
 }: ChartBarBubblesProps) {
-  const chartSpace = useChartSpace();
+  useChartSpace();
   // liveAnchors の x/right はチャート表示座標（scrollX 適用済み）。日付×pxPerDay や scrollX の引き算で x を作り直さない。
   const layoutEnv = useMemo(
     () =>
@@ -102,7 +102,6 @@ export function ChartBarBubbles({
     [
       barHeight,
       bubblesHidden,
-      chartSpace,
       collapsedBubbleIds,
       liveAnchors,
       rowHeight,
