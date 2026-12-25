@@ -1060,14 +1060,14 @@ mod tests {
     fn bar_tentative_pattern_in_xlsx() {
         let mut payload = minimal_payload();
         payload.shapes[0].pattern = "tentative".into();
-        payload.shapes[0].pattern_fore_rgb = Some("818492".into());
+        payload.shapes[0].pattern_fore_rgb = Some("adb1c4".into());
         let bytes = write_excel_bytes(&payload).expect("write");
         let bar_block = bar_anchor_blocks(&drawing_xml(&bytes))
             .into_iter()
             .next()
             .expect("bar");
         assert!(bar_block.contains("pct20"));
-        assert!(bar_block.contains("val=\"818492\""));
+        assert!(bar_block.contains("val=\"adb1c4\""));
     }
 
     #[test]
