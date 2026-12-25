@@ -1067,7 +1067,7 @@ mod tests {
             .next()
             .expect("bar");
         assert!(bar_block.contains("pct20"));
-        assert!(bar_block.contains("val=\"adb1c4\""));
+        assert!(bar_block.contains("val=\"ADB1C4\""));
     }
 
     #[test]
