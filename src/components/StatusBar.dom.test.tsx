@@ -28,6 +28,7 @@ function renderBar(saveHint: string | null) {
 }
 
 describe("StatusBar save hint", () => {
+  // feature: NAV-09
   it("shows the mac and windows save hint text", () => {
     const { unmount } = render(
       <StatusBar
@@ -56,6 +57,7 @@ describe("StatusBar save hint", () => {
     expect(screen.getByRole("note")).toHaveTextContent("保存は ☰ または Ctrl+S");
   });
 
+  // feature: NAV-09
   it("omits the hint when saveHint is absent", () => {
     renderBar(null);
     expect(screen.queryByRole("note")).not.toBeInTheDocument();

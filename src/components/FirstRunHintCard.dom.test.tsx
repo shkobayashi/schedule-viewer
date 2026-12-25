@@ -42,6 +42,7 @@ function renderCard(
 }
 
 describe("FirstRunHintCard", () => {
+  // feature: NAV-09
   it("shows the sample heading, three items, and two prepare buttons", () => {
     const actions = renderCard();
     expect(screen.getByText("はじめての起動")).toBeInTheDocument();
@@ -58,6 +59,7 @@ describe("FirstRunHintCard", () => {
     expect(screen.getByText(/Ctrl\+S/)).toBeInTheDocument();
   });
 
+  // feature: NAV-09
   it("switches the heading when a file is open instead of the sample", () => {
     renderCard({ showingSample: false, commandKey: true });
     expect(
@@ -70,6 +72,7 @@ describe("FirstRunHintCard", () => {
     expect(screen.getByText(/⌘S/)).toBeInTheDocument();
   });
 
+  // feature: NAV-09
   it("keeps the card and disables only the finished guide action", () => {
     const actions = renderCard({
       checklist: { prepareSchedule: false, guide: true, mcp: false },
@@ -84,6 +87,7 @@ describe("FirstRunHintCard", () => {
     expect(actions.onOpenGuide).not.toHaveBeenCalled();
   });
 
+  // feature: NAV-09
   it("keeps open-json enabled after prepare is checked until a file is opened", () => {
     renderCard({
       checklist: { prepareSchedule: true, guide: false, mcp: false },
@@ -93,6 +97,7 @@ describe("FirstRunHintCard", () => {
     expect(screen.getByRole("button", { name: "ある JSON を開く" })).toBeEnabled();
   });
 
+  // feature: NAV-09
   it("disables open-json when a file is already open or the opener is blocked", () => {
     const { unmount } = render(
       <FirstRunHintCard
@@ -115,18 +120,21 @@ describe("FirstRunHintCard", () => {
     expect(screen.getByRole("button", { name: "LLM で作る" })).toBeEnabled();
   });
 
+  // feature: NAV-09
   it("dismisses from the close button", () => {
     const actions = renderCard();
     fireEvent.click(screen.getByRole("button", { name: "閉じる" }));
     expect(actions.onDismiss).toHaveBeenCalledOnce();
   });
 
+  // feature: NAV-09
   it("dismisses when Escape is pressed", () => {
     const actions = renderCard();
     fireEvent.keyDown(window, { key: "Escape" });
     expect(actions.onDismiss).toHaveBeenCalledOnce();
   });
 
+  // feature: NAV-09
   it("shows the try-llm prompt after mcp is checked", () => {
     renderCard({
       checklist: { prepareSchedule: false, guide: false, mcp: true },

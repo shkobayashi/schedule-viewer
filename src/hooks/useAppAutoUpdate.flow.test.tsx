@@ -156,6 +156,7 @@ describe("application update flow", () => {
     vi.useRealTimers();
   });
 
+  // feature: SET-06
   it("TC-SET-06d: does not check for updates until the backend asks", async () => {
     render(<UpdateFlowProbe />);
     fireEvent.click(screen.getByRole("button", { name: "起動完了" }));
@@ -167,6 +168,7 @@ describe("application update flow", () => {
     expect(checkMock).not.toHaveBeenCalled();
   });
 
+  // feature: SET-06
   it("TC-SET-06e: shows an offer after startup when a same-major update exists", async () => {
     localStorage.setItem(AUTO_UPDATE_LS_KEY, "on");
     checkMock.mockResolvedValue(makeUpdate("1.4.2"));
@@ -187,6 +189,7 @@ describe("application update flow", () => {
     expect(screen.getByTestId("corner")).toHaveTextContent("yes");
   });
 
+  // feature: SET-06
   it("TC-SET-06k: ignores a newer major on automatic check", async () => {
     localStorage.setItem(AUTO_UPDATE_LS_KEY, "on");
     const rejected = makeUpdate("2.0.0");
@@ -200,6 +203,7 @@ describe("application update flow", () => {
     expect(screen.getByTestId("phase")).toHaveTextContent("idle");
   });
 
+  // feature: SET-06
   it("TC-SET-06m: manual check with no update shows the latest message", async () => {
     checkMock.mockResolvedValue(null);
     render(<UpdateFlowProbe startupSettled />);
@@ -209,6 +213,7 @@ describe("application update flow", () => {
     });
   });
 
+  // feature: SET-06
   it("TC-SET-06m2: manual check with an update shows the same offer as startup", async () => {
     checkMock.mockResolvedValue(makeUpdate("1.4.3"));
     render(<UpdateFlowProbe startupSettled />);
@@ -219,6 +224,7 @@ describe("application update flow", () => {
     expect(screen.getByTestId("message")).toHaveTextContent("バージョン 1.4.3 があります");
   });
 
+  // feature: SET-06
   it("TC-SET-06m3: manual check shows a failure message when check throws", async () => {
     checkMock.mockRejectedValue(new Error("network down"));
     render(<UpdateFlowProbe startupSettled />);
@@ -229,6 +235,7 @@ describe("application update flow", () => {
     expect(screen.getByTestId("settings-panel")).toHaveTextContent("no");
   });
 
+  // feature: SET-06
   it("TC-SET-06m4: manual check treats missing platform as latest on non-Windows", async () => {
     checkMock.mockRejectedValue(
       new Error("Could not fetch a valid release JSON from the remote"),
@@ -240,6 +247,7 @@ describe("application update flow", () => {
     });
   });
 
+  // feature: SET-06
   it("TC-SET-06t: manual check redirects Windows stable users to the Store message", async () => {
     vi.stubGlobal("navigator", {
       platform: "Win32",
@@ -258,6 +266,7 @@ describe("application update flow", () => {
     vi.unstubAllGlobals();
   });
 
+  // feature: SET-06
   it("TC-SET-06n: hides the corner notice in settings until the updates section is open", async () => {
     checkMock.mockResolvedValue(makeUpdate("1.4.2"));
     render(
@@ -279,6 +288,7 @@ describe("application update flow", () => {
     });
   });
 
+  // feature: SET-06
   it("TC-SET-06c: syncs update UI from other windows through application-update-ui-sync", async () => {
     render(<UpdateFlowProbe startupSettled />);
     emitBackendEvent("application-update-ui-sync", {
@@ -294,6 +304,7 @@ describe("application update flow", () => {
     expect(checkMock).not.toHaveBeenCalled();
   });
 
+  // feature: SET-07
   it("TC-SET-07: shows the version on display, members, and updates in settings", async () => {
     render(
       <SettingsDialog

@@ -127,6 +127,7 @@ describe("App flows (Issue 548 coverage)", () => {
     localStorage.clear();
   });
 
+  // feature: FILE-02, FILE-06, EDIT-06, EDIT-09, EDIT-10, EDIT-21, EDIT-23, FILTER-01, HIER-01, NAV-02, SET-01, SET-06, VIEW-03, EXPORT-01, CMD-01, VIEW-04
   it("runs 保存 from the command palette after an edit", async () => {
     const path = "/tmp/flows/save/plan.json";
     const canonical = canonicalText(readRegressionText("smoke.schedule.json"));
@@ -146,6 +147,7 @@ describe("App flows (Issue 548 coverage)", () => {
     });
   });
 
+  // feature: FILE-02, FILE-06, EDIT-06, EDIT-09, EDIT-10, EDIT-21, EDIT-23, FILTER-01, HIER-01, NAV-02, SET-01, SET-06, VIEW-03, EXPORT-01, CMD-01, VIEW-04
   it("opens JSON, shortcuts, and guide from the command palette", async () => {
     const path = "/tmp/flows/palette/plan.json";
     const canonical = canonicalText(readRegressionText("smoke.schedule.json"));
@@ -179,6 +181,7 @@ describe("App flows (Issue 548 coverage)", () => {
     expect(await screen.findByRole("dialog", { name: "操作の案内" })).toBeInTheDocument();
   });
 
+  // feature: FILE-02, FILE-06, EDIT-06, EDIT-09, EDIT-10, EDIT-21, EDIT-23, FILTER-01, HIER-01, NAV-02, SET-01, SET-06, VIEW-03, EXPORT-01, CMD-01, VIEW-04
   it("cancels タスク追加 without changing the row count", async () => {
     const path = "/tmp/flows/add/plan.json";
     const canonical = canonicalText(readRegressionText("smoke.schedule.json"));
@@ -191,6 +194,7 @@ describe("App flows (Issue 548 coverage)", () => {
     expect(document.querySelectorAll(".sidebar-row.task").length).toBe(before);
   });
 
+  // feature: FILE-02, FILE-06, EDIT-06, EDIT-09, EDIT-10, EDIT-21, EDIT-23, FILTER-01, HIER-01, NAV-02, SET-01, SET-06, VIEW-03, EXPORT-01, CMD-01, VIEW-04
   it("deletes a task after confirm and restores it with undo", async () => {
     const path = "/tmp/flows/delete/plan.json";
     const canonical = canonicalText(readRegressionText("smoke.schedule.json"));
@@ -205,6 +209,7 @@ describe("App flows (Issue 548 coverage)", () => {
     await waitFor(() => expect(screen.getByText("設計")).toBeInTheDocument());
   });
 
+  // feature: FILE-02, FILE-06, EDIT-06, EDIT-09, EDIT-10, EDIT-21, EDIT-23, FILTER-01, HIER-01, NAV-02, SET-01, SET-06, VIEW-03, EXPORT-01, CMD-01, VIEW-04
   it("shows bulk edit then one selection discards the bulk panel", async () => {
     const path = "/tmp/flows/bulk/plan.json";
     const canonical = canonicalText(readRegressionText("smoke.schedule.json"));
@@ -222,6 +227,7 @@ describe("App flows (Issue 548 coverage)", () => {
     await waitFor(() => expect(screen.queryByText("2件を選択中")).toBeNull());
   });
 
+  // feature: FILE-02, FILE-06, EDIT-06, EDIT-09, EDIT-10, EDIT-21, EDIT-23, FILTER-01, HIER-01, NAV-02, SET-01, SET-06, VIEW-03, EXPORT-01, CMD-01, VIEW-04
   it("stores compact row density and applies 26px task row height", async () => {
     const path = "/tmp/flows/density/plan.json";
     const canonical = canonicalText(readRegressionText("smoke.schedule.json"));
@@ -254,6 +260,7 @@ describe("App flows (Issue 548 coverage)", () => {
     expect(localStorage.getItem(ROW_DENSITY_LS_KEY)).toBeNull();
   });
 
+  // feature: SET-01
   it("TC-SET-11: bubble border width offers 細い 標準 太い and 標準 is selected", async () => {
     const path = "/tmp/flows/border-width/plan.json";
     const canonical = canonicalText(readRegressionText("smoke.schedule.json"));
@@ -272,6 +279,7 @@ describe("App flows (Issue 548 coverage)", () => {
     expect((borderSelect as HTMLSelectElement).value).toBe("standard");
   });
 
+  // feature: SET-01, EDIT-24
   it("TC-SET-11h: bubble border width thick survives reopen from open-windows state", async () => {
     const path = "/tmp/flows/border-width/reopen.json";
     const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
@@ -355,6 +363,7 @@ describe("App flows (Issue 548 coverage)", () => {
     expect(document.querySelectorAll(".sidebar-bubbles-overlay .sidebar-bubble")).toHaveLength(1);
   }, 15000);
 
+  // feature: SET-01, EDIT-24
   it("TC-SET-11i: standard border stays 1px and 1.5 at display scale 2 and thick becomes 5px", async () => {
     const path = "/tmp/flows/border-width/scale2.json";
     const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
@@ -431,6 +440,7 @@ describe("App flows (Issue 548 coverage)", () => {
     expect(document.querySelectorAll(".sidebar-bubbles-overlay .sidebar-bubble")).toHaveLength(1);
   }, 15000);
 
+  // feature: FILE-02, FILE-06, EDIT-06, EDIT-09, EDIT-10, EDIT-21, EDIT-23, FILTER-01, HIER-01, NAV-02, SET-01, SET-06, VIEW-03, EXPORT-01, CMD-01, VIEW-04
   it("opens the shortcuts dialog from the status bar", async () => {
     const path = "/tmp/flows/status/plan.json";
     const canonical = canonicalText(readRegressionText("smoke.schedule.json"));
@@ -441,6 +451,7 @@ describe("App flows (Issue 548 coverage)", () => {
     ).toBeInTheDocument();
   });
 
+  // feature: FILE-02, FILE-06, EDIT-06, EDIT-09, EDIT-10, EDIT-21, EDIT-23, FILTER-01, HIER-01, NAV-02, SET-01, SET-06, VIEW-03, EXPORT-01, CMD-01, VIEW-04
   it("keeps the schedule date while redo is pressed with settings open", async () => {
     const path = "/tmp/flows/redo-settings/plan.json";
     const canonical = canonicalText(readRegressionText("smoke.schedule.json"));
@@ -461,6 +472,7 @@ describe("App flows (Issue 548 coverage)", () => {
     pressKey(screen.getByRole("dialog", { name: "設定" }), { key: "Escape" });
   });
 
+  // feature: FILE-02, FILE-06, EDIT-06, EDIT-09, EDIT-10, EDIT-21, EDIT-23, FILTER-01, HIER-01, NAV-02, SET-01, SET-06, VIEW-03, EXPORT-01, CMD-01, VIEW-04
   it("applies hierarchy rename and saves serialized outline keys", async () => {
     const path = "/tmp/flows/hierarchy/plan.json";
     const text = readFileSync(join(repoRoot, "examples/hierarchy/levels-3.schedule.json"), "utf8");
@@ -488,6 +500,7 @@ describe("App flows (Issue 548 coverage)", () => {
     expect(String(saveCall?.[1]?.contents)).toContain("グループ改");
   });
 
+  // feature: FILE-02, FILE-06, EDIT-06, EDIT-09, EDIT-10, EDIT-21, EDIT-23, FILTER-01, HIER-01, NAV-02, SET-01, SET-06, VIEW-03, EXPORT-01, CMD-01, VIEW-04
   it("writes a tag edit into saved JSON from the detail panel", async () => {
     const path = "/tmp/flows/tags/plan.json";
     const canonical = canonicalText(readRegressionText("smoke.schedule.json"));
@@ -509,6 +522,7 @@ describe("App flows (Issue 548 coverage)", () => {
     expect(String(saveCall?.[1]?.contents)).toContain("回帰タグ");
   });
 
+  // feature: FILE-02, FILE-06, EDIT-06, EDIT-09, EDIT-10, EDIT-21, EDIT-23, FILTER-01, HIER-01, NAV-02, SET-01, SET-06, VIEW-03, EXPORT-01, CMD-01, VIEW-04
   it("shows no-update UI when the updater returns null", async () => {
     const path = "/tmp/flows/updater/plan.json";
     const canonical = canonicalText(readRegressionText("smoke.schedule.json"));
@@ -521,6 +535,7 @@ describe("App flows (Issue 548 coverage)", () => {
     );
   });
 
+  // feature: FILE-02, FILE-06, EDIT-06, EDIT-09, EDIT-10, EDIT-21, EDIT-23, FILTER-01, HIER-01, NAV-02, SET-01, SET-06, VIEW-03, EXPORT-01, CMD-01, VIEW-04
   it("opens the diff column from the command palette after an edit", async () => {
     const path = "/tmp/flows/diff-palette/plan.json";
     const canonical = canonicalText(readRegressionText("smoke.schedule.json"));
@@ -536,6 +551,7 @@ describe("App flows (Issue 548 coverage)", () => {
     expect(await screen.findByRole("region", { name: "差分" })).toBeInTheDocument();
   });
 
+  // feature: FILE-02, FILE-06, EDIT-06, EDIT-09, EDIT-10, EDIT-21, EDIT-23, FILTER-01, HIER-01, NAV-02, SET-01, SET-06, VIEW-03, EXPORT-01, CMD-01, VIEW-04
   it("toggles the filter panel from the toolbar", async () => {
     const path = "/tmp/flows/filter/plan.json";
     const canonical = canonicalText(readRegressionText("smoke.schedule.json"));
@@ -548,6 +564,7 @@ describe("App flows (Issue 548 coverage)", () => {
     await waitFor(() => expect(filter).toHaveAttribute("aria-expanded", "false"));
   });
 
+  // feature: FILE-02, FILE-06, EDIT-06, EDIT-09, EDIT-10, EDIT-21, EDIT-23, FILTER-01, HIER-01, NAV-02, SET-01, SET-06, VIEW-03, EXPORT-01, CMD-01, VIEW-04
   it("undoes an edit from the command palette", async () => {
     const path = "/tmp/flows/undo-palette/plan.json";
     const canonical = canonicalText(readRegressionText("smoke.schedule.json"));
@@ -566,6 +583,7 @@ describe("App flows (Issue 548 coverage)", () => {
     await waitFor(() => expect(end).toHaveValue(before));
   });
 
+  // feature: FILE-02, FILE-06, EDIT-06, EDIT-09, EDIT-10, EDIT-21, EDIT-23, FILTER-01, HIER-01, NAV-02, SET-01, SET-06, VIEW-03, EXPORT-01, CMD-01, VIEW-04
   it("shows lineage for the selected task", async () => {
     const path = "/tmp/flows/lineage/plan.json";
     const canonical = canonicalText(readRegressionText("smoke.schedule.json"));
@@ -577,6 +595,7 @@ describe("App flows (Issue 548 coverage)", () => {
     );
   });
 
+  // feature: FILE-02, FILE-06, EDIT-06, EDIT-09, EDIT-10, EDIT-21, EDIT-23, FILTER-01, HIER-01, NAV-02, SET-01, SET-06, VIEW-03, EXPORT-01, CMD-01, VIEW-04
   it("switches the timeline tier from the toolbar", async () => {
     const path = "/tmp/flows/tier/plan.json";
     const canonical = canonicalText(readRegressionText("smoke.schedule.json"));
@@ -591,6 +610,7 @@ describe("App flows (Issue 548 coverage)", () => {
     );
   });
 
+  // feature: FILE-02, FILE-06, EDIT-06, EDIT-09, EDIT-10, EDIT-21, EDIT-23, FILTER-01, HIER-01, NAV-02, SET-01, SET-06, VIEW-03, EXPORT-01, CMD-01, VIEW-04
   it("adds a milestone from the split add menu", async () => {
     const path = "/tmp/flows/milestone/plan.json";
     const canonical = canonicalText(readRegressionText("smoke.schedule.json"));
@@ -601,6 +621,7 @@ describe("App flows (Issue 548 coverage)", () => {
     expect(await screen.findByRole("dialog", { name: "マイルストン追加" })).toBeInTheDocument();
   });
 
+  // feature: FILE-02, FILE-06, EDIT-06, EDIT-09, EDIT-10, EDIT-21, EDIT-23, FILTER-01, HIER-01, NAV-02, SET-01, SET-06, VIEW-03, EXPORT-01, CMD-01, VIEW-04
   it("duplicates the selected task from the command palette", async () => {
     const path = "/tmp/flows/duplicate/plan.json";
     const canonical = canonicalText(readRegressionText("smoke.schedule.json"));
@@ -614,6 +635,7 @@ describe("App flows (Issue 548 coverage)", () => {
     expect(await screen.findByRole("dialog", { name: "タスクを複製" })).toBeInTheDocument();
   });
 
+  // feature: FILE-02, FILE-06, EDIT-06, EDIT-09, EDIT-10, EDIT-21, EDIT-23, FILTER-01, HIER-01, NAV-02, SET-01, SET-06, VIEW-03, EXPORT-01, CMD-01, VIEW-04
   it("increases display scale from settings", async () => {
     const path = "/tmp/flows/scale/plan.json";
     const canonical = canonicalText(readRegressionText("smoke.schedule.json"));
@@ -641,6 +663,7 @@ describe("App flows (Issue 548 coverage)", () => {
     pressKey(settings, { key: "Escape" });
   });
 
+  // feature: FILE-02, FILE-06, EDIT-06, EDIT-09, EDIT-10, EDIT-21, EDIT-23, FILTER-01, HIER-01, NAV-02, SET-01, SET-06, VIEW-03, EXPORT-01, CMD-01, VIEW-04
   it("opens the HTML export dialog from the menu", async () => {
     const path = "/tmp/flows/export-html/plan.json";
     const canonical = canonicalText(readRegressionText("smoke.schedule.json"));
@@ -651,6 +674,7 @@ describe("App flows (Issue 548 coverage)", () => {
     expect(await screen.findByRole("dialog", { name: "書き出し" })).toBeInTheDocument();
   });
 
+  // feature: FILE-02, FILE-06, EDIT-06, EDIT-09, EDIT-10, EDIT-21, EDIT-23, FILTER-01, HIER-01, NAV-02, SET-01, SET-06, VIEW-03, EXPORT-01, CMD-01, VIEW-04
   it("opens JSON from the file menu", async () => {
     const path = "/tmp/flows/menu-json/plan.json";
     const canonical = canonicalText(readRegressionText("smoke.schedule.json"));
@@ -663,6 +687,7 @@ describe("App flows (Issue 548 coverage)", () => {
     ).toBeInTheDocument();
   });
 
+  // feature: FILE-02, FILE-06, EDIT-06, EDIT-09, EDIT-10, EDIT-21, EDIT-23, FILTER-01, HIER-01, NAV-02, SET-01, SET-06, VIEW-03, EXPORT-01, CMD-01, VIEW-04
   it("focuses the detail name field from the edit palette command", async () => {
     const path = "/tmp/flows/edit-palette/plan.json";
     const canonical = canonicalText(readRegressionText("smoke.schedule.json"));
@@ -677,6 +702,7 @@ describe("App flows (Issue 548 coverage)", () => {
     await waitFor(() => expect(nameInput).toHaveFocus());
   });
 
+  // feature: FILE-02, FILE-06, EDIT-06, EDIT-09, EDIT-10, EDIT-21, EDIT-23, FILTER-01, HIER-01, NAV-02, SET-01, SET-06, VIEW-03, EXPORT-01, CMD-01, VIEW-04
   it("steps display scale in from the keyboard shortcut", async () => {
     const path = "/tmp/flows/scale-keys/plan.json";
     const canonical = canonicalText(readRegressionText("smoke.schedule.json"));
@@ -703,6 +729,7 @@ describe("App flows (Issue 548 coverage)", () => {
     expect(localStorage.getItem(DISPLAY_SCALE_LS_KEY)).toBe("1");
   });
 
+  // feature: FILE-02, FILE-06, EDIT-06, EDIT-09, EDIT-10, EDIT-21, EDIT-23, FILTER-01, HIER-01, NAV-02, SET-01, SET-06, VIEW-03, EXPORT-01, CMD-01, VIEW-04
   it("adds a TODO line and persists it on save", async () => {
     const path = "/tmp/flows/todo/plan.json";
     const canonical = canonicalText(readRegressionText("smoke.schedule.json"));
@@ -727,6 +754,7 @@ describe("App flows (Issue 548 coverage)", () => {
     expect(String(saveCall?.[1]?.contents)).toContain("回帰TODO");
   });
 
+  // feature: FILE-02, FILE-06, EDIT-06, EDIT-09, EDIT-10, EDIT-21, EDIT-23, FILTER-01, HIER-01, NAV-02, SET-01, SET-06, VIEW-03, EXPORT-01, CMD-01, VIEW-04
   it("opens the task note from the command palette", async () => {
     const path = "/tmp/flows/note/plan.json";
     const canonical = canonicalText(readRegressionText("smoke.schedule.json"));
@@ -740,6 +768,7 @@ describe("App flows (Issue 548 coverage)", () => {
     expect(await screen.findByLabelText("ノート")).toBeInTheDocument();
   });
 
+  // feature: FILE-02, FILE-06, EDIT-06, EDIT-09, EDIT-10, EDIT-21, EDIT-23, FILTER-01, HIER-01, NAV-02, SET-01, SET-06, VIEW-03, EXPORT-01, CMD-01, VIEW-04
   it("enters link mode from the command palette", async () => {
     const path = "/tmp/flows/link/plan.json";
     const canonical = canonicalText(readRegressionText("smoke.schedule.json"));
@@ -757,6 +786,7 @@ describe("App flows (Issue 548 coverage)", () => {
     );
   });
 
+  // feature: FILE-02, FILE-06, EDIT-06, EDIT-09, EDIT-10, EDIT-21, EDIT-23, FILTER-01, HIER-01, NAV-02, SET-01, SET-06, VIEW-03, EXPORT-01, CMD-01, VIEW-04
   it("steps display scale out from the keyboard shortcut", async () => {
     const path = "/tmp/flows/scale-out/plan.json";
     const canonical = canonicalText(readRegressionText("smoke.schedule.json"));
@@ -783,6 +813,7 @@ describe("App flows (Issue 548 coverage)", () => {
     expect(localStorage.getItem(DISPLAY_SCALE_LS_KEY)).toBe("1.25");
   });
 
+  // feature: FILE-02, FILE-06, EDIT-06, EDIT-09, EDIT-10, EDIT-21, EDIT-23, FILTER-01, HIER-01, NAV-02, SET-01, SET-06, VIEW-03, EXPORT-01, CMD-01, VIEW-04
   it("runs redo from the command palette after an edit", async () => {
     const path = "/tmp/flows/redo-palette/plan.json";
     const canonical = canonicalText(readRegressionText("smoke.schedule.json"));
@@ -802,6 +833,7 @@ describe("App flows (Issue 548 coverage)", () => {
     await waitFor(() => expect(screen.getByDisplayValue("設計·一時")).toBeInTheDocument());
   });
 
+  // feature: FILE-02, FILE-06, EDIT-06, EDIT-09, EDIT-10, EDIT-21, EDIT-23, FILTER-01, HIER-01, NAV-02, SET-01, SET-06, VIEW-03, EXPORT-01, CMD-01, VIEW-04
   it("opens the add-connection dialog from the detail panel", async () => {
     const path = "/tmp/flows/connection/plan.json";
     const canonical = canonicalText(readRegressionText("smoke.schedule.json"));
@@ -813,6 +845,7 @@ describe("App flows (Issue 548 coverage)", () => {
     ).toBeInTheDocument();
   });
 
+  // feature: FILE-02, FILE-06, EDIT-06, EDIT-09, EDIT-10, EDIT-21, EDIT-23, FILTER-01, HIER-01, NAV-02, SET-01, SET-06, VIEW-03, EXPORT-01, CMD-01, VIEW-04
   it("filters tasks by a tag from the filter panel", async () => {
     const path = "/tmp/flows/filter-tag/plan.json";
     const canonical = canonicalText(readRegressionText("smoke.schedule.json"));
@@ -834,6 +867,7 @@ describe("App flows (Issue 548 coverage)", () => {
     });
   });
 
+  // feature: FILE-02, FILE-06, EDIT-06, EDIT-09, EDIT-10, EDIT-21, EDIT-23, FILTER-01, HIER-01, NAV-02, SET-01, SET-06, VIEW-03, EXPORT-01, CMD-01, VIEW-04
   it("stores dark color scheme from settings", async () => {
     const path = "/tmp/flows/scheme/plan.json";
     const canonical = canonicalText(readRegressionText("smoke.schedule.json"));
@@ -847,6 +881,7 @@ describe("App flows (Issue 548 coverage)", () => {
     pressKey(settings, { key: "Escape" });
   });
 
+  // feature: FILE-02, FILE-06, EDIT-06, EDIT-09, EDIT-10, EDIT-21, EDIT-23, FILTER-01, HIER-01, NAV-02, SET-01, SET-06, VIEW-03, EXPORT-01, CMD-01, VIEW-04
   it("opens the hierarchy dialog from the toolbar", async () => {
     const path = "/tmp/flows/hierarchy-open/plan.json";
     const canonical = canonicalText(readRegressionText("smoke.schedule.json"));
@@ -857,6 +892,7 @@ describe("App flows (Issue 548 coverage)", () => {
     expect(await screen.findByRole("dialog", { name: "階層" })).toBeInTheDocument();
   });
 
+  // feature: FILE-02, FILE-06, EDIT-06, EDIT-09, EDIT-10, EDIT-21, EDIT-23, FILTER-01, HIER-01, NAV-02, SET-01, SET-06, VIEW-03, EXPORT-01, CMD-01, VIEW-04
   it("warns in the toast when export workspace skips unselected catalogs", async () => {
     const path = "/tmp/flows/export-app/plan.json";
     const canonical = canonicalText(readRegressionText("smoke.schedule.json"));

@@ -15,6 +15,7 @@ describe("timeline T5 modules", () => {
     expect(typeof TimelineChartBodyStage).toBe("function");
   });
 
+  // feature: VIEW-04, NAV-01
   it("exports T5 hooks and pure helpers", () => {
     expect(typeof useTimelineSpacePanArm).toBe("function");
     expect(typeof useTimelineMilestoneHover).toBe("function");

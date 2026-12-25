@@ -341,6 +341,7 @@ describe("App integration (Issue 548)", () => {
     localStorage.clear();
   });
 
+  // feature: HIER-06, SYNC-01, EDIT-21
   it(
     "TC-HIER-06c: hierarchy draft blocks immediate reload and stays out of the document",
     { timeout: 25_000 },
@@ -464,6 +465,7 @@ describe("App integration (Issue 548)", () => {
   },
   );
 
+  // feature: HIER-06, SYNC-01, EDIT-21
   it(
     "TC-HIER-06c: external change while the hierarchy dialog is open still asks after close",
     { timeout: 25_000 },
@@ -523,6 +525,7 @@ describe("App integration (Issue 548)", () => {
     },
   );
 
+  // feature: SET-08, FILE-10
   it("TC-SET-08m: hides 項目を編集 when workspace statuses are absent", async () => {
     const wsPath = "/tmp/regression/ws-no-status/workspace.json";
     const schedulePath = "/tmp/regression/ws-no-status/plan.json";
@@ -585,6 +588,7 @@ describe("App integration (Issue 548)", () => {
     expect(within(settings).queryByRole("button", { name: "項目を編集…" })).toBeNull();
   });
 
+  // feature: SET-10, FILE-10
   it("TC-SET-10l: shows the pinned extension and 編集用の拡張を作る without 項目を編集", async () => {
     const wsPath = "/tmp/regression/fields-ws/workspace.json";
     const schedulePath = "/tmp/regression/fields-ws/schedule.json";
@@ -606,6 +610,7 @@ describe("App integration (Issue 548)", () => {
     expect(within(settings).queryByRole("button", { name: "項目を編集…" })).toBeNull();
   });
 
+  // feature: SET-02, FILE-10
   it("TC-SET-02d: workspace member rename changes the row label and leaves the app catalog", async () => {
     const membersBefore = seedMemberCatalogStorage();
     const wsPath = "/tmp/regression/config/workspace.json";
@@ -654,6 +659,7 @@ describe("App integration (Issue 548)", () => {
     });
   });
 
+  // feature: SET-09, FILE-10
   it("TC-SET-09c: 色の一覧を作る opens the editor after the workspace reload", async () => {
     const wsPath = "/tmp/regression/ws-colors/workspace.json";
     const schedulePath = "/tmp/regression/ws-colors/plan.json";
@@ -702,6 +708,7 @@ describe("App integration (Issue 548)", () => {
     expect(within(settingsAgain).getByRole("button", { name: "項目を編集…" })).toBeEnabled();
   });
 
+  // feature: SET-10, FILE-10
   it("TC-SET-10m: create editable extension updates the settings buttons and leaves app catalogs unchanged", async () => {
     const catalogsBefore = seedFieldExtensionCatalogStorage();
     const wsPath = "/tmp/regression/fields-ws/workspace.json";
@@ -749,6 +756,7 @@ describe("App integration (Issue 548)", () => {
     expect(within(screen.getByRole("dialog", { name: "設定" })).getByText(/ピン留め: サンプル追加項目/)).toBeInTheDocument();
   });
 
+  // feature: SET-10, FILE-10
   it("TC-SET-10n: refuses a pinned plugin id and writes only the editable path", async () => {
     const wsPath = "/tmp/regression/fields-editable/workspace.json";
     const schedulePath = "/tmp/regression/fields-editable/schedule.json";
@@ -809,6 +817,7 @@ describe("App integration (Issue 548)", () => {
     expect(flow.getDisk(pinnedPath)).toBe(pinnedBefore);
   });
 
+  // feature: SET-10, FILE-10
   it("TC-SET-10o: cancel keeps the editable extension and confirm removes it from settings", async () => {
     const wsPath = "/tmp/regression/fields-delete/workspace.json";
     const schedulePath = "/tmp/regression/fields-delete/schedule.json";
@@ -924,6 +933,7 @@ describe("App integration (Issue 548)", () => {
     expect(within(orphanSection as HTMLElement).getByText("残す値")).toBeInTheDocument();
   });
 
+  // feature: FILE-07, SYNC-01
   it("TC-FILE-07g: keep local then 未保存 opens the diff against the file", async () => {
     const schedulePath = "/tmp/regression/file-07g/plan.json";
     const scheduleText = readRegressionText("smoke.schedule.json");
@@ -980,6 +990,7 @@ describe("App integration (Issue 548)", () => {
     expect(screen.queryByRole("dialog", { name: "差分" })).toBeNull();
   });
 
+  // feature: FILE-07, SYNC-01
   it("TC-FILE-07g: explicit 未保存 shows the fresh diff while the list is focused", async () => {
     const schedulePath = "/tmp/regression/file-07g-explicit/plan.json";
     const scheduleText = readRegressionText("smoke.schedule.json");
@@ -1020,6 +1031,7 @@ describe("App integration (Issue 548)", () => {
     await waitFor(() => expect(column.textContent).toMatch(/2026-04-13/));
   });
 
+  // feature: FILE-07, SYNC-01
   it("TC-FILE-07g: auto diff keeps the prior body while focused and applies after blur", async () => {
     const schedulePath = "/tmp/regression/file-07g-defer/plan.json";
     const scheduleText = readRegressionText("smoke.schedule.json");
@@ -1053,6 +1065,7 @@ describe("App integration (Issue 548)", () => {
     await waitFor(() => expect(column.textContent).toMatch(/2026-04-13/));
   });
 
+  // feature: FILE-07, SYNC-01
   it("TC-FILE-07g: explicit 未保存 replaces a queued auto diff while focused and keeps it after blur", async () => {
     const schedulePath = "/tmp/regression/file-07g-explicit-queue/plan.json";
     const scheduleText = readRegressionText("smoke.schedule.json");
@@ -1119,6 +1132,7 @@ describe("App integration (Issue 548)", () => {
     expect(flow.getDisk(schedulePath)).toBe(diskJson);
   });
 
+  // feature: FILE-07, SYNC-01
   it("TC-FILE-07: copy from the diff strip writes the diff text", async () => {
     const schedulePath = "/tmp/regression/file-07-copy/plan.json";
     const scheduleText = readRegressionText("smoke.schedule.json");
@@ -1143,6 +1157,7 @@ describe("App integration (Issue 548)", () => {
     expect(column.textContent).toBe(bodyBefore);
   });
 
+  // feature: FILE-07, SYNC-01
   it("TC-FILE-07g: explicit reload with the same body clears a queued auto diff on blur", async () => {
     const schedulePath = "/tmp/regression/file-07g-explicit-same/plan.json";
     const scheduleText = readRegressionText("smoke.schedule.json");

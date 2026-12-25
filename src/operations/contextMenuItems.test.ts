@@ -144,6 +144,7 @@ const oneTask = task("task-1");
 const oneCategory = category("cat-1", [group("group-1", [oneTask])]);
 
 describe("buildContextMenuItems", () => {
+  // feature: EDIT-11, EDIT-06, EDIT-14, EDIT-23
   it("lists edit, duplicate, note shortcut, and delete for one task", () => {
     const { items, calls } = itemsFor(
       { kind: "task", taskId: "task-1" },
@@ -173,6 +174,7 @@ describe("buildContextMenuItems", () => {
     expect(calls.openDuplicateDialog).not.toHaveBeenCalled();
   });
 
+  // feature: EDIT-11, VIEW-12, FILTER-08
   it("switches confidence and lineage labels for a tentative task on mac", () => {
     const tentative = task("task-1", "tentative");
     const { items, calls } = itemsFor(
@@ -193,6 +195,7 @@ describe("buildContextMenuItems", () => {
     expect(calls.showLineage).not.toHaveBeenCalled();
   });
 
+  // feature: EDIT-11, EDIT-09
   it("lists only delete when several tasks are selected", () => {
     const { items, calls } = itemsFor(
       { kind: "task", taskId: "task-1" },
@@ -206,6 +209,7 @@ describe("buildContextMenuItems", () => {
     expect(calls.openDuplicateDialog).not.toHaveBeenCalled();
   });
 
+  // feature: EDIT-11, EDIT-07
   it("lists only add-milestone on an empty chart", () => {
     const { items, calls } = itemsFor({
       kind: "addMilestone",
@@ -219,6 +223,7 @@ describe("buildContextMenuItems", () => {
     expect(calls.openAddMilestone).toHaveBeenCalledWith("2026-04-02", null);
   });
 
+  // feature: EDIT-11, FILTER-13
   it("offers show-only when another milestone mark is visible", () => {
     const marks = [
       milestone("ms-1", "band-1"),
@@ -245,6 +250,7 @@ describe("buildContextMenuItems", () => {
     expect(calls.setDeleteOpen).not.toHaveBeenCalled();
   });
 
+  // feature: EDIT-11, FILTER-13
   it("hides show-only when the milestone is the only visible mark", () => {
     const { items } = itemsFor(
       { kind: "milestone", milestoneId: "ms-1" },
@@ -264,6 +270,7 @@ describe("buildContextMenuItems", () => {
     expect(labelOf(items, OPERATION_ID.hideMilestoneMark)).toBe("非表示");
   });
 
+  // feature: EDIT-11, EDIT-23
   it("lists only unlink for a connection", () => {
     const { items, calls } = itemsFor(
       {
@@ -294,6 +301,7 @@ describe("buildContextMenuItems", () => {
     expect(calls.removePredecessorLink).not.toHaveBeenCalled();
   });
 
+  // feature: EDIT-11, EDIT-12
   it("lists only unlink for a predecessor", () => {
     const { items, calls } = itemsFor(
       {
@@ -324,6 +332,7 @@ describe("buildContextMenuItems", () => {
     expect(calls.removeTaskConnection).not.toHaveBeenCalled();
   });
 
+  // feature: EDIT-11, EDIT-18, EDIT-19
   it("lists category adds and hides delete while the category has tasks", () => {
     const other = category("cat-2", [group("group-2", [])]);
     const { items, calls } = itemsFor(
@@ -346,6 +355,7 @@ describe("buildContextMenuItems", () => {
     expect(calls.openAddGroupAfter).not.toHaveBeenCalled();
   });
 
+  // feature: EDIT-11, EDIT-19
   it("shows delete for an empty category when another category exists", () => {
     const empty = category("cat-empty", [group("group-empty", [])]);
     const other = category("cat-2", [group("group-2", [task("task-2")])]);
@@ -360,6 +370,7 @@ describe("buildContextMenuItems", () => {
     expect(calls.openAddCategoryAfter).not.toHaveBeenCalled();
   });
 
+  // feature: EDIT-11, EDIT-19
   it("hides delete for the only category even when it has no tasks", () => {
     const only = category("cat-only", [group("group-only", [])]);
     const { items } = itemsFor(
@@ -372,6 +383,7 @@ describe("buildContextMenuItems", () => {
     );
   });
 
+  // feature: EDIT-11, EDIT-19
   it("shows delete for an empty group that is not the only one", () => {
     const cat = category("cat-1", [
       group("group-full", [task("task-1")]),
@@ -387,6 +399,7 @@ describe("buildContextMenuItems", () => {
     expect(calls.openDeleteHierarchy).toHaveBeenCalledWith("group", "group-empty");
   });
 
+  // feature: EDIT-11, EDIT-18, EDIT-19
   it("lists group add and hides delete while it is the only group", () => {
     const { items, calls } = itemsFor(
       { kind: "group", id: "group-1" },
@@ -404,6 +417,7 @@ describe("buildContextMenuItems", () => {
     expect(calls.openAddGroupAfter).toHaveBeenCalledWith("group-1");
   });
 
+  // feature: EDIT-11, FILTER-11
   it("lists milestone-group show-only only when another band has a mark", () => {
     const marks = [milestone("ms-1", "band-1"), milestone("ms-2", "band-2")];
     const shown = itemsFor(
@@ -434,6 +448,7 @@ describe("buildContextMenuItems", () => {
     expect(labelOf(alone.items, OPERATION_ID.hideMilestoneGroup)).toBe("非表示");
   });
 
+  // feature: EDIT-11, EDIT-18
   it("lists outline adds without delete, and returns nothing when the outline is not aligned", () => {
     const levels: ScheduleLevelDef[] = [
       { name: "事業", meaning: "上" },
@@ -472,6 +487,7 @@ describe("buildContextMenuItems", () => {
     expect(calls.openAddOutlineSiblingAfter).not.toHaveBeenCalled();
   });
 
+  // feature: EDIT-11, EDIT-19
   it("shows delete for an outline branch that can be removed", () => {
     const levels: ScheduleLevelDef[] = [
       { name: "事業", meaning: "上" },

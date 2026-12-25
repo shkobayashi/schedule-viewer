@@ -9,6 +9,7 @@ const componentPath = path.join(
 );
 
 describe("HierarchyLevelsDialog", () => {
+  // feature: EDIT-21
   it("commits draft via footer 適用, not a second 閉じる (EDIT-21)", () => {
     const src = readFileSync(componentPath, "utf8");
     expect(src).toContain('variant="primary"');

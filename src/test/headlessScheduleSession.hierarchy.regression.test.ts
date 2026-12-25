@@ -96,6 +96,7 @@ const APPEND_HEADING_COMMIT_TITLES: readonly [string, HierarchyFixture][] = [
 ];
 
 describe("headlessScheduleSession hierarchy regression", () => {
+  // feature: EDIT-18, FILE-02
   it.each(APPEND_HEADING_COMMIT_TITLES)("%s", async (_title, fixture) => {
       const session = openHierarchy(fixture.file);
       const document = session.getDocument();
@@ -133,6 +134,7 @@ describe("headlessScheduleSession hierarchy regression", () => {
       ).toBe(false);
   });
 
+  // feature: EDIT-18
   it("TC-HIER-06: levels-2 empty heading children still validates after save", async () => {
     const session = openHierarchy("levels-2.schedule.json");
     const document = session.getDocument();
@@ -160,6 +162,7 @@ describe("headlessScheduleSession hierarchy regression", () => {
     expect(validateSchedule(parsed.document).ok).toBe(true);
   });
 
+  // feature: EDIT-18, EDIT-10
   it("insertOutlineSiblingAfter commits and undo removes the sibling", async () => {
     const session = openHierarchy("levels-2.schedule.json");
     const document = session.getDocument();
@@ -187,6 +190,7 @@ describe("headlessScheduleSession hierarchy regression", () => {
     );
   });
 
+  // feature: EDIT-18, EDIT-10
   it("MX-O-97: appendOutlineChildBranch and undo", async () => {
     const session = openHierarchy("levels-3.schedule.json");
     const document = session.getDocument();
@@ -215,6 +219,7 @@ describe("headlessScheduleSession hierarchy regression", () => {
     );
   });
 
+  // feature: EDIT-18, EDIT-10
   it("MX-O-95: renameOutlineBranch and undo", async () => {
     const session = openHierarchy("levels-2.schedule.json");
     const document = session.getDocument();

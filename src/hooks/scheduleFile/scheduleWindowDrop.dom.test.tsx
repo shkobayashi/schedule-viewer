@@ -208,6 +208,7 @@ describe("schedule window drop (FILE-08)", () => {
     cleanup();
   });
 
+  // feature: FILE-08
   it("scheduleDrop_textHasNoError", async () => {
     await mountBubbleSchedule();
     const dataTransfer = dataTransferWithText("メモ");
@@ -227,6 +228,7 @@ describe("schedule window drop (FILE-08)", () => {
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   });
 
+  // feature: FILE-08
   it("scheduleDrop_linkHasNoError", async () => {
     await mountBubbleSchedule();
     const dataTransfer = dataTransferWithUriList(
@@ -242,6 +244,7 @@ describe("schedule window drop (FILE-08)", () => {
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   });
 
+  // feature: FILE-08
   it("scheduleDrop_elementHasNoError", async () => {
     await mountBubbleSchedule();
     const row = document.querySelector(".sidebar-row.task");
@@ -262,6 +265,7 @@ describe("schedule window drop (FILE-08)", () => {
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   });
 
+  // feature: FILE-08
   it("scheduleDrop_oneJsonStillOpens", async () => {
     const { flow } = await mountBubbleSchedule();
     const dropJson = validatedScheduleWithTitle("開いたドロップ");
@@ -276,6 +280,7 @@ describe("schedule window drop (FILE-08)", () => {
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   }, 15000);
 
+  // feature: FILE-08
   it("scheduleDrop_twoFilesStillErrors", async () => {
     await mountBubbleSchedule();
     await invokeTauriDrop(["/tmp/a.json", "/tmp/b.json"]);

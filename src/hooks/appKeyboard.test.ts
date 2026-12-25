@@ -50,6 +50,7 @@ function decide(
 }
 
 describe("decideAppKey", () => {
+  // feature: EDIT-23
   it("starts connection link mode from Ctrl+Alt+L", () => {
     expect(
       decide({
@@ -66,6 +67,7 @@ describe("decideAppKey", () => {
     ).toEqual({ type: "toggleConnectionLink" });
   });
 
+  // feature: EDIT-12, EDIT-23
   it("clears link mode on Escape and leaves a menu to close itself", () => {
     expect(decide({ linkSourceId: "task-a" }).action).toEqual({ type: "clearLink" });
     expect(
@@ -77,6 +79,7 @@ describe("decideAppKey", () => {
     expect(decide({ menuOpen: true }).preventDefault).toBe(false);
   });
 
+  // feature: EDIT-03, EDIT-04
   it("shifts dates when multiple tasks are selected without a primary id", () => {
     expect(
       decide({
@@ -94,6 +97,7 @@ describe("decideAppKey", () => {
     ).toEqual({ type: "shiftTaskDates", deltaDays: 1 });
   });
 
+  // feature: EDIT-09, EDIT-12
   it("deletes the hovered link before the selected task", () => {
     const link = { fromId: "from", toId: "to", kind: "predecessor" as const };
     expect(
@@ -132,6 +136,7 @@ describe("decideAppKey", () => {
     ).toEqual({ type: "deleteTask" });
   });
 
+  // feature: EDIT-01, EDIT-09
   it("deletes when multiple tasks are selected", () => {
     expect(
       decide({
@@ -149,6 +154,7 @@ describe("decideAppKey", () => {
     ).toEqual({ type: "deleteTask" });
   });
 
+  // feature: FILE-02, NAV-05
   it("drops file shortcuts while a file operation is busy and keeps find", () => {
     const save = decide({
       fileBusy: true,
@@ -178,6 +184,7 @@ describe("decideAppKey", () => {
     ).toEqual({ type: "find" });
   });
 
+  // feature: SET-01
   it("steps display scale from a dialog, a field, or a repeat", () => {
     const plus = {
       key: "+",
@@ -214,6 +221,7 @@ describe("decideAppKey", () => {
     expect(zoomOut.closeMenu).toBe(true);
   });
 
+  // feature: EDIT-06
   it("opens the note for the selected task and swallows a no-op", () => {
     const note = {
       key: "n",
@@ -273,6 +281,7 @@ describe("decideAppKey", () => {
     expect(shifted.preventDefault).toBe(false);
   });
 
+  // feature: EDIT-07, EDIT-08, EDIT-14, EDIT-15
   it("opens add, milestone, duplicate, and reorders within a group", () => {
     const addTask = {
       key: "Enter",
@@ -393,6 +402,7 @@ describe("decideAppKey", () => {
     ).toEqual({ type: "addTask" });
   });
 
+  // feature: EDIT-07, EDIT-08, EDIT-14, EDIT-15
   it("suppresses workflow shortcuts during a dialog or link mode outside fields", () => {
     const addTask = {
       key: "Enter",
@@ -572,6 +582,7 @@ describe("decideAppKey", () => {
     ).toEqual({ type: "none" });
   });
 
+  // feature: EDIT-24
   it("edits a selected bubble with F2 and Enter instead of the task", () => {
     const bubble = {
       selectedBubbleId: "bubble-1",
@@ -658,6 +669,7 @@ describe("decideAppKey", () => {
     ).toEqual({ type: "expandSpeechBubble", bubbleId: "bubble-1" });
   });
 
+  // feature: EDIT-24
   it("edits a hovered-only bubble with Enter instead of focusing the task name", () => {
     const enter = {
       key: "Enter",
@@ -678,6 +690,7 @@ describe("decideAppKey", () => {
     expect(decision.action).not.toEqual({ type: "focusDetailName" });
   });
 
+  // feature: NAV-08, EDIT-24
   it("toggleSpeechBubbleCollapse_usesCtrlAltLeft", () => {
     expect(
       decide({
@@ -733,6 +746,7 @@ describe("decideAppKey", () => {
     ).toEqual({ type: "expandSpeechBubble", bubbleId: "bubble-1" });
   });
 
+  // feature: EDIT-24
   it("steps speech bubbles with Ctrl+Alt+arrow keys", () => {
     expect(
       decide({
@@ -763,6 +777,7 @@ describe("decideAppKey", () => {
     ).toEqual({ type: "none" });
   });
 
+  // feature: EDIT-10
   it("ignores undo and redo in a dialog or text field", () => {
     const undo = {
       key: "z",

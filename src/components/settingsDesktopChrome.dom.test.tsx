@@ -128,6 +128,7 @@ describe("desktop settings chrome", () => {
     });
   });
 
+  // feature: SET-07
   it("shows the version line on display, members, and updates", async () => {
     renderSettings();
     const dialog = screen.getByRole("dialog", { name: "設定" });
@@ -143,6 +144,7 @@ describe("desktop settings chrome", () => {
     expect(within(dialog).getByRole("heading", { name: "変更履歴" })).toBeInTheDocument();
   });
 
+  // feature: SET-05
   it("disables install and remove when every skill target is unchecked", async () => {
     renderSettings();
     const dialog = screen.getByRole("dialog", { name: "設定" });
@@ -157,6 +159,7 @@ describe("desktop settings chrome", () => {
     expect(within(dialog).getByRole("button", { name: "外す" })).toBeDisabled();
   });
 
+  // feature: SET-05
   it("shows the overwrite confirmation when install reports existing paths", async () => {
     renderSettings();
     const dialog = screen.getByRole("dialog", { name: "設定" });
@@ -183,6 +186,7 @@ describe("desktop settings chrome", () => {
     return dialog;
   }
 
+  // feature: MCP-01
   it("copies the mcp json to the clipboard and does not invoke tauri again on copy", async () => {
     const dialog = await openMcpSection();
     await waitFor(() => {
@@ -209,6 +213,7 @@ describe("desktop settings chrome", () => {
     expect(commandNames).toEqual(new Set(["json_skill_home_dirs", "get_executable_path"]));
   });
 
+  // feature: MCP-02
   it("shows the copilot read-screen path and the executable after placing", async () => {
     const dialog = await openMcpSection();
     await waitFor(() => {
@@ -230,6 +235,7 @@ describe("desktop settings chrome", () => {
     expect(executableLine.textContent).toContain("/usr/bin/schedule-viewer");
   });
 
+  // feature: MCP-02
   it("shows only the removed read-screen path after confirming uninstall", async () => {
     const dialog = await openMcpSection();
     fireEvent.click(within(dialog).getByRole("checkbox", { name: "Cursor" }));
@@ -253,6 +259,7 @@ describe("desktop settings chrome", () => {
     expect(removedLabels[0]).toHaveTextContent("/home/user/.copilot/skills/read-screen");
   });
 
+  // feature: MCP-02
   it("disables place and remove when every read-screen target is unchecked", async () => {
     const dialog = await openMcpSection();
     await waitFor(() => {
@@ -269,6 +276,7 @@ describe("desktop settings chrome", () => {
     expect(within(dialog).getByRole("button", { name: "外す" })).toBeDisabled();
   });
 
+  // feature: SET-07
   it("settingsVersionLine_userSelectIsNone", async () => {
     render(
       <SettingsWithTextSelectionLock

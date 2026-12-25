@@ -37,6 +37,7 @@ afterEach(() => {
 });
 
 describe("set_view integration through applySetView", () => {
+  // feature: MCP-01, FILTER-08, VIEW-16
   it("set_view lineage through executor shows lineage chip and clears explanation", async () => {
     const ref = mount();
     if (ref.current == null) throw new Error("harness");
@@ -61,6 +62,7 @@ describe("set_view integration through applySetView", () => {
     expect(screen.getByTestId("selection").textContent).toBe(DESIGN);
   });
 
+  // feature: MCP-01, FILTER-08
   it("set_view lineage with includesConnections shows connection chip label", async () => {
     const ref = mount();
     if (ref.current == null) throw new Error("harness");
@@ -77,6 +79,7 @@ describe("set_view integration through applySetView", () => {
     ).toBeInTheDocument();
   });
 
+  // feature: MCP-01, FILTER-13
   it("set_view hiddenMilestoneIds shows mark hidden chip without clearing explanation", async () => {
     const ref = mount();
     if (ref.current == null) throw new Error("harness");
@@ -98,6 +101,7 @@ describe("set_view integration through applySetView", () => {
     expect(screen.getByTestId("selection").textContent).toBe(DESIGN);
   });
 
+  // feature: MCP-01, FILTER-08
   it("set_view rejects unknown lineage task without changing status filter chip", async () => {
     const ref = mount();
     if (ref.current == null) throw new Error("harness");
@@ -137,6 +141,7 @@ describe("set_view integration through applySetView", () => {
     expect(screen.queryByRole("button", { name: /系統:/ })).not.toBeInTheDocument();
   });
 
+  // feature: MCP-01, FILTER-13
   it("set_view hiddenMilestoneIds prunes unknown ids and keeps known hidden mark chip", async () => {
     const ref = mount();
     if (ref.current == null) throw new Error("harness");

@@ -23,6 +23,7 @@ async function run(session: HeadlessSchedule, steps: readonly HeadlessStep[]): P
 }
 
 describe("headlessScheduleSession explain regression", () => {
+  // feature: VIEW-17
   it("explain_overlay hide clears overlay state", async () => {
     const session = openSmoke();
     const shown = await session.run({
@@ -38,6 +39,7 @@ describe("headlessScheduleSession explain regression", () => {
     expect(hidden.explainOverlay).toBeNull();
   });
 
+  // feature: VIEW-16, MCP-01
   it("explain_view_collapsedBubbleIds_clearRemovesOverride", async () => {
     const session = openSmoke();
     const userCollapsed = new Set<ScheduleId>([
@@ -61,6 +63,7 @@ describe("headlessScheduleSession explain regression", () => {
     );
   });
 
+  // feature: VIEW-16, MCP-01
   it("explain_view_rejectsUnknownCollapsedBubbleId_withoutChangingState", async () => {
     const session = openSmoke();
     await session.run({
@@ -77,6 +80,7 @@ describe("headlessScheduleSession explain regression", () => {
     expect(rejected.explainView?.collapsedBubbleOverride).toBeNull();
   });
 
+  // feature: VIEW-17, MCP-01
   it("explain_view apply and clear", async () => {
     const session = openSmoke();
     const applied = await session.run({
@@ -93,6 +97,7 @@ describe("headlessScheduleSession explain regression", () => {
     expect(cleared.explainView).toBeNull();
   });
 
+  // feature: VIEW-17, MCP-01
   it("pattern rejects with exact messages", async () => {
     const session = openSmoke();
     const badPattern = await session.run({

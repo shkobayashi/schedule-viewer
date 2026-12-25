@@ -13,6 +13,7 @@ import {
 } from "./operationIds";
 
 describe("operationLabelLink", () => {
+  // feature: EDIT-11
   it("maps shared operation IDs to OPERATION_FORMAL", () => {
     for (const [operationId, formalKey] of Object.entries(
       OPERATION_FORMAL_LINK,
@@ -23,6 +24,7 @@ describe("operationLabelLink", () => {
     }
   });
 
+  // feature: EDIT-11
   it("keeps fixed context-menu labels from operation-entries", () => {
     expect(CONTEXT_MENU_FIXED_LABEL[OPERATION_ID.hideMilestoneMark]).toBe(
       "非表示",
@@ -35,6 +37,7 @@ describe("operationLabelLink", () => {
     );
   });
 
+  // feature: EDIT-11
   it("keeps dynamic labels", () => {
     expect(
       contextMenuLabel(OPERATION_ID.toggleTaskConfidence, { tentative: true }),
@@ -47,6 +50,7 @@ describe("operationLabelLink", () => {
     ).toBe("下に章を追加");
   });
 
+  // feature: EDIT-11, EDIT-19
   it("labels every operation id", () => {
     for (const operationId of Object.values(OPERATION_ID)) {
       expect(
@@ -63,6 +67,7 @@ describe("operationLabelLink", () => {
     );
   });
 
+  // feature: NAV-07
   it("aligns command palette IDs with OPERATION_ID values", () => {
     for (const id of COMMAND_PALETTE_OPERATION_IDS) {
       expect(id).toBe(OPERATION_ID[id as keyof typeof OPERATION_ID]);
