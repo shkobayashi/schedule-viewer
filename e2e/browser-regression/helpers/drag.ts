@@ -36,12 +36,14 @@ export async function readDetailDates(page: Page): Promise<{ start: string; end:
 export async function pointerOnTaskBar(
   page: Page,
   taskName: string,
+  options: { maxBarHeight?: number } = {},
 ): Promise<{ x: number; y: number }> {
+  const maxBarHeight = options.maxBarHeight ?? 28;
   await selectTaskByName(page, taskName);
   const row = page.locator(".sidebar-row.task", { hasText: taskName }).first();
   const taskId = await row.getAttribute("data-task-id");
   const pointer = await page.evaluate(
-    ({ name, id, collector }) => {
+    ({ name, id, maxBarHeightPx, collector }) => {
       const rowEl = id
         ? document.querySelector(`[data-task-id="${id}"]`)
         : [...document.querySelectorAll(".sidebar-row.task")].find((el) =>
@@ -71,7 +73,7 @@ export async function pointerOnTaskBar(
         for (const rect of stage.find("Rect")) {
           const w = rect.width?.() ?? 0;
           const h = rect.height?.() ?? 0;
-          if (w < 12 || h < 4 || h > 28) continue;
+          if (w < 12 || h < 4 || h > maxBarHeightPx) continue;
           const mid = rect.getAbsoluteTransform?.().point({ x: w / 2, y: h / 2 }) ?? {
             x: (rect.x?.() ?? 0) + w / 2,
             y: (rect.y?.() ?? 0) + h / 2,
@@ -101,7 +103,12 @@ export async function pointerOnTaskBar(
         usedFallback: true,
       };
     },
-    { name: taskName, id: taskId, collector: collectKonvaStagesSource },
+    {
+      name: taskName,
+      id: taskId,
+      maxBarHeightPx: maxBarHeight,
+      collector: collectKonvaStagesSource,
+    },
   );
   if (!pointer) throw new Error(`could not find chart bar for ${taskName}`);
   if ("usedFallback" in pointer && pointer.usedFallback) {

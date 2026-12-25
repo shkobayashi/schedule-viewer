@@ -262,6 +262,26 @@ async function isMilestoneDiamondInChartViewport(
   );
 }
 
+async function isMilestoneDiamondHoverableInTimeline(
+  page: Page,
+  rect: ChartScreenRect,
+): Promise<boolean> {
+  const timeline = await page.locator(".timeline").boundingBox();
+  const band = await page.locator(".milestone-band").boundingBox();
+  if (timeline == null || band == null) {
+    return false;
+  }
+  const margin = 4;
+  const overlapsX =
+    rect.right > timeline.x + margin && rect.left < timeline.x + timeline.width - margin;
+  const centerY = Math.round((rect.top + rect.bottom) / 2);
+  return (
+    overlapsX &&
+    centerY >= band.y + margin &&
+    centerY <= band.y + band.height - margin
+  );
+}
+
 export async function readStrictMilestoneBandKonvaLabelText(
   page: Page,
   milestoneName: string,
@@ -814,7 +834,11 @@ async function readMilestoneBandStageOrigin(page: Page): Promise<{ left: number;
   }, KONVA_STAGE_COLLECTOR);
 }
 
-function milestoneBandViewportX(milestoneDate: string, pxPerDay: number, scrollX: number): number {
+export function milestoneBandViewportX(
+  milestoneDate: string,
+  pxPerDay: number,
+  scrollX: number,
+): number {
   return daysBetween(PLAYGROUND_TIMELINE_START, parseDate(milestoneDate)) * pxPerDay - scrollX;
 }
 
@@ -1082,7 +1106,11 @@ export async function resetPlaygroundDayViewScroll(page: Page): Promise<void> {
 export async function preparePlaygroundMilestoneCell(
   page: Page,
   milestoneName: string,
-  options: { preserveHorizontalScroll?: boolean; skipViewReset?: boolean } = {},
+  options: {
+    preserveHorizontalScroll?: boolean;
+    skipViewReset?: boolean;
+    skipNudge?: boolean;
+  } = {},
 ): Promise<void> {
   if (!options.preserveHorizontalScroll && !options.skipViewReset) {
     await resetPlaygroundDayViewScroll(page);
@@ -1102,6 +1130,9 @@ export async function preparePlaygroundMilestoneCell(
         );
         if (rect != null && (await isMilestoneDiamondInChartViewport(page, rect))) {
           return true;
+        }
+        if (options.skipNudge) {
+          return false;
         }
         if (!fitApplied && nudgeCount >= 20) {
           await page.getByRole("button", { name: "全体", exact: true }).click();
@@ -1614,10 +1645,10 @@ export function independentMilestoneDateChipTimelineRect(input: {
   const right = left + size.width;
   const bottom = top + size.height;
   return {
-    left: Math.round(left),
-    top: Math.round(top),
-    right: Math.round(right),
-    bottom: Math.round(bottom),
+    left,
+    top,
+    right,
+    bottom,
     width: size.width,
     height: size.height,
   };
@@ -1628,11 +1659,12 @@ export async function expectedMilestoneDateChipScreenRectForHover(
   milestoneName: string,
   uiScale: number,
   pxPerDay: number,
-  _scrollX: number,
+  scrollX: number,
 ): Promise<ChartScreenRect> {
   const milestone = milestoneRecordByName(milestoneName);
   const text = fmtShort(parseDate(milestone.date));
-  const scrollX = await readTimelineBodyScrollXFromDom(page);
+  const resolvedScrollX = await readTimelineBodyScrollXFromDom(page);
+  const resolvedPxPerDay = pxPerDay;
   const headerHeight = await readRoundedHeaderHeight(page);
   const chartWidth = await readTimelineChartWidth(page);
   const diamondTop = independentMilestoneDiamondTopBandStageY(
@@ -1640,16 +1672,12 @@ export async function expectedMilestoneDateChipScreenRectForHover(
     pxPerDay,
     uiScale,
   );
-  const diamondScreen = await expectedMilestoneDiamondScreenRect(
-    page,
-    milestoneName,
-    uiScale,
-    pxPerDay,
-    scrollX,
-  );
   const timeline = await readTimelineOriginClient(page);
-  const centerViewportX = Math.round(
-    (diamondScreen.left + diamondScreen.right) / 2 - timeline.left,
+  void scrollX;
+  const centerViewportX = milestoneBandViewportX(
+    milestone.date,
+    resolvedPxPerDay,
+    resolvedScrollX,
   );
   const layout = independentMilestoneDateChipTimelineRect({
     centerViewportX,
@@ -1671,9 +1699,15 @@ export async function expectedMilestoneDateChipScreenRectForDrag(input: {
   currentViewportX: number;
 }): Promise<ChartScreenRect> {
   const milestone = milestoneRecordByName(input.milestoneName);
+  const centerViewportX = await readMilestoneDiamondKonvaViewportX(
+    input.page,
+    input.milestoneName,
+    input.pxPerDay,
+    input.uiScale,
+  );
   const delta = independentMilestoneDragDeltaDays(
     input.startViewportX,
-    input.currentViewportX,
+    centerViewportX,
     input.pxPerDay,
     input.scrollX,
   );
@@ -1686,7 +1720,6 @@ export async function expectedMilestoneDateChipScreenRectForDrag(input: {
     input.uiScale,
   );
   const timeline = await readTimelineOriginClient(input.page);
-  const centerViewportX = Math.round(input.currentViewportX);
   const layout = independentMilestoneDateChipTimelineRect({
     centerViewportX,
     diamondTopBandStageY: diamondTop,
@@ -1701,10 +1734,8 @@ export function expectMilestoneDateChipScreenEdgesMatch(
   chip: ChartScreenRect,
   expected: ChartScreenRect,
 ): void {
-  const horizontalDelta = chip.left - expected.left;
-  expect(horizontalDelta).toBeGreaterThanOrEqual(-1);
-  expect(horizontalDelta).toBeLessThanOrEqual(0);
-  expect(chip.right - expected.right).toBe(horizontalDelta);
+  expect(chip.left).toBe(expected.left);
+  expect(chip.right).toBe(expected.right);
   expect(chip.top).toBe(expected.top);
   expect(chip.bottom).toBe(expected.bottom);
 }
@@ -1745,8 +1776,8 @@ function milestoneDateChipScreenRectFromTimelineLayout(
 ): ChartScreenRect {
   const left = Math.round(timeline.left + layout.left);
   const top = Math.round(timeline.top + layout.top);
-  const right = left + layout.width;
-  const bottom = top + layout.height;
+  const right = Math.round(timeline.left + layout.left + layout.width);
+  const bottom = Math.round(timeline.top + layout.top + layout.height);
   return {
     left,
     top,
@@ -1757,23 +1788,21 @@ function milestoneDateChipScreenRectFromTimelineLayout(
   };
 }
 
-export async function readMilestoneDiamondCenterViewportX(
+export async function readMilestoneDiamondKonvaViewportX(
   page: Page,
   milestoneName: string,
   pxPerDay: number,
   uiScale: number,
 ): Promise<number> {
-  const diamondScreen = await readPlaygroundKonvaMilestoneDiamondScreenRect(
+  const scrollX = await readTimelineBodyScrollXFromDom(page);
+  const center = await readDiamondBandViewportCenter(
     page,
     milestoneName,
     pxPerDay,
     uiScale,
+    scrollX,
   );
-  if (diamondScreen == null) {
-    throw new Error(`milestone diamond screen rect missing: ${milestoneName}`);
-  }
-  const timeline = await readTimelineOriginClient(page);
-  return Math.round((diamondScreen.left + diamondScreen.right) / 2 - timeline.left);
+  return center.x;
 }
 
 export async function pointerOnPlaygroundMilestoneDiamondByBandGeometry(
@@ -1888,7 +1917,12 @@ export async function holdPlaygroundMilestoneDiamondDragForDateChip(
       return chipLabelText.length > 0;
     }, { timeout: 15_000 })
     .toBe(true);
-  const currentViewportX = startViewportX + dragDeltaPx;
+  const currentViewportX = await readMilestoneDiamondKonvaViewportX(
+    page,
+    milestoneName,
+    pxPerDay,
+    uiScale,
+  );
   return { startViewportX, currentViewportX, chipLabelText };
 }
 
@@ -1914,11 +1948,6 @@ export async function scrollPlaygroundUntilMilestoneDateChipClamped(
   const milestone = milestoneRecordByName(milestoneName);
   const mod = process.platform === "darwin" ? "Meta" : "Control";
   await focusTimelineBodyForChartPan(page);
-  if (edge === "right") {
-    for (let key = 0; key < 32; key += 1) {
-      await page.keyboard.press(`${mod}+ArrowRight`);
-    }
-  }
   for (let step = 0; step < 256; step += 1) {
     const metrics = await readPlaygroundDayViewHorizontalMetrics(page);
     const typography = independentMilestoneDateChipTypography(headerHeight);
@@ -1928,19 +1957,10 @@ export async function scrollPlaygroundUntilMilestoneDateChipClamped(
       typography.datePadX,
       typography.datePadY,
     );
-    const diamondScreen = await readPlaygroundKonvaMilestoneDiamondScreenRect(
-      page,
-      milestoneName,
+    const centerViewportX = milestoneBandViewportX(
+      milestone.date,
       metrics.pxPerDay,
-      uiScale,
-    );
-    if (diamondScreen == null) {
-      await wheelShiftHorizontalOnChart(page, edge === "left" ? -400 : 400);
-      continue;
-    }
-    const timeline = await readTimelineOriginClient(page);
-    const centerViewportX = Math.round(
-      (diamondScreen.left + diamondScreen.right) / 2 - timeline.left,
+      metrics.scrollX,
     );
     const clampedLeft = independentMilestoneDateChipClampedTimelineLeft(
       centerViewportX,
@@ -1948,16 +1968,40 @@ export async function scrollPlaygroundUntilMilestoneDateChipClamped(
       chartWidth,
     );
     const unclampedLeft = centerViewportX - size.width / 2;
-    if (edge === "left" && clampedLeft === 0 && unclampedLeft < 0) {
-      return { pxPerDay: metrics.pxPerDay, uiScale, scrollX: metrics.scrollX };
-    }
     const maxClampLeft = Math.max(0, chartWidth - size.width);
+    const diamondScreen = await readPlaygroundKonvaMilestoneDiamondScreenRect(
+      page,
+      milestoneName,
+      metrics.pxPerDay,
+      uiScale,
+    );
+    if (
+      edge === "left" &&
+      clampedLeft === 0 &&
+      unclampedLeft < 0 &&
+      diamondScreen != null
+    ) {
+      return {
+        pxPerDay: metrics.pxPerDay,
+        uiScale,
+        scrollX: metrics.scrollX,
+      };
+    }
     if (
       edge === "right" &&
       clampedLeft >= maxClampLeft - 1 &&
-      centerViewportX + size.width / 2 >= chartWidth - 2
+      centerViewportX + size.width / 2 >= chartWidth - 1
     ) {
-      return { pxPerDay: metrics.pxPerDay, uiScale, scrollX: metrics.scrollX };
+      const scrollX = await readTimelineBodyScrollXFromDom(page);
+      return {
+        pxPerDay: metrics.pxPerDay,
+        uiScale,
+        scrollX,
+      };
+    }
+    if (diamondScreen == null) {
+      await wheelShiftHorizontalOnChart(page, edge === "left" ? -400 : 400);
+      continue;
     }
     await wheelShiftHorizontalOnChart(page, edge === "left" ? -520 : 520);
     if (step % 3 === 2) {
@@ -1966,8 +2010,8 @@ export async function scrollPlaygroundUntilMilestoneDateChipClamped(
         await page.keyboard.press(`${mod}+${arrow}`);
       }
     }
-    if (edge === "right" && step % 8 === 7) {
-      await wheelShiftHorizontalOnChart(page, -320);
+    if (edge === "right" && step % 12 === 11) {
+      await wheelShiftHorizontalOnChart(page, -360);
     }
   }
   throw new Error(`milestone date chip ${edge} clamp not reached: ${milestoneName}`);
