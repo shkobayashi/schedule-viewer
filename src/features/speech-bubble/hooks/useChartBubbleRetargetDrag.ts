@@ -657,14 +657,6 @@ export function useChartBubbleRetargetDrag(options: {
       renderSelectedCollapsed: boolean,
       event: ReactPointerEvent<Element>,
     ) => {
-      if (event.button === 0) {
-        noteSpeechBubblePointerGesture(
-          "press",
-          event,
-          renderSelectedLayout.bubble.id,
-          "tail",
-        );
-      }
       beginRetarget(
         renderSelectedLayout,
         renderSelectedCollapsed,
@@ -690,6 +682,7 @@ export function useChartBubbleRetargetDrag(options: {
         !collapsedBubbleIds.has(bubbleId) &&
         singleBubbleActionAllowed(selectedBubbleIds, selectedTaskIds)
       ) {
+        noteSpeechBubblePointerGesture("press", event, bubbleId, "tail");
         beginRetargetFromPointer(
           layout,
           collapsedBubbleIds.has(bubbleId),
