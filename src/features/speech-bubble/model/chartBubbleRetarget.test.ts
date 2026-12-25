@@ -139,7 +139,6 @@ describe("chartBubbleRetarget", () => {
       bandVisible: false,
       origin: timelineStart,
       pxPerDay,
-      dateToX,
       diamondSize: 12,
       collapsedBubbleIds: new Set(),
       bubblesHidden: false,

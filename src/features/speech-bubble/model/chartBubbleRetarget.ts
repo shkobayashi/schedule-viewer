@@ -40,6 +40,7 @@ import type { StickyDraw } from "../../../model/stickyRows";
 import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
 import type { TimelineLinkPolyline } from "../../../model/timelineLinkPolylines";
 import type { MilestoneBandLayout } from "../../milestone/model/milestoneBandLayout";
+import { createChartSpace } from "../../../shared/chart-space/model/chartDateScale";
 import type {
   BubbleAttach,
   Milestone,
@@ -351,7 +352,6 @@ export function buildChartBubbleRetargetContext(input: {
   bandVisible: boolean;
   pxPerDay: number;
   origin: Date;
-  dateToX: (d: Date) => number;
   diamondSize: number;
   collapsedBubbleIds: ReadonlySet<ScheduleId>;
   bubblesHidden: boolean;
@@ -395,6 +395,11 @@ export function buildChartBubbleRetargetContext(input: {
     linkEnv,
   );
 
+  const msChartSpace = createChartSpace({
+    origin: input.origin,
+    pxPerDay: input.pxPerDay,
+    scrollX: input.scrollX,
+  });
   const msEnv = chartMilestoneBubbleLayoutEnvFromBand({
     bandLayout: input.bandLayout,
     milestones: input.milestones,
@@ -403,7 +408,7 @@ export function buildChartBubbleRetargetContext(input: {
     scale: input.scale,
     pxPerDay: input.pxPerDay,
     origin: input.origin,
-    dateToX: input.dateToX,
+    dateToViewportX: msChartSpace.dateToViewportX,
     diamondSize: input.diamondSize,
     collapsedBubbleIds: input.collapsedBubbleIds,
     bubblesHidden: input.bubblesHidden,

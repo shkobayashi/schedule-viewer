@@ -8,7 +8,7 @@ import {
   milestoneSpeechBubbleAddOffer,
 } from "./chartMilestoneBubbleLayout";
 import { layoutMilestoneBand } from "../../milestone/model/milestoneBandLayout";
-import { dateToViewportX } from "../../../shared/chart-space/model/chartDateScale";
+import { createChartSpace } from "../../../shared/chart-space/model/chartDateScale";
 import { parseDate } from "../../../model/dates";
 import type { Milestone, SpeechBubble } from "../../../model/types";
 
@@ -49,7 +49,7 @@ function testEnv(scrollX: number, mstones: Milestone[] = milestones) {
     26,
     "screen",
   );
-  const dateToX = (d: Date) => dateToViewportX(origin, d, 22, scrollX);
+  const space = createChartSpace({ origin, pxPerDay: 22, scrollX });
   return chartMilestoneBubbleLayoutEnvFromBand({
     bandLayout: layout,
     milestones: mstones,
@@ -58,7 +58,7 @@ function testEnv(scrollX: number, mstones: Milestone[] = milestones) {
     viewportWidth: 400,
     scale: 1,
     pxPerDay: 22,
-    dateToX,
+    dateToViewportX: space.dateToViewportX,
     diamondSize: 11,
     measuredHeightFor: () => 40,
     bandVisible: layout.totalHeight > 0,
