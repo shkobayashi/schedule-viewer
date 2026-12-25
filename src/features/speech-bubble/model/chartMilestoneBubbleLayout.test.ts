@@ -8,7 +8,9 @@ import {
   milestoneSpeechBubbleAddOffer,
 } from "./chartMilestoneBubbleLayout";
 import { layoutMilestoneBand } from "../../milestone/model/milestoneBandLayout";
+import * as fixture from "../../../shared/chart-space/chartSpaceFixture";
 import { createChartSpace } from "../../../shared/chart-space/model/chartDateScale";
+import { isoDate } from "../../../shared/date/utcDays";
 import { parseDate } from "../../../model/dates";
 import type { Milestone, SpeechBubble } from "../../../model/types";
 
@@ -76,6 +78,63 @@ describe("chartMilestoneBubbleLayout", () => {
     expect(paint).not.toBeNull();
     expect(paint!.anchorPoint.x).toBe(5.5);
     expect(paint!.anchorPoint.y).toBe(13);
+  });
+
+  it("chartMilestoneDiamondRectInBand_centerXDistinguishesContentXFromViewportX", () => {
+    const pxPerDay = 17;
+    const scrollX = 101;
+    const milestoneDate = isoDate(fixture.date);
+    const bandLayout = layoutMilestoneBand(
+      [{ id: MS_GROUP, name: "G" }],
+      [
+        {
+          id: MS_ID,
+          name: "MS",
+          date: milestoneDate,
+          confidence: "committed",
+          groupId: MS_GROUP,
+        },
+      ],
+      new Set([MS_GROUP]),
+      22,
+      11,
+      11,
+      26,
+      "screen",
+    );
+    const space = createChartSpace({
+      origin: fixture.origin,
+      pxPerDay,
+      scrollX,
+    });
+    expect(space.dateToContentX(fixture.date)).toBe(119);
+    expect(space.dateToViewportX(fixture.date)).toBe(18);
+    const env = chartMilestoneBubbleLayoutEnvFromBand({
+      bandLayout,
+      milestones: [
+        {
+          id: MS_ID,
+          name: "MS",
+          date: milestoneDate,
+          confidence: "committed",
+          groupId: MS_GROUP,
+        },
+      ],
+      origin: fixture.origin,
+      scrollX,
+      viewportWidth: 400,
+      scale: 1,
+      pxPerDay,
+      dateToViewportX: space.dateToViewportX,
+      diamondSize: 11,
+      measuredHeightFor: () => 40,
+      bandVisible: bandLayout.totalHeight > 0,
+    });
+    const diamond = chartMilestoneDiamondRectInBand(env, MS_ID);
+    expect(diamond).not.toBeNull();
+    const centerX = diamond!.x + diamond!.width / 2;
+    expect(centerX).toBe(18);
+    expect(centerX).not.toBe(119);
   });
 
   it("layoutChartMilestoneBubblePaint_scrollXShiftsAnchorWithDiamond", () => {

@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import * as fixture from "../../../shared/chart-space/chartSpaceFixture";
+import { createChartSpace } from "../../../shared/chart-space/model/chartDateScale";
 import {
   chartBubbleSpanVisibleInViewport,
   chartBubbleViewportX,
@@ -11,6 +13,21 @@ describe("chartBubbleViewport", () => {
 
   it("chartBubbleViewportX_contentSubtractsScrollXOnce", () => {
     expect(chartBubbleViewportX(200, 80, "content")).toBe(120);
+  });
+
+  it("chartBubbleViewportX_distinguishesContentXFromViewportXAtConcreteScroll", () => {
+    const { origin, date, pxPerDay, scrollX } = fixture;
+    expect(pxPerDay).toBe(17);
+    expect(scrollX).toBe(101);
+    const space = createChartSpace({ origin, pxPerDay, scrollX });
+    const contentX = space.dateToContentX(date);
+    const viewportX = space.dateToViewportX(date);
+    expect(contentX).toBe(119);
+    expect(viewportX).toBe(18);
+    expect(chartBubbleViewportX(contentX, scrollX, "content")).toBe(18);
+    expect(chartBubbleViewportX(viewportX, scrollX, "viewport")).toBe(18);
+    expect(chartBubbleViewportX(contentX, scrollX, "viewport")).toBe(119);
+    expect(chartBubbleViewportX(contentX, scrollX, "viewport")).not.toBe(18);
   });
 
   it("chartBubbleSpanVisibleInViewport_trueWhenOverlapping", () => {
