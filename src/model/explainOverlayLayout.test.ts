@@ -152,6 +152,7 @@ describe("buildExplanationOverlayGeometry", () => {
     ] as const;
 
     for (const { pxPerDay, rowHeight, barHeight, scrollX: sx } of cases) {
+      // feature: VIEW-16, MCP-01
       it(`buildExplanationOverlayGeometry_coloredHoleMatchesRenderer pxPerDay=${pxPerDay} rowHeight=${rowHeight}`, () => {
         const dateToXLocal = (d: Date) =>
           Math.floor((d.getTime() - timelineStart.getTime()) / 86400000) *

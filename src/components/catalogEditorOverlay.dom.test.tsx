@@ -68,7 +68,7 @@ function renderOverlay(
 }
 
 describe("CatalogEditorOverlay DOM (C3 follow-up)", () => {
-  // feature: EDIT-24
+  // feature: SET-02, SET-08, SET-09
   it.each([
     ["member", memberCatalogEditorCopy],
     ["status", statusCatalogEditorCopy],

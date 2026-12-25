@@ -368,6 +368,7 @@ describe("trial bar geometry", () => {
 
   for (const pxPerDay of [8, 40] as const) {
     for (const rowHeight of [26, 32] as const) {
+      // feature: VIEW-16, MCP-01
       it(`buildExplanationTrialBarLayouts_matchesTaskBarRectInBody pxPerDay=${pxPerDay} rowHeight=${rowHeight}`, () => {
         const barHeight = Math.max(12, Math.round(rowHeight * 0.55));
         const scrollY = 0;

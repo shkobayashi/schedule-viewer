@@ -970,6 +970,7 @@ mod tests {
         assert!(sheet.contains("showGridLines=\"0\""));
     }
 
+    // feature: EXPORT-05
     #[test]
     fn shape_pixel_dimensions_clamps_thin_lines() {
         assert_eq!(shape_pixel_dimensions(2, 40), (5, 40));

@@ -734,6 +734,7 @@ mod tests {
         assert_eq!(shadows.len(), 1);
     }
 
+    // feature: SET-05
     #[test]
     fn install_without_replace_leaves_existing() {
         let dir = tempfile::tempdir().expect("temp dir");
@@ -1070,6 +1071,7 @@ mod tests {
         assert!(dest.symlink_metadata().unwrap().file_type().is_symlink());
     }
 
+    // feature: SET-05
     #[test]
     fn install_does_not_write_through_tool_dir_symlink() {
         let dir = tempfile::tempdir().expect("temp dir");
