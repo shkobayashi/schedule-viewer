@@ -77,6 +77,8 @@ import {
   expectMilestoneDateChipScreenEdgesMatch,
   pointerOnPlaygroundMilestoneDiamondByBandGeometry,
   pointerOnPlaygroundMilestoneDiamondKonva,
+  independentMilestoneDragChipLabelText,
+  playgroundMilestoneSavedDateChipLabel,
 } from "../helpers/chartSpaceMilestoneMatrix.ts";
 
 const CHART_BAR_OVERLAY = ".chart-bar-bubbles-overlay";
@@ -1431,6 +1433,14 @@ test.describe("playground milestone chart-space matrix", () => {
         currentViewportX: held.currentViewportX,
       });
       expectMilestoneDateChipScreenEdgesMatch(dragChipRect, dragExpected);
+      const expectedDragChipLabel = independentMilestoneDragChipLabelText(
+        cell.target.milestoneName,
+        held.startViewportX,
+        held.currentViewportX,
+        pxPerDay,
+        scrollX,
+      );
+      expect(held.chipLabelText).toBe(expectedDragChipLabel);
       await releasePlaygroundMilestoneDiamondDrag(page);
       await clickUndoOnce(page);
     });
@@ -1626,8 +1636,38 @@ test.describe("playground milestone chart-space matrix", () => {
     if (pointer == null) {
       throw new Error("milestone diamond missing");
     }
+    const savedDateChipLabel = playgroundMilestoneSavedDateChipLabel(milestoneName);
     await page.mouse.move(pointer.x, pointer.y);
+    await expect
+      .poll(async () => page.locator(".milestone-date-chip").count(), { timeout: 10_000 })
+      .toBeGreaterThan(0);
+    const chipBeforeDown = await page.locator(".milestone-date-chip").count();
+    let labelBeforeDown = "";
+    if (chipBeforeDown > 0) {
+      labelBeforeDown = (
+        await page.locator(".milestone-date-chip-label").innerText()
+      ).trim();
+    }
+    const hadHoverDateChipBeforeDown =
+      chipBeforeDown > 0 && labelBeforeDown === savedDateChipLabel;
+
     await page.mouse.down();
+
+    const chipWhileDown = await page.locator(".milestone-date-chip").count();
+    if (chipWhileDown > 0) {
+      const labelWhileDown = (
+        await page.locator(".milestone-date-chip-label").innerText()
+      ).trim();
+      expect(
+        labelWhileDown,
+        "zero-day press must not show a drag date chip (saved hover label only)",
+      ).toBe(savedDateChipLabel);
+      expect(
+        hadHoverDateChipBeforeDown,
+        "milestone date chip must not appear on press without a prior hover chip",
+      ).toBe(true);
+    }
+
     await page.mouse.up();
     await page.mouse.move(0, 0);
     await expect

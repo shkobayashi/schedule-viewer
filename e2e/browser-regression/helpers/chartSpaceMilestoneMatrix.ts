@@ -1589,6 +1589,28 @@ export function independentMilestoneDragDeltaDays(
   );
 }
 
+/** ドラッグ中の日付チップ表示文字（本番の resolve 系は使わない）。 */
+export function independentMilestoneDragChipLabelText(
+  milestoneName: string,
+  startViewportX: number,
+  currentViewportX: number,
+  pxPerDay: number,
+  scrollX: number,
+): string {
+  const milestone = milestoneRecordByName(milestoneName);
+  const deltaDays = independentMilestoneDragDeltaDays(
+    startViewportX,
+    currentViewportX,
+    pxPerDay,
+    scrollX,
+  );
+  return fmtShort(addDays(parseDate(milestone.date), deltaDays));
+}
+
+export function playgroundMilestoneSavedDateChipLabel(milestoneName: string): string {
+  return fmtShort(parseDate(milestoneRecordByName(milestoneName).date));
+}
+
 /** 日付チップの横位置をチャート幅へ clamp した `.timeline` 内の left（独立期待値）。 */
 export function independentMilestoneDateChipClampedTimelineLeft(
   centerViewportX: number,
