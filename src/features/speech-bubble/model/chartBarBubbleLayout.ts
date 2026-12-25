@@ -8,7 +8,6 @@ import {
   estimateSidebarBubbleMeasuredHeight,
   nearestPointOnRectToPoint,
   rowIndexForBubbleTarget,
-  stickyDrawForRowIndex,
   type SidebarBubblePaintLayout,
 } from "./bubbleLayout";
 import type { BubbleSnapAnchor, SpeechBubbleAddOffer } from "./bubbleSnapAnchor";
@@ -85,11 +84,9 @@ export function chartBarBodyRectForTask(
     stickyDraws: env.stickyDraws,
   });
   if (placement == null) return null;
-  const sticky = stickyDrawForRowIndex(env.stickyDraws, rowIndex);
-  const viewportRowTop = sticky != null ? sticky.top : row.y - env.scrollY;
   return taskBarRectInBody({
     task: row.task,
-    viewportRowTop,
+    viewportRowTop: placement.rowViewportTop,
     rowHeight: env.rowHeight,
     barHeight: env.barHeight,
     pxPerDay: 1,
