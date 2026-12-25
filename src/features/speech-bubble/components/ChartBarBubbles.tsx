@@ -1,6 +1,7 @@
-// 責務: 棒チャート上の吹き出しについて、棒専用の位置計算とデータを共通層へ渡す。
+// 責務: 棒チャート上の吹き出しについて、表示座標の錨を受け取り棒専用の位置計算とデータを共通層へ渡す。
 
 import { useMemo } from "react";
+import { useChartSpace } from "../../../shared/chart-space/components/useChartSpace";
 import type { SpeechBubbleKindResolver } from "./SpeechBubbleLayer";
 import {
   ChartSpeechBubbleLayer,
@@ -78,6 +79,8 @@ export function ChartBarBubbles({
   hoveredBubbleIdRef,
   bubbleBorderWidth = "standard",
 }: ChartBarBubblesProps) {
+  useChartSpace();
+  // liveAnchors の x/right はチャート表示座標（scrollX 適用済み）。日付×pxPerDay や scrollX の引き算で x を作り直さない。
   const layoutEnv = useMemo(
     () =>
       chartBarBubbleLayoutEnvFromTimeline({

@@ -529,12 +529,15 @@ export default tseslint.config(
       "src/features/speech-bubble/model/chartBarBubbleLayout.ts",
       "src/features/speech-bubble/model/chartBubbleRetarget.ts",
       "src/features/speech-bubble/components/ChartMilestoneBubbles.tsx",
+      "src/features/speech-bubble/components/ChartBarBubbles.tsx",
+      "src/features/speech-bubble/components/ChartLinkBubbles.tsx",
     ],
     plugins: {
-      "speech-bubble": speechBubble,
+      "chart-space": chartSpace,
     },
     rules: {
-      "speech-bubble/no-scroll-x-math-outside-helper": "error",
+      "chart-space/no-scroll-x-math-outside-helper": "error",
+      "chart-space/no-px-per-day-date-math": "error",
     },
   },
   {

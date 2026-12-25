@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import * as fixture from "../../../shared/chart-space/chartSpaceFixture";
 import {
   chartBarBubbleLayoutEnvFromTimeline,
+  chartBarViewportRectForTask,
   layoutChartBarBubblePaint,
   layoutVisibleChartBarBubblePaints,
 } from "./chartBarBubbleLayout";
@@ -40,6 +42,40 @@ function barBubble(): SpeechBubble {
   };
 }
 
+function barEnvWithAnchorX(
+  anchorX: number,
+  barWidth: number,
+  barXInViewportCoordinates: boolean,
+) {
+  const right = anchorX + barWidth;
+  const liveAnchors = new Map([
+    [
+      TASK,
+      {
+        x: anchorX,
+        right,
+        y: 9,
+        linkRight: Math.max(anchorX + 6, right),
+      },
+    ],
+  ]);
+  return chartBarBubbleLayoutEnvFromTimeline({
+    rows: [taskRow(0)],
+    scrollX: fixture.scrollX,
+    scrollY: 0,
+    viewportWidth: 400,
+    viewportHeight: 320,
+    rowHeight: 32,
+    barHeight: 14,
+    hiddenIndexes: [],
+    stickyDraws: [],
+    scale: 1,
+    liveAnchors,
+    barXInViewportCoordinates,
+    measuredHeightFor: () => 40,
+  });
+}
+
 function testEnv(scrollX: number, rows: VisibleRow[] = [taskRow(0)]) {
   const dateToX = (d: Date) => {
     const day = Math.floor(
@@ -75,6 +111,24 @@ function testEnv(scrollX: number, rows: VisibleRow[] = [taskRow(0)]) {
 }
 
 describe("chartBarBubbleLayout", () => {
+  it("chartBarViewportRectForTask_contentVersusViewportBarXAtSameDisplayLeft", () => {
+    const contentBarX = 119;
+    const viewportBarX = 18;
+    const barWidth = 34;
+    expect(fixture.pxPerDay).toBe(17);
+    expect(fixture.scrollX).toBe(101);
+    const envContent = barEnvWithAnchorX(contentBarX, barWidth, false);
+    const envViewport = barEnvWithAnchorX(viewportBarX, barWidth, true);
+    const rectContent = chartBarViewportRectForTask(envContent, TASK);
+    const rectViewport = chartBarViewportRectForTask(envViewport, TASK);
+    expect(rectContent).not.toBeNull();
+    expect(rectViewport).not.toBeNull();
+    expect(rectContent!.left).toBe(18);
+    expect(rectViewport!.left).toBe(18);
+    expect(rectContent!.left).not.toBe(contentBarX);
+    expect(rectViewport!.left).toBe(viewportBarX);
+  });
+
   it("layoutChartBarBubblePaint_attachPointUsesTaskBarRect", () => {
     const env = testEnv(0);
     const paint = layoutChartBarBubblePaint({

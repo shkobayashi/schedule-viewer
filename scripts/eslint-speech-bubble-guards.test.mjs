@@ -311,22 +311,25 @@ describe("speech-bubble eslint rules (eslint.config.js file globs)", () => {
     );
   });
 
-  const scrollLayoutConfiguredFiles = [
+  const scrollLayoutOffTargetFiles = [
     "src/features/speech-bubble/model/chartLinkBubbleLayout.ts",
     "src/features/speech-bubble/model/chartMilestoneBubbleLayout.ts",
     "src/features/speech-bubble/model/chartBarBubbleLayout.ts",
     "src/features/speech-bubble/model/chartBubbleRetarget.ts",
     "src/features/speech-bubble/components/ChartMilestoneBubbles.tsx",
+    "src/features/speech-bubble/components/ChartBarBubbles.tsx",
+    "src/features/speech-bubble/components/ChartLinkBubbles.tsx",
   ];
 
-  for (const rel of scrollLayoutConfiguredFiles) {
-    it(`runs scroll layout rule on ${rel}`, async () => {
+  for (const rel of scrollLayoutOffTargetFiles) {
+    it(`does not run speech-bubble scroll layout rule on ${rel}`, async () => {
       const results = await eslint.lintText("const a = x + scrollX;", {
         filePath: path.join(repoRootResolved, rel),
       });
-      assert.ok(
+      assert.equal(
         ruleErrors(results, "speech-bubble/no-scroll-x-math-outside-helper")
-          .length >= 1,
+          .length,
+        0,
       );
     });
   }
@@ -342,7 +345,7 @@ describe("speech-bubble eslint rules (eslint.config.js file globs)", () => {
     );
   });
 
-  it("does not run scroll layout rule on chartBubbleViewport.ts", async () => {
+  it("does not run speech-bubble scroll layout rule on chartBubbleViewport.ts", async () => {
     const viewportPath = path.join(
       repoRootResolved,
       "src/features/speech-bubble/model/chartBubbleViewport.ts",
@@ -469,10 +472,6 @@ export function ChartBarBubbles() {
     "src/features/speech-bubble/components/ChartBubbleRetargetChrome.tsx",
     "src/features/speech-bubble/components/SidebarBubbles.tsx",
     "src/features/speech-bubble/operations/speechBubbleAddMenu.ts",
-    "src/features/speech-bubble/model/chartLinkBubbleLayout.ts",
-    "src/features/speech-bubble/model/chartMilestoneBubbleLayout.ts",
-    "src/features/speech-bubble/model/chartBarBubbleLayout.ts",
-    "src/features/speech-bubble/components/ChartMilestoneBubbles.tsx",
     "src/features/speech-bubble/components/SpeechBubbleBox.tsx",
     "src/features/speech-bubble/components/SpeechBubbleLayer.tsx",
     "src/features/speech-bubble/components/SpeechBubblePaintedBoxes.tsx",

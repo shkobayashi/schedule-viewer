@@ -15,7 +15,7 @@ import { speechBubblesById, speechBubblesFollowingRoot } from "./bubbleGraph";
 import { connectionPairKey } from "../../../model/connections";
 import { pointOnPolylineAtRatio } from "../../../model/dependencies";
 import type { DependencyLink } from "../../../model/dependencies";
-import { dateToContentX } from "../../../shared/chart-space/model/chartDateScale";
+import { createChartSpace } from "../../../shared/chart-space/model/chartDateScale";
 import { prepareTimelineConnectionArcs } from "../../../model/timelinePreparedConnectionArcs";
 import { buildTimelineTaskAnchors } from "../../../model/timelineLiveAnchors";
 import {
@@ -32,6 +32,7 @@ import type {
 } from "../../../model/types";
 
 export type ChartLinkBubbleLayoutEnv = {
+  /** ライブ経路では points の x がチャート表示座標（scrollX 適用済み）。 */
   linkPolylines: readonly TimelineLinkPolyline[];
   scrollX: number;
   viewportWidth: number;
@@ -435,8 +436,12 @@ export function buildExportLinkPolylines(input: {
     ...row,
     y: bodyTop + row.y,
   }));
-  const dateToX = (d: Date) =>
-    dateToContentX(input.timelineStart, d, input.pxPerDay);
+  const space = createChartSpace({
+    origin: input.timelineStart,
+    pxPerDay: input.pxPerDay,
+    scrollX: 0,
+  });
+  const dateToX = (d: Date) => space.dateToContentX(d);
   const liveAnchors = buildTimelineTaskAnchors({
     visibleRows: rows,
     scrollY: 0,

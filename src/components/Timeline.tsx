@@ -857,7 +857,7 @@ export function Timeline({
         bandLayout: milestoneBandLayout,
         bandVisible: milestoneBandHeight > 0,
         pxPerDay,
-        dateToX,
+        origin: timelineStart,
         diamondSize: milestoneDiamondSize,
         collapsedBubbleIds,
         bubblesHidden: bubblesHidden ?? false,
@@ -868,7 +868,7 @@ export function Timeline({
       bubbles,
       bubblesHidden,
       collapsedBubbleIds,
-      dateToX,
+      timelineStart,
       linkPolylines,
       liveAnchors,
       milestoneBandHeight,
@@ -1011,7 +1011,7 @@ export function Timeline({
             viewportWidth={width}
             uiScale={uiScale ?? 1}
             pxPerDay={pxPerDay}
-            dateToX={dateToX}
+            origin={timelineStart}
             diamondSize={milestoneDiamondSize}
             selectedBubbleId={selectedBubbleId}
             selectedBubbleIds={selectedBubbleIds}

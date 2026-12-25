@@ -13,11 +13,30 @@ export function isTestPath(norm) {
   );
 }
 
+/** @type {readonly string[]} */
+const SPEECH_BUBBLE_CHART_SPACE_GUARD_FILES = [
+  "src/features/speech-bubble/model/chartBarBubbleLayout.ts",
+  "src/features/speech-bubble/model/chartLinkBubbleLayout.ts",
+  "src/features/speech-bubble/model/chartMilestoneBubbleLayout.ts",
+  "src/features/speech-bubble/model/chartBubbleRetarget.ts",
+  "src/features/speech-bubble/components/ChartMilestoneBubbles.tsx",
+  "src/features/speech-bubble/components/ChartBarBubbles.tsx",
+  "src/features/speech-bubble/components/ChartLinkBubbles.tsx",
+];
+
+/** @param {string} norm */
+export function isSpeechBubbleChartSpaceGuardFile(norm) {
+  return SPEECH_BUBBLE_CHART_SPACE_GUARD_FILES.some((suffix) =>
+    norm.endsWith(suffix),
+  );
+}
+
 /** @param {string} norm */
 export function isInGuardScope(norm) {
   return (
     norm.includes("src/shared/chart-space/") ||
-    norm.includes("src/features/milestone/")
+    norm.includes("src/features/milestone/") ||
+    isSpeechBubbleChartSpaceGuardFile(norm)
   );
 }
 
@@ -33,7 +52,8 @@ export function isTransformExceptionFile(norm) {
     base === "chartLayoutTokens.ts" ||
     base === "lockKonvaDragAxis.ts" ||
     base === "chartSpaceFixture.ts" ||
-    base === "milestoneBandY.ts"
+    base === "milestoneBandY.ts" ||
+    base === "chartBubbleViewport.ts"
   );
 }
 

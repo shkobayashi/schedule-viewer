@@ -1,6 +1,7 @@
-// 責務: マイルストン菱形の吹き出しについて、菱形専用の位置計算とデータを共通層へ渡す。
+// 責務: マイルストン菱形の吹き出しについて、横位置を ChartSpace の dateToViewportX から取り、菱形専用の位置計算とデータを共通層へ渡す。
 
 import { useMemo } from "react";
+import { useChartSpace } from "../../../shared/chart-space/components/useChartSpace";
 import type { SpeechBubbleKindResolver } from "./SpeechBubbleLayer";
 import {
   ChartSpeechBubbleLayer,
@@ -32,7 +33,7 @@ type ChartMilestoneBubblesProps = ChartSpeechBubbleHostInteractionProps & {
   scrollX: number;
   viewportWidth: number;
   pxPerDay: number;
-  dateToX: (d: Date) => number;
+  origin: Date;
   diamondSize: number;
 };
 
@@ -45,7 +46,7 @@ export function ChartMilestoneBubbles({
   viewportWidth,
   uiScale,
   pxPerDay,
-  dateToX,
+  origin,
   diamondSize,
   selectedBubbleId,
   selectedBubbleIds,
@@ -75,6 +76,7 @@ export function ChartMilestoneBubbles({
   hoveredBubbleIdRef,
   bubbleBorderWidth = "standard",
 }: ChartMilestoneBubblesProps) {
+  const { dateToViewportX } = useChartSpace();
   const layoutEnv = useMemo(
     () =>
       chartMilestoneBubbleLayoutEnvFromBand({
@@ -84,7 +86,8 @@ export function ChartMilestoneBubbles({
         viewportWidth,
         scale: uiScale,
         pxPerDay,
-        dateToX,
+        origin,
+        dateToViewportX,
         diamondSize,
         collapsedBubbleIds,
         bubblesHidden,
@@ -96,9 +99,10 @@ export function ChartMilestoneBubbles({
       bandLayout,
       bubblesHidden,
       collapsedBubbleIds,
-      dateToX,
+      dateToViewportX,
       diamondSize,
       milestones,
+      origin,
       pxPerDay,
       scrollX,
       uiScale,

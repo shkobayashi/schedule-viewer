@@ -43,6 +43,21 @@ const lockKonvaFile = "src/shared/chart-space/components/lockKonvaDragAxis.ts";
 const milestoneBandLayoutFile =
   "src/features/milestone/model/milestoneBandLayout.ts";
 const timelineFile = "src/components/Timeline.tsx";
+const chartBarBubbleLayoutFile =
+  "src/features/speech-bubble/model/chartBarBubbleLayout.ts";
+const chartBubbleViewportFile =
+  "src/features/speech-bubble/model/chartBubbleViewport.ts";
+const chartBarBubbleLayoutTestFile =
+  "src/features/speech-bubble/model/chartBarBubbleLayout.test.ts";
+const speechBubbleChartSpaceGuardFiles = [
+  chartBarBubbleLayoutFile,
+  "src/features/speech-bubble/model/chartLinkBubbleLayout.ts",
+  "src/features/speech-bubble/model/chartMilestoneBubbleLayout.ts",
+  "src/features/speech-bubble/model/chartBubbleRetarget.ts",
+  "src/features/speech-bubble/components/ChartMilestoneBubbles.tsx",
+  "src/features/speech-bubble/components/ChartBarBubbles.tsx",
+  "src/features/speech-bubble/components/ChartLinkBubbles.tsx",
+];
 
 describe("chart-space eslint rules (RuleTester)", () => {
   ruleTester.run(
@@ -400,6 +415,49 @@ describe("chart-space eslint rules (eslint.config.js file globs)", () => {
     );
   });
 
+  for (const rel of speechBubbleChartSpaceGuardFiles) {
+    it(`runs chart-space scroll and px-per-day rules on ${rel}`, async () => {
+      const filePath = path.join(repoRootResolved, rel);
+      const scrollResults = await eslint.lintText("const a = x + scrollX;", {
+        filePath,
+      });
+      assert.ok(
+        ruleErrors(scrollResults, "chart-space/no-scroll-x-math-outside-helper")
+          .length >= 1,
+      );
+      const pxResults = await eslint.lintText("const x = day * pxPerDay;", {
+        filePath,
+      });
+      assert.ok(
+        ruleErrors(pxResults, "chart-space/no-px-per-day-date-math").length >= 1,
+      );
+    });
+  }
+
+  it("does not run chart-space scroll rule on chartBubbleViewport.ts source", async () => {
+    const viewportPath = path.join(repoRootResolved, chartBubbleViewportFile);
+    const source = readFileSync(viewportPath, "utf8");
+    const results = await eslint.lintText(source, { filePath: viewportPath });
+    assert.equal(
+      ruleErrors(results, "chart-space/no-scroll-x-math-outside-helper").length,
+      0,
+    );
+  });
+
+  it("does not run chart-space guards on speech-bubble layout test files", async () => {
+    const results = await eslint.lintText("const a = x + scrollX;", {
+      filePath: path.join(repoRootResolved, chartBarBubbleLayoutTestFile),
+    });
+    assert.equal(
+      ruleErrors(results, "chart-space/no-scroll-x-math-outside-helper").length,
+      0,
+    );
+    assert.equal(
+      ruleErrors(results, "chart-space/no-px-per-day-date-math").length,
+      0,
+    );
+  });
+
   it("does not run chart-space guards on chart-space test files", async () => {
     const testPath = path.join(
       repoRootResolved,
@@ -422,6 +480,7 @@ describe("chart-space eslint rules (eslint.config.js file globs)", () => {
     milestoneFieldFile,
     "src/shared/chart-space/components/ChartSpaceProvider.tsx",
     "src/features/milestone/model/milestoneHoverLabel.ts",
+    ...speechBubbleChartSpaceGuardFiles,
   ];
 
   it("current repository guard targets have zero chart-space rule errors", async () => {

@@ -18,7 +18,7 @@ import type {
 } from "./bubbleSnapAnchor";
 import { speechBubblesById, speechBubblesFollowingRoot } from "./bubbleGraph";
 import type { MilestoneBandLayout } from "../../milestone/model/milestoneBandLayout";
-import { dateToContentX } from "../../../shared/chart-space/model/chartDateScale";
+import { createChartSpace } from "../../../shared/chart-space/model/chartDateScale";
 import { milestoneDiamondRectInBand } from "../../../model/taskBarLayout";
 import type {
   BubbleAttach,
@@ -38,11 +38,12 @@ const CHART_MILESTONE_SNAP_SIDES: readonly BubbleAttach["side"][] = [
 export type ChartMilestoneBubbleLayoutEnv = {
   bandLayout: MilestoneBandLayout;
   milestones: readonly Milestone[];
+  origin: Date;
   scrollX: number;
   viewportWidth: number;
   scale: number;
   pxPerDay: number;
-  dateToX: (d: Date) => number;
+  dateToViewportX: (d: Date) => number;
   diamondSize: number;
   collapsedBubbleIds: ReadonlySet<ScheduleId>;
   bubblesHidden: boolean;
@@ -60,7 +61,7 @@ export function chartMilestoneDiamondRectInBand(
   if (centerY == null) return null;
   return milestoneDiamondRectInBand({
     dateIso: milestone.date,
-    dateToX: env.dateToX,
+    dateToX: env.dateToViewportX,
     centerY,
     diamondSize: env.diamondSize,
   });
@@ -226,16 +227,20 @@ export function chartMilestoneBubbleLayoutEnvForExport(input: {
   bubblesHidden?: boolean;
   measuredHeightFor?: (bubble: SpeechBubble) => number;
 }): ChartMilestoneBubbleLayoutEnv {
-  const dateToX = (d: Date) =>
-    dateToContentX(input.timelineStart, d, input.pxPerDay);
+  const space = createChartSpace({
+    origin: input.timelineStart,
+    pxPerDay: input.pxPerDay,
+    scrollX: 0,
+  });
   return chartMilestoneBubbleLayoutEnvFromBand({
     bandLayout: input.milestoneBandLayout,
     milestones: input.milestones,
+    origin: input.timelineStart,
     scrollX: 0,
     viewportWidth: 10_000_000,
     scale: 1,
     pxPerDay: input.pxPerDay,
-    dateToX,
+    dateToViewportX: space.dateToViewportX,
     diamondSize: input.diamondSize,
     collapsedBubbleIds: input.collapsedBubbleIds,
     bubblesHidden: input.bubblesHidden,
@@ -247,11 +252,12 @@ export function chartMilestoneBubbleLayoutEnvForExport(input: {
 export function chartMilestoneBubbleLayoutEnvFromBand(input: {
   bandLayout: MilestoneBandLayout;
   milestones: readonly Milestone[];
+  origin: Date;
   scrollX: number;
   viewportWidth: number;
   scale: number;
   pxPerDay: number;
-  dateToX: (d: Date) => number;
+  dateToViewportX: (d: Date) => number;
   diamondSize: number;
   collapsedBubbleIds?: ReadonlySet<ScheduleId>;
   bubblesHidden?: boolean;
@@ -261,11 +267,12 @@ export function chartMilestoneBubbleLayoutEnvFromBand(input: {
   return {
     bandLayout: input.bandLayout,
     milestones: input.milestones,
+    origin: input.origin,
     scrollX: input.scrollX,
     viewportWidth: input.viewportWidth,
     scale: input.scale,
     pxPerDay: input.pxPerDay,
-    dateToX: input.dateToX,
+    dateToViewportX: input.dateToViewportX,
     diamondSize: input.diamondSize,
     collapsedBubbleIds: input.collapsedBubbleIds ?? new Set(),
     bubblesHidden: input.bubblesHidden ?? false,

@@ -16,6 +16,9 @@ import { documentToJsonString } from "../../../model/serialize";
 import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
 import { categoryCollapseKey, computeVisibleRows } from "../../../model/rows";
 import { layoutMilestoneBand } from "../../milestone/model/milestoneBandLayout";
+import { createChartSpace } from "../../../shared/chart-space/model/chartDateScale";
+import { ChartSpaceProvider } from "../../../shared/chart-space/components/ChartSpaceProvider";
+import { parseDate } from "../../../model/dates";
 import {
   MCP_TOOL_EXPLAIN_OVERLAY,
   MCP_TOOL_SELECTED_BUBBLES,
@@ -133,14 +136,7 @@ function bandLayoutFor(mstones: Milestone[] = milestones) {
   );
 }
 
-function dateToX(d: Date) {
-  const day = Math.floor(
-    (Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) -
-      Date.UTC(2026, 3, 1)) /
-      86_400_000,
-  );
-  return day * 22;
-}
+const CHART_MS_ORIGIN = parseDate("2026-04-01");
 
 function appMilestoneBubbleElements(): NodeListOf<Element> {
   const app = document.querySelector(".app");
@@ -210,10 +206,16 @@ function renderMilestoneChart(
     sidebarWidth: 200,
     scale: scale,
   });
+  const scrollX = options.scrollX ?? 0;
+  const chartSpace = createChartSpace({
+    origin: CHART_MS_ORIGIN,
+    pxPerDay: 22,
+    scrollX,
+  });
   const chartRetargetContext = buildChartBubbleRetargetContext({
     bubbles,
     rows: visibleRows,
-    scrollX: options.scrollX ?? 0,
+    scrollX,
     scrollY: 0,
     viewportWidth: 800,
     viewportHeight: 400,
@@ -228,34 +230,36 @@ function renderMilestoneChart(
     bandLayout,
     bandVisible: true,
     pxPerDay: 22,
-    dateToX,
+    origin: CHART_MS_ORIGIN,
     diamondSize: 11 * scale,
     collapsedBubbleIds: options.collapsedBubbleIds ?? new Set(),
     bubblesHidden: options.bubblesHidden ?? false,
   });
   return render(
-    <ChartMilestoneBubbles
-      bubbles={bubbles}
-      bandLayout={bandLayout}
-      milestones={mstones}
-      bandHeight={options.bandHeight ?? bandLayout.totalHeight}
-      scrollX={options.scrollX ?? 0}
-      viewportWidth={800}
-      uiScale={scale}
-      pxPerDay={22}
-      dateToX={dateToX}
-      diamondSize={11 * scale}
-      selectedBubbleId={options.selected ? bubbles[0]?.id ?? null : null}
-      onSelectedBubbleIdChange={() => {}}
-      onBubbleContextMenu={() => {}}
-      collapsedBubbleIds={options.collapsedBubbleIds}
-      bubblesHidden={options.bubblesHidden}
-      chartRetargetContext={chartRetargetContext}
-      canEditDocument={options.selected === true}
-      speechBubbleEditingId={null}
-      onCommitSpeechBubbleRetarget={options.onCommitSpeechBubbleRetarget ?? (() => undefined)}
-      rowRetargetCandidates={rowRetargetCandidates}
-    />,
+    <ChartSpaceProvider value={chartSpace}>
+      <ChartMilestoneBubbles
+        bubbles={bubbles}
+        bandLayout={bandLayout}
+        milestones={mstones}
+        bandHeight={options.bandHeight ?? bandLayout.totalHeight}
+        scrollX={scrollX}
+        viewportWidth={800}
+        uiScale={scale}
+        pxPerDay={22}
+        origin={CHART_MS_ORIGIN}
+        diamondSize={11 * scale}
+        selectedBubbleId={options.selected ? bubbles[0]?.id ?? null : null}
+        onSelectedBubbleIdChange={() => {}}
+        onBubbleContextMenu={() => {}}
+        collapsedBubbleIds={options.collapsedBubbleIds}
+        bubblesHidden={options.bubblesHidden}
+        chartRetargetContext={chartRetargetContext}
+        canEditDocument={options.selected === true}
+        speechBubbleEditingId={null}
+        onCommitSpeechBubbleRetarget={options.onCommitSpeechBubbleRetarget ?? (() => undefined)}
+        rowRetargetCandidates={rowRetargetCandidates}
+      />
+    </ChartSpaceProvider>,
   ).container;
 }
 
