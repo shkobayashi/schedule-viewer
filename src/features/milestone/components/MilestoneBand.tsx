@@ -34,6 +34,13 @@ import { MILESTONE_BAND_OFFSCREEN_CULL_PX } from "../../../model/layoutSizes";
 /** Konva の dblClickWindow と同じ。 */
 const MILESTONE_GUIDE_CLICK_DELAY_MS = 400;
 
+export type MilestoneDateDragPreviewState = {
+  id: ScheduleId;
+  originalDateIso: string;
+  startViewportX: number;
+  currentViewportX: number;
+};
+
 type MilestoneBandProps = {
   bandLayout: MilestoneBandLayout;
   width: number;
@@ -56,6 +63,7 @@ type MilestoneBandProps = {
   chart: ChartPalette;
   containerRef?: Ref<HTMLDivElement>;
   onHoverMilestone: (hover: MilestoneHoverState | null) => void;
+  onDateDragPreview?: (preview: MilestoneDateDragPreviewState | null) => void;
   milestoneGuideLineIds: ReadonlySet<ScheduleId>;
   diffMarkedMilestoneId?: ScheduleId | null;
   diffMarkStrokeWidth?: number;
@@ -82,6 +90,7 @@ export function MilestoneBand({
   chart,
   containerRef,
   onHoverMilestone,
+  onDateDragPreview,
   milestoneGuideLineIds,
   diffMarkedMilestoneId = null,
   diffMarkStrokeWidth = 3,
@@ -143,7 +152,6 @@ export function MilestoneBand({
                   return null;
                 const displayName =
                   bandLayout.displayLabels.get(milestone.id) ?? milestone.name;
-                const showHover = displayName !== milestone.name;
                 const guideOn = milestoneGuideLineIds.has(milestone.id);
                 const trialMoveActive =
                   milestoneIdsWithTrialMove?.has(milestone.id) ?? false;
@@ -169,12 +177,9 @@ export function MilestoneBand({
                       onContextMenu(milestone.id, clientX, clientY)
                     }
                     onHoverChange={(active) => {
-                      if (!showHover) {
-                        onHoverMilestone(null);
-                        return;
-                      }
                       onHoverMilestone(active ? { id: milestone.id } : null);
                     }}
+                    onDateDragPreview={onDateDragPreview}
                     linkMode={linkMode}
                     chart={chart}
                   />
@@ -219,6 +224,7 @@ function MilestoneMark({
   onToggleGuideLine,
   onContextMenu,
   onHoverChange,
+  onDateDragPreview,
   linkMode,
   chart,
   diffMarked,
@@ -242,6 +248,7 @@ function MilestoneMark({
   onToggleGuideLine: () => void;
   onContextMenu: (x: number, y: number) => void;
   onHoverChange: (active: boolean) => void;
+  onDateDragPreview?: (preview: MilestoneDateDragPreviewState | null) => void;
   linkMode: boolean;
   chart: ChartPalette;
 }) {
@@ -334,8 +341,21 @@ function MilestoneMark({
         clearGuideClickDelay();
         dragMovedRef.current = false;
         originX.current = e.target.x();
+        onHoverChange(false);
+      }}
+      onDragMove={(e) => {
+        const node = e.target;
+        const currentX = node.x();
+        if (currentX === originX.current) return;
+        onDateDragPreview?.({
+          id: milestone.id,
+          originalDateIso: milestone.date,
+          startViewportX: originX.current,
+          currentViewportX: currentX,
+        });
       }}
       onDragEnd={(e) => {
+        onDateDragPreview?.(null);
         const node = e.target;
         const startX = originX.current;
         const endX = node.x();

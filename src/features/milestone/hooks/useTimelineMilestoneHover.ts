@@ -6,7 +6,20 @@ import {
   type MilestoneHoverState,
 } from "../model/milestoneHoverLabel";
 import type { MilestoneBandLayout } from "../model/milestoneBandLayout";
+import { resolveMilestoneDateChipHover } from "../model/milestoneDateChip";
 import type { ScheduleId } from "../../../model/types";
+
+function milestoneOnBandLayout(
+  milestoneId: ScheduleId,
+  milestoneBandLayout: MilestoneBandLayout,
+): boolean {
+  for (const block of milestoneBandLayout.blocks) {
+    if (block.milestones.some((item) => item.id === milestoneId)) {
+      return true;
+    }
+  }
+  return false;
+}
 
 export function useTimelineMilestoneHover(input: {
   milestoneBandLayout: MilestoneBandLayout;
@@ -16,6 +29,7 @@ export function useTimelineMilestoneHover(input: {
   dateToViewportX: (d: Date) => number;
 }): {
   milestoneHover: ReturnType<typeof resolveMilestoneHover>;
+  milestoneDateChipHover: ReturnType<typeof resolveMilestoneDateChipHover>;
   onHoverMilestone: (hover: MilestoneHoverState | null) => void;
 } {
   const [milestoneHoverId, setMilestoneHoverId] =
@@ -33,15 +47,29 @@ export function useTimelineMilestoneHover(input: {
           input.dateToViewportX,
         );
 
+  const milestoneDateChipHover =
+    milestoneHoverId == null
+      ? null
+      : resolveMilestoneDateChipHover(
+          milestoneHoverId,
+          input.milestoneBandLayout,
+          input.milestoneLaneHeight,
+          input.milestoneDiamondSize,
+          input.dateToViewportX,
+        );
+
   useEffect(() => {
-    if (milestoneHoverId != null && milestoneHover == null) {
+    if (
+      milestoneHoverId != null &&
+      !milestoneOnBandLayout(milestoneHoverId, input.milestoneBandLayout)
+    ) {
       setMilestoneHoverId(null);
     }
-  }, [milestoneHover, milestoneHoverId]);
+  }, [milestoneHoverId, input.milestoneBandLayout]);
 
   const onHoverMilestone = useCallback((hover: MilestoneHoverState | null) => {
     setMilestoneHoverId(hover?.id ?? null);
   }, []);
 
-  return { milestoneHover, onHoverMilestone };
+  return { milestoneHover, milestoneDateChipHover, onHoverMilestone };
 }

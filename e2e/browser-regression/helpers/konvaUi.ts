@@ -101,6 +101,7 @@ export async function readBarCenterForTask(
 export async function readBarBoxForTask(
   page: Page,
   taskName: string,
+  options: { maxBarHeight?: number } = {},
 ): Promise<{
   left: number;
   top: number;
@@ -109,11 +110,12 @@ export async function readBarBoxForTask(
   centerX: number;
   centerY: number;
 }> {
+  const maxBarHeight = options.maxBarHeight ?? 28;
   await selectTaskByName(page, taskName);
   const row = page.locator(".sidebar-row.task", { hasText: taskName }).first();
   const taskId = await row.getAttribute("data-task-id");
   const box = await page.evaluate(
-    ({ name, id, collector }) => {
+    ({ name, id, maxBarHeightPx, collector }) => {
       const rowEl = id
         ? document.querySelector(`[data-task-id="${id}"]`)
         : [...document.querySelectorAll(".sidebar-row.task")].find((el) =>
@@ -150,7 +152,7 @@ export async function readBarBoxForTask(
         for (const rect of stage.find("Rect")) {
           const w = rect.width?.() ?? 0;
           const h = rect.height?.() ?? 0;
-          if (w < 12 || h < 4 || h > 28) continue;
+          if (w < 12 || h < 4 || h > maxBarHeightPx) continue;
           const transform = rect.getAbsoluteTransform?.();
           const mid = transform?.point({ x: w / 2, y: h / 2 }) ?? {
             x: w / 2,
@@ -158,7 +160,7 @@ export async function readBarBoxForTask(
           };
           const clientY = stageRect.top + mid.y;
           const dist = Math.abs(clientY - targetY);
-          if (dist > 14) continue;
+          if (dist > maxBarHeightPx) continue;
           const topLeft = transform?.point({ x: 0, y: 0 }) ?? { x: 0, y: 0 };
           const bottomRight = transform?.point({ x: w, y: h }) ?? { x: w, y: h };
           const left = stageRect.left + Math.min(topLeft.x, bottomRight.x);
@@ -196,7 +198,12 @@ export async function readBarBoxForTask(
       }
       return null;
     },
-    { name: taskName, id: taskId, collector: collectKonvaStagesSource },
+    {
+      name: taskName,
+      id: taskId,
+      maxBarHeightPx: maxBarHeight,
+      collector: collectKonvaStagesSource,
+    },
   );
   if (box == null) {
     throw new Error(`Konva bar not found for ${taskName}`);

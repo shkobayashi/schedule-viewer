@@ -490,7 +490,7 @@ MCP のローカル待ち受けは、Tauri の `app_data_dir` と `dirs::data_di
 
 `uiScale` は文字と行の倍率で、行 32px、バー 20px、マイルストン段 26px には `layoutSizes.ts` の基準値を掛ける。ヘッダー高さの正本は `src/shared/chart-space/model/chartLayoutTokens.ts` の 40px であり、`layoutSizes.ts` は `scaledChartHeaderHeight` を呼ぶ薄い皮である。`App.tsx` は丸めた `headerHeight` を CSS 変数 `--chart-header-height` に書き、サイドバーとタイムラインのヘッダー DOM はそれを読む。自動は幅 1100px、高さ 780px を基準にし、1 未満にはしない。固定は 0.5 から 2 である。
 
-マイルストンの段は、グループごとに、日付順に見て、同じ1日幅でひし形が重なるときだけ段を増やす。名前の長さでは段を増やさない。画面の名前は、次のひし形の手前と、全角24文字分の幅上限のうち狭い方で `truncateMilestoneLabel` する。見積もりは `monthHeaderLabelWidth` と同じ太字余裕である。切り詰めた名前のホバー全文は `src/features/milestone/components/MilestoneHoverOverlay.tsx` が `ChartDomOverlay` で帯の外に重ね、`src/features/milestone/model/milestoneHoverLabel.ts` で折り返しと高さの切り詰めを決める。帯から渡す id だけの型は同ファイルの `MilestoneHoverState` である（T5 で hooks 境界のため model に置く）。書き出しで段を増やす境界は、ひし形の右端から名前までの空きを描画と揃えて測る。書き出しは同じグループ内で、全文が次のひし形を越えるときだけ段を増やす。横位置の原点は固定なので、スクロールしても段は変わらない。FILTER-11 で隠したグループは帯にも書き出しの線にも出さない。その日付は期間の端に使わない。超過の枠は残す。
+マイルストンの段は、グループごとに、日付順に見て、同じ1日幅でひし形が重なるときだけ段を増やす。名前の長さでは段を増やさない。画面の名前は、次のひし形の手前と、全角24文字分の幅上限のうち狭い方で `truncateMilestoneLabel` する。見積もりは `monthHeaderLabelWidth` と同じ太字余裕である。切り詰めた名前のホバー全文は `src/features/milestone/components/MilestoneHoverOverlay.tsx` が `ChartDomOverlay` で帯の外に重ね、`src/features/milestone/model/milestoneHoverLabel.ts` で折り返しと高さの切り詰めを決める。帯から渡す id だけの型は同ファイルの `MilestoneHoverState` である（T5 で hooks 境界のため model に置く）。保存日付とドラッグ中の確定予定日の月/日チップは `MilestoneDateChipOverlay` が、`resolveMilestoneDateChipHover` と `resolveMilestoneDateChipDrag` の結果を同じ `ChartDomOverlay` に載せる。書き出しで段を増やす境界は、ひし形の右端から名前までの空きを描画と揃えて測る。書き出しは同じグループ内で、全文が次のひし形を越えるときだけ段を増やす。横位置の原点は固定なので、スクロールしても段は変わらない。FILTER-11 で隠したグループは帯にも書き出しの線にも出さない。その日付は期間の端に使わない。超過の枠は残す。
 
 ## 主なアルゴリズム
 

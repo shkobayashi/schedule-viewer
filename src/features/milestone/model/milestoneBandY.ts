@@ -1,4 +1,4 @@
-// 責務: マイルストンのグループ内の y と帯 Stage の y を別の型として持ち、offsetY による変換だけを行う。
+// 責務: マイルストン帯のグループ内 y と帯 Stage y の相互変換と、ひし形中心から上端 y への変換を行う。
 
 declare const milestoneGroupLocalYBrand: unique symbol;
 /** グループのブロックに対する相対 y（段の中心など）。 */
@@ -53,4 +53,12 @@ export function milestoneBandStageYAfterBlock(block: {
   height: number;
 }): MilestoneBandStageY {
   return asMilestoneBandStageY(block.offsetY + block.height);
+}
+
+/** ひし形中心の帯 Stage y から、ひし形上端の帯 Stage y を返す（uiScale は掛けない）。 */
+export function milestoneDiamondTopY(
+  centerY: MilestoneBandStageY,
+  diamondSize: number,
+): MilestoneBandStageY {
+  return asMilestoneBandStageY(centerY - diamondSize / 2);
 }
