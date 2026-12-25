@@ -16,7 +16,10 @@ import { documentToJsonString } from "../../../model/serialize";
 import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
 import { categoryCollapseKey, computeVisibleRows } from "../../../model/rows";
 import { layoutMilestoneBand } from "../../milestone/model/milestoneBandLayout";
-import { createChartSpace } from "../../../shared/chart-space/model/chartDateScale";
+import {
+  createChartSpace,
+  type ChartStageRects,
+} from "../../../shared/chart-space/model/chartDateScale";
 import { ChartSpaceProvider } from "../../../shared/chart-space/components/ChartSpaceProvider";
 import { parseDate } from "../../../model/dates";
 import {
@@ -172,6 +175,7 @@ function renderMilestoneChart(
       dx: number,
       dy: number,
     ) => void;
+    stageRects?: ChartStageRects;
   } = {},
 ) {
   const mstones = options.milestones ?? milestones;
@@ -207,10 +211,15 @@ function renderMilestoneChart(
     scale: scale,
   });
   const scrollX = options.scrollX ?? 0;
+  const stageRects = options.stageRects ?? {
+    band: { left: 0, top: 0 },
+    body: { left: 0, top: 0 },
+  };
   const chartSpace = createChartSpace({
     origin: CHART_MS_ORIGIN,
     pxPerDay: 22,
     scrollX,
+    stageRects,
   });
   const chartRetargetContext = buildChartBubbleRetargetContext({
     bubbles,
@@ -572,10 +581,15 @@ describe("ChartMilestoneBubbles chrome", () => {
   it("chartMilestoneRetarget_rowCandidateAddsBodyOffset", () => {
     const bandOverlayRect = new DOMRect(0, 100, 800, 48);
     const bodyOverlayRect = new DOMRect(0, 180, 800, 400);
+    const stageRects: ChartStageRects = {
+      band: { left: 0, top: 100 },
+      body: { left: 0, top: 180 },
+    };
     const onCommit = vi.fn();
     const container = renderMilestoneChart([msBubble()], {
       selected: true,
       onCommitSpeechBubbleRetarget: onCommit,
+      stageRects,
     });
     const bandOverlay = container.querySelector(
       ".chart-milestone-bubbles-overlay",
@@ -641,6 +655,27 @@ describe("ChartMilestoneBubbles chrome", () => {
     expect(attach.ratio).toBe(0.5);
     bodyStub.remove();
   });
+
+  it("chartMilestoneRetarget_stageRectsPresentBeforeRetargetStart", () => {
+    const stageRects: ChartStageRects = {
+      band: { left: 0, top: 100 },
+      body: { left: 0, top: 180 },
+    };
+    const container = renderMilestoneChart([msBubble()], {
+      selected: true,
+      stageRects,
+    });
+    fireEvent.click(
+      container.querySelector(`[data-bubble-id="${BUBBLE}"]`) as HTMLElement,
+    );
+    const handle = container.querySelector(
+      ".sidebar-bubble-retarget-handle",
+    ) as HTMLElement;
+    expect(handle).not.toBeNull();
+    expect(stageRects.band?.top).toBe(100);
+    expect(stageRects.body?.top).toBe(180);
+  });
+
   // spec: EDIT-24-COL-COLLAPSED-NO-TAIL
   it("chartMilestoneCollapsedPlus_keepsSelectionAndShowsNoTail", async () => {
     const path = "/tmp/chart-ms-bubbles/collapsed-plus-keeps-selection.json";

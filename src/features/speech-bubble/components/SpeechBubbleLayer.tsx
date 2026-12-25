@@ -34,6 +34,7 @@ import {
   speechBubbleBorderPx,
   type SpeechBubbleBorderWidthLevel,
 } from "../model/speechBubbleBorderWidth";
+import { useChartSpace } from "../../../shared/chart-space/components/useChartSpace";
 import type { BubbleAttach, ScheduleId, SpeechBubble } from "../../../model/types";
 
 
@@ -144,6 +145,7 @@ export function SpeechBubbleLayer({
   bubbleBorderWidth = "standard",
   onCommitSpeechBubbleWidth,
 }: SpeechBubbleLayerProps) {
+  const { stageRects } = useChartSpace();
   const heightByIdRef = useRef(new Map<ScheduleId, number>());
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const [, bumpMeasure] = useState(0);
@@ -430,6 +432,8 @@ export function SpeechBubbleLayer({
       {chartRetargetContext != null && onCommitSpeechBubbleRetarget != null ? (
         <ChartBubbleRetargetChrome
           overlayRef={overlayRef}
+          overlayClassName={host.overlayClassName}
+          stageRects={stageRects}
           paints={paintLayouts}
           allChartPaints={chartRetargetContext.allChartPaints}
           staticCandidates={retargetStaticCandidates}

@@ -50,7 +50,72 @@ import {
   soleSelectedBubbleId,
 } from "../model/speechBubbleSelection";
 import { noteSpeechBubblePointerGesture } from "../model/speechBubblePointerTrace";
+import { clientOffsetInRect } from "../../../shared/chart-space/model/chartClientMap";
+import type { ChartStageRects } from "../../../shared/chart-space/model/chartDateScale";
 import type { BubbleAttach, ScheduleId, SpeechBubble } from "../../../model/types";
+
+function chartRetargetOverlayOriginRect(
+  overlayClassName: string,
+  stageRects: ChartStageRects | undefined,
+): { left: number; top: number } {
+  if (stageRects == null) {
+    throw new Error("Chart bubble retarget requires stageRects");
+  }
+  if (overlayClassName === "chart-milestone-bubbles-overlay") {
+    const band = stageRects.band;
+    if (band == null) {
+      throw new Error(
+        "Chart milestone bubble retarget requires stageRects.band",
+      );
+    }
+    if (band.left === undefined || band.top === undefined) {
+      throw new Error(
+        "Chart milestone bubble retarget requires stageRects.band left and top",
+      );
+    }
+    return band;
+  }
+  if (
+    overlayClassName === "chart-bar-bubbles-overlay" ||
+    overlayClassName === "chart-link-bubbles-overlay"
+  ) {
+    const body = stageRects.body;
+    if (body == null) {
+      throw new Error("Chart bubble retarget requires stageRects.body");
+    }
+    if (body.left === undefined || body.top === undefined) {
+      throw new Error(
+        "Chart bubble retarget requires stageRects.body left and top",
+      );
+    }
+    return body;
+  }
+  throw new Error(
+    `Chart bubble retarget does not support overlay ${overlayClassName}`,
+  );
+}
+
+function chartRetargetRowCandidateYOffset(
+  sidebarControlled: SidebarControlledBubbleRetarget | undefined,
+  overlayClassName: string | undefined,
+  stageRects: ChartStageRects | undefined,
+): number {
+  if (sidebarControlled != null) return 0;
+  if (overlayClassName !== "chart-milestone-bubbles-overlay") return 0;
+  const band = stageRects?.band;
+  const body = stageRects?.body;
+  if (band == null || band.top === undefined) {
+    throw new Error(
+      "Chart milestone row retarget requires stageRects.band top",
+    );
+  }
+  if (body == null || body.top === undefined) {
+    throw new Error(
+      "Chart milestone row retarget requires stageRects.body top",
+    );
+  }
+  return body.top - band.top;
+}
 
 function chartRetargetCandidateStyleWithRound(
   x: number,
@@ -99,6 +164,8 @@ export type SidebarControlledBubbleRetarget = {
 
 type ChartBubbleRetargetChromeProps = {
   overlayRef: RefObject<HTMLDivElement | null>;
+  overlayClassName?: string;
+  stageRects?: ChartStageRects;
   paints: readonly SidebarBubblePaintLayout[];
   allChartPaints: ReadonlyMap<ScheduleId, SidebarBubblePaintLayout>;
   staticCandidates: readonly BubbleSnapAnchor[];
@@ -145,7 +212,9 @@ type RetargetDrag = {
 };
 
 export function ChartBubbleRetargetChrome({
-  overlayRef,
+  overlayRef: _overlayRef,
+  overlayClassName,
+  stageRects,
   paints,
   allChartPaints,
   staticCandidates,
@@ -171,6 +240,7 @@ export function ChartBubbleRetargetChrome({
   onTailHitPointerDown,
   onSelectBubble,
 }: ChartBubbleRetargetChromeProps) {
+  void _overlayRef;
   const dragRef = useRef<RetargetDrag | null>(null);
   const pendingChartRetargetRef = useRef<{
     layout: SidebarBubblePaintLayout;
@@ -346,24 +416,27 @@ export function ChartBubbleRetargetChrome({
 
   const pointerInOverlay = useCallback(
     (clientX: number, clientY: number) => {
-      const overlay = overlayRef.current;
-      if (overlay == null) return { x: clientX, y: clientY };
-      const rect = overlay.getBoundingClientRect();
-      return { x: clientX - rect.left, y: clientY - rect.top };
+      if (sidebarControlled != null) {
+        throw new Error(
+          "Chart bubble retarget pointer mapping is not used for sidebar-controlled chrome",
+        );
+      }
+      const origin = chartRetargetOverlayOriginRect(
+        overlayClassName ?? "",
+        stageRects,
+      );
+      return clientOffsetInRect(clientX, clientY, origin);
     },
-    [overlayRef],
+    [overlayClassName, sidebarControlled, stageRects],
   );
 
   const rowCandidateYOffset = useCallback(() => {
-    const bandOverlay = overlayRef.current;
-    if (bandOverlay == null) return 0;
-    const bodyOverlay = document.querySelector(".chart-bar-bubbles-overlay");
-    if (bodyOverlay == null) return 0;
-    return (
-      bodyOverlay.getBoundingClientRect().top -
-      bandOverlay.getBoundingClientRect().top
+    return chartRetargetRowCandidateYOffset(
+      sidebarControlled,
+      overlayClassName,
+      stageRects,
     );
-  }, [overlayRef]);
+  }, [overlayClassName, sidebarControlled, stageRects]);
 
   const applyDragMove = useCallback(
     (clientX: number, clientY: number, pointerId: number) => {
@@ -428,8 +501,6 @@ export function ChartBubbleRetargetChrome({
       uiScale,
     ],
   );
-
-  const renderRowCandidateYOffset = rowCandidateYOffset();
 
   const cancelRetargetDragWithoutCommit = useCallback(
     (pointerId: number) => {
@@ -707,6 +778,9 @@ export function ChartBubbleRetargetChrome({
     sidebarControlled?.selectedCollapsed ?? selectedCollapsed;
   const onRetargetPointerDown =
     sidebarControlled?.onBeginRetarget ?? null;
+
+  const renderRowCandidateYOffset =
+    sidebarControlled == null && renderRetargetActive ? rowCandidateYOffset() : 0;
 
   const handleStyle =
     renderSelectedLayout != null

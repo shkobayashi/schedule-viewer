@@ -309,6 +309,10 @@ function renderChart(
     origin: CHART_BAR_CHROME_ORIGIN,
     pxPerDay: CHART_BAR_CHROME_PX_PER_DAY,
     scrollX,
+    stageRects: {
+      band: { left: 0, top: 0 },
+      body: { left: 0, top: 0 },
+    },
   });
   return render(
     <ChartSpaceProvider value={chartSpace}>
