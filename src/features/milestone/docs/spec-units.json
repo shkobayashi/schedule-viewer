@@ -37,6 +37,15 @@
       "unitTestNotes": "`layoutMilestoneHoverLabel`"
     },
     {
+      "id": "VIEW-04-BAND-HOVER-DATE-CHIP",
+      "featureId": "VIEW-04",
+      "summary": "帯上のマイルストンにホバーしたとき、名前の長さに関係なく保存日付のチップを出す。線を引くモードと日付ドラッグ中はチップと切り詰め全文を隠し、説明モードでもホバー中はチップを出す。帯から外した印と試しの星には出さない。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`resolveMilestoneDateChipHover`・`useTimelineMilestoneHover`"
+    },
+    {
       "id": "VIEW-04-GUIDE-LINE-GEOM",
       "featureId": "VIEW-04",
       "summary": "オンにしたマイルストンだけ、縦の点線とひし形左端から表示名右端までの下線を同じ幾何で出す。",
@@ -332,6 +341,15 @@
       "pinNote": "",
       "noMainFtReason": "Konva 上のポインタ操作。既存: ブラウザ回帰 `e2e/browser-regression/specs/milestone-links.spec.ts`、手動 TC-VIEW-04c / TC-EDIT-07。",
       "unitTestNotes": "—"
+    },
+    {
+      "id": "EDIT-07-BAND-DRAG-DATE-CHIP",
+      "featureId": "EDIT-07",
+      "summary": "マイルストン日付の横ドラッグ中だけ、プレビュー日付のチップをひし形上端に合わせて出す。移動量ゼロのクリックやダブルクリックでは出さない。確定後の取り消しは1段だけ。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`resolveMilestoneDateChipDrag`"
     }
   ]
 }

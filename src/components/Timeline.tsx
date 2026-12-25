@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -69,6 +70,11 @@ import { prepareTimelineConnectionArcs } from "../model/timelinePreparedConnecti
 import {
   MilestoneHoverOverlay,
 } from "../features/milestone/components/MilestoneHoverOverlay";
+import { MilestoneDateChipOverlay } from "../features/milestone/components/MilestoneDateChipOverlay";
+import {
+  resolveMilestoneDateChipDrag,
+} from "../features/milestone/model/milestoneDateChip";
+import type { MilestoneDateDragPreviewState } from "../features/milestone/components/MilestoneBand";
 import { ChartBarBubbles } from "../features/speech-bubble/components/ChartBarBubbles";
 import { ChartLinkBubbles } from "../features/speech-bubble/components/ChartLinkBubbles";
 import { ChartMilestoneBubbles } from "../features/speech-bubble/components/ChartMilestoneBubbles";
@@ -377,13 +383,60 @@ export function Timeline({
     bodyHeight,
     onBarDragActiveChange,
   });
-  const { milestoneHover, onHoverMilestone } = useTimelineMilestoneHover({
-    milestoneBandLayout,
-    milestoneLaneHeight,
-    milestoneDiamondSize,
-    milestoneFontSize,
-    dateToViewportX: chartSpace.dateToViewportX,
-  });
+  const { milestoneHover, milestoneDateChipHover, onHoverMilestone } =
+    useTimelineMilestoneHover({
+      milestoneBandLayout,
+      milestoneLaneHeight,
+      milestoneDiamondSize,
+      milestoneFontSize,
+      dateToViewportX: chartSpace.dateToViewportX,
+    });
+  const [milestoneDateDragPreview, setMilestoneDateDragPreview] =
+    useState<MilestoneDateDragPreviewState | null>(null);
+
+  useEffect(() => {
+    if (linkMode) {
+      onHoverMilestone(null);
+    }
+  }, [linkMode, onHoverMilestone]);
+
+  const milestoneDateChipDrag = useMemo(
+    () =>
+      milestoneDateDragPreview == null
+        ? null
+        : resolveMilestoneDateChipDrag({
+            originalDateIso: milestoneDateDragPreview.originalDateIso,
+            startViewportX: milestoneDateDragPreview.startViewportX,
+            currentViewportX: milestoneDateDragPreview.currentViewportX,
+            milestoneId: milestoneDateDragPreview.id,
+            viewportXToDate: chartSpace.viewportXToDate,
+            milestoneBandLayout,
+            milestoneLaneHeight,
+            milestoneDiamondSize,
+          }),
+    [
+      chartSpace.viewportXToDate,
+      milestoneBandLayout,
+      milestoneDateDragPreview,
+      milestoneDiamondSize,
+      milestoneLaneHeight,
+    ],
+  );
+
+  const milestoneDateChipForOverlay = useMemo(() => {
+    if (linkMode) return null;
+    if (milestoneDateChipDrag != null) return milestoneDateChipDrag;
+    if (milestoneDateDragPreview != null) return null;
+    return milestoneDateChipHover;
+  }, [
+    linkMode,
+    milestoneDateChipDrag,
+    milestoneDateChipHover,
+    milestoneDateDragPreview,
+  ]);
+
+  const milestoneHoverForOverlay =
+    linkMode || milestoneDateDragPreview != null ? null : milestoneHover;
 
   const bodyGuideLineMilestones = useMemo(
     () =>
@@ -937,6 +990,7 @@ export function Timeline({
             onWheel={onWheelHeader}
             chart={chart}
             onHoverMilestone={onHoverMilestone}
+            onDateDragPreview={setMilestoneDateDragPreview}
             milestoneGuideLineIds={milestoneGuideLineIds}
             diffMarkedMilestoneId={diffMarkedMilestoneId}
             diffMarkStrokeWidth={diffMarkStrokeWidth}
@@ -998,11 +1052,20 @@ export function Timeline({
         geometry={explanationOverlayGeometry}
       />
       <MilestoneHoverOverlay
-        hover={milestoneHover}
+        hover={milestoneHoverForOverlay}
         chartWidth={width}
         fontSize={milestoneFontSize}
         chart={chart}
         bandBackground={cssPalette.milestoneBand}
+      />
+      <MilestoneDateChipOverlay
+        chip={milestoneDateChipForOverlay}
+        chartWidth={width}
+        fontSize={dateFontSize}
+        padX={datePadX}
+        padY={datePadY}
+        gap={dateGap}
+        chart={chart}
       />
       <div
         className={`timeline-body${linkMode ? " linking" : ""}${panning ? " panning" : ""}`}
