@@ -508,6 +508,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `scripts/feature-file-index.test.mjs` | `checkFeatureFileIndex fails when second feature production file lacks 責務` | — |
 | `scripts/feature-file-index.test.mjs` | `checkFeatureFileIndex fails when second feature AGENTS lacks index markers` | — |
 | `scripts/feature-file-index.test.mjs` | `writeFeatureFileIndex replaces only the marker-bounded block` | — |
+| `scripts/feature-file-index.test.mjs` | `collectChartSpaceFileIndexTargets excludes test files` | — |
+| `scripts/feature-file-index.test.mjs` | `checkFeatureFileIndex fails when chart-space AGENTS index is stale` | — |
+| `scripts/feature-file-index.test.mjs` | `writeFeatureFileIndex writes chart-space index from 責務 lines` | — |
 | `scripts/check-agent-docs.test.mjs` | `repository feature file index is fresh` | — |
 | `scripts/check-agent-docs.test.mjs` | `collectAgentDocRelPaths includes nested feature AGENTS and docs` | — |
 | `scripts/check-agent-docs.test.mjs` | `collectAgentDocRelPaths includes chart-space AGENTS.md when present` | — |

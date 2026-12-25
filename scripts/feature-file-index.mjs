@@ -5,6 +5,9 @@ import { fileURLToPath } from "node:url";
 export const FEATURE_FILE_INDEX_START = "<!-- feature-file-index:start -->";
 export const FEATURE_FILE_INDEX_END = "<!-- feature-file-index:end -->";
 
+export const CHART_SPACE_DIR_REL = "src/shared/chart-space";
+export const CHART_SPACE_AGENTS_REL = `${CHART_SPACE_DIR_REL}/AGENTS.md`;
+
 const RESPONSIBILITY_PREFIX = "// 責務: ";
 
 const JAPANESE_RE =
@@ -106,25 +109,25 @@ function shouldIncludeFeatureRelativePath(featureRelativePosix) {
 
 /**
  * @param {string} dirAbs
- * @param {string} featureDirAbs
+ * @param {string} scopeDirAbs
  * @param {string[]} acc
  */
-function walkFeatureDir(dirAbs, featureDirAbs, acc) {
+function walkScopeDir(dirAbs, scopeDirAbs, acc) {
   for (const entry of fs.readdirSync(dirAbs, { withFileTypes: true })) {
     const abs = path.join(dirAbs, entry.name);
     if (entry.isDirectory()) {
-      walkFeatureDir(abs, featureDirAbs, acc);
+      walkScopeDir(abs, scopeDirAbs, acc);
       continue;
     }
     if (!entry.isFile()) {
       continue;
     }
-    const featureRel = path
-      .relative(featureDirAbs, abs)
+    const scopeRel = path
+      .relative(scopeDirAbs, abs)
       .split(path.sep)
       .join("/");
-    if (shouldIncludeFeatureRelativePath(featureRel)) {
-      acc.push(featureRel);
+    if (shouldIncludeFeatureRelativePath(scopeRel)) {
+      acc.push(scopeRel);
     }
   }
 }
@@ -151,19 +154,36 @@ export function listFeatureDirectoryNames(root) {
 
 /**
  * @param {string} root
- * @param {string} featureName
+ * @param {string} scopeDirRel posix path from repo root
  * @returns {string[]}
  */
-export function collectFeatureFileIndexTargets(root, featureName) {
-  const featureDirAbs = path.join(root, "src/features", featureName);
-  if (!fs.existsSync(featureDirAbs)) {
+function collectScopeFileIndexTargets(root, scopeDirRel) {
+  const scopeDirAbs = path.join(root, ...scopeDirRel.split("/"));
+  if (!fs.existsSync(scopeDirAbs)) {
     return [];
   }
   /** @type {string[]} */
   const relPaths = [];
-  walkFeatureDir(featureDirAbs, featureDirAbs, relPaths);
+  walkScopeDir(scopeDirAbs, scopeDirAbs, relPaths);
   relPaths.sort((a, b) => a.localeCompare(b, "en"));
   return relPaths;
+}
+
+/**
+ * @param {string} root
+ * @param {string} featureName
+ * @returns {string[]}
+ */
+export function collectFeatureFileIndexTargets(root, featureName) {
+  return collectScopeFileIndexTargets(root, `src/features/${featureName}`);
+}
+
+/**
+ * @param {string} root
+ * @returns {string[]}
+ */
+export function collectChartSpaceFileIndexTargets(root) {
+  return collectScopeFileIndexTargets(root, CHART_SPACE_DIR_REL);
 }
 
 /**
@@ -238,23 +258,20 @@ export function writeGeneratedIndexBlock(agentsMarkdown, blockInner) {
 
 /**
  * @param {string} root
- * @param {string} featureName
+ * @param {string} scopeDirRel
  * @returns {{ entries: { featureRelPath: string, text: string }[], errors: string[] }}
  */
-function buildFeatureIndexEntries(root, featureName) {
+function buildScopeIndexEntries(root, scopeDirRel) {
   /** @type {string[]} */
   const errors = [];
-  const featureDirAbs = path.join(root, "src/features", featureName);
-  const targets = collectFeatureFileIndexTargets(root, featureName);
+  const scopeDirAbs = path.join(root, ...scopeDirRel.split("/"));
+  const targets = collectScopeFileIndexTargets(root, scopeDirRel);
   /** @type {{ featureRelPath: string, text: string }[]} */
   const entries = [];
 
-  for (const featureRelPath of targets) {
-    const abs = path.join(featureDirAbs, featureRelPath);
-    const repoRel = path
-      .join("src/features", featureName, featureRelPath)
-      .split(path.sep)
-      .join("/");
+  for (const scopeRelPath of targets) {
+    const abs = path.join(scopeDirAbs, scopeRelPath);
+    const repoRel = `${scopeDirRel}/${scopeRelPath}`;
     let sourceText;
     try {
       sourceText = fs.readFileSync(abs, "utf8");
@@ -267,10 +284,93 @@ function buildFeatureIndexEntries(root, featureName) {
       errors.push(parsed.reason);
       continue;
     }
-    entries.push({ featureRelPath, text: parsed.text });
+    entries.push({ featureRelPath: scopeRelPath, text: parsed.text });
   }
 
   return { entries, errors };
+}
+
+/**
+ * @param {string} root
+ * @param {string} featureName
+ * @returns {{ entries: { featureRelPath: string, text: string }[], errors: string[] }}
+ */
+function buildFeatureIndexEntries(root, featureName) {
+  return buildScopeIndexEntries(root, `src/features/${featureName}`);
+}
+
+/**
+ * @param {string} root
+ * @returns {{ entries: { featureRelPath: string, text: string }[], errors: string[] }}
+ */
+function buildChartSpaceIndexEntries(root) {
+  return buildScopeIndexEntries(root, CHART_SPACE_DIR_REL);
+}
+
+/**
+ * @param {string} root
+ * @param {string} agentsRel
+ * @param {{ entries: { featureRelPath: string, text: string }[], errors: string[] }} built
+ * @param {string[]} errors
+ */
+function validateAgentsIndexBlock(root, agentsRel, built, errors) {
+  const agentsAbs = path.join(root, agentsRel);
+  if (!fs.existsSync(agentsAbs)) {
+    errors.push(`${agentsRel}: AGENTS.md がありません`);
+    return;
+  }
+  const agentsMarkdown = fs.readFileSync(agentsAbs, "utf8");
+  const blockRead = readGeneratedIndexBlock(agentsMarkdown);
+  if (!blockRead.ok) {
+    errors.push(`${agentsRel}: ${blockRead.reason}`);
+    return;
+  }
+
+  errors.push(...built.errors);
+  if (built.errors.length > 0) {
+    return;
+  }
+
+  const expectedInner = renderFeatureFileIndexMarkdown(built.entries)
+    .replace(/\r\n/g, "\n")
+    .trimEnd();
+  const actualInner = blockRead.inner.replace(/\r\n/g, "\n").trimEnd();
+  if (actualInner !== expectedInner) {
+    errors.push(`${agentsRel}: ファイル索引が最新ではありません`);
+  }
+}
+
+/**
+ * @param {string} root
+ * @param {string} agentsRel
+ * @param {{ entries: { featureRelPath: string, text: string }[], errors: string[] }} built
+ * @param {string[]} errors
+ */
+function writeAgentsIndexBlock(root, agentsRel, built, errors) {
+  const agentsAbs = path.join(root, agentsRel);
+  if (!fs.existsSync(agentsAbs)) {
+    errors.push(`${agentsRel}: AGENTS.md がありません`);
+    return;
+  }
+  const agentsMarkdown = fs.readFileSync(agentsAbs, "utf8");
+  const blockRead = readGeneratedIndexBlock(agentsMarkdown);
+  if (!blockRead.ok) {
+    errors.push(`${agentsRel}: ${blockRead.reason}`);
+    return;
+  }
+
+  errors.push(...built.errors);
+  if (built.errors.length > 0) {
+    return;
+  }
+
+  const inner = renderFeatureFileIndexMarkdown(built.entries).trimEnd();
+  const updated = writeGeneratedIndexBlock(agentsMarkdown, inner);
+  fs.writeFileSync(agentsAbs, updated, "utf8");
+}
+
+function chartSpaceScopeExists(root) {
+  return fs.existsSync(path.join(root, ...CHART_SPACE_DIR_REL.split("/")));
 }
 
 /**
@@ -283,35 +383,13 @@ export function collectFeatureFileIndexErrors(root) {
 
   for (const featureName of listFeatureDirectoryNames(root)) {
     const agentsRel = `src/features/${featureName}/AGENTS.md`;
-    const agentsAbs = path.join(root, agentsRel);
-    if (!fs.existsSync(agentsAbs)) {
-      errors.push(`${agentsRel}: AGENTS.md がありません`);
-      continue;
-    }
-    const agentsMarkdown = fs.readFileSync(agentsAbs, "utf8");
-    const blockRead = readGeneratedIndexBlock(agentsMarkdown);
-    if (!blockRead.ok) {
-      errors.push(`${agentsRel}: ${blockRead.reason}`);
-      continue;
-    }
+    const built = buildFeatureIndexEntries(root, featureName);
+    validateAgentsIndexBlock(root, agentsRel, built, errors);
+  }
 
-    const { entries, errors: headerErrors } = buildFeatureIndexEntries(
-      root,
-      featureName,
-    );
-    errors.push(...headerErrors);
-
-    if (headerErrors.length > 0) {
-      continue;
-    }
-
-    const expectedInner = renderFeatureFileIndexMarkdown(entries)
-      .replace(/\r\n/g, "\n")
-      .trimEnd();
-    const actualInner = blockRead.inner.replace(/\r\n/g, "\n").trimEnd();
-    if (actualInner !== expectedInner) {
-      errors.push(`${agentsRel}: ファイル索引が最新ではありません`);
-    }
+  if (chartSpaceScopeExists(root)) {
+    const built = buildChartSpaceIndexEntries(root);
+    validateAgentsIndexBlock(root, CHART_SPACE_AGENTS_REL, built, errors);
   }
 
   return errors;
@@ -335,31 +413,13 @@ export function writeFeatureFileIndex(root) {
 
   for (const featureName of listFeatureDirectoryNames(root)) {
     const agentsRel = `src/features/${featureName}/AGENTS.md`;
-    const agentsAbs = path.join(root, agentsRel);
-    if (!fs.existsSync(agentsAbs)) {
-      errors.push(`${agentsRel}: AGENTS.md がありません`);
-      continue;
-    }
+    const built = buildFeatureIndexEntries(root, featureName);
+    writeAgentsIndexBlock(root, agentsRel, built, errors);
+  }
 
-    const agentsMarkdown = fs.readFileSync(agentsAbs, "utf8");
-    const blockRead = readGeneratedIndexBlock(agentsMarkdown);
-    if (!blockRead.ok) {
-      errors.push(`${agentsRel}: ${blockRead.reason}`);
-      continue;
-    }
-
-    const { entries, errors: headerErrors } = buildFeatureIndexEntries(
-      root,
-      featureName,
-    );
-    errors.push(...headerErrors);
-    if (headerErrors.length > 0) {
-      continue;
-    }
-
-    const inner = renderFeatureFileIndexMarkdown(entries).trimEnd();
-    const updated = writeGeneratedIndexBlock(agentsMarkdown, inner);
-    fs.writeFileSync(agentsAbs, updated, "utf8");
+  if (chartSpaceScopeExists(root)) {
+    const built = buildChartSpaceIndexEntries(root);
+    writeAgentsIndexBlock(root, CHART_SPACE_AGENTS_REL, built, errors);
   }
 
   return errors;

@@ -59,3 +59,25 @@ ESLint ガードは移行済みのフォルダにだけ掛け、機能切り出�
 ## 層と依存
 
 `model/` は純粋な型・定数・計算のみを置く。機能の `hooks/`・`components/`・`operations/` は import しない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
+
+## ファイル索引
+
+対象は、このディレクトリの本番 `.ts` / `.tsx` である。試験ファイルと `AGENTS.md` は含めない。各対象ファイルの先頭に `// 責務: ` で始まる日本語1文を置く。表はそこから自動生成する。手で直さない。更新は `npm run generate:feature-file-index`。検査は `npm run check:agent-docs` に含まれる。
+
+<!-- feature-file-index:start -->
+| ファイル | 責務 |
+| --- | --- |
+| [chartSpaceFixture.ts](chartSpaceFixture.ts) | chart-space の座標変換試験で共有する入力値を、互いに異なる具体数として export する。 |
+| [components/ChartDomOverlay.tsx](components/ChartDomOverlay.tsx) | チャート座標とレイヤーと寄せ方を受け、計算した位置へ DOM を重ねる。 |
+| [components/ChartSpaceProvider.tsx](components/ChartSpaceProvider.tsx) | 重ね部品へ、いまのチャート空間を渡す。 |
+| [components/lockKonvaDragAxis.ts](components/lockKonvaDragAxis.ts) | Konva の横ドラッグで、返す y をノードの Stage 絶対座標に固定する。 |
+| [components/useChartSpace.ts](components/useChartSpace.ts) | ChartSpaceProvider 配下で、いまのチャート空間を読む。 |
+| [model/chartClientMap.ts](model/chartClientMap.ts) | クライアント座標と Stage 相対座標、矩形内外の判定の変換を行う。 |
+| [model/chartCoordinates.ts](model/chartCoordinates.ts) | チャートの5種類の座標の型だけを定義する。 |
+| [model/chartDateScale.ts](model/chartDateScale.ts) | timelineStart 原点での暦日とチャート横・縦の内容座標と表示座標、Stage 矩形の変換正本を提供する。 |
+| [model/chartLayers.ts](model/chartLayers.ts) | チャートに重ねるレイヤーの名前と、下から上への重なり順を定数で持つ。 |
+| [model/chartLayoutTokens.ts](model/chartLayoutTokens.ts) | 表示倍率を掛けて丸めたチャートのヘッダー高さと、CSS 変数名を返す。 |
+| [model/chartOverlayLayout.ts](model/chartOverlayLayout.ts) | チャート座標とレイヤーと寄せ方から、重ねる DOM の位置と z 順を計算する。 |
+| [model/chartScrollMap.ts](model/chartScrollMap.ts) | チャート横方向の内容 x と表示 x の対応と、表示位置からの暦日・日インデックスを求める。 |
+| [model/chartVerticalMap.ts](model/chartVerticalMap.ts) | 内容 y と表示 y、Stage 上の y をチャート柱の中の位置へ写す。 |
+<!-- feature-file-index:end -->
