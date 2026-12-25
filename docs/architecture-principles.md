@@ -74,11 +74,11 @@ DOM 試験ファイルが対象機能と他機能を **混在** させている�
 
 ごく稀な UI 不具合の再発防止用試験は、主 FT の仕様対応表の外として **`feature-tests/regression/`** に置き、Issue 番号で追う。関数レベルの稀なケースは 1 対 1 の UT に置く。
 
-構造・コードスタイルのルールは、可能なら ESLint へ移す。吹き出しでは、TypeScript の構造ガードの一部を ESLint へ移した。チャート吹き出しの配置本番（`chart*BubbleLayout.ts`、`ChartBarBubbles.tsx`、`ChartLinkBubbles.tsx`、`ChartMilestoneBubbles.tsx`、`chartBubbleRetarget.ts`）には `chart-space/no-scroll-x-math-outside-helper` と `chart-space/no-px-per-day-date-math` が掛かる。`speech-bubble/no-scroll-x-math-outside-helper` は `App.tsx` に残る。`speech-bubble/no-snap-kind-branch` と `speech-bubble/no-fill-on-body` も残る。chart-space の他ルールは吹き出しフォルダ全体には掛けていない。CSS を読む構造ガード試験は `src/features/speech-bubble/guards/` に残す。
+構造・コードスタイルのルールは、可能なら ESLint へ移す。吹き出しでは、TypeScript の構造ガードの一部を ESLint へ移した。チャート吹き出しの配置本番（`bubbleLayout.ts`、`chart*BubbleLayout.ts`、`ChartBarBubbles.tsx`、`ChartLinkBubbles.tsx`、`ChartMilestoneBubbles.tsx`、`chartBubbleRetarget.ts`）には `chart-space/no-scroll-x-math-outside-helper`、`chart-space/no-scroll-y-math-outside-helper`、`chart-space/no-px-per-day-date-math` が掛かる。`chart-space/no-scroll-y-math-outside-helper` は、配置本番で `scrollY` を許可した形以外に使えない。許可するのは、縦変換（`contentYToViewportY` / `viewportYToContentY`）への直接の引数、引数・プロパティ・JSX 属性としての受け渡し、関数の引数宣言と型、React hook の依存配列、および `scrollY ??` 数値リテラルを同じ受け渡し先へ渡す形である。`speech-bubble/no-scroll-x-math-outside-helper` は `App.tsx` に残る。`speech-bubble/no-snap-kind-branch` と `speech-bubble/no-fill-on-body` も残る。chart-space の他ルールは吹き出しフォルダ全体には掛けていない。CSS を読む構造ガード試験は `src/features/speech-bubble/guards/` に残す。
 
 チャート座標の ESLint ガードは `src/shared/chart-space/` と `src/features/milestone/` に掛ける。この 2 フォルダでは、`getBoundingClientRect` と `getAbsolutePosition` は呼び出しの形ではなく名前そのものを禁止し、数値リテラル 40 と 48 は足し算の相手や変数名ではなく値そのものを禁止する。書き方を変えてすり抜けられないようにするためである。
 
-チャート吹き出しの配置本番には、上記 2 フォルダ向けガードのうち `chart-space/no-scroll-x-math-outside-helper` と `chart-space/no-px-per-day-date-math` だけが掛かる。`uiScale` 禁止と数値リテラル 40・48 禁止は掛けない。
+チャート吹き出しの配置本番（`bubbleLayout.ts`、`chart*BubbleLayout.ts`、`ChartBarBubbles.tsx`、`ChartLinkBubbles.tsx`、`ChartMilestoneBubbles.tsx`、`chartBubbleRetarget.ts`）には、上記 2 フォルダ向けガードのうち `chart-space/no-scroll-x-math-outside-helper`、`chart-space/no-scroll-y-math-outside-helper`、`chart-space/no-px-per-day-date-math` が掛かる。`chart-space/no-scroll-y-math-outside-helper` は、配置本番で `scrollY` を許可した形以外に使えない。許可するのは、縦変換（`contentYToViewportY` / `viewportYToContentY`）への直接の引数、引数・プロパティ・JSX 属性としての受け渡し、関数の引数宣言と型、React hook の依存配列、および `scrollY ??` 数値リテラルを同じ受け渡し先へ渡す形である。`uiScale` 禁止と数値リテラル 40・48 禁止は掛けない。
 
 ### 3.5 置き場の要約
 

@@ -524,6 +524,7 @@ export default tseslint.config(
   },
   {
     files: [
+      "src/features/speech-bubble/model/bubbleLayout.ts",
       "src/features/speech-bubble/model/chartLinkBubbleLayout.ts",
       "src/features/speech-bubble/model/chartMilestoneBubbleLayout.ts",
       "src/features/speech-bubble/model/chartBarBubbleLayout.ts",
@@ -537,6 +538,7 @@ export default tseslint.config(
     },
     rules: {
       "chart-space/no-scroll-x-math-outside-helper": "error",
+      "chart-space/no-scroll-y-math-outside-helper": "error",
       "chart-space/no-px-per-day-date-math": "error",
     },
   },
