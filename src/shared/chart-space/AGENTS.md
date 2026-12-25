@@ -44,27 +44,40 @@ UTC 暦日の葉は [src/shared/date/utcDays.ts](../date/utcDays.ts) である�
 
 ## 画面矩形とブラウザ回帰
 
-画面矩形ヘルパーは [e2e/browser-regression/helpers/chartScreenRect.ts](../../../e2e/browser-regression/helpers/chartScreenRect.ts) と [chartSpaceMatrix.ts](../../../e2e/browser-regression/helpers/chartSpaceMatrix.ts) と [chartSpaceMilestoneMatrix.ts](../../../e2e/browser-regression/helpers/chartSpaceMilestoneMatrix.ts) である。マイルストン帯のひし形は Konva の `getClientRect` で外接矩形を読む。矩形ヘルパー単体の spec は [chart-space-screen-rect.spec.ts](../../../e2e/browser-regression/specs/chart-space-screen-rect.spec.ts) である。行列の spec は [chart-space-overlay-matrix.spec.ts](../../../e2e/browser-regression/specs/chart-space-overlay-matrix.spec.ts)（先頭段・後段・2つ目以降のグループ × 100%・200% の表駆動）である。マイルストン行列は [e2e/browser-regression/fixtures/chart-space-milestone-matrix.schedule.json](../../../e2e/browser-regression/fixtures/chart-space-milestone-matrix.schedule.json) を開き、先頭段・後段・2つ目以降のグループ × 100%・200% × 横スクロール前後で、ホバー重ねの四辺とドラッグ中のひし形の縦位置を照合する。ホバーと帯ラベルの期待の横位置は、マイルストンの日付と、画面の列間隔から読んだ `pxPerDay` と、`.timeline-body` の `data-timeline-scroll-x` から読んだ `scrollX` と、`outline` を含めた `timelineStart` から求める。日付ラベルの横位置から `scrollX` を逆算しない。ひし形の画面矩形も同じ期待と Konva 実測で照合する。
-
-## フェーズ分け（全4本の PR）
-
-| PR | 内容 |
-| --- | --- |
-| PR 1 | 骨格、寸法の一本化、ヘッダー 40px（画面と書き出し）、`lockKonvaDragAxis` とマイルストン横ドラッグの跳び修正 |
-| PR 2 | 日付と座標の変換を chart-space に寄せ、未移行の `dateToX` などは薄い皮にした |
-| PR 3 | DOM 重ね部品（`layoutChartDomOverlay`、`ChartSpaceProvider`、`ChartDomOverlay`）、クライアント・縦の変換、画面矩形の E2E ヘルパー、`chart-space-overlay-matrix.spec.ts` |
-| PR 4 | マイルストン帯をすべて chart-space 経由にし、`src/shared/chart-space/` と `src/features/milestone/` に ESLint ガードを掛ける |
+画面矩形ヘルパーは [e2e/browser-regression/helpers/chartScreenRect.ts](../../../e2e/browser-regression/helpers/chartScreenRect.ts) と [chartSpaceMatrix.ts](../../../e2e/browser-regression/helpers/chartSpaceMatrix.ts) と [chartSpaceMilestoneMatrix.ts](../../../e2e/browser-regression/helpers/chartSpaceMilestoneMatrix.ts) である。マイルストン帯のひし形は Konva の `getClientRect` で外接矩形を読む。矩形ヘルパー単体の spec は [chart-space-screen-rect.spec.ts](../../../e2e/browser-regression/specs/chart-space-screen-rect.spec.ts) である。行列の spec は [chart-space-overlay-matrix.spec.ts](../../../e2e/browser-regression/specs/chart-space-overlay-matrix.spec.ts)（先頭段・後段・2つ目以降のグループ × 100%・200% の表駆動）である。マイルストン行列は [e2e/browser-regression/fixtures/chart-space-milestone-matrix.schedule.json](../../../e2e/browser-regression/fixtures/chart-space-milestone-matrix.schedule.json) を開く。期待値の求め方は [docs/feature-notes/timeline-chart.md](../../../docs/feature-notes/timeline-chart.md#ブラウザ回帰の画面矩形の期待値) の「ブラウザ回帰の画面矩形の期待値」を見る。
 
 ## 既存機能との関係
 
-既存機能の chart-space への書き換えは、各機能を `src/features/` へ切り出すときに徐々に行う。吹き出しの横座標と縦座標の入口は chart-space に寄っており、配置本番（`bubbleLayout.ts`、`chart*BubbleLayout.ts`、`ChartBarBubbles.tsx`、`ChartLinkBubbles.tsx`、`ChartMilestoneBubbles.tsx`、`chartBubbleRetarget.ts`）には `chart-space/no-scroll-x-math-outside-helper`、`chart-space/no-scroll-y-math-outside-helper`、`chart-space/no-px-per-day-date-math` が掛かる。`chart-space/no-scroll-y-math-outside-helper` は、配置本番で `scrollY` を許可した形以外に使えない。許可するのは、縦変換（`contentYToViewportY` / `viewportYToContentY`）への直接の引数、引数・プロパティ・JSX 属性としての受け渡し、関数の引数宣言と型、React hook の依存配列、および `scrollY ??` 数値リテラルを同じ受け渡し先へ渡す形である。説明モードとタスクバーは、上記4本の PR にはまだ含めない。
+既存機能の chart-space への書き換えは、各機能を `src/features/` へ切り出すときに徐々に行う。吹き出しの横座標と縦座標の入口は chart-space に寄っており、配置本番（`bubbleLayout.ts`、`chart*BubbleLayout.ts`、`ChartBarBubbles.tsx`、`ChartLinkBubbles.tsx`、`ChartMilestoneBubbles.tsx`、`chartBubbleRetarget.ts`）には `chart-space/no-scroll-x-math-outside-helper`、`chart-space/no-scroll-y-math-outside-helper`、`chart-space/no-px-per-day-date-math` が掛かる。`chart-space/no-scroll-y-math-outside-helper` は、配置本番で `scrollY` を許可した形以外に使えない。許可するのは、縦変換（`contentYToViewportY` / `viewportYToContentY`）への直接の引数、引数・プロパティ・JSX 属性としての受け渡し、関数の引数宣言と型、React hook の依存配列、および `scrollY ??` 数値リテラルを同じ受け渡し先へ渡す形である。説明モードとタスクバーはまだ chart-space へ移していない。
 
-ESLint ガードは移行済みのフォルダにだけ掛け、機能切り出しのたびに範囲を広げる。`src/shared/chart-space/` と `src/features/milestone/` にはフォルダ全体のガードを掛ける。PR 4 でその範囲を入れた。`Timeline.tsx` と `useTimelinePointer.ts` は対象外である。一日幅（`pxPerDay` / `dayWidth`）、`scrollX`、`offsetY` については、識別子名だけでなく代入した別名でも直接の算術を止める。`getBoundingClientRect` と `getAbsolutePosition` は名前そのもの、数値リテラル 40 と 48 は値そのものを禁止する。
+ESLint ガードは移行済みのフォルダにだけ掛け、機能切り出しのたびに範囲を広げる。`src/shared/chart-space/` と `src/features/milestone/` にはフォルダ全体のガードを掛けている。`Timeline.tsx` と `useTimelinePointer.ts` は対象外である。一日幅（`pxPerDay` / `dayWidth`）、`scrollX`、`offsetY` については、識別子名だけでなく代入した別名でも直接の算術を止める。`getBoundingClientRect` と `getAbsolutePosition` は名前そのもの、数値リテラル 40 と 48 は値そのものを禁止する。
 
 `chartPxToDays` など変換モジュール（`chartDateScale.ts` ほか）での割り算は対象外である。
 
-土台（5種類の座標変換、DOM 重ね部品、画面矩形の試験道具）はこの一連の PR でそろえ切る。二重定義を残さない。
+土台（5種類の座標変換、DOM 重ね部品、画面矩形の試験道具）はそろっている。二重定義を残さない。
 
 ## 層と依存
 
 `model/` は純粋な型・定数・計算のみを置く。機能の `hooks/`・`components/`・`operations/` は import しない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
+
+## ファイル索引
+
+対象は、このディレクトリの本番 `.ts` / `.tsx` である。試験ファイルと `AGENTS.md` は含めない。各対象ファイルの先頭に `// 責務: ` で始まる日本語1文を置く。表はそこから自動生成する。手で直さない。更新は `npm run generate:feature-file-index`。検査は `npm run check:agent-docs` に含まれる。
+
+<!-- feature-file-index:start -->
+| ファイル | 責務 |
+| --- | --- |
+| [chartSpaceFixture.ts](chartSpaceFixture.ts) | chart-space の座標変換試験で共有する入力値を、互いに異なる具体数として export する。 |
+| [components/ChartDomOverlay.tsx](components/ChartDomOverlay.tsx) | チャート座標とレイヤーと寄せ方を受け、計算した位置へ DOM を重ねる。 |
+| [components/ChartSpaceProvider.tsx](components/ChartSpaceProvider.tsx) | 重ね部品へ、いまのチャート空間を渡す。 |
+| [components/lockKonvaDragAxis.ts](components/lockKonvaDragAxis.ts) | Konva の横ドラッグで、返す y をノードの Stage 絶対座標に固定する。 |
+| [components/useChartSpace.ts](components/useChartSpace.ts) | ChartSpaceProvider 配下で、いまのチャート空間を読む。 |
+| [model/chartClientMap.ts](model/chartClientMap.ts) | クライアント座標と Stage 相対座標、矩形内外の判定の変換を行う。 |
+| [model/chartCoordinates.ts](model/chartCoordinates.ts) | チャートの5種類の座標の型だけを定義する。 |
+| [model/chartDateScale.ts](model/chartDateScale.ts) | timelineStart 原点での暦日とチャート横・縦の内容座標と表示座標、Stage 矩形の変換正本を提供する。 |
+| [model/chartLayers.ts](model/chartLayers.ts) | チャートに重ねるレイヤーの名前と、下から上への重なり順を定数で持つ。 |
+| [model/chartLayoutTokens.ts](model/chartLayoutTokens.ts) | 表示倍率を掛けて丸めたチャートのヘッダー高さと、CSS 変数名を返す。 |
+| [model/chartOverlayLayout.ts](model/chartOverlayLayout.ts) | チャート座標とレイヤーと寄せ方から、重ねる DOM の位置と z 順を計算する。 |
+| [model/chartScrollMap.ts](model/chartScrollMap.ts) | チャート横方向の内容 x と表示 x の対応と、表示位置からの暦日・日インデックスを求める。 |
+| [model/chartVerticalMap.ts](model/chartVerticalMap.ts) | 内容 y と表示 y、Stage 上の y をチャート柱の中の位置へ写す。 |
+<!-- feature-file-index:end -->
