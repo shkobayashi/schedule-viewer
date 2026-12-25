@@ -356,7 +356,10 @@ import {
   milestonesForExport,
 } from "./model/exportView";
 import { addDays, isoDateAtChartX, parseDate } from "./model/dates";
-import { dateToContentX } from "./shared/chart-space/model/chartDateScale";
+import {
+  createChartSpace,
+  dateToContentX,
+} from "./shared/chart-space/model/chartDateScale";
 import { resizeEndIso, resizeStartIso } from "./model/dragDates";
 import {
   layoutMilestoneBand,
@@ -5201,14 +5204,20 @@ function App() {
         x: clientX - hostRect.left,
         y: clientY - hostRect.top,
       };
+      const msChartSpace = createChartSpace({
+        origin: viewStart,
+        pxPerDay,
+        scrollX,
+      });
       const env = chartMilestoneBubbleLayoutEnvFromBand({
         bandLayout: milestoneBandLayout,
         milestones,
+        origin: viewStart,
         scrollX,
         viewportWidth: Math.max(200, timelineWidth),
         scale: uiScale,
         pxPerDay,
-        dateToX,
+        dateToViewportX: msChartSpace.dateToViewportX,
         diamondSize: milestoneDiamondSize,
         collapsedBubbleIds: schedule.collapsedBubbleIdSet,
         bubblesHidden: schedule.bubblesHidden,
@@ -5219,7 +5228,6 @@ function App() {
       schedule.createSpeechBubbleFromOffer(offer);
     },
     [
-      dateToX,
       milestoneBandHeight,
       milestoneBandLayout,
       milestoneDiamondSize,
@@ -5229,6 +5237,7 @@ function App() {
       scrollX,
       timelineWidth,
       uiScale,
+      viewStart,
     ],
   );
 

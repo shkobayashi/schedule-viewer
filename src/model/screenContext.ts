@@ -82,7 +82,10 @@ import {
 import type { MilestoneBandLayout } from "../features/milestone/model/milestoneBandLayout";
 import type { TimelineLinkPolyline } from "./timelineLinkPolylines";
 import { buildTimelineTaskAnchors } from "./timelineLiveAnchors";
-import { dateToContentX } from "../shared/chart-space/model/chartDateScale";
+import {
+  createChartSpace,
+  dateToContentX,
+} from "../shared/chart-space/model/chartDateScale";
 import type { StickyDraw } from "./stickyRows";
 import {
   resolveSpeechBubbleRowKind,
@@ -1403,16 +1406,22 @@ function chartBarBubbleVisibleOnScreen(
 function chartMilestoneBubbleLayoutEnvForVisibility(
   input: ChartMilestoneBubbleVisibilityInput,
 ) {
-  const dateToX = (d: Date) =>
-    dateToContentX(input.viewStart, d, input.pxPerDay);
+  const origin = input.viewStart;
+  // content 相当の菱形 x を保つ（scrollX 0 の ChartSpace で viewport 変換＝内容座標）
+  const space = createChartSpace({
+    origin,
+    pxPerDay: input.pxPerDay,
+    scrollX: 0,
+  });
   return chartMilestoneBubbleLayoutEnvFromBand({
     bandLayout: input.milestoneBandLayout,
     milestones: input.milestones,
-    scrollX: input.scrollX,
+    origin,
+    scrollX: 0,
     viewportWidth: input.viewportWidth,
     scale: input.effectiveUiScale,
     pxPerDay: input.pxPerDay,
-    dateToX,
+    dateToViewportX: space.dateToViewportX,
     diamondSize: input.milestoneDiamondSize,
     collapsedBubbleIds: input.collapsedBubbleIds,
     bubblesHidden: input.bubblesHidden,

@@ -1,4 +1,4 @@
-// 責務: チャート吹き出しの横座標を、表示座標と内容座標のあいだで揃える。
+// 責務: chart-space の横変換を呼ぶ皮。
 
 import { contentXToViewportX } from "../../../shared/chart-space/model/chartScrollMap";
 
