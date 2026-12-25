@@ -203,3 +203,13 @@ test("spec-show CLI EDIT-07 output does not contain heading EDIT-08", () => {
   assert.equal(result.status, 0, result.stderr || result.stdout);
   assert.doesNotMatch(result.stdout, /### EDIT-08/);
 });
+
+test("spec-show CLI prints the whole MCP-01 section and stops before MCP-02", () => {
+  const result = runSpecShowCli("MCP-01");
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  assert.match(result.stdout, /機能 ID: MCP-01/);
+  assert.match(result.stdout, /### MCP-01 画面の状態を MCP で渡す/);
+  assert.doesNotMatch(result.stdout, /### MCP-02/);
+  assert.match(result.stdout, /画面の状態を渡す/);
+  assert.match(result.stdout, /シェルの引用は付けない/);
+});
