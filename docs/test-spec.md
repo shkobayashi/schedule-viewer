@@ -34,7 +34,7 @@
 | スケジュール検証 | `npm run check:schedule` | 引数なしなら `src/sample/schedule.ts` |
 | カレンダー検証 | `npm run check:calendar` | 引数なしなら `examples/jp-2026.calendar.json` |
 | メンバー検証 | `npm run check:members` | 引数なしなら `examples/playground.members.json` |
-| 機能 ID の仕様表示 | `npm run spec:show -- <機能ID>` | [external-spec.md](external-spec.md) の該当 `###` 節、仕様単位、主 FT、当該 ID の `// feature:` 注釈付き試験（機能 ID の試験（// feature:））、関連ファイルを出す。関連ファイルには [自動テスト一覧](#自動テスト一覧) 由来に加え、`// feature:` のある試験ファイルも含める。同じ ID の見出しが複数あるときは全部。MCP-01 は分割せずその節をそのまま出す。未知の ID は終了コード 1 |
+| 機能 ID の仕様表示 | `npm run spec:show -- <機能ID>` | [external-spec.md](external-spec.md) の該当 `###` 節、仕様単位、主 FT、当該 ID の `// feature:` 注釈付き試験（機能 ID の試験（// feature:））、関連ファイルを出す。関連ファイルには、これまでの関連文書に加え、その ID の `// feature:` がある試験ファイルも含める。同じ ID の見出しが複数あるときは全部。MCP-01 は分割せずその節をそのまま出す。未知の ID は終了コード 1 |
 | 機能 ID の `// feature:` 注釈 | `npm test` の中の `node --test scripts/*.test.mjs`（`scripts/check-feature-annotations.test.mjs`） | [external-spec.md](external-spec.md) の各機能 ID が `// feature:`、いずれかの `spec-units.json` の `featureId`、または [regression-tc.md](regression-tc.md) のいずれかに現れること。各 `// feature:` の ID が external-spec の ID か、検査スクリプトの明示例外であること。[自動テスト一覧](#自動テスト一覧) が残るあいだ、一覧の各機能 ID が `// feature:` か leftover 例外表にあること。`// feature:` 行の直後に試験があること |
 | バージョン | `npm run version:check` | 5ファイルのバージョン番号と `X.Y.Z` / `X.Y.Z-alpha.N` / `X.Y.Z-beta.N` の形、`tauri.conf.json` の `plugins.updater.endpoints` がそのメジャー用 `updater-X` を指すこと |
 | スキル同梱物 | `node --test scripts/how-to-citations.test.mjs` のあと `npm run build:validate-skill`、`git status --porcelain` で `how-to/manual/` が空であること、CI と同じパスで `git diff --exit-code` | 生成前の鮮度と引用、スキーマコピー、検証 bundle、`how-to/manual/` の6ファイルの差分 |

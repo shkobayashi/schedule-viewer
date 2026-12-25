@@ -310,7 +310,7 @@ Cloud Agent は書き込み可能な環境になってからプロジェクト�
 | `npm run check:schedule` | 引数なしなら `src/sample/schedule.ts` のサンプルを検証する。JSON のパスを渡すとそのファイルを検証する。`examples/playground.schedule.json` は引数なしでは見ない |
 | `npm run check:calendar` | 引数なしなら `examples/jp-2026.calendar.json` を検証する |
 | `npm run check:members` | 引数なしなら `examples/playground.members.json` を検証する |
-| `npm run spec:show -- <機能ID>` | 機能 ID を渡すと [external-spec.md](external-spec.md) の該当 `###` 節、仕様単位、主 FT、当該 ID の `// feature:` 注釈付き試験（機能 ID の試験（// feature:））、関連ファイルを標準出力へ出す。関連ファイルには [test-spec.md](test-spec.md) の自動テスト一覧由来に加え、`// feature:` のある試験ファイルも含める。同じ ID の見出しが複数あるときは全部出す（FILTER-13）。MCP-01 は分割せずその節をそのまま出す。未知の ID は終了コード 1 |
+| `npm run spec:show -- <機能ID>` | 機能 ID を渡すと [external-spec.md](external-spec.md) の該当 `###` 節、仕様単位、主 FT、当該 ID の `// feature:` 注釈付き試験（機能 ID の試験（// feature:））、関連ファイルを標準出力へ出す。関連ファイルには、これまでの関連文書に加え、その ID の `// feature:` がある試験ファイルも含める。同じ ID の見出しが複数あるときは全部出す（FILTER-13）。MCP-01 は分割せずその節をそのまま出す。未知の ID は終了コード 1 |
 | `npm run build:validate-skill` | `write-schedule`、`write-calendar`、`write-members`、`write-workspace`、`write-fields`、`write-colors` に同梱する検証スクリプトと、スキーマのコピーを作り直す |
 | `npm run version:check` | バージョン番号が5ファイルで揃っていることと、`X.Y.Z`、`X.Y.Z-alpha.N`、または `X.Y.Z-beta.N` の形であることを確認する |
 | `npm run version:bump` | バージョンを上げる。`major`、`minor`、`patch`、`alpha`、`beta`、`stable` を引数にする |
