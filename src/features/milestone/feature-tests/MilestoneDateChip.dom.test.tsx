@@ -92,7 +92,7 @@ async function runMcpTool(
 
 type KonvaHandler = (e: {
   cancelBubble: boolean;
-  evt: PointerEvent;
+  evt: MouseEvent;
   target: KonvaDragTarget;
 }) => void;
 
