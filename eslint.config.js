@@ -24,7 +24,7 @@ const milestonePublicModelImportPath =
 
 /** 機能外から import してよい row モジュール（拡張子なし・パスは features/row/ 以降） */
 const rowPublicImportPath =
-  "(?:model/rows|model/stickyRows|model/taskOrder|model/groupOrder|model/categoryOrder|model/outlineTaskOrder|model/reorderDragBlock|components/TimelineStickyParentRows|hooks/useStickyRowLayout)";
+  "(?:model/rows|model/stickyRows|model/taskOrder|model/groupOrder|model/categoryOrder|model/outlineTaskOrder|model/reorderDragBlock|components/TimelineStickyParentRows|hooks/useStickyRowLayout|hooks/useSidebarRowReorder)";
 
 /** 他機能から import してよい row の公開 model のみ */
 const rowPublicModelImportPath =
