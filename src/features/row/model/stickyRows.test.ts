@@ -112,6 +112,9 @@ describe("layoutStickyHeaders", () => {
 
   // feature: NAV-01
   it("sticks nothing when content height equals the viewport", () => {
+    const normal = layoutAt(16);
+    expect(normal.draws.length).toBeGreaterThan(0);
+    expect(normal.clipTop).toBe(64);
     const layout = layoutStickyHeaders(sample, 16, H, sample.length * H);
     expect(layout.draws).toEqual([]);
     expect(layout.clipTop).toBe(0);
@@ -436,11 +439,6 @@ describe("scrollYToRevealTask", () => {
   it("returns the task offset when the list fits", () => {
     expect(scrollYToRevealTask(sample, 96, H, sample.length * H + 40)).toBe(96);
     expect(scrollYToRevealTask(sample, 0, H, sample.length * H + 40)).toBe(0);
-  });
-
-  // feature: NAV-01, EDIT-01, EDIT-14
-  it("returns zero when revealing the first task", () => {
-    expect(scrollYToRevealTask(sample, 0, H, VIEWPORT)).toBe(0);
   });
 
   // feature: NAV-01, EDIT-01, EDIT-14

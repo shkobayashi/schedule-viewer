@@ -206,7 +206,24 @@ describe("canReorderTaskInOutlineParent", () => {
   // feature: EDIT-15
   it("returns false when visible task order differs from the outline", () => {
     const rows = visibleRowsForOutline(outline3, levels3, 3);
+    expect(canReorderTaskInOutlineParent(outline3, 3, TASK_A, rows)).toBe(
+      true,
+    );
     const swapped = swapTaskRowsInOrder(rows, TASK_A, TASK_B);
+    const indexAUnswapped = rows.findIndex(
+      (row) => row.type === "task" && row.task.id === TASK_A,
+    );
+    const indexBUnswapped = rows.findIndex(
+      (row) => row.type === "task" && row.task.id === TASK_B,
+    );
+    const indexASwapped = swapped.findIndex(
+      (row) => row.type === "task" && row.task.id === TASK_A,
+    );
+    const indexBSwapped = swapped.findIndex(
+      (row) => row.type === "task" && row.task.id === TASK_B,
+    );
+    expect(indexAUnswapped).not.toBe(indexASwapped);
+    expect(indexBUnswapped).not.toBe(indexBSwapped);
     expect(canReorderTaskInOutlineParent(outline3, 3, TASK_A, swapped)).toBe(
       false,
     );
@@ -215,6 +232,7 @@ describe("canReorderTaskInOutlineParent", () => {
   // feature: EDIT-15
   it("returns false for an unknown task id", () => {
     const rows = visibleRowsForOutline(outline1, levels1, 1);
+    expect(canReorderTaskInOutlineParent(outline1, 1, T2, rows)).toBe(true);
     expect(canReorderTaskInOutlineParent(outline1, 1, "missing", rows)).toBe(
       false,
     );
@@ -299,7 +317,15 @@ describe("resolveOutlineTaskDropTarget", () => {
     const p2Row = rows.find(
       (row) => row.type === "hierarchy" && row.id === P2,
     );
+    expect(p2Row?.type === "hierarchy" && p2Row.y === 128).toBe(true);
     expect(p2Row?.type === "hierarchy" && p2Row.collapsed).toBe(true);
+    if (p2Row?.type === "hierarchy") {
+      expect(136 >= p2Row.y && 136 < p2Row.y + 32).toBe(true);
+    }
+    const expandedRows = visibleRowsForOutline(outline2, levels2, 2);
+    expect(
+      resolveOutlineTaskDropTarget(136, 32, A, outline2, 2, expandedRows, true),
+    ).toEqual({ targetGroupId: P2, insertIndex: 0 });
     expect(
       resolveOutlineTaskDropTarget(136, 32, A, outline2, 2, rows, true),
     ).toBeNull();
@@ -311,7 +337,10 @@ describe("resolveOutlineTaskDropTarget", () => {
     const topRow = rows.find(
       (row) => row.type === "hierarchy" && row.id === "top-1",
     );
-    expect(topRow).toBeDefined();
+    expect(topRow?.type === "hierarchy" && topRow.y === 0).toBe(true);
+    if (topRow?.type === "hierarchy") {
+      expect(4 >= topRow.y && 4 < topRow.y + 32).toBe(true);
+    }
     expect(
       resolveOutlineTaskDropTarget(4, 32, TASK_A, outline3, 3, rows, true),
     ).toBeNull();
@@ -401,9 +430,24 @@ describe("resolveTaskDropTargetWithOutline", () => {
   it("blocks a legacy cross-group drop when cross-parent is not allowed", () => {
     const cats = legacyCategories();
     const rows = legacyVisibleRows();
+    const contentY = 168;
     expect(
       resolveTaskDropTargetWithOutline(
-        168,
+        contentY,
+        32,
+        A,
+        cats,
+        rows,
+        undefined,
+        3,
+        false,
+        true,
+        resolveTaskDropTarget,
+      ),
+    ).toEqual({ targetGroupId: "g2", insertIndex: 0 });
+    expect(
+      resolveTaskDropTargetWithOutline(
+        contentY,
         32,
         A,
         cats,
