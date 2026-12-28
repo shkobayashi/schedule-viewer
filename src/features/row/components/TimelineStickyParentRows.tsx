@@ -1,3 +1,5 @@
+// 責務: スクロールで固定する親行のチャート描画内容を組み立てる。
+
 import type { ReactNode } from "react";
 import { Group, Line, Rect } from "react-konva";
 import type { CalendarDocument } from "../../../model/calendarTypes";

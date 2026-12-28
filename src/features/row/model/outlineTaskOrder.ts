@@ -1,3 +1,5 @@
+// 責務: アウトライン上のタスク並べ替え可否とドロップ先を扱う。
+
 import { findOutlineTaskOwner, tasksInOutlineParent } from "../../../model/outlineTasks";
 import { findTaskOwner } from "../../../model/tasks";
 import type { Category, OutlineRoot, ScheduleId, VisibleRow } from "../../../model/types";

@@ -1,3 +1,5 @@
+// 責務: 可視行の組み立て、折りたたみキー、並べ替え塊の行範囲を扱う。
+
 import { brokenLinkTaskIdsFromTasks } from "../../../model/dependencies";
 import {
   hierarchyRowKind,

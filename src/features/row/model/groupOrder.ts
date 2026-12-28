@@ -1,3 +1,5 @@
+// 責務: グループの並べ替え可否、挿入位置、ドロップ先を扱う。
+
 import { canMoveGroupToCategory } from "../../../model/tasks";
 import type { Category, ScheduleId, VisibleRow } from "../../../model/types";
 
