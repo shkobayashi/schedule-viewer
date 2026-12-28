@@ -329,10 +329,9 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
         );
         return;
       }
-      let replaceResult: ReplaceScheduleDocumentResult;
-      flushSync(() => {
-        replaceResult = snap.replaceScheduleDocument(parsed.document);
-      });
+      const replaceResult = flushSync(() =>
+        snap.replaceScheduleDocument(parsed.document),
+      );
       if (replaceResult.outcome === "rejected") {
         await reply(
           payload.id,

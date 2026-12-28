@@ -188,30 +188,15 @@ export function useMcpActionExecutor(
         }
         return { ok: true, text: "見方を変えました。" };
       },
-      applyExplainView: async (envelope) => {
-        let result:
-          | { ok: true; text: string }
-          | { ok: false; message: string };
-        flushSync(() => {
-          result = input.runExplainViewAction(envelope);
-        });
-        return result!;
-      },
-      applyExplainOverlay: async (envelope) => {
-        let result:
-          | { ok: true; text: string }
-          | { ok: false; message: string };
-        flushSync(() => {
-          result = input.runExplainOverlayAction(envelope);
-        });
-        return result!;
-      },
+      applyExplainView: async (envelope) =>
+        flushSync(() => input.runExplainViewAction(envelope)),
+      applyExplainOverlay: async (envelope) =>
+        flushSync(() => input.runExplainOverlayAction(envelope)),
       getExplanationOverlay: () => input.getExplanationOverlay(),
       applyEditPlan: async (document, movedTo) => {
-        let replaceResult: ReplaceScheduleDocumentResult;
-        flushSync(() => {
-          replaceResult = input.replaceScheduleDocument(document);
-        });
+        const replaceResult = flushSync(() =>
+          input.replaceScheduleDocument(document),
+        );
         if (replaceResult.outcome === "rejected") {
           return {
             ok: false,

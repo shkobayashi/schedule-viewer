@@ -31,7 +31,8 @@ import {
 const SEEDED_TASK = "現状業務ヒアリング";
 const HIDDEN_TASK = "設計レビュー";
 
-const invoke = vi.hoisted(() => vi.fn(async () => undefined));
+type InvokeMock = (command: string, args?: unknown) => Promise<undefined>;
+const invoke = vi.hoisted(() => vi.fn<InvokeMock>(async () => undefined));
 
 type Deferred = {
   event: string;
@@ -110,7 +111,9 @@ function SetViewExportHarness({
   exportRecordedNamesRef,
 }: HarnessProps) {
   const doc = useMemo(() => makeDocument(), []);
-  const tasks = doc.outline ?? [];
+  const tasks: Task[] = (doc.outline ?? []).filter(
+    (node): node is Task => !("children" in node),
+  );
   const [filters, setFilters] = useState<ScheduleFilters>(DEFAULT_FILTERS);
   const [searchField, setSearchField] = useState<"name" | "note">("name");
   const today = todayIso();
@@ -212,7 +215,7 @@ function SetViewExportHarness({
     linkPolylinesRef: { current: [] },
     mainElement: null,
     collapsedBubbleIds: new Set(),
-  } as UseMcpScreenBridgeInput;
+  } as unknown as UseMcpScreenBridgeInput;
 
   useMcpScreenBridge(bridgeInput);
   return null;
