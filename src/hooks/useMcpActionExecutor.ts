@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { flushSync } from "react-dom";
 import { errorMessage } from "../model/errors";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { McpActionExecutorContext, McpActionResult } from "./mcpActionExecutor";
@@ -141,56 +142,76 @@ export function useMcpActionExecutor(
         );
         if (!bubbleGate.ok) return bubbleGate;
 
-        if (mcpSetViewTouchesLineage(patch)) {
-          input.clearExplanationOnSetView();
-          input.applyMcpSetViewLineage(patch.lineage!);
-        }
-        if (mcpSetViewTouchesFilterState(patch)) {
-          input.clearExplanationOnSetView();
-          const current = input.getFilterViewState();
-          const collapsed = mergeMcpSetViewCollapsed(input.getCollapsed(), patch);
-          input.applyPartialFilterViewState({
-            filters: patch.filters ?? current.filters,
-            searchField: patch.searchField ?? current.searchField,
-            hiddenMilestoneGroupIds:
-              patch.hiddenMilestoneGroupIds ?? current.hiddenMilestoneGroupIds,
-            collapsed,
-          });
-        }
-        if (mcpSetViewTouchesHiddenMilestoneMarks(patch)) {
-          input.applyPartialFilterViewState({
-            hiddenMilestoneIds: patch.hiddenMilestoneIds,
-          });
-        }
-        if (patch.collapsedBubbleIds !== undefined) {
-          input.clearExplanationOnSetView();
-          input.applyPartialFilterViewState({
-            collapsedBubbleIds: patch.collapsedBubbleIds,
-          });
-        }
-        if (patch.bubblesHidden !== undefined) {
-          input.clearExplanationOnSetView();
-          input.applyPartialFilterViewState({
-            bubblesHidden: patch.bubblesHidden,
-          });
-          if (patch.bubblesHidden) {
-            input.clearSpeechBubbleSelection?.();
+        flushSync(() => {
+          if (mcpSetViewTouchesLineage(patch)) {
+            input.clearExplanationOnSetView();
+            input.applyMcpSetViewLineage(patch.lineage!);
           }
-        }
-        input.applySetViewPreferences(patch);
-        input.applySetViewTimeline(patch);
+          if (mcpSetViewTouchesFilterState(patch)) {
+            input.clearExplanationOnSetView();
+            const current = input.getFilterViewState();
+            const collapsed = mergeMcpSetViewCollapsed(input.getCollapsed(), patch);
+            input.applyPartialFilterViewState({
+              filters: patch.filters ?? current.filters,
+              searchField: patch.searchField ?? current.searchField,
+              hiddenMilestoneGroupIds:
+                patch.hiddenMilestoneGroupIds ?? current.hiddenMilestoneGroupIds,
+              collapsed,
+            });
+          }
+          if (mcpSetViewTouchesHiddenMilestoneMarks(patch)) {
+            input.applyPartialFilterViewState({
+              hiddenMilestoneIds: patch.hiddenMilestoneIds,
+            });
+          }
+          if (patch.collapsedBubbleIds !== undefined) {
+            input.clearExplanationOnSetView();
+            input.applyPartialFilterViewState({
+              collapsedBubbleIds: patch.collapsedBubbleIds,
+            });
+          }
+          if (patch.bubblesHidden !== undefined) {
+            input.clearExplanationOnSetView();
+            input.applyPartialFilterViewState({
+              bubblesHidden: patch.bubblesHidden,
+            });
+            if (patch.bubblesHidden) {
+              input.clearSpeechBubbleSelection?.();
+            }
+          }
+          input.applySetViewPreferences(patch);
+          input.applySetViewTimeline(patch);
+        });
         if (patch.calendar) {
           const calendarResult = await input.applyCalendarAction(patch.calendar);
           if (!calendarResult.ok) return calendarResult;
         }
         return { ok: true, text: "見方を変えました。" };
       },
-      applyExplainView: async (envelope) => input.runExplainViewAction(envelope),
-      applyExplainOverlay: async (envelope) =>
-        input.runExplainOverlayAction(envelope),
+      applyExplainView: async (envelope) => {
+        let result:
+          | { ok: true; text: string }
+          | { ok: false; message: string };
+        flushSync(() => {
+          result = input.runExplainViewAction(envelope);
+        });
+        return result!;
+      },
+      applyExplainOverlay: async (envelope) => {
+        let result:
+          | { ok: true; text: string }
+          | { ok: false; message: string };
+        flushSync(() => {
+          result = input.runExplainOverlayAction(envelope);
+        });
+        return result!;
+      },
       getExplanationOverlay: () => input.getExplanationOverlay(),
       applyEditPlan: async (document, movedTo) => {
-        const replaceResult = input.replaceScheduleDocument(document);
+        let replaceResult: ReplaceScheduleDocumentResult;
+        flushSync(() => {
+          replaceResult = input.replaceScheduleDocument(document);
+        });
         if (replaceResult.outcome === "rejected") {
           return {
             ok: false,
@@ -459,13 +480,21 @@ export function useMcpActionExecutor(
       runHistory: async (envelope) => {
         const action = envelope.action;
         if (action === "undo") {
-          if (!input.undo()) {
+          let undone = false;
+          flushSync(() => {
+            undone = input.undo();
+          });
+          if (!undone) {
             return { ok: false, message: "戻せません。" };
           }
           return { ok: true, text: "1段戻しました。" };
         }
         if (action === "redo") {
-          if (!input.redo()) {
+          let redone = false;
+          flushSync(() => {
+            redone = input.redo();
+          });
+          if (!redone) {
             return { ok: false, message: "進められません。" };
           }
           return { ok: true, text: "1段進めました。" };
