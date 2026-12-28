@@ -391,6 +391,15 @@ export default tseslint.config(
     },
   },
   {
+    files: ["src/features/row/**/*.{ts,tsx}"],
+    plugins: {
+      "chart-space": chartSpace,
+    },
+    rules: {
+      "chart-space/no-scroll-y-math-outside-helper": "error",
+    },
+  },
+  {
     files: ["src/features/*/model/**/*.ts"],
     rules: {
       "no-restricted-imports": [
