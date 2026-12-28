@@ -11,8 +11,8 @@ import {
   visibleGroupSpans,
 } from "./groupOrder";
 import { categoryCollapseKey, computeVisibleRows, groupCollapseKey } from "./rows";
-import { reorderGroups } from "./tasks";
-import type { Category, ScheduleFilters, Task, TaskGroup } from "./types";
+import { reorderGroups } from "../../../model/tasks";
+import type { Category, ScheduleFilters, Task, TaskGroup } from "../../../model/types";
 
 const CAT_A = "00000000-0000-4000-8000-000000000001";
 const CAT_B = "00000000-0000-4000-8000-000000000002";

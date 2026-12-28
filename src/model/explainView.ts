@@ -7,7 +7,7 @@ import {
   categoryCollapseKey,
   groupCollapseKey,
   hierarchyCollapseKey,
-} from "./rows";
+} from "../features/row/model/rows";
 import { speechBubblesOrEmpty } from "../features/speech-bubble/model/bubbles";
 import type {
   Category,

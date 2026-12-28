@@ -70,7 +70,7 @@ import {
   setTaskFieldValueInOutline,
   setTaskFieldValueOnCategories,
 } from "../model/taskFields";
-import { computeVisibleRows } from "../model/rows";
+import { computeVisibleRows } from "../features/row/model/rows";
 import {
   appendLegacyHeadingFromToolbar,
   categoriesAfterTaskEdit,

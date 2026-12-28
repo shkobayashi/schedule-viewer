@@ -9,7 +9,7 @@ import {
 import { brokenLinkTaskIdsFromTasks } from "../model/dependencies";
 import { collectTasksFromDocument, hierarchyLayoutContext } from "../model/hierarchy";
 import { categoriesAfterDuplicate } from "../model/tasks";
-import { computeVisibleRows } from "../model/rows";
+import { computeVisibleRows } from "../features/row/model/rows";
 import { parseScheduleText } from "../model/scheduleFile";
 import type { ScheduleFilters, ScheduleId } from "../model/types";
 import type { TaskEditPatch } from "../model/tasks";

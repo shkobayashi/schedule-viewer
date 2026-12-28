@@ -8,7 +8,7 @@ import {
   pruneHiddenMilestoneGroupIds,
   pruneHiddenMilestoneIds,
 } from "./filterChips";
-import { categoryCollapseKey, groupCollapseKey } from "./rows";
+import { categoryCollapseKey, groupCollapseKey } from "../features/row/model/rows";
 import { filtersAreDefault } from "./taskFilters";
 import { pruneSelectedTags } from "./taskTags";
 import {

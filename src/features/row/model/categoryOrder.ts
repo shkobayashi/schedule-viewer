@@ -1,4 +1,4 @@
-import type { Category, ScheduleId, VisibleRow } from "./types";
+import type { Category, ScheduleId, VisibleRow } from "../../../model/types";
 
 export type CategorySpan = {
   id: ScheduleId;

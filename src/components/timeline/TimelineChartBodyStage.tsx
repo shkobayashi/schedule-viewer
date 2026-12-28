@@ -20,7 +20,7 @@ import { milestonesExceededBy } from "../../features/milestone/model/milestones"
 import type { StatusItem } from "../../model/statusCatalog";
 import type { Member, MemberId } from "../../model/memberTypes";
 import type { ChartPalette, CssPalette, ResolvedColorScheme } from "../../model/palette";
-import type { StickyLayout } from "../../model/stickyRows";
+import type { StickyLayout } from "../../features/row/model/stickyRows";
 import type { PreparedTimelineConnectionArc } from "../../model/timelinePreparedConnectionArcs";
 import type { TimelineLinkPolyline } from "../../model/timelineLinkPolylines";
 import type { TimelineLiveAnchor } from "../../model/timelineLiveAnchors";

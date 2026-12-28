@@ -1,4 +1,4 @@
-import type { VisibleRow } from "./types";
+import type { VisibleRow } from "../../../model/types";
 
 /** 固定段に描く1行。`top` はビューポート上端で、負になることがある。 */
 export type StickyDraw = {

@@ -6,7 +6,7 @@ import {
   computeVisibleRows,
   hierarchyCollapseKey,
   reorderDragBlockRows,
-} from "./rows";
+} from "../features/row/model/rows";
 import {
   computeVisibleRowGuideDepths,
   hierarchyGuideSpecsForDragBlock,

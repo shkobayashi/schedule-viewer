@@ -92,7 +92,7 @@ import {
   categoryCollapseKey,
   computeVisibleRows,
   groupCollapseKey,
-} from "../model/rows";
+} from "../features/row/model/rows";
 import { relaxFiltersForNewTask } from "../model/taskFilters";
 import { findTaskById } from "../model/tasks";
 import { applyTaskNote } from "../model/taskNote";
@@ -179,16 +179,16 @@ import {
   categoryIndex,
   categoryInsertMarkerY,
   visibleCategorySpans,
-} from "../model/categoryOrder";
+} from "../features/row/model/categoryOrder";
 import {
   groupInsertMarkerY,
   visibleGroupSpans,
-} from "../model/groupOrder";
+} from "../features/row/model/groupOrder";
 import {
   insertMarkerY,
   taskIndexInGroup,
   visibleGroupTaskRows,
-} from "../model/taskOrder";
+} from "../features/row/model/taskOrder";
 import type { Member } from "../model/memberTypes";
 import {
   SCHEDULE_SCHEMA_VERSION,

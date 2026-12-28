@@ -11,7 +11,7 @@ import {
   resolveExplanationMilestoneBand,
   type ExplanationViewState,
 } from "./explainView";
-import { categoryCollapseKey } from "./rows";
+import { categoryCollapseKey } from "../features/row/model/rows";
 import type { Category, ScheduleId } from "./types";
 
 const categories: Category[] = [

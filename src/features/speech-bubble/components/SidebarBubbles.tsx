@@ -25,7 +25,7 @@ import {
   speechBubbleBorderPx,
   type SpeechBubbleBorderWidthLevel,
 } from "../model/speechBubbleBorderWidth";
-import type { StickyLayout } from "../../../model/stickyRows";
+import type { StickyLayout } from "../../row/model/stickyRows";
 import { useSpeechBubblePointer } from "../hooks/useSpeechBubblePointer";
 import { useSpeechBubbleSelectionGesture } from "../hooks/useSpeechBubbleSelectionGesture";
 import {

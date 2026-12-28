@@ -27,7 +27,7 @@ import {
   categoryCollapseKey,
   groupCollapseKey,
   hierarchyCollapseKey,
-} from "./rows";
+} from "../features/row/model/rows";
 import type { McpTaskVisibility, McpViewVisible, McpViewportForReadTools } from "./mcpVisible";
 import {
   displayedCollapsedBubbleSet,
@@ -86,7 +86,7 @@ import {
   createChartSpace,
   dateToContentX,
 } from "../shared/chart-space/model/chartDateScale";
-import type { StickyDraw } from "./stickyRows";
+import type { StickyDraw } from "../features/row/model/stickyRows";
 import {
   resolveSpeechBubbleRowKind,
   rowNameMap,

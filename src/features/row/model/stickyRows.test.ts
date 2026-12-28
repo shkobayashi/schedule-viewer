@@ -4,8 +4,8 @@ import {
   scrollYToRevealTask,
   scrollYToShowSelectedTask,
 } from "./stickyRows";
-import type { SummarySpan } from "./summary";
-import type { Task, VisibleRow } from "./types";
+import type { SummarySpan } from "../../../model/summary";
+import type { Task, VisibleRow } from "../../../model/types";
 
 const H = 32;
 const VIEWPORT = 200;

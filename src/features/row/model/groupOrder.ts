@@ -1,5 +1,5 @@
-import { canMoveGroupToCategory } from "./tasks";
-import type { Category, ScheduleId, VisibleRow } from "./types";
+import { canMoveGroupToCategory } from "../../../model/tasks";
+import type { Category, ScheduleId, VisibleRow } from "../../../model/types";
 
 export type GroupSpan = {
   id: ScheduleId;

@@ -46,8 +46,8 @@ import { milestoneBandStageYFromAccumulated } from "../features/milestone/model/
 import { parseScheduleText } from "../model/scheduleFile";
 import { BUILTIN_STATUS_ITEMS } from "../model/statusCatalog";
 import { SIDEBAR_WIDTH_KEY_STEP } from "../model/sidebarWidth";
-import { scrollYToShowSelectedTask } from "../model/stickyRows";
-import { computeVisibleRows } from "../model/rows";
+import { scrollYToShowSelectedTask } from "../features/row/model/stickyRows";
+import { computeVisibleRows } from "../features/row/model/rows";
 import { DEFAULT_FILTERS } from "../model/filterChips";
 import type { ScheduleDiffEntry } from "../model/scheduleDiffEntry";
 import { pruneSelectedTags, collectTagsFromTasks } from "../model/taskTags";

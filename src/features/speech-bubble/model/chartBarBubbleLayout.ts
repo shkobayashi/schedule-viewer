@@ -11,7 +11,7 @@ import {
   type SidebarBubblePaintLayout,
 } from "./bubbleLayout";
 import type { BubbleSnapAnchor, SpeechBubbleAddOffer } from "./bubbleSnapAnchor";
-import type { StickyDraw } from "../../../model/stickyRows";
+import type { StickyDraw } from "../../row/model/stickyRows";
 import { speechBubblesById, speechBubblesFollowingRoot } from "./bubbleGraph";
 import {
   buildTimelineTaskAnchors,

@@ -34,7 +34,7 @@ import {
   categoryCollapseKey,
   groupCollapseKey,
   hierarchyCollapseKey,
-} from "./rows";
+} from "../features/row/model/rows";
 import { listTasksMatchingFilter } from "./taskFilters";
 import { documentToJsonString } from "./serialize";
 import { parseDate } from "./dates";

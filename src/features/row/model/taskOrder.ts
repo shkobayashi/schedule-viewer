@@ -1,5 +1,5 @@
-import { findTaskOwner } from "./tasks";
-import type { Category, ScheduleId, VisibleRow } from "./types";
+import { findTaskOwner } from "../../../model/tasks";
+import type { Category, ScheduleId, VisibleRow } from "../../../model/types";
 
 export type TaskDropTarget = {
   targetGroupId: ScheduleId;

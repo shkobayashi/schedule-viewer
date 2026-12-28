@@ -6,7 +6,7 @@ import {
   validateMcpSetViewCollapsedBubblesForApply,
   validateMcpSetViewLineageForApply,
 } from "./mcpSetView";
-import { categoryCollapseKey, groupCollapseKey, hierarchyCollapseKey } from "./rows";
+import { categoryCollapseKey, groupCollapseKey, hierarchyCollapseKey } from "../features/row/model/rows";
 import { SCHEDULE_SCHEMA_VERSION, type ScheduleDocument } from "./types";
 
 describe("parseMcpSetViewPatch", () => {

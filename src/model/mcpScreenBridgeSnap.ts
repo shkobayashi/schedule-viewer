@@ -13,7 +13,7 @@ import type {
 } from "./explainOverlay";
 import type { ExplanationViewState } from "./explainView";
 import { buildTaskBarAnchorsForOverlay } from "./explainOverlayLayout";
-import type { StickyDraw } from "./stickyRows";
+import type { StickyDraw } from "../features/row/model/stickyRows";
 import type { McpViewportForReadTools } from "./mcpVisible";
 import type { McpViewForReadToolsInput } from "./screenContext";
 import {

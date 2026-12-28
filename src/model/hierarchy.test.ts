@@ -10,7 +10,7 @@ import {
   levelBannerText,
   scheduleStoresTasksInOutline,
 } from "./hierarchy";
-import { computeVisibleRows } from "./rows";
+import { computeVisibleRows } from "../features/row/model/rows";
 import { documentToJson, scheduleToJson } from "./serialize";
 import type { Category, OutlineRoot, ScheduleDocument, ScheduleLevelDef, Task } from "./types";
 import { SCHEDULE_SCHEMA_VERSION } from "./types";

@@ -18,7 +18,7 @@ import {
   lightningDate,
 } from "./timeline";
 import { paletteFor } from "./palette";
-import { computeVisibleRows } from "./rows";
+import { computeVisibleRows } from "../features/row/model/rows";
 import { relaxFiltersForNewTask, taskMatchesFilter } from "./taskFilters";
 import { DEFAULT_FILTERS } from "./filterChips";
 import type { Task } from "./types";

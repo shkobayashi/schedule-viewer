@@ -3,8 +3,8 @@ import { fireEvent, render, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { SidebarBubbles } from "../../components/SidebarBubbles";
 import { visibleRowRetargetCandidates } from "../../model/bubbleLayout";
-import { categoryCollapseKey, computeVisibleRows } from "../../../../model/rows";
-import type { StickyLayout } from "../../../../model/stickyRows";
+import { categoryCollapseKey, computeVisibleRows } from "../../../row/model/rows";
+import type { StickyLayout } from "../../../row/model/stickyRows";
 import type { Category, ScheduleFilters, SpeechBubble, Task, VisibleRow } from "../../../../model/types";
 
 const TASK_A = "e1000001-0000-4000-8000-000000000001";

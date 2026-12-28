@@ -1,23 +1,23 @@
-import { brokenLinkTaskIdsFromTasks } from "./dependencies";
+import { brokenLinkTaskIdsFromTasks } from "../../../model/dependencies";
 import {
   hierarchyRowKind,
   isOutlineBranch,
   isTaskNode,
   tasksUnderOutlineBranch,
-} from "./hierarchy";
+} from "../../../model/hierarchy";
 import {
   averageTaskProgress,
   categoryRollupPercent,
   groupRollupPercent,
-} from "./progressRollup";
-import { summarizeSpans } from "./summary";
-import { BUILTIN_STATUS_ITEMS, type StatusItem } from "./statusCatalog";
+} from "../../../model/progressRollup";
+import { summarizeSpans } from "../../../model/summary";
+import { BUILTIN_STATUS_ITEMS, type StatusItem } from "../../../model/statusCatalog";
 import {
   brokenIdsForFilter,
   showEmptyHierarchyRows,
   taskMatchesFilter,
-} from "./taskFilters";
-import type { Member, MemberId } from "./memberTypes";
+} from "../../../model/taskFilters";
+import type { Member, MemberId } from "../../../model/memberTypes";
 import {
   type Category,
   type OutlineRoot,
@@ -27,7 +27,7 @@ import {
   type ScheduleLevelDef,
   type Task,
   type VisibleRow,
-} from "./types";
+} from "../../../model/types";
 
 export const ROW_HEIGHT = 32;
 

@@ -2,7 +2,7 @@
 
 import { contentYToViewportY } from "../../../shared/chart-space/model/chartVerticalMap";
 import { estimateChartTextWidth } from "../../../model/connections";
-import type { StickyDraw } from "../../../model/stickyRows";
+import type { StickyDraw } from "../../row/model/stickyRows";
 import type {
   BubbleAnchor,
   BubbleAttach,

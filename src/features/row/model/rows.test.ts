@@ -4,7 +4,7 @@ import {
   type Category,
   type ScheduleFilters,
   type Task,
-} from "./types";
+} from "../../../model/types";
 
 const baseTask: Task = {
   id: "00000000-0000-4000-8000-000000000001",

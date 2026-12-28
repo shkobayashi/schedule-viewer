@@ -1,6 +1,6 @@
-import { findOutlineTaskOwner, tasksInOutlineParent } from "./outlineTasks";
-import { findTaskOwner } from "./tasks";
-import type { Category, OutlineRoot, ScheduleId, VisibleRow } from "./types";
+import { findOutlineTaskOwner, tasksInOutlineParent } from "../../../model/outlineTasks";
+import { findTaskOwner } from "../../../model/tasks";
+import type { Category, OutlineRoot, ScheduleId, VisibleRow } from "../../../model/types";
 import { insertIndexForReorder } from "./taskOrder";
 
 export type TaskDropTarget = {
