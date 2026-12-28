@@ -131,13 +131,13 @@ export function scrollYToRevealTask(
   rowHeight: number,
   viewportHeight: number,
 ): number {
-  let scrollY = taskY;
+  let nextScrollY = taskY;
   for (let attempt = 0; attempt < STICKY_REVEAL_ITERATIONS; attempt += 1) {
-    const layout = layoutStickyHeaders(rows, scrollY, rowHeight, viewportHeight);
-    if (contentYToViewportY(taskY, scrollY) >= layout.clipTop) return scrollY;
-    scrollY = Math.max(0, taskY - layout.clipTop);
+    const layout = layoutStickyHeaders(rows, nextScrollY, rowHeight, viewportHeight);
+    if (contentYToViewportY(taskY, nextScrollY) >= layout.clipTop) return nextScrollY;
+    nextScrollY = Math.max(0, taskY - layout.clipTop);
   }
-  return scrollY;
+  return nextScrollY;
 }
 
 /**
@@ -154,23 +154,23 @@ export function scrollYToShowSelectedTask(
   if (rows.length === 0 || rowHeight <= 0) return currentScrollY;
   const contentHeight = rows[rows.length - 1].y + rowHeight;
   const maxScrollY = Math.max(0, contentHeight - viewportHeight);
-  const scrollY = clampScrollY(currentScrollY, maxScrollY);
+  const clampedScrollY = clampScrollY(currentScrollY, maxScrollY);
 
-  if (contentHeight <= viewportHeight) return scrollY;
+  if (contentHeight <= viewportHeight) return clampedScrollY;
   if (rowHeight >= viewportHeight) {
     return scrollYToRevealTask(rows, taskY, rowHeight, viewportHeight);
   }
 
-  const layout = layoutStickyHeaders(rows, scrollY, rowHeight, viewportHeight);
-  const viewTop = viewportYToContentY(layout.clipTop, scrollY);
-  const viewBottom = viewportYToContentY(viewportHeight, scrollY);
+  const layout = layoutStickyHeaders(rows, clampedScrollY, rowHeight, viewportHeight);
+  const viewTop = viewportYToContentY(layout.clipTop, clampedScrollY);
+  const viewBottom = viewportYToContentY(viewportHeight, clampedScrollY);
   const taskBottom = taskY + rowHeight;
 
   if (taskBottom > viewTop && taskY < viewBottom) {
-    return scrollY;
+    return clampedScrollY;
   }
 
-  if (taskBottom <= viewTop || contentYToViewportY(taskY, scrollY) < 0) {
+  if (taskBottom <= viewTop || contentYToViewportY(taskY, clampedScrollY) < 0) {
     return scrollYToRevealTask(rows, taskY, rowHeight, viewportHeight);
   }
 
