@@ -28,9 +28,11 @@ import {
   categoryCollapseKey,
   hierarchyCollapseKey,
   groupCollapseKey,
+} from "../features/row/model/rows";
+import {
   reorderDragBlockRows,
   rowInReorderDragBlock,
-} from "../model/rows";
+} from "../features/row/model/reorderDragBlock";
 import type { StatusItem } from "../model/statusCatalog";
 import type { ColorItem } from "../model/colorCatalog";
 import { rowFillForColorId } from "../model/colorCatalog";
@@ -76,21 +78,21 @@ import {
   insertIndexForCategoryReorder,
   isContentYInCategoryBand,
   visibleCategorySpans,
-} from "../model/categoryOrder";
+} from "../features/row/model/categoryOrder";
 import {
   canReorderGroup,
   resolveGroupDropTarget,
-} from "../model/groupOrder";
-import type { StickyLayout } from "../model/stickyRows";
+} from "../features/row/model/groupOrder";
+import type { StickyLayout } from "../features/row/model/stickyRows";
 import {
   canReorderTaskInGroup,
   classifyHandleDrag,
   resolveTaskDropTarget,
-} from "../model/taskOrder";
+} from "../features/row/model/taskOrder";
 import {
   canReorderTaskInOutlineParent,
   resolveTaskDropTargetWithOutline,
-} from "../model/outlineTaskOrder";
+} from "../features/row/model/outlineTaskOrder";
 import type { DiffSidebarMark } from "../model/diffNavigation";
 import type {
   Category,

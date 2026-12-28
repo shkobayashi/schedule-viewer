@@ -22,6 +22,14 @@ const speechBubblePublicModelImportPath =
 const milestonePublicModelImportPath =
   "(?:model/milestones|model/milestoneBandLayout|model/milestoneBandY|model/milestoneField|model/milestoneHoverLabel|model/milestoneDateChip|model/excelMilestone|model/timelineBodyGuideMilestones)";
 
+/** 機能外から import してよい row モジュール（拡張子なし・パスは features/row/ 以降） */
+const rowPublicImportPath =
+  "(?:model/rows|model/stickyRows|model/taskOrder|model/groupOrder|model/categoryOrder|model/outlineTaskOrder|model/reorderDragBlock|components/TimelineStickyParentRows)";
+
+/** 他機能から import してよい row の公開 model のみ */
+const rowPublicModelImportPath =
+  "(?:model/rows|model/stickyRows|model/taskOrder|model/groupOrder|model/categoryOrder|model/outlineTaskOrder|model/reorderDragBlock)";
+
 /** 機能外から features/<feature>/ へ import するときの no-restricted-imports パターン */
 function featureExternalImportPattern(featureSlug, publicImportPath, message) {
   return {
@@ -67,6 +75,18 @@ const speechBubbleCrossFeatureImportPattern = featureCrossFeatureImportPattern(
   "speech-bubble",
   speechBubblePublicModelImportPath,
   "他機能から speech-bubble/ を import するときは公開 model/ のみ（hooks/・components/ は不可。一覧の正は eslint.config.js）",
+);
+
+const rowExternalImportPattern = featureExternalImportPattern(
+  "row",
+  rowPublicImportPath,
+  "features/row の公開モジュール以外は機能外から import しない（一覧の正は eslint.config.js）",
+);
+
+const rowCrossFeatureImportPattern = featureCrossFeatureImportPattern(
+  "row",
+  rowPublicModelImportPath,
+  "他機能から row/ を import するときは公開 model/ のみ（hooks/・components/ は不可。一覧の正は eslint.config.js）",
 );
 
 /** 共有層が機能の hooks / components / operations を import しない */
@@ -147,6 +167,7 @@ export default tseslint.config(
             },
             speechBubbleExternalImportPattern,
             milestoneExternalImportPattern,
+            rowExternalImportPattern,
           ],
         },
       ],
@@ -263,6 +284,7 @@ export default tseslint.config(
             },
             speechBubbleExternalImportPattern,
             milestoneExternalImportPattern,
+            rowExternalImportPattern,
           ],
         },
       ],
@@ -299,6 +321,7 @@ export default tseslint.config(
             },
             speechBubbleExternalImportPattern,
             milestoneExternalImportPattern,
+            rowExternalImportPattern,
           ],
         },
       ],
@@ -319,6 +342,7 @@ export default tseslint.config(
           patterns: [
             speechBubbleExternalImportPattern,
             milestoneExternalImportPattern,
+            rowExternalImportPattern,
           ],
         },
       ],
@@ -330,7 +354,10 @@ export default tseslint.config(
       "no-restricted-imports": [
         "error",
         {
-          patterns: [milestoneCrossFeatureImportPattern],
+          patterns: [
+            milestoneCrossFeatureImportPattern,
+            rowCrossFeatureImportPattern,
+          ],
         },
       ],
     },
@@ -341,7 +368,24 @@ export default tseslint.config(
       "no-restricted-imports": [
         "error",
         {
-          patterns: [speechBubbleCrossFeatureImportPattern],
+          patterns: [
+            speechBubbleCrossFeatureImportPattern,
+            rowCrossFeatureImportPattern,
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/features/row/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            speechBubbleCrossFeatureImportPattern,
+            milestoneCrossFeatureImportPattern,
+          ],
         },
       ],
     },
@@ -379,6 +423,7 @@ export default tseslint.config(
             },
             milestoneCrossFeatureImportPattern,
             speechBubbleCrossFeatureImportPattern,
+            rowCrossFeatureImportPattern,
           ],
         },
       ],
@@ -405,6 +450,7 @@ export default tseslint.config(
             },
             milestoneCrossFeatureImportPattern,
             speechBubbleCrossFeatureImportPattern,
+            rowCrossFeatureImportPattern,
           ],
         },
       ],
@@ -437,6 +483,7 @@ export default tseslint.config(
             },
             milestoneCrossFeatureImportPattern,
             speechBubbleCrossFeatureImportPattern,
+            rowCrossFeatureImportPattern,
           ],
         },
       ],

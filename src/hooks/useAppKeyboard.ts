@@ -5,7 +5,7 @@ import { requestApplicationQuitViaTauri } from "../model/windowSession";
 import { decideAppKey, type AppKeyTarget } from "./appKeyboard";
 import { isSpeechBubbleDragInteractionLocked } from "../features/speech-bubble/hooks/useSpeechBubbleDragInteractionLock";
 import type { ChartPointer } from "../model/chartHitTest";
-import { canReorderTaskInGroup, taskIndexInGroup } from "../model/taskOrder";
+import { canReorderTaskInGroup, taskIndexInGroup } from "../features/row/model/taskOrder";
 import { findTaskOwner } from "../model/tasks";
 import type { ChartLinkKind } from "../model/chartLinkMode";
 import type { Category, ScheduleId, VisibleRow } from "../model/types";

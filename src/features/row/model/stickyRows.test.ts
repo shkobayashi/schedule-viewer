@@ -4,8 +4,8 @@ import {
   scrollYToRevealTask,
   scrollYToShowSelectedTask,
 } from "./stickyRows";
-import type { SummarySpan } from "./summary";
-import type { Task, VisibleRow } from "./types";
+import type { SummarySpan } from "../../../model/summary";
+import type { Task, VisibleRow } from "../../../model/types";
 
 const H = 32;
 const VIEWPORT = 200;
@@ -401,6 +401,7 @@ describe("scrollYToRevealTask", () => {
 });
 
 describe("scrollYToShowSelectedTask", () => {
+  // feature: EDIT-01, NAV-01
   it("keeps scroll when the task row is already visible", () => {
     const scrollY = 120;
     const taskY = 160;
@@ -409,6 +410,7 @@ describe("scrollYToShowSelectedTask", () => {
     );
   });
 
+  // feature: EDIT-01, NAV-01
   it("reveals a task hidden above like scrollYToRevealTask", () => {
     const scrollY = 200;
     const taskY = 96;
@@ -417,6 +419,7 @@ describe("scrollYToShowSelectedTask", () => {
     );
   });
 
+  // feature: EDIT-01, NAV-01
   it("scrolls down only until the row bottom fits", () => {
     const scrollY = 0;
     const taskY = 384;

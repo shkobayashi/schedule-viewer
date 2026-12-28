@@ -1,0 +1,25 @@
+# 行部品の置き場所
+
+行機能は次の層に分かれます。変更は、その仕事を受け持つ層に一度だけ入れます。`hooks/` と `operations/` ディレクトリは使いません。
+
+| 層 | 主な置き場 | 受け持つこと |
+| --- | --- | --- |
+| model | `model/rows.ts`、`model/reorderDragBlock.ts`、`model/stickyRows.ts`、`model/taskOrder.ts`、`model/groupOrder.ts`、`model/categoryOrder.ts`、`model/outlineTaskOrder.ts` | 可視行、折りたたみキー、並べ替えドラッグの塊、固定見出し、選択行の縦スクロール、カテゴリ・グループ・タスク・アウトラインタスクの並べ替え位置 |
+| components | `components/TimelineStickyParentRows.tsx` | スクロールで固定する親行のチャート描画内容 |
+
+## 本機能の `model/` が import しないもの
+
+`model/` は `hooks/` と `components/` を import しません。React や Konva も入れません。
+
+## 共有に残すもの
+
+次は `src/features/row/` の外に残り、本機能から import して使うか、外側が本機能の公開モジュールを呼びます。
+
+- **タイムラインと一覧の組み立て** — `Timeline.tsx` が固定親行を載せ、`Sidebar.tsx` が握りドラッグを扱い、`App.tsx` が固定段と選択行の縦スクロールを配線する
+- **絞り込み判定** — `src/model/taskFilters.ts`
+- **タスク検索と文書操作** — `src/model/tasks.ts`（`findTaskById` を含む）
+- **行の高さトークン** — `src/model/layoutSizes.ts`。`model/rows.ts` の `ROW_HEIGHT` は既定値として残る
+- **スケジュール文書の型** — `src/model/types.ts`
+- **吹き出し** — `speech-bubble` は公開 `model/` のみ参照可能
+
+import の向きと公開ファイルの一覧は [eslint.config.js](../../../../eslint.config.js) が正本です。機能入口は [AGENTS.md](../AGENTS.md) を読みます。

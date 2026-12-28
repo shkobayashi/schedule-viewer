@@ -16,7 +16,7 @@ import {
 import {
   canReorderTaskInGroup,
   visibleGroupForTaskDrop,
-} from "./taskOrder";
+} from "../features/row/model/taskOrder";
 import {
   canDeleteCategory,
   canDeleteGroup,

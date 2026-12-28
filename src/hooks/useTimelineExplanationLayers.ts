@@ -21,7 +21,7 @@ import { assignExplainOverlayLiveAnchorsRef } from "../model/timelineExplainLive
 import type { TimelineLiveAnchor } from "../model/timelineLiveAnchors";
 import { milestoneIdsWithTrialMoveFromLayouts } from "../model/timelineExplanationTrialIds";
 import type { Member, MemberId } from "../model/memberTypes";
-import type { StickyLayout } from "../model/stickyRows";
+import type { StickyLayout } from "../features/row/model/stickyRows";
 import type {
   Category,
   Milestone,

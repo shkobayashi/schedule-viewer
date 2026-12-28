@@ -22,7 +22,7 @@ import {
 import {
   resolveExplanationMilestoneBand,
 } from "./explainView";
-import type { StickyDraw } from "./stickyRows";
+import type { StickyDraw } from "../features/row/model/stickyRows";
 import type {
   Milestone,
   ScheduleId,

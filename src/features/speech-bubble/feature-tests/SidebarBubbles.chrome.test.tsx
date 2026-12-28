@@ -14,8 +14,8 @@ import {
   sidebarBubbleLayoutEnvForVisibleRows,
   visibleRowRetargetCandidates,
 } from "../model/bubbleLayout";
-import { categoryCollapseKey, computeVisibleRows } from "../../../model/rows";
-import type { StickyLayout } from "../../../model/stickyRows";
+import { categoryCollapseKey, computeVisibleRows } from "../../row/model/rows";
+import type { StickyLayout } from "../../row/model/stickyRows";
 import type {
   Category,
   ScheduleFilters,

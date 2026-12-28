@@ -38,7 +38,7 @@ import {
 } from "../model/mcpToolNames";
 import { removeBubblesForDeletedRows } from "../features/speech-bubble/model/bubbles";
 import { removeConnectionsForDeletedTasks } from "../model/connections";
-import { computeVisibleRows } from "../model/rows";
+import { computeVisibleRows } from "../features/row/model/rows";
 import { parseScheduleText } from "../model/scheduleFile";
 import { formatScheduleDiff, SCHEDULE_DIFF_NO_CHANGES } from "../model/scheduleDiff";
 import { resolveScheduleTitleCommit } from "../model/scheduleTitleEdit";

@@ -85,7 +85,7 @@ export type UseMcpScreenBridgeInput = McpScreenBridgeFilteredTasksSnap &
     bubbles: readonly SpeechBubble[] | undefined;
     sidebarWidth?: number;
     stickyHiddenIndexes?: readonly number[];
-    stickyDraws?: readonly import("../model/stickyRows").StickyDraw[];
+    stickyDraws?: readonly import("../features/row/model/stickyRows").StickyDraw[];
     getScheduleFilePath: () => string | null;
     getCanonicalJson?: () => string;
     scheduleCurrentJson: string;

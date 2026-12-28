@@ -16,7 +16,7 @@ import {
 } from "../../../shared/chart-space/model/chartDateScale";
 import { shouldCaptureNodeForMcp } from "../../../model/captureMainForMcp";
 import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
-import { categoryCollapseKey, computeVisibleRows } from "../../../model/rows";
+import { categoryCollapseKey, computeVisibleRows } from "../../row/model/rows";
 import { buildTimelineTaskAnchors } from "../../../model/timelineLiveAnchors";
 import {
   MCP_TOOL_EXPLAIN_OVERLAY,

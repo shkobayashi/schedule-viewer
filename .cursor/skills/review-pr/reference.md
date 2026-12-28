@@ -5,8 +5,8 @@
 ## 試験を足した・直した・消した
 
 - 計画が名指しした条件がテストに残っているか
-- `docs/test-spec.md` の行を黙って差し替えていないか（自動テスト一覧の行がある領域に限る。`src/features/speech-bubble/`・`src/features/milestone/`・`src/shared/chart-space/` 配下は一覧行を持たない）
-- 自動テスト一覧へ試験名を書く領域では、`it` / `fn` の名前が test-spec と一致するか。上記三ディレクトリ配下では自動一覧への記載を求めず、直前の `// feature: <機能ID>` を見るか
+- `docs/test-spec.md` の行を黙って差し替えていないか（自動テスト一覧の行がある領域に限る。`src/features/speech-bubble/`・`src/features/milestone/`・`src/features/row/`・`src/shared/chart-space/` 配下は一覧行を持たない）
+- 自動テスト一覧へ試験名を書く領域では、`it` / `fn` の名前が test-spec と一致するか。上記四ディレクトリ配下では自動一覧への記載を求めず、直前の `// feature: <機能ID>` を見るか
 - 足した `it` / `#[test]` の直前に `// feature: <機能ID>` があるか（複数 ID はカンマ区切り。`// spec:` とは別行。ID は [external-spec.md](../../../docs/external-spec.md) の機能 ID）
 - 誤った計算でも通る入力で止まるか
 - 「出ない」「消える」を見る試験は、同じ準備のまま操作の前にそれが出ていること、または対となる操作で出ることを先に確かめる
@@ -16,7 +16,7 @@
 
 - 新しいガードが、直前の不具合を再現すると失敗するか
 - coverage・madge・lint 閾値を緩めていないか
-- ガードの掛け先や試験名を変えたら、変更した試験が `src/features/speech-bubble/`・`src/features/milestone/`・`src/shared/chart-space/` 以外なら `docs/test-spec.md` と機能 docs の該当節を同じ変更で直しているか。上記三ディレクトリ配下なら機能 docs（と必要なら `// feature:`）を同じ変更で直し、`docs/test-spec.md` の自動テスト一覧へ行を足すことは求めない
+- ガードの掛け先や試験名を変えたら、変更した試験が `src/features/speech-bubble/`・`src/features/milestone/`・`src/features/row/`・`src/shared/chart-space/` 以外なら `docs/test-spec.md` と機能 docs の該当節を同じ変更で直しているか。上記四ディレクトリ配下なら機能 docs（と必要なら `// feature:`）を同じ変更で直し、`docs/test-spec.md` の自動テスト一覧へ行を足すことは求めない
 
 ## 挙動を変えた・ファイルを移した
 

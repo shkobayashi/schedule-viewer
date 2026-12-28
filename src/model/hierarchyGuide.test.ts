@@ -2,11 +2,8 @@ import { describe, expect, it } from "vitest";
 import levels5Sample from "../../examples/hierarchy/levels-5.schedule.json";
 import { hierarchyLayoutContext } from "./hierarchy";
 import type { Category, ScheduleDocument, Task } from "./types";
-import {
-  computeVisibleRows,
-  hierarchyCollapseKey,
-  reorderDragBlockRows,
-} from "./rows";
+import { computeVisibleRows, hierarchyCollapseKey } from "../features/row/model/rows";
+import { reorderDragBlockRows } from "../features/row/model/reorderDragBlock";
 import {
   computeVisibleRowGuideDepths,
   hierarchyGuideSpecsForDragBlock,

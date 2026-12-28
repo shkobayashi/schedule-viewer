@@ -6,8 +6,8 @@ import {
   viewportXToContentX,
 } from "../shared/chart-space/model/chartScrollMap";
 import { scrollXToRevealTask } from "./chartScroll";
-import { scrollYToRevealTask } from "./stickyRows";
-import { layoutStickyHeaders } from "./stickyRows";
+import { scrollYToRevealTask } from "../features/row/model/stickyRows";
+import { layoutStickyHeaders } from "../features/row/model/stickyRows";
 import { taskBarWidthPx } from "./timeline";
 import {
   clipTaskBarRectToDate,
@@ -28,7 +28,7 @@ import {
   milestoneGroupLocalYFromLane,
   milestoneGroupLocalYToBandStageY,
 } from "../features/milestone/model/milestoneBandY";
-import type { StickyDraw } from "./stickyRows";
+import type { StickyDraw } from "../features/row/model/stickyRows";
 import {
   collectTaskBarLabelObstacles,
   estimateChartTextWidth,

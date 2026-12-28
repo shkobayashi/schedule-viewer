@@ -6,7 +6,7 @@ import {
   mapAllTasksInOutline,
   tryAddPredecessorLinkInOutline,
 } from "./outlineTasks";
-import { findTaskById } from "./rows";
+import { findTaskById } from "./tasks";
 import {
   validateDependencyCycles,
   validatePredecessorRefs,

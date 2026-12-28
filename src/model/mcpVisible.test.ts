@@ -8,7 +8,7 @@ import {
   rowIntersectsViewport,
   taskHiddenByCollapsedAncestors,
 } from "./mcpVisible";
-import { categoryCollapseKey, groupCollapseKey, hierarchyCollapseKey } from "./rows";
+import { categoryCollapseKey, groupCollapseKey, hierarchyCollapseKey } from "../features/row/model/rows";
 import type { OutlineRoot, Task, VisibleRow } from "./types";
 
 const timelineStart = parseDate("2026-01-01");

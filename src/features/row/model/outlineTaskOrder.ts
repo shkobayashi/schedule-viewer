@@ -1,6 +1,8 @@
-import { findOutlineTaskOwner, tasksInOutlineParent } from "./outlineTasks";
-import { findTaskOwner } from "./tasks";
-import type { Category, OutlineRoot, ScheduleId, VisibleRow } from "./types";
+// 責務: アウトライン上のタスク並べ替え可否とドロップ先を扱う。
+
+import { findOutlineTaskOwner, tasksInOutlineParent } from "../../../model/outlineTasks";
+import { findTaskOwner } from "../../../model/tasks";
+import type { Category, OutlineRoot, ScheduleId, VisibleRow } from "../../../model/types";
 import { insertIndexForReorder } from "./taskOrder";
 
 export type TaskDropTarget = {

@@ -8,7 +8,7 @@ import {
   categoryCollapseKey,
   groupCollapseKey,
   hierarchyCollapseKey,
-} from "./rows";
+} from "../features/row/model/rows";
 import { findTaskInDocument } from "./hierarchy";
 import { speechBubblesOrEmpty } from "../features/speech-bubble/model/bubbles";
 import type { ScheduleDocument, ScheduleFilters, ScheduleId } from "./types";

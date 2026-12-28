@@ -8,7 +8,7 @@ import {
 } from "../model/explainOverlayPatterns";
 import { MCP_OPERATION_UI_BUSY } from "../model/mcpOperationGate";
 import { applyMilestoneEdit } from "../features/milestone/model/milestones";
-import { relaxFiltersForNewTask, taskMatchesFilter } from "../model/rows";
+import { relaxFiltersForNewTask, taskMatchesFilter } from "../model/taskFilters";
 import {
   pruneContextFromScheduleDocument,
   pruneScheduleFilterViewState,
