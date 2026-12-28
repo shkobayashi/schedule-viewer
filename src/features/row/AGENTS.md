@@ -46,7 +46,8 @@ model・components・docs の分担と依存の向きは [docs/architecture.md](
 | [model/categoryOrder.ts](model/categoryOrder.ts) | カテゴリの並べ替え可否、挿入位置、縦範囲を扱う。 |
 | [model/groupOrder.ts](model/groupOrder.ts) | グループの並べ替え可否、挿入位置、ドロップ先を扱う。 |
 | [model/outlineTaskOrder.ts](model/outlineTaskOrder.ts) | アウトライン上のタスク並べ替え可否とドロップ先を扱う。 |
-| [model/rows.ts](model/rows.ts) | 可視行の組み立て、折りたたみキー、並べ替え塊の行範囲を扱う。 |
+| [model/reorderDragBlock.ts](model/reorderDragBlock.ts) | 並べ替えドラッグの半透明塊に含める可視行を返す。 |
+| [model/rows.ts](model/rows.ts) | 可視行の組み立てと折りたたみキーを扱う。 |
 | [model/stickyRows.ts](model/stickyRows.ts) | 固定見出しの段と、選択行を見せる縦スクロール位置を計算する。 |
 | [model/taskOrder.ts](model/taskOrder.ts) | グループ内タスクの並べ替え可否、挿入位置、握りの移動判定を扱う。 |
 <!-- feature-file-index:end -->

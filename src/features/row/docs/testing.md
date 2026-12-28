@@ -2,7 +2,7 @@
 
 ## 単体試験（UT）
 
-本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます（例: `model/rows.ts` と `model/rows.test.ts`）。いま 1 対 1 があるのは `rows`、`stickyRows`、`taskOrder`、`groupOrder`、`categoryOrder` です。`model/outlineTaskOrder.ts` には、まだ 1 対 1 の試験ファイルがありません。
+本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます（例: `model/rows.ts` と `model/rows.test.ts`）。いま 1 対 1 があるのは `rows`、`reorderDragBlock`、`stickyRows`、`taskOrder`、`groupOrder`、`categoryOrder` です。`model/outlineTaskOrder.ts` には、まだ 1 対 1 の試験ファイルがありません。
 
 `components/TimelineStickyParentRows.tsx` の組み立て確認は、機能外の `src/components/timeline/timelineT5Modules.test.ts` に残します。
 

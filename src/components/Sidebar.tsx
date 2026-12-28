@@ -28,9 +28,11 @@ import {
   categoryCollapseKey,
   hierarchyCollapseKey,
   groupCollapseKey,
+} from "../features/row/model/rows";
+import {
   reorderDragBlockRows,
   rowInReorderDragBlock,
-} from "../features/row/model/rows";
+} from "../features/row/model/reorderDragBlock";
 import type { StatusItem } from "../model/statusCatalog";
 import type { ColorItem } from "../model/colorCatalog";
 import { rowFillForColorId } from "../model/colorCatalog";
