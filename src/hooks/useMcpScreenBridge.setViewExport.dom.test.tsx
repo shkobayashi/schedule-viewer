@@ -20,7 +20,7 @@ import {
   MCP_TOOL_SET_VIEW,
 } from "../model/mcpToolNames";
 import type { McpScreenRequest } from "../model/mcpScreenBridgeSnap";
-import { taskMatchesFilter } from "../model/rows";
+import { taskMatchesFilter } from "../model/taskFilters";
 import {
   SCHEDULE_SCHEMA_VERSION,
   type ScheduleDocument,

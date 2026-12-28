@@ -91,10 +91,10 @@ import {
 import {
   categoryCollapseKey,
   computeVisibleRows,
-  findTaskById,
   groupCollapseKey,
-  relaxFiltersForNewTask,
 } from "../model/rows";
+import { relaxFiltersForNewTask } from "../model/taskFilters";
+import { findTaskById } from "../model/tasks";
 import { applyTaskNote } from "../model/taskNote";
 import {
   setTaskTodosInOutline,

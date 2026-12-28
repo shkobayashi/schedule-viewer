@@ -58,7 +58,7 @@ import { mcpLevelsFromDocument, type McpLevelEntry } from "./hierarchyLevelEdit"
 import {
   listTasksMatchingFilterInDocument,
   type FilteredTaskRef,
-} from "./rows";
+} from "./taskFilters";
 import { hasTaskTodos } from "./taskTodos";
 import {
   estimateSidebarBubbleMeasuredHeight,
