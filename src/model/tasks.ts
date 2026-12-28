@@ -77,6 +77,14 @@ export function findTaskInCategories(
   return null;
 }
 
+export function findTaskById(
+  categories: Category[],
+  id: ScheduleId | null,
+): Task | null {
+  if (id == null) return null;
+  return findTaskInCategories(categories, id);
+}
+
 export function addTaskTag(
   categories: Category[],
   taskId: ScheduleId,

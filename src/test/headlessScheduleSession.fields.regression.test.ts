@@ -4,7 +4,7 @@ import {
   parseTaskFieldInput,
   setTaskFieldValueOnCategories,
 } from "../model/taskFields";
-import { findTaskById } from "../model/rows";
+import { findTaskById } from "../model/tasks";
 import type { ScheduleFieldDef } from "../model/types";
 import { openHeadlessSchedule } from "./headlessScheduleSession";
 import { commitDocument } from "./headlessScheduleSessionTestUtil";

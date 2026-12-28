@@ -13,7 +13,7 @@ import {
   layoutVisibleChartBarBubblePaints,
 } from "../model/chartBarBubbleLayout";
 import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
-import type { StickyLayout } from "../../../model/stickyRows";
+import type { StickyLayout } from "../../row/model/stickyRows";
 import type { ScheduleId, VisibleRow } from "../../../model/types";
 
 const CHART_BAR_BUBBLE_HOST = {

@@ -1,11 +1,13 @@
+// 責務: スクロールで固定する親行のチャート描画内容を組み立てる。
+
 import type { ReactNode } from "react";
 import { Group, Line, Rect } from "react-konva";
-import type { CalendarDocument } from "../../model/calendarTypes";
-import type { ChartPalette } from "../../model/palette";
-import type { StickyLayout } from "../../model/stickyRows";
-import type { VisibleRow } from "../../model/types";
-import { buildTimelineBodyColumnNodes } from "./TimelineBodyGrid";
-import { TimelineSummaryBar as SummaryBar } from "./TimelineSummaryBar";
+import type { CalendarDocument } from "../../../model/calendarTypes";
+import type { ChartPalette } from "../../../model/palette";
+import type { StickyLayout } from "../model/stickyRows";
+import type { VisibleRow } from "../../../model/types";
+import { buildTimelineBodyColumnNodes } from "../../../components/timeline/TimelineBodyGrid";
+import { TimelineSummaryBar as SummaryBar } from "../../../components/timeline/TimelineSummaryBar";
 
 export function buildTimelineStickyParentRowContent(input: {
   sticky: StickyLayout;

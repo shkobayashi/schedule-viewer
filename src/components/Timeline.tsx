@@ -28,7 +28,7 @@ import { buildTimelineLightningPolyline } from "../model/timelineLightningPolyli
 import { timelineDragDateChipMetrics } from "../model/timelineDragDateChipMetrics";
 import { LAYOUT_HEADER_HEIGHT } from "../model/layoutSizes";
 import type { Member, MemberId } from "../model/memberTypes";
-import type { StickyLayout } from "../model/stickyRows";
+import type { StickyLayout } from "../features/row/model/stickyRows";
 import type {
   Category,
   Milestone,
@@ -44,7 +44,7 @@ import { MilestoneBand } from "../features/milestone/components/MilestoneBand";
 import { buildTimelineChartHeaderContent } from "./timeline/TimelineChartHeaderContent";
 import { TimelineHeaderPanel } from "./timeline/TimelineHeaderPanel";
 import { buildTimelineBodyBackgroundContent } from "./timeline/TimelineBodyBackground";
-import { buildTimelineStickyParentRowContent } from "./timeline/TimelineStickyParentRows";
+import { buildTimelineStickyParentRowContent } from "../features/row/components/TimelineStickyParentRows";
 import { TimelineChartBodyStage } from "./timeline/TimelineChartBodyStage";
 import { useTimelineExplanationLayers } from "../hooks/useTimelineExplanationLayers";
 import { buildTimelineMilestoneBandExplanationProps } from "../model/timelineExplanationBandProps";

@@ -36,7 +36,7 @@ import {
   type BubbleSnapAnchor,
 } from "./bubbleSnapAnchor";
 import { rootChartSpeechBubbleTarget, speechBubblesById } from "./bubbleGraph";
-import type { StickyDraw } from "../../../model/stickyRows";
+import type { StickyDraw } from "../../row/model/stickyRows";
 import type { TimelineLiveAnchor } from "../../../model/timelineLiveAnchors";
 import type { TimelineLinkPolyline } from "../../../model/timelineLinkPolylines";
 import type { MilestoneBandLayout } from "../../milestone/model/milestoneBandLayout";

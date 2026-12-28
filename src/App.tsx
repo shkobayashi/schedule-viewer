@@ -378,7 +378,7 @@ import {
   layoutStickyHeaders,
   scrollYToRevealTask,
   scrollYToShowSelectedTask,
-} from "./model/stickyRows";
+} from "./features/row/model/stickyRows";
 import {
   findTaskPlace,
 } from "./model/tasks";

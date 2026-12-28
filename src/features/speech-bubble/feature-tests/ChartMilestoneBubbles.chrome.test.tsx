@@ -14,7 +14,7 @@ import { shouldCaptureNodeForMcp } from "../../../model/captureMainForMcp";
 import { parseScheduleText } from "../../../model/scheduleFile";
 import { documentToJsonString } from "../../../model/serialize";
 import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
-import { categoryCollapseKey, computeVisibleRows } from "../../../model/rows";
+import { categoryCollapseKey, computeVisibleRows } from "../../row/model/rows";
 import { layoutMilestoneBand } from "../../milestone/model/milestoneBandLayout";
 import {
   createChartSpace,

@@ -34,8 +34,8 @@ import {
   categoryCollapseKey,
   groupCollapseKey,
   hierarchyCollapseKey,
-  listTasksMatchingFilter,
-} from "./rows";
+} from "../features/row/model/rows";
+import { listTasksMatchingFilter } from "./taskFilters";
 import { documentToJsonString } from "./serialize";
 import { parseDate } from "./dates";
 import { layoutMilestoneBand } from "../features/milestone/model/milestoneBandLayout";

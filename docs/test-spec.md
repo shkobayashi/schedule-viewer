@@ -1,10 +1,10 @@
 # テスト仕様
 
-何を自動で確かめ、何を手で確かめるかを定める。機能 ID は [外部仕様](external-spec.md#機能) のものである。Vitest の Node 側のテスト名は、各 `src/model/*.test.ts` と `src/shared/date/**/*.test.ts` と `src/shared/chart-space/**/*.test.ts` と `src/features/speech-bubble/**/*.test.ts` と `src/features/milestone/**/*.test.ts` の `it` と、`src-tauri/src/lib.rs`、`src-tauri/src/recent_files.rs`、`src-tauri/src/json_skills.rs`、`src-tauri/src/mcp_app_data.rs`、`src-tauri/src/mcp_stdio.rs`、`src-tauri/src/schedule_drop.rs`、および Windows では `src-tauri/src/mcp_bridge_windows.rs` の `#[test]` の名前である。Rust の統合試験は `src-tauri/tests/mcp_stdio_client.rs` と `src-tauri/tests/mcp_running_app.rs` の `#[test]` 名を [Rust 表](#rust) に書く。jsdom 側は、`src/features/speech-bubble/`・`src/features/milestone/`・`src/shared/chart-space/` 以外の `src/**/*.test.tsx` の `it` 名を [自動テスト一覧](#自動テスト一覧) の Vitest 表に書く。上記 3 ディレクトリ配下の jsdom 試験は一覧に載せず、試験直前の `// feature: <機能ID>` で識別する。
+何を自動で確かめ、何を手で確かめるかを定める。機能 ID は [外部仕様](external-spec.md#機能) のものである。Vitest の Node 側のテスト名は、各 `src/model/*.test.ts` と `src/shared/date/**/*.test.ts` と `src/shared/chart-space/**/*.test.ts` と `src/features/speech-bubble/**/*.test.ts` と `src/features/milestone/**/*.test.ts` と `src/features/row/**/*.test.ts` の `it` と、`src-tauri/src/lib.rs`、`src-tauri/src/recent_files.rs`、`src-tauri/src/json_skills.rs`、`src-tauri/src/mcp_app_data.rs`、`src-tauri/src/mcp_stdio.rs`、`src-tauri/src/schedule_drop.rs`、および Windows では `src-tauri/src/mcp_bridge_windows.rs` の `#[test]` の名前である。Rust の統合試験は `src-tauri/tests/mcp_stdio_client.rs` と `src-tauri/tests/mcp_running_app.rs` の `#[test]` 名を [Rust 表](#rust) に書く。jsdom 側は、`src/features/speech-bubble/`・`src/features/milestone/`・`src/features/row/`・`src/shared/chart-space/` 以外の `src/**/*.test.tsx` の `it` 名を [自動テスト一覧](#自動テスト一覧) の Vitest 表に書く。上記 4 ディレクトリ配下の jsdom 試験は一覧に載せず、試験直前の `// feature: <機能ID>` で識別する。
 
 自動で試験を足すときは、次のとおりである。
 
-`src/features/speech-bubble/`・`src/features/milestone/`・`src/shared/chart-space/` 配下の試験は、[自動テスト一覧](#自動テスト一覧) には書かず、試験の直前にだけ `// feature: <機能ID>` を置く。上記以外の領域は、一覧（Vitest 表および [Rust 表](#rust)）へ試験名を書き、かつ直前に `// feature: <機能ID>` を置く。複数 ID はカンマ区切り（例: `// feature: VIEW-16, MCP-01`）。Vitest では `it` / `test` / `it.each` / `test.each` の直前、Rust では `#[test]` など属性の塊の直前。`// spec:` とは別行にし、同じ行に混ぜない。機能 ID は [外部仕様](external-spec.md#機能) の ID に合わせる。
+`src/features/speech-bubble/`・`src/features/milestone/`・`src/features/row/`・`src/shared/chart-space/` 配下の試験は、[自動テスト一覧](#自動テスト一覧) には書かず、試験の直前にだけ `// feature: <機能ID>` を置く。上記以外の領域は、一覧（Vitest 表および [Rust 表](#rust)）へ試験名を書き、かつ直前に `// feature: <機能ID>` を置く。複数 ID はカンマ区切り（例: `// feature: VIEW-16, MCP-01`）。Vitest では `it` / `test` / `it.each` / `test.each` の直前、Rust では `#[test]` など属性の塊の直前。`// spec:` とは別行にし、同じ行に混ぜない。機能 ID は [外部仕様](external-spec.md#機能) の ID に合わせる。
 
 ## 方針
 
@@ -674,7 +674,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `TC-EDIT-04u: resolves workspace-only ids for sidebar, detail, bulk, and duplicate labels` | EDIT-04, FILE-10 |
 | 同上 | `matches bar-right label for empty assignees` / `joins all assignees in order with読点` / `appends id only for duplicate display names and marks unknown ids` / `does not truncate long labels` | EXPORT-05 |
 | `assigneeIds.test.ts` | `maps null, string, and array` / `serializes empty, one, and many` / `compares order` / 重複拒否 / 正規化 / `validateSchedule assigneeId json` / `accepts unassigned tasks after documentToJson for baseline merge validation` | FILE-01, FILE-02, SYNC-01 |
-| `rows.test.ts` | `taskMatchesFilter assignee` | FILTER-03 |
+| `taskFilters.test.ts` | `taskMatchesFilter assignee` | FILTER-03 |
 | `scheduleDiff.test.ts` | `shows ordered assigneeId for multiple ids and order-only changes` | FILE-07 |
 | `baselineDiffs.test.ts` | `classifies assignee order mismatch as 異なる without merging ids` | FILE-07 |
 | `bulkTaskEdit.test.ts` | `replaces assigneeIds on all selected tasks including empty` / `applyBulkTaskEditOutline assigneeIds` / `sets and clears colorId on selected tasks only` | EDIT-04 |
@@ -1206,28 +1206,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `treats an empty weekends list as no weekday holidays` | VIEW-09 |
 | 同上 | `does not paint days past the schedule end` | VIEW-09 |
 | 同上 | `respects nonWorkingDays on weekdays` | VIEW-09 |
-| `stickyRows.test.ts` | `sticks nothing at the top of the list` | NAV-01 |
-| 同上 | `sticks the open category and its first group after a short scroll` | NAV-01 |
-| 同上 | `keeps those headers when the next task meets the band` | NAV-01 |
-| 同上 | `slides the next group into the group slot` | NAV-01 |
-| 同上 | `releases the finished group and keeps the next one` | NAV-01 |
-| 同上 | `keeps the current headers before the next category arrives` | NAV-01 |
-| 同上 | `swaps categories while the group stays in its slot` | NAV-01 |
-| 同上 | `switches to the next category and group together` | NAV-01 |
-| 同上 | `places the later task just below the sticky band` | NAV-01 |
-| 同上 | `sticks nothing when the viewport is taller than the content` | NAV-01 |
-| 同上 | `skips a collapsed group` | NAV-01 |
-| 同上 | `skips a collapsed category` | NAV-01 |
-| 同上 | `sticks only the category when every group is collapsed` | NAV-01 |
-| 同上 | `returns no draws for an empty list` | NAV-01 |
-| 同上 | `sticks all ancestor headers when scrolled into a deep task` | NAV-01 |
-| 同上 | `sticks a single heading level when outline has one header row` | NAV-01 |
-| 同上 | `slides the next sibling into its level slot` | NAV-01 |
-| 同上 | `skips a collapsed hierarchy header` | NAV-01 |
-| 同上 | `places a task just below the full sticky band` | NAV-01, EDIT-01, EDIT-14 |
-| 同上 | `scrolls a task to just under the sticky headers` | NAV-01, EDIT-01, EDIT-14 |
-| 同上 | `returns the task offset when the list fits` | NAV-01, EDIT-01, EDIT-14 |
-| `rows.test.ts` | `relaxes filters that would hide a newly added task` | EDIT-08, EDIT-14 |
+| `taskFilters.test.ts` | `relaxes filters that would hide a newly added task` | EDIT-08, EDIT-14 |
 | 同上 | `keeps a search when only surrounding spaces differ` | EDIT-08, FILTER-01 |
 | 同上 | `keeps filters that still show a newly added task` | EDIT-08 |
 | 同上 | `keeps filters that match the duplicated task` | EDIT-14, FILTER-10 |
@@ -1239,6 +1218,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `hides untagged tasks when every file tag is selected` | FILTER-12 |
 | 同上 | `keeps tag filter when the duplicated task has that tag` | FILTER-12, EDIT-14 |
 | 同上 | `keeps all selected tags when duplicated task matches one of them` | FILTER-12, EDIT-14 |
+| `taskFilters.test.ts` | `excludes tasks without note when noteSearch is set` | FILTER-02 |
+| 同上 | `matches task linked to selected milestone id` | FILTER-07 |
+| 同上 | `keeps only tasks without milestone when filter is none` | FILTER-07 |
 | `exportView.test.ts` | `lists selected tags in document order` | FILTER-12 |
 | `filterChips.test.ts` | `drops ids whose milestones are gone` | SYNC-01 |
 | `filterChips.test.ts` | `shows a tag chip per selected tag in document order` | FILTER-12 |
@@ -1266,17 +1248,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `accepts tags that differ only by case` | FILE-01 |
 | `tasks.test.ts` | `does not copy predecessors or progress when patch starts fresh` | EDIT-14 |
 | 同上 | `copies fields and predecessors without changing successors` | EDIT-14, FILTER-12 |
-| 同上 | `excludes tasks without note when noteSearch is set` | FILTER-02 |
-| 同上 | `matches task linked to selected milestone id` | FILTER-07 |
-| 同上 | `keeps only tasks without milestone when filter is none` | FILTER-07 |
-| 同上 | `shows empty groups and categories when filters and lineage are clear` | VIEW-01, VIEW-03, FILTER-09 |
-| 同上 | `hides empty groups when a filter is set` | FILTER-09 |
-| 同上 | `hides empty groups when lineage is set` | FILTER-09 |
-| 同上 | `includes filtered-out tasks in category and group rollup` | VIEW-03 |
-| 同上 | `includes collapsed tasks in rollup` | VIEW-03 |
-| 同上 | `includes lineage-hidden tasks in rollup` | VIEW-03 |
-| 同上 | `keeps parent bar summary on visible tasks only` | VIEW-03 |
-| 同上 | `sets rollupPercent null on empty hierarchy rows` | VIEW-03 |
 | `progressRollup.test.ts` | `does not weight by schedule duration` | VIEW-03 |
 | 同上 | `counts done as 100 without changing stored progress` | VIEW-03 |
 | 同上 | `uses not-started progress as-is` | VIEW-03 |
@@ -1569,40 +1540,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `lists same changes without field lines` | SYNC-01 |
 | 同上 | `shows order preview when diff has order body` | SYNC-01 |
 | 同上 | `strips uuid from visible text and localizes assignee and status` | SYNC-01 |
-| `taskOrder.test.ts` | `stays pending until movement passes the threshold` | EDIT-15 |
-| 同上 | `reorders when either axis passes the threshold` | EDIT-15, EDIT-16, EDIT-17 |
-| 同上 | `ignores movement when reorder is not allowed` | EDIT-15 |
-| 同上 | `moves a task within its group` | EDIT-15 |
-| 同上 | `returns the same array when the index is unchanged` | EDIT-15 |
-| 同上 | `places a task at the insert index from the original row positions` | EDIT-15 |
-| 同上 | `returns rows when every sibling is visible` | EDIT-15 |
-| 同上 | `returns null when a sibling is filtered out` | EDIT-15 |
-| 同上 | `inserts before the first row` | EDIT-15 |
-| 同上 | `inserts after the last row` | EDIT-15 |
-| 同上 | `inserts between rows` | EDIT-15 |
-| 同上 | `covers the full task row span` | EDIT-15 |
-| 同上 | `places the marker at the preview gap` | EDIT-15 |
-| 同上 | `finds the task index` | EDIT-15 |
-| 同上 | `places a downward move at the index after the dragged task is removed` | EDIT-15 |
-| 同上 | `inserts at the start of another group` | EDIT-15 |
-| 同上 | `does not drop into a collapsed group` | EDIT-15 |
-| `groupOrder.test.ts` | `moves a group and keeps its tasks` | EDIT-17 |
-| 同上 | `returns the same array when the index is unchanged` | EDIT-17 |
-| 同上 | `places a group at the insert index from the original spans` | EDIT-17 |
-| 同上 | `returns spans when every sibling group is visible` | EDIT-17 |
-| 同上 | `returns spans when a group is collapsed` | EDIT-17 |
-| 同上 | `returns null when a sibling group is filtered out` | EDIT-17 |
-| 同上 | `returns spans when a sibling group has no tasks` | EDIT-17 |
-| 同上 | `returns null when the parent category is collapsed` | EDIT-17 |
-| 同上 | `inserts before the first group` | EDIT-17 |
-| 同上 | `inserts after the last group` | EDIT-17 |
-| 同上 | `inserts between groups` | EDIT-17 |
-| 同上 | `covers the groups in one category` | EDIT-17 |
-| 同上 | `places the marker at the group boundary` | EDIT-17 |
-| 同上 | `finds the group index in its category` | EDIT-17 |
-| 同上 | `accepts another category when the name is free and a group remains` | EDIT-17 |
-| 同上 | `rejects a category that already has the same group name` | EDIT-17 |
-| 同上 | `rejects moving the last group out of its category` | EDIT-17 |
 | `guideContent.test.ts` | `uses the four section titles in order` | NAV-08 |
 | 同上 | `matches the first-run checklist order in the opening section` | NAV-08 |
 | 同上 | `includes open, save, and diff in 開く・保存` | NAV-08 |
@@ -1621,19 +1558,6 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `anchorSample.test.ts` | `preserves one ahead and one behind lightning on varied open days` | NAV-09 |
 | 同上 | `keeps template progress on the reference day` | NAV-09 |
 | 同上 | `shifts milestones with tasks by the same offset` | NAV-09 |
-| `categoryOrder.test.ts` | `moves a category and keeps its groups` | EDIT-16 |
-| 同上 | `returns the same array when the index is unchanged` | EDIT-16 |
-| 同上 | `places a category at the insert index from the original spans` | EDIT-16 |
-| 同上 | `returns spans when every category is visible` | EDIT-16 |
-| 同上 | `returns spans when a category is collapsed` | EDIT-16 |
-| 同上 | `returns null when a category is filtered out` | EDIT-16 |
-| 同上 | `returns spans when a category has only empty groups` | EDIT-16 |
-| 同上 | `inserts before the first category` | EDIT-16 |
-| 同上 | `inserts after the last category` | EDIT-16 |
-| 同上 | `inserts between categories` | EDIT-16 |
-| 同上 | `covers the full category stack` | EDIT-16 |
-| 同上 | `places the marker at the category boundary` | EDIT-16 |
-| 同上 | `finds the category index` | EDIT-16 |
 | `droppedSchedulePaths.test.ts` | `accepts a single json path` | FILE-08, WIN-04 |
 | 同上 | `accepts json extension case-insensitively` | FILE-08, WIN-04 |
 | 同上 | `rejects two json files` | FILE-08, WIN-04 |
@@ -2299,7 +2223,8 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `dependencies.ts` | 破綻の境界と系統は未テスト。線の追加、除去、当たり、見えている行のリンク（`outline` のタスク含む）はテストしている。循環の検出は、`taskEditCycles.test.ts` が `scheduleSemantics.ts` 側でもテストしている |
 | `timeline.ts` | ズーム段階は未テスト。期限超過とイナズマ線は `statusCatalog.test.ts` から `isOverdue` と `lightningDate` を間接的にテストしている |
 | `src/features/milestone/model/milestones.ts` | マイルストン超過は未テスト。追加・編集・削除とグループ生成はテストしている |
-| `rows.ts` | ノート、マイルストン、確度以外の絞り込み、`computeVisibleRows`、折りたたみは未テスト。追加と複製で外す絞り込みはテストしている |
+| `src/features/row/model/rows.ts` | `computeVisibleRows` と折りたたみは未テスト |
+| `src/model/taskFilters.ts` | 担当、ステータス、期限、破綻の組み合わせは未テスト。ノート、マイルストン、確度、タグと、追加と複製で外す絞り込みはテストしている |
 | `exportFilename.ts` | 未テスト。Rust 側が似たファイル名処理をテストしている |
 | `scheduleFile.ts` | Tauri とブラウザの I/O は未テスト |
 | `tasks.ts` | 末尾への追加と削除は未テスト。複製の直後挿入と先行の写しはテストしている |
@@ -2313,7 +2238,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 
 1. `dependencies.ts`。破綻の境界（同じ日は破綻でない）と系統
 2. `timeline.ts`。ズーム段階（期限超過とイナズマ線は `statusCatalog.test.ts` で一部あり）
-3. `rows.ts`。担当、ステータス、期限、破綻の組み合わせ
+3. `src/model/taskFilters.ts`。担当、ステータス、期限、破綻の組み合わせ
 4. `tasks.ts`。追加時に外す絞り込みと、削除時の先行の除去
 
 ## テスト環境とデータ

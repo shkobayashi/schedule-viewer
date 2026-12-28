@@ -3,10 +3,9 @@ import {
   categoryCollapseKey,
   groupCollapseKey,
   hierarchyCollapseKey,
-  taskMatchesFilter,
-  brokenIdsForFilter,
-} from "./rows";
-import { scrollYToShowSelectedTask } from "./stickyRows";
+} from "../features/row/model/rows";
+import { brokenIdsForFilter, taskMatchesFilter } from "./taskFilters";
+import { scrollYToShowSelectedTask } from "../features/row/model/stickyRows";
 import { findTaskInDocument, isOutlineBranch, isTaskNode } from "./hierarchy";
 import type { DiffNavTarget, ScheduleDiffEntry } from "./scheduleDiffEntry";
 import type { Member, MemberId } from "./memberTypes";

@@ -12,7 +12,7 @@ import {
 } from "./fieldFilters";
 import { activeFilterChips, activeFilterCount, DEFAULT_FILTERS } from "./filterChips";
 import { buildActiveFilterConditions } from "./screenContext";
-import { taskMatchesFilter } from "./rows";
+import { taskMatchesFilter } from "./taskFilters";
 import type { ScheduleFieldDef, ScheduleFilters, Task } from "./types";
 
 const fields: ScheduleFieldDef[] = [

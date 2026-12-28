@@ -1,0 +1,53 @@
+# 行機能（`src/features/row/`）
+
+行の可視判定、固定見出し、並べ替え位置、固定親行の描画に触れる本番コードと、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`、`Timeline.tsx`、`Sidebar.tsx`）。
+
+## 層と依存
+
+model・components・docs の分担と依存の向きは [docs/architecture.md](docs/architecture.md) を正とする。本機能の `model/` は `hooks/`・`components/` を import しない。`hooks/` と `operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
+
+## 外に残る接点
+
+次は種類だけ列挙する。行の振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
+
+- **画面マウントとポインタホスト** — 一覧とチャートへの行の載せ方、握りドラッグ、選択行の縦スクロールはホスト側
+- **絞り込み判定** — `src/model/taskFilters.ts`。可視行の組み立ては本機能の `model/rows.ts` がこれを呼ぶ
+- **タスク検索** — `src/model/tasks.ts` の `findTaskById`
+- **行の高さトークン** — 画面の倍率付き高さは `src/model/layoutSizes.ts`。`model/rows.ts` の `ROW_HEIGHT` は既定値として残る
+- **吹き出し** — `speech-bubble` は本機能の公開 `model/` のみ import してよい（eslint の一覧に従う）
+
+## import 境界
+
+機能外から import してよいモジュールの正は [eslint.config.js](../../../eslint.config.js) の境界設定である。本 AGENTS.md に公開入口の手書き一覧は置かない。`src/features/row/index.ts` のようなバレルも作らない。
+
+## 詳細文書（いつ読むか）
+
+話題ごとに `docs/` を開く。層の置き場が曖昧なときは [docs/architecture.md](docs/architecture.md) も読む。
+
+| 文書 | いつ読むか |
+| --- | --- |
+| [docs/architecture.md](docs/architecture.md) | 層の分担と、共有に残すもの |
+| [docs/testing.md](docs/testing.md) | UT の置き場と、機能外に残す試験 |
+
+## 試験の置き場
+
+単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`model/outlineTaskOrder.ts` には、まだ 1 対 1 の試験ファイルが無い。本機能配下の試験は [docs/testing.md](docs/testing.md) と同様、直前の `// feature: <機能ID>` で識別し、[test-spec.md](../../../docs/test-spec.md) の自動テスト一覧へは書かない。
+
+アプリ横断の DOM 試験やホスト試験で行の文脈を含むもの（`src/components/timeline/timelineT5Modules.test.ts`、`src/components/searchErrorKeys.dom.test.tsx`、吹き出しの chrome 試験など）は機能外のままである。本機能に `feature-tests/` は置かない。
+
+## ファイル索引
+
+対象は、このディレクトリの本番 `.ts` / `.tsx` と `test/` の補助ファイルである。`*.test.ts`、`*.test.tsx`、`*.dom.test.tsx`、`*.chrome.test.tsx`、`*.guard.test.ts` と `docs/*.md` は含めない。各対象ファイルの先頭に `// 責務: ` で始まる日本語1文を置く。表はそこから自動生成する。手で直さない。更新は `npm run generate:feature-file-index`。検査は `npm run check:agent-docs` に含まれる。
+
+<!-- feature-file-index:start -->
+| ファイル | 責務 |
+| --- | --- |
+| [components/TimelineStickyParentRows.tsx](components/TimelineStickyParentRows.tsx) | スクロールで固定する親行のチャート描画内容を組み立てる。 |
+| [model/categoryOrder.ts](model/categoryOrder.ts) | カテゴリの並べ替え可否、挿入位置、縦範囲を扱う。 |
+| [model/groupOrder.ts](model/groupOrder.ts) | グループの並べ替え可否、挿入位置、ドロップ先を扱う。 |
+| [model/outlineTaskOrder.ts](model/outlineTaskOrder.ts) | アウトライン上のタスク並べ替え可否とドロップ先を扱う。 |
+| [model/reorderDragBlock.ts](model/reorderDragBlock.ts) | 並べ替えドラッグの半透明塊に含める可視行を返す。 |
+| [model/rows.ts](model/rows.ts) | 可視行の組み立てと折りたたみキーを扱う。 |
+| [model/stickyRows.ts](model/stickyRows.ts) | 固定見出しの段と、選択行を見せる縦スクロール位置を計算する。 |
+| [model/taskOrder.ts](model/taskOrder.ts) | グループ内タスクの並べ替え可否、挿入位置、握りの移動判定を扱う。 |
+<!-- feature-file-index:end -->

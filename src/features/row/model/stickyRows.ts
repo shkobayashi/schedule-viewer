@@ -1,4 +1,6 @@
-import type { VisibleRow } from "./types";
+// 責務: 固定見出しの段と、選択行を見せる縦スクロール位置を計算する。
+
+import type { VisibleRow } from "../../../model/types";
 
 /** 固定段に描く1行。`top` はビューポート上端で、負になることがある。 */
 export type StickyDraw = {

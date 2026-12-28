@@ -13,7 +13,7 @@ import {
   tryMcpSetTaskDates,
   type McpEditPlanOp,
 } from "./mcpEditPlan";
-import { computeVisibleRows } from "./rows";
+import { computeVisibleRows } from "../features/row/model/rows";
 import type { Category, ScheduleDocument, ScheduleFilters, Task, VisibleRow } from "./types";
 import { cloneOutlineRoot, findTaskInDocument } from "./hierarchy";
 import { parseScheduleText } from "./scheduleFile";
