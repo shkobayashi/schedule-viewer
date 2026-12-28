@@ -1,6 +1,7 @@
 // 責務: 可視行の組み立てと折りたたみキーを扱う。
 
 import { brokenLinkTaskIdsFromTasks } from "../../../model/dependencies";
+import { LAYOUT_ROW_HEIGHT } from "../../../model/layoutSizes";
 import {
   hierarchyRowKind,
   isOutlineBranch,
@@ -30,8 +31,6 @@ import {
   type Task,
   type VisibleRow,
 } from "../../../model/types";
-
-export const ROW_HEIGHT = 32;
 
 export function categoryCollapseKey(id: ScheduleId): string {
   return `category:${id}`;
@@ -193,7 +192,7 @@ export function computeVisibleRows(
   collapsed: ReadonlySet<string>,
   today: string,
   memberCatalog: Map<MemberId, Member> | null,
-  rowHeight = ROW_HEIGHT,
+  rowHeight = LAYOUT_ROW_HEIGHT,
   lineageIds?: ReadonlySet<ScheduleId> | null,
   statuses: readonly StatusItem[] = BUILTIN_STATUS_ITEMS,
   hierarchy?: {
