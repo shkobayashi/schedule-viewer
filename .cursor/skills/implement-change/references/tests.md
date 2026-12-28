@@ -1,6 +1,6 @@
 ## テストと確認
 
-機能 ID がある変更は [test-spec.md](../../../../docs/test-spec.md) の自動か手動へ対応づけ、同じ変更で更新する。別目的の行を消さない。試験名は `it` / Rust `fn` と同じにする。
+機能 ID がある変更は、同じ変更で試験との対応づけを更新する。手動の行は [test-spec.md](../../../../docs/test-spec.md) へ書く。`src/features/speech-bubble/`・`src/features/milestone/`・`src/shared/chart-space/` 配下の自動試験は、対応づけは直前の `// feature: <機能ID>` のみとし、自動テスト一覧へは書かない。上記以外の自動試験は、同じ文書の自動テスト一覧へ試験名を書き、直前に `// feature: <機能ID>` を置く。一覧へ書くとき試験名は `it` / Rust `fn` と同じにする。別目的の行を消さない。
 
 自動で試験を足すとき、`src/features/speech-bubble/`・`src/features/milestone/`・`src/shared/chart-space/` 配下は [test-spec.md](../../../../docs/test-spec.md) の自動テスト一覧へ書かず直前にだけ `// feature: <機能ID>` を置く。上記以外は一覧へ試験名を書き、直前に `// feature: <機能ID>` を置く。複数 ID はカンマ区切り。Vitest は `it`/`test`/`it.each`/`test.each` の直前、Rust は `#[test]` 等属性の直前。`// spec:` とは別行。ID は [external-spec.md](../../../../docs/external-spec.md) に合わせる。
 
