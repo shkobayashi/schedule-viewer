@@ -106,4 +106,42 @@ describe("useTimelinePointer", () => {
       top: clientRect.top,
     });
   });
+
+  it("writes band and body stage rects before the first hover", async () => {
+    const chartStageRectsRef: MutableRefObject<ChartStageRects> = {
+      current: {},
+    };
+
+    const { rerender } = renderHook((ref: MutableRefObject<ChartStageRects>) => {
+      const pointer = useTimelinePointer(makePointerOptions(ref));
+      const { bandRef, bodyRef } = pointer;
+      useLayoutEffect(() => {
+        const band = document.createElement("div");
+        const body = document.createElement("div");
+        document.body.append(band, body);
+        vi.spyOn(band, "getBoundingClientRect").mockReturnValue(
+          domRectLike(clientRect),
+        );
+        vi.spyOn(body, "getBoundingClientRect").mockReturnValue(
+          domRectLike({ left: 0, top: 0, right: 1, bottom: 1 }),
+        );
+        bandRef.current = band;
+        bodyRef.current = body;
+      }, [bandRef, bodyRef]);
+      return pointer;
+    }, { initialProps: chartStageRectsRef });
+
+    await act(async () => {
+      rerender(chartStageRectsRef);
+    });
+
+    expect(chartStageRectsRef.current.band).toEqual({
+      left: clientRect.left,
+      top: clientRect.top,
+    });
+    expect(chartStageRectsRef.current.body).toEqual({
+      left: 0,
+      top: 0,
+    });
+  });
 });

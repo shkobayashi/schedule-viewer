@@ -58,7 +58,7 @@ model・hooks・components・operations・test・docs の分担と依存の向�
 | ファイル | 責務 |
 | --- | --- |
 | [components/ChartBarBubbles.tsx](components/ChartBarBubbles.tsx) | 棒チャート上の吹き出しについて、表示座標の錨を受け取り棒専用の位置計算とデータを共通層へ渡す。 |
-| [components/ChartBubbleRetargetChrome.tsx](components/ChartBubbleRetargetChrome.tsx) | 尾の付け替え当たりと候補を描き、ドラッグして離した位置で付け替えを確定する。 |
+| [components/ChartBubbleRetargetChrome.tsx](components/ChartBubbleRetargetChrome.tsx) | 尾の付け替え当たりと候補を描く。チャート上のドラッグ配線は hooks/useChartBubbleRetargetDrag.ts が受け持つ。 |
 | [components/ChartLinkBubbles.tsx](components/ChartLinkBubbles.tsx) | 前後線と繋がり線の吹き出しについて、表示座標の錨を受け取り線専用の位置計算とデータを共通層へ渡す。 |
 | [components/ChartMilestoneBubbles.tsx](components/ChartMilestoneBubbles.tsx) | マイルストン菱形の吹き出しについて、横位置を ChartSpace の dateToViewportX から取り、菱形専用の位置計算とデータを共通層へ渡す。 |
 | [components/chartSpeechBubbleHostProps.tsx](components/chartSpeechBubbleHostProps.tsx) | 棒・菱形・繋がりのホストが共通で使う操作 props を層へ渡す。 |
@@ -69,6 +69,7 @@ model・hooks・components・operations・test・docs の分担と依存の向�
 | [components/SpeechBubblePaintedBoxes.tsx](components/SpeechBubblePaintedBoxes.tsx) | 計算済みの配置から、箱と本文をまとめて描く。 |
 | [components/SpeechBubblePointerTraceSettings.tsx](components/SpeechBubblePointerTraceSettings.tsx) | 開発用のポインター診断について、記録の切り替えと保存とコピーを出す。 |
 | [components/SpeechBubbleTails.tsx](components/SpeechBubbleTails.tsx) | 吹き出しの尾の線を描く。 |
+| [hooks/useChartBubbleRetargetDrag.ts](hooks/useChartBubbleRetargetDrag.ts) | チャート上の尾付け替えドラッグの状態、ポインター配線、吸着、確定、Esc、操作ロックを扱う。 |
 | [hooks/useSidebarBubbleRetarget.ts](hooks/useSidebarBubbleRetarget.ts) | 左一覧の付け替えドラッグの開始、吸着、確定、取り消しを扱う。 |
 | [hooks/useSpeechBubbleBoxInteraction.ts](hooks/useSpeechBubbleBoxInteraction.ts) | 箱の移動、幅変更、押下時の選択記録、ウィンドウの pointer を扱う。 |
 | [hooks/useSpeechBubbleDragEscape.ts](hooks/useSpeechBubbleDragEscape.ts) | ドラッグ中の Esc で、押下時点の選択へ戻す。 |

@@ -21,6 +21,10 @@ import { taskBarRectInBody } from "../../../model/taskBarLayout";
 import { createChartSpace } from "../../../shared/chart-space/model/chartDateScale";
 import { SPEECH_BUBBLE_DEFAULT_ATTACH } from "./bubbleAttach";
 import {
+  clientOffsetInRect,
+  type ClientRectLike,
+} from "../../../shared/chart-space/model/chartClientMap";
+import {
   chartBubbleSpanVisibleInViewport,
   chartBubbleViewportX,
 } from "./chartBubbleViewport";
@@ -377,33 +381,33 @@ export function bubbleAttachFromNearestBarMidpoint(
 export function chartBarBubbleAttachForContextMenuClick(input: {
   env: ChartBarBubbleLayoutEnv;
   taskId: ScheduleId;
-  overlay: HTMLElement;
+  overlayRect: Pick<ClientRectLike, "left" | "top">;
   clientX: number;
   clientY: number;
 }): BubbleAttach {
   const bar = chartBarViewportRectForTask(input.env, input.taskId);
   if (bar == null) return SPEECH_BUBBLE_DEFAULT_ATTACH;
-  const overlayRect = input.overlay.getBoundingClientRect();
-  const pointer = {
-    x: input.clientX - overlayRect.left,
-    y: input.clientY - overlayRect.top,
-  };
+  const pointer = clientOffsetInRect(
+    input.clientX,
+    input.clientY,
+    input.overlayRect,
+  );
   return bubbleAttachFromNearestBarMidpoint(bar, pointer);
 }
 
 export function barSpeechBubbleAddOffer(input: {
   env: ChartBarBubbleLayoutEnv;
   taskId: ScheduleId;
-  overlay: HTMLElement | null;
+  overlayRect: Pick<ClientRectLike, "left" | "top"> | null;
   clientX: number;
   clientY: number;
 }): SpeechBubbleAddOffer {
   const attach =
-    input.overlay instanceof HTMLElement
+    input.overlayRect != null
       ? chartBarBubbleAttachForContextMenuClick({
           env: input.env,
           taskId: input.taskId,
-          overlay: input.overlay,
+          overlayRect: input.overlayRect,
           clientX: input.clientX,
           clientY: input.clientY,
         })
