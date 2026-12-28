@@ -16,6 +16,8 @@ MCP で `discardInProgress` が無い拒否のあとは、`mcp_reply` の応答�
 
 `set_view` は渡した項目だけを替え、折りたたみは渡した種類だけを更新する。
 
+set_view の同期の見方、explain_view、explain_overlay、edit_plan、history、replace_schedule が成功したときは、React の状態を flushSync で反映してから mcp_reply する。次の読み取りや書き出しは、その反映後の見方を見る。
+
 計画が明示のフラグを見え方の入力にすると書いているときは、そのフラグを純粋関数の引数にし、自動の空結果で明示を消さないことと、パス変更で表示を捨てることをテストする。
 
 計画が、確定と同じ呼び出しで JSON と提案ファイル名を更新すると書いたときは、両方をその呼び出しで更新した参照から読む。

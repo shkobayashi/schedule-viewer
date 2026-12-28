@@ -1,4 +1,5 @@
 import { useEffect, useRef, type RefObject } from "react";
+import { flushSync } from "react-dom";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -328,7 +329,9 @@ export function useMcpScreenBridge(input: UseMcpScreenBridgeInput): void {
         );
         return;
       }
-      const replaceResult = snap.replaceScheduleDocument(parsed.document);
+      const replaceResult = flushSync(() =>
+        snap.replaceScheduleDocument(parsed.document),
+      );
       if (replaceResult.outcome === "rejected") {
         await reply(
           payload.id,
