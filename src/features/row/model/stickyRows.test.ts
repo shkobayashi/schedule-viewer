@@ -100,6 +100,24 @@ describe("layoutStickyHeaders", () => {
   });
 
   // feature: NAV-01
+  it("sticks the open category as soon as scrollY is greater than zero", () => {
+    const layout = layoutStickyHeaders(sample, 1, H, VIEWPORT);
+    expect(layout.draws).toEqual([
+      { index: 0, top: 0, clipTop: 0, clipBottom: 32 },
+      { index: 1, top: 32, clipTop: 32, clipBottom: 64 },
+    ]);
+    expect(layout.clipTop).toBe(64);
+    expect(layout.hiddenIndexes).toEqual([0, 1]);
+  });
+
+  // feature: NAV-01
+  it("sticks nothing when content height equals the viewport", () => {
+    const layout = layoutStickyHeaders(sample, 16, H, sample.length * H);
+    expect(layout.draws).toEqual([]);
+    expect(layout.clipTop).toBe(0);
+  });
+
+  // feature: NAV-01
   it("sticks the open category and its first group after a short scroll", () => {
     const layout = layoutAt(16);
     expect(layout.draws).toEqual([
@@ -318,6 +336,27 @@ const hierarchyDeep = hierarchyRowsFrom([
 
 describe("layoutStickyHeaders (hierarchy)", () => {
   // feature: NAV-01
+  it("sticks the top hierarchy header at scrollY zero", () => {
+    const layout = layoutStickyHeaders(hierarchyDeep, 0, H, VIEWPORT);
+    expect(layout.draws).toEqual([
+      { index: 0, top: 0, clipTop: 0, clipBottom: 32 },
+    ]);
+    expect(layout.clipTop).toBe(32);
+  });
+
+  // feature: NAV-01
+  it("keeps clip edges on every stuck ancestor header", () => {
+    const layout = layoutStickyHeaders(hierarchyDeep, 128, H, VIEWPORT);
+    expect(layout.draws).toEqual([
+      { index: 0, top: 0, clipTop: 0, clipBottom: 32 },
+      { index: 1, top: 32, clipTop: 32, clipBottom: 64 },
+      { index: 2, top: 64, clipTop: 64, clipBottom: 96 },
+      { index: 3, top: 96, clipTop: 96, clipBottom: 128 },
+    ]);
+    expect(layout.clipTop).toBe(128);
+  });
+
+  // feature: NAV-01
   it("sticks all ancestor headers when scrolled into a deep task", () => {
     const scrollY = 128;
     const layout = layoutStickyHeaders(hierarchyDeep, scrollY, H, VIEWPORT);
@@ -398,6 +437,18 @@ describe("scrollYToRevealTask", () => {
     expect(scrollYToRevealTask(sample, 96, H, sample.length * H + 40)).toBe(96);
     expect(scrollYToRevealTask(sample, 0, H, sample.length * H + 40)).toBe(0);
   });
+
+  // feature: NAV-01, EDIT-01, EDIT-14
+  it("returns zero when revealing the first task", () => {
+    expect(scrollYToRevealTask(sample, 0, H, VIEWPORT)).toBe(0);
+  });
+
+  // feature: NAV-01, EDIT-01, EDIT-14
+  it("returns a concrete scrollY that places the hierarchy task on the sticky band", () => {
+    const taskY = hierarchyDeep[9].y;
+    expect(taskY).toBe(288);
+    expect(scrollYToRevealTask(hierarchyDeep, taskY, H, VIEWPORT)).toBe(160);
+  });
 });
 
 describe("scrollYToShowSelectedTask", () => {
@@ -417,6 +468,7 @@ describe("scrollYToShowSelectedTask", () => {
     expect(scrollYToShowSelectedTask(sample, taskY, H, VIEWPORT, scrollY)).toBe(
       scrollYToRevealTask(sample, taskY, H, VIEWPORT),
     );
+    expect(scrollYToShowSelectedTask(sample, taskY, H, VIEWPORT, scrollY)).toBe(32);
   });
 
   // feature: EDIT-01, NAV-01
@@ -424,9 +476,25 @@ describe("scrollYToShowSelectedTask", () => {
     const scrollY = 0;
     const taskY = 384;
     const expected = scrollYToShowSelectedTask(sample, taskY, H, VIEWPORT, scrollY);
-    expect(taskY + H - expected).toBeLessThanOrEqual(VIEWPORT);
+    expect(expected).toBe(216);
+    expect(taskY - expected).toBe(168);
     const layout = layoutStickyHeaders(sample, expected, H, VIEWPORT);
-    expect(taskY - expected).toBeGreaterThanOrEqual(layout.clipTop);
-    expect(expected).toBeGreaterThan(scrollY);
+    expect(layout.clipTop).toBe(64);
+  });
+
+  // feature: EDIT-01, NAV-01
+  it("returns current scroll when the row list is empty", () => {
+    expect(scrollYToShowSelectedTask([], 96, H, VIEWPORT, 40)).toBe(40);
+  });
+
+  // feature: EDIT-01, NAV-01
+  it("clamps scroll to zero when the list fits the viewport", () => {
+    expect(scrollYToShowSelectedTask(sample, 96, H, 520, 999)).toBe(0);
+  });
+
+  // feature: EDIT-01, NAV-01
+  it("reveals with scrollYToRevealTask when a row is taller than the viewport", () => {
+    expect(scrollYToShowSelectedTask(sample, 96, H, 20, 200)).toBe(32);
+    expect(scrollYToRevealTask(sample, 96, H, 20)).toBe(32);
   });
 });
