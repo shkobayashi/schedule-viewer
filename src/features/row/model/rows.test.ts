@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { computeVisibleRows } from "./rows";
+import { LAYOUT_ROW_HEIGHT } from "../../../model/layoutSizes";
 import {
   type Category,
   type ScheduleFilters,
@@ -118,6 +119,51 @@ describe("computeVisibleRows empty hierarchy", () => {
     expect(rows.some((row) => row.type === "category" && row.id === emptyCatId)).toBe(
       false,
     );
+  });
+});
+
+describe("computeVisibleRows row height", () => {
+  const catId = "00000000-0000-4000-8000-0000000000c1";
+  const groupId = "00000000-0000-4000-8000-0000000000c2";
+  const taskA: Task = {
+    ...baseTask,
+    id: "00000000-0000-4000-8000-0000000000c3",
+    name: "Task A",
+  };
+  const taskB: Task = {
+    ...baseTask,
+    id: "00000000-0000-4000-8000-0000000000c4",
+    name: "Task B",
+  };
+
+  const smallHierarchy: Category[] = [
+    {
+      id: catId,
+      name: "Cat",
+      groups: [{ id: groupId, name: "G", tasks: [taskA, taskB] }],
+    },
+  ];
+
+  // feature: VIEW-01
+  it("uses LAYOUT_ROW_HEIGHT when rowHeight is omitted", () => {
+    expect(LAYOUT_ROW_HEIGHT).toBe(32);
+    const rowsDefault = computeVisibleRows(
+      smallHierarchy,
+      filters,
+      new Set(),
+      "2026-04-01",
+      null,
+    );
+    expect(rowsDefault.map((row) => row.y)).toEqual([0, 32, 64, 96]);
+    const rowsCompact = computeVisibleRows(
+      smallHierarchy,
+      filters,
+      new Set(),
+      "2026-04-01",
+      null,
+      26,
+    );
+    expect(rowsCompact.map((row) => row.y)).toEqual([0, 26, 52, 78]);
   });
 });
 
