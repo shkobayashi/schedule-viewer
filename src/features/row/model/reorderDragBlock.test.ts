@@ -60,6 +60,7 @@ describe("reorderDragBlockRows", () => {
     );
   }
 
+  // feature: EDIT-17
   it("includes visible tasks under an expanded group", () => {
     const rows = expandedRows();
     const block = reorderDragBlockRows(rows, "group", groupId);
@@ -69,6 +70,7 @@ describe("reorderDragBlockRows", () => {
     ).toEqual([baseTask.id, task2.id]);
   });
 
+  // feature: EDIT-17
   it("is only the group row when the group is collapsed", () => {
     const rows = expandedRows(new Set([`group:${groupId}`]));
     const block = reorderDragBlockRows(rows, "group", groupId);
@@ -76,6 +78,7 @@ describe("reorderDragBlockRows", () => {
     expect(block[0]?.type).toBe("group");
   });
 
+  // feature: EDIT-17
   it("is only the group row when the group is empty", () => {
     const rows = expandedRows();
     const block = reorderDragBlockRows(rows, "group", group2Id);
@@ -83,6 +86,7 @@ describe("reorderDragBlockRows", () => {
     expect(block[0]?.type).toBe("group");
   });
 
+  // feature: EDIT-16
   it("includes visible groups and tasks under an expanded category", () => {
     const rows = expandedRows();
     const block = reorderDragBlockRows(rows, "category", catId);
@@ -95,6 +99,7 @@ describe("reorderDragBlockRows", () => {
     ]);
   });
 
+  // feature: EDIT-16
   it("is only the category row when the category is collapsed", () => {
     const rows = expandedRows(new Set([`category:${catId}`]));
     const block = reorderDragBlockRows(rows, "category", catId);
@@ -102,6 +107,7 @@ describe("reorderDragBlockRows", () => {
     expect(block[0]?.type).toBe("category");
   });
 
+  // feature: EDIT-15
   it("is a single task row for task drags", () => {
     const rows = expandedRows();
     const block = reorderDragBlockRows(rows, "task", baseTask.id);
