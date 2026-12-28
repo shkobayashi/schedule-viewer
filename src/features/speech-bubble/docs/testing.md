@@ -16,7 +16,7 @@
 
 ### ガード
 
-構造ガードのうち、TypeScript の検査は ESLint が見る。チャート吹き出しの配置本番（`bubbleLayout.ts`、`chart*BubbleLayout.ts`、`ChartBarBubbles.tsx`、`ChartLinkBubbles.tsx`、`ChartMilestoneBubbles.tsx`、`chartBubbleRetarget.ts`）には `chart-space/no-scroll-x-math-outside-helper`、`chart-space/no-scroll-y-math-outside-helper`、`chart-space/no-px-per-day-date-math` が掛かる。`chart-space/no-scroll-y-math-outside-helper` は、配置本番で `scrollY` を許可した形以外に使えない。許可するのは、縦変換（`contentYToViewportY` / `viewportYToContentY`）への直接の引数、引数・プロパティ・JSX 属性としての受け渡し、関数の引数宣言と型、React hook の依存配列、および `scrollY ??` 数値リテラルを同じ受け渡し先へ渡す形である。`speech-bubble/no-scroll-x-math-outside-helper` は `App.tsx` に残る。`speech-bubble/no-snap-kind-branch` と `speech-bubble/no-fill-on-body` も残る。chart-space の他ルールは吹き出しフォルダ全体には掛けていない。CSS の構造ガード試験は `src/features/speech-bubble/guards/` に置く。いまあるファイルは `speechBubbleFill.guard.test.ts` と `speechBubbleCollapseClearance.guard.test.ts` である。
+構造ガードのうち、TypeScript の検査は ESLint が見る。チャート吹き出しの配置本番（`bubbleLayout.ts`、`chart*BubbleLayout.ts`、`ChartBarBubbles.tsx`、`ChartLinkBubbles.tsx`、`ChartMilestoneBubbles.tsx`、`chartBubbleRetarget.ts`）には `chart-space/no-scroll-x-math-outside-helper`、`chart-space/no-scroll-y-math-outside-helper`、`chart-space/no-px-per-day-date-math` が掛かる。`chart-space/no-scroll-y-math-outside-helper` は、配置本番で `scrollY` を許可した形以外に使えない。許可するのは、縦変換（`contentYToViewportY` / `viewportYToContentY`）への直接の引数、引数・プロパティ・JSX 属性としての受け渡し、関数の引数宣言と型、React hook の依存配列、および `scrollY ??` 数値リテラルを同じ受け渡し先へ渡す形である。`speech-bubble/no-scroll-x-math-outside-helper` は `App.tsx` に残る。`speech-bubble/no-snap-kind-branch` と `speech-bubble/no-fill-on-body` も残る。chart-space の他ルールは吹き出しフォルダ全体には掛けていない。移行済みの吹き出し本番（`chartBarBubbleLayout.ts`、`ChartBubbleRetargetChrome.tsx`、`hooks/useChartBubbleRetargetDrag.ts`、`hooks/useSidebarBubbleRetarget.ts`）には `chart-space/no-chart-get-bounding-client-rect` が掛かる。`App.tsx` には掛けない。CSS の構造ガード試験は `src/features/speech-bubble/guards/` に置く。いまあるファイルは `speechBubbleFill.guard.test.ts` と `speechBubbleCollapseClearance.guard.test.ts` である。
 
 ### そのほか（移さない）
 
@@ -29,6 +29,8 @@
 移動のテストは、マウントしたアプリの部位へ、ボタンを付けた `pointerdown` と `pointermove` と `pointerup` を、その部位の要素へ `bubbles: true` で送る。`window` や `document` だけへ送って位置が変わっても、移動の根拠にしない。②は `.sidebar-bubble-body`、③は `.sidebar-bubble-text`、①の箱の縁は子ではない `.sidebar-bubble` 自身へ送る。ボタン 0 とボタン 2 の両方を書き、ボタン 2 では選択の配列が空のまま、dx と dy と left と top が変わらないことを確かめる。期待する left と top は `149.5px` や `152.5px` や `-17px` のように文字列のまま比べ、`toBeCloseTo` と四捨五入は使わない。保存した dx と dy は整数のリテラルで、動かす前と離したあとで書く。
 
 幅を変えるテストは、マウントしたアプリの辺か角へ、ボタンを付けた `pointerdown` と `pointermove` と `pointerup` を、その要素へ `bubbles: true` で送る。`window` や `document` だけへ送らない。ボタン 0 とボタン 2 の両方を書く。期待する left は `12px` や `13px` のように文字列のまま比べ、`toBeCloseTo` と四捨五入は使わない。保存した width と dx と dy は整数のリテラルで、動かす前と離したあとで書く。
+
+部品マウントの chrome 試験で、付け替え開始時に chart-space の非ゼロ原点を具体値で見る試験は次の 4 本である。`chartMilestoneRetarget_stageRectsPresentBeforeRetargetStart`、`chartBarRetarget_stageRectsPresentBeforeRetargetStart`、`chartPredecessorRetarget_stageRectsPresentBeforeRetargetStart`、`chartConnectionRetarget_stageRectsPresentBeforeRetargetStart`。
 
 ## 実装順
 

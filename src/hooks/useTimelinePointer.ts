@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type MutableRefObject,
@@ -81,8 +82,33 @@ export function useTimelinePointer({
     null,
   );
 
+  const syncChartStageRects = () => {
+    if (!chartStageRectsRef) return;
+    const bandEl = bandRef.current;
+    if (bandEl) {
+      const bandRect = bandEl.getBoundingClientRect();
+      chartStageRectsRef.current.band = {
+        left: bandRect.left,
+        top: bandRect.top,
+      };
+    }
+    const bodyEl = bodyRef.current;
+    if (bodyEl) {
+      const bodyRect = bodyEl.getBoundingClientRect();
+      chartStageRectsRef.current.body = {
+        left: bodyRect.left,
+        top: bodyRect.top,
+      };
+    }
+  };
+
+  useLayoutEffect(() => {
+    syncChartStageRects();
+  });
+
   const evaluatePointerRef = useRef(() => {});
   evaluatePointerRef.current = () => {
+    syncChartStageRects();
     const clientPointer = pointerRef.current;
     if (clientPointer == null) {
       setHover((prev) =>
@@ -100,9 +126,6 @@ export function useTimelinePointer({
       band &&
       clientPointInRect(clientPointer.x, clientPointer.y, band)
     ) {
-      if (chartStageRectsRef) {
-        chartStageRectsRef.current.band = { left: band.left, top: band.top };
-      }
       const bandLocal = clientToStage(
         clientPointer.x,
         clientPointer.y,
