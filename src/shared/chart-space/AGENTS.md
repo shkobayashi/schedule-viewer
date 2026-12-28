@@ -22,7 +22,7 @@
 
 クライアント座標と Stage の変換正本は [model/chartClientMap.ts](model/chartClientMap.ts)（`clientOffsetInRect` / `clientToStage` / `stageToClient`）。[src/model/chartHitTest.ts](../../model/chartHitTest.ts) は薄い皮として `clientOffsetInRect` などを再 export する。
 
-縦の内容 y と表示 y、Stage y は [model/chartVerticalMap.ts](model/chartVerticalMap.ts)。行の高さ定数（`ROW_HEIGHT` など）は chart-space では触っていない。縦スクロール `scrollY` は `chartVerticalMap` と `createChartSpace` で扱う。
+縦の内容 y と表示 y、Stage y は [model/chartVerticalMap.ts](model/chartVerticalMap.ts)。行の高さ定数（`LAYOUT_ROW_HEIGHT` など）は chart-space では触っていない。縦スクロール `scrollY` は `chartVerticalMap` と `createChartSpace` で扱う。
 
 UTC 暦日の葉は [src/shared/date/utcDays.ts](../date/utcDays.ts) である。chart-space はこれを読み、`src/model/dates.ts` は読まない。
 
@@ -50,7 +50,7 @@ UTC 暦日の葉は [src/shared/date/utcDays.ts](../date/utcDays.ts) である�
 
 既存機能の chart-space への書き換えは、各機能を `src/features/` へ切り出すときに徐々に行う。吹き出しの横座標と縦座標の入口は chart-space に寄っており、配置本番（`bubbleLayout.ts`、`chart*BubbleLayout.ts`、`ChartBarBubbles.tsx`、`ChartLinkBubbles.tsx`、`ChartMilestoneBubbles.tsx`、`chartBubbleRetarget.ts`）には `chart-space/no-scroll-x-math-outside-helper`、`chart-space/no-scroll-y-math-outside-helper`、`chart-space/no-px-per-day-date-math` が掛かる。`chart-space/no-scroll-y-math-outside-helper` は、配置本番で `scrollY` を許可した形以外に使えない。許可するのは、縦変換（`contentYToViewportY` / `viewportYToContentY`）への直接の引数、引数・プロパティ・JSX 属性としての受け渡し、関数の引数宣言と型、React hook の依存配列、および `scrollY ??` 数値リテラルを同じ受け渡し先へ渡す形である。移行済みの吹き出し本番（`chartBarBubbleLayout.ts`、`ChartBubbleRetargetChrome.tsx`、`hooks/useChartBubbleRetargetDrag.ts`、`hooks/useSidebarBubbleRetarget.ts`）には `chart-space/no-chart-get-bounding-client-rect` が掛かる。`App.tsx` には掛けない。説明モードとタスクバーはまだ chart-space へ移していない。
 
-ESLint ガードは移行済みのフォルダにだけ掛け、機能切り出しのたびに範囲を広げる。`src/shared/chart-space/` と `src/features/milestone/` にはフォルダ全体のガードを掛けている。`Timeline.tsx` と `useTimelinePointer.ts` は対象外である。一日幅（`pxPerDay` / `dayWidth`）、`scrollX`、`offsetY` については、識別子名だけでなく代入した別名でも直接の算術を止める。`getBoundingClientRect` と `getAbsolutePosition` は名前そのもの、数値リテラル 40 と 48 は値そのものを禁止する。
+ESLint ガードは移行済みのフォルダにだけ掛け、機能切り出しのたびに範囲を広げる。`src/features/row/` の本番ファイルには `chart-space/no-scroll-y-math-outside-helper` だけを掛ける。試験ファイルは対象外である。`src/shared/chart-space/` と `src/features/milestone/` にはフォルダ全体のガードを掛けている。`Timeline.tsx` と `useTimelinePointer.ts` は対象外である。一日幅（`pxPerDay` / `dayWidth`）、`scrollX`、`offsetY` については、識別子名だけでなく代入した別名でも直接の算術を止める。`getBoundingClientRect` と `getAbsolutePosition` は名前そのもの、数値リテラル 40 と 48 は値そのものを禁止する。
 
 `chartPxToDays` など変換モジュール（`chartDateScale.ts` ほか）での割り算は対象外である。
 

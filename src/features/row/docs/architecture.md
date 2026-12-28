@@ -18,7 +18,7 @@
 - **タイムラインと一覧の組み立て** — `Timeline.tsx` が固定親行を載せ、`Sidebar.tsx` が握りドラッグを扱い、`App.tsx` が固定段と選択行の縦スクロールを配線する
 - **絞り込み判定** — `src/model/taskFilters.ts`
 - **タスク検索と文書操作** — `src/model/tasks.ts`（`findTaskById` を含む）
-- **行の高さトークン** — `src/model/layoutSizes.ts`。`model/rows.ts` の `ROW_HEIGHT` は既定値として残る
+- **行の高さトークン** — `src/model/layoutSizes.ts`。`computeVisibleRows` の既定値は `LAYOUT_ROW_HEIGHT` である
 - **スケジュール文書の型** — `src/model/types.ts`
 - **吹き出し** — `speech-bubble` は公開 `model/` のみ参照可能
 

@@ -1,6 +1,10 @@
 // 責務: 固定見出しの段と、選択行を見せる縦スクロール位置を計算する。
 
 import type { VisibleRow } from "../../../model/types";
+import {
+  contentYToViewportY,
+  viewportYToContentY,
+} from "../../../shared/chart-space/model/chartVerticalMap";
 
 /** 固定段に描く1行。`top` はビューポート上端で、負になることがある。 */
 export type StickyDraw = {
@@ -64,7 +68,7 @@ export function layoutStickyHeaders(
   const hiddenIndexes: number[] = [];
   const nextCategory = nextExpandedCategory(rows, category.index);
   if (nextCategory != null) {
-    const nextTop = nextCategory.y - scrollY;
+    const nextTop = contentYToViewportY(nextCategory.y, scrollY);
     if (nextTop > 0 && nextTop < rowHeight) {
       draws.push({
         index: category.index,
@@ -90,7 +94,7 @@ export function layoutStickyHeaders(
   if (group != null) {
     const nextGroup = nextCandidateGroup(rows, category, group.index, rowHeight);
     if (nextGroup != null) {
-      const nextTop = nextGroup.y - scrollY;
+      const nextTop = contentYToViewportY(nextGroup.y, scrollY);
       if (nextTop > rowHeight && nextTop < rowHeight * 2) {
         draws.push({
           index: group.index,
@@ -127,13 +131,13 @@ export function scrollYToRevealTask(
   rowHeight: number,
   viewportHeight: number,
 ): number {
-  let scrollY = taskY;
+  let nextScrollY = taskY;
   for (let attempt = 0; attempt < STICKY_REVEAL_ITERATIONS; attempt += 1) {
-    const layout = layoutStickyHeaders(rows, scrollY, rowHeight, viewportHeight);
-    if (taskY - scrollY >= layout.clipTop) return scrollY;
-    scrollY = Math.max(0, taskY - layout.clipTop);
+    const layout = layoutStickyHeaders(rows, nextScrollY, rowHeight, viewportHeight);
+    if (contentYToViewportY(taskY, nextScrollY) >= layout.clipTop) return nextScrollY;
+    nextScrollY = Math.max(0, taskY - layout.clipTop);
   }
-  return scrollY;
+  return nextScrollY;
 }
 
 /**
@@ -150,30 +154,30 @@ export function scrollYToShowSelectedTask(
   if (rows.length === 0 || rowHeight <= 0) return currentScrollY;
   const contentHeight = rows[rows.length - 1].y + rowHeight;
   const maxScrollY = Math.max(0, contentHeight - viewportHeight);
-  const scrollY = clampScrollY(currentScrollY, maxScrollY);
+  const clampedScrollY = clampScrollY(currentScrollY, maxScrollY);
 
-  if (contentHeight <= viewportHeight) return scrollY;
+  if (contentHeight <= viewportHeight) return clampedScrollY;
   if (rowHeight >= viewportHeight) {
     return scrollYToRevealTask(rows, taskY, rowHeight, viewportHeight);
   }
 
-  const layout = layoutStickyHeaders(rows, scrollY, rowHeight, viewportHeight);
-  const viewTop = scrollY + layout.clipTop;
-  const viewBottom = scrollY + viewportHeight;
+  const layout = layoutStickyHeaders(rows, clampedScrollY, rowHeight, viewportHeight);
+  const viewTop = viewportYToContentY(layout.clipTop, clampedScrollY);
+  const viewBottom = viewportYToContentY(viewportHeight, clampedScrollY);
   const taskBottom = taskY + rowHeight;
 
   if (taskBottom > viewTop && taskY < viewBottom) {
-    return scrollY;
+    return clampedScrollY;
   }
 
-  if (taskBottom <= viewTop || taskY < scrollY) {
+  if (taskBottom <= viewTop || contentYToViewportY(taskY, clampedScrollY) < 0) {
     return scrollYToRevealTask(rows, taskY, rowHeight, viewportHeight);
   }
 
   let next = clampScrollY(taskY + rowHeight - viewportHeight, maxScrollY);
   for (let attempt = 0; attempt < STICKY_REVEAL_ITERATIONS; attempt += 1) {
     const nextLayout = layoutStickyHeaders(rows, next, rowHeight, viewportHeight);
-    const top = taskY - next;
+    const top = contentYToViewportY(taskY, next);
     if (top >= nextLayout.clipTop && top + rowHeight <= viewportHeight) {
       return next;
     }
@@ -286,8 +290,8 @@ function layoutStickyHierarchyHeaders(
     if (row.collapsed) continue;
     const end = hierarchyHeaderSectionEnd(rows, index);
     const lastBottom = rows[end - 1].y + rowHeight;
-    if (lastBottom <= scrollY) continue;
-    if (row.y > scrollY) break;
+    if (contentYToViewportY(lastBottom, scrollY) <= 0) continue;
+    if (contentYToViewportY(row.y, scrollY) > 0) break;
     innerIndex = index;
   }
   if (innerIndex == null) return EMPTY_LAYOUT;
@@ -323,7 +327,7 @@ function layoutStickyHierarchyHeaders(
     const slotMax = (slot + 1) * rowHeight;
     const nextSibling = nextHierarchySibling(rows, index);
     if (nextSibling != null) {
-      const nextTop = nextSibling.y - scrollY;
+      const nextTop = contentYToViewportY(nextSibling.y, scrollY);
       if (nextTop > slotMin && nextTop < slotMax) {
         draws.push({
           index,
@@ -376,9 +380,9 @@ function currentCategory(
     if (row.type !== "category" || row.collapsed) continue;
     const end = sectionEnd(rows, index);
     const lastBottom = rows[end - 1].y + rowHeight;
-    if (lastBottom <= scrollY) continue;
-    if (row.y > scrollY) break;
-    if (row.y < scrollY || scrollY > 0) {
+    if (contentYToViewportY(lastBottom, scrollY) <= 0) continue;
+    if (contentYToViewportY(row.y, scrollY) > 0) break;
+    if (contentYToViewportY(row.y, scrollY) < 0 || contentYToViewportY(0, scrollY) < 0) {
       found = { index, y: row.y, end };
     }
   }
@@ -436,14 +440,14 @@ function currentGroup(
   rowHeight: number,
 ): GroupSpan | null {
   const groups = candidateGroups(rows, category.index + 1, category.end, rowHeight);
-  const slotTop = scrollY + rowHeight;
+  const slotTop = viewportYToContentY(rowHeight, scrollY);
   let found: GroupSpan | null = null;
   for (let index = 0; index < groups.length; index += 1) {
     const group = groups[index];
     const hasNext = index + 1 < groups.length;
     if (hasNext && group.lastTaskBottom <= slotTop) continue;
     if (group.y > slotTop) break;
-    if (group.y < slotTop || scrollY > 0) found = group;
+    if (group.y < slotTop || contentYToViewportY(0, scrollY) < 0) found = group;
   }
   return found;
 }
