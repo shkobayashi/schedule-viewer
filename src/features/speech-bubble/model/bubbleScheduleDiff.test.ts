@@ -43,6 +43,7 @@ function doc(bubbles?: SpeechBubble[]): ScheduleDocument {
 }
 
 describe("appendBubbleScheduleDiff", () => {
+  // feature: FILE-07
   it("reports add, change, and delete with row name, text, and row nav", () => {
     const file = doc([
       {
@@ -108,6 +109,7 @@ describe("appendBubbleScheduleDiff", () => {
     expect(removedNavs).toContainEqual({ kind: "task", taskId: TASK });
   });
 
+  // feature: FILE-07
   it("uses category, group, and none nav for non-task bubble targets", () => {
     const groupBubble: SpeechBubble = {
       id: BUBBLE,
@@ -152,6 +154,7 @@ describe("appendBubbleScheduleDiff", () => {
     expect(navs).toContainEqual({ kind: "none" });
   });
 
+  // feature: FILE-07
   it("bubbleScheduleDiff_listsFillWhenChanged", () => {
     const file = doc([
       {
@@ -192,6 +195,7 @@ describe("appendBubbleScheduleDiff", () => {
     expect(changeBlock).toContain("textColor: #334455");
   });
 
+  // feature: FILE-07
   it("bubbleScheduleDiff_listsBoldAndFontSizeWhenChanged", () => {
     const file = doc([
       {
@@ -230,6 +234,7 @@ describe("appendBubbleScheduleDiff", () => {
     expect(changeBlock).toContain("fontSize: sm");
   });
 
+  // feature: FILE-07
   it("bubbleScheduleDiff_listsTextAlignWhenChanged", () => {
     const otherBubble = "b2000002-0000-4000-8000-000000000001";
     const file = doc([

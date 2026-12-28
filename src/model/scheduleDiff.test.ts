@@ -66,6 +66,7 @@ function design(tasks: Task[], group = "上流"): Category[] {
 }
 
 describe("formatScheduleDiff", () => {
+  // feature: FILE-07
   it("says there is no difference when the documents match", () => {
     const document = doc(design([task({ id: TASK_A, name: "基本設計" })]));
     expect(formatScheduleDiff(document, document, "plan.json")).toBe(
@@ -73,6 +74,7 @@ describe("formatScheduleDiff", () => {
     );
   });
 
+  // feature: FILE-07
   it("shows calendar-day shifts for start and end", () => {
     const file = doc(design([task({ id: TASK_A, name: "基本設計" })]));
     const screen = doc(
@@ -98,6 +100,7 @@ describe("formatScheduleDiff", () => {
     );
   });
 
+  // feature: FILE-07
   it("shows ordered assigneeId for multiple ids and order-only changes", () => {
     const file = doc(
       design([
@@ -134,6 +137,7 @@ describe("formatScheduleDiff", () => {
     expect(text).not.toMatch(/assigneeId:.*\+/);
   });
 
+  // feature: FILE-07
   it("lists every field of an added task and skips sibling order", () => {
     const existing = task({ id: TASK_A, name: "要件整理" });
     const added = task({
@@ -182,6 +186,7 @@ describe("formatScheduleDiff", () => {
     expect(text).not.toContain("並び");
   });
 
+  // feature: FILE-07
   it("shows tag changes and distinguishes comma inside a tag from separate tags", () => {
     const file = doc(
       design([
@@ -219,6 +224,7 @@ describe("formatScheduleDiff", () => {
     expect(sameText).not.toContain("  tags:");
   });
 
+  // feature: FILE-07
   it("reports a deleted task and the predecessor dropped from the task that remains", () => {
     const removed = task({ id: TASK_A, name: "要件整理" });
     const kept = task({
@@ -258,6 +264,7 @@ describe("formatScheduleDiff", () => {
     expect(text).not.toContain("並び");
   });
 
+  // feature: FILE-07
   it("treats the same name with a different id as a delete and an add", () => {
     const file = doc(design([task({ id: TASK_A, name: "基本設計" })]));
     const screen = doc(design([task({ id: TASK_B, name: "基本設計" })]));
@@ -267,6 +274,7 @@ describe("formatScheduleDiff", () => {
     expect(text).not.toContain("変更");
   });
 
+  // feature: FILE-07
   it("shows file-only edits as the difference from the current file to the screen", () => {
     const screen = doc(design([task({ id: TASK_A, name: "基本設計" })]));
     const file = doc(
@@ -284,6 +292,7 @@ describe("formatScheduleDiff", () => {
     );
   });
 
+  // feature: FILE-07
   it("writes an order line only when the remaining ids are reordered", () => {
     const first = task({ id: TASK_A, name: "要件整理" });
     const second = task({ id: TASK_B, name: "基本設計" });
@@ -311,6 +320,7 @@ describe("formatScheduleDiff", () => {
     expect(middleRemoved).not.toContain("並び");
   });
 
+  // feature: FILE-07
   it("shows task order when a new task is inserted before the end", () => {
     const first = task({ id: TASK_A, name: "要件整理" });
     const second = task({ id: TASK_B, name: "基本設計" });
@@ -328,6 +338,7 @@ describe("formatScheduleDiff", () => {
     );
   });
 
+  // feature: FILE-07
   it("omits task order for trailing append when existing order is unchanged", () => {
     const first = task({ id: TASK_A, name: "要件整理" });
     const second = task({ id: TASK_B, name: "基本設計" });
@@ -340,6 +351,7 @@ describe("formatScheduleDiff", () => {
     expect(text).not.toContain("並び タスク");
   });
 
+  // feature: FILE-07
   it("excludes trailing new tasks from the order line when reorder and append happen together", () => {
     const first = task({ id: TASK_A, name: "要件整理" });
     const second = task({ id: TASK_B, name: "基本設計" });
@@ -368,6 +380,7 @@ describe("formatScheduleDiff", () => {
     expect(orderLine).not.toContain("試験 (00000000-0000-4000-8000-00000000000d)");
   });
 
+  // feature: FILE-07
   it("shows a task place change when it moves to another group", () => {
     const item = task({ id: TASK_A, name: "基本設計" });
     const file = doc([
@@ -399,6 +412,7 @@ describe("formatScheduleDiff", () => {
     expect(text).not.toContain("変更 グループ");
   });
 
+  // feature: FILE-07
   it("treats a group that moves to another category as a place change", () => {
     const item = task({ id: TASK_A, name: "基本設計" });
     const file = doc([
@@ -446,6 +460,7 @@ describe("formatScheduleDiff", () => {
     expect(text).not.toContain("削除 グループ");
   });
 
+  // feature: FILE-07
   it("treats a group rename as a name change and leaves tasks in place", () => {
     const item = task({ id: TASK_A, name: "基本設計" });
     const file = doc(design([item]));
@@ -460,6 +475,7 @@ describe("formatScheduleDiff", () => {
     expect(text).not.toContain("削除 グループ");
   });
 
+  // feature: FILE-07
   it("treats a category rename as a name change", () => {
     const item = task({ id: TASK_A, name: "基本設計" });
     const file = doc(design([item]));
@@ -475,6 +491,7 @@ describe("formatScheduleDiff", () => {
     expect(text).not.toContain("場所:");
   });
 
+  // feature: FILE-07
   it("treats the same category name with a different id as a delete and an add", () => {
     const item = task({ id: TASK_A, name: "基本設計" });
     const file = doc(design([item]));
@@ -490,6 +507,7 @@ describe("formatScheduleDiff", () => {
     expect(text).not.toContain("変更 カテゴリ");
   });
 
+  // feature: FILE-07
   it("ignores predecessor order when the set is unchanged", () => {
     const first = task({ id: TASK_A, name: "要件整理" });
     const second = task({ id: TASK_B, name: "基本設計" });
@@ -540,6 +558,7 @@ describe("formatScheduleDiff", () => {
     expect(text).toContain("groupId: 旧 → 追加分");
   });
 
+  // feature: FILE-07
   it("shows a milestone date shift and a title change", () => {
     const file = doc([], [milestone({ id: MS_A, name: "要件確定", date: "2026-04-01" })], "旧題");
     const screen = doc([], [milestone({ id: MS_A, name: "要件確定", date: "2026-04-08" })], "新題");
@@ -550,6 +569,7 @@ describe("formatScheduleDiff", () => {
     );
   });
 
+  // feature: FILE-07
   it("writes milestone order and category order when the remaining items swap", () => {
     const file = doc(
       [
@@ -580,6 +600,7 @@ describe("formatScheduleDiff", () => {
     );
   });
 
+  // feature: FILE-07
   it("writes a group order line when groups in a category swap", () => {
     const item = task({ id: TASK_A, name: "基本設計" });
     const file = doc([
@@ -607,6 +628,7 @@ describe("formatScheduleDiff", () => {
     );
   });
 
+  // feature: FILE-07
   it("shows a cleared milestone link and the deleted milestone without an order line", () => {
     const linked = task({
       id: TASK_A,
@@ -635,6 +657,7 @@ describe("formatScheduleDiff", () => {
     expect(text).not.toContain("並び");
   });
 
+  // feature: FILE-07
   it("does not write a milestone order line when a milestone is appended", () => {
     const file = doc(design([task({ id: TASK_A, name: "基本設計" })]), [
       milestone({ id: MS_A, name: "要件確定", date: "2026-04-01" }),
@@ -648,6 +671,7 @@ describe("formatScheduleDiff", () => {
     expect(text).not.toContain("並び");
   });
 
+  // feature: FILE-07
   it("shows a milestone confidence change after the date", () => {
     const file = doc([], [milestone({ id: MS_A, name: "要件確定", date: "2026-04-01" })]);
     const screen = doc(
@@ -668,12 +692,14 @@ describe("formatScheduleDiff", () => {
     expect(text).not.toContain("  date:");
   });
 
+  // feature: FILE-07
   it("writes a missing note as （なし）", () => {
     const file = doc(design([task({ id: TASK_A, name: "基本設計", note: "メモ" })]));
     const screen = doc(design([task({ id: TASK_A, name: "基本設計" })]));
     expect(formatScheduleDiff(screen, file, "plan.json")).toContain("  note: メモ → （なし）");
   });
 
+  // feature: EDIT-22, FILE-07
   it("shows todo list changes with markers", () => {
     const file = doc(
       design([
@@ -748,6 +774,7 @@ function outlineDoc(mutateTask?: (task: Task) => Task): ScheduleDocument {
 }
 
 describe("formatScheduleDiff outline storage", () => {
+  // feature: EDIT-22, FILE-07
   it("shows todo list changes for outline tasks", () => {
     const file = outlineDoc();
     const screen = outlineDoc((task) => ({
@@ -760,6 +787,7 @@ describe("formatScheduleDiff outline storage", () => {
     );
   });
 
+  // feature: EDIT-22, FILE-07
   it("omits todos when outline task todos match", () => {
     const withTodos = outlineDoc((task) => ({
       ...task,
@@ -769,6 +797,7 @@ describe("formatScheduleDiff outline storage", () => {
     expect(formatScheduleDiff(withTodos, withTodos, "plan.json")).not.toContain("  todos:");
   });
 
+  // feature: EDIT-22, FILE-07
   it("shows full todos on added outline task", () => {
     const file = outlineDoc();
     const screen = JSON.parse(JSON.stringify(file)) as ScheduleDocument;
@@ -787,6 +816,7 @@ describe("formatScheduleDiff outline storage", () => {
     );
   });
 
+  // feature: EDIT-22, FILE-07
   it("shows hierarchy definition changes", () => {
     const file = outlineDoc();
     const screen = JSON.parse(JSON.stringify(file)) as ScheduleDocument;
@@ -807,6 +837,7 @@ describe("formatScheduleDiff fieldValues", () => {
     { key: "a_score", name: "点数", type: "number" },
   ];
 
+  // feature: FILE-07
   it("shows changed field values in definition order when lexicographic order differs", () => {
     const base = task({ id: TASK_A, name: "基本設計" });
     const file = doc(
@@ -821,6 +852,7 @@ describe("formatScheduleDiff fieldValues", () => {
     expect(text.indexOf("z_memo")).toBeLessThan(text.indexOf("a_score"));
   });
 
+  // feature: FILE-07
   it("omits unchanged field value keys from the change block", () => {
     const base = task({ id: TASK_A, name: "基本設計" });
     const file = doc(
@@ -834,6 +866,7 @@ describe("formatScheduleDiff fieldValues", () => {
     expect(text).not.toContain("z_memo");
   });
 
+  // feature: FILE-07
   it("shows unknown keys after defined keys on change", () => {
     const base = task({ id: TASK_A, name: "基本設計" });
     const file = doc(design([{ ...base, fieldValues: { orphan: 1 } }]));
@@ -845,6 +878,7 @@ describe("formatScheduleDiff fieldValues", () => {
     expect(orphanPos).toBeGreaterThan(scorePos);
   });
 
+  // feature: FILE-07
   it("shows field values on added task only when values exist", () => {
     const file = doc(design([task({ id: TASK_A, name: "基本設計" })]));
     const screen = doc(
@@ -862,6 +896,7 @@ describe("formatScheduleDiff fieldValues", () => {
     expect(text).toContain("  a_score: 5");
   });
 
+  // feature: FILE-07
   it("says no difference when only field values match", () => {
     const base = task({
       id: TASK_A,
@@ -874,6 +909,7 @@ describe("formatScheduleDiff fieldValues", () => {
     );
   });
 
+  // feature: FILE-07
   it("shows field value changes for outline tasks", () => {
     const file = outlineDoc();
     const screen = outlineDoc((row) => ({

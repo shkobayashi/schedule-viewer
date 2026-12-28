@@ -50,6 +50,7 @@ function invokedCommands(): Map<string, string> {
 }
 
 describe("Tauri 命令の許可", () => {
+  // feature: MCP-01
   it("フロントが invoke する命令は、すべて src-tauri/permissions の commands.allow にある", () => {
     const allowed = allowedCommands();
     const used = invokedCommands();

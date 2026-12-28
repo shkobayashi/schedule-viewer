@@ -3,6 +3,7 @@ import { assignExplainOverlayLiveAnchorsRef } from "./timelineExplainLiveAnchors
 import type { ScheduleId } from "./types";
 
 describe("assignExplainOverlayLiveAnchorsRef", () => {
+  // feature: MCP-01
   it("replaces the ref map with live anchors", () => {
     const id = "00000000-0000-4000-8000-000000000001" as ScheduleId;
     const live = new Map([

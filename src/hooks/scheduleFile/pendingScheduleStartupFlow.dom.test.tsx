@@ -52,6 +52,7 @@ describe("pending schedule window startup", () => {
     localStorage.clear();
   });
 
+  // feature: WIN-01
   it("marks startup content ready after a successful pending open (WIN-01)", async () => {
     const doc = loadRegressionSchedule("smoke.schedule.json");
     const contents = documentToJsonString(doc);

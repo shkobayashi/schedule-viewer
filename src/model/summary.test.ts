@@ -3,6 +3,7 @@ import { parseDate } from "./dates";
 import { summarizeSpans, summaryBarWidthPx } from "./summary";
 
 describe("summarizeSpans", () => {
+  // feature: VIEW-03
   it("merges spans that start the day after the previous end", () => {
     const result = summarizeSpans([
       { start: "2026-01-01", end: "2026-01-01" },
@@ -15,6 +16,7 @@ describe("summarizeSpans", () => {
     });
   });
 
+  // feature: VIEW-03
   it("keeps a single day as one span", () => {
     const result = summarizeSpans([
       { start: "2026-01-01", end: "2026-01-01" },
@@ -26,6 +28,7 @@ describe("summarizeSpans", () => {
     });
   });
 
+  // feature: VIEW-03
   it("merges overlapping spans", () => {
     const result = summarizeSpans([
       { start: "2026-01-01", end: "2026-01-05" },
@@ -36,6 +39,7 @@ describe("summarizeSpans", () => {
     ]);
   });
 
+  // feature: VIEW-03
   it("leaves a one-day gap between spans", () => {
     const result = summarizeSpans([
       { start: "2026-01-01", end: "2026-01-01" },
@@ -47,6 +51,7 @@ describe("summarizeSpans", () => {
     ]);
   });
 
+  // feature: VIEW-03
   it("draws a single-day summary through the exclusive end", () => {
     const origin = parseDate("2026-01-01").getTime();
     const dateToX = (date: Date) => ((date.getTime() - origin) / 86_400_000) * 10;

@@ -27,6 +27,7 @@ const taskB: Task = {
 const dateToX = (d: Date) => (d.getTime() - parseDate("2026-04-01").getTime()) / 86400000 * 10;
 
 describe("timelineVisibleBarObstacles", () => {
+  // feature: EDIT-03, EDIT-11
   it("skips rows outside the viewport and skipped task ids", () => {
     const rows: VisibleRow[] = [
       { type: "task", task: taskA, y: 500 },
@@ -45,6 +46,7 @@ describe("timelineVisibleBarObstacles", () => {
     expect(obstacles).toHaveLength(0);
   });
 
+  // feature: EDIT-03
   it("includes visible task bars and summary bars with layout coordinates", () => {
     const rows: VisibleRow[] = [
       { type: "task", task: taskA, y: 10 },

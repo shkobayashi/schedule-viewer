@@ -496,6 +496,7 @@ describe("SpeechBubbleEditChartHit", () => {
     vi.useRealTimers();
   });
 
+  // feature: EDIT-24
   it("chartMilestoneBubble_editDiamondPressCommitsAndKeepsSelection", async () => {
     for (const button of [0, 2] as const) {
       cleanup();
@@ -530,6 +531,7 @@ describe("SpeechBubbleEditChartHit", () => {
     }
   });
 
+  // feature: EDIT-24
   it("chartPredecessorBubble_editLinePressCommitsAndKeepsSelection", async () => {
     for (const button of [0, 2] as const) {
       cleanup();
@@ -550,6 +552,7 @@ describe("SpeechBubbleEditChartHit", () => {
     }
   });
 
+  // feature: EDIT-24
   it("chartConnectionBubble_editArcPressCommitsAndKeepsSelection", async () => {
     for (const button of [0, 2] as const) {
       cleanup();

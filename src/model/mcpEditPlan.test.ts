@@ -235,6 +235,7 @@ describe("tryMcpSetPredecessors", () => {
     }
   });
 
+  // feature: MCP-01
   it("rejects self as predecessor", () => {
     const doc = documentFromCategories(baseCategories());
     const result = tryMcpSetPredecessors(doc, TASK_A, [TASK_A]);
@@ -270,6 +271,7 @@ describe("tryMcpMoveTaskInCategories", () => {
     }
   });
 
+  // feature: MCP-01
   it("leaves document unchanged when insert index is invalid", () => {
     const categories = baseCategories();
     const result = tryMcpMoveTaskInCategories(
@@ -307,6 +309,7 @@ describe("applyMcpEditPlanOps", () => {
     }
   });
 
+  // feature: MCP-01
   it("stops on first failure", () => {
     const doc = documentFromCategories(baseCategories());
     const result = applyMcpEditPlanOps(
@@ -326,6 +329,7 @@ describe("applyMcpEditPlanOps", () => {
     expect(doc.categories[0].groups[0].tasks[0].assigneeIds).toEqual([]);
   });
 
+  // feature: MCP-01
   it("moveTask uses outline when levels argument is undefined", () => {
     const teamB = "65283a8a-3e6d-4fa4-8751-c1d4e1e4c89c";
     const review = "b1000001-0000-4000-8000-000000000003";
@@ -421,6 +425,7 @@ describe("applyMcpEditPlanOps", () => {
     expect(order).toEqual([review, tanaka]);
   });
 
+  // feature: MCP-01
   it("rejects outline moveTask when insert index is out of range", () => {
     const teamB = "65283a8a-3e6d-4fa4-8751-c1d4e1e4c89c";
     const review = "b1000001-0000-4000-8000-000000000003";
@@ -497,6 +502,7 @@ describe("applyMcpEditPlanOps", () => {
     expect(result.ok).toBe(false);
   });
 
+  // feature: MCP-01
   it("setTaskDates updates outline task when levels argument is undefined", () => {
     const taskId = "b1000001-0000-4000-8000-000000000002";
     const doc: ScheduleDocument = {
@@ -746,6 +752,7 @@ describe("applyMcpEditPlanOps", () => {
     expect(result.document.outline?.some((node) => node.id === parent)).toBe(false);
   });
 
+  // feature: MCP-01
   it("deleteTask strips bubbles on the deleted row", () => {
     const bubbleId = "e1000001-0000-4000-8000-000000000001";
     const doc = {
@@ -772,6 +779,7 @@ describe("applyMcpEditPlanOps", () => {
     expect(result.document.bubbles).toBeUndefined();
   });
 
+  // feature: MCP-01
   it("deleteTask removes playground outline task when categories are empty", () => {
     const text = readFileSync(
       join(import.meta.dirname, "../../examples/playground.schedule.json"),
@@ -794,6 +802,7 @@ describe("applyMcpEditPlanOps", () => {
     ).toBeNull();
   });
 
+  // feature: MCP-01
   it("scheduleDocumentForMcpEditPlan clears categories on outline playground", () => {
     const doc = loadPlaygroundDocument();
     const withCategories: ScheduleDocument = {
@@ -815,6 +824,7 @@ describe("applyMcpEditPlanOps", () => {
     ).not.toBeNull();
   });
 
+  // feature: MCP-01
   it("deleteTask on playground review task after e2e-like preamble uses normalized document", () => {
     const taskId = "b1000001-0000-4000-8000-000000000002";
     const review = "b1000001-0000-4000-8000-000000000003";
@@ -850,6 +860,7 @@ describe("applyMcpEditPlanOps", () => {
     ).toBeNull();
   });
 
+  // feature: MCP-01
   it("moveTask on playground review task after e2e-like preamble uses normalized document", () => {
     const taskId = "b1000001-0000-4000-8000-000000000002";
     const review = "b1000001-0000-4000-8000-000000000003";
@@ -1163,6 +1174,7 @@ describe("edit_plan bubble ops", () => {
     };
   }
 
+  // feature: MCP-01
   it("addBubble uses defaults and appends", () => {
     const doc = documentFromCategories(baseCategories());
     const result = applyMcpEditPlanOps(
@@ -1191,6 +1203,7 @@ describe("edit_plan bubble ops", () => {
     expect(bubble?.target).toEqual({ kind: "row", id: TASK_A });
   });
 
+  // feature: MCP-01, EDIT-24
   it("parseMcpEditPlan_updateBubbleSetsAttach", () => {
     const doc = docWithTaskBubble("old");
     const bubbleId = doc.bubbles![0]!.id;
@@ -1215,6 +1228,7 @@ describe("edit_plan bubble ops", () => {
     });
   });
 
+  // feature: MCP-01, EDIT-24
   it("parseMcpEditPlan_rejectsRatioOutOfRange", () => {
     const doc = docWithTaskBubble("old");
     const bubbleId = doc.bubbles![0]!.id;
@@ -1236,6 +1250,7 @@ describe("edit_plan bubble ops", () => {
     });
   });
 
+  // feature: MCP-01
   it("parse addBubble applies omitted geometry defaults", () => {
     const parsed = parseMcpEditPlanOps({
       ops: [
@@ -1257,6 +1272,7 @@ describe("edit_plan bubble ops", () => {
     });
   });
 
+  // feature: MCP-01
   it("rejects addBubble errors", () => {
     const cases: Array<{ op: Record<string, unknown>; message: string }> = [
       {
@@ -1373,6 +1389,7 @@ describe("edit_plan bubble ops", () => {
     }
   });
 
+  // feature: MCP-01
   it("updateBubble text-only keeps array order", () => {
     const doc = docWithTaskBubble("old");
     const bubbleId = doc.bubbles![0]!.id;
@@ -1387,6 +1404,7 @@ describe("edit_plan bubble ops", () => {
     expect(result.document.bubbles?.[0]?.text).toBe("new");
   });
 
+  // feature: MCP-01
   it("updateBubble geometry moves bubble to end", () => {
     const doc: ScheduleDocument = {
       ...documentFromCategories(baseCategories()),
@@ -1603,6 +1621,7 @@ describe("edit_plan bubble ops", () => {
     expect(result.document.bubbles?.[0]?.fontSize).toBeUndefined();
   });
 
+  // feature: MCP-01
   it("add then update in one call is one undo step", () => {
     const fixedBubbleId = "b2000001-0000-4000-8000-000000000001";
     const idSpy = vi
@@ -1703,6 +1722,7 @@ describe("edit_plan bubble ops", () => {
     idSpy.mockRestore();
   });
 
+  // feature: MCP-01
   it("no-op update does not push history", () => {
     const doc = docWithTaskBubble("same");
     const bubbleId = doc.bubbles![0]!.id;
@@ -1733,6 +1753,7 @@ describe("edit_plan bubble ops", () => {
     expect(pushed?.applied).toBeNull();
   });
 
+  // feature: MCP-01
   it("mixes setTaskDates with bubble ops atomically", () => {
     const doc = documentFromCategories(baseCategories());
     const failed = applyMcpEditPlanOps(
@@ -1800,6 +1821,7 @@ describe("edit_plan bubble ops", () => {
     };
   }
 
+  // feature: MCP-01, EDIT-24
   it("parseMcpEditPlan_cycleRejectsWholeCall", () => {
     const doc = docWithBubbleChain();
     const before = JSON.stringify(doc.bubbles);
@@ -1819,6 +1841,7 @@ describe("edit_plan bubble ops", () => {
     expect(JSON.stringify(doc.bubbles)).toBe(before);
   });
 
+  // feature: MCP-01, EDIT-24
   it("parseMcpEditPlan_addBubbleAcceptsBubbleTarget", () => {
     const doc = docWithBubbleChain();
     const parsed = parseMcpEditPlanOps({
@@ -1859,6 +1882,7 @@ describe("edit_plan bubble ops", () => {
     expect(added?.target).toEqual({ kind: "bar", id: TASK_A });
   });
 
+  // feature: EDIT-24, MCP-01
   it("parseMcpEditPlan_addBubbleAcceptsMilestoneTarget", () => {
     const MS = "f1000001-0000-4000-8000-000000000001";
     const doc: ScheduleDocument = {
@@ -1920,6 +1944,7 @@ describe("edit_plan bubble ops", () => {
     });
   });
 
+  // feature: EDIT-24, MCP-01
   it("parseMcpEditPlan_rejectsPredecessorWithoutPeer", () => {
     const parsed = parseMcpEditPlanOps({
       ops: [
@@ -1950,6 +1975,7 @@ describe("edit_plan bubble ops", () => {
     expect(applied.ok).toBe(false);
   });
 
+  // feature: EDIT-24, MCP-01
   it("parseMcpEditPlan_rejectsUnknownBubbleTargetKind", () => {
     const parsed = parseMcpEditPlanOps({
       ops: [
@@ -1963,6 +1989,7 @@ describe("edit_plan bubble ops", () => {
     expect(parsed.ok).toBe(false);
   });
 
+  // feature: EDIT-24, MCP-01
   it("parseMcpEditPlan_updateBubbleSetsPredecessorPeer", () => {
     const pred = tryMcpSetPredecessors(docWithBubbleChain(), TASK_B, [TASK_A]);
     expect(pred.ok).toBe(true);
@@ -2005,6 +2032,7 @@ describe("edit_plan bubble ops", () => {
     expect(bubble?.attach).toEqual({ side: "bottom", ratio: 0.25 });
   });
 
+  // feature: EDIT-24, MCP-01
   it("parseMcpEditPlan_updateBubbleSetsConnectionPair", () => {
     const connDoc: ScheduleDocument = {
       ...docWithBubbleChain(),
@@ -2053,6 +2081,7 @@ describe("edit_plan bubble ops", () => {
     expect(bubble?.attach).toEqual({ side: "top", ratio: 0.4 });
   });
 
+  // feature: EDIT-24, MCP-01
   it("parseMcpEditPlan_updateBubbleSetsMilestoneAttach", () => {
     const MS = "f1000001-0000-4000-8000-000000000001";
     const doc: ScheduleDocument = {
@@ -2090,6 +2119,7 @@ describe("edit_plan bubble ops", () => {
     expect(updated?.attach).toEqual({ side: "right", ratio: 0.5 });
   });
 
+  // feature: EDIT-24, MCP-01
   it("parseMcpEditPlan_updateBubbleSetsBarAttach", () => {
     const doc = docWithBubbleChain();
     const bubbleId = doc.bubbles![0]!.id;
@@ -2114,6 +2144,7 @@ describe("edit_plan bubble ops", () => {
     expect(updated?.attach).toEqual({ side: "bottom", ratio: 0.25 });
   });
 
+  // feature: MCP-01, EDIT-24
   it("parseMcpEditPlan_updateBubblePreservesOmittedDxDyOnBubbleTarget", () => {
     const doc = docWithBubbleChain();
     const parsed = parseMcpEditPlanOps({
@@ -2142,6 +2173,7 @@ describe("edit_plan bubble ops", () => {
     expect(child?.text).toBe("子の文だけ");
   });
 
+  // feature: MCP-01, EDIT-24
   it("parseMcpEditPlan_updateBubbleSelfTargetRejectsWholeCall", () => {
     const doc = docWithBubbleChain();
     const before = JSON.stringify(doc.bubbles);
@@ -2161,6 +2193,7 @@ describe("edit_plan bubble ops", () => {
     expect(JSON.stringify(doc.bubbles)).toBe(before);
   });
 
+  // feature: MCP-01, EDIT-24
   it("deleteBubble_withChildren_deletesWithoutAttached", () => {
     const doc = docWithBubbleChain();
     const parsed = parseMcpEditPlanOps({
@@ -2181,6 +2214,7 @@ describe("edit_plan bubble ops", () => {
     expect(JSON.stringify(doc.bubbles)).toBe(before);
   });
 
+  // feature: EDIT-10, MCP-01, EDIT-24
   it("deleteBubble_deleteRemovesDescendants", () => {
     const doc = docWithBubbleChain();
     const parsed = parseMcpEditPlanOps({
@@ -2202,6 +2236,7 @@ describe("edit_plan bubble ops", () => {
     expect(JSON.stringify(doc.bubbles)).toBe(before);
   });
 
+  // feature: EDIT-10, MCP-01, EDIT-24
   it("deleteBubble_rejectsAttachedKeep", () => {
     const doc = docWithBubbleChain();
     const before = JSON.stringify(doc.bubbles);

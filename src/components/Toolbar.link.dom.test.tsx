@@ -88,6 +88,7 @@ function minimalToolbarProps(
 }
 
 describe("Toolbar link split", () => {
+  // feature: EDIT-12, EDIT-23
   it("requests predecessor from the main button and connection from the menu", () => {
     const onLinkMainButton = vi.fn();
     const onRequestChartLink = vi.fn();

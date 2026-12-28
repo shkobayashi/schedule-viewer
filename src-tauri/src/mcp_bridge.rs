@@ -1042,6 +1042,7 @@ mod tests {
         McpBridgeState::new(PathBuf::from("unused-app-data"))
     }
 
+    // feature: MCP-01, WIN-01
     #[test]
     fn listener_ready_returns_at_once_when_label_is_registered() {
         let state = bridge_state();
@@ -1051,6 +1052,7 @@ mod tests {
         assert!(started.elapsed() < Duration::from_secs(1));
     }
 
+    // feature: MCP-01, WIN-01
     #[test]
     fn listener_ready_for_other_label_does_not_count_and_times_out() {
         let state = bridge_state();
@@ -1060,6 +1062,7 @@ mod tests {
         assert!(started.elapsed() >= Duration::from_millis(200));
     }
 
+    // feature: MCP-01, WIN-01
     #[test]
     fn listener_ready_wakes_when_registered_from_another_thread() {
         let state = Arc::new(bridge_state());
@@ -1074,6 +1077,7 @@ mod tests {
         handle.join().expect("writer thread");
     }
 
+    // feature: MCP-01, WIN-01
     #[test]
     fn forgotten_listener_is_not_ready() {
         let state = bridge_state();
@@ -1091,6 +1095,7 @@ mod tests {
         }
     }
 
+    // feature: MCP-01, WIN-01
     #[test]
     fn reply_from_other_window_keeps_pending() {
         let mut pending_map = HashMap::new();

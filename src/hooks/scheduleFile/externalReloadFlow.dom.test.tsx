@@ -155,6 +155,7 @@ describe("external reload flow", () => {
     localStorage.clear();
   });
 
+  // feature: SYNC-01
   it("TC-SYNC-01: applies a clean disk change after one poll interval", async () => {
     const { flow, doc } = await mountWithOpenSaved();
     const updated = cloneWithTaskEnd(doc, TASK_SURVEY, "2026-04-05");
@@ -165,6 +166,7 @@ describe("external reload flow", () => {
     await settleAfterPoll();
   });
 
+  // feature: SYNC-01
   it("TC-SYNC-01b: opens confirm when the screen is dirty and disk differs", async () => {
     const { flow, ref, doc } = await mountWithOpenSaved();
     await markScreenDirty(ref, TASK_SURVEY, "調査rev");
@@ -177,6 +179,7 @@ describe("external reload flow", () => {
     ).toBeInTheDocument();
   });
 
+  // feature: SYNC-01
   it("TC-SYNC-01b: keep local edits and show the deferred reload banner", async () => {
     const { flow, ref, doc } = await mountWithOpenSaved();
     await markScreenDirtyEnd(ref, TASK_DESIGN, "2026-04-12");
@@ -197,6 +200,7 @@ describe("external reload flow", () => {
     expect(screen.getByTestId("design-end")).toHaveTextContent("2026-04-12");
   });
 
+  // feature: SYNC-01
   it("TC-SYNC-01h: does not restore the deferred banner after another edit and undo", async () => {
     const { flow, ref, doc } = await mountWithOpenSaved();
     await markScreenDirtyEnd(ref, TASK_SURVEY, "2026-04-04");
@@ -224,6 +228,7 @@ describe("external reload flow", () => {
     });
   });
 
+  // feature: SYNC-01
   it("TC-SYNC-01j: does not restore the deferred banner after save and undo", async () => {
     const { flow, ref, doc } = await mountWithOpenSaved();
     await markScreenDirtyEnd(ref, TASK_SURVEY, "2026-04-04");
@@ -256,6 +261,7 @@ describe("external reload flow", () => {
     });
   });
 
+  // feature: SYNC-01
   it("TC-SYNC-01e: lists screen and file sections in the merge review", async () => {
     const { flow, ref, doc } = await mountWithOpenSaved();
     await markScreenDirtyEnd(ref, TASK_SURVEY, "2026-04-04");
@@ -273,6 +279,7 @@ describe("external reload flow", () => {
     ).toBeInTheDocument();
   });
 
+  // feature: SYNC-01
   it("TC-SYNC-01e2: merges screen and file edits and becomes dirty", async () => {
     const { flow, ref, doc } = await mountWithOpenSaved();
     await markScreenDirtyEnd(ref, TASK_SURVEY, "2026-04-04");
@@ -296,6 +303,7 @@ describe("external reload flow", () => {
     expect(screen.getByTestId("merge-notice")).toHaveTextContent("yes");
   });
 
+  // feature: SYNC-01
   it("TC-SYNC-01f: blocks merge when the same task conflicts", async () => {
     const { flow, ref, doc } = await mountWithOpenSaved();
     await markScreenDirty(ref, TASK_SURVEY, "調査rev");
@@ -313,6 +321,7 @@ describe("external reload flow", () => {
     expect(within(dialog).getByRole("button", { name: "依頼文をコピー" })).toBeInTheDocument();
   });
 
+  // feature: SYNC-01
   it("TC-SYNC-01g: restoring the deferred banner on undo after merge", async () => {
     const { flow, ref, doc } = await mountWithOpenSaved();
     await markScreenDirtyEnd(ref, TASK_SURVEY, "2026-04-04");
@@ -340,6 +349,7 @@ describe("external reload flow", () => {
     });
   });
 
+  // feature: SYNC-01
   it("TC-SYNC-01i: clears the deferred banner on redo after undo", async () => {
     const { flow, ref, doc } = await mountWithOpenSaved();
     await markScreenDirtyEnd(ref, TASK_SURVEY, "2026-04-04");
@@ -374,6 +384,7 @@ describe("external reload flow", () => {
     });
   });
 
+  // feature: SYNC-01
   it("TC-SYNC-01d: prompts to open a missing file after five failed polls", async () => {
     const { flow } = await mountWithOpenSaved();
     const baseInvoke = flow.invoke;
@@ -394,6 +405,7 @@ describe("external reload flow", () => {
     });
   });
 
+  // feature: SET-02, SYNC-01
   it(
     "TC-SET-02e: closes the member catalog editor on reload without writing the draft",
     async () => {
@@ -423,6 +435,7 @@ describe("external reload flow", () => {
     20_000,
   );
 
+  // feature: SET-09, SYNC-01
   it("TC-SET-09d: closes the color catalog editor on reload without writing the draft", async () => {
     const { flow, ref, doc } = await mountWithOpenSaved();
     await act(async () => {
@@ -446,6 +459,7 @@ describe("external reload flow", () => {
     expect(localStorage.getItem("schedule-viewer/colors/catalogs")).not.toContain("注力改");
   });
 
+  // feature: SET-10, SYNC-01
   it(
     "TC-SET-10f: closes the field extension editor on reload without saving",
     async () => {

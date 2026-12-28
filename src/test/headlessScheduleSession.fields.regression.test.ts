@@ -21,6 +21,7 @@ const FIELD_DEFS: ScheduleFieldDef[] = [
 ];
 
 describe("headlessScheduleSession fields regression", () => {
+  // feature: EDIT-04, FILE-02
   it("parseTaskFieldInput and setTaskFieldValueOnCategories per field defs", async () => {
     const session = openHeadlessSchedule(readFileSync(FIELDS_SCHEDULE, "utf8"));
     const rejected = parseTaskFieldInput(FIELD_DEFS[1]!, "not-a-number");

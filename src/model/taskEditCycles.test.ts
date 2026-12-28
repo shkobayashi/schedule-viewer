@@ -18,6 +18,7 @@ function docWithCategories(categories: ScheduleDocument["categories"]): Schedule
 }
 
 describe("task edit dependency validation", () => {
+  // feature: EDIT-05
   it("detects indirect cycles", () => {
     const categories = cloneCategories(sampleCategories);
     const tasks = categories.flatMap((c) =>
@@ -38,6 +39,7 @@ describe("task edit dependency validation", () => {
     expect(issues[0]?.message).toContain("循環");
   });
 
+  // feature: EDIT-05
   it("detects a direct cycle", () => {
     const categories = cloneCategories(sampleCategories);
     const tasks = categories.flatMap((c) =>
@@ -58,6 +60,7 @@ describe("task edit dependency validation", () => {
     expect(issues[0]?.path).toMatch(/^\/categories\/\d+\/groups\/\d+\/tasks\/\d+$/);
   });
 
+  // feature: EDIT-05
   it("clears a cycle once the closing predecessor is removed", () => {
     const categories = cloneCategories(sampleCategories);
     const tasks = categories.flatMap((c) =>
@@ -80,6 +83,7 @@ describe("task edit dependency validation", () => {
     expect(validateDependencyCycles(docWithCategories(resolved))).toEqual([]);
   });
 
+  // feature: EDIT-05
   it("accepts acyclic edits", () => {
     const categories = cloneCategories(sampleCategories);
     const tasks = categories.flatMap((c) =>

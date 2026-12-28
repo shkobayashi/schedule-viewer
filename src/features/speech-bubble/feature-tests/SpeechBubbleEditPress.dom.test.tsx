@@ -1976,6 +1976,7 @@ describe("SpeechBubbleEditPress", () => {
     vi.useRealTimers();
   });
 
+  // feature: EDIT-24
   it.each(ftMatrixCases(EDIT_PRESS_TEXTAREA_POINTER_DOWN_CASES))(
     "%s",
     async (_testName, place) => {
@@ -1983,6 +1984,7 @@ describe("SpeechBubbleEditPress", () => {
     },
   );
 
+  // feature: EDIT-24
   it.each(ftMatrixCases(EDIT_PRESS_TEXTAREA_CONTEXT_MENU_CASES))(
     "%s",
     async (_testName, place) => {
@@ -1990,6 +1992,7 @@ describe("SpeechBubbleEditPress", () => {
     },
   );
 
+  // feature: EDIT-24
   // spec: EDIT-24-EDIT-PRESS-OUTSIDE
   it.each(ftMatrixCases(EDIT_PRESS_EDGE_PRESS_CASES))(
     "%s",
@@ -1998,6 +2001,7 @@ describe("SpeechBubbleEditPress", () => {
     },
   );
 
+  // feature: EDIT-24
   // spec: EDIT-24-EDIT-PRESS-OUTSIDE
   it.each(ftMatrixCases(EDIT_PRESS_TOP_EDGE_PRESS_CASES))(
     "%s",
@@ -2006,6 +2010,7 @@ describe("SpeechBubbleEditPress", () => {
     },
   );
 
+  // feature: EDIT-24
   // spec: EDIT-24-EDIT-PRESS-OUTSIDE
   it.each(ftMatrixCases(EDIT_PRESS_BOTTOM_EDGE_PRESS_CASES))(
     "%s",
@@ -2014,6 +2019,7 @@ describe("SpeechBubbleEditPress", () => {
     },
   );
 
+  // feature: EDIT-24
   // spec: EDIT-24-EDIT-PRESS-OUTSIDE
   it.each(ftMatrixCases(EDIT_PRESS_CORNER_PRESS_CASES))(
     "%s",
@@ -2022,6 +2028,7 @@ describe("SpeechBubbleEditPress", () => {
     },
   );
 
+  // feature: EDIT-24
   // spec: EDIT-24-EDIT-PRESS-OUTSIDE
   it.each(ftMatrixCases(EDIT_PRESS_SHELL_PRESS_CASES))(
     "%s",
@@ -2030,6 +2037,7 @@ describe("SpeechBubbleEditPress", () => {
     },
   );
 
+  // feature: EDIT-24
   // spec: EDIT-24-EDIT-PRESS-OUTSIDE
   it.each(ftMatrixCases(EDIT_PRESS_TAIL_PRESS_CASES))(
     "%s",
@@ -2038,6 +2046,7 @@ describe("SpeechBubbleEditPress", () => {
     },
   );
 
+  // feature: EDIT-24
   // spec: EDIT-24-EDIT-PRESS-OUTSIDE
   it.each(ftMatrixCases(EDIT_PRESS_OTHER_BUBBLE_PRESS_CASES))(
     "%s",
@@ -2046,6 +2055,7 @@ describe("SpeechBubbleEditPress", () => {
     },
   );
 
+  // feature: EDIT-24
   // spec: EDIT-24-EDIT-PRESS-OUTSIDE
   it.each(ftMatrixCases(EDIT_PRESS_OTHER_BUBBLE_TEXT_PRESS_CASES))(
     "%s",
@@ -2054,6 +2064,7 @@ describe("SpeechBubbleEditPress", () => {
     },
   );
 
+  // feature: EDIT-24
   // spec: EDIT-24-EDIT-PRESS-OUTSIDE
   it.each(ftMatrixCases(EDIT_PRESS_OTHER_ROW_PRESS_CASES))(
     "%s",
@@ -2062,6 +2073,7 @@ describe("SpeechBubbleEditPress", () => {
     },
   );
 
+  // feature: EDIT-24
   it.each(ftMatrixCases(EDIT_PRESS_OTHER_BAR_PRESS_CASES))(
     "%s",
     async (_testName, place) => {
@@ -2069,6 +2081,7 @@ describe("SpeechBubbleEditPress", () => {
     },
   );
 
+  // feature: EDIT-24
   // spec: EDIT-24-EDIT-PRESS-OUTSIDE
   it.each(ftMatrixCases(EDIT_PRESS_EMPTY_PRESS_CASES))(
     "%s",
@@ -2077,6 +2090,7 @@ describe("SpeechBubbleEditPress", () => {
     },
   );
 
+  // feature: EDIT-24
   it.each(ftMatrixCases(EDIT_PRESS_SECOND_ROW_CLICK_CASES))(
     "%s",
     async (_testName, place) => {
@@ -2084,6 +2098,7 @@ describe("SpeechBubbleEditPress", () => {
     },
   );
 
+  // feature: EDIT-24
   it.each(ftMatrixCases(EDIT_PRESS_UNDO_CLICK_CASES))(
     "%s",
     async (_testName, place) => {
@@ -2091,6 +2106,7 @@ describe("SpeechBubbleEditPress", () => {
     },
   );
 
+  // feature: EDIT-24
   it.each(ftMatrixCases(EDIT_PRESS_TODAY_CLICK_CASES))(
     "%s",
     async (_testName, place) => {
@@ -2098,6 +2114,7 @@ describe("SpeechBubbleEditPress", () => {
     },
   );
 
+  // feature: EDIT-24
   it.each(ftMatrixCases(EDIT_PRESS_DIFF_STRIP_HANDLE_CLICK_CASES))(
     "%s",
     async (_testName, place) => {
@@ -2105,6 +2122,7 @@ describe("SpeechBubbleEditPress", () => {
     },
   );
 
+  // feature: EDIT-24
   it.each(ftMatrixCases(EDIT_PRESS_UNCHANGED_TEXT_CASES))(
     "%s",
     async (_testName, place) => {
@@ -2112,6 +2130,7 @@ describe("SpeechBubbleEditPress", () => {
     },
   );
 
+  // feature: EDIT-24
   // spec: EDIT-24-EDIT-EMPTY-NO-SAVE
   it.each(ftMatrixCases(EDIT_PRESS_BLANK_TEXT_CASES))(
     "%s",

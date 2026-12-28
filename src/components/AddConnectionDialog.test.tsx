@@ -22,6 +22,7 @@ const tasks: TaskRef[] = [
 ];
 
 describe("AddConnectionDialog", () => {
+  // feature: EDIT-23
   it("focuses the label field and shows the prefilled other task", () => {
     render(
       <AddConnectionDialog
@@ -39,6 +40,7 @@ describe("AddConnectionDialog", () => {
     expect(screen.getByText("選び直す")).toBeInTheDocument();
   });
 
+  // feature: EDIT-23
   it("starts without a selected other task when initialOtherTaskId is omitted", () => {
     render(
       <AddConnectionDialog

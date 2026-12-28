@@ -7,6 +7,7 @@ import {
 } from "./statusesMigrate";
 
 describe("migrateStatusRoleFromV1", () => {
+  // feature: SET-08
   it("maps built-in ids before closed", () => {
     expect(migrateStatusRoleFromV1({ id: "not-started", closed: true })).toBe(
       "not-started",
@@ -17,6 +18,7 @@ describe("migrateStatusRoleFromV1", () => {
     expect(migrateStatusRoleFromV1({ id: "done", closed: false })).toBe("done");
   });
 
+  // feature: SET-08
   it("maps other ids from closed", () => {
     expect(migrateStatusRoleFromV1({ id: "review", closed: true })).toBe("done");
     expect(migrateStatusRoleFromV1({ id: "review", closed: false })).toBe(
@@ -26,6 +28,7 @@ describe("migrateStatusRoleFromV1", () => {
 });
 
 describe("migrateStatusesV1ToV2", () => {
+  // feature: SET-08
   it("migrates schemaVersion 1 documents", () => {
     const v1 = {
       schemaVersion: 1,
@@ -49,6 +52,7 @@ describe("migrateStatusesV1ToV2", () => {
 });
 
 describe("validateStatuses v1 intake", () => {
+  // feature: SET-08
   it("accepts v1 and returns v2 roles", () => {
     const result = validateStatuses({
       schemaVersion: 1,
@@ -69,6 +73,7 @@ describe("validateStatuses v1 intake", () => {
     }
   });
 
+  // feature: SET-08
   it("rejects v2 with closed", () => {
     const result = validateStatuses({
       schemaVersion: 2,

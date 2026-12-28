@@ -290,6 +290,7 @@ mod tests {
         assert!(!block.contains("$LOCALAPPDATA"));
     }
 
+    // feature: MCP-02
     #[test]
     fn render_replaces_executable_placeholder() {
         let template = "exe:\n{{SCHEDULE_VIEWER_EXECUTABLE}}\n";
@@ -298,12 +299,14 @@ mod tests {
         assert!(!out.contains(EXECUTABLE_PLACEHOLDER));
     }
 
+    // feature: MCP-02
     #[test]
     fn render_fails_when_executable_path_is_empty() {
         let template = "{{SCHEDULE_VIEWER_EXECUTABLE}}";
         assert!(render_read_screen_skill(template, "", None).is_err());
     }
 
+    // feature: MCP-02
     #[test]
     fn render_fails_when_placeholder_remains_after_replace() {
         let template = "path: {{SCHEDULE_VIEWER_EXECUTABLE}}";
@@ -311,6 +314,7 @@ mod tests {
         assert!(render_read_screen_skill(template, executable_path, None).is_err());
     }
 
+    // feature: MCP-02
     #[test]
     fn render_uses_localappdata_command_when_path_is_under_it() {
         let template = "body\n{{SCHEDULE_VIEWER_INVOCATION}}\n";
@@ -354,6 +358,7 @@ mod tests {
         assert!(!not_prefix.contains("$LOCALAPPDATA"));
     }
 
+    // feature: MCP-02
     #[test]
     fn render_keeps_absolute_path_on_separate_lines_outside_localappdata() {
         let template = "{{SCHEDULE_VIEWER_INVOCATION}}";
@@ -370,6 +375,7 @@ mod tests {
         assert!(!out.contains("$LOCALAPPDATA"));
     }
 
+    // feature: MCP-02
     #[test]
     fn destinations_are_user_skill_dirs_only() {
         let home = PathBuf::from("/home/me");
@@ -411,6 +417,7 @@ mod tests {
         assert!(all[2].ends_with(".copilot/skills/read-screen"));
     }
 
+    // feature: MCP-02
     #[test]
     fn parse_tool_selection_requires_at_least_one_for_read_screen() {
         let err = parse_tool_selection(false, false, false)
@@ -419,6 +426,7 @@ mod tests {
         assert!(err.contains("ツールを1つ以上"));
     }
 
+    // feature: MCP-02
     #[test]
     fn install_without_replace_leaves_existing() {
         let dir = tempfile::tempdir().expect("temp dir");
@@ -454,6 +462,7 @@ mod tests {
         assert!(result.installed_paths.is_empty());
     }
 
+    // feature: MCP-02
     #[test]
     fn install_writes_copilot_skill_with_same_invocation_rules() {
         let dir = tempfile::tempdir().expect("temp dir");
@@ -494,6 +503,7 @@ mod tests {
         assert!(!body.contains(&format!("\"{executable_path}\"")));
     }
 
+    // feature: MCP-02
     #[test]
     fn install_writes_copilot_skill_with_localappdata_one_line() {
         let dir = tempfile::tempdir().expect("temp dir");
@@ -537,6 +547,7 @@ mod tests {
         assert!(!body.contains(executable_path));
     }
 
+    // feature: MCP-02
     #[test]
     fn install_does_not_write_through_tool_dir_symlink() {
         let dir = tempfile::tempdir().expect("temp dir");
@@ -582,6 +593,7 @@ mod tests {
         .expect("write");
     }
 
+    // feature: MCP-02
     #[test]
     #[cfg(unix)]
     fn install_and_uninstall_skip_copilot_when_dot_copilot_is_symlink() {
@@ -622,6 +634,7 @@ mod tests {
         assert_eq!(fs::read_to_string(skill.join("SKILL.md")).unwrap(), "keep");
     }
 
+    // feature: MCP-02
     #[test]
     #[cfg(unix)]
     fn install_and_uninstall_skip_copilot_when_skills_under_copilot_is_symlink() {
@@ -660,6 +673,7 @@ mod tests {
         assert_eq!(fs::read_to_string(skill.join("SKILL.md")).unwrap(), "keep");
     }
 
+    // feature: MCP-02
     #[test]
     #[cfg(unix)]
     fn uninstall_with_symlink_copilot_does_not_remove_cursor_read_screen() {
@@ -707,6 +721,7 @@ mod tests {
         assert!(cursor_skill.is_file());
     }
 
+    // feature: MCP-02
     #[test]
     fn uninstall_copilot_removes_only_read_screen_and_leaves_other_skills() {
         let dir = tempfile::tempdir().expect("temp dir");

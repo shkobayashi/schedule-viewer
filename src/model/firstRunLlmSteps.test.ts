@@ -7,6 +7,7 @@ import {
 } from "./firstRunLlmSteps";
 
 describe("firstRunLlmSteps", () => {
+  // feature: NAV-09
   it("uses the write-schedule skill name in the example prompt", () => {
     expect(WRITE_SCHEDULE_SKILL_NAME).toBe("write-schedule");
     expect(FIRST_RUN_WRITE_SCHEDULE_EXAMPLE_PROMPT).toContain(

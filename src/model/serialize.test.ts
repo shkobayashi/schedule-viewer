@@ -10,6 +10,7 @@ const fieldDefs: ScheduleFieldDef[] = [
 ];
 
 describe("scheduleToJson note", () => {
+  // feature: EDIT-06
   it("omits empty note", () => {
     const categories: Category[] = [
       {
@@ -44,6 +45,7 @@ describe("scheduleToJson note", () => {
     expect(doc.schemaVersion).toBe(SCHEDULE_SCHEMA_VERSION);
   });
 
+  // feature: EDIT-06
   it("includes trimmed note", () => {
     const categories: Category[] = [
       {
@@ -131,6 +133,7 @@ describe("scheduleToJson note", () => {
     expect(bareTask).not.toHaveProperty("colorId");
   });
 
+  // feature: FILE-02
   it("writes confidence after progress", () => {
     const categories: Category[] = [
       {
@@ -202,6 +205,7 @@ describe("scheduleToJson note", () => {
     expect(task.progress).toBe(0);
   });
 
+  // feature: FILE-02
   it("writes tags after milestoneId and before note", () => {
     const categories: Category[] = [
       {
@@ -239,6 +243,7 @@ describe("scheduleToJson note", () => {
     expect(task.tags).toEqual(["a", "b"]);
   });
 
+  // feature: FILE-02
   it("writes milestone confidence after date", () => {
     const groupId = "e1000001-0000-4000-8000-000000000001";
     const milestone = scheduleToJson(
@@ -304,6 +309,7 @@ describe("scheduleToJson fields", () => {
     },
   ];
 
+  // feature: FILE-02
   it("does not write fields on the schedule document", () => {
     const json = documentToJsonString(
       scheduleToJson("P", categories, [], [], null, null, fieldDefs),
@@ -314,6 +320,7 @@ describe("scheduleToJson fields", () => {
     expect(keys.indexOf("categories")).toBe(keys.indexOf("milestones") + 1);
   });
 
+  // feature: FILE-02
   it("orders task fieldValues after tags and before note in fields key order", () => {
     const json = documentToJsonString(
       scheduleToJson("P", categories, [], [], null, null, fieldDefs),
@@ -360,6 +367,7 @@ describe("scheduleToJson fields", () => {
     expect(task.fieldValues).toEqual({ lane: "外部", orphan_key: "x" });
   });
 
+  // feature: FILE-02
   it("omits fields when definitions are absent", () => {
     const sample = sampleScheduleDocument();
     const json = documentToJsonString(sample);

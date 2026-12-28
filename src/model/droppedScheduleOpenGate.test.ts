@@ -16,12 +16,14 @@ const ready = {
 };
 
 describe("scheduleDropBlockedReason", () => {
+  // feature: FILE-08, WIN-04
   it("returns busy when reordering", () => {
     expect(
       scheduleDropBlockedReason({ ...ready, reorderDragging: true }),
     ).toBe(DROP_SCHEDULE_UI_BUSY);
   });
 
+  // feature: FILE-08, WIN-04
   it("returns null when ready", () => {
     expect(scheduleDropBlockedReason(ready)).toBeNull();
     expect(canAcceptScheduleDrop(ready)).toBe(true);

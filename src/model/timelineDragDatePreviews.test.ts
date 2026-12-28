@@ -48,6 +48,7 @@ describe("buildTimelineDragDatePreviews", () => {
     ).toBeNull();
   });
 
+  // feature: EDIT-02
   it("builds a primary preview for a single selected task move", () => {
     const rows: VisibleRow[] = [{ type: "task", task, y: 12 }];
     const geometry: DragBarGeometry = {

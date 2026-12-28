@@ -30,12 +30,14 @@ describe("assessMcpUiBlocking", () => {
     expect(assessMcpUiBlocking({ ...idle, chartBarDragging: true })).toBe(true);
   });
 
+  // feature: MCP-01
   it("blocks when speech bubble text is editing", () => {
     expect(
       assessMcpUiBlocking({ ...idle, speechBubbleTextEditing: true }),
     ).toBe(true);
   });
 
+  // feature: MCP-01
   it("blocks when speech bubble is dragging", () => {
     expect(assessMcpUiBlocking({ ...idle, speechBubbleDragging: true })).toBe(
       true,
@@ -90,6 +92,7 @@ describe("assessMcpOperationGate", () => {
     ).toEqual({ ok: false, message: MCP_OPERATION_RECOVERY_DIALOG_OPEN });
   });
 
+  // feature: MCP-01
   it("rejects file busy even with discardInProgress", () => {
     expect(
       assessMcpOperationGate({

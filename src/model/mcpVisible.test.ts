@@ -34,6 +34,7 @@ function taskRow(id: string, name: string, y: number): VisibleRow {
 }
 
 describe("mcpVisibleDates", () => {
+  // feature: MCP-01
   it("includes the left edge day and excludes the day at an exact right boundary", () => {
     expect(
       mcpVisibleDates({
@@ -46,6 +47,7 @@ describe("mcpVisibleDates", () => {
     ).toEqual({ start: "2026-01-01", end: "2026-01-07" });
   });
 
+  // feature: MCP-01
   it("returns null when chart width is zero", () => {
     expect(
       mcpVisibleDates({
@@ -70,6 +72,7 @@ describe("mcpVisibleDates", () => {
     ).toEqual({ start: "2026-01-03", end: "2026-01-08" });
   });
 
+  // feature: MCP-01
   it("does not extend dates past the timeline when the chart is wider than content", () => {
     expect(
       mcpVisibleDates({
@@ -98,6 +101,7 @@ describe("mcpVisibleRows", () => {
     taskRow("t2", "Below", 400),
   ];
 
+  // feature: MCP-01
   it("lists rows that intersect the vertical viewport", () => {
     expect(
       mcpVisibleRows({
@@ -112,6 +116,7 @@ describe("mcpVisibleRows", () => {
     ]);
   });
 
+  // feature: MCP-01
   it("marks explanation trial task rows with trial true", () => {
     const trialRows: VisibleRow[] = [
       taskRow("t1", "Anchor", 0),
@@ -147,6 +152,7 @@ describe("mcpVisibleRows", () => {
     ]);
   });
 
+  // feature: MCP-01
   it("includes sticky header rows that stay pinned above the viewport", () => {
     const manyRows: VisibleRow[] = [
       {
@@ -219,6 +225,7 @@ describe("mcpTaskVisibility", () => {
   const taskId = "00000000-0000-4000-8000-000000000030";
   const catId = "00000000-0000-4000-8000-000000000010";
 
+  // feature: MCP-01
   it("marks a task visible when its row intersects the viewport", () => {
     expect(
       mcpTaskVisibility({
@@ -234,6 +241,7 @@ describe("mcpTaskVisibility", () => {
     ).toBe("visible");
   });
 
+  // feature: MCP-01
   it("prefers collapsed when ancestors are folded", () => {
     expect(
       mcpTaskVisibility({
@@ -249,6 +257,7 @@ describe("mcpTaskVisibility", () => {
     ).toBe("collapsed");
   });
 
+  // feature: MCP-01
   it("prefers collapsed for a folded outline heading even when the task row is in the viewport", () => {
     const headingId = "00000000-0000-4000-8000-0000000000h1";
     const outlineTaskId = "00000000-0000-4000-8000-0000000000h2";
@@ -287,6 +296,7 @@ describe("mcpTaskVisibility", () => {
     ).toBe("collapsed");
   });
 
+  // feature: MCP-01
   it("marks scrolledOut when the row exists but is outside the viewport", () => {
     expect(
       mcpTaskVisibility({
@@ -302,6 +312,7 @@ describe("mcpTaskVisibility", () => {
     ).toBe("scrolledOut");
   });
 
+  // feature: MCP-01
   it("omits visibility when the task has no visible row and is not collapsed", () => {
     expect(
       mcpTaskVisibility({

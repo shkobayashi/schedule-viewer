@@ -53,6 +53,7 @@ describe("useMcpScreenBridge の受け口の登録", () => {
     invoke.mockClear();
   });
 
+  // feature: MCP-01
   it("listen の解決前に unmount すると、解決したときに受け口を外し、準備完了を知らせない", async () => {
     const { unmount } = renderHook(() => useMcpScreenBridge(input));
     unmount();
@@ -67,6 +68,7 @@ describe("useMcpScreenBridge の受け口の登録", () => {
     expect(readyCalls()).toHaveLength(0);
   });
 
+  // feature: MCP-01
   it("マウント中に listen が解決すると、準備完了を 1 回だけ知らせ、unmount で受け口を外す", async () => {
     const { unmount } = renderHook(() => useMcpScreenBridge(input));
     const offRequest = vi.fn();

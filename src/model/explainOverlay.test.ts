@@ -224,6 +224,7 @@ describe("parseExplainOverlayRequest", () => {
     ).toBe(true);
   });
 
+  // feature: VIEW-16, MCP-01
   it("parseExplainOverlay_acceptsMarkColorHex", () => {
     expect(
       parseExplainOverlayRequest(
@@ -258,6 +259,7 @@ describe("parseExplainOverlayRequest", () => {
     });
   });
 
+  // feature: VIEW-16, MCP-01
   it("parseExplainOverlay_rejectsInvalidMarkColor", () => {
     for (const color of ["blue", "#rgba", "rgb(1,2,3)", "", "  #f00  "]) {
       expect(
@@ -277,6 +279,7 @@ describe("parseExplainOverlayRequest", () => {
     }
   });
 
+  // feature: VIEW-16, MCP-01
   it("parseExplainOverlay_acceptsBubbleIdMark", () => {
     const bubbleId = "bubble-1";
     expect(
@@ -311,6 +314,7 @@ describe("parseExplainOverlayRequest", () => {
     });
   });
 
+  // feature: VIEW-16, MCP-01
   it("parseExplainOverlay_rejectsBubbleIdWithTaskId", () => {
     expect(
       parseExplainOverlayRequest(
@@ -333,6 +337,7 @@ describe("parseExplainOverlayRequest", () => {
     });
   });
 
+  // feature: VIEW-16, MCP-01
   it("parseExplainOverlay_rejectsUnknownBubbleId", () => {
     const before = parseExplainOverlayRequest(
       {
@@ -356,6 +361,7 @@ describe("parseExplainOverlayRequest", () => {
     });
   });
 
+  // feature: VIEW-16, MCP-01
   it("parseExplainOverlay_rejectsHiddenBubbleRow", () => {
     expect(
       parseExplainOverlayRequest(
@@ -385,6 +391,7 @@ describe("parseExplainOverlayRequest", () => {
     });
   });
 
+  // feature: VIEW-16, MCP-01
   it("parseExplainOverlay_omitsColorWhenNotSet", () => {
     const result = parseExplainOverlayRequest(
       {
@@ -498,6 +505,7 @@ describe("buildMcpExplanationOverlay", () => {
     expect(payload?.marks[0]?.visible).toBe(true);
   });
 
+  // feature: VIEW-16, MCP-01
   it("buildMcpExplanationOverlay_returnsColorWhenSet", () => {
     const payload = buildMcpExplanationOverlay({
       overlay: {
@@ -525,6 +533,7 @@ describe("buildMcpExplanationOverlay", () => {
     expect(payload?.marks[0]?.color).toBe("#2563eb");
   });
 
+  // feature: VIEW-16, MCP-01
   it("buildMcpExplanationOverlay_omitsColorWhenNotSet", () => {
     const payload = buildMcpExplanationOverlay({
       overlay: {

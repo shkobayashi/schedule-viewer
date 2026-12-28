@@ -50,6 +50,7 @@ function taskNamed(json: string, id: string): Task {
 }
 
 describe("headlessScheduleSession", () => {
+  // feature: EDIT-02, FILE-02, FILE-07
   it("shifts two tasks, keeps the file until save, then clears the diff", async () => {
     const session = openHeadlessSchedule(fixtureScheduleJson());
     const shifted = await run(session, [
@@ -82,6 +83,7 @@ describe("headlessScheduleSession", () => {
     expect(taskNamed(saved.savedJson, TASK_B).end).toBe("2026-04-06");
   });
 
+  // feature: EDIT-10, FILE-02
   it("undo and redo restore the exact saved schedule", async () => {
     const session = openHeadlessSchedule(fixtureScheduleJson());
     const saved = await run(session, [
@@ -121,6 +123,7 @@ describe("headlessScheduleSession", () => {
     ]);
   });
 
+  // feature: EDIT-08, EDIT-15, FILE-02
   it("adds a task, moves it to the empty group, and saves", async () => {
     const session = openHeadlessSchedule(fixtureScheduleJson());
     const saved = await run(session, [
@@ -160,6 +163,7 @@ describe("headlessScheduleSession", () => {
     expect(group?.tasks.map((task) => task.id)).toEqual([TASK_NEW]);
   });
 
+  // feature: EDIT-07, EDIT-10
   it("adds and deletes a milestone, then undo restores it", async () => {
     const session = openHeadlessSchedule(fixtureScheduleJson());
     const added = await run(session, [
@@ -219,6 +223,7 @@ describe("headlessScheduleSession", () => {
     expect(afterCategory.bubbles).toBeUndefined();
   });
 
+  // feature: EDIT-19, EDIT-10
   it("deletes an empty category and an empty group, then undo restores both", async () => {
     const session = openHeadlessSchedule(fixtureScheduleJson());
     const deletedCategory = await run(session, [
@@ -254,6 +259,7 @@ describe("headlessScheduleSession", () => {
     ).toEqual([GRP_A, GRP_EMPTY]);
   });
 
+  // feature: EDIT-03, EDIT-19, MCP-01
   it("rejects a backwards period, a busy drag, and a filled category without writing", async () => {
     const session = openHeadlessSchedule(fixtureScheduleJson());
     const opened = await session.run({ tool: "reload" });
@@ -302,6 +308,7 @@ describe("headlessScheduleSession", () => {
     expect(readFileSync(session.path, "utf8")).toBe(before);
   });
 
+  // feature: FILE-02, FILE-01
   it("stays the same after save, reload, and save again", async () => {
     const session = openHeadlessSchedule(fixtureScheduleJson());
     const saved = await run(session, [
@@ -328,6 +335,7 @@ describe("headlessScheduleSession", () => {
     expect(reloaded.screenJson).toBe(first);
   });
 
+  // feature: VIEW-16, EDIT-02
   it("keeps both explanation filter and overlay after two date changes", async () => {
     const session = openHeadlessSchedule(fixtureScheduleJson());
     const shown = await run(session, [

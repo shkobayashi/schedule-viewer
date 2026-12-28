@@ -7,10 +7,12 @@ import {
 } from "./monthHeader";
 
 describe("monthHeader", () => {
+  // feature: NAV-02
   it("formats year and month in Japanese", () => {
     expect(formatYearMonth(new Date(Date.UTC(2026, 5, 1)))).toBe("2026年6月");
   });
 
+  // feature: NAV-02
   it("shows distant month labels", () => {
     const gap = MONTH_HEADER_LABEL_GAP_BASE_PX;
     const visible = visibleMonthHeaderLabels(
@@ -24,6 +26,7 @@ describe("monthHeader", () => {
     expect(visible.map((item) => item.key)).toEqual(["a", "b"]);
   });
 
+  // feature: NAV-02
   it("hides a month label that overlaps a fixed label", () => {
     const fontSize = 12;
     const fixedText = "2026年6月";
@@ -44,6 +47,7 @@ describe("monthHeader", () => {
     expect(visible).toEqual([]);
   });
 
+  // feature: NAV-02
   it("shows a month label that clears the fixed label with gap", () => {
     const fontSize = 12;
     const fixedText = "2026年6月";
@@ -64,6 +68,7 @@ describe("monthHeader", () => {
     expect(visible.map((item) => item.key)).toEqual(["jul"]);
   });
 
+  // feature: NAV-02
   it("does not treat a skipped month as obstruction for the next month", () => {
     const gap = MONTH_HEADER_LABEL_GAP_BASE_PX;
     const junX = 120;
@@ -90,6 +95,7 @@ describe("monthHeader", () => {
     expect(visible.map((item) => item.key)).toEqual(["jun", "aug"]);
   });
 
+  // feature: NAV-02
   it("scales the gap with display size", () => {
     const fontSize = 12;
     const scale = 1.5;
@@ -109,6 +115,7 @@ describe("monthHeader", () => {
     expect(fits.map((item) => item.key)).toEqual(["jul"]);
   });
 
+  // feature: NAV-02
   it("estimates width from each label font size", () => {
     const text = "2026年12月";
     const small = monthHeaderLabelWidth(text, 10);
@@ -116,6 +123,7 @@ describe("monthHeader", () => {
     expect(large).toBeGreaterThan(small);
   });
 
+  // feature: NAV-02
   it("hides the next label when the previous label uses a larger font size", () => {
     const gap = MONTH_HEADER_LABEL_GAP_BASE_PX;
     const x = 100;

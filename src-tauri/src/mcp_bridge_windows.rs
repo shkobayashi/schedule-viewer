@@ -221,6 +221,7 @@ mod tests {
     use std::sync::mpsc;
     use std::time::Duration;
 
+    // feature: MCP-01
     #[test]
     fn pipe_roundtrips_length_prefixed_frame() {
         let pipe_name = mcp_pipe_name("S-1-5-21-schedule-viewer-test-roundtrip");
@@ -268,6 +269,7 @@ mod tests {
         server.join().expect("server thread");
     }
 
+    // feature: MCP-01
     #[test]
     fn skips_new_listener_when_pipe_is_alive() {
         let pipe_name = mcp_pipe_name("S-1-5-21-schedule-viewer-test-alive");
@@ -287,6 +289,7 @@ mod tests {
         }
     }
 
+    // feature: MCP-01
     #[test]
     fn open_pipe_client_with_retry_waits_for_busy_pipe() {
         use std::sync::{Arc, Mutex};

@@ -6,6 +6,7 @@ import { excelDateColumnsWithBorders } from "./excelDateColumnBorder";
 import { EXCEL_SHEET_BORDER_RGB } from "./excelSheetColors";
 
 describe("excelDateColumnBorder", () => {
+  // feature: EXPORT-05
   it("uses one light border color for all tiers", () => {
     const dayColumns = buildExcelTimeColumns(
       parseDate("2026-01-05"),

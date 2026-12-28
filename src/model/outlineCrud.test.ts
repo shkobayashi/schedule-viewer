@@ -400,6 +400,7 @@ describe("appendOutlineHeadingAtLevel", () => {
 });
 
 describe("appendOutlineHeadingAtLevel three and four levels", () => {
+  // feature: EDIT-18
   it("appends at three levels with definition-named descendants", () => {
     const outline: OutlineRoot = [
       {
@@ -438,6 +439,7 @@ describe("appendOutlineHeadingAtLevel three and four levels", () => {
     ).toBe(true);
   });
 
+  // feature: EDIT-18
   it("appends at four levels under chosen parent", () => {
     const outline: OutlineRoot = [
       {

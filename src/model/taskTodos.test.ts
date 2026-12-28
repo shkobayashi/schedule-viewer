@@ -47,6 +47,7 @@ describe("progressFromTodoItems", () => {
     ).toBe(100);
   });
 
+  // feature: EDIT-22
   it("floors fractional progress", () => {
     expect(
       progressFromTodoItems([
@@ -104,6 +105,7 @@ describe("applyTaskTodosToTask", () => {
 });
 
 describe("normalizeScheduleDocument todos", () => {
+  // feature: EDIT-22, FILE-01
   it("canonicalizes progress from todo count for outline-only tasks", () => {
     const taskId = "00000000-0000-4000-8000-000000000002";
     const doc: ScheduleDocument = {
@@ -162,6 +164,7 @@ describe("parseScheduleText todos", () => {
     },
   ];
   const json = JSON.stringify(scheduleToJson("P", categories, [], []));
+  // feature: EDIT-22, FILE-01
   it("canonicalizes progress from todo count on load", () => {
     const parsed = parseScheduleText(json);
     expect(parsed.ok).toBe(true);

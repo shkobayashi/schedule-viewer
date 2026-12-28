@@ -20,6 +20,7 @@ function milestone(
 }
 
 describe("resolveMilestoneHover", () => {
+  // feature: VIEW-04
   // spec: VIEW-04-BAND-HOVER-FULL-NAME
   it("places labelX on chart viewport x after subtracting scrollX", () => {
     const milestoneFontSize = 11;
@@ -70,6 +71,7 @@ describe("resolveMilestoneHover", () => {
 });
 
 describe("layoutMilestoneHoverLabel", () => {
+  // feature: VIEW-04
   // spec: VIEW-04-BAND-HOVER-FULL-NAME
   it("wraps within the chart width and shifts left when needed", () => {
     const layout = layoutMilestoneHoverLabel({
@@ -85,6 +87,7 @@ describe("layoutMilestoneHoverLabel", () => {
     expect(layout.lines.length).toBeGreaterThan(1);
   });
 
+  // feature: VIEW-04
   it("aligns the block top with the label top", () => {
     const layout = layoutMilestoneHoverLabel({
       fullName: "短い",
@@ -97,6 +100,7 @@ describe("layoutMilestoneHoverLabel", () => {
     expect(layout.topPx).toBe(30);
   });
 
+  // feature: VIEW-04
   // spec: VIEW-04-BAND-HOVER-FULL-NAME
   it("truncates with an ellipsis when the text exceeds max height", () => {
     const layout = layoutMilestoneHoverLabel({

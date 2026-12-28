@@ -15,6 +15,7 @@ const selectionActionBase = {
 };
 
 describe("speechBubblePointerModifiers", () => {
+  // feature: EDIT-24
   it("speechBubblePointerModifiers_mapsEachKey", () => {
     expect(
       speechBubblePointerModifiers({
@@ -61,6 +62,7 @@ describe("speechBubbleSelectionAction", () => {
     ).toEqual({ kind: "none" });
   });
 
+  // feature: EDIT-24
   it("speechBubbleSelectionAction_upUnder3pxShiftOnUnselected_adds", () => {
     expect(
       speechBubbleSelectionAction({
@@ -72,6 +74,7 @@ describe("speechBubbleSelectionAction", () => {
     ).toEqual({ kind: "add" });
   });
 
+  // feature: EDIT-24
   it("speechBubbleSelectionAction_upUnder3pxShiftOnSelected_removes", () => {
     expect(
       speechBubbleSelectionAction({
@@ -84,6 +87,7 @@ describe("speechBubbleSelectionAction", () => {
     ).toEqual({ kind: "remove" });
   });
 
+  // feature: EDIT-24
   it("speechBubbleSelectionAction_upUnder3pxMetaOnMac_toggles", () => {
     expect(
       speechBubbleSelectionAction({
@@ -106,6 +110,7 @@ describe("speechBubbleSelectionAction", () => {
     ).toEqual({ kind: "remove" });
   });
 
+  // feature: EDIT-24
   it("speechBubbleSelectionAction_upUnder3pxCtrlOnMac_selectSingleWithoutClearOther", () => {
     expect(
       speechBubbleSelectionAction({
@@ -118,6 +123,7 @@ describe("speechBubbleSelectionAction", () => {
     ).toEqual({ kind: "select-single", clearOther: false });
   });
 
+  // feature: EDIT-24
   it("speechBubbleSelectionAction_upUnder3pxCtrlOffMac_toggles", () => {
     expect(
       speechBubbleSelectionAction({
@@ -185,6 +191,7 @@ describe("speechBubbleSelectionAction", () => {
     ).toEqual({ kind: "none" });
   });
 
+  // feature: EDIT-24
   it("speechBubbleSelectionAction_moveAt3pxWithCtrlOrMeta_selectSingle", () => {
     expect(
       speechBubbleSelectionAction({
@@ -220,6 +227,7 @@ describe("soleSelectedBubbleId", () => {
 });
 
 describe("singleBubbleActionAllowed", () => {
+  // feature: EDIT-24
   it("singleBubbleActionAllowed_falseWhenAnyTaskSelected", () => {
     expect(singleBubbleActionAllowed(["bubble-1"], ["task-1"])).toBe(false);
   });
@@ -228,6 +236,7 @@ describe("singleBubbleActionAllowed", () => {
     expect(singleBubbleActionAllowed(["bubble-1", "bubble-2"], [])).toBe(false);
   });
 
+  // feature: EDIT-24
   it("singleBubbleActionAllowed_trueForOneBubbleAndNoTasks", () => {
     expect(singleBubbleActionAllowed(["bubble-1"], [])).toBe(true);
   });

@@ -121,6 +121,7 @@ mod tests {
         );
     }
 
+    // feature: MCP-01
     #[test]
     fn mcp_socket_lives_in_app_data() {
         let dir = app_data_dir_without_tauri().expect("data dir");
@@ -129,6 +130,7 @@ mod tests {
         assert_eq!(socket.file_name().and_then(|n| n.to_str()), Some(MCP_SOCKET_FILE));
     }
 
+    // feature: MCP-01
     #[test]
     fn mcp_pipe_name_includes_identifier_and_sid() {
         let name = mcp_pipe_name("S-1-5-21-1234-5678");

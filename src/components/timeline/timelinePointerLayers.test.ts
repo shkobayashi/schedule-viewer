@@ -7,6 +7,7 @@ import {
 } from "./TimelineConnectionLinks";
 
 describe("timeline pointer and link modules", () => {
+  // feature: EDIT-02, EDIT-12
   it("exports drag-date and link Konva components", () => {
     expect(typeof TimelineDragDateLabels).toBe("function");
     expect(typeof TimelinePredecessorLinks).toBe("function");

@@ -2569,6 +2569,7 @@ mod tests {
         }
     }
 
+    // feature: MCP-01, WIN-01
     #[test]
     fn startup_focus_hold_blocks_only_other_labels_within_limit() {
         let started = std::time::Instant::now();
@@ -2578,6 +2579,7 @@ mod tests {
         assert!(!startup_focus_hold_blocks(Some(&hold), "main", soon));
     }
 
+    // feature: MCP-01, WIN-01
     #[test]
     fn startup_focus_hold_follows_target_not_main() {
         let started = std::time::Instant::now();
@@ -2587,6 +2589,7 @@ mod tests {
         assert!(!startup_focus_hold_blocks(Some(&hold), "schedule-2", soon));
     }
 
+    // feature: MCP-01, WIN-01
     #[test]
     fn startup_focus_hold_expires_at_limit() {
         let started = std::time::Instant::now();
@@ -2597,6 +2600,7 @@ mod tests {
         assert!(!startup_focus_hold_blocks(Some(&hold), "schedule-2", at_limit));
     }
 
+    // feature: MCP-01, WIN-01
     #[test]
     fn no_startup_focus_hold_never_blocks() {
         assert!(!startup_focus_hold_blocks(
@@ -2657,6 +2661,7 @@ mod tests {
         assert_eq!(read, draft);
     }
 
+    // feature: FILE-05, SYNC-03
     #[test]
     fn clean_window_deletes_only_its_own_draft() {
         let app_data = tempfile::tempdir().expect("temp dir");
@@ -2677,6 +2682,7 @@ mod tests {
         );
     }
 
+    // feature: SYNC-03
     #[test]
     fn path_recovery_key_is_stable() {
         assert_eq!(
@@ -2689,6 +2695,7 @@ mod tests {
         );
     }
 
+    // feature: SYNC-03
     #[test]
     fn filter_path_uses_same_hash_as_recovery() {
         let app_data = std::env::temp_dir().join("schedule-viewer-filter-test");
@@ -2702,6 +2709,7 @@ mod tests {
         );
     }
 
+    // feature: FILE-10, SYNC-03
     #[test]
     fn workspace_path_for_schedule_record_preserves_on_same_path() {
         let entry = OpenWindowEntry::shell(
@@ -2716,6 +2724,7 @@ mod tests {
         );
     }
 
+    // feature: FILE-10, SYNC-03
     #[test]
     fn workspace_path_for_schedule_record_clears_on_direct_open() {
         let entry = OpenWindowEntry::shell(
@@ -2727,6 +2736,7 @@ mod tests {
         assert!(workspace_path_for_schedule_record(Some(&entry), "/tmp/plan.json", false).is_none());
     }
 
+    // feature: FILE-10, SYNC-03
     #[test]
     fn workspace_path_for_schedule_record_clears_on_different_path() {
         let entry = OpenWindowEntry::shell(
@@ -2738,6 +2748,7 @@ mod tests {
         assert!(workspace_path_for_schedule_record(Some(&entry), "/tmp/other.json", true).is_none());
     }
 
+    // feature: FILE-10, SYNC-03
     #[test]
     fn upsert_schedule_record_preserves_workspace_path_in_file() {
         let app_data = std::env::temp_dir().join("schedule-viewer-workspace-record-test");
@@ -2789,6 +2800,7 @@ mod tests {
         assert!(take_pending_open(&mut state, "schedule-3").is_none());
     }
 
+    // feature: WIN-01, SYNC-03
     #[test]
     fn concurrent_reserve_next_schedule_window_open_yields_distinct_labels() {
         use std::collections::HashSet;
@@ -2834,6 +2846,7 @@ mod tests {
         assert!(guard.pending_opens.contains_key(&labels[1]));
     }
 
+    // feature: WIN-01, FILE-10
     #[test]
     fn pending_open_roundtrips_workspace_path() {
         let mut state = WindowSessionState::default();
@@ -2908,6 +2921,7 @@ mod tests {
         let _ = fs::remove_dir_all(&app_data);
     }
 
+    // feature: SYNC-03, WIN-01
     #[test]
     fn recovery_owner_is_latest_focused_window_for_path() {
         let windows = vec![
@@ -2926,6 +2940,7 @@ mod tests {
         );
     }
 
+    // feature: SYNC-03, WIN-01
     #[test]
     fn should_close_default_main_when_main_not_recorded() {
         let file = OpenWindowsFile {
@@ -3014,6 +3029,7 @@ mod tests {
         assert!(!should_remove_open_window_label_after_destroy(true, 0, false));
     }
 
+    // feature: FILE-05, SYNC-03
     #[test]
     fn deliberate_destroy_keeps_the_row_when_a_draft_exists() {
         assert!(!should_remove_open_window_label_after_destroy(false, 1, true));
@@ -3022,6 +3038,7 @@ mod tests {
         assert!(!should_remove_open_window_label_after_destroy(true, 0, true));
     }
 
+    // feature: FILE-05, SYNC-03
     #[test]
     fn quit_equivalent_close_matches_quitting_and_update_paths() {
         assert!(is_quit_equivalent_window_close(true, false, false, false));
@@ -3039,6 +3056,7 @@ mod tests {
         assert!(session_quit_equivalent_close(&session));
     }
 
+    // feature: FILE-05, SYNC-03
     #[test]
     fn sweep_keeps_draft_for_labels_still_in_open_windows() {
         let app_data = tempfile::tempdir().expect("temp dir");
@@ -3092,6 +3110,7 @@ mod tests {
         assert_eq!(orphan_row.path.as_deref(), Some(schedule));
     }
 
+    // feature: FILE-05, SYNC-03
     #[test]
     fn legacy_flat_draft_without_a_row_is_reattached() {
         let app_data = tempfile::tempdir().expect("temp dir");
@@ -3135,6 +3154,7 @@ mod tests {
         assert_eq!(open_again.windows.len(), row_count);
     }
 
+    // feature: FILE-05, SYNC-03
     #[test]
     fn unreadable_label_draft_without_a_row_is_left_on_disk() {
         let app_data = tempfile::tempdir().expect("temp dir");
@@ -3169,6 +3189,7 @@ mod tests {
         );
     }
 
+    // feature: FILE-05, SYNC-03
     #[test]
     fn orphan_draft_whose_label_is_another_paths_row_is_renamed() {
         let app_data = tempfile::tempdir().expect("temp dir");
@@ -3344,6 +3365,7 @@ mod tests {
         );
     }
 
+    // feature: FILE-05, SYNC-03
     #[test]
     fn next_label_skips_a_label_that_still_has_a_draft_file() {
         let app_data = tempfile::tempdir().expect("temp dir");
@@ -3377,6 +3399,7 @@ mod tests {
         assert_eq!(label, "schedule-3");
     }
 
+    // feature: MCP-01
     #[test]
     fn build_mcp_open_windows_orders_live_and_sets_front() {
         let file = OpenWindowsFile {
@@ -3411,6 +3434,7 @@ mod tests {
         assert!(!serialized.contains("/tmp"));
     }
 
+    // feature: MCP-01
     #[test]
     fn resolve_mcp_label_with_override_absent_matches_front_resolution() {
         let live = vec!["main".to_string(), "schedule-2".to_string()];
@@ -3425,6 +3449,7 @@ mod tests {
         );
     }
 
+    // feature: MCP-01
     #[test]
     fn build_mcp_open_windows_omits_home_path_segments() {
         let file = OpenWindowsFile {
@@ -3446,6 +3471,7 @@ mod tests {
         assert!(!serialized.contains("alice"));
     }
 
+    // feature: MCP-01
     #[test]
     fn resolve_mcp_label_with_override_ignores_front() {
         let live = vec!["main".to_string(), "schedule-2".to_string()];
@@ -3475,6 +3501,7 @@ mod tests {
         );
     }
 
+    // feature: MCP-01, WIN-01
     #[test]
     fn resolve_mcp_label_prefers_recorded_then_os_then_focus_order() {
         let live = vec!["main".to_string(), "schedule-2".to_string()];
@@ -3493,6 +3520,7 @@ mod tests {
         );
     }
 
+    // feature: SYNC-03
     #[test]
     fn recovery_owner_falls_back_to_first_window() {
         let windows = vec![
@@ -3505,6 +3533,7 @@ mod tests {
         );
     }
 
+    // feature: FILE-05, SYNC-03
     #[test]
     fn quit_writes_each_dirty_window_on_the_same_path() {
         let app_data = tempfile::tempdir().expect("temp dir");
@@ -3550,6 +3579,7 @@ mod tests {
         );
     }
 
+    // feature: FILE-05, SYNC-03
     #[test]
     fn non_quit_close_drops_that_label_and_leaves_the_sibling() {
         assert_eq!(
@@ -3587,6 +3617,7 @@ mod tests {
         );
     }
 
+    // feature: SYNC-03
     #[test]
     fn read_window_startup_returns_the_label_draft() {
         let app_data = tempfile::tempdir().expect("temp dir");
@@ -3621,6 +3652,7 @@ mod tests {
         assert_eq!(back_read.draft_text.as_deref(), Some(draft_back));
     }
 
+    // feature: SYNC-03
     #[test]
     fn migrate_path_file_attaches_to_the_focused_label_only() {
         let app_data = tempfile::tempdir().expect("temp dir");
@@ -3671,6 +3703,7 @@ mod tests {
             .is_none());
     }
 
+    // feature: SYNC-03
     #[test]
     fn migrate_moves_legacy_files_and_removes_them() {
         let dir =
@@ -3695,6 +3728,7 @@ mod tests {
         let _ = fs::remove_dir_all(&dir);
     }
 
+    // feature: SYNC-03
     #[test]
     fn migrate_keeps_unreadable_legacy_recovery() {
         let dir = std::env::temp_dir().join(format!(
@@ -4392,6 +4426,7 @@ mod tests {
         let _ = fs::remove_dir_all(&app_data);
     }
 
+    // feature: SET-01, WIN-01
     #[test]
     fn display_scale_is_per_label() {
         let app_data = std::env::temp_dir().join(format!(
@@ -4482,6 +4517,7 @@ mod tests {
         let _ = fs::remove_dir_all(&app_data);
     }
 
+    // feature: SET-01, WIN-01
     #[test]
     fn migrate_display_once() {
         let app_data = std::env::temp_dir().join(format!(
@@ -4538,6 +4574,7 @@ mod tests {
         let _ = fs::remove_dir_all(&app_data);
     }
 
+    // feature: SET-01, WIN-01
     #[test]
     fn new_window_copies_display_onto_a_different_path() {
         let app_data = std::env::temp_dir().join(format!(
@@ -4590,6 +4627,7 @@ mod tests {
         let _ = fs::remove_dir_all(&app_data);
     }
 
+    // feature: SET-01, NAV-06, FILE-03
     #[test]
     fn path_change_keeps_display_fields() {
         let app_data = std::env::temp_dir().join(format!(
@@ -4657,6 +4695,7 @@ mod tests {
         let _ = fs::remove_dir_all(&app_data);
     }
 
+    // feature: SET-03
     #[test]
     fn import_two_calendars_keeps_both() {
         let app_data =
@@ -4677,6 +4716,7 @@ mod tests {
         let _ = fs::remove_dir_all(&app_data);
     }
 
+    // feature: SET-03b, SET-03c, TC-WIN-03
     #[test]
     fn delete_clears_only_entries_that_selected_it() {
         let app_data =
@@ -4710,6 +4750,7 @@ mod tests {
         let _ = fs::remove_dir_all(&app_data);
     }
 
+    // feature: SET-03
     #[test]
     fn migrate_root_calendar_once() {
         let app_data =
@@ -4747,6 +4788,7 @@ mod tests {
         let _ = fs::remove_dir_all(&app_data);
     }
 
+    // feature: SET-03
     #[test]
     fn new_window_workspace_does_not_take_the_front_library_calendar() {
         let front = OpenWindowEntry {

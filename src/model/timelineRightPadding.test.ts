@@ -59,6 +59,7 @@ describe("extraTimelineDaysForRightEdge", () => {
     ),
   ];
 
+  // feature: VIEW-04
   it("adds days when a visible milestone name extends past the base right edge", () => {
     const range = computeTimelineRange(categories, milestones, "2026-04-08");
     const extra = extraTimelineDaysForRightEdge({
@@ -77,6 +78,7 @@ describe("extraTimelineDaysForRightEdge", () => {
     expect(extra).toBeGreaterThan(0);
   });
 
+  // feature: VIEW-04, FILTER-11
   it("does not extend for milestones in hidden groups", () => {
     const range = computeTimelineRange(categories, milestones, "2026-04-08");
     const visible = extraTimelineDaysForRightEdge({
@@ -108,6 +110,7 @@ describe("extraTimelineDaysForRightEdge", () => {
     expect(hidden).toBeLessThan(visible);
   });
 
+  // feature: VIEW-04, EXPORT-02
   it("uses full export names for export mode padding", () => {
     const range = computeTimelineRange(categories, milestones, "2026-04-08");
     const screen = extraTimelineDaysForRightEdge({
@@ -143,6 +146,7 @@ describe("extraTimelineDaysForRightEdge", () => {
     expect(exportMode).toBeGreaterThan(screen);
   });
 
+  // feature: VIEW-04
   it("covers truncated screen labels with bold width padding", () => {
     const longName = "あ".repeat(30);
     const ms = milestone(longName, "2026-04-10");
@@ -182,6 +186,7 @@ describe("extraTimelineDaysForRightEdge", () => {
     expect(labelRight).toBeLessThanOrEqual(contentRight + 0.01);
   });
 
+  // feature: VIEW-04
   it("adds fewer days for narrow half-width names than full-width names", () => {
     const range = computeTimelineRange(
       categories,
@@ -211,6 +216,7 @@ describe("extraTimelineDaysForRightEdge", () => {
     expect(half).toBeLessThan(full);
   });
 
+  // feature: VIEW-04
   it("does not extend when labels already fit the base range", () => {
     const range = computeTimelineRange(
       categories,
@@ -233,6 +239,7 @@ describe("extraTimelineDaysForRightEdge", () => {
     expect(extra).toBe(0);
   });
 
+  // feature: VIEW-04
   it("extends for month header labels past the base right edge", () => {
     const juneCategories: Category[] = [
       {

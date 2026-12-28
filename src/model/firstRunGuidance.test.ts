@@ -35,6 +35,7 @@ describe("firstRunGuidance persistence", () => {
     vi.unstubAllGlobals();
   });
 
+  // feature: NAV-09
   it("starts with hint not dismissed and save hint not completed", () => {
     installLocalStorage();
     expect(isFirstRunHintDismissed()).toBe(false);
@@ -46,6 +47,7 @@ describe("firstRunGuidance persistence", () => {
     });
   });
 
+  // feature: NAV-09
   it("migrates legacy openFile flag to prepareSchedule", () => {
     installLocalStorage();
     memory.set(
@@ -97,6 +99,7 @@ describe("firstRunGuidance labels", () => {
 });
 
 describe("isDesktopFirstRunRuntime", () => {
+  // feature: NAV-09
   it("keeps the screenshot shim on the desktop path and the browser off it", () => {
     expect(isDesktopFirstRunRuntime(false, "test")).toBe(false);
     expect(isDesktopFirstRunRuntime(false, "development")).toBe(false);
@@ -104,6 +107,7 @@ describe("isDesktopFirstRunRuntime", () => {
     expect(isDesktopFirstRunRuntime(true, "development")).toBe(true);
   });
 
+  // feature: NAV-09
   it("hides the card, save hint, and empty-history note outside the desktop runtime", () => {
     const browser = desktopFirstRunVisibility({
       desktopRuntime: isDesktopFirstRunRuntime(false, "development"),

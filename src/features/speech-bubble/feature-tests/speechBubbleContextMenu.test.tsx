@@ -477,6 +477,7 @@ describe("speechBubbleMenu", () => {
     expect(harness.undo()).toBeNull();
   });
 
+  // feature: EDIT-24
   it("speechBubbleMenu_showsCollapseLabelWhenExpanded", () => {
     const toggleSpeechBubbleCollapsed = vi.fn();
     const items = bubbleMenuItems(
@@ -502,6 +503,7 @@ describe("speechBubbleMenu", () => {
     expect(toggleSpeechBubbleCollapsed).toHaveBeenCalledWith(BUBBLE_ID);
   });
 
+  // feature: EDIT-24
   it("speechBubbleMenu_showsExpandLabelWhenCollapsed", () => {
     const items = bubbleMenuItems(baseBubble, false, speechBubbleHandlers(), true);
     render(
@@ -518,6 +520,7 @@ describe("speechBubbleMenu", () => {
     expect(screen.getByRole("menuitem", { name: "広げる" })).toBeInTheDocument();
   });
 
+  // feature: EDIT-24
   it("speechBubbleMenu_hidesCollapseItemWhileTextEditing", () => {
     const items = bubbleMenuItems(baseBubble, true);
     render(

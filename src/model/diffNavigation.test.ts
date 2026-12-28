@@ -333,6 +333,7 @@ describe("resolveDiffNavigation", () => {
     });
   });
 
+  // feature: FILE-07
   it("reveals the earlier task for connection diff rows", () => {
     const file = doc(design([task({ id: TASK_A, name: "A" }), task({ id: TASK_B, name: "B" })]));
     const screen = doc(

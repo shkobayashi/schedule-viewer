@@ -9,6 +9,7 @@ import {
 } from "./timelineBarResizeHit";
 
 describe("timeline task bar modules", () => {
+  // feature: VIEW-04, EDIT-02
   it("exports Konva bar components and shared resize helpers", () => {
     expect(typeof TimelineSummaryBar).toBe("function");
     expect(typeof TimelineTaskBar).toBe("function");

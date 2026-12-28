@@ -14,12 +14,14 @@ describe("readStoreDistribution", () => {
     vi.mocked(isTauri).mockReturnValue(true);
   });
 
+  // feature: SET-06
   it("returns false when not in Tauri", async () => {
     vi.mocked(isTauri).mockReturnValue(false);
     await expect(readStoreDistribution()).resolves.toBe(false);
     expect(invoke).not.toHaveBeenCalled();
   });
 
+  // feature: SET-06
   it("caches invoke result", async () => {
     vi.mocked(invoke).mockResolvedValue(true);
     await expect(readStoreDistribution()).resolves.toBe(true);

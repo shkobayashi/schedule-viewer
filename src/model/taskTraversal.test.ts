@@ -17,6 +17,7 @@ const task: Task = {
 };
 
 describe("taskTraversal", () => {
+  // feature: EDIT-02
   it("visits each task in category group order", () => {
     const categories: Category[] = [
       {

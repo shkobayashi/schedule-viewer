@@ -6,6 +6,7 @@ import { HIERARCHY_ID_NAMESPACE, uuidV5 } from "./uuidV5";
 import { SCHEDULE_SCHEMA_VERSION } from "./types";
 
 describe("migrateScheduleToV2", () => {
+  // feature: FILE-01
   it("rejects v1 after date migration because v2 is no longer supported", () => {
     const raw = {
       schemaVersion: 1,
@@ -41,6 +42,7 @@ describe("migrateScheduleToV2", () => {
     expect(result.errors[0]?.message).toContain("schemaVersion 2");
   });
 
+  // feature: FILE-01
   it("rejects v2 documents", () => {
     const raw = {
       schemaVersion: 2,
@@ -117,6 +119,7 @@ describe("validateSchedule v4", () => {
     expect(result.ok).toBe(true);
   });
 
+  // feature: FILE-01, FILE-04
   it("reads a v3 task without confidence as committed and canonicalizes to v9", () => {
     const raw = JSON.stringify(document(3, [task()]));
     const parsed = parseScheduleText(raw);
@@ -134,6 +137,7 @@ describe("validateSchedule v4", () => {
     expect(again.canonicalJson).toBe(parsed.canonicalJson);
   });
 
+  // feature: FILE-01
   it("keeps confidence already present on a v3 task", () => {
     const kept = task("tentative");
     const filled = task();
@@ -147,6 +151,7 @@ describe("validateSchedule v4", () => {
     expect(tasks[1]?.confidence).toBe("committed");
   });
 
+  // feature: FILE-01, FILE-04
   it("reads a milestone without confidence as committed and keeps one already set", () => {
     const raw = document(5, [task("committed")]);
     raw.milestones = [
@@ -173,6 +178,7 @@ describe("validateSchedule v4", () => {
     expect(again.canonicalJson).toBe(parsed.canonicalJson);
   });
 
+  // feature: FILE-01
   it("rejects a milestone confidence that is not tentative or committed", () => {
     const raw = document(5, [task("committed")]);
     raw.milestones = [
@@ -187,11 +193,13 @@ describe("validateSchedule v4", () => {
     expect(result.ok).toBe(false);
   });
 
+  // feature: FILE-01
   it("rejects a v4 task without confidence", () => {
     const result = validateSchedule(document(4, [task()]));
     expect(result.ok).toBe(false);
   });
 
+  // feature: FILE-01, FILE-04
   it("assigns the same hierarchy ids each time a v4 document is opened", () => {
     const raw = {
       schemaVersion: 4,
@@ -222,6 +230,7 @@ describe("validateSchedule v4", () => {
     expect(opened.canonicalJson).toBe(first.canonicalJson);
   });
 
+  // feature: FILE-01
   it("picks another hierarchy id when the name-derived id is already used", () => {
     const taken = uuidV5(HIERARCHY_ID_NAMESPACE, "category\0c");
     const item = task("committed");
@@ -240,6 +249,7 @@ describe("validateSchedule v4", () => {
     );
   });
 
+  // feature: FILE-01
   it("rejects a category id that duplicates a milestone id", () => {
     const id = "a1000001-0000-4000-8000-000000000009";
     const result = validateSchedule({
@@ -267,6 +277,7 @@ describe("validateSchedule v4", () => {
     );
   });
 
+  // feature: FILE-01
   it("rejects a group id that duplicates its category id", () => {
     const id = "c1000001-0000-4000-8000-000000000009";
     const result = validateSchedule({
@@ -290,6 +301,7 @@ describe("validateSchedule v4", () => {
     ).toBe(true);
   });
 
+  // feature: FILE-01
   it("rejects a category id that duplicates a task id", () => {
     const shared = "b1000001-0000-4000-8000-000000000009";
     const first = task("committed");
@@ -470,6 +482,7 @@ const v8Categories = [
 ];
 
 describe("migrateScheduleV8ToV9", () => {
+  // feature: FILE-01, FILE-04
   it("only bumps schemaVersion", () => {
     const raw = { schemaVersion: 8, title: "x", milestoneGroups: [], milestones: [], categories: [] };
     expect(migrateScheduleV8ToV9(raw)).toEqual({ ...raw, schemaVersion: 9 });
@@ -478,6 +491,7 @@ describe("migrateScheduleV8ToV9", () => {
 });
 
 describe("validateSchedule v8 files", () => {
+  // feature: FILE-01, FILE-04
   it("canonicalizes to v9 without content change besides version", () => {
     const raw = JSON.stringify({
       schemaVersion: 8,

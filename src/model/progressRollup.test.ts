@@ -33,18 +33,21 @@ function category(id: string, groups: TaskGroup[]): Category {
 }
 
 describe("taskProgressForRollup", () => {
+  // feature: VIEW-03
   it("counts done as 100 without changing stored progress", () => {
     const t = task({ status: "done", progress: 0 });
     expect(taskProgressForRollup(t)).toBe(100);
     expect(t.progress).toBe(0);
   });
 
+  // feature: VIEW-03
   it("uses not-started progress as-is", () => {
     expect(taskProgressForRollup(task({ status: "not-started", progress: 40 }))).toBe(
       40,
     );
   });
 
+  // feature: VIEW-03
   it("uses in-progress progress from the field", () => {
     expect(
       taskProgressForRollup(task({ status: "in-progress", progress: 30 })),
@@ -53,6 +56,7 @@ describe("taskProgressForRollup", () => {
 });
 
 describe("averageTaskProgress", () => {
+  // feature: VIEW-03
   it("does not weight by schedule duration", () => {
     const short = task({
       id: "s",
@@ -70,6 +74,7 @@ describe("averageTaskProgress", () => {
     expect(averageTaskProgress([short, long])).toBe(50);
   });
 
+  // feature: VIEW-03
   it("rounds to an integer and keeps zero", () => {
     expect(averageTaskProgress([task({ progress: 0 }), task({ progress: 1 })])).toBe(
       1,
@@ -102,6 +107,7 @@ describe("groupRollupPercent", () => {
 });
 
 describe("categoryRollupPercent", () => {
+  // feature: VIEW-03
   it("averages tasks not group percents", () => {
     const cat = category("c", [
       group("g1", [task({ id: "t1", progress: 0 })]),
@@ -121,6 +127,7 @@ describe("categoryRollupPercent", () => {
     expect(groupPercentAverage).toBe(50);
   });
 
+  // feature: VIEW-03
   it("includes tasks in groups that would not appear as rows", () => {
     const hiddenTask = task({
       id: "hidden",

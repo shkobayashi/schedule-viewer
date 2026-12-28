@@ -12,6 +12,7 @@ const TASK_B = "b" as ScheduleId;
 const TASK_C = "c" as ScheduleId;
 
 describe("excelConnectionCurvesForExport", () => {
+  // feature: EXPORT-05
   it("includes a visible connection curve", () => {
     const connections: TaskConnection[] = [
       { taskIds: [TASK_A, TASK_B], label: "関係" },
@@ -36,6 +37,7 @@ describe("excelConnectionCurvesForExport", () => {
     ]);
   });
 
+  // feature: EXPORT-05
   it("omits a connection when one task is hidden", () => {
     const connections: TaskConnection[] = [
       { taskIds: [TASK_A, TASK_B], label: "関係" },
@@ -53,6 +55,7 @@ describe("excelConnectionCurvesForExport", () => {
     ).toEqual([]);
   });
 
+  // feature: EXPORT-05
   it("uses light arc color when the app is dark", () => {
     expect(excelConnectionCurveStrokeRgb()).toBe(
       paletteFor("light").chart.connectionArc.replace("#", ""),
@@ -63,6 +66,7 @@ describe("excelConnectionCurvesForExport", () => {
     );
   });
 
+  // feature: EXPORT-05
   it("includes the connection label", () => {
     const connections: TaskConnection[] = [
       { taskIds: [TASK_A, TASK_B], label: "表示される言葉" },
@@ -78,6 +82,7 @@ describe("excelConnectionCurvesForExport", () => {
     expect(curves[0]?.label).toBe("表示される言葉");
   });
 
+  // feature: EXPORT-05
   it("uses light label color when the app is dark", () => {
     expect(excelConnectionCurveLabelTextRgb()).toBe(
       paletteFor("light").chart.connectionArcLabel.replace("#", ""),

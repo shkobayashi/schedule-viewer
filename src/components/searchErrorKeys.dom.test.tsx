@@ -178,6 +178,7 @@ afterEach(() => {
 });
 
 describe("search and filter chrome", () => {
+  // feature: FILTER-01
   it("keeps only tasks whose name contains the query", () => {
     mount({ scheduleDocument: loadRegressionSchedule("smoke.schedule.json") });
     fireEvent.change(screen.getByLabelText("タスク名で検索"), {
@@ -188,6 +189,7 @@ describe("search and filter chrome", () => {
     expect(screen.getByRole("button", { name: "タスク名: 「設計」" })).toBeInTheDocument();
   });
 
+  // feature: FILTER-01, FILTER-08
   it("keeps lineage when every filter chip is cleared", () => {
     mount({
       scheduleDocument: loadRegressionSchedule("full.schedule.json"),
@@ -214,6 +216,7 @@ describe("search and filter chrome", () => {
     expect(rowLabels()).not.toContain("やること付き");
   });
 
+  // feature: FILTER-01
   it("focuses the search field and selects its text on ctrl+f", () => {
     mount({ scheduleDocument: loadRegressionSchedule("smoke.schedule.json") });
     const search = screen.getByLabelText("タスク名で検索");
@@ -224,6 +227,7 @@ describe("search and filter chrome", () => {
     expect(search).toHaveProperty("selectionEnd", 2);
   });
 
+  // feature: FILTER-03
   it("filters assignees from the panel and clears one chip", () => {
     mount({
       scheduleDocument: loadRegressionSchedule("full.schedule.json"),
@@ -254,6 +258,7 @@ describe("search and filter chrome", () => {
     expect(rowLabels()).toContain("調査");
   });
 
+  // feature: FILTER-02
   it("filters notes from the note search field", () => {
     mount({ scheduleDocument: loadRegressionSchedule("smoke.schedule.json") });
     fireEvent.change(screen.getByLabelText("検索の対象"), { target: { value: "note" } });
@@ -264,6 +269,7 @@ describe("search and filter chrome", () => {
     expect(screen.getByRole("button", { name: "ノート: 「回帰確認用」" })).toBeInTheDocument();
   });
 
+  // feature: FILTER-05
   it("keeps only overdue tasks from the due menu", () => {
     const scheduleDocument = clone(loadRegressionSchedule("smoke.schedule.json"));
     taskIn(scheduleDocument, DESIGN).end = "2026-04-20";
@@ -276,6 +282,7 @@ describe("search and filter chrome", () => {
     expect(chip("期限: 期限超過")).toBeInTheDocument();
   });
 
+  // feature: FILTER-06
   it("keeps broken-link endpoints from the relation menu", () => {
     const scheduleDocument = clone(loadRegressionSchedule("smoke.schedule.json"));
     taskIn(scheduleDocument, DESIGN).start = "2026-04-02";
@@ -288,6 +295,7 @@ describe("search and filter chrome", () => {
     expect(screen.getByRole("button", { name: "前後: 破綻のみ" })).toBeInTheDocument();
   });
 
+  // feature: FILTER-08
   it("toggles lineage from the toolbar and the task menu", () => {
     mount({ scheduleDocument: loadRegressionSchedule("smoke.schedule.json") });
     clickTask(DESIGN);
@@ -311,6 +319,7 @@ describe("search and filter chrome", () => {
     expect(chip(/系統: 設計（繋がりも）/)).toBeInTheDocument();
   });
 
+  // feature: FILTER-04, FILTER-09
   it("hides a finished group and still offers it when adding", () => {
     const scheduleDocument = clone(loadRegressionSchedule("smoke.schedule.json"));
     for (const task of scheduleDocument.categories[0].groups[0].tasks) {
@@ -339,6 +348,7 @@ describe("search and filter chrome", () => {
     expect(screen.getByRole("option", { name: "前半" })).toBeInTheDocument();
   });
 
+  // feature: FILTER-10
   it("filters confidence and clears the selection", () => {
     mount({ scheduleDocument: loadRegressionSchedule("smoke.schedule.json") });
     clickTask(SURVEY);
@@ -354,6 +364,7 @@ describe("search and filter chrome", () => {
     expect(rowLabels()).toEqual(["計画", "前半", "調査", "期限超過の作業"]);
   });
 
+  // feature: FILTER-12
   it("filters tags and clears one chip without clearing lineage", () => {
     const scheduleDocument = clone(loadRegressionSchedule("full.schedule.json"));
     taskIn(scheduleDocument, SURVEY).tags = ["別タグ"];
@@ -392,6 +403,7 @@ describe("search and filter chrome", () => {
     );
   });
 
+  // feature: FILTER-12
   it("drops tag selection when the file is opened again", () => {
     const scheduleDocument = loadRegressionSchedule("full.schedule.json");
     const ref = mount({ scheduleDocument });
@@ -407,6 +419,7 @@ describe("search and filter chrome", () => {
     expect(rowLabels()).toContain("やること付き");
   });
 
+  // feature: FILTER-12
   it("keeps only tagged tasks when every file tag is selected", () => {
     mount({ scheduleDocument: loadRegressionSchedule("full.schedule.json") });
     openFilter();
@@ -416,12 +429,14 @@ describe("search and filter chrome", () => {
     expect(rowLabels()).not.toContain("調査");
   });
 
+  // feature: FILTER-12
   it("keeps tasks with no tag when none are selected", () => {
     mount({ scheduleDocument: loadRegressionSchedule("full.schedule.json") });
     expect(rowLabels()).toContain("調査");
     expect(rowLabels()).toContain("設計");
   });
 
+  // feature: FILTER-12
   it("scrolls only the tag list and restores hidden checks", () => {
     const scheduleDocument = clone(loadRegressionSchedule("smoke.schedule.json"));
     taskIn(scheduleDocument, SURVEY).tags = ["あ", "い", "う", "え", "お", "か", "き", "く", "け"];
@@ -458,6 +473,7 @@ describe("search and filter chrome", () => {
     );
   });
 
+  // feature: FILTER-12
   it("shows that there are no tags and hides the clear button", () => {
     const scheduleDocument = clone(loadRegressionSchedule("smoke.schedule.json"));
     delete taskIn(scheduleDocument, DESIGN).tags;
@@ -468,6 +484,7 @@ describe("search and filter chrome", () => {
     expect(screen.queryByRole("button", { name: "タグの選択を外す" })).not.toBeInTheDocument();
   });
 
+  // feature: FILTER-12
   it("clears only the tag selection from the tag button", () => {
     const scheduleDocument = clone(loadRegressionSchedule("full.schedule.json"));
     taskIn(scheduleDocument, SURVEY).tags = ["別タグ"];
@@ -493,6 +510,7 @@ describe("search and filter chrome", () => {
     expect(input).toHaveValue("回帰");
   });
 
+  // feature: FILTER-12
   it("drops a deleted tag from the selection", () => {
     mount({ scheduleDocument: loadRegressionSchedule("full.schedule.json") });
     openFilter();
@@ -504,6 +522,7 @@ describe("search and filter chrome", () => {
     expect(screen.queryByRole("button", { name: "タグ: 回帰" })).not.toBeInTheDocument();
   });
 
+  // feature: FILTER-13
   it("scrolls field-filter rows inside the panel", () => {
     mount({
       scheduleDocument: loadExampleSchedule("fields.schedule.json"),
@@ -529,6 +548,7 @@ describe("search and filter chrome", () => {
     expect(screen.getByLabelText("日付を選ぶ")).toBeInTheDocument();
   });
 
+  // feature: FILTER-07, FILTER-12, FILTER-13, EDIT-08
   it("drives field, tag, and mark keyboards and the remaining toolbar actions", () => {
     mount({
       scheduleDocument: loadRegressionSchedule("smoke.schedule.json"),
@@ -685,6 +705,7 @@ describe("diff, menu, and command palette", () => {
     diffText: "差分の全文",
   };
 
+  // feature: FILE-07
   it("leaves task selection still while the diff list is focused", () => {
     mount(diffProps);
     clickTask(SURVEY);
@@ -702,6 +723,7 @@ describe("diff, menu, and command palette", () => {
     expect(selection()).toBe(DESIGN);
   });
 
+  // feature: FILE-07
   it("focuses the diff list from the keyboard and the chart from a click", async () => {
     mount(diffProps);
     const handle = screen.getByRole("button", { name: "差分" });
@@ -715,6 +737,7 @@ describe("diff, menu, and command palette", () => {
     expect(screen.getByLabelText("チャート")).toHaveFocus();
   });
 
+  // feature: FILE-07, NAV-07
   it("copies the diff text without opening the column", async () => {
     const writeText = vi.fn(async () => undefined);
     Object.defineProperty(navigator, "clipboard", {
@@ -738,6 +761,7 @@ describe("diff, menu, and command palette", () => {
     expect(writeText).toHaveBeenCalledTimes(2);
   });
 
+  // feature: FILE-01
   it("moves the menu with arrows home and end and closes it with escape", async () => {
     mount({ scheduleDocument: loadRegressionSchedule("smoke.schedule.json") });
     fireEvent.click(screen.getByTitle("メニュー"));
@@ -756,6 +780,7 @@ describe("diff, menu, and command palette", () => {
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
 
+  // feature: NAV-07
   it("opens and closes the command palette without the guide", async () => {
     mount({ scheduleDocument: loadRegressionSchedule("smoke.schedule.json") });
     press(window, { key: "k", ctrlKey: true });
@@ -767,6 +792,7 @@ describe("diff, menu, and command palette", () => {
 });
 
 describe("keyboard paths", () => {
+  // feature: NAV-01
   it("scrolls the chart with ctrl+arrow and leaves a bare arrow to the field", () => {
     mount({ scheduleDocument: loadRegressionSchedule("smoke.schedule.json") });
     const search = screen.getByLabelText("タスク名で検索");
@@ -793,6 +819,7 @@ describe("keyboard paths", () => {
     expect(scroll().x).toBeGreaterThan(before);
   });
 
+  // feature: NAV-06
   it("changes the sidebar width with arrows and scrolls with ctrl+arrow", () => {
     mount({ scheduleDocument: loadRegressionSchedule("smoke.schedule.json") });
     const separator = screen.getByRole("separator", { name: "タスク一覧の幅" });
@@ -815,6 +842,7 @@ describe("keyboard paths", () => {
     expect(scroll().x).toBe(scrollBeforeShift);
   });
 
+  // feature: NAV-02
   it("opens the shortcut list from keys and the menu but not from search", () => {
     mount({ scheduleDocument: loadRegressionSchedule("smoke.schedule.json") });
     press(window, { key: "?", shiftKey: false });
@@ -833,6 +861,7 @@ describe("keyboard paths", () => {
     expect(screen.queryByRole("dialog", { name: "ショートカット" })).not.toBeInTheDocument();
   });
 
+  // feature: NAV-08
   it("opens the guide and moves to the shortcut list", () => {
     mount({ scheduleDocument: loadRegressionSchedule("smoke.schedule.json") });
     fireEvent.click(screen.getByRole("button", { name: "案内" }));
@@ -858,6 +887,7 @@ describe("keyboard paths", () => {
     expect(screen.getByRole("dialog", { name: "ショートカット" })).toBeInTheDocument();
   });
 
+  // feature: EDIT-01, NAV-01
   it("moves selection along tasks and reveals only off-screen rows", () => {
     mount({
       scheduleDocument: loadRegressionSchedule("long.schedule.json"),
@@ -874,6 +904,7 @@ describe("keyboard paths", () => {
     expect(selection()).toBe(first);
   });
 
+  // feature: EDIT-04
   it("focuses the detail name on enter unless search is focused", () => {
     mount({ scheduleDocument: loadRegressionSchedule("smoke.schedule.json") });
     clickTask(DESIGN);
@@ -885,6 +916,7 @@ describe("keyboard paths", () => {
     expect(search).toHaveFocus();
   });
 
+  // feature: EDIT-04, EDIT-14
   it("keeps a duplicate unsaved while composing and closes it with escape", () => {
     mount({ scheduleDocument: loadRegressionSchedule("smoke.schedule.json") });
     clickTask(DESIGN);
@@ -907,6 +939,7 @@ describe("keyboard paths", () => {
     expect(rowLabels().filter((label) => label === "設計")).toHaveLength(before);
   });
 
+  // feature: EDIT-06
   it("opens the note with ctrl+n and shows the shortcut", () => {
     mount({ scheduleDocument: loadRegressionSchedule("smoke.schedule.json") });
     press(window, { key: "n", ctrlKey: true });
@@ -927,6 +960,7 @@ describe("keyboard paths", () => {
     expect(screen.getByRole("menuitem", { name: /ノート/ })).toHaveTextContent("Ctrl+N");
   });
 
+  // feature: EDIT-07, EDIT-08, EDIT-14, EDIT-15, NAV-07
   it("opens add dialogs from shortcuts and skips them while typing or linking", async () => {
     mount({ scheduleDocument: loadRegressionSchedule("smoke.schedule.json") });
     for (const scheme of ["light", "dark"] as const) {
@@ -974,6 +1008,7 @@ describe("keyboard paths", () => {
     expect(screen.getByRole("option", { name: /マイルストンを追加/ })).toBeInTheDocument();
   });
 
+  // feature: EDIT-09
   it("opens delete confirmation unless search is focused", () => {
     mount({ scheduleDocument: loadRegressionSchedule("smoke.schedule.json") });
     clickTask(DESIGN);
@@ -988,6 +1023,7 @@ describe("keyboard paths", () => {
     expect(rowLabels()).toContain("設計");
   });
 
+  // feature: EDIT-10
   it("undoes and redoes a move unless search is focused", () => {
     mount({ scheduleDocument: loadRegressionSchedule("smoke.schedule.json") });
     clickTask(DESIGN);
@@ -1000,6 +1036,7 @@ describe("keyboard paths", () => {
     expect(screen.getAllByRole("heading", { name: "回帰確認" }).length).toBeGreaterThan(0);
   });
 
+  // feature: EDIT-04
   it("cuts copies pastes and selects all in the name field", () => {
     mount({ scheduleDocument: loadRegressionSchedule("smoke.schedule.json") });
     clickTask(DESIGN);
@@ -1027,6 +1064,7 @@ describe("keyboard paths", () => {
     expect(name).toHaveValue("設計メモ");
   });
 
+  // feature: EDIT-04, EDIT-21
   it("does not commit name note or hierarchy fields while composing", () => {
     mount({
       scheduleDocument: loadRegressionSchedule("smoke.schedule.json"),
@@ -1056,6 +1094,7 @@ describe("keyboard paths", () => {
     expect(screen.getAllByRole("heading", { name: "回帰確認" }).length).toBeGreaterThan(0);
   });
 
+  // feature: FILTER-01
   it("clears the selection when the name query changes", () => {
     mount({ scheduleDocument: loadRegressionSchedule("full.schedule.json") });
     clickTask(DESIGN);
@@ -1069,6 +1108,7 @@ describe("keyboard paths", () => {
 });
 
 describe("error display", () => {
+  // feature: FILE-01
   it("keeps the open schedule when a broken file is rejected", () => {
     mount({
       scheduleDocument: loadRegressionSchedule("smoke.schedule.json"),
@@ -1082,6 +1122,7 @@ describe("error display", () => {
     expect(rowLabels()).toContain("設計");
   });
 
+  // feature: VIEW-13
   it("shows unknown assignees and leaves unassigned tasks", () => {
     mount({ scheduleDocument: loadRegressionSchedule("full.schedule.json") });
     const sidebar = document.querySelector(".sidebar");
@@ -1094,6 +1135,7 @@ describe("error display", () => {
     expect(overdue?.textContent).toContain("未割当");
   });
 
+  // feature: EDIT-04, EDIT-06, EDIT-07, EDIT-08, EDIT-09, EDIT-21
   it("walks save on the edit dialogs", async () => {
     mount({ scheduleDocument: loadRegressionSchedule("smoke.schedule.json") });
     clickTask(DESIGN);
@@ -1142,6 +1184,7 @@ describe("error display", () => {
     expect(screen.queryByRole("dialog", { name: "階層" })).toBeNull();
   });
 
+  // feature: SET-03
   it("shows the calendar error and keeps the schedule", () => {
     mount({
       scheduleDocument: loadRegressionSchedule("smoke.schedule.json"),

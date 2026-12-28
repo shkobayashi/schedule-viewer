@@ -37,6 +37,7 @@ function writeMinimalSourceTree(root) {
   }
 }
 
+// feature: SET-05
 test("how-to manual bundle matches stripped sources and exact six files", () => {
   const errors = assertHowToManualBundleFresh(repoRoot);
   assert.deepEqual(
@@ -55,6 +56,7 @@ test("how-to manual bundle matches stripped sources and exact six files", () => 
   );
 });
 
+// feature: SET-05
 test("assertHowToManualBundleState rejects missing file", () => {
   const root = tempRepoRoot();
   writeMinimalSourceTree(root);
@@ -71,6 +73,7 @@ test("assertHowToManualBundleState rejects missing file", () => {
   assert.ok(errors.some((e) => e.includes("missing bundled file manual/privacy.md")));
 });
 
+// feature: SET-05
 test("assertHowToManualBundleState rejects extra file", () => {
   const root = tempRepoRoot();
   writeMinimalSourceTree(root);
@@ -85,6 +88,7 @@ test("assertHowToManualBundleState rejects extra file", () => {
   assert.ok(errors.some((e) => e.includes("unexpected bundled file manual/extra.md")));
 });
 
+// feature: SET-05
 test("assertHowToManualBundleState rejects extra directory", () => {
   const root = tempRepoRoot();
   writeMinimalSourceTree(root);
@@ -100,6 +104,7 @@ test("assertHowToManualBundleState rejects extra directory", () => {
   );
 });
 
+// feature: SET-05
 test("assertHowToManualBundleState rejects stale content", () => {
   const root = tempRepoRoot();
   writeMinimalSourceTree(root);
@@ -114,6 +119,7 @@ test("assertHowToManualBundleState rejects stale content", () => {
   assert.ok(errors.some((e) => e.includes("stale bundled file manual/tutorial.md")));
 });
 
+// feature: SET-05
 test("assertHowToManualBundleState rejects leftover image tokens", () => {
   const root = tempRepoRoot();
   writeMinimalSourceTree(root);
@@ -131,6 +137,7 @@ test("assertHowToManualBundleState rejects leftover image tokens", () => {
   );
 });
 
+// feature: SET-05
 test("strip removes image tokens from features sample", () => {
   const expected = buildHowToManualFromSources(repoRoot).get("features.md");
   assert.ok(expected);
@@ -139,22 +146,26 @@ test("strip removes image tokens from features sample", () => {
   assert.equal(stripped, "text  end");
 });
 
+// feature: SET-05
 test("declared citations in SKILL and questions use known manual slugs", () => {
   const errors = validateDeclaredCitations(repoRoot);
   assert.deepEqual(errors, [], errors.join("\n"));
 });
 
+// feature: SET-05
 test("docs how-to-questions has eight fixed question headings", () => {
   const errors = validateHowToQuestionHeadings(repoRoot);
   assert.deepEqual(errors, [], errors.join("\n"));
   assert.equal(HOW_TO_QUESTION_HEADINGS.length, 8);
 });
 
+// feature: SET-05
 test("features.md#設定 is a valid citation", () => {
   const slugSets = manualSlugSetsFromBundle(repoRoot);
   assert.equal(validateCitation("features.md", "設定", slugSets), null);
 });
 
+// feature: SET-05
 test("features.md#この見出しは無い is rejected", () => {
   const slugSets = manualSlugSetsFromBundle(repoRoot);
   const err = validateCitation("features.md", "この見出しは無い", slugSets);
@@ -162,6 +173,7 @@ test("features.md#この見出しは無い is rejected", () => {
   assert.ok(err?.includes("この見出しは無い"));
 });
 
+// feature: SET-05
 test("features.md heading ファイルを開く・保存する uses slug ファイルを開く保存する", () => {
   const slugSets = manualSlugSetsFromBundle(repoRoot);
   assert.ok(
@@ -173,6 +185,7 @@ test("features.md heading ファイルを開く・保存する uses slug ファ�
   );
 });
 
+// feature: SET-05
 test("duplicate manual headings use github-slugger -1 suffix", () => {
   const markdown = "## 設定\n\n## 設定\n";
   const slugs = buildSlugSet(markdown);
@@ -190,6 +203,7 @@ test("backslash-qualified citation manual\\features.md#設定 is rejected", () =
   assert.equal(extractAllFileHeadingCitations(sample).length, 1);
 });
 
+// feature: SET-05
 test("slash-qualified citation manual/features.md#設定 is rejected", () => {
   const slugSets = manualSlugSetsFromBundle(repoRoot);
   const sample = "参照は manual/features.md#設定 です。";
@@ -199,6 +213,7 @@ test("slash-qualified citation manual/features.md#設定 is rejected", () => {
   assert.equal(extractAllFileHeadingCitations(sample).length, 1);
 });
 
+// feature: SET-05
 test("unknown file bogus.md#foo is rejected", () => {
   const slugSets = manualSlugSetsFromBundle(repoRoot);
   const errors = validateCitationReferences(
@@ -209,6 +224,7 @@ test("unknown file bogus.md#foo is rejected", () => {
   assert.ok(errors.some((e) => e.includes("unknown file bogus.md")));
 });
 
+// feature: SET-05
 test("extractFileHeadingCitations finds citations in markdown", () => {
   const sample = "参照は features.md#設定 と tutorial.md#チュートリアル です。";
   const cites = extractFileHeadingCitations(sample);

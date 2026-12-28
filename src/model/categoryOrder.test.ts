@@ -66,6 +66,7 @@ function sample(): Category[] {
 }
 
 describe("reorderCategories", () => {
+  // feature: EDIT-16
   it("moves a category and keeps its groups", () => {
     const cats = sample();
     const next = reorderCategories(cats, CAT_C, 0);
@@ -74,11 +75,13 @@ describe("reorderCategories", () => {
     expect(cats.map((item) => item.id)).toEqual([CAT_A, CAT_B, CAT_C]);
   });
 
+  // feature: EDIT-16
   it("returns the same array when the index is unchanged", () => {
     const cats = sample();
     expect(reorderCategories(cats, CAT_B, 1)).toBe(cats);
   });
 
+  // feature: EDIT-16
   it("places a category at the insert index from the original spans", () => {
     const cats = sample();
     const rows = computeVisibleRows(cats, filters, new Set(), "2026-04-01", null);
@@ -91,6 +94,7 @@ describe("reorderCategories", () => {
 });
 
 describe("visibleCategorySpans", () => {
+  // feature: EDIT-16
   it("returns spans when every category is visible", () => {
     const cats = sample();
     const rows = computeVisibleRows(cats, filters, new Set(), "2026-04-01", null);
@@ -100,6 +104,7 @@ describe("visibleCategorySpans", () => {
     expect(canReorderCategory(cats, CAT_B, rows, 32)).toBe(true);
   });
 
+  // feature: EDIT-16
   it("returns spans when a category is collapsed", () => {
     const cats = sample();
     const rows = computeVisibleRows(
@@ -117,6 +122,7 @@ describe("visibleCategorySpans", () => {
     ]);
   });
 
+  // feature: EDIT-16
   it("returns null when a category is filtered out", () => {
     const cats = sample();
     const rows = computeVisibleRows(
@@ -130,6 +136,7 @@ describe("visibleCategorySpans", () => {
     expect(canReorderCategory(cats, CAT_A, rows, 32)).toBe(false);
   });
 
+  // feature: EDIT-16
   it("returns spans when a category has only empty groups", () => {
     const cats = sample();
     cats[1] = { ...cats[1], groups: [{ ...cats[1].groups[0], tasks: [] }] };
@@ -149,20 +156,24 @@ describe("insertIndexForCategoryReorder", () => {
     { id: CAT_C, y: 192, endY: 288 },
   ];
 
+  // feature: EDIT-16
   it("inserts before the first category", () => {
     expect(insertIndexForCategoryReorder(10, spans, CAT_B)).toBe(0);
   });
 
+  // feature: EDIT-16
   it("inserts after the last category", () => {
     expect(insertIndexForCategoryReorder(250, spans, CAT_B)).toBe(2);
   });
 
+  // feature: EDIT-16
   it("inserts between categories", () => {
     expect(insertIndexForCategoryReorder(100, spans, CAT_B)).toBe(1);
   });
 });
 
 describe("categoryBand", () => {
+  // feature: EDIT-16
   it("covers the full category stack", () => {
     const band = categoryBand([
       { id: CAT_A, y: 0, endY: 96 },
@@ -181,6 +192,7 @@ describe("categoryInsertMarkerY", () => {
     { id: CAT_B, y: 96, endY: 192 },
   ];
 
+  // feature: EDIT-16
   it("places the marker at the category boundary", () => {
     expect(categoryInsertMarkerY(0, spans)).toBe(0);
     expect(categoryInsertMarkerY(1, spans)).toBe(96);
@@ -189,6 +201,7 @@ describe("categoryInsertMarkerY", () => {
 });
 
 describe("categoryIndex", () => {
+  // feature: EDIT-16
   it("finds the category index", () => {
     expect(categoryIndex(sample(), CAT_C)).toBe(2);
     expect(categoryIndex(sample(), "missing")).toBeNull();

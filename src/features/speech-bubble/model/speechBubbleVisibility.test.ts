@@ -42,6 +42,7 @@ const bubbles: SpeechBubble[] = [
 ];
 
 describe("speechBubbleVisibility", () => {
+  // feature: EDIT-24
   it("visibleSpeechBubbleCount_isZeroWhenHidden", () => {
       const hiddenEnv = sidebarBubbleLayoutEnvForVisibleRows(rows, {
       bubblesHidden: true,
@@ -51,6 +52,7 @@ describe("speechBubbleVisibility", () => {
     expect(visibleSpeechBubbleCount(bubbles, visibleEnv, rows)).toBe(1);
   });
 
+  // feature: EXPORT-01, EDIT-24
   // spec: EXPORT-01-HIDDEN-OMIT
   it("speechBubblesForExport_returnsEmptyWhenHidden", () => {
     const hiddenEnv = sidebarBubbleLayoutEnvForVisibleRows(rows, {
@@ -61,6 +63,7 @@ describe("speechBubbleVisibility", () => {
     expect(speechBubblesForExport(bubbles, visibleEnv, rows)).toEqual(bubbles);
   });
 
+  // feature: EXPORT-01, EDIT-24
   it("speechBubblesForExport_omitsChildHiddenWithParent", () => {
     const chain: SpeechBubble[] = [
       bubbles[0]!,

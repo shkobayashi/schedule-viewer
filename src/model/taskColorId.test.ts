@@ -17,14 +17,17 @@ const base: Task = {
 };
 
 describe("applyTaskColorId", () => {
+  // feature: EDIT-04, EDIT-14, VIEW-14
   it("keeps colorId when patch omits the key", () => {
     expect(applyTaskColorId(base, {})).toEqual(base);
   });
 
+  // feature: EDIT-04, EDIT-14, VIEW-14
   it("sets colorId from patch", () => {
     expect(applyTaskColorId(base, { colorId: "wait" }).colorId).toBe("wait");
   });
 
+  // feature: EDIT-04, EDIT-14, VIEW-14
   it("removes colorId when patch is null", () => {
     const next = applyTaskColorId(base, { colorId: null });
     expect("colorId" in next).toBe(false);

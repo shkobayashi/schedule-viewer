@@ -75,6 +75,7 @@ function task(
 }
 
 describe("built-in statuses", () => {
+  // feature: SET-08, VIEW-02
   it("keeps the ids and roles of the old three values", () => {
     expect(BUILTIN_STATUS_ITEMS.map((s) => [s.id, s.role])).toEqual([
       ["not-started", "not-started"],
@@ -83,12 +84,14 @@ describe("built-in statuses", () => {
     ]);
   });
 
+  // feature: SET-08
   it("validates as a statuses document", () => {
     expect(validateStatuses(BUILTIN_STATUSES).ok).toBe(true);
   });
 });
 
 describe("status lookups", () => {
+  // feature: SET-08, VIEW-02
   it("shows the id of an unknown status and treats it as neutral", () => {
     expect(statusLabel(custom, "mystery")).toBe("mystery");
     expect(isDoneStatus(custom, "mystery")).toBe(false);
@@ -97,6 +100,7 @@ describe("status lookups", () => {
     );
   });
 
+  // feature: VIEW-05
   it("reads done from the item role", () => {
     expect(isDoneStatus(custom, "done")).toBe(true);
     expect(isDoneStatus(custom, "shipped")).toBe(true);
@@ -104,6 +108,7 @@ describe("status lookups", () => {
     expect(isDoneStatus(custom, "parked")).toBe(false);
   });
 
+  // feature: SET-08
   it("picks not-started as the default, else the first non-done item", () => {
     expect(defaultStatusId(custom)).toBe("not-started");
     expect(defaultStatusId([shipped, review])).toBe("review");
@@ -111,6 +116,7 @@ describe("status lookups", () => {
     expect(defaultStatusId([shipped])).toBe("shipped");
   });
 
+  // feature: VIEW-02
   it("picks the label color with the higher contrast", () => {
     expect(labelColorOn("#247A55", "#FFFFFF", "#1F2937")).toBe("#FFFFFF");
     expect(labelColorOn("#E2E6ED", "#FFFFFF", "#1F2937")).toBe("#1F2937");
@@ -120,6 +126,7 @@ describe("status lookups", () => {
 describe("overdue and bar colors", () => {
   const today = "2026-01-07";
 
+  // feature: VIEW-05
   it("marks only not-started and started overdue after end", () => {
     expect(isOverdue(task("not-started"), today, custom)).toBe(true);
     expect(isOverdue(task("in-progress"), today, custom)).toBe(true);
@@ -130,10 +137,12 @@ describe("overdue and bar colors", () => {
     expect(isOverdue(task("parked"), today, custom)).toBe(false);
   });
 
+  // feature: VIEW-05
   it("does not mark a task ending today overdue", () => {
     expect(isOverdue(task("review", today), today, custom)).toBe(false);
   });
 
+  // feature: VIEW-05
   it("keeps the status fill when overdue and only reddens the border", () => {
     const chart = paletteFor("light").chart;
     const normal = barColors(task("review", "2026-01-09"), today, "light", custom);
@@ -144,6 +153,7 @@ describe("overdue and bar colors", () => {
     expect(late.border).toBe(chart.overdueOther.border);
   });
 
+  // feature: VIEW-02
   it("chooses a readable label color from the fill", () => {
     const chart = paletteFor("light").chart;
     expect(barLabelFill(task("done"), today, "light", custom)).toBe(
@@ -158,6 +168,7 @@ describe("overdue and bar colors", () => {
 describe("lightning line", () => {
   const today = "2026-01-07";
 
+  // feature: VIEW-07
   it("folds by role and period", () => {
     const before = { start: "2026-01-10", end: "2026-01-20" };
     const during = { start: "2026-01-01", end: "2026-01-10" };
@@ -202,6 +213,7 @@ describe("lightning line", () => {
     );
   });
 
+  // feature: VIEW-07
   it("keeps unknown ids at today in every period", () => {
     expect(lightningDate(task("mystery"), today, custom)).toBe(today);
     expect(
@@ -220,6 +232,7 @@ describe("lightning line", () => {
     ).toBe(today);
   });
 
+  // feature: VIEW-07
   it("ignores progress", () => {
     const t = task("in-progress");
     expect(lightningDate(t, today, custom)).toBe("2026-01-05");
@@ -227,11 +240,13 @@ describe("lightning line", () => {
     expect(lightningDate(withProgress, today, custom)).toBe("2026-01-05");
   });
 
+  // feature: VIEW-07
   it("folds started tasks with a future start to the start date", () => {
     const future = { ...task("in-progress", "2026-02-01"), start: "2026-01-20" };
     expect(lightningDate(future, today, custom)).toBe("2026-01-20");
   });
 
+  // feature: VIEW-07
   it("does not place lightning past end when end is today", () => {
     const base = { start: "2026-01-01", end: today };
     expect(
@@ -256,6 +271,7 @@ describe("status filter", () => {
   const today = "2026-01-07";
   const filters = (status: string) => ({ ...DEFAULT_FILTERS, status });
 
+  // feature: FILTER-04
   it("drops only done items for not-done", () => {
     expect(
       taskMatchesFilter(task("shipped"), filters("not-done"), today, null, undefined, null, custom),
@@ -277,6 +293,7 @@ describe("status filter", () => {
     ).toBe(false);
   });
 
+  // feature: FILTER-04
   it("relaxes a status filter that hides a new task", () => {
     const relaxed = relaxFiltersForNewTask(
       filters("review"),
@@ -289,6 +306,7 @@ describe("status filter", () => {
     expect(relaxed.status).toBe("all");
   });
 
+  // feature: FILTER-04
   it("computes visible rows with the catalog", () => {
     const categories = [
       {
@@ -312,6 +330,7 @@ describe("status filter", () => {
 });
 
 describe("validateStatuses", () => {
+  // feature: SET-08
   it("rejects a duplicate id", () => {
     const result = validateStatuses({
       schemaVersion: 2,
@@ -320,6 +339,7 @@ describe("validateStatuses", () => {
     expect(result.ok).toBe(false);
   });
 
+  // feature: SET-08
   it("rejects a color that is not a 6 digit hex value", () => {
     const bad = {
       ...review,
@@ -328,6 +348,7 @@ describe("validateStatuses", () => {
     expect(validateStatuses({ schemaVersion: 2, statuses: [bad] }).ok).toBe(false);
   });
 
+  // feature: SET-08
   it("rejects an empty list and a missing description", () => {
     expect(validateStatuses({ schemaVersion: 2, statuses: [] }).ok).toBe(false);
     const noDescription: Record<string, unknown> = { ...review };

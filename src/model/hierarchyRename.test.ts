@@ -26,6 +26,7 @@ function categories(): Category[] {
 }
 
 describe("renameCategory", () => {
+  // feature: EDIT-13
   it("trims the name and keeps the id", () => {
     const result = renameCategory(categories(), CAT_A, "  詳細設計  ");
     expect(result.error).toBeNull();
@@ -33,6 +34,7 @@ describe("renameCategory", () => {
     expect(result.categories[0]).toMatchObject({ id: CAT_A, name: "詳細設計" });
   });
 
+  // feature: EDIT-13
   it("keeps the original name when the input is blank", () => {
     const before = categories();
     const result = renameCategory(before, CAT_A, "   ");
@@ -41,6 +43,7 @@ describe("renameCategory", () => {
     expect(result.categories[0]?.name).toBe("設計");
   });
 
+  // feature: EDIT-13
   it("rejects a duplicate category name", () => {
     const result = renameCategory(categories(), CAT_A, "開発");
     expect(result.error).toBe("カテゴリ名が重複しています");
@@ -50,12 +53,14 @@ describe("renameCategory", () => {
 });
 
 describe("renameGroup", () => {
+  // feature: EDIT-13
   it("rejects a duplicate name in the same category", () => {
     const result = renameGroup(categories(), GRP_A, "詳細");
     expect(result.error).toBe("同じカテゴリ内でグループ名が重複しています");
     expect(result.changed).toBe(false);
   });
 
+  // feature: EDIT-13
   it("allows the same group name in another category", () => {
     const result = renameGroup(
       categories(),
@@ -67,6 +72,7 @@ describe("renameGroup", () => {
     expect(result.categories[1]?.groups[0]?.name).toBe("詳細");
   });
 
+  // feature: EDIT-13
   it("keeps the original name when the input is blank", () => {
     const result = renameGroup(categories(), GRP_A, " ");
     expect(result.error).toBeNull();

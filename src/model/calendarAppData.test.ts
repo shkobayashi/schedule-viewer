@@ -34,6 +34,7 @@ afterEach(() => {
 });
 
 describe("calendar app storage", () => {
+  // feature: SET-03
   it("stores imported JSON under calendars and reads it back", async () => {
     installLocalStorage();
     await importCalendarCatalog("jp-2026", validCalendar, false);
@@ -45,6 +46,7 @@ describe("calendar app storage", () => {
     expect(settings.catalogs.map((c) => c.id)).toContain("jp-2026");
   });
 
+  // feature: SET-03, SET-03b
   it("keeps two catalogs when deleting one selection only clears the selected id", async () => {
     installLocalStorage();
     await importCalendarCatalog("a", validCalendar, false);
@@ -57,6 +59,7 @@ describe("calendar app storage", () => {
     expect(await readCalendarCatalog("b")).not.toBeNull();
   });
 
+  // feature: SET-03
   it("migrates legacy body and label keys once", async () => {
     installLocalStorage();
     memory.set("schedule-viewer/calendar/body", validCalendar);

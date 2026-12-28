@@ -18,6 +18,7 @@ describe("parseAutoUpdateEnabled", () => {
     expect(parseAutoUpdateEnabled("true")).toBe(false);
   });
 
+  // feature: SET-06
   it("treats on as enabled", () => {
     expect(parseAutoUpdateEnabled("on")).toBe(true);
   });
@@ -49,6 +50,7 @@ const linuxContext = { isWindowsDesktop: false };
 const windowsContext = { isWindowsDesktop: true };
 
 describe("classifyUpdateCheckError", () => {
+  // feature: SET-06
   it("marks missing platform on mac as fail", () => {
     expect(
       classifyUpdateCheckError(
@@ -58,6 +60,7 @@ describe("classifyUpdateCheckError", () => {
     ).toBe("fail");
   });
 
+  // feature: SET-06
   it("marks missing windows platform on Windows as store redirect", () => {
     expect(
       classifyUpdateCheckError(
@@ -67,6 +70,7 @@ describe("classifyUpdateCheckError", () => {
     ).toBe("windows_store_redirect");
   });
 
+  // feature: SET-06
   it("marks missing platform on other OS as fail", () => {
     expect(
       classifyUpdateCheckError(

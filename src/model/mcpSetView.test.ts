@@ -29,6 +29,7 @@ describe("parseMcpSetViewPatch", () => {
     }
   });
 
+  // feature: MCP-01, FILTER-08
   it("accepts lineage with taskId and default includesConnections false", () => {
     const taskId = "00000000-0000-4000-8000-000000000001";
     const parsed = parseMcpSetViewPatch({
@@ -42,6 +43,7 @@ describe("parseMcpSetViewPatch", () => {
     });
   });
 
+  // feature: MCP-01, FILTER-08
   it("omits includesConnections false when lineage has only taskId", () => {
     const taskId = "00000000-0000-4000-8000-000000000002";
     const parsed = parseMcpSetViewPatch({ lineage: { taskId } });
@@ -54,6 +56,7 @@ describe("parseMcpSetViewPatch", () => {
     }
   });
 
+  // feature: MCP-01, FILTER-08
   it("accepts lineage clear with taskId null", () => {
     const parsed = parseMcpSetViewPatch({ lineage: { taskId: null } });
     expect(parsed).toEqual({
@@ -62,6 +65,7 @@ describe("parseMcpSetViewPatch", () => {
     });
   });
 
+  // feature: MCP-01, FILTER-08
   it("rejects includesConnections true without a starting task", () => {
     const parsed = parseMcpSetViewPatch({
       lineage: { includesConnections: true },
@@ -72,6 +76,7 @@ describe("parseMcpSetViewPatch", () => {
     });
   });
 
+  // feature: MCP-01, FILTER-08
   it("rejects includesConnections true when clearing lineage", () => {
     const parsed = parseMcpSetViewPatch({
       lineage: { taskId: null, includesConnections: true },
@@ -82,11 +87,13 @@ describe("parseMcpSetViewPatch", () => {
     });
   });
 
+  // feature: MCP-01, FILTER-08
   it("rejects malformed lineage object", () => {
     expect(parseMcpSetViewPatch({ lineage: [] }).ok).toBe(false);
     expect(parseMcpSetViewPatch({ lineage: {} }).ok).toBe(false);
   });
 
+  // feature: MCP-01, FILTER-13
   it("rejects hiddenMilestoneIds when an entry is not a string", () => {
     const parsed = parseMcpSetViewPatch({
       hiddenMilestoneIds: ["m1", 2],
@@ -99,11 +106,13 @@ describe("parseMcpSetViewPatch", () => {
     }
   });
 
+  // feature: MCP-01, FILTER-13
   it("accepts hiddenMilestoneIds as an empty array", () => {
     const parsed = parseMcpSetViewPatch({ hiddenMilestoneIds: [] });
     expect(parsed).toEqual({ ok: true, patch: { hiddenMilestoneIds: [] } });
   });
 
+  // feature: MCP-01, EDIT-24
   it("parseMcpSetViewPatch_acceptsCollapsedBubbleIds", () => {
     const parsed = parseMcpSetViewPatch({ collapsedBubbleIds: ["b1"] });
     expect(parsed).toEqual({
@@ -112,6 +121,7 @@ describe("parseMcpSetViewPatch", () => {
     });
   });
 
+  // feature: MCP-01, EDIT-24
   it("parseMcpSetViewPatch_acceptsBubblesHidden", () => {
     expect(parseMcpSetViewPatch({ bubblesHidden: true })).toEqual({
       ok: true,
@@ -162,6 +172,7 @@ describe("validateMcpSetViewLineageForApply", () => {
     milestones: [],
   };
 
+  // feature: MCP-01, FILTER-08
   it("rejects unknown lineage task without mutating apply path", () => {
     const result = validateMcpSetViewLineageForApply(
       {
@@ -178,6 +189,7 @@ describe("validateMcpSetViewLineageForApply", () => {
     });
   });
 
+  // feature: MCP-01, FILTER-08
   it("accepts lineage clear without a document task", () => {
     expect(
       validateMcpSetViewLineageForApply(
@@ -189,6 +201,7 @@ describe("validateMcpSetViewLineageForApply", () => {
 });
 
 describe("scrollYAfterFitToWidth", () => {
+  // feature: MCP-01
   it("keeps vertical scroll unchanged", () => {
     expect(scrollYAfterFitToWidth(120)).toBe(120);
     expect(scrollYAfterFitToWidth(0)).toBe(0);
@@ -200,6 +213,7 @@ describe("mergeMcpSetViewCollapsed", () => {
   const grp = "d1000001-0000-4000-8000-000000000001";
   const heading = "h1000001-0000-4000-8000-000000000001";
 
+  // feature: MCP-01
   it("leaves collapse unchanged when patch has no collapsed fields", () => {
     const current = new Set([
       categoryCollapseKey(cat),

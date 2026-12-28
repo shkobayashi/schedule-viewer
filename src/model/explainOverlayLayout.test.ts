@@ -91,6 +91,7 @@ describe("buildExplanationOverlayGeometry", () => {
     expect(geo.bodyBalloons[0]?.maxWidth).toBe(160);
   });
 
+  // feature: VIEW-16, MCP-01
   it("buildExplanationOverlayGeometry_keepsHoleRectWithCustomColor", () => {
     const rows = [taskRow("t1", 40)];
     const liveAnchors = buildTaskBarAnchorsForOverlay({
@@ -151,6 +152,7 @@ describe("buildExplanationOverlayGeometry", () => {
     ] as const;
 
     for (const { pxPerDay, rowHeight, barHeight, scrollX: sx } of cases) {
+      // feature: VIEW-16, MCP-01
       it(`buildExplanationOverlayGeometry_coloredHoleMatchesRenderer pxPerDay=${pxPerDay} rowHeight=${rowHeight}`, () => {
         const dateToXLocal = (d: Date) =>
           Math.floor((d.getTime() - timelineStart.getTime()) / 86400000) *
@@ -212,6 +214,7 @@ describe("buildExplanationOverlayGeometry", () => {
     }
   });
 
+  // feature: VIEW-16, MCP-01
   it("buildExplanationOverlayGeometry_clipsTaskBarToDate", () => {
     const rows = [taskRow("t1", 40)];
     const liveAnchors = buildTaskBarAnchorsForOverlay({
@@ -249,6 +252,7 @@ describe("buildExplanationOverlayGeometry", () => {
     expect(hole.width).toBeLessThanOrEqual(pxPerDay + 1);
   });
 
+  // feature: VIEW-16, MCP-01
   it("layoutExplanationBalloon_headerStaysWithinHeaderTop", () => {
     const dateToXContent = (d: Date) =>
       Math.floor((d.getTime() - timelineStart.getTime()) / 86400000) * pxPerDay;
@@ -286,6 +290,7 @@ describe("buildExplanationOverlayGeometry", () => {
     expect(rect.bottom).toBeLessThanOrEqual(headerHeight);
   });
 
+  // feature: VIEW-16, MCP-01
   it("buildExplanationOverlayGeometry_placesMilestoneMarkBalloonInBand", () => {
     const dateToXContent = (d: Date) =>
       Math.floor((d.getTime() - timelineStart.getTime()) / 86400000) * pxPerDay;
@@ -336,6 +341,7 @@ describe("buildExplanationOverlayGeometry", () => {
     expect(geo.bodyBalloons).toHaveLength(0);
   });
 
+  // feature: VIEW-16, MCP-01
   it("milestoneMarkBalloon_staysInVisibleOverlayAndPointsFromBelow", () => {
     const dateToXContent = (d: Date) =>
       Math.floor((d.getTime() - timelineStart.getTime()) / 86400000) * pxPerDay;
@@ -402,6 +408,7 @@ describe("buildExplanationOverlayGeometry", () => {
     expect(balloon.top).toBeGreaterThanOrEqual(anchorY);
   });
 
+  // feature: VIEW-16, MCP-01
   it("milestoneMarkBalloon_visibleInMultiRowBand", () => {
     const dateToXContent = (d: Date) =>
       Math.floor((d.getTime() - timelineStart.getTime()) / 86400000) * pxPerDay;
@@ -472,6 +479,7 @@ describe("buildExplanationOverlayGeometry", () => {
     expect(rect.bottom).toBeLessThanOrEqual(overlayHeight);
   });
 
+  // feature: VIEW-16, MCP-01
   it("layoutExplanationBalloon_prefersAboveWhenClear", () => {
     const rows = [taskRow("t1", 120)];
     const liveAnchors = buildTaskBarAnchorsForOverlay({
@@ -507,6 +515,7 @@ describe("buildExplanationOverlayGeometry", () => {
     expect(geo.bodyBalloons[0]?.placement).toBe("above");
   });
 
+  // feature: VIEW-16, MCP-01
   it("layoutExplanationBalloon_avoidsUpperBarLabel", () => {
     const upper = taskRow("upper", 16, "2026-01-05", "2026-01-05");
     upper.task.name = "要件定義書作成 佐藤";
@@ -627,6 +636,7 @@ describe("planExplanationOverlayScroll", () => {
     expect(plan!.scrollY).toBeGreaterThan(0);
   });
 
+  // feature: VIEW-16, MCP-01
   it("planExplanationOverlayScroll_dateOnlyAdjustsHorizontal", () => {
     const marks: ExplanationMark[] = [
       { date: "2026-01-20", kind: "ask", label: "?" },
@@ -651,6 +661,7 @@ describe("planExplanationOverlayScroll", () => {
     expect(plan!.scrollY).toBe(50);
   });
 
+  // feature: VIEW-16, MCP-01
   it("planExplanationOverlayScroll_firstMarkUsesTaskDate", () => {
     const rows = [taskRow("t1", 0, "2026-01-05", "2026-01-20")];
     const liveAnchors = buildTaskBarAnchorsForOverlay({
@@ -725,6 +736,7 @@ describe("explanationMarkVisibleInViewport", () => {
     ).toBe(false);
   });
 
+  // feature: VIEW-16, MCP-01
   it("explanationMarkVisibleInViewport_trueWhenScrolledIntoView", () => {
     const rows = [taskRow("t1", 400)];
     const liveAnchors = buildTaskBarAnchorsForOverlay({
@@ -755,6 +767,7 @@ describe("explanationMarkVisibleInViewport", () => {
 describe("buildExplanationOverlayGeometry bubble marks", () => {
   const bubbleId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 
+  // feature: VIEW-16, MCP-01
   // spec: VIEW-16-OVERLAY-BUBBLE-MARK
   it("buildExplanationOverlayGeometry_bubbleMarkUsesDomFrameNotBodyHole", () => {
     const rows = [taskRow("t1", 40)];
@@ -795,6 +808,7 @@ describe("buildExplanationOverlayGeometry bubble marks", () => {
     expect(geo.bodyBalloons).toHaveLength(1);
   });
 
+  // feature: VIEW-16, MCP-01
   // spec: VIEW-16-OVERLAY-BUBBLE-MARK
   it("buildExplanationOverlayGeometry_bubbleMarkMatchesLayoutSidebarBubblePaint_atScale2", () => {
     const rows = [taskRow("t1", 0)];
@@ -854,6 +868,7 @@ describe("buildExplanationOverlayGeometry bubble marks", () => {
     expect(frame.height).toBe(box.height);
   });
 
+  // feature: VIEW-16, EDIT-24
   // spec: VIEW-16-OVERLAY-BUBBLE-MARK
   it("buildExplanationOverlayGeometry_bubbleMarkUsesCollapsedMarkerBox", () => {
     const rows = [taskRow("t1", 0)];
@@ -913,6 +928,7 @@ describe("buildExplanationOverlayGeometry bubble marks", () => {
     expect(frame.left).toBe(paint!.anchorPoint.x);
   });
 
+  // feature: VIEW-16, EDIT-24
   it("buildExplanationOverlayGeometry_omitsBubbleMarkWhenBubblesHidden", () => {
     const rows = [taskRow("t1", 0)];
     const bubble = {
@@ -949,6 +965,7 @@ describe("buildExplanationOverlayGeometry bubble marks", () => {
     expect(geo.bodyBubbleFrames).toHaveLength(0);
   });
 
+  // feature: VIEW-16, EDIT-24
   it("buildExplanationOverlayGeometry_omitsChildMarkWhenParentCollapsed", () => {
     const rows = [taskRow("t1", 0)];
     const parentId = bubbleId;

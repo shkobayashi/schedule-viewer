@@ -385,6 +385,7 @@ describe("AddSpeechBubbleTargets regression", () => {
     vi.useRealTimers();
   });
 
+  // feature: EDIT-24
   it("brokenPredecessorRetarget_showsSnapCandidatesAtLiteralPixels", async () => {
     widenTimelineSlotForRetarget.current = true;
     const path = "/tmp/add-speech-bubble/broken-retarget.json";

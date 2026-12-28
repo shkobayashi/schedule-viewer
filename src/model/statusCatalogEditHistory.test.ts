@@ -28,6 +28,7 @@ function snapshot(
 }
 
 describe("statusCatalogEditHistory", () => {
+  // feature: SET-08
   it("undoes one character at a time", () => {
     let history = createStatusCatalogEditHistory();
     let current = snapshot(BUILTIN_STATUS_ITEMS, "not-started");
@@ -65,6 +66,7 @@ describe("statusCatalogEditHistory", () => {
     );
   });
 
+  // feature: SET-08
   it("coalesces identical snapshots", () => {
     const history = createStatusCatalogEditHistory();
     const current = snapshot(BUILTIN_STATUS_ITEMS, "not-started");
@@ -73,6 +75,7 @@ describe("statusCatalogEditHistory", () => {
     expect(pushed?.history.presentKey).not.toBeNull();
   });
 
+  // feature: SET-08
   it("undoes a role change in one step", () => {
     let history = createStatusCatalogEditHistory();
     const current = snapshot(BUILTIN_STATUS_ITEMS, "in-progress");
@@ -92,6 +95,7 @@ describe("statusCatalogEditHistory", () => {
     expect(undone?.snapshot.items[1].role).toBe("started");
   });
 
+  // feature: SET-08
   it("clears redo after a new edit", () => {
     let history = createStatusCatalogEditHistory();
     let current = snapshot(BUILTIN_STATUS_ITEMS, "not-started");
@@ -116,6 +120,7 @@ describe("statusCatalogEditHistory", () => {
     expect(pushed!.history.future).toEqual([]);
   });
 
+  // feature: SET-08
   it("drops the oldest entry past the max", () => {
     let history = createStatusCatalogEditHistory();
     let current = snapshot(BUILTIN_STATUS_ITEMS, "not-started");
@@ -134,6 +139,7 @@ describe("statusCatalogEditHistory", () => {
     expect(history.past.length).toBe(HISTORY_MAX);
   });
 
+  // feature: SET-08
   it("restores selection when undoing a delete", () => {
     let history = createStatusCatalogEditHistory();
     const items = [...BUILTIN_STATUS_ITEMS];
@@ -181,6 +187,7 @@ describe("statusCatalogEditHistory", () => {
     );
   });
 
+  // feature: SET-08
   it("redoes after undo", () => {
     let history = createStatusCatalogEditHistory();
     const current = snapshot(BUILTIN_STATUS_ITEMS, "done");
