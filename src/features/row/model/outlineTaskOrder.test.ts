@@ -191,6 +191,15 @@ describe("canReorderTaskInOutlineParent", () => {
   // feature: EDIT-15
   it("returns false when a sibling task is filtered out", () => {
     const rows = visibleRowsForOutline(outline2, levels2, 2, { search: "A" });
+    expect(rows.some((row) => row.type === "task" && row.task.id === A)).toBe(
+      true,
+    );
+    expect(rows.some((row) => row.type === "task" && row.task.id === B)).toBe(
+      false,
+    );
+    expect(rows.some((row) => row.type === "task" && row.task.id === C)).toBe(
+      false,
+    );
     expect(canReorderTaskInOutlineParent(outline2, 2, A, rows)).toBe(false);
   });
 
@@ -247,6 +256,9 @@ describe("resolveOutlineTaskDropTarget", () => {
   it("rejects a cross-parent drop when it is not allowed", () => {
     const rows = visibleRowsForOutline(outline2, levels2, 2);
     expect(
+      resolveOutlineTaskDropTarget(136, 32, A, outline2, 2, rows, true),
+    ).toEqual({ targetGroupId: P2, insertIndex: 0 });
+    expect(
       resolveOutlineTaskDropTarget(136, 32, A, outline2, 2, rows, false),
     ).toBeNull();
   });
@@ -284,6 +296,11 @@ describe("resolveOutlineTaskDropTarget", () => {
       undefined,
       new Set([hierarchyCollapseKey(P2)]),
     );
+    const p2Row = rows.find(
+      (row) => row.type === "hierarchy" && row.id === P2,
+    );
+    expect(p2Row).toBeDefined();
+    expect(p2Row!.collapsed).toBe(true);
     expect(
       resolveOutlineTaskDropTarget(136, 32, A, outline2, 2, rows, true),
     ).toBeNull();
@@ -292,6 +309,10 @@ describe("resolveOutlineTaskDropTarget", () => {
   // feature: EDIT-15
   it("does not drop onto a non-parent outline header", () => {
     const rows = visibleRowsForOutline(outline3, levels3, 3);
+    const topRow = rows.find(
+      (row) => row.type === "hierarchy" && row.id === "top-1",
+    );
+    expect(topRow).toBeDefined();
     expect(
       resolveOutlineTaskDropTarget(4, 32, TASK_A, outline3, 3, rows, true),
     ).toBeNull();
@@ -308,6 +329,11 @@ describe("resolveOutlineTaskDropTarget", () => {
   // feature: EDIT-15
   it("returns null when the pointer is outside every row", () => {
     const rows = visibleRowsForOutline(outline2, levels2, 2);
+    const contentY = 400;
+    const rowHeight = 32;
+    for (const row of rows) {
+      expect(row.y <= contentY && contentY < row.y + rowHeight).toBe(false);
+    }
     expect(
       resolveOutlineTaskDropTarget(400, 32, A, outline2, 2, rows, true),
     ).toBeNull();
