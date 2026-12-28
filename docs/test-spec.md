@@ -1218,6 +1218,9 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `hides untagged tasks when every file tag is selected` | FILTER-12 |
 | 同上 | `keeps tag filter when the duplicated task has that tag` | FILTER-12, EDIT-14 |
 | 同上 | `keeps all selected tags when duplicated task matches one of them` | FILTER-12, EDIT-14 |
+| `taskFilters.test.ts` | `excludes tasks without note when noteSearch is set` | FILTER-02 |
+| 同上 | `matches task linked to selected milestone id` | FILTER-07 |
+| 同上 | `keeps only tasks without milestone when filter is none` | FILTER-07 |
 | `exportView.test.ts` | `lists selected tags in document order` | FILTER-12 |
 | `filterChips.test.ts` | `drops ids whose milestones are gone` | SYNC-01 |
 | `filterChips.test.ts` | `shows a tag chip per selected tag in document order` | FILTER-12 |
