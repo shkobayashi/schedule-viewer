@@ -299,8 +299,7 @@ describe("resolveOutlineTaskDropTarget", () => {
     const p2Row = rows.find(
       (row) => row.type === "hierarchy" && row.id === P2,
     );
-    expect(p2Row).toBeDefined();
-    expect(p2Row!.collapsed).toBe(true);
+    expect(p2Row?.type === "hierarchy" && p2Row.collapsed).toBe(true);
     expect(
       resolveOutlineTaskDropTarget(136, 32, A, outline2, 2, rows, true),
     ).toBeNull();
