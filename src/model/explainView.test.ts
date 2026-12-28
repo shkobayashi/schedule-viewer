@@ -71,6 +71,7 @@ const doc = {
 };
 
 describe("parseExplainViewRequest", () => {
+  // feature: VIEW-16, MCP-01
   it("parseExplainView_acceptsTaskIdsAndCollapse", () => {
     const parsed = parseExplainViewRequest(
       { taskIds: ["t2"], collapsedCategoryIds: ["c1"] },
@@ -86,6 +87,7 @@ describe("parseExplainViewRequest", () => {
     expect(parsed.clearSelection).toBe(true);
   });
 
+  // feature: VIEW-16, MCP-01
   it("parseExplainView_rejectsEmptyTaskIds", () => {
     const parsed = parseExplainViewRequest({ taskIds: [] }, doc, null);
     expect(parsed.ok).toBe(false);
@@ -95,6 +97,7 @@ describe("parseExplainViewRequest", () => {
     );
   });
 
+  // feature: VIEW-16, MCP-01
   it("parseExplainView_rejectsUnknownTaskId", () => {
     const parsed = parseExplainViewRequest({ taskIds: ["missing"] }, doc, null);
     expect(parsed.ok).toBe(false);
@@ -102,6 +105,7 @@ describe("parseExplainViewRequest", () => {
     expect(parsed.message).toBe("説明に指定したタスクが見つかりません。");
   });
 
+  // feature: VIEW-16, MCP-01
   it("parseExplainView_rejectsUnknownCollapseId", () => {
     const parsed = parseExplainViewRequest(
       { collapsedCategoryIds: ["missing"] },
@@ -113,6 +117,7 @@ describe("parseExplainViewRequest", () => {
     expect(parsed.message).toBe("説明に指定した折りたたみが見つかりません。");
   });
 
+  // feature: VIEW-16, MCP-01
   it("parseExplainView_rejectsTagsAndColorId", () => {
     const parsed = parseExplainViewRequest({ tags: ["x"] }, doc, null);
     expect(parsed.ok).toBe(false);
@@ -120,6 +125,7 @@ describe("parseExplainViewRequest", () => {
     expect(parsed.message).toBe("説明に使えない項目があります。");
   });
 
+  // feature: VIEW-16, MCP-01
   it("parseExplainView_rejectsClearWithOtherFields", () => {
     const parsed = parseExplainViewRequest(
       { clear: true, taskIds: ["t1"] },
@@ -131,6 +137,7 @@ describe("parseExplainViewRequest", () => {
     expect(parsed.message).toBe("clear と他の項目は同時に渡せません。");
   });
 
+  // feature: VIEW-16, MCP-01
   it("parseExplainView_rejectsEmptyRequest", () => {
     const parsed = parseExplainViewRequest({}, doc, null);
     expect(parsed.ok).toBe(false);
@@ -138,12 +145,14 @@ describe("parseExplainViewRequest", () => {
     expect(parsed.message).toBe("説明の指定がありません。");
   });
 
+  // feature: VIEW-16, MCP-01
   it("parseExplainView_clearWhenInactive", () => {
     const parsed = parseExplainViewRequest({ clear: true }, doc, null);
     expect(parsed).toEqual({ ok: true, kind: "clear" });
     expect(explainViewClearSuccessText(false)).toBe("説明は掛かっていません。");
   });
 
+  // feature: VIEW-16, MCP-01
   it("parseExplainView_acceptsCollapsedBubbleIds", () => {
     const withBubbles = {
       ...doc,
@@ -177,6 +186,7 @@ describe("parseExplainViewRequest", () => {
     expect(parsed.state.collapsedBubbleOverride?.size).toBe(0);
   });
 
+  // feature: VIEW-16, MCP-01
   it("parseExplainView_rejectsUnknownCollapsedBubbleId", () => {
     const parsed = parseExplainViewRequest(
       { collapsedBubbleIds: ["ghost"] },
@@ -186,6 +196,7 @@ describe("parseExplainViewRequest", () => {
     expect(parsed).toEqual({ ok: false, message: "吹き出しが見つかりません。" });
   });
 
+  // feature: VIEW-16, MCP-01
   it("parseExplainView_omittedCollapsedBubbleIds_doesNotCarryOverride", () => {
     const previous: ExplanationViewState = {
       taskIds: null,
@@ -206,6 +217,7 @@ describe("parseExplainViewRequest", () => {
 });
 
 describe("applyExplainView selection", () => {
+  // feature: VIEW-16, MCP-01
   it("applyExplainView_clearsSelectionWhenTaskIdsChange", () => {
     const prev: ExplanationViewState = {
       taskIds: new Set(["t1"]),
@@ -220,6 +232,7 @@ describe("applyExplainView selection", () => {
     expect(parsed.clearSelection).toBe(true);
   });
 
+  // feature: VIEW-16, MCP-01
   it("applyExplainView_keepsSelectionForCollapseOnly", () => {
     const parsed = parseExplainViewRequest(
       { collapsedCategoryIds: ["c1"] },
@@ -233,6 +246,7 @@ describe("applyExplainView selection", () => {
 });
 
 describe("displayedCollapsedSet", () => {
+  // feature: VIEW-16, MCP-01
   it("composeDisplayedCollapse_usesOverrideOrUserSet", () => {
     const user = new Set([categoryCollapseKey("c1")]);
     const override = new Set<string>();
@@ -265,6 +279,7 @@ describe("displayedCollapsedBubbleSet", () => {
 });
 
 describe("explainTaskIdsForFilter", () => {
+  // feature: VIEW-16, MCP-01
   it("composeDisplayedRows_replaceKeepsTaskOutsideUserFilter", () => {
     const state: ExplanationViewState = {
       taskIds: new Set(["t2"]),
@@ -278,6 +293,7 @@ describe("explainTaskIdsForFilter", () => {
 });
 
 describe("read payload helpers", () => {
+  // feature: VIEW-16, MCP-01
   it("explanationRead_includesTaskIdsAndBaseCollapsed", () => {
     const ordered = orderedExplainTaskIdsForRead(doc, new Set(["t2", "t1"]));
     expect(ordered).toEqual(["t1", "t2"]);
@@ -306,6 +322,7 @@ describe("read payload helpers", () => {
 });
 
 describe("parseExplainViewRequest milestones", () => {
+  // feature: VIEW-16, MCP-01
   it("parseExplainView_acceptsMilestoneGroupIds", () => {
     const parsed = parseExplainViewRequest(
       { milestoneGroupIds: ["mg1"] },
@@ -318,6 +335,7 @@ describe("parseExplainViewRequest milestones", () => {
     expect(parsed.clearSelection).toBe(false);
   });
 
+  // feature: VIEW-16, MCP-01
   it("parseExplainView_rejectsHiddenMilestoneGroup", () => {
     const parsed = parseExplainViewRequest(
       { milestoneGroupIds: ["mg1"] },
@@ -331,6 +349,7 @@ describe("parseExplainViewRequest milestones", () => {
     });
   });
 
+  // feature: VIEW-16, MCP-01
   it("parseExplainView_rejectsMilestoneNotInGroupFilter", () => {
     const parsed = parseExplainViewRequest(
       { milestoneGroupIds: ["mg1"], milestoneIds: ["missing"] },
@@ -343,6 +362,7 @@ describe("parseExplainViewRequest milestones", () => {
     });
   });
 
+  // feature: VIEW-16, MCP-01
   it("parseExplainView_rejectsMilestoneOutsideFilteredGroup", () => {
     const parsed = parseExplainViewRequest(
       { milestoneGroupIds: ["mg1"], milestoneIds: ["ms2"] },
@@ -377,6 +397,7 @@ describe("parseExplainViewRequest milestones", () => {
     });
   });
 
+  // feature: VIEW-16, MCP-01
   it("resolveExplanationMilestoneBand_hidesEmptyGroupsWhenStarOnly", () => {
     const band = resolveExplanationMilestoneBand(
       {

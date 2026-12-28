@@ -164,6 +164,7 @@ describe("useMcpActionExecutor file_action export", () => {
     vi.unstubAllGlobals();
   });
 
+  // feature: MCP-01, EXPORT-05
   it("file_action export passes resolved boolean excelColumns to runExport", async () => {
     writeExcelExportColumns({
       ...DEFAULT_EXCEL_EXPORT_COLUMNS,
@@ -207,6 +208,7 @@ describe("useMcpActionExecutor file_action export", () => {
     );
   });
 
+  // feature: MCP-01, EXPORT-05
   it("file_action html export rejects excelColumns without calling runExport", async () => {
     const runExport = vi.fn(async () => ({ ok: true as const, text: "" }));
     const { result } = renderHook(() =>
@@ -234,6 +236,7 @@ describe("useMcpActionExecutor file_action", () => {
     vi.mocked(saveScheduleAtPathViaTauri).mockReset();
   });
 
+  // feature: MCP-01
   it("TC-MCP-425h: file_action save without a path returns 保存先がありません。", async () => {
     const { result } = renderHook(() => useMcpActionExecutor(baseInput()));
     vi.mocked(resolveScheduleComparisonPath).mockResolvedValue(null);
@@ -246,6 +249,7 @@ describe("useMcpActionExecutor file_action", () => {
     expect(saveScheduleAtPathViaTauri).not.toHaveBeenCalled();
   });
 
+  // feature: MCP-01
   it("TC-MCP-425i: file_action save without overwrite or saveAs returns DISK_HASH_MISMATCH", async () => {
     const { result } = renderHook(() =>
       useMcpActionExecutor(
@@ -277,6 +281,7 @@ describe("useMcpActionExecutor file_action saveWorkspace", () => {
     vi.unstubAllGlobals();
   });
 
+  // feature: MCP-01, FILE-12
   it("TC-MCP-425j: file_action saveWorkspace without a path writes nothing", async () => {
     const saveWorkspaceAtPath = vi.fn(
       async (path: string): Promise<McpActionResult> => {
@@ -299,6 +304,7 @@ describe("useMcpActionExecutor file_action saveWorkspace", () => {
     expect(saveWorkspaceAtPath).not.toHaveBeenCalled();
   });
 
+  // feature: MCP-01, FILE-12
   it("TC-MCP-425k: file_action saveWorkspace while the schedule is dirty writes nothing", async () => {
     const saveWorkspaceAtPath = vi.fn(
       async (path: string): Promise<McpActionResult> => {
@@ -330,6 +336,7 @@ describe("useMcpActionExecutor file_action saveWorkspace", () => {
     expect(saveWorkspaceAtPath).not.toHaveBeenCalled();
   });
 
+  // feature: MCP-01, FILE-12
   it("TC-MCP-425l: file_action saveWorkspace with a relative path writes nothing", async () => {
     const saveWorkspaceAtPath = vi.fn(
       async (path: string): Promise<McpActionResult> => {
@@ -364,6 +371,7 @@ describe("useMcpActionExecutor catalog_action", () => {
     vi.unstubAllGlobals();
   });
 
+  // feature: MCP-01
   it("TC-MCP-425e: catalog_action without save leaves the members file bytes", async () => {
     const original =
       '{"schemaVersion":1,"members":[{"id":"a","name":"田中"}]}';
@@ -404,6 +412,7 @@ describe("useMcpActionExecutor set_preferences", () => {
     vi.unstubAllGlobals();
   });
 
+  // feature: MCP-01, SET-06
   it("set_preferences on writes the auto update key and does not call check", async () => {
     const { result } = renderHook(() => useMcpActionExecutor(baseInput()));
     const response = await executeMcpActionTool(

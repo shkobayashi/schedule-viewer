@@ -15,6 +15,7 @@ describe("overlayReactionToCatalogChange", () => {
     ).toBe("ignore");
   });
 
+  // feature: SET-08
   it("closes when the open catalog is removed", () => {
     expect(
       overlayReactionToCatalogChange("custom", {
@@ -24,6 +25,7 @@ describe("overlayReactionToCatalogChange", () => {
     ).toBe("close");
   });
 
+  // feature: SET-08
   it("reloads when another window overwrites the open catalog", () => {
     expect(
       overlayReactionToCatalogChange("custom", {
@@ -34,6 +36,7 @@ describe("overlayReactionToCatalogChange", () => {
     ).toBe("reload");
   });
 
+  // feature: SET-08
   it("ignores self save reload", () => {
     expect(
       overlayReactionToCatalogChange("custom", {
@@ -56,6 +59,7 @@ describe("overlayReactionToCatalogChange", () => {
 });
 
 describe("shouldReloadEditingCatalogItems", () => {
+  // feature: SET-08
   it("skips reload when saved and loaded items match", () => {
     expect(
       shouldReloadEditingCatalogItems(
@@ -65,6 +69,7 @@ describe("shouldReloadEditingCatalogItems", () => {
     ).toBe(false);
   });
 
+  // feature: SET-08
   it("reloads when an item name changed", () => {
     const loaded = BUILTIN_STATUS_ITEMS.map((item, index) =>
       index === 0 ? { ...item, name: "別名" } : item,

@@ -361,6 +361,7 @@ describe("ChartLinkBubbles chrome", () => {
     vi.useRealTimers();
   });
 
+  // feature: EDIT-24
   it("chartPredecessorChrome_hiddenWhenEndpointFilteredOut", async () => {
     const isolatedHidden = renderChartLink([predBubble()], { linkPolylines: [] });
     expect(isolatedHidden.querySelectorAll("[data-chart-link-bubble]")).toHaveLength(
@@ -397,6 +398,7 @@ describe("ChartLinkBubbles chrome", () => {
     expect(doc.bubbles?.[0]?.text).toBe("前後線吹き出し");
   }, 15000);
 
+  // feature: EDIT-24, NAV-04
   // spec: VIEW-08-PRED-BUBBLE-FOLLOW
   it("chartPredecessorChrome_hiddenWhenEndpointRowCollapsed", async () => {
     const isolated = renderChartLink([predBubble()], { linkPolylines: [] });
@@ -431,6 +433,7 @@ describe("ChartLinkBubbles chrome", () => {
     expect(doc.bubbles?.[0]?.text).toBe("畳み端点");
   }, 15000);
 
+  // feature: EDIT-24, NAV-01
   // spec: VIEW-08-PRED-BUBBLE-FOLLOW
   it("chartPredecessorChrome_scrollXShiftsBoxLeftWithLink", async () => {
     const path = "/tmp/chart-link-bubbles/scroll-x-pred.json";
@@ -474,6 +477,7 @@ describe("ChartLinkBubbles chrome", () => {
     expect(Number.parseFloat(elScrolled.style.left)).toBe(left0 - scrollDelta);
   }, 15000);
 
+  // feature: EDIT-24, SET-01
   it("chartPredecessorChrome_boxAtLiteralPixelsWhenUiScale2", () => {
     const bubble = predBubble({
       dx: 12,
@@ -489,6 +493,7 @@ describe("ChartLinkBubbles chrome", () => {
     expect(Number.parseFloat(el.style.top)).toBe(-28);
   });
 
+  // feature: EDIT-24, NAV-04
   // spec: EDIT-24-CHILD-HIDE-WITH-PARENT
   it("chartPredecessorChrome_childHiddenWhenParentCollapsed", async () => {
     const child: SpeechBubble = {
@@ -539,6 +544,7 @@ describe("ChartLinkBubbles chrome", () => {
     );
   }, 15000);
 
+  // feature: EDIT-24
   // spec: EDIT-24-COL-COLLAPSED-NO-TAIL
   it("chartConnectionCollapsedPlus_keepsSelectionAndShowsNoTail", async () => {
     const path = "/tmp/chart-link-bubbles/collapsed-plus-keeps-selection.json";
@@ -613,6 +619,7 @@ describe("ChartLinkBubbles chrome", () => {
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   }, 15000);
 
+  // feature: EDIT-24
   // spec: EDIT-24-VIS-HIDDEN-NO-DRAW
   it("chartPredecessorChrome_hiddenWhenBubblesHidden", async () => {
     const container = renderChartLink([predBubble()], { bubblesHidden: true });
@@ -639,6 +646,7 @@ describe("ChartLinkBubbles chrome", () => {
   }, 15000);
 
 
+  // feature: EDIT-24, MCP-01
   // spec: EDIT-24-RET-PNG-OMIT
   it("chartPredecessorChrome_pngIncludesBoxExcludesHandle", () => {
     const container = renderChartLink([predBubble()], { selected: true });
@@ -650,6 +658,7 @@ describe("ChartLinkBubbles chrome", () => {
     expect(shouldCaptureNodeForMcp(handle)).toBe(false);
   });
 
+  // feature: EDIT-24
   it("chartPredecessorChrome_showsRetargetHandleWhenSelected", () => {
     const unselected = renderChartLink([predBubble()]);
     expect(
@@ -667,6 +676,7 @@ describe("ChartLinkBubbles chrome", () => {
     expect(Number.parseFloat(handle.style.height)).toBe(10);
   });
 
+  // feature: EDIT-24
   it("chartPredecessorRetarget_stageRectsPresentBeforeRetargetStart", () => {
     const stageRects: ChartStageRects = {
       band: { left: 10, top: 20 },
@@ -704,6 +714,7 @@ describe("ChartLinkBubbles chrome", () => {
     expect(preview.getAttribute("y1")).toBe("4");
   });
 
+  // feature: EDIT-24
   it("chartConnectionRetarget_stageRectsPresentBeforeRetargetStart", () => {
     const stageRects: ChartStageRects = {
       band: { left: 10, top: 20 },
@@ -741,6 +752,7 @@ describe("ChartLinkBubbles chrome", () => {
     expect(preview.getAttribute("y1")).toBe("4");
   });
 
+  // feature: EDIT-24
   it("chartConnectionChrome_hiddenWhenEndpointFilteredOut", async () => {
     const isolatedHidden = renderChartLink([connBubble()], { linkPolylines: [] });
     expect(isolatedHidden.querySelectorAll("[data-chart-link-bubble]")).toHaveLength(
@@ -796,6 +808,7 @@ describe("ChartLinkBubbles chrome", () => {
     expect(doc.bubbles?.[0]?.text).toBe("繋がり吹き出し");
   }, 15000);
 
+  // feature: EDIT-24, NAV-04
   // spec: VIEW-15-CONN-BUBBLE-FOLLOW
   it("chartConnectionChrome_hiddenWhenEndpointRowCollapsed", async () => {
     const isolated = renderChartLink([connBubble()], { linkPolylines: [] });
@@ -847,6 +860,7 @@ describe("ChartLinkBubbles chrome", () => {
     expect(doc.bubbles?.[0]?.text).toBe("畳み繋がり");
   }, 15000);
 
+  // feature: EDIT-24, SET-01
   it("chartConnectionChrome_boxAtLiteralPixelsWhenUiScale2", () => {
     const poly = horizontalConnectionPolyline();
     const bubble = connBubble({
@@ -863,6 +877,7 @@ describe("ChartLinkBubbles chrome", () => {
     expect(Number.parseFloat(el.style.top)).toBe(48);
   });
 
+  // feature: EDIT-24, NAV-01
   // spec: VIEW-15-CONN-BUBBLE-FOLLOW
   it("chartConnectionChrome_scrollXShiftsBoxLeftWithArc", async () => {
     const path = "/tmp/chart-link-bubbles/scroll-x-conn.json";
@@ -911,6 +926,7 @@ describe("ChartLinkBubbles chrome", () => {
     );
   }, 15000);
 
+  // feature: EDIT-24, NAV-04
   // spec: EDIT-24-CHILD-HIDE-WITH-PARENT
   it("chartConnectionChrome_childHiddenWhenParentCollapsed", async () => {
     const child: SpeechBubble = {
@@ -977,6 +993,7 @@ describe("ChartLinkBubbles chrome", () => {
     );
   }, 15000);
 
+  // feature: EDIT-24
   // spec: EDIT-24-VIS-HIDDEN-NO-DRAW
   it("chartConnectionChrome_hiddenWhenBubblesHidden", async () => {
     const container = renderChartLink([connBubble()], { bubblesHidden: true });
@@ -1017,6 +1034,7 @@ describe("ChartLinkBubbles chrome", () => {
     expect(doc.bubbles?.some((item) => item.text === "繋がり吹き出し")).toBe(true);
   }, 15000);
 
+  // feature: EDIT-24, MCP-01
   // spec: EDIT-24-RET-PNG-OMIT
   it("chartConnectionChrome_pngIncludesBoxExcludesHandle", () => {
     const container = renderChartLink([connBubble()], { selected: true });
@@ -1028,6 +1046,7 @@ describe("ChartLinkBubbles chrome", () => {
     expect(shouldCaptureNodeForMcp(handle)).toBe(false);
   });
 
+  // feature: EDIT-24
   it("chartConnectionChrome_showsRetargetHandleAtLiteralPixels", async () => {
     const path = "/tmp/chart-link-bubbles/handle-conn.json";
     await mountApp(
@@ -1076,6 +1095,7 @@ describe("ChartLinkBubbles chrome", () => {
   }, 15000);
 
 
+  // feature: EDIT-24
   // spec: EDIT-24-RET-HANDLE-PREVIEW
   it("chartConnectionChrome_retargetPreview_followsPointerAndSnapsToCandidateCenter", async () => {
     widenTimelineSlotForRetarget.current = true;
@@ -1178,6 +1198,7 @@ describe("ChartLinkBubbles chrome", () => {
     widenTimelineSlotForRetarget.current = false;
   }, 15000);
 
+  // feature: EDIT-24, VIEW-16
   // spec: EDIT-24-RET-MISS
   it("chartConnectionChrome_retargetPreview_dropOutsideKeepsExplanation", async () => {
     widenTimelineSlotForRetarget.current = true;
@@ -1243,6 +1264,7 @@ describe("ChartLinkBubbles chrome", () => {
     widenTimelineSlotForRetarget.current = false;
   }, 15000);
 
+  // feature: EDIT-24, MCP-01
   // spec: EDIT-24-RET-PNG-OMIT
   it("chartConnectionChrome_retargetPreview_omittedFromMcpPng", async () => {
     widenTimelineSlotForRetarget.current = true;
@@ -1304,6 +1326,7 @@ describe("ChartLinkBubbles chrome", () => {
     widenTimelineSlotForRetarget.current = false;
   }, 15000);
 
+  // feature: EDIT-24, SET-01
   it("chartConnectionChrome_retargetScalesHandleAtUiScale2", async () => {
     localStorage.setItem(DISPLAY_SCALE_LS_KEY, "2");
     const path = "/tmp/chart-link-bubbles/retarget-scale2-conn.json";
@@ -1349,6 +1372,7 @@ describe("ChartLinkBubbles chrome", () => {
     expect(Number.parseFloat(handle.style.height)).toBe(20);
   }, 15000);
 
+  // feature: EDIT-24, EDIT-10
   it("chartConnectionChrome_deleteEndpointRemovesBubbleOneUndo", async () => {
     const path = "/tmp/chart-link-bubbles/delete-endpoint-conn.json";
     await mountApp(
@@ -1399,6 +1423,7 @@ describe("ChartLinkBubbles chrome", () => {
     });
   }, 20000);
 
+  // feature: EDIT-24, EDIT-10, MCP-01
   it("chartPredecessorChrome_editPlanClearPredecessorsRemovesBubbleUndoRestores", async () => {
     const path = "/tmp/chart-link-bubbles/clear-pred-via-mcp.json";
     await mountApp(
@@ -1437,6 +1462,7 @@ describe("ChartLinkBubbles chrome", () => {
     });
   }, 20000);
 
+  // feature: EDIT-24
   // spec: EDIT-24-RET-CHART-TARGETS VIEW-02-BAR-RETARGET-SPEC
   it("chartPredecessorRetarget_dropOnRowEastMidpointCommitsRow", async () => {
     const path = "/tmp/chart-link-bubbles/retarget-row-commit-pred.json";
@@ -1511,6 +1537,7 @@ describe("ChartLinkBubbles chrome", () => {
     expect(pred?.attach.ratio).toBe(0.5);
   }, 15000);
 
+  // feature: EDIT-24
   // spec: EDIT-24-RET-CHART-TARGETS VIEW-02-BAR-RETARGET-SPEC
   it("chartConnectionRetarget_dropOnRowEastMidpointCommitsRow", async () => {
     const path = "/tmp/chart-link-bubbles/retarget-row-commit-conn.json";
@@ -1585,6 +1612,7 @@ describe("ChartLinkBubbles chrome", () => {
     expect(conn?.attach.ratio).toBe(0.5);
   }, 15000);
 
+  // feature: EDIT-24
   it("chartConnectionBubbleTextAlign_menuSetsCenterAndRightOnBodyAndInput", async () => {
     const parsed = parseScheduleText(scheduleJsonFilteredConnectionBubble());
     if (!parsed.ok) throw new Error(parsed.message);
@@ -1631,6 +1659,7 @@ describe("ChartLinkBubbles chrome", () => {
     fireEvent.blur(textareaAfter);
   });
 
+// feature: SET-01, EDIT-24
 // spec: SET-01-BORDER-BOX-LEADER
 it("TC-SET-11e: connection bubble thick border matches the tail and the default stays 1px and 1.5", async () => {
     const path = "/tmp/chart-link-bubbles/border-width-conn.json";
@@ -1682,6 +1711,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(Number.parseFloat(bubble.style.top)).toBe(71);
   }, 15000);
 
+  // feature: SET-01, EDIT-24
   // spec: SET-01-BORDER-BOX-LEADER
   it("TC-SET-11f: predecessor bubble thick border matches the tail and the default stays 1px and 1.5", async () => {
     const path = "/tmp/chart-link-bubbles/border-width-pred.json";
@@ -1806,6 +1836,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     peer: TASK_C,
   };
 
+  // feature: EDIT-24
   it("chartConnectionBubble_releaseOnBodySelectsUnselected", async () => {
     const bubble = await mountChartConnectionBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
@@ -1823,6 +1854,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(body.textContent).toBe("繋がり吹き出し");
   });
 
+  // feature: EDIT-24
   it("chartPredecessorBubble_releaseOnBodySelectsUnselected", async () => {
     const bubble = await mountChartPredecessorBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
@@ -1840,6 +1872,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(body.textContent).toBe("前後線吹き出し");
   });
 
+  // feature: EDIT-24
   it("chartConnectionBubble_pointerDownOnBodyDoesNotSelect", async () => {
     const bubble = await mountChartConnectionBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
@@ -1850,6 +1883,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(bubble.classList.contains("selected")).toBe(false);
   });
 
+  // feature: EDIT-24
   it("chartPredecessorBubble_pointerDownOnBodyDoesNotSelect", async () => {
     const bubble = await mountChartPredecessorBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
@@ -1860,6 +1894,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(bubble.classList.contains("selected")).toBe(false);
   });
 
+  // feature: EDIT-24
   it("chartConnectionBubble_dragAt3pxSelectsOnMove", async () => {
     const bubble = await mountChartConnectionBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
@@ -1887,6 +1922,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(bubble.classList.contains("selected")).toBe(true);
   });
 
+  // feature: EDIT-24
   it("chartPredecessorBubble_dragAt3pxSelectsOnMove", async () => {
     const bubble = await mountChartPredecessorBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
@@ -1913,6 +1949,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     await expectChartLinkSelectedBubbleIds([PRED_BUBBLE]);
   });
 
+  // feature: EDIT-24
   it("chartConnectionBubble_nonLeftPointerDoesNotSelect", async () => {
     const bubble = await mountChartConnectionBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
@@ -1938,6 +1975,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(bubble.classList.contains("selected")).toBe(false);
   });
 
+  // feature: EDIT-24
   it("chartPredecessorBubble_nonLeftPointerDoesNotSelect", async () => {
     const bubble = await mountChartPredecessorBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
@@ -1962,6 +2000,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     await expectChartLinkSelectedBubbleIds([]);
   });
 
+  // feature: EDIT-24
   // spec: EDIT-24-LEADER-LINE
   it("chartConnectionBubble_unselectedTailHitStrokeIsDrawnWidth", async () => {
     await mountChartConnectionBubbleUnselected();
@@ -2004,6 +2043,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(hit.getAttribute("stroke-width")).toBe("12");
   });
 
+  // feature: EDIT-24
   // spec: EDIT-24-LEADER-LINE
   it("chartPredecessorBubble_unselectedTailHitStrokeIsDrawnWidth", async () => {
     await mountChartPredecessorBubbleUnselected();
@@ -2046,6 +2086,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(hit.getAttribute("stroke-width")).toBe("12");
   });
 
+  // feature: EDIT-24
   // spec: EDIT-24-LEADER-LINE
   it("chartConnectionBubble_unselectedTailReleaseSelects", async () => {
     await mountChartConnectionBubbleUnselected();
@@ -2074,6 +2115,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     await expectChartLinkSelectedBubbleIds([CONN_BUBBLE]);
   });
 
+  // feature: EDIT-24
   // spec: EDIT-24-LEADER-LINE
   it("chartPredecessorBubble_unselectedTailReleaseSelects", async () => {
     await mountChartPredecessorBubbleUnselected();
@@ -2102,6 +2144,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     await expectChartLinkSelectedBubbleIds([PRED_BUBBLE]);
   });
 
+  // feature: EDIT-24
   it("chartPredecessorBubble_bodyDragAt2pxDoesNotMove", async () => {
     const bubble = await mountChartPredecessorBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
@@ -2152,6 +2195,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   });
 
+  // feature: EDIT-24
   it("chartPredecessorBubble_bodyDragAt3pxMovesBox", async () => {
     const bubble = await mountChartPredecessorBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
@@ -2207,6 +2251,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(screen.getByRole("button", { name: "取り消し" })).toBeEnabled();
   });
 
+  // feature: EDIT-24
   it("chartPredecessorBubble_textDragPast3pxMovesBox", async () => {
     const bubble = await mountChartPredecessorBubbleUnselected();
     const text = bubble.querySelector(".sidebar-bubble-text");
@@ -2254,6 +2299,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(screen.getByRole("button", { name: "取り消し" })).toBeEnabled();
   });
 
+  // feature: EDIT-24
   it("chartPredecessorBubble_shellDragPast3pxDoesNotMoveBox", async () => {
     const bubble = await mountChartPredecessorBubbleUnselected();
     const before = await readCurrentScheduleDocument(mcpBridge, invoke);
@@ -2301,6 +2347,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   });
 
+  // feature: EDIT-24
   it("chartPredecessorBubble_nonLeftDragDoesNotMove", async () => {
     const bubble = await mountChartPredecessorBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
@@ -2343,6 +2390,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   });
 
+  // feature: EDIT-24
   // spec: EDIT-24-MOVE-UNDO-EXPLAIN
   it("chartPredecessorBubble_bodyDragCommitClearsExplanationAndUndoRestores", async () => {
     const bubble = await mountChartPredecessorBubbleUnselected();
@@ -2408,6 +2456,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(screen.queryByText("説明を表示しています")).not.toBeInTheDocument();
   });
 
+  // feature: EDIT-24
   it("chartConnectionBubble_bodyDragAt2pxDoesNotMove", async () => {
     const bubble = await mountChartConnectionBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
@@ -2458,6 +2507,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   });
 
+  // feature: EDIT-24
   it("chartConnectionBubble_bodyDragAt3pxMovesBox", async () => {
     const bubble = await mountChartConnectionBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
@@ -2513,6 +2563,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(screen.getByRole("button", { name: "取り消し" })).toBeEnabled();
   });
 
+  // feature: EDIT-24
   it("chartConnectionBubble_textDragPast3pxMovesBox", async () => {
     const bubble = await mountChartConnectionBubbleUnselected();
     const text = bubble.querySelector(".sidebar-bubble-text");
@@ -2560,6 +2611,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(screen.getByRole("button", { name: "取り消し" })).toBeEnabled();
   });
 
+  // feature: EDIT-24
   it("chartConnectionBubble_shellDragPast3pxDoesNotMoveBox", async () => {
     const bubble = await mountChartConnectionBubbleUnselected();
     const before = await readCurrentScheduleDocument(mcpBridge, invoke);
@@ -2607,6 +2659,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   });
 
+  // feature: EDIT-24
   it("chartConnectionBubble_nonLeftDragDoesNotMove", async () => {
     const bubble = await mountChartConnectionBubbleUnselected();
     const body = bubble.querySelector(".sidebar-bubble-body");
@@ -2649,6 +2702,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   });
 
+  // feature: EDIT-24
   // spec: EDIT-24-MOVE-UNDO-EXPLAIN
   it("chartConnectionBubble_bodyDragCommitClearsExplanationAndUndoRestores", async () => {
     const bubble = await mountChartConnectionBubbleUnselected();
@@ -2749,6 +2803,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     return selection.toString();
   }
 
+  // feature: EDIT-24
   it("chartPredecessorBubble_edgeAndCornerHitsAtScale1", async () => {
     const bubble = await mountChartPredecessorBubbleUnselected();
     expect(bubble.style.left).toBe("210px");
@@ -2782,6 +2837,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(corner.style.cursor).toBe("ew-resize");
   }, 15000);
 
+  // feature: EDIT-24
   it("chartPredecessorBubble_selectedRightEdgeDragWidensWidth", async () => {
     const bubble = await mountChartPredecessorBubbleUnselected();
     await selectChartLinkBubbleBody(bubble, PRED_BUBBLE);
@@ -2824,6 +2880,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(screen.getByRole("button", { name: "取り消し" })).toBeEnabled();
   }, 15000);
 
+  // feature: EDIT-24
   it("chartPredecessorBubble_selectedLeftEdgeDragKeepsRightEdge", async () => {
     const bubble = await mountChartPredecessorBubbleUnselected();
     await selectChartLinkBubbleBody(bubble, PRED_BUBBLE);
@@ -2864,6 +2921,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(moved?.dy).toBe(-30);
   }, 15000);
 
+  // feature: EDIT-24
   it("chartPredecessorBubble_selectedTopEdgeDragMovesLikeBody", async () => {
     const bubble = await mountChartPredecessorBubbleUnselected();
     await selectChartLinkBubbleBody(bubble, PRED_BUBBLE);
@@ -2904,6 +2962,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(moved?.dy).toBe(-20);
   }, 15000);
 
+  // feature: EDIT-24
   it("chartPredecessorBubble_selectedBottomEdgeDragMovesLikeBody", async () => {
     const bubble = await mountChartPredecessorBubbleUnselected();
     await selectChartLinkBubbleBody(bubble, PRED_BUBBLE);
@@ -2944,6 +3003,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(moved?.dy).toBe(-20);
   }, 15000);
 
+  // feature: EDIT-24
   it("chartPredecessorBubble_selectedTopRightCornerIgnoresVertical", async () => {
     const bubble = await mountChartPredecessorBubbleUnselected();
     await selectChartLinkBubbleBody(bubble, PRED_BUBBLE);
@@ -2984,6 +3044,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(moved?.dy).toBe(-30);
   }, 15000);
 
+  // feature: EDIT-24
   it("chartPredecessorBubble_selectedBottomRightCornerIgnoresVertical", async () => {
     const bubble = await mountChartPredecessorBubbleUnselected();
     await selectChartLinkBubbleBody(bubble, PRED_BUBBLE);
@@ -3024,6 +3085,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(moved?.dy).toBe(-30);
   }, 15000);
 
+  // feature: EDIT-24
   it("chartPredecessorBubble_selectedTopLeftCornerIgnoresVertical", async () => {
     const bubble = await mountChartPredecessorBubbleUnselected();
     await selectChartLinkBubbleBody(bubble, PRED_BUBBLE);
@@ -3064,6 +3126,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(moved?.dy).toBe(-30);
   }, 15000);
 
+  // feature: EDIT-24
   it("chartPredecessorBubble_selectedBottomLeftCornerIgnoresVertical", async () => {
     const bubble = await mountChartPredecessorBubbleUnselected();
     await selectChartLinkBubbleBody(bubble, PRED_BUBBLE);
@@ -3104,6 +3167,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(moved?.dy).toBe(-30);
   }, 15000);
 
+  // feature: EDIT-24
   it("chartPredecessorBubble_nonLeftEdgeDragDoesNotResize", async () => {
     const bubble = await mountChartPredecessorBubbleUnselected();
     await selectChartLinkBubbleBody(bubble, PRED_BUBBLE);
@@ -3146,6 +3210,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   }, 15000);
 
+  // feature: EDIT-24
   it("chartPredecessorBubble_selectedLeftEdgeDragStopsAtWidth72", async () => {
     const bubble = await mountChartPredecessorBubbleUnselected();
     await selectChartLinkBubbleBody(bubble, PRED_BUBBLE);
@@ -3186,6 +3251,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(moved?.dy).toBe(-30);
   }, 15000);
 
+  // feature: EDIT-24
   it("chartPredecessorBubble_unselectedRightEdgeDragAt3pxMovesNotWidth", async () => {
     const bubble = await mountChartPredecessorBubbleUnselected();
     const edge = chartLinkBubbleInOverlay(PRED_BUBBLE).querySelector(
@@ -3227,6 +3293,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(moved?.dy).toBe(-30);
   }, 15000);
 
+  // feature: EDIT-24
   it("chartConnectionBubble_edgeAndCornerHitsAtScale1", async () => {
     const bubble = await mountChartConnectionBubbleUnselected();
     expect(bubble.style.left).toBe("199px");
@@ -3260,6 +3327,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(corner.style.cursor).toBe("ew-resize");
   }, 15000);
 
+  // feature: EDIT-24
   it("chartConnectionBubble_selectedRightEdgeDragWidensWidth", async () => {
     const bubble = await mountChartConnectionBubbleUnselected();
     await selectChartLinkBubbleBody(bubble, CONN_BUBBLE);
@@ -3302,6 +3370,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(screen.getByRole("button", { name: "取り消し" })).toBeEnabled();
   }, 15000);
 
+  // feature: EDIT-24
   it("chartConnectionBubble_selectedLeftEdgeDragKeepsRightEdge", async () => {
     const bubble = await mountChartConnectionBubbleUnselected();
     await selectChartLinkBubbleBody(bubble, CONN_BUBBLE);
@@ -3342,6 +3411,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(moved?.dy).toBe(-30);
   }, 15000);
 
+  // feature: EDIT-24
   it("chartConnectionBubble_selectedTopEdgeDragMovesLikeBody", async () => {
     const bubble = await mountChartConnectionBubbleUnselected();
     await selectChartLinkBubbleBody(bubble, CONN_BUBBLE);
@@ -3382,6 +3452,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(moved?.dy).toBe(-20);
   }, 15000);
 
+  // feature: EDIT-24
   it("chartConnectionBubble_selectedBottomEdgeDragMovesLikeBody", async () => {
     const bubble = await mountChartConnectionBubbleUnselected();
     await selectChartLinkBubbleBody(bubble, CONN_BUBBLE);
@@ -3422,6 +3493,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(moved?.dy).toBe(-20);
   }, 15000);
 
+  // feature: EDIT-24
   it("chartConnectionBubble_selectedTopRightCornerIgnoresVertical", async () => {
     const bubble = await mountChartConnectionBubbleUnselected();
     await selectChartLinkBubbleBody(bubble, CONN_BUBBLE);
@@ -3462,6 +3534,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(moved?.dy).toBe(-30);
   }, 15000);
 
+  // feature: EDIT-24
   it("chartConnectionBubble_selectedBottomRightCornerIgnoresVertical", async () => {
     const bubble = await mountChartConnectionBubbleUnselected();
     await selectChartLinkBubbleBody(bubble, CONN_BUBBLE);
@@ -3502,6 +3575,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(moved?.dy).toBe(-30);
   }, 15000);
 
+  // feature: EDIT-24
   it("chartConnectionBubble_selectedTopLeftCornerIgnoresVertical", async () => {
     const bubble = await mountChartConnectionBubbleUnselected();
     await selectChartLinkBubbleBody(bubble, CONN_BUBBLE);
@@ -3542,6 +3616,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(moved?.dy).toBe(-30);
   }, 15000);
 
+  // feature: EDIT-24
   it("chartConnectionBubble_selectedBottomLeftCornerIgnoresVertical", async () => {
     const bubble = await mountChartConnectionBubbleUnselected();
     await selectChartLinkBubbleBody(bubble, CONN_BUBBLE);
@@ -3582,6 +3657,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(moved?.dy).toBe(-30);
   }, 15000);
 
+  // feature: EDIT-24
   it("chartConnectionBubble_nonLeftEdgeDragDoesNotResize", async () => {
     const bubble = await mountChartConnectionBubbleUnselected();
     await selectChartLinkBubbleBody(bubble, CONN_BUBBLE);
@@ -3624,6 +3700,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   }, 15000);
 
+  // feature: EDIT-24
   it("chartConnectionBubble_selectedLeftEdgeDragStopsAtWidth72", async () => {
     const bubble = await mountChartConnectionBubbleUnselected();
     await selectChartLinkBubbleBody(bubble, CONN_BUBBLE);
@@ -3664,6 +3741,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(moved?.dy).toBe(-30);
   }, 15000);
 
+  // feature: EDIT-24
   it("chartConnectionBubble_unselectedRightEdgeDragAt3pxMovesNotWidth", async () => {
     const bubble = await mountChartConnectionBubbleUnselected();
     const edge = chartLinkBubbleInOverlay(CONN_BUBBLE).querySelector(
@@ -3705,6 +3783,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(moved?.dy).toBe(-30);
   }, 15000);
 
+  // feature: EDIT-24
   // spec: EDIT-24-MOVE-UNDO-EXPLAIN
   it("chartPredecessorBubble_selectedRightEdgeCommitClearsExplanationAndUndoRestoresWidth", async () => {
     const bubble = await mountChartPredecessorBubbleUnselected();
@@ -3767,6 +3846,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(screen.queryByText("説明を表示しています")).not.toBeInTheDocument();
   }, 15000);
 
+  // feature: EDIT-24
   // spec: EDIT-24-MOVE-UNDO-EXPLAIN
   it("chartConnectionBubble_selectedRightEdgeCommitClearsExplanationAndUndoRestoresWidth", async () => {
     const bubble = await mountChartConnectionBubbleUnselected();
@@ -3829,6 +3909,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(screen.queryByText("説明を表示しています")).not.toBeInTheDocument();
   }, 15000);
 
+  // feature: EDIT-24
   it("chartPredecessorBubble_textPointerDoesNotSelect", async () => {
     const bubble = await mountChartPredecessorBubbleUnselected();
     const text = bubble.querySelector(".sidebar-bubble-text");
@@ -3915,6 +3996,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(screen.queryByText("説明を表示しています")).not.toBeInTheDocument();
   });
 
+  // feature: EDIT-24
   it("chartPredecessorBubble_edgePointerDoesNotSelect", async () => {
     const bubble = await mountChartPredecessorBubbleUnselected();
     await selectChartLinkBubbleBody(bubble, PRED_BUBBLE);
@@ -3999,6 +4081,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(afterLeft.bubbles?.[0]?.dy).toBe(-30);
   });
 
+  // feature: EDIT-24
   it("chartPredecessorBubble_tailPointerDoesNotSelect", async () => {
     const bubble = await mountChartPredecessorBubbleUnselected();
     const tail = document.querySelector(
@@ -4063,6 +4146,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(afterLeft.bubbles?.[0]?.text).toBe("前後線吹き出し");
   });
 
+  // feature: EDIT-24
   it("chartConnectionBubble_textPointerDoesNotSelect", async () => {
     const bubble = await mountChartConnectionBubbleUnselected();
     const text = bubble.querySelector(".sidebar-bubble-text");
@@ -4149,6 +4233,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(screen.queryByText("説明を表示しています")).not.toBeInTheDocument();
   });
 
+  // feature: EDIT-24
   it("chartConnectionBubble_edgePointerDoesNotSelect", async () => {
     const bubble = await mountChartConnectionBubbleUnselected();
     await selectChartLinkBubbleBody(bubble, CONN_BUBBLE);
@@ -4233,6 +4318,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(afterLeft.bubbles?.[0]?.dy).toBe(-30);
   });
 
+  // feature: EDIT-24
   it("chartConnectionBubble_tailPointerDoesNotSelect", async () => {
     const bubble = await mountChartConnectionBubbleUnselected();
     const tail = document.querySelector(
@@ -4297,6 +4383,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(afterLeft.bubbles?.[0]?.text).toBe("繋がり吹き出し");
   });
 
+  // feature: EDIT-24
   it("chartPredecessorBubbleEdge_absentWhenEndpointFiltered", async () => {
     const path = "/tmp/chart-link-bubbles/edge-filtered-pred.json";
     await mountApp(
@@ -4322,6 +4409,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(doc.bubbles?.[0]?.text).toBe("前後線吹き出し");
   }, 15000);
 
+  // feature: EDIT-24
   it("chartPredecessorBubbleEdge_absentWhileCollapsed", async () => {
     const path = "/tmp/chart-link-bubbles/edge-collapsed-pred.json";
     await mountApp(
@@ -4349,6 +4437,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     });
   }, 15000);
 
+  // feature: EDIT-24
   it("chartPredecessorBubbleEdge_excludedFromMcpPng", async () => {
     const bubble = await mountChartPredecessorBubbleUnselected();
     const edge = chartLinkBubbleInOverlay(PRED_BUBBLE).querySelector(
@@ -4361,6 +4450,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(shouldCaptureNodeForMcp(body)).toBe(true);
   }, 15000);
 
+  // feature: EDIT-24
   it("chartPredecessorBubble_edgeHitIs12pxAtScale2", async () => {
     localStorage.setItem(DISPLAY_SCALE_LS_KEY, "2");
     const path = "/tmp/chart-link-bubbles/edge-scale2-pred.json";
@@ -4403,6 +4493,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(corner.style.right).toBe("-10.5px");
   }, 15000);
 
+  // feature: EDIT-24
   it("chartConnectionBubbleEdge_absentWhenEndpointFiltered", async () => {
     const path = "/tmp/chart-link-bubbles/edge-filtered-conn.json";
     await mountApp(
@@ -4427,6 +4518,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(doc.bubbles?.[0]?.text).toBe("繋がり吹き出し");
   }, 15000);
 
+  // feature: EDIT-24
   it("chartConnectionBubbleEdge_absentWhileCollapsed", async () => {
     const path = "/tmp/chart-link-bubbles/edge-collapsed-conn.json";
     await mountApp(
@@ -4453,6 +4545,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     });
   }, 15000);
 
+  // feature: EDIT-24
   it("chartConnectionBubbleEdge_excludedFromMcpPng", async () => {
     const bubble = await mountChartConnectionBubbleUnselected();
     const edge = chartLinkBubbleInOverlay(CONN_BUBBLE).querySelector(
@@ -4465,6 +4558,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(shouldCaptureNodeForMcp(body)).toBe(true);
   }, 15000);
 
+  // feature: EDIT-24
   it("chartConnectionBubble_edgeHitIs12pxAtScale2", async () => {
     localStorage.setItem(DISPLAY_SCALE_LS_KEY, "2");
     const path = "/tmp/chart-link-bubbles/edge-scale2-conn.json";
@@ -4496,6 +4590,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(corner.style.right).toBe("-10.5px");
   }, 15000);
 
+  // feature: EDIT-24
   // spec: EDIT-24-DRAG-ESC-REVERT
   it("chartPredecessorBubble_escapeDuringMoveRestoresDxDyAndSelection", async () => {
     const bubble = await mountChartPredecessorBubbleUnselected();
@@ -4564,6 +4659,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     ).toHaveLength(0);
   }, 15000);
 
+  // feature: EDIT-24
   // spec: EDIT-24-DRAG-ESC-REVERT
   it("chartPredecessorBubble_escapeDuringRetargetRestoresTarget", async () => {
     const bubble = await mountChartPredecessorBubbleUnselected();
@@ -4643,6 +4739,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     ).toHaveLength(0);
   }, 15000);
 
+  // feature: EDIT-24
   // spec: EDIT-24-DRAG-ESC-REVERT
   it("chartPredecessorBubble_escapeDuringWidthResizeRestoresWidth", async () => {
     const bubble = await mountChartPredecessorBubbleUnselected();
@@ -4722,6 +4819,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     ).toHaveLength(0);
   }, 15000);
 
+  // feature: EDIT-24
   // spec: EDIT-24-DRAG-ESC-REVERT
   it("chartConnectionBubble_escapeDuringMoveRestoresDxDyAndSelection", async () => {
     const bubble = await mountChartConnectionBubbleUnselected();
@@ -4816,6 +4914,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   }
 
+  // feature: EDIT-24
   it("chartPredecessorBubble_editEdgeDragDoesNotMove", async () => {
     for (const button of [0, 2] as const) {
       cleanup();
@@ -4890,6 +4989,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     }
   });
 
+  // feature: EDIT-24
   it("chartPredecessorBubble_editEdgeContextMenuDoesNotOpen", async () => {
     cleanup();
     localStorage.clear();
@@ -4980,6 +5080,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   }
 
+  // feature: EDIT-24
   it("chartConnectionBubble_editEdgeDragDoesNotMove", async () => {
     for (const button of [0, 2] as const) {
       cleanup();
@@ -5054,6 +5155,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     }
   });
 
+  // feature: EDIT-24
   it("chartConnectionBubble_editEdgeContextMenuDoesNotOpen", async () => {
     cleanup();
     localStorage.clear();
@@ -5126,6 +5228,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     throw new Error("unselected sidebar task row missing");
   }
 
+  // feature: EDIT-24
   // spec: EDIT-24-DRAG-BLOCK-OTHERS
   it("chartPredecessorBubble_dragBlocksRowHoverAndPress", async () => {
     const bubble = await mountChartPredecessorBubbleUnselected();
@@ -5196,6 +5299,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     ).toHaveLength(0);
   }, 15000);
 
+  // feature: EDIT-24
   // spec: EDIT-24-DRAG-ESC-REVERT
   it("chartConnectionBubble_escapeDuringRetargetRestoresTarget", async () => {
     const bubble = await mountChartConnectionBubbleUnselected();
@@ -5275,6 +5379,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     ).toHaveLength(0);
   }, 15000);
 
+  // feature: EDIT-24
   // spec: EDIT-24-DRAG-ESC-REVERT
   it("chartConnectionBubble_escapeDuringWidthResizeRestoresWidth", async () => {
     const bubble = await mountChartConnectionBubbleUnselected();
@@ -5354,6 +5459,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     ).toHaveLength(0);
   }, 15000);
 
+  // feature: EDIT-24
   // spec: EDIT-24-DRAG-BLOCK-OTHERS
   it("chartConnectionBubble_dragBlocksRowHoverAndPress", async () => {
     const bubble = await mountChartConnectionBubbleUnselected();
@@ -5424,6 +5530,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     ).toHaveLength(0);
   }, 15000);
 
+  // feature: EDIT-24
   // spec: EDIT-24-COL-COLLAPSED-NO-TAIL
   it("chartPredecessorCollapsedPlus_keepsSelectionAndShowsNoTail", async () => {
     const path = "/tmp/chart-link-bubbles/pred-collapsed-plus-keeps-selection.json";
@@ -5496,6 +5603,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
   const CHART_LINK_PRED_EDIT_HIDE_TYPED = "前後線編集で取っ手なし";
   const CHART_LINK_CONN_EDIT_HIDE_TYPED = "繋がり編集で取っ手なし";
 
+  // feature: EDIT-24
   // spec: EDIT-24-EDIT-HIDE-HANDLE
   it("chartPredecessorBubble_editHidesHandleAndDoesNotMoveFocus", async () => {
     cleanup();
@@ -5558,6 +5666,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     await assertChartPredecessorEditUndoRestoresOriginal();
   });
 
+  // feature: EDIT-24
   // spec: EDIT-24-EDIT-HIDE-HANDLE
   it("chartConnectionBubble_editHidesHandleAndDoesNotMoveFocus", async () => {
     cleanup();
@@ -5629,6 +5738,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(screen.getByRole("button", { name: "取り消し" })).toBeDisabled();
   });
 
+  // feature: EDIT-24
   // spec: EDIT-24-RET-HANDLE-PREVIEW
   it("chartPredecessorChrome_retargetPreview_followsPointerAndSnapsToCandidateCenter", async () => {
     const path = "/tmp/chart-link-bubbles/retarget-preview-pred.json";
@@ -5751,6 +5861,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     return { pointerId: pointerId + 1 };
   }
 
+  // feature: EDIT-24, VIEW-16
   // spec: EDIT-24-RET-MISS
   it("chartPredecessorRetarget_missKeepsExplanation", async () => {
     const path = "/tmp/chart-link-bubbles/retarget-miss-explain-pred.json";
@@ -5828,6 +5939,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     await waitFor(() => expect(appChartLinkBubbleElements()).toHaveLength(2));
   }
 
+  // feature: EDIT-24
   // spec: EDIT-24-RET-BUBBLE-TARGET
   it("chartPredecessorBubble_retargetDropOnBubbleMidpointCommitsRatioHalf", async () => {
     await mountChartPredecessorTwoBubblesForRetargetTarget();
@@ -5922,6 +6034,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     await waitFor(() => expect(appChartLinkBubbleElements()).toHaveLength(2));
   }
 
+  // feature: EDIT-24
   // spec: EDIT-24-RET-BUBBLE-TARGET
   it("chartConnectionBubble_retargetDropOnBubbleMidpointCommitsRatioHalf", async () => {
     await mountChartConnectionTwoBubblesForRetargetTarget();
@@ -5986,6 +6099,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(screen.getByRole("button", { name: "取り消し" })).toBeEnabled();
   }, 20000);
 
+  // feature: EDIT-24, VIEW-16
   // spec: VIEW-16-STYLE-DURING-EXPLAIN
   it("chartPredecessorBubbleChrome_appliesBoldAndFontSizeDuringExplanation", async () => {
     const parsed = parseScheduleText(scheduleJsonFilteredPredecessorBubble());
@@ -6016,6 +6130,7 @@ it("TC-SET-11e: connection bubble thick border matches the tail and the default 
     expect(body.style.fontSize).toBe("calc(16px)");
   }, 15000);
 
+  // feature: EDIT-24, VIEW-16
   // spec: VIEW-16-STYLE-DURING-EXPLAIN
   it("chartConnectionBubbleChrome_appliesBoldAndFontSizeDuringExplanation", async () => {
     const parsed = parseScheduleText(scheduleJsonFilteredConnectionBubble());

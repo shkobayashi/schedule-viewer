@@ -617,6 +617,7 @@ describe("chart-space eslint rules (eslint.config.js file globs)", () => {
   });
 
   for (const rel of speechBubbleChartSpaceGuardFiles) {
+    // feature: EDIT-24
     it(`runs chart-space scroll and px-per-day rules on ${rel}`, async () => {
       const filePath = path.join(repoRootResolved, rel);
       const scrollResults = await eslint.lintText("const a = x + scrollX;", {
@@ -635,6 +636,7 @@ describe("chart-space eslint rules (eslint.config.js file globs)", () => {
     });
   }
 
+  // feature: EDIT-24
   it("does not run chart-space scroll rule on chartBubbleViewport.ts source", async () => {
     const viewportPath = path.join(repoRootResolved, chartBubbleViewportFile);
     const source = readFileSync(viewportPath, "utf8");
@@ -645,6 +647,7 @@ describe("chart-space eslint rules (eslint.config.js file globs)", () => {
     );
   });
 
+  // feature: EDIT-24
   it("does not run chart-space guards on speech-bubble layout test files", async () => {
     const results = await eslint.lintText("const a = x + scrollX;", {
       filePath: path.join(repoRootResolved, chartBarBubbleLayoutTestFile),

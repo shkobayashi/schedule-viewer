@@ -6,6 +6,7 @@ import type { ScheduleId } from "./types";
 const scheme = "light" as ResolvedColorScheme;
 
 describe("buildTimelineMilestoneBandExplanationProps", () => {
+  // feature: MCP-01
   it("clears band explanation props when overlay is inactive", () => {
     expect(
       buildTimelineMilestoneBandExplanationProps({

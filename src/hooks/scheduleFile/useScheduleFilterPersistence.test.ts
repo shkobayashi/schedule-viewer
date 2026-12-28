@@ -207,6 +207,7 @@ describe("useScheduleFilterPersistence restore", () => {
     expect(restored?.collapsedBubbleIds).toEqual(["b1"]);
   });
 
+  // feature: SYNC-03, EDIT-24
   it("restores bubblesHidden and keeps collapsed ids", async () => {
     const defaultView = defaultScheduleFilterViewState();
     let restored: ScheduleFilterViewState | undefined;

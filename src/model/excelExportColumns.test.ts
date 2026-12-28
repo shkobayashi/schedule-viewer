@@ -21,11 +21,13 @@ function layout(
 }
 
 describe("excelExportColumns", () => {
+  // feature: EXPORT-01, EXPORT-05
   it("uses default columns when storage is empty", () => {
     expect(excelLeftHeaders(layout())).toEqual(["名前", "開始", "終了", "ノート"]);
     expect(excelNoteColumnIndex(layout())).toBe(3);
   });
 
+  // feature: EXPORT-01, EXPORT-05
   it("parses stored preferences", () => {
     const parsed = JSON.parse(
       JSON.stringify({
@@ -43,11 +45,13 @@ describe("excelExportColumns", () => {
     expect(excelNoteColumnIndex(layout(parsed))).toBeNull();
   });
 
+  // feature: EXPORT-01, EXPORT-05
   it("defaults field columns to off", () => {
     const prefs = readExcelExportFieldColumns([{ key: "score" }]);
     expect(prefs).toEqual({ score: false });
   });
 
+  // feature: EXPORT-01, EXPORT-05
   it("inserts enabled field columns before note", () => {
     const headers = excelLeftHeaders(
       layout(DEFAULT_EXCEL_EXPORT_COLUMNS, [
@@ -67,6 +71,7 @@ describe("excelExportColumns", () => {
     ).toBe(4);
   });
 
+  // feature: EXPORT-01, EXPORT-05
   it("disambiguates duplicate names only among enabled field columns", () => {
     const defs = [
       { key: "a", name: "メモ", type: "text" as const },
@@ -103,6 +108,7 @@ describe("resolveFileActionExportColumns", () => {
   };
   const savedField = { score: true };
 
+  // feature: MCP-01, EXPORT-05
   it("rejects excelColumns on html export", () => {
     expect(
       resolveFileActionExportColumns({
@@ -120,6 +126,7 @@ describe("resolveFileActionExportColumns", () => {
     });
   });
 
+  // feature: MCP-01, EXPORT-05
   it("rejects string array excelColumns as invalid shape", () => {
     expect(
       resolveFileActionExportColumns({
@@ -133,6 +140,7 @@ describe("resolveFileActionExportColumns", () => {
     ).toBe(false);
   });
 
+  // feature: MCP-01, EXPORT-05
   it("merges sparse excelColumns patch onto saved preferences for one export", () => {
     const resolved = resolveFileActionExportColumns({
       format: "xlsx",
@@ -152,6 +160,7 @@ describe("resolveFileActionExportColumns", () => {
     });
   });
 
+  // feature: MCP-01, EXPORT-05
   it("rejects unknown excelFieldColumns key before export", () => {
     expect(
       resolveFileActionExportColumns({
@@ -168,6 +177,7 @@ describe("resolveFileActionExportColumns", () => {
     });
   });
 
+  // feature: MCP-01, EXPORT-05
   it("uses saved preferences when column options are omitted", () => {
     expect(
       resolveFileActionExportColumns({
@@ -211,6 +221,7 @@ describe("resolveFileActionExportColumns with localStorage", () => {
     vi.unstubAllGlobals();
   });
 
+  // feature: MCP-01, EXPORT-05
   it("resolveFileActionExportColumns does not write export overrides to localStorage", () => {
     const beforeFixed = memory.get(EXCEL_EXPORT_COLUMNS_LS_KEY);
     const beforeField = memory.get(EXCEL_EXPORT_FIELD_COLUMNS_LS_KEY);

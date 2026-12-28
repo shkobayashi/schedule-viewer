@@ -85,6 +85,7 @@ function firstGroupLaterLaneBandLayout() {
 }
 
 describe("resolveMilestoneDateChipHover", () => {
+  // feature: VIEW-04, TC-VIEW-04d
   it("shows date chip for short, empty, and truncated names", () => {
     const shortBand = layoutMilestoneBand(
       [{ id: GRP, name: "G1" }],
@@ -159,6 +160,7 @@ describe("resolveMilestoneDateChipHover", () => {
     expect(truncResolved!.text).toBe("7/20");
   });
 
+  // feature: VIEW-04, EDIT-07
   it("anchors y to diamond top for first and later groups and lanes", () => {
     const band = twoGroupBandLayout();
     const firstOffset = band.blocks[0]!.offsetY;
@@ -208,6 +210,7 @@ describe("resolveMilestoneDateChipHover", () => {
     expect(secondLane0!.anchorY).not.toBe(firstLane0!.anchorY);
   });
 
+  // feature: VIEW-04
   it("uses viewport x after scroll, not content x", () => {
     const band = firstGroupLaterLaneBandLayout();
     const space = createChartSpace({
@@ -230,6 +233,7 @@ describe("resolveMilestoneDateChipHover", () => {
     expect(resolved!.anchorX).not.toBe(space.dateToContentX(date));
   });
 
+  // feature: VIEW-04
   it("returns null when the milestone is not on the visible band layout", () => {
     const band = firstGroupLaterLaneBandLayout();
     const space = createChartSpace({
@@ -258,6 +262,7 @@ describe("resolveMilestoneDateChipHover", () => {
 });
 
 describe("resolveMilestoneDateChipDrag", () => {
+  // feature: EDIT-07, TC-EDIT-07i
   it("shows commit-preview date for half-day drags at pxPerDay 17 and 40 with uiScale 1 and 2", () => {
     const origin = new Date(Date.UTC(2026, 0, 1));
     const scrollX = 101;
@@ -353,6 +358,7 @@ describe("resolveMilestoneDateChipDrag", () => {
     }
   });
 
+  // feature: EDIT-07
   it("anchors drag chip y to diamond top for first and later groups and lanes", () => {
     const band = twoGroupBandLayout();
     const origin = parseDate("2020-01-01");
@@ -390,6 +396,7 @@ describe("resolveMilestoneDateChipDrag", () => {
     }
   });
 
+  // feature: EDIT-07
   it("anchors drag chip x to current viewport x, not the original date x", () => {
     const origin = fixture.origin;
     const dateIso = "2026-04-03";
@@ -426,6 +433,7 @@ describe("resolveMilestoneDateChipDrag", () => {
 });
 
 describe("milestoneDateChipSize", () => {
+  // feature: EDIT-07
   it("matches dragDateChipSize for already-scaled typography inputs", () => {
     const text = "12/31";
     const fontSize = 13;

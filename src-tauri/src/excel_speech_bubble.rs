@@ -616,6 +616,7 @@ mod tests {
         assert_eq!(fv, flip_v);
     }
 
+    // feature: EXPORT-01, EDIT-24
     #[test]
     fn speech_bubble_negative_x_box_and_leader_clamp_to_date_origin() {
         const DATE_COL_W: u32 = 48;
@@ -666,6 +667,7 @@ mod tests {
         assert_single_row_leader_bbox_and_flip(&leader_xml, 4, 3, &leader);
     }
 
+    // feature: EXPORT-01, EDIT-24
     #[test]
     fn speech_bubble_negative_x_diagonal_leader_clamps_then_bbox_and_flip() {
         const DATE_COL_W: u32 = 48;
@@ -687,6 +689,7 @@ mod tests {
         assert_single_row_leader_bbox_and_flip(&leader_xml, 4, 2, &leader);
     }
 
+    // feature: EXPORT-01, EDIT-24
     #[test]
     fn speech_bubble_negative_x_clamps_for_all_five_places() {
         const DATE_COL_W: u32 = 48;
@@ -872,6 +875,7 @@ mod tests {
         );
     }
 
+    // feature: EXPORT-01, EDIT-24
     #[test]
     fn speech_bubble_out_of_bounds_right_and_bottom_still_builds_valid_anchors() {
         const DATE_COL_W: u32 = 48;
@@ -920,6 +924,7 @@ mod tests {
         assert_anchor_corner(lt, 93, 32, 22, 6);
     }
 
+    // feature: EXPORT-01, EDIT-24
     #[test]
     fn speech_bubble_negative_y_still_walks_to_previous_row() {
         const DATE_COL_W: u32 = 48;
@@ -965,6 +970,7 @@ mod tests {
         assert_anchor_corner(leader_to, 4, 24, 2, BODY_ROW_H - 5);
     }
 
+    // feature: EXPORT-01, EDIT-24
     #[test]
     fn speech_bubble_drawing_is_round_rect_and_plain_line() {
         const DATE_COL_W: u32 = 48;
@@ -1120,6 +1126,7 @@ mod tests {
         assert!(neg_xml.contains("<xdr:row>2</xdr:row>"));
     }
 
+    // feature: EXPORT-01, EDIT-24
     #[test]
     fn speech_bubble_160px_box_and_leader_span_date_columns() {
         const DATE_COL_W: u32 = 48;
@@ -1188,6 +1195,7 @@ mod tests {
         );
     }
 
+    // feature: EXPORT-01, EDIT-24
     #[test]
     fn speech_bubble_wide_shapes_span_columns_with_srgb_text() {
         const DATE_COL_W: u32 = 48;
@@ -1239,6 +1247,7 @@ mod tests {
         }
     }
 
+    // feature: EXPORT-01, EDIT-24
     #[test]
     fn speech_bubble_line_widths_are_12700_and_14288() {
         const DATE_COL_W: u32 = 48;
@@ -1278,6 +1287,7 @@ mod tests {
         assert!(leader_xml.contains(r#"w="14288""#));
     }
 
+    // feature: EXPORT-01, EDIT-24
     #[test]
     fn speech_bubble_positive_y_overflow_advances_body_rows() {
         const DATE_COL_W: u32 = 48;
@@ -1336,6 +1346,7 @@ mod tests {
         );
     }
 
+    // feature: EXPORT-01, EDIT-24
     #[test]
     fn speech_bubble_predecessor_connection_and_second_milestone_y_span_rows() {
         const DATE_COL_W: u32 = 48;
@@ -1477,6 +1488,7 @@ mod tests {
         assert_eq!(parse_u64_tag(ms43_to, "xdr:rowOff").unwrap(), 1 * EMU);
     }
 
+    // feature: EXPORT-01, EDIT-24
     #[test]
     fn speech_bubble_month_header_height_used_when_crossing_header() {
         const DATE_COL_W: u32 = 48;
@@ -1511,6 +1523,7 @@ mod tests {
         assert_ne!(parse_u64_tag(to, "xdr:rowOff").unwrap(), 11 * EMU);
     }
 
+    // feature: EXPORT-01, EDIT-24
     #[test]
     fn speech_bubble_leader_bbox_and_flip_all_quadrants_and_axes() {
         const DATE_COL_W: u32 = 48;
@@ -1716,6 +1729,7 @@ mod tests {
         }
     }
 
+    // feature: EXPORT-01, EDIT-24
     #[test]
     fn speech_bubble_cross_row_up_right_leader_bbox_and_flip_v() {
         const DATE_COL_W: u32 = 48;
@@ -1755,6 +1769,7 @@ mod tests {
         );
     }
 
+    // feature: EXPORT-01, EDIT-24
     #[test]
     fn speech_bubble_header_row_height_used_for_cross_row_up_right_leader() {
         const DATE_COL_W: u32 = 48;

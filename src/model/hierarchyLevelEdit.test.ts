@@ -66,6 +66,7 @@ function legacySnapshot(): DocumentSnapshot {
 }
 
 describe("keepsLegacyShapeWhenDefinitionUnchanged", () => {
+  // feature: EDIT-21, FILE-02, MCP-01
   it("keepsLegacyShapeWhenDefinitionUnchanged", () => {
     const snapshot = legacySnapshot();
     const result = applyLevelEditorCommit(
@@ -83,6 +84,7 @@ describe("keepsLegacyShapeWhenDefinitionUnchanged", () => {
 });
 
 describe("renamesWithoutMovingRows", () => {
+  // feature: EDIT-21
   it("renamesWithoutMovingRows", () => {
     const snapshot = legacySnapshot();
     const draft = [
@@ -108,6 +110,7 @@ describe("renamesWithoutMovingRows", () => {
 });
 
 describe("refusesSaveWhenCountMismatches", () => {
+  // feature: EDIT-21, FILE-02
   it("refusesSaveWhenCountMismatches", () => {
     const snapshot = legacySnapshot();
     const draft = [
@@ -140,6 +143,7 @@ describe("refusesSaveWhenCountMismatches", () => {
 });
 
 describe("prefixesLevelsOnce", () => {
+  // feature: MCP-01
   it("prefixesLevelsOnce", () => {
     const categories = legacySnapshot().categories;
     const filters: ScheduleFilters = {
@@ -194,6 +198,7 @@ describe("prefixesLevelsOnce", () => {
 });
 
 describe("replaceScheduleLevelCount", () => {
+  // feature: EDIT-21, FILE-02, MCP-01
   it("acceptsAlignedIncomingWhenLevelCountDiffers", () => {
     const screen: ScheduleDocument = {
       schemaVersion: SCHEDULE_SCHEMA_VERSION,
@@ -211,6 +216,7 @@ describe("replaceScheduleLevelCount", () => {
     expect(result.ok).toBe(true);
   });
 
+  // feature: EDIT-21, FILE-02, MCP-01
   it("rejectsLegacyIncomingWhenScreenIsNotThreeLevels", () => {
     const screen: ScheduleDocument = {
       schemaVersion: SCHEDULE_SCHEMA_VERSION,
@@ -234,6 +240,7 @@ describe("replaceScheduleLevelCount", () => {
     }
   });
 
+  // feature: EDIT-21, FILE-02, MCP-01
   it("rejectsMisalignedIncomingWhenLevelCountDiffers", () => {
     const screen: ScheduleDocument = {
       schemaVersion: SCHEDULE_SCHEMA_VERSION,

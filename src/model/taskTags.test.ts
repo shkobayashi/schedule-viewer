@@ -64,6 +64,7 @@ describe("filterTagsByQuery", () => {
     expect(filterTagsByQuery(tags, "   ")).toEqual(tags);
   });
 
+  // feature: FILTER-12
   it("matches substrings case-sensitively after trim", () => {
     expect(filterTagsByQuery(tags, "  al  ")).toEqual(["alpha"]);
     expect(filterTagsByQuery(tags, "beta")).toEqual([]);
@@ -127,6 +128,7 @@ describe("collectTagsInDocumentOrder", () => {
 });
 
 describe("migrateScheduleV6ToV7", () => {
+  // feature: FILE-01
   it("bumps schemaVersion from 6 to 7", () => {
     const result = migrateScheduleV6ToV7({ schemaVersion: 6, title: "t" });
     expect(result).toEqual({ schemaVersion: 7, title: "t" });
@@ -134,6 +136,7 @@ describe("migrateScheduleV6ToV7", () => {
 });
 
 describe("formatTaskTagsForDiff", () => {
+  // feature: FILE-07
   it("quotes each tag for display", () => {
     expect(formatTaskTagsForDiff(task(["設計, レビュー"]))).toBe(
       '"設計, レビュー"',
@@ -146,6 +149,7 @@ describe("formatTaskTagsForDiff", () => {
 });
 
 describe("pruneSelectedTags", () => {
+  // feature: FILTER-12
   it("keeps only tags that still exist, in document order", () => {
     expect(pruneSelectedTags(["b", "a", "gone"], ["a", "b", "c"])).toEqual([
       "a",
@@ -155,6 +159,7 @@ describe("pruneSelectedTags", () => {
 });
 
 describe("validateScheduleSemantics tags", () => {
+  // feature: FILE-01
   it("rejects whitespace-only, padded, and duplicate tags", () => {
     expect(validateScheduleSemantics(document(["   "]))).toEqual([
       { path: "/categories/0/groups/0/tasks/0/tags/0", message: "タグは空白にできません" },
@@ -170,6 +175,7 @@ describe("validateScheduleSemantics tags", () => {
     ]);
   });
 
+  // feature: FILE-01
   it("accepts tags that differ only by case", () => {
     expect(validateScheduleSemantics(document(["A", "a"]))).toEqual([]);
   });

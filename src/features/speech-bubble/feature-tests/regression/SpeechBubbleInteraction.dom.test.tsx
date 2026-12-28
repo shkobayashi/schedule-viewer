@@ -136,6 +136,7 @@ describe("SpeechBubbleInteraction regression", () => {
     cleanup();
     vi.useRealTimers();
   });
+  // feature: EDIT-24
   it("interaction_sidebar_explanationToggleDblclickTogglesTwice", async () => {
     await mountApp(
       {

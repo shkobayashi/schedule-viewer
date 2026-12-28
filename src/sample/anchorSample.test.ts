@@ -33,6 +33,7 @@ function lightningKind(
 }
 
 describe("anchorSampleSchedule", () => {
+  // feature: NAV-09
   it("keeps template progress on the reference day", () => {
     const { categories } = anchorSampleSchedule(
       sampleCategories,
@@ -45,6 +46,7 @@ describe("anchorSampleSchedule", () => {
     expect(t04?.progress).toBe(30);
   });
 
+  // feature: NAV-09
   it("preserves one ahead and one behind lightning on varied open days", () => {
     for (const openToday of [
       "2026-03-02",
@@ -75,6 +77,7 @@ describe("anchorSampleSchedule", () => {
     }
   });
 
+  // feature: NAV-09
   it("shifts milestones with tasks by the same offset", () => {
     const openToday = "2027-01-15";
     const delta = daysBetween(

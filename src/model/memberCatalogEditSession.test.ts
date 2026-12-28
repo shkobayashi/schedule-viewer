@@ -8,6 +8,7 @@ import type { Member } from "./memberTypes";
 const sample: Member[] = [{ id: "a", name: "A" }];
 
 describe("overlayReactionToMemberCatalogChange", () => {
+  // feature: SET-02, SET-08
   it("ignores when no catalog is open", () => {
     expect(
       overlayReactionToMemberCatalogChange(null, {
@@ -17,6 +18,7 @@ describe("overlayReactionToMemberCatalogChange", () => {
     ).toBe("ignore");
   });
 
+  // feature: SET-02, SET-08
   it("closes when the open catalog is removed", () => {
     expect(
       overlayReactionToMemberCatalogChange("custom", {
@@ -26,6 +28,7 @@ describe("overlayReactionToMemberCatalogChange", () => {
     ).toBe("close");
   });
 
+  // feature: SET-02, SET-08
   it("reloads when another window overwrites the open catalog", () => {
     expect(
       overlayReactionToMemberCatalogChange("custom", {
@@ -36,6 +39,7 @@ describe("overlayReactionToMemberCatalogChange", () => {
     ).toBe("reload");
   });
 
+  // feature: SET-02, SET-08
   it("ignores self save reload", () => {
     expect(
       overlayReactionToMemberCatalogChange("custom", {
@@ -46,6 +50,7 @@ describe("overlayReactionToMemberCatalogChange", () => {
     ).toBe("ignore");
   });
 
+  // feature: SET-02, SET-08
   it("ignores unrelated catalogs", () => {
     expect(
       overlayReactionToMemberCatalogChange("custom", {
@@ -58,10 +63,12 @@ describe("overlayReactionToMemberCatalogChange", () => {
 });
 
 describe("shouldReloadEditingMemberCatalogItems", () => {
+  // feature: SET-02, SET-08
   it("skips reload when saved and loaded items match", () => {
     expect(shouldReloadEditingMemberCatalogItems(sample, sample)).toBe(false);
   });
 
+  // feature: SET-02, SET-08
   it("reloads when an item name changed", () => {
     const loaded = [{ ...sample[0], name: "別名" }];
     expect(shouldReloadEditingMemberCatalogItems(sample, loaded)).toBe(true);

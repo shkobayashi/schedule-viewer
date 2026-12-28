@@ -39,6 +39,7 @@ function mount(overrides: Partial<UseScheduleFiltersParams> = {}) {
 }
 
 describe("useScheduleFilters bubblesHidden", () => {
+  // feature: EDIT-24
   it("hideSpeechBubbles_keepsCollapsedIds", () => {
     const { hook } = mount();
     act(() => {
@@ -53,6 +54,7 @@ describe("useScheduleFilters bubblesHidden", () => {
     expect(hook.result.current.collapsedBubbleIds).toEqual([BUBBLE_ID]);
   });
 
+  // feature: EDIT-24
   it("hideSpeechBubbles_clearsSelection", () => {
     const { hook, clearSpeechBubbleSelection } = mount();
     act(() => {
@@ -61,6 +63,7 @@ describe("useScheduleFilters bubblesHidden", () => {
     expect(clearSpeechBubbleSelection).toHaveBeenCalledOnce();
   });
 
+  // feature: EDIT-10, EDIT-24
   it("hideSpeechBubbles_leavesDocumentUnchanged", () => {
     const setTaskSelection = vi.fn();
     const { hook } = mount({ setTaskSelection });

@@ -205,6 +205,7 @@ async function beginRetargetDrag(pointerId = 7) {
 }
 
 describe("SidebarBubbles chrome regression", () => {
+  // feature: EDIT-24, FILTER
   it("speechBubbleChrome_retargetDrag_omitsCandidateForFilteredRow", async () => {
     const visibleRows = [makeTaskRow(TASK_A, 0), makeTaskRow(TASK_C, 48)];
     renderBubbles([styledBubble], { rows: visibleRows });
@@ -221,6 +222,7 @@ describe("SidebarBubbles chrome regression", () => {
     ).not.toBeNull();
   });
 
+  // feature: EDIT-24, NAV-04
   it("speechBubbleChrome_retargetDrag_omitsCandidateForCollapsedRow", async () => {
     const visibleRows = visibleRowsWithCollapsedMiddleCategory();
     const visibleTaskIds = taskIdsInVisibleRows(visibleRows);
@@ -242,6 +244,7 @@ describe("SidebarBubbles chrome regression", () => {
     ).not.toBeNull();
   });
 
+  // feature: EDIT-24
   it("speechBubbleChrome_retargetDrag_omitsCandidateForStickyHiddenRow", async () => {
     const visibleRows = [
       makeTaskRow(TASK_A, 0),

@@ -91,6 +91,7 @@ function layoutAt(scrollY: number, rows: readonly VisibleRow[] = sample, viewpor
 }
 
 describe("layoutStickyHeaders", () => {
+  // feature: NAV-01
   it("sticks nothing at the top of the list", () => {
     const layout = layoutAt(0);
     expect(layout.draws).toEqual([]);
@@ -98,6 +99,7 @@ describe("layoutStickyHeaders", () => {
     expect(layout.hiddenIndexes).toEqual([]);
   });
 
+  // feature: NAV-01
   it("sticks the open category and its first group after a short scroll", () => {
     const layout = layoutAt(16);
     expect(layout.draws).toEqual([
@@ -108,6 +110,7 @@ describe("layoutStickyHeaders", () => {
     expect(layout.hiddenIndexes).toEqual([0, 1]);
   });
 
+  // feature: NAV-01
   it("keeps those headers when the next task meets the band", () => {
     const layout = layoutAt(32);
     expect(layout.draws).toEqual([
@@ -120,6 +123,7 @@ describe("layoutStickyHeaders", () => {
     expect(layout.hiddenIndexes).not.toContain(3);
   });
 
+  // feature: NAV-01
   it("slides the next group into the group slot", () => {
     const layout = layoutAt(80);
     expect(layout.draws).toEqual([
@@ -131,6 +135,7 @@ describe("layoutStickyHeaders", () => {
     expect(layout.hiddenIndexes).toEqual([0, 1, 4]);
   });
 
+  // feature: NAV-01
   it("releases the finished group and keeps the next one", () => {
     const layout = layoutAt(96);
     expect(layout.draws).toEqual([
@@ -144,6 +149,7 @@ describe("layoutStickyHeaders", () => {
     expect(sample[5].y - 96).toBe(64);
   });
 
+  // feature: NAV-01
   it("keeps the current headers before the next category arrives", () => {
     const layout = layoutAt(128);
     expect(layout.draws).toEqual([
@@ -154,6 +160,7 @@ describe("layoutStickyHeaders", () => {
     expect(layout.hiddenIndexes).not.toContain(8);
   });
 
+  // feature: NAV-01
   it("swaps categories while the group stays in its slot", () => {
     const layout = layoutAt(240);
     expect(layout.draws).toEqual([
@@ -165,6 +172,7 @@ describe("layoutStickyHeaders", () => {
     expect(layout.hiddenIndexes).toEqual([0, 8, 4]);
   });
 
+  // feature: NAV-01
   it("switches to the next category and group together", () => {
     const layout = layoutAt(256);
     expect(layout.draws).toEqual([
@@ -177,6 +185,7 @@ describe("layoutStickyHeaders", () => {
     expect(layout.hiddenIndexes).not.toContain(4);
   });
 
+  // feature: NAV-01
   it("places the later task just below the sticky band", () => {
     const layout = layoutAt(320);
     expect(layout.draws).toEqual([
@@ -188,12 +197,14 @@ describe("layoutStickyHeaders", () => {
     expect(sample[12].y - 320).toBe(64);
   });
 
+  // feature: NAV-01
   it("sticks nothing when the viewport is taller than the content", () => {
     const layout = layoutAt(400, sample, sample.length * H + 1);
     expect(layout.draws).toEqual([]);
     expect(layout.clipTop).toBe(0);
   });
 
+  // feature: NAV-01
   it("skips a collapsed group", () => {
     const rows = rowsFrom([
       { kind: "category" },
@@ -211,6 +222,7 @@ describe("layoutStickyHeaders", () => {
     expect(layout.hiddenIndexes).not.toContain(1);
   });
 
+  // feature: NAV-01
   it("skips a collapsed category", () => {
     const rows = rowsFrom([
       { kind: "category", collapsed: true },
@@ -227,6 +239,7 @@ describe("layoutStickyHeaders", () => {
     expect(layout.hiddenIndexes).not.toContain(0);
   });
 
+  // feature: NAV-01
   it("sticks only the category when every group is collapsed", () => {
     const rows = rowsFrom([
       { kind: "category" },
@@ -242,6 +255,7 @@ describe("layoutStickyHeaders", () => {
     expect(layout.hiddenIndexes).toEqual([0]);
   });
 
+  // feature: NAV-01
   it("returns no draws for an empty list", () => {
     const layout = layoutStickyHeaders([], 10, H, VIEWPORT);
     expect(layout.draws).toEqual([]);
@@ -303,6 +317,7 @@ const hierarchyDeep = hierarchyRowsFrom([
 ]);
 
 describe("layoutStickyHeaders (hierarchy)", () => {
+  // feature: NAV-01
   it("sticks all ancestor headers when scrolled into a deep task", () => {
     const scrollY = 128;
     const layout = layoutStickyHeaders(hierarchyDeep, scrollY, H, VIEWPORT);
@@ -311,6 +326,7 @@ describe("layoutStickyHeaders (hierarchy)", () => {
     expect(layout.hiddenIndexes).toEqual([0, 1, 2, 3]);
   });
 
+  // feature: NAV-01
   it("sticks a single heading level when outline has one header row", () => {
     const rows = hierarchyRowsFrom([
       { levelIndex: 0, depth: 0, ancestorIds: [], rowKind: "top", alsoTaskParent: true },
@@ -327,6 +343,7 @@ describe("layoutStickyHeaders (hierarchy)", () => {
     expect(layout.clipTop).toBe(H);
   });
 
+  // feature: NAV-01
   it("slides the next sibling into its level slot", () => {
     const scrollY = 144;
     const layout = layoutStickyHeaders(hierarchyDeep, scrollY, H, VIEWPORT);
@@ -341,6 +358,7 @@ describe("layoutStickyHeaders (hierarchy)", () => {
     expect(layout.hiddenIndexes).toEqual([0, 1, 6, 2, 3]);
   });
 
+  // feature: NAV-01
   it("skips a collapsed hierarchy header", () => {
     const rows = hierarchyRowsFrom([
       { levelIndex: 0, depth: 0, ancestorIds: [], rowKind: "top" },
@@ -357,6 +375,7 @@ describe("layoutStickyHeaders (hierarchy)", () => {
     expect(layout.hiddenIndexes).not.toContain(1);
   });
 
+  // feature: NAV-01, EDIT-01, EDIT-14
   it("places a task just below the full sticky band", () => {
     const taskY = hierarchyDeep[9].y;
     const scrollY = scrollYToRevealTask(hierarchyDeep, taskY, H, VIEWPORT);
@@ -367,12 +386,14 @@ describe("layoutStickyHeaders (hierarchy)", () => {
 });
 
 describe("scrollYToRevealTask", () => {
+  // feature: NAV-01, EDIT-01, EDIT-14
   it("scrolls a task to just under the sticky headers", () => {
     expect(scrollYToRevealTask(sample, 64, H, VIEWPORT)).toBe(0);
     expect(scrollYToRevealTask(sample, 96, H, VIEWPORT)).toBe(32);
     expect(scrollYToRevealTask(sample, 384, H, VIEWPORT)).toBe(320);
   });
 
+  // feature: NAV-01, EDIT-01, EDIT-14
   it("returns the task offset when the list fits", () => {
     expect(scrollYToRevealTask(sample, 96, H, sample.length * H + 40)).toBe(96);
     expect(scrollYToRevealTask(sample, 0, H, sample.length * H + 40)).toBe(0);

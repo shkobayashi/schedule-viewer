@@ -22,6 +22,7 @@ describe("excelBar", () => {
     null,
   );
 
+  // feature: EXPORT-05
   it("scales bar width with date column width", () => {
     const narrow = barPixelsInDateColumns(
       "2026-01-07",
@@ -42,11 +43,13 @@ describe("excelBar", () => {
     expect(wide.xOffsetPx).toBe(narrow.xOffsetPx);
   });
 
+  // feature: EXPORT-05
   it("centers bar vertically from body row height only", () => {
     expect(excelBarYOffsetPx(22)).toBe(4);
     expect(excelBarYOffsetPx(30)).toBe(8);
   });
 
+  // feature: EXPORT-05
   it("uses solid fill for committed tasks", () => {
     const task = {
       id: "t1",
@@ -69,6 +72,7 @@ describe("excelBar", () => {
     });
   });
 
+  // feature: EXPORT-05
   it("uses hatch foreground for tentative tasks", () => {
     const task = {
       id: "t1",
@@ -90,6 +94,7 @@ describe("excelBar", () => {
     expect(fill.fillRgb).toBe("DEE3FB");
   });
 
+  // feature: EXPORT-05
   it("uses light hatch foreground for not-started, done, and overdue tentative tasks", () => {
     const base = {
       id: "t1",
@@ -156,6 +161,7 @@ describe("excelBar", () => {
     expect(overdue.fillRgb).toBe("E2E6ED");
   });
 
+  // feature: EXPORT-05
   it("does not change fill when only dates change", () => {
     const base = {
       id: "t1",
@@ -179,6 +185,7 @@ describe("excelBar", () => {
     expect(a).toEqual(b);
   });
 
+  // feature: EXPORT-01, EDIT-24
   it("mapChartDateXToExcelDateAreaX_weekViewMatchesDateAreaLeftPx", () => {
     const timelineStart = parseDate("2026-01-06");
     const columns = buildExcelTimeColumns(
@@ -203,6 +210,7 @@ describe("excelBar", () => {
     ).toBe(Math.round(dateAreaLeftPx(iso, columns, "week", width)));
   });
 
+  // feature: EXPORT-01, EDIT-24
   it("mapChartDateXToExcelDateAreaX_monthViewMatchesDateAreaLeftPx", () => {
     const timelineStart = parseDate("2026-01-06");
     const columns = buildExcelTimeColumns(
@@ -227,6 +235,7 @@ describe("excelBar", () => {
     ).toBe(Math.round(dateAreaLeftPx(iso, columns, "month", width)));
   });
 
+  // feature: EXPORT-01, EDIT-24
   it("mapChartDateXToExcelDateAreaX_dayViewScalesByDateColumnWidth", () => {
     const timelineStart = parseDate("2026-01-06");
     expect(

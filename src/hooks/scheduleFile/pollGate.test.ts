@@ -7,6 +7,7 @@ import {
 } from "./pollGate";
 
 describe("poll gate", () => {
+  // feature: SYNC-01
   it("does not read or apply while a file operation is busy or paused", () => {
     expect(
       shouldSkipPollTick({
@@ -31,6 +32,7 @@ describe("poll gate", () => {
     );
   });
 
+  // feature: SYNC-01
   it("prompts for a missing file on the fifth consecutive read failure", () => {
     let failures = 0;
     let prompted = false;

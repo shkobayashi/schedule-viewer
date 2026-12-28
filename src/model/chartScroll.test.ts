@@ -28,14 +28,17 @@ describe("scrollXForToday", () => {
 });
 
 describe("visibleBarSpanInChart", () => {
+  // feature: EDIT-01
   it("returns null when the chart has no width", () => {
     expect(visibleBarSpanInChart(10, 200, 0, 0)).toBeNull();
   });
 
+  // feature: EDIT-01
   it("returns null when the bar is entirely off screen", () => {
     expect(visibleBarSpanInChart(500, 600, 0, 400)).toBeNull();
   });
 
+  // feature: EDIT-01
   it("returns the intersection when the bar overlaps the viewport", () => {
     expect(visibleBarSpanInChart(350, 520, 100, 400)).toEqual({
       visLeft: 350,
@@ -43,6 +46,7 @@ describe("visibleBarSpanInChart", () => {
     });
   });
 
+  // feature: EDIT-01
   it("uses the viewport left and bar right when the left end was off-screen", () => {
     const scrollX = 120;
     const chartWidth = 400;
@@ -52,6 +56,7 @@ describe("visibleBarSpanInChart", () => {
     });
   });
 
+  // feature: EDIT-01
   it("uses the bar left and viewport right when the right end was off-screen", () => {
     const scrollX = 0;
     const chartWidth = 400;
@@ -66,6 +71,7 @@ describe("scrollXToPreserveVisibleBarSpan", () => {
   const maxScrollX = 5000;
   const chartBefore = 480;
 
+  // feature: EDIT-01
   it("does not scroll when the narrowed chart is wider than the visible span", () => {
     const scrollX = 50;
     expect(
@@ -73,6 +79,7 @@ describe("scrollXToPreserveVisibleBarSpan", () => {
     ).toBe(scrollX);
   });
 
+  // feature: EDIT-01
   it("scrolls the minimum amount when the span would be clipped on the right", () => {
     const visLeft = 350;
     const visRight = 400;
@@ -89,6 +96,7 @@ describe("scrollXToPreserveVisibleBarSpan", () => {
     ).toBe(200);
   });
 
+  // feature: EDIT-01
   it("keeps scroll when both ends were off-screen and the bar filled the chart", () => {
     const scrollX = 120;
     const span = visibleBarSpanInChart(0, 3000, scrollX, chartBefore)!;
@@ -103,6 +111,7 @@ describe("scrollXToPreserveVisibleBarSpan", () => {
     ).toBe(scrollX);
   });
 
+  // feature: EDIT-01
   it("does not scroll when the left end was off and the span does not fit the narrowed chart", () => {
     const scrollX = 80;
     const span = visibleBarSpanInChart(20, 420, scrollX, chartBefore)!;
@@ -118,6 +127,7 @@ describe("scrollXToPreserveVisibleBarSpan", () => {
     ).toBe(scrollX);
   });
 
+  // feature: EDIT-01
   it("scrolls right when the left end was off and the span fits the narrowed chart", () => {
     const scrollX = 0;
     const span = visibleBarSpanInChart(10, 355, scrollX, chartBefore)!;
@@ -133,6 +143,7 @@ describe("scrollXToPreserveVisibleBarSpan", () => {
     ).toBe(5);
   });
 
+  // feature: EDIT-01
   it("does not scroll when the right end was off and the span does not fit the narrowed chart", () => {
     const scrollX = 0;
     const span = visibleBarSpanInChart(50, 900, scrollX, chartBefore)!;
@@ -148,6 +159,7 @@ describe("scrollXToPreserveVisibleBarSpan", () => {
     ).toBe(0);
   });
 
+  // feature: EDIT-01
   it("scrolls minimally when the right end was off and the span fits the narrowed chart", () => {
     const scrollX = 0;
     const span = visibleBarSpanInChart(50, 900, scrollX, chartBefore)!;
@@ -162,6 +174,7 @@ describe("scrollXToPreserveVisibleBarSpan", () => {
     ).toBe(30);
   });
 
+  // feature: EDIT-01
   it("does not scroll when the bar was fully visible but wider than the narrowed chart", () => {
     const scrollX = 0;
     const span = visibleBarSpanInChart(40, 500, scrollX, chartBefore)!;
@@ -177,10 +190,12 @@ describe("scrollXToPreserveVisibleBarSpan", () => {
     ).toBe(0);
   });
 
+  // feature: EDIT-01
   it("leaves scroll unchanged when the narrowed chart has no width", () => {
     expect(scrollXToPreserveVisibleBarSpan(10, 90, 140, 0, maxScrollX)).toBe(140);
   });
 
+  // feature: EDIT-01
   it("keeps the left end one pixel inside when the span does not fit and would otherwise leave the chart", () => {
     expect(scrollXToPreserveVisibleBarSpan(400, 900, 0, 50, maxScrollX)).toBe(351);
   });

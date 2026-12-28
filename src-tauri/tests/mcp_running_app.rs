@@ -4130,6 +4130,7 @@ fn default_filters() -> Value {
     })
 }
 
+// feature: MCP-01
 #[test]
 fn running_app_current_schedule_returns_the_seeded_task_id_and_the_process_is_killed_on_drop() {
     let gui_pid = with_gui(|h| {
@@ -4160,6 +4161,7 @@ fn running_app_current_schedule_returns_the_seeded_task_id_and_the_process_is_ki
     assert_child_exited(gui_pid);
 }
 
+// feature: MCP-01, WIN-01
 #[test]
 fn open_windows_lists_main_and_schedule_2_with_file_and_folder_and_only_main_front() {
     with_gui(|h| {
@@ -4190,6 +4192,7 @@ fn open_windows_lists_main_and_schedule_2_with_file_and_folder_and_only_main_fro
     });
 }
 
+// feature: MCP-01, FILE-07
 #[test]
 fn schedule_diff_after_open_is_no_difference_text() {
     with_gui(|h| {
@@ -4201,6 +4204,7 @@ fn schedule_diff_after_open_is_no_difference_text() {
     });
 }
 
+// feature: MCP-01, FILE-07
 #[test]
 fn baseline_diffs_after_screen_edit_and_file_edit_has_screen_file_and_class_lines() {
     with_gui(|h| {
@@ -4276,6 +4280,7 @@ fn baseline_diffs_after_screen_edit_and_file_edit_has_screen_file_and_class_line
     });
 }
 
+// feature: MCP-01
 #[test]
 fn selected_task_with_no_selection_returns_null_and_unknown_window_is_specified_missing() {
     with_gui(|h| {
@@ -4295,6 +4300,7 @@ fn selected_task_with_no_selection_returns_null_and_unknown_window_is_specified_
     });
 }
 
+// feature: MCP-01
 #[test]
 fn selected_tasks_with_no_selection_returns_empty_array_and_catalog_keys() {
     with_gui(|h| {
@@ -4312,6 +4318,7 @@ fn selected_tasks_with_no_selection_returns_empty_array_and_catalog_keys() {
     });
 }
 
+// feature: MCP-01
 #[test]
 fn filtered_tasks_after_set_view_status_lists_only_the_matching_task_names() {
     with_gui(|h| {
@@ -4364,6 +4371,7 @@ fn filtered_tasks_after_set_view_status_lists_only_the_matching_task_names() {
     });
 }
 
+// feature: MCP-01
 #[test]
 fn current_schedule_returns_the_seeded_document_without_a_members_key() {
     with_gui(|h| {
@@ -4382,6 +4390,7 @@ fn current_schedule_returns_the_seeded_document_without_a_members_key() {
     });
 }
 
+// feature: MCP-01, SYNC-01
 #[test]
 fn replace_schedule_changes_screen_keeps_file_bytes_and_identical_second_call_returns_diff_text() {
     with_gui(|h| {
@@ -4431,6 +4440,7 @@ fn replace_schedule_changes_screen_keeps_file_bytes_and_identical_second_call_re
     });
 }
 
+// feature: MCP-01, WIN-01
 #[test]
 fn focus_window_sets_schedule_2_front_and_leaves_both_file_bytes() {
     with_gui(|h| {
@@ -4449,6 +4459,7 @@ fn focus_window_sets_schedule_2_front_and_leaves_both_file_bytes() {
     });
 }
 
+// feature: MCP-01, WIN-01
 #[test]
 fn open_new_window_adds_the_third_file_and_keeps_the_first_two_file_and_folder() {
     with_gui(|h| {
@@ -4512,6 +4523,7 @@ fn open_new_window_adds_the_third_file_and_keeps_the_first_two_file_and_folder()
     });
 }
 
+// feature: MCP-01
 #[test]
 fn set_view_filter_leaves_schedule_diff_no_difference_and_file_mtime() {
     with_gui(|h| {
@@ -4551,6 +4563,7 @@ fn set_view_filter_leaves_schedule_diff_no_difference_and_file_mtime() {
     });
 }
 
+// feature: MCP-01, FILE-07
 #[test]
 fn edit_plan_changes_one_date_keeps_mtime_undo_restores_and_save_writes_that_date() {
     with_gui(|h| {
@@ -4639,6 +4652,7 @@ fn edit_plan_changes_one_date_keeps_mtime_undo_restores_and_save_writes_that_dat
     });
 }
 
+// feature: MCP-01
 #[test]
 fn edit_plan_with_end_before_start_returns_the_date_sentence_and_leaves_file_bytes() {
     with_gui(|h| {
@@ -4667,6 +4681,7 @@ fn edit_plan_with_end_before_start_returns_the_date_sentence_and_leaves_file_byt
     });
 }
 
+// feature: MCP-01
 #[test]
 fn explain_view_limits_filtered_tasks_and_clear_removes_view_explanation() {
     with_gui(|h| {
@@ -4697,6 +4712,7 @@ fn explain_view_limits_filtered_tasks_and_clear_removes_view_explanation() {
     });
 }
 
+// feature: MCP-01
 #[test]
 fn explain_overlay_summary_is_on_filtered_tasks_and_hide_removes_it() {
     with_gui(|h| {
@@ -4720,6 +4736,7 @@ fn explain_overlay_summary_is_on_filtered_tasks_and_hide_removes_it() {
     });
 }
 
+// feature: MCP-01
 #[test]
 fn apply_explanation_pattern_without_overlay_returns_the_missing_plan_sentence() {
     with_gui(|h| {
@@ -4740,6 +4757,7 @@ fn apply_explanation_pattern_without_overlay_returns_the_missing_plan_sentence()
     });
 }
 
+// feature: MCP-01, FILE-07
 #[test]
 fn file_action_export_after_filter_writes_only_the_visible_task_names() {
     with_gui(|h| {
@@ -4769,6 +4787,7 @@ fn file_action_export_after_filter_writes_only_the_visible_task_names() {
     });
 }
 
+// feature: MCP-01
 #[test]
 fn catalog_action_members_without_save_leaves_the_members_file_bytes() {
     with_gui(|h| {
@@ -4798,6 +4817,7 @@ fn catalog_action_members_without_save_leaves_the_members_file_bytes() {
     });
 }
 
+// feature: MCP-01
 #[test]
 fn set_preferences_auto_update_false_is_read_back_and_true_restores_it() {
     const OK: &str = "設定を変えました。";
@@ -4815,6 +4835,7 @@ fn set_preferences_auto_update_false_is_read_back_and_true_restores_it() {
     });
 }
 
+// feature: MCP-01
 #[test]
 fn history_undo_then_redo_restores_the_edited_date_and_not_the_filter() {
     with_gui(|h| {
@@ -4851,6 +4872,7 @@ fn history_undo_then_redo_restores_the_edited_date_and_not_the_filter() {
     });
 }
 
+// feature: MCP-01
 #[test]
 fn close_window_with_unknown_label_keeps_the_open_windows_list() {
     with_gui(|h| {
@@ -4863,6 +4885,7 @@ fn close_window_with_unknown_label_keeps_the_open_windows_list() {
     });
 }
 
+// feature: MCP-01
 #[test]
 fn minimize_window_with_unknown_label_keeps_the_open_windows_list() {
     with_gui(|h| {
@@ -4875,6 +4898,7 @@ fn minimize_window_with_unknown_label_keeps_the_open_windows_list() {
     });
 }
 
+// feature: MCP-01, MCP-02
 #[test]
 fn screen_seven_reads_and_replace_schedule_exit_0_and_write_the_tool_text_to_stdout() {
     with_gui(|h| {
@@ -4911,6 +4935,7 @@ fn screen_seven_reads_and_replace_schedule_exit_0_and_write_the_tool_text_to_std
     });
 }
 
+// feature: MCP-01, SET-02
 #[test]
 fn filtered_and_selected_payloads_order_members_after_colors_and_omit_blank_descriptions() {
     with_gui(|h| {
@@ -4995,6 +5020,7 @@ fn main_recovery_draft_task_start(h: &RunningHarness) -> Option<String> {
     None
 }
 
+// feature: WIN-01, FILE-10, SYNC-01, SYNC-03, MCP-01
 #[test]
 #[ignore = "graceful_stop 後・再起動前に main の recovery 控えと再起動後の 10 秒 wait_until が xvfb で安定しないことがある。別報告（PR #570）。"]
 fn two_windows_external_date_appears_and_restart_restores_unsaved_date() {
@@ -5058,6 +5084,7 @@ fn two_windows_external_date_appears_and_restart_restores_unsaved_date() {
     });
 }
 
+// feature: MCP-01
 #[test]
 fn six_reads_leave_open_windows_front_on_main() {
     with_gui(|h| {
@@ -5078,6 +5105,7 @@ fn six_reads_leave_open_windows_front_on_main() {
     });
 }
 
+// feature: MCP-01, WIN-01
 #[test]
 fn focus_window_and_same_path_second_process_both_set_front_to_main() {
     with_two_windows_same_path(|h, second| {
@@ -5104,6 +5132,7 @@ fn focus_window_and_same_path_second_process_both_set_front_to_main() {
     });
 }
 
+// feature: MCP-01
 #[test]
 fn filtered_tasks_follows_the_front_window_status_filter() {
     with_two_windows_same_path(|h, second| {
@@ -5127,6 +5156,7 @@ fn filtered_tasks_follows_the_front_window_status_filter() {
     });
 }
 
+// feature: MCP-01, MCP-02
 #[test]
 fn screen_replace_schedule_with_window_exits_1_writes_front_only_sentence_and_leaves_current_schedule(
 ) {
@@ -5167,6 +5197,7 @@ fn open_new_window_writes_correlated_diagnostic_trace() {
     });
 }
 
+// feature: WIN-01, MCP-01
 #[test]
 fn open_new_window_keeps_process_alive_and_both_windows_return_current_schedule() {
     with_gui(|h| {
@@ -5204,6 +5235,7 @@ fn open_new_window_keeps_process_alive_and_both_windows_return_current_schedule(
     });
 }
 
+// feature: WIN-01, MCP-01
 #[test]
 fn open_new_window_while_main_is_dirty_keeps_the_edited_date_and_adds_a_window() {
     with_gui(|h| {
@@ -5248,6 +5280,7 @@ fn open_new_window_while_main_is_dirty_keeps_the_edited_date_and_adds_a_window()
     });
 }
 
+// feature: WIN-01, MCP-01
 #[test]
 fn open_new_window_same_path_twice_adds_two_distinct_labels() {
     with_two_windows_same_path(|h, _second| {
@@ -5350,6 +5383,7 @@ fn schedule_has_probe_task(doc: &Value) -> bool {
         )
 }
 
+// feature: WIN-01, FILE-10, MCP-01
 #[test]
 fn open_new_window_workspace_persists_workspace_path_and_restart() {
     with_gui(|h| {
@@ -5581,6 +5615,7 @@ fn current_schedule_object_without_probe(h: &RunningHarness, label: &str) -> Opt
     Some(doc)
 }
 
+// feature: WIN-01, FILE-10, MCP-01
 #[test]
 fn open_new_window_with_bad_workspace_keeps_sample_row_without_attached_file() {
     with_gui(|h| {
@@ -5653,6 +5688,7 @@ fn open_new_window_with_bad_workspace_keeps_sample_row_without_attached_file() {
     });
 }
 
+// feature: WIN-01, SYNC-03, MCP-01
 #[test]
 fn close_window_on_main_then_restart_opens_only_schedule_2() {
     with_gui(|h| {
@@ -5672,6 +5708,7 @@ fn close_window_on_main_then_restart_opens_only_schedule_2() {
     });
 }
 
+// feature: WIN-01, SYNC-03, MCP-01
 #[test]
 fn startup_without_main_in_open_windows_opens_only_schedule_2() {
     let _frontend = frontend_guard();
@@ -5696,6 +5733,7 @@ fn startup_without_main_in_open_windows_opens_only_schedule_2() {
     );
 }
 
+// feature: WIN-01, MCP-01
 #[test]
 fn close_window_schedule_2_leaves_only_main_still_answering_current_schedule() {
     with_gui(|h| {
@@ -5710,6 +5748,7 @@ fn close_window_schedule_2_leaves_only_main_still_answering_current_schedule() {
     });
 }
 
+// feature: SYNC-03, MCP-01
 #[test]
 #[ignore = "open-windows.json の view への絞り込み永続化完了を xvfb 上で 60 秒待っても観測できない。別に報告（PR #570）。"]
 fn restart_restores_the_front_status_filter_for_the_shared_path() {
@@ -5743,6 +5782,7 @@ fn restart_restores_the_front_status_filter_for_the_shared_path() {
     });
 }
 
+// feature: WIN-04, MCP-01
 #[test]
 fn second_process_same_path_focuses_newer_window_and_keeps_unsaved_date_and_file_bytes() {
     with_two_windows_same_path(|h, second| {
@@ -5775,6 +5815,7 @@ fn second_process_same_path_focuses_newer_window_and_keeps_unsaved_date_and_file
     });
 }
 
+// feature: WIN-04, MCP-01
 #[test]
 #[ignore = "2 度目のプロセスが 45 秒以内に open_windows の件数を増やさない（xvfb）。別に報告（PR #570）。"]
 fn second_process_other_json_adds_a_window_and_keeps_main_edited_date() {
@@ -5804,6 +5845,7 @@ fn second_process_other_json_adds_a_window_and_keeps_main_edited_date() {
     });
 }
 
+// feature: WIN-04, MCP-01
 #[test]
 fn second_process_folder_does_not_add_a_window_or_change_current_schedule() {
     with_gui(|h| {
@@ -5830,6 +5872,7 @@ fn second_process_folder_does_not_add_a_window_or_change_current_schedule() {
     });
 }
 
+// feature: FILE-10, MCP-01
 #[test]
 fn workspace_window_catalogs_differ_from_the_plain_window() {
     let _frontend = frontend_guard();
@@ -5894,6 +5937,7 @@ fn workspace_window_catalogs_differ_from_the_plain_window() {
     assert!(!plain_fields.contains("メモ"));
 }
 
+// feature: FILE-10, MCP-01
 #[test]
 #[ignore = "設定ファイル由来カタログのディスク差分が xvfb 上で focus だけでは 60 秒以内に反映されない。別に報告（PR #570）。"]
 fn focus_rereads_members_statuses_and_calendar_and_leaves_field_names() {
@@ -5975,6 +6019,7 @@ fn focus_rereads_members_statuses_and_calendar_and_leaves_field_names() {
     assert_eq!(field_names_set(&main_payload), before_fields);
 }
 
+// feature: FILE-10, MCP-01
 #[test]
 #[ignore = "再起動後の fieldExtensions が xvfb 上で 60 秒以内に filtered_tasks へ載らない。別に報告（PR #570）。"]
 fn save_then_restart_keeps_workspace_path_and_field_name() {
@@ -6029,6 +6074,7 @@ fn save_then_restart_keeps_workspace_path_and_field_name() {
     );
 }
 
+// feature: SET-02, FILE-10, MCP-01
 #[test]
 #[ignore = "catalog_action save:true は xvfb 上で MCP が「一覧を保存できませんでした。」を返す。別に報告（PR #570）。"]
 fn catalog_action_save_changes_workspace_member_name_and_leaves_app_members_dir() {
@@ -6087,6 +6133,7 @@ fn catalog_action_save_changes_workspace_member_name_and_leaves_app_members_dir(
     assert_eq!(app_members_before, app_members_after);
 }
 
+// feature: SET-08, FILE-10, MCP-01
 #[test]
 #[ignore = "catalog_action save:true は xvfb 上で MCP が「一覧を保存できませんでした。」を返す。別に報告（PR #570）。"]
 fn catalog_action_save_changes_workspace_status_color_and_leaves_app_statuses_dir() {
@@ -6143,6 +6190,7 @@ fn catalog_action_save_changes_workspace_status_color_and_leaves_app_statuses_di
     assert_eq!(before, after);
 }
 
+// feature: SET-02, MCP-01
 #[test]
 #[ignore = "catalog_action save:true は xvfb 上で MCP が「一覧を保存できませんでした。」を返す。別に報告（PR #570）。"]
 fn catalog_action_save_on_app_catalog_updates_member_name_on_both_plain_windows() {
@@ -6186,6 +6234,7 @@ fn catalog_action_save_on_app_catalog_updates_member_name_on_both_plain_windows(
     );
 }
 
+// feature: MCP-01
 #[test]
 fn foreign_schedule_viewer_process_fails_without_sending_tools() {
     #[cfg(target_os = "linux")]

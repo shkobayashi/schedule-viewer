@@ -140,6 +140,7 @@ describe("ChartMilestoneBubbles chrome regression", () => {
     vi.useRealTimers();
   });
 
+  // feature: EDIT-24, VIEW-16
   it("chartMilestoneChrome_minusCollapsesClearsExplanation", async () => {
     const path = "/tmp/chart-milestone-bubbles/minus-collapse-ms.json";
     await mountApp({ path, contents: scheduleJsonMilestoneBubble() }, invoke);

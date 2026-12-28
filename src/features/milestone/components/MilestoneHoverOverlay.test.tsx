@@ -28,6 +28,7 @@ function cssRuleBlock(css: string, selector: string): string {
 }
 
 describe("MilestoneHoverOverlay", () => {
+  // feature: VIEW-04
   it("renders hover overlay at layout left, top, and band hover z-index from chart space", () => {
     Object.defineProperty(window, "innerHeight", {
       configurable: true,
@@ -100,6 +101,7 @@ describe("MilestoneHoverOverlay", () => {
     expect(overlayLayout.top).toBe(54);
   });
 
+  // feature: VIEW-04
   it("does not keep bandTopPx in milestone hover or timeline sources", () => {
     const overlaySource = readFileSync(
       "src/features/milestone/components/MilestoneHoverOverlay.tsx",
@@ -110,6 +112,7 @@ describe("MilestoneHoverOverlay", () => {
     expect(timelineSource).not.toContain("bandTopPx");
   });
 
+  // feature: VIEW-04
   it("does not set z-index on the milestone hover overlay css rule", () => {
     const appCss = readFileSync("src/App.css", "utf8");
     const block = cssRuleBlock(appCss, ".milestone-hover-overlay");

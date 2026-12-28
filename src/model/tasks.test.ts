@@ -69,6 +69,7 @@ const milestones: Milestone[] = [
 ];
 
 describe("categoriesAfterDuplicate", () => {
+  // feature: EDIT-14
   it("inserts the copy immediately after the source", () => {
     const current = categories();
     const result = categoriesAfterDuplicate(
@@ -103,6 +104,7 @@ describe("categoriesAfterDuplicate", () => {
     expect(current[0]?.groups[0]?.tasks).toHaveLength(3);
   });
 
+  // feature: EDIT-14
   it("does not copy predecessors or progress when patch starts fresh", () => {
     const result = categoriesAfterDuplicate(
       categories(),
@@ -141,6 +143,7 @@ describe("categoriesAfterDuplicate", () => {
     expect(tasks[3]?.predecessors).toEqual([SOURCE]);
   });
 
+  // feature: EDIT-14, FILTER-12
   it("copies fields and predecessors without changing successors", () => {
     const result = categoriesAfterDuplicate(
       categories(),
@@ -185,6 +188,7 @@ describe("categoriesAfterDuplicate", () => {
     expect(tasks[3]?.predecessors).toEqual([SOURCE]);
   });
 
+  // feature: EDIT-14, EDIT-05
   it("rejects a cycle created by a successor link", () => {
     const current = categories();
     const result = categoriesAfterDuplicate(
@@ -214,6 +218,7 @@ describe("categoriesAfterDuplicate", () => {
     expect(current[0]?.groups[0]?.tasks[0]?.predecessors).toEqual([]);
   });
 
+  // feature: EDIT-14
   it("reports a missing source", () => {
     const result = categoriesAfterDuplicate(
       categories(),
@@ -271,6 +276,7 @@ describe("categoriesAfterDuplicate", () => {
     expect(copy?.colorId).toBe("wait");
   });
 
+  // feature: EDIT-04, EDIT-14
   it("clears colorId when patch sets null", () => {
     const current = categories();
     current[0]!.groups[0]!.tasks[1]!.colorId = "focus";
@@ -303,6 +309,7 @@ describe("categoriesAfterDuplicate", () => {
 });
 
 describe("categoriesAfterTaskEdit colorId", () => {
+  // feature: EDIT-04, EDIT-14
   it("sets and clears colorId without changing other tasks", () => {
     const current = categories();
     const basePatch = {

@@ -6,6 +6,7 @@ import {
 } from "./settingsCatalogSectionCopy";
 
 describe("settingsCatalogSectionCopy", () => {
+  // feature: SET-02
   it("pins member overwrite confirm after the catalog list", () => {
     expect(memberSettingsCatalogCopy.confirmPlacement).toBe("afterList");
     expect(memberSettingsCatalogCopy.confirm.useAriaModal).toBe(true);
@@ -15,6 +16,7 @@ describe("settingsCatalogSectionCopy", () => {
     );
   });
 
+  // feature: SET-08, SET-09
   it("pins color and status overwrite confirm before the catalog list", () => {
     expect(colorSettingsCatalogCopy.confirmPlacement).toBe("beforeList");
     expect(statusSettingsCatalogCopy.confirmPlacement).toBe("beforeList");
@@ -24,6 +26,7 @@ describe("settingsCatalogSectionCopy", () => {
     );
   });
 
+  // feature: SET-02, SET-08, SET-09
   it("uses distinct empty-list and failure strings per kind", () => {
     expect(memberSettingsCatalogCopy.emptyListMessage).toContain("カタログ");
     expect(memberSettingsCatalogCopy.selectFailure).toBe(
@@ -38,6 +41,7 @@ describe("settingsCatalogSectionCopy", () => {
     expect(colorSettingsCatalogCopy.clearSelectionMode).toBe("whenAnyCatalog");
   });
 
+  // feature: SET-08, SET-09
   it("pins status confirm copy to match color placement and labels", () => {
     expect(statusSettingsCatalogCopy.confirm.body("x")).toBe(
       colorSettingsCatalogCopy.confirm.body("x"),

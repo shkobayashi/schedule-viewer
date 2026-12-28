@@ -1212,6 +1212,7 @@ describe("AddSpeechBubbleTargets", () => {
     },
   ];
 
+  // feature: EDIT-24
   it.each(tableCases.map((row) => [row.name, row.run] as const))(
     "%s",
     async (_name, run) => {

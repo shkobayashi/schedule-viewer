@@ -14,6 +14,7 @@ import { UNASSIGNED_FILTER } from "./types";
 const PATH = "/tmp/project/schedule.json";
 
 describe("parseScheduleFilterPersistence", () => {
+  // feature: SYNC-03
   it("accepts a valid file", () => {
     const state = defaultScheduleFilterViewState();
     state.filters.assignee = "member-1";
@@ -434,6 +435,7 @@ describe("pruneScheduleFilterViewState", () => {
 });
 
 describe("collapsedBubbleIds persistence", () => {
+  // feature: SYNC-03, EDIT-24
   it("serializeScheduleFilterPersistence_keepsCollapsedBubbleIds", () => {
     const state = defaultScheduleFilterViewState();
     state.collapsedBubbleIds = ["b2", "b1"];
@@ -446,6 +448,7 @@ describe("collapsedBubbleIds persistence", () => {
     expect(isDefaultScheduleFilterViewState(state)).toBe(false);
   });
 
+  // feature: SYNC-03, EDIT-24
   it("parseScheduleFilterPersistence_treatsMissingCollapsedBubbleIdsAsEmpty", () => {
     const file = {
       version: 2 as const,
@@ -464,6 +467,7 @@ describe("collapsedBubbleIds persistence", () => {
     }
   });
 
+  // feature: SYNC-03, EDIT-24
   it("pruneScheduleFilterViewState_removesUnknownBubbleIds", () => {
     const state = defaultScheduleFilterViewState();
     state.collapsedBubbleIds = ["b1", "ghost"];
@@ -477,6 +481,7 @@ describe("collapsedBubbleIds persistence", () => {
     expect(pruned.collapsedBubbleIds).toEqual(["b1"]);
   });
 
+  // feature: SYNC-03, EDIT-24
   it("pruneContextFromScheduleDocument_includesBubbleIdsFromDocument", () => {
     const ctx = pruneContextFromScheduleDocument(
       {

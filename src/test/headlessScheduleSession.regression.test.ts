@@ -87,6 +87,7 @@ function taskCount(document: ScheduleDocument): number {
 }
 
 describe("headlessScheduleSession regression", () => {
+  // feature: EDIT-10, EDIT-19
   it("restores 調査 note and 設計 predecessor after delete undo and redo", async () => {
     const session = openSmoke();
     const opened = await session.run({ tool: "reload" });
@@ -114,6 +115,7 @@ describe("headlessScheduleSession regression", () => {
     ]);
   });
 
+  // feature: EDIT-19, EDIT-10
   it("restores empty group 後半 after removeGroup and one undo", async () => {
     const session = openSmoke();
     const before = (await session.run({ tool: "reload" })).savedJson;
@@ -135,6 +137,7 @@ describe("headlessScheduleSession regression", () => {
     expect(undone.dirty).toBe(true);
   });
 
+  // feature: EDIT-04
   it("undoes assignee add clear and reorder on 調査", async () => {
     const session = openSmoke();
     await run(session, [
@@ -190,6 +193,7 @@ describe("headlessScheduleSession regression", () => {
     expect(taskById(parseDoc(lastJson), TASK_A).assigneeIds).toEqual([]);
   });
 
+  // feature: EDIT-04, EDIT-01
   it("replaces both assignee lists and one undo restores 調査 and 設計", async () => {
     const session = openSmoke();
     const document = session.getDocument();
@@ -210,6 +214,7 @@ describe("headlessScheduleSession regression", () => {
     expect(taskById(session.getDocument(), TASK_B).assigneeIds).toEqual([]);
   });
 
+  // feature: EDIT-08
   it("rejects insert when end is before start", async () => {
     const session = openSmoke();
     const beforeCount = taskCount(session.getDocument());
@@ -229,6 +234,7 @@ describe("headlessScheduleSession regression", () => {
     expect(taskCount(session.getDocument())).toBe(beforeCount);
   });
 
+  // feature: EDIT-04, EDIT-10
   it("toggles 設計 confidence without moving dates and one undo restores it", async () => {
     const session = openSmoke();
     const before = taskById(session.getDocument(), TASK_B);
@@ -266,6 +272,7 @@ describe("headlessScheduleSession regression", () => {
     expect(restored.end).toBe("2026-04-08");
   });
 
+  // feature: EDIT-04, EDIT-10, FILTER-12
   it("adds and removes a tag with undo redo and leaves the file dirty until save", async () => {
     const session = openSmoke();
     const baseline = (await session.run({ tool: "reload" })).savedJson;
@@ -291,6 +298,7 @@ describe("headlessScheduleSession regression", () => {
     expect(redone.savedJson).toBe(baseline);
   });
 
+  // feature: MCP-01
   it("rejects edit_plan while the detail panel is editing", async () => {
     const session = openSmoke();
     const before = (await session.run({ tool: "reload" })).savedJson;
@@ -312,6 +320,7 @@ describe("headlessScheduleSession regression", () => {
     await session.run({ tool: "setDetailPanelEditing", detailPanelEditing: false });
   });
 
+  // feature: SYNC-03
   it("clears milestone filter when 承認 is missing from reopened document", () => {
     const smoke = parseDoc(readRegressionText("smoke.schedule.json"));
     const view: ScheduleFilterViewState = {
@@ -357,6 +366,7 @@ describe("headlessScheduleSession regression", () => {
     expect(pruned.filters.milestone).toBe("all");
   });
 
+  // feature: EDIT-07, EDIT-10
   it("clears 調査 milestoneId when 承認 is deleted and undo restores both", async () => {
     const session = openSmoke();
     const before = taskById(session.getDocument(), TASK_A);
@@ -373,6 +383,7 @@ describe("headlessScheduleSession regression", () => {
     );
   });
 
+  // feature: EDIT-13, EDIT-10
   it("undo restores 計画 name and keeps category id", async () => {
     const session = openSmoke();
     const beforeId = session.getDocument().categories.find((item) => item.name === "計画")?.id;
@@ -384,6 +395,7 @@ describe("headlessScheduleSession regression", () => {
     expect(category?.name).toBe("計画");
   });
 
+  // feature: EDIT-18, EDIT-10
   it("undo removes a category added under 計画 and its default グループ", async () => {
     const session = openSmoke();
     const newCat = "c1000001-0000-4000-8000-000000000099";
@@ -410,6 +422,7 @@ describe("headlessScheduleSession regression", () => {
     expect(parsed.outline).toBeUndefined();
   });
 
+  // feature: EDIT-08
   it("adds unassigned tentative task and relaxes the done filter", async () => {
     const session = openSmoke();
     const members = loadRegressionMembers();
@@ -460,6 +473,7 @@ describe("headlessScheduleSession regression", () => {
     expect(taskById(session.getDocument(), task.id).confidence).toBe("tentative");
   });
 
+  // feature: EDIT-05
   it("adds one predecessor and undo leaves link mode data unchanged", async () => {
     const session = openSmoke();
     const link = tryAddPredecessorLink(
@@ -475,6 +489,7 @@ describe("headlessScheduleSession regression", () => {
     expect(taskById(session.getDocument(), TASK_OVERDUE).predecessors).toEqual([]);
   });
 
+  // feature: VIEW-17, MCP-01
   it("adopts one explanation pattern through MCP dispatch", async () => {
     const session = openSmoke();
     const pattern = {
@@ -514,6 +529,7 @@ describe("headlessScheduleSession regression", () => {
     ).toBe(false);
   });
 
+  // feature: VIEW-17, MCP-01
   it("rejects apply_explanation_pattern without overlay or with unknown id", async () => {
     const session = openSmoke();
     await session.run({ tool: "reload" });
@@ -554,6 +570,7 @@ describe("headlessScheduleSession regression", () => {
     expect(unknown.message).toBe(APPLY_EXPLANATION_PATTERN_UNKNOWN);
   });
 
+  // feature: EDIT-13, EDIT-10
   it("keeps group id when renaming 前半 and undo restores the name", async () => {
     const session = openSmoke();
     const groupId = GRP_A;
@@ -569,6 +586,7 @@ describe("headlessScheduleSession regression", () => {
     expect(group?.id).toBe(groupId);
   });
 
+  // feature: EDIT-18, EDIT-10
   it("appends category and default group at document end then undo removes both", async () => {
     const session = openSmoke();
     const catId = "c1000001-0000-4000-8000-000000000088";
@@ -586,6 +604,7 @@ describe("headlessScheduleSession regression", () => {
     expect(session.getDocument().categories.some((item) => item.id === catId)).toBe(false);
   });
 
+  // feature: EDIT-18, EDIT-10
   it("appends a group under the chosen category and one undo removes it", async () => {
     const session = openSmoke();
     const grpId = "d1000001-0000-4000-8000-000000000077";
@@ -608,6 +627,7 @@ describe("headlessScheduleSession regression", () => {
     ).toBe(false);
   });
 
+  // feature: EDIT-14, EDIT-10
   it("duplicates 調査 on full.schedule with unchanged pointed tasks", async () => {
     const session = openHeadlessSchedule(
       readFileSync(
@@ -675,6 +695,7 @@ describe("headlessScheduleSession regression", () => {
     expect(taskById(afterUndo, source.id).predecessors).toEqual(sourcePredecessors);
   });
 
+  // feature: FILE-02
   it("round-trips assigneeIds through parse and save for unassigned tasks", async () => {
     const session = openSmoke();
     expect(taskById(session.getDocument(), TASK_A).assigneeIds).toEqual([]);
@@ -687,6 +708,7 @@ describe("headlessScheduleSession regression", () => {
     expect(taskById(diskDoc, TASK_A).assigneeIds).toEqual([]);
   });
 
+  // feature: EDIT-20, EDIT-10
   it("changes title only when trimmed text changes and undo restores 回帰確認", async () => {
     const session = openSmoke();
     await run(session, [{ tool: "setTitle", raw: "   " }]);
@@ -701,6 +723,7 @@ describe("headlessScheduleSession regression", () => {
     expect(blocked.message).toBe("戻せません。");
   });
 
+  // feature: FILE-07, FILTER-01
   it("formatScheduleDiff includes hidden filtered task date change", async () => {
     const session = openSmoke();
     const filtersInProgress: ScheduleFilters = {
@@ -753,6 +776,7 @@ describe("headlessScheduleSession regression", () => {
     expect(shifted.diffText).toContain("設計");
   });
 
+  // feature: EDIT-07, FILE-07
   it("applyMilestoneEdit group move appears in diff as groupId", async () => {
     const session = openSmoke();
     const extraGroupId = "a1000001-0000-4000-8000-0000000000bb";

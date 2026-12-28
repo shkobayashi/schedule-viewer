@@ -49,6 +49,7 @@ function review(
 }
 
 describe("buildBaselineMergeReview", () => {
+  // feature: SYNC-01
   it("puts screen name and file end in separate sections", () => {
     const a = task({ id: TASK_A, name: "要件整理" });
     const b = task({ id: TASK_B, name: "基本設計" });
@@ -81,6 +82,7 @@ describe("buildBaselineMergeReview", () => {
     }
   });
 
+  // feature: SYNC-01
   it("matches file-only name change by task id", () => {
     const baseline = doc(design([task({ id: TASK_A, name: "画面名" })]));
     const screen = baseline;
@@ -94,6 +96,7 @@ describe("buildBaselineMergeReview", () => {
     }
   });
 
+  // feature: SYNC-01
   it("wraps add blocks in detail lines", () => {
     const baseline = doc(design([task({ id: TASK_A, name: "要件整理" })]));
     const added = task({ id: TASK_B, name: "基本設計" });
@@ -108,6 +111,7 @@ describe("buildBaselineMergeReview", () => {
     }
   });
 
+  // feature: SYNC-01, FILE-07
   it("orders extension fields by definition in change blocks", () => {
     const fields = [
       { key: "z_field", name: "Z", type: "number" as const },
@@ -141,6 +145,7 @@ describe("buildBaselineMergeReview", () => {
     }
   });
 
+  // feature: SYNC-01, FILE-07
   it("orders extension fields by definition under conflict headlines", () => {
     const fields = [
       { key: "z_field", name: "Z", type: "number" as const },
@@ -183,6 +188,7 @@ describe("buildBaselineMergeReview", () => {
     ]);
   });
 
+  // feature: SYNC-01
   it("deduplicates plain location subheadings within a section", () => {
     const t1 = task({ id: TASK_A, name: "要件整理" });
     const t2 = task({ id: TASK_B, name: "基本設計" });
@@ -201,6 +207,7 @@ describe("buildBaselineMergeReview", () => {
     expect(subheadings?.length).toBe(1);
   });
 
+  // feature: SYNC-01
   it("lists same changes without field lines", () => {
     const baseline = doc(design([task({ id: TASK_A, name: "基本設計" })]));
     const changed = doc(
@@ -214,6 +221,7 @@ describe("buildBaselineMergeReview", () => {
     expect(view.file).toBeUndefined();
   });
 
+  // feature: SYNC-01
   it("shows order preview when diff has order body", () => {
     const a = task({ id: TASK_A, name: "要件整理" });
     const b = task({ id: TASK_B, name: "基本設計" });
@@ -228,6 +236,7 @@ describe("buildBaselineMergeReview", () => {
     }
   });
 
+  // feature: SYNC-01
   it("strips uuid from visible text and localizes assignee and status", () => {
     const baseline = doc(
       design([
@@ -287,6 +296,7 @@ function outlineReviewDoc(mutateTask?: (task: Task) => Task): ScheduleDocument {
 }
 
 describe("buildBaselineMergeReview outline storage", () => {
+  // feature: EDIT-22, SYNC-01
   it("shows todo fields for screen-only outline change", () => {
     const baseline = outlineReviewDoc();
     const screen = outlineReviewDoc((task) => ({
@@ -305,6 +315,7 @@ describe("buildBaselineMergeReview outline storage", () => {
     }
   });
 
+  // feature: EDIT-22, SYNC-01
   it("shows conflicting todo values in screen and file sections", () => {
     const baseline = outlineReviewDoc();
     const screen = outlineReviewDoc((task) => ({

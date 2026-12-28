@@ -8,6 +8,7 @@ import {
 import type { SpeechBubble } from "../../../model/types";
 
 describe("bubbleSnapAnchor", () => {
+  // feature: EDIT-24
   it("snapAnchorDistance_addsOffsetWithoutReadingTargetKind", () => {
     const anchor: BubbleSnapAnchor = {
       x: 0,
@@ -41,6 +42,7 @@ describe("bubbleSnapAnchor", () => {
     };
   }
 
+  // feature: EDIT-24
   it("nearestSnapAnchor_picksClosestWithinRadius", () => {
     const anchors = [
       minimalAnchor({ x: 0, y: 0, key: "far" }),
@@ -49,6 +51,7 @@ describe("bubbleSnapAnchor", () => {
     expect(nearestSnapAnchor({ x: 9, y: 0 }, anchors, 100)).toBe(anchors[1]);
   });
 
+  // feature: EDIT-24
   it("nearestSnapAnchor_returnsNullOutsideRadius", () => {
     const anchors = [
       minimalAnchor({ x: 100, y: 0 }),
@@ -57,6 +60,7 @@ describe("bubbleSnapAnchor", () => {
     expect(nearestSnapAnchor({ x: 0, y: 0 }, anchors, 50)).toBeNull();
   });
 
+  // feature: EDIT-24
   it("isBubbleSnapAnchorUncommittable_trueForSelfAndCycle", () => {
     const dragging: SpeechBubble = {
       id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",

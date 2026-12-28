@@ -31,6 +31,7 @@ function countConnectionDeleteLines(diffText: string): number {
 }
 
 describe("headlessScheduleSession connections regression", () => {
+  // feature: EDIT-23
   it("adds one connection pair and rejects blank labels", async () => {
     const session = openConnections();
     const document = session.getDocument();
@@ -72,6 +73,7 @@ describe("headlessScheduleSession connections regression", () => {
     ).toBe(false);
   });
 
+  // feature: EDIT-23, FILE-07
   it("removeConnectionByPair undo restores and diffText has exactly one 削除 繋がり", async () => {
     const session = openConnections();
     await session.run({ tool: "reload" });
@@ -87,6 +89,7 @@ describe("headlessScheduleSession connections regression", () => {
     expect(session.getDocument().connections?.length).toBe(document.connections?.length);
   });
 
+  // feature: EDIT-23, EDIT-14
   it("keeps connections across duplicate and bulk edit", async () => {
     const session = openConnections();
     const document = session.getDocument();
@@ -147,6 +150,7 @@ describe("headlessScheduleSession connections regression", () => {
     }
   });
 
+  // feature: EDIT-23, VIEW-02
   it("TC-EDIT-23c: relation broken hides connection-only task rows on connections schedule", () => {
     const parsed = parseScheduleText(readFileSync(CONNECTIONS_JSON, "utf8"));
     expect(parsed.ok).toBe(true);

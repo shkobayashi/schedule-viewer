@@ -117,6 +117,7 @@ describe("settings, hierarchy, and diff chrome", () => {
     document.documentElement.removeAttribute("style");
   });
 
+  // feature: SET-02, SET-08, SET-09, EDIT-04
   it("shows assignee, status, color name, and extension memo from the selected catalogs", async () => {
     renderFull();
     expect(await screen.findByText("田中、佐藤")).toBeInTheDocument();
@@ -145,6 +146,7 @@ describe("settings, hierarchy, and diff chrome", () => {
     expect(screen.getByDisplayValue("確認")).toBeInTheDocument();
   });
 
+  // feature: SET-02
   it("keeps the member editor open and shows the saved display name on the rows", async () => {
     renderFull();
     await screen.findByText("田中");
@@ -164,6 +166,7 @@ describe("settings, hierarchy, and diff chrome", () => {
     expect(localStorage.getItem("schedule-viewer/members/catalogs")).toContain("田中改");
   });
 
+  // feature: SET-08
   it("keeps the status editor open and shows the saved status name", async () => {
     renderFull();
     await screen.findByText("進行中");
@@ -188,6 +191,7 @@ describe("settings, hierarchy, and diff chrome", () => {
     expect(screen.getByRole("dialog", { name: "ステータス一覧の項目を編集" })).toBeInTheDocument();
   });
 
+  // feature: SET-09
   it("keeps the row fill bound to the renamed color", async () => {
     renderFull();
     const design = () => screen.getByText("設計").closest(".sidebar-row");
@@ -219,6 +223,7 @@ describe("settings, hierarchy, and diff chrome", () => {
     expect(screen.getByRole("dialog", { name: "色の一覧の項目を編集" })).toBeInTheDocument();
   });
 
+  // feature: SET-02, SET-08, SET-09, SYNC-01
   it("closes catalog editors on external reload and leaves the draft out of storage", async () => {
     const original = loadRegressionSchedule("full.schedule.json");
     const reloaded = structuredClone(original);
@@ -246,6 +251,7 @@ describe("settings, hierarchy, and diff chrome", () => {
     expect(screen.getByLabelText("終了")).toHaveValue("2026-04-02");
   });
 
+  // feature: SET-02
   it("hides the member editor when workspace members cannot be read", async () => {
     const binding: WorkspaceWindowBinding = {
       workspacePath: "/proj/client/workspace.json",
@@ -280,6 +286,7 @@ describe("settings, hierarchy, and diff chrome", () => {
     expect(within(settings).getByRole("alert")).toHaveTextContent("メンバーのファイルを読めません。");
   });
 
+  // feature: EDIT-04
   it("rejects a blank task name and leaves the task unchanged", async () => {
     renderFull();
     fireEvent.click(await screen.findByText("調査"));
@@ -290,6 +297,7 @@ describe("settings, hierarchy, and diff chrome", () => {
     expect(screen.getByText("調査")).toBeInTheDocument();
   });
 
+  // feature: EDIT-04
   it("shows unregistered field values as read-only without a catalog", async () => {
     localStorage.removeItem("schedule-viewer/field-extensions/catalogs");
     localStorage.removeItem("schedule-viewer/field-extensions/selected");
@@ -301,6 +309,7 @@ describe("settings, hierarchy, and diff chrome", () => {
     expect(screen.queryByLabelText("メモ")).toBeNull();
   });
 
+  // feature: EDIT-09
   it("hides delete until a task is selected", async () => {
     renderFull();
     expect(screen.queryByRole("button", { name: "削除" })).toBeNull();
@@ -308,6 +317,7 @@ describe("settings, hierarchy, and diff chrome", () => {
     expect(screen.getByRole("button", { name: "削除" })).toBeEnabled();
   });
 
+  // feature: SET-05
   it("shows the browser skill note, the eight skill names, and a disabled install button", async () => {
     renderFull();
     openMenu();
@@ -327,6 +337,7 @@ describe("settings, hierarchy, and diff chrome", () => {
     expect(within(settings).getByRole("button", { name: "外す" })).toBeDisabled();
   });
 
+  // feature: SET-07
   it("shows the package version and omits the updates section in the browser", async () => {
     renderFull();
     openMenu();
@@ -338,6 +349,7 @@ describe("settings, hierarchy, and diff chrome", () => {
     expect(within(settings).queryByRole("button", { name: "更新" })).toBeNull();
   });
 
+  // feature: SET-01
   it("stores the display scale and applies it as --s", async () => {
     renderFull();
     openMenu();
@@ -348,6 +360,7 @@ describe("settings, hierarchy, and diff chrome", () => {
     expect(document.documentElement.style.getPropertyValue("--s")).toBe("2");
   });
 
+  // feature: SET-04
   it("stores dark and clears the key when returning to the system scheme", async () => {
     renderFull();
     openMenu();
@@ -361,6 +374,7 @@ describe("settings, hierarchy, and diff chrome", () => {
     expect(document.documentElement.style.getPropertyValue("--surface")).toBe("#ffffff");
   });
 
+  // feature: VIEW-03
   it("shows the level names above an aligned outline", () => {
     render(
       <SettingsHierarchyDiffHarness initialDocument={loadHierarchy("levels-5.schedule.json")} />,
@@ -368,6 +382,7 @@ describe("settings, hierarchy, and diff chrome", () => {
     expect(screen.getByText("事業 / 工程 / 機能 / 作業 / タスク")).toBeInTheDocument();
   });
 
+  // feature: VIEW-03
   it("shows the mismatch message and hides add-heading when the outline does not match", () => {
     const aligned = loadHierarchy("levels-5.schedule.json");
     const mismatched = { ...aligned, levels: aligned.levels?.slice(0, 2) };
@@ -377,6 +392,7 @@ describe("settings, hierarchy, and diff chrome", () => {
     expect(screen.queryByRole("menuitem", { name: "見出しを追加" })).toBeNull();
   });
 
+  // feature: EDIT-18
   it("adds an outline heading from the context menu", () => {
     render(
       <SettingsHierarchyDiffHarness initialDocument={loadHierarchy("levels-5.schedule.json")} />,
@@ -389,6 +405,7 @@ describe("settings, hierarchy, and diff chrome", () => {
     expect(screen.getByText("回帰の見出し")).toBeInTheDocument();
   });
 
+  // feature: EDIT-21
   it("refuses apply when a meaning is empty and drops a name that was not applied", () => {
     render(
       <SettingsHierarchyDiffHarness initialDocument={loadHierarchy("levels-3.schedule.json")} />,
@@ -407,6 +424,7 @@ describe("settings, hierarchy, and diff chrome", () => {
     expect(within(again).getAllByLabelText("名前")[0]).toHaveValue("工程");
   });
 
+  // feature: EDIT-21
   it("keeps an applied instruction when the hierarchy dialog is opened again", () => {
     render(
       <SettingsHierarchyDiffHarness initialDocument={loadHierarchy("levels-3.schedule.json")} />,
@@ -423,6 +441,7 @@ describe("settings, hierarchy, and diff chrome", () => {
     );
   });
 
+  // feature: EDIT-21
   it("drops a blank instruction when the hierarchy dialog is applied", () => {
     render(
       <SettingsHierarchyDiffHarness initialDocument={loadHierarchy("levels-3.schedule.json")} />,
@@ -437,6 +456,7 @@ describe("settings, hierarchy, and diff chrome", () => {
     expect(within(screen.getByRole("dialog", { name: "階層" })).getAllByLabelText("指示")[0]).toHaveValue("");
   });
 
+  // feature: FILE-07
   it("shows the old and new end dates in the diff column", () => {
     const doc = loadRegressionSchedule("long.schedule.json");
     render(
@@ -449,6 +469,7 @@ describe("settings, hierarchy, and diff chrome", () => {
     expect(column).toHaveTextContent("2026-04-02 → 2026-04-03");
   });
 
+  // feature: FILE-07
   it("closes the empty diff column with the close button", () => {
     render(
       <SettingsHierarchyDiffHarness initialDocument={loadRegressionSchedule("long.schedule.json")} />,
@@ -464,6 +485,7 @@ describe("settings, hierarchy, and diff chrome", () => {
     expect(screen.getByRole("region", { name: "差分" })).toHaveTextContent("比べるファイルがありません");
   });
 
+  // feature: FILE-07
   it("copies diff text to the clipboard", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", {
@@ -484,6 +506,7 @@ describe("settings, hierarchy, and diff chrome", () => {
     expect(writeText).toHaveBeenCalledWith(expect.stringContaining("2026-04-02 → 2026-04-03"));
   });
 
+  // feature: EDIT-04, FILE-10
   it("TC-EDIT-04u: shows workspace-only assignee in the sidebar and detail", async () => {
     localStorage.removeItem("schedule-viewer/members/catalogs");
     localStorage.removeItem("schedule-viewer/members/selected");

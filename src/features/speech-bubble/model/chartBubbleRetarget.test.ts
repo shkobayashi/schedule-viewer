@@ -98,6 +98,7 @@ function linkPolylines(): TimelineLinkPolyline[] {
 }
 
 describe("chartBubbleRetarget", () => {
+  // feature: EDIT-24
   it("chartConnectionChrome_retargetDrag_showsTwentyTwoCandidatesAtLiteralPixels", () => {
     const rows = playgroundRows();
     const timelineStart = parseDate("2026-03-26");
@@ -218,6 +219,7 @@ describe("chartBubbleRetarget", () => {
     };
   }
 
+  // feature: EDIT-24
   it("chartRetargetCommit_movedBubbleBox_usesNewBoxForDxDy", () => {
     const point = chartRetargetAnchorPointForCandidate(
       bubbleRetargetAnchor(),
@@ -234,6 +236,7 @@ describe("chartBubbleRetarget", () => {
     expect(dy).toBe(40);
   });
 
+  // feature: EDIT-24
   it("chartRetargetCommit_missingBubbleBox_returnsNull", () => {
     const point = chartRetargetAnchorPointForCandidate(
       bubbleRetargetAnchor(),
@@ -242,6 +245,7 @@ describe("chartBubbleRetarget", () => {
     expect(point).toBeNull();
   });
 
+  // feature: EDIT-24
   it("chartRetargetCommit_chartRow_addsBandOffsetWithoutRowArray", () => {
     const point = chartRetargetAnchorPointForCandidate(
       rowRetargetAnchor(),
@@ -251,6 +255,7 @@ describe("chartBubbleRetarget", () => {
     expect(point).toEqual({ x: 30, y: 96 });
   });
 
+  // feature: EDIT-24
   it("chartRetargetHighlight_exactTie_prefersBubbleOverBarAndRowOverLink", () => {
     const dragging: SpeechBubble = {
       id: "drag",
@@ -364,6 +369,7 @@ describe("chartBubbleRetarget", () => {
     });
   });
 
+  // feature: EDIT-24
   // spec: EDIT-24-RET-MISS
   it("chartRetargetCommit_sidebarRowGone_returnsNull", () => {
     const otherRow: BubbleSnapAnchor = {

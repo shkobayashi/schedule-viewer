@@ -26,6 +26,7 @@ function snapshot(
 }
 
 describe("memberCatalogEditHistory", () => {
+  // feature: SET-02, SET-08
   it("undoes one character at a time", () => {
     let history = createMemberCatalogEditHistory();
     let current = snapshot(base, "a");
@@ -63,6 +64,7 @@ describe("memberCatalogEditHistory", () => {
     );
   });
 
+  // feature: SET-08
   it("coalesces identical snapshots", () => {
     const history = createMemberCatalogEditHistory();
     const current = snapshot(base, "a");
@@ -71,6 +73,7 @@ describe("memberCatalogEditHistory", () => {
     expect(pushed?.history.presentKey).not.toBeNull();
   });
 
+  // feature: SET-08
   it("restores selection when undoing a delete", () => {
     let history = createMemberCatalogEditHistory();
     const current = snapshot(base, "b");
@@ -90,6 +93,7 @@ describe("memberCatalogEditHistory", () => {
     expect(selectedIndexForMemberSnapshot(undone!.snapshot)).toBe(1);
   });
 
+  // feature: SET-08
   it("redoes after undo", () => {
     let history = createMemberCatalogEditHistory();
     const current = snapshot(base, "b");

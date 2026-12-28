@@ -13,12 +13,14 @@ import {
 } from "./catalogEditorUi";
 
 describe("catalogEditorUi", () => {
+  // feature: SET-02, SET-08, SET-09
   it("allows workspace edit only for __workspace__ id", () => {
     expect(canEditCatalogItems("workspace", CATALOG_WORKSPACE_EDIT_ID)).toBe(true);
     expect(canEditCatalogItems("workspace", "team")).toBe(false);
     expect(canEditCatalogItems("app", "team")).toBe(true);
   });
 
+  // feature: SET-02, SET-08, SET-09
   it("routes overlay keys through confirm, undo, close, and tab", () => {
     expect(
       catalogEditorKeyAction({
@@ -77,12 +79,14 @@ describe("catalogEditorUi", () => {
     ).toBe("close");
   });
 
+  // feature: SET-02, SET-08, SET-09
   it("computes scroll reveal delta", () => {
     expect(revealScrollDelta(100, 200, 80, 120)).toBe(-20);
     expect(revealScrollDelta(100, 200, 110, 210)).toBe(10);
     expect(revealScrollDelta(100, 200, 110, 190)).toBe(0);
   });
 
+  // feature: SET-02
   it("tracks member session-new rows", () => {
     const baseline = new Set(["a"]);
     const session = new Set<string>();
@@ -91,16 +95,19 @@ describe("catalogEditorUi", () => {
     expect(baselineRowPersisted(baseline, "a")).toBe(true);
   });
 
+  // feature: SET-08, SET-09
   it("disables delete for keep-last policy", () => {
     expect(deleteControlDisabled("keep-last", 1)).toBe(true);
     expect(deleteControlDisabled("any", 1)).toBe(false);
   });
 
+  // feature: SET-02, SET-08, SET-09
   it("suggests export names", () => {
     expect(catalogExportSuggestedName(null, "members")).toBe("members");
     expect(catalogExportSuggestedName("team", "members")).toBe("team");
   });
 
+  // feature: SET-02, SET-08, SET-09
   it("shrinks selection index when list shortens", () => {
     expect(shrinkSelectionIndex(0, 2, true)).toBe(0);
     expect(shrinkSelectionIndex(1, 1, false)).toBe(0);

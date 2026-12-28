@@ -9,6 +9,7 @@ const componentPath = path.join(
 );
 
 describe("ScheduleToolbarTitle", () => {
+  // feature: EDIT-20, EDIT-21
   it("keeps 階層編集 visible while title edit swaps label slot (EDIT-20 + EDIT-21)", () => {
     const src = readFileSync(componentPath, "utf8");
     expect(src).toContain('className="toolbar-title-hierarchy-btn"');

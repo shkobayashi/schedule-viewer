@@ -3,12 +3,14 @@ import { timelineDragDateChipMetrics } from "./timelineDragDateChipMetrics";
 import { LAYOUT_HEADER_HEIGHT } from "./layoutSizes";
 
 describe("timelineDragDateChipMetrics", () => {
+  // feature: EDIT-02
   it("scales chip typography with header height", () => {
     const atDefault = timelineDragDateChipMetrics(LAYOUT_HEADER_HEIGHT);
     expect(atDefault.dateFontSize).toBe(11);
     expect(atDefault.dateGap).toBe(4);
   });
 
+  // feature: EDIT-02
   it("scales chip typography when header height is twice the layout header", () => {
     const doubled = timelineDragDateChipMetrics(LAYOUT_HEADER_HEIGHT * 2);
     expect(doubled.dateFontSize).toBe(22);

@@ -17,12 +17,14 @@ const existing: TaskConnection[] = [
 ];
 
 describe("chart connection from chart", () => {
+  // feature: EDIT-23
   it("rejects an existing pair before opening the dialog", () => {
     expect(connectionPairRejection(existing, TASK_A, TASK_B)).toBe(
       "同じ2つのタスクの繋がりが既にあります。",
     );
   });
 
+  // feature: EDIT-23
   it("adds one pair and exits connection mode after confirm", () => {
     const other = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
     const entered = requestChartLink(
@@ -43,6 +45,7 @@ describe("chart connection from chart", () => {
     expect(added.connections?.length).toBe(existing.length + 1);
   });
 
+  // feature: EDIT-23
   it("cancels without changing connections", () => {
     const before = [...existing];
     const entered = requestChartLink(

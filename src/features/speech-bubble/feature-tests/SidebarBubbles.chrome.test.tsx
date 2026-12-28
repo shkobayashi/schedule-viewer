@@ -354,6 +354,7 @@ async function beginRetargetDrag(pointerId = 7) {
 }
 
 describe("SidebarBubbles chrome", () => {
+  // feature: EDIT-24, VIEW-16
   // spec: EDIT-24-STYLE-CHROME
   it("speechBubbleChrome_appliesFillAndTextColor", () => {
     const geo = buildBubbleExplanationGeometry([styledBubble]);
@@ -379,6 +380,7 @@ describe("SidebarBubbles chrome", () => {
     expect(mark.style.outlineColor).not.toBe(shell.style.backgroundColor);
   });
 
+  // feature: EDIT-24
   it("speechBubbleChrome_editTextareaKeepsFillAndTextColor", async () => {
     renderBubbles([styledBubble]);
     fireEvent.doubleClick(screen.getByText("色付き"));
@@ -396,6 +398,7 @@ describe("SidebarBubbles chrome", () => {
     expect(shell.style.backgroundColor).toBe("rgb(170, 187, 204)");
   });
 
+  // feature: EDIT-24, MCP-01
   // spec: EDIT-24-VIS-HIDDEN-NO-DRAW
   it("sidebarBubbleChrome_drawsNothingWhenBubblesHidden", () => {
     renderBubbles([styledBubble], { bubblesHidden: true });
@@ -403,6 +406,7 @@ describe("SidebarBubbles chrome", () => {
     expect(document.querySelector(".sidebar-bubbles-tails")).toBeNull();
   });
 
+  // feature: EDIT-24
   // spec: EDIT-24-VIS-SHOW-RESTORES-COLLAPSE
   it("speechBubbleChrome_showsSavedCollapseAfterBubblesShownAgain", () => {
     const { rerender } = renderBubbles([styledBubble], {
@@ -453,6 +457,7 @@ describe("SidebarBubbles chrome", () => {
     ).not.toBeNull();
   });
 
+  // feature: EDIT-24
   it("speechBubbleChrome_collapsedMarkerUsesFillAndTextColor", () => {
     renderBubbles([styledBubble], { collapsedBubbleIds: new Set([BUBBLE_A]) });
     const marker = document.querySelector(
@@ -463,6 +468,7 @@ describe("SidebarBubbles chrome", () => {
     expect(marker.textContent).toBe("+");
   });
 
+  // feature: EDIT-24
   // spec: EDIT-24-MENU-TOGGLE-NO-SELECT
   it("speechBubbleChrome_collapsedMarkerContextMenuOpensMenuWithoutSelecting", () => {
     const onSelectedBubbleIdChange = vi.fn();
@@ -511,6 +517,7 @@ describe("SidebarBubbles chrome", () => {
     expect(onBubbleContextMenu).toHaveBeenCalledWith(BUBBLE_A, 40, 50);
   });
 
+  // feature: EDIT-24
   // spec: EDIT-24-STYLE-CHROME
   it("speechBubbleChrome_appliesBoldAndFontSize", () => {
     const boldLarge: SpeechBubble = {
@@ -525,6 +532,7 @@ describe("SidebarBubbles chrome", () => {
     expect(body.style.fontSize).toBe("calc(16px)");
   });
 
+  // feature: EDIT-24, VIEW-16
   // spec: VIEW-16-STYLE-DURING-EXPLAIN
   it("sidebarBubbleChrome_appliesBoldAndFontSizeDuringExplanation", () => {
     const boldLarge: SpeechBubble = {
@@ -552,6 +560,7 @@ describe("SidebarBubbles chrome", () => {
     expect(screen.getByText("説明中も太字")).toBeTruthy();
   });
 
+  // feature: EDIT-24, SET-01
   it("speechBubbleChrome_scalesFontSizeWithUiScale", () => {
     const large: SpeechBubble = {
       ...styledBubble,
@@ -563,6 +572,7 @@ describe("SidebarBubbles chrome", () => {
     expect(body.style.fontSize).toBe("calc(32px)");
   });
 
+  // feature: EDIT-24
   it("speechBubbleChrome_editTextareaKeepsBoldAndFontSize", async () => {
     const boldLarge: SpeechBubble = {
       ...styledBubble,
@@ -584,6 +594,7 @@ describe("SidebarBubbles chrome", () => {
     expect(textarea.style.fontSize).toBe("calc(10px)");
   });
 
+  // feature: EDIT-24
   it("speechBubbleChrome_showsRetargetHandleWhenSelected", () => {
     renderBubbles([styledBubble]);
     expect(
@@ -591,6 +602,7 @@ describe("SidebarBubbles chrome", () => {
     ).not.toBeNull();
   });
 
+  // feature: EDIT-24
   it("speechBubbleChrome_hidesHandleWhenBubblesHidden", () => {
     renderBubbles([styledBubble], { bubblesHidden: true });
     expect(document.querySelector(".sidebar-bubble-retarget-handle")).toBeNull();
@@ -599,6 +611,7 @@ describe("SidebarBubbles chrome", () => {
     ).toHaveLength(0);
   });
 
+  // feature: EDIT-24, SET-01
   it("speechBubbleChrome_handleScalesWithUiScale", () => {
     renderBubbles([styledBubble], { uiScale: 2 });
     const handle = document.querySelector(
@@ -608,6 +621,7 @@ describe("SidebarBubbles chrome", () => {
     expect(handle.style.height).toBe("20px");
   });
 
+  // feature: EDIT-24
   it("speechBubbleChrome_showsRetargetHandleOnCollapsedMarker", () => {
     renderBubbles([styledBubble], { collapsedBubbleIds: new Set([BUBBLE_A]) });
     expect(
@@ -622,6 +636,7 @@ describe("SidebarBubbles chrome", () => {
     expect(Number.parseFloat(retargetHit.style.height)).toBe(24);
   });
 
+  // feature: EDIT-24, MCP-01
   // spec: EDIT-24-RET-PNG-OMIT
   it("sidebarBubbleChrome_retargetChromeOmittedFromMcpPng", () => {
     renderBubbles([styledBubble]);
@@ -630,6 +645,7 @@ describe("SidebarBubbles chrome", () => {
     expect(shouldCaptureNodeForMcp(handle)).toBe(false);
   });
 
+  // feature: EDIT-24
   // spec: EDIT-24-STYLE-CHROME
   it("speechBubbleChrome_collapsedMarkerIgnoresBoldAndSize", () => {
     const boldLarge: SpeechBubble = {
@@ -646,6 +662,7 @@ describe("SidebarBubbles chrome", () => {
   });
 
 
+  // feature: EDIT-24
   // spec: EDIT-24-RET-ROW-EAST
   it("speechBubbleChrome_retargetDrag_placesCandidateAtEastEdgeMidpoint", async () => {
     const rowViewportTop = 48;
@@ -676,6 +693,7 @@ describe("SidebarBubbles chrome", () => {
     expect(center.y).toBeCloseTo(eastEdgeMidpointY, 5);
   });
 
+  // feature: EDIT-24, SET-01
   it("speechBubbleChrome_retargetScalesHandleCandidateAndSnapRadiusAtUiScale2", async () => {
     const onCommitBubbleRetarget = vi.fn();
     const visibleRows = [makeTaskRow(TASK_A, 0), makeTaskRow(TASK_C, 48)];
@@ -737,6 +755,7 @@ describe("SidebarBubbles chrome", () => {
     expect(onCommitBubbleRetarget).not.toHaveBeenCalled();
   });
 
+  // feature: EDIT-24
   // spec: EDIT-24-RET-HANDLE-PREVIEW
   it("sidebarBubbleChrome_retargetPreview_followsPointerAndSnapsToCandidateCenter", async () => {
     const rowViewportTop = 48;
@@ -808,6 +827,7 @@ describe("SidebarBubbles chrome", () => {
     expect(screen.getByText("色付き")).toBeTruthy();
   });
 
+  // feature: EDIT-24, SET-01
   it("speechBubbleChrome_retargetHitIs24AtScale1And48AtScale2", async () => {
     const onCommitBubbleRetarget = vi.fn();
     renderBubbles([styledBubble], { onCommitBubbleRetarget });
@@ -884,6 +904,7 @@ describe("SidebarBubbles chrome", () => {
     expect(onCommitBubbleRetarget).not.toHaveBeenCalled();
   });
 
+  // feature: EDIT-24, MCP-01
   // spec: EDIT-24-RET-PNG-OMIT
   it("speechBubbleChrome_retargetCandidatesOmittedFromMcpPngDuringDrag", async () => {
     const visibleRows = [makeTaskRow(TASK_A, 0), makeTaskRow(TASK_C, 48)];
@@ -901,6 +922,7 @@ describe("SidebarBubbles chrome", () => {
     }
   });
 
+  // feature: EDIT-24
   it("speechBubbleChrome_collapsedRetargetHandleAlignsWithAttachPoint", () => {
     renderBubbles([styledBubble], { collapsedBubbleIds: new Set([BUBBLE_A]) });
     const layout = layoutSidebarBubblePaint({
@@ -927,6 +949,7 @@ describe("SidebarBubbles chrome", () => {
     ).toBeCloseTo(layout!.anchorPoint.y, 5);
   });
 
+  // feature: EDIT-24
   // spec: EDIT-24-EDIT-HIDE-HANDLE
   it("speechBubbleChrome_hidesRetargetHandleWhileEditingText", async () => {
     renderBubbles([styledBubble]);
@@ -938,6 +961,7 @@ describe("SidebarBubbles chrome", () => {
     expect(document.querySelector(".sidebar-bubble-retarget-handle")).toBeNull();
   });
 
+  // feature: EDIT-24
   it("speechBubbleChrome_hidesRetargetHandleInLinkMode", () => {
     renderBubbles([styledBubble], { linkMode: true });
     expect(document.querySelector(".sidebar-bubble-retarget-handle")).toBeNull();
@@ -960,6 +984,7 @@ describe("SidebarBubbles chrome", () => {
     };
   }
 
+  // feature: EDIT-24, NAV-04
   // spec: EDIT-24-CHILD-HIDE-WITH-PARENT
   it("sidebarBubbleChrome_childHiddenWhenParentCollapsed", () => {
     const child = childBubbleOnParent();
@@ -978,6 +1003,7 @@ describe("SidebarBubbles chrome", () => {
     ).not.toBeNull();
   });
 
+  // feature: EDIT-24
   // spec: EDIT-24-CHILD-HIDE-WITH-PARENT
   it("speechBubbleChrome_childHiddenWhenBubblesHidden", () => {
     const child = childBubbleOnParent();
@@ -985,6 +1011,7 @@ describe("SidebarBubbles chrome", () => {
     expect(document.querySelector(".sidebar-bubble")).toBeNull();
   });
 
+  // feature: EDIT-24, NAV-04
   it("speechBubbleChrome_childHiddenWhenParentRowCollapsed", () => {
     const parentOnHiddenRow: SpeechBubble = {
       ...styledBubble,
@@ -1000,6 +1027,7 @@ describe("SidebarBubbles chrome", () => {
     expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(0);
   });
 
+  // feature: EDIT-24, FILTER
   // spec: EDIT-24-CHILD-HIDE-WITH-PARENT
   it("speechBubbleChrome_childHiddenWhenParentRowFilteredOut", () => {
     const parentTask = "e1000001-0000-4000-8000-000000000010";
@@ -1054,6 +1082,7 @@ describe("SidebarBubbles chrome", () => {
     expect(document.querySelectorAll(".sidebar-bubble")).toHaveLength(0);
   });
 
+  // feature: EDIT-24, SET-01
   it("speechBubbleChrome_childBoxMatchesLayoutAtUiScale2", () => {
     const child = childBubbleOnParent();
     const visibleRows = [makeTaskRow(TASK_A, 0)];
@@ -1084,6 +1113,7 @@ describe("SidebarBubbles chrome", () => {
     ).toBeCloseTo(-12, 5);
   });
 
+  // feature: EDIT-24
   // spec: EDIT-24-RET-BUBBLE-TARGET
   it("sidebarBubbleChrome_retargetDropOnBubbleMidpointCommitsRatioHalf", async () => {
     const onCommitBubbleRetarget = vi.fn();
@@ -1146,6 +1176,7 @@ describe("SidebarBubbles chrome", () => {
     expect(movedBubble.style.top).toBe(topBefore);
   });
 
+  // feature: EDIT-24, MCP-01
   it("speechBubbleChrome_childBubbleBodyIncludedForMcpPng", () => {
     const BUBBLE_CHILD = "a1000003-0000-4000-8000-000000000003";
     const childBubble: SpeechBubble = {
@@ -1169,6 +1200,7 @@ describe("SidebarBubbles chrome", () => {
     expect(shouldCaptureNodeForMcp(tail)).toBe(true);
   });
 
+  // feature: EDIT-24
   it("speechBubbleChrome_bubbleMidpointCandidatesAtEdgeCenters", async () => {
     const BUBBLE_B = "a1000002-0000-4000-8000-000000000002";
     const bubbleB: SpeechBubble = {
@@ -1217,6 +1249,7 @@ describe("SidebarBubbles chrome", () => {
     }
   });
 
+  // feature: EDIT-24
   it("speechBubbleChrome_showsFourMidpointsWhileNearBubble", async () => {
     const BUBBLE_B = "a1000002-0000-4000-8000-000000000002";
     const bubbleB: SpeechBubble = {
@@ -1250,6 +1283,7 @@ describe("SidebarBubbles chrome", () => {
     });
   });
 
+  // feature: EDIT-24
   it("speechBubbleChrome_retargetDragClearsWindowSelection", async () => {
     renderBubbles([styledBubble]);
     const start = retargetHandleOverlayCenter();
@@ -1282,6 +1316,7 @@ describe("SidebarBubbles chrome", () => {
     expect(window.getSelection()?.rangeCount).toBe(0);
   });
 
+  // feature: EDIT-24
   it("speechBubbleChrome_editorKeepsTextSelection", async () => {
     renderBubbles([styledBubble]);
     fireEvent.doubleClick(screen.getByText("色付き"));

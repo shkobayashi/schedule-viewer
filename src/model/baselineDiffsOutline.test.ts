@@ -39,6 +39,7 @@ function outlineDoc(
 }
 
 describe("outline baseline merge", () => {
+  // feature: SYNC-01, EDIT-21
   it("classifies file-only task end on outline storage", () => {
     const baseline = outlineDoc(undefined, undefined);
     const screen = baseline;
@@ -53,6 +54,7 @@ describe("outline baseline merge", () => {
     expect(formatScheduleDocumentDiffBody(screen, baseline)).toBe("差はありません");
   });
 
+  // feature: EDIT-22, FILE-07, SYNC-01, MCP-01
   it("classifies screen-only todos with diff body", () => {
     const baseline = outlineDoc(undefined, undefined);
     const screen = outlineDoc(undefined, undefined, (task) => ({
@@ -66,6 +68,7 @@ describe("outline baseline merge", () => {
     expect(formatScheduleDocumentDiffBody(screen, baseline)).toContain("  todos:");
   });
 
+  // feature: EDIT-22, FILE-07, SYNC-01, MCP-01
   it("classifies conflicting todos as 異なる and blocks merge", () => {
     const baseline = outlineDoc(undefined, undefined);
     const screen = outlineDoc(undefined, undefined, (task) => ({
@@ -84,6 +87,7 @@ describe("outline baseline merge", () => {
     expect(result.kind).toBe("blocked");
   });
 
+  // feature: EDIT-22, FILE-07, SYNC-01, MCP-01
   it("classifies matching todo changes as 同じ", () => {
     const baseline = outlineDoc(undefined, undefined);
     const changed = outlineDoc(undefined, undefined, (task) => ({
@@ -97,6 +101,7 @@ describe("outline baseline merge", () => {
     expect(result.kind).toBe("sameOnly");
   });
 
+  // feature: SYNC-01, EDIT-21
   it("merges file-only task change into outline document", () => {
     const baseline = outlineDoc(undefined, undefined);
     const screen = baseline;
@@ -116,6 +121,7 @@ describe("outline baseline merge", () => {
     expect(mergedTask.end).toBe("2026-10-20");
   });
 
+  // feature: SYNC-01, EDIT-21
   it("blocks when screen adds a level and file changes a task", () => {
     const baseline = outlineDoc(undefined, undefined);
     const screenLevels = [
@@ -133,6 +139,7 @@ describe("outline baseline merge", () => {
     expect(text).toContain("階層の入れ子が画面とファイルで違う");
   });
 
+  // feature: SYNC-01, EDIT-21
   it("classifies same key with number on screen and string on file as 異なる", () => {
     const baseline = outlineDoc(undefined, undefined, (task) => ({
       ...task,

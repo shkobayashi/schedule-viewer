@@ -5,6 +5,7 @@ import {
 } from "./droppedScheduleOpenRoute";
 
 describe("routeExternalScheduleDrop", () => {
+  // feature: WIN-04
   it("focuses the newest window that already has the same path", () => {
     const route = routeExternalScheduleDrop(
       "/proj/schedule.json",
@@ -17,6 +18,7 @@ describe("routeExternalScheduleDrop", () => {
     expect(route).toEqual({ action: "focusExisting", label: "schedule-2" });
   });
 
+  // feature: WIN-04
   it("opens in the only pathless window", () => {
     const route = routeExternalScheduleDrop(
       "/new.json",
@@ -26,6 +28,7 @@ describe("routeExternalScheduleDrop", () => {
     expect(route).toEqual({ action: "openInWindow", label: "main" });
   });
 
+  // feature: WIN-04
   it("opens a new window when every window already has a path", () => {
     const route = routeExternalScheduleDrop(
       "/other.json",
@@ -38,6 +41,7 @@ describe("routeExternalScheduleDrop", () => {
     expect(route).toEqual({ action: "openNewWindow" });
   });
 
+  // feature: WIN-04
   it("opens in the sole pathless window among several", () => {
     const route = routeExternalScheduleDrop(
       "/new.json",
@@ -52,6 +56,7 @@ describe("routeExternalScheduleDrop", () => {
 });
 
 describe("routeExternalWorkspaceDrop", () => {
+  // feature: FILE-10, WIN-04
   it("focuses the newest window that already has the same workspace path", () => {
     const route = routeExternalWorkspaceDrop(
       "/proj/workspace.json",

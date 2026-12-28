@@ -80,6 +80,7 @@ describe("chartMilestoneBubbleLayout", () => {
     expect(paint!.anchorPoint.y).toBe(13);
   });
 
+  // feature: EDIT-24
   it("chartMilestoneDiamondRectInBand_centerXDistinguishesContentXFromViewportX", () => {
     const pxPerDay = 17;
     const scrollX = 101;

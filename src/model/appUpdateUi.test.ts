@@ -33,6 +33,7 @@ describe("canStartUpdateCheck", () => {
 });
 
 describe("update offer copy", () => {
+  // feature: VIEW-04
   it("strips a leading v from unknown version labels", () => {
     expect(formatOfferVersionLabel("v9.9.9")).toBe("9.9.9");
     expect(updateOfferMessage("v9.9.9")).toBe("バージョン 9.9.9 があります");
@@ -43,6 +44,7 @@ describe("update offer copy", () => {
 });
 
 describe("isUpdateOfferActive", () => {
+  // feature: VIEW-04
   it("is true while checking or offering an update", () => {
     expect(isUpdateOfferActive({ phase: "checking" })).toBe(true);
     expect(isUpdateOfferActive({ phase: "offer", version: "1.0.0" })).toBe(true);

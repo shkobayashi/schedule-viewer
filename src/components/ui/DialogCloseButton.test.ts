@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { DialogCloseButton } from "./DialogCloseButton";
 
 describe("DialogCloseButton", () => {
+  // feature: NAV-07
   it("exposes dismiss label and Esc tooltip", () => {
     const html = renderToStaticMarkup(
       createElement(DialogCloseButton, { onClose: () => {} }),

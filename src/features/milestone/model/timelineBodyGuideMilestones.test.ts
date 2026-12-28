@@ -3,6 +3,7 @@ import { filterTimelineBodyGuideLineMilestones } from "./timelineBodyGuideMilest
 import type { Milestone, ScheduleId } from "../../../model/types";
 
 describe("filterTimelineBodyGuideLineMilestones", () => {
+  // feature: VIEW-04
   // spec: VIEW-04-GUIDE-BODY-VERTICAL
   it("keeps milestones with guide lines and band layout", () => {
     const id = "00000000-0000-4000-8000-000000000001" as ScheduleId;

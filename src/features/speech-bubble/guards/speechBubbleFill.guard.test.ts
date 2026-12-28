@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 describe("speechBubbleFill guard", () => {
+  // feature: EDIT-24
   it("speechBubbleFill_guardRejectsFillOnBody", () => {
     const appCss = readFileSync("src/App.css", "utf8");
     expect(appCss.includes("sidebar-bubble--custom-fill")).toBe(false);

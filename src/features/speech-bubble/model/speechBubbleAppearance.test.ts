@@ -23,6 +23,7 @@ function bubble(overrides?: Partial<SpeechBubble>): SpeechBubble {
 }
 
 describe("speechBubbleAppearance", () => {
+  // feature: EDIT-24
   it("parseSpeechBubbleFontSize_acceptsSmAndLgOnly", () => {
     expect(parseSpeechBubbleFontSize("sm")).toBe("sm");
     expect(parseSpeechBubbleFontSize("lg")).toBe("lg");
@@ -31,12 +32,14 @@ describe("speechBubbleAppearance", () => {
     expect(parseSpeechBubbleFontSize(null)).toBeNull();
   });
 
+  // feature: EDIT-24
   it("speechBubbleFontSizePx_defaultsToMd", () => {
     expect(speechBubbleFontSizePx(bubble())).toBe(12);
     expect(speechBubbleFontSizePx(bubble({ fontSize: "sm" }))).toBe(10);
     expect(speechBubbleFontSizePx(bubble({ fontSize: "lg" }))).toBe(16);
   });
 
+  // feature: EDIT-24
   it("parseSpeechBubbleColor_acceptsHexAndRejectsOther", () => {
     expect(parseSpeechBubbleColor("#ABC")).toBe("#aabbcc");
     expect(parseSpeechBubbleColor("#112233")).toBe("#112233");
@@ -44,6 +47,7 @@ describe("speechBubbleAppearance", () => {
     expect(parseSpeechBubbleColor(12)).toBeNull();
   });
 
+  // feature: EDIT-24
   it("speechBubbleChromeStyle_setsFillAndTextColorWhenPresent", () => {
     expect(
       speechBubbleChromeStyle(

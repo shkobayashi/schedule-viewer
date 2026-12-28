@@ -80,6 +80,7 @@ describe("matchOpenShortcutsHelp", () => {
 });
 
 describe("matchAppShortcut", () => {
+  // feature: FILE-01, FILE-02, FILE-03, NAV-05
   it("maps save, save as, open, and find", () => {
     expect(matchAppShortcut(key("s", { ctrlKey: true }), idle)).toBe("save");
     expect(matchAppShortcut(key("S", { metaKey: true }), idle)).toBe("save");
@@ -90,6 +91,7 @@ describe("matchAppShortcut", () => {
     expect(matchAppShortcut(key("f", { metaKey: true }), idle)).toBe("find");
   });
 
+  // feature: FILE-02
   it("keeps file shortcuts while typing and drops them in a dialog", () => {
     expect(matchAppShortcut(key("s", { ctrlKey: true }), typing)).toBe("save");
     expect(matchAppShortcut(key("s", { ctrlKey: true, shiftKey: true }), typing)).toBe(
@@ -102,6 +104,7 @@ describe("matchAppShortcut", () => {
     expect(matchAppShortcut(key("f", { ctrlKey: true }), dialog)).toBeNull();
   });
 
+  // feature: EDIT-04, EDIT-09
   it("maps Enter and Delete only when edit keys are free", () => {
     expect(matchAppShortcut(key("Enter"), idle)).toBe("edit");
     expect(matchAppShortcut(key("Delete"), idle)).toBe("delete");
@@ -111,6 +114,7 @@ describe("matchAppShortcut", () => {
     expect(matchAppShortcut(key("Backspace"), dialog)).toBeNull();
   });
 
+  // feature: EDIT-23
   it("maps Ctrl+Alt+L for chart connection link unless a field or dialog has focus", () => {
     expect(
       matchConnectionLinkShortcut(key("l", { ctrlKey: true, altKey: true }), {
@@ -156,6 +160,7 @@ describe("matchAppShortcut", () => {
     ).toBe(false);
   });
 
+  // feature: EDIT-12
   it("maps command L for drawing a link unless a field or dialog has focus", () => {
     expect(matchAppShortcut(key("l", { ctrlKey: true }), idle)).toBe("link");
     expect(matchAppShortcut(key("L", { metaKey: true }), idle)).toBe("link");
@@ -168,6 +173,7 @@ describe("matchAppShortcut", () => {
     expect(matchAppShortcut(key("l", { ctrlKey: true, altKey: true }), idle)).toBeNull();
   });
 
+  // feature: EDIT-06
   it("maps command N for the selected task note unless a field or dialog has focus", () => {
     expect(matchAppShortcut(key("n", { ctrlKey: true }), idle)).toBe("note");
     expect(matchAppShortcut(key("N", { metaKey: true }), idle)).toBe("note");
@@ -180,6 +186,7 @@ describe("matchAppShortcut", () => {
     expect(matchAppShortcut(key("n", { ctrlKey: true, altKey: true }), idle)).toBeNull();
   });
 
+  // feature: EDIT-10
   it("ignores undo, zoom-like modifiers, and alt combinations", () => {
     expect(matchAppShortcut(key("z", { ctrlKey: true }), idle)).toBeNull();
     expect(matchAppShortcut(key("y", { ctrlKey: true }), idle)).toBeNull();
@@ -193,6 +200,7 @@ describe("matchAppShortcut", () => {
 });
 
 describe("matchDisplayScale", () => {
+  // feature: SET-01
   it("maps plus, equals, and minus with ctrl or meta", () => {
     expect(matchDisplayScale(key("+", { ctrlKey: true }))).toBe("in");
     expect(matchDisplayScale(key("=", { metaKey: true }))).toBe("in");
@@ -202,6 +210,7 @@ describe("matchDisplayScale", () => {
     expect(matchDisplayScale(key("+", { ctrlKey: true, metaKey: true }))).toBe("in");
   });
 
+  // feature: SET-01
   it("ignores underscore, alt, a bare key, and zero", () => {
     expect(matchDisplayScale(key("_", { ctrlKey: true, shiftKey: true }))).toBeNull();
     expect(matchDisplayScale(key("+", { ctrlKey: true, altKey: true }))).toBeNull();
@@ -213,6 +222,7 @@ describe("matchDisplayScale", () => {
 });
 
 describe("matchChartScroll", () => {
+  // feature: NAV-01
   it("scrolls one row with ctrl or meta and an arrow", () => {
     expect(matchChartScroll(key("ArrowUp", { ctrlKey: true }), idle)).toBe("up");
     expect(matchChartScroll(key("ArrowDown", { metaKey: true }), idle)).toBe("down");
@@ -224,11 +234,13 @@ describe("matchChartScroll", () => {
     expect(chartScrollOffset("right", 32)).toEqual({ x: 32, y: 0 });
   });
 
+  // feature: NAV-01
   it("scrolls while an edit key target is focused", () => {
     expect(matchChartScroll(key("ArrowDown", { ctrlKey: true }), typing)).toBe("down");
     expect(matchChartScroll(key("ArrowRight", { metaKey: true }), typing)).toBe("right");
   });
 
+  // feature: NAV-01
   it("does not scroll for a bare arrow, shift, alt, or a dialog", () => {
     expect(matchChartScroll(key("ArrowDown"), idle)).toBeNull();
     expect(matchChartScroll(key("ArrowLeft", { shiftKey: true }), idle)).toBeNull();
@@ -242,6 +254,7 @@ describe("matchChartScroll", () => {
     expect(matchChartScroll(key("Enter", { ctrlKey: true }), idle)).toBeNull();
   });
 
+  // feature: NAV-01
   it("scrolls when both ctrl and meta are held", () => {
     expect(
       matchChartScroll(key("ArrowLeft", { ctrlKey: true, metaKey: true }), idle),
@@ -250,6 +263,7 @@ describe("matchChartScroll", () => {
 });
 
 describe("blocksBrowserShortcut", () => {
+  // feature: FILE-02, NAV-05, EDIT-06
   it("marks save, open, find, and note so the browser action can be cancelled", () => {
     expect(blocksBrowserShortcut(key("s", { ctrlKey: true }))).toBe(true);
     expect(blocksBrowserShortcut(key("n", { ctrlKey: true }))).toBe(true);
@@ -278,6 +292,7 @@ describe("blocksBrowserShortcut", () => {
 });
 
 describe("blocksEditShortcut", () => {
+  // feature: EDIT-04
   it("blocks text fields, buttons, and links", () => {
     expect(blocksEditShortcut({ tagName: "INPUT", isContentEditable: false })).toBe(
       true,
@@ -300,6 +315,7 @@ describe("blocksEditShortcut", () => {
 });
 
 describe("blocksLinkShortcut", () => {
+  // feature: EDIT-12
   it("blocks fields but not buttons", () => {
     expect(blocksLinkShortcut({ tagName: "INPUT", isContentEditable: false })).toBe(
       true,
@@ -321,6 +337,7 @@ describe("blocksLinkShortcut", () => {
 });
 
 describe("linkShortcutHint", () => {
+  // feature: EDIT-12
   it("uses the command key on mac and ctrl elsewhere", () => {
     expect(linkShortcutHint(true)).toBe("⌘L");
     expect(linkShortcutHint(false)).toBe("Ctrl+L");
@@ -328,6 +345,7 @@ describe("linkShortcutHint", () => {
 });
 
 describe("noteShortcutHint", () => {
+  // feature: EDIT-06
   it("uses the command key for the note hint", () => {
     expect(noteShortcutHint(true)).toBe("⌘N");
     expect(noteShortcutHint(false)).toBe("Ctrl+N");
@@ -335,6 +353,7 @@ describe("noteShortcutHint", () => {
 });
 
 describe("task workflow shortcuts", () => {
+  // feature: EDIT-07, EDIT-08, EDIT-14, EDIT-15
   it("matches add, milestone, duplicate, and reorder keys", () => {
     expect(matchAddTaskShortcut(key("Enter", { ctrlKey: true }), idle)).toBe(true);
     expect(matchAddTaskShortcut(key("Insert"), idle)).toBe(true);
@@ -422,6 +441,7 @@ describe("frequent operation shortcuts", () => {
     );
   });
 
+  // feature: EDIT-24
   it("renames with F2 for a single selection without a bubble selected", () => {
     expect(matchRenameF2(key("F2"), editNav)).toBe(true);
     expect(matchRenameF2(key("F2"), { ...editNav, selectedTaskCount: 2 })).toBe(false);
@@ -430,6 +450,7 @@ describe("frequent operation shortcuts", () => {
     ).toBe(false);
   });
 
+  // feature: EDIT-24, NAV-08
   it("does not step speech bubbles when visible count is zero including hidden bubbles", () => {
     const ctx = {
       dialogOpen: false,
@@ -453,6 +474,7 @@ describe("frequent operation shortcuts", () => {
     ).toBe(false);
   });
 
+  // feature: EDIT-24
   it("steps speech bubbles with Ctrl+Alt+Up and Down", () => {
     const ctx = {
       dialogOpen: false,
@@ -504,6 +526,7 @@ describe("frequent operation shortcuts", () => {
 });
 
 describe("shortcutReferenceColumnGroups", () => {
+  // feature: EDIT-24
   it("lists speech bubble edit and step shortcuts under 編集", () => {
     const edit = shortcutReferenceColumnGroups(false).end.find(
       (g) => g.title === "編集",
@@ -526,6 +549,7 @@ describe("shortcutReferenceColumnGroups", () => {
 });
 
 describe("fileShortcutHint", () => {
+  // feature: EDIT-12
   it("uses the command key on Apple platforms", () => {
     expect(usesCommandKey("MacIntel")).toBe(true);
     expect(usesCommandKey("iPhone")).toBe(true);

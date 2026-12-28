@@ -42,6 +42,7 @@ function design(tasks: Task[]): Category[] {
 }
 
 describe("formatBaselineDiffsText", () => {
+  // feature: MCP-01
   it("reports no changes when baseline, screen, and file match", () => {
     const document = doc(design([task({ id: TASK_A, name: "基本設計" })]));
     const text = formatBaselineDiffsText(document, document, document, "plan.json");
@@ -50,6 +51,7 @@ describe("formatBaselineDiffsText", () => {
     expect(text).toContain("分類:\n差はありません");
   });
 
+  // feature: MCP-01
   it("classifies screen-only name change", () => {
     const baseline = doc(design([task({ id: TASK_A, name: "基本設計" })]));
     const screen = doc(design([task({ id: TASK_A, name: "基本設計rev" })]));
@@ -64,6 +66,7 @@ describe("formatBaselineDiffsText", () => {
     { key: "demo_score", name: "点数", type: "number" },
   ];
 
+  // feature: MCP-01
   it("classifies file-only fieldValues change", () => {
     const baseline = doc(
       design([task({ id: TASK_A, name: "基本設計", fieldValues: { demo_score: 1 } })]),
@@ -78,6 +81,7 @@ describe("formatBaselineDiffsText", () => {
     expect(text).toContain("ファイルのみ 変更 基本設計");
   });
 
+  // feature: MCP-01
   it("classifies conflicting fieldValues as 異なる", () => {
     const baseline = doc(
       design([task({ id: TASK_A, name: "基本設計", fieldValues: { demo_score: 1 } })]),
@@ -94,6 +98,7 @@ describe("formatBaselineDiffsText", () => {
     expect(text).toContain("  demo_score: 1 → 3");
   });
 
+  // feature: FILE-07
   it("classifies assignee order mismatch as 異なる without merging ids", () => {
     const taskBase = {
       id: TASK_A,
@@ -114,6 +119,7 @@ describe("formatBaselineDiffsText", () => {
     expect(merged).toBeNull();
   });
 
+  // feature: MCP-01
   it("classifies file-only end date change", () => {
     const baseline = doc(design([task({ id: TASK_A, name: "基本設計" })]));
     const screen = baseline;
@@ -151,6 +157,7 @@ describe("formatBaselineDiffsText", () => {
     expect(text).toContain("異なる 変更 基本設計");
   });
 
+  // feature: MCP-01
   it("classifies screen name and file end on the same task as one 異なる line", () => {
     const baseline = doc(design([task({ id: TASK_A, name: "基本設計" })]));
     const screen = doc(design([task({ id: TASK_A, name: "基本設計rev" })]));
@@ -165,6 +172,7 @@ describe("formatBaselineDiffsText", () => {
     expect(text).not.toMatch(/ファイルのみ 変更/);
   });
 
+  // feature: MCP-01
   it("classifies predecessor set differences as 異なる on the task", () => {
     const existing = task({ id: TASK_A, name: "要件整理" });
     const kept = task({ id: TASK_B, name: "基本設計", predecessors: [] });
@@ -196,6 +204,7 @@ describe("formatBaselineDiffsText", () => {
     expect(text).toContain("同じ 削除 要件整理");
   });
 
+  // feature: MCP-01
   it("classifies screen delete and file change on the same id as 削除と変更", () => {
     const target = task({ id: TASK_A, name: "基本設計" });
     const baseline = doc(design([target]));
@@ -241,6 +250,7 @@ describe("formatBaselineDiffsText", () => {
     expect(text).toContain("画面のみ 並び タスク 設計 / 上流");
   });
 
+  // feature: MCP-01
   it("classifies trailing append in classification when diff body omits order", () => {
     const a = task({ id: TASK_A, name: "要件整理" });
     const b = task({ id: TASK_B, name: "基本設計" });
@@ -267,6 +277,7 @@ describe("formatBaselineDiffsText", () => {
     expect(text).toContain("異なる 並び タスク 設計 / 上流");
   });
 
+  // feature: SYNC-01, FILE-07
   it("classifies same key with number on screen and string on file as 異なる", () => {
     const baseline = doc(
       design([task({ id: TASK_A, name: "基本設計", fieldValues: { demo_score: 1 } })]),
@@ -283,6 +294,7 @@ describe("formatBaselineDiffsText", () => {
     expect(buildNonConflictingMergedDocument(baseline, screen, file)).toBeNull();
   });
 
+  // feature: SYNC-01, FILE-07
   it("keeps unchanged field values when merging a file-only field change", () => {
     const baseline = doc(
       design([

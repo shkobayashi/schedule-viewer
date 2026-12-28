@@ -27,6 +27,7 @@ describe("workspacePath", () => {
     ).toBe("/proj/shared/m.json");
   });
 
+  // feature: FILE-12
   it("relativePathBetweenFiles stays in the same folder", () => {
     expect(
       relativePathBetweenFiles(
@@ -36,6 +37,7 @@ describe("workspacePath", () => {
     ).toBe("members.json");
   });
 
+  // feature: FILE-12
   it("relativePathBetweenFiles uses parent segments", () => {
     expect(
       relativePathBetweenFiles(
@@ -45,12 +47,14 @@ describe("workspacePath", () => {
     ).toBe("../shared/plan.json");
   });
 
+  // feature: FILE-12
   it("relativePathBetweenFiles returns null across Windows drives", () => {
     expect(
       relativePathBetweenFiles("C:\\ws\\workspace.json", "D:\\plan.json"),
     ).toBeNull();
   });
 
+  // feature: FILE-12
   it("relativePathBetweenFiles returns null across UNC shares", () => {
     expect(
       relativePathBetweenFiles(
@@ -60,6 +64,7 @@ describe("workspacePath", () => {
     ).toBeNull();
   });
 
+  // feature: FILE-12
   it("relativePathBetweenFiles ignores drive-letter case", () => {
     const rel = relativePathBetweenFiles(
       "c:\\proj\\ws\\workspace.json",
@@ -68,6 +73,7 @@ describe("workspacePath", () => {
     expect(rel).toBe("..\\plan.json");
   });
 
+  // feature: FILE-12
   it("relativePathBetweenFiles keeps case on a case-sensitive path", () => {
     const rel = relativePathBetweenFiles(
       "/Data/ws/workspace.json",
@@ -79,6 +85,7 @@ describe("workspacePath", () => {
     ).toBe("/data/plan.json");
   });
 
+  // feature: FILE-12
   it("relativePathBetweenFiles round-trips through resolveWorkspaceRelativePath", () => {
     const workspace = "/proj/nested/ws/workspace.json";
     const target = "/proj/plan.json";
@@ -88,16 +95,19 @@ describe("workspacePath", () => {
     expect(resolveWorkspaceRelativePath(workspace, rel)).toBe(target);
   });
 
+  // feature: FILE-12
   it("workspaceSaveDefaultSuggestedName falls back when not bound", () => {
     expect(workspaceSaveDefaultSuggestedName(false, null)).toBe("workspace.json");
   });
 
+  // feature: FILE-12
   it("workspaceSaveDefaultSuggestedName reuses the bound workspace file name", () => {
     expect(
       workspaceSaveDefaultSuggestedName(true, "/proj/ws/my-workspace.json"),
     ).toBe("my-workspace.json");
   });
 
+  // feature: FILE-12
   it("workspaceSaveDefaultDirectory prefers the bound workspace parent", () => {
     expect(
       workspaceSaveDefaultDirectory(
@@ -108,6 +118,7 @@ describe("workspacePath", () => {
     ).toBe("/proj/ws");
   });
 
+  // feature: FILE-12
   it("workspaceSaveDefaultDirectory uses the open schedule parent when unbound", () => {
     expect(
       workspaceSaveDefaultDirectory(false, null, "/proj/plan.json"),

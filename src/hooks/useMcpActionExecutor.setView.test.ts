@@ -68,6 +68,7 @@ function baseInput(
 }
 
 describe("useMcpActionExecutor set_view lineage and hidden marks", () => {
+  // feature: MCP-01, VIEW-16, FILTER-08
   it("applySetView clears explanation for lineage but not for hiddenMilestoneIds", async () => {
     const clearExplanationOnSetView = vi.fn();
     const applyMcpSetViewLineage = vi.fn();
@@ -104,6 +105,7 @@ describe("useMcpActionExecutor set_view lineage and hidden marks", () => {
     });
   });
 
+  // feature: MCP-01, VIEW-16, EDIT-24
   it("applySetView collapsedBubbleIds clears explanation then replaces person set", async () => {
     const clearExplanationOnSetView = vi.fn();
     const applyPartialFilterViewState = vi.fn();
@@ -145,6 +147,7 @@ describe("useMcpActionExecutor set_view lineage and hidden marks", () => {
     });
   });
 
+  // feature: MCP-01, VIEW-16, EDIT-24
   it("applySetView bubblesHidden clears explanation then sets flag", async () => {
     const clearExplanationOnSetView = vi.fn();
     const applyPartialFilterViewState = vi.fn();
@@ -167,6 +170,7 @@ describe("useMcpActionExecutor set_view lineage and hidden marks", () => {
     expect(clearSpeechBubbleSelection).toHaveBeenCalledOnce();
   });
 
+  // feature: MCP-01, VIEW-16
   it("applySetView without collapsedBubbleIds during explanation does not clear", async () => {
     const clearExplanationOnSetView = vi.fn();
     const applySetViewPreferences = vi.fn();
@@ -187,6 +191,7 @@ describe("useMcpActionExecutor set_view lineage and hidden marks", () => {
     expect(applySetViewPreferences).toHaveBeenCalled();
   });
 
+  // feature: MCP-01, SET-03
   it("applySetView calendar clear runs executeMcpCalendarAction and only deselects", async () => {
     const selectCatalog = vi.fn(async () => {});
     const calendarDeps: McpCalendarActionDeps = {
@@ -225,6 +230,7 @@ describe("useMcpActionExecutor set_view lineage and hidden marks", () => {
     expect(selectCatalog).toHaveBeenCalledWith(null);
   });
 
+  // feature: MCP-01, FILTER-08
   it("applySetView rejects unknown lineage task without touching filters", async () => {
     const applyPartialFilterViewState = vi.fn();
     const applyMcpSetViewLineage = vi.fn();
@@ -249,6 +255,7 @@ describe("useMcpActionExecutor set_view lineage and hidden marks", () => {
     expect(applyPartialFilterViewState).not.toHaveBeenCalled();
   });
 
+  // feature: MCP-01, FILTER-08
   it("executeMcpActionTool_set_view passes parsed lineage with connections", async () => {
     const applyMcpSetViewLineage = vi.fn();
     const { result } = renderHook(() =>

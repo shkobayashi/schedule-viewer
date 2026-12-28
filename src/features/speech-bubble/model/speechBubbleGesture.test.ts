@@ -132,6 +132,7 @@ describe("speechBubbleGesture", () => {
     ).toBe(false);
   });
 
+  // feature: EDIT-24
   it("resizeBubbleWidth clamps at 72 and adjusts dx on left edge", () => {
     expect(BUBBLE_MIN_WIDTH).toBe(72);
     expect(
@@ -163,6 +164,7 @@ describe("speechBubbleGesture", () => {
     ).toEqual({ width: 72, dx: 100 });
   });
 
+  // feature: EDIT-24
   it("hitTest treats edge and corner hits with widthEdge or body", () => {
     const box = document.createElement("div");
     box.className = "sidebar-bubble";
@@ -204,12 +206,14 @@ describe("speechBubbleGesture", () => {
     }
   });
 
+  // feature: EDIT-24
   it("speechBubbleEdgeHitInlineStyle uses scale1 offsets", () => {
     expect(speechBubbleEdgeHitInlineStyle("right", 1, 1).width).toBe("6px");
     expect(speechBubbleEdgeHitInlineStyle("right", 1, 1).right).toBe("-3.5px");
     expect(speechBubbleEdgeHitInlineStyle("top", 1, 1).cursor).toBe("grab");
   });
 
+  // feature: EDIT-24
   it("speechBubbleDragIsActive separates move, width, retarget, and press", () => {
     expect(
       speechBubbleDragIsActive({

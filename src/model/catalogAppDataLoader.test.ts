@@ -83,6 +83,7 @@ afterEach(() => {
 });
 
 describe("catalogAppDataLoader", () => {
+  // feature: SET-02, SET-08, SET-09
   it("exposes C0-pinned catalog import error strings", () => {
     expect(EMPTY_CATALOG_ID_ERROR).toBe("カタログ名が空です。");
     expect(DUPLICATE_CATALOG_ERROR).toBe("同じ名前のカタログが既にあります。");
@@ -91,6 +92,7 @@ describe("catalogAppDataLoader", () => {
     );
   });
 
+  // feature: SET-02
   it("defaults catalog id from filename", () => {
     const access = createCatalogAppDataAccess({
       browser: {
@@ -114,6 +116,7 @@ describe("catalogAppDataLoader", () => {
     expect(access.catalogIdFromFilename("team.json")).toBe("team");
   });
 
+  // feature: SET-02, SET-08, SET-09
   it("treats empty browser catalog body as missing", async () => {
     const memory = new Map<string, string>();
     vi.stubGlobal("localStorage", {

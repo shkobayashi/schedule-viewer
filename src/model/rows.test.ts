@@ -42,6 +42,7 @@ const filters: ScheduleFilters = {
 };
 
 describe("taskMatchesFilter noteSearch", () => {
+  // feature: FILTER-02, FILTER-09
   it("matches note substring independently of name", () => {
     const task = { ...baseTask, note: "補足のキーワード" };
     expect(
@@ -62,6 +63,7 @@ describe("taskMatchesFilter noteSearch", () => {
     ).toBe(false);
   });
 
+  // feature: FILTER-02
   it("excludes tasks without note when noteSearch is set", () => {
     expect(
       taskMatchesFilter(
@@ -75,6 +77,7 @@ describe("taskMatchesFilter noteSearch", () => {
 });
 
 describe("taskMatchesFilter milestone", () => {
+  // feature: FILTER-07
   it("matches task linked to selected milestone id", () => {
     const task = { ...baseTask, milestoneId };
     expect(
@@ -95,6 +98,7 @@ describe("taskMatchesFilter milestone", () => {
     ).toBe(false);
   });
 
+  // feature: FILTER-07
   it("keeps only tasks without milestone when filter is none", () => {
     expect(
       taskMatchesFilter(
@@ -116,10 +120,12 @@ describe("taskMatchesFilter milestone", () => {
 });
 
 describe("taskMatchesFilter tag", () => {
+  // feature: FILTER-12
   it("keeps tasks with no tag when none are selected", () => {
     expect(taskMatchesFilter(baseTask, filters, "2026-01-01", null)).toBe(true);
   });
 
+  // feature: FILTER-12
   it("keeps only tasks that have any selected tag", () => {
     const taggedA = { ...baseTask, tags: ["説明"] };
     const taggedB = { ...baseTask, id: "b", tags: ["共有"] };
@@ -136,6 +142,7 @@ describe("taskMatchesFilter tag", () => {
     ).toBe(false);
   });
 
+  // feature: FILTER-12
   it("filters by the literal tag name all", () => {
     const tagged = { ...baseTask, tags: ["all"] };
     expect(
@@ -146,6 +153,7 @@ describe("taskMatchesFilter tag", () => {
     ).toBe(false);
   });
 
+  // feature: FILTER-12
   it("hides untagged tasks when every file tag is selected", () => {
     const tagged = { ...baseTask, tags: ["a"] };
     const allTags = { ...filters, tags: ["a", "b"] };
@@ -155,6 +163,7 @@ describe("taskMatchesFilter tag", () => {
 });
 
 describe("taskMatchesFilter confidence", () => {
+  // feature: FILTER-10
   it("keeps only the selected confidence", () => {
     expect(
       taskMatchesFilter(
@@ -230,6 +239,7 @@ describe("taskMatchesFilter assignee", () => {
     ["member-2", { id: "member-2", name: "田中" }],
   ]);
 
+  // feature: FILTER-03
   it("matches when selected member is anywhere in assigneeIds", () => {
     const multi = { ...baseTask, assigneeIds: ["member-2", "member-1"] };
     expect(
@@ -250,6 +260,7 @@ describe("taskMatchesFilter assignee", () => {
     ).toBe(false);
   });
 
+  // feature: FILTER-03
   it("unassigned filter keeps empty and unknown-only tasks", () => {
     expect(
       taskMatchesFilter(
@@ -292,6 +303,7 @@ const addedTask: Task = {
 };
 
 describe("relaxFiltersForNewTask", () => {
+  // feature: EDIT-08, EDIT-14
   it("relaxes filters that would hide a newly added task", () => {
     const next = relaxFiltersForNewTask(
       {
@@ -331,6 +343,7 @@ describe("relaxFiltersForNewTask", () => {
     ).toBe("all");
   });
 
+  // feature: EDIT-08, FILTER-01
   it("keeps a search when only surrounding spaces differ", () => {
     expect(
       relaxFiltersForNewTask(
@@ -342,6 +355,7 @@ describe("relaxFiltersForNewTask", () => {
     ).toBe("  新しい  ");
   });
 
+  // feature: EDIT-08
   it("keeps filters that still show a newly added task", () => {
     const kept: ScheduleFilters = {
       assignee: UNASSIGNED_FILTER,
@@ -368,6 +382,7 @@ describe("relaxFiltersForNewTask", () => {
     ).toMatchObject({ status: "not-done", overdue: "overdue" });
   });
 
+  // feature: EDIT-14, FILTER-10
   it("keeps filters that match the duplicated task", () => {
     const copy: Task = {
       ...addedTask,
@@ -410,6 +425,7 @@ describe("relaxFiltersForNewTask", () => {
     ).toMatchObject({ confidence: "all", tags: [], noteSearch: "" });
   });
 
+  // feature: FILTER-12, EDIT-14
   it("keeps tag filter when the duplicated task has that tag", () => {
     const copy: Task = {
       ...addedTask,
@@ -426,6 +442,7 @@ describe("relaxFiltersForNewTask", () => {
     ).toEqual(["共有"]);
   });
 
+  // feature: FILTER-12, EDIT-14
   it("keeps all selected tags when duplicated task matches one of them", () => {
     const copy: Task = {
       ...addedTask,
@@ -468,6 +485,7 @@ describe("computeVisibleRows empty hierarchy", () => {
     ];
   }
 
+  // feature: VIEW-01, VIEW-03, FILTER-09
   it("shows empty groups and categories when filters and lineage are clear", () => {
     const rows = computeVisibleRows(
       hierarchy(),
@@ -491,6 +509,7 @@ describe("computeVisibleRows empty hierarchy", () => {
     );
   });
 
+  // feature: FILTER-09
   it("hides empty groups when a filter is set", () => {
     const rows = computeVisibleRows(
       hierarchy(),
@@ -510,6 +529,7 @@ describe("computeVisibleRows empty hierarchy", () => {
     );
   });
 
+  // feature: FILTER-09
   it("hides empty groups when lineage is set", () => {
     const rows = computeVisibleRows(
       hierarchy(),
@@ -583,6 +603,7 @@ describe("computeVisibleRows rollupPercent", () => {
     },
   ];
 
+  // feature: VIEW-03
   it("includes filtered-out tasks in category and group rollup", () => {
     const rows = computeVisibleRows(
       rollupCategoriesSameGroup,
@@ -608,6 +629,7 @@ describe("computeVisibleRows rollupPercent", () => {
     ).toBe(false);
   });
 
+  // feature: VIEW-03
   it("includes collapsed tasks in rollup", () => {
     const rows = computeVisibleRows(
       rollupCategories,
@@ -623,6 +645,7 @@ describe("computeVisibleRows rollupPercent", () => {
     expect(rows.some((row) => row.type === "task")).toBe(false);
   });
 
+  // feature: VIEW-03
   it("includes lineage-hidden tasks in rollup", () => {
     const rows = computeVisibleRows(
       rollupCategories,
@@ -641,6 +664,7 @@ describe("computeVisibleRows rollupPercent", () => {
     expect(group?.type === "group" ? group.rollupPercent : undefined).toBe(0);
   });
 
+  // feature: VIEW-03
   it("keeps parent bar summary on visible tasks only", () => {
     const rows = computeVisibleRows(
       rollupCategoriesSameGroup,
@@ -660,6 +684,7 @@ describe("computeVisibleRows rollupPercent", () => {
     );
   });
 
+  // feature: VIEW-03
   it("sets rollupPercent null on empty hierarchy rows", () => {
     const rows = computeVisibleRows(
       [

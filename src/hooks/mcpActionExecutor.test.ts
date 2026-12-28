@@ -62,6 +62,7 @@ function baseContext(input: {
 }
 
 describe("executeMcpActionTool apply_explanation_pattern", () => {
+  // feature: VIEW-16, MCP-01
   it("executeMcpActionTool_applyExplanationPattern_rejectsWithoutOverlay", async () => {
     const applyEditPlan = vi.fn<
       McpActionExecutorContext["applyEditPlan"]
@@ -78,6 +79,7 @@ describe("executeMcpActionTool apply_explanation_pattern", () => {
     expect(applyEditPlan).not.toHaveBeenCalled();
   });
 
+  // feature: VIEW-16, MCP-01
   it("executeMcpActionTool_applyExplanationPattern_rejectsUnknownPatternId", async () => {
     const applyEditPlan = vi.fn<
       McpActionExecutorContext["applyEditPlan"]

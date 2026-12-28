@@ -50,6 +50,7 @@ function scheduleWithAssigneeId(assigneeId: unknown) {
 }
 
 describe("assigneeIdsFromJson", () => {
+  // feature: FILE-01, FILE-02, SYNC-01
   it("maps null, string, and array", () => {
     expect(assigneeIdsFromJson(null)).toEqual([]);
     expect(assigneeIdsFromJson("a")).toEqual(["a"]);
@@ -59,6 +60,7 @@ describe("assigneeIdsFromJson", () => {
 });
 
 describe("assigneeIdToJson", () => {
+  // feature: FILE-01, FILE-02, SYNC-01
   it("serializes empty, one, and many", () => {
     expect(assigneeIdToJson([])).toBe(null);
     expect(assigneeIdToJson(["a"])).toBe("a");
@@ -67,6 +69,7 @@ describe("assigneeIdToJson", () => {
 });
 
 describe("assigneeIdsEqual", () => {
+  // feature: FILE-01, FILE-02, SYNC-01
   it("compares order", () => {
     expect(assigneeIdsEqual(["a", "b"], ["a", "b"])).toBe(true);
     expect(assigneeIdsEqual(["a", "b"], ["b", "a"])).toBe(false);
@@ -131,6 +134,7 @@ describe("normalizeAssigneesInDocument", () => {
 });
 
 describe("validateSchedule assigneeId json", () => {
+  // feature: FILE-01, FILE-02, SYNC-01
   it("keeps one person as assigneeId string in canonical json", () => {
     const parsed = validateSchedule(scheduleWithAssigneeId(memberId));
     expect(parsed.ok).toBe(true);
@@ -143,6 +147,7 @@ describe("validateSchedule assigneeId json", () => {
     expect(json).not.toMatch(/"assigneeId":\s*\[/);
   });
 
+  // feature: FILE-01, FILE-02, SYNC-01
   it("accepts a one-element assigneeId array", () => {
     const parsed = validateSchedule(scheduleWithAssigneeId([memberId]));
     expect(parsed.ok).toBe(true);
@@ -152,6 +157,7 @@ describe("validateSchedule assigneeId json", () => {
     ]);
   });
 
+  // feature: FILE-01, FILE-02, SYNC-01
   it("rejects an empty assigneeId array", () => {
     const parsed = validateSchedule(scheduleWithAssigneeId([]));
     expect(parsed.ok).toBe(false);
@@ -159,6 +165,7 @@ describe("validateSchedule assigneeId json", () => {
     expect(parsed.errors.some((e) => e.message.includes("空"))).toBe(true);
   });
 
+  // feature: FILE-01, FILE-02, SYNC-01
   it("rejects duplicate ids in assigneeId array", () => {
     const parsed = validateSchedule(
       scheduleWithAssigneeId([memberId, memberId]),
@@ -166,6 +173,7 @@ describe("validateSchedule assigneeId json", () => {
     expect(parsed.ok).toBe(false);
   });
 
+  // feature: FILE-01, FILE-02, SYNC-01
   it("accepts unassigned tasks after documentToJson for baseline merge validation", () => {
     const parsed = validateSchedule(scheduleWithAssigneeId(null));
     expect(parsed.ok).toBe(true);

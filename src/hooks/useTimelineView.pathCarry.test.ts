@@ -9,6 +9,7 @@ const range = {
 };
 
 describe("useTimelineView path carry", () => {
+  // feature: FILE-01
   it("zeros scroll on path epoch bump without changing pxPerDay", () => {
     const { result, rerender } = renderHook(
       ({ pathEpoch }) =>
@@ -27,6 +28,7 @@ describe("useTimelineView path carry", () => {
     expect(result.current.scrollY).toBe(0);
   });
 
+  // feature: FILE-01
   it("keeps pxPerDay when the path epoch bumps and the schedule range changes", () => {
     const rangeA = {
       timelineStart: new Date("2026-01-01T00:00:00Z"),
@@ -50,6 +52,7 @@ describe("useTimelineView path carry", () => {
     expect(result.current.scrollY).toBe(0);
   });
 
+  // feature: FILE-01
   it("keeps px and scroll when only the disk epoch bumps", () => {
     const rangeA = {
       timelineStart: new Date("2026-01-01T00:00:00Z"),
@@ -77,6 +80,7 @@ describe("useTimelineView path carry", () => {
     expect(result.current.scrollY).toBe(scrollYBefore);
   });
 
+  // feature: FILE-01
   it("applyPersistedTimeline restores scroll when the path is unchanged", () => {
     const { result } = renderHook(() =>
       useTimelineView(range, 400, () => 200, "2026-01-15", 0, 0),

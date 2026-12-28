@@ -16,6 +16,7 @@ describe("speechBubbleClickDecision", () => {
     ).toBe("select");
   });
 
+  // feature: EDIT-24
   it("speechBubbleClickDecision_doubleClickOnTailSelectsLikeClick", () => {
     const tailHit = document.createElement("div");
     tailHit.className = "sidebar-bubble-tail-hit";
@@ -72,6 +73,7 @@ describe("speechBubbleClickDecision", () => {
     ).toBe("select");
   });
 
+  // feature: EDIT-24
   it("speechBubbleClickDecision_doubleClickOutsideSelectsLikeClick", () => {
     const outside = document.createElement("p");
     expect(
@@ -90,6 +92,7 @@ describe("speechBubbleClickDecision", () => {
     ).toBe("none");
   });
 
+  // feature: EDIT-24
   it("speechBubbleClickDecision_fourthClickOnTailStartsEdit", () => {
     const tailHit = document.createElement("div");
     tailHit.className = "sidebar-bubble-tail-hit";

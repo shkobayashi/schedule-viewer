@@ -250,6 +250,7 @@ describe("Sidebar speech bubbles regression", () => {
     mcpListenDeferred.length = 0;
   });
 
+  // feature: SET-01, EDIT-24
   it("TC-SET-11g: collapsed plus and retarget candidate dots keep 1px borders when the bubble border is thick", async () => {
     const path = "/tmp/sidebar-bubbles/border-width-collapse.json";
     const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
@@ -363,6 +364,7 @@ describe("Sidebar speech bubbles regression", () => {
     expect(tailHit.getAttribute("stroke-width")).toBe("12");
   }, 15000);
 
+  // feature: MCP-01
   it("reselects bubble after undo when replace_schedule added it with row order change", async () => {
     const path = "/tmp/sidebar-bubbles/mcp-replace-row-change.json";
     const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
@@ -401,6 +403,7 @@ describe("Sidebar speech bubbles regression", () => {
     ).not.toBeInTheDocument();
   });
 
+  // feature: MCP-01
   it("reselects bubble after undo when two MCP addBubble ops ran at once", async () => {
     const path = "/tmp/sidebar-bubbles/mcp-add-two.json";
     const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
@@ -441,6 +444,7 @@ describe("Sidebar speech bubbles regression", () => {
     ).not.toBeInTheDocument();
   });
 
+  // feature: MCP-01
   it("reselects bubble after undo when MCP addBubble and deleteBubble run together", async () => {
     const path = "/tmp/sidebar-bubbles/mcp-add-delete-same.json";
     const contents = smokeScheduleJsonWithExistingBubble();
@@ -480,6 +484,7 @@ describe("Sidebar speech bubbles regression", () => {
     ).not.toBeInTheDocument();
   });
 
+  // feature: MCP-01
   it("reselects bubble after undo when replace_schedule document adds a new bubble", async () => {
     const path = "/tmp/sidebar-bubbles/mcp-replace-new-bubble.json";
     const parsed = parseScheduleText(readRegressionText("smoke.schedule.json"));
@@ -516,6 +521,7 @@ describe("Sidebar speech bubbles regression", () => {
     ).not.toBeInTheDocument();
   });
 
+  // feature: EDIT-24
   it("does not auto-select a preloaded bubble after pending window startup when rows appear", async () => {
     const path = "/tmp/sidebar-bubbles/pending-startup.json";
     const contents = smokeScheduleJsonWithExistingBubble();

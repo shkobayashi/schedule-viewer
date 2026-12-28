@@ -92,6 +92,7 @@ describe("mcpCatalogAction", () => {
     expect(validated.ok).toBe(true);
   });
 
+  // feature: MCP-425
   it("accepts minimal fields catalog JSON", () => {
     const validated = validateMcpCatalogContents(
       "fields",
@@ -105,6 +106,7 @@ describe("mcpCatalogAction", () => {
     expect(validated.ok).toBe(true);
   });
 
+  // feature: MCP-425
   it("rejects members JSON that fails validator semantics", () => {
     const validated = validateMcpCatalogContents(
       "members",
@@ -116,6 +118,7 @@ describe("mcpCatalogAction", () => {
     }
   });
 
+  // feature: MCP-425
   it("rejects statuses JSON that fails validator semantics", () => {
     const validated = validateMcpCatalogContents(
       "statuses",

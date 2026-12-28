@@ -55,6 +55,7 @@ function bubble(text: string): SpeechBubble {
 }
 
 describe("mergeBaselineBubbles", () => {
+  // feature: SYNC-01, FILE-07
   it("returns undefined when both sides removed the same bubble", () => {
     const baseline = { ...baseDoc(), bubbles: [bubble("x")] };
     const screen = baseDoc();
@@ -62,6 +63,7 @@ describe("mergeBaselineBubbles", () => {
     expect(mergeBaselineBubbles(baseline, screen, file)).toBeUndefined();
   });
 
+  // feature: SYNC-01, FILE-07
   it("keeps a screen-only added bubble", () => {
     const baseline = baseDoc();
     const screen = { ...baseDoc(), bubbles: [bubble("new")] };
@@ -71,6 +73,7 @@ describe("mergeBaselineBubbles", () => {
     expect(merged?.[0]?.text).toBe("new");
   });
 
+  // feature: SYNC-01, FILE-07
   it("returns undefined on conflicting text", () => {
     const baseline = baseDoc();
     const screen = { ...baseDoc(), bubbles: [bubble("a")] };

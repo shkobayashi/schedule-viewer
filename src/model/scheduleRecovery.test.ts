@@ -38,6 +38,7 @@ function withTitle(title: string): string {
 }
 
 describe("parseRecoveryDraft", () => {
+  // feature: SYNC-03
   it("accepts a valid draft", () => {
     const doc = withTitle("編集中");
     const result = parseRecoveryDraft(draftJson(doc));
@@ -48,6 +49,7 @@ describe("parseRecoveryDraft", () => {
     }
   });
 
+  // feature: SYNC-03
   it("rejects invalid document JSON", () => {
     const result = parseRecoveryDraft(
       draftJson("{"),
@@ -57,6 +59,7 @@ describe("parseRecoveryDraft", () => {
 });
 
 describe("scheduleParentDirectory", () => {
+  // feature: SYNC-03
   it("returns the parent and skips a bare filename", () => {
     expect(scheduleParentDirectory("/tmp/plan.json")).toBe("/tmp");
     expect(scheduleParentDirectory("C:\\plans\\plan.json")).toBe("C:\\plans");
@@ -68,10 +71,12 @@ describe("scheduleParentDirectory", () => {
 describe("decideRecoveryStartup", () => {
   const path = "/tmp/plan.json";
 
+  // feature: SYNC-03
   it("returns none when nothing was open", () => {
     expect(decideRecoveryStartup(null, null, null, null).kind).toBe("none");
   });
 
+  // feature: SYNC-03
   it("opens the saved file when there is no draft", () => {
     const action = decideRecoveryStartup(path, null, baselineJson, null);
     expect(action.kind).toBe("openSaved");
@@ -82,6 +87,7 @@ describe("decideRecoveryStartup", () => {
     }
   });
 
+  // feature: SYNC-03, FILE-04
   it("opens a saved file when only formatting differs", () => {
     const minified = JSON.stringify(JSON.parse(baselineJson));
     const action = decideRecoveryStartup(path, null, minified, null);
@@ -91,6 +97,7 @@ describe("decideRecoveryStartup", () => {
     }
   });
 
+  // feature: SYNC-03
   it("restores when disk matches baseline", () => {
     const doc = withTitle("編集中");
     const action = decideRecoveryStartup(
@@ -106,6 +113,7 @@ describe("decideRecoveryStartup", () => {
     }
   });
 
+  // feature: SYNC-03
   it("returns conflict when disk differs from baseline", () => {
     const doc = withTitle("編集中");
     const disk = withTitle("LLM更新");
@@ -118,11 +126,13 @@ describe("decideRecoveryStartup", () => {
     expect(action.kind).toBe("conflict");
   });
 
+  // feature: SYNC-03
   it("returns invalidDraft for broken draft wrapper", () => {
     const action = decideRecoveryStartup(path, "{", baselineJson, null);
     expect(action.kind).toBe("invalidDraft");
   });
 
+  // feature: SYNC-03
   it("returns missingWithEdits when the file is gone and a draft exists", () => {
     const doc = withTitle("編集中");
     const action = decideRecoveryStartup(
@@ -138,6 +148,7 @@ describe("decideRecoveryStartup", () => {
     }
   });
 
+  // feature: SYNC-03
   it("returns missingNotice when the saved file is gone", () => {
     const action = decideRecoveryStartup(
       path,
@@ -151,6 +162,7 @@ describe("decideRecoveryStartup", () => {
     }
   });
 
+  // feature: SYNC-03
   it("uses the draft path when no last path was stored", () => {
     const doc = withTitle("編集中");
     const action = decideRecoveryStartup(null, draftJson(doc), baselineJson, null);
@@ -160,6 +172,7 @@ describe("decideRecoveryStartup", () => {
     }
   });
 
+  // feature: SYNC-03
   it("ignores a draft for a different path and opens the remembered file", () => {
     const other = JSON.stringify({
       path: "/tmp/other.json",
@@ -174,6 +187,7 @@ describe("decideRecoveryStartup", () => {
     }
   });
 
+  // feature: SYNC-03, FILE-04
   it("restores when disk formatting differs but canonical matches", () => {
     const doc = withTitle("編集中");
     const minified = JSON.stringify(JSON.parse(baselineJson));
@@ -184,6 +198,7 @@ describe("decideRecoveryStartup", () => {
     }
   });
 
+  // feature: SYNC-03
   it("returns invalidDisk when the file fails validation", () => {
     const doc = withTitle("編集中");
     const action = decideRecoveryStartup(

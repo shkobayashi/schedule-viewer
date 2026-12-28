@@ -18,6 +18,7 @@ const task: Task = {
 };
 
 describe("buildTimelineLightningPolyline", () => {
+  // feature: VIEW-04
   it("starts and ends on today x at top and body bottom", () => {
     const todayDate = parseDate("2026-04-01");
     const dateToX = (d: Date) =>

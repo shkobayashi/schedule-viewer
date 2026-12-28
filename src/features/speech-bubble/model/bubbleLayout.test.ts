@@ -46,6 +46,7 @@ function taskInRow(id: string, y: number, name?: string) {
 }
 
 describe("bubbleLayout", () => {
+  // feature: EDIT-24
   it("bubbleAnchorFraction_e_isRightEdgeCenter", () => {
     expect(bubbleAnchorFraction("e")).toEqual([1, 0.5]);
     const point = bubbleAnchorPointInViewport({
@@ -58,10 +59,12 @@ describe("bubbleLayout", () => {
     expect(point).toEqual({ x: 0, y: 113 });
   });
 
+  // feature: EDIT-24
   it("pointerDeltaToUnscaled_dividesByScale", () => {
     expect(pointerDeltaToUnscaled(20, 2)).toBe(10);
   });
 
+  // feature: EDIT-24, VIEW-16
   it("sidebarBubbleCollapsedMarkerBox_placesLeftEdgeOnEastAnchor", () => {
     const anchor = { x: 0, y: 48 };
     const scale = 2;
@@ -74,6 +77,7 @@ describe("bubbleLayout", () => {
     ).toBe((SIDEBAR_BUBBLE_COLLAPSED_MARKER_SIZE / 2) * scale);
   });
 
+  // feature: EDIT-24
   it("bubbleRowViewportPlacement_returnsNullWhenRowIsOutsideCullWindow", () => {
     const rows = [taskRow("a", 500)];
     const placement = bubbleRowViewportPlacement({
@@ -88,6 +92,7 @@ describe("bubbleLayout", () => {
     expect(placement).toBeNull();
   });
 
+  // feature: EDIT-24
   it("bubbleRowViewportPlacement_keepsExactCullBoundariesVisible", () => {
     const base = {
       scrollY: 40,
@@ -158,14 +163,17 @@ describe("bubbleLayout", () => {
     expect(layout!.box.width).toBe(SPEECH_BUBBLE_DEFAULT_WIDTH * scale);
   }
 
+  // feature: EDIT-24
   it("layoutSidebarBubblePaint_defaultBubbleLeftGapFromChart_atScale1", () => {
     expectDefaultBubbleLeftGapFromChart(1);
   });
 
+  // feature: EDIT-24
   it("layoutSidebarBubblePaint_defaultBubbleLeftGapFromChart_atScale2", () => {
     expectDefaultBubbleLeftGapFromChart(2);
   });
 
+  // feature: EDIT-24
   it("layoutSidebarBubblePaint_scrollYMovesTopWithRow_notScrollX", () => {
     const rows = [taskRow("a", 120)];
     const base = layoutSidebarBubblePaint({
@@ -239,6 +247,7 @@ describe("bubbleLayout", () => {
     expect(layout).toBeNull();
   });
 
+  // feature: EDIT-24
   it("layoutSidebarBubblePaint_returnsNullWhenRowCulled", () => {
     const rows = [taskRow("a", 500)];
     const layout = layoutSidebarBubblePaint({
@@ -264,6 +273,7 @@ describe("bubbleLayout", () => {
     expect(layout).toBeNull();
   });
 
+  // feature: EDIT-24
   it("layoutSidebarBubblePaint_rowAttachMatchesLegacyAnchor", () => {
     const rows = [taskRow("a", 40)];
     const rowViewportTop = 40;
@@ -334,6 +344,7 @@ describe("bubbleLayout", () => {
     }
   });
 
+  // feature: EDIT-24
   it("layoutSidebarBubblePaint_usesRatioAlongRightSide", () => {
     const rows = [taskRow("a", 40)];
     const common = {
@@ -380,6 +391,7 @@ describe("bubbleLayout", () => {
     }).y).toBe(46.5);
   });
 
+  // feature: EDIT-24
   it("bubbleRowViewportPlacement_usesStickyTopInsteadOfScrollOffset", () => {
     const rows = [taskRow("a", 500)];
     const placement = bubbleRowViewportPlacement({
@@ -396,6 +408,7 @@ describe("bubbleLayout", () => {
     expect(placement).toEqual({ rowViewportTop: 12 });
   });
 
+  // feature: EDIT-24
   it("visibleRowRetargetCandidates_omitsRowsHiddenByStickyIndexes", () => {
     const rows = [taskRow("visible", 40), taskRow("sticky-hidden", 72)];
     const candidates = visibleRowRetargetCandidates({
@@ -411,6 +424,7 @@ describe("bubbleLayout", () => {
     expect(candidates.map((item) => item.target.id)).toEqual(["visible"]);
   });
 
+  // feature: EDIT-24
   it("visibleRowRetargetCandidates_omitsRowsOutsideViewport", () => {
     const rows = [taskRow("visible", 40), taskRow("below-viewport", 500)];
     const candidates = visibleRowRetargetCandidates({
@@ -473,6 +487,7 @@ function bubbleChainOnRow(
 }
 
 describe("bubbleOnBubble layout", () => {
+  // feature: EDIT-24
   it("bubbleOnBubble_childFollowsParent", () => {
     const { rows, bubbles } = bubbleChainOnRow(BUBBLE_ROW_TASK, 80);
     const envBefore = sidebarBubbleLayoutEnvForVisibleRows(rows, {
@@ -493,6 +508,7 @@ describe("bubbleOnBubble layout", () => {
     expect(childShift).toBe(parentShift);
   });
 
+  // feature: EDIT-24, SET-01
   it("bubbleOnBubble_childDxDyFromParentAttachUnscaled", () => {
     const childDx = 11;
     const childDy = -22;
@@ -514,6 +530,7 @@ describe("bubbleOnBubble layout", () => {
     }
   });
 
+  // feature: EDIT-24, NAV-04
   it("bubbleOnBubble_childHiddenWhenParentCollapsed", () => {
     const { rows, bubbles } = bubbleChainOnRow(BUBBLE_ROW_TASK, 0);
     const env = sidebarBubbleLayoutEnvForVisibleRows(rows, {
@@ -525,6 +542,7 @@ describe("bubbleOnBubble layout", () => {
     expect(bubbles).toHaveLength(2);
   });
 
+  // feature: EDIT-24, FILTER
   it("bubbleOnBubble_childHiddenWhenParentRowFilteredOut", () => {
     const categories: Category[] = [
       {
@@ -575,6 +593,7 @@ describe("bubbleOnBubble layout", () => {
     expect(bubbles).toHaveLength(2);
   });
 
+  // feature: EDIT-24, NAV-04
   it("bubbleOnBubble_childHiddenWhenParentRowCollapsed", () => {
     const catVisible = "c1000001-0000-4000-8000-000000000001";
     const catCollapsed = "c1000001-0000-4000-8000-000000000002";
@@ -648,6 +667,7 @@ describe("bubbleOnBubble layout", () => {
     expect(bubbles).toHaveLength(2);
   });
 
+  // feature: EDIT-24
   it("bubbleOnBubble_bubblesHiddenOmitsChildPaint", () => {
     const { rows, bubbles } = bubbleChainOnRow(BUBBLE_ROW_TASK, 0);
     const env = sidebarBubbleLayoutEnvForVisibleRows(rows, { bubblesHidden: true });
@@ -689,6 +709,7 @@ describe("bubbleOnBubble layout", () => {
     expect(topOffer?.attach).toEqual({ side: "top", ratio: 0.5 });
   });
 
+  // feature: EDIT-24
   it("estimateSidebarBubbleMeasuredHeight_wrapsUsingToggleReservePad", () => {
     const wrapped = estimateSidebarBubbleMeasuredHeight("あ".repeat(11), 160, 1);
     expect(wrapped).toBe(8 + 2 * 12 * 1.35);

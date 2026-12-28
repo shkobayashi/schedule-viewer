@@ -46,6 +46,7 @@ describe("overlayReactionToColorCatalogChange", () => {
     ).toBe("ignore");
   });
 
+  // feature: SET-09
   it("ignores unrelated catalogs", () => {
     expect(
       overlayReactionToColorCatalogChange("custom", {

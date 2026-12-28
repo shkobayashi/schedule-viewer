@@ -60,18 +60,21 @@ function categories(tasks: Task[]): Category[] {
 }
 
 describe("classifyHandleDrag", () => {
+  // feature: EDIT-15
   it("stays pending until movement passes the threshold", () => {
     expect(classifyHandleDrag(2, 1, true)).toBe("pending");
     expect(classifyHandleDrag(3, 3, true)).toBe("pending");
     expect(classifyHandleDrag(0, 0, true)).toBe("pending");
   });
 
+  // feature: EDIT-15, EDIT-16, EDIT-17
   it("reorders when either axis passes the threshold", () => {
     expect(classifyHandleDrag(4, 0, true)).toBe("reorder");
     expect(classifyHandleDrag(0, 4, true)).toBe("reorder");
     expect(classifyHandleDrag(4, 4, true)).toBe("reorder");
   });
 
+  // feature: EDIT-15
   it("ignores movement when reorder is not allowed", () => {
     expect(classifyHandleDrag(2, 1, false)).toBe("pending");
     expect(classifyHandleDrag(8, 8, false)).toBe("ignore");
@@ -79,6 +82,7 @@ describe("classifyHandleDrag", () => {
 });
 
 describe("reorderTaskInGroup", () => {
+  // feature: EDIT-15
   it("moves a task within its group", () => {
     const cats = categories([task(TASK_A, "A"), task(TASK_B, "B"), task(TASK_C, "C")]);
     const next = reorderTaskInGroup(cats, TASK_C, 0);
@@ -89,12 +93,14 @@ describe("reorderTaskInGroup", () => {
     ]);
   });
 
+  // feature: EDIT-15
   it("returns the same array when the index is unchanged", () => {
     const cats = categories([task(TASK_A, "A"), task(TASK_B, "B")]);
     const next = reorderTaskInGroup(cats, TASK_B, 1);
     expect(next).toBe(cats);
   });
 
+  // feature: EDIT-15
   it("places a task at the insert index from the original row positions", () => {
     const cats = categories([task(TASK_A, "A"), task(TASK_B, "B"), task(TASK_C, "C")]);
     const groupRows = [
@@ -114,6 +120,7 @@ describe("reorderTaskInGroup", () => {
 });
 
 describe("visibleGroupTaskRows", () => {
+  // feature: EDIT-15
   it("returns rows when every sibling is visible", () => {
     const cats = categories([task(TASK_A, "A"), task(TASK_B, "B")]);
     const rows = computeVisibleRows(cats, filters, new Set(), "2026-04-01", null);
@@ -121,6 +128,7 @@ describe("visibleGroupTaskRows", () => {
     expect(groupRows?.map((row) => row.id)).toEqual([TASK_A, TASK_B]);
   });
 
+  // feature: EDIT-15
   it("returns null when a sibling is filtered out", () => {
     const cats = categories([task(TASK_A, "A"), task(TASK_B, "B")]);
     const rows = computeVisibleRows(
@@ -142,20 +150,24 @@ describe("insertIndexForReorder", () => {
     { id: TASK_C, y: 128 },
   ];
 
+  // feature: EDIT-15
   it("inserts before the first row", () => {
     expect(insertIndexForReorder(50, 32, groupRows, TASK_B)).toBe(0);
   });
 
+  // feature: EDIT-15
   it("inserts after the last row", () => {
     expect(insertIndexForReorder(200, 32, groupRows, TASK_B)).toBe(2);
   });
 
+  // feature: EDIT-15
   it("inserts between rows", () => {
     expect(insertIndexForReorder(100, 32, groupRows, TASK_B)).toBe(1);
   });
 });
 
 describe("groupTaskBand", () => {
+  // feature: EDIT-15
   it("covers the full task row span", () => {
     const band = groupTaskBand([{ id: TASK_A, y: 64 }, { id: TASK_B, y: 96 }], 32);
     expect(band).toEqual({ minY: 64, maxY: 128 });
@@ -166,6 +178,7 @@ describe("groupTaskBand", () => {
 });
 
 describe("insertMarkerY", () => {
+  // feature: EDIT-15
   it("places the marker at the preview gap", () => {
     expect(insertMarkerY(0, 32, [{ y: 64 }, { y: 96 }])).toBe(64);
     expect(insertMarkerY(2, 32, [{ y: 64 }, { y: 96 }])).toBe(128);
@@ -173,6 +186,7 @@ describe("insertMarkerY", () => {
 });
 
 describe("taskIndexInGroup", () => {
+  // feature: EDIT-15
   it("finds the task index", () => {
     const cats = categories([task(TASK_A, "A"), task(TASK_B, "B")]);
     expect(taskIndexInGroup(cats, TASK_B)).toBe(1);
@@ -180,6 +194,7 @@ describe("taskIndexInGroup", () => {
 });
 
 describe("resolveTaskDropTarget", () => {
+  // feature: EDIT-15
   it("places a downward move at the index after the dragged task is removed", () => {
     const cats = categories([
       task(TASK_A, "A"),
@@ -197,6 +212,7 @@ describe("resolveTaskDropTarget", () => {
     ]);
   });
 
+  // feature: EDIT-15
   it("inserts at the start of another group", () => {
     const cats: Category[] = [
       {
@@ -219,6 +235,7 @@ describe("resolveTaskDropTarget", () => {
     expect(onGroup).toEqual({ targetGroupId: GRP_OTHER, insertIndex: 0 });
   });
 
+  // feature: EDIT-15
   it("does not drop into a collapsed group", () => {
     const cats: Category[] = [
       {

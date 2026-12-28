@@ -13,6 +13,7 @@ describe("excelLightning", () => {
   const timelineStart = parseDate("2026-01-06");
   const timelineEnd = parseDate("2026-01-10");
 
+  // feature: EXPORT-05
   it("returns null when the lightning line is off", () => {
     expect(
       excelTodayLineDescriptor(
@@ -31,6 +32,7 @@ describe("excelLightning", () => {
     ).toBeNull();
   });
 
+  // feature: EXPORT-05
   it("returns null when today is outside the timeline", () => {
     expect(
       excelTodayLineDescriptor(
@@ -49,6 +51,7 @@ describe("excelLightning", () => {
     ).toBeNull();
   });
 
+  // feature: EXPORT-05
   it("returns null when there are no body rows", () => {
     expect(
       excelTodayLineDescriptor(
@@ -67,6 +70,7 @@ describe("excelLightning", () => {
     ).toBeNull();
   });
 
+  // feature: EXPORT-05
   it("places today line on the today column with lightning color", () => {
     const line = excelTodayLineDescriptor(
       true,
@@ -90,6 +94,7 @@ describe("excelLightning", () => {
     });
   });
 
+  // feature: EXPORT-05
   it("scales height with body row count and row height only", () => {
     const tall = excelTodayLineDescriptor(
       true,

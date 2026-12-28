@@ -11,6 +11,7 @@ import {
 } from "./catalogEditorCopy";
 
 describe("catalogEditorCopy", () => {
+  // feature: SET-02
   it("builds member applied notes for app modes", () => {
     expect(
       catalogAppliedNote(memberCatalogEditorCopy, {
@@ -30,6 +31,7 @@ describe("catalogEditorCopy", () => {
     ).toBe(memberCatalogEditorCopy.appliedNone);
   });
 
+  // feature: SET-08
   it("adds dirty and in-use lines to remove confirm", () => {
     const lines = catalogRemoveConfirmLines(statusCatalogEditorCopy, {
       dirty: true,
@@ -41,6 +43,7 @@ describe("catalogEditorCopy", () => {
     expect(lines).toContain(statusCatalogEditorCopy.removeConfirmInUseExtra);
   });
 
+  // feature: SET-08
   it("uses status workspace subtitle with file label", () => {
     expect(
       catalogSubtitle(statusCatalogEditorCopy, {
@@ -52,12 +55,14 @@ describe("catalogEditorCopy", () => {
     );
   });
 
+  // feature: SET-02, SET-08, SET-09
   it("formats save messages", () => {
     expect(catalogSavedMessage("team")).toBe("「team」を保存しました。");
     expect(catalogSaveErrorMessage(new Error("bad"))).toBe("bad");
     expect(catalogSaveErrorMessage(null)).toBe("保存に失敗しました。");
   });
 
+  // feature: SET-09
   it("pins color radio group name", () => {
     expect(colorCatalogEditorCopy.radioGroupName).toBe("colorCatalogEdit");
   });

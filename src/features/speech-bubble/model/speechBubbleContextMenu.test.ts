@@ -77,6 +77,7 @@ describe("speechBubbleContextMenuDecision", () => {
     ).toEqual({ kind: "bubble-menu", select: true });
   });
 
+  // feature: EDIT-24
   // spec: EDIT-24-MENU-TOGGLE-NO-SELECT
   it("speechBubbleContextMenuDecision_collapseToggleDoesNotSelect", () => {
     const toggle = document.createElement("button");
@@ -91,6 +92,7 @@ describe("speechBubbleContextMenuDecision", () => {
     ).toEqual({ kind: "bubble-menu", select: false });
   });
 
+  // feature: EDIT-24
   it("speechBubbleContextMenuDecision_collapseToggleCollapsedMarkerDoesNotSelect", () => {
     const marker = document.createElement("button");
     marker.className = "sidebar-bubble-toggle sidebar-bubble-collapsed-marker";
@@ -104,6 +106,7 @@ describe("speechBubbleContextMenuDecision", () => {
     ).toEqual({ kind: "bubble-menu", select: false });
   });
 
+  // feature: EDIT-24
   it("speechBubbleContextMenuDecision_edgeBodyTextTailSelect", () => {
     const classes = [
       "sidebar-bubble-edge-hit",
@@ -125,6 +128,7 @@ describe("speechBubbleContextMenuDecision", () => {
     }
   });
 
+  // feature: EDIT-24
   it("speechBubbleContextMenuDecision_linkModeExpandedToggleDoesNotSelect", () => {
     const toggle = document.createElement("button");
     toggle.className = "sidebar-bubble-toggle";
@@ -138,6 +142,7 @@ describe("speechBubbleContextMenuDecision", () => {
     ).toEqual({ kind: "bubble-menu", select: false });
   });
 
+  // feature: EDIT-24
   it("speechBubbleContextMenuDecision_editingOtherToggleDoesNotSelect", () => {
     const otherId = "bubble-other";
     const toggle = document.createElement("button");

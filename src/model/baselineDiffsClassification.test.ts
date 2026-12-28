@@ -5,6 +5,7 @@ import {
 } from "./baselineDiffsClassification";
 
 describe("baselineDiffsClassification", () => {
+  // feature: MCP-01
   it("treats conflicting labels as conflicts", () => {
     const conflict: BaselineDiffClassification[] = [
       "異なる",

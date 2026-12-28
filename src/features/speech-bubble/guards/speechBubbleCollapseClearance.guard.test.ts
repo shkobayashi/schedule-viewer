@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 describe("speechBubbleCollapseClearance guard", () => {
+  // feature: EDIT-24
   it("speechBubbleCollapseClearance_cssRightPadClearsToggle", () => {
     const appCss = readFileSync("src/App.css", "utf8");
     const bodyRuleStart = appCss.indexOf(".sidebar-bubble-body {");

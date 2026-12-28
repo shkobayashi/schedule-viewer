@@ -34,11 +34,13 @@ const outsideFiles = [
   "src/features/speech-bubble/model/speechBubbleVisibility.test.ts",
 ];
 
+// feature: EDIT-24
 test("check-speech-bubble-ft-map passes on the repository", () => {
   const result = run(repo);
   assert.equal(result.status, 0, result.stderr || result.stdout);
 });
 
+// feature: EDIT-24
 test("unknown spec ID in // spec: comment fails", () => {
   withCopy((root) => {
     const probe = join(root, featureTests, "ProbeUnknownSpec.dom.test.tsx");
@@ -55,6 +57,7 @@ test("unknown spec ID in // spec: comment fails", () => {
   });
 });
 
+// feature: EDIT-24
 test("missing // spec: for a covered unit fails", () => {
   withCopy((root) => {
     const rel = `${featureTests}/speechBubbleContextMenu.test.tsx`;
@@ -70,6 +73,7 @@ test("missing // spec: for a covered unit fails", () => {
   });
 });
 
+// feature: EDIT-24
 test("// spec: in regression file fails", () => {
   withCopy((root) => {
     const rel = `${regressionRel}/ProbeSpecInRegression.dom.test.tsx`;
@@ -82,6 +86,7 @@ test("// spec: in regression file fails", () => {
   });
 });
 
+// feature: EDIT-24
 test("stale ft-map.md fails freshness", () => {
   withCopy((root) => {
     appendUniqueLine(root, ftMap, "<!-- stale-probe -->");
@@ -89,6 +94,7 @@ test("stale ft-map.md fails freshness", () => {
   });
 });
 
+// feature: EDIT-24
 test("unreadable it.each in feature-tests fails", () => {
   withCopy((root) => {
     writeFileSync(
@@ -99,6 +105,7 @@ test("unreadable it.each in feature-tests fails", () => {
   });
 });
 
+// feature: EDIT-24
 test("a subdirectory other than regression under feature-tests fails", () => {
   withCopy((root) => {
     mkdirSync(join(root, featureTests, "other"), { recursive: true });
@@ -107,6 +114,7 @@ test("a subdirectory other than regression under feature-tests fails", () => {
   });
 });
 
+// feature: EDIT-24
 test("ftMatrixCases unwrap reads all each titles", () => {
   withCopy((root) => {
     writeFileSync(
@@ -134,6 +142,7 @@ test("ftMatrixCases unwrap reads all each titles", () => {
   });
 });
 
+// feature: EDIT-24
 test("fivePlaces representative fails", () => {
   withCopy((root) => {
     const path = join(root, specUnits);
@@ -146,6 +155,7 @@ test("fivePlaces representative fails", () => {
   });
 });
 
+// feature: EDIT-24
 test("probe PLACES sidebar-only loop fails five-place coverage", () => {
   withCopy((root) => {
     const unitId = "EDIT-24-STYLE-CHROME";
@@ -174,6 +184,7 @@ test("probe PLACES sidebar-only loop fails five-place coverage", () => {
   });
 });
 
+// feature: EDIT-24
 test("probe five-place names only in comments fails coverage", () => {
   withCopy((root) => {
     const unitId = "EDIT-24-STYLE-CHROME";
@@ -201,6 +212,7 @@ test("probe five-place names only in comments fails coverage", () => {
   });
 });
 
+// feature: EDIT-24
 test("probe_sidebar_onlyAtFivePlaces fails without five-place body coverage", () => {
   withCopy((root) => {
     const unitId = "EDIT-24-STYLE-CHROME";
@@ -226,6 +238,7 @@ test("probe_sidebar_onlyAtFivePlaces fails without five-place body coverage", ()
   });
 });
 
+// feature: EDIT-24
 test("required unit missing one of five places fails", () => {
   withCopy((root) => {
     const file = join(root, featureTests, "SpeechBubbleEditPress.dom.test.tsx");
@@ -247,6 +260,7 @@ test("required unit missing one of five places fails", () => {
   });
 });
 
+// feature: EDIT-24
 test("toolbar in test name is not counted as bar", () => {
   const script = [
     'import { placesDetectedInTestName } from "./scripts/speech-bubble-ft-map.ts";',
@@ -262,6 +276,7 @@ test("toolbar in test name is not counted as bar", () => {
   assert.equal(result.status, 0, result.stderr || result.stdout);
 });
 
+// feature: EDIT-24
 test("unparseable ftMatrixCases wrapper fails", () => {
   withCopy((root) => {
     writeFileSync(
@@ -272,6 +287,7 @@ test("unparseable ftMatrixCases wrapper fails", () => {
   });
 });
 
+// feature: EDIT-24
 test("it.each .map titles are still parsed with // spec:", () => {
   withCopy((root) => {
     writeFileSync(
@@ -298,6 +314,7 @@ test("it.each .map titles are still parsed with // spec:", () => {
   });
 });
 
+// feature: EDIT-24
 test("nested regression tests are counted in metrics", () => {
   withCopy((root) => {
     const rel = `${regressionRel}/nested/ProbeNested.dom.test.tsx`;
@@ -307,6 +324,7 @@ test("nested regression tests are counted in metrics", () => {
   });
 });
 
+// feature: EDIT-24
 test("wrong regression test count in ft-map metrics fails", () => {
   withCopy((root) => {
     replace(
@@ -319,6 +337,7 @@ test("wrong regression test count in ft-map metrics fails", () => {
   });
 });
 
+// feature: EDIT-24
 test("parseSpecIdsFromLine rejects a long hyphen run without hanging", () => {
   const probe = `// spec: A--0 A${" --0-0 A".repeat(40)}`;
   const script = [
@@ -341,6 +360,7 @@ test("parseSpecIdsFromLine rejects a long hyphen run without hanging", () => {
   assert.equal(result.status, 0, result.stderr || result.stdout);
 });
 
+// feature: EDIT-24
 test("docs missing an outside main FT path fails", () => {
   withCopy((root) => {
     replace(
@@ -353,6 +373,7 @@ test("docs missing an outside main FT path fails", () => {
   });
 });
 
+// feature: EDIT-24
 test("generated ft-map escapes backslash in table cells", () => {
   withCopy((root) => {
     replace(root, specUnits, '"noMainFtReason": "回帰ピンへ移した。"', '"noMainFtReason": "path\\\\file|name"');

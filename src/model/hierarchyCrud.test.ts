@@ -56,6 +56,7 @@ function baseCategories(): Category[] {
 }
 
 describe("hierarchy add and delete", () => {
+  // feature: EDIT-18
   it("inserts a category with an empty default group", () => {
     const result = insertCategoryAfter(
       baseCategories(),
@@ -78,6 +79,7 @@ describe("hierarchy add and delete", () => {
     });
   });
 
+  // feature: EDIT-18
   it("rejects a blank category name", () => {
     const cats = baseCategories();
     const result = insertCategoryAfter(cats, CAT_A, "   ", "new-cat", "new-grp");
@@ -86,6 +88,7 @@ describe("hierarchy add and delete", () => {
     expect(result.categories).toBe(cats);
   });
 
+  // feature: EDIT-18
   it("rejects duplicate category names on add", () => {
     const result = insertCategoryAfter(
       baseCategories(),
@@ -98,6 +101,7 @@ describe("hierarchy add and delete", () => {
     expect(result.changed).toBe(false);
   });
 
+  // feature: EDIT-19
   it("deletes only when allowed", () => {
     const cats = baseCategories();
     expect(canDeleteGroup(cats, GRP_B)).toBe(true);
@@ -112,24 +116,28 @@ describe("hierarchy add and delete", () => {
 });
 
 describe("hierarchy move", () => {
+  // feature: EDIT-15
   it("moves a task to another group by id", () => {
     const next = moveTaskToGroup(baseCategories(), TASK_A, GRP_C, 0);
     expect(next[0].groups[0].tasks).toEqual([]);
     expect(next[1].groups[0].tasks[0].id).toBe(TASK_A);
   });
 
+  // feature: EDIT-17
   it("moves a group to another category when names do not clash", () => {
     const next = moveGroupToCategory(baseCategories(), GRP_B, CAT_B, 0);
     expect(next[0].groups.map((group) => group.id)).toEqual([GRP_A]);
     expect(next[1].groups.map((group) => group.id)).toEqual([GRP_B, GRP_C]);
   });
 
+  // feature: EDIT-17
   it("returns the same array when the target category has the same group name", () => {
     const cats = baseCategories();
     cats[1].groups[0] = { ...cats[1].groups[0], name: "詳細" };
     expect(moveGroupToCategory(cats, GRP_B, CAT_B, 0)).toBe(cats);
   });
 
+  // feature: FILE-07, EDIT-17
   it("shows a cross-category group move as a location change in diff", () => {
     const file: ScheduleDocument = {
       schemaVersion: SCHEDULE_SCHEMA_VERSION,
@@ -148,6 +156,7 @@ describe("hierarchy move", () => {
     expect(text).not.toContain("追加 グループ");
   });
 
+  // feature: EDIT-17
   it("refuses to empty the source category of groups", () => {
     const cats: Category[] = [
       {
@@ -164,6 +173,7 @@ describe("hierarchy move", () => {
     expect(moveGroupToCategory(cats, GRP_A, CAT_B, 0)).toBe(cats);
   });
 
+  // feature: FILE-07, EDIT-15
   it("shows cross-group task move as location change in diff", () => {
     const file: ScheduleDocument = {
       schemaVersion: SCHEDULE_SCHEMA_VERSION,
@@ -183,12 +193,14 @@ describe("hierarchy move", () => {
 });
 
 describe("appendGroupToCategory", () => {
+  // feature: EDIT-18
   it("rejects a duplicate group name", () => {
     const result = appendGroupToCategory(baseCategories(), CAT_A, "上流", "new-grp");
     expect(result.error).toBe("同じカテゴリ内でグループ名が重複しています");
     expect(result.changed).toBe(false);
   });
 
+  // feature: EDIT-18
   it("appends at category end", () => {
     const result = appendGroupToCategory(
       baseCategories(),
@@ -206,6 +218,7 @@ describe("appendGroupToCategory", () => {
 });
 
 describe("appendLegacyHeadingFromToolbar", () => {
+  // feature: EDIT-18
   it("appends a category with a default group at document end", () => {
     const categories = baseCategories();
     const result = appendLegacyHeadingFromToolbar(
@@ -234,6 +247,7 @@ describe("appendLegacyHeadingFromToolbar", () => {
     expect(json).not.toHaveProperty("outline");
   });
 
+  // feature: EDIT-18
   it("appends a group under the chosen category", () => {
     const result = appendLegacyHeadingFromToolbar(
       baseCategories(),
@@ -248,6 +262,7 @@ describe("appendLegacyHeadingFromToolbar", () => {
     expect(catB?.groups.map((group) => group.name)).toContain("新規");
   });
 
+  // feature: EDIT-18
   it("rejects missing parent, blank name, and duplicates", () => {
     const categories = baseCategories();
     const noParent = appendLegacyHeadingFromToolbar(

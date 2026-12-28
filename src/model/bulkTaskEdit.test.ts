@@ -38,6 +38,7 @@ const categories: Category[] = [
 const milestones: Milestone[] = [];
 
 describe("applyBulkTaskEdit", () => {
+  // feature: EDIT-04
   it("applies status to all selected tasks", () => {
     const result = applyBulkTaskEdit(categories, milestones, "t", ["a", "b"], {
       status: "done",
@@ -62,6 +63,7 @@ describe("applyBulkTaskEdit", () => {
     );
   });
 
+  // feature: EDIT-04
   it("rejects draft with end before start using the first task name", () => {
     const result = applyBulkTaskEdit(categories, milestones, "t", ["a", "b"], {
       start: "2026-02-01",
@@ -73,6 +75,7 @@ describe("applyBulkTaskEdit", () => {
     expect(result.message).toContain("（a）");
   });
 
+  // feature: EDIT-04, EDIT-05
   it("skips existing predecessor links", () => {
     const withPred: Category[] = [
       {
@@ -100,6 +103,7 @@ describe("applyBulkTaskEdit", () => {
     );
   });
 
+  // feature: EDIT-04
   it("rejects when all tasks already have the tag", () => {
     const withTags: Category[] = [
       {
@@ -125,6 +129,7 @@ describe("applyBulkTaskEdit", () => {
     expect(result.message).toBe("選択中のタスクには、すでにこのタグがあります。");
   });
 
+  // feature: EDIT-04
   it("adds tag only to tasks that do not have it", () => {
     const withTags: Category[] = [
       {
@@ -153,6 +158,7 @@ describe("applyBulkTaskEdit", () => {
     expect(b.tags).toEqual(["x"]);
   });
 
+  // feature: EDIT-04, EDIT-05
   it("rejects a cycle for the whole apply", () => {
     const cyclic: Category[] = [
       {
@@ -176,6 +182,7 @@ describe("applyBulkTaskEdit", () => {
     expect(findTaskById(cyclic, "a")?.predecessors).toEqual([]);
   });
 
+  // feature: EDIT-04
   it("replaces assigneeIds on all selected tasks including empty", () => {
     const withAssignee: Category[] = [
       {
@@ -214,6 +221,7 @@ describe("applyBulkTaskEdit", () => {
     expect(cleared.categories[0]!.groups[0]!.tasks[0]!.assigneeIds).toEqual([]);
   });
 
+  // feature: EDIT-04
   it("sets and clears colorId on selected tasks only", () => {
     const withColor = [
       {
@@ -260,6 +268,7 @@ const outlineWithAssignees: OutlineRoot = [
 ];
 
 describe("applyBulkTaskEditOutline assigneeIds", () => {
+  // feature: EDIT-04
   it("replaces assigneeIds on selected outline tasks", () => {
     const result = applyBulkTaskEditOutline(
       outlineWithAssignees,
@@ -316,6 +325,7 @@ describe("applyBulkTaskEditOutline colorId", () => {
 });
 
 describe("primarySelectedTaskId", () => {
+  // feature: EDIT-01, EDIT-04
   it("returns null when two tasks are selected", () => {
     expect(
       primarySelectedTaskId({

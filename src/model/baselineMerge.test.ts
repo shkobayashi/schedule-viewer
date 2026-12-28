@@ -38,6 +38,7 @@ function design(tasks: Task[]): Category[] {
 }
 
 describe("assessBaselineMerge", () => {
+  // feature: SYNC-01
   it("merges screen name and file end on different tasks", () => {
     const a = task({ id: TASK_A, name: "要件整理" });
     const b = task({ id: TASK_B, name: "基本設計" });
@@ -67,6 +68,7 @@ describe("assessBaselineMerge", () => {
     expect(mergedB?.end).toBe("2026-04-17");
   });
 
+  // feature: SYNC-01
   it("blocks same task with screen name and file end", () => {
     const baseline = doc(design([task({ id: TASK_A, name: "基本設計" })]));
     const screen = doc(design([task({ id: TASK_A, name: "基本設計rev" })]));
@@ -77,6 +79,7 @@ describe("assessBaselineMerge", () => {
     expect(result.kind).toBe("blocked");
   });
 
+  // feature: SYNC-01
   it("blocks different trailing appends on both sides", () => {
     const a = task({ id: TASK_A, name: "要件整理" });
     const b = task({ id: TASK_B, name: "基本設計" });
@@ -88,6 +91,7 @@ describe("assessBaselineMerge", () => {
     expect(result.kind).toBe("blocked");
   });
 
+  // feature: SYNC-01
   it("merges screen-only task reorder", () => {
     const a = task({ id: TASK_A, name: "要件整理" });
     const b = task({ id: TASK_B, name: "基本設計" });
@@ -101,6 +105,7 @@ describe("assessBaselineMerge", () => {
     expect(ids).toEqual([TASK_B, TASK_A]);
   });
 
+  // feature: SYNC-01
   it("returns sameOnly when both sides made the same end date change", () => {
     const baseline = doc(design([task({ id: TASK_A, name: "基本設計" })]));
     const changed = doc(
@@ -112,6 +117,7 @@ describe("assessBaselineMerge", () => {
     expect(result.kind).toBe("sameOnly");
   });
 
+  // feature: SYNC-01
   it("blocks screen delete and file change on the same id", () => {
     const target = task({ id: TASK_A, name: "基本設計" });
     const baseline = doc(design([target]));

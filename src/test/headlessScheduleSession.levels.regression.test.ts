@@ -28,6 +28,7 @@ function snapshotFromDoc(doc: ScheduleDocument): DocumentSnapshot {
 }
 
 describe("headlessScheduleSession levels regression", () => {
+  // feature: EDIT-21
   it("isLevelDraftComplete rejects empty meaning", () => {
     expect(isLevelDraftComplete([{ name: "工程", meaning: " " }])).toBe(false);
     expect(
@@ -35,6 +36,7 @@ describe("headlessScheduleSession levels regression", () => {
     ).toBe(true);
   });
 
+  // feature: EDIT-18, FILE-02
   it("assessHierarchySave rejects level count mismatch", () => {
     const session = openHeadlessSchedule(LEVELS_3_ORIGINAL);
     const document = session.getDocument();
@@ -55,6 +57,7 @@ describe("headlessScheduleSession levels regression", () => {
     }
   });
 
+  // feature: EDIT-18, FILE-02
   it("applyLevelEditorCommit keeps 回帰の指示 in saved file but not in example source", async () => {
     expect(LEVELS_3_ORIGINAL).not.toContain("回帰の指示");
     const session = openHeadlessSchedule(LEVELS_3_ORIGINAL);

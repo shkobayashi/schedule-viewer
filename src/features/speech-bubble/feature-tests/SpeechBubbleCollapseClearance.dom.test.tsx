@@ -419,6 +419,7 @@ describe("SpeechBubbleCollapseClearance", () => {
     vi.useRealTimers();
   });
 
+  // feature: EDIT-24
   it(
     "speechBubbleCollapseClearance_bodyAndTextareaReserveToggleAtFivePlaces",
     async () => {
@@ -450,6 +451,7 @@ describe("SpeechBubbleCollapseClearance", () => {
     180000,
   );
 
+  // feature: EDIT-24
   it("speechBubbleCollapseClearance_paddingScalesAtUiScale2", () => {
     renderSidebarBubblesAtUiScale(2);
     const body = document.querySelector(".sidebar-bubble-body") as HTMLElement;

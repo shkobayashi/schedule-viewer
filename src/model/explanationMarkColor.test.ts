@@ -7,17 +7,20 @@ import {
 } from "./explanationMarkColor";
 
 describe("parseExplanationMarkColor", () => {
+  // feature: VIEW-16, MCP-01
   it("parseExplanationMarkColor_normalizesRgbAndRrggbb", () => {
     expect(parseExplanationMarkColor("#abc")).toBe("#aabbcc");
     expect(parseExplanationMarkColor("#ABC")).toBe("#aabbcc");
     expect(parseExplanationMarkColor("#2563eb")).toBe("#2563eb");
   });
 
+  // feature: VIEW-16, MCP-01
   it("parseExplanationMarkColor_rejectsLeadingOrTrailingWhitespace", () => {
     expect(parseExplanationMarkColor("  #f00  ")).toBe(null);
     expect(parseExplanationMarkColor(" #abc")).toBe(null);
   });
 
+  // feature: VIEW-16, MCP-01
   it("parseExplanationMarkColor_rejectsNonHex", () => {
     expect(parseExplanationMarkColor("blue")).toBe(null);
     expect(parseExplanationMarkColor("#rgba")).toBe(null);
@@ -29,6 +32,7 @@ describe("parseExplanationMarkColor", () => {
 });
 
 describe("explanationMarkRingDashStyle", () => {
+  // feature: VIEW-16, MCP-01
   it("explanationMarkRingDashStyle_askStaysDashedWithCustomColor", () => {
     expect(explanationMarkRingDashStyle("ask")).toEqual({
       outlineStyle: "dashed",
@@ -41,6 +45,7 @@ describe("explanationMarkRingDashStyle", () => {
 });
 
 describe("explanationMarkHaloStroke", () => {
+  // feature: VIEW-16, MCP-01
   it("explanationMarkHaloStroke_picksContrastingHalo", () => {
     expect(explanationMarkHaloStroke("#2563eb")).toBe("#ffffff");
     expect(explanationMarkHaloStroke("#facc15")).toBe("#000000");
