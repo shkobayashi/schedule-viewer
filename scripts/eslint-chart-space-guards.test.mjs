@@ -67,6 +67,11 @@ const speechBubbleChartSpaceGuardFiles = [
 ];
 
 const appTsxFile = "src/App.tsx";
+const stickyRowsFile = "src/features/row/model/stickyRows.ts";
+const stickyRowsTestFile = "src/features/row/model/stickyRows.test.ts";
+const sidebarFile = "src/components/Sidebar.tsx";
+const timelineChartBodyStageFile =
+  "src/components/timeline/TimelineChartBodyStage.tsx";
 
 describe("chart-space eslint rules (RuleTester)", () => {
   ruleTester.run(
@@ -561,6 +566,50 @@ describe("chart-space eslint rules (eslint.config.js file globs)", () => {
     );
   });
 
+  it("runs chart-space scroll-y rule on src/features/row/model/stickyRows.ts", async () => {
+    const results = await eslint.lintText("const a = y - scrollY;", {
+      filePath: path.join(repoRootResolved, stickyRowsFile),
+    });
+    assert.ok(
+      ruleErrors(results, "chart-space/no-scroll-y-math-outside-helper").length >=
+        1,
+    );
+  });
+
+  it("does not run chart-space scroll-y rule on src/features/row/model/stickyRows.test.ts", async () => {
+    const results = await eslint.lintText("const a = y - scrollY;", {
+      filePath: path.join(repoRootResolved, stickyRowsTestFile),
+    });
+    assert.equal(
+      ruleErrors(results, "chart-space/no-scroll-y-math-outside-helper").length,
+      0,
+    );
+  });
+
+  it("does not run chart-space scroll-y rule on src/components/Sidebar.tsx", async () => {
+    const results = await eslint.lintText("const a = y - scrollY;", {
+      filePath: path.join(repoRootResolved, sidebarFile),
+    });
+    assert.equal(
+      ruleErrors(results, "chart-space/no-scroll-y-math-outside-helper").length,
+      0,
+    );
+  });
+
+  it(
+    "does not run chart-space scroll-y rule on src/components/timeline/TimelineChartBodyStage.tsx",
+    async () => {
+      const results = await eslint.lintText("const a = y - scrollY;", {
+        filePath: path.join(repoRootResolved, timelineChartBodyStageFile),
+      });
+      assert.equal(
+        ruleErrors(results, "chart-space/no-scroll-y-math-outside-helper")
+          .length,
+        0,
+      );
+    },
+  );
+
   for (const rel of speechBubbleChartSpaceGuardFiles) {
     it(`runs chart-space scroll-y rule on ${rel}`, async () => {
       const filePath = path.join(repoRootResolved, rel);
@@ -685,6 +734,14 @@ describe("chart-space eslint rules (eslint.config.js file globs)", () => {
     "src/shared/chart-space/components/ChartSpaceProvider.tsx",
     "src/features/milestone/model/milestoneHoverLabel.ts",
     ...speechBubbleChartSpaceGuardFiles,
+    stickyRowsFile,
+    "src/features/row/model/rows.ts",
+    "src/features/row/model/taskOrder.ts",
+    "src/features/row/model/groupOrder.ts",
+    "src/features/row/model/categoryOrder.ts",
+    "src/features/row/model/outlineTaskOrder.ts",
+    "src/features/row/model/reorderDragBlock.ts",
+    "src/features/row/components/TimelineStickyParentRows.tsx",
   ];
 
   it("current repository guard targets have zero chart-space rule errors", async () => {
