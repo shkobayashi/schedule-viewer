@@ -237,6 +237,8 @@ function resolveVitestFileRel(root: string, fileCell: string): string | null {
     `src/features/speech-bubble/feature-tests/regression/${base.replace(/^regression\//, "")}`,
     `src/features/milestone/${base}`,
     `src/features/milestone/feature-tests/${base}`,
+    `src/features/row/model/${base}`,
+    `src/features/row/${base}`,
     `e2e/browser-regression/${base}`,
   ];
   for (const rel of candidates) {

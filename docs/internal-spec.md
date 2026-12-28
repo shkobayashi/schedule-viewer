@@ -112,7 +112,7 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | `Timeline.tsx` | チャート全体の配線（T5 後おおよそ 738 行）。日付ヘッダー Stage は `TimelineHeaderPanel`、本体 Konva Stage は `TimelineChartBodyStage`。ポインターの当たりは `useTimelinePointer`。親バー・タスクバー・選択時リサイズは T2。ドラッグ日付チップ・前後の線・接続アーク・系統プレビューと pan／系統ジェスチャは T3。説明は T4（各 Stage 最上段の `ExplanationKonvaVeilLayer.tsx`、VIEW-16 の短い文の吹き出しは `TimelineExplanationBalloons.tsx`）。`.timeline-body` 内で `TimelineChartBodyStage` の直後・`TimelineBodyExplanationBalloons` の直前に、保存した吹き出し用のホストを重ねる（部品は `src/features/speech-bubble/`）。背景・固定親行・イナズマ・本体ガイド・スペース pan・マイルストンホバーは T5 |
 | `TimelineChartBodyStage.tsx` | チャート本体の Konva `Stage` と Layer 束（T5） |
 | `TimelineBodyBackground.tsx` | `buildTimelineBodyBackgroundContent` — 行の色塗り・グリッド・横罫（T5） |
-| `TimelineStickyParentRows.tsx` | `buildTimelineStickyParentRowContent` — スクロール固定の親行（T5） |
+| `features/row/components/TimelineStickyParentRows.tsx` | `buildTimelineStickyParentRowContent` — スクロール固定の親行（T5） |
 | `TimelineHeaderPanel.tsx` | チャート上部の日付ヘッダー Stage（T1）。`buildTimelineChartHeaderContent` の Layer と説明ベール |
 | `TimelineChartHeaderContent.tsx` | `buildTimelineChartHeaderContent` — 日・週・月ヘッダーの Konva ノード（T1） |
 | `TimelineBodyGrid.tsx` | `buildTimelineBodyColumnNodes` — チャート本体と固定行の背景グリッド（T1） |
@@ -134,6 +134,8 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 吹き出し（保存した注釈）の実装は `src/features/speech-bubble/` に置く。機能内の置き場所と操作は [src/features/speech-bubble/AGENTS.md](../src/features/speech-bubble/AGENTS.md) と、その表が指す `docs/` を参照する。アプリ全体から触るのはホスト用部品と model の公開計算に限る。層の向きは本書「コードの境界」の表に従う。
 
 マイルストンの実装は `src/features/milestone/` に置く。機能内の置き場所と操作は [src/features/milestone/AGENTS.md](../src/features/milestone/AGENTS.md) と、その表が指す `docs/` を参照する。
+
+行（左一覧の行、並べ替え、見出し固定）の実装は `src/features/row/` に置く。機能内の置き場所と操作は [src/features/row/AGENTS.md](../src/features/row/AGENTS.md) と、その表が指す `docs/` を参照する。
 
 ### フック
 
@@ -177,7 +179,7 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | --- | --- |
 | 型 | `types.ts`、`memberTypes.ts`、`calendarTypes.ts` |
 | 検証 | `validateSchedule.ts`、`validateMembers.ts`、`validateCalendar.ts`、`*Semantics.ts`、`scheduleMigrate.ts`、`uuidV5.ts`、`validationMessages.ts`、`generated/` |
-| 行と前後関係 | `rows.ts`、`stickyRows.ts`、`dependencies.ts`、`summary.ts`、`progressRollup.ts`、`taskTodos.ts`、`tasks.ts`、`taskOrder.ts`、`categoryOrder.ts`、`groupOrder.ts` |
+| 行と前後関係 | `features/row/model/rows.ts`、`features/row/model/stickyRows.ts`、`features/row/model/taskOrder.ts`、`features/row/model/categoryOrder.ts`、`features/row/model/groupOrder.ts`、`features/row/model/reorderDragBlock.ts`、`features/row/model/outlineTaskOrder.ts`、`dependencies.ts`、`summary.ts`、`progressRollup.ts`、`taskTodos.ts`、`tasks.ts` |
 | 時間軸 | `timeline.ts`、`timelineVisibleDays.ts`、`timelineHeaderScrollAnchor.ts`（T1）、`timelineVisibleBarObstacles.ts`（T0）、`timelineDragCommit.ts`（T0）、`timelineLinkPointerClick.ts`（T0）、`mcpInProgressInvalidation.ts`（T0）、`summaryBarLayout.ts`（T2）、`timelineLiveAnchors.ts` / `timelineDragDatePreviews.ts` / `timelinePreparedConnectionArcs.ts` / `timelineLinkPolylines.ts` / `timelineLinkPreviewPoints.ts` / `connectionArcLabelFontSize.ts`（T3）、`timelineExplanationTrialIds.ts` / `timelineExplanationBandProps.ts` / `timelineExplainLiveAnchorsRef.ts`（T4）、`buildTimelineLightningPolyline` / `timelineDragDateChipMetrics`（T5）、`dates.ts`、`monthHeader.ts`、`nonWorkingDay.ts`、`chartHitTest.ts` |
 | 担当とノート | `assigneeIds.ts`（JSON との変換と意味規則）、`assigneeDisplay.ts`、`taskNote.ts` |
 | マイルストン | `features/milestone/model/milestones.ts`、`features/milestone/model/milestoneBandLayout.ts`、`features/milestone/model/milestoneField.ts`、`features/milestone/model/milestoneHoverLabel.ts`、`features/milestone/model/excelMilestone.ts`、`features/milestone/model/timelineBodyGuideMilestones.ts`（本体ガイドの `filterTimelineBodyGuideLineMilestones` は T5） |
@@ -190,7 +192,7 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | 反映の取り消しで帯を戻す判定 | `baselineMergeDeferred.ts` |
 | MCP bridge の snap 写像 | `mcpScreenBridgeSnap.ts`（`McpScreenRequest`、`useMcpScreenBridge` が渡す snap から `screenContext` の読み取り用引数へ写す picker） |
 | MCP 用の画面スナップショット | `screenContext.ts`（`filtered_tasks` / `selected_task` / `selected_tasks` / `current_schedule`。タスク系の応答の先頭は `levels`、続けて `statuses`（バーの色を含む）、続けて `colors`、続けて `members`、続けて `fields`、続けて `view`（折りたたみ、`explanation`、表示サイズ、行の密度、イナズマ線、追加列、配色、稼働日カレンダー）。`view` の外側に、半透明が on のときだけ `explanationOverlay`（`translucent`、`summary`、各印と、色を付けた印だけ `color`、`visible`、任意の `patterns`）。`members` は `memberEntriesForMcp` で `id`・`name` と、空でないときだけ `description`。タスクには `colorId` があるときだけ `colorId`、値があるときだけ `fieldValues`）、`explainView.ts`（`explain_view` の JSON と `explanationView`）、`explainOverlay.ts`（`explain_overlay` の JSON と `explanationOverlay`）、`explainOverlayPatterns.ts`（試しの計画の検証、棒矩形、文書への反映）、`explainOverlayLayout.ts`（吹き出し配置とスクロール）、`taskBarLayout.ts`（棒矩形）、`explanationKonvaCapture.ts`（PNG 用 Konva 非表示）、`captureMainForMcp.ts`（読み取り PNG から説明用 DOM と Konva を除く）、`fieldValuesDiff.ts`（差分テキストの追加項目行）、`hierarchyLevelEdit.ts`（階層ダイアログの確定、保存前の `assessHierarchySave`、`replace_schedule` 前の `assessReplaceScheduleLevelCount`）、`scheduleDiffLoad.ts`（`schedule_diff`。使用中の定義を渡して FILE-07 の追加項目行を出す）、`baselineDiffsLoad.ts`（`baseline_diffs`）、`replaceSchedule.ts`（`replace_schedule` の門と差分上限、`replaceScheduleDocument` の却下理由 `startup_recovery` / `ui_busy` から MCP 拒否文へ写す）、`mcpOperationGate.ts`（前面操作の門。`REPLACE_SCHEDULE_UI_BUSY` など拒否文の定数）、`mcpRegistration.ts` |
-| 絞り込みで残るタスクの列挙 | `rows.ts` の `listTasksMatchingFilter` |
+| 絞り込みで残るタスクの列挙 | `taskFilters.ts` の `listTasksMatchingFilter` |
 | ファイルの入出力と、外部更新・控えの判定 | `scheduleExternalReload.ts`、`scheduleRecovery.ts`、`scheduleFile.ts` |
 | 最近開いたファイルの一覧とメニュー文言 | `recentFiles.ts` |
 | アプリデータ | `catalogAppDataLoader.ts`（メンバー・ステータス・色の一覧の共通 loader。`memberAppData.ts`・`statusAppData.ts`・`colorAppData.ts` は parse・validate・claim/release と種別ごとの Tauri 呼び出し）、`catalogEditorCopy.ts`・`catalogEditorUi.ts`（カタログ編集覆いと Panel フッターの文言と UI 判定。C3）、`settingsCatalogSectionCopy.ts`（設定の色・メンバー・ステータス節の文言と UI フラグ。C4）、`memberAppData.ts`、`statusAppData.ts`、`colorAppData.ts`、`calendarAppData.ts` |
@@ -496,8 +498,8 @@ MCP のローカル待ち受けは、Tauri の `app_data_dir` と `dirs::data_di
 
 | 処理 | 場所 | 内容 |
 | --- | --- | --- |
-| 行の絞り込み | `rows.ts` の `taskMatchesFilter` と `showEmptyHierarchyRows` | 系統、担当、ステータス、確度、期限、破綻、マイルストン、タグ、名前、ノート、追加項目（`fieldFilters.ts` の `taskMatchesFieldFilters`）をすべて満たすタスクだけを残す。タグは選んだもののどれかを持つときだけ残す（OR）。ほかの条件とは同時に満たす。タグを一つも選んでいないときはタグでは絞らない。`fields` が無いときは追加項目では絞らない。絞り込みも系統も無いときはタスク0件のグループとカテゴリも行に出す。それ以外は0件のグループとカテゴリは行にしない。折りたたみの鍵はカテゴリとグループの `id` である |
-| 見出し行の固定 | `stickyRows.ts` の `layoutStickyHeaders`、`scrollYToRevealTask`、`scrollYToShowSelectedTask` | 見えている行のうち、展開して配下が残っているカテゴリとグループを、上端へ最大2行残す。`levels` と `outline` では見ている枝の祖先を段の数だけ残す（最大4行）。画面に収まるときと折りたたんだ行は残さない。追加と複製では `scrollYToRevealTask` で固定段の下へ寄せる。選択では `scrollYToShowSelectedTask` が、見えている行は縦位置を変えず、画面外だけ入るところまで動かす |
+| 行の絞り込み | `taskFilters.ts` の `taskMatchesFilter` と `showEmptyHierarchyRows` | 系統、担当、ステータス、確度、期限、破綻、マイルストン、タグ、名前、ノート、追加項目（`fieldFilters.ts` の `taskMatchesFieldFilters`）をすべて満たすタスクだけを残す。タグは選んだもののどれかを持つときだけ残す（OR）。ほかの条件とは同時に満たす。タグを一つも選んでいないときはタグでは絞らない。`fields` が無いときは追加項目では絞らない。絞り込みも系統も無いときはタスク0件のグループとカテゴリも行に出す。それ以外は0件のグループとカテゴリは行にしない。折りたたみの鍵はカテゴリとグループの `id` である |
+| 見出し行の固定 | `src/features/row/model/stickyRows.ts` の `layoutStickyHeaders`、`scrollYToRevealTask`、`scrollYToShowSelectedTask` | 見えている行のうち、展開して配下が残っているカテゴリとグループを、上端へ最大2行残す。`levels` と `outline` では見ている枝の祖先を段の数だけ残す（最大4行）。画面に収まるときと折りたたんだ行は残さない。追加と複製では `scrollYToRevealTask` で固定段の下へ寄せる。選択では `scrollYToShowSelectedTask` が、見えている行は縦位置を変えず、画面外だけ入るところまで動かす |
 | ホイールのスクロール | `wheelScroll.ts` の `resolveWheelScroll` | チャート本体と左一覧は縦と横の量で上下左右。Shift は縦の量を左右に使い、軸の入れ替えでは一度だけ。日付ヘッダーとマイルストン帯は縦と横を左右に足す。Shift で軸の入れ替えのときは一度だけ足す。Ctrl または ⌘ は `deltaY` だけで拡大縮小する |
 | 系統 | `dependencies.ts` の `lineageTaskIdsFromTasks` と `lineageTaskIdsFromTasksWithConnections` | 起点から先行と後続を辿る。起点を通らない枝は入れない。`lineageIncludesConnections` が真のときは繋がりの相手とその前後を届くところまで足す |
 | 線を足す | `dependencies.ts` の `tryAddPredecessorLink` | 後続の `predecessors` に起点を足した候補を、循環と先行参照と先行 ID の重複で見る。通ったときだけ保存する |
@@ -539,9 +541,9 @@ npm スクリプトと CI の分岐は [開発ガイド](development.md#npm-ス�
 
 ## 注意点
 
-- `rows.ts` の `ROW_HEIGHT` と `layoutSizes.ts` の `LAYOUT_ROW_HEIGHT` は、どちらも 32 で二重に定義されている。画面が使うのは、`App.tsx` が `scaledLayoutSizes` から渡す高さである
+- `src/features/row/model/rows.ts` の `ROW_HEIGHT` と `layoutSizes.ts` の `LAYOUT_ROW_HEIGHT` は、どちらも 32 で二重に定義されている。画面が使うのは、`App.tsx` が `scaledLayoutSizes` から渡す高さである
 - 書き出しは、表示中の Konva を撮るのではなく、モデルから SVG を組み立て直す。見た目は近づけるが、別の実装である
 - `mockup/schedule-viewer-mockup.html` は初期の検証用で、アプリからは参照しない。ESLint の対象外である
 - schemaVersion 1 の移行関数はあるが、移行結果の 2 は必ず拒否する。schemaVersion 3 は確度が無いタスクを `committed` にしてから、schemaVersion 4 と同じくカテゴリとグループへ名前から決まる ID を付ける。schemaVersion 5 のマイルストンに確度が無いときは `committed` を足し、続けて schemaVersion 7 に上げる。schemaVersion 6 はタグなしのまま 7 に上げる。schemaVersion 7 は `status` の値を変えずに 8 に上げる。schemaVersion 8 は中身を変えずに 9 に上げる。未保存の比較は、その schemaVersion 9 の保存形式である。実際に開けるのは 3〜9 である
 - 取り消しはドラッグの途中では積まない。離したときの確定が1ステップである
-- タスクの並べ替えと別グループへの移動は `tasks.ts` の `reorderTaskInGroup` と `moveTaskToGroup`、`taskOrder.ts` の `resolveTaskDropTarget` が挿入位置と兄弟の可視性を決める。左一覧の握りドラッグは `reorderBaseRows`（文書行）と比べ、ポインタの内容 Y は `reorderPointerContentYForDocumentRows` でそのより上の試し行の高さを引いてから渡す。同じグループの挿入位置は、動かしているタスクを除いたあとである。折りたたんだグループ行は候補にしない。グループの並べ替えと別カテゴリへの移動は `tasks.ts` の `moveGroupToCategory` と `groupOrder.ts` の `resolveGroupDropTarget` が挿入位置と、同じカテゴリのグループが全部行に出ているかを決める。名前が重なる位置と、元のカテゴリのグループが無くなる位置は候補にしない。カテゴリとグループの追加と削除は `tasks.ts` の純粋関数と `useSchedule` が確定する。カテゴリの並べ替えは `tasks.ts` の `reorderCategories` と `categoryOrder.ts` が挿入位置と、行に出ているカテゴリが全部かを決める。ドラッグ中は `useSchedule` が `reorderPreview` で行だけを仮表示し、離したときに `commitCategories` で1件積む。並べ替えを始めるのは各行の左端の握りだけで、`taskOrder.ts` の `classifyHandleDrag` が 3px を超えたかを見る。方向は問わない。3px 以内で離した握りは何もせず、選択を変えない。握りの右クリックも `RowGrip` が止める。並べ替え中は、`rows.ts` の `reorderDragBlockRows` が、いま見えている行の並びから半透明の塊を決め、`Sidebar.tsx` がその塊をポインタの縦位置に描く。タスクは1行、グループは見えている配下のタスク行まで、カテゴリは見えている配下のグループ行とタスク行まで含める。左の一覧の仮の位置では、塊に入った行の中身は出さない。
+- タスクの並べ替えと別グループへの移動は `tasks.ts` の `reorderTaskInGroup` と `moveTaskToGroup`、`src/features/row/model/taskOrder.ts` の `resolveTaskDropTarget` が挿入位置と兄弟の可視性を決める。左一覧の握りドラッグは `reorderBaseRows`（文書行）と比べ、ポインタの内容 Y は `reorderPointerContentYForDocumentRows` でそのより上の試し行の高さを引いてから渡す。同じグループの挿入位置は、動かしているタスクを除いたあとである。折りたたんだグループ行は候補にしない。グループの並べ替えと別カテゴリへの移動は `tasks.ts` の `moveGroupToCategory` と `src/features/row/model/groupOrder.ts` の `resolveGroupDropTarget` が挿入位置と、同じカテゴリのグループが全部行に出ているかを決める。名前が重なる位置と、元のカテゴリのグループが無くなる位置は候補にしない。カテゴリとグループの追加と削除は `tasks.ts` の純粋関数と `useSchedule` が確定する。カテゴリの並べ替えは `tasks.ts` の `reorderCategories` と `src/features/row/model/categoryOrder.ts` が挿入位置と、行に出ているカテゴリが全部かを決める。ドラッグ中は `useSchedule` が `reorderPreview` で行だけを仮表示し、離したときに `commitCategories` で1件積む。並べ替えを始めるのは各行の左端の握りだけで、`src/features/row/model/taskOrder.ts` の `classifyHandleDrag` が 3px を超えたかを見る。方向は問わない。3px 以内で離した握りは何もせず、選択を変えない。握りの右クリックも `RowGrip` が止める。並べ替え中は、`src/features/row/model/reorderDragBlock.ts` の `reorderDragBlockRows` が、いま見えている行の並びから半透明の塊を決め、`Sidebar.tsx` がその塊をポインタの縦位置に描く。タスクは1行、グループは見えている配下のタスク行まで、カテゴリは見えている配下のグループ行とタスク行まで含める。左の一覧の仮の位置では、塊に入った行の中身は出さない。

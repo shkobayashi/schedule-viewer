@@ -1,6 +1,6 @@
 ## テストと確認
 
-機能 ID がある変更は同じ変更で試験対応を更新する。[test-spec.md](../../../../docs/test-spec.md) へ手動を書く。`src/features/speech-bubble/`・`src/features/milestone/`・`src/shared/chart-space/` の自動試験は同文書の自動テスト一覧へ書かず直前の `// feature: <機能ID>` のみ（複数 ID はカンマ）。上記以外の自動試験は一覧へ `it` / Rust `fn` と同名で書き直前に `// feature: <機能ID>` を置く。Vitest は `it`/`test`/`it.each`/`test.each`、Rust は `#[test]` 等の直前。`// spec:` とは別行。別目的の行を消さない。ID は [external-spec.md](../../../../docs/external-spec.md) に合わせる。
+機能 ID がある変更は同じ変更で試験対応を更新する。[test-spec.md](../../../../docs/test-spec.md) へ手動を書く。`src/features/speech-bubble/`・`src/features/milestone/`・`src/features/row/`・`src/shared/chart-space/` の自動試験は同文書の自動テスト一覧へ書かず直前の `// feature: <機能ID>` のみ（複数 ID はカンマ）。上記以外の自動試験は一覧へ `it` / Rust `fn` と同名で書き直前に `// feature: <機能ID>` を置く。Vitest は `it`/`test`/`it.each`/`test.each`、Rust は `#[test]` 等の直前。`// spec:` とは別行。別目的の行を消さない。ID は [external-spec.md](../../../../docs/external-spec.md) に合わせる。
 
 自動は `src/model/`・機能 model の純粋関数・Rust パス検査・`*.test.tsx` の DOM 特性。Konva と Tauri ダイアログは手動。jsdom に `offsetParent` / `getBoundingClientRect` は無い。`offsetParent` 分岐はモックで null でない値を返してから断言する。Tab 循環は端から反対の端へ。MCP PNG 除外は `instanceof Element` だけに頼らない。
 

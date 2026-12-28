@@ -31,7 +31,7 @@ model・components・docs の分担と依存の向きは [docs/architecture.md](
 
 ## 試験の置き場
 
-単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`model/outlineTaskOrder.ts` には、まだ 1 対 1 の試験ファイルが無い。
+単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。`model/outlineTaskOrder.ts` には、まだ 1 対 1 の試験ファイルが無い。本機能配下の試験は [docs/testing.md](docs/testing.md) と同様、直前の `// feature: <機能ID>` で識別し、[test-spec.md](../../../docs/test-spec.md) の自動テスト一覧へは書かない。
 
 アプリ横断の DOM 試験やホスト試験で行の文脈を含むもの（`src/components/timeline/timelineT5Modules.test.ts`、`src/components/searchErrorKeys.dom.test.tsx`、吹き出しの chrome 試験など）は機能外のままである。本機能に `feature-tests/` は置かない。
 
