@@ -8,6 +8,7 @@ import {
   type MutableRefObject,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { clientOffsetInRect } from "../../../shared/chart-space/model/chartClientMap";
 import { flushSync } from "react-dom";
 import {
   chartRetargetAnchorPointForCandidate,
@@ -47,7 +48,7 @@ type RetargetDrag = {
 };
 
 export function useSidebarBubbleRetarget(options: {
-  overlayRef: MutableRefObject<HTMLDivElement | null>;
+  readOverlayRect: () => { left: number; top: number } | null;
   paintLayoutMapRef: MutableRefObject<Map<ScheduleId, SidebarBubblePaintLayout>>;
   list: readonly SpeechBubble[];
   uiScale: number;
@@ -73,7 +74,7 @@ export function useSidebarBubbleRetarget(options: {
   }) => void;
 }) {
   const {
-    overlayRef,
+    readOverlayRect,
     paintLayoutMapRef,
     list,
     uiScale,
@@ -170,12 +171,11 @@ export function useSidebarBubbleRetarget(options: {
 
   const pointerPositionInOverlay = useCallback(
     (clientX: number, clientY: number) => {
-      const overlay = overlayRef.current;
-      if (overlay == null) return { x: clientX, y: clientY };
-      const rect = overlay.getBoundingClientRect();
-      return { x: clientX - rect.left, y: clientY - rect.top };
+      const rect = readOverlayRect();
+      if (rect == null) return { x: clientX, y: clientY };
+      return clientOffsetInRect(clientX, clientY, rect);
     },
-    [overlayRef],
+    [readOverlayRect],
   );
 
   const beginRetargetRef = useRef<

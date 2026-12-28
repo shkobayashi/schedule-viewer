@@ -10,7 +10,10 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ChartBarBubbles } from "../components/ChartBarBubbles";
 import { ChartSpaceProvider } from "../../../shared/chart-space/components/ChartSpaceProvider";
-import { createChartSpace } from "../../../shared/chart-space/model/chartDateScale";
+import {
+  createChartSpace,
+  type ChartStageRects,
+} from "../../../shared/chart-space/model/chartDateScale";
 import { shouldCaptureNodeForMcp } from "../../../model/captureMainForMcp";
 import { buildChartBubbleRetargetContext } from "../model/chartBubbleRetarget";
 import { categoryCollapseKey, computeVisibleRows } from "../../../model/rows";
@@ -272,10 +275,15 @@ function renderChart(
     selected?: boolean;
     linkMode?: boolean;
     onSelectedBubbleIdChange?: (bubbleId: ScheduleId | null) => void;
+    stageRects?: ChartStageRects;
   } = {},
 ) {
   const rows = options.rows ?? [makeTaskRow(TASK_A, 0)];
   const scrollX = options.scrollX ?? 0;
+  const stageRects = options.stageRects ?? {
+    band: { left: 0, top: 0 },
+    body: { left: 0, top: 0 },
+  };
   const anchors = liveAnchors(rows, scrollX);
   const chartRetargetContext = buildChartBubbleRetargetContext({
     bubbles,
@@ -309,6 +317,7 @@ function renderChart(
     origin: CHART_BAR_CHROME_ORIGIN,
     pxPerDay: CHART_BAR_CHROME_PX_PER_DAY,
     scrollX,
+    stageRects,
   });
   return render(
     <ChartSpaceProvider value={chartSpace}>
@@ -845,6 +854,40 @@ describe("ChartBarBubbles chrome", () => {
     ) as HTMLElement;
     expect(Number.parseFloat(handle.style.width)).toBe(10);
     expect(Number.parseFloat(handle.style.height)).toBe(10);
+  });
+
+  it("chartBarRetarget_stageRectsPresentBeforeRetargetStart", () => {
+    const stageRects: ChartStageRects = {
+      band: { left: 10, top: 20 },
+      body: { left: 40, top: 80 },
+    };
+    const container = renderChart([barBubble()], { selected: true, stageRects });
+    fireEvent.click(
+      container.querySelector(`[data-bubble-id="${BUBBLE}"]`) as HTMLElement,
+    );
+    const handle = container.querySelector(
+      ".sidebar-bubble-retarget-handle",
+    ) as HTMLElement;
+    expect(handle).not.toBeNull();
+    const handleRect = handle.getBoundingClientRect();
+    fireEvent.pointerDown(handle, {
+      buttons: 1,
+      button: 0,
+      pointerId: 12,
+      clientX: handleRect.left + handleRect.width / 2,
+      clientY: handleRect.top + handleRect.height / 2,
+    });
+    fireEvent.pointerMove(document, {
+      pointerId: 12,
+      clientX: 44,
+      clientY: 84,
+      buttons: 1,
+    });
+    const preview = container.querySelector(
+      ".sidebar-bubble-tail-preview",
+    ) as SVGLineElement;
+    expect(preview.getAttribute("x1")).toBe("4");
+    expect(preview.getAttribute("y1")).toBe("4");
   });
 
   // spec: EDIT-24-RET-HANDLE-PREVIEW

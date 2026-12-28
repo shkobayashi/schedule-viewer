@@ -281,6 +281,13 @@ export function SidebarBubbles({
 
   const { editingBubbleId, startEdit } = textEdit;
 
+  const readOverlayRect = useCallback(() => {
+    const overlay = overlayRef.current;
+    if (overlay == null) return null;
+    const rect = overlay.getBoundingClientRect();
+    return { left: rect.left, top: rect.top };
+  }, []);
+
   const {
     dragRef,
     pendingRetargetRef,
@@ -297,7 +304,7 @@ export function SidebarBubbles({
     cancelRetargetWithoutCommit,
     clearPendingForPointer,
   } = useSidebarBubbleRetarget({
-    overlayRef,
+    readOverlayRect,
     paintLayoutMapRef,
     list,
     uiScale,

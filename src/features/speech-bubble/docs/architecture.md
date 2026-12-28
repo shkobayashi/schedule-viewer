@@ -10,9 +10,10 @@
 | 箱の一括描画 | `SpeechBubblePaintedBoxes.tsx` | `paintLayouts` から箱と文字を描く。layout モデルや付け替えは持たない |
 | 箱まわりの操作（共有） | `hooks/useSpeechBubbleBoxInteraction.ts` | 移動・幅・押下時の選択記録・ウィンドウの pointer。`SpeechBubbleLayer` と `SidebarBubbles` が使う。hooks は components を import しない |
 
-未選択と選択中の棒の当たり線は `ChartBubbleRetargetChrome.tsx` が1つ描き、描いた線は `SpeechBubbleTails.tsx` のままである。棒、菱形、繋がり線、左一覧は、この部品をすでに載しているホストから同じ線を使う。
+未選択と選択中の尾の当たり線は `ChartBubbleRetargetChrome.tsx` が1つ描き、描いた線は `SpeechBubbleTails.tsx` のままである。棒、菱形、繋がり線、左一覧は、この部品をすでに載しているホストから同じ線を使う。チャート上の付け替えドラッグの配線は `hooks/useChartBubbleRetargetDrag.ts` が受け持つ。ポインタのクライアント座標の換算は chart-space の `clientOffsetInRect` で、矩形はホストが渡す。
 
-| 尾の当たり（未選択の細い線・選択中の太い帯） | `ChartBubbleRetargetChrome.tsx` | 描いた線と同じ端点の `.sidebar-bubble-tail-hit`。左一覧・棒・菱形・繋がり線の各オーバーレイで共通 |
+| 尾の当たり（未選択の細い線・選択中の太い帯） | `ChartBubbleRetargetChrome.tsx` | 当たりと候補の描画のみ。描いた線と同じ端点の `.sidebar-bubble-tail-hit`。左一覧・棒・菱形・繋がり線の各オーバーレイで共通 |
+| チャート上の尾付け替えドラッグ | `hooks/useChartBubbleRetargetDrag.ts` | ドラッグ状態、ポインター配線、吸着、確定。換算は `clientOffsetInRect`、計測はホスト |
 | チャートの吹き出しの層 | `SpeechBubbleLayer.tsx` | チャート上専用の層。チャートの付け替え chrome の配線、`linkMode` での中身 capture の省略、`aria-hidden`。共有フックと `SpeechBubblePaintedBoxes` を使う |
 | チャートホストの操作 props | `chartSpeechBubbleHostProps.tsx` | 棒・菱形・繋がりの3ホストが共通で受け取る操作系 props と `SpeechBubbleLayer` への受け渡し |
 | チャートの各ホスト | `ChartBarBubbles.tsx`、`ChartMilestoneBubbles.tsx`、`ChartLinkBubbles.tsx` | その種類だけの位置計算とデータの受け渡し（`SpeechBubbleKindResolver`）と、上記の共通 props |

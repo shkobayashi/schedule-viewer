@@ -543,6 +543,20 @@ export default tseslint.config(
     },
   },
   {
+    files: [
+      "src/features/speech-bubble/model/chartBarBubbleLayout.ts",
+      "src/features/speech-bubble/components/ChartBubbleRetargetChrome.tsx",
+      "src/features/speech-bubble/hooks/useChartBubbleRetargetDrag.ts",
+      "src/features/speech-bubble/hooks/useSidebarBubbleRetarget.ts",
+    ],
+    plugins: {
+      "chart-space": chartSpace,
+    },
+    rules: {
+      "chart-space/no-chart-get-bounding-client-rect": "error",
+    },
+  },
+  {
     files: ["src/App.tsx"],
     plugins: {
       "speech-bubble": speechBubble,

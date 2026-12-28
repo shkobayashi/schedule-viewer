@@ -23,6 +23,9 @@ const SPEECH_BUBBLE_CHART_SPACE_GUARD_FILES = [
   "src/features/speech-bubble/components/ChartMilestoneBubbles.tsx",
   "src/features/speech-bubble/components/ChartBarBubbles.tsx",
   "src/features/speech-bubble/components/ChartLinkBubbles.tsx",
+  "src/features/speech-bubble/components/ChartBubbleRetargetChrome.tsx",
+  "src/features/speech-bubble/hooks/useChartBubbleRetargetDrag.ts",
+  "src/features/speech-bubble/hooks/useSidebarBubbleRetarget.ts",
 ];
 
 /** @param {string} norm */
