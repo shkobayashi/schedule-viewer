@@ -6,9 +6,9 @@
 | --- | --- | --- |
 | model | （まだ無い） | いまこのディレクトリに左一覧専用の純粋な計算は無い |
 | hooks | （まだ無い） | いまこのディレクトリに左一覧専用の React 配線は無い |
-| components | `components/Sidebar.tsx`、`components/SidebarName.tsx`、`components/RowGrip.tsx`、`components/CollapseButton.tsx`、`components/SidebarResizer.tsx`、`components/StatusSidebarCell.tsx`、`components/HierarchyGuideRail.tsx`、`components/TaskNoteButton.tsx` | 左一覧の行、名前と進捗と TODO 件数、握り、折りたたみ三角、一覧幅のリサイズ、ステータス列、階層の縦線、ノートボタン、並べ替えゴースト |
+| components | `components/Sidebar.tsx`、`components/SidebarHeadingRow.tsx`、`components/SidebarName.tsx`、`components/RowGrip.tsx`、`components/CollapseButton.tsx`、`components/SidebarResizer.tsx`、`components/StatusSidebarCell.tsx`、`components/HierarchyGuideRail.tsx`、`components/TaskNoteButton.tsx` | 左一覧の行、カテゴリ行・グループ行・見出し行、名前と進捗と TODO 件数、握り、折りたたみ三角、一覧幅のリサイズ、ステータス列、階層の縦線、ノートボタン、並べ替えゴースト |
 
-いまの本番は components の `Sidebar.tsx`、`SidebarName.tsx`、`RowGrip.tsx`、`CollapseButton.tsx`、`SidebarResizer.tsx`、`StatusSidebarCell.tsx`、`HierarchyGuideRail.tsx`、`TaskNoteButton.tsx` です。`Sidebar.tsx` が行を組み立て、名前・握り・折りたたみ・一覧幅のリサイズ・ステータス列は各ファイルから import します。model と hooks はまだこのディレクトリに無い。
+いまの本番は components の `Sidebar.tsx`、`SidebarHeadingRow.tsx`、`SidebarName.tsx`、`RowGrip.tsx`、`CollapseButton.tsx`、`SidebarResizer.tsx`、`StatusSidebarCell.tsx`、`HierarchyGuideRail.tsx`、`TaskNoteButton.tsx` です。`Sidebar.tsx` が行を組み立て、カテゴリ行・グループ行・見出し行は `SidebarHeadingRow.tsx` から、名前・握り・折りたたみ・一覧幅のリサイズ・ステータス列は各ファイルから import します。model と hooks はまだこのディレクトリに無い。
 
 ## 本機能の `model/` が import しないもの
 
