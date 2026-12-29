@@ -125,13 +125,13 @@ type RenderSidebarOptions = {
   explanationOverlay?: ExplanationOverlayState | null;
   levelCount?: number;
   usesOutlineStorage?: boolean;
-  onOpenTaskNote?: ReturnType<typeof vi.fn>;
+  onOpenTaskNote?: (taskId: ScheduleId) => void;
 };
 
 function renderSidebar(options: RenderSidebarOptions = {}) {
   const rows = options.rows ?? defaultRows;
   const reorderBaseRows = options.reorderBaseRows ?? rows;
-  const onOpenTaskNote = options.onOpenTaskNote ?? vi.fn();
+  const onOpenTaskNote = options.onOpenTaskNote ?? vi.fn<(taskId: ScheduleId) => void>();
 
   const view = render(
     <Sidebar
@@ -307,7 +307,10 @@ describe("Sidebar dom render", () => {
     expect(rollupText(upstream)).toBe("40%");
 
     const rowsWithoutRollup: VisibleRow[] = [
-      { ...defaultRows[0]!, rollupPercent: null },
+      {
+        ...(defaultRows[0] as Extract<VisibleRow, { type: "category" }>),
+        rollupPercent: null,
+      },
       defaultRows[1]!,
       defaultRows[2]!,
       defaultRows[3]!,
@@ -599,7 +602,7 @@ describe("Sidebar dom render", () => {
 
   // feature: VIEW-11
   it("shows empty and filled note buttons", () => {
-    const onOpenTaskNote = vi.fn();
+    const onOpenTaskNote = vi.fn<(taskId: ScheduleId) => void>();
     const { container, rerender } = renderSidebar({ onOpenTaskNote });
     const chosaEmpty = taskRowByName(container, "調査");
     const emptyBtn = within(chosaEmpty).getByRole("button", { name: "ノートを追加" });
