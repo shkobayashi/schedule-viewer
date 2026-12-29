@@ -54,7 +54,11 @@ function renderDragDateLabels() {
 function chipGroups(container: HTMLElement): HTMLElement[] {
   const layer = container.querySelector('[data-konva-node="Layer"]');
   expect(layer).not.toBeNull();
-  return [...layer!.querySelectorAll(':scope > [data-konva-node="Group"]')];
+  return [
+    ...layer!.querySelectorAll<HTMLElement>(
+      ':scope > [data-konva-node="Group"]',
+    ),
+  ];
 }
 
 function chipRect(group: HTMLElement): KonvaMockDomElement {
