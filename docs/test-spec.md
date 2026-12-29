@@ -866,6 +866,18 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | `hatch.test.ts` | `returns hatch stripe colors for builtin status fills in light and dark` | VIEW-12 |
 | 同上 | `keeps hatch fallback colors when the fill is not hex` | VIEW-12 |
 | 同上 | `pattern markup uses the light in-progress hatch stroke` | VIEW-12, EXPORT-01 |
+| `taskBarInsideLabelLayout.test.ts` | `lays out a tentative inside label knockout from the measured text width` | VIEW-12 |
+| 同上 | `omits the knockout on a committed bar and still returns the fitting text` | VIEW-12 |
+| 同上 | `pads by ten percent of bar height rounded with a 2px floor` | VIEW-12 |
+| 同上 | `truncates the inside label with an ellipsis to the measured width` | VIEW-12 |
+| 同上 | `drops the drawn text and the knockout when the ellipsis does not fit` | VIEW-12 |
+| 同上 | `returns no knockout when the inside label is absent` | VIEW-12 |
+| 同上 | `clamps the knockout to the bar when the pad crosses the left edge` | VIEW-12 |
+| 同上 | `clamps the knockout to the bar when the pad crosses the top and bottom edges` | VIEW-12 |
+| 同上 | `clamps the knockout to the bar when the pad crosses the right edge` | VIEW-12 |
+| 同上 | `keeps the full inside label when the measured width equals the limit` | VIEW-12 |
+| 同上 | `keeps a truncated candidate whose measured width equals the limit` | VIEW-12 |
+| 同上 | `keeps the ellipsis when its measured width equals the limit` | VIEW-12 |
 | `history.test.ts` | `does not push identical content` | EDIT-10 |
 | 同上 | `undo and redo include bubbles on the snapshot` | EDIT-10 |
 | 同上 | `treats a whitespace-only note as the same content` | EDIT-10 |
