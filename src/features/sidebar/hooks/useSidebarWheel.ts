@@ -29,5 +29,5 @@ export function useSidebarWheel({
     };
     sidebar.addEventListener("wheel", onWheel, { passive: false });
     return () => sidebar.removeEventListener("wheel", onWheel);
-  }, [onWheelRows, viewportRef]);
+  }, [onWheelRows, sidebarRef, viewportRef]);
 }
