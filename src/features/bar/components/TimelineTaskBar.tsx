@@ -1,3 +1,4 @@
+// 責務: チャート上のタスク棒を描き、選択・移動・リサイズ・リンク操作のポインタを扱う。
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { Group, Rect, Text } from "react-konva";
 import type Konva from "konva";

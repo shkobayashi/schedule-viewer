@@ -1,3 +1,4 @@
+// 責務: 日付チップ避け用に、見えているタスク棒と親棒の矩形を集める。
 import type { Rect } from "./dragDates";
 import { summaryBarWidthPx } from "../../../model/summary";
 import type { ScheduleId, VisibleRow } from "../../../model/types";

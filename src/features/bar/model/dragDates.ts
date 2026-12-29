@@ -1,3 +1,4 @@
+// 責務: 棒ドラッグの幾何、日付プレビュー、日付チップの配置候補を純粋に計算する。
 import { addDays, isoDate, parseDate, roundToDay } from "../../../model/dates";
 import { isBrokenLink } from "../../../model/dependencies";
 import type { ScheduleId } from "../../../model/types";

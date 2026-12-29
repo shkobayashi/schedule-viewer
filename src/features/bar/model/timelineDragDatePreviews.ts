@@ -1,3 +1,4 @@
+// 責務: 棒と取っ手のドラッグ幾何から、表示用の日付プレビュー列を組み立てる。
 import {
   buildMoveDragPreviews,
   previewDatesForDrag,

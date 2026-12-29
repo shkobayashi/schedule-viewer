@@ -1,3 +1,4 @@
+// 責務: Excel 書き出し用にタスク棒の列位置・幅・色とハッチを組み立てる。
 import { addDays, isoDate, parseDate } from "../../../model/dates";
 import { hatchStripeColor } from "../../../model/hatch";
 import { barColors } from "../../../model/timeline";

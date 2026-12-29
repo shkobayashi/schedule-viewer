@@ -1,3 +1,4 @@
+// 責務: 棒ドラッグの日付プレビュー状態と Escape 取り消し、障害矩形の配線を扱う。
 import {
   useCallback,
   useEffect,

@@ -1,3 +1,4 @@
+// 責務: チャート本体座標でタスク棒の矩形とリンク用アンカーを TaskBar と同じ式で求める。
 import { parseDate } from "../../../model/dates";
 import { taskBarWidthPx } from "../../../model/timeline";
 import type { TaskBarAnchor } from "../../../model/connections";

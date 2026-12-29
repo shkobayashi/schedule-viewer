@@ -1,3 +1,4 @@
+// 責務: 棒リサイズ取っ手の排他当たり領域を描き、クリックの伝播を止める。
 import type Konva from "konva";
 import { RESIZE_EXCLUSIVE_OUTSIDE_PX, TASK_HANDLE_WIDTH } from "../../../model/chartHitTest";
 

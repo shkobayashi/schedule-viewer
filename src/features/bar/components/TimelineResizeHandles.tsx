@@ -1,3 +1,4 @@
+// 責務: 未選択タスク棒の左右リサイズ取っ手を描き、ドラッグで期間を変える。
 import { useCallback, useRef } from "react";
 import { Group, Rect } from "react-konva";
 import type Konva from "konva";

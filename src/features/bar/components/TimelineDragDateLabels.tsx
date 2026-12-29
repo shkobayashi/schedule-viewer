@@ -1,3 +1,4 @@
+// 責務: 棒ドラッグ中の開始日と終了日チップを Konva で重ねて描く。
 import { fmtShort, parseDate } from "../../../model/dates";
 import { dragDateChipSize } from "../../../model/dragDateChipSize";
 import {
