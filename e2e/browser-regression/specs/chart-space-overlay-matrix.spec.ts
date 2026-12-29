@@ -9,7 +9,7 @@ import {
 } from "../../../src/features/speech-bubble/model/bubbles.ts";
 import { daysBetween, fmtShort, parseDate } from "../../../src/model/dates.ts";
 import { dragDateChipSize } from "../../../src/model/dragDateChipSize.ts";
-import { timelineDragDateChipMetrics } from "../../../src/model/timelineDragDateChipMetrics.ts";
+import { timelineDragDateChipMetrics } from "../../../src/features/bar/model/timelineDragDateChipMetrics.ts";
 import { computeTimelineRange, taskBarWidthPx } from "../../../src/model/timeline.ts";
 import {
   type ChartSpaceMatrixCell,

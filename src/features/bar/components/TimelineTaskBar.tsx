@@ -1,28 +1,28 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { Group, Rect, Text } from "react-konva";
 import type Konva from "konva";
-import { parseDate } from "../../model/dates";
-import type { DragBarGeometry } from "../../model/dragDates";
-import { hatchCanvas } from "../../model/hatch";
-import { captureMcpInProgressGeneration } from "../../model/mcpInProgressInvalidation";
-import { shouldApplyTimelineDragCommit } from "../../model/timelineDragCommit";
+import { parseDate } from "../../../model/dates";
+import type { DragBarGeometry } from "../model/dragDates";
+import { hatchCanvas } from "../../../model/hatch";
+import { captureMcpInProgressGeneration } from "../../../model/mcpInProgressInvalidation";
+import { shouldApplyTimelineDragCommit } from "../model/timelineDragCommit";
 import {
   resizeExclusiveInside,
   TASK_DRAG_THRESHOLD_PX,
   taskBarResizeEdgeAt,
-} from "../../model/chartHitTest";
-import { barColors, barLabelFill } from "../../model/timeline";
+} from "../../../model/chartHitTest";
+import { barColors, barLabelFill } from "../../../model/timeline";
 import {
   taskBarChartLabelStrings,
   taskBarLabelFontSize,
-} from "../../model/connections";
-import { resolveAssigneeRowDisplay, assigneeSidebarLabel, duplicateMemberNamesFromCatalog } from "../../model/assigneeDisplay";
-import type { StatusItem } from "../../model/statusCatalog";
-import type { Member, MemberId } from "../../model/memberTypes";
-import type { Milestone, ScheduleId, Task } from "../../model/types";
-import { paletteFor, type ChartPalette, type ResolvedColorScheme } from "../../model/palette";
-import { KONVA_FONT_FAMILY } from "../../model/fontStack";
-import { taskBarRectInBody } from "../../features/bar/model/taskBarLayout";
+} from "../../../model/connections";
+import { resolveAssigneeRowDisplay, assigneeSidebarLabel, duplicateMemberNamesFromCatalog } from "../../../model/assigneeDisplay";
+import type { StatusItem } from "../../../model/statusCatalog";
+import type { Member, MemberId } from "../../../model/memberTypes";
+import type { Milestone, ScheduleId, Task } from "../../../model/types";
+import { paletteFor, type ChartPalette, type ResolvedColorScheme } from "../../../model/palette";
+import { KONVA_FONT_FAMILY } from "../../../model/fontStack";
+import { taskBarRectInBody } from "../model/taskBarLayout";
 import {
   exclusiveResizeHit,
   swallowResizeClick,

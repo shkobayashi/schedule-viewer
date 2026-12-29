@@ -16,7 +16,7 @@ import {
 import type { DependencyLink } from "../model/dependencies";
 import { useTimelinePointer } from "../hooks/useTimelinePointer";
 import { useTimelineChartPan } from "../hooks/useTimelineChartPan";
-import { useTimelineDragDates } from "../hooks/useTimelineDragDates";
+import { useTimelineDragDates } from "../features/bar/hooks/useTimelineDragDates";
 import { useTimelineLinkGesture } from "../hooks/useTimelineLinkGesture";
 import { useTimelineSpacePanArm } from "../hooks/useTimelineSpacePanArm";
 import { useTimelineMilestoneHover } from "../features/milestone/hooks/useTimelineMilestoneHover";
@@ -25,7 +25,7 @@ import type { ColorItem } from "../model/colorCatalog";
 import { visibleDayIndexRange } from "../model/timelineVisibleDays";
 import { filterTimelineBodyGuideLineMilestones } from "../features/milestone/model/timelineBodyGuideMilestones";
 import { buildTimelineLightningPolyline } from "../model/timelineLightningPolyline";
-import { timelineDragDateChipMetrics } from "../model/timelineDragDateChipMetrics";
+import { timelineDragDateChipMetrics } from "../features/bar/model/timelineDragDateChipMetrics";
 import { LAYOUT_HEADER_HEIGHT } from "../model/layoutSizes";
 import type { Member, MemberId } from "../model/memberTypes";
 import type { StickyLayout } from "../features/row/model/stickyRows";

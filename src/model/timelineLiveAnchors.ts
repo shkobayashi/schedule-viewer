@@ -1,5 +1,5 @@
 import type { ChartTaskAnchor } from "./chartHitTest";
-import type { DragDatePreview } from "./dragDates";
+import type { DragDatePreview } from "../features/bar/model/dragDates";
 import { taskBarAnchorInBody } from "../features/bar/model/taskBarLayout";
 import type { ScheduleId, Task, VisibleRow } from "./types";
 

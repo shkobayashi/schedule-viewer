@@ -1,11 +1,11 @@
 import { useCallback, useRef } from "react";
 import { Group, Rect } from "react-konva";
 import type Konva from "konva";
-import type { DragBarGeometry } from "../../model/dragDates";
-import { resizeExclusiveInside } from "../../model/chartHitTest";
-import type { ChartPalette } from "../../model/palette";
-import type { Task } from "../../model/types";
-import { taskBarRectInBody } from "../../features/bar/model/taskBarLayout";
+import type { DragBarGeometry } from "../model/dragDates";
+import { resizeExclusiveInside } from "../../../model/chartHitTest";
+import type { ChartPalette } from "../../../model/palette";
+import type { Task } from "../../../model/types";
+import { taskBarRectInBody } from "../model/taskBarLayout";
 import {
   exclusiveResizeHit,
   swallowResizeClick,

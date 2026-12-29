@@ -1,5 +1,5 @@
 import type Konva from "konva";
-import { RESIZE_EXCLUSIVE_OUTSIDE_PX, TASK_HANDLE_WIDTH } from "../../model/chartHitTest";
+import { RESIZE_EXCLUSIVE_OUTSIDE_PX, TASK_HANDLE_WIDTH } from "../../../model/chartHitTest";
 
 export const TASK_BAR_HANDLE_WIDTH = TASK_HANDLE_WIDTH;
 

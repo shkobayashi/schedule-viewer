@@ -1,12 +1,12 @@
-import { fmtShort, parseDate } from "../../model/dates";
-import { dragDateChipSize } from "../../model/dragDateChipSize";
+import { fmtShort, parseDate } from "../../../model/dates";
+import { dragDateChipSize } from "../../../model/dragDateChipSize";
 import {
   layoutDragDateChips,
   type DragDatePreview,
   type Rect as ChipRect,
-} from "../../model/dragDates";
-import { TASK_HANDLE_WIDTH } from "../../model/chartHitTest";
-import type { ChartPalette } from "../../model/palette";
+} from "../model/dragDates";
+import { TASK_HANDLE_WIDTH } from "../../../model/chartHitTest";
+import type { ChartPalette } from "../../../model/palette";
 import { Group, Rect, Text } from "react-konva";
 
 const HANDLE_WIDTH = TASK_HANDLE_WIDTH;

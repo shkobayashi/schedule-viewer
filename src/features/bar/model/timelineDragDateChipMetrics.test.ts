@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { timelineDragDateChipMetrics } from "./timelineDragDateChipMetrics";
-import { LAYOUT_HEADER_HEIGHT } from "./layoutSizes";
+import { LAYOUT_HEADER_HEIGHT } from "../../../model/layoutSizes";
 
 describe("timelineDragDateChipMetrics", () => {
   // feature: EDIT-02

@@ -5,7 +5,7 @@ import type { SummarySpan } from "./summary";
 import { spanExclusiveEnd } from "./summary";
 import {
   barPixelsInDateColumns,
-} from "./excelBar";
+} from "../features/bar/model/excelBar";
 import type { ExcelTimeColumn } from "./excelTimeColumns";
 import type { ExcelExportShape } from "./excelExportTypes";
 

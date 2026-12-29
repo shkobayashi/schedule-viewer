@@ -1,4 +1,4 @@
-import { LAYOUT_HEADER_HEIGHT } from "./layoutSizes";
+import { LAYOUT_HEADER_HEIGHT } from "../../../model/layoutSizes";
 
 /** 棒ドラッグ日付チップの typography（ヘッダー高さから求める）。 */
 export function timelineDragDateChipMetrics(headerHeight: number): {

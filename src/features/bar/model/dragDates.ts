@@ -1,6 +1,6 @@
-import { addDays, isoDate, parseDate, roundToDay } from "./dates";
-import { isBrokenLink } from "./dependencies";
-import type { ScheduleId } from "./types";
+import { addDays, isoDate, parseDate, roundToDay } from "../../../model/dates";
+import { isBrokenLink } from "../../../model/dependencies";
+import type { ScheduleId } from "../../../model/types";
 
 export type Rect = {
   x: number;
