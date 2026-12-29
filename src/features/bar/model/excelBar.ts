@@ -133,9 +133,8 @@ export function mapChartDateXToExcelDateAreaX(
   dateColumnWidthPx: number,
 ): number {
   if (columns.length === 0 || pxPerDay <= 0) return chartX;
-  const instantMs =
-    timelineStart.getTime() + chartPxToDays(chartX, pxPerDay) * DAY_MS;
-  const instant = new Date(instantMs);
+  const instant = addDays(timelineStart, chartPxToDays(chartX, pxPerDay));
+  const instantMs = instant.getTime();
 
   if (tier === "day") {
     const colStartMs = parseDate(columns[0]!.startIso).getTime();

@@ -40,6 +40,7 @@ export function isInGuardScope(norm) {
   return (
     norm.includes("src/shared/chart-space/") ||
     norm.includes("src/features/milestone/") ||
+    norm.includes("src/features/bar/") ||
     norm.includes("src/features/row/") ||
     isSpeechBubbleChartSpaceGuardFile(norm)
   );

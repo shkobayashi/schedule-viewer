@@ -470,6 +470,11 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `runs chart-space scroll and px-per-day rules on src/features/speech-bubble/components/ChartLinkBubbles.tsx` | EDIT-24 |
 | 同上 | `does not run chart-space scroll rule on chartBubbleViewport.ts source` | EDIT-24 |
 | 同上 | `does not run chart-space guards on speech-bubble layout test files` | EDIT-24 |
+| 同上 | `runs chart-space getAbsolutePosition rule on src/features/bar/hooks/useTimelineBarResize.ts` | EDIT-03 |
+| 同上 | `runs chart-space px-per-day rule on src/features/bar/model/dragDates.ts` | EDIT-02 |
+| 同上 | `runs chart-space scroll-y rule on src/features/bar/model/dragDates.ts` | EDIT-02 |
+| 同上 | `does not run chart-space guards on src/features/bar/model/dragDates.test.ts` | EDIT-02 |
+| 同上 | `does not run chart-space bar rules on Timeline.tsx` | EDIT-02 |
 | `scripts/eslint-speech-bubble-guards.test.mjs` | `runs snap rule on src/features/speech-bubble/model/chartBubbleRetarget.ts` | EDIT-24 |
 | 同上 | `runs snap rule on src/features/speech-bubble/components/ChartBubbleRetargetChrome.tsx` | EDIT-24 |
 | 同上 | `runs snap rule on src/features/speech-bubble/components/SidebarBubbles.tsx` | EDIT-24 |
