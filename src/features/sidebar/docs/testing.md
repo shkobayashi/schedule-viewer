@@ -10,7 +10,7 @@
 
 - `src/components/searchErrorKeys.dom.test.tsx` — 画面操作の DOM 試験
 - `src/App.dom.test.tsx` — アプリ横断の DOM 試験
-- `src/hooks/settingsHierarchyDiff.dom.test.tsx` — 設定と階層の DOM 試験
+- `src/components/settingsHierarchyDiff.dom.test.tsx` — 設定と階層の DOM 試験
 - 吹き出しの feature-tests（`src/features/speech-bubble/feature-tests/`）
 
 ## 主 FT・spec-units・ft-map
