@@ -20,7 +20,7 @@ import {
   taskJissou,
   TASK_CHOSA_ID,
   taskRowByName,
-} from "./sidebarDomTestHelpers";
+} from "../../../test/sidebarDomTestHelpers";
 
 describe("Sidebar dom render", () => {
   // feature: VIEW-03, NAV-04

@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type RefObject,
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
@@ -30,7 +31,6 @@ import {
   groupCollapseKey,
 } from "../../row/model/rows";
 import { reorderDragBlockRows } from "../../row/model/reorderDragBlock";
-import { useSidebarRowReorder } from "../../row/hooks/useSidebarRowReorder";
 import type { StatusItem } from "../../../model/statusCatalog";
 import type { ColorItem } from "../../../model/colorCatalog";
 import { rowFillForColorId } from "../../../model/colorCatalog";
@@ -70,21 +70,27 @@ import { SIDEBAR_WIDTH_KEY_STEP, SIDEBAR_WIDTH_MIN } from "../../../model/sideba
 import type { StickyLayout } from "../../row/model/stickyRows";
 import type { DiffSidebarMark } from "../../../model/diffNavigation";
 import type {
-  Category,
   Milestone,
-  OutlineRoot,
   ScheduleId,
   Task,
   VisibleRow,
 } from "../../../model/types";
 type SidebarProps = {
-  categories: Category[];
-  outline?: OutlineRoot;
-  levelCount: number;
-  usesOutlineStorage: boolean;
-  allowCrossParentTaskMove: boolean;
+  viewportRef: RefObject<HTMLDivElement | null>;
+  beginRowDrag: (
+    kind: "category" | "group" | "task",
+    id: ScheduleId,
+    event: ReactPointerEvent<HTMLDivElement>,
+  ) => void;
+  reorderAllowed: (kind: "category" | "group" | "task", id: ScheduleId) => boolean;
+  dragGhost: {
+    kind: "category" | "group" | "task";
+    id: ScheduleId;
+    top: number;
+  } | null;
+  isRowHiddenByDragGhost: (row: VisibleRow) => boolean;
+  onViewportLostPointerCapture: (pointerId: number) => void;
   rows: VisibleRow[];
-  reorderBaseRows: VisibleRow[];
   scrollY: number;
   viewportHeight: number;
   rowHeight: number;
@@ -100,31 +106,6 @@ type SidebarProps = {
   reorderingCategoryId: ScheduleId | null;
   reorderingGroupId: ScheduleId | null;
   reorderMarkerY: number | null;
-  canEditDocument: boolean;
-  onPreviewTaskReorder: (
-    taskId: ScheduleId,
-    targetGroupId: ScheduleId,
-    insertIndex: number,
-  ) => void;
-  onCommitTaskReorder: (
-    taskId: ScheduleId,
-    targetGroupId: ScheduleId,
-    insertIndex: number,
-  ) => void;
-  onPreviewCategoryReorder: (categoryId: ScheduleId, insertIndex: number) => void;
-  onCommitCategoryReorder: (categoryId: ScheduleId, insertIndex: number) => void;
-  onPreviewGroupReorder: (
-    groupId: ScheduleId,
-    targetCategoryId: ScheduleId,
-    insertIndex: number,
-  ) => void;
-  onCommitGroupReorder: (
-    groupId: ScheduleId,
-    targetCategoryId: ScheduleId,
-    insertIndex: number,
-  ) => void;
-  onCancelReorder: () => void;
-  onReorderDragActiveChange?: (active: boolean) => void;
   milestoneBandHeight: number;
   milestoneBandLayout: import("../../milestone/model/milestoneBandLayout").MilestoneBandLayout;
   milestones: Milestone[];
@@ -170,13 +151,13 @@ type SidebarProps = {
 };
 
 export function Sidebar({
-  categories,
-  outline,
-  levelCount,
-  usesOutlineStorage,
-  allowCrossParentTaskMove,
+  viewportRef,
+  beginRowDrag,
+  reorderAllowed,
+  dragGhost,
+  isRowHiddenByDragGhost,
+  onViewportLostPointerCapture,
   rows,
-  reorderBaseRows,
   scrollY,
   viewportHeight,
   rowHeight,
@@ -189,15 +170,6 @@ export function Sidebar({
   reorderingCategoryId,
   reorderingGroupId,
   reorderMarkerY,
-  canEditDocument,
-  onPreviewTaskReorder,
-  onCommitTaskReorder,
-  onPreviewCategoryReorder,
-  onCommitCategoryReorder,
-  onPreviewGroupReorder,
-  onCommitGroupReorder,
-  onCancelReorder,
-  onReorderDragActiveChange,
   milestoneBandHeight,
   milestoneBandLayout,
   milestones,
@@ -230,7 +202,6 @@ export function Sidebar({
   explanationOverlay = null,
 }: SidebarProps) {
   const sidebarRef = useRef<HTMLDivElement>(null);
-  const viewportRef = useRef<HTMLDivElement>(null);
   const hiddenIndexes = sticky.hiddenIndexes;
   const guideSpecs = useMemo(() => hierarchyGuideSpecsForRows(rows), [rows]);
   const assigneeDuplicateNames = useMemo(
@@ -305,7 +276,7 @@ export function Sidebar({
     };
     sidebar.addEventListener("wheel", onWheel, { passive: false });
     return () => sidebar.removeEventListener("wheel", onWheel);
-  }, [onWheelRows]);
+  }, [onWheelRows, viewportRef]);
 
   const explanationActive = explanationOverlayActive(explanationOverlay);
   const sidebarMarksByTask = useMemo(() => {
@@ -334,34 +305,6 @@ export function Sidebar({
     () => (explanationActive ? paletteFor(colorScheme).css : null),
     [colorScheme, explanationActive],
   );
-
-  const {
-    beginRowDrag,
-    reorderAllowed,
-    dragGhost,
-    isRowHiddenByDragGhost,
-    onViewportLostPointerCapture,
-  } = useSidebarRowReorder({
-    viewportRef,
-    categories,
-    outline,
-    levelCount,
-    usesOutlineStorage,
-    allowCrossParentTaskMove,
-    rows,
-    reorderBaseRows,
-    scrollY,
-    rowHeight,
-    canEditDocument,
-    onPreviewTaskReorder,
-    onCommitTaskReorder,
-    onPreviewCategoryReorder,
-    onCommitCategoryReorder,
-    onPreviewGroupReorder,
-    onCommitGroupReorder,
-    onCancelReorder,
-    onReorderDragActiveChange,
-  });
 
   return (
     <div
