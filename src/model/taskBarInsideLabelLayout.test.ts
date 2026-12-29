@@ -214,4 +214,111 @@ describe("layoutTaskBarInsideLabel", () => {
     expect(result.maxTextWidth).toBe(28);
     expect(result.knockout).toEqual({ x: 0, y: 10, width: 34, height: 60 });
   });
+
+  // feature: VIEW-12
+  it("clamps the knockout to the bar when the pad crosses the top and bottom edges", () => {
+    const measureText = measureFromTable(10, { "短い": 20 });
+    const result = layoutTaskBarInsideLabel({
+      confidence: "tentative",
+      barWidthPx: 96,
+      barHeight: 12,
+      insideText: "短い",
+      measureText,
+    });
+    expect(result.fontSize).toBe(10);
+    expect(result.drawnText).toBe("短い");
+    expect(result.textY).toBe(1);
+    expect(result.textWidth).toBe(20);
+    expect(result.maxTextWidth).toBe(84);
+    expect(result.knockout).toEqual({ x: 4, y: 0, width: 24, height: 12 });
+  });
+
+  // feature: VIEW-12
+  it("clamps the knockout to the bar when the pad crosses the right edge", () => {
+    const measureText = measureFromTable(44, { "満杯の名前です": 60 });
+    const result = layoutTaskBarInsideLabel({
+      confidence: "tentative",
+      barWidthPx: 72,
+      barHeight: 80,
+      insideText: "満杯の名前です",
+      measureText,
+    });
+    expect(result.fontSize).toBe(44);
+    expect(result.drawnText).toBe("満杯の名前です");
+    expect(result.textY).toBe(18);
+    expect(result.textWidth).toBe(60);
+    expect(result.maxTextWidth).toBe(60);
+    expect(result.knockout).toEqual({ x: 0, y: 10, width: 72, height: 60 });
+  });
+
+  // feature: VIEW-12
+  it("keeps the full inside label when the measured width equals the limit", () => {
+    const measureText = measureFromTable(12, {
+      "同幅": 67,
+      "同\u2026": 24,
+      "\u2026": 12,
+    });
+    const result = layoutTaskBarInsideLabel({
+      confidence: "tentative",
+      barWidthPx: 79,
+      barHeight: 22,
+      insideText: "同幅",
+      measureText,
+    });
+    expect(result.fontSize).toBe(12);
+    expect(result.drawnText).toBe("同幅");
+    expect(result.textY).toBe(5);
+    expect(result.textWidth).toBe(67);
+    expect(result.maxTextWidth).toBe(67);
+    expect(result.knockout).toEqual({ x: 4, y: 3, width: 71, height: 16 });
+  });
+
+  // feature: VIEW-12
+  it("keeps a truncated candidate whose measured width equals the limit", () => {
+    const measureText = measureFromTable(12, {
+      "長すぎる名前": 80,
+      "長\u2026": 24,
+      "長す\u2026": 36,
+      "長すぎ\u2026": 48,
+      "長すぎる\u2026": 60,
+      "長すぎる名\u2026": 67,
+      "長すぎる名前\u2026": 80,
+      "\u2026": 12,
+    });
+    const result = layoutTaskBarInsideLabel({
+      confidence: "tentative",
+      barWidthPx: 79,
+      barHeight: 22,
+      insideText: "長すぎる名前",
+      measureText,
+    });
+    expect(result.fontSize).toBe(12);
+    expect(result.drawnText).toBe("長すぎる名…");
+    expect(result.textY).toBe(5);
+    expect(result.textWidth).toBe(67);
+    expect(result.maxTextWidth).toBe(67);
+    expect(result.knockout).toEqual({ x: 4, y: 3, width: 71, height: 16 });
+  });
+
+  // feature: VIEW-12
+  it("keeps the ellipsis when its measured width equals the limit", () => {
+    const measureText = measureFromTable(12, {
+      "幅": 20,
+      "幅\u2026": 28,
+      "\u2026": 12,
+    });
+    const result = layoutTaskBarInsideLabel({
+      confidence: "tentative",
+      barWidthPx: 24,
+      barHeight: 22,
+      insideText: "幅",
+      measureText,
+    });
+    expect(result.fontSize).toBe(12);
+    expect(result.drawnText).toBe("…");
+    expect(result.textY).toBe(5);
+    expect(result.textWidth).toBe(12);
+    expect(result.maxTextWidth).toBe(12);
+    expect(result.knockout).toEqual({ x: 4, y: 3, width: 16, height: 16 });
+  });
 });

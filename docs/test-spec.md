@@ -873,6 +873,11 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `drops the drawn text and the knockout when the ellipsis does not fit` | VIEW-12 |
 | 同上 | `returns no knockout when the inside label is absent` | VIEW-12 |
 | 同上 | `clamps the knockout to the bar when the pad crosses the left edge` | VIEW-12 |
+| 同上 | `clamps the knockout to the bar when the pad crosses the top and bottom edges` | VIEW-12 |
+| 同上 | `clamps the knockout to the bar when the pad crosses the right edge` | VIEW-12 |
+| 同上 | `keeps the full inside label when the measured width equals the limit` | VIEW-12 |
+| 同上 | `keeps a truncated candidate whose measured width equals the limit` | VIEW-12 |
+| 同上 | `keeps the ellipsis when its measured width equals the limit` | VIEW-12 |
 | `history.test.ts` | `does not push identical content` | EDIT-10 |
 | 同上 | `undo and redo include bubbles on the snapshot` | EDIT-10 |
 | 同上 | `treats a whitespace-only note as the same content` | EDIT-10 |
