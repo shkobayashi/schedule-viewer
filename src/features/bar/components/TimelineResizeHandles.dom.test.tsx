@@ -82,6 +82,24 @@ describe("TimelineResizeHandles (DOM)", () => {
     expect(wrap.querySelectorAll('[data-konva-draggable="true"]')).toHaveLength(2);
   });
 
+  // feature: VIEW-02, EDIT-03
+  it("places the overlay group at x 10 and the hidden background at width 30 after two handles are present", () => {
+    const taskOffsetDates: Task = {
+      ...taskA,
+      start: "2026-04-02",
+      end: "2026-04-04",
+    };
+    const { container } = renderResizeHandles({ task: taskOffsetDates, y: 18 });
+    const wrap = overlayBarWrap(container);
+    expect(wrap.querySelectorAll('[data-konva-draggable="true"]')).toHaveLength(2);
+    const groupNode = (wrap as KonvaMockDomElement).konvaMockNode;
+    expect(groupNode).toBeDefined();
+    expect(groupNode!.x()).toBe(10);
+    const hiddenBackground = wrap.querySelector('[data-konva-node="Rect"]');
+    expect(hiddenBackground).not.toBeNull();
+    expect(hiddenBackground).toHaveAttribute("data-konva-width", "30");
+  });
+
   // feature: EDIT-03
   it("opens the overlay context menu at the pointer after handles are present", () => {
     const onTaskContextMenu = vi.fn();
