@@ -19,9 +19,9 @@
 
 ### 主 FT
 
-主 FT は `src/features/row/feature-tests/` 直下に置きます。NAV-04 の折りたたみ三角を扱う DOM 主 FT が 1 本（`RowCollapse.dom.test.tsx`）あります。仕様単位カタログの正本は [spec-units.json](spec-units.json)（`src/features/row/docs/spec-units.json`、16 単位）です。試験コードの `// spec:` 行が、その主 FT がどの仕様単位を証明するかの正本です。対応の検査は `npm run check:feature-ft-map`（行を含む全カタログ機能）です。`ft-map.md` は `npm run generate:feature-ft-map` で生成する軽い参照表であり、手で直しません。検査前に生成物が古いときは同コマンドで再生成します。
+主 FT は `src/features/row/feature-tests/` 直下に置きます。NAV-04 の折りたたみ三角を扱う DOM 主 FT が 1 本（`RowCollapse.dom.test.tsx`）あります。仕様単位カタログの正本は [spec-units.json](spec-units.json)（`src/features/row/docs/spec-units.json`、25 単位）です。試験コードの `// spec:` 行が、その主 FT がどの仕様単位を証明するかの正本です。対応の検査は `npm run check:feature-ft-map`（行を含む全カタログ機能）です。`ft-map.md` は `npm run generate:feature-ft-map` で生成する軽い参照表であり、手で直しません。検査前に生成物が古いときは同コマンドで再生成します。
 
-`feature-tests/` の外でも主 FT として走査する試験は次の 3 ファイルです。`src/features/row/model/rows.test.ts`、`src/features/row/model/stickyRows.test.ts`、`src/features/row/hooks/useStickyRowLayout.test.ts`。これらの `// spec:` も対応の正本に含みます。
+`feature-tests/` の外でも主 FT として走査する試験は次の 9 ファイルです。`src/features/row/model/rows.test.ts`、`src/features/row/model/stickyRows.test.ts`、`src/features/row/model/taskOrder.test.ts`、`src/features/row/model/groupOrder.test.ts`、`src/features/row/model/categoryOrder.test.ts`、`src/features/row/model/outlineTaskOrder.test.ts`、`src/features/row/model/reorderDragBlock.test.ts`、`src/features/row/hooks/useStickyRowLayout.test.ts`、`src/features/row/hooks/useSidebarRowReorder.test.ts`。これらの `// spec:` も対応の正本に含みます。
 
 ### 回帰ピン
 
