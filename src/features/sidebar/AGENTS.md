@@ -56,6 +56,7 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 | [components/SidebarHeadingRow.tsx](components/SidebarHeadingRow.tsx) | カテゴリ行、グループ行、見出し行を描く。 |
 | [components/SidebarName.tsx](components/SidebarName.tsx) | 行の名前、階層の進捗、タスクの TODO 件数を描く。 |
 | [components/SidebarResizer.tsx](components/SidebarResizer.tsx) | 一覧幅の境界のドラッグ、キー、ダブルクリックを扱う。 |
+| [components/SidebarTaskRow.tsx](components/SidebarTaskRow.tsx) | タスク行を描く。 |
 | [components/StatusSidebarCell.tsx](components/StatusSidebarCell.tsx) | ステータス列の表示名、または一覧に無い id の札を描く。 |
 | [components/TaskNoteButton.tsx](components/TaskNoteButton.tsx) | タスク行のノート有無に応じたノートボタンを描く。 |
 <!-- feature-file-index:end -->
