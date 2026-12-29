@@ -416,13 +416,16 @@ describe("TimelineTaskBar render (DOM)", () => {
   });
 
   // feature: VIEW-02
-  it("draws one inside label Text at x 6 when dragWidth is 80", () => {
+  it("draws an inside label Text at x 6 and an outside assignee Text at x 84 when dragWidth is 80", () => {
     const { container } = renderFixtureTaskBar({ dragWidth: 80 });
     const wrap = barGroupWrap(container, 0);
     const texts = wrap.querySelectorAll('[data-konva-node="Text"]');
-    expect(texts.length).toBe(1);
-    const labelNode = (texts[0] as KonvaMockDomElement).konvaMockNode;
-    expect(labelNode).toBeDefined();
-    expect(labelNode!.x()).toBe(6);
+    expect(texts.length).toBe(2);
+    const insideLabelNode = (texts[0] as KonvaMockDomElement).konvaMockNode;
+    expect(insideLabelNode).toBeDefined();
+    expect(insideLabelNode!.x()).toBe(6);
+    const outsideAssigneeNode = (texts[1] as KonvaMockDomElement).konvaMockNode;
+    expect(outsideAssigneeNode).toBeDefined();
+    expect(outsideAssigneeNode!.x()).toBe(84);
   });
 });
