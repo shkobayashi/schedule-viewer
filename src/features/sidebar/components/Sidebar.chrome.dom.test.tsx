@@ -164,6 +164,19 @@ describe("Sidebar chrome dom", () => {
     expect(layer.style.transform).toBe("translateY(-120px)");
   });
 
+  // feature: NAV-01
+  it("translates the rows layer by scrollY in chart space", () => {
+    const { rows, categories } = fiveTaskVirtualRows();
+    const { container } = renderSidebar({
+      rows,
+      categories,
+      ...VIRTUAL_CHROME,
+      scrollY: 84,
+    });
+    const layer = sidebarRowsLayer(container);
+    expect(layer.style.transform).toBe("translateY(-84px)");
+  });
+
   // feature: NAV-05
   it("sets truncated name title only when the label overflows", () => {
     const restoreNarrow = stubLabelOverflowMeasurement(40, 20);

@@ -60,4 +60,30 @@ describe("visibleSidebarRowEntries", () => {
   it("returns content height from the last mixed row", () => {
     expect(sidebarContentHeight(mixedYRows, 36)).toBe(264);
   });
+
+  // feature: NAV-01
+  it("keeps evenly spaced rows in the window and skips hidden index 3", () => {
+    const rows: VisibleRow[] = [
+      taskRowAt(16, "a1"),
+      taskRowAt(40, "a2"),
+      taskRowAt(64, "a3"),
+      taskRowAt(88, "a4"),
+      taskRowAt(112, "a5"),
+      taskRowAt(136, "a6"),
+    ];
+    const rowHeight = 24;
+    const scrollY = 72;
+    const viewportHeight = 80;
+    const hiddenIndexes = [3];
+
+    const entries = visibleSidebarRowEntries(
+      rows,
+      hiddenIndexes,
+      rowHeight,
+      scrollY,
+      viewportHeight,
+    );
+
+    expect(entries.map((entry) => entry.index)).toEqual([1, 2, 4, 5]);
+  });
 });
