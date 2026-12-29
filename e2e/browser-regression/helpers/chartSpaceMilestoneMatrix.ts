@@ -8,7 +8,7 @@ import {
   fmtShort,
   parseDate,
 } from "../../../src/model/dates.ts";
-import { dragDateChipSize } from "../../../src/model/dragDates.ts";
+import { dragDateChipSize } from "../../../src/model/dragDateChipSize.ts";
 import { computeTimelineRange } from "../../../src/model/timeline.ts";
 import { monthHeaderLabelWidth } from "../../../src/model/monthHeader.ts";
 import {

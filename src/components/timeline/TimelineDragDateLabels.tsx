@@ -1,6 +1,6 @@
 import { fmtShort, parseDate } from "../../model/dates";
+import { dragDateChipSize } from "../../model/dragDateChipSize";
 import {
-  dragDateChipSize,
   layoutDragDateChips,
   type DragDatePreview,
   type Rect as ChipRect,
