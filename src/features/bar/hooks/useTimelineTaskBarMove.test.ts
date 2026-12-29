@@ -170,6 +170,9 @@ describe("useTimelineTaskBarMove", () => {
       window.dispatchEvent(pointerEvent("pointerup", 108));
     });
 
+    h.onDragGeometry.mockClear();
+    h.onMoveTask.mockClear();
+
     act(() => {
       h.result.current.onBodyPointerDown(
         konvaPointerDown(h.captureTarget),
@@ -178,8 +181,12 @@ describe("useTimelineTaskBarMove", () => {
     act(() => {
       window.dispatchEvent(pointerEvent("pointermove", 107));
     });
+    expect(h.onDragGeometry).not.toHaveBeenCalled();
     act(() => {
-      window.dispatchEvent(pointerEvent("pointerup", 107));
+      window.dispatchEvent(pointerEvent("pointermove", 120));
+    });
+    act(() => {
+      window.dispatchEvent(pointerEvent("pointerup", 120));
     });
     expect(h.onMoveTask).not.toHaveBeenCalled();
   });
