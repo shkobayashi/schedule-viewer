@@ -145,6 +145,18 @@ describe("layoutDragDateChips", () => {
   });
 });
 
+describe("dragMoveDeltaDays", () => {
+  // feature: EDIT-02
+  it("rounds a 16px move at 10 px per day to 2 days", () => {
+    expect(dragMoveDeltaDays(0, 16, 10)).toBe(2);
+  });
+
+  // feature: EDIT-02
+  it("rounds a 15px move at 10 px per day to 2 days", () => {
+    expect(dragMoveDeltaDays(0, 15, 10)).toBe(2);
+  });
+});
+
 describe("previewDatesForDrag", () => {
   const timelineStart = parseDate("2026-09-01");
   const xToDate = (x: number) => addDays(timelineStart, x / 10);
@@ -234,6 +246,46 @@ describe("buildMoveDragPreviews", () => {
     expect(previews[0].start).toBe("2026-09-03");
     expect(previews[1].start).toBe("2026-09-12");
     expect(previews[0].barLeft).toBe(120);
+  });
+
+  // feature: EDIT-02
+  it("places multi-select preview barTop at 18 when scrollY is 8", () => {
+    const geometry = {
+      taskId: "a",
+      kind: "move" as const,
+      barLeft: 120,
+      barWidth: 40,
+      barTop: 10,
+      originX: 100,
+    };
+    const rows = [
+      {
+        task: { id: "a", start: "2026-09-01", end: "2026-09-05" },
+        y: 20,
+      },
+      {
+        task: { id: "b", start: "2026-09-10", end: "2026-09-12" },
+        y: 44,
+      },
+    ];
+    const selected = new Set(["a", "b"]);
+    const pxPerDay = 10;
+    const timelineOrigin = Date.UTC(2026, 8, 1);
+    const dateToX = (d: Date) =>
+      ((d.getTime() - timelineOrigin) / 86400000) * pxPerDay;
+    const previews = buildMoveDragPreviews(
+      geometry,
+      rows,
+      selected,
+      pxPerDay,
+      dateToX,
+      8,
+      24,
+      12,
+      () => 40,
+    );
+    expect(previews).toHaveLength(2);
+    expect(previews[0].barTop).toBe(18);
   });
 });
 

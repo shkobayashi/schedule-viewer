@@ -146,6 +146,23 @@ describe("useTimelineBarResize", () => {
   });
 
   // feature: EDIT-03
+  it("keeps left handle bound y at parent absolute y 50 plus handleY 2.5", () => {
+    const h = renderResizeHook(true);
+    const { left } = h.assignHandles(-HANDLE_WIDTH / 2, 30 - HANDLE_WIDTH / 2);
+
+    act(() => {
+      h.result.current.onLeftDragStart.call(left as unknown as Konva.Node);
+    });
+    const bound = h.result.current.leftDragBoundFunc.call(
+      left as unknown as Konva.Node,
+      { x: 0, y: 0 },
+    );
+    expect(bound).toBeTypeOf("object");
+    expect(bound).toHaveProperty("y");
+    expect(bound.y).toBe(52.5);
+  });
+
+  // feature: EDIT-03
   it("commits left resize to group x -10 from handle x -14", () => {
     const h = renderResizeHook(true);
     const { left } = h.assignHandles(-HANDLE_WIDTH / 2, 30 - HANDLE_WIDTH / 2);
