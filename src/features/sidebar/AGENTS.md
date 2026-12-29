@@ -40,7 +40,7 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 
 ## Sidebar.tsx の責務
 
-`components/Sidebar.tsx` は、左一覧の行、階層の縦線、折りたたみ、選択、握りと並べ替えゴースト、一覧の幅変更を描く。一覧の上のホイール配線は `hooks/useSidebarWheel.ts` が担う。見える行の切り出し・内容の高さ・担当列とステータス列の文字数は `model/visibleRows.ts` と `model/columnChars.ts` が返す。ファイルの分割は、現行挙動の描画試験を足したあと、後続の変更で行う。
+`components/Sidebar.tsx` は、左一覧の行、階層の縦線、折りたたみ、選択、握りと並べ替えゴースト、一覧の幅変更を描く。行レイヤの縦位置は `contentYToViewportY` を使い、見える行の窓の上下は `model/visibleRows.ts` が `viewportYToContentY` で切る。一覧の上のホイール配線は `hooks/useSidebarWheel.ts` が担う。見える行の切り出し・内容の高さ・担当列とステータス列の文字数は `model/visibleRows.ts` と `model/columnChars.ts` が返す。ファイルの分割は、現行挙動の描画試験を足したあと、後続の変更で行う。
 
 ## ファイル索引
 
