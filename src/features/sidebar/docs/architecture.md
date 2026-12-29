@@ -18,8 +18,8 @@
 
 次は `src/features/sidebar/` の外に残り、本機能から import して使うか、外側が本機能の公開モジュールを呼びます。
 
-- **画面マウント** — `App.tsx`
-- **可視行、固定段、並べ替え位置、握りドラッグ** — `src/features/row/`
+- **画面マウントと並べ替え配線** — `App.tsx` が `viewportRef`（`sidebarViewportRef`）を所有し `useSidebarRowReorder` を呼ぶ。`Sidebar.tsx` は hook の戻りを受け取り、握りと並べ替えゴーストを描く
+- **可視行、固定段、並べ替え位置、握りドラッグの状態機械** — `src/features/row/`（`hooks/useSidebarRowReorder.ts`）
 - **一覧の幅の計算と保存** — `src/model/sidebarWidth.ts`
 - **階層の縦線の本数** — `src/model/hierarchyGuide.ts` の計算。描画は本機能の `components/HierarchyGuideRail.tsx`
 - **担当とステータスの文言** — `src/model/assigneeDisplay.ts`、`src/model/statusDisplay.ts`

@@ -4,9 +4,9 @@
 
 本機能の UT は、対応する本番ファイルと同じディレクトリに、同じ basename で 1 対 1 で置きます（例: `components/Sidebar.tsx` と `components/Sidebar.dom.test.tsx`）。いま 1 対 1 があるのは `components/Sidebar.tsx`（`components/Sidebar.dom.test.tsx` と `components/Sidebar.chrome.dom.test.tsx`）です。
 
-`Sidebar.dom.test.tsx` は、`Sidebar` を直接描画し、カテゴリ行の進捗 `60%`、グループ行の進捗 `40%`、見出し行の進捗 `15%`、タスク「調査」の追加列進捗 `25%`、未割当、期限超過、マイルストン超過、説明の印、ノートボタン、ステータス札、階層の縦線を見ます。カテゴリの進捗を null にしたときは、同じ準備で先に `60%` が出ていることを見てから消え、グループの `40%` は残ることを見ます。
+`Sidebar.dom.test.tsx` は、`components/sidebarDomTestHelpers.tsx` が `src/test/sidebarRowReorderHost.tsx` 経由で `Sidebar` を描画し、ホストが実 hook の `useSidebarRowReorder` を呼ぶ。カテゴリ行の進捗 `60%`、グループ行の進捗 `40%`、見出し行の進捗 `15%`、タスク「調査」の追加列進捗 `25%`、未割当、期限超過、マイルストン超過、説明の印、ノートボタン、ステータス札、階層の縦線を見ます。カテゴリの進捗を null にしたときは、同じ準備で先に `60%` が出ていることを見てから消え、グループの `40%` は残ることを見ます。
 
-`Sidebar.chrome.dom.test.tsx` は、同じ `Sidebar` を直接描画し、行高 `40` の仮想化、`scrollY` 120 のあと先頭行が消えること、切れた名前の `title`、幅のキー操作と倍率 2 のドラッグ、握りを 4px 動かしたゴーストの `top` `84px` と高さ `40px` を見ます。描画の補助は `components/sidebarDomTestHelpers.tsx` です。
+`Sidebar.chrome.dom.test.tsx` も同じ補助とホスト経由で描画し、行高 `40` の仮想化、`scrollY` 120 のあと先頭行が消えること、切れた名前の `title`、幅のキー操作と倍率 2 のドラッグ、握りを 4px 動かしたゴーストの `top` `84px` と高さ `40px` を見ます。
 
 ## 機能外に残す試験
 
