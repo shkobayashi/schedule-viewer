@@ -11,22 +11,19 @@ import {
   shouldSidebarMilestoneGroupToggle,
   shouldSidebarTaskRowSelect,
 } from "../../../model/chartLinkMode";
-import {
-  assigneeColumnChars,
-  assigneeSidebarLabel,
-  duplicateMemberNamesFromCatalog,
-  resolveAssigneeRowDisplay,
-} from "../../../model/assigneeDisplay";
 import type { SidebarColumnsPreference } from "../../../model/viewPreferences";
 import type { Member, MemberId } from "../../../model/memberTypes";
 import type { StatusItem } from "../../../model/statusCatalog";
 import type { ColorItem } from "../../../model/colorCatalog";
 import type { ResolvedColorScheme } from "../../../model/palette";
 import {
-  resolveStatusSidebarDisplay,
-  statusColumnChars,
-  statusSidebarColumnLabel,
-} from "../../../model/statusDisplay";
+  sidebarAssigneeColumnChars,
+  sidebarStatusColumnChars,
+} from "../model/columnChars";
+import {
+  sidebarContentHeight,
+  visibleSidebarRowEntries,
+} from "../model/visibleRows";
 import {
   HIERARCHY_GUIDE_RAIL_WIDTH_PX,
   SIDEBAR_ROW_GRIP_WIDTH_PX,
@@ -192,56 +189,30 @@ export function Sidebar({
   const sidebarRef = useRef<HTMLDivElement>(null);
   const hiddenIndexes = sticky.hiddenIndexes;
   const guideSpecs = useMemo(() => hierarchyGuideSpecsForRows(rows), [rows]);
-  const assigneeDuplicateNames = useMemo(
-    () => duplicateMemberNamesFromCatalog(memberCatalog),
-    [memberCatalog],
+  const visibleRowEntries = useMemo(
+    () =>
+      visibleSidebarRowEntries(
+        rows,
+        hiddenIndexes,
+        rowHeight,
+        scrollY,
+        viewportHeight,
+      ),
+    [hiddenIndexes, rows, rowHeight, scrollY, viewportHeight],
   );
 
-  const visibleRowEntries = useMemo(() => {
-    const margin = rowHeight;
-    const minY = scrollY - margin;
-    const maxY = scrollY + viewportHeight + margin;
-    const hidden = new Set(hiddenIndexes);
-    return rows
-      .map((row, index) => ({ row, index }))
-      .filter(({ row, index }) => {
-        if (hidden.has(index)) return false;
-        return row.y + rowHeight >= minY && row.y <= maxY;
-      });
-  }, [hiddenIndexes, rows, rowHeight, scrollY, viewportHeight]);
-
   const assigneeChars = useMemo(
-    () =>
-      assigneeColumnChars(
-        rows.flatMap((row) => {
-          if (row.type !== "task") return [];
-          const display = resolveAssigneeRowDisplay(
-            row.task.assigneeIds,
-            memberCatalog,
-            assigneeDuplicateNames,
-          );
-          return [
-            display.kind === "unassigned" ? "未割当" : assigneeSidebarLabel(display),
-          ];
-        }),
-      ),
-    [assigneeDuplicateNames, memberCatalog, rows],
+    () => sidebarAssigneeColumnChars(rows, memberCatalog),
+    [memberCatalog, rows],
   );
 
   const statusChars = useMemo(
-    () =>
-      statusColumnChars(
-        rows.flatMap((row) => {
-          if (row.type !== "task") return [];
-          const display = resolveStatusSidebarDisplay(statuses, row.task.status);
-          return [statusSidebarColumnLabel(display)];
-        }),
-      ),
+    () => sidebarStatusColumnChars(rows, statuses),
     [rows, statuses],
   );
 
   const contentHeight = useMemo(
-    () => rows.reduce((max, row) => Math.max(max, row.y + rowHeight), 0),
+    () => sidebarContentHeight(rows, rowHeight),
     [rowHeight, rows],
   );
 
