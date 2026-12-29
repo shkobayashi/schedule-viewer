@@ -56,7 +56,7 @@ function featureCrossFeatureImportPattern(
   message,
 ) {
   return {
-    regex: `(?:features/)?${featureSlug}/(?!(?:${publicModelImportPath})(?:\\.tsx?)?$).+`,
+    regex: `(?:^|/)(?:features/)?${featureSlug}/(?!(?:${publicModelImportPath})(?:\\.tsx?)?$).+`,
     message,
   };
 }
