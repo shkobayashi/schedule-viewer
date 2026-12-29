@@ -84,7 +84,6 @@ describe("classifyHandleDrag", () => {
 
 describe("reorderTaskInGroup", () => {
   // feature: EDIT-15
-  // spec: EDIT-15-INSERT-AND-BLOCK
   it("moves a task within its group", () => {
     const cats = categories([task(TASK_A, "A"), task(TASK_B, "B"), task(TASK_C, "C")]);
     const next = reorderTaskInGroup(cats, TASK_C, 0);
@@ -103,6 +102,7 @@ describe("reorderTaskInGroup", () => {
   });
 
   // feature: EDIT-15
+  // spec: EDIT-15-INSERT-AND-BLOCK
   it("places a task at the insert index from the original row positions", () => {
     const cats = categories([task(TASK_A, "A"), task(TASK_B, "B"), task(TASK_C, "C")]);
     const groupRows = [
@@ -198,6 +198,7 @@ describe("taskIndexInGroup", () => {
 
 describe("resolveTaskDropTarget", () => {
   // feature: EDIT-15
+  // spec: EDIT-15-INSERT-AND-BLOCK
   it("places a downward move at the index after the dragged task is removed", () => {
     const cats = categories([
       task(TASK_A, "A"),

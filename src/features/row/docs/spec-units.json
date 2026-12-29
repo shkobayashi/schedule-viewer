@@ -195,7 +195,7 @@
       "summary": "深さは細い縦線で示し、折りたたみ、絞り込み、系統で行が消えた枝には線を出さない。",
       "pinCandidate": false,
       "pinNote": "",
-      "noMainFtReason": "既存: ブラウザ回帰 `e2e/browser-regression/specs/hierarchy-guides.spec.ts`。縦線は `Sidebar.tsx` と `hierarchyGuide.ts` が描く。",
+      "noMainFtReason": "`src/model/hierarchyGuide.test.ts#gives a five-level task depth 4 ancestor lines`、`src/model/hierarchyGuide.test.ts#drops stem when a header is collapsed`、`src/model/hierarchyGuide.test.ts#keeps parent guides when one task remains after filter`、ブラウザ回帰 `e2e/browser-regression/specs/hierarchy-guides.spec.ts#drops the stem under a collapsed five-level heading and rejoins it when expanded`、手動 TC-HIER-04。系統で行が消えた枝に線が出ないことは、自動試験では見ていない。",
       "unitTestNotes": "—"
     },
     {
@@ -204,7 +204,7 @@
       "summary": "前後の線、イナズマ線、残していない行のバーは固定段の下で切れ、固定段の上には描かない。固定中の行の握りからも並べ替えを始められる。",
       "pinCandidate": false,
       "pinNote": "",
-      "noMainFtReason": "Konva とホストの描画。既存: ブラウザ回帰と手動 TC-NAV-01d / TC-NAV-01f。",
+      "noMainFtReason": "Konva とホストの描画。既存: `src/features/row/model/stickyRows.test.ts#sticks the open category and its first group after a short scroll` が固定段の clipTop を見る。`src/model/chartHitTest.test.ts#ignores chart hits above the sticky clip band` が固定段より上の当たりを見ないことを見る。前後の線・イナズマ線・残していない行のバーが固定段の上に描かれないことと、固定中の行の握りから並べ替えを始めることは、自動試験では見ていない。",
       "unitTestNotes": "—"
     },
     {
@@ -213,7 +213,7 @@
       "summary": "並べ替えが始まると半透明のタスク行がポインタに付き、離したときに1回だけ確定し、取り消しは1ステップである。",
       "pinCandidate": false,
       "pinNote": "",
-      "noMainFtReason": "既存: `e2e/browser-regression/specs/hierarchy-reorder.spec.ts#reorders a task, a category, and a group from the grip and undoes once`。半透明の描画は `Sidebar.tsx`。",
+      "noMainFtReason": "既存: `e2e/browser-regression/specs/hierarchy-reorder.spec.ts#reorders a task, a category, and a group from the grip and undoes once` が離したあとの順と取り消し 1 回を見る。`src/features/row/hooks/useSidebarRowReorder.test.ts#does not cancel an in-progress reorder on viewport lostpointercapture` が並べ替え中に dragGhost が残ることを見る。手動 TC-EDIT-15。半透明のタスク行がポインタに付くことは、自動試験では見ていない。",
       "unitTestNotes": "—"
     },
     {
@@ -222,7 +222,7 @@
       "summary": "カテゴリの並べ替え中は、見えている配下も含めた半透明の塊がポインタに付く。",
       "pinCandidate": false,
       "pinNote": "",
-      "noMainFtReason": "画面の塊の描画は `Sidebar.tsx`。既存: ブラウザ回帰 `e2e/browser-regression/specs/hierarchy-reorder.spec.ts`。`reorderDragBlock.test.ts` は塊に含める行集合だけを見る。",
+      "noMainFtReason": "既存: `src/features/row/model/reorderDragBlock.test.ts#includes visible groups and tasks under an expanded category` が、展開したカテゴリの塊に見えている配下の行が入ることを見る。手動 TC-EDIT-16。画面上の半透明の塊は、自動試験では見ていない。",
       "unitTestNotes": "—"
     }
   ]
