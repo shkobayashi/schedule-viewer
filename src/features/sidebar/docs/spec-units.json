@@ -1,0 +1,31 @@
+{
+  "units": [
+    {
+      "id": "NAV-05-TRUNCATED-TITLE",
+      "featureId": "NAV-05",
+      "summary": "タスク「調査」の名前で、clientWidth 40・scrollWidth 20 のとき title は無く、clientWidth 40・scrollWidth 80 のとき title は「調査」である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`Sidebar`"
+    },
+    {
+      "id": "VIEW-01-SIDEBAR-GUIDE-DRAW",
+      "featureId": "VIEW-01",
+      "summary": "カテゴリ「設計」の縦線は `--guide-step` 5 と stem の guideIndex 0 である。グループ「上流」は full の guideIndex 0、stem の guideIndex 1、elbow がある。最後のタスク「実装」は half の guideIndex 0 と 1、elbow がある。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`Sidebar`"
+    },
+    {
+      "id": "SET-01-SIDEBAR-EXTRA-COLUMNS",
+      "featureId": "SET-01",
+      "summary": "追加列オフでは `.sidebar-col.start` が無く、全部オンのあとタスク「調査」は開始 `04/02`、終了 `04/04`、日数 `3日`、進捗 `25%`、ステータス `進行中` である。タスク「実装」の進捗は `70%` である。",
+      "pinCandidate": false,
+      "pinNote": "",
+      "noMainFtReason": null,
+      "unitTestNotes": "`Sidebar`"
+    }
+  ]
+}

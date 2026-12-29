@@ -116,6 +116,7 @@ describe("Sidebar dom render", () => {
   });
 
   // feature: SET-01
+  // spec: SET-01-SIDEBAR-EXTRA-COLUMNS
   it("shows extra columns as 04/02, 04/04, 3日, 25%", () => {
     const { container, rerenderSidebar } = renderSidebar();
     expect(container.querySelector(".sidebar-col.start")).toBeNull();
@@ -267,6 +268,7 @@ describe("Sidebar dom render", () => {
   });
 
   // feature: VIEW-01
+  // spec: VIEW-01-SIDEBAR-GUIDE-DRAW
   it("draws hierarchy guide lines for category group and last task", () => {
     const { container } = renderSidebar();
     const design = categoryRow(container);
