@@ -459,7 +459,7 @@ Playwright は手動スクリーンショット用に devDependencies にある�
 | 同上 | `runs chart-space scroll-y rule on src/features/speech-bubble/components/ChartLinkBubbles.tsx` | — |
 | 同上 | `runs chart-space scroll-y rule on src/features/row/model/stickyRows.ts` | — |
 | 同上 | `does not run chart-space scroll-y rule on src/features/row/model/stickyRows.test.ts` | — |
-| 同上 | `does not run chart-space scroll-y rule on src/components/Sidebar.tsx` | — |
+| 同上 | `does not run chart-space scroll-y rule on src/features/sidebar/components/Sidebar.tsx` | — |
 | 同上 | `does not run chart-space scroll-y rule on src/components/timeline/TimelineChartBodyStage.tsx` | — |
 | 同上 | `runs chart-space scroll and px-per-day rules on src/features/speech-bubble/model/bubbleLayout.ts` | — |
 | 同上 | `runs chart-space scroll and px-per-day rules on src/features/speech-bubble/model/chartBarBubbleLayout.ts` | EDIT-24 |

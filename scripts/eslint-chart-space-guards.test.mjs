@@ -69,7 +69,7 @@ const speechBubbleChartSpaceGuardFiles = [
 const appTsxFile = "src/App.tsx";
 const stickyRowsFile = "src/features/row/model/stickyRows.ts";
 const stickyRowsTestFile = "src/features/row/model/stickyRows.test.ts";
-const sidebarFile = "src/components/Sidebar.tsx";
+const sidebarFile = "src/features/sidebar/components/Sidebar.tsx";
 const timelineChartBodyStageFile =
   "src/components/timeline/TimelineChartBodyStage.tsx";
 const barUseTimelineBarResizeFile =
@@ -630,7 +630,7 @@ describe("chart-space eslint rules (eslint.config.js file globs)", () => {
     );
   });
 
-  it("does not run chart-space scroll-y rule on src/components/Sidebar.tsx", async () => {
+  it("does not run chart-space scroll-y rule on src/features/sidebar/components/Sidebar.tsx", async () => {
     const results = await eslint.lintText("const a = y - scrollY;", {
       filePath: path.join(repoRootResolved, sidebarFile),
     });
