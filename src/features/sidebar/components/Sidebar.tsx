@@ -1,3 +1,4 @@
+// 責務: 左一覧の行、階層の縦線、折りたたみ、選択、握りと並べ替えゴースト、一覧の幅変更を描画する。
 import {
   useEffect,
   useLayoutEffect,
@@ -12,62 +13,62 @@ import { AlertTriangle, GripVertical } from "lucide-react";
 import {
   shouldSidebarMilestoneGroupToggle,
   shouldSidebarTaskRowSelect,
-} from "../model/chartLinkMode";
-import { milestonesExceededBy } from "../features/milestone/model/milestones";
+} from "../../../model/chartLinkMode";
+import { milestonesExceededBy } from "../../milestone/model/milestones";
 import {
   assigneeColumnChars,
   assigneeSidebarLabel,
   duplicateMemberNamesFromCatalog,
   resolveAssigneeRowDisplay,
-} from "../model/assigneeDisplay";
-import type { SidebarColumnsPreference } from "../model/viewPreferences";
-import { daysBetween, fmtMonthDay, parseDate } from "../model/dates";
-import type { Member, MemberId } from "../model/memberTypes";
+} from "../../../model/assigneeDisplay";
+import type { SidebarColumnsPreference } from "../../../model/viewPreferences";
+import { daysBetween, fmtMonthDay, parseDate } from "../../../model/dates";
+import type { Member, MemberId } from "../../../model/memberTypes";
 import {
   categoryCollapseKey,
   hierarchyCollapseKey,
   groupCollapseKey,
-} from "../features/row/model/rows";
-import { reorderDragBlockRows } from "../features/row/model/reorderDragBlock";
-import { useSidebarRowReorder } from "../features/row/hooks/useSidebarRowReorder";
-import type { StatusItem } from "../model/statusCatalog";
-import type { ColorItem } from "../model/colorCatalog";
-import { rowFillForColorId } from "../model/colorCatalog";
-import type { ResolvedColorScheme } from "../model/palette";
+} from "../../row/model/rows";
+import { reorderDragBlockRows } from "../../row/model/reorderDragBlock";
+import { useSidebarRowReorder } from "../../row/hooks/useSidebarRowReorder";
+import type { StatusItem } from "../../../model/statusCatalog";
+import type { ColorItem } from "../../../model/colorCatalog";
+import { rowFillForColorId } from "../../../model/colorCatalog";
+import type { ResolvedColorScheme } from "../../../model/palette";
 import {
   resolveStatusSidebarDisplay,
   statusColumnChars,
   statusSidebarColumnLabel,
-} from "../model/statusDisplay";
-import { isOverdue } from "../model/timeline";
-import { taskTodoCountLabel } from "../model/taskTodos";
+} from "../../../model/statusDisplay";
+import { isOverdue } from "../../../model/timeline";
+import { taskTodoCountLabel } from "../../../model/taskTodos";
 import {
   HIERARCHY_GUIDE_RAIL_WIDTH_PX,
   SIDEBAR_ROW_GRIP_WIDTH_PX,
   hierarchyGuideSpecsForDragBlock,
   hierarchyGuideSpecsForRows,
-} from "../model/hierarchyGuide";
-import type { HierarchyGuideSpec } from "../model/hierarchyGuide";
+} from "../../../model/hierarchyGuide";
+import type { HierarchyGuideSpec } from "../../../model/hierarchyGuide";
 import { HierarchyGuideRail } from "./HierarchyGuideRail";
 import {
   explanationSidebarMarkByMilestoneGroup,
   explanationSidebarMarkByTask,
   type ExplanationSidebarMarkDisplay,
-} from "../model/explainOverlayLayout";
+} from "../../../model/explainOverlayLayout";
 import {
   explanationMarkHaloStroke,
   explanationMarkRingDashStyle,
-} from "../model/explanationMarkColor";
+} from "../../../model/explanationMarkColor";
 import {
   explanationOverlayActive,
   type ExplanationOverlayState,
-} from "../model/explainOverlay";
-import { isExplanationTrialVisibleRow } from "../model/explainOverlayPatterns";
-import { paletteFor } from "../model/palette";
+} from "../../../model/explainOverlay";
+import { isExplanationTrialVisibleRow } from "../../../model/explainOverlayPatterns";
+import { paletteFor } from "../../../model/palette";
 import { TaskNoteButton } from "./TaskNoteButton";
-import { SIDEBAR_WIDTH_KEY_STEP, SIDEBAR_WIDTH_MIN } from "../model/sidebarWidth";
-import type { StickyLayout } from "../features/row/model/stickyRows";
-import type { DiffSidebarMark } from "../model/diffNavigation";
+import { SIDEBAR_WIDTH_KEY_STEP, SIDEBAR_WIDTH_MIN } from "../../../model/sidebarWidth";
+import type { StickyLayout } from "../../row/model/stickyRows";
+import type { DiffSidebarMark } from "../../../model/diffNavigation";
 import type {
   Category,
   Milestone,
@@ -75,7 +76,7 @@ import type {
   ScheduleId,
   Task,
   VisibleRow,
-} from "../model/types";
+} from "../../../model/types";
 type SidebarProps = {
   categories: Category[];
   outline?: OutlineRoot;
@@ -125,7 +126,7 @@ type SidebarProps = {
   onCancelReorder: () => void;
   onReorderDragActiveChange?: (active: boolean) => void;
   milestoneBandHeight: number;
-  milestoneBandLayout: import("../features/milestone/model/milestoneBandLayout").MilestoneBandLayout;
+  milestoneBandLayout: import("../../milestone/model/milestoneBandLayout").MilestoneBandLayout;
   milestones: Milestone[];
   memberCatalog: Map<MemberId, Member> | null;
   statuses: readonly StatusItem[];
@@ -146,7 +147,7 @@ type SidebarProps = {
     y: number,
   ) => void;
   onToggleMilestoneGroupGuideLines: (groupId: ScheduleId) => void;
-  chartLinkKind: import("../model/chartLinkMode").ChartLinkKind | null;
+  chartLinkKind: import("../../../model/chartLinkMode").ChartLinkKind | null;
   onChartLinkTargetClick?: (taskId: ScheduleId) => void;
   onHierarchyDoubleClick: (
     kind: "category" | "group" | "outline",

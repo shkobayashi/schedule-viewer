@@ -56,7 +56,7 @@ function featureCrossFeatureImportPattern(
   message,
 ) {
   return {
-    regex: `(?:features/)?${featureSlug}/(?!(?:${publicModelImportPath})(?:\\.tsx?)?$).+`,
+    regex: `(?:^|/)(?:features/)?${featureSlug}/(?!(?:${publicModelImportPath})(?:\\.tsx?)?$).+`,
     message,
   };
 }
@@ -107,6 +107,31 @@ const barCrossFeatureImportPattern = featureCrossFeatureImportPattern(
   "bar",
   barPublicModelImportPath,
   "他機能から bar/ を import するときは公開 model/ のみ（hooks/・components/ は不可。一覧の正は eslint.config.js）",
+);
+
+/** 機能外から import してよい sidebar モジュール（拡張子なし・パスは features/sidebar/ 以降） */
+const sidebarPublicImportPath = "(?:components/Sidebar)";
+
+/** 他機能から import してよい sidebar の公開 model のみ */
+const sidebarPublicModelImportPath = "(?:model/__no_public_model__)";
+
+const sidebarExternalImportPattern = featureExternalImportPattern(
+  "sidebar",
+  sidebarPublicImportPath,
+  "features/sidebar の公開モジュール以外は機能外から import しない（一覧の正は eslint.config.js）",
+);
+
+const sidebarCrossFeatureImportPattern = featureCrossFeatureImportPattern(
+  "sidebar",
+  sidebarPublicModelImportPath,
+  "他機能から sidebar/ を import するときは公開 model/ のみ（hooks/・components/ は不可。一覧の正は eslint.config.js）",
+);
+
+// 一時: sidebar から row の useSidebarRowReorder だけを許す。フック上げの子 PR で消す。
+const sidebarRowCrossFeatureImportPattern = featureCrossFeatureImportPattern(
+  "row",
+  "(?:model/rows|model/stickyRows|model/taskOrder|model/groupOrder|model/categoryOrder|model/outlineTaskOrder|model/reorderDragBlock|hooks/useSidebarRowReorder)",
+  "他機能から row/ を import するときは公開 model/ のみ（hooks/・components/ は不可。一覧の正は eslint.config.js）",
 );
 
 /** 共有層が機能の hooks / components / operations を import しない */
@@ -189,6 +214,7 @@ export default tseslint.config(
             milestoneExternalImportPattern,
             rowExternalImportPattern,
             barExternalImportPattern,
+            sidebarExternalImportPattern,
           ],
         },
       ],
@@ -307,6 +333,7 @@ export default tseslint.config(
             milestoneExternalImportPattern,
             rowExternalImportPattern,
             barExternalImportPattern,
+            sidebarExternalImportPattern,
           ],
         },
       ],
@@ -345,6 +372,7 @@ export default tseslint.config(
             milestoneExternalImportPattern,
             rowExternalImportPattern,
             barExternalImportPattern,
+            sidebarExternalImportPattern,
           ],
         },
       ],
@@ -367,6 +395,7 @@ export default tseslint.config(
             milestoneExternalImportPattern,
             rowExternalImportPattern,
             barExternalImportPattern,
+            sidebarExternalImportPattern,
           ],
         },
       ],
@@ -382,6 +411,7 @@ export default tseslint.config(
             milestoneCrossFeatureImportPattern,
             rowCrossFeatureImportPattern,
             barCrossFeatureImportPattern,
+            sidebarCrossFeatureImportPattern,
           ],
         },
       ],
@@ -397,6 +427,7 @@ export default tseslint.config(
             speechBubbleCrossFeatureImportPattern,
             rowCrossFeatureImportPattern,
             barCrossFeatureImportPattern,
+            sidebarCrossFeatureImportPattern,
           ],
         },
       ],
@@ -412,6 +443,7 @@ export default tseslint.config(
             speechBubbleCrossFeatureImportPattern,
             milestoneCrossFeatureImportPattern,
             barCrossFeatureImportPattern,
+            sidebarCrossFeatureImportPattern,
           ],
         },
       ],
@@ -427,6 +459,23 @@ export default tseslint.config(
             speechBubbleCrossFeatureImportPattern,
             milestoneCrossFeatureImportPattern,
             rowCrossFeatureImportPattern,
+            sidebarCrossFeatureImportPattern,
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/features/sidebar/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            speechBubbleCrossFeatureImportPattern,
+            milestoneCrossFeatureImportPattern,
+            barCrossFeatureImportPattern,
+            sidebarRowCrossFeatureImportPattern,
           ],
         },
       ],
@@ -495,6 +544,7 @@ export default tseslint.config(
             speechBubbleCrossFeatureImportPattern,
             rowCrossFeatureImportPattern,
             barCrossFeatureImportPattern,
+            sidebarCrossFeatureImportPattern,
           ],
         },
       ],
@@ -523,6 +573,7 @@ export default tseslint.config(
             speechBubbleCrossFeatureImportPattern,
             rowCrossFeatureImportPattern,
             barCrossFeatureImportPattern,
+            sidebarCrossFeatureImportPattern,
           ],
         },
       ],
@@ -557,6 +608,7 @@ export default tseslint.config(
             speechBubbleCrossFeatureImportPattern,
             rowCrossFeatureImportPattern,
             barCrossFeatureImportPattern,
+            sidebarCrossFeatureImportPattern,
           ],
         },
       ],

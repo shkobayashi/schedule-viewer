@@ -1,0 +1,55 @@
+# 左一覧機能（`src/features/sidebar/`）
+
+左一覧の描画に触れる本番コードと、その単体試験（1 対 1）はこのディレクトリに置く。画面の組み立てホストは外に残る（`App.tsx`）。
+
+## 層と依存
+
+model・hooks・components・docs の分担と依存の向きは [docs/architecture.md](docs/architecture.md) を正とする。本機能の `model/` は `hooks/`・`components/` を import しない。`operations/` ディレクトリは置かない。アプリ全体の層と import の向きは根の [AGENTS.md](../../../AGENTS.md) 原則 3 と [eslint.config.js](../../../eslint.config.js) に従う。
+
+## 外に残る接点
+
+次は種類だけ列挙する。左一覧の振る舞いを変えたら、同じ変更で接続側も読む。仕様の意味は [docs/external-spec.md](../../../docs/external-spec.md) を正とする。
+
+- **画面マウント** — `App.tsx`
+- **可視行、固定段、並べ替え位置、握りドラッグ** — `src/features/row/`
+- **一覧の幅の計算と保存** — `src/model/sidebarWidth.ts`
+- **階層の縦線の本数** — `src/model/hierarchyGuide.ts`。描画は本機能の `components/HierarchyGuideRail.tsx`
+- **担当とステータスの文言** — `src/model/assigneeDisplay.ts` と `src/model/statusDisplay.ts`
+- **吹き出しの重ね** — `src/features/speech-bubble/` のまま
+- **マイルストン帯の高さと超過判定** — `src/features/milestone/`
+- **見た目の CSS** — `src/App.css` と `src/design/appChrome.css`
+
+## import 境界
+
+機能外から import してよいモジュールの正は [eslint.config.js](../../../eslint.config.js) の境界設定である。本 AGENTS.md に公開入口の手書き一覧は置かない。`src/features/sidebar/index.ts` のようなバレルも作らない。
+
+## 詳細文書（いつ読むか）
+
+話題ごとに `docs/` を開く。層の置き場が曖昧なときは [docs/architecture.md](docs/architecture.md) も読む。
+
+| 文書 | いつ読むか |
+| --- | --- |
+| [docs/architecture.md](docs/architecture.md) | 層の分担と、共有に残すもの |
+| [docs/testing.md](docs/testing.md) | UT・主 FT・spec-units・ft-map の置き場 |
+
+## 試験の置き場
+
+単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。いま 1 対 1 の試験は無い。本機能配下の試験は [docs/testing.md](docs/testing.md) と同様、直前の `// feature: <機能ID>` で識別し、[test-spec.md](../../../docs/test-spec.md) の自動テスト一覧へは書かない。
+
+主 FT と仕様単位カタログはまだ無い。混合の DOM 試験は機能外のままである。
+
+## Sidebar.tsx の責務
+
+`components/Sidebar.tsx` は、左一覧の行、階層の縦線、折りたたみ、選択、握りと並べ替えゴースト、一覧の幅変更を一つのファイルで描く。責務を一つの仕事の日本語1文には収められない。ファイルの分割は、現行挙動の描画試験を足したあと、後続の変更で行う。
+
+## ファイル索引
+
+対象は、このディレクトリの本番 `.ts` / `.tsx` と `test/` の補助ファイルである。`*.test.ts`、`*.test.tsx`、`*.dom.test.tsx`、`*.chrome.test.tsx`、`*.guard.test.ts` と `docs/*.md` は含めない。各対象ファイルの先頭に `// 責務: ` で始まる日本語1文を置く。表はそこから自動生成する。手で直さない。更新は `npm run generate:feature-file-index`。検査は `npm run check:agent-docs` に含まれる。
+
+<!-- feature-file-index:start -->
+| ファイル | 責務 |
+| --- | --- |
+| [components/HierarchyGuideRail.tsx](components/HierarchyGuideRail.tsx) | 一覧行の階層の細い縦線を描く。 |
+| [components/Sidebar.tsx](components/Sidebar.tsx) | 左一覧の行、階層の縦線、折りたたみ、選択、握りと並べ替えゴースト、一覧の幅変更を描画する。 |
+| [components/TaskNoteButton.tsx](components/TaskNoteButton.tsx) | タスク行のノート有無に応じたノートボタンを描く。 |
+<!-- feature-file-index:end -->
