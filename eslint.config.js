@@ -127,13 +127,6 @@ const sidebarCrossFeatureImportPattern = featureCrossFeatureImportPattern(
   "他機能から sidebar/ を import するときは公開 model/ のみ（hooks/・components/ は不可。一覧の正は eslint.config.js）",
 );
 
-// 一時: sidebar から row の useSidebarRowReorder だけを許す。フック上げの子 PR で消す。
-const sidebarRowCrossFeatureImportPattern = featureCrossFeatureImportPattern(
-  "row",
-  "(?:model/rows|model/stickyRows|model/taskOrder|model/groupOrder|model/categoryOrder|model/outlineTaskOrder|model/reorderDragBlock|hooks/useSidebarRowReorder)",
-  "他機能から row/ を import するときは公開 model/ のみ（hooks/・components/ は不可。一覧の正は eslint.config.js）",
-);
-
 /** 共有層が機能の hooks / components / operations を import しない */
 const sharedLayerFeatureUiImportGroup = [
   "../features/*/hooks",
@@ -475,7 +468,7 @@ export default tseslint.config(
             speechBubbleCrossFeatureImportPattern,
             milestoneCrossFeatureImportPattern,
             barCrossFeatureImportPattern,
-            sidebarRowCrossFeatureImportPattern,
+            rowCrossFeatureImportPattern,
           ],
         },
       ],

@@ -375,6 +375,7 @@ import {
 import { milestoneBandStageYFromAccumulated } from "./features/milestone/model/milestoneBandY";
 import type { ChartPointer } from "./model/chartHitTest";
 import { useStickyRowLayout } from "./features/row/hooks/useStickyRowLayout";
+import { useSidebarRowReorder } from "./features/row/hooks/useSidebarRowReorder";
 import {
   scrollYToRevealTask,
   scrollYToShowSelectedTask,
@@ -675,6 +676,7 @@ function App() {
   const [hierarchyHadDocumentLevels, setHierarchyHadDocumentLevels] =
     useState(false);
   const [sidebarReorderDragging, setSidebarReorderDragging] = useState(false);
+  const sidebarViewportRef = useRef<HTMLDivElement>(null);
   const [bulkDiscardNotice, setBulkDiscardNotice] = useState<string | null>(null);
   const detailPanelRef = useRef<TaskDetailPanelHandle>(null);
   const bulkHadDraftRef = useRef(false);
@@ -3345,6 +3347,34 @@ function App() {
     viewportHeight: bodyHeight,
   });
 
+  const {
+    beginRowDrag,
+    reorderAllowed,
+    dragGhost,
+    isRowHiddenByDragGhost,
+    onViewportLostPointerCapture,
+  } = useSidebarRowReorder({
+    viewportRef: sidebarViewportRef,
+    categories: showScheduleBody ? schedule.categories : [],
+    outline: showScheduleBody ? schedule.outline : undefined,
+    levelCount: schedule.hierarchyLayout.levelCount,
+    usesOutlineStorage: schedule.usesOutlineStorage,
+    allowCrossParentTaskMove: schedule.allowCrossParentTaskMove,
+    rows: showScheduleBody ? chartVisibleRows : [],
+    reorderBaseRows: showScheduleBody ? schedule.baseVisibleRows : [],
+    scrollY,
+    rowHeight,
+    canEditDocument: scheduleFile.startupSettled,
+    onPreviewTaskReorder: schedule.previewTaskReorder,
+    onCommitTaskReorder: schedule.commitTaskReorder,
+    onPreviewCategoryReorder: schedule.previewCategoryReorder,
+    onCommitCategoryReorder: schedule.commitCategoryReorder,
+    onPreviewGroupReorder: schedule.previewGroupReorder,
+    onCommitGroupReorder: schedule.commitGroupReorder,
+    onCancelReorder: schedule.cancelReorder,
+    onReorderDragActiveChange: setSidebarReorderDragging,
+  });
+
   const sidebarBubbleLayoutEnv = useMemo(
     () =>
       sidebarBubbleLayoutEnvForVisibleRows(chartVisibleRows, {
@@ -5755,16 +5785,16 @@ input[type="week"],
       />
       <div ref={mainRef} className="main">
         <Sidebar
+          viewportRef={sidebarViewportRef}
+          beginRowDrag={beginRowDrag}
+          reorderAllowed={reorderAllowed}
+          dragGhost={dragGhost}
+          isRowHiddenByDragGhost={isRowHiddenByDragGhost}
+          onViewportLostPointerCapture={onViewportLostPointerCapture}
           statuses={displayStatuses}
           rowColors={displayColors}
           colorScheme={resolvedColorScheme}
-          categories={showScheduleBody ? schedule.categories : []}
-          outline={showScheduleBody ? schedule.outline : undefined}
-          levelCount={schedule.hierarchyLayout.levelCount}
-          usesOutlineStorage={schedule.usesOutlineStorage}
-          allowCrossParentTaskMove={schedule.allowCrossParentTaskMove}
           rows={showScheduleBody ? chartVisibleRows : []}
-          reorderBaseRows={showScheduleBody ? schedule.baseVisibleRows : []}
           scrollY={scrollY}
           viewportHeight={bodyHeight}
           rowHeight={rowHeight}
@@ -5789,15 +5819,6 @@ input[type="week"],
               : null
           }
           reorderMarkerY={schedule.reorderInsertMarkerY}
-          canEditDocument={scheduleFile.startupSettled}
-          onPreviewTaskReorder={schedule.previewTaskReorder}
-          onCommitTaskReorder={schedule.commitTaskReorder}
-          onPreviewCategoryReorder={schedule.previewCategoryReorder}
-          onCommitCategoryReorder={schedule.commitCategoryReorder}
-          onPreviewGroupReorder={schedule.previewGroupReorder}
-          onCommitGroupReorder={schedule.commitGroupReorder}
-          onCancelReorder={schedule.cancelReorder}
-          onReorderDragActiveChange={setSidebarReorderDragging}
           milestoneBandHeight={showScheduleBody ? milestoneBandHeight : 0}
           milestoneBandLayout={milestoneBandLayout}
           milestones={showScheduleBody ? schedule.milestones : []}
