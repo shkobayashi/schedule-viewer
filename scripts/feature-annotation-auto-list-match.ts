@@ -239,6 +239,8 @@ function resolveVitestFileRel(root: string, fileCell: string): string | null {
     `src/features/milestone/feature-tests/${base}`,
     `src/features/row/model/${base}`,
     `src/features/row/${base}`,
+    `src/features/bar/model/${base}`,
+    `src/features/bar/${base}`,
     `e2e/browser-regression/${base}`,
   ];
   for (const rel of candidates) {
