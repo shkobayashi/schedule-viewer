@@ -1,0 +1,19 @@
+# 横断の仕組み（`src/shared/`）
+
+使う側は、やりたいことからこの表を引き、入口の名前だけを見る。内部の計算は書かない。チャート座標の詳しい説明は [chart-space/AGENTS.md](chart-space/AGENTS.md) を見る。
+
+新しい横断の仕組みを `src/shared/` に足すときは、この表に 1 行足す。
+
+| やりたいこと | 何のためか | 入口 | 置き場所 |
+| --- | --- | --- | --- |
+| UTC 暦日の差・加算・ISO 整形 | UTC の暦日どうしの差と加算、ISO 日付文字列への整形を一か所で行う。 | `daysBetween`、`addDays`、`isoDate`、`DAY_MS` | `src/shared/date/utcDays.ts` |
+| チャートの座標の型 | 内容座標、表示座標、Stage 相対、Konva 絶対座標、クライアント座標を型で区別する。 | `ChartContentPoint`、`ChartViewportPoint`、`ChartStagePoint`、`KonvaAbsolutePoint`、`ClientPoint` | `src/shared/chart-space/model/chartCoordinates.ts` |
+| 日付と横位置 | 暦日とチャートの横位置、一日幅と px の換算を行う。 | `dateToContentX`、`dateToViewportX`、`viewportXToDate`、`chartPxToDays`、`chartDaysToPx` | `src/shared/chart-space/model/chartDateScale.ts` |
+| チャート空間をまとめて使う | いまの原点・一日幅・スクロール・倍率から、日付と座標の変換をまとめて持つ。 | `createChartSpace`、`ChartSpace`、`ChartStageRects` | `src/shared/chart-space/model/chartDateScale.ts` |
+| 横スクロール | 内容 x と表示 x、表示位置からの暦日と日インデックスを求める。 | `contentXToViewportX`、`viewportXToContentX`、`chartDayIndexAtViewportX`、`isoDateAtChartX`、`timelineHeaderScrollAnchorDay`、`visibleDayIndexRange` | `src/shared/chart-space/model/chartScrollMap.ts` |
+| 縦位置 | 内容 y と表示 y、Stage 上の y をチャート柱の中の位置へ写す。 | `contentYToViewportY`、`viewportYToContentY`、`stageYToTimelineY`、`ChartStageKind` | `src/shared/chart-space/model/chartVerticalMap.ts` |
+| クライアント座標 | クライアント座標と Stage 相対、矩形内外の判定を行う。 | `clientOffsetInRect`、`clientPointInRect`、`clientToStage`、`stageToClient` | `src/shared/chart-space/model/chartClientMap.ts` |
+| ヘッダー高さ | 表示倍率を掛けて丸めたチャートのヘッダー高さと CSS 変数名を返す。 | `CHART_HEADER_HEIGHT`、`CHART_HEADER_HEIGHT_CSS_VAR`、`scaledChartHeaderHeight` | `src/shared/chart-space/model/chartLayoutTokens.ts` |
+| レイヤー | チャートに重ねるレイヤーの名前と、下から上への重なり順を持つ。 | `CHART_LAYER_HEADER`、`CHART_LAYER_BAND`、`CHART_LAYER_BODY`、`CHART_LAYER_CHART_BUBBLES`、`CHART_LAYER_BAND_HOVER`、`CHART_LAYER_EXPLAIN_BALLOONS`、`CHART_LAYER_ORDER` | `src/shared/chart-space/model/chartLayers.ts` |
+| DOM 重ね | チャート座標とレイヤーと寄せ方から、重ねる DOM の位置へ載せる。 | `layoutChartDomOverlay`、`ChartDomOverlay`、`ChartSpaceProvider`、`useChartSpace` | `src/shared/chart-space/model/chartOverlayLayout.ts`、`src/shared/chart-space/components/` |
+| Konva 横ドラッグ | Konva の横ドラッグで y を Stage 絶対座標に固定し、ノードの Stage 絶対座標を読む。 | `lockKonvaDragAxis`、`readKonvaAbsolutePosition` | `src/shared/chart-space/components/lockKonvaDragAxis.ts` |
