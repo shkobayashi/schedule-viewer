@@ -32,7 +32,7 @@ catalog と走査した試験から数える。
 | NAV-01-REVEAL-UNDER-STICKY | 追加や複製でタスクを見える位置へ寄せるときは、固定段の下にタスクが出る位置までスクロールする。 | `stickyRows.test.ts#scrolls a task to just under the sticky headers` |
 | NAV-01-SELECT-REVEAL | 選択では、見えている行は縦位置を変えず、画面外だけ入るところまで動かす。 | `stickyRows.test.ts#keeps scroll when the task row is already visible`；`stickyRows.test.ts#scrolls down only until the row bottom fits` |
 | EDIT-15-THRESHOLD-3PX | 握りを 3px を超えて動かすと、方向にかかわらず並べ替えが始まる。3px 以内では始まらない。 | `src/features/row/hooks/useSidebarRowReorder.test.ts#starts reorder only after the pointer moves more than 3px`；`taskOrder.test.ts#stays pending until movement passes the threshold` |
-| EDIT-15-INSERT-AND-BLOCK | 同じグループの挿入位置は、動かしているタスクを除いたあとであり、タスクのドラッグ塊は1行である。 | `reorderDragBlock.test.ts#is a single task row for task drags`；`taskOrder.test.ts#moves a task within its group` |
+| EDIT-15-INSERT-AND-BLOCK | 同じグループの挿入位置は、動かしているタスクを除いたあとであり、タスクのドラッグ塊は1行である。 | `reorderDragBlock.test.ts#is a single task row for task drags`；`taskOrder.test.ts#places a task at the insert index from the original row positions`；`taskOrder.test.ts#places a downward move at the index after the dragged task is removed` |
 | EDIT-15-SIBLING-HIDDEN-BLOCKS | 絞り込みか系統で、移動元か移動先の兄弟が1件でも隠れているあいだは始めない。 | `taskOrder.test.ts#returns null when a sibling is filtered out` |
 | EDIT-15-NO-DROP-COLLAPSED | 折りたたんだカテゴリやグループの中へは入れない。 | `taskOrder.test.ts#does not drop into a collapsed group` |
 | EDIT-15-OUTLINE-DROP | アウトライン上のタスク並べ替えは、開いている親の見出しへ落とすと先頭に入り、折りたたんだ親へは入れない。 | `outlineTaskOrder.test.ts#inserts at the start when dropped on the open parent header`；`outlineTaskOrder.test.ts#does not drop into a collapsed outline parent` |
@@ -48,10 +48,10 @@ catalog と走査した試験から数える。
 
 | 単位 ID | 理由 |
 | --- | --- |
-| VIEW-01-GUIDE-LINES | 既存: ブラウザ回帰 `e2e/browser-regression/specs/hierarchy-guides.spec.ts`。縦線は `Sidebar.tsx` と `hierarchyGuide.ts` が描く。 |
-| NAV-01-STICKY-HOST-CLIP | Konva とホストの描画。既存: ブラウザ回帰と手動 TC-NAV-01d / TC-NAV-01f。 |
-| EDIT-15-GHOST-AND-UNDO | 既存: `e2e/browser-regression/specs/hierarchy-reorder.spec.ts#reorders a task, a category, and a group from the grip and undoes once`。半透明の描画は `Sidebar.tsx`。 |
-| EDIT-16-GHOST-BLOCK | 画面の塊の描画は `Sidebar.tsx`。既存: ブラウザ回帰 `e2e/browser-regression/specs/hierarchy-reorder.spec.ts`。`reorderDragBlock.test.ts` は塊に含める行集合だけを見る。 |
+| VIEW-01-GUIDE-LINES | `src/model/hierarchyGuide.test.ts#gives a five-level task depth 4 ancestor lines`、`src/model/hierarchyGuide.test.ts#drops stem when a header is collapsed`、`src/model/hierarchyGuide.test.ts#keeps parent guides when one task remains after filter`、ブラウザ回帰 `e2e/browser-regression/specs/hierarchy-guides.spec.ts#drops the stem under a collapsed five-level heading and rejoins it when expanded`、手動 TC-HIER-04。系統で行が消えた枝に線が出ないことは、自動試験では見ていない。 |
+| NAV-01-STICKY-HOST-CLIP | Konva とホストの描画。既存: `src/features/row/model/stickyRows.test.ts#sticks the open category and its first group after a short scroll` が固定段の clipTop を見る。`src/model/chartHitTest.test.ts#misses tasks and links in the sticky band` が固定段より上の当たりを見ないことを見る。前後の線・イナズマ線・残していない行のバーが固定段の上に描かれないことと、固定中の行の握りから並べ替えを始めることは、自動試験では見ていない。 |
+| EDIT-15-GHOST-AND-UNDO | 既存: `e2e/browser-regression/specs/hierarchy-reorder.spec.ts#reorders a task, a category, and a group from the grip and undoes once` が離したあとの順と取り消し 1 回を見る。`src/features/row/hooks/useSidebarRowReorder.test.ts#does not cancel an in-progress reorder on viewport lostpointercapture` が並べ替え中に dragGhost が残ることを見る。手動 TC-EDIT-15。半透明のタスク行がポインタに付くことは、自動試験では見ていない。 |
+| EDIT-16-GHOST-BLOCK | 既存: `src/features/row/model/reorderDragBlock.test.ts#includes visible groups and tasks under an expanded category` が、展開したカテゴリの塊に見えている配下の行が入ることを見る。手動 TC-EDIT-16。画面上の半透明の塊は、自動試験では見ていない。 |
 
 ## 回帰試験
 
