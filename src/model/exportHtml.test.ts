@@ -25,7 +25,105 @@ import {
 } from "./monthHeader";
 import { LAYOUT_HEADER_HEIGHT } from "./layoutSizes";
 import { daysBetween, parseDate } from "./dates";
+import type { ChartTextWidthMeasure } from "../features/bar/model/taskBarInsideLabel";
 import type { SpeechBubble, Task } from "./types";
+
+function exportKnockoutLabelMeasure(
+  text: string,
+  fontSize: number,
+): number {
+  if (fontSize <= 0) {
+    return 0;
+  }
+  let width = 0;
+  for (const ch of text) {
+    if (ch === "…") {
+      width += 12;
+    } else if (ch === " ") {
+      width += 5;
+    } else if (ch.charCodeAt(0) > 0xff) {
+      width += 14;
+    } else {
+      width += 8;
+    }
+  }
+  return width;
+}
+
+const exportLabelMeasure: ChartTextWidthMeasure = exportKnockoutLabelMeasure;
+
+function insideLabelExportInput(
+  overrides?: Partial<ScheduleExportInput> & { task?: Partial<Task> },
+): ScheduleExportInput {
+  const timelineStart = parseDate("2026-04-01");
+  const timelineEnd = parseDate("2026-04-15");
+  const pxPerDay = 96;
+  const labelTask: Task = {
+    id: "00000000-0000-4000-8000-000000000050",
+    name: "設計レビュー会",
+    start: "2026-04-01",
+    end: "2026-04-01",
+    assigneeIds: [],
+    status: "in-progress",
+    progress: 0,
+    confidence: "tentative",
+    predecessors: [],
+    milestoneId: null,
+    ...overrides?.task,
+  };
+  const rest = Object.fromEntries(Object.entries(overrides ?? {}).filter(([key]) => key !== "task"));
+  return {
+    ...input(),
+    timelineStart,
+    timelineEnd,
+    totalDays: 14,
+    pxPerDay,
+    tier: "week",
+    rowHeight: 24,
+    barHeight: 16,
+    visibleRows: [{ type: "task", task: labelTask, y: 0 }],
+    measureChartTextWidth: exportLabelMeasure,
+    showLightningLine: false,
+    milestones: [],
+    milestoneBandHeight: 0,
+    milestoneBandLayout: layoutMilestoneBand(
+      [],
+      [],
+      new Set(),
+      pxPerDay,
+      11,
+      11,
+      26,
+      "export",
+    ),
+    ...rest,
+  };
+}
+
+function chartSvgFromHtml(html: string): string {
+  const match = /<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"[\s\S]*<\/svg>/.exec(
+    html,
+  );
+  if (!match) {
+    throw new Error("chart svg missing in html");
+  }
+  return match[0]!;
+}
+
+function chartAreaFromExportSvg(svg: string): string {
+  const labelWidth = labelColumnWidth(svg);
+  const open = `<g transform="translate(${labelWidth},0)">`;
+  const start = svg.indexOf(open);
+  if (start < 0) {
+    throw new Error("chart group missing in export svg");
+  }
+  return svg.slice(start);
+}
+
+function taskBarKnockoutRectSnippet(barX: number, barY: number): string {
+  return `<rect x="${barX + 4}" y="${barY + 1}" width="86" height="14" fill="#DEE3FB"/>`;
+}
+
 const task: Task = {
   id: "00000000-0000-4000-8000-000000000001",
   name: "見えるタスク",
@@ -294,6 +392,97 @@ describe("schedule export documents", () => {
     expect(svg).not.toContain('stroke="#868993"');
     expect(html).toContain('fill="url(#hatch-2e3344)"');
     expect(svg).toContain('fill="url(#hatch-2e3344)"');
+  });
+
+  // feature: VIEW-12, EXPORT-01
+  it("knocks hatch out behind the drawn inside label in HTML and SVG", () => {
+    const exp = insideLabelExportInput();
+    const html = buildScheduleHtml(exp);
+    const svg = buildScheduleSvg(exp);
+    const chartSvg = chartSvgFromHtml(html);
+    const barX = 0;
+    const barY = exp.headerHeight + (exp.rowHeight - exp.barHeight) / 2;
+    const knockout = taskBarKnockoutRectSnippet(barX, barY);
+    expect(html).toContain("設計レビュ…");
+    expect(svg).toContain("設計レビュ…");
+    expect(chartSvg).toContain("設計レビュ…");
+    expect(chartSvg).toContain(knockout);
+    expect(svg).toContain(knockout);
+    expect(chartSvg).not.toMatch(
+      /<rect[^>]*width="86"[^>]*height="14"[^>]*rx="/,
+    );
+    const hatchIdx = chartSvg.indexOf('fill="url(#hatch-dee3fb)"');
+    const knockoutIdx = chartSvg.indexOf(knockout);
+    expect(hatchIdx).toBeGreaterThanOrEqual(0);
+    expect(knockoutIdx).toBeGreaterThan(hatchIdx);
+    const progressIdx = chartSvg.indexOf(
+      `<rect x="${barX}" y="${barY}" width="0"`,
+    );
+    if (progressIdx >= 0) {
+      expect(knockoutIdx).toBeLessThan(progressIdx);
+    }
+  });
+
+  // feature: VIEW-12, EXPORT-01
+  it("ellipsizes a long inside label the same way in HTML and SVG", () => {
+    const exp = insideLabelExportInput();
+    const html = buildScheduleHtml(exp);
+    const svg = buildScheduleSvg(exp);
+    const chartSvg = chartSvgFromHtml(html);
+    const expected =
+      '>設計レビュ…</text>';
+    expect(chartSvg).toContain(expected);
+    expect(svg).toContain(expected);
+    expect(html).toContain("設計レビュ…");
+    expect(chartSvg).not.toContain("設計レビュー会");
+    const svgChart = chartAreaFromExportSvg(svg);
+    expect(svgChart).toContain("設計レビュ…");
+    expect(svgChart).not.toContain("設計レビュー会");
+  });
+
+  // feature: VIEW-12, EXPORT-01
+  it("leaves a committed inside label without a knockout", () => {
+    const tentative = insideLabelExportInput();
+    const tentativeHtml = buildScheduleHtml(tentative);
+    const tentativeSvg = buildScheduleSvg(tentative);
+    const barY = tentative.headerHeight + (tentative.rowHeight - tentative.barHeight) / 2;
+    const knockout = taskBarKnockoutRectSnippet(0, barY);
+    expect(tentativeHtml).toContain("設計レビュ…");
+    expect(tentativeSvg).toContain("設計レビュ…");
+    expect(tentativeSvg).toContain(knockout);
+    expect(chartSvgFromHtml(tentativeHtml)).toContain(knockout);
+
+    const committed = insideLabelExportInput({
+      task: { confidence: "committed" },
+    });
+    const committedHtml = buildScheduleHtml(committed);
+    const committedSvg = buildScheduleSvg(committed);
+    expect(committedHtml).toContain("設計レビュ…");
+    expect(committedSvg).toContain("設計レビュ…");
+    expect(committedSvg).not.toContain(knockout);
+    expect(chartSvgFromHtml(committedHtml)).not.toContain(knockout);
+  });
+
+  // feature: VIEW-12, EXPORT-01
+  it("leaves an outside label without a knockout", () => {
+    const inside = insideLabelExportInput();
+    const insideHtml = buildScheduleHtml(inside);
+    const insideSvg = buildScheduleSvg(inside);
+    const barY = inside.headerHeight + (inside.rowHeight - inside.barHeight) / 2;
+    const knockout = taskBarKnockoutRectSnippet(0, barY);
+    expect(insideHtml).toContain("設計レビュ…");
+    expect(insideSvg).toContain("設計レビュ…");
+    expect(insideSvg).toContain(knockout);
+    expect(chartSvgFromHtml(insideHtml)).toContain(knockout);
+
+    const exp = insideLabelExportInput({ pxPerDay: 30 });
+    const html = buildScheduleHtml(exp);
+    const svg = buildScheduleSvg(exp);
+    expect(html).not.toContain(knockout);
+    expect(svg).not.toContain(knockout);
+    expect(svg).toContain("設計レビュー会");
+    expect(html).toContain("設計レビュー会");
+    expect(svg).not.toContain("設計レビュ…");
   });
 
   // feature: VIEW-04, VIEW-12, EXPORT-01
