@@ -49,10 +49,10 @@ const defaultVisibleRows: VisibleRow[] = [
 const moveGeometry: DragBarGeometry = {
   taskId: TASK_A,
   kind: "move",
-  barLeft: 20,
+  barLeft: 30,
   barWidth: 30,
   barTop: 4,
-  originX: 0,
+  originX: 10,
 };
 
 type HookOptions = {
@@ -82,7 +82,7 @@ function renderDragDatesHook(options: HookOptions = {}) {
 
 describe("useTimelineDragDates", () => {
   // feature: EDIT-02
-  it("builds a move preview from barLeft 20 as dates 2026-04-03 to 2026-04-05", () => {
+  it("builds a move preview from barLeft 30 (originX 10) as dates 2026-04-03 to 2026-04-05", () => {
     const { result } = renderDragDatesHook();
 
     act(() => {
@@ -93,7 +93,7 @@ describe("useTimelineDragDates", () => {
     const preview = result.current.dragPreviews![0]!;
     expect(preview.start).toBe("2026-04-03");
     expect(preview.end).toBe("2026-04-05");
-    expect(preview.barLeft).toBe(20);
+    expect(preview.barLeft).toBe(30);
   });
 
   // feature: EDIT-02

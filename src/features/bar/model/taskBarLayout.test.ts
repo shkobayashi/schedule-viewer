@@ -92,9 +92,9 @@ describe("clipTaskBarRectToDate", () => {
     Math.floor((d.getTime() - origin.getTime()) / 86400000) * pxPerDay;
 
   // feature: VIEW-02
-  it("clips a 30px bar to the 10px day starting at x 10", () => {
-    const bar = { x: 0, y: 14, width: 30, height: 16 };
-    expect(bar.width).toBe(30);
+  it("clips a 15px bar to the remainder of 2026-04-02 starting at x 10", () => {
+    const bar = { x: 0, y: 14, width: 15, height: 16 };
+    expect(bar.width).toBe(15);
     const clipped = clipTaskBarRectToDate(
       bar,
       "2026-04-02",
@@ -102,6 +102,24 @@ describe("clipTaskBarRectToDate", () => {
       pxPerDay,
     );
     expect(clipped.x).toBe(10);
-    expect(clipped.width).toBe(10);
+    expect(clipped.width).toBe(5);
+    expect(clipped.y).toBe(14);
+    expect(clipped.height).toBe(16);
+  });
+
+  // feature: VIEW-02
+  it("clips a 25px bar to the remainder of 2026-04-03 starting at x 20", () => {
+    const bar = { x: 0, y: 14, width: 25, height: 16 };
+    expect(bar.width).toBe(25);
+    const clipped = clipTaskBarRectToDate(
+      bar,
+      "2026-04-03",
+      dateToX,
+      pxPerDay,
+    );
+    expect(clipped.x).toBe(20);
+    expect(clipped.width).toBe(5);
+    expect(clipped.y).toBe(14);
+    expect(clipped.height).toBe(16);
   });
 });
