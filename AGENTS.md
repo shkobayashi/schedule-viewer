@@ -4,7 +4,7 @@
 
 **正本の使い分け:** 質問に答える・場所を絞るときは文書を先に使う（広く検索してからソースを開かない）。**変更とレビュー**では、文書で場所を絞ったあとソースを開き、利用者に見える挙動はソースを正として、ずれた文書を同じ変更で直す。データ形の正本は `docs/*.schema.json`、層と import の正本は [docs/internal-spec.md](docs/internal-spec.md)「コードの境界」。
 
-**読む順:** チャートの座標系・レイヤー・寸法・画面矩形を触るときは [src/shared/chart-space/AGENTS.md](src/shared/chart-space/AGENTS.md) から始める。触る機能に `src/features/<feature>/AGENTS.md` があるとき（いまは吹き出し [src/features/speech-bubble/AGENTS.md](src/features/speech-bubble/AGENTS.md)、マイルストン [src/features/milestone/AGENTS.md](src/features/milestone/AGENTS.md)、行 [src/features/row/AGENTS.md](src/features/row/AGENTS.md)）は、その機能の AGENTS.md から始める。機能 AGENTS.md の表から、今の作業に合う話題文書を 1 つだけ開く。根の大きな文書（[docs/internal-spec.md](docs/internal-spec.md)、[docs/feature-checklist.md](docs/feature-checklist.md)、[docs/external-spec.md](docs/external-spec.md)、[docs/development.md](docs/development.md)、[docs/agents-pitfall-examples.md](docs/agents-pitfall-examples.md)）は最初から通読せず、作業に要る節だけを検索して読む。`src/features/<feature>/AGENTS.md` が無い機能は、これまでどおり [docs/agents-agent-index.md](docs/agents-agent-index.md)、[docs/internal-spec.md](docs/internal-spec.md) など根の案内に従う（後方互換）。機能 ID が分かっているときは、先に npm run spec:show -- <機能ID> を実行し、docs/external-spec.md を通読しない。
+**読む順:** チャートの座標系・レイヤー・寸法・画面矩形を触るときは [src/shared/chart-space/AGENTS.md](src/shared/chart-space/AGENTS.md) から始める。触る機能に `src/features/<feature>/AGENTS.md` があるとき（いまは吹き出し [src/features/speech-bubble/AGENTS.md](src/features/speech-bubble/AGENTS.md)、マイルストン [src/features/milestone/AGENTS.md](src/features/milestone/AGENTS.md)、行 [src/features/row/AGENTS.md](src/features/row/AGENTS.md)、タスク棒 [src/features/bar/AGENTS.md](src/features/bar/AGENTS.md)）は、その機能の AGENTS.md から始める。機能 AGENTS.md の表から、今の作業に合う話題文書を 1 つだけ開く。根の大きな文書（[docs/internal-spec.md](docs/internal-spec.md)、[docs/feature-checklist.md](docs/feature-checklist.md)、[docs/external-spec.md](docs/external-spec.md)、[docs/development.md](docs/development.md)、[docs/agents-pitfall-examples.md](docs/agents-pitfall-examples.md)）は最初から通読せず、作業に要る節だけを検索して読む。`src/features/<feature>/AGENTS.md` が無い機能は、これまでどおり [docs/agents-agent-index.md](docs/agents-agent-index.md)、[docs/internal-spec.md](docs/internal-spec.md) など根の案内に従う（後方互換）。機能 ID が分かっているときは、先に npm run spec:show -- <機能ID> を実行し、docs/external-spec.md を通読しない。
 
 機能を `src/features/<feature>/` へ移すとき、または新しい機能を設計するときだけ [docs/architecture-principles.md](docs/architecture-principles.md) を読む。普段の不具合修正では読まない。
 
@@ -46,7 +46,7 @@
 
 **根本原因:** チャート・一覧・説明・MCP・PNG が同じ棒を別式で計算し、内容座標と表示座標、`scrollX`、パレット外の CSS が混ざる。
 
-**ガード:** `palette.ts`、`fontStack.ts`、`--s`、`taskBarLayout.ts` / `explainOverlayLayout.ts` の戻り値一致テスト、[feature-notes/explain-overlay.md](docs/feature-notes/explain-overlay.md)、[feature-notes/timeline-chart.md](docs/feature-notes/timeline-chart.md)（旧 51 分割の履歴は [agents-implement-change-51-split.md](docs/agents-implement-change-51-split.md)）。**例:** [§6](docs/agents-pitfall-examples.md#原則-6--幾何とトークン)。
+**ガード:** `palette.ts`、`fontStack.ts`、`--s`、`src/features/bar/model/taskBarLayout.ts` と共有 `src/model/taskBarLayout.ts` / `explainOverlayLayout.ts` の戻り値一致テスト、[feature-notes/explain-overlay.md](docs/feature-notes/explain-overlay.md)、[feature-notes/timeline-chart.md](docs/feature-notes/timeline-chart.md)（旧 51 分割の履歴は [agents-implement-change-51-split.md](docs/agents-implement-change-51-split.md)）。**例:** [§6](docs/agents-pitfall-examples.md#原則-6--幾何とトークン)。
 
 ## 原則 7 — 確認は、間違った計算でも通らない入力で、条件ごとに残す
 

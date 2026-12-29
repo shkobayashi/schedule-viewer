@@ -20,7 +20,7 @@
 
 機能を追加するとき、層 lint の glob は **`src/features/<feature>/` の `model/`・`hooks/`・`operations/`** を対象に一般化済みである（[eslint.config.js](../eslint.config.js)）。`src/features/<feature>/` へ移した機能ごとに、機能 `model/` のカバレッジ閾値は [vitest.config.ts](../vitest.config.ts) の `coverage.thresholds` に同じ規則で設定する。
 
-吹き出しとマイルストンと行の本番コードと UT は、それぞれ [src/features/speech-bubble/](../src/features/speech-bubble/)、[src/features/milestone/](../src/features/milestone/)、[src/features/row/](../src/features/row/) にある。入口は各機能の `AGENTS.md` である。
+吹き出しとマイルストンと行とタスク棒の本番コードと UT は、それぞれ [src/features/speech-bubble/](../src/features/speech-bubble/)、[src/features/milestone/](../src/features/milestone/)、[src/features/row/](../src/features/row/)、[src/features/bar/](../src/features/bar/) にある。入口は各機能の `AGENTS.md` である。
 
 [docs/feature-notes/](feature-notes/) は、まだ `src/features/<feature>/` を持たない領域のメモと、タイムラインチャートや説明オーバーレイなど横断的な話題向けに残す。
 
@@ -76,9 +76,9 @@ DOM 試験ファイルが対象機能と他機能を **混在** させている�
 
 構造・コードスタイルのルールは、可能なら ESLint へ移す。吹き出しでは、TypeScript の構造ガードの一部を ESLint へ移した。チャート吹き出しの配置本番（`bubbleLayout.ts`、`chart*BubbleLayout.ts`、`ChartBarBubbles.tsx`、`ChartLinkBubbles.tsx`、`ChartMilestoneBubbles.tsx`、`chartBubbleRetarget.ts`）には `chart-space/no-scroll-x-math-outside-helper`、`chart-space/no-scroll-y-math-outside-helper`、`chart-space/no-px-per-day-date-math` が掛かる。`chart-space/no-scroll-y-math-outside-helper` は、配置本番で `scrollY` を許可した形以外に使えない。許可するのは、縦変換（`contentYToViewportY` / `viewportYToContentY`）への直接の引数、引数・プロパティ・JSX 属性としての受け渡し、関数の引数宣言と型、React hook の依存配列、および `scrollY ??` 数値リテラルを同じ受け渡し先へ渡す形である。`speech-bubble/no-scroll-x-math-outside-helper` は `App.tsx` に残る。`speech-bubble/no-snap-kind-branch` と `speech-bubble/no-fill-on-body` も残る。chart-space の他ルールは吹き出しフォルダ全体には掛けていない。移行済みの吹き出し本番（`chartBarBubbleLayout.ts`、`ChartBubbleRetargetChrome.tsx`、`hooks/useChartBubbleRetargetDrag.ts`、`hooks/useSidebarBubbleRetarget.ts`）には `chart-space/no-chart-get-bounding-client-rect` が掛かる。`App.tsx` には掛けない。CSS を読む構造ガード試験は `src/features/speech-bubble/guards/` に残す。
 
-チャート座標の ESLint ガードは `src/shared/chart-space/` と `src/features/milestone/` に掛ける。`src/features/row/` には `chart-space/no-scroll-y-math-outside-helper` だけを掛ける。この 2 フォルダでは、`getBoundingClientRect` と `getAbsolutePosition` は呼び出しの形ではなく名前そのものを禁止し、数値リテラル 40 と 48 は足し算の相手や変数名ではなく値そのものを禁止する。名前と 40 / 48 を、呼び出しの形や変数名を問わず禁じるのは、うっかり直接書いた形を取りこぼさないためである。わざと包む回避は、このルールとレビューで止める。
+チャート座標の ESLint ガードは `src/shared/chart-space/` と `src/features/milestone/` と `src/features/bar/` に掛ける。`src/features/bar/` にはマイルストンと同じ規則に `chart-space/no-scroll-y-math-outside-helper` を足す。`src/features/row/` には `chart-space/no-scroll-y-math-outside-helper` だけを掛ける。この 3 フォルダでは、`getBoundingClientRect` と `getAbsolutePosition` は呼び出しの形ではなく名前そのものを禁止し、数値リテラル 40 と 48 は足し算の相手や変数名ではなく値そのものを禁止する。名前と 40 / 48 を、呼び出しの形や変数名を問わず禁じるのは、うっかり直接書いた形を取りこぼさないためである。わざと包む回避は、このルールとレビューで止める。
 
-チャート吹き出しの配置本番（`bubbleLayout.ts`、`chart*BubbleLayout.ts`、`ChartBarBubbles.tsx`、`ChartLinkBubbles.tsx`、`ChartMilestoneBubbles.tsx`、`chartBubbleRetarget.ts`）には、上記 2 フォルダ向けガードのうち `chart-space/no-scroll-x-math-outside-helper`、`chart-space/no-scroll-y-math-outside-helper`、`chart-space/no-px-per-day-date-math` が掛かる。`chart-space/no-scroll-y-math-outside-helper` は、配置本番で `scrollY` を許可した形以外に使えない。許可するのは、縦変換（`contentYToViewportY` / `viewportYToContentY`）への直接の引数、引数・プロパティ・JSX 属性としての受け渡し、関数の引数宣言と型、React hook の依存配列、および `scrollY ??` 数値リテラルを同じ受け渡し先へ渡す形である。`uiScale` 禁止と数値リテラル 40・48 禁止は掛けない。移行済みの吹き出し本番（`chartBarBubbleLayout.ts`、`ChartBubbleRetargetChrome.tsx`、`hooks/useChartBubbleRetargetDrag.ts`、`hooks/useSidebarBubbleRetarget.ts`）には `chart-space/no-chart-get-bounding-client-rect` が掛かる。`App.tsx` には掛けない。
+チャート吹き出しの配置本番（`bubbleLayout.ts`、`chart*BubbleLayout.ts`、`ChartBarBubbles.tsx`、`ChartLinkBubbles.tsx`、`ChartMilestoneBubbles.tsx`、`chartBubbleRetarget.ts`）には、上記フォルダ全体ガードのうち `chart-space/no-scroll-x-math-outside-helper`、`chart-space/no-scroll-y-math-outside-helper`、`chart-space/no-px-per-day-date-math` が掛かる。`chart-space/no-scroll-y-math-outside-helper` は、配置本番で `scrollY` を許可した形以外に使えない。許可するのは、縦変換（`contentYToViewportY` / `viewportYToContentY`）への直接の引数、引数・プロパティ・JSX 属性としての受け渡し、関数の引数宣言と型、React hook の依存配列、および `scrollY ??` 数値リテラルを同じ受け渡し先へ渡す形である。`uiScale` 禁止と数値リテラル 40・48 禁止は掛けない。移行済みの吹き出し本番（`chartBarBubbleLayout.ts`、`ChartBubbleRetargetChrome.tsx`、`hooks/useChartBubbleRetargetDrag.ts`、`hooks/useSidebarBubbleRetarget.ts`）には `chart-space/no-chart-get-bounding-client-rect` が掛かる。`App.tsx` には掛けない。
 
 ### 3.5 置き場の要約
 
@@ -153,9 +153,9 @@ ft-map の生成・検査用 npm コマンドは、汎用名 `npm run generate:f
 
 機能を `src/features/<feature>/` へ移す切り方とは別に、チャートの座標系・レイヤー・寸法は `src/shared/chart-space/` に置く。入口は [src/shared/chart-space/AGENTS.md](../src/shared/chart-space/AGENTS.md) である。既存機能の書き換えは、各機能を features へ切り出すときに徐々に行う。ただし土台（5種類の座標の型と変換、DOM 重ね部品、画面矩形の試験道具）はこの一連でそろえ切る。未移行の機能が使う `dateToX` などは、中身が chart-space を呼ぶ薄い皮にする。ESLint ガードは移行済みのフォルダにだけ掛け、機能切り出しのたびに範囲を広げる。
 
-対象の 2 フォルダでは、矩形取得の名前とヘッダー高さの 40 / 48 は、形ではなく名前・値そのものを禁止する。
+対象のフォルダ全体ガードでは、矩形取得の名前とヘッダー高さの 40 / 48 は、形ではなく名前・値そのものを禁止する。
 
-移行は4本の PR に分ける。PR 1 は骨格、寸法の一本化、ヘッダー高さ 40px（画面と書き出し）、Konva の横ドラッグ拘束とマイルストン横ドラッグの跳び修正である。PR 2 は日付と座標の変換である。PR 3 は DOM 重ね部品（`layoutChartDomOverlay`、`ChartSpaceProvider`、`ChartDomOverlay`）、クライアント・縦の変換、画面矩形の E2E ヘルパーと表駆動の overlay 行列 spec を入れた。既存の吹き出しなどは移していない。`ChartSpaceProvider` は本番の Timeline にはまだ載せていない。PR 4 はマイルストン帯の移行と ESLint ガードである。吹き出し、説明モード、タスクバーは、それぞれの機能切り出し時に移す。
+移行は4本の PR に分ける。PR 1 は骨格、寸法の一本化、ヘッダー高さ 40px（画面と書き出し）、Konva の横ドラッグ拘束とマイルストン横ドラッグの跳び修正である。PR 2 は日付と座標の変換である。PR 3 は DOM 重ね部品（`layoutChartDomOverlay`、`ChartSpaceProvider`、`ChartDomOverlay`）、クライアント・縦の変換、画面矩形の E2E ヘルパーと表駆動の overlay 行列 spec を入れた。吹き出しは `src/features/speech-bubble/` にある。`ChartSpaceProvider` は本番の `Timeline.tsx` に載っている。PR 4 はマイルストン帯の移行と ESLint ガードである。吹き出しとタスクバーは `src/features/` へ移して chart-space の変換を使う。説明モードは chart-space へ移していない。
 
 画面上の位置の換算（日付↔x、スクロール、ヘッダー、倍率、Stage 位置）は chart-space の変換だけが行い、関数・`Number()`・`Math.max`・オブジェクト経由などで包んで回避しない。
 

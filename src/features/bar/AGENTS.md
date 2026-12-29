@@ -29,13 +29,13 @@ model・hooks・components・docs の分担と依存の向きは [docs/architect
 | 文書 | いつ読むか |
 | --- | --- |
 | [docs/architecture.md](docs/architecture.md) | 層の分担と、共有に残すもの |
-| [docs/testing.md](docs/testing.md) | UT の置き場と、まだ置かない主 FT まわり |
+| [docs/testing.md](docs/testing.md) | UT の置き場と、仕様単位カタログ・主 FT・ft-map が無いこと |
 
 ## 試験の置き場
 
 単体試験は、触った本番ファイルの隣に置く。本番と同じ basename で 1 対 1（`foo.ts` と `foo.test.ts`）。本機能配下の試験は [docs/testing.md](docs/testing.md) と同様、直前の `// feature: <機能ID>` で識別し、[test-spec.md](../../../docs/test-spec.md) の自動テスト一覧へは書かない。
 
-仕様単位カタログ（`spec-units.json`）、`feature-tests/`、および `ft-map.md` は、この PR 段階ではまだ置かない。置き場の方針は [docs/testing.md](docs/testing.md) を読む。
+仕様単位カタログ（`spec-units.json`）、`feature-tests/`、および `ft-map.md` は、`src/features/bar/` に無い。
 
 アプリ横断の DOM 試験やホストの煙試験で棒の文脈を含むものは機能外のままである（[docs/testing.md](docs/testing.md) の一覧）。
 
