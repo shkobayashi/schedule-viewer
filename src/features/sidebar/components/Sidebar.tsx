@@ -1,3 +1,4 @@
+// 責務: 左一覧の行、階層の縦線、折りたたみ、選択、握りと並べ替えゴースト、一覧の幅変更を描画する。
 import {
   useEffect,
   useLayoutEffect,
