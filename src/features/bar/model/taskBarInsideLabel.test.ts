@@ -6,8 +6,11 @@ import {
 
 function mockChartTextWidthMeasure(
   text: string,
-  _fontSize: number,
+  fontSize: number,
 ): number {
+  if (fontSize <= 0) {
+    return 0;
+  }
   let width = 0;
   for (const ch of text) {
     if (ch === "…") {
