@@ -121,6 +121,10 @@ function directChildTexts(wrap: HTMLElement): HTMLElement[] {
   return directChildNodes(wrap, "Text");
 }
 
+function directKonvaChildrenInDomOrder(wrap: HTMLElement): HTMLElement[] {
+  return [...wrap.querySelectorAll(":scope > [data-konva-node]")];
+}
+
 function installStrictMeasureTable(
   expectedFontSize: number,
   table: Readonly<Record<string, number>>,
@@ -517,6 +521,22 @@ describe("TimelineTaskBar inside label knockout (DOM)", () => {
     expect(insideLabel).toBeDefined();
     expect(insideLabel!.getAttribute("data-konva-text")).toBe("要件整理 25%");
 
+    const tentativePaintOrder = directKonvaChildrenInDomOrder(wrap);
+    expect(tentativePaintOrder[0]!.getAttribute("data-konva-node")).toBe("Rect");
+    expect(tentativePaintOrder[0]!.getAttribute("data-konva-width")).toBe("96");
+    expect(tentativePaintOrder[1]!.getAttribute("data-konva-node")).toBe("Rect");
+    expect(tentativePaintOrder[1]!.getAttribute("data-konva-x")).toBe("4");
+    expect(tentativePaintOrder[1]!.getAttribute("data-konva-width")).toBe("52");
+    expect(tentativePaintOrder[2]!.getAttribute("data-konva-node")).toBe("Rect");
+    expect(tentativePaintOrder[2]!.getAttribute("data-konva-width")).toBe("24");
+    expect(tentativePaintOrder[3]!.getAttribute("data-konva-node")).toBe("Rect");
+    expect(tentativePaintOrder[3]!.getAttribute("data-konva-width")).toBe("96");
+    expect(tentativePaintOrder[4]!.getAttribute("data-konva-node")).toBe("Text");
+    expect(tentativePaintOrder[4]!.getAttribute("data-konva-x")).toBe("6");
+    expect(tentativePaintOrder[4]!.getAttribute("data-konva-text")).toBe(
+      "要件整理 25%",
+    );
+
     const { Stage, Layer } = createReactKonvaDomMock();
     rerender(
       <Stage>
@@ -572,6 +592,27 @@ describe("TimelineTaskBar inside label knockout (DOM)", () => {
     );
     expect(insideCommitted).toBeDefined();
     expect(insideCommitted!.getAttribute("data-konva-text")).toBe("要件整理 25%");
+
+    const committedPaintOrder = directKonvaChildrenInDomOrder(wrapCommitted);
+    expect(committedPaintOrder[0]!.getAttribute("data-konva-node")).toBe("Rect");
+    expect(committedPaintOrder[0]!.getAttribute("data-konva-width")).toBe("96");
+    expect(committedPaintOrder[1]!.getAttribute("data-konva-node")).toBe("Rect");
+    expect(committedPaintOrder[1]!.getAttribute("data-konva-width")).toBe("24");
+    expect(committedPaintOrder[2]!.getAttribute("data-konva-node")).toBe("Rect");
+    expect(committedPaintOrder[2]!.getAttribute("data-konva-width")).toBe("96");
+    expect(committedPaintOrder[3]!.getAttribute("data-konva-node")).toBe("Text");
+    expect(committedPaintOrder[3]!.getAttribute("data-konva-x")).toBe("6");
+    expect(committedPaintOrder[3]!.getAttribute("data-konva-text")).toBe(
+      "要件整理 25%",
+    );
+    expect(
+      committedPaintOrder.some(
+        (el) =>
+          el.getAttribute("data-konva-node") === "Rect" &&
+          el.getAttribute("data-konva-x") === "4" &&
+          el.getAttribute("data-konva-width") === "52",
+      ),
+    ).toBe(false);
   });
 
   // feature: VIEW-12
