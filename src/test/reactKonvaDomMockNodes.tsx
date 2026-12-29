@@ -25,6 +25,9 @@ export type KonvaPointerProps = {
   x?: number;
   y?: number;
   width?: number;
+  height?: number;
+  fill?: string;
+  text?: string;
   dash?: readonly number[];
   onClick?: KonvaHandler;
   onDblClick?: KonvaHandler;
@@ -45,7 +48,35 @@ type KonvaDomDataAttributes = {
   "data-konva-node"?: string;
   "data-konva-dash"?: string;
   "data-konva-draggable"?: string;
+  "data-konva-x"?: string;
+  "data-konva-y"?: string;
+  "data-konva-height"?: string;
+  "data-konva-fill"?: string;
+  "data-konva-text"?: string;
 };
+
+function konvaLeafDataAttributes(
+  nodeName: string,
+  props: KonvaPointerProps,
+): KonvaDomDataAttributes {
+  if (nodeName !== "Rect" && nodeName !== "Text") {
+    return {};
+  }
+  const attrs: KonvaDomDataAttributes = {
+    "data-konva-x": String(typeof props.x === "number" ? props.x : 0),
+    "data-konva-y": String(typeof props.y === "number" ? props.y : 0),
+  };
+  if (typeof props.height === "number") {
+    attrs["data-konva-height"] = String(props.height);
+  }
+  if (typeof props.fill === "string") {
+    attrs["data-konva-fill"] = props.fill;
+  }
+  if (typeof props.text === "string") {
+    attrs["data-konva-text"] = props.text;
+  }
+  return attrs;
+}
 
 type KonvaDomElementProps = React.HTMLAttributes<HTMLElement> & KonvaDomDataAttributes;
 
@@ -196,6 +227,7 @@ function useKonvaDomHandlers(
 
   const dataProps: KonvaDomDataAttributes = {
     "data-konva-node": nodeName,
+    ...konvaLeafDataAttributes(nodeName, props),
   };
   if (props.dash != null) {
     dataProps["data-konva-dash"] = JSON.stringify(props.dash);

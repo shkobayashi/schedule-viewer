@@ -1,19 +1,37 @@
 // @vitest-environment jsdom
 import { fireEvent, render } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { parseDate } from "../../../model/dates";
 import { paletteFor } from "../../../model/palette";
 import { BUILTIN_STATUS_ITEMS } from "../../../model/statusCatalog";
 import type { Milestone, ScheduleId, Task } from "../../../model/types";
 import { createReactKonvaDomMock } from "../../../test/reactKonvaDomMock";
 import type { KonvaMockDomElement } from "../../../test/reactKonvaDomMockNodes";
-import { TimelineTaskBar } from "./TimelineTaskBar";
 
 vi.mock("react-konva", async () => {
   const { createReactKonvaDomMock: createMock } = await import(
     "../../../test/reactKonvaDomMock"
   );
   return createMock();
+});
+
+vi.mock("../../../model/taskBarInsideLabelLayout", async (importOriginal) => {
+  const actual = await importOriginal<
+    typeof import("../../../model/taskBarInsideLabelLayout")
+  >();
+  return {
+    ...actual,
+    measureCanvasChartText: vi.fn(() => 11),
+  };
+});
+
+import { measureCanvasChartText as measureCanvasChartTextExport } from "../../../model/taskBarInsideLabelLayout";
+import { TimelineTaskBar } from "./TimelineTaskBar";
+
+const measureCanvasChartTextMock = vi.mocked(measureCanvasChartTextExport);
+
+beforeEach(() => {
+  measureCanvasChartTextMock.mockImplementation(() => 11);
 });
 
 const TASK_A_ID = "00000000-0000-4000-8000-000000000001" as ScheduleId;
@@ -89,6 +107,39 @@ function progressRectInBarWrap(wrap: HTMLElement): HTMLElement {
   const rects = wrap.querySelectorAll('[data-konva-node="Rect"]');
   expect(rects.length).toBeGreaterThan(1);
   return rects[1] as HTMLElement;
+}
+
+function directChildNodes(wrap: HTMLElement, nodeName: string): HTMLElement[] {
+  return [
+    ...wrap.querySelectorAll(`:scope > [data-konva-node="${nodeName}"]`),
+  ] as HTMLElement[];
+}
+
+function directChildRects(wrap: HTMLElement): HTMLElement[] {
+  return directChildNodes(wrap, "Rect");
+}
+
+function directChildTexts(wrap: HTMLElement): HTMLElement[] {
+  return directChildNodes(wrap, "Text");
+}
+
+function directKonvaChildrenInDomOrder(wrap: HTMLElement): HTMLElement[] {
+  return [...wrap.querySelectorAll(":scope > [data-konva-node]")] as HTMLElement[];
+}
+
+function installStrictMeasureTable(
+  expectedFontSize: number,
+  table: Readonly<Record<string, number>>,
+): void {
+  measureCanvasChartTextMock.mockImplementation((text, fontSize) => {
+    if (fontSize !== expectedFontSize) {
+      throw new Error(`expected fontSize ${expectedFontSize} but got ${fontSize}`);
+    }
+    if (!Object.prototype.hasOwnProperty.call(table, text)) {
+      throw new Error(`unexpected measure text: ${JSON.stringify(text)}`);
+    }
+    return table[text]!;
+  });
 }
 
 function barGroupWrap(container: HTMLElement, barIndex = 0): HTMLElement {
@@ -437,5 +488,353 @@ describe("TimelineTaskBar render (DOM)", () => {
     const outsideAssigneeNode = (texts[1] as KonvaMockDomElement).konvaMockNode;
     expect(outsideAssigneeNode).toBeDefined();
     expect(outsideAssigneeNode!.x()).toBe(84);
+  });
+});
+
+describe("TimelineTaskBar inside label knockout (DOM)", () => {
+  // feature: VIEW-12
+  it("draws the knockout between the hatch and the progress band on a tentative bar", () => {
+    installStrictMeasureTable(13, { "要件整理 25%": 48 });
+    const taskKnockout = renderFixtureTask({
+      name: "要件整理",
+      progress: 25,
+      confidence: "tentative",
+    });
+    const { container, rerender } = renderFixtureTaskBar({
+      task: taskKnockout,
+      dragWidth: 96,
+      barHeight: 23,
+      tier: "day",
+    });
+    const wrap = barGroupWrap(container, 0);
+    const rects = directChildRects(wrap);
+    expect(rects.length).toBeGreaterThanOrEqual(4);
+    expect(rects[0]!.getAttribute("data-konva-width")).toBe("96");
+    expect(rects[1]!.getAttribute("data-konva-x")).toBe("4");
+    expect(rects[1]!.getAttribute("data-konva-y")).toBe("3");
+    expect(rects[1]!.getAttribute("data-konva-width")).toBe("52");
+    expect(rects[1]!.getAttribute("data-konva-height")).toBe("17");
+    expect(rects[1]!.getAttribute("data-konva-fill")).toBe("#DEE3FB");
+    expect(rects[2]!.getAttribute("data-konva-width")).toBe("24");
+    expect(rects[3]!.getAttribute("data-konva-width")).toBe("96");
+    const insideLabel = directChildTexts(wrap).find(
+      (el) => el.getAttribute("data-konva-x") === "6",
+    );
+    expect(insideLabel).toBeDefined();
+    expect(insideLabel!.getAttribute("data-konva-text")).toBe("要件整理 25%");
+
+    const tentativePaintOrder = directKonvaChildrenInDomOrder(wrap);
+    expect(tentativePaintOrder[0]!.getAttribute("data-konva-node")).toBe("Rect");
+    expect(tentativePaintOrder[0]!.getAttribute("data-konva-width")).toBe("96");
+    expect(tentativePaintOrder[1]!.getAttribute("data-konva-node")).toBe("Rect");
+    expect(tentativePaintOrder[1]!.getAttribute("data-konva-x")).toBe("4");
+    expect(tentativePaintOrder[1]!.getAttribute("data-konva-width")).toBe("52");
+    expect(tentativePaintOrder[2]!.getAttribute("data-konva-node")).toBe("Rect");
+    expect(tentativePaintOrder[2]!.getAttribute("data-konva-width")).toBe("24");
+    expect(tentativePaintOrder[3]!.getAttribute("data-konva-node")).toBe("Rect");
+    expect(tentativePaintOrder[3]!.getAttribute("data-konva-width")).toBe("96");
+    expect(tentativePaintOrder[4]!.getAttribute("data-konva-node")).toBe("Text");
+    expect(tentativePaintOrder[4]!.getAttribute("data-konva-x")).toBe("6");
+    expect(tentativePaintOrder[4]!.getAttribute("data-konva-text")).toBe(
+      "要件整理 25%",
+    );
+
+    const { Stage, Layer } = createReactKonvaDomMock();
+    rerender(
+      <Stage>
+        <Layer>
+          <TimelineTaskBar
+            task={{ ...taskKnockout, confidence: "committed" }}
+            y={RENDER_ROW_Y}
+            rowHeight={ROW_HEIGHT}
+            barHeight={23}
+            pxPerDay={PX_PER_DAY}
+            dateToX={dateToX}
+            exceeded={[]}
+            selected={false}
+            selectedTaskIds={new Set()}
+            linkMode={false}
+            linkTarget={false}
+            onLinkBarPointerDown={vi.fn()}
+            allowResizeEdges={true}
+            onSelect={vi.fn()}
+            onOpenEdit={vi.fn()}
+            onContextMenu={vi.fn()}
+            onMoveTask={vi.fn()}
+            onResizeStart={vi.fn()}
+            onResizeEnd={vi.fn()}
+            onDragGeometry={vi.fn()}
+            onBeginPan={vi.fn()}
+            panScrollArmed={false}
+            onDragMoved={vi.fn()}
+            registerDragCancel={vi.fn()}
+            chart={chart}
+            today={TODAY}
+            statuses={BUILTIN_STATUS_ITEMS}
+            memberCatalog={null}
+            colorScheme="light"
+            tier="day"
+            dragWidth={96}
+          />
+        </Layer>
+      </Stage>,
+    );
+    const wrapCommitted = barGroupWrap(container, 0);
+    const committedRects = directChildRects(wrapCommitted);
+    expect(committedRects[1]!.getAttribute("data-konva-width")).toBe("24");
+    const knockoutCommitted = committedRects.find(
+      (el) =>
+        el.getAttribute("data-konva-x") === "4" &&
+        el.getAttribute("data-konva-width") === "52" &&
+        el.getAttribute("data-konva-fill") === "#DEE3FB",
+    );
+    expect(knockoutCommitted).toBeUndefined();
+    const insideCommitted = directChildTexts(wrapCommitted).find(
+      (el) => el.getAttribute("data-konva-x") === "6",
+    );
+    expect(insideCommitted).toBeDefined();
+    expect(insideCommitted!.getAttribute("data-konva-text")).toBe("要件整理 25%");
+
+    const committedPaintOrder = directKonvaChildrenInDomOrder(wrapCommitted);
+    expect(committedPaintOrder[0]!.getAttribute("data-konva-node")).toBe("Rect");
+    expect(committedPaintOrder[0]!.getAttribute("data-konva-width")).toBe("96");
+    expect(committedPaintOrder[1]!.getAttribute("data-konva-node")).toBe("Rect");
+    expect(committedPaintOrder[1]!.getAttribute("data-konva-width")).toBe("24");
+    expect(committedPaintOrder[2]!.getAttribute("data-konva-node")).toBe("Rect");
+    expect(committedPaintOrder[2]!.getAttribute("data-konva-width")).toBe("96");
+    expect(committedPaintOrder[3]!.getAttribute("data-konva-node")).toBe("Text");
+    expect(committedPaintOrder[3]!.getAttribute("data-konva-x")).toBe("6");
+    expect(committedPaintOrder[3]!.getAttribute("data-konva-text")).toBe(
+      "要件整理 25%",
+    );
+    expect(
+      committedPaintOrder.some(
+        (el) =>
+          el.getAttribute("data-konva-node") === "Rect" &&
+          el.getAttribute("data-konva-x") === "4" &&
+          el.getAttribute("data-konva-width") === "52",
+      ),
+    ).toBe(false);
+  });
+
+  // feature: VIEW-12
+  it("uses the dark bar ground for the knockout fill", () => {
+    installStrictMeasureTable(13, { "要件整理 25%": 48 });
+    const { container } = renderFixtureTaskBar({
+      task: renderFixtureTask({
+        name: "要件整理",
+        progress: 25,
+        confidence: "tentative",
+      }),
+      dragWidth: 96,
+      barHeight: 23,
+      colorScheme: "dark",
+    });
+    const wrap = barGroupWrap(container, 0);
+    const knockout = directChildRects(wrap)[1]!;
+    expect(knockout.getAttribute("data-konva-x")).toBe("4");
+    expect(knockout.getAttribute("data-konva-y")).toBe("3");
+    expect(knockout.getAttribute("data-konva-width")).toBe("52");
+    expect(knockout.getAttribute("data-konva-height")).toBe("17");
+    expect(knockout.getAttribute("data-konva-fill")).toBe("#2e3344");
+  });
+
+  // feature: VIEW-12
+  it("draws the model truncated inside label instead of the full name", () => {
+    installStrictMeasureTable(12, {
+      "日程調整の下書き": 80,
+      "…": 9,
+      "日…": 18,
+      "日程…": 27,
+      "日程調…": 36,
+      "日程調整…": 45,
+      "日程調整の…": 54,
+      "日程調整の下…": 63,
+      "日程調整の下書…": 72,
+    });
+    const taskTruncated = renderFixtureTask({
+      name: "日程調整の下書き",
+      progress: 0,
+      confidence: "tentative",
+    });
+    const { container, rerender } = renderFixtureTaskBar({
+      task: taskTruncated,
+      dragWidth: 79,
+      barHeight: 22,
+    });
+    const wrap = barGroupWrap(container, 0);
+    const inside = directChildTexts(wrap)[0]!;
+    expect(inside.getAttribute("data-konva-text")).toBe("日程調整の下…");
+    expect(inside.getAttribute("data-konva-text")).not.toBe("日程調整の下書き");
+    const knockout = directChildRects(wrap)[1]!;
+    expect(knockout.getAttribute("data-konva-x")).toBe("4");
+    expect(knockout.getAttribute("data-konva-y")).toBe("3");
+    expect(knockout.getAttribute("data-konva-width")).toBe("67");
+    expect(knockout.getAttribute("data-konva-height")).toBe("16");
+    expect(knockout.getAttribute("data-konva-fill")).toBe("#DEE3FB");
+
+    const { Stage, Layer } = createReactKonvaDomMock();
+    rerender(
+      <Stage>
+        <Layer>
+          <TimelineTaskBar
+            task={{ ...taskTruncated, confidence: "committed" }}
+            y={RENDER_ROW_Y}
+            rowHeight={ROW_HEIGHT}
+            barHeight={22}
+            pxPerDay={PX_PER_DAY}
+            dateToX={dateToX}
+            exceeded={[]}
+            selected={false}
+            selectedTaskIds={new Set()}
+            linkMode={false}
+            linkTarget={false}
+            onLinkBarPointerDown={vi.fn()}
+            allowResizeEdges={true}
+            onSelect={vi.fn()}
+            onOpenEdit={vi.fn()}
+            onContextMenu={vi.fn()}
+            onMoveTask={vi.fn()}
+            onResizeStart={vi.fn()}
+            onResizeEnd={vi.fn()}
+            onDragGeometry={vi.fn()}
+            onBeginPan={vi.fn()}
+            panScrollArmed={false}
+            onDragMoved={vi.fn()}
+            registerDragCancel={vi.fn()}
+            chart={chart}
+            today={TODAY}
+            statuses={BUILTIN_STATUS_ITEMS}
+            memberCatalog={null}
+            colorScheme="light"
+            tier="day"
+            dragWidth={79}
+          />
+        </Layer>
+      </Stage>,
+    );
+    const wrapCommitted = barGroupWrap(container, 0);
+    expect(directChildTexts(wrapCommitted)[0]!.getAttribute("data-konva-text")).toBe(
+      "日程調整の下…",
+    );
+    const knockoutCommitted = directChildRects(wrapCommitted).find(
+      (el) => el.getAttribute("data-konva-width") === "67",
+    );
+    expect(knockoutCommitted).toBeUndefined();
+  });
+
+  // feature: VIEW-12
+  it("keeps the 2px pad floor on a 14px tentative bar", () => {
+    installStrictMeasureTable(10, { "短い名": 28 });
+    const { container } = renderFixtureTaskBar({
+      task: renderFixtureTask({
+        name: "短い名",
+        progress: 0,
+        confidence: "tentative",
+      }),
+      dragWidth: 88,
+      barHeight: 14,
+    });
+    const knockout = directChildRects(barGroupWrap(container, 0))[1]!;
+    expect(knockout.getAttribute("data-konva-x")).toBe("4");
+    expect(knockout.getAttribute("data-konva-y")).toBe("0");
+    expect(knockout.getAttribute("data-konva-width")).toBe("32");
+    expect(knockout.getAttribute("data-konva-height")).toBe("14");
+  });
+
+  // feature: VIEW-12
+  it("omits the knockout when the same tentative bar has no inside label", () => {
+    installStrictMeasureTable(13, { "要件整理 25%": 48 });
+    const taskKnockout = renderFixtureTask({
+      name: "要件整理",
+      progress: 25,
+      confidence: "tentative",
+    });
+    const { Stage, Layer } = createReactKonvaDomMock();
+    const baseBarProps: Parameters<typeof TimelineTaskBar>[0] = {
+      task: taskKnockout,
+      y: RENDER_ROW_Y,
+      rowHeight: ROW_HEIGHT,
+      barHeight: 23,
+      pxPerDay: PX_PER_DAY,
+      dateToX,
+      exceeded: [],
+      selected: false,
+      selectedTaskIds: new Set(),
+      linkMode: false,
+      linkTarget: false,
+      onLinkBarPointerDown: vi.fn(),
+      allowResizeEdges: true,
+      onSelect: vi.fn(),
+      onOpenEdit: vi.fn(),
+      onContextMenu: vi.fn(),
+      onMoveTask: vi.fn(),
+      onResizeStart: vi.fn(),
+      onResizeEnd: vi.fn(),
+      onDragGeometry: vi.fn(),
+      onBeginPan: vi.fn(),
+      panScrollArmed: false,
+      onDragMoved: vi.fn(),
+      registerDragCancel: vi.fn(),
+      chart,
+      today: TODAY,
+      statuses: BUILTIN_STATUS_ITEMS,
+      memberCatalog: null,
+      colorScheme: "light",
+      tier: "day",
+      dragWidth: 96,
+    };
+
+    const { container, rerender } = render(
+      <Stage>
+        <Layer>
+          <TimelineTaskBar {...baseBarProps} />
+        </Layer>
+      </Stage>,
+    );
+    const tentativeWrap = barGroupWrap(container, 0);
+    expect(directChildRects(tentativeWrap)[1]!.getAttribute("data-konva-width")).toBe(
+      "52",
+    );
+
+    rerender(
+      <Stage>
+        <Layer>
+          <TimelineTaskBar {...baseBarProps} tier="month" />
+        </Layer>
+      </Stage>,
+    );
+    const monthWrap = barGroupWrap(container, 0);
+    expect(
+      directChildTexts(monthWrap).some((el) => el.getAttribute("data-konva-x") === "6"),
+    ).toBe(false);
+    expect(
+      directChildRects(monthWrap).some(
+        (el) => el.getAttribute("data-konva-width") === "52",
+      ),
+    ).toBe(false);
+    expect(directChildNodes(monthWrap, "Text").length).toBe(1);
+
+    rerender(
+      <Stage>
+        <Layer>
+          <TimelineTaskBar {...baseBarProps} tier="day" dragWidth={30} />
+        </Layer>
+      </Stage>,
+    );
+    const narrowWrap = barGroupWrap(container, 0);
+    expect(
+      directChildTexts(narrowWrap).some((el) => el.getAttribute("data-konva-x") === "6"),
+    ).toBe(false);
+    expect(
+      directChildRects(narrowWrap).some(
+        (el) => el.getAttribute("data-konva-width") === "52",
+      ),
+    ).toBe(false);
+    const outside = directChildTexts(narrowWrap);
+    expect(outside.length).toBe(1);
+    const outsideNode = (outside[0] as KonvaMockDomElement).konvaMockNode;
+    expect(outsideNode).toBeDefined();
+    expect(outsideNode!.x()).toBe(34);
   });
 });
