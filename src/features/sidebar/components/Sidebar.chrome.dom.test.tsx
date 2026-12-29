@@ -93,6 +93,7 @@ describe("Sidebar chrome dom", () => {
   });
 
   // feature: NAV-01
+  // spec: NAV-01-SIDEBAR-VIRTUAL-DRAW
   it("keeps rows inside the virtualization window", () => {
     const { rows, categories } = fiveTaskVirtualRows();
     const { container } = renderSidebar({ rows, categories, ...VIRTUAL_CHROME, scrollY: 0 });
@@ -148,6 +149,7 @@ describe("Sidebar chrome dom", () => {
   });
 
   // feature: NAV-01
+  // spec: NAV-01-SIDEBAR-VIRTUAL-DRAW
   it("drops the first row after scrolling past the margin", () => {
     const { rows, categories } = fiveTaskVirtualRows();
     const { container, rerenderSidebar } = renderSidebar({
@@ -165,6 +167,7 @@ describe("Sidebar chrome dom", () => {
   });
 
   // feature: NAV-01
+  // spec: NAV-01-SIDEBAR-VIRTUAL-DRAW
   it("translates the rows layer by scrollY in chart space", () => {
     const { rows, categories } = fiveTaskVirtualRows();
     const { container } = renderSidebar({

@@ -39,6 +39,7 @@ const mixedYRows: VisibleRow[] = [
 
 describe("visibleSidebarRowEntries", () => {
   // feature: NAV-01
+  // spec: NAV-01-SIDEBAR-VIRTUAL-DRAW
   it("keeps mixed rows inside the virtualization window and skips a hidden index", () => {
     const rowHeight = 36;
     const scrollY = 96;
@@ -57,11 +58,13 @@ describe("visibleSidebarRowEntries", () => {
   });
 
   // feature: NAV-01
+  // spec: NAV-01-SIDEBAR-VIRTUAL-DRAW
   it("returns content height from the last mixed row", () => {
     expect(sidebarContentHeight(mixedYRows, 36)).toBe(264);
   });
 
   // feature: NAV-01
+  // spec: NAV-01-SIDEBAR-VIRTUAL-DRAW
   it("keeps evenly spaced rows in the window and skips hidden index 3", () => {
     const rows: VisibleRow[] = [
       taskRowAt(16, "a1"),

@@ -105,12 +105,14 @@ const legacyWaitTask: Task = {
 
 describe("sidebarAssigneeColumnChars", () => {
   // feature: VIEW-10
+  // spec: VIEW-10-SIDEBAR-ASSIGNEE-DRAW
   it("counts assignee chars from mixed task labels and ignores heading rows", () => {
     expect(sidebarAssigneeColumnChars(assigneeMixedRows, memberCatalog)).toBe(4);
     expect(sidebarAssigneeColumnChars([taskRow(unassignedTask, 0)], memberCatalog)).toBe(3);
   });
 
   // feature: VIEW-10
+  // spec: VIEW-10-SIDEBAR-ASSIGNEE-DRAW
   it("caps assignee chars when a mixed list includes a long unknown label", () => {
     const rows: VisibleRow[] = [...assigneeMixedRows, taskRow(missingAssigneeTask, 108)];
     expect(sidebarAssigneeColumnChars(rows, memberCatalog)).toBe(8);
@@ -119,6 +121,7 @@ describe("sidebarAssigneeColumnChars", () => {
 
 describe("sidebarStatusColumnChars", () => {
   // feature: VIEW-13
+  // spec: VIEW-13-SIDEBAR-STATUS-DRAW
   it("counts status chars from mixed known labels and ignores heading rows", () => {
     expect(sidebarStatusColumnChars(statusMixedRows, statusesWithReview)).toBe(5);
     const statusIds = statusMixedRows.flatMap((row) =>
@@ -128,6 +131,7 @@ describe("sidebarStatusColumnChars", () => {
   });
 
   // feature: VIEW-13
+  // spec: VIEW-13-SIDEBAR-STATUS-DRAW
   it("caps status chars when a mixed list includes a long unknown id", () => {
     const rows: VisibleRow[] = [...statusMixedRows, taskRow(legacyWaitTask, 108)];
     expect(sidebarStatusColumnChars(rows, statusesWithReview)).toBe(8);

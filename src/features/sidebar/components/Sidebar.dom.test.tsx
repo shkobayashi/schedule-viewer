@@ -24,6 +24,7 @@ import {
 
 describe("Sidebar dom render", () => {
   // feature: VIEW-03, NAV-04
+  // spec: VIEW-03-SIDEBAR-ROLLUP-DRAW NAV-04-SIDEBAR-TRIANGLE-DRAW
   it("shows category grip collapse triangle name and rollup 60%", () => {
     const { container } = renderSidebar();
     const design = categoryRow(container);
@@ -41,6 +42,7 @@ describe("Sidebar dom render", () => {
   });
 
   // feature: VIEW-03, NAV-04
+  // spec: VIEW-03-SIDEBAR-ROLLUP-DRAW NAV-04-SIDEBAR-TRIANGLE-DRAW
   it("shows group grip collapse triangle name and rollup 40%", () => {
     const { container } = renderSidebar();
     const design = categoryRow(container);
@@ -58,6 +60,7 @@ describe("Sidebar dom render", () => {
   });
 
   // feature: VIEW-03, NAV-04
+  // spec: VIEW-03-SIDEBAR-ROLLUP-DRAW NAV-04-SIDEBAR-TRIANGLE-DRAW
   it("shows outline heading grip collapse triangle name and rollup 15%", () => {
     const outlineRows: VisibleRow[] = [
       {
@@ -91,6 +94,7 @@ describe("Sidebar dom render", () => {
   });
 
   // feature: VIEW-03
+  // spec: VIEW-03-SIDEBAR-ROLLUP-DRAW
   it("hides rollup percent when rollupPercent is null", () => {
     const { container, rerenderSidebar } = renderSidebar();
     const design = categoryRow(container);
@@ -134,6 +138,7 @@ describe("Sidebar dom render", () => {
   });
 
   // feature: VIEW-10
+  // spec: VIEW-10-SIDEBAR-ASSIGNEE-DRAW
   it("shows unassigned badge on a task with no assignee", () => {
     const { container } = renderSidebar();
     const chosa = taskRowByName(container, "調査");
@@ -141,6 +146,7 @@ describe("Sidebar dom render", () => {
   });
 
   // feature: VIEW-05
+  // spec: VIEW-05-SIDEBAR-OVERDUE-DRAW
   it("marks overdue task name and leaves a task ending today unmarked", () => {
     const rows: VisibleRow[] = [
       defaultRows[0]!,
@@ -164,6 +170,7 @@ describe("Sidebar dom render", () => {
   });
 
   // feature: VIEW-06
+  // spec: VIEW-06-SIDEBAR-OVERRUN-DRAW
   it("shows milestone exceed mark only when task end is after the milestone", () => {
     const milestones = [
       {
@@ -204,6 +211,7 @@ describe("Sidebar dom render", () => {
   });
 
   // feature: VIEW-16
+  // spec: VIEW-16-SIDEBAR-EXPLAIN-MARK
   it("shows explanation mark class on the marked task row", () => {
     const overlay: ExplanationOverlayState = {
       translucent: true,
@@ -220,6 +228,7 @@ describe("Sidebar dom render", () => {
   });
 
   // feature: VIEW-11
+  // spec: VIEW-11-SIDEBAR-NOTE-BUTTON
   it("shows empty and filled note buttons", () => {
     const onOpenTaskNote = vi.fn<(taskId: ScheduleId) => void>();
     const { container, rerenderSidebar } = renderSidebar({ onOpenTaskNote });
@@ -246,6 +255,7 @@ describe("Sidebar dom render", () => {
   });
 
   // feature: VIEW-13
+  // spec: VIEW-13-SIDEBAR-STATUS-DRAW
   it("shows known status label and unknown status id badge", () => {
     const { container, rerenderSidebar } = renderSidebar({
       sidebarColumns: { ...SIDEBAR_COLUMNS_OFF, status: true },
@@ -298,6 +308,7 @@ describe("Sidebar dom render", () => {
   });
 
   // feature: EDIT-22
+  // spec: EDIT-22-SIDEBAR-TODO-COUNT
   it("shows todo count 1/2 on a task with todos and hides it on 調査", () => {
     const rows: VisibleRow[] = [
       defaultRows[0]!,
@@ -324,6 +335,7 @@ describe("Sidebar dom render", () => {
   });
 
   // feature: NAV-04
+  // spec: NAV-04-SIDEBAR-TRIANGLE-DRAW
   it("shows collapsed category triangle and expand label", () => {
     const { container, rerenderSidebar } = renderSidebar();
     const design = categoryRow(container);
