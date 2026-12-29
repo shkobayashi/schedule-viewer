@@ -1,4 +1,53 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const {
+  measureWidthByKey,
+  setMeasureWidths,
+  clearMeasureWidths,
+  setMeasureStrict,
+  getMeasureStrict,
+} = vi.hoisted(() => {
+  const measureWidthByKey = new Map<string, number>();
+  let measureStrict = false;
+  return {
+    measureWidthByKey,
+    setMeasureWidths(fontSize: number, widths: Record<string, number>) {
+      measureWidthByKey.clear();
+      for (const [text, width] of Object.entries(widths)) {
+        measureWidthByKey.set(`${text}\0${fontSize}`, width);
+      }
+    },
+    clearMeasureWidths() {
+      measureWidthByKey.clear();
+    },
+    setMeasureStrict(strict: boolean) {
+      measureStrict = strict;
+    },
+    getMeasureStrict() {
+      return measureStrict;
+    },
+  };
+});
+
+vi.mock("./taskBarInsideLabelLayout", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./taskBarInsideLabelLayout")>();
+  return {
+    ...actual,
+    measureCanvasChartText(text: string, fontSize: number) {
+      const key = `${text}\0${fontSize}`;
+      if (measureWidthByKey.has(key)) {
+        return measureWidthByKey.get(key)!;
+      }
+      if (getMeasureStrict()) {
+        throw new Error(
+          `unexpected measureCanvasChartText: ${JSON.stringify(text)} fontSize=${fontSize}`,
+        );
+      }
+      return 11;
+    },
+  };
+});
+
 import {
   buildScheduleHtml,
   buildScheduleSvg,
@@ -269,6 +318,240 @@ describe("schedule export documents", () => {
     expect(comfortableSvg).toContain('stroke="#adb1c4"');
     expect(compactHtml).toContain('stroke="#adb1c4"');
     expect(compactSvg).toContain('stroke="#adb1c4"');
+  });
+
+  function taskBarSvgFragment(markup: string, barX: number): string {
+    const barStart = markup.indexOf(`<rect x="${barX}"`);
+    expect(barStart).toBeGreaterThanOrEqual(0);
+    const afterBar = markup.slice(barStart);
+    const insideText = afterBar.match(
+      /<text x="[0-9.]+"[^>]*>[^<]*<\/text>/,
+    )?.[0];
+    if (insideText) {
+      const end = barStart + afterBar.indexOf(insideText) + insideText.length;
+      return markup.slice(barStart, end);
+    }
+    const borderRect = afterBar.indexOf('fill="none"');
+    expect(borderRect).toBeGreaterThanOrEqual(0);
+    const borderClose = afterBar.indexOf("/>", borderRect) + 2;
+    return markup.slice(barStart, barStart + borderClose);
+  }
+
+  function assertMarkupPaintOrder(markup: string, snippets: string[]): void {
+    let cursor = 0;
+    for (const snippet of snippets) {
+      const index = markup.indexOf(snippet, cursor);
+      expect(index).toBeGreaterThanOrEqual(0);
+      cursor = index + snippet.length;
+    }
+  }
+
+  function knockoutExportTask(overrides: Partial<Task> = {}): Task {
+    return {
+      id: "00000000-0000-4000-8000-000000000020",
+      name: "要件整理",
+      start: "2026-04-01",
+      end: "2026-04-03",
+      assigneeIds: [],
+      status: "in-progress",
+      progress: 25,
+      confidence: "tentative",
+      predecessors: [],
+      milestoneId: null,
+      ...overrides,
+    };
+  }
+
+  function knockoutExportInput(
+    taskOverrides: Partial<Task> = {},
+    inputOverrides: Partial<ScheduleExportInput> = {},
+  ): ScheduleExportInput {
+    return {
+      ...input(),
+      tier: "day",
+      tierLabel: "日表示",
+      pxPerDay: 32,
+      rowHeight: 32,
+      barHeight: 23,
+      visibleRows: [
+        { type: "task", task: knockoutExportTask(taskOverrides), y: 0 },
+      ],
+      ...inputOverrides,
+    };
+  }
+
+  describe("export task bar inside label knockout (strict text measure)", () => {
+    beforeEach(() => {
+      setMeasureStrict(true);
+    });
+    afterEach(() => {
+      setMeasureStrict(false);
+      clearMeasureWidths();
+    });
+
+  // feature: VIEW-12, EXPORT-01
+  it("draws the export knockout between the hatch and the progress band", () => {
+    setMeasureWidths(13, { "要件整理 25%": 48 });
+    const exp = knockoutExportInput();
+    const html = buildScheduleHtml(exp);
+    const svg = buildScheduleSvg(exp);
+    const snippets = [
+      '<rect x="192" y="44.5" width="96" height="23" rx="4" fill="url(#hatch-dee3fb)"/>',
+      '<rect x="196" y="47.5" width="52" height="17" fill="#DEE3FB"/>',
+      '<rect x="192" y="44.5" width="24" height="23" rx="4" fill="#4C5FD5"/>',
+      '<rect x="192" y="44.5" width="96" height="23" rx="4" fill="none"',
+      '<text x="198" y="60.55"',
+      '>要件整理 25%</text>',
+    ];
+    assertMarkupPaintOrder(taskBarSvgFragment(html, 192), snippets);
+    assertMarkupPaintOrder(taskBarSvgFragment(svg, 192), snippets);
+    const committed = knockoutExportInput({ confidence: "committed" });
+    const committedHtml = buildScheduleHtml(committed);
+    const committedSvg = buildScheduleSvg(committed);
+    expect(committedHtml).toContain(">要件整理 25%</text>");
+    expect(committedSvg).toContain(">要件整理 25%</text>");
+    expect(committedHtml).not.toContain(
+      '<rect x="196" y="47.5" width="52" height="17" fill="#DEE3FB"/>',
+    );
+    expect(committedSvg).not.toContain(
+      '<rect x="196" y="47.5" width="52" height="17" fill="#DEE3FB"/>',
+    );
+    expect(committedHtml).toContain(
+      '<rect x="192" y="44.5" width="24" height="23" rx="4" fill="#4C5FD5"/>',
+    );
+    expect(committedSvg).toContain(
+      '<rect x="192" y="44.5" width="24" height="23" rx="4" fill="#4C5FD5"/>',
+    );
+  });
+
+  // feature: VIEW-12, EXPORT-01
+  it("uses the dark bar ground for the export knockout fill", () => {
+    setMeasureWidths(13, { "要件整理 25%": 48 });
+    const exp = knockoutExportInput({}, { colorScheme: "dark" });
+    const html = buildScheduleHtml(exp);
+    const svg = buildScheduleSvg(exp);
+    const knockout =
+      '<rect x="196" y="47.5" width="52" height="17" fill="#2e3344"/>';
+    expect(html).toContain(knockout);
+    expect(svg).toContain(knockout);
+  });
+
+  // feature: VIEW-12, EXPORT-01
+  it("draws the export truncated inside label instead of the full name", () => {
+    setMeasureWidths(12, {
+      日程調整の下書き: 80,
+      "…": 9,
+      "日…": 18,
+      "日程…": 27,
+      "日程調…": 36,
+      "日程調整…": 45,
+      "日程調整の…": 54,
+      "日程調整の下…": 63,
+      "日程調整の下書…": 72,
+    });
+    const draftTask = knockoutExportTask({
+      name: "日程調整の下書き",
+      start: "2026-04-01",
+      end: "2026-04-01",
+      status: "not-started",
+      progress: 0,
+    });
+    const exp = knockoutExportInput(draftTask, {
+      pxPerDay: 79,
+      barHeight: 22,
+    });
+    const html = buildScheduleHtml(exp);
+    const svg = buildScheduleSvg(exp);
+    const snippets = [
+      '<rect x="474" y="45" width="79" height="22" rx="4" fill="url(#hatch-e2e6ed)"/>',
+      '<rect x="478" y="48" width="67" height="16" fill="#E2E6ED"/>',
+      '<rect x="474" y="45" width="79" height="22" rx="4" fill="none"',
+      '>日程調整の下…</text>',
+    ];
+    assertMarkupPaintOrder(taskBarSvgFragment(html, 474), snippets);
+    assertMarkupPaintOrder(taskBarSvgFragment(svg, 474), snippets);
+    expect(taskBarSvgFragment(html, 474)).not.toContain(">日程調整の下書き</text>");
+    expect(taskBarSvgFragment(svg, 474)).not.toContain(">日程調整の下書き</text>");
+    const committed = knockoutExportInput(
+      { ...draftTask, confidence: "committed" },
+      { pxPerDay: 79, barHeight: 22 },
+    );
+    const committedHtml = buildScheduleHtml(committed);
+    const committedSvg = buildScheduleSvg(committed);
+    expect(committedHtml).toContain(">日程調整の下…</text>");
+    expect(committedSvg).toContain(">日程調整の下…</text>");
+    expect(committedHtml).not.toContain(
+      '<rect x="478" y="48" width="67" height="16" fill="#E2E6ED"/>',
+    );
+    expect(committedSvg).not.toContain(
+      '<rect x="478" y="48" width="67" height="16" fill="#E2E6ED"/>',
+    );
+  });
+
+  // feature: VIEW-12, EXPORT-01
+  it("keeps the export in-progress zero percent suffix", () => {
+    setMeasureWidths(13, { "短い名 0%": 36 });
+    const exp = knockoutExportInput({
+      name: "短い名",
+      progress: 0,
+    });
+    const html = buildScheduleHtml(exp);
+    const svg = buildScheduleSvg(exp);
+    expect(taskBarSvgFragment(html, 192)).toContain(">短い名 0%</text>");
+    expect(taskBarSvgFragment(svg, 192)).toContain(">短い名 0%</text>");
+    expect(taskBarSvgFragment(html, 192)).not.toMatch(
+      /<text x="198"[^>]*>短い名<\/text>/,
+    );
+    expect(taskBarSvgFragment(svg, 192)).not.toMatch(
+      /<text x="198"[^>]*>短い名<\/text>/,
+    );
+    const knockout =
+      '<rect x="196" y="47.5" width="40" height="17" fill="#DEE3FB"/>';
+    expect(html).toContain(knockout);
+    expect(svg).toContain(knockout);
+    expect(html).not.toContain(
+      '<rect x="192" y="44.5" width="24" height="23" rx="4" fill="#4C5FD5"/>',
+    );
+    expect(svg).not.toContain(
+      '<rect x="192" y="44.5" width="24" height="23" rx="4" fill="#4C5FD5"/>',
+    );
+  });
+
+  // feature: VIEW-12, EXPORT-01
+  it("omits the export knockout when the same tentative bar has no inside label", () => {
+    setMeasureWidths(13, { "要件整理 25%": 48 });
+    const tentative = knockoutExportInput();
+    const tentativeHtml = buildScheduleHtml(tentative);
+    const tentativeSvg = buildScheduleSvg(tentative);
+    const knockoutRect =
+      '<rect x="196" y="47.5" width="52" height="17" fill="#DEE3FB"/>';
+    expect(tentativeHtml).toContain(knockoutRect);
+    expect(tentativeSvg).toContain(knockoutRect);
+
+    const assertNoInsideKnockoutWithOuterLabel = (
+      html: string,
+      svg: string,
+      barX: number,
+    ) => {
+      expect(html).not.toContain(">要件整理 25%</text>");
+      expect(svg).not.toContain(">要件整理 25%</text>");
+      expect(taskBarSvgFragment(html, barX)).not.toContain('fill="#DEE3FB"');
+      expect(taskBarSvgFragment(svg, barX)).not.toContain('fill="#DEE3FB"');
+      expect(html).toContain(">要件整理 未割当</text>");
+      expect(svg).toContain(">要件整理 未割当</text>");
+    };
+
+    const month = knockoutExportInput({}, { tier: "month", tierLabel: "月表示" });
+    const monthHtml = buildScheduleHtml(month);
+    const monthSvg = buildScheduleSvg(month);
+    assertNoInsideKnockoutWithOuterLabel(monthHtml, monthSvg, 192);
+
+    const width66 = knockoutExportInput({}, { tier: "day", pxPerDay: 22 });
+    const width66Html = buildScheduleHtml(width66);
+    const width66Svg = buildScheduleSvg(width66);
+    assertNoInsideKnockoutWithOuterLabel(width66Html, width66Svg, 132);
+  });
+
   });
 
   // feature: VIEW-12, EXPORT-01

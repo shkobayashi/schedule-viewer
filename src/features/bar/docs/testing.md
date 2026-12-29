@@ -6,7 +6,7 @@
 
 1 対 1 が無い本番ファイルは、いまはありません。
 
-`TimelineTaskBar.dom.test.tsx` は、取っ手の有無に加えて、開始 `2026-04-02` の棒のグループ x 10、本体幅 30、進捗 40 の塗り幅 12、日表示で Text が 1 つで x 34 であること、dragWidth 80 で Text が 2 つで x 6 と x 84 であることを見ます。`TimelineResizeHandles.dom.test.tsx` は、取っ手が 2 つあることを先に見てから、同じ開始日のグループ x 10 と最初の Rect の幅 30 を見ます。共有取っ手部品は `TimelineBarResizeHandlePair.dom.test.tsx` が対応します。
+`TimelineTaskBar.dom.test.tsx` は、取っ手の有無に加えて、開始 `2026-04-02` の棒のグループ x 10、本体幅 30、進捗 40 の塗り幅 12、日表示で Text が 1 つで x 34 であること、dragWidth 80 で Text が 2 つで x 6 と x 84 であることを見ます。未確定の棒では、斜線のあと進捗の帯より前に抜き矩形があり、ダークでは地の色 `#2e3344` であること、幅に収まらない内側の名前が「…」で切れること、棒の高さ 14 でも余白が 2px であること、内側の名前が無いときは同じ準備で先に抜きが出ることを見てから抜きが無いことを見ます。`TimelineResizeHandles.dom.test.tsx` は、取っ手が 2 つあることを先に見てから、同じ開始日のグループ x 10 と最初の Rect の幅 30 を見ます。共有取っ手部品は `TimelineBarResizeHandlePair.dom.test.tsx` が対応します。
 
 `test/` 配下の共有ハーネスは、まだタスク棒機能にはありません。
 
