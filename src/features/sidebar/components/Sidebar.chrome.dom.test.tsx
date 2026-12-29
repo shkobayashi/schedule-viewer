@@ -178,6 +178,7 @@ describe("Sidebar chrome dom", () => {
   });
 
   // feature: NAV-05
+  // spec: NAV-05-TRUNCATED-TITLE
   it("sets truncated name title only when the label overflows", () => {
     const restoreNarrow = stubLabelOverflowMeasurement(40, 20);
     try {
