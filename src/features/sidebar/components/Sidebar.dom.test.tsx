@@ -128,12 +128,12 @@ type RenderSidebarOptions = {
   onOpenTaskNote?: (taskId: ScheduleId) => void;
 };
 
-function renderSidebar(options: RenderSidebarOptions = {}) {
+function sidebarElement(options: RenderSidebarOptions = {}) {
   const rows = options.rows ?? defaultRows;
   const reorderBaseRows = options.reorderBaseRows ?? rows;
   const onOpenTaskNote = options.onOpenTaskNote ?? vi.fn<(taskId: ScheduleId) => void>();
 
-  const view = render(
+  return (
     <Sidebar
       categories={defaultCategories}
       levelCount={options.levelCount ?? 1}
@@ -190,10 +190,32 @@ function renderSidebar(options: RenderSidebarOptions = {}) {
       sidebarColumns={options.sidebarColumns ?? SIDEBAR_COLUMNS_OFF}
       chartTopBannerHeight={0}
       explanationOverlay={options.explanationOverlay ?? null}
-    />,
+    />
   );
+}
 
-  return { ...view, onOpenTaskNote, rows };
+function renderSidebar(options: RenderSidebarOptions = {}) {
+  const rows = options.rows ?? defaultRows;
+  const reorderBaseRows = options.reorderBaseRows ?? rows;
+  const onOpenTaskNote = options.onOpenTaskNote ?? vi.fn<(taskId: ScheduleId) => void>();
+  const resolvedOptions: RenderSidebarOptions = {
+    ...options,
+    rows,
+    reorderBaseRows,
+    onOpenTaskNote,
+  };
+
+  const view = render(sidebarElement(resolvedOptions));
+
+  const rerenderSidebar = (next: RenderSidebarOptions = {}) => {
+    const merged: RenderSidebarOptions = { ...resolvedOptions, ...next };
+    if (next.onOpenTaskNote === undefined) {
+      merged.onOpenTaskNote = onOpenTaskNote;
+    }
+    view.rerender(sidebarElement(merged));
+  };
+
+  return { ...view, onOpenTaskNote, rows, rerenderSidebar };
 }
 
 function categoryRow(container: HTMLElement): HTMLElement {
@@ -300,7 +322,7 @@ describe("Sidebar dom render", () => {
 
   // feature: VIEW-03
   it("hides rollup percent when rollupPercent is null", () => {
-    const { container, rerender } = renderSidebar();
+    const { container, rerenderSidebar } = renderSidebar();
     const design = categoryRow(container);
     const upstream = groupRow(container);
     expect(rollupText(design)).toBe("60%");
@@ -315,65 +337,7 @@ describe("Sidebar dom render", () => {
       defaultRows[2]!,
       defaultRows[3]!,
     ];
-    rerender(
-      <Sidebar
-        categories={defaultCategories}
-        levelCount={1}
-        usesOutlineStorage={false}
-        allowCrossParentTaskMove={false}
-        rows={rowsWithoutRollup}
-        reorderBaseRows={rowsWithoutRollup}
-        scrollY={0}
-        viewportHeight={256}
-        rowHeight={32}
-        selectedTaskIds={new Set()}
-        hoveredTaskId={null}
-        diffMarkedSidebar={null}
-        diffMarkedMilestoneGroupId={null}
-        onSelectTask={vi.fn()}
-        reorderingTaskId={null}
-        reorderingCategoryId={null}
-        reorderingGroupId={null}
-        reorderMarkerY={null}
-        canEditDocument
-        onPreviewTaskReorder={vi.fn()}
-        onCommitTaskReorder={vi.fn()}
-        onPreviewCategoryReorder={vi.fn()}
-        onCommitCategoryReorder={vi.fn()}
-        onPreviewGroupReorder={vi.fn()}
-        onCommitGroupReorder={vi.fn()}
-        onCancelReorder={vi.fn()}
-        milestoneBandHeight={0}
-        milestoneBandLayout={EMPTY_MILESTONE_BAND_LAYOUT}
-        milestones={[]}
-        memberCatalog={null}
-        statuses={BUILTIN_STATUS_ITEMS}
-        rowColors={null}
-        colorScheme="light"
-        onToggleCollapse={vi.fn()}
-        onOpenTaskNote={vi.fn()}
-        onTaskContextMenu={vi.fn()}
-        onHierarchyContextMenu={vi.fn()}
-        onMilestoneGroupContextMenu={vi.fn()}
-        onToggleMilestoneGroupGuideLines={vi.fn()}
-        chartLinkKind={null}
-        onHierarchyDoubleClick={vi.fn()}
-        today="2026-04-01"
-        uiScale={1}
-        sidebarWidth={260}
-        preferredSidebarWidth={260}
-        sidebarWidthMax={null}
-        onSidebarWidthChange={vi.fn()}
-        onSidebarWidthCommit={vi.fn()}
-        onSidebarWidthReset={vi.fn()}
-        onSidebarWidthNudge={vi.fn()}
-        onWheelRows={vi.fn()}
-        sticky={{ draws: [], hiddenIndexes: [], clipTop: 0 }}
-        sidebarColumns={SIDEBAR_COLUMNS_OFF}
-        chartTopBannerHeight={0}
-        explanationOverlay={null}
-      />,
-    );
+    rerenderSidebar({ rows: rowsWithoutRollup });
 
     const designAfter = categoryRow(container);
     const upstreamAfter = groupRow(container);
@@ -383,68 +347,10 @@ describe("Sidebar dom render", () => {
 
   // feature: SET-01
   it("shows extra columns as 04/02, 04/04, 3日, 25%", () => {
-    const { container, rerender } = renderSidebar();
+    const { container, rerenderSidebar } = renderSidebar();
     expect(container.querySelector(".sidebar-col.start")).toBeNull();
 
-    rerender(
-      <Sidebar
-        categories={defaultCategories}
-        levelCount={1}
-        usesOutlineStorage={false}
-        allowCrossParentTaskMove={false}
-        rows={defaultRows}
-        reorderBaseRows={defaultRows}
-        scrollY={0}
-        viewportHeight={256}
-        rowHeight={32}
-        selectedTaskIds={new Set()}
-        hoveredTaskId={null}
-        diffMarkedSidebar={null}
-        diffMarkedMilestoneGroupId={null}
-        onSelectTask={vi.fn()}
-        reorderingTaskId={null}
-        reorderingCategoryId={null}
-        reorderingGroupId={null}
-        reorderMarkerY={null}
-        canEditDocument
-        onPreviewTaskReorder={vi.fn()}
-        onCommitTaskReorder={vi.fn()}
-        onPreviewCategoryReorder={vi.fn()}
-        onCommitCategoryReorder={vi.fn()}
-        onPreviewGroupReorder={vi.fn()}
-        onCommitGroupReorder={vi.fn()}
-        onCancelReorder={vi.fn()}
-        milestoneBandHeight={0}
-        milestoneBandLayout={EMPTY_MILESTONE_BAND_LAYOUT}
-        milestones={[]}
-        memberCatalog={null}
-        statuses={BUILTIN_STATUS_ITEMS}
-        rowColors={null}
-        colorScheme="light"
-        onToggleCollapse={vi.fn()}
-        onOpenTaskNote={vi.fn()}
-        onTaskContextMenu={vi.fn()}
-        onHierarchyContextMenu={vi.fn()}
-        onMilestoneGroupContextMenu={vi.fn()}
-        onToggleMilestoneGroupGuideLines={vi.fn()}
-        chartLinkKind={null}
-        onHierarchyDoubleClick={vi.fn()}
-        today="2026-04-01"
-        uiScale={1}
-        sidebarWidth={260}
-        preferredSidebarWidth={260}
-        sidebarWidthMax={null}
-        onSidebarWidthChange={vi.fn()}
-        onSidebarWidthCommit={vi.fn()}
-        onSidebarWidthReset={vi.fn()}
-        onSidebarWidthNudge={vi.fn()}
-        onWheelRows={vi.fn()}
-        sticky={{ draws: [], hiddenIndexes: [], clipTop: 0 }}
-        sidebarColumns={SIDEBAR_COLUMNS_ALL}
-        chartTopBannerHeight={0}
-        explanationOverlay={null}
-      />,
-    );
+    rerenderSidebar({ sidebarColumns: SIDEBAR_COLUMNS_ALL });
 
     const chosa = taskRowByName(container, "調査");
     const jissou = taskRowByName(container, "実装");
@@ -507,7 +413,7 @@ describe("Sidebar dom render", () => {
       },
       defaultRows[3]!,
     ];
-    const { container, rerender } = renderSidebar({ rows: exceededRows, milestones });
+    const { container, rerenderSidebar } = renderSidebar({ rows: exceededRows, milestones });
     const chosaExceeded = taskRowByName(container, "調査");
     expect(within(chosaExceeded).getByLabelText("超過")).toBeTruthy();
 
@@ -521,65 +427,7 @@ describe("Sidebar dom render", () => {
       },
       defaultRows[3]!,
     ];
-    rerender(
-      <Sidebar
-        categories={defaultCategories}
-        levelCount={1}
-        usesOutlineStorage={false}
-        allowCrossParentTaskMove={false}
-        rows={okRows}
-        reorderBaseRows={okRows}
-        scrollY={0}
-        viewportHeight={256}
-        rowHeight={32}
-        selectedTaskIds={new Set()}
-        hoveredTaskId={null}
-        diffMarkedSidebar={null}
-        diffMarkedMilestoneGroupId={null}
-        onSelectTask={vi.fn()}
-        reorderingTaskId={null}
-        reorderingCategoryId={null}
-        reorderingGroupId={null}
-        reorderMarkerY={null}
-        canEditDocument
-        onPreviewTaskReorder={vi.fn()}
-        onCommitTaskReorder={vi.fn()}
-        onPreviewCategoryReorder={vi.fn()}
-        onCommitCategoryReorder={vi.fn()}
-        onPreviewGroupReorder={vi.fn()}
-        onCommitGroupReorder={vi.fn()}
-        onCancelReorder={vi.fn()}
-        milestoneBandHeight={0}
-        milestoneBandLayout={EMPTY_MILESTONE_BAND_LAYOUT}
-        milestones={milestones}
-        memberCatalog={null}
-        statuses={BUILTIN_STATUS_ITEMS}
-        rowColors={null}
-        colorScheme="light"
-        onToggleCollapse={vi.fn()}
-        onOpenTaskNote={vi.fn()}
-        onTaskContextMenu={vi.fn()}
-        onHierarchyContextMenu={vi.fn()}
-        onMilestoneGroupContextMenu={vi.fn()}
-        onToggleMilestoneGroupGuideLines={vi.fn()}
-        chartLinkKind={null}
-        onHierarchyDoubleClick={vi.fn()}
-        today="2026-04-01"
-        uiScale={1}
-        sidebarWidth={260}
-        preferredSidebarWidth={260}
-        sidebarWidthMax={null}
-        onSidebarWidthChange={vi.fn()}
-        onSidebarWidthCommit={vi.fn()}
-        onSidebarWidthReset={vi.fn()}
-        onSidebarWidthNudge={vi.fn()}
-        onWheelRows={vi.fn()}
-        sticky={{ draws: [], hiddenIndexes: [], clipTop: 0 }}
-        sidebarColumns={SIDEBAR_COLUMNS_OFF}
-        chartTopBannerHeight={0}
-        explanationOverlay={null}
-      />,
-    );
+    rerenderSidebar({ rows: okRows, milestones });
     const chosaOk = taskRowByName(container, "調査");
     expect(chosaOk.querySelector('[aria-label="超過"]')).toBeNull();
   });
@@ -603,7 +451,7 @@ describe("Sidebar dom render", () => {
   // feature: VIEW-11
   it("shows empty and filled note buttons", () => {
     const onOpenTaskNote = vi.fn<(taskId: ScheduleId) => void>();
-    const { container, rerender } = renderSidebar({ onOpenTaskNote });
+    const { container, rerenderSidebar } = renderSidebar({ onOpenTaskNote });
     const chosaEmpty = taskRowByName(container, "調査");
     const emptyBtn = within(chosaEmpty).getByRole("button", { name: "ノートを追加" });
     expect(emptyBtn.classList.contains("empty")).toBe(true);
@@ -614,65 +462,7 @@ describe("Sidebar dom render", () => {
       { type: "task", task: { ...taskChosa, note: "メモ" }, y: 64 },
       defaultRows[3]!,
     ];
-    rerender(
-      <Sidebar
-        categories={defaultCategories}
-        levelCount={1}
-        usesOutlineStorage={false}
-        allowCrossParentTaskMove={false}
-        rows={rowsWithNote}
-        reorderBaseRows={rowsWithNote}
-        scrollY={0}
-        viewportHeight={256}
-        rowHeight={32}
-        selectedTaskIds={new Set()}
-        hoveredTaskId={null}
-        diffMarkedSidebar={null}
-        diffMarkedMilestoneGroupId={null}
-        onSelectTask={vi.fn()}
-        reorderingTaskId={null}
-        reorderingCategoryId={null}
-        reorderingGroupId={null}
-        reorderMarkerY={null}
-        canEditDocument
-        onPreviewTaskReorder={vi.fn()}
-        onCommitTaskReorder={vi.fn()}
-        onPreviewCategoryReorder={vi.fn()}
-        onCommitCategoryReorder={vi.fn()}
-        onPreviewGroupReorder={vi.fn()}
-        onCommitGroupReorder={vi.fn()}
-        onCancelReorder={vi.fn()}
-        milestoneBandHeight={0}
-        milestoneBandLayout={EMPTY_MILESTONE_BAND_LAYOUT}
-        milestones={[]}
-        memberCatalog={null}
-        statuses={BUILTIN_STATUS_ITEMS}
-        rowColors={null}
-        colorScheme="light"
-        onToggleCollapse={vi.fn()}
-        onOpenTaskNote={onOpenTaskNote}
-        onTaskContextMenu={vi.fn()}
-        onHierarchyContextMenu={vi.fn()}
-        onMilestoneGroupContextMenu={vi.fn()}
-        onToggleMilestoneGroupGuideLines={vi.fn()}
-        chartLinkKind={null}
-        onHierarchyDoubleClick={vi.fn()}
-        today="2026-04-01"
-        uiScale={1}
-        sidebarWidth={260}
-        preferredSidebarWidth={260}
-        sidebarWidthMax={null}
-        onSidebarWidthChange={vi.fn()}
-        onSidebarWidthCommit={vi.fn()}
-        onSidebarWidthReset={vi.fn()}
-        onSidebarWidthNudge={vi.fn()}
-        onWheelRows={vi.fn()}
-        sticky={{ draws: [], hiddenIndexes: [], clipTop: 0 }}
-        sidebarColumns={SIDEBAR_COLUMNS_OFF}
-        chartTopBannerHeight={0}
-        explanationOverlay={null}
-      />,
-    );
+    rerenderSidebar({ rows: rowsWithNote });
 
     const chosaFilled = taskRowByName(container, "調査");
     const filledBtn = within(chosaFilled).getByRole("button", {
@@ -686,7 +476,7 @@ describe("Sidebar dom render", () => {
 
   // feature: VIEW-13
   it("shows known status label and unknown status id badge", () => {
-    const { container, rerender } = renderSidebar({
+    const { container, rerenderSidebar } = renderSidebar({
       sidebarColumns: { ...SIDEBAR_COLUMNS_OFF, status: true },
     });
     const chosaKnown = taskRowByName(container, "調査");
@@ -698,65 +488,7 @@ describe("Sidebar dom render", () => {
       { type: "task", task: { ...taskChosa, status: "legacy" }, y: 64 },
       defaultRows[3]!,
     ];
-    rerender(
-      <Sidebar
-        categories={defaultCategories}
-        levelCount={1}
-        usesOutlineStorage={false}
-        allowCrossParentTaskMove={false}
-        rows={legacyRows}
-        reorderBaseRows={legacyRows}
-        scrollY={0}
-        viewportHeight={256}
-        rowHeight={32}
-        selectedTaskIds={new Set()}
-        hoveredTaskId={null}
-        diffMarkedSidebar={null}
-        diffMarkedMilestoneGroupId={null}
-        onSelectTask={vi.fn()}
-        reorderingTaskId={null}
-        reorderingCategoryId={null}
-        reorderingGroupId={null}
-        reorderMarkerY={null}
-        canEditDocument
-        onPreviewTaskReorder={vi.fn()}
-        onCommitTaskReorder={vi.fn()}
-        onPreviewCategoryReorder={vi.fn()}
-        onCommitCategoryReorder={vi.fn()}
-        onPreviewGroupReorder={vi.fn()}
-        onCommitGroupReorder={vi.fn()}
-        onCancelReorder={vi.fn()}
-        milestoneBandHeight={0}
-        milestoneBandLayout={EMPTY_MILESTONE_BAND_LAYOUT}
-        milestones={[]}
-        memberCatalog={null}
-        statuses={BUILTIN_STATUS_ITEMS}
-        rowColors={null}
-        colorScheme="light"
-        onToggleCollapse={vi.fn()}
-        onOpenTaskNote={vi.fn()}
-        onTaskContextMenu={vi.fn()}
-        onHierarchyContextMenu={vi.fn()}
-        onMilestoneGroupContextMenu={vi.fn()}
-        onToggleMilestoneGroupGuideLines={vi.fn()}
-        chartLinkKind={null}
-        onHierarchyDoubleClick={vi.fn()}
-        today="2026-04-01"
-        uiScale={1}
-        sidebarWidth={260}
-        preferredSidebarWidth={260}
-        sidebarWidthMax={null}
-        onSidebarWidthChange={vi.fn()}
-        onSidebarWidthCommit={vi.fn()}
-        onSidebarWidthReset={vi.fn()}
-        onSidebarWidthNudge={vi.fn()}
-        onWheelRows={vi.fn()}
-        sticky={{ draws: [], hiddenIndexes: [], clipTop: 0 }}
-        sidebarColumns={{ ...SIDEBAR_COLUMNS_OFF, status: true }}
-        chartTopBannerHeight={0}
-        explanationOverlay={null}
-      />,
-    );
+    rerenderSidebar({ rows: legacyRows });
 
     const chosaLegacy = taskRowByName(container, "調査");
     const badge = chosaLegacy.querySelector(".status-unknown-badge");
