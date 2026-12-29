@@ -53,6 +53,21 @@ describe("layoutTaskBarInsideLabel", () => {
   // feature: VIEW-12
   it("omits the knockout on a committed bar and still returns the fitting text", () => {
     const measureText = measureFromTable(19, { "確定側の名前": 47 });
+    const tentative = layoutTaskBarInsideLabel({
+      confidence: "tentative",
+      barWidthPx: 102,
+      barHeight: 35,
+      insideText: "確定側の名前",
+      measureText,
+    });
+    expect(tentative.fontSize).toBe(19);
+    expect(tentative.drawnText).toBe("確定側の名前");
+    expect(tentative.textX).toBe(6);
+    expect(tentative.textY).toBe(8);
+    expect(tentative.textWidth).toBe(47);
+    expect(tentative.maxTextWidth).toBe(90);
+    expect(tentative.knockout).toEqual({ x: 2, y: 4, width: 55, height: 27 });
+
     const result = layoutTaskBarInsideLabel({
       confidence: "committed",
       barWidthPx: 102,
@@ -118,6 +133,19 @@ describe("layoutTaskBarInsideLabel", () => {
       "幅が足りない": 40,
       "\u2026": 9,
     });
+    const fitting = layoutTaskBarInsideLabel({
+      confidence: "tentative",
+      barWidthPx: 80,
+      barHeight: 22,
+      insideText: "幅が足りない",
+      measureText,
+    });
+    expect(fitting.fontSize).toBe(12);
+    expect(fitting.drawnText).toBe("幅が足りない");
+    expect(fitting.textWidth).toBe(40);
+    expect(fitting.maxTextWidth).toBe(68);
+    expect(fitting.knockout).toEqual({ x: 4, y: 3, width: 44, height: 16 });
+
     const result = layoutTaskBarInsideLabel({
       confidence: "tentative",
       barWidthPx: 19,
@@ -134,6 +162,22 @@ describe("layoutTaskBarInsideLabel", () => {
 
   // feature: VIEW-12
   it("returns no knockout when the inside label is absent", () => {
+    const presentMeasure = measureFromTable(16, { "内側の名": 36 });
+    const present = layoutTaskBarInsideLabel({
+      confidence: "tentative",
+      barWidthPx: 111,
+      barHeight: 29,
+      insideText: "内側の名",
+      measureText: presentMeasure,
+    });
+    expect(present.fontSize).toBe(16);
+    expect(present.drawnText).toBe("内側の名");
+    expect(present.textX).toBe(6);
+    expect(present.textY).toBe(6.5);
+    expect(present.textWidth).toBe(36);
+    expect(present.maxTextWidth).toBe(99);
+    expect(present.knockout).toEqual({ x: 3, y: 3.5, width: 42, height: 22 });
+
     const measureText: ChartTextMeasure = () => {
       throw new Error("measureText must not be called");
     };
