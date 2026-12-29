@@ -71,7 +71,7 @@ function insideLabelExportInput(
     milestoneId: null,
     ...overrides?.task,
   };
-  const { task: _taskOverride, ...rest } = overrides ?? {};
+  const rest = Object.fromEntries(Object.entries(overrides ?? {}).filter(([key]) => key !== "task"));
   return {
     ...input(),
     timelineStart,
