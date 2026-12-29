@@ -1,8 +1,7 @@
-import { parseDate } from "../../../model/dates";
 import type { Rect } from "./dragDates";
 import { summaryBarWidthPx } from "../../../model/summary";
-import { taskBarWidthPx } from "../../../model/timeline";
 import type { ScheduleId, VisibleRow } from "../../../model/types";
+import { taskBarRectInBody } from "./taskBarLayout";
 
 /** ドラッグ中日付チップの障害物になる、見えているバーの矩形。 */
 export function timelineVisibleBarObstacles(input: {
@@ -47,14 +46,16 @@ export function timelineVisibleBarObstacles(input: {
       continue;
     }
     if (skipTaskIds.has(row.task.id)) continue;
-    const x = dateToX(parseDate(row.task.start));
-    const top = y + (rowHeight - barHeight) / 2;
-    rects.push({
-      x,
-      y: top,
-      width: taskBarWidthPx(row.task, dateToX, pxPerDay),
-      height: barHeight,
-    });
+    rects.push(
+      taskBarRectInBody({
+        task: row.task,
+        viewportRowTop: y,
+        rowHeight,
+        barHeight,
+        pxPerDay,
+        dateToX,
+      }),
+    );
   }
   return rects;
 }
