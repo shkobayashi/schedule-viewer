@@ -164,6 +164,14 @@ export type RenderSidebarOptions = {
   ) => void;
   onCancelReorder?: () => void;
   onWheelRows?: (event: WheelEvent) => void;
+  onSelectTask?: (
+    taskId: ScheduleId,
+    mod: { shiftKey: boolean; metaKey: boolean; ctrlKey: boolean },
+  ) => void;
+  onHierarchyDoubleClick?: (
+    kind: "category" | "group" | "outline",
+    id: ScheduleId,
+  ) => void;
 };
 
 export function sidebarElement(options: RenderSidebarOptions = {}) {
@@ -185,7 +193,7 @@ export function sidebarElement(options: RenderSidebarOptions = {}) {
       hoveredTaskId={null}
       diffMarkedSidebar={null}
       diffMarkedMilestoneGroupId={null}
-      onSelectTask={vi.fn()}
+      onSelectTask={options.onSelectTask ?? vi.fn()}
       reorderingTaskId={options.reorderingTaskId ?? null}
       reorderingCategoryId={options.reorderingCategoryId ?? null}
       reorderingGroupId={options.reorderingGroupId ?? null}
@@ -212,7 +220,7 @@ export function sidebarElement(options: RenderSidebarOptions = {}) {
       onMilestoneGroupContextMenu={vi.fn()}
       onToggleMilestoneGroupGuideLines={vi.fn()}
       chartLinkKind={null}
-      onHierarchyDoubleClick={vi.fn()}
+      onHierarchyDoubleClick={options.onHierarchyDoubleClick ?? vi.fn()}
       today={options.today ?? "2026-04-01"}
       uiScale={options.uiScale ?? 1}
       sidebarWidth={options.sidebarWidth ?? 260}
@@ -245,6 +253,8 @@ const RENDER_SIDEBAR_CALLBACK_KEYS = [
   "onCommitGroupReorder",
   "onCancelReorder",
   "onWheelRows",
+  "onSelectTask",
+  "onHierarchyDoubleClick",
 ] as const satisfies readonly (keyof RenderSidebarOptions)[];
 
 export function renderSidebar(options: RenderSidebarOptions = {}) {

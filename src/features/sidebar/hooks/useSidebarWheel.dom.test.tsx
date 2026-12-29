@@ -81,6 +81,7 @@ describe("useSidebarWheel", () => {
   });
 
   // feature: NAV-01
+  // spec: NAV-01-SIDEBAR-WHEEL
   it("calls onWheelRows for a wheel inside the list viewport", () => {
     const { sidebar, onWheelRows } = mountWheelHook();
 
@@ -90,6 +91,7 @@ describe("useSidebarWheel", () => {
   });
 
   // feature: NAV-01
+  // spec: NAV-01-SIDEBAR-WHEEL
   it("ignores wheel in the header, on the bottom edge, and on the right edge", () => {
     const { sidebar, onWheelRows } = mountWheelHook();
 
@@ -107,6 +109,7 @@ describe("useSidebarWheel", () => {
   });
 
   // feature: NAV-01
+  // spec: NAV-01-SIDEBAR-WHEEL
   it("calls onWheelRows for a wheel on the left edge of the sidebar", () => {
     const { sidebar, onWheelRows } = mountWheelHook();
 
@@ -115,6 +118,7 @@ describe("useSidebarWheel", () => {
   });
 
   // feature: NAV-01
+  // spec: NAV-01-SIDEBAR-WHEEL
   it("does not call onWheelRows after unmount", () => {
     const { sidebar, onWheelRows, unmount } = mountWheelHook();
 

@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { ExplanationOverlayState } from "../../../model/explainOverlay";
 import type { ScheduleId, VisibleRow } from "../../../model/types";
 import {
+  CAT_ID,
   defaultRows,
   guideIndex,
   groupRow,
@@ -19,6 +20,7 @@ import {
   taskChosa,
   taskJissou,
   TASK_CHOSA_ID,
+  TASK_JISSO_ID,
   taskRowByName,
 } from "../../../test/sidebarDomTestHelpers";
 
@@ -358,5 +360,37 @@ describe("Sidebar dom render", () => {
     expect(within(designCollapsed).getByRole("button", { name: "設計 を展開" }).textContent).toBe(
       "▶",
     );
+  });
+
+  // feature: EDIT-01
+  // spec: EDIT-01-SIDEBAR-ROW-SELECT
+  it("selects 実装 on row click and ignores the same row grip", () => {
+    const { container, onSelectTask } = renderSidebar();
+    const jissou = taskRowByName(container, "実装");
+    fireEvent.click(jissou);
+    expect(onSelectTask).toHaveBeenCalledTimes(1);
+    expect(onSelectTask).toHaveBeenCalledWith(TASK_JISSO_ID, {
+      shiftKey: false,
+      metaKey: false,
+      ctrlKey: false,
+    });
+
+    const grip = within(jissou).getByRole("button", { name: "タスクを並べ替える" });
+    fireEvent.click(grip);
+    expect(onSelectTask).toHaveBeenCalledTimes(1);
+  });
+
+  // feature: EDIT-13
+  // spec: EDIT-13-SIDEBAR-HIERARCHY-DBLCLICK
+  it("opens rename on 設計 double click and ignores 実装 double click", () => {
+    const { container, onHierarchyDoubleClick } = renderSidebar();
+    const design = categoryRow(container);
+    fireEvent.doubleClick(design);
+    expect(onHierarchyDoubleClick).toHaveBeenCalledTimes(1);
+    expect(onHierarchyDoubleClick).toHaveBeenCalledWith("category", CAT_ID);
+
+    const jissou = taskRowByName(container, "実装");
+    fireEvent.doubleClick(jissou);
+    expect(onHierarchyDoubleClick).toHaveBeenCalledTimes(1);
   });
 });
