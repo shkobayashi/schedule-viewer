@@ -44,7 +44,7 @@ function createCanvas2dContextStub(measure: ChartTextWidthMeasure): CanvasRender
     lineTo() {},
     stroke() {},
     measureText(text: string) {
-      return { width: measure(text, fontSize) };
+      return { width: measure(text, fontSize) } as unknown as TextMetrics;
     },
   };
   Object.defineProperty(stub, "font", {
@@ -59,7 +59,7 @@ function createCanvas2dContextStub(measure: ChartTextWidthMeasure): CanvasRender
       }
     },
   });
-  return stub as CanvasRenderingContext2D;
+  return stub as unknown as CanvasRenderingContext2D;
 }
 
 function patchCanvas2dMeasure(
@@ -75,7 +75,7 @@ function patchCanvas2dMeasure(
     if (match) {
       fontSize = Number(match[1]);
     }
-    return { width: measure(text, fontSize) };
+    return { width: measure(text, fontSize) } as unknown as TextMetrics;
   };
   const fontDescriptor = Object.getOwnPropertyDescriptor(
     Object.getPrototypeOf(ctx) as CanvasRenderingContext2D,
