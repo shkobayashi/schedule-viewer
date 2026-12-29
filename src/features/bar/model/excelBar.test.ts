@@ -10,9 +10,9 @@ import {
 import {
   EXCEL_DATE_COLUMN_WIDTH_MONTH_PX,
   EXCEL_DATE_COLUMN_WIDTH_PX,
-} from "./exportExcel";
-import { buildExcelTimeColumns } from "./excelTimeColumns";
-import { parseDate } from "./dates";
+} from "../../../model/exportExcel";
+import { buildExcelTimeColumns } from "../../../model/excelTimeColumns";
+import { parseDate } from "../../../model/dates";
 
 describe("excelBar", () => {
   const columns = buildExcelTimeColumns(
@@ -233,6 +233,21 @@ describe("excelBar", () => {
         width,
       ),
     ).toBe(Math.round(dateAreaLeftPx(iso, columns, "month", width)));
+  });
+
+  // feature: EXPORT-01
+  it("maps chartX 80 at 40 px per day to excel x 80 in day view", () => {
+    const timelineStart = parseDate("2026-01-06");
+    expect(
+      mapChartDateXToExcelDateAreaX(
+        80,
+        timelineStart,
+        40,
+        columns,
+        "day",
+        40,
+      ),
+    ).toBe(80);
   });
 
   // feature: EXPORT-01, EDIT-24

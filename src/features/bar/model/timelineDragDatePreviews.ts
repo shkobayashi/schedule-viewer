@@ -1,11 +1,12 @@
+// 責務: 棒と取っ手のドラッグ幾何から、表示用の日付プレビュー列を組み立てる。
 import {
   buildMoveDragPreviews,
   previewDatesForDrag,
   type DragBarGeometry,
   type DragDatePreview,
 } from "./dragDates";
-import { taskBarWidthPx } from "./timeline";
-import type { ScheduleId, VisibleRow } from "./types";
+import { taskBarWidthPx } from "../../../model/timeline";
+import type { ScheduleId, VisibleRow } from "../../../model/types";
 
 /** TaskBar / ResizeHandles のドラッジ幾何から、表示する日付チップ用プレビュー列。 */
 export function buildTimelineDragDatePreviews(input: {

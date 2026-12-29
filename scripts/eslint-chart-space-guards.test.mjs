@@ -72,6 +72,29 @@ const stickyRowsTestFile = "src/features/row/model/stickyRows.test.ts";
 const sidebarFile = "src/components/Sidebar.tsx";
 const timelineChartBodyStageFile =
   "src/components/timeline/TimelineChartBodyStage.tsx";
+const barUseTimelineBarResizeFile =
+  "src/features/bar/hooks/useTimelineBarResize.ts";
+const barDragDatesFile = "src/features/bar/model/dragDates.ts";
+const barDragDatesTestFile = "src/features/bar/model/dragDates.test.ts";
+
+const barProductionTargets = [
+  "src/features/bar/components/TimelineBarResizeHandlePair.tsx",
+  "src/features/bar/components/timelineBarResizeHit.ts",
+  "src/features/bar/components/TimelineDragDateLabels.tsx",
+  "src/features/bar/components/TimelineResizeHandles.tsx",
+  "src/features/bar/components/TimelineTaskBar.tsx",
+  barUseTimelineBarResizeFile,
+  "src/features/bar/hooks/useTimelineDragDates.ts",
+  "src/features/bar/hooks/useTimelineTaskBarMove.ts",
+  barDragDatesFile,
+  "src/features/bar/model/excelBar.ts",
+  "src/features/bar/model/taskBarLayout.ts",
+  "src/features/bar/model/timelineBarResize.ts",
+  "src/features/bar/model/timelineDragCommit.ts",
+  "src/features/bar/model/timelineDragDateChipMetrics.ts",
+  "src/features/bar/model/timelineDragDatePreviews.ts",
+  "src/features/bar/model/timelineVisibleBarObstacles.ts",
+];
 
 describe("chart-space eslint rules (RuleTester)", () => {
   ruleTester.run(
@@ -536,6 +559,27 @@ describe("chart-space eslint rules (eslint.config.js file globs)", () => {
     );
   }
 
+  /** @param {Awaited<ReturnType<ESLint["lintText"]>>} results */
+  function allChartSpaceErrors(results) {
+    return results.flatMap((r) =>
+      r.messages.filter((m) => m.ruleId?.startsWith("chart-space/")),
+    );
+  }
+
+  /**
+   * @param {string} rel
+   */
+  async function assertProductionFileZeroChartSpaceErrors(rel) {
+    const abs = path.join(repoRootResolved, rel);
+    const source = readFileSync(abs, "utf8");
+    const results = await eslint.lintText(source, { filePath: abs });
+    assert.equal(
+      allChartSpaceErrors(results).length,
+      0,
+      `${rel}: ${allChartSpaceErrors(results).map((e) => e.message).join("; ")}`,
+    );
+  }
+
   it("runs scroll rule on milestone band production file", async () => {
     const results = await eslint.lintText("const a = x + scrollX;", {
       filePath: path.join(repoRootResolved, milestoneBandFile),
@@ -711,6 +755,144 @@ describe("chart-space eslint rules (eslint.config.js file globs)", () => {
     );
   });
 
+  // feature: EDIT-03
+  it(
+    "runs chart-space getAbsolutePosition rule on src/features/bar/hooks/useTimelineBarResize.ts",
+    async () => {
+      const filePath = path.join(repoRootResolved, barUseTimelineBarResizeFile);
+      const snippetResults = await eslint.lintText(
+        "const p = node.getAbsolutePosition();",
+        { filePath },
+      );
+      assert.ok(
+        ruleErrors(snippetResults, "chart-space/no-konva-get-absolute-position")
+          .length >= 1,
+      );
+      await assertProductionFileZeroChartSpaceErrors(barUseTimelineBarResizeFile);
+    },
+  );
+
+  // feature: EDIT-02
+  it("runs chart-space px-per-day rule on src/features/bar/model/dragDates.ts", async () => {
+    const filePath = path.join(repoRootResolved, barDragDatesFile);
+    const snippetResults = await eslint.lintText("const d = dx / pxPerDay;", {
+      filePath,
+    });
+    assert.ok(
+      ruleErrors(snippetResults, "chart-space/no-px-per-day-date-math").length >=
+        1,
+    );
+    await assertProductionFileZeroChartSpaceErrors(barDragDatesFile);
+  });
+
+  // feature: EDIT-02
+  it("runs chart-space scroll-y rule on src/features/bar/model/dragDates.ts", async () => {
+    const filePath = path.join(repoRootResolved, barDragDatesFile);
+    const snippetResults = await eslint.lintText("const y = rowY - scrollY;", {
+      filePath,
+    });
+    assert.ok(
+      ruleErrors(snippetResults, "chart-space/no-scroll-y-math-outside-helper")
+        .length >= 1,
+    );
+    await assertProductionFileZeroChartSpaceErrors(barDragDatesFile);
+  });
+
+  // feature: EDIT-02
+  it(
+    "does not run chart-space guards on src/features/bar/model/dragDates.test.ts",
+    async () => {
+      const prodDragPath = path.join(repoRootResolved, barDragDatesFile);
+      const pxProd = await eslint.lintText("const d = dx / pxPerDay;", {
+        filePath: prodDragPath,
+      });
+      assert.ok(
+        ruleErrors(pxProd, "chart-space/no-px-per-day-date-math").length >= 1,
+      );
+      const scrollYProd = await eslint.lintText("const y = rowY - scrollY;", {
+        filePath: prodDragPath,
+      });
+      assert.ok(
+        ruleErrors(scrollYProd, "chart-space/no-scroll-y-math-outside-helper")
+          .length >= 1,
+      );
+      const resizePath = path.join(
+        repoRootResolved,
+        barUseTimelineBarResizeFile,
+      );
+      const absProd = await eslint.lintText(
+        "const p = node.getAbsolutePosition();",
+        { filePath: resizePath },
+      );
+      assert.ok(
+        ruleErrors(absProd, "chart-space/no-konva-get-absolute-position")
+          .length >= 1,
+      );
+
+      const testPath = path.join(repoRootResolved, barDragDatesTestFile);
+      const pxTest = await eslint.lintText("const d = dx / pxPerDay;", {
+        filePath: testPath,
+      });
+      assert.equal(
+        ruleErrors(pxTest, "chart-space/no-px-per-day-date-math").length,
+        0,
+      );
+      const scrollYTest = await eslint.lintText("const y = rowY - scrollY;", {
+        filePath: testPath,
+      });
+      assert.equal(
+        ruleErrors(scrollYTest, "chart-space/no-scroll-y-math-outside-helper")
+          .length,
+        0,
+      );
+      const absTest = await eslint.lintText(
+        "const p = node.getAbsolutePosition();",
+        { filePath: testPath },
+      );
+      assert.equal(
+        ruleErrors(absTest, "chart-space/no-konva-get-absolute-position").length,
+        0,
+      );
+    },
+  );
+
+  // feature: EDIT-02
+  it("does not run chart-space bar rules on Timeline.tsx", async () => {
+    const prodDragPath = path.join(repoRootResolved, barDragDatesFile);
+    const pxProd = await eslint.lintText("const d = dx / pxPerDay;", {
+      filePath: prodDragPath,
+    });
+    assert.ok(
+      ruleErrors(pxProd, "chart-space/no-px-per-day-date-math").length >= 1,
+    );
+
+    const timelinePath = path.join(repoRootResolved, timelineFile);
+    const pxTimeline = await eslint.lintText("const d = dx / pxPerDay;", {
+      filePath: timelinePath,
+    });
+    assert.equal(
+      ruleErrors(pxTimeline, "chart-space/no-px-per-day-date-math").length,
+      0,
+    );
+    const scrollYTimeline = await eslint.lintText("const y = rowY - scrollY;", {
+      filePath: timelinePath,
+    });
+    assert.equal(
+      ruleErrors(scrollYTimeline, "chart-space/no-scroll-y-math-outside-helper")
+        .length,
+      0,
+    );
+    const absTimeline = await eslint.lintText(
+      "const p = node.getAbsolutePosition();",
+      { filePath: timelinePath },
+    );
+    assert.equal(
+      ruleErrors(absTimeline, "chart-space/no-konva-get-absolute-position")
+        .length,
+      0,
+    );
+  });
+
   it("does not run chart-space guards on chart-space test files", async () => {
     const testPath = path.join(
       repoRootResolved,
@@ -744,6 +926,7 @@ describe("chart-space eslint rules (eslint.config.js file globs)", () => {
     "src/features/row/components/TimelineStickyParentRows.tsx",
     "src/features/row/hooks/useStickyRowLayout.ts",
     "src/features/row/hooks/useSidebarRowReorder.ts",
+    ...barProductionTargets,
   ];
 
   it("current repository guard targets have zero chart-space rule errors", async () => {

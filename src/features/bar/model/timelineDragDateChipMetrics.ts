@@ -1,4 +1,5 @@
-import { LAYOUT_HEADER_HEIGHT } from "./layoutSizes";
+// 責務: ヘッダー高さから棒ドラッグ日付チップの文字サイズと余白を求める。
+import { LAYOUT_HEADER_HEIGHT } from "../../../model/layoutSizes";
 
 /** 棒ドラッグ日付チップの typography（ヘッダー高さから求める）。 */
 export function timelineDragDateChipMetrics(headerHeight: number): {

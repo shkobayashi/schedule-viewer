@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { setMcpInProgressGeneration } from "./mcpInProgressInvalidation";
+import { setMcpInProgressGeneration } from "../../../model/mcpInProgressInvalidation";
 import { shouldApplyTimelineDragCommit } from "./timelineDragCommit";
 
 describe("timelineDragCommit", () => {

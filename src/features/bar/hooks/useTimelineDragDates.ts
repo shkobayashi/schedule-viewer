@@ -1,3 +1,4 @@
+// 責務: 棒ドラッグの日付プレビュー状態と Escape 取り消し、障害矩形の配線を扱う。
 import {
   useCallback,
   useEffect,
@@ -10,7 +11,7 @@ import {
 import type { DragBarGeometry, DragDatePreview } from "../model/dragDates";
 import { buildTimelineDragDatePreviews } from "../model/timelineDragDatePreviews";
 import { timelineVisibleBarObstacles } from "../model/timelineVisibleBarObstacles";
-import type { ScheduleId, VisibleRow } from "../model/types";
+import type { ScheduleId, VisibleRow } from "../../../model/types";
 
 type UseTimelineDragDatesOptions = {
   visibleRows: readonly VisibleRow[];

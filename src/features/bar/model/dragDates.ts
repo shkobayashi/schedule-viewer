@@ -1,6 +1,9 @@
-import { addDays, isoDate, parseDate, roundToDay } from "./dates";
-import { isBrokenLink } from "./dependencies";
-import type { ScheduleId } from "./types";
+// 責務: 棒ドラッグの幾何、日付プレビュー、日付チップの配置候補を純粋に計算する。
+import { chartPxToDays } from "../../../shared/chart-space/model/chartDateScale";
+import { contentYToViewportY } from "../../../shared/chart-space/model/chartVerticalMap";
+import { addDays, isoDate, parseDate, roundToDay } from "../../../model/dates";
+import { isBrokenLink } from "../../../model/dependencies";
+import type { ScheduleId } from "../../../model/types";
 
 export type Rect = {
   x: number;
@@ -232,28 +235,6 @@ function fallbackChips(input: {
   return { start, end };
 }
 
-/**
- * 日付チップの大きさ。チャートのズームは見ない。
- * 呼び出し側が、画面の表示倍率を fontSize と余白に掛けて渡す。
- * 実フォントより少し広く見積もり、地が文字からはみ出さないようにする。
- */
-export function dragDateChipSize(
-  text: string,
-  fontSize: number,
-  padX: number,
-  padY: number,
-): { width: number; height: number } {
-  let textWidth = 0;
-  for (const ch of text) {
-    textWidth += ch.charCodeAt(0) > 0xff ? fontSize : fontSize * 0.62;
-  }
-  textWidth += fontSize * 0.25;
-  return {
-    width: Math.ceil(textWidth + padX * 2),
-    height: Math.ceil(fontSize + padY * 2),
-  };
-}
-
 export type DragBarGeometry = {
   taskId: ScheduleId;
   kind: "move" | "start" | "end";
@@ -278,7 +259,7 @@ export function dragMoveDeltaDays(
   nextX: number,
   pxPerDay: number,
 ): number {
-  return Math.round((nextX - originX) / pxPerDay);
+  return Math.round(chartPxToDays(nextX - originX, pxPerDay));
 }
 
 export function datesMovedBy(
@@ -419,7 +400,8 @@ export function buildMoveDragPreviews(
   for (const row of rows) {
     if (!selectedTaskIds.has(row.task.id)) continue;
     const dates = datesMovedBy(row.task, delta);
-    const barTop = row.y - scrollY + (rowHeight - barHeight) / 2;
+    const barTop =
+      contentYToViewportY(row.y, scrollY) + (rowHeight - barHeight) / 2;
     const barWidth = taskBarWidth(row.task);
     const barLeft =
       row.task.id === geometry.taskId

@@ -30,6 +30,14 @@ const rowPublicImportPath =
 const rowPublicModelImportPath =
   "(?:model/rows|model/stickyRows|model/taskOrder|model/groupOrder|model/categoryOrder|model/outlineTaskOrder|model/reorderDragBlock)";
 
+/** 機能外から import してよい bar モジュール（拡張子なし・パスは features/bar/ 以降） */
+const barPublicImportPath =
+  "(?:model/dragDates|model/timelineDragCommit|model/timelineDragDatePreviews|model/timelineDragDateChipMetrics|model/timelineVisibleBarObstacles|model/excelBar|model/taskBarLayout|hooks/useTimelineDragDates|components/TimelineTaskBar|components/TimelineResizeHandles|components/TimelineDragDateLabels|components/timelineBarResizeHit)";
+
+/** 他機能から import してよい bar の公開 model のみ */
+const barPublicModelImportPath =
+  "(?:model/dragDates|model/timelineDragCommit|model/timelineDragDatePreviews|model/timelineDragDateChipMetrics|model/timelineVisibleBarObstacles|model/excelBar|model/taskBarLayout)";
+
 /** 機能外から features/<feature>/ へ import するときの no-restricted-imports パターン */
 function featureExternalImportPattern(featureSlug, publicImportPath, message) {
   return {
@@ -87,6 +95,18 @@ const rowCrossFeatureImportPattern = featureCrossFeatureImportPattern(
   "row",
   rowPublicModelImportPath,
   "他機能から row/ を import するときは公開 model/ のみ（hooks/・components/ は不可。一覧の正は eslint.config.js）",
+);
+
+const barExternalImportPattern = featureExternalImportPattern(
+  "bar",
+  barPublicImportPath,
+  "features/bar の公開モジュール以外は機能外から import しない（一覧の正は eslint.config.js）",
+);
+
+const barCrossFeatureImportPattern = featureCrossFeatureImportPattern(
+  "bar",
+  barPublicModelImportPath,
+  "他機能から bar/ を import するときは公開 model/ のみ（hooks/・components/ は不可。一覧の正は eslint.config.js）",
 );
 
 /** 共有層が機能の hooks / components / operations を import しない */
@@ -168,6 +188,7 @@ export default tseslint.config(
             speechBubbleExternalImportPattern,
             milestoneExternalImportPattern,
             rowExternalImportPattern,
+            barExternalImportPattern,
           ],
         },
       ],
@@ -285,6 +306,7 @@ export default tseslint.config(
             speechBubbleExternalImportPattern,
             milestoneExternalImportPattern,
             rowExternalImportPattern,
+            barExternalImportPattern,
           ],
         },
       ],
@@ -322,6 +344,7 @@ export default tseslint.config(
             speechBubbleExternalImportPattern,
             milestoneExternalImportPattern,
             rowExternalImportPattern,
+            barExternalImportPattern,
           ],
         },
       ],
@@ -343,6 +366,7 @@ export default tseslint.config(
             speechBubbleExternalImportPattern,
             milestoneExternalImportPattern,
             rowExternalImportPattern,
+            barExternalImportPattern,
           ],
         },
       ],
@@ -357,6 +381,7 @@ export default tseslint.config(
           patterns: [
             milestoneCrossFeatureImportPattern,
             rowCrossFeatureImportPattern,
+            barCrossFeatureImportPattern,
           ],
         },
       ],
@@ -371,6 +396,7 @@ export default tseslint.config(
           patterns: [
             speechBubbleCrossFeatureImportPattern,
             rowCrossFeatureImportPattern,
+            barCrossFeatureImportPattern,
           ],
         },
       ],
@@ -385,9 +411,44 @@ export default tseslint.config(
           patterns: [
             speechBubbleCrossFeatureImportPattern,
             milestoneCrossFeatureImportPattern,
+            barCrossFeatureImportPattern,
           ],
         },
       ],
+    },
+  },
+  {
+    files: ["src/features/bar/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            speechBubbleCrossFeatureImportPattern,
+            milestoneCrossFeatureImportPattern,
+            rowCrossFeatureImportPattern,
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/features/bar/**/*.{ts,tsx}"],
+    plugins: {
+      "chart-space": chartSpace,
+    },
+    rules: {
+      "chart-space/no-scroll-x-math-outside-helper": "error",
+      "chart-space/no-scroll-y-math-outside-helper": "error",
+      "chart-space/no-ui-scale-for-coords": "error",
+      "chart-space/no-read-css-scale": "error",
+      "chart-space/no-header-height-literal": "error",
+      "chart-space/no-milestone-header-constants": "error",
+      "chart-space/no-px-per-day-date-math": "error",
+      "chart-space/no-chart-get-bounding-client-rect": "error",
+      "chart-space/no-konva-get-absolute-position": "error",
+      "chart-space/no-dom-chart-header-height": "error",
+      "chart-space/no-milestone-offset-y-math-outside-helper": "error",
     },
   },
   {
@@ -433,6 +494,7 @@ export default tseslint.config(
             milestoneCrossFeatureImportPattern,
             speechBubbleCrossFeatureImportPattern,
             rowCrossFeatureImportPattern,
+            barCrossFeatureImportPattern,
           ],
         },
       ],
@@ -460,6 +522,7 @@ export default tseslint.config(
             milestoneCrossFeatureImportPattern,
             speechBubbleCrossFeatureImportPattern,
             rowCrossFeatureImportPattern,
+            barCrossFeatureImportPattern,
           ],
         },
       ],
@@ -493,6 +556,7 @@ export default tseslint.config(
             milestoneCrossFeatureImportPattern,
             speechBubbleCrossFeatureImportPattern,
             rowCrossFeatureImportPattern,
+            barCrossFeatureImportPattern,
           ],
         },
       ],

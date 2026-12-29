@@ -24,9 +24,11 @@ import {
 } from "./connections";
 import {
   clipTaskBarRectToDate,
-  milestoneDiamondRectInBand,
   taskBarAnchorInBody,
   taskBarRectInBody,
+} from "../features/bar/model/taskBarLayout";
+import {
+  milestoneDiamondRectInBand,
   type TaskBarBodyRect,
 } from "./taskBarLayout";
 import { applyMilestoneEdit } from "../features/milestone/model/milestones";

@@ -11,11 +11,13 @@ import { layoutStickyHeaders } from "../features/row/model/stickyRows";
 import { taskBarWidthPx } from "./timeline";
 import {
   clipTaskBarRectToDate,
+  taskBarAnchorInBody,
+  taskBarRectInBody,
+} from "../features/bar/model/taskBarLayout";
+import {
   dateColumnRectInHeader,
   milestoneBandBlockRectInBand,
   milestoneDiamondRectInBand,
-  taskBarAnchorInBody,
-  taskBarRectInBody,
 } from "./taskBarLayout";
 import {
   layoutVisibleSidebarBubblePaints,
