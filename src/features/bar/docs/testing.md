@@ -6,7 +6,7 @@
 
 1 対 1 が無い本番ファイルは、いまはありません。
 
-`TimelineTaskBar.tsx` と `TimelineResizeHandles.tsx` には、1 対 1 の DOM 試験（`TimelineTaskBar.dom.test.tsx` と `TimelineResizeHandles.dom.test.tsx`）はありますが、棒描画全体を見る 1 対 1 はまだありません。4b で足す予定です。共有取っ手部品は `TimelineBarResizeHandlePair.dom.test.tsx` が対応します。
+`TimelineTaskBar.dom.test.tsx` は、取っ手の有無に加えて、開始 `2026-04-02` の棒のグループ x 10、本体幅 30、進捗 40 の塗り幅 12、短い棒の外側ラベルと長い棒の内側ラベルを見ます。`TimelineResizeHandles.dom.test.tsx` は、取っ手が 2 つあることを先に見てから、同じ開始日のグループ x 10 と隠し背景の幅 30 を見ます。共有取っ手部品は `TimelineBarResizeHandlePair.dom.test.tsx` が対応します。
 
 `test/` 配下の共有ハーネスは、まだタスク棒機能にはありません。
 
