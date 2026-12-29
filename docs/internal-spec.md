@@ -108,13 +108,14 @@ Issue #490 の PR 0–7 と、その後の **カタログ共通化 → `Timeline
 | `GuideDialog.tsx` | 操作の案内（`guideContent.ts` の文） |
 | `ShortcutsDialog.tsx` | ショートカット一覧 |
 | `CommandPalette.tsx` | ⌘/Ctrl+K のコマンドパレット |
-| `Sidebar.tsx` | 左の行、階層の細い縦線（`hierarchyGuide.ts` が見えている行から本数を決める）、マイルストングループ名の行の右クリック、折りたたみ、切れた名前の全文、タスク行のクリック選択とホバー帯、左端の握りのマウントと、並べ替え中の半透明の行または塊の描画。握りドラッグの開始・プレビュー・確定・取り消しは `App.tsx` が `src/features/row/hooks/useSidebarRowReorder.ts` を呼び、`Sidebar.tsx` は渡された結果から握りと半透明塊を描く。説明用半透明は `.explanation-sidebar-veil`（DOM）。示すタスク行は `sidebar-row--explanation-mark` で枠線と `z-index` のみ（y は計算しない）。印に `color` があるときは inline の outline と下敷き、無いときは `kind` 用 CSS。行の組み立ては本ファイル。カテゴリ行・グループ行・見出し行は `src/features/sidebar/components/` の `SidebarHeadingRow.tsx`。名前・握り・折りたたみ三角・一覧幅のリサイズ・ステータス列は `src/features/sidebar/components/` の `SidebarName.tsx`、`RowGrip.tsx`、`CollapseButton.tsx`、`SidebarResizer.tsx`、`StatusSidebarCell.tsx` |
+| `Sidebar.tsx` | 左の行、階層の細い縦線（`hierarchyGuide.ts` が見えている行から本数を決める）、マイルストングループ名の行の右クリック、折りたたみ、切れた名前の全文、タスク行のクリック選択とホバー帯、左端の握りのマウントと、並べ替え中の半透明の行または塊の描画。握りドラッグの開始・プレビュー・確定・取り消しは `App.tsx` が `src/features/row/hooks/useSidebarRowReorder.ts` を呼び、`Sidebar.tsx` は渡された結果から握りと半透明塊を描く。説明用半透明は `.explanation-sidebar-veil`（DOM）。示すタスク行は `sidebar-row--explanation-mark` で枠線と `z-index` のみ（y は計算しない）。印に `color` があるときは inline の outline と下敷き、無いときは `kind` 用 CSS。行の組み立ては本ファイル。カテゴリ行・グループ行・見出し行は `src/features/sidebar/components/` の `SidebarHeadingRow.tsx`。タスク行は `src/features/sidebar/components/` の `SidebarTaskRow.tsx`。名前は `src/features/sidebar/components/` の `SidebarName.tsx`。一覧幅のリサイズは `src/features/sidebar/components/` の `SidebarResizer.tsx`。握り・折りたたみ三角・ステータス列・階層の縦線・ノートボタンは、見出し行とタスク行がそれぞれのファイルから読む |
 | `SidebarName.tsx` | 左一覧の行名、階層行の進捗表示、タスク行の TODO 件数（`src/features/sidebar/components/`） |
 | `RowGrip.tsx` | 左一覧の行左端の握り（`src/features/sidebar/components/`） |
 | `CollapseButton.tsx` | 階層行の折りたたみ三角と展開・折りたたみの読み上げ名（`src/features/sidebar/components/`） |
 | `SidebarResizer.tsx` | 左一覧の幅境界のドラッグ・キー・ダブルクリック（`src/features/sidebar/components/`） |
 | `StatusSidebarCell.tsx` | ステータス列の表示名、または一覧に無い id の札（`src/features/sidebar/components/`） |
 | `SidebarHeadingRow.tsx` | カテゴリ行、グループ行、見出し行（`src/features/sidebar/components/`） |
+| `SidebarTaskRow.tsx` | タスク行（`src/features/sidebar/components/`） |
 | `Timeline.tsx` | チャート全体の配線（T5 後おおよそ 738 行）。日付ヘッダー Stage は `TimelineHeaderPanel`、本体 Konva Stage は `TimelineChartBodyStage`。ポインターの当たりは `useTimelinePointer`。親バー・タスクバー・選択時リサイズは T2。ドラッグ日付チップ・前後の線・接続アーク・系統プレビューと pan／系統ジェスチャは T3。説明は T4（各 Stage 最上段の `ExplanationKonvaVeilLayer.tsx`、VIEW-16 の短い文の吹き出しは `TimelineExplanationBalloons.tsx`）。`.timeline-body` 内で `TimelineChartBodyStage` の直後・`TimelineBodyExplanationBalloons` の直前に、保存した吹き出し用のホストを重ねる（部品は `src/features/speech-bubble/`）。背景・固定親行・イナズマ・本体ガイド・スペース pan・マイルストンホバーは T5 |
 | `TimelineChartBodyStage.tsx` | チャート本体の Konva `Stage` と Layer 束（T5） |
 | `TimelineBodyBackground.tsx` | `buildTimelineBodyBackgroundContent` — 行の色塗り・グリッド・横罫（T5） |
