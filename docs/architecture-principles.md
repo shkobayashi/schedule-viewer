@@ -155,7 +155,7 @@ ft-map の生成・検査用 npm コマンドは、汎用名 `npm run generate:f
 
 対象のフォルダ全体ガードでは、矩形取得の名前とヘッダー高さの 40 / 48 は、形ではなく名前・値そのものを禁止する。
 
-移行は4本の PR に分ける。PR 1 は骨格、寸法の一本化、ヘッダー高さ 40px（画面と書き出し）、Konva の横ドラッグ拘束とマイルストン横ドラッグの跳び修正である。PR 2 は日付と座標の変換である。PR 3 は DOM 重ね部品（`layoutChartDomOverlay`、`ChartSpaceProvider`、`ChartDomOverlay`）、クライアント・縦の変換、画面矩形の E2E ヘルパーと表駆動の overlay 行列 spec を入れた。既存の吹き出しなどは移していない。`ChartSpaceProvider` は本番の Timeline にはまだ載せていない。PR 4 はマイルストン帯の移行と ESLint ガードである。吹き出し、説明モード、タスクバーは、それぞれの機能切り出し時に移す。
+移行は4本の PR に分ける。PR 1 は骨格、寸法の一本化、ヘッダー高さ 40px（画面と書き出し）、Konva の横ドラッグ拘束とマイルストン横ドラッグの跳び修正である。PR 2 は日付と座標の変換である。PR 3 は DOM 重ね部品（`layoutChartDomOverlay`、`ChartSpaceProvider`、`ChartDomOverlay`）、クライアント・縦の変換、画面矩形の E2E ヘルパーと表駆動の overlay 行列 spec を入れた。既存の吹き出しなどは移していない。`ChartSpaceProvider` は本番の Timeline にはまだ載せていない。PR 4 はマイルストン帯の移行と ESLint ガードである。吹き出しとタスクバーは `src/features/` へ移して chart-space の変換を使う。説明モードは chart-space へ移していない。
 
 画面上の位置の換算（日付↔x、スクロール、ヘッダー、倍率、Stage 位置）は chart-space の変換だけが行い、関数・`Number()`・`Math.max`・オブジェクト経由などで包んで回避しない。
 
