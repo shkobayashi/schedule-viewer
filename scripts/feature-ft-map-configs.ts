@@ -88,59 +88,9 @@ export const milestoneFtMapConfig: FeatureFtMapConfig = {
   parseFailureLabel: "milestone ft-map parse failed",
 };
 
-export const ROW_OUTSIDE_MAIN_FT_FILES = [
-  "src/features/row/model/rows.test.ts",
-  "src/features/row/model/stickyRows.test.ts",
-  "src/features/row/model/taskOrder.test.ts",
-  "src/features/row/model/groupOrder.test.ts",
-  "src/features/row/model/categoryOrder.test.ts",
-  "src/features/row/model/outlineTaskOrder.test.ts",
-  "src/features/row/model/reorderDragBlock.test.ts",
-  "src/features/row/hooks/useStickyRowLayout.test.ts",
-  "src/features/row/hooks/useSidebarRowReorder.test.ts",
-] as const;
-
-const ROW_OUTSIDE_MAIN_FT_DOC_CHECKS: FeatureFtMapConfig["outsideMainFtDocChecks"] = [
-  {
-    rel: "src/features/row/AGENTS.md",
-    needles: ["`feature-tests/` の外でも主 FT として走査する試験"],
-  },
-  {
-    rel: "src/features/row/docs/testing.md",
-    needles: ["`feature-tests/` の外でも主 FT として走査する試験"],
-  },
-  { rel: "docs/architecture-principles.md", needles: ["行でも **実装済み**"] },
-  {
-    rel: "docs/development.md",
-    needles: ["npm run generate:feature-ft-map", "npm run check:feature-ft-map"],
-  },
-  { rel: "docs/test-spec.md", needles: ["行 FT 対応表"] },
-  {
-    rel: "docs/agents-doc-update-map.md",
-    needles: ["`feature-tests/` 外の主 FT 9 ファイル"],
-  },
-];
-
-export const rowFtMapConfig: FeatureFtMapConfig = {
-  featureId: "row",
-  specUnitsRel: "src/features/row/docs/spec-units.json",
-  ftMapRel: "src/features/row/docs/ft-map.md",
-  featureTestsDir: "src/features/row/feature-tests",
-  guardsDirRel: "src/features/row/guards",
-  outsideMainFtFiles: ROW_OUTSIDE_MAIN_FT_FILES,
-  outsideMainFtDocChecks: ROW_OUTSIDE_MAIN_FT_DOC_CHECKS,
-  generateNpmScript: "generate:feature-ft-map",
-  checkNpmScript: "check:feature-ft-map",
-  testingMdRel: "testing.md",
-  validateFivePlaces: false,
-  successLogLabel: "row ft-map OK",
-  parseFailureLabel: "row ft-map parse failed",
-};
-
 const configsByFeatureId = new Map<string, FeatureFtMapConfig>([
   [speechBubbleFtMapConfig.featureId, speechBubbleFtMapConfig],
   [milestoneFtMapConfig.featureId, milestoneFtMapConfig],
-  [rowFtMapConfig.featureId, rowFtMapConfig],
 ]);
 
 export function getFeatureFtMapConfig(featureId: string): FeatureFtMapConfig | undefined {

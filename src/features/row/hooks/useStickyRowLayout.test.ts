@@ -105,7 +105,6 @@ describe("useStickyRowLayout", () => {
   });
 
   // feature: NAV-01
-  // spec: NAV-01-STICKY-CATEGORY-GROUP
   it("returns concrete sticky draws after a short scroll", () => {
     const { result } = layoutWithScrollY(16);
     expect(result.current.draws).toEqual([

@@ -108,7 +108,6 @@ describe("reorderDragBlockRows", () => {
   });
 
   // feature: EDIT-15
-  // spec: EDIT-15-INSERT-AND-BLOCK
   it("is a single task row for task drags", () => {
     const rows = expandedRows();
     const block = reorderDragBlockRows(rows, "task", baseTask.id);
