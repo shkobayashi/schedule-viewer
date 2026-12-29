@@ -111,6 +111,22 @@ test("collectAgentDocRelPaths includes chart-space AGENTS.md when present", () =
   assert.ok(rels.includes("src/shared/chart-space/AGENTS.md"));
 });
 
+test("collectAgentDocRelPaths includes shared AGENTS.md when present", () => {
+  const root = tempRepoRoot();
+  writeMinimalAgentDocRoot(root);
+  fs.mkdirSync(path.join(root, ".cursor/skills"), { recursive: true });
+  assert.ok(
+    !collectAgentDocRelPaths(root).includes("src/shared/AGENTS.md"),
+  );
+  fs.mkdirSync(path.join(root, "src/shared"), { recursive: true });
+  fs.writeFileSync(
+    path.join(root, "src/shared/AGENTS.md"),
+    "shared agents stub\n",
+  );
+  const rels = collectAgentDocRelPaths(root);
+  assert.ok(rels.includes("src/shared/AGENTS.md"));
+});
+
 test("collectAgentDocRelPaths includes feature-notes and skill-root reference.md", () => {
   const root = tempRepoRoot();
   writeMinimalAgentDocRoot(root);
@@ -505,6 +521,24 @@ test("collectAgentsSizeErrors fails when chart-space AGENTS.md exceeds 16000 byt
     errors.some(
       (e) =>
         e.startsWith("src/shared/chart-space/AGENTS.md:") &&
+        e.includes("16000"),
+    ),
+    errors.join("; "),
+  );
+});
+
+test("collectAgentsSizeErrors fails when shared AGENTS.md exceeds 16000 bytes", () => {
+  const root = tempRepoRoot();
+  fs.mkdirSync(path.join(root, "src/shared"), { recursive: true });
+  fs.writeFileSync(
+    path.join(root, "src/shared/AGENTS.md"),
+    asciiBytes(16001),
+  );
+  const errors = collectAgentsSizeErrors(root);
+  assert.ok(
+    errors.some(
+      (e) =>
+        e.startsWith("src/shared/AGENTS.md:") &&
         e.includes("16000"),
     ),
     errors.join("; "),

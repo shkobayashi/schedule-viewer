@@ -115,6 +115,11 @@ export function collectAgentDocRelPaths(root) {
     }
   }
 
+  const sharedAgentsRel = "src/shared/AGENTS.md";
+  if (fs.existsSync(path.join(root, sharedAgentsRel))) {
+    relPaths.push(sharedAgentsRel);
+  }
+
   const chartSpaceAgentsRel = "src/shared/chart-space/AGENTS.md";
   if (fs.existsSync(path.join(root, chartSpaceAgentsRel))) {
     relPaths.push(chartSpaceAgentsRel);
@@ -146,6 +151,10 @@ export function collectAgentsMdRelPaths(root) {
       }
     }
   }
+  const sharedRel = "src/shared/AGENTS.md";
+  if (fs.existsSync(path.join(root, sharedRel))) {
+    relPaths.push(sharedRel);
+  }
   const chartSpaceRel = "src/shared/chart-space/AGENTS.md";
   if (fs.existsSync(path.join(root, chartSpaceRel))) {
     relPaths.push(chartSpaceRel);
@@ -168,6 +177,9 @@ export function agentsMdMaxBytes(relPath) {
     relPath.startsWith("src/features/") &&
     relPath.endsWith("/AGENTS.md")
   ) {
+    return FEATURE_AGENTS_MAX_BYTES;
+  }
+  if (relPath === "src/shared/AGENTS.md") {
     return FEATURE_AGENTS_MAX_BYTES;
   }
   if (relPath === "src/shared/chart-space/AGENTS.md") {
