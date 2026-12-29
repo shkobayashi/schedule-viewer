@@ -1,0 +1,609 @@
+// 責務: 左一覧の行、階層の縦線、折りたたみ、選択、握りと並べ替えゴースト、一覧の幅変更を描画する。
+import {
+  useMemo,
+  useRef,
+  type CSSProperties,
+  type RefObject,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
+import {
+  shouldSidebarMilestoneGroupToggle,
+  shouldSidebarTaskRowSelect,
+} from "../../../model/chartLinkMode";
+import type { SidebarColumnsPreference } from "../../../model/viewPreferences";
+import type { Member, MemberId } from "../../../model/memberTypes";
+import type { StatusItem } from "../../../model/statusCatalog";
+import type { ColorItem } from "../../../model/colorCatalog";
+import type { ResolvedColorScheme } from "../../../model/palette";
+import { contentYToViewportY } from "../../../shared/chart-space/model/chartVerticalMap";
+import { useSidebarWheel } from "../hooks/useSidebarWheel";
+import {
+  sidebarAssigneeColumnChars,
+  sidebarStatusColumnChars,
+} from "../model/columnChars";
+import {
+  sidebarContentHeight,
+  visibleSidebarRowEntries,
+} from "../model/visibleRows";
+import {
+  HIERARCHY_GUIDE_RAIL_WIDTH_PX,
+  SIDEBAR_ROW_GRIP_WIDTH_PX,
+  hierarchyGuideSpecsForRows,
+} from "../../../model/hierarchyGuide";
+import {
+  explanationSidebarMarkByMilestoneGroup,
+  explanationSidebarMarkByTask,
+  type ExplanationSidebarMarkDisplay,
+} from "../../../model/explainOverlayLayout";
+import {
+  explanationMarkHaloStroke,
+  explanationMarkRingDashStyle,
+} from "../../../model/explanationMarkColor";
+import {
+  explanationOverlayActive,
+  type ExplanationOverlayState,
+} from "../../../model/explainOverlay";
+import { isExplanationTrialVisibleRow } from "../../../model/explainOverlayPatterns";
+import { paletteFor } from "../../../model/palette";
+import { NameLabel } from "./SidebarName";
+import { TaskSidebarRow } from "./SidebarTaskRow";
+import {
+  CategorySidebarRow,
+  HierarchySidebarRow,
+  OutlineHierarchySidebarRow,
+} from "./SidebarHeadingRow";
+import { SidebarResizer } from "./SidebarResizer";
+import { SidebarDragGhost } from "./SidebarDragGhost";
+import type { StickyLayout } from "../../row/model/stickyRows";
+import type { DiffSidebarMark } from "../../../model/diffNavigation";
+import type {
+  Milestone,
+  ScheduleId,
+  VisibleRow,
+} from "../../../model/types";
+type SidebarProps = {
+  viewportRef: RefObject<HTMLDivElement | null>;
+  beginRowDrag: (
+    kind: "category" | "group" | "task",
+    id: ScheduleId,
+    event: ReactPointerEvent<HTMLDivElement>,
+  ) => void;
+  reorderAllowed: (kind: "category" | "group" | "task", id: ScheduleId) => boolean;
+  dragGhost: {
+    kind: "category" | "group" | "task";
+    id: ScheduleId;
+    top: number;
+  } | null;
+  isRowHiddenByDragGhost: (row: VisibleRow) => boolean;
+  onViewportLostPointerCapture: (pointerId: number) => void;
+  rows: VisibleRow[];
+  scrollY: number;
+  viewportHeight: number;
+  rowHeight: number;
+  selectedTaskIds: ReadonlySet<ScheduleId>;
+  hoveredTaskId: ScheduleId | null;
+  diffMarkedSidebar: DiffSidebarMark | null;
+  diffMarkedMilestoneGroupId: ScheduleId | null;
+  onSelectTask: (
+    taskId: ScheduleId,
+    mod: { shiftKey: boolean; metaKey: boolean; ctrlKey: boolean },
+  ) => void;
+  reorderingTaskId: ScheduleId | null;
+  reorderingCategoryId: ScheduleId | null;
+  reorderingGroupId: ScheduleId | null;
+  reorderMarkerY: number | null;
+  milestoneBandHeight: number;
+  milestoneBandLayout: import("../../milestone/model/milestoneBandLayout").MilestoneBandLayout;
+  milestones: Milestone[];
+  memberCatalog: Map<MemberId, Member> | null;
+  statuses: readonly StatusItem[];
+  rowColors: readonly ColorItem[] | null;
+  colorScheme: ResolvedColorScheme;
+  onToggleCollapse: (key: string) => void;
+  onOpenTaskNote: (taskId: ScheduleId) => void;
+  onTaskContextMenu: (taskId: ScheduleId, x: number, y: number) => void;
+  onHierarchyContextMenu: (
+    kind: "category" | "group" | "outline",
+    id: ScheduleId,
+    x: number,
+    y: number,
+  ) => void;
+  onMilestoneGroupContextMenu: (
+    groupId: ScheduleId,
+    x: number,
+    y: number,
+  ) => void;
+  onToggleMilestoneGroupGuideLines: (groupId: ScheduleId) => void;
+  chartLinkKind: import("../../../model/chartLinkMode").ChartLinkKind | null;
+  onChartLinkTargetClick?: (taskId: ScheduleId) => void;
+  onHierarchyDoubleClick: (
+    kind: "category" | "group" | "outline",
+    id: ScheduleId,
+  ) => void;
+  today: string;
+  uiScale: number;
+  sidebarWidth: number;
+  preferredSidebarWidth: number;
+  sidebarWidthMax: number | null;
+  onSidebarWidthChange: (unscaled: number) => void;
+  onSidebarWidthCommit: () => void;
+  onSidebarWidthReset: () => void;
+  onSidebarWidthNudge: (delta: number) => void;
+  onWheelRows: (event: WheelEvent) => void;
+  sticky: StickyLayout;
+  sidebarColumns: SidebarColumnsPreference;
+  chartTopBannerHeight: number;
+  explanationOverlay?: ExplanationOverlayState | null;
+};
+
+export function Sidebar({
+  viewportRef,
+  beginRowDrag,
+  reorderAllowed,
+  dragGhost,
+  isRowHiddenByDragGhost,
+  onViewportLostPointerCapture,
+  rows,
+  scrollY,
+  viewportHeight,
+  rowHeight,
+  selectedTaskIds,
+  hoveredTaskId,
+  diffMarkedSidebar,
+  diffMarkedMilestoneGroupId,
+  onSelectTask,
+  reorderingTaskId,
+  reorderingCategoryId,
+  reorderingGroupId,
+  reorderMarkerY,
+  milestoneBandHeight,
+  milestoneBandLayout,
+  milestones,
+  memberCatalog,
+  statuses,
+  rowColors,
+  colorScheme,
+  onToggleCollapse,
+  onOpenTaskNote,
+  onTaskContextMenu,
+  onHierarchyContextMenu,
+  onMilestoneGroupContextMenu,
+  onToggleMilestoneGroupGuideLines,
+  chartLinkKind,
+  onChartLinkTargetClick,
+  onHierarchyDoubleClick,
+  today,
+  uiScale,
+  sidebarWidth,
+  preferredSidebarWidth,
+  sidebarWidthMax,
+  onSidebarWidthChange,
+  onSidebarWidthCommit,
+  onSidebarWidthReset,
+  onSidebarWidthNudge,
+  onWheelRows,
+  sticky,
+  sidebarColumns,
+  chartTopBannerHeight,
+  explanationOverlay = null,
+}: SidebarProps) {
+  const sidebarRef = useRef<HTMLDivElement>(null);
+  const hiddenIndexes = sticky.hiddenIndexes;
+  const guideSpecs = useMemo(() => hierarchyGuideSpecsForRows(rows), [rows]);
+  const visibleRowEntries = useMemo(
+    () =>
+      visibleSidebarRowEntries(
+        rows,
+        hiddenIndexes,
+        rowHeight,
+        scrollY,
+        viewportHeight,
+      ),
+    [hiddenIndexes, rows, rowHeight, scrollY, viewportHeight],
+  );
+
+  const assigneeChars = useMemo(
+    () => sidebarAssigneeColumnChars(rows, memberCatalog),
+    [memberCatalog, rows],
+  );
+
+  const statusChars = useMemo(
+    () => sidebarStatusColumnChars(rows, statuses),
+    [rows, statuses],
+  );
+
+  const contentHeight = useMemo(
+    () => sidebarContentHeight(rows, rowHeight),
+    [rowHeight, rows],
+  );
+
+  useSidebarWheel({ sidebarRef, viewportRef, onWheelRows });
+
+  const explanationActive = explanationOverlayActive(explanationOverlay);
+  const sidebarMarksByTask = useMemo(() => {
+    if (!explanationActive) {
+      return new Map<ScheduleId, ExplanationSidebarMarkDisplay>();
+    }
+    return explanationSidebarMarkByTask(explanationOverlay!.marks);
+  }, [explanationActive, explanationOverlay]);
+
+  const sidebarMarksByMilestoneGroup = useMemo(() => {
+    if (!explanationActive) {
+      return new Map<ScheduleId, ExplanationSidebarMarkDisplay>();
+    }
+    return explanationSidebarMarkByMilestoneGroup(explanationOverlay!.marks);
+  }, [explanationActive, explanationOverlay]);
+
+  const rowStyle = (y: number): CSSProperties => ({
+    position: "absolute",
+    left: 0,
+    right: 0,
+    top: y,
+    height: rowHeight,
+  });
+
+  const explanationPalette = useMemo(
+    () => (explanationActive ? paletteFor(colorScheme).css : null),
+    [colorScheme, explanationActive],
+  );
+
+  return (
+    <div
+      className="sidebar"
+      ref={sidebarRef}
+      style={
+        explanationActive && explanationPalette
+          ? ({
+              ["--explanation-mark-change-ring" as string]:
+                explanationPalette.explanationMarkChangeRing,
+              ["--explanation-mark-ask-ring" as string]:
+                explanationPalette.explanationMarkAskRing,
+            } as CSSProperties)
+          : undefined
+      }
+    >
+      {chartTopBannerHeight > 0 ? (
+        <div
+          className="sidebar-chart-banner-spacer"
+          style={{ height: chartTopBannerHeight }}
+          aria-hidden="true"
+        />
+      ) : null}
+      <div className="sidebar-header">WBS / タスク</div>
+      {milestoneBandHeight > 0 ? (
+        <div
+          className="sidebar-milestone-groups"
+          style={{ height: milestoneBandHeight }}
+        >
+          {milestoneBandLayout.blocks.map((block) => {
+            const explanationMark = sidebarMarksByMilestoneGroup.get(
+              block.group.id,
+            );
+            let milestoneMarkClass = "";
+            const milestoneRowStyle: CSSProperties = { height: block.height };
+            if (explanationMark != null) {
+              milestoneMarkClass = " sidebar-milestones--explanation-mark";
+              if (explanationMark.color == null) {
+                milestoneMarkClass += ` sidebar-milestones--explanation-mark-${explanationMark.kind}`;
+              } else {
+                const { outlineStyle } = explanationMarkRingDashStyle(
+                  explanationMark.kind,
+                );
+                const halo = explanationMarkHaloStroke(explanationMark.color);
+                milestoneRowStyle.outline = `2px ${outlineStyle} ${explanationMark.color}`;
+                milestoneRowStyle.outlineOffset = -2;
+                milestoneRowStyle.boxShadow = `0 0 0 1px ${halo}`;
+                milestoneRowStyle.zIndex = 2;
+              }
+            }
+            return (
+            <div
+              key={block.group.id}
+              className={`sidebar-milestones${diffMarkedMilestoneGroupId === block.group.id ? " hovered" : ""}${milestoneMarkClass}`}
+              style={milestoneRowStyle}
+              onClick={(event) => {
+                if (!shouldSidebarMilestoneGroupToggle(chartLinkKind)) return;
+                if (event.button !== 0) return;
+                if (event.detail === 2) return;
+                onToggleMilestoneGroupGuideLines(block.group.id);
+              }}
+              onContextMenu={(event) => {
+                event.preventDefault();
+                onMilestoneGroupContextMenu(
+                  block.group.id,
+                  event.clientX,
+                  event.clientY,
+                );
+              }}
+            >
+              <NameLabel text={block.group.name} />
+            </div>
+            );
+          })}
+        </div>
+      ) : null}
+      {explanationActive && explanationPalette ? (
+        <div
+          className="explanation-sidebar-veil"
+          style={{
+            top: chartTopBannerHeight,
+            background: explanationPalette.explanationVeil,
+          }}
+          data-explanation-overlay=""
+          aria-hidden
+        />
+      ) : null}
+      <div
+        className="sidebar-viewport"
+        ref={viewportRef}
+        style={{
+          ["--guide-rail" as string]: String(HIERARCHY_GUIDE_RAIL_WIDTH_PX),
+          ["--sidebar-grip-width" as string]: String(SIDEBAR_ROW_GRIP_WIDTH_PX),
+        }}
+        onLostPointerCapture={(event) => {
+          if (event.target !== event.currentTarget) return;
+          onViewportLostPointerCapture(event.pointerId);
+        }}
+      >
+        <div
+          className="sidebar-rows"
+          style={{
+            height: contentHeight,
+            transform: `translateY(${contentYToViewportY(0, scrollY)}px)`,
+            "--assignee-chars": String(assigneeChars),
+            "--status-chars": String(statusChars),
+          } as CSSProperties}
+        >
+          {visibleRowEntries.map(({ row, index }) => {
+            const guideSpec = guideSpecs[index]!;
+            if (row.type === "category") {
+              return (
+                <CategorySidebarRow
+                  key={`category-${row.id}`}
+                  row={row}
+                  guideSpec={guideSpec}
+                  top={row.y}
+                  rowHeight={rowHeight}
+                  hovered={
+                    diffMarkedSidebar?.type === "category" &&
+                    diffMarkedSidebar.id === row.id
+                  }
+                  reordering={
+                    row.id === reorderingCategoryId || isRowHiddenByDragGhost(row)
+                  }
+                  canReorder={reorderAllowed("category", row.id)}
+                  onToggleCollapse={onToggleCollapse}
+                  onHierarchyContextMenu={onHierarchyContextMenu}
+                  onHierarchyDoubleClick={onHierarchyDoubleClick}
+                  onGripPointerDown={(event) =>
+                    beginRowDrag("category", row.id, event)
+                  }
+                />
+              );
+            }
+            if (row.type === "hierarchy") {
+              return (
+                <OutlineHierarchySidebarRow
+                  key={`hierarchy-${row.id}`}
+                  row={row}
+                  guideSpec={guideSpec}
+                  top={row.y}
+                  rowHeight={rowHeight}
+                  reordering={isRowHiddenByDragGhost(row)}
+                  canReorder={false}
+                  onToggleCollapse={onToggleCollapse}
+                  onHierarchyContextMenu={onHierarchyContextMenu}
+                  onHierarchyDoubleClick={onHierarchyDoubleClick}
+                />
+              );
+            }
+            if (row.type === "group") {
+              return (
+                <HierarchySidebarRow
+                  key={`group-${row.id}`}
+                  row={row}
+                  guideSpec={guideSpec}
+                  top={row.y}
+                  rowHeight={rowHeight}
+                  hovered={
+                    diffMarkedSidebar?.type === "group" &&
+                    diffMarkedSidebar.id === row.id
+                  }
+                  reordering={
+                    row.id === reorderingGroupId || isRowHiddenByDragGhost(row)
+                  }
+                  canReorder={reorderAllowed("group", row.id)}
+                  onToggleCollapse={onToggleCollapse}
+                  onHierarchyContextMenu={onHierarchyContextMenu}
+                  onHierarchyDoubleClick={onHierarchyDoubleClick}
+                  onGripPointerDown={(event) => beginRowDrag("group", row.id, event)}
+                />
+              );
+            }
+            if (isExplanationTrialVisibleRow(row)) {
+              return (
+                <TaskSidebarRow
+                  key={`trial-task-${row.task.id}`}
+                  task={row.task}
+                  guideSpec={guideSpec}
+                  top={row.y}
+                  rowHeight={rowHeight}
+                  selected={false}
+                  hovered={false}
+                  reordering={false}
+                  canReorder={false}
+                  readOnly
+                  explanationTrial={row.explanationTrial}
+                  today={today}
+                  milestones={milestones}
+                  memberCatalog={memberCatalog}
+                  statuses={statuses}
+                  rowColors={rowColors}
+                  colorScheme={colorScheme}
+                  onOpenTaskNote={() => {}}
+                  onTaskContextMenu={() => {}}
+                  onSelect={() => {}}
+                  onGripPointerDown={() => {}}
+                  sidebarColumns={sidebarColumns}
+                  explanationMark={sidebarMarksByTask.get(row.task.id)}
+                />
+              );
+            }
+            return (
+              <TaskSidebarRow
+                key={`task-${row.task.id}`}
+                task={row.task}
+                guideSpec={guideSpec}
+                top={row.y}
+                rowHeight={rowHeight}
+                selected={selectedTaskIds.has(row.task.id)}
+                hovered={
+                  row.task.id === hoveredTaskId ||
+                  (diffMarkedSidebar?.type === "task" &&
+                    diffMarkedSidebar.id === row.task.id)
+                }
+                reordering={
+                  row.task.id === reorderingTaskId || isRowHiddenByDragGhost(row)
+                }
+                onSelect={(event) => {
+                  if (
+                    !shouldSidebarTaskRowSelect(
+                      chartLinkKind,
+                      onChartLinkTargetClick,
+                    )
+                  ) {
+                    onChartLinkTargetClick!(row.task.id);
+                    return;
+                  }
+                  onSelectTask(row.task.id, {
+                    shiftKey: event.shiftKey,
+                    metaKey: event.metaKey,
+                    ctrlKey: event.ctrlKey,
+                  });
+                }}
+                canReorder={reorderAllowed("task", row.task.id)}
+                today={today}
+                milestones={milestones}
+                memberCatalog={memberCatalog}
+                statuses={statuses}
+                rowColors={rowColors}
+                colorScheme={colorScheme}
+                onOpenTaskNote={() => onOpenTaskNote(row.task.id)}
+                onTaskContextMenu={(x, y) => onTaskContextMenu(row.task.id, x, y)}
+                onGripPointerDown={(event) => beginRowDrag("task", row.task.id, event)}
+                sidebarColumns={sidebarColumns}
+                explanationMark={sidebarMarksByTask.get(row.task.id)}
+              />
+            );
+          })}
+          {reorderMarkerY != null ? (
+            <div
+              className="sidebar-reorder-marker"
+              style={rowStyle(reorderMarkerY)}
+              aria-hidden="true"
+            />
+          ) : null}
+        </div>
+        <div className="sidebar-sticky">
+          {sticky.draws.map((draw) => {
+            const row = rows[draw.index];
+            if (
+              row == null ||
+              (row.type !== "category" &&
+                row.type !== "group" &&
+                row.type !== "hierarchy")
+            ) {
+              return null;
+            }
+            const clipHeight = draw.clipBottom - draw.clipTop;
+            const top = draw.top - draw.clipTop;
+            return (
+              <div
+                key={draw.index}
+                className="sidebar-sticky-clip"
+                style={{ top: draw.clipTop, height: clipHeight }}
+              >
+                {row.type === "hierarchy" ? (
+                  <OutlineHierarchySidebarRow
+                    row={row}
+                    guideSpec={guideSpecs[draw.index]!}
+                    top={top}
+                    rowHeight={rowHeight}
+                    reordering={isRowHiddenByDragGhost(row)}
+                    canReorder={false}
+                    onToggleCollapse={onToggleCollapse}
+                    onHierarchyContextMenu={onHierarchyContextMenu}
+                    onHierarchyDoubleClick={onHierarchyDoubleClick}
+                  />
+                ) : row.type === "category" ? (
+                  <CategorySidebarRow
+                    row={row}
+                    guideSpec={guideSpecs[draw.index]!}
+                    top={top}
+                    rowHeight={rowHeight}
+                    hovered={false}
+                    reordering={
+                    row.id === reorderingCategoryId || isRowHiddenByDragGhost(row)
+                  }
+                    canReorder={reorderAllowed("category", row.id)}
+                    onToggleCollapse={onToggleCollapse}
+                    onHierarchyContextMenu={onHierarchyContextMenu}
+                    onHierarchyDoubleClick={onHierarchyDoubleClick}
+                    onGripPointerDown={(event) =>
+                      beginRowDrag("category", row.id, event)
+                    }
+                  />
+                ) : (
+                  <HierarchySidebarRow
+                    row={row}
+                    guideSpec={guideSpecs[draw.index]!}
+                    top={top}
+                    rowHeight={rowHeight}
+                    hovered={false}
+                    reordering={
+                    row.id === reorderingGroupId || isRowHiddenByDragGhost(row)
+                  }
+                    canReorder={reorderAllowed("group", row.id)}
+                    onToggleCollapse={onToggleCollapse}
+                    onHierarchyContextMenu={onHierarchyContextMenu}
+                    onHierarchyDoubleClick={onHierarchyDoubleClick}
+                    onGripPointerDown={(event) =>
+                      beginRowDrag("group", row.id, event)
+                    }
+                  />
+                )}
+              </div>
+            );
+          })}
+        </div>
+        {dragGhost != null ? (
+          <SidebarDragGhost
+            ghost={dragGhost}
+            rows={rows}
+            rowHeight={rowHeight}
+            assigneeChars={assigneeChars}
+            statusChars={statusChars}
+            selectedTaskIds={selectedTaskIds}
+            today={today}
+            milestones={milestones}
+            memberCatalog={memberCatalog}
+            statuses={statuses}
+            rowColors={rowColors}
+            colorScheme={colorScheme}
+            sidebarColumns={sidebarColumns}
+          />
+        ) : null}
+      </div>
+      <SidebarResizer
+        uiScale={uiScale}
+        sidebarWidth={sidebarWidth}
+        preferredSidebarWidth={preferredSidebarWidth}
+        sidebarWidthMax={sidebarWidthMax}
+        onChange={onSidebarWidthChange}
+        onCommit={onSidebarWidthCommit}
+        onReset={onSidebarWidthReset}
+        onNudge={onSidebarWidthNudge}
+      />
+    </div>
+  );
+}

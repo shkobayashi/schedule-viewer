@@ -69,7 +69,10 @@ const speechBubbleChartSpaceGuardFiles = [
 const appTsxFile = "src/App.tsx";
 const stickyRowsFile = "src/features/row/model/stickyRows.ts";
 const stickyRowsTestFile = "src/features/row/model/stickyRows.test.ts";
-const sidebarFile = "src/components/Sidebar.tsx";
+const sidebarFile = "src/features/sidebar/components/Sidebar.tsx";
+const sidebarVisibleRowsFile = "src/features/sidebar/model/visibleRows.ts";
+const sidebarVisibleRowsTestFile =
+  "src/features/sidebar/model/visibleRows.test.ts";
 const timelineChartBodyStageFile =
   "src/components/timeline/TimelineChartBodyStage.tsx";
 const barUseTimelineBarResizeFile =
@@ -630,9 +633,29 @@ describe("chart-space eslint rules (eslint.config.js file globs)", () => {
     );
   });
 
-  it("does not run chart-space scroll-y rule on src/components/Sidebar.tsx", async () => {
+  it("runs chart-space scroll-y rule on src/features/sidebar/components/Sidebar.tsx", async () => {
     const results = await eslint.lintText("const a = y - scrollY;", {
       filePath: path.join(repoRootResolved, sidebarFile),
+    });
+    assert.ok(
+      ruleErrors(results, "chart-space/no-scroll-y-math-outside-helper").length >=
+        1,
+    );
+  });
+
+  it("runs chart-space scroll-y rule on src/features/sidebar/model/visibleRows.ts", async () => {
+    const results = await eslint.lintText("const a = y - scrollY;", {
+      filePath: path.join(repoRootResolved, sidebarVisibleRowsFile),
+    });
+    assert.ok(
+      ruleErrors(results, "chart-space/no-scroll-y-math-outside-helper").length >=
+        1,
+    );
+  });
+
+  it("does not run chart-space scroll-y rule on src/features/sidebar/model/visibleRows.test.ts", async () => {
+    const results = await eslint.lintText("const a = y - scrollY;", {
+      filePath: path.join(repoRootResolved, sidebarVisibleRowsTestFile),
     });
     assert.equal(
       ruleErrors(results, "chart-space/no-scroll-y-math-outside-helper").length,
@@ -917,6 +940,8 @@ describe("chart-space eslint rules (eslint.config.js file globs)", () => {
     "src/features/milestone/model/milestoneHoverLabel.ts",
     ...speechBubbleChartSpaceGuardFiles,
     stickyRowsFile,
+    sidebarFile,
+    sidebarVisibleRowsFile,
     "src/features/row/model/rows.ts",
     "src/features/row/model/taskOrder.ts",
     "src/features/row/model/groupOrder.ts",
