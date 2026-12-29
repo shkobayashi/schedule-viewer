@@ -6,9 +6,9 @@
 | --- | --- | --- |
 | model | （まだ無い） | いまこのディレクトリに左一覧専用の純粋な計算は無い |
 | hooks | （まだ無い） | いまこのディレクトリに左一覧専用の React 配線は無い |
-| components | `components/Sidebar.tsx`、`components/HierarchyGuideRail.tsx`、`components/TaskNoteButton.tsx` | 左一覧の行、階層の縦線、ノートボタン、握りと並べ替えゴースト、一覧幅のリサイズ |
+| components | `components/Sidebar.tsx`、`components/SidebarName.tsx`、`components/RowGrip.tsx`、`components/CollapseButton.tsx`、`components/HierarchyGuideRail.tsx`、`components/TaskNoteButton.tsx` | 左一覧の行、名前と進捗と TODO 件数、握り、折りたたみ三角、階層の縦線、ノートボタン、並べ替えゴースト、一覧幅のリサイズ |
 
-いまの本番は components の `Sidebar.tsx`、`HierarchyGuideRail.tsx`、`TaskNoteButton.tsx` のみです。model と hooks はまだこのディレクトリに無い。
+いまの本番は components の `Sidebar.tsx`、`SidebarName.tsx`、`RowGrip.tsx`、`CollapseButton.tsx`、`HierarchyGuideRail.tsx`、`TaskNoteButton.tsx` です。`Sidebar.tsx` が行を組み立て、名前・握り・折りたたみは各ファイルから import します。model と hooks はまだこのディレクトリに無い。
 
 ## 本機能の `model/` が import しないもの
 
