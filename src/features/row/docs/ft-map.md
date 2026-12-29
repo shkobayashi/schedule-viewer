@@ -1,0 +1,68 @@
+# 仕様単位と機能試験（FT）の対応
+
+自動生成。手で編集しない。再生成 `npm run generate:feature-ft-map`、検査 `npm run check:feature-ft-map`。SSOT は `// spec:` と [spec-units.json](spec-units.json)。外部仕様 [docs/external-spec.md](../../../../docs/external-spec.md)、手順 [testing.md](testing.md)。
+
+## 定量
+
+catalog と走査した試験から数える。
+
+| 指標 | 件数 |
+| --- | ---: |
+| 仕様単位の件数 | 25 |
+| 主 FT がある件数 | 21 |
+| 回帰ピン候補の件数 | 0 |
+| `feature-tests/regression/` の試験本数 | 0 |
+
+## 単位 ID と主 FT の照会
+
+| 単位 ID | 要約 | 主 FT |
+| --- | --- | --- |
+| VIEW-01-EMPTY-HIERARCHY | 絞り込みも系統も無いとき、タスク0件のグループと、配下のタスクがすべて0件のカテゴリも行に出す。 | `rows.test.ts#shows empty groups and categories when filters and lineage are clear` |
+| VIEW-01-ROW-HEIGHT-DEFAULT | `computeVisibleRows` の既定行高は `LAYOUT_ROW_HEIGHT`（32）で、行の y はその刻みになる。 | `rows.test.ts#uses LAYOUT_ROW_HEIGHT when rowHeight is omitted` |
+| VIEW-03-ROLLUP-HIDDEN-TASKS | 左の行の進捗は、絞り込み、折りたたみ、系統で行に出ていないタスクも含めて平均する。 | `rows.test.ts#includes filtered-out tasks in category and group rollup`；`rows.test.ts#includes collapsed tasks in rollup`；`rows.test.ts#includes lineage-hidden tasks in rollup` |
+| VIEW-03-PARENT-SUMMARY-VISIBLE | 親バーの期間は、見えている子の最も早い開始日から最も遅い終了日までである。 | `rows.test.ts#keeps parent bar summary on visible tasks only` |
+| VIEW-03-EMPTY-ROLLUP-NULL | タスクが無い行には進捗を出さない。 | `rows.test.ts#sets rollupPercent null on empty hierarchy rows` |
+| FILTER-09-HIDE-EMPTY | 絞り込みも系統も無いとき以外は、残ったタスクが無いグループとカテゴリは行から省く。 | `rows.test.ts#hides empty groups when a filter is set`；`rows.test.ts#hides empty groups when lineage is set` |
+| NAV-04-HIDE-DESCENDANTS | カテゴリまたはグループを折りたたむと配下の行を隠す。 | `RowCollapse.dom#hides descendant tasks when collapsing 計画 and shows 調査 again after expand` |
+| NAV-04-TRIANGLE-TOGGLE | 三角を一度押すと配下の行が隠れ、もう一度押すと戻る。 | `RowCollapse.dom#hides descendant tasks when collapsing 計画 and shows 調査 again after expand` |
+| NAV-01-STICKY-CATEGORY-GROUP | 縦にスクロールしたとき、展開していて配下がまだ下に残っているカテゴリ行とグループ行は、その下に最大2行残る。 | `src/features/row/hooks/useStickyRowLayout.test.ts#returns concrete sticky draws after a short scroll`；`stickyRows.test.ts#sticks the open category and its first group after a short scroll` |
+| NAV-01-STICKY-SKIP-COLLAPSED | 折りたたんだカテゴリ、グループ、見出しは残さない。 | `stickyRows.test.ts#skips a collapsed group`；`stickyRows.test.ts#skips a collapsed category`；`stickyRows.test.ts#skips a collapsed hierarchy header` |
+| NAV-01-STICKY-NONE-WHEN-FITS | 一覧が画面に収まるときは残さない。 | `stickyRows.test.ts#sticks nothing when the viewport is taller than the content` |
+| NAV-01-STICKY-OUTLINE-ANCESTORS | `levels` と `outline` の見出し行では、見ている枝の展開した祖先を、浅い方から段の数だけ残す。見出しは最大4行である。 | `stickyRows.test.ts#sticks all ancestor headers when scrolled into a deep task` |
+| NAV-01-REVEAL-UNDER-STICKY | 追加や複製でタスクを見える位置へ寄せるときは、固定段の下にタスクが出る位置までスクロールする。 | `stickyRows.test.ts#scrolls a task to just under the sticky headers` |
+| NAV-01-SELECT-REVEAL | 選択では、見えている行は縦位置を変えず、画面外だけ入るところまで動かす。 | `stickyRows.test.ts#keeps scroll when the task row is already visible`；`stickyRows.test.ts#scrolls down only until the row bottom fits` |
+| EDIT-15-THRESHOLD-3PX | 握りを 3px を超えて動かすと、方向にかかわらず並べ替えが始まる。3px 以内では始まらない。 | `src/features/row/hooks/useSidebarRowReorder.test.ts#starts reorder only after the pointer moves more than 3px`；`taskOrder.test.ts#stays pending until movement passes the threshold` |
+| EDIT-15-INSERT-AND-BLOCK | 同じグループの挿入位置は、動かしているタスクを除いたあとであり、タスクのドラッグ塊は1行である。 | `reorderDragBlock.test.ts#is a single task row for task drags`；`taskOrder.test.ts#moves a task within its group` |
+| EDIT-15-SIBLING-HIDDEN-BLOCKS | 絞り込みか系統で、移動元か移動先の兄弟が1件でも隠れているあいだは始めない。 | `taskOrder.test.ts#returns null when a sibling is filtered out` |
+| EDIT-15-NO-DROP-COLLAPSED | 折りたたんだカテゴリやグループの中へは入れない。 | `taskOrder.test.ts#does not drop into a collapsed group` |
+| EDIT-15-OUTLINE-DROP | アウトライン上のタスク並べ替えは、開いている親の見出しへ落とすと先頭に入り、折りたたんだ親へは入れない。 | `outlineTaskOrder.test.ts#inserts at the start when dropped on the open parent header`；`outlineTaskOrder.test.ts#does not drop into a collapsed outline parent` |
+| EDIT-16-MOVE-CATEGORY | カテゴリの並べ替えは `categories` 配列の順を変え、グループとタスクはそのカテゴリの中に残る。絞り込みか系統でカテゴリが1件でも行に出ていないあいだは始めない。 | `categoryOrder.test.ts#moves a category and keeps its groups`；`categoryOrder.test.ts#returns null when a category is filtered out` |
+| EDIT-17-MOVE-GROUP | グループの並べ替えは同じカテゴリの `groups` 配列の順を変える。移した先に同じグループ名があるときと、移すと元のカテゴリのグループが0件になる位置は受けない。 | `groupOrder.test.ts#moves a group and keeps its tasks`；`groupOrder.test.ts#rejects a category that already has the same group name`；`groupOrder.test.ts#rejects moving the last group out of its category` |
+| VIEW-01-GUIDE-LINES | 深さは細い縦線で示し、折りたたみ、絞り込み、系統で行が消えた枝には線を出さない。 | — |
+| NAV-01-STICKY-HOST-CLIP | 前後の線、イナズマ線、残していない行のバーは固定段の下で切れ、固定段の上には描かない。固定中の行の握りからも並べ替えを始められる。 | — |
+| EDIT-15-GHOST-AND-UNDO | 並べ替えが始まると半透明のタスク行がポインタに付き、離したときに1回だけ確定し、取り消しは1ステップである。 | — |
+| EDIT-16-GHOST-BLOCK | カテゴリの並べ替え中は、見えている配下も含めた半透明の塊がポインタに付く。 | — |
+
+
+## 主 FT が無い単位
+
+| 単位 ID | 理由 |
+| --- | --- |
+| VIEW-01-GUIDE-LINES | 既存: ブラウザ回帰 `e2e/browser-regression/specs/hierarchy-guides.spec.ts`。縦線は `Sidebar.tsx` と `hierarchyGuide.ts` が描く。 |
+| NAV-01-STICKY-HOST-CLIP | Konva とホストの描画。既存: ブラウザ回帰と手動 TC-NAV-01d / TC-NAV-01f。 |
+| EDIT-15-GHOST-AND-UNDO | 既存: `e2e/browser-regression/specs/hierarchy-reorder.spec.ts#reorders a task, a category, and a group from the grip and undoes once`。半透明の描画は `Sidebar.tsx`。 |
+| EDIT-16-GHOST-BLOCK | 画面の塊の描画は `Sidebar.tsx`。既存: ブラウザ回帰 `e2e/browser-regression/specs/hierarchy-reorder.spec.ts`。`reorderDragBlock.test.ts` は塊に含める行集合だけを見る。 |
+
+## 回帰試験
+
+`feature-tests/regression/` の試験。ファイルごとに本数のみ（試験名は載せない）。
+
+| ファイル | 試験本数 |
+| --- | ---: |
+
+合計 0 本
+
+## 回帰ピン候補
+
+回帰ピン候補の単位 ID（件数は定量表と一致。試験本数とは別）。
+
